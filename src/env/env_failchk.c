@@ -509,23 +509,10 @@ init:
 char *__env_thread_id_string(DB_ENV *dbenv, pid_t pid, db_threadid_t tid, char *buf)
 {
 #ifdef HAVE_SIMPLE_THREAD_TYPE
-#ifdef UINT64_FMT
-    char fmt[20];
-
-    snprintf(fmt, sizeof(fmt), "%s/%s", UINT64_FMT, UINT64_FMT);
-    snprintf(buf, DB_THREADID_STRLEN, fmt, (u_int64_t)pid, (u_int64_t)(uintptr_t)tid);
+    snprintf(buf, DB_THREADID_STRLEN, "%" PRIu64 "/%" PRIu64,
+        (uint64_t)pid, (uint64_t)(uintptr_t)tid);
 #else
-    snprintf(buf, DB_THREADID_STRLEN, "%lu/%lu", (u_long)pid, (u_long)tid);
-#endif
-#else
-#ifdef UINT64_FMT
-    char fmt[20];
-
-    snprintf(fmt, sizeof(fmt), "%s/TID", UINT64_FMT);
-    snprintf(buf, DB_THREADID_STRLEN, fmt, (u_int64_t)pid);
-#else
-    snprintf(buf, DB_THREADID_STRLEN, "%lu/TID", (u_long)pid);
-#endif
+    snprintf(buf, DB_THREADID_STRLEN, "%" PRIu64 "/TID", (uint64_t)pid);
 #endif
 
     return (buf);

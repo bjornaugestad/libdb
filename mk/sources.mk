@@ -72,4 +72,4 @@ LIB_SRC := $(addprefix src/btree/, \
 	$(addprefix src/txn/,txn_auto.c txn_autop.c txn_chkpt.c \
 	txn_failchk.c txn_method.c txn_rec.c txn_recover.c txn_region.c \
 	txn_stat.c txn_util.c txn.c) \
-	$(addprefix src/xa/,xa_map.c xa.c) src/clib/snprintf.c
+	$(addprefix src/xa/,xa_map.c xa.c)

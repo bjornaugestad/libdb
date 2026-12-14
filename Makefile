@@ -10,7 +10,7 @@ COMPILERS := gcc clang
 CONFIGS := $(foreach c,$(COMPILERS),$(addprefix $(c)_,$(MODES)))
 # These headers are maintained directly, never generated.
 CONFIG_HEADER := src/db_config.h
-HEADERS := $(CONFIG_HEADER) $(addprefix src/,db.h db_int.h db_int_def.h clib_port.h)
+HEADERS := $(CONFIG_HEADER) $(addprefix src/,db.h db_int.h db_int_def.h)
 
 # Keep clean separate from builds and installation.
 ifneq ($(filter clean,$(MAKECMDGOALS)),)

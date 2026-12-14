@@ -9,84 +9,39 @@
 #ifndef _DB_INT_H_
 #define	_DB_INT_H_
 
-/*******************************************************
- * Berkeley DB ANSI/POSIX include files.
- *******************************************************/
-#ifdef HAVE_SYSTEM_INCLUDE_FILES
+/* Standard C and Linux/POSIX headers. */
 #include <sys/types.h>
+#include <sys/stat.h>
+#include <sys/time.h>
+#include <sys/uio.h>
+#include <sys/random.h>
 #ifdef DIAG_MVCC
 #include <sys/mman.h>
 #endif
-#include <sys/stat.h>
-
-#if defined(HAVE_REPLICATION_THREADS)
-#ifdef HAVE_SYS_SELECT_H
+#ifdef HAVE_REPLICATION_THREADS
 #include <sys/select.h>
-#endif
-#endif
-
-/*
- * getrandom(2) is declared in <sys/random.h> on glibc and in <unistd.h> on
- * some others; include the header when we have it so os_csprng.c can call it.
- */
-#ifdef HAVE_GETRANDOM
-#ifdef HAVE_SYS_RANDOM_H
-#include <sys/random.h>
-#endif
-#endif
-
-#if TIME_WITH_SYS_TIME
-#include <sys/time.h>
-#include <time.h>
-#else
-#if HAVE_SYS_TIME_H
-#include <sys/time.h>
-#else
-#include <time.h>
-#endif
-#endif
-
-#include <sys/uio.h>
-
-#if defined(HAVE_REPLICATION_THREADS)
-#ifdef HAVE_SYS_SOCKET_H
 #include <sys/socket.h>
-#endif
 #include <netinet/in.h>
 #include <netdb.h>
 #include <arpa/inet.h>
 #endif
 
-#if defined(STDC_HEADERS) || defined(__cplusplus)
-#include <stdarg.h>
-#else
-#include <varargs.h>
-#endif
-
 #include <ctype.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <inttypes.h>
 #include <limits.h>
 #include <signal.h>
+#include <stdarg.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
-#endif /* !HAVE_SYSTEM_INCLUDE_FILES */
-
-#ifdef DB_WIN32
-#include "dbinc/win_db.h"
-#endif
-
-#ifdef HAVE_DBM
-#undef	DB_DBM_HSEARCH
-#define	DB_DBM_HSEARCH 1
-#endif
-
 #include "db.h"
-#include "clib_port.h"
 
 #include "dbinc/queue.h"
 #include "dbinc/shqueue.h"
@@ -201,14 +156,6 @@ typedef SH_TAILQ_HEAD(__hash_head) DB_HASHTAB;
 #define DB_ALIGN8 __attribute__ ((aligned (8)))
 #else
 #define DB_ALIGN8
-#endif
-
-/*
- * Berkeley DB uses the va_copy macro from C99, not all compilers include
- * it, so add a dumb implementation compatible with pre C99 implementations.
- */
-#ifndef	va_copy
-#define	va_copy(d, s)	((d) = (s))
 #endif
 
 /*
@@ -1120,7 +1067,6 @@ typedef struct __dbpginfo {
 #endif
 #include "dbinc/rep.h"
 #include "dbinc/os.h"
-#include "dbinc_auto/clib_ext.h"
 #include "dbinc_auto/common_ext.h"
 
 /*******************************************************

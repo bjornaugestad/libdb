@@ -180,11 +180,11 @@ static int __seq_print_stats(DB_SEQUENCE *seq, uint32_t flags)
         return (ret);
     __db_dl_pct(env, "The number of sequence locks that required waiting", (u_long)sp->st_wait,
                 DB_PCT(sp->st_wait, sp->st_wait + sp->st_nowait), NULL);
-    STAT_FMT("The current sequence value", INT64_FMT, db_seq_t, sp->st_current);
-    STAT_FMT("The cached sequence value", INT64_FMT, db_seq_t, sp->st_value);
-    STAT_FMT("The last cached sequence value", INT64_FMT, db_seq_t, sp->st_last_value);
-    STAT_FMT("The minimum sequence value", INT64_FMT, db_seq_t, sp->st_min);
-    STAT_FMT("The maximum sequence value", INT64_FMT, db_seq_t, sp->st_max);
+    STAT_FMT("The current sequence value", "%" PRId64, db_seq_t, sp->st_current);
+    STAT_FMT("The cached sequence value", "%" PRId64, db_seq_t, sp->st_value);
+    STAT_FMT("The last cached sequence value", "%" PRId64, db_seq_t, sp->st_last_value);
+    STAT_FMT("The minimum sequence value", "%" PRId64, db_seq_t, sp->st_min);
+    STAT_FMT("The maximum sequence value", "%" PRId64, db_seq_t, sp->st_max);
     STAT_ULONG("The cache size", sp->st_cache_size);
     __db_prflags(env, NULL, sp->st_flags, __db_seq_flags_fn, NULL, "\tSequence flags");
     __os_ufree(seq->seq_dbp->env, sp);
