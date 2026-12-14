@@ -247,10 +247,10 @@ typedef SH_TAILQ_HEAD(__hash_head) DB_HASHTAB;
  * an array.
  */
 #undef	SSZ
-#define	SSZ(name, field)  P_TO_UINT16(&(((name *)0)->field))
+#define	SSZ(name, field)  ((uint16_t)offsetof(name, field))
 
 #undef	SSZA
-#define	SSZA(name, field) P_TO_UINT16(&(((name *)0)->field[0]))
+#define	SSZA(name, field) ((uint16_t)offsetof(name, field[0]))
 
 /* Structure used to print flag values. */
 typedef struct __fn {

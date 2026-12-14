@@ -285,14 +285,16 @@ typedef struct _db_page {
  */
 #define SIZEOF_PAGE 26
 /*
- * !!!
+ * Page header length (offset to first index).
  * DB_AM_ENCRYPT always implies DB_AM_CHKSUM so that must come first.
  */
-#define P_INP(dbp, pg)                                                                             \
-    ((db_indx_t *)((uint8_t *)(pg) + SIZEOF_PAGE +                                                \
-                   (F_ISSET((dbp), DB_AM_ENCRYPT)                                                  \
-                        ? sizeof(PG_CRYPTO)                                                        \
-                        : (F_ISSET((dbp), DB_AM_CHKSUM) ? sizeof(PG_CHKSUM) : 0))))
+#define P_OVERHEAD(dbp) \
+    ((uint16_t)(SIZEOF_PAGE + \
+        (F_ISSET((dbp), DB_AM_ENCRYPT) ? sizeof(PG_CRYPTO) : \
+         F_ISSET((dbp), DB_AM_CHKSUM) ? sizeof(PG_CHKSUM) : 0)))
+
+#define P_INP(dbp, pg) \
+    ((db_indx_t *)((uint8_t *)(pg) + P_OVERHEAD(dbp)))
 
 #define P_IV(dbp, pg)                                                                              \
     (F_ISSET((dbp), DB_AM_ENCRYPT) ? ((uint8_t *)(pg) + SIZEOF_PAGE + SSZA(PG_CRYPTO, iv)) : NULL)
@@ -515,9 +517,6 @@ typedef struct _qpage {
         LEVEL(pg) = (btl);                                                                         \
         TYPE(pg) = (pg_type);                                                                      \
     } while (0)
-
-/* Page header length (offset to first index). */
-#define P_OVERHEAD(dbp) P_TO_UINT16(P_INP(dbp, 0))
 
 /* First free byte. */
 #define LOFFSET(dbp, pg) (P_OVERHEAD(dbp) + NUM_ENT(pg) * sizeof(db_indx_t))
