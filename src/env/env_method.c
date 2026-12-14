@@ -708,9 +708,7 @@ err:
     return DB_OPNOTSUP;
 #endif
 }
-#ifndef HAVE_BREW
 static
-#endif
     const FLAG_MAP EnvMap[] = {{DB_AUTO_COMMIT, DB_ENV_AUTO_COMMIT},
                                {DB_CDB_ALLDB, DB_ENV_CDB_ALLDB},
                                {DB_DATABASE_LOCKING, DB_ENV_DATABASE_LOCKING},

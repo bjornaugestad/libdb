@@ -1219,24 +1219,6 @@ static int __env_sys_attach(ENV *env, REGINFO *infop, REGION *rp)
      * I don't know of any architectures (yet!) where malloc is a problem.
      */
     if (F_ISSET(env, ENV_PRIVATE)) {
-#if defined(HAVE_MUTEX_HPPA_MSEM_INIT)
-        /*
-         * !!!
-         * There exist spinlocks that don't work in malloc memory, e.g.,
-         * the HP/UX msemaphore interface.  If we don't have locks that
-         * will work in malloc memory, we better not be private or not
-         * be threaded.
-         */
-        if (F_ISSET(env, ENV_THREAD)) {
-            __db_errx(
-                env,
-                DB_STR("1550",
-                       "architecture does not support locks inside process-local (malloc) memory"));
-            __db_errx(env,
-                      DB_STR("1551", "application may not specify both DB_PRIVATE and DB_THREAD"));
-            return EINVAL;
-        }
-#endif
         if ((ret = __os_malloc(env, sizeof(REGENV), &infop->addr)) != 0)
             return ret;
 

@@ -178,9 +178,6 @@ loop: /* Attempt to acquire the resource for N spins. */
         zero = 0;
 #endif
 
-#ifdef HAVE_MUTEX_HPPA_MSEM_INIT
-relock:
-#endif
         /*
          * Avoid interlocked instructions until they're likely to
          * succeed by first checking whether it is held
@@ -205,27 +202,6 @@ relock:
 
         MEMBAR_ENTER();
 
-#ifdef HAVE_MUTEX_HPPA_MSEM_INIT
-        /*
-         * HP semaphores are unlocked automatically when a holding
-         * process exits.  If the mutex appears to be locked
-         * (F_ISSET(DB_MUTEX_LOCKED)) but we got here, assume this
-         * has happened.  Set the pid and tid into the mutex and
-         * lock again.  (The default state of the mutexes used to
-         * block in __lock_get_internal is locked, so exiting with
-         * a locked mutex is reasonable behavior for a process that
-         * happened to initialize or use one of them.)
-         */
-        if (F_ISSET(mutexp, DB_MUTEX_LOCKED)) {
-            dbenv->thread_id(dbenv, &mutexp->pid, &mutexp->tid);
-            goto relock;
-        }
-        /*
-         * If we make it here, the mutex isn't locked, the diagnostic
-         * won't fire, and we were really unlocked by someone calling
-         * the DB mutex unlock function.
-         */
-#endif
 #ifdef DIAGNOSTIC
         if (F_ISSET(mutexp, DB_MUTEX_LOCKED)) {
             char buf[DB_THREADID_STRLEN];

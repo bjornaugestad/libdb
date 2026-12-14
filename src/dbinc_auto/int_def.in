@@ -1739,36 +1739,6 @@
 #if defined(HAVE_ATOMIC_ARM32_ASSEMBLY) && defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_ATOMIC_GCC_BUILTIN) && !defined(HAVE_ATOMIC_SYNC_BUILTIN)
 #define	__os_atomic_thread_fence __os_atomic_thread_fence@DB_VERSION_UNIQUE_NAME@
 #endif
-#if defined(HAVE_ATOMIC_SOLARIS) && defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_ATOMIC_GCC_BUILTIN) && !defined(HAVE_ATOMIC_SYNC_BUILTIN)
-#define	__os_atomic_init __os_atomic_init@DB_VERSION_UNIQUE_NAME@
-#endif
-#if defined(HAVE_ATOMIC_SOLARIS) && defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_ATOMIC_GCC_BUILTIN) && !defined(HAVE_ATOMIC_SYNC_BUILTIN)
-#define	__os_atomic_read __os_atomic_read@DB_VERSION_UNIQUE_NAME@
-#endif
-#if defined(HAVE_ATOMIC_SOLARIS) && defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_ATOMIC_GCC_BUILTIN) && !defined(HAVE_ATOMIC_SYNC_BUILTIN)
-#define	__os_atomic_store __os_atomic_store@DB_VERSION_UNIQUE_NAME@
-#endif
-#if defined(HAVE_ATOMIC_SOLARIS) && defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_ATOMIC_GCC_BUILTIN) && !defined(HAVE_ATOMIC_SYNC_BUILTIN)
-#define	__os_atomic_inc __os_atomic_inc@DB_VERSION_UNIQUE_NAME@
-#endif
-#if defined(HAVE_ATOMIC_SOLARIS) && defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_ATOMIC_GCC_BUILTIN) && !defined(HAVE_ATOMIC_SYNC_BUILTIN)
-#define	__os_atomic_dec __os_atomic_dec@DB_VERSION_UNIQUE_NAME@
-#endif
-#if defined(HAVE_ATOMIC_SOLARIS) && defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_ATOMIC_GCC_BUILTIN) && !defined(HAVE_ATOMIC_SYNC_BUILTIN)
-#define	__os_atomic_cas __os_atomic_cas@DB_VERSION_UNIQUE_NAME@
-#endif
-#if defined(HAVE_ATOMIC_SOLARIS) && defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_ATOMIC_GCC_BUILTIN) && !defined(HAVE_ATOMIC_SYNC_BUILTIN)
-#define	__os_atomic_add __os_atomic_add@DB_VERSION_UNIQUE_NAME@
-#endif
-#if defined(HAVE_ATOMIC_SOLARIS) && defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_ATOMIC_GCC_BUILTIN) && !defined(HAVE_ATOMIC_SYNC_BUILTIN)
-#define	__os_atomic_fetch_add __os_atomic_fetch_add@DB_VERSION_UNIQUE_NAME@
-#endif
-#if defined(HAVE_ATOMIC_SOLARIS) && defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_ATOMIC_GCC_BUILTIN) && !defined(HAVE_ATOMIC_SYNC_BUILTIN)
-#define	__os_atomic_exchange __os_atomic_exchange@DB_VERSION_UNIQUE_NAME@
-#endif
-#if defined(HAVE_ATOMIC_SOLARIS) && defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_ATOMIC_GCC_BUILTIN) && !defined(HAVE_ATOMIC_SYNC_BUILTIN)
-#define	__os_atomic_thread_fence __os_atomic_thread_fence@DB_VERSION_UNIQUE_NAME@
-#endif
 #if !defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_MUTEX_SUPPORT)
 #define	__os_atomic_init __os_atomic_init@DB_VERSION_UNIQUE_NAME@
 #endif
@@ -1879,9 +1849,6 @@
 #define	__os_unique_id __os_unique_id@DB_VERSION_UNIQUE_NAME@
 #define	__os_unlink __os_unlink@DB_VERSION_UNIQUE_NAME@
 #define	__os_yield __os_yield@DB_VERSION_UNIQUE_NAME@
-#ifdef HAVE_QNX
-#define	__os_qnx_region_open __os_qnx_region_open@DB_VERSION_UNIQUE_NAME@
-#endif
 #define	__os_is_winnt __os_is_winnt@DB_VERSION_UNIQUE_NAME@
 #ifdef HAVE_REPLICATION_THREADS
 #define	__os_get_neterr __os_get_neterr@DB_VERSION_UNIQUE_NAME@

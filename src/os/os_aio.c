@@ -62,10 +62,6 @@ int __os_aio_create(ENV *env, uint32_t depth, DB_AIO_CONTEXT **ctxp)
     if (ctx->backend == NULL)
         (void)__os_aio_uring_init(env, ctx);
 #endif
-#ifdef HAVE_AIO_KQUEUE
-    if (ctx->backend == NULL)
-        (void)__os_aio_kqueue_init(env, ctx);
-#endif
 #ifdef HAVE_AIO_POSIX
     if (ctx->backend == NULL)
         (void)__os_aio_posix_init(env, ctx);

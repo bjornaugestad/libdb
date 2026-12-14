@@ -893,17 +893,6 @@ char *const argv[];
     int status;
 
 
-#if defined(HAVE_QNX)
-    /*
-     * For QNX, we cannot fork if we've ever used threads.  So
-     * we'll use their spawn function.  We use 'spawnl' which
-     * is NOT a POSIX function.
-     *
-     * The return value of spawnl is just what we want depending
-     * on the value of the 'wait' arg.
-     */
-    return (spawnv(P_NOWAIT, path, argv));
-#else
     if ((pid = fork()) != 0) {
         if (pid == -1)
             return OS_BAD_PID;
@@ -912,5 +901,4 @@ char *const argv[];
         (void)execv(path, argv);
         exit(EXIT_FAILURE);
     }
-#endif
 }

@@ -176,12 +176,6 @@ run(hits, cachesize, pagesize, npages, progname)
     }
     dbenv->set_errfile(dbenv, stderr);
     dbenv->set_errpfx(dbenv, progname);
-#ifdef HAVE_VXWORKS
-    if ((ret = dbenv->set_shm_key(dbenv, VXSHM_KEY)) != 0) {
-        dbenv->err(dbenv, ret, "set_shm_key");
-        return 1;
-    }
-#endif
 
     /* Set the cachesize. */
     if ((ret = dbenv->set_cachesize(dbenv, 0, cachesize, 0)) != 0) {

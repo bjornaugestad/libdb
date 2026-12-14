@@ -74,11 +74,6 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
          * threaded.  If we reach this point, we know we're public, so
          * it's an error.
          */
-#if defined(HAVE_MUTEX_HPPA_MSEM_INIT)
-        __db_errx(
-            env, DB_STR("0114", "architecture does not support locks inside system shared memory"));
-        return EINVAL;
-#endif
 #if defined(HAVE_SHMGET)
         {
             key_t segid;

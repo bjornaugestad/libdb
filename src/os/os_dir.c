@@ -76,11 +76,7 @@ int __os_dirlist(ENV *env, const char *dir, int returndir, char ***namesp, int *
          * Shared memory files are of a different type on QNX, and we
          * return those as well.
          */
-#ifdef HAVE_QNX
-        if (!S_ISREG(sb.st_mode) && !S_TYPEISSHM(&sb)) {
-#else
         if (!S_ISREG(sb.st_mode)) {
-#endif
             if (!returndir || !S_ISDIR(sb.st_mode))
                 continue;
             if (dp->d_name[0] == '.' &&

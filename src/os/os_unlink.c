@@ -36,15 +36,6 @@ int __os_unlink(ENV *env, const char *path, int overwrite_test)
         ret = DB_GLOBAL(j_unlink)(path);
     else {
         RETRY_CHK((unlink(CHAR_STAR_CAST path)), ret);
-#ifdef HAVE_QNX
-        /*
-         * The file may be a region file created by shm_open, not a
-         * regular file.  Try and delete using unlink, and if that
-         * fails for an unexpected reason, try a shared memory unlink.
-         */
-        if (ret != 0 && __os_posix_err(ret) != ENOENT)
-            RETRY_CHK((shm_unlink(path)), ret);
-#endif
     }
 
     /*

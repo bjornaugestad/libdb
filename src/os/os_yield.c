@@ -47,9 +47,7 @@ void __os_yield(
     if (secs != 0 || usecs != 0)
         __os_sleep(env, secs, usecs);
     else {
-#if defined(HAVE_MUTEX_UI_THREADS)
-        thr_yield();
-#elif defined(HAVE_PTHREAD_YIELD)
+#if   defined(HAVE_PTHREAD_YIELD)
         pthread_yield();
 #elif defined(HAVE_SCHED_YIELD)
         (void)sched_yield();

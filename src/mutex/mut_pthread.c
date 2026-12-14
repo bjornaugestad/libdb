@@ -16,25 +16,6 @@
  */
 #define LOAD_ACTUAL_MUTEX_CODE
 
-#ifdef HAVE_MUTEX_SOLARIS_LWP
-#define pthread_cond_destroy(x) 0
-#define pthread_cond_signal _lwp_cond_signal
-#define pthread_cond_broadcast _lwp_cond_broadcast
-#define pthread_cond_wait _lwp_cond_wait
-#define pthread_mutex_destroy(x) 0
-#define pthread_mutex_lock _lwp_mutex_lock
-#define pthread_mutex_trylock _lwp_mutex_trylock
-#define pthread_mutex_unlock _lwp_mutex_unlock
-#endif
-#ifdef HAVE_MUTEX_UI_THREADS
-#define pthread_cond_destroy(x) cond_destroy
-#define pthread_cond_broadcast cond_broadcast
-#define pthread_cond_wait cond_wait
-#define pthread_mutex_destroy mutex_destroy
-#define pthread_mutex_lock mutex_lock
-#define pthread_mutex_trylock mutex_trylock
-#define pthread_mutex_unlock mutex_unlock
-#endif
 
 /*
  * According to HP-UX engineers contacted by Netscape,
@@ -155,51 +136,6 @@ int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
             F_SET(mutexp, DB_MUTEX_SELF_BLOCK);
             if (condattrp != NULL)
                 (void)pthread_condattr_destroy(condattrp);
-        }
-    }
-#endif
-#ifdef HAVE_MUTEX_SOLARIS_LWP
-    /*
-     * XXX
-     * Gcc complains about missing braces in the static initializations of
-     * lwp_cond_t and lwp_mutex_t structures because the structures contain
-     * sub-structures/unions and the Solaris include file that defines the
-     * initialization values doesn't have surrounding braces.  There's not
-     * much we can do.
-     */
-    if (LF_ISSET(DB_MUTEX_PROCESS_ONLY)) {
-        static lwp_mutex_t mi = DEFAULTMUTEX;
-
-        mutexp->mutex = mi;
-    } else {
-        static lwp_mutex_t mi = SHAREDMUTEX;
-
-        mutexp->mutex = mi;
-    }
-    if (LF_ISSET(DB_MUTEX_SELF_BLOCK)) {
-        if (LF_ISSET(DB_MUTEX_PROCESS_ONLY)) {
-            static lwp_cond_t ci = DEFAULTCV;
-
-            mutexp->cond = ci;
-        } else {
-            static lwp_cond_t ci = SHAREDCV;
-
-            mutexp->cond = ci;
-        }
-        F_SET(mutexp, DB_MUTEX_SELF_BLOCK);
-    }
-#endif
-#ifdef HAVE_MUTEX_UI_THREADS
-    {
-        int type;
-
-        type = LF_ISSET(DB_MUTEX_PROCESS_ONLY) ? USYNC_THREAD : USYNC_PROCESS;
-
-        ret = mutex_init(&mutexp->mutex, type, NULL);
-        if (ret == 0 && LF_ISSET(DB_MUTEX_SELF_BLOCK)) {
-            ret = cond_init(&mutexp->cond, type, NULL);
-
-            F_SET(mutexp, DB_MUTEX_SELF_BLOCK);
         }
     }
 #endif

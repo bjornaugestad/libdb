@@ -87,9 +87,6 @@ extern "C" {
 #endif
 #endif
 
-#ifdef HAVE_MUTEX_UI_THREADS
-#include <thread.h>
-#endif
 
 /*********************************************************************
  * Solaris lwp threads interface.
@@ -108,60 +105,18 @@ extern "C" {
  * dlopen to load the DB library), the pwrite64 interface would be translated
  * into a call to pwrite and DB would drop core.
  *********************************************************************/
-#ifdef HAVE_MUTEX_SOLARIS_LWP
-/*
- * XXX
- * Don't change <synch.h> to <sys/lwp.h> -- although lwp.h is listed in the
- * Solaris manual page as the correct include to use, it causes the Solaris
- * compiler on SunOS 2.6 to fail.
- */
-#include <synch.h>
-
-#define MUTEX_FIELDS                                                                               \
-    lwp_mutex_t mutex; /* Mutex. */                                                                \
-    lwp_cond_t cond;   /* Condition variable. */
-#endif
 
 /*********************************************************************
  * Solaris/Unixware threads interface.
  *********************************************************************/
-#ifdef HAVE_MUTEX_UI_THREADS
-#include <thread.h>
-#include <synch.h>
-
-#define MUTEX_FIELDS                                                                               \
-    mutex_t mutex; /* Mutex. */                                                                    \
-    cond_t cond;   /* Condition variable. */
-#endif
 
 /*********************************************************************
  * AIX C library functions.
  *********************************************************************/
-#ifdef HAVE_MUTEX_AIX_CHECK_LOCK
-#include <sys/atomic_op.h>
-typedef int tsl_t;
-
-#ifdef LOAD_ACTUAL_MUTEX_CODE
-#define MUTEX_INIT(x) 0
-#define MUTEX_SET(x) (!_check_lock(x, 0, 1))
-#define MUTEX_UNSET(x) _clear_lock(x, 0)
-#endif
-#endif
 
 /*********************************************************************
  * Apple/Darwin library functions.
  *********************************************************************/
-#ifdef HAVE_MUTEX_DARWIN_SPIN_LOCK_TRY
-typedef uint32_t tsl_t;
-
-#ifdef LOAD_ACTUAL_MUTEX_CODE
-extern int _spin_lock_try(tsl_t *);
-extern void _spin_unlock(tsl_t *);
-#define MUTEX_SET(tsl) _spin_lock_try(tsl)
-#define MUTEX_UNSET(tsl) _spin_unlock(tsl)
-#define MUTEX_INIT(tsl) (MUTEX_UNSET(tsl), 0)
-#endif
-#endif
 
 /*********************************************************************
  * General C library functions (msemaphore).
@@ -177,45 +132,15 @@ extern void _spin_unlock(tsl_t *);
  * locking subsystem, where we set up a mutex so that we can block ourselves.
  * Tested on OSF1 v4.0.
  *********************************************************************/
-#ifdef HAVE_MUTEX_HPPA_MSEM_INIT
-#define MUTEX_ALIGN 16
-#endif
 
-#if defined(HAVE_MUTEX_MSEM_INIT) || defined(HAVE_MUTEX_HPPA_MSEM_INIT)
-#include <sys/mman.h>
-typedef msemaphore tsl_t;
-
-#ifdef LOAD_ACTUAL_MUTEX_CODE
-#define MUTEX_INIT(x) (msem_init(x, MSEM_UNLOCKED) <= (msemaphore *)0)
-#define MUTEX_SET(x) (!msem_lock(x, MSEM_IF_NOWAIT))
-#define MUTEX_UNSET(x) msem_unlock(x, 0)
-#endif
-#endif
 
 /*********************************************************************
  * Plan 9 library functions.
  *********************************************************************/
-#ifdef HAVE_MUTEX_PLAN9
-typedef Lock tsl_t;
-
-#define MUTEX_INIT(x) (memset(x, 0, sizeof(Lock)), 0)
-#define MUTEX_SET(x) canlock(x)
-#define MUTEX_UNSET(x) unlock(x)
-#endif
 
 /*********************************************************************
  * Reliant UNIX C library functions.
  *********************************************************************/
-#ifdef HAVE_MUTEX_RELIANTUNIX_INITSPIN
-#include <ulocks.h>
-typedef spinlock_t tsl_t;
-
-#ifdef LOAD_ACTUAL_MUTEX_CODE
-#define MUTEX_INIT(x) (initspin(x, 1), 0)
-#define MUTEX_SET(x) (cspinlock(x) == 0)
-#define MUTEX_UNSET(x) spinunlock(x)
-#endif
-#endif
 
 /*********************************************************************
  * General C library functions (POSIX 1003.1 sema_XXX).
@@ -224,31 +149,10 @@ typedef spinlock_t tsl_t;
  * Never selected by autoconfig in this release (semaphore calls are known
  * to not work in Solaris 5.5).
  *********************************************************************/
-#ifdef HAVE_MUTEX_SEMA_INIT
-#include <synch.h>
-typedef sema_t tsl_t;
-
-#ifdef LOAD_ACTUAL_MUTEX_CODE
-#define MUTEX_DESTROY(x) sema_destroy(x)
-#define MUTEX_INIT(x) (sema_init(x, 1, USYNC_PROCESS, NULL) != 0)
-#define MUTEX_SET(x) (sema_wait(x) == 0)
-#define MUTEX_UNSET(x) sema_post(x)
-#endif
-#endif
 
 /*********************************************************************
  * SGI C library functions.
  *********************************************************************/
-#ifdef HAVE_MUTEX_SGI_INIT_LOCK
-#include <abi_mutex.h>
-typedef abilock_t tsl_t;
-
-#ifdef LOAD_ACTUAL_MUTEX_CODE
-#define MUTEX_INIT(x) (init_lock(x) != 0)
-#define MUTEX_SET(x) (!acquire_lock(x))
-#define MUTEX_UNSET(x) release_lock(x)
-#endif
-#endif
 
 /*********************************************************************
  * Solaris C library functions.
@@ -257,46 +161,10 @@ typedef abilock_t tsl_t;
  * These are undocumented functions, but they're the only ones that work
  * correctly as far as we know.
  *********************************************************************/
-#ifdef HAVE_MUTEX_SOLARIS_LOCK_TRY
-#include <sys/atomic.h>
-#define MUTEX_MEMBAR(x) membar_enter()
-#define MEMBAR_ENTER() membar_enter()
-#define MEMBAR_EXIT() membar_exit()
-#include <sys/machlock.h>
-typedef lock_t tsl_t;
-
-/*
- * The functions are declared in <sys/machlock.h>, but under #ifdef KERNEL.
- * Re-declare them here to avoid warnings.
- */
-extern int _lock_try(lock_t *);
-extern void _lock_clear(lock_t *);
-
-#ifdef LOAD_ACTUAL_MUTEX_CODE
-#define MUTEX_INIT(x) 0
-#define MUTEX_SET(x) _lock_try(x)
-#define MUTEX_UNSET(x) _lock_clear(x)
-#endif
-#endif
 
 /*********************************************************************
  * VMS.
  *********************************************************************/
-#ifdef HAVE_MUTEX_VMS
-#include <sys/mman.h>
-#include <builtins.h>
-typedef volatile unsigned char tsl_t;
-
-#ifdef LOAD_ACTUAL_MUTEX_CODE
-#ifdef __ALPHA
-#define MUTEX_SET(tsl) (!__TESTBITSSI(tsl, 0))
-#else /* __VAX */
-#define MUTEX_SET(tsl) (!(int)_BBSSI(0, tsl))
-#endif
-#define MUTEX_UNSET(tsl) (*(tsl) = 0)
-#define MUTEX_INIT(tsl) (MUTEX_UNSET(tsl), 0)
-#endif
-#endif
 
 /*********************************************************************
  * Win16
@@ -385,19 +253,6 @@ static inline int MUTEX_UNSET(tsl_t *tsl)
 /*********************************************************************
  * Tru64/cc assembly.
  *********************************************************************/
-#ifdef HAVE_MUTEX_TRU64_CC_ASSEMBLY
-typedef volatile uint32_t tsl_t;
-
-#define MUTEX_ALIGN 4
-
-#ifdef LOAD_ACTUAL_MUTEX_CODE
-#include <alpha/builtins.h>
-#define MUTEX_SET(tsl) (__LOCK_LONG_RETRY((tsl), 1) != 0)
-#define MUTEX_UNSET(tsl) (__UNLOCK_LONG(tsl))
-
-#define MUTEX_INIT(tsl) (MUTEX_UNSET(tsl), 0)
-#endif
-#endif
 
 /*********************************************************************
  * ARM/gcc assembly.
@@ -588,25 +443,6 @@ static inline int MUTEX_SET(tsl_t *tsl)
 /*********************************************************************
  * SCO/cc assembly.
  *********************************************************************/
-#ifdef HAVE_MUTEX_SCO_X86_CC_ASSEMBLY
-typedef unsigned char tsl_t;
-
-#ifdef LOAD_ACTUAL_MUTEX_CODE
-/*
- * UnixWare has threads in libthread, but OpenServer doesn't (yet).
- *
- * cc/x86: 0 is clear, 1 is set.
- */
-#if defined(__USLC__)
-asm int _tsl_set(void *tsl){ % mem tsl movl tsl, % ecx movl $1, % eax lock xchgb(% ecx),
-                             % al xorl $1, % eax}
-#endif
-
-#define MUTEX_SET(tsl) _tsl_set(tsl)
-#define MUTEX_UNSET(tsl) (*(tsl) = 0)
-#define MUTEX_INIT(tsl) (MUTEX_UNSET(tsl), 0)
-#endif
-#endif
 
 /*********************************************************************
  * Sparc/gcc assembly.
@@ -648,15 +484,6 @@ typedef unsigned char tsl_t;
 /*********************************************************************
  * UTS/cc assembly.
  *********************************************************************/
-#ifdef HAVE_MUTEX_UTS_CC_ASSEMBLY
-typedef int tsl_t;
-
-#ifdef LOAD_ACTUAL_MUTEX_CODE
-#define MUTEX_INIT(x) 0
-#define MUTEX_SET(x) (!uts_lock(x, 1))
-#define MUTEX_UNSET(x) (*(x) = 0)
-#endif
-#endif
 
 /*********************************************************************
  * MIPS/gcc assembly.

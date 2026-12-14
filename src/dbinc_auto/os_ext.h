@@ -425,9 +425,6 @@ int __os_truncate(ENV *, DB_FH *, db_pgno_t, uint32_t);
 void __os_unique_id(ENV *, uint32_t *);
 int __os_unlink(ENV *, const char *, int);
 void __os_yield(ENV *, u_long, u_long);
-#ifdef HAVE_QNX
-int __os_qnx_region_open(ENV *, const char *, int, int, DB_FH **);
-#endif
 int __os_is_winnt(void);
 #ifdef HAVE_REPLICATION_THREADS
 int __os_get_neterr(void);

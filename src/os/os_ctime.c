@@ -28,9 +28,7 @@ char *__os_ctime(const time_t *tod, char *time_buf)
      * return of (char *) from ctime_r, HP-UX 10.XX's version returned an
      * int.
      */
-#if defined(HAVE_CTIME_R_3ARG)
-    (void)ctime_r(tod, time_buf, CTIME_BUFLEN);
-#elif defined(HAVE_CTIME_R)
+#if   defined(HAVE_CTIME_R)
     (void)ctime_r(tod, time_buf);
 #else
     (void)strncpy(time_buf, ctime(tod), CTIME_BUFLEN - 1);
