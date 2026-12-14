@@ -36,163 +36,155 @@
 
 static int fails;
 
-#define	CHECK(cond, ...)						\
-	do {								\
-		if (!(cond)) {						\
-			printf("  FAIL: ");				\
-			printf(__VA_ARGS__);				\
-			printf("\n");					\
-			fails++;					\
-		}							\
-	} while (0)
+#define CHECK(cond, ...)                                                                           \
+    do {                                                                                           \
+        if (!(cond)) {                                                                             \
+            printf("  FAIL: ");                                                                    \
+            printf(__VA_ARGS__);                                                                   \
+            printf("\n");                                                                          \
+            fails++;                                                                               \
+        }                                                                                          \
+    } while (0)
 
-static DB_ENV *
-env_open(const char *home, int *rp)
+static DB_ENV *env_open(const char *home, int *rp)
 {
-	DB_ENV *e;
+    DB_ENV *e;
 
-	if ((*rp = db_env_create(&e, 0)) != 0)
-		return (NULL);
-	e->set_errpfx(e, "recover_foreign_file");
-	if ((*rp = e->open(e, home, DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG |
-	    DB_INIT_MPOOL | DB_INIT_TXN | DB_REGISTER | DB_RECOVER |
-	    DB_THREAD, 0644)) != 0) {
-		(void)e->close(e, 0);
-		return (NULL);
-	}
-	return (e);
+    if ((*rp = db_env_create(&e, 0)) != 0)
+        return (NULL);
+    e->set_errpfx(e, "recover_foreign_file");
+    if ((*rp = e->open(e, home,
+                       DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN |
+                           DB_REGISTER | DB_RECOVER | DB_THREAD,
+                       0644)) != 0) {
+        (void)e->close(e, 0);
+        return (NULL);
+    }
+    return (e);
 }
 
-static DB *
-db_open(DB_ENV *e, const char *file, int *rp)
+static DB *db_open(DB_ENV *e, const char *file, int *rp)
 {
-	DB *d;
+    DB *d;
 
-	if ((*rp = db_create(&d, e, 0)) != 0)
-		return (NULL);
-	if ((*rp = d->open(d, NULL, file, NULL, DB_BTREE,
-	    DB_CREATE | DB_AUTO_COMMIT | DB_THREAD, 0644)) != 0) {
-		(void)d->close(d, 0);
-		return (NULL);
-	}
-	return (d);
+    if ((*rp = db_create(&d, e, 0)) != 0)
+        return (NULL);
+    if ((*rp = d->open(d, NULL, file, NULL, DB_BTREE, DB_CREATE | DB_AUTO_COMMIT | DB_THREAD,
+                       0644)) != 0) {
+        (void)d->close(d, 0);
+        return (NULL);
+    }
+    return (d);
 }
 
-static void
-put1(DB *d, DB_TXN *t, const char *key, const char *val, int autocommit)
+static void put1(DB *d, DB_TXN *t, const char *key, const char *val, int autocommit)
 {
-	DBT k, v;
+    DBT k, v;
 
-	memset(&k, 0, sizeof(k));
-	memset(&v, 0, sizeof(v));
-	k.data = (void *)key;
-	k.size = (uint32_t)strlen(key);
-	v.data = (void *)val;
-	v.size = (uint32_t)strlen(val);
-	(void)d->put(d, t, &k, &v, autocommit ? DB_AUTO_COMMIT : 0);
+    memset(&k, 0, sizeof(k));
+    memset(&v, 0, sizeof(v));
+    k.data = (void *)key;
+    k.size = (uint32_t)strlen(key);
+    v.data = (void *)val;
+    v.size = (uint32_t)strlen(val);
+    (void)d->put(d, t, &k, &v, autocommit ? DB_AUTO_COMMIT : 0);
 }
 
-static int
-get1(DB *d, const char *key, char *out, size_t outsz)
+static int get1(DB *d, const char *key, char *out, size_t outsz)
 {
-	DBT k, v;
-	int r;
+    DBT k, v;
+    int r;
 
-	memset(&k, 0, sizeof(k));
-	memset(&v, 0, sizeof(v));
-	k.data = (void *)key;
-	k.size = (uint32_t)strlen(key);
-	v.data = out;
-	v.ulen = (uint32_t)outsz;
-	v.flags = DB_DBT_USERMEM;
-	if ((r = d->get(d, NULL, &k, &v, 0)) == 0)
-		out[v.size < outsz ? v.size : outsz - 1] = '\0';
-	return (r);
+    memset(&k, 0, sizeof(k));
+    memset(&v, 0, sizeof(v));
+    k.data = (void *)key;
+    k.size = (uint32_t)strlen(key);
+    v.data = out;
+    v.ulen = (uint32_t)outsz;
+    v.flags = DB_DBT_USERMEM;
+    if ((r = d->get(d, NULL, &k, &v, 0)) == 0)
+        out[v.size < outsz ? v.size : outsz - 1] = '\0';
+    return (r);
 }
 
-int
-main(int argc, char *argv[])
+int main(int argc, char *argv[])
 {
-	char home[] = "/tmp/RECOVER_FOREIGN_FILE.XXXXXX";
-	char path[256], out[64];
-	DB_ENV *e;
-	DB *d1, *d2;
-	pid_t p;
-	int r, st;
-	FILE *fp;
+    char home[] = "/tmp/RECOVER_FOREIGN_FILE.XXXXXX";
+    char path[256], out[64];
+    DB_ENV *e;
+    DB *d1, *d2;
+    pid_t p;
+    int r, st;
+    FILE *fp;
 
-	(void)argc;
-	(void)argv;
+    (void)argc;
+    (void)argv;
 
-	printf("recover_foreign_file: %s\n", db_version(NULL, NULL, NULL));
+    printf("recover_foreign_file: %s\n", db_version(NULL, NULL, NULL));
 
-	if (mkdtemp(home) == NULL)
-		return (printf("mkdtemp\n"), 99);
+    if (mkdtemp(home) == NULL)
+        return (printf("mkdtemp\n"), 99);
 
-	/* A: create two databases, commit one record in each. */
-	if ((e = env_open(home, &r)) == NULL)
-		return (printf("A env open: %s\n", db_strerror(r)), 2);
-	if ((d1 = db_open(e, "f.db", &r)) == NULL ||
-	    (d2 = db_open(e, "keep.db", &r)) == NULL)
-		return (printf("A db open: %s\n", db_strerror(r)), 2);
-	put1(d1, NULL, "k", "v", 1);
-	put1(d2, NULL, "keep", "survive", 1);
+    /* A: create two databases, commit one record in each. */
+    if ((e = env_open(home, &r)) == NULL)
+        return (printf("A env open: %s\n", db_strerror(r)), 2);
+    if ((d1 = db_open(e, "f.db", &r)) == NULL || (d2 = db_open(e, "keep.db", &r)) == NULL)
+        return (printf("A db open: %s\n", db_strerror(r)), 2);
+    put1(d1, NULL, "k", "v", 1);
+    put1(d2, NULL, "keep", "survive", 1);
 
-	/* B: a registered peer that writes uncommitted and is SIGKILLed. */
-	if ((p = fork()) == 0) {
-		int cr;
-		DB_ENV *be;
-		DB *bd;
-		DB_TXN *t;
-		be = env_open(home, &cr);
-		if (be != NULL && (bd = db_open(be, "f.db", &cr)) != NULL) {
-			be->txn_begin(be, NULL, &t, 0);
-			put1(bd, t, "dirty", "uncommitted", 0);
-		}
-		kill(getpid(), SIGKILL);
-		_exit(0);
-	}
-	(void)waitpid(p, &st, 0);
+    /* B: a registered peer that writes uncommitted and is SIGKILLed. */
+    if ((p = fork()) == 0) {
+        int cr;
+        DB_ENV *be;
+        DB *bd;
+        DB_TXN *t;
+        be = env_open(home, &cr);
+        if (be != NULL && (bd = db_open(be, "f.db", &cr)) != NULL) {
+            be->txn_begin(be, NULL, &t, 0);
+            put1(bd, t, "dirty", "uncommitted", 0);
+        }
+        kill(getpid(), SIGKILL);
+        _exit(0);
+    }
+    (void)waitpid(p, &st, 0);
 
-	(void)d1->close(d1, 0);
-	(void)d2->close(d2, 0);
-	(void)e->close(e, 0);
+    (void)d1->close(d1, 0);
+    (void)d2->close(d2, 0);
+    (void)e->close(e, 0);
 
-	/* Replace f.db with an empty (foreign) file. */
-	snprintf(path, sizeof(path), "%s/f.db", home);
-	(void)unlink(path);
-	if ((fp = fopen(path, "w")) != NULL)
-		(void)fclose(fp);
+    /* Replace f.db with an empty (foreign) file. */
+    snprintf(path, sizeof(path), "%s/f.db", home);
+    (void)unlink(path);
+    if ((fp = fopen(path, "w")) != NULL)
+        (void)fclose(fp);
 
-	/* Reopen: recovery must cope with the foreign file, not panic. */
-	if ((e = env_open(home, &r)) == NULL) {
-		CHECK(0, "reopen after foreign f.db: %s", db_strerror(r));
-		printf("recover_foreign_file: %d failure%s\n",
-		    fails, fails == 1 ? "" : "s");
-		return (1);
-	}
+    /* Reopen: recovery must cope with the foreign file, not panic. */
+    if ((e = env_open(home, &r)) == NULL) {
+        CHECK(0, "reopen after foreign f.db: %s", db_strerror(r));
+        printf("recover_foreign_file: %d failure%s\n", fails, fails == 1 ? "" : "s");
+        return (1);
+    }
 
-	/* keep.db must still have its committed record. */
-	if ((d2 = db_open(e, "keep.db", &r)) == NULL)
-		CHECK(0, "reopen keep.db: %s", db_strerror(r));
-	else {
-		r = get1(d2, "keep", out, sizeof(out));
-		CHECK(r == 0 && strcmp(out, "survive") == 0,
-		    "keep.db lost its record: r=%d out=\"%s\"",
-		    r, r == 0 ? out : "");
-		(void)d2->close(d2, 0);
-	}
+    /* keep.db must still have its committed record. */
+    if ((d2 = db_open(e, "keep.db", &r)) == NULL)
+        CHECK(0, "reopen keep.db: %s", db_strerror(r));
+    else {
+        r = get1(d2, "keep", out, sizeof(out));
+        CHECK(r == 0 && strcmp(out, "survive") == 0, "keep.db lost its record: r=%d out=\"%s\"", r,
+              r == 0 ? out : "");
+        (void)d2->close(d2, 0);
+    }
 
-	/*
+    /*
 	 * f.db is now the empty foreign file.  Recovery left it alone; what
 	 * matters is that the environment survived.  (Opening it with
 	 * DB_CREATE would simply make a fresh empty database, which is fine
 	 * and not part of what we are testing, so we do not open it here.)
 	 */
 
-	(void)e->close(e, 0);
+    (void)e->close(e, 0);
 
-	printf("recover_foreign_file: %d failure%s\n",
-	    fails, fails == 1 ? "" : "s");
-	return (fails == 0 ? 0 : 1);
+    printf("recover_foreign_file: %d failure%s\n", fails, fails == 1 ? "" : "s");
+    return (fails == 0 ? 0 : 1);
 }

@@ -17,17 +17,16 @@
  * PUBLIC: int __os_openhandle
  * PUBLIC:     (ENV *, const char *, int, int, DB_FH **);
  */
-int
-__os_openhandle(env, name, flags, mode, fhpp)
-	ENV *env;
-	const char *name;
-	int flags, mode;
-	DB_FH **fhpp;
+int __os_openhandle(env, name, flags, mode, fhpp)
+ENV *env;
+const char *name;
+int flags, mode;
+DB_FH **fhpp;
 {
-	DB_FH *fhp;
-	u_int nrepeat, retries;
-	int fcntl_flags, ret;
-	/*
+    DB_FH *fhp;
+    u_int nrepeat, retries;
+    int fcntl_flags, ret;
+    /*
 	 * Allocate the file handle and copy the file name.  We generally only
 	 * use the name for verbose or error messages, but on systems where we
 	 * can't unlink temporary files immediately, we use the name to unlink
@@ -35,31 +34,31 @@ __os_openhandle(env, name, flags, mode, fhpp)
 	 *
 	 * Lock the ENV handle and insert the new file handle on the list.
 	 */
-	if ((ret = __os_calloc(env, 1, sizeof(DB_FH), &fhp)) != 0)
-		return (ret);
-	if ((ret = __os_strdup(env, name, &fhp->name)) != 0)
-		goto err;
-	if (env != NULL) {
-		MUTEX_LOCK(env, env->mtx_env);
-		TAILQ_INSERT_TAIL(&env->fdlist, fhp, q);
-		MUTEX_UNLOCK(env, env->mtx_env);
-		F_SET(fhp, DB_FH_ENVLINK);
-	}
+    if ((ret = __os_calloc(env, 1, sizeof(DB_FH), &fhp)) != 0)
+        return (ret);
+    if ((ret = __os_strdup(env, name, &fhp->name)) != 0)
+        goto err;
+    if (env != NULL) {
+        MUTEX_LOCK(env, env->mtx_env);
+        TAILQ_INSERT_TAIL(&env->fdlist, fhp, q);
+        MUTEX_UNLOCK(env, env->mtx_env);
+        F_SET(fhp, DB_FH_ENVLINK);
+    }
 
-	/* If the application specified an interface, use it. */
-	if (DB_GLOBAL(j_open) != NULL) {
-		if ((fhp->fd = DB_GLOBAL(j_open)(name, flags, mode)) == -1) {
-			ret = __os_posix_err(__os_get_syserr());
-			goto err;
-		}
-		goto done;
-	}
+    /* If the application specified an interface, use it. */
+    if (DB_GLOBAL(j_open) != NULL) {
+        if ((fhp->fd = DB_GLOBAL(j_open)(name, flags, mode)) == -1) {
+            ret = __os_posix_err(__os_get_syserr());
+            goto err;
+        }
+        goto done;
+    }
 
-	retries = 0;
-	for (nrepeat = 1; nrepeat < 4; ++nrepeat) {
-		ret = 0;
+    retries = 0;
+    for (nrepeat = 1; nrepeat < 4; ++nrepeat) {
+        ret = 0;
 #ifdef __VMS
-		/*
+        /*
 		 * !!!
 		 * Open with full sharing on VMS.
 		 *
@@ -68,65 +67,66 @@ __os_openhandle(env, name, flags, mode, fhpp)
 		 * able to open files that mmap() has previously opened, e.g.,
 		 * when we're joining already existing DB regions.
 		 */
-		fhp->fd = open(name, flags, mode, "shr=get,put,upd,del,upi");
+        fhp->fd = open(name, flags, mode, "shr=get,put,upd,del,upi");
 #else
-		fhp->fd = open(name, flags, mode);
+        fhp->fd = open(name, flags, mode);
 #endif
-		if (fhp->fd != -1) {
-			ret = 0;
-			break;
-		}
+        if (fhp->fd != -1) {
+            ret = 0;
+            break;
+        }
 
-		switch (ret = __os_posix_err(__os_get_syserr())) {
-		case EMFILE:
-		case ENFILE:
-		case ENOSPC:
-			/*
+        switch (ret = __os_posix_err(__os_get_syserr())) {
+        case EMFILE:
+        case ENFILE:
+        case ENOSPC:
+            /*
 			 * If it's a "temporary" error, we retry up to 3 times,
 			 * waiting up to 12 seconds.  While it's not a problem
 			 * if we can't open a database, an inability to open a
 			 * log file is cause for serious dismay.
 			 */
-			__os_yield(env, nrepeat * 2, 0);
-			break;
-		case EAGAIN:
-		case EBUSY:
-		case EINTR:
-			/*
+            __os_yield(env, nrepeat * 2, 0);
+            break;
+        case EAGAIN:
+        case EBUSY:
+        case EINTR:
+            /*
 			 * If an EAGAIN, EBUSY or EINTR, retry immediately for
 			 * DB_RETRY times.
 			 */
-			if (++retries < DB_RETRY)
-				--nrepeat;
-			break;
-		default:
-			/* Open is silent on error. */
-			goto err;
-		}
-	}
+            if (++retries < DB_RETRY)
+                --nrepeat;
+            break;
+        default:
+            /* Open is silent on error. */
+            goto err;
+        }
+    }
 
-	if (ret == 0) {
+    if (ret == 0) {
 #if defined(HAVE_FCNTL_F_SETFD)
-		/* Deny file descriptor access to any child process. */
-		if ((fcntl_flags = fcntl(fhp->fd, F_GETFD)) == -1 ||
-		    fcntl(fhp->fd, F_SETFD, fcntl_flags | FD_CLOEXEC) == -1) {
-			ret = __os_get_syserr();
-			__db_syserr(env, ret, DB_STR("0162",
-			    "fcntl(F_SETFD)"));
-			ret = __os_posix_err(ret);
-			goto err;
-		}
+        /* Deny file descriptor access to any child process. */
+        if ((fcntl_flags = fcntl(fhp->fd, F_GETFD)) == -1 ||
+            fcntl(fhp->fd, F_SETFD, fcntl_flags | FD_CLOEXEC) == -1) {
+            ret = __os_get_syserr();
+            __db_syserr(env, ret, DB_STR("0162", "fcntl(F_SETFD)"));
+            ret = __os_posix_err(ret);
+            goto err;
+        }
 #else
-		COMPQUIET(fcntl_flags, 0);
+        COMPQUIET(fcntl_flags, 0);
 #endif
 
-done:		F_SET(fhp, DB_FH_OPENED);
-		*fhpp = fhp;
-		return (0);
-	}
+done:
+        F_SET(fhp, DB_FH_OPENED);
+        *fhpp = fhp;
+        return (0);
+    }
 
-err:	(void)__os_closehandle(env, fhp);
-	return (ret);
+err:
+    (void)__os_closehandle(env, fhp);
+    return (ret);
 }
 
 /*
@@ -135,59 +135,56 @@ err:	(void)__os_closehandle(env, fhp);
  *
  * PUBLIC: int __os_closehandle (ENV *, DB_FH *);
  */
-int
-__os_closehandle(env, fhp)
-	ENV *env;
-	DB_FH *fhp;
+int __os_closehandle(env, fhp)
+ENV *env;
+DB_FH *fhp;
 {
-	DB_ENV *dbenv;
-	int ret;
+    DB_ENV *dbenv;
+    int ret;
 
-	ret = 0;
+    ret = 0;
 
-	/*
+    /*
 	 * If we linked the DB_FH handle into the ENV, it needs to be
 	 * unlinked.
 	 */
-	DB_ASSERT(env, env != NULL || !F_ISSET(fhp, DB_FH_ENVLINK));
+    DB_ASSERT(env, env != NULL || !F_ISSET(fhp, DB_FH_ENVLINK));
 
-	if (env != NULL) {
-		dbenv = env->dbenv;
-		if (fhp->name != NULL && FLD_ISSET(
-		    dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
-			__db_msg(env, DB_STR_A("0163",
-			    "fileops: close %s", "%s"), fhp->name);
+    if (env != NULL) {
+        dbenv = env->dbenv;
+        if (fhp->name != NULL && FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
+            __db_msg(env, DB_STR_A("0163", "fileops: close %s", "%s"), fhp->name);
 
-		if (F_ISSET(fhp, DB_FH_ENVLINK)) {
-			/*
+        if (F_ISSET(fhp, DB_FH_ENVLINK)) {
+            /*
 			 * Lock the ENV handle and remove this file
 			 * handle from the list.
 			 */
-			MUTEX_LOCK(env, env->mtx_env);
-			TAILQ_REMOVE(&env->fdlist, fhp, q);
-			MUTEX_UNLOCK(env, env->mtx_env);
-		}
-	}
+            MUTEX_LOCK(env, env->mtx_env);
+            TAILQ_REMOVE(&env->fdlist, fhp, q);
+            MUTEX_UNLOCK(env, env->mtx_env);
+        }
+    }
 
-	/* Discard any underlying system file reference. */
-	if (F_ISSET(fhp, DB_FH_OPENED)) {
-		if (DB_GLOBAL(j_close) != NULL)
-			ret = DB_GLOBAL(j_close)(fhp->fd);
-		else
-			RETRY_CHK((close(fhp->fd)), ret);
-		if (ret != 0) {
-			__db_syserr(env, ret, DB_STR("0164", "close"));
-			ret = __os_posix_err(ret);
-		}
-	}
+    /* Discard any underlying system file reference. */
+    if (F_ISSET(fhp, DB_FH_OPENED)) {
+        if (DB_GLOBAL(j_close) != NULL)
+            ret = DB_GLOBAL(j_close)(fhp->fd);
+        else
+            RETRY_CHK((close(fhp->fd)), ret);
+        if (ret != 0) {
+            __db_syserr(env, ret, DB_STR("0164", "close"));
+            ret = __os_posix_err(ret);
+        }
+    }
 
-	/* Unlink the file if we haven't already done so. */
-	if (F_ISSET(fhp, DB_FH_UNLINK))
-		(void)__os_unlink(env, fhp->name, 0);
+    /* Unlink the file if we haven't already done so. */
+    if (F_ISSET(fhp, DB_FH_UNLINK))
+        (void)__os_unlink(env, fhp->name, 0);
 
-	if (fhp->name != NULL)
-		__os_free(env, fhp->name);
-	__os_free(env, fhp);
+    if (fhp->name != NULL)
+        __os_free(env, fhp->name);
+    __os_free(env, fhp);
 
-	return (ret);
+    return (ret);
 }

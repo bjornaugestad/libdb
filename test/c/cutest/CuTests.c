@@ -6,8 +6,6 @@
  * See the file LICENSE for redistribution information.
  */
 
-
-
 /* This is auto-generated code. Edit at your own peril. */
 #include <stdio.h>
 #include <stdlib.h>
@@ -71,225 +69,185 @@ extern int TestQueue(CuTest *ct);
 
 int RunChannelTests(CuString *output)
 {
-	CuSuite *suite = CuSuiteNew("TestChannel",
-	    TestChannelSuiteSetup, TestChannelSuiteTeardown);
-	int count;
+    CuSuite *suite = CuSuiteNew("TestChannel", TestChannelSuiteSetup, TestChannelSuiteTeardown);
+    int count;
 
-	SUITE_ADD_TEST(suite, TestChannelFeature,
-	    TestChannelTestSetup, TestChannelTestTeardown);
+    SUITE_ADD_TEST(suite, TestChannelFeature, TestChannelTestSetup, TestChannelTestTeardown);
 
-	CuSuiteRun(suite);
-	CuSuiteSummary(suite, output);
-	CuSuiteDetails(suite, output);
-	count = suite->failCount;
-	CuSuiteDelete(suite);
-	return (count);
+    CuSuiteRun(suite);
+    CuSuiteSummary(suite, output);
+    CuSuiteDetails(suite, output);
+    count = suite->failCount;
+    CuSuiteDelete(suite);
+    return (count);
 }
 
 int RunDbHotBackupTests(CuString *output)
 {
-	CuSuite *suite = CuSuiteNew("TestDbHotBackup",
-	    TestDbHotBackupSuiteSetup, TestDbHotBackupSuiteTeardown);
-	int count;
+    CuSuite *suite =
+        CuSuiteNew("TestDbHotBackup", TestDbHotBackupSuiteSetup, TestDbHotBackupSuiteTeardown);
+    int count;
 
-	SUITE_ADD_TEST(suite, TestDbHotBackupSimpleEnv,
-	    TestDbHotBackupTestSetup, TestDbHotBackupTestTeardown);
-	SUITE_ADD_TEST(suite, TestDbHotBackupPartitionDB,
-	    TestDbHotBackupTestSetup, TestDbHotBackupTestTeardown);
-	SUITE_ADD_TEST(suite, TestDbHotBackupMultiDataDir,
-	    TestDbHotBackupTestSetup, TestDbHotBackupTestTeardown);
-	SUITE_ADD_TEST(suite, TestDbHotBackupSetLogDir,
-	    TestDbHotBackupTestSetup, TestDbHotBackupTestTeardown);
-	SUITE_ADD_TEST(suite, TestDbHotBackupQueueDB,
-	    TestDbHotBackupTestSetup, TestDbHotBackupTestTeardown);
+    SUITE_ADD_TEST(suite, TestDbHotBackupSimpleEnv, TestDbHotBackupTestSetup,
+                   TestDbHotBackupTestTeardown);
+    SUITE_ADD_TEST(suite, TestDbHotBackupPartitionDB, TestDbHotBackupTestSetup,
+                   TestDbHotBackupTestTeardown);
+    SUITE_ADD_TEST(suite, TestDbHotBackupMultiDataDir, TestDbHotBackupTestSetup,
+                   TestDbHotBackupTestTeardown);
+    SUITE_ADD_TEST(suite, TestDbHotBackupSetLogDir, TestDbHotBackupTestSetup,
+                   TestDbHotBackupTestTeardown);
+    SUITE_ADD_TEST(suite, TestDbHotBackupQueueDB, TestDbHotBackupTestSetup,
+                   TestDbHotBackupTestTeardown);
 
-	CuSuiteRun(suite);
-	CuSuiteSummary(suite, output);
-	CuSuiteDetails(suite, output);
-	count = suite->failCount;
-	CuSuiteDelete(suite);
-	return (count);
+    CuSuiteRun(suite);
+    CuSuiteSummary(suite, output);
+    CuSuiteDetails(suite, output);
+    count = suite->failCount;
+    CuSuiteDelete(suite);
+    return (count);
 }
 
 int RunDbTunerTests(CuString *output)
 {
-	CuSuite *suite = CuSuiteNew("TestDbTuner",
-	    NULL, NULL);
-	int count;
+    CuSuite *suite = CuSuiteNew("TestDbTuner", NULL, NULL);
+    int count;
 
-	SUITE_ADD_TEST(suite, TestDbTuner,
-	    NULL, NULL);
+    SUITE_ADD_TEST(suite, TestDbTuner, NULL, NULL);
 
-	CuSuiteRun(suite);
-	CuSuiteSummary(suite, output);
-	CuSuiteDetails(suite, output);
-	count = suite->failCount;
-	CuSuiteDelete(suite);
-	return (count);
+    CuSuiteRun(suite);
+    CuSuiteSummary(suite, output);
+    CuSuiteDetails(suite, output);
+    count = suite->failCount;
+    CuSuiteDelete(suite);
+    return (count);
 }
 
 int RunEncryptionTests(CuString *output)
 {
-	CuSuite *suite = CuSuiteNew("TestEncryption",
-	    NULL, NULL);
-	int count;
+    CuSuite *suite = CuSuiteNew("TestEncryption", NULL, NULL);
+    int count;
 
-	SUITE_ADD_TEST(suite, TestNoEncryptedDb,
-	    NULL, NULL);
-	SUITE_ADD_TEST(suite, TestEncryptedDbFlag,
-	    NULL, NULL);
-	SUITE_ADD_TEST(suite, TestEncryptedDb,
-	    NULL, NULL);
-	SUITE_ADD_TEST(suite, TestEncryptedDbFlagAndDb,
-	    NULL, NULL);
-	SUITE_ADD_TEST(suite, TestEnvWithNoEncryption,
-	    NULL, NULL);
-	SUITE_ADD_TEST(suite, TestEnvWithEncryptedDbFlag,
-	    NULL, NULL);
-	SUITE_ADD_TEST(suite, TestEnvWithEncryptedDb,
-	    NULL, NULL);
-	SUITE_ADD_TEST(suite, TestEnvWithEncryptedDbFlagAndDb,
-	    NULL, NULL);
-	SUITE_ADD_TEST(suite, TestEncyptedEnv,
-	    NULL, NULL);
-	SUITE_ADD_TEST(suite, TestEncyptedEnvWithEncyptedDbFlag,
-	    NULL, NULL);
-	SUITE_ADD_TEST(suite, TestEncyptedEnvWithEncyptedDb,
-	    NULL, NULL);
-	SUITE_ADD_TEST(suite, TestEncyptedEnvWithEncryptedDbFlagAndDb,
-	    NULL, NULL);
+    SUITE_ADD_TEST(suite, TestNoEncryptedDb, NULL, NULL);
+    SUITE_ADD_TEST(suite, TestEncryptedDbFlag, NULL, NULL);
+    SUITE_ADD_TEST(suite, TestEncryptedDb, NULL, NULL);
+    SUITE_ADD_TEST(suite, TestEncryptedDbFlagAndDb, NULL, NULL);
+    SUITE_ADD_TEST(suite, TestEnvWithNoEncryption, NULL, NULL);
+    SUITE_ADD_TEST(suite, TestEnvWithEncryptedDbFlag, NULL, NULL);
+    SUITE_ADD_TEST(suite, TestEnvWithEncryptedDb, NULL, NULL);
+    SUITE_ADD_TEST(suite, TestEnvWithEncryptedDbFlagAndDb, NULL, NULL);
+    SUITE_ADD_TEST(suite, TestEncyptedEnv, NULL, NULL);
+    SUITE_ADD_TEST(suite, TestEncyptedEnvWithEncyptedDbFlag, NULL, NULL);
+    SUITE_ADD_TEST(suite, TestEncyptedEnvWithEncyptedDb, NULL, NULL);
+    SUITE_ADD_TEST(suite, TestEncyptedEnvWithEncryptedDbFlagAndDb, NULL, NULL);
 
-	CuSuiteRun(suite);
-	CuSuiteSummary(suite, output);
-	CuSuiteDetails(suite, output);
-	count = suite->failCount;
-	CuSuiteDelete(suite);
-	return (count);
+    CuSuiteRun(suite);
+    CuSuiteSummary(suite, output);
+    CuSuiteDetails(suite, output);
+    count = suite->failCount;
+    CuSuiteDelete(suite);
+    return (count);
 }
 
 int RunEnvConfigTests(CuString *output)
 {
-	CuSuite *suite = CuSuiteNew("TestEnvConfig",
-	    TestEnvConfigSuiteSetup, TestEnvConfigSuiteTeardown);
-	int count;
+    CuSuite *suite =
+        CuSuiteNew("TestEnvConfig", TestEnvConfigSuiteSetup, TestEnvConfigSuiteTeardown);
+    int count;
 
-	SUITE_ADD_TEST(suite, TestSetTxMax,
-	    TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
-	SUITE_ADD_TEST(suite, TestSetLogMax,
-	    TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
-	SUITE_ADD_TEST(suite, TestSetLogBufferSize,
-	    TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
-	SUITE_ADD_TEST(suite, TestSetLogRegionSize,
-	    TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
-	SUITE_ADD_TEST(suite, TestGetLockConflicts,
-	    TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
-	SUITE_ADD_TEST(suite, TestSetLockDetect,
-	    TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
-	SUITE_ADD_TEST(suite, TestLockMaxLocks,
-	    TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
-	SUITE_ADD_TEST(suite, TestLockMaxLockers,
-	    TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
-	SUITE_ADD_TEST(suite, TestSetLockMaxObjects,
-	    TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
-	SUITE_ADD_TEST(suite, TestSetLockTimeout,
-	    TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
-	SUITE_ADD_TEST(suite, TestSetTransactionTimeout,
-	    TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
-	SUITE_ADD_TEST(suite, TestSetCachesize,
-	    TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
+    SUITE_ADD_TEST(suite, TestSetTxMax, TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
+    SUITE_ADD_TEST(suite, TestSetLogMax, TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
+    SUITE_ADD_TEST(suite, TestSetLogBufferSize, TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
+    SUITE_ADD_TEST(suite, TestSetLogRegionSize, TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
+    SUITE_ADD_TEST(suite, TestGetLockConflicts, TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
+    SUITE_ADD_TEST(suite, TestSetLockDetect, TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
+    SUITE_ADD_TEST(suite, TestLockMaxLocks, TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
+    SUITE_ADD_TEST(suite, TestLockMaxLockers, TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
+    SUITE_ADD_TEST(suite, TestSetLockMaxObjects, TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
+    SUITE_ADD_TEST(suite, TestSetLockTimeout, TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
+    SUITE_ADD_TEST(suite, TestSetTransactionTimeout, TestEnvConfigTestSetup,
+                   TestEnvConfigTestTeardown);
+    SUITE_ADD_TEST(suite, TestSetCachesize, TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
 
-	CuSuiteRun(suite);
-	CuSuiteSummary(suite, output);
-	CuSuiteDetails(suite, output);
-	count = suite->failCount;
-	CuSuiteDelete(suite);
-	return (count);
+    CuSuiteRun(suite);
+    CuSuiteSummary(suite, output);
+    CuSuiteDetails(suite, output);
+    count = suite->failCount;
+    CuSuiteDelete(suite);
+    return (count);
 }
 
 int RunEnvMethodTests(CuString *output)
 {
-	CuSuite *suite = CuSuiteNew("TestEnvMethod",
-	    NULL, NULL);
-	int count;
+    CuSuite *suite = CuSuiteNew("TestEnvMethod", NULL, NULL);
+    int count;
 
-	SUITE_ADD_TEST(suite, TestSetThreadCount,
-	    NULL, NULL); /* SKIP */
+    SUITE_ADD_TEST(suite, TestSetThreadCount, NULL, NULL); /* SKIP */
 
-	CuSuiteRun(suite);
-	CuSuiteSummary(suite, output);
-	CuSuiteDetails(suite, output);
-	count = suite->failCount;
-	CuSuiteDelete(suite);
-	return (count);
+    CuSuiteRun(suite);
+    CuSuiteSummary(suite, output);
+    CuSuiteDetails(suite, output);
+    count = suite->failCount;
+    CuSuiteDelete(suite);
+    return (count);
 }
 
 int RunKeyExistErrorReturnTests(CuString *output)
 {
-	CuSuite *suite = CuSuiteNew("TestKeyExistErrorReturn",
-	    NULL, NULL);
-	int count;
+    CuSuite *suite = CuSuiteNew("TestKeyExistErrorReturn", NULL, NULL);
+    int count;
 
-	SUITE_ADD_TEST(suite, TestKeyExistErrorReturn,
-	    NULL, NULL);
+    SUITE_ADD_TEST(suite, TestKeyExistErrorReturn, NULL, NULL);
 
-	CuSuiteRun(suite);
-	CuSuiteSummary(suite, output);
-	CuSuiteDetails(suite, output);
-	count = suite->failCount;
-	CuSuiteDelete(suite);
-	return (count);
+    CuSuiteRun(suite);
+    CuSuiteSummary(suite, output);
+    CuSuiteDetails(suite, output);
+    count = suite->failCount;
+    CuSuiteDelete(suite);
+    return (count);
 }
 
 int RunPartialTests(CuString *output)
 {
-	CuSuite *suite = CuSuiteNew("TestPartial",
-	    TestPartialSuiteSetup, TestPartialSuiteTeardown);
-	int count;
+    CuSuite *suite = CuSuiteNew("TestPartial", TestPartialSuiteSetup, TestPartialSuiteTeardown);
+    int count;
 
-	SUITE_ADD_TEST(suite, TestDbPartialGet,
-	    TestPartialTestSetup, TestPartialTestTeardown);
-	SUITE_ADD_TEST(suite, TestDbPartialPGet,
-	    TestPartialTestSetup, TestPartialTestTeardown);
-	SUITE_ADD_TEST(suite, TestCursorPartialGet,
-	    TestPartialTestSetup, TestPartialTestTeardown);
-	SUITE_ADD_TEST(suite, TestCursorPartialPGet,
-	    TestPartialTestSetup, TestPartialTestTeardown);
+    SUITE_ADD_TEST(suite, TestDbPartialGet, TestPartialTestSetup, TestPartialTestTeardown);
+    SUITE_ADD_TEST(suite, TestDbPartialPGet, TestPartialTestSetup, TestPartialTestTeardown);
+    SUITE_ADD_TEST(suite, TestCursorPartialGet, TestPartialTestSetup, TestPartialTestTeardown);
+    SUITE_ADD_TEST(suite, TestCursorPartialPGet, TestPartialTestSetup, TestPartialTestTeardown);
 
-	CuSuiteRun(suite);
-	CuSuiteSummary(suite, output);
-	CuSuiteDetails(suite, output);
-	count = suite->failCount;
-	CuSuiteDelete(suite);
-	return (count);
+    CuSuiteRun(suite);
+    CuSuiteSummary(suite, output);
+    CuSuiteDetails(suite, output);
+    count = suite->failCount;
+    CuSuiteDelete(suite);
+    return (count);
 }
 
 int RunQueueTests(CuString *output)
 {
-	CuSuite *suite = CuSuiteNew("TestQueue",
-	    NULL, NULL);
-	int count;
+    CuSuite *suite = CuSuiteNew("TestQueue", NULL, NULL);
+    int count;
 
-	SUITE_ADD_TEST(suite, TestQueue,
-	    NULL, NULL);
+    SUITE_ADD_TEST(suite, TestQueue, NULL, NULL);
 
-	CuSuiteRun(suite);
-	CuSuiteSummary(suite, output);
-	CuSuiteDetails(suite, output);
-	count = suite->failCount;
-	CuSuiteDelete(suite);
-	return (count);
+    CuSuiteRun(suite);
+    CuSuiteSummary(suite, output);
+    CuSuiteDetails(suite, output);
+    count = suite->failCount;
+    CuSuiteDelete(suite);
+    return (count);
 }
 
 TestSuite g_suites[] = {
-	{ "TestChannel", RunChannelTests },
-	{ "TestDbHotBackup", RunDbHotBackupTests },
-	{ "TestDbTuner", RunDbTunerTests },
-	{ "TestEncryption", RunEncryptionTests },
-	{ "TestEnvConfig", RunEnvConfigTests },
-	{ "TestEnvMethod", RunEnvMethodTests },
-	{ "TestKeyExistErrorReturn", RunKeyExistErrorReturnTests },
-	{ "TestPartial", RunPartialTests },
-	{ "TestQueue", RunQueueTests },
-	{ "", NULL },
+    {"TestChannel", RunChannelTests},
+    {"TestDbHotBackup", RunDbHotBackupTests},
+    {"TestDbTuner", RunDbTunerTests},
+    {"TestEncryption", RunEncryptionTests},
+    {"TestEnvConfig", RunEnvConfigTests},
+    {"TestEnvMethod", RunEnvMethodTests},
+    {"TestKeyExistErrorReturn", RunKeyExistErrorReturnTests},
+    {"TestPartial", RunPartialTests},
+    {"TestQueue", RunQueueTests},
+    {"", NULL},
 };
-

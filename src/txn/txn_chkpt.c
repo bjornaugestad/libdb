@@ -46,8 +46,8 @@
 #include "dbinc/txn.h"
 
 #ifdef HAVE_DST
-#include "sim_inject.h"			/* DST planted-bug harness. */
-#include "sim_buggify.h"			/* DST buggify points. */
+#include "sim_inject.h"  /* DST planted-bug harness. */
+#include "sim_buggify.h" /* DST buggify points. */
 #endif
 
 /*
@@ -57,21 +57,19 @@
  * PUBLIC: int __txn_checkpoint_pp
  * PUBLIC:     (DB_ENV *, uint32_t, uint32_t, uint32_t);
  */
-int
-__txn_checkpoint_pp(dbenv, kbytes, minutes, flags)
-	DB_ENV *dbenv;
-	uint32_t kbytes, minutes, flags;
+int __txn_checkpoint_pp(dbenv, kbytes, minutes, flags)
+DB_ENV *dbenv;
+uint32_t kbytes, minutes, flags;
 {
-	DB_THREAD_INFO *ip;
-	ENV *env;
-	int ret;
+    DB_THREAD_INFO *ip;
+    ENV *env;
+    int ret;
 
-	env = dbenv->env;
+    env = dbenv->env;
 
-	ENV_REQUIRES_CONFIG(env,
-	    env->tx_handle, "txn_checkpoint", DB_INIT_TXN);
+    ENV_REQUIRES_CONFIG(env, env->tx_handle, "txn_checkpoint", DB_INIT_TXN);
 
-	/*
+    /*
 	 * On a replication client, all transactions are read-only; therefore,
 	 * a checkpoint is a null-op.
 	 *
@@ -80,14 +78,13 @@ __txn_checkpoint_pp(dbenv, kbytes, minutes, flags)
 	 * to operate as it gets promoted or demoted between being a
 	 * master and a client.
 	 */
-	if (IS_REP_CLIENT(env))
-		return (0);
+    if (IS_REP_CLIENT(env))
+        return (0);
 
-	ENV_ENTER(env, ip);
-	REPLICATION_WRAP(env,
-	    (__txn_checkpoint(env, kbytes, minutes, flags)), 0, ret);
-	ENV_LEAVE(env, ip);
-	return (ret);
+    ENV_ENTER(env, ip);
+    REPLICATION_WRAP(env, (__txn_checkpoint(env, kbytes, minutes, flags)), 0, ret);
+    ENV_LEAVE(env, ip);
+    return (ret);
 }
 
 /*
@@ -97,85 +94,82 @@ __txn_checkpoint_pp(dbenv, kbytes, minutes, flags)
  * PUBLIC: int __txn_checkpoint
  * PUBLIC:	(ENV *, uint32_t, uint32_t, uint32_t);
  */
-int
-__txn_checkpoint(env, kbytes, minutes, flags)
-	ENV *env;
-	uint32_t kbytes, minutes, flags;
+int __txn_checkpoint(env, kbytes, minutes, flags)
+ENV *env;
+uint32_t kbytes, minutes, flags;
 {
-	DB_LOG *dblp;
-	DB_LSN ckp_lsn, last_ckp, msg_lsn;
+    DB_LOG *dblp;
+    DB_LSN ckp_lsn, last_ckp, msg_lsn;
 #if defined(HAVE_DST)
 #if DB_DST_BUG(5)
-	DB_LSN bad_ckp;
+    DB_LSN bad_ckp;
 #endif
 #endif
-	DB_TXNMGR *mgr;
-	DB_TXNREGION *region;
-	LOG *lp;
-	REGENV *renv;
-	REGINFO *infop;
-	time_t last_ckp_time, now;
-	uint32_t bytes, id, logflags, mbytes, op;
-	int ret;
+    DB_TXNMGR *mgr;
+    DB_TXNREGION *region;
+    LOG *lp;
+    REGENV *renv;
+    REGINFO *infop;
+    time_t last_ckp_time, now;
+    uint32_t bytes, id, logflags, mbytes, op;
+    int ret;
 
-	ret = 0;
+    ret = 0;
 
-	/*
+    /*
 	 * A client will only call through here during recovery,
 	 * so just sync the Mpool and go home.  We want to be sure
 	 * that since queue meta pages are not rolled back that they
 	 * are clean in the cache prior to any transaction log
 	 * truncation due to syncup.
 	 */
-	if (IS_REP_CLIENT(env)) {
-		if (MPOOL_ON(env) &&
-		    (ret = __memp_sync(env, DB_SYNC_CHECKPOINT, NULL)) != 0) {
-			__db_err(env, ret, DB_STR("4518",
-		    "txn_checkpoint: failed to flush the buffer cache"));
-			return (ret);
-		}
-		return (0);
-	}
+    if (IS_REP_CLIENT(env)) {
+        if (MPOOL_ON(env) && (ret = __memp_sync(env, DB_SYNC_CHECKPOINT, NULL)) != 0) {
+            __db_err(env, ret, DB_STR("4518", "txn_checkpoint: failed to flush the buffer cache"));
+            return (ret);
+        }
+        return (0);
+    }
 
-	dblp = env->lg_handle;
-	lp = dblp->reginfo.primary;
-	mgr = env->tx_handle;
-	region = mgr->reginfo.primary;
-	infop = env->reginfo;
-	renv = infop->primary;
-	/*
+    dblp = env->lg_handle;
+    lp = dblp->reginfo.primary;
+    mgr = env->tx_handle;
+    region = mgr->reginfo.primary;
+    infop = env->reginfo;
+    renv = infop->primary;
+    /*
 	 * No mutex is needed as envid is read-only once it is set.
 	 */
-	id = renv->envid;
+    id = renv->envid;
 
-	/*
+    /*
 	 * SSI: a checkpoint is a convenient, infrequent point at which to
 	 * reclaim SIREAD markers left by committed snapshot-safe readers whose
 	 * snapshots are no longer visible to any active reader.  Best effort.
 	 */
-	if (LOCKING_ON(env))
-		(void)__lock_sicleanup(env);
+    if (LOCKING_ON(env))
+        (void)__lock_sicleanup(env);
 
-	MUTEX_LOCK(env, region->mtx_ckp);
-	/*
+    MUTEX_LOCK(env, region->mtx_ckp);
+    /*
 	 * The checkpoint LSN is an LSN such that all transactions begun before
 	 * it are complete.  Our first guess (corrected below based on the list
 	 * of active transactions) is the last-written LSN.
 	 */
-	if ((ret = __log_current_lsn_int(env, &ckp_lsn, &mbytes, &bytes)) != 0)
-		goto err;
+    if ((ret = __log_current_lsn_int(env, &ckp_lsn, &mbytes, &bytes)) != 0)
+        goto err;
 
-	/*
+    /*
 	 * Save for possible use in START_SYNC message.
 	 */
-	msg_lsn = ckp_lsn;
-	if (!LF_ISSET(DB_FORCE)) {
-		/* Don't checkpoint a quiescent database. */
-		if (bytes == 0 && mbytes == 0)
-			goto err;
+    msg_lsn = ckp_lsn;
+    if (!LF_ISSET(DB_FORCE)) {
+        /* Don't checkpoint a quiescent database. */
+        if (bytes == 0 && mbytes == 0)
+            goto err;
 
 #ifdef HAVE_DST
-		/*
+        /*
 		 * BUGGIFY txn.chkpt_force: take the checkpoint NOW even though
 		 * the kbytes/minutes threshold has not been reached (there IS
 		 * log activity -- the quiescent guard above already bailed if
@@ -186,40 +180,39 @@ __txn_checkpoint(env, kbytes, minutes, flags)
 		 * time-or-bytes policy would, stressing checkpoint-vs-workload
 		 * interleavings.
 		 */
-		if (DB_BUGGIFY(BUGGIFY_TXN_CHKPT_FORCE))
-			goto do_ckp;
+        if (DB_BUGGIFY(BUGGIFY_TXN_CHKPT_FORCE))
+            goto do_ckp;
 #endif
 
-		/*
+        /*
 		 * If either kbytes or minutes is non-zero, then only take the
 		 * checkpoint if more than "minutes" minutes have passed or if
 		 * more than "kbytes" of log data have been written since the
 		 * last checkpoint.
 		 */
-		if (kbytes != 0 &&
-		    mbytes * 1024 + bytes / 1024 >= (uint32_t)kbytes)
-			goto do_ckp;
+        if (kbytes != 0 && mbytes * 1024 + bytes / 1024 >= (uint32_t)kbytes)
+            goto do_ckp;
 
-		if (minutes != 0) {
-			(void)time(&now);
+        if (minutes != 0) {
+            (void)time(&now);
 
-			TXN_SYSTEM_LOCK(env);
-			last_ckp_time = region->time_ckp;
-			TXN_SYSTEM_UNLOCK(env);
+            TXN_SYSTEM_LOCK(env);
+            last_ckp_time = region->time_ckp;
+            TXN_SYSTEM_UNLOCK(env);
 
-			if (now - last_ckp_time >= (time_t)(minutes * 60))
-				goto do_ckp;
-		}
+            if (now - last_ckp_time >= (time_t)(minutes * 60))
+                goto do_ckp;
+        }
 
-		/*
+        /*
 		 * If we checked time and data and didn't go to checkpoint,
 		 * we're done.
 		 */
-		if (minutes != 0 || kbytes != 0)
-			goto err;
-	}
+        if (minutes != 0 || kbytes != 0)
+            goto err;
+    }
 
-	/*
+    /*
 	 * We must single thread checkpoints otherwise the chk_lsn may get out
 	 * of order.  We need to capture the start of the earliest currently
 	 * active transaction (chk_lsn) and then flush all buffers.  While
@@ -228,10 +221,10 @@ __txn_checkpoint(env, kbytes, minutes, flags)
 	 * then remove a log this checkpoint depends on.
 	 */
 do_ckp:
-	if ((ret = __txn_getactive(env, &ckp_lsn)) != 0)
-		goto err;
+    if ((ret = __txn_getactive(env, &ckp_lsn)) != 0)
+        goto err;
 
-	/*
+    /*
 	 * Checkpoints in replication groups can cause performance problems.
 	 *
 	 * As on the master, checkpoint on the replica requires the cache be
@@ -249,40 +242,36 @@ do_ckp:
 	 * clients can start flushing their cache in preparation for the
 	 * arrival of the checkpoint record.
 	 */
-	if (LOGGING_ON(env) && IS_REP_MASTER(env)) {
+    if (LOGGING_ON(env) && IS_REP_MASTER(env)) {
 #ifdef HAVE_REPLICATION_THREADS
-		/*
+        /*
 		 * If repmgr is configured in the shared environment, but no
 		 * send() function configured for this process, assume we have a
 		 * replication-unaware process that wants to automatically
 		 * participate in replication (i.e., sending replication
 		 * messages to clients).
 		 */
-		if (env->rep_handle->send == NULL &&
-		    F_ISSET(env, ENV_THREAD) && APP_IS_REPMGR(env) &&
-		    (ret = __repmgr_autostart(env)) != 0)
-			goto err;
+        if (env->rep_handle->send == NULL && F_ISSET(env, ENV_THREAD) && APP_IS_REPMGR(env) &&
+            (ret = __repmgr_autostart(env)) != 0)
+            goto err;
 #endif
-		/*
+        /*
 		 * Send the LSN (saved in msg_lsn) where the sync starts
 		 * on the master.  Clients must have this LSN to assure that
 		 * they have applied all txns up to this point.
 		 */
-		if (env->rep_handle->send != NULL)
-			(void)__rep_send_message(env, DB_EID_BROADCAST,
-			    REP_START_SYNC, &msg_lsn, NULL, 0, 0);
-	}
+        if (env->rep_handle->send != NULL)
+            (void)__rep_send_message(env, DB_EID_BROADCAST, REP_START_SYNC, &msg_lsn, NULL, 0, 0);
+    }
 
-	/* Flush the cache. */
-	if (MPOOL_ON(env) &&
-	    (ret = __memp_sync_int(
-		env, NULL, 0, DB_SYNC_CHECKPOINT, NULL, NULL)) != 0) {
-		__db_err(env, ret, DB_STR("4519",
-		    "txn_checkpoint: failed to flush the buffer cache"));
-		goto err;
-	}
+    /* Flush the cache. */
+    if (MPOOL_ON(env) &&
+        (ret = __memp_sync_int(env, NULL, 0, DB_SYNC_CHECKPOINT, NULL, NULL)) != 0) {
+        __db_err(env, ret, DB_STR("4519", "txn_checkpoint: failed to flush the buffer cache"));
+        goto err;
+    }
 
-	/*
+    /*
 	 * #138: proactively reclaim obsolete MVCC version buffers now that the
 	 * cache is flushed.  Without this, an obsolete version is freed only
 	 * when __memp_alloc happens to hunt an eviction victim in its bucket;
@@ -294,10 +283,10 @@ do_ckp:
 	 * same __txn_remove_buffer free path -- so it can never free a version
 	 * any live reader's snapshot can still see.  Best effort.
 	 */
-	if (MPOOL_ON(env))
-		(void)__memp_purge_obsolete(env);
+    if (MPOOL_ON(env))
+        (void)__memp_purge_obsolete(env);
 
-	/*
+    /*
 	 * The client won't have more dirty pages to flush from its cache than
 	 * the master did, but there may be differences between the hardware,
 	 * I/O configuration and workload on the master and the client that
@@ -310,24 +299,22 @@ do_ckp:
 	 * Currently turned off when testing, because it makes the test suite
 	 * take a long time to run.
 	 */
-#ifndef	CONFIG_TEST
-	if (LOGGING_ON(env) &&
-	    IS_REP_MASTER(env) && env->rep_handle->send != NULL &&
-	    !LF_ISSET(DB_CKP_INTERNAL) &&
-	    env->rep_handle->region->chkpt_delay != 0)
-		__os_yield(env, 0, env->rep_handle->region->chkpt_delay);
+#ifndef CONFIG_TEST
+    if (LOGGING_ON(env) && IS_REP_MASTER(env) && env->rep_handle->send != NULL &&
+        !LF_ISSET(DB_CKP_INTERNAL) && env->rep_handle->region->chkpt_delay != 0)
+        __os_yield(env, 0, env->rep_handle->region->chkpt_delay);
 #endif
 
-	/*
+    /*
 	 * Because we can't be a replication client here, and because
 	 * recovery (somewhat unusually) calls txn_checkpoint and expects
 	 * it to write a log message, LOGGING_ON is the correct macro here.
 	 */
-	if (LOGGING_ON(env)) {
-		TXN_SYSTEM_LOCK(env);
-		last_ckp = region->last_ckp;
-		TXN_SYSTEM_UNLOCK(env);
-		/*
+    if (LOGGING_ON(env)) {
+        TXN_SYSTEM_LOCK(env);
+        last_ckp = region->last_ckp;
+        TXN_SYSTEM_UNLOCK(env);
+        /*
 		 * Put out records for the open files before we log
 		 * the checkpoint.  The records are certain to be at
 		 * or after ckp_lsn, but before the checkpoint record
@@ -335,22 +322,22 @@ do_ckp:
 		 * recovery from the ckp_lsn contained in this
 		 * checkpoint.
 		 */
-		logflags = DB_LOG_CHKPNT;
-		/*
+        logflags = DB_LOG_CHKPNT;
+        /*
 		 * If this is a normal checkpoint, log files as checkpoints.
 		 * If we are recovering, only log as DBREG_RCLOSE if
 		 * there are no prepared txns.  Otherwise, it should
 		 * stay as DBREG_CHKPNT.
 		 */
-		op = DBREG_CHKPNT;
-		if (!IS_RECOVERING(env))
-			logflags |= DB_FLUSH;
-		else if (region->stat.st_nrestores == 0)
-			op = DBREG_RCLOSE;
-		if ((ret = __dbreg_log_files(env, op)) != 0 ||
+        op = DBREG_CHKPNT;
+        if (!IS_RECOVERING(env))
+            logflags |= DB_FLUSH;
+        else if (region->stat.st_nrestores == 0)
+            op = DBREG_RCLOSE;
+        if ((ret = __dbreg_log_files(env, op)) != 0 ||
 #if defined(HAVE_DST)
 #if DB_DST_BUG(5)
-		/*
+            /*
 		 * PLANTED BUG CKPBADLSN (DB_DST_INJECT_BUG=5): write a
 		 * checkpoint record whose recorded ckp_lsn is advanced far
 		 * past the true one.  Recovery reads this record and starts
@@ -360,32 +347,32 @@ do_ckp:
 		 * "post-checkpoint committed data survives" invariant fires.
 		 * Compiled out of every normal build.
 		 */
-		    (bad_ckp = ckp_lsn, bad_ckp.offset += 100000000,
-		    ret = __txn_ckp_log(env, NULL, &ckp_lsn, logflags,
-		    &bad_ckp, &last_ckp, (int32_t)time(NULL), id, 0)) != 0) {
+            (bad_ckp = ckp_lsn, bad_ckp.offset += 100000000,
+             ret = __txn_ckp_log(env, NULL, &ckp_lsn, logflags, &bad_ckp, &last_ckp,
+                                 (int32_t)time(NULL), id, 0)) != 0) {
 #else
-		    (ret = __txn_ckp_log(env, NULL, &ckp_lsn, logflags,
-		    &ckp_lsn, &last_ckp, (int32_t)time(NULL), id, 0)) != 0) {
+            (ret = __txn_ckp_log(env, NULL, &ckp_lsn, logflags, &ckp_lsn, &last_ckp,
+                                 (int32_t)time(NULL), id, 0)) != 0) {
 #endif
 #else
-		    (ret = __txn_ckp_log(env, NULL, &ckp_lsn, logflags,
-		    &ckp_lsn, &last_ckp, (int32_t)time(NULL), id, 0)) != 0) {
+            (ret = __txn_ckp_log(env, NULL, &ckp_lsn, logflags, &ckp_lsn, &last_ckp,
+                                 (int32_t)time(NULL), id, 0)) != 0) {
 #endif
-			__db_err(env, ret, DB_STR_A("4520",
-			    "txn_checkpoint: log failed at LSN [%ld %ld]",
-			    "%ld %ld"),
-			    (long)ckp_lsn.file, (long)ckp_lsn.offset);
-			goto err;
-		}
+            __db_err(env, ret,
+                     DB_STR_A("4520", "txn_checkpoint: log failed at LSN [%ld %ld]", "%ld %ld"),
+                     (long)ckp_lsn.file, (long)ckp_lsn.offset);
+            goto err;
+        }
 
-		if ((ret = __txn_updateckp(env, &ckp_lsn)) != 0)
-			goto err;
-	}
+        if ((ret = __txn_updateckp(env, &ckp_lsn)) != 0)
+            goto err;
+    }
 
-err:	MUTEX_UNLOCK(env, region->mtx_ckp);
-	if (ret == 0 && lp->db_log_autoremove)
-		__log_autoremove(env);
-	return (ret);
+err:
+    MUTEX_UNLOCK(env, region->mtx_ckp);
+    if (ret == 0 && lp->db_log_autoremove)
+        __log_autoremove(env);
+    return (ret);
 }
 
 /*
@@ -402,19 +389,18 @@ err:	MUTEX_UNLOCK(env, region->mtx_ckp);
  *
  * PUBLIC: int __txn_getactive (ENV *, DB_LSN *);
  */
-int
-__txn_getactive(env, lsnp)
-	ENV *env;
-	DB_LSN *lsnp;
+int __txn_getactive(env, lsnp)
+ENV *env;
+DB_LSN *lsnp;
 {
-	DB_TXNMGR *mgr;
-	DB_TXNREGION *region;
-	TXN_DETAIL *td;
+    DB_TXNMGR *mgr;
+    DB_TXNREGION *region;
+    TXN_DETAIL *td;
 
-	mgr = env->tx_handle;
-	region = mgr->reginfo.primary;
+    mgr = env->tx_handle;
+    region = mgr->reginfo.primary;
 
-	/*
+    /*
 	 * M1 (RFC 0015): begin_lsn is written inside __log_put under
 	 * LOG_SYSTEM_LOCK (DB_SET_TXN_LSNP; the two 32-bit stores at
 	 * log_put.c:189-190) and read here under TXN_SYSTEM_LOCK.  When the two
@@ -428,19 +414,18 @@ __txn_getactive(env, lsnp)
 	 * cheap -- the RFC's recommended fix over widening begin_lsn to a
 	 * 64-bit atomic, which would touch DB_LSN handling everywhere.
 	 */
-	TXN_SYSTEM_LOCK(env);
-	if (F_ISSET(region, TXN_REGION_LATCHSPLIT) && LOGGING_ON(env))
-		LOG_SYSTEM_LOCK(env);
-	SH_TAILQ_FOREACH(td, &region->active_txn, links, __txn_detail)
-		if (td->begin_lsn.file != 0 &&
-		    td->begin_lsn.offset != 0 &&
-		    LOG_COMPARE(&td->begin_lsn, lsnp) < 0)
-			*lsnp = td->begin_lsn;
-	if (F_ISSET(region, TXN_REGION_LATCHSPLIT) && LOGGING_ON(env))
-		LOG_SYSTEM_UNLOCK(env);
-	TXN_SYSTEM_UNLOCK(env);
+    TXN_SYSTEM_LOCK(env);
+    if (F_ISSET(region, TXN_REGION_LATCHSPLIT) && LOGGING_ON(env))
+        LOG_SYSTEM_LOCK(env);
+    SH_TAILQ_FOREACH(td, &region->active_txn, links, __txn_detail)
+    if (td->begin_lsn.file != 0 && td->begin_lsn.offset != 0 &&
+        LOG_COMPARE(&td->begin_lsn, lsnp) < 0)
+        *lsnp = td->begin_lsn;
+    if (F_ISSET(region, TXN_REGION_LATCHSPLIT) && LOGGING_ON(env))
+        LOG_SYSTEM_UNLOCK(env);
+    TXN_SYSTEM_UNLOCK(env);
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -449,27 +434,26 @@ __txn_getactive(env, lsnp)
  *
  * PUBLIC: int __txn_getckp (ENV *, DB_LSN *);
  */
-int
-__txn_getckp(env, lsnp)
-	ENV *env;
-	DB_LSN *lsnp;
+int __txn_getckp(env, lsnp)
+ENV *env;
+DB_LSN *lsnp;
 {
-	DB_LSN lsn;
-	DB_TXNMGR *mgr;
-	DB_TXNREGION *region;
+    DB_LSN lsn;
+    DB_TXNMGR *mgr;
+    DB_TXNREGION *region;
 
-	mgr = env->tx_handle;
-	region = mgr->reginfo.primary;
+    mgr = env->tx_handle;
+    region = mgr->reginfo.primary;
 
-	TXN_SYSTEM_LOCK(env);
-	lsn = region->last_ckp;
-	TXN_SYSTEM_UNLOCK(env);
+    TXN_SYSTEM_LOCK(env);
+    lsn = region->last_ckp;
+    TXN_SYSTEM_UNLOCK(env);
 
-	if (IS_ZERO_LSN(lsn))
-		return (DB_NOTFOUND);
+    if (IS_ZERO_LSN(lsn))
+        return (DB_NOTFOUND);
 
-	*lsnp = lsn;
-	return (0);
+    *lsnp = lsn;
+    return (0);
 }
 
 /*
@@ -480,29 +464,28 @@ __txn_getckp(env, lsnp)
  *
  * PUBLIC: int __txn_updateckp (ENV *, DB_LSN *);
  */
-int
-__txn_updateckp(env, lsnp)
-	ENV *env;
-	DB_LSN *lsnp;
+int __txn_updateckp(env, lsnp)
+ENV *env;
+DB_LSN *lsnp;
 {
-	DB_TXNMGR *mgr;
-	DB_TXNREGION *region;
+    DB_TXNMGR *mgr;
+    DB_TXNREGION *region;
 
-	mgr = env->tx_handle;
-	region = mgr->reginfo.primary;
+    mgr = env->tx_handle;
+    region = mgr->reginfo.primary;
 
-	/*
+    /*
 	 * We want to make sure last_ckp only moves forward;  since we drop
 	 * locks above and in log_put, it's possible for two calls to
 	 * __txn_ckp_log to finish in a different order from how they were
 	 * called.
 	 */
-	TXN_SYSTEM_LOCK(env);
-	if (LOG_COMPARE(&region->last_ckp, lsnp) < 0) {
-		region->last_ckp = *lsnp;
-		(void)time(&region->time_ckp);
-	}
-	TXN_SYSTEM_UNLOCK(env);
+    TXN_SYSTEM_LOCK(env);
+    if (LOG_COMPARE(&region->last_ckp, lsnp) < 0) {
+        region->last_ckp = *lsnp;
+        (void)time(&region->time_ckp);
+    }
+    TXN_SYSTEM_UNLOCK(env);
 
-	return (0);
+    return (0);
 }

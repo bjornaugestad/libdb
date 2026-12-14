@@ -26,31 +26,29 @@ char *strsep();
  *
  * PUBLIC: int __db_util_arg (char *, char *, int *, char ***);
  */
-int
-__db_util_arg(arg0, str, argcp, argvp)
-	char *arg0, *str, ***argvp;
-	int *argcp;
+int __db_util_arg(arg0, str, argcp, argvp)
+char *arg0, *str, ***argvp;
+int *argcp;
 {
-	int n, ret;
-	char **ap, **argv;
+    int n, ret;
+    char **ap, **argv;
 
-#define	MAXARGS	25
-	if ((ret =
-	    __os_malloc(NULL, (MAXARGS + 1) * sizeof(char **), &argv)) != 0)
-		return (ret);
+#define MAXARGS 25
+    if ((ret = __os_malloc(NULL, (MAXARGS + 1) * sizeof(char **), &argv)) != 0)
+        return (ret);
 
-	ap = argv;
-	*ap++ = arg0;
-	for (n = 1; (*ap = strsep(&str, " \t")) != NULL;)
-		if (**ap != '\0') {
-			++ap;
-			if (++n == MAXARGS)
-				break;
-		}
-	*ap = NULL;
+    ap = argv;
+    *ap++ = arg0;
+    for (n = 1; (*ap = strsep(&str, " \t")) != NULL;)
+        if (**ap != '\0') {
+            ++ap;
+            if (++n == MAXARGS)
+                break;
+        }
+    *ap = NULL;
 
-	*argcp = (int)(ap - argv);
-	*argvp = argv;
+    *argcp = (int)(ap - argv);
+    *argvp = argv;
 
-	return (0);
+    return (0);
 }

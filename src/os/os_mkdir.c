@@ -16,31 +16,28 @@
  *
  * PUBLIC: int __os_mkdir (ENV *, const char *, int);
  */
-int
-__os_mkdir(env, name, mode)
-	ENV *env;
-	const char *name;
-	int mode;
+int __os_mkdir(env, name, mode)
+ENV *env;
+const char *name;
+int mode;
 {
-	DB_ENV *dbenv;
-	int ret;
+    DB_ENV *dbenv;
+    int ret;
 
-	dbenv = env == NULL ? NULL : env->dbenv;
-	if (dbenv != NULL &&
-	    FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
-		__db_msg(env, DB_STR_A("0129", "fileops: mkdir %s",
-		    "%s"), name);
+    dbenv = env == NULL ? NULL : env->dbenv;
+    if (dbenv != NULL && FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
+        __db_msg(env, DB_STR_A("0129", "fileops: mkdir %s", "%s"), name);
 
-	/* Make the directory, with paranoid permissions. */
-	RETRY_CHK((mkdir(name, DB_MODE_700)), ret);
-	if (ret != 0)
-		return (__os_posix_err(ret));
+    /* Make the directory, with paranoid permissions. */
+    RETRY_CHK((mkdir(name, DB_MODE_700)), ret);
+    if (ret != 0)
+        return (__os_posix_err(ret));
 
-	/* Set the absolute permissions, if specified. */
-	if (mode != 0) {
-		RETRY_CHK((chmod(name, mode)), ret);
-		if (ret != 0)
-			ret = __os_posix_err(ret);
-	}
-	return (ret);
+    /* Set the absolute permissions, if specified. */
+    if (mode != 0) {
+        RETRY_CHK((chmod(name, mode)), ret);
+        if (ret != 0)
+            ret = __os_posix_err(ret);
+    }
+    return (ret);
 }

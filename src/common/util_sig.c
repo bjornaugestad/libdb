@@ -10,46 +10,42 @@
 
 #include "db_int.h"
 
-static int	interrupt;
-static void	set_signal (int, int);
-static void	signal_handler (int);
+static int interrupt;
+static void set_signal(int, int);
+static void signal_handler(int);
 
 /*
  * signal_handler --
  *	Interrupt signal handler.
  */
-static void
-signal_handler(signo)
-	int signo;
+static void signal_handler(signo) int signo;
 {
 #ifndef HAVE_SIGACTION
-	/* Assume signal() is unreliable and reset it, first thing. */
-	set_signal(signo, 0);
+    /* Assume signal() is unreliable and reset it, first thing. */
+    set_signal(signo, 0);
 #endif
-	/* Some systems don't pass in the correct signal value -- check. */
-	if ((interrupt = signo) == 0)
-		interrupt = SIGINT;
+    /* Some systems don't pass in the correct signal value -- check. */
+    if ((interrupt = signo) == 0)
+        interrupt = SIGINT;
 }
 
 /*
  * set_signal
  */
-static void
-set_signal(s, is_dflt)
-	int s, is_dflt;
+static void set_signal(s, is_dflt) int s, is_dflt;
 {
-	/*
+    /*
 	 * Use sigaction if it's available, otherwise use signal().
 	 */
 #ifdef HAVE_SIGACTION
-	struct sigaction sa, osa;
+    struct sigaction sa, osa;
 
-	sa.sa_handler = is_dflt ? SIG_DFL : signal_handler;
-	(void)sigemptyset(&sa.sa_mask);
-	sa.sa_flags = 0;
-	(void)sigaction(s, &sa, &osa);
+    sa.sa_handler = is_dflt ? SIG_DFL : signal_handler;
+    (void)sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0;
+    (void)sigaction(s, &sa, &osa);
 #else
-	(void)signal(s, is_dflt ? SIG_DFL : signal_handler);
+    (void)signal(s, is_dflt ? SIG_DFL : signal_handler);
 #endif
 }
 
@@ -58,25 +54,24 @@ set_signal(s, is_dflt)
  *
  * PUBLIC: void __db_util_siginit (void);
  */
-void
-__db_util_siginit()
+void __db_util_siginit()
 {
-	/*
+    /*
 	 * Initialize the set of signals for which we want to clean up.
 	 * Generally, we try not to leave the shared regions locked if
 	 * we can.
 	 */
 #ifdef SIGHUP
-	set_signal(SIGHUP, 0);
+    set_signal(SIGHUP, 0);
 #endif
 #ifdef SIGINT
-	set_signal(SIGINT, 0);
+    set_signal(SIGINT, 0);
 #endif
 #ifdef SIGPIPE
-	set_signal(SIGPIPE, 0);
+    set_signal(SIGPIPE, 0);
 #endif
 #ifdef SIGTERM
-	set_signal(SIGTERM, 0);
+    set_signal(SIGTERM, 0);
 #endif
 }
 
@@ -86,10 +81,9 @@ __db_util_siginit()
  *
  * PUBLIC: int __db_util_interrupted (void);
  */
-int
-__db_util_interrupted()
+int __db_util_interrupted()
 {
-	return (interrupt != 0);
+    return (interrupt != 0);
 }
 
 /*
@@ -97,14 +91,13 @@ __db_util_interrupted()
  *
  * PUBLIC: void __db_util_sigresend (void);
  */
-void
-__db_util_sigresend()
+void __db_util_sigresend()
 {
-	/* Resend any caught signal. */
-	if (interrupt != 0) {
-		set_signal(interrupt, 1);
+    /* Resend any caught signal. */
+    if (interrupt != 0) {
+        set_signal(interrupt, 1);
 
-		(void)raise(interrupt);
-		/* NOTREACHED */
-	}
+        (void)raise(interrupt);
+        /* NOTREACHED */
+    }
 }

@@ -53,23 +53,21 @@
 
 #include <db.h>
 
-#define	DATABASE	"sireads.db"
-#define	PAGE_SIZE	512
-#define	NRECORDS	2000
-#define	MAX_RETRIES	20
+#define DATABASE "sireads.db"
+#define PAGE_SIZE 512
+#define NRECORDS 2000
+#define MAX_RETRIES 20
 
-static int
-fail(const char *call, int ret)
+static int fail(const char *call, int ret)
 {
-	fprintf(stderr, "FAIL: %s: %s (%d)\n", call, db_strerror(ret), ret);
-	return (ret == 0 ? EINVAL : ret);
+    fprintf(stderr, "FAIL: %s: %s (%d)\n", call, db_strerror(ret), ret);
+    return (ret == 0 ? EINVAL : ret);
 }
 
-static int
-retryable(int ret)
+static int retryable(int ret)
 {
-	return (ret == DB_LOCK_DEADLOCK || ret == DB_LOCK_NOTGRANTED ||
-	    ret == DB_SNAPSHOT_CONFLICT || ret == DB_SNAPSHOT_UNSAFE);
+    return (ret == DB_LOCK_DEADLOCK || ret == DB_LOCK_NOTGRANTED || ret == DB_SNAPSHOT_CONFLICT ||
+            ret == DB_SNAPSHOT_UNSAFE);
 }
 
 /*
@@ -77,66 +75,61 @@ retryable(int ret)
  *	Stub replication transport.  Broadcasts are accepted and dropped; there
  *	is no client, so a targeted send would be a bug in this test.
  */
-static int
-send_message(DB_ENV *dbenv, const DBT *control, const DBT *rec,
-    const DB_LSN *lsn, int eid, uint32_t flags)
+static int send_message(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LSN *lsn,
+                        int eid, uint32_t flags)
 {
-	(void)dbenv;
-	(void)control;
-	(void)rec;
-	(void)lsn;
-	(void)flags;
+    (void)dbenv;
+    (void)control;
+    (void)rec;
+    (void)lsn;
+    (void)flags;
 
-	return (eid == DB_EID_BROADCAST ? 0 : EIO);
+    return (eid == DB_EID_BROADCAST ? 0 : EIO);
 }
 
-static void
-make_dbt(DBT *dbt, const char *s)
+static void make_dbt(DBT *dbt, const char *s)
 {
-	memset(dbt, 0, sizeof(*dbt));
-	dbt->data = (void *)s;
-	dbt->size = (uint32_t)strlen(s);
+    memset(dbt, 0, sizeof(*dbt));
+    dbt->data = (void *)s;
+    dbt->size = (uint32_t)strlen(s);
 }
 
-static int
-put_value(DB *db, DB_TXN *txn, const char *k, const char *v)
+static int put_value(DB *db, DB_TXN *txn, const char *k, const char *v)
 {
-	DBT key, val;
+    DBT key, val;
 
-	make_dbt(&key, k);
-	make_dbt(&val, v);
-	return (db->put(db, txn, &key, &val, 0));
+    make_dbt(&key, k);
+    make_dbt(&val, v);
+    return (db->put(db, txn, &key, &val, 0));
 }
 
-static int
-get_value(DB *db, DB_TXN *txn, const char *k, DBT *val)
+static int get_value(DB *db, DB_TXN *txn, const char *k, DBT *val)
 {
-	DBT key;
+    DBT key;
 
-	make_dbt(&key, k);
-	memset(val, 0, sizeof(*val));
-	return (db->get(db, txn, &key, val, 0));
+    make_dbt(&key, k);
+    memset(val, 0, sizeof(*val));
+    return (db->get(db, txn, &key, val, 0));
 }
 
-static int
-fill_database(DB *db)
+static int fill_database(DB *db)
 {
-	char key[32], val[32];
-	int attempt, i, ret;
+    char key[32], val[32];
+    int attempt, i, ret;
 
-	for (i = 0; i < NRECORDS; i++) {
-		(void)snprintf(key, sizeof(key), "account%06d", i);
-		(void)snprintf(val, sizeof(val), "balance%06d", i);
-		for (attempt = 0; attempt < MAX_RETRIES; attempt++) {
-			if ((ret = put_value(db, NULL, key, val)) == 0)
-				break;
-			if (!retryable(ret))
-				return (fail("DB->put (fill)", ret));
-		}
-		if (attempt == MAX_RETRIES)
-			return (fail("DB->put (fill retries)", EBUSY));
-	}
-	return (0);
+    for (i = 0; i < NRECORDS; i++) {
+        (void)snprintf(key, sizeof(key), "account%06d", i);
+        (void)snprintf(val, sizeof(val), "balance%06d", i);
+        for (attempt = 0; attempt < MAX_RETRIES; attempt++) {
+            if ((ret = put_value(db, NULL, key, val)) == 0)
+                break;
+            if (!retryable(ret))
+                return (fail("DB->put (fill)", ret));
+        }
+        if (attempt == MAX_RETRIES)
+            return (fail("DB->put (fill retries)", EBUSY));
+    }
+    return (0);
 }
 
 /*
@@ -146,89 +139,88 @@ fill_database(DB *db)
  *	commit is where __lock_vec builds the commit lock list, with both locks
  *	still on the locker's heldby list.
  */
-static int
-run_transaction(DB_ENV *dbenv, DB *db, int with_read)
+static int run_transaction(DB_ENV *dbenv, DB *db, int with_read)
 {
-	DB_TXN *txn;
-	DBT val;
-	int attempt, ret, t_ret;
+    DB_TXN *txn;
+    DBT val;
+    int attempt, ret, t_ret;
 
-	for (attempt = 0; attempt < MAX_RETRIES; attempt++) {
-		txn = NULL;
-		if ((ret = dbenv->txn_begin(
-		    dbenv, NULL, &txn, DB_TXN_SERIALIZABLE)) != 0)
-			return (fail("DB_ENV->txn_begin", ret));
+    for (attempt = 0; attempt < MAX_RETRIES; attempt++) {
+        txn = NULL;
+        if ((ret = dbenv->txn_begin(dbenv, NULL, &txn, DB_TXN_SERIALIZABLE)) != 0)
+            return (fail("DB_ENV->txn_begin", ret));
 
-		ret = put_value(db, txn, "journal000001", "transfer000001");
-		if (ret == 0 && with_read)
-			ret = get_value(db, txn, "account001554", &val);
-		if (ret != 0) {
-			if ((t_ret = txn->abort(txn)) != 0)
-				return (fail("DB_TXN->abort", t_ret));
-			if (retryable(ret))
-				continue;
-			return (fail("transaction operation", ret));
-		}
-		if ((ret = txn->commit(txn, 0)) == 0)
-			return (0);
-		if (!retryable(ret))
-			return (fail("DB_TXN->commit", ret));
-	}
-	return (fail("transaction retries", EBUSY));
+        ret = put_value(db, txn, "journal000001", "transfer000001");
+        if (ret == 0 && with_read)
+            ret = get_value(db, txn, "account001554", &val);
+        if (ret != 0) {
+            if ((t_ret = txn->abort(txn)) != 0)
+                return (fail("DB_TXN->abort", t_ret));
+            if (retryable(ret))
+                continue;
+            return (fail("transaction operation", ret));
+        }
+        if ((ret = txn->commit(txn, 0)) == 0)
+            return (0);
+        if (!retryable(ret))
+            return (fail("DB_TXN->commit", ret));
+    }
+    return (fail("transaction retries", EBUSY));
 }
 
-int
-main(int argc, char *argv[])
+int main(int argc, char *argv[])
 {
-	DB *db;
-	DB_ENV *dbenv;
-	int ret, t_ret, with_read;
+    DB *db;
+    DB_ENV *dbenv;
+    int ret, t_ret, with_read;
 
-	with_read = (argc > 1 && strcmp(argv[1], "--control") == 0) ? 0 : 1;
-	printf("test_lock_sireads: %s (libdb %s)\n",
-	    with_read ? "trigger (write + SIREAD)" : "control (write only)",
-	    db_version(NULL, NULL, NULL));
+    with_read = (argc > 1 && strcmp(argv[1], "--control") == 0) ? 0 : 1;
+    printf("test_lock_sireads: %s (libdb %s)\n",
+           with_read ? "trigger (write + SIREAD)" : "control (write only)",
+           db_version(NULL, NULL, NULL));
 
-	db = NULL;
-	dbenv = NULL;
-	if ((ret = db_env_create(&dbenv, 0)) != 0)
-		return (fail("db_env_create", ret));
-	if ((ret = dbenv->rep_set_transport(dbenv, 1, send_message)) != 0) {
-		(void)fail("DB_ENV->rep_set_transport", ret);
-		goto out;
-	}
-	if ((ret = dbenv->open(dbenv, ".", DB_CREATE | DB_INIT_LOCK |
-	    DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_REP | DB_INIT_TXN,
-	    0600)) != 0) {
-		(void)fail("DB_ENV->open", ret);
-		goto out;
-	}
-	if ((ret = dbenv->rep_start(dbenv, NULL, DB_REP_MASTER)) != 0) {
-		(void)fail("DB_ENV->rep_start", ret);
-		goto out;
-	}
-	if ((ret = db_create(&db, dbenv, 0)) != 0) {
-		(void)fail("db_create", ret);
-		goto out;
-	}
-	if ((ret = db->set_pagesize(db, PAGE_SIZE)) != 0) {
-		(void)fail("DB->set_pagesize", ret);
-		goto out;
-	}
-	if ((ret = db->open(db, NULL, DATABASE, NULL, DB_BTREE,
-	    DB_CREATE | DB_AUTO_COMMIT | DB_MULTIVERSION, 0600)) != 0) {
-		(void)fail("DB->open", ret);
-		goto out;
-	}
-	if ((ret = fill_database(db)) != 0)
-		goto out;
-	if ((ret = run_transaction(dbenv, db, with_read)) != 0)
-		goto out;
-	printf("test_lock_sireads: PASS\n");
+    db = NULL;
+    dbenv = NULL;
+    if ((ret = db_env_create(&dbenv, 0)) != 0)
+        return (fail("db_env_create", ret));
+    if ((ret = dbenv->rep_set_transport(dbenv, 1, send_message)) != 0) {
+        (void)fail("DB_ENV->rep_set_transport", ret);
+        goto out;
+    }
+    if ((ret = dbenv->open(dbenv, ".",
+                           DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_REP |
+                               DB_INIT_TXN,
+                           0600)) != 0) {
+        (void)fail("DB_ENV->open", ret);
+        goto out;
+    }
+    if ((ret = dbenv->rep_start(dbenv, NULL, DB_REP_MASTER)) != 0) {
+        (void)fail("DB_ENV->rep_start", ret);
+        goto out;
+    }
+    if ((ret = db_create(&db, dbenv, 0)) != 0) {
+        (void)fail("db_create", ret);
+        goto out;
+    }
+    if ((ret = db->set_pagesize(db, PAGE_SIZE)) != 0) {
+        (void)fail("DB->set_pagesize", ret);
+        goto out;
+    }
+    if ((ret = db->open(db, NULL, DATABASE, NULL, DB_BTREE,
+                        DB_CREATE | DB_AUTO_COMMIT | DB_MULTIVERSION, 0600)) != 0) {
+        (void)fail("DB->open", ret);
+        goto out;
+    }
+    if ((ret = fill_database(db)) != 0)
+        goto out;
+    if ((ret = run_transaction(dbenv, db, with_read)) != 0)
+        goto out;
+    printf("test_lock_sireads: PASS\n");
 
-out:	if (db != NULL && (t_ret = db->close(db, 0)) != 0 && ret == 0)
-		ret = fail("DB->close", t_ret);
-	if (dbenv != NULL && (t_ret = dbenv->close(dbenv, 0)) != 0 && ret == 0)
-		ret = fail("DB_ENV->close", t_ret);
-	return (ret == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+out:
+    if (db != NULL && (t_ret = db->close(db, 0)) != 0 && ret == 0)
+        ret = fail("DB->close", t_ret);
+    if (dbenv != NULL && (t_ret = dbenv->close(dbenv, 0)) != 0 && ret == 0)
+        ret = fail("DB_ENV->close", t_ret);
+    return (ret == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
 }

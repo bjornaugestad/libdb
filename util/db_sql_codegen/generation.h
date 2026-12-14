@@ -22,15 +22,13 @@
 
 typedef void (*enter_entity_operation)(ENTITY *e);
 typedef void (*exit_entity_operation)(ENTITY *e);
-typedef void (*attribute_operation)(ENTITY *e, ATTRIBUTE *a, 
-    int first, int last);
+typedef void (*attribute_operation)(ENTITY *e, ATTRIBUTE *a, int first, int last);
 typedef void (*index_operation)(DB_INDEX *idx);
 
 /* The entity and attribute iterator function prototypes */
 
-void iterate_over_entities(enter_entity_operation e_enter_op,
-    exit_entity_operation e_exit_op, 
-    attribute_operation a_op);
+void iterate_over_entities(enter_entity_operation e_enter_op, exit_entity_operation e_exit_op,
+                           attribute_operation a_op);
 void iterate_over_attributes(ENTITY *e, attribute_operation a_op);
 void iterate_over_indexes(index_operation i_op);
 
@@ -45,5 +43,5 @@ char *decl_name(ENTITY *e, ATTRIBUTE *a);
 char *serialized_length_name(ENTITY *e);
 char *upcase_env_name(ENVIRONMENT_INFO *envp);
 
-#define INDENT_MULTIPLIER 1  /* How many chars per indent level */
-#define INDENT_CHAR '\t'     /* Char to use for indenting */
+#define INDENT_MULTIPLIER 1 /* How many chars per indent level */
+#define INDENT_CHAR '\t'    /* Char to use for indenting */

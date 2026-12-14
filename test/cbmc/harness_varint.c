@@ -42,7 +42,7 @@
 #include <stdint.h>
 #include <string.h>
 
-typedef uint8_t  u_int8_t;
+typedef uint8_t u_int8_t;
 typedef uint16_t u_int16_t;
 typedef uint32_t uint32_t;
 typedef uint64_t u_int64_t;
@@ -52,7 +52,10 @@ typedef uint64_t u_int64_t;
 
 /* Endianness stub: must reflect the ACTUAL machine order the codec's byte
  * shuffles assume.  CBMC's target is little-endian => 0. */
-int __db_isbigendian(void) { return 0; }
+int __db_isbigendian(void)
+{
+    return 0;
+}
 
 /* Pull in the REAL codec.  Empty stub db_config.h / db_int.h are on the -I
  * path (test/cbmc/stubs) so the two #includes at the top of db_compint.c
@@ -66,61 +69,56 @@ uint32_t nondet_u32(void);
 
 void harness(void)
 {
-	u_int64_t x;
-	u_int8_t enc[9];
-	u_int64_t dec;
-	uint32_t count;
-	int wrote, read_bytes;
+    u_int64_t x;
+    u_int8_t enc[9];
+    u_int64_t dec;
+    uint32_t count;
+    int wrote, read_bytes;
 
-	/* x ranges over ALL of uint64 via a fully nondet value. */
-	x = nondet_u64();
+    /* x ranges over ALL of uint64 via a fully nondet value. */
+    x = nondet_u64();
 
-	/* Property 2a: count matches what compress will write. */
-	count = __db_compress_count_int(x);
-	wrote = __db_compress_int(enc, x);
-	__CPROVER_assert((uint32_t)wrote == count,
-	    "compress_count_int agrees with compress_int byte count");
-	__CPROVER_assert(wrote >= 1 && wrote <= 9,
-	    "compress_int writes 1..9 bytes");
+    /* Property 2a: count matches what compress will write. */
+    count = __db_compress_count_int(x);
+    wrote = __db_compress_int(enc, x);
+    __CPROVER_assert((uint32_t)wrote == count,
+                     "compress_count_int agrees with compress_int byte count");
+    __CPROVER_assert(wrote >= 1 && wrote <= 9, "compress_int writes 1..9 bytes");
 
-	/* Property 1 + 2b: round-trip and read-length agreement. */
-	read_bytes = __db_decompress_int(enc, &dec);
-	__CPROVER_assert(dec == x, "round-trip: decompress(compress(x)) == x");
-	__CPROVER_assert(read_bytes == wrote,
-	    "decompress reads exactly the bytes compress wrote");
+    /* Property 1 + 2b: round-trip and read-length agreement. */
+    read_bytes = __db_decompress_int(enc, &dec);
+    __CPROVER_assert(dec == x, "round-trip: decompress(compress(x)) == x");
+    __CPROVER_assert(read_bytes == wrote, "decompress reads exactly the bytes compress wrote");
 
-	/* Property 4: big-endian order preservation for equal lengths.
+    /* Property 4: big-endian order preservation for equal lengths.
 	 * The encoding is designed to sort in lexicographic byte order.
 	 * Check the length table is monotone: larger value => >= bytes. */
-	{
-		u_int64_t y = nondet_u64();
-		u_int8_t enc2[9];
-		uint32_t cx, cy;
-		cx = __db_compress_count_int(x);
-		cy = __db_compress_count_int(y);
-		if (x <= y)
-			__CPROVER_assert(cx <= cy,
-			    "compress length is monotone in value");
-		(void)__db_compress_int(enc2, y);
-	}
+    {
+        u_int64_t y = nondet_u64();
+        u_int8_t enc2[9];
+        uint32_t cx, cy;
+        cx = __db_compress_count_int(x);
+        cy = __db_compress_count_int(y);
+        if (x <= y)
+            __CPROVER_assert(cx <= cy, "compress length is monotone in value");
+        (void)__db_compress_int(enc2, y);
+    }
 
-	/* decompress_int32: for values that fit in 32 bits, the 32-bit
+    /* decompress_int32: for values that fit in 32 bits, the 32-bit
 	 * decompressor must agree with the 64-bit one (same bytes). */
-	{
-		uint32_t v = nondet_u32();
-		u_int8_t e[9];
-		uint32_t d32;
-		u_int64_t d64;
-		int w, r32, r64;
-		w = __db_compress_int(e, (u_int64_t)v);
-		__CPROVER_assume(w <= 5); /* 32-bit path only handles len 1..5 */
-		r32 = __db_decompress_int32(e, &d32);
-		r64 = __db_decompress_int(e, &d64);
-		__CPROVER_assert(d32 == v,
-		    "decompress_int32 round-trip for 32-bit values");
-		__CPROVER_assert(r32 == w && r64 == w,
-		    "decompress_int32/int64 read length agree with compress");
-		__CPROVER_assert((u_int64_t)d32 == d64,
-		    "decompress_int32 agrees with decompress_int");
-	}
+    {
+        uint32_t v = nondet_u32();
+        u_int8_t e[9];
+        uint32_t d32;
+        u_int64_t d64;
+        int w, r32, r64;
+        w = __db_compress_int(e, (u_int64_t)v);
+        __CPROVER_assume(w <= 5); /* 32-bit path only handles len 1..5 */
+        r32 = __db_decompress_int32(e, &d32);
+        r64 = __db_decompress_int(e, &d64);
+        __CPROVER_assert(d32 == v, "decompress_int32 round-trip for 32-bit values");
+        __CPROVER_assert(r32 == w && r64 == w,
+                         "decompress_int32/int64 read length agree with compress");
+        __CPROVER_assert((u_int64_t)d32 == d64, "decompress_int32 agrees with decompress_int");
+    }
 }

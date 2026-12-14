@@ -16,12 +16,11 @@
  *
  * PUBLIC: uint32_t __os_cpu_count (void);
  */
-uint32_t
-__os_cpu_count()
+uint32_t __os_cpu_count()
 {
-	SYSTEM_INFO SystemInfo;
+    SYSTEM_INFO SystemInfo;
 
-	GetSystemInfo(&SystemInfo);
+    GetSystemInfo(&SystemInfo);
 
-	return ((uint32_t)SystemInfo.dwNumberOfProcessors);
+    return ((uint32_t)SystemInfo.dwNumberOfProcessors);
 }

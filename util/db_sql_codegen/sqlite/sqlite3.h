@@ -34,7 +34,7 @@
 */
 #ifndef _SQLITE3_H_
 #define _SQLITE3_H_
-#include <stdarg.h>     /* Needed for the definition of va_list */
+#include <stdarg.h> /* Needed for the definition of va_list */
 
 /*
 ** Make sure we can call this stuff from C++.
@@ -43,12 +43,11 @@
 extern "C" {
 #endif
 
-
 /*
 ** Add the ability to override 'extern'
 */
 #ifndef SQLITE_EXTERN
-# define SQLITE_EXTERN extern
+#define SQLITE_EXTERN extern
 #endif
 
 /*
@@ -56,10 +55,10 @@ extern "C" {
 ** file.
 */
 #ifdef SQLITE_VERSION
-# undef SQLITE_VERSION
+#undef SQLITE_VERSION
 #endif
 #ifdef SQLITE_VERSION_NUMBER
-# undef SQLITE_VERSION_NUMBER
+#undef SQLITE_VERSION_NUMBER
 #endif
 
 /*
@@ -93,8 +92,8 @@ extern "C" {
 **          with the value  (X*1000000 + Y*1000 + Z) where X, Y, and
 **          Z are the major version, minor version, and release number.
 */
-#define SQLITE_VERSION         "3.5.9"
-#define SQLITE_VERSION_NUMBER  3005009
+#define SQLITE_VERSION "3.5.9"
+#define SQLITE_VERSION_NUMBER 3005009
 
 /*
 ** CAPI3REF: Run-Time Library Version Numbers {F10020}
@@ -168,7 +167,6 @@ int sqlite3_threadsafe(void);
 */
 typedef struct sqlite3 sqlite3;
 
-
 /*
 ** CAPI3REF: 64-Bit Integer Types {F10200}
 ** KEYWORDS: sqlite_int64 sqlite_uint64
@@ -189,14 +187,14 @@ typedef struct sqlite3 sqlite3;
 **          a 64-bit unsigned integer.
 */
 #ifdef SQLITE_INT64_TYPE
-  typedef SQLITE_INT64_TYPE sqlite_int64;
-  typedef unsigned SQLITE_INT64_TYPE sqlite_uint64;
+typedef SQLITE_INT64_TYPE sqlite_int64;
+typedef unsigned SQLITE_INT64_TYPE sqlite_uint64;
 #elif defined(_MSC_VER) || defined(__BORLANDC__)
-  typedef __int64 sqlite_int64;
-  typedef unsigned __int64 sqlite_uint64;
+typedef __int64 sqlite_int64;
+typedef unsigned __int64 sqlite_uint64;
 #else
-  typedef long long int sqlite_int64;
-  typedef unsigned long long int sqlite_uint64;
+typedef long long int sqlite_int64;
+typedef unsigned long long int sqlite_uint64;
 #endif
 typedef sqlite_int64 sqlite3_int64;
 typedef sqlite_uint64 sqlite3_uint64;
@@ -206,7 +204,7 @@ typedef sqlite_uint64 sqlite3_uint64;
 ** substitute integer for floating-point
 */
 #ifdef SQLITE_OMIT_FLOATING_POINT
-# define double sqlite3_int64
+#define double sqlite3_int64
 #endif
 
 /*
@@ -255,7 +253,7 @@ int sqlite3_close(sqlite3 *);
 ** This is legacy and deprecated.  It is included for historical
 ** compatibility and is not documented.
 */
-typedef int (*sqlite3_callback)(void*,int,char**, char**);
+typedef int (*sqlite3_callback)(void *, int, char **, char **);
 
 /*
 ** CAPI3REF: One-Step Query Execution Interface {F12100}
@@ -352,12 +350,11 @@ typedef int (*sqlite3_callback)(void*,int,char**, char**);
 ** {U12145} The SQL statement text in the 2nd parameter to [sqlite3_exec()]
 **          must remain unchanged while [sqlite3_exec()] is running.
 */
-int sqlite3_exec(
-  sqlite3*,                                  /* An open database */
-  const char *sql,                           /* SQL to be evaluted */
-  int (*callback)(void*,int,char**,char**),  /* Callback function */
-  void *,                                    /* 1st argument to callback */
-  char **errmsg                              /* Error msg written here */
+int sqlite3_exec(sqlite3 *,                                      /* An open database */
+                 const char *sql,                                /* SQL to be evaluted */
+                 int (*callback)(void *, int, char **, char **), /* Callback function */
+                 void *,                                         /* 1st argument to callback */
+                 char **errmsg                                   /* Error msg written here */
 );
 
 /*
@@ -369,36 +366,36 @@ int sqlite3_exec(
 **
 ** See also: [SQLITE_IOERR_READ | extended result codes]
 */
-#define SQLITE_OK           0   /* Successful result */
+#define SQLITE_OK 0 /* Successful result */
 /* beginning-of-error-codes */
-#define SQLITE_ERROR        1   /* SQL error or missing database */
-#define SQLITE_INTERNAL     2   /* Internal logic error in SQLite */
-#define SQLITE_PERM         3   /* Access permission denied */
-#define SQLITE_ABORT        4   /* Callback routine requested an abort */
-#define SQLITE_BUSY         5   /* The database file is locked */
-#define SQLITE_LOCKED       6   /* A table in the database is locked */
-#define SQLITE_NOMEM        7   /* A malloc() failed */
-#define SQLITE_READONLY     8   /* Attempt to write a readonly database */
-#define SQLITE_INTERRUPT    9   /* Operation terminated by sqlite3_interrupt()*/
-#define SQLITE_IOERR       10   /* Some kind of disk I/O error occurred */
-#define SQLITE_CORRUPT     11   /* The database disk image is malformed */
-#define SQLITE_NOTFOUND    12   /* NOT USED. Table or record not found */
-#define SQLITE_FULL        13   /* Insertion failed because database is full */
-#define SQLITE_CANTOPEN    14   /* Unable to open the database file */
-#define SQLITE_PROTOCOL    15   /* NOT USED. Database lock protocol error */
-#define SQLITE_EMPTY       16   /* Database is empty */
-#define SQLITE_SCHEMA      17   /* The database schema changed */
-#define SQLITE_TOOBIG      18   /* String or BLOB exceeds size limit */
-#define SQLITE_CONSTRAINT  19   /* Abort due to constraint violation */
-#define SQLITE_MISMATCH    20   /* Data type mismatch */
-#define SQLITE_MISUSE      21   /* Library used incorrectly */
-#define SQLITE_NOLFS       22   /* Uses OS features not supported on host */
-#define SQLITE_AUTH        23   /* Authorization denied */
-#define SQLITE_FORMAT      24   /* Auxiliary database format error */
-#define SQLITE_RANGE       25   /* 2nd parameter to sqlite3_bind out of range */
-#define SQLITE_NOTADB      26   /* File opened that is not a database file */
-#define SQLITE_ROW         100  /* sqlite3_step() has another row ready */
-#define SQLITE_DONE        101  /* sqlite3_step() has finished executing */
+#define SQLITE_ERROR 1       /* SQL error or missing database */
+#define SQLITE_INTERNAL 2    /* Internal logic error in SQLite */
+#define SQLITE_PERM 3        /* Access permission denied */
+#define SQLITE_ABORT 4       /* Callback routine requested an abort */
+#define SQLITE_BUSY 5        /* The database file is locked */
+#define SQLITE_LOCKED 6      /* A table in the database is locked */
+#define SQLITE_NOMEM 7       /* A malloc() failed */
+#define SQLITE_READONLY 8    /* Attempt to write a readonly database */
+#define SQLITE_INTERRUPT 9   /* Operation terminated by sqlite3_interrupt()*/
+#define SQLITE_IOERR 10      /* Some kind of disk I/O error occurred */
+#define SQLITE_CORRUPT 11    /* The database disk image is malformed */
+#define SQLITE_NOTFOUND 12   /* NOT USED. Table or record not found */
+#define SQLITE_FULL 13       /* Insertion failed because database is full */
+#define SQLITE_CANTOPEN 14   /* Unable to open the database file */
+#define SQLITE_PROTOCOL 15   /* NOT USED. Database lock protocol error */
+#define SQLITE_EMPTY 16      /* Database is empty */
+#define SQLITE_SCHEMA 17     /* The database schema changed */
+#define SQLITE_TOOBIG 18     /* String or BLOB exceeds size limit */
+#define SQLITE_CONSTRAINT 19 /* Abort due to constraint violation */
+#define SQLITE_MISMATCH 20   /* Data type mismatch */
+#define SQLITE_MISUSE 21     /* Library used incorrectly */
+#define SQLITE_NOLFS 22      /* Uses OS features not supported on host */
+#define SQLITE_AUTH 23       /* Authorization denied */
+#define SQLITE_FORMAT 24     /* Auxiliary database format error */
+#define SQLITE_RANGE 25      /* 2nd parameter to sqlite3_bind out of range */
+#define SQLITE_NOTADB 26     /* File opened that is not a database file */
+#define SQLITE_ROW 100       /* sqlite3_step() has another row ready */
+#define SQLITE_DONE 101      /* sqlite3_step() has finished executing */
 /* end-of-error-codes */
 
 /*
@@ -437,18 +434,18 @@ int sqlite3_exec(
 **          numeric value of its corresponding primary result code in
 **          its least significant 8 bits.
 */
-#define SQLITE_IOERR_READ          (SQLITE_IOERR | (1<<8))
-#define SQLITE_IOERR_SHORT_READ    (SQLITE_IOERR | (2<<8))
-#define SQLITE_IOERR_WRITE         (SQLITE_IOERR | (3<<8))
-#define SQLITE_IOERR_FSYNC         (SQLITE_IOERR | (4<<8))
-#define SQLITE_IOERR_DIR_FSYNC     (SQLITE_IOERR | (5<<8))
-#define SQLITE_IOERR_TRUNCATE      (SQLITE_IOERR | (6<<8))
-#define SQLITE_IOERR_FSTAT         (SQLITE_IOERR | (7<<8))
-#define SQLITE_IOERR_UNLOCK        (SQLITE_IOERR | (8<<8))
-#define SQLITE_IOERR_RDLOCK        (SQLITE_IOERR | (9<<8))
-#define SQLITE_IOERR_DELETE        (SQLITE_IOERR | (10<<8))
-#define SQLITE_IOERR_BLOCKED       (SQLITE_IOERR | (11<<8))
-#define SQLITE_IOERR_NOMEM         (SQLITE_IOERR | (12<<8))
+#define SQLITE_IOERR_READ (SQLITE_IOERR | (1 << 8))
+#define SQLITE_IOERR_SHORT_READ (SQLITE_IOERR | (2 << 8))
+#define SQLITE_IOERR_WRITE (SQLITE_IOERR | (3 << 8))
+#define SQLITE_IOERR_FSYNC (SQLITE_IOERR | (4 << 8))
+#define SQLITE_IOERR_DIR_FSYNC (SQLITE_IOERR | (5 << 8))
+#define SQLITE_IOERR_TRUNCATE (SQLITE_IOERR | (6 << 8))
+#define SQLITE_IOERR_FSTAT (SQLITE_IOERR | (7 << 8))
+#define SQLITE_IOERR_UNLOCK (SQLITE_IOERR | (8 << 8))
+#define SQLITE_IOERR_RDLOCK (SQLITE_IOERR | (9 << 8))
+#define SQLITE_IOERR_DELETE (SQLITE_IOERR | (10 << 8))
+#define SQLITE_IOERR_BLOCKED (SQLITE_IOERR | (11 << 8))
+#define SQLITE_IOERR_NOMEM (SQLITE_IOERR | (12 << 8))
 
 /*
 ** CAPI3REF: Flags For File Open Operations {F10230}
@@ -458,18 +455,18 @@ int sqlite3_exec(
 ** in the 4th parameter to the xOpen method of the
 ** [sqlite3_vfs] object.
 */
-#define SQLITE_OPEN_READONLY         0x00000001
-#define SQLITE_OPEN_READWRITE        0x00000002
-#define SQLITE_OPEN_CREATE           0x00000004
-#define SQLITE_OPEN_DELETEONCLOSE    0x00000008
-#define SQLITE_OPEN_EXCLUSIVE        0x00000010
-#define SQLITE_OPEN_MAIN_DB          0x00000100
-#define SQLITE_OPEN_TEMP_DB          0x00000200
-#define SQLITE_OPEN_TRANSIENT_DB     0x00000400
-#define SQLITE_OPEN_MAIN_JOURNAL     0x00000800
-#define SQLITE_OPEN_TEMP_JOURNAL     0x00001000
-#define SQLITE_OPEN_SUBJOURNAL       0x00002000
-#define SQLITE_OPEN_MASTER_JOURNAL   0x00004000
+#define SQLITE_OPEN_READONLY 0x00000001
+#define SQLITE_OPEN_READWRITE 0x00000002
+#define SQLITE_OPEN_CREATE 0x00000004
+#define SQLITE_OPEN_DELETEONCLOSE 0x00000008
+#define SQLITE_OPEN_EXCLUSIVE 0x00000010
+#define SQLITE_OPEN_MAIN_DB 0x00000100
+#define SQLITE_OPEN_TEMP_DB 0x00000200
+#define SQLITE_OPEN_TRANSIENT_DB 0x00000400
+#define SQLITE_OPEN_MAIN_JOURNAL 0x00000800
+#define SQLITE_OPEN_TEMP_JOURNAL 0x00001000
+#define SQLITE_OPEN_SUBJOURNAL 0x00002000
+#define SQLITE_OPEN_MASTER_JOURNAL 0x00004000
 
 /*
 ** CAPI3REF: Device Characteristics {F10240}
@@ -491,17 +488,17 @@ int sqlite3_exec(
 ** information is written to disk in the same order as calls
 ** to xWrite().
 */
-#define SQLITE_IOCAP_ATOMIC          0x00000001
-#define SQLITE_IOCAP_ATOMIC512       0x00000002
-#define SQLITE_IOCAP_ATOMIC1K        0x00000004
-#define SQLITE_IOCAP_ATOMIC2K        0x00000008
-#define SQLITE_IOCAP_ATOMIC4K        0x00000010
-#define SQLITE_IOCAP_ATOMIC8K        0x00000020
-#define SQLITE_IOCAP_ATOMIC16K       0x00000040
-#define SQLITE_IOCAP_ATOMIC32K       0x00000080
-#define SQLITE_IOCAP_ATOMIC64K       0x00000100
-#define SQLITE_IOCAP_SAFE_APPEND     0x00000200
-#define SQLITE_IOCAP_SEQUENTIAL      0x00000400
+#define SQLITE_IOCAP_ATOMIC 0x00000001
+#define SQLITE_IOCAP_ATOMIC512 0x00000002
+#define SQLITE_IOCAP_ATOMIC1K 0x00000004
+#define SQLITE_IOCAP_ATOMIC2K 0x00000008
+#define SQLITE_IOCAP_ATOMIC4K 0x00000010
+#define SQLITE_IOCAP_ATOMIC8K 0x00000020
+#define SQLITE_IOCAP_ATOMIC16K 0x00000040
+#define SQLITE_IOCAP_ATOMIC32K 0x00000080
+#define SQLITE_IOCAP_ATOMIC64K 0x00000100
+#define SQLITE_IOCAP_SAFE_APPEND 0x00000200
+#define SQLITE_IOCAP_SEQUENTIAL 0x00000400
 
 /*
 ** CAPI3REF: File Locking Levels {F10250}
@@ -510,11 +507,11 @@ int sqlite3_exec(
 ** argument to calls it makes to the xLock() and xUnlock() methods
 ** of an [sqlite3_io_methods] object.
 */
-#define SQLITE_LOCK_NONE          0
-#define SQLITE_LOCK_SHARED        1
-#define SQLITE_LOCK_RESERVED      2
-#define SQLITE_LOCK_PENDING       3
-#define SQLITE_LOCK_EXCLUSIVE     4
+#define SQLITE_LOCK_NONE 0
+#define SQLITE_LOCK_SHARED 1
+#define SQLITE_LOCK_RESERVED 2
+#define SQLITE_LOCK_PENDING 3
+#define SQLITE_LOCK_EXCLUSIVE 4
 
 /*
 ** CAPI3REF: Synchronization Type Flags {F10260}
@@ -529,10 +526,9 @@ int sqlite3_exec(
 ** to use normal fsync() semantics. The SQLITE_SYNC_FULL flag means 
 ** to use Mac OS-X style fullsync instead of fsync().
 */
-#define SQLITE_SYNC_NORMAL        0x00002
-#define SQLITE_SYNC_FULL          0x00003
-#define SQLITE_SYNC_DATAONLY      0x00010
-
+#define SQLITE_SYNC_NORMAL 0x00002
+#define SQLITE_SYNC_FULL 0x00003
+#define SQLITE_SYNC_DATAONLY 0x00010
 
 /*
 ** CAPI3REF: OS Interface Open File Handle {F11110}
@@ -546,7 +542,7 @@ int sqlite3_exec(
 */
 typedef struct sqlite3_file sqlite3_file;
 struct sqlite3_file {
-  const struct sqlite3_io_methods *pMethods;  /* Methods for an open file */
+    const struct sqlite3_io_methods *pMethods; /* Methods for an open file */
 };
 
 /*
@@ -627,20 +623,20 @@ struct sqlite3_file {
 */
 typedef struct sqlite3_io_methods sqlite3_io_methods;
 struct sqlite3_io_methods {
-  int iVersion;
-  int (*xClose)(sqlite3_file*);
-  int (*xRead)(sqlite3_file*, void*, int iAmt, sqlite3_int64 iOfst);
-  int (*xWrite)(sqlite3_file*, const void*, int iAmt, sqlite3_int64 iOfst);
-  int (*xTruncate)(sqlite3_file*, sqlite3_int64 size);
-  int (*xSync)(sqlite3_file*, int flags);
-  int (*xFileSize)(sqlite3_file*, sqlite3_int64 *pSize);
-  int (*xLock)(sqlite3_file*, int);
-  int (*xUnlock)(sqlite3_file*, int);
-  int (*xCheckReservedLock)(sqlite3_file*);
-  int (*xFileControl)(sqlite3_file*, int op, void *pArg);
-  int (*xSectorSize)(sqlite3_file*);
-  int (*xDeviceCharacteristics)(sqlite3_file*);
-  /* Additional methods may be added in future releases */
+    int iVersion;
+    int (*xClose)(sqlite3_file *);
+    int (*xRead)(sqlite3_file *, void *, int iAmt, sqlite3_int64 iOfst);
+    int (*xWrite)(sqlite3_file *, const void *, int iAmt, sqlite3_int64 iOfst);
+    int (*xTruncate)(sqlite3_file *, sqlite3_int64 size);
+    int (*xSync)(sqlite3_file *, int flags);
+    int (*xFileSize)(sqlite3_file *, sqlite3_int64 *pSize);
+    int (*xLock)(sqlite3_file *, int);
+    int (*xUnlock)(sqlite3_file *, int);
+    int (*xCheckReservedLock)(sqlite3_file *);
+    int (*xFileControl)(sqlite3_file *, int op, void *pArg);
+    int (*xSectorSize)(sqlite3_file *);
+    int (*xDeviceCharacteristics)(sqlite3_file *);
+    /* Additional methods may be added in future releases */
 };
 
 /*
@@ -658,7 +654,7 @@ struct sqlite3_io_methods {
 ** is used during testing and only needs to be supported when SQLITE_TEST
 ** is defined.
 */
-#define SQLITE_FCNTL_LOCKSTATE        1
+#define SQLITE_FCNTL_LOCKSTATE 1
 
 /*
 ** CAPI3REF: Mutex Handle {F17110}
@@ -786,26 +782,25 @@ typedef struct sqlite3_mutex sqlite3_mutex;
 */
 typedef struct sqlite3_vfs sqlite3_vfs;
 struct sqlite3_vfs {
-  int iVersion;            /* Structure version number */
-  int szOsFile;            /* Size of subclassed sqlite3_file */
-  int mxPathname;          /* Maximum file pathname length */
-  sqlite3_vfs *pNext;      /* Next registered VFS */
-  const char *zName;       /* Name of this virtual file system */
-  void *pAppData;          /* Pointer to application-specific data */
-  int (*xOpen)(sqlite3_vfs*, const char *zName, sqlite3_file*,
-               int flags, int *pOutFlags);
-  int (*xDelete)(sqlite3_vfs*, const char *zName, int syncDir);
-  int (*xAccess)(sqlite3_vfs*, const char *zName, int flags);
-  int (*xGetTempname)(sqlite3_vfs*, int nOut, char *zOut);
-  int (*xFullPathname)(sqlite3_vfs*, const char *zName, int nOut, char *zOut);
-  void *(*xDlOpen)(sqlite3_vfs*, const char *zFilename);
-  void (*xDlError)(sqlite3_vfs*, int nByte, char *zErrMsg);
-  void *(*xDlSym)(sqlite3_vfs*,void*, const char *zSymbol);
-  void (*xDlClose)(sqlite3_vfs*, void*);
-  int (*xRandomness)(sqlite3_vfs*, int nByte, char *zOut);
-  int (*xSleep)(sqlite3_vfs*, int microseconds);
-  int (*xCurrentTime)(sqlite3_vfs*, double*);
-  /* New fields may be appended in figure versions.  The iVersion
+    int iVersion;       /* Structure version number */
+    int szOsFile;       /* Size of subclassed sqlite3_file */
+    int mxPathname;     /* Maximum file pathname length */
+    sqlite3_vfs *pNext; /* Next registered VFS */
+    const char *zName;  /* Name of this virtual file system */
+    void *pAppData;     /* Pointer to application-specific data */
+    int (*xOpen)(sqlite3_vfs *, const char *zName, sqlite3_file *, int flags, int *pOutFlags);
+    int (*xDelete)(sqlite3_vfs *, const char *zName, int syncDir);
+    int (*xAccess)(sqlite3_vfs *, const char *zName, int flags);
+    int (*xGetTempname)(sqlite3_vfs *, int nOut, char *zOut);
+    int (*xFullPathname)(sqlite3_vfs *, const char *zName, int nOut, char *zOut);
+    void *(*xDlOpen)(sqlite3_vfs *, const char *zFilename);
+    void (*xDlError)(sqlite3_vfs *, int nByte, char *zErrMsg);
+    void *(*xDlSym)(sqlite3_vfs *, void *, const char *zSymbol);
+    void (*xDlClose)(sqlite3_vfs *, void *);
+    int (*xRandomness)(sqlite3_vfs *, int nByte, char *zOut);
+    int (*xSleep)(sqlite3_vfs *, int microseconds);
+    int (*xCurrentTime)(sqlite3_vfs *, double *);
+    /* New fields may be appended in figure versions.  The iVersion
   ** value will increment whenever this happens. */
 };
 
@@ -822,9 +817,9 @@ struct sqlite3_vfs {
 ** SQLITE_ACCESS_READ the xAccess method
 ** checks to see if the file is readable.
 */
-#define SQLITE_ACCESS_EXISTS    0
+#define SQLITE_ACCESS_EXISTS 0
 #define SQLITE_ACCESS_READWRITE 1
-#define SQLITE_ACCESS_READ      2
+#define SQLITE_ACCESS_READ 2
 
 /*
 ** CAPI3REF: Enable Or Disable Extended Result Codes {F12200}
@@ -845,7 +840,7 @@ struct sqlite3_vfs {
 **          [database connection] D if the F parameter
 **          is true, or disable them if F is false.
 */
-int sqlite3_extended_result_codes(sqlite3*, int onoff);
+int sqlite3_extended_result_codes(sqlite3 *, int onoff);
 
 /*
 ** CAPI3REF: Last Insert Rowid {F12220}
@@ -902,7 +897,7 @@ int sqlite3_extended_result_codes(sqlite3*, int onoff);
 **          unpredictable and might not equal either the old or the new
 **          last insert rowid.
 */
-sqlite3_int64 sqlite3_last_insert_rowid(sqlite3*);
+sqlite3_int64 sqlite3_last_insert_rowid(sqlite3 *);
 
 /*
 ** CAPI3REF: Count The Number Of Rows Modified {F12240}
@@ -968,7 +963,7 @@ sqlite3_int64 sqlite3_last_insert_rowid(sqlite3*);
 **          while [sqlite3_changes()] is running then the value returned
 **          is unpredictable and unmeaningful.
 */
-int sqlite3_changes(sqlite3*);
+int sqlite3_changes(sqlite3 *);
 
 /*
 ** CAPI3REF: Total Number Of Rows Modified {F12260}
@@ -1009,7 +1004,7 @@ int sqlite3_changes(sqlite3*);
 **          while [sqlite3_total_changes()] is running then the value 
 **          returned is unpredictable and unmeaningful.
 */
-int sqlite3_total_changes(sqlite3*);
+int sqlite3_total_changes(sqlite3 *);
 
 /*
 ** CAPI3REF: Interrupt A Long-Running Query {F12270}
@@ -1050,7 +1045,7 @@ int sqlite3_total_changes(sqlite3*);
 ** {U12279} If the database connection closes while [sqlite3_interrupt()]
 **          is running then bad things will likely happen.
 */
-void sqlite3_interrupt(sqlite3*);
+void sqlite3_interrupt(sqlite3 *);
 
 /*
 ** CAPI3REF: Determine If An SQL Statement Is Complete {F10510}
@@ -1174,7 +1169,7 @@ int sqlite3_complete16(const void *sql);
 ** {U12319} A busy handler should not call close the database connection
 **          or prepared statement that invoked the busy handler.
 */
-int sqlite3_busy_handler(sqlite3*, int(*)(void*,int), void*);
+int sqlite3_busy_handler(sqlite3 *, int (*)(void *, int), void *);
 
 /*
 ** CAPI3REF: Set A Busy Timeout {F12340}
@@ -1210,7 +1205,7 @@ int sqlite3_busy_handler(sqlite3*, int(*)(void*,int), void*);
 **          lock clears or until the cumulative sleep time reported back
 **          by xSleep() exceeds N milliseconds.
 */
-int sqlite3_busy_timeout(sqlite3*, int ms);
+int sqlite3_busy_timeout(sqlite3 *, int ms);
 
 /*
 ** CAPI3REF: Convenience Routines For Running Queries {F12370}
@@ -1305,13 +1300,12 @@ int sqlite3_busy_timeout(sqlite3*, int ms);
 **          sql parameter, or to zero if the query in sql has an empty
 **          result set.
 */
-int sqlite3_get_table(
-  sqlite3*,             /* An open database */
-  const char *sql,      /* SQL to be evaluated */
-  char ***pResult,      /* Results of the query */
-  int *nrow,            /* Number of result rows written here */
-  int *ncolumn,         /* Number of result columns written here */
-  char **errmsg         /* Error msg written here */
+int sqlite3_get_table(sqlite3 *,       /* An open database */
+                      const char *sql, /* SQL to be evaluated */
+                      char ***pResult, /* Results of the query */
+                      int *nrow,       /* Number of result rows written here */
+                      int *ncolumn,    /* Number of result columns written here */
+                      char **errmsg    /* Error msg written here */
 );
 void sqlite3_free_table(char **result);
 
@@ -1426,9 +1420,9 @@ void sqlite3_free_table(char **result);
 **           requested by the format specification.
 **   
 */
-char *sqlite3_mprintf(const char*,...);
-char *sqlite3_vmprintf(const char*, va_list);
-char *sqlite3_snprintf(int,char*,const char*, ...);
+char *sqlite3_mprintf(const char *, ...);
+char *sqlite3_vmprintf(const char *, va_list);
+char *sqlite3_snprintf(int, char *, const char *, ...);
 
 /*
 ** CAPI3REF: Memory Allocation Subsystem {F17300}
@@ -1555,8 +1549,8 @@ char *sqlite3_snprintf(int,char*,const char*, ...);
 **
 */
 void *sqlite3_malloc(int);
-void *sqlite3_realloc(void*, int);
-void sqlite3_free(void*);
+void *sqlite3_realloc(void *, int);
+void sqlite3_free(void *);
 
 /*
 ** CAPI3REF: Memory Allocator Statistics {F17370}
@@ -1732,11 +1726,10 @@ void sqlite3_randomness(int N, void *P);
 **
 ** {F12522} The default authorizer is NULL.
 */
-int sqlite3_set_authorizer(
-  sqlite3*,
-  int (*xAuth)(void*,int,const char*,const char*,const char*,const char*),
-  void *pUserData
-);
+int sqlite3_set_authorizer(sqlite3 *,
+                           int (*xAuth)(void *, int, const char *, const char *, const char *,
+                                        const char *),
+                           void *pUserData);
 
 /*
 ** CAPI3REF: Authorizer Return Codes {F12590}
@@ -1747,8 +1740,8 @@ int sqlite3_set_authorizer(
 ** [sqlite3_set_authorizer | authorizer documentation] for additional
 ** information.
 */
-#define SQLITE_DENY   1   /* Abort the SQL statement with an error */
-#define SQLITE_IGNORE 2   /* Don't allow access, but don't generate an error */
+#define SQLITE_DENY 1   /* Abort the SQL statement with an error */
+#define SQLITE_IGNORE 2 /* Don't allow access, but don't generate an error */
 
 /*
 ** CAPI3REF: Authorizer Action Codes {F12550}
@@ -1792,38 +1785,38 @@ int sqlite3_set_authorizer(
 **          top-level SQL code.
 */
 /******************************************* 3rd ************ 4th ***********/
-#define SQLITE_CREATE_INDEX          1   /* Index Name      Table Name      */
-#define SQLITE_CREATE_TABLE          2   /* Table Name      NULL            */
-#define SQLITE_CREATE_TEMP_INDEX     3   /* Index Name      Table Name      */
-#define SQLITE_CREATE_TEMP_TABLE     4   /* Table Name      NULL            */
-#define SQLITE_CREATE_TEMP_TRIGGER   5   /* Trigger Name    Table Name      */
-#define SQLITE_CREATE_TEMP_VIEW      6   /* View Name       NULL            */
-#define SQLITE_CREATE_TRIGGER        7   /* Trigger Name    Table Name      */
-#define SQLITE_CREATE_VIEW           8   /* View Name       NULL            */
-#define SQLITE_DELETE                9   /* Table Name      NULL            */
-#define SQLITE_DROP_INDEX           10   /* Index Name      Table Name      */
-#define SQLITE_DROP_TABLE           11   /* Table Name      NULL            */
-#define SQLITE_DROP_TEMP_INDEX      12   /* Index Name      Table Name      */
-#define SQLITE_DROP_TEMP_TABLE      13   /* Table Name      NULL            */
-#define SQLITE_DROP_TEMP_TRIGGER    14   /* Trigger Name    Table Name      */
-#define SQLITE_DROP_TEMP_VIEW       15   /* View Name       NULL            */
-#define SQLITE_DROP_TRIGGER         16   /* Trigger Name    Table Name      */
-#define SQLITE_DROP_VIEW            17   /* View Name       NULL            */
-#define SQLITE_INSERT               18   /* Table Name      NULL            */
-#define SQLITE_PRAGMA               19   /* Pragma Name     1st arg or NULL */
-#define SQLITE_READ                 20   /* Table Name      Column Name     */
-#define SQLITE_SELECT               21   /* NULL            NULL            */
-#define SQLITE_TRANSACTION          22   /* NULL            NULL            */
-#define SQLITE_UPDATE               23   /* Table Name      Column Name     */
-#define SQLITE_ATTACH               24   /* Filename        NULL            */
-#define SQLITE_DETACH               25   /* Database Name   NULL            */
-#define SQLITE_ALTER_TABLE          26   /* Database Name   Table Name      */
-#define SQLITE_REINDEX              27   /* Index Name      NULL            */
-#define SQLITE_ANALYZE              28   /* Table Name      NULL            */
-#define SQLITE_CREATE_VTABLE        29   /* Table Name      Module Name     */
-#define SQLITE_DROP_VTABLE          30   /* Table Name      Module Name     */
-#define SQLITE_FUNCTION             31   /* Function Name   NULL            */
-#define SQLITE_COPY                  0   /* No longer used */
+#define SQLITE_CREATE_INDEX 1        /* Index Name      Table Name      */
+#define SQLITE_CREATE_TABLE 2        /* Table Name      NULL            */
+#define SQLITE_CREATE_TEMP_INDEX 3   /* Index Name      Table Name      */
+#define SQLITE_CREATE_TEMP_TABLE 4   /* Table Name      NULL            */
+#define SQLITE_CREATE_TEMP_TRIGGER 5 /* Trigger Name    Table Name      */
+#define SQLITE_CREATE_TEMP_VIEW 6    /* View Name       NULL            */
+#define SQLITE_CREATE_TRIGGER 7      /* Trigger Name    Table Name      */
+#define SQLITE_CREATE_VIEW 8         /* View Name       NULL            */
+#define SQLITE_DELETE 9              /* Table Name      NULL            */
+#define SQLITE_DROP_INDEX 10         /* Index Name      Table Name      */
+#define SQLITE_DROP_TABLE 11         /* Table Name      NULL            */
+#define SQLITE_DROP_TEMP_INDEX 12    /* Index Name      Table Name      */
+#define SQLITE_DROP_TEMP_TABLE 13    /* Table Name      NULL            */
+#define SQLITE_DROP_TEMP_TRIGGER 14  /* Trigger Name    Table Name      */
+#define SQLITE_DROP_TEMP_VIEW 15     /* View Name       NULL            */
+#define SQLITE_DROP_TRIGGER 16       /* Trigger Name    Table Name      */
+#define SQLITE_DROP_VIEW 17          /* View Name       NULL            */
+#define SQLITE_INSERT 18             /* Table Name      NULL            */
+#define SQLITE_PRAGMA 19             /* Pragma Name     1st arg or NULL */
+#define SQLITE_READ 20               /* Table Name      Column Name     */
+#define SQLITE_SELECT 21             /* NULL            NULL            */
+#define SQLITE_TRANSACTION 22        /* NULL            NULL            */
+#define SQLITE_UPDATE 23             /* Table Name      Column Name     */
+#define SQLITE_ATTACH 24             /* Filename        NULL            */
+#define SQLITE_DETACH 25             /* Database Name   NULL            */
+#define SQLITE_ALTER_TABLE 26        /* Database Name   Table Name      */
+#define SQLITE_REINDEX 27            /* Index Name      NULL            */
+#define SQLITE_ANALYZE 28            /* Table Name      NULL            */
+#define SQLITE_CREATE_VTABLE 29      /* Table Name      Module Name     */
+#define SQLITE_DROP_VTABLE 30        /* Table Name      Module Name     */
+#define SQLITE_FUNCTION 31           /* Function Name   NULL            */
+#define SQLITE_COPY 0                /* No longer used */
 
 /*
 ** CAPI3REF: Tracing And Profiling Functions {F12280}
@@ -1886,9 +1879,8 @@ int sqlite3_set_authorizer(
 **          of the number of nanoseconds of wall-clock time required to
 **          run the SQL statement from start to finish.
 */
-void *sqlite3_trace(sqlite3*, void(*xTrace)(void*,const char*), void*);
-void *sqlite3_profile(sqlite3*,
-   void(*xProfile)(void*,const char*,sqlite3_uint64), void*);
+void *sqlite3_trace(sqlite3 *, void (*xTrace)(void *, const char *), void *);
+void *sqlite3_profile(sqlite3 *, void (*xProfile)(void *, const char *, sqlite3_uint64), void *);
 
 /*
 ** CAPI3REF: Query Progress Callbacks {F12910}
@@ -1934,7 +1926,7 @@ void *sqlite3_profile(sqlite3*,
 ** {F12918} If the progress callback returns a result other than 0, then
 **          the behavior is a if [sqlite3_interrupt()] had been called.
 */
-void sqlite3_progress_handler(sqlite3*, int, int(*)(void*), void*);
+void sqlite3_progress_handler(sqlite3 *, int, int (*)(void *), void *);
 
 /*
 ** CAPI3REF: Opening A New Database Connection {F12700}
@@ -2075,19 +2067,16 @@ void sqlite3_progress_handler(sqlite3*, int, int(*)(void*), void*);
 **          [sqlite3_vfs] object identified by the V parameter, or
 **          the default [sqlite3_vfs] object is V is a NULL pointer.
 */
-int sqlite3_open(
-  const char *filename,   /* Database filename (UTF-8) */
-  sqlite3 **ppDb          /* OUT: SQLite db handle */
+int sqlite3_open(const char *filename, /* Database filename (UTF-8) */
+                 sqlite3 **ppDb        /* OUT: SQLite db handle */
 );
-int sqlite3_open16(
-  const void *filename,   /* Database filename (UTF-16) */
-  sqlite3 **ppDb          /* OUT: SQLite db handle */
+int sqlite3_open16(const void *filename, /* Database filename (UTF-16) */
+                   sqlite3 **ppDb        /* OUT: SQLite db handle */
 );
-int sqlite3_open_v2(
-  const char *filename,   /* Database filename (UTF-8) */
-  sqlite3 **ppDb,         /* OUT: SQLite db handle */
-  int flags,              /* Flags */
-  const char *zVfs        /* Name of VFS module to use */
+int sqlite3_open_v2(const char *filename, /* Database filename (UTF-8) */
+                    sqlite3 **ppDb,       /* OUT: SQLite db handle */
+                    int flags,            /* Flags */
+                    const char *zVfs      /* Name of VFS module to use */
 );
 
 /*
@@ -2135,8 +2124,8 @@ int sqlite3_open_v2(
 **          [sqlite3_errcode()], [sqlite3_errmsg()], or [sqlite3_errmsg16()].
 */
 int sqlite3_errcode(sqlite3 *db);
-const char *sqlite3_errmsg(sqlite3*);
-const void *sqlite3_errmsg16(sqlite3*);
+const char *sqlite3_errmsg(sqlite3 *);
+const void *sqlite3_errmsg16(sqlite3 *);
 
 /*
 ** CAPI3REF: SQL Statement Object {F13000}
@@ -2212,7 +2201,7 @@ typedef struct sqlite3_stmt sqlite3_stmt;
 **          value of the limit on the size of construct C in
 **          in [database connection] D as it was prior to the call.
 */
-int sqlite3_limit(sqlite3*, int id, int newVal);
+int sqlite3_limit(sqlite3 *, int id, int newVal);
 
 /*
 ** CAPI3REF: Run-Time Limit Categories {F12790}
@@ -2260,16 +2249,16 @@ int sqlite3_limit(sqlite3*, int id, int newVal);
 ** be bound.</dd>
 ** </dl>
 */
-#define SQLITE_LIMIT_LENGTH                    0
-#define SQLITE_LIMIT_SQL_LENGTH                1
-#define SQLITE_LIMIT_COLUMN                    2
-#define SQLITE_LIMIT_EXPR_DEPTH                3
-#define SQLITE_LIMIT_COMPOUND_SELECT           4
-#define SQLITE_LIMIT_VDBE_OP                   5
-#define SQLITE_LIMIT_FUNCTION_ARG              6
-#define SQLITE_LIMIT_ATTACHED                  7
-#define SQLITE_LIMIT_LIKE_PATTERN_LENGTH       8
-#define SQLITE_LIMIT_VARIABLE_NUMBER           9
+#define SQLITE_LIMIT_LENGTH 0
+#define SQLITE_LIMIT_SQL_LENGTH 1
+#define SQLITE_LIMIT_COLUMN 2
+#define SQLITE_LIMIT_EXPR_DEPTH 3
+#define SQLITE_LIMIT_COMPOUND_SELECT 4
+#define SQLITE_LIMIT_VDBE_OP 5
+#define SQLITE_LIMIT_FUNCTION_ARG 6
+#define SQLITE_LIMIT_ATTACHED 7
+#define SQLITE_LIMIT_LIKE_PATTERN_LENGTH 8
+#define SQLITE_LIMIT_VARIABLE_NUMBER 9
 
 /*
 ** CAPI3REF: Compiling An SQL Statement {F13010}
@@ -2381,33 +2370,29 @@ int sqlite3_limit(sqlite3*, int id, int newVal);
 **          variants returns an error (any value other than [SQLITE_OK])
 **          it first sets *ppStmt to NULL.
 */
-int sqlite3_prepare(
-  sqlite3 *db,            /* Database handle */
-  const char *zSql,       /* SQL statement, UTF-8 encoded */
-  int nByte,              /* Maximum length of zSql in bytes. */
-  sqlite3_stmt **ppStmt,  /* OUT: Statement handle */
-  const char **pzTail     /* OUT: Pointer to unused portion of zSql */
+int sqlite3_prepare(sqlite3 *db,           /* Database handle */
+                    const char *zSql,      /* SQL statement, UTF-8 encoded */
+                    int nByte,             /* Maximum length of zSql in bytes. */
+                    sqlite3_stmt **ppStmt, /* OUT: Statement handle */
+                    const char **pzTail    /* OUT: Pointer to unused portion of zSql */
 );
-int sqlite3_prepare_v2(
-  sqlite3 *db,            /* Database handle */
-  const char *zSql,       /* SQL statement, UTF-8 encoded */
-  int nByte,              /* Maximum length of zSql in bytes. */
-  sqlite3_stmt **ppStmt,  /* OUT: Statement handle */
-  const char **pzTail     /* OUT: Pointer to unused portion of zSql */
+int sqlite3_prepare_v2(sqlite3 *db,           /* Database handle */
+                       const char *zSql,      /* SQL statement, UTF-8 encoded */
+                       int nByte,             /* Maximum length of zSql in bytes. */
+                       sqlite3_stmt **ppStmt, /* OUT: Statement handle */
+                       const char **pzTail    /* OUT: Pointer to unused portion of zSql */
 );
-int sqlite3_prepare16(
-  sqlite3 *db,            /* Database handle */
-  const void *zSql,       /* SQL statement, UTF-16 encoded */
-  int nByte,              /* Maximum length of zSql in bytes. */
-  sqlite3_stmt **ppStmt,  /* OUT: Statement handle */
-  const void **pzTail     /* OUT: Pointer to unused portion of zSql */
+int sqlite3_prepare16(sqlite3 *db,           /* Database handle */
+                      const void *zSql,      /* SQL statement, UTF-16 encoded */
+                      int nByte,             /* Maximum length of zSql in bytes. */
+                      sqlite3_stmt **ppStmt, /* OUT: Statement handle */
+                      const void **pzTail    /* OUT: Pointer to unused portion of zSql */
 );
-int sqlite3_prepare16_v2(
-  sqlite3 *db,            /* Database handle */
-  const void *zSql,       /* SQL statement, UTF-16 encoded */
-  int nByte,              /* Maximum length of zSql in bytes. */
-  sqlite3_stmt **ppStmt,  /* OUT: Statement handle */
-  const void **pzTail     /* OUT: Pointer to unused portion of zSql */
+int sqlite3_prepare16_v2(sqlite3 *db,           /* Database handle */
+                         const void *zSql,      /* SQL statement, UTF-16 encoded */
+                         int nByte,             /* Maximum length of zSql in bytes. */
+                         sqlite3_stmt **ppStmt, /* OUT: Statement handle */
+                         const void **pzTail    /* OUT: Pointer to unused portion of zSql */
 );
 
 /*
@@ -2637,15 +2622,15 @@ typedef struct sqlite3_context sqlite3_context;
 **          be either a [protected sqlite3_value] object or an
 **          [unprotected sqlite3_value] object.
 */
-int sqlite3_bind_blob(sqlite3_stmt*, int, const void*, int n, void(*)(void*));
-int sqlite3_bind_double(sqlite3_stmt*, int, double);
-int sqlite3_bind_int(sqlite3_stmt*, int, int);
-int sqlite3_bind_int64(sqlite3_stmt*, int, sqlite3_int64);
-int sqlite3_bind_null(sqlite3_stmt*, int);
-int sqlite3_bind_text(sqlite3_stmt*, int, const char*, int n, void(*)(void*));
-int sqlite3_bind_text16(sqlite3_stmt*, int, const void*, int, void(*)(void*));
-int sqlite3_bind_value(sqlite3_stmt*, int, const sqlite3_value*);
-int sqlite3_bind_zeroblob(sqlite3_stmt*, int, int n);
+int sqlite3_bind_blob(sqlite3_stmt *, int, const void *, int n, void (*)(void *));
+int sqlite3_bind_double(sqlite3_stmt *, int, double);
+int sqlite3_bind_int(sqlite3_stmt *, int, int);
+int sqlite3_bind_int64(sqlite3_stmt *, int, sqlite3_int64);
+int sqlite3_bind_null(sqlite3_stmt *, int);
+int sqlite3_bind_text(sqlite3_stmt *, int, const char *, int n, void (*)(void *));
+int sqlite3_bind_text16(sqlite3_stmt *, int, const void *, int, void (*)(void *));
+int sqlite3_bind_value(sqlite3_stmt *, int, const sqlite3_value *);
+int sqlite3_bind_zeroblob(sqlite3_stmt *, int, int n);
 
 /*
 ** CAPI3REF: Number Of SQL Parameters {F13600}
@@ -2672,7 +2657,7 @@ int sqlite3_bind_zeroblob(sqlite3_stmt*, int, int n);
 **          [prepared statement] S, or 0 if S
 **          contains no SQL parameters.
 */
-int sqlite3_bind_parameter_count(sqlite3_stmt*);
+int sqlite3_bind_parameter_count(sqlite3_stmt *);
 
 /*
 ** CAPI3REF: Name Of A Host Parameter {F13620}
@@ -2706,7 +2691,7 @@ int sqlite3_bind_parameter_count(sqlite3_stmt*);
 **          NULL if there is no SQL parameter with index N or if the
 **          parameter with index N is an anonymous parameter "?".
 */
-const char *sqlite3_bind_parameter_name(sqlite3_stmt*, int);
+const char *sqlite3_bind_parameter_name(sqlite3_stmt *, int);
 
 /*
 ** CAPI3REF: Index Of A Parameter With A Given Name {F13640}
@@ -2729,7 +2714,7 @@ const char *sqlite3_bind_parameter_name(sqlite3_stmt*, int);
 **          S whose name matches the UTF-8 string N, or 0 if there is
 **          no match.
 */
-int sqlite3_bind_parameter_index(sqlite3_stmt*, const char *zName);
+int sqlite3_bind_parameter_index(sqlite3_stmt *, const char *zName);
 
 /*
 ** CAPI3REF: Reset All Bindings On A Prepared Statement {F13660}
@@ -2745,7 +2730,7 @@ int sqlite3_bind_parameter_index(sqlite3_stmt*, const char *zName);
 **          SQL parameter bindings in [prepared statement] S
 **          back to NULL.
 */
-int sqlite3_clear_bindings(sqlite3_stmt*);
+int sqlite3_clear_bindings(sqlite3_stmt *);
 
 /*
 ** CAPI3REF: Number Of Columns In A Result Set {F13710}
@@ -2821,8 +2806,8 @@ int sqlite3_column_count(sqlite3_stmt *pStmt);
 **          an AS clause, the name of that column is the indentifier
 **          to the right of the AS keyword.
 */
-const char *sqlite3_column_name(sqlite3_stmt*, int N);
-const void *sqlite3_column_name16(sqlite3_stmt*, int N);
+const char *sqlite3_column_name(sqlite3_stmt *, int N);
+const void *sqlite3_column_name16(sqlite3_stmt *, int N);
 
 /*
 ** CAPI3REF: Source Of Data In A Query Result {F13740}
@@ -2924,12 +2909,12 @@ const void *sqlite3_column_name16(sqlite3_stmt*, int N);
 **          the same [prepared statement] and result column
 **          at the same time then the results are undefined.
 */
-const char *sqlite3_column_database_name(sqlite3_stmt*,int);
-const void *sqlite3_column_database_name16(sqlite3_stmt*,int);
-const char *sqlite3_column_table_name(sqlite3_stmt*,int);
-const void *sqlite3_column_table_name16(sqlite3_stmt*,int);
-const char *sqlite3_column_origin_name(sqlite3_stmt*,int);
-const void *sqlite3_column_origin_name16(sqlite3_stmt*,int);
+const char *sqlite3_column_database_name(sqlite3_stmt *, int);
+const void *sqlite3_column_database_name16(sqlite3_stmt *, int);
+const char *sqlite3_column_table_name(sqlite3_stmt *, int);
+const void *sqlite3_column_table_name16(sqlite3_stmt *, int);
+const char *sqlite3_column_origin_name(sqlite3_stmt *, int);
+const void *sqlite3_column_origin_name16(sqlite3_stmt *, int);
 
 /*
 ** CAPI3REF: Declared Datatype Of A Query Result {F13760}
@@ -2982,8 +2967,8 @@ const void *sqlite3_column_origin_name16(sqlite3_stmt*,int);
 **           calls to [sqlite3_column_decltype(S,N)] or
 **           [sqlite3_column_decltype16(S,N)] return NULL.
 */
-const char *sqlite3_column_decltype(sqlite3_stmt*,int);
-const void *sqlite3_column_decltype16(sqlite3_stmt*,int);
+const char *sqlite3_column_decltype(sqlite3_stmt *, int);
+const void *sqlite3_column_decltype16(sqlite3_stmt *, int);
 
 /* 
 ** CAPI3REF:  Evaluate An SQL Statement {F13200}
@@ -3082,7 +3067,7 @@ const void *sqlite3_column_decltype16(sqlite3_stmt*,int);
 **           [sqlite3_prepare16()] then the function returns either
 **           [SQLITE_ERROR], [SQLITE_BUSY], or [SQLITE_MISUSE].
 */
-int sqlite3_step(sqlite3_stmt*);
+int sqlite3_step(sqlite3_stmt *);
 
 /*
 ** CAPI3REF: Number of columns in a result set {F13770}
@@ -3126,16 +3111,16 @@ int sqlite3_data_count(sqlite3_stmt *pStmt);
 ** SQLite version 2 and SQLite version 3 should use SQLITE3_TEXT not
 ** SQLITE_TEXT.
 */
-#define SQLITE_INTEGER  1
-#define SQLITE_FLOAT    2
-#define SQLITE_BLOB     4
-#define SQLITE_NULL     5
+#define SQLITE_INTEGER 1
+#define SQLITE_FLOAT 2
+#define SQLITE_BLOB 4
+#define SQLITE_NULL 5
 #ifdef SQLITE_TEXT
-# undef SQLITE_TEXT
+#undef SQLITE_TEXT
 #else
-# define SQLITE_TEXT     3
+#define SQLITE_TEXT 3
 #endif
-#define SQLITE3_TEXT     3
+#define SQLITE3_TEXT 3
 
 /*
 ** CAPI3REF: Results Values From A Query {F13800}
@@ -3348,16 +3333,16 @@ int sqlite3_data_count(sqlite3_stmt *pStmt);
 **          Nth column in the current row of the result set for
 **          [prepared statement] S.
 */
-const void *sqlite3_column_blob(sqlite3_stmt*, int iCol);
-int sqlite3_column_bytes(sqlite3_stmt*, int iCol);
-int sqlite3_column_bytes16(sqlite3_stmt*, int iCol);
-double sqlite3_column_double(sqlite3_stmt*, int iCol);
-int sqlite3_column_int(sqlite3_stmt*, int iCol);
-sqlite3_int64 sqlite3_column_int64(sqlite3_stmt*, int iCol);
-const unsigned char *sqlite3_column_text(sqlite3_stmt*, int iCol);
-const void *sqlite3_column_text16(sqlite3_stmt*, int iCol);
-int sqlite3_column_type(sqlite3_stmt*, int iCol);
-sqlite3_value *sqlite3_column_value(sqlite3_stmt*, int iCol);
+const void *sqlite3_column_blob(sqlite3_stmt *, int iCol);
+int sqlite3_column_bytes(sqlite3_stmt *, int iCol);
+int sqlite3_column_bytes16(sqlite3_stmt *, int iCol);
+double sqlite3_column_double(sqlite3_stmt *, int iCol);
+int sqlite3_column_int(sqlite3_stmt *, int iCol);
+sqlite3_int64 sqlite3_column_int64(sqlite3_stmt *, int iCol);
+const unsigned char *sqlite3_column_text(sqlite3_stmt *, int iCol);
+const void *sqlite3_column_text16(sqlite3_stmt *, int iCol);
+int sqlite3_column_type(sqlite3_stmt *, int iCol);
+sqlite3_value *sqlite3_column_value(sqlite3_stmt *, int iCol);
 
 /*
 ** CAPI3REF: Destroy A Prepared Statement Object {F13300}
@@ -3541,26 +3526,14 @@ int sqlite3_reset(sqlite3_stmt *pStmt);
 **          then the array of [sqlite3_value] objects passed as the
 **          third parameter are always [protected sqlite3_value] objects.
 */
-int sqlite3_create_function(
-  sqlite3 *db,
-  const char *zFunctionName,
-  int nArg,
-  int eTextRep,
-  void *pApp,
-  void (*xFunc)(sqlite3_context*,int,sqlite3_value**),
-  void (*xStep)(sqlite3_context*,int,sqlite3_value**),
-  void (*xFinal)(sqlite3_context*)
-);
-int sqlite3_create_function16(
-  sqlite3 *db,
-  const void *zFunctionName,
-  int nArg,
-  int eTextRep,
-  void *pApp,
-  void (*xFunc)(sqlite3_context*,int,sqlite3_value**),
-  void (*xStep)(sqlite3_context*,int,sqlite3_value**),
-  void (*xFinal)(sqlite3_context*)
-);
+int sqlite3_create_function(sqlite3 *db, const char *zFunctionName, int nArg, int eTextRep,
+                            void *pApp, void (*xFunc)(sqlite3_context *, int, sqlite3_value **),
+                            void (*xStep)(sqlite3_context *, int, sqlite3_value **),
+                            void (*xFinal)(sqlite3_context *));
+int sqlite3_create_function16(sqlite3 *db, const void *zFunctionName, int nArg, int eTextRep,
+                              void *pApp, void (*xFunc)(sqlite3_context *, int, sqlite3_value **),
+                              void (*xStep)(sqlite3_context *, int, sqlite3_value **),
+                              void (*xFinal)(sqlite3_context *));
 
 /*
 ** CAPI3REF: Text Encodings {F10267}
@@ -3568,12 +3541,12 @@ int sqlite3_create_function16(
 ** These constant define integer codes that represent the various
 ** text encodings supported by SQLite.
 */
-#define SQLITE_UTF8           1
-#define SQLITE_UTF16LE        2
-#define SQLITE_UTF16BE        3
-#define SQLITE_UTF16          4    /* Use native byte order */
-#define SQLITE_ANY            5    /* sqlite3_create_function only */
-#define SQLITE_UTF16_ALIGNED  8    /* sqlite3_create_collation only */
+#define SQLITE_UTF8 1
+#define SQLITE_UTF16LE 2
+#define SQLITE_UTF16BE 3
+#define SQLITE_UTF16 4         /* Use native byte order */
+#define SQLITE_ANY 5           /* sqlite3_create_function only */
+#define SQLITE_UTF16_ALIGNED 8 /* sqlite3_create_collation only */
 
 /*
 ** CAPI3REF: Obsolete Functions
@@ -3584,12 +3557,12 @@ int sqlite3_create_function16(
 ** the use of these functions.  To help encourage people to avoid
 ** using these functions, we are not going to tell you want they do.
 */
-int sqlite3_aggregate_count(sqlite3_context*);
-int sqlite3_expired(sqlite3_stmt*);
-int sqlite3_transfer_bindings(sqlite3_stmt*, sqlite3_stmt*);
+int sqlite3_aggregate_count(sqlite3_context *);
+int sqlite3_expired(sqlite3_stmt *);
+int sqlite3_transfer_bindings(sqlite3_stmt *, sqlite3_stmt *);
 int sqlite3_global_recover(void);
 void sqlite3_thread_cleanup(void);
-int sqlite3_memory_alarm(void(*)(void*,sqlite3_int64,int),void*,sqlite3_int64);
+int sqlite3_memory_alarm(void (*)(void *, sqlite3_int64, int), void *, sqlite3_int64);
 
 /*
 ** CAPI3REF: Obtaining SQL Function Parameter Values {F15100}
@@ -3700,18 +3673,18 @@ int sqlite3_memory_alarm(void(*)(void*,sqlite3_int64,int),void*,sqlite3_int64);
 **          [SQLITE_BLOB] as appropriate for
 **          the [protected sqlite3_value] object V after the conversion attempt.
 */
-const void *sqlite3_value_blob(sqlite3_value*);
-int sqlite3_value_bytes(sqlite3_value*);
-int sqlite3_value_bytes16(sqlite3_value*);
-double sqlite3_value_double(sqlite3_value*);
-int sqlite3_value_int(sqlite3_value*);
-sqlite3_int64 sqlite3_value_int64(sqlite3_value*);
-const unsigned char *sqlite3_value_text(sqlite3_value*);
-const void *sqlite3_value_text16(sqlite3_value*);
-const void *sqlite3_value_text16le(sqlite3_value*);
-const void *sqlite3_value_text16be(sqlite3_value*);
-int sqlite3_value_type(sqlite3_value*);
-int sqlite3_value_numeric_type(sqlite3_value*);
+const void *sqlite3_value_blob(sqlite3_value *);
+int sqlite3_value_bytes(sqlite3_value *);
+int sqlite3_value_bytes16(sqlite3_value *);
+double sqlite3_value_double(sqlite3_value *);
+int sqlite3_value_int(sqlite3_value *);
+sqlite3_int64 sqlite3_value_int64(sqlite3_value *);
+const unsigned char *sqlite3_value_text(sqlite3_value *);
+const void *sqlite3_value_text16(sqlite3_value *);
+const void *sqlite3_value_text16le(sqlite3_value *);
+const void *sqlite3_value_text16be(sqlite3_value *);
+int sqlite3_value_type(sqlite3_value *);
+int sqlite3_value_numeric_type(sqlite3_value *);
 
 /*
 ** CAPI3REF: Obtain Aggregate Function Context {F16210}
@@ -3758,7 +3731,7 @@ int sqlite3_value_numeric_type(sqlite3_value*);
 **          or [sqlite3_finalize()] for the [prepared statement] containing
 **          the aggregate function associated with context C.
 */
-void *sqlite3_aggregate_context(sqlite3_context*, int nBytes);
+void *sqlite3_aggregate_context(sqlite3_context *, int nBytes);
 
 /*
 ** CAPI3REF: User Data For Functions {F16240}
@@ -3780,7 +3753,7 @@ void *sqlite3_aggregate_context(sqlite3_context*, int nBytes);
 **          registered the SQL function associated with 
 **          [sqlite3_context] C.
 */
-void *sqlite3_user_data(sqlite3_context*);
+void *sqlite3_user_data(sqlite3_context *);
 
 /*
 ** CAPI3REF: Database Connection For Functions {F16250}
@@ -3799,7 +3772,7 @@ void *sqlite3_user_data(sqlite3_context*);
 **          registered the SQL function associated with 
 **          [sqlite3_context] C.
 */
-sqlite3 *sqlite3_context_db_handle(sqlite3_context*);
+sqlite3 *sqlite3_context_db_handle(sqlite3_context *);
 
 /*
 ** CAPI3REF: Function Auxiliary Data {F16270}
@@ -3872,9 +3845,8 @@ sqlite3 *sqlite3_context_db_handle(sqlite3_context*);
 **          in a particular [prepared statement] S when either
 **          [sqlite3_reset(S)] or [sqlite3_finalize(S)] is called.
 */
-void *sqlite3_get_auxdata(sqlite3_context*, int N);
-void sqlite3_set_auxdata(sqlite3_context*, int N, void*, void (*)(void*));
-
+void *sqlite3_get_auxdata(sqlite3_context *, int N);
+void sqlite3_set_auxdata(sqlite3_context *, int N, void *, void (*)(void *));
 
 /*
 ** CAPI3REF: Constants Defining Special Destructor Behavior {F10280}
@@ -3890,9 +3862,9 @@ void sqlite3_set_auxdata(sqlite3_context*, int N, void*, void (*)(void*));
 ** The typedef is necessary to work around problems in certain
 ** C++ compilers.  See ticket #2191.
 */
-typedef void (*sqlite3_destructor_type)(void*);
-#define SQLITE_STATIC      ((sqlite3_destructor_type)0)
-#define SQLITE_TRANSIENT   ((sqlite3_destructor_type)-1)
+typedef void (*sqlite3_destructor_type)(void *);
+#define SQLITE_STATIC ((sqlite3_destructor_type)0)
+#define SQLITE_TRANSIENT ((sqlite3_destructor_type) - 1)
 
 /*
 ** CAPI3REF: Setting The Result Of An SQL Function {F16400}
@@ -4097,22 +4069,22 @@ typedef void (*sqlite3_destructor_type)(void*);
 **          SQLite will invoke the destructor D with V as its only argument
 **          when it has finished with the V value.
 */
-void sqlite3_result_blob(sqlite3_context*, const void*, int, void(*)(void*));
-void sqlite3_result_double(sqlite3_context*, double);
-void sqlite3_result_error(sqlite3_context*, const char*, int);
-void sqlite3_result_error16(sqlite3_context*, const void*, int);
-void sqlite3_result_error_toobig(sqlite3_context*);
-void sqlite3_result_error_nomem(sqlite3_context*);
-void sqlite3_result_error_code(sqlite3_context*, int);
-void sqlite3_result_int(sqlite3_context*, int);
-void sqlite3_result_int64(sqlite3_context*, sqlite3_int64);
-void sqlite3_result_null(sqlite3_context*);
-void sqlite3_result_text(sqlite3_context*, const char*, int, void(*)(void*));
-void sqlite3_result_text16(sqlite3_context*, const void*, int, void(*)(void*));
-void sqlite3_result_text16le(sqlite3_context*, const void*, int,void(*)(void*));
-void sqlite3_result_text16be(sqlite3_context*, const void*, int,void(*)(void*));
-void sqlite3_result_value(sqlite3_context*, sqlite3_value*);
-void sqlite3_result_zeroblob(sqlite3_context*, int n);
+void sqlite3_result_blob(sqlite3_context *, const void *, int, void (*)(void *));
+void sqlite3_result_double(sqlite3_context *, double);
+void sqlite3_result_error(sqlite3_context *, const char *, int);
+void sqlite3_result_error16(sqlite3_context *, const void *, int);
+void sqlite3_result_error_toobig(sqlite3_context *);
+void sqlite3_result_error_nomem(sqlite3_context *);
+void sqlite3_result_error_code(sqlite3_context *, int);
+void sqlite3_result_int(sqlite3_context *, int);
+void sqlite3_result_int64(sqlite3_context *, sqlite3_int64);
+void sqlite3_result_null(sqlite3_context *);
+void sqlite3_result_text(sqlite3_context *, const char *, int, void (*)(void *));
+void sqlite3_result_text16(sqlite3_context *, const void *, int, void (*)(void *));
+void sqlite3_result_text16le(sqlite3_context *, const void *, int, void (*)(void *));
+void sqlite3_result_text16be(sqlite3_context *, const void *, int, void (*)(void *));
+void sqlite3_result_value(sqlite3_context *, sqlite3_value *);
+void sqlite3_result_zeroblob(sqlite3_context *, int n);
 
 /*
 ** CAPI3REF: Define New Collating Sequences {F16600}
@@ -4207,28 +4179,13 @@ void sqlite3_result_zeroblob(sqlite3_context*, int n);
 **          requires the least amount of conversion from the default
 **          text encoding of the database.
 */
-int sqlite3_create_collation(
-  sqlite3*, 
-  const char *zName, 
-  int eTextRep, 
-  void*,
-  int(*xCompare)(void*,int,const void*,int,const void*)
-);
-int sqlite3_create_collation_v2(
-  sqlite3*, 
-  const char *zName, 
-  int eTextRep, 
-  void*,
-  int(*xCompare)(void*,int,const void*,int,const void*),
-  void(*xDestroy)(void*)
-);
-int sqlite3_create_collation16(
-  sqlite3*, 
-  const char *zName, 
-  int eTextRep, 
-  void*,
-  int(*xCompare)(void*,int,const void*,int,const void*)
-);
+int sqlite3_create_collation(sqlite3 *, const char *zName, int eTextRep, void *,
+                             int (*xCompare)(void *, int, const void *, int, const void *));
+int sqlite3_create_collation_v2(sqlite3 *, const char *zName, int eTextRep, void *,
+                                int (*xCompare)(void *, int, const void *, int, const void *),
+                                void (*xDestroy)(void *));
+int sqlite3_create_collation16(sqlite3 *, const char *zName, int eTextRep, void *,
+                               int (*xCompare)(void *, int, const void *, int, const void *));
 
 /*
 ** CAPI3REF: Collation Needed Callbacks {F16700}
@@ -4278,16 +4235,10 @@ int sqlite3_create_collation16(
 **
 ** 
 */
-int sqlite3_collation_needed(
-  sqlite3*, 
-  void*, 
-  void(*)(void*,sqlite3*,int eTextRep,const char*)
-);
-int sqlite3_collation_needed16(
-  sqlite3*, 
-  void*,
-  void(*)(void*,sqlite3*,int eTextRep,const void*)
-);
+int sqlite3_collation_needed(sqlite3 *, void *,
+                             void (*)(void *, sqlite3 *, int eTextRep, const char *));
+int sqlite3_collation_needed16(sqlite3 *, void *,
+                               void (*)(void *, sqlite3 *, int eTextRep, const void *));
 
 /*
 ** Specify the key for an encrypted database.  This routine should be
@@ -4296,9 +4247,8 @@ int sqlite3_collation_needed16(
 ** The code to implement this API is not available in the public release
 ** of SQLite.
 */
-int sqlite3_key(
-  sqlite3 *db,                   /* Database to be rekeyed */
-  const void *pKey, int nKey     /* The key */
+int sqlite3_key(sqlite3 *db,               /* Database to be rekeyed */
+                const void *pKey, int nKey /* The key */
 );
 
 /*
@@ -4309,9 +4259,8 @@ int sqlite3_key(
 ** The code to implement this API is not available in the public release
 ** of SQLite.
 */
-int sqlite3_rekey(
-  sqlite3 *db,                   /* Database to be rekeyed */
-  const void *pKey, int nKey     /* The new key */
+int sqlite3_rekey(sqlite3 *db,               /* Database to be rekeyed */
+                  const void *pKey, int nKey /* The new key */
 );
 
 /*
@@ -4394,7 +4343,7 @@ SQLITE_EXTERN char *sqlite3_temp_directory;
 **          connection while this routine is running, then the return value
 **          is undefined.
 */
-int sqlite3_get_autocommit(sqlite3*);
+int sqlite3_get_autocommit(sqlite3 *);
 
 /*
 ** CAPI3REF:  Find The Database Handle Of A Prepared Statement {F13120}
@@ -4413,8 +4362,7 @@ int sqlite3_get_autocommit(sqlite3*);
 **          to the [database connection] associated with
 **          [prepared statement] S.
 */
-sqlite3 *sqlite3_db_handle(sqlite3_stmt*);
-
+sqlite3 *sqlite3_db_handle(sqlite3_stmt *);
 
 /*
 ** CAPI3REF: Commit And Rollback Notification Callbacks {F12950}
@@ -4484,8 +4432,8 @@ sqlite3 *sqlite3_db_handle(sqlite3_stmt*);
 **          then the rollback hook callback is cancelled and no callback
 **          is invoked when a transaction rolls back.
 */
-void *sqlite3_commit_hook(sqlite3*, int(*)(void*), void*);
-void *sqlite3_rollback_hook(sqlite3*, void(*)(void *), void*);
+void *sqlite3_commit_hook(sqlite3 *, int (*)(void *), void *);
+void *sqlite3_rollback_hook(sqlite3 *, void (*)(void *), void *);
 
 /*
 ** CAPI3REF: Data Change Notification Callbacks {F12970}
@@ -4548,11 +4496,8 @@ void *sqlite3_rollback_hook(sqlite3*, void(*)(void *), void*);
 ** {F12985} The final callback parameter is the rowid of the row after
 **          the change occurs.
 */
-void *sqlite3_update_hook(
-  sqlite3*, 
-  void(*)(void *,int ,char const *,char const *,sqlite3_int64),
-  void*
-);
+void *sqlite3_update_hook(sqlite3 *,
+                          void (*)(void *, int, char const *, char const *, sqlite3_int64), void *);
 
 /*
 ** CAPI3REF:  Enable Or Disable Shared Pager Cache {F10330}
@@ -4749,16 +4694,15 @@ void sqlite3_soft_heap_limit(int);
 ** This API is only available if the library was compiled with the
 ** SQLITE_ENABLE_COLUMN_METADATA preprocessor symbol defined.
 */
-int sqlite3_table_column_metadata(
-  sqlite3 *db,                /* Connection handle */
-  const char *zDbName,        /* Database name or NULL */
-  const char *zTableName,     /* Table name */
-  const char *zColumnName,    /* Column name */
-  char const **pzDataType,    /* OUTPUT: Declared data type */
-  char const **pzCollSeq,     /* OUTPUT: Collation sequence name */
-  int *pNotNull,              /* OUTPUT: True if NOT NULL constraint exists */
-  int *pPrimaryKey,           /* OUTPUT: True if column part of PK */
-  int *pAutoinc               /* OUTPUT: True if column is auto-increment */
+int sqlite3_table_column_metadata(sqlite3 *db,             /* Connection handle */
+                                  const char *zDbName,     /* Database name or NULL */
+                                  const char *zTableName,  /* Table name */
+                                  const char *zColumnName, /* Column name */
+                                  char const **pzDataType, /* OUTPUT: Declared data type */
+                                  char const **pzCollSeq,  /* OUTPUT: Collation sequence name */
+                                  int *pNotNull,    /* OUTPUT: True if NOT NULL constraint exists */
+                                  int *pPrimaryKey, /* OUTPUT: True if column part of PK */
+                                  int *pAutoinc     /* OUTPUT: True if column is auto-increment */
 );
 
 /*
@@ -4784,11 +4728,10 @@ int sqlite3_table_column_metadata(
 ** Extension loading must be enabled using [sqlite3_enable_load_extension()]
 ** prior to calling this API or an error will be returned.
 */
-int sqlite3_load_extension(
-  sqlite3 *db,          /* Load the extension into this database connection */
-  const char *zFile,    /* Name of the shared library containing extension */
-  const char *zProc,    /* Entry point.  Derived from zFile if 0 */
-  char **pzErrMsg       /* Put error message here if not 0 */
+int sqlite3_load_extension(sqlite3 *db,       /* Load the extension into this database connection */
+                           const char *zFile, /* Name of the shared library containing extension */
+                           const char *zProc, /* Entry point.  Derived from zFile if 0 */
+                           char **pzErrMsg    /* Put error message here if not 0 */
 );
 
 /*
@@ -4834,7 +4777,6 @@ int sqlite3_enable_load_extension(sqlite3 *db, int onoff);
 */
 int sqlite3_auto_extension(void *xEntryPoint);
 
-
 /*
 ** CAPI3REF: Reset Automatic Extension Loading {F12660}
 **
@@ -4849,7 +4791,6 @@ int sqlite3_auto_extension(void *xEntryPoint);
 ** removal in future releases of SQLite.
 */
 void sqlite3_reset_auto_extension(void);
-
 
 /*
 ****** EXPERIMENTAL - subject to change without notice **************
@@ -4879,34 +4820,31 @@ typedef struct sqlite3_module sqlite3_module;
 ** mostly of methods for the module.
 */
 struct sqlite3_module {
-  int iVersion;
-  int (*xCreate)(sqlite3*, void *pAux,
-               int argc, const char *const*argv,
-               sqlite3_vtab **ppVTab, char**);
-  int (*xConnect)(sqlite3*, void *pAux,
-               int argc, const char *const*argv,
-               sqlite3_vtab **ppVTab, char**);
-  int (*xBestIndex)(sqlite3_vtab *pVTab, sqlite3_index_info*);
-  int (*xDisconnect)(sqlite3_vtab *pVTab);
-  int (*xDestroy)(sqlite3_vtab *pVTab);
-  int (*xOpen)(sqlite3_vtab *pVTab, sqlite3_vtab_cursor **ppCursor);
-  int (*xClose)(sqlite3_vtab_cursor*);
-  int (*xFilter)(sqlite3_vtab_cursor*, int idxNum, const char *idxStr,
-                int argc, sqlite3_value **argv);
-  int (*xNext)(sqlite3_vtab_cursor*);
-  int (*xEof)(sqlite3_vtab_cursor*);
-  int (*xColumn)(sqlite3_vtab_cursor*, sqlite3_context*, int);
-  int (*xRowid)(sqlite3_vtab_cursor*, sqlite3_int64 *pRowid);
-  int (*xUpdate)(sqlite3_vtab *, int, sqlite3_value **, sqlite3_int64 *);
-  int (*xBegin)(sqlite3_vtab *pVTab);
-  int (*xSync)(sqlite3_vtab *pVTab);
-  int (*xCommit)(sqlite3_vtab *pVTab);
-  int (*xRollback)(sqlite3_vtab *pVTab);
-  int (*xFindFunction)(sqlite3_vtab *pVtab, int nArg, const char *zName,
-                       void (**pxFunc)(sqlite3_context*,int,sqlite3_value**),
-                       void **ppArg);
+    int iVersion;
+    int (*xCreate)(sqlite3 *, void *pAux, int argc, const char *const *argv, sqlite3_vtab **ppVTab,
+                   char **);
+    int (*xConnect)(sqlite3 *, void *pAux, int argc, const char *const *argv, sqlite3_vtab **ppVTab,
+                    char **);
+    int (*xBestIndex)(sqlite3_vtab *pVTab, sqlite3_index_info *);
+    int (*xDisconnect)(sqlite3_vtab *pVTab);
+    int (*xDestroy)(sqlite3_vtab *pVTab);
+    int (*xOpen)(sqlite3_vtab *pVTab, sqlite3_vtab_cursor **ppCursor);
+    int (*xClose)(sqlite3_vtab_cursor *);
+    int (*xFilter)(sqlite3_vtab_cursor *, int idxNum, const char *idxStr, int argc,
+                   sqlite3_value **argv);
+    int (*xNext)(sqlite3_vtab_cursor *);
+    int (*xEof)(sqlite3_vtab_cursor *);
+    int (*xColumn)(sqlite3_vtab_cursor *, sqlite3_context *, int);
+    int (*xRowid)(sqlite3_vtab_cursor *, sqlite3_int64 *pRowid);
+    int (*xUpdate)(sqlite3_vtab *, int, sqlite3_value **, sqlite3_int64 *);
+    int (*xBegin)(sqlite3_vtab *pVTab);
+    int (*xSync)(sqlite3_vtab *pVTab);
+    int (*xCommit)(sqlite3_vtab *pVTab);
+    int (*xRollback)(sqlite3_vtab *pVTab);
+    int (*xFindFunction)(sqlite3_vtab *pVtab, int nArg, const char *zName,
+                         void (**pxFunc)(sqlite3_context *, int, sqlite3_value **), void **ppArg);
 
-  int (*xRename)(sqlite3_vtab *pVtab, const char *zNew);
+    int (*xRename)(sqlite3_vtab *pVtab, const char *zNew);
 };
 
 /*
@@ -4960,36 +4898,36 @@ struct sqlite3_module {
 ** cost of approximately log(N).
 */
 struct sqlite3_index_info {
-  /* Inputs */
-  int nConstraint;           /* Number of entries in aConstraint */
-  struct sqlite3_index_constraint {
-     int iColumn;              /* Column on left-hand side of constraint */
-     unsigned char op;         /* Constraint operator */
-     unsigned char usable;     /* True if this constraint is usable */
-     int iTermOffset;          /* Used internally - xBestIndex should ignore */
-  } *aConstraint;            /* Table of WHERE clause constraints */
-  int nOrderBy;              /* Number of terms in the ORDER BY clause */
-  struct sqlite3_index_orderby {
-     int iColumn;              /* Column number */
-     unsigned char desc;       /* True for DESC.  False for ASC. */
-  } *aOrderBy;               /* The ORDER BY clause */
+    /* Inputs */
+    int nConstraint; /* Number of entries in aConstraint */
+    struct sqlite3_index_constraint {
+        int iColumn;          /* Column on left-hand side of constraint */
+        unsigned char op;     /* Constraint operator */
+        unsigned char usable; /* True if this constraint is usable */
+        int iTermOffset;      /* Used internally - xBestIndex should ignore */
+    } *aConstraint;           /* Table of WHERE clause constraints */
+    int nOrderBy;             /* Number of terms in the ORDER BY clause */
+    struct sqlite3_index_orderby {
+        int iColumn;        /* Column number */
+        unsigned char desc; /* True for DESC.  False for ASC. */
+    } *aOrderBy;            /* The ORDER BY clause */
 
-  /* Outputs */
-  struct sqlite3_index_constraint_usage {
-    int argvIndex;           /* if >0, constraint is part of argv to xFilter */
-    unsigned char omit;      /* Do not code a test for this constraint */
-  } *aConstraintUsage;
-  int idxNum;                /* Number used to identify the index */
-  char *idxStr;              /* String, possibly obtained from sqlite3_malloc */
-  int needToFreeIdxStr;      /* Free idxStr using sqlite3_free() if true */
-  int orderByConsumed;       /* True if output is already ordered */
-  double estimatedCost;      /* Estimated cost of using this index */
+    /* Outputs */
+    struct sqlite3_index_constraint_usage {
+        int argvIndex;      /* if >0, constraint is part of argv to xFilter */
+        unsigned char omit; /* Do not code a test for this constraint */
+    } *aConstraintUsage;
+    int idxNum;           /* Number used to identify the index */
+    char *idxStr;         /* String, possibly obtained from sqlite3_malloc */
+    int needToFreeIdxStr; /* Free idxStr using sqlite3_free() if true */
+    int orderByConsumed;  /* True if output is already ordered */
+    double estimatedCost; /* Estimated cost of using this index */
 };
-#define SQLITE_INDEX_CONSTRAINT_EQ    2
-#define SQLITE_INDEX_CONSTRAINT_GT    4
-#define SQLITE_INDEX_CONSTRAINT_LE    8
-#define SQLITE_INDEX_CONSTRAINT_LT    16
-#define SQLITE_INDEX_CONSTRAINT_GE    32
+#define SQLITE_INDEX_CONSTRAINT_EQ 2
+#define SQLITE_INDEX_CONSTRAINT_GT 4
+#define SQLITE_INDEX_CONSTRAINT_LE 8
+#define SQLITE_INDEX_CONSTRAINT_LT 16
+#define SQLITE_INDEX_CONSTRAINT_GE 32
 #define SQLITE_INDEX_CONSTRAINT_MATCH 64
 
 /*
@@ -5000,11 +4938,10 @@ struct sqlite3_index_info {
 ** virtual tables on the module, or before using preexisting virtual
 ** tables of the module.
 */
-int sqlite3_create_module(
-  sqlite3 *db,               /* SQLite connection to register module with */
-  const char *zName,         /* Name of the module */
-  const sqlite3_module *,    /* Methods for the module */
-  void *                     /* Client data for xCreate/xConnect */
+int sqlite3_create_module(sqlite3 *db,            /* SQLite connection to register module with */
+                          const char *zName,      /* Name of the module */
+                          const sqlite3_module *, /* Methods for the module */
+                          void *                  /* Client data for xCreate/xConnect */
 );
 
 /*
@@ -5014,12 +4951,11 @@ int sqlite3_create_module(
 ** except that it allows a destructor function to be specified. It is
 ** even more experimental than the rest of the virtual tables API.
 */
-int sqlite3_create_module_v2(
-  sqlite3 *db,               /* SQLite connection to register module with */
-  const char *zName,         /* Name of the module */
-  const sqlite3_module *,    /* Methods for the module */
-  void *,                    /* Client data for xCreate/xConnect */
-  void(*xDestroy)(void*)     /* Module destructor function */
+int sqlite3_create_module_v2(sqlite3 *db,            /* SQLite connection to register module with */
+                             const char *zName,      /* Name of the module */
+                             const sqlite3_module *, /* Methods for the module */
+                             void *,                 /* Client data for xCreate/xConnect */
+                             void (*xDestroy)(void *) /* Module destructor function */
 );
 
 /*
@@ -5043,10 +4979,10 @@ int sqlite3_create_module_v2(
 ** do not have access to sqlite3MPrintf() or sqlite3Free().
 */
 struct sqlite3_vtab {
-  const sqlite3_module *pModule;  /* The module for this virtual table */
-  int nRef;                       /* Used internally */
-  char *zErrMsg;                  /* Error message from sqlite3_mprintf() */
-  /* Virtual table implementations will typically add additional fields */
+    const sqlite3_module *pModule; /* The module for this virtual table */
+    int nRef;                      /* Used internally */
+    char *zErrMsg;                 /* Error message from sqlite3_mprintf() */
+    /* Virtual table implementations will typically add additional fields */
 };
 
 /*
@@ -5063,8 +4999,8 @@ struct sqlite3_vtab {
 ** are common to all implementations.
 */
 struct sqlite3_vtab_cursor {
-  sqlite3_vtab *pVtab;      /* Virtual table of this cursor */
-  /* Virtual table implementations will typically add additional fields */
+    sqlite3_vtab *pVtab; /* Virtual table of this cursor */
+                         /* Virtual table implementations will typically add additional fields */
 };
 
 /*
@@ -5074,7 +5010,7 @@ struct sqlite3_vtab_cursor {
 ** to declare the format (the names and datatypes of the columns) of
 ** the virtual tables they implement.
 */
-int sqlite3_declare_vtab(sqlite3*, const char *zCreateTable);
+int sqlite3_declare_vtab(sqlite3 *, const char *zCreateTable);
 
 /*
 ** CAPI3REF: Overload A Function For A Virtual Table {F18300}
@@ -5094,7 +5030,7 @@ int sqlite3_declare_vtab(sqlite3*, const char *zCreateTable);
 ** This API should be considered part of the virtual table interface,
 ** which is experimental and subject to change.
 */
-int sqlite3_overload_function(sqlite3*, const char *zFuncName, int nArg);
+int sqlite3_overload_function(sqlite3 *, const char *zFuncName, int nArg);
 
 /*
 ** The interface to the virtual-table mechanism defined above (back up
@@ -5172,15 +5108,8 @@ typedef struct sqlite3_blob sqlite3_blob;
 **          [sqlite3_errmsg(D)], and [sqlite3_errmsg16(D)] will return
 **          information approprate for that error.
 */
-int sqlite3_blob_open(
-  sqlite3*,
-  const char *zDb,
-  const char *zTable,
-  const char *zColumn,
-  sqlite3_int64 iRow,
-  int flags,
-  sqlite3_blob **ppBlob
-);
+int sqlite3_blob_open(sqlite3 *, const char *zDb, const char *zTable, const char *zColumn,
+                      sqlite3_int64 iRow, int flags, sqlite3_blob **ppBlob);
 
 /*
 ** CAPI3REF:  Close A BLOB Handle {F17830}
@@ -5391,8 +5320,8 @@ int sqlite3_blob_write(sqlite3_blob *, const void *z, int n, int iOffset);
 **          subsequent calls to [sqlite3_vfs_find()].
 */
 sqlite3_vfs *sqlite3_vfs_find(const char *zVfsName);
-int sqlite3_vfs_register(sqlite3_vfs*, int makeDflt);
-int sqlite3_vfs_unregister(sqlite3_vfs*);
+int sqlite3_vfs_register(sqlite3_vfs *, int makeDflt);
+int sqlite3_vfs_unregister(sqlite3_vfs *);
 
 /*
 ** CAPI3REF: Mutexes {F17000}
@@ -5504,10 +5433,10 @@ int sqlite3_vfs_unregister(sqlite3_vfs*);
 ** See also: [sqlite3_mutex_held()] and [sqlite3_mutex_notheld()].
 */
 sqlite3_mutex *sqlite3_mutex_alloc(int);
-void sqlite3_mutex_free(sqlite3_mutex*);
-void sqlite3_mutex_enter(sqlite3_mutex*);
-int sqlite3_mutex_try(sqlite3_mutex*);
-void sqlite3_mutex_leave(sqlite3_mutex*);
+void sqlite3_mutex_free(sqlite3_mutex *);
+void sqlite3_mutex_enter(sqlite3_mutex *);
+int sqlite3_mutex_try(sqlite3_mutex *);
+void sqlite3_mutex_leave(sqlite3_mutex *);
 
 /*
 ** CAPI3REF: Mutex Verifcation Routines {F17080}
@@ -5540,8 +5469,8 @@ void sqlite3_mutex_leave(sqlite3_mutex*);
 ** the appropriate thing to do.  {F17086} The sqlite3_mutex_notheld() 
 ** interface should also return 1 when given a NULL pointer.
 */
-int sqlite3_mutex_held(sqlite3_mutex*);
-int sqlite3_mutex_notheld(sqlite3_mutex*);
+int sqlite3_mutex_held(sqlite3_mutex *);
+int sqlite3_mutex_notheld(sqlite3_mutex *);
 
 /*
 ** CAPI3REF: Mutex Types {F17001}
@@ -5549,14 +5478,14 @@ int sqlite3_mutex_notheld(sqlite3_mutex*);
 ** {F17002} The [sqlite3_mutex_alloc()] interface takes a single argument
 ** which is one of these integer constants. {END}
 */
-#define SQLITE_MUTEX_FAST             0
-#define SQLITE_MUTEX_RECURSIVE        1
-#define SQLITE_MUTEX_STATIC_MASTER    2
-#define SQLITE_MUTEX_STATIC_MEM       3  /* sqlite3_malloc() */
-#define SQLITE_MUTEX_STATIC_MEM2      4  /* sqlite3_release_memory() */
-#define SQLITE_MUTEX_STATIC_PRNG      5  /* sqlite3_random() */
-#define SQLITE_MUTEX_STATIC_LRU       6  /* lru page list */
-#define SQLITE_MUTEX_STATIC_LRU2      7  /* lru page list */
+#define SQLITE_MUTEX_FAST 0
+#define SQLITE_MUTEX_RECURSIVE 1
+#define SQLITE_MUTEX_STATIC_MASTER 2
+#define SQLITE_MUTEX_STATIC_MEM 3  /* sqlite3_malloc() */
+#define SQLITE_MUTEX_STATIC_MEM2 4 /* sqlite3_release_memory() */
+#define SQLITE_MUTEX_STATIC_PRNG 5 /* sqlite3_random() */
+#define SQLITE_MUTEX_STATIC_LRU 6  /* lru page list */
+#define SQLITE_MUTEX_STATIC_LRU2 7 /* lru page list */
 
 /*
 ** CAPI3REF: Low-Level Control Of Database Files {F11300}
@@ -5582,7 +5511,7 @@ int sqlite3_mutex_notheld(sqlite3_mutex*);
 **
 ** See also: [SQLITE_FCNTL_LOCKSTATE]
 */
-int sqlite3_file_control(sqlite3*, const char *zDbName, int op, void*);
+int sqlite3_file_control(sqlite3 *, const char *zDbName, int op, void *);
 
 /*
 ** CAPI3REF: Testing Interface {F11400}
@@ -5614,25 +5543,24 @@ int sqlite3_test_control(int op, ...);
 ** Applications should not use any of these parameters or the
 ** [sqlite3_test_control()] interface.
 */
-#define SQLITE_TESTCTRL_FAULT_CONFIG             1
-#define SQLITE_TESTCTRL_FAULT_FAILURES           2
-#define SQLITE_TESTCTRL_FAULT_BENIGN_FAILURES    3
-#define SQLITE_TESTCTRL_FAULT_PENDING            4
-#define SQLITE_TESTCTRL_PRNG_SAVE                5
-#define SQLITE_TESTCTRL_PRNG_RESTORE             6
-#define SQLITE_TESTCTRL_PRNG_RESET               7
-#define SQLITE_TESTCTRL_BITVEC_TEST              8
-
+#define SQLITE_TESTCTRL_FAULT_CONFIG 1
+#define SQLITE_TESTCTRL_FAULT_FAILURES 2
+#define SQLITE_TESTCTRL_FAULT_BENIGN_FAILURES 3
+#define SQLITE_TESTCTRL_FAULT_PENDING 4
+#define SQLITE_TESTCTRL_PRNG_SAVE 5
+#define SQLITE_TESTCTRL_PRNG_RESTORE 6
+#define SQLITE_TESTCTRL_PRNG_RESET 7
+#define SQLITE_TESTCTRL_BITVEC_TEST 8
 
 /*
 ** Undo the hack that converts floating point types to integer for
 ** builds on processors without floating point support.
 */
 #ifdef SQLITE_OMIT_FLOATING_POINT
-# undef double
+#undef double
 #endif
 
 #ifdef __cplusplus
-}  /* End of the 'extern "C"' block */
+} /* End of the 'extern "C"' block */
 #endif
 #endif

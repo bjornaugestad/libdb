@@ -18,7 +18,7 @@
  */
 
 #ifndef _DB_LOCK_ORDER_H_
-#define	_DB_LOCK_ORDER_H_
+#define _DB_LOCK_ORDER_H_
 
 #if defined(__cplusplus)
 extern "C" {
@@ -101,7 +101,7 @@ extern "C" {
  * leave room to insert a class without renumbering (renumbering is how a
  * checker like this silently changes meaning).
  */
-#define	DB_LO_RANK_EXEMPT	0	/* Not tracked or checked at all. */
+#define DB_LO_RANK_EXEMPT 0 /* Not tracked or checked at all. */
 /*
  * Tracked for the same-latch (self-deadlock) rule, but deliberately NOT
  * rank-compared.  This exists for one latch: the aliased env region latch.
@@ -122,19 +122,19 @@ extern "C" {
  * to police ordering BETWEEN the env region and other classes, which A3 states
  * but which the aliasing makes unstateable as a rank.
  */
-#define	DB_LO_RANK_UNRANKED	1
-#define	DB_LO_RANK_HANDLE	20	/* shared-region latches above lock/mpool. */
-#define	DB_LO_RANK_LOCK_PART	30	/* lock partition, locker stripes. */
-#define	DB_LO_RANK_MPOOL_FILE	30	/* mpool file bucket -- sibling. */
-#define	DB_LO_RANK_MPOOL_HASH	40	/* mpool bucket mtx_hash. */
+#define DB_LO_RANK_UNRANKED 1
+#define DB_LO_RANK_HANDLE 20     /* shared-region latches above lock/mpool. */
+#define DB_LO_RANK_LOCK_PART 30  /* lock partition, locker stripes. */
+#define DB_LO_RANK_MPOOL_FILE 30 /* mpool file bucket -- sibling. */
+#define DB_LO_RANK_MPOOL_HASH 40 /* mpool bucket mtx_hash. */
 /*
  * NOTE: there is deliberately no rank for a buffer's mtx_buf.  It is a page
  * PIN, held across arbitrary caller work, not an ordered latch -- see the
  * MTX_MPOOL_BH case in mut_order.c for the full argument and for what this
  * costs in coverage.
  */
-#define	DB_LO_RANK_TXN_MVCC	60	/* td->mvcc_mtx. */
-#define	DB_LO_RANK_MPOOL_FILECNT 65	/* mfp->mutex: leaf counter latch. */
+#define DB_LO_RANK_TXN_MVCC 60      /* td->mvcc_mtx. */
+#define DB_LO_RANK_MPOOL_FILECNT 65 /* mfp->mutex: leaf counter latch. */
 /*
  * Process-local latches (DB_MUTEX_PROCESS_ONLY) are tracked but NOT ranked --
  * they are taken as leaves on some paths and as outer latches on others, and
@@ -152,8 +152,8 @@ extern "C" {
  * (mp_fget.c:437, mp_alloc.c:629, mp_bh.c:933).  Ranking it as a peer of the
  * env region made every one of those a false positive.
  */
-#define	DB_LO_RANK_ALLOC	70	/* mpool region: allocation only. */
-#define	DB_LO_RANK_MUTEX_REGION	80	/* MUTEX_SYSTEM_LOCK, innermost. */
+#define DB_LO_RANK_ALLOC 70        /* mpool region: allocation only. */
+#define DB_LO_RANK_MUTEX_REGION 80 /* MUTEX_SYSTEM_LOCK, innermost. */
 
 /*
  * The per-thread held-latch stack.  Fixed size: if a path nests deeper than
@@ -167,15 +167,15 @@ extern "C" {
  * reports nonsense -- that is not hypothetical, it was the first false positive
  * this checker produced.
  */
-#define	DB_LO_STACK_MAX	128
+#define DB_LO_STACK_MAX 128
 
 typedef struct __db_lo_held {
-	const ENV	*env;		/* Whose mutex region the index is in. */
-	db_mutex_t	 mutex;		/* Which latch (region-relative). */
-	int		 alloc_id;	/* MTX_* class. */
-	int		 rank;		/* Cached rank of alloc_id. */
-	const char	*file;		/* Acquisition site. */
-	int		 line;
+    const ENV *env;   /* Whose mutex region the index is in. */
+    db_mutex_t mutex; /* Which latch (region-relative). */
+    int alloc_id;     /* MTX_* class. */
+    int rank;         /* Cached rank of alloc_id. */
+    const char *file; /* Acquisition site. */
+    int line;
 } DB_LO_HELD;
 
 /*
@@ -193,15 +193,13 @@ typedef struct __db_lo_held {
  * compiler names) while gcc merely warned.  So declare them here, where they
  * are first used.  Keep these signatures identical to mutex_ext.h.
  */
-int __db_lo_rank (int);
-void __db_lo_check (ENV *, db_mutex_t, const char *, int);
-void __db_lo_acquire (ENV *, db_mutex_t, const char *, int);
-void __db_lo_release (ENV *, db_mutex_t);
+int __db_lo_rank(int);
+void __db_lo_check(ENV *, db_mutex_t, const char *, int);
+void __db_lo_acquire(ENV *, db_mutex_t, const char *, int);
+void __db_lo_release(ENV *, db_mutex_t);
 
-#define	DB_LO_ACQUIRED(env, mutex, file, line)				\
-	__db_lo_acquire(env, mutex, file, line)
-#define	DB_LO_RELEASED(env, mutex)					\
-	__db_lo_release(env, mutex)
+#define DB_LO_ACQUIRED(env, mutex, file, line) __db_lo_acquire(env, mutex, file, line)
+#define DB_LO_RELEASED(env, mutex) __db_lo_release(env, mutex)
 
 #else /* !DIAGNOSTIC */
 
@@ -209,8 +207,8 @@ void __db_lo_release (ENV *, db_mutex_t);
  * Production: nothing.  NOP_STATEMENT keeps if-then-else blocks correct, the
  * same precedent the SSI crash hook in txn.c uses.
  */
-#define	DB_LO_ACQUIRED(env, mutex, file, line)	NOP_STATEMENT
-#define	DB_LO_RELEASED(env, mutex)		NOP_STATEMENT
+#define DB_LO_ACQUIRED(env, mutex, file, line) NOP_STATEMENT
+#define DB_LO_RELEASED(env, mutex) NOP_STATEMENT
 
 #endif /* DIAGNOSTIC */
 

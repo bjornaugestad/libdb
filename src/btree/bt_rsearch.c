@@ -52,41 +52,40 @@
  *
  * PUBLIC: int __bam_rsearch (DBC *, db_recno_t *, uint32_t, int, int *);
  */
-int
-__bam_rsearch(dbc, recnop, flags, stop, exactp)
-	DBC *dbc;
-	db_recno_t *recnop;
-	uint32_t flags;
-	int stop, *exactp;
+int __bam_rsearch(dbc, recnop, flags, stop, exactp)
+DBC *dbc;
+db_recno_t *recnop;
+uint32_t flags;
+int stop, *exactp;
 {
-	BINTERNAL *bi;
-	BTREE_CURSOR *cp;
-	DB *dbp;
-	DB_LOCK lock;
-	DB_MPOOLFILE *mpf;
-	ENV *env;
-	PAGE *h;
-	RINTERNAL *ri;
-	db_indx_t adjust, deloffset, indx, top;
-	db_lockmode_t lock_mode;
-	db_pgno_t pg;
-	db_recno_t recno, t_recno, total;
-	uint32_t get_mode;
-	int ret, stack, t_ret;
+    BINTERNAL *bi;
+    BTREE_CURSOR *cp;
+    DB *dbp;
+    DB_LOCK lock;
+    DB_MPOOLFILE *mpf;
+    ENV *env;
+    PAGE *h;
+    RINTERNAL *ri;
+    db_indx_t adjust, deloffset, indx, top;
+    db_lockmode_t lock_mode;
+    db_pgno_t pg;
+    db_recno_t recno, t_recno, total;
+    uint32_t get_mode;
+    int ret, stack, t_ret;
 
-	if (F_ISSET(dbc, DBC_OPD))
-		LOCK_CHECK_OFF(dbc->thread_info);
+    if (F_ISSET(dbc, DBC_OPD))
+        LOCK_CHECK_OFF(dbc->thread_info);
 
-	dbp = dbc->dbp;
-	env = dbp->env;
-	mpf = dbp->mpf;
-	cp = (BTREE_CURSOR *)dbc->internal;
-	h = NULL;
-	ret = 0;
+    dbp = dbc->dbp;
+    env = dbp->env;
+    mpf = dbp->mpf;
+    cp = (BTREE_CURSOR *)dbc->internal;
+    h = NULL;
+    ret = 0;
 
-	BT_STK_CLR(cp);
+    BT_STK_CLR(cp);
 
-	/*
+    /*
 	 * There are several ways we search a btree tree.  The flags argument
 	 * specifies if we're acquiring read or write locks and if we are
 	 * locking pairs of pages.  In addition, if we're adding or deleting
@@ -102,15 +101,15 @@ __bam_rsearch(dbc, recnop, flags, stop, exactp)
 	 * Retrieve the root page.
 	 */
 
-	if ((ret = __bam_get_root(dbc, PGNO_INVALID, stop, flags, &stack)) != 0)
-		goto done;
-	lock_mode = cp->csp->lock_mode;
-	get_mode = lock_mode == DB_LOCK_WRITE ? DB_MPOOL_DIRTY : 0;
-	lock = cp->csp->lock;
-	h = cp->csp->page;
+    if ((ret = __bam_get_root(dbc, PGNO_INVALID, stop, flags, &stack)) != 0)
+        goto done;
+    lock_mode = cp->csp->lock_mode;
+    get_mode = lock_mode == DB_LOCK_WRITE ? DB_MPOOL_DIRTY : 0;
+    lock = cp->csp->lock;
+    h = cp->csp->page;
 
-	BT_STK_CLR(cp);
-	/*
+    BT_STK_CLR(cp);
+    /*
 	 * If appending to the tree, set the record number now -- we have the
 	 * root page locked.
 	 *
@@ -122,18 +121,18 @@ __bam_rsearch(dbc, recnop, flags, stop, exactp)
 	 * for the record immediately after the last record in the tree, so do
 	 * a fast check now.
 	 */
-	total = RE_NREC(h);
-	if (LF_ISSET(SR_APPEND)) {
-		*exactp = 0;
-		*recnop = recno = total + 1;
-	} else {
-		recno = *recnop;
-		if (recno <= total)
-			*exactp = 1;
-		else {
-			*exactp = 0;
-			if (!LF_ISSET(SR_PAST_EOF) || recno > total + 1) {
-				/*
+    total = RE_NREC(h);
+    if (LF_ISSET(SR_APPEND)) {
+        *exactp = 0;
+        *recnop = recno = total + 1;
+    } else {
+        recno = *recnop;
+        if (recno <= total)
+            *exactp = 1;
+        else {
+            *exactp = 0;
+            if (!LF_ISSET(SR_PAST_EOF) || recno > total + 1) {
+                /*
 				 * Keep the page locked for serializability.
 				 *
 				 * XXX
@@ -141,163 +140,158 @@ __bam_rsearch(dbc, recnop, flags, stop, exactp)
 				 * eliminate any concurrency.  A possible fix
 				 * would be to lock the last leaf page instead.
 				 */
-				ret = __memp_fput(mpf,
-				    dbc->thread_info, h, dbc->priority);
-				if ((t_ret =
-				    __TLPUT(dbc, lock)) != 0 && ret == 0)
-					ret = t_ret;
-				if (ret == 0)
-					ret = DB_NOTFOUND;
-				goto done;
-			}
-		}
-	}
+                ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
+                if ((t_ret = __TLPUT(dbc, lock)) != 0 && ret == 0)
+                    ret = t_ret;
+                if (ret == 0)
+                    ret = DB_NOTFOUND;
+                goto done;
+            }
+        }
+    }
 
-	/*
+    /*
 	 * !!!
 	 * Record numbers in the tree are 0-based, but the recno is
 	 * 1-based.  All of the calculations below have to take this
 	 * into account.
 	 */
-	for (total = 0;;) {
-		switch (TYPE(h)) {
-		case P_LBTREE:
-			if (LF_ISSET(SR_MAX)) {
-				indx = NUM_ENT(h) - 2;
-				goto enter;
-			}
-			/* FALLTHROUGH */
-		case P_LDUP:
-			if (LF_ISSET(SR_MAX)) {
-				indx = NUM_ENT(h) - 1;
-				goto enter;
-			}
-			recno -= total;
-			/*
+    for (total = 0;;) {
+        switch (TYPE(h)) {
+        case P_LBTREE:
+            if (LF_ISSET(SR_MAX)) {
+                indx = NUM_ENT(h) - 2;
+                goto enter;
+            }
+            /* FALLTHROUGH */
+        case P_LDUP:
+            if (LF_ISSET(SR_MAX)) {
+                indx = NUM_ENT(h) - 1;
+                goto enter;
+            }
+            recno -= total;
+            /*
 			 * There may be logically deleted records on the page.
 			 * If there are enough, the record may not exist.
 			 */
-			if (TYPE(h) == P_LBTREE) {
-				adjust = P_INDX;
-				deloffset = O_INDX;
-			} else {
-				adjust = O_INDX;
-				deloffset = 0;
-			}
-			for (t_recno = 0, indx = 0;; indx += adjust) {
-				if (indx >= NUM_ENT(h)) {
-					*exactp = 0;
-					if (!LF_ISSET(SR_PAST_EOF) ||
-					    recno > t_recno + 1) {
-						ret = __memp_fput(mpf,
-						    dbc->thread_info,
-						    h, dbc->priority);
-						h = NULL;
-						if ((t_ret = __TLPUT(dbc,
-						    lock)) != 0 && ret == 0)
-							ret = t_ret;
-						if (ret == 0)
-							ret = DB_NOTFOUND;
-						goto err;
-					}
-				}
-				if (!B_DISSET(GET_BKEYDATA(dbp, h,
-				    indx + deloffset)->type) &&
-				    ++t_recno == recno)
-					break;
-			}
+            if (TYPE(h) == P_LBTREE) {
+                adjust = P_INDX;
+                deloffset = O_INDX;
+            } else {
+                adjust = O_INDX;
+                deloffset = 0;
+            }
+            for (t_recno = 0, indx = 0;; indx += adjust) {
+                if (indx >= NUM_ENT(h)) {
+                    *exactp = 0;
+                    if (!LF_ISSET(SR_PAST_EOF) || recno > t_recno + 1) {
+                        ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
+                        h = NULL;
+                        if ((t_ret = __TLPUT(dbc, lock)) != 0 && ret == 0)
+                            ret = t_ret;
+                        if (ret == 0)
+                            ret = DB_NOTFOUND;
+                        goto err;
+                    }
+                }
+                if (!B_DISSET(GET_BKEYDATA(dbp, h, indx + deloffset)->type) && ++t_recno == recno)
+                    break;
+            }
 
-			BT_STK_ENTER(env, cp, h, indx, lock, lock_mode, ret);
-			if (ret != 0)
-				goto err;
-			if (LF_ISSET(SR_BOTH))
-				goto get_prev;
-			goto done;
-		case P_IBTREE:
-			if (LF_ISSET(SR_MAX)) {
-				indx = NUM_ENT(h);
-				bi = GET_BINTERNAL(dbp, h, indx - 1);
-			} else for (indx = 0, top = NUM_ENT(h);;) {
-				bi = GET_BINTERNAL(dbp, h, indx);
-				if (++indx == top || total + bi->nrecs >= recno)
-					break;
-				total += bi->nrecs;
-			}
-			pg = bi->pgno;
-			break;
-		case P_LRECNO:
-			if (LF_ISSET(SR_MAX))
-				recno = NUM_ENT(h);
-			else
-				recno -= total;
+            BT_STK_ENTER(env, cp, h, indx, lock, lock_mode, ret);
+            if (ret != 0)
+                goto err;
+            if (LF_ISSET(SR_BOTH))
+                goto get_prev;
+            goto done;
+        case P_IBTREE:
+            if (LF_ISSET(SR_MAX)) {
+                indx = NUM_ENT(h);
+                bi = GET_BINTERNAL(dbp, h, indx - 1);
+            } else
+                for (indx = 0, top = NUM_ENT(h);;) {
+                    bi = GET_BINTERNAL(dbp, h, indx);
+                    if (++indx == top || total + bi->nrecs >= recno)
+                        break;
+                    total += bi->nrecs;
+                }
+            pg = bi->pgno;
+            break;
+        case P_LRECNO:
+            if (LF_ISSET(SR_MAX))
+                recno = NUM_ENT(h);
+            else
+                recno -= total;
 
-			/* Correct from 1-based to 0-based for a page offset. */
-			--recno;
-enter:			BT_STK_ENTER(env, cp, h, recno, lock, lock_mode, ret);
-			if (ret != 0)
-				goto err;
-			if (LF_ISSET(SR_BOTH)) {
-get_prev:			DB_ASSERT(env, LF_ISSET(SR_NEXT));
-				/*
+            /* Correct from 1-based to 0-based for a page offset. */
+            --recno;
+enter:
+            BT_STK_ENTER(env, cp, h, recno, lock, lock_mode, ret);
+            if (ret != 0)
+                goto err;
+            if (LF_ISSET(SR_BOTH)) {
+get_prev:
+                DB_ASSERT(env, LF_ISSET(SR_NEXT));
+                /*
 				 * We have a NEXT tree, now add the sub tree
 				 * that points gets to the previous page.
 				 */
-				cp->csp++;
-				indx = cp->sp->indx - 1;
-				h = cp->sp->page;
-				if (TYPE(h) == P_IRECNO) {
-					ri = GET_RINTERNAL(dbp, h, indx);
-					pg = ri->pgno;
-				} else {
-					DB_ASSERT(env, TYPE(h) == P_IBTREE);
-					bi = GET_BINTERNAL(dbp, h, indx);
-					pg = bi->pgno;
-				}
-				LF_CLR(SR_NEXT | SR_BOTH);
-				LF_SET(SR_MAX);
-				stack = 1;
-				h = NULL;
-				goto lock_next;
-			}
-			goto done;
-		case P_IRECNO:
-			if (LF_ISSET(SR_MAX)) {
-				indx = NUM_ENT(h);
-				ri = GET_RINTERNAL(dbp, h, indx - 1);
-			} else for (indx = 0, top = NUM_ENT(h);;) {
-				ri = GET_RINTERNAL(dbp, h, indx);
-				if (++indx == top || total + ri->nrecs >= recno)
-					break;
-				total += ri->nrecs;
-			}
-			pg = ri->pgno;
-			break;
-		default:
-			ret = __db_pgfmt(env, h->pgno);
-			goto done;
-		}
-		--indx;
+                cp->csp++;
+                indx = cp->sp->indx - 1;
+                h = cp->sp->page;
+                if (TYPE(h) == P_IRECNO) {
+                    ri = GET_RINTERNAL(dbp, h, indx);
+                    pg = ri->pgno;
+                } else {
+                    DB_ASSERT(env, TYPE(h) == P_IBTREE);
+                    bi = GET_BINTERNAL(dbp, h, indx);
+                    pg = bi->pgno;
+                }
+                LF_CLR(SR_NEXT | SR_BOTH);
+                LF_SET(SR_MAX);
+                stack = 1;
+                h = NULL;
+                goto lock_next;
+            }
+            goto done;
+        case P_IRECNO:
+            if (LF_ISSET(SR_MAX)) {
+                indx = NUM_ENT(h);
+                ri = GET_RINTERNAL(dbp, h, indx - 1);
+            } else
+                for (indx = 0, top = NUM_ENT(h);;) {
+                    ri = GET_RINTERNAL(dbp, h, indx);
+                    if (++indx == top || total + ri->nrecs >= recno)
+                        break;
+                    total += ri->nrecs;
+                }
+            pg = ri->pgno;
+            break;
+        default:
+            ret = __db_pgfmt(env, h->pgno);
+            goto done;
+        }
+        --indx;
 
-		/* Return if this is the lowest page wanted. */
-		if (stop == LEVEL(h)) {
-			BT_STK_ENTER(env, cp, h, indx, lock, lock_mode, ret);
-			if (ret != 0)
-				goto err;
-			goto done;
-		}
-		if (stack) {
-			BT_STK_PUSH(env, cp, h, indx, lock, lock_mode, ret);
-			if (ret != 0)
-				goto err;
-			h = NULL;
+        /* Return if this is the lowest page wanted. */
+        if (stop == LEVEL(h)) {
+            BT_STK_ENTER(env, cp, h, indx, lock, lock_mode, ret);
+            if (ret != 0)
+                goto err;
+            goto done;
+        }
+        if (stack) {
+            BT_STK_PUSH(env, cp, h, indx, lock, lock_mode, ret);
+            if (ret != 0)
+                goto err;
+            h = NULL;
 
-			lock_mode = DB_LOCK_WRITE;
-			get_mode = DB_MPOOL_DIRTY;
-			if ((ret =
-			    __db_lget(dbc, 0, pg, lock_mode, 0, &lock)) != 0)
-				goto err;
-		} else if (LF_ISSET(SR_NEXT)) {
-			/*
+            lock_mode = DB_LOCK_WRITE;
+            get_mode = DB_MPOOL_DIRTY;
+            if ((ret = __db_lget(dbc, 0, pg, lock_mode, 0, &lock)) != 0)
+                goto err;
+        } else if (LF_ISSET(SR_NEXT)) {
+            /*
 			 * For RECNO if we are doing a NEXT search the
 			 * search recno is the one we are looking for
 			 * but we want to keep the stack from the spanning
@@ -306,68 +300,64 @@ get_prev:			DB_ASSERT(env, LF_ISSET(SR_NEXT));
 			 * each node and discard the tree when we find out
 			 * its not needed.
 			 */
-			if (indx != 0 && cp->sp->page != NULL) {
-				BT_STK_POP(cp);
-				if ((ret = __bam_stkrel(dbc, STK_NOLOCK)) != 0)
-					goto err;
-			}
+            if (indx != 0 && cp->sp->page != NULL) {
+                BT_STK_POP(cp);
+                if ((ret = __bam_stkrel(dbc, STK_NOLOCK)) != 0)
+                    goto err;
+            }
 
-			BT_STK_PUSH(env, cp, h, indx, lock, lock_mode, ret);
-			h = NULL;
-			if (ret != 0)
-				goto err;
-lock_next:		if ((ret =
-			    __db_lget(dbc, 0, pg, lock_mode, 0, &lock)) != 0)
-				goto err;
-		} else {
-			/*
+            BT_STK_PUSH(env, cp, h, indx, lock, lock_mode, ret);
+            h = NULL;
+            if (ret != 0)
+                goto err;
+lock_next:
+            if ((ret = __db_lget(dbc, 0, pg, lock_mode, 0, &lock)) != 0)
+                goto err;
+        } else {
+            /*
 			 * Decide if we want to return a pointer to the next
 			 * page in the stack.  If we do, write lock it and
 			 * never unlock it.
 			 */
-			if ((LF_ISSET(SR_PARENT) &&
-			    (u_int8_t)(stop + 1) >= (u_int8_t)(LEVEL(h) - 1)) ||
-			    (LEVEL(h) - 1) == LEAFLEVEL)
-				stack = 1;
+            if ((LF_ISSET(SR_PARENT) && (u_int8_t)(stop + 1) >= (u_int8_t)(LEVEL(h) - 1)) ||
+                (LEVEL(h) - 1) == LEAFLEVEL)
+                stack = 1;
 
-			if ((ret = __memp_fput(mpf,
-			    dbc->thread_info, h, dbc->priority)) != 0)
-				goto err;
-			h = NULL;
+            if ((ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0)
+                goto err;
+            h = NULL;
 
-			lock_mode = stack &&
-			    LF_ISSET(SR_WRITE) ? DB_LOCK_WRITE : DB_LOCK_READ;
-			if (lock_mode == DB_LOCK_WRITE)
-				get_mode = DB_MPOOL_DIRTY;
-			if ((ret = __db_lget(dbc,
-			    LCK_COUPLE_ALWAYS, pg, lock_mode, 0, &lock)) != 0) {
-				/*
+            lock_mode = stack && LF_ISSET(SR_WRITE) ? DB_LOCK_WRITE : DB_LOCK_READ;
+            if (lock_mode == DB_LOCK_WRITE)
+                get_mode = DB_MPOOL_DIRTY;
+            if ((ret = __db_lget(dbc, LCK_COUPLE_ALWAYS, pg, lock_mode, 0, &lock)) != 0) {
+                /*
 				 * If we fail, discard the lock we held.  This
 				 * is OK because this only happens when we are
 				 * descending the tree holding read-locks.
 				 */
-				(void)__LPUT(dbc, lock);
-				goto err;
-			}
-		}
+                (void)__LPUT(dbc, lock);
+                goto err;
+            }
+        }
 
-		if ((ret = __memp_fget(mpf, &pg,
-		     dbc->thread_info, dbc->txn, get_mode, &h)) != 0)
-			goto err;
-	}
-	/* NOTREACHED */
+        if ((ret = __memp_fget(mpf, &pg, dbc->thread_info, dbc->txn, get_mode, &h)) != 0)
+            goto err;
+    }
+    /* NOTREACHED */
 
-err:	if (h != NULL && (t_ret = __memp_fput(mpf,
-	    dbc->thread_info, h, dbc->priority)) != 0 && ret == 0)
-		ret = t_ret;
+err:
+    if (h != NULL && (t_ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0 &&
+        ret == 0)
+        ret = t_ret;
 
-	BT_STK_POP(cp);
-	(void)__bam_stkrel(dbc, 0);
+    BT_STK_POP(cp);
+    (void)__bam_stkrel(dbc, 0);
 
 done:
-	if (F_ISSET(dbc, DBC_OPD))
-		LOCK_CHECK_ON(dbc->thread_info);
-	return (ret);
+    if (F_ISSET(dbc, DBC_OPD))
+        LOCK_CHECK_ON(dbc->thread_info);
+    return (ret);
 }
 
 /*
@@ -376,55 +366,49 @@ done:
  *
  * PUBLIC: int __bam_adjust (DBC *, int32_t);
  */
-int
-__bam_adjust(dbc, adjust)
-	DBC *dbc;
-	int32_t adjust;
+int __bam_adjust(dbc, adjust)
+DBC *dbc;
+int32_t adjust;
 {
-	BTREE_CURSOR *cp;
-	DB *dbp;
-	DB_MPOOLFILE *mpf;
-	EPG *epg;
-	PAGE *h;
-	db_pgno_t root_pgno;
-	int ret;
+    BTREE_CURSOR *cp;
+    DB *dbp;
+    DB_MPOOLFILE *mpf;
+    EPG *epg;
+    PAGE *h;
+    db_pgno_t root_pgno;
+    int ret;
 
-	dbp = dbc->dbp;
-	mpf = dbp->mpf;
-	cp = (BTREE_CURSOR *)dbc->internal;
-	root_pgno = BAM_ROOT_PGNO(dbc);
+    dbp = dbc->dbp;
+    mpf = dbp->mpf;
+    cp = (BTREE_CURSOR *)dbc->internal;
+    root_pgno = BAM_ROOT_PGNO(dbc);
 
-	/* Update the record counts for the tree. */
-	for (epg = cp->sp; epg <= cp->csp; ++epg) {
-		h = epg->page;
-		if (TYPE(h) == P_IBTREE || TYPE(h) == P_IRECNO) {
-			ret = __memp_dirty(mpf, &h,
-			    dbc->thread_info, dbc->txn, dbc->priority, 0);
-			epg->page = h;
-			if (ret != 0)
-				return (ret);
-			if (DBC_LOGGING(dbc)) {
-				if ((ret = __bam_cadjust_log(dbp, dbc->txn,
-				    &LSN(h), 0, PGNO(h), &LSN(h),
-				    (uint32_t)epg->indx, adjust,
-				    PGNO(h) == root_pgno ?
-				    CAD_UPDATEROOT : 0)) != 0)
-					return (ret);
-			} else
-				LSN_NOT_LOGGED(LSN(h));
+    /* Update the record counts for the tree. */
+    for (epg = cp->sp; epg <= cp->csp; ++epg) {
+        h = epg->page;
+        if (TYPE(h) == P_IBTREE || TYPE(h) == P_IRECNO) {
+            ret = __memp_dirty(mpf, &h, dbc->thread_info, dbc->txn, dbc->priority, 0);
+            epg->page = h;
+            if (ret != 0)
+                return (ret);
+            if (DBC_LOGGING(dbc)) {
+                if ((ret = __bam_cadjust_log(dbp, dbc->txn, &LSN(h), 0, PGNO(h), &LSN(h),
+                                             (uint32_t)epg->indx, adjust,
+                                             PGNO(h) == root_pgno ? CAD_UPDATEROOT : 0)) != 0)
+                    return (ret);
+            } else
+                LSN_NOT_LOGGED(LSN(h));
 
-			if (TYPE(h) == P_IBTREE)
-				GET_BINTERNAL(dbp, h, epg->indx)->nrecs +=
-				    adjust;
-			else
-				GET_RINTERNAL(dbp, h, epg->indx)->nrecs +=
-				    adjust;
+            if (TYPE(h) == P_IBTREE)
+                GET_BINTERNAL(dbp, h, epg->indx)->nrecs += adjust;
+            else
+                GET_RINTERNAL(dbp, h, epg->indx)->nrecs += adjust;
 
-			if (PGNO(h) == root_pgno)
-				RE_NREC_ADJ(h, adjust);
-		}
-	}
-	return (0);
+            if (PGNO(h) == root_pgno)
+                RE_NREC_ADJ(h, adjust);
+        }
+    }
+    return (0);
 }
 
 /*
@@ -433,36 +417,36 @@ __bam_adjust(dbc, adjust)
  *
  * PUBLIC: int __bam_nrecs (DBC *, db_recno_t *);
  */
-int
-__bam_nrecs(dbc, rep)
-	DBC *dbc;
-	db_recno_t *rep;
+int __bam_nrecs(dbc, rep)
+DBC *dbc;
+db_recno_t *rep;
 {
-	DB *dbp;
-	DB_LOCK lock;
-	DB_MPOOLFILE *mpf;
-	PAGE *h;
-	db_pgno_t pgno;
-	int ret, t_ret;
+    DB *dbp;
+    DB_LOCK lock;
+    DB_MPOOLFILE *mpf;
+    PAGE *h;
+    db_pgno_t pgno;
+    int ret, t_ret;
 
-	COMPQUIET(h, NULL);
-	dbp = dbc->dbp;
-	mpf = dbp->mpf;
-	LOCK_INIT(lock);
+    COMPQUIET(h, NULL);
+    dbp = dbc->dbp;
+    mpf = dbp->mpf;
+    LOCK_INIT(lock);
 
-	pgno = PGNO_INVALID;
-	BAM_GET_ROOT(dbc, pgno, h, 0, DB_LOCK_READ, lock, ret);
-	if (ret != 0)
-		goto err;
-	DB_ASSERT(dbp->env, h != NULL);
+    pgno = PGNO_INVALID;
+    BAM_GET_ROOT(dbc, pgno, h, 0, DB_LOCK_READ, lock, ret);
+    if (ret != 0)
+        goto err;
+    DB_ASSERT(dbp->env, h != NULL);
 
-	*rep = RE_NREC(h);
+    *rep = RE_NREC(h);
 
-	ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
-err:	if ((t_ret = __TLPUT(dbc, lock)) != 0 && ret == 0)
-		ret = t_ret;
+    ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
+err:
+    if ((t_ret = __TLPUT(dbc, lock)) != 0 && ret == 0)
+        ret = t_ret;
 
-	return (ret);
+    return (ret);
 }
 
 /*
@@ -471,43 +455,41 @@ err:	if ((t_ret = __TLPUT(dbc, lock)) != 0 && ret == 0)
  *
  * PUBLIC: db_recno_t __bam_total (DB *, PAGE *);
  */
-db_recno_t
-__bam_total(dbp, h)
-	DB *dbp;
-	PAGE *h;
+db_recno_t __bam_total(dbp, h)
+DB *dbp;
+PAGE *h;
 {
-	db_recno_t nrecs;
-	db_indx_t indx, top;
+    db_recno_t nrecs;
+    db_indx_t indx, top;
 
-	nrecs = 0;
-	top = NUM_ENT(h);
+    nrecs = 0;
+    top = NUM_ENT(h);
 
-	switch (TYPE(h)) {
-	case P_LBTREE:
-		/* Check for logically deleted records. */
-		for (indx = 0; indx < top; indx += P_INDX)
-			if (!B_DISSET(
-			    GET_BKEYDATA(dbp, h, indx + O_INDX)->type))
-				++nrecs;
-		break;
-	case P_LDUP:
-		/* Check for logically deleted records. */
-		for (indx = 0; indx < top; indx += O_INDX)
-			if (!B_DISSET(GET_BKEYDATA(dbp, h, indx)->type))
-				++nrecs;
-		break;
-	case P_IBTREE:
-		for (indx = 0; indx < top; indx += O_INDX)
-			nrecs += GET_BINTERNAL(dbp, h, indx)->nrecs;
-		break;
-	case P_LRECNO:
-		nrecs = NUM_ENT(h);
-		break;
-	case P_IRECNO:
-		for (indx = 0; indx < top; indx += O_INDX)
-			nrecs += GET_RINTERNAL(dbp, h, indx)->nrecs;
-		break;
-	}
+    switch (TYPE(h)) {
+    case P_LBTREE:
+        /* Check for logically deleted records. */
+        for (indx = 0; indx < top; indx += P_INDX)
+            if (!B_DISSET(GET_BKEYDATA(dbp, h, indx + O_INDX)->type))
+                ++nrecs;
+        break;
+    case P_LDUP:
+        /* Check for logically deleted records. */
+        for (indx = 0; indx < top; indx += O_INDX)
+            if (!B_DISSET(GET_BKEYDATA(dbp, h, indx)->type))
+                ++nrecs;
+        break;
+    case P_IBTREE:
+        for (indx = 0; indx < top; indx += O_INDX)
+            nrecs += GET_BINTERNAL(dbp, h, indx)->nrecs;
+        break;
+    case P_LRECNO:
+        nrecs = NUM_ENT(h);
+        break;
+    case P_IRECNO:
+        for (indx = 0; indx < top; indx += O_INDX)
+            nrecs += GET_RINTERNAL(dbp, h, indx)->nrecs;
+        break;
+    }
 
-	return (nrecs);
+    return (nrecs);
 }

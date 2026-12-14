@@ -25,45 +25,44 @@
  * PUBLIC: int __ham_reclaim __P((DB *,
  * PUBLIC:      DB_THREAD_INFO *, DB_TXN *txn, uint32_t));
  */
-int
-__ham_reclaim(dbp, ip, txn, flags)
-	DB *dbp;
-	DB_THREAD_INFO *ip;
-	DB_TXN *txn;
-	uint32_t flags;
+int __ham_reclaim(dbp, ip, txn, flags)
+DB *dbp;
+DB_THREAD_INFO *ip;
+DB_TXN *txn;
+uint32_t flags;
 {
-	DBC *dbc;
-	HASH_CURSOR *hcp;
-	int ret;
+    DBC *dbc;
+    HASH_CURSOR *hcp;
+    int ret;
 
-	/* Open up a cursor that we'll use for traversing. */
-	if ((ret = __db_cursor(dbp, ip, txn, &dbc, 0)) != 0)
-		return (ret);
-	hcp = (HASH_CURSOR *)dbc->internal;
+    /* Open up a cursor that we'll use for traversing. */
+    if ((ret = __db_cursor(dbp, ip, txn, &dbc, 0)) != 0)
+        return (ret);
+    hcp = (HASH_CURSOR *)dbc->internal;
 
-	if ((ret = __ham_get_meta(dbc)) != 0)
-		goto err;
+    if ((ret = __ham_get_meta(dbc)) != 0)
+        goto err;
 
-	/* Write lock the metapage for deallocations. */
-	if ((ret = __ham_dirty_meta(dbc, 0)) != 0)
-		goto err;
+    /* Write lock the metapage for deallocations. */
+    if ((ret = __ham_dirty_meta(dbc, 0)) != 0)
+        goto err;
 
-	/* Avoid locking every page, we have the handle locked exclusive. */
-	F_SET(dbc, DBC_DONTLOCK);
+    /* Avoid locking every page, we have the handle locked exclusive. */
+    F_SET(dbc, DBC_DONTLOCK);
 
-	if ((ret = __ham_traverse(dbc, DB_LOCK_WRITE,
-	    __db_reclaim_callback, &flags, 1)) != 0)
-		goto err;
-	if ((ret = __dbc_close(dbc)) != 0)
-		goto err;
-	if ((ret = __ham_release_meta(dbc)) != 0)
-		goto err;
-	return (0);
+    if ((ret = __ham_traverse(dbc, DB_LOCK_WRITE, __db_reclaim_callback, &flags, 1)) != 0)
+        goto err;
+    if ((ret = __dbc_close(dbc)) != 0)
+        goto err;
+    if ((ret = __ham_release_meta(dbc)) != 0)
+        goto err;
+    return (0);
 
-err:	if (hcp->hdr != NULL)
-		(void)__ham_release_meta(dbc);
-	(void)__dbc_close(dbc);
-	return (ret);
+err:
+    if (hcp->hdr != NULL)
+        (void)__ham_release_meta(dbc);
+    (void)__dbc_close(dbc);
+    return (ret);
 }
 
 /*
@@ -73,26 +72,24 @@ err:	if (hcp->hdr != NULL)
  *
  * PUBLIC: int __ham_truncate (DBC *, uint32_t *);
  */
-int
-__ham_truncate(dbc, countp)
-	DBC *dbc;
-	uint32_t *countp;
+int __ham_truncate(dbc, countp)
+DBC *dbc;
+uint32_t *countp;
 {
-	uint32_t count;
-	int ret, t_ret;
+    uint32_t count;
+    int ret, t_ret;
 
-	if ((ret = __ham_get_meta(dbc)) != 0)
-		return (ret);
+    if ((ret = __ham_get_meta(dbc)) != 0)
+        return (ret);
 
-	count = 0;
+    count = 0;
 
-	ret = __ham_traverse(dbc,
-	    DB_LOCK_WRITE, __db_truncate_callback, &count, 1);
+    ret = __ham_traverse(dbc, DB_LOCK_WRITE, __db_truncate_callback, &count, 1);
 
-	if ((t_ret = __ham_release_meta(dbc)) != 0 && ret == 0)
-		ret = t_ret;
+    if ((t_ret = __ham_release_meta(dbc)) != 0 && ret == 0)
+        ret = t_ret;
 
-	if (countp != NULL)
-		*countp = count;
-	return (ret);
+    if (countp != NULL)
+        *countp = count;
+    return (ret);
 }

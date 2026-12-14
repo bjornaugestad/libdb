@@ -16,33 +16,31 @@
  *
  * PUBLIC: int __dbt_usercopy (ENV *, DBT *);
  */
-int
-__dbt_usercopy(env, dbt)
-	ENV *env;
-	DBT *dbt;
+int __dbt_usercopy(env, dbt)
+ENV *env;
+DBT *dbt;
 {
-	void *buf;
-	int ret;
+    void *buf;
+    int ret;
 
-	if (dbt == NULL || !F_ISSET(dbt, DB_DBT_USERCOPY) || dbt->size == 0 ||
-	    dbt->data != NULL)
-		return (0);
+    if (dbt == NULL || !F_ISSET(dbt, DB_DBT_USERCOPY) || dbt->size == 0 || dbt->data != NULL)
+        return (0);
 
-	buf = NULL;
-	if ((ret = __os_umalloc(env, dbt->size, &buf)) != 0 ||
-	    (ret = env->dbt_usercopy(dbt, 0, buf, dbt->size,
-	    DB_USERCOPY_GETDATA)) != 0)
-		goto err;
-	dbt->data = buf;
+    buf = NULL;
+    if ((ret = __os_umalloc(env, dbt->size, &buf)) != 0 ||
+        (ret = env->dbt_usercopy(dbt, 0, buf, dbt->size, DB_USERCOPY_GETDATA)) != 0)
+        goto err;
+    dbt->data = buf;
 
-	return (0);
+    return (0);
 
-err:	if (buf != NULL) {
-		__os_ufree(env, buf);
-		dbt->data = NULL;
-	}
+err:
+    if (buf != NULL) {
+        __os_ufree(env, buf);
+        dbt->data = NULL;
+    }
 
-	return (ret);
+    return (ret);
 }
 
 /*
@@ -51,24 +49,19 @@ err:	if (buf != NULL) {
  *
  * PUBLIC: void __dbt_userfree (ENV *, DBT *, DBT *, DBT *);
  */
-void
-__dbt_userfree(env, key, pkey, data)
-	ENV *env;
-	DBT *key, *pkey, *data;
+void __dbt_userfree(env, key, pkey, data) ENV *env;
+DBT *key, *pkey, *data;
 {
-	if (key != NULL &&
-	    F_ISSET(key, DB_DBT_USERCOPY) && key->data != NULL) {
-		__os_ufree(env, key->data);
-		key->data = NULL;
-	}
-	if (pkey != NULL &&
-	    F_ISSET(pkey, DB_DBT_USERCOPY) && pkey->data != NULL) {
-		__os_ufree(env, pkey->data);
-		pkey->data = NULL;
-	}
-	if (data != NULL &&
-	    F_ISSET(data, DB_DBT_USERCOPY) && data->data != NULL) {
-		__os_ufree(env, data->data);
-		data->data = NULL;
-	}
+    if (key != NULL && F_ISSET(key, DB_DBT_USERCOPY) && key->data != NULL) {
+        __os_ufree(env, key->data);
+        key->data = NULL;
+    }
+    if (pkey != NULL && F_ISSET(pkey, DB_DBT_USERCOPY) && pkey->data != NULL) {
+        __os_ufree(env, pkey->data);
+        pkey->data = NULL;
+    }
+    if (data != NULL && F_ISSET(data, DB_DBT_USERCOPY) && data->data != NULL) {
+        __os_ufree(env, data->data);
+        data->data = NULL;
+    }
 }

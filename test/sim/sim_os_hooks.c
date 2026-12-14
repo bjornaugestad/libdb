@@ -47,20 +47,19 @@
  * PUBLIC: uint64_t db_sim_fkey (DB_FH *);
  * PUBLIC: #endif
  */
-uint64_t
-db_sim_fkey(fhp)
-	DB_FH *fhp;
+uint64_t db_sim_fkey(fhp)
+DB_FH *fhp;
 {
-	uint64_t h = 1469598103934665603ull;   /* FNV-1a offset basis */
-	const unsigned char *p;
+    uint64_t h = 1469598103934665603ull; /* FNV-1a offset basis */
+    const unsigned char *p;
 
-	if (fhp == NULL || fhp->name == NULL)
-		return (0);
-	for (p = (const unsigned char *)fhp->name; *p != '\0'; p++) {
-		h ^= (uint64_t)*p;
-		h *= 1099511628211ull;              /* FNV-1a prime */
-	}
-	return (h);
+    if (fhp == NULL || fhp->name == NULL)
+        return (0);
+    for (p = (const unsigned char *)fhp->name; *p != '\0'; p++) {
+        h ^= (uint64_t)*p;
+        h *= 1099511628211ull; /* FNV-1a prime */
+    }
+    return (h);
 }
 
 /*
@@ -74,14 +73,12 @@ db_sim_fkey(fhp)
  * PUBLIC: void __db_sim_io_write_hook (DB_FH *, uint32_t);
  * PUBLIC: #endif
  */
-void
-__db_sim_io_write_hook(fhp, end_off)
-	DB_FH *fhp;
-	uint32_t end_off;
+void __db_sim_io_write_hook(fhp, end_off) DB_FH *fhp;
+uint32_t end_off;
 {
-	if (!__db_sim_active() || !__db_sim_wb_active())
-		return;
-	__db_sim_wb_wrote(db_sim_fkey(fhp), (uint64_t)end_off);
+    if (!__db_sim_active() || !__db_sim_wb_active())
+        return;
+    __db_sim_wb_wrote(db_sim_fkey(fhp), (uint64_t)end_off);
 }
 
 /*
@@ -93,29 +90,27 @@ __db_sim_io_write_hook(fhp, end_off)
  * PUBLIC: void __db_sim_io_write_off_hook (DB_FH *, u_int64_t);
  * PUBLIC: #endif
  */
-void
-__db_sim_io_write_off_hook(fhp, end_off)
-	DB_FH *fhp;
-	u_int64_t end_off;
+void __db_sim_io_write_off_hook(fhp, end_off) DB_FH *fhp;
+u_int64_t end_off;
 {
-	uint64_t key;
+    uint64_t key;
 
-	if (!__db_sim_active())
-		return;
-	/* Crash-during-recovery: if a recovery-crash point is armed, this
+    if (!__db_sim_active())
+        return;
+    /* Crash-during-recovery: if a recovery-crash point is armed, this
 	 * page write is a recovery-phase I/O op -- may crash here.  A no-op
 	 * unless __db_sim_reccrash_enable(N>0) armed it (i.e. only during a
 	 * recovery pass the harness is crashing). */
-	__db_sim_reccrash_tick();
-	if (!__db_sim_wb_active())
-		return;
-	key = db_sim_fkey(fhp);
-	/* Record the name FIRST so the frontier is seeded from the file's
+    __db_sim_reccrash_tick();
+    if (!__db_sim_wb_active())
+        return;
+    key = db_sim_fkey(fhp);
+    /* Record the name FIRST so the frontier is seeded from the file's
 	 * current on-disk size (already-durable bytes) before this write
 	 * advances the written high-water. */
-	if (fhp != NULL && fhp->name != NULL)
-		__db_sim_wb_note_name(key, fhp->name);
-	__db_sim_wb_wrote(key, end_off);
+    if (fhp != NULL && fhp->name != NULL)
+        __db_sim_wb_note_name(key, fhp->name);
+    __db_sim_wb_wrote(key, end_off);
 }
 
 /*
@@ -134,22 +129,21 @@ __db_sim_io_write_off_hook(fhp, end_off)
  * PUBLIC: int __db_sim_io_write_fault_hook (DB_FH *, uint32_t);
  * PUBLIC: #endif
  */
-int
-__db_sim_io_write_fault_hook(fhp, len)
-	DB_FH *fhp;
-	uint32_t len;
+int __db_sim_io_write_fault_hook(fhp, len)
+DB_FH *fhp;
+uint32_t len;
 {
-	COMPQUIET(fhp, NULL);
-	if (!__db_sim_active())
-		return ((int)len);
-	if (__db_sim_io_enospc())
-		return (-1);
-	/* Short-transfer / EIO: a seeded whole-write failure distinct from
+    COMPQUIET(fhp, NULL);
+    if (!__db_sim_active())
+        return ((int)len);
+    if (__db_sim_io_enospc())
+        return (-1);
+    /* Short-transfer / EIO: a seeded whole-write failure distinct from
 	 * ENOSPC (models a transient device error).  Returns -2 => the
 	 * caller reports EIO, nothing persists. */
-	if (__db_sim_io_should_fault())
-		return (-2);
-	return (__db_sim_io_torn_prefix((int)len));
+    if (__db_sim_io_should_fault())
+        return (-2);
+    return (__db_sim_io_torn_prefix((int)len));
 }
 
 /*
@@ -161,21 +155,19 @@ __db_sim_io_write_fault_hook(fhp, len)
  * PUBLIC: void __db_sim_io_sync_hook (DB_FH *);
  * PUBLIC: #endif
  */
-void
-__db_sim_io_sync_hook(fhp)
-	DB_FH *fhp;
+void __db_sim_io_sync_hook(fhp) DB_FH *fhp;
 {
-	if (!__db_sim_active())
-		return;
-	/* Crash-during-recovery: an fsync is a recovery-phase I/O op.  Tick
+    if (!__db_sim_active())
+        return;
+    /* Crash-during-recovery: an fsync is a recovery-phase I/O op.  Tick
 	 * BEFORE promoting written->durable, so a crash armed at this op
 	 * drops the just-written (not-yet-durable) bytes -- e.g. crashing
 	 * ON the recovery-checkpoint fsync leaves the checkpoint un-durable,
 	 * exactly the ack-before-durable window.  A no-op unless armed. */
-	__db_sim_reccrash_tick();
-	if (!__db_sim_wb_active())
-		return;
-	__db_sim_wb_synced(db_sim_fkey(fhp));
+    __db_sim_reccrash_tick();
+    if (!__db_sim_wb_active())
+        return;
+    __db_sim_wb_synced(db_sim_fkey(fhp));
 }
 
 /*
@@ -189,25 +181,23 @@ __db_sim_io_sync_hook(fhp)
  * PUBLIC: void __db_sim_io_read_hook (void *, size_t);
  * PUBLIC: #endif
  */
-void
-__db_sim_io_read_hook(fhp, off, buf, len)
-	DB_FH *fhp;
-	u_int64_t off;
-	void *buf;
-	size_t len;
+void __db_sim_io_read_hook(fhp, off, buf, len) DB_FH *fhp;
+u_int64_t off;
+void *buf;
+size_t len;
 {
-	int fb, ilen;
+    int fb, ilen;
 
-	if (!__db_sim_active() || buf == NULL || len == 0)
-		return;
-	ilen = (int)(len > 0x7fffffff ? 0x7fffffff : len);
-	/* Stale read: return a prior (superseded) version of this exact
+    if (!__db_sim_active() || buf == NULL || len == 0)
+        return;
+    ilen = (int)(len > 0x7fffffff ? 0x7fffffff : len);
+    /* Stale read: return a prior (superseded) version of this exact
 	 * (file,offset) if one is in the ring and the seeded coin fires. */
-	(void)__db_sim_io_stale_read(db_sim_fkey(fhp), off, buf, ilen);
-	/* Corrupt read: silently flip a byte the checksum must catch. */
-	fb = __db_sim_io_flip_byte(ilen);
-	if (fb >= 0)
-		((unsigned char *)buf)[fb] ^= 0x40;
+    (void)__db_sim_io_stale_read(db_sim_fkey(fhp), off, buf, ilen);
+    /* Corrupt read: silently flip a byte the checksum must catch. */
+    fb = __db_sim_io_flip_byte(ilen);
+    if (fb >= 0)
+        ((unsigned char *)buf)[fb] ^= 0x40;
 }
 
 /*
@@ -223,17 +213,15 @@ __db_sim_io_read_hook(fhp, off, buf, len)
  * PUBLIC: void __db_sim_io_presnapshot_hook (DB_FH *, u_int64_t, uint32_t);
  * PUBLIC: #endif
  */
-void
-__db_sim_io_presnapshot_hook(fhp, off, len)
-	DB_FH *fhp;
-	u_int64_t off;
-	uint32_t len;
+void __db_sim_io_presnapshot_hook(fhp, off, len) DB_FH *fhp;
+u_int64_t off;
+uint32_t len;
 {
-	unsigned char snap[512];
-	size_t cp;
-	ssize_t nr;
+    unsigned char snap[512];
+    size_t cp;
+    ssize_t nr;
 
-	/*
+    /*
 	 * Write-back frontier seed: BEFORE this process's first write to a
 	 * tracked file lands, seed its durable frontier from the file's
 	 * current on-disk size.  Bytes already on disk when this process
@@ -243,20 +231,18 @@ __db_sim_io_presnapshot_hook(fhp, off, len)
 	 * post-write hook would wrongly count this write's own bytes as
 	 * pre-existing.  A no-op unless the write-back model is armed.
 	 */
-	if (__db_sim_active() && __db_sim_wb_active() &&
-	    fhp != NULL && fhp->name != NULL)
-		__db_sim_wb_note_name(db_sim_fkey(fhp), fhp->name);
+    if (__db_sim_active() && __db_sim_wb_active() && fhp != NULL && fhp->name != NULL)
+        __db_sim_wb_note_name(db_sim_fkey(fhp), fhp->name);
 
-	/* Only pay for the read-before-write when stale injection is armed
+    /* Only pay for the read-before-write when stale injection is armed
 	 * (the ring is otherwise inert), and only for a real named file. */
-	if (!__db_sim_active() || !__db_sim_io_stale_armed() ||
-	    fhp == NULL || fhp->fd < 0 || len == 0)
-		return;
-	cp = len < sizeof(snap) ? (size_t)len : sizeof(snap);
-	nr = pread(fhp->fd, snap, cp, (off_t)off);
-	if (nr <= 0)
-		return;                 /* nothing there yet: no prior version */
-	__db_sim_io_stale_record(db_sim_fkey(fhp), off, snap, (int)nr);
+    if (!__db_sim_active() || !__db_sim_io_stale_armed() || fhp == NULL || fhp->fd < 0 || len == 0)
+        return;
+    cp = len < sizeof(snap) ? (size_t)len : sizeof(snap);
+    nr = pread(fhp->fd, snap, cp, (off_t)off);
+    if (nr <= 0)
+        return; /* nothing there yet: no prior version */
+    __db_sim_io_stale_record(db_sim_fkey(fhp), off, snap, (int)nr);
 }
 
 /*
@@ -268,12 +254,11 @@ __db_sim_io_presnapshot_hook(fhp, off, len)
  * PUBLIC: void __db_sim_io_latency_hook (void);
  * PUBLIC: #endif
  */
-void
-__db_sim_io_latency_hook()
+void __db_sim_io_latency_hook()
 {
-	if (!__db_sim_active())
-		return;
-	__db_sim_io_sleep_latency();
+    if (!__db_sim_active())
+        return;
+    __db_sim_io_sleep_latency();
 }
 
 /*
@@ -290,19 +275,17 @@ __db_sim_io_latency_hook()
  * PUBLIC: void __db_sim_clock_hook (db_timespec *, int);
  * PUBLIC: #endif
  */
-void
-__db_sim_clock_hook(tp, monotonic)
-	db_timespec *tp;
-	int monotonic;
+void __db_sim_clock_hook(tp, monotonic) db_timespec *tp;
+int monotonic;
 {
-	time_t sec;
-	long nsec;
+    time_t sec;
+    long nsec;
 
-	if (tp == NULL || !__db_sim_clock_armed())
-		return;
-	sec = tp->tv_sec;
-	nsec = (long)tp->tv_nsec;
-	__db_sim_clock_skew(&sec, &nsec, monotonic);
-	tp->tv_sec = sec;
-	tp->tv_nsec = nsec;
+    if (tp == NULL || !__db_sim_clock_armed())
+        return;
+    sec = tp->tv_sec;
+    nsec = (long)tp->tv_nsec;
+    __db_sim_clock_skew(&sec, &nsec, monotonic);
+    tp->tv_sec = sec;
+    tp->tv_nsec = nsec;
 }

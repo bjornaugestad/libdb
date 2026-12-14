@@ -1,33 +1,33 @@
 /* DO NOT EDIT: automatically built by dist/s_include. */
-#ifndef	_common_ext_h_
-#define	_common_ext_h_
+#ifndef _common_ext_h_
+#define _common_ext_h_
 
 #if defined(__cplusplus)
 extern "C" {
 #endif
 
-void __clock_set_expires (ENV *, db_timespec *, db_timeout_t);
-int __clock_expired (ENV *, db_timespec *, db_timespec *);
-int __crypto_region_init (ENV *);
-int __db_isbigendian (void);
-int __db_byteorder (ENV *, int);
-uint32_t __db_compress_count_int (u_int64_t);
-int __db_compress_int (u_int8_t *, u_int64_t);
-uint32_t __db_decompress_count_int (const u_int8_t *);
-int __db_decompress_int (const u_int8_t *, u_int64_t *);
-int __db_decompress_int32 (const u_int8_t *, uint32_t *);
-int __db_fchk (ENV *, const char *, uint32_t, uint32_t);
-int __db_fcchk (ENV *, const char *, uint32_t, uint32_t, uint32_t);
-int __db_ferr (const ENV *, const char *, int);
-int __db_fnl (const ENV *, const char *);
-int __db_pgerr (DB *, db_pgno_t, int);
-int __db_pgfmt (ENV *, db_pgno_t);
+void __clock_set_expires(ENV *, db_timespec *, db_timeout_t);
+int __clock_expired(ENV *, db_timespec *, db_timespec *);
+int __crypto_region_init(ENV *);
+int __db_isbigendian(void);
+int __db_byteorder(ENV *, int);
+uint32_t __db_compress_count_int(u_int64_t);
+int __db_compress_int(u_int8_t *, u_int64_t);
+uint32_t __db_decompress_count_int(const u_int8_t *);
+int __db_decompress_int(const u_int8_t *, u_int64_t *);
+int __db_decompress_int32(const u_int8_t *, uint32_t *);
+int __db_fchk(ENV *, const char *, uint32_t, uint32_t);
+int __db_fcchk(ENV *, const char *, uint32_t, uint32_t, uint32_t);
+int __db_ferr(const ENV *, const char *, int);
+int __db_fnl(const ENV *, const char *);
+int __db_pgerr(DB *, db_pgno_t, int);
+int __db_pgfmt(ENV *, db_pgno_t);
 #ifdef DIAGNOSTIC
-void __db_assert (ENV *, const char *, const char *, int);
+void __db_assert(ENV *, const char *, const char *, int);
 #endif
-int __env_panic_msg (ENV *);
-int __env_panic (ENV *, int);
-char *__db_unknown_error (int);
+int __env_panic_msg(ENV *);
+int __env_panic(ENV *, int);
+char *__db_unknown_error(int);
 void __db_syserr (const ENV *, int, const char *, ...)) __attribute__ ((__format__ (__printf__, 3, 4));
 void __db_err (const ENV *, int, const char *, ...)) __attribute__ ((__format__ (__printf__, 3, 4));
 void __db_errx (const ENV *, const char *, ...)) __attribute__ ((__format__ (__printf__, 2, 3));

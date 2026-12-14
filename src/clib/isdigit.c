@@ -17,12 +17,11 @@
  * PUBLIC: int isdigit (int);
  * PUBLIC: #endif
  */
-int
-isdigit(c)
-	int c;
+int isdigit(c)
+int c;
 {
-	/*
+    /*
 	 * Depends on ASCII-like character ordering.
 	 */
-	return (c >= '0' && c <= '9' ? 1 : 0);
+    return (c >= '0' && c <= '9' ? 1 : 0);
 }

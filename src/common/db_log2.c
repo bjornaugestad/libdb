@@ -44,14 +44,13 @@
 /*
  * PUBLIC: uint32_t __db_log2 (uint32_t);
  */
-uint32_t
-__db_log2(num)
-	uint32_t num;
+uint32_t __db_log2(num)
+uint32_t num;
 {
-	uint32_t i, limit;
+    uint32_t i, limit;
 
-	limit = 1;
-	for (i = 0; limit < num; limit = limit << 1)
-		++i;
-	return (i);
+    limit = 1;
+    for (i = 0; limit < num; limit = limit << 1)
+        ++i;
+    return (i);
 }

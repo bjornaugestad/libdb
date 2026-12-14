@@ -7,90 +7,93 @@
  */
 
 #ifndef _DB_OS_H_
-#define	_DB_OS_H_
+#define _DB_OS_H_
 
 #if defined(__cplusplus)
 extern "C" {
 #endif
 
 /* Number of times to retry system calls that return EINTR or EBUSY. */
-#define	DB_RETRY	100
+#define DB_RETRY 100
 
 #ifdef __TANDEM
 /*
  * OSS Tandem problem: fsync can return a Guardian file system error of 70,
  * which has no symbolic name in OSS.  HP says to retry the fsync. [#12957]
  */
-#define	RETRY_CHK(op, ret) do {						\
-	int __retries, __t_ret;						\
-	for ((ret) = 0, __retries = DB_RETRY;;) {			\
-		if ((op) == 0)						\
-			break;						\
-		(ret) = __os_get_syserr();				\
-		if (((__t_ret = __os_posix_err(ret)) == EAGAIN ||	\
-		    __t_ret == EBUSY || __t_ret == EINTR ||		\
-		    __t_ret == EIO || __t_ret == 70) && --__retries > 0)\
-			continue;					\
-		break;							\
-	}								\
-} while (0)
+#define RETRY_CHK(op, ret)                                                                         \
+    do {                                                                                           \
+        int __retries, __t_ret;                                                                    \
+        for ((ret) = 0, __retries = DB_RETRY;;) {                                                  \
+            if ((op) == 0)                                                                         \
+                break;                                                                             \
+            (ret) = __os_get_syserr();                                                             \
+            if (((__t_ret = __os_posix_err(ret)) == EAGAIN || __t_ret == EBUSY ||                  \
+                 __t_ret == EINTR || __t_ret == EIO || __t_ret == 70) &&                           \
+                --__retries > 0)                                                                   \
+                continue;                                                                          \
+            break;                                                                                 \
+        }                                                                                          \
+    } while (0)
 #else
-#define	RETRY_CHK(op, ret) do {						\
-	int __retries, __t_ret;						\
-	for ((ret) = 0, __retries = DB_RETRY;;) {			\
-		if ((op) == 0)						\
-			break;						\
-		(ret) = __os_get_syserr();				\
-		if (((__t_ret = __os_posix_err(ret)) == EAGAIN ||	\
-		    __t_ret == EBUSY || __t_ret == EINTR ||		\
-		    __t_ret == EIO) && --__retries > 0)			\
-			continue;					\
-		break;							\
-	}								\
-} while (0)
+#define RETRY_CHK(op, ret)                                                                         \
+    do {                                                                                           \
+        int __retries, __t_ret;                                                                    \
+        for ((ret) = 0, __retries = DB_RETRY;;) {                                                  \
+            if ((op) == 0)                                                                         \
+                break;                                                                             \
+            (ret) = __os_get_syserr();                                                             \
+            if (((__t_ret = __os_posix_err(ret)) == EAGAIN || __t_ret == EBUSY ||                  \
+                 __t_ret == EINTR || __t_ret == EIO) &&                                            \
+                --__retries > 0)                                                                   \
+                continue;                                                                          \
+            break;                                                                                 \
+        }                                                                                          \
+    } while (0)
 #endif
 
-#define	RETRY_CHK_EINTR_ONLY(op, ret) do {				\
-	int __retries;							\
-	for ((ret) = 0, __retries = DB_RETRY;;) {			\
-		if ((op) == 0)						\
-			break;						\
-		(ret) = __os_get_syserr();				\
-		if (__os_posix_err(ret) == EINTR && --__retries > 0)	\
-			continue;					\
-		break;							\
-	}								\
-} while (0)
+#define RETRY_CHK_EINTR_ONLY(op, ret)                                                              \
+    do {                                                                                           \
+        int __retries;                                                                             \
+        for ((ret) = 0, __retries = DB_RETRY;;) {                                                  \
+            if ((op) == 0)                                                                         \
+                break;                                                                             \
+            (ret) = __os_get_syserr();                                                             \
+            if (__os_posix_err(ret) == EINTR && --__retries > 0)                                   \
+                continue;                                                                          \
+            break;                                                                                 \
+        }                                                                                          \
+    } while (0)
 
 /*
  * Flags understood by __os_open.
  */
-#define	DB_OSO_ABSMODE	0x0001		/* Absolute mode specified. */
-#define	DB_OSO_CREATE	0x0002		/* POSIX: O_CREAT */
-#define	DB_OSO_DIRECT	0x0004		/* Don't buffer the file in the OS. */
-#define	DB_OSO_DSYNC	0x0008		/* POSIX: O_DSYNC. */
-#define	DB_OSO_EXCL	0x0010		/* POSIX: O_EXCL */
-#define	DB_OSO_RDONLY	0x0020		/* POSIX: O_RDONLY */
-#define	DB_OSO_REGION	0x0040		/* Opening a region file. */
-#define	DB_OSO_SEQ	0x0080		/* Expected sequential access. */
-#define	DB_OSO_TEMP	0x0100		/* Remove after last close. */
-#define	DB_OSO_TRUNC	0x0200		/* POSIX: O_TRUNC */
+#define DB_OSO_ABSMODE 0x0001 /* Absolute mode specified. */
+#define DB_OSO_CREATE 0x0002  /* POSIX: O_CREAT */
+#define DB_OSO_DIRECT 0x0004  /* Don't buffer the file in the OS. */
+#define DB_OSO_DSYNC 0x0008   /* POSIX: O_DSYNC. */
+#define DB_OSO_EXCL 0x0010    /* POSIX: O_EXCL */
+#define DB_OSO_RDONLY 0x0020  /* POSIX: O_RDONLY */
+#define DB_OSO_REGION 0x0040  /* Opening a region file. */
+#define DB_OSO_SEQ 0x0080     /* Expected sequential access. */
+#define DB_OSO_TEMP 0x0100    /* Remove after last close. */
+#define DB_OSO_TRUNC 0x0200   /* POSIX: O_TRUNC */
 
 /*
  * File modes.
  */
-#define	DB_MODE_400	(S_IRUSR)
-#define	DB_MODE_600	(S_IRUSR|S_IWUSR)
-#define	DB_MODE_660	(S_IRUSR|S_IWUSR|S_IRGRP|S_IWGRP)
-#define	DB_MODE_666	(S_IRUSR|S_IWUSR|S_IRGRP|S_IWGRP|S_IROTH|S_IWOTH)
-#define	DB_MODE_700	(S_IRUSR|S_IWUSR|S_IXUSR)
+#define DB_MODE_400 (S_IRUSR)
+#define DB_MODE_600 (S_IRUSR | S_IWUSR)
+#define DB_MODE_660 (S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP)
+#define DB_MODE_666 (S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH | S_IWOTH)
+#define DB_MODE_700 (S_IRUSR | S_IWUSR | S_IXUSR)
 
 /*
  * We group certain seek/write calls into a single function so that we
  * can use pread(2)/pwrite(2) where they're available.
  */
-#define	DB_IO_READ	1
-#define	DB_IO_WRITE	2
+#define DB_IO_READ 1
+#define DB_IO_WRITE 2
 
 /*
  * Make a last "panic" check.  Imagine a thread of control running in Berkeley
@@ -117,68 +120,67 @@ extern "C" {
  * in __env_alloc_init for a shared environment, or DB_PAGE_NOTFOUND on the first
  * DB->open for a private one -- defect P8, present verbatim since Oracle 5.1.29.
  */
-#define	LAST_PANIC_CHECK_BEFORE_IO(env)					\
-	PANIC_CHECK(env);                                               \
-	if (env != NULL &&						\
-	    F_ISSET((env)->dbenv, DB_ENV_NOIO))				\
-	    return (0)							\
-									\
-/* DB filehandle. */
+#define LAST_PANIC_CHECK_BEFORE_IO(env)                                                            \
+    PANIC_CHECK(env);                                                                              \
+    if (env != NULL && F_ISSET((env)->dbenv, DB_ENV_NOIO))                                         \
+    return (0)                                                                                     \
+                                                                                                   \
+        /* DB filehandle. */
 struct __fh_t {
-	/*
+    /*
 	 * Linked list of DB_FH's, linked from the DB_ENV, used to keep track
 	 * of all open file handles for resource cleanup.
 	 */
-	 TAILQ_ENTRY(__fh_t) q;
+    TAILQ_ENTRY(__fh_t) q;
 
-	/*
+    /*
 	 * The file-handle mutex is only used to protect the handle/fd
 	 * across seek and read/write pairs, it does not protect the
 	 * the reference count, or any other fields in the structure.
 	 */
-	db_mutex_t mtx_fh;		/* Mutex to lock. */
+    db_mutex_t mtx_fh; /* Mutex to lock. */
 
-	int	ref;			/* Reference count. */
+    int ref; /* Reference count. */
 
 #if defined(DB_WIN32)
-	HANDLE	handle;			/* Windows/32 file handle. */
-	HANDLE	trunc_handle;		/* Handle for truncate calls. */
+    HANDLE handle;       /* Windows/32 file handle. */
+    HANDLE trunc_handle; /* Handle for truncate calls. */
 #endif
-	int	fd;			/* POSIX file descriptor. */
+    int fd; /* POSIX file descriptor. */
 
-	char	*name;			/* File name at open. */
+    char *name; /* File name at open. */
 
-	/*
+    /*
 	 * Last seek statistics, used for zero-filling on filesystems
 	 * that don't support it directly.
 	 */
-	db_pgno_t pgno;
-	uint32_t pgsize;
-	off_t offset;
+    db_pgno_t pgno;
+    uint32_t pgsize;
+    off_t offset;
 
 #ifdef HAVE_STATISTICS
-	uint32_t seek_count;		/* I/O statistics */
-	uint32_t read_count;
-	uint32_t write_count;
+    uint32_t seek_count; /* I/O statistics */
+    uint32_t read_count;
+    uint32_t write_count;
 #endif
 
-#define	DB_FH_ENVLINK	0x01		/* We're linked on the DB_ENV. */
-#define	DB_FH_NOSYNC	0x02		/* Handle doesn't need to be sync'd. */
-#define	DB_FH_OPENED	0x04		/* Handle is valid. */
-#define	DB_FH_UNLINK	0x08		/* Unlink on close */
-#define	DB_FH_REGION	0x10		/* Opened to contain a region */
-	u_int8_t flags;
+#define DB_FH_ENVLINK 0x01 /* We're linked on the DB_ENV. */
+#define DB_FH_NOSYNC 0x02  /* Handle doesn't need to be sync'd. */
+#define DB_FH_OPENED 0x04  /* Handle is valid. */
+#define DB_FH_UNLINK 0x08  /* Unlink on close */
+#define DB_FH_REGION 0x10  /* Opened to contain a region */
+    u_int8_t flags;
 };
 
 /* Standard buffer size for ctime/ctime_r function calls. */
-#define	CTIME_BUFLEN	26
+#define CTIME_BUFLEN 26
 
 /*
  * Some historical ports needed to cast away const when passing variables to
  * system calls like stat, read and write.  On supported platforms these are
  * no-ops, retained so call sites need not change.
  */
-#define	CHAR_STAR_CAST
+#define CHAR_STAR_CAST
 #define VOID_STAR_CAST
 
 #if defined(__cplusplus)

@@ -12,7 +12,7 @@
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
 
-static int __memp_trickle (ENV *, int, int *);
+static int __memp_trickle(ENV *, int, int *);
 
 /*
  * __memp_trickle_pp --
@@ -20,54 +20,52 @@ static int __memp_trickle (ENV *, int, int *);
  *
  * PUBLIC: int __memp_trickle_pp (DB_ENV *, int, int *);
  */
-int
-__memp_trickle_pp(dbenv, pct, nwrotep)
-	DB_ENV *dbenv;
-	int pct, *nwrotep;
+int __memp_trickle_pp(dbenv, pct, nwrotep)
+DB_ENV *dbenv;
+int pct, *nwrotep;
 {
-	DB_THREAD_INFO *ip;
-	ENV *env;
-	int ret;
+    DB_THREAD_INFO *ip;
+    ENV *env;
+    int ret;
 
-	env = dbenv->env;
+    env = dbenv->env;
 
-	ENV_REQUIRES_CONFIG(env,
-	    env->mp_handle, "memp_trickle", DB_INIT_MPOOL);
+    ENV_REQUIRES_CONFIG(env, env->mp_handle, "memp_trickle", DB_INIT_MPOOL);
 
-	ENV_ENTER(env, ip);
-	REPLICATION_WRAP(env, (__memp_trickle(env, pct, nwrotep)), 0, ret);
-	ENV_LEAVE(env, ip);
-	return (ret);
+    ENV_ENTER(env, ip);
+    REPLICATION_WRAP(env, (__memp_trickle(env, pct, nwrotep)), 0, ret);
+    ENV_LEAVE(env, ip);
+    return (ret);
 }
 
 /*
  * __memp_trickle --
  *	ENV->memp_trickle.
  */
-static int
-__memp_trickle(env, pct, nwrotep)
-	ENV *env;
-	int pct, *nwrotep;
+static int __memp_trickle(env, pct, nwrotep)
+ENV *env;
+int pct, *nwrotep;
 {
-	DB_MPOOL *dbmp;
-	MPOOL *c_mp, *mp;
-	uint32_t clean, dirty, i, need_clean, total, dtmp, wrote;
-	int ret;
+    DB_MPOOL *dbmp;
+    MPOOL *c_mp, *mp;
+    uint32_t clean, dirty, i, need_clean, total, dtmp, wrote;
+    int ret;
 
-	dbmp = env->mp_handle;
-	mp = dbmp->reginfo[0].primary;
+    dbmp = env->mp_handle;
+    mp = dbmp->reginfo[0].primary;
 
-	if (nwrotep != NULL)
-		*nwrotep = 0;
+    if (nwrotep != NULL)
+        *nwrotep = 0;
 
-	if (pct < 1 || pct > 100) {
-		__db_errx(env, DB_STR_A("3007",
-	    "DB_ENV->memp_trickle: %d: percent must be between 1 and 100",
-		    "%d"), pct);
-		return (EINVAL);
-	}
+    if (pct < 1 || pct > 100) {
+        __db_errx(
+            env,
+            DB_STR_A("3007", "DB_ENV->memp_trickle: %d: percent must be between 1 and 100", "%d"),
+            pct);
+        return (EINVAL);
+    }
 
-	/*
+    /*
 	 * Loop through the caches counting total/dirty buffers.
 	 *
 	 * XXX
@@ -76,37 +74,37 @@ __memp_trickle(env, pct, nwrotep)
 	 * than one page size, as a free 512B buffer may not be equivalent to
 	 * having a free 8KB buffer.
 	 */
-	for (ret = 0, i = dirty = total = 0; i < mp->nreg; ++i) {
-		c_mp = dbmp->reginfo[i].primary;
-		total += c_mp->pages;
-		__memp_stat_hash(&dbmp->reginfo[i], c_mp, &dtmp);
-		dirty += dtmp;
-	}
+    for (ret = 0, i = dirty = total = 0; i < mp->nreg; ++i) {
+        c_mp = dbmp->reginfo[i].primary;
+        total += c_mp->pages;
+        __memp_stat_hash(&dbmp->reginfo[i], c_mp, &dtmp);
+        dirty += dtmp;
+    }
 
-	/*
+    /*
 	 * If there are sufficient clean buffers, no buffers or no dirty
 	 * buffers, we're done.
 	 */
-	if (total == 0 || dirty == 0)
-		return (0);
+    if (total == 0 || dirty == 0)
+        return (0);
 
-	/*
+    /*
 	 * The total number of pages is an exact number, but the dirty page
 	 * count can change while we're walking the hash buckets, and it's
 	 * even possible the dirty page count ends up larger than the total
 	 * number of pages.
 	 */
-	clean = total > dirty ? total - dirty : 0;
-	need_clean = (total * (u_int)pct) / 100;
-	if (clean >= need_clean)
-		return (0);
+    clean = total > dirty ? total - dirty : 0;
+    need_clean = (total * (u_int)pct) / 100;
+    if (clean >= need_clean)
+        return (0);
 
-	need_clean -= clean;
-	ret = __memp_sync_int(env, NULL,
-	    need_clean, DB_SYNC_TRICKLE | DB_SYNC_INTERRUPT_OK, &wrote, NULL);
-	STAT((mp->stat.st_page_trickle += wrote));
-	if (nwrotep != NULL)
-		*nwrotep = (int)wrote;
+    need_clean -= clean;
+    ret = __memp_sync_int(env, NULL, need_clean, DB_SYNC_TRICKLE | DB_SYNC_INTERRUPT_OK, &wrote,
+                          NULL);
+    STAT((mp->stat.st_page_trickle += wrote));
+    if (nwrotep != NULL)
+        *nwrotep = (int)wrote;
 
-	return (ret);
+    return (ret);
 }

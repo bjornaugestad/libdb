@@ -36,11 +36,11 @@
  * multi-threaded sweep needs it, make fi_count atomic and key the arm
  * per-thread.
  */
-static long fi_count = 0;	/* allocations seen since last reset/arm */
-static long fi_fail_at = 0;	/* fail this allocation number; 0 = disarmed */
-static int  fi_fired = 0;	/* the armed failure has fired this run */
-static int  fi_env_checked = 0;	/* DB_FI_FAIL_AT consulted yet? */
-static int  fi_verbose = 0;	/* DB_FI_VERBOSE: trace fired failures */
+static long fi_count = 0;      /* allocations seen since last reset/arm */
+static long fi_fail_at = 0;    /* fail this allocation number; 0 = disarmed */
+static int fi_fired = 0;       /* the armed failure has fired this run */
+static int fi_env_checked = 0; /* DB_FI_FAIL_AT consulted yet? */
+static int fi_verbose = 0;     /* DB_FI_VERBOSE: trace fired failures */
 
 /*
  * fi_check_env --
@@ -48,73 +48,62 @@ static int  fi_verbose = 0;	/* DB_FI_VERBOSE: trace fired failures */
  *	so setting the env var before running any libdb code arms the
  *	sweep without an API call.  An explicit __db_fi_arm() overrides it.
  */
-static void
-fi_check_env()
+static void fi_check_env()
 {
-	char *p;
+    char *p;
 
-	fi_env_checked = 1;
-	if ((p = getenv("DB_FI_VERBOSE")) != NULL && atoi(p) != 0)
-		fi_verbose = 1;
-	if (fi_fail_at == 0 &&
-	    (p = getenv("DB_FI_FAIL_AT")) != NULL) {
-		long k = atol(p);
-		if (k > 0)
-			fi_fail_at = k;
-	}
+    fi_env_checked = 1;
+    if ((p = getenv("DB_FI_VERBOSE")) != NULL && atoi(p) != 0)
+        fi_verbose = 1;
+    if (fi_fail_at == 0 && (p = getenv("DB_FI_FAIL_AT")) != NULL) {
+        long k = atol(p);
+        if (k > 0)
+            fi_fail_at = k;
+    }
 }
 
-int
-__db_fi_fail()
+int __db_fi_fail()
 {
-	if (!fi_env_checked)
-		fi_check_env();
+    if (!fi_env_checked)
+        fi_check_env();
 
-	++fi_count;
+    ++fi_count;
 
-	if (fi_fail_at != 0 && !fi_fired && fi_count == fi_fail_at) {
-		fi_fired = 1;
-		if (fi_verbose)
-			fprintf(stderr,
-			    "fi: injecting OOM at allocation #%ld\n",
-			    fi_count);
-		return (1);
-	}
-	return (0);
+    if (fi_fail_at != 0 && !fi_fired && fi_count == fi_fail_at) {
+        fi_fired = 1;
+        if (fi_verbose)
+            fprintf(stderr, "fi: injecting OOM at allocation #%ld\n", fi_count);
+        return (1);
+    }
+    return (0);
 }
 
-void
-__db_fi_arm(k)
-	long k;
+void __db_fi_arm(k) long k;
 {
-	fi_env_checked = 1;	/* explicit arm overrides the env var */
-	fi_count = 0;
-	fi_fired = 0;
-	fi_fail_at = k > 0 ? k : 0;
+    fi_env_checked = 1; /* explicit arm overrides the env var */
+    fi_count = 0;
+    fi_fired = 0;
+    fi_fail_at = k > 0 ? k : 0;
 }
 
-void
-__db_fi_disarm()
+void __db_fi_disarm()
 {
-	fi_fail_at = 0;
-	fi_fired = 0;
+    fi_fail_at = 0;
+    fi_fired = 0;
 }
 
-void
-__db_fi_reset()
+void __db_fi_reset()
 {
-	fi_count = 0;
-	fi_fired = 0;
+    fi_count = 0;
+    fi_fired = 0;
 }
 
-long
-__db_fi_count()
+long __db_fi_count()
 {
-	return (fi_count);
+    return (fi_count);
 }
 
-int
-__db_fi_fired()
+int __db_fi_fired()
 {
-	return (fi_fired);
+    return (fi_fired);
 }

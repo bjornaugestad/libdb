@@ -32,35 +32,33 @@
  * The two servers are largely identical, #ifdef the source code.
  */
 #ifdef SERVER1
-#define	TXN_FUNC		TestTxn1
-#define	TXN_STRING		"TestTxn1"
+#define TXN_FUNC TestTxn1
+#define TXN_STRING "TestTxn1"
 #endif
 #ifdef SERVER2
-#define	TXN_FUNC		TestTxn2
-#define	TXN_STRING		"TestTxn2"
+#define TXN_FUNC TestTxn2
+#define TXN_STRING "TestTxn2"
 #endif
 void TXN_FUNC(TPSVCINFO *);
 
-#define	HOME	"../data"
-#define NUMDB	2
+#define HOME "../data"
+#define NUMDB 2
 
-char *progname;					/* Server run-time name. */
+char *progname; /* Server run-time name. */
 
 /*
  * Called when each server is started.  It creates and opens a database.
  */
-int
-tpsvrinit(int argc, char* argv[])
+int tpsvrinit(int argc, char *argv[])
 {
-	progname = argv[0];
-	return (init_xa_server(NUMDB, progname, 0));
+    progname = argv[0];
+    return (init_xa_server(NUMDB, progname, 0));
 }
 
 /* Called when the servers are shutdown.  This closes the database. */
-void
-tpsvrdone()
+void tpsvrdone()
 {
-	close_xa_server(NUMDB, progname);
+    close_xa_server(NUMDB, progname);
 }
 
 /* 
@@ -70,58 +68,55 @@ tpsvrdone()
  * returns, in order to force a timeout and to make sure that the data
  * is rolled back in both databases. 
  */
-void
-TXN_FUNC(TPSVCINFO *msg)
+void TXN_FUNC(TPSVCINFO *msg)
 {
-	DBT data;
-	DBT key;
-	int ret, val, i;
-	DB *db;
-	const char *name;
+    DBT data;
+    DBT key;
+    int ret, val, i;
+    DB *db;
+    const char *name;
 #ifdef SERVER1
-	i = 0;
+    i = 0;
 #else
-	i = 1;
+    i = 1;
 #endif
 
-	db = dbs[i];
-	name = db_names[i];
+    db = dbs[i];
+    name = db_names[i];
 
-        val = 1;
+    val = 1;
 
-	memset(&key, 0, sizeof(key));
-	key.data = &val;
-	key.size = sizeof(val);
-	memset(&data, 0, sizeof(data));
-	data.data = &val;
-	data.size = sizeof(val);
+    memset(&key, 0, sizeof(key));
+    key.data = &val;
+    key.size = sizeof(val);
+    memset(&data, 0, sizeof(data));
+    data.data = &val;
+    data.size = sizeof(val);
 
-	if (verbose) {
-		printf("put: key in %s: %i\n", val, db_names[0]);
-		printf("put: data in %s: %i\n", val, db_names[0]);
-	}
-	if ((ret = db->put(db, NULL, &key, &data, 0)) != 0) {
-		if (ret == DB_LOCK_DEADLOCK)
-			goto abort;
-		fprintf(stderr, "%s: %s: %s->put: %s\n",
-		    progname, TXN_STRING, name, 
-		    db_strerror(ret));
-		goto err;
-	}
+    if (verbose) {
+        printf("put: key in %s: %i\n", val, db_names[0]);
+        printf("put: data in %s: %i\n", val, db_names[0]);
+    }
+    if ((ret = db->put(db, NULL, &key, &data, 0)) != 0) {
+        if (ret == DB_LOCK_DEADLOCK)
+            goto abort;
+        fprintf(stderr, "%s: %s: %s->put: %s\n", progname, TXN_STRING, name, db_strerror(ret));
+        goto err;
+    }
 
-        /* Sleep for 30 seconds to force a timeout error. */
+    /* Sleep for 30 seconds to force a timeout error. */
 #ifdef SERVER2
-        sleep(30);
+    sleep(30);
 #endif
 
-	tpreturn(TPSUCCESS, 0L, 0, 0L, 0);
-        if (0) {
-abort:		if (verbose)
-			printf("%s: %s: abort\n", progname, TXN_STRING);
-		tpreturn(TPSUCCESS, 1L, 0, 0L, 0);
-	}
-	return;
+    tpreturn(TPSUCCESS, 0L, 0, 0L, 0);
+    if (0) {
+abort:
+        if (verbose)
+            printf("%s: %s: abort\n", progname, TXN_STRING);
+        tpreturn(TPSUCCESS, 1L, 0, 0L, 0);
+    }
+    return;
 err:
-	tpreturn(TPFAIL, 0L, 0, 0L, 0);
+    tpreturn(TPFAIL, 0L, 0, 0L, 0);
 }
-

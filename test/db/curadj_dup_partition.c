@@ -71,133 +71,128 @@
 
 #include "db.h"
 
-#define	NDUPS	2000
+#define NDUPS 2000
 
-static int
-fail(const char *what, int ret)
+static int fail(const char *what, int ret)
 {
-	fprintf(stderr, "FAIL curadj_dup_partition: %s: %s\n",
-	    what, db_strerror(ret));
-	return (1);
+    fprintf(stderr, "FAIL curadj_dup_partition: %s: %s\n", what, db_strerror(ret));
+    return (1);
 }
 
-int
-main(int argc, char *argv[])
+int main(int argc, char *argv[])
 {
-	DB *db;
-	DBC *parked, *other;
-	DBT key, data;
-	DB_ENV *env;
-	int i, ret;
-	char vbuf[64];
-	uint32_t nreach;
-	const char *dir;
+    DB *db;
+    DBC *parked, *other;
+    DBT key, data;
+    DB_ENV *env;
+    int i, ret;
+    char vbuf[64];
+    uint32_t nreach;
+    const char *dir;
 
-	dir = argc > 1 ? argv[1] : "CURADJ_DUP_TESTDIR";
+    dir = argc > 1 ? argv[1] : "CURADJ_DUP_TESTDIR";
 
-	if ((ret = db_env_create(&env, 0)) != 0)
-		return (fail("db_env_create", ret));
-	if ((ret = env->open(env, dir,
-	    DB_CREATE | DB_INIT_MPOOL | DB_THREAD, 0644)) != 0)
-		return (fail("env->open", ret));
+    if ((ret = db_env_create(&env, 0)) != 0)
+        return (fail("db_env_create", ret));
+    if ((ret = env->open(env, dir, DB_CREATE | DB_INIT_MPOOL | DB_THREAD, 0644)) != 0)
+        return (fail("env->open", ret));
 
-	if ((ret = db_create(&db, env, 0)) != 0)
-		return (fail("db_create", ret));
-	if ((ret = db->set_flags(db, DB_DUP)) != 0)
-		return (fail("set_flags(DB_DUP)", ret));
-	/* Small pages so the dup set crosses the 25%-of-page conversion bar. */
-	if ((ret = db->set_pagesize(db, 512)) != 0)
-		return (fail("set_pagesize", ret));
-	/*
+    if ((ret = db_create(&db, env, 0)) != 0)
+        return (fail("db_create", ret));
+    if ((ret = db->set_flags(db, DB_DUP)) != 0)
+        return (fail("set_flags(DB_DUP)", ret));
+    /* Small pages so the dup set crosses the 25%-of-page conversion bar. */
+    if ((ret = db->set_pagesize(db, 512)) != 0)
+        return (fail("set_pagesize", ret));
+    /*
 	 * DB_THREAD is the point of this test: it is what allocates dbp->mutex
 	 * and every cq_parts[].mutex.  Without it the mutexes are
 	 * MUTEX_INVALID, CQ_LOCK is a no-op, and the bug cannot reproduce.
 	 */
-	if ((ret = db->open(db, NULL, "curadj_dup.db", NULL, DB_BTREE,
-	    DB_CREATE | DB_THREAD, 0644)) != 0)
-		return (fail("db->open", ret));
+    if ((ret = db->open(db, NULL, "curadj_dup.db", NULL, DB_BTREE, DB_CREATE | DB_THREAD, 0644)) !=
+        0)
+        return (fail("db->open", ret));
 
-	memset(&key, 0, sizeof(key));
-	memset(&data, 0, sizeof(data));
-	key.data = (void *)"K";
-	key.size = 1;
+    memset(&key, 0, sizeof(key));
+    memset(&data, 0, sizeof(data));
+    key.data = (void *)"K";
+    key.size = 1;
 
-	/* Seed one duplicate, so a cursor has something to park on. */
-	memset(vbuf, 0, sizeof(vbuf));
-	(void)snprintf(vbuf, sizeof(vbuf), "d%05d", 0);
-	data.data = vbuf;
-	data.size = 8;
-	if ((ret = db->put(db, NULL, &key, &data, 0)) != 0)
-		return (fail("put(seed)", ret));
+    /* Seed one duplicate, so a cursor has something to park on. */
+    memset(vbuf, 0, sizeof(vbuf));
+    (void)snprintf(vbuf, sizeof(vbuf), "d%05d", 0);
+    data.data = vbuf;
+    data.size = 8;
+    if ((ret = db->put(db, NULL, &key, &data, 0)) != 0)
+        return (fail("put(seed)", ret));
 
-	/*
+    /*
 	 * Park a cursor exactly on (K, first duplicate).  This is the cursor
 	 * __bam_ca_dup_func must find, give an off-page-dup cursor to, and
 	 * rescan for.
 	 */
-	if ((ret = db->cursor(db, NULL, &parked, 0)) != 0)
-		return (fail("db->cursor(parked)", ret));
-	if ((ret = parked->get(parked, &key, &data, DB_SET)) != 0)
-		return (fail("parked DB_SET", ret));
+    if ((ret = db->cursor(db, NULL, &parked, 0)) != 0)
+        return (fail("db->cursor(parked)", ret));
+    if ((ret = parked->get(parked, &key, &data, DB_SET)) != 0)
+        return (fail("parked DB_SET", ret));
 
-	/* A second live cursor, so the active queue is not a single element. */
-	if ((ret = db->cursor(db, NULL, &other, 0)) != 0)
-		return (fail("db->cursor(other)", ret));
-	if ((ret = other->get(other, &key, &data, DB_SET)) != 0)
-		return (fail("other DB_SET", ret));
+    /* A second live cursor, so the active queue is not a single element. */
+    if ((ret = db->cursor(db, NULL, &other, 0)) != 0)
+        return (fail("db->cursor(other)", ret));
+    if ((ret = other->get(other, &key, &data, DB_SET)) != 0)
+        return (fail("other DB_SET", ret));
 
-	/*
+    /*
 	 * Pile on duplicates until the on-page set is converted to an off-page
 	 * duplicate tree.  That conversion is __bam_dup_convert, which calls
 	 * __bam_ca_dup -> __db_walk_cursors -> __bam_ca_dup_func.  Against the
 	 * defect this loop never returns.
 	 */
-	for (i = 1; i < NDUPS; i++) {
-		(void)snprintf(vbuf, sizeof(vbuf), "d%05d", i);
-		data.data = vbuf;
-		data.size = 8;
-		if ((ret = db->put(db, NULL, &key, &data, 0)) != 0)
-			return (fail("put(dup)", ret));
-	}
+    for (i = 1; i < NDUPS; i++) {
+        (void)snprintf(vbuf, sizeof(vbuf), "d%05d", i);
+        data.data = vbuf;
+        data.size = 8;
+        if ((ret = db->put(db, NULL, &key, &data, 0)) != 0)
+            return (fail("put(dup)", ret));
+    }
 
-	/*
+    /*
 	 * The adjustment must have kept the parked cursor on the same logical
 	 * record.  A silently mis-adjusted cursor does not crash; it reads the
 	 * wrong row, so check the key explicitly.
 	 */
-	memset(&key, 0, sizeof(key));
-	memset(&data, 0, sizeof(data));
-	if ((ret = parked->get(parked, &key, &data, DB_CURRENT)) != 0 &&
-	    ret != DB_KEYEMPTY)
-		return (fail("parked DB_CURRENT after conversion", ret));
-	if (ret == 0 && (key.size != 1 || memcmp(key.data, "K", 1) != 0)) {
-		fprintf(stderr, "FAIL curadj_dup_partition: parked cursor left "
-		    "its key after the off-page dup conversion\n");
-		return (1);
-	}
+    memset(&key, 0, sizeof(key));
+    memset(&data, 0, sizeof(data));
+    if ((ret = parked->get(parked, &key, &data, DB_CURRENT)) != 0 && ret != DB_KEYEMPTY)
+        return (fail("parked DB_CURRENT after conversion", ret));
+    if (ret == 0 && (key.size != 1 || memcmp(key.data, "K", 1) != 0)) {
+        fprintf(stderr, "FAIL curadj_dup_partition: parked cursor left "
+                        "its key after the off-page dup conversion\n");
+        return (1);
+    }
 
-	/* It must also still be able to walk the whole duplicate set. */
-	for (nreach = 1;
-	    parked->get(parked, &key, &data, DB_NEXT_DUP) == 0; nreach++)
-		;
-	if (nreach != NDUPS) {
-		fprintf(stderr, "FAIL curadj_dup_partition: parked cursor "
-		    "reached %lu of %d duplicates\n",
-		    (unsigned long)nreach, NDUPS);
-		return (1);
-	}
+    /* It must also still be able to walk the whole duplicate set. */
+    for (nreach = 1; parked->get(parked, &key, &data, DB_NEXT_DUP) == 0; nreach++)
+        ;
+    if (nreach != NDUPS) {
+        fprintf(stderr,
+                "FAIL curadj_dup_partition: parked cursor "
+                "reached %lu of %d duplicates\n",
+                (unsigned long)nreach, NDUPS);
+        return (1);
+    }
 
-	if ((ret = other->close(other)) != 0)
-		return (fail("other->close", ret));
-	if ((ret = parked->close(parked)) != 0)
-		return (fail("parked->close", ret));
-	if ((ret = db->close(db, 0)) != 0)
-		return (fail("db->close", ret));
-	if ((ret = env->close(env, 0)) != 0)
-		return (fail("env->close", ret));
+    if ((ret = other->close(other)) != 0)
+        return (fail("other->close", ret));
+    if ((ret = parked->close(parked)) != 0)
+        return (fail("parked->close", ret));
+    if ((ret = db->close(db, 0)) != 0)
+        return (fail("db->close", ret));
+    if ((ret = env->close(env, 0)) != 0)
+        return (fail("env->close", ret));
 
-	printf("PASS curadj_dup_partition: off-page dup conversion adjusted a "
-	    "parked cursor on a DB_THREAD handle (%lu dups reachable)\n",
-	    (unsigned long)nreach);
-	return (0);
+    printf("PASS curadj_dup_partition: off-page dup conversion adjusted a "
+           "parked cursor on a DB_THREAD handle (%lu dups reachable)\n",
+           (unsigned long)nreach);
+    return (0);
 }

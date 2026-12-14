@@ -56,42 +56,42 @@
  * PUBLIC: int __db_vrfy_overflow __P((DB *, VRFY_DBINFO *, PAGE *, db_pgno_t,
  * PUBLIC:     uint32_t));
  */
-int
-__db_vrfy_overflow(dbp, vdp, h, pgno, flags)
-	DB *dbp;
-	VRFY_DBINFO *vdp;
-	PAGE *h;
-	db_pgno_t pgno;
-	uint32_t flags;
+int __db_vrfy_overflow(dbp, vdp, h, pgno, flags)
+DB *dbp;
+VRFY_DBINFO *vdp;
+PAGE *h;
+db_pgno_t pgno;
+uint32_t flags;
 {
-	VRFY_PAGEINFO *pip;
-	int isbad, ret, t_ret;
+    VRFY_PAGEINFO *pip;
+    int isbad, ret, t_ret;
 
-	isbad = 0;
-	if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-		return (ret);
+    isbad = 0;
+    if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
+        return (ret);
 
-	if ((ret = __db_vrfy_datapage(dbp, vdp, h, pgno, flags)) != 0) {
-		if (ret == DB_VERIFY_BAD)
-			isbad = 1;
-		else
-			goto err;
-	}
+    if ((ret = __db_vrfy_datapage(dbp, vdp, h, pgno, flags)) != 0) {
+        if (ret == DB_VERIFY_BAD)
+            isbad = 1;
+        else
+            goto err;
+    }
 
-	pip->refcount = OV_REF(h);
-	if (pip->refcount < 1) {
-		EPRINT((dbp->env, DB_STR_A("0676",
-		    "Page %lu: overflow page has zero reference count", "%lu"),
-		    (u_long)pgno));
-		isbad = 1;
-	}
+    pip->refcount = OV_REF(h);
+    if (pip->refcount < 1) {
+        EPRINT((dbp->env,
+                DB_STR_A("0676", "Page %lu: overflow page has zero reference count", "%lu"),
+                (u_long)pgno));
+        isbad = 1;
+    }
 
-	/* Just store for now. */
-	pip->olen = HOFFSET(h);
+    /* Just store for now. */
+    pip->olen = HOFFSET(h);
 
-err:	if ((t_ret = __db_vrfy_putpageinfo(dbp->env, vdp, pip)) != 0)
-		ret = t_ret;
-	return ((ret == 0 && isbad == 1) ? DB_VERIFY_BAD : ret);
+err:
+    if ((t_ret = __db_vrfy_putpageinfo(dbp->env, vdp, pip)) != 0)
+        ret = t_ret;
+    return ((ret == 0 && isbad == 1) ? DB_VERIFY_BAD : ret);
 }
 
 /*
@@ -102,58 +102,57 @@ err:	if ((t_ret = __db_vrfy_putpageinfo(dbp->env, vdp, pip)) != 0)
  * PUBLIC: int __db_vrfy_ovfl_structure
  * PUBLIC:     (DB *, VRFY_DBINFO *, db_pgno_t, uint32_t, uint32_t);
  */
-int
-__db_vrfy_ovfl_structure(dbp, vdp, pgno, tlen, flags)
-	DB *dbp;
-	VRFY_DBINFO *vdp;
-	db_pgno_t pgno;
-	uint32_t tlen;
-	uint32_t flags;
+int __db_vrfy_ovfl_structure(dbp, vdp, pgno, tlen, flags)
+DB *dbp;
+VRFY_DBINFO *vdp;
+db_pgno_t pgno;
+uint32_t tlen;
+uint32_t flags;
 {
-	DB *pgset;
-	ENV *env;
-	VRFY_PAGEINFO *pip;
-	db_pgno_t next, prev;
-	int isbad, ret, seen_cnt, t_ret;
-	uint32_t refcount;
+    DB *pgset;
+    ENV *env;
+    VRFY_PAGEINFO *pip;
+    db_pgno_t next, prev;
+    int isbad, ret, seen_cnt, t_ret;
+    uint32_t refcount;
 
-	env = dbp->env;
-	pgset = vdp->pgset;
-	DB_ASSERT(env, pgset != NULL);
-	isbad = 0;
+    env = dbp->env;
+    pgset = vdp->pgset;
+    DB_ASSERT(env, pgset != NULL);
+    isbad = 0;
 
-	/* This shouldn't happen, but just to be sure. */
-	if (!IS_VALID_PGNO(pgno))
-		return (DB_VERIFY_BAD);
+    /* This shouldn't happen, but just to be sure. */
+    if (!IS_VALID_PGNO(pgno))
+        return (DB_VERIFY_BAD);
 
-	/*
+    /*
 	 * Check the first prev_pgno;  it ought to be PGNO_INVALID,
 	 * since there's no prev page.
 	 */
-	if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-		return (ret);
+    if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
+        return (ret);
 
-	/* The refcount is stored on the first overflow page. */
-	refcount = pip->refcount;
+    /* The refcount is stored on the first overflow page. */
+    refcount = pip->refcount;
 
-	if (pip->type != P_OVERFLOW) {
-		EPRINT((env, DB_STR_A("0677",
-		    "Page %lu: overflow page of invalid type %lu", "%lu %lu"),
-		    (u_long)pgno, (u_long)pip->type));
-		ret = DB_VERIFY_BAD;
-		goto err;		/* Unsafe to continue. */
-	}
+    if (pip->type != P_OVERFLOW) {
+        EPRINT((env, DB_STR_A("0677", "Page %lu: overflow page of invalid type %lu", "%lu %lu"),
+                (u_long)pgno, (u_long)pip->type));
+        ret = DB_VERIFY_BAD;
+        goto err; /* Unsafe to continue. */
+    }
 
-	prev = pip->prev_pgno;
-	if (prev != PGNO_INVALID) {
-		EPRINT((env, DB_STR_A("0678",
-	    "Page %lu: first page in overflow chain has a prev_pgno %lu",
-		    "%lu %lu"), (u_long)pgno, (u_long)prev));
-		isbad = 1;
-	}
+    prev = pip->prev_pgno;
+    if (prev != PGNO_INVALID) {
+        EPRINT((env,
+                DB_STR_A("0678", "Page %lu: first page in overflow chain has a prev_pgno %lu",
+                         "%lu %lu"),
+                (u_long)pgno, (u_long)prev));
+        isbad = 1;
+    }
 
-	for (;;) {
-		/*
+    for (;;) {
+        /*
 		 * We may have seen this page elsewhere, if the overflow entry
 		 * has been promoted to an internal page;  we just want to
 		 * make sure that each overflow page is seen exactly as many
@@ -162,21 +161,20 @@ __db_vrfy_ovfl_structure(dbp, vdp, pgno, tlen, flags)
 		 * Note that this code also serves to keep us from looping
 		 * infinitely if there's a cycle in an overflow chain.
 		 */
-		if ((ret = __db_vrfy_pgset_get(pgset,
-		    vdp->thread_info, vdp->txn, pgno, &seen_cnt)) != 0)
-			goto err;
-		if ((uint32_t)seen_cnt > refcount) {
-			EPRINT((env, DB_STR_A("0679",
-		"Page %lu: encountered too many times in overflow traversal",
-			    "%lu"), (u_long)pgno));
-			ret = DB_VERIFY_BAD;
-			goto err;
-		}
-		if ((ret = __db_vrfy_pgset_inc(
-		    pgset, vdp->thread_info, vdp->txn, pgno)) != 0)
-			goto err;
+        if ((ret = __db_vrfy_pgset_get(pgset, vdp->thread_info, vdp->txn, pgno, &seen_cnt)) != 0)
+            goto err;
+        if ((uint32_t)seen_cnt > refcount) {
+            EPRINT((env,
+                    DB_STR_A("0679", "Page %lu: encountered too many times in overflow traversal",
+                             "%lu"),
+                    (u_long)pgno));
+            ret = DB_VERIFY_BAD;
+            goto err;
+        }
+        if ((ret = __db_vrfy_pgset_inc(pgset, vdp->thread_info, vdp->txn, pgno)) != 0)
+            goto err;
 
-		/*
+        /*
 		 * Each overflow page can be referenced multiple times,
 		 * because it's possible for overflow Btree keys to get
 		 * promoted to internal pages.  We want to make sure that
@@ -200,18 +198,20 @@ __db_vrfy_ovfl_structure(dbp, vdp, pgno, tlen, flags)
 		 * overflow chains used as Btree duplicate keys may be
 		 * referenced multiply from a single Btree leaf page.
 		 */
-		if (LF_ISSET(DB_ST_OVFL_LEAF)) {
-			if (F_ISSET(pip, VRFY_OVFL_LEAFSEEN)) {
-				EPRINT((env, DB_STR_A("0680",
-		"Page %lu: overflow page linked twice from leaf or data page",
-				    "%lu"), (u_long)pgno));
-				ret = DB_VERIFY_BAD;
-				goto err;
-			}
-			F_SET(pip, VRFY_OVFL_LEAFSEEN);
-		}
+        if (LF_ISSET(DB_ST_OVFL_LEAF)) {
+            if (F_ISSET(pip, VRFY_OVFL_LEAFSEEN)) {
+                EPRINT(
+                    (env,
+                     DB_STR_A("0680", "Page %lu: overflow page linked twice from leaf or data page",
+                              "%lu"),
+                     (u_long)pgno));
+                ret = DB_VERIFY_BAD;
+                goto err;
+            }
+            F_SET(pip, VRFY_OVFL_LEAFSEEN);
+        }
 
-		/*
+        /*
 		 * We want to verify each overflow chain only once, and
 		 * although no chain should be linked more than once from a
 		 * leaf page, we can't guarantee that it'll be linked that
@@ -221,67 +221,65 @@ __db_vrfy_ovfl_structure(dbp, vdp, pgno, tlen, flags)
 		 * seen_cnt is the number of times we'd encountered this page
 		 * before calling this function.
 		 */
-		if (seen_cnt == 0) {
-			/*
+        if (seen_cnt == 0) {
+            /*
 			 * Keep a running tab on how much of the item we've
 			 * seen.
 			 */
-			tlen -= pip->olen;
+            tlen -= pip->olen;
 
-			/* Send the application feedback about our progress. */
-			if (!LF_ISSET(DB_SALVAGE))
-				__db_vrfy_struct_feedback(dbp, vdp);
-		} else
-			goto done;
+            /* Send the application feedback about our progress. */
+            if (!LF_ISSET(DB_SALVAGE))
+                __db_vrfy_struct_feedback(dbp, vdp);
+        } else
+            goto done;
 
-		next = pip->next_pgno;
+        next = pip->next_pgno;
 
-		/* Are we there yet? */
-		if (next == PGNO_INVALID)
-			break;
+        /* Are we there yet? */
+        if (next == PGNO_INVALID)
+            break;
 
-		/*
+        /*
 		 * We've already checked this when we saved it, but just
 		 * to be sure...
 		 */
-		if (!IS_VALID_PGNO(next)) {
-			EPRINT((env, DB_STR_A("0681",
-			    "Page %lu: bad next_pgno %lu on overflow page",
-			    "%lu %lu"), (u_long)pgno, (u_long)next));
-			ret = DB_VERIFY_BAD;
-			goto err;
-		}
+        if (!IS_VALID_PGNO(next)) {
+            EPRINT((env,
+                    DB_STR_A("0681", "Page %lu: bad next_pgno %lu on overflow page", "%lu %lu"),
+                    (u_long)pgno, (u_long)next));
+            ret = DB_VERIFY_BAD;
+            goto err;
+        }
 
-		if ((ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 ||
-		    (ret = __db_vrfy_getpageinfo(vdp, next, &pip)) != 0)
-			return (ret);
-		if (pip->prev_pgno != pgno) {
-			EPRINT((env, DB_STR_A("0682",
-		"Page %lu: bad prev_pgno %lu on overflow page (should be %lu)",
-			    "%lu %lu %lu"), (u_long)next,
-			    (u_long)pip->prev_pgno, (u_long)pgno));
-			isbad = 1;
-			/*
+        if ((ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 ||
+            (ret = __db_vrfy_getpageinfo(vdp, next, &pip)) != 0)
+            return (ret);
+        if (pip->prev_pgno != pgno) {
+            EPRINT((env,
+                    DB_STR_A("0682", "Page %lu: bad prev_pgno %lu on overflow page (should be %lu)",
+                             "%lu %lu %lu"),
+                    (u_long)next, (u_long)pip->prev_pgno, (u_long)pgno));
+            isbad = 1;
+            /*
 			 * It's safe to continue because we have separate
 			 * cycle detection.
 			 */
-		}
+        }
 
-		pgno = next;
-	}
+        pgno = next;
+    }
 
-	if (tlen > 0) {
-		isbad = 1;
-		EPRINT((env, DB_STR_A("0683",
-		    "Page %lu: overflow item incomplete", "%lu"),
-		    (u_long)pgno));
-	}
+    if (tlen > 0) {
+        isbad = 1;
+        EPRINT((env, DB_STR_A("0683", "Page %lu: overflow item incomplete", "%lu"), (u_long)pgno));
+    }
 
 done:
-err:	if ((t_ret =
-	    __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
-		ret = t_ret;
-	return ((ret == 0 && isbad == 1) ? DB_VERIFY_BAD : ret);
+err:
+    if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
+        ret = t_ret;
+    return ((ret == 0 && isbad == 1) ? DB_VERIFY_BAD : ret);
 }
 
 /*
@@ -292,119 +290,111 @@ err:	if ((t_ret =
  * PUBLIC: int __db_safe_goff __P((DB *, VRFY_DBINFO *,
  * PUBLIC:      db_pgno_t, DBT *, void *, uint32_t *, uint32_t));
  */
-int
-__db_safe_goff(dbp, vdp, pgno, dbt, buf, bufsz, flags)
-	DB *dbp;
-	VRFY_DBINFO *vdp;
-	db_pgno_t pgno;
-	DBT *dbt;
-	void *buf;
-	uint32_t *bufsz;
-	uint32_t flags;
+int __db_safe_goff(dbp, vdp, pgno, dbt, buf, bufsz, flags)
+DB *dbp;
+VRFY_DBINFO *vdp;
+db_pgno_t pgno;
+DBT *dbt;
+void *buf;
+uint32_t *bufsz;
+uint32_t flags;
 {
-	DB_MPOOLFILE *mpf;
-	PAGE *h;
-	int ret, t_ret;
-	uint32_t bytesgot, bytes;
-	u_int8_t *src, *dest;
+    DB_MPOOLFILE *mpf;
+    PAGE *h;
+    int ret, t_ret;
+    uint32_t bytesgot, bytes;
+    u_int8_t *src, *dest;
 
-	mpf = dbp->mpf;
-	h = NULL;
-	ret = t_ret = 0;
-	bytesgot = bytes = 0;
+    mpf = dbp->mpf;
+    h = NULL;
+    ret = t_ret = 0;
+    bytesgot = bytes = 0;
 
     DB_ASSERT(dbp->env, bufsz != NULL);
 
-	/*
+    /*
 	 * Back up to the start of the overflow chain (if necessary) via the
 	 * prev pointer of the overflow page.  This guarantees we transverse the
 	 * longest possible chains of overflow pages and won't be called again
 	 * with a pgno earlier in the chain, stepping on ourselves.
 	 */
-	for (;;) {
-		if ((ret = __memp_fget(
-		    mpf, &pgno, vdp->thread_info, NULL, 0, &h)) != 0)
-			return (ret);
+    for (;;) {
+        if ((ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &h)) != 0)
+            return (ret);
 
-		if (PREV_PGNO(h) == PGNO_INVALID ||
-		    !IS_VALID_PGNO(PREV_PGNO(h)))
-			break;
+        if (PREV_PGNO(h) == PGNO_INVALID || !IS_VALID_PGNO(PREV_PGNO(h)))
+            break;
 
-		pgno = PREV_PGNO(h);
+        pgno = PREV_PGNO(h);
 
-		if ((ret = __memp_fput(mpf,
-		    vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0)
-			return (ret);
-	}
-	if ((ret = __memp_fput(
-	    mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0)
-		return (ret);
+        if ((ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0)
+            return (ret);
+    }
+    if ((ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0)
+        return (ret);
 
-	h = NULL;
+    h = NULL;
 
-	while ((pgno != PGNO_INVALID) && (IS_VALID_PGNO(pgno))) {
-		/*
+    while ((pgno != PGNO_INVALID) && (IS_VALID_PGNO(pgno))) {
+        /*
 		 * Mark that we're looking at this page;  if we've seen it
 		 * already, quit.
 		 */
-		if ((ret = __db_salvage_markdone(vdp, pgno)) != 0)
-			break;
+        if ((ret = __db_salvage_markdone(vdp, pgno)) != 0)
+            break;
 
-		if ((ret = __memp_fget(mpf, &pgno,
-		    vdp->thread_info, NULL, 0, &h)) != 0)
-			break;
+        if ((ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &h)) != 0)
+            break;
 
-		/*
+        /*
 		 * Make sure it's really an overflow page, unless we're
 		 * being aggressive, in which case we pretend it is.
 		 */
-		if (!LF_ISSET(DB_AGGRESSIVE) && TYPE(h) != P_OVERFLOW) {
-			ret = DB_VERIFY_BAD;
-			break;
-		}
+        if (!LF_ISSET(DB_AGGRESSIVE) && TYPE(h) != P_OVERFLOW) {
+            ret = DB_VERIFY_BAD;
+            break;
+        }
 
-		src = (u_int8_t *)h + P_OVERHEAD(dbp);
-		bytes = OV_LEN(h);
+        src = (u_int8_t *)h + P_OVERHEAD(dbp);
+        bytes = OV_LEN(h);
 
-		if (bytes + P_OVERHEAD(dbp) > dbp->pgsize)
-			bytes = dbp->pgsize - P_OVERHEAD(dbp);
+        if (bytes + P_OVERHEAD(dbp) > dbp->pgsize)
+            bytes = dbp->pgsize - P_OVERHEAD(dbp);
 
-		/*
+        /*
 		 * Realloc if buf is too small
 		 */
-		if (bytesgot + bytes > *bufsz) {
-			if ((ret =
-			    __os_realloc(dbp->env, bytesgot + bytes, buf)) != 0)
-				break;
-			*bufsz = bytesgot + bytes;
-		}
+        if (bytesgot + bytes > *bufsz) {
+            if ((ret = __os_realloc(dbp->env, bytesgot + bytes, buf)) != 0)
+                break;
+            *bufsz = bytesgot + bytes;
+        }
 
-		dest = *(u_int8_t **)buf + bytesgot;
-		bytesgot += bytes;
+        dest = *(u_int8_t **)buf + bytesgot;
+        bytesgot += bytes;
 
-		memcpy(dest, src, bytes);
+        memcpy(dest, src, bytes);
 
-		pgno = NEXT_PGNO(h);
+        pgno = NEXT_PGNO(h);
 
-		if ((ret = __memp_fput(mpf,
-		     vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0)
-			break;
-		h = NULL;
-	}
+        if ((ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0)
+            break;
+        h = NULL;
+    }
 
-	/*
+    /*
 	 * If we're being aggressive, salvage a partial datum if there
 	 * was an error somewhere along the way.
 	 */
-	if (ret == 0 || LF_ISSET(DB_AGGRESSIVE)) {
-		dbt->size = bytesgot;
-		dbt->data = *(void **)buf;
-	}
+    if (ret == 0 || LF_ISSET(DB_AGGRESSIVE)) {
+        dbt->size = bytesgot;
+        dbt->data = *(void **)buf;
+    }
 
-	/* If we broke out on error, don't leave pages pinned. */
-	if (h != NULL && (t_ret = __memp_fput(mpf,
-	    vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0 && ret == 0)
-		ret = t_ret;
+    /* If we broke out on error, don't leave pages pinned. */
+    if (h != NULL && (t_ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0 &&
+        ret == 0)
+        ret = t_ret;
 
-	return (ret);
+    return (ret);
 }

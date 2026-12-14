@@ -10,7 +10,7 @@
  * requirement.
  */
 #ifndef _WIN32_WINNT
-#define	_WIN32_WINNT 0x0500
+#define _WIN32_WINNT 0x0500
 #endif
 
 #include <sys/types.h>
@@ -40,7 +40,7 @@
 #include <tcl.h>
 #endif
 
-#define	WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <winsock2.h>
 #include <WinIoCtl.h>
@@ -58,16 +58,16 @@
  * Microsoft's C runtime library has fsync, getcwd, getpid, snprintf and
  * vsnprintf, but under different names.
  */
-#define	fsync			_commit
+#define fsync _commit
 
-#define	getcwd(buf, size)	_getcwd(buf, size)
-#define	getpid			GetCurrentProcessId
-#define	snprintf		_snprintf
-#define	strcasecmp		_stricmp
-#define	strncasecmp		_strnicmp
-#define	vsnprintf		_vsnprintf
+#define getcwd(buf, size) _getcwd(buf, size)
+#define getpid GetCurrentProcessId
+#define snprintf _snprintf
+#define strcasecmp _stricmp
+#define strncasecmp _strnicmp
+#define vsnprintf _vsnprintf
 
-#define	h_errno			WSAGetLastError()
+#define h_errno WSAGetLastError()
 
 /*
  * Win32 does not have getopt.
@@ -79,7 +79,7 @@
 #if defined(__cplusplus)
 extern "C" {
 #endif
-extern int getopt(int, char * const *, const char *);
+extern int getopt(int, char *const *, const char *);
 #if defined(__cplusplus)
 }
 #endif
@@ -92,51 +92,51 @@ extern int getopt(int, char * const *, const char *);
  * starts enforcing strict ANSI compliance from this point on.
  */
 #ifndef __STDC__
-#define	__STDC__ 1
+#define __STDC__ 1
 #endif
 
 #ifdef _UNICODE
-#define	TO_TSTRING(dbenv, s, ts, ret) do {				\
-		int __len = (int)strlen(s) + 1;				\
-		ts = NULL;						\
-		if ((ret = __os_malloc((dbenv),				\
-		    __len * sizeof(_TCHAR), &(ts))) == 0 &&		\
-		    MultiByteToWideChar(CP_UTF8, 0,			\
-		    (s), -1, (ts), __len) == 0)				\
-			ret = __os_posix_err(__os_get_syserr());	\
-	} while (0)
+#define TO_TSTRING(dbenv, s, ts, ret)                                                              \
+    do {                                                                                           \
+        int __len = (int)strlen(s) + 1;                                                            \
+        ts = NULL;                                                                                 \
+        if ((ret = __os_malloc((dbenv), __len * sizeof(_TCHAR), &(ts))) == 0 &&                    \
+            MultiByteToWideChar(CP_UTF8, 0, (s), -1, (ts), __len) == 0)                            \
+            ret = __os_posix_err(__os_get_syserr());                                               \
+    } while (0)
 
-#define	FROM_TSTRING(dbenv, ts, s, ret) {				\
-		int __len = WideCharToMultiByte(CP_UTF8, 0, ts, -1,	\
-		    NULL, 0, NULL, NULL);				\
-		s = NULL;						\
-		if ((ret = __os_malloc((dbenv), __len, &(s))) == 0 &&	\
-		    WideCharToMultiByte(CP_UTF8, 0,			\
-		    (ts), -1, (s), __len, NULL, NULL) == 0)		\
-			ret = __os_posix_err(__os_get_syserr());	\
-	} while (0)
+#define FROM_TSTRING(dbenv, ts, s, ret)                                                            \
+    {                                                                                              \
+        int __len = WideCharToMultiByte(CP_UTF8, 0, ts, -1, NULL, 0, NULL, NULL);                  \
+        s = NULL;                                                                                  \
+        if ((ret = __os_malloc((dbenv), __len, &(s))) == 0 &&                                      \
+            WideCharToMultiByte(CP_UTF8, 0, (ts), -1, (s), __len, NULL, NULL) == 0)                \
+            ret = __os_posix_err(__os_get_syserr());                                               \
+    }                                                                                              \
+    while (0)
 
-#define	FREE_STRING(dbenv, s) do {					\
-		if ((s) != NULL) {					\
-			__os_free((dbenv), (s));			\
-			(s) = NULL;					\
-		}							\
-	} while (0)
+#define FREE_STRING(dbenv, s)                                                                      \
+    do {                                                                                           \
+        if ((s) != NULL) {                                                                         \
+            __os_free((dbenv), (s));                                                               \
+            (s) = NULL;                                                                            \
+        }                                                                                          \
+    } while (0)
 
 #else
-#define	TO_TSTRING(dbenv, s, ts, ret) (ret) = 0, (ts) = (_TCHAR *)(s)
-#define	FROM_TSTRING(dbenv, ts, s, ret) (ret) = 0, (s) = (char *)(ts)
-#define	FREE_STRING(dbenv, ts)
+#define TO_TSTRING(dbenv, s, ts, ret) (ret) = 0, (ts) = (_TCHAR *)(s)
+#define FROM_TSTRING(dbenv, ts, s, ret) (ret) = 0, (s) = (char *)(ts)
+#define FREE_STRING(dbenv, ts)
 #endif
 
 #ifndef INVALID_HANDLE_VALUE
-#define	INVALID_HANDLE_VALUE ((HANDLE)-1)
+#define INVALID_HANDLE_VALUE ((HANDLE) - 1)
 #endif
 
 #ifndef INVALID_FILE_ATTRIBUTES
-#define	INVALID_FILE_ATTRIBUTES ((DWORD)-1)
+#define INVALID_FILE_ATTRIBUTES ((DWORD) - 1)
 #endif
 
 #ifndef INVALID_SET_FILE_POINTER
-#define	INVALID_SET_FILE_POINTER ((DWORD)-1)
+#define INVALID_SET_FILE_POINTER ((DWORD) - 1)
 #endif

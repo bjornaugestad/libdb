@@ -20,23 +20,22 @@
  *
  * PUBLIC: int __bam_pgin (DB *, db_pgno_t, void *, DBT *);
  */
-int
-__bam_pgin(dbp, pg, pp, cookie)
-	DB *dbp;
-	db_pgno_t pg;
-	void *pp;
-	DBT *cookie;
+int __bam_pgin(dbp, pg, pp, cookie)
+DB *dbp;
+db_pgno_t pg;
+void *pp;
+DBT *cookie;
 {
-	DB_PGINFO *pginfo;
-	PAGE *h;
+    DB_PGINFO *pginfo;
+    PAGE *h;
 
-	pginfo = (DB_PGINFO *)cookie->data;
-	if (!F_ISSET(pginfo, DB_AM_SWAP))
-		return (0);
+    pginfo = (DB_PGINFO *)cookie->data;
+    if (!F_ISSET(pginfo, DB_AM_SWAP))
+        return (0);
 
-	h = pp;
-	return (TYPE(h) == P_BTREEMETA ?  __bam_mswap(dbp->env, pp) :
-	    __db_byteswap(dbp, pg, pp, pginfo->db_pagesize, 1));
+    h = pp;
+    return (TYPE(h) == P_BTREEMETA ? __bam_mswap(dbp->env, pp)
+                                   : __db_byteswap(dbp, pg, pp, pginfo->db_pagesize, 1));
 }
 
 /*
@@ -46,23 +45,22 @@ __bam_pgin(dbp, pg, pp, cookie)
  *
  * PUBLIC: int __bam_pgout (DB *, db_pgno_t, void *, DBT *);
  */
-int
-__bam_pgout(dbp, pg, pp, cookie)
-	DB *dbp;
-	db_pgno_t pg;
-	void *pp;
-	DBT *cookie;
+int __bam_pgout(dbp, pg, pp, cookie)
+DB *dbp;
+db_pgno_t pg;
+void *pp;
+DBT *cookie;
 {
-	DB_PGINFO *pginfo;
-	PAGE *h;
+    DB_PGINFO *pginfo;
+    PAGE *h;
 
-	pginfo = (DB_PGINFO *)cookie->data;
-	if (!F_ISSET(pginfo, DB_AM_SWAP))
-		return (0);
+    pginfo = (DB_PGINFO *)cookie->data;
+    if (!F_ISSET(pginfo, DB_AM_SWAP))
+        return (0);
 
-	h = pp;
-	return (TYPE(h) == P_BTREEMETA ?  __bam_mswap(dbp->env, pp) :
-	    __db_byteswap(dbp, pg, pp, pginfo->db_pagesize, 0));
+    h = pp;
+    return (TYPE(h) == P_BTREEMETA ? __bam_mswap(dbp->env, pp)
+                                   : __db_byteswap(dbp, pg, pp, pginfo->db_pagesize, 0));
 }
 
 /*
@@ -71,25 +69,24 @@ __bam_pgout(dbp, pg, pp, cookie)
  *
  * PUBLIC: int __bam_mswap (ENV *, PAGE *);
  */
-int
-__bam_mswap(env, pg)
-	ENV *env;
-	PAGE *pg;
+int __bam_mswap(env, pg)
+ENV *env;
+PAGE *pg;
 {
-	u_int8_t *p;
+    u_int8_t *p;
 
-	COMPQUIET(env, NULL);
+    COMPQUIET(env, NULL);
 
-	__db_metaswap(pg);
-	p = (u_int8_t *)pg + sizeof(DBMETA);
+    __db_metaswap(pg);
+    p = (u_int8_t *)pg + sizeof(DBMETA);
 
-	p += sizeof(uint32_t);	/* unused */
-	SWAP32(p);		/* minkey */
-	SWAP32(p);		/* re_len */
-	SWAP32(p);		/* re_pad */
-	SWAP32(p);		/* root */
-	p += 92 * sizeof(uint32_t); /* unused */
-	SWAP32(p);		/* crypto_magic */
+    p += sizeof(uint32_t);      /* unused */
+    SWAP32(p);                  /* minkey */
+    SWAP32(p);                  /* re_len */
+    SWAP32(p);                  /* re_pad */
+    SWAP32(p);                  /* root */
+    p += 92 * sizeof(uint32_t); /* unused */
+    SWAP32(p);                  /* crypto_magic */
 
-	return (0);
+    return (0);
 }

@@ -14,11 +14,10 @@
  * __os_get_errno_ret_zero --
  *	Return the last system error, including an error of zero.
  */
-int
-__os_get_errno_ret_zero()
+int __os_get_errno_ret_zero()
 {
-	/* This routine must be able to return the same value repeatedly. */
-	return (errno);
+    /* This routine must be able to return the same value repeatedly. */
+    return (errno);
 }
 
 /*
@@ -32,13 +31,12 @@ __os_get_errno_ret_zero()
  *	Return the last ANSI C "errno" value or EAGAIN if the last error
  *	is zero.
  */
-int
-__os_get_errno()
+int __os_get_errno()
 {
-	/* This routine must be able to return the same value repeatedly. */
-	if (errno == 0)
-		__os_set_errno(EAGAIN);
-	return (errno);
+    /* This routine must be able to return the same value repeatedly. */
+    if (errno == 0)
+        __os_set_errno(EAGAIN);
+    return (errno);
 }
 
 #ifdef HAVE_REPLICATION_THREADS
@@ -50,16 +48,15 @@ __os_get_errno()
  * PUBLIC: int __os_get_neterr (void);
  * PUBLIC: #endif
  */
-int
-__os_get_neterr()
+int __os_get_neterr()
 {
-	int err;
+    int err;
 
-	/* This routine must be able to return the same value repeatedly. */
-	err = WSAGetLastError();
-	if (err == 0)
-		WSASetLastError(err = ERROR_RETRY);
-	return (err);
+    /* This routine must be able to return the same value repeatedly. */
+    err = WSAGetLastError();
+    if (err == 0)
+        WSASetLastError(err = ERROR_RETRY);
+    return (err);
 }
 #endif
 
@@ -67,27 +64,24 @@ __os_get_neterr()
  * __os_get_syserr --
  *	Return the last system error or EAGAIN if the last error is zero.
  */
-int
-__os_get_syserr()
+int __os_get_syserr()
 {
-	int err;
+    int err;
 
-	/* This routine must be able to return the same value repeatedly. */
-	err = GetLastError();
-	if (err == 0)
-		SetLastError(err = ERROR_RETRY);
-	return (err);
+    /* This routine must be able to return the same value repeatedly. */
+    err = GetLastError();
+    if (err == 0)
+        SetLastError(err = ERROR_RETRY);
+    return (err);
 }
 
 /*
  * __os_set_errno --
  *	Set the value of errno.
  */
-void
-__os_set_errno(evalue)
-	int evalue;
+void __os_set_errno(evalue) int evalue;
 {
-	/*
+    /*
 	 * This routine is called by the compatibility interfaces (DB 1.85,
 	 * dbm and hsearch).  Force values > 0, that is, not one of DB 2.X
 	 * and later's public error returns.  If something bad has happened,
@@ -95,316 +89,312 @@ __os_set_errno(evalue)
 	 * As the compatibility APIs aren't included on Windows, the Windows
 	 * version of this routine doesn't need this behavior.
 	 */
-	errno =
-	    evalue >= 0 ? evalue : (evalue == DB_RUNRECOVERY ? EFAULT : EINVAL);
+    errno = evalue >= 0 ? evalue : (evalue == DB_RUNRECOVERY ? EFAULT : EINVAL);
 }
 
 /*
  * __os_strerror --
  *	Return a string associated with the system error.
  */
-char *
-__os_strerror(error, buf, len)
-	int error;
-	char *buf;
-	size_t len;
+char *__os_strerror(error, buf, len)
+int error;
+char *buf;
+size_t len;
 {
-	DB_ASSERT(NULL, error != 0);
-	/*
+    DB_ASSERT(NULL, error != 0);
+    /*
 	 * Explicitly call FormatMessageA, since we want to receive a char
 	 * string back, not a tchar string.
 	 */
-	FormatMessageA(FORMAT_MESSAGE_FROM_SYSTEM,
-	    0, (DWORD)error, 0, buf, (DWORD)(len - 1), NULL);
-	buf[len - 1] = '\0';
+    FormatMessageA(FORMAT_MESSAGE_FROM_SYSTEM, 0, (DWORD)error, 0, buf, (DWORD)(len - 1), NULL);
+    buf[len - 1] = '\0';
 
-	return (buf);
+    return (buf);
 }
 
 /*
  * __os_posix_err --
  *	Convert a system error to a POSIX error.
  */
-int
-__os_posix_err(error)
-	int error;
+int __os_posix_err(error)
+int error;
 {
-	/* Handle calls on successful returns. */
-	if (error == 0)
-		return (0);
+    /* Handle calls on successful returns. */
+    if (error == 0)
+        return (0);
 
-	/*
+    /*
 	 * Translate the Windows error codes we care about.
 	 */
-	switch (error) {
-	case ERROR_INVALID_PARAMETER:
-		return (EINVAL);
+    switch (error) {
+    case ERROR_INVALID_PARAMETER:
+        return (EINVAL);
 
-	case ERROR_FILE_NOT_FOUND:
-	case ERROR_INVALID_DRIVE:
-	case ERROR_PATH_NOT_FOUND:
-		return (ENOENT);
+    case ERROR_FILE_NOT_FOUND:
+    case ERROR_INVALID_DRIVE:
+    case ERROR_PATH_NOT_FOUND:
+        return (ENOENT);
 
-	case ERROR_NO_MORE_FILES:
-	case ERROR_TOO_MANY_OPEN_FILES:
-		return (EMFILE);
+    case ERROR_NO_MORE_FILES:
+    case ERROR_TOO_MANY_OPEN_FILES:
+        return (EMFILE);
 
-	case ERROR_ACCESS_DENIED:
-		return (EPERM);
+    case ERROR_ACCESS_DENIED:
+        return (EPERM);
 
-	case ERROR_INVALID_HANDLE:
-		return (EBADF);
+    case ERROR_INVALID_HANDLE:
+        return (EBADF);
 
-	case ERROR_NOT_ENOUGH_MEMORY:
-		return (ENOMEM);
+    case ERROR_NOT_ENOUGH_MEMORY:
+        return (ENOMEM);
 
-	case ERROR_DISK_FULL:
-		return (ENOSPC);
+    case ERROR_DISK_FULL:
+        return (ENOSPC);
 
-	case ERROR_ARENA_TRASHED:
-	case ERROR_BAD_COMMAND:
-	case ERROR_BAD_ENVIRONMENT:
-	case ERROR_BAD_FORMAT:
-	case ERROR_GEN_FAILURE:
-	case ERROR_INVALID_ACCESS:
-	case ERROR_INVALID_BLOCK:
-	case ERROR_INVALID_DATA:
-	case ERROR_READ_FAULT:
-	case ERROR_WRITE_FAULT:
-		return (EFAULT);
+    case ERROR_ARENA_TRASHED:
+    case ERROR_BAD_COMMAND:
+    case ERROR_BAD_ENVIRONMENT:
+    case ERROR_BAD_FORMAT:
+    case ERROR_GEN_FAILURE:
+    case ERROR_INVALID_ACCESS:
+    case ERROR_INVALID_BLOCK:
+    case ERROR_INVALID_DATA:
+    case ERROR_READ_FAULT:
+    case ERROR_WRITE_FAULT:
+        return (EFAULT);
 
-	case ERROR_ALREADY_EXISTS:
-	case ERROR_FILE_EXISTS:
-		return (EEXIST);
+    case ERROR_ALREADY_EXISTS:
+    case ERROR_FILE_EXISTS:
+        return (EEXIST);
 
-	case ERROR_NOT_SAME_DEVICE:
-		return (EXDEV);
+    case ERROR_NOT_SAME_DEVICE:
+        return (EXDEV);
 
-	case ERROR_WRITE_PROTECT:
-		return (EACCES);
+    case ERROR_WRITE_PROTECT:
+        return (EACCES);
 
-	case ERROR_LOCK_FAILED:
-	case ERROR_LOCK_VIOLATION:
-	case ERROR_NOT_READY:
-	case ERROR_SHARING_VIOLATION:
-		return (EBUSY);
+    case ERROR_LOCK_FAILED:
+    case ERROR_LOCK_VIOLATION:
+    case ERROR_NOT_READY:
+    case ERROR_SHARING_VIOLATION:
+        return (EBUSY);
 
-	case ERROR_RETRY:
-		return (EINTR);
-	}
+    case ERROR_RETRY:
+        return (EINTR);
+    }
 
-	/*
+    /*
 	 * Translate the Windows socket error codes.
 	 */
-	switch (error) {
-	case WSAEADDRINUSE:
+    switch (error) {
+    case WSAEADDRINUSE:
 #ifdef EADDRINUSE
-		return (EADDRINUSE);
+        return (EADDRINUSE);
 #else
-		break;
+        break;
 #endif
-	case WSAEADDRNOTAVAIL:
+    case WSAEADDRNOTAVAIL:
 #ifdef EADDRNOTAVAIL
-		return (EADDRNOTAVAIL);
+        return (EADDRNOTAVAIL);
 #else
-		break;
+        break;
 #endif
-	case WSAEAFNOSUPPORT:
+    case WSAEAFNOSUPPORT:
 #ifdef EAFNOSUPPORT
-		return (EAFNOSUPPORT);
+        return (EAFNOSUPPORT);
 #else
-		break;
+        break;
 #endif
-	case WSAEALREADY:
+    case WSAEALREADY:
 #ifdef EALREADY
-		return (EALREADY);
+        return (EALREADY);
 #else
-		break;
+        break;
 #endif
-	case WSAEBADF:
-		return (EBADF);
-	case WSAECONNABORTED:
+    case WSAEBADF:
+        return (EBADF);
+    case WSAECONNABORTED:
 #ifdef ECONNABORTED
-		return (ECONNABORTED);
+        return (ECONNABORTED);
 #else
-		break;
+        break;
 #endif
-	case WSAECONNREFUSED:
+    case WSAECONNREFUSED:
 #ifdef ECONNREFUSED
-		return (ECONNREFUSED);
+        return (ECONNREFUSED);
 #else
-		break;
+        break;
 #endif
-	case WSAECONNRESET:
+    case WSAECONNRESET:
 #ifdef ECONNRESET
-		return (ECONNRESET);
+        return (ECONNRESET);
 #else
-		break;
+        break;
 #endif
-	case WSAEDESTADDRREQ:
+    case WSAEDESTADDRREQ:
 #ifdef EDESTADDRREQ
-		return (EDESTADDRREQ);
+        return (EDESTADDRREQ);
 #else
-		break;
+        break;
 #endif
-	case WSAEFAULT:
-		return (EFAULT);
-	case WSAEHOSTDOWN:
+    case WSAEFAULT:
+        return (EFAULT);
+    case WSAEHOSTDOWN:
 #ifdef EHOSTDOWN
-		return (EHOSTDOWN);
+        return (EHOSTDOWN);
 #else
-		break;
+        break;
 #endif
-	case WSAEHOSTUNREACH:
+    case WSAEHOSTUNREACH:
 #ifdef EHOSTUNREACH
-		return (EHOSTUNREACH);
+        return (EHOSTUNREACH);
 #else
-		break;
+        break;
 #endif
-	case WSAEINPROGRESS:
+    case WSAEINPROGRESS:
 #ifdef EINPROGRESS
-		return (EINPROGRESS);
+        return (EINPROGRESS);
 #else
-		break;
+        break;
 #endif
-	case WSAEINTR:
-		return (EINTR);
-	case WSAEINVAL:
-		return (EINVAL);
-	case WSAEISCONN:
+    case WSAEINTR:
+        return (EINTR);
+    case WSAEINVAL:
+        return (EINVAL);
+    case WSAEISCONN:
 #ifdef EISCONN
-		return (EISCONN);
+        return (EISCONN);
 #else
-		break;
+        break;
 #endif
-	case WSAELOOP:
+    case WSAELOOP:
 #ifdef ELOOP
-		return (ELOOP);
+        return (ELOOP);
 #else
-		break;
+        break;
 #endif
-	case WSAEMFILE:
-		return (EMFILE);
-	case WSAEMSGSIZE:
+    case WSAEMFILE:
+        return (EMFILE);
+    case WSAEMSGSIZE:
 #ifdef EMSGSIZE
-		return (EMSGSIZE);
+        return (EMSGSIZE);
 #else
-		break;
+        break;
 #endif
-	case WSAENAMETOOLONG:
-		return (ENAMETOOLONG);
-	case WSAENETDOWN:
+    case WSAENAMETOOLONG:
+        return (ENAMETOOLONG);
+    case WSAENETDOWN:
 #ifdef ENETDOWN
-		return (ENETDOWN);
+        return (ENETDOWN);
 #else
-		break;
+        break;
 #endif
-	case WSAENETRESET:
+    case WSAENETRESET:
 #ifdef ENETRESET
-		return (ENETRESET);
+        return (ENETRESET);
 #else
-		break;
+        break;
 #endif
-	case WSAENETUNREACH:
+    case WSAENETUNREACH:
 #ifdef ENETUNREACH
-		return (ENETUNREACH);
+        return (ENETUNREACH);
 #else
-		break;
+        break;
 #endif
-	case WSAENOBUFS:
+    case WSAENOBUFS:
 #ifdef ENOBUFS
-		return (ENOBUFS);
+        return (ENOBUFS);
 #else
-		break;
+        break;
 #endif
-	case WSAENOPROTOOPT:
+    case WSAENOPROTOOPT:
 #ifdef ENOPROTOOPT
-		return (ENOPROTOOPT);
+        return (ENOPROTOOPT);
 #else
-		break;
+        break;
 #endif
-	case WSAENOTCONN:
+    case WSAENOTCONN:
 #ifdef ENOTCONN
-		return (ENOTCONN);
+        return (ENOTCONN);
 #else
-		break;
+        break;
 #endif
-	case WSANOTINITIALISED:
-		return (EAGAIN);
-	case WSAENOTSOCK:
+    case WSANOTINITIALISED:
+        return (EAGAIN);
+    case WSAENOTSOCK:
 #ifdef ENOTSOCK
-		return (ENOTSOCK);
+        return (ENOTSOCK);
 #else
-		break;
+        break;
 #endif
-	case WSAEOPNOTSUPP:
-		return (DB_OPNOTSUP);
-	case WSAEPFNOSUPPORT:
+    case WSAEOPNOTSUPP:
+        return (DB_OPNOTSUP);
+    case WSAEPFNOSUPPORT:
 #ifdef EPFNOSUPPORT
-		return (EPFNOSUPPORT);
+        return (EPFNOSUPPORT);
 #else
-		break;
+        break;
 #endif
-	case WSAEPROTONOSUPPORT:
+    case WSAEPROTONOSUPPORT:
 #ifdef EPROTONOSUPPORT
-		return (EPROTONOSUPPORT);
+        return (EPROTONOSUPPORT);
 #else
-		break;
+        break;
 #endif
-	case WSAEPROTOTYPE:
+    case WSAEPROTOTYPE:
 #ifdef EPROTOTYPE
-		return (EPROTOTYPE);
+        return (EPROTOTYPE);
 #else
-		break;
+        break;
 #endif
-	case WSAESHUTDOWN:
+    case WSAESHUTDOWN:
 #ifdef ESHUTDOWN
-		return (ESHUTDOWN);
+        return (ESHUTDOWN);
 #else
-		break;
+        break;
 #endif
-	case WSAESOCKTNOSUPPORT:
+    case WSAESOCKTNOSUPPORT:
 #ifdef ESOCKTNOSUPPORT
-		return (ESOCKTNOSUPPORT);
+        return (ESOCKTNOSUPPORT);
 #else
-		break;
+        break;
 #endif
-	case WSAETIMEDOUT:
+    case WSAETIMEDOUT:
 #ifdef ETIMEDOUT
-		return (ETIMEDOUT);
+        return (ETIMEDOUT);
 #else
-		break;
+        break;
 #endif
-	case WSAETOOMANYREFS:
+    case WSAETOOMANYREFS:
 #ifdef ETOOMANYREFS
-		return (ETOOMANYREFS);
+        return (ETOOMANYREFS);
 #else
-		break;
+        break;
 #endif
-	case WSAEWOULDBLOCK:
+    case WSAEWOULDBLOCK:
 #ifdef EWOULDBLOCK
-		return (EWOULDBLOCK);
+        return (EWOULDBLOCK);
 #else
-		return (EAGAIN);
+        return (EAGAIN);
 #endif
-	case WSAHOST_NOT_FOUND:
+    case WSAHOST_NOT_FOUND:
 #ifdef EHOSTUNREACH
-		return (EHOSTUNREACH);
+        return (EHOSTUNREACH);
 #else
-		break;
+        break;
 #endif
-	case WSASYSNOTREADY:
-		return (EAGAIN);
-	case WSATRY_AGAIN:
-		return (EAGAIN);
-	case WSAVERNOTSUPPORTED:
-		return (DB_OPNOTSUP);
-	case WSAEACCES:
-		return (EACCES);
-	}
+    case WSASYSNOTREADY:
+        return (EAGAIN);
+    case WSATRY_AGAIN:
+        return (EAGAIN);
+    case WSAVERNOTSUPPORTED:
+        return (DB_OPNOTSUP);
+    case WSAEACCES:
+        return (EACCES);
+    }
 
-	/*
+    /*
 	 * EFAULT is the default if we don't have a translation.
 	 */
-	return (EFAULT);
+    return (EFAULT);
 }

@@ -42,8 +42,8 @@
  *    non-zero verdict on stdout, well inside the tier's own timeout, so the
  *    failing test identifies itself.
  */
-#ifndef	_ISO_KNOBS_H_
-#define	_ISO_KNOBS_H_
+#ifndef _ISO_KNOBS_H_
+#define _ISO_KNOBS_H_
 
 #include <signal.h>
 #include <stdio.h>
@@ -56,17 +56,16 @@
  *	Apply ISO_LK_PARTITIONS to a not-yet-opened DB_ENV.  Unset or "0"
  *	leaves the library default alone.  Returns the DB_ENV method's rc.
  */
-static int
-iso_set_partitions(DB_ENV *dbenv)
+static int iso_set_partitions(DB_ENV *dbenv)
 {
-	const char *s;
-	int nparts;
+    const char *s;
+    int nparts;
 
-	if ((s = getenv("ISO_LK_PARTITIONS")) == NULL || *s == '\0')
-		return (0);
-	if ((nparts = atoi(s)) <= 0)
-		return (0);
-	return (dbenv->set_lk_partitions(dbenv, (uint32_t)nparts));
+    if ((s = getenv("ISO_LK_PARTITIONS")) == NULL || *s == '\0')
+        return (0);
+    if ((nparts = atoi(s)) <= 0)
+        return (0);
+    return (dbenv->set_lk_partitions(dbenv, (uint32_t)nparts));
 }
 
 /*
@@ -74,40 +73,39 @@ iso_set_partitions(DB_ENV *dbenv)
  * Marked used: the crash driver forks children and does not print it.
  */
 static void iso_report_partitions(DB_ENV *) __attribute__((unused));
-static void
-iso_report_partitions(DB_ENV *dbenv)
+static void iso_report_partitions(DB_ENV *dbenv)
 {
-	static int reported = 0;
-	uint32_t nparts;
+    static int reported = 0;
+    uint32_t nparts;
 
-	if (reported)			/* Drivers that reopen per scenario. */
-		return;
-	reported = 1;
-	if (dbenv->get_lk_partitions(dbenv, &nparts) == 0)
-		printf("lk_partitions: %lu\n", (u_long)nparts);
+    if (reported) /* Drivers that reopen per scenario. */
+        return;
+    reported = 1;
+    if (dbenv->get_lk_partitions(dbenv, &nparts) == 0)
+        printf("lk_partitions: %lu\n", (u_long)nparts);
 }
 
 static const char *iso_watchdog_what = "test";
 
-static void
-iso_watchdog_fired(int sig)
+static void iso_watchdog_fired(int sig)
 {
-	char buf[256];
-	int n;
+    char buf[256];
+    int n;
 
-	(void)sig;
-	/*
+    (void)sig;
+    /*
 	 * Async-signal-safe: no printf, no exit (no atexit handlers, no stdio
 	 * flush that could itself block on a lock held by the wedged thread).
 	 */
-	n = snprintf(buf, sizeof(buf),
-	    "\nFAIL: %s made no progress before the watchdog fired -- a hang, "
-	    "not a slow run.\n    A self-deadlock in the engine looks exactly "
-	    "like this: check whether a region latch is being acquired twice "
-	    "by one thread (see iso_knobs.h).\n", iso_watchdog_what);
-	if (n > 0)
-		(void)write(STDERR_FILENO, buf, (size_t)n);
-	_exit(1);
+    n = snprintf(buf, sizeof(buf),
+                 "\nFAIL: %s made no progress before the watchdog fired -- a hang, "
+                 "not a slow run.\n    A self-deadlock in the engine looks exactly "
+                 "like this: check whether a region latch is being acquired twice "
+                 "by one thread (see iso_knobs.h).\n",
+                 iso_watchdog_what);
+    if (n > 0)
+        (void)write(STDERR_FILENO, buf, (size_t)n);
+    _exit(1);
 }
 
 /*
@@ -115,18 +113,17 @@ iso_watchdog_fired(int sig)
  *	Fail with a named verdict after `seconds' rather than hanging.  ISO_WATCHDOG
  *	overrides; 0 disables (for interactive debugging under a debugger).
  */
-static void
-iso_watchdog(const char *what, unsigned seconds)
+static void iso_watchdog(const char *what, unsigned seconds)
 {
-	const char *s;
+    const char *s;
 
-	if ((s = getenv("ISO_WATCHDOG")) != NULL && *s != '\0')
-		seconds = (unsigned)atoi(s);
-	if (seconds == 0)
-		return;
-	iso_watchdog_what = what;
-	(void)signal(SIGALRM, iso_watchdog_fired);
-	(void)alarm(seconds);
+    if ((s = getenv("ISO_WATCHDOG")) != NULL && *s != '\0')
+        seconds = (unsigned)atoi(s);
+    if (seconds == 0)
+        return;
+    iso_watchdog_what = what;
+    (void)signal(SIGALRM, iso_watchdog_fired);
+    (void)alarm(seconds);
 }
 
 #endif /* !_ISO_KNOBS_H_ */

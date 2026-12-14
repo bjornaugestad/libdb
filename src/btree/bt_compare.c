@@ -54,24 +54,23 @@
  * PUBLIC: int __bam_cmp __P((DBC *, const DBT *, PAGE *, uint32_t,
  * PUBLIC:    int (*)(DB *, const DBT *, const DBT *), int *));
  */
-int
-__bam_cmp(dbc, dbt, h, indx, func, cmpp)
-	DBC *dbc;
-	const DBT *dbt;
-	PAGE *h;
-	uint32_t indx;
-	int (*func)(DB *, const DBT *, const DBT *);
-	int *cmpp;
+int __bam_cmp(dbc, dbt, h, indx, func, cmpp)
+DBC *dbc;
+const DBT *dbt;
+PAGE *h;
+uint32_t indx;
+int (*func)(DB *, const DBT *, const DBT *);
+int *cmpp;
 {
-	BINTERNAL *bi;
-	BKEYDATA *bk;
-	BOVERFLOW *bo;
-	DB *dbp;
-	DBT pg_dbt;
+    BINTERNAL *bi;
+    BKEYDATA *bk;
+    BOVERFLOW *bo;
+    DB *dbp;
+    DBT pg_dbt;
 
-	dbp = dbc->dbp;
+    dbp = dbc->dbp;
 
-	/*
+    /*
 	 * Returns:
 	 *	< 0 if dbt is < page record
 	 *	= 0 if dbt is = page record
@@ -84,23 +83,23 @@ __bam_cmp(dbc, dbt, h, indx, func, cmpp)
 	 * and app_data.  We don't clear it because we go through this path a
 	 * lot and it's expensive.
 	 */
-	switch (TYPE(h)) {
-	case P_LBTREE:
-	case P_LDUP:
-	case P_LRECNO:
-		bk = GET_BKEYDATA(dbp, h, indx);
-		if (B_TYPE(bk->type) == B_OVERFLOW)
-			bo = (BOVERFLOW *)bk;
-		else {
-			pg_dbt.app_data = NULL;
-			pg_dbt.data = bk->data;
-			pg_dbt.size = bk->len;
-			*cmpp = func(dbp, dbt, &pg_dbt);
-			return (0);
-		}
-		break;
-	case P_IBTREE:
-		/*
+    switch (TYPE(h)) {
+    case P_LBTREE:
+    case P_LDUP:
+    case P_LRECNO:
+        bk = GET_BKEYDATA(dbp, h, indx);
+        if (B_TYPE(bk->type) == B_OVERFLOW)
+            bo = (BOVERFLOW *)bk;
+        else {
+            pg_dbt.app_data = NULL;
+            pg_dbt.data = bk->data;
+            pg_dbt.size = bk->len;
+            *cmpp = func(dbp, dbt, &pg_dbt);
+            return (0);
+        }
+        break;
+    case P_IBTREE:
+        /*
 		 * The following code guarantees that the left-most key on an
 		 * internal page at any place in the tree sorts less than any
 		 * user-specified key.  The reason is that if we have reached
@@ -117,32 +116,31 @@ __bam_cmp(dbc, dbt, h, indx, func, cmpp)
 		 * we may not have a key to compare, which makes doing the
 		 * comparison difficult and error prone.
 		 */
-		if (indx == 0) {
-			*cmpp = 1;
-			return (0);
-		}
+        if (indx == 0) {
+            *cmpp = 1;
+            return (0);
+        }
 
-		bi = GET_BINTERNAL(dbp, h, indx);
-		if (B_TYPE(bi->type) == B_OVERFLOW) {
-			DB_ASSERT(dbp->env, bi->len == BOVERFLOW_SIZE);
-			bo = (BOVERFLOW *)(bi->data);
-		} else {
-			pg_dbt.app_data = NULL;
-			pg_dbt.data = bi->data;
-			pg_dbt.size = bi->len;
-			*cmpp = func(dbp, dbt, &pg_dbt);
-			return (0);
-		}
-		break;
-	default:
-		return (__db_pgfmt(dbp->env, PGNO(h)));
-	}
+        bi = GET_BINTERNAL(dbp, h, indx);
+        if (B_TYPE(bi->type) == B_OVERFLOW) {
+            DB_ASSERT(dbp->env, bi->len == BOVERFLOW_SIZE);
+            bo = (BOVERFLOW *)(bi->data);
+        } else {
+            pg_dbt.app_data = NULL;
+            pg_dbt.data = bi->data;
+            pg_dbt.size = bi->len;
+            *cmpp = func(dbp, dbt, &pg_dbt);
+            return (0);
+        }
+        break;
+    default:
+        return (__db_pgfmt(dbp->env, PGNO(h)));
+    }
 
-	/*
+    /*
 	 * Overflow.
 	 */
-	return (__db_moff(dbc, dbt, bo->pgno, bo->tlen,
-	    func == __bam_defcmp ? NULL : func, cmpp));
+    return (__db_moff(dbc, dbt, bo->pgno, bo->tlen, func == __bam_defcmp ? NULL : func, cmpp));
 }
 
 /*
@@ -151,17 +149,16 @@ __bam_cmp(dbc, dbt, h, indx, func, cmpp)
  *
  * PUBLIC: int __bam_defcmp (DB *, const DBT *, const DBT *);
  */
-int
-__bam_defcmp(dbp, a, b)
-	DB *dbp;
-	const DBT *a, *b;
+int __bam_defcmp(dbp, a, b)
+DB *dbp;
+const DBT *a, *b;
 {
-	size_t len;
-	u_int8_t *p1, *p2;
+    size_t len;
+    u_int8_t *p1, *p2;
 
-	COMPQUIET(dbp, NULL);
+    COMPQUIET(dbp, NULL);
 
-	/*
+    /*
 	 * Returns:
 	 *	< 0 if a is < b
 	 *	= 0 if a is = b
@@ -173,11 +170,11 @@ __bam_defcmp(dbp, a, b)
 	 * What we need is a signed integral type that's guaranteed to be at
 	 * least as large as a size_t, and there is no such thing.
 	 */
-	len = a->size > b->size ? b->size : a->size;
-	for (p1 = a->data, p2 = b->data; len--; ++p1, ++p2)
-		if (*p1 != *p2)
-			return ((long)*p1 - (long)*p2);
-	return ((long)a->size - (long)b->size);
+    len = a->size > b->size ? b->size : a->size;
+    for (p1 = a->data, p2 = b->data; len--; ++p1, ++p2)
+        if (*p1 != *p2)
+            return ((long)*p1 - (long)*p2);
+    return ((long)a->size - (long)b->size);
 }
 
 /*
@@ -186,29 +183,28 @@ __bam_defcmp(dbp, a, b)
  *
  * PUBLIC: size_t __bam_defpfx (DB *, const DBT *, const DBT *);
  */
-size_t
-__bam_defpfx(dbp, a, b)
-	DB *dbp;
-	const DBT *a, *b;
+size_t __bam_defpfx(dbp, a, b)
+DB *dbp;
+const DBT *a, *b;
 {
-	size_t cnt, len;
-	u_int8_t *p1, *p2;
+    size_t cnt, len;
+    u_int8_t *p1, *p2;
 
-	COMPQUIET(dbp, NULL);
+    COMPQUIET(dbp, NULL);
 
-	cnt = 1;
-	len = a->size > b->size ? b->size : a->size;
-	for (p1 = a->data, p2 = b->data; len--; ++p1, ++p2, ++cnt)
-		if (*p1 != *p2)
-			return (cnt);
+    cnt = 1;
+    len = a->size > b->size ? b->size : a->size;
+    for (p1 = a->data, p2 = b->data; len--; ++p1, ++p2, ++cnt)
+        if (*p1 != *p2)
+            return (cnt);
 
-	/*
+    /*
 	 * They match up to the smaller of the two sizes.
 	 * Collate the longer after the shorter.
 	 */
-	if (a->size < b->size)
-		return (a->size + 1);
-	if (b->size < a->size)
-		return (b->size + 1);
-	return (b->size);
+    if (a->size < b->size)
+        return (a->size + 1);
+    if (b->size < a->size)
+        return (b->size + 1);
+    return (b->size);
 }

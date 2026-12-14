@@ -41,29 +41,25 @@
 #include "pbt_common.h"
 
 /* Exported by libdb (PUBLIC: prototypes in src/btree/bt_compress.c). */
-extern int __bam_defcompress(DB *, const DBT *, const DBT *,
-    const DBT *, const DBT *, DBT *);
-extern int __bam_defdecompress(DB *, const DBT *, const DBT *, DBT *,
-    DBT *, DBT *);
+extern int __bam_defcompress(DB *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *);
+extern int __bam_defdecompress(DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *);
 
 #if defined(PBT_HAVE_HEGEL)
 
 /* Set a DBT to reference `n` bytes at `p`. */
-static void
-set_dbt(DBT *d, void *p, size_t n)
+static void set_dbt(DBT *d, void *p, size_t n)
 {
-	memset(d, 0, sizeof(*d));
-	d->data = p;
-	d->size = (uint32_t)n;
+    memset(d, 0, sizeof(*d));
+    d->data = p;
+    d->size = (uint32_t)n;
 }
 
 /* Set a DBT to reference an output buffer of capacity `cap` at `p`. */
-static void
-set_out(DBT *d, void *p, size_t cap)
+static void set_out(DBT *d, void *p, size_t cap)
 {
-	memset(d, 0, sizeof(*d));
-	d->data = p;
-	d->ulen = (uint32_t)cap;
+    memset(d, 0, sizeof(*d));
+    d->data = p;
+    d->ulen = (uint32_t)cap;
 }
 
 /*
@@ -75,67 +71,58 @@ set_out(DBT *d, void *p, size_t cap)
  * shares a long prefix with `prevKey` (the interesting compression path)
  * and the case where they diverge at byte 0 (no prefix).
  */
-static void
-prop_compress_roundtrip(hegel_test_case *tc, void *u)
+static void prop_compress_roundtrip(hegel_test_case *tc, void *u)
 {
-	uint8_t *pk, *pd, *k, *dta;
-	size_t pklen = 0, pdlen = 0, klen = 0, dlen = 0;
-	uint8_t enc[2048];
-	uint8_t outk[1024], outd[1024];
-	DBT prevKey, prevData, key, data, dest, dkey, ddata;
-	int ret;
-	(void)u;
+    uint8_t *pk, *pd, *k, *dta;
+    size_t pklen = 0, pdlen = 0, klen = 0, dlen = 0;
+    uint8_t enc[2048];
+    uint8_t outk[1024], outd[1024];
+    DBT prevKey, prevData, key, data, dest, dkey, ddata;
+    int ret;
+    (void)u;
 
-	pk = hegel_draw_bytes(tc, hegel_binary(1, 200), &pklen);
-	pd = hegel_draw_bytes(tc, hegel_binary(0, 200), &pdlen);
-	k  = hegel_draw_bytes(tc, hegel_binary(1, 200), &klen);
-	dta = hegel_draw_bytes(tc, hegel_binary(0, 200), &dlen);
-	hegel_assume(pk != NULL && k != NULL);
+    pk = hegel_draw_bytes(tc, hegel_binary(1, 200), &pklen);
+    pd = hegel_draw_bytes(tc, hegel_binary(0, 200), &pdlen);
+    k = hegel_draw_bytes(tc, hegel_binary(1, 200), &klen);
+    dta = hegel_draw_bytes(tc, hegel_binary(0, 200), &dlen);
+    hegel_assume(pk != NULL && k != NULL);
 
-	set_dbt(&prevKey, pk, pklen);
-	set_dbt(&prevData, pd, pdlen);
-	set_dbt(&key, k, klen);
-	set_dbt(&data, dta, dlen);
-	set_out(&dest, enc, sizeof(enc));
+    set_dbt(&prevKey, pk, pklen);
+    set_dbt(&prevData, pd, pdlen);
+    set_dbt(&key, k, klen);
+    set_dbt(&data, dta, dlen);
+    set_out(&dest, enc, sizeof(enc));
 
-	ret = __bam_defcompress(NULL, &prevKey, &prevData, &key, &data, &dest);
-	/* enc[] is generously sized; a full buffer is not the property here. */
-	PBT_CHECK(ret == 0, "__bam_defcompress failed");
+    ret = __bam_defcompress(NULL, &prevKey, &prevData, &key, &data, &dest);
+    /* enc[] is generously sized; a full buffer is not the property here. */
+    PBT_CHECK(ret == 0, "__bam_defcompress failed");
 
-	/* dest.size now holds the encoded length; feed it back to decompress. */
-	set_out(&dkey, outk, sizeof(outk));
-	set_out(&ddata, outd, sizeof(outd));
-	ret = __bam_defdecompress(NULL, &prevKey, &prevData, &dest,
-	    &dkey, &ddata);
-	PBT_CHECK(ret == 0, "__bam_defdecompress failed");
+    /* dest.size now holds the encoded length; feed it back to decompress. */
+    set_out(&dkey, outk, sizeof(outk));
+    set_out(&ddata, outd, sizeof(outd));
+    ret = __bam_defdecompress(NULL, &prevKey, &prevData, &dest, &dkey, &ddata);
+    PBT_CHECK(ret == 0, "__bam_defdecompress failed");
 
-	/* Round-trip identity for both key and data. */
-	PBT_CHECK(dkey.size == key.size, "decompressed key size != key size");
-	PBT_CHECK(key.size == 0 || memcmp(dkey.data, key.data, key.size) == 0,
-	    "decompressed key bytes != key bytes");
-	PBT_CHECK(ddata.size == data.size,
-	    "decompressed data size != data size");
-	PBT_CHECK(data.size == 0 ||
-	    memcmp(ddata.data, data.data, data.size) == 0,
-	    "decompressed data bytes != data bytes");
+    /* Round-trip identity for both key and data. */
+    PBT_CHECK(dkey.size == key.size, "decompressed key size != key size");
+    PBT_CHECK(key.size == 0 || memcmp(dkey.data, key.data, key.size) == 0,
+              "decompressed key bytes != key bytes");
+    PBT_CHECK(ddata.size == data.size, "decompressed data size != data size");
+    PBT_CHECK(data.size == 0 || memcmp(ddata.data, data.data, data.size) == 0,
+              "decompressed data bytes != data bytes");
 
-	free(pk);
-	free(pd);
-	free(k);
-	free(dta);
+    free(pk);
+    free(pd);
+    free(k);
+    free(dta);
 }
 
-static const pbt_entry_t tests[] = {
-	{ "compress_roundtrip", prop_compress_roundtrip, 600 },
-	{ NULL, NULL, 0 }
-};
+static const pbt_entry_t tests[] = {{"compress_roundtrip", prop_compress_roundtrip, 600},
+                                    {NULL, NULL, 0}};
 
 #else
 
-static const pbt_entry_t tests[] = {
-	{ "compress_roundtrip", NULL, 0 },
-	{ NULL, NULL, 0 }
-};
+static const pbt_entry_t tests[] = {{"compress_roundtrip", NULL, 0}, {NULL, NULL, 0}};
 
 #endif
 

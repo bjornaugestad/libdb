@@ -65,17 +65,15 @@
  * builtin/sync/OS/mutex tiers below otherwise.  The BDB abstraction
  * (db_atomic_t + the atomic_* macros in atomic.h) is unchanged either way.
  */
-#if !defined(HAVE_ATOMIC_STDATOMIC) && \
-    !defined(HAVE_ATOMIC_X86_GCC_ASSEMBLY) && \
+#if !defined(HAVE_ATOMIC_STDATOMIC) && !defined(HAVE_ATOMIC_X86_GCC_ASSEMBLY) &&                   \
     !defined(HAVE_ATOMIC_SOLARIS) && !defined(DB_WIN32)
-#if !defined(__STDC_NO_ATOMICS__) && defined(__STDC_VERSION__) && \
-    (__STDC_VERSION__ >= 201112L)
+#if !defined(__STDC_NO_ATOMICS__) && defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L)
 #if defined(__has_include)
 #if __has_include(<stdatomic.h>)
-#define	HAVE_ATOMIC_STDATOMIC	1
+#define HAVE_ATOMIC_STDATOMIC 1
 #endif
 #else
-#define	HAVE_ATOMIC_STDATOMIC	1
+#define HAVE_ATOMIC_STDATOMIC 1
 #endif
 #endif
 #endif
@@ -84,16 +82,13 @@
  * Detect GCC/Clang __atomic_* builtins (Tier 1).
  * GCC 5.1+ and Clang 3.6+ provide __atomic_* with explicit memory orders.
  */
-#if !defined(HAVE_ATOMIC_STDATOMIC) && \
-    !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
-    !defined(HAVE_ATOMIC_X86_GCC_ASSEMBLY) && \
-    !defined(HAVE_ATOMIC_SOLARIS) && !defined(DB_WIN32)
-#if defined(__GNUC__) && \
-    ((__GNUC__ > 4) || (__GNUC__ == 4 && __GNUC_MINOR__ >= 7))
-#define	HAVE_ATOMIC_GCC_BUILTIN	1
+#if !defined(HAVE_ATOMIC_STDATOMIC) && !defined(HAVE_ATOMIC_GCC_BUILTIN) &&                        \
+    !defined(HAVE_ATOMIC_X86_GCC_ASSEMBLY) && !defined(HAVE_ATOMIC_SOLARIS) && !defined(DB_WIN32)
+#if defined(__GNUC__) && ((__GNUC__ > 4) || (__GNUC__ == 4 && __GNUC_MINOR__ >= 7))
+#define HAVE_ATOMIC_GCC_BUILTIN 1
 #elif defined(__clang__)
 #if __has_builtin(__atomic_fetch_add)
-#define	HAVE_ATOMIC_GCC_BUILTIN	1
+#define HAVE_ATOMIC_GCC_BUILTIN 1
 #endif
 #endif
 #endif
@@ -102,13 +97,10 @@
  * Detect legacy GCC __sync_* builtins (Tier 2).
  * GCC 4.1+ provides __sync_* with full barrier semantics.
  */
-#if !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
-    !defined(HAVE_ATOMIC_SYNC_BUILTIN) && \
-    !defined(HAVE_ATOMIC_X86_GCC_ASSEMBLY) && \
-    !defined(HAVE_ATOMIC_SOLARIS) && !defined(DB_WIN32)
-#if defined(__GNUC__) && \
-    ((__GNUC__ > 4) || (__GNUC__ == 4 && __GNUC_MINOR__ >= 1))
-#define	HAVE_ATOMIC_SYNC_BUILTIN	1
+#if !defined(HAVE_ATOMIC_GCC_BUILTIN) && !defined(HAVE_ATOMIC_SYNC_BUILTIN) &&                     \
+    !defined(HAVE_ATOMIC_X86_GCC_ASSEMBLY) && !defined(HAVE_ATOMIC_SOLARIS) && !defined(DB_WIN32)
+#if defined(__GNUC__) && ((__GNUC__ > 4) || (__GNUC__ == 4 && __GNUC_MINOR__ >= 1))
+#define HAVE_ATOMIC_SYNC_BUILTIN 1
 #endif
 #endif
 
@@ -128,7 +120,7 @@
  * any other GCC/Clang-supported architecture.
  * =====================================================================
  */
-#if (defined(HAVE_ATOMIC_STDATOMIC) || defined(HAVE_ATOMIC_GCC_BUILTIN)) && \
+#if (defined(HAVE_ATOMIC_STDATOMIC) || defined(HAVE_ATOMIC_GCC_BUILTIN)) &&                        \
     defined(HAVE_ATOMIC_SUPPORT)
 
 /*
@@ -141,12 +133,10 @@
  * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-void
-__os_atomic_init(p, val)
-	db_atomic_t *p;
-	atomic_value_t val;
+void __os_atomic_init(p, val) db_atomic_t *p;
+atomic_value_t val;
 {
-	__atomic_store_n(&p->value, val, __ATOMIC_RELAXED);
+    __atomic_store_n(&p->value, val, __ATOMIC_RELAXED);
 }
 
 /*
@@ -158,11 +148,9 @@ __os_atomic_init(p, val)
  * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_read(p)
-	const db_atomic_t *p;
+atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
 {
-	/*
+    /*
 	 * ACQUIRE, not SEQ_CST: a reader only needs to observe a fully
 	 * published value (and any writes the publisher released before it).
 	 * SEQ_CST here forced a full barrier on every read -- the hottest
@@ -171,8 +159,7 @@ __os_atomic_read(p)
 	 * order across independent atomics.  Stats-only readers that do not even
 	 * need ACQUIRE use __os_atomic_read_relaxed().
 	 */
-	return (__atomic_load_n(
-	    (volatile atomic_value_t *)&p->value, __ATOMIC_ACQUIRE));
+    return (__atomic_load_n((volatile atomic_value_t *)&p->value, __ATOMIC_ACQUIRE));
 }
 
 /*
@@ -187,12 +174,9 @@ __os_atomic_read(p)
  * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_read_relaxed(p)
-	const db_atomic_t *p;
+atomic_value_t __os_atomic_read_relaxed(p) const db_atomic_t *p;
 {
-	return (__atomic_load_n(
-	    (volatile atomic_value_t *)&p->value, __ATOMIC_RELAXED));
+    return (__atomic_load_n((volatile atomic_value_t *)&p->value, __ATOMIC_RELAXED));
 }
 
 /*
@@ -204,14 +188,12 @@ __os_atomic_read_relaxed(p)
  * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-void
-__os_atomic_store(p, val)
-	db_atomic_t *p;
-	atomic_value_t val;
+void __os_atomic_store(p, val) db_atomic_t *p;
+atomic_value_t val;
 {
-	/* RELEASE, not SEQ_CST: publish this store and everything before it to
+    /* RELEASE, not SEQ_CST: publish this store and everything before it to
 	 * an ACQUIRE reader; no need for a global total order. */
-	__atomic_store_n(&p->value, val, __ATOMIC_RELEASE);
+    __atomic_store_n(&p->value, val, __ATOMIC_RELEASE);
 }
 
 /*
@@ -223,13 +205,12 @@ __os_atomic_store(p, val)
  * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_inc(env, p)
-	ENV *env;
-	db_atomic_t *p;
+atomic_value_t __os_atomic_inc(env, p)
+ENV *env;
+db_atomic_t *p;
 {
-	COMPQUIET(env, NULL);
-	return (__atomic_add_fetch(&p->value, 1, __ATOMIC_ACQ_REL));
+    COMPQUIET(env, NULL);
+    return (__atomic_add_fetch(&p->value, 1, __ATOMIC_ACQ_REL));
 }
 
 /*
@@ -241,13 +222,12 @@ __os_atomic_inc(env, p)
  * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_dec(env, p)
-	ENV *env;
-	db_atomic_t *p;
+atomic_value_t __os_atomic_dec(env, p)
+ENV *env;
+db_atomic_t *p;
 {
-	COMPQUIET(env, NULL);
-	return (__atomic_sub_fetch(&p->value, 1, __ATOMIC_ACQ_REL));
+    COMPQUIET(env, NULL);
+    return (__atomic_sub_fetch(&p->value, 1, __ATOMIC_ACQ_REL));
 }
 
 /*
@@ -260,20 +240,18 @@ __os_atomic_dec(env, p)
  * PUBLIC:     db_atomic_t *, atomic_value_t, atomic_value_t));
  * PUBLIC: #endif
  */
-int
-__os_atomic_cas(env, p, oldval, newval)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t oldval;
-	atomic_value_t newval;
+int __os_atomic_cas(env, p, oldval, newval)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t oldval;
+atomic_value_t newval;
 {
-	atomic_value_t expected;
+    atomic_value_t expected;
 
-	COMPQUIET(env, NULL);
-	expected = oldval;
-	return (__atomic_compare_exchange_n(
-	    &p->value, &expected, newval,
-	    0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST));
+    COMPQUIET(env, NULL);
+    expected = oldval;
+    return (__atomic_compare_exchange_n(&p->value, &expected, newval, 0, __ATOMIC_SEQ_CST,
+                                        __ATOMIC_SEQ_CST));
 }
 
 /*
@@ -290,20 +268,18 @@ __os_atomic_cas(env, p, oldval, newval)
  * PUBLIC:     (ENV *, void *volatile *, void *, void *);
  * PUBLIC: #endif
  */
-int
-__os_atomic_cas_ptr(env, p, oldval, newval)
-	ENV *env;
-	void *volatile *p;
-	void *oldval;
-	void *newval;
+int __os_atomic_cas_ptr(env, p, oldval, newval)
+ENV *env;
+void *volatile *p;
+void *oldval;
+void *newval;
 {
-	intptr_t expected;
+    intptr_t expected;
 
-	COMPQUIET(env, NULL);
-	expected = (intptr_t)oldval;
-	return (__atomic_compare_exchange_n(
-	    (volatile intptr_t *)p, &expected, (intptr_t)newval,
-	    0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST));
+    COMPQUIET(env, NULL);
+    expected = (intptr_t)oldval;
+    return (__atomic_compare_exchange_n((volatile intptr_t *)p, &expected, (intptr_t)newval, 0,
+                                        __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST));
 }
 
 /*
@@ -315,14 +291,13 @@ __os_atomic_cas_ptr(env, p, oldval, newval)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_add(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_add(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	COMPQUIET(env, NULL);
-	return (__atomic_add_fetch(&p->value, val, __ATOMIC_SEQ_CST));
+    COMPQUIET(env, NULL);
+    return (__atomic_add_fetch(&p->value, val, __ATOMIC_SEQ_CST));
 }
 
 /*
@@ -334,14 +309,13 @@ __os_atomic_add(env, p, val)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_fetch_add(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_fetch_add(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	COMPQUIET(env, NULL);
-	return (__atomic_fetch_add(&p->value, val, __ATOMIC_SEQ_CST));
+    COMPQUIET(env, NULL);
+    return (__atomic_fetch_add(&p->value, val, __ATOMIC_SEQ_CST));
 }
 
 /*
@@ -353,14 +327,13 @@ __os_atomic_fetch_add(env, p, val)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_exchange(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_exchange(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	COMPQUIET(env, NULL);
-	return (__atomic_exchange_n(&p->value, val, __ATOMIC_SEQ_CST));
+    COMPQUIET(env, NULL);
+    return (__atomic_exchange_n(&p->value, val, __ATOMIC_SEQ_CST));
 }
 
 /*
@@ -371,10 +344,9 @@ __os_atomic_exchange(env, p, val)
  * PUBLIC: void __os_atomic_thread_fence (void);
  * PUBLIC: #endif
  */
-void
-__os_atomic_thread_fence()
+void __os_atomic_thread_fence()
 {
-	__atomic_thread_fence(__ATOMIC_SEQ_CST);
+    __atomic_thread_fence(__ATOMIC_SEQ_CST);
 }
 
 #ifdef HAVE_64BIT_TYPES
@@ -388,20 +360,18 @@ __os_atomic_thread_fence()
  * PUBLIC:     (ENV *, volatile int64_t *, int64_t, int64_t);
  * PUBLIC: #endif
  */
-int
-__os_atomic_cas_64(env, p, oldval, newval)
-	ENV *env;
-	volatile int64_t *p;
-	int64_t oldval;
-	int64_t newval;
+int __os_atomic_cas_64(env, p, oldval, newval)
+ENV *env;
+volatile int64_t *p;
+int64_t oldval;
+int64_t newval;
 {
-	int64_t expected;
+    int64_t expected;
 
-	COMPQUIET(env, NULL);
-	expected = oldval;
-	return (__atomic_compare_exchange_n(
-	    p, &expected, newval,
-	    0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST));
+    COMPQUIET(env, NULL);
+    expected = oldval;
+    return (
+        __atomic_compare_exchange_n(p, &expected, newval, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST));
 }
 #endif /* HAVE_64BIT_TYPES */
 
@@ -428,13 +398,11 @@ __os_atomic_cas_64(env, p, oldval, newval)
  * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-void
-__os_atomic_init(p, val)
-	db_atomic_t *p;
-	atomic_value_t val;
+void __os_atomic_init(p, val) db_atomic_t *p;
+atomic_value_t val;
 {
-	p->value = val;
-	__sync_synchronize();
+    p->value = val;
+    __sync_synchronize();
 }
 
 /*
@@ -447,16 +415,13 @@ __os_atomic_init(p, val)
  * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_read(p)
-	const db_atomic_t *p;
+atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
 {
-	/*
+    /*
 	 * __sync_* doesn't have a dedicated load; use add-0 for an
 	 * atomic read with barrier.
 	 */
-	return (__sync_add_and_fetch(
-	    (volatile atomic_value_t *)&p->value, 0));
+    return (__sync_add_and_fetch((volatile atomic_value_t *)&p->value, 0));
 }
 
 /*
@@ -469,21 +434,19 @@ __os_atomic_read(p)
  * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-void
-__os_atomic_store(p, val)
-	db_atomic_t *p;
-	atomic_value_t val;
+void __os_atomic_store(p, val) db_atomic_t *p;
+atomic_value_t val;
 {
-	/*
+    /*
 	 * Use a CAS loop to atomically store.  The __sync_* API does
 	 * not provide a direct atomic store primitive.
 	 */
-	for (;;) {
-		atomic_value_t cur;
-		cur = p->value;
-		if (__sync_bool_compare_and_swap(&p->value, cur, val))
-			break;
-	}
+    for (;;) {
+        atomic_value_t cur;
+        cur = p->value;
+        if (__sync_bool_compare_and_swap(&p->value, cur, val))
+            break;
+    }
 }
 
 /*
@@ -496,13 +459,12 @@ __os_atomic_store(p, val)
  * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_inc(env, p)
-	ENV *env;
-	db_atomic_t *p;
+atomic_value_t __os_atomic_inc(env, p)
+ENV *env;
+db_atomic_t *p;
 {
-	COMPQUIET(env, NULL);
-	return (__sync_add_and_fetch(&p->value, 1));
+    COMPQUIET(env, NULL);
+    return (__sync_add_and_fetch(&p->value, 1));
 }
 
 /*
@@ -515,13 +477,12 @@ __os_atomic_inc(env, p)
  * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_dec(env, p)
-	ENV *env;
-	db_atomic_t *p;
+atomic_value_t __os_atomic_dec(env, p)
+ENV *env;
+db_atomic_t *p;
 {
-	COMPQUIET(env, NULL);
-	return (__sync_sub_and_fetch(&p->value, 1));
+    COMPQUIET(env, NULL);
+    return (__sync_sub_and_fetch(&p->value, 1));
 }
 
 /*
@@ -534,15 +495,14 @@ __os_atomic_dec(env, p)
  * PUBLIC:     db_atomic_t *, atomic_value_t, atomic_value_t));
  * PUBLIC: #endif
  */
-int
-__os_atomic_cas(env, p, oldval, newval)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t oldval;
-	atomic_value_t newval;
+int __os_atomic_cas(env, p, oldval, newval)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t oldval;
+atomic_value_t newval;
 {
-	COMPQUIET(env, NULL);
-	return (__sync_bool_compare_and_swap(&p->value, oldval, newval));
+    COMPQUIET(env, NULL);
+    return (__sync_bool_compare_and_swap(&p->value, oldval, newval));
 }
 
 /*
@@ -556,16 +516,15 @@ __os_atomic_cas(env, p, oldval, newval)
  * PUBLIC:     (ENV *, void *volatile *, void *, void *);
  * PUBLIC: #endif
  */
-int
-__os_atomic_cas_ptr(env, p, oldval, newval)
-	ENV *env;
-	void *volatile *p;
-	void *oldval;
-	void *newval;
+int __os_atomic_cas_ptr(env, p, oldval, newval)
+ENV *env;
+void *volatile *p;
+void *oldval;
+void *newval;
 {
-	COMPQUIET(env, NULL);
-	return (__sync_bool_compare_and_swap(
-	    (volatile intptr_t *)p, (intptr_t)oldval, (intptr_t)newval));
+    COMPQUIET(env, NULL);
+    return (
+        __sync_bool_compare_and_swap((volatile intptr_t *)p, (intptr_t)oldval, (intptr_t)newval));
 }
 
 /*
@@ -578,14 +537,13 @@ __os_atomic_cas_ptr(env, p, oldval, newval)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_add(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_add(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	COMPQUIET(env, NULL);
-	return (__sync_add_and_fetch(&p->value, val));
+    COMPQUIET(env, NULL);
+    return (__sync_add_and_fetch(&p->value, val));
 }
 
 /*
@@ -598,14 +556,13 @@ __os_atomic_add(env, p, val)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_fetch_add(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_fetch_add(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	COMPQUIET(env, NULL);
-	return (__sync_fetch_and_add(&p->value, val));
+    COMPQUIET(env, NULL);
+    return (__sync_fetch_and_add(&p->value, val));
 }
 
 /*
@@ -618,20 +575,19 @@ __os_atomic_fetch_add(env, p, val)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_exchange(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_exchange(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	atomic_value_t old;
+    atomic_value_t old;
 
-	COMPQUIET(env, NULL);
-	for (;;) {
-		old = p->value;
-		if (__sync_bool_compare_and_swap(&p->value, old, val))
-			return (old);
-	}
+    COMPQUIET(env, NULL);
+    for (;;) {
+        old = p->value;
+        if (__sync_bool_compare_and_swap(&p->value, old, val))
+            return (old);
+    }
 }
 
 /*
@@ -643,10 +599,9 @@ __os_atomic_exchange(env, p, val)
  * PUBLIC: void __os_atomic_thread_fence (void);
  * PUBLIC: #endif
  */
-void
-__os_atomic_thread_fence()
+void __os_atomic_thread_fence()
 {
-	__sync_synchronize();
+    __sync_synchronize();
 }
 
 #ifdef HAVE_64BIT_TYPES
@@ -660,15 +615,14 @@ __os_atomic_thread_fence()
  * PUBLIC:     (ENV *, volatile int64_t *, int64_t, int64_t);
  * PUBLIC: #endif
  */
-int
-__os_atomic_cas_64(env, p, oldval, newval)
-	ENV *env;
-	volatile int64_t *p;
-	int64_t oldval;
-	int64_t newval;
+int __os_atomic_cas_64(env, p, oldval, newval)
+ENV *env;
+volatile int64_t *p;
+int64_t oldval;
+int64_t newval;
 {
-	COMPQUIET(env, NULL);
-	return (__sync_bool_compare_and_swap(p, oldval, newval));
+    COMPQUIET(env, NULL);
+    return (__sync_bool_compare_and_swap(p, oldval, newval));
 }
 #endif /* HAVE_64BIT_TYPES */
 
@@ -684,7 +638,7 @@ __os_atomic_cas_64(env, p, oldval, newval)
  * =====================================================================
  */
 
-#if defined(HAVE_ATOMIC_X86_GCC_ASSEMBLY) && defined(HAVE_ATOMIC_SUPPORT) && \
+#if defined(HAVE_ATOMIC_X86_GCC_ASSEMBLY) && defined(HAVE_ATOMIC_SUPPORT) &&                       \
     !defined(HAVE_ATOMIC_GCC_BUILTIN) && !defined(HAVE_ATOMIC_SYNC_BUILTIN)
 
 /*
@@ -699,12 +653,10 @@ __os_atomic_cas_64(env, p, oldval, newval)
  * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-void
-__os_atomic_init(p, val)
-	db_atomic_t *p;
-	atomic_value_t val;
+void __os_atomic_init(p, val) db_atomic_t *p;
+atomic_value_t val;
 {
-	p->value = val;
+    p->value = val;
 }
 
 /*
@@ -720,19 +672,17 @@ __os_atomic_init(p, val)
  * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_read(p)
-	const db_atomic_t *p;
+atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
 {
-	atomic_value_t val;
+    atomic_value_t val;
 
-	/*
+    /*
 	 * On x86/x86_64, aligned 32-bit loads are atomic.  Use a
 	 * compiler barrier to prevent reordering.
 	 */
-	val = p->value;
-	__asm__ __volatile__("" ::: "memory");
-	return (val);
+    val = p->value;
+    __asm__ __volatile__("" ::: "memory");
+    return (val);
 }
 
 /*
@@ -748,18 +698,16 @@ __os_atomic_read(p)
  * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-void
-__os_atomic_store(p, val)
-	db_atomic_t *p;
-	atomic_value_t val;
+void __os_atomic_store(p, val) db_atomic_t *p;
+atomic_value_t val;
 {
-	/*
+    /*
 	 * On x86/x86_64, aligned 32-bit stores are atomic.  Use a
 	 * compiler barrier to ensure ordering with surrounding code.
 	 */
-	__asm__ __volatile__("" ::: "memory");
-	p->value = val;
-	__asm__ __volatile__("" ::: "memory");
+    __asm__ __volatile__("" ::: "memory");
+    p->value = val;
+    __asm__ __volatile__("" ::: "memory");
 }
 
 /*
@@ -775,24 +723,20 @@ __os_atomic_store(p, val)
  * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_inc(env, p)
-	ENV *env;
-	db_atomic_t *p;
+atomic_value_t __os_atomic_inc(env, p)
+ENV *env;
+db_atomic_t *p;
 {
-	atomic_value_t temp;
+    atomic_value_t temp;
 
-	COMPQUIET(env, NULL);
-	temp = 1;
-	/*
+    COMPQUIET(env, NULL);
+    temp = 1;
+    /*
 	 * Use "m" constraint for the memory operand to let the compiler
 	 * generate correct addressing, and explicit "l" size suffix.
 	 */
-	__asm__ __volatile__("lock; xaddl %0, %1"
-	    : "+r"(temp), "+m"(p->value)
-	    :
-	    : "memory", "cc");
-	return (temp + 1);
+    __asm__ __volatile__("lock; xaddl %0, %1" : "+r"(temp), "+m"(p->value) : : "memory", "cc");
+    return (temp + 1);
 }
 
 /*
@@ -807,20 +751,16 @@ __os_atomic_inc(env, p)
  * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_dec(env, p)
-	ENV *env;
-	db_atomic_t *p;
+atomic_value_t __os_atomic_dec(env, p)
+ENV *env;
+db_atomic_t *p;
 {
-	atomic_value_t temp;
+    atomic_value_t temp;
 
-	COMPQUIET(env, NULL);
-	temp = -1;
-	__asm__ __volatile__("lock; xaddl %0, %1"
-	    : "+r"(temp), "+m"(p->value)
-	    :
-	    : "memory", "cc");
-	return (temp - 1);
+    COMPQUIET(env, NULL);
+    temp = -1;
+    __asm__ __volatile__("lock; xaddl %0, %1" : "+r"(temp), "+m"(p->value) : : "memory", "cc");
+    return (temp - 1);
 }
 
 /*
@@ -837,33 +777,32 @@ __os_atomic_dec(env, p)
  * PUBLIC:     db_atomic_t *, atomic_value_t, atomic_value_t));
  * PUBLIC: #endif
  */
-int
-__os_atomic_cas(env, p, oldval, newval)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t oldval;
-	atomic_value_t newval;
+int __os_atomic_cas(env, p, oldval, newval)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t oldval;
+atomic_value_t newval;
 {
-	atomic_value_t was;
+    atomic_value_t was;
 
-	COMPQUIET(env, NULL);
-	/*
+    COMPQUIET(env, NULL);
+    /*
 	 * Fast check without locking the cache line.  This is safe
 	 * because a false positive just falls through to the real CAS.
 	 */
-	if (p->value != oldval)
-		return (0);
-	/*
+    if (p->value != oldval)
+        return (0);
+    /*
 	 * Use "m" constraint for the memory operand, and mark it as
 	 * both input and output ("+m") so GCC knows the memory is
 	 * modified.  The "0" constraint ties 'was' to the same register
 	 * as the "a" input.
 	 */
-	__asm__ __volatile__("lock; cmpxchgl %2, %1"
-	    : "=a"(was), "+m"(p->value)
-	    : "r"(newval), "0"(oldval)
-	    : "memory", "cc");
-	return (was == oldval);
+    __asm__ __volatile__("lock; cmpxchgl %2, %1"
+                         : "=a"(was), "+m"(p->value)
+                         : "r"(newval), "0"(oldval)
+                         : "memory", "cc");
+    return (was == oldval);
 }
 
 /*
@@ -878,21 +817,17 @@ __os_atomic_cas(env, p, oldval, newval)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_add(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_add(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	atomic_value_t temp;
+    atomic_value_t temp;
 
-	COMPQUIET(env, NULL);
-	temp = val;
-	__asm__ __volatile__("lock; xaddl %0, %1"
-	    : "+r"(temp), "+m"(p->value)
-	    :
-	    : "memory", "cc");
-	return (temp + val);
+    COMPQUIET(env, NULL);
+    temp = val;
+    __asm__ __volatile__("lock; xaddl %0, %1" : "+r"(temp), "+m"(p->value) : : "memory", "cc");
+    return (temp + val);
 }
 
 /*
@@ -907,22 +842,18 @@ __os_atomic_add(env, p, val)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_fetch_add(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_fetch_add(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	atomic_value_t temp;
+    atomic_value_t temp;
 
-	COMPQUIET(env, NULL);
-	temp = val;
-	/* xadd returns the old value in the register operand. */
-	__asm__ __volatile__("lock; xaddl %0, %1"
-	    : "+r"(temp), "+m"(p->value)
-	    :
-	    : "memory", "cc");
-	return (temp);
+    COMPQUIET(env, NULL);
+    temp = val;
+    /* xadd returns the old value in the register operand. */
+    __asm__ __volatile__("lock; xaddl %0, %1" : "+r"(temp), "+m"(p->value) : : "memory", "cc");
+    return (temp);
 }
 
 /*
@@ -938,22 +869,18 @@ __os_atomic_fetch_add(env, p, val)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_exchange(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_exchange(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	atomic_value_t ret;
+    atomic_value_t ret;
 
-	COMPQUIET(env, NULL);
-	ret = val;
-	/* xchg has an implicit lock prefix; always atomic on x86. */
-	__asm__ __volatile__("xchgl %0, %1"
-	    : "+r"(ret), "+m"(p->value)
-	    :
-	    : "memory");
-	return (ret);
+    COMPQUIET(env, NULL);
+    ret = val;
+    /* xchg has an implicit lock prefix; always atomic on x86. */
+    __asm__ __volatile__("xchgl %0, %1" : "+r"(ret), "+m"(p->value) : : "memory");
+    return (ret);
 }
 
 /*
@@ -968,17 +895,16 @@ __os_atomic_exchange(env, p, val)
  * PUBLIC: void __os_atomic_thread_fence (void);
  * PUBLIC: #endif
  */
-void
-__os_atomic_thread_fence()
+void __os_atomic_thread_fence()
 {
 #if defined(__x86_64__) || defined(x86_64)
-	__asm__ __volatile__("mfence" ::: "memory");
+    __asm__ __volatile__("mfence" ::: "memory");
 #else
-	/*
+    /*
 	 * On 32-bit x86, mfence may not be available (requires SSE2).
 	 * Use a locked add to the stack as a full barrier.
 	 */
-	__asm__ __volatile__("lock; addl $0, (%%esp)" ::: "memory", "cc");
+    __asm__ __volatile__("lock; addl $0, (%%esp)" ::: "memory", "cc");
 #endif
 }
 
@@ -993,7 +919,7 @@ __os_atomic_thread_fence()
  * =====================================================================
  */
 
-#if defined(HAVE_ATOMIC_ARM64_ASSEMBLY) && defined(HAVE_ATOMIC_SUPPORT) && \
+#if defined(HAVE_ATOMIC_ARM64_ASSEMBLY) && defined(HAVE_ATOMIC_SUPPORT) &&                         \
     !defined(HAVE_ATOMIC_GCC_BUILTIN) && !defined(HAVE_ATOMIC_SYNC_BUILTIN)
 
 /*
@@ -1008,12 +934,10 @@ __os_atomic_thread_fence()
  * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-void
-__os_atomic_init(p, val)
-	db_atomic_t *p;
-	atomic_value_t val;
+void __os_atomic_init(p, val) db_atomic_t *p;
+atomic_value_t val;
 {
-	p->value = val;
+    p->value = val;
 }
 
 /*
@@ -1029,23 +953,20 @@ __os_atomic_init(p, val)
  * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_read(p)
-	const db_atomic_t *p;
+atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
 {
-	atomic_value_t val;
+    atomic_value_t val;
 
-	/*
+    /*
 	 * Use ldar (load-acquire) for acquire semantics.
 	 * For full sequential consistency, use dmb after load.
 	 */
-	__asm__ __volatile__(
-	    "ldr %w0, %1\n\t"
-	    "dmb ish"
-	    : "=r"(val)
-	    : "Q"(p->value)
-	    : "memory");
-	return (val);
+    __asm__ __volatile__("ldr %w0, %1\n\t"
+                         "dmb ish"
+                         : "=r"(val)
+                         : "Q"(p->value)
+                         : "memory");
+    return (val);
 }
 
 /*
@@ -1060,21 +981,18 @@ __os_atomic_read(p)
  * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-void
-__os_atomic_store(p, val)
-	db_atomic_t *p;
-	atomic_value_t val;
+void __os_atomic_store(p, val) db_atomic_t *p;
+atomic_value_t val;
 {
-	/*
+    /*
 	 * Use dmb before store, then stlr (store-release) for
 	 * sequential consistency.
 	 */
-	__asm__ __volatile__(
-	    "dmb ish\n\t"
-	    "str %w1, %0"
-	    : "=Q"(p->value)
-	    : "r"(val)
-	    : "memory");
+    __asm__ __volatile__("dmb ish\n\t"
+                         "str %w1, %0"
+                         : "=Q"(p->value)
+                         : "r"(val)
+                         : "memory");
 }
 
 /*
@@ -1090,26 +1008,24 @@ __os_atomic_store(p, val)
  * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_inc(env, p)
-	ENV *env;
-	db_atomic_t *p;
+atomic_value_t __os_atomic_inc(env, p)
+ENV *env;
+db_atomic_t *p;
 {
-	atomic_value_t result, temp;
-	int failed;
+    atomic_value_t result, temp;
+    int failed;
 
-	COMPQUIET(env, NULL);
-	__asm__ __volatile__(
-	    "1:\n\t"
-	    "ldxr %w0, %2\n\t"          /* Load exclusive */
-	    "add %w0, %w0, #1\n\t"      /* Increment */
-	    "stxr %w1, %w0, %2\n\t"     /* Store conditional */
-	    "cbnz %w1, 1b\n\t"          /* Retry if failed */
-	    "dmb ish"                   /* Memory barrier */
-	    : "=&r"(result), "=&r"(failed), "+Q"(p->value)
-	    :
-	    : "memory");
-	return (result);
+    COMPQUIET(env, NULL);
+    __asm__ __volatile__("1:\n\t"
+                         "ldxr %w0, %2\n\t"      /* Load exclusive */
+                         "add %w0, %w0, #1\n\t"  /* Increment */
+                         "stxr %w1, %w0, %2\n\t" /* Store conditional */
+                         "cbnz %w1, 1b\n\t"      /* Retry if failed */
+                         "dmb ish"               /* Memory barrier */
+                         : "=&r"(result), "=&r"(failed), "+Q"(p->value)
+                         :
+                         : "memory");
+    return (result);
 }
 
 /*
@@ -1124,26 +1040,24 @@ __os_atomic_inc(env, p)
  * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_dec(env, p)
-	ENV *env;
-	db_atomic_t *p;
+atomic_value_t __os_atomic_dec(env, p)
+ENV *env;
+db_atomic_t *p;
 {
-	atomic_value_t result, temp;
-	int failed;
+    atomic_value_t result, temp;
+    int failed;
 
-	COMPQUIET(env, NULL);
-	__asm__ __volatile__(
-	    "1:\n\t"
-	    "ldxr %w0, %2\n\t"
-	    "sub %w0, %w0, #1\n\t"
-	    "stxr %w1, %w0, %2\n\t"
-	    "cbnz %w1, 1b\n\t"
-	    "dmb ish"
-	    : "=&r"(result), "=&r"(failed), "+Q"(p->value)
-	    :
-	    : "memory");
-	return (result);
+    COMPQUIET(env, NULL);
+    __asm__ __volatile__("1:\n\t"
+                         "ldxr %w0, %2\n\t"
+                         "sub %w0, %w0, #1\n\t"
+                         "stxr %w1, %w0, %2\n\t"
+                         "cbnz %w1, 1b\n\t"
+                         "dmb ish"
+                         : "=&r"(result), "=&r"(failed), "+Q"(p->value)
+                         :
+                         : "memory");
+    return (result);
 }
 
 /*
@@ -1160,35 +1074,33 @@ __os_atomic_dec(env, p)
  * PUBLIC:     db_atomic_t *, atomic_value_t, atomic_value_t));
  * PUBLIC: #endif
  */
-int
-__os_atomic_cas(env, p, oldval, newval)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t oldval;
-	atomic_value_t newval;
+int __os_atomic_cas(env, p, oldval, newval)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t oldval;
+atomic_value_t newval;
 {
-	atomic_value_t current;
-	int result, failed;
+    atomic_value_t current;
+    int result, failed;
 
-	COMPQUIET(env, NULL);
-	/* Fast check without exclusive access. */
-	if (p->value != oldval)
-		return (0);
+    COMPQUIET(env, NULL);
+    /* Fast check without exclusive access. */
+    if (p->value != oldval)
+        return (0);
 
-	__asm__ __volatile__(
-	    "1:\n\t"
-	    "ldxr %w0, %3\n\t"          /* Load exclusive */
-	    "cmp %w0, %w4\n\t"          /* Compare with expected */
-	    "b.ne 2f\n\t"               /* Exit if not equal */
-	    "stxr %w1, %w5, %3\n\t"     /* Store conditional */
-	    "cbnz %w1, 1b\n\t"          /* Retry if failed */
-	    "2:\n\t"
-	    "cset %w2, eq\n\t"          /* Set result based on comparison */
-	    "dmb ish"
-	    : "=&r"(current), "=&r"(failed), "=&r"(result), "+Q"(p->value)
-	    : "r"(oldval), "r"(newval)
-	    : "memory", "cc");
-	return (result);
+    __asm__ __volatile__("1:\n\t"
+                         "ldxr %w0, %3\n\t"      /* Load exclusive */
+                         "cmp %w0, %w4\n\t"      /* Compare with expected */
+                         "b.ne 2f\n\t"           /* Exit if not equal */
+                         "stxr %w1, %w5, %3\n\t" /* Store conditional */
+                         "cbnz %w1, 1b\n\t"      /* Retry if failed */
+                         "2:\n\t"
+                         "cset %w2, eq\n\t" /* Set result based on comparison */
+                         "dmb ish"
+                         : "=&r"(current), "=&r"(failed), "=&r"(result), "+Q"(p->value)
+                         : "r"(oldval), "r"(newval)
+                         : "memory", "cc");
+    return (result);
 }
 
 /*
@@ -1203,27 +1115,25 @@ __os_atomic_cas(env, p, oldval, newval)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_add(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_add(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	atomic_value_t result;
-	int failed;
+    atomic_value_t result;
+    int failed;
 
-	COMPQUIET(env, NULL);
-	__asm__ __volatile__(
-	    "1:\n\t"
-	    "ldxr %w0, %2\n\t"
-	    "add %w0, %w0, %w3\n\t"
-	    "stxr %w1, %w0, %2\n\t"
-	    "cbnz %w1, 1b\n\t"
-	    "dmb ish"
-	    : "=&r"(result), "=&r"(failed), "+Q"(p->value)
-	    : "r"(val)
-	    : "memory");
-	return (result);
+    COMPQUIET(env, NULL);
+    __asm__ __volatile__("1:\n\t"
+                         "ldxr %w0, %2\n\t"
+                         "add %w0, %w0, %w3\n\t"
+                         "stxr %w1, %w0, %2\n\t"
+                         "cbnz %w1, 1b\n\t"
+                         "dmb ish"
+                         : "=&r"(result), "=&r"(failed), "+Q"(p->value)
+                         : "r"(val)
+                         : "memory");
+    return (result);
 }
 
 /*
@@ -1238,27 +1148,25 @@ __os_atomic_add(env, p, val)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_fetch_add(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_fetch_add(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	atomic_value_t old, temp;
-	int failed;
+    atomic_value_t old, temp;
+    int failed;
 
-	COMPQUIET(env, NULL);
-	__asm__ __volatile__(
-	    "1:\n\t"
-	    "ldxr %w0, %3\n\t"
-	    "add %w2, %w0, %w4\n\t"
-	    "stxr %w1, %w2, %3\n\t"
-	    "cbnz %w1, 1b\n\t"
-	    "dmb ish"
-	    : "=&r"(old), "=&r"(failed), "=&r"(temp), "+Q"(p->value)
-	    : "r"(val)
-	    : "memory");
-	return (old);
+    COMPQUIET(env, NULL);
+    __asm__ __volatile__("1:\n\t"
+                         "ldxr %w0, %3\n\t"
+                         "add %w2, %w0, %w4\n\t"
+                         "stxr %w1, %w2, %3\n\t"
+                         "cbnz %w1, 1b\n\t"
+                         "dmb ish"
+                         : "=&r"(old), "=&r"(failed), "=&r"(temp), "+Q"(p->value)
+                         : "r"(val)
+                         : "memory");
+    return (old);
 }
 
 /*
@@ -1273,26 +1181,24 @@ __os_atomic_fetch_add(env, p, val)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_exchange(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_exchange(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	atomic_value_t old;
-	int failed;
+    atomic_value_t old;
+    int failed;
 
-	COMPQUIET(env, NULL);
-	__asm__ __volatile__(
-	    "1:\n\t"
-	    "ldxr %w0, %2\n\t"
-	    "stxr %w1, %w3, %2\n\t"
-	    "cbnz %w1, 1b\n\t"
-	    "dmb ish"
-	    : "=&r"(old), "=&r"(failed), "+Q"(p->value)
-	    : "r"(val)
-	    : "memory");
-	return (old);
+    COMPQUIET(env, NULL);
+    __asm__ __volatile__("1:\n\t"
+                         "ldxr %w0, %2\n\t"
+                         "stxr %w1, %w3, %2\n\t"
+                         "cbnz %w1, 1b\n\t"
+                         "dmb ish"
+                         : "=&r"(old), "=&r"(failed), "+Q"(p->value)
+                         : "r"(val)
+                         : "memory");
+    return (old);
 }
 
 /*
@@ -1307,10 +1213,9 @@ __os_atomic_exchange(env, p, val)
  * PUBLIC: void __os_atomic_thread_fence (void);
  * PUBLIC: #endif
  */
-void
-__os_atomic_thread_fence()
+void __os_atomic_thread_fence()
 {
-	__asm__ __volatile__("dmb ish" ::: "memory");
+    __asm__ __volatile__("dmb ish" ::: "memory");
 }
 
 #endif /* HAVE_ATOMIC_ARM64_ASSEMBLY && !builtins */
@@ -1325,7 +1230,7 @@ __os_atomic_thread_fence()
  * =====================================================================
  */
 
-#if defined(HAVE_ATOMIC_ARM32_ASSEMBLY) && defined(HAVE_ATOMIC_SUPPORT) && \
+#if defined(HAVE_ATOMIC_ARM32_ASSEMBLY) && defined(HAVE_ATOMIC_SUPPORT) &&                         \
     !defined(HAVE_ATOMIC_GCC_BUILTIN) && !defined(HAVE_ATOMIC_SYNC_BUILTIN)
 
 /*
@@ -1340,12 +1245,10 @@ __os_atomic_thread_fence()
  * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-void
-__os_atomic_init(p, val)
-	db_atomic_t *p;
-	atomic_value_t val;
+void __os_atomic_init(p, val) db_atomic_t *p;
+atomic_value_t val;
 {
-	p->value = val;
+    p->value = val;
 }
 
 /*
@@ -1360,22 +1263,19 @@ __os_atomic_init(p, val)
  * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_read(p)
-	const db_atomic_t *p;
+atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
 {
-	atomic_value_t val;
+    atomic_value_t val;
 
-	/*
+    /*
 	 * Use dmb for full barrier on ARM32.
 	 */
-	__asm__ __volatile__(
-	    "ldr %0, %1\n\t"
-	    "dmb"
-	    : "=r"(val)
-	    : "m"(p->value)
-	    : "memory");
-	return (val);
+    __asm__ __volatile__("ldr %0, %1\n\t"
+                         "dmb"
+                         : "=r"(val)
+                         : "m"(p->value)
+                         : "memory");
+    return (val);
 }
 
 /*
@@ -1390,17 +1290,14 @@ __os_atomic_read(p)
  * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-void
-__os_atomic_store(p, val)
-	db_atomic_t *p;
-	atomic_value_t val;
+void __os_atomic_store(p, val) db_atomic_t *p;
+atomic_value_t val;
 {
-	__asm__ __volatile__(
-	    "dmb\n\t"
-	    "str %1, %0"
-	    : "=m"(p->value)
-	    : "r"(val)
-	    : "memory");
+    __asm__ __volatile__("dmb\n\t"
+                         "str %1, %0"
+                         : "=m"(p->value)
+                         : "r"(val)
+                         : "memory");
 }
 
 /*
@@ -1416,27 +1313,25 @@ __os_atomic_store(p, val)
  * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_inc(env, p)
-	ENV *env;
-	db_atomic_t *p;
+atomic_value_t __os_atomic_inc(env, p)
+ENV *env;
+db_atomic_t *p;
 {
-	atomic_value_t result;
-	int failed;
+    atomic_value_t result;
+    int failed;
 
-	COMPQUIET(env, NULL);
-	__asm__ __volatile__(
-	    "1:\n\t"
-	    "ldrex %0, [%2]\n\t"        /* Load exclusive */
-	    "add %0, %0, #1\n\t"        /* Increment */
-	    "strex %1, %0, [%2]\n\t"    /* Store conditional */
-	    "teq %1, #0\n\t"            /* Test result */
-	    "bne 1b\n\t"                /* Retry if failed */
-	    "dmb"                       /* Memory barrier */
-	    : "=&r"(result), "=&r"(failed)
-	    : "r"(&p->value)
-	    : "memory", "cc");
-	return (result);
+    COMPQUIET(env, NULL);
+    __asm__ __volatile__("1:\n\t"
+                         "ldrex %0, [%2]\n\t"     /* Load exclusive */
+                         "add %0, %0, #1\n\t"     /* Increment */
+                         "strex %1, %0, [%2]\n\t" /* Store conditional */
+                         "teq %1, #0\n\t"         /* Test result */
+                         "bne 1b\n\t"             /* Retry if failed */
+                         "dmb"                    /* Memory barrier */
+                         : "=&r"(result), "=&r"(failed)
+                         : "r"(&p->value)
+                         : "memory", "cc");
+    return (result);
 }
 
 /*
@@ -1451,27 +1346,25 @@ __os_atomic_inc(env, p)
  * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_dec(env, p)
-	ENV *env;
-	db_atomic_t *p;
+atomic_value_t __os_atomic_dec(env, p)
+ENV *env;
+db_atomic_t *p;
 {
-	atomic_value_t result;
-	int failed;
+    atomic_value_t result;
+    int failed;
 
-	COMPQUIET(env, NULL);
-	__asm__ __volatile__(
-	    "1:\n\t"
-	    "ldrex %0, [%2]\n\t"
-	    "sub %0, %0, #1\n\t"
-	    "strex %1, %0, [%2]\n\t"
-	    "teq %1, #0\n\t"
-	    "bne 1b\n\t"
-	    "dmb"
-	    : "=&r"(result), "=&r"(failed)
-	    : "r"(&p->value)
-	    : "memory", "cc");
-	return (result);
+    COMPQUIET(env, NULL);
+    __asm__ __volatile__("1:\n\t"
+                         "ldrex %0, [%2]\n\t"
+                         "sub %0, %0, #1\n\t"
+                         "strex %1, %0, [%2]\n\t"
+                         "teq %1, #0\n\t"
+                         "bne 1b\n\t"
+                         "dmb"
+                         : "=&r"(result), "=&r"(failed)
+                         : "r"(&p->value)
+                         : "memory", "cc");
+    return (result);
 }
 
 /*
@@ -1487,37 +1380,35 @@ __os_atomic_dec(env, p)
  * PUBLIC:     db_atomic_t *, atomic_value_t, atomic_value_t));
  * PUBLIC: #endif
  */
-int
-__os_atomic_cas(env, p, oldval, newval)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t oldval;
-	atomic_value_t newval;
+int __os_atomic_cas(env, p, oldval, newval)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t oldval;
+atomic_value_t newval;
 {
-	atomic_value_t current;
-	int result, failed;
+    atomic_value_t current;
+    int result, failed;
 
-	COMPQUIET(env, NULL);
-	/* Fast check without exclusive access. */
-	if (p->value != oldval)
-		return (0);
+    COMPQUIET(env, NULL);
+    /* Fast check without exclusive access. */
+    if (p->value != oldval)
+        return (0);
 
-	__asm__ __volatile__(
-	    "1:\n\t"
-	    "ldrex %0, [%4]\n\t"        /* Load exclusive */
-	    "cmp %0, %5\n\t"            /* Compare with expected */
-	    "bne 2f\n\t"                /* Exit if not equal */
-	    "strex %1, %6, [%4]\n\t"    /* Store conditional */
-	    "teq %1, #0\n\t"
-	    "bne 1b\n\t"                /* Retry if failed */
-	    "2:\n\t"
-	    "moveq %2, #1\n\t"          /* Success: set result = 1 */
-	    "movne %2, #0\n\t"          /* Failure: set result = 0 */
-	    "dmb"
-	    : "=&r"(current), "=&r"(failed), "=&r"(result), "+m"(p->value)
-	    : "r"(&p->value), "r"(oldval), "r"(newval)
-	    : "memory", "cc");
-	return (result);
+    __asm__ __volatile__("1:\n\t"
+                         "ldrex %0, [%4]\n\t"     /* Load exclusive */
+                         "cmp %0, %5\n\t"         /* Compare with expected */
+                         "bne 2f\n\t"             /* Exit if not equal */
+                         "strex %1, %6, [%4]\n\t" /* Store conditional */
+                         "teq %1, #0\n\t"
+                         "bne 1b\n\t" /* Retry if failed */
+                         "2:\n\t"
+                         "moveq %2, #1\n\t" /* Success: set result = 1 */
+                         "movne %2, #0\n\t" /* Failure: set result = 0 */
+                         "dmb"
+                         : "=&r"(current), "=&r"(failed), "=&r"(result), "+m"(p->value)
+                         : "r"(&p->value), "r"(oldval), "r"(newval)
+                         : "memory", "cc");
+    return (result);
 }
 
 /*
@@ -1532,28 +1423,26 @@ __os_atomic_cas(env, p, oldval, newval)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_add(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_add(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	atomic_value_t result;
-	int failed;
+    atomic_value_t result;
+    int failed;
 
-	COMPQUIET(env, NULL);
-	__asm__ __volatile__(
-	    "1:\n\t"
-	    "ldrex %0, [%2]\n\t"
-	    "add %0, %0, %3\n\t"
-	    "strex %1, %0, [%2]\n\t"
-	    "teq %1, #0\n\t"
-	    "bne 1b\n\t"
-	    "dmb"
-	    : "=&r"(result), "=&r"(failed)
-	    : "r"(&p->value), "r"(val)
-	    : "memory", "cc");
-	return (result);
+    COMPQUIET(env, NULL);
+    __asm__ __volatile__("1:\n\t"
+                         "ldrex %0, [%2]\n\t"
+                         "add %0, %0, %3\n\t"
+                         "strex %1, %0, [%2]\n\t"
+                         "teq %1, #0\n\t"
+                         "bne 1b\n\t"
+                         "dmb"
+                         : "=&r"(result), "=&r"(failed)
+                         : "r"(&p->value), "r"(val)
+                         : "memory", "cc");
+    return (result);
 }
 
 /*
@@ -1568,28 +1457,26 @@ __os_atomic_add(env, p, val)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_fetch_add(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_fetch_add(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	atomic_value_t old, temp;
-	int failed;
+    atomic_value_t old, temp;
+    int failed;
 
-	COMPQUIET(env, NULL);
-	__asm__ __volatile__(
-	    "1:\n\t"
-	    "ldrex %0, [%3]\n\t"
-	    "add %2, %0, %4\n\t"
-	    "strex %1, %2, [%3]\n\t"
-	    "teq %1, #0\n\t"
-	    "bne 1b\n\t"
-	    "dmb"
-	    : "=&r"(old), "=&r"(failed), "=&r"(temp)
-	    : "r"(&p->value), "r"(val)
-	    : "memory", "cc");
-	return (old);
+    COMPQUIET(env, NULL);
+    __asm__ __volatile__("1:\n\t"
+                         "ldrex %0, [%3]\n\t"
+                         "add %2, %0, %4\n\t"
+                         "strex %1, %2, [%3]\n\t"
+                         "teq %1, #0\n\t"
+                         "bne 1b\n\t"
+                         "dmb"
+                         : "=&r"(old), "=&r"(failed), "=&r"(temp)
+                         : "r"(&p->value), "r"(val)
+                         : "memory", "cc");
+    return (old);
 }
 
 /*
@@ -1604,27 +1491,25 @@ __os_atomic_fetch_add(env, p, val)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_exchange(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_exchange(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	atomic_value_t old;
-	int failed;
+    atomic_value_t old;
+    int failed;
 
-	COMPQUIET(env, NULL);
-	__asm__ __volatile__(
-	    "1:\n\t"
-	    "ldrex %0, [%2]\n\t"
-	    "strex %1, %3, [%2]\n\t"
-	    "teq %1, #0\n\t"
-	    "bne 1b\n\t"
-	    "dmb"
-	    : "=&r"(old), "=&r"(failed)
-	    : "r"(&p->value), "r"(val)
-	    : "memory", "cc");
-	return (old);
+    COMPQUIET(env, NULL);
+    __asm__ __volatile__("1:\n\t"
+                         "ldrex %0, [%2]\n\t"
+                         "strex %1, %3, [%2]\n\t"
+                         "teq %1, #0\n\t"
+                         "bne 1b\n\t"
+                         "dmb"
+                         : "=&r"(old), "=&r"(failed)
+                         : "r"(&p->value), "r"(val)
+                         : "memory", "cc");
+    return (old);
 }
 
 /*
@@ -1639,10 +1524,9 @@ __os_atomic_exchange(env, p, val)
  * PUBLIC: void __os_atomic_thread_fence (void);
  * PUBLIC: #endif
  */
-void
-__os_atomic_thread_fence()
+void __os_atomic_thread_fence()
 {
-	__asm__ __volatile__("dmb" ::: "memory");
+    __asm__ __volatile__("dmb" ::: "memory");
 }
 
 #endif /* HAVE_ATOMIC_ARM32_ASSEMBLY && !builtins */
@@ -1655,9 +1539,8 @@ __os_atomic_thread_fence()
  * =====================================================================
  */
 
-#if defined(HAVE_ATOMIC_SOLARIS) && defined(HAVE_ATOMIC_SUPPORT) && \
-    !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
-    !defined(HAVE_ATOMIC_SYNC_BUILTIN)
+#if defined(HAVE_ATOMIC_SOLARIS) && defined(HAVE_ATOMIC_SUPPORT) &&                                \
+    !defined(HAVE_ATOMIC_GCC_BUILTIN) && !defined(HAVE_ATOMIC_SYNC_BUILTIN)
 #include <atomic.h>
 
 /*
@@ -1672,12 +1555,10 @@ __os_atomic_thread_fence()
  * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-void
-__os_atomic_init(p, val)
-	db_atomic_t *p;
-	atomic_value_t val;
+void __os_atomic_init(p, val) db_atomic_t *p;
+atomic_value_t val;
 {
-	p->value = val;
+    p->value = val;
 }
 
 /*
@@ -1692,12 +1573,10 @@ __os_atomic_init(p, val)
  * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_read(p)
-	const db_atomic_t *p;
+atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
 {
-	membar_consumer();
-	return ((atomic_value_t)p->value);
+    membar_consumer();
+    return ((atomic_value_t)p->value);
 }
 
 /*
@@ -1712,13 +1591,11 @@ __os_atomic_read(p)
  * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-void
-__os_atomic_store(p, val)
-	db_atomic_t *p;
-	atomic_value_t val;
+void __os_atomic_store(p, val) db_atomic_t *p;
+atomic_value_t val;
 {
-	p->value = val;
-	membar_producer();
+    p->value = val;
+    membar_producer();
 }
 
 /*
@@ -1733,14 +1610,12 @@ __os_atomic_store(p, val)
  * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_inc(env, p)
-	ENV *env;
-	db_atomic_t *p;
+atomic_value_t __os_atomic_inc(env, p)
+ENV *env;
+db_atomic_t *p;
 {
-	COMPQUIET(env, NULL);
-	return ((atomic_value_t)atomic_inc_uint_nv(
-	    (volatile unsigned int *)&p->value));
+    COMPQUIET(env, NULL);
+    return ((atomic_value_t)atomic_inc_uint_nv((volatile unsigned int *)&p->value));
 }
 
 /*
@@ -1755,14 +1630,12 @@ __os_atomic_inc(env, p)
  * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_dec(env, p)
-	ENV *env;
-	db_atomic_t *p;
+atomic_value_t __os_atomic_dec(env, p)
+ENV *env;
+db_atomic_t *p;
 {
-	COMPQUIET(env, NULL);
-	return ((atomic_value_t)atomic_dec_uint_nv(
-	    (volatile unsigned int *)&p->value));
+    COMPQUIET(env, NULL);
+    return ((atomic_value_t)atomic_dec_uint_nv((volatile unsigned int *)&p->value));
 }
 
 /*
@@ -1778,18 +1651,15 @@ __os_atomic_dec(env, p)
  * PUBLIC:     db_atomic_t *, atomic_value_t, atomic_value_t));
  * PUBLIC: #endif
  */
-int
-__os_atomic_cas(env, p, oldval, newval)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t oldval;
-	atomic_value_t newval;
+int __os_atomic_cas(env, p, oldval, newval)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t oldval;
+atomic_value_t newval;
 {
-	COMPQUIET(env, NULL);
-	return (atomic_cas_32(
-	    (volatile unsigned int *)&p->value,
-	    (unsigned int)oldval,
-	    (unsigned int)newval) == (unsigned int)oldval);
+    COMPQUIET(env, NULL);
+    return (atomic_cas_32((volatile unsigned int *)&p->value, (unsigned int)oldval,
+                          (unsigned int)newval) == (unsigned int)oldval);
 }
 
 /*
@@ -1804,15 +1674,13 @@ __os_atomic_cas(env, p, oldval, newval)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_add(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_add(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	COMPQUIET(env, NULL);
-	return ((atomic_value_t)atomic_add_int_nv(
-	    (volatile unsigned int *)&p->value, val));
+    COMPQUIET(env, NULL);
+    return ((atomic_value_t)atomic_add_int_nv((volatile unsigned int *)&p->value, val));
 }
 
 /*
@@ -1827,22 +1695,20 @@ __os_atomic_add(env, p, val)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_fetch_add(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_fetch_add(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	atomic_value_t old;
+    atomic_value_t old;
 
-	COMPQUIET(env, NULL);
-	/*
+    COMPQUIET(env, NULL);
+    /*
 	 * Solaris has no fetch-and-add; use the add_nv variant and
 	 * subtract to recover the old value.
 	 */
-	old = (atomic_value_t)atomic_add_int_nv(
-	    (volatile unsigned int *)&p->value, val);
-	return (old - val);
+    old = (atomic_value_t)atomic_add_int_nv((volatile unsigned int *)&p->value, val);
+    return (old - val);
 }
 
 /*
@@ -1857,15 +1723,13 @@ __os_atomic_fetch_add(env, p, val)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_exchange(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_exchange(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	COMPQUIET(env, NULL);
-	return ((atomic_value_t)atomic_swap_32(
-	    (volatile unsigned int *)&p->value, (unsigned int)val));
+    COMPQUIET(env, NULL);
+    return ((atomic_value_t)atomic_swap_32((volatile unsigned int *)&p->value, (unsigned int)val));
 }
 
 /*
@@ -1879,10 +1743,9 @@ __os_atomic_exchange(env, p, val)
  * PUBLIC: void __os_atomic_thread_fence (void);
  * PUBLIC: #endif
  */
-void
-__os_atomic_thread_fence()
+void __os_atomic_thread_fence()
 {
-	membar_enter();
+    membar_enter();
 }
 
 #endif /* HAVE_ATOMIC_SOLARIS && !builtins */
@@ -1891,8 +1754,7 @@ __os_atomic_thread_fence()
  * Tier 4 (continued): Windows Interlocked APIs.
  */
 
-#if defined(DB_WIN32) && defined(HAVE_ATOMIC_SUPPORT) && \
-    !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
+#if defined(DB_WIN32) && defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_ATOMIC_GCC_BUILTIN) &&      \
     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
 
 /*
@@ -1901,7 +1763,7 @@ __os_atomic_thread_fence()
  * mut_win32.c); it was referenced here but never defined for this TU.
  */
 #ifndef interlocked_val
-#define	interlocked_val		long volatile *
+#define interlocked_val long volatile *
 #endif
 
 /*
@@ -1915,12 +1777,10 @@ __os_atomic_thread_fence()
  * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-void
-__os_atomic_init(p, val)
-	db_atomic_t *p;
-	atomic_value_t val;
+void __os_atomic_init(p, val) db_atomic_t *p;
+atomic_value_t val;
 {
-	p->value = val;
+    p->value = val;
 }
 
 /*
@@ -1934,16 +1794,14 @@ __os_atomic_init(p, val)
  * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_read(p)
-	const db_atomic_t *p;
+atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
 {
-	/*
+    /*
 	 * On Windows x86/x64, aligned 32-bit reads are atomic.
 	 * Use a compiler barrier to prevent reordering.
 	 */
-	MemoryBarrier();
-	return (p->value);
+    MemoryBarrier();
+    return (p->value);
 }
 
 /*
@@ -1957,13 +1815,10 @@ __os_atomic_read(p)
  * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-void
-__os_atomic_store(p, val)
-	db_atomic_t *p;
-	atomic_value_t val;
+void __os_atomic_store(p, val) db_atomic_t *p;
+atomic_value_t val;
 {
-	InterlockedExchange(
-	    (interlocked_val)(&p->value), (LONG)val);
+    InterlockedExchange((interlocked_val)(&p->value), (LONG)val);
 }
 
 /*
@@ -1977,14 +1832,12 @@ __os_atomic_store(p, val)
  * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_inc(env, p)
-	ENV *env;
-	db_atomic_t *p;
+atomic_value_t __os_atomic_inc(env, p)
+ENV *env;
+db_atomic_t *p;
 {
-	COMPQUIET(env, NULL);
-	return ((atomic_value_t)InterlockedIncrement(
-	    (interlocked_val)(&p->value)));
+    COMPQUIET(env, NULL);
+    return ((atomic_value_t)InterlockedIncrement((interlocked_val)(&p->value)));
 }
 
 /*
@@ -1998,14 +1851,12 @@ __os_atomic_inc(env, p)
  * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_dec(env, p)
-	ENV *env;
-	db_atomic_t *p;
+atomic_value_t __os_atomic_dec(env, p)
+ENV *env;
+db_atomic_t *p;
 {
-	COMPQUIET(env, NULL);
-	return ((atomic_value_t)InterlockedDecrement(
-	    (interlocked_val)(&p->value)));
+    COMPQUIET(env, NULL);
+    return ((atomic_value_t)InterlockedDecrement((interlocked_val)(&p->value)));
 }
 
 /*
@@ -2020,17 +1871,15 @@ __os_atomic_dec(env, p)
  * PUBLIC:     db_atomic_t *, atomic_value_t, atomic_value_t));
  * PUBLIC: #endif
  */
-int
-__os_atomic_cas(env, p, oldval, newval)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t oldval;
-	atomic_value_t newval;
+int __os_atomic_cas(env, p, oldval, newval)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t oldval;
+atomic_value_t newval;
 {
-	COMPQUIET(env, NULL);
-	return (InterlockedCompareExchange(
-	    (interlocked_val)(&p->value),
-	    (LONG)newval, (LONG)oldval) == (LONG)oldval);
+    COMPQUIET(env, NULL);
+    return (InterlockedCompareExchange((interlocked_val)(&p->value), (LONG)newval, (LONG)oldval) ==
+            (LONG)oldval);
 }
 
 /*
@@ -2044,16 +1893,14 @@ __os_atomic_cas(env, p, oldval, newval)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_add(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_add(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	COMPQUIET(env, NULL);
-	/* InterlockedExchangeAdd returns the OLD value. */
-	return ((atomic_value_t)InterlockedExchangeAdd(
-	    (interlocked_val)(&p->value), (LONG)val) + val);
+    COMPQUIET(env, NULL);
+    /* InterlockedExchangeAdd returns the OLD value. */
+    return ((atomic_value_t)InterlockedExchangeAdd((interlocked_val)(&p->value), (LONG)val) + val);
 }
 
 /*
@@ -2067,15 +1914,13 @@ __os_atomic_add(env, p, val)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_fetch_add(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_fetch_add(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	COMPQUIET(env, NULL);
-	return ((atomic_value_t)InterlockedExchangeAdd(
-	    (interlocked_val)(&p->value), (LONG)val));
+    COMPQUIET(env, NULL);
+    return ((atomic_value_t)InterlockedExchangeAdd((interlocked_val)(&p->value), (LONG)val));
 }
 
 /*
@@ -2089,15 +1934,13 @@ __os_atomic_fetch_add(env, p, val)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_exchange(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_exchange(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	COMPQUIET(env, NULL);
-	return ((atomic_value_t)InterlockedExchange(
-	    (interlocked_val)(&p->value), (LONG)val));
+    COMPQUIET(env, NULL);
+    return ((atomic_value_t)InterlockedExchange((interlocked_val)(&p->value), (LONG)val));
 }
 
 /*
@@ -2110,10 +1953,9 @@ __os_atomic_exchange(env, p, val)
  * PUBLIC: void __os_atomic_thread_fence (void);
  * PUBLIC: #endif
  */
-void
-__os_atomic_thread_fence()
+void __os_atomic_thread_fence()
 {
-	MemoryBarrier();
+    MemoryBarrier();
 }
 
 #ifdef HAVE_64BIT_TYPES
@@ -2130,16 +1972,14 @@ __os_atomic_thread_fence()
  * PUBLIC:     (ENV *, volatile int64_t *, int64_t, int64_t);
  * PUBLIC: #endif
  */
-int
-__os_atomic_cas_64(env, p, oldval, newval)
-	ENV *env;
-	volatile int64_t *p;
-	int64_t oldval;
-	int64_t newval;
+int __os_atomic_cas_64(env, p, oldval, newval)
+ENV *env;
+volatile int64_t *p;
+int64_t oldval;
+int64_t newval;
 {
-	COMPQUIET(env, NULL);
-	return (InterlockedCompareExchange64(
-	    p, newval, oldval) == oldval);
+    COMPQUIET(env, NULL);
+    return (InterlockedCompareExchange64(p, newval, oldval) == oldval);
 }
 #endif /* HAVE_64BIT_TYPES */
 
@@ -2174,19 +2014,18 @@ __os_atomic_cas_64(env, p, oldval, newval)
  *	Map an atomic variable address to a protecting mutex.
  *	Uses bit-shift and modulo to distribute across the mutex pool.
  */
-static inline db_mutex_t
-__os_atomic_get_mutex(env, v)
-	ENV *env;
-	db_atomic_t *v;
+static inline db_mutex_t __os_atomic_get_mutex(env, v)
+ENV *env;
+db_atomic_t *v;
 {
-	u_int index;
-	DB_MUTEXREGION *mtxreg;
+    u_int index;
+    DB_MUTEXREGION *mtxreg;
 
-	if (!MUTEX_ON(env))
-		return (MUTEX_INVALID);
-	index = (u_int)(((uintptr_t)(v)) >> 6) % MAX_ATOMIC_MUTEXES;
-	mtxreg = (DB_MUTEXREGION *)env->mutex_handle->reginfo.primary;
-	return (mtxreg->mtx_atomic[index]);
+    if (!MUTEX_ON(env))
+        return (MUTEX_INVALID);
+    index = (u_int)(((uintptr_t)(v)) >> 6) % MAX_ATOMIC_MUTEXES;
+    mtxreg = (DB_MUTEXREGION *)env->mutex_handle->reginfo.primary;
+    return (mtxreg->mtx_atomic[index]);
 }
 
 /*
@@ -2199,12 +2038,10 @@ __os_atomic_get_mutex(env, v)
  * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-void
-__os_atomic_init(p, val)
-	db_atomic_t *p;
-	atomic_value_t val;
+void __os_atomic_init(p, val) db_atomic_t *p;
+atomic_value_t val;
 {
-	p->value = val;
+    p->value = val;
 }
 
 /*
@@ -2217,11 +2054,9 @@ __os_atomic_init(p, val)
  * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_read(p)
-	const db_atomic_t *p;
+atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
 {
-	return (p->value);
+    return (p->value);
 }
 
 /*
@@ -2234,12 +2069,10 @@ __os_atomic_read(p)
  * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-void
-__os_atomic_store(p, val)
-	db_atomic_t *p;
-	atomic_value_t val;
+void __os_atomic_store(p, val) db_atomic_t *p;
+atomic_value_t val;
 {
-	p->value = val;
+    p->value = val;
 }
 
 /*
@@ -2251,19 +2084,18 @@ __os_atomic_store(p, val)
  * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_inc(env, p)
-	ENV *env;
-	db_atomic_t *p;
+atomic_value_t __os_atomic_inc(env, p)
+ENV *env;
+db_atomic_t *p;
 {
-	db_mutex_t mtx;
-	atomic_value_t ret;
+    db_mutex_t mtx;
+    atomic_value_t ret;
 
-	mtx = __os_atomic_get_mutex(env, p);
-	MUTEX_LOCK(env, mtx);
-	ret = ++p->value;
-	MUTEX_UNLOCK(env, mtx);
-	return (ret);
+    mtx = __os_atomic_get_mutex(env, p);
+    MUTEX_LOCK(env, mtx);
+    ret = ++p->value;
+    MUTEX_UNLOCK(env, mtx);
+    return (ret);
 }
 
 /*
@@ -2275,19 +2107,18 @@ __os_atomic_inc(env, p)
  * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_dec(env, p)
-	ENV *env;
-	db_atomic_t *p;
+atomic_value_t __os_atomic_dec(env, p)
+ENV *env;
+db_atomic_t *p;
 {
-	db_mutex_t mtx;
-	atomic_value_t ret;
+    db_mutex_t mtx;
+    atomic_value_t ret;
 
-	mtx = __os_atomic_get_mutex(env, p);
-	MUTEX_LOCK(env, mtx);
-	ret = --p->value;
-	MUTEX_UNLOCK(env, mtx);
-	return (ret);
+    mtx = __os_atomic_get_mutex(env, p);
+    MUTEX_LOCK(env, mtx);
+    ret = --p->value;
+    MUTEX_UNLOCK(env, mtx);
+    return (ret);
 }
 
 /*
@@ -2300,27 +2131,26 @@ __os_atomic_dec(env, p)
  * PUBLIC:     db_atomic_t *, atomic_value_t, atomic_value_t));
  * PUBLIC: #endif
  */
-int
-__os_atomic_cas(env, p, oldval, newval)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t oldval;
-	atomic_value_t newval;
+int __os_atomic_cas(env, p, oldval, newval)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t oldval;
+atomic_value_t newval;
 {
-	db_mutex_t mtx;
-	int ret;
+    db_mutex_t mtx;
+    int ret;
 
-	/* Fast check without lock. */
-	if (p->value != oldval)
-		return (0);
+    /* Fast check without lock. */
+    if (p->value != oldval)
+        return (0);
 
-	mtx = __os_atomic_get_mutex(env, p);
-	MUTEX_LOCK(env, mtx);
-	ret = (p->value == oldval);
-	if (ret)
-		p->value = newval;
-	MUTEX_UNLOCK(env, mtx);
-	return (ret);
+    mtx = __os_atomic_get_mutex(env, p);
+    MUTEX_LOCK(env, mtx);
+    ret = (p->value == oldval);
+    if (ret)
+        p->value = newval;
+    MUTEX_UNLOCK(env, mtx);
+    return (ret);
 }
 
 /*
@@ -2332,21 +2162,20 @@ __os_atomic_cas(env, p, oldval, newval)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_add(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_add(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	db_mutex_t mtx;
-	atomic_value_t ret;
+    db_mutex_t mtx;
+    atomic_value_t ret;
 
-	mtx = __os_atomic_get_mutex(env, p);
-	MUTEX_LOCK(env, mtx);
-	p->value += val;
-	ret = p->value;
-	MUTEX_UNLOCK(env, mtx);
-	return (ret);
+    mtx = __os_atomic_get_mutex(env, p);
+    MUTEX_LOCK(env, mtx);
+    p->value += val;
+    ret = p->value;
+    MUTEX_UNLOCK(env, mtx);
+    return (ret);
 }
 
 /*
@@ -2358,21 +2187,20 @@ __os_atomic_add(env, p, val)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_fetch_add(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_fetch_add(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	db_mutex_t mtx;
-	atomic_value_t ret;
+    db_mutex_t mtx;
+    atomic_value_t ret;
 
-	mtx = __os_atomic_get_mutex(env, p);
-	MUTEX_LOCK(env, mtx);
-	ret = p->value;
-	p->value += val;
-	MUTEX_UNLOCK(env, mtx);
-	return (ret);
+    mtx = __os_atomic_get_mutex(env, p);
+    MUTEX_LOCK(env, mtx);
+    ret = p->value;
+    p->value += val;
+    MUTEX_UNLOCK(env, mtx);
+    return (ret);
 }
 
 /*
@@ -2384,21 +2212,20 @@ __os_atomic_fetch_add(env, p, val)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_exchange(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_exchange(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	db_mutex_t mtx;
-	atomic_value_t ret;
+    db_mutex_t mtx;
+    atomic_value_t ret;
 
-	mtx = __os_atomic_get_mutex(env, p);
-	MUTEX_LOCK(env, mtx);
-	ret = p->value;
-	p->value = val;
-	MUTEX_UNLOCK(env, mtx);
-	return (ret);
+    mtx = __os_atomic_get_mutex(env, p);
+    MUTEX_LOCK(env, mtx);
+    ret = p->value;
+    p->value = val;
+    MUTEX_UNLOCK(env, mtx);
+    return (ret);
 }
 
 /*
@@ -2410,10 +2237,9 @@ __os_atomic_exchange(env, p, val)
  * PUBLIC: void __os_atomic_thread_fence (void);
  * PUBLIC: #endif
  */
-void
-__os_atomic_thread_fence()
+void __os_atomic_thread_fence()
 {
-	/* Mutex lock/unlock provides an implicit full barrier. */
+    /* Mutex lock/unlock provides an implicit full barrier. */
 }
 
 #endif /* !HAVE_ATOMIC_SUPPORT && HAVE_MUTEX_SUPPORT */
@@ -2439,12 +2265,10 @@ __os_atomic_thread_fence()
  * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-void
-__os_atomic_init(p, val)
-	db_atomic_t *p;
-	atomic_value_t val;
+void __os_atomic_init(p, val) db_atomic_t *p;
+atomic_value_t val;
 {
-	p->value = val;
+    p->value = val;
 }
 
 /*
@@ -2456,11 +2280,9 @@ __os_atomic_init(p, val)
  * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_read(p)
-	const db_atomic_t *p;
+atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
 {
-	return (p->value);
+    return (p->value);
 }
 
 /*
@@ -2472,12 +2294,10 @@ __os_atomic_read(p)
  * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-void
-__os_atomic_store(p, val)
-	db_atomic_t *p;
-	atomic_value_t val;
+void __os_atomic_store(p, val) db_atomic_t *p;
+atomic_value_t val;
 {
-	p->value = val;
+    p->value = val;
 }
 
 /*
@@ -2489,13 +2309,12 @@ __os_atomic_store(p, val)
  * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_inc(env, p)
-	ENV *env;
-	db_atomic_t *p;
+atomic_value_t __os_atomic_inc(env, p)
+ENV *env;
+db_atomic_t *p;
 {
-	COMPQUIET(env, NULL);
-	return (++p->value);
+    COMPQUIET(env, NULL);
+    return (++p->value);
 }
 
 /*
@@ -2507,13 +2326,12 @@ __os_atomic_inc(env, p)
  * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_dec(env, p)
-	ENV *env;
-	db_atomic_t *p;
+atomic_value_t __os_atomic_dec(env, p)
+ENV *env;
+db_atomic_t *p;
 {
-	COMPQUIET(env, NULL);
-	return (--p->value);
+    COMPQUIET(env, NULL);
+    return (--p->value);
 }
 
 /*
@@ -2526,18 +2344,17 @@ __os_atomic_dec(env, p)
  * PUBLIC:     db_atomic_t *, atomic_value_t, atomic_value_t));
  * PUBLIC: #endif
  */
-int
-__os_atomic_cas(env, p, oldval, newval)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t oldval;
-	atomic_value_t newval;
+int __os_atomic_cas(env, p, oldval, newval)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t oldval;
+atomic_value_t newval;
 {
-	COMPQUIET(env, NULL);
-	if (p->value != oldval)
-		return (0);
-	p->value = newval;
-	return (1);
+    COMPQUIET(env, NULL);
+    if (p->value != oldval)
+        return (0);
+    p->value = newval;
+    return (1);
 }
 
 /*
@@ -2549,15 +2366,14 @@ __os_atomic_cas(env, p, oldval, newval)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_add(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_add(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	COMPQUIET(env, NULL);
-	p->value += val;
-	return (p->value);
+    COMPQUIET(env, NULL);
+    p->value += val;
+    return (p->value);
 }
 
 /*
@@ -2569,18 +2385,17 @@ __os_atomic_add(env, p, val)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_fetch_add(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_fetch_add(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	atomic_value_t old;
+    atomic_value_t old;
 
-	COMPQUIET(env, NULL);
-	old = p->value;
-	p->value += val;
-	return (old);
+    COMPQUIET(env, NULL);
+    old = p->value;
+    p->value += val;
+    return (old);
 }
 
 /*
@@ -2592,18 +2407,17 @@ __os_atomic_fetch_add(env, p, val)
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t
-__os_atomic_exchange(env, p, val)
-	ENV *env;
-	db_atomic_t *p;
-	atomic_value_t val;
+atomic_value_t __os_atomic_exchange(env, p, val)
+ENV *env;
+db_atomic_t *p;
+atomic_value_t val;
 {
-	atomic_value_t old;
+    atomic_value_t old;
 
-	COMPQUIET(env, NULL);
-	old = p->value;
-	p->value = val;
-	return (old);
+    COMPQUIET(env, NULL);
+    old = p->value;
+    p->value = val;
+    return (old);
 }
 
 /*
@@ -2614,13 +2428,11 @@ __os_atomic_exchange(env, p, val)
  * PUBLIC: void __os_atomic_thread_fence (void);
  * PUBLIC: #endif
  */
-void
-__os_atomic_thread_fence()
+void __os_atomic_thread_fence()
 {
 }
 
 #endif /* !HAVE_ATOMIC_SUPPORT && !HAVE_MUTEX_SUPPORT */
-
 
 /*
  * __os_atomic_cas_ptr -- generic fallback.
@@ -2641,48 +2453,46 @@ __os_atomic_thread_fence()
  * PUBLIC:     (ENV *, void *volatile *, void *, void *);
  * PUBLIC: #endif
  */
-#if !(defined(HAVE_ATOMIC_GCC_BUILTIN) && defined(HAVE_ATOMIC_SUPPORT)) &&  \
+#if !(defined(HAVE_ATOMIC_GCC_BUILTIN) && defined(HAVE_ATOMIC_SUPPORT)) &&                         \
     !(defined(HAVE_ATOMIC_SYNC_BUILTIN) && defined(HAVE_ATOMIC_SUPPORT))
-int
-__os_atomic_cas_ptr(env, p, oldval, newval)
-	ENV *env;
-	void *volatile *p;
-	void *oldval;
-	void *newval;
+int __os_atomic_cas_ptr(env, p, oldval, newval)
+ENV *env;
+void *volatile *p;
+void *oldval;
+void *newval;
 {
-#if defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_64BIT_TYPES) &&		\
-    SIZEOF_CHAR_P == 8
-	/* Native 64-bit CAS (x86/ARM asm, Solaris, Windows tiers). */
-	return (__os_atomic_cas_64(env, (volatile int64_t *)(void *)p,
-	    (int64_t)(intptr_t)oldval, (int64_t)(intptr_t)newval));
+#if defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_64BIT_TYPES) && SIZEOF_CHAR_P == 8
+    /* Native 64-bit CAS (x86/ARM asm, Solaris, Windows tiers). */
+    return (__os_atomic_cas_64(env, (volatile int64_t *)(void *)p, (int64_t)(intptr_t)oldval,
+                               (int64_t)(intptr_t)newval));
 #elif defined(HAVE_ATOMIC_SUPPORT) && SIZEOF_CHAR_P == 4
-	/*
+    /*
 	 * 32-bit pointers via the native 32-bit CAS.  db_atomic_t's only
 	 * member `value` is at offset 0, so the head word aliases it safely.
 	 */
-	return (__os_atomic_cas(env, (db_atomic_t *)(void *)p,
-	    (atomic_value_t)(intptr_t)oldval, (atomic_value_t)(intptr_t)newval));
+    return (__os_atomic_cas(env, (db_atomic_t *)(void *)p, (atomic_value_t)(intptr_t)oldval,
+                            (atomic_value_t)(intptr_t)newval));
 #elif defined(HAVE_MUTEX_SUPPORT)
-	/* Mutex-emulated CAS: hash the address to an atomic-pool mutex. */
-	db_mutex_t mtx;
-	int ret;
+    /* Mutex-emulated CAS: hash the address to an atomic-pool mutex. */
+    db_mutex_t mtx;
+    int ret;
 
-	mtx = __os_atomic_get_mutex(env, (db_atomic_t *)(void *)p);
-	MUTEX_LOCK(env, mtx);
-	if (*p == oldval) {
-		*p = newval;
-		ret = 1;
-	} else
-		ret = 0;
-	MUTEX_UNLOCK(env, mtx);
-	return (ret);
+    mtx = __os_atomic_get_mutex(env, (db_atomic_t *)(void *)p);
+    MUTEX_LOCK(env, mtx);
+    if (*p == oldval) {
+        *p = newval;
+        ret = 1;
+    } else
+        ret = 0;
+    MUTEX_UNLOCK(env, mtx);
+    return (ret);
 #else
-	/* No atomics and no mutex emulation: single-threaded only. */
-	COMPQUIET(env, NULL);
-	if (*p != oldval)
-		return (0);
-	*p = newval;
-	return (1);
+    /* No atomics and no mutex emulation: single-threaded only. */
+    COMPQUIET(env, NULL);
+    if (*p != oldval)
+        return (0);
+    *p = newval;
+    return (1);
 #endif
 }
 #endif /* fallback __os_atomic_cas_ptr */

@@ -23,51 +23,50 @@
  * This is slightly different to the VxWorks and hp code above, since QNX does
  * supply a fsync call, it just has a unique requirement.
  */
-int
-__qnx_fsync(fhp)
-	DB_FH *fhp;
+int __qnx_fsync(fhp)
+DB_FH *fhp;
 {
-	int ret;
-	int fd, unset, flags;
+    int ret;
+    int fd, unset, flags;
 
-	fd = fhp->fd;
-	unset = 1;
-	ret = flags = 0;
-	if (F_ISSET(fhp, DB_FH_REGION))
-	{
-		RETRY_CHK(fcntl(fd, F_GETFL), ret);
-		if (ret == -1)
-			goto err;
-		/*
+    fd = fhp->fd;
+    unset = 1;
+    ret = flags = 0;
+    if (F_ISSET(fhp, DB_FH_REGION)) {
+        RETRY_CHK(fcntl(fd, F_GETFL), ret);
+        if (ret == -1)
+            goto err;
+        /*
 		 * if already has O_DSYNC flag, we can't remove it
 		 * after the empty write
 		 */
-		if (ret & O_DSYNC != 0)
-			unset = 0;
-		else {
-			ret |= O_DSYNC;
-			flags = ret;
-			RETRY_CHK(fcntl(fd, F_SETFL, flags), ret);
-			if (ret == -1)
-				goto err;
-		}
-		/* Do an empty write, to force a sync */
-		RETRY_CHK(write(fd, "", 0), ret);
-		if (ret == -1)
-			goto err;
-		/* remove the O_DSYNC flag if necessary */
-		if (unset) {
-			RETRY_CHK(fcntl(fd, F_GETFL), ret);
-			if (ret == -1)
-				goto err;
-			ret &= ~O_DSYNC;
-			flags = ret;
-			RETRY_CHK(fcntl(fd, F_SETFL, flags), ret);
-			if (ret == -1)
-				goto err;
-		}
-	} else
-		RETRY_CHK(fdatasync(fd), ret);
+        if (ret & O_DSYNC != 0)
+            unset = 0;
+        else {
+            ret |= O_DSYNC;
+            flags = ret;
+            RETRY_CHK(fcntl(fd, F_SETFL, flags), ret);
+            if (ret == -1)
+                goto err;
+        }
+        /* Do an empty write, to force a sync */
+        RETRY_CHK(write(fd, "", 0), ret);
+        if (ret == -1)
+            goto err;
+        /* remove the O_DSYNC flag if necessary */
+        if (unset) {
+            RETRY_CHK(fcntl(fd, F_GETFL), ret);
+            if (ret == -1)
+                goto err;
+            ret &= ~O_DSYNC;
+            flags = ret;
+            RETRY_CHK(fcntl(fd, F_SETFL, flags), ret);
+            if (ret == -1)
+                goto err;
+        }
+    } else
+        RETRY_CHK(fdatasync(fd), ret);
 
-err:	return (ret);
+err:
+    return (ret);
 }

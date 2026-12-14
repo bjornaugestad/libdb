@@ -17,18 +17,17 @@
  * PUBLIC: time_t time (time_t *);
  * PUBLIC: #endif
  */
-time_t
-time(nowp)
-	time_t *nowp;
+time_t time(nowp)
+time_t *nowp;
 {
-	db_timespec t;
-	time_t res;
+    db_timespec t;
+    time_t res;
 
-	__os_gettime(NULL, &t, 0);
+    __os_gettime(NULL, &t, 0);
 
-	res = t.tv_sec + t.tv_nsec / NS_PER_SEC;
+    res = t.tv_sec + t.tv_nsec / NS_PER_SEC;
 
-	if (nowp != NULL)
-		*nowp = res;
-	return (res);
+    if (nowp != NULL)
+        *nowp = res;
+    return (res);
 }

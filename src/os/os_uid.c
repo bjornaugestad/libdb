@@ -16,40 +16,37 @@
  *
  * PUBLIC: void __os_unique_id (ENV *, uint32_t *);
  */
-void
-__os_unique_id(env, idp)
-	ENV *env;
-	uint32_t *idp;
+void __os_unique_id(env, idp) ENV *env;
+uint32_t *idp;
 {
-	DB_ENV *dbenv;
-	db_timespec v;
-	pid_t pid;
-	uint32_t id;
+    DB_ENV *dbenv;
+    db_timespec v;
+    pid_t pid;
+    uint32_t id;
 
-	*idp = 0;
+    *idp = 0;
 
-	dbenv = env == NULL ? NULL : env->dbenv;
+    dbenv = env == NULL ? NULL : env->dbenv;
 
-	/*
+    /*
 	 * Our randomized value is comprised of our process ID, the current
 	 * time of day and a stack address, all XOR'd together.
 	 */
-	__os_id(dbenv, &pid, NULL);
-	__os_gettime(env, &v, 1);
+    __os_id(dbenv, &pid, NULL);
+    __os_gettime(env, &v, 1);
 
-	id = (uint32_t)pid ^
-	    (uint32_t)v.tv_sec ^ (uint32_t)v.tv_nsec ^ P_TO_UINT32(&pid);
+    id = (uint32_t)pid ^ (uint32_t)v.tv_sec ^ (uint32_t)v.tv_nsec ^ P_TO_UINT32(&pid);
 
-	/*
+    /*
 	 * We could try and find a reasonable random-number generator, but
 	 * that's not all that easy to do.  Seed and use srand()/rand(), if
 	 * we can find them.
 	 */
-	if (DB_GLOBAL(uid_init) == 0) {
-		DB_GLOBAL(uid_init) = 1;
-		srand((u_int)id);
-	}
-	id ^= (u_int)rand();
+    if (DB_GLOBAL(uid_init) == 0) {
+        DB_GLOBAL(uid_init) = 1;
+        srand((u_int)id);
+    }
+    id ^= (u_int)rand();
 
-	*idp = id;
+    *idp = id;
 }

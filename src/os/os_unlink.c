@@ -16,44 +16,41 @@
  *
  * PUBLIC: int __os_unlink (ENV *, const char *, int);
  */
-int
-__os_unlink(env, path, overwrite_test)
-	ENV *env;
-	const char *path;
-	int overwrite_test;
+int __os_unlink(env, path, overwrite_test)
+ENV *env;
+const char *path;
+int overwrite_test;
 {
-	DB_ENV *dbenv;
-	int ret, t_ret;
+    DB_ENV *dbenv;
+    int ret, t_ret;
 
-	dbenv = env == NULL ? NULL : env->dbenv;
+    dbenv = env == NULL ? NULL : env->dbenv;
 
-	if (dbenv != NULL &&
-	    FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
-		__db_msg(env, DB_STR_A("0160", "fileops: unlink %s",
-		    "%s"), path);
+    if (dbenv != NULL && FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
+        __db_msg(env, DB_STR_A("0160", "fileops: unlink %s", "%s"), path);
 
-	/* Optionally overwrite the contents of the file to enhance security. */
-	if (dbenv != NULL && overwrite_test && F_ISSET(dbenv, DB_ENV_OVERWRITE))
-		(void)__db_file_multi_write(env, path);
+    /* Optionally overwrite the contents of the file to enhance security. */
+    if (dbenv != NULL && overwrite_test && F_ISSET(dbenv, DB_ENV_OVERWRITE))
+        (void)__db_file_multi_write(env, path);
 
-	LAST_PANIC_CHECK_BEFORE_IO(env);
+    LAST_PANIC_CHECK_BEFORE_IO(env);
 
-	if (DB_GLOBAL(j_unlink) != NULL)
-		ret = DB_GLOBAL(j_unlink)(path);
-	else {
-		RETRY_CHK((unlink(CHAR_STAR_CAST path)), ret);
+    if (DB_GLOBAL(j_unlink) != NULL)
+        ret = DB_GLOBAL(j_unlink)(path);
+    else {
+        RETRY_CHK((unlink(CHAR_STAR_CAST path)), ret);
 #ifdef HAVE_QNX
-		/*
+        /*
 		 * The file may be a region file created by shm_open, not a
 		 * regular file.  Try and delete using unlink, and if that
 		 * fails for an unexpected reason, try a shared memory unlink.
 		 */
-		if (ret != 0 && __os_posix_err(ret) != ENOENT)
-			RETRY_CHK((shm_unlink(path)), ret);
+        if (ret != 0 && __os_posix_err(ret) != ENOENT)
+            RETRY_CHK((shm_unlink(path)), ret);
 #endif
-	}
+    }
 
-	/*
+    /*
 	 * !!!
 	 * The results of unlink are file system driver specific on VxWorks.
 	 * In the case of removing a file that did not exist, some, at least,
@@ -68,13 +65,12 @@ __os_unlink(env, path, overwrite_test)
 	 * are expecting not to be there.  Reporting errors in these cases
 	 * is annoying.
 	 */
-	if (ret != 0) {
-		t_ret = __os_posix_err(ret);
-		if (t_ret != ENOENT)
-			__db_syserr(env, ret, DB_STR_A("0161",
-			    "unlink: %s", "%s"), path);
-		ret = t_ret;
-	}
+    if (ret != 0) {
+        t_ret = __os_posix_err(ret);
+        if (t_ret != ENOENT)
+            __db_syserr(env, ret, DB_STR_A("0161", "unlink: %s", "%s"), path);
+        ret = t_ret;
+    }
 
-	return (ret);
+    return (ret);
 }

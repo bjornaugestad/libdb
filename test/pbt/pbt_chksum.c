@@ -53,83 +53,76 @@
 
 /* Exported by libdb (PUBLIC: prototypes in src/hmac/hmac.c). */
 extern void __db_chksum(void *, u_int8_t *, size_t, u_int8_t *, u_int8_t *);
-extern int __db_check_chksum(void *, void *, void *,
-    u_int8_t *, void *, size_t, int);
+extern int __db_check_chksum(void *, void *, void *, u_int8_t *, void *, size_t, int);
 
 #if defined(PBT_HAVE_HEGEL)
 
 #include <string.h>
 
-#define SUMLEN 4	/* non-crypto checksum is sizeof(uint32_t) */
+#define SUMLEN 4 /* non-crypto checksum is sizeof(uint32_t) */
 
-static uint8_t *
-draw_buf(hegel_test_case *tc, size_t *lenp)
+static uint8_t *draw_buf(hegel_test_case *tc, size_t *lenp)
 {
-	return (hegel_draw_bytes(tc, hegel_binary(0, 256), lenp));
+    return (hegel_draw_bytes(tc, hegel_binary(0, 256), lenp));
 }
 
 /* P1: the checksum is a pure function of the data bytes. */
-static void
-prop_deterministic(hegel_test_case *tc, void *u)
+static void prop_deterministic(hegel_test_case *tc, void *u)
 {
-	uint8_t *d;
-	size_t len = 0;
-	u_int8_t s1[SUMLEN], s2[SUMLEN];
-	(void)u;
+    uint8_t *d;
+    size_t len = 0;
+    u_int8_t s1[SUMLEN], s2[SUMLEN];
+    (void)u;
 
-	d = draw_buf(tc, &len);
-	memset(s1, 0xAA, SUMLEN);
-	memset(s2, 0x55, SUMLEN);
-	__db_chksum(NULL, d, len, NULL, s1);
-	__db_chksum(NULL, d, len, NULL, s2);
-	PBT_CHECK(memcmp(s1, s2, SUMLEN) == 0,
-	    "checksum not deterministic for identical input");
-	free(d);
+    d = draw_buf(tc, &len);
+    memset(s1, 0xAA, SUMLEN);
+    memset(s2, 0x55, SUMLEN);
+    __db_chksum(NULL, d, len, NULL, s1);
+    __db_chksum(NULL, d, len, NULL, s2);
+    PBT_CHECK(memcmp(s1, s2, SUMLEN) == 0, "checksum not deterministic for identical input");
+    free(d);
 }
 
 /* P2: a freshly computed checksum verifies against the same data. */
-static void
-prop_verify_accepts(hegel_test_case *tc, void *u)
+static void prop_verify_accepts(hegel_test_case *tc, void *u)
 {
-	uint8_t *d;
-	size_t len = 0;
-	u_int8_t sum[SUMLEN];
-	int ret;
-	(void)u;
+    uint8_t *d;
+    size_t len = 0;
+    u_int8_t sum[SUMLEN];
+    int ret;
+    (void)u;
 
-	d = draw_buf(tc, &len);
-	__db_chksum(NULL, d, len, NULL, sum);
-	ret = __db_check_chksum(NULL, NULL, NULL, sum, d, len, 0);
-	PBT_CHECK(ret == 0, "valid checksum rejected by check");
-	free(d);
+    d = draw_buf(tc, &len);
+    __db_chksum(NULL, d, len, NULL, sum);
+    ret = __db_check_chksum(NULL, NULL, NULL, sum, d, len, 0);
+    PBT_CHECK(ret == 0, "valid checksum rejected by check");
+    free(d);
 }
 
 /*
  * P3: flip one bit of the data; the stored checksum must no longer
  * verify.  (We require len > 0 so there is a bit to flip.)
  */
-static void
-prop_detects_bitflip(hegel_test_case *tc, void *u)
+static void prop_detects_bitflip(hegel_test_case *tc, void *u)
 {
-	uint8_t *d;
-	size_t len = 0, bytepos;
-	int bitpos, ret;
-	u_int8_t sum[SUMLEN];
-	(void)u;
+    uint8_t *d;
+    size_t len = 0, bytepos;
+    int bitpos, ret;
+    u_int8_t sum[SUMLEN];
+    (void)u;
 
-	d = hegel_draw_bytes(tc, hegel_binary(1, 256), &len);
-	hegel_assume(len >= 1);
+    d = hegel_draw_bytes(tc, hegel_binary(1, 256), &len);
+    hegel_assume(len >= 1);
 
-	__db_chksum(NULL, d, len, NULL, sum);
+    __db_chksum(NULL, d, len, NULL, sum);
 
-	bytepos = (size_t)hegel_draw_int(tc,
-	    hegel_integers(0, (int64_t)len - 1));
-	bitpos = (int)hegel_draw_int(tc, hegel_integers(0, 7));
-	d[bytepos] ^= (u_int8_t)(1u << bitpos);	/* corrupt one bit */
+    bytepos = (size_t)hegel_draw_int(tc, hegel_integers(0, (int64_t)len - 1));
+    bitpos = (int)hegel_draw_int(tc, hegel_integers(0, 7));
+    d[bytepos] ^= (u_int8_t)(1u << bitpos); /* corrupt one bit */
 
-	ret = __db_check_chksum(NULL, NULL, NULL, sum, d, len, 0);
-	PBT_CHECK(ret != 0, "single-bit corruption not detected");
-	free(d);
+    ret = __db_check_chksum(NULL, NULL, NULL, sum, d, len, 0);
+    PBT_CHECK(ret != 0, "single-bit corruption not detected");
+    free(d);
 }
 
 /*
@@ -137,44 +130,39 @@ prop_detects_bitflip(hegel_test_case *tc, void *u)
  * compares the supplied checksum bytes against the freshly recomputed
  * hash, so any change to the checksum field is caught.
  */
-static void
-prop_detects_wrong_sum(hegel_test_case *tc, void *u)
+static void prop_detects_wrong_sum(hegel_test_case *tc, void *u)
 {
-	uint8_t *d;
-	size_t len = 0;
-	u_int8_t sum[SUMLEN];
-	int bytepos, bitpos, ret;
-	(void)u;
+    uint8_t *d;
+    size_t len = 0;
+    u_int8_t sum[SUMLEN];
+    int bytepos, bitpos, ret;
+    (void)u;
 
-	d = draw_buf(tc, &len);
-	__db_chksum(NULL, d, len, NULL, sum);
+    d = draw_buf(tc, &len);
+    __db_chksum(NULL, d, len, NULL, sum);
 
-	bytepos = (int)hegel_draw_int(tc, hegel_integers(0, SUMLEN - 1));
-	bitpos = (int)hegel_draw_int(tc, hegel_integers(0, 7));
-	sum[bytepos] ^= (u_int8_t)(1u << bitpos);	/* corrupt the checksum */
+    bytepos = (int)hegel_draw_int(tc, hegel_integers(0, SUMLEN - 1));
+    bitpos = (int)hegel_draw_int(tc, hegel_integers(0, 7));
+    sum[bytepos] ^= (u_int8_t)(1u << bitpos); /* corrupt the checksum */
 
-	ret = __db_check_chksum(NULL, NULL, NULL, sum, d, len, 0);
-	PBT_CHECK(ret != 0, "corrupted checksum field not detected");
-	free(d);
+    ret = __db_check_chksum(NULL, NULL, NULL, sum, d, len, 0);
+    PBT_CHECK(ret != 0, "corrupted checksum field not detected");
+    free(d);
 }
 
-static const pbt_entry_t tests[] = {
-	{ "deterministic",     prop_deterministic,     500 },
-	{ "verify_accepts",    prop_verify_accepts,    500 },
-	{ "detects_bitflip",   prop_detects_bitflip,   800 },
-	{ "detects_wrong_sum", prop_detects_wrong_sum, 600 },
-	{ NULL, NULL, 0 }
-};
+static const pbt_entry_t tests[] = {{"deterministic", prop_deterministic, 500},
+                                    {"verify_accepts", prop_verify_accepts, 500},
+                                    {"detects_bitflip", prop_detects_bitflip, 800},
+                                    {"detects_wrong_sum", prop_detects_wrong_sum, 600},
+                                    {NULL, NULL, 0}};
 
 #else
 
-static const pbt_entry_t tests[] = {
-	{ "deterministic",     NULL, 0 },
-	{ "verify_accepts",    NULL, 0 },
-	{ "detects_bitflip",   NULL, 0 },
-	{ "detects_wrong_sum", NULL, 0 },
-	{ NULL, NULL, 0 }
-};
+static const pbt_entry_t tests[] = {{"deterministic", NULL, 0},
+                                    {"verify_accepts", NULL, 0},
+                                    {"detects_bitflip", NULL, 0},
+                                    {"detects_wrong_sum", NULL, 0},
+                                    {NULL, NULL, 0}};
 
 #endif
 

@@ -7,7 +7,7 @@
  */
 
 #ifndef _DB_GLOBALS_H_
-#define	_DB_GLOBALS_H_
+#define _DB_GLOBALS_H_
 
 #if defined(__cplusplus)
 extern "C" {
@@ -20,74 +20,73 @@ extern "C" {
  *******************************************************/
 typedef struct __db_globals {
 #ifdef DB_WIN32
-	/*
+    /*
 	 * These fields are used by the Windows implementation of mutexes.
 	 * Usually they are initialized by the first DB API call to lock a
 	 * mutex. If that would result in the mutexes being inaccessible by
 	 * other threads (e.g., ones which have lesser privileges) the
 	 * application may first call db_env_set_win_security().
 	 */
-	SECURITY_DESCRIPTOR win_default_sec_desc;
-	SECURITY_ATTRIBUTES win_default_sec_attr;
-	SECURITY_ATTRIBUTES *win_sec_attr;
+    SECURITY_DESCRIPTOR win_default_sec_desc;
+    SECURITY_ATTRIBUTES win_default_sec_attr;
+    SECURITY_ATTRIBUTES *win_sec_attr;
 #endif
-	
-	/* TAILQ_HEAD(__envq, __dbenv) envq; */
-	struct __envq {
-		struct __env *tqh_first;
-		struct __env **tqh_last;
-	} envq;
 
-	char *db_line;			/* DB display string. */
+    /* TAILQ_HEAD(__envq, __dbenv) envq; */
+    struct __envq {
+        struct __env *tqh_first;
+        struct __env **tqh_last;
+    } envq;
 
-	char error_buf[40];		/* Error string buffer. */
+    char *db_line; /* DB display string. */
 
-	int uid_init;			/* srand set in UID generator */
+    char error_buf[40]; /* Error string buffer. */
 
-	u_long rand_next;		/* rand/srand value */
+    int uid_init; /* srand set in UID generator */
 
-	uint32_t fid_serial;		/* file id counter */
+    u_long rand_next; /* rand/srand value */
 
-	int db_errno;			/* Errno value if not available */
+    uint32_t fid_serial; /* file id counter */
 
-	size_t num_active_pids;		/* number of entries in active_pids */
+    int db_errno; /* Errno value if not available */
 
-	size_t size_active_pids;	/* allocated size of active_pids */
+    size_t num_active_pids; /* number of entries in active_pids */
 
-	pid_t *active_pids;		/* array active pids */
+    size_t size_active_pids; /* allocated size of active_pids */
 
-	char *saved_errstr;		/* saved error string from backup */
+    pid_t *active_pids; /* array active pids */
 
-	/* Underlying OS interface jump table.*/
-	void	(*j_assert) (const char *, const char *, int);
-	int	(*j_close) (int);	
-	void	(*j_dirfree) (char **, int);
-	int	(*j_dirlist) (const char *, char ***, int *);
-	int	(*j_exists) (const char *, int *);
-	void	(*j_free) (void *);
-	int	(*j_fsync) (int);
-	int	(*j_ftruncate) (int, off_t);
-	int	(*j_ioinfo) __P((const char *,
-		    int, uint32_t *, uint32_t *, uint32_t *));
-	void   *(*j_malloc) (size_t);
-	int	(*j_file_map) (DB_ENV *, char *, size_t, int, void **);
-	int	(*j_file_unmap) (DB_ENV *, void *);
-	int	(*j_open) (const char *, int, ...);
-	ssize_t	(*j_pread) (int, void *, size_t, off_t);
-	ssize_t	(*j_pwrite) (int, const void *, size_t, off_t);
-	ssize_t	(*j_read) (int, void *, size_t);
-	void   *(*j_realloc) (void *, size_t);
-	int	(*j_region_map) (DB_ENV *, char *, size_t, int *, void **);
-	int	(*j_region_unmap) (DB_ENV *, void *);
-	int	(*j_rename) (const char *, const char *);
-	int	(*j_seek) (int, off_t, int);
-	int	(*j_unlink) (const char *);
-	ssize_t	(*j_write) (int, const void *, size_t);
-	int	(*j_yield) (u_long, u_long);
+    char *saved_errstr; /* saved error string from backup */
+
+    /* Underlying OS interface jump table.*/
+    void (*j_assert)(const char *, const char *, int);
+    int (*j_close)(int);
+    void (*j_dirfree)(char **, int);
+    int (*j_dirlist)(const char *, char ***, int *);
+    int (*j_exists)(const char *, int *);
+    void (*j_free)(void *);
+    int (*j_fsync)(int);
+    int (*j_ftruncate)(int, off_t);
+    int(*j_ioinfo) __P((const char *, int, uint32_t *, uint32_t *, uint32_t *));
+    void *(*j_malloc)(size_t);
+    int (*j_file_map)(DB_ENV *, char *, size_t, int, void **);
+    int (*j_file_unmap)(DB_ENV *, void *);
+    int (*j_open)(const char *, int, ...);
+    ssize_t (*j_pread)(int, void *, size_t, off_t);
+    ssize_t (*j_pwrite)(int, const void *, size_t, off_t);
+    ssize_t (*j_read)(int, void *, size_t);
+    void *(*j_realloc)(void *, size_t);
+    int (*j_region_map)(DB_ENV *, char *, size_t, int *, void **);
+    int (*j_region_unmap)(DB_ENV *, void *);
+    int (*j_rename)(const char *, const char *);
+    int (*j_seek)(int, off_t, int);
+    int (*j_unlink)(const char *);
+    ssize_t (*j_write)(int, const void *, size_t);
+    int (*j_yield)(u_long, u_long);
 } DB_GLOBALS;
 
-extern	DB_GLOBALS	__db_global_values;
-#define	DB_GLOBAL(v)	__db_global_values.v
+extern DB_GLOBALS __db_global_values;
+#define DB_GLOBAL(v) __db_global_values.v
 
 #if defined(__cplusplus)
 }

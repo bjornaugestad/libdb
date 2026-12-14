@@ -16,14 +16,13 @@
  *
  * PUBLIC: int __os_getenv (ENV *, const char *, char **, size_t);
  */
-int
-__os_getenv(env, name, bpp, buflen)
-	ENV *env;
-	const char *name;
-	char **bpp;
-	size_t buflen;
+int __os_getenv(env, name, bpp, buflen)
+ENV *env;
+const char *name;
+char **bpp;
+size_t buflen;
 {
-	/*
+    /*
 	 * If we have getenv, there's a value and the buffer is large enough:
 	 *	copy value into the pointer, return 0
 	 * If we have getenv, there's a value  and the buffer is too short:
@@ -34,25 +33,25 @@ __os_getenv(env, name, bpp, buflen)
 	 *	set pointer to NULL, return 0
 	 */
 #ifdef HAVE_GETENV
-	char *p;
+    char *p;
 
-	if ((p = getenv(name)) != NULL) {
-		if (strlen(p) < buflen) {
-			(void)strcpy(*bpp, p);
-			return (0);
-		}
+    if ((p = getenv(name)) != NULL) {
+        if (strlen(p) < buflen) {
+            (void)strcpy(*bpp, p);
+            return (0);
+        }
 
-		*bpp = NULL;
-		__db_errx(env, DB_STR_A("0157",
-		    "%s: buffer too small to hold environment variable %s",
-		    "%s %s"), name, p);
-		return (EINVAL);
-	}
+        *bpp = NULL;
+        __db_errx(env,
+                  DB_STR_A("0157", "%s: buffer too small to hold environment variable %s", "%s %s"),
+                  name, p);
+        return (EINVAL);
+    }
 #else
-	COMPQUIET(env, NULL);
-	COMPQUIET(name, NULL);
-	COMPQUIET(buflen, 0);
+    COMPQUIET(env, NULL);
+    COMPQUIET(name, NULL);
+    COMPQUIET(buflen, 0);
 #endif
-	*bpp = NULL;
-	return (0);
+    *bpp = NULL;
+    return (0);
 }

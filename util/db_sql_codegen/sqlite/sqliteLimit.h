@@ -23,7 +23,7 @@
 ** to count the size: 2^31-1 or 2147483647.
 */
 #ifndef SQLITE_MAX_LENGTH
-# define SQLITE_MAX_LENGTH 1000000000
+#define SQLITE_MAX_LENGTH 1000000000
 #endif
 
 /*
@@ -44,7 +44,7 @@
 ** dozen values in any of the other situations described above.
 */
 #ifndef SQLITE_MAX_COLUMN
-# define SQLITE_MAX_COLUMN 2000
+#define SQLITE_MAX_COLUMN 2000
 #endif
 
 /*
@@ -55,7 +55,7 @@
 ** to turn this limit off.
 */
 #ifndef SQLITE_MAX_SQL_LENGTH
-# define SQLITE_MAX_SQL_LENGTH 1000000000
+#define SQLITE_MAX_SQL_LENGTH 1000000000
 #endif
 
 /*
@@ -69,7 +69,7 @@
 ** at all times.
 */
 #ifndef SQLITE_MAX_EXPR_DEPTH
-# define SQLITE_MAX_EXPR_DEPTH 1000
+#define SQLITE_MAX_EXPR_DEPTH 1000
 #endif
 
 /*
@@ -81,7 +81,7 @@
 ** any limit on the number of terms in a compount SELECT.
 */
 #ifndef SQLITE_MAX_COMPOUND_SELECT
-# define SQLITE_MAX_COMPOUND_SELECT 500
+#define SQLITE_MAX_COMPOUND_SELECT 500
 #endif
 
 /*
@@ -89,14 +89,14 @@
 ** Not currently enforced.
 */
 #ifndef SQLITE_MAX_VDBE_OP
-# define SQLITE_MAX_VDBE_OP 25000
+#define SQLITE_MAX_VDBE_OP 25000
 #endif
 
 /*
 ** The maximum number of arguments to an SQL function.
 */
 #ifndef SQLITE_MAX_FUNCTION_ARG
-# define SQLITE_MAX_FUNCTION_ARG 100
+#define SQLITE_MAX_FUNCTION_ARG 100
 #endif
 
 /*
@@ -104,10 +104,10 @@
 ** table and for temporary tables.  The SQLITE_DEFAULT_CACHE_SIZE
 */
 #ifndef SQLITE_DEFAULT_CACHE_SIZE
-# define SQLITE_DEFAULT_CACHE_SIZE  2000
+#define SQLITE_DEFAULT_CACHE_SIZE 2000
 #endif
 #ifndef SQLITE_DEFAULT_TEMP_CACHE_SIZE
-# define SQLITE_DEFAULT_TEMP_CACHE_SIZE  500
+#define SQLITE_DEFAULT_TEMP_CACHE_SIZE 500
 #endif
 
 /*
@@ -116,15 +116,14 @@
 ** is used internally to track attached databases.
 */
 #ifndef SQLITE_MAX_ATTACHED
-# define SQLITE_MAX_ATTACHED 10
+#define SQLITE_MAX_ATTACHED 10
 #endif
-
 
 /*
 ** The maximum value of a ?nnn wildcard that the parser will accept.
 */
 #ifndef SQLITE_MAX_VARIABLE_NUMBER
-# define SQLITE_MAX_VARIABLE_NUMBER 999
+#define SQLITE_MAX_VARIABLE_NUMBER 999
 #endif
 
 /* Maximum page size.  The upper bound on this value is 32768.  This a limit
@@ -132,19 +131,18 @@
 ** and the fact that the page size must be a power of 2.
 */
 #ifndef SQLITE_MAX_PAGE_SIZE
-# define SQLITE_MAX_PAGE_SIZE 32768
+#define SQLITE_MAX_PAGE_SIZE 32768
 #endif
-
 
 /*
 ** The default size of a database page.
 */
 #ifndef SQLITE_DEFAULT_PAGE_SIZE
-# define SQLITE_DEFAULT_PAGE_SIZE 1024
+#define SQLITE_DEFAULT_PAGE_SIZE 1024
 #endif
-#if SQLITE_DEFAULT_PAGE_SIZE>SQLITE_MAX_PAGE_SIZE
-# undef SQLITE_DEFAULT_PAGE_SIZE
-# define SQLITE_DEFAULT_PAGE_SIZE SQLITE_MAX_PAGE_SIZE
+#if SQLITE_DEFAULT_PAGE_SIZE > SQLITE_MAX_PAGE_SIZE
+#undef SQLITE_DEFAULT_PAGE_SIZE
+#define SQLITE_DEFAULT_PAGE_SIZE SQLITE_MAX_PAGE_SIZE
 #endif
 
 /*
@@ -155,13 +153,12 @@
 ** SQLite will choose on its own.
 */
 #ifndef SQLITE_MAX_DEFAULT_PAGE_SIZE
-# define SQLITE_MAX_DEFAULT_PAGE_SIZE 8192
+#define SQLITE_MAX_DEFAULT_PAGE_SIZE 8192
 #endif
-#if SQLITE_MAX_DEFAULT_PAGE_SIZE>SQLITE_MAX_PAGE_SIZE
-# undef SQLITE_MAX_DEFAULT_PAGE_SIZE
-# define SQLITE_MAX_DEFAULT_PAGE_SIZE SQLITE_MAX_PAGE_SIZE
+#if SQLITE_MAX_DEFAULT_PAGE_SIZE > SQLITE_MAX_PAGE_SIZE
+#undef SQLITE_MAX_DEFAULT_PAGE_SIZE
+#define SQLITE_MAX_DEFAULT_PAGE_SIZE SQLITE_MAX_PAGE_SIZE
 #endif
-
 
 /*
 ** Maximum number of pages in one database file.
@@ -171,7 +168,7 @@
 ** max_page_count macro.
 */
 #ifndef SQLITE_MAX_PAGE_COUNT
-# define SQLITE_MAX_PAGE_COUNT 1073741823
+#define SQLITE_MAX_PAGE_COUNT 1073741823
 #endif
 
 /*
@@ -179,5 +176,5 @@
 ** operator.
 */
 #ifndef SQLITE_MAX_LIKE_PATTERN_LENGTH
-# define SQLITE_MAX_LIKE_PATTERN_LENGTH 50000
+#define SQLITE_MAX_LIKE_PATTERN_LENGTH 50000
 #endif

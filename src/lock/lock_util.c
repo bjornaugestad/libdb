@@ -35,31 +35,30 @@
  * a good hash, but we want a fast hash more than we want a good one, when
  * we're coming through this code path.
  */
-#define	FAST_HASH(P) {			\
-	uint32_t __h;			\
-	u_int8_t *__cp, *__hp;		\
-	__hp = (u_int8_t *)&__h;	\
-	__cp = (u_int8_t *)(P);		\
-	__hp[0] = __cp[0] ^ __cp[12];	\
-	__hp[1] = __cp[1] ^ __cp[13];	\
-	__hp[2] = __cp[2] ^ __cp[14];	\
-	__hp[3] = __cp[3] ^ __cp[15];	\
-	return (__h);			\
-}
+#define FAST_HASH(P)                                                                               \
+    {                                                                                              \
+        uint32_t __h;                                                                              \
+        u_int8_t *__cp, *__hp;                                                                     \
+        __hp = (u_int8_t *)&__h;                                                                   \
+        __cp = (u_int8_t *)(P);                                                                    \
+        __hp[0] = __cp[0] ^ __cp[12];                                                              \
+        __hp[1] = __cp[1] ^ __cp[13];                                                              \
+        __hp[2] = __cp[2] ^ __cp[14];                                                              \
+        __hp[3] = __cp[3] ^ __cp[15];                                                              \
+        return (__h);                                                                              \
+    }
 
 /*
  * __lock_ohash --
  *
  * PUBLIC: uint32_t __lock_ohash (const DBT *);
  */
-uint32_t
-__lock_ohash(dbt)
-	const DBT *dbt;
+uint32_t __lock_ohash(dbt) const DBT *dbt;
 {
-	if (dbt->size == sizeof(DB_LOCK_ILOCK))
-		FAST_HASH(dbt->data);
+    if (dbt->size == sizeof(DB_LOCK_ILOCK))
+        FAST_HASH(dbt->data);
 
-	return (__ham_func5(NULL, dbt->data, dbt->size));
+    return (__ham_func5(NULL, dbt->data, dbt->size));
 }
 
 /*
@@ -67,18 +66,17 @@ __lock_ohash(dbt)
  *
  * PUBLIC: uint32_t __lock_lhash (DB_LOCKOBJ *);
  */
-uint32_t
-__lock_lhash(lock_obj)
-	DB_LOCKOBJ *lock_obj;
+uint32_t __lock_lhash(lock_obj)
+DB_LOCKOBJ *lock_obj;
 {
-	void *obj_data;
+    void *obj_data;
 
-	obj_data = SH_DBT_PTR(&lock_obj->lockobj);
+    obj_data = SH_DBT_PTR(&lock_obj->lockobj);
 
-	if (lock_obj->lockobj.size == sizeof(DB_LOCK_ILOCK))
-		FAST_HASH(obj_data);
+    if (lock_obj->lockobj.size == sizeof(DB_LOCK_ILOCK))
+        FAST_HASH(obj_data);
 
-	return (__ham_func5(NULL, obj_data, lock_obj->lockobj.size));
+    return (__ham_func5(NULL, obj_data, lock_obj->lockobj.size));
 }
 
 /*
@@ -87,12 +85,10 @@ __lock_lhash(lock_obj)
  *
  * PUBLIC: int __lock_nomem (ENV *, const char *);
  */
-int
-__lock_nomem(env, res)
-	ENV *env;
-	const char *res;
+int __lock_nomem(env, res)
+ENV *env;
+const char *res;
 {
-	__db_errx(env, DB_STR_A("2055", "Lock table is out of available %s",
-	    "%s"), res);
-	return (ENOMEM);
+    __db_errx(env, DB_STR_A("2055", "Lock table is out of available %s", "%s"), res);
+    return (ENOMEM);
 }

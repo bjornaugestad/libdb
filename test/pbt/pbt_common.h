@@ -45,7 +45,11 @@
  * PBT_CHECK for every actual property; reserve hegel_assume() for genuine
  * domain preconditions.  In stub mode both are no-ops (bodies unreached).
  */
-#define PBT_CHECK(cond, msg) do { if (!(cond)) hegel_fail(msg); } while (0)
+#define PBT_CHECK(cond, msg)                                                                       \
+    do {                                                                                           \
+        if (!(cond))                                                                               \
+            hegel_fail(msg);                                                                       \
+    } while (0)
 
 #if defined(PBT_HAVE_HEGEL)
 
@@ -57,9 +61,9 @@
  * fn is the hegel-c test function; max_examples caps the run (0 -> 100).
  */
 typedef struct pbt_entry {
-	const char    *name;
-	hegel_test_fn  fn;
-	int            max_examples;
+    const char *name;
+    hegel_test_fn fn;
+    int max_examples;
 } pbt_entry_t;
 
 /*
@@ -67,49 +71,47 @@ typedef struct pbt_entry {
  * session.  Returns 0 if all pass, 1 if any fail (or the session cannot
  * start, which usually means the `hegel` server binary is not on PATH).
  */
-static inline int
-pbt_run_all(const char *suite_name, const pbt_entry_t *tests)
+static inline int pbt_run_all(const char *suite_name, const pbt_entry_t *tests)
 {
-	hegel_session *s;
-	const pbt_entry_t *e;
-	int failures = 0;
+    hegel_session *s;
+    const pbt_entry_t *e;
+    int failures = 0;
 
-	s = hegel_session_new();
-	if (s == NULL) {
-		fprintf(stderr, "[%s] FAIL: cannot start hegel session\n",
-		    suite_name);
-		fprintf(stderr, "  hint: install hegel-core (pip install "
-		    "hegel-core) or set HEGEL_SERVER_COMMAND\n");
-		return (1);
-	}
+    s = hegel_session_new();
+    if (s == NULL) {
+        fprintf(stderr, "[%s] FAIL: cannot start hegel session\n", suite_name);
+        fprintf(stderr, "  hint: install hegel-core (pip install "
+                        "hegel-core) or set HEGEL_SERVER_COMMAND\n");
+        return (1);
+    }
 
-	for (e = tests; e->name != NULL; e++) {
-		hegel_settings settings = HEGEL_DEFAULT_SETTINGS;
-		hegel_results r;
+    for (e = tests; e->name != NULL; e++) {
+        hegel_settings settings = HEGEL_DEFAULT_SETTINGS;
+        hegel_results r;
 
-		settings.max_examples =
-		    e->max_examples > 0 ? e->max_examples : 100;
-		r = hegel_run_test(s, e->fn, NULL, &settings);
-		if (r.passed)
-			printf("  [PBT] %s/%s OK (%d valid examples)\n",
-			    suite_name, e->name, r.valid_test_cases);
-		else {
-			printf("  [PBT] %s/%s FAIL: %s\n",
-			    suite_name, e->name,
-			    r.error != NULL ? r.error : "property violated");
-			failures++;
-		}
-		hegel_results_free(&r);
-	}
-	hegel_session_free(s);
-	return (failures == 0 ? 0 : 1);
+        settings.max_examples = e->max_examples > 0 ? e->max_examples : 100;
+        r = hegel_run_test(s, e->fn, NULL, &settings);
+        if (r.passed)
+            printf("  [PBT] %s/%s OK (%d valid examples)\n", suite_name, e->name,
+                   r.valid_test_cases);
+        else {
+            printf("  [PBT] %s/%s FAIL: %s\n", suite_name, e->name,
+                   r.error != NULL ? r.error : "property violated");
+            failures++;
+        }
+        hegel_results_free(&r);
+    }
+    hegel_session_free(s);
+    return (failures == 0 ? 0 : 1);
 }
 
-#define PBT_MAIN(SUITE, TESTS)						\
-	int main(int argc, char *argv[]) {				\
-		(void)argc; (void)argv;					\
-		return (pbt_run_all((SUITE), (TESTS)));			\
-	}
+#define PBT_MAIN(SUITE, TESTS)                                                                     \
+    int main(int argc, char *argv[])                                                               \
+    {                                                                                              \
+        (void)argc;                                                                                \
+        (void)argv;                                                                                \
+        return (pbt_run_all((SUITE), (TESTS)));                                                    \
+    }
 
 #else /* !PBT_HAVE_HEGEL -- stub mode */
 
@@ -125,58 +127,81 @@ typedef struct hegel_generator hegel_generator;
 typedef void (*hegel_test_fn)(hegel_test_case *tc, void *user_data);
 
 typedef struct pbt_entry {
-	const char    *name;
-	hegel_test_fn  fn;
-	int            max_examples;
+    const char *name;
+    hegel_test_fn fn;
+    int max_examples;
 } pbt_entry_t;
 
-static inline int
-pbt_run_all(const char *suite_name, const pbt_entry_t *tests)
+static inline int pbt_run_all(const char *suite_name, const pbt_entry_t *tests)
 {
-	const pbt_entry_t *e;
-	int n = 0;
+    const pbt_entry_t *e;
+    int n = 0;
 
-	for (e = tests; e->name != NULL; e++)
-		n++;
-	printf("  [PBT] %s SKIP (built without -Dhegel=enabled); "
-	    "%d properties unverified\n", suite_name, n);
-	return (0);
+    for (e = tests; e->name != NULL; e++)
+        n++;
+    printf("  [PBT] %s SKIP (built without -Dhegel=enabled); "
+           "%d properties unverified\n",
+           suite_name, n);
+    return (0);
 }
 
-#define PBT_MAIN(SUITE, TESTS)						\
-	int main(int argc, char *argv[]) {				\
-		(void)argc; (void)argv;					\
-		return (pbt_run_all((SUITE), (TESTS)));			\
-	}
+#define PBT_MAIN(SUITE, TESTS)                                                                     \
+    int main(int argc, char *argv[])                                                               \
+    {                                                                                              \
+        (void)argc;                                                                                \
+        (void)argv;                                                                                \
+        return (pbt_run_all((SUITE), (TESTS)));                                                    \
+    }
 
 /* Stub generators/draws mirroring the hegel-c signatures. */
-static inline int64_t
-hegel_draw_int(hegel_test_case *tc, hegel_generator *gen)
-{ (void)tc; (void)gen; return (0); }
-static inline int
-hegel_draw_bool(hegel_test_case *tc, hegel_generator *gen)
-{ (void)tc; (void)gen; return (0); }
-static inline uint8_t *
-hegel_draw_bytes(hegel_test_case *tc, hegel_generator *gen, size_t *len)
-{ (void)tc; (void)gen; if (len != NULL) *len = 0; return (NULL); }
-static inline hegel_generator *
-hegel_integers(int64_t lo, int64_t hi)
-{ (void)lo; (void)hi; return (NULL); }
-static inline hegel_generator *
-hegel_booleans(void)
-{ return (NULL); }
-static inline hegel_generator *
-hegel_binary(size_t lo, size_t hi)
-{ (void)lo; (void)hi; return (NULL); }
-static inline void
-hegel_assume(int cond)
-{ (void)cond; }
-static inline void
-hegel_fail(const char *msg)
-{ (void)msg; }
-static inline void
-hegel_note(const char *msg)
-{ (void)msg; }
+static inline int64_t hegel_draw_int(hegel_test_case *tc, hegel_generator *gen)
+{
+    (void)tc;
+    (void)gen;
+    return (0);
+}
+static inline int hegel_draw_bool(hegel_test_case *tc, hegel_generator *gen)
+{
+    (void)tc;
+    (void)gen;
+    return (0);
+}
+static inline uint8_t *hegel_draw_bytes(hegel_test_case *tc, hegel_generator *gen, size_t *len)
+{
+    (void)tc;
+    (void)gen;
+    if (len != NULL)
+        *len = 0;
+    return (NULL);
+}
+static inline hegel_generator *hegel_integers(int64_t lo, int64_t hi)
+{
+    (void)lo;
+    (void)hi;
+    return (NULL);
+}
+static inline hegel_generator *hegel_booleans(void)
+{
+    return (NULL);
+}
+static inline hegel_generator *hegel_binary(size_t lo, size_t hi)
+{
+    (void)lo;
+    (void)hi;
+    return (NULL);
+}
+static inline void hegel_assume(int cond)
+{
+    (void)cond;
+}
+static inline void hegel_fail(const char *msg)
+{
+    (void)msg;
+}
+static inline void hegel_note(const char *msg)
+{
+    (void)msg;
+}
 
 #endif /* PBT_HAVE_HEGEL */
 

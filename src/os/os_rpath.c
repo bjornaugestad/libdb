@@ -16,21 +16,19 @@
  *
  * PUBLIC: char *__db_rpath (const char *);
  */
-char *
-__db_rpath(path)
-	const char *path;
+char *__db_rpath(path) const char *path;
 {
-	const char *s, *last;
+    const char *s, *last;
 
-	s = path;
-	last = NULL;
-	if (PATH_SEPARATOR[1] != '\0') {
-		for (; s[0] != '\0'; ++s)
-			if (strchr(PATH_SEPARATOR, s[0]) != NULL)
-				last = s;
-	} else
-		for (; s[0] != '\0'; ++s)
-			if (s[0] == PATH_SEPARATOR[0])
-				last = s;
-	return ((char *)last);
+    s = path;
+    last = NULL;
+    if (PATH_SEPARATOR[1] != '\0') {
+        for (; s[0] != '\0'; ++s)
+            if (strchr(PATH_SEPARATOR, s[0]) != NULL)
+                last = s;
+    } else
+        for (; s[0] != '\0'; ++s)
+            if (s[0] == PATH_SEPARATOR[0])
+                last = s;
+    return ((char *)last);
 }

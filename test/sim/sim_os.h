@@ -24,15 +24,15 @@
 extern "C" {
 #endif
 
-uint64_t db_sim_fkey (DB_FH *);
-void __db_sim_io_write_hook (DB_FH *, uint32_t);
-void __db_sim_io_write_off_hook (DB_FH *, u_int64_t);
-int __db_sim_io_write_fault_hook (DB_FH *, uint32_t);
-void __db_sim_io_presnapshot_hook (DB_FH *, u_int64_t, uint32_t);
-void __db_sim_io_sync_hook (DB_FH *);
-void __db_sim_io_read_hook (DB_FH *, u_int64_t, void *, size_t);
-void __db_sim_io_latency_hook (void);
-void __db_sim_clock_hook (db_timespec *, int);
+uint64_t db_sim_fkey(DB_FH *);
+void __db_sim_io_write_hook(DB_FH *, uint32_t);
+void __db_sim_io_write_off_hook(DB_FH *, u_int64_t);
+int __db_sim_io_write_fault_hook(DB_FH *, uint32_t);
+void __db_sim_io_presnapshot_hook(DB_FH *, u_int64_t, uint32_t);
+void __db_sim_io_sync_hook(DB_FH *);
+void __db_sim_io_read_hook(DB_FH *, u_int64_t, void *, size_t);
+void __db_sim_io_latency_hook(void);
+void __db_sim_clock_hook(db_timespec *, int);
 
 #if defined(__cplusplus)
 }

@@ -35,7 +35,7 @@
  */
 
 #ifndef _DB_DISPATCH_H_
-#define	_DB_DISPATCH_H_
+#define _DB_DISPATCH_H_
 
 #if defined(__cplusplus)
 extern "C" {
@@ -46,48 +46,44 @@ extern "C" {
  * recovery.  This is a generic list used to pass along whatever information
  * we need during recovery.
  */
-typedef enum {
-	TXNLIST_DELETE,
-	TXNLIST_LSN,
-	TXNLIST_TXNID
-} db_txnlist_type;
+typedef enum { TXNLIST_DELETE, TXNLIST_LSN, TXNLIST_TXNID } db_txnlist_type;
 
-#define	DB_TXNLIST_MASK(hp, n)  (n % hp->nslots)
+#define DB_TXNLIST_MASK(hp, n) (n % hp->nslots)
 struct __db_txnhead {
-	void *td;		/* If abort, the detail for the txn. */
-	DB_THREAD_INFO *thread_info;	/* Thread information. */
-	uint32_t maxid;	/* Maximum transaction id. */
-	DB_LSN maxlsn;		/* Maximum commit lsn. */
-	DB_LSN ckplsn;		/* LSN of last retained checkpoint. */
-	DB_LSN trunc_lsn;	/* Lsn to which we are going to truncate;
+    void *td;                    /* If abort, the detail for the txn. */
+    DB_THREAD_INFO *thread_info; /* Thread information. */
+    uint32_t maxid;              /* Maximum transaction id. */
+    DB_LSN maxlsn;               /* Maximum commit lsn. */
+    DB_LSN ckplsn;               /* LSN of last retained checkpoint. */
+    DB_LSN trunc_lsn;            /* Lsn to which we are going to truncate;
 				 * make sure we abort anyone after this. */
-	uint32_t generation;	/* Current generation number. */
-	uint32_t gen_alloc;	/* Number of generations allocated. */
-	struct {
-		uint32_t generation;
-		uint32_t txn_min;
-		uint32_t txn_max;
-	} *gen_array;		/* Array of txnids associated with a gen. */
-	u_int nslots;
-	LIST_HEAD(__db_headlink, __db_txnlist) head[1];
+    uint32_t generation;         /* Current generation number. */
+    uint32_t gen_alloc;          /* Number of generations allocated. */
+    struct {
+        uint32_t generation;
+        uint32_t txn_min;
+        uint32_t txn_max;
+    } *gen_array; /* Array of txnids associated with a gen. */
+    u_int nslots;
+    LIST_HEAD(__db_headlink, __db_txnlist) head[1];
 };
 
-#define	DB_LSN_STACK_SIZE 4
+#define DB_LSN_STACK_SIZE 4
 struct __db_txnlist {
-	db_txnlist_type type;
-	LIST_ENTRY(__db_txnlist) links;
-	union {
-		struct {
-			uint32_t txnid;
-			uint32_t generation;
-			uint32_t status;
-		} t;
-		struct {
-			uint32_t stack_size;
-			uint32_t stack_indx;
-			DB_LSN *lsn_stack;
-		} l;
-	} u;
+    db_txnlist_type type;
+    LIST_ENTRY(__db_txnlist) links;
+    union {
+        struct {
+            uint32_t txnid;
+            uint32_t generation;
+            uint32_t status;
+        } t;
+        struct {
+            uint32_t stack_size;
+            uint32_t stack_indx;
+            DB_LSN *lsn_stack;
+        } l;
+    } u;
 };
 
 #if defined(__cplusplus)

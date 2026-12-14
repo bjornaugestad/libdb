@@ -14,40 +14,39 @@
 #include <stdio.h>
 #include <time.h>
 
-static double
-now(void)
+static double now(void)
 {
-	struct timespec t;
+    struct timespec t;
 
-	clock_gettime(CLOCK_MONOTONIC, &t);
-	return (t.tv_sec * 1e9 + t.tv_nsec);
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return (t.tv_sec * 1e9 + t.tv_nsec);
 }
 
-#define	N	20000000L
-#define	RUN(name, insn) do {						\
-	double best = 1e18, a, d;					\
-	long i;								\
-	int r;								\
-	for (r = 0; r < 5; r++) {					\
-		a = now();						\
-		for (i = 0; i < N; i++)					\
-			__asm__ volatile (insn ::: "memory");		\
-		if ((d = (now() - a) / N) < best)			\
-			best = d;					\
-	}								\
-	printf("%-8s %.2f ns\n", name, best);				\
-} while (0)
+#define N 20000000L
+#define RUN(name, insn)                                                                            \
+    do {                                                                                           \
+        double best = 1e18, a, d;                                                                  \
+        long i;                                                                                    \
+        int r;                                                                                     \
+        for (r = 0; r < 5; r++) {                                                                  \
+            a = now();                                                                             \
+            for (i = 0; i < N; i++)                                                                \
+                __asm__ volatile(insn ::: "memory");                                               \
+            if ((d = (now() - a) / N) < best)                                                      \
+                best = d;                                                                          \
+        }                                                                                          \
+        printf("%-8s %.2f ns\n", name, best);                                                      \
+    } while (0)
 
-int
-main(void)
+int main(void)
 {
 #if defined(__aarch64__)
-	RUN("nop", "nop");
-	RUN("yield", "yield");
-	RUN("isb", "isb");
+    RUN("nop", "nop");
+    RUN("yield", "yield");
+    RUN("isb", "isb");
 #elif defined(__x86_64__) || defined(__i386__)
-	RUN("nop", "nop");
-	RUN("pause", "pause");
+    RUN("nop", "nop");
+    RUN("pause", "pause");
 #endif
-	return (0);
+    return (0);
 }

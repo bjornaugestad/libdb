@@ -1,35 +1,35 @@
 /* DO NOT EDIT: automatically built by dist/s_include. */
-#ifndef	_log_ext_h_
-#define	_log_ext_h_
+#ifndef _log_ext_h_
+#define _log_ext_h_
 
 #if defined(__cplusplus)
 extern "C" {
 #endif
 
-int __log_open (ENV *);
-int __log_find (DB_LOG *, int, uint32_t *, logfile_validity *);
-int __log_valid (DB_LOG *, uint32_t, int, DB_FH **, uint32_t, logfile_validity *, uint32_t *);
-int __log_env_refresh (ENV *);
-int __log_get_cached_ckp_lsn (ENV *, DB_LSN *);
-uint32_t __log_region_mutex_count (ENV *);
-uint32_t __log_region_mutex_max (ENV *);
-size_t	__log_region_size (ENV *);
-size_t	__log_region_max (ENV *);
-int __log_vtruncate (ENV *, DB_LSN *, DB_LSN *, DB_LSN *);
-int __log_is_outdated (ENV *, uint32_t, int *);
-int __log_zero (ENV *, DB_LSN *);
-int __log_inmem_lsnoff (DB_LOG *, DB_LSN *, size_t *);
-int __log_inmem_newfile (DB_LOG *, uint32_t);
-int __log_inmem_chkspace (DB_LOG *, size_t);
-void __log_inmem_copyout (DB_LOG *, size_t, void *, size_t);
-void __log_inmem_copyin (DB_LOG *, size_t, void *, size_t);
-void __log_set_version (ENV *, uint32_t);
-int __log_get_oldversion (ENV *, uint32_t *);
-int __log_archive_pp (DB_ENV *, char **[], uint32_t);
-int __log_archive (ENV *, char **[], uint32_t);
-int __log_get_stable_lsn (ENV *, DB_LSN *, int);
-void __log_autoremove (ENV *);
-int __log_check_page_lsn (ENV *, DB *, DB_LSN *);
+int __log_open(ENV *);
+int __log_find(DB_LOG *, int, uint32_t *, logfile_validity *);
+int __log_valid(DB_LOG *, uint32_t, int, DB_FH **, uint32_t, logfile_validity *, uint32_t *);
+int __log_env_refresh(ENV *);
+int __log_get_cached_ckp_lsn(ENV *, DB_LSN *);
+uint32_t __log_region_mutex_count(ENV *);
+uint32_t __log_region_mutex_max(ENV *);
+size_t __log_region_size(ENV *);
+size_t __log_region_max(ENV *);
+int __log_vtruncate(ENV *, DB_LSN *, DB_LSN *, DB_LSN *);
+int __log_is_outdated(ENV *, uint32_t, int *);
+int __log_zero(ENV *, DB_LSN *);
+int __log_inmem_lsnoff(DB_LOG *, DB_LSN *, size_t *);
+int __log_inmem_newfile(DB_LOG *, uint32_t);
+int __log_inmem_chkspace(DB_LOG *, size_t);
+void __log_inmem_copyout(DB_LOG *, size_t, void *, size_t);
+void __log_inmem_copyin(DB_LOG *, size_t, void *, size_t);
+void __log_set_version(ENV *, uint32_t);
+int __log_get_oldversion(ENV *, uint32_t *);
+int __log_archive_pp(DB_ENV *, char **[], uint32_t);
+int __log_archive(ENV *, char **[], uint32_t);
+int __log_get_stable_lsn(ENV *, DB_LSN *, int);
+void __log_autoremove(ENV *);
+int __log_check_page_lsn(ENV *, DB *, DB_LSN *);
 int __log_printf_capi (DB_ENV *, DB_TXN *, const char *, ...)) __attribute__ ((__format__ (__printf__, 3, 4));
 int __log_printf_pp (DB_ENV *, DB_TXN *, const char *, va_list);
 int __log_printf (ENV *, DB_TXN *, const char *, ...)) __attribute__ ((__format__ (__printf__, 3, 4));

@@ -16,11 +16,10 @@
  *
  * PUBLIC: int __os_get_errno_ret_zero (void);
  */
-int
-__os_get_errno_ret_zero()
+int __os_get_errno_ret_zero()
 {
-	/* This routine must be able to return the same value repeatedly. */
-	return (errno);
+    /* This routine must be able to return the same value repeatedly. */
+    return (errno);
 }
 
 /*
@@ -36,11 +35,10 @@ __os_get_errno_ret_zero()
  *
  * PUBLIC: int __os_get_errno (void);
  */
-int
-__os_get_errno()
+int __os_get_errno()
 {
-	/* This routine must be able to return the same value repeatedly. */
-	return (__os_get_syserr());
+    /* This routine must be able to return the same value repeatedly. */
+    return (__os_get_syserr());
 }
 
 #if 0
@@ -65,13 +63,12 @@ __os_get_neterr()
  *
  * PUBLIC: int __os_get_syserr (void);
  */
-int
-__os_get_syserr()
+int __os_get_syserr()
 {
-	/* This routine must be able to return the same value repeatedly. */
-	if (errno == 0)
-		__os_set_errno(EAGAIN);
-	return (errno);
+    /* This routine must be able to return the same value repeatedly. */
+    if (errno == 0)
+        __os_set_errno(EAGAIN);
+    return (errno);
 }
 
 /*
@@ -80,11 +77,9 @@ __os_get_syserr()
  *
  * PUBLIC: void __os_set_errno (int);
  */
-void
-__os_set_errno(evalue)
-	int evalue;
+void __os_set_errno(evalue) int evalue;
 {
-	/*
+    /*
 	 * This routine is called by the compatibility interfaces (DB 1.85,
 	 * dbm and hsearch).  Force values > 0, that is, not one of DB 2.X
 	 * and later's public error returns.  If something bad has happened,
@@ -92,8 +87,7 @@ __os_set_errno(evalue)
 	 * As the compatibility APIs aren't included on Windows, the Windows
 	 * version of this routine doesn't need this behavior.
 	 */
-	errno =
-	    evalue >= 0 ? evalue : (evalue == DB_RUNRECOVERY ? EFAULT : EINVAL);
+    errno = evalue >= 0 ? evalue : (evalue == DB_RUNRECOVERY ? EFAULT : EINVAL);
 }
 
 /*
@@ -102,17 +96,16 @@ __os_set_errno(evalue)
  *
  * PUBLIC: char *__os_strerror (int, char *, size_t);
  */
-char *
-__os_strerror(error, buf, len)
-	int error;
-	char *buf;
-	size_t len;
+char *__os_strerror(error, buf, len)
+int error;
+char *buf;
+size_t len;
 {
-	/* No translation is needed in the POSIX layer. */
-	(void)strncpy(buf, strerror(error), len - 1);
-	buf[len - 1] = '\0';
+    /* No translation is needed in the POSIX layer. */
+    (void)strncpy(buf, strerror(error), len - 1);
+    buf[len - 1] = '\0';
 
-	return (buf);
+    return (buf);
 }
 
 /*
@@ -121,9 +114,8 @@ __os_strerror(error, buf, len)
  *
  * PUBLIC: int __os_posix_err (int);
  */
-int
-__os_posix_err(error)
-	int error;
+int __os_posix_err(error)
+int error;
 {
-	return (error);
+    return (error);
 }

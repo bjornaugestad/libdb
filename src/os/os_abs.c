@@ -16,9 +16,7 @@
  *
  * PUBLIC: int __os_abspath (const char *);
  */
-int
-__os_abspath(path)
-	const char *path;
+int __os_abspath(path) const char *path;
 {
-	return (path[0] == '/');
+    return (path[0] == '/');
 }

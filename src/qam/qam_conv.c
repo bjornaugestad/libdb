@@ -20,28 +20,27 @@
  *
  * PUBLIC: int __qam_mswap (ENV *, PAGE *);
  */
-int
-__qam_mswap(env, pg)
-	ENV *env;
-	PAGE *pg;
+int __qam_mswap(env, pg)
+ENV *env;
+PAGE *pg;
 {
-	u_int8_t *p;
+    u_int8_t *p;
 
-	COMPQUIET(env, NULL);
+    COMPQUIET(env, NULL);
 
-	 __db_metaswap(pg);
-	 p = (u_int8_t *)pg + sizeof(DBMETA);
+    __db_metaswap(pg);
+    p = (u_int8_t *)pg + sizeof(DBMETA);
 
-	SWAP32(p);		/* first_recno */
-	SWAP32(p);		/* cur_recno */
-	SWAP32(p);		/* re_len */
-	SWAP32(p);		/* re_pad */
-	SWAP32(p);		/* rec_page */
-	SWAP32(p);		/* page_ext */
-	p += 91 * sizeof(uint32_t); /* unused */
-	SWAP32(p);		/* crypto_magic */
+    SWAP32(p);                  /* first_recno */
+    SWAP32(p);                  /* cur_recno */
+    SWAP32(p);                  /* re_len */
+    SWAP32(p);                  /* re_pad */
+    SWAP32(p);                  /* rec_page */
+    SWAP32(p);                  /* page_ext */
+    p += 91 * sizeof(uint32_t); /* unused */
+    SWAP32(p);                  /* crypto_magic */
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -52,28 +51,27 @@ __qam_mswap(env, pg)
  *
  * PUBLIC: int __qam_pgin_out (ENV *, db_pgno_t, void *, DBT *);
  */
-int
-__qam_pgin_out(env, pg, pp, cookie)
-	ENV *env;
-	db_pgno_t pg;
-	void *pp;
-	DBT *cookie;
+int __qam_pgin_out(env, pg, pp, cookie)
+ENV *env;
+db_pgno_t pg;
+void *pp;
+DBT *cookie;
 {
-	DB_PGINFO *pginfo;
-	QPAGE *h;
+    DB_PGINFO *pginfo;
+    QPAGE *h;
 
-	COMPQUIET(pg, 0);
-	pginfo = (DB_PGINFO *)cookie->data;
-	if (!F_ISSET(pginfo, DB_AM_SWAP))
-		return (0);
+    COMPQUIET(pg, 0);
+    pginfo = (DB_PGINFO *)cookie->data;
+    if (!F_ISSET(pginfo, DB_AM_SWAP))
+        return (0);
 
-	h = pp;
-	if (h->type == P_QAMMETA)
-	    return (__qam_mswap(env, pp));
+    h = pp;
+    if (h->type == P_QAMMETA)
+        return (__qam_mswap(env, pp));
 
-	M_32_SWAP(h->lsn.file);
-	M_32_SWAP(h->lsn.offset);
-	M_32_SWAP(h->pgno);
+    M_32_SWAP(h->lsn.file);
+    M_32_SWAP(h->lsn.offset);
+    M_32_SWAP(h->pgno);
 
-	return (0);
+    return (0);
 }

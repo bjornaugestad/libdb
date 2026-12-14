@@ -1,113 +1,113 @@
 /* Do not edit: automatically built by gen_msg.awk. */
 
-#ifndef	__repmgr_AUTOMSG_H
-#define	__repmgr_AUTOMSG_H
+#ifndef __repmgr_AUTOMSG_H
+#define __repmgr_AUTOMSG_H
 
 /*
  * Message sizes are simply the sum of field sizes (not
  * counting variable size parts, when DBTs are present),
  * and may be different from struct sizes due to padding.
  */
-#define	__REPMGR_HANDSHAKE_SIZE	12
+#define __REPMGR_HANDSHAKE_SIZE 12
 typedef struct ___repmgr_handshake_args {
-	u_int16_t	port;
-	u_int16_t	alignment;
-	uint32_t	ack_policy;
-	uint32_t	flags;
+    u_int16_t port;
+    u_int16_t alignment;
+    uint32_t ack_policy;
+    uint32_t flags;
 } __repmgr_handshake_args;
 
-#define	__REPMGR_V3HANDSHAKE_SIZE	10
+#define __REPMGR_V3HANDSHAKE_SIZE 10
 typedef struct ___repmgr_v3handshake_args {
-	u_int16_t	port;
-	uint32_t	priority;
-	uint32_t	flags;
+    u_int16_t port;
+    uint32_t priority;
+    uint32_t flags;
 } __repmgr_v3handshake_args;
 
-#define	__REPMGR_V2HANDSHAKE_SIZE	6
+#define __REPMGR_V2HANDSHAKE_SIZE 6
 typedef struct ___repmgr_v2handshake_args {
-	u_int16_t	port;
-	uint32_t	priority;
+    u_int16_t port;
+    uint32_t priority;
 } __repmgr_v2handshake_args;
 
-#define	__REPMGR_PARM_REFRESH_SIZE	8
+#define __REPMGR_PARM_REFRESH_SIZE 8
 typedef struct ___repmgr_parm_refresh_args {
-	uint32_t	ack_policy;
-	uint32_t	flags;
+    uint32_t ack_policy;
+    uint32_t flags;
 } __repmgr_parm_refresh_args;
 
-#define	__REPMGR_PERMLSN_SIZE	12
+#define __REPMGR_PERMLSN_SIZE 12
 typedef struct ___repmgr_permlsn_args {
-	uint32_t	generation;
-	DB_LSN		lsn;
+    uint32_t generation;
+    DB_LSN lsn;
 } __repmgr_permlsn_args;
 
-#define	__REPMGR_VERSION_PROPOSAL_SIZE	8
+#define __REPMGR_VERSION_PROPOSAL_SIZE 8
 typedef struct ___repmgr_version_proposal_args {
-	uint32_t	min;
-	uint32_t	max;
+    uint32_t min;
+    uint32_t max;
 } __repmgr_version_proposal_args;
 
-#define	__REPMGR_VERSION_CONFIRMATION_SIZE	4
+#define __REPMGR_VERSION_CONFIRMATION_SIZE 4
 typedef struct ___repmgr_version_confirmation_args {
-	uint32_t	version;
+    uint32_t version;
 } __repmgr_version_confirmation_args;
 
-#define	__REPMGR_MSG_HDR_SIZE	9
+#define __REPMGR_MSG_HDR_SIZE 9
 typedef struct ___repmgr_msg_hdr_args {
-	u_int8_t	type;
-	uint32_t	word1;
-	uint32_t	word2;
+    u_int8_t type;
+    uint32_t word1;
+    uint32_t word2;
 } __repmgr_msg_hdr_args;
 
-#define	__REPMGR_MSG_METADATA_SIZE	12
+#define __REPMGR_MSG_METADATA_SIZE 12
 typedef struct ___repmgr_msg_metadata_args {
-	uint32_t	tag;
-	uint32_t	limit;
-	uint32_t	flags;
+    uint32_t tag;
+    uint32_t limit;
+    uint32_t flags;
 } __repmgr_msg_metadata_args;
 
-#define	__REPMGR_MEMBERSHIP_KEY_SIZE	6
+#define __REPMGR_MEMBERSHIP_KEY_SIZE 6
 typedef struct ___repmgr_membership_key_args {
-	DBT		host;
-	u_int16_t	port;
+    DBT host;
+    u_int16_t port;
 } __repmgr_membership_key_args;
 
-#define	__REPMGR_MEMBERSHIP_DATA_SIZE	4
+#define __REPMGR_MEMBERSHIP_DATA_SIZE 4
 typedef struct ___repmgr_membership_data_args {
-	uint32_t	flags;
+    uint32_t flags;
 } __repmgr_membership_data_args;
 
-#define	__REPMGR_MEMBER_METADATA_SIZE	8
+#define __REPMGR_MEMBER_METADATA_SIZE 8
 typedef struct ___repmgr_member_metadata_args {
-	uint32_t	format;
-	uint32_t	version;
+    uint32_t format;
+    uint32_t version;
 } __repmgr_member_metadata_args;
 
-#define	__REPMGR_GM_FWD_SIZE	10
+#define __REPMGR_GM_FWD_SIZE 10
 typedef struct ___repmgr_gm_fwd_args {
-	DBT		host;
-	u_int16_t	port;
-	uint32_t	gen;
+    DBT host;
+    u_int16_t port;
+    uint32_t gen;
 } __repmgr_gm_fwd_args;
 
-#define	__REPMGR_MEMBR_VERS_SIZE	8
+#define __REPMGR_MEMBR_VERS_SIZE 8
 typedef struct ___repmgr_membr_vers_args {
-	uint32_t	version;
-	uint32_t	gen;
+    uint32_t version;
+    uint32_t gen;
 } __repmgr_membr_vers_args;
 
-#define	__REPMGR_SITE_INFO_SIZE	10
+#define __REPMGR_SITE_INFO_SIZE 10
 typedef struct ___repmgr_site_info_args {
-	DBT		host;
-	u_int16_t	port;
-	uint32_t	flags;
+    DBT host;
+    u_int16_t port;
+    uint32_t flags;
 } __repmgr_site_info_args;
 
-#define	__REPMGR_CONNECT_REJECT_SIZE	8
+#define __REPMGR_CONNECT_REJECT_SIZE 8
 typedef struct ___repmgr_connect_reject_args {
-	uint32_t	version;
-	uint32_t	gen;
+    uint32_t version;
+    uint32_t gen;
 } __repmgr_connect_reject_args;
 
-#define	__REPMGR_MAXMSG_SIZE	12
+#define __REPMGR_MAXMSG_SIZE 12
 #endif

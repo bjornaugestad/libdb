@@ -23,32 +23,34 @@
  * only by that process, and other processes fall back to the existing
  * in-transit buffer wait (mtx_buf).
  */
-#ifndef	_DB_OS_AIO_H_
-#define	_DB_OS_AIO_H_
+#ifndef _DB_OS_AIO_H_
+#define _DB_OS_AIO_H_
 
 #if defined(__cplusplus)
 extern "C" {
 #endif
 
-struct __db_aio_context;	typedef struct __db_aio_context DB_AIO_CONTEXT;
-struct __db_aio_op;		typedef struct __db_aio_op DB_AIO_OP;
+struct __db_aio_context;
+typedef struct __db_aio_context DB_AIO_CONTEXT;
+struct __db_aio_op;
+typedef struct __db_aio_op DB_AIO_OP;
 
 /*
  * Completion callback: invoked (in the reaping thread, or inline for the
  * synchronous backend) when an op finishes.  "ret" is 0 on success or an
  * errno.  "cookie" is the caller's opaque pointer (the buffer header).
  */
-typedef void (*db_aio_done_fn) (ENV *, void *cookie, int ret);
+typedef void (*db_aio_done_fn)(ENV *, void *cookie, int ret);
 
 /* One outstanding async I/O. */
 struct __db_aio_op {
-	int		 op;		/* DB_IO_READ / DB_IO_WRITE. */
-	DB_FH		*fhp;		/* Target file. */
-	db_pgno_t	 pgno;		/* Page number. */
-	uint32_t	 pagesize;	/* Bytes. */
-	void		*buf;		/* Data buffer (page-aligned). */
-	void		*cookie;	/* Caller context (BH *). */
-	db_aio_done_fn	 done;		/* Completion callback. */
+    int op;              /* DB_IO_READ / DB_IO_WRITE. */
+    DB_FH *fhp;          /* Target file. */
+    db_pgno_t pgno;      /* Page number. */
+    uint32_t pagesize;   /* Bytes. */
+    void *buf;           /* Data buffer (page-aligned). */
+    void *cookie;        /* Caller context (BH *). */
+    db_aio_done_fn done; /* Completion callback. */
 };
 
 /*
@@ -56,12 +58,12 @@ struct __db_aio_op {
  * owns the context lifecycle and the synchronous fallback.
  */
 typedef struct __db_aio_backend {
-	const char *name;
-	int  (*submit)  (ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *);
-	/* Reap up to max completions; -1 max means "all ready". */
-	int  (*reap)    (ENV *, DB_AIO_CONTEXT *, int max, int wait);
-	int  (*cancel)  (ENV *, DB_AIO_CONTEXT *);
-	int  (*destroy) (ENV *, DB_AIO_CONTEXT *);
+    const char *name;
+    int (*submit)(ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *);
+    /* Reap up to max completions; -1 max means "all ready". */
+    int (*reap)(ENV *, DB_AIO_CONTEXT *, int max, int wait);
+    int (*cancel)(ENV *, DB_AIO_CONTEXT *);
+    int (*destroy)(ENV *, DB_AIO_CONTEXT *);
 } DB_AIO_BACKEND;
 
 /*
@@ -140,11 +142,11 @@ typedef struct __db_aio_backend {
  * __aio_uring_reap on the same test.
  */
 struct __db_aio_context {
-	const DB_AIO_BACKEND *backend;	/* NULL = synchronous fallback. */
-	void		*priv;		/* Backend-private state. */
-	uint32_t	 depth;		/* Requested queue depth. */
-	uint32_t	 inflight;	/* Ops submitted, not yet reaped. */
-	db_mutex_t	 mtx_aio;	/* Exclusive-use latch; see above. */
+    const DB_AIO_BACKEND *backend; /* NULL = synchronous fallback. */
+    void *priv;                    /* Backend-private state. */
+    uint32_t depth;                /* Requested queue depth. */
+    uint32_t inflight;             /* Ops submitted, not yet reaped. */
+    db_mutex_t mtx_aio;            /* Exclusive-use latch; see above. */
 };
 
 /*
@@ -154,12 +156,12 @@ struct __db_aio_context {
  * PUBLIC: int __os_aio_destroy (ENV *, DB_AIO_CONTEXT *);
  * PUBLIC: int __os_aio_available (ENV *);
  */
-int __os_aio_create (ENV *, uint32_t, DB_AIO_CONTEXT **);
-int __os_aio_submit (ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *);
-int __os_aio_reap (ENV *, DB_AIO_CONTEXT *, int /*max*/, int /*wait*/);
-int __os_aio_destroy (ENV *, DB_AIO_CONTEXT *);
-int __os_aio_available (ENV *);	/* 1 if a real async backend is active */
-int __os_aio_ctx_available (DB_AIO_CONTEXT *);	/* per-context async? */
+int __os_aio_create(ENV *, uint32_t, DB_AIO_CONTEXT **);
+int __os_aio_submit(ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *);
+int __os_aio_reap(ENV *, DB_AIO_CONTEXT *, int /*max*/, int /*wait*/);
+int __os_aio_destroy(ENV *, DB_AIO_CONTEXT *);
+int __os_aio_available(ENV *);                /* 1 if a real async backend is active */
+int __os_aio_ctx_available(DB_AIO_CONTEXT *); /* per-context async? */
 
 /*
  * PUBLIC: int __os_aio_uring_init (ENV *, DB_AIO_CONTEXT *);
@@ -167,7 +169,7 @@ int __os_aio_ctx_available (DB_AIO_CONTEXT *);	/* per-context async? */
  *	builds only).  Returns 0 and sets ctx->backend on success, or a
  *	non-zero error leaving the context on the synchronous fallback.
  */
-int __os_aio_uring_init (ENV *, DB_AIO_CONTEXT *);
+int __os_aio_uring_init(ENV *, DB_AIO_CONTEXT *);
 
 /*
  * PUBLIC: int __os_aio_posix_init (ENV *, DB_AIO_CONTEXT *);
@@ -175,31 +177,31 @@ int __os_aio_uring_init (ENV *, DB_AIO_CONTEXT *);
  *	a context (HAVE_AIO_POSIX builds only).  Native async path on
  *	Solaris/illumos and macOS; portable fallback ahead of the thread pool.
  */
-int __os_aio_posix_init (ENV *, DB_AIO_CONTEXT *);
+int __os_aio_posix_init(ENV *, DB_AIO_CONTEXT *);
 
 /*
  * PUBLIC: int __os_aio_kqueue_init (ENV *, DB_AIO_CONTEXT *);
  *	Install the BSD kqueue + aio backend (EVFILT_AIO completions) on a
  *	context (HAVE_AIO_KQUEUE builds only; FreeBSD/BSD, not macOS).
  */
-int __os_aio_kqueue_init (ENV *, DB_AIO_CONTEXT *);
+int __os_aio_kqueue_init(ENV *, DB_AIO_CONTEXT *);
 
 /*
  * PUBLIC: int __os_aio_pool_init (ENV *, DB_AIO_CONTEXT *);
  *	Install the portable thread-pool offload backend (HAVE_AIO_THREADPOOL
  *	builds only).  Returns 0 and sets ctx->backend on success.
  */
-int __os_aio_pool_init (ENV *, DB_AIO_CONTEXT *);
+int __os_aio_pool_init(ENV *, DB_AIO_CONTEXT *);
 
 /*
  * PUBLIC: int __os_aio_iocp_init (ENV *, DB_AIO_CONTEXT *);
  *	Install the Windows IOCP native file-AIO backend (HAVE_IOCP builds
  *	only).  Returns 0 and sets ctx->backend on success.
  */
-int __os_aio_iocp_init (ENV *, DB_AIO_CONTEXT *);
+int __os_aio_iocp_init(ENV *, DB_AIO_CONTEXT *);
 
 /* Queue depth requested at create time; backends may clamp. */
-#define	DB_AIO_DEFAULT_DEPTH	64
+#define DB_AIO_DEFAULT_DEPTH 64
 
 #if defined(__cplusplus)
 }

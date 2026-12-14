@@ -22,29 +22,27 @@ int
 #ifdef STDC_HEADERS
 printf(const char *fmt, ...)
 #else
-printf(fmt, va_alist)
-	const char *fmt;
-	va_dcl
+    printf(fmt, va_alist) const char *fmt;
+va_dcl
 #endif
 {
-	va_list ap;
-	size_t len;
-	char buf[2048];    /* !!!: END OF THE STACK DON'T TRUST SPRINTF. */
+    va_list ap;
+    size_t len;
+    char buf[2048]; /* !!!: END OF THE STACK DON'T TRUST SPRINTF. */
 
 #ifdef STDC_HEADERS
-	va_start(ap, fmt);
+    va_start(ap, fmt);
 #else
-	va_start(ap);
+    va_start(ap);
 #endif
-	len = (size_t)vsnprintf(buf, sizeof(buf), fmt, ap);
-	va_end(ap);
+    len = (size_t)vsnprintf(buf, sizeof(buf), fmt, ap);
+    va_end(ap);
 
-	/*
+    /*
 	 * We implement printf/fprintf with fwrite, because Berkeley DB uses
 	 * fwrite in other places.
 	 */
-	return (fwrite(
-	    buf, sizeof(char), (size_t)len, stdout) == len ? (int)len: -1);
+    return (fwrite(buf, sizeof(char), (size_t)len, stdout) == len ? (int)len : -1);
 }
 #endif /* HAVE_PRINTF */
 
@@ -61,29 +59,28 @@ int
 fprintf(FILE *fp, const char *fmt, ...)
 #else
 fprintf(fp, fmt, va_alist)
-	FILE *fp;
-	const char *fmt;
-	va_dcl
+FILE *fp;
+const char *fmt;
+va_dcl
 #endif
 {
-	va_list ap;
-	size_t len;
-	char buf[2048];    /* !!!: END OF THE STACK DON'T TRUST SPRINTF. */
+    va_list ap;
+    size_t len;
+    char buf[2048]; /* !!!: END OF THE STACK DON'T TRUST SPRINTF. */
 
 #ifdef STDC_HEADERS
-	va_start(ap, fmt);
+    va_start(ap, fmt);
 #else
-	va_start(ap);
+    va_start(ap);
 #endif
-	len = vsnprintf(buf, sizeof(buf), fmt, ap);
-	va_end(ap);
+    len = vsnprintf(buf, sizeof(buf), fmt, ap);
+    va_end(ap);
 
-	/*
+    /*
 	 * We implement printf/fprintf with fwrite, because Berkeley DB uses
 	 * fwrite in other places.
 	 */
-	return (fwrite(
-	    buf, sizeof(char), (size_t)len, fp) == len ? (int)len: -1);
+    return (fwrite(buf, sizeof(char), (size_t)len, fp) == len ? (int)len : -1);
 }
 #endif /* HAVE_PRINTF */
 
@@ -95,22 +92,20 @@ fprintf(fp, fmt, va_alist)
  * PUBLIC: #endif
  */
 #ifndef HAVE_PRINTF
-int
-vfprintf(fp, fmt, ap)
-	FILE *fp;
-	const char *fmt;
-	va_list ap;
+int vfprintf(fp, fmt, ap)
+FILE *fp;
+const char *fmt;
+va_list ap;
 {
-	size_t len;
-	char buf[2048];    /* !!!: END OF THE STACK DON'T TRUST SPRINTF. */
+    size_t len;
+    char buf[2048]; /* !!!: END OF THE STACK DON'T TRUST SPRINTF. */
 
-	len = vsnprintf(buf, sizeof(buf), fmt, ap);
+    len = vsnprintf(buf, sizeof(buf), fmt, ap);
 
-	/*
+    /*
 	 * We implement printf/fprintf with fwrite, because Berkeley DB uses
 	 * fwrite in other places.
 	 */
-	return (fwrite(
-	    buf, sizeof(char), (size_t)len, fp) == len ? (int)len: -1);
+    return (fwrite(buf, sizeof(char), (size_t)len, fp) == len ? (int)len : -1);
 }
 #endif /* HAVE_PRINTF */

@@ -11,8 +11,8 @@
 #include "db_int.h"
 
 #if !defined(HAVE_SNPRINTF) || !defined(HAVE_VSNPRINTF)
-static void sprintf_overflow (void);
-static int  sprintf_retcharpnt (void);
+static void sprintf_overflow(void);
+static int sprintf_retcharpnt(void);
 #endif
 
 /*
@@ -29,35 +29,35 @@ int
 snprintf(char *str, size_t n, const char *fmt, ...)
 #else
 snprintf(str, n, fmt, va_alist)
-	char *str;
-	size_t n;
-	const char *fmt;
-	va_dcl
+char *str;
+size_t n;
+const char *fmt;
+va_dcl
 #endif
 {
-	static int ret_charpnt = -1;
-	va_list ap;
-	size_t len;
+    static int ret_charpnt = -1;
+    va_list ap;
+    size_t len;
 
-	if (ret_charpnt == -1)
-		ret_charpnt = sprintf_retcharpnt();
+    if (ret_charpnt == -1)
+        ret_charpnt = sprintf_retcharpnt();
 
 #ifdef STDC_HEADERS
-	va_start(ap, fmt);
+    va_start(ap, fmt);
 #else
-	va_start(ap);
+    va_start(ap);
 #endif
-	len = (size_t)vsprintf(str, fmt, ap);
-	if (ret_charpnt)
-		len = strlen(str);
+    len = (size_t)vsprintf(str, fmt, ap);
+    if (ret_charpnt)
+        len = strlen(str);
 
-	va_end(ap);
+    va_end(ap);
 
-	if (len >= n) {
-		sprintf_overflow();
-		/* NOTREACHED */
-	}
-	return ((int)len);
+    if (len >= n) {
+        sprintf_overflow();
+        /* NOTREACHED */
+    }
+    return ((int)len);
 }
 #endif
 
@@ -70,36 +70,34 @@ snprintf(str, n, fmt, va_alist)
  * PUBLIC: #endif
  */
 #ifndef HAVE_VSNPRINTF
-int
-vsnprintf(str, n, fmt, ap)
-	char *str;
-	size_t n;
-	const char *fmt;
-	va_list ap;
+int vsnprintf(str, n, fmt, ap)
+char *str;
+size_t n;
+const char *fmt;
+va_list ap;
 {
-	static int ret_charpnt = -1;
-	size_t len;
+    static int ret_charpnt = -1;
+    size_t len;
 
-	if (ret_charpnt == -1)
-		ret_charpnt = sprintf_retcharpnt();
+    if (ret_charpnt == -1)
+        ret_charpnt = sprintf_retcharpnt();
 
-	len = (size_t)vsprintf(str, fmt, ap);
-	if (ret_charpnt)
-		len = strlen(str);
+    len = (size_t)vsprintf(str, fmt, ap);
+    if (ret_charpnt)
+        len = strlen(str);
 
-	if (len >= n) {
-		sprintf_overflow();
-		/* NOTREACHED */
-	}
-	return ((int)len);
+    if (len >= n) {
+        sprintf_overflow();
+        /* NOTREACHED */
+    }
+    return ((int)len);
 }
 #endif
 
 #if !defined(HAVE_SNPRINTF) || !defined(HAVE_VSNPRINTF)
-static void
-sprintf_overflow()
+static void sprintf_overflow()
 {
-	/*
+    /*
 	 * !!!
 	 * We're potentially manipulating strings handed us by the application,
 	 * and on systems without a real snprintf() the sprintf() calls could
@@ -109,28 +107,27 @@ sprintf_overflow()
 	 * anything recoverable here because systems without snprintf support
 	 * are pretty rare anymore.
 	 */
-#define	OVERFLOW_ERROR	"internal buffer overflow, process ended\n"
-#ifndef	STDERR_FILENO
-#define	STDERR_FILENO	2
+#define OVERFLOW_ERROR "internal buffer overflow, process ended\n"
+#ifndef STDERR_FILENO
+#define STDERR_FILENO 2
 #endif
-	(void)write(STDERR_FILENO, OVERFLOW_ERROR, sizeof(OVERFLOW_ERROR) - 1);
+    (void)write(STDERR_FILENO, OVERFLOW_ERROR, sizeof(OVERFLOW_ERROR) - 1);
 
-	/* Be polite. */
-	exit(1);
+    /* Be polite. */
+    exit(1);
 
-	/* But firm. */
-	__os_abort(NULL);
+    /* But firm. */
+    __os_abort(NULL);
 
-	/* NOTREACHED */
+    /* NOTREACHED */
 }
 
-static int
-sprintf_retcharpnt()
+static int sprintf_retcharpnt()
 {
-	int ret_charpnt;
-	char buf[10];
+    int ret_charpnt;
+    char buf[10];
 
-	/*
+    /*
 	 * Some old versions of sprintf return a pointer to the first argument
 	 * instead of a character count.  Assume the return value of snprintf,
 	 * vsprintf, etc. will be the same as sprintf, and check the easy one.
@@ -139,11 +136,9 @@ sprintf_retcharpnt()
 	 * cross-compilation environment.
 	 */
 
-	ret_charpnt =
-	    (int)sprintf(buf, "123") != 3 ||
-	    (int)sprintf(buf, "123456789") != 9 ||
-	    (int)sprintf(buf, "1234") != 4;
+    ret_charpnt = (int)sprintf(buf, "123") != 3 || (int)sprintf(buf, "123456789") != 9 ||
+                  (int)sprintf(buf, "1234") != 4;
 
-	return (ret_charpnt);
+    return (ret_charpnt);
 }
 #endif

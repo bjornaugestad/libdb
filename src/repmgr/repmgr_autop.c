@@ -13,32 +13,29 @@
  * PUBLIC: int __repmgr_member_print __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int
-__repmgr_member_print(env, dbtp, lsnp, notused2, info)
-	ENV *env;
-	DBT *dbtp;
-	DB_LSN *lsnp;
-	db_recops notused2;
-	void *info;
+int __repmgr_member_print(env, dbtp, lsnp, notused2, info)
+ENV *env;
+DBT *dbtp;
+DB_LSN *lsnp;
+db_recops notused2;
+void *info;
 {
-	COMPQUIET(notused2, DB_TXN_PRINT);
+    COMPQUIET(notused2, DB_TXN_PRINT);
 
-	return (__log_print_record(env, dbtp, lsnp, "__repmgr_member", __repmgr_member_desc, info));
+    return (__log_print_record(env, dbtp, lsnp, "__repmgr_member", __repmgr_member_desc, info));
 }
 
 /*
  * PUBLIC: int __repmgr_init_print (ENV *, DB_DISTAB *);
  */
-int
-__repmgr_init_print(env, dtabp)
-	ENV *env;
-	DB_DISTAB *dtabp;
+int __repmgr_init_print(env, dtabp)
+ENV *env;
+DB_DISTAB *dtabp;
 {
-	int ret;
+    int ret;
 
-	if ((ret = __db_add_recovery_int(env, dtabp,
-	    __repmgr_member_print, DB___repmgr_member)) != 0)
-		return (ret);
-	return (0);
+    if ((ret = __db_add_recovery_int(env, dtabp, __repmgr_member_print, DB___repmgr_member)) != 0)
+        return (ret);
+    return (0);
 }
 #endif /* HAVE_REPLICATION_THREADS */

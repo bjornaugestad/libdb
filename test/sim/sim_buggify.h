@@ -57,7 +57,7 @@
 #ifndef _DB_SIM_BUGGIFY_H_
 #define _DB_SIM_BUGGIFY_H_
 
-#include "sim_fault.h"		/* __db_sim_buggify + enable/disable */
+#include "sim_fault.h" /* __db_sim_buggify + enable/disable */
 
 #if defined(__cplusplus)
 extern "C" {
@@ -74,7 +74,7 @@ extern "C" {
  *	            LF_SET(DB_FLUSH);    // legal: an extra flush is always OK
  *	    #endif
  */
-#define DB_BUGGIFY(name)	__db_sim_buggify(name)
+#define DB_BUGGIFY(name) __db_sim_buggify(name)
 
 /*
  * The planted-point catalog.  Every DB_BUGGIFY name used in src/ is named
@@ -82,15 +82,15 @@ extern "C" {
  * assert a specific point activated.  Keep in sync with the DESIGN.md
  * "buggify point catalog" table.  Format: <subsystem>.<what>.
  */
-#define BUGGIFY_BT_SPLIT_EARLY		"bt.split_early"    /* bt_put.c */
-#define BUGGIFY_HASH_EXPAND_EARLY	"hash.expand_early" /* hash_page.c */
-#define BUGGIFY_MP_ALLOC_AGGRESSIVE	"mp.alloc_aggressive" /* mp_alloc.c */
-#define BUGGIFY_MP_EVICT_COLD		"mp.evict_cold"     /* mp_fput.c */
-#define BUGGIFY_LOG_FLUSH_NOW		"log.flush_now"     /* log_put.c */
-#define BUGGIFY_LOG_NEWFILE_EARLY	"log.newfile_early" /* log_put.c */
-#define BUGGIFY_TXN_CHKPT_FORCE		"txn.chkpt_force"   /* txn_chkpt.c */
-#define BUGGIFY_LOCK_DD_NOW		"lock.dd_now"       /* lock.c (post-op) */
-#define BUGGIFY_LOCK_DD_WAIT_NOW	"lock.dd_wait_now"  /* lock.c (pre-wait) */
+#define BUGGIFY_BT_SPLIT_EARLY "bt.split_early"           /* bt_put.c */
+#define BUGGIFY_HASH_EXPAND_EARLY "hash.expand_early"     /* hash_page.c */
+#define BUGGIFY_MP_ALLOC_AGGRESSIVE "mp.alloc_aggressive" /* mp_alloc.c */
+#define BUGGIFY_MP_EVICT_COLD "mp.evict_cold"             /* mp_fput.c */
+#define BUGGIFY_LOG_FLUSH_NOW "log.flush_now"             /* log_put.c */
+#define BUGGIFY_LOG_NEWFILE_EARLY "log.newfile_early"     /* log_put.c */
+#define BUGGIFY_TXN_CHKPT_FORCE "txn.chkpt_force"         /* txn_chkpt.c */
+#define BUGGIFY_LOCK_DD_NOW "lock.dd_now"                 /* lock.c (post-op) */
+#define BUGGIFY_LOCK_DD_WAIT_NOW "lock.dd_wait_now"       /* lock.c (pre-wait) */
 
 /*
  * The catalog as a NULL-terminated array so a swarm/test can iterate the
@@ -98,28 +98,22 @@ extern "C" {
  * each TU that needs it gets its own copy (bounded, tiny).
  */
 static const char *const db_buggify_catalog[] = {
-	BUGGIFY_BT_SPLIT_EARLY,
-	BUGGIFY_HASH_EXPAND_EARLY,
-	BUGGIFY_MP_ALLOC_AGGRESSIVE,
-	BUGGIFY_MP_EVICT_COLD,
-	BUGGIFY_LOG_FLUSH_NOW,
-	BUGGIFY_LOG_NEWFILE_EARLY,
-	BUGGIFY_TXN_CHKPT_FORCE,
-	BUGGIFY_LOCK_DD_NOW,
-	BUGGIFY_LOCK_DD_WAIT_NOW,
-	NULL
-};
+    BUGGIFY_BT_SPLIT_EARLY,      BUGGIFY_HASH_EXPAND_EARLY,
+    BUGGIFY_MP_ALLOC_AGGRESSIVE, BUGGIFY_MP_EVICT_COLD,
+    BUGGIFY_LOG_FLUSH_NOW,       BUGGIFY_LOG_NEWFILE_EARLY,
+    BUGGIFY_TXN_CHKPT_FORCE,     BUGGIFY_LOCK_DD_NOW,
+    BUGGIFY_LOCK_DD_WAIT_NOW,    NULL};
 
 /*
  * Buggify coverage-query API (implemented in sim_core.c).  A point enters
  * the table the first time it is reached this run.
  */
-int          __db_sim_buggify_npoints (void);
-const char  *__db_sim_buggify_point_name (int);
-unsigned long __db_sim_buggify_point_reached (int);
-int          __db_sim_buggify_point_activated (int);
+int __db_sim_buggify_npoints(void);
+const char *__db_sim_buggify_point_name(int);
+unsigned long __db_sim_buggify_point_reached(int);
+int __db_sim_buggify_point_activated(int);
 /* Cached decision for a name without reaching it; -1 if not yet reached. */
-int          __db_sim_buggify_decided (const char *);
+int __db_sim_buggify_decided(const char *);
 
 #if defined(__cplusplus)
 }

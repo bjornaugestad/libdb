@@ -17,12 +17,11 @@
  * PUBLIC: int isprint (int);
  * PUBLIC: #endif
  */
-int
-isprint(c)
-	int c;
+int isprint(c)
+int c;
 {
-	/*
+    /*
 	 * Depends on ASCII character values.
 	 */
-	return ((c >= ' ' && c <= '~') ? 1 : 0);
+    return ((c >= ' ' && c <= '~') ? 1 : 0);
 }

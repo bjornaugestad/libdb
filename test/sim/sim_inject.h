@@ -126,18 +126,18 @@
  * sites vanish.  Exactly one bug is active per injected build.
  */
 #if defined(DB_DST_INJECT_BUG)
-# define DB_DST_BUG(n)  ((DB_DST_INJECT_BUG) == (n))
+#define DB_DST_BUG(n) ((DB_DST_INJECT_BUG) == (n))
 #else
-# define DB_DST_BUG(n)  (0)
+#define DB_DST_BUG(n) (0)
 #endif
 
-#define DB_DST_BUG_NODURABLE   1   /* log_put.c: skip log fsync, still ack */
-#define DB_DST_BUG_NOCKSUM     2   /* hmac.c: accept a checksum-mismatch page */
-#define DB_DST_BUG_LOSTUPDATE  3   /* mp_bh.c: skip a dirty-page write */
-#define DB_DST_BUG_ABORTNOUNDO 4   /* txn.c: skip an abort's undo pass */
-#define DB_DST_BUG_CKPBADLSN   5   /* txn_chkpt.c: record a wrong checkpoint LSN */
-#define DB_DST_BUG_REDONOSTAMP 6   /* db_rec.c: skip the redo page-LSN stamp */
-#define DB_DST_BUG_SYNCSKIP    7   /* mp_sync.c: skip a single-file sync's fsync */
+#define DB_DST_BUG_NODURABLE 1      /* log_put.c: skip log fsync, still ack */
+#define DB_DST_BUG_NOCKSUM 2        /* hmac.c: accept a checksum-mismatch page */
+#define DB_DST_BUG_LOSTUPDATE 3     /* mp_bh.c: skip a dirty-page write */
+#define DB_DST_BUG_ABORTNOUNDO 4    /* txn.c: skip an abort's undo pass */
+#define DB_DST_BUG_CKPBADLSN 5      /* txn_chkpt.c: record a wrong checkpoint LSN */
+#define DB_DST_BUG_REDONOSTAMP 6    /* db_rec.c: skip the redo page-LSN stamp */
+#define DB_DST_BUG_SYNCSKIP 7       /* mp_sync.c: skip a single-file sync's fsync */
 #define DB_DST_BUG_LOGWRITEIGNORE 8 /* log_put.c: ignore a log-write error */
 #define DB_DST_BUG_RECINITNOSTAMP 9 /* db_rec.c: skip a pg_init redo's LSN stamp */
 

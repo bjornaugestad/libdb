@@ -55,22 +55,22 @@ extern "C" {
  *	fail; else 0.  Also bumps the total-allocation counter used to
  *	measure the workload's baseline M.
  */
-int __db_fi_fail (void);
+int __db_fi_fail(void);
 
 /* Arm "fail the Kth allocation from now" (K>=1).  Resets counters. */
-void __db_fi_arm (long);
+void __db_fi_arm(long);
 
 /* Disarm injection; allocations always succeed.  Counter keeps counting. */
-void __db_fi_disarm (void);
+void __db_fi_disarm(void);
 
 /* Reset the allocation counter to 0 (call before a measured workload). */
-void __db_fi_reset (void);
+void __db_fi_reset(void);
 
 /* Total successful+injected allocations seen since the last reset/arm. */
-long __db_fi_count (void);
+long __db_fi_count(void);
 
 /* Non-zero once the armed failure has actually fired this run. */
-int __db_fi_fired (void);
+int __db_fi_fired(void);
 
 #if defined(__cplusplus)
 }

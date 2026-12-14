@@ -128,15 +128,15 @@
 #include "db.h"
 #include "iso_knobs.h"
 
-#define	HOME		"TESTDIR_ssi_gc_pressure"
-#define	NFILLER_KEYS	512		/* width of the filler keyspace */
-#define	GC_TRIGGER_DIV	8u		/* mirrors SI_CLEANUP_TRIGGER_DIV */
+#define HOME "TESTDIR_ssi_gc_pressure"
+#define NFILLER_KEYS 512  /* width of the filler keyspace */
+#define GC_TRIGGER_DIV 8u /* mirrors SI_CLEANUP_TRIGGER_DIV */
 
-static DB_ENV	*env;
-static DB	*db_a, *db_b, *db_f;
-static int	 verbose;
+static DB_ENV *env;
+static DB *db_a, *db_b, *db_f;
+static int verbose;
 static uint32_t iso_level = DB_TXN_SERIALIZABLE;
-static uint32_t nobjects = 200;	/*
+static uint32_t nobjects = 200; /*
 					 * Requested lock-object table size.
 					 * __lock_region_size floors this at
 					 * lk_partitions * 5, so the effective
@@ -145,8 +145,8 @@ static uint32_t nobjects = 200;	/*
 					 * prints both and checks the threshold
 					 * was actually crossed.
 					 */
-static uint32_t peak_locks;		/* harness-sampled live lock/marker count */
-static uint32_t hwm_locks;		/*
+static uint32_t peak_locks;     /* harness-sampled live lock/marker count */
+static uint32_t hwm_locks;      /*
 					 * Engine-maintained high-water mark
 					 * (st_maxnlocks): every marker grant
 					 * updates it, so unlike peak_locks it
@@ -154,140 +154,135 @@ static uint32_t hwm_locks;		/*
 					 * collapsed between two harness samples.
 					 */
 
-static void
-die(const char *what, int ret)
+static void die(const char *what, int ret)
 {
-	fprintf(stderr, "harness error: %s: %s (%d)\n",
-	    what, db_strerror(ret), ret);
-	exit(2);
+    fprintf(stderr, "harness error: %s: %s (%d)\n", what, db_strerror(ret), ret);
+    exit(2);
 }
 
-static const char *
-rc_name(int rc)
+static const char *rc_name(int rc)
 {
-	if (rc == 0)
-		return ("success");
-	switch (rc) {
-	case DB_SNAPSHOT_CONFLICT:	return ("DB_SNAPSHOT_CONFLICT");
-	case DB_SNAPSHOT_UNSAFE:	return ("DB_SNAPSHOT_UNSAFE");
-	case DB_LOCK_DEADLOCK:		return ("DB_LOCK_DEADLOCK");
-	case DB_LOCK_NOTGRANTED:	return ("DB_LOCK_NOTGRANTED");
-	default:			return (db_strerror(rc));
-	}
+    if (rc == 0)
+        return ("success");
+    switch (rc) {
+    case DB_SNAPSHOT_CONFLICT:
+        return ("DB_SNAPSHOT_CONFLICT");
+    case DB_SNAPSHOT_UNSAFE:
+        return ("DB_SNAPSHOT_UNSAFE");
+    case DB_LOCK_DEADLOCK:
+        return ("DB_LOCK_DEADLOCK");
+    case DB_LOCK_NOTGRANTED:
+        return ("DB_LOCK_NOTGRANTED");
+    default:
+        return (db_strerror(rc));
+    }
 }
 
 /* An rc that legitimately means "this transaction had to give up". */
-static int
-is_abort_rc(int rc)
+static int is_abort_rc(int rc)
 {
-	return (rc == DB_LOCK_DEADLOCK || rc == DB_LOCK_NOTGRANTED ||
-	    rc == DB_SNAPSHOT_CONFLICT || rc == DB_SNAPSHOT_UNSAFE);
+    return (rc == DB_LOCK_DEADLOCK || rc == DB_LOCK_NOTGRANTED || rc == DB_SNAPSHOT_CONFLICT ||
+            rc == DB_SNAPSHOT_UNSAFE);
 }
 
-static int
-get_int(DB *db, DB_TXN *txn, const char *key, int *out)
+static int get_int(DB *db, DB_TXN *txn, const char *key, int *out)
 {
-	DBT k, d;
-	int val, rc;
+    DBT k, d;
+    int val, rc;
 
-	memset(&k, 0, sizeof(k));
-	memset(&d, 0, sizeof(d));
-	k.data = (void *)key;
-	k.size = (uint32_t)strlen(key);
-	d.data = &val;
-	d.ulen = sizeof(val);
-	d.flags = DB_DBT_USERMEM;
-	if ((rc = db->get(db, txn, &k, &d, 0)) != 0)
-		return (rc);
-	*out = val;
-	return (0);
+    memset(&k, 0, sizeof(k));
+    memset(&d, 0, sizeof(d));
+    k.data = (void *)key;
+    k.size = (uint32_t)strlen(key);
+    d.data = &val;
+    d.ulen = sizeof(val);
+    d.flags = DB_DBT_USERMEM;
+    if ((rc = db->get(db, txn, &k, &d, 0)) != 0)
+        return (rc);
+    *out = val;
+    return (0);
 }
 
-static int
-put_int(DB *db, DB_TXN *txn, const char *key, int val)
+static int put_int(DB *db, DB_TXN *txn, const char *key, int val)
 {
-	DBT k, d;
+    DBT k, d;
 
-	memset(&k, 0, sizeof(k));
-	memset(&d, 0, sizeof(d));
-	k.data = (void *)key;
-	k.size = (uint32_t)strlen(key);
-	d.data = &val;
-	d.size = sizeof(val);
-	return (db->put(db, txn, &k, &d, 0));
+    memset(&k, 0, sizeof(k));
+    memset(&d, 0, sizeof(d));
+    k.data = (void *)key;
+    k.size = (uint32_t)strlen(key);
+    d.data = &val;
+    d.size = sizeof(val);
+    return (db->put(db, txn, &k, &d, 0));
 }
 
-static void
-rmtree(const char *dir)
+static void rmtree(const char *dir)
 {
-	char cmd[600];
+    char cmd[600];
 
-	(void)snprintf(cmd, sizeof(cmd),
-	    "find '%s' -mindepth 1 -delete 2>/dev/null", dir);
-	(void)system(cmd);
+    (void)snprintf(cmd, sizeof(cmd), "find '%s' -mindepth 1 -delete 2>/dev/null", dir);
+    (void)system(cmd);
 }
 
-static void
-open_one(DB **dbpp, const char *name)
+static void open_one(DB **dbpp, const char *name)
 {
-	int rc;
+    int rc;
 
-	if ((rc = db_create(dbpp, env, 0)) != 0)
-		die("db_create", rc);
-	if ((rc = (*dbpp)->open(*dbpp, NULL, name, NULL, DB_BTREE,
-	    DB_CREATE | DB_MULTIVERSION | DB_AUTO_COMMIT | DB_THREAD,
-	    0600)) != 0)
-		die("DB->open", rc);
+    if ((rc = db_create(dbpp, env, 0)) != 0)
+        die("db_create", rc);
+    if ((rc = (*dbpp)->open(*dbpp, NULL, name, NULL, DB_BTREE,
+                            DB_CREATE | DB_MULTIVERSION | DB_AUTO_COMMIT | DB_THREAD, 0600)) != 0)
+        die("DB->open", rc);
 }
 
-static void
-env_open(void)
+static void env_open(void)
 {
-	int rc;
+    int rc;
 
-	if ((rc = db_env_create(&env, 0)) != 0)
-		die("db_env_create", rc);
-	/* See iso_knobs.h: at 1 partition the lock and txn latches are one. */
-	if ((rc = iso_set_partitions(env)) != 0)
-		die("set_lk_partitions", rc);
-	/*
+    if ((rc = db_env_create(&env, 0)) != 0)
+        die("db_env_create", rc);
+    /* See iso_knobs.h: at 1 partition the lock and txn latches are one. */
+    if ((rc = iso_set_partitions(env)) != 0)
+        die("set_lk_partitions", rc);
+    /*
 	 * Small lock-object table (GC pressure (a) above): the txn_begin sweep
 	 * fires at st_objects / SI_CLEANUP_TRIGGER_DIV live markers, so a small
 	 * table means a modest filler batch crosses the threshold repeatedly
 	 * inside the decisive window.  The table still grows on demand
 	 * (__lock_allocobj), so this cannot starve the run.
 	 */
-	if ((rc = env->set_memory_init(env, DB_MEM_LOCKOBJECT, nobjects)) != 0)
-		die("set_memory_init(DB_MEM_LOCKOBJECT)", rc);
-	if ((rc = env->set_lk_detect(env, DB_LOCK_DEFAULT)) != 0)
-		die("set_lk_detect", rc);
-	if ((rc = env->set_timeout(env, 2000000, DB_SET_LOCK_TIMEOUT)) != 0)
-		die("set_timeout", rc);
-	if ((rc = env->set_cachesize(env, 0, 8 * 1024 * 1024, 1)) != 0)
-		die("set_cachesize", rc);
-	if ((rc = env->open(env, HOME, DB_CREATE | DB_INIT_LOCK |
-	    DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN | DB_THREAD, 0600)) != 0)
-		die("DB_ENV->open", rc);
-	iso_report_partitions(env);
-	open_one(&db_a, "alice.db");
-	open_one(&db_b, "bob.db");
-	open_one(&db_f, "filler.db");
+    if ((rc = env->set_memory_init(env, DB_MEM_LOCKOBJECT, nobjects)) != 0)
+        die("set_memory_init(DB_MEM_LOCKOBJECT)", rc);
+    if ((rc = env->set_lk_detect(env, DB_LOCK_DEFAULT)) != 0)
+        die("set_lk_detect", rc);
+    if ((rc = env->set_timeout(env, 2000000, DB_SET_LOCK_TIMEOUT)) != 0)
+        die("set_timeout", rc);
+    if ((rc = env->set_cachesize(env, 0, 8 * 1024 * 1024, 1)) != 0)
+        die("set_cachesize", rc);
+    if ((rc = env->open(env, HOME,
+                        DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN |
+                            DB_THREAD,
+                        0600)) != 0)
+        die("DB_ENV->open", rc);
+    iso_report_partitions(env);
+    open_one(&db_a, "alice.db");
+    open_one(&db_b, "bob.db");
+    open_one(&db_f, "filler.db");
 }
 
-static void
-env_close(void)
+static void env_close(void)
 {
-	int rc;
+    int rc;
 
-	if ((rc = db_f->close(db_f, 0)) != 0)
-		die("DB->close filler", rc);
-	if ((rc = db_b->close(db_b, 0)) != 0)
-		die("DB->close bob", rc);
-	if ((rc = db_a->close(db_a, 0)) != 0)
-		die("DB->close alice", rc);
-	if ((rc = env->close(env, 0)) != 0)
-		die("DB_ENV->close", rc);
-	env = NULL;
+    if ((rc = db_f->close(db_f, 0)) != 0)
+        die("DB->close filler", rc);
+    if ((rc = db_b->close(db_b, 0)) != 0)
+        die("DB->close bob", rc);
+    if ((rc = db_a->close(db_a, 0)) != 0)
+        die("DB->close alice", rc);
+    if ((rc = env->close(env, 0)) != 0)
+        die("DB_ENV->close", rc);
+    env = NULL;
 }
 
 /*
@@ -298,28 +293,25 @@ env_close(void)
  *	crossing the txn_begin pressure threshold (st_objects /
  *	SI_CLEANUP_TRIGGER_DIV) and the sweep keeps running.
  */
-static void
-filler_reads(int n, unsigned int *cursor)
+static void filler_reads(int n, unsigned int *cursor)
 {
-	DB_TXN *txn;
-	char key[32];
-	int i, rc, v;
+    DB_TXN *txn;
+    char key[32];
+    int i, rc, v;
 
-	for (i = 0; i < n; i++) {
-		(void)snprintf(key, sizeof(key), "f%06u",
-		    (*cursor)++ % NFILLER_KEYS);
-		if ((rc = env->txn_begin(env, NULL, &txn, iso_level)) != 0)
-			die("filler txn_begin", rc);
-		if ((rc = get_int(db_f, txn, key, &v)) != 0 &&
-		    rc != DB_NOTFOUND) {
-			(void)txn->abort(txn);
-			if (is_abort_rc(rc))
-				continue;
-			die("filler read", rc);
-		}
-		if ((rc = txn->commit(txn, 0)) != 0 && !is_abort_rc(rc))
-			die("filler commit", rc);
-	}
+    for (i = 0; i < n; i++) {
+        (void)snprintf(key, sizeof(key), "f%06u", (*cursor)++ % NFILLER_KEYS);
+        if ((rc = env->txn_begin(env, NULL, &txn, iso_level)) != 0)
+            die("filler txn_begin", rc);
+        if ((rc = get_int(db_f, txn, key, &v)) != 0 && rc != DB_NOTFOUND) {
+            (void)txn->abort(txn);
+            if (is_abort_rc(rc))
+                continue;
+            die("filler read", rc);
+        }
+        if ((rc = txn->commit(txn, 0)) != 0 && !is_abort_rc(rc))
+            die("filler commit", rc);
+    }
 }
 
 /*
@@ -335,19 +327,18 @@ filler_reads(int n, unsigned int *cursor)
  *		   shrinks as GC gets faster, so asserting on it would penalise
  *		   the mechanism for working (issue T1).
  */
-static void
-sample_locks(void)
+static void sample_locks(void)
 {
-	DB_LOCK_STAT *ls;
-	int rc;
+    DB_LOCK_STAT *ls;
+    int rc;
 
-	if ((rc = env->lock_stat(env, &ls, 0)) != 0)
-		die("lock_stat", rc);
-	if (ls->st_nlocks > peak_locks)
-		peak_locks = ls->st_nlocks;
-	if (ls->st_maxnlocks > hwm_locks)
-		hwm_locks = ls->st_maxnlocks;
-	free(ls);
+    if ((rc = env->lock_stat(env, &ls, 0)) != 0)
+        die("lock_stat", rc);
+    if (ls->st_nlocks > peak_locks)
+        peak_locks = ls->st_nlocks;
+    if (ls->st_maxnlocks > hwm_locks)
+        hwm_locks = ls->st_maxnlocks;
+    free(ls);
 }
 
 /*
@@ -355,235 +346,233 @@ sample_locks(void)
  * skew (A == 0 && B == 0), which is a serializability violation under SSI and
  * the expected outcome under plain snapshot isolation.
  */
-static int
-run_iteration(int iter, unsigned int *cursor, int nfiller, int *t1_ok,
-    int *t2_ok)
+static int run_iteration(int iter, unsigned int *cursor, int nfiller, int *t1_ok, int *t2_ok)
 {
-	DB_TXN *t1, *t2, *holder;
-	int a, b, rc, t1_rc, t2_rc;
+    DB_TXN *t1, *t2, *holder;
+    int a, b, rc, t1_rc, t2_rc;
 
-	/* Reset the two records outside any snapshot transaction. */
-	if ((rc = put_int(db_a, NULL, "on_call", 1)) != 0 ||
-	    (rc = put_int(db_b, NULL, "on_call", 1)) != 0)
-		die("reset", rc);
+    /* Reset the two records outside any snapshot transaction. */
+    if ((rc = put_int(db_a, NULL, "on_call", 1)) != 0 ||
+        (rc = put_int(db_b, NULL, "on_call", 1)) != 0)
+        die("reset", rc);
 
-	/*
+    /*
 	 * GC pressure (c): a long-lived concurrent read-only snapshot reader,
 	 * open across the entire window below, holding the oldest-reader
 	 * frontier back so the sweep has to make a real decision about T1's
 	 * marker rather than the degenerate "nothing is visible any more" one.
 	 */
-	if ((rc = env->txn_begin(env, NULL, &holder, DB_TXN_SNAPSHOT)) != 0)
-		die("holder txn_begin", rc);
-	if ((rc = get_int(db_f, holder, "f000000", &a)) != 0 &&
-	    rc != DB_NOTFOUND)
-		die("holder read", rc);
+    if ((rc = env->txn_begin(env, NULL, &holder, DB_TXN_SNAPSHOT)) != 0)
+        die("holder txn_begin", rc);
+    if ((rc = get_int(db_f, holder, "f000000", &a)) != 0 && rc != DB_NOTFOUND)
+        die("holder read", rc);
 
-	/* Some pressure before the schedule starts. */
-	filler_reads(nfiller / 2, cursor);
-	sample_locks();
+    /* Some pressure before the schedule starts. */
+    filler_reads(nfiller / 2, cursor);
+    sample_locks();
 
-	/* 1. T2 reads B. */
-	if ((rc = env->txn_begin(env, NULL, &t2, iso_level)) != 0)
-		die("T2 txn_begin", rc);
-	if ((rc = get_int(db_b, t2, "on_call", &b)) != 0)
-		die("T2 read B", rc);
+    /* 1. T2 reads B. */
+    if ((rc = env->txn_begin(env, NULL, &t2, iso_level)) != 0)
+        die("T2 txn_begin", rc);
+    if ((rc = get_int(db_b, t2, "on_call", &b)) != 0)
+        die("T2 read B", rc);
 
-	/* 2. T1 reads A. */
-	if ((rc = env->txn_begin(env, NULL, &t1, iso_level)) != 0)
-		die("T1 txn_begin", rc);
-	if ((rc = get_int(db_a, t1, "on_call", &a)) != 0)
-		die("T1 read A", rc);
+    /* 2. T1 reads A. */
+    if ((rc = env->txn_begin(env, NULL, &t1, iso_level)) != 0)
+        die("T1 txn_begin", rc);
+    if ((rc = get_int(db_a, t1, "on_call", &a)) != 0)
+        die("T1 read A", rc);
 
-	/*
+    /*
 	 * GC pressure (b): a forced checkpoint BETWEEN the reads and the
 	 * writes.  __txn_checkpoint calls __lock_sicleanup directly, so the
 	 * sweep sees both live readers' markers here.
 	 */
-	if ((rc = env->txn_checkpoint(env, 0, 0, DB_FORCE)) != 0)
-		die("checkpoint (pre-write)", rc);
+    if ((rc = env->txn_checkpoint(env, 0, 0, DB_FORCE)) != 0)
+        die("checkpoint (pre-write)", rc);
 
-	/* 3. T1 writes B: records the edge T2 --rw--> T1. */
-	t1_rc = a ? put_int(db_b, t1, "on_call", 0) : 0;
-	if (t1_rc != 0 && !is_abort_rc(t1_rc))
-		die("T1 write B", t1_rc);
+    /* 3. T1 writes B: records the edge T2 --rw--> T1. */
+    t1_rc = a ? put_int(db_b, t1, "on_call", 0) : 0;
+    if (t1_rc != 0 && !is_abort_rc(t1_rc))
+        die("T1 write B", t1_rc);
 
-	/* 4. T1 commits.  It holds only the write end, so it is not a pivot. */
-	if (t1_rc != 0) {
-		if ((rc = t1->abort(t1)) != 0)
-			die("T1 abort", rc);
-	} else if ((t1_rc = t1->commit(t1, 0)) != 0 && !is_abort_rc(t1_rc))
-		die("T1 commit", t1_rc);
-	*t1_ok = (t1_rc == 0);
+    /* 4. T1 commits.  It holds only the write end, so it is not a pivot. */
+    if (t1_rc != 0) {
+        if ((rc = t1->abort(t1)) != 0)
+            die("T1 abort", rc);
+    } else if ((t1_rc = t1->commit(t1, 0)) != 0 && !is_abort_rc(t1_rc))
+        die("T1 commit", t1_rc);
+    *t1_ok = (t1_rc == 0);
 
-	/*
+    /*
 	 * 5. *** THE WINDOW ***  T1 has committed.  Its SIREAD marker on A is
 	 * now the ONLY record of the edge that must abort T2 when T2 writes A,
 	 * and T1's serialization point is newer than T2's snapshot, so GC MUST
 	 * keep it.  Hit it with everything: the pressure sweep at txn_begin,
 	 * and one or more forced checkpoints.
 	 */
-	filler_reads(nfiller, cursor);
-	sample_locks();
-	if ((rc = env->txn_checkpoint(env, 0, 0, DB_FORCE)) != 0)
-		die("checkpoint (window)", rc);
-	filler_reads(nfiller, cursor);
-	sample_locks();
-	if ((iter & 1) != 0 &&
-	    (rc = env->txn_checkpoint(env, 0, 0, DB_FORCE)) != 0)
-		die("checkpoint (window 2)", rc);
+    filler_reads(nfiller, cursor);
+    sample_locks();
+    if ((rc = env->txn_checkpoint(env, 0, 0, DB_FORCE)) != 0)
+        die("checkpoint (window)", rc);
+    filler_reads(nfiller, cursor);
+    sample_locks();
+    if ((iter & 1) != 0 && (rc = env->txn_checkpoint(env, 0, 0, DB_FORCE)) != 0)
+        die("checkpoint (window 2)", rc);
 
-	/* 6. T2 writes A.  Under SSI this must be refused. */
-	t2_rc = b ? put_int(db_a, t2, "on_call", 0) : 0;
-	if (t2_rc != 0 && !is_abort_rc(t2_rc))
-		die("T2 write A", t2_rc);
+    /* 6. T2 writes A.  Under SSI this must be refused. */
+    t2_rc = b ? put_int(db_a, t2, "on_call", 0) : 0;
+    if (t2_rc != 0 && !is_abort_rc(t2_rc))
+        die("T2 write A", t2_rc);
 
-	/* 7. T2 ends. */
-	if (t2_rc != 0) {
-		if ((rc = t2->abort(t2)) != 0)
-			die("T2 abort", rc);
-	} else if ((t2_rc = t2->commit(t2, 0)) != 0 && !is_abort_rc(t2_rc))
-		die("T2 commit", t2_rc);
-	*t2_ok = (t2_rc == 0);
+    /* 7. T2 ends. */
+    if (t2_rc != 0) {
+        if ((rc = t2->abort(t2)) != 0)
+            die("T2 abort", rc);
+    } else if ((t2_rc = t2->commit(t2, 0)) != 0 && !is_abort_rc(t2_rc))
+        die("T2 commit", t2_rc);
+    *t2_ok = (t2_rc == 0);
 
-	if ((rc = holder->commit(holder, 0)) != 0)
-		die("holder commit", rc);
+    if ((rc = holder->commit(holder, 0)) != 0)
+        die("holder commit", rc);
 
-	/* Read the committed state back. */
-	if ((rc = get_int(db_a, NULL, "on_call", &a)) != 0 ||
-	    (rc = get_int(db_b, NULL, "on_call", &b)) != 0)
-		die("read back", rc);
+    /* Read the committed state back. */
+    if ((rc = get_int(db_a, NULL, "on_call", &a)) != 0 ||
+        (rc = get_int(db_b, NULL, "on_call", &b)) != 0)
+        die("read back", rc);
 
-	if (verbose)
-		printf("    iter %3d: T1 %-22s T2 %-22s -> (A,B)=(%d,%d)\n",
-		    iter, rc_name(t1_rc), rc_name(t2_rc), a, b);
+    if (verbose)
+        printf("    iter %3d: T1 %-22s T2 %-22s -> (A,B)=(%d,%d)\n", iter, rc_name(t1_rc),
+               rc_name(t2_rc), a, b);
 
-	return (a == 0 && b == 0);
+    return (a == 0 && b == 0);
 }
 
-int
-main(int argc, char *argv[])
+int main(int argc, char *argv[])
 {
-	DB_LOCK_STAT *lstat;
-	const char *level;
-	unsigned int cursor;
-	uint32_t gc_threshold;
-	int i, iter, nfiller, nskew, rc, t1_ok, t2_ok, both, neither;
+    DB_LOCK_STAT *lstat;
+    const char *level;
+    unsigned int cursor;
+    uint32_t gc_threshold;
+    int i, iter, nfiller, nskew, rc, t1_ok, t2_ok, both, neither;
 
-	iter = 120;
-	nfiller = 220;
-	cursor = 0;
-	nskew = both = neither = 0;
+    iter = 120;
+    nfiller = 220;
+    cursor = 0;
+    nskew = both = neither = 0;
 
-	if ((level = getenv("ISO_LEVEL")) != NULL) {
-		if (strcmp(level, "snapshot") == 0)
-			iso_level = DB_TXN_SNAPSHOT;
-		else if (strcmp(level, "serializable") == 0)
-			iso_level = DB_TXN_SERIALIZABLE;
-		else {
-			fprintf(stderr, "ISO_LEVEL must be snapshot or "
-			    "serializable\n");
-			return (2);
-		}
-	}
-	if (getenv("SSI_GC_ITER") != NULL)
-		iter = atoi(getenv("SSI_GC_ITER"));
-	if (getenv("SSI_GC_FILLER") != NULL)
-		nfiller = atoi(getenv("SSI_GC_FILLER"));
-	if (getenv("SSI_GC_OBJECTS") != NULL)
-		nobjects = (uint32_t)atoi(getenv("SSI_GC_OBJECTS"));
-	if (getenv("SSI_GC_VERBOSE") != NULL)
-		verbose = 1;
-	if (argc > 1)
-		iter = atoi(argv[1]);
-	if (iter <= 0 || nfiller < 0)
-		return (2);
+    if ((level = getenv("ISO_LEVEL")) != NULL) {
+        if (strcmp(level, "snapshot") == 0)
+            iso_level = DB_TXN_SNAPSHOT;
+        else if (strcmp(level, "serializable") == 0)
+            iso_level = DB_TXN_SERIALIZABLE;
+        else {
+            fprintf(stderr, "ISO_LEVEL must be snapshot or "
+                            "serializable\n");
+            return (2);
+        }
+    }
+    if (getenv("SSI_GC_ITER") != NULL)
+        iter = atoi(getenv("SSI_GC_ITER"));
+    if (getenv("SSI_GC_FILLER") != NULL)
+        nfiller = atoi(getenv("SSI_GC_FILLER"));
+    if (getenv("SSI_GC_OBJECTS") != NULL)
+        nobjects = (uint32_t)atoi(getenv("SSI_GC_OBJECTS"));
+    if (getenv("SSI_GC_VERBOSE") != NULL)
+        verbose = 1;
+    if (argc > 1)
+        iter = atoi(argv[1]);
+    if (iter <= 0 || nfiller < 0)
+        return (2);
 
-	printf("=== SSI marker-GC correctness: write skew under GC pressure\n");
-	printf("    level=%s iterations=%d filler-txns/iter=%d"
-	    " lock-objects=%lu\n",
-	    iso_level == DB_TXN_SERIALIZABLE ? "serializable" : "snapshot",
-	    iter, nfiller, (u_long)nobjects);
+    printf("=== SSI marker-GC correctness: write skew under GC pressure\n");
+    printf("    level=%s iterations=%d filler-txns/iter=%d"
+           " lock-objects=%lu\n",
+           iso_level == DB_TXN_SERIALIZABLE ? "serializable" : "snapshot", iter, nfiller,
+           (u_long)nobjects);
 
-	(void)mkdir(HOME, 0755);
-	rmtree(HOME);
-	/* A hang must fail with a name, not time the job out.  See iso_knobs.h. */
-	iso_watchdog("test_ssi_gc_pressure", 600);
-	env_open();
+    (void)mkdir(HOME, 0755);
+    rmtree(HOME);
+    /* A hang must fail with a name, not time the job out.  See iso_knobs.h. */
+    iso_watchdog("test_ssi_gc_pressure", 600);
+    env_open();
 
-	/* Populate the filler keyspace so the lock-object table is wide. */
-	for (i = 0; i < NFILLER_KEYS; i++) {
-		char key[32];
+    /* Populate the filler keyspace so the lock-object table is wide. */
+    for (i = 0; i < NFILLER_KEYS; i++) {
+        char key[32];
 
-		(void)snprintf(key, sizeof(key), "f%06d", i);
-		if ((rc = put_int(db_f, NULL, key, i)) != 0)
-			die("filler populate", rc);
-	}
+        (void)snprintf(key, sizeof(key), "f%06d", i);
+        if ((rc = put_int(db_f, NULL, key, i)) != 0)
+            die("filler populate", rc);
+    }
 
-	for (i = 0; i < iter; i++) {
-		if (run_iteration(i, &cursor, nfiller, &t1_ok, &t2_ok)) {
-			nskew++;
-			if (nskew <= 3)
-				printf("    WRITE SKEW COMMITTED at iteration"
-				    " %d: A=0 and B=0, which no serial order of"
-				    " {T1,T2} can produce\n", i);
-		}
-		if (t1_ok && t2_ok)
-			both++;
-		if (!t1_ok && !t2_ok)
-			neither++;
-	}
+    for (i = 0; i < iter; i++) {
+        if (run_iteration(i, &cursor, nfiller, &t1_ok, &t2_ok)) {
+            nskew++;
+            if (nskew <= 3)
+                printf("    WRITE SKEW COMMITTED at iteration"
+                       " %d: A=0 and B=0, which no serial order of"
+                       " {T1,T2} can produce\n",
+                       i);
+        }
+        if (t1_ok && t2_ok)
+            both++;
+        if (!t1_ok && !t2_ok)
+            neither++;
+    }
 
-	if ((rc = env->lock_stat(env, &lstat, 0)) != 0)
-		die("lock_stat", rc);
-	if (lstat->st_maxnlocks > hwm_locks)
-		hwm_locks = lstat->st_maxnlocks;
-	gc_threshold = lstat->st_objects / GC_TRIGGER_DIV;
-	printf("    lock region: st_objects=%lu (sweep threshold %lu markers)"
-	    " st_nobjects=%lu st_nlockers=%lu st_nlocks=%lu"
-	    " hwm-live-locks=%lu sampled-peak=%lu\n",
-	    (u_long)lstat->st_objects, (u_long)gc_threshold,
-	    (u_long)lstat->st_nobjects, (u_long)lstat->st_nlockers,
-	    (u_long)lstat->st_nlocks, (u_long)hwm_locks, (u_long)peak_locks);
-	free(lstat);
-	env_close();
+    if ((rc = env->lock_stat(env, &lstat, 0)) != 0)
+        die("lock_stat", rc);
+    if (lstat->st_maxnlocks > hwm_locks)
+        hwm_locks = lstat->st_maxnlocks;
+    gc_threshold = lstat->st_objects / GC_TRIGGER_DIV;
+    printf("    lock region: st_objects=%lu (sweep threshold %lu markers)"
+           " st_nobjects=%lu st_nlockers=%lu st_nlocks=%lu"
+           " hwm-live-locks=%lu sampled-peak=%lu\n",
+           (u_long)lstat->st_objects, (u_long)gc_threshold, (u_long)lstat->st_nobjects,
+           (u_long)lstat->st_nlockers, (u_long)lstat->st_nlocks, (u_long)hwm_locks,
+           (u_long)peak_locks);
+    free(lstat);
+    env_close();
 
-	printf("    iterations=%d  both-committed=%d  neither-committed=%d"
-	    "  write-skews=%d\n", iter, both, neither, nskew);
+    printf("    iterations=%d  both-committed=%d  neither-committed=%d"
+           "  write-skews=%d\n",
+           iter, both, neither, nskew);
 
-	if (iso_level == DB_TXN_SERIALIZABLE) {
-		/*
+    if (iso_level == DB_TXN_SERIALIZABLE) {
+        /*
 		 * THE assertion.  Reported first and unconditionally: a
 		 * committed skew is the real finding, and it must never be
 		 * masked by the secondary pressure check below (a neutered GC
 		 * reaps markers so eagerly that the live population also drops,
 		 * which would otherwise report the wrong reason).
 		 */
-		if (nskew != 0) {
-			printf("FAIL: %d of %d iterations committed a write"
-			    " skew under DB_TXN_SERIALIZABLE -- a SIREAD"
-			    " marker was dropped while it was still needed,"
-			    " so the rw-antidependency was MISSED\n",
-			    nskew, iter);
-			return (1);
-		}
-		/*
+        if (nskew != 0) {
+            printf("FAIL: %d of %d iterations committed a write"
+                   " skew under DB_TXN_SERIALIZABLE -- a SIREAD"
+                   " marker was dropped while it was still needed,"
+                   " so the rw-antidependency was MISSED\n",
+                   nskew, iter);
+            return (1);
+        }
+        /*
 		 * Liveness: under SSI exactly one of the pair must survive
 		 * every iteration.  "neither committed" would also be
 		 * serializable but would mean the schedule stopped exercising
 		 * the marker path, so require the real shape.
 		 */
-		if (both != 0) {
-			printf("FAIL: %d iterations had BOTH transactions"
-			    " commit\n", both);
-			return (1);
-		}
-		if (neither == iter) {
-			printf("FAIL: no iteration committed anything -- the"
-			    " schedule is not exercising the engine\n");
-			return (1);
-		}
-		/*
+        if (both != 0) {
+            printf("FAIL: %d iterations had BOTH transactions"
+                   " commit\n",
+                   both);
+            return (1);
+        }
+        if (neither == iter) {
+            printf("FAIL: no iteration committed anything -- the"
+                   " schedule is not exercising the engine\n");
+            return (1);
+        }
+        /*
 		 * Anti-vacuity: the run must actually have applied pressure.
 		 * If the live-marker high-water mark never reached the txn_begin
 		 * sweep threshold, only the checkpoint path swept and this is a
@@ -596,36 +585,38 @@ main(int argc, char *argv[])
 		 * peak falls as GC improves, which turned this check into a
 		 * demand that GC be SLOW (issue T1).
 		 */
-		if (hwm_locks <= gc_threshold) {
-			printf("FAIL: live-lock high-water mark %lu never"
-			    " reached the txn_begin sweep threshold %lu --"
-			    " raise SSI_GC_FILLER; the pressure trigger was"
-			    " not exercised\n",
-			    (u_long)hwm_locks, (u_long)gc_threshold);
-			return (1);
-		}
-		printf("PASS: 0 write skews in %d iterations under heavy"
-		    " SIREAD-marker GC pressure (every skew pair had an"
-		    " abort; live-lock high-water mark %lu > sweep threshold"
-		    " %lu, so the txn_begin sweep did fire)\n",
-		    iter, (u_long)hwm_locks, (u_long)gc_threshold);
-		return (0);
-	}
+        if (hwm_locks <= gc_threshold) {
+            printf("FAIL: live-lock high-water mark %lu never"
+                   " reached the txn_begin sweep threshold %lu --"
+                   " raise SSI_GC_FILLER; the pressure trigger was"
+                   " not exercised\n",
+                   (u_long)hwm_locks, (u_long)gc_threshold);
+            return (1);
+        }
+        printf("PASS: 0 write skews in %d iterations under heavy"
+               " SIREAD-marker GC pressure (every skew pair had an"
+               " abort; live-lock high-water mark %lu > sweep threshold"
+               " %lu, so the txn_begin sweep did fire)\n",
+               iter, (u_long)hwm_locks, (u_long)gc_threshold);
+        return (0);
+    }
 
-	/*
+    /*
 	 * ISO_LEVEL=snapshot is the anti-vacuity control: plain snapshot
 	 * isolation takes no SIREAD markers, so this schedule IS a legal
 	 * write skew and MUST show up.  If it does not, the harness is not
 	 * driving the engine and the serializable run proves nothing.
 	 */
-	if (nskew == 0) {
-		printf("FAIL: plain DB_TXN_SNAPSHOT committed no write skew in"
-		    " %d iterations -- the schedule is not a write skew, so a"
-		    " clean serializable run would be vacuous\n", iter);
-		return (1);
-	}
-	printf("PASS (control): plain DB_TXN_SNAPSHOT committed the write skew"
-	    " in %d of %d iterations, as snapshot isolation permits -- the"
-	    " schedule has teeth\n", nskew, iter);
-	return (0);
+    if (nskew == 0) {
+        printf("FAIL: plain DB_TXN_SNAPSHOT committed no write skew in"
+               " %d iterations -- the schedule is not a write skew, so a"
+               " clean serializable run would be vacuous\n",
+               iter);
+        return (1);
+    }
+    printf("PASS (control): plain DB_TXN_SNAPSHOT committed the write skew"
+           " in %d of %d iterations, as snapshot isolation permits -- the"
+           " schedule has teeth\n",
+           nskew, iter);
+    return (0);
 }

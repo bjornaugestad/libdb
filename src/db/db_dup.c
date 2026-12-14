@@ -21,53 +21,51 @@
  *
  * PUBLIC:  int __db_ditem_nolog (DBC *, PAGE *, uint32_t, uint32_t);
  */
-int
-__db_ditem_nolog(dbc, pagep, indx, nbytes)
-	DBC *dbc;
-	PAGE *pagep;
-	uint32_t indx, nbytes;
+int __db_ditem_nolog(dbc, pagep, indx, nbytes)
+DBC *dbc;
+PAGE *pagep;
+uint32_t indx, nbytes;
 {
-	DB *dbp;
-	db_indx_t cnt, *inp, offset;
-	u_int8_t *from;
+    DB *dbp;
+    db_indx_t cnt, *inp, offset;
+    u_int8_t *from;
 
-	dbp = dbc->dbp;
-	DB_ASSERT(dbp->env, IS_DIRTY(pagep));
-	DB_ASSERT(dbp->env, indx < NUM_ENT(pagep));
+    dbp = dbc->dbp;
+    DB_ASSERT(dbp->env, IS_DIRTY(pagep));
+    DB_ASSERT(dbp->env, indx < NUM_ENT(pagep));
 
-	/*
+    /*
 	 * If there's only a single item on the page, we don't have to
 	 * work hard.
 	 */
-	if (NUM_ENT(pagep) == 1) {
-		NUM_ENT(pagep) = 0;
-		HOFFSET(pagep) = dbp->pgsize;
-		return (0);
-	}
+    if (NUM_ENT(pagep) == 1) {
+        NUM_ENT(pagep) = 0;
+        HOFFSET(pagep) = dbp->pgsize;
+        return (0);
+    }
 
-	inp = P_INP(dbp, pagep);
-	/*
+    inp = P_INP(dbp, pagep);
+    /*
 	 * Pack the remaining key/data items at the end of the page.  Use
 	 * memmove(3), the regions may overlap.
 	 */
-	from = (u_int8_t *)pagep + HOFFSET(pagep);
-	DB_ASSERT(dbp->env, inp[indx] >= HOFFSET(pagep));
-	memmove(from + nbytes, from, inp[indx] - HOFFSET(pagep));
-	HOFFSET(pagep) += nbytes;
+    from = (u_int8_t *)pagep + HOFFSET(pagep);
+    DB_ASSERT(dbp->env, inp[indx] >= HOFFSET(pagep));
+    memmove(from + nbytes, from, inp[indx] - HOFFSET(pagep));
+    HOFFSET(pagep) += nbytes;
 
-	/* Adjust the indices' offsets. */
-	offset = inp[indx];
-	for (cnt = 0; cnt < NUM_ENT(pagep); ++cnt)
-		if (inp[cnt] < offset)
-			inp[cnt] += nbytes;
+    /* Adjust the indices' offsets. */
+    offset = inp[indx];
+    for (cnt = 0; cnt < NUM_ENT(pagep); ++cnt)
+        if (inp[cnt] < offset)
+            inp[cnt] += nbytes;
 
-	/* Shift the indices down. */
-	--NUM_ENT(pagep);
-	if (indx != NUM_ENT(pagep))
-		memmove(&inp[indx], &inp[indx + 1],
-		    sizeof(db_indx_t) * (NUM_ENT(pagep) - indx));
+    /* Shift the indices down. */
+    --NUM_ENT(pagep);
+    if (indx != NUM_ENT(pagep))
+        memmove(&inp[indx], &inp[indx + 1], sizeof(db_indx_t) * (NUM_ENT(pagep) - indx));
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -76,29 +74,28 @@ __db_ditem_nolog(dbc, pagep, indx, nbytes)
  *
  * PUBLIC:  int __db_ditem (DBC *, PAGE *, uint32_t, uint32_t);
  */
-int
-__db_ditem(dbc, pagep, indx, nbytes)
-	DBC *dbc;
-	PAGE *pagep;
-	uint32_t indx, nbytes;
+int __db_ditem(dbc, pagep, indx, nbytes)
+DBC *dbc;
+PAGE *pagep;
+uint32_t indx, nbytes;
 {
-	DB *dbp;
-	DBT ldbt;
-	int ret;
+    DB *dbp;
+    DBT ldbt;
+    int ret;
 
-	dbp = dbc->dbp;
+    dbp = dbc->dbp;
 
-	if (DBC_LOGGING(dbc)) {
-		ldbt.data = P_ENTRY(dbp, pagep, indx);
-		ldbt.size = nbytes;
-		if ((ret = __db_addrem_log(dbp, dbc->txn, &LSN(pagep), 0,
-		    OP_SET(DB_REM_DUP, pagep), PGNO(pagep),
-		    (uint32_t)indx, nbytes, &ldbt, NULL, &LSN(pagep))) != 0)
-			return (ret);
-	} else
-		LSN_NOT_LOGGED(LSN(pagep));
+    if (DBC_LOGGING(dbc)) {
+        ldbt.data = P_ENTRY(dbp, pagep, indx);
+        ldbt.size = nbytes;
+        if ((ret = __db_addrem_log(dbp, dbc->txn, &LSN(pagep), 0, OP_SET(DB_REM_DUP, pagep),
+                                   PGNO(pagep), (uint32_t)indx, nbytes, &ldbt, NULL,
+                                   &LSN(pagep))) != 0)
+            return (ret);
+    } else
+        LSN_NOT_LOGGED(LSN(pagep));
 
-	return (__db_ditem_nolog(dbc, pagep, indx, nbytes));
+    return (__db_ditem_nolog(dbc, pagep, indx, nbytes));
 }
 
 /*
@@ -108,53 +105,51 @@ __db_ditem(dbc, pagep, indx, nbytes)
  * PUBLIC: int __db_pitem_nolog
  * PUBLIC:     (DBC *, PAGE *, uint32_t, uint32_t, DBT *, DBT *);
  */
-int
-__db_pitem_nolog(dbc, pagep, indx, nbytes, hdr, data)
-	DBC *dbc;
-	PAGE *pagep;
-	uint32_t indx;
-	uint32_t nbytes;
-	DBT *hdr, *data;
+int __db_pitem_nolog(dbc, pagep, indx, nbytes, hdr, data)
+DBC *dbc;
+PAGE *pagep;
+uint32_t indx;
+uint32_t nbytes;
+DBT *hdr, *data;
 {
-	BKEYDATA bk;
-	DB *dbp;
-	DBT thdr;
-	db_indx_t *inp;
-	u_int8_t *p;
+    BKEYDATA bk;
+    DB *dbp;
+    DBT thdr;
+    db_indx_t *inp;
+    u_int8_t *p;
 
-	dbp = dbc->dbp;
+    dbp = dbc->dbp;
 
-	DB_ASSERT(dbp->env, IS_DIRTY(pagep));
+    DB_ASSERT(dbp->env, IS_DIRTY(pagep));
 
-	if (nbytes > P_FREESPACE(dbp, pagep)) {
-		DB_ASSERT(dbp->env, nbytes <= P_FREESPACE(dbp, pagep));
-		return (EINVAL);
-	}
+    if (nbytes > P_FREESPACE(dbp, pagep)) {
+        DB_ASSERT(dbp->env, nbytes <= P_FREESPACE(dbp, pagep));
+        return (EINVAL);
+    }
 
-	if (hdr == NULL) {
-		B_TSET(bk.type, B_KEYDATA);
-		bk.len = data == NULL ? 0 : data->size;
+    if (hdr == NULL) {
+        B_TSET(bk.type, B_KEYDATA);
+        bk.len = data == NULL ? 0 : data->size;
 
-		thdr.data = &bk;
-		thdr.size = SSZA(BKEYDATA, data);
-		hdr = &thdr;
-	}
-	inp = P_INP(dbp, pagep);
+        thdr.data = &bk;
+        thdr.size = SSZA(BKEYDATA, data);
+        hdr = &thdr;
+    }
+    inp = P_INP(dbp, pagep);
 
-	/* Adjust the index table, then put the item on the page. */
-	if (indx != NUM_ENT(pagep))
-		memmove(&inp[indx + 1], &inp[indx],
-		    sizeof(db_indx_t) * (NUM_ENT(pagep) - indx));
-	HOFFSET(pagep) -= nbytes;
-	inp[indx] = HOFFSET(pagep);
-	++NUM_ENT(pagep);
+    /* Adjust the index table, then put the item on the page. */
+    if (indx != NUM_ENT(pagep))
+        memmove(&inp[indx + 1], &inp[indx], sizeof(db_indx_t) * (NUM_ENT(pagep) - indx));
+    HOFFSET(pagep) -= nbytes;
+    inp[indx] = HOFFSET(pagep);
+    ++NUM_ENT(pagep);
 
-	p = P_ENTRY(dbp, pagep, indx);
-	memcpy(p, hdr->data, hdr->size);
-	if (data != NULL)
-		memcpy(p + hdr->size, data->data, data->size);
+    p = P_ENTRY(dbp, pagep, indx);
+    memcpy(p, hdr->data, hdr->size);
+    if (data != NULL)
+        memcpy(p + hdr->size, data->data, data->size);
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -164,21 +159,20 @@ __db_pitem_nolog(dbc, pagep, indx, nbytes, hdr, data)
  * PUBLIC: int __db_pitem
  * PUBLIC:     (DBC *, PAGE *, uint32_t, uint32_t, DBT *, DBT *);
  */
-int
-__db_pitem(dbc, pagep, indx, nbytes, hdr, data)
-	DBC *dbc;
-	PAGE *pagep;
-	uint32_t indx;
-	uint32_t nbytes;
-	DBT *hdr, *data;
+int __db_pitem(dbc, pagep, indx, nbytes, hdr, data)
+DBC *dbc;
+PAGE *pagep;
+uint32_t indx;
+uint32_t nbytes;
+DBT *hdr, *data;
 {
-	DB *dbp;
-	MPOOLFILE *mpf;
-	int ret;
+    DB *dbp;
+    MPOOLFILE *mpf;
+    int ret;
 
-	dbp = dbc->dbp;
-	mpf = dbp->mpf->mfp;
-	/*
+    dbp = dbc->dbp;
+    mpf = dbp->mpf->mfp;
+    /*
 	 * Put a single item onto a page.  The logic figuring out where to
 	 * insert and whether it fits is handled in the caller.  All we do
 	 * here is manage the page shuffling.  We cheat a little bit in that
@@ -199,16 +193,16 @@ __db_pitem(dbc, pagep, indx, nbytes, hdr, data)
 	 * the passed in header sizes must be adjusted for the structure's
 	 * placeholder for the trailing variable-length data field.
 	 */
-	if (DBC_LOGGING(dbc)) {
-		if (__txn_pg_above_fe_watermark(dbc->txn, mpf, PGNO(pagep))) {
-			mpf->fe_nlws++; /* Note that logging was skipped. */
-		} else if ((ret = __db_addrem_log(dbp, dbc->txn, &LSN(pagep),
-		    0, OP_SET(DB_ADD_DUP, pagep), PGNO(pagep),
-		    (uint32_t)indx, nbytes, hdr, data, &LSN(pagep)))) {
-			return (ret);
-		}
-	} else
-		LSN_NOT_LOGGED(LSN(pagep));
+    if (DBC_LOGGING(dbc)) {
+        if (__txn_pg_above_fe_watermark(dbc->txn, mpf, PGNO(pagep))) {
+            mpf->fe_nlws++; /* Note that logging was skipped. */
+        } else if ((ret = __db_addrem_log(dbp, dbc->txn, &LSN(pagep), 0, OP_SET(DB_ADD_DUP, pagep),
+                                          PGNO(pagep), (uint32_t)indx, nbytes, hdr, data,
+                                          &LSN(pagep)))) {
+            return (ret);
+        }
+    } else
+        LSN_NOT_LOGGED(LSN(pagep));
 
-	return (__db_pitem_nolog(dbc, pagep, indx, nbytes, hdr, data));
+    return (__db_pitem_nolog(dbc, pagep, indx, nbytes, hdr, data));
 }

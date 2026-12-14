@@ -16,23 +16,22 @@
  *
  * PUBLIC: int __os_fileid (ENV *, const char *, int, u_int8_t *);
  */
-int
-__os_fileid(env, fname, unique_okay, fidp)
-	ENV *env;
-	const char *fname;
-	int unique_okay;
-	u_int8_t *fidp;
+int __os_fileid(env, fname, unique_okay, fidp)
+ENV *env;
+const char *fname;
+int unique_okay;
+u_int8_t *fidp;
 {
-	pid_t pid;
-	size_t i;
-	uint32_t tmp;
-	u_int8_t *p;
+    pid_t pid;
+    size_t i;
+    uint32_t tmp;
+    u_int8_t *p;
 
 #ifdef HAVE_STAT
-	struct stat sb;
-	int ret;
+    struct stat sb;
+    int ret;
 
-	/*
+    /*
 	 * The structure of a fileid on a POSIX/UNIX system is:
 	 *
 	 *	ino[4] dev[4] unique-ID[4] serial-counter[4] empty[4].
@@ -43,15 +42,14 @@ __os_fileid(env, fname, unique_okay, fidp)
 	 *
 	 * Clear the buffer.
 	 */
-	memset(fidp, 0, DB_FILE_ID_LEN);
-	RETRY_CHK((stat(CHAR_STAR_CAST fname, &sb)), ret);
-	if (ret != 0) {
-		__db_syserr(env, ret, DB_STR_A("0158",
-		    "stat: %s", "%s"), fname);
-		return (__os_posix_err(ret));
-	}
+    memset(fidp, 0, DB_FILE_ID_LEN);
+    RETRY_CHK((stat(CHAR_STAR_CAST fname, &sb)), ret);
+    if (ret != 0) {
+        __db_syserr(env, ret, DB_STR_A("0158", "stat: %s", "%s"), fname);
+        return (__os_posix_err(ret));
+    }
 
-	/*
+    /*
 	 * !!!
 	 * Nothing is ever big enough -- on Sparc V9, st_ino, st_dev and the
 	 * time_t types are all 8 bytes.  As DB_FILE_ID_LEN is only 20 bytes,
@@ -77,31 +75,31 @@ __os_fileid(env, fname, unique_okay, fidp)
 	 * reproducible for a given file, such as the timestamp or serial
 	 * number.
 	 */
-	tmp = (uint32_t)sb.st_ino;
-	for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
-		*fidp++ = *p++;
+    tmp = (uint32_t)sb.st_ino;
+    for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
+        *fidp++ = *p++;
 
-	tmp = (uint32_t)sb.st_dev;
-	for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
-		*fidp++ = *p++;
+    tmp = (uint32_t)sb.st_dev;
+    for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
+        *fidp++ = *p++;
 #else
-	 /*
+    /*
 	  * Use the file name.
 	  *
 	  * XXX
 	  * Cast the first argument, the BREW ARM compiler is unhappy if
 	  * we don't.
 	  */
-	 (void)strncpy((char *)fidp, fname, DB_FILE_ID_LEN);
+    (void)strncpy((char *)fidp, fname, DB_FILE_ID_LEN);
 #endif /* HAVE_STAT */
 
-	if (unique_okay) {
-		/* Add in 32-bits of (hopefully) unique number. */
-		__os_unique_id(env, &tmp);
-		for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
-			*fidp++ = *p++;
+    if (unique_okay) {
+        /* Add in 32-bits of (hopefully) unique number. */
+        __os_unique_id(env, &tmp);
+        for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
+            *fidp++ = *p++;
 
-		/*
+        /*
 		 * Initialize/increment the serial number we use to help
 		 * avoid fileid collisions.  Note we don't bother with
 		 * locking; it's unpleasant to do from down in here, and
@@ -120,16 +118,15 @@ __os_fileid(env, fname, unique_okay, fidp)
 		 * 32-bit platforms, and has few interesting properties in
 		 * base 2.
 		 */
-		if (DB_GLOBAL(fid_serial) == 0) {
-			__os_id(env->dbenv, &pid, NULL);
-			DB_GLOBAL(fid_serial) = (uint32_t)pid;
-		} else
-			DB_GLOBAL(fid_serial) += 100000;
+        if (DB_GLOBAL(fid_serial) == 0) {
+            __os_id(env->dbenv, &pid, NULL);
+            DB_GLOBAL(fid_serial) = (uint32_t)pid;
+        } else
+            DB_GLOBAL(fid_serial) += 100000;
 
-		for (p = (u_int8_t *)
-		    &DB_GLOBAL(fid_serial), i = sizeof(uint32_t); i > 0; --i)
-			*fidp++ = *p++;
-	}
+        for (p = (u_int8_t *)&DB_GLOBAL(fid_serial), i = sizeof(uint32_t); i > 0; --i)
+            *fidp++ = *p++;
+    }
 
-	return (0);
+    return (0);
 }

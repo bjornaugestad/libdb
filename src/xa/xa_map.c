@@ -23,34 +23,32 @@
  *
  * PUBLIC: int __db_rmid_to_env (int, ENV **);
  */
-int
-__db_rmid_to_env(rmid, envp)
-	int rmid;
-	ENV **envp;
+int __db_rmid_to_env(rmid, envp)
+int rmid;
+ENV **envp;
 {
-	ENV *env;
+    ENV *env;
 
-	*envp = NULL;
-	if (TAILQ_EMPTY(&DB_GLOBAL(envq)))
-		TAILQ_INIT(&DB_GLOBAL(envq));
+    *envp = NULL;
+    if (TAILQ_EMPTY(&DB_GLOBAL(envq)))
+        TAILQ_INIT(&DB_GLOBAL(envq));
 
-	/*
+    /*
 	 * When we map an rmid, move that environment to be the first one in
 	 * the list of environments, so we acquire the correct environment
 	 * in DB->open.
 	 */
-	for (env = TAILQ_FIRST(&DB_GLOBAL(envq));
-	    env != NULL; env = TAILQ_NEXT(env, links)) {
-		if (env->xa_rmid == rmid) {
-			*envp = env;
-			if (env != TAILQ_FIRST(&DB_GLOBAL(envq))) {
-				TAILQ_REMOVE(&DB_GLOBAL(envq), env, links);
-				TAILQ_INSERT_HEAD(&DB_GLOBAL(envq), env, links);
-			}
-			return (0);
-		}
-	}
-	return (1);
+    for (env = TAILQ_FIRST(&DB_GLOBAL(envq)); env != NULL; env = TAILQ_NEXT(env, links)) {
+        if (env->xa_rmid == rmid) {
+            *envp = env;
+            if (env != TAILQ_FIRST(&DB_GLOBAL(envq))) {
+                TAILQ_REMOVE(&DB_GLOBAL(envq), env, links);
+                TAILQ_INSERT_HEAD(&DB_GLOBAL(envq), env, links);
+            }
+            return (0);
+        }
+    }
+    return (1);
 }
 
 /*
@@ -59,36 +57,35 @@ __db_rmid_to_env(rmid, envp)
  *
  * PUBLIC: int __db_xid_to_txn (ENV *, XID *, TXN_DETAIL **);
  */
-int
-__db_xid_to_txn(env, xid, tdp)
-	ENV *env;
-	XID *xid;
-	TXN_DETAIL **tdp;
+int __db_xid_to_txn(env, xid, tdp)
+ENV *env;
+XID *xid;
+TXN_DETAIL **tdp;
 {
-	DB_TXNMGR *mgr;
-	DB_TXNREGION *region;
-	u_int8_t *gid;
+    DB_TXNMGR *mgr;
+    DB_TXNREGION *region;
+    u_int8_t *gid;
 
-	mgr = env->tx_handle;
-	region = mgr->reginfo.primary;
+    mgr = env->tx_handle;
+    region = mgr->reginfo.primary;
 
-	/*
+    /*
 	 * Search the internal active transaction table to find the
 	 * matching xid.  If this is a performance hit, then we
 	 * can create a hash table, but I doubt it's worth it.
 	 */
-	TXN_SYSTEM_LOCK(env);
-	gid = (u_int8_t *)(xid->data);
-	SH_TAILQ_FOREACH(*tdp, &region->active_txn, links, __txn_detail)
-		if (memcmp(gid, (*tdp)->gid, sizeof((*tdp)->gid)) == 0)
-			break;
-	TXN_SYSTEM_UNLOCK(env);
+    TXN_SYSTEM_LOCK(env);
+    gid = (u_int8_t *)(xid->data);
+    SH_TAILQ_FOREACH(*tdp, &region->active_txn, links, __txn_detail)
+    if (memcmp(gid, (*tdp)->gid, sizeof((*tdp)->gid)) == 0)
+        break;
+    TXN_SYSTEM_UNLOCK(env);
 
-	/*
+    /*
 	 * This returns an error, because TXN_SYSTEM_{UN}LOCK may return
 	 * an error.
 	 */
-	return (0);
+    return (0);
 }
 
 /*
@@ -97,13 +94,11 @@ __db_xid_to_txn(env, xid, tdp)
  *
  * PUBLIC: void __db_map_rmid (int, ENV *);
  */
-void
-__db_map_rmid(rmid, env)
-	int rmid;
-	ENV *env;
+void __db_map_rmid(rmid, env) int rmid;
+ENV *env;
 {
-	env->xa_rmid = rmid;
-	TAILQ_INSERT_HEAD(&DB_GLOBAL(envq), env, links);
+    env->xa_rmid = rmid;
+    TAILQ_INSERT_HEAD(&DB_GLOBAL(envq), env, links);
 }
 
 /*
@@ -112,22 +107,19 @@ __db_map_rmid(rmid, env)
  *
  * PUBLIC: int __db_unmap_rmid (int);
  */
-int
-__db_unmap_rmid(rmid)
-	int rmid;
+int __db_unmap_rmid(rmid)
+int rmid;
 {
-	ENV *e;
+    ENV *e;
 
-	for (e = TAILQ_FIRST(&DB_GLOBAL(envq));
-	    e->xa_rmid != rmid;
-	    e = TAILQ_NEXT(e, links))
-	    ;
+    for (e = TAILQ_FIRST(&DB_GLOBAL(envq)); e->xa_rmid != rmid; e = TAILQ_NEXT(e, links))
+        ;
 
-	if (e == NULL)
-		return (EINVAL);
+    if (e == NULL)
+        return (EINVAL);
 
-	TAILQ_REMOVE(&DB_GLOBAL(envq), e, links);
-	return (0);
+    TAILQ_REMOVE(&DB_GLOBAL(envq), e, links);
+    return (0);
 }
 
 /*
@@ -137,16 +129,14 @@ __db_unmap_rmid(rmid)
  * PUBLIC: void __db_unmap_xid (ENV *, XID *, size_t);
  */
 
-void
-__db_unmap_xid(env, xid, off)
-	ENV *env;
-	XID *xid;
-	size_t off;
+void __db_unmap_xid(env, xid, off) ENV *env;
+XID *xid;
+size_t off;
 {
-	TXN_DETAIL *td;
+    TXN_DETAIL *td;
 
-	COMPQUIET(xid, NULL);
+    COMPQUIET(xid, NULL);
 
-	td = R_ADDR(&env->tx_handle->reginfo, off);
-	memset(td->gid, 0, sizeof(td->gid));
+    td = R_ADDR(&env->tx_handle->reginfo, off);
+    memset(td->gid, 0, sizeof(td->gid));
 }

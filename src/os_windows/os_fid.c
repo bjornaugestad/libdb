@@ -14,52 +14,50 @@
  * __os_fileid --
  *	Return a unique identifier for a file.
  */
-int
-__os_fileid(env, fname, unique_okay, fidp)
-	ENV *env;
-	const char *fname;
-	int unique_okay;
-	u_int8_t *fidp;
+int __os_fileid(env, fname, unique_okay, fidp)
+ENV *env;
+const char *fname;
+int unique_okay;
+u_int8_t *fidp;
 {
-	pid_t pid;
-	size_t i;
-	uint32_t tmp;
-	u_int8_t *p;
-	int ret;
+    pid_t pid;
+    size_t i;
+    uint32_t tmp;
+    u_int8_t *p;
+    int ret;
 
-	/*
+    /*
 	 * The documentation for GetFileInformationByHandle() states that the
 	 * inode-type numbers are not constant between processes.  Actually,
 	 * they are, they're the NTFS MFT indexes.  So, this works on NTFS,
 	 * but perhaps not on other platforms, and perhaps not over a network.
 	 * Can't think of a better solution right now.
 	 */
-	DB_FH *fhp;
-	BY_HANDLE_FILE_INFORMATION fi;
-	BOOL retval = FALSE;
+    DB_FH *fhp;
+    BY_HANDLE_FILE_INFORMATION fi;
+    BOOL retval = FALSE;
 
-	DB_ASSERT(env, fname != NULL);
+    DB_ASSERT(env, fname != NULL);
 
-	/* Clear the buffer. */
-	memset(fidp, 0, DB_FILE_ID_LEN);
+    /* Clear the buffer. */
+    memset(fidp, 0, DB_FILE_ID_LEN);
 
-	/*
+    /*
 	 * First we open the file, because we're not given a handle to it.
 	 * If we can't open it, we're in trouble.
 	 */
-	if ((ret = __os_open(env, fname, 0,
-	    DB_OSO_RDONLY, DB_MODE_400, &fhp)) != 0)
-		return (ret);
+    if ((ret = __os_open(env, fname, 0, DB_OSO_RDONLY, DB_MODE_400, &fhp)) != 0)
+        return (ret);
 
-	/* File open, get its info */
-	if ((retval = GetFileInformationByHandle(fhp->handle, &fi)) == FALSE)
-		ret = __os_get_syserr();
-	(void)__os_closehandle(env, fhp);
+    /* File open, get its info */
+    if ((retval = GetFileInformationByHandle(fhp->handle, &fi)) == FALSE)
+        ret = __os_get_syserr();
+    (void)__os_closehandle(env, fhp);
 
-	if (retval == FALSE)
-		return (__os_posix_err(ret));
+    if (retval == FALSE)
+        return (__os_posix_err(ret));
 
-	/*
+    /*
 	 * We want the three 32-bit words which tell us the volume ID and
 	 * the file ID.  We make a crude attempt to copy the bytes over to
 	 * the callers buffer.
@@ -81,20 +79,20 @@ __os_fileid(env, fname, unique_okay, fidp)
 	 * get the same 32-bit values if we truncate any returned 64-bit value
 	 * to a 32-bit value.
 	 */
-	tmp = (uint32_t)fi.nFileIndexLow;
-	for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
-		*fidp++ = *p++;
-	tmp = (uint32_t)fi.nFileIndexHigh;
-	for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
-		*fidp++ = *p++;
+    tmp = (uint32_t)fi.nFileIndexLow;
+    for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
+        *fidp++ = *p++;
+    tmp = (uint32_t)fi.nFileIndexHigh;
+    for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
+        *fidp++ = *p++;
 
-	if (unique_okay) {
-		/* Add in 32-bits of (hopefully) unique number. */
-		__os_unique_id(env, &tmp);
-		for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
-			*fidp++ = *p++;
+    if (unique_okay) {
+        /* Add in 32-bits of (hopefully) unique number. */
+        __os_unique_id(env, &tmp);
+        for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
+            *fidp++ = *p++;
 
-		/*
+        /*
 		 * Initialize/increment the serial number we use to help
 		 * avoid fileid collisions.  Note we don't bother with
 		 * locking; it's unpleasant to do from down in here, and
@@ -113,17 +111,17 @@ __os_fileid(env, fname, unique_okay, fidp)
 		 * 32-bit platforms, and has few interesting properties in
 		 * base 2.
 		 */
-		if (DB_GLOBAL(fid_serial) == 0) {
-			__os_id(env->dbenv, &pid, NULL);
-			DB_GLOBAL(fid_serial) = (uint32_t)pid;
-		} else
-			DB_GLOBAL(fid_serial) += 100000;
+        if (DB_GLOBAL(fid_serial) == 0) {
+            __os_id(env->dbenv, &pid, NULL);
+            DB_GLOBAL(fid_serial) = (uint32_t)pid;
+        } else
+            DB_GLOBAL(fid_serial) += 100000;
 
-	} else {
-		tmp = (uint32_t)fi.dwVolumeSerialNumber;
-		for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
-			*fidp++ = *p++;
-	}
+    } else {
+        tmp = (uint32_t)fi.dwVolumeSerialNumber;
+        for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
+            *fidp++ = *p++;
+    }
 
-	return (0);
+    return (0);
 }

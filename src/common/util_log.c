@@ -16,30 +16,28 @@
  *
  * PUBLIC: int __db_util_logset (const char *, char *);
  */
-int
-__db_util_logset(progname, fname)
-	const char *progname;
-	char *fname;
+int __db_util_logset(progname, fname) const char *progname;
+char *fname;
 {
-	pid_t pid;
-	FILE *fp;
-	time_t now;
-	char time_buf[CTIME_BUFLEN];
+    pid_t pid;
+    FILE *fp;
+    time_t now;
+    char time_buf[CTIME_BUFLEN];
 
-	if ((fp = fopen(fname, "w")) == NULL)
-		goto err;
+    if ((fp = fopen(fname, "w")) == NULL)
+        goto err;
 
-	(void)time(&now);
+    (void)time(&now);
 
-	__os_id(NULL, &pid, NULL);
-	fprintf(fp,
-	    "%s: %lu %s", progname, (u_long)pid, __os_ctime(&now, time_buf));
+    __os_id(NULL, &pid, NULL);
+    fprintf(fp, "%s: %lu %s", progname, (u_long)pid, __os_ctime(&now, time_buf));
 
-	if (fclose(fp) == EOF)
-		goto err;
+    if (fclose(fp) == EOF)
+        goto err;
 
-	return (0);
+    return (0);
 
-err:	fprintf(stderr, "%s: %s: %s\n", progname, fname, strerror(errno));
-	return (1);
+err:
+    fprintf(stderr, "%s: %s: %s\n", progname, fname, strerror(errno));
+    return (1);
 }

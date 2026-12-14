@@ -53,30 +53,29 @@
  *
  * PUBLIC: uint32_t __ham_func2 (DB *, const void *, uint32_t);
  */
-#define	DCHARHASH(h, c)	((h) = 0x63c63cd9*(h) + 0x9c39c33d + (c))
+#define DCHARHASH(h, c) ((h) = 0x63c63cd9 * (h) + 0x9c39c33d + (c))
 
-uint32_t
-__ham_func2(dbp, key, len)
-	DB *dbp;
-	const void *key;
-	uint32_t len;
+uint32_t __ham_func2(dbp, key, len)
+DB *dbp;
+const void *key;
+uint32_t len;
 {
-	const u_int8_t *e, *k;
-	uint32_t h;
-	u_int8_t c;
+    const u_int8_t *e, *k;
+    uint32_t h;
+    u_int8_t c;
 
-	if (dbp != NULL)
-		COMPQUIET(dbp, NULL);
+    if (dbp != NULL)
+        COMPQUIET(dbp, NULL);
 
-	k = key;
-	e = k + len;
-	for (h = 0; k != e;) {
-		c = *k++;
-		if (!c && k > e)
-			break;
-		DCHARHASH(h, c);
-	}
-	return (h);
+    k = key;
+    e = k + len;
+    for (h = 0; k != e;) {
+        c = *k++;
+        if (!c && k > e)
+            break;
+        DCHARHASH(h, c);
+    }
+    return (h);
 }
 
 /*
@@ -90,47 +89,46 @@ __ham_func2(dbp, key, len)
  *
  * PUBLIC: uint32_t __ham_func3 (DB *, const void *, uint32_t);
  */
-uint32_t
-__ham_func3(dbp, key, len)
-	DB *dbp;
-	const void *key;
-	uint32_t len;
+uint32_t __ham_func3(dbp, key, len)
+DB *dbp;
+const void *key;
+uint32_t len;
 {
-	const u_int8_t *k;
-	uint32_t n, loop;
+    const u_int8_t *k;
+    uint32_t n, loop;
 
-	if (dbp != NULL)
-		COMPQUIET(dbp, NULL);
+    if (dbp != NULL)
+        COMPQUIET(dbp, NULL);
 
-	if (len == 0)
-		return (0);
+    if (len == 0)
+        return (0);
 
-#define	HASHC	n = *k++ + 65599 * n
-	n = 0;
-	k = key;
+#define HASHC n = *k++ + 65599 * n
+    n = 0;
+    k = key;
 
-	loop = (len + 8 - 1) >> 3;
-	switch (len & (8 - 1)) {
-	case 0:
-		do {
-			HASHC;
-	case 7:
-			HASHC;
-	case 6:
-			HASHC;
-	case 5:
-			HASHC;
-	case 4:
-			HASHC;
-	case 3:
-			HASHC;
-	case 2:
-			HASHC;
-	case 1:
-			HASHC;
-		} while (--loop);
-	}
-	return (n);
+    loop = (len + 8 - 1) >> 3;
+    switch (len & (8 - 1)) {
+    case 0:
+        do {
+            HASHC;
+        case 7:
+            HASHC;
+        case 6:
+            HASHC;
+        case 5:
+            HASHC;
+        case 4:
+            HASHC;
+        case 3:
+            HASHC;
+        case 2:
+            HASHC;
+        case 1:
+            HASHC;
+        } while (--loop);
+    }
+    return (n);
 }
 
 /*
@@ -141,49 +139,48 @@ __ham_func3(dbp, key, len)
  *
  * PUBLIC: uint32_t __ham_func4 (DB *, const void *, uint32_t);
  */
-uint32_t
-__ham_func4(dbp, key, len)
-	DB *dbp;
-	const void *key;
-	uint32_t len;
+uint32_t __ham_func4(dbp, key, len)
+DB *dbp;
+const void *key;
+uint32_t len;
 {
-	const u_int8_t *k;
-	uint32_t h, loop;
+    const u_int8_t *k;
+    uint32_t h, loop;
 
-	if (dbp != NULL)
-		COMPQUIET(dbp, NULL);
+    if (dbp != NULL)
+        COMPQUIET(dbp, NULL);
 
-	if (len == 0)
-		return (0);
+    if (len == 0)
+        return (0);
 
-#define	HASH4a	h = (h << 5) - h + *k++;
-#define	HASH4b	h = (h << 5) + h + *k++;
-#define	HASH4	HASH4b
-	h = 0;
-	k = key;
+#define HASH4a h = (h << 5) - h + *k++;
+#define HASH4b h = (h << 5) + h + *k++;
+#define HASH4 HASH4b
+    h = 0;
+    k = key;
 
-	loop = (len + 8 - 1) >> 3;
-	switch (len & (8 - 1)) {
-	case 0:
-		do {
-			HASH4;
-	case 7:
-			HASH4;
-	case 6:
-			HASH4;
-	case 5:
-			HASH4;
-	case 4:
-			HASH4;
-	case 3:
-			HASH4;
-	case 2:
-			HASH4;
-	case 1:
-			HASH4;
-		} while (--loop);
-	}
-	return (h);
+    loop = (len + 8 - 1) >> 3;
+    switch (len & (8 - 1)) {
+    case 0:
+        do {
+            HASH4;
+        case 7:
+            HASH4;
+        case 6:
+            HASH4;
+        case 5:
+            HASH4;
+        case 4:
+            HASH4;
+        case 3:
+            HASH4;
+        case 2:
+            HASH4;
+        case 1:
+            HASH4;
+        } while (--loop);
+    }
+    return (h);
 }
 
 /*
@@ -202,25 +199,24 @@ __ham_func4(dbp, key, len)
  *
  * PUBLIC: uint32_t __ham_func5 (DB *, const void *, uint32_t);
  */
-uint32_t
-__ham_func5(dbp, key, len)
-	DB *dbp;
-	const void *key;
-	uint32_t len;
+uint32_t __ham_func5(dbp, key, len)
+DB *dbp;
+const void *key;
+uint32_t len;
 {
-	const u_int8_t *k, *e;
-	uint32_t h;
+    const u_int8_t *k, *e;
+    uint32_t h;
 
-	if (dbp != NULL)
-		COMPQUIET(dbp, NULL);
+    if (dbp != NULL)
+        COMPQUIET(dbp, NULL);
 
-	k = key;
-	e = k + len;
-	for (h = 0; k < e; ++k) {
-		h *= 16777619;
-		h ^= *k;
-	}
-	return (h);
+    k = key;
+    e = k + len;
+    for (h = 0; k < e; ++k) {
+        h *= 16777619;
+        h ^= *k;
+    }
+    return (h);
 }
 
 /*
@@ -228,13 +224,12 @@ __ham_func5(dbp, key, len)
  *
  * PUBLIC: uint32_t __ham_test (DB *, const void *, uint32_t);
  */
-uint32_t
-__ham_test(dbp, key, len)
-	DB *dbp;
-	const void *key;
-	uint32_t len;
+uint32_t __ham_test(dbp, key, len)
+DB *dbp;
+const void *key;
+uint32_t len;
 {
-	COMPQUIET(dbp, NULL);
-	COMPQUIET(len, 0);
-	return ((uint32_t)*(char *)key);
+    COMPQUIET(dbp, NULL);
+    COMPQUIET(len, 0);
+    return ((uint32_t)*(char *)key);
 }

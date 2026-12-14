@@ -22,11 +22,11 @@ static int teardown_envdir(const char *dir);
 
 static int setup_envdir(const char *dir, uint32_t remove)
 {
-	int ret;
+    int ret;
 
-	if (remove && (ret = teardown_envdir(dir)) != 0)
-		return (ret);
-	return (__os_mkdir(NULL, dir, 0755));
+    if (remove && (ret = teardown_envdir(dir)) != 0)
+        return (ret);
+    return (__os_mkdir(NULL, dir, 0755));
 }
 
 /*
@@ -34,43 +34,40 @@ static int setup_envdir(const char *dir, uint32_t remove)
  */
 static int teardown_envdir(const char *dir)
 {
-	int cnt, i, isdir, ret;
-	char buf[1024], **names;
+    int cnt, i, isdir, ret;
+    char buf[1024], **names;
 
-	ret = 0;
+    ret = 0;
 
-	/* If the directory doesn't exist, we're done. */
-	if (__os_exists(NULL, dir, &isdir) != 0)
-		return (0);
+    /* If the directory doesn't exist, we're done. */
+    if (__os_exists(NULL, dir, &isdir) != 0)
+        return (0);
 
-	/* Get a list of the directory contents. */
-	if ((ret = __os_dirlist(NULL, dir, 1, &names, &cnt)) != 0)
-		return (ret);
+    /* Get a list of the directory contents. */
+    if ((ret = __os_dirlist(NULL, dir, 1, &names, &cnt)) != 0)
+        return (ret);
 
-	/* Go through the file name list, remove each file in the list */
-	for (i = 0; i < cnt; ++i) {
-		(void)snprintf(buf, sizeof(buf),
-		    "%s%c%s", dir, PATH_SEPARATOR[0], names[i]);
-		if ((ret = __os_exists(NULL, buf, &isdir)) != 0)
-			goto file_err;
-		if (isdir)
-			teardown_envdir(buf);
-		if (!isdir && (ret = __os_unlink(NULL, buf, 0)) != 0) {
-file_err:		fprintf(stderr, "%s: %s\n",
-			    buf, db_strerror(ret));
-			break;
-		}
-	}
+    /* Go through the file name list, remove each file in the list */
+    for (i = 0; i < cnt; ++i) {
+        (void)snprintf(buf, sizeof(buf), "%s%c%s", dir, PATH_SEPARATOR[0], names[i]);
+        if ((ret = __os_exists(NULL, buf, &isdir)) != 0)
+            goto file_err;
+        if (isdir)
+            teardown_envdir(buf);
+        if (!isdir && (ret = __os_unlink(NULL, buf, 0)) != 0) {
+file_err:
+            fprintf(stderr, "%s: %s\n", buf, db_strerror(ret));
+            break;
+        }
+    }
 
-	__os_dirfree(NULL, names, cnt);
+    __os_dirfree(NULL, names, cnt);
 
-	/*
+    /*
 	 * If we removed the contents of the directory, remove the directory
 	 * itself.
 	 */
-	if (i == cnt && (ret = rmdir(dir)) != 0)
-		fprintf(stderr,
-		    "%s: %s\n", dir, db_strerror(errno));
-	return (ret);
+    if (i == cnt && (ret = rmdir(dir)) != 0)
+        fprintf(stderr, "%s: %s\n", dir, db_strerror(errno));
+    return (ret);
 }
-

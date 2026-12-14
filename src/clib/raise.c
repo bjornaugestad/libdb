@@ -18,9 +18,8 @@
  * PUBLIC: int raise (int);
  * PUBLIC: #endif
  */
-int
-raise(s)
-	int s;
+int raise(s)
+int s;
 {
-	return (kill(getpid(), s));
+    return (kill(getpid(), s));
 }

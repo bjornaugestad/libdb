@@ -10,8 +10,7 @@
 
 #include "db_int.h"
 
-static inline int __db_fcntl_mutex_lock_int
-	    (ENV *, db_mutex_t, db_timeout_t, int);
+static inline int __db_fcntl_mutex_lock_int(ENV *, db_mutex_t, db_timeout_t, int);
 
 /*
  * __db_fcntl_mutex_init --
@@ -19,121 +18,117 @@ static inline int __db_fcntl_mutex_lock_int
  *
  * PUBLIC: int __db_fcntl_mutex_init (ENV *, db_mutex_t, uint32_t);
  */
-int
-__db_fcntl_mutex_init(env, mutex, flags)
-	ENV *env;
-	db_mutex_t mutex;
-	uint32_t flags;
+int __db_fcntl_mutex_init(env, mutex, flags)
+ENV *env;
+db_mutex_t mutex;
+uint32_t flags;
 {
-	COMPQUIET(env, NULL);
-	COMPQUIET(mutex, MUTEX_INVALID);
-	COMPQUIET(flags, 0);
+    COMPQUIET(env, NULL);
+    COMPQUIET(mutex, MUTEX_INVALID);
+    COMPQUIET(flags, 0);
 
-	return (0);
+    return (0);
 }
 
 /*
  * __db_fcntl_mutex_lock_int
  *	Internal function to lock a mutex, blocking only when requested
  */
-inline int
-__db_fcntl_mutex_lock_int(env, mutex, timeout, wait)
-	ENV *env;
-	db_mutex_t mutex;
-	db_timeout_t timeout;
-	int wait;
+inline int __db_fcntl_mutex_lock_int(env, mutex, timeout, wait)
+ENV *env;
+db_mutex_t mutex;
+db_timeout_t timeout;
+int wait;
 {
-	DB_ENV *dbenv;
-	DB_MUTEX *mutexp;
-	DB_THREAD_INFO *ip;
-	struct flock k_lock;
-	int locked, ms, ret;
-	db_timespec now, timespec;
-	db_timeout_t time_left;
+    DB_ENV *dbenv;
+    DB_MUTEX *mutexp;
+    DB_THREAD_INFO *ip;
+    struct flock k_lock;
+    int locked, ms, ret;
+    db_timespec now, timespec;
+    db_timeout_t time_left;
 
-	dbenv = env->dbenv;
+    dbenv = env->dbenv;
 
-	if (!MUTEX_ON(env) || F_ISSET(dbenv, DB_ENV_NOLOCKING))
-		return (0);
+    if (!MUTEX_ON(env) || F_ISSET(dbenv, DB_ENV_NOLOCKING))
+        return (0);
 
-	mutexp = MUTEXP_SET(env, mutex);
+    mutexp = MUTEXP_SET(env, mutex);
 
-	CHECK_MTX_THREAD(env, mutexp);
+    CHECK_MTX_THREAD(env, mutexp);
 
 #ifdef HAVE_STATISTICS
-	if (F_ISSET(mutexp, DB_MUTEX_LOCKED))
-		++mutexp->mutex_set_wait;
-	else
-		++mutexp->mutex_set_nowait;
+    if (F_ISSET(mutexp, DB_MUTEX_LOCKED))
+        ++mutexp->mutex_set_wait;
+    else
+        ++mutexp->mutex_set_nowait;
 #endif
 
-	/* Initialize the lock. */
-	k_lock.l_whence = SEEK_SET;
-	k_lock.l_start = mutex;
-	k_lock.l_len = 1;
+    /* Initialize the lock. */
+    k_lock.l_whence = SEEK_SET;
+    k_lock.l_start = mutex;
+    k_lock.l_len = 1;
 
-	if (timeout != 0) {
-		timespecclear(&timespec);
-		__clock_set_expires(env, &timespec, timeout);
-	}
+    if (timeout != 0) {
+        timespecclear(&timespec);
+        __clock_set_expires(env, &timespec, timeout);
+    }
 
-	/*
+    /*
 	 * Only check the thread state once, by initializing the thread
 	 * control block pointer to null.  If it is not the failchk
 	 * thread, then ip will have a valid value subsequent times
 	 * in the loop.
 	 */
-	ip = NULL;
+    ip = NULL;
 
-	for (locked = 0;;) {
-		/*
+    for (locked = 0;;) {
+        /*
 		 * Wait for the lock to become available; wait 1ms initially,
 		 * up to 1 second.
 		 */
-		for (ms = 1; F_ISSET(mutexp, DB_MUTEX_LOCKED);) {
-			if (F_ISSET(dbenv, DB_ENV_FAILCHK) &&
-			    ip == NULL && dbenv->is_alive(dbenv,
-			    mutexp->pid, mutexp->tid, 0) == 0) {
-				ret = __env_set_state(env, &ip, THREAD_VERIFY);
-				if (ret != 0 ||
-				    ip->dbth_state == THREAD_FAILCHK)
-					return (DB_RUNRECOVERY);
-			}
-			if (!wait)
-				return (DB_LOCK_NOTGRANTED);
-			if (timeout != 0) {
-				timespecclear(&now);
-				if (__clock_expired(env, &now, &timespec))
-					return (DB_TIMEOUT);
-				DB_TIMESPEC_TO_TIMEOUT(time_left, &now, 0);
-				time_left = timeout - time_left;
-				if (ms * US_PER_MS > time_left)
-					ms = time_left / US_PER_MS;
-			}
-			__os_yield(NULL, 0, ms * US_PER_MS);
-			if ((ms <<= 1) > MS_PER_SEC)
-				ms = MS_PER_SEC;
-		}
+        for (ms = 1; F_ISSET(mutexp, DB_MUTEX_LOCKED);) {
+            if (F_ISSET(dbenv, DB_ENV_FAILCHK) && ip == NULL &&
+                dbenv->is_alive(dbenv, mutexp->pid, mutexp->tid, 0) == 0) {
+                ret = __env_set_state(env, &ip, THREAD_VERIFY);
+                if (ret != 0 || ip->dbth_state == THREAD_FAILCHK)
+                    return (DB_RUNRECOVERY);
+            }
+            if (!wait)
+                return (DB_LOCK_NOTGRANTED);
+            if (timeout != 0) {
+                timespecclear(&now);
+                if (__clock_expired(env, &now, &timespec))
+                    return (DB_TIMEOUT);
+                DB_TIMESPEC_TO_TIMEOUT(time_left, &now, 0);
+                time_left = timeout - time_left;
+                if (ms * US_PER_MS > time_left)
+                    ms = time_left / US_PER_MS;
+            }
+            __os_yield(NULL, 0, ms * US_PER_MS);
+            if ((ms <<= 1) > MS_PER_SEC)
+                ms = MS_PER_SEC;
+        }
 
-		/* Acquire an exclusive kernel lock on the byte. */
-		k_lock.l_type = F_WRLCK;
-		if (fcntl(env->lockfhp->fd, F_SETLKW, &k_lock))
-			goto err;
+        /* Acquire an exclusive kernel lock on the byte. */
+        k_lock.l_type = F_WRLCK;
+        if (fcntl(env->lockfhp->fd, F_SETLKW, &k_lock))
+            goto err;
 
-		/* If the resource is still available, it's ours. */
-		if (!F_ISSET(mutexp, DB_MUTEX_LOCKED)) {
-			locked = 1;
+        /* If the resource is still available, it's ours. */
+        if (!F_ISSET(mutexp, DB_MUTEX_LOCKED)) {
+            locked = 1;
 
-			F_SET(mutexp, DB_MUTEX_LOCKED);
-			dbenv->thread_id(dbenv, &mutexp->pid, &mutexp->tid);
-		}
+            F_SET(mutexp, DB_MUTEX_LOCKED);
+            dbenv->thread_id(dbenv, &mutexp->pid, &mutexp->tid);
+        }
 
-		/* Release the kernel lock. */
-		k_lock.l_type = F_UNLCK;
-		if (fcntl(env->lockfhp->fd, F_SETLK, &k_lock))
-			goto err;
+        /* Release the kernel lock. */
+        k_lock.l_type = F_UNLCK;
+        if (fcntl(env->lockfhp->fd, F_SETLK, &k_lock))
+            goto err;
 
-		/*
+        /*
 		 * If we got the resource lock we're done.
 		 *
 		 * !!!
@@ -142,23 +137,24 @@ __db_fcntl_mutex_lock_int(env, mutex, timeout, wait)
 		 * the holder of the lock that's preventing us from getting
 		 * the lock may be us!  (Seriously.)
 		 */
-		if (locked)
-			break;
-	}
+        if (locked)
+            break;
+    }
 
 #ifdef DIAGNOSTIC
-	/*
+    /*
 	 * We want to switch threads as often as possible.  Yield every time
 	 * we get a mutex to ensure contention.
 	 */
-	if (F_ISSET(dbenv, DB_ENV_YIELDCPU))
-		__os_yield(env, 0, 0);
+    if (F_ISSET(dbenv, DB_ENV_YIELDCPU))
+        __os_yield(env, 0, 0);
 #endif
-	return (0);
+    return (0);
 
-err:	ret = __os_get_syserr();
-	__db_syserr(env, ret, DB_STR("2019", "fcntl lock failed"));
-	return (__env_panic(env, __os_posix_err(ret)));
+err:
+    ret = __os_get_syserr();
+    __db_syserr(env, ret, DB_STR("2019", "fcntl lock failed"));
+    return (__env_panic(env, __os_posix_err(ret)));
 }
 
 /*
@@ -167,13 +163,12 @@ err:	ret = __os_get_syserr();
  *
  * PUBLIC: int __db_fcntl_mutex_lock (ENV *, db_mutex_t, db_timeout_t);
  */
-int
-__db_fcntl_mutex_lock(env, mutex, timeout)
-	ENV *env;
-	db_mutex_t mutex;
-	db_timeout_t timeout;
+int __db_fcntl_mutex_lock(env, mutex, timeout)
+ENV *env;
+db_mutex_t mutex;
+db_timeout_t timeout;
 {
-	return (__db_fcntl_mutex_lock_int(env, mutex, timeout, 1));
+    return (__db_fcntl_mutex_lock_int(env, mutex, timeout, 1));
 }
 
 /*
@@ -182,12 +177,11 @@ __db_fcntl_mutex_lock(env, mutex, timeout)
  *
  * PUBLIC: int __db_fcntl_mutex_trylock (ENV *, db_mutex_t);
  */
-int
-__db_fcntl_mutex_trylock(env, mutex)
-	ENV *env;
-	db_mutex_t mutex;
+int __db_fcntl_mutex_trylock(env, mutex)
+ENV *env;
+db_mutex_t mutex;
 {
-	return (__db_fcntl_mutex_lock_int(env, mutex, 0, 0));
+    return (__db_fcntl_mutex_lock_int(env, mutex, 0, 0));
 }
 
 /*
@@ -196,38 +190,36 @@ __db_fcntl_mutex_trylock(env, mutex)
  *
  * PUBLIC: int __db_fcntl_mutex_unlock (ENV *, db_mutex_t);
  */
-int
-__db_fcntl_mutex_unlock(env, mutex)
-	ENV *env;
-	db_mutex_t mutex;
+int __db_fcntl_mutex_unlock(env, mutex)
+ENV *env;
+db_mutex_t mutex;
 {
-	DB_ENV *dbenv;
-	DB_MUTEX *mutexp;
+    DB_ENV *dbenv;
+    DB_MUTEX *mutexp;
 
-	dbenv = env->dbenv;
+    dbenv = env->dbenv;
 
-	if (!MUTEX_ON(env) || F_ISSET(dbenv, DB_ENV_NOLOCKING))
-		return (0);
+    if (!MUTEX_ON(env) || F_ISSET(dbenv, DB_ENV_NOLOCKING))
+        return (0);
 
-	mutexp = MUTEXP_SET(env, mutex);
+    mutexp = MUTEXP_SET(env, mutex);
 
 #ifdef DIAGNOSTIC
-	if (!F_ISSET(mutexp, DB_MUTEX_LOCKED)) {
-		__db_errx(env, DB_STR("2020",
-		    "fcntl unlock failed: lock already unlocked"));
-		return (__env_panic(env, EACCES));
-	}
+    if (!F_ISSET(mutexp, DB_MUTEX_LOCKED)) {
+        __db_errx(env, DB_STR("2020", "fcntl unlock failed: lock already unlocked"));
+        return (__env_panic(env, EACCES));
+    }
 #endif
 
-	/*
+    /*
 	 * Release the resource.  We don't have to acquire any locks because
 	 * processes trying to acquire the lock are waiting for the flag to
 	 * go to 0.  Once that happens the waiters will serialize acquiring
 	 * an exclusive kernel lock before locking the mutex.
 	 */
-	F_CLR(mutexp, DB_MUTEX_LOCKED);
+    F_CLR(mutexp, DB_MUTEX_LOCKED);
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -236,13 +228,12 @@ __db_fcntl_mutex_unlock(env, mutex)
  *
  * PUBLIC: int __db_fcntl_mutex_destroy (ENV *, db_mutex_t);
  */
-int
-__db_fcntl_mutex_destroy(env, mutex)
-	ENV *env;
-	db_mutex_t mutex;
+int __db_fcntl_mutex_destroy(env, mutex)
+ENV *env;
+db_mutex_t mutex;
 {
-	COMPQUIET(env, NULL);
-	COMPQUIET(mutex, MUTEX_INVALID);
+    COMPQUIET(env, NULL);
+    COMPQUIET(mutex, MUTEX_INVALID);
 
-	return (0);
+    return (0);
 }

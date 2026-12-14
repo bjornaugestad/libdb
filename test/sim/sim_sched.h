@@ -47,13 +47,11 @@ extern "C" {
  *	the reserved DB_SIM_RNG_SCHED stream so it never perturbs v1 seeds.
  *	Returns 0 when sim is inactive (caller must have activated the seed).
  */
-static __inline uint64_t
-__db_sim_sched_killpoint(nsteps)
-	uint64_t nsteps;
+static __inline uint64_t __db_sim_sched_killpoint(nsteps) uint64_t nsteps;
 {
-	if (nsteps == 0)
-		return (0);
-	return (__db_sim_rng_range(DB_SIM_RNG_SCHED, nsteps));
+    if (nsteps == 0)
+        return (0);
+    return (__db_sim_rng_range(DB_SIM_RNG_SCHED, nsteps));
 }
 
 /*
@@ -73,13 +71,11 @@ __db_sim_sched_killpoint(nsteps)
  *	stream is already carved out; with no scheduler wired it just
  *	advances the (otherwise unused) SCHED stream and returns.
  */
-static __inline void
-__db_sim_sched_yield(site)
-	int site;
+static __inline void __db_sim_sched_yield(site) int site;
 {
-	(void)site;
-	if (__db_sim_active())
-		(void)__db_sim_rng(DB_SIM_RNG_SCHED);
+    (void)site;
+    if (__db_sim_active())
+        (void)__db_sim_rng(DB_SIM_RNG_SCHED);
 }
 
 #if defined(__cplusplus)

@@ -21,13 +21,13 @@
  * PUBLIC: void srand (unsigned int);
  * PUBLIC: #endif
  */
-int rand(void)	/* RAND_MAX assumed to be 32767 */
+int rand(void) /* RAND_MAX assumed to be 32767 */
 {
-	DB_GLOBAL(rand_next) = DB_GLOBAL(rand_next) * 1103515245 + 12345;
-	return (unsigned int) (DB_GLOBAL(rand_next)/65536) % 32768;
+    DB_GLOBAL(rand_next) = DB_GLOBAL(rand_next) * 1103515245 + 12345;
+    return (unsigned int)(DB_GLOBAL(rand_next) / 65536) % 32768;
 }
 
 void srand(unsigned int seed)
 {
-	DB_GLOBAL(rand_next) = seed;
+    DB_GLOBAL(rand_next) = seed;
 }

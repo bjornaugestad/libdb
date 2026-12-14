@@ -38,54 +38,55 @@
 #include <string.h>
 #include <wiredtiger.h>
 
-int
-main(int argc, char **argv)
+int main(int argc, char **argv)
 {
-	WT_CONNECTION *conn;
-	WT_SESSION *s;
-	WT_CURSOR *c;
-	char cfg[512];
-	const char *dir = argc > 1 ? argv[1] : "/nvme/wtod";
-	int direct = argc > 2 && strcmp(argv[2], "direct") == 0;
-	int i, ret;
-	char kbuf[16], vbuf[4096];
+    WT_CONNECTION *conn;
+    WT_SESSION *s;
+    WT_CURSOR *c;
+    char cfg[512];
+    const char *dir = argc > 1 ? argv[1] : "/nvme/wtod";
+    int direct = argc > 2 && strcmp(argv[2], "direct") == 0;
+    int i, ret;
+    char kbuf[16], vbuf[4096];
 
-	(void)snprintf(cfg, sizeof(cfg),
-	    "create,cache_size=64M,statistics=(fast)%s",
-	    direct ? ",direct_io=[data],buffer_alignment=4096" : "");
-	printf("# config: %s\n", cfg);
-	if ((ret = wiredtiger_open(dir, NULL, cfg, &conn)) != 0) {
-		fprintf(stderr, "open: %s\n", wiredtiger_strerror(ret));
-		return 1;
-	}
-	if ((ret = conn->open_session(conn, NULL, NULL, &s)) != 0) return 1;
-	if ((ret = s->create(s, "table:od",
-	    "key_format=u,value_format=u,leaf_page_max=8k")) != 0 &&
-	    ret != 17 /*EEXIST*/) {
-		fprintf(stderr, "create: %s\n", wiredtiger_strerror(ret));
-		return 1;
-	}
-	if ((ret = s->open_cursor(s, "table:od", NULL, NULL, &c)) != 0) return 1;
+    (void)snprintf(cfg, sizeof(cfg), "create,cache_size=64M,statistics=(fast)%s",
+                   direct ? ",direct_io=[data],buffer_alignment=4096" : "");
+    printf("# config: %s\n", cfg);
+    if ((ret = wiredtiger_open(dir, NULL, cfg, &conn)) != 0) {
+        fprintf(stderr, "open: %s\n", wiredtiger_strerror(ret));
+        return 1;
+    }
+    if ((ret = conn->open_session(conn, NULL, NULL, &s)) != 0)
+        return 1;
+    if ((ret = s->create(s, "table:od", "key_format=u,value_format=u,leaf_page_max=8k")) != 0 &&
+        ret != 17 /*EEXIST*/) {
+        fprintf(stderr, "create: %s\n", wiredtiger_strerror(ret));
+        return 1;
+    }
+    if ((ret = s->open_cursor(s, "table:od", NULL, NULL, &c)) != 0)
+        return 1;
 
-	memset(vbuf, 'x', sizeof(vbuf));
-	/* 20k * 4KB = 80 MB > 64 MB cache, so this must reach the device. */
-	for (i = 0; i < 20000; i++) {
-		WT_ITEM ki, vi;
-		(void)snprintf(kbuf, sizeof(kbuf), "%012d", i);
-		ki.data = kbuf; ki.size = 12;
-		vi.data = vbuf; vi.size = sizeof(vbuf);
-		c->set_key(c, &ki);
-		c->set_value(c, &vi);
-		if ((ret = c->insert(c)) != 0) {
-			fprintf(stderr, "insert: %s\n", wiredtiger_strerror(ret));
-			return 1;
-		}
-	}
-	(void)c->close(c);
-	if ((ret = s->checkpoint(s, NULL)) != 0)
-		fprintf(stderr, "checkpoint: %s\n", wiredtiger_strerror(ret));
-	(void)s->close(s, NULL);
-	(void)conn->close(conn, NULL);
-	printf("VERDICT xe_wt_odirect wrote 20000 rows direct=%d\n", direct);
-	return 0;
+    memset(vbuf, 'x', sizeof(vbuf));
+    /* 20k * 4KB = 80 MB > 64 MB cache, so this must reach the device. */
+    for (i = 0; i < 20000; i++) {
+        WT_ITEM ki, vi;
+        (void)snprintf(kbuf, sizeof(kbuf), "%012d", i);
+        ki.data = kbuf;
+        ki.size = 12;
+        vi.data = vbuf;
+        vi.size = sizeof(vbuf);
+        c->set_key(c, &ki);
+        c->set_value(c, &vi);
+        if ((ret = c->insert(c)) != 0) {
+            fprintf(stderr, "insert: %s\n", wiredtiger_strerror(ret));
+            return 1;
+        }
+    }
+    (void)c->close(c);
+    if ((ret = s->checkpoint(s, NULL)) != 0)
+        fprintf(stderr, "checkpoint: %s\n", wiredtiger_strerror(ret));
+    (void)s->close(s, NULL);
+    (void)conn->close(conn, NULL);
+    printf("VERDICT xe_wt_odirect wrote 20000 rows direct=%d\n", direct);
+    return 0;
 }

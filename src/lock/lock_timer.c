@@ -22,21 +22,20 @@
  * PUBLIC: int __lock_set_timeout __P((ENV *,
  * PUBLIC:      DB_LOCKER *, db_timeout_t, uint32_t));
  */
-int
-__lock_set_timeout(env, locker, timeout, op)
-	ENV *env;
-	DB_LOCKER *locker;
-	db_timeout_t timeout;
-	uint32_t op;
+int __lock_set_timeout(env, locker, timeout, op)
+ENV *env;
+DB_LOCKER *locker;
+db_timeout_t timeout;
+uint32_t op;
 {
-	int ret;
+    int ret;
 
-	if (locker == NULL)
-		return (0);
-	LOCK_REGION_LOCK(env);
-	ret = __lock_set_timeout_internal(env, locker, timeout, op);
-	LOCK_REGION_UNLOCK(env);
-	return (ret);
+    if (locker == NULL)
+        return (0);
+    LOCK_REGION_LOCK(env);
+    ret = __lock_set_timeout_internal(env, locker, timeout, op);
+    LOCK_REGION_UNLOCK(env);
+    return (ret);
 }
 
 /*
@@ -50,37 +49,34 @@ __lock_set_timeout(env, locker, timeout, op)
  * PUBLIC: int __lock_set_timeout_internal
  * PUBLIC:     (ENV *, DB_LOCKER *, db_timeout_t, uint32_t);
  */
-int
-__lock_set_timeout_internal(env, sh_locker, timeout, op)
-	ENV *env;
-	DB_LOCKER *sh_locker;
-	db_timeout_t timeout;
-	uint32_t op;
+int __lock_set_timeout_internal(env, sh_locker, timeout, op)
+ENV *env;
+DB_LOCKER *sh_locker;
+db_timeout_t timeout;
+uint32_t op;
 {
-	DB_LOCKREGION *region;
-	region = env->lk_handle->reginfo.primary;
+    DB_LOCKREGION *region;
+    region = env->lk_handle->reginfo.primary;
 
-	if (op == DB_SET_TXN_TIMEOUT) {
-		if (timeout == 0)
-			timespecclear(&sh_locker->tx_expire);
-		else
-			__clock_set_expires(env,
-			    &sh_locker->tx_expire, timeout);
-	} else if (op == DB_SET_LOCK_TIMEOUT) {
-		sh_locker->lk_timeout = timeout;
-		F_SET(sh_locker, DB_LOCKER_TIMEOUT);
-	} else if (op == DB_SET_TXN_NOW) {
-		timespecclear(&sh_locker->tx_expire);
-		__clock_set_expires(env, &sh_locker->tx_expire, 0);
-		sh_locker->lk_expire = sh_locker->tx_expire;
-		if (!timespecisset(&region->next_timeout) ||
-		    timespeccmp(
-			&region->next_timeout, &sh_locker->lk_expire, >))
-			region->next_timeout = sh_locker->lk_expire;
-	} else
-		return (EINVAL);
+    if (op == DB_SET_TXN_TIMEOUT) {
+        if (timeout == 0)
+            timespecclear(&sh_locker->tx_expire);
+        else
+            __clock_set_expires(env, &sh_locker->tx_expire, timeout);
+    } else if (op == DB_SET_LOCK_TIMEOUT) {
+        sh_locker->lk_timeout = timeout;
+        F_SET(sh_locker, DB_LOCKER_TIMEOUT);
+    } else if (op == DB_SET_TXN_NOW) {
+        timespecclear(&sh_locker->tx_expire);
+        __clock_set_expires(env, &sh_locker->tx_expire, 0);
+        sh_locker->lk_expire = sh_locker->tx_expire;
+        if (!timespecisset(&region->next_timeout) ||
+            timespeccmp(&region->next_timeout, &sh_locker->lk_expire, >))
+            region->next_timeout = sh_locker->lk_expire;
+    } else
+        return (EINVAL);
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -92,37 +88,36 @@ __lock_set_timeout_internal(env, sh_locker, timeout, op)
  *
  * PUBLIC: int __lock_inherit_timeout (ENV *, DB_LOCKER *, DB_LOCKER *);
  */
-int
-__lock_inherit_timeout(env, parent, locker)
-	ENV *env;
-	DB_LOCKER *parent, *locker;
+int __lock_inherit_timeout(env, parent, locker)
+ENV *env;
+DB_LOCKER *parent, *locker;
 {
-	int ret;
+    int ret;
 
-	ret = 0;
-	LOCK_REGION_LOCK(env);
+    ret = 0;
+    LOCK_REGION_LOCK(env);
 
-	/*
+    /*
 	 * If the parent is not there yet, that's ok.  If it
 	 * does not have any timouts set, then avoid creating
 	 * the child locker at this point.
 	 */
-	if (parent == NULL ||
-	    (timespecisset(&parent->tx_expire) &&
-	    !F_ISSET(parent, DB_LOCKER_TIMEOUT))) {
-		ret = EINVAL;
-		goto err;
-	}
+    if (parent == NULL ||
+        (timespecisset(&parent->tx_expire) && !F_ISSET(parent, DB_LOCKER_TIMEOUT))) {
+        ret = EINVAL;
+        goto err;
+    }
 
-	locker->tx_expire = parent->tx_expire;
+    locker->tx_expire = parent->tx_expire;
 
-	if (F_ISSET(parent, DB_LOCKER_TIMEOUT)) {
-		locker->lk_timeout = parent->lk_timeout;
-		F_SET(locker, DB_LOCKER_TIMEOUT);
-		if (!timespecisset(&parent->tx_expire))
-			ret = EINVAL;
-	}
+    if (F_ISSET(parent, DB_LOCKER_TIMEOUT)) {
+        locker->lk_timeout = parent->lk_timeout;
+        F_SET(locker, DB_LOCKER_TIMEOUT);
+        if (!timespecisset(&parent->tx_expire))
+            ret = EINVAL;
+    }
 
-err:	LOCK_REGION_UNLOCK(env);
-	return (ret);
+err:
+    LOCK_REGION_UNLOCK(env);
+    return (ret);
 }

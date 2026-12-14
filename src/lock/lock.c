@@ -14,29 +14,23 @@
 #include "dbinc/txn.h"
 
 #ifdef HAVE_DST
-#include "sim_buggify.h"		/* DST buggify points (--enable-dst only). */
+#include "sim_buggify.h" /* DST buggify points (--enable-dst only). */
 #endif
 
-static int __lock_allocobj (DB_LOCKTAB *, uint32_t);
-static int __lock_alloclock (DB_LOCKTAB *, uint32_t);
-static int  __lock_freelock __P((DB_LOCKTAB *,
-		struct __db_lock *, DB_LOCKER *, uint32_t));
-static int  __lock_getobj
-		(DB_LOCKTAB *, const DBT *, uint32_t, int, DB_LOCKOBJ **);
-static int __lock_get_api __P((ENV *,
-		uint32_t, uint32_t, const DBT *, db_lockmode_t, DB_LOCK *));
-static int  __lock_inherit_locks __P ((DB_LOCKTAB *, DB_LOCKER *, uint32_t));
-static int  __lock_same_family (DB_LOCKTAB *, DB_LOCKER *, DB_LOCKER *);
-static int  __lock_put_internal __P((DB_LOCKTAB *,
-		struct __db_lock *, uint32_t,  uint32_t));
-static int  __lock_put_nolock (ENV *, DB_LOCK *, int *, uint32_t);
-static int __lock_remove_waiter __P((DB_LOCKTAB *,
-		DB_LOCKOBJ *, struct __db_lock *, db_status_t));
-static int __lock_trade (ENV *, DB_LOCK *, DB_LOCKER *);
-static int __lock_vec_api __P((ENV *,
-		uint32_t, uint32_t,  DB_LOCKREQ *, int, DB_LOCKREQ **));
-static int __lock_si_coalescible (ENV *, struct __db_lock *);
-static int __lock_siclean_obj (ENV *, DB_LOCKOBJ *, DB_LSN *);
+static int __lock_allocobj(DB_LOCKTAB *, uint32_t);
+static int __lock_alloclock(DB_LOCKTAB *, uint32_t);
+static int __lock_freelock __P((DB_LOCKTAB *, struct __db_lock *, DB_LOCKER *, uint32_t));
+static int __lock_getobj(DB_LOCKTAB *, const DBT *, uint32_t, int, DB_LOCKOBJ **);
+static int __lock_get_api __P((ENV *, uint32_t, uint32_t, const DBT *, db_lockmode_t, DB_LOCK *));
+static int __lock_inherit_locks __P((DB_LOCKTAB *, DB_LOCKER *, uint32_t));
+static int __lock_same_family(DB_LOCKTAB *, DB_LOCKER *, DB_LOCKER *);
+static int __lock_put_internal __P((DB_LOCKTAB *, struct __db_lock *, uint32_t, uint32_t));
+static int __lock_put_nolock(ENV *, DB_LOCK *, int *, uint32_t);
+static int __lock_remove_waiter __P((DB_LOCKTAB *, DB_LOCKOBJ *, struct __db_lock *, db_status_t));
+static int __lock_trade(ENV *, DB_LOCK *, DB_LOCKER *);
+static int __lock_vec_api __P((ENV *, uint32_t, uint32_t, DB_LOCKREQ *, int, DB_LOCKREQ **));
+static int __lock_si_coalescible(ENV *, struct __db_lock *);
+static int __lock_siclean_obj(ENV *, DB_LOCKOBJ *, DB_LSN *);
 
 static const char __db_lock_invalid[] = "%s: Lock is no longer valid";
 static const char __db_locker_invalid[] = "Locker is not valid";
@@ -59,18 +53,17 @@ static const char __db_locker_invalid[] = "Locker is not valid";
  *	re-arm their own lockers' mutexes by different means, and both means
  *	leave the same postcondition.
  */
-static int
-__lock_refresh_lock_mutex()
+static int __lock_refresh_lock_mutex()
 {
-	static int cached = -1;
+    static int cached = -1;
 
-	if (cached == -1)
-		cached = getenv("DB_LOCK_REFRESH_LOCK_MUTEX") != NULL ? 1 : 0;
-	return (cached);
+    if (cached == -1)
+        cached = getenv("DB_LOCK_REFRESH_LOCK_MUTEX") != NULL ? 1 : 0;
+    return (cached);
 }
 
 #ifdef DEBUG
-extern void __db_loadme (void);
+extern void __db_loadme(void);
 #endif
 
 /*
@@ -80,48 +73,42 @@ extern void __db_loadme (void);
  * PUBLIC: int __lock_vec_pp __P((DB_ENV *,
  * PUBLIC:     uint32_t, uint32_t, DB_LOCKREQ *, int, DB_LOCKREQ **));
  */
-int
-__lock_vec_pp(dbenv, lid, flags, list, nlist, elistp)
-	DB_ENV *dbenv;
-	uint32_t lid, flags;
-	int nlist;
-	DB_LOCKREQ *list, **elistp;
+int __lock_vec_pp(dbenv, lid, flags, list, nlist, elistp)
+DB_ENV *dbenv;
+uint32_t lid, flags;
+int nlist;
+DB_LOCKREQ *list, **elistp;
 {
-	DB_THREAD_INFO *ip;
-	ENV *env;
-	int ret;
+    DB_THREAD_INFO *ip;
+    ENV *env;
+    int ret;
 
-	env = dbenv->env;
+    env = dbenv->env;
 
-	ENV_REQUIRES_CONFIG(env,
-	    env->lk_handle, "DB_ENV->lock_vec", DB_INIT_LOCK);
+    ENV_REQUIRES_CONFIG(env, env->lk_handle, "DB_ENV->lock_vec", DB_INIT_LOCK);
 
-	/* Validate arguments. */
-	if ((ret = __db_fchk(env,
-	     "DB_ENV->lock_vec", flags, DB_LOCK_NOWAIT)) != 0)
-		return (ret);
+    /* Validate arguments. */
+    if ((ret = __db_fchk(env, "DB_ENV->lock_vec", flags, DB_LOCK_NOWAIT)) != 0)
+        return (ret);
 
-	ENV_ENTER(env, ip);
-	REPLICATION_WRAP(env,
-	     (__lock_vec_api(env, lid, flags, list, nlist, elistp)), 0, ret);
-	ENV_LEAVE(env, ip);
-	return (ret);
+    ENV_ENTER(env, ip);
+    REPLICATION_WRAP(env, (__lock_vec_api(env, lid, flags, list, nlist, elistp)), 0, ret);
+    ENV_LEAVE(env, ip);
+    return (ret);
 }
 
-static int
-__lock_vec_api(env, lid, flags, list, nlist, elistp)
-	ENV *env;
-	uint32_t lid, flags;
-	int nlist;
-	DB_LOCKREQ *list, **elistp;
+static int __lock_vec_api(env, lid, flags, list, nlist, elistp)
+ENV *env;
+uint32_t lid, flags;
+int nlist;
+DB_LOCKREQ *list, **elistp;
 {
-	DB_LOCKER *sh_locker;
-	int ret;
+    DB_LOCKER *sh_locker;
+    int ret;
 
-	if ((ret =
-	    __lock_getlocker(env->lk_handle, lid, 0, &sh_locker)) == 0)
-		ret = __lock_vec(env, sh_locker, flags, list, nlist, elistp);
-	return (ret);
+    if ((ret = __lock_getlocker(env->lk_handle, lid, 0, &sh_locker)) == 0)
+        ret = __lock_vec(env, sh_locker, flags, list, nlist, elistp);
+    return (ret);
 }
 
 /*
@@ -180,20 +167,19 @@ __lock_vec_api(env, lid, flags, list, nlist, elistp)
  *	detail and a committed transaction never acquires again, so it is stable
  *	here.
  */
-static int
-__lock_si_coalescible(env, lp)
-	ENV *env;
-	struct __db_lock *lp;
+static int __lock_si_coalescible(env, lp)
+ENV *env;
+struct __db_lock *lp;
 {
-	DB_LOCKER *sh_locker;
-	TXN_DETAIL *td;
+    DB_LOCKER *sh_locker;
+    TXN_DETAIL *td;
 
-	sh_locker = LOCK_HOLDER(env, lp);
-	if (sh_locker->td_off == INVALID_ROFF)
-		return (0);
-	td = LOCKER_TD(env, sh_locker);
-	return (td->status == TXN_COMMITTED && IS_MAX_LSN(td->visible_lsn) &&
-	    !F_ISSET(td, TXN_DTL_WCONF));
+    sh_locker = LOCK_HOLDER(env, lp);
+    if (sh_locker->td_off == INVALID_ROFF)
+        return (0);
+    td = LOCKER_TD(env, sh_locker);
+    return (td->status == TXN_COMMITTED && IS_MAX_LSN(td->visible_lsn) &&
+            !F_ISSET(td, TXN_DTL_WCONF));
 }
 
 /*
@@ -204,43 +190,40 @@ __lock_si_coalescible(env, lp)
  *	the redundant duplicates identified by __lock_si_coalescible.
  *	The caller must hold the object's partition mutex.
  */
-static int
-__lock_siclean_obj(env, obj, old_lsnp)
-	ENV *env;
-	DB_LOCKOBJ *obj;
-	DB_LSN *old_lsnp;
+static int __lock_siclean_obj(env, obj, old_lsnp)
+ENV *env;
+DB_LOCKOBJ *obj;
+DB_LSN *old_lsnp;
 {
-	DB_LOCKTAB *lt;
-	DB_LOCKER *sh_locker;
-	struct __db_lock *keep, *lp, *next_lock;
-	int ret;
+    DB_LOCKTAB *lt;
+    DB_LOCKER *sh_locker;
+    struct __db_lock *keep, *lp, *next_lock;
+    int ret;
 
-	lt = env->lk_handle;
-	ret = 0;
+    lt = env->lk_handle;
+    ret = 0;
 
-	/*
+    /*
 	 * Pass 1: elect the survivor among the interchangeable markers (see
 	 * __lock_si_coalescible).  Any one of them would do; keep the one with
 	 * the NEWEST read_lsn, which is the one the LSN gate below would have
 	 * retained longest, so the surviving marker is the same one the
 	 * uncoalesced sweep would eventually have been left with.
 	 */
-	keep = NULL;
-	SH_TAILQ_FOREACH(lp, &obj->sireaders, links, __db_lock)
-		if (__lock_si_coalescible(env, lp) && (keep == NULL ||
-		    LOG_COMPARE(&LOCK_READLSN(env, lp),
-		    &LOCK_READLSN(env, keep)) > 0))
-			keep = lp;
+    keep = NULL;
+    SH_TAILQ_FOREACH(lp, &obj->sireaders, links, __db_lock)
+    if (__lock_si_coalescible(env, lp) &&
+        (keep == NULL || LOG_COMPARE(&LOCK_READLSN(env, lp), &LOCK_READLSN(env, keep)) > 0))
+        keep = lp;
 
-	for (lp = SH_TAILQ_FIRST(&obj->sireaders, __db_lock);
-	    lp != NULL; lp = next_lock) {
-		next_lock = SH_TAILQ_NEXT(lp, links, __db_lock);
+    for (lp = SH_TAILQ_FIRST(&obj->sireaders, __db_lock); lp != NULL; lp = next_lock) {
+        next_lock = SH_TAILQ_NEXT(lp, links, __db_lock);
 
-		/* Keep readers whose transaction is still running. */
-		if (LOCK_OWNER(env, lp)->status == TXN_RUNNING)
-			continue;
+        /* Keep readers whose transaction is still running. */
+        if (LOCK_OWNER(env, lp)->status == TXN_RUNNING)
+            continue;
 
-		/*
+        /*
 		 * Redundant duplicate: another marker on this object records
 		 * the identical edge for every possible acquirer, so dropping
 		 * this one cannot lose a conflict.  Reclaim it regardless of the
@@ -249,10 +232,10 @@ __lock_siclean_obj(env, obj, old_lsnp)
 		 * survivor itself still goes through the gate, so a genuinely
 		 * obsolete population still collapses to nothing.
 		 */
-		if (lp != keep && __lock_si_coalescible(env, lp))
-			goto reclaim;
+        if (lp != keep && __lock_si_coalescible(env, lp))
+            goto reclaim;
 
-		/*
+        /*
 		 * Keep the marker while its snapshot may still be part of a
 		 * dangerous structure -- i.e. while some active transaction's
 		 * snapshot is no newer than this reader's.  A committed reader
@@ -272,8 +255,8 @@ __lock_siclean_obj(env, obj, old_lsnp)
 		 * of page-granularity edges (measured: SSI false-abort went to
 		 * ~100%).  So reclaim at equality -- the marker has done its job.
 		 */
-		if (IS_MAX_LSN(LOCK_COMMITLSN(env, lp))) {
-			/*
+        if (IS_MAX_LSN(LOCK_COMMITLSN(env, lp))) {
+            /*
 			 * Read-only committed reader (never sets visible_lsn):
 			 * order by its read_lsn.  Keep only while its snapshot is
 			 * strictly newer than the oldest active snapshot; once the
@@ -281,28 +264,27 @@ __lock_siclean_obj(env, obj, old_lsnp)
 			 * committed reader's snapshot, no new concurrent writer can
 			 * form a dangerous edge through it.
 			 */
-			if (LOG_COMPARE(&LOCK_READLSN(env, lp), old_lsnp) > 0)
-				continue;
-		} else if (LOG_COMPARE(&LOCK_COMMITLSN(env, lp), old_lsnp) > 0)
-			continue;
+            if (LOG_COMPARE(&LOCK_READLSN(env, lp), old_lsnp) > 0)
+                continue;
+        } else if (LOG_COMPARE(&LOCK_COMMITLSN(env, lp), old_lsnp) > 0)
+            continue;
 
-reclaim:	SH_TAILQ_REMOVE(&obj->sireaders, lp, links, __db_lock);
-		sh_locker = LOCK_HOLDER(env, lp);
-		if (atomic_read_relaxed(&((DB_LOCKREGION *)lt->reginfo.primary)->nsireaders) > 0)
-			(void)atomic_dec(env,
-			    &((DB_LOCKREGION *)lt->reginfo.primary)->nsireaders);
-		/*
+reclaim:
+        SH_TAILQ_REMOVE(&obj->sireaders, lp, links, __db_lock);
+        sh_locker = LOCK_HOLDER(env, lp);
+        if (atomic_read_relaxed(&((DB_LOCKREGION *)lt->reginfo.primary)->nsireaders) > 0)
+            (void)atomic_dec(env, &((DB_LOCKREGION *)lt->reginfo.primary)->nsireaders);
+        /*
 		 * Committed readers' markers were already detached from the
 		 * locker's heldby list by __lock_sicommit, so free WITHOUT
 		 * DB_LOCK_UNLINK and account for the marker by hand.  The owner
 		 * detail and the (DB_LOCKER_FREED) locker are reclaimed by
 		 * __lock_sicleanup once their last marker is gone.
 		 */
-		if (sh_locker->td_off != INVALID_ROFF &&
-		    atomic_dec(env,
-		    &LOCKER_TD(env, sh_locker)->si_ref) == 0 &&
-		    F_ISSET(sh_locker, DB_LOCKER_FREED))
-			/*
+        if (sh_locker->td_off != INVALID_ROFF &&
+            atomic_dec(env, &LOCKER_TD(env, sh_locker)->si_ref) == 0 &&
+            F_ISSET(sh_locker, DB_LOCKER_FREED))
+            /*
 			 * We just removed the LAST marker of a locker whose
 			 * reclamation __lock_freelocker_int deferred (that
 			 * deferral is why DB_LOCKER_FREED is set, and it always
@@ -322,15 +304,14 @@ reclaim:	SH_TAILQ_REMOVE(&obj->sireaders, lp, links, __db_lock);
 			 * dereference it again.  atomic_dec's return value is the
 			 * last safe observation of the detail.
 			 */
-			sh_locker->td_off = INVALID_ROFF;
-		if (sh_locker->nlocks > 0)
-			sh_locker->nlocks--;
-		if ((ret = __lock_freelock(lt, lp, sh_locker,
-		    DB_LOCK_FREE)) != 0)
-			break;
-	}
+            sh_locker->td_off = INVALID_ROFF;
+        if (sh_locker->nlocks > 0)
+            sh_locker->nlocks--;
+        if ((ret = __lock_freelock(lt, lp, sh_locker, DB_LOCK_FREE)) != 0)
+            break;
+    }
 
-	return (ret);
+    return (ret);
 }
 
 /*
@@ -342,41 +323,38 @@ reclaim:	SH_TAILQ_REMOVE(&obj->sireaders, lp, links, __db_lock);
  *
  * PUBLIC: int __lock_sicleanup (ENV *);
  */
-int
-__lock_sicleanup(env)
-	ENV *env;
+int __lock_sicleanup(env)
+ENV *env;
 {
-	DB_LOCKTAB *lt;
-	DB_LOCKREGION *region;
-	DB_LOCKOBJ *obj, *next_obj;
-	DB_LSN old_lsn;
-	uint32_t i;
-	int ret;
+    DB_LOCKTAB *lt;
+    DB_LOCKREGION *region;
+    DB_LOCKOBJ *obj, *next_obj;
+    DB_LSN old_lsn;
+    uint32_t i;
+    int ret;
 
-	if (!LOCKING_ON(env))
-		return (0);
+    if (!LOCKING_ON(env))
+        return (0);
 
-	lt = env->lk_handle;
-	region = lt->reginfo.primary;
+    lt = env->lk_handle;
+    region = lt->reginfo.primary;
 
-	if ((ret = __txn_oldest_reader(env, &old_lsn)) != 0)
-		return (ret);
+    if ((ret = __txn_oldest_reader(env, &old_lsn)) != 0)
+        return (ret);
 
-	for (i = 0; i < region->object_t_size; i++) {
-		OBJECT_LOCK_NDX(lt, region, i);
-		for (obj = SH_TAILQ_FIRST(&lt->obj_tab[i], __db_lockobj);
-		    obj != NULL; obj = next_obj) {
-			next_obj = SH_TAILQ_NEXT(obj, links, __db_lockobj);
-			if ((ret =
-			    __lock_siclean_obj(env, obj, &old_lsn)) != 0) {
-				OBJECT_UNLOCK(lt, region, i);
-				return (ret);
-			}
-		}
-		OBJECT_UNLOCK(lt, region, i);
-	}
+    for (i = 0; i < region->object_t_size; i++) {
+        OBJECT_LOCK_NDX(lt, region, i);
+        for (obj = SH_TAILQ_FIRST(&lt->obj_tab[i], __db_lockobj); obj != NULL; obj = next_obj) {
+            next_obj = SH_TAILQ_NEXT(obj, links, __db_lockobj);
+            if ((ret = __lock_siclean_obj(env, obj, &old_lsn)) != 0) {
+                OBJECT_UNLOCK(lt, region, i);
+                return (ret);
+            }
+        }
+        OBJECT_UNLOCK(lt, region, i);
+    }
 
-	/*
+    /*
 	 * Reclaim committed-reader lockers whose last marker was just removed
 	 * (marked by __lock_siclean_obj), then free the details those markers
 	 * were pinning.  Both are done here, with no object partition mutex
@@ -384,18 +362,18 @@ __lock_sicleanup(env)
 	 * region lock, and the established order puts both outside a partition
 	 * mutex.  Lockers first, so no locker is left naming a freed detail.
 	 */
-	(void)__lock_sireap_lockers(env);
+    (void)__lock_sireap_lockers(env);
 
-	/*
+    /*
 	 * Free committed-reader details whose last SIREAD marker was just
 	 * reclaimed above.  __txn_end parked them on the mvcc_txn list
 	 * (TXN_DTL_SNAPSHOT) because their si_ref was still nonzero; now that
 	 * the markers are gone, reclaim them.  Done here, with no object mutex
 	 * held, so it can take the txn region lock.
 	 */
-	(void)__txn_reap_si_details(env);
+    (void)__txn_reap_si_details(env);
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -409,26 +387,25 @@ __lock_sicleanup(env)
  *
  * PUBLIC: int __lock_sicommit (ENV *, DB_LOCKER *, int);
  */
-int
-__lock_sicommit(env, sh_locker, is_commit)
-	ENV *env;
-	DB_LOCKER *sh_locker;
-	int is_commit;
+int __lock_sicommit(env, sh_locker, is_commit)
+ENV *env;
+DB_LOCKER *sh_locker;
+int is_commit;
 {
-	DB_LOCKTAB *lt;
-	DB_LOCKREGION *region;
-	DB_LOCKOBJ *obj;
-	struct __db_lock *lp, *next_lock;
-	int detached, ret;
+    DB_LOCKTAB *lt;
+    DB_LOCKREGION *region;
+    DB_LOCKOBJ *obj;
+    struct __db_lock *lp, *next_lock;
+    int detached, ret;
 
-	if (!LOCKING_ON(env) || sh_locker == NULL)
-		return (0);
+    if (!LOCKING_ON(env) || sh_locker == NULL)
+        return (0);
 
-	lt = env->lk_handle;
-	region = lt->reginfo.primary;
-	detached = ret = 0;
+    lt = env->lk_handle;
+    region = lt->reginfo.primary;
+    detached = ret = 0;
 
-	/*
+    /*
 	 * The locker's heldby list and flags (nlocks, DB_LOCKER_FREED, si_ref
 	 * on the detail) are protected by LOCK_LOCKERS -- the same latch the
 	 * deadlock detector holds when it reads locker flags -- while the
@@ -441,40 +418,39 @@ __lock_sicommit(env, sh_locker, is_commit)
 	 * the sireaders op (LOCK_LOCKERS -> object is the order the deadlock
 	 * detector also uses).
 	 */
-	LOCK_SYSTEM_LOCK(lt, region);
-	LOCK_LOCKERS(env, region);
-	for (lp = SH_LIST_FIRST(&sh_locker->heldby, __db_lock);
-	    lp != NULL; lp = next_lock) {
-		next_lock = SH_LIST_NEXT(lp, locker_links, __db_lock);
-		if (lp->mode != DB_LOCK_SIREAD)
-			continue;
-		obj = (DB_LOCKOBJ *)SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ);
-		/* Detach from the locker so normal release leaves it alone. */
-		SH_LIST_REMOVE(lp, locker_links, __db_lock);
-		if (is_commit) {
-			/* Marker persists on the object's sireaders list. */
-			detached++;
-			continue;
-		}
-		/* Abort: drop the marker entirely. */
-		OBJECT_LOCK_NDX(lt, region, obj->indx);
-		SH_TAILQ_REMOVE(&obj->sireaders, lp, links, __db_lock);
-		if (atomic_read_relaxed(&region->nsireaders) > 0)
-			(void)atomic_dec(env, &region->nsireaders);
-		if (sh_locker->td_off != INVALID_ROFF)
-			(void)atomic_dec(env, &LOCKER_TD(env, sh_locker)->si_ref);
-		sh_locker->nlocks--;
-		ret = __lock_freelock(lt, lp, sh_locker, DB_LOCK_FREE);
-		OBJECT_UNLOCK(lt, region, obj->indx);
-		if (ret != 0)
-			break;
-	}
-	if (is_commit && detached > 0)
-		F_SET(sh_locker, DB_LOCKER_FREED);
-	UNLOCK_LOCKERS(env, region);
-	LOCK_SYSTEM_UNLOCK(lt, region);
+    LOCK_SYSTEM_LOCK(lt, region);
+    LOCK_LOCKERS(env, region);
+    for (lp = SH_LIST_FIRST(&sh_locker->heldby, __db_lock); lp != NULL; lp = next_lock) {
+        next_lock = SH_LIST_NEXT(lp, locker_links, __db_lock);
+        if (lp->mode != DB_LOCK_SIREAD)
+            continue;
+        obj = (DB_LOCKOBJ *)SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ);
+        /* Detach from the locker so normal release leaves it alone. */
+        SH_LIST_REMOVE(lp, locker_links, __db_lock);
+        if (is_commit) {
+            /* Marker persists on the object's sireaders list. */
+            detached++;
+            continue;
+        }
+        /* Abort: drop the marker entirely. */
+        OBJECT_LOCK_NDX(lt, region, obj->indx);
+        SH_TAILQ_REMOVE(&obj->sireaders, lp, links, __db_lock);
+        if (atomic_read_relaxed(&region->nsireaders) > 0)
+            (void)atomic_dec(env, &region->nsireaders);
+        if (sh_locker->td_off != INVALID_ROFF)
+            (void)atomic_dec(env, &LOCKER_TD(env, sh_locker)->si_ref);
+        sh_locker->nlocks--;
+        ret = __lock_freelock(lt, lp, sh_locker, DB_LOCK_FREE);
+        OBJECT_UNLOCK(lt, region, obj->indx);
+        if (ret != 0)
+            break;
+    }
+    if (is_commit && detached > 0)
+        F_SET(sh_locker, DB_LOCKER_FREED);
+    UNLOCK_LOCKERS(env, region);
+    LOCK_SYSTEM_UNLOCK(lt, region);
 
-	return (ret);
+    return (ret);
 }
 
 /*
@@ -490,81 +466,79 @@ __lock_sicommit(env, sh_locker, is_commit)
  * PUBLIC: int __lock_vec __P((ENV *,
  * PUBLIC:     DB_LOCKER *, uint32_t, DB_LOCKREQ *, int, DB_LOCKREQ **));
  */
-int
-__lock_vec(env, sh_locker, flags, list, nlist, elistp)
-	ENV *env;
-	DB_LOCKER *sh_locker;
-	uint32_t flags;
-	int nlist;
-	DB_LOCKREQ *list, **elistp;
+int __lock_vec(env, sh_locker, flags, list, nlist, elistp)
+ENV *env;
+DB_LOCKER *sh_locker;
+uint32_t flags;
+int nlist;
+DB_LOCKREQ *list, **elistp;
 {
-	struct __db_lock *lp, *next_lock;
-	DB_LOCK lock; DB_LOCKOBJ *sh_obj;
-	DB_LOCKREGION *region;
-	DB_LOCKTAB *lt;
-	DBT *objlist, *np;
-	uint32_t ndx, nobj;
-	int did_abort, i, ret, run_dd, upgrade, writes;
+    struct __db_lock *lp, *next_lock;
+    DB_LOCK lock;
+    DB_LOCKOBJ *sh_obj;
+    DB_LOCKREGION *region;
+    DB_LOCKTAB *lt;
+    DBT *objlist, *np;
+    uint32_t ndx, nobj;
+    int did_abort, i, ret, run_dd, upgrade, writes;
 
-	/* Check if locks have been globally turned off. */
-	if (F_ISSET(env->dbenv, DB_ENV_NOLOCKING))
-		return (0);
+    /* Check if locks have been globally turned off. */
+    if (F_ISSET(env->dbenv, DB_ENV_NOLOCKING))
+        return (0);
 
-	lt = env->lk_handle;
-	region = lt->reginfo.primary;
+    lt = env->lk_handle;
+    region = lt->reginfo.primary;
 
-	run_dd = 0;
-	LOCK_SYSTEM_LOCK(lt, region);
-	for (i = 0, ret = 0; i < nlist && ret == 0; i++)
-		switch (list[i].op) {
-		case DB_LOCK_GET_TIMEOUT:
-			LF_SET(DB_LOCK_SET_TIMEOUT);
-			/* FALLTHROUGH */
-		case DB_LOCK_GET:
-			if (IS_RECOVERING(env)) {
-				LOCK_INIT(list[i].lock);
-				break;
-			}
-			ret = __lock_get_internal(lt,
-			    sh_locker, flags, list[i].obj,
-			    list[i].mode, list[i].timeout, &list[i].lock);
-			break;
-		case DB_LOCK_INHERIT:
-			ret = __lock_inherit_locks(lt, sh_locker, flags);
-			break;
-		case DB_LOCK_PUT:
-			ret = __lock_put_nolock(env,
-			    &list[i].lock, &run_dd, flags);
-			break;
-		case DB_LOCK_PUT_ALL:		/* Put all locks. */
-		case DB_LOCK_PUT_READ:		/* Put read locks. */
-		case DB_LOCK_UPGRADE_WRITE:
-				/* Upgrade was_write and put read locks. */
-			/*
+    run_dd = 0;
+    LOCK_SYSTEM_LOCK(lt, region);
+    for (i = 0, ret = 0; i < nlist && ret == 0; i++)
+        switch (list[i].op) {
+        case DB_LOCK_GET_TIMEOUT:
+            LF_SET(DB_LOCK_SET_TIMEOUT);
+            /* FALLTHROUGH */
+        case DB_LOCK_GET:
+            if (IS_RECOVERING(env)) {
+                LOCK_INIT(list[i].lock);
+                break;
+            }
+            ret = __lock_get_internal(lt, sh_locker, flags, list[i].obj, list[i].mode,
+                                      list[i].timeout, &list[i].lock);
+            break;
+        case DB_LOCK_INHERIT:
+            ret = __lock_inherit_locks(lt, sh_locker, flags);
+            break;
+        case DB_LOCK_PUT:
+            ret = __lock_put_nolock(env, &list[i].lock, &run_dd, flags);
+            break;
+        case DB_LOCK_PUT_ALL:  /* Put all locks. */
+        case DB_LOCK_PUT_READ: /* Put read locks. */
+        case DB_LOCK_UPGRADE_WRITE:
+            /* Upgrade was_write and put read locks. */
+            /*
 			 * Since the locker may hold no
 			 * locks (i.e., you could call abort before you've
 			 * done any work), it's perfectly reasonable for there
 			 * to be no locker; this is not an error.
 			 */
-			if (sh_locker == NULL)
-				/*
+            if (sh_locker == NULL)
+                /*
 				 * If ret is set, then we'll generate an
 				 * error.  If it's not set, we have nothing
 				 * to do.
 				 */
-				break;
-			upgrade = 0;
-			writes = 1;
-			if (list[i].op == DB_LOCK_PUT_READ)
-				writes = 0;
-			else if (list[i].op == DB_LOCK_UPGRADE_WRITE) {
-				if (F_ISSET(sh_locker, DB_LOCKER_DIRTY))
-					upgrade = 1;
-				writes = 0;
-			}
-			objlist = list[i].obj;
-			if (objlist != NULL) {
-				/*
+                break;
+            upgrade = 0;
+            writes = 1;
+            if (list[i].op == DB_LOCK_PUT_READ)
+                writes = 0;
+            else if (list[i].op == DB_LOCK_UPGRADE_WRITE) {
+                if (F_ISSET(sh_locker, DB_LOCKER_DIRTY))
+                    upgrade = 1;
+                writes = 0;
+            }
+            objlist = list[i].obj;
+            if (objlist != NULL) {
+                /*
 				 * We know these should be ilocks,
 				 * but they could be something else,
 				 * so allocate room for the size too.
@@ -581,64 +555,53 @@ __lock_vec(env, sh_locker, flags, list, nlist, elistp)
 				 * to fall through and consume uncounted
 				 * slots -- a heap overflow (issue #140).
 				 */
-				nobj = 0;
-				if (writes != 1)
-					SH_LIST_FOREACH(lp,
-					    &sh_locker->heldby,
-					    locker_links, __db_lock)
-						if (IS_WRITELOCK(lp->mode))
-							nobj++;
-				objlist->size = nobj * sizeof(DBT);
-				if ((ret = __os_malloc(env,
-				     objlist->size, &objlist->data)) != 0)
-					goto up_done;
-				memset(objlist->data, 0, objlist->size);
-				np = (DBT *) objlist->data;
-			} else
-				np = NULL;
+                nobj = 0;
+                if (writes != 1)
+                    SH_LIST_FOREACH(lp, &sh_locker->heldby, locker_links, __db_lock)
+                if (IS_WRITELOCK(lp->mode))
+                    nobj++;
+                objlist->size = nobj * sizeof(DBT);
+                if ((ret = __os_malloc(env, objlist->size, &objlist->data)) != 0)
+                    goto up_done;
+                memset(objlist->data, 0, objlist->size);
+                np = (DBT *)objlist->data;
+            } else
+                np = NULL;
 
-			/* Now traverse the locks, releasing each one. */
-			for (lp = SH_LIST_FIRST(&sh_locker->heldby, __db_lock);
-			    lp != NULL; lp = next_lock) {
-				sh_obj = SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ);
-				next_lock = SH_LIST_NEXT(lp,
-				    locker_links, __db_lock);
-				if (writes == 1 ||
-				    lp->mode == DB_LOCK_READ ||
-				    lp->mode == DB_LOCK_READ_UNCOMMITTED) {
-					/*
+            /* Now traverse the locks, releasing each one. */
+            for (lp = SH_LIST_FIRST(&sh_locker->heldby, __db_lock); lp != NULL; lp = next_lock) {
+                sh_obj = SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ);
+                next_lock = SH_LIST_NEXT(lp, locker_links, __db_lock);
+                if (writes == 1 || lp->mode == DB_LOCK_READ ||
+                    lp->mode == DB_LOCK_READ_UNCOMMITTED) {
+                    /*
 					 * It is safe to look at lp before
 					 * locking because any threads sharing
 					 * this locker must not be in the API
 					 * at the same time.
 					 */
-					sh_obj = SH_OFF_TO_PTR(lp,
-					    lp->obj, DB_LOCKOBJ);
-					ndx = sh_obj->indx;
-					OBJECT_LOCK_NDX(lt, region, ndx);
-					SH_LIST_REMOVE(lp,
-					    locker_links, __db_lock);
-					/*
+                    sh_obj = SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ);
+                    ndx = sh_obj->indx;
+                    OBJECT_LOCK_NDX(lt, region, ndx);
+                    SH_LIST_REMOVE(lp, locker_links, __db_lock);
+                    /*
 					 * We are not letting lock_put_internal
 					 * unlink the lock, so we'll have to
 					 * update counts here.
 					 */
-					if (lp->status == DB_LSTAT_HELD) {
-						DB_ASSERT(env,
-						    sh_locker->nlocks != 0);
-						sh_locker->nlocks--;
-						if (IS_WRITELOCK(lp->mode))
-							sh_locker->nwrites--;
-					}
-					ret = __lock_put_internal(lt, lp,
-					    sh_obj->indx,
-					    DB_LOCK_FREE | DB_LOCK_DOALL);
-					OBJECT_UNLOCK(lt, region, ndx);
-					if (ret != 0)
-						break;
-					continue;
-				}
-				/*
+                    if (lp->status == DB_LSTAT_HELD) {
+                        DB_ASSERT(env, sh_locker->nlocks != 0);
+                        sh_locker->nlocks--;
+                        if (IS_WRITELOCK(lp->mode))
+                            sh_locker->nwrites--;
+                    }
+                    ret = __lock_put_internal(lt, lp, sh_obj->indx, DB_LOCK_FREE | DB_LOCK_DOALL);
+                    OBJECT_UNLOCK(lt, region, ndx);
+                    if (ret != 0)
+                        break;
+                    continue;
+                }
+                /*
 				 * MODE ENUMERATION (keep in sync with the
 				 * sizing pass above, and with IS_WRITELOCK in
 				 * dbinc/lock.h):
@@ -666,8 +629,8 @@ __lock_vec(env, sh_locker, flags, list, nlist, elistp)
 				 * __lock_sicommit, which is why they must be
 				 * RETAINED (not released) on this path.
 				 */
-				if (objlist != NULL && IS_WRITELOCK(lp->mode)) {
-					/*
+                if (objlist != NULL && IS_WRITELOCK(lp->mode)) {
+                    /*
 					 * Runtime bounds check, not a
 					 * DB_ASSERT: DB_ASSERT compiles out of
 					 * every non-DIAGNOSTIC build, which is
@@ -675,117 +638,106 @@ __lock_vec(env, sh_locker, flags, list, nlist, elistp)
 					 * skew would corrupt the heap in
 					 * silence.  Fail loudly instead.
 					 */
-					if ((u_int8_t *)(np + 1) >
-					    (u_int8_t *)objlist->data +
-					    objlist->size) {
-						__db_errx(env, DB_STR("2056",
-						   "Lock list overflow"));
-						ret = __env_panic(env, EINVAL);
-						break;
-					}
-					np->data = SH_DBT_PTR(&sh_obj->lockobj);
-					np->size = sh_obj->lockobj.size;
-					np++;
-				}
-			}
-			if (ret != 0)
-				goto up_done;
+                    if ((u_int8_t *)(np + 1) > (u_int8_t *)objlist->data + objlist->size) {
+                        __db_errx(env, DB_STR("2056", "Lock list overflow"));
+                        ret = __env_panic(env, EINVAL);
+                        break;
+                    }
+                    np->data = SH_DBT_PTR(&sh_obj->lockobj);
+                    np->size = sh_obj->lockobj.size;
+                    np++;
+                }
+            }
+            if (ret != 0)
+                goto up_done;
 
-			/*
+            /*
 			 * Serialize exactly the descriptors populated above --
 			 * not sh_locker->nwrites, which is an independently
 			 * maintained counter and so could truncate the list or
 			 * read uninitialized slots.
 			 */
-			if (objlist != NULL) {
-				nobj = (uint32_t)(np - (DBT *)objlist->data);
-				if ((ret = __lock_fix_list(env,
-				    objlist, nobj)) != 0)
-					goto up_done;
-			}
-			switch (list[i].op) {
-			case DB_LOCK_UPGRADE_WRITE:
-				/*
+            if (objlist != NULL) {
+                nobj = (uint32_t)(np - (DBT *)objlist->data);
+                if ((ret = __lock_fix_list(env, objlist, nobj)) != 0)
+                    goto up_done;
+            }
+            switch (list[i].op) {
+            case DB_LOCK_UPGRADE_WRITE:
+                /*
 				 * Upgrade all WWRITE locks to WRITE so
 				 * that we can abort a transaction which
 				 * was supporting dirty readers.
 				 */
-				if (upgrade != 1)
-					goto up_done;
-				SH_LIST_FOREACH(lp, &sh_locker->heldby,
-				    locker_links, __db_lock) {
-					if (lp->mode != DB_LOCK_WWRITE)
-						continue;
-					lock.off = R_OFFSET(&lt->reginfo, lp);
-					lock.gen = lp->gen;
-					F_SET(sh_locker, DB_LOCKER_INABORT);
-					if ((ret = __lock_get_internal(lt,
-					    sh_locker, flags | DB_LOCK_UPGRADE,
-					    NULL, DB_LOCK_WRITE, 0, &lock)) !=0)
-						break;
-				}
-			up_done:
-				/* FALLTHROUGH */
-			case DB_LOCK_PUT_READ:
-			case DB_LOCK_PUT_ALL:
-				break;
-			default:
-				break;
-			}
-			break;
-		case DB_LOCK_PUT_OBJ:
-			/* Remove all the locks associated with an object. */
-			OBJECT_LOCK(lt, region, list[i].obj, ndx);
-			if ((ret = __lock_getobj(lt, list[i].obj,
-			    ndx, 0, &sh_obj)) != 0 || sh_obj == NULL) {
-				if (ret == 0)
-					ret = EINVAL;
-				OBJECT_UNLOCK(lt, region, ndx);
-				break;
-			}
+                if (upgrade != 1)
+                    goto up_done;
+                SH_LIST_FOREACH(lp, &sh_locker->heldby, locker_links, __db_lock)
+                {
+                    if (lp->mode != DB_LOCK_WWRITE)
+                        continue;
+                    lock.off = R_OFFSET(&lt->reginfo, lp);
+                    lock.gen = lp->gen;
+                    F_SET(sh_locker, DB_LOCKER_INABORT);
+                    if ((ret = __lock_get_internal(lt, sh_locker, flags | DB_LOCK_UPGRADE, NULL,
+                                                   DB_LOCK_WRITE, 0, &lock)) != 0)
+                        break;
+                }
+up_done:
+                /* FALLTHROUGH */
+            case DB_LOCK_PUT_READ:
+            case DB_LOCK_PUT_ALL:
+                break;
+            default:
+                break;
+            }
+            break;
+        case DB_LOCK_PUT_OBJ:
+            /* Remove all the locks associated with an object. */
+            OBJECT_LOCK(lt, region, list[i].obj, ndx);
+            if ((ret = __lock_getobj(lt, list[i].obj, ndx, 0, &sh_obj)) != 0 || sh_obj == NULL) {
+                if (ret == 0)
+                    ret = EINVAL;
+                OBJECT_UNLOCK(lt, region, ndx);
+                break;
+            }
 
-			/*
+            /*
 			 * Go through both waiters and holders.  Don't bother
 			 * to run promotion, because everyone is getting
 			 * released.  The processes waiting will still get
 			 * awakened as their waiters are released.
 			 */
-			for (lp = SH_TAILQ_FIRST(&sh_obj->waiters, __db_lock);
-			    ret == 0 && lp != NULL;
-			    lp = SH_TAILQ_FIRST(&sh_obj->waiters, __db_lock))
-				ret = __lock_put_internal(lt, lp, ndx,
-				    DB_LOCK_UNLINK |
-				    DB_LOCK_NOPROMOTE | DB_LOCK_DOALL);
+            for (lp = SH_TAILQ_FIRST(&sh_obj->waiters, __db_lock); ret == 0 && lp != NULL;
+                 lp = SH_TAILQ_FIRST(&sh_obj->waiters, __db_lock))
+                ret = __lock_put_internal(lt, lp, ndx,
+                                          DB_LOCK_UNLINK | DB_LOCK_NOPROMOTE | DB_LOCK_DOALL);
 
-			/*
+            /*
 			 * On the last time around, the object will get
 			 * reclaimed by __lock_put_internal, structure the
 			 * loop carefully so we do not get bitten.
 			 */
-			for (lp = SH_TAILQ_FIRST(&sh_obj->holders, __db_lock);
-			    ret == 0 && lp != NULL;
-			    lp = next_lock) {
-				next_lock = SH_TAILQ_NEXT(lp, links, __db_lock);
-				ret = __lock_put_internal(lt, lp, ndx,
-				    DB_LOCK_UNLINK |
-				    DB_LOCK_NOPROMOTE | DB_LOCK_DOALL);
-			}
-			OBJECT_UNLOCK(lt, region, ndx);
-			break;
+            for (lp = SH_TAILQ_FIRST(&sh_obj->holders, __db_lock); ret == 0 && lp != NULL;
+                 lp = next_lock) {
+                next_lock = SH_TAILQ_NEXT(lp, links, __db_lock);
+                ret = __lock_put_internal(lt, lp, ndx,
+                                          DB_LOCK_UNLINK | DB_LOCK_NOPROMOTE | DB_LOCK_DOALL);
+            }
+            OBJECT_UNLOCK(lt, region, ndx);
+            break;
 
-		case DB_LOCK_TIMEOUT:
-			ret = __lock_set_timeout_internal(env,
-			    sh_locker, 0, DB_SET_TXN_NOW);
-			break;
+        case DB_LOCK_TIMEOUT:
+            ret = __lock_set_timeout_internal(env, sh_locker, 0, DB_SET_TXN_NOW);
+            break;
 
-		case DB_LOCK_TRADE:
-			/*
+        case DB_LOCK_TRADE:
+            /*
 			 * INTERNAL USE ONLY.
 			 * Change the holder of the lock described in
 			 * list[i].lock to the locker-id specified by
 			 * the locker parameter.
 			 */
-			/*
+            /*
 			 * You had better know what you're doing here.
 			 * We are trading locker-id's on a lock to
 			 * facilitate file locking on open DB handles.
@@ -793,30 +745,28 @@ __lock_vec(env, sh_locker, flags, list, nlist, elistp)
 			 * so heaven help you if you use this flag under
 			 * any other circumstances.
 			 */
-			ret = __lock_trade(env, &list[i].lock, sh_locker);
-			break;
+            ret = __lock_trade(env, &list[i].lock, sh_locker);
+            break;
 #if defined(DEBUG) && defined(HAVE_STATISTICS)
-		case DB_LOCK_DUMP:
-			if (sh_locker == NULL)
-				break;
+        case DB_LOCK_DUMP:
+            if (sh_locker == NULL)
+                break;
 
-			SH_LIST_FOREACH(
-			    lp, &sh_locker->heldby, locker_links, __db_lock)
-				__lock_printlock(lt, NULL, lp, 1);
-			break;
+            SH_LIST_FOREACH(lp, &sh_locker->heldby, locker_links, __db_lock)
+            __lock_printlock(lt, NULL, lp, 1);
+            break;
 #endif
-		default:
-			__db_errx(env, DB_STR_A("2035",
-			    "Invalid lock operation: %d", "%d"), list[i].op);
-			ret = EINVAL;
-			break;
-		}
+        default:
+            __db_errx(env, DB_STR_A("2035", "Invalid lock operation: %d", "%d"), list[i].op);
+            ret = EINVAL;
+            break;
+        }
 
-	if (ret == 0 && region->detect != DB_LOCK_NORUN &&
-	     (region->need_dd || timespecisset(&region->next_timeout)))
-		run_dd = 1;
+    if (ret == 0 && region->detect != DB_LOCK_NORUN &&
+        (region->need_dd || timespecisset(&region->next_timeout)))
+        run_dd = 1;
 #ifdef HAVE_DST
-	/*
+    /*
 	 * BUGGIFY lock.dd_now: run the deadlock detector on this lock-vec
 	 * operation even though nothing flagged a possible deadlock
 	 * (need_dd clear, no timeout).  Legal-but-pessimal: the detector is
@@ -826,19 +776,18 @@ __lock_vec(env, sh_locker, flags, list, nlist, elistp)
 	 * retry path when it does find a genuine cycle) far more than a lazy
 	 * need_dd policy would.  Only when detection is enabled at all.
 	 */
-	if (ret == 0 && region->detect != DB_LOCK_NORUN &&
-	    DB_BUGGIFY(BUGGIFY_LOCK_DD_NOW))
-		run_dd = 1;
+    if (ret == 0 && region->detect != DB_LOCK_NORUN && DB_BUGGIFY(BUGGIFY_LOCK_DD_NOW))
+        run_dd = 1;
 #endif
-	LOCK_SYSTEM_UNLOCK(lt, region);
+    LOCK_SYSTEM_UNLOCK(lt, region);
 
-	if (run_dd)
-		(void)__lock_detect(env, region->detect, &did_abort);
+    if (run_dd)
+        (void)__lock_detect(env, region->detect, &did_abort);
 
-	if (ret != 0 && elistp != NULL)
-		*elistp = &list[i - 1];
+    if (ret != 0 && elistp != NULL)
+        *elistp = &list[i - 1];
 
-	return (ret);
+    return (ret);
 }
 
 /*
@@ -848,65 +797,59 @@ __lock_vec(env, sh_locker, flags, list, nlist, elistp)
  * PUBLIC: int __lock_get_pp __P((DB_ENV *,
  * PUBLIC:     uint32_t, uint32_t, DBT *, db_lockmode_t, DB_LOCK *));
  */
-int
-__lock_get_pp(dbenv, locker, flags, obj, lock_mode, lock)
-	DB_ENV *dbenv;
-	uint32_t locker, flags;
-	DBT *obj;
-	db_lockmode_t lock_mode;
-	DB_LOCK *lock;
+int __lock_get_pp(dbenv, locker, flags, obj, lock_mode, lock)
+DB_ENV *dbenv;
+uint32_t locker, flags;
+DBT *obj;
+db_lockmode_t lock_mode;
+DB_LOCK *lock;
 {
-	DB_THREAD_INFO *ip;
-	ENV *env;
-	int ret;
+    DB_THREAD_INFO *ip;
+    ENV *env;
+    int ret;
 
-	env = dbenv->env;
+    env = dbenv->env;
 
-	ENV_REQUIRES_CONFIG(env,
-	    env->lk_handle, "DB_ENV->lock_get", DB_INIT_LOCK);
+    ENV_REQUIRES_CONFIG(env, env->lk_handle, "DB_ENV->lock_get", DB_INIT_LOCK);
 
-	/* Validate arguments. */
-	if ((ret = __db_fchk(env, "DB_ENV->lock_get", flags,
-	    DB_LOCK_NOWAIT | DB_LOCK_UPGRADE | DB_LOCK_SWITCH)) != 0)
-		return (ret);
+    /* Validate arguments. */
+    if ((ret = __db_fchk(env, "DB_ENV->lock_get", flags,
+                         DB_LOCK_NOWAIT | DB_LOCK_UPGRADE | DB_LOCK_SWITCH)) != 0)
+        return (ret);
 
-	if ((ret = __dbt_usercopy(env, obj)) != 0)
-		return (ret);
+    if ((ret = __dbt_usercopy(env, obj)) != 0)
+        return (ret);
 
-	ENV_ENTER(env, ip);
-	REPLICATION_WRAP(env,
-	     (__lock_get_api(env, locker, flags, obj, lock_mode, lock)),
-	     0, ret);
-	ENV_LEAVE(env, ip);
-	__dbt_userfree(env, obj, NULL, NULL);
-	return (ret);
+    ENV_ENTER(env, ip);
+    REPLICATION_WRAP(env, (__lock_get_api(env, locker, flags, obj, lock_mode, lock)), 0, ret);
+    ENV_LEAVE(env, ip);
+    __dbt_userfree(env, obj, NULL, NULL);
+    return (ret);
 }
 
-static int
-__lock_get_api(env, locker, flags, obj, lock_mode, lock)
-	ENV *env;
-	uint32_t locker, flags;
-	const DBT *obj;
-	db_lockmode_t lock_mode;
-	DB_LOCK *lock;
+static int __lock_get_api(env, locker, flags, obj, lock_mode, lock)
+ENV *env;
+uint32_t locker, flags;
+const DBT *obj;
+db_lockmode_t lock_mode;
+DB_LOCK *lock;
 {
-	DB_LOCKER *sh_locker;
-	DB_LOCKREGION *region;
-	int ret;
+    DB_LOCKER *sh_locker;
+    DB_LOCKREGION *region;
+    int ret;
 
-	COMPQUIET(region, NULL);
+    COMPQUIET(region, NULL);
 
-	region = env->lk_handle->reginfo.primary;
+    region = env->lk_handle->reginfo.primary;
 
-	RDLOCK_LOCKER(env, region, locker);
-	ret = __lock_getlocker_int(env->lk_handle, locker, 0, &sh_locker);
-	RDUNLOCK_LOCKER(env, region, locker);
-	LOCK_SYSTEM_LOCK(env->lk_handle, region);
-	if (ret == 0)
-		ret = __lock_get_internal(env->lk_handle,
-		    sh_locker, flags, obj, lock_mode, 0, lock);
-	LOCK_SYSTEM_UNLOCK(env->lk_handle, region);
-	return (ret);
+    RDLOCK_LOCKER(env, region, locker);
+    ret = __lock_getlocker_int(env->lk_handle, locker, 0, &sh_locker);
+    RDUNLOCK_LOCKER(env, region, locker);
+    LOCK_SYSTEM_LOCK(env->lk_handle, region);
+    if (ret == 0)
+        ret = __lock_get_internal(env->lk_handle, sh_locker, flags, obj, lock_mode, 0, lock);
+    LOCK_SYSTEM_UNLOCK(env->lk_handle, region);
+    return (ret);
 }
 
 /*
@@ -916,29 +859,28 @@ __lock_get_api(env, locker, flags, obj, lock_mode, lock)
  * PUBLIC: int __lock_get __P((ENV *,
  * PUBLIC:     DB_LOCKER *, uint32_t, const DBT *, db_lockmode_t, DB_LOCK *));
  */
-int
-__lock_get(env, locker, flags, obj, lock_mode, lock)
-	ENV *env;
-	DB_LOCKER *locker;
-	uint32_t flags;
-	const DBT *obj;
-	db_lockmode_t lock_mode;
-	DB_LOCK *lock;
+int __lock_get(env, locker, flags, obj, lock_mode, lock)
+ENV *env;
+DB_LOCKER *locker;
+uint32_t flags;
+const DBT *obj;
+db_lockmode_t lock_mode;
+DB_LOCK *lock;
 {
-	DB_LOCKTAB *lt;
-	int ret;
+    DB_LOCKTAB *lt;
+    int ret;
 
-	lt = env->lk_handle;
+    lt = env->lk_handle;
 
-	if (IS_RECOVERING(env) && !LF_ISSET(DB_LOCK_IGNORE_REC)) {
-		LOCK_INIT(*lock);
-		return (0);
-	}
+    if (IS_RECOVERING(env) && !LF_ISSET(DB_LOCK_IGNORE_REC)) {
+        LOCK_INIT(*lock);
+        return (0);
+    }
 
-	LOCK_SYSTEM_LOCK(lt, (DB_LOCKREGION *)lt->reginfo.primary);
-	ret = __lock_get_internal(lt, locker, flags, obj, lock_mode, 0, lock);
-	LOCK_SYSTEM_UNLOCK(lt, (DB_LOCKREGION *)lt->reginfo.primary);
-	return (ret);
+    LOCK_SYSTEM_LOCK(lt, (DB_LOCKREGION *)lt->reginfo.primary);
+    ret = __lock_get_internal(lt, locker, flags, obj, lock_mode, 0, lock);
+    LOCK_SYSTEM_UNLOCK(lt, (DB_LOCKREGION *)lt->reginfo.primary);
+    return (ret);
 }
 /*
  * __lock_alloclock -- allocate a lock from another partition.
@@ -946,20 +888,19 @@ __lock_get(env, locker, flags, obj, lock_mode, lock)
  * it unlocked on success since we will have to retry the lock operation.
  * The mutex will still be locked if we are out of space.
  */
-static int
-__lock_alloclock(lt, part_id)
-	DB_LOCKTAB *lt;
-	uint32_t part_id;
+static int __lock_alloclock(lt, part_id)
+DB_LOCKTAB *lt;
+uint32_t part_id;
 {
-#define	FREE_LIST_HEAD	free_locks
-#define	STRUCT_NAME	__db_lock
-#define	CURRENT_COUNT	st_locks
-#define	MAX_COUNT	st_maxlocks
-#define	STEAL_NAME	st_locksteals
-#define	STEAL_EVENT	steal
+#define FREE_LIST_HEAD free_locks
+#define STRUCT_NAME __db_lock
+#define CURRENT_COUNT st_locks
+#define MAX_COUNT st_maxlocks
+#define STEAL_NAME st_locksteals
+#define STEAL_EVENT steal
 
 #ifdef DEBUG
-	__db_loadme();
+    __db_loadme();
 #endif
 
 #include "lock_alloc.incl"
@@ -984,26 +925,25 @@ __lock_alloclock(lt, part_id)
  *	second miss under write-write contention, which is why it surfaced
  *	only at high thread counts.
  */
-static int
-__lock_si_wconflict(env, lt, sh_locker, sh_obj, sh_off, si_txn_lock, rwconfp)
-	ENV *env;
-	DB_LOCKTAB *lt;
-	DB_LOCKER *sh_locker;
-	DB_LOCKOBJ *sh_obj;
-	roff_t sh_off;
-	int si_txn_lock;
-	int *rwconfp;
+static int __lock_si_wconflict(env, lt, sh_locker, sh_obj, sh_off, si_txn_lock, rwconfp)
+ENV *env;
+DB_LOCKTAB *lt;
+DB_LOCKER *sh_locker;
+DB_LOCKOBJ *sh_obj;
+roff_t sh_off;
+int si_txn_lock;
+int *rwconfp;
 {
-	struct __db_lock *sireadlp, *next_lock;
-	int ret;
+    struct __db_lock *sireadlp, *next_lock;
+    int ret;
 
-	COMPQUIET(lt, NULL);
-	ret = 0;
-	for (sireadlp = SH_TAILQ_FIRST(&sh_obj->sireaders, __db_lock);
-	    sireadlp != NULL; sireadlp = next_lock) {
-		next_lock = SH_TAILQ_NEXT(sireadlp, links, __db_lock);
-		if (sh_off == sireadlp->holder)
-			/*
+    COMPQUIET(lt, NULL);
+    ret = 0;
+    for (sireadlp = SH_TAILQ_FIRST(&sh_obj->sireaders, __db_lock); sireadlp != NULL;
+         sireadlp = next_lock) {
+        next_lock = SH_TAILQ_NEXT(sireadlp, links, __db_lock);
+        if (sh_off == sireadlp->holder)
+            /*
 			 * Our own SIREAD marker.  A txn never forms an
 			 * rw-antidependency with itself, so skip it -- but DO NOT
 			 * remove it: conflict detection is at PAGE granularity, so
@@ -1013,11 +953,10 @@ __lock_si_wconflict(env, lt, sh_locker, sh_obj, sh_off, si_txn_lock, rwconfp)
 			 * marker is reclaimed by the normal GC (__lock_sicommit /
 			 * __lock_siclean_obj), which balances si_ref (#137).
 			 */
-			continue;
-		if (LOCK_OWNER(env, sireadlp)->status == TXN_RUNNING ||
-		    TXN_SI_CONCURRENT(LOCK_OWNER(env, sireadlp),
-		    LOCKER_TD(env, sh_locker))) {
-			/*
+            continue;
+        if (LOCK_OWNER(env, sireadlp)->status == TXN_RUNNING ||
+            TXN_SI_CONCURRENT(LOCK_OWNER(env, sireadlp), LOCKER_TD(env, sh_locker))) {
+            /*
 			 * Record R --rw--> W under the txn-region mutex so the
 			 * two-flag reads and writes are atomic against a concurrent
 			 * recorder and the commit-time check.
@@ -1040,39 +979,35 @@ __lock_si_wconflict(env, lt, sh_locker, sh_obj, sh_off, si_txn_lock, rwconfp)
 			 * alone deferred to a check that had already happened and
 			 * both committed a write skew (#136).
 			 */
-			if (si_txn_lock)
-				TXN_SYSTEM_LOCK(env);
-			if (F_ISSET(LOCK_OWNER(env, sireadlp), TXN_DTL_WCONF) &&
-			    TXN_SI_PAST_CHECK(LOCK_OWNER(env, sireadlp)))
-				ret = DB_SNAPSHOT_UNSAFE;
-			else {
-				*rwconfp = 1;
-				/*
+            if (si_txn_lock)
+                TXN_SYSTEM_LOCK(env);
+            if (F_ISSET(LOCK_OWNER(env, sireadlp), TXN_DTL_WCONF) &&
+                TXN_SI_PAST_CHECK(LOCK_OWNER(env, sireadlp)))
+                ret = DB_SNAPSHOT_UNSAFE;
+            else {
+                *rwconfp = 1;
+                /*
 				 * Set our incoming-conflict flag unless the reader
 				 * will itself abort -- which it only will if it has a
 				 * pivot check left.
 				 */
-				if (TXN_SI_PAST_CHECK(LOCK_OWNER(env, sireadlp)) ||
-				    !F_ISSET(LOCK_OWNER(env, sireadlp),
-				    TXN_DTL_WCONF)) {
-					if (F_ISSET(LOCKER_TD(env, sh_locker),
-					    TXN_DTL_RCONF))
-						ret = DB_SNAPSHOT_UNSAFE;
-					else
-						F_SET(LOCKER_TD(env, sh_locker),
-						    TXN_DTL_WCONF);
-				}
-				if (ret == 0)
-					F_SET(LOCK_OWNER(env, sireadlp),
-					    TXN_DTL_RCONF);
-			}
-			if (si_txn_lock)
-				TXN_SYSTEM_UNLOCK(env);
-			if (ret != 0)
-				break;
-		}
-	}
-	return (ret);
+                if (TXN_SI_PAST_CHECK(LOCK_OWNER(env, sireadlp)) ||
+                    !F_ISSET(LOCK_OWNER(env, sireadlp), TXN_DTL_WCONF)) {
+                    if (F_ISSET(LOCKER_TD(env, sh_locker), TXN_DTL_RCONF))
+                        ret = DB_SNAPSHOT_UNSAFE;
+                    else
+                        F_SET(LOCKER_TD(env, sh_locker), TXN_DTL_WCONF);
+                }
+                if (ret == 0)
+                    F_SET(LOCK_OWNER(env, sireadlp), TXN_DTL_RCONF);
+            }
+            if (si_txn_lock)
+                TXN_SYSTEM_UNLOCK(env);
+            if (ret != 0)
+                break;
+        }
+    }
+    return (ret);
 }
 
 /*
@@ -1099,62 +1034,60 @@ __lock_si_wconflict(env, lt, sh_locker, sh_obj, sh_off, si_txn_lock, rwconfp)
  *	this closes its own dangerous structure (R already a write end and past
  *	no further check), otherwise the edge is left for W's own pivot check.
  */
-static int
-__lock_si_rconflict(env, sh_locker, sh_obj, sh_off, si_txn_lock)
-	ENV *env;
-	DB_LOCKER *sh_locker;
-	DB_LOCKOBJ *sh_obj;
-	roff_t sh_off;
-	int si_txn_lock;
+static int __lock_si_rconflict(env, sh_locker, sh_obj, sh_off, si_txn_lock)
+ENV *env;
+DB_LOCKER *sh_locker;
+DB_LOCKOBJ *sh_obj;
+roff_t sh_off;
+int si_txn_lock;
 {
-	struct __db_lock *lp, *next_lock;
-	TXN_DETAIL *rtd, *wtd;
-	int ret;
+    struct __db_lock *lp, *next_lock;
+    TXN_DETAIL *rtd, *wtd;
+    int ret;
 
-	ret = 0;
-	for (lp = SH_TAILQ_FIRST(&sh_obj->holders, __db_lock);
-	    lp != NULL; lp = next_lock) {
-		next_lock = SH_TAILQ_NEXT(lp, links, __db_lock);
-		if (lp->mode != DB_LOCK_WRITE || lp->holder == sh_off)
-			continue;
-		if (LOCK_HOLDER(env, lp)->td_off == INVALID_ROFF)
-			continue;
-		wtd = LOCK_OWNER(env, lp);		/* write end */
-		/*
+    ret = 0;
+    for (lp = SH_TAILQ_FIRST(&sh_obj->holders, __db_lock); lp != NULL; lp = next_lock) {
+        next_lock = SH_TAILQ_NEXT(lp, links, __db_lock);
+        if (lp->mode != DB_LOCK_WRITE || lp->holder == sh_off)
+            continue;
+        if (LOCK_HOLDER(env, lp)->td_off == INVALID_ROFF)
+            continue;
+        wtd = LOCK_OWNER(env, lp); /* write end */
+        /*
 		 * Only another snapshot-safe writer forms an SSI edge: a
 		 * non-SSI writer has no pivot machinery, and its write is
 		 * serialized by the normal write lock, not by SSI.  A running
 		 * writer that is not snapshot-safe has visible_lsn == MAX and
 		 * no RCONF/WCONF handling, so skip it.
 		 */
-		if (wtd->status != TXN_RUNNING)
-			continue;	/* not a concurrent writer */
-		rtd = LOCKER_TD(env, sh_locker);	/* read end (us) */
-		if (si_txn_lock)
-			TXN_SYSTEM_LOCK(env);
-		/*
+        if (wtd->status != TXN_RUNNING)
+            continue;                    /* not a concurrent writer */
+        rtd = LOCKER_TD(env, sh_locker); /* read end (us) */
+        if (si_txn_lock)
+            TXN_SYSTEM_LOCK(env);
+        /*
 		 * Set R's incoming read-conflict flag; if R is already a write
 		 * end it becomes the pivot and must abort now (it is the txn
 		 * doing the acquire, so it is the natural one to resolve).
 		 */
-		if (F_ISSET(rtd, TXN_DTL_WCONF))
-			ret = DB_SNAPSHOT_UNSAFE;
-		else {
-			F_SET(rtd, TXN_DTL_RCONF);
-			/*
+        if (F_ISSET(rtd, TXN_DTL_WCONF))
+            ret = DB_SNAPSHOT_UNSAFE;
+        else {
+            F_SET(rtd, TXN_DTL_RCONF);
+            /*
 			 * Mark W as a write end.  If W already carries the read
 			 * end it is now a pivot, but W is RUNNING and will reach
 			 * its own commit pivot check, so leave the resolution to
 			 * W rather than aborting R for W's structure.
 			 */
-			F_SET(wtd, TXN_DTL_WCONF);
-		}
-		if (si_txn_lock)
-			TXN_SYSTEM_UNLOCK(env);
-		if (ret != 0)
-			break;
-	}
-	return (ret);
+            F_SET(wtd, TXN_DTL_WCONF);
+        }
+        if (si_txn_lock)
+            TXN_SYSTEM_UNLOCK(env);
+        if (ret != 0)
+            break;
+    }
+    return (ret);
 }
 
 /*
@@ -1165,63 +1098,62 @@ __lock_si_rconflict(env, sh_locker, sh_obj, sh_off, si_txn_lock)
  * PUBLIC: int  __lock_get_internal __P((DB_LOCKTAB *, DB_LOCKER *, uint32_t,
  * PUBLIC:     const DBT *, db_lockmode_t, db_timeout_t, DB_LOCK *));
  */
-int
-__lock_get_internal(lt, sh_locker, flags, obj, lock_mode, timeout, lock)
-	DB_LOCKTAB *lt;
-	DB_LOCKER *sh_locker;
-	uint32_t flags;
-	const DBT *obj;
-	db_lockmode_t lock_mode;
-	db_timeout_t timeout;
-	DB_LOCK *lock;
+int __lock_get_internal(lt, sh_locker, flags, obj, lock_mode, timeout, lock)
+DB_LOCKTAB *lt;
+DB_LOCKER *sh_locker;
+uint32_t flags;
+const DBT *obj;
+db_lockmode_t lock_mode;
+db_timeout_t timeout;
+DB_LOCK *lock;
 {
-	struct __db_lock *newl, *lp, *sireadlp, *next_lock;
-	ENV *env;
-	DB_LOCKOBJ *sh_obj;
-	DB_LOCKREGION *region;
-	DB_THREAD_INFO *ip;
-	uint32_t ndx, part_id;
-	int did_abort, ihold, grant_dirty, no_dd, ret, rwconf, safe_si, t_ret;
-	int si_txn_lock, txn_split, sapromote, sareader;
-	roff_t holder, sh_off;
+    struct __db_lock *newl, *lp, *sireadlp, *next_lock;
+    ENV *env;
+    DB_LOCKOBJ *sh_obj;
+    DB_LOCKREGION *region;
+    DB_THREAD_INFO *ip;
+    uint32_t ndx, part_id;
+    int did_abort, ihold, grant_dirty, no_dd, ret, rwconf, safe_si, t_ret;
+    int si_txn_lock, txn_split, sapromote, sareader;
+    roff_t holder, sh_off;
 
-	/*
+    /*
 	 * We decide what action to take based on what locks are already held
 	 * and what locks are in the wait queue.
 	 */
-	enum {
-		GRANT,		/* Grant the lock. */
-		UPGRADE,	/* Upgrade the lock. */
-		HEAD,		/* Wait at head of wait queue. */
-		SECOND,		/* Wait as the second waiter. */
-		TAIL		/* Wait at tail of the wait queue. */
-	} action;
+    enum {
+        GRANT,   /* Grant the lock. */
+        UPGRADE, /* Upgrade the lock. */
+        HEAD,    /* Wait at head of wait queue. */
+        SECOND,  /* Wait as the second waiter. */
+        TAIL     /* Wait at tail of the wait queue. */
+    } action;
 
-	env = lt->env;
-	region = lt->reginfo.primary;
+    env = lt->env;
+    region = lt->reginfo.primary;
 
-	/* Check if locks have been globally turned off. */
-	if (F_ISSET(env->dbenv, DB_ENV_NOLOCKING))
-		return (0);
+    /* Check if locks have been globally turned off. */
+    if (F_ISSET(env->dbenv, DB_ENV_NOLOCKING))
+        return (0);
 
-	if (sh_locker == NULL) {
-		__db_errx(env, DB_STR("2036", "Locker does not exist"));
-		return (EINVAL);
-	}
+    if (sh_locker == NULL) {
+        __db_errx(env, DB_STR("2036", "Locker does not exist"));
+        return (EINVAL);
+    }
 
-	DB_ASSERT(env, lock_mode == DB_LOCK_WAIT || !LF_ISSET(DB_LOCK_SWITCH));
+    DB_ASSERT(env, lock_mode == DB_LOCK_WAIT || !LF_ISSET(DB_LOCK_SWITCH));
 
-	no_dd = ret = 0;
-	newl = NULL;
-	sh_obj = NULL;
+    no_dd = ret = 0;
+    newl = NULL;
+    sh_obj = NULL;
 
-	/* SSI: snapshot-safe bookkeeping is strictly opt-in. */
-	safe_si = LF_ISSET(DB_LOCK_SNAPSHOT_SAFE) ? 1 : 0;
-	LF_CLR(DB_LOCK_SNAPSHOT_SAFE);
-	if (safe_si)
-		DB_ASSERT(env, sh_locker->td_off != INVALID_ROFF);
+    /* SSI: snapshot-safe bookkeeping is strictly opt-in. */
+    safe_si = LF_ISSET(DB_LOCK_SNAPSHOT_SAFE) ? 1 : 0;
+    LF_CLR(DB_LOCK_SNAPSHOT_SAFE);
+    if (safe_si)
+        DB_ASSERT(env, sh_locker->td_off != INVALID_ROFF);
 
-	/*
+    /*
 	 * Must the SSI branch below acquire the txn-region latch itself, or does
 	 * our caller already hold that very latch?
 	 *
@@ -1264,71 +1196,66 @@ __lock_get_internal(lt, sh_locker, flags, obj, lock_mode, timeout, lock)
 	 * branch must take it itself -- nested inside LOCK_SYSTEM_LOCK, which is
 	 * the consistent lock order (lock outer, txn inner).
 	 */
-	txn_split = TXN_ON(env) && F_ISSET((DB_TXNREGION *)
-	    env->tx_handle->reginfo.primary, TXN_REGION_LATCHSPLIT);
-	si_txn_lock = TXN_ON(env) && (region->part_t_size != 1 || txn_split);
-	if (safe_si && TXN_ON(env) && region->part_t_size == 1 && !txn_split) {
-		/*
+    txn_split = TXN_ON(env) &&
+                F_ISSET((DB_TXNREGION *)env->tx_handle->reginfo.primary, TXN_REGION_LATCHSPLIT);
+    si_txn_lock = TXN_ON(env) && (region->part_t_size != 1 || txn_split);
+    if (safe_si && TXN_ON(env) && region->part_t_size == 1 && !txn_split) {
+        /*
 		 * Teeth for the reasoning above, in DIAGNOSTIC builds only: the
 		 * two latches really are one mutex, and it really is held here.
 		 * If a future change stops aliasing them, or stops holding
 		 * LOCK_SYSTEM_LOCK across this call, this fires instead of
 		 * silently dropping the #136 serialization.
 		 */
-		DB_ASSERT(env, region->mtx_region == ((DB_TXNREGION *)
-		    env->tx_handle->reginfo.primary)->mtx_region);
-		MUTEX_REQUIRED(env, region->mtx_region);
-	}
+        DB_ASSERT(env, region->mtx_region ==
+                           ((DB_TXNREGION *)env->tx_handle->reginfo.primary)->mtx_region);
+        MUTEX_REQUIRED(env, region->mtx_region);
+    }
 
-	/* Check that the lock mode is valid.  */
-	if (lock_mode >= (db_lockmode_t)region->nmodes) {
-		__db_errx(env, DB_STR_A("2037",
-		    "DB_ENV->lock_get: invalid lock mode %lu", "%lu"),
-		    (u_long)lock_mode);
-		return (EINVAL);
-	}
+    /* Check that the lock mode is valid.  */
+    if (lock_mode >= (db_lockmode_t)region->nmodes) {
+        __db_errx(env, DB_STR_A("2037", "DB_ENV->lock_get: invalid lock mode %lu", "%lu"),
+                  (u_long)lock_mode);
+        return (EINVAL);
+    }
 
-again:	if (obj == NULL) {
-		DB_ASSERT(env, LOCK_ISSET(*lock));
-		lp = R_ADDR(&lt->reginfo, lock->off);
-		DB_ASSERT(env, lock->gen == lp->gen);
-		sh_obj = SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ);
-		ndx = sh_obj->indx;
-		OBJECT_LOCK_NDX(lt, region, ndx);
-	} else {
-		/* Allocate a shared memory new object. */
-		OBJECT_LOCK(lt, region, obj, lock->ndx);
-		ndx = lock->ndx;
-		if ((ret = __lock_getobj(lt,
-		    obj, lock->ndx, !LF_ISSET(DB_LOCK_CHECK), &sh_obj)) != 0)
-			goto err;
+again:
+    if (obj == NULL) {
+        DB_ASSERT(env, LOCK_ISSET(*lock));
+        lp = R_ADDR(&lt->reginfo, lock->off);
+        DB_ASSERT(env, lock->gen == lp->gen);
+        sh_obj = SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ);
+        ndx = sh_obj->indx;
+        OBJECT_LOCK_NDX(lt, region, ndx);
+    } else {
+        /* Allocate a shared memory new object. */
+        OBJECT_LOCK(lt, region, obj, lock->ndx);
+        ndx = lock->ndx;
+        if ((ret = __lock_getobj(lt, obj, lock->ndx, !LF_ISSET(DB_LOCK_CHECK), &sh_obj)) != 0)
+            goto err;
 #ifdef DIAGNOSTIC
-		if (sh_obj == NULL) {
-			ret = ENOENT;
-			goto err;
-		}
-		if (LF_ISSET(DB_LOCK_UPGRADE)) {
-			DB_ASSERT(env, LOCK_ISSET(*lock));
-			lp = R_ADDR(&lt->reginfo, lock->off);
-			DB_ASSERT(env, lock->gen == lp->gen);
-			DB_ASSERT(env,
-			    SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ) == sh_obj);
-		}
+        if (sh_obj == NULL) {
+            ret = ENOENT;
+            goto err;
+        }
+        if (LF_ISSET(DB_LOCK_UPGRADE)) {
+            DB_ASSERT(env, LOCK_ISSET(*lock));
+            lp = R_ADDR(&lt->reginfo, lock->off);
+            DB_ASSERT(env, lock->gen == lp->gen);
+            DB_ASSERT(env, SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ) == sh_obj);
+        }
 #endif
-	}
+    }
 
 #ifdef HAVE_STATISTICS
-	if (LF_ISSET(DB_LOCK_UPGRADE))
-		STAT_INC_VERB(env, lock, upgrade,
-		    lt->obj_stat[ndx].st_nupgrade,
-		    (DBT *) obj, sh_locker->id);
-	else if (!LF_ISSET(DB_LOCK_SWITCH | DB_LOCK_CHECK))
-		STAT_INC_VERB(env, lock, request,
-		    lt->obj_stat[ndx].st_nrequests,
-		    (DBT *) obj, sh_locker->id);
+    if (LF_ISSET(DB_LOCK_UPGRADE))
+        STAT_INC_VERB(env, lock, upgrade, lt->obj_stat[ndx].st_nupgrade, (DBT *)obj, sh_locker->id);
+    else if (!LF_ISSET(DB_LOCK_SWITCH | DB_LOCK_CHECK))
+        STAT_INC_VERB(env, lock, request, lt->obj_stat[ndx].st_nrequests, (DBT *)obj,
+                      sh_locker->id);
 #endif
 
-	/*
+    /*
 	 * Figure out if we can grant this lock or if it should wait.
 	 * By default, we can grant the new lock if it does not conflict with
 	 * anyone on the holders list OR anyone on the waiters list.
@@ -1351,14 +1278,14 @@ again:	if (obj == NULL) {
 	 * list, unless we are upgrading or this is a dirty reader in which
 	 * case the locker goes at or near the front of the list.
 	 */
-	ihold = 0;
-	grant_dirty = 0;
-	rwconf = 0;
-	sapromote = 0;
-	sareader = 0;
-	holder = 0;
+    ihold = 0;
+    grant_dirty = 0;
+    rwconf = 0;
+    sapromote = 0;
+    sareader = 0;
+    holder = 0;
 
-	/*
+    /*
 	 * DB_LOCK_WAIT is is a special case used by the queue
 	 * access method when we want to get an entry which is past
 	 * the end of the queue.  With CDB we have a DB_READ_LOCK and
@@ -1368,25 +1295,24 @@ again:	if (obj == NULL) {
 	 * done as a single operation so that another locker cannot
 	 * get in and fail to wake us up.
 	 */
-	if (lock_mode == DB_LOCK_WAIT)
-		lp = NULL;
-	else
-		lp = SH_TAILQ_FIRST(&sh_obj->holders, __db_lock);
+    if (lock_mode == DB_LOCK_WAIT)
+        lp = NULL;
+    else
+        lp = SH_TAILQ_FIRST(&sh_obj->holders, __db_lock);
 
-	sh_off = R_OFFSET(&lt->reginfo, sh_locker);
-	for (; lp != NULL; lp = SH_TAILQ_NEXT(lp, links, __db_lock)) {
-		if (sh_off == lp->holder) {
-			if (lp->mode == lock_mode &&
-			    lp->status == DB_LSTAT_HELD) {
-				if (LF_ISSET(DB_LOCK_UPGRADE))
-					goto upgrade;
+    sh_off = R_OFFSET(&lt->reginfo, sh_locker);
+    for (; lp != NULL; lp = SH_TAILQ_NEXT(lp, links, __db_lock)) {
+        if (sh_off == lp->holder) {
+            if (lp->mode == lock_mode && lp->status == DB_LSTAT_HELD) {
+                if (LF_ISSET(DB_LOCK_UPGRADE))
+                    goto upgrade;
 
 #ifdef DIAGNOSTIC
-				if (LF_ISSET(DB_LOCK_CHECK))
-					goto done;
+                if (LF_ISSET(DB_LOCK_CHECK))
+                    goto done;
 #endif
 
-				/*
+                /*
 				 * SSI: a WRITE lock we ALREADY hold is being
 				 * re-granted for a second write to this page (another
 				 * key on the same leaf, or the B-tree write descent
@@ -1398,47 +1324,44 @@ again:	if (obj == NULL) {
 				 * write-write contention).  Scan BEFORE bumping the
 				 * refcount so an abort leaves no dangling reference.
 				 */
-				if (safe_si && lp->mode == DB_LOCK_WRITE &&
-				    (ret = __lock_si_wconflict(env, lt, sh_locker,
-				    sh_obj, sh_off, si_txn_lock, &rwconf)) != 0)
-					goto err;
-				/*
+                if (safe_si && lp->mode == DB_LOCK_WRITE &&
+                    (ret = __lock_si_wconflict(env, lt, sh_locker, sh_obj, sh_off, si_txn_lock,
+                                               &rwconf)) != 0)
+                    goto err;
+                /*
 				 * Lock is held, so we can increment the
 				 * reference count and return this lock
 				 * to the caller.  We do not count reference
 				 * increments towards the locks held by
 				 * the locker.
 				 */
-				lp->refcount++;
-				lock->off = R_OFFSET(&lt->reginfo, lp);
-				lock->gen = lp->gen;
-				lock->mode = lp->mode;
-				goto done;
-			} else if (safe_si && lp->mode == DB_LOCK_WRITE &&
-			    lock_mode == DB_LOCK_SIREAD) {
-				/*
+                lp->refcount++;
+                lock->off = R_OFFSET(&lt->reginfo, lp);
+                lock->gen = lp->gen;
+                lock->mode = lp->mode;
+                goto done;
+            } else if (safe_si && lp->mode == DB_LOCK_WRITE && lock_mode == DB_LOCK_SIREAD) {
+                /*
 				 * SSI: this locker already holds WRITE on the
 				 * object, so a snapshot-read marker is
 				 * redundant -- grant trivially.
 				 */
-				LOCK_INIT(*lock);
-				goto done;
-			} else {
-				ihold = 1;
-			}
-		} else if (__lock_same_family(lt,
-		    R_ADDR(&lt->reginfo, lp->holder), sh_locker))
-			ihold = 1;
-		else if (CONFLICTS(lt, region, lp->mode, lock_mode))
-			break;
-		else if (lp->mode == DB_LOCK_READ ||
-		     lp->mode == DB_LOCK_WWRITE) {
-			grant_dirty = 1;
-			holder = lp->holder;
-		}
-	}
+                LOCK_INIT(*lock);
+                goto done;
+            } else {
+                ihold = 1;
+            }
+        } else if (__lock_same_family(lt, R_ADDR(&lt->reginfo, lp->holder), sh_locker))
+            ihold = 1;
+        else if (CONFLICTS(lt, region, lp->mode, lock_mode))
+            break;
+        else if (lp->mode == DB_LOCK_READ || lp->mode == DB_LOCK_WWRITE) {
+            grant_dirty = 1;
+            holder = lp->holder;
+        }
+    }
 
-	/*
+    /*
 	 * SSI: when a snapshot-safe writer (or reader) acquires a lock and the
 	 * object has snapshot readers, record rw-antidependencies.  A reader
 	 * R that read a version now being written by W creates an edge
@@ -1446,9 +1369,8 @@ again:	if (obj == NULL) {
 	 * end of such edges (a "pivot") may produce a serializability anomaly
 	 * and is aborted with DB_SNAPSHOT_UNSAFE.
 	 */
-	if (safe_si && lp == NULL &&
-	    (lock_mode == DB_LOCK_WRITE || lock_mode == DB_LOCK_SIREAD)) {
-		/*
+    if (safe_si && lp == NULL && (lock_mode == DB_LOCK_WRITE || lock_mode == DB_LOCK_SIREAD)) {
+        /*
 		 * SSI pivot flags (TXN_DTL_RCONF/TXN_DTL_WCONF) and the txn
 		 * status reads in this walk are shared with __txn_commit's
 		 * pivot check and __txn_end's status transition.  Under multiple
@@ -1467,71 +1389,66 @@ again:	if (obj == NULL) {
 		 * serializes the flag ops and si_txn_lock is 0 -- see the long
 		 * comment where si_txn_lock is computed.
 		 */
-		if (lock_mode == DB_LOCK_WRITE) {
-			if ((ret = __lock_si_wconflict(env, lt, sh_locker,
-			    sh_obj, sh_off, si_txn_lock, &rwconf)) != 0)
-				goto err;
-		} else {
-			/* SIREAD: if we already hold a marker here, reuse it. */
-			for (sireadlp =
-			    SH_TAILQ_FIRST(&sh_obj->sireaders, __db_lock);
-			    sireadlp != NULL; sireadlp = next_lock) {
-				next_lock =
-				    SH_TAILQ_NEXT(sireadlp, links, __db_lock);
-				if (sh_off == sireadlp->holder) {
-					sireadlp->refcount++;
-					lock->off =
-					    R_OFFSET(&lt->reginfo, sireadlp);
-					lock->gen = sireadlp->gen;
-					lock->mode = sireadlp->mode;
-					goto done;
-				}
-			}
-		}
-		/*
+        if (lock_mode == DB_LOCK_WRITE) {
+            if ((ret = __lock_si_wconflict(env, lt, sh_locker, sh_obj, sh_off, si_txn_lock,
+                                           &rwconf)) != 0)
+                goto err;
+        } else {
+            /* SIREAD: if we already hold a marker here, reuse it. */
+            for (sireadlp = SH_TAILQ_FIRST(&sh_obj->sireaders, __db_lock); sireadlp != NULL;
+                 sireadlp = next_lock) {
+                next_lock = SH_TAILQ_NEXT(sireadlp, links, __db_lock);
+                if (sh_off == sireadlp->holder) {
+                    sireadlp->refcount++;
+                    lock->off = R_OFFSET(&lt->reginfo, sireadlp);
+                    lock->gen = sireadlp->gen;
+                    lock->mode = sireadlp->mode;
+                    goto done;
+                }
+            }
+        }
+        /*
 		 * Note: obsolete SIREAD markers are reclaimed by
 		 * __lock_sicleanup (run without a partition mutex held), not
 		 * here -- computing the oldest reader needs the txn system
 		 * lock, which must not be taken under a partition mutex.
 		 */
-	}
+    }
 
 #ifdef DIAGNOSTIC
-	if (LF_ISSET(DB_LOCK_CHECK)) {
-		ret = ENOENT;
-		goto err;
-	}
+    if (LF_ISSET(DB_LOCK_CHECK)) {
+        ret = ENOENT;
+        goto err;
+    }
 #endif
 
-	/*
+    /*
 	 * If there are conflicting holders we will have to wait.  If we
 	 * already hold a lock on this object or are doing an upgrade or
 	 * this is a dirty reader it goes to the head of the queue, everyone
 	 * else to the back.
 	 */
-	if (lp != NULL) {
-		if (ihold || LF_ISSET(DB_LOCK_UPGRADE) ||
-		    lock_mode == DB_LOCK_READ_UNCOMMITTED)
-			action = HEAD;
-		else
-			action = TAIL;
-	} else {
-		if (LF_ISSET(DB_LOCK_UPGRADE))
-			action = UPGRADE;
-		else if (lock_mode == DB_LOCK_WAIT)
-			action = TAIL;
-		else if (ihold)
-			action = GRANT;
-		else {
-			/*
+    if (lp != NULL) {
+        if (ihold || LF_ISSET(DB_LOCK_UPGRADE) || lock_mode == DB_LOCK_READ_UNCOMMITTED)
+            action = HEAD;
+        else
+            action = TAIL;
+    } else {
+        if (LF_ISSET(DB_LOCK_UPGRADE))
+            action = UPGRADE;
+        else if (lock_mode == DB_LOCK_WAIT)
+            action = TAIL;
+        else if (ihold)
+            action = GRANT;
+        else {
+            /*
 			 * Look for conflicting waiters.
 			 */
-			SH_TAILQ_FOREACH(lp, &sh_obj->waiters, links, __db_lock)
-				if (lp->holder != sh_off &&
-				    CONFLICTS(lt, region, lp->mode, lock_mode))
-					break;
+            SH_TAILQ_FOREACH(lp, &sh_obj->waiters, links, __db_lock)
+            if (lp->holder != sh_off && CONFLICTS(lt, region, lp->mode, lock_mode))
+                break;
 
-			/*
+            /*
 			 * If there are no conflicting holders or waiters,
 			 * then we grant. Normally when we wait, we
 			 * wait at the end (TAIL).  However, the goal of
@@ -1560,134 +1477,124 @@ again:	if (obj == NULL) {
 			 * get downgraded to a WWRITE, permitting the
 			 * DIRTY locks to be granted.
 			 */
-			if (lp == NULL)
-				action = GRANT;
-			else if (grant_dirty &&
-			    lock_mode == DB_LOCK_READ_UNCOMMITTED) {
-				/*
+            if (lp == NULL)
+                action = GRANT;
+            else if (grant_dirty && lock_mode == DB_LOCK_READ_UNCOMMITTED) {
+                /*
 				 * An upgrade will be at the head of the
 				 * queue.
 				 */
-				lp = SH_TAILQ_FIRST(
-				     &sh_obj->waiters, __db_lock);
-				if (lp->mode == DB_LOCK_WRITE &&
-				     lp->holder == holder)
-					action = SECOND;
-				else
-					action = GRANT;
-			} else if (lock_mode == DB_LOCK_READ_UNCOMMITTED)
-				action = SECOND;
-			else
-				action = TAIL;
-		}
-	}
+                lp = SH_TAILQ_FIRST(&sh_obj->waiters, __db_lock);
+                if (lp->mode == DB_LOCK_WRITE && lp->holder == holder)
+                    action = SECOND;
+                else
+                    action = GRANT;
+            } else if (lock_mode == DB_LOCK_READ_UNCOMMITTED)
+                action = SECOND;
+            else
+                action = TAIL;
+        }
+    }
 
-	switch (action) {
-	case HEAD:
-	case TAIL:
-	case SECOND:
-		if (LF_ISSET(DB_LOCK_NOWAIT) && lock_mode != DB_LOCK_WAIT) {
-			ret = DB_LOCK_NOTGRANTED;
-			STAT_INC_VERB(env, lock, nowait_notgranted,
-			    region->stat.st_lock_nowait,
-			    (DBT *) obj, sh_locker->id);
-			goto err;
-		}
-		/* FALLTHROUGH */
-	case GRANT:
-		part_id = LOCK_PART(region, ndx);
-		/* Allocate a new lock. */
-		if ((newl = SH_TAILQ_FIRST(
-		    &FREE_LOCKS(lt, part_id), __db_lock)) == NULL) {
-			if ((ret = __lock_alloclock(lt, part_id)) != 0)
-				goto err;
-			/* Allocation dropped the mutex, start over. */
-			OBJECT_UNLOCK(lt, region, ndx);
-			sh_obj = NULL;
-			goto again;
-		}
-		SH_TAILQ_REMOVE(
-		    &FREE_LOCKS(lt, part_id), newl, links, __db_lock);
+    switch (action) {
+    case HEAD:
+    case TAIL:
+    case SECOND:
+        if (LF_ISSET(DB_LOCK_NOWAIT) && lock_mode != DB_LOCK_WAIT) {
+            ret = DB_LOCK_NOTGRANTED;
+            STAT_INC_VERB(env, lock, nowait_notgranted, region->stat.st_lock_nowait, (DBT *)obj,
+                          sh_locker->id);
+            goto err;
+        }
+        /* FALLTHROUGH */
+    case GRANT:
+        part_id = LOCK_PART(region, ndx);
+        /* Allocate a new lock. */
+        if ((newl = SH_TAILQ_FIRST(&FREE_LOCKS(lt, part_id), __db_lock)) == NULL) {
+            if ((ret = __lock_alloclock(lt, part_id)) != 0)
+                goto err;
+            /* Allocation dropped the mutex, start over. */
+            OBJECT_UNLOCK(lt, region, ndx);
+            sh_obj = NULL;
+            goto again;
+        }
+        SH_TAILQ_REMOVE(&FREE_LOCKS(lt, part_id), newl, links, __db_lock);
 
 #ifdef HAVE_STATISTICS
-		/*
+        /*
 		 * Keep track of the maximum number of locks allocated
 		 * in each partition and the maximum number of locks
 		 * used by any one bucket.
 		 */
-		if (++lt->obj_stat[ndx].st_nlocks >
-		    lt->obj_stat[ndx].st_maxnlocks)
-			lt->obj_stat[ndx].st_maxnlocks =
-			    lt->obj_stat[ndx].st_nlocks;
-		if (++lt->part_array[part_id].part_stat.st_nlocks >
-		    lt->part_array[part_id].part_stat.st_maxnlocks)
-			lt->part_array[part_id].part_stat.st_maxnlocks =
-			    lt->part_array[part_id].part_stat.st_nlocks;
+        if (++lt->obj_stat[ndx].st_nlocks > lt->obj_stat[ndx].st_maxnlocks)
+            lt->obj_stat[ndx].st_maxnlocks = lt->obj_stat[ndx].st_nlocks;
+        if (++lt->part_array[part_id].part_stat.st_nlocks >
+            lt->part_array[part_id].part_stat.st_maxnlocks)
+            lt->part_array[part_id].part_stat.st_maxnlocks =
+                lt->part_array[part_id].part_stat.st_nlocks;
 #endif
 
-		newl->holder = R_OFFSET(&lt->reginfo, sh_locker);
-		newl->refcount = 1;
-		newl->mode = lock_mode;
-		newl->obj = (roff_t)SH_PTR_TO_OFF(newl, sh_obj);
-		newl->indx = sh_obj->indx;
-		newl->mtx_lock = MUTEX_INVALID;
-		/*
+        newl->holder = R_OFFSET(&lt->reginfo, sh_locker);
+        newl->refcount = 1;
+        newl->mode = lock_mode;
+        newl->obj = (roff_t)SH_PTR_TO_OFF(newl, sh_obj);
+        newl->indx = sh_obj->indx;
+        newl->mtx_lock = MUTEX_INVALID;
+        /*
 		 * Now, insert the lock onto its locker's list.
 		 * If the locker does not currently hold any locks,
 		 * there's no reason to run a deadlock
 		 * detector, save that information.
 		 */
-		no_dd = sh_locker->master_locker == INVALID_ROFF &&
-		    SH_LIST_FIRST(
-		    &sh_locker->child_locker, __db_locker) == NULL &&
-		    SH_LIST_FIRST(&sh_locker->heldby, __db_lock) == NULL;
+        no_dd = sh_locker->master_locker == INVALID_ROFF &&
+                SH_LIST_FIRST(&sh_locker->child_locker, __db_locker) == NULL &&
+                SH_LIST_FIRST(&sh_locker->heldby, __db_lock) == NULL;
 
-		SH_LIST_INSERT_HEAD(
-		    &sh_locker->heldby, newl, locker_links, __db_lock);
+        SH_LIST_INSERT_HEAD(&sh_locker->heldby, newl, locker_links, __db_lock);
 
-		break;
+        break;
 
-	case UPGRADE:
-upgrade:	lp = R_ADDR(&lt->reginfo, lock->off);
-		DB_ASSERT(env, lock->gen == lp->gen);
-		if (IS_WRITELOCK(lock_mode) && !IS_WRITELOCK(lp->mode))
-			sh_locker->nwrites++;
-		lp->mode = lock_mode;
-		/* If we are upgrading to a WAIT we must wait. */
-		if (lock_mode != DB_LOCK_WAIT) {
-			/*
+    case UPGRADE:
+upgrade:
+        lp = R_ADDR(&lt->reginfo, lock->off);
+        DB_ASSERT(env, lock->gen == lp->gen);
+        if (IS_WRITELOCK(lock_mode) && !IS_WRITELOCK(lp->mode))
+            sh_locker->nwrites++;
+        lp->mode = lock_mode;
+        /* If we are upgrading to a WAIT we must wait. */
+        if (lock_mode != DB_LOCK_WAIT) {
+            /*
 			 * SSI: an in-place upgrade to WRITE (e.g. READ/WWRITE ->
 			 * WRITE) does not run the fresh-grant rw-conflict scan, so
 			 * a SIREAD marker on this page would be missed and the
 			 * edge R --rw--> us lost.  Scan on the upgrade too.
 			 */
-			if (safe_si && lock_mode == DB_LOCK_WRITE &&
-			    (ret = __lock_si_wconflict(env, lt, sh_locker,
-			    sh_obj, sh_off, si_txn_lock, &rwconf)) != 0)
-				goto err;
-			goto done;
-		}
-		if (lp->status != DB_LSTAT_WAITING) {
-			/* We have already been granted. */
-			MUTEX_LOCK(env, lp->mtx_lock);
-			newl = lp;
-			if (lp->status == DB_LSTAT_EXPIRED)
-				goto expired;
-			DB_ASSERT(env, lp->status == DB_LSTAT_PENDING);
-			SH_TAILQ_REMOVE(
-			    &sh_obj->holders, newl, links, __db_lock);
-			newl->links.stqe_prev = -1;
-			goto done;
-		}
-		COMPQUIET(action, UPGRADE);
-	}
+            if (safe_si && lock_mode == DB_LOCK_WRITE &&
+                (ret = __lock_si_wconflict(env, lt, sh_locker, sh_obj, sh_off, si_txn_lock,
+                                           &rwconf)) != 0)
+                goto err;
+            goto done;
+        }
+        if (lp->status != DB_LSTAT_WAITING) {
+            /* We have already been granted. */
+            MUTEX_LOCK(env, lp->mtx_lock);
+            newl = lp;
+            if (lp->status == DB_LSTAT_EXPIRED)
+                goto expired;
+            DB_ASSERT(env, lp->status == DB_LSTAT_PENDING);
+            SH_TAILQ_REMOVE(&sh_obj->holders, newl, links, __db_lock);
+            newl->links.stqe_prev = -1;
+            goto done;
+        }
+        COMPQUIET(action, UPGRADE);
+    }
 
-	switch (action) {
-	case GRANT:
-		newl->status = DB_LSTAT_HELD;
-		if (safe_si && lock_mode == DB_LOCK_SIREAD) {
-			SH_TAILQ_INSERT_TAIL(&sh_obj->sireaders, newl, links);
-			/*
+    switch (action) {
+    case GRANT:
+        newl->status = DB_LSTAT_HELD;
+        if (safe_si && lock_mode == DB_LOCK_SIREAD) {
+            SH_TAILQ_INSERT_TAIL(&sh_obj->sireaders, newl, links);
+            /*
 			 * Count the detail reference this marker holds, symmetric
 			 * with the decrements in __lock_sicommit/__lock_siclean_obj
 			 * (both guard td_off).  Without the same guard the increment
@@ -1695,11 +1602,10 @@ upgrade:	lp = R_ADDR(&lt->reginfo, lock->off);
 			 * decrement is skipped -- an si_ref undercount that frees a
 			 * live-marker detail (use-after-free).
 			 */
-			if (sh_locker->td_off != INVALID_ROFF)
-				(void)atomic_inc(env,
-				    &LOCKER_TD(env, sh_locker)->si_ref);
-			(void)atomic_inc(env, &region->nsireaders);	/* SSI GC hint. */
-			/*
+            if (sh_locker->td_off != INVALID_ROFF)
+                (void)atomic_inc(env, &LOCKER_TD(env, sh_locker)->si_ref);
+            (void)atomic_inc(env, &region->nsireaders); /* SSI GC hint. */
+            /*
 			 * SSI: close the SIREAD-after-WRITE-scan race.  A writer that
 			 * already holds this page scanned the sireaders list BEFORE
 			 * our marker existed, so it could not record R --rw--> W.
@@ -1709,126 +1615,117 @@ upgrade:	lp = R_ADDR(&lt->reginfo, lock->off);
 			 * DB_SNAPSHOT_UNSAFE with the marker HELD and let the caller
 			 * abort, which detaches it through __lock_sicommit.
 			 */
-			sareader = 1;
-		} else
-			SH_TAILQ_INSERT_TAIL(&sh_obj->holders, newl, links);
-		break;
-	case UPGRADE:
-		DB_ASSERT(env, lock_mode == DB_LOCK_WAIT);
-		/* FALLTHROUGH */
-	case HEAD:
-	case TAIL:
-	case SECOND:
-		if ((lp =
-		    SH_TAILQ_FIRST(&sh_obj->waiters, __db_lock)) == NULL) {
-			LOCK_DD(env, region);
-			SH_TAILQ_INSERT_HEAD(&region->dd_objs,
-				    sh_obj, dd_links, __db_lockobj);
-			UNLOCK_DD(env, region);
-		}
-		switch (action) {
-		case HEAD:
-			SH_TAILQ_INSERT_HEAD(
-			     &sh_obj->waiters, newl, links, __db_lock);
-			break;
-		case SECOND:
-			SH_TAILQ_INSERT_AFTER(
-			     &sh_obj->waiters, lp, newl, links, __db_lock);
-			break;
-		case TAIL:
-			SH_TAILQ_INSERT_TAIL(&sh_obj->waiters, newl, links);
-			break;
-		case UPGRADE:
-			/* The lock is already in the queue. */
-			newl = R_ADDR(&lt->reginfo, lock->off);
-			break;
-		default:
-			DB_ASSERT(env, 0);
-		}
+            sareader = 1;
+        } else
+            SH_TAILQ_INSERT_TAIL(&sh_obj->holders, newl, links);
+        break;
+    case UPGRADE:
+        DB_ASSERT(env, lock_mode == DB_LOCK_WAIT);
+        /* FALLTHROUGH */
+    case HEAD:
+    case TAIL:
+    case SECOND:
+        if ((lp = SH_TAILQ_FIRST(&sh_obj->waiters, __db_lock)) == NULL) {
+            LOCK_DD(env, region);
+            SH_TAILQ_INSERT_HEAD(&region->dd_objs, sh_obj, dd_links, __db_lockobj);
+            UNLOCK_DD(env, region);
+        }
+        switch (action) {
+        case HEAD:
+            SH_TAILQ_INSERT_HEAD(&sh_obj->waiters, newl, links, __db_lock);
+            break;
+        case SECOND:
+            SH_TAILQ_INSERT_AFTER(&sh_obj->waiters, lp, newl, links, __db_lock);
+            break;
+        case TAIL:
+            SH_TAILQ_INSERT_TAIL(&sh_obj->waiters, newl, links);
+            break;
+        case UPGRADE:
+            /* The lock is already in the queue. */
+            newl = R_ADDR(&lt->reginfo, lock->off);
+            break;
+        default:
+            DB_ASSERT(env, 0);
+        }
 
-		/*
+        /*
 		 * First check to see if this txn has expired.
 		 * If not then see if the lock timeout is past
 		 * the expiration of the txn, if it is, use
 		 * the txn expiration time.  lk_expire is passed
 		 * to avoid an extra call to get the time.
 		 */
-		timespecclear(&sh_locker->lk_expire);
-		if (__clock_expired(env,
-		    &sh_locker->lk_expire, &sh_locker->tx_expire)) {
-			newl->status = DB_LSTAT_EXPIRED;
-			sh_locker->lk_expire = sh_locker->tx_expire;
+        timespecclear(&sh_locker->lk_expire);
+        if (__clock_expired(env, &sh_locker->lk_expire, &sh_locker->tx_expire)) {
+            newl->status = DB_LSTAT_EXPIRED;
+            sh_locker->lk_expire = sh_locker->tx_expire;
 
-			/* We are done. */
-			goto expired;
-		}
+            /* We are done. */
+            goto expired;
+        }
 
-		/*
+        /*
 		 * If a timeout was specified in this call then it
 		 * takes priority.  If a lock timeout has been specified
 		 * for this transaction then use that, otherwise use
 		 * the global timeout value.
 		 */
-		if (!LF_ISSET(DB_LOCK_SET_TIMEOUT)) {
-			if (F_ISSET(sh_locker, DB_LOCKER_TIMEOUT))
-				timeout = sh_locker->lk_timeout;
-			else
-				timeout = region->lk_timeout;
-		}
+        if (!LF_ISSET(DB_LOCK_SET_TIMEOUT)) {
+            if (F_ISSET(sh_locker, DB_LOCKER_TIMEOUT))
+                timeout = sh_locker->lk_timeout;
+            else
+                timeout = region->lk_timeout;
+        }
 
-		/*
+        /*
 		 * For queue we insert the WAIT lock and don't wait on it.
 		 * That way we can unpin the metadata page first and then
 		 * block.
 		 */
-		if (lock_mode == DB_LOCK_WAIT && LF_ISSET(DB_LOCK_NOWAIT)) {
-			newl->mtx_lock = sh_locker->mtx_locker;
-			newl->status = DB_LSTAT_WAITING;
-			goto out;
-		}
+        if (lock_mode == DB_LOCK_WAIT && LF_ISSET(DB_LOCK_NOWAIT)) {
+            newl->mtx_lock = sh_locker->mtx_locker;
+            newl->status = DB_LSTAT_WAITING;
+            goto out;
+        }
 
-		if (timeout != 0)
-			__clock_set_expires(env,
-			    &sh_locker->lk_expire, timeout);
-		else
-			timespecclear(&sh_locker->lk_expire);
+        if (timeout != 0)
+            __clock_set_expires(env, &sh_locker->lk_expire, timeout);
+        else
+            timespecclear(&sh_locker->lk_expire);
 
-		if (timespecisset(&sh_locker->tx_expire) &&
-			(timeout == 0 || __clock_expired(env,
-			    &sh_locker->lk_expire, &sh_locker->tx_expire)))
-				sh_locker->lk_expire = sh_locker->tx_expire;
-		if (timespecisset(&sh_locker->lk_expire) &&
-		    (!timespecisset(&region->next_timeout) ||
-		    timespeccmp(
-		    &region->next_timeout, &sh_locker->lk_expire, >)))
-			region->next_timeout = sh_locker->lk_expire;
+        if (timespecisset(&sh_locker->tx_expire) &&
+            (timeout == 0 || __clock_expired(env, &sh_locker->lk_expire, &sh_locker->tx_expire)))
+            sh_locker->lk_expire = sh_locker->tx_expire;
+        if (timespecisset(&sh_locker->lk_expire) &&
+            (!timespecisset(&region->next_timeout) ||
+             timespeccmp(&region->next_timeout, &sh_locker->lk_expire, >)))
+            region->next_timeout = sh_locker->lk_expire;
 
-in_abort:	newl->status = DB_LSTAT_WAITING;
-		newl->mtx_lock = sh_locker->mtx_locker;
-		STAT(lt->obj_stat[ndx].st_lock_wait++);
-		/* We are about to block, deadlock detector must run. */
-		region->need_dd = 1;
+in_abort:
+        newl->status = DB_LSTAT_WAITING;
+        newl->mtx_lock = sh_locker->mtx_locker;
+        STAT(lt->obj_stat[ndx].st_lock_wait++);
+        /* We are about to block, deadlock detector must run. */
+        region->need_dd = 1;
 
-		OBJECT_UNLOCK(lt, region, sh_obj->indx);
+        OBJECT_UNLOCK(lt, region, sh_obj->indx);
 
-		/* If we are switching drop the lock we had. */
-		if (LF_ISSET(DB_LOCK_SWITCH) &&
-		    (ret = __lock_put_nolock(env, lock, &ihold, 0)) != 0) {
-			OBJECT_LOCK_NDX(lt, region, sh_obj->indx);
-			(void)__lock_remove_waiter(
-			    lt, sh_obj, newl, DB_LSTAT_FREE);
-			goto err;
-		}
+        /* If we are switching drop the lock we had. */
+        if (LF_ISSET(DB_LOCK_SWITCH) && (ret = __lock_put_nolock(env, lock, &ihold, 0)) != 0) {
+            OBJECT_LOCK_NDX(lt, region, sh_obj->indx);
+            (void)__lock_remove_waiter(lt, sh_obj, newl, DB_LSTAT_FREE);
+            goto err;
+        }
 
-		LOCK_SYSTEM_UNLOCK(lt, region);
+        LOCK_SYSTEM_UNLOCK(lt, region);
 
-		/*
+        /*
 		 * Before waiting, see if the deadlock detector should run.
 		 */
-		if (region->detect != DB_LOCK_NORUN && !no_dd)
-			(void)__lock_detect(env, region->detect, &did_abort);
+        if (region->detect != DB_LOCK_NORUN && !no_dd)
+            (void)__lock_detect(env, region->detect, &did_abort);
 #ifdef HAVE_DST
-		/*
+        /*
 		 * BUGGIFY lock.dd_wait_now: run the deadlock detector before
 		 * this thread blocks even in the no_dd case (the locker holds
 		 * no locks yet, so it is in no cycle).  Legal-but-pessimal: the
@@ -1838,85 +1735,77 @@ in_abort:	newl->status = DB_LSTAT_WAITING;
 		 * the detector on the blocking path far more often, surfacing
 		 * detector-vs-block races.  Only when detection is enabled.
 		 */
-		else if (region->detect != DB_LOCK_NORUN &&
-		    DB_BUGGIFY(BUGGIFY_LOCK_DD_WAIT_NOW))
-			(void)__lock_detect(env, region->detect, &did_abort);
+        else if (region->detect != DB_LOCK_NORUN && DB_BUGGIFY(BUGGIFY_LOCK_DD_WAIT_NOW))
+            (void)__lock_detect(env, region->detect, &did_abort);
 #endif
 
-		ip = NULL;
-		if (env->thr_hashtab != NULL &&
-		     (ret = __env_set_state(env, &ip, THREAD_BLOCKED)) != 0) {
-			LOCK_SYSTEM_LOCK(lt, region);
-			OBJECT_LOCK_NDX(lt, region, ndx);
-			goto err;
-		}
+        ip = NULL;
+        if (env->thr_hashtab != NULL && (ret = __env_set_state(env, &ip, THREAD_BLOCKED)) != 0) {
+            LOCK_SYSTEM_LOCK(lt, region);
+            OBJECT_LOCK_NDX(lt, region, ndx);
+            goto err;
+        }
 
-		PERFMON2(env, lock, suspend, (DBT *) obj, lock_mode);
-		MUTEX_LOCK(env, newl->mtx_lock);
-		PERFMON2(env, lock, resume, (DBT *) obj, lock_mode);
+        PERFMON2(env, lock, suspend, (DBT *)obj, lock_mode);
+        MUTEX_LOCK(env, newl->mtx_lock);
+        PERFMON2(env, lock, resume, (DBT *)obj, lock_mode);
 
-		if (ip != NULL)
-			ip->dbth_state = THREAD_ACTIVE;
+        if (ip != NULL)
+            ip->dbth_state = THREAD_ACTIVE;
 
-		LOCK_SYSTEM_LOCK(lt, region);
-		OBJECT_LOCK_NDX(lt, region, ndx);
+        LOCK_SYSTEM_LOCK(lt, region);
+        OBJECT_LOCK_NDX(lt, region, ndx);
 
-		/* Turn off lock timeout. */
-		if (newl->status != DB_LSTAT_EXPIRED)
-			timespecclear(&sh_locker->lk_expire);
+        /* Turn off lock timeout. */
+        if (newl->status != DB_LSTAT_EXPIRED)
+            timespecclear(&sh_locker->lk_expire);
 
-		switch (newl->status) {
-		case DB_LSTAT_ABORTED:
-			/*
+        switch (newl->status) {
+        case DB_LSTAT_ABORTED:
+            /*
 			 * If we raced with the deadlock detector and it
 			 * mistakenly picked this transaction to abort again
 			 * ignore the abort and request the lock again.
 			 */
-			if (F_ISSET(sh_locker, DB_LOCKER_INABORT))
-				goto in_abort;
-			ret = DB_LOCK_DEADLOCK;
-			goto err;
-		case DB_LSTAT_EXPIRED:
-expired:		ret = __lock_put_internal(lt, newl,
-			    ndx, DB_LOCK_UNLINK | DB_LOCK_FREE);
-			newl = NULL;
-			if (ret != 0)
-				goto err;
+            if (F_ISSET(sh_locker, DB_LOCKER_INABORT))
+                goto in_abort;
+            ret = DB_LOCK_DEADLOCK;
+            goto err;
+        case DB_LSTAT_EXPIRED:
+expired:
+            ret = __lock_put_internal(lt, newl, ndx, DB_LOCK_UNLINK | DB_LOCK_FREE);
+            newl = NULL;
+            if (ret != 0)
+                goto err;
 #ifdef HAVE_STATISTICS
-			if (timespeccmp(
-			    &sh_locker->lk_expire, &sh_locker->tx_expire, ==))
-				STAT_INC(env, lock, txntimeout,
-				    lt->obj_stat[ndx].st_ntxntimeouts,
-				    (DBT *) obj);
-			else
-				STAT_INC(env, lock, locktimeout,
-				    lt->obj_stat[ndx].st_nlocktimeouts,
-				    (DBT *) obj);
+            if (timespeccmp(&sh_locker->lk_expire, &sh_locker->tx_expire, ==))
+                STAT_INC(env, lock, txntimeout, lt->obj_stat[ndx].st_ntxntimeouts, (DBT *)obj);
+            else
+                STAT_INC(env, lock, locktimeout, lt->obj_stat[ndx].st_nlocktimeouts, (DBT *)obj);
 #endif
-			ret = DB_LOCK_NOTGRANTED;
-			timespecclear(&sh_locker->lk_expire);
-			goto err;
-		case DB_LSTAT_PENDING:
-			if (LF_ISSET(DB_LOCK_UPGRADE)) {
-				/*
+            ret = DB_LOCK_NOTGRANTED;
+            timespecclear(&sh_locker->lk_expire);
+            goto err;
+        case DB_LSTAT_PENDING:
+            if (LF_ISSET(DB_LOCK_UPGRADE)) {
+                /*
 				 * The lock just granted got put on the holders
 				 * list.  Since we're upgrading some other lock,
 				 * we've got to remove it here.
 				 */
-				SH_TAILQ_REMOVE(
-				    &sh_obj->holders, newl, links, __db_lock);
-				/*
+                SH_TAILQ_REMOVE(&sh_obj->holders, newl, links, __db_lock);
+                /*
 				 * Ensure the object is not believed to be on
 				 * the object's lists, if we're traversing by
 				 * locker.
 				 */
-				newl->links.stqe_prev = -1;
-				if (newl->mode == DB_LOCK_WAIT)
-					goto done;
-				goto upgrade;
-			} else {
-				newl->status = DB_LSTAT_HELD;
-				/*
+                newl->links.stqe_prev = -1;
+                if (newl->mode == DB_LOCK_WAIT)
+                    goto done;
+                goto upgrade;
+            } else {
+                newl->status = DB_LSTAT_HELD;
+                /*
 				 * SSI: this WRITE was granted AFTER WAITING on a
 				 * conflicting writer (promotion via __lock_promote).
 				 * The fresh-grant rw-conflict scan (lp == NULL, far
@@ -1932,76 +1821,75 @@ expired:		ret = __lock_put_internal(lt, newl,
 				 * through the normal path (no manual release here, which
 				 * is what mis-accounted nlocks before).
 				 */
-				if (safe_si && newl->mode == DB_LOCK_WRITE)
-					sapromote = 1;
-			}
-			break;
-		case DB_LSTAT_FREE:
-		case DB_LSTAT_HELD:
-		case DB_LSTAT_WAITING:
-		default:
-			__db_errx(env, DB_STR_A("2038",
-			    "Unexpected lock status: %d", "%d"),
-			    (int)newl->status);
-			ret = __env_panic(env, EINVAL);
-			goto err;
-		}
-	}
+                if (safe_si && newl->mode == DB_LOCK_WRITE)
+                    sapromote = 1;
+            }
+            break;
+        case DB_LSTAT_FREE:
+        case DB_LSTAT_HELD:
+        case DB_LSTAT_WAITING:
+        default:
+            __db_errx(env, DB_STR_A("2038", "Unexpected lock status: %d", "%d"), (int)newl->status);
+            ret = __env_panic(env, EINVAL);
+            goto err;
+        }
+    }
 
-out:	lock->off = R_OFFSET(&lt->reginfo, newl);
-	lock->gen = newl->gen;
-	lock->mode = newl->mode;
-	sh_locker->nlocks++;
-	if (IS_WRITELOCK(newl->mode)) {
-		sh_locker->nwrites++;
-		if (newl->mode == DB_LOCK_WWRITE)
-			F_SET(sh_locker, DB_LOCKER_DIRTY);
-	}
+out:
+    lock->off = R_OFFSET(&lt->reginfo, newl);
+    lock->gen = newl->gen;
+    lock->mode = newl->mode;
+    sh_locker->nlocks++;
+    if (IS_WRITELOCK(newl->mode)) {
+        sh_locker->nwrites++;
+        if (newl->mode == DB_LOCK_WWRITE)
+            F_SET(sh_locker, DB_LOCKER_DIRTY);
+    }
 
-	/*
+    /*
 	 * SSI: run the deferred rw-conflict scan for a WRITE granted after
 	 * WAITING (promotion).  The lock is now fully accounted and HELD; if the
 	 * scan makes us the pivot we return DB_SNAPSHOT_UNSAFE with the lock held
 	 * and let the caller abort the txn (which releases it the normal way).
 	 * The partition mutex is still held here.
 	 */
-	if (sapromote) {
-		int saret = __lock_si_wconflict(env, lt, sh_locker,
-		    sh_obj, sh_off, si_txn_lock, &rwconf);
-		if (saret != 0) {
-			OBJECT_UNLOCK(lt, region, ndx);
-			return (saret);
-		}
-	}
+    if (sapromote) {
+        int saret = __lock_si_wconflict(env, lt, sh_locker, sh_obj, sh_off, si_txn_lock, &rwconf);
+        if (saret != 0) {
+            OBJECT_UNLOCK(lt, region, ndx);
+            return (saret);
+        }
+    }
 
-	/*
+    /*
 	 * SSI: run the deferred reader-side rw-conflict scan for a freshly
 	 * granted SIREAD marker (see the GRANT case).  The marker is now fully
 	 * accounted and HELD; if it makes us the pivot we return
 	 * DB_SNAPSHOT_UNSAFE and let the caller abort.
 	 */
-	if (sareader) {
-		int saret = __lock_si_rconflict(env, sh_locker,
-		    sh_obj, sh_off, si_txn_lock);
-		if (saret != 0) {
-			OBJECT_UNLOCK(lt, region, ndx);
-			return (saret);
-		}
-	}
+    if (sareader) {
+        int saret = __lock_si_rconflict(env, sh_locker, sh_obj, sh_off, si_txn_lock);
+        if (saret != 0) {
+            OBJECT_UNLOCK(lt, region, ndx);
+            return (saret);
+        }
+    }
 
-	OBJECT_UNLOCK(lt, region, ndx);
-	return (0);
+    OBJECT_UNLOCK(lt, region, ndx);
+    return (0);
 
-err:	if (!LF_ISSET(DB_LOCK_UPGRADE | DB_LOCK_SWITCH))
-		LOCK_INIT(*lock);
+err:
+    if (!LF_ISSET(DB_LOCK_UPGRADE | DB_LOCK_SWITCH))
+        LOCK_INIT(*lock);
 
-done:	if (newl != NULL &&
-	     (t_ret = __lock_freelock(lt, newl, sh_locker,
-	     DB_LOCK_FREE | DB_LOCK_UNLINK)) != 0 && ret == 0)
-		ret = t_ret;
-	OBJECT_UNLOCK(lt, region, ndx);
+done:
+    if (newl != NULL &&
+        (t_ret = __lock_freelock(lt, newl, sh_locker, DB_LOCK_FREE | DB_LOCK_UNLINK)) != 0 &&
+        ret == 0)
+        ret = t_ret;
+    OBJECT_UNLOCK(lt, region, ndx);
 
-	return (ret);
+    return (ret);
 }
 
 /*
@@ -2010,24 +1898,22 @@ done:	if (newl != NULL &&
  *
  * PUBLIC: int  __lock_put_pp (DB_ENV *, DB_LOCK *);
  */
-int
-__lock_put_pp(dbenv, lock)
-	DB_ENV *dbenv;
-	DB_LOCK *lock;
+int __lock_put_pp(dbenv, lock)
+DB_ENV *dbenv;
+DB_LOCK *lock;
 {
-	DB_THREAD_INFO *ip;
-	ENV *env;
-	int ret;
+    DB_THREAD_INFO *ip;
+    ENV *env;
+    int ret;
 
-	env = dbenv->env;
+    env = dbenv->env;
 
-	ENV_REQUIRES_CONFIG(env,
-	    env->lk_handle, "DB_LOCK->lock_put", DB_INIT_LOCK);
+    ENV_REQUIRES_CONFIG(env, env->lk_handle, "DB_LOCK->lock_put", DB_INIT_LOCK);
 
-	ENV_ENTER(env, ip);
-	REPLICATION_WRAP(env, (__lock_put(env, lock)), 0, ret);
-	ENV_LEAVE(env, ip);
-	return (ret);
+    ENV_ENTER(env, ip);
+    REPLICATION_WRAP(env, (__lock_put(env, lock)), 0, ret);
+    ENV_LEAVE(env, ip);
+    return (ret);
 }
 
 /*
@@ -2036,75 +1922,71 @@ __lock_put_pp(dbenv, lock)
  * PUBLIC: int  __lock_put (ENV *, DB_LOCK *);
  *  Internal lock_put interface.
  */
-int
-__lock_put(env, lock)
-	ENV *env;
-	DB_LOCK *lock;
+int __lock_put(env, lock)
+ENV *env;
+DB_LOCK *lock;
 {
-	DB_LOCKTAB *lt;
-	int ret, run_dd;
+    DB_LOCKTAB *lt;
+    int ret, run_dd;
 
-	if (IS_RECOVERING(env))
-		return (0);
+    if (IS_RECOVERING(env))
+        return (0);
 
-	lt = env->lk_handle;
+    lt = env->lk_handle;
 
-	LOCK_SYSTEM_LOCK(lt, (DB_LOCKREGION *)lt->reginfo.primary);
-	ret = __lock_put_nolock(env, lock, &run_dd, 0);
-	LOCK_SYSTEM_UNLOCK(lt, (DB_LOCKREGION *)lt->reginfo.primary);
+    LOCK_SYSTEM_LOCK(lt, (DB_LOCKREGION *)lt->reginfo.primary);
+    ret = __lock_put_nolock(env, lock, &run_dd, 0);
+    LOCK_SYSTEM_UNLOCK(lt, (DB_LOCKREGION *)lt->reginfo.primary);
 
-	/*
+    /*
 	 * Only run the lock detector if put told us to AND we are running
 	 * in auto-detect mode.  If we are not running in auto-detect, then
 	 * a call to lock_detect here will 0 the need_dd bit, but will not
 	 * actually abort anything.
 	 */
-	if (ret == 0 && run_dd)
-		(void)__lock_detect(env,
-		    ((DB_LOCKREGION *)lt->reginfo.primary)->detect, NULL);
-	return (ret);
+    if (ret == 0 && run_dd)
+        (void)__lock_detect(env, ((DB_LOCKREGION *)lt->reginfo.primary)->detect, NULL);
+    return (ret);
 }
 
-static int
-__lock_put_nolock(env, lock, runp, flags)
-	ENV *env;
-	DB_LOCK *lock;
-	int *runp;
-	uint32_t flags;
+static int __lock_put_nolock(env, lock, runp, flags)
+ENV *env;
+DB_LOCK *lock;
+int *runp;
+uint32_t flags;
 {
-	struct __db_lock *lockp;
-	DB_LOCKREGION *region;
-	DB_LOCKTAB *lt;
-	int ret;
+    struct __db_lock *lockp;
+    DB_LOCKREGION *region;
+    DB_LOCKTAB *lt;
+    int ret;
 
-	/* Check if locks have been globally turned off. */
-	if (F_ISSET(env->dbenv, DB_ENV_NOLOCKING))
-		return (0);
+    /* Check if locks have been globally turned off. */
+    if (F_ISSET(env->dbenv, DB_ENV_NOLOCKING))
+        return (0);
 
-	lt = env->lk_handle;
-	region = lt->reginfo.primary;
+    lt = env->lk_handle;
+    region = lt->reginfo.primary;
 
-	lockp = R_ADDR(&lt->reginfo, lock->off);
-	DB_ASSERT(env, lock->gen == lockp->gen);
-	if (lock->gen != lockp->gen) {
-		__db_errx(env, __db_lock_invalid, "DB_LOCK->lock_put");
-		LOCK_INIT(*lock);
-		return (EINVAL);
-	}
+    lockp = R_ADDR(&lt->reginfo, lock->off);
+    DB_ASSERT(env, lock->gen == lockp->gen);
+    if (lock->gen != lockp->gen) {
+        __db_errx(env, __db_lock_invalid, "DB_LOCK->lock_put");
+        LOCK_INIT(*lock);
+        return (EINVAL);
+    }
 
-	OBJECT_LOCK_NDX(lt, region, lock->ndx);
-	ret = __lock_put_internal(lt,
-	    lockp, lock->ndx, flags | DB_LOCK_UNLINK | DB_LOCK_FREE);
-	OBJECT_UNLOCK(lt, region, lock->ndx);
+    OBJECT_LOCK_NDX(lt, region, lock->ndx);
+    ret = __lock_put_internal(lt, lockp, lock->ndx, flags | DB_LOCK_UNLINK | DB_LOCK_FREE);
+    OBJECT_UNLOCK(lt, region, lock->ndx);
 
-	LOCK_INIT(*lock);
+    LOCK_INIT(*lock);
 
-	*runp = 0;
-	if (ret == 0 && region->detect != DB_LOCK_NORUN &&
-	     (region->need_dd || timespecisset(&region->next_timeout)))
-		*runp = 1;
+    *runp = 0;
+    if (ret == 0 && region->detect != DB_LOCK_NORUN &&
+        (region->need_dd || timespecisset(&region->next_timeout)))
+        *runp = 1;
 
-	return (ret);
+    return (ret);
 }
 
 /*
@@ -2119,191 +2001,178 @@ __lock_put_nolock(env, lock, runp, flags)
  * PUBLIC: int __lock_downgrade __P((ENV *,
  * PUBLIC:     DB_LOCK *, db_lockmode_t, uint32_t));
  */
-int
-__lock_downgrade(env, lock, new_mode, flags)
-	ENV *env;
-	DB_LOCK *lock;
-	db_lockmode_t new_mode;
-	uint32_t flags;
+int __lock_downgrade(env, lock, new_mode, flags)
+ENV *env;
+DB_LOCK *lock;
+db_lockmode_t new_mode;
+uint32_t flags;
 {
-	struct __db_lock *lockp;
-	DB_LOCKER *sh_locker;
-	DB_LOCKOBJ *obj;
-	DB_LOCKREGION *region;
-	DB_LOCKTAB *lt;
-	int ret;
+    struct __db_lock *lockp;
+    DB_LOCKER *sh_locker;
+    DB_LOCKOBJ *obj;
+    DB_LOCKREGION *region;
+    DB_LOCKTAB *lt;
+    int ret;
 
-	ret = 0;
+    ret = 0;
 
-	/* Check if locks have been globally turned off. */
-	if (F_ISSET(env->dbenv, DB_ENV_NOLOCKING))
-		return (0);
+    /* Check if locks have been globally turned off. */
+    if (F_ISSET(env->dbenv, DB_ENV_NOLOCKING))
+        return (0);
 
-	lt = env->lk_handle;
-	region = lt->reginfo.primary;
+    lt = env->lk_handle;
+    region = lt->reginfo.primary;
 
-	LOCK_SYSTEM_LOCK(lt, region);
+    LOCK_SYSTEM_LOCK(lt, region);
 
-	lockp = R_ADDR(&lt->reginfo, lock->off);
-	if (lock->gen != lockp->gen) {
-		__db_errx(env, __db_lock_invalid, "lock_downgrade");
-		ret = EINVAL;
-		goto out;
-	}
+    lockp = R_ADDR(&lt->reginfo, lock->off);
+    if (lock->gen != lockp->gen) {
+        __db_errx(env, __db_lock_invalid, "lock_downgrade");
+        ret = EINVAL;
+        goto out;
+    }
 
-	sh_locker = R_ADDR(&lt->reginfo, lockp->holder);
+    sh_locker = R_ADDR(&lt->reginfo, lockp->holder);
 
-	if (IS_WRITELOCK(lockp->mode) && !IS_WRITELOCK(new_mode))
-		sh_locker->nwrites--;
+    if (IS_WRITELOCK(lockp->mode) && !IS_WRITELOCK(new_mode))
+        sh_locker->nwrites--;
 
-	lockp->mode = new_mode;
-	lock->mode = new_mode;
+    lockp->mode = new_mode;
+    lock->mode = new_mode;
 
-	/* Get the object associated with this lock. */
-	obj = SH_OFF_TO_PTR(lockp, lockp->obj, DB_LOCKOBJ);
-	OBJECT_LOCK_NDX(lt, region, obj->indx);
-	STAT(lt->obj_stat[obj->indx].st_ndowngrade++);
-	ret = __lock_promote(lt, obj, NULL, flags);
-	OBJECT_UNLOCK(lt, region, obj->indx);
+    /* Get the object associated with this lock. */
+    obj = SH_OFF_TO_PTR(lockp, lockp->obj, DB_LOCKOBJ);
+    OBJECT_LOCK_NDX(lt, region, obj->indx);
+    STAT(lt->obj_stat[obj->indx].st_ndowngrade++);
+    ret = __lock_promote(lt, obj, NULL, flags);
+    OBJECT_UNLOCK(lt, region, obj->indx);
 
-out:	LOCK_SYSTEM_UNLOCK(lt, region);
-	return (ret);
+out:
+    LOCK_SYSTEM_UNLOCK(lt, region);
+    return (ret);
 }
 
 /*
  * __lock_put_internal -- put a lock structure
  * We assume that we are called with the proper object locked.
  */
-static int
-__lock_put_internal(lt, lockp, obj_ndx, flags)
-	DB_LOCKTAB *lt;
-	struct __db_lock *lockp;
-	uint32_t obj_ndx, flags;
+static int __lock_put_internal(lt, lockp, obj_ndx, flags)
+DB_LOCKTAB *lt;
+struct __db_lock *lockp;
+uint32_t obj_ndx, flags;
 {
-	DB_LOCKOBJ *sh_obj;
-	DB_LOCKREGION *region;
-	ENV *env;
-	uint32_t part_id;
-	int ret, state_changed;
+    DB_LOCKOBJ *sh_obj;
+    DB_LOCKREGION *region;
+    ENV *env;
+    uint32_t part_id;
+    int ret, state_changed;
 
-	COMPQUIET(env, NULL);
-	env = lt->env;
-	region = lt->reginfo.primary;
-	ret = state_changed = 0;
+    COMPQUIET(env, NULL);
+    env = lt->env;
+    region = lt->reginfo.primary;
+    ret = state_changed = 0;
 
-	if (!OBJ_LINKS_VALID(lockp)) {
-		/*
+    if (!OBJ_LINKS_VALID(lockp)) {
+        /*
 		 * Someone removed this lock while we were doing a release
 		 * by locker id.  We are trying to free this lock, but it's
 		 * already been done; all we need to do is return it to the
 		 * free list.
 		 */
-		(void)__lock_freelock(lt, lockp, NULL, DB_LOCK_FREE);
-		return (0);
-	}
+        (void)__lock_freelock(lt, lockp, NULL, DB_LOCK_FREE);
+        return (0);
+    }
 
 #ifdef HAVE_STATISTICS
-	if (LF_ISSET(DB_LOCK_DOALL))
-		lt->obj_stat[obj_ndx].st_nreleases += lockp->refcount;
-	else
-		lt->obj_stat[obj_ndx].st_nreleases++;
+    if (LF_ISSET(DB_LOCK_DOALL))
+        lt->obj_stat[obj_ndx].st_nreleases += lockp->refcount;
+    else
+        lt->obj_stat[obj_ndx].st_nreleases++;
 #endif
 
-	if (!LF_ISSET(DB_LOCK_DOALL) && lockp->refcount > 1) {
-		lockp->refcount--;
-		PERFMON2(env, lock, put_reduce_count,
-		    &(SH_OFF_TO_PTR(lockp, lockp->obj, DB_LOCKOBJ))->lockobj,
-		    flags);
-		return (0);
-	}
+    if (!LF_ISSET(DB_LOCK_DOALL) && lockp->refcount > 1) {
+        lockp->refcount--;
+        PERFMON2(env, lock, put_reduce_count,
+                 &(SH_OFF_TO_PTR(lockp, lockp->obj, DB_LOCKOBJ))->lockobj, flags);
+        return (0);
+    }
 
-	/* Increment generation number. */
-	lockp->gen++;
+    /* Increment generation number. */
+    lockp->gen++;
 
-	/* Get the object associated with this lock. */
-	sh_obj = SH_OFF_TO_PTR(lockp, lockp->obj, DB_LOCKOBJ);
+    /* Get the object associated with this lock. */
+    sh_obj = SH_OFF_TO_PTR(lockp, lockp->obj, DB_LOCKOBJ);
 
-	PERFMON2(env, lock, put, &sh_obj->lockobj, flags);
-	/*
+    PERFMON2(env, lock, put, &sh_obj->lockobj, flags);
+    /*
 	 * Remove this lock from its holders/waitlist.  Set its status
 	 * to ABORTED.  It may get freed below, but if not then the
 	 * waiter has been aborted (it will panic if the lock is
 	 * free).
 	 */
-	if (lockp->status != DB_LSTAT_HELD &&
-	    lockp->status != DB_LSTAT_PENDING) {
-		DB_ASSERT(env, lockp !=
-		     SH_TAILQ_FIRST(&sh_obj->holders, __db_lock));
-		if ((ret = __lock_remove_waiter(
-		    lt, sh_obj, lockp, DB_LSTAT_ABORTED)) != 0)
-			return (ret);
-	} else {
-		DB_ASSERT(env, lockp !=
-		     SH_TAILQ_FIRST(&sh_obj->waiters, __db_lock));
-		/*
+    if (lockp->status != DB_LSTAT_HELD && lockp->status != DB_LSTAT_PENDING) {
+        DB_ASSERT(env, lockp != SH_TAILQ_FIRST(&sh_obj->holders, __db_lock));
+        if ((ret = __lock_remove_waiter(lt, sh_obj, lockp, DB_LSTAT_ABORTED)) != 0)
+            return (ret);
+    } else {
+        DB_ASSERT(env, lockp != SH_TAILQ_FIRST(&sh_obj->waiters, __db_lock));
+        /*
 		 * SSI SIREAD markers live on the object's sireaders list, not
 		 * the holders list.  Removing from the wrong list corrupts it
 		 * and leaves the freed marker linked in sireaders -- a
 		 * use-after-free for anyone walking it.  Remove from the list
 		 * the lock is actually on.
 		 */
-		if (lockp->mode == DB_LOCK_SIREAD)
-			SH_TAILQ_REMOVE(&sh_obj->sireaders,
-			    lockp, links, __db_lock);
-		else
-			SH_TAILQ_REMOVE(&sh_obj->holders,
-			    lockp, links, __db_lock);
-		lockp->links.stqe_prev = -1;
-	}
+        if (lockp->mode == DB_LOCK_SIREAD)
+            SH_TAILQ_REMOVE(&sh_obj->sireaders, lockp, links, __db_lock);
+        else
+            SH_TAILQ_REMOVE(&sh_obj->holders, lockp, links, __db_lock);
+        lockp->links.stqe_prev = -1;
+    }
 
-	if (LF_ISSET(DB_LOCK_NOPROMOTE))
-		state_changed = 0;
-	else if ((ret = __lock_promote(lt,
-		    sh_obj, &state_changed, flags)) != 0)
-			return (ret);
+    if (LF_ISSET(DB_LOCK_NOPROMOTE))
+        state_changed = 0;
+    else if ((ret = __lock_promote(lt, sh_obj, &state_changed, flags)) != 0)
+        return (ret);
 
-	/*
+    /*
 	 * Check if object should be reclaimed.  It must have no holders, no
 	 * waiters, AND no SSI SIREAD markers -- persisted markers live on the
 	 * sireaders list and still reference this object; freeing it out from
 	 * under them corrupts the list and crashes any concurrent walker
 	 * (a WRITE acquirer scanning sireaders, or the marker GC).
 	 */
-	if (SH_TAILQ_FIRST(&sh_obj->holders, __db_lock) == NULL &&
-	    SH_TAILQ_FIRST(&sh_obj->waiters, __db_lock) == NULL &&
-	    SH_TAILQ_FIRST(&sh_obj->sireaders, __db_lock) == NULL) {
-		part_id = LOCK_PART(region, obj_ndx);
-		SH_TAILQ_REMOVE(
-		    &lt->obj_tab[obj_ndx], sh_obj, links, __db_lockobj);
-		if (sh_obj->lockobj.size > sizeof(sh_obj->objdata)) {
-			if (region->part_t_size != 1)
-				LOCK_REGION_LOCK(env);
-			__env_alloc_free(&lt->reginfo,
-			    SH_DBT_PTR(&sh_obj->lockobj));
-			if (region->part_t_size != 1)
-				LOCK_REGION_UNLOCK(env);
-		}
-		SH_TAILQ_INSERT_HEAD(
-		    &FREE_OBJS(lt, part_id), sh_obj, links, __db_lockobj);
-		sh_obj->generation++;
-		STAT(lt->part_array[part_id].part_stat.st_nobjects--);
-		STAT(lt->obj_stat[obj_ndx].st_nobjects--);
-		state_changed = 1;
-	}
+    if (SH_TAILQ_FIRST(&sh_obj->holders, __db_lock) == NULL &&
+        SH_TAILQ_FIRST(&sh_obj->waiters, __db_lock) == NULL &&
+        SH_TAILQ_FIRST(&sh_obj->sireaders, __db_lock) == NULL) {
+        part_id = LOCK_PART(region, obj_ndx);
+        SH_TAILQ_REMOVE(&lt->obj_tab[obj_ndx], sh_obj, links, __db_lockobj);
+        if (sh_obj->lockobj.size > sizeof(sh_obj->objdata)) {
+            if (region->part_t_size != 1)
+                LOCK_REGION_LOCK(env);
+            __env_alloc_free(&lt->reginfo, SH_DBT_PTR(&sh_obj->lockobj));
+            if (region->part_t_size != 1)
+                LOCK_REGION_UNLOCK(env);
+        }
+        SH_TAILQ_INSERT_HEAD(&FREE_OBJS(lt, part_id), sh_obj, links, __db_lockobj);
+        sh_obj->generation++;
+        STAT(lt->part_array[part_id].part_stat.st_nobjects--);
+        STAT(lt->obj_stat[obj_ndx].st_nobjects--);
+        state_changed = 1;
+    }
 
-	/* Free lock. */
-	if (LF_ISSET(DB_LOCK_UNLINK | DB_LOCK_FREE))
-		ret = __lock_freelock(lt, lockp,
-		     R_ADDR(&lt->reginfo, lockp->holder), flags);
+    /* Free lock. */
+    if (LF_ISSET(DB_LOCK_UNLINK | DB_LOCK_FREE))
+        ret = __lock_freelock(lt, lockp, R_ADDR(&lt->reginfo, lockp->holder), flags);
 
-	/*
+    /*
 	 * If we did not promote anyone; we need to run the deadlock
 	 * detector again.
 	 */
-	if (state_changed == 0)
-		region->need_dd = 1;
+    if (state_changed == 0)
+        region->need_dd = 1;
 
-	return (ret);
+    return (ret);
 }
 
 /*
@@ -2312,32 +2181,31 @@ __lock_put_internal(lt, lockp, obj_ndx, flags)
  * We must hold the object lock.
  *
  */
-static int
-__lock_freelock(lt, lockp, sh_locker, flags)
-	DB_LOCKTAB *lt;
-	struct __db_lock *lockp;
-	DB_LOCKER *sh_locker;
-	uint32_t flags;
+static int __lock_freelock(lt, lockp, sh_locker, flags)
+DB_LOCKTAB *lt;
+struct __db_lock *lockp;
+DB_LOCKER *sh_locker;
+uint32_t flags;
 {
-	DB_LOCKREGION *region;
-	ENV *env;
-	uint32_t part_id;
-	int ret;
+    DB_LOCKREGION *region;
+    ENV *env;
+    uint32_t part_id;
+    int ret;
 
-	env = lt->env;
-	region = lt->reginfo.primary;
+    env = lt->env;
+    region = lt->reginfo.primary;
 
-	if (LF_ISSET(DB_LOCK_UNLINK)) {
-		SH_LIST_REMOVE(lockp, locker_links, __db_lock);
-		if (lockp->status == DB_LSTAT_HELD) {
-			sh_locker->nlocks--;
-			if (IS_WRITELOCK(lockp->mode))
-				sh_locker->nwrites--;
-		}
-	}
+    if (LF_ISSET(DB_LOCK_UNLINK)) {
+        SH_LIST_REMOVE(lockp, locker_links, __db_lock);
+        if (lockp->status == DB_LSTAT_HELD) {
+            sh_locker->nlocks--;
+            if (IS_WRITELOCK(lockp->mode))
+                sh_locker->nwrites--;
+        }
+    }
 
-	if (LF_ISSET(DB_LOCK_FREE)) {
-		/*
+    if (LF_ISSET(DB_LOCK_FREE)) {
+        /*
 		 * Re-arm the holder locker's blocking mutex, which this lock
 		 * ALIASES.  It must be left LOCKED exactly once, by us.
 		 *
@@ -2410,27 +2278,24 @@ __lock_freelock(lt, lockp, sh_locker, flags)
 		 * A/B can be run on ONE binary with only a runtime switch varying,
 		 * following the DB_NO_OPTREAD (bt_search.c) precedent.
 		 */
-		part_id = LOCK_PART(region, lockp->indx);
-		if (lockp->mtx_lock != MUTEX_INVALID &&
-		     lockp->status != DB_LSTAT_HELD &&
-		     lockp->status != DB_LSTAT_EXPIRED) {
-			if (__lock_refresh_lock_mutex()) {
-				if ((ret = __mutex_refresh(env,
-				    lockp->mtx_lock)) != 0)
-					return (ret);
-				MUTEX_LOCK(env, lockp->mtx_lock);
-			} else if (!MUTEX_IS_OWNED(env, lockp->mtx_lock))
-				MUTEX_LOCK(env, lockp->mtx_lock);
-		}
+        part_id = LOCK_PART(region, lockp->indx);
+        if (lockp->mtx_lock != MUTEX_INVALID && lockp->status != DB_LSTAT_HELD &&
+            lockp->status != DB_LSTAT_EXPIRED) {
+            if (__lock_refresh_lock_mutex()) {
+                if ((ret = __mutex_refresh(env, lockp->mtx_lock)) != 0)
+                    return (ret);
+                MUTEX_LOCK(env, lockp->mtx_lock);
+            } else if (!MUTEX_IS_OWNED(env, lockp->mtx_lock))
+                MUTEX_LOCK(env, lockp->mtx_lock);
+        }
 
-		lockp->status = DB_LSTAT_FREE;
-		SH_TAILQ_INSERT_HEAD(&FREE_LOCKS(lt, part_id),
-		     lockp, links, __db_lock);
-		STAT(lt->part_array[part_id].part_stat.st_nlocks--);
-		STAT(lt->obj_stat[lockp->indx].st_nlocks--);
-	}
+        lockp->status = DB_LSTAT_FREE;
+        SH_TAILQ_INSERT_HEAD(&FREE_LOCKS(lt, part_id), lockp, links, __db_lock);
+        STAT(lt->part_array[part_id].part_stat.st_nlocks--);
+        STAT(lt->obj_stat[lockp->indx].st_nlocks--);
+    }
 
-	return (0);
+    return (0);
 }
 
 #undef FREE_LIST_HEAD
@@ -2444,24 +2309,22 @@ __lock_freelock(lt, lockp, sh_locker, flags)
  *	We assume we have the partition locked on entry and leave
  * with the same partition locked on exit.
  */
-static int
-__lock_allocobj(lt, part_id)
-	DB_LOCKTAB *lt;
-	uint32_t part_id;
+static int __lock_allocobj(lt, part_id)
+DB_LOCKTAB *lt;
+uint32_t part_id;
 {
-#define	FREE_LIST_HEAD	free_objs
-#define	STRUCT_NAME	__db_lockobj
-#define	CURRENT_COUNT	st_objects
-#define	MAX_COUNT	st_maxobjects
-#define	STEAL_NAME	st_objectsteals
-#define	STEAL_EVENT	object_steal
+#define FREE_LIST_HEAD free_objs
+#define STRUCT_NAME __db_lockobj
+#define CURRENT_COUNT st_objects
+#define MAX_COUNT st_maxobjects
+#define STEAL_NAME st_objectsteals
+#define STEAL_EVENT object_steal
 
 #ifdef DEBUG
-	__db_loadme();
+    __db_loadme();
 #endif
 
 #include "lock_alloc.incl"
-
 }
 
 /*
@@ -2472,111 +2335,105 @@ __lock_allocobj(lt, part_id)
  *
  * This must be called with the object bucket locked.
  */
-static int
-__lock_getobj(lt, obj, ndx, create, retp)
-	DB_LOCKTAB *lt;
-	const DBT *obj;
-	uint32_t ndx;
-	int create;
-	DB_LOCKOBJ **retp;
+static int __lock_getobj(lt, obj, ndx, create, retp)
+DB_LOCKTAB *lt;
+const DBT *obj;
+uint32_t ndx;
+int create;
+DB_LOCKOBJ **retp;
 {
-	DB_LOCKOBJ *sh_obj;
-	DB_LOCKREGION *region;
-	ENV *env;
-	int ret;
-	void *p;
-	uint32_t len, part_id;
+    DB_LOCKOBJ *sh_obj;
+    DB_LOCKREGION *region;
+    ENV *env;
+    int ret;
+    void *p;
+    uint32_t len, part_id;
 
-	env = lt->env;
-	region = lt->reginfo.primary;
-	len = 0;
+    env = lt->env;
+    region = lt->reginfo.primary;
+    len = 0;
 
-	/* Look up the object in the hash table. */
-retry:	SH_TAILQ_FOREACH(sh_obj, &lt->obj_tab[ndx], links, __db_lockobj) {
-		len++;
-		if (obj->size == sh_obj->lockobj.size &&
-		    memcmp(obj->data,
-		    SH_DBT_PTR(&sh_obj->lockobj), obj->size) == 0)
-			break;
-	}
+    /* Look up the object in the hash table. */
+retry:
+    SH_TAILQ_FOREACH(sh_obj, &lt->obj_tab[ndx], links, __db_lockobj)
+    {
+        len++;
+        if (obj->size == sh_obj->lockobj.size &&
+            memcmp(obj->data, SH_DBT_PTR(&sh_obj->lockobj), obj->size) == 0)
+            break;
+    }
 
-	/*
+    /*
 	 * If we found the object, then we can just return it.  If
 	 * we didn't find the object, then we need to create it.
 	 */
-	if (sh_obj == NULL && create) {
-		/* Create new object and then insert it into hash table. */
-		part_id = LOCK_PART(region, ndx);
-		if ((sh_obj = SH_TAILQ_FIRST(&FREE_OBJS(
-		    lt, part_id), __db_lockobj)) == NULL) {
-			if ((ret = __lock_allocobj(lt, part_id)) == 0)
-				goto retry;
-			goto err;
-		}
+    if (sh_obj == NULL && create) {
+        /* Create new object and then insert it into hash table. */
+        part_id = LOCK_PART(region, ndx);
+        if ((sh_obj = SH_TAILQ_FIRST(&FREE_OBJS(lt, part_id), __db_lockobj)) == NULL) {
+            if ((ret = __lock_allocobj(lt, part_id)) == 0)
+                goto retry;
+            goto err;
+        }
 
-		/*
+        /*
 		 * If we can fit this object in the structure, do so instead
 		 * of alloc-ing space for it.
 		 */
-		if (obj->size <= sizeof(sh_obj->objdata))
-			p = sh_obj->objdata;
-		else {
-			/*
+        if (obj->size <= sizeof(sh_obj->objdata))
+            p = sh_obj->objdata;
+        else {
+            /*
 			 * If we have only one partition, the region is locked.
 			 */
-			if (region->part_t_size != 1)
-				LOCK_REGION_LOCK(env);
-			ret = __env_alloc(&lt->reginfo, obj->size, &p);
-			if (region->part_t_size != 1)
-				LOCK_REGION_UNLOCK(env);
-			if (ret != 0) {
-				__db_errx(env,
-				    "No space for lock object storage");
-				goto err;
-			}
-		}
+            if (region->part_t_size != 1)
+                LOCK_REGION_LOCK(env);
+            ret = __env_alloc(&lt->reginfo, obj->size, &p);
+            if (region->part_t_size != 1)
+                LOCK_REGION_UNLOCK(env);
+            if (ret != 0) {
+                __db_errx(env, "No space for lock object storage");
+                goto err;
+            }
+        }
 
-		memcpy(p, obj->data, obj->size);
+        memcpy(p, obj->data, obj->size);
 
-		SH_TAILQ_REMOVE(&FREE_OBJS(
-		    lt, part_id), sh_obj, links, __db_lockobj);
+        SH_TAILQ_REMOVE(&FREE_OBJS(lt, part_id), sh_obj, links, __db_lockobj);
 #ifdef HAVE_STATISTICS
-		/*
+        /*
 		 * Keep track of both the max number of objects allocated
 		 * per partition and the max number of objects used by
 		 * this bucket.
 		 */
-		len++;
-		if (++lt->obj_stat[ndx].st_nobjects >
-		    lt->obj_stat[ndx].st_maxnobjects)
-			lt->obj_stat[ndx].st_maxnobjects =
-			    lt->obj_stat[ndx].st_nobjects;
-		if (++lt->part_array[part_id].part_stat.st_nobjects >
-		    lt->part_array[part_id].part_stat.st_maxnobjects)
-			lt->part_array[part_id].part_stat.st_maxnobjects =
-			    lt->part_array[part_id].part_stat.st_nobjects;
+        len++;
+        if (++lt->obj_stat[ndx].st_nobjects > lt->obj_stat[ndx].st_maxnobjects)
+            lt->obj_stat[ndx].st_maxnobjects = lt->obj_stat[ndx].st_nobjects;
+        if (++lt->part_array[part_id].part_stat.st_nobjects >
+            lt->part_array[part_id].part_stat.st_maxnobjects)
+            lt->part_array[part_id].part_stat.st_maxnobjects =
+                lt->part_array[part_id].part_stat.st_nobjects;
 #endif
 
-		sh_obj->indx = ndx;
-		SH_TAILQ_INIT(&sh_obj->waiters);
-		SH_TAILQ_INIT(&sh_obj->holders);
-		SH_TAILQ_INIT(&sh_obj->sireaders);	/* SSI snapshot readers. */
-		sh_obj->lockobj.size = obj->size;
-		sh_obj->lockobj.off =
-		    (roff_t)SH_PTR_TO_OFF(&sh_obj->lockobj, p);
-		SH_TAILQ_INSERT_HEAD(
-		    &lt->obj_tab[ndx], sh_obj, links, __db_lockobj);
-	}
+        sh_obj->indx = ndx;
+        SH_TAILQ_INIT(&sh_obj->waiters);
+        SH_TAILQ_INIT(&sh_obj->holders);
+        SH_TAILQ_INIT(&sh_obj->sireaders); /* SSI snapshot readers. */
+        sh_obj->lockobj.size = obj->size;
+        sh_obj->lockobj.off = (roff_t)SH_PTR_TO_OFF(&sh_obj->lockobj, p);
+        SH_TAILQ_INSERT_HEAD(&lt->obj_tab[ndx], sh_obj, links, __db_lockobj);
+    }
 
 #ifdef HAVE_STATISTICS
-	if (len > lt->obj_stat[ndx].st_hash_len)
-		lt->obj_stat[ndx].st_hash_len = len;
+    if (len > lt->obj_stat[ndx].st_hash_len)
+        lt->obj_stat[ndx].st_hash_len = len;
 #endif
 
-	*retp = sh_obj;
-	return (0);
+    *retp = sh_obj;
+    return (0);
 
-err:	return (ret);
+err:
+    return (ret);
 }
 
 /*
@@ -2591,30 +2448,28 @@ err:	return (ret);
  * This is used to determine if we should grant locks that appear to conflict,
  * but don't because the lock is already held by a compatible locker.
  */
-static int
-__lock_same_family(lt, sh_locker1, sh_locker2)
-	DB_LOCKTAB *lt;
-	DB_LOCKER *sh_locker1;
-	DB_LOCKER *sh_locker2;
+static int __lock_same_family(lt, sh_locker1, sh_locker2)
+DB_LOCKTAB *lt;
+DB_LOCKER *sh_locker1;
+DB_LOCKER *sh_locker2;
 {
-	while (sh_locker2->parent_locker != INVALID_ROFF) {
-		sh_locker2 = R_ADDR(&lt->reginfo, sh_locker2->parent_locker);
-		if (sh_locker2 == sh_locker1)
-			return (1);
-	}
+    while (sh_locker2->parent_locker != INVALID_ROFF) {
+        sh_locker2 = R_ADDR(&lt->reginfo, sh_locker2->parent_locker);
+        if (sh_locker2 == sh_locker1)
+            return (1);
+    }
 
-	if (!F_ISSET(sh_locker2, DB_LOCKER_FAMILY_LOCKER))
-		return (0);
+    if (!F_ISSET(sh_locker2, DB_LOCKER_FAMILY_LOCKER))
+        return (0);
 
-	/*
+    /*
 	 * If checking for a family locker situation, compare the last ancestor
 	 * of each locker.
 	 */
-	while (sh_locker1->parent_locker != INVALID_ROFF)
-		sh_locker1 =
-		    R_ADDR(&lt->reginfo, sh_locker1->parent_locker);
+    while (sh_locker1->parent_locker != INVALID_ROFF)
+        sh_locker1 = R_ADDR(&lt->reginfo, sh_locker1->parent_locker);
 
-	return (sh_locker1 == sh_locker2);
+    return (sh_locker1 == sh_locker2);
 }
 
 /*
@@ -2625,50 +2480,48 @@ __lock_same_family(lt, sh_locker1, sh_locker2)
  * PUBLIC: int __lock_locker_same_family
  * PUBLIC:     (ENV *, DB_LOCKER *, DB_LOCKER *, int *);
  */
-int
-__lock_locker_same_family(env, locker1, locker2, retp)
-	ENV *env;
-	DB_LOCKER *locker1;
-	DB_LOCKER *locker2;
-	int *retp;
+int __lock_locker_same_family(env, locker1, locker2, retp)
+ENV *env;
+DB_LOCKER *locker1;
+DB_LOCKER *locker2;
+int *retp;
 {
-	DB_LOCKTAB *lt;
+    DB_LOCKTAB *lt;
 
-	lt = env->lk_handle;
+    lt = env->lk_handle;
 
-	/*
+    /*
 	 * The locker may not exist for this transaction, if not then it has
 	 * no parents.
 	 */
-	if (locker1 == NULL)
-		*retp = 0;
-	else
-		*retp = __lock_same_family(lt, locker1, locker2);
-	return (0);
+    if (locker1 == NULL)
+        *retp = 0;
+    else
+        *retp = __lock_same_family(lt, locker1, locker2);
+    return (0);
 }
 
 /*
  * __lock_inherit_locks --
  *	Called on child commit to merge child's locks with parent's.
  */
-static int
-__lock_inherit_locks(lt, sh_locker, flags)
-	DB_LOCKTAB *lt;
-	DB_LOCKER *sh_locker;
-	uint32_t flags;
+static int __lock_inherit_locks(lt, sh_locker, flags)
+DB_LOCKTAB *lt;
+DB_LOCKER *sh_locker;
+uint32_t flags;
 {
-	DB_LOCKER *sh_parent;
-	DB_LOCKOBJ *obj;
-	DB_LOCKREGION *region;
-	ENV *env;
-	int ret;
-	struct __db_lock *hlp, *lp;
-	roff_t poff;
+    DB_LOCKER *sh_parent;
+    DB_LOCKOBJ *obj;
+    DB_LOCKREGION *region;
+    ENV *env;
+    int ret;
+    struct __db_lock *hlp, *lp;
+    roff_t poff;
 
-	env = lt->env;
-	region = lt->reginfo.primary;
+    env = lt->env;
+    region = lt->reginfo.primary;
 
-	/*
+    /*
 	 * Get the committing locker and mark it as deleted.
 	 * This allows us to traverse the locker links without
 	 * worrying that someone else is deleting locks out
@@ -2676,72 +2529,70 @@ __lock_inherit_locks(lt, sh_locker, flags)
 	 * exist, that just means that the child holds no
 	 * locks, so inheritance is easy!
 	 */
-	if (sh_locker == NULL) {
-		__db_errx(env, __db_locker_invalid);
-		return (EINVAL);
-	}
+    if (sh_locker == NULL) {
+        __db_errx(env, __db_locker_invalid);
+        return (EINVAL);
+    }
 
-	/* Make sure we are a child transaction. */
-	if (sh_locker->parent_locker == INVALID_ROFF) {
-		__db_errx(env, DB_STR("2039", "Not a child transaction"));
-		return (EINVAL);
-	}
-	sh_parent = R_ADDR(&lt->reginfo, sh_locker->parent_locker);
+    /* Make sure we are a child transaction. */
+    if (sh_locker->parent_locker == INVALID_ROFF) {
+        __db_errx(env, DB_STR("2039", "Not a child transaction"));
+        return (EINVAL);
+    }
+    sh_parent = R_ADDR(&lt->reginfo, sh_locker->parent_locker);
 
-	/*
+    /*
 	 * In order to make it possible for a parent to have
 	 * many, many children who lock the same objects, and
 	 * not require an inordinate number of locks, we try
 	 * to merge the child's locks with its parent's.
 	 */
-	poff = R_OFFSET(&lt->reginfo, sh_parent);
-	for (lp = SH_LIST_FIRST(&sh_locker->heldby, __db_lock);
-	    lp != NULL;
-	    lp = SH_LIST_FIRST(&sh_locker->heldby, __db_lock)) {
-		/*
+    poff = R_OFFSET(&lt->reginfo, sh_parent);
+    for (lp = SH_LIST_FIRST(&sh_locker->heldby, __db_lock); lp != NULL;
+         lp = SH_LIST_FIRST(&sh_locker->heldby, __db_lock)) {
+        /*
 		 * See if the parent already has a lock. It is safe to look at
 		 * lp before locking it because any threads sharing this locker
 		 * must not be in the API with the same time.
 		 */
-		obj = SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ);
-		OBJECT_LOCK_NDX(lt, region, obj->indx);
-		SH_LIST_REMOVE(lp, locker_links, __db_lock);
+        obj = SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ);
+        OBJECT_LOCK_NDX(lt, region, obj->indx);
+        SH_LIST_REMOVE(lp, locker_links, __db_lock);
 
-		SH_TAILQ_FOREACH(hlp, &obj->holders, links, __db_lock)
-			if (hlp->holder == poff && lp->mode == hlp->mode)
-				break;
+        SH_TAILQ_FOREACH(hlp, &obj->holders, links, __db_lock)
+        if (hlp->holder == poff && lp->mode == hlp->mode)
+            break;
 
-		if (hlp != NULL) {
-			/* Parent already holds lock. */
-			hlp->refcount += lp->refcount;
+        if (hlp != NULL) {
+            /* Parent already holds lock. */
+            hlp->refcount += lp->refcount;
 
-			/* Remove lock from object list and free it. */
-			DB_ASSERT(env, lp->status == DB_LSTAT_HELD);
-			SH_TAILQ_REMOVE(&obj->holders, lp, links, __db_lock);
-			(void)__lock_freelock(lt, lp, sh_locker, DB_LOCK_FREE);
-		} else {
-			/* Just move lock to parent chains. */
-			SH_LIST_INSERT_HEAD(&sh_parent->heldby,
-			    lp, locker_links, __db_lock);
-			lp->holder = poff;
-			sh_parent->nlocks++;
-			if (IS_WRITELOCK(lp->mode))
-				sh_parent->nwrites++;
-		}
+            /* Remove lock from object list and free it. */
+            DB_ASSERT(env, lp->status == DB_LSTAT_HELD);
+            SH_TAILQ_REMOVE(&obj->holders, lp, links, __db_lock);
+            (void)__lock_freelock(lt, lp, sh_locker, DB_LOCK_FREE);
+        } else {
+            /* Just move lock to parent chains. */
+            SH_LIST_INSERT_HEAD(&sh_parent->heldby, lp, locker_links, __db_lock);
+            lp->holder = poff;
+            sh_parent->nlocks++;
+            if (IS_WRITELOCK(lp->mode))
+                sh_parent->nwrites++;
+        }
 
-		/*
+        /*
 		 * We may need to promote regardless of whether we simply
 		 * moved the lock to the parent or changed the parent's
 		 * reference count, because there might be a sibling waiting,
 		 * who will now be allowed to make forward progress.
 		 */
-		ret = __lock_promote(lt, obj, NULL, flags);
-		OBJECT_UNLOCK(lt, region, obj->indx);
-		if (ret != 0)
-			return (ret);
-	}
+        ret = __lock_promote(lt, obj, NULL, flags);
+        OBJECT_UNLOCK(lt, region, obj->indx);
+        if (ret != 0)
+            return (ret);
+    }
 
-	return (0);
+    return (0);
 }
 /*
  * __lock_wakeup --
@@ -2750,31 +2601,29 @@ __lock_inherit_locks(lt, sh_locker, flags)
  *
  * PUBLIC: int __lock_wakeup (ENV *, const DBT *);
  */
-int
-__lock_wakeup(env, obj)
-	ENV *env;
-	const DBT *obj;
+int __lock_wakeup(env, obj)
+ENV *env;
+const DBT *obj;
 {
-	DB_LOCKOBJ *sh_obj;
-	DB_LOCKREGION *region;
-	DB_LOCKTAB *lt;
-	uint32_t ndx;
-	int ret;
+    DB_LOCKOBJ *sh_obj;
+    DB_LOCKREGION *region;
+    DB_LOCKTAB *lt;
+    uint32_t ndx;
+    int ret;
 
-	/* Check if locks have been globally turned off. */
-	if (F_ISSET(env->dbenv, DB_ENV_NOLOCKING))
-		return (0);
+    /* Check if locks have been globally turned off. */
+    if (F_ISSET(env->dbenv, DB_ENV_NOLOCKING))
+        return (0);
 
-	lt = env->lk_handle;
-	region = lt->reginfo.primary;
+    lt = env->lk_handle;
+    region = lt->reginfo.primary;
 
-	OBJECT_LOCK(lt, region, obj, ndx);
-	if ((ret = __lock_getobj(lt, obj, ndx, 0, &sh_obj)) == 0 &&
-	    sh_obj != NULL)
-		ret = __lock_promote(lt, sh_obj, NULL, DB_LOCK_ONEWAITER);
+    OBJECT_LOCK(lt, region, obj, ndx);
+    if ((ret = __lock_getobj(lt, obj, ndx, 0, &sh_obj)) == 0 && sh_obj != NULL)
+        ret = __lock_promote(lt, sh_obj, NULL, DB_LOCK_ONEWAITER);
 
-	OBJECT_UNLOCK(lt, region, ndx);
-	return (ret);
+    OBJECT_UNLOCK(lt, region, ndx);
+    return (ret);
 }
 
 /*
@@ -2786,21 +2635,20 @@ __lock_wakeup(env, obj)
  * PUBLIC: int __lock_promote
  * PUBLIC:    (DB_LOCKTAB *, DB_LOCKOBJ *, int *, uint32_t);
  */
-int
-__lock_promote(lt, obj, state_changedp, flags)
-	DB_LOCKTAB *lt;
-	DB_LOCKOBJ *obj;
-	int *state_changedp;
-	uint32_t flags;
+int __lock_promote(lt, obj, state_changedp, flags)
+DB_LOCKTAB *lt;
+DB_LOCKOBJ *obj;
+int *state_changedp;
+uint32_t flags;
 {
-	struct __db_lock *lp_w, *lp_h, *next_waiter;
-	DB_LOCKREGION *region;
-	int had_waiters, state_changed;
+    struct __db_lock *lp_w, *lp_h, *next_waiter;
+    DB_LOCKREGION *region;
+    int had_waiters, state_changed;
 
-	region = lt->reginfo.primary;
-	had_waiters = 0;
+    region = lt->reginfo.primary;
+    had_waiters = 0;
 
-	/*
+    /*
 	 * We need to do lock promotion.  We also need to determine if we're
 	 * going to need to run the deadlock detector again.  If we release
 	 * locks, and there are waiters, but no one gets promoted, then we
@@ -2813,60 +2661,57 @@ __lock_promote(lt, obj, state_changedp, flags)
 	 * information to the caller.
 	 */
 
-	for (lp_w = SH_TAILQ_FIRST(&obj->waiters, __db_lock),
-	    state_changed = lp_w == NULL;
-	    lp_w != NULL;
-	    lp_w = next_waiter) {
-		had_waiters = 1;
-		next_waiter = SH_TAILQ_NEXT(lp_w, links, __db_lock);
+    for (lp_w = SH_TAILQ_FIRST(&obj->waiters, __db_lock), state_changed = lp_w == NULL;
+         lp_w != NULL; lp_w = next_waiter) {
+        had_waiters = 1;
+        next_waiter = SH_TAILQ_NEXT(lp_w, links, __db_lock);
 
-		/* Waiter may have aborted or expired. */
-		if (lp_w->status != DB_LSTAT_WAITING)
-			continue;
+        /* Waiter may have aborted or expired. */
+        if (lp_w->status != DB_LSTAT_WAITING)
+            continue;
 
-		SH_TAILQ_FOREACH(lp_h, &obj->holders, links, __db_lock) {
-			if (lp_h->holder != lp_w->holder &&
-			    CONFLICTS(lt, region, lp_h->mode, lp_w->mode)) {
-				if (!__lock_same_family(lt,
-				     R_ADDR(&lt->reginfo, lp_h->holder),
-				     R_ADDR(&lt->reginfo, lp_w->holder)))
-					break;
-			}
-		}
-		if (lp_h != NULL)	/* Found a conflict. */
-			break;
+        SH_TAILQ_FOREACH(lp_h, &obj->holders, links, __db_lock)
+        {
+            if (lp_h->holder != lp_w->holder && CONFLICTS(lt, region, lp_h->mode, lp_w->mode)) {
+                if (!__lock_same_family(lt, R_ADDR(&lt->reginfo, lp_h->holder),
+                                        R_ADDR(&lt->reginfo, lp_w->holder)))
+                    break;
+            }
+        }
+        if (lp_h != NULL) /* Found a conflict. */
+            break;
 
-		/* No conflict, promote the waiting lock. */
-		SH_TAILQ_REMOVE(&obj->waiters, lp_w, links, __db_lock);
-		lp_w->status = DB_LSTAT_PENDING;
-		SH_TAILQ_INSERT_TAIL(&obj->holders, lp_w, links);
+        /* No conflict, promote the waiting lock. */
+        SH_TAILQ_REMOVE(&obj->waiters, lp_w, links, __db_lock);
+        lp_w->status = DB_LSTAT_PENDING;
+        SH_TAILQ_INSERT_TAIL(&obj->holders, lp_w, links);
 
-		/* Wake up waiter. */
-		MUTEX_UNLOCK(lt->env, lp_w->mtx_lock);
-		state_changed = 1;
-		if (LF_ISSET(DB_LOCK_ONEWAITER))
-			break;
-	}
+        /* Wake up waiter. */
+        MUTEX_UNLOCK(lt->env, lp_w->mtx_lock);
+        state_changed = 1;
+        if (LF_ISSET(DB_LOCK_ONEWAITER))
+            break;
+    }
 
-	/*
+    /*
 	 * If this object had waiters and doesn't any more, then we need
 	 * to remove it from the dd_obj list.
 	 */
-	if (had_waiters && SH_TAILQ_FIRST(&obj->waiters, __db_lock) == NULL) {
-		LOCK_DD(lt->env, region);
-		/*
+    if (had_waiters && SH_TAILQ_FIRST(&obj->waiters, __db_lock) == NULL) {
+        LOCK_DD(lt->env, region);
+        /*
 		 * Bump the generation when removing an object from the
 		 * queue so that the deadlock detector will retry.
 		 */
-		obj->generation++;
-		SH_TAILQ_REMOVE(&region->dd_objs, obj, dd_links, __db_lockobj);
-		UNLOCK_DD(lt->env, region);
-	}
+        obj->generation++;
+        SH_TAILQ_REMOVE(&region->dd_objs, obj, dd_links, __db_lockobj);
+        UNLOCK_DD(lt->env, region);
+    }
 
-	if (state_changedp != NULL)
-		*state_changedp = state_changed;
+    if (state_changedp != NULL)
+        *state_changedp = state_changed;
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -2879,39 +2724,36 @@ __lock_promote(lt, obj, state_changedp, flags)
  *
  * This must be called with the Object bucket locked.
  */
-static int
-__lock_remove_waiter(lt, sh_obj, lockp, status)
-	DB_LOCKTAB *lt;
-	DB_LOCKOBJ *sh_obj;
-	struct __db_lock *lockp;
-	db_status_t status;
+static int __lock_remove_waiter(lt, sh_obj, lockp, status)
+DB_LOCKTAB *lt;
+DB_LOCKOBJ *sh_obj;
+struct __db_lock *lockp;
+db_status_t status;
 {
-	DB_LOCKREGION *region;
-	int do_wakeup;
+    DB_LOCKREGION *region;
+    int do_wakeup;
 
-	region = lt->reginfo.primary;
+    region = lt->reginfo.primary;
 
-	do_wakeup = lockp->status == DB_LSTAT_WAITING;
+    do_wakeup = lockp->status == DB_LSTAT_WAITING;
 
-	SH_TAILQ_REMOVE(&sh_obj->waiters, lockp, links, __db_lock);
-	lockp->links.stqe_prev = -1;
-	lockp->status = status;
-	if (SH_TAILQ_FIRST(&sh_obj->waiters, __db_lock) == NULL) {
-		LOCK_DD(lt->env, region);
-		sh_obj->generation++;
-		SH_TAILQ_REMOVE(
-		    &region->dd_objs,
-		    sh_obj, dd_links, __db_lockobj);
-		UNLOCK_DD(lt->env, region);
-	}
+    SH_TAILQ_REMOVE(&sh_obj->waiters, lockp, links, __db_lock);
+    lockp->links.stqe_prev = -1;
+    lockp->status = status;
+    if (SH_TAILQ_FIRST(&sh_obj->waiters, __db_lock) == NULL) {
+        LOCK_DD(lt->env, region);
+        sh_obj->generation++;
+        SH_TAILQ_REMOVE(&region->dd_objs, sh_obj, dd_links, __db_lockobj);
+        UNLOCK_DD(lt->env, region);
+    }
 
-	/*
+    /*
 	 * Wake whoever is waiting on this lock.
 	 */
-	if (do_wakeup)
-		MUTEX_UNLOCK(lt->env, lockp->mtx_lock);
+    if (do_wakeup)
+        MUTEX_UNLOCK(lt->env, lockp->mtx_lock);
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -2921,41 +2763,39 @@ __lock_remove_waiter(lt, sh_obj, lockp, status)
  * a transactional locker id to a long-lived locker id.  This should be
  * called with the region mutex held.
  */
-static int
-__lock_trade(env, lock, new_locker)
-	ENV *env;
-	DB_LOCK *lock;
-	DB_LOCKER *new_locker;
+static int __lock_trade(env, lock, new_locker)
+ENV *env;
+DB_LOCK *lock;
+DB_LOCKER *new_locker;
 {
-	struct __db_lock *lp;
-	DB_LOCKTAB *lt;
-	int ret;
+    struct __db_lock *lp;
+    DB_LOCKTAB *lt;
+    int ret;
 
-	lt = env->lk_handle;
-	lp = R_ADDR(&lt->reginfo, lock->off);
+    lt = env->lk_handle;
+    lp = R_ADDR(&lt->reginfo, lock->off);
 
-	/* If the lock is already released, simply return. */
-	if (lp->gen != lock->gen)
-		return (DB_NOTFOUND);
+    /* If the lock is already released, simply return. */
+    if (lp->gen != lock->gen)
+        return (DB_NOTFOUND);
 
-	if (new_locker == NULL) {
-		__db_errx(env, DB_STR("2040", "Locker does not exist"));
-		return (EINVAL);
-	}
+    if (new_locker == NULL) {
+        __db_errx(env, DB_STR("2040", "Locker does not exist"));
+        return (EINVAL);
+    }
 
-	/* Remove the lock from its current locker. */
-	if ((ret = __lock_freelock(lt,
-	    lp, R_ADDR(&lt->reginfo, lp->holder), DB_LOCK_UNLINK)) != 0)
-		return (ret);
+    /* Remove the lock from its current locker. */
+    if ((ret = __lock_freelock(lt, lp, R_ADDR(&lt->reginfo, lp->holder), DB_LOCK_UNLINK)) != 0)
+        return (ret);
 
-	/* Add lock to its new locker. */
-	SH_LIST_INSERT_HEAD(&new_locker->heldby, lp, locker_links, __db_lock);
-	new_locker->nlocks++;
-	if (IS_WRITELOCK(lp->mode))
-		new_locker->nwrites++;
-	lp->holder = R_OFFSET(&lt->reginfo, new_locker);
+    /* Add lock to its new locker. */
+    SH_LIST_INSERT_HEAD(&new_locker->heldby, lp, locker_links, __db_lock);
+    new_locker->nlocks++;
+    if (IS_WRITELOCK(lp->mode))
+        new_locker->nwrites++;
+    lp->holder = R_OFFSET(&lt->reginfo, new_locker);
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -2967,73 +2807,70 @@ __lock_trade(env, lock, new_locker)
  * metadata page to change the handle lock.  We know that the new lock
  * has replaced the old lock so we just delete that lock.
  */
-int
-__lock_change(env, old_lock, new_lock)
-	ENV *env;
-	DB_LOCK *old_lock, *new_lock;
+int __lock_change(env, old_lock, new_lock)
+ENV *env;
+DB_LOCK *old_lock, *new_lock;
 {
-	struct __db_lock *lp, *old_lp;
-	DB_LOCKOBJ *old_obj, *new_obj;
-	DB_LOCKTAB *lt;
-	DB_LOCKREGION *region;
-	uint32_t old_part, new_part;
-	int ret;
+    struct __db_lock *lp, *old_lp;
+    DB_LOCKOBJ *old_obj, *new_obj;
+    DB_LOCKTAB *lt;
+    DB_LOCKREGION *region;
+    uint32_t old_part, new_part;
+    int ret;
 
-	lt = env->lk_handle;
-	region = lt->reginfo.primary;
+    lt = env->lk_handle;
+    region = lt->reginfo.primary;
 
-	old_lp = R_ADDR(&lt->reginfo, old_lock->off);
-	DB_ASSERT(env, old_lp->gen == old_lock->gen);
-	old_obj = SH_OFF_TO_PTR(old_lp, old_lp->obj, DB_LOCKOBJ);
+    old_lp = R_ADDR(&lt->reginfo, old_lock->off);
+    DB_ASSERT(env, old_lp->gen == old_lock->gen);
+    old_obj = SH_OFF_TO_PTR(old_lp, old_lp->obj, DB_LOCKOBJ);
 
-	lp = R_ADDR(&lt->reginfo, new_lock->off);
-	DB_ASSERT(env, lp->gen == new_lock->gen);
-	new_obj = SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ);
+    lp = R_ADDR(&lt->reginfo, new_lock->off);
+    DB_ASSERT(env, lp->gen == new_lock->gen);
+    new_obj = SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ);
 
-	/* Don't deadlock on partition mutexes, order the latches. */
-	LOCK_SYSTEM_LOCK(lt, region);
-	old_part = LOCK_PART(region, old_obj->indx);
-	new_part = LOCK_PART(region, new_obj->indx);
+    /* Don't deadlock on partition mutexes, order the latches. */
+    LOCK_SYSTEM_LOCK(lt, region);
+    old_part = LOCK_PART(region, old_obj->indx);
+    new_part = LOCK_PART(region, new_obj->indx);
 
-	if (old_part == new_part)
-		MUTEX_LOCK_PARTITION(lt, region, old_part);
-	else if (new_obj->indx < old_obj->indx) {
-		MUTEX_LOCK_PARTITION(lt, region, new_part);
-		MUTEX_LOCK_PARTITION(lt, region, old_part);
-	} else  {
-		MUTEX_LOCK_PARTITION(lt, region, old_part);
-		MUTEX_LOCK_PARTITION(lt, region, new_part);
-	}
+    if (old_part == new_part)
+        MUTEX_LOCK_PARTITION(lt, region, old_part);
+    else if (new_obj->indx < old_obj->indx) {
+        MUTEX_LOCK_PARTITION(lt, region, new_part);
+        MUTEX_LOCK_PARTITION(lt, region, old_part);
+    } else {
+        MUTEX_LOCK_PARTITION(lt, region, old_part);
+        MUTEX_LOCK_PARTITION(lt, region, new_part);
+    }
 
-	for (lp = SH_TAILQ_FIRST(&old_obj->waiters, __db_lock);
-	    lp != NULL;
-	    lp = SH_TAILQ_FIRST(&old_obj->waiters, __db_lock)) {
-		SH_TAILQ_REMOVE(&old_obj->waiters, lp, links, __db_lock);
-		SH_TAILQ_INSERT_TAIL(&new_obj->waiters, lp, links);
-		lp->indx = new_obj->indx;
-		lp->obj = (roff_t)SH_PTR_TO_OFF(lp, new_obj);
-	}
+    for (lp = SH_TAILQ_FIRST(&old_obj->waiters, __db_lock); lp != NULL;
+         lp = SH_TAILQ_FIRST(&old_obj->waiters, __db_lock)) {
+        SH_TAILQ_REMOVE(&old_obj->waiters, lp, links, __db_lock);
+        SH_TAILQ_INSERT_TAIL(&new_obj->waiters, lp, links);
+        lp->indx = new_obj->indx;
+        lp->obj = (roff_t)SH_PTR_TO_OFF(lp, new_obj);
+    }
 
-	for (lp = SH_TAILQ_FIRST(&old_obj->holders, __db_lock);
-	    lp != NULL;
-	    lp = SH_TAILQ_FIRST(&old_obj->holders, __db_lock)) {
-		SH_TAILQ_REMOVE(&old_obj->holders, lp, links, __db_lock);
-		if (lp == old_lp)
-			continue;
-		SH_TAILQ_INSERT_TAIL(&new_obj->holders, lp, links);
-		lp->indx = new_obj->indx;
-		lp->obj = (roff_t)SH_PTR_TO_OFF(lp, new_obj);
-	}
+    for (lp = SH_TAILQ_FIRST(&old_obj->holders, __db_lock); lp != NULL;
+         lp = SH_TAILQ_FIRST(&old_obj->holders, __db_lock)) {
+        SH_TAILQ_REMOVE(&old_obj->holders, lp, links, __db_lock);
+        if (lp == old_lp)
+            continue;
+        SH_TAILQ_INSERT_TAIL(&new_obj->holders, lp, links);
+        lp->indx = new_obj->indx;
+        lp->obj = (roff_t)SH_PTR_TO_OFF(lp, new_obj);
+    }
 
-	/* Put the lock back in and call put so the object goes away too. */
-	SH_TAILQ_INSERT_TAIL(&old_obj->holders, old_lp, links);
-	ret = __lock_put_internal(lt, old_lp, old_obj->indx,
-	     DB_LOCK_UNLINK | DB_LOCK_FREE | DB_LOCK_NOPROMOTE);
+    /* Put the lock back in and call put so the object goes away too. */
+    SH_TAILQ_INSERT_TAIL(&old_obj->holders, old_lp, links);
+    ret = __lock_put_internal(lt, old_lp, old_obj->indx,
+                              DB_LOCK_UNLINK | DB_LOCK_FREE | DB_LOCK_NOPROMOTE);
 
-	MUTEX_UNLOCK_PARTITION(lt, region, new_part);
-	if (new_part != old_part)
-		MUTEX_UNLOCK_PARTITION(lt, region, old_part);
-	LOCK_SYSTEM_UNLOCK(lt, region);
+    MUTEX_UNLOCK_PARTITION(lt, region, new_part);
+    if (new_part != old_part)
+        MUTEX_UNLOCK_PARTITION(lt, region, old_part);
+    LOCK_SYSTEM_UNLOCK(lt, region);
 
-	return (ret);
+    return (ret);
 }

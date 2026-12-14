@@ -34,25 +34,25 @@
 /* Vol. 8, No. 1, January 1998, pp 3--30.                          */
 
 /* Period parameters */
-#define	N 624
-#define	M 397
-#define	MATRIX_A 0x9908b0df   /* constant vector a */
-#define	UPPER_MASK 0x80000000 /* most significant w-r bits */
-#define	LOWER_MASK 0x7fffffff /* least significant r bits */
+#define N 624
+#define M 397
+#define MATRIX_A 0x9908b0df   /* constant vector a */
+#define UPPER_MASK 0x80000000 /* most significant w-r bits */
+#define LOWER_MASK 0x7fffffff /* least significant r bits */
 
 /* Tempering parameters */
-#define	TEMPERING_MASK_B 0x9d2c5680
-#define	TEMPERING_MASK_C 0xefc60000
-#define	TEMPERING_SHIFT_U(y)  (y >> 11)
-#define	TEMPERING_SHIFT_S(y)  (y << 7)
-#define	TEMPERING_SHIFT_T(y)  (y << 15)
-#define	TEMPERING_SHIFT_L(y)  (y >> 18)
+#define TEMPERING_MASK_B 0x9d2c5680
+#define TEMPERING_MASK_C 0xefc60000
+#define TEMPERING_SHIFT_U(y) (y >> 11)
+#define TEMPERING_SHIFT_S(y) (y << 7)
+#define TEMPERING_SHIFT_T(y) (y << 15)
+#define TEMPERING_SHIFT_L(y) (y >> 18)
 
-static void __db_sgenrand (unsigned long, unsigned long *, int *);
-#ifdef	NOT_USED
-static void __db_lsgenrand (unsigned long *, unsigned long *, int *);
+static void __db_sgenrand(unsigned long, unsigned long *, int *);
+#ifdef NOT_USED
+static void __db_lsgenrand(unsigned long *, unsigned long *, int *);
 #endif
-static unsigned long __db_genrand (ENV *);
+static unsigned long __db_genrand(ENV *);
 
 /*
  * __db_generate_iv --
@@ -60,58 +60,54 @@ static unsigned long __db_genrand (ENV *);
  *
  * PUBLIC: int __db_generate_iv (ENV *, uint32_t *);
  */
-int
-__db_generate_iv(env, iv)
-	ENV *env;
-	uint32_t *iv;
+int __db_generate_iv(env, iv)
+ENV *env;
+uint32_t *iv;
 {
-	int i, n, ret;
+    int i, n, ret;
 
-	ret = 0;
-	n = DB_IV_BYTES / sizeof(uint32_t);
-	MUTEX_LOCK(env, env->mtx_mt);
-	if (env->mt == NULL) {
-		if ((ret = __os_calloc(env, 1, N*sizeof(unsigned long),
-		    &env->mt)) != 0) {
-			MUTEX_UNLOCK(env, env->mtx_mt);
-			return (ret);
-		}
-		/* mti==N+1 means mt[N] is not initialized */
-		env->mti = N + 1;
-	}
-	for (i = 0; i < n; i++) {
-		/*
+    ret = 0;
+    n = DB_IV_BYTES / sizeof(uint32_t);
+    MUTEX_LOCK(env, env->mtx_mt);
+    if (env->mt == NULL) {
+        if ((ret = __os_calloc(env, 1, N * sizeof(unsigned long), &env->mt)) != 0) {
+            MUTEX_UNLOCK(env, env->mtx_mt);
+            return (ret);
+        }
+        /* mti==N+1 means mt[N] is not initialized */
+        env->mti = N + 1;
+    }
+    for (i = 0; i < n; i++) {
+        /*
 		 * We do not allow 0.  If we get one just try again.
 		 */
-		do {
-			iv[i] = (uint32_t)__db_genrand(env);
-		} while (iv[i] == 0);
-	}
+        do {
+            iv[i] = (uint32_t)__db_genrand(env);
+        } while (iv[i] == 0);
+    }
 
-	MUTEX_UNLOCK(env, env->mtx_mt);
-	return (0);
+    MUTEX_UNLOCK(env, env->mtx_mt);
+    return (0);
 }
 
 /* Initializing the array with a seed */
-static void
-__db_sgenrand(seed, mt, mtip)
-	unsigned long seed;
-	unsigned long mt[];
-	int *mtip;
+static void __db_sgenrand(seed, mt, mtip) unsigned long seed;
+unsigned long mt[];
+int *mtip;
 {
     int i;
 
     DB_ASSERT(NULL, seed != 0);
-    for (i=0;i<N;i++) {
-	 mt[i] = seed & 0xffff0000;
-	 seed = 69069 * seed + 1;
-	 mt[i] |= (seed & 0xffff0000) >> 16;
-	 seed = 69069 * seed + 1;
+    for (i = 0; i < N; i++) {
+        mt[i] = seed & 0xffff0000;
+        seed = 69069 * seed + 1;
+        mt[i] |= (seed & 0xffff0000) >> 16;
+        seed = 69069 * seed + 1;
     }
     *mtip = N;
 }
 
-#ifdef	NOT_USED
+#ifdef NOT_USED
 /* Initialization by "sgenrand()" is an example. Theoretically,      */
 /* there are 2^19937-1 possible states as an intial state.           */
 /* This function allows to choose any of 2^19937-1 ones.             */
@@ -121,28 +117,25 @@ __db_sgenrand(seed, mt, mtip)
 /* Theoretically,                                                    */
 /*  (seed_array[0]&UPPER_MASK), seed_array[1], ..., seed_array[N-1]  */
 /* can take any values except all zeros.                             */
-static void
-__db_lsgenrand(seed_array, mt, mtip)
-    unsigned long seed_array[];
-    unsigned long mt[];
-    int *mtip;
-    /* the length of seed_array[] must be at least N */
+static void __db_lsgenrand(seed_array, mt, mtip) unsigned long seed_array[];
+unsigned long mt[];
+int *mtip;
+/* the length of seed_array[] must be at least N */
 {
     int i;
 
-    for (i=0;i<N;i++)
-      mt[i] = seed_array[i];
-    *mtip=N;
+    for (i = 0; i < N; i++)
+        mt[i] = seed_array[i];
+    *mtip = N;
 }
 #endif
 
-static unsigned long
-__db_genrand(env)
-    ENV *env;
+static unsigned long __db_genrand(env)
+ENV *env;
 {
     db_timespec ts;
     unsigned long y;
-    static unsigned long mag01[2]={0x0, MATRIX_A};
+    static unsigned long mag01[2] = {0x0, MATRIX_A};
     /* mag01[x] = x * MATRIX_A  for x=0,1 */
     uint32_t seed;
 
@@ -150,10 +143,10 @@ __db_genrand(env)
      * We are called with ENV->mtx_mt locked.
      */
     if (env->mti >= N) { /* generate N words at one time */
-	int kk;
+        int kk;
 
-	if (env->mti == N+1) {  /* if sgenrand() has not been called, */
-		/*
+        if (env->mti == N + 1) { /* if sgenrand() has not been called, */
+            /*
 		 * Seed the generator from the OS entropy source.  This used to
 		 * hash the wall-clock seconds, which is low-entropy and
 		 * guessable -- an attacker who knows roughly when the
@@ -162,27 +155,27 @@ __db_genrand(env)
 		 * source at all, so encryption still functions on such a
 		 * platform (with the historical, weaker seeding).
 		 */
-		if (__os_csprng(env, &seed, sizeof(seed)) != 0 || seed == 0)
-			do {
-				__os_gettime(env, &ts, 1);
-				__db_chksum(NULL, (u_int8_t *)&ts.tv_sec,
-				    sizeof(ts.tv_sec), NULL, (u_int8_t *)&seed);
-			} while (seed == 0);
-		__db_sgenrand((unsigned long)seed, env->mt, &env->mti);
-	}
+            if (__os_csprng(env, &seed, sizeof(seed)) != 0 || seed == 0)
+                do {
+                    __os_gettime(env, &ts, 1);
+                    __db_chksum(NULL, (u_int8_t *)&ts.tv_sec, sizeof(ts.tv_sec), NULL,
+                                (u_int8_t *)&seed);
+                } while (seed == 0);
+            __db_sgenrand((unsigned long)seed, env->mt, &env->mti);
+        }
 
-	for (kk=0;kk<N-M;kk++) {
-	    y = (env->mt[kk]&UPPER_MASK)|(env->mt[kk+1]&LOWER_MASK);
-	    env->mt[kk] = env->mt[kk+M] ^ (y >> 1) ^ mag01[y & 0x1];
-	}
-	for (;kk<N-1;kk++) {
-	    y = (env->mt[kk]&UPPER_MASK)|(env->mt[kk+1]&LOWER_MASK);
-	    env->mt[kk] = env->mt[kk+(M-N)] ^ (y >> 1) ^ mag01[y & 0x1];
-	}
-	y = (env->mt[N-1]&UPPER_MASK)|(env->mt[0]&LOWER_MASK);
-	env->mt[N-1] = env->mt[M-1] ^ (y >> 1) ^ mag01[y & 0x1];
+        for (kk = 0; kk < N - M; kk++) {
+            y = (env->mt[kk] & UPPER_MASK) | (env->mt[kk + 1] & LOWER_MASK);
+            env->mt[kk] = env->mt[kk + M] ^ (y >> 1) ^ mag01[y & 0x1];
+        }
+        for (; kk < N - 1; kk++) {
+            y = (env->mt[kk] & UPPER_MASK) | (env->mt[kk + 1] & LOWER_MASK);
+            env->mt[kk] = env->mt[kk + (M - N)] ^ (y >> 1) ^ mag01[y & 0x1];
+        }
+        y = (env->mt[N - 1] & UPPER_MASK) | (env->mt[0] & LOWER_MASK);
+        env->mt[N - 1] = env->mt[M - 1] ^ (y >> 1) ^ mag01[y & 0x1];
 
-	env->mti = 0;
+        env->mti = 0;
     }
 
     y = env->mt[env->mti++];

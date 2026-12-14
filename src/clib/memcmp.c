@@ -45,18 +45,15 @@
  * PUBLIC: int memcmp (const void *, const void *, size_t);
  * PUBLIC: #endif
  */
-int
-memcmp(s1, s2, n)
-	const void *s1, *s2;
-	size_t n;
+int memcmp(s1, s2, n) const void *s1, *s2;
+size_t n;
 {
-	if (n != 0) {
-		unsigned char *p1 = (unsigned char *)s1,
-			      *p2 = (unsigned char *)s2;
-		do {
-			if (*p1++ != *p2++)
-				return (*--p1 - *--p2);
-		} while (--n != 0);
-	}
-	return (0);
+    if (n != 0) {
+        unsigned char *p1 = (unsigned char *)s1, *p2 = (unsigned char *)s2;
+        do {
+            if (*p1++ != *p2++)
+                return (*--p1 - *--p2);
+        } while (--n != 0);
+    }
+    return (0);
 }

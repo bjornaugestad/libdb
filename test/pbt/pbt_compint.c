@@ -71,27 +71,24 @@ extern int __db_decompress_int32(const u_int8_t *, uint32_t *);
  * signed value and reinterpret its bits -- this reaches the full unsigned
  * range including values above INT64_MAX (the 9-byte encodings).
  */
-static u_int64_t
-draw_u64(hegel_test_case *tc)
+static u_int64_t draw_u64(hegel_test_case *tc)
 {
-	return ((u_int64_t)hegel_draw_int(tc, hegel_integers(INT64_MIN, INT64_MAX)));
+    return ((u_int64_t)hegel_draw_int(tc, hegel_integers(INT64_MIN, INT64_MAX)));
 }
 
 /* P1: encode then decode is the identity over the full 64-bit range. */
-static void
-prop_roundtrip(hegel_test_case *tc, void *u)
+static void prop_roundtrip(hegel_test_case *tc, void *u)
 {
-	u_int8_t buf[CMP_MAXLEN];
-	u_int64_t v, out;
-	int n;
-	(void)u;
+    u_int8_t buf[CMP_MAXLEN];
+    u_int64_t v, out;
+    int n;
+    (void)u;
 
-	v = draw_u64(tc);
-	n = __db_compress_int(buf, v);
-	PBT_CHECK(n >= 1 && n <= CMP_MAXLEN,
-	    "__db_compress_int returned out-of-range length");
-	(void)__db_decompress_int(buf, &out);
-	PBT_CHECK(out == v, "varint roundtrip: decompress(compress(v)) != v");
+    v = draw_u64(tc);
+    n = __db_compress_int(buf, v);
+    PBT_CHECK(n >= 1 && n <= CMP_MAXLEN, "__db_compress_int returned out-of-range length");
+    (void)__db_decompress_int(buf, &out);
+    PBT_CHECK(out == v, "varint roundtrip: decompress(compress(v)) != v");
 }
 
 /*
@@ -99,27 +96,25 @@ prop_roundtrip(hegel_test_case *tc, void *u)
  *   count_int(v) == bytes written == decompress_count_int(buf)
  *                == length reported by decompress_int.
  */
-static void
-prop_count_agrees(hegel_test_case *tc, void *u)
+static void prop_count_agrees(hegel_test_case *tc, void *u)
 {
-	u_int8_t buf[CMP_MAXLEN];
-	u_int64_t v, out;
-	uint32_t predicted, back;
-	int written, read_len;
-	(void)u;
+    u_int8_t buf[CMP_MAXLEN];
+    u_int64_t v, out;
+    uint32_t predicted, back;
+    int written, read_len;
+    (void)u;
 
-	v = draw_u64(tc);
-	predicted = __db_compress_count_int(v);
-	written = __db_compress_int(buf, v);
-	back = __db_decompress_count_int(buf);
-	read_len = __db_decompress_int(buf, &out);
+    v = draw_u64(tc);
+    predicted = __db_compress_count_int(v);
+    written = __db_compress_int(buf, v);
+    back = __db_decompress_count_int(buf);
+    read_len = __db_decompress_int(buf, &out);
 
-	PBT_CHECK((uint32_t)written == predicted,
-	    "__db_compress_int wrote a different byte count than count_int");
-	PBT_CHECK(back == predicted,
-	    "__db_decompress_count_int disagrees with count_int");
-	PBT_CHECK((uint32_t)read_len == predicted,
-	    "__db_decompress_int length disagrees with count_int");
+    PBT_CHECK((uint32_t)written == predicted,
+              "__db_compress_int wrote a different byte count than count_int");
+    PBT_CHECK(back == predicted, "__db_decompress_count_int disagrees with count_int");
+    PBT_CHECK((uint32_t)read_len == predicted,
+              "__db_decompress_int length disagrees with count_int");
 }
 
 /*
@@ -129,76 +124,66 @@ prop_count_agrees(hegel_test_case *tc, void *u)
  * longer encoding being greater (a longer varint always encodes a larger
  * value).  The sign of that comparison must match the sign of (a - b).
  */
-static void
-prop_order_preserving(hegel_test_case *tc, void *u)
+static void prop_order_preserving(hegel_test_case *tc, void *u)
 {
-	u_int8_t ba[CMP_MAXLEN], bb[CMP_MAXLEN];
-	u_int64_t a, b;
-	int la, lb, mn, cmp;
-	(void)u;
+    u_int8_t ba[CMP_MAXLEN], bb[CMP_MAXLEN];
+    u_int64_t a, b;
+    int la, lb, mn, cmp;
+    (void)u;
 
-	a = draw_u64(tc);
-	b = draw_u64(tc);
-	la = __db_compress_int(ba, a);
-	lb = __db_compress_int(bb, b);
+    a = draw_u64(tc);
+    b = draw_u64(tc);
+    la = __db_compress_int(ba, a);
+    lb = __db_compress_int(bb, b);
 
-	mn = la < lb ? la : lb;
-	cmp = memcmp(ba, bb, (size_t)mn);
-	if (cmp == 0)
-		cmp = (la > lb) - (la < lb);	/* longer enc => larger value */
+    mn = la < lb ? la : lb;
+    cmp = memcmp(ba, bb, (size_t)mn);
+    if (cmp == 0)
+        cmp = (la > lb) - (la < lb); /* longer enc => larger value */
 
-	if (a < b)
-		PBT_CHECK(cmp < 0, "varint encoding not order-preserving (a<b)");
-	else if (a > b)
-		PBT_CHECK(cmp > 0, "varint encoding not order-preserving (a>b)");
-	else
-		PBT_CHECK(cmp == 0, "varint encoding not order-preserving (a==b)");
+    if (a < b)
+        PBT_CHECK(cmp < 0, "varint encoding not order-preserving (a<b)");
+    else if (a > b)
+        PBT_CHECK(cmp > 0, "varint encoding not order-preserving (a>b)");
+    else
+        PBT_CHECK(cmp == 0, "varint encoding not order-preserving (a==b)");
 }
 
 /*
  * P4: for values that fit in 32 bits, the 32-bit decoder agrees with the
  * 64-bit decoder on both the value and the number of bytes consumed.
  */
-static void
-prop_int32_matches(hegel_test_case *tc, void *u)
+static void prop_int32_matches(hegel_test_case *tc, void *u)
 {
-	u_int8_t buf[CMP_MAXLEN];
-	u_int64_t v, out64;
-	uint32_t out32;
-	int n32, n64;
-	(void)u;
+    u_int8_t buf[CMP_MAXLEN];
+    u_int64_t v, out64;
+    uint32_t out32;
+    int n32, n64;
+    (void)u;
 
-	v = (u_int64_t)(uint32_t)hegel_draw_int(tc,
-	    hegel_integers(0, 0xFFFFFFFFLL));
-	(void)__db_compress_int(buf, v);
-	n32 = __db_decompress_int32(buf, &out32);
-	n64 = __db_decompress_int(buf, &out64);
+    v = (u_int64_t)(uint32_t)hegel_draw_int(tc, hegel_integers(0, 0xFFFFFFFFLL));
+    (void)__db_compress_int(buf, v);
+    n32 = __db_decompress_int32(buf, &out32);
+    n64 = __db_decompress_int(buf, &out64);
 
-	PBT_CHECK((u_int64_t)out32 == out64,
-	    "int32 decoder value disagrees with 64-bit decoder");
-	PBT_CHECK(out32 == (uint32_t)v,
-	    "int32 decoder value != original");
-	PBT_CHECK(n32 == n64,
-	    "int32 decoder byte count disagrees with 64-bit decoder");
+    PBT_CHECK((u_int64_t)out32 == out64, "int32 decoder value disagrees with 64-bit decoder");
+    PBT_CHECK(out32 == (uint32_t)v, "int32 decoder value != original");
+    PBT_CHECK(n32 == n64, "int32 decoder byte count disagrees with 64-bit decoder");
 }
 
-static const pbt_entry_t tests[] = {
-	{ "roundtrip",        prop_roundtrip,        800 },
-	{ "count_agrees",     prop_count_agrees,     800 },
-	{ "order_preserving", prop_order_preserving, 800 },
-	{ "int32_matches",    prop_int32_matches,    500 },
-	{ NULL, NULL, 0 }
-};
+static const pbt_entry_t tests[] = {{"roundtrip", prop_roundtrip, 800},
+                                    {"count_agrees", prop_count_agrees, 800},
+                                    {"order_preserving", prop_order_preserving, 800},
+                                    {"int32_matches", prop_int32_matches, 500},
+                                    {NULL, NULL, 0}};
 
 #else
 
-static const pbt_entry_t tests[] = {
-	{ "roundtrip",        NULL, 0 },
-	{ "count_agrees",     NULL, 0 },
-	{ "order_preserving", NULL, 0 },
-	{ "int32_matches",    NULL, 0 },
-	{ NULL, NULL, 0 }
-};
+static const pbt_entry_t tests[] = {{"roundtrip", NULL, 0},
+                                    {"count_agrees", NULL, 0},
+                                    {"order_preserving", NULL, 0},
+                                    {"int32_matches", NULL, 0},
+                                    {NULL, NULL, 0}};
 
 #endif
 

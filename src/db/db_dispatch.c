@@ -48,9 +48,8 @@
 #include "dbinc/txn.h"
 #include "dbinc/log_verify.h"
 
-static int __db_txnlist_find_internal __P((ENV *, DB_TXNHEAD *,
-		db_txnlist_type, uint32_t,  DB_TXNLIST **,
-		int, uint32_t *));
+static int __db_txnlist_find_internal __P((ENV *, DB_TXNHEAD *, db_txnlist_type, uint32_t,
+                                           DB_TXNLIST **, int, uint32_t *));
 
 /*
  * __db_dispatch --
@@ -64,78 +63,74 @@ static int __db_txnlist_find_internal __P((ENV *, DB_TXNHEAD *,
  * PUBLIC: int __db_dispatch __P((ENV *,
  * PUBLIC:     DB_DISTAB *, DBT *, DB_LSN *, db_recops, void *));
  */
-int
-__db_dispatch(env, dtab, db, lsnp, redo, params)
-	ENV *env;		/* The environment. */
-	DB_DISTAB *dtab;
-	DBT *db;		/* The log record upon which to dispatch. */
-	DB_LSN *lsnp;		/* The lsn of the record being dispatched. */
-	db_recops redo;		/* Redo this op (or undo it). */
-	void *params;
+int __db_dispatch(env, dtab, db, lsnp, redo, params)
+ENV *env; /* The environment. */
+DB_DISTAB *dtab;
+DBT *db;        /* The log record upon which to dispatch. */
+DB_LSN *lsnp;   /* The lsn of the record being dispatched. */
+db_recops redo; /* Redo this op (or undo it). */
+void *params;
 {
-	DB_ENV *dbenv;
-	DB_TXNHEAD *info;	/* Transaction list. */
-	DB_LOG_VRFY_INFO *lvh;
-	DB_LSN prev_lsn;
-	uint32_t rectype, status, txnid, urectype;
-	int make_call, ret;
+    DB_ENV *dbenv;
+    DB_TXNHEAD *info; /* Transaction list. */
+    DB_LOG_VRFY_INFO *lvh;
+    DB_LSN prev_lsn;
+    uint32_t rectype, status, txnid, urectype;
+    int make_call, ret;
 
-	dbenv = env->dbenv;
-	make_call = ret = 0;
-	lvh = NULL;
-	info = NULL;
-	LOGCOPY_32(env, &rectype, db->data);
-	LOGCOPY_32(env, &txnid, (u_int8_t *)db->data + sizeof(rectype));
+    dbenv = env->dbenv;
+    make_call = ret = 0;
+    lvh = NULL;
+    info = NULL;
+    LOGCOPY_32(env, &rectype, db->data);
+    LOGCOPY_32(env, &txnid, (u_int8_t *)db->data + sizeof(rectype));
 
-	/*
+    /*
 	 * Log verification passes a DB_LOG_VRFY_INFO structure, others
 	 * pass a DB_TXNHEAD structure.
 	 */
-	if (redo != DB_TXN_LOG_VERIFY)
-		info = (DB_TXNHEAD *)params;
-	else
-		lvh = (DB_LOG_VRFY_INFO *)params;
+    if (redo != DB_TXN_LOG_VERIFY)
+        info = (DB_TXNHEAD *)params;
+    else
+        lvh = (DB_LOG_VRFY_INFO *)params;
 
-	/* If we don't have a dispatch table, it's hard to dispatch. */
-	DB_ASSERT(env, dtab != NULL);
+    /* If we don't have a dispatch table, it's hard to dispatch. */
+    DB_ASSERT(env, dtab != NULL);
 
-	/*
+    /*
 	 * If we find a record that is in the user's number space and they
 	 * have specified a recovery routine, let them handle it.  If they
 	 * didn't specify a recovery routine, then we expect that they've
 	 * followed all our rules and registered new recovery functions.
 	 */
-	switch (redo) {
-	case DB_TXN_ABORT:
-	case DB_TXN_APPLY:
-	case DB_TXN_LOG_VERIFY:
-	case DB_TXN_PRINT:
-		make_call = 1;
-		break;
-	case DB_TXN_OPENFILES:
-		/*
+    switch (redo) {
+    case DB_TXN_ABORT:
+    case DB_TXN_APPLY:
+    case DB_TXN_LOG_VERIFY:
+    case DB_TXN_PRINT:
+        make_call = 1;
+        break;
+    case DB_TXN_OPENFILES:
+        /*
 		 * We collect all the transactions that have
 		 * "begin" records, those with no previous LSN,
 		 * so that we do not abort partial transactions.
 		 * These are known to be undone, otherwise the
 		 * log would not have been freeable.
 		 */
-		LOGCOPY_TOLSN(env, &prev_lsn, (u_int8_t *)db->data +
-		    sizeof(rectype) + sizeof(txnid));
-		if (txnid != 0 && prev_lsn.file == 0 && (ret =
-		    __db_txnlist_add(env, info, txnid, TXN_OK, NULL)) != 0)
-			return (ret);
+        LOGCOPY_TOLSN(env, &prev_lsn, (u_int8_t *)db->data + sizeof(rectype) + sizeof(txnid));
+        if (txnid != 0 && prev_lsn.file == 0 &&
+            (ret = __db_txnlist_add(env, info, txnid, TXN_OK, NULL)) != 0)
+            return (ret);
 
-		/* FALLTHROUGH */
-	case DB_TXN_POPENFILES:
-		if (rectype == DB___dbreg_register ||
-		    rectype == DB___txn_child ||
-		    rectype == DB___txn_ckp || rectype == DB___txn_recycle)
-			return ((dtab->int_dispatch[rectype])(env,
-			    db, lsnp, redo, info));
-		break;
-	case DB_TXN_BACKWARD_ROLL:
-		/*
+        /* FALLTHROUGH */
+    case DB_TXN_POPENFILES:
+        if (rectype == DB___dbreg_register || rectype == DB___txn_child ||
+            rectype == DB___txn_ckp || rectype == DB___txn_recycle)
+            return ((dtab->int_dispatch[rectype])(env, db, lsnp, redo, info));
+        break;
+    case DB_TXN_BACKWARD_ROLL:
+        /*
 		 * Running full recovery in the backward pass. In general,
 		 * we only process records during this pass that belong
 		 * to aborted transactions.  Unfortunately, there are several
@@ -157,106 +152,102 @@ __db_dispatch(env, dtab, db, lsnp, redo, params)
 		 *    determine if the on-disk file is the same as the
 		 *    one being described.
 		 */
-		switch (rectype) {
-		/*
+        switch (rectype) {
+        /*
 		 * These either do not belong to a transaction or (regop)
 		 * must be processed regardless of the status of the
 		 * transaction.
 		 */
-		case DB___txn_regop:
-		case DB___txn_recycle:
-		case DB___txn_ckp:
-			make_call = 1;
-			break;
-		/*
+        case DB___txn_regop:
+        case DB___txn_recycle:
+        case DB___txn_ckp:
+            make_call = 1;
+            break;
+        /*
 		 * These belong to a transaction whose status must be
 		 * checked.
 		 */
-		case DB___txn_child:
-		case DB___db_noop:
-		case DB___fop_file_remove:
-		case DB___dbreg_register:
-			make_call = 1;
+        case DB___txn_child:
+        case DB___db_noop:
+        case DB___fop_file_remove:
+        case DB___dbreg_register:
+            make_call = 1;
 
-			/* FALLTHROUGH */
-		default:
-			if (txnid == 0)
-				break;
+            /* FALLTHROUGH */
+        default:
+            if (txnid == 0)
+                break;
 
-			ret = __db_txnlist_find(env, info, txnid, &status);
+            ret = __db_txnlist_find(env, info, txnid, &status);
 
-			/* If not found, this is an incomplete abort.  */
-			if (ret == DB_NOTFOUND)
-				return (__db_txnlist_add(env,
-				    info, txnid, TXN_IGNORE, lsnp));
-			if (ret != 0)
-				return (ret);
+            /* If not found, this is an incomplete abort.  */
+            if (ret == DB_NOTFOUND)
+                return (__db_txnlist_add(env, info, txnid, TXN_IGNORE, lsnp));
+            if (ret != 0)
+                return (ret);
 
-			/*
+            /*
 			 * If we ignore the transaction, ignore the operation
 			 * UNLESS this is a child commit in which case we need
 			 * to make sure that the child also gets marked as
 			 * ignore.
 			 */
-			if (status == TXN_IGNORE && rectype != DB___txn_child) {
-				make_call = 0;
-				break;
-			}
-			if (status == TXN_COMMIT)
-				break;
+            if (status == TXN_IGNORE && rectype != DB___txn_child) {
+                make_call = 0;
+                break;
+            }
+            if (status == TXN_COMMIT)
+                break;
 
-			/* Set make_call in case we came through default */
-			make_call = 1;
-			if (status == TXN_OK &&
-			    (ret = __db_txnlist_update(env,
-			    info, txnid, rectype == DB___txn_prepare ?
-			    TXN_PREPARE : TXN_ABORT, NULL, &status, 0)) != 0)
-				return (ret);
-		}
-		break;
-	case DB_TXN_FORWARD_ROLL:
-		/*
+            /* Set make_call in case we came through default */
+            make_call = 1;
+            if (status == TXN_OK &&
+                (ret = __db_txnlist_update(env, info, txnid,
+                                           rectype == DB___txn_prepare ? TXN_PREPARE : TXN_ABORT,
+                                           NULL, &status, 0)) != 0)
+                return (ret);
+        }
+        break;
+    case DB_TXN_FORWARD_ROLL:
+        /*
 		 * In the forward pass, if we haven't seen the transaction,
 		 * do nothing, else recover it.
 		 *
 		 * We need to always redo DB___db_noop records, so that we
 		 * properly handle any commits after the file was closed.
 		 */
-		switch (rectype) {
-		case DB___txn_recycle:
-		case DB___txn_ckp:
-		case DB___db_noop:
-		case DB___dbreg_register:
-			make_call = 1;
-			break;
+        switch (rectype) {
+        case DB___txn_recycle:
+        case DB___txn_ckp:
+        case DB___db_noop:
+        case DB___dbreg_register:
+            make_call = 1;
+            break;
 
-		default:
-			if (txnid == 0)
-				status = 0;
-			else {
-				ret = __db_txnlist_find(env,
-				    info, txnid, &status);
+        default:
+            if (txnid == 0)
+                status = 0;
+            else {
+                ret = __db_txnlist_find(env, info, txnid, &status);
 
-				if (ret == DB_NOTFOUND)
-					/* Break out out of if clause. */
-					;
-				else if (ret != 0)
-					return (ret);
-				else if (status == TXN_COMMIT) {
-					make_call = 1;
-					break;
-				}
-			}
+                if (ret == DB_NOTFOUND)
+                    /* Break out out of if clause. */
+                    ;
+                else if (ret != 0)
+                    return (ret);
+                else if (status == TXN_COMMIT) {
+                    make_call = 1;
+                    break;
+                }
+            }
+        }
+        break;
+    default:
+        return (__db_unknown_flag(env, "__db_dispatch", (uint32_t)redo));
+    }
 
-		}
-		break;
-	default:
-		return (__db_unknown_flag(
-		    env, "__db_dispatch", (uint32_t)redo));
-	}
-
-	if (make_call) {
-		/*
+    if (make_call) {
+        /*
 		 * If the debug flag is set then we are logging
 		 * records for a non-durable update so that they
 		 * may be examined for diagnostic purposes.
@@ -264,58 +255,50 @@ __db_dispatch(env, dtab, db, lsnp, redo, params)
 		 * otherwise we need to extract the previous
 		 * lsn so undo will work properly.
 		 */
-		if (rectype & DB_debug_FLAG) {
-			if (redo == DB_TXN_PRINT)
-				rectype &= ~DB_debug_FLAG;
-			else {
-				LOGCOPY_TOLSN(env, lsnp,
-				    (u_int8_t *)db->data +
-				    sizeof(rectype) +
-				    sizeof(txnid));
-				return (0);
-			}
-		}
-		if (rectype >= DB_user_BEGIN) {
-			/*
+        if (rectype & DB_debug_FLAG) {
+            if (redo == DB_TXN_PRINT)
+                rectype &= ~DB_debug_FLAG;
+            else {
+                LOGCOPY_TOLSN(env, lsnp, (u_int8_t *)db->data + sizeof(rectype) + sizeof(txnid));
+                return (0);
+            }
+        }
+        if (rectype >= DB_user_BEGIN) {
+            /*
 			 * Increment user log count, we can't pass any extra
 			 * args into app_dispatch, so this has to be done here.
 			 */
-			if (redo == DB_TXN_LOG_VERIFY)
-				lvh->external_logrec_cnt++;
-			if (dbenv->app_dispatch != NULL)
-				return (dbenv->app_dispatch(dbenv,
-				    db, lsnp, redo));
+            if (redo == DB_TXN_LOG_VERIFY)
+                lvh->external_logrec_cnt++;
+            if (dbenv->app_dispatch != NULL)
+                return (dbenv->app_dispatch(dbenv, db, lsnp, redo));
 
-			/* No application-specific dispatch */
-			urectype = rectype - DB_user_BEGIN;
-			if (urectype > dtab->ext_size ||
-			    dtab->ext_dispatch[urectype] == NULL) {
-				__db_errx(env, DB_STR_A("0512",
-	    "Illegal application-specific record type %lu in log",
-				    "%lu"), (u_long)rectype);
-				return (EINVAL);
-			}
+            /* No application-specific dispatch */
+            urectype = rectype - DB_user_BEGIN;
+            if (urectype > dtab->ext_size || dtab->ext_dispatch[urectype] == NULL) {
+                __db_errx(
+                    env,
+                    DB_STR_A("0512", "Illegal application-specific record type %lu in log", "%lu"),
+                    (u_long)rectype);
+                return (EINVAL);
+            }
 
-			return ((dtab->ext_dispatch[urectype])(dbenv,
-			    db, lsnp, redo));
-		} else {
-			if (rectype > dtab->int_size ||
-			    dtab->int_dispatch[rectype] == NULL) {
-				__db_errx(env, DB_STR_A("0513",
-				    "Illegal record type %lu in log", "%lu"),
-				    (u_long)rectype);
-				if (redo == DB_TXN_LOG_VERIFY)
-					lvh->unknown_logrec_cnt++;
+            return ((dtab->ext_dispatch[urectype])(dbenv, db, lsnp, redo));
+        } else {
+            if (rectype > dtab->int_size || dtab->int_dispatch[rectype] == NULL) {
+                __db_errx(env, DB_STR_A("0513", "Illegal record type %lu in log", "%lu"),
+                          (u_long)rectype);
+                if (redo == DB_TXN_LOG_VERIFY)
+                    lvh->unknown_logrec_cnt++;
 
-				return (EINVAL);
-			}
+                return (EINVAL);
+            }
 
-			return ((dtab->int_dispatch[rectype])(env,
-			    db, lsnp, redo, params));
-		}
-	}
+            return ((dtab->int_dispatch[rectype])(env, db, lsnp, redo, params));
+        }
+    }
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -330,40 +313,39 @@ __db_dispatch(env, dtab, db, lsnp, redo, params)
  * PUBLIC: int __db_add_recovery __P((DB_ENV *, DB_DISTAB *,
  * PUBLIC:   int (*)(DB_ENV *, DBT *, DB_LSN *, db_recops), uint32_t));
  */
-int
-__db_add_recovery(dbenv, dtab, func, ndx)
-	DB_ENV *dbenv;
-	DB_DISTAB *dtab;
-	int (*func) (DB_ENV *, DBT *, DB_LSN *, db_recops);
-	uint32_t ndx;
+int __db_add_recovery(dbenv, dtab, func, ndx)
+DB_ENV *dbenv;
+DB_DISTAB *dtab;
+int (*func)(DB_ENV *, DBT *, DB_LSN *, db_recops);
+uint32_t ndx;
 {
-	size_t i, nsize;
-	int ret;
+    size_t i, nsize;
+    int ret;
 
-	/* Make sure this is an application-specific record. */
-	if (ndx < DB_user_BEGIN) {
-		__db_errx(dbenv->env, DB_STR_A("0514",
-	"Attempting to add application-specific record with invalid type %lu",
-		    "%lu"), (u_long)ndx);
-		return (EINVAL);
-	}
-	ndx -= DB_user_BEGIN;
+    /* Make sure this is an application-specific record. */
+    if (ndx < DB_user_BEGIN) {
+        __db_errx(dbenv->env,
+                  DB_STR_A("0514",
+                           "Attempting to add application-specific record with invalid type %lu",
+                           "%lu"),
+                  (u_long)ndx);
+        return (EINVAL);
+    }
+    ndx -= DB_user_BEGIN;
 
-	/* Check if we have to grow the table. */
-	if (ndx >= dtab->ext_size) {
-		nsize = ndx + 40;
-		if ((ret =
-		    __os_realloc(dbenv->env, nsize *
-		    sizeof((dtab->ext_dispatch)[0]), &dtab->ext_dispatch))
-		    != 0)
-			return (ret);
-		for (i = dtab->ext_size; i < nsize; ++i)
-			(dtab->ext_dispatch)[i] = NULL;
-		dtab->ext_size = nsize;
-	}
+    /* Check if we have to grow the table. */
+    if (ndx >= dtab->ext_size) {
+        nsize = ndx + 40;
+        if ((ret = __os_realloc(dbenv->env, nsize * sizeof((dtab->ext_dispatch)[0]),
+                                &dtab->ext_dispatch)) != 0)
+            return (ret);
+        for (i = dtab->ext_size; i < nsize; ++i)
+            (dtab->ext_dispatch)[i] = NULL;
+        dtab->ext_size = nsize;
+    }
 
-	(dtab->ext_dispatch)[ndx] = func;
-	return (0);
+    (dtab->ext_dispatch)[ndx] = func;
+    return (0);
 }
 
 /*
@@ -375,37 +357,35 @@ __db_add_recovery(dbenv, dtab, func, ndx)
  * PUBLIC: int __db_add_recovery_int __P((ENV *, DB_DISTAB *,
  * PUBLIC:   int (*)(ENV *, DBT *, DB_LSN *, db_recops, void *), uint32_t));
  */
-int
-__db_add_recovery_int(env, dtab, func, ndx)
-	ENV *env;
-	DB_DISTAB *dtab;
-	int (*func) (ENV *, DBT *, DB_LSN *, db_recops, void *);
-	uint32_t ndx;
+int __db_add_recovery_int(env, dtab, func, ndx)
+ENV *env;
+DB_DISTAB *dtab;
+int (*func)(ENV *, DBT *, DB_LSN *, db_recops, void *);
+uint32_t ndx;
 {
-	size_t i, nsize;
-	int ret;
+    size_t i, nsize;
+    int ret;
 
-	if (ndx >= DB_user_BEGIN) {
-		__db_errx(env, DB_STR_A("0515",
-		    "Attempting to add internal record with invalid type %lu",
-		    "%lu"), (u_long)ndx);
-		return (EINVAL);
-	}
+    if (ndx >= DB_user_BEGIN) {
+        __db_errx(
+            env, DB_STR_A("0515", "Attempting to add internal record with invalid type %lu", "%lu"),
+            (u_long)ndx);
+        return (EINVAL);
+    }
 
-	/* Check if we have to grow the table. */
-	if (ndx >= dtab->int_size) {
-		nsize = ndx + 40;
-		if ((ret =
-		    __os_realloc(env, nsize * sizeof((dtab->int_dispatch)[0]),
-		    &dtab->int_dispatch)) != 0)
-			return (ret);
-		for (i = dtab->int_size; i < nsize; ++i)
-			(dtab->int_dispatch)[i] = NULL;
-		dtab->int_size = nsize;
-	}
+    /* Check if we have to grow the table. */
+    if (ndx >= dtab->int_size) {
+        nsize = ndx + 40;
+        if ((ret = __os_realloc(env, nsize * sizeof((dtab->int_dispatch)[0]),
+                                &dtab->int_dispatch)) != 0)
+            return (ret);
+        for (i = dtab->int_size; i < nsize; ++i)
+            (dtab->int_dispatch)[i] = NULL;
+        dtab->int_size = nsize;
+    }
 
-	(dtab->int_dispatch)[ndx] = func;
-	return (0);
+    (dtab->int_dispatch)[ndx] = func;
+    return (0);
 }
 
 /*
@@ -415,19 +395,18 @@ __db_add_recovery_int(env, dtab, func, ndx)
  * PUBLIC: int __db_txnlist_init __P((ENV *, DB_THREAD_INFO *,
  * PUBLIC:     uint32_t, uint32_t, DB_LSN *, DB_TXNHEAD **));
  */
-int
-__db_txnlist_init(env, ip, low_txn, hi_txn, trunc_lsn, retp)
-	ENV *env;
-	DB_THREAD_INFO *ip;
-	uint32_t low_txn, hi_txn;
-	DB_LSN *trunc_lsn;
-	DB_TXNHEAD **retp;
+int __db_txnlist_init(env, ip, low_txn, hi_txn, trunc_lsn, retp)
+ENV *env;
+DB_THREAD_INFO *ip;
+uint32_t low_txn, hi_txn;
+DB_LSN *trunc_lsn;
+DB_TXNHEAD **retp;
 {
-	DB_TXNHEAD *headp;
-	uint32_t size, tmp;
-	int ret;
+    DB_TXNHEAD *headp;
+    uint32_t size, tmp;
+    int ret;
 
-	/*
+    /*
 	 * Size a hash table.
 	 *	If low is zero then we are being called during rollback
 	 * and we need only one slot.
@@ -435,67 +414,66 @@ __db_txnlist_init(env, ip, low_txn, hi_txn, trunc_lsn, retp)
 	 *	The numbers here are guesses about txn density, we can afford
 	 * to look at a few entries in each slot.
 	 */
-	if (low_txn == 0)
-		size = 1;
-	else {
-		if (hi_txn < low_txn) {
-			tmp = hi_txn;
-			hi_txn = low_txn;
-			low_txn = tmp;
-		}
-		tmp = hi_txn - low_txn;
-		/* See if we wrapped around. */
-		if (tmp > (TXN_MAXIMUM - TXN_MINIMUM) / 2)
-			tmp = (low_txn - TXN_MINIMUM) + (TXN_MAXIMUM - hi_txn);
-		size = tmp / 5;
-		if (size < 100)
-			size = 100;
-	}
-	if ((ret = __os_malloc(env,
-	    sizeof(DB_TXNHEAD) + size * sizeof(headp->head), &headp)) != 0)
-		return (ret);
+    if (low_txn == 0)
+        size = 1;
+    else {
+        if (hi_txn < low_txn) {
+            tmp = hi_txn;
+            hi_txn = low_txn;
+            low_txn = tmp;
+        }
+        tmp = hi_txn - low_txn;
+        /* See if we wrapped around. */
+        if (tmp > (TXN_MAXIMUM - TXN_MINIMUM) / 2)
+            tmp = (low_txn - TXN_MINIMUM) + (TXN_MAXIMUM - hi_txn);
+        size = tmp / 5;
+        if (size < 100)
+            size = 100;
+    }
+    if ((ret = __os_malloc(env, sizeof(DB_TXNHEAD) + size * sizeof(headp->head), &headp)) != 0)
+        return (ret);
 
-	memset(headp, 0, sizeof(DB_TXNHEAD) + size * sizeof(headp->head));
-	headp->maxid = hi_txn;
-	headp->generation = 0;
-	headp->nslots = size;
-	headp->gen_alloc = 8;
-	headp->thread_info = ip;
-	if ((ret = __os_malloc(env, headp->gen_alloc *
-	    sizeof(headp->gen_array[0]), &headp->gen_array)) != 0) {
-		__os_free(env, headp);
-		return (ret);
-	}
-	headp->gen_array[0].generation = 0;
-	headp->gen_array[0].txn_min = TXN_MINIMUM;
-	headp->gen_array[0].txn_max = TXN_MAXIMUM;
-	if (trunc_lsn != NULL) {
-		headp->trunc_lsn = *trunc_lsn;
-		headp->maxlsn = *trunc_lsn;
-	} else {
-		ZERO_LSN(headp->trunc_lsn);
-		ZERO_LSN(headp->maxlsn);
-	}
-	ZERO_LSN(headp->ckplsn);
+    memset(headp, 0, sizeof(DB_TXNHEAD) + size * sizeof(headp->head));
+    headp->maxid = hi_txn;
+    headp->generation = 0;
+    headp->nslots = size;
+    headp->gen_alloc = 8;
+    headp->thread_info = ip;
+    if ((ret = __os_malloc(env, headp->gen_alloc * sizeof(headp->gen_array[0]),
+                           &headp->gen_array)) != 0) {
+        __os_free(env, headp);
+        return (ret);
+    }
+    headp->gen_array[0].generation = 0;
+    headp->gen_array[0].txn_min = TXN_MINIMUM;
+    headp->gen_array[0].txn_max = TXN_MAXIMUM;
+    if (trunc_lsn != NULL) {
+        headp->trunc_lsn = *trunc_lsn;
+        headp->maxlsn = *trunc_lsn;
+    } else {
+        ZERO_LSN(headp->trunc_lsn);
+        ZERO_LSN(headp->maxlsn);
+    }
+    ZERO_LSN(headp->ckplsn);
 
-	*retp = headp;
-	return (0);
+    *retp = headp;
+    return (0);
 }
 
-#define	FIND_GENERATION(hp, txnid, gen) do {				\
-	uint32_t __i;							\
-	for (__i = 0; __i <= (hp)->generation; __i++)			\
-		/* The range may wrap around the end. */		\
-		if ((hp)->gen_array[__i].txn_min <			\
-		    (hp)->gen_array[__i].txn_max ?			\
-		    ((txnid) >= (hp)->gen_array[__i].txn_min &&		\
-		    (txnid) <= (hp)->gen_array[__i].txn_max) :		\
-		    ((txnid) >= (hp)->gen_array[__i].txn_min ||		\
-		    (txnid) <= (hp)->gen_array[__i].txn_max))		\
-			break;						\
-	DB_ASSERT(env, __i <= (hp)->generation);			\
-	gen = (hp)->gen_array[__i].generation;				\
-} while (0)
+#define FIND_GENERATION(hp, txnid, gen)                                                            \
+    do {                                                                                           \
+        uint32_t __i;                                                                              \
+        for (__i = 0; __i <= (hp)->generation; __i++)                                              \
+            /* The range may wrap around the end. */                                               \
+            if ((hp)->gen_array[__i].txn_min < (hp)->gen_array[__i].txn_max                        \
+                    ? ((txnid) >= (hp)->gen_array[__i].txn_min &&                                  \
+                       (txnid) <= (hp)->gen_array[__i].txn_max)                                    \
+                    : ((txnid) >= (hp)->gen_array[__i].txn_min ||                                  \
+                       (txnid) <= (hp)->gen_array[__i].txn_max))                                   \
+                break;                                                                             \
+        DB_ASSERT(env, __i <= (hp)->generation);                                                   \
+        gen = (hp)->gen_array[__i].generation;                                                     \
+    } while (0)
 
 /*
  * __db_txnlist_add --
@@ -504,35 +482,33 @@ __db_txnlist_init(env, ip, low_txn, hi_txn, trunc_lsn, retp)
  * PUBLIC: int __db_txnlist_add __P((ENV *,
  * PUBLIC:     DB_TXNHEAD *, uint32_t, uint32_t, DB_LSN *));
  */
-int
-__db_txnlist_add(env, hp, txnid, status, lsn)
-	ENV *env;
-	DB_TXNHEAD *hp;
-	uint32_t txnid, status;
-	DB_LSN *lsn;
+int __db_txnlist_add(env, hp, txnid, status, lsn)
+ENV *env;
+DB_TXNHEAD *hp;
+uint32_t txnid, status;
+DB_LSN *lsn;
 {
-	DB_TXNLIST *elp;
-	int ret;
+    DB_TXNLIST *elp;
+    int ret;
 
-	if ((ret = __os_malloc(env, sizeof(DB_TXNLIST), &elp)) != 0)
-		return (ret);
+    if ((ret = __os_malloc(env, sizeof(DB_TXNLIST), &elp)) != 0)
+        return (ret);
 
-	LIST_INSERT_HEAD(&hp->head[DB_TXNLIST_MASK(hp, txnid)], elp, links);
+    LIST_INSERT_HEAD(&hp->head[DB_TXNLIST_MASK(hp, txnid)], elp, links);
 
-	/* Find the most recent generation containing this ID */
-	FIND_GENERATION(hp, txnid, elp->u.t.generation);
-	elp->type = TXNLIST_TXNID;
-	elp->u.t.txnid = txnid;
-	elp->u.t.status = status;
-	if (txnid > hp->maxid)
-		hp->maxid = txnid;
-	if (lsn != NULL && IS_ZERO_LSN(hp->maxlsn) && status == TXN_COMMIT)
-		hp->maxlsn = *lsn;
+    /* Find the most recent generation containing this ID */
+    FIND_GENERATION(hp, txnid, elp->u.t.generation);
+    elp->type = TXNLIST_TXNID;
+    elp->u.t.txnid = txnid;
+    elp->u.t.status = status;
+    if (txnid > hp->maxid)
+        hp->maxid = txnid;
+    if (lsn != NULL && IS_ZERO_LSN(hp->maxlsn) && status == TXN_COMMIT)
+        hp->maxlsn = *lsn;
 
-	DB_ASSERT(env, lsn == NULL ||
-	    status != TXN_COMMIT || LOG_COMPARE(&hp->maxlsn, lsn) >= 0);
+    DB_ASSERT(env, lsn == NULL || status != TXN_COMMIT || LOG_COMPARE(&hp->maxlsn, lsn) >= 0);
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -541,17 +517,15 @@ __db_txnlist_add(env, hp, txnid, status, lsn)
  *
  * PUBLIC: int __db_txnlist_remove (ENV *, DB_TXNHEAD *, uint32_t);
  */
-int
-__db_txnlist_remove(env, hp, txnid)
-	ENV *env;
-	DB_TXNHEAD *hp;
-	uint32_t txnid;
+int __db_txnlist_remove(env, hp, txnid)
+ENV *env;
+DB_TXNHEAD *hp;
+uint32_t txnid;
 {
-	DB_TXNLIST *entry;
-	uint32_t status;
+    DB_TXNLIST *entry;
+    uint32_t status;
 
-	return (__db_txnlist_find_internal(env,
-	    hp, TXNLIST_TXNID, txnid, &entry, 1, &status));
+    return (__db_txnlist_find_internal(env, hp, TXNLIST_TXNID, txnid, &entry, 1, &status));
 }
 
 /*
@@ -564,18 +538,16 @@ __db_txnlist_remove(env, hp, txnid)
  *
  * PUBLIC: void __db_txnlist_ckp (ENV *, DB_TXNHEAD *, DB_LSN *);
  */
-void
-__db_txnlist_ckp(env, hp, ckp_lsn)
-	ENV *env;
-	DB_TXNHEAD *hp;
-	DB_LSN *ckp_lsn;
+void __db_txnlist_ckp(env, hp, ckp_lsn) ENV *env;
+DB_TXNHEAD *hp;
+DB_LSN *ckp_lsn;
 {
 
-	COMPQUIET(env, NULL);
+    COMPQUIET(env, NULL);
 
-	if (IS_ZERO_LSN(hp->ckplsn) && !IS_ZERO_LSN(hp->maxlsn) &&
-	    LOG_COMPARE(&hp->maxlsn, ckp_lsn) >= 0)
-		hp->ckplsn = *ckp_lsn;
+    if (IS_ZERO_LSN(hp->ckplsn) && !IS_ZERO_LSN(hp->maxlsn) &&
+        LOG_COMPARE(&hp->maxlsn, ckp_lsn) >= 0)
+        hp->ckplsn = *ckp_lsn;
 }
 
 /*
@@ -584,39 +556,37 @@ __db_txnlist_ckp(env, hp, ckp_lsn)
  *
  * PUBLIC: void __db_txnlist_end (ENV *, DB_TXNHEAD *);
  */
-void
-__db_txnlist_end(env, hp)
-	ENV *env;
-	DB_TXNHEAD *hp;
+void __db_txnlist_end(env, hp) ENV *env;
+DB_TXNHEAD *hp;
 {
-	uint32_t i;
-	DB_TXNLIST *p;
+    uint32_t i;
+    DB_TXNLIST *p;
 
-	if (hp == NULL)
-		return;
+    if (hp == NULL)
+        return;
 
-	for (i = 0; i < hp->nslots; i++)
-		while (hp != NULL && (p = LIST_FIRST(&hp->head[i])) != NULL) {
-			switch (p->type) {
-			case TXNLIST_LSN:
-				__os_free(env, p->u.l.lsn_stack);
-				break;
-			case TXNLIST_DELETE:
-			case TXNLIST_TXNID:
-			default:
-				/*
+    for (i = 0; i < hp->nslots; i++)
+        while (hp != NULL && (p = LIST_FIRST(&hp->head[i])) != NULL) {
+            switch (p->type) {
+            case TXNLIST_LSN:
+                __os_free(env, p->u.l.lsn_stack);
+                break;
+            case TXNLIST_DELETE:
+            case TXNLIST_TXNID:
+            default:
+                /*
 				 * Possibly an incomplete DB_TXNLIST; just
 				 * free it.
 				 */
-				break;
-			}
-			LIST_REMOVE(p, links);
-			__os_free(env, p);
-		}
+                break;
+            }
+            LIST_REMOVE(p, links);
+            __os_free(env, p);
+        }
 
-	if (hp->gen_array != NULL)
-		__os_free(env, hp->gen_array);
-	__os_free(env, hp);
+    if (hp->gen_array != NULL)
+        __os_free(env, hp->gen_array);
+    __os_free(env, hp);
 }
 
 /*
@@ -630,19 +600,17 @@ __db_txnlist_end(env, hp)
  * PUBLIC: int __db_txnlist_find __P((ENV *,
  * PUBLIC:     DB_TXNHEAD *, uint32_t, uint32_t *));
  */
-int
-__db_txnlist_find(env, hp, txnid, statusp)
-	ENV *env;
-	DB_TXNHEAD *hp;
-	uint32_t txnid, *statusp;
+int __db_txnlist_find(env, hp, txnid, statusp)
+ENV *env;
+DB_TXNHEAD *hp;
+uint32_t txnid, *statusp;
 {
-	DB_TXNLIST *entry;
+    DB_TXNLIST *entry;
 
-	if (txnid == 0)
-		return (DB_NOTFOUND);
+    if (txnid == 0)
+        return (DB_NOTFOUND);
 
-	return (__db_txnlist_find_internal(env, hp,
-	    TXNLIST_TXNID, txnid, &entry, 0, statusp));
+    return (__db_txnlist_find_internal(env, hp, TXNLIST_TXNID, txnid, &entry, 0, statusp));
 }
 
 /*
@@ -653,40 +621,38 @@ __db_txnlist_find(env, hp, txnid, statusp)
  * PUBLIC: int __db_txnlist_update __P((ENV *, DB_TXNHEAD *,
  * PUBLIC:     uint32_t, uint32_t, DB_LSN *, uint32_t *, int));
  */
-int
-__db_txnlist_update(env, hp, txnid, status, lsn, ret_status, add_ok)
-	ENV *env;
-	DB_TXNHEAD *hp;
-	uint32_t txnid, status;
-	DB_LSN *lsn;
-	uint32_t *ret_status;
-	int add_ok;
+int __db_txnlist_update(env, hp, txnid, status, lsn, ret_status, add_ok)
+ENV *env;
+DB_TXNHEAD *hp;
+uint32_t txnid, status;
+DB_LSN *lsn;
+uint32_t *ret_status;
+int add_ok;
 {
-	DB_TXNLIST *elp;
-	int ret;
+    DB_TXNLIST *elp;
+    int ret;
 
-	if (txnid == 0)
-		return (DB_NOTFOUND);
+    if (txnid == 0)
+        return (DB_NOTFOUND);
 
-	ret = __db_txnlist_find_internal(env,
-	    hp, TXNLIST_TXNID, txnid, &elp, 0, ret_status);
+    ret = __db_txnlist_find_internal(env, hp, TXNLIST_TXNID, txnid, &elp, 0, ret_status);
 
-	if (ret == DB_NOTFOUND && add_ok) {
-		*ret_status = status;
-		return (__db_txnlist_add(env, hp, txnid, status, lsn));
-	}
-	if (ret != 0)
-		return (ret);
+    if (ret == DB_NOTFOUND && add_ok) {
+        *ret_status = status;
+        return (__db_txnlist_add(env, hp, txnid, status, lsn));
+    }
+    if (ret != 0)
+        return (ret);
 
-	if (*ret_status == TXN_IGNORE)
-		return (0);
+    if (*ret_status == TXN_IGNORE)
+        return (0);
 
-	elp->u.t.status = status;
+    elp->u.t.status = status;
 
-	if (lsn != NULL && IS_ZERO_LSN(hp->maxlsn) && status == TXN_COMMIT)
-		hp->maxlsn = *lsn;
+    if (lsn != NULL && IS_ZERO_LSN(hp->maxlsn) && status == TXN_COMMIT)
+        hp->maxlsn = *lsn;
 
-	return (ret);
+    return (ret);
 }
 
 /*
@@ -696,70 +662,68 @@ __db_txnlist_update(env, hp, txnid, status, lsn, ret_status, add_ok)
  *	item is found, we return the status.  Currently we always call this
  *	with an initialized list pointer but checking for NULL keeps it general.
  */
-static int
-__db_txnlist_find_internal(env,
-    hp, type, txnid, txnlistp, del, statusp)
-	ENV *env;
-	DB_TXNHEAD *hp;
-	db_txnlist_type type;
-	uint32_t  txnid;
-	DB_TXNLIST **txnlistp;
-	int del;
-	uint32_t *statusp;
+static int __db_txnlist_find_internal(env, hp, type, txnid, txnlistp, del, statusp)
+ENV *env;
+DB_TXNHEAD *hp;
+db_txnlist_type type;
+uint32_t txnid;
+DB_TXNLIST **txnlistp;
+int del;
+uint32_t *statusp;
 {
-	struct __db_headlink *head;
-	DB_TXNLIST *p;
-	uint32_t generation, hash;
-	int ret;
+    struct __db_headlink *head;
+    DB_TXNLIST *p;
+    uint32_t generation, hash;
+    int ret;
 
-	ret = 0;
+    ret = 0;
 
-	if (hp == NULL)
-		return (DB_NOTFOUND);
+    if (hp == NULL)
+        return (DB_NOTFOUND);
 
-	switch (type) {
-	case TXNLIST_TXNID:
-		hash = txnid;
-		FIND_GENERATION(hp, txnid, generation);
-		break;
-	case TXNLIST_DELETE:
-	case TXNLIST_LSN:
-	default:
-		return (__env_panic(env, EINVAL));
-	}
+    switch (type) {
+    case TXNLIST_TXNID:
+        hash = txnid;
+        FIND_GENERATION(hp, txnid, generation);
+        break;
+    case TXNLIST_DELETE:
+    case TXNLIST_LSN:
+    default:
+        return (__env_panic(env, EINVAL));
+    }
 
-	head = &hp->head[DB_TXNLIST_MASK(hp, hash)];
-	LIST_FOREACH(p, head, links) {
-		if (p->type != type)
-			continue;
-		switch (type) {
-		case TXNLIST_TXNID:
-			if (p->u.t.txnid != txnid ||
-			    generation != p->u.t.generation)
-				continue;
-			*statusp = p->u.t.status;
-			break;
+    head = &hp->head[DB_TXNLIST_MASK(hp, hash)];
+    LIST_FOREACH(p, head, links)
+    {
+        if (p->type != type)
+            continue;
+        switch (type) {
+        case TXNLIST_TXNID:
+            if (p->u.t.txnid != txnid || generation != p->u.t.generation)
+                continue;
+            *statusp = p->u.t.status;
+            break;
 
-		case TXNLIST_DELETE:
-		case TXNLIST_LSN:
-		default:
-			return (__env_panic(env, EINVAL));
-		}
-		if (del == 1) {
-			LIST_REMOVE(p, links);
-			__os_free(env, p);
-			*txnlistp = NULL;
-		} else if (p != LIST_FIRST(head)) {
-			/* Move it to head of list. */
-			LIST_REMOVE(p, links);
-			LIST_INSERT_HEAD(head, p, links);
-			*txnlistp = p;
-		} else
-			*txnlistp = p;
-		return (ret);
-	}
+        case TXNLIST_DELETE:
+        case TXNLIST_LSN:
+        default:
+            return (__env_panic(env, EINVAL));
+        }
+        if (del == 1) {
+            LIST_REMOVE(p, links);
+            __os_free(env, p);
+            *txnlistp = NULL;
+        } else if (p != LIST_FIRST(head)) {
+            /* Move it to head of list. */
+            LIST_REMOVE(p, links);
+            LIST_INSERT_HEAD(head, p, links);
+            *txnlistp = p;
+        } else
+            *txnlistp = p;
+        return (ret);
+    }
 
-	return (DB_NOTFOUND);
+    return (DB_NOTFOUND);
 }
 
 /*
@@ -769,16 +733,15 @@ __db_txnlist_find_internal(env,
  * PUBLIC: int __db_txnlist_gen __P((ENV *,
  * PUBLIC:       DB_TXNHEAD *, int, uint32_t, uint32_t));
  */
-int
-__db_txnlist_gen(env, hp, incr, min, max)
-	ENV *env;
-	DB_TXNHEAD *hp;
-	int incr;
-	uint32_t min, max;
+int __db_txnlist_gen(env, hp, incr, min, max)
+ENV *env;
+DB_TXNHEAD *hp;
+int incr;
+uint32_t min, max;
 {
-	int ret;
+    int ret;
 
-	/*
+    /*
 	 * During recovery generation numbers keep track of "restart"
 	 * checkpoints and recycle records.  Restart checkpoints occur
 	 * whenever we take a checkpoint and there are no outstanding
@@ -790,25 +753,23 @@ __db_txnlist_gen(env, hp, incr, min, max)
 	 * is given the generation number of the first range it falls into
 	 * in the stack.
 	 */
-	if (incr < 0) {
-		--hp->generation;
-		memmove(hp->gen_array, &hp->gen_array[1],
-		    (hp->generation + 1) * sizeof(hp->gen_array[0]));
-	} else {
-		++hp->generation;
-		if (hp->generation >= hp->gen_alloc) {
-			hp->gen_alloc *= 2;
-			if ((ret = __os_realloc(env, hp->gen_alloc *
-			    sizeof(hp->gen_array[0]), &hp->gen_array)) != 0)
-				return (ret);
-		}
-		memmove(&hp->gen_array[1], &hp->gen_array[0],
-		    hp->generation * sizeof(hp->gen_array[0]));
-		hp->gen_array[0].generation = hp->generation;
-		hp->gen_array[0].txn_min = min;
-		hp->gen_array[0].txn_max = max;
-	}
-	return (0);
+    if (incr < 0) {
+        --hp->generation;
+        memmove(hp->gen_array, &hp->gen_array[1], (hp->generation + 1) * sizeof(hp->gen_array[0]));
+    } else {
+        ++hp->generation;
+        if (hp->generation >= hp->gen_alloc) {
+            hp->gen_alloc *= 2;
+            if ((ret = __os_realloc(env, hp->gen_alloc * sizeof(hp->gen_array[0]),
+                                    &hp->gen_array)) != 0)
+                return (ret);
+        }
+        memmove(&hp->gen_array[1], &hp->gen_array[0], hp->generation * sizeof(hp->gen_array[0]));
+        hp->gen_array[0].generation = hp->generation;
+        hp->gen_array[0].txn_min = min;
+        hp->gen_array[0].txn_max = max;
+    }
+    return (0);
 }
 
 /*
@@ -817,39 +778,38 @@ __db_txnlist_gen(env, hp, incr, min, max)
  *
  * PUBLIC: int __db_txnlist_lsnadd (ENV *, DB_TXNHEAD *, DB_LSN *);
  */
-int
-__db_txnlist_lsnadd(env, hp, lsnp)
-	ENV *env;
-	DB_TXNHEAD *hp;
-	DB_LSN *lsnp;
+int __db_txnlist_lsnadd(env, hp, lsnp)
+ENV *env;
+DB_TXNHEAD *hp;
+DB_LSN *lsnp;
 {
-	DB_TXNLIST *elp;
-	int ret;
+    DB_TXNLIST *elp;
+    int ret;
 
-	if (IS_ZERO_LSN(*lsnp))
-		return (0);
+    if (IS_ZERO_LSN(*lsnp))
+        return (0);
 
-	LIST_FOREACH(elp, &hp->head[0], links)
-		if (elp->type == TXNLIST_LSN)
-			break;
+    LIST_FOREACH(elp, &hp->head[0], links)
+    if (elp->type == TXNLIST_LSN)
+        break;
 
-	if (elp == NULL) {
-		if ((ret = __db_txnlist_lsninit(env, hp, lsnp)) != 0)
-			return (ret);
-		return (DB_SURPRISE_KID);
-	}
+    if (elp == NULL) {
+        if ((ret = __db_txnlist_lsninit(env, hp, lsnp)) != 0)
+            return (ret);
+        return (DB_SURPRISE_KID);
+    }
 
-	if (elp->u.l.stack_indx == elp->u.l.stack_size) {
-		elp->u.l.stack_size <<= 1;
-		if ((ret = __os_realloc(env, sizeof(DB_LSN) *
-		     elp->u.l.stack_size, &elp->u.l.lsn_stack)) != 0) {
-			__db_txnlist_end(env, hp);
-			return (ret);
-		}
-	}
-	elp->u.l.lsn_stack[elp->u.l.stack_indx++] = *lsnp;
+    if (elp->u.l.stack_indx == elp->u.l.stack_size) {
+        elp->u.l.stack_size <<= 1;
+        if ((ret = __os_realloc(env, sizeof(DB_LSN) * elp->u.l.stack_size, &elp->u.l.lsn_stack)) !=
+            0) {
+            __db_txnlist_end(env, hp);
+            return (ret);
+        }
+    }
+    elp->u.l.lsn_stack[elp->u.l.stack_indx++] = *lsnp;
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -859,30 +819,29 @@ __db_txnlist_lsnadd(env, hp, lsnp)
  * PUBLIC:     DB_TXNHEAD *, DB_LSN *, uint32_t));
  *	Get the lsn saved from a txn_child record.
  */
-int
-__db_txnlist_lsnget(env, hp, lsnp, flags)
-	ENV *env;
-	DB_TXNHEAD *hp;
-	DB_LSN *lsnp;
-	uint32_t flags;
+int __db_txnlist_lsnget(env, hp, lsnp, flags)
+ENV *env;
+DB_TXNHEAD *hp;
+DB_LSN *lsnp;
+uint32_t flags;
 {
-	DB_TXNLIST *elp;
+    DB_TXNLIST *elp;
 
-	COMPQUIET(env, NULL);
-	COMPQUIET(flags, 0);
+    COMPQUIET(env, NULL);
+    COMPQUIET(flags, 0);
 
-	LIST_FOREACH(elp, &hp->head[0], links)
-		if (elp->type == TXNLIST_LSN)
-			break;
+    LIST_FOREACH(elp, &hp->head[0], links)
+    if (elp->type == TXNLIST_LSN)
+        break;
 
-	if (elp == NULL || elp->u.l.stack_indx == 0) {
-		ZERO_LSN(*lsnp);
-		return (0);
-	}
+    if (elp == NULL || elp->u.l.stack_indx == 0) {
+        ZERO_LSN(*lsnp);
+        return (0);
+    }
 
-	*lsnp = elp->u.l.lsn_stack[--elp->u.l.stack_indx];
+    *lsnp = elp->u.l.lsn_stack[--elp->u.l.stack_indx];
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -891,33 +850,32 @@ __db_txnlist_lsnget(env, hp, lsnp, flags)
  *
  * PUBLIC: int __db_txnlist_lsninit (ENV *, DB_TXNHEAD *, DB_LSN *);
  */
-int
-__db_txnlist_lsninit(env, hp, lsnp)
-	ENV *env;
-	DB_TXNHEAD *hp;
-	DB_LSN *lsnp;
+int __db_txnlist_lsninit(env, hp, lsnp)
+ENV *env;
+DB_TXNHEAD *hp;
+DB_LSN *lsnp;
 {
-	DB_TXNLIST *elp;
-	int ret;
+    DB_TXNLIST *elp;
+    int ret;
 
-	elp = NULL;
+    elp = NULL;
 
-	if ((ret = __os_malloc(env, sizeof(DB_TXNLIST), &elp)) != 0)
-		goto err;
-	LIST_INSERT_HEAD(&hp->head[0], elp, links);
+    if ((ret = __os_malloc(env, sizeof(DB_TXNLIST), &elp)) != 0)
+        goto err;
+    LIST_INSERT_HEAD(&hp->head[0], elp, links);
 
-	elp->type = TXNLIST_LSN;
-	if ((ret = __os_malloc(env,
-	    sizeof(DB_LSN) * DB_LSN_STACK_SIZE, &elp->u.l.lsn_stack)) != 0)
-		goto err;
-	elp->u.l.stack_indx = 1;
-	elp->u.l.stack_size = DB_LSN_STACK_SIZE;
-	elp->u.l.lsn_stack[0] = *lsnp;
+    elp->type = TXNLIST_LSN;
+    if ((ret = __os_malloc(env, sizeof(DB_LSN) * DB_LSN_STACK_SIZE, &elp->u.l.lsn_stack)) != 0)
+        goto err;
+    elp->u.l.stack_indx = 1;
+    elp->u.l.stack_size = DB_LSN_STACK_SIZE;
+    elp->u.l.lsn_stack[0] = *lsnp;
 
-	return (0);
+    return (0);
 
-err:	__db_txnlist_end(env, hp);
-	return (ret);
+err:
+    __db_txnlist_end(env, hp);
+    return (ret);
 }
 
 #ifdef DEBUG
@@ -927,51 +885,48 @@ err:	__db_txnlist_end(env, hp);
  *
  * PUBLIC: void __db_txnlist_print (DB_TXNHEAD *);
  */
-void
-__db_txnlist_print(hp)
-	DB_TXNHEAD *hp;
+void __db_txnlist_print(hp) DB_TXNHEAD *hp;
 {
-	DB_TXNLIST *p;
-	uint32_t i;
-	char *txntype;
+    DB_TXNLIST *p;
+    uint32_t i;
+    char *txntype;
 
-	printf("Maxid: %lu Generation: %lu\n",
-	    (u_long)hp->maxid, (u_long)hp->generation);
-	for (i = 0; i < hp->nslots; i++)
-		LIST_FOREACH(p, &hp->head[i], links) {
-			if (p->type != TXNLIST_TXNID) {
-				printf("Unrecognized type: %d\n", p->type);
-				continue;
-			}
-			switch (p->u.t.status) {
-			case TXN_OK:
-				txntype = "OK";
-				break;
-			case TXN_COMMIT:
-				txntype = "commit";
-				break;
-			case TXN_PREPARE:
-				txntype = "prepare";
-				break;
-			case TXN_ABORT:
-				txntype = "abort";
-				break;
-			case TXN_IGNORE:
-				txntype = "ignore";
-				break;
-			case TXN_EXPECTED:
-				txntype = "expected";
-				break;
-			case TXN_UNEXPECTED:
-				txntype = "unexpected";
-				break;
-			default:
-				txntype = "UNKNOWN";
-				break;
-			}
-			printf("TXNID: %lx(%lu): %s\n",
-			    (u_long)p->u.t.txnid,
-			    (u_long)p->u.t.generation, txntype);
-		}
+    printf("Maxid: %lu Generation: %lu\n", (u_long)hp->maxid, (u_long)hp->generation);
+    for (i = 0; i < hp->nslots; i++)
+        LIST_FOREACH(p, &hp->head[i], links)
+        {
+            if (p->type != TXNLIST_TXNID) {
+                printf("Unrecognized type: %d\n", p->type);
+                continue;
+            }
+            switch (p->u.t.status) {
+            case TXN_OK:
+                txntype = "OK";
+                break;
+            case TXN_COMMIT:
+                txntype = "commit";
+                break;
+            case TXN_PREPARE:
+                txntype = "prepare";
+                break;
+            case TXN_ABORT:
+                txntype = "abort";
+                break;
+            case TXN_IGNORE:
+                txntype = "ignore";
+                break;
+            case TXN_EXPECTED:
+                txntype = "expected";
+                break;
+            case TXN_UNEXPECTED:
+                txntype = "unexpected";
+                break;
+            default:
+                txntype = "UNKNOWN";
+                break;
+            }
+            printf("TXNID: %lx(%lu): %s\n", (u_long)p->u.t.txnid, (u_long)p->u.t.generation,
+                   txntype);
+        }
 }
 #endif

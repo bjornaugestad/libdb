@@ -46,7 +46,7 @@
  * dbenv==NULL path; stub them (CBMC has no variadic fprintf body).  This
  * does not affect the parse logic or return value we are verifying. */
 #define fprintf(...) (0)
-#define strerror(e)  ("")
+#define strerror(e) ("")
 
 /*
  * CBMC ships a model for strtol but NOT strtoul.  We supply a small faithful
@@ -61,24 +61,25 @@
 #define strtoul cbmc_strtoul
 static unsigned long cbmc_strtoul(const char *nptr, char **endptr, int base)
 {
-	unsigned long v = 0;
-	const char *s = nptr;
-	(void)base; /* base 10 only in this codebase */
-	while (*s >= '0' && *s <= '9') {
-		unsigned d = (unsigned)(*s - '0');
-		if (v > (ULONG_MAX - d) / 10) {
-			v = ULONG_MAX;
-			errno = ERANGE;
-			/* consume remaining digits */
-			while (*s >= '0' && *s <= '9') s++;
-			break;
-		}
-		v = v * 10 + d;
-		s++;
-	}
-	if (endptr != NULL)
-		*endptr = (char *)s;
-	return v;
+    unsigned long v = 0;
+    const char *s = nptr;
+    (void)base; /* base 10 only in this codebase */
+    while (*s >= '0' && *s <= '9') {
+        unsigned d = (unsigned)(*s - '0');
+        if (v > (ULONG_MAX - d) / 10) {
+            v = ULONG_MAX;
+            errno = ERANGE;
+            /* consume remaining digits */
+            while (*s >= '0' && *s <= '9')
+                s++;
+            break;
+        }
+        v = v * 10 + d;
+        s++;
+    }
+    if (endptr != NULL)
+        *endptr = (char *)s;
+    return v;
 }
 
 typedef unsigned long u_long;
@@ -87,11 +88,11 @@ typedef unsigned long u_long;
 /* dbenv is always NULL at runtime, but the error branches reference
  * dbenv->err / dbenv->errx, so the type must have those members. */
 typedef struct __db_env {
-	void (*err)(struct __db_env *, int, const char *, ...);
-	void (*errx)(struct __db_env *, const char *, ...);
+    void (*err)(struct __db_env *, int, const char *, ...);
+    void (*errx)(struct __db_env *, const char *, ...);
 } DB_ENV;
 #define __os_set_errno(e) (errno = (e))
-#define __os_get_errno()  (errno)
+#define __os_get_errno() (errno)
 #define DB_STR_A(id, msg, fmt) (msg)
 
 /* Pull in the REAL parsers (empty db_config.h / db_int.h on the -I path). */
@@ -104,43 +105,42 @@ u_long nondet_ulong(void);
 
 void harness_long(void)
 {
-	char p[SLEN];
-	long min = nondet_long(), max = nondet_long(), store;
-	int ret, i;
+    char p[SLEN];
+    long min = nondet_long(), max = nondet_long(), store;
+    int ret, i;
 
-	/* Nondeterministic NUL-terminated string. */
-	for (i = 0; i < SLEN - 1; i++)
-		p[i] = (char)nondet_int();
-	p[SLEN - 1] = '\0';
-	__CPROVER_assume(min <= max);
+    /* Nondeterministic NUL-terminated string. */
+    for (i = 0; i < SLEN - 1; i++)
+        p[i] = (char)nondet_int();
+    p[SLEN - 1] = '\0';
+    __CPROVER_assume(min <= max);
 
-	store = nondet_long(); /* poison: must be overwritten only on success */
-	ret = __db_getlong(NULL, "cbmc", p, min, max, &store);
+    store = nondet_long(); /* poison: must be overwritten only on success */
+    ret = __db_getlong(NULL, "cbmc", p, min, max, &store);
 
-	if (ret == 0) {
-		__CPROVER_assert(store >= min && store <= max,
-		    "__db_getlong success => result within [min,max]");
-	}
+    if (ret == 0) {
+        __CPROVER_assert(store >= min && store <= max,
+                         "__db_getlong success => result within [min,max]");
+    }
 }
 
 void harness_ulong(void)
 {
-	char p[SLEN];
-	u_long min = nondet_ulong(), max = nondet_ulong(), store;
-	int ret, i;
+    char p[SLEN];
+    u_long min = nondet_ulong(), max = nondet_ulong(), store;
+    int ret, i;
 
-	for (i = 0; i < SLEN - 1; i++)
-		p[i] = (char)nondet_int();
-	p[SLEN - 1] = '\0';
+    for (i = 0; i < SLEN - 1; i++)
+        p[i] = (char)nondet_int();
+    p[SLEN - 1] = '\0';
 
-	store = nondet_ulong();
-	ret = __db_getulong(NULL, "cbmc", p, min, max, &store);
+    store = nondet_ulong();
+    ret = __db_getulong(NULL, "cbmc", p, min, max, &store);
 
-	if (ret == 0) {
-		__CPROVER_assert(store >= min,
-		    "__db_getulong success => result >= min");
-		/* Documented contract: max==0 means "no upper bound". */
-		__CPROVER_assert(max == 0 || store <= max,
-		    "__db_getulong success => result <= max (unless max==0)");
-	}
+    if (ret == 0) {
+        __CPROVER_assert(store >= min, "__db_getulong success => result >= min");
+        /* Documented contract: max==0 means "no upper bound". */
+        __CPROVER_assert(max == 0 || store <= max,
+                         "__db_getulong success => result <= max (unless max==0)");
+    }
 }

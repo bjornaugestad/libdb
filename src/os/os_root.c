@@ -16,12 +16,11 @@
  *
  * PUBLIC: int __os_isroot (void);
  */
-int
-__os_isroot()
+int __os_isroot()
 {
 #ifdef HAVE_GETUID
-	return (getuid() == 0);
+    return (getuid() == 0);
 #else
-	return (0);
+    return (0);
 #endif
 }

@@ -11,7 +11,7 @@
 #include "db_int.h"
 
 #ifdef HAVE_FAULT_INJECT
-#include "fi_alloc.h"		/* Malloc-failure injection (--enable-faultinject). */
+#include "fi_alloc.h" /* Malloc-failure injection (--enable-faultinject). */
 /*
  * FI_FAIL() --
  *	Consulted once per allocation from the __os_* seam.  Non-zero when
@@ -20,17 +20,17 @@
  *	runs exactly as for a real malloc() failure.  Compiles to constant
  *	0 in production, so a stock build is bit-for-bit unchanged.
  */
-#define	FI_FAIL()	__db_fi_fail()
+#define FI_FAIL() __db_fi_fail()
 #else
-#define	FI_FAIL()	0
+#define FI_FAIL() 0
 #endif
 
 #ifdef DIAGNOSTIC
-static void __os_guard (ENV *);
+static void __os_guard(ENV *);
 
 typedef union {
-	size_t size;
-	uintmax_t align;
+    size_t size;
+    uintmax_t align;
 } db_allocinfo_t;
 #endif
 
@@ -61,51 +61,47 @@ typedef union {
  *
  * PUBLIC: int __os_umalloc (ENV *, size_t, void *);
  */
-int
-__os_umalloc(env, size, storep)
-	ENV *env;
-	size_t size;
-	void *storep;
+int __os_umalloc(env, size, storep)
+ENV *env;
+size_t size;
+void *storep;
 {
-	DB_ENV *dbenv;
-	int ret;
+    DB_ENV *dbenv;
+    int ret;
 
-	dbenv = env == NULL ? NULL : env->dbenv;
+    dbenv = env == NULL ? NULL : env->dbenv;
 
-	/* Never allocate 0 bytes -- some C libraries don't like it. */
-	if (size == 0)
-		++size;
+    /* Never allocate 0 bytes -- some C libraries don't like it. */
+    if (size == 0)
+        ++size;
 
-	if (dbenv == NULL || dbenv->db_malloc == NULL) {
-		if (FI_FAIL())
-			*(void **)storep = NULL;
-		else if (DB_GLOBAL(j_malloc) != NULL)
-			*(void **)storep = DB_GLOBAL(j_malloc)(size);
-		else
-			*(void **)storep = malloc(size);
-		if (*(void **)storep == NULL) {
-			/*
+    if (dbenv == NULL || dbenv->db_malloc == NULL) {
+        if (FI_FAIL())
+            *(void **)storep = NULL;
+        else if (DB_GLOBAL(j_malloc) != NULL)
+            *(void **)storep = DB_GLOBAL(j_malloc)(size);
+        else
+            *(void **)storep = malloc(size);
+        if (*(void **)storep == NULL) {
+            /*
 			 *  Correct error return, see __os_malloc.
 			 */
-			if ((ret = __os_get_errno_ret_zero()) == 0) {
-				ret = ENOMEM;
-				__os_set_errno(ENOMEM);
-			}
-			__db_err(env, ret, DB_STR_A("0143", "malloc: %lu",
-			    "%lu"), (u_long)size);
-			return (ret);
-		}
-		return (0);
-	}
+            if ((ret = __os_get_errno_ret_zero()) == 0) {
+                ret = ENOMEM;
+                __os_set_errno(ENOMEM);
+            }
+            __db_err(env, ret, DB_STR_A("0143", "malloc: %lu", "%lu"), (u_long)size);
+            return (ret);
+        }
+        return (0);
+    }
 
-	if ((*(void **)storep =
-	    FI_FAIL() ? NULL : dbenv->db_malloc(size)) == NULL) {
-		__db_errx(env, DB_STR("0144",
-		    "user-specified malloc function returned NULL"));
-		return (ENOMEM);
-	}
+    if ((*(void **)storep = FI_FAIL() ? NULL : dbenv->db_malloc(size)) == NULL) {
+        __db_errx(env, DB_STR("0144", "user-specified malloc function returned NULL"));
+        return (ENOMEM);
+    }
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -116,56 +112,52 @@ __os_umalloc(env, size, storep)
  *
  * PUBLIC: int __os_urealloc (ENV *, size_t, void *);
  */
-int
-__os_urealloc(env, size, storep)
-	ENV *env;
-	size_t size;
-	void *storep;
+int __os_urealloc(env, size, storep)
+ENV *env;
+size_t size;
+void *storep;
 {
-	DB_ENV *dbenv;
-	int ret;
-	void *ptr;
+    DB_ENV *dbenv;
+    int ret;
+    void *ptr;
 
-	dbenv = env == NULL ? NULL : env->dbenv;
-	ptr = *(void **)storep;
+    dbenv = env == NULL ? NULL : env->dbenv;
+    ptr = *(void **)storep;
 
-	/* Never allocate 0 bytes -- some C libraries don't like it. */
-	if (size == 0)
-		++size;
+    /* Never allocate 0 bytes -- some C libraries don't like it. */
+    if (size == 0)
+        ++size;
 
-	if (dbenv == NULL || dbenv->db_realloc == NULL) {
-		if (ptr == NULL)
-			return (__os_umalloc(env, size, storep));
+    if (dbenv == NULL || dbenv->db_realloc == NULL) {
+        if (ptr == NULL)
+            return (__os_umalloc(env, size, storep));
 
-		if (FI_FAIL())
-			*(void **)storep = NULL;
-		else if (DB_GLOBAL(j_realloc) != NULL)
-			*(void **)storep = DB_GLOBAL(j_realloc)(ptr, size);
-		else
-			*(void **)storep = realloc(ptr, size);
-		if (*(void **)storep == NULL) {
-			/*
+        if (FI_FAIL())
+            *(void **)storep = NULL;
+        else if (DB_GLOBAL(j_realloc) != NULL)
+            *(void **)storep = DB_GLOBAL(j_realloc)(ptr, size);
+        else
+            *(void **)storep = realloc(ptr, size);
+        if (*(void **)storep == NULL) {
+            /*
 			 * Correct errno, see __os_realloc.
 			 */
-			if ((ret = __os_get_errno_ret_zero()) == 0) {
-				ret = ENOMEM;
-				__os_set_errno(ENOMEM);
-			}
-			__db_err(env, ret, DB_STR_A("0145",
-			    "realloc: %lu", "%lu"), (u_long)size);
-			return (ret);
-		}
-		return (0);
-	}
+            if ((ret = __os_get_errno_ret_zero()) == 0) {
+                ret = ENOMEM;
+                __os_set_errno(ENOMEM);
+            }
+            __db_err(env, ret, DB_STR_A("0145", "realloc: %lu", "%lu"), (u_long)size);
+            return (ret);
+        }
+        return (0);
+    }
 
-	if ((*(void **)storep =
-	    FI_FAIL() ? NULL : dbenv->db_realloc(ptr, size)) == NULL) {
-		__db_errx(env, DB_STR("0146",
-		    "User-specified realloc function returned NULL"));
-		return (ENOMEM);
-	}
+    if ((*(void **)storep = FI_FAIL() ? NULL : dbenv->db_realloc(ptr, size)) == NULL) {
+        __db_errx(env, DB_STR("0146", "User-specified realloc function returned NULL"));
+        return (ENOMEM);
+    }
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -176,21 +168,19 @@ __os_urealloc(env, size, storep)
  *
  * PUBLIC: void __os_ufree (ENV *, void *);
  */
-void
-__os_ufree(env, ptr)
-	ENV *env;
-	void *ptr;
+void __os_ufree(env, ptr) ENV *env;
+void *ptr;
 {
-	DB_ENV *dbenv;
+    DB_ENV *dbenv;
 
-	dbenv = env == NULL ? NULL : env->dbenv;
+    dbenv = env == NULL ? NULL : env->dbenv;
 
-	if (dbenv != NULL && dbenv->db_free != NULL)
-		dbenv->db_free(ptr);
-	else if (DB_GLOBAL(j_free) != NULL)
-		DB_GLOBAL(j_free)(ptr);
-	else
-		free(ptr);
+    if (dbenv != NULL && dbenv->db_free != NULL)
+        dbenv->db_free(ptr);
+    else if (DB_GLOBAL(j_free) != NULL)
+        DB_GLOBAL(j_free)(ptr);
+    else
+        free(ptr);
 }
 
 /*
@@ -199,26 +189,25 @@ __os_ufree(env, ptr)
  *
  * PUBLIC: int __os_strdup (ENV *, const char *, void *);
  */
-int
-__os_strdup(env, str, storep)
-	ENV *env;
-	const char *str;
-	void *storep;
+int __os_strdup(env, str, storep)
+ENV *env;
+const char *str;
+void *storep;
 {
-	size_t size;
-	int ret;
-	void *p;
+    size_t size;
+    int ret;
+    void *p;
 
-	*(void **)storep = NULL;
+    *(void **)storep = NULL;
 
-	size = strlen(str) + 1;
-	if ((ret = __os_malloc(env, size, &p)) != 0)
-		return (ret);
+    size = strlen(str) + 1;
+    if ((ret = __os_malloc(env, size, &p)) != 0)
+        return (ret);
 
-	memcpy(p, str, size);
+    memcpy(p, str, size);
 
-	*(void **)storep = p;
-	return (0);
+    *(void **)storep = p;
+    return (0);
 }
 
 /*
@@ -227,21 +216,20 @@ __os_strdup(env, str, storep)
  *
  * PUBLIC: int __os_calloc (ENV *, size_t, size_t, void *);
  */
-int
-__os_calloc(env, num, size, storep)
-	ENV *env;
-	size_t num, size;
-	void *storep;
+int __os_calloc(env, num, size, storep)
+ENV *env;
+size_t num, size;
+void *storep;
 {
-	int ret;
+    int ret;
 
-	size *= num;
-	if ((ret = __os_malloc(env, size, storep)) != 0)
-		return (ret);
+    size *= num;
+    if ((ret = __os_malloc(env, size, storep)) != 0)
+        return (ret);
 
-	memset(*(void **)storep, 0, size);
+    memset(*(void **)storep, 0, size);
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -250,65 +238,63 @@ __os_calloc(env, num, size, storep)
  *
  * PUBLIC: int __os_malloc (ENV *, size_t, void *);
  */
-int
-__os_malloc(env, size, storep)
-	ENV *env;
-	size_t size;
-	void *storep;
+int __os_malloc(env, size, storep)
+ENV *env;
+size_t size;
+void *storep;
 {
-	int ret;
-	void *p;
+    int ret;
+    void *p;
 
-	*(void **)storep = NULL;
+    *(void **)storep = NULL;
 
-	/* Never allocate 0 bytes -- some C libraries don't like it. */
-	if (size == 0)
-		++size;
+    /* Never allocate 0 bytes -- some C libraries don't like it. */
+    if (size == 0)
+        ++size;
 
 #ifdef DIAGNOSTIC
-	/* Add room for size and a guard byte. */
-	size += sizeof(db_allocinfo_t) + 1;
+    /* Add room for size and a guard byte. */
+    size += sizeof(db_allocinfo_t) + 1;
 #endif
 
-	if (FI_FAIL())
-		p = NULL;
-	else if (DB_GLOBAL(j_malloc) != NULL)
-		p = DB_GLOBAL(j_malloc)(size);
-	else
-		p = malloc(size);
-	if (p == NULL) {
-		/*
+    if (FI_FAIL())
+        p = NULL;
+    else if (DB_GLOBAL(j_malloc) != NULL)
+        p = DB_GLOBAL(j_malloc)(size);
+    else
+        p = malloc(size);
+    if (p == NULL) {
+        /*
 		 * Some C libraries don't correctly set errno when malloc(3)
 		 * fails.  We'd like to 0 out errno before calling malloc,
 		 * but it turns out that setting errno is quite expensive on
 		 * Windows/NT in an MT environment.
 		 */
-		if ((ret = __os_get_errno_ret_zero()) == 0) {
-			ret = ENOMEM;
-			__os_set_errno(ENOMEM);
-		}
-		__db_err(env, ret, DB_STR_A("0147", "malloc: %lu", "%lu"),
-		    (u_long)size);
-		return (ret);
-	}
+        if ((ret = __os_get_errno_ret_zero()) == 0) {
+            ret = ENOMEM;
+            __os_set_errno(ENOMEM);
+        }
+        __db_err(env, ret, DB_STR_A("0147", "malloc: %lu", "%lu"), (u_long)size);
+        return (ret);
+    }
 
 #ifdef DIAGNOSTIC
-	/* Overwrite memory. */
-	memset(p, CLEAR_BYTE, size);
+    /* Overwrite memory. */
+    memset(p, CLEAR_BYTE, size);
 
-	/*
+    /*
 	 * Guard bytes: if #DIAGNOSTIC is defined, we allocate an additional
 	 * byte after the memory and set it to a special value that we check
 	 * for when the memory is free'd.
 	 */
-	((u_int8_t *)p)[size - 1] = CLEAR_BYTE;
+    ((u_int8_t *)p)[size - 1] = CLEAR_BYTE;
 
-	((db_allocinfo_t *)p)->size = size;
-	p = &((db_allocinfo_t *)p)[1];
+    ((db_allocinfo_t *)p)->size = size;
+    p = &((db_allocinfo_t *)p)[1];
 #endif
-	*(void **)storep = p;
+    *(void **)storep = p;
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -317,76 +303,74 @@ __os_malloc(env, size, storep)
  *
  * PUBLIC: int __os_realloc (ENV *, size_t, void *);
  */
-int
-__os_realloc(env, size, storep)
-	ENV *env;
-	size_t size;
-	void *storep;
+int __os_realloc(env, size, storep)
+ENV *env;
+size_t size;
+void *storep;
 {
-	int ret;
-	void *p, *ptr;
+    int ret;
+    void *p, *ptr;
 
-	ptr = *(void **)storep;
+    ptr = *(void **)storep;
 
-	/* Never allocate 0 bytes -- some C libraries don't like it. */
-	if (size == 0)
-		++size;
+    /* Never allocate 0 bytes -- some C libraries don't like it. */
+    if (size == 0)
+        ++size;
 
-	/* If we haven't yet allocated anything yet, simply call malloc. */
-	if (ptr == NULL)
-		return (__os_malloc(env, size, storep));
+    /* If we haven't yet allocated anything yet, simply call malloc. */
+    if (ptr == NULL)
+        return (__os_malloc(env, size, storep));
 
 #ifdef DIAGNOSTIC
-	/* Add room for size and a guard byte. */
-	size += sizeof(db_allocinfo_t) + 1;
+    /* Add room for size and a guard byte. */
+    size += sizeof(db_allocinfo_t) + 1;
 
-	/* Back up to the real beginning */
-	ptr = &((db_allocinfo_t *)ptr)[-1];
+    /* Back up to the real beginning */
+    ptr = &((db_allocinfo_t *)ptr)[-1];
 
-	{
-		size_t s;
+    {
+        size_t s;
 
-		s = ((db_allocinfo_t *)ptr)->size;
-		if (((u_int8_t *)ptr)[s - 1] != CLEAR_BYTE)
-			 __os_guard(env);
-	}
+        s = ((db_allocinfo_t *)ptr)->size;
+        if (((u_int8_t *)ptr)[s - 1] != CLEAR_BYTE)
+            __os_guard(env);
+    }
 #endif
 
-	/*
+    /*
 	 * Don't overwrite the original pointer, there are places in DB we
 	 * try to continue after realloc fails.
 	 */
-	if (FI_FAIL())
-		p = NULL;
-	else if (DB_GLOBAL(j_realloc) != NULL)
-		p = DB_GLOBAL(j_realloc)(ptr, size);
-	else
-		p = realloc(ptr, size);
-	if (p == NULL) {
-		/*
+    if (FI_FAIL())
+        p = NULL;
+    else if (DB_GLOBAL(j_realloc) != NULL)
+        p = DB_GLOBAL(j_realloc)(ptr, size);
+    else
+        p = realloc(ptr, size);
+    if (p == NULL) {
+        /*
 		 * Some C libraries don't correctly set errno when malloc(3)
 		 * fails.  We'd like to 0 out errno before calling malloc,
 		 * but it turns out that setting errno is quite expensive on
 		 * Windows/NT in an MT environment.
 		 */
-		if ((ret = __os_get_errno_ret_zero()) == 0) {
-			ret = ENOMEM;
-			__os_set_errno(ENOMEM);
-		}
-		__db_err(env, ret, DB_STR_A("0148", "realloc: %lu", "%lu"),
-		    (u_long)size);
-		return (ret);
-	}
+        if ((ret = __os_get_errno_ret_zero()) == 0) {
+            ret = ENOMEM;
+            __os_set_errno(ENOMEM);
+        }
+        __db_err(env, ret, DB_STR_A("0148", "realloc: %lu", "%lu"), (u_long)size);
+        return (ret);
+    }
 #ifdef DIAGNOSTIC
-	((u_int8_t *)p)[size - 1] = CLEAR_BYTE;	/* Initialize guard byte. */
+    ((u_int8_t *)p)[size - 1] = CLEAR_BYTE; /* Initialize guard byte. */
 
-	((db_allocinfo_t *)p)->size = size;
-	p = &((db_allocinfo_t *)p)[1];
+    ((db_allocinfo_t *)p)->size = size;
+    p = &((db_allocinfo_t *)p)[1];
 #endif
 
-	*(void **)storep = p;
+    *(void **)storep = p;
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -395,43 +379,41 @@ __os_realloc(env, size, storep)
  *
  * PUBLIC: void __os_free (ENV *, void *);
  */
-void
-__os_free(env, ptr)
-	ENV *env;
-	void *ptr;
+void __os_free(env, ptr) ENV *env;
+void *ptr;
 {
 #ifdef DIAGNOSTIC
-	size_t size;
+    size_t size;
 #endif
 
-	/*
+    /*
 	 * ANSI C requires free(NULL) work.  Don't depend on the underlying
 	 * library.
 	 */
-	if (ptr == NULL)
-		return;
+    if (ptr == NULL)
+        return;
 
 #ifdef DIAGNOSTIC
-	/*
+    /*
 	 * Check that the guard byte (one past the end of the memory) is
 	 * still CLEAR_BYTE.
 	 */
-	ptr = &((db_allocinfo_t *)ptr)[-1];
-	size = ((db_allocinfo_t *)ptr)->size;
-	if (((u_int8_t *)ptr)[size - 1] != CLEAR_BYTE)
-		 __os_guard(env);
+    ptr = &((db_allocinfo_t *)ptr)[-1];
+    size = ((db_allocinfo_t *)ptr)->size;
+    if (((u_int8_t *)ptr)[size - 1] != CLEAR_BYTE)
+        __os_guard(env);
 
-	/* Overwrite memory. */
-	if (size != 0)
-		memset(ptr, CLEAR_BYTE, size);
+    /* Overwrite memory. */
+    if (size != 0)
+        memset(ptr, CLEAR_BYTE, size);
 #else
-	COMPQUIET(env, NULL);
+    COMPQUIET(env, NULL);
 #endif
 
-	if (DB_GLOBAL(j_free) != NULL)
-		DB_GLOBAL(j_free)(ptr);
-	else
-		free(ptr);
+    if (DB_GLOBAL(j_free) != NULL)
+        DB_GLOBAL(j_free)(ptr);
+    else
+        free(ptr);
 }
 
 #ifdef DIAGNOSTIC
@@ -439,14 +421,11 @@ __os_free(env, ptr)
  * __os_guard --
  *	Complain and abort.
  */
-static void
-__os_guard(env)
-	ENV *env;
+static void __os_guard(env) ENV *env;
 {
-	__db_errx(env, DB_STR("0149",
-	    "Guard byte incorrect during free"));
-	__os_abort(env);
-	/* NOTREACHED */
+    __db_errx(env, DB_STR("0149", "Guard byte incorrect during free"));
+    __os_abort(env);
+    /* NOTREACHED */
 }
 #endif
 
@@ -479,11 +458,9 @@ __os_guard(env)
  *
  * PUBLIC: void *__ua_memcpy (void *, const void *, size_t);
  */
-void *
-__ua_memcpy(dst, src, len)
-	void *dst;
-	const void *src;
-	size_t len;
+void *__ua_memcpy(dst, src, len) void *dst;
+const void *src;
+size_t len;
 {
-	return ((void *)memcpy(dst, src, len));
+    return ((void *)memcpy(dst, src, len));
 }

@@ -16,11 +16,10 @@
  *
  * PUBLIC: int __os_fs_notzero (void);
  */
-int
-__os_fs_notzero()
+int __os_fs_notzero()
 {
-	/* Most filesystems zero out implicitly created pages. */
-	return (0);
+    /* Most filesystems zero out implicitly created pages. */
+    return (0);
 }
 
 /*
@@ -29,20 +28,19 @@ __os_fs_notzero()
  *
  * PUBLIC: int __os_support_direct_io (void);
  */
-int
-__os_support_direct_io()
+int __os_support_direct_io()
 {
-	int ret;
+    int ret;
 
-	ret = 0;
+    ret = 0;
 
 #ifdef HAVE_O_DIRECT
-	ret = 1;
+    ret = 1;
 #endif
 #if defined(HAVE_DIRECTIO) && defined(DIRECTIO_ON)
-	ret = 1;
+    ret = 1;
 #endif
-	return (ret);
+    return (ret);
 }
 
 /*
@@ -51,10 +49,9 @@ __os_support_direct_io()
  *
  * PUBLIC: int __os_support_db_register (void);
  */
-int
-__os_support_db_register()
+int __os_support_db_register()
 {
-	return (1);
+    return (1);
 }
 
 /*
@@ -63,8 +60,7 @@ __os_support_db_register()
  *
  * PUBLIC: int __os_support_replication (void);
  */
-int
-__os_support_replication()
+int __os_support_replication()
 {
-	return (1);
+    return (1);
 }

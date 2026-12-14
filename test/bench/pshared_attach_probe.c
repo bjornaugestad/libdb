@@ -43,114 +43,115 @@
 #include <unistd.h>
 
 #ifndef PATH
-#define	PATH	"/tmp/pshared_attach.bin"
+#define PATH "/tmp/pshared_attach.bin"
 #endif
 
-static pthread_mutex_t *
-map_it(int create)
+static pthread_mutex_t *map_it(int create)
 {
-	void *p;
-	int fd;
+    void *p;
+    int fd;
 
-	if ((fd = open(PATH, O_RDWR | (create ? O_CREAT | O_TRUNC : 0), 0600)) < 0) {
-		perror("open"); exit(2);
-	}
-	if (create && ftruncate(fd, 4096) != 0) {
-		perror("ftruncate"); exit(2);
-	}
-	p = mmap(NULL, 4096, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
-	if (p == MAP_FAILED) {
-		perror("mmap"); exit(2);
-	}
-	(void)close(fd);
-	return ((pthread_mutex_t *)p);
+    if ((fd = open(PATH, O_RDWR | (create ? O_CREAT | O_TRUNC : 0), 0600)) < 0) {
+        perror("open");
+        exit(2);
+    }
+    if (create && ftruncate(fd, 4096) != 0) {
+        perror("ftruncate");
+        exit(2);
+    }
+    p = mmap(NULL, 4096, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+    if (p == MAP_FAILED) {
+        perror("mmap");
+        exit(2);
+    }
+    (void)close(fd);
+    return ((pthread_mutex_t *)p);
 }
 
-static int
-init_it(pthread_mutex_t *m)
+static int init_it(pthread_mutex_t *m)
 {
-	pthread_mutexattr_t a;
-	int ret;
+    pthread_mutexattr_t a;
+    int ret;
 
-	(void)pthread_mutexattr_init(&a);
-	(void)pthread_mutexattr_setpshared(&a, PTHREAD_PROCESS_SHARED);
-	ret = pthread_mutex_init(m, &a);
-	(void)pthread_mutexattr_destroy(&a);
-	return (ret);
+    (void)pthread_mutexattr_init(&a);
+    (void)pthread_mutexattr_setpshared(&a, PTHREAD_PROCESS_SHARED);
+    ret = pthread_mutex_init(m, &a);
+    (void)pthread_mutexattr_destroy(&a);
+    return (ret);
 }
 
-static void
-report(const char *arm, pthread_mutex_t *m)
+static void report(const char *arm, pthread_mutex_t *m)
 {
-	int l, u;
+    int l, u;
 
-	l = pthread_mutex_lock(m);
-	u = (l == 0) ? pthread_mutex_unlock(m) : -1;
-	printf("RESULT arm=%s lock=%d(%s) unlock=%d\n",
-	    arm, l, l ? strerror(l) : "ok", u);
+    l = pthread_mutex_lock(m);
+    u = (l == 0) ? pthread_mutex_unlock(m) : -1;
+    printf("RESULT arm=%s lock=%d(%s) unlock=%d\n", arm, l, l ? strerror(l) : "ok", u);
 }
 
-int
-main(void)
+int main(void)
 {
-	pthread_mutex_t *m;
-	pid_t kid;
-	int pfd[2], st;
-	char c;
+    pthread_mutex_t *m;
+    pid_t kid;
+    int pfd[2], st;
+    char c;
 
-	/* A: initialiser exits before the attacher locks. */
-	if ((kid = fork()) == 0) {
-		m = map_it(1);
-		if (init_it(m) != 0)
-			_exit(3);
-		_exit(0);
-	}
-	(void)waitpid(kid, &st, 0);
-	m = map_it(0);
-	report("A_init_proc_exited", m);
-	(void)munmap(m, 4096);
+    /* A: initialiser exits before the attacher locks. */
+    if ((kid = fork()) == 0) {
+        m = map_it(1);
+        if (init_it(m) != 0)
+            _exit(3);
+        _exit(0);
+    }
+    (void)waitpid(kid, &st, 0);
+    m = map_it(0);
+    report("A_init_proc_exited", m);
+    (void)munmap(m, 4096);
 
-	/* B: initialiser is still alive when the attacher locks. */
-	if (pipe(pfd) != 0) { perror("pipe"); return (2); }
-	if ((kid = fork()) == 0) {
-		m = map_it(1);
-		if (init_it(m) != 0)
-			_exit(3);
-		(void)write(pfd[1], "x", 1);
-		pause();
-		_exit(0);
-	}
-	(void)read(pfd[0], &c, 1);
-	m = map_it(0);
-	report("B_init_proc_alive", m);
-	(void)kill(kid, SIGKILL);
-	(void)waitpid(kid, &st, 0);
-	(void)munmap(m, 4096);
+    /* B: initialiser is still alive when the attacher locks. */
+    if (pipe(pfd) != 0) {
+        perror("pipe");
+        return (2);
+    }
+    if ((kid = fork()) == 0) {
+        m = map_it(1);
+        if (init_it(m) != 0)
+            _exit(3);
+        (void)write(pfd[1], "x", 1);
+        pause();
+        _exit(0);
+    }
+    (void)read(pfd[0], &c, 1);
+    m = map_it(0);
+    report("B_init_proc_alive", m);
+    (void)kill(kid, SIGKILL);
+    (void)waitpid(kid, &st, 0);
+    (void)munmap(m, 4096);
 
-	/* C: same process. */
-	m = map_it(1);
-	(void)init_it(m);
-	report("C_same_proc", m);
-	(void)pthread_mutex_destroy(m);
-	(void)munmap(m, 4096);
+    /* C: same process. */
+    m = map_it(1);
+    (void)init_it(m);
+    report("C_same_proc", m);
+    (void)pthread_mutex_destroy(m);
+    (void)munmap(m, 4096);
 
-	/* D: initialiser exits, but the parent keeps the file MAPPED throughout. */
-	{
-		pthread_mutex_t *hold;
-		hold = map_it(1);
-		if ((kid = fork()) == 0) {
-			m = map_it(0);
-			if (init_it(m) != 0)
-				_exit(3);
-			_exit(0);
-		}
-		(void)waitpid(kid, &st, 0);
-		m = map_it(0);
-		report("D_init_exited_parent_held_map", m);
-		(void)munmap(m, 4096);
-		(void)munmap(hold, 4096);
-	}
+    /* D: initialiser exits, but the parent keeps the file MAPPED throughout. */
+    {
+        pthread_mutex_t *hold;
+        hold = map_it(1);
+        if ((kid = fork()) == 0) {
+            m = map_it(0);
+            if (init_it(m) != 0)
+                _exit(3);
+            _exit(0);
+        }
+        (void)waitpid(kid, &st, 0);
+        m = map_it(0);
+        report("D_init_exited_parent_held_map", m);
+        (void)munmap(m, 4096);
+        (void)munmap(hold, 4096);
+    }
 
-	(void)unlink(PATH);
-	return (0);
+    (void)unlink(PATH);
+    return (0);
 }

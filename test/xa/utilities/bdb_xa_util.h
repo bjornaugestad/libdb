@@ -8,20 +8,20 @@
 #include <db.h>
 
 /* Maximum number of db handles that init/close_xa_server will handle. */
-#define MAX_NUMDB	4
+#define MAX_NUMDB 4
 
 /* Names for the databases. */
 static char *db_names[] = {"table1.db", "table2.db", "table3.db", "table4.db"};
 
 /* Debugging output. */
 #ifdef VERBOSE
-static int verbose = 1;				
+static int verbose = 1;
 #else
 static int verbose = 0;
 #endif
 
-/* Table handles. */				
-DB *dbs[MAX_NUMDB]; 
+/* Table handles. */
+DB *dbs[MAX_NUMDB];
 
 /*
  * This function syncs all threads threads by putting them to
@@ -53,5 +53,5 @@ void close_xa_server(int num_db, const char *progname);
  * check_data --
  *	Compare data between two databases to ensure that they are identical.
  */
-int check_data(DB_ENV *dbenv1, const char *name1, DB_ENV *dbenv2, 
-	       const char *name2, const char *progname);
+int check_data(DB_ENV *dbenv1, const char *name1, DB_ENV *dbenv2, const char *name2,
+               const char *progname);

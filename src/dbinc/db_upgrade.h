@@ -7,7 +7,7 @@
  */
 
 #ifndef _DB_UPGRADE_H_
-#define	_DB_UPGRADE_H_
+#define _DB_UPGRADE_H_
 
 #if defined(__cplusplus)
 extern "C" {
@@ -20,33 +20,33 @@ extern "C" {
 
 /* Structures from the 3.1 release */
 typedef struct _dbmeta31 {
-	DB_LSN	  lsn;		/* 00-07: LSN. */
-	db_pgno_t pgno;		/* 08-11: Current page number. */
-	uint32_t magic;	/* 12-15: Magic number. */
-	uint32_t version;	/* 16-19: Version. */
-	uint32_t pagesize;	/* 20-23: Pagesize. */
-	u_int8_t  unused1[1];	/*    24: Unused. */
-	u_int8_t  type;		/*    25: Page type. */
-	u_int8_t  unused2[2];	/* 26-27: Unused. */
-	uint32_t free;		/* 28-31: Free list page number. */
-	DB_LSN    unused3;	/* 36-39: Unused. */
-	uint32_t key_count;	/* 40-43: Cached key count. */
-	uint32_t record_count;	/* 44-47: Cached record count. */
-	uint32_t flags;	/* 48-51: Flags: unique to each AM. */
-				/* 52-71: Unique file ID. */
-	u_int8_t  uid[DB_FILE_ID_LEN];
+    DB_LSN lsn;            /* 00-07: LSN. */
+    db_pgno_t pgno;        /* 08-11: Current page number. */
+    uint32_t magic;        /* 12-15: Magic number. */
+    uint32_t version;      /* 16-19: Version. */
+    uint32_t pagesize;     /* 20-23: Pagesize. */
+    u_int8_t unused1[1];   /*    24: Unused. */
+    u_int8_t type;         /*    25: Page type. */
+    u_int8_t unused2[2];   /* 26-27: Unused. */
+    uint32_t free;         /* 28-31: Free list page number. */
+    DB_LSN unused3;        /* 36-39: Unused. */
+    uint32_t key_count;    /* 40-43: Cached key count. */
+    uint32_t record_count; /* 44-47: Cached record count. */
+    uint32_t flags;        /* 48-51: Flags: unique to each AM. */
+                           /* 52-71: Unique file ID. */
+    u_int8_t uid[DB_FILE_ID_LEN];
 } DBMETA31;
 
 typedef struct _btmeta31 {
-	DBMETA31  dbmeta;		/* 00-71: Generic meta-data header. */
+    DBMETA31 dbmeta; /* 00-71: Generic meta-data header. */
 
-	uint32_t maxkey;	/* 72-75: Btree: Maxkey. */
-	uint32_t minkey;	/* 76-79: Btree: Minkey. */
-	uint32_t re_len;	/* 80-83: Recno: fixed-length record length. */
-	uint32_t re_pad;	/* 84-87: Recno: fixed-length record pad. */
-	uint32_t root;		/* 88-92: Root page. */
+    uint32_t maxkey; /* 72-75: Btree: Maxkey. */
+    uint32_t minkey; /* 76-79: Btree: Minkey. */
+    uint32_t re_len; /* 80-83: Recno: fixed-length record length. */
+    uint32_t re_pad; /* 84-87: Recno: fixed-length record pad. */
+    uint32_t root;   /* 88-92: Root page. */
 
-	/*
+    /*
 	 * Minimum page size is 128.
 	 */
 } BTMETA31;
@@ -55,19 +55,19 @@ typedef struct _btmeta31 {
  HASH METADATA PAGE LAYOUT
  ************************************************************************/
 typedef struct _hashmeta31 {
-	DBMETA31 dbmeta;	/* 00-71: Generic meta-data page header. */
+    DBMETA31 dbmeta; /* 00-71: Generic meta-data page header. */
 
-	uint32_t max_bucket;	/* 72-75: ID of Maximum bucket in use */
-	uint32_t high_mask;	/* 76-79: Modulo mask into table */
-	uint32_t low_mask;	/* 80-83: Modulo mask into table lower half */
-	uint32_t ffactor;	/* 84-87: Fill factor */
-	uint32_t nelem;	/* 88-91: Number of keys in hash table */
-	uint32_t h_charkey;	/* 92-95: Value of hash(CHARKEY) */
-#define	NCACHED	32		/* number of spare points */
-				/* 96-223: Spare pages for overflow */
-	uint32_t spares[NCACHED];
+    uint32_t max_bucket; /* 72-75: ID of Maximum bucket in use */
+    uint32_t high_mask;  /* 76-79: Modulo mask into table */
+    uint32_t low_mask;   /* 80-83: Modulo mask into table lower half */
+    uint32_t ffactor;    /* 84-87: Fill factor */
+    uint32_t nelem;      /* 88-91: Number of keys in hash table */
+    uint32_t h_charkey;  /* 92-95: Value of hash(CHARKEY) */
+#define NCACHED 32       /* number of spare points */
+                         /* 96-223: Spare pages for overflow */
+    uint32_t spares[NCACHED];
 
-	/*
+    /*
 	 * Minimum page size is 256.
 	 */
 } HMETA31;
@@ -77,31 +77,31 @@ typedef struct _hashmeta31 {
  *
  */
 typedef struct _qmeta31 {
-	DBMETA31 dbmeta;	/* 00-71: Generic meta-data header. */
+    DBMETA31 dbmeta; /* 00-71: Generic meta-data header. */
 
-	uint32_t start;	/* 72-75: Start offset. */
-	uint32_t first_recno;	/* 76-79: First not deleted record. */
-	uint32_t cur_recno;	/* 80-83: Last recno allocated. */
-	uint32_t re_len;	/* 84-87: Fixed-length record length. */
-	uint32_t re_pad;	/* 88-91: Fixed-length record pad. */
-	uint32_t rec_page;	/* 92-95: Records Per Page. */
+    uint32_t start;       /* 72-75: Start offset. */
+    uint32_t first_recno; /* 76-79: First not deleted record. */
+    uint32_t cur_recno;   /* 80-83: Last recno allocated. */
+    uint32_t re_len;      /* 84-87: Fixed-length record length. */
+    uint32_t re_pad;      /* 88-91: Fixed-length record pad. */
+    uint32_t rec_page;    /* 92-95: Records Per Page. */
 
-	/*
+    /*
 	 * Minimum page size is 128.
 	 */
 } QMETA31;
 /* Structures from the 3.2 release */
 typedef struct _qmeta32 {
-	DBMETA31 dbmeta;	/* 00-71: Generic meta-data header. */
+    DBMETA31 dbmeta; /* 00-71: Generic meta-data header. */
 
-	uint32_t first_recno;	/* 72-75: First not deleted record. */
-	uint32_t cur_recno;	/* 76-79: Last recno allocated. */
-	uint32_t re_len;	/* 80-83: Fixed-length record length. */
-	uint32_t re_pad;	/* 84-87: Fixed-length record pad. */
-	uint32_t rec_page;	/* 88-91: Records Per Page. */
-	uint32_t page_ext;	/* 92-95: Pages per extent */
+    uint32_t first_recno; /* 72-75: First not deleted record. */
+    uint32_t cur_recno;   /* 76-79: Last recno allocated. */
+    uint32_t re_len;      /* 80-83: Fixed-length record length. */
+    uint32_t re_pad;      /* 84-87: Fixed-length record pad. */
+    uint32_t rec_page;    /* 88-91: Records Per Page. */
+    uint32_t page_ext;    /* 92-95: Pages per extent */
 
-	/*
+    /*
 	 * Minimum page size is 128.
 	 */
 } QMETA32;
@@ -109,33 +109,33 @@ typedef struct _qmeta32 {
 /* Structures from the 3.0 release */
 
 typedef struct _dbmeta30 {
-	DB_LSN	  lsn;		/* 00-07: LSN. */
-	db_pgno_t pgno;		/* 08-11: Current page number. */
-	uint32_t magic;	/* 12-15: Magic number. */
-	uint32_t version;	/* 16-19: Version. */
-	uint32_t pagesize;	/* 20-23: Pagesize. */
-	u_int8_t  unused1[1];	/*    24: Unused. */
-	u_int8_t  type;		/*    25: Page type. */
-	u_int8_t  unused2[2];	/* 26-27: Unused. */
-	uint32_t free;		/* 28-31: Free list page number. */
-	uint32_t flags;	/* 32-35: Flags: unique to each AM. */
-				/* 36-55: Unique file ID. */
-	u_int8_t  uid[DB_FILE_ID_LEN];
+    DB_LSN lsn;          /* 00-07: LSN. */
+    db_pgno_t pgno;      /* 08-11: Current page number. */
+    uint32_t magic;      /* 12-15: Magic number. */
+    uint32_t version;    /* 16-19: Version. */
+    uint32_t pagesize;   /* 20-23: Pagesize. */
+    u_int8_t unused1[1]; /*    24: Unused. */
+    u_int8_t type;       /*    25: Page type. */
+    u_int8_t unused2[2]; /* 26-27: Unused. */
+    uint32_t free;       /* 28-31: Free list page number. */
+    uint32_t flags;      /* 32-35: Flags: unique to each AM. */
+                         /* 36-55: Unique file ID. */
+    u_int8_t uid[DB_FILE_ID_LEN];
 } DBMETA30;
 
 /************************************************************************
  BTREE METADATA PAGE LAYOUT
  ************************************************************************/
 typedef struct _btmeta30 {
-	DBMETA30	dbmeta;	/* 00-55: Generic meta-data header. */
+    DBMETA30 dbmeta; /* 00-55: Generic meta-data header. */
 
-	uint32_t maxkey;	/* 56-59: Btree: Maxkey. */
-	uint32_t minkey;	/* 60-63: Btree: Minkey. */
-	uint32_t re_len;	/* 64-67: Recno: fixed-length record length. */
-	uint32_t re_pad;	/* 68-71: Recno: fixed-length record pad. */
-	uint32_t root;		/* 72-75: Root page. */
+    uint32_t maxkey; /* 56-59: Btree: Maxkey. */
+    uint32_t minkey; /* 60-63: Btree: Minkey. */
+    uint32_t re_len; /* 64-67: Recno: fixed-length record length. */
+    uint32_t re_pad; /* 68-71: Recno: fixed-length record pad. */
+    uint32_t root;   /* 72-75: Root page. */
 
-	/*
+    /*
 	 * Minimum page size is 128.
 	 */
 } BTMETA30;
@@ -144,19 +144,19 @@ typedef struct _btmeta30 {
  HASH METADATA PAGE LAYOUT
  ************************************************************************/
 typedef struct _hashmeta30 {
-	DBMETA30 dbmeta;	/* 00-55: Generic meta-data page header. */
+    DBMETA30 dbmeta; /* 00-55: Generic meta-data page header. */
 
-	uint32_t max_bucket;	/* 56-59: ID of Maximum bucket in use */
-	uint32_t high_mask;	/* 60-63: Modulo mask into table */
-	uint32_t low_mask;	/* 64-67: Modulo mask into table lower half */
-	uint32_t ffactor;	/* 68-71: Fill factor */
-	uint32_t nelem;	/* 72-75: Number of keys in hash table */
-	uint32_t h_charkey;	/* 76-79: Value of hash(CHARKEY) */
-#define	NCACHED30	32		/* number of spare points */
-				/* 80-207: Spare pages for overflow */
-	uint32_t spares[NCACHED30];
+    uint32_t max_bucket; /* 56-59: ID of Maximum bucket in use */
+    uint32_t high_mask;  /* 60-63: Modulo mask into table */
+    uint32_t low_mask;   /* 64-67: Modulo mask into table lower half */
+    uint32_t ffactor;    /* 68-71: Fill factor */
+    uint32_t nelem;      /* 72-75: Number of keys in hash table */
+    uint32_t h_charkey;  /* 76-79: Value of hash(CHARKEY) */
+#define NCACHED30 32     /* number of spare points */
+                         /* 80-207: Spare pages for overflow */
+    uint32_t spares[NCACHED30];
 
-	/*
+    /*
 	 * Minimum page size is 256.
 	 */
 } HMETA30;
@@ -169,16 +169,16 @@ typedef struct _hashmeta30 {
  *
  */
 typedef struct _qmeta30 {
-	DBMETA30    dbmeta;	/* 00-55: Generic meta-data header. */
+    DBMETA30 dbmeta; /* 00-55: Generic meta-data header. */
 
-	uint32_t start;	/* 56-59: Start offset. */
-	uint32_t first_recno;	/* 60-63: First not deleted record. */
-	uint32_t cur_recno;	/* 64-67: Last recno allocated. */
-	uint32_t re_len;	/* 68-71: Fixed-length record length. */
-	uint32_t re_pad;	/* 72-75: Fixed-length record pad. */
-	uint32_t rec_page;	/* 76-79: Records Per Page. */
+    uint32_t start;       /* 56-59: Start offset. */
+    uint32_t first_recno; /* 60-63: First not deleted record. */
+    uint32_t cur_recno;   /* 64-67: Last recno allocated. */
+    uint32_t re_len;      /* 68-71: Fixed-length record length. */
+    uint32_t re_pad;      /* 72-75: Fixed-length record pad. */
+    uint32_t rec_page;    /* 76-79: Records Per Page. */
 
-	/*
+    /*
 	 * Minimum page size is 128.
 	 */
 } QMETA30;
@@ -193,19 +193,19 @@ typedef struct _qmeta30 {
  * Btree metadata page layout:
  */
 typedef struct _btmeta2X {
-	DB_LSN	  lsn;		/* 00-07: LSN. */
-	db_pgno_t pgno;		/* 08-11: Current page number. */
-	uint32_t magic;	/* 12-15: Magic number. */
-	uint32_t version;	/* 16-19: Version. */
-	uint32_t pagesize;	/* 20-23: Pagesize. */
-	uint32_t maxkey;	/* 24-27: Btree: Maxkey. */
-	uint32_t minkey;	/* 28-31: Btree: Minkey. */
-	uint32_t free;		/* 32-35: Free list page number. */
-	uint32_t flags;	/* 36-39: Flags. */
-	uint32_t re_len;	/* 40-43: Recno: fixed-length record length. */
-	uint32_t re_pad;	/* 44-47: Recno: fixed-length record pad. */
-				/* 48-67: Unique file ID. */
-	u_int8_t  uid[DB_FILE_ID_LEN];
+    DB_LSN lsn;        /* 00-07: LSN. */
+    db_pgno_t pgno;    /* 08-11: Current page number. */
+    uint32_t magic;    /* 12-15: Magic number. */
+    uint32_t version;  /* 16-19: Version. */
+    uint32_t pagesize; /* 20-23: Pagesize. */
+    uint32_t maxkey;   /* 24-27: Btree: Maxkey. */
+    uint32_t minkey;   /* 28-31: Btree: Minkey. */
+    uint32_t free;     /* 32-35: Free list page number. */
+    uint32_t flags;    /* 36-39: Flags. */
+    uint32_t re_len;   /* 40-43: Recno: fixed-length record length. */
+    uint32_t re_pad;   /* 44-47: Recno: fixed-length record pad. */
+                       /* 48-67: Unique file ID. */
+    u_int8_t uid[DB_FILE_ID_LEN];
 } BTMETA2X;
 
 /************************************************************************
@@ -216,28 +216,28 @@ typedef struct _btmeta2X {
  * Hash metadata page layout:
  */
 /* Hash Table Information */
-typedef struct hashhdr {	/* Disk resident portion */
-	DB_LSN	lsn;		/* 00-07: LSN of the header page */
-	db_pgno_t pgno;		/* 08-11: Page number (btree compatibility). */
-	uint32_t magic;	/* 12-15: Magic NO for hash tables */
-	uint32_t version;	/* 16-19: Version ID */
-	uint32_t pagesize;	/* 20-23: Bucket/Page Size */
-	uint32_t ovfl_point;	/* 24-27: Overflow page allocation location */
-	uint32_t last_freed;	/* 28-31: Last freed overflow page pgno */
-	uint32_t max_bucket;	/* 32-35: ID of Maximum bucket in use */
-	uint32_t high_mask;	/* 36-39: Modulo mask into table */
-	uint32_t low_mask;	/* 40-43: Modulo mask into table lower half */
-	uint32_t ffactor;	/* 44-47: Fill factor */
-	uint32_t nelem;	/* 48-51: Number of keys in hash table */
-	uint32_t h_charkey;	/* 52-55: Value of hash(CHARKEY) */
-	uint32_t flags;	/* 56-59: Allow duplicates. */
-#define	NCACHED2X	32		/* number of spare points */
-				/* 60-187: Spare pages for overflow */
-	uint32_t spares[NCACHED2X];
-				/* 188-207: Unique file ID. */
-	u_int8_t  uid[DB_FILE_ID_LEN];
+typedef struct hashhdr { /* Disk resident portion */
+    DB_LSN lsn;          /* 00-07: LSN of the header page */
+    db_pgno_t pgno;      /* 08-11: Page number (btree compatibility). */
+    uint32_t magic;      /* 12-15: Magic NO for hash tables */
+    uint32_t version;    /* 16-19: Version ID */
+    uint32_t pagesize;   /* 20-23: Bucket/Page Size */
+    uint32_t ovfl_point; /* 24-27: Overflow page allocation location */
+    uint32_t last_freed; /* 28-31: Last freed overflow page pgno */
+    uint32_t max_bucket; /* 32-35: ID of Maximum bucket in use */
+    uint32_t high_mask;  /* 36-39: Modulo mask into table */
+    uint32_t low_mask;   /* 40-43: Modulo mask into table lower half */
+    uint32_t ffactor;    /* 44-47: Fill factor */
+    uint32_t nelem;      /* 48-51: Number of keys in hash table */
+    uint32_t h_charkey;  /* 52-55: Value of hash(CHARKEY) */
+    uint32_t flags;      /* 56-59: Allow duplicates. */
+#define NCACHED2X 32     /* number of spare points */
+                         /* 60-187: Spare pages for overflow */
+    uint32_t spares[NCACHED2X];
+    /* 188-207: Unique file ID. */
+    u_int8_t uid[DB_FILE_ID_LEN];
 
-	/*
+    /*
 	 * Minimum page size is 256.
 	 */
 } HASHHDR;

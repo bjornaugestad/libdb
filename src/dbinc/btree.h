@@ -40,15 +40,16 @@
  *
  * $Id$
  */
-#ifndef	_DB_BTREE_H_
-#define	_DB_BTREE_H_
+#ifndef _DB_BTREE_H_
+#define _DB_BTREE_H_
 
 #if defined(__cplusplus)
 extern "C" {
 #endif
 
 /* Forward structure declarations. */
-struct __btree;		typedef struct __btree BTREE;
+struct __btree;
+typedef struct __btree BTREE;
 
 /*
  * BAM_RSNAP --
@@ -58,48 +59,49 @@ struct __btree;		typedef struct __btree BTREE;
  *	chained via "next" and freed when the handle closes.
  */
 typedef struct __bam_rsnap {
-	struct __bam_rsnap *next;	/* Chain of superseded copies. */
-	DB_LSN		 lsn;		/* Root LSN this copy was taken at. */
-	uint32_t	 size;		/* Page size (bytes of copy). */
-	/* The copied root page image follows immediately. */
+    struct __bam_rsnap *next; /* Chain of superseded copies. */
+    DB_LSN lsn;               /* Root LSN this copy was taken at. */
+    uint32_t size;            /* Page size (bytes of copy). */
+                              /* The copied root page image follows immediately. */
 } BAM_RSNAP;
-#define	BAM_RSNAP_PAGE(s)	((PAGE *)((u_int8_t *)(s) + sizeof(BAM_RSNAP)))
-struct __cursor;	typedef struct __cursor BTREE_CURSOR;
-struct __epg;		typedef struct __epg EPG;
+#define BAM_RSNAP_PAGE(s) ((PAGE *)((u_int8_t *)(s) + sizeof(BAM_RSNAP)))
+struct __cursor;
+typedef struct __cursor BTREE_CURSOR;
+struct __epg;
+typedef struct __epg EPG;
 
-#define	DEFMINKEYPAGE	 (2)
+#define DEFMINKEYPAGE (2)
 
 /*
  * A recno order of 0 indicates that we don't have an order, not that we've
  * an order less than 1.
  */
-#define	INVALID_ORDER	0
+#define INVALID_ORDER 0
 
-#define	ISINTERNAL(p)	(TYPE(p) == P_IBTREE || TYPE(p) == P_IRECNO)
-#define	ISLEAF(p)	(TYPE(p) == P_LBTREE ||				\
-			    TYPE(p) == P_LRECNO || TYPE(p) == P_LDUP)
+#define ISINTERNAL(p) (TYPE(p) == P_IBTREE || TYPE(p) == P_IRECNO)
+#define ISLEAF(p) (TYPE(p) == P_LBTREE || TYPE(p) == P_LRECNO || TYPE(p) == P_LDUP)
 
 /* Flags for __bam_cadjust_log(). */
-#define	CAD_UPDATEROOT	0x01		/* Root page count was updated. */
+#define CAD_UPDATEROOT 0x01 /* Root page count was updated. */
 
 /* Flags for __bam_split_log(). */
-#define	SPL_NRECS	0x01		/* Split tree has record count. */
-#define	SPL_RECNO	0x02		/* This is a Recno cursor. */
+#define SPL_NRECS 0x01 /* Split tree has record count. */
+#define SPL_RECNO 0x02 /* This is a Recno cursor. */
 
 /* Flags for __bam_iitem(). */
-#define	BI_DELETED	0x01		/* Key/data pair only placeholder. */
+#define BI_DELETED 0x01 /* Key/data pair only placeholder. */
 
 /* Flags for __bam_stkrel(). */
-#define	STK_CLRDBC	0x01		/* Clear dbc->page reference. */
-#define	STK_NOLOCK	0x02		/* Don't retain locks. */
-#define	STK_PGONLY	0x04
+#define STK_CLRDBC 0x01 /* Clear dbc->page reference. */
+#define STK_NOLOCK 0x02 /* Don't retain locks. */
+#define STK_PGONLY 0x04
 
 /* Flags for __ram_ca(). These get logged, so make the values explicit. */
 typedef enum {
-	CA_DELETE = 0,			/* Delete the current record. */
-	CA_IAFTER = 1,			/* Insert before the current record. */
-	CA_IBEFORE = 2,			/* Insert after the current record. */
-	CA_ICURRENT = 3			/* Overwrite the current record. */
+    CA_DELETE = 0,  /* Delete the current record. */
+    CA_IAFTER = 1,  /* Insert before the current record. */
+    CA_IBEFORE = 2, /* Insert after the current record. */
+    CA_ICURRENT = 3 /* Overwrite the current record. */
 } ca_recno_arg;
 
 /*
@@ -116,42 +118,43 @@ typedef enum {
  * to return deleted entries.  To simplify both the mnemonic representation
  * and the code that checks for various cases, we construct a set of bitmasks.
  */
-#define	SR_READ		0x00001		/* Read locks. */
-#define	SR_WRITE	0x00002		/* Write locks. */
+#define SR_READ 0x00001  /* Read locks. */
+#define SR_WRITE 0x00002 /* Write locks. */
 
-#define	SR_APPEND	0x00040		/* Append to the tree. */
-#define	SR_DELNO	0x00080		/* Don't return deleted items. */
-#define	SR_DUPFIRST	0x00100		/* Return first duplicate. */
-#define	SR_DUPLAST	0x00200		/* Return last duplicate. */
-#define	SR_EXACT	0x00400		/* Exact items only. */
-#define	SR_PARENT	0x00800		/* Lock page pair. */
-#define	SR_STACK	0x01000		/* Need a complete stack. */
-#define	SR_PAST_EOF	0x02000		/* If doing insert search (or keyfirst
+#define SR_APPEND 0x00040   /* Append to the tree. */
+#define SR_DELNO 0x00080    /* Don't return deleted items. */
+#define SR_DUPFIRST 0x00100 /* Return first duplicate. */
+#define SR_DUPLAST 0x00200  /* Return last duplicate. */
+#define SR_EXACT 0x00400    /* Exact items only. */
+#define SR_PARENT 0x00800   /* Lock page pair. */
+#define SR_STACK 0x01000    /* Need a complete stack. */
+#define SR_PAST_EOF                                                                                \
+    0x02000                 /* If doing insert search (or keyfirst
 					 * or keylast operations), or a split
 					 * on behalf of an insert, it's okay to
 					 * return an entry one past end-of-page.
 					 */
-#define	SR_STK_ONLY	0x04000		/* Just return info in the stack */
-#define	SR_MAX		0x08000		/* Get the right most key */
-#define	SR_MIN		0x10000		/* Get the left most key */
-#define	SR_NEXT		0x20000		/* Get the page after this key */
-#define	SR_DEL		0x40000		/* Get the tree to delete this key. */
-#define	SR_START	0x80000		/* Level to start stack. */
-#define	SR_BOTH		0x100000	/* Get this and the NEXT page */
-#define	SR_SNAPSHOT	0x200000	/* Descent started at a root-snapshot
+#define SR_STK_ONLY 0x04000 /* Just return info in the stack */
+#define SR_MAX 0x08000      /* Get the right most key */
+#define SR_MIN 0x10000      /* Get the left most key */
+#define SR_NEXT 0x20000     /* Get the page after this key */
+#define SR_DEL 0x40000      /* Get the tree to delete this key. */
+#define SR_START 0x80000    /* Level to start stack. */
+#define SR_BOTH 0x100000    /* Get this and the NEXT page */
+#define SR_SNAPSHOT                                                                                \
+    0x200000 /* Descent started at a root-snapshot
 					 * child (bt_rsnap): the start page may
 					 * be a freed/reused page, so treat a bad
 					 * page type as a stale snapshot (restart)
 					 * rather than an assertion failure. */
 
-#define	SR_DELETE							\
-	(SR_WRITE | SR_DUPFIRST | SR_DELNO | SR_EXACT | SR_STACK)
-#define	SR_FIND		(SR_READ | SR_DUPFIRST | SR_DELNO)
-#define	SR_FIND_WR	(SR_WRITE | SR_DUPFIRST | SR_DELNO)
-#define	SR_INSERT	(SR_WRITE | SR_DUPLAST | SR_PAST_EOF | SR_STACK)
-#define	SR_KEYFIRST	(SR_WRITE | SR_DUPFIRST | SR_PAST_EOF | SR_STACK)
-#define	SR_KEYLAST	(SR_WRITE | SR_DUPLAST | SR_PAST_EOF | SR_STACK)
-#define	SR_WRPAIR	(SR_WRITE | SR_DUPLAST | SR_PAST_EOF | SR_PARENT)
+#define SR_DELETE (SR_WRITE | SR_DUPFIRST | SR_DELNO | SR_EXACT | SR_STACK)
+#define SR_FIND (SR_READ | SR_DUPFIRST | SR_DELNO)
+#define SR_FIND_WR (SR_WRITE | SR_DUPFIRST | SR_DELNO)
+#define SR_INSERT (SR_WRITE | SR_DUPLAST | SR_PAST_EOF | SR_STACK)
+#define SR_KEYFIRST (SR_WRITE | SR_DUPFIRST | SR_PAST_EOF | SR_STACK)
+#define SR_KEYLAST (SR_WRITE | SR_DUPLAST | SR_PAST_EOF | SR_STACK)
+#define SR_WRPAIR (SR_WRITE | SR_DUPLAST | SR_PAST_EOF | SR_PARENT)
 
 /*
  * Various routines pass around page references.  A page reference is
@@ -159,11 +162,11 @@ typedef enum {
  * Each page reference may include a lock.
  */
 struct __epg {
-	PAGE	     *page;		/* The page. */
-	db_indx_t     indx;		/* The index on the page. */
-	db_indx_t     entries;		/* The number of entries on page */
-	DB_LOCK	      lock;		/* The page's lock. */
-	db_lockmode_t lock_mode;	/* The lock mode. */
+    PAGE *page;              /* The page. */
+    db_indx_t indx;          /* The index on the page. */
+    db_indx_t entries;       /* The number of entries on page */
+    DB_LOCK lock;            /* The page's lock. */
+    db_lockmode_t lock_mode; /* The lock mode. */
 };
 
 /*
@@ -174,52 +177,54 @@ struct __epg {
  * Temporary fix for #3243 -- clear the page and lock from the stack entry.
  * The correct fix is to never release a stack that doesn't hold items.
  */
-#define	BT_STK_CLR(c) do {						\
-	(c)->csp = (c)->sp;						\
-	(c)->csp->page = NULL;						\
-	LOCK_INIT((c)->csp->lock);					\
-} while (0)
+#define BT_STK_CLR(c)                                                                              \
+    do {                                                                                           \
+        (c)->csp = (c)->sp;                                                                        \
+        (c)->csp->page = NULL;                                                                     \
+        LOCK_INIT((c)->csp->lock);                                                                 \
+    } while (0)
 
-#define	BT_STK_ENTER(env, c, pagep, page_indx, l, mode, ret) do {	\
-	if ((ret = ((c)->csp == (c)->esp ?				\
-	    __bam_stkgrow(env, c) : 0)) == 0) {				\
-		(c)->csp->page = pagep;					\
-		(c)->csp->indx = (page_indx);				\
-		(c)->csp->entries = NUM_ENT(pagep);			\
-		(c)->csp->lock = l;					\
-		(c)->csp->lock_mode = mode;				\
-	}								\
-} while (0)
+#define BT_STK_ENTER(env, c, pagep, page_indx, l, mode, ret)                                       \
+    do {                                                                                           \
+        if ((ret = ((c)->csp == (c)->esp ? __bam_stkgrow(env, c) : 0)) == 0) {                     \
+            (c)->csp->page = pagep;                                                                \
+            (c)->csp->indx = (page_indx);                                                          \
+            (c)->csp->entries = NUM_ENT(pagep);                                                    \
+            (c)->csp->lock = l;                                                                    \
+            (c)->csp->lock_mode = mode;                                                            \
+        }                                                                                          \
+    } while (0)
 
-#define	BT_STK_PUSH(env, c, pagep, page_indx, lock, mode, ret) do {	\
-	BT_STK_ENTER(env, c, pagep, page_indx, lock, mode, ret);	\
-	++(c)->csp;							\
-} while (0)
+#define BT_STK_PUSH(env, c, pagep, page_indx, lock, mode, ret)                                     \
+    do {                                                                                           \
+        BT_STK_ENTER(env, c, pagep, page_indx, lock, mode, ret);                                   \
+        ++(c)->csp;                                                                                \
+    } while (0)
 
-#define	BT_STK_NUM(env, c, pagep, page_indx, ret) do {		\
-	if ((ret = ((c)->csp ==						\
-	    (c)->esp ? __bam_stkgrow(env, c) : 0)) == 0) {		\
-		(c)->csp->page = NULL;					\
-		(c)->csp->indx = (page_indx);				\
-		(c)->csp->entries = NUM_ENT(pagep);			\
-		LOCK_INIT((c)->csp->lock);				\
-		(c)->csp->lock_mode = DB_LOCK_NG;			\
-	}								\
-} while (0)
+#define BT_STK_NUM(env, c, pagep, page_indx, ret)                                                  \
+    do {                                                                                           \
+        if ((ret = ((c)->csp == (c)->esp ? __bam_stkgrow(env, c) : 0)) == 0) {                     \
+            (c)->csp->page = NULL;                                                                 \
+            (c)->csp->indx = (page_indx);                                                          \
+            (c)->csp->entries = NUM_ENT(pagep);                                                    \
+            LOCK_INIT((c)->csp->lock);                                                             \
+            (c)->csp->lock_mode = DB_LOCK_NG;                                                      \
+        }                                                                                          \
+    } while (0)
 
-#define	BT_STK_NUMPUSH(env, c, pagep, page_indx, ret) do {		\
-	BT_STK_NUM(env, cp, pagep, page_indx, ret);			\
-	++(c)->csp;							\
-} while (0)
+#define BT_STK_NUMPUSH(env, c, pagep, page_indx, ret)                                              \
+    do {                                                                                           \
+        BT_STK_NUM(env, cp, pagep, page_indx, ret);                                                \
+        ++(c)->csp;                                                                                \
+    } while (0)
 
-#define	BT_STK_POP(c)							\
-	((c)->csp == (c)->sp ? NULL : --(c)->csp)
+#define BT_STK_POP(c) ((c)->csp == (c)->sp ? NULL : --(c)->csp)
 
 /*
  * Flags for __bam_dpages.
  */
-#define	BTD_UPDATE	0x0001		/* Update parents. */
-#define	BTD_RELINK	0x0002		/* Relink leaf pages. */
+#define BTD_UPDATE 0x0001 /* Update parents. */
+#define BTD_RELINK 0x0002 /* Relink leaf pages. */
 
 /*
  * TRY_LOCK
@@ -227,8 +232,8 @@ struct __epg {
  * we must avoid an undetectable deadlock by not then blocking on a
  * lock.
  */
-#define	TRY_LOCK(dbc, pgno, saved_pgno, saved_lock, lock_mode, label) \
-	TRY_LOCK2(dbc, NULL, pgno, saved_pgno, saved_lock, lock_mode, label)
+#define TRY_LOCK(dbc, pgno, saved_pgno, saved_lock, lock_mode, label)                              \
+    TRY_LOCK2(dbc, NULL, pgno, saved_pgno, saved_lock, lock_mode, label)
 /*
  * TRY_LOCK2
  *	This is a special call for __bam_compact_int which uses 2
@@ -236,81 +241,75 @@ struct __epg {
  */
 
 #ifdef BTREE_DEBUG
-#define	TRY_LOCK2(dbc, ndbc, pgno,					\
-    saved_pgno, saved_lock, lock_mode, label) do {			\
-	static int BTcount = 0;						\
-	if ((pgno) != (saved_pgno) &&					\
-	    ((BTcount++ % 5) == 0 ||					\
-	    (ret = __db_lget(dbc, LCK_COUPLE_ALWAYS, pgno,		\
-	    lock_mode, DB_LOCK_NOWAIT, &(saved_lock))) != 0)) {		\
-		if (ret != 0 && ret != DB_LOCK_NOTGRANTED &&		\
-		     ret != DB_LOCK_DEADLOCK)				\
-			break;						\
-		if ((ndbc) != NULL) {					\
-			BTREE_CURSOR *__cp;				\
-			__cp = (BTREE_CURSOR *) (dbc)->internal;	\
-			__cp->sp->page = NULL;				\
-			LOCK_INIT(__cp->sp->lock);			\
-			if ((ret = __bam_stkrel(ndbc, 0)) != 0)		\
-				break;					\
-		}							\
-		if ((ret = __bam_stkrel(dbc, 0)) != 0)			\
-			break;						\
-		if ((ret = __db_lget(dbc, LCK_COUPLE_ALWAYS, pgno,	\
-		    lock_mode, 0, &(saved_lock))) != 0)			\
-			break;						\
-		saved_pgno = pgno;					\
-		goto label;						\
-	}								\
-	saved_pgno = pgno;						\
-} while (0)
+#define TRY_LOCK2(dbc, ndbc, pgno, saved_pgno, saved_lock, lock_mode, label)                       \
+    do {                                                                                           \
+        static int BTcount = 0;                                                                    \
+        if ((pgno) != (saved_pgno) &&                                                              \
+            ((BTcount++ % 5) == 0 || (ret = __db_lget(dbc, LCK_COUPLE_ALWAYS, pgno, lock_mode,     \
+                                                      DB_LOCK_NOWAIT, &(saved_lock))) != 0)) {     \
+            if (ret != 0 && ret != DB_LOCK_NOTGRANTED && ret != DB_LOCK_DEADLOCK)                  \
+                break;                                                                             \
+            if ((ndbc) != NULL) {                                                                  \
+                BTREE_CURSOR *__cp;                                                                \
+                __cp = (BTREE_CURSOR *)(dbc)->internal;                                            \
+                __cp->sp->page = NULL;                                                             \
+                LOCK_INIT(__cp->sp->lock);                                                         \
+                if ((ret = __bam_stkrel(ndbc, 0)) != 0)                                            \
+                    break;                                                                         \
+            }                                                                                      \
+            if ((ret = __bam_stkrel(dbc, 0)) != 0)                                                 \
+                break;                                                                             \
+            if ((ret = __db_lget(dbc, LCK_COUPLE_ALWAYS, pgno, lock_mode, 0, &(saved_lock))) != 0) \
+                break;                                                                             \
+            saved_pgno = pgno;                                                                     \
+            goto label;                                                                            \
+        }                                                                                          \
+        saved_pgno = pgno;                                                                         \
+    } while (0)
 #else
-#define	TRY_LOCK2(dbc, ndbc, pgno,					\
-    saved_pgno, saved_lock, lock_mode, label) do {			\
-	if ((pgno) != (saved_pgno) &&					\
-	    (ret = __db_lget(dbc, LCK_COUPLE_ALWAYS, pgno,		\
-	    lock_mode, DB_LOCK_NOWAIT, &(saved_lock))) != 0) {		\
-		if (ret != DB_LOCK_NOTGRANTED &&			\
-		     ret != DB_LOCK_DEADLOCK)				\
-			break;						\
-		if ((ndbc) != NULL) {					\
-			BTREE_CURSOR *__cp;				\
-			__cp = (BTREE_CURSOR *) (dbc)->internal;	\
-			__cp->sp->page = NULL;				\
-			LOCK_INIT(__cp->sp->lock);			\
-			if ((ret = __bam_stkrel(ndbc, 0)) != 0)		\
-				break;					\
-		}							\
-		if ((ret = __bam_stkrel(dbc, 0)) != 0)			\
-			break;						\
-		if ((ret = __db_lget(dbc, LCK_COUPLE_ALWAYS, pgno,	\
-		    lock_mode, 0, &(saved_lock))) != 0)	\
-			break;						\
-		saved_pgno = pgno;					\
-		goto label;						\
-	}								\
-	saved_pgno = pgno;						\
-} while (0)
+#define TRY_LOCK2(dbc, ndbc, pgno, saved_pgno, saved_lock, lock_mode, label)                       \
+    do {                                                                                           \
+        if ((pgno) != (saved_pgno) && (ret = __db_lget(dbc, LCK_COUPLE_ALWAYS, pgno, lock_mode,    \
+                                                       DB_LOCK_NOWAIT, &(saved_lock))) != 0) {     \
+            if (ret != DB_LOCK_NOTGRANTED && ret != DB_LOCK_DEADLOCK)                              \
+                break;                                                                             \
+            if ((ndbc) != NULL) {                                                                  \
+                BTREE_CURSOR *__cp;                                                                \
+                __cp = (BTREE_CURSOR *)(dbc)->internal;                                            \
+                __cp->sp->page = NULL;                                                             \
+                LOCK_INIT(__cp->sp->lock);                                                         \
+                if ((ret = __bam_stkrel(ndbc, 0)) != 0)                                            \
+                    break;                                                                         \
+            }                                                                                      \
+            if ((ret = __bam_stkrel(dbc, 0)) != 0)                                                 \
+                break;                                                                             \
+            if ((ret = __db_lget(dbc, LCK_COUPLE_ALWAYS, pgno, lock_mode, 0, &(saved_lock))) != 0) \
+                break;                                                                             \
+            saved_pgno = pgno;                                                                     \
+            goto label;                                                                            \
+        }                                                                                          \
+        saved_pgno = pgno;                                                                         \
+    } while (0)
 #endif
 
 /* Btree/Recno cursor. */
 struct __cursor {
-	/* struct __dbc_internal */
-	__DBC_INTERNAL
+    /* struct __dbc_internal */
+    __DBC_INTERNAL
 
-	/* btree private part */
-	EPG		*sp;		/* Stack pointer. */
-	EPG		*csp;		/* Current stack entry. */
-	EPG		*esp;		/* End stack pointer. */
-	EPG		 stack[5];
+    /* btree private part */
+    EPG *sp;  /* Stack pointer. */
+    EPG *csp; /* Current stack entry. */
+    EPG *esp; /* End stack pointer. */
+    EPG stack[5];
 
-	db_indx_t	 ovflsize;	/* Maximum key/data on-page size. */
+    db_indx_t ovflsize; /* Maximum key/data on-page size. */
 
-	db_recno_t	 recno;		/* Current record number. */
-	uint32_t	 order;		/* Relative order among deleted curs. */
+    db_recno_t recno; /* Current record number. */
+    uint32_t order;   /* Relative order among deleted curs. */
 
 #ifdef HAVE_COMPRESSION
-	/*
+    /*
 	 * Compression:
 	 *
 	 * We need to hold the current compressed chunk, as well as the previous
@@ -329,24 +328,24 @@ struct __cursor {
 	 * compressed cursor, and is used to implement DB_PREV_DUP,
 	 * DB_PREV_NODUP, DB_NEXT_DUP, and DB_NEXT_NODUP on a deleted entry.
 	 */
-	DBT		 compressed;	/* Current compressed chunk */
-	DBT		 key1;		/* Holds prevKey or currentKey */
-	DBT		 key2;		/* Holds prevKey or currentKey */
-	DBT		 data1;		/* Holds prevData or currentData */
-	DBT		 data2;		/* Holds prevData or currentData */
-	DBT		 del_key;	/* Holds key from the deleted entry */
-	DBT		 del_data;	/* Holds data from the deleted entry */
-	DBT		*prevKey;	/* Previous key decompressed */
-	DBT		*prevData;	/* Previous data decompressed */
-	DBT		*currentKey;	/* Current key decompressed */
-	DBT		*currentData;	/* Current data decompressed */
-	u_int8_t	*compcursor;	/* Current position in compressed */
-	u_int8_t	*compend;	/* End of compressed */
-	u_int8_t	*prevcursor;	/* Previous current position */
-	u_int8_t	*prev2cursor;	/* Previous previous current position */
+    DBT compressed;        /* Current compressed chunk */
+    DBT key1;              /* Holds prevKey or currentKey */
+    DBT key2;              /* Holds prevKey or currentKey */
+    DBT data1;             /* Holds prevData or currentData */
+    DBT data2;             /* Holds prevData or currentData */
+    DBT del_key;           /* Holds key from the deleted entry */
+    DBT del_data;          /* Holds data from the deleted entry */
+    DBT *prevKey;          /* Previous key decompressed */
+    DBT *prevData;         /* Previous data decompressed */
+    DBT *currentKey;       /* Current key decompressed */
+    DBT *currentData;      /* Current data decompressed */
+    u_int8_t *compcursor;  /* Current position in compressed */
+    u_int8_t *compend;     /* End of compressed */
+    u_int8_t *prevcursor;  /* Previous current position */
+    u_int8_t *prev2cursor; /* Previous previous current position */
 #endif
 
-	/*
+    /*
 	 * Btree:
 	 * We set a flag in the cursor structure if the underlying object has
 	 * been deleted.  It's not strictly necessary, we could get the same
@@ -358,32 +357,32 @@ struct __cursor {
 	 * "deleted" records end up positioned between two records, and so must
 	 * be specially adjusted on the next operation.
 	 */
-#define	C_DELETED		0x0001	/* Record was deleted. */
-	/*
+#define C_DELETED 0x0001           /* Record was deleted. */
+                                   /*
 	 * There are three tree types that require maintaining record numbers.
 	 * Recno AM trees, Btree AM trees for which the DB_RECNUM flag was set,
 	 * and Btree off-page duplicate trees.
 	 */
-#define	C_RECNUM		0x0002	/* Tree requires record counts. */
-	/*
+#define C_RECNUM 0x0002            /* Tree requires record counts. */
+                                   /*
 	 * Recno trees have immutable record numbers by default, but optionally
 	 * support mutable record numbers.  Off-page duplicate Recno trees have
 	 * mutable record numbers.  All Btrees with record numbers (including
 	 * off-page duplicate trees) are mutable by design, no flag is needed.
 	 */
-#define	C_RENUMBER		0x0004	/* Tree records are mutable. */
-	/*
+#define C_RENUMBER 0x0004          /* Tree records are mutable. */
+                                   /*
 	 * The current compressed key/data could be deleted, as well as the
 	 * key/data that the underlying BTree cursor points to.
 	 */
-#define	C_COMPRESS_DELETED	0x0008	/* Compressed record was deleted. */
-	/*
+#define C_COMPRESS_DELETED 0x0008  /* Compressed record was deleted. */
+                                   /*
 	 * The current compressed chunk has been modified by another DBC. A
 	 * compressed cursor will have to seek it's position again if necessary
 	 * when it is next accessed.
 	 */
-#define	C_COMPRESS_MODIFIED	0x0010	/* Compressed record was modified. */
-	uint32_t	 flags;
+#define C_COMPRESS_MODIFIED 0x0010 /* Compressed record was modified. */
+    uint32_t flags;
 };
 
 /*
@@ -392,17 +391,16 @@ struct __cursor {
  * page.  Assume every item requires the maximum alignment for
  * padding, out of sheer paranoia.
  */
-#define	B_MINKEY_TO_OVFLSIZE(dbp, minkey, pgsize)			\
-	((u_int16_t)(((pgsize) - P_OVERHEAD(dbp)) / ((minkey) * P_INDX) -\
-	    (BKEYDATA_PSIZE(0) + DB_ALIGN(1, sizeof(int32_t)))))
+#define B_MINKEY_TO_OVFLSIZE(dbp, minkey, pgsize)                                                  \
+    ((u_int16_t)(((pgsize) - P_OVERHEAD(dbp)) / ((minkey) * P_INDX) -                              \
+                 (BKEYDATA_PSIZE(0) + DB_ALIGN(1, sizeof(int32_t)))))
 
 /*
  * The maximum space that a single item can ever take up on one page.
  * Used by __bam_split to determine whether a split is still necessary.
  */
-#define	B_MAX(a,b)	(((a) > (b)) ? (a) : (b))
-#define	B_MAXSIZEONPAGE(ovflsize)					\
-	(B_MAX(BOVERFLOW_PSIZE, BKEYDATA_PSIZE(ovflsize)))
+#define B_MAX(a, b) (((a) > (b)) ? (a) : (b))
+#define B_MAXSIZEONPAGE(ovflsize) (B_MAX(BOVERFLOW_PSIZE, BKEYDATA_PSIZE(ovflsize)))
 
 /*
  * BAM_GET_ROOT --
@@ -422,107 +420,101 @@ struct __cursor {
  * database it will exclusively latch both the old and new pages so we will
  * synchronize on that.
  */
-#define BAM_GET_ROOT(dbc, root_pgno, 					\
-	     page, get_mode, lock_mode, lock, ret) do {			\
-	BTREE *__t = (dbc)->dbp->bt_internal;				\
-	BTREE_CURSOR *__cp = (BTREE_CURSOR *)(dbc)->internal;		\
-	db_pgno_t __root;						\
-	uint32_t __rev = 0;						\
-	if ((root_pgno) == PGNO_INVALID) {				\
-		if (__cp->root == PGNO_INVALID) {			\
-			__root = __t->bt_root;				\
-			__rev = __t->revision;				\
-		} else 							\
-			__root = root_pgno = __cp->root;		\
-	} else								\
-		__root = root_pgno;					\
-	if (STD_LOCKING(dbc) &&						\
-	    ((lock_mode) == DB_LOCK_WRITE || F_ISSET(dbc, DBC_DOWNREV)	\
-	    || dbc->dbtype == DB_RECNO || F_ISSET(__cp, C_RECNUM)) &&	\
-	    (ret =							\
-	    __db_lget(dbc, 0, __root, lock_mode, 0, &(lock))) != 0)	\
-		break;							\
-	if ((ret = __memp_fget((dbc)->dbp->mpf, &__root,		\
-	     (dbc)->thread_info, dbc->txn, get_mode, &page)) == 0) {	\
-		if (__root == root_pgno)				\
-			break;						\
-		if (F_ISSET(dbc, DBC_OPD) ||				\
-		    !F_ISSET((dbc)->dbp, DB_AM_SUBDB) ||		\
-		     (__t->bt_root == __root &&				\
-		     (LEVEL(page) == LEAFLEVEL || TYPE(page) == 	\
-		     (dbc->dbtype == DB_BTREE ? P_IBTREE : P_IRECNO)) &&\
-		     __rev == (dbc)->dbp->mpf->mfp->revision)) {	\
-			root_pgno = __root;				\
-			break;						\
-		}							\
-		if ((ret = __memp_fput((dbc)->dbp->mpf, 		\
-		     (dbc)->thread_info, page, (dbc)->priority)) != 0)	\
-			break;						\
-	} else if (ret != DB_PAGE_NOTFOUND)				\
-		break;							\
-	if ((ret = __LPUT(dbc, lock)) != 0)				\
-		break;							\
-	if ((ret = __db_reopen(dbc)) != 0)				\
-		break;							\
-} while (1)
+#define BAM_GET_ROOT(dbc, root_pgno, page, get_mode, lock_mode, lock, ret)                         \
+    do {                                                                                           \
+        BTREE *__t = (dbc)->dbp->bt_internal;                                                      \
+        BTREE_CURSOR *__cp = (BTREE_CURSOR *)(dbc)->internal;                                      \
+        db_pgno_t __root;                                                                          \
+        uint32_t __rev = 0;                                                                        \
+        if ((root_pgno) == PGNO_INVALID) {                                                         \
+            if (__cp->root == PGNO_INVALID) {                                                      \
+                __root = __t->bt_root;                                                             \
+                __rev = __t->revision;                                                             \
+            } else                                                                                 \
+                __root = root_pgno = __cp->root;                                                   \
+        } else                                                                                     \
+            __root = root_pgno;                                                                    \
+        if (STD_LOCKING(dbc) &&                                                                    \
+            ((lock_mode) == DB_LOCK_WRITE || F_ISSET(dbc, DBC_DOWNREV) ||                          \
+             dbc->dbtype == DB_RECNO || F_ISSET(__cp, C_RECNUM)) &&                                \
+            (ret = __db_lget(dbc, 0, __root, lock_mode, 0, &(lock))) != 0)                         \
+            break;                                                                                 \
+        if ((ret = __memp_fget((dbc)->dbp->mpf, &__root, (dbc)->thread_info, dbc->txn, get_mode,   \
+                               &page)) == 0) {                                                     \
+            if (__root == root_pgno)                                                               \
+                break;                                                                             \
+            if (F_ISSET(dbc, DBC_OPD) || !F_ISSET((dbc)->dbp, DB_AM_SUBDB) ||                      \
+                (__t->bt_root == __root &&                                                         \
+                 (LEVEL(page) == LEAFLEVEL ||                                                      \
+                  TYPE(page) == (dbc->dbtype == DB_BTREE ? P_IBTREE : P_IRECNO)) &&                \
+                 __rev == (dbc)->dbp->mpf->mfp->revision)) {                                       \
+                root_pgno = __root;                                                                \
+                break;                                                                             \
+            }                                                                                      \
+            if ((ret = __memp_fput((dbc)->dbp->mpf, (dbc)->thread_info, page, (dbc)->priority)) != \
+                0)                                                                                 \
+                break;                                                                             \
+        } else if (ret != DB_PAGE_NOTFOUND)                                                        \
+            break;                                                                                 \
+        if ((ret = __LPUT(dbc, lock)) != 0)                                                        \
+            break;                                                                                 \
+        if ((ret = __db_reopen(dbc)) != 0)                                                         \
+            break;                                                                                 \
+    } while (1)
 
 /*
  * Return the root of this tree. If this is an off page duplicate tree
  * then its in the cursor, otherwise we must look in the db handle.
  */
-#define BAM_ROOT_PGNO(dbc)						\
-	(((BTREE_CURSOR *)(dbc)->internal)->root == PGNO_INVALID ?	\
-	    ((BTREE*)(dbc)->dbp->bt_internal)->bt_root :		\
-	    ((BTREE_CURSOR *)(dbc)->internal)->root)
-
-	
+#define BAM_ROOT_PGNO(dbc)                                                                         \
+    (((BTREE_CURSOR *)(dbc)->internal)->root == PGNO_INVALID                                       \
+         ? ((BTREE *)(dbc)->dbp->bt_internal)->bt_root                                             \
+         : ((BTREE_CURSOR *)(dbc)->internal)->root)
 
 /*
  * The in-memory, per-tree btree/recno data structure.
  */
-struct __btree {			/* Btree access method. */
-	/*
+struct __btree { /* Btree access method. */
+    /*
 	 * These fields may change if this is a subdatabase and
 	 * it gets compacted.
 	 */
-	db_pgno_t bt_meta;		/* Database meta-data page. */
-	db_pgno_t bt_root;		/* Database root page. */
-	uint32_t revision;		/* Revision of root/meta. */
+    db_pgno_t bt_meta; /* Database meta-data page. */
+    db_pgno_t bt_root; /* Database root page. */
+    uint32_t revision; /* Revision of root/meta. */
 
-	uint32_t bt_minkey;		/* Minimum keys per page. */
+    uint32_t bt_minkey; /* Minimum keys per page. */
 
-					/* Btree comparison function. */
-	int (*bt_compare) (DB *, const DBT *, const DBT *);
-					/* Btree prefix function. */
-	size_t (*bt_prefix) (DB *, const DBT *, const DBT *);
-					/* Btree compress function. */
+    /* Btree comparison function. */
+    int (*bt_compare)(DB *, const DBT *, const DBT *);
+    /* Btree prefix function. */
+    size_t (*bt_prefix)(DB *, const DBT *, const DBT *);
+    /* Btree compress function. */
 #ifdef HAVE_COMPRESSION
-	int (*bt_compress) __P((DB *, const DBT *, const DBT *, const DBT *,
-				       const DBT *, DBT *));
-					/* Btree decompress function. */
-	int (*bt_decompress) __P((DB *, const DBT *, const DBT *, DBT *, DBT *,
-					 DBT *));
-					/* dup_compare for compression */
-	int (*compress_dup_compare) (DB *, const DBT *, const DBT *);
+    int(*bt_compress) __P((DB *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *));
+    /* Btree decompress function. */
+    int(*bt_decompress) __P((DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *));
+    /* dup_compare for compression */
+    int (*compress_dup_compare)(DB *, const DBT *, const DBT *);
 #endif
 
-					/* Recno access method. */
-	int	  re_pad;		/* Fixed-length padding byte. */
-	int	  re_delim;		/* Variable-length delimiting byte. */
-	uint32_t re_len;		/* Length for fixed-length records. */
-	char	 *re_source;		/* Source file name. */
+    /* Recno access method. */
+    int re_pad;      /* Fixed-length padding byte. */
+    int re_delim;    /* Variable-length delimiting byte. */
+    uint32_t re_len; /* Length for fixed-length records. */
+    char *re_source; /* Source file name. */
 
-	/*
+    /*
 	 * !!!
 	 * The bt_lpgno field is NOT protected by any mutex, and for this
 	 * reason must be advisory only, so, while it is read/written by
 	 * multiple threads, DB is completely indifferent to the quality
 	 * of its information.
 	 */
-	db_pgno_t bt_lpgno;		/* Last insert location. */
-	DB_LSN	  bt_llsn;		/* Last insert LSN. */
+    db_pgno_t bt_lpgno; /* Last insert location. */
+    DB_LSN bt_llsn;     /* Last insert LSN. */
 
-	/*
+    /*
 	 * Root snapshot (option B): a private, immutable copy of the B-tree
 	 * root used to find the descent's first child without fetching
 	 * (pinning/latching) the contended live root.  bt_rootpage caches the
@@ -534,30 +526,29 @@ struct __btree {			/* Btree access method. */
 	 * epoch reclamation).  Process-local; cross-process correctness comes
 	 * from validating against the shared live-root LSN.
 	 */
-	void	 *bt_rootpage;		/* Cached wired live-root buffer. */
-	void	 *bt_rsnap;		/* Current root copy (BAM_RSNAP *). */
-	DB_LSN	  bt_rsnap_lsn;		/* Root LSN at last snapshot refresh. */
-	void	 *bt_rsnap_free;	/* Superseded copies, freed at close. */
+    void *bt_rootpage;   /* Cached wired live-root buffer. */
+    void *bt_rsnap;      /* Current root copy (BAM_RSNAP *). */
+    DB_LSN bt_rsnap_lsn; /* Root LSN at last snapshot refresh. */
+    void *bt_rsnap_free; /* Superseded copies, freed at close. */
 
-	/*
+    /*
 	 * !!!
 	 * The re_modified field is NOT protected by any mutex, and for this
 	 * reason cannot be anything more complicated than a zero/non-zero
 	 * value.  The actual writing of the backing source file cannot be
 	 * threaded, so clearing the flag isn't a problem.
 	 */
-	int	  re_modified;		/* If the tree was modified. */
+    int re_modified; /* If the tree was modified. */
 
-	/*
+    /*
 	 * !!!
 	 * These fields are ignored as far as multi-threading is concerned.
 	 * There are no transaction semantics associated with backing files,
 	 * nor is there any thread protection.
 	 */
-	FILE		*re_fp;		/* Source file handle. */
-	int		 re_eof;	/* Backing source file EOF reached. */
-	db_recno_t	 re_last;	/* Last record number read. */
-
+    FILE *re_fp;        /* Source file handle. */
+    int re_eof;         /* Backing source file EOF reached. */
+    db_recno_t re_last; /* Last record number read. */
 };
 
 /*
@@ -565,20 +556,15 @@ struct __btree {			/* Btree access method. */
  * These appear in log records, so we wire the values and
  * do not leave it up to the compiler.
  */
-typedef enum {
-	DB_CA_DI	= 1,
-	DB_CA_DUP	= 2,
-	DB_CA_RSPLIT	= 3,
-	DB_CA_SPLIT	= 4
-} db_ca_mode;
+typedef enum { DB_CA_DI = 1, DB_CA_DUP = 2, DB_CA_RSPLIT = 3, DB_CA_SPLIT = 4 } db_ca_mode;
 
 /*
  * Flags for __bam_pinsert.
  */
-#define	BPI_SPACEONLY	0x01		/* Only check for space to update. */
-#define	BPI_NORECNUM	0x02		/* Don't update the left's recnum. */
-#define	BPI_NOLOGGING	0x04		/* Don't log the update. */
-#define	BPI_REPLACE	0x08		/* Replace the record. */
+#define BPI_SPACEONLY 0x01 /* Only check for space to update. */
+#define BPI_NORECNUM 0x02  /* Don't update the left's recnum. */
+#define BPI_NOLOGGING 0x04 /* Don't log the update. */
+#define BPI_REPLACE 0x08   /* Replace the record. */
 
 #if defined(__cplusplus)
 }

@@ -18,24 +18,23 @@
  *
  * PUBLIC: int __heap_db_create (DB *);
  */
-int
-__heap_db_create(dbp)
-	DB *dbp;
+int __heap_db_create(dbp)
+DB *dbp;
 {
-	HEAP *h;
-	int ret;
+    HEAP *h;
+    int ret;
 
-	if ((ret = __os_calloc(dbp->env, 1, sizeof(HEAP), &h)) != 0)
-		return (ret);
-	dbp->heap_internal = h;
-	h->region_size = 0;
+    if ((ret = __os_calloc(dbp->env, 1, sizeof(HEAP), &h)) != 0)
+        return (ret);
+    dbp->heap_internal = h;
+    h->region_size = 0;
 
-	dbp->get_heapsize = __heap_get_heapsize;
-	dbp->get_heap_regionsize = __heap_get_heap_regionsize;
-	dbp->set_heapsize = __heap_set_heapsize;
-	dbp->set_heap_regionsize = __heap_set_heap_regionsize;
+    dbp->get_heapsize = __heap_get_heapsize;
+    dbp->get_heap_regionsize = __heap_get_heap_regionsize;
+    dbp->set_heapsize = __heap_set_heapsize;
+    dbp->set_heap_regionsize = __heap_set_heap_regionsize;
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -44,21 +43,20 @@ __heap_db_create(dbp)
  *
  * PUBLIC: int __heap_db_close (DB *);
  */
-int
-__heap_db_close(dbp)
-	DB *dbp;
+int __heap_db_close(dbp)
+DB *dbp;
 {
-	HEAP *h;
-	int ret;
+    HEAP *h;
+    int ret;
 
-	ret = 0;
-	if ((h = dbp->heap_internal) == NULL)
-		return (0);
+    ret = 0;
+    if ((h = dbp->heap_internal) == NULL)
+        return (0);
 
-	__os_free(dbp->env, h);
-	dbp->heap_internal = NULL;
+    __os_free(dbp->env, h);
+    dbp->heap_internal = NULL;
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -67,20 +65,19 @@ __heap_db_close(dbp)
  *
  * PUBLIC: int __heap_get_heapsize (DB *, uint32_t *, uint32_t *);
  */
-int
-__heap_get_heapsize(dbp, gbytes, bytes)
-	DB *dbp;
-	uint32_t *gbytes, *bytes;
+int __heap_get_heapsize(dbp, gbytes, bytes)
+DB *dbp;
+uint32_t *gbytes, *bytes;
 {
-	HEAP *h;
+    HEAP *h;
 
-	DB_ILLEGAL_METHOD(dbp, DB_OK_HEAP);
+    DB_ILLEGAL_METHOD(dbp, DB_OK_HEAP);
 
-	h = dbp->heap_internal;
-	*gbytes = h->gbytes;
-	*bytes = h->bytes;
+    h = dbp->heap_internal;
+    *gbytes = h->gbytes;
+    *bytes = h->bytes;
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -89,19 +86,18 @@ __heap_get_heapsize(dbp, gbytes, bytes)
  *
  * PUBLIC: int __heap_get_heap_regionsize (DB *, uint32_t *);
  */
-int
-__heap_get_heap_regionsize(dbp, npages)
-	DB *dbp;
-	uint32_t *npages;
+int __heap_get_heap_regionsize(dbp, npages)
+DB *dbp;
+uint32_t *npages;
 {
-	HEAP *h;
+    HEAP *h;
 
-	DB_ILLEGAL_METHOD(dbp, DB_OK_HEAP);
+    DB_ILLEGAL_METHOD(dbp, DB_OK_HEAP);
 
-	h = dbp->heap_internal;
-	*npages = h->region_size;
+    h = dbp->heap_internal;
+    *npages = h->region_size;
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -110,22 +106,21 @@ __heap_get_heap_regionsize(dbp, npages)
  *
  * PUBLIC: int __heap_set_heapsize (DB *, uint32_t, uint32_t, uint32_t);
  */
-int
-__heap_set_heapsize(dbp, gbytes, bytes, flags)
-	DB *dbp;
-	uint32_t gbytes, bytes, flags;
+int __heap_set_heapsize(dbp, gbytes, bytes, flags)
+DB *dbp;
+uint32_t gbytes, bytes, flags;
 {
-	HEAP *h;
+    HEAP *h;
 
-	DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_heapsize");
-	DB_ILLEGAL_METHOD(dbp, DB_OK_HEAP);
+    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_heapsize");
+    DB_ILLEGAL_METHOD(dbp, DB_OK_HEAP);
 
-	COMPQUIET(flags, 0);
-	h = dbp->heap_internal;
-	h->gbytes = gbytes;
-	h->bytes = bytes;
+    COMPQUIET(flags, 0);
+    h = dbp->heap_internal;
+    h->gbytes = gbytes;
+    h->bytes = bytes;
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -134,25 +129,24 @@ __heap_set_heapsize(dbp, gbytes, bytes, flags)
  *
  * PUBLIC: int __heap_set_heap_regionsize (DB *, uint32_t);
  */
-int
-__heap_set_heap_regionsize(dbp, npages)
-	DB *dbp;
-	uint32_t npages;
+int __heap_set_heap_regionsize(dbp, npages)
+DB *dbp;
+uint32_t npages;
 {
-	HEAP *h;
+    HEAP *h;
 
-	DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_heap_regionsize");
-	DB_ILLEGAL_METHOD(dbp, DB_OK_HEAP);
+    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_heap_regionsize");
+    DB_ILLEGAL_METHOD(dbp, DB_OK_HEAP);
 
-	if (npages == 0) {
-		__db_errx(dbp->env, DB_STR("1168", "region size may not be 0"));
-		return (EINVAL);
-	}
+    if (npages == 0) {
+        __db_errx(dbp->env, DB_STR("1168", "region size may not be 0"));
+        return (EINVAL);
+    }
 
-	h = dbp->heap_internal;
-	h->region_size = npages;
+    h = dbp->heap_internal;
+    h->region_size = npages;
 
-	return (0);
+    return (0);
 }
 
 /*
@@ -161,8 +155,7 @@ __heap_set_heap_regionsize(dbp, npages)
  *
  * PUBLIC: int __heap_exist (void);
  */
-int
-__heap_exist()
+int __heap_exist()
 {
-	return (1);
+    return (1);
 }

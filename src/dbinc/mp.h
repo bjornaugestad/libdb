@@ -6,8 +6,8 @@
  * $Id$
  */
 
-#ifndef	_DB_MP_H_
-#define	_DB_MP_H_
+#ifndef _DB_MP_H_
+#define _DB_MP_H_
 
 #include "dbinc/atomic.h"
 
@@ -15,68 +15,74 @@
 extern "C" {
 #endif
 
-struct __bh;		typedef struct __bh BH;
-struct __bh_frozen_p;	typedef struct __bh_frozen_p BH_FROZEN_PAGE;
-struct __bh_frozen_a;	typedef struct __bh_frozen_a BH_FROZEN_ALLOC;
-struct __db_mpool_hash; typedef struct __db_mpool_hash DB_MPOOL_HASH;
+struct __bh;
+typedef struct __bh BH;
+struct __bh_frozen_p;
+typedef struct __bh_frozen_p BH_FROZEN_PAGE;
+struct __bh_frozen_a;
+typedef struct __bh_frozen_a BH_FROZEN_ALLOC;
+struct __db_mpool_hash;
+typedef struct __db_mpool_hash DB_MPOOL_HASH;
 struct __db_mpool_fstat_int;
 typedef struct __db_mpool_fstat_int DB_MPOOL_FSTAT_INT;
-struct __db_mpreg;	typedef struct __db_mpreg DB_MPREG;
-struct __mpool;		typedef struct __mpool MPOOL;
+struct __db_mpreg;
+typedef struct __db_mpreg DB_MPREG;
+struct __mpool;
+typedef struct __mpool MPOOL;
 
-				/* We require at least 20KB of cache. */
-#define	DB_CACHESIZE_MIN	(20 * 1024)
+/* We require at least 20KB of cache. */
+#define DB_CACHESIZE_MIN (20 * 1024)
 
 /*
  * DB_MPOOLFILE initialization methods cannot be called after open is called,
  * other methods cannot be called before open is called
  */
-#define	MPF_ILLEGAL_AFTER_OPEN(dbmfp, name)				\
-	if (F_ISSET(dbmfp, MP_OPEN_CALLED))				\
-		return (__db_mi_open((dbmfp)->env, name, 1));
-#define	MPF_ILLEGAL_BEFORE_OPEN(dbmfp, name)				\
-	if (!F_ISSET(dbmfp, MP_OPEN_CALLED))				\
-		return (__db_mi_open((dbmfp)->env, name, 0));
+#define MPF_ILLEGAL_AFTER_OPEN(dbmfp, name)                                                        \
+    if (F_ISSET(dbmfp, MP_OPEN_CALLED))                                                            \
+        return (__db_mi_open((dbmfp)->env, name, 1));
+#define MPF_ILLEGAL_BEFORE_OPEN(dbmfp, name)                                                       \
+    if (!F_ISSET(dbmfp, MP_OPEN_CALLED))                                                           \
+        return (__db_mi_open((dbmfp)->env, name, 0));
 
 /*
  * Cache flush operations, plus modifiers.
  */
-#define	DB_SYNC_ALLOC		0x0001	/* Flush for allocation. */
-#define	DB_SYNC_CACHE		0x0002	/* Flush entire cache. */
-#define	DB_SYNC_CHECKPOINT	0x0004	/* Checkpoint. */
-#define	DB_SYNC_FILE		0x0008	/* Flush file. */
-#define	DB_SYNC_INTERRUPT_OK	0x0010	/* Allow interrupt and return OK. */
-#define	DB_SYNC_QUEUE_EXTENT	0x0020	/* Flush a queue file with extents. */
-#define	DB_SYNC_SUPPRESS_WRITE	0x0040	/* Ignore max-write configuration. */
-#define	DB_SYNC_TRICKLE		0x0080	/* Trickle sync. */
+#define DB_SYNC_ALLOC 0x0001          /* Flush for allocation. */
+#define DB_SYNC_CACHE 0x0002          /* Flush entire cache. */
+#define DB_SYNC_CHECKPOINT 0x0004     /* Checkpoint. */
+#define DB_SYNC_FILE 0x0008           /* Flush file. */
+#define DB_SYNC_INTERRUPT_OK 0x0010   /* Allow interrupt and return OK. */
+#define DB_SYNC_QUEUE_EXTENT 0x0020   /* Flush a queue file with extents. */
+#define DB_SYNC_SUPPRESS_WRITE 0x0040 /* Ignore max-write configuration. */
+#define DB_SYNC_TRICKLE 0x0080        /* Trickle sync. */
 
 /*
  * DB_MPOOL --
  *	Per-process memory pool structure.
  */
 struct __db_mpool {
-	/* These fields need to be protected for multi-threaded support. */
-	db_mutex_t mutex;		/* Thread mutex. */
+    /* These fields need to be protected for multi-threaded support. */
+    db_mutex_t mutex; /* Thread mutex. */
 
-	/*
+    /*
 	 * DB_MPREG structure for the DB pgin/pgout routines.
 	 *
 	 * Linked list of application-specified pgin/pgout routines.
 	 */
-	DB_MPREG *pg_inout;
-	LIST_HEAD(__db_mpregh, __db_mpreg) dbregq;
+    DB_MPREG *pg_inout;
+    LIST_HEAD(__db_mpregh, __db_mpreg) dbregq;
 
-					/* List of DB_MPOOLFILE's. */
-	TAILQ_HEAD(__db_mpoolfileh, __db_mpoolfile) dbmfq;
+    /* List of DB_MPOOLFILE's. */
+    TAILQ_HEAD(__db_mpoolfileh, __db_mpoolfile) dbmfq;
 
-	/*
+    /*
 	 * The env and reginfo fields are not thread protected, as they are
 	 * initialized during mpool creation, and not modified again.
 	 */
-	ENV	   *env;		/* Enclosing environment. */
-	REGINFO	   *reginfo;		/* Underlying cache regions. */
+    ENV *env;         /* Enclosing environment. */
+    REGINFO *reginfo; /* Underlying cache regions. */
 
-	/*
+    /*
 	 * Per-process asynchronous-I/O context for buffer-pool writeback
 	 * (checkpoint/sync).  NULL if no async backend is available, in which
 	 * case writeback is synchronous.  Owned by this process.
@@ -93,7 +99,7 @@ struct __db_mpool {
 	 * libabigail does not see, because no public type changes.  Keep new
 	 * per-process mpool state in a struct env_sig.c does not hash.
 	 */
-	struct __db_aio_context *aio_ctx;
+    struct __db_aio_context *aio_ctx;
 };
 
 /*
@@ -115,21 +121,21 @@ struct __db_mpool {
  * Negative-array-size idiom rather than _Static_assert: this header is
  * compiled as C89 and as C++, by every supported compiler.
  */
-#define	DB_MPOOL_SIG_SIZE	(8 * sizeof(void *))
-typedef char __db_mpool_size_is_signature_stable[
-    sizeof(struct __db_mpool) == DB_MPOOL_SIG_SIZE ? 1 : -1];
+#define DB_MPOOL_SIG_SIZE (8 * sizeof(void *))
+typedef char
+    __db_mpool_size_is_signature_stable[sizeof(struct __db_mpool) == DB_MPOOL_SIG_SIZE ? 1 : -1];
 
 /*
  * DB_MPREG --
  *	DB_MPOOL registry of pgin/pgout functions.
  */
 struct __db_mpreg {
-	LIST_ENTRY(__db_mpreg) q;	/* Linked list. */
+    LIST_ENTRY(__db_mpreg) q; /* Linked list. */
 
-	int32_t ftype;			/* File type. */
-					/* Pgin, pgout routines. */
-	int (*pgin) (DB_ENV *, db_pgno_t, void *, DBT *);
-	int (*pgout) (DB_ENV *, db_pgno_t, void *, DBT *);
+    int32_t ftype; /* File type. */
+    /* Pgin, pgout routines. */
+    int (*pgin)(DB_ENV *, db_pgno_t, void *, DBT *);
+    int (*pgout)(DB_ENV *, db_pgno_t, void *, DBT *);
 };
 
 /*
@@ -139,33 +145,28 @@ struct __db_mpreg {
  */
 
 /* Number of file hash buckets, a small prime number */
-#define	MPOOL_FILE_BUCKETS	17
+#define MPOOL_FILE_BUCKETS 17
 
-#define	FHASH(id, len)	__ham_func5(NULL, id, (uint32_t)(len))
+#define FHASH(id, len) __ham_func5(NULL, id, (uint32_t)(len))
 
-#define	FNBUCKET(id, len)						\
-	(FHASH(id, len) % MPOOL_FILE_BUCKETS)
+#define FNBUCKET(id, len) (FHASH(id, len) % MPOOL_FILE_BUCKETS)
 
 /* Macros to lock/unlock the mpool region as a whole. */
-#define	MPOOL_SYSTEM_LOCK(env)						\
-	MUTEX_LOCK(env, ((MPOOL *)					\
-	    (env)->mp_handle->reginfo[0].primary)->mtx_region)
-#define	MPOOL_SYSTEM_UNLOCK(env)					\
-	MUTEX_UNLOCK(env, ((MPOOL *)					\
-	    (env)->mp_handle->reginfo[0].primary)->mtx_region)
+#define MPOOL_SYSTEM_LOCK(env)                                                                     \
+    MUTEX_LOCK(env, ((MPOOL *)(env)->mp_handle->reginfo[0].primary)->mtx_region)
+#define MPOOL_SYSTEM_UNLOCK(env)                                                                   \
+    MUTEX_UNLOCK(env, ((MPOOL *)(env)->mp_handle->reginfo[0].primary)->mtx_region)
 
 /* Macros to lock/unlock a specific mpool region. */
-#define	MPOOL_REGION_LOCK(env, infop)					\
-	MUTEX_LOCK(env, ((MPOOL *)(infop)->primary)->mtx_region)
-#define	MPOOL_REGION_UNLOCK(env, infop)					\
-	MUTEX_UNLOCK(env, ((MPOOL *)(infop)->primary)->mtx_region)
+#define MPOOL_REGION_LOCK(env, infop) MUTEX_LOCK(env, ((MPOOL *)(infop)->primary)->mtx_region)
+#define MPOOL_REGION_UNLOCK(env, infop) MUTEX_UNLOCK(env, ((MPOOL *)(infop)->primary)->mtx_region)
 
 /*
  * MPOOL --
  *	Shared memory pool region.
  */
 struct __mpool { /* SHARED */
-	/*
+    /*
 	 * The memory pool can be broken up into individual pieces/files.
 	 * There are two reasons for this: firstly, on Solaris you can allocate
 	 * only a little more than 2GB of memory in a contiguous chunk,
@@ -177,26 +178,26 @@ struct __mpool { /* SHARED */
 	 * the first of these pieces/files describes the entire pool, the
 	 * second only describe a piece of the cache.
 	 */
-	db_mutex_t	mtx_region;	/* Region mutex. */
-	db_mutex_t	mtx_resize;	/* Resizing mutex. */
+    db_mutex_t mtx_region; /* Region mutex. */
+    db_mutex_t mtx_resize; /* Resizing mutex. */
 
-	/*
+    /*
 	 * The lsn field and list of underlying MPOOLFILEs are thread protected
 	 * by the region lock.
 	 */
-	DB_LSN	  lsn;			/* Maximum checkpoint LSN. */
+    DB_LSN lsn; /* Maximum checkpoint LSN. */
 
-	/* Configuration information: protected by the region lock. */
-	uint32_t max_nreg;		/* Maximum number of regions. */
-	uint32_t gbytes;		/* Number of gigabytes in cache. */
-	uint32_t bytes;		/* Number of bytes in cache. */
-	uint32_t pagesize;		/* Default page size. */
-	db_size_t mp_mmapsize;		/* Maximum file size for mmap. */
-	int32_t mp_maxopenfd;		/* Maximum open file descriptors. */
-	int32_t mp_maxwrite;		/* Maximum buffers to write. */
-	db_timeout_t mp_maxwrite_sleep;	/* Sleep after writing max buffers. */
+    /* Configuration information: protected by the region lock. */
+    uint32_t max_nreg;              /* Maximum number of regions. */
+    uint32_t gbytes;                /* Number of gigabytes in cache. */
+    uint32_t bytes;                 /* Number of bytes in cache. */
+    uint32_t pagesize;              /* Default page size. */
+    db_size_t mp_mmapsize;          /* Maximum file size for mmap. */
+    int32_t mp_maxopenfd;           /* Maximum open file descriptors. */
+    int32_t mp_maxwrite;            /* Maximum buffers to write. */
+    db_timeout_t mp_maxwrite_sleep; /* Sleep after writing max buffers. */
 
-	/*
+    /*
 	 * The number of regions and the total number of hash buckets across
 	 * all regions.
 	 * These fields are not protected by a mutex because we assume that we
@@ -205,17 +206,17 @@ struct __mpool { /* SHARED */
 	 * resizing is single-threaded.  See the comment in mp_resize.c for
 	 * more information.
 	 */
-	uint32_t nreg;			/* Number of underlying REGIONS. */
-	uint32_t nbuckets;		/* Total number of hash buckets. */
+    uint32_t nreg;     /* Number of underlying REGIONS. */
+    uint32_t nbuckets; /* Total number of hash buckets. */
 
-	/*
+    /*
 	 * The regid field is protected by the resize mutex.
 	 */
-	roff_t	  regids;		/* Array of underlying REGION Ids. */
+    roff_t regids; /* Array of underlying REGION Ids. */
 
-	roff_t	  ftab;			/* Hash table of files. */
+    roff_t ftab; /* Hash table of files. */
 
-	/*
+    /*
 	 * The following fields describe the per-cache portion of the region.
 	 *
 	 * The htab and htab_buckets fields are not thread protected as they
@@ -224,40 +225,40 @@ struct __mpool { /* SHARED */
 	 * The last_checked field (the CLOCK eviction hand) is thread protected
 	 * by the region lock.
 	 */
-	roff_t	  htab;			/* Hash table offset. */
-	uint32_t htab_buckets;		/* Number of hash table entries. */
-	uint32_t last_checked;		/* Last bucket checked for free. */
-	uint32_t htab_mutexes;		/* Number of hash mutexes per region. */
+    roff_t htab;           /* Hash table offset. */
+    uint32_t htab_buckets; /* Number of hash table entries. */
+    uint32_t last_checked; /* Last bucket checked for free. */
+    uint32_t htab_mutexes; /* Number of hash mutexes per region. */
 
-	 /*
+    /*
 	  * The pages field keeps track of the number of pages in the cache
 	  * and is protected by the region lock.  It is accessed for reading
 	  * without the lock to return statistics.
 	  */
-	uint32_t pages;		/* Number of pages in the cache. */
+    uint32_t pages; /* Number of pages in the cache. */
 
-	/*
+    /*
 	 * Count of buffers currently wired (non-evictable; B-tree internal
 	 * pages, Stage 1).  Atomic so __memp_wire/__memp_unwire need no region
 	 * lock.  Capped at MPOOL_WIRED_MAX_PCT of `pages` so wiring can never
 	 * starve the cache; over the cap, wiring is simply skipped (the descent
 	 * falls back to a normal pin).
 	 */
-	db_atomic_t wired_pages;
+    db_atomic_t wired_pages;
 
-	/*
+    /*
 	 * The stat fields are not thread protected, and cannot be trusted.
 	 */
-	DB_MPOOL_STAT stat;		/* Per-cache mpool statistics. */
+    DB_MPOOL_STAT stat; /* Per-cache mpool statistics. */
 
-	/*
+    /*
 	 * We track page puts so that we can decide when allocation is never
 	 * going to succeed.  We don't lock the field, all we care about is
 	 * if it changes.
 	 */
-	uint32_t  put_counter;		/* Count of page put calls. */
+    uint32_t put_counter; /* Count of page put calls. */
 
-	/*
+    /*
 	 * Cache flush operations take a long time...
 	 *
 	 * Some cache flush operations want to ignore the app's configured
@@ -271,23 +272,22 @@ struct __mpool { /* SHARED */
 	 * We may want to interrupt cache flush operations in high-availability
 	 * configurations.
 	 */
-#define	DB_MEMP_SUPPRESS_WRITE	0x01
-#define	DB_MEMP_SYNC_INTERRUPT	0x02
-	uint32_t config_flags;
+#define DB_MEMP_SUPPRESS_WRITE 0x01
+#define DB_MEMP_SYNC_INTERRUPT 0x02
+    uint32_t config_flags;
 
-	/* Free frozen buffer headers, protected by the region lock. */
-	SH_TAILQ_HEAD(__free_frozen) free_frozen;
+    /* Free frozen buffer headers, protected by the region lock. */
+    SH_TAILQ_HEAD(__free_frozen) free_frozen;
 
-	/* Allocated blocks of frozen buffer headers. */
-	SH_TAILQ_HEAD(__alloc_frozen) alloc_frozen;
+    /* Allocated blocks of frozen buffer headers. */
+    SH_TAILQ_HEAD(__alloc_frozen) alloc_frozen;
 };
 
 /*
  * NREGION --
  *	Select a cache region given the bucket number.
  */
-#define	NREGION(mp, bucket)						\
-	((bucket) / (mp)->htab_buckets)
+#define NREGION(mp, bucket) ((bucket) / (mp)->htab_buckets)
 
 /*
  * MP_HASH --
@@ -307,8 +307,7 @@ struct __mpool { /* SHARED */
  *	 will be ignored, and pages from different files end up in the same
  *	 hash bucket.  Use a nearby prime instead.
  */
-#define	MP_HASH(mf_offset, pgno)					\
-	((((pgno) << 8) ^ (pgno)) ^ (((uint32_t) mf_offset) * 509))
+#define MP_HASH(mf_offset, pgno) ((((pgno) << 8) ^ (pgno)) ^ (((uint32_t)mf_offset) * 509))
 
 /*
  * Inline the calculation of the mask, since we can't reliably store the mask
@@ -317,83 +316,84 @@ struct __mpool { /* SHARED */
  * This is equivalent to:
  *     mask = (1 << __db_log2(nbuckets)) - 1;
  */
-#define	MP_MASK(nbuckets, mask) do {					\
-	for (mask = 1; mask < (nbuckets); mask = (mask << 1) | 1)	\
-		;							\
-} while (0)
+#define MP_MASK(nbuckets, mask)                                                                    \
+    do {                                                                                           \
+        for (mask = 1; mask < (nbuckets); mask = (mask << 1) | 1)                                  \
+            ;                                                                                      \
+    } while (0)
 
-#define	MP_HASH_BUCKET(hash, nbuckets, mask, bucket) do {		\
-	(bucket) = (hash) & (mask);					\
-	if ((bucket) >= (nbuckets))					\
-		(bucket) &= ((mask) >> 1);				\
-} while (0)
+#define MP_HASH_BUCKET(hash, nbuckets, mask, bucket)                                               \
+    do {                                                                                           \
+        (bucket) = (hash) & (mask);                                                                \
+        if ((bucket) >= (nbuckets))                                                                \
+            (bucket) &= ((mask) >> 1);                                                             \
+    } while (0)
 
-#define	MP_BUCKET(mf_offset, pgno, nbuckets, bucket) do {		\
-	uint32_t __mask;						\
-	MP_MASK(nbuckets, __mask);					\
-	MP_HASH_BUCKET(MP_HASH(mf_offset, pgno), nbuckets,		\
-	    __mask, bucket);						\
-} while (0)
+#define MP_BUCKET(mf_offset, pgno, nbuckets, bucket)                                               \
+    do {                                                                                           \
+        uint32_t __mask;                                                                           \
+        MP_MASK(nbuckets, __mask);                                                                 \
+        MP_HASH_BUCKET(MP_HASH(mf_offset, pgno), nbuckets, __mask, bucket);                        \
+    } while (0)
 
 /*
  * MP_GET_REGION --
  *	Select the region for a given page.
  */
-#define	MP_GET_REGION(dbmfp, pgno, infopp, ret) do {			\
-	DB_MPOOL *__t_dbmp;						\
-	MPOOL *__t_mp;							\
-									\
-	__t_dbmp = dbmfp->env->mp_handle;				\
-	__t_mp = __t_dbmp->reginfo[0].primary;				\
-	if (__t_mp->max_nreg == 1) {					\
-		*(infopp) = &__t_dbmp->reginfo[0];			\
-	} else								\
-		ret = __memp_get_bucket((dbmfp)->env,			\
-		    (dbmfp)->mfp, (pgno), (infopp), NULL, NULL);	\
-} while (0)
+#define MP_GET_REGION(dbmfp, pgno, infopp, ret)                                                    \
+    do {                                                                                           \
+        DB_MPOOL *__t_dbmp;                                                                        \
+        MPOOL *__t_mp;                                                                             \
+                                                                                                   \
+        __t_dbmp = dbmfp->env->mp_handle;                                                          \
+        __t_mp = __t_dbmp->reginfo[0].primary;                                                     \
+        if (__t_mp->max_nreg == 1) {                                                               \
+            *(infopp) = &__t_dbmp->reginfo[0];                                                     \
+        } else                                                                                     \
+            ret = __memp_get_bucket((dbmfp)->env, (dbmfp)->mfp, (pgno), (infopp), NULL, NULL);     \
+    } while (0)
 
 /*
  * MP_GET_BUCKET --
  *	Select and lock the bucket for a given page.
  */
-#define	MP_GET_BUCKET(env, mfp, pgno, infopp, hp, bucket, ret) do {	\
-	DB_MPOOL *__t_dbmp;						\
-	MPOOL *__t_mp;							\
-	roff_t __t_mf_offset;						\
-									\
-	__t_dbmp = (env)->mp_handle;					\
-	__t_mp = __t_dbmp->reginfo[0].primary;				\
-	if (__t_mp->max_nreg == 1) {					\
-		*(infopp) = &__t_dbmp->reginfo[0];			\
-		__t_mf_offset = R_OFFSET(*(infopp), (mfp));		\
-		MP_BUCKET(__t_mf_offset,				\
-		    (pgno), __t_mp->nbuckets, bucket);		\
-		(hp) = R_ADDR(*(infopp), __t_mp->htab);			\
-		(hp) = &(hp)[bucket];				\
-		MUTEX_READLOCK(env, (hp)->mtx_hash);			\
-		ret = 0;						\
-	} else								\
-		ret = __memp_get_bucket((env),				\
-		    (mfp), (pgno), (infopp), &(hp), &(bucket));		\
-} while (0)
+#define MP_GET_BUCKET(env, mfp, pgno, infopp, hp, bucket, ret)                                     \
+    do {                                                                                           \
+        DB_MPOOL *__t_dbmp;                                                                        \
+        MPOOL *__t_mp;                                                                             \
+        roff_t __t_mf_offset;                                                                      \
+                                                                                                   \
+        __t_dbmp = (env)->mp_handle;                                                               \
+        __t_mp = __t_dbmp->reginfo[0].primary;                                                     \
+        if (__t_mp->max_nreg == 1) {                                                               \
+            *(infopp) = &__t_dbmp->reginfo[0];                                                     \
+            __t_mf_offset = R_OFFSET(*(infopp), (mfp));                                            \
+            MP_BUCKET(__t_mf_offset, (pgno), __t_mp->nbuckets, bucket);                            \
+            (hp) = R_ADDR(*(infopp), __t_mp->htab);                                                \
+            (hp) = &(hp)[bucket];                                                                  \
+            MUTEX_READLOCK(env, (hp)->mtx_hash);                                                   \
+            ret = 0;                                                                               \
+        } else                                                                                     \
+            ret = __memp_get_bucket((env), (mfp), (pgno), (infopp), &(hp), &(bucket));             \
+    } while (0)
 
 struct __db_mpool_hash {
-	db_mutex_t	mtx_hash;	/* Per-bucket mutex. */
+    db_mutex_t mtx_hash; /* Per-bucket mutex. */
 
-	DB_HASHTAB	hash_bucket;	/* Head of bucket. */
+    DB_HASHTAB hash_bucket; /* Head of bucket. */
 
-	db_atomic_t	hash_page_dirty;/* Count of dirty pages. */
+    db_atomic_t hash_page_dirty; /* Count of dirty pages. */
 
 #ifndef __TEST_DB_NO_STATISTICS
-	uint32_t	hash_io_wait;	/* Count of I/O waits. */
-	uint32_t	hash_frozen;	/* Count of frozen buffers. */
-	uint32_t	hash_thawed;	/* Count of thawed buffers. */
-	uint32_t	hash_frozen_freed;/* Count of freed frozen buffers. */
+    uint32_t hash_io_wait;      /* Count of I/O waits. */
+    uint32_t hash_frozen;       /* Count of frozen buffers. */
+    uint32_t hash_thawed;       /* Count of thawed buffers. */
+    uint32_t hash_frozen_freed; /* Count of freed frozen buffers. */
 #endif
 
-	DB_LSN		old_reader;	/* Oldest snapshot reader (cached). */
+    DB_LSN old_reader; /* Oldest snapshot reader (cached). */
 
-	uint32_t	flags;
+    uint32_t flags;
 };
 
 /*
@@ -403,15 +403,15 @@ struct __db_mpool_hash {
  * being populated for output through the API.
  */
 struct __db_mpool_fstat_int { /* SHARED */
-	uint32_t st_pagesize;		/* Page size. */
+    uint32_t st_pagesize;     /* Page size. */
 #ifndef __TEST_DB_NO_STATISTICS
-	uint32_t st_map;		/* Pages from mapped files. */
-	uintmax_t st_cache_hit;	/* Pages found in the cache. */
-	uintmax_t st_cache_miss;	/* Pages not found in the cache. */
-	uintmax_t st_page_create;	/* Pages created in the cache. */
-	uintmax_t st_page_in;		/* Pages read in. */
-	uintmax_t st_page_out;		/* Pages written out. */
-	uintmax_t st_backup_spins;	/* Number of spins by a backup. */
+    uint32_t st_map;           /* Pages from mapped files. */
+    uintmax_t st_cache_hit;    /* Pages found in the cache. */
+    uintmax_t st_cache_miss;   /* Pages not found in the cache. */
+    uintmax_t st_page_create;  /* Pages created in the cache. */
+    uintmax_t st_page_in;      /* Pages read in. */
+    uintmax_t st_page_out;     /* Pages written out. */
+    uintmax_t st_backup_spins; /* Number of spins by a backup. */
 #endif
 };
 
@@ -419,12 +419,12 @@ struct __db_mpool_fstat_int { /* SHARED */
  * Mpool priorities from low to high.  Defined in terms of fractions of the
  * buffers in the pool.
  */
-#define	MPOOL_PRI_VERY_LOW	-1	/* Dead duck.  Check and set to 0. */
-#define	MPOOL_PRI_LOW		-2	/* Low. */
-#define	MPOOL_PRI_DEFAULT	0	/* No adjustment -- special case.*/
-#define	MPOOL_PRI_HIGH		10	/* With the dirty buffers. */
-#define	MPOOL_PRI_DIRTY		10	/* Dirty gets a 10% boost. */
-#define	MPOOL_PRI_VERY_HIGH	1	/* Add number of buffers in pool. */
+#define MPOOL_PRI_VERY_LOW -1 /* Dead duck.  Check and set to 0. */
+#define MPOOL_PRI_LOW -2      /* Low. */
+#define MPOOL_PRI_DEFAULT 0   /* No adjustment -- special case.*/
+#define MPOOL_PRI_HIGH 10     /* With the dirty buffers. */
+#define MPOOL_PRI_DIRTY 10    /* Dirty gets a 10% boost. */
+#define MPOOL_PRI_VERY_HIGH 1 /* Add number of buffers in pool. */
 
 /*
  * CLOCK / second-chance buffer "warmth" (scalability Stage 0).
@@ -441,13 +441,13 @@ struct __db_mpool_fstat_int { /* SHARED */
  * the whole cache in __memp_reset_lru on wraparound.  It is also scan-resistant:
  * bulk-scanned pages refill to a low warmth and age out before the hot set.
  */
-#define	MPOOL_CLOCK_MAX		4	/* Sticky-hot ceiling. */
-#define	MPOOL_CLOCK_VERY_LOW	0
-#define	MPOOL_CLOCK_LOW		1
-#define	MPOOL_CLOCK_DEFAULT	2
-#define	MPOOL_CLOCK_HIGH	3
-#define	MPOOL_CLOCK_VERY_HIGH	MPOOL_CLOCK_MAX
-#define	MPOOL_CLOCK_DIRTY_BOOST	1	/* Dirty pages get +1 warmth. */
+#define MPOOL_CLOCK_MAX 4 /* Sticky-hot ceiling. */
+#define MPOOL_CLOCK_VERY_LOW 0
+#define MPOOL_CLOCK_LOW 1
+#define MPOOL_CLOCK_DEFAULT 2
+#define MPOOL_CLOCK_HIGH 3
+#define MPOOL_CLOCK_VERY_HIGH MPOOL_CLOCK_MAX
+#define MPOOL_CLOCK_DIRTY_BOOST 1 /* Dirty pages get +1 warmth. */
 
 /*
  * Scan resistance (probationary admission + COOL-first eviction).
@@ -463,8 +463,8 @@ struct __db_mpool_fstat_int { /* SHARED */
  * victims -- never ages the hot working set.  HOT-band buffers are only cooled
  * when a full sweep finds no COOL victim (the existing "aggressive" path).
  */
-#define	MPOOL_CLOCK_HOT		MPOOL_CLOCK_DEFAULT	/* >= this is protected */
-#define	MPOOL_CLOCK_ADMIT	MPOOL_CLOCK_VERY_LOW	/* probationary warmth */
+#define MPOOL_CLOCK_HOT MPOOL_CLOCK_DEFAULT    /* >= this is protected */
+#define MPOOL_CLOCK_ADMIT MPOOL_CLOCK_VERY_LOW /* probationary warmth */
 
 /*
  * Wiring cap (Stage 1): at most this percent of a cache region's buffers may
@@ -472,66 +472,66 @@ struct __db_mpool_fstat_int { /* SHARED */
  * starve the cache.  Over the cap, __memp_wire is a no-op and the descent uses
  * a normal pin.
  */
-#define	MPOOL_WIRED_MAX_PCT	25
+#define MPOOL_WIRED_MAX_PCT 25
 
 /*
  * MPOOLFILE --
  *	Shared DB_MPOOLFILE information.
  */
-struct __mpoolfile { /* SHARED */
-	db_mutex_t mutex;		/* MPOOLFILE mutex. */
+struct __mpoolfile {  /* SHARED */
+    db_mutex_t mutex; /* MPOOLFILE mutex. */
 
 #ifndef HAVE_ATOMICFILEREAD
-	/* Information to synchronize backups. */
-	uint32_t   backup_in_progress;	/* Backup running. */
-	pid_t       pid;		/* Process doing backup. */
-	db_threadid_t tid;		/* Thread doing backup. */
-	db_atomic_t writers;		/* Number of current writers. */
-	db_mutex_t  mtx_write;		/* block writers while updating.*/
-	db_pgno_t   low_pgno, high_pgno;/* Low and high backup range.*/
+    /* Information to synchronize backups. */
+    uint32_t backup_in_progress;   /* Backup running. */
+    pid_t pid;                     /* Process doing backup. */
+    db_threadid_t tid;             /* Thread doing backup. */
+    db_atomic_t writers;           /* Number of current writers. */
+    db_mutex_t mtx_write;          /* block writers while updating.*/
+    db_pgno_t low_pgno, high_pgno; /* Low and high backup range.*/
 #endif
-	
-	/* Protected by MPOOLFILE mutex. */
-	uint32_t revision;		/* Bumped on any movement subdbs. */
-	uint32_t mpf_cnt;		/* Ref count: DB_MPOOLFILEs. */
-	uint32_t neutral_cnt;		/* Ref count: refs that don't care about
+
+    /* Protected by MPOOLFILE mutex. */
+    uint32_t revision;           /* Bumped on any movement subdbs. */
+    uint32_t mpf_cnt;            /* Ref count: DB_MPOOLFILEs. */
+    uint32_t neutral_cnt;        /* Ref count: refs that don't care about
 					 * MVCC or DURABLE.  That is, read-only
 					 * or write behind references.
 					 */
-	uint32_t block_cnt;		/* Ref count: blocks in cache. */
-	db_pgno_t last_pgno;		/* Last page in the file. */
-	db_pgno_t last_flushed_pgno;	/* Last page flushed to disk. */
-	db_pgno_t orig_last_pgno;	/* Original last page in the file. */
-	db_pgno_t maxpgno;		/* Maximum page number. */
-	u_int8_t excl_lockout;		/* Internal exclusive db lockout. */
+    uint32_t block_cnt;          /* Ref count: blocks in cache. */
+    db_pgno_t last_pgno;         /* Last page in the file. */
+    db_pgno_t last_flushed_pgno; /* Last page flushed to disk. */
+    db_pgno_t orig_last_pgno;    /* Original last page in the file. */
+    db_pgno_t maxpgno;           /* Maximum page number. */
+    u_int8_t excl_lockout;       /* Internal exclusive db lockout. */
 
-	roff_t	  path_off;		/* File name location. */
+    roff_t path_off; /* File name location. */
 
-	/* Protected by hash bucket mutex. */
-	SH_TAILQ_ENTRY q;		/* List of MPOOLFILEs */
+    /* Protected by hash bucket mutex. */
+    SH_TAILQ_ENTRY q; /* List of MPOOLFILEs */
 
-	/*
+    /*
 	 * The following are used for file compaction processing.
 	 * They are only used when a thread is in the process
 	 * of trying to move free pages to the end of the file.
 	 * Other threads may look here when freeing a page.
 	 * Protected by a lock on the metapage.
 	 */
-	uint32_t free_ref;		/* Refcount to freelist. */
-	uint32_t free_cnt;		/* Count of free pages. */
-	db_size_t free_size;		/* Allocated size of free list. */
-	roff_t	  free_list;		/* Offset to free list. */
+    uint32_t free_ref;   /* Refcount to freelist. */
+    uint32_t free_cnt;   /* Count of free pages. */
+    db_size_t free_size; /* Allocated size of free list. */
+    roff_t free_list;    /* Offset to free list. */
 
-	/*
+    /*
 	 * We normally don't lock the deadfile field when we read it since we
 	 * only care if the field is zero or non-zero.  We do lock on read when
 	 * searching for a matching MPOOLFILE -- see that code for more detail.
 	 */
-	int32_t	  deadfile;		/* Dirty pages can be discarded. */
+    int32_t deadfile; /* Dirty pages can be discarded. */
 
-	uint32_t bucket;		/* hash bucket for this file. */
+    uint32_t bucket; /* hash bucket for this file. */
 
-	/*
+    /*
 	 * None of the following fields are thread protected.
 	 *
 	 * There are potential races with the ftype field because it's read
@@ -539,16 +539,16 @@ struct __mpoolfile { /* SHARED */
 	 * any buffers to the cache that depend on it being set, so there
 	 * would need to be incorrect operation ordering to have a problem.
 	 */
-	int32_t	  ftype;		/* File type. */
+    int32_t ftype; /* File type. */
 
-	/*
+    /*
 	 * There are potential races with the priority field because it's read
 	 * without holding a lock.  However, a collision is unlikely and if it
 	 * happens is of little consequence.
 	 */
-	int32_t   priority;		/* Priority when unpinning buffer. */
+    int32_t priority; /* Priority when unpinning buffer. */
 
-	/*
+    /*
 	 * There are potential races with the file_written field (many threads
 	 * may be writing blocks at the same time), and with no_backing_file
 	 * and unlink_on_close fields, as they may be set while other threads
@@ -565,80 +565,80 @@ struct __mpoolfile { /* SHARED */
 	 * It can be cleared in some cases, after all dirty buffers have been
 	 * written AND the file has been flushed to disk.
 	 */
-	int32_t	  file_written;		/* File was written. */
-	int32_t	  no_backing_file;	/* Never open a backing file. */
-	int32_t	  unlink_on_close;	/* Unlink file on last close. */
-	db_atomic_t	  multiversion;	/* Number of DB_MULTIVERSION handles. */
+    int32_t file_written;     /* File was written. */
+    int32_t no_backing_file;  /* Never open a backing file. */
+    int32_t unlink_on_close;  /* Unlink file on last close. */
+    db_atomic_t multiversion; /* Number of DB_MULTIVERSION handles. */
 
-	/*
+    /*
 	 * We do not protect the statistics in "stat" because of the cost of
 	 * the mutex in the get/put routines.  There is a chance that a count
 	 * will get lost.
 	 */
-	DB_MPOOL_FSTAT_INT stat;	/* Per-file mpool statistics. */
+    DB_MPOOL_FSTAT_INT stat; /* Per-file mpool statistics. */
 
-	/*
+    /*
 	 * The remaining fields are initialized at open and never subsequently
 	 * modified.
 	 */
-	int32_t	  lsn_off;		/* Page's LSN offset. */
-	uint32_t clear_len;		/* Bytes to clear on page create. */
+    int32_t lsn_off;    /* Page's LSN offset. */
+    uint32_t clear_len; /* Bytes to clear on page create. */
 
-	roff_t	  fileid_off;		/* File ID string location. */
+    roff_t fileid_off; /* File ID string location. */
 
-	uint32_t pagesize;		/* Underlying pagesize. */
-	roff_t	  pgcookie_len;		/* Pgin/pgout cookie length. */
-	roff_t	  pgcookie_off;		/* Pgin/pgout cookie location. */
+    uint32_t pagesize;   /* Underlying pagesize. */
+    roff_t pgcookie_len; /* Pgin/pgout cookie length. */
+    roff_t pgcookie_off; /* Pgin/pgout cookie location. */
 
-	/*
+    /*
 	 * The flags are initialized at open and never subsequently modified.
 	 */
-#define	MP_CAN_MMAP		0x001	/* If the file can be mmap'd. */
-#define	MP_DATABASE_LOCKING	0x002	/* Lock in exclusive mode. */
-#define	MP_DIRECT		0x004	/* No OS buffering. */
-#define	MP_DURABLE_UNKNOWN	0x008	/* We don't care about durability. */
-#define	MP_EXTENT		0x010	/* Extent file. */
-#define	MP_FAKE_DEADFILE	0x020	/* Deadfile field: fake flag. */
-#define	MP_FAKE_FILEWRITTEN	0x040	/* File_written field: fake flag. */
-#define	MP_FAKE_NB		0x080	/* No_backing_file field: fake flag. */
-#define	MP_FAKE_UOC		0x100	/* Unlink_on_close field: fake flag. */
-#define	MP_NOT_DURABLE		0x200	/* File is not durable. */
-#define	MP_TEMP			0x400	/* Backing file is a temporary. */
-	uint32_t  flags;
+#define MP_CAN_MMAP 0x001         /* If the file can be mmap'd. */
+#define MP_DATABASE_LOCKING 0x002 /* Lock in exclusive mode. */
+#define MP_DIRECT 0x004           /* No OS buffering. */
+#define MP_DURABLE_UNKNOWN 0x008  /* We don't care about durability. */
+#define MP_EXTENT 0x010           /* Extent file. */
+#define MP_FAKE_DEADFILE 0x020    /* Deadfile field: fake flag. */
+#define MP_FAKE_FILEWRITTEN 0x040 /* File_written field: fake flag. */
+#define MP_FAKE_NB 0x080          /* No_backing_file field: fake flag. */
+#define MP_FAKE_UOC 0x100         /* Unlink_on_close field: fake flag. */
+#define MP_NOT_DURABLE 0x200      /* File is not durable. */
+#define MP_TEMP 0x400             /* Backing file is a temporary. */
+    uint32_t flags;
 
-	db_pgno_t  fe_watermark;	/* File extension watermark. */
-	uint32_t  fe_txnid;		/* Transaction that set watermark. */
-	uint32_t  fe_nlws;		/* Number of log writes suppressed. */
+    db_pgno_t fe_watermark; /* File extension watermark. */
+    uint32_t fe_txnid;      /* Transaction that set watermark. */
+    uint32_t fe_nlws;       /* Number of log writes suppressed. */
 };
 
 /*
  * Flags to __memp_bh_free.
  */
-#define	BH_FREE_FREEMEM		0x01
-#define	BH_FREE_REUSE		0x02
-#define	BH_FREE_UNLOCKED	0x04
+#define BH_FREE_FREEMEM 0x01
+#define BH_FREE_REUSE 0x02
+#define BH_FREE_UNLOCKED 0x04
 
 /*
  * BH --
  *	Buffer header.
  */
-struct __bh { /* SHARED */
-	db_mutex_t	mtx_buf;	/* Shared/Exclusive mutex */
-	db_atomic_t	ref;		/* Reference count. */
-#define	BH_REFCOUNT(bhp)	atomic_read(&(bhp)->ref)
+struct __bh {           /* SHARED */
+    db_mutex_t mtx_buf; /* Shared/Exclusive mutex */
+    db_atomic_t ref;    /* Reference count. */
+#define BH_REFCOUNT(bhp) atomic_read(&(bhp)->ref)
 
-#define	BH_CALLPGIN	0x001		/* Convert the page before use. */
-#define	BH_DIRTY	0x002		/* Page is modified. */
-#define	BH_DIRTY_CREATE	0x004		/* Page is modified. */
-#define	BH_DISCARD	0x008		/* Page is useless. */
-#define	BH_EXCLUSIVE	0x010		/* Exclusive access acquired. */
-#define	BH_FREED	0x020		/* Page was freed. */
-#define	BH_FROZEN	0x040		/* Frozen buffer: allocate & re-read. */
-#define	BH_TRASH	0x080		/* Page is garbage. */
-#define	BH_THAWED	0x100		/* Page was thawed. */
-	u_int16_t	flags;
+#define BH_CALLPGIN 0x001     /* Convert the page before use. */
+#define BH_DIRTY 0x002        /* Page is modified. */
+#define BH_DIRTY_CREATE 0x004 /* Page is modified. */
+#define BH_DISCARD 0x008      /* Page is useless. */
+#define BH_EXCLUSIVE 0x010    /* Exclusive access acquired. */
+#define BH_FREED 0x020        /* Page was freed. */
+#define BH_FROZEN 0x040       /* Frozen buffer: allocate & re-read. */
+#define BH_TRASH 0x080        /* Page is garbage. */
+#define BH_THAWED 0x100       /* Page was thawed. */
+    u_int16_t flags;
 
-	/*
+    /*
 	 * Stage 1: "wired" buffers are exempt from eviction (set for B-tree
 	 * internal/root pages so the optimistic descent can read them without
 	 * risk of the frame being reclaimed under it).  A dedicated byte, not a
@@ -647,9 +647,9 @@ struct __bh { /* SHARED */
 	 * RMW of the flags word (which __memp_pgwrite clears BH_DIRTY in under a
 	 * shared latch).  Reset to 0 wherever a buffer header is (re)initialized.
 	 */
-	u_int8_t	wired;
+    u_int8_t wired;
 
-	/*
+    /*
 	 * RFC 0007 phase 1: frame generation, bumped whenever this frame is
 	 * taken exclusively (a writer dirties it, it is read in, it is frozen/
 	 * thawed, or it is reused by eviction).  An optimistic reader samples
@@ -677,30 +677,30 @@ struct __bh { /* SHARED */
 	 * not share the non-atomic read-modify-write of the flags word (which
 	 * __memp_pgwrite clears BH_DIRTY in while holding only a shared latch).
 	 */
-	u_int8_t	gen;
+    u_int8_t gen;
 
-	uint32_t	priority;	/* Priority. */
-	SH_TAILQ_ENTRY	hq;		/* MPOOL hash bucket queue. */
+    uint32_t priority; /* Priority. */
+    SH_TAILQ_ENTRY hq; /* MPOOL hash bucket queue. */
 
-	db_pgno_t	pgno;		/* Underlying MPOOLFILE page number. */
-	roff_t		mf_offset;	/* Associated MPOOLFILE offset. */
-	uint32_t	bucket;		/* Hash bucket containing header. */
-	int		region;		/* Region containing header. */
+    db_pgno_t pgno;   /* Underlying MPOOLFILE page number. */
+    roff_t mf_offset; /* Associated MPOOLFILE offset. */
+    uint32_t bucket;  /* Hash bucket containing header. */
+    int region;       /* Region containing header. */
 
-	roff_t		td_off;		/* MVCC: creating TXN_DETAIL offset. */
-	SH_CHAIN_ENTRY	vc;		/* MVCC: version chain. */
+    roff_t td_off;     /* MVCC: creating TXN_DETAIL offset. */
+    SH_CHAIN_ENTRY vc; /* MVCC: version chain. */
 #ifdef DIAG_MVCC
-	u_int16_t	align_off;	/* Alignment offset for diagnostics.*/
+    u_int16_t align_off; /* Alignment offset for diagnostics.*/
 #endif
 
-	/*
+    /*
 	 * !!!
 	 * This array must be at least size_t aligned -- the DB access methods
 	 * put PAGE and other structures into it, and then access them directly.
 	 * (We guarantee size_t alignment to applications in the documentation,
 	 * too.)
 	 */
-	DB_ALIGN8	u_int8_t buf[1];	/* Variable length data. */
+    DB_ALIGN8 u_int8_t buf[1]; /* Variable length data. */
 };
 
 /*
@@ -708,8 +708,8 @@ struct __bh { /* SHARED */
  *	Data used to find a frozen buffer header.
  */
 struct __bh_frozen_p {
-	BH header;
-	db_pgno_t	spgno;		/* Page number in freezer file. */
+    BH header;
+    db_pgno_t spgno; /* Page number in freezer file. */
 };
 
 /*
@@ -719,7 +719,7 @@ struct __bh_frozen_p {
  *	allocation chunks can be tracked and freed (for private environments).
  */
 struct __bh_frozen_a {
-	SH_TAILQ_ENTRY links;
+    SH_TAILQ_ENTRY links;
 };
 
 /*
@@ -731,9 +731,9 @@ struct __bh_frozen_a {
  *	exactly one consumer, the bounded retry loop in __bam_search.  Value
  *	taken from the private error range (db.in: DB_VERIFY_FATAL is -30887).
  */
-#define	DB_MPOOL_RETRY		(-30886)
+#define DB_MPOOL_RETRY (-30886)
 
-#define	MULTIVERSION(dbp)	atomic_read(&(dbp)->mpf->mfp->multiversion)
+#define MULTIVERSION(dbp) atomic_read(&(dbp)->mpf->mfp->multiversion)
 
 /*
  * RFC 0007 phase 1 -- optimistic read validation.
@@ -771,33 +771,37 @@ struct __bh_frozen_a {
  * on ARM64, PPC and RISC-V the fence emits the dmb ish / sync / fence needed to
  * order the plain loads and stores on either side of it.
  */
-#define	BH_GEN_INFLUX		0x01	/* Frame is exclusively held. */
-#define	BH_GEN_STEP		0x02	/* One episode. */
+#define BH_GEN_INFLUX 0x01 /* Frame is exclusively held. */
+#define BH_GEN_STEP 0x02   /* One episode. */
 
-#define	BH_GEN_EXCL_ENTER(bhp) do {					\
-	(bhp)->gen = (u_int8_t)(((bhp)->gen + BH_GEN_STEP) | BH_GEN_INFLUX);\
-	__os_atomic_thread_fence();					\
-} while (0)
+#define BH_GEN_EXCL_ENTER(bhp)                                                                     \
+    do {                                                                                           \
+        (bhp)->gen = (u_int8_t)(((bhp)->gen + BH_GEN_STEP) | BH_GEN_INFLUX);                       \
+        __os_atomic_thread_fence();                                                                \
+    } while (0)
 
-#define	BH_GEN_EXCL_EXIT(bhp) do {					\
-	__os_atomic_thread_fence();					\
-	(bhp)->gen = (u_int8_t)((bhp)->gen & ~BH_GEN_INFLUX);		\
-} while (0)
+#define BH_GEN_EXCL_EXIT(bhp)                                                                      \
+    do {                                                                                           \
+        __os_atomic_thread_fence();                                                                \
+        (bhp)->gen = (u_int8_t)((bhp)->gen & ~BH_GEN_INFLUX);                                      \
+    } while (0)
 
 /*
  * Set/clear BH_EXCLUSIVE together with the generation.  Every existing
  * F_SET(bhp, BH_EXCLUSIVE) / F_CLR(bhp, BH_EXCLUSIVE) is spelled this way so
  * the two can never drift apart.
  */
-#define	BH_SET_EXCLUSIVE(bhp) do {					\
-	F_SET((bhp), BH_EXCLUSIVE);					\
-	BH_GEN_EXCL_ENTER(bhp);						\
-} while (0)
+#define BH_SET_EXCLUSIVE(bhp)                                                                      \
+    do {                                                                                           \
+        F_SET((bhp), BH_EXCLUSIVE);                                                                \
+        BH_GEN_EXCL_ENTER(bhp);                                                                    \
+    } while (0)
 
-#define	BH_CLR_EXCLUSIVE(bhp) do {					\
-	BH_GEN_EXCL_EXIT(bhp);						\
-	F_CLR((bhp), BH_EXCLUSIVE);					\
-} while (0)
+#define BH_CLR_EXCLUSIVE(bhp)                                                                      \
+    do {                                                                                           \
+        BH_GEN_EXCL_EXIT(bhp);                                                                     \
+        F_CLR((bhp), BH_EXCLUSIVE);                                                                \
+    } while (0)
 
 /*
  * BH_SAMPLE --
@@ -807,33 +811,27 @@ struct __bh_frozen_a {
  *	__bh).
  */
 typedef struct __bh_sample {
-	BH		*bhp;		/* Frame observed. */
-	db_pgno_t	pgno;		/* ... hosting this page ... */
-	roff_t		mf_offset;	/* ... of this file ... */
-	u_int8_t	gen;		/* ... at this generation (always even). */
+    BH *bhp;          /* Frame observed. */
+    db_pgno_t pgno;   /* ... hosting this page ... */
+    roff_t mf_offset; /* ... of this file ... */
+    u_int8_t gen;     /* ... at this generation (always even). */
 } BH_SAMPLE;
 
 /* True if the frame still holds exactly what the sample recorded. */
-#define	BH_SAMPLE_VALID(s)						\
-	(__os_atomic_thread_fence(),					\
-	 (s)->bhp != NULL &&						\
-	 (s)->bhp->gen == (s)->gen &&					\
-	 (s)->bhp->pgno == (s)->pgno &&					\
-	 (s)->bhp->mf_offset == (s)->mf_offset)
+#define BH_SAMPLE_VALID(s)                                                                         \
+    (__os_atomic_thread_fence(), (s)->bhp != NULL && (s)->bhp->gen == (s)->gen &&                  \
+                                     (s)->bhp->pgno == (s)->pgno &&                                \
+                                     (s)->bhp->mf_offset == (s)->mf_offset)
 
-#define	PAGE_TO_BH(p)	(BH *)((u_int8_t *)(p) - SSZA(BH, buf))
-#define	IS_DIRTY(p)							\
-    (F_ISSET(PAGE_TO_BH(p), BH_DIRTY|BH_EXCLUSIVE) == (BH_DIRTY|BH_EXCLUSIVE))
+#define PAGE_TO_BH(p) (BH *)((u_int8_t *)(p) - SSZA(BH, buf))
+#define IS_DIRTY(p) (F_ISSET(PAGE_TO_BH(p), BH_DIRTY | BH_EXCLUSIVE) == (BH_DIRTY | BH_EXCLUSIVE))
 
-#define	BH_OWNER(env, bhp)						\
-    ((TXN_DETAIL *)R_ADDR(&env->tx_handle->reginfo, bhp->td_off))
+#define BH_OWNER(env, bhp) ((TXN_DETAIL *)R_ADDR(&env->tx_handle->reginfo, bhp->td_off))
 
-#define	BH_OWNED_BY(env, bhp, txn)	((txn) != NULL &&		\
-    (bhp)->td_off != INVALID_ROFF &&					\
-    (txn)->td == BH_OWNER(env, bhp))
+#define BH_OWNED_BY(env, bhp, txn)                                                                 \
+    ((txn) != NULL && (bhp)->td_off != INVALID_ROFF && (txn)->td == BH_OWNER(env, bhp))
 
-#define	VISIBLE_LSN(env, bhp)						\
-    (&BH_OWNER(env, bhp)->visible_lsn)
+#define VISIBLE_LSN(env, bhp) (&BH_OWNER(env, bhp)->visible_lsn)
 
 /*
  * Make a copy of the buffer's visible LSN, one field at a time.  We rely on the
@@ -845,76 +843,84 @@ typedef struct __bh_sample {
  * since we had to take the log region lock to allocate the read LSN so we were
  * never going to see this buffer anyway.
  */
-#define	BH_VISIBLE(env, bhp, read_lsnp, vlsn)				\
-    (bhp->td_off == INVALID_ROFF ||					\
-    ((vlsn).file = VISIBLE_LSN(env, bhp)->file,			\
-    (vlsn).offset = VISIBLE_LSN(env, bhp)->offset,			\
-    LOG_COMPARE((read_lsnp), &(vlsn)) >= 0))
+#define BH_VISIBLE(env, bhp, read_lsnp, vlsn)                                                      \
+    (bhp->td_off == INVALID_ROFF ||                                                                \
+     ((vlsn).file = VISIBLE_LSN(env, bhp)->file, (vlsn).offset = VISIBLE_LSN(env, bhp)->offset,    \
+      LOG_COMPARE((read_lsnp), &(vlsn)) >= 0))
 
-#define	BH_OBSOLETE(bhp, old_lsn, vlsn)	(SH_CHAIN_HASNEXT(bhp, vc) ?	\
-    BH_VISIBLE(env, SH_CHAIN_NEXTP(bhp, vc, __bh), &(old_lsn), vlsn) :\
-    BH_VISIBLE(env, bhp, &(old_lsn), vlsn))
+#define BH_OBSOLETE(bhp, old_lsn, vlsn)                                                            \
+    (SH_CHAIN_HASNEXT(bhp, vc) ? BH_VISIBLE(env, SH_CHAIN_NEXTP(bhp, vc, __bh), &(old_lsn), vlsn)  \
+                               : BH_VISIBLE(env, bhp, &(old_lsn), vlsn))
 
-#define	MVCC_SKIP_CURADJ(dbc, pgno) (dbc->txn != NULL &&		\
-    F_ISSET(dbc->txn, TXN_SNAPSHOT) && MULTIVERSION(dbc->dbp) &&	\
-    dbc->txn->td != NULL && __memp_skip_curadj(dbc, pgno))
+#define MVCC_SKIP_CURADJ(dbc, pgno)                                                                \
+    (dbc->txn != NULL && F_ISSET(dbc->txn, TXN_SNAPSHOT) && MULTIVERSION(dbc->dbp) &&              \
+     dbc->txn->td != NULL && __memp_skip_curadj(dbc, pgno))
 
 #if defined(DIAG_MVCC) && defined(HAVE_MPROTECT)
-#define	VM_PAGESIZE 4096
-#define	MVCC_BHSIZE(mfp, sz) do {					\
-	sz += VM_PAGESIZE + sizeof(BH);					\
-	if (mfp->pagesize < VM_PAGESIZE)				\
-		sz += VM_PAGESIZE - mfp->pagesize;			\
-} while (0)
+#define VM_PAGESIZE 4096
+#define MVCC_BHSIZE(mfp, sz)                                                                       \
+    do {                                                                                           \
+        sz += VM_PAGESIZE + sizeof(BH);                                                            \
+        if (mfp->pagesize < VM_PAGESIZE)                                                           \
+            sz += VM_PAGESIZE - mfp->pagesize;                                                     \
+    } while (0)
 
-#define	MVCC_BHALIGN(p) do {						\
-	BH *__bhp;							\
-	void *__orig = (p);						\
-	p = ALIGNP_INC(p, VM_PAGESIZE);					\
-	if ((u_int8_t *)p < (u_int8_t *)__orig + sizeof(BH))		\
-		p = (u_int8_t *)p + VM_PAGESIZE;			\
-	__bhp = (BH *)((u_int8_t *)p - SSZA(BH, buf));			\
-	DB_ASSERT(env,							\
-	    ((uintptr_t)__bhp->buf & (VM_PAGESIZE - 1)) == 0);		\
-	DB_ASSERT(env,							\
-	    (u_int8_t *)__bhp >= (u_int8_t *)__orig);			\
-	DB_ASSERT(env, (u_int8_t *)p + mfp->pagesize <			\
-	    (u_int8_t *)__orig + len);					\
-	__bhp->align_off =						\
-	    (u_int16_t)((u_int8_t *)__bhp - (u_int8_t *)__orig);	\
-	p = __bhp;							\
-} while (0)
+#define MVCC_BHALIGN(p)                                                                            \
+    do {                                                                                           \
+        BH *__bhp;                                                                                 \
+        void *__orig = (p);                                                                        \
+        p = ALIGNP_INC(p, VM_PAGESIZE);                                                            \
+        if ((u_int8_t *)p < (u_int8_t *)__orig + sizeof(BH))                                       \
+            p = (u_int8_t *)p + VM_PAGESIZE;                                                       \
+        __bhp = (BH *)((u_int8_t *)p - SSZA(BH, buf));                                             \
+        DB_ASSERT(env, ((uintptr_t)__bhp->buf & (VM_PAGESIZE - 1)) == 0);                          \
+        DB_ASSERT(env, (u_int8_t *)__bhp >= (u_int8_t *)__orig);                                   \
+        DB_ASSERT(env, (u_int8_t *)p + mfp->pagesize < (u_int8_t *)__orig + len);                  \
+        __bhp->align_off = (u_int16_t)((u_int8_t *)__bhp - (u_int8_t *)__orig);                    \
+        p = __bhp;                                                                                 \
+    } while (0)
 
-#define	MVCC_BHUNALIGN(bhp) do {					\
-	(bhp) = (BH *)((u_int8_t *)(bhp) - (bhp)->align_off);		\
-} while (0)
+#define MVCC_BHUNALIGN(bhp)                                                                        \
+    do {                                                                                           \
+        (bhp) = (BH *)((u_int8_t *)(bhp) - (bhp)->align_off);                                      \
+    } while (0)
 
 #ifdef linux
-#define	MVCC_MPROTECT(buf, sz, mode) do {				\
-	int __ret = mprotect((buf), (sz), (mode));			\
-	DB_ASSERT(env, __ret == 0);					\
-} while (0)
+#define MVCC_MPROTECT(buf, sz, mode)                                                               \
+    do {                                                                                           \
+        int __ret = mprotect((buf), (sz), (mode));                                                 \
+        DB_ASSERT(env, __ret == 0);                                                                \
+    } while (0)
 #else
-#define	MVCC_MPROTECT(buf, sz, mode) do {				\
-	if (!F_ISSET(env, ENV_PRIVATE | ENV_SYSTEM_MEM)) {		\
-		int __ret = mprotect((buf), (sz), (mode));		\
-		DB_ASSERT(env, __ret == 0);				\
-	}								\
-} while (0)
+#define MVCC_MPROTECT(buf, sz, mode)                                                               \
+    do {                                                                                           \
+        if (!F_ISSET(env, ENV_PRIVATE | ENV_SYSTEM_MEM)) {                                         \
+            int __ret = mprotect((buf), (sz), (mode));                                             \
+            DB_ASSERT(env, __ret == 0);                                                            \
+        }                                                                                          \
+    } while (0)
 #endif /* linux */
 
 #else /* defined(DIAG_MVCC) && defined(HAVE_MPROTECT) */
-#define	MVCC_BHSIZE(mfp, sz) do {} while (0)
-#define	MVCC_BHALIGN(p) do {} while (0)
-#define	MVCC_BHUNALIGN(bhp) do {} while (0)
-#define	MVCC_MPROTECT(buf, size, mode) do {} while (0)
+#define MVCC_BHSIZE(mfp, sz)                                                                       \
+    do {                                                                                           \
+    } while (0)
+#define MVCC_BHALIGN(p)                                                                            \
+    do {                                                                                           \
+    } while (0)
+#define MVCC_BHUNALIGN(bhp)                                                                        \
+    do {                                                                                           \
+    } while (0)
+#define MVCC_MPROTECT(buf, size, mode)                                                             \
+    do {                                                                                           \
+    } while (0)
 #endif
 
 /*
  * Flags to __memp_ftruncate.
  */
-#define	MP_TRUNC_NOCACHE	0x01
-#define	MP_TRUNC_RECOVER	0x02
+#define MP_TRUNC_NOCACHE 0x01
+#define MP_TRUNC_RECOVER 0x02
 
 #if defined(__cplusplus)
 }
@@ -930,25 +936,25 @@ typedef struct __bh_sample {
  *	pinned buffer and held file-handle reference to release on completion.
  */
 typedef struct __memp_pgw {
-	ENV		*env;
-	DB_MPOOLFILE	*dbmfp;
-	DB_MPOOL_HASH	*hp;
-	BH		*bhp;
-	MPOOLFILE	*mfp;
-	void		*buf;		/* page image to write (bhp->buf or copy) */
-	int		 writers_inced;	/* mfp->writers was incremented */
+    ENV *env;
+    DB_MPOOLFILE *dbmfp;
+    DB_MPOOL_HASH *hp;
+    BH *bhp;
+    MPOOLFILE *mfp;
+    void *buf;         /* page image to write (bhp->buf or copy) */
+    int writers_inced; /* mfp->writers was incremented */
 } MEMP_PGW;
 
 typedef struct __memp_aio_w {
-	MEMP_PGW	 ctx;		/* prep state */
-	BH		*bhp;		/* pinned buffer (ref + shared mtx_buf) */
-	DB_MPOOLFILE	*dbmfp;		/* held file-handle reference */
-	int		 opened;	/* dbmfp opened here (close on finish) */
-	volatile int	 io_ret;	/* write result (set by completion) */
-	volatile int	 done;		/* completion observed */
+    MEMP_PGW ctx;        /* prep state */
+    BH *bhp;             /* pinned buffer (ref + shared mtx_buf) */
+    DB_MPOOLFILE *dbmfp; /* held file-handle reference */
+    int opened;          /* dbmfp opened here (close on finish) */
+    volatile int io_ret; /* write result (set by completion) */
+    volatile int done;   /* completion observed */
 } MEMP_AIO_W;
 
-#define	MEMP_AIO_WINDOW	16		/* max checkpoint writes in flight */
+#define MEMP_AIO_WINDOW 16 /* max checkpoint writes in flight */
 
 #include "dbinc_auto/mp_ext.h"
 #endif /* !_DB_MP_H_ */

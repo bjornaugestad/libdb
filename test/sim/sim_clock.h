@@ -61,10 +61,10 @@ extern "C" {
  *
  * All bounded + seeded: same seed => same skew sequence => replayable.
  */
-void __db_sim_clock_enable
-    (int64_t offset_ns, int64_t jitter_ns, int64_t jump_ns, unsigned jump_pct);
-void __db_sim_clock_disable (void);
-int  __db_sim_clock_armed (void);
+void __db_sim_clock_enable(int64_t offset_ns, int64_t jitter_ns, int64_t jump_ns,
+                           unsigned jump_pct);
+void __db_sim_clock_disable(void);
+int __db_sim_clock_armed(void);
 
 /*
  * Bound the disturbance to the first `n` clock reads, after which the skew
@@ -74,7 +74,7 @@ int  __db_sim_clock_armed (void);
  * resumes advancing.  0 (the default) => the skew never settles (a
  * persistent-adversary clock).  Deterministic: `n` reads is `n` reads.
  */
-void __db_sim_clock_settle_after (unsigned n);
+void __db_sim_clock_settle_after(unsigned n);
 
 /*
  * Apply the armed skew to a just-read clock value.  `sec`/`nsec` are the
@@ -87,10 +87,10 @@ void __db_sim_clock_settle_after (unsigned n);
  * reading (that is exactly the FDB model, and it is what makes a "monotonic"
  * read that in libdb actually falls through to CLOCK_REALTIME dangerous).
  */
-void __db_sim_clock_skew (time_t *sec, long *nsec, int monotonic);
+void __db_sim_clock_skew(time_t *sec, long *nsec, int monotonic);
 
 /* How many times the skew has fired this run (diagnostic / coverage). */
-unsigned long __db_sim_clock_fire_count (void);
+unsigned long __db_sim_clock_fire_count(void);
 
 #if defined(__cplusplus)
 }

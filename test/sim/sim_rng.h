@@ -42,30 +42,30 @@ extern "C" {
  * v1 draw ordering does not move when it lands.
  */
 enum db_sim_stream {
-	DB_SIM_RNG_IO      = 0,   /* simulated I/O latency / fault toggles */
-	DB_SIM_RNG_FAULT   = 1,   /* generic fault-injection toggles */
-	DB_SIM_RNG_BUGGIFY = 2,   /* buggify per-run activation coins */
-	DB_SIM_RNG_APP     = 3,   /* application/test workload draws */
-	DB_SIM_RNG_SCHED   = 4,   /* RESERVED: deterministic scheduler (v2) */
-	DB_SIM_RNG_CLOCK   = 5,   /* clock-skew / time-jump fault stream */
-	DB_SIM_RNG_NSTREAMS
+    DB_SIM_RNG_IO = 0,      /* simulated I/O latency / fault toggles */
+    DB_SIM_RNG_FAULT = 1,   /* generic fault-injection toggles */
+    DB_SIM_RNG_BUGGIFY = 2, /* buggify per-run activation coins */
+    DB_SIM_RNG_APP = 3,     /* application/test workload draws */
+    DB_SIM_RNG_SCHED = 4,   /* RESERVED: deterministic scheduler (v2) */
+    DB_SIM_RNG_CLOCK = 5,   /* clock-skew / time-jump fault stream */
+    DB_SIM_RNG_NSTREAMS
 };
 
 /* 1 while a deterministic simulation run is active.  Hot-path call
  * sites branch on this to decide between seeded and normal behaviour. */
-int      __db_sim_active (void);
+int __db_sim_active(void);
 
 /* Activate sim with a root seed (resets every stream + the guard
  * count).  Idempotent re-activation re-seeds.  Test-only. */
-void     __db_sim_activate (uint64_t);
-void     __db_sim_deactivate (void);
-uint64_t __db_sim_seed (void);
+void __db_sim_activate(uint64_t);
+void __db_sim_deactivate(void);
+uint64_t __db_sim_seed(void);
 
 /* Draw the next 64-bit value from stream `s`, or a uniform value in
  * [0, bound).  Deterministic given the activation seed.  Return 0 when
  * sim is inactive (callers gate on __db_sim_active()). */
-uint64_t __db_sim_rng (int);
-uint64_t __db_sim_rng_range (int, uint64_t);
+uint64_t __db_sim_rng(int);
+uint64_t __db_sim_rng_range(int, uint64_t);
 
 /*
  * Determinism guard.  A sim-reachable primitive that would break seed
@@ -75,9 +75,9 @@ uint64_t __db_sim_rng_range (int, uint64_t);
  * naming the source.  The count is queryable so a harness can assert 0
  * to PROVE a run was fully deterministic.
  */
-void     __db_sim_nondeterminism (const char *);
-void     __db_sim_strict (int);
-int      __db_sim_nondeterminism_count (void);
+void __db_sim_nondeterminism(const char *);
+void __db_sim_strict(int);
+int __db_sim_nondeterminism_count(void);
 
 #if defined(__cplusplus)
 }

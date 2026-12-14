@@ -35,56 +35,58 @@
 #include <stdint.h>
 #include <stddef.h>
 
-typedef uint8_t  u_int8_t;
+typedef uint8_t u_int8_t;
 typedef uint32_t uint32_t;
 typedef struct __db DB; /* opaque; only ever NULL here */
 
-#define COMPQUIET(n, v) do { (n) = (v); } while (0)
+#define COMPQUIET(n, v)                                                                            \
+    do {                                                                                           \
+        (n) = (v);                                                                                 \
+    } while (0)
 
 /* Extract just __ham_func4 (the surrounding file pulls in db_int.h). */
-uint32_t
-__ham_func4(dbp, key, len)
-	DB *dbp;
-	const void *key;
-	uint32_t len;
+uint32_t __ham_func4(dbp, key, len)
+DB *dbp;
+const void *key;
+uint32_t len;
 {
-	const u_int8_t *k;
-	uint32_t h, loop;
+    const u_int8_t *k;
+    uint32_t h, loop;
 
-	if (dbp != NULL)
-		COMPQUIET(dbp, NULL);
+    if (dbp != NULL)
+        COMPQUIET(dbp, NULL);
 
-	if (len == 0)
-		return (0);
+    if (len == 0)
+        return (0);
 
-#define	HASH4a	h = (h << 5) - h + *k++;
-#define	HASH4b	h = (h << 5) + h + *k++;
-#define	HASH4	HASH4b
-	h = 0;
-	k = key;
+#define HASH4a h = (h << 5) - h + *k++;
+#define HASH4b h = (h << 5) + h + *k++;
+#define HASH4 HASH4b
+    h = 0;
+    k = key;
 
-	loop = (len + 8 - 1) >> 3;
-	switch (len & (8 - 1)) {
-	case 0:
-		do {
-			HASH4;
-	case 7:
-			HASH4;
-	case 6:
-			HASH4;
-	case 5:
-			HASH4;
-	case 4:
-			HASH4;
-	case 3:
-			HASH4;
-	case 2:
-			HASH4;
-	case 1:
-			HASH4;
-		} while (--loop);
-	}
-	return (h);
+    loop = (len + 8 - 1) >> 3;
+    switch (len & (8 - 1)) {
+    case 0:
+        do {
+            HASH4;
+        case 7:
+            HASH4;
+        case 6:
+            HASH4;
+        case 5:
+            HASH4;
+        case 4:
+            HASH4;
+        case 3:
+            HASH4;
+        case 2:
+            HASH4;
+        case 1:
+            HASH4;
+        } while (--loop);
+    }
+    return (h);
 }
 
 #define MAXLEN 8
@@ -92,23 +94,23 @@ uint32_t nondet_u32(void);
 
 void harness(void)
 {
-	u_int8_t buf[MAXLEN];
-	uint32_t len = nondet_u32();
-	uint32_t h1, h2;
-	unsigned i;
+    u_int8_t buf[MAXLEN];
+    uint32_t len = nondet_u32();
+    uint32_t h1, h2;
+    unsigned i;
 
-	__CPROVER_assume(len <= MAXLEN);
+    __CPROVER_assume(len <= MAXLEN);
 
-	/* Nondeterministic key bytes. */
-	for (i = 0; i < MAXLEN; i++)
-		buf[i] = (u_int8_t)nondet_u32();
+    /* Nondeterministic key bytes. */
+    for (i = 0; i < MAXLEN; i++)
+        buf[i] = (u_int8_t)nondet_u32();
 
-	/* Property 1 (no OOB) is checked implicitly by CBMC's bounds/pointer
+    /* Property 1 (no OOB) is checked implicitly by CBMC's bounds/pointer
 	 * checks while __ham_func4 reads buf[0..len-1]. */
-	h1 = __ham_func4(NULL, buf, len);
-	h2 = __ham_func4(NULL, buf, len);
+    h1 = __ham_func4(NULL, buf, len);
+    h2 = __ham_func4(NULL, buf, len);
 
-	__CPROVER_assert(h1 == h2, "__ham_func4 is deterministic");
-	if (len == 0)
-		__CPROVER_assert(h1 == 0, "len==0 hashes to 0");
+    __CPROVER_assert(h1 == h2, "__ham_func4 is deterministic");
+    if (len == 0)
+        __CPROVER_assert(h1 == 0, "len==0 hashes to 0");
 }

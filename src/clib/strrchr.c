@@ -44,15 +44,15 @@
  */
 char *strrchr(const char *p, int ch)
 {
-	char *save;
-	char c;
+    char *save;
+    char c;
 
-	c = ch;
-	for (save = NULL;; ++p) {
-		if (*p == c)
-			save = (char *)p;
-		if (*p == '\0')
-			return (save);
-	}
-	/* NOTREACHED */
+    c = ch;
+    for (save = NULL;; ++p) {
+        if (*p == c)
+            save = (char *)p;
+        if (*p == '\0')
+            return (save);
+    }
+    /* NOTREACHED */
 }

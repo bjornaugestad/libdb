@@ -42,9 +42,7 @@
  * PUBLIC: long atol (const char *);
  * PUBLIC: #endif
  */
-long
-atol(str)
-	const char *str;
+long atol(str) const char *str;
 {
-	return strtol(str, (char **)NULL, 10);
+    return strtol(str, (char **)NULL, 10);
 }

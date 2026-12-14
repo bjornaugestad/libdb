@@ -15,19 +15,17 @@
  *
  * PUBLIC: void __os_abort (ENV *);
  */
-void
-__os_abort(env)
-	ENV *env;
+void __os_abort(env) ENV *env;
 {
-	__os_stack(env);		/* Try and get a stack trace. */
+    __os_stack(env); /* Try and get a stack trace. */
 
 #ifdef HAVE_ABORT
-	abort();			/* Try and drop core. */
-	/* NOTREACHED */
+    abort(); /* Try and drop core. */
+             /* NOTREACHED */
 #endif
 #ifdef SIGABRT
-	(void)raise(SIGABRT);		/* Try and drop core. */
+    (void)raise(SIGABRT); /* Try and drop core. */
 #endif
-	exit(1);			/* Quit anyway. */
-	/* NOTREACHED */
+    exit(1); /* Quit anyway. */
+             /* NOTREACHED */
 }

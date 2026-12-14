@@ -17,10 +17,8 @@
  * PUBLIC: int isspace (int);
  * PUBLIC: #endif
  */
-int
-isspace(c)
-	int c;
+int isspace(c)
+int c;
 {
-	return (c == '\t' || c == '\n' ||
-	    c == '\v' || c == '\f' || c == '\r' || c == ' ' ? 1 : 0);
+    return (c == '\t' || c == '\n' || c == '\v' || c == '\f' || c == '\r' || c == ' ' ? 1 : 0);
 }

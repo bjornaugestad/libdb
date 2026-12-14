@@ -42,12 +42,13 @@
  * PUBLIC: char *strcat (char *, const char *);
  * PUBLIC: #endif
  */
-char *
-strcat(char *s, const char *append)
+char *strcat(char *s, const char *append)
 {
-	char *save = s;
+    char *save = s;
 
-	for (; *s; ++s);
-	while ((*s++ = *append++));
-	return (save);
+    for (; *s; ++s)
+        ;
+    while ((*s++ = *append++))
+        ;
+    return (save);
 }

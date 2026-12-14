@@ -16,14 +16,12 @@
  *
  * PUBLIC: char *__os_ctime (const time_t *, char *);
  */
-char *
-__os_ctime(tod, time_buf)
-	const time_t *tod;
-	char *time_buf;
+char *__os_ctime(tod, time_buf) const time_t *tod;
+char *time_buf;
 {
-	time_buf[CTIME_BUFLEN - 1] = '\0';
+    time_buf[CTIME_BUFLEN - 1] = '\0';
 
-	/*
+    /*
 	 * The ctime_r interface is the POSIX standard, thread-safe version of
 	 * ctime.  However, it was implemented in three different ways (with
 	 * and without a buffer length argument, and where the buffer length
@@ -32,11 +30,11 @@ __os_ctime(tod, time_buf)
 	 * int.
 	 */
 #if defined(HAVE_CTIME_R_3ARG)
-	(void)ctime_r(tod, time_buf, CTIME_BUFLEN);
+    (void)ctime_r(tod, time_buf, CTIME_BUFLEN);
 #elif defined(HAVE_CTIME_R)
-	(void)ctime_r(tod, time_buf);
+    (void)ctime_r(tod, time_buf);
 #else
-	(void)strncpy(time_buf, ctime(tod), CTIME_BUFLEN - 1);
+    (void)strncpy(time_buf, ctime(tod), CTIME_BUFLEN - 1);
 #endif
-	return (time_buf);
+    return (time_buf);
 }

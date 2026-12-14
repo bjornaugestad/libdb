@@ -14,149 +14,140 @@
 #include "dbinc/lock.h"
 #include "dbinc/txn.h"
 
-static int __cdsgroup_abort (DB_TXN *txn);
-static int __cdsgroup_commit (DB_TXN *txn, uint32_t flags);
-static int __cdsgroup_discard (DB_TXN *txn, uint32_t flags);
-static uint32_t __cdsgroup_id (DB_TXN *txn);
-static int __cdsgroup_notsup (ENV *env, const char *meth);
-static int __cdsgroup_prepare (DB_TXN *txn, u_int8_t *gid);
-static int __cdsgroup_get_name (DB_TXN *txn, const char **namep);
-static int __cdsgroup_set_name (DB_TXN *txn, const char *name);
-static int __cdsgroup_set_timeout
-    (DB_TXN *txn, db_timeout_t timeout, uint32_t flags);
-static int __cdsgroup_get_priority (DB_TXN *txn, uint32_t *priorityp);
-static int __cdsgroup_set_priority (DB_TXN *txn, uint32_t priority);
-static int __cdsgroup_set_commit_token (DB_TXN *txn, DB_TXN_TOKEN *tokenp);
-static void __cdsgroup_set_txn_lsnp
-    (DB_TXN *txn, DB_LSN **rlsnp, DB_LSN **lsnp);
+static int __cdsgroup_abort(DB_TXN *txn);
+static int __cdsgroup_commit(DB_TXN *txn, uint32_t flags);
+static int __cdsgroup_discard(DB_TXN *txn, uint32_t flags);
+static uint32_t __cdsgroup_id(DB_TXN *txn);
+static int __cdsgroup_notsup(ENV *env, const char *meth);
+static int __cdsgroup_prepare(DB_TXN *txn, u_int8_t *gid);
+static int __cdsgroup_get_name(DB_TXN *txn, const char **namep);
+static int __cdsgroup_set_name(DB_TXN *txn, const char *name);
+static int __cdsgroup_set_timeout(DB_TXN *txn, db_timeout_t timeout, uint32_t flags);
+static int __cdsgroup_get_priority(DB_TXN *txn, uint32_t *priorityp);
+static int __cdsgroup_set_priority(DB_TXN *txn, uint32_t priority);
+static int __cdsgroup_set_commit_token(DB_TXN *txn, DB_TXN_TOKEN *tokenp);
+static void __cdsgroup_set_txn_lsnp(DB_TXN *txn, DB_LSN **rlsnp, DB_LSN **lsnp);
 
 /*
  * __cdsgroup_notsup --
  *	Error when CDS groups don't support a method.
  */
-static int
-__cdsgroup_notsup(env, meth)
-	ENV *env;
-	const char *meth;
+static int __cdsgroup_notsup(env, meth)
+ENV *env;
+const char *meth;
 {
-	__db_errx(env, DB_STR_A("0687", "CDS groups do not support %s", "%s"),
-	    meth);
-	return (DB_OPNOTSUP);
+    __db_errx(env, DB_STR_A("0687", "CDS groups do not support %s", "%s"), meth);
+    return (DB_OPNOTSUP);
 }
 
-static int
-__cdsgroup_abort(txn)
-	DB_TXN *txn;
+static int __cdsgroup_abort(txn)
+DB_TXN *txn;
 {
-	return (__cdsgroup_notsup(txn->mgrp->env, "abort"));
+    return (__cdsgroup_notsup(txn->mgrp->env, "abort"));
 }
 
-static int
-__cdsgroup_commit(txn, flags)
-	DB_TXN *txn;
-	uint32_t flags;
+static int __cdsgroup_commit(txn, flags)
+DB_TXN *txn;
+uint32_t flags;
 {
-	DB_LOCKER *locker;
-	DB_LOCKREQ lreq;
-	ENV *env;
-	int ret, t_ret;
+    DB_LOCKER *locker;
+    DB_LOCKREQ lreq;
+    ENV *env;
+    int ret, t_ret;
 
-	COMPQUIET(flags, 0);
-	env = txn->mgrp->env;
+    COMPQUIET(flags, 0);
+    env = txn->mgrp->env;
 
-	/* Check for live cursors. */
-	if (txn->cursors != 0) {
-		__db_errx(env, DB_STR("0688", "CDS group has active cursors"));
-		return (EINVAL);
-	}
+    /* Check for live cursors. */
+    if (txn->cursors != 0) {
+        __db_errx(env, DB_STR("0688", "CDS group has active cursors"));
+        return (EINVAL);
+    }
 
-	/* We may be holding handle locks; release them. */
-	lreq.op = DB_LOCK_PUT_ALL;
-	lreq.obj = NULL;
-	ret = __lock_vec(env, txn->locker, 0, &lreq, 1, NULL);
+    /* We may be holding handle locks; release them. */
+    lreq.op = DB_LOCK_PUT_ALL;
+    lreq.obj = NULL;
+    ret = __lock_vec(env, txn->locker, 0, &lreq, 1, NULL);
 
-	env = txn->mgrp->env;
-	locker = txn->locker;
-	__os_free(env, txn->mgrp);
-	__os_free(env, txn);
-	if ((t_ret = __lock_id_free(env, locker)) != 0 && ret == 0)
-		ret = t_ret;
-	return (ret);
+    env = txn->mgrp->env;
+    locker = txn->locker;
+    __os_free(env, txn->mgrp);
+    __os_free(env, txn);
+    if ((t_ret = __lock_id_free(env, locker)) != 0 && ret == 0)
+        ret = t_ret;
+    return (ret);
 }
 
 static int __cdsgroup_discard(txn, flags)
-	DB_TXN *txn;
-	uint32_t flags;
+DB_TXN *txn;
+uint32_t flags;
 {
-	COMPQUIET(flags, 0);
-	return (__cdsgroup_notsup(txn->mgrp->env, "discard"));
+    COMPQUIET(flags, 0);
+    return (__cdsgroup_notsup(txn->mgrp->env, "discard"));
 }
 
 static uint32_t __cdsgroup_id(txn)
-	DB_TXN *txn;
+DB_TXN *txn;
 {
-	return (txn->txnid);
+    return (txn->txnid);
 }
 
 static int __cdsgroup_prepare(txn, gid)
-	DB_TXN *txn;
-	u_int8_t *gid;
+DB_TXN *txn;
+u_int8_t *gid;
 {
-	COMPQUIET(gid, NULL);
-	return (__cdsgroup_notsup(txn->mgrp->env, "prepare"));
+    COMPQUIET(gid, NULL);
+    return (__cdsgroup_notsup(txn->mgrp->env, "prepare"));
 }
 
 static int __cdsgroup_get_name(txn, namep)
-	DB_TXN *txn;
-	const char **namep;
+DB_TXN *txn;
+const char **namep;
 {
-	COMPQUIET(namep, NULL);
-	return (__cdsgroup_notsup(txn->mgrp->env, "get_name"));
+    COMPQUIET(namep, NULL);
+    return (__cdsgroup_notsup(txn->mgrp->env, "get_name"));
 }
 
 static int __cdsgroup_set_name(txn, name)
-	DB_TXN *txn;
-	const char *name;
+DB_TXN *txn;
+const char *name;
 {
-	COMPQUIET(name, NULL);
-	return (__cdsgroup_notsup(txn->mgrp->env, "set_name"));
+    COMPQUIET(name, NULL);
+    return (__cdsgroup_notsup(txn->mgrp->env, "set_name"));
 }
 
 static int __cdsgroup_set_timeout(txn, timeout, flags)
-	DB_TXN *txn;
-	db_timeout_t timeout;
-	uint32_t flags;
+DB_TXN *txn;
+db_timeout_t timeout;
+uint32_t flags;
 {
-	COMPQUIET(timeout, 0);
-	COMPQUIET(flags, 0);
-	return (__cdsgroup_notsup(txn->mgrp->env, "set_timeout"));
+    COMPQUIET(timeout, 0);
+    COMPQUIET(flags, 0);
+    return (__cdsgroup_notsup(txn->mgrp->env, "set_timeout"));
 }
 
-static int
-__cdsgroup_get_priority(txn, priorityp)
-	DB_TXN *txn;
-	uint32_t *priorityp;
+static int __cdsgroup_get_priority(txn, priorityp)
+DB_TXN *txn;
+uint32_t *priorityp;
 {
-	COMPQUIET(priorityp, NULL);
-	return (__cdsgroup_notsup(txn->mgrp->env, "get_priority"));
+    COMPQUIET(priorityp, NULL);
+    return (__cdsgroup_notsup(txn->mgrp->env, "get_priority"));
 }
 
-static int
-__cdsgroup_set_priority(txn, priority)
-	DB_TXN *txn;
-	uint32_t priority;
+static int __cdsgroup_set_priority(txn, priority)
+DB_TXN *txn;
+uint32_t priority;
 {
-	COMPQUIET(priority, 0);
-	return (__cdsgroup_notsup(txn->mgrp->env, "set_priority"));
+    COMPQUIET(priority, 0);
+    return (__cdsgroup_notsup(txn->mgrp->env, "set_priority"));
 }
 
-static int
-__cdsgroup_set_commit_token(txn, tokenp)
-	DB_TXN *txn;
-	DB_TXN_TOKEN *tokenp;
+static int __cdsgroup_set_commit_token(txn, tokenp)
+DB_TXN *txn;
+DB_TXN_TOKEN *tokenp;
 {
-	COMPQUIET(tokenp, NULL);
-	return (__cdsgroup_notsup(txn->mgrp->env, "set_commit_token"));
+    COMPQUIET(tokenp, NULL);
+    return (__cdsgroup_notsup(txn->mgrp->env, "set_commit_token"));
 }
 
 /*
@@ -167,73 +158,71 @@ __cdsgroup_set_commit_token(txn, tokenp)
  *	NULL, and leaving the slot itself NULL meant an indirect call through a
  *	NULL function pointer instead.
  */
-static void
-__cdsgroup_set_txn_lsnp(txn, rlsnp, lsnp)
-	DB_TXN *txn;
-	DB_LSN **rlsnp, **lsnp;
+static void __cdsgroup_set_txn_lsnp(txn, rlsnp, lsnp) DB_TXN *txn;
+DB_LSN **rlsnp, **lsnp;
 {
-	COMPQUIET(txn, NULL);
-	if (rlsnp != NULL)
-		*rlsnp = NULL;
-	if (lsnp != NULL)
-		*lsnp = NULL;
+    COMPQUIET(txn, NULL);
+    if (rlsnp != NULL)
+        *rlsnp = NULL;
+    if (lsnp != NULL)
+        *lsnp = NULL;
 }
 
 /*
  * PUBLIC: int __cdsgroup_begin (ENV *, DB_TXN **);
  */
-int
-__cdsgroup_begin(env, txnpp)
-	ENV *env;
-	DB_TXN **txnpp;
+int __cdsgroup_begin(env, txnpp)
+ENV *env;
+DB_TXN **txnpp;
 {
-	DB_TXN *txn;
-	int ret;
+    DB_TXN *txn;
+    int ret;
 
-	*txnpp = txn = NULL;
-	if ((ret = __os_calloc(env, 1, sizeof(DB_TXN), &txn)) != 0)
-		goto err;
-	/*
+    *txnpp = txn = NULL;
+    if ((ret = __os_calloc(env, 1, sizeof(DB_TXN), &txn)) != 0)
+        goto err;
+    /*
 	 * We need a dummy DB_TXNMGR -- it's the only way to get from a
 	 * transaction handle to the environment handle.
 	 */
-	if ((ret = __os_calloc(env, 1, sizeof(DB_TXNMGR), &txn->mgrp)) != 0)
-		goto err;
-	txn->mgrp->env = env;
+    if ((ret = __os_calloc(env, 1, sizeof(DB_TXNMGR), &txn->mgrp)) != 0)
+        goto err;
+    txn->mgrp->env = env;
 
-	if ((ret = __lock_id(env, &txn->txnid, &txn->locker)) != 0)
-		goto err;
+    if ((ret = __lock_id(env, &txn->txnid, &txn->locker)) != 0)
+        goto err;
 
-	txn->flags = TXN_FAMILY;
-	txn->abort = __cdsgroup_abort;
-	txn->commit = __cdsgroup_commit;
-	txn->discard = __cdsgroup_discard;
-	txn->id = __cdsgroup_id;
-	txn->prepare = __cdsgroup_prepare;
-	txn->get_name = __cdsgroup_get_name;
-	txn->set_name = __cdsgroup_set_name;
-	txn->set_timeout = __cdsgroup_set_timeout;
-	/*
+    txn->flags = TXN_FAMILY;
+    txn->abort = __cdsgroup_abort;
+    txn->commit = __cdsgroup_commit;
+    txn->discard = __cdsgroup_discard;
+    txn->id = __cdsgroup_id;
+    txn->prepare = __cdsgroup_prepare;
+    txn->get_name = __cdsgroup_get_name;
+    txn->set_name = __cdsgroup_set_name;
+    txn->set_timeout = __cdsgroup_set_timeout;
+    /*
 	 * A DB_TXN handle has 12 methods; the eight above are the ones a CDS
 	 * group can implement.  The remaining four used to be left NULL, so an
 	 * application calling one of them made an indirect call through a NULL
 	 * function pointer and crashed instead of getting an error.
 	 */
-	txn->get_priority = __cdsgroup_get_priority;
-	txn->set_priority = __cdsgroup_set_priority;
-	txn->set_commit_token = __cdsgroup_set_commit_token;
-	txn->set_txn_lsnp = __cdsgroup_set_txn_lsnp;
+    txn->get_priority = __cdsgroup_get_priority;
+    txn->set_priority = __cdsgroup_set_priority;
+    txn->set_commit_token = __cdsgroup_set_commit_token;
+    txn->set_txn_lsnp = __cdsgroup_set_txn_lsnp;
 
-	*txnpp = txn;
+    *txnpp = txn;
 
-	if (0) {
-err:		if (txn != NULL) {
-			if (txn->mgrp != NULL)
-				__os_free(env, txn->mgrp);
-			__os_free(env, txn);
-		}
-	}
-	return (ret);
+    if (0) {
+err:
+        if (txn != NULL) {
+            if (txn->mgrp != NULL)
+                __os_free(env, txn->mgrp);
+            __os_free(env, txn);
+        }
+    }
+    return (ret);
 }
 
 /*
@@ -243,21 +232,21 @@ err:		if (txn != NULL) {
  * PUBLIC: int __cdsgroup_begin_pp (DB_ENV *, DB_TXN **);
  */
 int __cdsgroup_begin_pp(dbenv, txnpp)
-	DB_ENV *dbenv;
-	DB_TXN **txnpp;
+DB_ENV *dbenv;
+DB_TXN **txnpp;
 {
-	DB_THREAD_INFO *ip;
-	ENV *env;
-	int ret;
+    DB_THREAD_INFO *ip;
+    ENV *env;
+    int ret;
 
-	env = dbenv->env;
+    env = dbenv->env;
 
-	ENV_ILLEGAL_BEFORE_OPEN(env, "cdsgroup_begin");
-	if (!CDB_LOCKING(env))
-		return (__env_not_config(env, "cdsgroup_begin", DB_INIT_CDB));
+    ENV_ILLEGAL_BEFORE_OPEN(env, "cdsgroup_begin");
+    if (!CDB_LOCKING(env))
+        return (__env_not_config(env, "cdsgroup_begin", DB_INIT_CDB));
 
-	ENV_ENTER(env, ip);
-	ret = __cdsgroup_begin(env, txnpp);
-	ENV_LEAVE(env, ip);
-	return (ret);
- }
+    ENV_ENTER(env, ip);
+    ret = __cdsgroup_begin(env, txnpp);
+    ENV_LEAVE(env, ip);
+    return (ret);
+}

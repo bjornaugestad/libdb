@@ -26,39 +26,36 @@
  *
  * PUBLIC: int __os_csprng (ENV *, void *, size_t);
  */
-int
-__os_csprng(env, buf, len)
-	ENV *env;
-	void *buf;
-	size_t len;
+int __os_csprng(env, buf, len)
+ENV *env;
+void *buf;
+size_t len;
 {
-	/*
+    /*
 	 * RtlGenRandom is declared as SystemFunction036 in ntsecapi.h, which
 	 * pulls in a large amount of unrelated interface; declare it directly
 	 * the way Microsoft documents for this use.
 	 */
-	BOOLEAN (APIENTRY *pRtlGenRandom)(PVOID, ULONG);
-	HMODULE advapi;
-	int ret;
+    BOOLEAN(APIENTRY * pRtlGenRandom)(PVOID, ULONG);
+    HMODULE advapi;
+    int ret;
 
-	if (len == 0)
-		return (0);
+    if (len == 0)
+        return (0);
 
-	ret = 0;
-	if ((advapi = LoadLibraryA("advapi32.dll")) == NULL)
-		goto err;
+    ret = 0;
+    if ((advapi = LoadLibraryA("advapi32.dll")) == NULL)
+        goto err;
 
-	pRtlGenRandom = (BOOLEAN (APIENTRY *)(PVOID, ULONG))
-	    GetProcAddress(advapi, "SystemFunction036");
-	if (pRtlGenRandom == NULL ||
-	    !pRtlGenRandom(buf, (ULONG)len))
-		ret = EIO;
+    pRtlGenRandom = (BOOLEAN(APIENTRY *)(PVOID, ULONG))GetProcAddress(advapi, "SystemFunction036");
+    if (pRtlGenRandom == NULL || !pRtlGenRandom(buf, (ULONG)len))
+        ret = EIO;
 
-	(void)FreeLibrary(advapi);
-	if (ret == 0)
-		return (0);
+    (void)FreeLibrary(advapi);
+    if (ret == 0)
+        return (0);
 
-err:	__db_errx(env, DB_STR("0214",
-	    "Unable to obtain random bytes from the operating system"));
-	return (ret == 0 ? EIO : ret);
+err:
+    __db_errx(env, DB_STR("0214", "Unable to obtain random bytes from the operating system"));
+    return (ret == 0 ? EIO : ret);
 }

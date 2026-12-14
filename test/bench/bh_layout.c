@@ -22,36 +22,35 @@
 
 #include <stdio.h>
 
-#define	P(f)	printf("  %-12s off=%3zu size=%3zu\n", #f,		\
-		    (size_t)offsetof(BH, f), sizeof(((BH *)0)->f))
+#define P(f)                                                                                       \
+    printf("  %-12s off=%3zu size=%3zu\n", #f, (size_t)offsetof(BH, f), sizeof(((BH *)0)->f))
 
-int
-main()
+int main()
 {
-	printf("sizeof(BH)            = %zu\n", sizeof(BH));
-	printf("sizeof(db_mutex_t)    = %zu\n", sizeof(db_mutex_t));
-	printf("sizeof(roff_t)        = %zu\n", sizeof(roff_t));
-	printf("sizeof(db_atomic_t)   = %zu\n", sizeof(db_atomic_t));
-	printf("sizeof(SH_TAILQ_ENTRY)= %zu\n", sizeof(SH_TAILQ_ENTRY));
-	printf("sizeof(SH_CHAIN_ENTRY)= %zu\n", sizeof(SH_CHAIN_ENTRY));
-	printf("members:\n");
-	P(mtx_buf);
-	P(ref);
-	P(flags);
-	P(wired);
+    printf("sizeof(BH)            = %zu\n", sizeof(BH));
+    printf("sizeof(db_mutex_t)    = %zu\n", sizeof(db_mutex_t));
+    printf("sizeof(roff_t)        = %zu\n", sizeof(roff_t));
+    printf("sizeof(db_atomic_t)   = %zu\n", sizeof(db_atomic_t));
+    printf("sizeof(SH_TAILQ_ENTRY)= %zu\n", sizeof(SH_TAILQ_ENTRY));
+    printf("sizeof(SH_CHAIN_ENTRY)= %zu\n", sizeof(SH_CHAIN_ENTRY));
+    printf("members:\n");
+    P(mtx_buf);
+    P(ref);
+    P(flags);
+    P(wired);
 #ifdef DB_BH_HAS_GEN
-	P(gen);
+    P(gen);
 #endif
-	P(priority);
-	P(hq);
-	P(pgno);
-	P(mf_offset);
-	P(bucket);
-	P(region);
-	P(td_off);
-	P(vc);
-	P(buf);
-	printf("public: DB=%zu DBC=%zu DB_ENV=%zu DB_TXN=%zu\n",
-	    sizeof(DB), sizeof(DBC), sizeof(DB_ENV), sizeof(DB_TXN));
-	return (0);
+    P(priority);
+    P(hq);
+    P(pgno);
+    P(mf_offset);
+    P(bucket);
+    P(region);
+    P(td_off);
+    P(vc);
+    P(buf);
+    printf("public: DB=%zu DBC=%zu DB_ENV=%zu DB_TXN=%zu\n", sizeof(DB), sizeof(DBC),
+           sizeof(DB_ENV), sizeof(DB_TXN));
+    return (0);
 }

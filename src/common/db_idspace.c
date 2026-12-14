@@ -10,24 +10,22 @@
 
 #include "db_int.h"
 
-static int __db_idcmp (const void *, const void *);
+static int __db_idcmp(const void *, const void *);
 
-static int
-__db_idcmp(a, b)
-	const void *a;
-	const void *b;
+static int __db_idcmp(a, b) const void *a;
+const void *b;
 {
-	uint32_t i, j;
+    uint32_t i, j;
 
-	i = *(uint32_t *)a;
-	j = *(uint32_t *)b;
+    i = *(uint32_t *)a;
+    j = *(uint32_t *)b;
 
-	if (i < j)
-		return (-1);
-	else if (i > j)
-		return (1);
-	else
-		return (0);
+    if (i < j)
+        return (-1);
+    else if (i > j)
+        return (1);
+    else
+        return (0);
 }
 
 /*
@@ -40,46 +38,44 @@ __db_idcmp(a, b)
  *
  * PUBLIC: void __db_idspace (uint32_t *, int, uint32_t *, uint32_t *);
  */
-void
-__db_idspace(inuse, n, minp, maxp)
-	uint32_t *inuse;
-	int n;
-	uint32_t *minp, *maxp;
+void __db_idspace(inuse, n, minp, maxp) uint32_t *inuse;
+int n;
+uint32_t *minp, *maxp;
 {
-	int i, low;
-	uint32_t gap, t;
+    int i, low;
+    uint32_t gap, t;
 
-	/* A single locker ID is a special case. */
-	if (n == 1) {
-		/*
+    /* A single locker ID is a special case. */
+    if (n == 1) {
+        /*
 		 * If the single item in use is the last one in the range,
 		 * then we've got to perform wrap which means that we set
 		 * the min to the minimum ID, which is what we came in with,
 		 * so we don't do anything.
 		 */
-		if (inuse[0] != *maxp)
-			*minp = inuse[0];
-		*maxp = inuse[0] - 1;
-		return;
-	}
+        if (inuse[0] != *maxp)
+            *minp = inuse[0];
+        *maxp = inuse[0] - 1;
+        return;
+    }
 
-	gap = 0;
-	low = 0;
-	qsort(inuse, (size_t)n, sizeof(uint32_t), __db_idcmp);
-	for (i = 0; i < n - 1; i++)
-		if ((t = (inuse[i + 1] - inuse[i])) > gap) {
-			gap = t;
-			low = i;
-		}
+    gap = 0;
+    low = 0;
+    qsort(inuse, (size_t)n, sizeof(uint32_t), __db_idcmp);
+    for (i = 0; i < n - 1; i++)
+        if ((t = (inuse[i + 1] - inuse[i])) > gap) {
+            gap = t;
+            low = i;
+        }
 
-	/* Check for largest gap at the end of the space. */
-	if ((*maxp - inuse[n - 1]) + (inuse[0] - *minp) > gap) {
-		/* Do same check as we do in the n == 1 case. */
-		if (inuse[n - 1] != *maxp)
-			*minp = inuse[n - 1];
-		*maxp = inuse[0] - 1;
-	} else {
-		*minp = inuse[low];
-		*maxp = inuse[low + 1] - 1;
-	}
+    /* Check for largest gap at the end of the space. */
+    if ((*maxp - inuse[n - 1]) + (inuse[0] - *minp) > gap) {
+        /* Do same check as we do in the n == 1 case. */
+        if (inuse[n - 1] != *maxp)
+            *minp = inuse[n - 1];
+        *maxp = inuse[0] - 1;
+    } else {
+        *minp = inuse[low];
+        *maxp = inuse[low + 1] - 1;
+    }
 }

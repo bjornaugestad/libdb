@@ -36,20 +36,17 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-int
-main(void)
+int main(void)
 {
-	printf("ARMED sig=0x%08x DB=%zu DBC=%zu DB_ENV=%zu DB_TXN=%zu "
-	    "BH=%zu MPOOL_HASH=%zu LOCKOBJ=%zu BTREE=%zu",
-	    (unsigned)__env_struct_sig(),
-	    sizeof(DB), sizeof(DBC), sizeof(DB_ENV), sizeof(DB_TXN),
-	    sizeof(BH), sizeof(DB_MPOOL_HASH), sizeof(DB_LOCKOBJ),
-	    sizeof(BTREE));
+    printf("ARMED sig=0x%08x DB=%zu DBC=%zu DB_ENV=%zu DB_TXN=%zu "
+           "BH=%zu MPOOL_HASH=%zu LOCKOBJ=%zu BTREE=%zu",
+           (unsigned)__env_struct_sig(), sizeof(DB), sizeof(DBC), sizeof(DB_ENV), sizeof(DB_TXN),
+           sizeof(BH), sizeof(DB_MPOOL_HASH), sizeof(DB_LOCKOBJ), sizeof(BTREE));
 #ifdef MPOOL_HOTFIELDS_ISOLATED
-	printf(" MPOOL_HOTFIELDS_ISOLATED=1");
+    printf(" MPOOL_HOTFIELDS_ISOLATED=1");
 #else
-	printf(" MPOOL_HOTFIELDS_ISOLATED=0");
+    printf(" MPOOL_HOTFIELDS_ISOLATED=0");
 #endif
-	printf("\n");
-	return (0);
+    printf("\n");
+    return (0);
 }

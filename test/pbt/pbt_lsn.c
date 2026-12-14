@@ -49,7 +49,7 @@
 
 #include <string.h>
 
-#include "db.h"		/* DB_LSN, u_int8_t / uint32_t */
+#include "db.h" /* DB_LSN, u_int8_t / uint32_t */
 
 #include "dbinc/db_swap.h"
 
@@ -67,17 +67,16 @@
 #ifndef F_ISSET
 #define F_ISSET(p, f) ((p)->flags & (f))
 #endif
-typedef struct { uint32_t flags; } pbt_env;
+typedef struct {
+    uint32_t flags;
+} pbt_env;
 
 #if defined(PBT_HAVE_HEGEL)
 
-static void
-draw_lsn(hegel_test_case *tc, DB_LSN *lsn)
+static void draw_lsn(hegel_test_case *tc, DB_LSN *lsn)
 {
-	lsn->file = (uint32_t)hegel_draw_int(tc,
-	    hegel_integers(0, 0xFFFFFFFFLL));
-	lsn->offset = (uint32_t)hegel_draw_int(tc,
-	    hegel_integers(0, 0xFFFFFFFFLL));
+    lsn->file = (uint32_t)hegel_draw_int(tc, hegel_integers(0, 0xFFFFFFFFLL));
+    lsn->offset = (uint32_t)hegel_draw_int(tc, hegel_integers(0, 0xFFFFFFFFLL));
 }
 
 /*
@@ -85,30 +84,26 @@ draw_lsn(hegel_test_case *tc, DB_LSN *lsn)
  * relative to native order, so faking the other endianness on one host
  * produces a lie.  Detect it once at run time.
  */
-static uint32_t
-host_env_flags(void)
+static uint32_t host_env_flags(void)
 {
-	uint32_t probe = 1;
-	return (*(u_int8_t *)&probe == 1) ? ENV_LITTLEENDIAN : 0;
+    uint32_t probe = 1;
+    return (*(u_int8_t *)&probe == 1) ? ENV_LITTLEENDIAN : 0;
 }
 
 /* P1: FROMLSN then TOLSN is the identity, in either endian mode. */
-static void
-prop_lsn_roundtrip(hegel_test_case *tc, void *u)
+static void prop_lsn_roundtrip(hegel_test_case *tc, void *u)
 {
-	pbt_env env;
-	DB_LSN in, out;
-	u_int8_t wire[8];
-	(void)u;
+    pbt_env env;
+    DB_LSN in, out;
+    u_int8_t wire[8];
+    (void)u;
 
-	env.flags = hegel_draw_bool(tc, hegel_booleans()) ?
-	    ENV_LITTLEENDIAN : 0;
-	draw_lsn(tc, &in);
+    env.flags = hegel_draw_bool(tc, hegel_booleans()) ? ENV_LITTLEENDIAN : 0;
+    draw_lsn(tc, &in);
 
-	LOGCOPY_FROMLSN(&env, wire, &in);
-	LOGCOPY_TOLSN(&env, &out, wire);
-	PBT_CHECK(out.file == in.file && out.offset == in.offset,
-	    "LSN wire round-trip lost data");
+    LOGCOPY_FROMLSN(&env, wire, &in);
+    LOGCOPY_TOLSN(&env, &out, wire);
+    PBT_CHECK(out.file == in.file && out.offset == in.offset, "LSN wire round-trip lost data");
 }
 
 /*
@@ -117,31 +112,29 @@ prop_lsn_roundtrip(hegel_test_case *tc, void *u)
  * This is the portable on-disk contract -- an x86 and a big-endian host
  * that both describe themselves correctly emit these same bytes.
  */
-static void
-prop_wire_is_canonical(hegel_test_case *tc, void *u)
+static void prop_wire_is_canonical(hegel_test_case *tc, void *u)
 {
-	pbt_env env;
-	DB_LSN in;
-	u_int8_t wire[8], want[8];
-	(void)u;
+    pbt_env env;
+    DB_LSN in;
+    u_int8_t wire[8], want[8];
+    (void)u;
 
-	env.flags = host_env_flags();
-	draw_lsn(tc, &in);
+    env.flags = host_env_flags();
+    draw_lsn(tc, &in);
 
-	LOGCOPY_FROMLSN(&env, wire, &in);
+    LOGCOPY_FROMLSN(&env, wire, &in);
 
-	/* Expected little-endian marshalling, computed independently. */
-	want[0] = (u_int8_t)(in.file & 0xFF);
-	want[1] = (u_int8_t)((in.file >> 8) & 0xFF);
-	want[2] = (u_int8_t)((in.file >> 16) & 0xFF);
-	want[3] = (u_int8_t)((in.file >> 24) & 0xFF);
-	want[4] = (u_int8_t)(in.offset & 0xFF);
-	want[5] = (u_int8_t)((in.offset >> 8) & 0xFF);
-	want[6] = (u_int8_t)((in.offset >> 16) & 0xFF);
-	want[7] = (u_int8_t)((in.offset >> 24) & 0xFF);
+    /* Expected little-endian marshalling, computed independently. */
+    want[0] = (u_int8_t)(in.file & 0xFF);
+    want[1] = (u_int8_t)((in.file >> 8) & 0xFF);
+    want[2] = (u_int8_t)((in.file >> 16) & 0xFF);
+    want[3] = (u_int8_t)((in.file >> 24) & 0xFF);
+    want[4] = (u_int8_t)(in.offset & 0xFF);
+    want[5] = (u_int8_t)((in.offset >> 8) & 0xFF);
+    want[6] = (u_int8_t)((in.offset >> 16) & 0xFF);
+    want[7] = (u_int8_t)((in.offset >> 24) & 0xFF);
 
-	PBT_CHECK(memcmp(wire, want, 8) == 0,
-	    "LSN wire form is not little-endian canonical");
+    PBT_CHECK(memcmp(wire, want, 8) == 0, "LSN wire form is not little-endian canonical");
 }
 
 /*
@@ -149,66 +142,60 @@ prop_wire_is_canonical(hegel_test_case *tc, void *u)
  * so swapping the two LSN fields swaps the two 4-byte halves of the wire.
  * (Independent of endianness: it only checks which field lands where.)
  */
-static void
-prop_field_order(hegel_test_case *tc, void *u)
+static void prop_field_order(hegel_test_case *tc, void *u)
 {
-	pbt_env env;
-	DB_LSN in, swapped;
-	u_int8_t w1[8], w2[8];
-	(void)u;
+    pbt_env env;
+    DB_LSN in, swapped;
+    u_int8_t w1[8], w2[8];
+    (void)u;
 
-	env.flags = host_env_flags();
-	draw_lsn(tc, &in);
-	swapped.file = in.offset;
-	swapped.offset = in.file;
+    env.flags = host_env_flags();
+    draw_lsn(tc, &in);
+    swapped.file = in.offset;
+    swapped.offset = in.file;
 
-	LOGCOPY_FROMLSN(&env, w1, &in);
-	LOGCOPY_FROMLSN(&env, w2, &swapped);
+    LOGCOPY_FROMLSN(&env, w1, &in);
+    LOGCOPY_FROMLSN(&env, w2, &swapped);
 
-	/* first half of w2 == second half of w1, and vice versa */
-	PBT_CHECK(memcmp(w2, w1 + 4, 4) == 0 && memcmp(w2 + 4, w1, 4) == 0,
-	    "LSN fields not marshalled file-then-offset");
+    /* first half of w2 == second half of w1, and vice versa */
+    PBT_CHECK(memcmp(w2, w1 + 4, 4) == 0 && memcmp(w2 + 4, w1, 4) == 0,
+              "LSN fields not marshalled file-then-offset");
 }
 
 /* P4: round-trip still holds through an unaligned wire buffer. */
-static void
-prop_lsn_roundtrip_unaligned(hegel_test_case *tc, void *u)
+static void prop_lsn_roundtrip_unaligned(hegel_test_case *tc, void *u)
 {
-	pbt_env env;
-	DB_LSN in, out;
-	u_int8_t buf[16];
-	u_int8_t *wire;
-	int off;
-	(void)u;
+    pbt_env env;
+    DB_LSN in, out;
+    u_int8_t buf[16];
+    u_int8_t *wire;
+    int off;
+    (void)u;
 
-	env.flags = host_env_flags();
-	off = (int)hegel_draw_int(tc, hegel_integers(0, 8));
-	wire = buf + off;
-	draw_lsn(tc, &in);
+    env.flags = host_env_flags();
+    off = (int)hegel_draw_int(tc, hegel_integers(0, 8));
+    wire = buf + off;
+    draw_lsn(tc, &in);
 
-	LOGCOPY_FROMLSN(&env, wire, &in);
-	LOGCOPY_TOLSN(&env, &out, wire);
-	PBT_CHECK(out.file == in.file && out.offset == in.offset,
-	    "unaligned LSN wire round-trip lost data");
+    LOGCOPY_FROMLSN(&env, wire, &in);
+    LOGCOPY_TOLSN(&env, &out, wire);
+    PBT_CHECK(out.file == in.file && out.offset == in.offset,
+              "unaligned LSN wire round-trip lost data");
 }
 
-static const pbt_entry_t tests[] = {
-	{ "lsn_roundtrip",           prop_lsn_roundtrip,           500 },
-	{ "wire_is_canonical",       prop_wire_is_canonical,       500 },
-	{ "field_order",             prop_field_order,             500 },
-	{ "lsn_roundtrip_unaligned", prop_lsn_roundtrip_unaligned, 500 },
-	{ NULL, NULL, 0 }
-};
+static const pbt_entry_t tests[] = {{"lsn_roundtrip", prop_lsn_roundtrip, 500},
+                                    {"wire_is_canonical", prop_wire_is_canonical, 500},
+                                    {"field_order", prop_field_order, 500},
+                                    {"lsn_roundtrip_unaligned", prop_lsn_roundtrip_unaligned, 500},
+                                    {NULL, NULL, 0}};
 
 #else
 
-static const pbt_entry_t tests[] = {
-	{ "lsn_roundtrip",           NULL, 0 },
-	{ "wire_is_canonical",       NULL, 0 },
-	{ "field_order",             NULL, 0 },
-	{ "lsn_roundtrip_unaligned", NULL, 0 },
-	{ NULL, NULL, 0 }
-};
+static const pbt_entry_t tests[] = {{"lsn_roundtrip", NULL, 0},
+                                    {"wire_is_canonical", NULL, 0},
+                                    {"field_order", NULL, 0},
+                                    {"lsn_roundtrip_unaligned", NULL, 0},
+                                    {NULL, NULL, 0}};
 
 #endif
 

@@ -42,9 +42,7 @@
  * PUBLIC: int atoi (const char *);
  * PUBLIC: #endif
  */
-int
-atoi(str)
-	const char *str;
+int atoi(str) const char *str;
 {
-	return (int)strtol(str, (char **)NULL, 10);
+    return (int)strtol(str, (char **)NULL, 10);
 }

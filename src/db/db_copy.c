@@ -19,13 +19,12 @@
  * EXTERN: int db_copy __P((DB_ENV *,
  * EXTERN:     const char *, const char *, const char *));
  */
-int
-db_copy(dbenv, dbfile, target, passwd)
-	DB_ENV *dbenv;
-	const char *dbfile;
-	const char *target;
-	const char *passwd;
+int db_copy(dbenv, dbfile, target, passwd)
+DB_ENV *dbenv;
+const char *dbfile;
+const char *target;
+const char *passwd;
 {
-	COMPQUIET(passwd, NULL);
-	return (__db_dbbackup_pp(dbenv, dbfile, target, 0));
+    COMPQUIET(passwd, NULL);
+    return (__db_dbbackup_pp(dbenv, dbfile, target, 0));
 }

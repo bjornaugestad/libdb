@@ -29,103 +29,95 @@
 #if defined(PBT_HAVE_HEGEL)
 
 /* Open a fresh in-memory B-tree.  Returns NULL on failure. */
-static DB *
-open_inmem_btree(void)
+static DB *open_inmem_btree(void)
 {
-	DB *dbp = NULL;
-	if (db_create(&dbp, NULL, 0) != 0)
-		return (NULL);
-	if (dbp->open(dbp, NULL, NULL, NULL, DB_BTREE, DB_CREATE, 0600) != 0) {
-		(void)dbp->close(dbp, 0);
-		return (NULL);
-	}
-	return (dbp);
+    DB *dbp = NULL;
+    if (db_create(&dbp, NULL, 0) != 0)
+        return (NULL);
+    if (dbp->open(dbp, NULL, NULL, NULL, DB_BTREE, DB_CREATE, 0600) != 0) {
+        (void)dbp->close(dbp, 0);
+        return (NULL);
+    }
+    return (dbp);
 }
 
-static void
-prop_put_get_roundtrip(hegel_test_case *tc, void *u)
+static void prop_put_get_roundtrip(hegel_test_case *tc, void *u)
 {
-	DB *dbp;
-	DBT key, val, out;
-	uint8_t *kbuf, *vbuf;
-	size_t klen = 0, vlen = 0;
-	int ret;
-	(void)u;
+    DB *dbp;
+    DBT key, val, out;
+    uint8_t *kbuf, *vbuf;
+    size_t klen = 0, vlen = 0;
+    int ret;
+    (void)u;
 
-	/* Non-empty key (BDB rejects zero-length keys); value may be empty. */
-	kbuf = hegel_draw_bytes(tc, hegel_binary(1, 128), &klen);
-	vbuf = hegel_draw_bytes(tc, hegel_binary(0, 512), &vlen);
-	hegel_assume(kbuf != NULL);
+    /* Non-empty key (BDB rejects zero-length keys); value may be empty. */
+    kbuf = hegel_draw_bytes(tc, hegel_binary(1, 128), &klen);
+    vbuf = hegel_draw_bytes(tc, hegel_binary(0, 512), &vlen);
+    hegel_assume(kbuf != NULL);
 
-	dbp = open_inmem_btree();
-	hegel_assume(dbp != NULL);
+    dbp = open_inmem_btree();
+    hegel_assume(dbp != NULL);
 
-	memset(&key, 0, sizeof(key));
-	memset(&val, 0, sizeof(val));
-	memset(&out, 0, sizeof(out));
-	key.data = kbuf;
-	key.size = (uint32_t)klen;
-	val.data = vbuf;
-	val.size = (uint32_t)vlen;
+    memset(&key, 0, sizeof(key));
+    memset(&val, 0, sizeof(val));
+    memset(&out, 0, sizeof(out));
+    key.data = kbuf;
+    key.size = (uint32_t)klen;
+    val.data = vbuf;
+    val.size = (uint32_t)vlen;
 
-	ret = dbp->put(dbp, NULL, &key, &val, DB_NOOVERWRITE);
-	PBT_CHECK(ret == 0, "put(NOOVERWRITE) of a fresh key failed");
+    ret = dbp->put(dbp, NULL, &key, &val, DB_NOOVERWRITE);
+    PBT_CHECK(ret == 0, "put(NOOVERWRITE) of a fresh key failed");
 
-	ret = dbp->get(dbp, NULL, &key, &out, 0);
-	PBT_CHECK(ret == 0, "get of a just-put key failed");
+    ret = dbp->get(dbp, NULL, &key, &out, 0);
+    PBT_CHECK(ret == 0, "get of a just-put key failed");
 
-	/* Round-trip identity: same length and same bytes. */
-	PBT_CHECK(out.size == val.size, "get returned wrong value size");
-	PBT_CHECK(val.size == 0 || memcmp(out.data, val.data, val.size) == 0,
-	    "get returned wrong value bytes");
+    /* Round-trip identity: same length and same bytes. */
+    PBT_CHECK(out.size == val.size, "get returned wrong value size");
+    PBT_CHECK(val.size == 0 || memcmp(out.data, val.data, val.size) == 0,
+              "get returned wrong value bytes");
 
-	(void)dbp->close(dbp, 0);
-	free(kbuf);
-	free(vbuf);
+    (void)dbp->close(dbp, 0);
+    free(kbuf);
+    free(vbuf);
 }
 
 /* Absent key -> DB_NOTFOUND, never a spurious hit. */
-static void
-prop_get_missing_notfound(hegel_test_case *tc, void *u)
+static void prop_get_missing_notfound(hegel_test_case *tc, void *u)
 {
-	DB *dbp;
-	DBT key, out;
-	uint8_t *kbuf;
-	size_t klen = 0;
-	int ret;
-	(void)u;
+    DB *dbp;
+    DBT key, out;
+    uint8_t *kbuf;
+    size_t klen = 0;
+    int ret;
+    (void)u;
 
-	kbuf = hegel_draw_bytes(tc, hegel_binary(1, 128), &klen);
-	hegel_assume(kbuf != NULL);
+    kbuf = hegel_draw_bytes(tc, hegel_binary(1, 128), &klen);
+    hegel_assume(kbuf != NULL);
 
-	dbp = open_inmem_btree();
-	hegel_assume(dbp != NULL);
+    dbp = open_inmem_btree();
+    hegel_assume(dbp != NULL);
 
-	memset(&key, 0, sizeof(key));
-	memset(&out, 0, sizeof(out));
-	key.data = kbuf;
-	key.size = (uint32_t)klen;
+    memset(&key, 0, sizeof(key));
+    memset(&out, 0, sizeof(out));
+    key.data = kbuf;
+    key.size = (uint32_t)klen;
 
-	ret = dbp->get(dbp, NULL, &key, &out, 0);
-	PBT_CHECK(ret == DB_NOTFOUND, "get of an absent key did not return DB_NOTFOUND");
+    ret = dbp->get(dbp, NULL, &key, &out, 0);
+    PBT_CHECK(ret == DB_NOTFOUND, "get of an absent key did not return DB_NOTFOUND");
 
-	(void)dbp->close(dbp, 0);
-	free(kbuf);
+    (void)dbp->close(dbp, 0);
+    free(kbuf);
 }
 
-static const pbt_entry_t tests[] = {
-	{ "put_get_roundtrip",   prop_put_get_roundtrip,   200 },
-	{ "get_missing_notfound", prop_get_missing_notfound, 100 },
-	{ NULL, NULL, 0 }
-};
+static const pbt_entry_t tests[] = {{"put_get_roundtrip", prop_put_get_roundtrip, 200},
+                                    {"get_missing_notfound", prop_get_missing_notfound, 100},
+                                    {NULL, NULL, 0}};
 
 #else
 
 static const pbt_entry_t tests[] = {
-	{ "put_get_roundtrip",    NULL, 0 },
-	{ "get_missing_notfound", NULL, 0 },
-	{ NULL, NULL, 0 }
-};
+    {"put_get_roundtrip", NULL, 0}, {"get_missing_notfound", NULL, 0}, {NULL, NULL, 0}};
 
 #endif
 

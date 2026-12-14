@@ -41,8 +41,8 @@
  * $Id$
  */
 
-#ifndef	_DB_HASH_H_
-#define	_DB_HASH_H_
+#ifndef _DB_HASH_H_
+#define _DB_HASH_H_
 
 #if defined(__cplusplus)
 extern "C" {
@@ -50,52 +50,52 @@ extern "C" {
 
 /* Hash internal structure. */
 typedef struct hash_t {
-	db_pgno_t meta_pgno;	/* Page number of the meta data page. */
-	uint32_t revision;	/* Revision of subdb metadata. */
-	uint32_t h_ffactor;	/* Fill factor. */
-	uint32_t h_nelem;	/* Number of elements. */
-				/* Hash and compare functions. */
-	uint32_t (*h_hash) (DB *, const void *, uint32_t);
-	int (*h_compare) (DB *, const DBT *, const DBT *);
+    db_pgno_t meta_pgno; /* Page number of the meta data page. */
+    uint32_t revision;   /* Revision of subdb metadata. */
+    uint32_t h_ffactor;  /* Fill factor. */
+    uint32_t h_nelem;    /* Number of elements. */
+                         /* Hash and compare functions. */
+    uint32_t (*h_hash)(DB *, const void *, uint32_t);
+    int (*h_compare)(DB *, const DBT *, const DBT *);
 } HASH;
 
 /* Cursor structure definitions. */
 typedef struct cursor_t {
-	/* struct __dbc_internal */
-	__DBC_INTERNAL
+    /* struct __dbc_internal */
+    __DBC_INTERNAL
 
-	/* Hash private part */
+    /* Hash private part */
 
-	/* Per-thread information */
-	DB_LOCK hlock;			/* Metadata page lock. */
-	HMETA *hdr;			/* Pointer to meta-data page. */
-	PAGE *split_buf;		/* Temporary buffer for splits. */
+    /* Per-thread information */
+    DB_LOCK hlock;   /* Metadata page lock. */
+    HMETA *hdr;      /* Pointer to meta-data page. */
+    PAGE *split_buf; /* Temporary buffer for splits. */
 
-	/* Hash cursor information */
-	db_pgno_t	bucket;		/* Bucket we are traversing. */
-	db_pgno_t	lbucket;	/* Bucket for which we are locked. */
-	db_indx_t	dup_off;	/* Offset within a duplicate set. */
-	db_indx_t	dup_len;	/* Length of current duplicate. */
-	db_indx_t	dup_tlen;	/* Total length of duplicate entry. */
-	uint32_t	seek_size;	/* Number of bytes we need for add. */
-	db_pgno_t	seek_found_page;/* Page on which we can insert. */
-	db_indx_t	seek_found_indx;/* Insert position for item. */
-	uint32_t	order;		/* Relative order among deleted curs. */
+    /* Hash cursor information */
+    db_pgno_t bucket;          /* Bucket we are traversing. */
+    db_pgno_t lbucket;         /* Bucket for which we are locked. */
+    db_indx_t dup_off;         /* Offset within a duplicate set. */
+    db_indx_t dup_len;         /* Length of current duplicate. */
+    db_indx_t dup_tlen;        /* Total length of duplicate entry. */
+    uint32_t seek_size;        /* Number of bytes we need for add. */
+    db_pgno_t seek_found_page; /* Page on which we can insert. */
+    db_indx_t seek_found_indx; /* Insert position for item. */
+    uint32_t order;            /* Relative order among deleted curs. */
 
-#define	H_CONTINUE	0x0001		/* Join--search strictly fwd for data */
-#define	H_CONTRACT	0x0002		/* Table contracted.*/
-#define	H_DELETED	0x0004		/* Cursor item is deleted. */
-#define	H_DUPONLY	0x0008		/* Dups only; do not change key. */
-#define	H_EXPAND	0x0010		/* Table expanded. */
-#define	H_ISDUP		0x0020		/* Cursor is within duplicate set. */
-#define	H_NEXT_NODUP	0x0040		/* Get next non-dup entry. */
-#define	H_NOMORE	0x0080		/* No more entries in bucket. */
-#define	H_OK		0x0100		/* Request succeeded. */
-	uint32_t	flags;
+#define H_CONTINUE 0x0001   /* Join--search strictly fwd for data */
+#define H_CONTRACT 0x0002   /* Table contracted.*/
+#define H_DELETED 0x0004    /* Cursor item is deleted. */
+#define H_DUPONLY 0x0008    /* Dups only; do not change key. */
+#define H_EXPAND 0x0010     /* Table expanded. */
+#define H_ISDUP 0x0020      /* Cursor is within duplicate set. */
+#define H_NEXT_NODUP 0x0040 /* Get next non-dup entry. */
+#define H_NOMORE 0x0080     /* No more entries in bucket. */
+#define H_OK 0x0100         /* Request succeeded. */
+    uint32_t flags;
 } HASH_CURSOR;
 
 /* Test string. */
-#define	CHARKEY			"%$sniglet^&"
+#define CHARKEY "%$sniglet^&"
 
 /* Overflow management */
 /*
@@ -103,64 +103,63 @@ typedef struct cursor_t {
  * From this page number we subtract the number of buckets already allocated
  * so that we can do a simple addition to calculate the page number here.
  */
-#define	BS_TO_PAGE(bucket, spares)		\
-	((bucket) + (spares)[__db_log2((bucket) + 1)])
-#define	BUCKET_TO_PAGE(I, B)	(BS_TO_PAGE((B), (I)->hdr->spares))
+#define BS_TO_PAGE(bucket, spares) ((bucket) + (spares)[__db_log2((bucket) + 1)])
+#define BUCKET_TO_PAGE(I, B) (BS_TO_PAGE((B), (I)->hdr->spares))
 
 /* Constraints about much data goes on a page. */
 
-#define	MINFILL		4
-#define	ISBIG(I, N)	(((N) > ((I)->hdr->dbmeta.pagesize / MINFILL)) ? 1 : 0)
+#define MINFILL 4
+#define ISBIG(I, N) (((N) > ((I)->hdr->dbmeta.pagesize / MINFILL)) ? 1 : 0)
 
 /* Shorthands for accessing structure */
-#define	NDX_INVALID	0xFFFF
-#define	BUCKET_INVALID	0xFFFFFFFF
+#define NDX_INVALID 0xFFFF
+#define BUCKET_INVALID 0xFFFFFFFF
 
 /* On page duplicates are stored as a string of size-data-size triples. */
-#define	DUP_SIZE(len)	((len) + 2 * sizeof(db_indx_t))
+#define DUP_SIZE(len) ((len) + 2 * sizeof(db_indx_t))
 
 /* Log messages types (these are subtypes within a record type) */
 /* These bits are obsolete and are only needed for down rev logs. */
-#define	PAIR_KEYMASK		0x1
-#define	PAIR_DATAMASK		0x2
-#define	PAIR_DUPMASK		0x4
-#define	PAIR_MASK		0xf
-#define	PAIR_ISKEYBIG(N)	(N & PAIR_KEYMASK)
-#define	PAIR_ISDATABIG(N)	(N & PAIR_DATAMASK)
-#define	PAIR_ISDATADUP(N)	(N & PAIR_DUPMASK)
-#define	OPCODE_OF(N)	(N & ~PAIR_MASK)
+#define PAIR_KEYMASK 0x1
+#define PAIR_DATAMASK 0x2
+#define PAIR_DUPMASK 0x4
+#define PAIR_MASK 0xf
+#define PAIR_ISKEYBIG(N) (N & PAIR_KEYMASK)
+#define PAIR_ISDATABIG(N) (N & PAIR_DATAMASK)
+#define PAIR_ISDATADUP(N) (N & PAIR_DUPMASK)
+#define OPCODE_OF(N) (N & ~PAIR_MASK)
 
 /* Operators for hash recover routines. */
-#define	PUTPAIR		0x20
-#define	DELPAIR		0x30
-#define	PUTOVFL		0x40
-#define	DELOVFL		0x50
-#define	HASH_UNUSED1	0x60
-#define	HASH_UNUSED2	0x70
-#define	SPLITOLD	0x80
-#define	SPLITNEW	0x90
-#define	SORTPAGE	0x100
+#define PUTPAIR 0x20
+#define DELPAIR 0x30
+#define PUTOVFL 0x40
+#define DELOVFL 0x50
+#define HASH_UNUSED1 0x60
+#define HASH_UNUSED2 0x70
+#define SPLITOLD 0x80
+#define SPLITNEW 0x90
+#define SORTPAGE 0x100
 
 /* Flags to control behavior of __ham_del_pair */
-#define	HAM_DEL_NO_CURSOR	0x01 /* Don't do any cursor adjustment */
-#define	HAM_DEL_NO_RECLAIM	0x02 /* Don't reclaim empty pages */
+#define HAM_DEL_NO_CURSOR 0x01  /* Don't do any cursor adjustment */
+#define HAM_DEL_NO_RECLAIM 0x02 /* Don't reclaim empty pages */
 /* Just delete onpage items (even if they are references to off-page items). */
-#define	HAM_DEL_IGNORE_OFFPAGE	0x04
+#define HAM_DEL_IGNORE_OFFPAGE 0x04
 
 typedef enum {
-	DB_HAM_CURADJ_DEL = 1,
-	DB_HAM_CURADJ_ADD = 2,
-	DB_HAM_CURADJ_ADDMOD = 3,
-	DB_HAM_CURADJ_DELMOD = 4
+    DB_HAM_CURADJ_DEL = 1,
+    DB_HAM_CURADJ_ADD = 2,
+    DB_HAM_CURADJ_ADDMOD = 3,
+    DB_HAM_CURADJ_DELMOD = 4
 } db_ham_curadj;
 
 typedef enum {
-	DB_HAM_CHGPG = 1,
-	DB_HAM_DELFIRSTPG = 2,
-	DB_HAM_DELMIDPG = 3,
-	DB_HAM_DELLASTPG = 4,
-	DB_HAM_DUP   = 5,
-	DB_HAM_SPLIT = 6
+    DB_HAM_CHGPG = 1,
+    DB_HAM_DELFIRSTPG = 2,
+    DB_HAM_DELMIDPG = 3,
+    DB_HAM_DELLASTPG = 4,
+    DB_HAM_DUP = 5,
+    DB_HAM_SPLIT = 6
 } db_ham_mode;
 
 #if defined(__cplusplus)

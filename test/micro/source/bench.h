@@ -6,7 +6,7 @@
  * $Id$
  */
 #ifndef _BENCH_H_
-#define	_BENCH_H_
+#define _BENCH_H_
 #include "db_config.h"
 
 #include "db_int.h"
@@ -17,7 +17,7 @@
  * db_int.h.
  */
 #ifdef DB_WIN32
-#define	WIN32_LEAN_AND_MEAN	1
+#define WIN32_LEAN_AND_MEAN 1
 #include <windows.h>
 #include <direct.h>
 #include <sys/timeb.h>
@@ -32,8 +32,8 @@
 #endif
 #endif
 
-#define	TESTDIR		"TESTDIR"
-#define	TESTFILE	"test_micro.db"
+#define TESTDIR "TESTDIR"
+#define TESTFILE "test_micro.db"
 
 /*
  * Implement a custom assert to allow consistent behavior across builds and
@@ -42,21 +42,21 @@
  * The BDB library DB_ASSERT implementation is only enabled in diagnostic
  * builds -- so is not suitable here.
  */
-#define	DB_BENCH_ASSERT(e) do {						\
-	(e) ? (void)0 :							\
-	    (fprintf(stderr,						\
-	    "assert failure: %s/%d: \"%s\"\n", __FILE__, __LINE__, #e),	\
-	    b_util_abort());						\
-} while (0)
+#define DB_BENCH_ASSERT(e)                                                                         \
+    do {                                                                                           \
+        (e) ? (void)0                                                                              \
+            : (fprintf(stderr, "assert failure: %s/%d: \"%s\"\n", __FILE__, __LINE__, #e),         \
+               b_util_abort());                                                                    \
+    } while (0)
 
-#ifndef	NS_PER_SEC
-#define	NS_PER_SEC	1000000000	/* Nanoseconds in a second */
+#ifndef NS_PER_SEC
+#define NS_PER_SEC 1000000000 /* Nanoseconds in a second */
 #endif
-#ifndef	NS_PER_US
-#define	NS_PER_US	1000		/* Nanoseconds in a microsecond */
+#ifndef NS_PER_US
+#define NS_PER_US 1000 /* Nanoseconds in a microsecond */
 #endif
-#ifndef	MS_PER_NS
-#define	MS_PER_NS	1000000		/* Milliseconds in a nanosecond */
+#ifndef MS_PER_NS
+#define MS_PER_NS 1000000 /* Milliseconds in a nanosecond */
 #endif
 
 #ifdef DB_TIMEOUT_TO_TIMESPEC
@@ -69,48 +69,47 @@
 #ifdef HAVE_GETRUSAGE
 #include <sys/resource.h>
 
-#define	SET_TIMER_FROM_GETRUSAGE(tp) do {				\
-	struct rusage __usage;						\
-	DB_BENCH_ASSERT(getrusage(RUSAGE_SELF, &__usage) == 0);		\
-	(tp)->tv_sec =							\
-	    __usage.ru_utime.tv_sec + __usage.ru_stime.tv_sec;		\
-	(tp)->tv_nsec = NS_PER_US *					\
-	    (__usage.ru_utime.tv_usec + __usage.ru_stime.tv_usec);	\
-} while (0);
+#define SET_TIMER_FROM_GETRUSAGE(tp)                                                               \
+    do {                                                                                           \
+        struct rusage __usage;                                                                     \
+        DB_BENCH_ASSERT(getrusage(RUSAGE_SELF, &__usage) == 0);                                    \
+        (tp)->tv_sec = __usage.ru_utime.tv_sec + __usage.ru_stime.tv_sec;                          \
+        (tp)->tv_nsec = NS_PER_US * (__usage.ru_utime.tv_usec + __usage.ru_stime.tv_usec);         \
+    } while (0);
 
-#define	TIMER_START	SET_TIMER_FROM_GETRUSAGE(&__start_time);
-#define	TIMER_STOP	SET_TIMER_FROM_GETRUSAGE(&__end_time);
+#define TIMER_START SET_TIMER_FROM_GETRUSAGE(&__start_time);
+#define TIMER_STOP SET_TIMER_FROM_GETRUSAGE(&__end_time);
 
 #elif defined(DB_WIN32) && !defined(DB_WINCE)
 
-#define	SET_TIMER_FROM_GETPROCESSTIMES(tp) do {				\
-	FILETIME lpCreationTime, lpExitTime, lpKernelTime, lpUserTIme;	\
-	LARGE_INTEGER large_int;					\
-	LONGLONG __ns_since_epoch;					\
-	DB_BENCH_ASSERT(						\
-	    GetProcessTimes(GetCurrentProcess(), &lpCreationTime,	\
-	    &lpExitTime, &lpKernelTime, &lpUserTIme) != 0);		\
-	memcpy(&large_int, &lpKernelTime, sizeof(lpKernelTime));	\
-	__ns_since_epoch = (large_int.QuadPart * 100);			\
-	(tp)->tv_sec = (time_t)(__ns_since_epoch / NS_PER_SEC);		\
-	(tp)->tv_nsec = (long)(__ns_since_epoch % NS_PER_SEC);		\
-	memcpy(&large_int, &lpUserTIme, sizeof(lpUserTIme));		\
-	__ns_since_epoch = (large_int.QuadPart * 100);			\
-	(tp)->tv_sec += (time_t)(__ns_since_epoch / NS_PER_SEC);	\
-	(tp)->tv_nsec += (long)(__ns_since_epoch % NS_PER_SEC);		\
-} while (0);
+#define SET_TIMER_FROM_GETPROCESSTIMES(tp)                                                         \
+    do {                                                                                           \
+        FILETIME lpCreationTime, lpExitTime, lpKernelTime, lpUserTIme;                             \
+        LARGE_INTEGER large_int;                                                                   \
+        LONGLONG __ns_since_epoch;                                                                 \
+        DB_BENCH_ASSERT(GetProcessTimes(GetCurrentProcess(), &lpCreationTime, &lpExitTime,         \
+                                        &lpKernelTime, &lpUserTIme) != 0);                         \
+        memcpy(&large_int, &lpKernelTime, sizeof(lpKernelTime));                                   \
+        __ns_since_epoch = (large_int.QuadPart * 100);                                             \
+        (tp)->tv_sec = (time_t)(__ns_since_epoch / NS_PER_SEC);                                    \
+        (tp)->tv_nsec = (long)(__ns_since_epoch % NS_PER_SEC);                                     \
+        memcpy(&large_int, &lpUserTIme, sizeof(lpUserTIme));                                       \
+        __ns_since_epoch = (large_int.QuadPart * 100);                                             \
+        (tp)->tv_sec += (time_t)(__ns_since_epoch / NS_PER_SEC);                                   \
+        (tp)->tv_nsec += (long)(__ns_since_epoch % NS_PER_SEC);                                    \
+    } while (0);
 
-#define	TIMER_START	SET_TIMER_FROM_GETPROCESSTIMES(&__start_time);
-#define	TIMER_STOP	SET_TIMER_FROM_GETPROCESSTIMES(&__end_time);
+#define TIMER_START SET_TIMER_FROM_GETPROCESSTIMES(&__start_time);
+#define TIMER_STOP SET_TIMER_FROM_GETPROCESSTIMES(&__end_time);
 
 #else /* !HAVEGETRUSAGE && !DB_WIN32 */
 
 #if DB_VERSION_MAJOR > 4 || DB_VERSION_MAJOR == 4 && DB_VERSION_MINOR > 6
-#define	TIMER_START	__os_gettime(NULL, &__start_time, 1)
-#define	TIMER_STOP	__os_gettime(NULL, &__end_time, 1)
+#define TIMER_START __os_gettime(NULL, &__start_time, 1)
+#define TIMER_STOP __os_gettime(NULL, &__end_time, 1)
 #else
-#define	TIMER_START	__os_gettime(NULL, &__start_time)
-#define	TIMER_STOP	__os_gettime(NULL, &__end_time)
+#define TIMER_START __os_gettime(NULL, &__start_time)
+#define TIMER_STOP __os_gettime(NULL, &__end_time)
 #endif
 #endif /* !HAVE_GETRUSAGE */
 
@@ -120,99 +119,104 @@
 typedef struct timespec db_timespec;
 #else
 typedef struct {
-	time_t	tv_sec;				/* seconds */
-	long	tv_nsec;			/* nanoseconds */
+    time_t tv_sec; /* seconds */
+    long tv_nsec;  /* nanoseconds */
 } db_timespec;
 #endif
 
-#define	timespecadd(vvp, uvp)						\
-	do {								\
-		(vvp)->tv_sec += (uvp)->tv_sec;				\
-		(vvp)->tv_nsec += (uvp)->tv_nsec;			\
-		if ((vvp)->tv_nsec >= NS_PER_SEC) {			\
-			(vvp)->tv_sec++;				\
-			(vvp)->tv_nsec -= NS_PER_SEC;			\
-		}							\
-	} while (0)
-#define	timespecsub(vvp, uvp)						\
-	do {								\
-		(vvp)->tv_sec -= (uvp)->tv_sec;				\
-		(vvp)->tv_nsec -= (uvp)->tv_nsec;			\
-		if ((vvp)->tv_nsec < 0) {				\
-			(vvp)->tv_sec--;				\
-			(vvp)->tv_nsec += NS_PER_SEC;			\
-		}							\
-	} while (0)
+#define timespecadd(vvp, uvp)                                                                      \
+    do {                                                                                           \
+        (vvp)->tv_sec += (uvp)->tv_sec;                                                            \
+        (vvp)->tv_nsec += (uvp)->tv_nsec;                                                          \
+        if ((vvp)->tv_nsec >= NS_PER_SEC) {                                                        \
+            (vvp)->tv_sec++;                                                                       \
+            (vvp)->tv_nsec -= NS_PER_SEC;                                                          \
+        }                                                                                          \
+    } while (0)
+#define timespecsub(vvp, uvp)                                                                      \
+    do {                                                                                           \
+        (vvp)->tv_sec -= (uvp)->tv_sec;                                                            \
+        (vvp)->tv_nsec -= (uvp)->tv_nsec;                                                          \
+        if ((vvp)->tv_nsec < 0) {                                                                  \
+            (vvp)->tv_sec--;                                                                       \
+            (vvp)->tv_nsec += NS_PER_SEC;                                                          \
+        }                                                                                          \
+    } while (0)
 
-#define	TIMER_START	CLOCK(__start_time)
-#define	TIMER_STOP	CLOCK(__end_time)
+#define TIMER_START CLOCK(__start_time)
+#define TIMER_STOP CLOCK(__end_time)
 
 #if defined(HAVE_CLOCK_GETTIME)
-#define	CLOCK(tm) do {							\
-	DB_BENCH_ASSERT(clock_gettime(					\
-	    CLOCK_REALTIME, (struct timespec *)&(tm)) == 0);		\
-} while (0)
+#define CLOCK(tm)                                                                                  \
+    do {                                                                                           \
+        DB_BENCH_ASSERT(clock_gettime(CLOCK_REALTIME, (struct timespec *)&(tm)) == 0);             \
+    } while (0)
 #elif defined(DB_WIN32)
-#define	CLOCK(tm) do {							\
-	struct _timeb __now;						\
-	_ftime(&__now);							\
-	(tm).tv_sec = __now.time;					\
-	(tm).tv_nsec = __now.millitm * MS_PER_NS;			\
-} while (0)
+#define CLOCK(tm)                                                                                  \
+    do {                                                                                           \
+        struct _timeb __now;                                                                       \
+        _ftime(&__now);                                                                            \
+        (tm).tv_sec = __now.time;                                                                  \
+        (tm).tv_nsec = __now.millitm * MS_PER_NS;                                                  \
+    } while (0)
 #else
-#define	CLOCK(tm) do {							\
-	struct timeval __tp;						\
-	DB_BENCH_ASSERT(gettimeofday(&__tp, NULL) == 0);		\
-	(tm).tv_sec = __tp.tv_sec;					\
-	(tm).tv_nsec = __tp.tv_usec * NS_PER_US;			\
-} while (0)
+#define CLOCK(tm)                                                                                  \
+    do {                                                                                           \
+        struct timeval __tp;                                                                       \
+        DB_BENCH_ASSERT(gettimeofday(&__tp, NULL) == 0);                                           \
+        (tm).tv_sec = __tp.tv_sec;                                                                 \
+        (tm).tv_nsec = __tp.tv_usec * NS_PER_US;                                                   \
+    } while (0)
 #endif
 #endif /* !DB_TIMEOUT_TO_TIMESPEC */
 
 extern db_timespec __start_time, __end_time;
 
-#define	TIMER_GET(tm) do {						\
-	tm = __end_time;						\
-	timespecsub(&(tm), &__start_time);				\
-} while (0)
-#define	TIMER_DISPLAY(ops) do {						\
-	db_timespec __tmp_time;						\
-	__tmp_time = __end_time;					\
-	timespecsub(&__tmp_time, &__start_time);			\
-	TIME_DISPLAY(ops, __tmp_time);					\
-} while (0)
-#define	TIME_DISPLAY(ops, tm) do {					\
-	double __secs;							\
-	int __major, __minor, __patch;					\
-	__secs = (tm).tv_sec + (double)(tm).tv_nsec / NS_PER_SEC;	\
-	(void)db_version(&__major, &__minor, &__patch);			\
-	printf("%d.%d.%d\t%.2f\n", __major, __minor, __patch,		\
-	    (__secs == 0) ? 0.0 : (ops) / __secs);			\
-} while (0)
+#define TIMER_GET(tm)                                                                              \
+    do {                                                                                           \
+        tm = __end_time;                                                                           \
+        timespecsub(&(tm), &__start_time);                                                         \
+    } while (0)
+#define TIMER_DISPLAY(ops)                                                                         \
+    do {                                                                                           \
+        db_timespec __tmp_time;                                                                    \
+        __tmp_time = __end_time;                                                                   \
+        timespecsub(&__tmp_time, &__start_time);                                                   \
+        TIME_DISPLAY(ops, __tmp_time);                                                             \
+    } while (0)
+#define TIME_DISPLAY(ops, tm)                                                                      \
+    do {                                                                                           \
+        double __secs;                                                                             \
+        int __major, __minor, __patch;                                                             \
+        __secs = (tm).tv_sec + (double)(tm).tv_nsec / NS_PER_SEC;                                  \
+        (void)db_version(&__major, &__minor, &__patch);                                            \
+        printf("%d.%d.%d\t%.2f\n", __major, __minor, __patch,                                      \
+               (__secs == 0) ? 0.0 : (ops) / __secs);                                              \
+    } while (0)
 
-extern char *progname;					/* program name */
+extern char *progname; /* program name */
 
-int  b_curalloc (int, char *[]);
-int  b_curwalk (int, char *[]);
-int  b_del (int, char *[]);
-int  b_get (int, char *[]);
-int  b_inmem (int, char *[]);
-int  b_latch (int, char *[]);
-int  b_load (int, char *[]);
-int  b_open (int, char *[]);
-int  b_put (int, char *[]);
-int  b_recover (int, char *[]);
-int  b_txn (int, char *[]);
-int  b_txn_write (int, char *[]);
-int  b_uname (void);
-void b_util_abort (void);
-int  b_util_dir_setup (void);
-int  b_util_dir_teardown (void);
-int  b_util_have_hash (void);
-int  b_util_have_heap (void);
-int  b_util_have_queue (void);
-int  b_util_unlink (char *);
-int  b_workload (int, char *[]);
-uint32_t part_callback (DB *, DBT *);
+int b_curalloc(int, char *[]);
+int b_curwalk(int, char *[]);
+int b_del(int, char *[]);
+int b_get(int, char *[]);
+int b_inmem(int, char *[]);
+int b_latch(int, char *[]);
+int b_load(int, char *[]);
+int b_open(int, char *[]);
+int b_put(int, char *[]);
+int b_recover(int, char *[]);
+int b_txn(int, char *[]);
+int b_txn_write(int, char *[]);
+int b_uname(void);
+void b_util_abort(void);
+int b_util_dir_setup(void);
+int b_util_dir_teardown(void);
+int b_util_have_hash(void);
+int b_util_have_heap(void);
+int b_util_have_queue(void);
+int b_util_unlink(char *);
+int b_workload(int, char *[]);
+uint32_t part_callback(DB *, DBT *);
 
 #endif /* !_BENCH_H_ */

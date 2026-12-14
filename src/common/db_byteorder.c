@@ -19,16 +19,15 @@
  *
  * PUBLIC: int __db_isbigendian (void);
  */
-int
-__db_isbigendian()
+int __db_isbigendian()
 {
-	union {					/* From Harbison & Steele.  */
-		long l;
-		char c[sizeof(long)];
-	} u;
+    union { /* From Harbison & Steele.  */
+        long l;
+        char c[sizeof(long)];
+    } u;
 
-	u.l = 1;
-	return (u.c[sizeof(long) - 1] == 1);
+    u.l = 1;
+    return (u.c[sizeof(long) - 1] == 1);
 }
 
 /*
@@ -38,26 +37,25 @@ __db_isbigendian()
  *
  * PUBLIC: int __db_byteorder (ENV *, int);
  */
-int
-__db_byteorder(env, lorder)
-	ENV *env;
-	int lorder;
+int __db_byteorder(env, lorder)
+ENV *env;
+int lorder;
 {
-	switch (lorder) {
-	case 0:
-		break;
-	case 1234:
-		if (!F_ISSET(env, ENV_LITTLEENDIAN))
-			return (DB_SWAPBYTES);
-		break;
-	case 4321:
-		if (F_ISSET(env, ENV_LITTLEENDIAN))
-			return (DB_SWAPBYTES);
-		break;
-	default:
-		__db_errx(env, DB_STR("0041",
-	    "unsupported byte order, only big and little-endian supported"));
-		return (EINVAL);
-	}
-	return (0);
+    switch (lorder) {
+    case 0:
+        break;
+    case 1234:
+        if (!F_ISSET(env, ENV_LITTLEENDIAN))
+            return (DB_SWAPBYTES);
+        break;
+    case 4321:
+        if (F_ISSET(env, ENV_LITTLEENDIAN))
+            return (DB_SWAPBYTES);
+        break;
+    default:
+        __db_errx(env,
+                  DB_STR("0041", "unsupported byte order, only big and little-endian supported"));
+        return (EINVAL);
+    }
+    return (0);
 }

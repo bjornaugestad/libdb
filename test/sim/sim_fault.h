@@ -39,7 +39,7 @@ extern "C" {
 
 /* Seeded fault toggle: 1 with probability pct_per_1000/1000 from the
  * FAULT stream; 0 when sim inactive.  Same seed => same fault schedule. */
-int      __db_sim_fault (unsigned);
+int __db_sim_fault(unsigned);
 
 /*
  * Fault-activation coverage counters (FoundationDB-style).  Each fault
@@ -48,51 +48,51 @@ int      __db_sim_fault (unsigned);
  * -- a class that never fires is a coverage gap.  Reset at activate.
  */
 enum db_sim_fault_class {
-	DB_SIM_FC_TORN     = 0,   /* torn write (short prefix persisted) */
-	DB_SIM_FC_ENOSPC   = 1,   /* whole write failed ENOSPC */
-	DB_SIM_FC_CORRUPT  = 2,   /* corrupt read (bit flip) */
-	DB_SIM_FC_STALE    = 3,   /* stale read (prior version returned) */
-	DB_SIM_FC_LATENCY  = 4,   /* per-I/O latency sleep taken */
-	DB_SIM_FC_SHORTEIO = 5,   /* short-transfer / EIO toggle fired */
-	DB_SIM_FC_CLOCK    = 6,   /* clock skew / time-jump applied */
-	DB_SIM_FC_NCLASSES
+    DB_SIM_FC_TORN = 0,     /* torn write (short prefix persisted) */
+    DB_SIM_FC_ENOSPC = 1,   /* whole write failed ENOSPC */
+    DB_SIM_FC_CORRUPT = 2,  /* corrupt read (bit flip) */
+    DB_SIM_FC_STALE = 3,    /* stale read (prior version returned) */
+    DB_SIM_FC_LATENCY = 4,  /* per-I/O latency sleep taken */
+    DB_SIM_FC_SHORTEIO = 5, /* short-transfer / EIO toggle fired */
+    DB_SIM_FC_CLOCK = 6,    /* clock skew / time-jump applied */
+    DB_SIM_FC_NCLASSES
 };
-unsigned long __db_sim_fault_count (int);
-void          __db_sim_fault_count_reset (void);
-const char   *__db_sim_fault_class_name (int);
+unsigned long __db_sim_fault_count(int);
+void __db_sim_fault_count_reset(void);
+const char *__db_sim_fault_class_name(int);
 
 /* Buggify: once-per-run cached coin per named site (BUGGIFY stream). */
-void     __db_sim_buggify_enable (unsigned);
-void     __db_sim_buggify_disable (void);
-int      __db_sim_buggify (const char *);
+void __db_sim_buggify_enable(unsigned);
+void __db_sim_buggify_disable(void);
+int __db_sim_buggify(const char *);
 
 /* Simulated I/O faults: seeded latency + short-transfer/EIO toggle. */
-void     __db_sim_io_faults_enable (int64_t, int64_t, unsigned);
-void     __db_sim_io_faults_disable (void);
-int      __db_sim_io_faults_active (void);
-int64_t  __db_sim_io_latency (void);
-void     __db_sim_io_sleep_latency (void);
-int      __db_sim_io_should_fault (void);
+void __db_sim_io_faults_enable(int64_t, int64_t, unsigned);
+void __db_sim_io_faults_disable(void);
+int __db_sim_io_faults_active(void);
+int64_t __db_sim_io_latency(void);
+void __db_sim_io_sleep_latency(void);
+int __db_sim_io_should_fault(void);
 
 /* Stale-read model: a seeded read returns a prior (superseded) version of
  * the block -- well-formed but out of date, to catch a missing LSN check. */
-void     __db_sim_io_stale_enable (unsigned);
-int      __db_sim_io_stale_armed (void);
-void     __db_sim_io_stale_record (uint64_t, uint64_t, const void *, int);
-int      __db_sim_io_stale_read (uint64_t, uint64_t, void *, int);
+void __db_sim_io_stale_enable(unsigned);
+int __db_sim_io_stale_armed(void);
+void __db_sim_io_stale_record(uint64_t, uint64_t, const void *, int);
+int __db_sim_io_stale_read(uint64_t, uint64_t, void *, int);
 
 /* Disk-full (ENOSPC): a seeded coin fails a whole write, nothing
  * persists. */
-void     __db_sim_io_enospc_enable (unsigned);
-int      __db_sim_io_enospc (void);
+void __db_sim_io_enospc_enable(unsigned);
+int __db_sim_io_enospc(void);
 
 /* Torn write (persist a seeded prefix, report full) + corrupt read
  * (bit-flip one returned byte).  Both leave latent bad data a checksum
  * must catch. */
-void     __db_sim_io_corrupt_enable (unsigned);
-void     __db_sim_io_corrupt_disable (void);
-int      __db_sim_io_torn_prefix (int);
-int      __db_sim_io_flip_byte (int);
+void __db_sim_io_corrupt_enable(unsigned);
+void __db_sim_io_corrupt_disable(void);
+int __db_sim_io_torn_prefix(int);
+int __db_sim_io_flip_byte(int);
 
 /*
  * Write-back cache crash model (the ack-before-fsync durability
@@ -102,7 +102,7 @@ int      __db_sim_io_flip_byte (int);
  * loses everything past the last fsync.  A recovery test truncates the
  * file to __db_sim_io_durable_end(key).
  */
-void     __db_sim_wb_enable (int);
+void __db_sim_wb_enable(int);
 
 /*
  * __db_sim_wb_enable() modes:
@@ -117,13 +117,13 @@ void     __db_sim_wb_enable (int);
  *                           files from a crashed workload).
  */
 #define DB_SIM_WB_SEED_ONDISK 2
-int      __db_sim_wb_active (void);
-void     __db_sim_wb_wrote (uint64_t, uint64_t);
-void     __db_sim_wb_note_name (uint64_t, const char *);
-void     __db_sim_wb_synced (uint64_t);
-uint64_t __db_sim_wb_written_end (uint64_t);
-uint64_t __db_sim_io_durable_end (uint64_t);
-int      __db_sim_wb_crash (void);
+int __db_sim_wb_active(void);
+void __db_sim_wb_wrote(uint64_t, uint64_t);
+void __db_sim_wb_note_name(uint64_t, const char *);
+void __db_sim_wb_synced(uint64_t);
+uint64_t __db_sim_wb_written_end(uint64_t);
+uint64_t __db_sim_io_durable_end(uint64_t);
+int __db_sim_wb_crash(void);
 
 /*
  * Crash-DURING-recovery model.  Recovery (__db_apprec, run inside
@@ -142,9 +142,9 @@ int      __db_sim_wb_crash (void);
  * The tick counter is reset by arm(); a recovery that finishes without
  * hitting the target leaves ticks() == the full-recovery I/O count.
  */
-void     __db_sim_reccrash_enable (unsigned long);
-unsigned long __db_sim_reccrash_ticks (void);
-void     __db_sim_reccrash_tick (void);
+void __db_sim_reccrash_enable(unsigned long);
+unsigned long __db_sim_reccrash_ticks(void);
+void __db_sim_reccrash_tick(void);
 
 /*
  * Buggify branch macro for planting a legal-but-pessimal path in real
@@ -152,7 +152,7 @@ void     __db_sim_reccrash_tick (void);
  * A single relaxed load + short-scan in an --enable-dst build; compiles
  * to constant 0 when HAVE_DST is off (see db_int.h stub).
  */
-#define DB_SIM_BUGGIFY(name)  __db_sim_buggify(name)
+#define DB_SIM_BUGGIFY(name) __db_sim_buggify(name)
 
 #if defined(__cplusplus)
 }

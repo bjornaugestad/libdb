@@ -45,25 +45,23 @@
  * PUBLIC: int strcasecmp (const char *, const char *);
  * PUBLIC: #endif
  */
-int
-strcasecmp(s1, s2)
-	const char *s1, *s2;
+int strcasecmp(s1, s2) const char *s1, *s2;
 {
-	u_char s1ch, s2ch;
+    u_char s1ch, s2ch;
 
-	for (;;) {
-		s1ch = *s1++;
-		s2ch = *s2++;
-		if (s1ch >= 'A' && s1ch <= 'Z')		/* tolower() */
-			s1ch += 32;
-		if (s2ch >= 'A' && s2ch <= 'Z')		/* tolower() */
-			s2ch += 32;
-		if (s1ch != s2ch)
-			return (s1ch - s2ch);
-		if (s1ch == '\0')
-			return (0);
-	}
-	/* NOTREACHED */
+    for (;;) {
+        s1ch = *s1++;
+        s2ch = *s2++;
+        if (s1ch >= 'A' && s1ch <= 'Z') /* tolower() */
+            s1ch += 32;
+        if (s2ch >= 'A' && s2ch <= 'Z') /* tolower() */
+            s2ch += 32;
+        if (s1ch != s2ch)
+            return (s1ch - s2ch);
+        if (s1ch == '\0')
+            return (0);
+    }
+    /* NOTREACHED */
 }
 
 /*
@@ -74,24 +72,22 @@ strcasecmp(s1, s2)
  * PUBLIC: int strncasecmp (const char *, const char *, size_t);
  * PUBLIC: #endif
  */
-int
-strncasecmp(s1, s2, n)
-	const char *s1, *s2;
-	register size_t n;
+int strncasecmp(s1, s2, n) const char *s1, *s2;
+register size_t n;
 {
-	u_char s1ch, s2ch;
+    u_char s1ch, s2ch;
 
-	for (; n != 0; --n) {
-		s1ch = *s1++;
-		s2ch = *s2++;
-		if (s1ch >= 'A' && s1ch <= 'Z')		/* tolower() */
-			s1ch += 32;
-		if (s2ch >= 'A' && s2ch <= 'Z')		/* tolower() */
-			s2ch += 32;
-		if (s1ch != s2ch)
-			return (s1ch - s2ch);
-		if (s1ch == '\0')
-			return (0);
-	}
-	return (0);
+    for (; n != 0; --n) {
+        s1ch = *s1++;
+        s2ch = *s2++;
+        if (s1ch >= 'A' && s1ch <= 'Z') /* tolower() */
+            s1ch += 32;
+        if (s2ch >= 'A' && s2ch <= 'Z') /* tolower() */
+            s2ch += 32;
+        if (s1ch != s2ch)
+            return (s1ch - s2ch);
+        if (s1ch == '\0')
+            return (0);
+    }
+    return (0);
 }

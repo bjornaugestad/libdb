@@ -9,12 +9,11 @@
 
 #include "htimestampxa.h"
 
-void
-GetTime(HTimestampData *ts)
+void GetTime(HTimestampData *ts)
 {
-	struct timeval timeNow;
+    struct timeval timeNow;
 
-	(void)gettimeofday(&timeNow, 0);
-	ts->Sec = timeNow.tv_sec;
-	ts->Usec = timeNow.tv_usec;
+    (void)gettimeofday(&timeNow, 0);
+    ts->Sec = timeNow.tv_sec;
+    ts->Usec = timeNow.tv_usec;
 }

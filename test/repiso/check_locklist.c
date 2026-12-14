@@ -48,65 +48,62 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define	MAXLINE		4096
-#define	MAXPAGES	256
-#define	MAXTXN		4096
-#define	FIDLEN		64
+#define MAXLINE 4096
+#define MAXPAGES 256
+#define MAXTXN 4096
+#define FIDLEN 64
 
 typedef struct {
-	char		fid[FIDLEN];	/* fileid as printed */
-	unsigned long	pgno;
+    char fid[FIDLEN]; /* fileid as printed */
+    unsigned long pgno;
 } pageref;
 
 typedef struct {
-	char	txnid[32];
-	pageref	modified[MAXPAGES];
-	int	nmodified;
-	pageref	locked[MAXPAGES];
-	int	nlocked;
-	int	committed;
+    char txnid[32];
+    pageref modified[MAXPAGES];
+    int nmodified;
+    pageref locked[MAXPAGES];
+    int nlocked;
+    int committed;
 } txninfo;
 
-static txninfo	txns[MAXTXN];
-static int	ntxns;
-static int	verbose;
+static txninfo txns[MAXTXN];
+static int ntxns;
+static int verbose;
 
 /* Fileid printed in the page records is a small integer ("fileid: 0"). */
-static txninfo *
-txn_find(const char *id)
+static txninfo *txn_find(const char *id)
 {
-	int i;
+    int i;
 
-	for (i = 0; i < ntxns; i++)
-		if (strcmp(txns[i].txnid, id) == 0)
-			return (&txns[i]);
-	if (ntxns == MAXTXN)
-		return (NULL);
-	(void)snprintf(txns[ntxns].txnid, sizeof(txns[ntxns].txnid), "%s", id);
-	return (&txns[ntxns++]);
+    for (i = 0; i < ntxns; i++)
+        if (strcmp(txns[i].txnid, id) == 0)
+            return (&txns[i]);
+    if (ntxns == MAXTXN)
+        return (NULL);
+    (void)snprintf(txns[ntxns].txnid, sizeof(txns[ntxns].txnid), "%s", id);
+    return (&txns[ntxns++]);
 }
 
-static void
-add_page(pageref *set, int *n, const char *fid, unsigned long pgno)
+static void add_page(pageref *set, int *n, const char *fid, unsigned long pgno)
 {
-	int i;
+    int i;
 
-	for (i = 0; i < *n; i++)
-		if (set[i].pgno == pgno && strcmp(set[i].fid, fid) == 0)
-			return;
-	if (*n == MAXPAGES)
-		return;
-	(void)snprintf(set[*n].fid, FIDLEN, "%s", fid);
-	set[*n].pgno = pgno;
-	(*n)++;
+    for (i = 0; i < *n; i++)
+        if (set[i].pgno == pgno && strcmp(set[i].fid, fid) == 0)
+            return;
+    if (*n == MAXPAGES)
+        return;
+    (void)snprintf(set[*n].fid, FIDLEN, "%s", fid);
+    set[*n].pgno = pgno;
+    (*n)++;
 }
 
-static int
-has_page(const pageref *set, int n, unsigned long pgno)
+static int has_page(const pageref *set, int n, unsigned long pgno)
 {
-	int i;
+    int i;
 
-	/*
+    /*
 	 * Compare on pgno only.  The page records print `fileid: N' (the
 	 * dbreg id) while the lock list prints the 5-byte raw fileid, so the
 	 * two never spell the same file the same way.  The harness replicates
@@ -117,10 +114,10 @@ has_page(const pageref *set, int n, unsigned long pgno)
 	 * ponytail: pgno-only match, because the harness has one interesting
 	 * file.  Join through dbreg if this ever checks a multi-file txn.
 	 */
-	for (i = 0; i < n; i++)
-		if (set[i].pgno == pgno)
-			return (1);
-	return (0);
+    for (i = 0; i < n; i++)
+        if (set[i].pgno == pgno)
+            return (1);
+    return (0);
 }
 
 /*
@@ -128,33 +125,31 @@ has_page(const pageref *set, int n, unsigned long pgno)
  *	[1][52873]__bam_repl: rec: 58 txnp 80000046 prevlsn [0][0]
  * Returns the record name and txn id.
  */
-static int
-parse_header(const char *line, char *name, size_t namelen, char *txnid,
-    size_t txnlen)
+static int parse_header(const char *line, char *name, size_t namelen, char *txnid, size_t txnlen)
 {
-	const char *p, *q;
-	size_t n;
+    const char *p, *q;
+    size_t n;
 
-	if (line[0] != '[')
-		return (0);
-	if ((p = strstr(line, "]__")) == NULL)
-		return (0);
-	p += 1;					/* at "__name" */
-	if ((q = strchr(p, ':')) == NULL)
-		return (0);
-	n = (size_t)(q - p);
-	if (n >= namelen)
-		return (0);
-	memcpy(name, p, n);
-	name[n] = '\0';
+    if (line[0] != '[')
+        return (0);
+    if ((p = strstr(line, "]__")) == NULL)
+        return (0);
+    p += 1; /* at "__name" */
+    if ((q = strchr(p, ':')) == NULL)
+        return (0);
+    n = (size_t)(q - p);
+    if (n >= namelen)
+        return (0);
+    memcpy(name, p, n);
+    name[n] = '\0';
 
-	if ((p = strstr(line, "txnp ")) == NULL)
-		return (0);
-	p += 5;
-	for (n = 0; n < txnlen - 1 && isxdigit((unsigned char)p[n]); n++)
-		txnid[n] = p[n];
-	txnid[n] = '\0';
-	return (n > 0);
+    if ((p = strstr(line, "txnp ")) == NULL)
+        return (0);
+    p += 5;
+    for (n = 0; n < txnlen - 1 && isxdigit((unsigned char)p[n]); n++)
+        txnid[n] = p[n];
+    txnid[n] = '\0';
+    return (n > 0);
 }
 
 /*
@@ -163,34 +158,32 @@ parse_header(const char *line, char *name, size_t namelen, char *txnid,
  * i.e. a parenthesised 5-byte fileid then one or more page numbers.  Any line
  * inside a __txn_regop record that starts with '(' after the tab is one.
  */
-static void
-parse_locklist_line(const char *line, txninfo *t)
+static void parse_locklist_line(const char *line, txninfo *t)
 {
-	char fid[FIDLEN];
-	const char *p, *q;
-	size_t n;
+    char fid[FIDLEN];
+    const char *p, *q;
+    size_t n;
 
-	p = line;
-	while (*p == '\t' || *p == ' ')
-		p++;
-	if (*p != '(')
-		return;
-	if ((q = strchr(p, ')')) == NULL)
-		return;
-	n = (size_t)(q - p + 1);
-	if (n >= FIDLEN)
-		n = FIDLEN - 1;
-	memcpy(fid, p, n);
-	fid[n] = '\0';
+    p = line;
+    while (*p == '\t' || *p == ' ')
+        p++;
+    if (*p != '(')
+        return;
+    if ((q = strchr(p, ')')) == NULL)
+        return;
+    n = (size_t)(q - p + 1);
+    if (n >= FIDLEN)
+        n = FIDLEN - 1;
+    memcpy(fid, p, n);
+    fid[n] = '\0';
 
-	for (p = q + 1; *p != '\0'; ) {
-		while (*p == ' ' || *p == '\t')
-			p++;
-		if (!isdigit((unsigned char)*p))
-			break;
-		add_page(t->locked, &t->nlocked, fid, strtoul(p, (char **)&p,
-		    10));
-	}
+    for (p = q + 1; *p != '\0';) {
+        while (*p == ' ' || *p == '\t')
+            p++;
+        if (!isdigit((unsigned char)*p))
+            break;
+        add_page(t->locked, &t->nlocked, fid, strtoul(p, (char **)&p, 10));
+    }
 }
 
 /*
@@ -203,36 +196,29 @@ parse_locklist_line(const char *line, txninfo *t)
  * deliberate: a false PASS here is caught by the two-process driver, a false
  * FAIL would be unfalsifiable noise.
  */
-static int
-is_page_modify(const char *name)
+static int is_page_modify(const char *name)
 {
-	static const char *const mods[] = {
-		"__bam_split", "__bam_rsplit", "__bam_adj", "__bam_cadjust",
-		"__bam_cdel", "__bam_repl", "__bam_root", "__bam_curadj",
-		"__bam_rcuradj", "__bam_relink", "__bam_merge",
-		"__bam_merge_44", "__bam_pgno",
-		"__db_addrem", "__db_addrem_42", "__db_big", "__db_big_42",
-		"__db_ovref", "__db_relink", "__db_relink_42",
-		"__db_debug", "__db_noop", "__db_pg_alloc", "__db_pg_free",
-		"__db_cksum", "__db_pg_freedata", "__db_pg_init",
-		"__db_pg_sort_44", "__db_pg_trunc", "__db_realloc",
-		"__db_pg_prepare", "__db_pg_new",
-		"__ham_insdel", "__ham_newpage", "__ham_splitdata",
-		"__ham_replace", "__ham_copypage", "__ham_metagroup",
-		"__ham_groupalloc", "__ham_curadj", "__ham_chgpg",
-		"__heap_addrem", "__heap_pg_alloc", "__heap_trunc_meta",
-		"__heap_trunc_page",
-		"__qam_inc", "__qam_incfirst", "__qam_mvptr", "__qam_del",
-		"__qam_add", "__qam_delext",
-		NULL
-	};
-	int i;
+    static const char *const mods[] = {
+        "__bam_split",       "__bam_rsplit",     "__bam_adj",        "__bam_cadjust",
+        "__bam_cdel",        "__bam_repl",       "__bam_root",       "__bam_curadj",
+        "__bam_rcuradj",     "__bam_relink",     "__bam_merge",      "__bam_merge_44",
+        "__bam_pgno",        "__db_addrem",      "__db_addrem_42",   "__db_big",
+        "__db_big_42",       "__db_ovref",       "__db_relink",      "__db_relink_42",
+        "__db_debug",        "__db_noop",        "__db_pg_alloc",    "__db_pg_free",
+        "__db_cksum",        "__db_pg_freedata", "__db_pg_init",     "__db_pg_sort_44",
+        "__db_pg_trunc",     "__db_realloc",     "__db_pg_prepare",  "__db_pg_new",
+        "__ham_insdel",      "__ham_newpage",    "__ham_splitdata",  "__ham_replace",
+        "__ham_copypage",    "__ham_metagroup",  "__ham_groupalloc", "__ham_curadj",
+        "__ham_chgpg",       "__heap_addrem",    "__heap_pg_alloc",  "__heap_trunc_meta",
+        "__heap_trunc_page", "__qam_inc",        "__qam_incfirst",   "__qam_mvptr",
+        "__qam_del",         "__qam_add",        "__qam_delext",     NULL};
+    int i;
 
-	/* __db_debug and __db_noop carry no pgno; harmless either way. */
-	for (i = 0; mods[i] != NULL; i++)
-		if (strcmp(name, mods[i]) == 0)
-			return (1);
-	return (0);
+    /* __db_debug and __db_noop carry no pgno; harmless either way. */
+    for (i = 0; mods[i] != NULL; i++)
+        if (strcmp(name, mods[i]) == 0)
+            return (1);
+    return (0);
 }
 
 /*
@@ -250,10 +236,8 @@ is_page_modify(const char *name)
  * behavioural check in the same run, an invented one would be unfalsifiable
  * noise that gets the tier disabled.
  */
-static const char *const pgfields[] = {
-	"pgno", "left", "right", "ppgno", "npgno", "meta_pgno",
-	"new_pgno", "root_pgno", "pgno_ovfl", NULL
-};
+static const char *const pgfields[] = {"pgno",      "left",     "right",     "ppgno",     "npgno",
+                                       "meta_pgno", "new_pgno", "root_pgno", "pgno_ovfl", NULL};
 
 /*
  * parse_pgfield --
@@ -262,177 +246,172 @@ static const char *const pgfields[] = {
  *	whitespace.  The strictness is what rejects the multi-field page-dump
  *	lines.  Returns 1 and sets *pgnop on a match.
  */
-static int
-parse_pgfield(const char *line, unsigned long *pgnop)
+static int parse_pgfield(const char *line, unsigned long *pgnop)
 {
-	const char *p, *q;
-	char *end;
-	size_t n;
-	int i;
+    const char *p, *q;
+    char *end;
+    size_t n;
+    int i;
 
-	p = line;
-	while (*p == '\t' || *p == ' ')
-		p++;
-	if ((q = strchr(p, ':')) == NULL)
-		return (0);
-	n = (size_t)(q - p);
-	for (i = 0; pgfields[i] != NULL; i++)
-		if (strlen(pgfields[i]) == n &&
-		    memcmp(p, pgfields[i], n) == 0)
-			break;
-	if (pgfields[i] == NULL)
-		return (0);
+    p = line;
+    while (*p == '\t' || *p == ' ')
+        p++;
+    if ((q = strchr(p, ':')) == NULL)
+        return (0);
+    n = (size_t)(q - p);
+    for (i = 0; pgfields[i] != NULL; i++)
+        if (strlen(pgfields[i]) == n && memcmp(p, pgfields[i], n) == 0)
+            break;
+    if (pgfields[i] == NULL)
+        return (0);
 
-	p = q + 1;
-	while (*p == ' ' || *p == '\t')
-		p++;
-	if (!isdigit((unsigned char)*p))
-		return (0);
-	*pgnop = strtoul(p, &end, 10);
-	/* Anything but trailing whitespace means this was a page dump. */
-	for (p = end; *p != '\0'; p++)
-		if (*p != ' ' && *p != '\t' && *p != '\n' && *p != '\r')
-			return (0);
-	return (1);
+    p = q + 1;
+    while (*p == ' ' || *p == '\t')
+        p++;
+    if (!isdigit((unsigned char)*p))
+        return (0);
+    *pgnop = strtoul(p, &end, 10);
+    /* Anything but trailing whitespace means this was a page dump. */
+    for (p = end; *p != '\0'; p++)
+        if (*p != ' ' && *p != '\t' && *p != '\n' && *p != '\r')
+            return (0);
+    return (1);
 }
 
-static void
-print_pageset(const pageref *set, int n)
+static void print_pageset(const pageref *set, int n)
 {
-	int i;
+    int i;
 
-	printf("{");
-	for (i = 0; i < n; i++)
-		printf("%s%lu", i ? "," : "", set[i].pgno);
-	printf("}");
+    printf("{");
+    for (i = 0; i < n; i++)
+        printf("%s%lu", i ? "," : "", set[i].pgno);
+    printf("}");
 }
 
-int
-main(int argc, char **argv)
+int main(int argc, char **argv)
 {
-	char cur_fid[FIDLEN], cur_name[128], cur_txn[32], line[MAXLINE];
-	txninfo *t;
-	unsigned long pgno;
-	int i, in_locklist, j, omissions, reported, ntx_checked;
+    char cur_fid[FIDLEN], cur_name[128], cur_txn[32], line[MAXLINE];
+    txninfo *t;
+    unsigned long pgno;
+    int i, in_locklist, j, omissions, reported, ntx_checked;
 
-	for (i = 1; i < argc; i++) {
-		if (strcmp(argv[i], "--verbose") == 0 ||
-		    strcmp(argv[i], "-v") == 0)
-			verbose = 1;
-		else {
-			fprintf(stderr, "usage: db_printlog -h DIR | %s "
-			    "[--verbose]\n", argv[0]);
-			return (2);
-		}
-	}
+    for (i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "--verbose") == 0 || strcmp(argv[i], "-v") == 0)
+            verbose = 1;
+        else {
+            fprintf(stderr,
+                    "usage: db_printlog -h DIR | %s "
+                    "[--verbose]\n",
+                    argv[0]);
+            return (2);
+        }
+    }
 
-	t = NULL;
-	in_locklist = 0;
-	cur_name[0] = cur_txn[0] = cur_fid[0] = '\0';
+    t = NULL;
+    in_locklist = 0;
+    cur_name[0] = cur_txn[0] = cur_fid[0] = '\0';
 
-	while (fgets(line, sizeof(line), stdin) != NULL) {
-		if (parse_header(line, cur_name, sizeof(cur_name), cur_txn,
-		    sizeof(cur_txn))) {
-			t = txn_find(cur_txn);
-			in_locklist = 0;
-			cur_fid[0] = '\0';
-			if (t != NULL && strcmp(cur_name, "__txn_regop") == 0) {
-				t->committed = 1;
-				in_locklist = 1;
-			}
-			continue;
-		}
-		if (t == NULL)
-			continue;
+    while (fgets(line, sizeof(line), stdin) != NULL) {
+        if (parse_header(line, cur_name, sizeof(cur_name), cur_txn, sizeof(cur_txn))) {
+            t = txn_find(cur_txn);
+            in_locklist = 0;
+            cur_fid[0] = '\0';
+            if (t != NULL && strcmp(cur_name, "__txn_regop") == 0) {
+                t->committed = 1;
+                in_locklist = 1;
+            }
+            continue;
+        }
+        if (t == NULL)
+            continue;
 
-		if (in_locklist) {
-			parse_locklist_line(line, t);
-			continue;
-		}
-		if (!is_page_modify(cur_name))
-			continue;
+        if (in_locklist) {
+            parse_locklist_line(line, t);
+            continue;
+        }
+        if (!is_page_modify(cur_name))
+            continue;
 
-		/*
+        /*
 		 * `fileid: N' then `pgno: N'.  Several records carry more than
 		 * one pgno (split, relink); take every one.
 		 */
-		if (strstr(line, "fileid:") != NULL) {
-			(void)snprintf(cur_fid, sizeof(cur_fid), "%s",
-			    strstr(line, "fileid:") + 8);
-			for (i = 0; cur_fid[i] != '\0'; i++)
-				if (cur_fid[i] == '\n')
-					cur_fid[i] = '\0';
-			continue;
-		}
-		if (parse_pgfield(line, &pgno))
-			add_page(t->modified, &t->nmodified,
-			    cur_fid[0] != '\0' ? cur_fid : "?", pgno);
-	}
+        if (strstr(line, "fileid:") != NULL) {
+            (void)snprintf(cur_fid, sizeof(cur_fid), "%s", strstr(line, "fileid:") + 8);
+            for (i = 0; cur_fid[i] != '\0'; i++)
+                if (cur_fid[i] == '\n')
+                    cur_fid[i] = '\0';
+            continue;
+        }
+        if (parse_pgfield(line, &pgno))
+            add_page(t->modified, &t->nmodified, cur_fid[0] != '\0' ? cur_fid : "?", pgno);
+    }
 
-	omissions = ntx_checked = reported = 0;
-	for (i = 0; i < ntxns; i++) {
-		t = &txns[i];
-		/*
+    omissions = ntx_checked = reported = 0;
+    for (i = 0; i < ntxns; i++) {
+        t = &txns[i];
+        /*
 		 * Only a committed transaction that both modified pages AND
 		 * shipped a lock list is evidence.  A commit with an EMPTY
 		 * list is skipped: an empty list is what a non-master or a
 		 * read-only commit produces, and the harness's own trigger
 		 * always ships a non-empty one.
 		 */
-		if (!t->committed || t->nmodified == 0 || t->nlocked == 0)
-			continue;
-		ntx_checked++;
-		for (j = 0; j < t->nmodified; j++) {
-			if (has_page(t->locked, t->nlocked,
-			    t->modified[j].pgno))
-				continue;
-			omissions++;
-			/*
+        if (!t->committed || t->nmodified == 0 || t->nlocked == 0)
+            continue;
+        ntx_checked++;
+        for (j = 0; j < t->nmodified; j++) {
+            if (has_page(t->locked, t->nlocked, t->modified[j].pgno))
+                continue;
+            omissions++;
+            /*
 			 * Name BOTH sides.  A future regression should be
 			 * self-diagnosing from the log line alone: which txn,
 			 * which page was modified, and exactly what the lock
 			 * list did contain instead.
 			 */
-			if (reported++ < 20) {
-				printf("OMISSION txn %s modified pgno %lu "
-				    "(fileid %s) but its commit lock list "
-				    "contains only ", t->txnid,
-				    t->modified[j].pgno, t->modified[j].fid);
-				print_pageset(t->locked, t->nlocked);
-				printf(" -- apply would modify pgno %lu while "
-				    "holding no lock on it\n",
-				    t->modified[j].pgno);
-				printf("         (txn %s modified ", t->txnid);
-				print_pageset(t->modified, t->nmodified);
-				printf(", locked ");
-				print_pageset(t->locked, t->nlocked);
-				printf(")\n");
-			}
-		}
-		if (verbose) {
-			printf("txn %s modified ", t->txnid);
-			print_pageset(t->modified, t->nmodified);
-			printf(" locked ");
-			print_pageset(t->locked, t->nlocked);
-			printf("\n");
-		}
-	}
+            if (reported++ < 20) {
+                printf("OMISSION txn %s modified pgno %lu "
+                       "(fileid %s) but its commit lock list "
+                       "contains only ",
+                       t->txnid, t->modified[j].pgno, t->modified[j].fid);
+                print_pageset(t->locked, t->nlocked);
+                printf(" -- apply would modify pgno %lu while "
+                       "holding no lock on it\n",
+                       t->modified[j].pgno);
+                printf("         (txn %s modified ", t->txnid);
+                print_pageset(t->modified, t->nmodified);
+                printf(", locked ");
+                print_pageset(t->locked, t->nlocked);
+                printf(")\n");
+            }
+        }
+        if (verbose) {
+            printf("txn %s modified ", t->txnid);
+            print_pageset(t->modified, t->nmodified);
+            printf(" locked ");
+            print_pageset(t->locked, t->nlocked);
+            printf("\n");
+        }
+    }
 
-	printf("LOCKLIST: %d committed txn(s) with both modifications and a "
-	    "lock list; %d omission(s)\n", ntx_checked, omissions);
-	if (ntx_checked == 0) {
-		printf("LOCKLIST: RESULT verdict=NO_EVIDENCE -- the log "
-		    "contained no committed transaction that both modified a "
-		    "page and shipped a lock list, so nothing was checked\n");
-		return (2);
-	}
-	if (omissions != 0) {
-		printf("LOCKLIST: RESULT verdict=OMISSION_FOUND -- apply on a "
-		    "client would modify %d page(s) it holds no lock on "
-		    "(issue #140 client consequence)\n", omissions);
-		return (1);
-	}
-	printf("LOCKLIST: RESULT verdict=PASS -- every modified page appears "
-	    "in its transaction's commit lock list\n");
-	return (0);
+    printf("LOCKLIST: %d committed txn(s) with both modifications and a "
+           "lock list; %d omission(s)\n",
+           ntx_checked, omissions);
+    if (ntx_checked == 0) {
+        printf("LOCKLIST: RESULT verdict=NO_EVIDENCE -- the log "
+               "contained no committed transaction that both modified a "
+               "page and shipped a lock list, so nothing was checked\n");
+        return (2);
+    }
+    if (omissions != 0) {
+        printf("LOCKLIST: RESULT verdict=OMISSION_FOUND -- apply on a "
+               "client would modify %d page(s) it holds no lock on "
+               "(issue #140 client consequence)\n",
+               omissions);
+        return (1);
+    }
+    printf("LOCKLIST: RESULT verdict=PASS -- every modified page appears "
+           "in its transaction's commit lock list\n");
+    return (0);
 }

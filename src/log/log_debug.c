@@ -12,7 +12,7 @@
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 
-static int __log_printf_int (ENV *, DB_TXN *, const char *, va_list);
+static int __log_printf_int(ENV *, DB_TXN *, const char *, va_list);
 
 /*
  * __log_printf_capi --
@@ -26,24 +26,24 @@ int
 __log_printf_capi(DB_ENV *dbenv, DB_TXN *txnid, const char *fmt, ...)
 #else
 __log_printf_capi(dbenv, txnid, fmt, va_alist)
-	DB_ENV *dbenv;
-	DB_TXN *txnid;
-	const char *fmt;
-	va_dcl
+DB_ENV *dbenv;
+DB_TXN *txnid;
+const char *fmt;
+va_dcl
 #endif
 {
-	va_list ap;
-	int ret;
+    va_list ap;
+    int ret;
 
 #ifdef STDC_HEADERS
-	va_start(ap, fmt);
+    va_start(ap, fmt);
 #else
-	va_start(ap);
+    va_start(ap);
 #endif
-	ret = __log_printf_pp(dbenv, txnid, fmt, ap);
-	va_end(ap);
+    ret = __log_printf_pp(dbenv, txnid, fmt, ap);
+    va_end(ap);
 
-	return (ret);
+    return (ret);
 }
 
 /*
@@ -57,27 +57,25 @@ __log_printf_capi(dbenv, txnid, fmt, va_alist)
  * PUBLIC: int __log_printf_pp
  * PUBLIC:     (DB_ENV *, DB_TXN *, const char *, va_list);
  */
-int
-__log_printf_pp(dbenv, txnid, fmt, ap)
-	DB_ENV *dbenv;
-	DB_TXN *txnid;
-	const char *fmt;
-	va_list ap;
+int __log_printf_pp(dbenv, txnid, fmt, ap)
+DB_ENV *dbenv;
+DB_TXN *txnid;
+const char *fmt;
+va_list ap;
 {
-	DB_THREAD_INFO *ip;
-	ENV *env;
-	int ret;
+    DB_THREAD_INFO *ip;
+    ENV *env;
+    int ret;
 
-	env = dbenv->env;
+    env = dbenv->env;
 
-	ENV_REQUIRES_CONFIG(env,
-	    env->lg_handle, "DB_ENV->log_printf", DB_INIT_LOG);
+    ENV_REQUIRES_CONFIG(env, env->lg_handle, "DB_ENV->log_printf", DB_INIT_LOG);
 
-	ENV_ENTER(env, ip);
-	REPLICATION_WRAP(env, (__log_printf_int(env, txnid, fmt, ap)), 0, ret);
-	va_end(ap);
-	ENV_LEAVE(env, ip);
-	return (ret);
+    ENV_ENTER(env, ip);
+    REPLICATION_WRAP(env, (__log_printf_int(env, txnid, fmt, ap)), 0, ret);
+    va_end(ap);
+    ENV_LEAVE(env, ip);
+    return (ret);
 }
 
 /*
@@ -92,55 +90,52 @@ int
 __log_printf(ENV *env, DB_TXN *txnid, const char *fmt, ...)
 #else
 __log_printf(env, txnid, fmt, va_alist)
-	ENV *env;
-	DB_TXN *txnid;
-	const char *fmt;
-	va_dcl
+ENV *env;
+DB_TXN *txnid;
+const char *fmt;
+va_dcl
 #endif
 {
-	va_list ap;
-	int ret;
+    va_list ap;
+    int ret;
 
 #ifdef STDC_HEADERS
-	va_start(ap, fmt);
+    va_start(ap, fmt);
 #else
-	va_start(ap);
+    va_start(ap);
 #endif
-	ret = __log_printf_int(env, txnid, fmt, ap);
-	va_end(ap);
+    ret = __log_printf_int(env, txnid, fmt, ap);
+    va_end(ap);
 
-	return (ret);
+    return (ret);
 }
 
 /*
  * __log_printf_int --
  *	Write a printf-style format string into the DB log (internal).
  */
-static int
-__log_printf_int(env, txnid, fmt, ap)
-	ENV *env;
-	DB_TXN *txnid;
-	const char *fmt;
-	va_list ap;
+static int __log_printf_int(env, txnid, fmt, ap)
+ENV *env;
+DB_TXN *txnid;
+const char *fmt;
+va_list ap;
 {
-	DBT opdbt, msgdbt;
-	DB_LSN lsn;
-	char __logbuf[2048];	/* !!!: END OF THE STACK DON'T TRUST SPRINTF. */
+    DBT opdbt, msgdbt;
+    DB_LSN lsn;
+    char __logbuf[2048]; /* !!!: END OF THE STACK DON'T TRUST SPRINTF. */
 
-	if (!DBENV_LOGGING(env)) {
-		__db_errx(env, DB_STR("2510",
-		    "Logging not currently permitted"));
-		return (EAGAIN);
-	}
+    if (!DBENV_LOGGING(env)) {
+        __db_errx(env, DB_STR("2510", "Logging not currently permitted"));
+        return (EAGAIN);
+    }
 
-	memset(&opdbt, 0, sizeof(opdbt));
-	opdbt.data = "DIAGNOSTIC";
-	opdbt.size = sizeof("DIAGNOSTIC") - 1;
+    memset(&opdbt, 0, sizeof(opdbt));
+    opdbt.data = "DIAGNOSTIC";
+    opdbt.size = sizeof("DIAGNOSTIC") - 1;
 
-	memset(&msgdbt, 0, sizeof(msgdbt));
-	msgdbt.data = __logbuf;
-	msgdbt.size = (uint32_t)vsnprintf(__logbuf, sizeof(__logbuf), fmt, ap);
+    memset(&msgdbt, 0, sizeof(msgdbt));
+    msgdbt.data = __logbuf;
+    msgdbt.size = (uint32_t)vsnprintf(__logbuf, sizeof(__logbuf), fmt, ap);
 
-	return (__db_debug_log(
-	    env, txnid, &lsn, 0, &opdbt, -1, &msgdbt, NULL, 0));
+    return (__db_debug_log(env, txnid, &lsn, 0, &opdbt, -1, &msgdbt, NULL, 0));
 }

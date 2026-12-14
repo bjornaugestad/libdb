@@ -38,86 +38,88 @@
 #include "fuzz_util.h"
 #include "fuzz_driver.h"
 
-#define LOGNAME	"log.0000000001"
-#define DBNAME	"rec.db"
+#define LOGNAME "log.0000000001"
+#define DBNAME "rec.db"
 
-static void
-quiet_errcall(const DB_ENV *env, const char *pfx, const char *msg)
+static void quiet_errcall(const DB_ENV *env, const char *pfx, const char *msg)
 {
-	(void)env; (void)pfx; (void)msg;
+    (void)env;
+    (void)pfx;
+    (void)msg;
 }
 
 /* Populate a valid txn env with a little committed work, then close it,
  * so a real log file exists to be mutated.  Returns 0 on success. */
-static int
-seed_env(const char *dir)
+static int seed_env(const char *dir)
 {
-	DB_ENV *env = NULL;
-	DB *db = NULL;
-	DBT key, val;
-	int ret;
+    DB_ENV *env = NULL;
+    DB *db = NULL;
+    DBT key, val;
+    int ret;
 
-	if ((ret = db_env_create(&env, 0)) != 0)
-		return (ret);
-	env->set_errcall(env, quiet_errcall);
-	if ((ret = env->open(env, dir, DB_CREATE | DB_INIT_LOCK |
-	    DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN | DB_PRIVATE, 0600))
-	    != 0) {
-		(void)env->close(env, 0);
-		return (ret);
-	}
-	if ((ret = db_create(&db, env, 0)) == 0 &&
-	    db->open(db, NULL, DBNAME, NULL, DB_BTREE,
-	    DB_CREATE | DB_AUTO_COMMIT, 0600) == 0) {
-		memset(&key, 0, sizeof(key));
-		memset(&val, 0, sizeof(val));
-		key.data = (void *)"k"; key.size = 1;
-		val.data = (void *)"v"; val.size = 1;
-		(void)db->put(db, NULL, &key, &val, 0);
-		(void)db->close(db, 0);
-	} else if (db != NULL)
-		(void)db->close(db, 0);
-	(void)env->close(env, 0);
-	return (0);
+    if ((ret = db_env_create(&env, 0)) != 0)
+        return (ret);
+    env->set_errcall(env, quiet_errcall);
+    if ((ret = env->open(env, dir,
+                         DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN |
+                             DB_PRIVATE,
+                         0600)) != 0) {
+        (void)env->close(env, 0);
+        return (ret);
+    }
+    if ((ret = db_create(&db, env, 0)) == 0 &&
+        db->open(db, NULL, DBNAME, NULL, DB_BTREE, DB_CREATE | DB_AUTO_COMMIT, 0600) == 0) {
+        memset(&key, 0, sizeof(key));
+        memset(&val, 0, sizeof(val));
+        key.data = (void *)"k";
+        key.size = 1;
+        val.data = (void *)"v";
+        val.size = 1;
+        (void)db->put(db, NULL, &key, &val, 0);
+        (void)db->close(db, 0);
+    } else if (db != NULL)
+        (void)db->close(db, 0);
+    (void)env->close(env, 0);
+    return (0);
 }
 
-int
-LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
+int LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
 {
-	char dir[256];
-	DB_ENV *env = NULL;
+    char dir[256];
+    DB_ENV *env = NULL;
 
-	if (size > (1u << 20))
-		size = (1u << 20);
+    if (size > (1u << 20))
+        size = (1u << 20);
 
-	if (fuzz_scratch_make(dir, sizeof(dir)) != 0)
-		return (0);
+    if (fuzz_scratch_make(dir, sizeof(dir)) != 0)
+        return (0);
 
-	/*
+    /*
 	 * PRIVATE env avoids leaving a shared region behind; recovery on a
 	 * PRIVATE env still exercises __db_apprec / the log cursor.  If we
 	 * cannot even seed a valid env (e.g. no space), just bail cleanly.
 	 */
-	if (seed_env(dir) != 0) {
-		fuzz_scratch_rm(dir);
-		return (0);
-	}
+    if (seed_env(dir) != 0) {
+        fuzz_scratch_rm(dir);
+        return (0);
+    }
 
-	/* Overwrite the first log file with the fuzz bytes. */
-	if (fuzz_write_file(dir, LOGNAME, data, size) != 0) {
-		fuzz_scratch_rm(dir);
-		return (0);
-	}
+    /* Overwrite the first log file with the fuzz bytes. */
+    if (fuzz_write_file(dir, LOGNAME, data, size) != 0) {
+        fuzz_scratch_rm(dir);
+        return (0);
+    }
 
-	/* Now run recovery over the mutated log. */
-	if (db_env_create(&env, 0) == 0) {
-		env->set_errcall(env, quiet_errcall);
-		(void)env->open(env, dir, DB_CREATE | DB_INIT_LOCK |
-		    DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN | DB_RECOVER |
-		    DB_PRIVATE, 0600);
-		(void)env->close(env, 0);
-	}
+    /* Now run recovery over the mutated log. */
+    if (db_env_create(&env, 0) == 0) {
+        env->set_errcall(env, quiet_errcall);
+        (void)env->open(env, dir,
+                        DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN |
+                            DB_RECOVER | DB_PRIVATE,
+                        0600);
+        (void)env->close(env, 0);
+    }
 
-	fuzz_scratch_rm(dir);
-	return (0);
+    fuzz_scratch_rm(dir);
+    return (0);
 }

@@ -14,18 +14,17 @@
  * __os_getenv --
  *	Retrieve an environment variable.
  */
-int
-__os_getenv(env, name, bpp, buflen)
-	ENV *env;
-	const char *name;
-	char **bpp;
-	size_t buflen;
+int __os_getenv(env, name, bpp, buflen)
+ENV *env;
+const char *name;
+char **bpp;
+size_t buflen;
 {
-	_TCHAR *tname, tbuf[1024];
-	int ret;
-	char *p;
+    _TCHAR *tname, tbuf[1024];
+    int ret;
+    char *p;
 
-	/*
+    /*
 	 * If there's a value and the buffer is large enough:
 	 *	copy value into the pointer, return 0
 	 * If there's a value and the buffer is too short:
@@ -33,27 +32,27 @@ __os_getenv(env, name, bpp, buflen)
 	 * If there's no value:
 	 *	set pointer to NULL, return 0
 	 */
-	if ((p = getenv(name)) != NULL) {
-		if (strlen(p) < buflen) {
-			(void)strcpy(*bpp, p);
-			return (0);
-		}
-		goto small_buf;
-	}
+    if ((p = getenv(name)) != NULL) {
+        if (strlen(p) < buflen) {
+            (void)strcpy(*bpp, p);
+            return (0);
+        }
+        goto small_buf;
+    }
 
-	TO_TSTRING(env, name, tname, ret);
-	if (ret != 0)
-		return (ret);
-	/*
+    TO_TSTRING(env, name, tname, ret);
+    if (ret != 0)
+        return (ret);
+    /*
 	 * The declared size of the tbuf buffer limits the maximum environment
 	 * variable size in Berkeley DB on Windows.  If that's too small, or if
 	 * we need to get rid of large allocations on the BDB stack, we should
 	 * malloc the tbuf memory.
 	 */
-	ret = GetEnvironmentVariable(tname, tbuf, sizeof(tbuf));
-	FREE_STRING(env, tname);
+    ret = GetEnvironmentVariable(tname, tbuf, sizeof(tbuf));
+    FREE_STRING(env, tname);
 
-	/*
+    /*
 	 * If GetEnvironmentVariable succeeds, the return value is the number
 	 * of characters stored in the buffer pointed to by lpBuffer, not
 	 * including the terminating null character.  If the buffer is not
@@ -63,35 +62,34 @@ __os_getenv(env, name, bpp, buflen)
 	 * zero.  If the specified environment variable was not found in the
 	 * environment block, GetLastError returns ERROR_ENVVAR_NOT_FOUND.
 	 */
-	if (ret == 0) {
-		if ((ret = __os_get_syserr()) == ERROR_ENVVAR_NOT_FOUND) {
-			*bpp = NULL;
-			return (0);
-		}
-		__db_syserr(env, ret, DB_STR("0026",
-		    "GetEnvironmentVariable"));
-		return (__os_posix_err(ret));
-	}
-	if (ret > (int)sizeof(tbuf))
-		goto small_buf;
+    if (ret == 0) {
+        if ((ret = __os_get_syserr()) == ERROR_ENVVAR_NOT_FOUND) {
+            *bpp = NULL;
+            return (0);
+        }
+        __db_syserr(env, ret, DB_STR("0026", "GetEnvironmentVariable"));
+        return (__os_posix_err(ret));
+    }
+    if (ret > (int)sizeof(tbuf))
+        goto small_buf;
 
-	FROM_TSTRING(env, tbuf, p, ret);
-	if (ret != 0)
-		return (ret);
-	if (strlen(p) < buflen)
-		(void)strcpy(*bpp, p);
-	else
-		*bpp = NULL;
-	FREE_STRING(env, p);
-	if (*bpp == NULL)
-		goto small_buf;
+    FROM_TSTRING(env, tbuf, p, ret);
+    if (ret != 0)
+        return (ret);
+    if (strlen(p) < buflen)
+        (void)strcpy(*bpp, p);
+    else
+        *bpp = NULL;
+    FREE_STRING(env, p);
+    if (*bpp == NULL)
+        goto small_buf;
 
-	return (0);
+    return (0);
 
 small_buf:
-	*bpp = NULL;
-	__db_errx(env, DB_STR_A("0027",
-	    "%s: buffer too small to hold environment variable %s", "%s %s"),
-	    name, p);
-	return (EINVAL);
+    *bpp = NULL;
+    __db_errx(env,
+              DB_STR_A("0027", "%s: buffer too small to hold environment variable %s", "%s %s"),
+              name, p);
+    return (EINVAL);
 }
