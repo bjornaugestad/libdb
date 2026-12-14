@@ -25,15 +25,6 @@
 #define FI_FAIL() 0
 #endif
 
-#ifdef DIAGNOSTIC
-static void __os_guard(ENV *);
-
-typedef union {
-    size_t size;
-    uintmax_t align;
-} db_allocinfo_t;
-#endif
-
 /*
  * !!!
  * Correct for systems that return NULL when you allocate 0 bytes of memory.
@@ -236,11 +227,6 @@ int __os_malloc(ENV *env, size_t size, void *storep)
     if (size == 0)
         ++size;
 
-#ifdef DIAGNOSTIC
-    /* Add room for size and a guard byte. */
-    size += sizeof(db_allocinfo_t) + 1;
-#endif
-
     if (FI_FAIL())
         p = NULL;
     else if (DB_GLOBAL(j_malloc) != NULL)
@@ -262,20 +248,6 @@ int __os_malloc(ENV *env, size_t size, void *storep)
         return (ret);
     }
 
-#ifdef DIAGNOSTIC
-    /* Overwrite memory. */
-    memset(p, CLEAR_BYTE, size);
-
-    /*
-	 * Guard bytes: if #DIAGNOSTIC is defined, we allocate an additional
-	 * byte after the memory and set it to a special value that we check
-	 * for when the memory is free'd.
-	 */
-    ((uint8_t *)p)[size - 1] = CLEAR_BYTE;
-
-    ((db_allocinfo_t *)p)->size = size;
-    p = &((db_allocinfo_t *)p)[1];
-#endif
     *(void **)storep = p;
 
     return (0);
@@ -302,22 +274,6 @@ int __os_realloc(ENV *env, size_t size, void *storep)
     if (ptr == NULL)
         return (__os_malloc(env, size, storep));
 
-#ifdef DIAGNOSTIC
-    /* Add room for size and a guard byte. */
-    size += sizeof(db_allocinfo_t) + 1;
-
-    /* Back up to the real beginning */
-    ptr = &((db_allocinfo_t *)ptr)[-1];
-
-    {
-        size_t s;
-
-        s = ((db_allocinfo_t *)ptr)->size;
-        if (((uint8_t *)ptr)[s - 1] != CLEAR_BYTE)
-            __os_guard(env);
-    }
-#endif
-
     /*
 	 * Don't overwrite the original pointer, there are places in DB we
 	 * try to continue after realloc fails.
@@ -342,12 +298,6 @@ int __os_realloc(ENV *env, size_t size, void *storep)
         __db_err(env, ret, DB_STR_A("0148", "realloc: %lu", "%lu"), (u_long)size);
         return (ret);
     }
-#ifdef DIAGNOSTIC
-    ((uint8_t *)p)[size - 1] = CLEAR_BYTE; /* Initialize guard byte. */
-
-    ((db_allocinfo_t *)p)->size = size;
-    p = &((db_allocinfo_t *)p)[1];
-#endif
 
     *(void **)storep = p;
 
@@ -362,9 +312,7 @@ int __os_realloc(ENV *env, size_t size, void *storep)
  */
 void __os_free(ENV *env, void *ptr)
 {
-#ifdef DIAGNOSTIC
-    size_t size;
-#endif
+    (void)env;
 
     /*
 	 * ANSI C requires free(NULL) work.  Don't depend on the underlying
@@ -373,40 +321,11 @@ void __os_free(ENV *env, void *ptr)
     if (ptr == NULL)
         return;
 
-#ifdef DIAGNOSTIC
-    /*
-	 * Check that the guard byte (one past the end of the memory) is
-	 * still CLEAR_BYTE.
-	 */
-    ptr = &((db_allocinfo_t *)ptr)[-1];
-    size = ((db_allocinfo_t *)ptr)->size;
-    if (((uint8_t *)ptr)[size - 1] != CLEAR_BYTE)
-        __os_guard(env);
-
-    /* Overwrite memory. */
-    if (size != 0)
-        memset(ptr, CLEAR_BYTE, size);
-#else
-#endif
-
     if (DB_GLOBAL(j_free) != NULL)
         DB_GLOBAL(j_free)(ptr);
     else
         free(ptr);
 }
-
-#ifdef DIAGNOSTIC
-/*
- * __os_guard --
- *	Complain and abort.
- */
-static void __os_guard(ENV *env)
-{
-    __db_errx(env, DB_STR("0149", "Guard byte incorrect during free"));
-    __os_abort(env);
-    /* NOTREACHED */
-}
-#endif
 
 /*
  * __ua_memcpy --
