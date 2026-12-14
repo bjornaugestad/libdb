@@ -412,4 +412,3 @@ print_stocks(DB *dbp)
 	return ret;
     }
 }
-
