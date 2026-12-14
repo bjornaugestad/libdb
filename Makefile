@@ -78,7 +78,7 @@ PREFIX := $(abspath $(BDB_ROOT)/$(TOOLCHAIN)/$(BUILD))
 COMPILER := $(if $(filter gcc,$(TOOLCHAIN)),$(GCC),$(CLANG))
 COMMON_CPPFLAGS := -Isrc -Isrc/dbinc \
 	-D_DEFAULT_SOURCE -D_GNU_SOURCE 
-COMMON_CFLAGS := -std=gnu17 -pthread -Wall -Wextra -Isrc -Wno-unused-parameter
+COMMON_CFLAGS := -std=gnu17 -pthread -Wall -Wextra -Isrc -pedantic
 ifeq ($(BUILD),release)
 MODE_CFLAGS := -O3 -DNDEBUG
 else
