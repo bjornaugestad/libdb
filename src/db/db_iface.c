@@ -1842,8 +1842,9 @@ err:
  * __db_compact_func
  *	Callback routine to report if the txn has open cursors.
  */
-static int __db_compact_func(DBC *dbc, DBC *my_dbc, uint32_t *countp, db_pgno_t pgno, uint32_t indx,
-    void *args)
+static int __db_compact_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
+    uint32_t *countp __attribute__((unused)), db_pgno_t pgno __attribute__((unused)),
+    uint32_t indx __attribute__((unused)), void *args)
 {
     DB_TXN *txn;
 

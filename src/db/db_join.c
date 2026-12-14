@@ -266,12 +266,15 @@ err:
     return ret;
 }
 
-static int __db_join_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
+static int __db_join_put(DBC *dbc __attribute__((unused)),
+    DBT *key __attribute__((unused)), DBT *data __attribute__((unused)),
+    uint32_t flags __attribute__((unused)))
 {
     return EINVAL;
 }
 
-static int __db_join_del(DBC *dbc, uint32_t flags)
+static int __db_join_del(DBC *dbc __attribute__((unused)),
+    uint32_t flags __attribute__((unused)))
 {
     return EINVAL;
 }

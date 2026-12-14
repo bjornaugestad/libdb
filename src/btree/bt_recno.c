@@ -732,8 +732,9 @@ err:
     return ret;
 }
 
-static int __ram_ca_getorder(DBC *dbc, DBC *my_dbc, uint32_t *orderp, db_pgno_t root_pgno,
-    uint32_t recno, void *args)
+static int __ram_ca_getorder(DBC *dbc, DBC *my_dbc __attribute__((unused)),
+    uint32_t *orderp, db_pgno_t root_pgno, uint32_t recno,
+    void *args __attribute__((unused)))
 {
     BTREE_CURSOR *cp;
 
@@ -744,8 +745,8 @@ static int __ram_ca_getorder(DBC *dbc, DBC *my_dbc, uint32_t *orderp, db_pgno_t 
     return 0;
 }
 
-static int __ram_ca_setorder(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t pgno,
-    uint32_t order, void *args)
+static int __ram_ca_setorder(DBC *dbc, DBC *my_dbc, uint32_t *foundp,
+    db_pgno_t pgno __attribute__((unused)), uint32_t order, void *args)
 {
     BTREE_CURSOR *cp, *cp_arg;
     int adjusted;

@@ -38,8 +38,8 @@ static int __bam_ca_undosplit_func(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t
   * __bam_ca_delete_func
   *	Callback function for walking cursors to update them due to a delete.
   */
-static int __bam_ca_delete_func(DBC *dbc, DBC *my_dbc, uint32_t *countp, db_pgno_t pgno,
-    uint32_t indx, void *args)
+static int __bam_ca_delete_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
+    uint32_t *countp, db_pgno_t pgno, uint32_t indx, void *args)
 {
     BTREE_CURSOR *cp;
     uint32_t del;
@@ -124,8 +124,9 @@ int __bam_ca_delete(DB *dbp, db_pgno_t pgno, uint32_t indx, int del, uint32_t *c
     return 0;
 }
 
-static int __ram_ca_delete_func(DBC *dbc, DBC *my_dbc, uint32_t *countp, db_pgno_t root_pgno,
-    uint32_t indx, void *args)
+static int __ram_ca_delete_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
+    uint32_t *countp, db_pgno_t root_pgno, uint32_t indx __attribute__((unused)),
+    void *args __attribute__((unused)))
 {
     if (dbc->internal->root == root_pgno && !MVCC_SKIP_CURADJ(dbc, root_pgno)) {
         (*countp)++;
@@ -273,8 +274,8 @@ struct __bam_ca_dup_args {
     DB_TXN *my_txn;
 };
 
-static int __bam_ca_dup_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t fpgno, uint32_t fi,
-    void *vargs)
+static int __bam_ca_dup_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
+    uint32_t *foundp, db_pgno_t fpgno, uint32_t fi, void *vargs)
 {
     BTREE_CURSOR *orig_cp;
     DB *dbp;
@@ -354,8 +355,8 @@ int __bam_ca_dup(DBC *my_dbc, uint32_t first, db_pgno_t fpgno, uint32_t fi, db_p
     return ret;
 }
 
-static int __bam_ca_undodup_func(DBC *dbc, DBC *my_dbc, uint32_t *countp, db_pgno_t fpgno,
-    uint32_t fi, void *vargs)
+static int __bam_ca_undodup_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
+    uint32_t *countp __attribute__((unused)), db_pgno_t fpgno, uint32_t fi, void *vargs)
 {
     BTREE_CURSOR *orig_cp;
     DB *dbp;
@@ -414,8 +415,8 @@ int __bam_ca_undodup(DB *dbp, uint32_t first, db_pgno_t fpgno, uint32_t fi, uint
     return (__db_walk_cursors(dbp, NULL, __bam_ca_undodup_func, &count, fpgno, fi, &args));
 }
 
-static int __bam_ca_rsplit_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t fpgno,
-    uint32_t indx, void *args)
+static int __bam_ca_rsplit_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp,
+    db_pgno_t fpgno, uint32_t indx __attribute__((unused)), void *args)
 {
     db_pgno_t tpgno;
 
@@ -467,8 +468,8 @@ struct __bam_ca_split_args {
     DB_TXN *my_txn;
 };
 
-static int __bam_ca_split_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t ppgno,
-    uint32_t split_indx, void *vargs)
+static int __bam_ca_split_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
+    uint32_t *foundp, db_pgno_t ppgno, uint32_t split_indx, void *vargs)
 {
     DBC_INTERNAL *cp;
     struct __bam_ca_split_args *args;
@@ -538,8 +539,9 @@ int __bam_ca_split(DBC *my_dbc, db_pgno_t ppgno, db_pgno_t lpgno, db_pgno_t rpgn
     return 0;
 }
 
-static int __bam_ca_undosplit_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t frompgno,
-    uint32_t split_indx, void *vargs)
+static int __bam_ca_undosplit_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
+    uint32_t *foundp __attribute__((unused)), db_pgno_t frompgno, uint32_t split_indx,
+    void *vargs)
 {
     DBC_INTERNAL *cp;
     struct __bam_ca_split_args *args;

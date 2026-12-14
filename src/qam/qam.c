@@ -1444,7 +1444,8 @@ done: /* Release the meta page. */
  * __qamc_close --
  *	Close down the cursor from a single use.
  */
-static int __qamc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
+static int __qamc_close(DBC *dbc, db_pgno_t root_pgno __attribute__((unused)),
+    int *rmroot __attribute__((unused)))
 {
     QUEUE_CURSOR *cp;
     int ret;

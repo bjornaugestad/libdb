@@ -974,7 +974,8 @@ static int __partc_writelock(DBC *dbc)
 /*
  *	Close interface to partitioned cursors.
  */
-static int __partc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
+static int __partc_close(DBC *dbc, db_pgno_t root_pgno __attribute__((unused)),
+    int *rmroot __attribute__((unused)))
 {
     PART_CURSOR *cp;
     int ret;

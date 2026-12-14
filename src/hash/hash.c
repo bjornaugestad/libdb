@@ -172,7 +172,8 @@ int __hamc_init(DBC *dbc)
  * __hamc_close --
  *	Close down the cursor from a single use.
  */
-static int __hamc_close( DBC *dbc, db_pgno_t root_pgno, int *rmroot)
+static int __hamc_close(DBC *dbc, db_pgno_t root_pgno,
+    int *rmroot __attribute__((unused)))
 {
     DB_MPOOLFILE *mpf;
     HASH_CURSOR *hcp;
@@ -333,7 +334,7 @@ int __hamc_cmp( DBC *dbc, DBC *other_dbc, int *result)
     return 0;
 }
 
-static int __hamc_del( DBC *dbc, uint32_t flags)
+static int __hamc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
 {
     DB *dbp;
     DBT repldbt;
@@ -1805,7 +1806,9 @@ int __ham_init_dbt( ENV *env, DBT *dbt, uint32_t size, void **bufp, uint32_t *si
  * dup indicates if the addition occurred into a duplicate set.
  *
  */
-static int __hamc_update_getorder(DBC *cp, DBC *dbc, uint32_t *orderp, db_pgno_t pgno, uint32_t is_dup, void *args)
+static int __hamc_update_getorder(DBC *cp, DBC *dbc, uint32_t *orderp,
+    db_pgno_t pgno __attribute__((unused)), uint32_t is_dup,
+    void *args __attribute__((unused)))
 {
     HASH_CURSOR *hcp, *lcp;
 
@@ -1825,8 +1828,8 @@ struct __hamc_update_setorder_args {
     DB_TXN *my_txn;
 };
 
-static int __hamc_update_setorder(DBC *cp, DBC *dbc, uint32_t *foundp, db_pgno_t pgno,
-    uint32_t is_dup, void *vargs)
+static int __hamc_update_setorder(DBC *cp, DBC *dbc, uint32_t *foundp,
+    db_pgno_t pgno __attribute__((unused)), uint32_t is_dup, void *vargs)
 {
     HASH_CURSOR *hcp, *lcp;
     struct __hamc_update_setorder_args *args;
@@ -1999,8 +2002,9 @@ struct __ham_get_clist_args {
     DBC **listp;
 };
 
-static int __ham_get_clist_func(DBC *dbc, DBC *my_dbc, uint32_t *countp, db_pgno_t pgno,
-    uint32_t indx, void *vargs)
+static int __ham_get_clist_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
+    uint32_t *countp __attribute__((unused)), db_pgno_t pgno, uint32_t indx,
+    void *vargs)
 {
     int ret;
     struct __ham_get_clist_args *args;

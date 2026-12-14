@@ -22,8 +22,8 @@ static int __heapc_del(DBC *, uint32_t);
 static int __heapc_destroy(DBC *);
 static int __heapc_get(DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
 static int __heapc_put(DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
-static int __heapc_reloc(DBC *, DBT *, DBT *);
-static int __heapc_reloc_partial(DBC *, DBT *, DBT *);
+static int __heapc_reloc(DBC *, DBT *);
+static int __heapc_reloc_partial(DBC *, DBT *);
 static int __heapc_split(DBC *, DBT *, DBT *, int);
 
 /*
@@ -277,7 +277,8 @@ next_pg:
     return 0;
 }
 
-static int __heapc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
+static int __heapc_close(DBC *dbc, db_pgno_t root_pgno __attribute__((unused)),
+    int *rmroot __attribute__((unused)))
 {
     HEAP_CURSOR *cp;
     int ret;
@@ -294,7 +295,7 @@ static int __heapc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
     return ret;
 }
 
-static int __heapc_del(DBC *dbc, uint32_t flags)
+static int __heapc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
 {
     DB *dbp;
     DB_HEAP_RID next_rid, orig_rid;
@@ -491,7 +492,8 @@ static int __heapc_destroy(DBC *dbc)
  * __heapc_get --
  *	Get using a cursor (heap).
  */
-static int __heapc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
+static int __heapc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
+    db_pgno_t *pgnop __attribute__((unused)))
 {
     DB *dbp;
     DB_HEAP_RID rid;
@@ -904,7 +906,7 @@ err:
  *	 Move data from a too-full page to a new page.  The old data page must
  *	 be write locked before calling this method.
  */
-static int __heapc_reloc_partial(DBC *dbc, DBT *key, DBT *data)
+static int __heapc_reloc_partial(DBC *dbc, DBT *data)
 {
     DB *dbp;
     DBT hdr_dbt, log_dbt, t_data, t_key;
@@ -1285,7 +1287,7 @@ err:
  *	 Move data from a too-full page to a new page.  The old data page must
  *	 be write locked before calling this method.
  */
-static int __heapc_reloc(DBC *dbc, DBT *key, DBT *data)
+static int __heapc_reloc(DBC *dbc, DBT *data)
 {
     DB *dbp;
     DBT hdr_dbt, log_dbt, t_data, t_key;
@@ -1581,9 +1583,9 @@ static int __heapc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
          * introduce at least sizeof(HEAPSPLITHDR).
          */
         if (F_ISSET(data, DB_DBT_PARTIAL))
-            return (__heapc_reloc_partial(dbc, key, data));
+            return (__heapc_reloc_partial(dbc, data));
         else
-            return (__heapc_reloc(dbc, key, data));
+            return (__heapc_reloc(dbc, data));
     }
 
     memset(&new_data, 0, sizeof(DBT));

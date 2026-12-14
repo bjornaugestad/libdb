@@ -758,7 +758,7 @@ int __bamc_count(DBC *dbc, db_recno_t *recnop)
  * __bamc_del --
  *	Delete using a cursor.
  */
-static int __bamc_del(DBC *dbc, uint32_t flags)
+static int __bamc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
 {
     BTREE_CURSOR *cp;
     DB *dbp;

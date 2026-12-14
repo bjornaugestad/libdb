@@ -185,8 +185,9 @@ int __db_truncate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t *countp)
     return ret;
 }
 
-static int __db_cursor_check_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t pgno,
-    uint32_t indx, void *args)
+static int __db_cursor_check_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
+    uint32_t *foundp, db_pgno_t pgno __attribute__((unused)),
+    uint32_t indx __attribute__((unused)), void *args __attribute__((unused)))
 {
     if (IS_INITIALIZED(dbc)) {
         *foundp = 1;

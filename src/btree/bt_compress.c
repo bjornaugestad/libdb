@@ -133,7 +133,8 @@ static int __bamc_compress_merge_delete(DBC *, BTREE_COMPRESS_STREAM *, uint32_t
 static int __bamc_compress_merge_delete_dups(DBC *, BTREE_COMPRESS_STREAM *, uint32_t *);
 
 /* BTREE_COMPRESS_STREAM->next() for when the data has finished. */
-static int __bam_cs_next_done(BTREE_COMPRESS_STREAM *stream, DBT *key, DBT *data)
+static int __bam_cs_next_done(BTREE_COMPRESS_STREAM *stream __attribute__((unused)),
+    DBT *key __attribute__((unused)), DBT *data __attribute__((unused)))
 {
     return 0;
 }

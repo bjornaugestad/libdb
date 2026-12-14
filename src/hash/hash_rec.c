@@ -1341,7 +1341,8 @@ out:
     REC_CLOSE;
 }
 
-static int __ham_chgpg_recover_func(DBC *cp, DBC *my_dbc, uint32_t *countp, db_pgno_t pgno,
+static int __ham_chgpg_recover_func(DBC *cp, DBC *my_dbc __attribute__((unused)),
+    uint32_t *countp __attribute__((unused)), db_pgno_t pgno __attribute__((unused)),
     uint32_t indx, void *vargs)
 {
     BTREE_CURSOR *opdcp;
