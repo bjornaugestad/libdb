@@ -13,7 +13,8 @@
  * PUBLIC: int __repmgr_member_print __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __repmgr_member_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __repmgr_member_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__repmgr_member", __repmgr_member_desc, info));

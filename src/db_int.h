@@ -289,7 +289,7 @@ typedef struct __fn {
 #endif
 
 #if defined HAVE_SIMPLE_THREAD_TYPE
-#define DB_THREADID_INIT(t)	
+#define DB_THREADID_INIT(t) ((t) = 0)
 #else
 #define DB_THREADID_INIT(t)	memset(&(t), 0, sizeof(t))
 #endif

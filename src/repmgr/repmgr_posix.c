@@ -478,7 +478,7 @@ int __repmgr_wake_msngers(ENV *env, u_int n)
 int __repmgr_wake_main_thread(ENV *env)
 {
     DB_REP *db_rep;
-    uint8_t any_value;
+    uint8_t any_value = 0;
 
     db_rep = env->rep_handle;
 

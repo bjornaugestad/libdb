@@ -100,18 +100,25 @@ uint32_t __ham_func3( DB *dbp, const void *key, uint32_t len)
     case 0:
         do {
             HASHC;
+            __attribute__((fallthrough));
         case 7:
             HASHC;
+            __attribute__((fallthrough));
         case 6:
             HASHC;
+            __attribute__((fallthrough));
         case 5:
             HASHC;
+            __attribute__((fallthrough));
         case 4:
             HASHC;
+            __attribute__((fallthrough));
         case 3:
             HASHC;
+            __attribute__((fallthrough));
         case 2:
             HASHC;
+            __attribute__((fallthrough));
         case 1:
             HASHC;
         } while (--loop);
@@ -144,18 +151,25 @@ uint32_t __ham_func4( DB *dbp, const void *key, uint32_t len)
     case 0:
         do {
             HASH4;
+            __attribute__((fallthrough));
         case 7:
             HASH4;
+            __attribute__((fallthrough));
         case 6:
             HASH4;
+            __attribute__((fallthrough));
         case 5:
             HASH4;
+            __attribute__((fallthrough));
         case 4:
             HASH4;
+            __attribute__((fallthrough));
         case 3:
             HASH4;
+            __attribute__((fallthrough));
         case 2:
             HASH4;
+            __attribute__((fallthrough));
         case 1:
             HASH4;
         } while (--loop);

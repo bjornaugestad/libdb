@@ -15,7 +15,8 @@
  * PUBLIC: int __qam_incfirst_print __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __qam_incfirst_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __qam_incfirst_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__qam_incfirst", __qam_incfirst_desc, info));
@@ -25,7 +26,8 @@ int __qam_incfirst_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, 
  * PUBLIC: int __qam_mvptr_print __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __qam_mvptr_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __qam_mvptr_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__qam_mvptr", __qam_mvptr_desc, info));
@@ -35,7 +37,8 @@ int __qam_mvptr_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, voi
  * PUBLIC: int __qam_del_print __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __qam_del_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __qam_del_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__qam_del", __qam_del_desc, info));
@@ -45,7 +48,8 @@ int __qam_del_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void 
  * PUBLIC: int __qam_add_print __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __qam_add_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __qam_add_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__qam_add", __qam_add_desc, info));
@@ -55,7 +59,8 @@ int __qam_add_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void 
  * PUBLIC: int __qam_delext_print __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __qam_delext_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __qam_delext_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__qam_delext", __qam_delext_desc, info));

@@ -11,77 +11,92 @@
 #include "dbinc/hash.h"
 #include "dbinc/txn.h"
 
-int __ham_insdel_print( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __ham_insdel_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__ham_insdel", __ham_insdel_desc, info));
 }
 
-int __ham_insdel_42_print( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __ham_insdel_42_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__ham_insdel_42", __ham_insdel_42_desc, info));
 }
 
-int __ham_newpage_print( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __ham_newpage_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__ham_newpage", __ham_newpage_desc, info));
 }
 
-int __ham_splitdata_print( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __ham_splitdata_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__ham_splitdata", __ham_splitdata_desc, info));
 }
 
-int __ham_replace_print( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __ham_replace_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__ham_replace", __ham_replace_desc, info));
 }
 
-int __ham_replace_42_print( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __ham_replace_42_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__ham_replace_42", __ham_replace_42_desc, info));
 }
 
-int __ham_copypage_print( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __ham_copypage_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__ham_copypage", __ham_copypage_desc, info));
 }
 
-int __ham_metagroup_42_print( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __ham_metagroup_42_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
     return ( __log_print_record(env, dbtp, lsnp, "__ham_metagroup_42", __ham_metagroup_42_desc, info));
 }
 
-int __ham_metagroup_print( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __ham_metagroup_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__ham_metagroup", __ham_metagroup_desc, info));
 }
 
-int __ham_groupalloc_42_print( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __ham_groupalloc_42_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
     return ( __log_print_record(env, dbtp, lsnp, "__ham_groupalloc_42", __ham_groupalloc_42_desc, info));
 }
 
-int __ham_groupalloc_print( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __ham_groupalloc_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__ham_groupalloc", __ham_groupalloc_desc, info));
 }
 
-int __ham_changeslot_print( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __ham_changeslot_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__ham_changeslot", __ham_changeslot_desc, info));
 }
 
-int __ham_contract_print( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __ham_contract_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__ham_contract", __ham_contract_desc, info));
 }
 
-int __ham_curadj_print( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __ham_curadj_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__ham_curadj", __ham_curadj_desc, info));
 }
 
-int __ham_chgpg_print( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
+int __ham_chgpg_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__ham_chgpg", __ham_chgpg_desc, info));
 }
