@@ -323,7 +323,7 @@ bulk_delete(dbenv, dbp, num, dups, countp, iterp, verbose)
 	DBT key;
 	DB_TXN *txnp;
 	struct data *data_val;
-	u_int32_t flag;
+	uint32_t flag;
 	int count, i, j, iter, ret;
 	void *ptrk;
 
@@ -339,8 +339,8 @@ bulk_delete(dbenv, dbp, num, dups, countp, iterp, verbose)
 	 * aligned for unsigned integer access, and be a multiple of 1024
 	 * bytes in size.
 	 */
-	key.ulen = (u_int32_t)UPDATES_PER_BULK_PUT *
-	    (sizeof(u_int32_t) + DATALEN) * 1024;
+	key.ulen = (uint32_t)UPDATES_PER_BULK_PUT *
+	    (sizeof(uint32_t) + DATALEN) * 1024;
 	key.flags = DB_DBT_USERMEM | DB_DBT_BULK;
 	key.data = malloc(key.ulen);
 	memset(key.data, 0, key.ulen);
@@ -441,7 +441,7 @@ bulk_delete_sec(dbenv, dbp, num, pair, countp, iterp, verbose)
 {
 	DBT key;
 	DB_TXN *txnp;
-	u_int32_t flag;
+	uint32_t flag;
 	int count, i, iter, j, k, rc, ret;
 	void *ptrk;
 	char ch;
@@ -457,8 +457,8 @@ bulk_delete_sec(dbenv, dbp, num, pair, countp, iterp, verbose)
 	 * aligned for unsigned integer access, and be a multiple of 
 	 * 1024 bytes in size.
 	 */
-	key.ulen = (u_int32_t)UPDATES_PER_BULK_PUT *
-	    (sizeof(u_int32_t) + DATALEN) * 1024;
+	key.ulen = (uint32_t)UPDATES_PER_BULK_PUT *
+	    (sizeof(uint32_t) + DATALEN) * 1024;
 	key.flags = DB_DBT_USERMEM | DB_DBT_BULK;
 	key.data = malloc(key.ulen);
 	memset(key.data, 0, key.ulen);
@@ -556,7 +556,7 @@ bulk_fill(dbenv, dbp, num, dups, countp, iterp, verbose)
 	int *countp, *iterp;
 {
 	DBT key, data;
-	u_int32_t flag;
+	uint32_t flag;
 	DB_TXN *txnp;
 	struct data *data_val;
 	int count, i, iter, ret;
@@ -576,14 +576,14 @@ bulk_fill(dbenv, dbp, num, dups, countp, iterp, verbose)
 	 * the underlying database, aligned for unsigned integer
 	 * access, and be a multiple of 1024 bytes in size.
 	 */
-	key.ulen = (u_int32_t) UPDATES_PER_BULK_PUT * 
-	    (sizeof(u_int32_t) + DATALEN) * 1024;
+	key.ulen = (uint32_t) UPDATES_PER_BULK_PUT * 
+	    (sizeof(uint32_t) + DATALEN) * 1024;
 	key.flags = DB_DBT_USERMEM | DB_DBT_BULK;
 	key.data = malloc(key.ulen);
 	memset(key.data, 0, key.ulen);
 
-	data.ulen = (u_int32_t)UPDATES_PER_BULK_PUT * 
-	    (u_int32_t)DATALEN * 1024;
+	data.ulen = (uint32_t)UPDATES_PER_BULK_PUT * 
+	    (uint32_t)DATALEN * 1024;
 	data.flags = DB_DBT_USERMEM | DB_DBT_BULK;
 	data.data = malloc(data.ulen);
 	memset(data.data, 0, data.ulen);
@@ -686,7 +686,7 @@ bulk_get(dbenv, dbp, num, dups, iter, countp, verbose)
 	DBC *dbcp;
 	DBT key, data;
 	DB_TXN *txnp;
-	u_int32_t flags, len, klen;
+	uint32_t flags, len, klen;
 	int count, i, j, ret;
 	void *pointer, *dp, *kp;
 
@@ -805,7 +805,7 @@ db_init(home, prefix, cachesize)
 	dbenv->set_errfile(dbenv, stderr);
 	dbenv->set_errpfx(dbenv, prefix);
 	(void)dbenv->set_cachesize(dbenv, 0,
-	    cachesize == 0 ? 50 * 1024 * 1024 : (u_int32_t)cachesize, 0);
+	    cachesize == 0 ? 50 * 1024 * 1024 : (uint32_t)cachesize, 0);
 
 	if ((ret = dbenv->open(dbenv, home, DB_CREATE | DB_INIT_MPOOL |
 	    DB_INIT_TXN | DB_INIT_LOCK, 0)) != 0) {

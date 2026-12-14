@@ -104,7 +104,7 @@ worker(int idx, int secs, const char *progfile)
 	DB_LOCK l1, l2;
 	uint32_t key, k1, k2;
 	uint64_t rng, deadline;
-	u_int32_t locker;
+	uint32_t locker;
 	int ret, round;
 
 	(void)signal(SIGALRM, worker_alarm);

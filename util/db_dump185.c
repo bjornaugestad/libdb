@@ -30,7 +30,7 @@ static const char copyright[] =
 typedef struct hashhdr185 {		/* Disk resident portion */
 	int		magic;		/* Magic NO for hash tables */
 	int		version;	/* Version ID */
-	u_int32_t	lorder;		/* Byte Order */
+	uint32_t	lorder;		/* Byte Order */
 	int		bsize;		/* Bucket/Page Size */
 	int		bshift;		/* Bucket shift */
 	int		dsize;		/* Directory Size */
@@ -77,7 +77,7 @@ typedef struct htab186	 {		/* Memory resident data structure */
 } HTAB186;
 
 typedef struct _epgno {
-	u_int32_t pgno;			/* the page number */
+	uint32_t pgno;			/* the page number */
 	u_int16_t index;		/* the index on the page */
 } EPGNO;
 
@@ -89,7 +89,7 @@ typedef struct _epg {
 typedef struct _cursor {
 	EPGNO	 pg;			/* B: Saved tree reference. */
 	DBT	 key;			/* B: Saved key, or key.data == NULL. */
-	u_int32_t rcursor;		/* R: recno cursor (1-based) */
+	uint32_t rcursor;		/* R: recno cursor (1-based) */
 
 #define	CURS_ACQUIRE	0x01		/*  B: Cursor needs to be reacquired. */
 #define	CURS_AFTER	0x02		/*  B: Unreturned cursor after key. */
@@ -117,8 +117,8 @@ typedef struct _btree {
 
 	int	  bt_fd;		/* tree file descriptor */
 
-	u_int32_t bt_free;		/* next free page */
-	u_int32_t bt_psize;		/* page size */
+	uint32_t bt_free;		/* next free page */
+	uint32_t bt_psize;		/* page size */
 	u_int16_t bt_ovflsize;		/* cut-off for key/data overflow */
 	int	  bt_lorder;		/* byte order */
 					/* sorted order */
@@ -130,7 +130,7 @@ typedef struct _btree {
 					/* B: prefix comparison function */
 	size_t	(*bt_pfx) (DBT *, DBT *);
 					/* R: recno input function */
-	int	(*bt_irec) (struct _btree *, u_int32_t);
+	int	(*bt_irec) (struct _btree *, uint32_t);
 
 	FILE	 *bt_rfp;		/* R: record FILE pointer */
 	int	  bt_rfd;		/* R: record file descriptor */
@@ -140,7 +140,7 @@ typedef struct _btree {
 	void	 *bt_emap;		/* R: end of mapped space */
 	size_t	  bt_msize;		/* R: size of mapped region. */
 
-	u_int32_t bt_nrecs;		/* R: number of records */
+	uint32_t bt_nrecs;		/* R: number of records */
 	size_t	  bt_reclen;		/* R: fixed record length */
 	u_char	  bt_bval;		/* R: delimiting byte/pad character */
 
@@ -168,7 +168,7 @@ typedef struct _btree {
 #define	B_DB_LOCK	0x04000		/* DB_LOCK specified. */
 #define	B_DB_SHMEM	0x08000		/* DB_SHMEM specified. */
 #define	B_DB_TXN	0x10000		/* DB_TXN specified. */
-	u_int32_t flags;
+	uint32_t flags;
 } BTREE;
 
 void	db_btree (DB *, int);

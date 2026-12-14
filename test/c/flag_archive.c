@@ -176,7 +176,7 @@ base(const char *path)
 
 /* ------------------------------------------------------------- environment */
 
-static const u_int32_t ENVFLAGS = DB_CREATE | DB_INIT_MPOOL | DB_INIT_LOG |
+static const uint32_t ENVFLAGS = DB_CREATE | DB_INIT_MPOOL | DB_INIT_LOG |
     DB_INIT_TXN | DB_INIT_LOCK;
 
 static void
@@ -665,7 +665,7 @@ out:	free(list);
  *	DB_ENV->backup into TGT with FLAGS, having made TGT exist and be empty.
  */
 static int
-backup_to(DB_ENV *dbenv, const char *tgt, u_int32_t flags)
+backup_to(DB_ENV *dbenv, const char *tgt, uint32_t flags)
 {
 	(void)mkdir(tgt, 0700);
 	return (dbenv->backup(dbenv, tgt, DB_CREATE | flags));

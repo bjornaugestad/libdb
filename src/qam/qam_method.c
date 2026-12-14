@@ -18,7 +18,7 @@
 
 static int __qam_rr __P((DB *, DB_THREAD_INFO *, DB_TXN *,
 	       const char *, const char *, const char *, qam_name_op));
-static int __qam_set_extentsize (DB *, u_int32_t);
+static int __qam_set_extentsize (DB *, uint32_t);
 
 /*
  * __qam_db_create --
@@ -49,18 +49,18 @@ __qam_db_create(dbp)
  * __qam_db_close --
  *	Queue specific discard of the DB structure.
  *
- * PUBLIC: int __qam_db_close (DB *, u_int32_t);
+ * PUBLIC: int __qam_db_close (DB *, uint32_t);
  */
 int
 __qam_db_close(dbp, flags)
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_MPOOLFILE *mpf;
 	MPFARRAY *array;
 	QUEUE *t;
 	struct __qmpf *mpfp;
-	u_int32_t i;
+	uint32_t i;
 	int ret, t_ret;
 
 	ret = 0;
@@ -105,12 +105,12 @@ again:
  * __qam_get_extentsize --
  *	The DB->q_get_extentsize method.
  *
- * PUBLIC: int __qam_get_extentsize (DB *, u_int32_t *);
+ * PUBLIC: int __qam_get_extentsize (DB *, uint32_t *);
  */
 int
 __qam_get_extentsize(dbp, q_extentsizep)
 	DB *dbp;
-	u_int32_t *q_extentsizep;
+	uint32_t *q_extentsizep;
 {
 	*q_extentsizep = ((QUEUE*)dbp->q_internal)->page_ext;
 	return (0);
@@ -119,7 +119,7 @@ __qam_get_extentsize(dbp, q_extentsizep)
 static int
 __qam_set_extentsize(dbp, extentsize)
 	DB *dbp;
-	u_int32_t extentsize;
+	uint32_t extentsize;
 {
 	DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_extentsize");
 
@@ -139,7 +139,7 @@ __qam_set_extentsize(dbp, extentsize)
  *	Given a dbp, get first/last page information about a queue.
  *
  * PUBLIC: int __queue_pageinfo __P((DB *, db_pgno_t *, db_pgno_t *,
- * PUBLIC:       int *, int, u_int32_t));
+ * PUBLIC:       int *, int, uint32_t));
  */
 int
 __queue_pageinfo(dbp, firstp, lastp, emptyp, prpage, flags)
@@ -147,7 +147,7 @@ __queue_pageinfo(dbp, firstp, lastp, emptyp, prpage, flags)
 	db_pgno_t *firstp, *lastp;
 	int *emptyp;
 	int prpage;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_MPOOLFILE *mpf;
 	DB_THREAD_INFO *ip;
@@ -194,12 +194,12 @@ __queue_pageinfo(dbp, firstp, lastp, emptyp, prpage, flags)
  * __db_prqueue --
  *	Print out a queue
  *
- * PUBLIC: int __db_prqueue (DB *, u_int32_t);
+ * PUBLIC: int __db_prqueue (DB *, uint32_t);
  */
 int
 __db_prqueue(dbp, flags)
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *dbc;
 	DB_THREAD_INFO *ip;
@@ -263,7 +263,7 @@ err:
  *	Remove method for a Queue.
  *
  * PUBLIC: int __qam_remove __P((DB *, DB_THREAD_INFO *, DB_TXN *,
- * PUBLIC:    const char *, const char *, u_int32_t));
+ * PUBLIC:    const char *, const char *, uint32_t));
  */
 int
 __qam_remove(dbp, ip, txn, name, subdb, flags)
@@ -271,7 +271,7 @@ __qam_remove(dbp, ip, txn, name, subdb, flags)
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
 	const char *name, *subdb;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 	return (__qam_rr(dbp, ip, txn, name, subdb, NULL, QAM_NAME_REMOVE));
@@ -367,12 +367,12 @@ err:		/*
  * __qam_map_flags --
  *	Map queue-specific flags from public to the internal values.
  *
- * PUBLIC: void __qam_map_flags (DB *, u_int32_t *, u_int32_t *);
+ * PUBLIC: void __qam_map_flags (DB *, uint32_t *, uint32_t *);
  */
 void
 __qam_map_flags(dbp, inflagsp, outflagsp)
 	DB *dbp;
-	u_int32_t *inflagsp, *outflagsp;
+	uint32_t *inflagsp, *outflagsp;
 {
 	COMPQUIET(dbp, NULL);
 
@@ -386,12 +386,12 @@ __qam_map_flags(dbp, inflagsp, outflagsp)
  * __qam_set_flags --
  *	Set queue-specific flags.
  *
- * PUBLIC: int __qam_set_flags (DB *, u_int32_t *flagsp);
+ * PUBLIC: int __qam_set_flags (DB *, uint32_t *flagsp);
  */
 int
 __qam_set_flags(dbp, flagsp)
 	DB *dbp;
-	u_int32_t *flagsp;
+	uint32_t *flagsp;
 {
 
 	__qam_map_flags(dbp, flagsp, &dbp->flags);

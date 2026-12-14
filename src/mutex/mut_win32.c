@@ -46,7 +46,7 @@ static __inline int get_handle(env, mutexp, eventp)
 	_TCHAR idbuf[] = _T("db.m00000000");
 	_TCHAR *p = idbuf + 12;
 	int ret = 0;
-	u_int32_t id;
+	uint32_t id;
 
 	for (id = (mutexp)->id; id != 0; id >>= 4)
 		*--p = hex_digits[id & 0xf];
@@ -95,7 +95,7 @@ __db_win32_mutex_lock_int(env, mutex, timeout, wait)
 	DB_MUTEXREGION *mtxregion;
 	DB_THREAD_INFO *ip;
 	HANDLE event;
-	u_int32_t ms, nspins;
+	uint32_t ms, nspins;
 	db_timespec now, tempspec, timeoutspec;
 	db_timeout_t time_left;
 	int ret;
@@ -253,13 +253,13 @@ err:	__db_syserr(env, ret, DB_STR("2006", "Win32 lock failed"));
  * __db_win32_mutex_init --
  *	Initialize a Win32 mutex.
  *
- * PUBLIC: int __db_win32_mutex_init (ENV *, db_mutex_t, u_int32_t);
+ * PUBLIC: int __db_win32_mutex_init (ENV *, db_mutex_t, uint32_t);
  */
 int
 __db_win32_mutex_init(env, mutex, flags)
 	ENV *env;
 	db_mutex_t mutex;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_MUTEX *mutexp;
 
@@ -315,7 +315,7 @@ __db_win32_mutex_readlock_int(env, mutex, nowait)
 	DB_MUTEXMGR *mtxmgr;
 	DB_MUTEXREGION *mtxregion;
 	HANDLE event;
-	u_int32_t nspins;
+	uint32_t nspins;
 	int ms, ret;
 	long exch_ret, mtx_val;
 #ifdef MUTEX_DIAG

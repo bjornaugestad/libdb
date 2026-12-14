@@ -64,7 +64,7 @@ mutex_t thread_num_lock;
 
 /* Forward declarations */
 int count_records(DB *, DB_TXN *);
-int open_db(DB **, const char *, const char *, DB_ENV *, u_int32_t);
+int open_db(DB **, const char *, const char *, DB_ENV *, uint32_t);
 int usage(void);
 void *writer_thread(void *);
 
@@ -85,7 +85,7 @@ main(int argc, char *argv[])
 
     thread_t writer_threads[NUMWRITERS];
     int ch, i, ret, ret_t;
-    u_int32_t env_flags;
+    uint32_t env_flags;
     char *db_home_dir;
     /* Application name */
     const char *prog_name = "txn_guide";
@@ -262,7 +262,7 @@ retry:
 	    /* Set up our key and values DBTs */
 	    memset(&key, 0, sizeof(DBT));
 	    key.data = key_strings[j];
-	    key.size = (u_int32_t)strlen(key_strings[j]) + 1;
+	    key.size = (uint32_t)strlen(key_strings[j]) + 1;
 
 	    memset(&value, 0, sizeof(DBT));
 	    payload = rand() + i;
@@ -424,10 +424,10 @@ cursor_err:
 /* Open a Berkeley DB database */
 int
 open_db(DB **dbpp, const char *progname, const char *file_name,
-  DB_ENV *envp, u_int32_t extra_flags)
+  DB_ENV *envp, uint32_t extra_flags)
 {
     int ret;
-    u_int32_t open_flags;
+    uint32_t open_flags;
     DB *dbp;
 
     /* Initialize the DB handle */

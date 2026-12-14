@@ -24,7 +24,7 @@ static int __qam_init_meta (DB *, QMETA *);
  * __qam_open
  *
  * PUBLIC: int __qam_open __P((DB *, DB_THREAD_INFO *,
- * PUBLIC:     DB_TXN *, const char *, db_pgno_t, int, u_int32_t));
+ * PUBLIC:     DB_TXN *, const char *, db_pgno_t, int, uint32_t));
  */
 int
 __qam_open(dbp, ip, txn, name, base_pgno, mode, flags)
@@ -34,7 +34,7 @@ __qam_open(dbp, ip, txn, name, base_pgno, mode, flags)
 	const char *name;
 	db_pgno_t base_pgno;
 	int mode;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *dbc;
 	DB_MPOOLFILE *mpf;
@@ -179,7 +179,7 @@ __qam_metachk(dbp, name, qmeta)
 	QMETA *qmeta;
 {
 	ENV *env;
-	u_int32_t vers;
+	uint32_t vers;
 	int ret;
 
 	env = dbp->env;
@@ -263,7 +263,7 @@ __qam_init_meta(dbp, meta)
 		meta->crypto_magic = meta->dbmeta.magic;
 	}
 	meta->dbmeta.type = P_QAMMETA;
-	meta->re_pad = (u_int32_t)t->re_pad;
+	meta->re_pad = (uint32_t)t->re_pad;
 	meta->re_len = t->re_len;
 	meta->rec_page = CALC_QAM_RECNO_PER_PAGE(dbp);
 	meta->cur_recno = 1;

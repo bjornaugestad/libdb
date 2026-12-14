@@ -53,18 +53,18 @@
  * __bam_ditem --
  *	Delete one or more entries from a page.
  *
- * PUBLIC: int __bam_ditem (DBC *, PAGE *, u_int32_t);
+ * PUBLIC: int __bam_ditem (DBC *, PAGE *, uint32_t);
  */
 int
 __bam_ditem(dbc, h, indx)
 	DBC *dbc;
 	PAGE *h;
-	u_int32_t indx;
+	uint32_t indx;
 {
 	BINTERNAL *bi;
 	BKEYDATA *bk;
 	DB *dbp;
-	u_int32_t nbytes;
+	uint32_t nbytes;
 	int ret;
 	db_indx_t *inp;
 
@@ -112,7 +112,7 @@ __bam_ditem(dbc, h, indx)
 			 * data item, otherwise the "indx + P_INDX" calculation
 			 * won't work!
 			 */
-			if (indx + P_INDX < (u_int32_t)NUM_ENT(h) &&
+			if (indx + P_INDX < (uint32_t)NUM_ENT(h) &&
 			    inp[indx] == inp[indx + P_INDX])
 				return (__bam_adjindx(dbc,
 				    h, indx, indx + O_INDX, 0));
@@ -161,13 +161,13 @@ __bam_ditem(dbc, h, indx)
  * __bam_adjindx --
  *	Adjust an index on the page.
  *
- * PUBLIC: int __bam_adjindx (DBC *, PAGE *, u_int32_t, u_int32_t, int);
+ * PUBLIC: int __bam_adjindx (DBC *, PAGE *, uint32_t, uint32_t, int);
  */
 int
 __bam_adjindx(dbc, h, indx, indx_copy, is_insert)
 	DBC *dbc;
 	PAGE *h;
-	u_int32_t indx, indx_copy;
+	uint32_t indx, indx_copy;
 	int is_insert;
 {
 	DB *dbp;
@@ -180,7 +180,7 @@ __bam_adjindx(dbc, h, indx, indx_copy, is_insert)
 	/* Log the change. */
 	if (DBC_LOGGING(dbc)) {
 	    if ((ret = __bam_adj_log(dbp, dbc->txn, &LSN(h), 0,
-		PGNO(h), &LSN(h), indx, indx_copy, (u_int32_t)is_insert)) != 0)
+		PGNO(h), &LSN(h), indx, indx_copy, (uint32_t)is_insert)) != 0)
 			return (ret);
 	} else
 		LSN_NOT_LOGGED(LSN(h));

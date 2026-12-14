@@ -95,9 +95,9 @@ populate(seed)
 			mkdup(i, j, vbuf);
 			memset(&key, 0, sizeof(key));
 			memset(&data, 0, sizeof(data));
-			key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+			key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 			data.data = vbuf;
-			data.size = (u_int32_t)strlen(vbuf) + 1;
+			data.size = (uint32_t)strlen(vbuf) + 1;
 			if ((ret = db->put(db, txn, &key, &data, 0)) != 0) {
 				(void)txn->abort(txn);
 				return (ret);
@@ -114,8 +114,8 @@ populate(seed)
 	mkdup(0, NDUP, vbuf);   /* a dup that was never committed */
 	memset(&key, 0, sizeof(key));
 	memset(&data, 0, sizeof(data));
-	key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-	data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+	key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+	data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 	(void)db->put(db, txn, &key, &data, 0);
 
 	SIM_CRASH_EXIT();
@@ -153,9 +153,9 @@ main(argc, argv)
 			mkdup(i, j, vbuf);
 			memset(&key, 0, sizeof(key));
 			memset(&data, 0, sizeof(data));
-			key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+			key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 			data.data = vbuf; data.size =
-			    (u_int32_t)strlen(vbuf) + 1;
+			    (uint32_t)strlen(vbuf) + 1;
 			if (db->get(db, NULL, &key, &data, DB_GET_BOTH) != 0)
 				bad++;
 		}
@@ -165,7 +165,7 @@ main(argc, argv)
 			mkkey(i, kbuf);
 			memset(&key, 0, sizeof(key));
 			memset(&data, 0, sizeof(data));
-			key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+			key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 			if (dbc->get(dbc, &key, &data, DB_SET) == 0) {
 				cnt = 0;
 				(void)dbc->count(dbc, &cnt, 0);

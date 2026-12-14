@@ -47,7 +47,7 @@ static volatile int g_stop;
 
 typedef struct {
 	int tid;
-	u_int32_t locker;
+	uint32_t locker;
 	uint64_t ops;
 } worker;
 

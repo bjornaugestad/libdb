@@ -156,8 +156,8 @@ btree_workload(dbenv)
 	memset(&data, 0, sizeof(data));
 	for (i = 0; i < NRECS; i++) {
 		mkkey(kbuf, i);
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf);
-		data.data = kbuf; data.size = (u_int32_t)strlen(kbuf);
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf);
+		data.data = kbuf; data.size = (uint32_t)strlen(kbuf);
 		if ((ret = dbp->put(dbp, txn, &key, &data, 0)) != 0) {
 			fprintf(stderr, "FAIL: put %d: %s\n", i,
 			    db_strerror(ret));
@@ -168,13 +168,13 @@ btree_workload(dbenv)
 	/* Overflow items: __db_big + __db_ovref. */
 	for (i = 0; i < 8; i++) {
 		(void)snprintf(kbuf, sizeof(kbuf), "big%03d", i);
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf);
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf);
 		data.data = big; data.size = 70000;
 		CHK_OK(dbp->put(dbp, txn, &key, &data, 0));
 	}
 	/* A partial put on an overflow item: __db_addrem partial arm. */
 	(void)snprintf(kbuf, sizeof(kbuf), "big%03d", 0);
-	key.data = kbuf; key.size = (u_int32_t)strlen(kbuf);
+	key.data = kbuf; key.size = (uint32_t)strlen(kbuf);
 	memset(&data, 0, sizeof(data));
 	data.data = "PARTIAL"; data.size = 7;
 	data.doff = 100; data.dlen = 7; data.flags = DB_DBT_PARTIAL;
@@ -190,7 +190,7 @@ btree_workload(dbenv)
 	CHK_OK(dbenv->txn_begin(dbenv, NULL, &txn, 0));
 	for (i = 0; i < NRECS - 20; i++) {
 		mkkey(kbuf, i);
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf);
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf);
 		if ((ret = dbp->del(dbp, txn, &key, 0)) != 0 &&
 		    ret != DB_NOTFOUND) {
 			fprintf(stderr, "FAIL: del %d: %s\n", i,
@@ -225,7 +225,7 @@ btree_workload(dbenv)
 	memset(&data, 0, sizeof(data));
 	for (i = 1; i <= 200; i++) {
 		mkkey(kbuf, i);
-		data.data = kbuf; data.size = (u_int32_t)strlen(kbuf);
+		data.data = kbuf; data.size = (uint32_t)strlen(kbuf);
 		CHK_OK(dbp->put(dbp, txn, &key, &data, DB_APPEND));
 	}
 	CHK_OK(txn->commit(txn, 0));
@@ -272,8 +272,8 @@ btree_workload(dbenv)
 	memset(&data, 0, sizeof(data));
 	for (i = 0; i < 100; i++) {
 		mkkey(kbuf, i);
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf);
-		data.data = kbuf; data.size = (u_int32_t)strlen(kbuf);
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf);
+		data.data = kbuf; data.size = (uint32_t)strlen(kbuf);
 		CHK_OK(sub1->put(sub1, txn, &key, &data, 0));
 		CHK_OK(sub2->put(sub2, txn, &key, &data, 0));
 	}
@@ -297,7 +297,7 @@ btree_workload(dbenv)
 	key.data = "dupkey"; key.size = 6;
 	for (i = 0; i < 400; i++) {
 		mkkey(kbuf, i);
-		data.data = kbuf; data.size = (u_int32_t)strlen(kbuf);
+		data.data = kbuf; data.size = (uint32_t)strlen(kbuf);
 		CHK_OK(dbp->put(dbp, txn, &key, &data, 0));
 	}
 	/* Delete through a cursor: __bam_cdel. */
@@ -363,21 +363,21 @@ hash_workload(dbenv)
 	memset(&data, 0, sizeof(data));
 	for (i = 0; i < NRECS; i++) {
 		mkkey(kbuf, i);
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf);
-		data.data = kbuf; data.size = (u_int32_t)strlen(kbuf);
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf);
+		data.data = kbuf; data.size = (uint32_t)strlen(kbuf);
 		CHK_OK(dbp->put(dbp, txn, &key, &data, 0));
 	}
 	/* Replace in place: __ham_replace. */
 	for (i = 0; i < 50; i++) {
 		mkkey(kbuf, i);
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf);
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf);
 		data.data = "REPLACED"; data.size = 8;
 		CHK_OK(dbp->put(dbp, txn, &key, &data, 0));
 	}
 	/* Overflow items in a hash db: __db_big via hash. */
 	for (i = 0; i < 4; i++) {
 		(void)snprintf(kbuf, sizeof(kbuf), "hbig%03d", i);
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf);
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf);
 		data.data = big; data.size = 70000;
 		CHK_OK(dbp->put(dbp, txn, &key, &data, 0));
 	}
@@ -387,7 +387,7 @@ hash_workload(dbenv)
 	CHK_OK(dbenv->txn_begin(dbenv, NULL, &txn, 0));
 	for (i = 0; i < NRECS - 50; i++) {
 		mkkey(kbuf, i);
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf);
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf);
 		(void)dbp->del(dbp, txn, &key, 0);
 	}
 	CHK_OK(txn->commit(txn, 0));
@@ -412,7 +412,7 @@ hash_workload(dbenv)
 	key.data = "hdupkey"; key.size = 7;
 	for (i = 0; i < 500; i++) {
 		mkkey(kbuf, i);
-		data.data = kbuf; data.size = (u_int32_t)strlen(kbuf);
+		data.data = kbuf; data.size = (uint32_t)strlen(kbuf);
 		CHK_OK(dbp->put(dbp, txn, &key, &data, 0));
 	}
 	CHK_OK(txn->commit(txn, 0));
@@ -506,7 +506,7 @@ queue_heap_workload(dbenv)
 	key.flags = DB_DBT_USERMEM;
 	for (i = 0; i < 300; i++) {
 		(void)snprintf(kbuf, sizeof(kbuf), "heap%08d", i);
-		data.data = kbuf; data.size = (u_int32_t)strlen(kbuf);
+		data.data = kbuf; data.size = (uint32_t)strlen(kbuf);
 		CHK_OK(dbp->put(dbp, txn, &key, &data, DB_APPEND));
 	}
 	CHK_OK(txn->commit(txn, 0));
@@ -540,7 +540,7 @@ queue_heap_workload(dbenv)
 	memset(&data, 0, sizeof(data));
 	for (i = 1; i <= 400; i++) {
 		(void)snprintf(kbuf, sizeof(kbuf), "r%08d", i);
-		data.data = kbuf; data.size = (u_int32_t)strlen(kbuf);
+		data.data = kbuf; data.size = (uint32_t)strlen(kbuf);
 		CHK_OK(dbp->put(dbp, txn, &key, &data, DB_APPEND));
 	}
 	/* Overwrite by recno: __bam_repl. */
@@ -582,8 +582,8 @@ fileops_workload(dbenv)
 	memset(&data, 0, sizeof(data));
 	for (i = 0; i < 50; i++) {
 		mkkey(kbuf, i);
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf);
-		data.data = kbuf; data.size = (u_int32_t)strlen(kbuf);
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf);
+		data.data = kbuf; data.size = (uint32_t)strlen(kbuf);
 		CHK_OK(dbp->put(dbp, txn, &key, &data, 0));
 	}
 	CHK_OK(dbp->close(dbp, 0));
@@ -655,7 +655,7 @@ diagnostic_and_prepare(dbenv)
 	/* --- an application log record via DB_ENV->log_put. */
 	memset(&rec, 0, sizeof(rec));
 	rec.data = "cov_logrec_print app record";
-	rec.size = (u_int32_t)strlen((char *)rec.data);
+	rec.size = (uint32_t)strlen((char *)rec.data);
 	CHK_OK(dbenv->log_put(dbenv, &lsn, &rec, 0));
 	CHK_OK(dbenv->log_flush(dbenv, &lsn));
 

@@ -69,13 +69,13 @@
  *	just the mutex for block/wakeup of a hybrid test-and-set mutex
  *
  *
- * PUBLIC: int __db_pthread_mutex_init (ENV *, db_mutex_t, u_int32_t);
+ * PUBLIC: int __db_pthread_mutex_init (ENV *, db_mutex_t, uint32_t);
  */
 int
 __db_pthread_mutex_init(env, mutex, flags)
 	ENV *env;
 	db_mutex_t mutex;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_MUTEX *mutexp;
 	int ret;

@@ -14,7 +14,7 @@
 #include <stdio.h>
 #include <string.h>
 int main(int c,char**v){
-  DB_ENV *e; int r; u_int32_t fl;
+  DB_ENV *e; int r; uint32_t fl;
   if(c<3){fprintf(stderr,"usage: xa <dir> c|a\n");return 2;}
   if((r=db_env_create(&e,0))!=0){printf("create err %d\n",r);return 3;}
   e->set_errpfx(e,"xa");

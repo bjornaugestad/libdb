@@ -652,7 +652,7 @@ run_wthread(arg)
 int
 tm_env_init()
 {
-	u_int32_t flags;
+	uint32_t flags;
 	int ret;
 	char *home;
 
@@ -876,7 +876,7 @@ data_on(gm_addrp, tm_addrp, lm_addrp, fhpp, init)
 			}
 
 			if ((err =
-			    __os_seek(env, fhp, 0, 0, (u_int32_t)len)) != 0 ||
+			    __os_seek(env, fhp, 0, 0, (uint32_t)len)) != 0 ||
 			    (err =
 			    __os_write(env, fhp, &err, 1, &nwrite)) != 0 ||
 			    nwrite != 1) {

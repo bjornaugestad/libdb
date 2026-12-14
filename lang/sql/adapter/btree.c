@@ -74,11 +74,11 @@ extern void __os_yield (ENV *, u_long, u_long);
 /*
  * The DB_SQL_LOCKER structure is used to unlock a DB handle. The id field must
  * be compatible with the id field of the DB_LOCKER struct. We know the first
- * field will be a "u_int32_t id", define enough of a structure here so that
+ * field will be a "uint32_t id", define enough of a structure here so that
  * we can use the id field without including lock.h.
  */
 typedef struct {
-	u_int32_t id;
+	uint32_t id;
 } DB_SQL_LOCKER;
 
 #define	DB_MIN_CACHESIZE 20		/* pages */
@@ -144,7 +144,7 @@ struct BtShared *g_shared_btrees = NULL;
 DB_ENV *g_tmp_env;
 
 /* The unique id for the next shared Btree object created. */
-u_int32_t g_uid_next = 0;
+uint32_t g_uid_next = 0;
 
 /* Number of times we're prepared to try multiple gets. */
 #define	MAX_SMALLS 100
@@ -297,10 +297,10 @@ int dberr2sqlite(int err, Btree *p)
  * be called anyway. That's because the db might be required by other
  * connections.
  */
-int closeDB(Btree *p, DB *dbp, u_int32_t flags)
+int closeDB(Btree *p, DB *dbp, uint32_t flags)
 {
 	char *tableName, *fileName, tableNameBuf[DBNAME_SIZE];
-	u_int32_t remove_flags;
+	uint32_t remove_flags;
 	int ret, needRemove;
 	BtShared *pBt;
 
@@ -1234,7 +1234,7 @@ static int btreeRepStartupFinished(Btree *p)
 	DB_REP_STAT *repStat;
 	BtShared *pBt;
 	sqlite3 *db;
-	u_int32_t electRetry, electTimeout, slept;
+	uint32_t electRetry, electTimeout, slept;
 	int clientSyncComplete, startupComplete;
 
 	pBt = p->pBt;
@@ -1658,8 +1658,8 @@ int btreeOpenEnvironment(Btree *p, int needLock)
 		    pBt->pageSize > 0) ?
 		    pBt->pageSize : SQLITE_DEFAULT_PAGE_SIZE;
 		pDbEnv->set_cachesize(pDbEnv,
-		    (u_int32_t)(cache_sz / GIGABYTE),
-		    (u_int32_t)(cache_sz % GIGABYTE), 0);
+		    (uint32_t)(cache_sz / GIGABYTE),
+		    (uint32_t)(cache_sz % GIGABYTE), 0);
 		if (pBt->pageSize != 0 &&
 		    (ret = pDbEnv->set_mp_pagesize(pDbEnv, pBt->pageSize)) != 0)
 			goto err;
@@ -2644,7 +2644,7 @@ static int btreeInvalidateHandleCache(Btree *p) {
 	CACHED_DB *cached_db, **tables_to_close;
 	DB *dbp;
 	HashElem *e, *e_next;
-	u_int32_t flags;
+	uint32_t flags;
 
 	rc = ret = 0;
 	pBt = p->pBt;
@@ -2755,7 +2755,7 @@ int sqlite3BtreeBeginTrans(Btree *p, int wrflag)
 {
 	BtShared *pBt;
 	int rc;
-	u_int32_t txn_exclPriority;
+	uint32_t txn_exclPriority;
 	u32 temp;
 
 	log_msg(LOG_VERBOSE,
@@ -2891,7 +2891,7 @@ int sqlite3BtreeCommitPhaseTwo(Btree *p, int bCleanup)
 	char *oldTableName, oldTableNameBuf[DBNAME_SIZE], *fileName;
 	int needVacuum, rc, ret, t_rc;
 	int in_trans, removeFlags;
-	u_int32_t defaultTxnPriority;
+	uint32_t defaultTxnPriority;
 #ifdef BDBSQL_SHARE_PRIVATE
 	int deleted = 0; /* indicates tables were deleted */
 	int needsunlock = 0;
@@ -3277,7 +3277,7 @@ static int btreeConfigureDbHandle(Btree *p, int iTable, DB **dbpp)
 	DB *dbp;
 	DB_MPOOLFILE *pMpf;
 	int ret;
-	u_int32_t flags;
+	uint32_t flags;
 #ifndef BDBSQL_SINGLE_THREAD
 	TableInfo *tableInfo;
 
@@ -3929,7 +3929,7 @@ int indexIsCollated(KeyInfo *keyInfo)
 /* Indexes created before 5.1 do not support duplicates.*/
 int supportsDuplicates(DB *db)
 {
-	u_int32_t val;
+	uint32_t val;
 	db->get_flags(db, &val);
 	return (val & DB_DUPSORT);
 }
@@ -4480,7 +4480,7 @@ int sqlite3BtreeData(BtCursor *pCur, u32 offset, u32 amt, void *pBuf)
 	return SQLITE_OK;
 }
 
-void *allocateCursorIndex(BtCursor *pCur, u_int32_t amount)
+void *allocateCursorIndex(BtCursor *pCur, uint32_t amount)
 {
 	if (pCur->index.ulen < amount) {
 		pCur->index.ulen = amount * 2;
@@ -4502,7 +4502,7 @@ void *allocateCursorIndex(BtCursor *pCur, u_int32_t amount)
 void *btreeCreateIndexKey(BtCursor *pCur)
 {
 	u32 hdrSize;
-	u_int32_t amount;
+	uint32_t amount;
 	unsigned char *aKey = (unsigned char *)pCur->key.data;
 	unsigned char *data = (unsigned char *)pCur->data.data;
 	unsigned char *newKey;
@@ -4720,7 +4720,7 @@ err:		if (ret == DB_NOTFOUND)
 int sqlite3BtreeFirst(BtCursor *pCur, int *pRes)
 {
 	DB *tmp_db;
-	u_int32_t get_flag;
+	uint32_t get_flag;
 	int rc, ret;
 
 	log_msg(LOG_VERBOSE, "sqlite3BtreeFirst(%p, %p)", pCur, pRes);
@@ -4968,7 +4968,7 @@ int sqlite3BtreeInsert(
 		pCur->key.data = &encKey;
 	} else {
 		pCur->key.data = (void *)pKey;
-		pCur->key.size = (u_int32_t)nKey;
+		pCur->key.size = (uint32_t)nKey;
 	}
 	if (pCur->isDupIndex)
 		splitIndexKey(pCur);
@@ -5209,7 +5209,7 @@ int sqlite3BtreeClearTable(Btree *p, int iTable, int *pnChange)
 	char *tableName, tableNameBuf[DBNAME_SIZE];
 	char *oldTableName, oldTableNameBuf[DBNAME_SIZE], *fileName;
 	int need_truncate, rc, ret, tryfast;
-	u_int32_t count;
+	uint32_t count;
 
 	log_msg(LOG_VERBOSE, "sqlite3BtreeClearTable(%p, %u, %p)",
 	    p, iTable, pnChange);
@@ -5391,7 +5391,7 @@ int sqlite3BtreeDropTable(Btree *p, int iTable, int *piMoved)
 
 		memset(&key, 0, sizeof(key));
 		key.data = oldTableName;
-		key.size = (u_int32_t)strlen(oldTableName);
+		key.size = (uint32_t)strlen(oldTableName);
 		key.flags = DB_DBT_USERMEM;
 		/* If the renamed table already exists, we could be in one of
 		 * two possible situations:
@@ -6107,7 +6107,7 @@ int sqlite3BtreeSetPageSize(Btree *p, int pageSize, int nReserve, int iFix)
 int sqlite3BtreeGetPageSize(Btree *p)
 {
 	BtShared *pBt;
-	u_int32_t pagesize;
+	uint32_t pagesize;
 
 	log_msg(LOG_VERBOSE, "sqlite3BtreeGetPageSize(%p)", p);
 
@@ -6168,8 +6168,8 @@ int sqlite3BtreeMaxPageCount(Btree *p, int mxPage)
 	BtShared *pBt;
 	CACHED_DB *cached_db;
 	DB_MPOOLFILE *pMpf;
-	u_int32_t gBytes, bytes;
-	u_int32_t pgSize;
+	uint32_t gBytes, bytes;
+	uint32_t pgSize;
 	db_pgno_t minPgNo;
 	HashElem *e;
 
@@ -6222,8 +6222,8 @@ int sqlite3BtreeMaxPageCount(Btree *p, int mxPage)
 	 */
 	newPgCnt = (mxPage < (int)minPgNo) ? (int)minPgNo : mxPage;
 
-	gBytes = (u_int32_t) (newPgCnt / (GIGABYTE / pgSize));
-	bytes = (u_int32_t) ((newPgCnt % (GIGABYTE / pgSize)) * pgSize);
+	gBytes = (uint32_t) (newPgCnt / (GIGABYTE / pgSize));
+	bytes = (uint32_t) ((newPgCnt % (GIGABYTE / pgSize)) * pgSize);
 	if (pMpf->set_maxsize(pMpf, gBytes, bytes) != 0)
 		return defPgCnt;
 
@@ -7362,8 +7362,8 @@ static int openPrivateEnvironment(Btree *p, int startFamily)
 	cache_sz *= (pBt->pageSize > 0) ?
 	    pBt->pageSize : SQLITE_DEFAULT_PAGE_SIZE;
 	pDbEnv->set_cachesize(pDbEnv,
-	    (u_int32_t)(cache_sz / GIGABYTE),
-	    (u_int32_t)(cache_sz % GIGABYTE), 0);
+	    (uint32_t)(cache_sz / GIGABYTE),
+	    (uint32_t)(cache_sz % GIGABYTE), 0);
 	if (pBt->pageSize != 0 &&
 	    (ret = pDbEnv->set_mp_pagesize(pDbEnv, pBt->pageSize)) != 0)
 		goto err;

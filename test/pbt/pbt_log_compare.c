@@ -14,7 +14,7 @@
  *
  * Contract from the source comment:
  *	"Compare two LSN's; return 1, 0, -1 if first is >, == or < second."
- * A DB_LSN is (u_int32_t file, u_int32_t offset) ordered lexicographically
+ * A DB_LSN is (uint32_t file, uint32_t offset) ordered lexicographically
  * by (file, offset).  So log_compare is a total order and its result is
  * always in {-1, 0, 1}.  These properties are exactly the total-order
  * axioms, verifiable against a buggy implementation.
@@ -33,8 +33,8 @@ static DB_LSN
 draw_lsn(hegel_test_case *tc)
 {
 	DB_LSN l;
-	l.file = (u_int32_t)hegel_draw_int(tc, hegel_integers(0, 8));
-	l.offset = (u_int32_t)hegel_draw_int(tc, hegel_integers(0, 8));
+	l.file = (uint32_t)hegel_draw_int(tc, hegel_integers(0, 8));
+	l.offset = (uint32_t)hegel_draw_int(tc, hegel_integers(0, 8));
 	return (l);
 }
 

@@ -37,7 +37,7 @@ __rep_allreq(env, rp, eid)
 	REP_THROTTLE repth;
 	__rep_newfile_args nf_args;
 	uintptr_t bulkoff;
-	u_int32_t bulkflags, end_flag, flags, use_bulk;
+	uint32_t bulkflags, end_flag, flags, use_bulk;
 	int arch_flag, ret, t_ret;
 	u_int8_t buf[__REP_NEWFILE_SIZE];
 	size_t len;
@@ -253,7 +253,7 @@ __rep_log(env, ip, rp, rec, eid, savetime, ret_lsnp)
 	LOG *lp;
 	REP *rep;
 	int is_dup, master, ret;
-	u_int32_t gapflags;
+	uint32_t gapflags;
 
 	is_dup = ret = 0;
 	db_rep = env->rep_handle;
@@ -411,7 +411,7 @@ __rep_log_split(env, ip, rp, rec, ret_lsnp, last_lsnp)
 	__rep_control_args tmprp;
 	__rep_bulk_args b_args;
 	int is_dup, ret, save_ret;
-	u_int32_t save_flags;
+	uint32_t save_flags;
 	u_int8_t *p, *ep;
 
 	memset(&logrec, 0, sizeof(logrec));
@@ -548,7 +548,7 @@ __rep_logreq(env, rp, rec, eid)
 	__rep_logreq_args lr_args;
 	__rep_newfile_args nf_args;
 	uintptr_t bulkoff;
-	u_int32_t bulkflags, use_bulk;
+	uint32_t bulkflags, use_bulk;
 	int count, ret, t_ret;
 	u_int8_t buf[__REP_NEWFILE_SIZE];
 	size_t len;
@@ -782,14 +782,14 @@ err:
  * gapflags are flags that may override the algorithm or control the
  *	processing in some way.
  *
- * PUBLIC: int __rep_loggap_req (ENV *, REP *, DB_LSN *, u_int32_t);
+ * PUBLIC: int __rep_loggap_req (ENV *, REP *, DB_LSN *, uint32_t);
  */
 int
 __rep_loggap_req(env, rep, lsnp, gapflags)
 	ENV *env;
 	REP *rep;
 	DB_LSN *lsnp;
-	u_int32_t gapflags;
+	uint32_t gapflags;
 {
 	DBT max_lsn_dbt, *max_lsn_dbtp;
 	DB_LOG *dblp;
@@ -797,7 +797,7 @@ __rep_loggap_req(env, rep, lsnp, gapflags)
 	LOG *lp;
 	__rep_logreq_args lr_args;
 	size_t len;
-	u_int32_t ctlflags, flags, type;
+	uint32_t ctlflags, flags, type;
 	int master, ret;
 	u_int8_t buf[__REP_LOGREQ_SIZE];
 

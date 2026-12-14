@@ -90,7 +90,7 @@ main(int argc, char *argv[])
 	DB_ENV *env;
 	int i, ret;
 	char vbuf[64];
-	u_int32_t nreach;
+	uint32_t nreach;
 	const char *dir;
 
 	dir = argc > 1 ? argv[1] : "CURADJ_DUP_TESTDIR";

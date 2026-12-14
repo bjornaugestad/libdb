@@ -48,9 +48,9 @@ static void	tcl_db_free (void *);
 static void *	tcl_db_malloc (size_t);
 static void *	tcl_db_realloc (void *, size_t);
 static int	tcl_dup_compare (DB *, const DBT *, const DBT *);
-static u_int32_t tcl_h_hash (DB *, const void *, u_int32_t);
-static int	tcl_isalive (DB_ENV *, pid_t, db_threadid_t, u_int32_t);
-static u_int32_t tcl_part_callback (DB *, DBT *);
+static uint32_t tcl_h_hash (DB *, const void *, uint32_t);
+static int	tcl_isalive (DB_ENV *, pid_t, db_threadid_t, uint32_t);
+static uint32_t tcl_part_callback (DB *, DBT *);
 static int	 tcl_set_partition_dirs
 			(Tcl_Interp *, DB *, Tcl_Obj *);
 static int	 tcl_set_partition_keys
@@ -650,8 +650,8 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
 	};
 	DB_ENV *dbenv;
 	Tcl_Obj **myobjv;
-	u_int32_t cr_flags, gbytes, bytes, logbufset, logmaxset;
-	u_int32_t open_flags, rep_flags, set_flags, uintarg;
+	uint32_t cr_flags, gbytes, bytes, logbufset, logmaxset;
+	uint32_t open_flags, rep_flags, set_flags, uintarg;
 	int i, mode, myobjc, ncaches, optindex, result, ret;
 	long shm;
 	char *arg, *home, *passwd;
@@ -659,7 +659,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
 	Tcl_Obj **myobjv1;
 	time_t timestamp;
 	long v;
-	u_int32_t detect, time_flag;
+	uint32_t detect, time_flag;
 	u_int8_t *conflicts;
 	int intarg, intarg2, j, nmodes, temp;
 #endif
@@ -1200,7 +1200,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
 			if (result == TCL_OK) {
 				_debug_check();
 				ret = dbenv->set_mp_mtxcount(dbenv,
-				    (u_int32_t)intarg);
+				    (uint32_t)intarg);
 				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_STD(ret), "mutex count");
 			}
@@ -1216,7 +1216,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
 			if (result == TCL_OK) {
 				_debug_check();
 				ret = dbenv->set_mp_pagesize(dbenv,
-				    (u_int32_t)intarg);
+				    (uint32_t)intarg);
 				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_STD(ret), "pagesize");
 			}
@@ -1232,7 +1232,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
 			if (result == TCL_OK) {
 				_debug_check();
 				ret = dbenv->set_mp_tablesize(dbenv,
-				    (u_int32_t)intarg);
+				    (uint32_t)intarg);
 				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_STD(ret), "tablesize");
 			}
@@ -1685,7 +1685,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
 	 */
 	if (logmaxset) {
 		_debug_check();
-		ret = dbenv->set_lg_max(dbenv, (u_int32_t)logmaxset);
+		ret = dbenv->set_lg_max(dbenv, (uint32_t)logmaxset);
 		result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 		    "log_max");
 	}
@@ -1907,7 +1907,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
 	ENV *env;
 
 	Tcl_Obj **myobjv;
-	u_int32_t gbytes, bytes, open_flags, set_flags, uintarg;
+	uint32_t gbytes, bytes, open_flags, set_flags, uintarg;
 	int endarg, encenble, i, intarg, mode, myobjc, ncaches, excl, nowait;
 	int optindex, result, ret, set_err, set_msg, set_pfx, subdblen;
 	u_char *subdbtmp;
@@ -2975,7 +2975,7 @@ bdb_SeqOpen(interp, objc, objv, ip, seqp)
 	db_recno_t recno;
 	db_seq_t min, max, value;
 	Tcl_WideInt tcl_value;
-	u_int32_t flags, oflags;
+	uint32_t flags, oflags;
 	int cache, endarg, i, optindex, result, ret, setrange, setvalue, v;
 	char *arg, *db, msg[MSG_SIZE];
 
@@ -3205,7 +3205,7 @@ bdb_DbRemove(interp, objc, objv)
 	DB_ENV *dbenv;
 	DB_TXN *txn;
 	ENV *env;
-	u_int32_t enc_flag, iflags, set_flags;
+	uint32_t enc_flag, iflags, set_flags;
 	int endarg, i, optindex, result, ret, subdblen;
 	u_char *subdbtmp;
 	char *arg, *db, *dbr, msg[MSG_SIZE], *passwd, *subdb, *subdbr;
@@ -3566,7 +3566,7 @@ bdb_DbRename(interp, objc, objv)
 	DB_ENV *dbenv;
 	DB_TXN *txn;
 	ENV *env;
-	u_int32_t enc_flag, iflags, set_flags;
+	uint32_t enc_flag, iflags, set_flags;
 	int endarg, i, newlen, optindex, result, ret, subdblen;
 	u_char *subdbtmp;
 	char *arg, *db, *dbr, msg[MSG_SIZE], *newname, *newnamer, *passwd;
@@ -3969,8 +3969,8 @@ bdb_DbVerify(interp, objc, objv, ip)
 	int (*bt_compare) (DB *, const DBT *, const DBT *);
 	int (*dup_compare) (DB *, const DBT *, const DBT *);
 	int (*h_compare) (DB *, const DBT *, const DBT *);
-	u_int32_t (*h_hash)(DB *, const void *, u_int32_t);
-	u_int32_t enc_flag, flags, set_flags;
+	uint32_t (*h_hash)(DB *, const void *, uint32_t);
+	uint32_t enc_flag, flags, set_flags;
 	int endarg, i, optindex, result, ret, subdblen;
 	char *arg, *db, *errpfx, *passwd, *subdb;
 	u_char *subdbtmp;
@@ -4483,7 +4483,7 @@ bdb_MsgType(interp, objc, objv)
 {
 	__rep_control_args *rp;
 	Tcl_Obj *msgname;
-	u_int32_t len, msgtype, swaptype;
+	uint32_t len, msgtype, swaptype;
 	int freerp, ret;
 
 	/*
@@ -4551,7 +4551,7 @@ bdb_DbUpgrade(interp, objc, objv)
 	};
 	DB_ENV *dbenv;
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 	int endarg, i, optindex, result, ret;
 	char *arg, *db;
 
@@ -4742,11 +4742,11 @@ err:		__db_errx(dbp->env, "Tcl %s callback failed", errname);
  * this works much the same way, only we're given a buffer and a length
  * instead of two DBTs.
  */
-static u_int32_t
+static uint32_t
 tcl_h_hash(dbp, buf, len)
 	DB *dbp;
 	const void *buf;
-	u_int32_t len;
+	uint32_t len;
 {
 	DBTCL_INFO *ip;
 	Tcl_Interp *interp;
@@ -4771,7 +4771,7 @@ tcl_h_hash(dbp, buf, len)
 		goto err;
 
 	Tcl_DecrRefCount(objv[1]);
-	return ((u_int32_t)hval);
+	return ((uint32_t)hval);
 
 err:	__db_errx(dbp->env, "Tcl h_hash callback failed");
 	(void)__env_panic(dbp->env, DB_RUNRECOVERY);
@@ -4783,7 +4783,7 @@ tcl_isalive(dbenv, pid, tid, flags)
 	DB_ENV *dbenv;
 	pid_t pid;
 	db_threadid_t tid;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	DBTCL_INFO *ip;
@@ -4832,7 +4832,7 @@ err:	env = dbenv->env;
 /*
  * tcl_part_callback --
  */
-static u_int32_t
+static uint32_t
 tcl_part_callback(dbp, data)
 	DB *dbp;
 	DBT *data;
@@ -4858,7 +4858,7 @@ tcl_part_callback(dbp, data)
 		goto err;
 
 	Tcl_DecrRefCount(objv[1]);
-	return ((u_int32_t)hval);
+	return ((uint32_t)hval);
 
 err:	__db_errx(dbp->env, "Tcl part_callback callback failed");
 	(void)__env_panic(dbp->env, DB_RUNRECOVERY);
@@ -4870,7 +4870,7 @@ err:	__db_errx(dbp->env, "Tcl part_callback callback failed");
  *	Replication send callback.
  *
  * PUBLIC: int tcl_rep_send __P((DB_ENV *,
- * PUBLIC:      const DBT *, const DBT *, const DB_LSN *, int, u_int32_t));
+ * PUBLIC:      const DBT *, const DBT *, const DB_LSN *, int, uint32_t));
  */
 int
 tcl_rep_send(dbenv, control, rec, lsnp, eid, flags)
@@ -4878,7 +4878,7 @@ tcl_rep_send(dbenv, control, rec, lsnp, eid, flags)
 	const DBT *control, *rec;
 	const DB_LSN *lsnp;
 	int eid;
-	u_int32_t flags;
+	uint32_t flags;
 {
 #define	TCLDB_SENDITEMS	7
 #define	TCLDB_MAXREPFLAGS 32
@@ -5046,7 +5046,7 @@ tcl_set_partition_keys(interp, dbp, obj, keyp)
 {
 	DBT *keys, *kp;
 	Tcl_Obj **obj_list;
-	u_int32_t i, count;
+	uint32_t i, count;
 	int ret;
 
 	*keyp = NULL;
@@ -5064,7 +5064,7 @@ tcl_set_partition_keys(interp, dbp, obj, keyp)
 		kp->data = Tcl_GetStringFromObj(obj_list[i], (int*)&kp->size);
 
 	if ((ret = dbp->set_partition(dbp,
-	     (u_int32_t)count + 1, keys, NULL)) != 0)
+	     (uint32_t)count + 1, keys, NULL)) != 0)
 		return (ret);
 
 	return (0);
@@ -5078,7 +5078,7 @@ tcl_set_partition_dirs(interp, dbp, obj)
 {
 	char **dp, **dirs;
 	Tcl_Obj **obj_list;
-	u_int32_t i, count;
+	uint32_t i, count;
 	int ret;
 
 	if ((ret = Tcl_ListObjGetElements(interp,

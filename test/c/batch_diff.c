@@ -88,7 +88,7 @@ static int phase_verdicts;
 } while (0)
 
 static void
-fill_key(DBT *k, u_int32_t *kb, u_int32_t v)
+fill_key(DBT *k, uint32_t *kb, uint32_t v)
 {
 	*kb = v;
 	memset(k, 0, sizeof(*k));
@@ -97,7 +97,7 @@ fill_key(DBT *k, u_int32_t *kb, u_int32_t v)
 }
 
 static void
-fill_out(DBT *d, char *buf, u_int32_t len)
+fill_out(DBT *d, char *buf, uint32_t len)
 {
 	memset(d, 0, sizeof(*d));
 	d->data = buf;
@@ -109,14 +109,14 @@ fill_out(DBT *d, char *buf, u_int32_t len)
  * Phase 1 -- values, not-founds, error codes, DB_BUFFER_SMALL.
  */
 static void
-phase1_values(u_int32_t nkeys)
+phase1_values(uint32_t nkeys)
 {
 	DBT keys_i[MAXBATCH], datas_i[MAXBATCH];
 	DBT keys_b[MAXBATCH], datas_b[MAXBATCH];
-	u_int32_t kb_i[MAXBATCH], kb_b[MAXBATCH];
+	uint32_t kb_i[MAXBATCH], kb_b[MAXBATCH];
 	char buf_i[MAXBATCH][VALSZ + 8], buf_b[MAXBATCH][VALSZ + 8];
 	int rets_i[MAXBATCH], rets_b[MAXBATCH];
-	u_int32_t i, n, pick;
+	uint32_t i, n, pick;
 	unsigned seed = 424242;
 	int ret, mism;
 
@@ -133,7 +133,7 @@ phase1_values(u_int32_t nkeys)
 		case 2: pick = nkeys + (i * 7); break;		/* absent */
 		case 3: pick = 5; break;			/* repeat */
 		default:
-			pick = (u_int32_t)(rand_r(&seed) % nkeys);
+			pick = (uint32_t)(rand_r(&seed) % nkeys);
 			break;
 		}
 		fill_key(&keys_i[i], &kb_i[i], pick);
@@ -185,7 +185,7 @@ phase1_values(u_int32_t nkeys)
 	 */
 	{
 		DBT k1, d1, k2, d2;
-		u_int32_t k1b, k2b;
+		uint32_t k1b, k2b;
 		char tiny1[4], tiny2[4];
 		int r1, r2[1];
 
@@ -215,15 +215,15 @@ phase1_values(u_int32_t nkeys)
  * as a real committed reader's do.
  */
 static int
-readset_delta(int use_batch, u_int32_t n, u_int32_t spread, u_int32_t base)
+readset_delta(int use_batch, uint32_t n, uint32_t spread, uint32_t base)
 {
 	DB_LOCK_STAT *lk;
 	DB_TXN *txn;
 	DBT keys[MAXBATCH], datas[MAXBATCH];
-	u_int32_t kb[MAXBATCH];
+	uint32_t kb[MAXBATCH];
 	char buf[MAXBATCH][VALSZ + 8];
 	int rets[MAXBATCH];
-	u_int32_t after, before, i;
+	uint32_t after, before, i;
 	int ret;
 
 	if ((ret = env->txn_begin(env, NULL, &txn, DB_TXN_SERIALIZABLE)) != 0)
@@ -282,9 +282,9 @@ readset_delta(int use_batch, u_int32_t n, u_int32_t spread, u_int32_t base)
  * role, one difference: which code fetched it.
  */
 static void
-phase2_readset(u_int32_t nkeys)
+phase2_readset(uint32_t nkeys)
 {
-	u_int32_t n, spread, half;
+	uint32_t n, spread, half;
 	int d_first_i, d_first_b;
 
 	n = 32;
@@ -352,12 +352,12 @@ phase2_readset(u_int32_t nkeys)
  * Returns the two transactions' outcomes through rc1p/rc2p.
  */
 static void
-pivot_pair(int use_batch, u_int32_t iso_flag, u_int32_t keyA, u_int32_t keyB,
+pivot_pair(int use_batch, uint32_t iso_flag, uint32_t keyA, uint32_t keyB,
     int *rc1p, int *rc2p)
 {
 	DB_TXN *t1, *t2;
 	DBT k, d;
-	u_int32_t kbuf1, kbuf2;
+	uint32_t kbuf1, kbuf2;
 	char out1[VALSZ + 8], out2[VALSZ + 8], val[VALSZ];
 	int rets[1], rc1, rc2, ret;
 
@@ -419,10 +419,10 @@ pivot_pair(int use_batch, u_int32_t iso_flag, u_int32_t keyA, u_int32_t keyB,
 #define	IS_LOCK_ABORT(r)	((r) == DB_LOCK_DEADLOCK || (r) == DB_LOCK_NOTGRANTED)
 
 static void
-phase3_isolation(u_int32_t nkeys)
+phase3_isolation(uint32_t nkeys)
 {
 	const char *only;
-	u_int32_t armspan, keyA, keyB, spread;
+	uint32_t armspan, keyA, keyB, spread;
 	int i, iter, do_batch, do_indiv, rc1, rc2;
 	int ssi_i, ssi_b, si_i, si_b, dl_i, dl_b, armed_i, armed_b;
 
@@ -459,16 +459,16 @@ phase3_isolation(u_int32_t nkeys)
 	 * committed in lockstep it deadlocked instead of testing isolation.)
 	 */
 	iter = 10;
-	spread = nkeys / (4 * ((u_int32_t)iter * 4 + 4));
+	spread = nkeys / (4 * ((uint32_t)iter * 4 + 4));
 	if (spread < 8)
 		spread = 8;
-	armspan = (u_int32_t)iter * 4 + 4;
+	armspan = (uint32_t)iter * 4 + 4;
 	ssi_i = ssi_b = si_i = si_b = dl_i = dl_b = 0;
 	armed_i = armed_b = 0;
 
 #define	PAIR(armno, it)							\
-	keyA = ((armno) * armspan + (u_int32_t)(it) * 4 + 1) * spread,	\
-	keyB = ((armno) * armspan + (u_int32_t)(it) * 4 + 3) * spread
+	keyA = ((armno) * armspan + (uint32_t)(it) * 4 + 1) * spread,	\
+	keyB = ((armno) * armspan + (uint32_t)(it) * 4 + 3) * spread
 
 	for (i = 0; i < iter; i++) {
 		/* SERIALIZABLE: the skew must be prevented. */
@@ -572,11 +572,11 @@ int
 main(int argc, char **argv)
 {
 	DBT key, data;
-	u_int32_t i, kb, nkeys;
+	uint32_t i, kb, nkeys;
 	char val[VALSZ];
 	const char *home;
 	int ret, rs_mode, rs_batch;
-	u_int32_t rs_base;
+	uint32_t rs_base;
 
 	/*
 	 * "readset <indiv|batch> <base>" is the fresh-process read-set probe.
@@ -590,9 +590,9 @@ main(int argc, char **argv)
 	 */
 	rs_mode = (argc > 3 && strcmp(argv[1], "readset") == 0);
 	rs_batch = rs_mode && strcmp(argv[2], "batch") == 0;
-	rs_base = rs_mode ? (u_int32_t)atoi(argv[3]) : 0;
+	rs_base = rs_mode ? (uint32_t)atoi(argv[3]) : 0;
 
-	nkeys = (argc > 1 && !rs_mode) ? (u_int32_t)atoi(argv[1]) : 4000;
+	nkeys = (argc > 1 && !rs_mode) ? (uint32_t)atoi(argv[1]) : 4000;
 	if (nkeys < 512)
 		nkeys = 512;
 	if ((home = getenv("BATCH_DIFF_HOME")) == NULL)
@@ -652,7 +652,7 @@ main(int argc, char **argv)
 		 * starting at the requested base, read by the requested arm.
 		 * The stride matches phase 2's so the two agree.
 		 */
-		u_int32_t spread = (nkeys / 2) / 34;
+		uint32_t spread = (nkeys / 2) / 34;
 		if (spread < 8)
 			spread = 8;
 		printf("READSET arm=%s base=%u stride=%u delta=%d\n",

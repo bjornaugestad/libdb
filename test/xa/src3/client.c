@@ -209,7 +209,7 @@ main(int argc, char* argv[])
 	void *results = NULL;
 	char *names[NUM_SERVERS];
 	DB_ENV *dbenv;
-	u_int32_t flags = DB_INIT_MPOOL | DB_INIT_LOG | DB_INIT_TXN |
+	uint32_t flags = DB_INIT_MPOOL | DB_INIT_LOG | DB_INIT_TXN |
 	  DB_INIT_LOCK | DB_CREATE | DB_THREAD | DB_RECOVER | DB_REGISTER;
 
 	names[0] = "1";

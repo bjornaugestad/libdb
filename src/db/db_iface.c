@@ -21,25 +21,25 @@
 #include "dbinc/txn.h"
 
 static int __db_associate_arg __P((DB *, DB *,
-    int (*)(DB *, const DBT *, const DBT *, DBT *), u_int32_t));
-static int __dbc_del_arg (DBC *, u_int32_t);
-static int __dbc_pget_arg (DBC *, DBT *, u_int32_t);
-static int __dbc_put_arg (DBC *, DBT *, DBT *, u_int32_t);
+    int (*)(DB *, const DBT *, const DBT *, DBT *), uint32_t));
+static int __dbc_del_arg (DBC *, uint32_t);
+static int __dbc_pget_arg (DBC *, DBT *, uint32_t);
+static int __dbc_put_arg (DBC *, DBT *, DBT *, uint32_t);
 static int __db_curinval (const ENV *);
-static int __db_cursor_arg (DB *, u_int32_t);
-static int __db_del_arg (DB *, DBT *, u_int32_t);
-static int __db_get_arg (const DB *, DBT *, DBT *, u_int32_t);
-static int __db_join_arg (DB *, DBC **, u_int32_t);
+static int __db_cursor_arg (DB *, uint32_t);
+static int __db_del_arg (DB *, DBT *, uint32_t);
+static int __db_get_arg (const DB *, DBT *, DBT *, uint32_t);
+static int __db_join_arg (DB *, DBC **, uint32_t);
 static int __db_open_arg __P((DB *,
-    DB_TXN *, const char *, const char *, DBTYPE, u_int32_t));
-static int __db_pget_arg (DB *, DBT *, u_int32_t);
-static int __db_put_arg (DB *, DBT *, DBT *, u_int32_t);
+    DB_TXN *, const char *, const char *, DBTYPE, uint32_t));
+static int __db_pget_arg (DB *, DBT *, uint32_t);
+static int __db_put_arg (DB *, DBT *, DBT *, uint32_t);
 static int __dbt_ferr (const DB *, const char *, const DBT *, int);
 static int __db_compact_func
-    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
+    (DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *);
 static int __db_associate_foreign_arg __P((DB *, DB *,
     int (*)(DB *, const DBT *, DBT *, const DBT *, int *),
-    u_int32_t));
+    uint32_t));
 
 /*
  * These functions implement the Berkeley DB API.  They are organized in a
@@ -66,19 +66,19 @@ static int __db_associate_foreign_arg __P((DB *, DB *,
  *	DB->associate pre/post processing.
  *
  * PUBLIC: int __db_associate_pp __P((DB *, DB_TXN *, DB *,
- * PUBLIC:     int (*)(DB *, const DBT *, const DBT *, DBT *), u_int32_t));
+ * PUBLIC:     int (*)(DB *, const DBT *, const DBT *, DBT *), uint32_t));
  */
 int
 __db_associate_pp(dbp, txn, sdbp, callback, flags)
 	DB *dbp, *sdbp;
 	DB_TXN *txn;
 	int (*callback) (DB *, const DBT *, const DBT *, DBT *);
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *sdbc;
 	DB_THREAD_INFO *ip;
 	ENV *env;
-	u_int32_t cq_i;
+	uint32_t cq_i;
 	int handle_check, ret, t_ret, txn_local;
 
 	env = dbp->env;
@@ -155,7 +155,7 @@ static int
 __db_associate_arg(dbp, sdbp, callback, flags)
 	DB *dbp, *sdbp;
 	int (*callback) (DB *, const DBT *, const DBT *, DBT *);
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	int ret;
@@ -227,12 +227,12 @@ __db_associate_arg(dbp, sdbp, callback, flags)
  * __db_close_pp --
  *	DB->close pre/post processing.
  *
- * PUBLIC: int __db_close_pp (DB *, u_int32_t);
+ * PUBLIC: int __db_close_pp (DB *, uint32_t);
  */
 int
 __db_close_pp(dbp, flags)
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -276,14 +276,14 @@ __db_close_pp(dbp, flags)
  * __db_cursor_pp --
  *	DB->cursor pre/post processing.
  *
- * PUBLIC: int __db_cursor_pp (DB *, DB_TXN *, DBC **, u_int32_t);
+ * PUBLIC: int __db_cursor_pp (DB *, DB_TXN *, DBC **, uint32_t);
  */
 int
 __db_cursor_pp(dbp, txn, dbcp, flags)
 	DB *dbp;
 	DB_TXN *txn;
 	DBC **dbcp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -353,7 +353,7 @@ err:	/* Release replication block on error. */
  *	DB->cursor.
  *
  * PUBLIC: int __db_cursor __P((DB *,
- * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DBC **, u_int32_t));
+ * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DBC **, uint32_t));
  */
 int
 __db_cursor(dbp, ip, txn, dbcp, flags)
@@ -361,7 +361,7 @@ __db_cursor(dbp, ip, txn, dbcp, flags)
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
 	DBC **dbcp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *dbc;
 	ENV *env;
@@ -378,7 +378,7 @@ __db_cursor(dbp, ip, txn, dbcp, flags)
 		 * level requested: SERIALIZABLE (SSI) if asked for explicitly or
 		 * defaulted by the env, otherwise plain snapshot isolation.
 		 */
-		u_int32_t txnflags =
+		uint32_t txnflags =
 		    (LF_ISSET(DB_TXN_SERIALIZABLE) ||
 		    F_ISSET(env->dbenv, DB_ENV_TXN_SERIALIZABLE)) ?
 		    DB_TXN_SERIALIZABLE : DB_TXN_SNAPSHOT;
@@ -435,7 +435,7 @@ err:	(void)__dbc_close(dbc);
 static int
 __db_cursor_arg(dbp, flags)
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 
@@ -476,14 +476,14 @@ __db_cursor_arg(dbp, flags)
  * __db_del_pp --
  *	DB->del pre/post processing.
  *
- * PUBLIC: int __db_del_pp (DB *, DB_TXN *, DBT *, u_int32_t);
+ * PUBLIC: int __db_del_pp (DB *, DB_TXN *, DBT *, uint32_t);
  */
 int
 __db_del_pp(dbp, txn, key, flags)
 	DB *dbp;
 	DB_TXN *txn;
 	DBT *key;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -546,7 +546,7 @@ static int
 __db_del_arg(dbp, key, flags)
 	DB *dbp;
 	DBT *key;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	int ret;
@@ -586,14 +586,14 @@ copy:		if ((ret = __dbt_usercopy(env, key)) != 0)
  * __db_exists --
  *	DB->exists implementation.
  *
- * PUBLIC: int __db_exists (DB *, DB_TXN *, DBT *, u_int32_t);
+ * PUBLIC: int __db_exists (DB *, DB_TXN *, DBT *, uint32_t);
  */
 int
 __db_exists(dbp, txn, key, flags)
 	DB *dbp;
 	DB_TXN *txn;
 	DBT *key;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBT data;
 	int ret;
@@ -679,18 +679,18 @@ err:	ENV_LEAVE(env, ip);
  * __db_get_pp --
  *	DB->get pre/post processing.
  *
- * PUBLIC: int __db_get_pp (DB *, DB_TXN *, DBT *, DBT *, u_int32_t);
+ * PUBLIC: int __db_get_pp (DB *, DB_TXN *, DBT *, DBT *, uint32_t);
  */
 int
 __db_get_pp(dbp, txn, key, data, flags)
 	DB *dbp;
 	DB_TXN *txn;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
-	u_int32_t mode;
+	uint32_t mode;
 	int handle_check, ignore_lease, ret, t_ret, txn_local;
 
 	env = dbp->env;
@@ -762,7 +762,7 @@ err:	if (txn_local &&
  *	DB->get.
  *
  * PUBLIC: int __db_get __P((DB *,
- * PUBLIC:     DB_THREAD_INFO *, DB_TXN *, DBT *, DBT *, u_int32_t));
+ * PUBLIC:     DB_THREAD_INFO *, DB_TXN *, DBT *, DBT *, uint32_t));
  */
 int
 __db_get(dbp, ip, txn, key, data, flags)
@@ -770,10 +770,10 @@ __db_get(dbp, ip, txn, key, data, flags)
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *dbc;
-	u_int32_t mode;
+	uint32_t mode;
 	int ret, t_ret;
 
 	/*
@@ -837,7 +837,7 @@ static int
 __db_get_arg(dbp, key, data, flags)
 	const DB *dbp;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	int dirty, multi, ret;
@@ -982,7 +982,7 @@ err:		return (__db_ferr(env, "DB->get", 0));
  *	per-key codes.
  *
  * EXTERN: int db_get_multiple __P((DB *, DB_TXN *,
- * EXTERN:     DBT *, DBT *, int *, u_int32_t, u_int32_t));
+ * EXTERN:     DBT *, DBT *, int *, uint32_t, uint32_t));
  */
 int
 db_get_multiple(dbp, txn, keys, datas, rets, nkeys, flags)
@@ -990,12 +990,12 @@ db_get_multiple(dbp, txn, keys, datas, rets, nkeys, flags)
 	DB_TXN *txn;
 	DBT *keys, *datas;
 	int *rets;
-	u_int32_t nkeys, flags;
+	uint32_t nkeys, flags;
 {
 	DBC *dbc;
 	DB_THREAD_INFO *ip;
 	ENV *env;
-	u_int32_t i, mode;
+	uint32_t i, mode;
 	int handle_check, ignore_lease, ret, t_ret;
 
 	env = dbp->env;
@@ -1095,7 +1095,7 @@ db_get_multiple(dbp, txn, keys, datas, rets, nkeys, flags)
 	SET_RET_MEM(dbc, dbp);
 
 	for (i = 0; i < nkeys; i++) {
-		u_int32_t kflags;
+		uint32_t kflags;
 
 		kflags = (flags & (DB_RMW | DB_GET_BOTH));
 		if (!LF_ISSET(DB_GET_BOTH))
@@ -1148,13 +1148,13 @@ ufree:	for (i = 0; i < nkeys; i++)
  * __db_join_pp --
  *	DB->join pre/post processing.
  *
- * PUBLIC: int __db_join_pp (DB *, DBC **, DBC **, u_int32_t);
+ * PUBLIC: int __db_join_pp (DB *, DBC **, DBC **, uint32_t);
  */
 int
 __db_join_pp(primary, curslist, dbcp, flags)
 	DB *primary;
 	DBC **curslist, **dbcp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -1191,7 +1191,7 @@ static int
 __db_join_arg(primary, curslist, flags)
 	DB *primary;
 	DBC **curslist;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_TXN *txn;
 	ENV *env;
@@ -1229,7 +1229,7 @@ __db_join_arg(primary, curslist, flags)
  *	DB->key_range pre/post processing.
  *
  * PUBLIC: int __db_key_range_pp
- * PUBLIC:     (DB *, DB_TXN *, DBT *, DB_KEY_RANGE *, u_int32_t);
+ * PUBLIC:     (DB *, DB_TXN *, DBT *, DB_KEY_RANGE *, uint32_t);
  */
 int
 __db_key_range_pp(dbp, txn, key, kr, flags)
@@ -1237,7 +1237,7 @@ __db_key_range_pp(dbp, txn, key, kr, flags)
 	DB_TXN *txn;
 	DBT *key;
 	DB_KEY_RANGE *kr;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *dbc;
 	DB_THREAD_INFO *ip;
@@ -1322,7 +1322,7 @@ err:	/* Release replication block. */
  *	DB->open pre/post processing.
  *
  * PUBLIC: int __db_open_pp __P((DB *, DB_TXN *,
- * PUBLIC:     const char *, const char *, DBTYPE, u_int32_t, int));
+ * PUBLIC:     const char *, const char *, DBTYPE, uint32_t, int));
  */
 int
 __db_open_pp(dbp, txn, fname, dname, type, flags, mode)
@@ -1330,7 +1330,7 @@ __db_open_pp(dbp, txn, fname, dname, type, flags, mode)
 	DB_TXN *txn;
 	const char *fname, *dname;
 	DBTYPE type;
-	u_int32_t flags;
+	uint32_t flags;
 	int mode;
 {
 	DB_THREAD_INFO *ip;
@@ -1466,10 +1466,10 @@ __db_open_arg(dbp, txn, fname, dname, type, flags)
 	DB_TXN *txn;
 	const char *fname, *dname;
 	DBTYPE type;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
-	u_int32_t ok_flags;
+	uint32_t ok_flags;
 	int ret;
 
 	env = dbp->env;
@@ -1634,14 +1634,14 @@ __db_open_arg(dbp, txn, fname, dname, type, flags)
  *	DB->pget pre/post processing.
  *
  * PUBLIC: int __db_pget_pp
- * PUBLIC:     (DB *, DB_TXN *, DBT *, DBT *, DBT *, u_int32_t);
+ * PUBLIC:     (DB *, DB_TXN *, DBT *, DBT *, DBT *, uint32_t);
  */
 int
 __db_pget_pp(dbp, txn, skey, pkey, data, flags)
 	DB *dbp;
 	DB_TXN *txn;
 	DBT *skey, *pkey, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -1693,7 +1693,7 @@ err:	/* Release replication block. */
  *	DB->pget.
  *
  * PUBLIC: int __db_pget __P((DB *,
- * PUBLIC:     DB_THREAD_INFO *, DB_TXN *, DBT *, DBT *, DBT *, u_int32_t));
+ * PUBLIC:     DB_THREAD_INFO *, DB_TXN *, DBT *, DBT *, DBT *, uint32_t));
  */
 int
 __db_pget(dbp, ip, txn, skey, pkey, data, flags)
@@ -1701,10 +1701,10 @@ __db_pget(dbp, ip, txn, skey, pkey, data, flags)
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
 	DBT *skey, *pkey, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *dbc;
-	u_int32_t mode;
+	uint32_t mode;
 	int ret, t_ret;
 
 	mode = DB_CURSOR_TRANSIENT;
@@ -1763,7 +1763,7 @@ static int
 __db_pget_arg(dbp, pkey, flags)
 	DB *dbp;
 	DBT *pkey;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	int ret;
@@ -1826,14 +1826,14 @@ __db_pget_arg(dbp, pkey, flags)
  * __db_put_pp --
  *	DB->put pre/post processing.
  *
- * PUBLIC: int __db_put_pp (DB *, DB_TXN *, DBT *, DBT *, u_int32_t);
+ * PUBLIC: int __db_put_pp (DB *, DB_TXN *, DBT *, DBT *, uint32_t);
  */
 int
 __db_put_pp(dbp, txn, key, data, flags)
 	DB *dbp;
 	DB_TXN *txn;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -1893,7 +1893,7 @@ static int
 __db_put_arg(dbp, key, data, flags)
 	DB *dbp;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	int ret, returnkey;
@@ -2009,9 +2009,9 @@ err:		return (__db_ferr(env, "DB->put", 0));
 static int
 __db_compact_func(dbc, my_dbc, countp, pgno, indx, args)
 	DBC *dbc, *my_dbc;
-	u_int32_t *countp;
+	uint32_t *countp;
 	db_pgno_t pgno;
-	u_int32_t indx;
+	uint32_t indx;
 	void *args;
 {
 	DB_TXN *txn;
@@ -2032,7 +2032,7 @@ __db_compact_func(dbc, my_dbc, countp, pgno, indx, args)
  *	DB->compact pre/post processing.
  *
  * PUBLIC: int __db_compact_pp __P((DB *, DB_TXN *,
- * PUBLIC:       DBT *, DBT *, DB_COMPACT *, u_int32_t, DBT *));
+ * PUBLIC:       DBT *, DBT *, DB_COMPACT *, uint32_t, DBT *));
  */
 int
 __db_compact_pp(dbp, txn, start, stop, c_data, flags, end)
@@ -2040,14 +2040,14 @@ __db_compact_pp(dbp, txn, start, stop, c_data, flags, end)
 	DB_TXN *txn;
 	DBT *start, *stop;
 	DB_COMPACT *c_data;
-	u_int32_t flags;
+	uint32_t flags;
 	DBT *end;
 {
 	DB_COMPACT *dp, l_data;
 	DB_THREAD_INFO *ip;
 	ENV *env;
 	int handle_check, ret, t_ret;
-	u_int32_t count;
+	uint32_t count;
 
 	env = dbp->env;
 
@@ -2135,13 +2135,13 @@ err:	if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
  *
  * PUBLIC: int __db_associate_foreign_pp __P((DB *, DB *,
  * PUBLIC:     int (*)(DB *, const DBT *, DBT *, const DBT *, int *),
- * PUBLIC:     u_int32_t));
+ * PUBLIC:     uint32_t));
  */
 int
 __db_associate_foreign_pp(fdbp, dbp, callback, flags)
 	DB *dbp, *fdbp;
 	int (*callback) (DB *, const DBT *, DBT *, const DBT *, int *);
-	u_int32_t flags;
+	uint32_t flags;
 {
 	/* Most of this is based on the implementation of associate */
 	DB_THREAD_INFO *ip;
@@ -2183,7 +2183,7 @@ static int
 __db_associate_foreign_arg(fdbp, dbp, callback, flags)
 	DB *dbp, *fdbp;
 	int (*callback) (DB *, const DBT *, DBT *, const DBT *, int *);
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 
@@ -2228,12 +2228,12 @@ __db_associate_foreign_arg(fdbp, dbp, callback, flags)
  * __db_sync_pp --
  *	DB->sync pre/post processing.
  *
- * PUBLIC: int __db_sync_pp (DB *, u_int32_t);
+ * PUBLIC: int __db_sync_pp (DB *, uint32_t);
  */
 int
 __db_sync_pp(dbp, flags)
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -2331,13 +2331,13 @@ __dbc_close_pp(dbc)
  * __dbc_cmp_pp --
  *	DBC->cmp pre/post processing.
  *
- * PUBLIC: int __dbc_cmp_pp (DBC *, DBC *, int*, u_int32_t);
+ * PUBLIC: int __dbc_cmp_pp (DBC *, DBC *, int*, uint32_t);
  */
 int
 __dbc_cmp_pp(dbc, other_cursor, result, flags)
 	DBC *dbc, *other_cursor;
 	int *result;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp, *odbp;
 	DB_THREAD_INFO *ip;
@@ -2373,13 +2373,13 @@ __dbc_cmp_pp(dbc, other_cursor, result, flags)
  * __dbc_count_pp --
  *	DBC->count pre/post processing.
  *
- * PUBLIC: int __dbc_count_pp (DBC *, db_recno_t *, u_int32_t);
+ * PUBLIC: int __dbc_count_pp (DBC *, db_recno_t *, uint32_t);
  */
 int
 __dbc_count_pp(dbc, recnop, flags)
 	DBC *dbc;
 	db_recno_t *recnop;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_THREAD_INFO *ip;
@@ -2412,12 +2412,12 @@ __dbc_count_pp(dbc, recnop, flags)
  * __dbc_del_pp --
  *	DBC->del pre/post processing.
  *
- * PUBLIC: int __dbc_del_pp (DBC *, u_int32_t);
+ * PUBLIC: int __dbc_del_pp (DBC *, uint32_t);
  */
 int
 __dbc_del_pp(dbc, flags)
 	DBC *dbc;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_THREAD_INFO *ip;
@@ -2450,7 +2450,7 @@ err:	ENV_LEAVE(env, ip);
 static int
 __dbc_del_arg(dbc, flags)
 	DBC *dbc;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	ENV *env;
@@ -2491,12 +2491,12 @@ __dbc_del_arg(dbc, flags)
  * __dbc_dup_pp --
  *	DBC->dup pre/post processing.
  *
- * PUBLIC: int __dbc_dup_pp (DBC *, DBC **, u_int32_t);
+ * PUBLIC: int __dbc_dup_pp (DBC *, DBC **, uint32_t);
  */
 int
 __dbc_dup_pp(dbc, dbcp, flags)
 	DBC *dbc, **dbcp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_THREAD_INFO *ip;
@@ -2541,13 +2541,13 @@ err:
  * __dbc_get_pp --
  *	DBC->get pre/post processing.
  *
- * PUBLIC: int __dbc_get_pp (DBC *, DBT *, DBT *, u_int32_t);
+ * PUBLIC: int __dbc_get_pp (DBC *, DBT *, DBT *, uint32_t);
  */
 int
 __dbc_get_pp(dbc, key, data, flags)
 	DBC *dbc;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_THREAD_INFO *ip;
@@ -2585,13 +2585,13 @@ __dbc_get_pp(dbc, key, data, flags)
 /*
  * __dbc_get_arg --
  *	Common DBC->get argument checking, used by both DBC->get and DBC->pget.
- * PUBLIC: int __dbc_get_arg (DBC *, DBT *, DBT *, u_int32_t);
+ * PUBLIC: int __dbc_get_arg (DBC *, DBT *, DBT *, uint32_t);
  */
 int
 __dbc_get_arg(dbc, key, data, flags)
 	DBC *dbc;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	ENV *env;
@@ -2755,12 +2755,12 @@ err:		__dbt_userfree(env, key, NULL, data);
  * __db_secondary_close_pp --
  *	DB->close for secondaries
  *
- * PUBLIC: int __db_secondary_close_pp (DB *, u_int32_t);
+ * PUBLIC: int __db_secondary_close_pp (DB *, uint32_t);
  */
 int
 __db_secondary_close_pp(dbp, flags)
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -2804,13 +2804,13 @@ __db_secondary_close_pp(dbp, flags)
  * __dbc_pget_pp --
  *	DBC->pget pre/post processing.
  *
- * PUBLIC: int __dbc_pget_pp (DBC *, DBT *, DBT *, DBT *, u_int32_t);
+ * PUBLIC: int __dbc_pget_pp (DBC *, DBT *, DBT *, DBT *, uint32_t);
  */
 int
 __dbc_pget_pp(dbc, skey, pkey, data, flags)
 	DBC *dbc;
 	DBT *skey, *pkey, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_THREAD_INFO *ip;
@@ -2854,7 +2854,7 @@ static int
 __dbc_pget_arg(dbc, pkey, flags)
 	DBC *dbc;
 	DBT *pkey;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	ENV *env;
@@ -2927,13 +2927,13 @@ __dbc_pget_arg(dbc, pkey, flags)
  * __dbc_put_pp --
  *	DBC->put pre/post processing.
  *
- * PUBLIC: int __dbc_put_pp (DBC *, DBT *, DBT *, u_int32_t);
+ * PUBLIC: int __dbc_put_pp (DBC *, DBT *, DBT *, uint32_t);
  */
 int
 __dbc_put_pp(dbc, key, data, flags)
 	DBC *dbc;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_THREAD_INFO *ip;
@@ -2973,7 +2973,7 @@ static int
 __dbc_put_arg(dbc, key, data, flags)
 	DBC *dbc;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	ENV *env;

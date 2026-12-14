@@ -253,12 +253,12 @@ typedef enum {
  */
 typedef struct {
 	DB_LSN lsn;
-	u_int32_t nsites;
-	u_int32_t nvotes;
-	u_int32_t priority;
-	u_int32_t tiebreaker;
-	u_int32_t ctlflags;
-	u_int32_t data_gen;
+	uint32_t nsites;
+	uint32_t nvotes;
+	uint32_t priority;
+	uint32_t tiebreaker;
+	uint32_t ctlflags;
+	uint32_t data_gen;
 } VOTE1_CONTENT;
 
 /*
@@ -278,16 +278,16 @@ typedef struct __rep { /* SHARED */
 	roff_t		v2tally_off;	/* Offset of the vote2 tally region. */
 	int		eid;		/* Environment id. */
 	int		master_id;	/* ID of the master site. */
-	u_int32_t	version;	/* Current replication version. */
-	u_int32_t	egen;		/* Replication election generation. */
-	u_int32_t	spent_egen;	/* Egen satisfied by rep_elect call. */
-	u_int32_t	gen;		/* Replication generation number. */
-	u_int32_t	mgen;		/* Master gen seen by client. */
-	u_int32_t	asites;		/* Space allocated for sites. */
-	u_int32_t	nsites;		/* Number of sites in group. */
-	u_int32_t	nvotes;		/* Number of votes needed. */
-	u_int32_t	priority;	/* My priority in an election. */
-	u_int32_t	config_nsites;
+	uint32_t	version;	/* Current replication version. */
+	uint32_t	egen;		/* Replication election generation. */
+	uint32_t	spent_egen;	/* Egen satisfied by rep_elect call. */
+	uint32_t	gen;		/* Replication generation number. */
+	uint32_t	mgen;		/* Master gen seen by client. */
+	uint32_t	asites;		/* Space allocated for sites. */
+	uint32_t	nsites;		/* Number of sites in group. */
+	uint32_t	nvotes;		/* Number of votes needed. */
+	uint32_t	priority;	/* My priority in an election. */
+	uint32_t	config_nsites;
 
 	db_timeout_t	elect_timeout;	/* Normal/full election timeouts. */
 	db_timeout_t	full_elect_timeout;
@@ -295,8 +295,8 @@ typedef struct __rep { /* SHARED */
 	db_timeout_t	chkpt_delay;	/* Master checkpoint delay. */
 
 #define	REP_DEFAULT_THROTTLE	(10 * MEGABYTE) /* Default value is < 1Gig. */
-	u_int32_t	gbytes;		/* Limit on data sent in single... */
-	u_int32_t	bytes;		/* __rep_process_message call. */
+	uint32_t	gbytes;		/* Limit on data sent in single... */
+	uint32_t	bytes;		/* __rep_process_message call. */
 #define	DB_REP_REQUEST_GAP	40000	/* 40 msecs */
 #define	DB_REP_MAX_GAP		1280000	/* 1.28 seconds */
 	db_timespec	request_gap;	/* Minimum time to wait before we
@@ -304,12 +304,12 @@ typedef struct __rep { /* SHARED */
 	db_timespec	max_gap;	/* Maximum time to wait before
 					 * requesting a missing log record. */
 	/* Status change information */
-	u_int32_t	apply_th;	/* Number of callers in rep_apply. */
-	u_int32_t	arch_th;	/* Number of callers in log_archive. */
-	u_int32_t	elect_th;	/* Elect threads in lock-out. */
-	u_int32_t	msg_th;		/* Number of callers in rep_proc_msg.*/
-	u_int32_t	handle_cnt;	/* Count of handles in library. */
-	u_int32_t	op_cnt;		/* Multi-step operation count.*/
+	uint32_t	apply_th;	/* Number of callers in rep_apply. */
+	uint32_t	arch_th;	/* Number of callers in log_archive. */
+	uint32_t	elect_th;	/* Elect threads in lock-out. */
+	uint32_t	msg_th;		/* Number of callers in rep_proc_msg.*/
+	uint32_t	handle_cnt;	/* Count of handles in library. */
+	uint32_t	op_cnt;		/* Multi-step operation count.*/
 	DB_LSN		ckp_lsn;	/* LSN for syncing a checkpoint. */
 	DB_LSN		max_prep_lsn;	/* Max LSN of txn_prepare record. */
 
@@ -326,43 +326,43 @@ typedef struct __rep { /* SHARED */
 	 * notified of.  Also serves to force STARTUPDONE to occur after
 	 * NEWMASTER.
 	 */
-	u_int32_t	newmaster_event_gen;
+	uint32_t	newmaster_event_gen;
 	/*
 	 * Latest local victory of an election that the application has been
 	 * notified of, expressed as the election generation number.  This
 	 * ensures we notify the application exactly once when it wins an
 	 * election.
 	 */
-	u_int32_t	notified_egen;
+	uint32_t	notified_egen;
 
 	/* Internal init information. */
-	u_int32_t	nfiles;		/* Number of files we have info on. */
-	u_int32_t	curfile;	/* Cur file we're getting (0-based). */
+	uint32_t	nfiles;		/* Number of files we have info on. */
+	uint32_t	curfile;	/* Cur file we're getting (0-based). */
 	roff_t		originfo_off;	/* Offset of original file info. */
-	u_int32_t	infolen;	/* Remaining length file info buffer. */
-	u_int32_t	originfolen;	/* Original length file info buffer. */
-	u_int32_t	infoversion;	/* Original file info version. */
+	uint32_t	infolen;	/* Remaining length file info buffer. */
+	uint32_t	originfolen;	/* Original length file info buffer. */
+	uint32_t	infoversion;	/* Original file info version. */
 	DB_LSN		first_lsn;	/* Earliest LSN we need. */
-	u_int32_t	first_vers;	/* Log version of first log file. */
+	uint32_t	first_vers;	/* Log version of first log file. */
 	DB_LSN		last_lsn;	/* Latest LSN we need. */
 	/* These are protected by mtx_clientdb. */
 	db_timespec	last_pg_ts;	/* Last page stored timestamp. */
 	db_pgno_t	ready_pg;	/* Next pg expected. */
 	db_pgno_t	waiting_pg;	/* First pg after gap. */
 	db_pgno_t	max_wait_pg;	/* Maximum pg requested. */
-	u_int32_t	npages;		/* Num of pages rcvd for this file. */
+	uint32_t	npages;		/* Num of pages rcvd for this file. */
 	roff_t		curinfo_off;	/* Offset of current file info. */
 					/* Always access with GET_CURINFO(). */
 
 	/* Vote tallying information. */
-	u_int32_t	sites;		/* Sites heard from. */
+	uint32_t	sites;		/* Sites heard from. */
 	int		winner;		/* Current winner EID. */
-	u_int32_t	w_priority;	/* Winner priority. */
-	u_int32_t	w_gen;		/* Winner generation. */
-	u_int32_t	w_datagen;	/* Winner data generation. */
+	uint32_t	w_priority;	/* Winner priority. */
+	uint32_t	w_gen;		/* Winner generation. */
+	uint32_t	w_datagen;	/* Winner data generation. */
 	DB_LSN		w_lsn;		/* Winner LSN. */
-	u_int32_t	w_tiebreaker;	/* Winner tiebreaking value. */
-	u_int32_t	votes;		/* Number of votes for this site. */
+	uint32_t	w_tiebreaker;	/* Winner tiebreaking value. */
+	uint32_t	votes;		/* Number of votes for this site. */
 
 	VOTE1_CONTENT	vote1;		/* Valid until rep->egen changes. */
 
@@ -372,13 +372,13 @@ typedef struct __rep { /* SHARED */
 	/* Leases. */
 	db_timeout_t	lease_timeout;	/* Lease timeout. */
 	db_timespec	lease_duration;	/* Lease timeout with clock skew. */
-	u_int32_t	clock_skew;	/* Clock skew. */
-	u_int32_t	clock_base;	/* Clock scale factor base. */
+	uint32_t	clock_skew;	/* Clock skew. */
+	uint32_t	clock_base;	/* Clock scale factor base. */
 	db_timespec	grant_expire;	/* Local grant expiration time. */
 
 	/* Cached LSN history, matching current gen. */
 	DB_LSN		gen_base_lsn;	/* Base LSN of current generation. */
-	u_int32_t	master_envid;	/* Current master's "unique" env ID. */
+	uint32_t	master_envid;	/* Current master's "unique" env ID. */
 
 	SH_TAILQ_HEAD(__wait) waiters;	/* List of threads in txn_applied(). */
 	SH_TAILQ_HEAD(__wfree) free_waiters;/* Free list of waiter structs. */
@@ -393,7 +393,7 @@ typedef struct __rep { /* SHARED */
 	u_int		site_max;	/* Total array slots allocated. */
 	int		self_eid;	/* Where to find the local site. */
 	u_int		siteinfo_seq;	/* Number of updates to this info. */
-	u_int32_t	min_log_file;	/* Earliest log needed by repgroup. */
+	uint32_t	min_log_file;	/* Earliest log needed by repgroup. */
 
 	pid_t		listener;
 
@@ -425,14 +425,14 @@ typedef struct __rep { /* SHARED */
 #define	REP_C_INMEM		0x00040		/* In-memory replication. */
 #define	REP_C_LEASE		0x00080		/* Leases configured. */
 #define	REP_C_NOWAIT		0x00100		/* Immediate error return. */
-	u_int32_t	config;		/* Configuration flags. */
+	uint32_t	config;		/* Configuration flags. */
 
 	/* Election. */
 #define	REP_E_PHASE0		0x00000001	/* In phase 0 of election. */
 #define	REP_E_PHASE1		0x00000002	/* In phase 1 of election. */
 #define	REP_E_PHASE2		0x00000004	/* In phase 2 of election. */
 #define	REP_E_TALLY		0x00000008	/* Tallied vote before elect. */
-	u_int32_t	elect_flags;	/* Election flags. */
+	uint32_t	elect_flags;	/* Election flags. */
 
 	/* Lockout. */
 #define	REP_LOCKOUT_API		0x00000001	/* BDB API - handle_cnt. */
@@ -440,7 +440,7 @@ typedef struct __rep { /* SHARED */
 #define	REP_LOCKOUT_ARCHIVE	0x00000004	/* log_archive. */
 #define	REP_LOCKOUT_MSG		0x00000008	/* Message process - msg_th. */
 #define	REP_LOCKOUT_OP		0x00000010	/* BDB ops txn,curs - op_cnt. */
-	u_int32_t	lockout_flags;	/* Lockout flags. */
+	uint32_t	lockout_flags;	/* Lockout flags. */
 
 	/* See above for enumerated sync states. */
 	repsync_t	sync_state;	/* Recovery/synchronization flags. */
@@ -464,7 +464,7 @@ typedef struct __rep { /* SHARED */
 #define	REP_F_SKIPPED_APPLY	0x00001000	/* Skipped applying a record. */
 #define	REP_F_START_CALLED	0x00002000	/* Rep_start called. */
 #define	REP_F_SYS_DB_OP		0x00004000	/* Operation in progress. */
-	u_int32_t	flags;
+	uint32_t	flags;
 } REP;
 
 /* Information about a thread waiting in txn_applied(). */
@@ -480,7 +480,7 @@ struct rep_waitgoal {
 	rep_waitreason_t	why;
 	union {
 		DB_LSN	lsn;	/* For AWAIT_LSN and AWAIT_HISTORY. */
-		u_int32_t gen;	/* AWAIT_GEN */
+		uint32_t gen;	/* AWAIT_GEN */
 	} u;
 };
 
@@ -491,7 +491,7 @@ struct __rep_waiter {
 
 #define	REP_F_PENDING_LOCKOUT	0x00000001
 #define	REP_F_WOKEN		0x00000002
-	u_int32_t	flags;
+	uint32_t	flags;
 };
 
 /*
@@ -704,32 +704,32 @@ struct __db_rep {
 	 */
 	int		eid;		/* Environment ID. */
 
-	u_int32_t	gbytes;		/* Limit on data sent in single... */
-	u_int32_t	bytes;		/* __rep_process_message call. */
+	uint32_t	gbytes;		/* Limit on data sent in single... */
+	uint32_t	bytes;		/* __rep_process_message call. */
 
 	db_timespec	request_gap;	/* Minimum time to wait before we
 					 * request a missing log record. */
 	db_timespec	max_gap;	/* Maximum time to wait before
 					 * requesting a missing log record. */
 
-	u_int32_t	clock_skew;	/* Clock skew factor. */
-	u_int32_t	clock_base;	/* Clock skew base. */
-	u_int32_t	config;		/* Configuration flags. */
-	u_int32_t	config_nsites;
+	uint32_t	clock_skew;	/* Clock skew factor. */
+	uint32_t	clock_base;	/* Clock skew base. */
+	uint32_t	config;		/* Configuration flags. */
+	uint32_t	config_nsites;
 
 	db_timeout_t	elect_timeout;	/* Normal/full election timeouts. */
 	db_timeout_t	full_elect_timeout;
 
 	db_timeout_t	chkpt_delay;	/* Master checkpoint delay. */
 
-	u_int32_t	my_priority;
+	uint32_t	my_priority;
 	db_timeout_t	lease_timeout;	/* Master leases. */
 	/*
 	 * End of shared configuration information.
 	 */
 	int		(*send)		/* Send function. */
 			    __P((DB_ENV *, const DBT *, const DBT *,
-			    const DB_LSN *, int, u_int32_t));
+			    const DB_LSN *, int, uint32_t));
 
 	DB		*rep_db;	/* Bookkeeping database. */
 	DB		*lsn_db;	/* (Replicated) LSN history database. */
@@ -753,7 +753,7 @@ struct __db_rep {
 #define	DBREP_APP_BASEAPI	0x0001	/* Base API application. */
 #define	DBREP_APP_REPMGR	0x0002	/* repmgr application. */
 #define	DBREP_OPENFILES		0x0004	/* This handle has opened files. */
-	u_int32_t	flags;		/* per-process flags. */
+	uint32_t	flags;		/* per-process flags. */
 
 #ifdef HAVE_REPLICATION_THREADS
 	/*
@@ -763,7 +763,7 @@ struct __db_rep {
 	u_int		athreads;	/* Space allocated for msg threads. */
 	u_int		non_rep_th;	/* Threads in GMDB or channel msgs. */
 	u_int		aelect_threads; /* Space allocated for elect threads. */
-	u_int32_t	init_policy;
+	uint32_t	init_policy;
 	int		perm_policy;
 	DB_LSN		perm_lsn; /* Last perm LSN we've announced. */
 	db_timeout_t	ack_timeout;
@@ -838,8 +838,8 @@ struct __db_rep {
 	 * repmgr has started and tried to read, a 0 here can be taken to mean
 	 * that the DB doesn't exist yet.
 	 */
-	u_int32_t	membership_version;
-	u_int32_t	member_version_gen;
+	uint32_t	membership_version;
+	uint32_t	member_version_gen;
 
 	/* LSN of GMDB txn that got a perm failure. */
 	DB_LSN		limbo_failure;
@@ -856,7 +856,7 @@ struct __db_rep {
 
 	/* Application's message dispatch call-back function. */
 	void  (*msg_dispatch) __P((DB_ENV *, DB_CHANNEL *,
-		DBT *, u_int32_t, u_int32_t));
+		DBT *, uint32_t, uint32_t));
 #endif  /* HAVE_REPLICATION_THREADS */
 };
 
@@ -984,27 +984,27 @@ struct __db_rep {
  * sizes, does not work.
  */
 typedef struct {
-	u_int32_t	rep_version;	/* Replication version number. */
-	u_int32_t	log_version;	/* Log version number. */
+	uint32_t	rep_version;	/* Replication version number. */
+	uint32_t	log_version;	/* Log version number. */
 
 	DB_LSN		lsn;		/* Log sequence number. */
-	u_int32_t	rectype;	/* Message type. */
-	u_int32_t	gen;		/* Generation number. */
+	uint32_t	rectype;	/* Message type. */
+	uint32_t	gen;		/* Generation number. */
 	db_timespec	msg_time;	/* Timestamp seconds for leases. */
-	u_int32_t	flags;		/* log_put flag value. */
+	uint32_t	flags;		/* log_put flag value. */
 } REP_46_CONTROL;
 
 /*
  * Control message format for 4.5 release and earlier.
  */
 typedef struct {
-	u_int32_t	rep_version;	/* Replication version number. */
-	u_int32_t	log_version;	/* Log version number. */
+	uint32_t	rep_version;	/* Replication version number. */
+	uint32_t	log_version;	/* Log version number. */
 
 	DB_LSN		lsn;		/* Log sequence number. */
-	u_int32_t	rectype;	/* Message type. */
-	u_int32_t	gen;		/* Generation number. */
-	u_int32_t	flags;		/* log_put flag value. */
+	uint32_t	rectype;	/* Message type. */
+	uint32_t	gen;		/* Generation number. */
+	uint32_t	flags;		/* log_put flag value. */
 } REP_OLD_CONTROL;
 
 #define	LEASE_REFRESH_MIN	30	/* Minimum number of refresh retries. */
@@ -1022,16 +1022,16 @@ typedef struct __rep_lease_entry {
  * Old vote info where some fields were not fixed size.
  */
 typedef struct {
-	u_int32_t	egen;		/* Election generation. */
+	uint32_t	egen;		/* Election generation. */
 	int		nsites;		/* Number of sites I've been in
 					 * communication with. */
 	int		nvotes;		/* Number of votes needed to win. */
 	int		priority;	/* My site's priority. */
-	u_int32_t	tiebreaker;	/* Tie-breaking quasi-random value. */
+	uint32_t	tiebreaker;	/* Tie-breaking quasi-random value. */
 } REP_OLD_VOTE_INFO;
 
 typedef struct {
-	u_int32_t	egen;		/* Voter's election generation. */
+	uint32_t	egen;		/* Voter's election generation. */
 	int		eid;		/* Voter's ID. */
 } REP_VTALLY;
 
@@ -1048,9 +1048,9 @@ typedef struct {
 typedef struct {
 	DB_LSN		lsn;		/* LSN of this record. */
 	DBT		*data_dbt;	/* DBT of this record. */
-	u_int32_t	gbytes;		/* This call's max gbytes sent. */
-	u_int32_t	bytes;		/* This call's max bytes sent. */
-	u_int32_t	type;		/* Record type. */
+	uint32_t	gbytes;		/* This call's max gbytes sent. */
+	uint32_t	bytes;		/* This call's max bytes sent. */
+	uint32_t	type;		/* Record type. */
 } REP_THROTTLE;
 
 /* Bulk processing information. */
@@ -1063,12 +1063,12 @@ typedef struct {
 typedef struct {
 	u_int8_t	*addr;		/* Address of bulk buffer. */
 	roff_t		*offp;		/* Ptr to current offset into buffer. */
-	u_int32_t	len;		/* Bulk buffer length. */
-	u_int32_t	type;		/* Item type in buffer (log, page). */
+	uint32_t	len;		/* Bulk buffer length. */
+	uint32_t	type;		/* Item type in buffer (log, page). */
 	DB_LSN		lsn;		/* First LSN in buffer. */
 	int		eid;		/* ID of potential recipients. */
 #define	BULK_XMIT	0x001		/* Buffer in transit. */
-	u_int32_t	*flagsp;	/* Buffer flags. */
+	uint32_t	*flagsp;	/* Buffer flags. */
 } REP_BULK;
 
 /*

@@ -126,8 +126,8 @@ populate(seed)
 			return (ret);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-		data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+		data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 		if ((ret = pri->put(pri, txn, &key, &data, 0)) != 0)
 			return (ret);
 		if ((ret = txn->commit(txn, DB_TXN_SYNC)) != 0)
@@ -168,7 +168,7 @@ main(argc, argv)
 		/* (a) primary lookup */
 		memset(&k, 0, sizeof(k));
 		memset(&d, 0, sizeof(d));
-		k.data = kbuf; k.size = (u_int32_t)strlen(kbuf) + 1;
+		k.data = kbuf; k.size = (uint32_t)strlen(kbuf) + 1;
 		if (pri->get(pri, NULL, &k, &d, 0) != 0) {
 			missing_pri++;
 			continue;

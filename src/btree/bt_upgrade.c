@@ -64,13 +64,13 @@ __bam_30_btreemeta(dbp, real_name, buf)
  *	Upgrade the database from version 7 to version 8.
  *
  * PUBLIC: int __bam_31_btreemeta
- * PUBLIC:      (DB *, char *, u_int32_t, DB_FH *, PAGE *, int *);
+ * PUBLIC:      (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
  */
 int
 __bam_31_btreemeta(dbp, real_name, flags, fhp, h, dirtyp)
 	DB *dbp;
 	char *real_name;
-	u_int32_t flags;
+	uint32_t flags;
 	DB_FH *fhp;
 	PAGE *h;
 	int *dirtyp;
@@ -118,13 +118,13 @@ __bam_31_btreemeta(dbp, real_name, flags, fhp, h, dirtyp)
  *	Upgrade the database btree leaf pages.
  *
  * PUBLIC: int __bam_31_lbtree
- * PUBLIC:      (DB *, char *, u_int32_t, DB_FH *, PAGE *, int *);
+ * PUBLIC:      (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
  */
 int
 __bam_31_lbtree(dbp, real_name, flags, fhp, h, dirtyp)
 	DB *dbp;
 	char *real_name;
-	u_int32_t flags;
+	uint32_t flags;
 	DB_FH *fhp;
 	PAGE *h;
 	int *dirtyp;

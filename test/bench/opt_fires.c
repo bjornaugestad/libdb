@@ -49,10 +49,10 @@
 
 #define	VALSZ	180
 
-extern u_int32_t __bam_opt_tries;
-extern u_int32_t __bam_opt_pages;
-extern u_int32_t __bam_opt_invalid;
-extern u_int32_t __bam_opt_bailouts;
+extern uint32_t __bam_opt_tries;
+extern uint32_t __bam_opt_pages;
+extern uint32_t __bam_opt_invalid;
+extern uint32_t __bam_opt_bailouts;
 
 static DB_ENV *env;
 static DB *db;
@@ -179,7 +179,7 @@ main(argc, argv)
 	struct timespec sl;
 	char vbuf[VALSZ];
 	const char *home;
-	u_int32_t t0, p0, v0, b0, t1, p1, v1, b1;
+	uint32_t t0, p0, v0, b0, t1, p1, v1, b1;
 	unsigned kb, i, cache_mb;
 	int ret, nread, nwrite, secs, optoff;
 
@@ -231,7 +231,7 @@ main(argc, argv)
 	 * bailed 20000/20000 times with "guard".
 	 */
 	(void)env->set_thread_count(env,
-	    (u_int32_t)(nread + nwrite + 16));
+	    (uint32_t)(nread + nwrite + 16));
 	if ((ret = env->open(env, home, DB_CREATE | DB_INIT_MPOOL |
 	    DB_INIT_LOCK | DB_INIT_TXN | DB_INIT_LOG | DB_THREAD, 0)) != 0) {
 		env->err(env, ret, "env open %s", home);

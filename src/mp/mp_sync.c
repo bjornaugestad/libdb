@@ -30,22 +30,22 @@ static int __bhcmp (const void *, const void *);
 static int __memp_close_flush_files (ENV *, int);
 static int __memp_sync_files (ENV *);
 static int __memp_sync_file __P((ENV *,
-		MPOOLFILE *, void *, u_int32_t *, u_int32_t));
+		MPOOLFILE *, void *, uint32_t *, uint32_t));
 
 /*
  * __memp_walk_files --
  * PUBLIC: int __memp_walk_files __P((ENV *, MPOOL *,
  * PUBLIC:	int (*) __P((ENV *, MPOOLFILE *, void *,
- * PUBLIC:	u_int32_t *, u_int32_t)), void *, u_int32_t *, u_int32_t));
+ * PUBLIC:	uint32_t *, uint32_t)), void *, uint32_t *, uint32_t));
  */
 int
 __memp_walk_files(env, mp, func, arg, countp, flags)
 	ENV *env;
 	MPOOL *mp;
-	int (*func)(ENV *, MPOOLFILE *, void *, u_int32_t *, u_int32_t);
+	int (*func)(ENV *, MPOOLFILE *, void *, uint32_t *, uint32_t);
 	void *arg;
-	u_int32_t *countp;
-	u_int32_t flags;
+	uint32_t *countp;
+	uint32_t flags;
 {
 	DB_MPOOL *dbmp;
 	DB_MPOOL_HASH *hp;
@@ -147,12 +147,12 @@ __memp_sync_pp(dbenv, lsnp)
  * __memp_sync --
  *	ENV->memp_sync.
  *
- * PUBLIC: int __memp_sync (ENV *, u_int32_t, DB_LSN *);
+ * PUBLIC: int __memp_sync (ENV *, uint32_t, DB_LSN *);
  */
 int
 __memp_sync(env, flags, lsnp)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 	DB_LSN *lsnp;
 {
 	DB_MPOOL *dbmp;
@@ -286,13 +286,13 @@ __mp_xxx_fh(dbmfp, fhp)
  *	Mpool sync internal function.
  *
  * PUBLIC: int __memp_sync_int __P((ENV *,
- * PUBLIC:     DB_MPOOLFILE *, u_int32_t, u_int32_t, u_int32_t *, int *));
+ * PUBLIC:     DB_MPOOLFILE *, uint32_t, uint32_t, uint32_t *, int *));
  */
 int
 __memp_sync_int(env, dbmfp, trickle_max, flags, wrote_totalp, interruptedp)
 	ENV *env;
 	DB_MPOOLFILE *dbmfp;
-	u_int32_t trickle_max, flags, *wrote_totalp;
+	uint32_t trickle_max, flags, *wrote_totalp;
 	int *interruptedp;
 {
 	BH *bhp;
@@ -303,7 +303,7 @@ __memp_sync_int(env, dbmfp, trickle_max, flags, wrote_totalp, interruptedp)
 	MPOOLFILE *mfp;
 	db_mutex_t mutex;
 	roff_t last_mf_offset;
-	u_int32_t ar_cnt, ar_max, i, n_cache, remaining, wrote_total;
+	uint32_t ar_cnt, ar_max, i, n_cache, remaining, wrote_total;
 	int32_t wrote_cnt;
 	int dirty, filecnt, maxopenfd, required_write, ret, t_ret, trylock_err;
 	MEMP_AIO_W aiow[MEMP_AIO_WINDOW];	/* async writeback window */
@@ -854,8 +854,8 @@ __memp_sync_file(env, mfp, argp, countp, flags)
 	ENV *env;
 	MPOOLFILE *mfp;
 	void *argp;
-	u_int32_t *countp;
-	u_int32_t flags;
+	uint32_t *countp;
+	uint32_t flags;
 {
 	DB_MPOOL *dbmp;
 	DB_MPOOLFILE *dbmfp;

@@ -19,20 +19,20 @@
 #include "dbinc/txn.h"
 
 static int __db_cursor_check_func
-    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
+    (DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *);
 static int __db_cursor_check (DB *);
 
 /*
  * __db_truncate_pp
  *	DB->truncate pre/post processing.
  *
- * PUBLIC: int __db_truncate_pp (DB *, DB_TXN *, u_int32_t *, u_int32_t);
+ * PUBLIC: int __db_truncate_pp (DB *, DB_TXN *, uint32_t *, uint32_t);
  */
 int
 __db_truncate_pp(dbp, txn, countp, flags)
 	DB *dbp;
 	DB_TXN *txn;
-	u_int32_t *countp, flags;
+	uint32_t *countp, flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -119,19 +119,19 @@ err:	if (txn_local &&
  *	DB->truncate.
  *
  * PUBLIC: int __db_truncate __P((DB *, DB_THREAD_INFO *, DB_TXN *,
- * PUBLIC:     u_int32_t *));
+ * PUBLIC:     uint32_t *));
  */
 int
 __db_truncate(dbp, ip, txn, countp)
 	DB *dbp;
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
-	u_int32_t *countp;
+	uint32_t *countp;
 {
 	DB *sdbp;
 	DBC *dbc;
 	ENV *env;
-	u_int32_t scount;
+	uint32_t scount;
 	int ret, t_ret;
 
 	env = dbp->env;
@@ -201,9 +201,9 @@ DB_TEST_RECOVERY_LABEL
 static int
 __db_cursor_check_func(dbc, my_dbc, foundp, pgno, indx, args)
 	DBC *dbc, *my_dbc;
-	u_int32_t *foundp;
+	uint32_t *foundp;
 	db_pgno_t pgno;
-	u_int32_t indx;
+	uint32_t indx;
 	void *args;
 {
 	COMPQUIET(my_dbc, NULL);
@@ -225,7 +225,7 @@ __db_cursor_check(dbp)
 	DB *dbp;
 {
 	int ret;
-	u_int32_t found;
+	uint32_t found;
 
 	ret = __db_walk_cursors(dbp, NULL,
 	    __db_cursor_check_func, &found, 0, 0, NULL);

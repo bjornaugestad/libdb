@@ -195,7 +195,7 @@ typedef enum {
 	if (DBC_LOGGING((C))) {						\
 		memset(&__op, 0, sizeof(__op));				\
 		__op.data = O;						\
-		__op.size = (u_int32_t)strlen(O) + 1;			\
+		__op.size = (uint32_t)strlen(O) + 1;			\
 		(void)__db_debug_log((C)->env, T, &__lsn, 0,		\
 		    &__op, (C)->dbp->log_filename->id, K, A, F);	\
 	}								\

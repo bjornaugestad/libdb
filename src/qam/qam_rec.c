@@ -42,7 +42,7 @@ __qam_adjust_first(file_dbp, dbc, meta, recno)
 	db_recno_t recno;
 {
 	QUEUE_CURSOR *cp;
-	u_int32_t rec_ext;
+	uint32_t rec_ext;
 	int exact, ret;
 
 	ret = 0;

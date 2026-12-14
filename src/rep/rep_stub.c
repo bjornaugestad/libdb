@@ -99,7 +99,7 @@ __rep_bulk_message(env, bulkp, repth, lsnp, dbt, flags)
 	REP_THROTTLE *repth;
 	DB_LSN *lsnp;
 	const DBT *dbt;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(bulkp, NULL);
 	COMPQUIET(repth, NULL);
@@ -120,8 +120,8 @@ __rep_env_refresh(env)
 int
 __rep_elect_pp(dbenv, nsites, nvotes, flags)
 	DB_ENV *dbenv;
-	u_int32_t nsites, nvotes;
-	u_int32_t flags;
+	uint32_t nsites, nvotes;
+	uint32_t flags;
 {
 	COMPQUIET(nsites, 0);
 	COMPQUIET(nvotes, 0);
@@ -165,7 +165,7 @@ __rep_msg(env, msg)
 int
 __rep_get_clockskew(dbenv, fast_clockp, slow_clockp)
 	DB_ENV *dbenv;
-	u_int32_t *fast_clockp, *slow_clockp;
+	uint32_t *fast_clockp, *slow_clockp;
 {
 	COMPQUIET(fast_clockp, NULL);
 	COMPQUIET(slow_clockp, NULL);
@@ -175,7 +175,7 @@ __rep_get_clockskew(dbenv, fast_clockp, slow_clockp)
 int
 __rep_set_clockskew(dbenv, fast_clock, slow_clock)
 	DB_ENV *dbenv;
-	u_int32_t fast_clock, slow_clock;
+	uint32_t fast_clock, slow_clock;
 {
 	COMPQUIET(fast_clock, 0);
 	COMPQUIET(slow_clock, 0);
@@ -185,7 +185,7 @@ __rep_set_clockskew(dbenv, fast_clock, slow_clock)
 int
 __rep_set_nsites_pp(dbenv, n)
 	DB_ENV *dbenv;
-	u_int32_t n;
+	uint32_t n;
 {
 	COMPQUIET(n, 0);
 	return (__db_norep(dbenv->env));
@@ -194,7 +194,7 @@ __rep_set_nsites_pp(dbenv, n)
 int
 __rep_get_nsites(dbenv, n)
 	DB_ENV *dbenv;
-	u_int32_t *n;
+	uint32_t *n;
 {
 	COMPQUIET(n, NULL);
 	return (__db_norep(dbenv->env));
@@ -203,7 +203,7 @@ __rep_get_nsites(dbenv, n)
 int
 __rep_set_priority(dbenv, priority)
 	DB_ENV *dbenv;
-	u_int32_t priority;
+	uint32_t priority;
 {
 	COMPQUIET(priority, 0);
 	return (__db_norep(dbenv->env));
@@ -212,7 +212,7 @@ __rep_set_priority(dbenv, priority)
 int
 __rep_get_priority(dbenv, priority)
 	DB_ENV *dbenv;
-	u_int32_t *priority;
+	uint32_t *priority;
 {
 	COMPQUIET(priority, NULL);
 	return (__db_norep(dbenv->env));
@@ -243,7 +243,7 @@ __rep_get_timeout(dbenv, which, timeout)
 int
 __rep_get_config(dbenv, which, onp)
 	DB_ENV *dbenv;
-	u_int32_t which;
+	uint32_t which;
 	int *onp;
 {
 	COMPQUIET(which, 0);
@@ -254,7 +254,7 @@ __rep_get_config(dbenv, which, onp)
 int
 __rep_set_config(dbenv, which, on)
 	DB_ENV *dbenv;
-	u_int32_t which;
+	uint32_t which;
 	int on;
 {
 	COMPQUIET(which, 0);
@@ -265,7 +265,7 @@ __rep_set_config(dbenv, which, on)
 int
 __rep_get_limit(dbenv, gbytesp, bytesp)
 	DB_ENV *dbenv;
-	u_int32_t *gbytesp, *bytesp;
+	uint32_t *gbytesp, *bytesp;
 {
 	COMPQUIET(gbytesp, NULL);
 	COMPQUIET(bytesp, NULL);
@@ -305,10 +305,10 @@ int
 __rep_send_message(env, eid, rtype, lsnp, dbtp, logflags, repflags)
 	ENV *env;
 	int eid;
-	u_int32_t rtype;
+	uint32_t rtype;
 	DB_LSN *lsnp;
 	const DBT *dbtp;
-	u_int32_t logflags, repflags;
+	uint32_t logflags, repflags;
 {
 	COMPQUIET(eid, 0);
 	COMPQUIET(rtype, 0);
@@ -322,7 +322,7 @@ __rep_send_message(env, eid, rtype, lsnp, dbtp, logflags, repflags)
 int
 __rep_set_limit(dbenv, gbytes, bytes)
 	DB_ENV *dbenv;
-	u_int32_t gbytes, bytes;
+	uint32_t gbytes, bytes;
 {
 	COMPQUIET(gbytes, 0);
 	COMPQUIET(bytes, 0);
@@ -334,7 +334,7 @@ __rep_set_transport_pp(dbenv, eid, f_send)
 	DB_ENV *dbenv;
 	int eid;
 	int (*f_send) __P((DB_ENV *, const DBT *, const DBT *, const DB_LSN *,
-	    int, u_int32_t));
+	    int, uint32_t));
 {
 	COMPQUIET(eid, 0);
 	COMPQUIET(f_send, NULL);
@@ -344,7 +344,7 @@ __rep_set_transport_pp(dbenv, eid, f_send)
 int
 __rep_set_request(dbenv, min, max)
 	DB_ENV *dbenv;
-	u_int32_t min, max;
+	uint32_t min, max;
 {
 	COMPQUIET(min, 0);
 	COMPQUIET(max, 0);
@@ -354,7 +354,7 @@ __rep_set_request(dbenv, min, max)
 int
 __rep_get_request(dbenv, minp, maxp)
 	DB_ENV *dbenv;
-	u_int32_t *minp, *maxp;
+	uint32_t *minp, *maxp;
 {
 	COMPQUIET(minp, NULL);
 	COMPQUIET(maxp, NULL);
@@ -365,7 +365,7 @@ int
 __rep_start_pp(dbenv, dbt, flags)
 	DB_ENV *dbenv;
 	DBT *dbt;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(dbt, NULL);
 	COMPQUIET(flags, 0);
@@ -376,7 +376,7 @@ int
 __rep_stat_pp(dbenv, statp, flags)
 	DB_ENV *dbenv;
 	DB_REP_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(statp, NULL);
 	COMPQUIET(flags, 0);
@@ -386,7 +386,7 @@ __rep_stat_pp(dbenv, statp, flags)
 int
 __rep_stat_print_pp(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 	return (__db_norep(dbenv->env));
@@ -395,7 +395,7 @@ __rep_stat_print_pp(dbenv, flags)
 int
 __rep_stat_print(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 	return (__db_norep(env));
@@ -404,7 +404,7 @@ __rep_stat_print(env, flags)
 int
 __rep_sync(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 	return (__db_norep(dbenv->env));

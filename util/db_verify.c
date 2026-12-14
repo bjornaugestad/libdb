@@ -30,7 +30,7 @@ main(argc, argv)
 	extern int optind;
 	DB *dbp, *dbp1;
 	DB_ENV *dbenv;
-	u_int32_t flags, cache;
+	uint32_t flags, cache;
 	int ch, exitval, mflag, nflag, private;
 	int quiet, resize, ret;
 	char *dname, *fname, *home, *passwd;

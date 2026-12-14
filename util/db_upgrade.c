@@ -30,7 +30,7 @@ main(argc, argv)
 	extern int optind;
 	DB *dbp;
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 	int ch, exitval, nflag, ret, t_ret, verbose;
 	char *home, *passwd;
 

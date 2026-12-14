@@ -49,7 +49,7 @@
 
 #include <string.h>
 
-#include "db.h"		/* DB_LSN, u_int8_t / u_int32_t */
+#include "db.h"		/* DB_LSN, u_int8_t / uint32_t */
 
 #include "dbinc/db_swap.h"
 
@@ -67,16 +67,16 @@
 #ifndef F_ISSET
 #define F_ISSET(p, f) ((p)->flags & (f))
 #endif
-typedef struct { u_int32_t flags; } pbt_env;
+typedef struct { uint32_t flags; } pbt_env;
 
 #if defined(PBT_HAVE_HEGEL)
 
 static void
 draw_lsn(hegel_test_case *tc, DB_LSN *lsn)
 {
-	lsn->file = (u_int32_t)hegel_draw_int(tc,
+	lsn->file = (uint32_t)hegel_draw_int(tc,
 	    hegel_integers(0, 0xFFFFFFFFLL));
-	lsn->offset = (u_int32_t)hegel_draw_int(tc,
+	lsn->offset = (uint32_t)hegel_draw_int(tc,
 	    hegel_integers(0, 0xFFFFFFFFLL));
 }
 
@@ -85,10 +85,10 @@ draw_lsn(hegel_test_case *tc, DB_LSN *lsn)
  * relative to native order, so faking the other endianness on one host
  * produces a lie.  Detect it once at run time.
  */
-static u_int32_t
+static uint32_t
 host_env_flags(void)
 {
-	u_int32_t probe = 1;
+	uint32_t probe = 1;
 	return (*(u_int8_t *)&probe == 1) ? ENV_LITTLEENDIAN : 0;
 }
 

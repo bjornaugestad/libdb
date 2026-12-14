@@ -15,7 +15,7 @@
  *
  * Contract from the source:
  *	__db_chksum(hdr=NULL, data, len, mac_key=NULL, store) writes a
- *	sizeof(u_int32_t) checksum of `data` into `store`.
+ *	sizeof(uint32_t) checksum of `data` into `store`.
  *	__db_check_chksum(env=NULL, hdr=NULL, db_cipher=NULL, chksum, data,
  *	len, is_hmac=0) returns 0 if `chksum` matches the recomputed hash
  *	of `data`, -1 on mismatch.  (env is only touched for error strings
@@ -60,7 +60,7 @@ extern int __db_check_chksum(void *, void *, void *,
 
 #include <string.h>
 
-#define SUMLEN 4	/* non-crypto checksum is sizeof(u_int32_t) */
+#define SUMLEN 4	/* non-crypto checksum is sizeof(uint32_t) */
 
 static uint8_t *
 draw_buf(hegel_test_case *tc, size_t *lenp)

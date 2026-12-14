@@ -227,7 +227,7 @@ __memp_pgread(dbmfp, bhp, can_create)
 	ENV *env;
 	MPOOLFILE *mfp;
 	size_t len, nr;
-	u_int32_t pagesize;
+	uint32_t pagesize;
 	int ret;
 
 	env = dbmfp->env;
@@ -816,7 +816,7 @@ err:	__db_errx(env, DB_STR_A("3016",
  *	Free a bucket header and its referenced data.
  *
  * PUBLIC: int __memp_bhfree __P((DB_MPOOL *,
- * PUBLIC:	REGINFO *, MPOOLFILE *, DB_MPOOL_HASH *, BH *, u_int32_t));
+ * PUBLIC:	REGINFO *, MPOOLFILE *, DB_MPOOL_HASH *, BH *, uint32_t));
  */
 int
 __memp_bhfree(dbmp, infop, mfp, hp, bhp, flags)
@@ -825,7 +825,7 @@ __memp_bhfree(dbmp, infop, mfp, hp, bhp, flags)
 	MPOOLFILE *mfp;
 	DB_MPOOL_HASH *hp;
 	BH *bhp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 #ifdef DIAGNOSTIC

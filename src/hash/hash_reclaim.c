@@ -23,14 +23,14 @@
  * contiguous pages as well.
  *
  * PUBLIC: int __ham_reclaim __P((DB *,
- * PUBLIC:      DB_THREAD_INFO *, DB_TXN *txn, u_int32_t));
+ * PUBLIC:      DB_THREAD_INFO *, DB_TXN *txn, uint32_t));
  */
 int
 __ham_reclaim(dbp, ip, txn, flags)
 	DB *dbp;
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *dbc;
 	HASH_CURSOR *hcp;
@@ -71,14 +71,14 @@ err:	if (hcp->hdr != NULL)
  *	Reclaim the pages from a subdatabase and return them to the
  * parent free list.
  *
- * PUBLIC: int __ham_truncate (DBC *, u_int32_t *);
+ * PUBLIC: int __ham_truncate (DBC *, uint32_t *);
  */
 int
 __ham_truncate(dbc, countp)
 	DBC *dbc;
-	u_int32_t *countp;
+	uint32_t *countp;
 {
-	u_int32_t count;
+	uint32_t count;
 	int ret, t_ret;
 
 	if ((ret = __ham_get_meta(dbc)) != 0)

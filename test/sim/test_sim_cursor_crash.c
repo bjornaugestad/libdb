@@ -103,8 +103,8 @@ populate(seed)
 			return (ret);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-		data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+		data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 		if ((ret = dbc->put(dbc, &key, &data, DB_KEYFIRST)) != 0)
 			return (ret);
 		(void)dbc->close(dbc);
@@ -124,7 +124,7 @@ populate(seed)
 		mkrec(i, kbuf, vbuf);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 		if (dbc->get(dbc, &key, &data, DB_SET) == 0)
 			(void)dbc->del(dbc, 0);
 	}
@@ -165,7 +165,7 @@ main(argc, argv)
 		mkrec(i, kbuf, vbuf);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 		ret = db->get(db, NULL, &key, &data, 0);
 		if (is_deleted(i)) {
 			if (ret == 0)

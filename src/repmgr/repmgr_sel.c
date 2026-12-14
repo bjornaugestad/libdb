@@ -19,7 +19,7 @@ static int dispatch_msgin (ENV *, REPMGR_CONNECTION *);
 static int prepare_input (ENV *, REPMGR_CONNECTION *);
 static int process_own_msg (ENV *, REPMGR_CONNECTION *);
 static int process_parameters __P((ENV *,
-    REPMGR_CONNECTION *, char *, u_int, u_int32_t, int, u_int32_t));
+    REPMGR_CONNECTION *, char *, u_int, uint32_t, int, uint32_t));
 static int read_version_response (ENV *, REPMGR_CONNECTION *);
 static int record_permlsn (ENV *, REPMGR_CONNECTION *);
 static int __repmgr_call_election (ENV *);
@@ -235,7 +235,7 @@ __repmgr_next_timeout(env, deadline, action)
 	REPMGR_CONNECTION *conn;
 	REPMGR_SITE *master;
 	db_timespec t;
-	u_int32_t version;
+	uint32_t version;
 
 	db_rep = env->rep_handle;
 	rep = db_rep->region;
@@ -648,7 +648,7 @@ __repmgr_send_v1_handshake(env, conn, buf, len)
 	cntrl.size = sizeof(buffer);
 
 	rec.data = buf;
-	rec.size = (u_int32_t)len;
+	rec.size = (uint32_t)len;
 
 	/*
 	 * It would of course be disastrous to block the select() thread, so
@@ -779,7 +779,7 @@ prepare_input(env, conn)
 	DBT *dbt;
 	__repmgr_msg_hdr_args msg_hdr;
 	REPMGR_RESPONSE *resp;
-	u_int32_t control_size, rec_size, size;
+	uint32_t control_size, rec_size, size;
 	size_t memsize, control_offset, rec_offset;
 	void *membase;
 	int ret, skip;
@@ -1027,7 +1027,7 @@ __repmgr_prepare_simple_input(env, conn, msg_hdr)
 	__repmgr_msg_hdr_args *msg_hdr;
 {
 	DBT *dbt;
-	u_int32_t control_size, rec_size;
+	uint32_t control_size, rec_size;
 	int ret;
 
 	control_size = REP_MSG_CONTROL_SIZE(*msg_hdr);
@@ -1439,7 +1439,7 @@ send_version_response(env, conn)
  * depending on the connection's version.
  *
  * PUBLIC: int __repmgr_send_handshake __P((ENV *,
- * PUBLIC:     REPMGR_CONNECTION *, void *, size_t, u_int32_t));
+ * PUBLIC:     REPMGR_CONNECTION *, void *, size_t, uint32_t));
  */
 int
 __repmgr_send_handshake(env, conn, opt, optlen, flags)
@@ -1447,7 +1447,7 @@ __repmgr_send_handshake(env, conn, opt, optlen, flags)
 	REPMGR_CONNECTION *conn;
 	void *opt;
 	size_t optlen;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_REP *db_rep;
 	REP *rep;
@@ -1459,7 +1459,7 @@ __repmgr_send_handshake(env, conn, opt, optlen, flags)
 	size_t hostname_len, rec_len;
 	void *buf;
 	u_int8_t *p;
-	u_int32_t cntrl_len;
+	uint32_t cntrl_len;
 	int ret;
 
 	db_rep = env->rep_handle;
@@ -1515,7 +1515,7 @@ __repmgr_send_handshake(env, conn, opt, optlen, flags)
 	case 4:
 		hs.port = my_addr->port;
 		hs.alignment = MEM_ALIGN;
-		hs.ack_policy = (u_int32_t)rep->perm_policy;
+		hs.ack_policy = (uint32_t)rep->perm_policy;
 		hs.flags = flags;
 		if (rep->priority > 0)
 			F_SET(&hs, ELECTABLE_SITE);
@@ -1534,7 +1534,7 @@ __repmgr_send_handshake(env, conn, opt, optlen, flags)
 		memcpy(p, opt, optlen);
 		p += optlen;
 	}
-	rec.size = (u_int32_t)(p - (u_int8_t*)rec.data);
+	rec.size = (uint32_t)(p - (u_int8_t*)rec.data);
 
 	/* Never block on select thread: pass maxblock as 0. */
 	ret = __repmgr_send_one(env,
@@ -1552,7 +1552,7 @@ read_version_response(env, conn)
 	__repmgr_version_confirmation_args conf;
 	DBT vi;
 	char *hostname;
-	u_int32_t flags;
+	uint32_t flags;
 	int ret;
 
 	db_rep = env->rep_handle;
@@ -1609,7 +1609,7 @@ __repmgr_find_version_info(env, conn, vi)
 {
 	DBT *dbt;
 	char *hostname;
-	u_int32_t hostname_len;
+	uint32_t hostname_len;
 
 	dbt = &conn->input.repmgr_msg.rec;
 	if (dbt->size == 0) {
@@ -1619,7 +1619,7 @@ __repmgr_find_version_info(env, conn, vi)
 	}
 	hostname = dbt->data;
 	hostname[dbt->size-1] = '\0';
-	hostname_len = (u_int32_t)strlen(hostname);
+	hostname_len = (uint32_t)strlen(hostname);
 	if (hostname_len + 1 == dbt->size) {
 		/*
 		 * The rec DBT held only the host name.  This is a simple legacy
@@ -1650,7 +1650,7 @@ accept_handshake(env, conn, hostname)
 	__repmgr_v2handshake_args hs2;
 	__repmgr_v3handshake_args hs3;
 	u_int port;
-	u_int32_t ack, flags;
+	uint32_t ack, flags;
 	int electable;
 
 	switch (conn->version) {
@@ -1701,7 +1701,7 @@ accept_v1_handshake(env, conn, hostname)
 	char *hostname;
 {
 	DB_REPMGR_V1_HANDSHAKE *handshake;
-	u_int32_t prio;
+	uint32_t prio;
 	int electable;
 
 	handshake = conn->input.repmgr_msg.cntrl.data;
@@ -1726,7 +1726,7 @@ process_parameters(env, conn, host, port, ack, electable, flags)
 	char *host;
 	u_int port;
 	int electable;
-	u_int32_t ack, flags;
+	uint32_t ack, flags;
 {
 	DB_REP *db_rep;
 	REPMGR_RETRY *retry;
@@ -1924,7 +1924,7 @@ record_permlsn(env, conn)
 	REPMGR_SITE *site;
 	__repmgr_permlsn_args *ackp, ack;
 	SITE_STRING_BUFFER location;
-	u_int32_t gen;
+	uint32_t gen;
 	int ret;
 	u_int do_log_check;
 
@@ -2004,7 +2004,7 @@ check_min_log_file(env)
 	REP *rep;
 	REPMGR_CONNECTION *conn;
 	REPMGR_SITE *site;
-	u_int32_t min_log;
+	uint32_t min_log;
 	int eid;
 
 	db_rep = env->rep_handle;

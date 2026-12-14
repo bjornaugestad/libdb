@@ -58,12 +58,12 @@ __memp_env_destroy(dbenv)
  *	{DB_ENV,DB}->get_cachesize.
  *
  * PUBLIC: int __memp_get_cachesize
- * PUBLIC:         (DB_ENV *, u_int32_t *, u_int32_t *, int *);
+ * PUBLIC:         (DB_ENV *, uint32_t *, uint32_t *, int *);
  */
 int
 __memp_get_cachesize(dbenv, gbytesp, bytesp, ncachep)
 	DB_ENV *dbenv;
-	u_int32_t *gbytesp, *bytesp;
+	uint32_t *gbytesp, *bytesp;
 	int *ncachep;
 {
 	DB_MPOOL *dbmp;
@@ -100,12 +100,12 @@ __memp_get_cachesize(dbenv, gbytesp, bytesp, ncachep)
  * __memp_set_cachesize --
  *	{DB_ENV,DB}->set_cachesize.
  *
- * PUBLIC: int __memp_set_cachesize (DB_ENV *, u_int32_t, u_int32_t, int);
+ * PUBLIC: int __memp_set_cachesize (DB_ENV *, uint32_t, uint32_t, int);
  */
 int
 __memp_set_cachesize(dbenv, gbytes, bytes, arg_ncache)
 	DB_ENV *dbenv;
-	u_int32_t gbytes, bytes;
+	uint32_t gbytes, bytes;
 	int arg_ncache;
 {
 	ENV *env;
@@ -189,12 +189,12 @@ __memp_set_cachesize(dbenv, gbytes, bytes, arg_ncache)
  * __memp_set_config --
  *	Set the cache subsystem configuration.
  *
- * PUBLIC: int __memp_set_config (DB_ENV *, u_int32_t, int);
+ * PUBLIC: int __memp_set_config (DB_ENV *, uint32_t, int);
  */
 int
 __memp_set_config(dbenv, which, on)
 	DB_ENV *dbenv;
-	u_int32_t which;
+	uint32_t which;
 	int on;
 {
 	DB_MPOOL *dbmp;
@@ -228,12 +228,12 @@ __memp_set_config(dbenv, which, on)
  * __memp_get_config --
  *	Return the cache subsystem configuration.
  *
- * PUBLIC: int __memp_get_config (DB_ENV *, u_int32_t, int *);
+ * PUBLIC: int __memp_get_config (DB_ENV *, uint32_t, int *);
  */
 int
 __memp_get_config(dbenv, which, onp)
 	DB_ENV *dbenv;
-	u_int32_t which;
+	uint32_t which;
 	int *onp;
 {
 	DB_MPOOL *dbmp;
@@ -470,12 +470,12 @@ __memp_set_mp_mmapsize(dbenv, mp_mmapsize)
 }
 
 /*
- * PUBLIC: int __memp_get_mp_pagesize (DB_ENV *, u_int32_t *);
+ * PUBLIC: int __memp_get_mp_pagesize (DB_ENV *, uint32_t *);
  */
 int
 __memp_get_mp_pagesize(dbenv, mp_pagesizep)
 	DB_ENV *dbenv;
-	u_int32_t *mp_pagesizep;
+	uint32_t *mp_pagesizep;
 {
 	DB_MPOOL *dbmp;
 	ENV *env;
@@ -500,12 +500,12 @@ __memp_get_mp_pagesize(dbenv, mp_pagesizep)
  * __memp_set_mp_pagesize --
  *	DB_ENV->set_mp_pagesize.
  *
- * PUBLIC: int __memp_set_mp_pagesize (DB_ENV *, u_int32_t);
+ * PUBLIC: int __memp_set_mp_pagesize (DB_ENV *, uint32_t);
  */
 int
 __memp_set_mp_pagesize(dbenv, mp_pagesize)
 	DB_ENV *dbenv;
-	u_int32_t mp_pagesize;
+	uint32_t mp_pagesize;
 {
 	ENV *env;
 
@@ -520,12 +520,12 @@ __memp_set_mp_pagesize(dbenv, mp_pagesize)
 }
 
 /*
- * PUBLIC: int __memp_get_mp_tablesize (DB_ENV *, u_int32_t *);
+ * PUBLIC: int __memp_get_mp_tablesize (DB_ENV *, uint32_t *);
  */
 int
 __memp_get_mp_tablesize(dbenv, mp_tablesizep)
 	DB_ENV *dbenv;
-	u_int32_t *mp_tablesizep;
+	uint32_t *mp_tablesizep;
 {
 	DB_MPOOL *dbmp;
 	ENV *env;
@@ -549,12 +549,12 @@ __memp_get_mp_tablesize(dbenv, mp_tablesizep)
  * __memp_set_mp_tablesize --
  *	DB_ENV->set_mp_tablesize.
  *
- * PUBLIC: int __memp_set_mp_tablesize (DB_ENV *, u_int32_t);
+ * PUBLIC: int __memp_set_mp_tablesize (DB_ENV *, uint32_t);
  */
 int
 __memp_set_mp_tablesize(dbenv, mp_tablesize)
 	DB_ENV *dbenv;
-	u_int32_t mp_tablesize;
+	uint32_t mp_tablesize;
 {
 	ENV *env;
 
@@ -569,12 +569,12 @@ __memp_set_mp_tablesize(dbenv, mp_tablesize)
 }
 
 /*
- * PUBLIC: int __memp_get_mp_mtxcount (DB_ENV *, u_int32_t *);
+ * PUBLIC: int __memp_get_mp_mtxcount (DB_ENV *, uint32_t *);
  */
 int
 __memp_get_mp_mtxcount(dbenv, mp_mtxcountp)
 	DB_ENV *dbenv;
-	u_int32_t *mp_mtxcountp;
+	uint32_t *mp_mtxcountp;
 {
 	DB_MPOOL *dbmp;
 	ENV *env;
@@ -598,12 +598,12 @@ __memp_get_mp_mtxcount(dbenv, mp_mtxcountp)
  * __memp_set_mp_mtxcount --
  *	DB_ENV->set_mp_mtxcount.
  *
- * PUBLIC: int __memp_set_mp_mtxcount (DB_ENV *, u_int32_t);
+ * PUBLIC: int __memp_set_mp_mtxcount (DB_ENV *, uint32_t);
  */
 int
 __memp_set_mp_mtxcount(dbenv, mp_mtxcount)
 	DB_ENV *dbenv;
-	u_int32_t mp_mtxcount;
+	uint32_t mp_mtxcount;
 {
 	ENV *env;
 
@@ -639,7 +639,7 @@ __memp_nameop(env, fileid, newname, fullold, fullnew, inmem)
 	MPOOL *mp;
 	MPOOLFILE *mfp;
 	roff_t newname_off;
-	u_int32_t bucket;
+	uint32_t bucket;
 	int locked, ret;
 	size_t nlen;
 	void *p;
@@ -816,7 +816,7 @@ err:	if (p != NULL) {
  *	Truncate the file.
  *
  * PUBLIC: int __memp_ftruncate __P((DB_MPOOLFILE *, DB_TXN *,
- * PUBLIC:     DB_THREAD_INFO *, db_pgno_t, u_int32_t));
+ * PUBLIC:     DB_THREAD_INFO *, db_pgno_t, uint32_t));
  */
 int
 __memp_ftruncate(dbmfp, txn, ip, pgno, flags)
@@ -824,7 +824,7 @@ __memp_ftruncate(dbmfp, txn, ip, pgno, flags)
 	DB_TXN *txn;
 	DB_THREAD_INFO *ip;
 	db_pgno_t pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	MPOOLFILE *mfp;
@@ -902,12 +902,12 @@ __memp_ftruncate(dbmfp, txn, ip, pgno, flags)
  *	Allocate mpool space for the freelist.
  *
  * PUBLIC: int __memp_alloc_freelist __P((DB_MPOOLFILE *,
- * PUBLIC:	 u_int32_t, db_pgno_t **));
+ * PUBLIC:	 uint32_t, db_pgno_t **));
  */
 int
 __memp_alloc_freelist(dbmfp, nelems, listp)
 	DB_MPOOLFILE *dbmfp;
-	u_int32_t nelems;
+	uint32_t nelems;
 	db_pgno_t **listp;
 {
 	DB_MPOOL *dbmp;
@@ -983,12 +983,12 @@ __memp_free_freelist(dbmfp)
  *	Return current list.
  *
  * PUBLIC: int __memp_get_freelist __P((
- * PUBLIC:	DB_MPOOLFILE *, u_int32_t *, db_pgno_t **));
+ * PUBLIC:	DB_MPOOLFILE *, uint32_t *, db_pgno_t **));
  */
 int
 __memp_get_freelist(dbmfp, nelemp, listp)
 	DB_MPOOLFILE *dbmfp;
-	u_int32_t *nelemp;
+	uint32_t *nelemp;
 	db_pgno_t **listp;
 {
 	DB_MPOOL *dbmp;
@@ -1015,12 +1015,12 @@ __memp_get_freelist(dbmfp, nelemp, listp)
  *	Extend the list.
  *
  * PUBLIC: int __memp_extend_freelist __P((
- * PUBLIC:	DB_MPOOLFILE *, u_int32_t , db_pgno_t **));
+ * PUBLIC:	DB_MPOOLFILE *, uint32_t , db_pgno_t **));
  */
 int
 __memp_extend_freelist(dbmfp, count, listp)
 	DB_MPOOLFILE *dbmfp;
-	u_int32_t count;
+	uint32_t count;
 	db_pgno_t **listp;
 {
 	DB_MPOOL *dbmp;

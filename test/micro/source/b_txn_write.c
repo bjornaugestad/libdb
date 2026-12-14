@@ -11,7 +11,7 @@ static int usage (void);
 
 #ifdef DB_INIT_REP
 static int b_txn_write_send __P((DB_ENV *,
-    const DBT *, const DBT *, const DB_LSN *, int, u_int32_t));
+    const DBT *, const DBT *, const DB_LSN *, int, uint32_t));
 
 /*
  * b_txn_write_send --
@@ -23,7 +23,7 @@ b_txn_write_send(dbenv, control, rec, lsn, eid, flags)
 	const DBT *control, *rec;
 	const DB_LSN *lsn;
 	int eid;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(dbenv, NULL);
 	COMPQUIET(control, NULL);
@@ -44,7 +44,7 @@ b_txn_write(int argc, char *argv[])
 	DBT key, data;
 	DB_ENV *dbenv;
 	DB_TXN *txn;
-	u_int32_t flags, oflags;
+	uint32_t flags, oflags;
 	int ch, i, count, rep_stub;
 	char *config;
 

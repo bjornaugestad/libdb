@@ -71,7 +71,7 @@ static int checks = 0;
 } while (0)
 
 static DB *
-open_queue(const char *path, u_int32_t flags)
+open_queue(const char *path, uint32_t flags)
 {
 	DB *dbp;
 	int ret;
@@ -180,7 +180,7 @@ static int
 corrupt_meta_wrapped(const char *path)
 {
 	FILE *fp;
-	u_int32_t first, cur;
+	uint32_t first, cur;
 
 	if ((fp = fopen(path, "r+b")) == NULL)
 		return (1);

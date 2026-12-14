@@ -65,7 +65,7 @@
 
 typedef uint8_t   u_int8_t;
 typedef uint16_t  u_int16_t;
-typedef uint32_t  u_int32_t;
+typedef uint32_t  uint32_t;
 typedef uint32_t  db_pgno_t;
 typedef uint16_t  db_indx_t;
 
@@ -100,7 +100,7 @@ typedef uint16_t  db_indx_t;
 #define DB_ALIGN(v, bound) (((v) + (bound) - 1) & ~(((uintmax_t)(bound)) - 1))
 
 /* PAGE header: layout mirrors src/dbinc/db_page.h struct _db_page. */
-typedef struct { u_int32_t file, offset; } DB_LSN;
+typedef struct { uint32_t file, offset; } DB_LSN;
 typedef struct _db_page {
 	DB_LSN    lsn;        /* 00-07 */
 	db_pgno_t pgno;       /* 08-11 */
@@ -125,11 +125,11 @@ typedef struct __pg_crypto { u_int8_t unused[2]; u_int8_t chksum[20]; u_int8_t i
 #define P_ENTRY(dbp, pg, indx) ((u_int8_t *)pg + P_INP(dbp, pg)[indx])
 
 typedef struct _bkeydata { db_indx_t len; u_int8_t type; u_int8_t data[1]; } BKEYDATA;
-typedef struct _boverflow { db_indx_t unused1; u_int8_t type; u_int8_t unused2; db_pgno_t pgno; u_int32_t tlen; } BOVERFLOW;
+typedef struct _boverflow { db_indx_t unused1; u_int8_t type; u_int8_t unused2; db_pgno_t pgno; uint32_t tlen; } BOVERFLOW;
 #define GET_BKEYDATA(dbp, pg, indx) ((BKEYDATA *)P_ENTRY(dbp, pg, indx))
-#define BOVERFLOW_SIZE ((u_int16_t)DB_ALIGN(sizeof(BOVERFLOW), sizeof(u_int32_t)))
+#define BOVERFLOW_SIZE ((u_int16_t)DB_ALIGN(sizeof(BOVERFLOW), sizeof(uint32_t)))
 
-typedef struct _hoffpage { u_int8_t type; u_int8_t unused[3]; db_pgno_t pgno; u_int32_t tlen; } HOFFPAGE;
+typedef struct _hoffpage { u_int8_t type; u_int8_t unused[3]; db_pgno_t pgno; uint32_t tlen; } HOFFPAGE;
 #define HOFFPAGE_SIZE (sizeof(HOFFPAGE))
 #ifdef HPAGE_PTYPE_FIXED
 #define HPAGE_PTYPE(p) (*(u_int8_t *)(p))   /* proposed engine fix: parens */
@@ -149,7 +149,7 @@ typedef struct __heappg {
 
 typedef struct __db {
 	size_t pgsize;
-	u_int32_t flags;
+	uint32_t flags;
 } DB;
 
 /* --- BEGIN verbatim copy of __db_ret_okitem from src/db/db_ret.c --- */
@@ -157,7 +157,7 @@ static int
 __db_ret_okitem(dbp, h, indx)
 	DB *dbp;
 	PAGE *h;
-	u_int32_t indx;
+	uint32_t indx;
 {
 	BKEYDATA *bk;
 	HEAPHDR *hdr;
@@ -229,14 +229,14 @@ __db_ret_okitem(dbp, h, indx)
 /* --- END verbatim copy --- */
 
 #define PGSIZE 64
-u_int32_t nondet_u32(void);
+uint32_t nondet_u32(void);
 
 void harness(void)
 {
 	static u_int8_t page[PGSIZE];
 	DB db;
 	PAGE *h = (PAGE *)page;
-	u_int32_t indx = nondet_u32();
+	uint32_t indx = nondet_u32();
 	db_indx_t *inp;
 	db_indx_t off;
 	int rc;

@@ -153,13 +153,13 @@ struct __fh_t {
 	 * that don't support it directly.
 	 */
 	db_pgno_t pgno;
-	u_int32_t pgsize;
+	uint32_t pgsize;
 	off_t offset;
 
 #ifdef HAVE_STATISTICS
-	u_int32_t seek_count;		/* I/O statistics */
-	u_int32_t read_count;
-	u_int32_t write_count;
+	uint32_t seek_count;		/* I/O statistics */
+	uint32_t read_count;
+	uint32_t write_count;
 #endif
 
 #define	DB_FH_ENVLINK	0x01		/* We're linked on the DB_ENV. */

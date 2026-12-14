@@ -18,7 +18,7 @@ extern int __os_mkdir (ENV *, const char *, int);
 extern void __db_chksum (void *, u_int8_t *, size_t, u_int8_t *, u_int8_t *);
 extern int __db_check_chksum (ENV *, void *, DB_CIPHER *, u_int8_t *, void *,
     size_t, int);
-extern int __env_ref_get (DB_ENV *, u_int32_t *);
+extern int __env_ref_get (DB_ENV *, uint32_t *);
 
 static const char *PRAGMA_FILE = "pragma";
 static const char *PRAGMA_VERSION = "1.0";
@@ -123,7 +123,7 @@ int bdbsqlPragmaMultiversion(Parse *pParse, Btree *p, u8 on)
 static int supportsReplication(Btree *p)
 {
 	DB_ENV *dbenv;
-	u_int32_t val = 0;
+	uint32_t val = 0;
 
 	if (p->pBt->env_opened) {
 		dbenv = p->pBt->dbenv;
@@ -134,7 +134,7 @@ static int supportsReplication(Btree *p)
 
 static int hasDatabaseConnections(Btree *p)
 {
-	u_int32_t refCount;
+	uint32_t refCount;
 	int ret;
 
 	/*
@@ -720,7 +720,7 @@ int bdbsqlPragma(Parse *pParse, char *zLeft, char *zRight, int iDb)
 	*/
 	} else if (sqlite3StrNICmp(zLeft, "txn_priority", 12) == 0) {
 		int priority;
-		u_int32_t excl_priority;
+		uint32_t excl_priority;
 
 		priority = 0;
 		/* set the excl_priority to the max u_int32 */
@@ -733,9 +733,9 @@ int bdbsqlPragma(Parse *pParse, char *zLeft, char *zRight, int iDb)
 				 * transactions.
 				 */
 				if (sqlite3GetInt32(zRight, &priority) &&
-				    (u_int32_t)priority < excl_priority)
+				    (uint32_t)priority < excl_priority)
 					pDb->pBt->txn_priority =
-					    (u_int32_t)priority;
+					    (uint32_t)priority;
 				else
 					sqlite3ErrorMsg(pParse,
 					    "Invalid transaction priority %s,"
@@ -796,7 +796,7 @@ int bdbsqlPragma(Parse *pParse, char *zLeft, char *zRight, int iDb)
 					"bdbsql_vacuum_fillpercent %s",
 					    zRight);
 			} else {
-				pDb->pBt->fillPercent = (u_int32_t)iLimit;
+				pDb->pBt->fillPercent = (uint32_t)iLimit;
 			}
 		}
 		iLimit = pDb->pBt->fillPercent;
@@ -815,7 +815,7 @@ int bdbsqlPragma(Parse *pParse, char *zLeft, char *zRight, int iDb)
 				sqlite3ErrorMsg(pParse,
 				"Invalid value bdbsql_vacuum_pages %s", zRight);
 			} else {
-				pDb->pBt->vacuumPages = (u_int32_t)iLimit;
+				pDb->pBt->vacuumPages = (uint32_t)iLimit;
 			}
 		}
 		iLimit = pDb->pBt->vacuumPages;
@@ -875,7 +875,7 @@ int bdbsqlPragma(Parse *pParse, char *zLeft, char *zRight, int iDb)
 	 */
 	} else if (sqlite3StrNICmp(zLeft, "bdbsql_shared_resources", 23) == 0) {
     		i64 iLimit = -2;
-		u_int32_t gbyte, byte;
+		uint32_t gbyte, byte;
 		gbyte = 0;
 		byte = 0;
 
@@ -901,8 +901,8 @@ int bdbsqlPragma(Parse *pParse, char *zLeft, char *zRight, int iDb)
 				 * We need to calculate gbyte and byte for
 				 * DBENV->set_memory_max.
 				 */
-				gbyte = (u_int32_t)(iLimit / GIGABYTE);
-				byte  = (u_int32_t)(iLimit % GIGABYTE);
+				gbyte = (uint32_t)(iLimit / GIGABYTE);
+				byte  = (uint32_t)(iLimit % GIGABYTE);
 				if ((ret = pDb->pBt->pBt->dbenv->set_memory_max(
 				    pDb->pBt->pBt->dbenv, gbyte, byte)) != 0) {
 					sqlite3ErrorMsg(pParse,
@@ -927,7 +927,7 @@ int bdbsqlPragma(Parse *pParse, char *zLeft, char *zRight, int iDb)
 	 */
 	} else if (sqlite3StrNICmp(zLeft, "bdbsql_lock_tablesize", 19) == 0) {
     		int iLimit = -2;
-		u_int32_t val;
+		uint32_t val;
 
 		if (zRight &&
 		    envIsClosed(pParse, pDb->pBt, "bdbsql_lock_tablesize")) {
@@ -1566,7 +1566,7 @@ int setPersistentPragma(Btree *p, const char *pragma_name, const char *value,
 	if (pPragma[idx].value != NULL &&
 	    pPragma[idx].value != PRAGMA_VERSION)
 		sqlite3_free(pPragma[idx].value);
-	pPragma[idx].size = (u_int32_t)strlen(value) + 1;
+	pPragma[idx].size = (uint32_t)strlen(value) + 1;
 	pPragma[idx].value = sqlite3_malloc(pPragma[idx].size);
 	if (pPragma[idx].value == NULL) {
 		rc = SQLITE_NOMEM;

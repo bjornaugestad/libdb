@@ -167,7 +167,7 @@ lm_env_open(void)
  */
 static void
 lm_obj(DBT *dbt, DB_LOCK_ILOCK *ilock, u_int8_t fileid, db_pgno_t pgno,
-    u_int32_t type)
+    uint32_t type)
 {
 	memset(ilock, 0, sizeof(*ilock));
 	memset(ilock->fileid, fileid, DB_FILE_ID_LEN);
@@ -190,7 +190,7 @@ section_modes(void)
 	DB_LOCKREQ req;
 	DB_LOCK_ILOCK ilock;
 	DBT obj;
-	u_int32_t locker;
+	uint32_t locker;
 	int i, rc;
 
 	printf("== modes: acquire and release every db_lockmode_t ==\n");
@@ -263,7 +263,7 @@ conflict_probe(int held, int wanted, db_pgno_t pgno, int *rc_out)
 	DB_LOCK hl, wl;
 	DB_LOCK_ILOCK ilock;
 	DBT obj;
-	u_int32_t la, lb;
+	uint32_t la, lb;
 	int rc;
 
 	if ((rc = env->lock_id(env, &la)) != 0 ||
@@ -384,7 +384,7 @@ list_shape(db_lockop_t op, const char *opname, int nwrite, int nsiread,
 	DB_LOCKREQ req;
 	DB_LOCK_ILOCK ilock[LIST_MAXLOCK];
 	DBT objs[LIST_MAXLOCK], objlist;
-	u_int32_t locker;
+	uint32_t locker;
 	int i, n, rc;
 
 	if ((rc = env->lock_id(env, &locker)) != 0)

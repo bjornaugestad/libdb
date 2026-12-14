@@ -177,7 +177,7 @@ __aes_encrypt(env, aes_data, iv, data, data_len)
 #else
 	cipherInstance c;
 #endif
-	u_int32_t tmp_iv[DB_IV_BYTES/4];
+	uint32_t tmp_iv[DB_IV_BYTES/4];
 	int ret;
 
 	aes = (AES_CIPHER *)aes_data;
@@ -257,7 +257,7 @@ __aes_derivekeys(env, db_cipher, passwd, plen)
 #else
 	int ret;
 #endif
-	u_int32_t temp[DB_MAC_KEY/4];
+	uint32_t temp[DB_MAC_KEY/4];
 
 	if (passwd == NULL)
 		return (EINVAL);

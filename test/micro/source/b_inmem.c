@@ -15,19 +15,19 @@
 #undef	MEGABYTE
 #define	MEGABYTE	(1024 * 1024)
 
-u_int32_t bulkbufsize = 4 * MEGABYTE;
-u_int32_t cachesize = 32 * MEGABYTE;
-u_int32_t datasize = 32;
-u_int32_t keysize = 8;
-u_int32_t logbufsize = 8 * MEGABYTE;
-u_int32_t numitems;
-u_int32_t pagesize = 32 * 1024;
+uint32_t bulkbufsize = 4 * MEGABYTE;
+uint32_t cachesize = 32 * MEGABYTE;
+uint32_t datasize = 32;
+uint32_t keysize = 8;
+uint32_t logbufsize = 8 * MEGABYTE;
+uint32_t numitems;
+uint32_t pagesize = 32 * 1024;
 
 FILE *fp;
 
 static void op_ds (u_int, int);
 static void op_ds_bulk (u_int, u_int *);
-static void op_tds (u_int, int, u_int32_t, u_int32_t);
+static void op_tds (u_int, int, uint32_t, uint32_t);
 static int  usage (void);
 
 static void
@@ -93,7 +93,7 @@ op_ds_bulk(u_int ops, u_int *totalp)
 	DB *dbp;
 	DBC *dbc;
 	DBT key, data;
-	u_int32_t len, klen;
+	uint32_t len, klen;
 	u_int i, total;
 	char *keybuf, *databuf;
 	void *pointer, *dp, *kp;
@@ -169,7 +169,7 @@ op_ds_bulk(u_int ops, u_int *totalp)
 }
 
 static void
-op_tds(u_int ops, int update, u_int32_t env_flags, u_int32_t log_flags)
+op_tds(u_int ops, int update, uint32_t env_flags, uint32_t log_flags)
 {
 	DB *dbp;
 	DBT key, data;
@@ -280,10 +280,10 @@ b_inmem(int argc, char *argv[])
 	while ((ch = getopt(argc, argv, "b:C:d:k:l:o:P:")) != EOF)
 		switch (ch) {
 		case 'b':
-			bulkbufsize = (u_int32_t)atoi(optarg);
+			bulkbufsize = (uint32_t)atoi(optarg);
 			break;
 		case 'C':
-			cachesize = (u_int32_t)atoi(optarg);
+			cachesize = (uint32_t)atoi(optarg);
 			break;
 		case 'd':
 			datasize = (u_int)atoi(optarg);
@@ -292,13 +292,13 @@ b_inmem(int argc, char *argv[])
 			keysize = (u_int)atoi(optarg);
 			break;
 		case 'l':
-			logbufsize = (u_int32_t)atoi(optarg);
+			logbufsize = (uint32_t)atoi(optarg);
 			break;
 		case 'o':
 			ops = (u_int)atoi(optarg);
 			break;
 		case 'P':
-			pagesize = (u_int32_t)atoi(optarg);
+			pagesize = (uint32_t)atoi(optarg);
 			break;
 		case '?':
 		default:

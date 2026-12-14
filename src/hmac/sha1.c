@@ -124,17 +124,17 @@ __db_SHAPrintContext(context, msg)
 /*
  * __db_SHA1Transform --
  *
- * PUBLIC: void __db_SHA1Transform (u_int32_t *, unsigned char *);
+ * PUBLIC: void __db_SHA1Transform (uint32_t *, unsigned char *);
  */
 void
 __db_SHA1Transform(state, buffer)
-	u_int32_t *state;
+	uint32_t *state;
 	unsigned char *buffer;
 {
-u_int32_t a, b, c, d, e;
+uint32_t a, b, c, d, e;
 typedef union {
     unsigned char c[64];
-    u_int32_t l[16];
+    uint32_t l[16];
 } CHAR64LONG16;
 CHAR64LONG16* block;
     int is_bigendian;
@@ -221,15 +221,15 @@ __db_SHA1Update(context, data, len)
 	unsigned char *data;
 	size_t len;
 {
-u_int32_t i, j;	/* JHB */
+uint32_t i, j;	/* JHB */
 
 #ifdef VERBOSE
     __db_SHAPrintContext(context, DB_STR_P("before"));
 #endif
     j = (context->count[0] >> 3) & 63;
-    if ((context->count[0] += (u_int32_t)len << 3) < (len << 3))
+    if ((context->count[0] += (uint32_t)len << 3) < (len << 3))
 	    context->count[1]++;
-    context->count[1] += (u_int32_t)(len >> 29);
+    context->count[1] += (uint32_t)(len >> 29);
     if ((j + len) > 63) {
 	memcpy(&context->buffer[j], data, (i = 64-j));
 	__db_SHA1Transform(context->state, context->buffer);
@@ -258,7 +258,7 @@ __db_SHA1Final(digest, context)
 	unsigned char *digest;
 	SHA1_CTX *context;
 {
-u_int32_t i;	/* JHB */
+uint32_t i;	/* JHB */
 unsigned char finalcount[8];
 
     for (i = 0; i < 8; i++) {

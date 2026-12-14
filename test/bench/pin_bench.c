@@ -50,9 +50,9 @@
  * A/B can never be published without evidence that the arm under test actually
  * ran -- the failure mode that made four earlier pin branches unfalsifiable.
  */
-extern u_int32_t __bam_opt_tries;
-extern u_int32_t __bam_opt_pages;
-extern u_int32_t __bam_opt_invalid;
+extern uint32_t __bam_opt_tries;
+extern uint32_t __bam_opt_pages;
+extern uint32_t __bam_opt_invalid;
 
 static DB_ENV *env;
 static DB *db;
@@ -162,7 +162,7 @@ worker(void *a)
 		t0 = now_ns();
 		if (g_batch_mode) {
 			ret = db_get_multiple(db, NULL, keys, datas, rets,
-			    (u_int32_t)g_batchsz, 0);
+			    (uint32_t)g_batchsz, 0);
 			if (ret != 0 && ret != DB_NOTFOUND) {
 				env->err(env, ret, "db_get_multiple");
 				t->ret = ret;
@@ -262,7 +262,7 @@ run(int nthreads, double warmup, double secs)
 {
 	uint64_t agg[NBUCK], nf;
 	double kps, p50, p99;
-	u_int32_t t0, p0, v0;
+	uint32_t t0, p0, v0;
 
 	/* Warmup: same work, result discarded, so we measure steady state. */
 	if (warmup > 0.0 &&
@@ -297,7 +297,7 @@ main(int argc, char **argv)
 {
 	DBT key, data;
 	uint32_t kb, i;
-	u_int32_t oflags;
+	uint32_t oflags;
 	char vbuf[VALSZ];
 	const char *home, *s;
 	double warmup, secs;
@@ -346,7 +346,7 @@ main(int argc, char **argv)
 	if ((ret = db_env_create(&env, 0)) != 0) return (1);
 	env->set_errfile(env, stderr);
 	(void)env->set_cachesize(env,
-	    (u_int32_t)(cache_mb / 1024), (u_int32_t)(cache_mb % 1024) *
+	    (uint32_t)(cache_mb / 1024), (uint32_t)(cache_mb % 1024) *
 	    1024 * 1024, cache_mb >= 1024 ? cache_mb / 1024 : 1);
 	/*
 	 * DB_TXN_NOSYNC: the load is autocommit db->put, so without this every
@@ -365,7 +365,7 @@ main(int argc, char **argv)
 	 * reported "no win" for a path that never ran.  It is set identically
 	 * for both arms, so it cannot bias the comparison.
 	 */
-	(void)env->set_thread_count(env, (u_int32_t)maxt + 16);
+	(void)env->set_thread_count(env, (uint32_t)maxt + 16);
 	if (private)
 		oflags |= DB_PRIVATE;
 	if ((ret = env->open(env, home, oflags, 0)) != 0) {

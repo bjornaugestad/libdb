@@ -25,7 +25,7 @@ unsigned short myport;
 
 const char *progname = "ex_rep_base";
 
-static void event_callback (DB_ENV *, u_int32_t, void *);
+static void event_callback (DB_ENV *, uint32_t, void *);
 
 int
 main(argc, argv)
@@ -154,7 +154,7 @@ main(argc, argv)
 	} else {
 		memset(&local, 0, sizeof(local));
 		local.data = myaddr;
-		local.size = (u_int32_t)strlen(myaddr) + 1;
+		local.size = (uint32_t)strlen(myaddr) + 1;
 		if ((ret =
 		    dbenv->rep_start(dbenv, &local, DB_REP_CLIENT)) != 0) {
 			dbenv->err(dbenv, ret, "dbenv->rep_start failed");
@@ -210,7 +210,7 @@ err:	if (machtab != NULL)
 static void
 event_callback(dbenv, which, info)
 	DB_ENV *dbenv;
-	u_int32_t which;
+	uint32_t which;
 	void *info;
 {
 	APP_DATA *app = dbenv->app_private;

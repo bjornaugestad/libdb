@@ -154,7 +154,7 @@ typedef int tsl_t;
  * Apple/Darwin library functions.
  *********************************************************************/
 #ifdef HAVE_MUTEX_DARWIN_SPIN_LOCK_TRY
-typedef u_int32_t tsl_t;
+typedef uint32_t tsl_t;
 
 #ifdef LOAD_ACTUAL_MUTEX_CODE
 extern int _spin_lock_try(tsl_t *);
@@ -326,7 +326,7 @@ typedef unsigned int tsl_t;
 typedef LONG volatile tsl_t;
 #define	MUTEX_FIELDS							\
 	LONG nwaiters;							\
-	u_int32_t id;	/* ID used for creating events */		\
+	uint32_t id;	/* ID used for creating events */		\
 
 #if defined(LOAD_ACTUAL_MUTEX_CODE)
 #define	MUTEX_SET(tsl)		(!InterlockedExchange((PLONG)tsl, 1))
@@ -381,7 +381,7 @@ typedef unsigned char tsl_t;
  * ALPHA/gcc assembly.
  *********************************************************************/
 #ifdef HAVE_MUTEX_ALPHA_GCC_ASSEMBLY
-typedef u_int32_t tsl_t;
+typedef uint32_t tsl_t;
 
 #define	MUTEX_ALIGN	4
 
@@ -426,7 +426,7 @@ MUTEX_UNSET(tsl_t *tsl) {
  * Tru64/cc assembly.
  *********************************************************************/
 #ifdef HAVE_MUTEX_TRU64_CC_ASSEMBLY
-typedef volatile u_int32_t tsl_t;
+typedef volatile uint32_t tsl_t;
 
 #define	MUTEX_ALIGN	4
 
@@ -467,7 +467,7 @@ typedef unsigned char tsl_t;
  * HPPA/gcc assembly.
  *********************************************************************/
 #ifdef HAVE_MUTEX_HPPA_GCC_ASSEMBLY
-typedef u_int32_t tsl_t;
+typedef uint32_t tsl_t;
 
 #define	MUTEX_ALIGN	16
 
@@ -518,7 +518,7 @@ typedef volatile unsigned char tsl_t;
  * PowerPC/gcc assembly.
  *********************************************************************/
 #if defined(HAVE_MUTEX_PPC_GCC_ASSEMBLY)
-typedef u_int32_t tsl_t;
+typedef uint32_t tsl_t;
 
 #ifdef LOAD_ACTUAL_MUTEX_CODE
 /*
@@ -715,7 +715,7 @@ typedef int tsl_t;
  * MIPS/gcc assembly.
  *********************************************************************/
 #ifdef HAVE_MUTEX_MIPS_GCC_ASSEMBLY
-typedef u_int32_t tsl_t;
+typedef uint32_t tsl_t;
 
 #define	MUTEX_ALIGN	4
 
@@ -1007,7 +1007,7 @@ struct __db_mutex_t { /* SHARED */	/* Mutex. */
 #endif
 #endif
 #ifdef HAVE_MUTEX_HYBRID
-	volatile u_int32_t wait;	/* Count of waiters. */
+	volatile uint32_t wait;	/* Count of waiters. */
 #endif
 	pid_t		pid;		/* Process owning mutex */
 	db_threadid_t	tid;		/* Thread owning mutex */
@@ -1017,15 +1017,15 @@ struct __db_mutex_t { /* SHARED */	/* Mutex. */
 #ifdef HAVE_STATISTICS
 	int	  alloc_id;		/* Allocation ID. */
 
-	u_int32_t mutex_set_wait;	/* Granted after wait. */
-	u_int32_t mutex_set_nowait;	/* Granted without waiting. */
+	uint32_t mutex_set_wait;	/* Granted after wait. */
+	uint32_t mutex_set_nowait;	/* Granted without waiting. */
 #ifdef HAVE_SHARED_LATCHES
-	u_int32_t mutex_set_rd_wait;	/* Granted shared lock after wait. */
-	u_int32_t mutex_set_rd_nowait;	/* Granted shared lock w/out waiting. */
+	uint32_t mutex_set_rd_wait;	/* Granted shared lock after wait. */
+	uint32_t mutex_set_rd_nowait;	/* Granted shared lock w/out waiting. */
 #endif
 #ifdef HAVE_MUTEX_HYBRID
-	u_int32_t hybrid_wait;
-	u_int32_t hybrid_wakeup;	/* for counting spurious wakeups */
+	uint32_t hybrid_wait;
+	uint32_t hybrid_wakeup;	/* for counting spurious wakeups */
 #endif
 #endif
 
@@ -1036,7 +1036,7 @@ struct __db_mutex_t { /* SHARED */	/* Mutex. */
 	 * the possible flags values, getting a single byte on some machines
 	 * is expensive, and the mutex structure is a MP hot spot.
 	 */
-	volatile u_int32_t flags;		/* MUTEX_XXX */
+	volatile uint32_t flags;		/* MUTEX_XXX */
 };
 #endif
 

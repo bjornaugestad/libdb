@@ -83,12 +83,12 @@ __bam_mswap(env, pg)
 	__db_metaswap(pg);
 	p = (u_int8_t *)pg + sizeof(DBMETA);
 
-	p += sizeof(u_int32_t);	/* unused */
+	p += sizeof(uint32_t);	/* unused */
 	SWAP32(p);		/* minkey */
 	SWAP32(p);		/* re_len */
 	SWAP32(p);		/* re_pad */
 	SWAP32(p);		/* root */
-	p += 92 * sizeof(u_int32_t); /* unused */
+	p += 92 * sizeof(uint32_t); /* unused */
 	SWAP32(p);		/* crypto_magic */
 
 	return (0);

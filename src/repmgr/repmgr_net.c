@@ -252,7 +252,7 @@ out:
  *	The send function for DB_ENV->rep_set_transport.
  *
  * PUBLIC: int __repmgr_send __P((DB_ENV *, const DBT *, const DBT *,
- * PUBLIC:     const DB_LSN *, int, u_int32_t));
+ * PUBLIC:     const DB_LSN *, int, uint32_t));
  */
 int
 __repmgr_send(dbenv, control, rec, lsnp, eid, flags)
@@ -260,7 +260,7 @@ __repmgr_send(dbenv, control, rec, lsnp, eid, flags)
 	const DBT *control, *rec;
 	const DB_LSN *lsnp;
 	int eid;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_REP *db_rep;
 	REP *rep;
@@ -269,7 +269,7 @@ __repmgr_send(dbenv, control, rec, lsnp, eid, flags)
 	REPMGR_SITE *site;
 	struct repmgr_permanence perm;
 	db_timeout_t maxblock;
-	u_int32_t available, nclients, needed, npeers_sent, nsites_sent, quorum;
+	uint32_t available, nclients, needed, npeers_sent, nsites_sent, quorum;
 	int missed_peer, policy, ret, t_ret;
 
 	env = dbenv->env;
@@ -917,14 +917,14 @@ __repmgr_send_many(env, conn, iovecs, maxblock)
 
 /*
  * PUBLIC: int __repmgr_send_own_msg __P((ENV *,
- * PUBLIC:     REPMGR_CONNECTION *, u_int32_t, u_int8_t *, u_int32_t));
+ * PUBLIC:     REPMGR_CONNECTION *, uint32_t, u_int8_t *, uint32_t));
  */
 int
 __repmgr_send_own_msg(env, conn, type, buf, len)
 	ENV *env;
 	REPMGR_CONNECTION *conn;
 	u_int8_t *buf;
-	u_int32_t len, type;
+	uint32_t len, type;
 {
 	REPMGR_IOVECS iovecs;
 	struct sending_msg msg;
@@ -1206,7 +1206,7 @@ __repmgr_bust_connection(env, conn)
 	DB_REP *db_rep;
 	REP *rep;
 	REPMGR_SITE *site;
-	u_int32_t flags;
+	uint32_t flags;
 	int ret, eid;
 
 	db_rep = env->rep_handle;
@@ -1342,7 +1342,7 @@ __repmgr_disable_connection(env, conn)
 	DB_REP *db_rep;
 	REPMGR_SITE *site;
 	REPMGR_RESPONSE *resp;
-	u_int32_t i;
+	uint32_t i;
 	int eid, ret, t_ret;
 
 	db_rep = env->rep_handle;

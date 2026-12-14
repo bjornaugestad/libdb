@@ -36,7 +36,7 @@
  * we're coming through this code path.
  */
 #define	FAST_HASH(P) {			\
-	u_int32_t __h;			\
+	uint32_t __h;			\
 	u_int8_t *__cp, *__hp;		\
 	__hp = (u_int8_t *)&__h;	\
 	__cp = (u_int8_t *)(P);		\
@@ -50,9 +50,9 @@
 /*
  * __lock_ohash --
  *
- * PUBLIC: u_int32_t __lock_ohash (const DBT *);
+ * PUBLIC: uint32_t __lock_ohash (const DBT *);
  */
-u_int32_t
+uint32_t
 __lock_ohash(dbt)
 	const DBT *dbt;
 {
@@ -65,9 +65,9 @@ __lock_ohash(dbt)
 /*
  * __lock_lhash --
  *
- * PUBLIC: u_int32_t __lock_lhash (DB_LOCKOBJ *);
+ * PUBLIC: uint32_t __lock_lhash (DB_LOCKOBJ *);
  */
-u_int32_t
+uint32_t
 __lock_lhash(lock_obj)
 	DB_LOCKOBJ *lock_obj;
 {

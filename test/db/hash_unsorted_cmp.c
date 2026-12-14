@@ -132,7 +132,7 @@ big_key(char *buf)
 }
 
 static void
-set_dbt(DBT *dbt, void *data, u_int32_t size)
+set_dbt(DBT *dbt, void *data, uint32_t size)
 {
 	memset(dbt, 0, sizeof(*dbt));
 	dbt->data = data;
@@ -144,7 +144,7 @@ set_dbt(DBT *dbt, void *data, u_int32_t size)
  *	Open the Hash database, optionally configuring the comparator.
  */
 static int
-open_db(DB **dbpp, const char *path, int custom, u_int32_t flags)
+open_db(DB **dbpp, const char *path, int custom, uint32_t flags)
 {
 	DB *dbp;
 	int ret;
@@ -189,12 +189,12 @@ produce(const char *path)
 	for (i = 0; i < NRECS; i++) {
 		inline_key(kbuf, i);
 		(void)snprintf(vbuf, sizeof(vbuf), "balance=%d", 100 * i);
-		set_dbt(&key, kbuf, (u_int32_t)strlen(kbuf));
-		set_dbt(&data, vbuf, (u_int32_t)strlen(vbuf));
+		set_dbt(&key, kbuf, (uint32_t)strlen(kbuf));
+		set_dbt(&data, vbuf, (uint32_t)strlen(vbuf));
 		CHK0(dbp->put(dbp, NULL, &key, &data, 0));
 	}
 	big_key(bkbuf);
-	set_dbt(&key, bkbuf, (u_int32_t)BIGKEYLEN);
+	set_dbt(&key, bkbuf, (uint32_t)BIGKEYLEN);
 	set_dbt(&data, "offpage-value", 13);
 	CHK0(dbp->put(dbp, NULL, &key, &data, 0));
 	CHK0(dbp->close(dbp, 0));
@@ -212,7 +212,7 @@ make_legacy(const char *path)
 {
 	struct stat sb;
 	off_t off;
-	u_int32_t pagesize, version;
+	uint32_t pagesize, version;
 	int converted, fd;
 	u_int8_t type;
 
@@ -272,7 +272,7 @@ count_unsorted(const char *path)
 {
 	struct stat sb;
 	off_t off;
-	u_int32_t pagesize;
+	uint32_t pagesize;
 	int count, fd;
 	u_int8_t type;
 
@@ -362,7 +362,7 @@ check_get(const char *path, int custom, int big)
 	DBT key, data;
 	char kbuf[BIGKEYLEN + 1], vbuf[32];
 	const char *label;
-	u_int32_t ksize;
+	uint32_t ksize;
 	int ret;
 
 	label = custom ? "trigger" : "control";
@@ -384,7 +384,7 @@ check_get(const char *path, int custom, int big)
 		(void)snprintf(vbuf, sizeof(vbuf), "offpage-value");
 	} else {
 		inline_key(kbuf, 0);
-		ksize = (u_int32_t)strlen(kbuf);
+		ksize = (uint32_t)strlen(kbuf);
 		(void)snprintf(vbuf, sizeof(vbuf), "balance=0");
 	}
 	set_dbt(&key, kbuf, ksize);
@@ -423,7 +423,7 @@ check_missing(const char *path, int custom, int prefix)
 	DBT key, data;
 	char kbuf[32];
 	const char *label;
-	u_int32_t ksize;
+	uint32_t ksize;
 	int ret;
 
 	label = custom ? "trigger" : "control";
@@ -437,7 +437,7 @@ check_missing(const char *path, int custom, int prefix)
 		ksize = 4;			/* "acct" */
 	else {
 		(void)strncat(kbuf, "XXXX", sizeof(kbuf) - strlen(kbuf) - 1);
-		ksize = (u_int32_t)strlen(kbuf);
+		ksize = (uint32_t)strlen(kbuf);
 	}
 	set_dbt(&key, kbuf, ksize);
 	memset(&data, 0, sizeof(data));
@@ -484,7 +484,7 @@ check_nooverwrite(const char *base, int custom)
 		return;
 	}
 	inline_key(kbuf, 0);
-	set_dbt(&key, kbuf, (u_int32_t)strlen(kbuf));
+	set_dbt(&key, kbuf, (uint32_t)strlen(kbuf));
 	set_dbt(&data, "balance=999999", 14);
 	ret = dbp->put(dbp, NULL, &key, &data, DB_NOOVERWRITE);
 	CHK0(dbp->close(dbp, 0));

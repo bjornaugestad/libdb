@@ -19,7 +19,7 @@ extern int getopt(int, char * const *, const char *);
 
 #include <db.h>
 
-int db_init (const char *, u_int32_t, int);
+int db_init (const char *, uint32_t, int);
 int main (int, char *[]);
 int usage (void);
 
@@ -40,7 +40,7 @@ main(argc, argv)
 	db_lockmode_t lock_type;
 	long held;
 	size_t len;
-	u_int32_t locker, maxlocks;
+	uint32_t locker, maxlocks;
 	int ch, do_unlink, did_get, i, lockid, lockcount, ret;
 	const char *home;
 	char opbuf[16], objbuf[1024], lockbuf[16];
@@ -56,7 +56,7 @@ main(argc, argv)
 		case 'm':
 			if ((i = atoi(optarg)) <= 0)
 				return (usage());
-			maxlocks = (u_int32_t)i;  /* XXX: possible overflow. */
+			maxlocks = (uint32_t)i;  /* XXX: possible overflow. */
 			break;
 		case 'u':
 			do_unlink = 1;
@@ -119,7 +119,7 @@ main(argc, argv)
 				lock_type = DB_LOCK_WRITE;
 
 			lock_dbt.data = objbuf;
-			lock_dbt.size = (u_int32_t)strlen(objbuf);
+			lock_dbt.size = (uint32_t)strlen(objbuf);
 			ret = dbenv->lock_get(dbenv, locker,
 			    DB_LOCK_NOWAIT, &lock_dbt, lock_type, &lock);
 			if (ret == 0) {
@@ -192,7 +192,7 @@ main(argc, argv)
 int
 db_init(home, maxlocks, do_unlink)
 	const char *home;
-	u_int32_t maxlocks;
+	uint32_t maxlocks;
 	int do_unlink;
 {
 	int ret;

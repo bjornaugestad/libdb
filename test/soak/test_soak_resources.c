@@ -313,7 +313,7 @@ soak_get(DB_TXN *txn, long i, int *out)
 	memset(&k, 0, sizeof(k));
 	memset(&d, 0, sizeof(d));
 	k.data = key;
-	k.size = (u_int32_t)strlen(key);
+	k.size = (uint32_t)strlen(key);
 	d.data = &v;
 	d.ulen = sizeof(v);
 	d.flags = DB_DBT_USERMEM;
@@ -334,7 +334,7 @@ soak_put(DB_TXN *txn, long i, int v)
 	memset(&k, 0, sizeof(k));
 	memset(&d, 0, sizeof(d));
 	k.data = key;
-	k.size = (u_int32_t)strlen(key);
+	k.size = (uint32_t)strlen(key);
 	d.data = &v;
 	d.size = sizeof(v);
 	return (db->put(db, txn, &k, &d, 0));

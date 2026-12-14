@@ -58,17 +58,17 @@ static unsigned long __db_genrand (ENV *);
  * __db_generate_iv --
  *	Generate an initialization vector (IV)
  *
- * PUBLIC: int __db_generate_iv (ENV *, u_int32_t *);
+ * PUBLIC: int __db_generate_iv (ENV *, uint32_t *);
  */
 int
 __db_generate_iv(env, iv)
 	ENV *env;
-	u_int32_t *iv;
+	uint32_t *iv;
 {
 	int i, n, ret;
 
 	ret = 0;
-	n = DB_IV_BYTES / sizeof(u_int32_t);
+	n = DB_IV_BYTES / sizeof(uint32_t);
 	MUTEX_LOCK(env, env->mtx_mt);
 	if (env->mt == NULL) {
 		if ((ret = __os_calloc(env, 1, N*sizeof(unsigned long),
@@ -84,7 +84,7 @@ __db_generate_iv(env, iv)
 		 * We do not allow 0.  If we get one just try again.
 		 */
 		do {
-			iv[i] = (u_int32_t)__db_genrand(env);
+			iv[i] = (uint32_t)__db_genrand(env);
 		} while (iv[i] == 0);
 	}
 
@@ -144,7 +144,7 @@ __db_genrand(env)
     unsigned long y;
     static unsigned long mag01[2]={0x0, MATRIX_A};
     /* mag01[x] = x * MATRIX_A  for x=0,1 */
-    u_int32_t seed;
+    uint32_t seed;
 
     /*
      * We are called with ENV->mtx_mt locked.

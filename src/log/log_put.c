@@ -22,32 +22,32 @@
 #include "sim_buggify.h"			/* DST buggify points. */
 #endif
 
-static int __log_encrypt_record (ENV *, DBT *, HDR *, u_int32_t);
+static int __log_encrypt_record (ENV *, DBT *, HDR *, uint32_t);
 static int __log_file (ENV *, const DB_LSN *, char *, size_t);
-static int __log_fill (DB_LOG *, DB_LSN *, void *, u_int32_t);
-static int __log_write_direct (DB_LOG *, u_int8_t *, u_int32_t);
-static int __log_flush_commit (ENV *, const DB_LSN *, u_int32_t);
+static int __log_fill (DB_LOG *, DB_LSN *, void *, uint32_t);
+static int __log_write_direct (DB_LOG *, u_int8_t *, uint32_t);
+static int __log_flush_commit (ENV *, const DB_LSN *, uint32_t);
 static int __log_newfh (DB_LOG *, int);
 static int __log_put_next __P((ENV *,
     DB_LSN *, const DBT *, HDR *, DB_LSN *));
 static int __log_put_record_int __P((ENV *, DB *, DB_TXN *, DB_LSN *,
-    u_int32_t, u_int32_t, u_int32_t, u_int32_t, DB_LOG_RECSPEC *, va_list));
+    uint32_t, uint32_t, uint32_t, uint32_t, DB_LOG_RECSPEC *, va_list));
 static int __log_putr __P((DB_LOG *,
-    DB_LSN *, const DBT *, u_int32_t, HDR *));
-static int __log_write (DB_LOG *, void *, u_int32_t);
+    DB_LSN *, const DBT *, uint32_t, HDR *));
+static int __log_write (DB_LOG *, void *, uint32_t);
 
 /*
  * __log_put_pp --
  *	ENV->log_put pre/post processing.
  *
- * PUBLIC: int __log_put_pp (DB_ENV *, DB_LSN *, const DBT *, u_int32_t);
+ * PUBLIC: int __log_put_pp (DB_ENV *, DB_LSN *, const DBT *, uint32_t);
  */
 int
 __log_put_pp(dbenv, lsnp, udbt, flags)
 	DB_ENV *dbenv;
 	DB_LSN *lsnp;
 	const DBT *udbt;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -85,14 +85,14 @@ __log_put_pp(dbenv, lsnp, udbt, flags)
  * __log_put --
  *	ENV->log_put.
  *
- * PUBLIC: int __log_put (ENV *, DB_LSN *, const DBT *, u_int32_t);
+ * PUBLIC: int __log_put (ENV *, DB_LSN *, const DBT *, uint32_t);
  */
 int
 __log_put(env, lsnp, udbt, flags)
 	ENV *env;
 	DB_LSN *lsnp;
 	const DBT *udbt;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBT *dbt, t;
 	DB_CIPHER *db_cipher;
@@ -195,7 +195,7 @@ __log_put(env, lsnp, udbt, flags)
 		DBT newfiledbt;
 		REP_BULK bulk;
 		size_t len;
-		u_int32_t ctlflags;
+		uint32_t ctlflags;
 		u_int8_t buf[__REP_NEWFILE_SIZE];
 
 		/*
@@ -374,13 +374,13 @@ err:	if (lock_held)
  *	internal operations of __log_current_lsn
  *
  * PUBLIC: int __log_current_lsn_int
- * PUBLIC:     (ENV *, DB_LSN *, u_int32_t *, u_int32_t *);
+ * PUBLIC:     (ENV *, DB_LSN *, uint32_t *, uint32_t *);
  */
 int
 __log_current_lsn_int(env, lsnp, mbytesp, bytesp)
 	ENV *env;
 	DB_LSN *lsnp;
-	u_int32_t *mbytesp, *bytesp;
+	uint32_t *mbytesp, *bytesp;
 {
 	DB_LOG *dblp;
 	LOG *lp;
@@ -412,7 +412,7 @@ __log_current_lsn_int(env, lsnp, mbytesp, bytesp)
 	 */
 	if (mbytesp != NULL) {
 		*mbytesp = lp->stat.st_wc_mbytes;
-		*bytesp = (u_int32_t)(lp->stat.st_wc_bytes + lp->b_off);
+		*bytesp = (uint32_t)(lp->stat.st_wc_bytes + lp->b_off);
 	}
 
 	LOG_SYSTEM_UNLOCK(env);
@@ -425,13 +425,13 @@ __log_current_lsn_int(env, lsnp, mbytesp, bytesp)
  *	Return the current LSN.
  *
  * PUBLIC: int __log_current_lsn
- * PUBLIC:     (ENV *, DB_LSN *, u_int32_t *, u_int32_t *);
+ * PUBLIC:     (ENV *, DB_LSN *, uint32_t *, uint32_t *);
  */
 int
 __log_current_lsn(env, lsnp, mbytesp, bytesp)
 	ENV *env;
 	DB_LSN *lsnp;
-	u_int32_t *mbytesp, *bytesp;
+	uint32_t *mbytesp, *bytesp;
 {
 	DB_THREAD_INFO *ip;
 	int ret;
@@ -499,7 +499,7 @@ __log_put_next(env, lsn, dbt, hdr, old_lsnp)
 	 * the write-back crash model's fixed file table).
 	 */
 	if (!adv_file && lp->lsn.offset != 0 &&
-	    (u_int32_t)lp->lsn.offset * 2 > lp->log_size &&
+	    (uint32_t)lp->lsn.offset * 2 > lp->log_size &&
 	    hdr->size + sizeof(LOGP) + dbt->size <= lp->log_nsize &&
 	    DB_BUGGIFY(BUGGIFY_LOG_NEWFILE_EARLY))
 		adv_file = 1;
@@ -550,7 +550,7 @@ static int
 __log_flush_commit(env, lsnp, flags)
 	ENV *env;
 	const DB_LSN *lsnp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_LOG *dblp;
 	DB_LSN flush_lsn;
@@ -577,7 +577,7 @@ __log_flush_commit(env, lsnp, flags)
 		ret = __log_flush_int(dblp, &flush_lsn, 1);
 	else if (!lp->db_log_inmemory && lp->b_off != 0)
 		if ((ret = __log_write(dblp,
-		    dblp->bufp, (u_int32_t)lp->b_off)) == 0)
+		    dblp->bufp, (uint32_t)lp->b_off)) == 0)
 			lp->b_off = 0;
 
 	/*
@@ -659,14 +659,14 @@ __log_flush_commit(env, lsnp, flags)
  *	Initialize and switch to a new log file.  (Note that this is
  * called both when no log yet exists and when we fill a log file.)
  *
- * PUBLIC: int __log_newfile (DB_LOG *, DB_LSN *, u_int32_t, u_int32_t);
+ * PUBLIC: int __log_newfile (DB_LOG *, DB_LSN *, uint32_t, uint32_t);
  */
 int
 __log_newfile(dblp, lsnp, logfile, version)
 	DB_LOG *dblp;
 	DB_LSN *lsnp;
-	u_int32_t logfile;
-	u_int32_t version;
+	uint32_t logfile;
+	uint32_t version;
 {
 	DBT t;
 	DB_CIPHER *db_cipher;
@@ -676,7 +676,7 @@ __log_newfile(dblp, lsnp, logfile, version)
 	LOG *lp;
 	LOGP *tpersist;
 	int need_free, ret;
-	u_int32_t lastoff;
+	uint32_t lastoff;
 	size_t tsize;
 
 	env = dblp->env;
@@ -774,7 +774,7 @@ __log_newfile(dblp, lsnp, logfile, version)
 		__log_persistswap(tpersist);
 
 	if ((ret =
-	    __log_encrypt_record(env, &t, &hdr, (u_int32_t)sizeof(LOGP))) != 0)
+	    __log_encrypt_record(env, &t, &hdr, (uint32_t)sizeof(LOGP))) != 0)
 		goto err;
 
 	if ((ret = __log_putr(dblp, &lsn,
@@ -799,7 +799,7 @@ __log_putr(dblp, lsn, dbt, prev, h)
 	DB_LOG *dblp;
 	DB_LSN *lsn;
 	const DBT *dbt;
-	u_int32_t prev;
+	uint32_t prev;
 	HDR *h;
 {
 	DB_CIPHER *db_cipher;
@@ -810,7 +810,7 @@ __log_putr(dblp, lsn, dbt, prev, h)
 	int ret, t_ret;
 	db_size_t b_off;
 	size_t nr;
-	u_int32_t w_off;
+	uint32_t w_off;
 
 	env = dblp->env;
 	lp = dblp->reginfo.primary;
@@ -840,7 +840,7 @@ __log_putr(dblp, lsn, dbt, prev, h)
 	 * in the previous file.  Fortunately, prev holds the value we want.
 	 */
 	hdr->prev = prev;
-	hdr->len = (u_int32_t)hdr->size + dbt->size;
+	hdr->len = (uint32_t)hdr->size + dbt->size;
 
 #ifdef HAVE_LOG_CHECKSUM
 	/*
@@ -869,7 +869,7 @@ __log_putr(dblp, lsn, dbt, prev, h)
 #endif
 
 	if (lp->db_log_inmemory && (ret = __log_inmem_chkspace(dblp,
-	    (u_int32_t)hdr->size + dbt->size)) != 0)
+	    (uint32_t)hdr->size + dbt->size)) != 0)
 		goto err;
 
 	/*
@@ -883,7 +883,7 @@ __log_putr(dblp, lsn, dbt, prev, h)
 		__log_hdrswap(hdr, CRYPTO_ON(env));
 
 	 /* nr can't overflow a 32 bit value - header size is internal. */
-	ret = __log_fill(dblp, lsn, hdr, (u_int32_t)nr);
+	ret = __log_fill(dblp, lsn, hdr, (uint32_t)nr);
 
 	if (LOG_SWAPPED(env))
 		__log_hdrswap(hdr, CRYPTO_ON(env));
@@ -894,7 +894,7 @@ __log_putr(dblp, lsn, dbt, prev, h)
 	if ((ret = __log_fill(dblp, lsn, dbt->data, dbt->size)) != 0)
 		goto err;
 
-	lp->len = (u_int32_t)(hdr->size + dbt->size);
+	lp->len = (uint32_t)(hdr->size + dbt->size);
 	lp->lsn.offset += lp->len;
 	return (0);
 err:
@@ -1032,7 +1032,7 @@ __log_flush_int(dblp, lsnp, release)
 	DB_LSN flush_lsn, f_lsn;
 	LOG *lp;
 	size_t b_off;
-	u_int32_t ncommit, w_off;
+	uint32_t ncommit, w_off;
 	int do_flush, first, ret;
 	DB_HOFF_DECL_WAIT;
 	DB_HOFF_DECL_ROUND;
@@ -1207,7 +1207,7 @@ flush:	MUTEX_LOCK(env, lp->mtx_flush);
 	 */
 	if (lp->b_off != 0 && LOG_COMPARE(&flush_lsn, &lp->f_lsn) >= 0) {
 		if ((ret = __log_write(dblp,
-		    dblp->bufp, (u_int32_t)lp->b_off)) != 0) {
+		    dblp->bufp, (uint32_t)lp->b_off)) != 0) {
 			MUTEX_UNLOCK(env, lp->mtx_flush);
 			goto done;
 		}
@@ -1336,10 +1336,10 @@ __log_fill(dblp, lsn, addr, len)
 	DB_LOG *dblp;
 	DB_LSN *lsn;
 	void *addr;
-	u_int32_t len;
+	uint32_t len;
 {
 	LOG *lp;
-	u_int32_t bsize, nrec;
+	uint32_t bsize, nrec;
 	size_t nw, remain;
 	int ret;
 
@@ -1381,8 +1381,8 @@ __log_fill(dblp, lsn, addr, len)
 		nw = remain > len ? len : remain;
 		memcpy(dblp->bufp + lp->b_off, addr, nw);
 		addr = (u_int8_t *)addr + nw;
-		len -= (u_int32_t)nw;
-		lp->b_off += (u_int32_t)nw;
+		len -= (uint32_t)nw;
+		lp->b_off += (uint32_t)nw;
 
 		/* If we fill the buffer, flush it. */
 		if (lp->b_off == bsize) {
@@ -1441,12 +1441,12 @@ static int
 __log_write_direct(dblp, addr, len)
 	DB_LOG *dblp;
 	u_int8_t *addr;
-	u_int32_t len;
+	uint32_t len;
 {
 	ENV *env;
 	LOG *lp;
 	size_t nio;
-	u_int32_t base, head, n, off, total;
+	uint32_t base, head, n, off, total;
 	int ret;
 	u_int8_t *stage;
 	/* One block, plus the slack ALIGNP_INC needs to round the base up. */
@@ -1456,7 +1456,7 @@ __log_write_direct(dblp, addr, len)
 	lp = dblp->reginfo.primary;
 	stage = ALIGNP_INC(stagebuf, DB_LG_DIRECT_ALIGN);
 
-	base = lp->w_off & ~(u_int32_t)(DB_LG_DIRECT_ALIGN - 1);
+	base = lp->w_off & ~(uint32_t)(DB_LG_DIRECT_ALIGN - 1);
 	head = lp->w_off - base;
 	total = head + len;
 
@@ -1510,7 +1510,7 @@ static int
 __log_write(dblp, addr, len)
 	DB_LOG *dblp;
 	void *addr;
-	u_int32_t len;
+	uint32_t len;
 {
 	ENV *env;
 	LOG *lp;
@@ -1691,7 +1691,7 @@ __log_newfh(dblp, create)
 {
 	ENV *env;
 	LOG *lp;
-	u_int32_t flags;
+	uint32_t flags;
 	int ret;
 	logfile_validity status;
 
@@ -1727,12 +1727,12 @@ __log_newfh(dblp, create)
  *	Return the log name for a particular file, and optionally open it.
  *
  * PUBLIC: int __log_name __P((DB_LOG *,
- * PUBLIC:     u_int32_t, char **, DB_FH **, u_int32_t));
+ * PUBLIC:     uint32_t, char **, DB_FH **, uint32_t));
  */
 int
 __log_name(dblp, filenumber, namep, fhpp, flags)
 	DB_LOG *dblp;
-	u_int32_t filenumber, flags;
+	uint32_t filenumber, flags;
 	char **namep;
 	DB_FH **fhpp;
 {
@@ -1857,14 +1857,14 @@ err:	__os_free(env, oname);
  * Note that the REP->mtx_clientdb should be held when this is called.
  * Note that we acquire the log region mutex while holding mtx_clientdb.
  *
- * PUBLIC: int __log_rep_put (ENV *, DB_LSN *, const DBT *, u_int32_t);
+ * PUBLIC: int __log_rep_put (ENV *, DB_LSN *, const DBT *, uint32_t);
  */
 int
 __log_rep_put(env, lsnp, rec, flags)
 	ENV *env;
 	DB_LSN *lsnp;
 	const DBT *rec;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBT *dbt, t;
 	DB_CIPHER *db_cipher;
@@ -1916,7 +1916,7 @@ __log_encrypt_record(env, dbt, hdr, orig)
 	ENV *env;
 	DBT *dbt;
 	HDR *hdr;
-	u_int32_t orig;
+	uint32_t orig;
 {
 	DB_CIPHER *db_cipher;
 	int ret;
@@ -1938,13 +1938,13 @@ __log_encrypt_record(env, dbt, hdr, orig)
  *	DB_ENV->log_put_record pre/post processing.
  *
  * PUBLIC: int __log_put_record_pp __P((DB_ENV *, DB *, DB_TXN *, DB_LSN *,
- * PUBLIC:     u_int32_t, u_int32_t, u_int32_t, u_int32_t,
+ * PUBLIC:     uint32_t, uint32_t, uint32_t, uint32_t,
  * PUBLIC:     DB_LOG_RECSPEC *, ...));
  */
 #ifdef STDC_HEADERS
 int
 __log_put_record_pp(DB_ENV *dbenv, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp,
-    u_int32_t flags, u_int32_t rectype, u_int32_t has_data, u_int32_t size,
+    uint32_t flags, uint32_t rectype, uint32_t has_data, uint32_t size,
     DB_LOG_RECSPEC *spec, ...)
 #else
 int
@@ -1955,10 +1955,10 @@ __log_put_record_pp(dbenv, dbp, txnp, ret_lsnp,
 	DB *dbp;
 	DB_TXN *txnp;
 	DB_LSN *ret_lsnp;
-	u_int32_t flags;
-	u_int32_t rectype;
-	u_int32_t has_data;
-	u_int32_t size;
+	uint32_t flags;
+	uint32_t rectype;
+	uint32_t has_data;
+	uint32_t size;
 	DB_LOG_RECSPEC *spec;
 	va_dcl
 #endif
@@ -2002,13 +2002,13 @@ __log_put_record_pp(dbenv, dbp, txnp, ret_lsnp,
 
 /*
  * PUBLIC: int __log_put_record __P((ENV *, DB *, DB_TXN *, DB_LSN *,
- * PUBLIC:     u_int32_t, u_int32_t, u_int32_t, u_int32_t,
+ * PUBLIC:     uint32_t, uint32_t, uint32_t, uint32_t,
  * PUBLIC:     DB_LOG_RECSPEC *, ...));
  */
 #ifdef STDC_HEADERS
 int
 __log_put_record(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp,
-    u_int32_t flags, u_int32_t rectype, u_int32_t has_data, u_int32_t size,
+    uint32_t flags, uint32_t rectype, uint32_t has_data, uint32_t size,
     DB_LOG_RECSPEC *spec, ...)
 #else
 int
@@ -2018,10 +2018,10 @@ __log_put_record(env, dbp, txnp, ret_lsnp,
 	DB *dbp;
 	DB_TXN *txnp;
 	DB_LSN *ret_lsnp;
-	u_int32_t flags;
-	u_int32_t rectype;
-	u_int32_t has_data;
-	u_int32_t size;
+	uint32_t flags;
+	uint32_t rectype;
+	uint32_t has_data;
+	uint32_t size;
 	DB_LOG_RECSPEC *spec;
 	va_dcl
 #endif
@@ -2039,7 +2039,7 @@ __log_put_record(env, dbp, txnp, ret_lsnp,
 #ifdef STDC_HEADERS
 static int
 __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp,
-    u_int32_t flags, u_int32_t rectype, u_int32_t has_data, u_int32_t size,
+    uint32_t flags, uint32_t rectype, uint32_t has_data, uint32_t size,
     DB_LOG_RECSPEC *spec, va_list argp)
 #else
 int
@@ -2049,10 +2049,10 @@ __log_put_record_int(env, dbp, txnp, ret_lsnp,
 	DB *dbp;
 	DB_TXN *txnp;
 	DB_LSN *ret_lsnp;
-	u_int32_t flags;
-	u_int32_t has_data;
-	u_int32_t size;
-	u_int32_t rectype;
+	uint32_t flags;
+	uint32_t has_data;
+	uint32_t size;
+	uint32_t rectype;
 	DB_LOG_RECSPEC *spec;
 	va_list argp;
 #endif
@@ -2063,7 +2063,7 @@ __log_put_record_int(env, dbp, txnp, ret_lsnp,
 	DB_TXNLOGREC *lr;
 	LOG *lp;
 	PAGE *pghdrstart;
-	u_int32_t hdrsize, op, zero, uinttmp, txn_num;
+	uint32_t hdrsize, op, zero, uinttmp, txn_num;
 	u_int npad;
 	u_int8_t *bp;
 	int is_durable, ret;
@@ -2169,7 +2169,7 @@ __log_put_record_int(env, dbp, txnp, ret_lsnp,
 		switch (sp->type) {
 		case LOGREC_DB:
 			/* This is not in the varargs. */
-			uinttmp = (u_int32_t)dbp->log_filename->id;
+			uinttmp = (uint32_t)dbp->log_filename->id;
 			LOGCOPY_32(env, bp, &uinttmp);
 			bp += sizeof(uinttmp);
 			break;
@@ -2177,12 +2177,12 @@ __log_put_record_int(env, dbp, txnp, ret_lsnp,
 		case LOGREC_ARG:
 		case LOGREC_TIME:
 		case LOGREC_DBOP:
-			uinttmp = va_arg(argp, u_int32_t);
+			uinttmp = va_arg(argp, uint32_t);
 			LOGCOPY_32(env, bp, &uinttmp);
 			bp += sizeof(uinttmp);
 			break;
 		case LOGREC_OP:
-			op = va_arg(argp, u_int32_t);
+			op = va_arg(argp, uint32_t);
 			LOGCOPY_32(env, bp, &op);
 			bp += sizeof(op);
 			break;
@@ -2194,7 +2194,7 @@ __log_put_record_int(env, dbp, txnp, ret_lsnp,
 			dbt = va_arg(argp, DBT *);
 			if (dbt == NULL) {
 				LOGCOPY_32(env, bp, &zero);
-				bp += sizeof(u_int32_t);
+				bp += sizeof(uint32_t);
 			} else {
 				LOGCOPY_32(env, bp, &dbt->size);
 				bp += sizeof(dbt->size);
@@ -2240,7 +2240,7 @@ __log_put_record_int(env, dbp, txnp, ret_lsnp,
 			header = va_arg(argp, DBT *);
 			if (header == NULL) {
 				LOGCOPY_32(env, bp, &zero);
-				bp += sizeof(u_int32_t);
+				bp += sizeof(uint32_t);
 			} else {
 				LOGCOPY_32(env, bp, &header->size);
 				bp += sizeof(header->size);
@@ -2262,7 +2262,7 @@ __log_put_record_int(env, dbp, txnp, ret_lsnp,
 			if (data == NULL) {
 				zero = 0;
 				LOGCOPY_32(env, bp, &zero);
-				bp += sizeof(u_int32_t);
+				bp += sizeof(uint32_t);
 			} else {
 				if (F_ISSET(dbp, DB_AM_SWAP) &&
 				    (ret = __db_pageswap(env, dbp, pghdrstart,
@@ -2300,7 +2300,7 @@ __log_put_record_int(env, dbp, txnp, ret_lsnp,
 	}
 
 	DB_ASSERT(env,
-	    (u_int32_t)(bp - (u_int8_t *)logrec.data) <= logrec.size);
+	    (uint32_t)(bp - (u_int8_t *)logrec.data) <= logrec.size);
 
 	if (is_durable || txnp == NULL) {
 		if ((ret = __log_put(env, rlsnp,(DBT *)&logrec,

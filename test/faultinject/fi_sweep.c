@@ -168,8 +168,8 @@ workload(heldp)
 		memset(&data, 0, sizeof(data));
 		(void)snprintf(kbuf, sizeof(kbuf), "bkey-%06d", i);
 		(void)snprintf(vbuf, sizeof(vbuf), "bval-%06d-payload", i);
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-		data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+		data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 		if ((ret = bt->put(bt, txn, &key, &data, 0)) != 0)
 			goto done;
 	}
@@ -184,7 +184,7 @@ workload(heldp)
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
 		(void)snprintf(kbuf, sizeof(kbuf), "bkey-%06d", i);
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 		if ((ret = bt->get(bt, NULL, &key, &data, 0)) != 0)
 			goto done;
 	}
@@ -221,8 +221,8 @@ workload(heldp)
 		memset(&data, 0, sizeof(data));
 		(void)snprintf(kbuf, sizeof(kbuf), "hkey-%06d", i);
 		(void)snprintf(vbuf, sizeof(vbuf), "hval-%06d", i);
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-		data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+		data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 		if ((ret = h->put(h, txn, &key, &data, 0)) != 0)
 			goto done;
 	}
@@ -342,7 +342,7 @@ workload(heldp)
 	while ((ret = dbc->get(dbc, &key, &data,
 	    DB_NEXT | DB_MULTIPLE_KEY)) == 0) {
 		void *bp, *kp, *dp;
-		u_int32_t klen, dlen;
+		uint32_t klen, dlen;
 		DB_MULTIPLE_INIT(bp, &data);
 		for (;;) {
 			DB_MULTIPLE_KEY_NEXT(bp, &data, kp, klen, dp, dlen);
@@ -379,8 +379,8 @@ workload(heldp)
 		memset(&data, 0, sizeof(data));
 		(void)snprintf(kbuf, sizeof(kbuf), "ikey-%06d", i);
 		(void)snprintf(vbuf, sizeof(vbuf), "ival-%06d", i);
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-		data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+		data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 		if ((ret = mem->put(mem, txn, &key, &data, 0)) != 0)
 			goto done;
 	}
@@ -407,8 +407,8 @@ workload(heldp)
 		memset(&data, 0, sizeof(data));
 		(void)snprintf(kbuf, sizeof(kbuf), "skey-%06d", i);
 		(void)snprintf(vbuf, sizeof(vbuf), "sval-%06d", i);
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-		data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+		data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 		if ((ret = sub->put(sub, txn, &key, &data, 0)) != 0)
 			goto done;
 	}

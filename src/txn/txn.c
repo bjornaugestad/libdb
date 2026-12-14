@@ -121,8 +121,8 @@ static int  __txn_applied __P((ENV *,
 static void __txn_build_token (DB_TXN *, DB_LSN *);
 static int  __txn_begin_int (DB_TXN *);
 static int  __txn_close_cursors (DB_TXN *);
-static int  __txn_commit_pp (DB_TXN *, u_int32_t);
-static int  __txn_discard (DB_TXN *, u_int32_t);
+static int  __txn_commit_pp (DB_TXN *, uint32_t);
+static int  __txn_discard (DB_TXN *, uint32_t);
 static int  __txn_dispatch_undo
 		(ENV *, DB_TXN *, DBT *, DB_LSN *, DB_TXNHEAD *);
 static int  __txn_end (DB_TXN *, int);
@@ -137,13 +137,13 @@ static void __txn_set_txn_lsnp (DB_TXN *, DB_LSN **, DB_LSN **);
  * __txn_begin_pp --
  *	ENV->txn_begin pre/post processing.
  *
- * PUBLIC: int __txn_begin_pp (DB_ENV *, DB_TXN *, DB_TXN **, u_int32_t);
+ * PUBLIC: int __txn_begin_pp (DB_ENV *, DB_TXN *, DB_TXN **, uint32_t);
  */
 int
 __txn_begin_pp(dbenv, parent, txnpp, flags)
 	DB_ENV *dbenv;
 	DB_TXN *parent, **txnpp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -215,14 +215,14 @@ err:	ENV_LEAVE(env, ip);
  * region of the TXN_DETAIL structure.
  *
  * PUBLIC: int __txn_begin __P((ENV *,
- * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DB_TXN **, u_int32_t));
+ * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DB_TXN **, uint32_t));
  */
 int
 __txn_begin(env, ip, parent, txnpp, flags)
 	ENV *env;
 	DB_THREAD_INFO *ip;
 	DB_TXN *parent, **txnpp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_ENV *dbenv;
 	DB_LOCKREGION *region;
@@ -355,7 +355,7 @@ __txn_begin(env, ip, parent, txnpp, flags)
 			 * smaller marker population is cheaper to sweep -- the
 			 * more-frequent sweep more than pays for itself.
 			 */
-			u_int32_t nobj = lkreg->stat.st_objects;
+			uint32_t nobj = lkreg->stat.st_objects;
 			if (nobj != 0 && atomic_read_relaxed(&lkreg->nsireaders) >
 			    nobj / SI_CLEANUP_TRIGGER_DIV)
 				(void)__lock_sicleanup(env);
@@ -432,14 +432,14 @@ __txn_recycle_id(env, locked)
 	DB_TXNMGR *mgr;
 	DB_TXNREGION *region;
 	TXN_DETAIL *td;
-	u_int32_t *ids;
+	uint32_t *ids;
 	int nids, ret;
 
 	mgr = env->tx_handle;
 	region = mgr->reginfo.primary;
 
 	if ((ret = __os_malloc(env,
-	    sizeof(u_int32_t) * region->curtxns, &ids)) != 0) {
+	    sizeof(uint32_t) * region->curtxns, &ids)) != 0) {
 		__db_errx(env, DB_STR("4523",
 		    "Unable to allocate transaction recycle buffer"));
 		return (ret);
@@ -510,7 +510,7 @@ __txn_begin_int(txn)
 	DB_TXNREGION *region;
 	ENV *env;
 	TXN_DETAIL *td;
-	u_int32_t id;
+	uint32_t id;
 	int inserted, ret;
 
 	mgr = txn->mgrp;
@@ -821,7 +821,7 @@ __txn_continue(env, txn, td, ip, add_to_list)
 static int
 __txn_commit_pp(txn, flags)
 	DB_TXN *txn;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -843,12 +843,12 @@ __txn_commit_pp(txn, flags)
  * __txn_commit --
  *	Commit a transaction.
  *
- * PUBLIC: int __txn_commit (DB_TXN *, u_int32_t);
+ * PUBLIC: int __txn_commit (DB_TXN *, uint32_t);
  */
 int
 __txn_commit(txn, flags)
 	DB_TXN *txn;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBT list_dbt;
 	DB_LOCKREQ request;
@@ -858,7 +858,7 @@ __txn_commit(txn, flags)
 	REGINFO *infop;
 	TXN_DETAIL *td;
 	DB_LSN token_lsn;
-	u_int32_t id;
+	uint32_t id;
 	int ret, t_ret;
 
 	env = txn->mgrp->env;
@@ -1247,7 +1247,7 @@ __txn_build_token(txn, lsnp)
 	ENV *env;
 	REGENV *renv;
 	u_int8_t *bp;
-	u_int32_t gen, version;
+	uint32_t gen, version;
 
 	bp = txn->token_buffer->buf;
 	env = txn->mgrp->env;
@@ -1303,7 +1303,7 @@ __txn_abort(txn)
 	REGENV *renv;
 	REGINFO *infop;
 	TXN_DETAIL *td;
-	u_int32_t id;
+	uint32_t id;
 	int ret;
 
 	env = txn->mgrp->env;
@@ -1441,7 +1441,7 @@ done:	 if (DBENV_LOGGING(env) && td->status == TXN_PREPARED &&
 static int
 __txn_discard(txn, flags)
 	DB_TXN *txn;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -1463,12 +1463,12 @@ __txn_discard(txn, flags)
  * __txn_discard --
  *	Free the per-process resources associated with this txn handle.
  *
- * PUBLIC: int __txn_discard_int (DB_TXN *, u_int32_t flags);
+ * PUBLIC: int __txn_discard_int (DB_TXN *, uint32_t flags);
  */
 int
 __txn_discard_int(txn, flags)
 	DB_TXN *txn;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_TXNMGR *mgr;
 	ENV *env;
@@ -1520,7 +1520,7 @@ __txn_prepare(txn, gid)
 	DB_TXN *kid;
 	ENV *env;
 	TXN_DETAIL *td;
-	u_int32_t lflags;
+	uint32_t lflags;
 	int ret;
 
 	env = txn->mgrp->env;
@@ -1610,9 +1610,9 @@ err:	ENV_LEAVE(env, ip);
  * __txn_id --
  *	Return the transaction ID.
  *
- * PUBLIC: u_int32_t __txn_id (DB_TXN *);
+ * PUBLIC: uint32_t __txn_id (DB_TXN *);
  */
-u_int32_t
+uint32_t
 __txn_id(txn)
 	DB_TXN *txn;
 {
@@ -1702,12 +1702,12 @@ __txn_set_name(txn, name)
 /*
  * __txn_get_priority --
  *	Get a transaction's priority level
- * PUBLIC: int __txn_get_priority (DB_TXN *, u_int32_t *);
+ * PUBLIC: int __txn_get_priority (DB_TXN *, uint32_t *);
  */
 int
 __txn_get_priority(txn, priorityp)
 	DB_TXN *txn;
-	u_int32_t *priorityp;
+	uint32_t *priorityp;
 {
 	if (txn->locker == NULL)
 		return EINVAL;
@@ -1719,12 +1719,12 @@ __txn_get_priority(txn, priorityp)
 /*
  * __txn_set_priority --
  *	Assign a transaction a priority level
- * PUBLIC: int __txn_set_priority (DB_TXN *, u_int32_t);
+ * PUBLIC: int __txn_set_priority (DB_TXN *, uint32_t);
  */
 int
 __txn_set_priority(txn, priority)
 	DB_TXN *txn;
-	u_int32_t priority;
+	uint32_t priority;
 {
 	if (txn->locker == NULL)
 		return EINVAL;
@@ -1738,13 +1738,13 @@ __txn_set_priority(txn, priority)
 /*
  * __txn_set_timeout --
  *	ENV->set_txn_timeout.
- * PUBLIC: int  __txn_set_timeout (DB_TXN *, db_timeout_t, u_int32_t);
+ * PUBLIC: int  __txn_set_timeout (DB_TXN *, db_timeout_t, uint32_t);
  */
 int
 __txn_set_timeout(txn, timeout, op)
 	DB_TXN *txn;
 	db_timeout_t timeout;
-	u_int32_t op;
+	uint32_t op;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -2075,7 +2075,7 @@ __txn_end(txn, is_commit)
 			 * Without this increment every committed SSI reader
 			 * decremented a count it never contributed to, and
 			 * st_nsnapshot underflowed past zero and wrapped (it is
-			 * u_int32_t), which made the one statistic an operator
+			 * uint32_t), which made the one statistic an operator
 			 * would alarm on for issues #137/#138 read ~4.29e9.
 			 */
 			STAT_INC(env, txn,
@@ -2281,12 +2281,12 @@ err:	if (logc != NULL && (t_ret = __logc_close(logc)) != 0 && ret == 0)
  * __txn_activekids --
  *	Return if this transaction has any active children.
  *
- * PUBLIC: int __txn_activekids (ENV *, u_int32_t, DB_TXN *);
+ * PUBLIC: int __txn_activekids (ENV *, uint32_t, DB_TXN *);
  */
 int
 __txn_activekids(env, rectype, txn)
 	ENV *env;
-	u_int32_t rectype;
+	uint32_t rectype;
 	DB_TXN *txn;
 {
 	/*
@@ -2318,7 +2318,7 @@ __txn_force_abort(env, buffer)
 {
 	DB_CIPHER *db_cipher;
 	HDR hdr, *hdrp;
-	u_int32_t offset, opcode, sum_len;
+	uint32_t offset, opcode, sum_len;
 	u_int8_t *bp, *key;
 	size_t hdrsize, rec_len;
 	int ret;
@@ -2340,7 +2340,7 @@ __txn_force_abort(env, buffer)
 		__log_hdrswap(&hdr, CRYPTO_ON(env));
 	rec_len = hdr.len - hdrsize;
 
-	offset = sizeof(u_int32_t) + sizeof(u_int32_t) + sizeof(DB_LSN);
+	offset = sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN);
 	if (CRYPTO_ON(env)) {
 		key = db_cipher->mac_key;
 		sum_len = DB_MAC_KEY;
@@ -2349,7 +2349,7 @@ __txn_force_abort(env, buffer)
 			return (__env_panic(env, ret));
 	} else {
 		key = NULL;
-		sum_len = sizeof(u_int32_t);
+		sum_len = sizeof(uint32_t);
 	}
 	bp = buffer + hdrsize + offset;
 	opcode = TXN_ABORT;
@@ -2458,14 +2458,14 @@ __txn_set_txn_lsnp(txn, blsnp, llsnp)
 
 /*
  * PUBLIC: int __txn_applied_pp __P((DB_ENV *,
- * PUBLIC:     DB_TXN_TOKEN *, db_timeout_t, u_int32_t));
+ * PUBLIC:     DB_TXN_TOKEN *, db_timeout_t, uint32_t));
  */
 int
 __txn_applied_pp(dbenv, token, timeout, flags)
 	DB_ENV *dbenv;
 	DB_TXN_TOKEN *token;
 	db_timeout_t timeout;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	DB_THREAD_INFO *ip;

@@ -51,18 +51,18 @@
  * __ham_func2 --
  *	Phong Vo's linear congruential hash.
  *
- * PUBLIC: u_int32_t __ham_func2 (DB *, const void *, u_int32_t);
+ * PUBLIC: uint32_t __ham_func2 (DB *, const void *, uint32_t);
  */
 #define	DCHARHASH(h, c)	((h) = 0x63c63cd9*(h) + 0x9c39c33d + (c))
 
-u_int32_t
+uint32_t
 __ham_func2(dbp, key, len)
 	DB *dbp;
 	const void *key;
-	u_int32_t len;
+	uint32_t len;
 {
 	const u_int8_t *e, *k;
-	u_int32_t h;
+	uint32_t h;
 	u_int8_t c;
 
 	if (dbp != NULL)
@@ -88,16 +88,16 @@ __ham_func2(dbp, key, len)
  * iteration, perform 8 HASHC's so we handle all 8 bytes.  Essentially, this
  * saves us 7 cmp & branch instructions.
  *
- * PUBLIC: u_int32_t __ham_func3 (DB *, const void *, u_int32_t);
+ * PUBLIC: uint32_t __ham_func3 (DB *, const void *, uint32_t);
  */
-u_int32_t
+uint32_t
 __ham_func3(dbp, key, len)
 	DB *dbp;
 	const void *key;
-	u_int32_t len;
+	uint32_t len;
 {
 	const u_int8_t *k;
-	u_int32_t n, loop;
+	uint32_t n, loop;
 
 	if (dbp != NULL)
 		COMPQUIET(dbp, NULL);
@@ -139,16 +139,16 @@ __ham_func3(dbp, key, len)
  *	slightly worse than __ham_func5 on strings, it performs horribly on
  *	numbers.
  *
- * PUBLIC: u_int32_t __ham_func4 (DB *, const void *, u_int32_t);
+ * PUBLIC: uint32_t __ham_func4 (DB *, const void *, uint32_t);
  */
-u_int32_t
+uint32_t
 __ham_func4(dbp, key, len)
 	DB *dbp;
 	const void *key;
-	u_int32_t len;
+	uint32_t len;
 {
 	const u_int8_t *k;
-	u_int32_t h, loop;
+	uint32_t h, loop;
 
 	if (dbp != NULL)
 		COMPQUIET(dbp, NULL);
@@ -200,16 +200,16 @@ __ham_func4(dbp, key, len)
  * This hash produces the fewest collisions of any function that we've seen so
  * far, and works well on both numbers and strings.
  *
- * PUBLIC: u_int32_t __ham_func5 (DB *, const void *, u_int32_t);
+ * PUBLIC: uint32_t __ham_func5 (DB *, const void *, uint32_t);
  */
-u_int32_t
+uint32_t
 __ham_func5(dbp, key, len)
 	DB *dbp;
 	const void *key;
-	u_int32_t len;
+	uint32_t len;
 {
 	const u_int8_t *k, *e;
-	u_int32_t h;
+	uint32_t h;
 
 	if (dbp != NULL)
 		COMPQUIET(dbp, NULL);
@@ -226,15 +226,15 @@ __ham_func5(dbp, key, len)
 /*
  * __ham_test --
  *
- * PUBLIC: u_int32_t __ham_test (DB *, const void *, u_int32_t);
+ * PUBLIC: uint32_t __ham_test (DB *, const void *, uint32_t);
  */
-u_int32_t
+uint32_t
 __ham_test(dbp, key, len)
 	DB *dbp;
 	const void *key;
-	u_int32_t len;
+	uint32_t len;
 {
 	COMPQUIET(dbp, NULL);
 	COMPQUIET(len, 0);
-	return ((u_int32_t)*(char *)key);
+	return ((uint32_t)*(char *)key);
 }

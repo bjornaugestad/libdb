@@ -21,7 +21,7 @@ b_load(int argc, char *argv[])
 	DB_HEAP_RID rid;
 #endif
 	db_recno_t recno;
-	u_int32_t cachesize;
+	uint32_t cachesize;
 	int ch, i, count, duplicate;
 	char *ts, buf[32];
 
@@ -33,7 +33,7 @@ b_load(int argc, char *argv[])
 	while ((ch = getopt(argc, argv, "C:c:dt:")) != EOF)
 		switch (ch) {
 		case 'C':
-			cachesize = (u_int32_t)atoi(optarg);
+			cachesize = (uint32_t)atoi(optarg);
 			break;
 		case 'c':
 			count = atoi(optarg);

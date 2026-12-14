@@ -29,13 +29,13 @@ __env_backup_alloc(dbenv)
  * __env_get_backup_config --
  *
  * PUBLIC: int __env_get_backup_config __P((DB_ENV *,
- * PUBLIC:      DB_BACKUP_CONFIG, u_int32_t*));
+ * PUBLIC:      DB_BACKUP_CONFIG, uint32_t*));
  */
 int
 __env_get_backup_config(dbenv, config, valuep)
 	DB_ENV *dbenv;
 	DB_BACKUP_CONFIG config;
-	u_int32_t *valuep;
+	uint32_t *valuep;
 {
 	DB_BACKUP	*backup;
 
@@ -67,13 +67,13 @@ __env_get_backup_config(dbenv, config, valuep)
  * __env_set_backup_config --
  *
  * PUBLIC: int __env_set_backup_config __P((DB_ENV *,
- * PUBLIC:      DB_BACKUP_CONFIG, u_int32_t));
+ * PUBLIC:      DB_BACKUP_CONFIG, uint32_t));
  */
 int
 __env_set_backup_config(dbenv, config, value)
 	DB_ENV *dbenv;
 	DB_BACKUP_CONFIG config;
-	u_int32_t value;
+	uint32_t value;
 {
 	DB_BACKUP	*backup;
 	int ret;
@@ -112,7 +112,7 @@ __env_set_backup_config(dbenv, config, value)
  * PUBLIC: int __env_get_backup_callbacks __P((DB_ENV *,
  * PUBLIC:     int (**)(DB_ENV *, const char *, const char *, void **),
  * PUBLIC:     int (**)(DB_ENV *,
- * PUBLIC:	    u_int32_t, u_int32_t, u_int32_t, u_int8_t *, void *),
+ * PUBLIC:	    uint32_t, uint32_t, uint32_t, u_int8_t *, void *),
  * PUBLIC:     int (**)(DB_ENV *, const char *, void *)));
  */
 int
@@ -120,7 +120,7 @@ __env_get_backup_callbacks(dbenv, openp, writep, closep)
 	DB_ENV *dbenv;
 	int (**openp)(DB_ENV *, const char *, const char *, void **);
 	int (**writep)(DB_ENV *,
-		    u_int32_t, u_int32_t, u_int32_t, u_int8_t *, void *);
+		    uint32_t, uint32_t, uint32_t, u_int8_t *, void *);
 	int (**closep)(DB_ENV *, const char *, void *);
 {
 	DB_BACKUP	*backup;
@@ -141,7 +141,7 @@ __env_get_backup_callbacks(dbenv, openp, writep, closep)
  * PUBLIC: int __env_set_backup_callbacks __P((DB_ENV *,
  * PUBLIC: int (*)(DB_ENV *, const char *, const char *, void **),
  * PUBLIC: int (*)(DB_ENV *,
- * PUBLIC:     u_int32_t, u_int32_t, u_int32_t, u_int8_t *, void *),
+ * PUBLIC:     uint32_t, uint32_t, uint32_t, u_int8_t *, void *),
  * PUBLIC: int (*)(DB_ENV *, const char *, void *)));
  */
 int
@@ -149,7 +149,7 @@ __env_set_backup_callbacks(dbenv, open_func, write_func, close_func)
 	DB_ENV *dbenv;
 	int (*open_func)(DB_ENV *, const char *, const char *, void **);
 	int (*write_func)(DB_ENV *,
-	    u_int32_t, u_int32_t, u_int32_t, u_int8_t *, void *);
+	    uint32_t, uint32_t, uint32_t, u_int8_t *, void *);
 	int (*close_func)(DB_ENV *, const char *, void *);
 {
 	DB_BACKUP	*backup;

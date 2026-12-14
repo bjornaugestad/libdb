@@ -56,17 +56,17 @@ typedef enum {
 struct __db_txnhead {
 	void *td;		/* If abort, the detail for the txn. */
 	DB_THREAD_INFO *thread_info;	/* Thread information. */
-	u_int32_t maxid;	/* Maximum transaction id. */
+	uint32_t maxid;	/* Maximum transaction id. */
 	DB_LSN maxlsn;		/* Maximum commit lsn. */
 	DB_LSN ckplsn;		/* LSN of last retained checkpoint. */
 	DB_LSN trunc_lsn;	/* Lsn to which we are going to truncate;
 				 * make sure we abort anyone after this. */
-	u_int32_t generation;	/* Current generation number. */
-	u_int32_t gen_alloc;	/* Number of generations allocated. */
+	uint32_t generation;	/* Current generation number. */
+	uint32_t gen_alloc;	/* Number of generations allocated. */
 	struct {
-		u_int32_t generation;
-		u_int32_t txn_min;
-		u_int32_t txn_max;
+		uint32_t generation;
+		uint32_t txn_min;
+		uint32_t txn_max;
 	} *gen_array;		/* Array of txnids associated with a gen. */
 	u_int nslots;
 	LIST_HEAD(__db_headlink, __db_txnlist) head[1];
@@ -78,13 +78,13 @@ struct __db_txnlist {
 	LIST_ENTRY(__db_txnlist) links;
 	union {
 		struct {
-			u_int32_t txnid;
-			u_int32_t generation;
-			u_int32_t status;
+			uint32_t txnid;
+			uint32_t generation;
+			uint32_t status;
 		} t;
 		struct {
-			u_int32_t stack_size;
-			u_int32_t stack_indx;
+			uint32_t stack_size;
+			uint32_t stack_indx;
 			DB_LSN *lsn_stack;
 		} l;
 	} u;

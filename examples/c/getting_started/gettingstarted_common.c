@@ -42,7 +42,7 @@ get_item_name(DB *dbp, const DBT *pkey, const DBT *pdata, DBT *skey)
     /* Now set the secondary key's data to be the item name */
     memset(skey, 0, sizeof(DBT));
     skey->data = (u_int8_t *)pdata->data + offset;
-    skey->size = (u_int32_t)strlen(skey->data) + 1;
+    skey->size = (uint32_t)strlen(skey->data) + 1;
 
     return (0);
 }
@@ -54,7 +54,7 @@ open_database(DB **dbpp, const char *file_name,
   int is_secondary)
 {
     DB *dbp;    /* For convenience */
-    u_int32_t open_flags;
+    uint32_t open_flags;
     int ret;
 
     /* Initialize the DB handle */

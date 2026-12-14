@@ -25,12 +25,12 @@ static void __env_clear_state (ENV *);
  * __env_failchk_pp --
  *	ENV->failchk pre/post processing.
  *
- * PUBLIC: int __env_failchk_pp (DB_ENV *, u_int32_t);
+ * PUBLIC: int __env_failchk_pp (DB_ENV *, uint32_t);
  */
 int
 __env_failchk_pp(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -130,7 +130,7 @@ __env_thread_size(env, other_alloc)
 {
 	DB_ENV *dbenv;
 	size_t size;
-	u_int32_t max;
+	uint32_t max;
 
 	dbenv = env->dbenv;
 	size = 0;
@@ -150,7 +150,7 @@ __env_thread_size(env, other_alloc)
 			 * the hash table.
 			 */
 			if (dbenv->memory_max != 0)
-				max = (u_int32_t)
+				max = (uint32_t)
 				    (((dbenv->memory_max - other_alloc) / 10) /
 					sizeof(DB_THREAD_INFO));
 			if (max < 100)
@@ -280,7 +280,7 @@ __env_thread_destroy(env)
 	REGENV *renv;
 	REGINFO *infop;
 	THREAD_INFO *thread;
-	u_int32_t i;
+	uint32_t i;
 
 	infop = env->reginfo;
 	renv = infop->primary;
@@ -320,7 +320,7 @@ __env_in_api(env)
 	REGENV *renv;
 	REGINFO *infop;
 	THREAD_INFO *thread;
-	u_int32_t i;
+	uint32_t i;
 	int unpin, ret;
 
 	if ((htab = env->thr_hashtab) == NULL)
@@ -377,7 +377,7 @@ __env_clear_state(env)
 {
 	DB_HASHTAB *htab;
 	DB_THREAD_INFO *ip;
-	u_int32_t i;
+	uint32_t i;
 
 	htab = env->thr_hashtab;
 	for (i = 0; i < env->thr_nbucket; i++)
@@ -407,7 +407,7 @@ __env_set_state(env, ipp, state)
 	REGENV *renv;
 	REGINFO *infop;
 	THREAD_INFO *thread;
-	u_int32_t indx;
+	uint32_t indx;
 	int ret;
 
 	dbenv = env->dbenv;
@@ -428,7 +428,7 @@ __env_set_state(env, ipp, state)
 	 * A thread ID may be a pointer, so explicitly cast to a pointer of
 	 * the appropriate size before doing the bitwise XOR.
 	 */
-	indx = (u_int32_t)((uintptr_t)id.pid ^ (uintptr_t)id.tid);
+	indx = (uint32_t)((uintptr_t)id.pid ^ (uintptr_t)id.tid);
 #else
 	indx = __ham_func5(NULL, &id.tid, sizeof(id.tid));
 #endif

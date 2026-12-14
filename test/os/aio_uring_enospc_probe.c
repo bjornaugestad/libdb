@@ -85,7 +85,7 @@ main(argc, argv)
 		(void)snprintf(kbuf, sizeof(kbuf), "u-%08d", i);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 		data.data = vbuf; data.size = sizeof(vbuf);
 		if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0) {
 			put_err = ret; break;

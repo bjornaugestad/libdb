@@ -58,14 +58,14 @@ typedef struct __alloc_layout {
 #define	DB_SIZE_Q_COUNT	11
 	SIZEQ_HEAD	sizeq[DB_SIZE_Q_COUNT];	/* Sorted by size */
 #ifdef HAVE_STATISTICS
-	u_int32_t	pow2_size[DB_SIZE_Q_COUNT];
+	uint32_t	pow2_size[DB_SIZE_Q_COUNT];
 #endif
 
 #ifdef HAVE_STATISTICS
-	u_int32_t success;			/* Successful allocations */
-	u_int32_t failure;			/* Failed allocations */
-	u_int32_t freed;			/* Free calls */
-	u_int32_t longest;			/* Longest chain walked */
+	uint32_t success;			/* Successful allocations */
+	uint32_t failure;			/* Failed allocations */
+	uint32_t freed;			/* Free calls */
+	uint32_t longest;			/* Longest chain walked */
 #endif
 	uintmax_t  unused;			/* Guarantee alignment */
 } ALLOC_LAYOUT;
@@ -211,7 +211,7 @@ __env_alloc(infop, len, retp)
 	u_int i;
 	int ret;
 #ifdef HAVE_STATISTICS
-	u_int32_t st_search;
+	uint32_t st_search;
 #endif
 	env = infop->env;
 	*(void **)retp = NULL;
@@ -704,12 +704,12 @@ __env_get_chunk(infop, nextp, sizep)
  * __env_alloc_print --
  *	Display the lists of memory chunks.
  *
- * PUBLIC: void __env_alloc_print (REGINFO *, u_int32_t);
+ * PUBLIC: void __env_alloc_print (REGINFO *, uint32_t);
  */
 void
 __env_alloc_print(infop, flags)
 	REGINFO *infop;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ALLOC_ELEMENT *elp;
 	ALLOC_LAYOUT *head;

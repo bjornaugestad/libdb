@@ -36,20 +36,20 @@
 #include <stddef.h>
 
 typedef uint8_t  u_int8_t;
-typedef uint32_t u_int32_t;
+typedef uint32_t uint32_t;
 typedef struct __db DB; /* opaque; only ever NULL here */
 
 #define COMPQUIET(n, v) do { (n) = (v); } while (0)
 
 /* Extract just __ham_func4 (the surrounding file pulls in db_int.h). */
-u_int32_t
+uint32_t
 __ham_func4(dbp, key, len)
 	DB *dbp;
 	const void *key;
-	u_int32_t len;
+	uint32_t len;
 {
 	const u_int8_t *k;
-	u_int32_t h, loop;
+	uint32_t h, loop;
 
 	if (dbp != NULL)
 		COMPQUIET(dbp, NULL);
@@ -88,13 +88,13 @@ __ham_func4(dbp, key, len)
 }
 
 #define MAXLEN 8
-u_int32_t nondet_u32(void);
+uint32_t nondet_u32(void);
 
 void harness(void)
 {
 	u_int8_t buf[MAXLEN];
-	u_int32_t len = nondet_u32();
-	u_int32_t h1, h2;
+	uint32_t len = nondet_u32();
+	uint32_t h1, h2;
 	unsigned i;
 
 	__CPROVER_assume(len <= MAXLEN);

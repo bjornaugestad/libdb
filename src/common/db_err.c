@@ -22,13 +22,13 @@ static void __db_msgfile (const DB_ENV *, const char *, va_list);
  * __db_fchk --
  *	General flags checking routine.
  *
- * PUBLIC: int __db_fchk (ENV *, const char *, u_int32_t, u_int32_t);
+ * PUBLIC: int __db_fchk (ENV *, const char *, uint32_t, uint32_t);
  */
 int
 __db_fchk(env, name, flags, ok_flags)
 	ENV *env;
 	const char *name;
-	u_int32_t flags, ok_flags;
+	uint32_t flags, ok_flags;
 {
 	return (LF_ISSET(~ok_flags) ? __db_ferr(env, name, 0) : 0);
 }
@@ -38,13 +38,13 @@ __db_fchk(env, name, flags, ok_flags)
  *	General combination flags checking routine.
  *
  * PUBLIC: int __db_fcchk
- * PUBLIC:    (ENV *, const char *, u_int32_t, u_int32_t, u_int32_t);
+ * PUBLIC:    (ENV *, const char *, uint32_t, uint32_t, uint32_t);
  */
 int
 __db_fcchk(env, name, flags, flag1, flag2)
 	ENV *env;
 	const char *name;
-	u_int32_t flags, flag1, flag2;
+	uint32_t flags, flag1, flag2;
 {
 	return (LF_ISSET(flag1) &&
 	    LF_ISSET(flag2) ? __db_ferr(env, name, 1) : 0);
@@ -723,13 +723,13 @@ __db_msgfile(dbenv, fmt, ap)
 /*
  * __db_unknown_flag -- report internal error
  *
- * PUBLIC: int __db_unknown_flag (ENV *, char *, u_int32_t);
+ * PUBLIC: int __db_unknown_flag (ENV *, char *, uint32_t);
  */
 int
 __db_unknown_flag(env, routine, flag)
 	ENV *env;
 	char *routine;
-	u_int32_t flag;
+	uint32_t flag;
 {
 	__db_errx(env, DB_STR_A("0093", "%s: Unknown flag: %#x", "%s %#x"),
 	    routine, (u_int)flag);
@@ -945,12 +945,12 @@ __db_not_txn_env(env)
  * __db_rec_toobig --
  *	Fixed record length exceeded error message.
  *
- * PUBLIC: int __db_rec_toobig (ENV *, u_int32_t, u_int32_t);
+ * PUBLIC: int __db_rec_toobig (ENV *, uint32_t, uint32_t);
  */
 int
 __db_rec_toobig(env, data_len, fixed_rec_len)
 	ENV *env;
-	u_int32_t data_len, fixed_rec_len;
+	uint32_t data_len, fixed_rec_len;
 {
 	__db_errx(env, DB_STR_A("0104",
 	    "%lu larger than database's maximum record length %lu",
@@ -962,12 +962,12 @@ __db_rec_toobig(env, data_len, fixed_rec_len)
  * __db_rec_repl --
  *	Fixed record replacement length error message.
  *
- * PUBLIC: int __db_rec_repl (ENV *, u_int32_t, u_int32_t);
+ * PUBLIC: int __db_rec_repl (ENV *, uint32_t, uint32_t);
  */
 int
 __db_rec_repl(env, data_size, data_dlen)
 	ENV *env;
-	u_int32_t data_size, data_dlen;
+	uint32_t data_size, data_dlen;
 {
 	__db_errx(env, DB_STR_A("0105",
 	    "Record length error: "

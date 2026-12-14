@@ -53,12 +53,12 @@
 #include "dbinc/mp.h"
 
 static int __hamc_chgpg __P((DBC *,
-    db_pgno_t, u_int32_t, db_pgno_t, u_int32_t));
-static int __ham_check_move (DBC *, u_int32_t);
-static int __ham_dcursor (DBC *, db_pgno_t, u_int32_t);
-static int __ham_move_offpage (DBC *, PAGE *, u_int32_t, db_pgno_t);
+    db_pgno_t, uint32_t, db_pgno_t, uint32_t));
+static int __ham_check_move (DBC *, uint32_t);
+static int __ham_dcursor (DBC *, db_pgno_t, uint32_t);
+static int __ham_move_offpage (DBC *, PAGE *, uint32_t, db_pgno_t);
 static int __hamc_chgpg_func
-    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
+    (DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *);
 
 /*
  * Called from hash_access to add a duplicate key. nval is the new
@@ -73,13 +73,13 @@ static int __hamc_chgpg_func
  * Case 4: The element is large enough to push the duplicate set onto a
  *	   separate page.
  *
- * PUBLIC: int __ham_add_dup (DBC *, DBT *, u_int32_t, db_pgno_t *);
+ * PUBLIC: int __ham_add_dup (DBC *, DBT *, uint32_t, db_pgno_t *);
  */
 int
 __ham_add_dup(dbc, nval, flags, pgnop)
 	DBC *dbc;
 	DBT *nval;
-	u_int32_t flags;
+	uint32_t flags;
 	db_pgno_t *pgnop;
 {
 	DB *dbp;
@@ -87,7 +87,7 @@ __ham_add_dup(dbc, nval, flags, pgnop)
 	DB_MPOOLFILE *mpf;
 	ENV *env;
 	HASH_CURSOR *hcp;
-	u_int32_t add_bytes, new_size;
+	uint32_t add_bytes, new_size;
 	int cmp, ret;
 	u_int8_t *hk;
 
@@ -287,7 +287,7 @@ __ham_dup_convert(dbc)
 	 * Get the list of cursors that may need to be updated.
 	 */
 	if ((ret = __ham_get_clist(dbp,
-	    PGNO(hcp->page), (u_int32_t)hcp->indx, &hcs)) != 0)
+	    PGNO(hcp->page), (uint32_t)hcp->indx, &hcs)) != 0)
 		goto err;
 
 	/*
@@ -383,7 +383,7 @@ finish:		if (ret == 0) {
 
 	if (ret == 0)
 		ret = __ham_move_offpage(dbc, hcp->page,
-		    (u_int32_t)H_DATAINDEX(hcp->indx), PGNO(dp));
+		    (uint32_t)H_DATAINDEX(hcp->indx), PGNO(dp));
 
 err:	if ((t_ret = __memp_fput(mpf,
 	    dbc->thread_info, dp, dbc->priority)) != 0 && ret == 0)
@@ -406,7 +406,7 @@ err:	if ((t_ret = __memp_fput(mpf,
  * we are creating a new entry and make sure that we do any initial padding.
  *
  * PUBLIC: int __ham_make_dup __P((ENV *,
- * PUBLIC:     const DBT *, DBT *d, void **, u_int32_t *));
+ * PUBLIC:     const DBT *, DBT *d, void **, uint32_t *));
  */
 int
 __ham_make_dup(env, notdup, duplicate, bufp, sizep)
@@ -414,7 +414,7 @@ __ham_make_dup(env, notdup, duplicate, bufp, sizep)
 	const DBT *notdup;
 	DBT *duplicate;
 	void **bufp;
-	u_int32_t *sizep;
+	uint32_t *sizep;
 {
 	db_indx_t tsize, item_size;
 	int ret;
@@ -458,7 +458,7 @@ __ham_make_dup(env, notdup, duplicate, bufp, sizep)
 static int
 __ham_check_move(dbc, add_len)
 	DBC *dbc;
-	u_int32_t add_len;
+	uint32_t add_len;
 {
 	DB *dbp;
 	DBT k, d;
@@ -467,7 +467,7 @@ __ham_check_move(dbc, add_len)
 	HASH_CURSOR *hcp;
 	PAGE *new_pagep, *next_pagep;
 	db_pgno_t next_pgno;
-	u_int32_t data_type, key_type, new_datalen, old_len;
+	uint32_t data_type, key_type, new_datalen, old_len;
 	db_indx_t new_indx;
 	u_int8_t *hk;
 	int found, match, ret;
@@ -605,7 +605,7 @@ __ham_check_move(dbc, add_len)
 		}
 
 		if ((ret = __ham_insdel_log(dbp, dbc->txn, &new_lsn,
-		    0, PUTPAIR, PGNO(new_pagep), (u_int32_t)new_indx,
+		    0, PUTPAIR, PGNO(new_pagep), (uint32_t)new_indx,
 		    &LSN(new_pagep), OP_SET(key_type, new_pagep), &k,
 		    OP_SET(data_type, new_pagep), &d)) != 0) {
 			(void)__memp_fput(mpf,
@@ -687,7 +687,7 @@ static int
 __ham_move_offpage(dbc, pagep, ndx, pgno)
 	DBC *dbc;
 	PAGE *pagep;
-	u_int32_t ndx;
+	uint32_t ndx;
 	db_pgno_t pgno;
 {
 	DB *dbp;
@@ -721,7 +721,7 @@ __ham_move_offpage(dbc, pagep, ndx, pgno)
 			old_dbt.size = LEN_HITEM(dbp, pagep, dbp->pgsize, ndx);
 		}
 		if ((ret = __ham_replace_log(dbp, dbc->txn, &LSN(pagep), 0,
-		    PGNO(pagep), (u_int32_t)ndx, &LSN(pagep), -1,
+		    PGNO(pagep), (uint32_t)ndx, &LSN(pagep), -1,
 		    OP_SET(hk->type, pagep), &old_dbt,
 		    OP_SET(H_OFFDUP, pagep), &new_dbt)) != 0)
 			return (ret);
@@ -759,13 +759,13 @@ __ham_move_offpage(dbc, pagep, ndx, pgno)
  *	we exit with the cursor set appropriately.
  *
  * PUBLIC: void __ham_dsearch
- * PUBLIC:     (DBC *, DBT *, u_int32_t *, int *, u_int32_t);
+ * PUBLIC:     (DBC *, DBT *, uint32_t *, int *, uint32_t);
  */
 void
 __ham_dsearch(dbc, dbt, offp, cmpp, flags)
 	DBC *dbc;
 	DBT *dbt;
-	u_int32_t *offp, flags;
+	uint32_t *offp, flags;
 	int *cmpp;
 {
 	DB *dbp;
@@ -822,7 +822,7 @@ static int
 __ham_dcursor(dbc, pgno, indx)
 	DBC *dbc;
 	db_pgno_t pgno;
-	u_int32_t indx;
+	uint32_t indx;
 {
 	BTREE_CURSOR *dcp;
 	DB *dbp;
@@ -869,9 +869,9 @@ struct __hamc_chgpg_args {
 static int
 __hamc_chgpg_func(cp, my_dbc, foundp, old_pgno, old_index, vargs)
 	DBC *cp, *my_dbc;
-	u_int32_t *foundp;
+	uint32_t *foundp;
 	db_pgno_t old_pgno;
-	u_int32_t old_index;
+	uint32_t old_index;
 	void *vargs;
 {
 	HASH_CURSOR *hcp;
@@ -916,12 +916,12 @@ static int
 __hamc_chgpg(dbc, old_pgno, old_index, new_pgno, new_index)
 	DBC *dbc;
 	db_pgno_t old_pgno, new_pgno;
-	u_int32_t old_index, new_index;
+	uint32_t old_index, new_index;
 {
 	DB *dbp;
 	DB_LSN lsn;
 	int ret;
-	u_int32_t found;
+	uint32_t found;
 	struct __hamc_chgpg_args args;
 
 	dbp = dbc->dbp;

@@ -89,19 +89,19 @@ __dbreg_rem_dbentry(dblp, ndx)
  * __dbreg_log_files --
  *	Put a DBREG_CHKPNT/CLOSE log record for each open database.
  *
- * PUBLIC: int __dbreg_log_files (ENV *, u_int32_t);
+ * PUBLIC: int __dbreg_log_files (ENV *, uint32_t);
  */
 int
 __dbreg_log_files(env, opcode)
 	ENV *env;
-	u_int32_t opcode;
+	uint32_t opcode;
 {
 	DBT *dbtp, fid_dbt, t;
 	DB_LOG *dblp;
 	DB_LSN r_unused;
 	FNAME *fnp;
 	LOG *lp;
-	u_int32_t lopcode;
+	uint32_t lopcode;
 	int ret;
 
 	dblp = env->lg_handle;
@@ -120,7 +120,7 @@ __dbreg_log_files(env, opcode)
 		else {
 			memset(&t, 0, sizeof(t));
 			t.data = R_ADDR(&dblp->reginfo, fnp->fname_off);
-			t.size = (u_int32_t)strlen(t.data) + 1;
+			t.size = (uint32_t)strlen(t.data) + 1;
 			dbtp = &t;
 		}
 		memset(&fid_dbt, 0, sizeof(fid_dbt));
@@ -630,7 +630,7 @@ __dbreg_get_name_locked(env, fid, fnamep, dnamep, have_lock)
  * is not protected by the thread mutex.
  * PUBLIC: int __dbreg_do_open __P((ENV *,
  * PUBLIC:     DB_TXN *, DB_LOG *, u_int8_t *, char *, DBTYPE,
- * PUBLIC:     int32_t, db_pgno_t, void *, u_int32_t, u_int32_t));
+ * PUBLIC:     int32_t, db_pgno_t, void *, uint32_t, uint32_t));
  */
 int
 __dbreg_do_open(env,
@@ -644,10 +644,10 @@ __dbreg_do_open(env,
 	int32_t ndx;
 	db_pgno_t meta_pgno;
 	void *info;
-	u_int32_t id, opcode;
+	uint32_t id, opcode;
 {
 	DB *dbp;
-	u_int32_t cstat, ret_stat;
+	uint32_t cstat, ret_stat;
 	int ret, t_ret, try_inmem;
 	char *dname, *fname;
 

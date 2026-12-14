@@ -12,10 +12,10 @@
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
 
-static int __memp_get_clear_len (DB_MPOOLFILE *, u_int32_t *);
+static int __memp_get_clear_len (DB_MPOOLFILE *, uint32_t *);
 static int __memp_get_lsn_offset (DB_MPOOLFILE *, int32_t *);
-static int __memp_get_maxsize (DB_MPOOLFILE *, u_int32_t *, u_int32_t *);
-static int __memp_set_maxsize (DB_MPOOLFILE *, u_int32_t, u_int32_t);
+static int __memp_get_maxsize (DB_MPOOLFILE *, uint32_t *, uint32_t *);
+static int __memp_set_maxsize (DB_MPOOLFILE *, uint32_t, uint32_t);
 static int __memp_set_priority (DB_MPOOLFILE *, DB_CACHE_PRIORITY);
 static int __memp_get_last_pgno_pp (DB_MPOOLFILE *, db_pgno_t *);
 
@@ -23,13 +23,13 @@ static int __memp_get_last_pgno_pp (DB_MPOOLFILE *, db_pgno_t *);
  * __memp_fcreate_pp --
  *	ENV->memp_fcreate pre/post processing.
  *
- * PUBLIC: int __memp_fcreate_pp (DB_ENV *, DB_MPOOLFILE **, u_int32_t);
+ * PUBLIC: int __memp_fcreate_pp (DB_ENV *, DB_MPOOLFILE **, uint32_t);
  */
 int
 __memp_fcreate_pp(dbenv, retp, flags)
 	DB_ENV *dbenv;
 	DB_MPOOLFILE **retp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -112,7 +112,7 @@ __memp_fcreate(env, retp)
 static int
 __memp_get_clear_len(dbmfp, clear_lenp)
 	DB_MPOOLFILE *dbmfp;
-	u_int32_t *clear_lenp;
+	uint32_t *clear_lenp;
 {
 	*clear_lenp = dbmfp->clear_len;
 	return (0);
@@ -122,12 +122,12 @@ __memp_get_clear_len(dbmfp, clear_lenp)
  * __memp_set_clear_len --
  *	DB_MPOOLFILE->set_clear_len.
  *
- * PUBLIC: int __memp_set_clear_len (DB_MPOOLFILE *, u_int32_t);
+ * PUBLIC: int __memp_set_clear_len (DB_MPOOLFILE *, uint32_t);
  */
 int
 __memp_set_clear_len(dbmfp, clear_len)
 	DB_MPOOLFILE *dbmfp;
-	u_int32_t clear_len;
+	uint32_t clear_len;
 {
 	MPF_ILLEGAL_AFTER_OPEN(dbmfp, "DB_MPOOLFILE->set_clear_len");
 
@@ -179,12 +179,12 @@ __memp_set_fileid(dbmfp, fileid)
  * __memp_get_flags --
  *	Get the DB_MPOOLFILE flags;
  *
- * PUBLIC: int __memp_get_flags (DB_MPOOLFILE *, u_int32_t *);
+ * PUBLIC: int __memp_get_flags (DB_MPOOLFILE *, uint32_t *);
  */
 int
 __memp_get_flags(dbmfp, flagsp)
 	DB_MPOOLFILE *dbmfp;
-	u_int32_t *flagsp;
+	uint32_t *flagsp;
 {
 	MPOOLFILE *mfp;
 
@@ -208,12 +208,12 @@ __memp_get_flags(dbmfp, flagsp)
  * __memp_set_flags --
  *	Set the DB_MPOOLFILE flags;
  *
- * PUBLIC: int __memp_set_flags (DB_MPOOLFILE *, u_int32_t, int);
+ * PUBLIC: int __memp_set_flags (DB_MPOOLFILE *, uint32_t, int);
  */
 int
 __memp_set_flags(dbmfp, flags, onoff)
 	DB_MPOOLFILE *dbmfp;
-	u_int32_t flags;
+	uint32_t flags;
 	int onoff;
 {
 	ENV *env;
@@ -320,7 +320,7 @@ __memp_set_lsn_offset(dbmfp, lsn_offset)
 static int
 __memp_get_maxsize(dbmfp, gbytesp, bytesp)
 	DB_MPOOLFILE *dbmfp;
-	u_int32_t *gbytesp, *bytesp;
+	uint32_t *gbytesp, *bytesp;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -334,9 +334,9 @@ __memp_get_maxsize(dbmfp, gbytesp, bytesp)
 		ENV_ENTER(env, ip);
 
 		MUTEX_LOCK(env, mfp->mutex);
-		*gbytesp = (u_int32_t)
+		*gbytesp = (uint32_t)
 		    (mfp->maxpgno / (GIGABYTE / mfp->pagesize));
-		*bytesp = (u_int32_t)
+		*bytesp = (uint32_t)
 		    ((mfp->maxpgno % (GIGABYTE / mfp->pagesize)) *
 		    mfp->pagesize);
 		MUTEX_UNLOCK(env, mfp->mutex);
@@ -354,7 +354,7 @@ __memp_get_maxsize(dbmfp, gbytesp, bytesp)
 static int
 __memp_set_maxsize(dbmfp, gbytes, bytes)
 	DB_MPOOLFILE *dbmfp;
-	u_int32_t gbytes, bytes;
+	uint32_t gbytes, bytes;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;

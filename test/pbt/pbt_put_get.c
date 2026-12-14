@@ -64,9 +64,9 @@ prop_put_get_roundtrip(hegel_test_case *tc, void *u)
 	memset(&val, 0, sizeof(val));
 	memset(&out, 0, sizeof(out));
 	key.data = kbuf;
-	key.size = (u_int32_t)klen;
+	key.size = (uint32_t)klen;
 	val.data = vbuf;
-	val.size = (u_int32_t)vlen;
+	val.size = (uint32_t)vlen;
 
 	ret = dbp->put(dbp, NULL, &key, &val, DB_NOOVERWRITE);
 	PBT_CHECK(ret == 0, "put(NOOVERWRITE) of a fresh key failed");
@@ -104,7 +104,7 @@ prop_get_missing_notfound(hegel_test_case *tc, void *u)
 	memset(&key, 0, sizeof(key));
 	memset(&out, 0, sizeof(out));
 	key.data = kbuf;
-	key.size = (u_int32_t)klen;
+	key.size = (uint32_t)klen;
 
 	ret = dbp->get(dbp, NULL, &key, &out, 0);
 	PBT_CHECK(ret == DB_NOTFOUND, "get of an absent key did not return DB_NOTFOUND");

@@ -11,22 +11,22 @@
 #include "db_int.h"
 
 #ifdef HAVE_STATISTICS
-static int __repmgr_print_all (ENV *, u_int32_t);
+static int __repmgr_print_all (ENV *, uint32_t);
 static int __repmgr_print_sites (ENV *);
-static int __repmgr_print_stats (ENV *, u_int32_t);
-static int __repmgr_stat (ENV *, DB_REPMGR_STAT **, u_int32_t);
+static int __repmgr_print_stats (ENV *, uint32_t);
+static int __repmgr_stat (ENV *, DB_REPMGR_STAT **, uint32_t);
 
 /*
  * __repmgr_stat_pp --
  *	DB_ENV->repmgr_stat pre/post processing.
  *
- * PUBLIC: int __repmgr_stat_pp (DB_ENV *, DB_REPMGR_STAT **, u_int32_t);
+ * PUBLIC: int __repmgr_stat_pp (DB_ENV *, DB_REPMGR_STAT **, uint32_t);
  */
 int
 __repmgr_stat_pp(dbenv, statp, flags)
 	DB_ENV *dbenv;
 	DB_REPMGR_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	int ret;
@@ -51,7 +51,7 @@ static int
 __repmgr_stat(env, statp, flags)
 	ENV *env;
 	DB_REPMGR_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_REP *db_rep;
 	DB_REPMGR_STAT *copy, *stats;
@@ -82,12 +82,12 @@ __repmgr_stat(env, statp, flags)
  * __repmgr_stat_print_pp --
  *	DB_ENV->repmgr_stat_print pre/post processing.
  *
- * PUBLIC: int __repmgr_stat_print_pp (DB_ENV *, u_int32_t);
+ * PUBLIC: int __repmgr_stat_print_pp (DB_ENV *, uint32_t);
  */
 int
 __repmgr_stat_print_pp(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	int ret;
@@ -105,14 +105,14 @@ __repmgr_stat_print_pp(dbenv, flags)
 }
 
 /*
- * PUBLIC: int __repmgr_stat_print (ENV *, u_int32_t);
+ * PUBLIC: int __repmgr_stat_print (ENV *, uint32_t);
  */
 int
 __repmgr_stat_print(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
-	u_int32_t orig_flags;
+	uint32_t orig_flags;
 	int ret;
 
 	orig_flags = flags;
@@ -134,7 +134,7 @@ __repmgr_stat_print(env, flags)
 static int
 __repmgr_print_stats(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_REPMGR_STAT *sp;
 	int ret;
@@ -205,7 +205,7 @@ __repmgr_print_sites(env)
 static int
 __repmgr_print_all(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(env, NULL);
 	COMPQUIET(flags, 0);
@@ -218,7 +218,7 @@ int
 __repmgr_stat_pp(dbenv, statp, flags)
 	DB_ENV *dbenv;
 	DB_REPMGR_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(statp, NULL);
 	COMPQUIET(flags, 0);
@@ -229,7 +229,7 @@ __repmgr_stat_pp(dbenv, statp, flags)
 int
 __repmgr_stat_print_pp(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 

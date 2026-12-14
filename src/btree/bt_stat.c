@@ -20,13 +20,13 @@
  * __bam_stat --
  *	Gather/print the btree statistics
  *
- * PUBLIC: int __bam_stat (DBC *, void *, u_int32_t);
+ * PUBLIC: int __bam_stat (DBC *, void *, uint32_t);
  */
 int
 __bam_stat(dbc, spp, flags)
 	DBC *dbc;
 	void *spp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	BTMETA *meta;
 	BTREE *t;
@@ -212,12 +212,12 @@ err:	/* Discard the second page. */
  * __bam_stat_print --
  *	Display btree/recno statistics.
  *
- * PUBLIC: int __bam_stat_print (DBC *, u_int32_t);
+ * PUBLIC: int __bam_stat_print (DBC *, uint32_t);
  */
 int
 __bam_stat_print(dbc, flags)
 	DBC *dbc;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	static const FN fn[] = {
 		{ BTM_DUP,	"duplicates" },
@@ -468,7 +468,7 @@ int
 __bam_stat(dbc, spp, flags)
 	DBC *dbc;
 	void *spp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(spp, NULL);
 	COMPQUIET(flags, 0);
@@ -479,7 +479,7 @@ __bam_stat(dbc, spp, flags)
 int
 __bam_stat_print(dbc, flags)
 	DBC *dbc;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 
@@ -492,14 +492,14 @@ __bam_stat_print(dbc, flags)
  *	Return proportion of keys relative to given key.  The numbers are
  *	slightly skewed due to on page duplicates.
  *
- * PUBLIC: int __bam_key_range (DBC *, DBT *, DB_KEY_RANGE *, u_int32_t);
+ * PUBLIC: int __bam_key_range (DBC *, DBT *, DB_KEY_RANGE *, uint32_t);
  */
 int
 __bam_key_range(dbc, dbt, kp, flags)
 	DBC *dbc;
 	DBT *dbt;
 	DB_KEY_RANGE *kp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	BTREE_CURSOR *cp;
 	EPG *sp;

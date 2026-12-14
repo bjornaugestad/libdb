@@ -24,7 +24,7 @@
 int
 __os_get_cluster_size(path, psize)
 	const char *path;
-	u_int32_t *psize;
+	uint32_t *psize;
 {
 
 #if (WINVER < 0x500)
@@ -192,12 +192,12 @@ __os_ioinfo(env, path, fhp, mbytesp, bytesp, iosizep)
 	ENV *env;
 	const char *path;
 	DB_FH *fhp;
-	u_int32_t *mbytesp, *bytesp, *iosizep;
+	uint32_t *mbytesp, *bytesp, *iosizep;
 {
 	int ret;
 	BY_HANDLE_FILE_INFORMATION bhfi;
 	unsigned __int64 filesize;
-	u_int32_t io_sz;
+	uint32_t io_sz;
 
 	RETRY_CHK((!GetFileInformationByHandle(fhp->handle, &bhfi)), ret);
 	if (ret != 0) {
@@ -211,9 +211,9 @@ __os_ioinfo(env, path, fhp, mbytesp, bytesp, iosizep)
 
 	/* Return the size of the file. */
 	if (mbytesp != NULL)
-		*mbytesp = (u_int32_t)(filesize / MEGABYTE);
+		*mbytesp = (uint32_t)(filesize / MEGABYTE);
 	if (bytesp != NULL)
-		*bytesp = (u_int32_t)(filesize % MEGABYTE);
+		*bytesp = (uint32_t)(filesize % MEGABYTE);
 
 	if (iosizep != NULL) {
 		/*

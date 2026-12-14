@@ -23,13 +23,13 @@ static int __usermem (ENV *, char ***);
  * __log_archive_pp --
  *	ENV->log_archive pre/post processing.
  *
- * PUBLIC: int __log_archive_pp (DB_ENV *, char **[], u_int32_t);
+ * PUBLIC: int __log_archive_pp (DB_ENV *, char **[], uint32_t);
  */
 int
 __log_archive_pp(dbenv, listp, flags)
 	DB_ENV *dbenv;
 	char ***listp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -64,13 +64,13 @@ __log_archive_pp(dbenv, listp, flags)
 /*
  * __log_archive --
  *	ENV->log_archive.  Internal.
- * PUBLIC: int __log_archive (ENV *, char **[], u_int32_t);
+ * PUBLIC: int __log_archive (ENV *, char **[], uint32_t);
  */
 int
 __log_archive(env, listp, flags)
 	ENV *env;
 	char ***listp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBT rec;
 	DB_LOG *dblp;
@@ -78,7 +78,7 @@ __log_archive(env, listp, flags)
 	DB_LSN stable_lsn;
 	LOG *lp;
 	u_int array_size, n;
-	u_int32_t fnum;
+	uint32_t fnum;
 	int handle_check, ret, t_ret;
 	char **array, **arrayp, *name, *p, *pref;
 #ifdef HAVE_GETCWD
@@ -391,7 +391,7 @@ __build_data(env, pref, listp)
 	DB_LSN lsn;
 	__dbreg_register_args *argp;
 	u_int array_size, last, n, nxt;
-	u_int32_t rectype;
+	uint32_t rectype;
 	int ret, t_ret;
 	char **array, **arrayp, **list, **lp, *p, *real_name;
 

@@ -71,7 +71,7 @@ static int __qam_testdocopy (DB *, const char *);
  *	Open up a handle on a master database.
  *
  * PUBLIC: int __db_master_open __P((DB *, DB_THREAD_INFO *,
- * PUBLIC:     DB_TXN *, const char *, u_int32_t, int, DB **));
+ * PUBLIC:     DB_TXN *, const char *, uint32_t, int, DB **));
  */
 int
 __db_master_open(subdbp, ip, txn, name, flags, mode, dbpp)
@@ -79,7 +79,7 @@ __db_master_open(subdbp, ip, txn, name, flags, mode, dbpp)
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
 	const char *name;
-	u_int32_t flags;
+	uint32_t flags;
 	int mode;
 	DB **dbpp;
 {
@@ -148,7 +148,7 @@ err:		if (!F_ISSET(dbp, DB_AM_DISCARD))
  *	Add/Open/Remove a subdatabase from a master database.
  *
  * PUBLIC: int __db_master_update __P((DB *, DB *, DB_THREAD_INFO *, DB_TXN *,
- * PUBLIC:      const char *, DBTYPE, mu_action, const char *, u_int32_t));
+ * PUBLIC:      const char *, DBTYPE, mu_action, const char *, uint32_t));
  */
 int
 __db_master_update(mdbp, sdbp, ip, txn, subdb, type, action, newname, flags)
@@ -159,7 +159,7 @@ __db_master_update(mdbp, sdbp, ip, txn, subdb, type, action, newname, flags)
 	DBTYPE type;
 	mu_action action;
 	const char *newname;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *dbc, *ndbc;
 	DBT key, data, ndata;
@@ -401,14 +401,14 @@ done:	/*
  * __env_dbreg_setup --
  *
  * PUBLIC: int __env_dbreg_setup __P((DB *,
- * PUBLIC:      DB_TXN *, const char *, const char *, u_int32_t));
+ * PUBLIC:      DB_TXN *, const char *, const char *, uint32_t));
  */
 int
 __env_dbreg_setup(dbp, txn, fname, dname, id)
 	DB *dbp;
 	DB_TXN *txn;
 	const char *fname, *dname;
-	u_int32_t id;
+	uint32_t id;
 {
 	ENV *env;
 	int ret;
@@ -444,19 +444,19 @@ __env_dbreg_setup(dbp, txn, fname, dname, id)
  *	Set up the underlying environment during a db_open.
  *
  * PUBLIC: int __env_setup __P((DB *,
- * PUBLIC:     DB_TXN *, const char *, const char *, u_int32_t, u_int32_t));
+ * PUBLIC:     DB_TXN *, const char *, const char *, uint32_t, uint32_t));
  */
 int
 __env_setup(dbp, txn, fname, dname, id, flags)
 	DB *dbp;
 	DB_TXN *txn;
 	const char *fname, *dname;
-	u_int32_t id, flags;
+	uint32_t id, flags;
 {
 	DB *ldbp;
 	DB_ENV *dbenv;
 	ENV *env;
-	u_int32_t maxid;
+	uint32_t maxid;
 	int ret;
 
 	env = dbp->env;
@@ -506,7 +506,7 @@ __env_setup(dbp, txn, fname, dname, id, flags)
 	 * no-op, matching the old unlocked single-queue behavior).
 	 */
 	if (LF_ISSET(DB_THREAD)) {
-		u_int32_t cqi;
+		uint32_t cqi;
 
 		for (cqi = 0; cqi < DB_CURSOR_NPART; cqi++)
 			if ((ret = __mutex_alloc(env, MTX_DB_HANDLE,
@@ -582,13 +582,13 @@ __env_setup(dbp, txn, fname, dname, id, flags)
  * __env_mpool --
  *	Set up the underlying environment cache during a db_open.
  *
- * PUBLIC: int __env_mpool (DB *, const char *, u_int32_t);
+ * PUBLIC: int __env_mpool (DB *, const char *, uint32_t);
  */
 int
 __env_mpool(dbp, fname, flags)
 	DB *dbp;
 	const char *fname;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBT pgcookie;
 	DB_MPOOLFILE *mpf;
@@ -597,7 +597,7 @@ __env_mpool(dbp, fname, flags)
 	int fidset, ftype, ret;
 	int32_t lsn_off;
 	u_int8_t nullfid[DB_FILE_ID_LEN];
-	u_int32_t clear_len;
+	uint32_t clear_len;
 
 	env = dbp->env;
 
@@ -743,13 +743,13 @@ __env_mpool(dbp, fname, flags)
  * __db_close --
  *	DB->close method.
  *
- * PUBLIC: int __db_close (DB *, DB_TXN *, u_int32_t);
+ * PUBLIC: int __db_close (DB *, DB_TXN *, uint32_t);
  */
 int
 __db_close(dbp, txn, flags)
 	DB *dbp;
 	DB_TXN *txn;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	int db_ref, deferred_close, ret, t_ret;
@@ -803,13 +803,13 @@ __db_close(dbp, txn, flags)
  * the actual handle) and during abort processing, we may have a
  * fully opened handle.
  *
- * PUBLIC: int __db_refresh (DB *, DB_TXN *, u_int32_t, int *, int);
+ * PUBLIC: int __db_refresh (DB *, DB_TXN *, uint32_t, int *, int);
  */
 int
 __db_refresh(dbp, txn, flags, deferred_closep, reuse)
 	DB *dbp;
 	DB_TXN *txn;
-	u_int32_t flags;
+	uint32_t flags;
 	int *deferred_closep, reuse;
 {
 	DB *sdbp;
@@ -820,7 +820,7 @@ __db_refresh(dbp, txn, flags, deferred_closep, reuse)
 	ENV *env;
 	REGENV *renv;
 	REGINFO *infop;
-	u_int32_t cq_i, save_flags;
+	uint32_t cq_i, save_flags;
 	int resync, ret, t_ret;
 
 	ret = 0;
@@ -1134,9 +1134,9 @@ never_opened:
 	 */
 	if (LOCKING_ON(env) &&
 	    F_ISSET(dbp, DB_AM_INMEM) && !dbp->preserve_fid &&
-	    *(u_int32_t *)dbp->fileid != DB_LOCK_INVALIDID) {
+	    *(uint32_t *)dbp->fileid != DB_LOCK_INVALIDID) {
 		if ((t_ret = __lock_getlocker(env->lk_handle,
-		     *(u_int32_t *)dbp->fileid, 0, &locker)) == 0)
+		     *(uint32_t *)dbp->fileid, 0, &locker)) == 0)
 			t_ret = __lock_id_free(env, locker);
 		if (ret == 0)
 			ret = t_ret;
@@ -1187,7 +1187,7 @@ never_opened:
 
 	/* Discard the per-partition cursor-queue mutexes (if allocated). */
 	{
-		u_int32_t cqi;
+		uint32_t cqi;
 
 		for (cqi = 0; cqi < DB_CURSOR_NPART; cqi++)
 			if ((t_ret = __mutex_free(env,
@@ -1252,7 +1252,7 @@ __db_disassociate(sdbp)
 	DB *sdbp;
 {
 	DBC *dbc;
-	u_int32_t cq_i;
+	uint32_t cq_i;
 	int ret, t_ret;
 
 	ret = 0;
@@ -1356,18 +1356,18 @@ __db_log_page(dbp, txn, lsn, pgno, page)
  *
  * PUBLIC: int __db_walk_cursors __P((DB *, DBC *,
  * PUBLIC:	int (*) __P((DBC *, DBC *,
- * PUBLIC:      u_int32_t *, db_pgno_t, u_int32_t, void *)),
- * PUBLIC:      u_int32_t *, db_pgno_t, u_int32_t, void *));
+ * PUBLIC:      uint32_t *, db_pgno_t, uint32_t, void *)),
+ * PUBLIC:      uint32_t *, db_pgno_t, uint32_t, void *));
  */
  int
  __db_walk_cursors(dbp, my_dbc, func, countp, pgno, indx, args)
 	DB *dbp;
 	DBC *my_dbc;
 	int (*func)__P((DBC *, DBC *,
-	    u_int32_t *, db_pgno_t, u_int32_t, void *));
-	u_int32_t *countp;
+	    uint32_t *, db_pgno_t, uint32_t, void *));
+	uint32_t *countp;
 	db_pgno_t pgno;
-	u_int32_t indx;
+	uint32_t indx;
 	void *args;
 {
 	ENV *env;
@@ -1403,7 +1403,7 @@ __db_log_page(dbp, txn, lsn, pgno, page)
 	for (*countp = 0;
 	    ldbp != NULL && ldbp->adj_fileid == dbp->adj_fileid;
 	    ldbp = TAILQ_NEXT(ldbp, dblistlinks)) {
-		u_int32_t cq_i;
+		uint32_t cq_i;
 
 		for (cq_i = 0; cq_i < DB_CURSOR_NPART; cq_i++) {
 			struct __cq_part *cqp = &ldbp->cq_parts[cq_i];
@@ -1469,7 +1469,7 @@ __db_backup_name(env, name, txn, backup)
 	DB_TXN *txn;
 	char **backup;
 {
-	u_int32_t id;
+	uint32_t id;
 	size_t len;
 	int ret;
 	char *p, *retp;

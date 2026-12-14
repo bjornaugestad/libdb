@@ -52,7 +52,7 @@ draw_dbt(hegel_test_case *tc, DBT *d)
 	uint8_t *p = hegel_draw_bytes(tc, hegel_binary(0, 64), &len);
 	memset(d, 0, sizeof(*d));
 	d->data = p;
-	d->size = (u_int32_t)len;
+	d->size = (uint32_t)len;
 	return (p);
 }
 

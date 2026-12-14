@@ -12,8 +12,8 @@
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 
-static int __db_build_bi (DB *, DB_FH *, PAGE *, PAGE *, u_int32_t, int *);
-static int __db_build_ri (DB *, DB_FH *, PAGE *, PAGE *, u_int32_t, int *);
+static int __db_build_bi (DB *, DB_FH *, PAGE *, PAGE *, uint32_t, int *);
+static int __db_build_ri (DB *, DB_FH *, PAGE *, PAGE *, uint32_t, int *);
 static int __db_up_ovref (DB *, DB_FH *, db_pgno_t);
 
 #define	GET_PAGE(dbp, fhp, pgno, page) {				\
@@ -198,7 +198,7 @@ __db_build_bi(dbp, fhp, ipage, page, indx, nomemp)
 	DB *dbp;
 	DB_FH *fhp;
 	PAGE *ipage, *page;
-	u_int32_t indx;
+	uint32_t indx;
 	int *nomemp;
 {
 	BINTERNAL bi, *child_bi;
@@ -297,7 +297,7 @@ __db_build_ri(dbp, fhp, ipage, page, indx, nomemp)
 	DB *dbp;
 	DB_FH *fhp;
 	PAGE *ipage, *page;
-	u_int32_t indx;
+	uint32_t indx;
 	int *nomemp;
 {
 	RINTERNAL ri;

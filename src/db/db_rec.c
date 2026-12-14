@@ -49,7 +49,7 @@ __db_addrem_recover(env, dbtp, lsnp, op, info)
 	DB_MPOOLFILE *mpf;
 	PAGE *pagep;
 	int cmp_n, cmp_p, modified, ret;
-	u_int32_t opcode;
+	uint32_t opcode;
 
 	ip = ((DB_TXNHEAD *)info)->thread_info;
 	pagep = NULL;
@@ -217,7 +217,7 @@ __db_big_recover(env, dbtp, lsnp, op, info)
 	DB_MPOOLFILE *mpf;
 	PAGE *pagep;
 	int cmp_n, cmp_p, modified, ret;
-	u_int32_t opcode;
+	uint32_t opcode;
 
 	ip = ((DB_TXNHEAD *)info)->thread_info;
 	pagep = NULL;
@@ -752,7 +752,7 @@ __db_pg_alloc_recover(env, dbtp, lsnp, op, info)
 	 */
 	if (op == DB_TXN_ABORT && !IS_ZERO_LSN(argp->page_lsn)) {
 		db_pgno_t *list;
-		u_int32_t nelem;
+		uint32_t nelem;
 
 		if ((ret = __memp_get_freelist(mpf, &nelem, &list)) != 0)
 			goto out;
@@ -1060,7 +1060,7 @@ trunc:			if ((ret = __memp_ftruncate(mpf, NULL, ip,
 	 */
 	if (op == DB_TXN_ABORT && argp->pgno != argp->last_pgno) {
 		db_pgno_t *lp;
-		u_int32_t nelem, pos;
+		uint32_t nelem, pos;
 
 		if ((ret = __memp_get_freelist(mpf, &nelem, &lp)) != 0)
 			goto out;
@@ -1330,7 +1330,7 @@ __db_pg_trunc_recover(env, dbtp, lsnp, op, info)
 	PAGE *pagep;
 	db_pglist_t *pglist, *lp;
 	db_pgno_t last_pgno, *list;
-	u_int32_t felem, nelem, pos;
+	uint32_t felem, nelem, pos;
 	int ret;
 
 	ip = ((DB_TXNHEAD *)info)->thread_info;
@@ -1526,9 +1526,9 @@ __db_realloc_recover(env, dbtp, lsnp, op, info)
 	db_pglist_t *pglist, *lp;
 #ifdef HAVE_FTRUNCATE
 	db_pgno_t *list;
-	u_int32_t felem, pos;
+	uint32_t felem, pos;
 #endif
-	u_int32_t nelem;
+	uint32_t nelem;
 	int cmp_n, cmp_p, ret;
 
 	ip = ((DB_TXNHEAD *)info)->thread_info;
@@ -1645,7 +1645,7 @@ __db_pg_sort_44_recover(env, dbtp, lsnp, op, info)
 	PAGE *pagep;
 	db_pglist_t *pglist, *lp;
 	db_pgno_t pgno, *list;
-	u_int32_t felem, nelem;
+	uint32_t felem, nelem;
 	int ret;
 
 	ip = ((DB_TXNHEAD *)info)->thread_info;
@@ -2423,7 +2423,7 @@ __db_merge_recover(env, dbtp, lsnp, op, info)
 	HASH *ht;
 	PAGE *pagep;
 	db_indx_t indx, *ninp, *pinp;
-	u_int32_t size;
+	uint32_t size;
 	u_int8_t *bp;
 	int cmp_n, cmp_p, i, ret, t_ret;
 
@@ -2797,15 +2797,15 @@ out:	REC_CLOSE;
 
 /*
  * __db_pglist_swap -- swap a list of freelist pages.
- * PUBLIC: void __db_pglist_swap (u_int32_t, void *);
+ * PUBLIC: void __db_pglist_swap (uint32_t, void *);
  */
 void
 __db_pglist_swap(size, list)
-	u_int32_t size;
+	uint32_t size;
 	void *list;
 {
 	db_pglist_t *lp;
-	u_int32_t nelem;
+	uint32_t nelem;
 
 	nelem = size / sizeof(db_pglist_t);
 
@@ -2829,7 +2829,7 @@ __db_pglist_print(env, mbp, list)
 	DBT *list;
 {
 	db_pglist_t *lp;
-	u_int32_t nelem;
+	uint32_t nelem;
 
 	nelem = list->size / sizeof(db_pglist_t);
 	lp = (db_pglist_t *)list->data;

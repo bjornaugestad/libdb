@@ -23,14 +23,14 @@
  *	DB_MPOOLFILE->get pre/post processing.
  *
  * PUBLIC: int __memp_fget_pp
- * PUBLIC:     (DB_MPOOLFILE *, db_pgno_t *, DB_TXN *, u_int32_t, void *);
+ * PUBLIC:     (DB_MPOOLFILE *, db_pgno_t *, DB_TXN *, uint32_t, void *);
  */
 int
 __memp_fget_pp(dbmfp, pgnoaddr, txnp, flags, addrp)
 	DB_MPOOLFILE *dbmfp;
 	db_pgno_t *pgnoaddr;
 	DB_TXN *txnp;
-	u_int32_t flags;
+	uint32_t flags;
 	void *addrp;
 {
 	DB_THREAD_INFO *ip;
@@ -185,7 +185,7 @@ __memp_si_rwconflict(env, txn, visible_bhp)
  *	Get a page from the file.
  *
  * PUBLIC: int __memp_fget __P((DB_MPOOLFILE *,
- * PUBLIC:     db_pgno_t *, DB_THREAD_INFO *, DB_TXN *, u_int32_t, void *));
+ * PUBLIC:     db_pgno_t *, DB_THREAD_INFO *, DB_TXN *, uint32_t, void *));
  */
 int
 __memp_fget(dbmfp, pgnoaddr, ip, txn, flags, addrp)
@@ -193,7 +193,7 @@ __memp_fget(dbmfp, pgnoaddr, ip, txn, flags, addrp)
 	db_pgno_t *pgnoaddr;
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
-	u_int32_t flags;
+	uint32_t flags;
 	void *addrp;
 {
 	enum { FIRST_FOUND, FIRST_MISS, SECOND_FOUND, SECOND_MISS } state;
@@ -209,7 +209,7 @@ __memp_fget(dbmfp, pgnoaddr, ip, txn, flags, addrp)
 	REGINFO *infop, *t_infop, *reginfo;
 	TXN_DETAIL *td;
 	roff_t list_off, mf_offset;
-	u_int32_t bucket, pinmax, st_hsearch;
+	uint32_t bucket, pinmax, st_hsearch;
 	int b_incr, b_lock, h_locked, dirty, extending;
 	int makecopy, mvcc, need_free, ret;
 #ifdef DIAGNOSTIC
@@ -1326,8 +1326,8 @@ err:	/*
 	return (ret);
 }
 
-u_int32_t __memp_opt_why[4];
-u_int32_t __memp_opt_flags, __memp_opt_gen;
+uint32_t __memp_opt_why[4];
+uint32_t __memp_opt_flags, __memp_opt_gen;
 
 /*
  * __memp_fget_opt --
@@ -1374,7 +1374,7 @@ __memp_fget_opt(dbmfp, pgnoaddr, ip, sample, addrp)
 	PIN_LIST *list, *lp;
 	REGINFO *infop;
 	roff_t mf_offset;
-	u_int32_t bucket;
+	uint32_t bucket;
 	u_int8_t gen;
 	int ret;
 

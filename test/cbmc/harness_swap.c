@@ -28,7 +28,7 @@
 
 typedef uint8_t  u_int8_t;
 typedef uint16_t u_int16_t;
-typedef uint32_t u_int32_t;
+typedef uint32_t uint32_t;
 typedef uint64_t u_int64_t;
 
 /* Guard out the F_ISSET / ENV-dependent macros we do not test here; the
@@ -37,7 +37,7 @@ typedef uint64_t u_int64_t;
 #include "../../src/dbinc/db_swap.h"
 
 u_int16_t nondet_u16(void);
-u_int32_t nondet_u32(void);
+uint32_t nondet_u32(void);
 u_int64_t nondet_u64(void);
 
 void harness(void)
@@ -51,7 +51,7 @@ void harness(void)
 	}
 	/* --- involution: P_32_SWAP --- */
 	{
-		u_int32_t a = nondet_u32(), a0 = a;
+		uint32_t a = nondet_u32(), a0 = a;
 		P_32_SWAP(&a);
 		P_32_SWAP(&a);
 		__CPROVER_assert(a == a0, "P_32_SWAP is an involution");
@@ -70,7 +70,7 @@ void harness(void)
 		__CPROVER_assert(a == a0, "M_16_SWAP is an involution");
 	}
 	{
-		u_int32_t a = nondet_u32(), a0 = a;
+		uint32_t a = nondet_u32(), a0 = a;
 		M_32_SWAP(a); M_32_SWAP(a);
 		__CPROVER_assert(a == a0, "M_32_SWAP is an involution");
 	}

@@ -28,14 +28,14 @@ typedef struct {			/* XXX: Globals. */
 	char	*home;			/* Env home. */
 	char	*passwd;		/* Env passwd. */
 	int	private;		/* Private env. */
-	u_int32_t cache;		/* Env cache size. */
+	uint32_t cache;		/* Env cache size. */
 } LDG;
 
 int	badend (DB_ENV *);
 void	badnum (DB_ENV *);
 int	configure (DB_ENV *, DB *, char **, char **, int *);
 int	convprintable (DB_ENV *, char *, char **);
-int	db_init (DB_ENV *, char *, u_int32_t, int *);
+int	db_init (DB_ENV *, char *, uint32_t, int *);
 int	dbt_rdump (DB_ENV *, DBT *);
 int	dbt_rprint (DB_ENV *, DBT *);
 int	dbt_rrecno (DB_ENV *, DBT *, int);
@@ -302,7 +302,7 @@ load(dbenv, name, argtype, clist, flags, ldg, existedp)
 	DB_HEAP_RID rid;
 	DB_TXN *ctxn, *txn;
 	db_recno_t recno, datarecno;
-	u_int32_t put_flags;
+	uint32_t put_flags;
 	int ascii_recno, checkprint, hexkeys, keyflag, keys, resize, ret, rval;
 	char *subdb;
 
@@ -669,10 +669,10 @@ int
 db_init(dbenv, home, cache, is_private)
 	DB_ENV *dbenv;
 	char *home;
-	u_int32_t cache;
+	uint32_t cache;
 	int *is_private;
 {
-	u_int32_t flags;
+	uint32_t flags;
 	int ret;
 
 	*is_private = 0;
@@ -750,17 +750,17 @@ err:	dbenv->err(dbenv, ret, "DB_ENV->open");
  * and the two places have gotten out of sync more than once.
  */
 #define	CONFIGURATION_LIST_COMPARE					\
-	NUMBER(name, value, "bt_minkey", set_bt_minkey, u_int32_t);	\
+	NUMBER(name, value, "bt_minkey", set_bt_minkey, uint32_t);	\
 	  FLAG(name, value, "chksum", DB_CHKSUM);			\
 	NUMBER(name, value, "db_lorder", set_lorder, int);		\
-	NUMBER(name, value, "db_pagesize", set_pagesize, u_int32_t);	\
+	NUMBER(name, value, "db_pagesize", set_pagesize, uint32_t);	\
 	  FLAG(name, value, "duplicates", DB_DUP);			\
 	  FLAG(name, value, "dupsort", DB_DUPSORT);			\
-	NUMBER(name, value, "extentsize", set_q_extentsize, u_int32_t);	\
-	NUMBER(name, value, "h_ffactor", set_h_ffactor, u_int32_t);	\
-	NUMBER(name, value, "h_nelem", set_h_nelem, u_int32_t);		\
-	NUMBER(name, value, "heap_regionsize", set_heap_regionsize, u_int32_t);\
-	NUMBER(name, value, "re_len", set_re_len, u_int32_t);		\
+	NUMBER(name, value, "extentsize", set_q_extentsize, uint32_t);	\
+	NUMBER(name, value, "h_ffactor", set_h_ffactor, uint32_t);	\
+	NUMBER(name, value, "h_nelem", set_h_nelem, uint32_t);		\
+	NUMBER(name, value, "heap_regionsize", set_heap_regionsize, uint32_t);\
+	NUMBER(name, value, "re_len", set_re_len, uint32_t);		\
 	STRING(name, value, "re_pad", set_re_pad);			\
 	  FLAG(name, value, "recnum", DB_RECNUM);			\
 	  FLAG(name, value, "renumber", DB_RENUMBER);			\
@@ -794,7 +794,7 @@ configure(dbenv, dbp, clp, subdbp, keysp)
 	long val;
 	int ret, savech;
 	char *name, *value;
-	u_int32_t heap_bytes, heap_gbytes;
+	uint32_t heap_bytes, heap_gbytes;
 
 	heap_bytes = heap_gbytes = 0;
 
@@ -836,13 +836,13 @@ configure(dbenv, dbp, clp, subdbp, keysp)
 			if ((ret = __db_getlong(dbenv,
 			    NULL, value, 0, LONG_MAX, &val)) != 0)
 				goto nameerr;
-			heap_bytes = (u_int32_t)val;
+			heap_bytes = (uint32_t)val;
 		}
 		if (strcmp(name, "heap_gbytes") == 0) {
 			if ((ret = __db_getlong(dbenv,
 			    NULL, value, 0, LONG_MAX, &val)) != 0)
 				goto nameerr;
-			heap_gbytes = (u_int32_t)val;
+			heap_gbytes = (uint32_t)val;
 		}
 
 		dbp->errx(dbp, DB_STR_A("5082",
@@ -883,7 +883,7 @@ rheader(dbenv, dbp, dbtypep, subdbp, checkprintp, keysp, part_keyp)
 	long val;
 	int ch, first, hdr, ret;
 	char *buf, *name, *p, *value;
-	u_int32_t heap_bytes, heap_gbytes, i, nparts;
+	uint32_t heap_bytes, heap_gbytes, i, nparts;
 
 	*dbtypep = DB_UNKNOWN;
 	*checkprintp = 0;
@@ -1055,7 +1055,7 @@ rheader(dbenv, dbp, dbtypep, subdbp, checkprintp, keysp, part_keyp)
 				badnum(dbenv);
 				goto err;
 			}
-			nparts = (u_int32_t) val;
+			nparts = (uint32_t) val;
 			if ((keys =
 			    malloc(nparts * sizeof(DBT))) == NULL) {
 				dbenv->err(dbenv, ENOMEM, NULL);
@@ -1093,13 +1093,13 @@ rheader(dbenv, dbp, dbtypep, subdbp, checkprintp, keysp, part_keyp)
 			if ((ret = __db_getlong(dbenv,
 			    NULL, value, 0, LONG_MAX, &val)) != 0)
 				goto nameerr;
-			heap_bytes = (u_int32_t)val;
+			heap_bytes = (uint32_t)val;
 		}
 		if (strcmp(name, "heap_gbytes") == 0) {
 			if ((ret = __db_getlong(dbenv,
 			    NULL, value, 0, LONG_MAX, &val)) != 0)
 				goto nameerr;
-			heap_gbytes = (u_int32_t)val;
+			heap_gbytes = (uint32_t)val;
 		}
 
 		dbp->errx(dbp, DB_STR_A("5086",
@@ -1255,7 +1255,7 @@ dbt_rprint(dbenv, dbtp)
 	DB_ENV *dbenv;
 	DBT *dbtp;
 {
-	u_int32_t len;
+	uint32_t len;
 	u_int8_t *p;
 	int c1, c2, escape, first;
 	char buf[32];
@@ -1325,7 +1325,7 @@ dbt_rdump(dbenv, dbtp)
 	DB_ENV *dbenv;
 	DBT *dbtp;
 {
-	u_int32_t len;
+	uint32_t len;
 	u_int8_t *p;
 	int c1, c2, first;
 	char buf[32];

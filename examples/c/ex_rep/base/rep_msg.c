@@ -30,7 +30,7 @@ typedef struct {
 	const char *progname;
 	const char *home;
 	socket_t fd;
-	u_int32_t eid;
+	uint32_t eid;
 	machtab_t *tab;
 } hm_loop_args;
 
@@ -53,7 +53,7 @@ hm_loop(args)
 	machtab_t *tab;
 	thread_t elect_thr, *site_thrs, *tmp, tid;
 	repsite_t self;
-	u_int32_t timeout;
+	uint32_t timeout;
 	int eid, n, nsites, nsites_allocd;
 	int already_open, r, ret, t_ret;
 	socket_t fd;
@@ -440,7 +440,7 @@ elect_thread(args)
 	DB_ENV *dbenv;
 	elect_args *eargs;
 	machtab_t *machtab;
-	u_int32_t timeout;
+	uint32_t timeout;
 	int n, ret;
 	APP_DATA *app;
 

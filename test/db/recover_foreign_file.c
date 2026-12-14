@@ -86,9 +86,9 @@ put1(DB *d, DB_TXN *t, const char *key, const char *val, int autocommit)
 	memset(&k, 0, sizeof(k));
 	memset(&v, 0, sizeof(v));
 	k.data = (void *)key;
-	k.size = (u_int32_t)strlen(key);
+	k.size = (uint32_t)strlen(key);
 	v.data = (void *)val;
-	v.size = (u_int32_t)strlen(val);
+	v.size = (uint32_t)strlen(val);
 	(void)d->put(d, t, &k, &v, autocommit ? DB_AUTO_COMMIT : 0);
 }
 
@@ -101,9 +101,9 @@ get1(DB *d, const char *key, char *out, size_t outsz)
 	memset(&k, 0, sizeof(k));
 	memset(&v, 0, sizeof(v));
 	k.data = (void *)key;
-	k.size = (u_int32_t)strlen(key);
+	k.size = (uint32_t)strlen(key);
 	v.data = out;
-	v.ulen = (u_int32_t)outsz;
+	v.ulen = (uint32_t)outsz;
 	v.flags = DB_DBT_USERMEM;
 	if ((r = d->get(d, NULL, &k, &v, 0)) == 0)
 		out[v.size < outsz ? v.size : outsz - 1] = '\0';

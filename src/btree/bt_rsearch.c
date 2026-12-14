@@ -50,13 +50,13 @@
  * __bam_rsearch --
  *	Search a btree for a record number.
  *
- * PUBLIC: int __bam_rsearch (DBC *, db_recno_t *, u_int32_t, int, int *);
+ * PUBLIC: int __bam_rsearch (DBC *, db_recno_t *, uint32_t, int, int *);
  */
 int
 __bam_rsearch(dbc, recnop, flags, stop, exactp)
 	DBC *dbc;
 	db_recno_t *recnop;
-	u_int32_t flags;
+	uint32_t flags;
 	int stop, *exactp;
 {
 	BINTERNAL *bi;
@@ -71,7 +71,7 @@ __bam_rsearch(dbc, recnop, flags, stop, exactp)
 	db_lockmode_t lock_mode;
 	db_pgno_t pg;
 	db_recno_t recno, t_recno, total;
-	u_int32_t get_mode;
+	uint32_t get_mode;
 	int ret, stack, t_ret;
 
 	if (F_ISSET(dbc, DBC_OPD))
@@ -406,7 +406,7 @@ __bam_adjust(dbc, adjust)
 			if (DBC_LOGGING(dbc)) {
 				if ((ret = __bam_cadjust_log(dbp, dbc->txn,
 				    &LSN(h), 0, PGNO(h), &LSN(h),
-				    (u_int32_t)epg->indx, adjust,
+				    (uint32_t)epg->indx, adjust,
 				    PGNO(h) == root_pgno ?
 				    CAD_UPDATEROOT : 0)) != 0)
 					return (ret);

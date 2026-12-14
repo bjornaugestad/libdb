@@ -14,7 +14,7 @@
 static inline int __db_tas_mutex_lock_int
 	    (ENV *, db_mutex_t, db_timeout_t, int);
 static inline int __db_tas_mutex_readlock_int (ENV *, db_mutex_t, int);
-static u_int32_t __db_tas_backoff_max (void);
+static uint32_t __db_tas_backoff_max (void);
 
 /*
  * Optional bounded exponential backoff between polls of a busy mutex.
@@ -36,17 +36,17 @@ static u_int32_t __db_tas_backoff_max (void);
  * (nothing is stored in the region), so processes sharing an environment
  * may differ.
  */
-static u_int32_t
+static uint32_t
 __db_tas_backoff_max()
 {
-	static u_int32_t cached = 0;
+	static uint32_t cached = 0;
 	const char *p;
 	long v;
 
 	if (cached == 0) {
 		v = (p = getenv("DB_MUTEX_BACKOFF")) == NULL ?
 		    1 : strtol(p, NULL, 10);
-		cached = v < 1 ? 1 : v > 4096 ? 4096 : (u_int32_t)v;
+		cached = v < 1 ? 1 : v > 4096 ? 4096 : (uint32_t)v;
 	}
 	return (cached);
 }
@@ -56,7 +56,7 @@ __db_tas_backoff_max()
  * double `backoff' up to `backoff_max'.
  */
 #define	TAS_BACKOFF() do {						\
-	u_int32_t __i;							\
+	uint32_t __i;							\
 	for (__i = backoff; __i > 0; --__i)				\
 		MUTEX_PAUSE						\
 	if (nspins > backoff)						\
@@ -71,13 +71,13 @@ __db_tas_backoff_max()
  * __db_tas_mutex_init --
  *	Initialize a test-and-set mutex.
  *
- * PUBLIC: int __db_tas_mutex_init (ENV *, db_mutex_t, u_int32_t);
+ * PUBLIC: int __db_tas_mutex_init (ENV *, db_mutex_t, uint32_t);
  */
 int
 __db_tas_mutex_init(env, mutex, flags)
 	ENV *env;
 	db_mutex_t mutex;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_ENV *dbenv;
 	DB_MUTEX *mutexp;
@@ -133,7 +133,7 @@ __db_tas_mutex_lock_int(env, mutex, timeout, nowait)
 	DB_MUTEXREGION *mtxregion;
 	DB_THREAD_INFO *ip;
 	db_timespec now, timespec;
-	u_int32_t backoff, backoff_max, nspins;
+	uint32_t backoff, backoff_max, nspins;
 	int ret;
 #ifdef HAVE_MUTEX_HYBRID
 	const u_long micros = 0;
@@ -380,7 +380,7 @@ __db_tas_mutex_readlock_int(env, mutex, nowait)
 	DB_MUTEXREGION *mtxregion;
 	DB_THREAD_INFO *ip;
 	int lock;
-	u_int32_t backoff, backoff_max, nspins;
+	uint32_t backoff, backoff_max, nspins;
 	int ret;
 #ifndef HAVE_MUTEX_HYBRID
 	u_long micros, max_micros;

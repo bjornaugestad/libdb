@@ -112,7 +112,7 @@ public:
 	}
 
 	explicit db_vector_base_iterator(db_container*powner,
-	    u_int32_t b_bulk_retrieval = 0, bool rmw = false, 
+	    uint32_t b_bulk_retrieval = 0, bool rmw = false, 
 	    bool directdbget = true, bool readonly = false)
 	    : base(powner, directdbget, readonly, b_bulk_retrieval, rmw),
 	    pcsr_(new TRandDbCursor(b_bulk_retrieval, rmw, directdbget))
@@ -585,8 +585,8 @@ public:
 	/// iterator is already alive. 
 	/// \param sz The new size of the bulk read buffer of this iterator.
 	/// \return Returns true if succeeded, false otherwise.
-	/// \sa db_base_iterator::set_bulk_buffer(u_int32_t sz)
-	bool set_bulk_buffer(u_int32_t sz)
+	/// \sa db_base_iterator::set_bulk_buffer(uint32_t sz)
+	bool set_bulk_buffer(uint32_t sz)
 	{
 		bool ret = this->pcsr_->set_bulk_buffer(sz);
 		if (ret)
@@ -598,7 +598,7 @@ public:
 	/// \return Return current bulk buffer size, or 0 if bulk retrieval is
 	/// not enabled.
 	/// \sa db_base_iterator::get_bulk_bufsize()
-	u_int32_t get_bulk_bufsize()
+	uint32_t get_bulk_bufsize()
 	{
 		this->bulk_retrieval_ = pcsr_->get_bulk_bufsize();
 		return this->bulk_retrieval_;
@@ -622,7 +622,7 @@ protected:
 
 	void open() const
 	{
-		u_int32_t oflags = 0, oflags2 = 0;
+		uint32_t oflags = 0, oflags2 = 0;
 		int ret;
 		DbEnv *penv = this->owner_->get_db_env_handle();
 
@@ -803,7 +803,7 @@ public:
 	}
 
 	explicit db_vector_iterator(db_container*powner,
-	    u_int32_t b_bulk_retrieval = 0, bool brmw = false,
+	    uint32_t b_bulk_retrieval = 0, bool brmw = false,
 	    bool directdbget = true, bool b_read_only = false)
 	    : db_vector_base_iterator<T>(powner, 
 	    b_bulk_retrieval, brmw, directdbget, b_read_only)
@@ -1293,7 +1293,7 @@ public:
 	    bool directdb_get = true)
 	{
 		bool b_rmw;
-		u_int32_t bulk_retrieval;
+		uint32_t bulk_retrieval;
 
 		bulk_retrieval = 0;
 		b_rmw = (rmw == ReadModifyWriteOption::read_modify_write());
@@ -1329,7 +1329,7 @@ public:
 	    (BulkRetrievalOption::no_bulk_retrieval()),
 	    bool directdb_get = true) const
 	{
-		u_int32_t b_bulk_retrieval = (bulkretrieval ==
+		uint32_t b_bulk_retrieval = (bulkretrieval ==
 		    BulkRetrievalOption::BulkRetrieval) ?
 		    bulkretrieval.bulk_buf_size() : 0;
 
@@ -1385,7 +1385,7 @@ public:
 	    BulkRetrievalOption::no_bulk_retrieval(),
 	    bool directdb_get = true)
 	{
-		u_int32_t bulk_retrieval = 0;
+		uint32_t bulk_retrieval = 0;
 
 		reverse_iterator itr(end());
 		itr.rmw_csr_ = 
@@ -2268,7 +2268,7 @@ public:
 	/// \param pos The position before which to insert. 
 	iterator insert (iterator pos, const T& x)
 	{
-		u_int32_t flag;
+		uint32_t flag;
 		bool isempty;
 
 		make_insert_args(pos, flag, isempty);
@@ -2285,7 +2285,7 @@ public:
 	/// \param n The number of elements to insert.
 	void insert (iterator pos, size_type n, const T& x)
 	{
-		u_int32_t flag;
+		uint32_t flag;
 		size_t i;
 		bool isempty;
 
@@ -2334,7 +2334,7 @@ public:
 	template <class InputIterator>
 	void insert (iterator pos, InputIterator first, InputIterator last)
 	{
-		u_int32_t flag;
+		uint32_t flag;
 		InputIterator itr;
 		bool isempty;
 
@@ -2382,7 +2382,7 @@ public:
 	/// \param pos The position before which to insert. 
 	void insert (iterator pos, const_iterator first, const_iterator last)
 	{
-		u_int32_t flag;
+		uint32_t flag;
 		iterator itr;
 		bool isempty;
 
@@ -2518,7 +2518,7 @@ public:
 	void clear(bool b_truncate = true)
 	{
 		int ret;
-		u_int32_t flag;
+		uint32_t flag;
 		DbEnv *penv = this->get_db_handle()->get_env();
 
 		if (b_truncate) {
@@ -2844,7 +2844,7 @@ private:
 	}
 
 	// This function generate appropriate flags for cursor insert calls.
-	void make_insert_args(iterator& pos, u_int32_t& flag, bool &isempty)
+	void make_insert_args(iterator& pos, uint32_t& flag, bool &isempty)
 	{
 		isempty = false;					
 		if (pos.itr_status_ == INVALID_ITERATOR_POSITION) {	
@@ -2864,7 +2864,7 @@ private:
 	//
 	void open_itr(const const_iterator&itr, bool readonly = false) const
 	{
-		u_int32_t oflags = 0;
+		uint32_t oflags = 0;
 		int ret;
 		DbEnv *penv = this->get_db_handle()->get_env();
 
@@ -2888,7 +2888,7 @@ private:
 
 	void open_itr(const reverse_iterator &itr, bool readonly = false) const
 	{
-		u_int32_t oflags = 0;
+		uint32_t oflags = 0;
 		int ret;
 		DbEnv *penv = this->get_db_handle()->get_env();
 
@@ -2922,7 +2922,7 @@ private:
 	// to be suitable for this type of containers.
 	virtual const char* verify_config(Db*db, DbEnv*env) const
 	{
-		u_int32_t oflags, sflags, oflags2;
+		uint32_t oflags, sflags, oflags2;
 		const char *errmsg = NULL;
 		int ret;
 		DBTYPE dbtype;

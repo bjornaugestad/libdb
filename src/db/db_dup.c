@@ -19,13 +19,13 @@
  * __db_ditem_nolog --
  *	Remove an item from a page without affecting its recoverability.
  *
- * PUBLIC:  int __db_ditem_nolog (DBC *, PAGE *, u_int32_t, u_int32_t);
+ * PUBLIC:  int __db_ditem_nolog (DBC *, PAGE *, uint32_t, uint32_t);
  */
 int
 __db_ditem_nolog(dbc, pagep, indx, nbytes)
 	DBC *dbc;
 	PAGE *pagep;
-	u_int32_t indx, nbytes;
+	uint32_t indx, nbytes;
 {
 	DB *dbp;
 	db_indx_t cnt, *inp, offset;
@@ -74,13 +74,13 @@ __db_ditem_nolog(dbc, pagep, indx, nbytes)
  * __db_ditem --
  *	Remove an item from a page, logging it if enabled.
  *
- * PUBLIC:  int __db_ditem (DBC *, PAGE *, u_int32_t, u_int32_t);
+ * PUBLIC:  int __db_ditem (DBC *, PAGE *, uint32_t, uint32_t);
  */
 int
 __db_ditem(dbc, pagep, indx, nbytes)
 	DBC *dbc;
 	PAGE *pagep;
-	u_int32_t indx, nbytes;
+	uint32_t indx, nbytes;
 {
 	DB *dbp;
 	DBT ldbt;
@@ -93,7 +93,7 @@ __db_ditem(dbc, pagep, indx, nbytes)
 		ldbt.size = nbytes;
 		if ((ret = __db_addrem_log(dbp, dbc->txn, &LSN(pagep), 0,
 		    OP_SET(DB_REM_DUP, pagep), PGNO(pagep),
-		    (u_int32_t)indx, nbytes, &ldbt, NULL, &LSN(pagep))) != 0)
+		    (uint32_t)indx, nbytes, &ldbt, NULL, &LSN(pagep))) != 0)
 			return (ret);
 	} else
 		LSN_NOT_LOGGED(LSN(pagep));
@@ -106,14 +106,14 @@ __db_ditem(dbc, pagep, indx, nbytes)
  *	Put an item on a page without logging.
  *
  * PUBLIC: int __db_pitem_nolog
- * PUBLIC:     (DBC *, PAGE *, u_int32_t, u_int32_t, DBT *, DBT *);
+ * PUBLIC:     (DBC *, PAGE *, uint32_t, uint32_t, DBT *, DBT *);
  */
 int
 __db_pitem_nolog(dbc, pagep, indx, nbytes, hdr, data)
 	DBC *dbc;
 	PAGE *pagep;
-	u_int32_t indx;
-	u_int32_t nbytes;
+	uint32_t indx;
+	uint32_t nbytes;
 	DBT *hdr, *data;
 {
 	BKEYDATA bk;
@@ -162,14 +162,14 @@ __db_pitem_nolog(dbc, pagep, indx, nbytes, hdr, data)
  *	Put an item on a page.
  *
  * PUBLIC: int __db_pitem
- * PUBLIC:     (DBC *, PAGE *, u_int32_t, u_int32_t, DBT *, DBT *);
+ * PUBLIC:     (DBC *, PAGE *, uint32_t, uint32_t, DBT *, DBT *);
  */
 int
 __db_pitem(dbc, pagep, indx, nbytes, hdr, data)
 	DBC *dbc;
 	PAGE *pagep;
-	u_int32_t indx;
-	u_int32_t nbytes;
+	uint32_t indx;
+	uint32_t nbytes;
 	DBT *hdr, *data;
 {
 	DB *dbp;
@@ -204,7 +204,7 @@ __db_pitem(dbc, pagep, indx, nbytes, hdr, data)
 			mpf->fe_nlws++; /* Note that logging was skipped. */
 		} else if ((ret = __db_addrem_log(dbp, dbc->txn, &LSN(pagep),
 		    0, OP_SET(DB_ADD_DUP, pagep), PGNO(pagep),
-		    (u_int32_t)indx, nbytes, hdr, data, &LSN(pagep)))) {
+		    (uint32_t)indx, nbytes, hdr, data, &LSN(pagep)))) {
 			return (ret);
 		}
 	} else

@@ -64,7 +64,7 @@ static void btreeSeqError(
     sqlite3_context *context, int code, const char *msg, ...);
 static int btreeSeqExists(sqlite3_context *context, Btree *p, const char *name);
 static int btreeSeqGetCookie(
-    sqlite3_context *context, Btree *p, SEQ_COOKIE *cookie, u_int32_t flags);
+    sqlite3_context *context, Btree *p, SEQ_COOKIE *cookie, uint32_t flags);
 static int btreeSeqGetHandle(sqlite3_context *context, Btree *p,
     int mode, SEQ_COOKIE *cookie);
 static void btreeSeqGetVal(
@@ -72,7 +72,7 @@ static void btreeSeqGetVal(
 static int btreeSeqOpen(
     sqlite3_context *context, Btree *p, SEQ_COOKIE *cookie);
 static int btreeSeqPutCookie(
-    sqlite3_context *context, Btree *p, SEQ_COOKIE *cookie, u_int32_t flags);
+    sqlite3_context *context, Btree *p, SEQ_COOKIE *cookie, uint32_t flags);
 static int btreeSeqRemoveHandle(
     sqlite3_context *context, Btree *p, CACHED_DB *cache_entry);
 static int btreeSeqStartTransaction(
@@ -671,7 +671,7 @@ static int btreeSeqOpen(
 	DB_SEQUENCE *seq;
 	char seq_key[BT_MAX_SEQ_NAME];
 	int ret, seq_len;
-	u_int32_t flags;
+	uint32_t flags;
 
 	pBt = p->pBt;
 
@@ -714,7 +714,7 @@ static int btreeSeqCreate(
 	DB_SEQUENCE *seq;
 	char seq_key[BT_MAX_SEQ_NAME];
 	int ret, seq_len;
-	u_int32_t flags;
+	uint32_t flags;
 
 	pBt = p->pBt;
 
@@ -779,7 +779,7 @@ static int btreeSeqExists(sqlite3_context *context, Btree *p, const char *name)
 	memset(&data, 0, sizeof(data));
 
 	key.data = (void *)name;
-	key.size = key.ulen = (u_int32_t)strlen(name);
+	key.size = key.ulen = (uint32_t)strlen(name);
 	key.flags = DB_DBT_USERMEM;
 	data.flags = DB_DBT_PARTIAL | DB_DBT_USERMEM;
 
@@ -790,7 +790,7 @@ static int btreeSeqExists(sqlite3_context *context, Btree *p, const char *name)
 
 /* Retrieve the cookie value from the metadata table. */
 static int btreeSeqGetCookie(
-    sqlite3_context *context, Btree *p, SEQ_COOKIE *cookie, u_int32_t flags) {
+    sqlite3_context *context, Btree *p, SEQ_COOKIE *cookie, uint32_t flags) {
 	BtShared *pBt;
 	DBT cookie_key, cookie_data;
 	int rc, ret;
@@ -828,7 +828,7 @@ static int btreeSeqGetCookie(
 
 /* Create or update the cookie entry in the metadata db. */
 static int btreeSeqPutCookie(
-    sqlite3_context *context, Btree *p, SEQ_COOKIE *cookie, u_int32_t flags) {
+    sqlite3_context *context, Btree *p, SEQ_COOKIE *cookie, uint32_t flags) {
 	BtShared *pBt;
 	DBT cookie_key, cookie_data;
 	int rc, ret;

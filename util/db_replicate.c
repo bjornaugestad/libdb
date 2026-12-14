@@ -33,7 +33,7 @@ main(argc, argv)
 
 static int	usage (void);
 static int	version_check (void);
-static void	event_callback (DB_ENV *, u_int32_t, void *);
+static void	event_callback (DB_ENV *, uint32_t, void *);
 static int	db_replicate_logmsg (DB_ENV *, const char *);
 static void	prog_close (DB_ENV *, int);
 
@@ -60,7 +60,7 @@ main(argc, argv)
 	time_t now;
 	long argval;
 	db_timeout_t max_req;
-	u_int32_t flags, repmgr_th, seconds, start_state;
+	uint32_t flags, repmgr_th, seconds, start_state;
 	int ch, count, done, exitval, ret, verbose;
 	char *home, *passwd, *prog, time_buf[CTIME_BUFLEN];
 
@@ -143,13 +143,13 @@ main(argc, argv)
 			if (__db_getlong(NULL, progname,
 			    optarg, 1, (long)MAX_UINT32_T, &argval))
 				return (EXIT_FAILURE);
-			repmgr_th = (u_int32_t)argval;
+			repmgr_th = (uint32_t)argval;
 			break;
 		case 't':
 			if (__db_getlong(NULL, progname,
 			    optarg, 1, (long)MAX_UINT32_T, &argval))
 				return (EXIT_FAILURE);
-			seconds = (u_int32_t)argval;
+			seconds = (uint32_t)argval;
 			break;
 		case 'V':
 			printf("%s\n", db_version(NULL, NULL, NULL));
@@ -304,7 +304,7 @@ prog_close(dbenv, exitval)
 static void
 event_callback(dbenv, which, info)
 	DB_ENV *dbenv;
-	u_int32_t which;
+	uint32_t which;
 	void *info;
 {
 	COMPQUIET(info, NULL);

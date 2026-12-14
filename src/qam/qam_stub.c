@@ -37,7 +37,7 @@ __db_no_queue_am(env)
 int
 __db_prqueue(dbp, flags)
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 	return (__db_no_queue_am(dbp->env));
@@ -93,7 +93,7 @@ __qamc_init(dbc)
 int
 __qam_db_close(dbp, flags)
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(dbp, NULL);
 	COMPQUIET(flags, 0);
@@ -193,7 +193,7 @@ __qam_open(dbp, ip, txn, name, base_pgno, mode, flags)
 	const char *name;
 	db_pgno_t base_pgno;
 	int mode;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(ip, NULL);
 	COMPQUIET(txn, NULL);
@@ -225,7 +225,7 @@ __qam_salvage(dbp, vdp, pgno, h, handle, callback, flags)
 	PAGE *h;
 	void *handle;
 	int (*callback) (void *, const void *);
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(vdp, NULL);
 	COMPQUIET(pgno, 0);
@@ -249,7 +249,7 @@ int
 __qam_stat(dbc, spp, flags)
 	DBC *dbc;
 	void *spp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(spp, NULL);
 	COMPQUIET(flags, 0);
@@ -259,7 +259,7 @@ __qam_stat(dbc, spp, flags)
 int
 __qam_stat_print(dbc, flags)
 	DBC *dbc;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 	return (__db_no_queue_am(dbc->env));
@@ -275,7 +275,7 @@ __qam_sync(dbp)
 int
 __qam_truncate(dbc, countp)
 	DBC *dbc;
-	u_int32_t *countp;
+	uint32_t *countp;
 {
 	COMPQUIET(countp, NULL);
 	return (__db_no_queue_am(dbc->env));
@@ -287,7 +287,7 @@ __qam_vrfy_data(dbp, vdp, h, pgno, flags)
 	VRFY_DBINFO *vdp;
 	QPAGE *h;
 	db_pgno_t pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(vdp, NULL);
 	COMPQUIET(h, NULL);
@@ -302,7 +302,7 @@ __qam_vrfy_meta(dbp, vdp, meta, pgno, flags)
 	VRFY_DBINFO *vdp;
 	QMETA *meta;
 	db_pgno_t pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(vdp, NULL);
 	COMPQUIET(meta, NULL);
@@ -315,7 +315,7 @@ int
 __qam_vrfy_structure(dbp, vdp, flags)
 	DB *dbp;
 	VRFY_DBINFO *vdp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(vdp, NULL);
 	COMPQUIET(flags, 0);
@@ -328,7 +328,7 @@ __qam_vrfy_walkqueue(dbp, vdp, handle, callback, flags)
 	VRFY_DBINFO *vdp;
 	void *handle;
 	int (*callback) (void *, const void *);
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(vdp, NULL);
 	COMPQUIET(handle, NULL);

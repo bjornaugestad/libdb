@@ -60,14 +60,14 @@ __os_exists(env, path, isdirp)
  *	to replace.
  *
  * PUBLIC: int __os_ioinfo __P((ENV *, const char *,
- * PUBLIC:    DB_FH *, u_int32_t *, u_int32_t *, u_int32_t *));
+ * PUBLIC:    DB_FH *, uint32_t *, uint32_t *, uint32_t *));
  */
 int
 __os_ioinfo(env, path, fhp, mbytesp, bytesp, iosizep)
 	ENV *env;
 	const char *path;
 	DB_FH *fhp;
-	u_int32_t *mbytesp, *bytesp, *iosizep;
+	uint32_t *mbytesp, *bytesp, *iosizep;
 {
 	struct stat sb;
 	int ret;
@@ -86,9 +86,9 @@ __os_ioinfo(env, path, fhp, mbytesp, bytesp, iosizep)
 
 	/* Return the size of the file. */
 	if (mbytesp != NULL)
-		*mbytesp = (u_int32_t)(sb.st_size / MEGABYTE);
+		*mbytesp = (uint32_t)(sb.st_size / MEGABYTE);
 	if (bytesp != NULL)
-		*bytesp = (u_int32_t)(sb.st_size % MEGABYTE);
+		*bytesp = (uint32_t)(sb.st_size % MEGABYTE);
 
 	/*
 	 * Return the underlying filesystem I/O size, if available.

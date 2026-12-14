@@ -51,7 +51,7 @@ __os_getaddrinfo(env, nodename, port, servname, hints, res)
 	ADDRINFO *answer;
 	struct hostent *hostaddr;
 	struct sockaddr_in sin;
-	u_int32_t tmpaddr;
+	uint32_t tmpaddr;
 	int ret;
 
 	COMPQUIET(hints, NULL);

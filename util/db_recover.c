@@ -33,7 +33,7 @@ main(argc, argv)
 	extern int optind;
 	DB_ENV	*dbenv;
 	time_t timestamp;
-	u_int32_t flags;
+	uint32_t flags;
 	int ch, exitval, fatal_recover, ret, retain_env, set_feedback, verbose;
 	char *home, *passwd;
 

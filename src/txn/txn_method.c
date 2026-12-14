@@ -46,12 +46,12 @@ __txn_env_destroy(dbenv)
 }
 
 /*
- * PUBLIC: int __txn_get_tx_max (DB_ENV *, u_int32_t *);
+ * PUBLIC: int __txn_get_tx_max (DB_ENV *, uint32_t *);
  */
 int
 __txn_get_tx_max(dbenv, tx_maxp)
 	DB_ENV *dbenv;
-	u_int32_t *tx_maxp;
+	uint32_t *tx_maxp;
 {
 	ENV *env;
 
@@ -73,12 +73,12 @@ __txn_get_tx_max(dbenv, tx_maxp)
  * __txn_set_tx_max --
  *	DB_ENV->set_tx_max.
  *
- * PUBLIC: int __txn_set_tx_max (DB_ENV *, u_int32_t);
+ * PUBLIC: int __txn_set_tx_max (DB_ENV *, uint32_t);
  */
 int
 __txn_set_tx_max(dbenv, tx_max)
 	DB_ENV *dbenv;
-	u_int32_t tx_max;
+	uint32_t tx_max;
 {
 	ENV *env;
 

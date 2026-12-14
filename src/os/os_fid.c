@@ -25,7 +25,7 @@ __os_fileid(env, fname, unique_okay, fidp)
 {
 	pid_t pid;
 	size_t i;
-	u_int32_t tmp;
+	uint32_t tmp;
 	u_int8_t *p;
 
 #ifdef HAVE_STAT
@@ -77,12 +77,12 @@ __os_fileid(env, fname, unique_okay, fidp)
 	 * reproducible for a given file, such as the timestamp or serial
 	 * number.
 	 */
-	tmp = (u_int32_t)sb.st_ino;
-	for (p = (u_int8_t *)&tmp, i = sizeof(u_int32_t); i > 0; --i)
+	tmp = (uint32_t)sb.st_ino;
+	for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
 		*fidp++ = *p++;
 
-	tmp = (u_int32_t)sb.st_dev;
-	for (p = (u_int8_t *)&tmp, i = sizeof(u_int32_t); i > 0; --i)
+	tmp = (uint32_t)sb.st_dev;
+	for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
 		*fidp++ = *p++;
 #else
 	 /*
@@ -98,7 +98,7 @@ __os_fileid(env, fname, unique_okay, fidp)
 	if (unique_okay) {
 		/* Add in 32-bits of (hopefully) unique number. */
 		__os_unique_id(env, &tmp);
-		for (p = (u_int8_t *)&tmp, i = sizeof(u_int32_t); i > 0; --i)
+		for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
 			*fidp++ = *p++;
 
 		/*
@@ -122,12 +122,12 @@ __os_fileid(env, fname, unique_okay, fidp)
 		 */
 		if (DB_GLOBAL(fid_serial) == 0) {
 			__os_id(env->dbenv, &pid, NULL);
-			DB_GLOBAL(fid_serial) = (u_int32_t)pid;
+			DB_GLOBAL(fid_serial) = (uint32_t)pid;
 		} else
 			DB_GLOBAL(fid_serial) += 100000;
 
 		for (p = (u_int8_t *)
-		    &DB_GLOBAL(fid_serial), i = sizeof(u_int32_t); i > 0; --i)
+		    &DB_GLOBAL(fid_serial), i = sizeof(uint32_t); i > 0; --i)
 			*fidp++ = *p++;
 	}
 

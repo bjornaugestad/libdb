@@ -171,7 +171,7 @@ tcl_Mp(interp, objc, objv, dbenv, envip)
 	DBTCL_INFO *ip;
 	DB_MPOOLFILE *mpf;
 	Tcl_Obj *res;
-	u_int32_t flag;
+	uint32_t flag;
 	int i, pgsize, mode, optindex, result, ret;
 	char *file, newname[MSG_SIZE];
 
@@ -319,7 +319,7 @@ tcl_MpStat(interp, objc, objv, dbenv)
 	int ret;
 	Tcl_Obj *res;
 	Tcl_Obj *res1;
-	u_int32_t flag;
+	uint32_t flag;
 
 	flag = 0;
 	result = TCL_OK;
@@ -468,7 +468,7 @@ tcl_MpStatPrint(interp, objc, objv, dbenv)
 		MPSTATPRTCLEAR,
 		MPSTATPRTHASH
 	};
-	u_int32_t flag;
+	uint32_t flag;
 	int i, optindex, result, ret;
 
 	result = TCL_OK;
@@ -545,7 +545,7 @@ mp_Cmd(clientData, interp, objc, objv)
 	DBTCL_INFO *mpip;
 	Tcl_Obj *res;
 	char *obj_name;
-	u_int32_t value;
+	uint32_t value;
 	int32_t intval;
 	u_int8_t fileid[DB_FILE_ID_LEN];
 	DBT cookie;
@@ -693,7 +693,7 @@ tcl_MpGet(interp, objc, objv, mp, mpip)
 	Tcl_Obj *res;
 	DB_TXN *txn;
 	db_pgno_t pgno;
-	u_int32_t flag;
+	uint32_t flag;
 	int i, ipgno, optindex, result, ret;
 	char *arg, msg[MSG_SIZE], newname[MSG_SIZE];
 	void *page;
@@ -902,7 +902,7 @@ tcl_Pg(interp, objc, objv, page, mp, pgip)
 	enum pgopt {
 		PGDISCARD
 	};
-	u_int32_t flag;
+	uint32_t flag;
 	int i, optindex, result, ret;
 
 	result = TCL_OK;

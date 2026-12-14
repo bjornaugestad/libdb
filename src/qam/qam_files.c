@@ -25,7 +25,7 @@
  * Calculate which extent the page is in, open and create if necessary.
  *
  * PUBLIC: int __qam_fprobe __P((DBC *, db_pgno_t,
- * PUBLIC:     void *, qam_probe_mode, DB_CACHE_PRIORITY, u_int32_t));
+ * PUBLIC:     void *, qam_probe_mode, DB_CACHE_PRIORITY, uint32_t));
  */
 int
 __qam_fprobe(dbc, pgno, addrp, mode, priority, flags)
@@ -34,7 +34,7 @@ __qam_fprobe(dbc, pgno, addrp, mode, priority, flags)
 	void *addrp;
 	qam_probe_mode mode;
 	DB_CACHE_PRIORITY priority;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_MPOOLFILE *mpf;
@@ -42,7 +42,7 @@ __qam_fprobe(dbc, pgno, addrp, mode, priority, flags)
 	MPFARRAY *array;
 	QUEUE *qp;
 	u_int8_t fid[DB_FILE_ID_LEN];
-	u_int32_t i, extid, maxext, numext, lflags, offset, oldext, openflags;
+	uint32_t i, extid, maxext, numext, lflags, offset, oldext, openflags;
 	char buf[DB_MAXPATHLEN];
 	int ftype, less, ret, t_ret;
 
@@ -156,7 +156,7 @@ retry:
 			 * If it has then allocate the second array.
 			 * Otherwise just expand the one we are using.
 			 */
-			maxext = (u_int32_t) UINT32_MAX
+			maxext = (uint32_t) UINT32_MAX
 			    / (qp->page_ext * qp->rec_page);
 			if (offset >= maxext/2) {
 				array = &qp->array2;
@@ -487,7 +487,7 @@ __qam_fclose(dbp, pgnoaddr)
 	ENV *env;
 	MPFARRAY *array;
 	QUEUE *qp;
-	u_int32_t extid, offset;
+	uint32_t extid, offset;
 	int ret;
 
 	ret = 0;
@@ -536,7 +536,7 @@ __qam_fremove(dbp, pgnoaddr)
 	ENV *env;
 	MPFARRAY *array;
 	QUEUE *qp;
-	u_int32_t extid, offset;
+	uint32_t extid, offset;
 	int ret;
 
 	qp = (QUEUE *)dbp->q_internal;
@@ -806,13 +806,13 @@ done:
  * overwrites the dev/inode fields, placing a 0 in the inode field, and
  * the extent number in the dev field.
  *
- * PUBLIC: void __qam_exid (DB *, u_int8_t *, u_int32_t);
+ * PUBLIC: void __qam_exid (DB *, u_int8_t *, uint32_t);
  */
 void
 __qam_exid(dbp, fidp, exnum)
 	DB *dbp;
 	u_int8_t *fidp;
-	u_int32_t exnum;
+	uint32_t exnum;
 {
 	int i;
 	u_int8_t *p;
@@ -821,11 +821,11 @@ __qam_exid(dbp, fidp, exnum)
 	memcpy(fidp, dbp->fileid, DB_FILE_ID_LEN);
 
 	/* The first four bytes are the inode or the FileIndexLow; 0 it. */
-	for (i = sizeof(u_int32_t); i > 0; --i)
+	for (i = sizeof(uint32_t); i > 0; --i)
 		*fidp++ = 0;
 
 	/* The next four bytes are the dev/FileIndexHigh; insert the exnum . */
-	for (p = (u_int8_t *)&exnum, i = sizeof(u_int32_t); i > 0; --i)
+	for (p = (u_int8_t *)&exnum, i = sizeof(uint32_t); i > 0; --i)
 		*fidp++ = *p++;
 }
 
@@ -850,7 +850,7 @@ __qam_nameop(dbp, txn, newname, op)
 	QUEUE *qp;
 	size_t exlen, fulllen, len;
 	u_int8_t fid[DB_FILE_ID_LEN];
-	u_int32_t exid;
+	uint32_t exid;
 	int cnt, i, ret, t_ret;
 	char buf[DB_MAXPATHLEN], nbuf[DB_MAXPATHLEN], sepsave;
 	char *endname, *endpath, *exname, *fullname, **names;
@@ -953,7 +953,7 @@ __qam_nameop(dbp, txn, newname, op)
 		 * We have a queue extent file.  We need to generate its
 		 * name and its fileid.
 		 */
-		exid = (u_int32_t)strtoul(names[i] + len, NULL, 10);
+		exid = (uint32_t)strtoul(names[i] + len, NULL, 10);
 		__qam_exid(dbp, fid, exid);
 
 		switch (op) {
@@ -1035,14 +1035,14 @@ __qam_lsn_reset(dbp, ip)
  * __qam_backup_extents--
  *	Routine to safely copy the active queue extents of a database.
  * PUBLIC: int __qam_backup_extents __P((DB *,
- * PUBLIC:       DB_THREAD_INFO *, const char *, u_int32_t));
+ * PUBLIC:       DB_THREAD_INFO *, const char *, uint32_t));
  */
 int
 __qam_backup_extents(dbp, ip, target, flags)
 	DB *dbp;
 	DB_THREAD_INFO *ip;
 	const char *target;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_FH *filep;
 	QUEUE *qp;

@@ -230,7 +230,7 @@ apprec_dispatch(dbenv, dbt, lsn, op)
 	DB_LSN *lsn;
 	db_recops op;
 {
-	u_int32_t rectype;
+	uint32_t rectype;
 
 	/* Pull the record type out of the log record. */
 	LOGCOPY_32(dbenv->env, &rectype, dbt->data);

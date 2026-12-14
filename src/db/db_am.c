@@ -19,7 +19,7 @@
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
 
-static int __db_secondary_get (DB *, DB_TXN *, DBT *, DBT *, u_int32_t);
+static int __db_secondary_get (DB *, DB_TXN *, DBT *, DBT *, uint32_t);
 static int __dbc_set_priority (DBC *, DB_CACHE_PRIORITY);
 static int __dbc_get_priority (DBC *, DB_CACHE_PRIORITY* );
 
@@ -57,9 +57,9 @@ __db_fname_cache()
  *	Derived from the thread id (not the process id, and not the optional
  *	DB_THREAD_INFO block) -- see DB_CURSOR_PART_PICK in db_am.h for why.
  *
- * PUBLIC: u_int32_t __db_cursor_part (DB *);
+ * PUBLIC: uint32_t __db_cursor_part (DB *);
  */
-u_int32_t
+uint32_t
 __db_cursor_part(dbp)
 	DB *dbp;
 {
@@ -96,7 +96,7 @@ int
 __db_cq_active_any(dbp)
 	DB *dbp;
 {
-	u_int32_t i;
+	uint32_t i;
 
 	for (i = 0; i < DB_CURSOR_NPART; i++)
 		if (TAILQ_FIRST(&dbp->cq_parts[i].active_queue) != NULL)
@@ -128,7 +128,7 @@ __db_cursor_int(dbp, ip, txn, dbtype, root, flags, locker, dbcp)
 	ENV *env;
 	struct __cq_part *cqp;
 	db_threadid_t tid;
-	u_int32_t part;
+	uint32_t part;
 	int allocated, envlid, ret;
 	pid_t pid;
 
@@ -244,8 +244,8 @@ __db_cursor_int(dbp, ip, txn, dbtype, root, flags, locker, dbcp)
 					 * single thread creates.
 					 */
 					DB_ASSERT(env, sizeof(db_pgno_t) ==
-					    sizeof(u_int32_t));
-					dbc->lock_dbt.size = sizeof(u_int32_t);
+					    sizeof(uint32_t));
+					dbc->lock_dbt.size = sizeof(uint32_t);
 					dbc->lock_dbt.data = &dbc->lock.pgno;
 					dbc->lock.pgno = 0;
 				} else {
@@ -516,7 +516,7 @@ err:	if (allocated)
  *	Store a key/data pair.
  *
  * PUBLIC: int __db_put __P((DB *,
- * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DBT *, DBT *, u_int32_t));
+ * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DBT *, DBT *, uint32_t));
  */
 int
 __db_put(dbp, ip, txn, key, data, flags)
@@ -524,7 +524,7 @@ __db_put(dbp, ip, txn, key, data, flags)
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_HEAP_RID rid;
 	DBC *dbc;
@@ -532,7 +532,7 @@ __db_put(dbp, ip, txn, key, data, flags)
 	ENV *env;
 	void *bulk_kptr, *bulk_ptr;
 	db_recno_t recno;
-	u_int32_t cursor_flags;
+	uint32_t cursor_flags;
 	int ret, t_ret;
 
 	env = dbp->env;
@@ -686,7 +686,7 @@ err:	/* Close the cursor. */
  *	Delete the items referenced by a key.
  *
  * PUBLIC: int __db_del __P((DB *,
- * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DBT *, u_int32_t));
+ * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DBT *, uint32_t));
  */
 int
 __db_del(dbp, ip, txn, key, flags)
@@ -694,14 +694,14 @@ __db_del(dbp, ip, txn, key, flags)
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
 	DBT *key;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_HEAP_RID rid;
 	DBC *dbc;
 	DBT data, tkey;
 	void *bulk_ptr;
 	db_recno_t recno;
-	u_int32_t cursor_flags, f_init, f_next;
+	uint32_t cursor_flags, f_init, f_next;
 	int ret, t_ret;
 
 	COMPQUIET(bulk_ptr, NULL);
@@ -922,7 +922,7 @@ __db_sync(dbp)
  *	Associate another database as a secondary index to this one.
  *
  * PUBLIC: int __db_associate __P((DB *, DB_THREAD_INFO *, DB_TXN *, DB *,
- * PUBLIC:     int (*)(DB *, const DBT *, const DBT *, DBT *), u_int32_t));
+ * PUBLIC:     int (*)(DB *, const DBT *, const DBT *, DBT *), uint32_t));
  */
 int
 __db_associate(dbp, ip, txn, sdbp, callback, flags)
@@ -930,13 +930,13 @@ __db_associate(dbp, ip, txn, sdbp, callback, flags)
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
 	int (*callback) (DB *, const DBT *, const DBT *, DBT *);
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *pdbc, *sdbc;
 	DBT key, data, skey, *tskeyp;
 	ENV *env;
 	int build, ret, t_ret;
-	u_int32_t nskey;
+	uint32_t nskey;
 
 	env = dbp->env;
 	pdbc = sdbc = NULL;
@@ -1097,7 +1097,7 @@ __db_secondary_get(sdbp, txn, skey, data, flags)
 	DB *sdbp;
 	DB_TXN *txn;
 	DBT *skey, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_ASSERT(sdbp->env, F_ISSET(sdbp, DB_AM_SECONDARY));
 	return (__db_pget_pp(sdbp, txn, skey, NULL, data, flags));
@@ -1109,12 +1109,12 @@ __db_secondary_get(sdbp, txn, skey, data, flags)
  *	manage refcounting and make sure we don't close them underneath
  *	a primary that is updating.
  *
- * PUBLIC: int __db_secondary_close (DB *, u_int32_t);
+ * PUBLIC: int __db_secondary_close (DB *, uint32_t);
  */
 int
 __db_secondary_close(sdbp, flags)
 	DB *sdbp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *primary;
 	ENV *env;
@@ -1166,13 +1166,13 @@ done:	return (doclose ? __db_close(sdbp, NULL, flags) : 0);
  *
  * PUBLIC: int __db_associate_foreign __P((DB *, DB *,
  * PUBLIC:     int (*)(DB *, const DBT *, DBT *, const DBT *, int *),
- * PUBLIC:     u_int32_t));
+ * PUBLIC:     uint32_t));
  */
 int
 __db_associate_foreign(fdbp, pdbp, callback, flags)
 	DB *fdbp, *pdbp;
 	int (*callback)(DB *, const DBT *, DBT *, const DBT *, int *);
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_FOREIGN_INFO *f_info;
 	ENV *env;

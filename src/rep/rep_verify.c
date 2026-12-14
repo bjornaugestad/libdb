@@ -13,7 +13,7 @@
 #include "dbinc/db_am.h"
 #include "dbinc/txn.h"
 
-static int __rep_internal_init (ENV *, u_int32_t);
+static int __rep_internal_init (ENV *, uint32_t);
 
 /*
  * __rep_verify --
@@ -38,7 +38,7 @@ __rep_verify(env, rp, rec, eid, savetime)
 	LOG *lp;
 	REP *rep;
 	__txn_ckp_args *ckp_args;
-	u_int32_t logflag, rectype;
+	uint32_t logflag, rectype;
 	int master, match, ret, t_ret;
 
 	ret = 0;
@@ -202,7 +202,7 @@ out:	if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
 static int
 __rep_internal_init(env, abbrev)
 	ENV *env;
-	u_int32_t abbrev;
+	uint32_t abbrev;
 {
 	REP *rep;
 	int master, ret;
@@ -395,7 +395,7 @@ __rep_verify_req(env, rp, eid)
 	DB_LOGC *logc;
 	DB_REP *db_rep;
 	REP *rep;
-	u_int32_t type;
+	uint32_t type;
 	int old, ret;
 
 	ret = 0;
@@ -453,7 +453,7 @@ __rep_dorecovery(env, lsnp, trunclsnp)
 	DB_THREAD_INFO *ip;
 	REP *rep;
 	int ret, rollback, skip_rec, t_ret, update;
-	u_int32_t rectype, opcode;
+	uint32_t rectype, opcode;
 	__txn_regop_args *txnrec;
 	__txn_regop_42_args *txn42rec;
 
@@ -602,7 +602,7 @@ __rep_verify_match(env, reclsnp, savetime)
 	REGINFO *infop;
 	REP *rep;
 	int done, event, master, ret;
-	u_int32_t unused;
+	uint32_t unused;
 
 	dblp = env->lg_handle;
 	db_rep = env->rep_handle;

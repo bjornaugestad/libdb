@@ -49,14 +49,14 @@ __memp_put_counter_eager()
  *	DB_MPOOLFILE->put pre/post processing.
  *
  * PUBLIC: int __memp_fput_pp
- * PUBLIC:     (DB_MPOOLFILE *, void *, DB_CACHE_PRIORITY, u_int32_t);
+ * PUBLIC:     (DB_MPOOLFILE *, void *, DB_CACHE_PRIORITY, uint32_t);
  */
 int
 __memp_fput_pp(dbmfp, pgaddr, priority, flags)
 	DB_MPOOLFILE *dbmfp;
 	void *pgaddr;
 	DB_CACHE_PRIORITY priority;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -106,7 +106,7 @@ __memp_fput(dbmfp, ip, pgaddr, priority)
 	roff_t b_ref;
 	int region;
 	int ret;
-	u_int32_t warmth;
+	uint32_t warmth;
 	char buf[DB_THREADID_STRLEN];
 
 	env = dbmfp->env;
@@ -285,7 +285,7 @@ unpin:
 		if (bhp->priority < MPOOL_CLOCK_MAX)
 			bhp->priority = MPOOL_CLOCK_MAX;
 	} else {
-		u_int32_t cap;
+		uint32_t cap;
 
 		cap = (priority == DB_PRIORITY_LOW ||
 		    mfp->priority == MPOOL_PRI_LOW) ?

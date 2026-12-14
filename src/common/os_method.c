@@ -102,12 +102,12 @@ db_env_set_func_ftruncate(func_ftruncate)
 
 /*
  * EXTERN: int db_env_set_func_ioinfo (int (*(const char *,
- * EXTERN:     int, u_int32_t *, u_int32_t *, u_int32_t *)));
+ * EXTERN:     int, uint32_t *, uint32_t *, uint32_t *)));
  */
 int
 db_env_set_func_ioinfo(func_ioinfo)
 	int (*func_ioinfo)
-	    (const char *, int, u_int32_t *, u_int32_t *, u_int32_t *);
+	    (const char *, int, uint32_t *, uint32_t *, uint32_t *);
 {
 	DB_GLOBAL(j_ioinfo) = func_ioinfo;
 	return (0);

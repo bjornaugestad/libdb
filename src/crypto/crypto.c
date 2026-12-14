@@ -191,13 +191,13 @@ __crypto_env_refresh(env)
  *	Given a db_cipher structure and a valid algorithm flag, call
  * the specific algorithm setup function.
  *
- * PUBLIC: int __crypto_algsetup (ENV *, DB_CIPHER *, u_int32_t, int);
+ * PUBLIC: int __crypto_algsetup (ENV *, DB_CIPHER *, uint32_t, int);
  */
 int
 __crypto_algsetup(env, db_cipher, alg, do_init)
 	ENV *env;
 	DB_CIPHER *db_cipher;
-	u_int32_t alg;
+	uint32_t alg;
 	int do_init;
 {
 	int ret;

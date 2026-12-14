@@ -52,9 +52,9 @@ typedef struct __db_config_desc {
 typedef int (*CFG_FUNC_STRING) (DB_ENV *, const char *);
 typedef int (*CFG_FUNC_INT) (DB_ENV *, int);
 typedef int (*CFG_FUNC_LONG) (DB_ENV *, long);
-typedef int (*CFG_FUNC_UINT) (DB_ENV *, u_int32_t);
+typedef int (*CFG_FUNC_UINT) (DB_ENV *, uint32_t);
 typedef int (*CFG_FUNC_2INT) (DB_ENV *, int, int);
-typedef int (*CFG_FUNC_2UINT) (DB_ENV *, u_int32_t, u_int32_t);
+typedef int (*CFG_FUNC_2UINT) (DB_ENV *, uint32_t, uint32_t);
 
 /*
  * This table lists the simple DB_CONFIG configuration commands. It is sorted by
@@ -119,12 +119,12 @@ static const CFG_DESC config_descs[] = {
  * Here are the option-name to option-value mappings used by complex commands.
  */
 static const FN config_mem_init[] = {
-	{ (u_int32_t) DB_MEM_LOCK,		"DB_MEM_LOCK" },
-	{ (u_int32_t) DB_MEM_LOCKER,		"DB_MEM_LOCKER" },
-	{ (u_int32_t) DB_MEM_LOCKOBJECT,	"DB_MEM_LOCKOBJECT" },
-	{ (u_int32_t) DB_MEM_TRANSACTION,	"DB_MEM_TRANSACTION" },
-	{ (u_int32_t) DB_MEM_THREAD,		"DB_MEM_THREAD" },
-	{ (u_int32_t) DB_MEM_LOGID,		"DB_MEM_LOGID" },
+	{ (uint32_t) DB_MEM_LOCK,		"DB_MEM_LOCK" },
+	{ (uint32_t) DB_MEM_LOCKER,		"DB_MEM_LOCKER" },
+	{ (uint32_t) DB_MEM_LOCKOBJECT,	"DB_MEM_LOCKOBJECT" },
+	{ (uint32_t) DB_MEM_TRANSACTION,	"DB_MEM_TRANSACTION" },
+	{ (uint32_t) DB_MEM_THREAD,		"DB_MEM_THREAD" },
+	{ (uint32_t) DB_MEM_LOGID,		"DB_MEM_LOGID" },
 	{ 0, NULL }
 };
 
@@ -395,7 +395,7 @@ format:		__db_errx(env, DB_STR_A("1584",
 				goto format;
 			CFG_GET_UINT(argv[1], &uv1);
 			ret = ((CFG_FUNC_UINT)desc->func)
-			    (dbenv, (u_int32_t) uv1);
+			    (dbenv, (uint32_t) uv1);
 			break;
 
 		  case CFG_2INT:	/* <command> <int1> <int2> */
@@ -413,7 +413,7 @@ format:		__db_errx(env, DB_STR_A("1584",
 			CFG_GET_UINT(argv[1], &uv1);
 			CFG_GET_UINT(argv[2], &uv2);
 			ret = ((CFG_FUNC_2UINT)desc->func)
-			    (dbenv, (u_int32_t) uv1, (u_int32_t) uv2);
+			    (dbenv, (uint32_t) uv1, (uint32_t) uv2);
 			break;
 
 		  case CFG_STRING:	/* <command> <rest of line as string> */
@@ -438,7 +438,7 @@ format:		__db_errx(env, DB_STR_A("1584",
 			goto format;
 		CFG_GET_UINT32(argv[2], &uv2);
 		return (__env_set_memory_init(dbenv,
-		    (DB_MEM_CONFIG) lv1, (u_int32_t)uv2));
+		    (DB_MEM_CONFIG) lv1, (uint32_t)uv2));
 	}
 
 	/* rep_set_config { db_rep_conf_XXX | db_repmgr_conf_XXX }  [on|off] */
@@ -454,7 +454,7 @@ format:		__db_errx(env, DB_STR_A("1584",
 		}
 		if ((lv1 = __db_name_to_val(config_rep_config, argv[1])) == -1)
 			goto format;
-		return (__rep_set_config(dbenv, (u_int32_t)lv1, onoff));
+		return (__rep_set_config(dbenv, (uint32_t)lv1, onoff));
 	}
 
 	/* rep_set_timeout db_rep_XXX <unsigned> */
@@ -506,7 +506,7 @@ format:		__db_errx(env, DB_STR_A("1584",
 			else
 				CFG_GET_UINT32(argv[i + 1], &uv2);
 			if ((ret = __repmgr_site_config(site,
-			    (u_int32_t)lv1, (u_int32_t)uv2)) != 0)
+			    (uint32_t)lv1, (uint32_t)uv2)) != 0)
 				break;
 		}
 		if ((t_ret = __repmgr_site_close(site)) != 0 && ret == 0)
@@ -530,7 +530,7 @@ format:		__db_errx(env, DB_STR_A("1584",
 		CFG_GET_UINT32(argv[2], &uv2);
 		CFG_GET_INT(argv[3], &lv1);
 		return (__memp_set_cachesize(
-		    dbenv, (u_int32_t)uv1, (u_int32_t)uv2, (int)lv1));
+		    dbenv, (uint32_t)uv1, (uint32_t)uv2, (int)lv1));
 	}
 
 	/* set_intermediate_dir <integer dir permission> */
@@ -557,10 +557,10 @@ format:		__db_errx(env, DB_STR_A("1584",
 		}
 		/* First see whether it is an env flag, then a log flag. */
 		if ((lv1 = __db_name_to_val(config_set_flags, argv[1])) != -1)
-			return (__env_set_flags(dbenv, (u_int32_t)lv1, onoff));
+			return (__env_set_flags(dbenv, (uint32_t)lv1, onoff));
 		else if ((lv1 =
 		    __db_name_to_val(config_set_flags_forlog, argv[1])) != -1)
-			return (__log_set_config(dbenv, (u_int32_t)lv1, onoff));
+			return (__log_set_config(dbenv, (uint32_t)lv1, onoff));
 		goto format;
 	}
 
@@ -578,7 +578,7 @@ format:		__db_errx(env, DB_STR_A("1584",
 		if ((lv1 =
 		    __db_name_to_val(config_log_set_config, argv[1])) == -1)
 			goto format;
-		return (__log_set_config(dbenv, (u_int32_t)lv1, onoff));
+		return (__log_set_config(dbenv, (uint32_t)lv1, onoff));
 	}
 
 	/* set_lk_detect db_lock_xxx */
@@ -588,7 +588,7 @@ format:		__db_errx(env, DB_STR_A("1584",
 		if ((lv1 =
 		    __db_name_to_val(config_set_lk_detect, argv[1])) == -1)
 			goto format;
-		return (__lock_set_lk_detect(dbenv, (u_int32_t)lv1));
+		return (__lock_set_lk_detect(dbenv, (uint32_t)lv1));
 	}
 
 	/* set_lock_timeout <unsigned lock timeout> */
@@ -597,7 +597,7 @@ format:		__db_errx(env, DB_STR_A("1584",
 			goto format;
 		CFG_GET_UINT32(argv[1], &uv1);
 		return (__lock_set_env_timeout(
-		    dbenv, (u_int32_t)uv1, DB_SET_LOCK_TIMEOUT));
+		    dbenv, (uint32_t)uv1, DB_SET_LOCK_TIMEOUT));
 	}
 
 	/* set_open_flags <env open flag name> [on | off] */
@@ -615,9 +615,9 @@ format:		__db_errx(env, DB_STR_A("1584",
 		    __db_name_to_val(config_set_open_flags, argv[1])) == -1)
 			goto format;
 		if (onoff == 1)
-			FLD_SET(env->open_flags, (u_int32_t)lv1);
+			FLD_SET(env->open_flags, (uint32_t)lv1);
 		else
-			FLD_CLR(env->open_flags, (u_int32_t)lv1);
+			FLD_CLR(env->open_flags, (uint32_t)lv1);
 		return (0);
 	}
 
@@ -638,7 +638,7 @@ format:		__db_errx(env, DB_STR_A("1584",
 			goto format;
 		CFG_GET_UINT32(argv[1], &uv1);
 		return (__env_set_timeout(
-		    dbenv, (u_int32_t)uv1, DB_SET_REG_TIMEOUT));
+		    dbenv, (uint32_t)uv1, DB_SET_REG_TIMEOUT));
 	}
 
 	/* set_txn_timeout <unsigned timeout> */
@@ -647,7 +647,7 @@ format:		__db_errx(env, DB_STR_A("1584",
 			goto format;
 		CFG_GET_UINT32(argv[1], &uv1);
 		return (__lock_set_env_timeout(
-		    dbenv, (u_int32_t)uv1, DB_SET_TXN_TIMEOUT));
+		    dbenv, (uint32_t)uv1, DB_SET_TXN_TIMEOUT));
 	}
 
 	/* set_verbose db_verb_XXX [on | off] */
@@ -663,7 +663,7 @@ format:		__db_errx(env, DB_STR_A("1584",
 		}
 		if ((lv1 = __db_name_to_val(config_set_verbose, argv[1])) == -1)
 			goto format;
-		return (__env_set_verbose(dbenv, (u_int32_t)lv1, onoff));
+		return (__env_set_verbose(dbenv, (uint32_t)lv1, onoff));
 	}
 
 	__db_errx(env,

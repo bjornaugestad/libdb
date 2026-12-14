@@ -20,21 +20,21 @@
 static int __db_dbtxn_remove __P((DB *,
     DB_THREAD_INFO *, DB_TXN *, const char *, const char *));
 static int __db_subdb_remove __P((DB *,
-    DB_THREAD_INFO *, DB_TXN *, const char *, const char *, u_int32_t));
+    DB_THREAD_INFO *, DB_TXN *, const char *, const char *, uint32_t));
 
 /*
  * __env_dbremove_pp
  *	ENV->dbremove pre/post processing.
  *
  * PUBLIC: int __env_dbremove_pp __P((DB_ENV *,
- * PUBLIC:     DB_TXN *, const char *, const char *, u_int32_t));
+ * PUBLIC:     DB_TXN *, const char *, const char *, uint32_t));
  */
 int
 __env_dbremove_pp(dbenv, txn, name, subdb, flags)
 	DB_ENV *dbenv;
 	DB_TXN *txn;
 	const char *name, *subdb;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_THREAD_INFO *ip;
@@ -147,13 +147,13 @@ err:	if (txn_local && (t_ret =
  *	DB->remove pre/post processing.
  *
  * PUBLIC: int __db_remove_pp
- * PUBLIC:     (DB *, const char *, const char *, u_int32_t);
+ * PUBLIC:     (DB *, const char *, const char *, uint32_t);
  */
 int
 __db_remove_pp(dbp, name, subdb, flags)
 	DB *dbp;
 	const char *name, *subdb;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -205,7 +205,7 @@ err:	ENV_LEAVE(env, ip);
  *	DB->remove method.
  *
  * PUBLIC: int __db_remove __P((DB *, DB_THREAD_INFO *,
- * PUBLIC:     DB_TXN *, const char *, const char *, u_int32_t));
+ * PUBLIC:     DB_TXN *, const char *, const char *, uint32_t));
  */
 int
 __db_remove(dbp, ip, txn, name, subdb, flags)
@@ -213,7 +213,7 @@ __db_remove(dbp, ip, txn, name, subdb, flags)
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
 	const char *name, *subdb;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	int ret, t_ret;
 
@@ -230,7 +230,7 @@ __db_remove(dbp, ip, txn, name, subdb, flags)
  *	Worker function for the DB->remove method.
  *
  * PUBLIC: int __db_remove_int __P((DB *, DB_THREAD_INFO *,
- * PUBLIC:    DB_TXN *, const char *, const char *, u_int32_t));
+ * PUBLIC:    DB_TXN *, const char *, const char *, uint32_t));
  */
 int
 __db_remove_int(dbp, ip, txn, name, subdb, flags)
@@ -238,7 +238,7 @@ __db_remove_int(dbp, ip, txn, name, subdb, flags)
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
 	const char *name, *subdb;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	int ret;
@@ -390,7 +390,7 @@ __db_subdb_remove(dbp, ip, txn, name, subdb, flags)
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
 	const char *name, *subdb;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *mdbp, *sdbp;
 	int ret, t_ret;

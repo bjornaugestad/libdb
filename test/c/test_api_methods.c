@@ -46,7 +46,7 @@ exists(const char *path, int *isdirp)
 { return (0); }
 int
 ioinfo(const char *path,
-    int fd, u_int32_t *mbytesp, u_int32_t *bytesp, u_int32_t *iosizep)
+    int fd, uint32_t *mbytesp, uint32_t *bytesp, uint32_t *iosizep)
 { return (0); }
 int
 file_map(DB_ENV *dbenv, char *path, size_t len, int is_readonly, void **addr)

@@ -104,7 +104,7 @@ __ham_mswap(env, pg)
 	SWAP32(p);		/* h_charkey */
 	for (i = 0; i < NCACHED; ++i)
 		SWAP32(p);	/* spares */
-	p += 59 * sizeof(u_int32_t); /* unused */
+	p += 59 * sizeof(uint32_t); /* unused */
 	SWAP32(p);		/* crypto_magic */
 	return (0);
 }

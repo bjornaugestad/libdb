@@ -128,7 +128,7 @@ prop_hash_matches_model(hegel_test_case *tc, void *u)
 				    hegel_integers(0, 255));
 			memset(&v, 0, sizeof(v));
 			v.data = vbuf;
-			v.size = (u_int32_t)vlen;
+			v.size = (uint32_t)vlen;
 			PBT_CHECK(dbp->put(dbp, NULL, &k, &v, 0) == 0,
 			    "put into DB_HASH failed");
 			model[ki].present = 1;

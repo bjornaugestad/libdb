@@ -13,7 +13,7 @@
 #include "dbinc/os_aio.h"
 
 static int	__memp_init_config (ENV *, MPOOL *);
-static void	__memp_region_size (ENV *, roff_t *, u_int32_t *);
+static void	__memp_region_size (ENV *, roff_t *, uint32_t *);
 
 #define	MPOOL_DEFAULT_PAGESIZE	(4 * 1024)
 
@@ -34,7 +34,7 @@ __memp_open(env, create_ok)
 	REGINFO reginfo;
 	roff_t cache_size, max_size, reg_size;
 	u_int i, max_nreg;
-	u_int32_t htab_buckets, *regids;
+	uint32_t htab_buckets, *regids;
 	int ret;
 
 	dbenv = env->dbenv;
@@ -122,8 +122,8 @@ __memp_open(env, create_ok)
 
 			regids[i] = dbmp->reginfo[i].id;
 		}
-		mp->gbytes = (u_int32_t) (cache_size / GIGABYTE);
-		mp->bytes = (u_int32_t) (cache_size % GIGABYTE);
+		mp->gbytes = (uint32_t) (cache_size / GIGABYTE);
+		mp->bytes = (uint32_t) (cache_size % GIGABYTE);
 	} else {
 		/*
 		 * Determine how many regions there are going to be, allocate
@@ -211,14 +211,14 @@ err:	env->mp_handle = NULL;
  *	Initialize a MPOOL structure in shared memory.
  *
  * PUBLIC: int	__memp_init
- * PUBLIC:     (ENV *, DB_MPOOL *, u_int, u_int32_t, u_int);
+ * PUBLIC:     (ENV *, DB_MPOOL *, u_int, uint32_t, u_int);
  */
 int
 __memp_init(env, dbmp, reginfo_off, htab_buckets, max_nreg)
 	ENV *env;
 	DB_MPOOL *dbmp;
 	u_int reginfo_off, max_nreg;
-	u_int32_t htab_buckets;
+	uint32_t htab_buckets;
 {
 	BH *frozen_bhp;
 	BH_FROZEN_ALLOC *frozen;
@@ -227,7 +227,7 @@ __memp_init(env, dbmp, reginfo_off, htab_buckets, max_nreg)
 	MPOOL *mp, *main_mp;
 	REGINFO *infop;
 	db_mutex_t mtx_base, mtx_discard, mtx_prev;
-	u_int32_t i;
+	uint32_t i;
 	int ret;
 	void *p;
 
@@ -250,7 +250,7 @@ __memp_init(env, dbmp, reginfo_off, htab_buckets, max_nreg)
 		mp->nreg = dbenv->mp_ncache;
 		mp->max_nreg = max_nreg;
 		if ((ret = __env_alloc(&dbmp->reginfo[0],
-		    max_nreg * sizeof(u_int32_t), &p)) != 0)
+		    max_nreg * sizeof(uint32_t), &p)) != 0)
 			goto mem_err;
 		mp->regids = R_OFFSET(dbmp->reginfo, p);
 		mp->nbuckets = dbenv->mp_ncache * htab_buckets;
@@ -367,9 +367,9 @@ mem_err:__db_errx(env, DB_STR("3026",
 }
 
 /*
- * PUBLIC: u_int32_t __memp_max_regions (ENV *);
+ * PUBLIC: uint32_t __memp_max_regions (ENV *);
  */
-u_int32_t
+uint32_t
 __memp_max_regions(env)
 	ENV *env;
 {
@@ -387,11 +387,11 @@ __memp_max_regions(env)
 	max_nreg = (max_size + reg_size / 2) / reg_size;
 
 	/* Sanity check that the number of regions fits in 32 bits. */
-	DB_ASSERT(env, max_nreg == (u_int32_t)max_nreg);
+	DB_ASSERT(env, max_nreg == (uint32_t)max_nreg);
 
 	if (max_nreg <= dbenv->mp_ncache)
 		max_nreg = dbenv->mp_ncache;
-	return ((u_int32_t)max_nreg);
+	return ((uint32_t)max_nreg);
 }
 
 /*
@@ -402,11 +402,11 @@ static void
 __memp_region_size(env, reg_sizep, htab_bucketsp)
 	ENV *env;
 	roff_t *reg_sizep;
-	u_int32_t *htab_bucketsp;
+	uint32_t *htab_bucketsp;
 {
 	DB_ENV *dbenv;
 	roff_t reg_size, cache_size;
-	u_int32_t pgsize;
+	uint32_t pgsize;
 
 	dbenv = env->dbenv;
 
@@ -440,7 +440,7 @@ __memp_region_size(env, reg_sizep, htab_bucketsp)
 			if ((pgsize = dbenv->mp_pagesize) == 0)
 				pgsize = MPOOL_DEFAULT_PAGESIZE;
 			*htab_bucketsp = __db_tablesize(
-				(u_int32_t)(reg_size / (2.5 * pgsize)));
+				(uint32_t)(reg_size / (2.5 * pgsize)));
 		}
 	}
 
@@ -450,16 +450,16 @@ __memp_region_size(env, reg_sizep, htab_bucketsp)
  * __memp_region_mutex_count --
  *	Return the number of mutexes the mpool region will need.
  *
- * PUBLIC: u_int32_t __memp_region_mutex_count (ENV *);
+ * PUBLIC: uint32_t __memp_region_mutex_count (ENV *);
  */
-u_int32_t
+uint32_t
 __memp_region_mutex_count(env)
 	ENV *env;
 {
 	DB_ENV *dbenv;
-	u_int32_t htab_buckets;
+	uint32_t htab_buckets;
 	roff_t reg_size;
-	u_int32_t max_region, num_per_cache, pgsize;
+	uint32_t max_region, num_per_cache, pgsize;
 
 	dbenv = env->dbenv;
 
@@ -481,7 +481,7 @@ __memp_region_mutex_count(env)
 		htab_buckets = dbenv->mp_mtxcount;
 	else
 		dbenv->mp_mtxcount = htab_buckets;
-	num_per_cache = htab_buckets + (u_int32_t)(reg_size / pgsize);
+	num_per_cache = htab_buckets + (uint32_t)(reg_size / pgsize);
 	return ((max_region * num_per_cache) + 50 + MPOOL_FILE_BUCKETS);
 }
 
@@ -530,7 +530,7 @@ __memp_env_refresh(env)
 	DB_MPREG *mpreg;
 	MPOOL *mp, *c_mp;
 	REGINFO *infop;
-	u_int32_t bucket, i, nreg;
+	uint32_t bucket, i, nreg;
 	int ret, t_ret;
 
 	ret = 0;

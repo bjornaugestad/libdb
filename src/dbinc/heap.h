@@ -20,9 +20,9 @@ struct __heap_cursor;	typedef struct __heap_cursor HEAP_CURSOR;
  */
 struct __heap {		/* Heap access method. */
 	
-	u_int32_t gbytes;	/* Initial heap size. */
-	u_int32_t bytes;	/* Initial heap size. */
-	u_int32_t region_size;	/* Size of each region. */
+	uint32_t gbytes;	/* Initial heap size. */
+	uint32_t bytes;	/* Initial heap size. */
+	uint32_t region_size;	/* Size of each region. */
 
 	db_pgno_t curregion;	/* The region of the next insert. */
 	db_pgno_t maxpgno;	/* Maximum page number of a fixed size heap. */
@@ -35,7 +35,7 @@ struct __heap_cursor {
 
 	/* Heap private part */
 
-	u_int32_t	flags;
+	uint32_t	flags;
 };
 
 #define HEAP_PG_FULL	3	/* No space on page. */

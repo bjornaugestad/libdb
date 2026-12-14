@@ -61,7 +61,7 @@ __txn_regop_recover(env, dbtp, lsnp, op, info)
 	__txn_regop_args *argp;
 	DB_TXNHEAD *headp;
 	int ret;
-	u_int32_t status;
+	uint32_t status;
 
 #ifdef DEBUG_RECOVER
 	(void)__txn_regop_print(env, dbtp, lsnp, op, info);
@@ -146,7 +146,7 @@ __txn_prepare_recover(env, dbtp, lsnp, op, info)
 	DBT *lock_dbt;
 	DB_TXNHEAD *headp;
 	DB_LOCKTAB *lt;
-	u_int32_t status;
+	uint32_t status;
 	int ret;
 
 #ifdef DEBUG_RECOVER
@@ -292,7 +292,7 @@ __txn_child_recover(env, dbtp, lsnp, op, info)
 	void *info;
 {
 	__txn_child_args *argp;
-	u_int32_t c_stat, p_stat, tmpstat;
+	uint32_t c_stat, p_stat, tmpstat;
 	int ret, t_ret;
 
 #ifdef DEBUG_RECOVER
@@ -518,7 +518,7 @@ __txn_regop_42_recover(env, dbtp, lsnp, op, info)
 {
 	__txn_regop_42_args *argp;
 	DB_TXNHEAD *headp;
-	u_int32_t status;
+	uint32_t status;
 	int ret;
 
 #ifdef DEBUG_RECOVER

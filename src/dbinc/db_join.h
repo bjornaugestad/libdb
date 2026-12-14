@@ -26,9 +26,9 @@ typedef struct __join_cursor {
 	DB	 *j_primary;	/* Primary dbp. */
 	DBT	  j_key;	/* Used to do lookups. */
 	DBT	  j_rdata;	/* Memory used for data return. */
-	u_int32_t j_ncurs;	/* How many cursors do we have? */
+	uint32_t j_ncurs;	/* How many cursors do we have? */
 #define	JOIN_RETRY	0x01	/* Error on primary get; re-return same key. */
-	u_int32_t flags;
+	uint32_t flags;
 } JOIN_CURSOR;
 
 #if defined(__cplusplus)

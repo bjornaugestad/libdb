@@ -29,7 +29,7 @@
 int
 __os_aio_create(env, depth, ctxp)
 	ENV *env;
-	u_int32_t depth;
+	uint32_t depth;
 	DB_AIO_CONTEXT **ctxp;
 {
 	DB_AIO_CONTEXT *ctx;

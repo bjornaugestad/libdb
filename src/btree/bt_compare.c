@@ -51,7 +51,7 @@
  * __bam_cmp --
  *	Compare a key to a given record.
  *
- * PUBLIC: int __bam_cmp __P((DBC *, const DBT *, PAGE *, u_int32_t,
+ * PUBLIC: int __bam_cmp __P((DBC *, const DBT *, PAGE *, uint32_t,
  * PUBLIC:    int (*)(DB *, const DBT *, const DBT *), int *));
  */
 int
@@ -59,7 +59,7 @@ __bam_cmp(dbc, dbt, h, indx, func, cmpp)
 	DBC *dbc;
 	const DBT *dbt;
 	PAGE *h;
-	u_int32_t indx;
+	uint32_t indx;
 	int (*func)(DB *, const DBT *, const DBT *);
 	int *cmpp;
 {

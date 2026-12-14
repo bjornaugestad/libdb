@@ -107,13 +107,13 @@ static DB *db;
 
 /* One sample of every resource the health signal covers. */
 struct sample {
-	u_int32_t nlockers, maxlockers;	/* lock region: locker slots */
-	u_int32_t nobjects, maxobjects;	/* lock region: lock-object slots */
-	u_int32_t nlocks, maxlocks;	/* lock region: lock slots */
-	u_int32_t objects;		/* allocated lock objects (sweep bound) */
-	u_int32_t mutex_inuse, mutex_max;/* mutex region */
-	u_int32_t nactive, maxtxns;	/* txn region: active slots */
-	u_int32_t nsnapshot;		/* retained MVCC/SSI details (#137/#138) */
+	uint32_t nlockers, maxlockers;	/* lock region: locker slots */
+	uint32_t nobjects, maxobjects;	/* lock region: lock-object slots */
+	uint32_t nlocks, maxlocks;	/* lock region: lock slots */
+	uint32_t objects;		/* allocated lock objects (sweep bound) */
+	uint32_t mutex_inuse, mutex_max;/* mutex region */
+	uint32_t nactive, maxtxns;	/* txn region: active slots */
+	uint32_t nsnapshot;		/* retained MVCC/SSI details (#137/#138) */
 };
 
 static void
@@ -162,10 +162,10 @@ take(struct sample *s)
 }
 
 /* Integer utilization percent; max == 0 means unlimited, report 0. */
-static u_int32_t
-util(u_int32_t inuse, u_int32_t max)
+static uint32_t
+util(uint32_t inuse, uint32_t max)
 {
-	return (max == 0 ? 0 : (u_int32_t)(((u_long)inuse * 100) / max));
+	return (max == 0 ? 0 : (uint32_t)(((u_long)inuse * 100) / max));
 }
 
 int
@@ -175,7 +175,7 @@ main(int argc, char *argv[])
 	DBT key, data;
 	struct sample s, base, peak, early, mid, late;
 	const char *mode;
-	u_int32_t txn_flags, dbflags;
+	uint32_t txn_flags, dbflags;
 	char keybuf[64], databuf[VALUE_BYTES];
 	int completed, do_write, enomem, hold_reader, i, ret, sawtooth_down;
 
@@ -245,7 +245,7 @@ main(int argc, char *argv[])
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
 		key.data = keybuf;
-		key.size = (u_int32_t)strlen(keybuf);
+		key.size = (uint32_t)strlen(keybuf);
 		data.data = databuf;
 		data.size = sizeof(databuf);
 		if ((ret = db->put(db, NULL, &key, &data, 0)) != 0)
@@ -291,7 +291,7 @@ main(int argc, char *argv[])
 			memset(&key, 0, sizeof(key));
 			memset(&data, 0, sizeof(data));
 			key.data = keybuf;
-			key.size = (u_int32_t)strlen(keybuf);
+			key.size = (uint32_t)strlen(keybuf);
 			data.data = databuf;
 			data.ulen = sizeof(databuf);
 			data.flags = DB_DBT_USERMEM;
@@ -313,7 +313,7 @@ main(int argc, char *argv[])
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
 		key.data = keybuf;
-		key.size = (u_int32_t)strlen(keybuf);
+		key.size = (uint32_t)strlen(keybuf);
 		if (do_write) {
 			/*
 			 * #138 shape: a snapshot txn that WRITES creates MVCC
@@ -526,7 +526,7 @@ main(int argc, char *argv[])
 	 * ...and it must be a plausible count, not a wrapped one.  Before the
 	 * __txn_end STAT_INC fix this counter underflowed and read ~4.29e9.
 	 */
-	if (peak.nsnapshot > (u_int32_t)TXNS) {
+	if (peak.nsnapshot > (uint32_t)TXNS) {
 		fprintf(stderr, "FAIL: retained-detail counter reads %lu, "
 		    "more than the %d transactions run -- the counter is "
 		    "wrapped or double-counted, not a usable signal\n",

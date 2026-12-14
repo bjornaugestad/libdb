@@ -49,7 +49,7 @@ typedef struct __aio_kq_op {
 	struct aiocb	 cb;		/* control block (kevent udata = this). */
 	void		*cookie;	/* caller context (BH *). */
 	db_aio_done_fn	 done;		/* completion callback. */
-	u_int32_t	 len;		/* expected transfer length. */
+	uint32_t	 len;		/* expected transfer length. */
 	int		 op;		/* DB_IO_READ / DB_IO_WRITE. */
 	int		 active;	/* slot in use. */
 } AIO_KQ_OP;
@@ -57,7 +57,7 @@ typedef struct __aio_kq_op {
 typedef struct __aio_kq_state {
 	int		 kq;		/* kqueue descriptor. */
 	AIO_KQ_OP	*ops;		/* in-flight table, depth entries. */
-	u_int32_t	 depth;		/* table capacity. */
+	uint32_t	 depth;		/* table capacity. */
 } AIO_KQ_STATE;
 
 static int __aio_kq_submit (ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *);
@@ -119,7 +119,7 @@ __aio_kq_submit(env, ctx, aio)
 {
 	AIO_KQ_STATE *st;
 	AIO_KQ_OP *slot;
-	u_int32_t i;
+	uint32_t i;
 	int r;
 
 	st = ctx->priv;

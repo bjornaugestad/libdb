@@ -431,7 +431,7 @@ __repmgr_update_consumed(v, byte_count)
 			 * byte_count can never be greater than iov_len, or we
 			 * would not be in this section of the if clause.
 			 */
-			iov->iov_len -= (u_int32_t)byte_count;
+			iov->iov_len -= (uint32_t)byte_count;
 			if (iov->iov_len > 0) {
 				/*
 				 * Still some left in this vector.  Adjust base
@@ -505,15 +505,15 @@ __repmgr_prepare_my_addr(env, dbt)
  * membership database).  That should be OK, because we only need this
  * for starting an election, or counting acks after sending a PERM message.
  *
- * PUBLIC: int __repmgr_get_nsites (ENV *, u_int32_t *);
+ * PUBLIC: int __repmgr_get_nsites (ENV *, uint32_t *);
  */
 int
 __repmgr_get_nsites(env, nsitesp)
 	ENV *env;
-	u_int32_t *nsitesp;
+	uint32_t *nsitesp;
 {
 	DB_REP *db_rep;
-	u_int32_t nsites;
+	uint32_t nsites;
 
 	db_rep = env->rep_handle;
 
@@ -609,12 +609,12 @@ __repmgr_format_addr_loc(addr, buffer)
 }
 
 /*
- * PUBLIC: int __repmgr_repstart (ENV *, u_int32_t);
+ * PUBLIC: int __repmgr_repstart (ENV *, uint32_t);
  */
 int
 __repmgr_repstart(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBT my_addr;
 	int ret;
@@ -645,7 +645,7 @@ __repmgr_become_master(env)
 	__repmgr_membership_key_args key;
 	__repmgr_membership_data_args member_status;
 	repmgr_netaddr_t addr;
-	u_int32_t status;
+	uint32_t status;
 	u_int8_t data_buf[__REPMGR_MEMBERSHIP_DATA_SIZE];
 	u_int8_t key_buf[MAX_MSG_BUF];
 	size_t len;
@@ -1302,14 +1302,14 @@ __repmgr_stable_lsn(env, stable_lsn)
 
 /*
  * PUBLIC: int __repmgr_send_sync_msg __P((ENV *, REPMGR_CONNECTION *,
- * PUBLIC:     u_int32_t, u_int8_t *, u_int32_t));
+ * PUBLIC:     uint32_t, u_int8_t *, uint32_t));
  */
 int
 __repmgr_send_sync_msg(env, conn, type, buf, len)
 	ENV *env;
 	REPMGR_CONNECTION *conn;
 	u_int8_t *buf;
-	u_int32_t len, type;
+	uint32_t len, type;
 {
 	REPMGR_IOVECS iovecs;
 	__repmgr_msg_hdr_args msg_hdr;
@@ -1374,7 +1374,7 @@ __repmgr_marshal_member_list(env, bufp, lenp)
 
 		site_info.host.data = site->net_addr.host;
 		site_info.host.size =
-		    (u_int32_t)strlen(site->net_addr.host) + 1;
+		    (uint32_t)strlen(site->net_addr.host) + 1;
 		site_info.port = site->net_addr.port;
 		site_info.flags = site->membership;
 
@@ -1416,7 +1416,7 @@ read_gmdb(env, ip, bufp, lenp)
 	char *host;
 	size_t bufsize, len;
 	u_int8_t *buf, *p;
-	u_int32_t gen;
+	uint32_t gen;
 	int ret, t_ret;
 
 	txn = NULL;
@@ -1538,7 +1538,7 @@ __repmgr_refresh_membership(env, buf, len)
 	char *host;
 	u_int8_t *p;
 	u_int16_t port;
-	u_int32_t i, n;
+	uint32_t i, n;
 	int eid, ret;
 
 	db_rep = env->rep_handle;
@@ -1630,15 +1630,15 @@ __repmgr_reload_gmdb(env)
  * Return 1, 0, or -1, as the given gen/version combination is >, =, or < our
  * currently known version.
  *
- * PUBLIC: int __repmgr_gmdb_version_cmp (ENV *, u_int32_t, u_int32_t);
+ * PUBLIC: int __repmgr_gmdb_version_cmp (ENV *, uint32_t, uint32_t);
  */
 int
 __repmgr_gmdb_version_cmp(env, gen, version)
 	ENV *env;
-	u_int32_t gen, version;
+	uint32_t gen, version;
 {
 	DB_REP *db_rep;
-	u_int32_t g, v;
+	uint32_t g, v;
 
 	db_rep = env->rep_handle;
 	g = db_rep->member_version_gen;
@@ -1671,7 +1671,7 @@ __repmgr_init_save(env, dbt)
 		ret = 0;
 	} else if ((ret = __repmgr_marshal_member_list(env, &buf, &len)) == 0) {
 		dbt->data = buf;
-		dbt->size = (u_int32_t)len;
+		dbt->size = (uint32_t)len;
 	}
 	UNLOCK_MUTEX(db_rep->mutex);
 
@@ -1698,14 +1698,14 @@ __repmgr_init_restore(env, dbt)
  * Generates an internal request for a deferred operation, to be performed on a
  * separate thread (conveniently, a message-processing thread).
  *
- * PUBLIC: int __repmgr_defer_op (ENV *, u_int32_t);
+ * PUBLIC: int __repmgr_defer_op (ENV *, uint32_t);
  *
  * Caller should hold mutex.
  */
 int
 __repmgr_defer_op(env, op)
 	ENV *env;
-	u_int32_t op;
+	uint32_t op;
 {
 	REPMGR_MESSAGE *msg;
 	int ret;
@@ -1916,7 +1916,7 @@ get_eid(env, host, port, eidp)
  * accordingly.
  *
  * PUBLIC: int __repmgr_set_membership __P((ENV *,
- * PUBLIC:     const char *, u_int, u_int32_t));
+ * PUBLIC:     const char *, u_int, uint32_t));
  *
  * Caller must host db_rep mutex, and be in ENV_ENTER context.
  */
@@ -1925,14 +1925,14 @@ __repmgr_set_membership(env, host, port, status)
 	ENV *env;
 	const char *host;
 	u_int port;
-	u_int32_t status;
+	uint32_t status;
 {
 	DB_REP *db_rep;
 	REP *rep;
 	REGINFO *infop;
 	REPMGR_SITE *site;
 	SITEINFO *sites;
-	u_int32_t orig;
+	uint32_t orig;
 	int eid, ret;
 
 	db_rep = env->rep_handle;
@@ -2036,7 +2036,7 @@ __repmgr_bcast_parm_refresh(env)
 	db_rep = env->rep_handle;
 	rep = db_rep->region;
 	LOCK_MUTEX(db_rep->mutex);
-	parms.ack_policy = (u_int32_t)rep->perm_policy;
+	parms.ack_policy = (uint32_t)rep->perm_policy;
 	if (rep->priority == 0)
 		parms.flags = 0;
 	else
@@ -2049,12 +2049,12 @@ __repmgr_bcast_parm_refresh(env)
 }
 
 /*
- * PUBLIC: int __repmgr_chg_prio (ENV *, u_int32_t, u_int32_t);
+ * PUBLIC: int __repmgr_chg_prio (ENV *, uint32_t, uint32_t);
  */
 int
 __repmgr_chg_prio(env, prev, cur)
 	ENV *env;
-	u_int32_t prev, cur;
+	uint32_t prev, cur;
 {
 	if ((prev == 0 && cur != 0) ||
 	    (prev != 0 && cur == 0))
@@ -2064,14 +2064,14 @@ __repmgr_chg_prio(env, prev, cur)
 
 /*
  * PUBLIC: int __repmgr_bcast_own_msg __P((ENV *,
- * PUBLIC:     u_int32_t, u_int8_t *, size_t));
+ * PUBLIC:     uint32_t, u_int8_t *, size_t));
  *
  * Caller must hold mutex.
  */
 int
 __repmgr_bcast_own_msg(env, type, buf, len)
 	ENV *env;
-	u_int32_t type;
+	uint32_t type;
 	u_int8_t *buf;
 	size_t len;
 {
@@ -2091,13 +2091,13 @@ __repmgr_bcast_own_msg(env, type, buf, len)
 		if ((conn = site->ref.conn.in) != NULL &&
 		    conn->state == CONN_READY &&
 		    (ret = __repmgr_send_own_msg(env,
-		    conn, type, buf, (u_int32_t)len)) != 0 &&
+		    conn, type, buf, (uint32_t)len)) != 0 &&
 		    (ret = __repmgr_bust_connection(env, conn)) != 0)
 			return (ret);
 		if ((conn = site->ref.conn.out) != NULL &&
 		    conn->state == CONN_READY &&
 		    (ret = __repmgr_send_own_msg(env,
-		    conn, type, buf, (u_int32_t)len)) != 0 &&
+		    conn, type, buf, (uint32_t)len)) != 0 &&
 		    (ret = __repmgr_bust_connection(env, conn)) != 0)
 			return (ret);
 	}

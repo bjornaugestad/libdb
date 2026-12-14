@@ -23,7 +23,7 @@ __os_fileid(env, fname, unique_okay, fidp)
 {
 	pid_t pid;
 	size_t i;
-	u_int32_t tmp;
+	uint32_t tmp;
 	u_int8_t *p;
 	int ret;
 
@@ -81,17 +81,17 @@ __os_fileid(env, fname, unique_okay, fidp)
 	 * get the same 32-bit values if we truncate any returned 64-bit value
 	 * to a 32-bit value.
 	 */
-	tmp = (u_int32_t)fi.nFileIndexLow;
-	for (p = (u_int8_t *)&tmp, i = sizeof(u_int32_t); i > 0; --i)
+	tmp = (uint32_t)fi.nFileIndexLow;
+	for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
 		*fidp++ = *p++;
-	tmp = (u_int32_t)fi.nFileIndexHigh;
-	for (p = (u_int8_t *)&tmp, i = sizeof(u_int32_t); i > 0; --i)
+	tmp = (uint32_t)fi.nFileIndexHigh;
+	for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
 		*fidp++ = *p++;
 
 	if (unique_okay) {
 		/* Add in 32-bits of (hopefully) unique number. */
 		__os_unique_id(env, &tmp);
-		for (p = (u_int8_t *)&tmp, i = sizeof(u_int32_t); i > 0; --i)
+		for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
 			*fidp++ = *p++;
 
 		/*
@@ -115,13 +115,13 @@ __os_fileid(env, fname, unique_okay, fidp)
 		 */
 		if (DB_GLOBAL(fid_serial) == 0) {
 			__os_id(env->dbenv, &pid, NULL);
-			DB_GLOBAL(fid_serial) = (u_int32_t)pid;
+			DB_GLOBAL(fid_serial) = (uint32_t)pid;
 		} else
 			DB_GLOBAL(fid_serial) += 100000;
 
 	} else {
-		tmp = (u_int32_t)fi.dwVolumeSerialNumber;
-		for (p = (u_int8_t *)&tmp, i = sizeof(u_int32_t); i > 0; --i)
+		tmp = (uint32_t)fi.dwVolumeSerialNumber;
+		for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
 			*fidp++ = *p++;
 	}
 

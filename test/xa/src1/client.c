@@ -52,9 +52,9 @@ main(int argc, char* argv[])
 	int ch, cnt, cnt_abort, cnt_commit, cnt_server1, i, ret;
 	char *target;
 	char *home = HOME;
-	u_int32_t flags = DB_INIT_MPOOL | DB_INIT_LOG | DB_INIT_TXN |
+	uint32_t flags = DB_INIT_MPOOL | DB_INIT_LOG | DB_INIT_TXN |
 	  DB_INIT_LOCK | DB_CREATE | DB_RECOVER | DB_REGISTER;
-	u_int32_t dbflags = DB_CREATE;
+	uint32_t dbflags = DB_CREATE;
 
 	progname = argv[0];
 

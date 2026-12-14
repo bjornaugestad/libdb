@@ -15,7 +15,7 @@
  *	(see __ham_init_htab / DB->set_h_hash); the others are selectable.
  *
  * Contract from the source: each is
- *	u_int32_t f(DB *dbp, const void *key, u_int32_t len);
+ *	uint32_t f(DB *dbp, const void *key, uint32_t len);
  * a pure function of (key bytes, len).  dbp is COMPQUIET'd (unused), so
  * NULL is safe.  It reads exactly `len` bytes of `key` and returns a
  * 32-bit hash.  The contract a hash function must honor for the access
@@ -41,16 +41,16 @@
 #include "pbt_common.h"
 
 /* Exported by libdb; prototypes from src/hash/hash_func.c. */
-extern u_int32_t __ham_func2(DB *, const void *, u_int32_t);
-extern u_int32_t __ham_func3(DB *, const void *, u_int32_t);
-extern u_int32_t __ham_func4(DB *, const void *, u_int32_t);
-extern u_int32_t __ham_func5(DB *, const void *, u_int32_t);
+extern uint32_t __ham_func2(DB *, const void *, uint32_t);
+extern uint32_t __ham_func3(DB *, const void *, uint32_t);
+extern uint32_t __ham_func4(DB *, const void *, uint32_t);
+extern uint32_t __ham_func5(DB *, const void *, uint32_t);
 
 #if defined(PBT_HAVE_HEGEL)
 
 #include <string.h>
 
-typedef u_int32_t (*hashfn)(DB *, const void *, u_int32_t);
+typedef uint32_t (*hashfn)(DB *, const void *, uint32_t);
 static const hashfn FUNCS[] = {
 	__ham_func2, __ham_func3, __ham_func4, __ham_func5
 };
@@ -74,8 +74,8 @@ prop_determinism(hegel_test_case *tc, void *u)
 
 	k = draw_key(tc, &len);
 	for (i = 0; i < NFUNCS; i++)
-		PBT_CHECK(FUNCS[i](NULL, k, (u_int32_t)len) ==
-		    FUNCS[i](NULL, k, (u_int32_t)len),
+		PBT_CHECK(FUNCS[i](NULL, k, (uint32_t)len) ==
+		    FUNCS[i](NULL, k, (uint32_t)len),
 		    "hash function is non-deterministic");
 	free(k);
 }
@@ -105,8 +105,8 @@ prop_length_honoring(hegel_test_case *tc, void *u)
 
 	for (i = 0; i < NFUNCS; i++)
 		PBT_CHECK(
-		    FUNCS[i](NULL, prefix, (u_int32_t)plen) ==
-		    FUNCS[i](NULL, joined, (u_int32_t)plen),
+		    FUNCS[i](NULL, prefix, (uint32_t)plen) ==
+		    FUNCS[i](NULL, joined, (uint32_t)plen),
 		    "hash depends on bytes past len (not length-honoring)");
 
 	free(prefix);
@@ -120,7 +120,7 @@ prop_func5_is_fnv(hegel_test_case *tc, void *u)
 {
 	uint8_t *k;
 	size_t len = 0, i;
-	u_int32_t h;
+	uint32_t h;
 	(void)u;
 
 	k = draw_key(tc, &len);
@@ -128,7 +128,7 @@ prop_func5_is_fnv(hegel_test_case *tc, void *u)
 		h *= 16777619U;
 		h ^= k[i];
 	}
-	PBT_CHECK(__ham_func5(NULL, k, (u_int32_t)len) == h,
+	PBT_CHECK(__ham_func5(NULL, k, (uint32_t)len) == h,
 	    "__ham_func5 != FNV-1 recurrence");
 	free(k);
 }

@@ -173,7 +173,7 @@ b_workload(argc, argv)
 		DB_BENCH_ASSERT(
 		    dbp->set_pagesize(dbp, conf.pagesz) == 0);
 	if (conf.presize != 0 && conf.type == DB_HASH) {
-		ksz = (conf.orderedkeys != 0) ? sizeof(u_int32_t) : conf.ksize;
+		ksz = (conf.orderedkeys != 0) ? sizeof(uint32_t) : conf.ksize;
 		if (ksz == 0)
 			ksz = 10;
 		ffactor = (conf.pagesz - 32)/(ksz + conf.dsize + 8);
@@ -330,7 +330,7 @@ run_std_workload(dbp, config)
 {
 	DBT key, data;
 	DBC *dbc;
-	u_int32_t i;
+	uint32_t i;
 	int ret;
 	char kbuf[KBUF_LEN];
 

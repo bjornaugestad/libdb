@@ -15,25 +15,25 @@
  *	Display the primary database's data item.
  */
 int
-entry_print(void *data, size_t len, u_int32_t field_count)
+entry_print(void *data, size_t len, uint32_t field_count)
 {
-	u_int32_t a, *offset;
+	uint32_t a, *offset;
 	u_int i;
 	char *raw;
 
-	memcpy(&a, data, sizeof(u_int32_t));
+	memcpy(&a, data, sizeof(uint32_t));
 	printf("\tversion: %lu\n", (u_long)a);
 
-	offset = (u_int32_t *)data + 1;
+	offset = (uint32_t *)data + 1;
 	if (field_count == 0) {
-		memcpy(&a, offset++, sizeof(u_int32_t));
+		memcpy(&a, offset++, sizeof(uint32_t));
 		printf("\tcolumn map: %lu fields: {%.*s}\n", (u_long)a,
-		    (int)(len - 2 * sizeof(u_int32_t)),
-		    (u_int8_t *)data + 2 * sizeof(u_int32_t));
+		    (int)(len - 2 * sizeof(uint32_t)),
+		    (u_int8_t *)data + 2 * sizeof(uint32_t));
 	} else {
 		raw = (char *)(offset + (field_count + 1));
 		for (i = 0; i < field_count; ++i) {
-			memcpy(&a, &offset[i], sizeof(u_int32_t));
+			memcpy(&a, &offset[i], sizeof(uint32_t));
 			len = OFFSET_LEN(offset, i);
 			printf("\toffset %4lu: len %4lu: {%.*s}\n",
 			    (u_long)offset[i],
@@ -124,7 +124,7 @@ secondary_callback(DB *db_arg, const DBT *key, const DBT *data, DBT *result)
 	switch (f->type) {
 	case STRING:
 		result->data = *(char **)faddr;
-		result->size = (u_int32_t)strlen(*(char **)faddr) + 1;
+		result->size = (uint32_t)strlen(*(char **)faddr) + 1;
 		break;
 	case DOUBLE:
 		if ((addr = malloc(sizeof(double))) == NULL)

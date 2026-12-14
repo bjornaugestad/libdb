@@ -312,7 +312,7 @@ env_Cmd(clientData, interp, objc, objv)
 	db_timeout_t timeout;
 	size_t size;
 	time_t timeval;
-	u_int32_t bytes, gbytes, value;
+	uint32_t bytes, gbytes, value;
 	long shm_key;
 	int cmdindex, i, intvalue, listobjc, ncache, result, ret;
 	const char *strval, **dirs;
@@ -320,7 +320,7 @@ env_Cmd(clientData, interp, objc, objv)
 #ifdef CONFIG_TEST
 	DBTCL_INFO *logcip;
 	DB_LOGC *logc;
-	u_int32_t lockid;
+	uint32_t lockid;
 	long newval, otherval;
 #endif
 
@@ -410,7 +410,7 @@ env_Cmd(clientData, interp, objc, objv)
 		result = Tcl_GetLongFromObj(interp, objv[2], &newval);
 		if (result != TCL_OK)
 			return (result);
-		ret = dbenv->lock_id_free(dbenv, (u_int32_t)newval);
+		ret = dbenv->lock_id_free(dbenv, (uint32_t)newval);
 		result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 		    "lock id_free");
 		break;
@@ -426,7 +426,7 @@ env_Cmd(clientData, interp, objc, objv)
 		if (result != TCL_OK)
 			return (result);
 		ret = __lock_id_set(dbenv->env,
-		    (u_int32_t)newval, (u_int32_t)otherval);
+		    (uint32_t)newval, (uint32_t)otherval);
 		result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 		    "lock id_free");
 		break;
@@ -725,7 +725,7 @@ env_Cmd(clientData, interp, objc, objv)
 		if (result != TCL_OK)
 			return (result);
 		ret = __txn_id_set(dbenv->env,
-		    (u_int32_t)newval, (u_int32_t)otherval);
+		    (uint32_t)newval, (uint32_t)otherval);
 		result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 		    "txn setid");
 		break;
@@ -1271,7 +1271,7 @@ tcl_EnvRemove(interp, objc, objv)
 		ENVREM_USE_ENVIRON_ROOT
 	};
 	DB_ENV *dbenv;
-	u_int32_t cflag, enc_flag, flag, forceflag, sflag;
+	uint32_t cflag, enc_flag, flag, forceflag, sflag;
 	int i, optindex, result, ret;
 	char *datadir, *home, *logdir, *mddir, *passwd, *tmpdir;
 
@@ -1534,7 +1534,7 @@ tcl_EnvClose(interp, objc, objv, dbenv, envip)
 		FORCESYNC
 	};
 	int i, result, ret, t_ret;
-	u_int32_t flags;
+	uint32_t flags;
 
 	result = TCL_OK;
 	flags = 0;
@@ -1598,7 +1598,7 @@ tcl_EnvIdReset(interp, objc, objv, dbenv)
 		IDENCRYPT
 	};
 	int enc, i, result, ret;
-	u_int32_t flags;
+	uint32_t flags;
 	char *file;
 
 	result = TCL_OK;
@@ -1650,7 +1650,7 @@ tcl_EnvLsnReset(interp, objc, objv, dbenv)
 		IDENCRYPT
 	};
 	int enc, i, result, ret;
-	u_int32_t flags;
+	uint32_t flags;
 	char *file;
 
 	result = TCL_OK;
@@ -1743,7 +1743,7 @@ tcl_EnvVerbose(interp, dbenv, which, onoff)
 		ENVVERB_ON
 	};
 	int on, optindex, ret;
-	u_int32_t wh;
+	uint32_t wh;
 
 	if (Tcl_GetIndexFromObj(interp, which, verbwhich, "option",
 	    TCL_EXACT, &optindex) != TCL_OK)
@@ -1931,10 +1931,10 @@ env_EventInfo(interp, objc, objv, dbenv, ip)
 	DB_LSN *lsn;
 	Tcl_Obj *lsnlist[2], *myobjv[2], *one_event, *res;
 	int clear, enc, i, ret, t_ret;
-	u_int32_t bit_flag;
+	uint32_t bit_flag;
 
 	static const struct {
-		u_int32_t flag;
+		uint32_t flag;
 		char *name;
 	} event_names[] = {
 		{ DB_EVENT_PANIC, "panic" },
@@ -2142,7 +2142,7 @@ tcl_EnvSetFlags(interp, dbenv, which, onoff)
 		ENVSF_ON
 	};
 	int on, optindex, ret;
-	u_int32_t wh;
+	uint32_t wh;
 
 	if (Tcl_GetIndexFromObj(interp, which, sfwhich, "option",
 	    TCL_EXACT, &optindex) != TCL_OK)
@@ -2431,7 +2431,7 @@ env_DbRemove(interp, objc, objv, dbenv)
 		TCL_EDBREM_ENDARG
 	};
 	DB_TXN *txn;
-	u_int32_t flag;
+	uint32_t flag;
 	int endarg, i, optindex, result, ret, subdblen;
 	u_char *subdbtmp;
 	char *arg, *db, *dbr, *subdb, *subdbr, msg[MSG_SIZE];
@@ -2622,7 +2622,7 @@ env_DbRename(interp, objc, objv, dbenv)
 		TCL_EDBMV_ENDARG
 	};
 	DB_TXN *txn;
-	u_int32_t flag;
+	uint32_t flag;
 	int endarg, i, newlen, optindex, result, ret, subdblen;
 	u_char *subdbtmp;
 	char *arg, *db, *dbr, *newname, *newnamer, *subdb, *subdbr;
@@ -2827,12 +2827,12 @@ env_GetFlags(interp, objc, objv, dbenv)
 	DB_ENV *dbenv;
 {
 	int i, ret, result;
-	u_int32_t flags;
+	uint32_t flags;
 	char buf[512];
 	Tcl_Obj *res;
 
 	static const struct {
-		u_int32_t flag;
+		uint32_t flag;
 		char *arg;
 	} open_flags[] = {
 		{ DB_AUTO_COMMIT, "-auto_commit" },
@@ -2896,12 +2896,12 @@ env_GetOpenFlag(interp, objc, objv, dbenv)
 	DB_ENV *dbenv;
 {
 	int i, ret, result;
-	u_int32_t flags;
+	uint32_t flags;
 	char buf[512];
 	Tcl_Obj *res;
 
 	static const struct {
-		u_int32_t flag;
+		uint32_t flag;
 		char *arg;
 	} open_flags[] = {
 		{ DB_CREATE, "-create" },
@@ -2966,12 +2966,12 @@ tcl_EnvGetEncryptFlags(interp, objc, objv, dbenv)
 	DB_ENV *dbenv;			/* Database pointer */
 {
 	int i, ret, result;
-	u_int32_t flags;
+	uint32_t flags;
 	char buf[512];
 	Tcl_Obj *res;
 
 	static const struct {
-		u_int32_t flag;
+		uint32_t flag;
 		char *arg;
 	} encrypt_flags[] = {
 		{ DB_ENCRYPT_AES, "-encryptaes" },
@@ -3016,11 +3016,11 @@ env_GetLockDetect(interp, objc, objv, dbenv)
 	DB_ENV *dbenv;
 {
 	int i, ret, result;
-	u_int32_t lk_detect;
+	uint32_t lk_detect;
 	const char *answer;
 	Tcl_Obj *res;
 	static const struct {
-		u_int32_t flag;
+		uint32_t flag;
 		char *name;
 	} lk_detect_returns[] = {
 		{ DB_LOCK_DEFAULT, "default" },
@@ -3066,7 +3066,7 @@ env_GetTimeout(interp, objc, objv, dbenv)
 	DB_ENV *dbenv;
 {
 	static const struct {
-		u_int32_t flag;
+		uint32_t flag;
 		char *arg;
 	} timeout_flags[] = {
 		{ DB_SET_LOCK_TIMEOUT, "lock" },
@@ -3076,7 +3076,7 @@ env_GetTimeout(interp, objc, objv, dbenv)
 	};
 	Tcl_Obj *res;
 	db_timeout_t timeout;
-	u_int32_t which;
+	uint32_t which;
 	int i, ret, result;
 	const char *arg;
 
@@ -3119,7 +3119,7 @@ env_GetVerbose(interp, objc, objv, dbenv)
 	DB_ENV *dbenv;
 {
 	static const struct {
-		u_int32_t flag;
+		uint32_t flag;
 		char *arg;
 	} verbose_flags[] = {
 		{ DB_VERB_BACKUP, "backup" },
@@ -3142,7 +3142,7 @@ env_GetVerbose(interp, objc, objv, dbenv)
 		{ 0, NULL }
 	};
 	Tcl_Obj *res;
-	u_int32_t which;
+	uint32_t which;
 	int i, onoff, ret, result;
 	const char *arg, *answer;
 
@@ -3300,7 +3300,7 @@ tcl_EnvStatPrint(interp, objc, objv, dbenv)
 		ENVSTATPRTCLEAR,
 		ENVSTATPRTSUB
 	};
-	u_int32_t flag;
+	uint32_t flag;
 	int i, optindex, result, ret;
 
 	result = TCL_OK;

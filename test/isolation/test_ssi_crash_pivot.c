@@ -200,7 +200,7 @@ get_int(DB *db, DB_TXN *txn, const char *key, int *out)
 	memset(&k, 0, sizeof(k));
 	memset(&d, 0, sizeof(d));
 	k.data = (void *)key;
-	k.size = (u_int32_t)strlen(key);
+	k.size = (uint32_t)strlen(key);
 	d.data = &val;
 	d.ulen = sizeof(val);
 	d.flags = DB_DBT_USERMEM;
@@ -218,7 +218,7 @@ put_int(DB *db, DB_TXN *txn, const char *key, int val)
 	memset(&k, 0, sizeof(k));
 	memset(&d, 0, sizeof(d));
 	k.data = (void *)key;
-	k.size = (u_int32_t)strlen(key);
+	k.size = (uint32_t)strlen(key);
 	d.data = &val;
 	d.size = sizeof(val);
 	return (db->put(db, txn, &k, &d, 0));
@@ -242,7 +242,7 @@ rmtree(const char *dir)
  *	commit for that point to mean what it says.
  */
 static void
-env_open(DB_ENV **envp, DB **ap, DB **bp, u_int32_t extra)
+env_open(DB_ENV **envp, DB **ap, DB **bp, uint32_t extra)
 {
 	DB_ENV *env;
 	int rc;
@@ -264,7 +264,7 @@ env_open(DB_ENV **envp, DB **ap, DB **bp, u_int32_t extra)
 	*envp = env;
 
 	if (ap != NULL) {
-		u_int32_t oflags = DB_MULTIVERSION | DB_AUTO_COMMIT |
+		uint32_t oflags = DB_MULTIVERSION | DB_AUTO_COMMIT |
 		    DB_THREAD | DB_CREATE;
 		if ((rc = db_create(ap, env, 0)) != 0)
 			die("db_create A", rc);

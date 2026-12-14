@@ -17,15 +17,15 @@
 
 static int __rep_collect_txn (ENV *, DB_LSN *, LSN_COLLECTION *);
 static int __rep_do_ckp (ENV *, DBT *, __rep_control_args *);
-static int __rep_fire_newmaster (ENV *, u_int32_t, int);
-static int __rep_fire_startupdone (ENV *, u_int32_t, int);
+static int __rep_fire_newmaster (ENV *, uint32_t, int);
+static int __rep_fire_startupdone (ENV *, uint32_t, int);
 static int __rep_getnext (ENV *, DB_THREAD_INFO *);
 static int __rep_lsn_cmp (const void *, const void *);
 static int __rep_newfile (ENV *, __rep_control_args *, DBT *);
 static int __rep_process_rec __P((ENV *, DB_THREAD_INFO *, __rep_control_args *,
     DBT *, db_timespec *, DB_LSN *));
 static int __rep_remfirst (ENV *, DB_THREAD_INFO *, DBT *, DBT *);
-static int __rep_skip_msg (ENV *, REP *, int, u_int32_t);
+static int __rep_skip_msg (ENV *, REP *, int, uint32_t);
 
 /* Used to consistently designate which messages ought to be received where. */
 
@@ -228,7 +228,7 @@ __rep_process_message_int(env, control, rec, eid, ret_lsnp)
 	__rep_control_args *rp, tmprp;
 	__rep_egen_args egen_arg;
 	size_t len;
-	u_int32_t gen, rep_version;
+	uint32_t gen, rep_version;
 	int cmp, do_sync, lockout, master_id, recovering, ret, t_ret;
 	time_t savetime;
 	u_int8_t buf[__REP_MAXMSG_SIZE];
@@ -279,8 +279,8 @@ __rep_process_message_int(env, control, rec, eid, ret_lsnp)
 		tmprp.rectype = rp46->rectype;
 		tmprp.gen = rp46->gen;
 		tmprp.flags = rp46->flags;
-		tmprp.msg_sec = (u_int32_t)rp46->msg_time.tv_sec;
-		tmprp.msg_nsec = (u_int32_t)rp46->msg_time.tv_nsec;
+		tmprp.msg_sec = (uint32_t)rp46->msg_time.tv_sec;
+		tmprp.msg_nsec = (uint32_t)rp46->msg_time.tv_nsec;
 	} else
 		if ((ret = __rep_control_unmarshal(env, &tmprp,
 		    control->data, control->size, NULL)) != 0)
@@ -529,7 +529,7 @@ __rep_process_message_int(env, control, rec, eid, ret_lsnp)
 		 */
 		ANYSITE(rep);
 		if (rp->rep_version < DB_REPVERSION_47)
-			egen_arg.egen = *(u_int32_t *)rec->data;
+			egen_arg.egen = *(uint32_t *)rec->data;
 		else if ((ret = __rep_egen_unmarshal(env, &egen_arg,
 		    rec->data, rec->size, NULL)) != 0)
 			return (ret);
@@ -1096,7 +1096,7 @@ __rep_apply(env, ip, rp, rec, ret_lsnp, is_dupp, last_lsnp)
 	LOG *lp;
 	REP *rep;
 	db_timespec msg_time, max_ts;
-	u_int32_t gen, rectype;
+	uint32_t gen, rectype;
 	int cmp, event, master, newfile_seen, ret, set_apply, t_ret;
 
 	COMPQUIET(gen, 0);
@@ -1541,7 +1541,7 @@ __rep_process_txn(env, rec)
 	__txn_regop_args *txn_args;
 	__txn_regop_42_args *txn42_args;
 	__txn_prepare_args *prep_args;
-	u_int32_t rectype;
+	uint32_t rectype;
 	u_int i;
 	int ret, t_ret;
 
@@ -1703,7 +1703,7 @@ __rep_collect_txn(env, lsnp, lc)
 	DB_LOGC *logc;
 	DB_LSN c_lsn;
 	DBT data;
-	u_int32_t rectype;
+	uint32_t rectype;
 	u_int nalloc;
 	int ret, t_ret;
 
@@ -1736,13 +1736,13 @@ __rep_collect_txn(env, lsnp, lc)
 
 			/*
 			 * Explicitly copy the previous lsn.  The record
-			 * starts with a u_int32_t record type, a u_int32_t
+			 * starts with a uint32_t record type, a uint32_t
 			 * txn id, and then the DB_LSN (prev_lsn) that we
 			 * want.  We copy explicitly because we have no idea
 			 * what kind of record this is.
 			 */
 			LOGCOPY_TOLSN(env, lsnp, (u_int8_t *)data.data +
-			    sizeof(u_int32_t) + sizeof(u_int32_t));
+			    sizeof(uint32_t) + sizeof(uint32_t));
 		}
 
 		if (ret != 0)
@@ -1809,7 +1809,7 @@ __rep_newfile(env, rp, rec)
     (u_long) rp->log_version));
 			nf_args.version = rp->log_version;
 		} else if (rp->rep_version < DB_REPVERSION_47)
-			nf_args.version = *(u_int32_t *)rec->data;
+			nf_args.version = *(uint32_t *)rec->data;
 		else if ((ret = __rep_newfile_unmarshal(env, &nf_args,
 		    rec->data, rec->size, NULL)) != 0)
 			return (ret);
@@ -2029,7 +2029,7 @@ __rep_process_rec(env, ip, rp, rec, ret_tsp, ret_lsnp)
 	REP *rep;
 	DB_LSN lsn;
 	db_timespec msg_time;
-	u_int32_t rectype, txnid;
+	uint32_t rectype, txnid;
 	int ret, t_ret;
 
 	db_rep = env->rep_handle;
@@ -2114,7 +2114,7 @@ __rep_process_rec(env, ip, rp, rec, ret_tsp, ret_lsnp)
 		 * change.
 		 */
 		LOGCOPY_32(env, &txnid,
-		    (u_int8_t *)rec->data + sizeof(u_int32_t));
+		    (u_int8_t *)rec->data + sizeof(uint32_t));
 		if (txnid == TXN_INVALID)
 			ret = __db_dispatch(env, &env->recover_dtab,
 			    rec, &rp->lsn, DB_TXN_APPLY, NULL);
@@ -2258,7 +2258,7 @@ __rep_resend_req(env, rereq)
 	REP *rep;
 	int master, ret;
 	repsync_t sync_state;
-	u_int32_t gapflags, msgtype, repflags, sendflags;
+	uint32_t gapflags, msgtype, repflags, sendflags;
 
 	db_rep = env->rep_handle;
 	rep = db_rep->region;
@@ -2363,7 +2363,7 @@ __rep_skip_msg(env, rep, eid, rectype)
 	ENV *env;
 	REP *rep;
 	int eid;
-	u_int32_t rectype;
+	uint32_t rectype;
 {
 	int do_req, ret;
 
@@ -2408,14 +2408,14 @@ __rep_skip_msg(env, rep, eid, rectype)
 
 /*
  * __rep_check_missing --
- * PUBLIC: int __rep_check_missing (ENV *, u_int32_t, DB_LSN *);
+ * PUBLIC: int __rep_check_missing (ENV *, uint32_t, DB_LSN *);
  *
  * Check for and request any missing client information.
  */
 int
 __rep_check_missing(env, gen, master_perm_lsn)
 	ENV *env;
-	u_int32_t gen;
+	uint32_t gen;
 	DB_LSN *master_perm_lsn;
 {
 	DB_LOG *dblp;
@@ -2525,7 +2525,7 @@ out:	ENV_LEAVE(env, ip);
 static int
 __rep_fire_newmaster(env, gen, master)
 	ENV *env;
-	u_int32_t gen;
+	uint32_t gen;
 	int master;
 {
 	DB_REP *db_rep;
@@ -2550,7 +2550,7 @@ __rep_fire_newmaster(env, gen, master)
 static int
 __rep_fire_startupdone(env, gen, master)
 	ENV *env;
-	u_int32_t gen;
+	uint32_t gen;
 	int master;
 {
 	DB_REP *db_rep;

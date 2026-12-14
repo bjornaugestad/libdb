@@ -25,7 +25,7 @@
 static char *progname;
 
 /* Write the given data into the given database. */
-static int writedb(DB * dbp, void *buf, u_int32_t size){
+static int writedb(DB * dbp, void *buf, uint32_t size){
 	DBT key, data;
 	size_t len;
 	int ch, ret;
@@ -89,7 +89,7 @@ TPSVCINFO *rqst;
 	memset(&data, 0, sizeof(DBT));
      
 	key.data = buf;
-	key.size = (u_int32_t)strlen(buf);
+	key.size = (uint32_t)strlen(buf);
 	data.flags = DB_DBT_MALLOC;
 		
 	/* Get the data that the calling server inserted into db1 */

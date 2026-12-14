@@ -19,13 +19,13 @@
  * __heap_stat --
  *	Gather/print the heap statistics
  *
- * PUBLIC: int __heap_stat (DBC *, void *, u_int32_t);
+ * PUBLIC: int __heap_stat (DBC *, void *, uint32_t);
  */
 int
 __heap_stat(dbc, spp, flags)
 	DBC *dbc;
 	void *spp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_HEAP_STAT *sp;
@@ -119,12 +119,12 @@ err:	/* Discard metadata page. */
  * __heap_stat_print --
  *	Display heap statistics.
  *
- * PUBLIC: int __heap_stat_print (DBC *, u_int32_t);
+ * PUBLIC: int __heap_stat_print (DBC *, uint32_t);
  */
 int
 __heap_stat_print(dbc, flags)
 	DBC *dbc;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_HEAP_STAT *sp;
@@ -222,7 +222,7 @@ int
 __heap_stat(dbc, spp, flags)
 	DBC *dbc;
 	void *spp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(spp, NULL);
 	COMPQUIET(flags, 0);

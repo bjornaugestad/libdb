@@ -108,12 +108,12 @@ struct __vrfy_dbinfo {
 	u_int8_t	leaf_type;
 
 	/* Queue needs these to verify data pages in the first pass. */
-	u_int32_t	re_pad;		/* Record pad character. */
-	u_int32_t	re_len;		/* Record length. */
-	u_int32_t	rec_page;
-	u_int32_t	page_ext;
-	u_int32_t       first_recno;
-	u_int32_t       last_recno;
+	uint32_t	re_pad;		/* Record pad character. */
+	uint32_t	re_len;		/* Record length. */
+	uint32_t	rec_page;
+	uint32_t	page_ext;
+	uint32_t       first_recno;
+	uint32_t       last_recno;
 	int		nextents;
 	db_pgno_t	*extents;
 
@@ -124,7 +124,7 @@ struct __vrfy_dbinfo {
 #define	VRFY_LEAFCHAIN_BROKEN	0x10	/* Lost one or more Btree leaf pgs. */
 #define	VRFY_QMETA_SET		0x20    /* We've seen a QUEUE meta page and
 					   set things up for it. */
-	u_int32_t	flags;
+	uint32_t	flags;
 }; /* VRFY_DBINFO */
 
 /*
@@ -151,19 +151,19 @@ struct __vrfy_pageinfo {
 	db_indx_t	entries;	/* Actual number of entries. */
 	u_int16_t	unused;
 	db_recno_t	rec_cnt;	/* Record count. */
-	u_int32_t	re_pad;		/* Record pad character. */
-	u_int32_t	re_len;		/* Record length. */
-	u_int32_t	bt_minkey;
-	u_int32_t	h_ffactor;
-	u_int32_t	h_nelem;
+	uint32_t	re_pad;		/* Record pad character. */
+	uint32_t	re_len;		/* Record length. */
+	uint32_t	bt_minkey;
+	uint32_t	h_ffactor;
+	uint32_t	h_nelem;
 
 	/* overflow pages */
 	/*
 	 * Note that refcount is the refcount for an overflow page; pi_refcount
 	 * is this structure's own refcount!
 	 */
-	u_int32_t	refcount;
-	u_int32_t	olen;
+	uint32_t	refcount;
+	uint32_t	olen;
 
 #define	VRFY_DUPS_UNSORTED	0x0001	/* Have to flag the negative! */
 #define	VRFY_HAS_CHKSUM		0x0002
@@ -181,10 +181,10 @@ struct __vrfy_pageinfo {
 #define	VRFY_OVFL_LEAFSEEN	0x2000
 #define	VRFY_HAS_COMPRESS	0x4000
 #define	VRFY_NONEXISTENT	0x8000
-	u_int32_t	flags;
+	uint32_t	flags;
 
 	LIST_ENTRY(__vrfy_pageinfo) links;
-	u_int32_t	pi_refcount;
+	uint32_t	pi_refcount;
 }; /* VRFY_PAGEINFO */
 
 struct __vrfy_childinfo {
@@ -194,12 +194,12 @@ struct __vrfy_childinfo {
 #define	V_DUPLICATE	1		/* off-page dup metadata */
 #define	V_OVERFLOW	2		/* overflow page */
 #define	V_RECNO		3		/* btree internal or leaf page */
-	u_int32_t	type;
+	uint32_t	type;
 	db_recno_t	nrecs;		/* record count on a btree subtree */
-	u_int32_t	tlen;		/* ovfl. item total size */
+	uint32_t	tlen;		/* ovfl. item total size */
 
 	/* The following field is maintained by __db_vrfy_childput. */
-	u_int32_t	refcnt;		/* # of times parent points to child. */
+	uint32_t	refcnt;		/* # of times parent points to child. */
 
 	LIST_ENTRY(__vrfy_childinfo) links;
 }; /* VRFY_CHILDINFO */

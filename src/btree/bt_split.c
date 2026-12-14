@@ -213,7 +213,7 @@ __bam_root(dbc, cp)
 	DB_MPOOLFILE *mpf;
 	PAGE *lp, *rp;
 	db_indx_t split;
-	u_int32_t opflags;
+	uint32_t opflags;
 	int ret, t_ret;
 
 	dbp = dbc->dbp;
@@ -290,7 +290,7 @@ __bam_root(dbc, cp)
 			opflags |= SPL_RECNO;
 		ret = __bam_split_log(dbp, dbc->txn, &LSN(cp->page), 0,
 		    OP_SET(opflags, cp->page), PGNO(lp), &LSN(lp),
-		    PGNO(rp), &LSN(rp), (u_int32_t)NUM_ENT(lp),
+		    PGNO(rp), &LSN(rp), (uint32_t)NUM_ENT(lp),
 		    PGNO_INVALID, &log_lsn, PGNO(cp->page),
 		    &LSN(cp->page), 0, &log_dbt, &rootent[0], &rootent[1]);
 
@@ -353,7 +353,7 @@ __bam_page(dbc, pp, cp)
 	DB_MPOOLFILE *mpf;
 	PAGE *lp, *rp, *alloc_rp, *tp;
 	db_indx_t split;
-	u_int32_t opflags;
+	uint32_t opflags;
 	int ret, t_ret;
 
 	dbp = dbc->dbp;
@@ -473,7 +473,7 @@ __bam_page(dbc, pp, cp)
 		if ((ret = __bam_split_log(dbp, dbc->txn, &LSN(cp->page),
 		    0, OP_SET(opflags, pp->page), PGNO(cp->page),
 		    &LSN(cp->page), PGNO(alloc_rp), &LSN(alloc_rp),
-		    (u_int32_t)NUM_ENT(lp), tp == NULL ? 0 : PGNO(tp),
+		    (uint32_t)NUM_ENT(lp), tp == NULL ? 0 : PGNO(tp),
 		    tp == NULL ? &log_lsn : &LSN(tp), PGNO(pp->page),
 		    &LSN(pp->page), pp->indx, &log_dbt, NULL, &rentry)) != 0) {
 			/*
@@ -590,12 +590,12 @@ err:	if (lp != NULL)
 /*
  * __bam_broot --
  *	Fix up the btree root page after it has been split.
- * PUBLIC: int __bam_broot (DBC *, PAGE *, u_int32_t, PAGE *, PAGE *);
+ * PUBLIC: int __bam_broot (DBC *, PAGE *, uint32_t, PAGE *, PAGE *);
  */
 int
 __bam_broot(dbc, rootp, split, lp, rp)
 	DBC *dbc;
-	u_int32_t split;
+	uint32_t split;
 	PAGE *rootp, *lp, *rp;
 {
 	BINTERNAL bi, bi0, *child_bi;
@@ -798,13 +798,13 @@ __ram_root(dbc, rootp, lp, rp)
  *	though often rchild is a copy of parent[1].page.
  *
  * PUBLIC: int __bam_pinsert
- * PUBLIC:     (DBC *, EPG *, u_int32_t, PAGE *, PAGE *, int);
+ * PUBLIC:     (DBC *, EPG *, uint32_t, PAGE *, PAGE *, int);
  */
 int
 __bam_pinsert(dbc, parent, split, lchild, rchild, flags)
 	DBC *dbc;
 	EPG *parent;
-	u_int32_t split;
+	uint32_t split;
 	PAGE *lchild, *rchild;
 	int flags;
 {
@@ -821,8 +821,8 @@ __bam_pinsert(dbc, parent, split, lchild, rchild, flags)
 	db_indx_t off;
 	db_recno_t nrecs;
 	size_t (*func) (DB *, const DBT *, const DBT *);
-	int (*pitem) (DBC *, PAGE *, u_int32_t, u_int32_t, DBT *, DBT *);
-	u_int32_t n, nbytes, nksize, oldsize, size;
+	int (*pitem) (DBC *, PAGE *, uint32_t, uint32_t, DBT *, DBT *);
+	uint32_t n, nbytes, nksize, oldsize, size;
 	int ret;
 
 	dbp = dbc->dbp;
@@ -968,7 +968,7 @@ __bam_pinsert(dbc, parent, split, lchild, rchild, flags)
 				goto noprefix;
 			DB_INIT_DBT(a, tmp_bk->data, tmp_bk->len);
 			DB_INIT_DBT(b, child_bk->data, child_bk->len);
-			nksize = (u_int32_t)func(dbp, &a, &b);
+			nksize = (uint32_t)func(dbp, &a, &b);
 			if ((n = BINTERNAL_PSIZE(nksize)) < nbytes)
 				nbytes = n;
 			else
@@ -1297,13 +1297,13 @@ sort:	splitp = off;
  * __bam_copy --
  *	Copy a set of records from one page to another.
  *
- * PUBLIC: int __bam_copy (DB *, PAGE *, PAGE *, u_int32_t, u_int32_t);
+ * PUBLIC: int __bam_copy (DB *, PAGE *, PAGE *, uint32_t, uint32_t);
  */
 int
 __bam_copy(dbp, pp, cp, nxt, stop)
 	DB *dbp;
 	PAGE *pp, *cp;
-	u_int32_t nxt, stop;
+	uint32_t nxt, stop;
 {
 	BINTERNAL *bi, internal;
 	db_indx_t *cinp, nbytes, off, *pinp;

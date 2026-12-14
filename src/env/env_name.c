@@ -204,12 +204,12 @@ __db_appname(env, appname, file, dirp, namep)
  * __db_tmp_open --
  *	Create a temporary file.
  *
- * PUBLIC: int __db_tmp_open (ENV *, u_int32_t, DB_FH **);
+ * PUBLIC: int __db_tmp_open (ENV *, uint32_t, DB_FH **);
  */
 int
 __db_tmp_open(env, oflags, fhpp)
 	ENV *env;
-	u_int32_t oflags;
+	uint32_t oflags;
 	DB_FH **fhpp;
 {
 	pid_t pid;

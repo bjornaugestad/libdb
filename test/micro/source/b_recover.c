@@ -18,7 +18,7 @@ b_recover(int argc, char *argv[])
 	DBT key, data;
 	DB_ENV *dbenv;
 	DB_TXN *txn;
-	u_int32_t cachesize;
+	uint32_t cachesize;
 	int ch, i, count;
 
 	/*
@@ -33,7 +33,7 @@ b_recover(int argc, char *argv[])
 	while ((ch = getopt(argc, argv, "C:c:")) != EOF)
 		switch (ch) {
 		case 'C':
-			cachesize = (u_int32_t)atoi(optarg);
+			cachesize = (uint32_t)atoi(optarg);
 			break;
 		case 'c':
 			count = atoi(optarg);

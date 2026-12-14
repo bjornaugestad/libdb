@@ -66,7 +66,7 @@ iso_set_partitions(DB_ENV *dbenv)
 		return (0);
 	if ((nparts = atoi(s)) <= 0)
 		return (0);
-	return (dbenv->set_lk_partitions(dbenv, (u_int32_t)nparts));
+	return (dbenv->set_lk_partitions(dbenv, (uint32_t)nparts));
 }
 
 /*
@@ -78,7 +78,7 @@ static void
 iso_report_partitions(DB_ENV *dbenv)
 {
 	static int reported = 0;
-	u_int32_t nparts;
+	uint32_t nparts;
 
 	if (reported)			/* Drivers that reopen per scenario. */
 		return;

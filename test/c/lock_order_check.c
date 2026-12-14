@@ -90,7 +90,7 @@ ck(int ret, const char *what, int line)
  *	DB_TXN_SNAPSHOT alone passes at every partition count and proves nothing.
  */
 static void
-workload(u_int32_t nparts)
+workload(uint32_t nparts)
 {
 	DB_ENV *env;
 	DB *db;
@@ -233,7 +233,7 @@ main(int argc, char **argv)
 			if (two_env() != 0)
 				return (1);
 		} else
-			workload((u_int32_t)atoi(argv[2]));
+			workload((uint32_t)atoi(argv[2]));
 		printf("ARM_COMPLETED\n");
 		return (0);
 	}

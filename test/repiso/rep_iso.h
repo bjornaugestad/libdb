@@ -45,8 +45,8 @@
 
 /* Transport (rep_iso_net.c). */
 int  riso_send __P((DB_ENV *, const DBT *, const DBT *, const DB_LSN *,
-	int, u_int32_t));
-void riso_event (DB_ENV *, u_int32_t, void *);
+	int, uint32_t));
+void riso_event (DB_ENV *, uint32_t, void *);
 int  riso_listen (int);
 int  riso_connect (const char *, int, int);
 int  riso_start_reader (DB_ENV *);

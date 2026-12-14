@@ -108,7 +108,7 @@ extern "C" {
 } while (0)
 #undef	P_32_SWAP
 #define	P_32_SWAP(a) do {						\
-	u_int32_t _tmp;							\
+	uint32_t _tmp;							\
 	P_32_COPY(a, &_tmp);						\
 	P_32_COPYSWAP(&_tmp, a);					\
 } while (0)
@@ -144,7 +144,7 @@ extern "C" {
 #undef	SWAP32
 #define	SWAP32(p) {							\
 	P_32_SWAP(p);							\
-	(p) += sizeof(u_int32_t);					\
+	(p) += sizeof(uint32_t);					\
 }
 #undef	SWAP16
 #define	SWAP16(p) {							\
@@ -178,8 +178,8 @@ extern "C" {
 		tmp[1] = *p++;						\
 		tmp[0] = *p++;						\
 	} else {							\
-		memcpy(&i, p, sizeof(u_int32_t));			\
-		p = (u_int8_t *)p + sizeof(u_int32_t);			\
+		memcpy(&i, p, sizeof(uint32_t));			\
+		p = (u_int8_t *)p + sizeof(uint32_t);			\
 	}								\
 } while (0)
 
@@ -206,8 +206,8 @@ extern "C" {
 		*tmp++ = ((u_int8_t *)&(i))[1];				\
 		*tmp++ = ((u_int8_t *)&(i))[0];				\
 	} else								\
-		memcpy(p, &i, sizeof(u_int32_t));			\
-	p = (u_int8_t *)p + sizeof(u_int32_t);				\
+		memcpy(p, &i, sizeof(uint32_t));			\
+	p = (u_int8_t *)p + sizeof(uint32_t);				\
 } while (0)
 
 #undef	DB_HTONS_COPYOUT
@@ -233,7 +233,7 @@ extern "C" {
 	if (LOG_SWAPPED(env))						\
 		P_32_COPYSWAP((p), (x));				\
 	else								\
-		memcpy((x), (p), sizeof(u_int32_t));			\
+		memcpy((x), (p), sizeof(uint32_t));			\
 } while (0)
 
 #define	LOGCOPY_16(env, x, p) do {					\
@@ -246,13 +246,13 @@ extern "C" {
 #define	LOGCOPY_TOLSN(env, lsnp, p) do {				\
 	LOGCOPY_32((env), &(lsnp)->file, (p));				\
 	LOGCOPY_32((env), &(lsnp)->offset,				\
-	    (u_int8_t *)(p) + sizeof(u_int32_t));			\
+	    (u_int8_t *)(p) + sizeof(uint32_t));			\
 } while (0)
 
 #define	LOGCOPY_FROMLSN(env, p, lsnp) do {				\
 	LOGCOPY_32((env), (p), &(lsnp)->file);				\
 	LOGCOPY_32((env),						\
-	    (u_int8_t *)(p) + sizeof(u_int32_t), &(lsnp)->offset);	\
+	    (u_int8_t *)(p) + sizeof(uint32_t), &(lsnp)->offset);	\
 } while (0)
 
 #if defined(__cplusplus)

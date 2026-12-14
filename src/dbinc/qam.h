@@ -35,13 +35,13 @@ struct __qcursor {
 	/* Per-thread information: queue private. */
 	db_recno_t	 recno;		/* Current record number. */
 
-	u_int32_t	 flags;
+	uint32_t	 flags;
 };
 
 typedef struct __mpfarray {
-	u_int32_t n_extent;		/* Number of extents in table. */
-	u_int32_t low_extent;		/* First extent open. */
-	u_int32_t hi_extent;		/* Last extent open. */
+	uint32_t n_extent;		/* Number of extents in table. */
+	uint32_t low_extent;		/* First extent open. */
+	uint32_t hi_extent;		/* Last extent open. */
 	struct __qmpf {
 		int pinref;
 		DB_MPOOLFILE *mpf;
@@ -56,9 +56,9 @@ struct __queue {
 	db_pgno_t q_root;		/* Database root page. */
 
 	int	  re_pad;		/* Fixed-length padding byte. */
-	u_int32_t re_len;		/* Length for fixed-length records. */
-	u_int32_t rec_page;		/* records per page */
-	u_int32_t page_ext;		/* Pages per extent */
+	uint32_t re_len;		/* Length for fixed-length records. */
+	uint32_t rec_page;		/* records per page */
+	uint32_t page_ext;		/* Pages per extent */
 	MPFARRAY array1, array2;	/* File arrays. */
 
 					/* Extent file configuration: */
@@ -93,7 +93,7 @@ struct __queue {
 
 typedef struct __qam_filelist {
 	DB_MPOOLFILE *mpf;
-	u_int32_t id;
+	uint32_t id;
 } QUEUE_FILELIST;
 
 /*
@@ -113,8 +113,8 @@ typedef struct __qam_filelist {
  */
 #define	CALC_QAM_RECNO_PER_PAGE(dbp)					\
     (((dbp)->pgsize - QPAGE_SZ(dbp)) /					\
-    (u_int32_t)DB_ALIGN((uintmax_t)SSZA(QAMDATA, data) +		\
-    ((QUEUE *)(dbp)->q_internal)->re_len, sizeof(u_int32_t)))
+    (uint32_t)DB_ALIGN((uintmax_t)SSZA(QAMDATA, data) +		\
+    ((QUEUE *)(dbp)->q_internal)->re_len, sizeof(uint32_t)))
 
 #define	QAM_RECNO_PER_PAGE(dbp)	(((QUEUE*)(dbp)->q_internal)->rec_page)
 
@@ -129,13 +129,13 @@ typedef struct __qam_filelist {
     QAM_PAGE_EXTENT(dbp, QAM_RECNO_PAGE(dbp, recno))
 
 #define	QAM_RECNO_INDEX(dbp, pgno, recno)				\
-    (u_int32_t)(((recno) - 1) - (QAM_RECNO_PER_PAGE(dbp)		\
+    (uint32_t)(((recno) - 1) - (QAM_RECNO_PER_PAGE(dbp)		\
     * (pgno - ((QUEUE *)(dbp)->q_internal)->q_root)))
 
 #define	QAM_GET_RECORD(dbp, page, index)				\
     ((QAMDATA *)((u_int8_t *)(page) + (QPAGE_SZ(dbp) +			\
     (DB_ALIGN((uintmax_t)SSZA(QAMDATA, data) +				\
-    ((QUEUE *)(dbp)->q_internal)->re_len, sizeof(u_int32_t)) * index))))
+    ((QUEUE *)(dbp)->q_internal)->re_len, sizeof(uint32_t)) * index))))
 
 #define QAM_OUTSIDE_QUEUE(meta, recno)					\
 	(((meta)->cur_recno >= (meta)->first_recno ?			\

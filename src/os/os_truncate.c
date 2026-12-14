@@ -14,14 +14,14 @@
  * __os_truncate --
  *	Truncate the file.
  *
- * PUBLIC: int __os_truncate (ENV *, DB_FH *, db_pgno_t, u_int32_t);
+ * PUBLIC: int __os_truncate (ENV *, DB_FH *, db_pgno_t, uint32_t);
  */
 int
 __os_truncate(env, fhp, pgno, pgsize)
 	ENV *env;
 	DB_FH *fhp;
 	db_pgno_t pgno;
-	u_int32_t pgsize;
+	uint32_t pgsize;
 {
 	DB_ENV *dbenv;
 	off_t offset;

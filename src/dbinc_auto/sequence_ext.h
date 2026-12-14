@@ -6,8 +6,8 @@
 extern "C" {
 #endif
 
-int __seq_stat (DB_SEQUENCE *, DB_SEQUENCE_STAT **, u_int32_t);
-int __seq_stat_print (DB_SEQUENCE *, u_int32_t);
+int __seq_stat (DB_SEQUENCE *, DB_SEQUENCE_STAT **, uint32_t);
+int __seq_stat_print (DB_SEQUENCE *, uint32_t);
 const FN * __db_get_seq_flags_fn (void);
 
 #if defined(__cplusplus)

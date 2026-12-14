@@ -42,13 +42,13 @@
 #include "db_int.h"
 
 /*
- * PUBLIC: u_int32_t __db_log2 (u_int32_t);
+ * PUBLIC: uint32_t __db_log2 (uint32_t);
  */
-u_int32_t
+uint32_t
 __db_log2(num)
-	u_int32_t num;
+	uint32_t num;
 {
-	u_int32_t i, limit;
+	uint32_t i, limit;
 
 	limit = 1;
 	for (i = 0; limit < num; limit = limit << 1)

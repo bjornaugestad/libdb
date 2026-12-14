@@ -39,7 +39,7 @@ typedef struct __aio_uring_state {
 typedef struct __aio_uring_op {
 	void		*cookie;
 	db_aio_done_fn	 done;
-	u_int32_t	 len;		/* expected transfer (read/write). */
+	uint32_t	 len;		/* expected transfer (read/write). */
 	int		 op;		/* DB_IO_READ / DB_IO_WRITE. */
 } AIO_URING_OP;
 
@@ -175,7 +175,7 @@ __aio_uring_reap(env, ctx, max, wait)
 			if (cqe->res < 0)
 				ret = -cqe->res;
 			else
-				ret = ((u_int32_t)cqe->res == rec->len) ?
+				ret = ((uint32_t)cqe->res == rec->len) ?
 				    0 : EIO;
 			if (rec->done != NULL)
 				rec->done(env, rec->cookie, ret);

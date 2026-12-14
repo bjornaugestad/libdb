@@ -62,7 +62,7 @@ int
 __ham_31_hash(dbp, real_name, flags, fhp, h, dirtyp)
 	DB *dbp;
 	char *real_name;
-	u_int32_t flags;
+	uint32_t flags;
 	DB_FH *fhp;
 	PAGE *h;
 	int *dirtyp;
@@ -79,7 +79,7 @@ int
 __ham_31_hashmeta(dbp, real_name, flags, fhp, h, dirtyp)
 	DB *dbp;
 	char *real_name;
-	u_int32_t flags;
+	uint32_t flags;
 	DB_FH *fhp;
 	PAGE *h;
 	int *dirtyp;
@@ -96,7 +96,7 @@ int
 __ham_46_hash(dbp, real_name, flags, fhp, h, dirtyp)
 	DB *dbp;
 	char *real_name;
-	u_int32_t flags;
+	uint32_t flags;
 	DB_FH *fhp;
 	PAGE *h;
 	int *dirtyp;
@@ -113,7 +113,7 @@ int
 __ham_46_hashmeta(dbp, real_name, flags, fhp, h, dirtyp)
 	DB *dbp;
 	char *real_name;
-	u_int32_t flags;
+	uint32_t flags;
 	DB_FH *fhp;
 	PAGE *h;
 	int *dirtyp;
@@ -201,7 +201,7 @@ __ham_meta2pgset(dbp, vdp, hmeta, flags, pgset)
 	DB *dbp;
 	VRFY_DBINFO *vdp;
 	HMETA *hmeta;
-	u_int32_t flags;
+	uint32_t flags;
 	DB *pgset;
 {
 	COMPQUIET(vdp, NULL);
@@ -295,7 +295,7 @@ __ham_open(dbp, ip, txn, name, base_pgno, flags)
 	DB_TXN *txn;
 	const char *name;
 	db_pgno_t base_pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(ip, NULL);
 	COMPQUIET(txn, NULL);
@@ -350,7 +350,7 @@ __ham_reclaim(dbp, ip, txn, flags)
 	DB *dbp;
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(txn, NULL);
 	COMPQUIET(ip, NULL);
@@ -366,7 +366,7 @@ __ham_salvage(dbp, vdp, pgno, h, handle, callback, flags)
 	PAGE *h;
 	void *handle;
 	int (*callback) (void *, const void *);
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(vdp, NULL);
 	COMPQUIET(pgno, 0);
@@ -381,7 +381,7 @@ int
 __ham_stat(dbc, spp, flags)
 	DBC *dbc;
 	void *spp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(spp, NULL);
 	COMPQUIET(flags, 0);
@@ -391,7 +391,7 @@ __ham_stat(dbc, spp, flags)
 int
 __ham_stat_print(dbc, flags)
 	DBC *dbc;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 	return (__db_no_hash_am(dbc->env));
@@ -400,7 +400,7 @@ __ham_stat_print(dbc, flags)
 int
 __ham_truncate(dbc, countp)
 	DBC *dbc;
-	u_int32_t *countp;
+	uint32_t *countp;
 {
 	COMPQUIET(countp, NULL);
 	return (__db_no_hash_am(dbc->env));
@@ -412,7 +412,7 @@ __ham_vrfy(dbp, vdp, h, pgno, flags)
 	VRFY_DBINFO *vdp;
 	PAGE *h;
 	db_pgno_t pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(vdp, NULL);
 	COMPQUIET(h, NULL);
@@ -424,12 +424,12 @@ __ham_vrfy(dbp, vdp, h, pgno, flags)
 int
 __ham_vrfy_hashing(dbc, nentries, m, thisbucket, pgno, flags, hfunc)
 	DBC *dbc;
-	u_int32_t nentries;
+	uint32_t nentries;
 	HMETA *m;
-	u_int32_t thisbucket;
+	uint32_t thisbucket;
 	db_pgno_t pgno;
-	u_int32_t flags;
-	u_int32_t (*hfunc) (DB *, const void *, u_int32_t);
+	uint32_t flags;
+	uint32_t (*hfunc) (DB *, const void *, uint32_t);
 {
 	COMPQUIET(nentries, 0);
 	COMPQUIET(m, NULL);
@@ -446,7 +446,7 @@ __ham_vrfy_meta(dbp, vdp, m, pgno, flags)
 	VRFY_DBINFO *vdp;
 	HMETA *m;
 	db_pgno_t pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(vdp, NULL);
 	COMPQUIET(m, NULL);
@@ -460,7 +460,7 @@ __ham_vrfy_structure(dbp, vdp, meta_pgno, flags)
 	DB *dbp;
 	VRFY_DBINFO *vdp;
 	db_pgno_t meta_pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(vdp, NULL);
 	COMPQUIET(meta_pgno, 0);

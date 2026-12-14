@@ -60,7 +60,7 @@ struct __btree;		typedef struct __btree BTREE;
 typedef struct __bam_rsnap {
 	struct __bam_rsnap *next;	/* Chain of superseded copies. */
 	DB_LSN		 lsn;		/* Root LSN this copy was taken at. */
-	u_int32_t	 size;		/* Page size (bytes of copy). */
+	uint32_t	 size;		/* Page size (bytes of copy). */
 	/* The copied root page image follows immediately. */
 } BAM_RSNAP;
 #define	BAM_RSNAP_PAGE(s)	((PAGE *)((u_int8_t *)(s) + sizeof(BAM_RSNAP)))
@@ -307,7 +307,7 @@ struct __cursor {
 	db_indx_t	 ovflsize;	/* Maximum key/data on-page size. */
 
 	db_recno_t	 recno;		/* Current record number. */
-	u_int32_t	 order;		/* Relative order among deleted curs. */
+	uint32_t	 order;		/* Relative order among deleted curs. */
 
 #ifdef HAVE_COMPRESSION
 	/*
@@ -383,7 +383,7 @@ struct __cursor {
 	 * when it is next accessed.
 	 */
 #define	C_COMPRESS_MODIFIED	0x0010	/* Compressed record was modified. */
-	u_int32_t	 flags;
+	uint32_t	 flags;
 };
 
 /*
@@ -427,7 +427,7 @@ struct __cursor {
 	BTREE *__t = (dbc)->dbp->bt_internal;				\
 	BTREE_CURSOR *__cp = (BTREE_CURSOR *)(dbc)->internal;		\
 	db_pgno_t __root;						\
-	u_int32_t __rev = 0;						\
+	uint32_t __rev = 0;						\
 	if ((root_pgno) == PGNO_INVALID) {				\
 		if (__cp->root == PGNO_INVALID) {			\
 			__root = __t->bt_root;				\
@@ -487,9 +487,9 @@ struct __btree {			/* Btree access method. */
 	 */
 	db_pgno_t bt_meta;		/* Database meta-data page. */
 	db_pgno_t bt_root;		/* Database root page. */
-	u_int32_t revision;		/* Revision of root/meta. */
+	uint32_t revision;		/* Revision of root/meta. */
 
-	u_int32_t bt_minkey;		/* Minimum keys per page. */
+	uint32_t bt_minkey;		/* Minimum keys per page. */
 
 					/* Btree comparison function. */
 	int (*bt_compare) (DB *, const DBT *, const DBT *);
@@ -509,7 +509,7 @@ struct __btree {			/* Btree access method. */
 					/* Recno access method. */
 	int	  re_pad;		/* Fixed-length padding byte. */
 	int	  re_delim;		/* Variable-length delimiting byte. */
-	u_int32_t re_len;		/* Length for fixed-length records. */
+	uint32_t re_len;		/* Length for fixed-length records. */
 	char	 *re_source;		/* Source file name. */
 
 	/*

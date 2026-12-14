@@ -799,15 +799,15 @@ __db_pageswap(env, dbp, pp, len, pdata, pgin)
  * __db_recordswap --
  *	Byteswap any database record.
  *
- * PUBLIC: void __db_recordswap __P((u_int32_t,
- * PUBLIC:     u_int32_t, void *, void *, u_int32_t));
+ * PUBLIC: void __db_recordswap __P((uint32_t,
+ * PUBLIC:     uint32_t, void *, void *, uint32_t));
  */
 void
 __db_recordswap(op, size, hdr, data, pgin)
-	u_int32_t op;
-	u_int32_t size;
+	uint32_t op;
+	uint32_t size;
 	void *hdr, *data;
-	u_int32_t pgin;
+	uint32_t pgin;
 {
 	BKEYDATA *bk;
 	BOVERFLOW *bo;

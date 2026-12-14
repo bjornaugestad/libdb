@@ -10,8 +10,8 @@
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 
-static int __db_quicksort __P((DB *, DBT *, DBT *, u_int32_t *, u_int32_t *,
-		u_int32_t *, u_int32_t *, u_int32_t));
+static int __db_quicksort __P((DB *, DBT *, DBT *, uint32_t *, uint32_t *,
+		uint32_t *, uint32_t *, uint32_t));
 
 /*
  * __db_compare_both --
@@ -84,22 +84,22 @@ static int
 __db_quicksort(db, key, data, kstart, kend, dstart, dend, size)
 	DB *db;
 	DBT *key, *data;
-	u_int32_t *kstart, *kend, *dstart, *dend;
-	u_int32_t size;
+	uint32_t *kstart, *kend, *dstart, *dend;
+	uint32_t size;
 {
 	int ret, cmp;
-	u_int32_t tmp, len;
-	u_int32_t *kptr, *dptr, *kl, *dl, *kr, *dr;
+	uint32_t tmp, len;
+	uint32_t *kptr, *dptr, *kl, *dl, *kr, *dr;
 	DBT a, ad, b, bd, m, md;
 	ENV *env;
 
 	struct DB_SORT_quicksort_stack {
-		u_int32_t *kstart;
-		u_int32_t *kend;
-		u_int32_t *dstart;
-		u_int32_t *dend;
+		uint32_t *kstart;
+		uint32_t *kend;
+		uint32_t *dstart;
+		uint32_t *dend;
 	} stackbuf[DB_SORT_STACKSIZE], *stack;
-	u_int32_t soff, slen;
+	uint32_t soff, slen;
 
 	ret = 0;
 	env = db->env;
@@ -121,7 +121,7 @@ __db_quicksort(db, key, data, kstart, kend, dstart, dend, size)
 	if (kend >= kstart) goto pop;
 
 	/* If there's only one value, it's already sorted */
-	len = (u_int32_t)(kstart - kend) / size;
+	len = (uint32_t)(kstart - kend) / size;
 	if (len == 1) goto pop;
 
 	DB_SORT_LOAD_DBT(a, ad, kstart, dstart);
@@ -283,32 +283,32 @@ __db_quicksort(db, key, data, kstart, kend, dstart, dend, size)
  *	Uses an in-place quicksort algorithm, with median of three for the pivot
  *	point.
  *
- * PUBLIC: int __db_sort_multiple (DB *, DBT *, DBT *, u_int32_t);
+ * PUBLIC: int __db_sort_multiple (DB *, DBT *, DBT *, uint32_t);
  */
 int
 __db_sort_multiple(db, key, data, flags)
 	DB *db;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
-	u_int32_t *kstart, *kend, *dstart, *dend;
+	uint32_t *kstart, *kend, *dstart, *dend;
 
 	/* TODO: sanity checks on the DBTs */
 	/* DB_ILLEGAL_METHOD(db, DB_OK_BTREE); */
 
-	kstart = (u_int32_t*)((u_int8_t *)key->data + key->ulen) - 1;
+	kstart = (uint32_t*)((u_int8_t *)key->data + key->ulen) - 1;
 
 	switch (flags) {
 	case DB_MULTIPLE:
 		if (data != NULL)
-			dstart = (u_int32_t*)((u_int8_t *)data->data +
+			dstart = (uint32_t*)((u_int8_t *)data->data +
 				data->ulen) - 1;
 		else
 			dstart = kstart;
 
 		/* Find the end */
 		for (kend = kstart, dend = dstart;
-		    *kend != (u_int32_t)-1 && *dend != (u_int32_t)-1;
+		    *kend != (uint32_t)-1 && *dend != (uint32_t)-1;
 		    kend -= 2, dend -= 2)
 			;
 
@@ -316,7 +316,7 @@ __db_sort_multiple(db, key, data, flags)
 			dend, 2));
 	case DB_MULTIPLE_KEY:
 		/* Find the end */
-		for (kend = kstart; *kend != (u_int32_t)-1; kend -= 4)
+		for (kend = kstart; *kend != (uint32_t)-1; kend -= 4)
 			;
 
 		return (__db_quicksort(db, key, key, kstart, kend, kstart - 2,

@@ -12,7 +12,7 @@ typedef enum { MASTER, CLIENT, UNKNOWN } ENV_ROLE;
 /* User-specified information about a replication site. */
 typedef struct {
 	char *host;		/* Host name. */
-	u_int32_t port;		/* Port on which to connect to this site. */
+	uint32_t port;		/* Port on which to connect to this site. */
 	int peer;		/* Whether remote site is repmgr peer. */
 	int creator;		/* Whether local site is group creator. */
 } repsite_t;

@@ -175,7 +175,7 @@ struct __repmgr_runnable {
 #define	ELECT_F_IMMED		0x04 /* Start with immediate election. */
 #define	ELECT_F_INVITEE		0x08 /* Honor (remote) inviter's nsites. */
 #define	ELECT_F_STARTUP		0x10 /* Observe repmgr_start() policy. */
-		u_int32_t flags;
+		uint32_t flags;
 
 		int eid;	/* For Connector thread. */
 
@@ -321,10 +321,10 @@ struct __repmgr_connection {
 	 *
 	 * - any writer blocked on waiting for the outbound queue to drain
 	 */
-	u_int32_t	ref_count;
+	uint32_t	ref_count;
 
 	conn_type_t type;
-	u_int32_t version;	/* Wire protocol version on this connection. */
+	uint32_t version;	/* Wire protocol version on this connection. */
 				/* (0 means not yet determined.) */
 
 /*
@@ -394,8 +394,8 @@ struct __repmgr_connection {
 	 * we get the tag back in the msg header of the response.
 	 */
 	REPMGR_RESPONSE *responses;
-	u_int32_t	aresp;	/* Array size. */
-	u_int32_t	cur_resp; /* Index of response currently reading. */
+	uint32_t	aresp;	/* Array size. */
+	uint32_t	cur_resp; /* Index of response currently reading. */
 
 	/* =-=-=-=-= for normal repmgr connections =-=-=-=-= */
 	/*
@@ -462,8 +462,8 @@ typedef struct {
  */
 typedef struct {
 	SITEADDR addr;		/* Unprocessed network address of site. */
-	u_int32_t config;	/* Configuration flags: peer, helper, etc. */
-	u_int32_t status;	/* Group membership status. */
+	uint32_t config;	/* Configuration flags: peer, helper, etc. */
+	uint32_t status;	/* Group membership status. */
 } SITEINFO;
 
 /*
@@ -499,8 +499,8 @@ struct __repmgr_site {
 	 * host/port network address is promised to be associated with the
 	 * locally known EID for the life of the environment.
 	 */
-	u_int32_t	membership; /* Status flags from GMDB. */
-	u_int32_t	config;	    /* Flags from site->set_config() */
+	uint32_t	membership; /* Status flags from GMDB. */
+	uint32_t	config;	    /* Flags from site->set_config() */
 
 	/*
 	 * Everything below here is applicable only to remote sites.
@@ -549,7 +549,7 @@ struct __repmgr_site {
 #define	SITE_HAS_PRIO	0x01	/* Set if "electable" flag bit is valid. */
 #define	SITE_ELECTABLE	0x02
 #define	SITE_TOUCHED	0x04	/* Seen GMDB record during present scan. */
-	u_int32_t flags;
+	uint32_t flags;
 };
 
 /*
@@ -566,7 +566,7 @@ struct __repmgr_response {
 #define	RESP_IN_USE		0x04
 #define	RESP_READING		0x08
 #define	RESP_THREAD_WAITING	0x10
-	u_int32_t	flags;
+	uint32_t	flags;
 };
 
 /*
@@ -587,7 +587,7 @@ struct __channel {
 		struct {
 			mgr_mutex_t *mutex;  /* For connection establishment. */
 			REPMGR_CONNECTION **array;
-			u_int32_t cnt;
+			uint32_t cnt;
 		} conns;
 	} c;
 	REPMGR_MESSAGE *msg;	/* Incoming channel only; NULL otherwise. */
@@ -708,9 +708,9 @@ struct __channel {
  * of version negotiation upon connection establishment.
  */
 typedef struct {
-	u_int32_t version;
+	uint32_t version;
 	u_int16_t port;
-	u_int32_t priority;
+	uint32_t priority;
 } DB_REPMGR_V1_HANDSHAKE;
 
 /*

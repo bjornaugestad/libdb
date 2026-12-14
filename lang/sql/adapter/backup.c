@@ -20,7 +20,7 @@ extern int __os_dirlist(ENV *env,
 extern void __os_dirfree(ENV *env, char **namesp, int cnt);
 extern int __os_unlink (ENV *, const char *, int);
 extern int __os_exists (ENV *, const char *, int *);
-extern int __os_rename(ENV *, const char *, const char *, u_int32_t);
+extern int __os_rename(ENV *, const char *, const char *, uint32_t);
 
 /* Forward declarations. */
 static int btreeCopyPages(sqlite3_backup *p, int *pages);

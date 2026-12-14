@@ -135,8 +135,8 @@
 static DB_ENV	*env;
 static DB	*db_a, *db_b, *db_f;
 static int	 verbose;
-static u_int32_t iso_level = DB_TXN_SERIALIZABLE;
-static u_int32_t nobjects = 200;	/*
+static uint32_t iso_level = DB_TXN_SERIALIZABLE;
+static uint32_t nobjects = 200;	/*
 					 * Requested lock-object table size.
 					 * __lock_region_size floors this at
 					 * lk_partitions * 5, so the effective
@@ -145,8 +145,8 @@ static u_int32_t nobjects = 200;	/*
 					 * prints both and checks the threshold
 					 * was actually crossed.
 					 */
-static u_int32_t peak_locks;		/* harness-sampled live lock/marker count */
-static u_int32_t hwm_locks;		/*
+static uint32_t peak_locks;		/* harness-sampled live lock/marker count */
+static uint32_t hwm_locks;		/*
 					 * Engine-maintained high-water mark
 					 * (st_maxnlocks): every marker grant
 					 * updates it, so unlike peak_locks it
@@ -193,7 +193,7 @@ get_int(DB *db, DB_TXN *txn, const char *key, int *out)
 	memset(&k, 0, sizeof(k));
 	memset(&d, 0, sizeof(d));
 	k.data = (void *)key;
-	k.size = (u_int32_t)strlen(key);
+	k.size = (uint32_t)strlen(key);
 	d.data = &val;
 	d.ulen = sizeof(val);
 	d.flags = DB_DBT_USERMEM;
@@ -211,7 +211,7 @@ put_int(DB *db, DB_TXN *txn, const char *key, int val)
 	memset(&k, 0, sizeof(k));
 	memset(&d, 0, sizeof(d));
 	k.data = (void *)key;
-	k.size = (u_int32_t)strlen(key);
+	k.size = (uint32_t)strlen(key);
 	d.data = &val;
 	d.size = sizeof(val);
 	return (db->put(db, txn, &k, &d, 0));
@@ -467,7 +467,7 @@ main(int argc, char *argv[])
 	DB_LOCK_STAT *lstat;
 	const char *level;
 	unsigned int cursor;
-	u_int32_t gc_threshold;
+	uint32_t gc_threshold;
 	int i, iter, nfiller, nskew, rc, t1_ok, t2_ok, both, neither;
 
 	iter = 120;
@@ -491,7 +491,7 @@ main(int argc, char *argv[])
 	if (getenv("SSI_GC_FILLER") != NULL)
 		nfiller = atoi(getenv("SSI_GC_FILLER"));
 	if (getenv("SSI_GC_OBJECTS") != NULL)
-		nobjects = (u_int32_t)atoi(getenv("SSI_GC_OBJECTS"));
+		nobjects = (uint32_t)atoi(getenv("SSI_GC_OBJECTS"));
 	if (getenv("SSI_GC_VERBOSE") != NULL)
 		verbose = 1;
 	if (argc > 1)

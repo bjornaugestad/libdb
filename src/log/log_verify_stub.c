@@ -14,8 +14,8 @@
 static int __db_log_novrfy (ENV *);
 int __log_verify_pp (DB_ENV *, const DB_LOG_VERIFY_CONFIG *);
 int __log_verify (DB_ENV *, const DB_LOG_VERIFY_CONFIG *);
-int __log_verify_wrap __P((ENV *env, const char *, u_int32_t, const char *,
-    const char *, time_t, time_t, u_int32_t, u_int32_t, u_int32_t, u_int32_t,
+int __log_verify_wrap __P((ENV *env, const char *, uint32_t, const char *,
+    const char *, time_t, time_t, uint32_t, uint32_t, uint32_t, uint32_t,
     int, int));
 
 /*
@@ -58,7 +58,7 @@ __log_verify_wrap(env, envhome, cachesize, dbfile, dbname,
 	ENV *env;
 	const char *envhome, *dbfile, *dbname;
 	time_t stime, etime;
-	u_int32_t cachesize, stfile, stoffset, efile, eoffset;
+	uint32_t cachesize, stfile, stoffset, efile, eoffset;
 	int caf, verbose;
 {
 	COMPQUIET(envhome, NULL);

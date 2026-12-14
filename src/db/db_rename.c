@@ -17,23 +17,23 @@
 #include "dbinc/txn.h"
 
 static int __db_rename __P((DB *, DB_THREAD_INFO *,
-	     DB_TXN *, const char *, const char *, const char *, u_int32_t));
+	     DB_TXN *, const char *, const char *, const char *, uint32_t));
 static int __db_subdb_rename __P((DB *, DB_THREAD_INFO *,
-	     DB_TXN *, const char *, const char *, const char *, u_int32_t));
+	     DB_TXN *, const char *, const char *, const char *, uint32_t));
 
 /*
  * __env_dbrename_pp
  *	ENV->dbrename pre/post processing.
  *
  * PUBLIC: int __env_dbrename_pp __P((DB_ENV *, DB_TXN *,
- * PUBLIC:     const char *, const char *, const char *, u_int32_t));
+ * PUBLIC:     const char *, const char *, const char *, uint32_t));
  */
 int
 __env_dbrename_pp(dbenv, txn, name, subdb, newname, flags)
 	DB_ENV *dbenv;
 	DB_TXN *txn;
 	const char *name, *subdb, *newname;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_THREAD_INFO *ip;
@@ -137,13 +137,13 @@ err:	if (txn_local && (t_ret =
  *	DB->rename pre/post processing.
  *
  * PUBLIC: int __db_rename_pp __P((DB *,
- * PUBLIC:     const char *, const char *, const char *, u_int32_t));
+ * PUBLIC:     const char *, const char *, const char *, uint32_t));
  */
 int
 __db_rename_pp(dbp, name, subdb, newname, flags)
 	DB *dbp;
 	const char *name, *subdb, *newname;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -201,7 +201,7 @@ __db_rename(dbp, ip, txn, name, subdb, newname, flags)
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
 	const char *name, *subdb, *newname;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	int ret, t_ret;
 
@@ -219,7 +219,7 @@ __db_rename(dbp, ip, txn, name, subdb, newname, flags)
  * left in the wrapper routine.
  *
  * PUBLIC: int __db_rename_int __P((DB *, DB_THREAD_INFO *,
- * PUBLIC:      DB_TXN *, const char *, const char *, const char *, u_int32_t));
+ * PUBLIC:      DB_TXN *, const char *, const char *, const char *, uint32_t));
  */
 int
 __db_rename_int(dbp, ip, txn, name, subdb, newname, flags)
@@ -227,7 +227,7 @@ __db_rename_int(dbp, ip, txn, name, subdb, newname, flags)
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
 	const char *name, *subdb, *newname;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	int ret;
@@ -318,7 +318,7 @@ __db_subdb_rename(dbp, ip, txn, name, subdb, newname, flags)
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
 	const char *name, *subdb, *newname;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *mdbp;
 	ENV *env;

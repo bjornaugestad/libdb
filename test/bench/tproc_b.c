@@ -52,7 +52,7 @@ typedef struct {
 } worker;
 
 static int
-open_db(DB **dbp, const char *name, DBTYPE type, u_int32_t extra)
+open_db(DB **dbp, const char *name, DBTYPE type, uint32_t extra)
 {
 	DB *db;
 	int ret;
@@ -73,7 +73,7 @@ put_u32(DB *db, DB_TXN *txn, uint32_t key, void *rec, size_t sz)
 	DBT k, d;
 
 	memset(&k, 0, sizeof(k)); k.data = &key; k.size = sizeof(key);
-	memset(&d, 0, sizeof(d)); d.data = rec; d.size = (u_int32_t)sz;
+	memset(&d, 0, sizeof(d)); d.data = rec; d.size = (uint32_t)sz;
 	return db->put(db, txn, &k, &d, 0);
 }
 

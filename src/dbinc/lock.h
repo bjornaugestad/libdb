@@ -139,14 +139,14 @@ extern "C" {
 struct __db_lockerstripe_fields {
 	SH_TAILQ_HEAD(__flocker_f) free_lockers;
 	SH_TAILQ_HEAD(__lkrs_f) lockers;
-	u_int32_t	nlockers;
-	u_int32_t	maxnlockers;
+	uint32_t	nlockers;
+	uint32_t	maxnlockers;
 };
 typedef struct __db_lockerstripe { /* SHARED */
 	SH_TAILQ_HEAD(__flocker) free_lockers;	/* Free locker list. */
 	SH_TAILQ_HEAD(__lkrs) lockers;	/* In-use list (ulinks). */
-	u_int32_t	nlockers;	/* Lockers in use on this stripe. */
-	u_int32_t	maxnlockers;	/* Watermark of the above. */
+	uint32_t	nlockers;	/* Lockers in use on this stripe. */
+	uint32_t	maxnlockers;	/* Watermark of the above. */
 	/*
 	 * Explicit tail padding rather than __attribute__((aligned)): this
 	 * struct lives in a shared region whose layout must be identical for
@@ -197,8 +197,8 @@ typedef struct {
 typedef struct __db_lockregion { /* SHARED */
 	db_mutex_t	mtx_region;	/* Region mutex. */
 
-	u_int32_t	need_dd;	/* flag for deadlock detector */
-	u_int32_t	detect;		/* run dd on every conflict */
+	uint32_t	need_dd;	/* flag for deadlock detector */
+	uint32_t	detect;		/* run dd on every conflict */
 	db_timespec	next_timeout;	/* next time to expire a lock */
 	db_mutex_t	mtx_dd;		/* mutex for lock object dd list. */
 	/*
@@ -224,9 +224,9 @@ typedef struct __db_lockregion { /* SHARED */
 	db_timeout_t	lk_timeout;	/* timeout for locks. */
 	db_timeout_t	tx_timeout;	/* timeout for txns. */
 
-	u_int32_t	locker_t_size;	/* size of locker hash table */
-	u_int32_t	object_t_size;	/* size of object hash table */
-	u_int32_t	part_t_size;	/* number of partitions */
+	uint32_t	locker_t_size;	/* size of locker hash table */
+	uint32_t	object_t_size;	/* size of object hash table */
+	uint32_t	part_t_size;	/* number of partitions */
 
 	roff_t		conf_off;	/* offset of conflicts array */
 	roff_t		obj_off;	/* offset of object hash table */
@@ -234,8 +234,8 @@ typedef struct __db_lockregion { /* SHARED */
 	roff_t		stat_off;	/* offset to object hash stats */
 	roff_t		locker_off;	/* offset of locker hash table */
 
-	u_int32_t	lock_id;	/* Current lock(er) id to allocate. */
-	u_int32_t	cur_maxid;	/* Current max lock(er) id. */
+	uint32_t	lock_id;	/* Current lock(er) id to allocate. */
+	uint32_t	cur_maxid;	/* Current max lock(er) id. */
 	/*
 	 * P12 A/B SWITCH.  1 = per-stripe locker allocation (the fix); 0 = all
 	 * locker allocation state on locker_stripe[0], guarded by stripe 0,
@@ -253,7 +253,7 @@ typedef struct __db_lockregion { /* SHARED */
 	 *    a 1.65x "win" that was memory layout, not code.  Both arms here run
 	 *    the same binary over the same region layout.
 	 */
-	u_int32_t	locker_shard;
+	uint32_t	locker_shard;
 	db_atomic_t	nsireaders;	/* SSI: approximate count of live SIREAD
 					   markers held by committed readers,
 					   used only to trigger best-effort GC
@@ -271,7 +271,7 @@ typedef struct __db_lockregion { /* SHARED */
  * DBT that will work in shared memory.
  */
 typedef struct __sh_dbt { /* SHARED */
-	u_int32_t size;			/* Byte length. */
+	uint32_t size;			/* Byte length. */
 	roff_t    off;			/* Region offset. */
 } SH_DBT;
 
@@ -281,8 +281,8 @@ typedef struct __sh_dbt { /* SHARED */
  * Object structures;  these live in the object hash table.
  */
 typedef struct __db_lockobj { /* SHARED */
-	u_int32_t	indx;		/* Hash index of this object. */
-	u_int32_t	generation;	/* Generation of this object. */
+	uint32_t	indx;		/* Hash index of this object. */
+	uint32_t	generation;	/* Generation of this object. */
 	SH_DBT	lockobj;		/* Identifies object locked. */
 	SH_TAILQ_ENTRY links;		/* Links for free list or hash list. */
 	SH_TAILQ_ENTRY dd_links;	/* Links for dd list. */
@@ -300,7 +300,7 @@ typedef struct __db_lockobj { /* SHARED */
  * Locker structures; these live in the locker hash table.
  */
 struct __db_locker { /* SHARED */
-	u_int32_t id;			/* Locker id. */
+	uint32_t id;			/* Locker id. */
 
 	pid_t pid;			/* Process owning locker ID */
 	db_threadid_t tid;		/* Thread owning locker ID */
@@ -308,12 +308,12 @@ struct __db_locker { /* SHARED */
 
 	roff_t	td_off;			/* SSI: TXN_DETAIL offset of locker. */
 
-	u_int32_t dd_id;		/* Deadlock detector id. */
+	uint32_t dd_id;		/* Deadlock detector id. */
 
-	u_int32_t nlocks;		/* Number of locks held. */
-	u_int32_t nwrites;		/* Number of write locks held. */
-	u_int32_t priority;		/* Deadlock resolution priority. */
-	u_int32_t nrequest;             /* number of requests. */
+	uint32_t nlocks;		/* Number of locks held. */
+	uint32_t nwrites;		/* Number of write locks held. */
+	uint32_t priority;		/* Deadlock resolution priority. */
+	uint32_t nrequest;             /* number of requests. */
 	
 	roff_t  master_locker;		/* Locker of master transaction. */
 	roff_t  parent_locker;		/* Parent of this child. */
@@ -336,7 +336,7 @@ struct __db_locker { /* SHARED */
 #define	DB_LOCKER_FAMILY_LOCKER 0x0008	/* Part of a family of lockers. */
 #define	DB_LOCKER_HANDLE_LOCKER 0x0010	/* Not associated with a thread. */
 #define	DB_LOCKER_FREED		0x0020	/* SSI: freed, kept for SIREAD locks. */
-	u_int32_t flags;
+	uint32_t flags;
 };
 
 /*
@@ -398,13 +398,13 @@ struct __db_lock { /* SHARED */
 	db_mutex_t	mtx_lock;
 
 	roff_t		holder;		/* Who holds this lock. */
-	u_int32_t	gen;		/* Generation count. */
+	uint32_t	gen;		/* Generation count. */
 	SH_TAILQ_ENTRY	links;		/* Free or holder/waiter list. */
 	SH_LIST_ENTRY	locker_links;	/* List of locks held by a locker. */
-	u_int32_t	refcount;	/* Reference count the lock. */
+	uint32_t	refcount;	/* Reference count the lock. */
 	db_lockmode_t	mode;		/* What sort of lock. */
 	roff_t		obj;		/* Relative offset of object struct. */
-	u_int32_t	indx;		/* Hash index of this object. */
+	uint32_t	indx;		/* Hash index of this object. */
 	db_status_t	status;		/* Status of this lock. */
 };
 
@@ -601,12 +601,12 @@ struct __db_lock { /* SHARED */
  * follows it, and by the switched-off arm of LOCK_LOCKER_WRITE.
  */
 #define	LOCK_LOCKER_BUCKET(env, region, id) do {			\
-	u_int32_t __bs = LOCK_LOCKER_ID_STRIPE(region, id);		\
+	uint32_t __bs = LOCK_LOCKER_ID_STRIPE(region, id);		\
 	if (__bs != 0)							\
 		MUTEX_LOCK(env, (region)->mtx_locker_stripe[__bs]);	\
 } while (0)
 #define	UNLOCK_LOCKER_BUCKET(env, region, id) do {			\
-	u_int32_t __bs = LOCK_LOCKER_ID_STRIPE(region, id);		\
+	uint32_t __bs = LOCK_LOCKER_ID_STRIPE(region, id);		\
 	if (__bs != 0)							\
 		MUTEX_UNLOCK(env, (region)->mtx_locker_stripe[__bs]);	\
 } while (0)
@@ -641,12 +641,12 @@ struct __db_lock { /* SHARED */
 } while (0)
 
 #define	LOCK_LOCKERS(env, region) do {					\
-	u_int32_t __s;							\
+	uint32_t __s;							\
 	for (__s = 0; __s < LOCK_LOCKER_STRIPES; __s++)			\
 		MUTEX_LOCK(env, (region)->mtx_locker_stripe[__s]);	\
 } while (0)
 #define	UNLOCK_LOCKERS(env, region) do {				\
-	u_int32_t __s;							\
+	uint32_t __s;							\
 	for (__s = LOCK_LOCKER_STRIPES; __s-- > 0; )			\
 		MUTEX_UNLOCK(env, (region)->mtx_locker_stripe[__s]);	\
 } while (0)
@@ -659,12 +659,12 @@ struct __db_lock { /* SHARED */
  * while holding the id counters.
  */
 #define	LOCK_LOCKERS_REST(env, region) do {				\
-	u_int32_t __s;							\
+	uint32_t __s;							\
 	for (__s = 1; __s < LOCK_LOCKER_STRIPES; __s++)			\
 		MUTEX_LOCK(env, (region)->mtx_locker_stripe[__s]);	\
 } while (0)
 #define	UNLOCK_LOCKERS_REST(env, region) do {				\
-	u_int32_t __s;							\
+	uint32_t __s;							\
 	for (__s = LOCK_LOCKER_STRIPES; __s-- > 1; )			\
 		MUTEX_UNLOCK(env, (region)->mtx_locker_stripe[__s]);	\
 } while (0)

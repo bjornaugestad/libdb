@@ -21,14 +21,14 @@
  *	ENV->txn_recover pre/post processing.
  *
  * PUBLIC: int __txn_recover_pp __P((DB_ENV *,
- * PUBLIC:     DB_PREPLIST *, long, long *, u_int32_t));
+ * PUBLIC:     DB_PREPLIST *, long, long *, uint32_t));
  */
 int
 __txn_recover_pp(dbenv, preplist, count, retp, flags)
 	DB_ENV *dbenv;
 	DB_PREPLIST *preplist;
 	long count, *retp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -61,14 +61,14 @@ __txn_recover_pp(dbenv, preplist, count, retp, flags)
  *	ENV->txn_recover.
  *
  * PUBLIC: int __txn_recover __P((ENV *,
- * PUBLIC:         DB_PREPLIST *, long, long *, u_int32_t));
+ * PUBLIC:         DB_PREPLIST *, long, long *, uint32_t));
  */
 int
 __txn_recover(env, txns, count, retp, flags)
 	ENV *env;
 	DB_PREPLIST *txns;
 	long  count, *retp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	/*
 	 * Public API to retrieve the list of prepared, but not yet committed
@@ -91,7 +91,7 @@ __txn_recover(env, txns, count, retp, flags)
  *      one of DB_FIRST or DB_NEXT.
  *
  * PUBLIC: int __txn_get_prepared __P((ENV *,
- * PUBLIC:     XID *, DB_PREPLIST *, long, long *, u_int32_t));
+ * PUBLIC:     XID *, DB_PREPLIST *, long, long *, uint32_t));
  */
 int
 __txn_get_prepared(env, xids, txns, count, retp, flags)
@@ -100,7 +100,7 @@ __txn_get_prepared(env, xids, txns, count, retp, flags)
 	DB_PREPLIST *txns;
 	long count;             /* This is long for XA compatibility. */
 	long *retp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_LSN min;
 	DB_PREPLIST *prepp;
@@ -153,7 +153,7 @@ __txn_get_prepared(env, xids, txns, count, retp, flags)
 		if (xids != NULL) {
 			xidp->formatID = td->format;
 			/*
-			 * XID structure uses longs; use use u_int32_t's as we
+			 * XID structure uses longs; use use uint32_t's as we
 			 * log them to disk. Cast them to make the conversion
 			 * explicit.
 			 */

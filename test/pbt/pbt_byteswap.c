@@ -31,7 +31,7 @@
 
 #include <string.h>
 
-#include "db.h"		/* u_int8_t / u_int16_t / u_int32_t / u_int64_t */
+#include "db.h"		/* u_int8_t / u_int16_t / uint32_t / u_int64_t */
 
 #include "dbinc/db_swap.h"
 
@@ -55,9 +55,9 @@ prop_swap16_involution(hegel_test_case *tc, void *u)
 static void
 prop_swap32_involution(hegel_test_case *tc, void *u)
 {
-	u_int32_t v, orig;
+	uint32_t v, orig;
 	(void)u;
-	v = orig = (u_int32_t)hegel_draw_int(tc, hegel_integers(0, 0xFFFFFFFFLL));
+	v = orig = (uint32_t)hegel_draw_int(tc, hegel_integers(0, 0xFFFFFFFFLL));
 	M_32_SWAP(v);
 	M_32_SWAP(v);
 	PBT_CHECK(v == orig, "M_32_SWAP is not an involution");
@@ -79,10 +79,10 @@ prop_swap64_involution(hegel_test_case *tc, void *u)
 static void
 prop_swap32_reverses_bytes(hegel_test_case *tc, void *u)
 {
-	u_int32_t v, orig;
+	uint32_t v, orig;
 	u_int8_t a[4], b[4];
 	(void)u;
-	v = orig = (u_int32_t)hegel_draw_int(tc, hegel_integers(0, 0xFFFFFFFFLL));
+	v = orig = (uint32_t)hegel_draw_int(tc, hegel_integers(0, 0xFFFFFFFFLL));
 	memcpy(a, &orig, 4);
 	M_32_SWAP(v);
 	memcpy(b, &v, 4);

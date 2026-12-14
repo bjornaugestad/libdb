@@ -33,8 +33,8 @@ public:
 	int populate();
 	int run(int);
 	int txn(DB *, DB *, DB *, DB *,	int, int, int);
-	int populateHistory(DB *, int, u_int32_t, u_int32_t, u_int32_t);
-	int populateTable(DB *, u_int32_t, u_int32_t, int, const char *);
+	int populateHistory(DB *, int, uint32_t, uint32_t, uint32_t);
+	int populateTable(DB *, uint32_t, uint32_t, int, const char *);
 
 	TpcbExample();
 
@@ -60,8 +60,8 @@ private:
 	char homeDirName[MAX_PATH];
 	wchar_t wHomeDirName[MAX_PATH];
 
-	u_int32_t randomId(FTYPE, u_int32_t, u_int32_t, u_int32_t);
-	u_int32_t randomInt(u_int32_t, u_int32_t);
+	uint32_t randomId(FTYPE, uint32_t, uint32_t, uint32_t);
+	uint32_t randomInt(uint32_t, uint32_t);
 	// no need for copy and assignment
 	TpcbExample(const TpcbExample &);
 	void operator = (const TpcbExample &);

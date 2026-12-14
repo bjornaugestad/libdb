@@ -69,7 +69,7 @@ worker(void *a)
 			    (kbase + nb) % keyrange);
 			memset(&key, 0, sizeof(key));
 			memset(&data, 0, sizeof(data));
-			key.data = kbuf; key.size = (u_int32_t)strlen(kbuf);
+			key.data = kbuf; key.size = (uint32_t)strlen(kbuf);
 			data.data = dbuf; data.size = sizeof(dbuf);
 			if ((ret = db->put(db, txn, &key, &data, 0)) != 0)
 				break;

@@ -19,7 +19,7 @@ static int __xa_get_txn __P((ENV *,
 static void __xa_put_txn (ENV *, DB_TXN *);
 
 static int __xa_txn_get_prepared
-	       (ENV *, XID *, DB_PREPLIST *, long, long *, u_int32_t);
+	       (ENV *, XID *, DB_PREPLIST *, long, long *, uint32_t);
 static int __xa_thread_enter (ENV *, DB_THREAD_INFO **);
 
 static int __db_xa_close (char *, int, long);
@@ -136,8 +136,8 @@ __xa_get_txn(env, xid, td, txnp, flags, ending)
 			/* XXX Does this need protection of the TXN lock? */
 			td = (TXN_DETAIL *)((*txnp)->td);
 			memcpy(td->gid, xid->data, XIDDATASIZE);
-			td->bqual = (u_int32_t)xid->bqual_length;
-			td->gtrid = (u_int32_t)xid->gtrid_length;
+			td->bqual = (uint32_t)xid->bqual_length;
+			td->gtrid = (uint32_t)xid->gtrid_length;
 			td->format = (int32_t)xid->formatID;
 			td->xa_br_status = TXN_XA_ACTIVE;
 		}
@@ -271,7 +271,7 @@ __xa_txn_get_prepared(env, xids, txns, count, retp, flags)
 	DB_PREPLIST *txns;
 	long count;		/* This is long for XA compatibility. */
 	long *retp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	int ret;
@@ -882,7 +882,7 @@ __db_xa_recover(xids, count, rmid, flags)
 {
 	ENV *env;
 	int ret;
-	u_int32_t newflags;
+	uint32_t newflags;
 	long rval;
 
 	/* If the environment is closed, then we're done. */

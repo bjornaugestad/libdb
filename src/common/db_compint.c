@@ -108,9 +108,9 @@ static const u_int8_t __db_marshaled_int_size[] = {
  *	Return the number of bytes that the compressed version
  *	of the argument will occupy.
  *
- * PUBLIC: u_int32_t __db_compress_count_int (u_int64_t);
+ * PUBLIC: uint32_t __db_compress_count_int (u_int64_t);
  */
-u_int32_t
+uint32_t
 __db_compress_count_int(i)
 	u_int64_t i;
 {
@@ -297,9 +297,9 @@ __db_compress_int(buf, i)
  *	Return the number of bytes occupied by the compressed
  *	integer pointed to by buf.
  *
- * PUBLIC: u_int32_t __db_decompress_count_int (const u_int8_t *);
+ * PUBLIC: uint32_t __db_decompress_count_int (const u_int8_t *);
  */
-u_int32_t
+uint32_t
 __db_decompress_count_int(buf)
 	const u_int8_t *buf;
 {
@@ -473,15 +473,15 @@ __db_decompress_int(buf, i)
  *	Decompresses the compressed 32 bit integer pointer to by buf into i,
  *	returning the number of bytes read.
  *
- * PUBLIC: int __db_decompress_int32 (const u_int8_t *, u_int32_t *);
+ * PUBLIC: int __db_decompress_int32 (const u_int8_t *, uint32_t *);
  */
 int
 __db_decompress_int32(buf, i)
 	const u_int8_t *buf;
-	u_int32_t *i;
+	uint32_t *i;
 {
 	int len;
-	u_int32_t tmp;
+	uint32_t tmp;
 	u_int8_t *p;
 	u_int8_t c;
 

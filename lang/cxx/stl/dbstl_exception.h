@@ -162,10 +162,10 @@ public:
 	FailedAssertionException(const char *fname, size_t lineno, 
 	    const char *msg) : DbstlException(0)
 	{
-		u_int32_t sz;
+		uint32_t sz;
 		char *str;
 		
-		str = (char *)DbstlMalloc(sz = (u_int32_t)(strlen(msg) + 
+		str = (char *)DbstlMalloc(sz = (uint32_t)(strlen(msg) + 
 		    strlen(fname) + 128));
 		_snprintf(str, sz, 
 		    "In file %s at line %u, %s expression failed", 
@@ -179,7 +179,7 @@ public:
 	FailedAssertionException(const FailedAssertionException&ex) : 
 	    DbstlException(ex)
 	{
-		err_msg_ = (char *)DbstlMalloc((u_int32_t)
+		err_msg_ = (char *)DbstlMalloc((uint32_t)
 		    strlen(ex.err_msg_) + 1);
 		strcpy(err_msg_, ex.err_msg_);
 	}

@@ -130,7 +130,7 @@ run(const char *home, int do_inject)
 	for (i = 0; i < NWRITES && r == 0; i++) {
 		snprintf(kb, sizeof(kb), "k%06d", i);
 		k.data = kb;
-		k.size = (u_int32_t)strlen(kb);
+		k.size = (uint32_t)strlen(kb);
 		v.data = big;
 		v.size = sizeof(big);
 		r = d->put(d, NULL, &k, &v, DB_AUTO_COMMIT);

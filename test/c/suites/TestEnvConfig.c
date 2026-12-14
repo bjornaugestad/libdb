@@ -41,7 +41,7 @@ int TestEnvConfigTestTeardown(CuTest *ct) {
 
 int TestSetTxMax(CuTest *ct) {
 	DB_ENV *dbenv;
-	u_int32_t v;
+	uint32_t v;
 
 	dbenv = NULL;
 	/* tx_max: NOT reset at run-time. */
@@ -61,7 +61,7 @@ int TestSetTxMax(CuTest *ct) {
 
 int TestSetLogMax(CuTest *ct) {
 	DB_ENV *dbenv;
-	u_int32_t v;
+	uint32_t v;
 
 	dbenv = NULL;
 	/* lg_max: reset at run-time. */
@@ -81,7 +81,7 @@ int TestSetLogMax(CuTest *ct) {
 
 int TestSetLogBufferSize(CuTest *ct) {
 	DB_ENV *dbenv;
-	u_int32_t v;
+	uint32_t v;
 
 	dbenv = NULL;
 	/* lg_bsize: NOT reset at run-time. */
@@ -101,7 +101,7 @@ int TestSetLogBufferSize(CuTest *ct) {
 
 int TestSetLogRegionSize(CuTest *ct) {
 	DB_ENV *dbenv;
-	u_int32_t v;
+	uint32_t v;
 
 	dbenv = NULL;
 	/* lg_regionmax: NOT reset at run-time. */
@@ -154,7 +154,7 @@ int TestGetLockConflicts(CuTest *ct) {
 
 int TestSetLockDetect(CuTest *ct) {
 	DB_ENV *dbenv;
-	u_int32_t v;
+	uint32_t v;
 
 	dbenv = NULL;
 	/* lk_detect: NOT reset at run-time. */
@@ -174,7 +174,7 @@ int TestSetLockDetect(CuTest *ct) {
 
 int TestLockMaxLocks(CuTest *ct) {
 	DB_ENV *dbenv;
-	u_int32_t v;
+	uint32_t v;
 
 	dbenv = NULL;
 	/* lk_max_locks: NOT reset at run-time. */
@@ -194,7 +194,7 @@ int TestLockMaxLocks(CuTest *ct) {
 
 int TestLockMaxLockers(CuTest *ct) {
 	DB_ENV *dbenv;
-	u_int32_t v;
+	uint32_t v;
 
 	dbenv = NULL;
 	/* lk_max_lockers: NOT reset at run-time. */
@@ -214,7 +214,7 @@ int TestLockMaxLockers(CuTest *ct) {
 
 int TestSetLockMaxObjects(CuTest *ct) {
 	DB_ENV *dbenv;
-	u_int32_t v;
+	uint32_t v;
 
 	dbenv = NULL;
 	/* lk_max_objects: NOT reset at run-time. */
@@ -283,7 +283,7 @@ int TestSetTransactionTimeout(CuTest *ct) {
 int TestSetCachesize(CuTest *ct) {
 	DB_ENV *dbenv;
 	int ncache;
-	u_int32_t a, b;
+	uint32_t a, b;
 
 	dbenv = NULL;
 	/* cache size: NOT reset at run-time. */

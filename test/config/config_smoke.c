@@ -152,7 +152,7 @@ am_roundtrip(DB_ENV *dbenv, const char *name, DBTYPE type)
 		db_recno_t recno;
 		DB_HEAP_RID rid;
 	} kbuf, kslot[NRECS];
-	u_int32_t ksize;
+	uint32_t ksize;
 	int i, ret, nread, appended;
 
 	(void)snprintf(fname, sizeof(fname), "smoke_%s.db", name);
@@ -180,7 +180,7 @@ am_roundtrip(DB_ENV *dbenv, const char *name, DBTYPE type)
 
 	appended = (type == DB_RECNO || type == DB_QUEUE || type == DB_HEAP);
 	ksize = type == DB_HEAP ?
-	    (u_int32_t)sizeof(DB_HEAP_RID) : (u_int32_t)sizeof(db_recno_t);
+	    (uint32_t)sizeof(DB_HEAP_RID) : (uint32_t)sizeof(db_recno_t);
 
 	if ((ret = dbenv->txn_begin(dbenv, NULL, &txn, 0)) != 0) {
 		report(name, "FAIL", "txn_begin: %s", db_strerror(ret));
@@ -197,7 +197,7 @@ am_roundtrip(DB_ENV *dbenv, const char *name, DBTYPE type)
 			memset(&kbuf, 0, sizeof(kbuf));
 			key.data = &kbuf;
 			key.size = ksize;
-			key.ulen = (u_int32_t)sizeof(kbuf);
+			key.ulen = (uint32_t)sizeof(kbuf);
 			key.flags = DB_DBT_USERMEM;
 			ret = dbp->put(dbp, txn, &key, &data, DB_APPEND);
 			kslot[i] = kbuf;
@@ -623,7 +623,7 @@ int
 main(int argc, char *argv[])
 {
 	DB_ENV *dbenv;
-	u_int32_t v;
+	uint32_t v;
 	int ret;
 
 	(void)argc;

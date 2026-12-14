@@ -24,7 +24,7 @@ __db_file_extend(env, fhp, size)
 {
 	db_pgno_t pages;
 	size_t nw;
-	u_int32_t relative;
+	uint32_t relative;
 	int ret;
 	char buf;
 
@@ -37,7 +37,7 @@ __db_file_extend(env, fhp, size)
 	 * than any memory I expect to see for awhile).
 	 */
 	pages = (db_pgno_t)((size - sizeof(buf)) / MEGABYTE);
-	relative = (u_int32_t)((size - sizeof(buf)) % MEGABYTE);
+	relative = (uint32_t)((size - sizeof(buf)) % MEGABYTE);
 	if ((ret = __os_seek(env, fhp, pages, MEGABYTE, relative)) == 0)
 		ret = __os_write(env, fhp, &buf, sizeof(buf), &nw);
 
@@ -56,7 +56,7 @@ __db_file_multi_write(env, path)
 	const char *path;
 {
 	DB_FH *fhp;
-	u_int32_t mbytes, bytes;
+	uint32_t mbytes, bytes;
 	int ret;
 
 	if ((ret = __os_open(env, path, 0, DB_OSO_REGION, 0, &fhp)) == 0 &&
@@ -89,14 +89,14 @@ err:	if (fhp != NULL)
  *	A single pass over the file, writing the specified byte pattern.
  *
  * PUBLIC: int __db_file_write __P((ENV *,
- * PUBLIC:     DB_FH *, u_int32_t, u_int32_t, int));
+ * PUBLIC:     DB_FH *, uint32_t, uint32_t, int));
  */
 int
 __db_file_write(env, fhp, mbytes, bytes, pattern)
 	ENV *env;
 	DB_FH *fhp;
 	int pattern;
-	u_int32_t mbytes, bytes;
+	uint32_t mbytes, bytes;
 {
 	size_t len, nw;
 	int i, ret;
@@ -115,7 +115,7 @@ __db_file_write(env, fhp, mbytes, bytes, pattern)
 			if ((ret = __os_write(
 			    env, fhp, buf, FILE_WRITE_IO_SIZE, &nw)) != 0)
 				goto err;
-	for (; bytes > 0; bytes -= (u_int32_t)len) {
+	for (; bytes > 0; bytes -= (uint32_t)len) {
 		len = bytes < FILE_WRITE_IO_SIZE ? bytes : FILE_WRITE_IO_SIZE;
 		if ((ret = __os_write(env, fhp, buf, len, &nw)) != 0)
 			goto err;

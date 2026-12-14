@@ -91,11 +91,11 @@ message(const DB_ENV *unused, const char *text)
 	}
 }
 
-static u_int32_t
+static uint32_t
 in_use(void)
 {
 	DB_MUTEX_STAT *sp;
-	u_int32_t n;
+	uint32_t n;
 	int ret;
 
 	if ((ret = env->mutex_stat(env, &sp, 0)) != 0)
@@ -116,7 +116,7 @@ pair(DBT *key, DBT *data, char *keybuf, char *databuf)
 	memset(key, 0, sizeof(*key));
 	memset(data, 0, sizeof(*data));
 	key->data = keybuf;
-	key->size = (u_int32_t)strlen(keybuf);
+	key->size = (uint32_t)strlen(keybuf);
 	key->ulen = 64;
 	key->flags = DB_DBT_USERMEM;
 	data->data = databuf;
@@ -186,7 +186,7 @@ main(int argc, char *argv[])
 	char keybuf[64], databuf[VALUE_BYTES];
 	const char *mode;
 	u_long base_mvcc, high_mvcc, first_mvcc, second_mvcc;
-	u_int32_t base, high, last, first_inuse, second_inuse;
+	uint32_t base, high, last, first_inuse, second_inuse;
 	int cycle, enomem, j, ret, with_read;
 
 	mode = argc > 1 ? argv[1] : "read";

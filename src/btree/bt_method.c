@@ -13,7 +13,7 @@
 #include "dbinc/btree.h"
 #include "dbinc/qam.h"
 
-static int __bam_set_bt_minkey (DB *, u_int32_t);
+static int __bam_set_bt_minkey (DB *, uint32_t);
 static int __bam_get_bt_compare
 	       (DB *, int (**)(DB *, const DBT *, const DBT *));
 static int __bam_get_bt_prefix
@@ -25,7 +25,7 @@ static int __bam_get_bt_compress __P((DB *,
     int (**)(DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *)));
 static int __ram_get_re_delim (DB *, int *);
 static int __ram_set_re_delim (DB *, int);
-static int __ram_set_re_len (DB *, u_int32_t);
+static int __ram_set_re_len (DB *, uint32_t);
 static int __ram_set_re_pad (DB *, int);
 static int __ram_get_re_source (DB *, const char **);
 static int __ram_set_re_source (DB *, const char *);
@@ -137,12 +137,12 @@ __bam_db_close(dbp)
  * __bam_map_flags --
  *	Map Btree specific flags from public to the internal values.
  *
- * PUBLIC: void __bam_map_flags (DB *, u_int32_t *, u_int32_t *);
+ * PUBLIC: void __bam_map_flags (DB *, uint32_t *, uint32_t *);
  */
 void
 __bam_map_flags(dbp, inflagsp, outflagsp)
 	DB *dbp;
-	u_int32_t *inflagsp, *outflagsp;
+	uint32_t *inflagsp, *outflagsp;
 {
 	COMPQUIET(dbp, NULL);
 
@@ -168,15 +168,15 @@ __bam_map_flags(dbp, inflagsp, outflagsp)
  * __bam_set_flags --
  *	Set Btree specific flags.
  *
- * PUBLIC: int __bam_set_flags (DB *, u_int32_t *flagsp);
+ * PUBLIC: int __bam_set_flags (DB *, uint32_t *flagsp);
  */
 int
 __bam_set_flags(dbp, flagsp)
 	DB *dbp;
-	u_int32_t *flagsp;
+	uint32_t *flagsp;
 {
 	BTREE *t;
-	u_int32_t flags;
+	uint32_t flags;
 
 	t = dbp->bt_internal;
 
@@ -400,12 +400,12 @@ __bam_set_bt_compress(dbp, compress, decompress)
  * __db_get_bt_minkey --
  *	Get the minimum keys per page.
  *
- * PUBLIC: int __bam_get_bt_minkey (DB *, u_int32_t *);
+ * PUBLIC: int __bam_get_bt_minkey (DB *, uint32_t *);
  */
 int
 __bam_get_bt_minkey(dbp, bt_minkeyp)
 	DB *dbp;
-	u_int32_t *bt_minkeyp;
+	uint32_t *bt_minkeyp;
 {
 	BTREE *t;
 
@@ -423,7 +423,7 @@ __bam_get_bt_minkey(dbp, bt_minkeyp)
 static int
 __bam_set_bt_minkey(dbp, bt_minkey)
 	DB *dbp;
-	u_int32_t bt_minkey;
+	uint32_t bt_minkey;
 {
 	BTREE *t;
 
@@ -484,12 +484,12 @@ __bam_set_bt_prefix(dbp, func)
 /*
  * __bam_copy_config
  *	Copy the configuration of one DB handle to another.
- * PUBLIC: void __bam_copy_config (DB *, DB*, u_int32_t);
+ * PUBLIC: void __bam_copy_config (DB *, DB*, uint32_t);
  */
 void
 __bam_copy_config(src, dst, nparts)
 	DB *src, *dst;
-	u_int32_t nparts;
+	uint32_t nparts;
 {
 	BTREE *s, *d;
 
@@ -512,12 +512,12 @@ __bam_copy_config(src, dst, nparts)
  * __ram_map_flags --
  *	Map Recno specific flags from public to the internal values.
  *
- * PUBLIC: void __ram_map_flags (DB *, u_int32_t *, u_int32_t *);
+ * PUBLIC: void __ram_map_flags (DB *, uint32_t *, uint32_t *);
  */
 void
 __ram_map_flags(dbp, inflagsp, outflagsp)
 	DB *dbp;
-	u_int32_t *inflagsp, *outflagsp;
+	uint32_t *inflagsp, *outflagsp;
 {
 	COMPQUIET(dbp, NULL);
 
@@ -535,14 +535,14 @@ __ram_map_flags(dbp, inflagsp, outflagsp)
  * __ram_set_flags --
  *	Set Recno specific flags.
  *
- * PUBLIC: int __ram_set_flags (DB *, u_int32_t *flagsp);
+ * PUBLIC: int __ram_set_flags (DB *, uint32_t *flagsp);
  */
 int
 __ram_set_flags(dbp, flagsp)
 	DB *dbp;
-	u_int32_t *flagsp;
+	uint32_t *flagsp;
 {
-	u_int32_t flags;
+	uint32_t flags;
 
 	flags = *flagsp;
 	if (LF_ISSET(DB_RENUMBER | DB_SNAPSHOT)) {
@@ -597,12 +597,12 @@ __ram_set_re_delim(dbp, re_delim)
  * __db_get_re_len --
  *	Get the variable-length input record length.
  *
- * PUBLIC: int __ram_get_re_len (DB *, u_int32_t *);
+ * PUBLIC: int __ram_get_re_len (DB *, uint32_t *);
  */
 int
 __ram_get_re_len(dbp, re_lenp)
 	DB *dbp;
-	u_int32_t *re_lenp;
+	uint32_t *re_lenp;
 {
 	BTREE *t;
 	QUEUE *q;
@@ -634,7 +634,7 @@ __ram_get_re_len(dbp, re_lenp)
 static int
 __ram_set_re_len(dbp, re_len)
 	DB *dbp;
-	u_int32_t re_len;
+	uint32_t re_len;
 {
 	BTREE *t;
 #ifdef HAVE_QUEUE

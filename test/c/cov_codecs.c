@@ -83,7 +83,7 @@ one_value(v, enc, lenp)
 {
 	u_int8_t buf[MAXLEN * 2];
 	u_int64_t back64;
-	u_int32_t back32;
+	uint32_t back32;
 	size_t wrote, predicted, readlen;
 
 	memset(buf, 0xdb, sizeof(buf));

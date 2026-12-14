@@ -76,7 +76,7 @@ modestr(db_lockmode_t m)
 }
 
 static int
-my_isalive(DB_ENV *dbenv, pid_t pid, db_threadid_t tid, u_int32_t flags)
+my_isalive(DB_ENV *dbenv, pid_t pid, db_threadid_t tid, uint32_t flags)
 {
 	COMPQUIET(dbenv, NULL);
 	COMPQUIET(tid, 0);
@@ -101,7 +101,7 @@ dump_lockers(ENV *env, const char *tag)
 	DB_LOCK *lp_unused;
 	DB_THREAD_INFO *ip;
 	struct __db_lock *lp;
-	u_int32_t i;
+	uint32_t i;
 	int nstuck, nseen;
 
 	COMPQUIET(lp_unused, NULL);
@@ -216,7 +216,7 @@ main(int argc, char *argv[])
 	if ((ret = db_env_create(&dbenv, 0)) != 0)
 		return (fprintf(stderr, "env_create\n"), 1);
 	dbenv->set_errfile(dbenv, stderr);
-	(void)dbenv->set_lk_partitions(dbenv, (u_int32_t)nparts);
+	(void)dbenv->set_lk_partitions(dbenv, (uint32_t)nparts);
 	(void)dbenv->set_thread_count(dbenv, 32);
 	(void)dbenv->set_isalive(dbenv, my_isalive);
 	(void)dbenv->set_timeout(dbenv, 200000, DB_SET_LOCK_TIMEOUT);
@@ -256,7 +256,7 @@ main(int argc, char *argv[])
 
 		if (db_env_create(&cenv, 0) != 0)
 			_exit(2);
-		(void)cenv->set_lk_partitions(cenv, (u_int32_t)nparts);
+		(void)cenv->set_lk_partitions(cenv, (uint32_t)nparts);
 		(void)cenv->set_thread_count(cenv, 32);
 		(void)cenv->set_isalive(cenv, my_isalive);
 		if (cenv->open(cenv, HOME, DB_INIT_LOCK | DB_INIT_LOG |

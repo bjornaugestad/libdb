@@ -62,15 +62,15 @@
 #endif
 
 static int __hamc_delpg
-    (DBC *, db_pgno_t, db_pgno_t, u_int32_t, db_ham_mode, u_int32_t *);
+    (DBC *, db_pgno_t, db_pgno_t, uint32_t, db_ham_mode, uint32_t *);
 static int __ham_getindex_sorted
-    (DBC *, PAGE *, const DBT *, u_int32_t, int *, db_indx_t *);
+    (DBC *, PAGE *, const DBT *, uint32_t, int *, db_indx_t *);
 static int __ham_getindex_unsorted
     (DBC *, PAGE *, const DBT *, int *, db_indx_t *);
 static int __hamc_delpg_getorder
-    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
+    (DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *);
 static int __hamc_delpg_setorder
-    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
+    (DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *);
 
 /*
  * PUBLIC: int __ham_item (DBC *, db_lockmode_t, db_pgno_t *);
@@ -479,7 +479,7 @@ __ham_item_next(dbc, mode, pgnop)
  *
  * PUBLIC: int __ham_insertpair __P((DBC *, PAGE *p,
  * PUBLIC:     db_indx_t *indxp, const DBT *,
- * PUBLIC:     const DBT *, u_int32_t, u_int32_t));
+ * PUBLIC:     const DBT *, uint32_t, uint32_t));
  */
 int
 __ham_insertpair(dbc, p, indxp, key_dbt, data_dbt, key_type, data_type)
@@ -487,12 +487,12 @@ __ham_insertpair(dbc, p, indxp, key_dbt, data_dbt, key_type, data_type)
 	PAGE *p;
 	db_indx_t *indxp;
 	const DBT *key_dbt, *data_dbt;
-	u_int32_t key_type, data_type;
+	uint32_t key_type, data_type;
 {
 	DB *dbp;
 	u_int16_t n, indx;
 	db_indx_t *inp;
-	u_int32_t ksize, dsize, increase, distance;
+	uint32_t ksize, dsize, increase, distance;
 	u_int8_t *offset;
 	int i;
 
@@ -559,7 +559,7 @@ __ham_insertpair(dbc, p, indxp, key_dbt, data_dbt, key_type, data_type)
 		if (indx == 0)
 			distance = dbp->pgsize - HOFFSET(p);
 		else
-			distance = (u_int32_t)
+			distance = (uint32_t)
 			    (P_ENTRY(dbp, p, indx - 1) - offset);
 		memmove(offset - increase, offset, distance);
 
@@ -609,14 +609,14 @@ __ham_insertpair(dbc, p, indxp, key_dbt, data_dbt, key_type, data_type)
  * called with user-provided DBTs.
  *
  * PUBLIC: int __ham_getindex __P((DBC *,
- * PUBLIC:     PAGE *, const DBT *, u_int32_t, int *, db_indx_t *));
+ * PUBLIC:     PAGE *, const DBT *, uint32_t, int *, db_indx_t *));
  */
 int
 __ham_getindex(dbc, p, key, key_type, match, indx)
 	DBC *dbc;
 	PAGE *p;
 	const DBT *key;
-	u_int32_t key_type;
+	uint32_t key_type;
 	int *match;
 	db_indx_t *indx;
 {
@@ -657,7 +657,7 @@ __ham_getindex_unsorted(dbc, p, key, match, indx)
 	HASH *t;
 	db_pgno_t pgno;
 	int i, n, res, ret;
-	u_int32_t tlen;
+	uint32_t tlen;
 	u_int8_t *hk;
 
 	dbp = dbc->dbp;
@@ -671,7 +671,7 @@ __ham_getindex_unsorted(dbc, p, key, match, indx)
 		switch (HPAGE_PTYPE(hk)) {
 		case H_OFFPAGE:
 			/* extract item length from possibly unaligned DBT */
-			memcpy(&tlen, HOFFPAGE_TLEN(hk), sizeof(u_int32_t));
+			memcpy(&tlen, HOFFPAGE_TLEN(hk), sizeof(uint32_t));
 			if (tlen == key->size) {
 				memcpy(&pgno,
 				    HOFFPAGE_PGNO(hk), sizeof(db_pgno_t));
@@ -724,7 +724,7 @@ __ham_getindex_sorted(dbc, p, key, key_type, match, indxp)
 	DBC *dbc;
 	PAGE *p;
 	const DBT *key;
-	u_int32_t key_type;
+	uint32_t key_type;
 	int *match;
 	db_indx_t *indxp;
 {
@@ -734,7 +734,7 @@ __ham_getindex_sorted(dbc, p, key, key_type, match, indxp)
 	HOFFPAGE *offp;
 	db_indx_t indx;
 	db_pgno_t off_pgno, koff_pgno;
-	u_int32_t base, itemlen, lim, off_len;
+	uint32_t base, itemlen, lim, off_len;
 	u_int8_t *entry;
 	int res, ret;
 	void *data;
@@ -761,7 +761,7 @@ __ham_getindex_sorted(dbc, p, key, key_type, match, indxp)
 		if (*entry == H_OFFPAGE) {
 			offp = (HOFFPAGE*)P_ENTRY(dbp, p, indx);
 			(void)__ua_memcpy(&itemlen, HOFFPAGE_TLEN(offp),
-			    sizeof(u_int32_t));
+			    sizeof(uint32_t));
 			if (key_type == H_OFFPAGE) {
 				/*
 				 * Case 1.
@@ -805,7 +805,7 @@ __ham_getindex_sorted(dbc, p, key, key_type, match, indxp)
 				(void)__ua_memcpy(&off_pgno,
 				    HOFFPAGE_PGNO(offp), sizeof(db_pgno_t));
 				(void)__ua_memcpy(&off_len, HOFFPAGE_TLEN(offp),
-				    sizeof(u_int32_t));
+				    sizeof(uint32_t));
 				if ((ret = __db_moff(dbc, &tmp_dbt, off_pgno,
 				    off_len, t->h_compare, &res)) != 0)
 					return (ret);
@@ -864,7 +864,7 @@ __ham_verify_sorted_page (dbc, p)
 	ENV *env;
 	HASH *t;
 	db_pgno_t tpgno;
-	u_int32_t curr_len, prev_len, tlen;
+	uint32_t curr_len, prev_len, tlen;
 	u_int16_t *indxp;
 	db_indx_t i, n;
 	int res, ret;
@@ -904,7 +904,7 @@ __ham_verify_sorted_page (dbc, p)
 			curr_dbt.size = curr_len;
 			curr_dbt.data = H_PAIRKEY(dbp, p, i);
 			memcpy(&tlen, HOFFPAGE_TLEN(H_PAIRKEY(dbp, p, i-2)),
-			    sizeof(u_int32_t));
+			    sizeof(uint32_t));
 			memcpy(&tpgno, HOFFPAGE_PGNO(H_PAIRKEY(dbp, p, i-2)),
 			    sizeof(db_pgno_t));
 			if ((ret = __db_moff(dbc,
@@ -915,7 +915,7 @@ __ham_verify_sorted_page (dbc, p)
 			prev_dbt.size = prev_len;
 			prev_dbt.data = H_PAIRKEY(dbp, p, i);
 			memcpy(&tlen, HOFFPAGE_TLEN(H_PAIRKEY(dbp, p, i)),
-			    sizeof(u_int32_t));
+			    sizeof(uint32_t));
 			memcpy(&tpgno, HOFFPAGE_PGNO(H_PAIRKEY(dbp, p, i)),
 			    sizeof(db_pgno_t));
 			if ((ret = __db_moff(dbc,
@@ -1060,7 +1060,7 @@ __ham_del_pair(dbc, flags, ppg)
 	db_ham_mode op;
 	db_indx_t ndx;
 	db_pgno_t chg_pgno, pgno, tmp_pgno;
-	u_int32_t data_type, key_type, order;
+	uint32_t data_type, key_type, order;
 	int ret, t_ret;
 	u_int8_t *hk;
 
@@ -1141,7 +1141,7 @@ __ham_del_pair(dbc, flags, ppg)
 		}
 
 		if ((ret = __ham_insdel_log(dbp, dbc->txn, &new_lsn, 0,
-		    DELPAIR, PGNO(p), (u_int32_t)ndx, &LSN(p),
+		    DELPAIR, PGNO(p), (uint32_t)ndx, &LSN(p),
 		    OP_SET(key_type, p), &key_dbt,
 		    OP_SET(data_type, p), &data_dbt)) != 0)
 			return (ret);
@@ -1370,13 +1370,13 @@ err:	/* Clean up any pages. */
  *	Given the key data indicated by the cursor, replace part/all of it
  *	according to the fields in the dbt.
  *
- * PUBLIC: int __ham_replpair (DBC *, DBT *, u_int32_t);
+ * PUBLIC: int __ham_replpair (DBC *, DBT *, uint32_t);
  */
 int
 __ham_replpair(dbc, dbt, newtype)
 	DBC *dbc;
 	DBT *dbt;
-	u_int32_t newtype;
+	uint32_t newtype;
 {
 	DB *dbp;
 	DBC **carray, *dbc_n;
@@ -1386,8 +1386,8 @@ __ham_replpair(dbc, dbt, newtype)
 	HASH_CURSOR *hcp, *cp;
 	db_indx_t orig_indx;
 	db_pgno_t off_pgno, orig_pgno;
-	u_int32_t change;
-	u_int32_t dup_flag, len, memsize, newlen, oldtype, type;
+	uint32_t change;
+	uint32_t dup_flag, len, memsize, newlen, oldtype, type;
 	char tmp_ch;
 	int beyond_eor, is_big, is_plus, ret, i, found, t_ret;
 	u_int8_t *beg, *dest, *end, *hk, *src;
@@ -1445,7 +1445,7 @@ __ham_replpair(dbc, dbt, newtype)
 	is_big = oldtype == H_OFFPAGE;
 
 	if (is_big) {
-		memcpy(&len, HOFFPAGE_TLEN(hk), sizeof(u_int32_t));
+		memcpy(&len, HOFFPAGE_TLEN(hk), sizeof(uint32_t));
 		memcpy(&off_pgno, HOFFPAGE_PGNO(hk), sizeof(db_pgno_t));
 	} else
 		len = LEN_HKEYDATA(dbp, hcp->page,
@@ -1688,7 +1688,7 @@ err:		if (dbc_n != NULL && (t_ret = __dbc_close(dbc_n)) != 0 &&
 		old_dbt.size = dbt->dlen;
 		if ((ret = __ham_replace_log(dbp, dbc->txn, &new_lsn,
 		    0, PGNO(hcp->page),
-		    (u_int32_t)H_DATAINDEX(hcp->indx), &LSN(hcp->page),
+		    (uint32_t)H_DATAINDEX(hcp->indx), &LSN(hcp->page),
 		    (int32_t)dbt->doff, OP_SET(oldtype, hcp->page),
 		    &old_dbt, OP_SET(newtype, hcp->page), dbt)) != 0)
 			return (ret);
@@ -1697,7 +1697,7 @@ err:		if (dbc_n != NULL && (t_ret = __dbc_close(dbc_n)) != 0 &&
 
 	LSN(hcp->page) = new_lsn;	/* Structure assignment. */
 
-	__ham_onpage_replace(dbp, hcp->page, (u_int32_t)H_DATAINDEX(hcp->indx),
+	__ham_onpage_replace(dbp, hcp->page, (uint32_t)H_DATAINDEX(hcp->indx),
 	    (int32_t)dbt->doff, change, is_plus, dbt);
 
 	return (0);
@@ -1715,16 +1715,16 @@ err:		if (dbc_n != NULL && (t_ret = __dbc_close(dbc_n)) != 0 &&
  * change: the number of bytes (+ or -) that the element is growing/shrinking.
  * dbt: the new data that gets written at beg.
  *
- * PUBLIC: void __ham_onpage_replace __P((DB *, PAGE *, u_int32_t,
- * PUBLIC:     int32_t, u_int32_t,  int, DBT *));
+ * PUBLIC: void __ham_onpage_replace __P((DB *, PAGE *, uint32_t,
+ * PUBLIC:     int32_t, uint32_t,  int, DBT *));
  */
 void
 __ham_onpage_replace(dbp, pagep, ndx, off, change, is_plus, dbt)
 	DB *dbp;
 	PAGE *pagep;
-	u_int32_t ndx;
+	uint32_t ndx;
 	int32_t off;
-	u_int32_t change;
+	uint32_t change;
 	int is_plus;
 	DBT *dbt;
 {
@@ -1741,7 +1741,7 @@ __ham_onpage_replace(dbp, pagep, ndx, off, change, is_plus, dbt)
 		src = (u_int8_t *)(pagep) + HOFFSET(pagep);
 		if (off < 0)
 			len = inp[ndx] - HOFFSET(pagep);
-		else if ((u_int32_t)off >=
+		else if ((uint32_t)off >=
 		    LEN_HKEYDATA(dbp, pagep, pgsize, ndx)) {
 			len = (int32_t)(HKEYDATA_DATA(P_ENTRY(dbp, pagep, ndx))
 			    + LEN_HKEYDATA(dbp, pagep, pgsize, ndx) - src);
@@ -1781,12 +1781,12 @@ __ham_onpage_replace(dbp, pagep, ndx, off, change, is_plus, dbt)
  * __ham_merge_page --
  *	Merge pages from one bucket to another.
  * PUBLIC: int __ham_merge_pages __P((DBC *,
- * PUBLIC:      u_int32_t, u_int32_t, DB_COMPACT *));
+ * PUBLIC:      uint32_t, uint32_t, DB_COMPACT *));
  */
 int
 __ham_merge_pages(dbc, tobucket, frombucket, c_data)
 	DBC *dbc;
-	u_int32_t tobucket, frombucket;
+	uint32_t tobucket, frombucket;
 	DB_COMPACT *c_data;
 {
 	DB *dbp;
@@ -1799,7 +1799,7 @@ __ham_merge_pages(dbc, tobucket, frombucket, c_data)
 	PAGE *to_pagep, *first_pagep,
 	    *from_pagep, *last_pagep, *next_pagep, *prev_pagep;
 	db_pgno_t to_pgno, first_pgno, from_pgno;
-	u_int32_t len;
+	uint32_t len;
 	db_indx_t dest_indx, n, num_ent;
 	int check_trunc, found, i, ret;
 
@@ -2161,12 +2161,12 @@ err:	if (last_pagep != NULL && last_pagep != first_pagep)
 }
 
 /*
- * PUBLIC: int __ham_split_page (DBC *, u_int32_t, u_int32_t);
+ * PUBLIC: int __ham_split_page (DBC *, uint32_t, uint32_t);
  */
 int
 __ham_split_page(dbc, obucket, nbucket)
 	DBC *dbc;
-	u_int32_t obucket, nbucket;
+	uint32_t obucket, nbucket;
 {
 	DB *dbp;
 	DBC **carray, *tmp_dbc;
@@ -2179,7 +2179,7 @@ __ham_split_page(dbc, obucket, nbucket)
 	PAGE **pp, *old_pagep, *temp_pagep, *new_pagep, *next_pagep;
 	db_indx_t n, dest_indx;
 	db_pgno_t bucket_pgno, npgno, next_pgno;
-	u_int32_t big_len, len;
+	uint32_t big_len, len;
 	int found, i, ret, t_ret;
 	void *big_buf;
 
@@ -2461,13 +2461,13 @@ err:		if (old_pagep != NULL)
  * to which we just added something.  This allows us to link overflow
  * pages and return the new page having correctly put the last page.
  *
- * PUBLIC: int __ham_add_el (DBC *, const DBT *, const DBT *, u_int32_t);
+ * PUBLIC: int __ham_add_el (DBC *, const DBT *, const DBT *, uint32_t);
  */
 int
 __ham_add_el(dbc, key, val, type)
 	DBC *dbc;
 	const DBT *key, *val;
-	u_int32_t type;
+	uint32_t type;
 {
 	const DBT *pkey, *pdata;
 	DB *dbp;
@@ -2478,8 +2478,8 @@ __ham_add_el(dbc, key, val, type)
 	HOFFPAGE doff, koff;
 	PAGE *new_pagep;
 	db_pgno_t next_pgno, pgno;
-	u_int32_t data_size, data_type, key_size, key_type;
-	u_int32_t pages, pagespace, pairsize;
+	uint32_t data_size, data_type, key_size, key_type;
+	uint32_t pages, pagespace, pairsize;
 	int do_expand, is_keybig, is_databig, match, ret;
 
 	dbp = dbc->dbp;
@@ -2623,7 +2623,7 @@ __ham_add_el(dbc, key, val, type)
 
 	if (DBC_LOGGING(dbc)) {
 		if ((ret = __ham_insdel_log(dbp, dbc->txn, &new_lsn, 0,
-		    PUTPAIR, PGNO(hcp->page), (u_int32_t)hcp->seek_found_indx,
+		    PUTPAIR, PGNO(hcp->page), (uint32_t)hcp->seek_found_indx,
 		    &LSN(hcp->page), OP_SET(key_type, hcp->page), pkey,
 		    OP_SET(data_type, hcp->page), pdata)) != 0)
 			return (ret);
@@ -2673,7 +2673,7 @@ __ham_add_el(dbc, key, val, type)
 	}
 
 	if (do_expand || (hcp->hdr->ffactor != 0 &&
-	    (u_int32_t)H_NUMPAIRS(hcp->page) > hcp->hdr->ffactor))
+	    (uint32_t)H_NUMPAIRS(hcp->page) > hcp->hdr->ffactor))
 		F_SET(hcp, H_EXPAND);
 #ifdef HAVE_DST
 	/*
@@ -2702,14 +2702,14 @@ __ham_add_el(dbc, key, val, type)
  * * Used as an insert index if non-null and not NDX_INVALID
  * * Populated with the insert index if non-null and NDX_INVALID
  *
- * PUBLIC: int __ham_copypair __P((DBC *, PAGE *, u_int32_t,
+ * PUBLIC: int __ham_copypair __P((DBC *, PAGE *, uint32_t,
  * PUBLIC:     PAGE *, db_indx_t *, int));
  */
 int
 __ham_copypair(dbc, src_page, src_ndx, dest_page, dest_indx, log)
 	DBC *dbc;
 	PAGE *src_page;
-	u_int32_t src_ndx;
+	uint32_t src_ndx;
 	PAGE *dest_page;
 	db_indx_t *dest_indx;
 	int log;
@@ -2717,7 +2717,7 @@ __ham_copypair(dbc, src_page, src_ndx, dest_page, dest_indx, log)
 	DB *dbp;
 	DBT tkey, tdata;
 	db_indx_t kindx, dindx, dest;
-	u_int32_t ktype, dtype;
+	uint32_t ktype, dtype;
 	int match, ret;
 
 	dbp = dbc->dbp;
@@ -2759,7 +2759,7 @@ __ham_copypair(dbc, src_page, src_ndx, dest_page, dest_indx, log)
 		if (DBC_LOGGING(dbc)) {
 			if ((ret = __ham_insdel_log(dbp, dbc->txn,
 			    &LSN(dest_page), 0, PUTPAIR,
-			    PGNO(dest_page), (u_int32_t)dest, &LSN(dest_page),
+			    PGNO(dest_page), (uint32_t)dest, &LSN(dest_page),
 			    OP_SET(ktype, dest_page), &tkey,
 			    OP_SET(dtype, dest_page), &tdata)) != 0)
 				return (ret);
@@ -2989,13 +2989,13 @@ __ham_lock_bucket(dbc, mode)
  *	Recovery assumes that this may be called without the metadata
  *	page pinned.
  *
- * PUBLIC: void __ham_dpair (DB *, PAGE *, u_int32_t);
+ * PUBLIC: void __ham_dpair (DB *, PAGE *, uint32_t);
  */
 void
 __ham_dpair(dbp, p, indx)
 	DB *dbp;
 	PAGE *p;
-	u_int32_t indx;
+	uint32_t indx;
 {
 	db_indx_t delta, n, *inp;
 	u_int8_t *dest, *src;
@@ -3041,9 +3041,9 @@ __ham_dpair(dbp, p, indx)
 static int
 __hamc_delpg_getorder(cp, my_dbc, orderp, new_pgno, indx, args)
 	DBC *cp, *my_dbc;
-	u_int32_t *orderp;
+	uint32_t *orderp;
 	db_pgno_t new_pgno;
-	u_int32_t indx;
+	uint32_t indx;
 	void *args;
 {
 	HASH_CURSOR *hcp;
@@ -3065,7 +3065,7 @@ __hamc_delpg_getorder(cp, my_dbc, orderp, new_pgno, indx, args)
 
 struct __hamc_delpg_setorder_args {
 	db_pgno_t new_pgno;
-	u_int32_t order;
+	uint32_t order;
 	db_ham_mode op;
 	DB_TXN *my_txn;
 };
@@ -3073,9 +3073,9 @@ struct __hamc_delpg_setorder_args {
 static int
 __hamc_delpg_setorder(cp, my_dbc, foundp, old_pgno, indx, vargs)
 	DBC *cp, *my_dbc;
-	u_int32_t *foundp;
+	uint32_t *foundp;
 	db_pgno_t old_pgno;
-	u_int32_t indx;
+	uint32_t indx;
 	void *vargs;
 {
 	HASH_CURSOR *hcp;
@@ -3161,15 +3161,15 @@ static int
 __hamc_delpg(dbc, old_pgno, new_pgno, num_ent, op, orderp)
 	DBC *dbc;
 	db_pgno_t old_pgno, new_pgno;
-	u_int32_t num_ent;
+	uint32_t num_ent;
 	db_ham_mode op;
-	u_int32_t *orderp;
+	uint32_t *orderp;
 {
 	DB *dbp;
 	DB_LSN lsn;
 	db_indx_t indx;
 	int ret;
-	u_int32_t found;
+	uint32_t found;
 	struct __hamc_delpg_setorder_args args;
 
 	/* Which is the worrisome index? */

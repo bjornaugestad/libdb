@@ -21,7 +21,7 @@
 #define	FIRST_OFFSET(env) \
 	(sizeof(LOGP) + (CRYPTO_ON(env) ? HDR_CRYPTO_SZ : HDR_NORMAL_SZ))
 
-static int __env_init_verify (ENV *, u_int32_t, DB_DISTAB *);
+static int __env_init_verify (ENV *, uint32_t, DB_DISTAB *);
 
 /*
  * PUBLIC: int __log_verify_pp (DB_ENV *, const DB_LOG_VERIFY_CONFIG *);
@@ -80,13 +80,13 @@ __log_verify(dbenv, lvconfig, ip)
 	DB_THREAD_INFO *ip;
 {
 
-	u_int32_t logcflag, max_fileno;
+	uint32_t logcflag, max_fileno;
 	DB_LOGC *logc;
 	ENV *env;
 	DBT data;
 	DB_DISTAB dtab;
 	DB_LSN key, start, start2, stop, stop2, verslsn;
-	u_int32_t newversion, version;
+	uint32_t newversion, version;
 	int cmp, fwdscroll, goprev, ret, tret;
 	time_t starttime, endtime;
 	const char *okmsg;
@@ -94,7 +94,7 @@ __log_verify(dbenv, lvconfig, ip)
 
 	okmsg = NULL;
 	fwdscroll = 1;
-	max_fileno = (u_int32_t)-1;
+	max_fileno = (uint32_t)-1;
 	goprev = 0;
 	env = dbenv->env;
 	logc = NULL;
@@ -349,7 +349,7 @@ err:
 static int
 __env_init_verify(env, version, dtabp)
 	ENV *env;
-	u_int32_t version;
+	uint32_t version;
 	DB_DISTAB *dtabp;
 {
 	int ret;
@@ -404,9 +404,9 @@ err:	return (ret);
  *      script languages. It's much easier to implement the swig layer
  *      when we split up the C structure.
  *
- * PUBLIC: int __log_verify_wrap __P((ENV *, const char *, u_int32_t,
- * PUBLIC:     const char *, const char *, time_t, time_t, u_int32_t,
- * PUBLIC:     u_int32_t, u_int32_t, u_int32_t, int, int));
+ * PUBLIC: int __log_verify_wrap __P((ENV *, const char *, uint32_t,
+ * PUBLIC:     const char *, const char *, time_t, time_t, uint32_t,
+ * PUBLIC:     uint32_t, uint32_t, uint32_t, int, int));
  */
 int
 __log_verify_wrap(env, envhome, cachesize, dbfile, dbname,
@@ -414,7 +414,7 @@ __log_verify_wrap(env, envhome, cachesize, dbfile, dbname,
 	ENV *env;
 	const char *envhome, *dbfile, *dbname;
 	time_t stime, etime;
-	u_int32_t cachesize, stfile, stoffset, efile, eoffset;
+	uint32_t cachesize, stfile, stoffset, efile, eoffset;
 	int caf, verbose;
 {
 	DB_LOG_VERIFY_CONFIG cfg;

@@ -173,13 +173,13 @@ int btreeOpenMetaTables(Btree *p, int *pCreating);
 int btreeReopenEnvironment(Btree *p, int removingRep);
 int btreeUpdateBtShared(Btree *p, int needLock);
 #ifndef SQLITE_OMIT_VACUUM
-int btreeIncrVacuum(Btree *p, u_int32_t *truncatedPages);
+int btreeIncrVacuum(Btree *p, uint32_t *truncatedPages);
 int btreeVacuum(Btree *p, char **pzErrMsg);
 void btreeFreeVacuumInfo(Btree *p);
 #endif
 int dberr2sqlite(int, Btree *p);
-int closeDB(Btree *p, DB *dbp, u_int32_t flags);
-void *allocateCursorIndex(BtCursor *pCur, u_int32_t amount);
+int closeDB(Btree *p, DB *dbp, uint32_t flags);
+void *allocateCursorIndex(BtCursor *pCur, uint32_t amount);
 int splitIndexKey(BtCursor *pCur);
 int isDupIndex(int flags, int storage, KeyInfo *keyInfo, DB *db);
 #ifdef BDBSQL_SHARE_PRIVATE
@@ -243,7 +243,7 @@ struct BtShared {
 	char *encrypt_pwd;
 	lsn_reset_t lsn_reset;
 	storage_mode_t dbStorage;
-	u_int32_t env_oflags;
+	uint32_t env_oflags;
 	DB_ENV *dbenv;
 	int env_opened, encrypted, encrypt_pwd_len, last_table, need_open;
 	/*
@@ -260,7 +260,7 @@ struct BtShared {
 	Hash db_cache;
 #ifdef BDBSQL_SHARE_PRIVATE
 	LockFileInfo lockfile;
-	u_int32_t mp_mutex_count;
+	uint32_t mp_mutex_count;
 #endif
 	/*
 	 * A unique name is assigned to each in memory table. This value is
@@ -269,18 +269,18 @@ struct BtShared {
 	 * handle, the internal table name is unique because it comprises of
 	 * both the uid and iTable.
 	 */
-	u_int32_t uid;
-	u_int32_t flags;
-	u_int32_t panic; /* If the environment is not in a usable state. */
-	u_int32_t db_oflags;
-	u_int32_t transactional;
-	u_int32_t pageSize;
-	u_int32_t pageCount;
-	u_int32_t pageSizeFixed;
-	u_int32_t cacheSize;
-	u_int32_t logFileSize; /* In bytes */
-	u_int32_t database_existed; /* Did the database file exist on open. */
-	u_int32_t read_txn_flags; /* Flags passed to the read transaction. */
+	uint32_t uid;
+	uint32_t flags;
+	uint32_t panic; /* If the environment is not in a usable state. */
+	uint32_t db_oflags;
+	uint32_t transactional;
+	uint32_t pageSize;
+	uint32_t pageCount;
+	uint32_t pageSizeFixed;
+	uint32_t cacheSize;
+	uint32_t logFileSize; /* In bytes */
+	uint32_t database_existed; /* Did the database file exist on open. */
+	uint32_t read_txn_flags; /* Flags passed to the read transaction. */
 	u8 autoVacuum; /* Is auto-vacuum enabled? */
 	u8 incrVacuum; /* Is incremental vacuum enabled? */
 	u8 resultsBuffer; /* Query results are stored in a in-memory buffer */
@@ -305,7 +305,7 @@ struct BtShared {
 struct BtCursor {
 	Btree *pBtree;
 	int tableIndex;
-	u_int32_t flags;
+	uint32_t flags;
 	u8 isDupIndex, isFirst, isIncrblobHandle, wrFlag;
 	CACHED_DB *cached_db;
 	DBC *dbc;

@@ -46,7 +46,7 @@ int create_env(const char *, DB_ENV **);
 int env_init(DB_ENV *, const char *);
 int doloop (DB_ENV *);
 int print_stocks(DB *);
-static void event_callback(DB_ENV *, u_int32_t, void *);
+static void event_callback(DB_ENV *, uint32_t, void *);
 
 /* Usage function */
 static void
@@ -206,7 +206,7 @@ create_env(const char *progname, DB_ENV **dbenvp)
 int
 env_init(DB_ENV *dbenv, const char *home)
 {
-    u_int32_t flags;
+    uint32_t flags;
     int ret;
 
     (void)dbenv->set_cachesize(dbenv, 0, CACHESIZE, 0);
@@ -231,7 +231,7 @@ env_init(DB_ENV *dbenv, const char *home)
  * when the local environment changes state.
  */
 static void
-event_callback(DB_ENV *dbenv, u_int32_t which, void *info)
+event_callback(DB_ENV *dbenv, uint32_t which, void *info)
 {
     APP_DATA *app = dbenv->app_private;
 
@@ -273,7 +273,7 @@ doloop(DB_ENV *dbenv)
     DBT key, data;
     char buf[BUFSIZE], *rbuf;
     int ret;
-    u_int32_t flags;
+    uint32_t flags;
 
     dbp = NULL;
     ret = 0;
@@ -342,10 +342,10 @@ doloop(DB_ENV *dbenv)
 	}
 
 	key.data = buf;
-	key.size = (u_int32_t)strlen(buf);
+	key.size = (uint32_t)strlen(buf);
 
 	data.data = rbuf;
-	data.size = (u_int32_t)strlen(rbuf);
+	data.size = (uint32_t)strlen(rbuf);
 
 	if ((ret = dbp->put(dbp,
 	    NULL, &key, &data, 0)) != 0) {
@@ -370,7 +370,7 @@ print_stocks(DB *dbp)
 #define	   MAXDATASIZE    20
     char keybuf[MAXKEYSIZE + 1], databuf[MAXDATASIZE + 1];
     int ret, t_ret;
-    u_int32_t keysize, datasize;
+    uint32_t keysize, datasize;
 
     if ((ret = dbp->cursor(dbp, NULL, &dbc, 0)) != 0) {
 	dbp->err(dbp, ret, "can't open cursor");

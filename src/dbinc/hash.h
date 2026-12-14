@@ -51,11 +51,11 @@ extern "C" {
 /* Hash internal structure. */
 typedef struct hash_t {
 	db_pgno_t meta_pgno;	/* Page number of the meta data page. */
-	u_int32_t revision;	/* Revision of subdb metadata. */
-	u_int32_t h_ffactor;	/* Fill factor. */
-	u_int32_t h_nelem;	/* Number of elements. */
+	uint32_t revision;	/* Revision of subdb metadata. */
+	uint32_t h_ffactor;	/* Fill factor. */
+	uint32_t h_nelem;	/* Number of elements. */
 				/* Hash and compare functions. */
-	u_int32_t (*h_hash) (DB *, const void *, u_int32_t);
+	uint32_t (*h_hash) (DB *, const void *, uint32_t);
 	int (*h_compare) (DB *, const DBT *, const DBT *);
 } HASH;
 
@@ -77,10 +77,10 @@ typedef struct cursor_t {
 	db_indx_t	dup_off;	/* Offset within a duplicate set. */
 	db_indx_t	dup_len;	/* Length of current duplicate. */
 	db_indx_t	dup_tlen;	/* Total length of duplicate entry. */
-	u_int32_t	seek_size;	/* Number of bytes we need for add. */
+	uint32_t	seek_size;	/* Number of bytes we need for add. */
 	db_pgno_t	seek_found_page;/* Page on which we can insert. */
 	db_indx_t	seek_found_indx;/* Insert position for item. */
-	u_int32_t	order;		/* Relative order among deleted curs. */
+	uint32_t	order;		/* Relative order among deleted curs. */
 
 #define	H_CONTINUE	0x0001		/* Join--search strictly fwd for data */
 #define	H_CONTRACT	0x0002		/* Table contracted.*/
@@ -91,7 +91,7 @@ typedef struct cursor_t {
 #define	H_NEXT_NODUP	0x0040		/* Get next non-dup entry. */
 #define	H_NOMORE	0x0080		/* No more entries in bucket. */
 #define	H_OK		0x0100		/* Request succeeded. */
-	u_int32_t	flags;
+	uint32_t	flags;
 } HASH_CURSOR;
 
 /* Test string. */

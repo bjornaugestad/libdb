@@ -310,7 +310,7 @@ __log_recover(dblp)
 	DB_LSN lsn;
 	ENV *env;
 	LOG *lp;
-	u_int32_t cnt, rectype;
+	uint32_t cnt, rectype;
 	int ret;
 	logfile_validity status;
 
@@ -373,7 +373,7 @@ __log_recover(dblp)
 	 */
 	F_SET(logc, DB_LOG_SILENT_ERR);
 	while (__logc_get(logc, &lsn, &dbt, DB_NEXT) == 0) {
-		if (dbt.size < sizeof(u_int32_t))
+		if (dbt.size < sizeof(uint32_t))
 			continue;
 		LOGCOPY_32(env, &rectype, dbt.data);
 		if (rectype == DB___txn_ckp)
@@ -420,20 +420,20 @@ err:	if (logc != NULL)
  * the number of the first readable log file, else it will contain the number
  * of the last log file (which may be too old to read).
  *
- * PUBLIC: int __log_find (DB_LOG *, int, u_int32_t *, logfile_validity *);
+ * PUBLIC: int __log_find (DB_LOG *, int, uint32_t *, logfile_validity *);
  */
 int
 __log_find(dblp, find_first, valp, statusp)
 	DB_LOG *dblp;
 	int find_first;
-	u_int32_t *valp;
+	uint32_t *valp;
 	logfile_validity *statusp;
 {
 	ENV *env;
 	LOG *lp;
 	logfile_validity logval_status, status;
 	struct __db_filestart *filestart;
-	u_int32_t clv, logval;
+	uint32_t clv, logval;
 	int cnt, fcnt, ret;
 	const char *dir;
 	char *c, **names, *p, *q;
@@ -495,7 +495,7 @@ retry:	if ((ret = __os_dirlist(env, dir, 0, &names, &fcnt)) != 0) {
 		 * Use atol, not atoi; if an "int" is 16-bits, the largest
 		 * log file name won't fit.
 		 */
-		clv = (u_int32_t)atol(names[cnt] + (sizeof(LFPREFIX) - 1));
+		clv = (uint32_t)atol(names[cnt] + (sizeof(LFPREFIX) - 1));
 
 		/*
 		 * If searching for the first log file, we want to return the
@@ -597,18 +597,18 @@ err:	__os_dirfree(env, names, fcnt);
  *	log file if it is not unexpectedly flawed (that is, if it's perfectly
  *	normal, if it's zero-length, or if it's an old version).
  *
- * PUBLIC: int __log_valid __P((DB_LOG *, u_int32_t, int,
- * PUBLIC:     DB_FH **, u_int32_t, logfile_validity *, u_int32_t *));
+ * PUBLIC: int __log_valid __P((DB_LOG *, uint32_t, int,
+ * PUBLIC:     DB_FH **, uint32_t, logfile_validity *, uint32_t *));
  */
 int
 __log_valid(dblp, number, set_persist, fhpp, flags, statusp, versionp)
 	DB_LOG *dblp;
-	u_int32_t number;
+	uint32_t number;
 	int set_persist;
 	DB_FH **fhpp;
-	u_int32_t flags;
+	uint32_t flags;
 	logfile_validity *statusp;
-	u_int32_t *versionp;
+	uint32_t *versionp;
 {
 	DB_CIPHER *db_cipher;
 	DB_FH *fhp;
@@ -619,7 +619,7 @@ __log_valid(dblp, number, set_persist, fhpp, flags, statusp, versionp)
 	logfile_validity status;
 	size_t hdrsize, nr, recsize;
 	int chksum_includes_hdr, is_hmac, ret;
-	u_int32_t logversion;
+	uint32_t logversion;
 	u_int8_t *tmp;
 	char *fname;
 
@@ -1036,9 +1036,9 @@ __log_get_cached_ckp_lsn(env, ckp_lsnp)
  * __log_region_mutex_count --
  *	Return the number of mutexes the log region will need.
  *
- * PUBLIC: u_int32_t __log_region_mutex_count (ENV *);
+ * PUBLIC: uint32_t __log_region_mutex_count (ENV *);
  */
-u_int32_t
+uint32_t
 __log_region_mutex_count(env)
 	ENV *env;
 {
@@ -1054,14 +1054,14 @@ __log_region_mutex_count(env)
  * __log_region_mutex_max --
  *	Return the number of additional mutexes the log region will need.
  *
- * PUBLIC: u_int32_t __log_region_mutex_max (ENV *);
+ * PUBLIC: uint32_t __log_region_mutex_max (ENV *);
  */
-u_int32_t
+uint32_t
 __log_region_mutex_max(env)
 	ENV *env;
 {
 	DB_ENV *dbenv;
-	u_int32_t count;
+	uint32_t count;
 
 	dbenv = env->dbenv;
 
@@ -1147,7 +1147,7 @@ __log_vtruncate(env, lsn, ckplsn, trunclsn)
 	DB_LOG *dblp;
 	DB_LOGC *logc;
 	LOG *lp;
-	u_int32_t bytes, len;
+	uint32_t bytes, len;
 	size_t offset;
 	int ret, t_ret;
 
@@ -1234,19 +1234,19 @@ err:	LOG_SYSTEM_UNLOCK(env);
  *	Used by the replication system to identify if a client's logs are too
  *	old.
  *
- * PUBLIC: int __log_is_outdated (ENV *, u_int32_t, int *);
+ * PUBLIC: int __log_is_outdated (ENV *, uint32_t, int *);
  */
 int
 __log_is_outdated(env, fnum, outdatedp)
 	ENV *env;
-	u_int32_t fnum;
+	uint32_t fnum;
 	int *outdatedp;
 {
 	DB_LOG *dblp;
 	LOG *lp;
 	char *name;
 	int ret;
-	u_int32_t cfile;
+	uint32_t cfile;
 	struct __db_filestart *filestart;
 
 	dblp = env->lg_handle;
@@ -1307,7 +1307,7 @@ __log_zero(env, from_lsn)
 	LOG *lp;
 	struct __db_filestart *filestart, *nextstart;
 	size_t nbytes, len, nw;
-	u_int32_t fn, mbytes, bytes;
+	uint32_t fn, mbytes, bytes;
 	u_int8_t buf[4096];
 	int ret;
 	char *fname;
@@ -1412,7 +1412,7 @@ __log_inmem_lsnoff(dblp, lsnp, offsetp)
 
 	SH_TAILQ_FOREACH(filestart, &lp->logfiles, links, __db_filestart)
 		if (filestart->file == lsnp->file) {
-			*offsetp = (u_int32_t)
+			*offsetp = (uint32_t)
 			    (filestart->b_off + lsnp->offset) % lp->buffer_size;
 			return (0);
 		}
@@ -1425,12 +1425,12 @@ __log_inmem_lsnoff(dblp, lsnp, offsetp)
  *	Records the offset of the beginning of a new file in the in-memory
  *	buffer.
  *
- * PUBLIC: int __log_inmem_newfile (DB_LOG *, u_int32_t);
+ * PUBLIC: int __log_inmem_newfile (DB_LOG *, uint32_t);
  */
 int
 __log_inmem_newfile(dblp, file)
 	DB_LOG *dblp;
-	u_int32_t file;
+	uint32_t file;
 {
 	HDR hdr;
 	LOG *lp;
@@ -1637,12 +1637,12 @@ __log_inmem_copyin(dblp, offset, buf, size)
  *	shared memory region.  Called when region is initially created
  *	and when replication is starting up or finds a new master.
  *
- * PUBLIC: void __log_set_version (ENV *, u_int32_t);
+ * PUBLIC: void __log_set_version (ENV *, uint32_t);
  */
 void
 __log_set_version(env, newver)
 	ENV *env;
-	u_int32_t newver;
+	uint32_t newver;
 {
 	DB_LOG *dblp;
 	LOG *lp;
@@ -1665,19 +1665,19 @@ __log_set_version(env, newver)
  *	walk backward in the log files looking for the version of the
  *	most recent older log file.
  *
- * PUBLIC: int __log_get_oldversion (ENV *, u_int32_t *);
+ * PUBLIC: int __log_get_oldversion (ENV *, uint32_t *);
  */
 int
 __log_get_oldversion(env, ver)
 	ENV *env;
-	u_int32_t *ver;
+	uint32_t *ver;
 {
 	DBT rec;
 	DB_LOG *dblp;
 	DB_LOGC *logc;
 	DB_LSN lsn;
 	LOG *lp;
-	u_int32_t firstfnum, fnum, lastver, oldver;
+	uint32_t firstfnum, fnum, lastver, oldver;
 	int ret, t_ret;
 
 	dblp = env->lg_handle;

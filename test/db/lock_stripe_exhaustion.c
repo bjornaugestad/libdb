@@ -67,7 +67,7 @@ int
 main(int argc, char *argv[])
 {
 	DB_ENV *dbenv;
-	u_int32_t id, ids[MAXL + 1], target, newid;
+	uint32_t id, ids[MAXL + 1], target, newid;
 	const char *home = "LOCK_STRIPE_TESTDIR";
 	int i, n, ret, per_stripe[STRIPES], freed, got_target;
 

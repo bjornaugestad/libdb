@@ -24,7 +24,7 @@ typedef struct {
 
 const char *progname = "ex_rep_mgr";
 
-static void event_callback (DB_ENV *, u_int32_t, void *);
+static void event_callback (DB_ENV *, uint32_t, void *);
 
 int
 main(argc, argv)
@@ -38,7 +38,7 @@ main(argc, argv)
 	APP_DATA my_app_data;
 	thread_t ckp_thr, lga_thr;
 	supthr_args sup_args;
-	u_int32_t start_policy;
+	uint32_t start_policy;
 	int i, ret, t_ret;
 
 	memset(&setup_info, 0, sizeof(SETUP_DATA));
@@ -178,7 +178,7 @@ err:
 static void
 event_callback(dbenv, which, info)
 	DB_ENV *dbenv;
-	u_int32_t which;
+	uint32_t which;
 	void *info;
 {
 	APP_DATA *app = dbenv->app_private;

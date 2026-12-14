@@ -19,22 +19,22 @@ static int  __lock_dump_locker
 		(ENV *, DB_MSGBUF *, DB_LOCKTAB *, DB_LOCKER *);
 static int  __lock_dump_object
 		(DB_LOCKTAB *, DB_MSGBUF *, DB_LOCKOBJ *, int);
-static int  __lock_print_all (ENV *, u_int32_t);
-static int  __lock_print_stats (ENV *, u_int32_t);
+static int  __lock_print_all (ENV *, uint32_t);
+static int  __lock_print_stats (ENV *, uint32_t);
 static void __lock_print_header (ENV *);
-static int  __lock_stat (ENV *, DB_LOCK_STAT **, u_int32_t);
+static int  __lock_stat (ENV *, DB_LOCK_STAT **, uint32_t);
 
 /*
  * __lock_stat_pp --
  *	ENV->lock_stat pre/post processing.
  *
- * PUBLIC: int __lock_stat_pp (DB_ENV *, DB_LOCK_STAT **, u_int32_t);
+ * PUBLIC: int __lock_stat_pp (DB_ENV *, DB_LOCK_STAT **, uint32_t);
  */
 int
 __lock_stat_pp(dbenv, statp, flags)
 	DB_ENV *dbenv;
 	DB_LOCK_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -63,7 +63,7 @@ static int
 __lock_stat(env, statp, flags)
 	ENV *env;
 	DB_LOCK_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_LOCKREGION *region;
 	DB_LOCKTAB *lt;
@@ -71,7 +71,7 @@ __lock_stat(env, statp, flags)
 	DB_LOCK_HSTAT htmp;
 	DB_LOCK_PSTAT ptmp;
 	int ret;
-	u_int32_t i;
+	uint32_t i;
 	uintmax_t tmp_wait, tmp_nowait;
 
 	*statp = NULL;
@@ -230,12 +230,12 @@ __lock_stat(env, statp, flags)
  * __lock_stat_print_pp --
  *	ENV->lock_stat_print pre/post processing.
  *
- * PUBLIC: int __lock_stat_print_pp (DB_ENV *, u_int32_t);
+ * PUBLIC: int __lock_stat_print_pp (DB_ENV *, uint32_t);
  */
 int
 __lock_stat_print_pp(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -263,14 +263,14 @@ __lock_stat_print_pp(dbenv, flags)
  * __lock_stat_print --
  *	ENV->lock_stat_print method.
  *
- * PUBLIC: int  __lock_stat_print (ENV *, u_int32_t);
+ * PUBLIC: int  __lock_stat_print (ENV *, uint32_t);
  */
 int
 __lock_stat_print(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
-	u_int32_t orig_flags;
+	uint32_t orig_flags;
 	int ret;
 
 	orig_flags = flags;
@@ -296,7 +296,7 @@ __lock_stat_print(env, flags)
 static int
 __lock_print_stats(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_LOCK_STAT *sp;
 	int ret;
@@ -305,8 +305,8 @@ __lock_print_stats(env, flags)
 #ifdef LOCK_DIAGNOSTIC
 	DB_LOCKTAB *lt;
 	DB_LOCKREGION *region;
-	u_int32_t i;
-	u_int32_t wait, nowait;
+	uint32_t i;
+	uint32_t wait, nowait;
 
 	lt = env->lk_handle;
 	region = lt->reginfo.primary;
@@ -505,7 +505,7 @@ __lock_print_stats(env, flags)
 static int
 __lock_print_all(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_LOCKER *lip;
 	DB_LOCKOBJ *op;
@@ -515,7 +515,7 @@ __lock_print_all(env, flags)
 	DB_MSGBUF mb;
 	LOG *lg;
 	int fl_locked, i, j;
-	u_int32_t k;
+	uint32_t k;
 
 	lt = env->lk_handle;
 	lrp = lt->reginfo.primary;
@@ -624,7 +624,7 @@ __lock_dump_locker(env, mbp, lt, lip)
 	DB_LOCKREGION *lrp;
 	struct __db_lock *lp;
 	char buf[DB_THREADID_STRLEN];
-	u_int32_t ndx;
+	uint32_t ndx;
 
 	lrp = lt->reginfo.primary;
 
@@ -771,7 +771,7 @@ __lock_printlock_fl(lt, mbp, lp, ispgno, fl_locked)
 	DB_MSGBUF mb;
 	ENV *env;
 	db_pgno_t pgno;
-	u_int32_t *fidp, type;
+	uint32_t *fidp, type;
 	u_int8_t *ptr;
 	char *fname, *dname, *p, namebuf[26];
 	const char *mode, *status;
@@ -850,8 +850,8 @@ __lock_printlock_fl(lt, mbp, lp, ispgno, fl_locked)
 	if (ispgno && lockobj->lockobj.size == sizeof(struct __db_ilock)) {
 		/* Assume this is a DBT lock. */
 		memcpy(&pgno, ptr, sizeof(db_pgno_t));
-		fidp = (u_int32_t *)(ptr + sizeof(db_pgno_t));
-		type = *(u_int32_t *)(ptr + sizeof(db_pgno_t) + DB_FILE_ID_LEN);
+		fidp = (uint32_t *)(ptr + sizeof(db_pgno_t));
+		type = *(uint32_t *)(ptr + sizeof(db_pgno_t) + DB_FILE_ID_LEN);
 		(void)__dbreg_get_name_locked(
 		    lt->env, (u_int8_t *)fidp, &fname, &dname, fl_locked);
 		if (fname == NULL && dname == NULL)
@@ -888,7 +888,7 @@ int
 __lock_stat_pp(dbenv, statp, flags)
 	DB_ENV *dbenv;
 	DB_LOCK_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(statp, NULL);
 	COMPQUIET(flags, 0);
@@ -899,7 +899,7 @@ __lock_stat_pp(dbenv, statp, flags)
 int
 __lock_stat_print_pp(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 

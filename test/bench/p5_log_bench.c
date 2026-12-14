@@ -112,8 +112,8 @@ static void *worker(void *arg)
 
 			memset(&key, 0, sizeof(key));
 			memset(&data, 0, sizeof(data));
-			key.data = kbuf; key.size = (u_int32_t)strlen(kbuf);
-			data.data = vbuf; data.size = (u_int32_t)valsz;
+			key.data = kbuf; key.size = (uint32_t)strlen(kbuf);
+			data.data = vbuf; data.size = (uint32_t)valsz;
 
 			if ((ret = dbp->put(dbp,
 			    nolog ? NULL : txn, &key, &data, 0)) != 0)
@@ -150,16 +150,16 @@ int main(int argc, char **argv)
 	DB_LOG_STAT *ls;
 	const char *home, *mode;
 	double t0, el;
-	u_int32_t bsize, spins;
+	uint32_t bsize, spins;
 	int i, ret;
 
 	home = argc > 1 ? argv[1] : "/nvme/P5DIR";
 	nthreads = argc > 2 ? atoi(argv[2]) : 8;
 	secs = argc > 3 ? atoi(argv[3]) : 10;
 	valsz = argc > 4 ? atoi(argv[4]) : 100;
-	bsize = argc > 5 ? (u_int32_t)strtoul(argv[5], NULL, 0) : 0;
+	bsize = argc > 5 ? (uint32_t)strtoul(argv[5], NULL, 0) : 0;
 	mode = argc > 6 ? argv[6] : "nosync";
-	spins = argc > 7 ? (u_int32_t)strtoul(argv[7], NULL, 0) : 0;
+	spins = argc > 7 ? (uint32_t)strtoul(argv[7], NULL, 0) : 0;
 	batch = argc > 8 ? atoi(argv[8]) : 1;
 	if (batch < 1)
 		batch = 1;

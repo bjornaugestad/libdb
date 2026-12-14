@@ -220,7 +220,7 @@ err:
 void
 event_callback(dbenv, which, info)
 	DB_ENV *dbenv;
-	u_int32_t which;
+	uint32_t which;
 	void *info;
 {
 	GLOBAL *global = dbenv->app_private;
@@ -314,13 +314,13 @@ print_stocks(dbp)
 void
 print_one(key, klen, data, dlen, print_hdr)
 	void *key, *data;
-	u_int32_t klen, dlen;
+	uint32_t klen, dlen;
 	int print_hdr;
 {
 #define	MAXKEYSIZE	10
 #define	MAXDATASIZE	20
 	char keybuf[MAXKEYSIZE + 1], databuf[MAXDATASIZE + 1];
-	u_int32_t keysize, datasize;
+	uint32_t keysize, datasize;
 
 	if (print_hdr) {
 		printf("\tSymbol\tPrice\n");
@@ -412,7 +412,7 @@ env_init(dbenv, home)
 	DB_ENV *dbenv;
 	const char *home;
 {
-	u_int32_t flags;
+	uint32_t flags;
 	int ret;
 
 	(void)dbenv->set_cachesize(dbenv, 0, CACHESIZE, 0);
@@ -621,7 +621,7 @@ open_dbp(dbenv, is_master, dbpp)
 	DB **dbpp;
 {
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 	int ret;
 
 	if ((ret = db_create(dbpp, dbenv, 0)) != 0)

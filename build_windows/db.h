@@ -88,7 +88,7 @@ typedef unsigned char u_int8_t;
 typedef short int16_t;
 typedef unsigned short u_int16_t;
 typedef int int32_t;
-typedef unsigned int u_int32_t;
+typedef unsigned int uint32_t;
 typedef __int64 int64_t;
 typedef unsigned __int64 u_int64_t;
 #endif
@@ -119,14 +119,14 @@ typedef unsigned short u_short;
  * no unsigned type the same size as a pointer -- here's hoping.
  */
 #if defined(_MSC_VER) && _MSC_VER < 1300
-typedef u_int32_t uintmax_t;
+typedef uint32_t uintmax_t;
 #else
 typedef u_int64_t uintmax_t;
 #endif
 #ifdef _WIN64
 typedef u_int64_t uintptr_t;
 #else
-typedef u_int32_t uintptr_t;
+typedef uint32_t uintptr_t;
 #endif
 
 /*
@@ -137,7 +137,7 @@ typedef u_int32_t uintptr_t;
 typedef int64_t off_t;
 typedef int32_t pid_t;
 #ifdef HAVE_MIXED_SIZE_ADDRESSING
-typedef u_int32_t db_size_t;
+typedef uint32_t db_size_t;
 #else
 typedef size_t db_size_t;
 #endif
@@ -158,17 +158,17 @@ typedef ssize_t db_ssize_t;
 typedef int64_t db_seq_t;
 
 /* Thread and process identification. */
-typedef u_int32_t db_threadid_t;
+typedef uint32_t db_threadid_t;
 
 /* Basic types that are exported or quasi-exported. */
-typedef	u_int32_t	db_pgno_t;	/* Page number type. */
+typedef	uint32_t	db_pgno_t;	/* Page number type. */
 typedef	u_int16_t	db_indx_t;	/* Page offset type. */
 #define	DB_MAX_PAGES	0xffffffff	/* >= # of pages in a file */
 
-typedef	u_int32_t	db_recno_t;	/* Record number type. */
+typedef	uint32_t	db_recno_t;	/* Record number type. */
 #define	DB_MAX_RECORDS	0xffffffff	/* >= # of records in a tree */
 
-typedef u_int32_t	db_timeout_t;	/* Type of a timeout. */
+typedef uint32_t	db_timeout_t;	/* Type of a timeout. */
 
 /*
  * Region offsets are the difference between a pointer in a region and the
@@ -253,11 +253,11 @@ typedef struct __db_logvrfy_config DB_LOG_VERIFY_CONFIG;
 /* Key/data structure -- a Data-Base Thang. */
 struct __db_dbt {
 	void	 *data;			/* Key/data */
-	u_int32_t size;			/* key/data length */
+	uint32_t size;			/* key/data length */
 
-	u_int32_t ulen;			/* RO: length of user buffer. */
-	u_int32_t dlen;			/* RO: get/put record length. */
-	u_int32_t doff;			/* RO: get/put record offset. */
+	uint32_t ulen;			/* RO: length of user buffer. */
+	uint32_t dlen;			/* RO: get/put record length. */
+	uint32_t doff;			/* RO: get/put record offset. */
 
 	void *app_data;
 
@@ -273,7 +273,7 @@ struct __db_dbt {
 #define	DB_DBT_STREAMING	0x200	/* Internal: DBT is being streamed. */
 #define	DB_DBT_USERCOPY		0x400	/* Use the user-supplied callback. */
 #define	DB_DBT_USERMEM		0x800	/* Return in user's memory. */
-	u_int32_t flags;
+	uint32_t flags;
 };
 
 /*******************************************************
@@ -291,14 +291,14 @@ typedef uintptr_t	db_mutex_t;
 
 struct __db_mutex_stat { /* SHARED */
 	/* The following fields are maintained in the region's copy. */
-	u_int32_t st_mutex_align;	/* Mutex alignment */
-	u_int32_t st_mutex_tas_spins;	/* Mutex test-and-set spins */
-	u_int32_t st_mutex_init;	/* Initial mutex count */
-	u_int32_t st_mutex_cnt;		/* Mutex count */
-	u_int32_t st_mutex_max;		/* Mutex max */
-	u_int32_t st_mutex_free;	/* Available mutexes */
-	u_int32_t st_mutex_inuse;	/* Mutexes in use */
-	u_int32_t st_mutex_inuse_max;	/* Maximum mutexes ever in use */
+	uint32_t st_mutex_align;	/* Mutex alignment */
+	uint32_t st_mutex_tas_spins;	/* Mutex test-and-set spins */
+	uint32_t st_mutex_init;	/* Initial mutex count */
+	uint32_t st_mutex_cnt;		/* Mutex count */
+	uint32_t st_mutex_max;		/* Mutex max */
+	uint32_t st_mutex_free;	/* Available mutexes */
+	uint32_t st_mutex_inuse;	/* Mutexes in use */
+	uint32_t st_mutex_inuse_max;	/* Maximum mutexes ever in use */
 
 	/* The following fields are filled-in from other places. */
 #ifndef __TEST_DB_NO_STATISTICS
@@ -388,31 +388,31 @@ typedef enum  {
 
 /* Lock statistics structure. */
 struct __db_lock_stat { /* SHARED */
-	u_int32_t st_id;		/* Last allocated locker ID. */
-	u_int32_t st_cur_maxid;		/* Current maximum unused ID. */
-	u_int32_t st_initlocks;		/* Initial number of locks in table. */
-	u_int32_t st_initlockers;	/* Initial num of lockers in table. */
-	u_int32_t st_initobjects;	/* Initial num of objects in table. */
-	u_int32_t st_locks;		/* Current number of locks in table. */
-	u_int32_t st_lockers;		/* Current num of lockers in table. */
-	u_int32_t st_objects;		/* Current num of objects in table. */
-	u_int32_t st_maxlocks;		/* Maximum number of locks in table. */
-	u_int32_t st_maxlockers;	/* Maximum num of lockers in table. */
-	u_int32_t st_maxobjects;	/* Maximum num of objects in table. */
-	u_int32_t st_partitions;	/* number of partitions. */
-	u_int32_t st_tablesize;		/* Size of object hash table. */
+	uint32_t st_id;		/* Last allocated locker ID. */
+	uint32_t st_cur_maxid;		/* Current maximum unused ID. */
+	uint32_t st_initlocks;		/* Initial number of locks in table. */
+	uint32_t st_initlockers;	/* Initial num of lockers in table. */
+	uint32_t st_initobjects;	/* Initial num of objects in table. */
+	uint32_t st_locks;		/* Current number of locks in table. */
+	uint32_t st_lockers;		/* Current num of lockers in table. */
+	uint32_t st_objects;		/* Current num of objects in table. */
+	uint32_t st_maxlocks;		/* Maximum number of locks in table. */
+	uint32_t st_maxlockers;	/* Maximum num of lockers in table. */
+	uint32_t st_maxobjects;	/* Maximum num of objects in table. */
+	uint32_t st_partitions;	/* number of partitions. */
+	uint32_t st_tablesize;		/* Size of object hash table. */
 	int32_t   st_nmodes;		/* Number of lock modes. */
-	u_int32_t st_nlockers;		/* Current number of lockers. */
+	uint32_t st_nlockers;		/* Current number of lockers. */
 #ifndef __TEST_DB_NO_STATISTICS
-	u_int32_t st_nlocks;		/* Current number of locks. */
-	u_int32_t st_maxnlocks;		/* Maximum number of locks so far. */
-	u_int32_t st_maxhlocks;		/* Maximum number of locks in any bucket. */
+	uint32_t st_nlocks;		/* Current number of locks. */
+	uint32_t st_maxnlocks;		/* Maximum number of locks so far. */
+	uint32_t st_maxhlocks;		/* Maximum number of locks in any bucket. */
 	uintmax_t st_locksteals;	/* Number of lock steals so far. */
 	uintmax_t st_maxlsteals;	/* Maximum number steals in any partition. */
-	u_int32_t st_maxnlockers;	/* Maximum number of lockers so far. */
-	u_int32_t st_nobjects;		/* Current number of objects. */
-	u_int32_t st_maxnobjects;	/* Maximum number of objects so far. */
-	u_int32_t st_maxhobjects;	/* Maximum number of objectsin any bucket. */
+	uint32_t st_maxnlockers;	/* Maximum number of lockers so far. */
+	uint32_t st_nobjects;		/* Current number of objects. */
+	uint32_t st_maxnobjects;	/* Maximum number of objects so far. */
+	uint32_t st_maxhobjects;	/* Maximum number of objectsin any bucket. */
 	uintmax_t st_objectsteals;	/* Number of objects steals so far. */
 	uintmax_t st_maxosteals;	/* Maximum number of steals in any partition. */
 	uintmax_t st_nrequests;		/* Number of lock gets. */
@@ -436,7 +436,7 @@ struct __db_lock_stat { /* SHARED */
 	uintmax_t st_lockers_nowait;	/* Locker lock granted without wait. */
 	uintmax_t st_region_wait;	/* Region lock granted after wait. */
 	uintmax_t st_region_nowait;	/* Region lock granted without wait. */
-	u_int32_t st_hash_len;		/* Max length of bucket. */
+	uint32_t st_hash_len;		/* Max length of bucket. */
 	roff_t	  st_regsize;		/* Region size. */
 #endif
 };
@@ -446,22 +446,22 @@ struct __db_lock_hstat { /* SHARED */
 	uintmax_t st_nreleases;		/* Number of lock puts. */
 	uintmax_t st_nupgrade;		/* Number of lock upgrades. */
 	uintmax_t st_ndowngrade;	/* Number of lock downgrades. */
-	u_int32_t st_nlocks;		/* Current number of locks. */
-	u_int32_t st_maxnlocks;		/* Maximum number of locks so far. */
-	u_int32_t st_nobjects;		/* Current number of objects. */
-	u_int32_t st_maxnobjects;	/* Maximum number of objects so far. */
+	uint32_t st_nlocks;		/* Current number of locks. */
+	uint32_t st_maxnlocks;		/* Maximum number of locks so far. */
+	uint32_t st_nobjects;		/* Current number of objects. */
+	uint32_t st_maxnobjects;	/* Maximum number of objects so far. */
 	uintmax_t st_lock_wait;		/* Lock conflicts w/ subsequent wait */
 	uintmax_t st_lock_nowait;	/* Lock conflicts w/o subsequent wait */
 	uintmax_t st_nlocktimeouts;	/* Number of lock timeouts. */
 	uintmax_t st_ntxntimeouts;	/* Number of transaction timeouts. */
-	u_int32_t st_hash_len;		/* Max length of bucket. */
+	uint32_t st_hash_len;		/* Max length of bucket. */
 };
 
 struct __db_lock_pstat { /* SHARED */
-	u_int32_t st_nlocks;		/* Current number of locks. */
-	u_int32_t st_maxnlocks;		/* Maximum number of locks so far. */
-	u_int32_t st_nobjects;		/* Current number of objects. */
-	u_int32_t st_maxnobjects;	/* Maximum number of objects so far. */
+	uint32_t st_nlocks;		/* Current number of locks. */
+	uint32_t st_maxnlocks;		/* Maximum number of locks so far. */
+	uint32_t st_nobjects;		/* Current number of objects. */
+	uint32_t st_maxnobjects;	/* Maximum number of objects so far. */
 	uintmax_t st_locksteals;	/* Number of lock steals so far. */
 	uintmax_t st_objectsteals;	/* Number of objects steals so far. */
 };
@@ -477,7 +477,7 @@ struct __db_ilock { /* SHARED */
 #define	DB_RECORD_LOCK		2
 #define	DB_PAGE_LOCK		3
 #define	DB_DATABASE_LOCK	4
-	u_int32_t type;			/* Type of lock. */
+	uint32_t type;			/* Type of lock. */
 };
 
 /*
@@ -487,9 +487,9 @@ struct __db_ilock { /* SHARED */
  */
 struct __db_lock_u { /* SHARED */
 	roff_t		off;		/* Offset of the lock in the region */
-	u_int32_t	ndx;		/* Index of the object referenced by
+	uint32_t	ndx;		/* Index of the object referenced by
 					 * this lock; used for locking. */
-	u_int32_t	gen;		/* Generation number of this lock. */
+	uint32_t	gen;		/* Generation number of this lock. */
 	db_lockmode_t	mode;		/* mode of this lock. */
 };
 
@@ -521,15 +521,15 @@ struct __db_lockreq {
  * offset is reached.
  */
 struct __db_lsn { /* SHARED */
-	u_int32_t	file;		/* File ID. */
-	u_int32_t	offset;		/* File offset. */
+	uint32_t	file;		/* File ID. */
+	uint32_t	offset;		/* File offset. */
 };
 
 /*
  * Application-specified log record types start at DB_user_BEGIN, and must not
  * equal or exceed DB_debug_FLAG.
  *
- * DB_debug_FLAG is the high-bit of the u_int32_t that specifies a log record
+ * DB_debug_FLAG is the high-bit of the uint32_t that specifies a log record
  * type.  If the flag is set, it's a log record that was logged for debugging
  * purposes only, even if it reflects a database change -- the change was part
  * of a non-durable transaction.
@@ -546,60 +546,60 @@ struct __db_log_cursor {
 
 	DB_FH	 *fhp;			/* File handle. */
 	DB_LSN	  lsn;			/* Cursor: LSN */
-	u_int32_t len;			/* Cursor: record length */
-	u_int32_t prev;			/* Cursor: previous record's offset */
+	uint32_t len;			/* Cursor: record length */
+	uint32_t prev;			/* Cursor: previous record's offset */
 
 	DBT	  dbt;			/* Return DBT. */
 	DB_LSN    p_lsn;		/* Persist LSN. */
-	u_int32_t p_version;		/* Persist version. */
+	uint32_t p_version;		/* Persist version. */
 
 	u_int8_t *bp;			/* Allocated read buffer. */
-	u_int32_t bp_size;		/* Read buffer length in bytes. */
-	u_int32_t bp_rlen;		/* Read buffer valid data length. */
+	uint32_t bp_size;		/* Read buffer length in bytes. */
+	uint32_t bp_rlen;		/* Read buffer valid data length. */
 	DB_LSN	  bp_lsn;		/* Read buffer first byte LSN. */
 
-	u_int32_t bp_maxrec;		/* Max record length in the log file. */
+	uint32_t bp_maxrec;		/* Max record length in the log file. */
 
 	/* DB_LOGC PUBLIC HANDLE LIST BEGIN */
-	int (*close) (DB_LOGC *, u_int32_t);
-	int (*get) (DB_LOGC *, DB_LSN *, DBT *, u_int32_t);
-	int (*version) (DB_LOGC *, u_int32_t *, u_int32_t);
+	int (*close) (DB_LOGC *, uint32_t);
+	int (*get) (DB_LOGC *, DB_LSN *, DBT *, uint32_t);
+	int (*version) (DB_LOGC *, uint32_t *, uint32_t);
 	/* DB_LOGC PUBLIC HANDLE LIST END */
 
 #define	DB_LOG_DISK		0x01	/* Log record came from disk. */
 #define	DB_LOG_LOCKED		0x02	/* Log region already locked */
 #define	DB_LOG_SILENT_ERR	0x04	/* Turn-off error messages. */
-	u_int32_t flags;
+	uint32_t flags;
 };
 
 /* Log statistics structure. */
 struct __db_log_stat { /* SHARED */
-	u_int32_t st_magic;		/* Log file magic number. */
-	u_int32_t st_version;		/* Log file version number. */
+	uint32_t st_magic;		/* Log file magic number. */
+	uint32_t st_version;		/* Log file version number. */
 	int32_t   st_mode;		/* Log file permissions mode. */
-	u_int32_t st_lg_bsize;		/* Log buffer size. */
-	u_int32_t st_lg_size;		/* Log file size. */
-	u_int32_t st_wc_bytes;		/* Bytes to log since checkpoint. */
-	u_int32_t st_wc_mbytes;		/* Megabytes to log since checkpoint. */
-	u_int32_t st_fileid_init;	/* Initial allocation for fileids. */
+	uint32_t st_lg_bsize;		/* Log buffer size. */
+	uint32_t st_lg_size;		/* Log file size. */
+	uint32_t st_wc_bytes;		/* Bytes to log since checkpoint. */
+	uint32_t st_wc_mbytes;		/* Megabytes to log since checkpoint. */
+	uint32_t st_fileid_init;	/* Initial allocation for fileids. */
 #ifndef __TEST_DB_NO_STATISTICS
-	u_int32_t st_nfileid;		/* Current number of fileids. */
-	u_int32_t st_maxnfileid;	/* Maximum number of fileids used. */
+	uint32_t st_nfileid;		/* Current number of fileids. */
+	uint32_t st_maxnfileid;	/* Maximum number of fileids used. */
 	uintmax_t st_record;		/* Records entered into the log. */
-	u_int32_t st_w_bytes;		/* Bytes to log. */
-	u_int32_t st_w_mbytes;		/* Megabytes to log. */
+	uint32_t st_w_bytes;		/* Bytes to log. */
+	uint32_t st_w_mbytes;		/* Megabytes to log. */
 	uintmax_t st_wcount;		/* Total I/O writes to the log. */
 	uintmax_t st_wcount_fill;	/* Overflow writes to the log. */
 	uintmax_t st_rcount;		/* Total I/O reads from the log. */
 	uintmax_t st_scount;		/* Total syncs to the log. */
 	uintmax_t st_region_wait;	/* Region lock granted after wait. */
 	uintmax_t st_region_nowait;	/* Region lock granted without wait. */
-	u_int32_t st_cur_file;		/* Current log file number. */
-	u_int32_t st_cur_offset;	/* Current log file offset. */
-	u_int32_t st_disk_file;		/* Known on disk log file number. */
-	u_int32_t st_disk_offset;	/* Known on disk log file offset. */
-	u_int32_t st_maxcommitperflush;	/* Max number of commits in a flush. */
-	u_int32_t st_mincommitperflush;	/* Min number of commits in a flush. */
+	uint32_t st_cur_file;		/* Current log file number. */
+	uint32_t st_cur_offset;	/* Current log file offset. */
+	uint32_t st_disk_file;		/* Known on disk log file number. */
+	uint32_t st_disk_offset;	/* Known on disk log file offset. */
+	uint32_t st_maxcommitperflush;	/* Max number of commits in a flush. */
+	uint32_t st_mincommitperflush;	/* Min number of commits in a flush. */
 	roff_t	  st_regsize;		/* Region size. */
 #endif
 };
@@ -636,7 +636,7 @@ typedef enum {
 
 typedef const struct __log_rec_spec {
 	log_rec_type_t	type;
-	u_int32_t	offset;
+	uint32_t	offset;
 	const char 	*name;
 	const char	fmt[4];
 } DB_LOG_RECSPEC;
@@ -645,7 +645,7 @@ typedef const struct __log_rec_spec {
  * Size of a DBT in a log record.
  */
 #define	LOG_DBT_SIZE(dbt)						\
-    (sizeof(u_int32_t) + ((dbt) == NULL ? 0 : (dbt)->size))
+    (sizeof(uint32_t) + ((dbt) == NULL ? 0 : (dbt)->size))
 
 /*******************************************************
  * Shared buffer cache (mpool).
@@ -668,9 +668,9 @@ struct __db_mpoolfile {
 	 * !!!
 	 * The ref, pinref and q fields are protected by the region lock.
 	 */
-	u_int32_t  ref;			/* Reference count. */
+	uint32_t  ref;			/* Reference count. */
 
-	u_int32_t pinref;		/* Pinned block reference count. */
+	uint32_t pinref;		/* Pinned block reference count. */
 
 	/*
 	 * !!!
@@ -695,41 +695,41 @@ struct __db_mpoolfile {
 	ENV	       *env;		/* Environment */
 	MPOOLFILE      *mfp;		/* Underlying MPOOLFILE. */
 
-	u_int32_t	clear_len;	/* Cleared length on created pages. */
+	uint32_t	clear_len;	/* Cleared length on created pages. */
 	u_int8_t			/* Unique file ID. */
 			fileid[DB_FILE_ID_LEN];
 	int		ftype;		/* File type. */
 	int32_t		lsn_offset;	/* LSN offset in page. */
-	u_int32_t	gbytes, bytes;	/* Maximum file size. */
+	uint32_t	gbytes, bytes;	/* Maximum file size. */
 	DBT	       *pgcookie;	/* Byte-string passed to pgin/pgout. */
 	int32_t		priority;	/* Cache priority. */
 
 	void	       *addr;		/* Address of mmap'd region. */
 	size_t		len;		/* Length of mmap'd region. */
 
-	u_int32_t	config_flags;	/* Flags to DB_MPOOLFILE->set_flags. */
+	uint32_t	config_flags;	/* Flags to DB_MPOOLFILE->set_flags. */
 
 	/* DB_MPOOLFILE PUBLIC HANDLE LIST BEGIN */
-	int (*close) (DB_MPOOLFILE *, u_int32_t);
+	int (*close) (DB_MPOOLFILE *, uint32_t);
 	int (*get)
-	    (DB_MPOOLFILE *, db_pgno_t *, DB_TXN *, u_int32_t, void *);
-	int (*get_clear_len) (DB_MPOOLFILE *, u_int32_t *);
+	    (DB_MPOOLFILE *, db_pgno_t *, DB_TXN *, uint32_t, void *);
+	int (*get_clear_len) (DB_MPOOLFILE *, uint32_t *);
 	int (*get_fileid) (DB_MPOOLFILE *, u_int8_t *);
-	int (*get_flags) (DB_MPOOLFILE *, u_int32_t *);
+	int (*get_flags) (DB_MPOOLFILE *, uint32_t *);
 	int (*get_ftype) (DB_MPOOLFILE *, int *);
 	int (*get_last_pgno) (DB_MPOOLFILE *, db_pgno_t *);
 	int (*get_lsn_offset) (DB_MPOOLFILE *, int32_t *);
-	int (*get_maxsize) (DB_MPOOLFILE *, u_int32_t *, u_int32_t *);
+	int (*get_maxsize) (DB_MPOOLFILE *, uint32_t *, uint32_t *);
 	int (*get_pgcookie) (DB_MPOOLFILE *, DBT *);
 	int (*get_priority) (DB_MPOOLFILE *, DB_CACHE_PRIORITY *);
-	int (*open) (DB_MPOOLFILE *, const char *, u_int32_t, int, size_t);
-	int (*put) (DB_MPOOLFILE *, void *, DB_CACHE_PRIORITY, u_int32_t);
-	int (*set_clear_len) (DB_MPOOLFILE *, u_int32_t);
+	int (*open) (DB_MPOOLFILE *, const char *, uint32_t, int, size_t);
+	int (*put) (DB_MPOOLFILE *, void *, DB_CACHE_PRIORITY, uint32_t);
+	int (*set_clear_len) (DB_MPOOLFILE *, uint32_t);
 	int (*set_fileid) (DB_MPOOLFILE *, u_int8_t *);
-	int (*set_flags) (DB_MPOOLFILE *, u_int32_t, int);
+	int (*set_flags) (DB_MPOOLFILE *, uint32_t, int);
 	int (*set_ftype) (DB_MPOOLFILE *, int);
 	int (*set_lsn_offset) (DB_MPOOLFILE *, int32_t);
-	int (*set_maxsize) (DB_MPOOLFILE *, u_int32_t, u_int32_t);
+	int (*set_maxsize) (DB_MPOOLFILE *, uint32_t, uint32_t);
 	int (*set_pgcookie) (DB_MPOOLFILE *, DBT *);
 	int (*set_priority) (DB_MPOOLFILE *, DB_CACHE_PRIORITY);
 	int (*sync) (DB_MPOOLFILE *);
@@ -750,22 +750,22 @@ struct __db_mpoolfile {
 #define	MP_OPEN_CALLED	0x010		/* File opened. */
 #define	MP_READONLY	0x020		/* File is readonly. */
 #define	MP_DUMMY	0x040		/* File is dummy for __memp_fput. */
-	u_int32_t  flags;
+	uint32_t  flags;
 };
 
 /* Mpool statistics structure. */
 struct __db_mpool_stat { /* SHARED */
-	u_int32_t st_gbytes;		/* Total cache size: GB. */
-	u_int32_t st_bytes;		/* Total cache size: B. */
-	u_int32_t st_ncache;		/* Number of cache regions. */
-	u_int32_t st_max_ncache;	/* Maximum number of regions. */
+	uint32_t st_gbytes;		/* Total cache size: GB. */
+	uint32_t st_bytes;		/* Total cache size: B. */
+	uint32_t st_ncache;		/* Number of cache regions. */
+	uint32_t st_max_ncache;	/* Maximum number of regions. */
 	db_size_t st_mmapsize;		/* Maximum file size for mmap. */
 	int32_t st_maxopenfd;		/* Maximum number of open fd's. */
 	int32_t st_maxwrite;		/* Maximum buffers to write. */
 	db_timeout_t st_maxwrite_sleep;	/* Sleep after writing max buffers. */
-	u_int32_t st_pages;		/* Total number of pages. */
+	uint32_t st_pages;		/* Total number of pages. */
 #ifndef __TEST_DB_NO_STATISTICS
-	u_int32_t st_map;		/* Pages from mapped files. */
+	uint32_t st_map;		/* Pages from mapped files. */
 	uintmax_t st_cache_hit;	/* Pages found in the cache. */
 	uintmax_t st_cache_miss;	/* Pages not found in the cache. */
 	uintmax_t st_page_create;	/* Pages created in the cache. */
@@ -774,13 +774,13 @@ struct __db_mpool_stat { /* SHARED */
 	uintmax_t st_ro_evict;		/* Clean pages forced from the cache. */
 	uintmax_t st_rw_evict;		/* Dirty pages forced from the cache. */
 	uintmax_t st_page_trickle;	/* Pages written by memp_trickle. */
-	u_int32_t st_page_clean;	/* Clean pages. */
-	u_int32_t st_page_dirty;	/* Dirty pages. */
-	u_int32_t st_hash_buckets;	/* Number of hash buckets. */
-	u_int32_t st_hash_mutexes;	/* Number of hash bucket mutexes. */
-	u_int32_t st_pagesize;		/* Assumed page size. */
-	u_int32_t st_hash_searches;	/* Total hash chain searches. */
-	u_int32_t st_hash_longest;	/* Longest hash chain searched. */
+	uint32_t st_page_clean;	/* Clean pages. */
+	uint32_t st_page_dirty;	/* Dirty pages. */
+	uint32_t st_hash_buckets;	/* Number of hash buckets. */
+	uint32_t st_hash_mutexes;	/* Number of hash bucket mutexes. */
+	uint32_t st_pagesize;		/* Assumed page size. */
+	uint32_t st_hash_searches;	/* Total hash chain searches. */
+	uint32_t st_hash_longest;	/* Longest hash chain searched. */
 	uintmax_t st_hash_examined;	/* Total hash entries searched. */
 	uintmax_t st_hash_nowait;	/* Hash lock granted with nowait. */
 	uintmax_t st_hash_wait;		/* Hash lock granted after wait. */
@@ -809,9 +809,9 @@ struct __db_mpool_stat { /* SHARED */
  * structure, since content is mem copied between the two.
  */
 struct __db_mpool_fstat {
-	u_int32_t st_pagesize;		/* Page size. */
+	uint32_t st_pagesize;		/* Page size. */
 #ifndef __TEST_DB_NO_STATISTICS
-	u_int32_t st_map;		/* Pages from mapped files. */
+	uint32_t st_map;		/* Pages from mapped files. */
 	uintmax_t st_cache_hit;	/* Pages found in the cache. */
 	uintmax_t st_cache_miss;	/* Pages not found in the cache. */
 	uintmax_t st_page_create;	/* Pages created in the cache. */
@@ -852,7 +852,7 @@ struct __db_txn {
 	DB_TXN		*parent;	/* Pointer to transaction's parent. */
 	DB_THREAD_INFO	*thread_info;	/* Pointer to thread information. */
 
-	u_int32_t	txnid;		/* Unique transaction id. */
+	uint32_t	txnid;		/* Unique transaction id. */
 	char		*name;		/* Transaction name. */
 	DB_LOCKER	*locker;	/* Locker for this txn. */
 
@@ -948,20 +948,20 @@ struct __db_txn {
 	void	*api_internal;		/* C++ API private. */
 	void	*xml_internal;		/* XML API private. */
 
-	u_int32_t	cursors;	/* Number of cursors open for txn */
+	uint32_t	cursors;	/* Number of cursors open for txn */
 
 	/* DB_TXN PUBLIC HANDLE LIST BEGIN */
 	int	  (*abort) (DB_TXN *);
-	int	  (*commit) (DB_TXN *, u_int32_t);
-	int	  (*discard) (DB_TXN *, u_int32_t);
+	int	  (*commit) (DB_TXN *, uint32_t);
+	int	  (*discard) (DB_TXN *, uint32_t);
 	int	  (*get_name) (DB_TXN *, const char **);
-	int	  (*get_priority) (DB_TXN *, u_int32_t *);
-	u_int32_t (*id) (DB_TXN *);
+	int	  (*get_priority) (DB_TXN *, uint32_t *);
+	uint32_t (*id) (DB_TXN *);
 	int	  (*prepare) (DB_TXN *, u_int8_t *);
 	int	  (*set_commit_token) (DB_TXN *, DB_TXN_TOKEN *);
 	int	  (*set_name) (DB_TXN *, const char *);
-	int	  (*set_priority) (DB_TXN *, u_int32_t);
-	int	  (*set_timeout) (DB_TXN *, db_timeout_t, u_int32_t);
+	int	  (*set_priority) (DB_TXN *, uint32_t);
+	int	  (*set_timeout) (DB_TXN *, db_timeout_t, uint32_t);
 	/* DB_TXN PUBLIC HANDLE LIST END */
 
 	/* DB_TXN PRIVATE HANDLE LIST BEGIN */
@@ -972,7 +972,7 @@ struct __db_txn {
 #define	TXN_XA_THREAD_ASSOCIATED	1
 #define	TXN_XA_THREAD_SUSPENDED		2
 #define	TXN_XA_THREAD_UNASSOCIATED 	3
-	u_int32_t	xa_thr_status;
+	uint32_t	xa_thr_status;
 
 #define	TXN_CHILDCOMMIT		0x00001	/* Txn has committed. */
 #define	TXN_COMPENSATE		0x00002	/* Compensating transaction. */
@@ -994,7 +994,7 @@ struct __db_txn {
 #define	TXN_WRITE_NOSYNC	0x20000	/* Write only on prepare/commit. */
 #define TXN_BULK		0x40000 /* Enable bulk loading optimization. */
 #define	TXN_SNAPSHOT_SAFE	0x80000	/* Serializable snapshot isolation (SSI). */
-	u_int32_t	flags;
+	uint32_t	flags;
 };
 
 #define	TXN_SYNC_FLAGS (TXN_SYNC | TXN_NOSYNC | TXN_WRITE_NOSYNC)
@@ -1012,52 +1012,52 @@ struct __db_preplist {
 
 /* Transaction statistics structure. */
 struct __db_txn_active {
-	u_int32_t txnid;		/* Transaction ID */
-	u_int32_t parentid;		/* Transaction ID of parent */
+	uint32_t txnid;		/* Transaction ID */
+	uint32_t parentid;		/* Transaction ID of parent */
 	pid_t     pid;			/* Process owning txn ID */
 	db_threadid_t tid;		/* Thread owning txn ID */
 
 	DB_LSN	  lsn;			/* LSN when transaction began */
 
 	DB_LSN	  read_lsn;		/* Read LSN for MVCC */
-	u_int32_t mvcc_ref;		/* MVCC reference count */
+	uint32_t mvcc_ref;		/* MVCC reference count */
 
-	u_int32_t priority;		/* Deadlock resolution priority */
+	uint32_t priority;		/* Deadlock resolution priority */
 
 #define	TXN_ABORTED		1
 #define	TXN_COMMITTED		2
 #define	TXN_NEED_ABORT		3
 #define	TXN_PREPARED		4
 #define	TXN_RUNNING		5
-	u_int32_t status;		/* Status of the transaction */
+	uint32_t status;		/* Status of the transaction */
 
 #define	TXN_XA_ACTIVE		1
 #define	TXN_XA_DEADLOCKED	2
 #define	TXN_XA_IDLE		3
 #define	TXN_XA_PREPARED		4
 #define	TXN_XA_ROLLEDBACK	5
-	u_int32_t xa_status;		/* XA status */
+	uint32_t xa_status;		/* XA status */
 
 	u_int8_t  gid[DB_GID_SIZE];	/* Global transaction ID */
 	char	  name[51];		/* 50 bytes of name, nul termination */
 };
 
 struct __db_txn_stat {
-	u_int32_t st_nrestores;		/* number of restored transactions
+	uint32_t st_nrestores;		/* number of restored transactions
 					   after recovery. */
 #ifndef __TEST_DB_NO_STATISTICS
 	DB_LSN	  st_last_ckp;		/* lsn of the last checkpoint */
 	time_t	  st_time_ckp;		/* time of last checkpoint */
-	u_int32_t st_last_txnid;	/* last transaction id given out */
-	u_int32_t st_inittxns;		/* inital txns allocated */
-	u_int32_t st_maxtxns;		/* maximum txns possible */
+	uint32_t st_last_txnid;	/* last transaction id given out */
+	uint32_t st_inittxns;		/* inital txns allocated */
+	uint32_t st_maxtxns;		/* maximum txns possible */
 	uintmax_t st_naborts;		/* number of aborted transactions */
 	uintmax_t st_nbegins;		/* number of begun transactions */
 	uintmax_t st_ncommits;		/* number of committed transactions */
-	u_int32_t st_nactive;		/* number of active transactions */
-	u_int32_t st_nsnapshot;		/* number of snapshot transactions */
-	u_int32_t st_maxnactive;	/* maximum active transactions */
-	u_int32_t st_maxnsnapshot;	/* maximum snapshot transactions */
+	uint32_t st_nactive;		/* number of active transactions */
+	uint32_t st_nsnapshot;		/* number of snapshot transactions */
+	uint32_t st_maxnactive;	/* maximum active transactions */
+	uint32_t st_maxnsnapshot;	/* maximum snapshot transactions */
 	uintmax_t st_region_wait;	/* Region lock granted after wait. */
 	uintmax_t st_region_nowait;	/* Region lock granted without wait. */
 	roff_t	  st_regsize;		/* Region size. */
@@ -1136,10 +1136,10 @@ struct __db_repmgr_site {
 
 #define	DB_REPMGR_CONNECTED	1
 #define	DB_REPMGR_DISCONNECTED	2
-	u_int32_t status;
+	uint32_t status;
 
 #define	DB_REPMGR_ISPEER	0x01
-	u_int32_t flags;
+	uint32_t flags;
 };
 
 /* Replication statistics. */
@@ -1153,20 +1153,20 @@ struct __db_rep_stat { /* SHARED */
 	 * off somewhat (or, on unreasonable architectures under unlucky
 	 * circumstances, garbaged).
 	 */
-	u_int32_t st_startup_complete;	/* Site completed client sync-up. */
+	uint32_t st_startup_complete;	/* Site completed client sync-up. */
 #ifndef __TEST_DB_NO_STATISTICS
 	uintmax_t st_log_queued;	/* Log records currently queued.+ */
-	u_int32_t st_status;		/* Current replication status. */
+	uint32_t st_status;		/* Current replication status. */
 	DB_LSN st_next_lsn;		/* Next LSN to use or expect. */
 	DB_LSN st_waiting_lsn;		/* LSN we're awaiting, if any. */
 	DB_LSN st_max_perm_lsn;		/* Maximum permanent LSN. */
 	db_pgno_t st_next_pg;		/* Next pg we expect. */
 	db_pgno_t st_waiting_pg;	/* pg we're awaiting, if any. */
 
-	u_int32_t st_dupmasters;	/* # of times a duplicate master
+	uint32_t st_dupmasters;	/* # of times a duplicate master
 					   condition was detected.+ */
 	db_ssize_t st_env_id;		/* Current environment ID. */
-	u_int32_t st_env_priority;	/* Current environment priority. */
+	uint32_t st_env_priority;	/* Current environment priority. */
 	uintmax_t st_bulk_fills;	/* Bulk buffer fills. */
 	uintmax_t st_bulk_overflows;	/* Bulk buffer overflows. */
 	uintmax_t st_bulk_records;	/* Bulk records stored. */
@@ -1176,8 +1176,8 @@ struct __db_rep_stat { /* SHARED */
 					   received by this client. */
 	uintmax_t st_client_svc_miss;	/* Number of client service requests
 					   missing on this client. */
-	u_int32_t st_gen;		/* Current generation number. */
-	u_int32_t st_egen;		/* Current election gen number. */
+	uint32_t st_gen;		/* Current generation number. */
+	uint32_t st_egen;		/* Current election gen number. */
 	uintmax_t st_lease_chk;		/* Lease validity checks. */
 	uintmax_t st_lease_chk_misses;	/* Lease checks invalid. */
 	uintmax_t st_lease_chk_refresh;	/* Lease refresh attempts. */
@@ -1197,7 +1197,7 @@ struct __db_rep_stat { /* SHARED */
 	uintmax_t st_msgs_send_failures;/* # of failed message sends.+ */
 	uintmax_t st_msgs_sent;	/* # of successful message sends.+ */
 	uintmax_t st_newsites;		/* # of NEWSITE msgs. received.+ */
-	u_int32_t st_nsites;		/* Current number of sites we will
+	uint32_t st_nsites;		/* Current number of sites we will
 					   assume during elections. */
 	uintmax_t st_nthrottles;	/* # of times we were throttled. */
 	uintmax_t st_outdated;		/* # of times we detected and returned
@@ -1214,23 +1214,23 @@ struct __db_rep_stat { /* SHARED */
 
 	/* Statistics about an in-progress election. */
 	db_ssize_t st_election_cur_winner;	/* Current front-runner. */
-	u_int32_t st_election_gen;	/* Election generation number. */
-	u_int32_t st_election_datagen;	/* Election data generation number. */
+	uint32_t st_election_gen;	/* Election generation number. */
+	uint32_t st_election_datagen;	/* Election data generation number. */
 	DB_LSN st_election_lsn;		/* Max. LSN of current winner. */
-	u_int32_t st_election_nsites;	/* # of "registered voters". */
-	u_int32_t st_election_nvotes;	/* # of "registered voters" needed. */
-	u_int32_t st_election_priority;	/* Current election priority. */
+	uint32_t st_election_nsites;	/* # of "registered voters". */
+	uint32_t st_election_nvotes;	/* # of "registered voters" needed. */
+	uint32_t st_election_priority;	/* Current election priority. */
 	int32_t   st_election_status;	/* Current election status. */
-	u_int32_t st_election_tiebreaker;/* Election tiebreaker value. */
-	u_int32_t st_election_votes;	/* Votes received in this round. */
-	u_int32_t st_election_sec;	/* Last election time seconds. */
-	u_int32_t st_election_usec;	/* Last election time useconds. */
-	u_int32_t st_max_lease_sec;	/* Maximum lease timestamp seconds. */
-	u_int32_t st_max_lease_usec;	/* Maximum lease timestamp useconds. */
+	uint32_t st_election_tiebreaker;/* Election tiebreaker value. */
+	uint32_t st_election_votes;	/* Votes received in this round. */
+	uint32_t st_election_sec;	/* Last election time seconds. */
+	uint32_t st_election_usec;	/* Last election time useconds. */
+	uint32_t st_max_lease_sec;	/* Maximum lease timestamp seconds. */
+	uint32_t st_max_lease_usec;	/* Maximum lease timestamp useconds. */
 
 	/* Undocumented statistics only used by the test system. */
 #ifdef	CONFIG_TEST
-	u_int32_t st_filefail_cleanups;	/* # of FILE_FAIL cleanups done. */
+	uint32_t st_filefail_cleanups;	/* # of FILE_FAIL cleanups done. */
 #endif
 #endif
 };
@@ -1260,8 +1260,8 @@ struct __db_repmgr_conn_err {
  * The storage record for a sequence.
  */
 struct __db_seq_record {
-	u_int32_t	seq_version;	/* Version size/number. */
-	u_int32_t	flags;		/* DB_SEQ_XXX Flags. */
+	uint32_t	seq_version;	/* Version size/number. */
+	uint32_t	flags;		/* DB_SEQ_XXX Flags. */
 	db_seq_t	seq_value;	/* Current value. */
 	db_seq_t	seq_max;	/* Max permitted. */
 	db_seq_t	seq_min;	/* Min permitted. */
@@ -1285,21 +1285,21 @@ struct __db_sequence {
 	void		*api_internal;
 
 	/* DB_SEQUENCE PUBLIC HANDLE LIST BEGIN */
-	int		(*close) (DB_SEQUENCE *, u_int32_t);
-	int		(*get) (DB_SEQUENCE *, DB_TXN *, int32_t, db_seq_t *, u_int32_t);
+	int		(*close) (DB_SEQUENCE *, uint32_t);
+	int		(*get) (DB_SEQUENCE *, DB_TXN *, int32_t, db_seq_t *, uint32_t);
 	int		(*get_cachesize) (DB_SEQUENCE *, int32_t *);
 	int		(*get_db) (DB_SEQUENCE *, DB **);
-	int		(*get_flags) (DB_SEQUENCE *, u_int32_t *);
+	int		(*get_flags) (DB_SEQUENCE *, uint32_t *);
 	int		(*get_key) (DB_SEQUENCE *, DBT *);
 	int		(*get_range) (DB_SEQUENCE *, db_seq_t *, db_seq_t *);
 	int		(*initial_value) (DB_SEQUENCE *, db_seq_t);
-	int		(*open) (DB_SEQUENCE *, DB_TXN *, DBT *, u_int32_t);
-	int		(*remove) (DB_SEQUENCE *, DB_TXN *, u_int32_t);
+	int		(*open) (DB_SEQUENCE *, DB_TXN *, DBT *, uint32_t);
+	int		(*remove) (DB_SEQUENCE *, DB_TXN *, uint32_t);
 	int		(*set_cachesize) (DB_SEQUENCE *, int32_t);
-	int		(*set_flags) (DB_SEQUENCE *, u_int32_t);
+	int		(*set_flags) (DB_SEQUENCE *, uint32_t);
 	int		(*set_range) (DB_SEQUENCE *, db_seq_t, db_seq_t);
-	int		(*stat) (DB_SEQUENCE *, DB_SEQUENCE_STAT **, u_int32_t);
-	int		(*stat_print) (DB_SEQUENCE *, u_int32_t);
+	int		(*stat) (DB_SEQUENCE *, DB_SEQUENCE_STAT **, uint32_t);
+	int		(*stat_print) (DB_SEQUENCE *, uint32_t);
 	/* DB_SEQUENCE PUBLIC HANDLE LIST END */
 };
 
@@ -1312,7 +1312,7 @@ struct __db_seq_stat { /* SHARED */
 	db_seq_t  st_min;		/* Minimum value. */
 	db_seq_t  st_max;		/* Maximum value. */
 	int32_t   st_cache_size;	/* Cache size. */
-	u_int32_t st_flags;		/* Flag value. */
+	uint32_t st_flags;		/* Flag value. */
 };
 
 /*******************************************************
@@ -1464,7 +1464,7 @@ struct __db {
 	/*******************************************************
 	 * Public: owned by the application.
 	 *******************************************************/
-	u_int32_t pgsize;		/* Database logical page size. */
+	uint32_t pgsize;		/* Database logical page size. */
 	DB_CACHE_PRIORITY priority;	/* Database priority in cache. */
 
 					/* Callbacks. */
@@ -1488,11 +1488,11 @@ struct __db {
 
 	char *fname, *dname;		/* File/database passed to DB->open. */
 	const char *dirname;		/* Directory of DB file. */
-	u_int32_t open_flags;		/* Flags passed to DB->open. */
+	uint32_t open_flags;		/* Flags passed to DB->open. */
 
 	u_int8_t fileid[DB_FILE_ID_LEN];/* File's unique ID for locking. */
 
-	u_int32_t adj_fileid;		/* File's unique ID for curs. adj. */
+	uint32_t adj_fileid;		/* File's unique ID for curs. adj. */
 
 #define	DB_LOGFILEID_INVALID	-1
 	FNAME *log_filename;		/* File's naming info for logging. */
@@ -1505,7 +1505,7 @@ struct __db {
 	DB_LOCK	 handle_lock;		/* Lock held on this handle. */
 
 	time_t	 timestamp;		/* Handle timestamp for replication. */
-	u_int32_t fid_gen;		/* Rep generation number for fids. */
+	uint32_t fid_gen;		/* Rep generation number for fids. */
 
 	/*
 	 * Returned data memory for DB->get() and friends.
@@ -1606,7 +1606,7 @@ struct __db {
 		struct __db *le_next;
 		struct __db **le_prev;
 	} s_links;
-	u_int32_t s_refcnt;
+	uint32_t s_refcnt;
 
 	/* Secondary callback and free functions -- set in the secondary. */
 	int	(*s_callback) (DB *, const DBT *, const DBT *, DBT *);
@@ -1618,7 +1618,7 @@ struct __db {
 #define	DB_ASSOC_CREATE    0x00000002 /* Secondary db populated on open. */
 
 	/* Flags passed to associate -- set in the secondary. */
-	u_int32_t s_assoc_flags;
+	uint32_t s_assoc_flags;
 
 	/*
 	 * Foreign key support.
@@ -1661,129 +1661,129 @@ struct __db {
 	void	*q_internal;		/* Queue access method. */
 
 	/* DB PUBLIC HANDLE LIST BEGIN */
-	int  (*associate) (DB *, DB_TXN *, DB *, int (*)(DB *, const DBT *, const DBT *, DBT *), u_int32_t);
-	int  (*associate_foreign) (DB *, DB *, int (*)(DB *, const DBT *, DBT *, const DBT *, int *), u_int32_t);
-	int  (*close) (DB *, u_int32_t);
-	int  (*compact) (DB *, DB_TXN *, DBT *, DBT *, DB_COMPACT *, u_int32_t, DBT *);
-	int  (*cursor) (DB *, DB_TXN *, DBC **, u_int32_t);
-	int  (*del) (DB *, DB_TXN *, DBT *, u_int32_t);
+	int  (*associate) (DB *, DB_TXN *, DB *, int (*)(DB *, const DBT *, const DBT *, DBT *), uint32_t);
+	int  (*associate_foreign) (DB *, DB *, int (*)(DB *, const DBT *, DBT *, const DBT *, int *), uint32_t);
+	int  (*close) (DB *, uint32_t);
+	int  (*compact) (DB *, DB_TXN *, DBT *, DBT *, DB_COMPACT *, uint32_t, DBT *);
+	int  (*cursor) (DB *, DB_TXN *, DBC **, uint32_t);
+	int  (*del) (DB *, DB_TXN *, DBT *, uint32_t);
 	void (*err) (DB *, int, const char *, ...);
 	void (*errx) (DB *, const char *, ...);
-	int  (*exists) (DB *, DB_TXN *, DBT *, u_int32_t);
+	int  (*exists) (DB *, DB_TXN *, DBT *, uint32_t);
 	int  (*fd) (DB *, int *);
-	int  (*get) (DB *, DB_TXN *, DBT *, DBT *, u_int32_t);
+	int  (*get) (DB *, DB_TXN *, DBT *, DBT *, uint32_t);
 	int  (*get_alloc) (DB *, void *(**)(size_t,
 		void *(**)(void *, size_t), void (**)(void *)));
 	int  (*get_append_recno) (DB *, int (**)(DB *, DBT *, db_recno_t));
-	int  (*get_assoc_flags) (DB *, u_int32_t *);
+	int  (*get_assoc_flags) (DB *, uint32_t *);
 	int  (*get_bt_compare)
 		(DB *, int (**)(DB *, const DBT *, const DBT *));
 	int  (*get_bt_compress) (DB *, int (**)(DB *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *), int (**)(DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *));
-	int  (*get_bt_minkey) (DB *, u_int32_t *);
+	int  (*get_bt_minkey) (DB *, uint32_t *);
 	int  (*get_bt_prefix)
 		(DB *, size_t (**)(DB *, const DBT *, const DBT *));
 	int  (*get_byteswapped) (DB *, int *);
-	int  (*get_cachesize) (DB *, u_int32_t *, u_int32_t *, int *);
+	int  (*get_cachesize) (DB *, uint32_t *, uint32_t *, int *);
 	int  (*get_create_dir) (DB *, const char **);
 	int  (*get_dbname) (DB *, const char **, const char **);
 	int  (*get_dup_compare)
 		(DB *, int (**)(DB *, const DBT *, const DBT *));
-	int  (*get_encrypt_flags) (DB *, u_int32_t *);
+	int  (*get_encrypt_flags) (DB *, uint32_t *);
 	DB_ENV *(*get_env) (DB *);
 	void (*get_errcall) (DB *, void (**)(const DB_ENV *, const char *, const char *));
 	void (*get_errfile) (DB *, FILE **);
 	void (*get_errpfx) (DB *, const char **);
 	int  (*get_feedback) (DB *, void (**)(DB *, int, int));
-	int  (*get_flags) (DB *, u_int32_t *);
+	int  (*get_flags) (DB *, uint32_t *);
 	int  (*get_h_compare)
 		(DB *, int (**)(DB *, const DBT *, const DBT *));
-	int  (*get_h_ffactor) (DB *, u_int32_t *);
+	int  (*get_h_ffactor) (DB *, uint32_t *);
 	int  (*get_h_hash)
-		(DB *, u_int32_t (**)(DB *, const void *, u_int32_t));
-	int  (*get_h_nelem) (DB *, u_int32_t *);
-	int  (*get_heapsize) (DB *, u_int32_t *, u_int32_t *);
-	int  (*get_heap_regionsize) (DB *, u_int32_t *);
+		(DB *, uint32_t (**)(DB *, const void *, uint32_t));
+	int  (*get_h_nelem) (DB *, uint32_t *);
+	int  (*get_heapsize) (DB *, uint32_t *, uint32_t *);
+	int  (*get_heap_regionsize) (DB *, uint32_t *);
 	int  (*get_lk_exclusive) (DB *, int *, int *);
 	int  (*get_lorder) (DB *, int *);
 	DB_MPOOLFILE *(*get_mpf) (DB *);
 	void (*get_msgcall) (DB *, void (**)(const DB_ENV *, const char *));
 	void (*get_msgfile) (DB *, FILE **);
 	int  (*get_multiple) (DB *);
-	int  (*get_open_flags) (DB *, u_int32_t *);
-	int  (*get_pagesize) (DB *, u_int32_t *);
-	int  (*get_partition_callback) (DB *, u_int32_t *, u_int32_t (**)(DB *, DBT *key));
+	int  (*get_open_flags) (DB *, uint32_t *);
+	int  (*get_pagesize) (DB *, uint32_t *);
+	int  (*get_partition_callback) (DB *, uint32_t *, uint32_t (**)(DB *, DBT *key));
 	int  (*get_partition_dirs) (DB *, const char ***);
-	int  (*get_partition_keys) (DB *, u_int32_t *, DBT **);
+	int  (*get_partition_keys) (DB *, uint32_t *, DBT **);
 	int  (*get_priority) (DB *, DB_CACHE_PRIORITY *);
-	int  (*get_q_extentsize) (DB *, u_int32_t *);
+	int  (*get_q_extentsize) (DB *, uint32_t *);
 	int  (*get_re_delim) (DB *, int *);
-	int  (*get_re_len) (DB *, u_int32_t *);
+	int  (*get_re_len) (DB *, uint32_t *);
 	int  (*get_re_pad) (DB *, int *);
 	int  (*get_re_source) (DB *, const char **);
 	int  (*get_transactional) (DB *);
 	int  (*get_type) (DB *, DBTYPE *);
-	int  (*join) (DB *, DBC **, DBC **, u_int32_t);
+	int  (*join) (DB *, DBC **, DBC **, uint32_t);
 	int  (*key_range)
-		(DB *, DB_TXN *, DBT *, DB_KEY_RANGE *, u_int32_t);
-	int  (*open) (DB *, DB_TXN *, const char *, const char *, DBTYPE, u_int32_t, int);
-	int  (*pget) (DB *, DB_TXN *, DBT *, DBT *, DBT *, u_int32_t);
-	int  (*put) (DB *, DB_TXN *, DBT *, DBT *, u_int32_t);
-	int  (*remove) (DB *, const char *, const char *, u_int32_t);
-	int  (*rename) (DB *, const char *, const char *, const char *, u_int32_t);
+		(DB *, DB_TXN *, DBT *, DB_KEY_RANGE *, uint32_t);
+	int  (*open) (DB *, DB_TXN *, const char *, const char *, DBTYPE, uint32_t, int);
+	int  (*pget) (DB *, DB_TXN *, DBT *, DBT *, DBT *, uint32_t);
+	int  (*put) (DB *, DB_TXN *, DBT *, DBT *, uint32_t);
+	int  (*remove) (DB *, const char *, const char *, uint32_t);
+	int  (*rename) (DB *, const char *, const char *, const char *, uint32_t);
 	int  (*set_alloc) (DB *, void *(*)(size_t,
 		void *(*)(void *, size_t), void (*)(void *)));
 	int  (*set_append_recno) (DB *, int (*)(DB *, DBT *, db_recno_t));
 	int  (*set_bt_compare)
 		(DB *, int (*)(DB *, const DBT *, const DBT *));
 	int  (*set_bt_compress) (DB *, int (*)(DB *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *), int (*)(DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *));
-	int  (*set_bt_minkey) (DB *, u_int32_t);
+	int  (*set_bt_minkey) (DB *, uint32_t);
 	int  (*set_bt_prefix)
 		(DB *, size_t (*)(DB *, const DBT *, const DBT *));
-	int  (*set_cachesize) (DB *, u_int32_t, u_int32_t, int);
+	int  (*set_cachesize) (DB *, uint32_t, uint32_t, int);
 	int  (*set_create_dir) (DB *, const char *);
 	int  (*set_dup_compare)
 		(DB *, int (*)(DB *, const DBT *, const DBT *));
-	int  (*set_encrypt) (DB *, const char *, u_int32_t);
+	int  (*set_encrypt) (DB *, const char *, uint32_t);
 	void (*set_errcall) (DB *, void (*)(const DB_ENV *, const char *, const char *));
 	void (*set_errfile) (DB *, FILE *);
 	void (*set_errpfx) (DB *, const char *);
 	int  (*set_feedback) (DB *, void (*)(DB *, int, int));
-	int  (*set_flags) (DB *, u_int32_t);
+	int  (*set_flags) (DB *, uint32_t);
 	int  (*set_h_compare)
 		(DB *, int (*)(DB *, const DBT *, const DBT *));
-	int  (*set_h_ffactor) (DB *, u_int32_t);
+	int  (*set_h_ffactor) (DB *, uint32_t);
 	int  (*set_h_hash)
-		(DB *, u_int32_t (*)(DB *, const void *, u_int32_t));
-	int  (*set_h_nelem) (DB *, u_int32_t);
-	int  (*set_heapsize) (DB *, u_int32_t, u_int32_t, u_int32_t);
-	int  (*set_heap_regionsize) (DB *, u_int32_t);
+		(DB *, uint32_t (*)(DB *, const void *, uint32_t));
+	int  (*set_h_nelem) (DB *, uint32_t);
+	int  (*set_heapsize) (DB *, uint32_t, uint32_t, uint32_t);
+	int  (*set_heap_regionsize) (DB *, uint32_t);
 	int  (*set_lk_exclusive) (DB *, int);
 	int  (*set_lorder) (DB *, int);
 	void (*set_msgcall) (DB *, void (*)(const DB_ENV *, const char *));
 	void (*set_msgfile) (DB *, FILE *);
-	int  (*set_pagesize) (DB *, u_int32_t);
+	int  (*set_pagesize) (DB *, uint32_t);
 	int  (*set_paniccall) (DB *, void (*)(DB_ENV *, int));
-	int  (*set_partition) (DB *, u_int32_t, DBT *, u_int32_t (*)(DB *, DBT *key));
+	int  (*set_partition) (DB *, uint32_t, DBT *, uint32_t (*)(DB *, DBT *key));
 	int  (*set_partition_dirs) (DB *, const char **);
 	int  (*set_priority) (DB *, DB_CACHE_PRIORITY);
-	int  (*set_q_extentsize) (DB *, u_int32_t);
+	int  (*set_q_extentsize) (DB *, uint32_t);
 	int  (*set_re_delim) (DB *, int);
-	int  (*set_re_len) (DB *, u_int32_t);
+	int  (*set_re_len) (DB *, uint32_t);
 	int  (*set_re_pad) (DB *, int);
 	int  (*set_re_source) (DB *, const char *);
-	int  (*sort_multiple) (DB *, DBT *, DBT *, u_int32_t);
-	int  (*stat) (DB *, DB_TXN *, void *, u_int32_t);
-	int  (*stat_print) (DB *, u_int32_t);
-	int  (*sync) (DB *, u_int32_t);
-	int  (*truncate) (DB *, DB_TXN *, u_int32_t *, u_int32_t);
-	int  (*upgrade) (DB *, const char *, u_int32_t);
+	int  (*sort_multiple) (DB *, DBT *, DBT *, uint32_t);
+	int  (*stat) (DB *, DB_TXN *, void *, uint32_t);
+	int  (*stat_print) (DB *, uint32_t);
+	int  (*sync) (DB *, uint32_t);
+	int  (*truncate) (DB *, DB_TXN *, uint32_t *, uint32_t);
+	int  (*upgrade) (DB *, const char *, uint32_t);
 	int  (*verify)
-		(DB *, const char *, const char *, FILE *, u_int32_t);
+		(DB *, const char *, const char *, FILE *, uint32_t);
 	/* DB PUBLIC HANDLE LIST END */
 
 	/* DB PRIVATE HANDLE LIST BEGIN */
 	int  (*dump) (DB *, const char *, int (*)(void *, const void *), void *, int, int);
-	int  (*db_am_remove) (DB *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *, u_int32_t);
+	int  (*db_am_remove) (DB *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *, uint32_t);
 	int  (*db_am_rename) (DB *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *, const char *);
 	/* DB PRIVATE HANDLE LIST END */
 
@@ -1791,18 +1791,18 @@ struct __db {
 	 * Never called; these are a place to save function pointers
 	 * so that we can undo an associate.
 	 */
-	int  (*stored_get) (DB *, DB_TXN *, DBT *, DBT *, u_int32_t);
-	int  (*stored_close) (DB *, u_int32_t);
+	int  (*stored_get) (DB *, DB_TXN *, DBT *, DBT *, uint32_t);
+	int  (*stored_close) (DB *, uint32_t);
 
 	/* Alternative handle close function, used by C++ API. */
-	int  (*alt_close) (DB *, u_int32_t);
+	int  (*alt_close) (DB *, uint32_t);
 
 #define	DB_OK_BTREE	0x01
 #define	DB_OK_HASH	0x02
 #define	DB_OK_HEAP	0x04
 #define	DB_OK_QUEUE	0x08
 #define	DB_OK_RECNO	0x10
-	u_int32_t	am_ok;		/* Legal AM choices. */
+	uint32_t	am_ok;		/* Legal AM choices. */
 
 	/*
 	 * This field really ought to be an AM_FLAG, but we have
@@ -1843,14 +1843,14 @@ struct __db {
 #define	DB_AM_SWAP		0x20000000 /* Pages need to be byte-swapped */
 #define	DB_AM_TXN		0x40000000 /* Opened in a transaction */
 #define	DB_AM_VERIFYING		0x80000000 /* DB handle is in the verifier */
-	u_int32_t orig_flags;		   /* Flags at  open, for refresh */
-	u_int32_t flags;
+	uint32_t orig_flags;		   /* Flags at  open, for refresh */
+	uint32_t flags;
 
 #define DB2_AM_EXCL		0x00000001 /* Exclusively lock the handle */ 
 #define DB2_AM_INTEXCL		0x00000002 /* Internal exclusive lock. */
 #define DB2_AM_NOWAIT		0x00000004 /* Do not wait for handle lock */ 
-	u_int32_t orig_flags2;		   /* Second flags word; for refresh */ 
-	u_int32_t flags2;		   /* Second flags word */
+	uint32_t orig_flags2;		   /* Second flags word; for refresh */ 
+	uint32_t flags2;		   /* Second flags word */
 };
 
 /*
@@ -1879,12 +1879,12 @@ struct __db {
  */
 #define	DB_MULTIPLE_INIT(pointer, dbt)					\
 	(pointer = (u_int8_t *)(dbt)->data +				\
-	    (dbt)->ulen - sizeof(u_int32_t))
+	    (dbt)->ulen - sizeof(uint32_t))
 
 #define	DB_MULTIPLE_NEXT(pointer, dbt, retdata, retdlen)		\
 	do {								\
-		u_int32_t *__p = (u_int32_t *)(pointer);		\
-		if (*__p == (u_int32_t)-1) {				\
+		uint32_t *__p = (uint32_t *)(pointer);		\
+		if (*__p == (uint32_t)-1) {				\
 			retdata = NULL;					\
 			pointer = NULL;					\
 			break;						\
@@ -1898,8 +1898,8 @@ struct __db {
 
 #define	DB_MULTIPLE_KEY_NEXT(pointer, dbt, retkey, retklen, retdata, retdlen) \
 	do {								\
-		u_int32_t *__p = (u_int32_t *)(pointer);		\
-		if (*__p == (u_int32_t)-1) {				\
+		uint32_t *__p = (uint32_t *)(pointer);		\
+		if (*__p == (uint32_t)-1) {				\
 			retdata = NULL;					\
 			retkey = NULL;					\
 			pointer = NULL;					\
@@ -1914,8 +1914,8 @@ struct __db {
 
 #define	DB_MULTIPLE_RECNO_NEXT(pointer, dbt, recno, retdata, retdlen)   \
 	do {								\
-		u_int32_t *__p = (u_int32_t *)(pointer);		\
-		if (*__p == (u_int32_t)0) {				\
+		uint32_t *__p = (uint32_t *)(pointer);		\
+		if (*__p == (uint32_t)0) {				\
 			recno = 0;					\
 			retdata = NULL;					\
 			pointer = NULL;					\
@@ -1931,23 +1931,23 @@ struct __db {
 	do {								\
 		(dbt)->flags |= DB_DBT_BULK;				\
 		pointer = (u_int8_t *)(dbt)->data +			\
-		    (dbt)->ulen - sizeof(u_int32_t);			\
-		*(u_int32_t *)(pointer) = (u_int32_t)-1;		\
+		    (dbt)->ulen - sizeof(uint32_t);			\
+		*(uint32_t *)(pointer) = (uint32_t)-1;		\
 	} while (0)
 
 #define DB_MULTIPLE_RESERVE_NEXT(pointer, dbt, writedata, writedlen)	\
 	do {								\
-		u_int32_t *__p = (u_int32_t *)(pointer);		\
-		u_int32_t __off = ((pointer) ==	(u_int8_t *)(dbt)->data +\
-		    (dbt)->ulen - sizeof(u_int32_t)) ?  0 : __p[1] + __p[2];\
+		uint32_t *__p = (uint32_t *)(pointer);		\
+		uint32_t __off = ((pointer) ==	(u_int8_t *)(dbt)->data +\
+		    (dbt)->ulen - sizeof(uint32_t)) ?  0 : __p[1] + __p[2];\
 		if ((u_int8_t *)(dbt)->data + __off + (writedlen) >	\
 		    (u_int8_t *)(__p - 2))				\
 			writedata = NULL;				\
 		else {							\
 			writedata = (u_int8_t *)(dbt)->data + __off;	\
 			__p[0] = __off;					\
-			__p[-1] = (u_int32_t)(writedlen);		\
-			__p[-2] = (u_int32_t)-1;			\
+			__p[-1] = (uint32_t)(writedlen);		\
+			__p[-2] = (uint32_t)-1;			\
 			pointer = __p - 2;				\
 		}							\
 	} while (0)
@@ -1965,9 +1965,9 @@ struct __db {
 
 #define DB_MULTIPLE_KEY_RESERVE_NEXT(pointer, dbt, writekey, writeklen, writedata, writedlen) \
 	do {								\
-		u_int32_t *__p = (u_int32_t *)(pointer);		\
-		u_int32_t __off = ((pointer) == (u_int8_t *)(dbt)->data +\
-		    (dbt)->ulen - sizeof(u_int32_t)) ?  0 : __p[1] + __p[2];\
+		uint32_t *__p = (uint32_t *)(pointer);		\
+		uint32_t __off = ((pointer) == (u_int8_t *)(dbt)->data +\
+		    (dbt)->ulen - sizeof(uint32_t)) ?  0 : __p[1] + __p[2];\
 		if ((u_int8_t *)(dbt)->data + __off + (writeklen) +	\
 		    (writedlen) > (u_int8_t *)(__p - 4)) {		\
 			writekey = NULL;				\
@@ -1975,13 +1975,13 @@ struct __db {
 		} else {						\
 			writekey = (u_int8_t *)(dbt)->data + __off;	\
 			__p[0] = __off;					\
-			__p[-1] = (u_int32_t)(writeklen);		\
+			__p[-1] = (uint32_t)(writeklen);		\
 			__p -= 2;					\
-			__off += (u_int32_t)(writeklen);		\
+			__off += (uint32_t)(writeklen);		\
 			writedata = (u_int8_t *)(dbt)->data + __off;	\
 			__p[0] = __off;					\
-			__p[-1] = (u_int32_t)(writedlen);		\
-			__p[-2] = (u_int32_t)-1;			\
+			__p[-1] = (uint32_t)(writedlen);		\
+			__p[-2] = (uint32_t)-1;			\
 			pointer = __p - 2;				\
 		}							\
 	} while (0)
@@ -2004,23 +2004,23 @@ struct __db {
 	do {								\
 		(dbt)->flags |= DB_DBT_BULK;				\
 		pointer = (u_int8_t *)(dbt)->data +			\
-		    (dbt)->ulen - sizeof(u_int32_t);			\
-		*(u_int32_t *)(pointer) = 0;				\
+		    (dbt)->ulen - sizeof(uint32_t);			\
+		*(uint32_t *)(pointer) = 0;				\
 	} while (0)
 
 #define DB_MULTIPLE_RECNO_RESERVE_NEXT(pointer, dbt, recno, writedata, writedlen) \
 	do {								\
-		u_int32_t *__p = (u_int32_t *)(pointer);		\
-		u_int32_t __off = ((pointer) == (u_int8_t *)(dbt)->data +\
-		    (dbt)->ulen - sizeof(u_int32_t)) ? 0 : __p[1] + __p[2]; \
+		uint32_t *__p = (uint32_t *)(pointer);		\
+		uint32_t __off = ((pointer) == (u_int8_t *)(dbt)->data +\
+		    (dbt)->ulen - sizeof(uint32_t)) ? 0 : __p[1] + __p[2]; \
 		if (((u_int8_t *)(dbt)->data + __off) + (writedlen) >	\
 		    (u_int8_t *)(__p - 3))				\
 			writedata = NULL;				\
 		else {							\
 			writedata = (u_int8_t *)(dbt)->data + __off;	\
-			__p[0] = (u_int32_t)(recno);			\
+			__p[0] = (uint32_t)(recno);			\
 			__p[-1] = __off;				\
-			__p[-2] = (u_int32_t)(writedlen);		\
+			__p[-2] = (uint32_t)(writedlen);		\
 			__p[-3] = 0;					\
 			pointer = __p - 3;				\
 		}							\
@@ -2068,7 +2068,7 @@ struct __dbc {
 	 * Explicit representations of structures from queue.h.
 	 * TAILQ_ENTRY(__dbc) links;
 	 */
-	u_int32_t part;		/* Cursor-queue partition index. */
+	uint32_t part;		/* Cursor-queue partition index. */
 	struct {
 		DBC *tqe_next;
 		DBC **tqe_prev;
@@ -2117,33 +2117,33 @@ struct __dbc {
 
 	/* DBC PUBLIC HANDLE LIST BEGIN */
 	int (*close) (DBC *);
-	int (*cmp) (DBC *, DBC *, int *, u_int32_t);
-	int (*count) (DBC *, db_recno_t *, u_int32_t);
-	int (*del) (DBC *, u_int32_t);
-	int (*dup) (DBC *, DBC **, u_int32_t);
-	int (*get) (DBC *, DBT *, DBT *, u_int32_t);
+	int (*cmp) (DBC *, DBC *, int *, uint32_t);
+	int (*count) (DBC *, db_recno_t *, uint32_t);
+	int (*del) (DBC *, uint32_t);
+	int (*dup) (DBC *, DBC **, uint32_t);
+	int (*get) (DBC *, DBT *, DBT *, uint32_t);
 	int (*get_priority) (DBC *, DB_CACHE_PRIORITY *);
-	int (*pget) (DBC *, DBT *, DBT *, DBT *, u_int32_t);
-	int (*put) (DBC *, DBT *, DBT *, u_int32_t);
+	int (*pget) (DBC *, DBT *, DBT *, DBT *, uint32_t);
+	int (*put) (DBC *, DBT *, DBT *, uint32_t);
 	int (*set_priority) (DBC *, DB_CACHE_PRIORITY);
 	/* DBC PUBLIC HANDLE LIST END */
 
 	/* The following are the method names deprecated in the 4.6 release. */
 	int (*c_close) (DBC *);
-	int (*c_count) (DBC *, db_recno_t *, u_int32_t);
-	int (*c_del) (DBC *, u_int32_t);
-	int (*c_dup) (DBC *, DBC **, u_int32_t);
-	int (*c_get) (DBC *, DBT *, DBT *, u_int32_t);
-	int (*c_pget) (DBC *, DBT *, DBT *, DBT *, u_int32_t);
-	int (*c_put) (DBC *, DBT *, DBT *, u_int32_t);
+	int (*c_count) (DBC *, db_recno_t *, uint32_t);
+	int (*c_del) (DBC *, uint32_t);
+	int (*c_dup) (DBC *, DBC **, uint32_t);
+	int (*c_get) (DBC *, DBT *, DBT *, uint32_t);
+	int (*c_pget) (DBC *, DBT *, DBT *, DBT *, uint32_t);
+	int (*c_put) (DBC *, DBT *, DBT *, uint32_t);
 
 	/* DBC PRIVATE HANDLE LIST BEGIN */
-	int (*am_bulk) (DBC *, DBT *, u_int32_t);
+	int (*am_bulk) (DBC *, DBT *, uint32_t);
 	int (*am_close) (DBC *, db_pgno_t, int *);
-	int (*am_del) (DBC *, u_int32_t);
+	int (*am_del) (DBC *, uint32_t);
 	int (*am_destroy) (DBC *);
-	int (*am_get) (DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *);
-	int (*am_put) (DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *);
+	int (*am_get) (DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
+	int (*am_put) (DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
 	int (*am_writelock) (DBC *);
 	/* DBC PRIVATE HANDLE LIST END */
 
@@ -2176,7 +2176,7 @@ struct __dbc {
 #define	DBC_WAS_READ_COMMITTED	0x40000	/* Cursor holds a read commited lock. */
 #define	DBC_WRITECURSOR		0x80000	/* Cursor may be used to write (CDB). */
 #define	DBC_WRITER	       0x100000	/* Cursor immediately writing (CDB). */
-	u_int32_t flags;
+	uint32_t flags;
 };
 
 /* Key range statistics structure */
@@ -2188,23 +2188,23 @@ struct __key_range {
 
 /* Btree/Recno statistics structure. */
 struct __db_bt_stat { /* SHARED */
-	u_int32_t bt_magic;		/* Magic number. */
-	u_int32_t bt_version;		/* Version number. */
-	u_int32_t bt_metaflags;		/* Metadata flags. */
-	u_int32_t bt_nkeys;		/* Number of unique keys. */
-	u_int32_t bt_ndata;		/* Number of data items. */
-	u_int32_t bt_pagecnt;		/* Page count. */
-	u_int32_t bt_pagesize;		/* Page size. */
-	u_int32_t bt_minkey;		/* Minkey value. */
-	u_int32_t bt_re_len;		/* Fixed-length record length. */
-	u_int32_t bt_re_pad;		/* Fixed-length record pad. */
-	u_int32_t bt_levels;		/* Tree levels. */
-	u_int32_t bt_int_pg;		/* Internal pages. */
-	u_int32_t bt_leaf_pg;		/* Leaf pages. */
-	u_int32_t bt_dup_pg;		/* Duplicate pages. */
-	u_int32_t bt_over_pg;		/* Overflow pages. */
-	u_int32_t bt_empty_pg;		/* Empty pages. */
-	u_int32_t bt_free;		/* Pages on the free list. */
+	uint32_t bt_magic;		/* Magic number. */
+	uint32_t bt_version;		/* Version number. */
+	uint32_t bt_metaflags;		/* Metadata flags. */
+	uint32_t bt_nkeys;		/* Number of unique keys. */
+	uint32_t bt_ndata;		/* Number of data items. */
+	uint32_t bt_pagecnt;		/* Page count. */
+	uint32_t bt_pagesize;		/* Page size. */
+	uint32_t bt_minkey;		/* Minkey value. */
+	uint32_t bt_re_len;		/* Fixed-length record length. */
+	uint32_t bt_re_pad;		/* Fixed-length record pad. */
+	uint32_t bt_levels;		/* Tree levels. */
+	uint32_t bt_int_pg;		/* Internal pages. */
+	uint32_t bt_leaf_pg;		/* Leaf pages. */
+	uint32_t bt_dup_pg;		/* Duplicate pages. */
+	uint32_t bt_over_pg;		/* Overflow pages. */
+	uint32_t bt_empty_pg;		/* Empty pages. */
+	uint32_t bt_free;		/* Pages on the free list. */
 	uintmax_t bt_int_pgfree;	/* Bytes free in internal pages. */
 	uintmax_t bt_leaf_pgfree;	/* Bytes free in leaf pages. */
 	uintmax_t bt_dup_pgfree;	/* Bytes free in duplicate pages. */
@@ -2213,15 +2213,15 @@ struct __db_bt_stat { /* SHARED */
 
 struct __db_compact {
 	/* Input Parameters. */
-	u_int32_t	compact_fillpercent;	/* Desired fillfactor: 1-100 */
+	uint32_t	compact_fillpercent;	/* Desired fillfactor: 1-100 */
 	db_timeout_t	compact_timeout;	/* Lock timeout. */
-	u_int32_t	compact_pages;		/* Max pages to process. */
+	uint32_t	compact_pages;		/* Max pages to process. */
 	/* Output Stats. */
-	u_int32_t	compact_empty_buckets;	/* Empty hash buckets found. */
-	u_int32_t	compact_pages_free;	/* Number of pages freed. */
-	u_int32_t	compact_pages_examine;	/* Number of pages examine. */
-	u_int32_t	compact_levels;		/* Number of levels removed. */
-	u_int32_t	compact_deadlock;	/* Number of deadlocks. */
+	uint32_t	compact_empty_buckets;	/* Empty hash buckets found. */
+	uint32_t	compact_pages_free;	/* Number of pages freed. */
+	uint32_t	compact_pages_examine;	/* Number of pages examine. */
+	uint32_t	compact_levels;		/* Number of levels removed. */
+	uint32_t	compact_deadlock;	/* Number of deadlocks. */
 	db_pgno_t	compact_pages_truncated; /* Pages truncated to OS. */
 	/* Internal. */
 	db_pgno_t	compact_truncate;	/* Exchange pages above here. */
@@ -2229,52 +2229,52 @@ struct __db_compact {
 
 /* Hash statistics structure. */
 struct __db_h_stat { /* SHARED */
-	u_int32_t hash_magic;		/* Magic number. */
-	u_int32_t hash_version;		/* Version number. */
-	u_int32_t hash_metaflags;	/* Metadata flags. */
-	u_int32_t hash_nkeys;		/* Number of unique keys. */
-	u_int32_t hash_ndata;		/* Number of data items. */
-	u_int32_t hash_pagecnt;		/* Page count. */
-	u_int32_t hash_pagesize;	/* Page size. */
-	u_int32_t hash_ffactor;		/* Fill factor specified at create. */
-	u_int32_t hash_buckets;		/* Number of hash buckets. */
-	u_int32_t hash_free;		/* Pages on the free list. */
+	uint32_t hash_magic;		/* Magic number. */
+	uint32_t hash_version;		/* Version number. */
+	uint32_t hash_metaflags;	/* Metadata flags. */
+	uint32_t hash_nkeys;		/* Number of unique keys. */
+	uint32_t hash_ndata;		/* Number of data items. */
+	uint32_t hash_pagecnt;		/* Page count. */
+	uint32_t hash_pagesize;	/* Page size. */
+	uint32_t hash_ffactor;		/* Fill factor specified at create. */
+	uint32_t hash_buckets;		/* Number of hash buckets. */
+	uint32_t hash_free;		/* Pages on the free list. */
 	uintmax_t hash_bfree;		/* Bytes free on bucket pages. */
-	u_int32_t hash_bigpages;	/* Number of big key/data pages. */
+	uint32_t hash_bigpages;	/* Number of big key/data pages. */
 	uintmax_t hash_big_bfree;	/* Bytes free on big item pages. */
-	u_int32_t hash_overflows;	/* Number of overflow pages. */
+	uint32_t hash_overflows;	/* Number of overflow pages. */
 	uintmax_t hash_ovfl_free;	/* Bytes free on ovfl pages. */
-	u_int32_t hash_dup;		/* Number of dup pages. */
+	uint32_t hash_dup;		/* Number of dup pages. */
 	uintmax_t hash_dup_free;	/* Bytes free on duplicate pages. */
 };
 
 /* Heap statistics structure. */
 struct __db_heap_stat { /* SHARED */
-	u_int32_t heap_magic;		/* Magic number. */
-	u_int32_t heap_version;		/* Version number. */
-	u_int32_t heap_metaflags;	/* Metadata flags. */
-	u_int32_t heap_nrecs;		/* Number of records. */
-	u_int32_t heap_pagecnt;		/* Page count. */
-	u_int32_t heap_pagesize;	/* Page size. */
-	u_int32_t heap_nregions;	/* Number of regions. */
-	u_int32_t heap_regionsize;	/* Number of pages in a region. */
+	uint32_t heap_magic;		/* Magic number. */
+	uint32_t heap_version;		/* Version number. */
+	uint32_t heap_metaflags;	/* Metadata flags. */
+	uint32_t heap_nrecs;		/* Number of records. */
+	uint32_t heap_pagecnt;		/* Page count. */
+	uint32_t heap_pagesize;	/* Page size. */
+	uint32_t heap_nregions;	/* Number of regions. */
+	uint32_t heap_regionsize;	/* Number of pages in a region. */
 };
 
 /* Queue statistics structure. */
 struct __db_qam_stat { /* SHARED */
-	u_int32_t qs_magic;		/* Magic number. */
-	u_int32_t qs_version;		/* Version number. */
-	u_int32_t qs_metaflags;		/* Metadata flags. */
-	u_int32_t qs_nkeys;		/* Number of unique keys. */
-	u_int32_t qs_ndata;		/* Number of data items. */
-	u_int32_t qs_pagesize;		/* Page size. */
-	u_int32_t qs_extentsize;	/* Pages per extent. */
-	u_int32_t qs_pages;		/* Data pages. */
-	u_int32_t qs_re_len;		/* Fixed-length record length. */
-	u_int32_t qs_re_pad;		/* Fixed-length record pad. */
-	u_int32_t qs_pgfree;		/* Bytes free in data pages. */
-	u_int32_t qs_first_recno;	/* First not deleted record. */
-	u_int32_t qs_cur_recno;		/* Next available record number. */
+	uint32_t qs_magic;		/* Magic number. */
+	uint32_t qs_version;		/* Version number. */
+	uint32_t qs_metaflags;		/* Metadata flags. */
+	uint32_t qs_nkeys;		/* Number of unique keys. */
+	uint32_t qs_ndata;		/* Number of data items. */
+	uint32_t qs_pagesize;		/* Page size. */
+	uint32_t qs_extentsize;	/* Pages per extent. */
+	uint32_t qs_pages;		/* Data pages. */
+	uint32_t qs_re_len;		/* Fixed-length record length. */
+	uint32_t qs_re_pad;		/* Fixed-length record pad. */
+	uint32_t qs_pgfree;		/* Bytes free in data pages. */
+	uint32_t qs_first_recno;	/* First not deleted record. */
+	uint32_t qs_cur_recno;		/* Next available record number. */
 };
 
 /*******************************************************
@@ -2338,13 +2338,13 @@ struct __db_env {
 
 	/* Other application callback functions */
 	int   (*app_dispatch) (DB_ENV *, DBT *, DB_LSN *, db_recops);
-	void  (*db_event_func) (DB_ENV *, u_int32_t, void *);
+	void  (*db_event_func) (DB_ENV *, uint32_t, void *);
 	void  (*db_feedback) (DB_ENV *, int, int);
 	void  (*db_free) (void *);
 	void  (*db_paniccall) (DB_ENV *, int);
 	void *(*db_malloc) (size_t);
 	void *(*db_realloc) (void *, size_t);
-	int   (*is_alive) (DB_ENV *, pid_t, db_threadid_t, u_int32_t);
+	int   (*is_alive) (DB_ENV *, pid_t, db_threadid_t, uint32_t);
 	void  (*thread_id) (DB_ENV *, pid_t *, db_threadid_t *);
 	char *(*thread_id_string) (DB_ENV *, pid_t, db_threadid_t, char *);
 
@@ -2370,63 +2370,63 @@ struct __db_env {
 	void	*api1_internal;		/* C++, Perl API private */
 	void	*api2_internal;		/* Java API private */
 
-	u_int32_t	verbose;	/* DB_VERB_XXX flags */
+	uint32_t	verbose;	/* DB_VERB_XXX flags */
 
 	/* Mutex configuration */
-	u_int32_t	mutex_align;	/* Mutex alignment */
-	u_int32_t	mutex_cnt;	/* Number of mutexes to configure */
-	u_int32_t	mutex_inc;	/* Number of mutexes to add */
-	u_int32_t	mutex_max;	/* Max number of mutexes */
-	u_int32_t	mutex_tas_spins;/* Test-and-set spin count */
+	uint32_t	mutex_align;	/* Mutex alignment */
+	uint32_t	mutex_cnt;	/* Number of mutexes to configure */
+	uint32_t	mutex_inc;	/* Number of mutexes to add */
+	uint32_t	mutex_max;	/* Max number of mutexes */
+	uint32_t	mutex_tas_spins;/* Test-and-set spin count */
 
 	/* Locking configuration */
 	u_int8_t       *lk_conflicts;	/* Two dimensional conflict matrix */
 	int		lk_modes;	/* Number of lock modes in table */
-	u_int32_t	lk_detect;	/* Deadlock detect on all conflicts */
-	u_int32_t	lk_max;	/* Maximum number of locks */
-	u_int32_t	lk_max_lockers;/* Maximum number of lockers */
-	u_int32_t	lk_max_objects;/* Maximum number of locked objects */
-	u_int32_t	lk_init;	/* Initial number of locks */
-	u_int32_t	lk_init_lockers;/* Initial number of lockers */
-	u_int32_t	lk_init_objects;/* Initial number of locked objects */
-	u_int32_t	lk_partitions ;/* Number of object partitions */
+	uint32_t	lk_detect;	/* Deadlock detect on all conflicts */
+	uint32_t	lk_max;	/* Maximum number of locks */
+	uint32_t	lk_max_lockers;/* Maximum number of lockers */
+	uint32_t	lk_max_objects;/* Maximum number of locked objects */
+	uint32_t	lk_init;	/* Initial number of locks */
+	uint32_t	lk_init_lockers;/* Initial number of lockers */
+	uint32_t	lk_init_objects;/* Initial number of locked objects */
+	uint32_t	lk_partitions ;/* Number of object partitions */
 	db_timeout_t	lk_timeout;	/* Lock timeout period */
 	/* Used during initialization */
-	u_int32_t	locker_t_size;	/* Locker hash table size. */
-	u_int32_t	object_t_size;	/* Object hash table size. */
+	uint32_t	locker_t_size;	/* Locker hash table size. */
+	uint32_t	object_t_size;	/* Object hash table size. */
 
 	/* Logging configuration */
-	u_int32_t	lg_bsize;	/* Buffer size */
-	u_int32_t	lg_fileid_init;	/* Initial allocation for fname structs */
+	uint32_t	lg_bsize;	/* Buffer size */
+	uint32_t	lg_fileid_init;	/* Initial allocation for fname structs */
 	int		lg_filemode;	/* Log file permission mode */
-	u_int32_t	lg_regionmax;	/* Region size */
-	u_int32_t	lg_size;	/* Log file size */
-	u_int32_t	lg_flags;	/* Log configuration */
+	uint32_t	lg_regionmax;	/* Region size */
+	uint32_t	lg_size;	/* Log file size */
+	uint32_t	lg_flags;	/* Log configuration */
 
 	/* Memory pool configuration */
-	u_int32_t	mp_gbytes;	/* Cache size: GB */
-	u_int32_t	mp_bytes;	/* Cache size: bytes */
-	u_int32_t	mp_max_gbytes;	/* Maximum cache size: GB */
-	u_int32_t	mp_max_bytes;	/* Maximum cache size: bytes */
+	uint32_t	mp_gbytes;	/* Cache size: GB */
+	uint32_t	mp_bytes;	/* Cache size: bytes */
+	uint32_t	mp_max_gbytes;	/* Maximum cache size: GB */
+	uint32_t	mp_max_bytes;	/* Maximum cache size: bytes */
 	size_t		mp_mmapsize;	/* Maximum file size for mmap */
 	int		mp_maxopenfd;	/* Maximum open file descriptors */
 	int		mp_maxwrite;	/* Maximum buffers to write */
 	u_int		mp_ncache;	/* Initial number of cache regions */
-	u_int32_t	mp_pagesize;	/* Average page size */
-	u_int32_t	mp_tablesize;	/* Approximate hash table size */
-	u_int32_t	mp_mtxcount;	/* Number of mutexs */
+	uint32_t	mp_pagesize;	/* Average page size */
+	uint32_t	mp_tablesize;	/* Approximate hash table size */
+	uint32_t	mp_mtxcount;	/* Number of mutexs */
 					/* Sleep after writing max buffers */
 	db_timeout_t	mp_maxwrite_sleep;
 
 	/* Transaction configuration */
-	u_int32_t	tx_init;	/* Initial number of transactions */
-	u_int32_t	tx_max;		/* Maximum number of transactions */
+	uint32_t	tx_init;	/* Initial number of transactions */
+	uint32_t	tx_max;		/* Maximum number of transactions */
 	time_t		tx_timestamp;	/* Recover to specific timestamp */
 	db_timeout_t	tx_timeout;	/* Timeout for transactions */
 
 	/* Thread tracking configuration */
-	u_int32_t	thr_init;	/* Thread count */
-	u_int32_t	thr_max;	/* Thread max */
+	uint32_t	thr_init;	/* Thread count */
+	uint32_t	thr_max;	/* Thread max */
 	roff_t		memory_max;	/* Maximum region memory */
 
 	/*
@@ -2434,7 +2434,7 @@ struct __db_env {
 	 * the ENV structure, and so are stored here.
 	 */
 	DB_FH		*registry;	/* DB_REGISTER file handle */
-	u_int32_t	registry_off;	/*
+	uint32_t	registry_off;	/*
 					 * Offset of our slot.  We can't use
 					 * off_t because its size depends on
 					 * build settings.
@@ -2471,224 +2471,224 @@ struct __db_env {
  * nothing" -- see the comment on LAST_PANIC_CHECK_BEFORE_IO in dbinc/os.h.
  */
 #define	DB_ENV_NOIO		0x00400000 /* Panic teardown: do no file I/O */
-	u_int32_t flags;
+	uint32_t flags;
 
 	/* DB_ENV PUBLIC HANDLE LIST BEGIN */
 	int  (*add_data_dir) (DB_ENV *, const char *);
-	int  (*backup)	(DB_ENV *, const char *, u_int32_t);
+	int  (*backup)	(DB_ENV *, const char *, uint32_t);
 	int  (*cdsgroup_begin) (DB_ENV *, DB_TXN **);
-	int  (*close) (DB_ENV *, u_int32_t);
-	int  (*dbbackup) (DB_ENV *, const char *, const char *, u_int32_t);
-	int  (*dbremove) (DB_ENV *, DB_TXN *, const char *, const char *, u_int32_t);
-	int  (*dbrename) (DB_ENV *, DB_TXN *, const char *, const char *, const char *, u_int32_t);
+	int  (*close) (DB_ENV *, uint32_t);
+	int  (*dbbackup) (DB_ENV *, const char *, const char *, uint32_t);
+	int  (*dbremove) (DB_ENV *, DB_TXN *, const char *, const char *, uint32_t);
+	int  (*dbrename) (DB_ENV *, DB_TXN *, const char *, const char *, const char *, uint32_t);
 	void (*err) (const DB_ENV *, int, const char *, ...);
 	void (*errx) (const DB_ENV *, const char *, ...);
-	int  (*failchk) (DB_ENV *, u_int32_t);
-	int  (*fileid_reset) (DB_ENV *, const char *, u_int32_t);
+	int  (*failchk) (DB_ENV *, uint32_t);
+	int  (*fileid_reset) (DB_ENV *, const char *, uint32_t);
 	int  (*get_alloc) (DB_ENV *, void *(**)(size_t,
 		void *(**)(void *, size_t), void (**)(void *)));
 	int  (*get_app_dispatch)
 		(DB_ENV *, int (**)(DB_ENV *, DBT *, DB_LSN *, db_recops));
-	int  (*get_cache_max) (DB_ENV *, u_int32_t *, u_int32_t *);
-	int  (*get_cachesize) (DB_ENV *, u_int32_t *, u_int32_t *, int *);
+	int  (*get_cache_max) (DB_ENV *, uint32_t *, uint32_t *);
+	int  (*get_cachesize) (DB_ENV *, uint32_t *, uint32_t *, int *);
 	int  (*get_create_dir) (DB_ENV *, const char **);
 	int  (*get_data_dirs) (DB_ENV *, const char ***);
-	int  (*get_data_len) (DB_ENV *, u_int32_t *);
-	int  (*get_backup_callbacks) (DB_ENV *, int (**)(DB_ENV *, const char *, const char *, void **), int (**)(DB_ENV *, u_int32_t, u_int32_t, u_int32_t, u_int8_t *, void *), int (**)(DB_ENV *, const char *, void *));
-	int  (*get_backup_config) (DB_ENV *, DB_BACKUP_CONFIG, u_int32_t *);
-	int  (*get_encrypt_flags) (DB_ENV *, u_int32_t *);
+	int  (*get_data_len) (DB_ENV *, uint32_t *);
+	int  (*get_backup_callbacks) (DB_ENV *, int (**)(DB_ENV *, const char *, const char *, void **), int (**)(DB_ENV *, uint32_t, uint32_t, uint32_t, u_int8_t *, void *), int (**)(DB_ENV *, const char *, void *));
+	int  (*get_backup_config) (DB_ENV *, DB_BACKUP_CONFIG, uint32_t *);
+	int  (*get_encrypt_flags) (DB_ENV *, uint32_t *);
 	void (*get_errcall) (DB_ENV *, void (**)(const DB_ENV *, const char *, const char *));
 	void (*get_errfile) (DB_ENV *, FILE **);
 	void (*get_errpfx) (DB_ENV *, const char **);
-	int  (*get_flags) (DB_ENV *, u_int32_t *);
+	int  (*get_flags) (DB_ENV *, uint32_t *);
 	int  (*get_feedback) (DB_ENV *, void (**)(DB_ENV *, int, int));
 	int  (*get_home) (DB_ENV *, const char **);
 	int  (*get_intermediate_dir_mode) (DB_ENV *, const char **);
-	int  (*get_isalive) (DB_ENV *, int (**)(DB_ENV *, pid_t, db_threadid_t, u_int32_t));
-	int  (*get_lg_bsize) (DB_ENV *, u_int32_t *);
+	int  (*get_isalive) (DB_ENV *, int (**)(DB_ENV *, pid_t, db_threadid_t, uint32_t));
+	int  (*get_lg_bsize) (DB_ENV *, uint32_t *);
 	int  (*get_lg_dir) (DB_ENV *, const char **);
 	int  (*get_lg_filemode) (DB_ENV *, int *);
-	int  (*get_lg_max) (DB_ENV *, u_int32_t *);
-	int  (*get_lg_regionmax) (DB_ENV *, u_int32_t *);
+	int  (*get_lg_max) (DB_ENV *, uint32_t *);
+	int  (*get_lg_regionmax) (DB_ENV *, uint32_t *);
 	int  (*get_lk_conflicts) (DB_ENV *, const u_int8_t **, int *);
-	int  (*get_lk_detect) (DB_ENV *, u_int32_t *);
-	int  (*get_lk_max_lockers) (DB_ENV *, u_int32_t *);
-	int  (*get_lk_max_locks) (DB_ENV *, u_int32_t *);
-	int  (*get_lk_max_objects) (DB_ENV *, u_int32_t *);
-	int  (*get_lk_partitions) (DB_ENV *, u_int32_t *);
-	int  (*get_lk_priority) (DB_ENV *, u_int32_t, u_int32_t *);
-	int  (*get_lk_tablesize) (DB_ENV *, u_int32_t *);
-	int  (*get_memory_init) (DB_ENV *, DB_MEM_CONFIG, u_int32_t *);
-	int  (*get_memory_max) (DB_ENV *, u_int32_t *, u_int32_t *);
+	int  (*get_lk_detect) (DB_ENV *, uint32_t *);
+	int  (*get_lk_max_lockers) (DB_ENV *, uint32_t *);
+	int  (*get_lk_max_locks) (DB_ENV *, uint32_t *);
+	int  (*get_lk_max_objects) (DB_ENV *, uint32_t *);
+	int  (*get_lk_partitions) (DB_ENV *, uint32_t *);
+	int  (*get_lk_priority) (DB_ENV *, uint32_t, uint32_t *);
+	int  (*get_lk_tablesize) (DB_ENV *, uint32_t *);
+	int  (*get_memory_init) (DB_ENV *, DB_MEM_CONFIG, uint32_t *);
+	int  (*get_memory_max) (DB_ENV *, uint32_t *, uint32_t *);
 	int  (*get_metadata_dir) (DB_ENV *, const char **);
 	int  (*get_mp_max_openfd) (DB_ENV *, int *);
 	int  (*get_mp_max_write) (DB_ENV *, int *, db_timeout_t *);
 	int  (*get_mp_mmapsize) (DB_ENV *, size_t *);
-	int  (*get_mp_mtxcount) (DB_ENV *, u_int32_t *);
-	int  (*get_mp_pagesize) (DB_ENV *, u_int32_t *);
-	int  (*get_mp_tablesize) (DB_ENV *, u_int32_t *);
+	int  (*get_mp_mtxcount) (DB_ENV *, uint32_t *);
+	int  (*get_mp_pagesize) (DB_ENV *, uint32_t *);
+	int  (*get_mp_tablesize) (DB_ENV *, uint32_t *);
 	void (*get_msgcall)
 		(DB_ENV *, void (**)(const DB_ENV *, const char *));
 	void (*get_msgfile) (DB_ENV *, FILE **);
-	int  (*get_open_flags) (DB_ENV *, u_int32_t *);
+	int  (*get_open_flags) (DB_ENV *, uint32_t *);
 	int  (*get_shm_key) (DB_ENV *, long *);
-	int  (*get_thread_count) (DB_ENV *, u_int32_t *);
+	int  (*get_thread_count) (DB_ENV *, uint32_t *);
 	int  (*get_thread_id_fn)
 		(DB_ENV *, void (**)(DB_ENV *, pid_t *, db_threadid_t *));
 	int  (*get_thread_id_string_fn) (DB_ENV *, char *(**)(DB_ENV *, pid_t, db_threadid_t, char *));
-	int  (*get_timeout) (DB_ENV *, db_timeout_t *, u_int32_t);
+	int  (*get_timeout) (DB_ENV *, db_timeout_t *, uint32_t);
 	int  (*get_tmp_dir) (DB_ENV *, const char **);
-	int  (*get_tx_max) (DB_ENV *, u_int32_t *);
+	int  (*get_tx_max) (DB_ENV *, uint32_t *);
 	int  (*get_tx_timestamp) (DB_ENV *, time_t *);
-	int  (*get_verbose) (DB_ENV *, u_int32_t, int *);
+	int  (*get_verbose) (DB_ENV *, uint32_t, int *);
 	int  (*is_bigendian) (void);
-	int  (*lock_detect) (DB_ENV *, u_int32_t, u_int32_t, int *);
-	int  (*lock_get) (DB_ENV *, u_int32_t, u_int32_t, DBT *, db_lockmode_t, DB_LOCK *);
-	int  (*lock_id) (DB_ENV *, u_int32_t *);
-	int  (*lock_id_free) (DB_ENV *, u_int32_t);
+	int  (*lock_detect) (DB_ENV *, uint32_t, uint32_t, int *);
+	int  (*lock_get) (DB_ENV *, uint32_t, uint32_t, DBT *, db_lockmode_t, DB_LOCK *);
+	int  (*lock_id) (DB_ENV *, uint32_t *);
+	int  (*lock_id_free) (DB_ENV *, uint32_t);
 	int  (*lock_put) (DB_ENV *, DB_LOCK *);
-	int  (*lock_stat) (DB_ENV *, DB_LOCK_STAT **, u_int32_t);
-	int  (*lock_stat_print) (DB_ENV *, u_int32_t);
-	int  (*lock_vec) (DB_ENV *, u_int32_t, u_int32_t, DB_LOCKREQ *, int, DB_LOCKREQ **);
-	int  (*log_archive) (DB_ENV *, char **[], u_int32_t);
-	int  (*log_cursor) (DB_ENV *, DB_LOGC **, u_int32_t);
+	int  (*lock_stat) (DB_ENV *, DB_LOCK_STAT **, uint32_t);
+	int  (*lock_stat_print) (DB_ENV *, uint32_t);
+	int  (*lock_vec) (DB_ENV *, uint32_t, uint32_t, DB_LOCKREQ *, int, DB_LOCKREQ **);
+	int  (*log_archive) (DB_ENV *, char **[], uint32_t);
+	int  (*log_cursor) (DB_ENV *, DB_LOGC **, uint32_t);
 	int  (*log_file) (DB_ENV *, const DB_LSN *, char *, size_t);
 	int  (*log_flush) (DB_ENV *, const DB_LSN *);
-	int  (*log_get_config) (DB_ENV *, u_int32_t, int *);
+	int  (*log_get_config) (DB_ENV *, uint32_t, int *);
 	int  (*log_printf) (DB_ENV *, DB_TXN *, const char *, ...);
-	int  (*log_put) (DB_ENV *, DB_LSN *, const DBT *, u_int32_t);
-	int  (*log_put_record) (DB_ENV *, DB *, DB_TXN *, DB_LSN *, u_int32_t, u_int32_t, u_int32_t, u_int32_t, DB_LOG_RECSPEC *, ...);
-	int  (*log_read_record) (DB_ENV *, DB **, void *, void *, DB_LOG_RECSPEC *, u_int32_t, void **);
-	int  (*log_set_config) (DB_ENV *, u_int32_t, int);
-	int  (*log_stat) (DB_ENV *, DB_LOG_STAT **, u_int32_t);
-	int  (*log_stat_print) (DB_ENV *, u_int32_t);
+	int  (*log_put) (DB_ENV *, DB_LSN *, const DBT *, uint32_t);
+	int  (*log_put_record) (DB_ENV *, DB *, DB_TXN *, DB_LSN *, uint32_t, uint32_t, uint32_t, uint32_t, DB_LOG_RECSPEC *, ...);
+	int  (*log_read_record) (DB_ENV *, DB **, void *, void *, DB_LOG_RECSPEC *, uint32_t, void **);
+	int  (*log_set_config) (DB_ENV *, uint32_t, int);
+	int  (*log_stat) (DB_ENV *, DB_LOG_STAT **, uint32_t);
+	int  (*log_stat_print) (DB_ENV *, uint32_t);
 	int  (*log_verify) (DB_ENV *, const DB_LOG_VERIFY_CONFIG *);
-	int  (*lsn_reset) (DB_ENV *, const char *, u_int32_t);
-	int  (*memp_fcreate) (DB_ENV *, DB_MPOOLFILE **, u_int32_t);
+	int  (*lsn_reset) (DB_ENV *, const char *, uint32_t);
+	int  (*memp_fcreate) (DB_ENV *, DB_MPOOLFILE **, uint32_t);
 	int  (*memp_register) (DB_ENV *, int, int (*(DB_ENV *, db_pgno_t,
 		void *, DBT *), int (*)(DB_ENV *, db_pgno_t, void *, DBT *)));
-	int  (*memp_stat) (DB_ENV *, DB_MPOOL_STAT **, DB_MPOOL_FSTAT ***, u_int32_t);
-	int  (*memp_stat_print) (DB_ENV *, u_int32_t);
+	int  (*memp_stat) (DB_ENV *, DB_MPOOL_STAT **, DB_MPOOL_FSTAT ***, uint32_t);
+	int  (*memp_stat_print) (DB_ENV *, uint32_t);
 	int  (*memp_sync) (DB_ENV *, DB_LSN *);
 	int  (*memp_trickle) (DB_ENV *, int, int *);
-	int  (*mutex_alloc) (DB_ENV *, u_int32_t, db_mutex_t *);
+	int  (*mutex_alloc) (DB_ENV *, uint32_t, db_mutex_t *);
 	int  (*mutex_free) (DB_ENV *, db_mutex_t);
-	int  (*mutex_get_align) (DB_ENV *, u_int32_t *);
-	int  (*mutex_get_increment) (DB_ENV *, u_int32_t *);
-	int  (*mutex_get_init) (DB_ENV *, u_int32_t *);
-	int  (*mutex_get_max) (DB_ENV *, u_int32_t *);
-	int  (*mutex_get_tas_spins) (DB_ENV *, u_int32_t *);
+	int  (*mutex_get_align) (DB_ENV *, uint32_t *);
+	int  (*mutex_get_increment) (DB_ENV *, uint32_t *);
+	int  (*mutex_get_init) (DB_ENV *, uint32_t *);
+	int  (*mutex_get_max) (DB_ENV *, uint32_t *);
+	int  (*mutex_get_tas_spins) (DB_ENV *, uint32_t *);
 	int  (*mutex_lock) (DB_ENV *, db_mutex_t);
-	int  (*mutex_set_align) (DB_ENV *, u_int32_t);
-	int  (*mutex_set_increment) (DB_ENV *, u_int32_t);
-	int  (*mutex_set_init) (DB_ENV *, u_int32_t);
-	int  (*mutex_set_max) (DB_ENV *, u_int32_t);
-	int  (*mutex_set_tas_spins) (DB_ENV *, u_int32_t);
-	int  (*mutex_stat) (DB_ENV *, DB_MUTEX_STAT **, u_int32_t);
-	int  (*mutex_stat_print) (DB_ENV *, u_int32_t);
+	int  (*mutex_set_align) (DB_ENV *, uint32_t);
+	int  (*mutex_set_increment) (DB_ENV *, uint32_t);
+	int  (*mutex_set_init) (DB_ENV *, uint32_t);
+	int  (*mutex_set_max) (DB_ENV *, uint32_t);
+	int  (*mutex_set_tas_spins) (DB_ENV *, uint32_t);
+	int  (*mutex_stat) (DB_ENV *, DB_MUTEX_STAT **, uint32_t);
+	int  (*mutex_stat_print) (DB_ENV *, uint32_t);
 	int  (*mutex_unlock) (DB_ENV *, db_mutex_t);
-	int  (*open) (DB_ENV *, const char *, u_int32_t, int);
-	int  (*remove) (DB_ENV *, const char *, u_int32_t);
-	int  (*rep_elect) (DB_ENV *, u_int32_t, u_int32_t, u_int32_t);
+	int  (*open) (DB_ENV *, const char *, uint32_t, int);
+	int  (*remove) (DB_ENV *, const char *, uint32_t);
+	int  (*rep_elect) (DB_ENV *, uint32_t, uint32_t, uint32_t);
 	int  (*rep_flush) (DB_ENV *);
-	int  (*rep_get_clockskew) (DB_ENV *, u_int32_t *, u_int32_t *);
-	int  (*rep_get_config) (DB_ENV *, u_int32_t, int *);
-	int  (*rep_get_limit) (DB_ENV *, u_int32_t *, u_int32_t *);
-	int  (*rep_get_nsites) (DB_ENV *, u_int32_t *);
-	int  (*rep_get_priority) (DB_ENV *, u_int32_t *);
-	int  (*rep_get_request) (DB_ENV *, u_int32_t *, u_int32_t *);
-	int  (*rep_get_timeout) (DB_ENV *, int, u_int32_t *);
+	int  (*rep_get_clockskew) (DB_ENV *, uint32_t *, uint32_t *);
+	int  (*rep_get_config) (DB_ENV *, uint32_t, int *);
+	int  (*rep_get_limit) (DB_ENV *, uint32_t *, uint32_t *);
+	int  (*rep_get_nsites) (DB_ENV *, uint32_t *);
+	int  (*rep_get_priority) (DB_ENV *, uint32_t *);
+	int  (*rep_get_request) (DB_ENV *, uint32_t *, uint32_t *);
+	int  (*rep_get_timeout) (DB_ENV *, int, uint32_t *);
 	int  (*rep_process_message)
 		(DB_ENV *, DBT *, DBT *, int, DB_LSN *);
-	int  (*rep_set_clockskew) (DB_ENV *, u_int32_t, u_int32_t);
-	int  (*rep_set_config) (DB_ENV *, u_int32_t, int);
-	int  (*rep_set_limit) (DB_ENV *, u_int32_t, u_int32_t);
-	int  (*rep_set_nsites) (DB_ENV *, u_int32_t);
-	int  (*rep_set_priority) (DB_ENV *, u_int32_t);
-	int  (*rep_set_request) (DB_ENV *, u_int32_t, u_int32_t);
+	int  (*rep_set_clockskew) (DB_ENV *, uint32_t, uint32_t);
+	int  (*rep_set_config) (DB_ENV *, uint32_t, int);
+	int  (*rep_set_limit) (DB_ENV *, uint32_t, uint32_t);
+	int  (*rep_set_nsites) (DB_ENV *, uint32_t);
+	int  (*rep_set_priority) (DB_ENV *, uint32_t);
+	int  (*rep_set_request) (DB_ENV *, uint32_t, uint32_t);
 	int  (*rep_set_timeout) (DB_ENV *, int, db_timeout_t);
 	int  (*rep_set_transport) (DB_ENV *, int, int (*(DB_ENV *,
-		const DBT *, const DBT *, const DB_LSN *, int, u_int32_t)));
-	int  (*rep_start) (DB_ENV *, DBT *, u_int32_t);
-	int  (*rep_stat) (DB_ENV *, DB_REP_STAT **, u_int32_t);
-	int  (*rep_stat_print) (DB_ENV *, u_int32_t);
-	int  (*rep_sync) (DB_ENV *, u_int32_t);
-	int  (*repmgr_channel) (DB_ENV *, int, DB_CHANNEL **, u_int32_t);
+		const DBT *, const DBT *, const DB_LSN *, int, uint32_t)));
+	int  (*rep_start) (DB_ENV *, DBT *, uint32_t);
+	int  (*rep_stat) (DB_ENV *, DB_REP_STAT **, uint32_t);
+	int  (*rep_stat_print) (DB_ENV *, uint32_t);
+	int  (*rep_sync) (DB_ENV *, uint32_t);
+	int  (*repmgr_channel) (DB_ENV *, int, DB_CHANNEL **, uint32_t);
 	int  (*repmgr_get_ack_policy) (DB_ENV *, int *);
 	int  (*repmgr_local_site) (DB_ENV *, DB_SITE **);
-	int  (*repmgr_msg_dispatch) (DB_ENV *, void (*)(DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t), u_int32_t);
+	int  (*repmgr_msg_dispatch) (DB_ENV *, void (*)(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t), uint32_t);
 	int  (*repmgr_set_ack_policy) (DB_ENV *, int);
 	int  (*repmgr_site)
-		(DB_ENV *, const char *, u_int, DB_SITE**, u_int32_t);
+		(DB_ENV *, const char *, u_int, DB_SITE**, uint32_t);
 	int  (*repmgr_site_by_eid) (DB_ENV *, int, DB_SITE**);
 	int  (*repmgr_site_list) (DB_ENV *, u_int *, DB_REPMGR_SITE **);
-	int  (*repmgr_start) (DB_ENV *, int, u_int32_t);
-	int  (*repmgr_stat) (DB_ENV *, DB_REPMGR_STAT **, u_int32_t);
-	int  (*repmgr_stat_print) (DB_ENV *, u_int32_t);
+	int  (*repmgr_start) (DB_ENV *, int, uint32_t);
+	int  (*repmgr_stat) (DB_ENV *, DB_REPMGR_STAT **, uint32_t);
+	int  (*repmgr_stat_print) (DB_ENV *, uint32_t);
 	int  (*set_alloc) (DB_ENV *, void *(*)(size_t,
 		void *(*)(void *, size_t), void (*)(void *)));
 	int  (*set_app_dispatch)
 		(DB_ENV *, int (*)(DB_ENV *, DBT *, DB_LSN *, db_recops));
-	int  (*set_cache_max) (DB_ENV *, u_int32_t, u_int32_t);
-	int  (*set_cachesize) (DB_ENV *, u_int32_t, u_int32_t, int);
+	int  (*set_cache_max) (DB_ENV *, uint32_t, uint32_t);
+	int  (*set_cachesize) (DB_ENV *, uint32_t, uint32_t, int);
 	int  (*set_create_dir) (DB_ENV *, const char *);
 	int  (*set_data_dir) (DB_ENV *, const char *);
-	int  (*set_data_len) (DB_ENV *, u_int32_t);
-	int  (*set_backup_callbacks) (DB_ENV *, int (*)(DB_ENV *, const char *, const char *, void **), int (*)(DB_ENV *, u_int32_t, u_int32_t, u_int32_t, u_int8_t *, void *), int (*)(DB_ENV *, const char *, void *));
-	int  (*set_backup_config) (DB_ENV *, DB_BACKUP_CONFIG, u_int32_t);
-	int  (*set_encrypt) (DB_ENV *, const char *, u_int32_t);
+	int  (*set_data_len) (DB_ENV *, uint32_t);
+	int  (*set_backup_callbacks) (DB_ENV *, int (*)(DB_ENV *, const char *, const char *, void **), int (*)(DB_ENV *, uint32_t, uint32_t, uint32_t, u_int8_t *, void *), int (*)(DB_ENV *, const char *, void *));
+	int  (*set_backup_config) (DB_ENV *, DB_BACKUP_CONFIG, uint32_t);
+	int  (*set_encrypt) (DB_ENV *, const char *, uint32_t);
 	void (*set_errcall) (DB_ENV *, void (*)(const DB_ENV *, const char *, const char *));
 	void (*set_errfile) (DB_ENV *, FILE *);
 	void (*set_errpfx) (DB_ENV *, const char *);
 	int  (*set_event_notify)
-		(DB_ENV *, void (*)(DB_ENV *, u_int32_t, void *));
+		(DB_ENV *, void (*)(DB_ENV *, uint32_t, void *));
 	int  (*set_feedback) (DB_ENV *, void (*)(DB_ENV *, int, int));
-	int  (*set_flags) (DB_ENV *, u_int32_t, int);
+	int  (*set_flags) (DB_ENV *, uint32_t, int);
 	int  (*set_intermediate_dir_mode) (DB_ENV *, const char *);
-	int  (*set_isalive) (DB_ENV *, int (*)(DB_ENV *, pid_t, db_threadid_t, u_int32_t));
-	int  (*set_lg_bsize) (DB_ENV *, u_int32_t);
+	int  (*set_isalive) (DB_ENV *, int (*)(DB_ENV *, pid_t, db_threadid_t, uint32_t));
+	int  (*set_lg_bsize) (DB_ENV *, uint32_t);
 	int  (*set_lg_dir) (DB_ENV *, const char *);
 	int  (*set_lg_filemode) (DB_ENV *, int);
-	int  (*set_lg_max) (DB_ENV *, u_int32_t);
-	int  (*set_lg_regionmax) (DB_ENV *, u_int32_t);
+	int  (*set_lg_max) (DB_ENV *, uint32_t);
+	int  (*set_lg_regionmax) (DB_ENV *, uint32_t);
 	int  (*set_lk_conflicts) (DB_ENV *, u_int8_t *, int);
-	int  (*set_lk_detect) (DB_ENV *, u_int32_t);
-	int  (*set_lk_max_lockers) (DB_ENV *, u_int32_t);
-	int  (*set_lk_max_locks) (DB_ENV *, u_int32_t);
-	int  (*set_lk_max_objects) (DB_ENV *, u_int32_t);
-	int  (*set_lk_partitions) (DB_ENV *, u_int32_t);
-	int  (*set_lk_priority) (DB_ENV *, u_int32_t, u_int32_t);
-	int  (*set_lk_tablesize) (DB_ENV *, u_int32_t);
-	int  (*set_memory_init) (DB_ENV *, DB_MEM_CONFIG, u_int32_t);
-	int  (*set_memory_max) (DB_ENV *, u_int32_t, u_int32_t);
+	int  (*set_lk_detect) (DB_ENV *, uint32_t);
+	int  (*set_lk_max_lockers) (DB_ENV *, uint32_t);
+	int  (*set_lk_max_locks) (DB_ENV *, uint32_t);
+	int  (*set_lk_max_objects) (DB_ENV *, uint32_t);
+	int  (*set_lk_partitions) (DB_ENV *, uint32_t);
+	int  (*set_lk_priority) (DB_ENV *, uint32_t, uint32_t);
+	int  (*set_lk_tablesize) (DB_ENV *, uint32_t);
+	int  (*set_memory_init) (DB_ENV *, DB_MEM_CONFIG, uint32_t);
+	int  (*set_memory_max) (DB_ENV *, uint32_t, uint32_t);
 	int  (*set_metadata_dir) (DB_ENV *, const char *);
 	int  (*set_mp_max_openfd) (DB_ENV *, int);
 	int  (*set_mp_max_write) (DB_ENV *, int, db_timeout_t);
 	int  (*set_mp_mmapsize) (DB_ENV *, size_t);
-	int  (*set_mp_mtxcount) (DB_ENV *, u_int32_t);
-	int  (*set_mp_pagesize) (DB_ENV *, u_int32_t);
-	int  (*set_mp_tablesize) (DB_ENV *, u_int32_t);
+	int  (*set_mp_mtxcount) (DB_ENV *, uint32_t);
+	int  (*set_mp_pagesize) (DB_ENV *, uint32_t);
+	int  (*set_mp_tablesize) (DB_ENV *, uint32_t);
 	void (*set_msgcall)
 		(DB_ENV *, void (*)(const DB_ENV *, const char *));
 	void (*set_msgfile) (DB_ENV *, FILE *);
 	int  (*set_paniccall) (DB_ENV *, void (*)(DB_ENV *, int));
 	int  (*set_shm_key) (DB_ENV *, long);
-	int  (*set_thread_count) (DB_ENV *, u_int32_t);
+	int  (*set_thread_count) (DB_ENV *, uint32_t);
 	int  (*set_thread_id)
 		(DB_ENV *, void (*)(DB_ENV *, pid_t *, db_threadid_t *));
 	int  (*set_thread_id_string) (DB_ENV *, char *(*)(DB_ENV *, pid_t, db_threadid_t, char *));
-	int  (*set_timeout) (DB_ENV *, db_timeout_t, u_int32_t);
+	int  (*set_timeout) (DB_ENV *, db_timeout_t, uint32_t);
 	int  (*set_tmp_dir) (DB_ENV *, const char *);
-	int  (*set_tx_max) (DB_ENV *, u_int32_t);
+	int  (*set_tx_max) (DB_ENV *, uint32_t);
 	int  (*set_tx_timestamp) (DB_ENV *, time_t *);
-	int  (*set_verbose) (DB_ENV *, u_int32_t, int);
-	int  (*txn_applied) (DB_ENV *, DB_TXN_TOKEN *, db_timeout_t, u_int32_t);
-	int  (*stat_print) (DB_ENV *, u_int32_t);
-	int  (*txn_begin) (DB_ENV *, DB_TXN *, DB_TXN **, u_int32_t);
-	int  (*txn_checkpoint) (DB_ENV *, u_int32_t, u_int32_t, u_int32_t);
-	int  (*txn_recover) (DB_ENV *, DB_PREPLIST *, long, long *, u_int32_t);
-	int  (*txn_stat) (DB_ENV *, DB_TXN_STAT **, u_int32_t);
-	int  (*txn_stat_print) (DB_ENV *, u_int32_t);
+	int  (*set_verbose) (DB_ENV *, uint32_t, int);
+	int  (*txn_applied) (DB_ENV *, DB_TXN_TOKEN *, db_timeout_t, uint32_t);
+	int  (*stat_print) (DB_ENV *, uint32_t);
+	int  (*txn_begin) (DB_ENV *, DB_TXN *, DB_TXN **, uint32_t);
+	int  (*txn_checkpoint) (DB_ENV *, uint32_t, uint32_t, uint32_t);
+	int  (*txn_recover) (DB_ENV *, DB_PREPLIST *, long, long *, uint32_t);
+	int  (*txn_stat) (DB_ENV *, DB_TXN_STAT **, uint32_t);
+	int  (*txn_stat_print) (DB_ENV *, uint32_t);
 	/* DB_ENV PUBLIC HANDLE LIST END */
 
 	/* DB_ENV PRIVATE HANDLE LIST BEGIN */
@@ -2713,7 +2713,7 @@ struct __db_distab {
  */
 struct __db_logvrfy_config {
 	int continue_after_fail, verbose;
-	u_int32_t cachesize;
+	uint32_t cachesize;
 	const char *temp_envhome;
 	const char *dbfile, *dbname;
 	DB_LSN start_lsn, end_lsn;
@@ -2726,9 +2726,9 @@ struct __db_channel {
 	db_timeout_t timeout;
 
 	/* DB_CHANNEL PUBLIC HANDLE LIST BEGIN */
-	int (*close) (DB_CHANNEL *, u_int32_t);
-	int (*send_msg) (DB_CHANNEL *, DBT *, u_int32_t, u_int32_t);
-	int (*send_request) (DB_CHANNEL *, DBT *, u_int32_t, DBT *, db_timeout_t, u_int32_t);
+	int (*close) (DB_CHANNEL *, uint32_t);
+	int (*send_msg) (DB_CHANNEL *, DBT *, uint32_t, uint32_t);
+	int (*send_request) (DB_CHANNEL *, DBT *, uint32_t, DBT *, db_timeout_t, uint32_t);
 	int  (*set_timeout) (DB_CHANNEL *, db_timeout_t);
 	/* DB_CHANNEL PUBLIC HANDLE LIST END */
 };
@@ -2738,13 +2738,13 @@ struct __db_site {
 	int eid;
 	const char *host;
 	u_int port;
-	u_int32_t flags;
+	uint32_t flags;
 
 	/* DB_SITE PUBLIC HANDLE LIST BEGIN */
 	int (*get_address) (DB_SITE *, const char **, u_int *);
-	int (*get_config) (DB_SITE *, u_int32_t, u_int32_t *);
+	int (*get_config) (DB_SITE *, uint32_t, uint32_t *);
 	int (*get_eid) (DB_SITE *, int *);
-	int (*set_config) (DB_SITE *, u_int32_t, u_int32_t);
+	int (*set_config) (DB_SITE *, uint32_t, uint32_t);
 	int (*remove) (DB_SITE *);
 	int (*close) (DB_SITE *);
 	/* DB_SITE PUBLIC HANDLE LIST END */
@@ -3084,8 +3084,8 @@ extern "C" {
 #endif
 
 int db_copy (DB_ENV *, const char *, const char *, const char *);
-int db_get_multiple (DB *, DB_TXN *, DBT *, DBT *, int *, u_int32_t, u_int32_t);
-int db_create (DB **, DB_ENV *, u_int32_t);
+int db_get_multiple (DB *, DB_TXN *, DBT *, DBT *, int *, uint32_t, uint32_t);
+int db_create (DB **, DB_ENV *, uint32_t);
 char *db_strerror (int);
 int db_env_set_func_assert (void (*)(const char *, const char *, int));
 int db_env_set_func_close (int (*)(int));
@@ -3095,7 +3095,7 @@ int db_env_set_func_exists (int (*)(const char *, int *));
 int db_env_set_func_free (void (*)(void *));
 int db_env_set_func_fsync (int (*)(int));
 int db_env_set_func_ftruncate (int (*)(int, off_t));
-int db_env_set_func_ioinfo (int (*)(const char *, int, u_int32_t *, u_int32_t *, u_int32_t *));
+int db_env_set_func_ioinfo (int (*)(const char *, int, uint32_t *, uint32_t *, uint32_t *));
 int db_env_set_func_malloc (void *(*)(size_t));
 int db_env_set_func_file_map (int (*)(DB_ENV *, char *, size_t, int, void **), int (*)(DB_ENV *, void *));
 int db_env_set_func_region_map (int (*)(DB_ENV *, char *, size_t, int *, void **), int (*)(DB_ENV *, void *));
@@ -3109,14 +3109,14 @@ int db_env_set_func_seek (int (*)(int, off_t, int));
 int db_env_set_func_unlink (int (*)(const char *));
 int db_env_set_func_write (ssize_t (*)(int, const void *, size_t));
 int db_env_set_func_yield (int (*)(u_long, u_long));
-int db_env_create (DB_ENV **, u_int32_t);
+int db_env_create (DB_ENV **, uint32_t);
 char *db_version (int *, int *, int *);
 char *db_full_version (int *, int *, int *, int *, int *);
 int log_compare (const DB_LSN *, const DB_LSN *);
 #if defined(DB_WIN32)
 int db_env_set_win_security (SECURITY_ATTRIBUTES *sa);
 #endif
-int db_sequence_create (DB_SEQUENCE **, DB *, u_int32_t);
+int db_sequence_create (DB_SEQUENCE **, DB *, uint32_t);
 #if DB_DBM_HSEARCH != 0
 int	 __db_ndbm_clearerr (DBM *);
 void	 __db_ndbm_close (DBM *);

@@ -79,7 +79,7 @@ int __db_compress_int (u_int8_t *, u_int64_t);
  * dies on SIGSEGV, or ASan aborts).
  */
 static int
-decode_truncated(const u_int8_t *bytes, u_int32_t csize)
+decode_truncated(const u_int8_t *bytes, uint32_t csize)
 {
 	DBT prevKey, prevData, compressed, destKey, destData;
 	u_int8_t kbuf[64], dbuf[64], pk[8], pd[8];
@@ -137,7 +137,7 @@ decode_truncated(const u_int8_t *bytes, u_int32_t csize)
  * cleanly, non-zero if it died on a signal (the over-read) or returned the
  * wrong code. */
 static int
-run_case(const char *name, const u_int8_t *bytes, u_int32_t csize)
+run_case(const char *name, const u_int8_t *bytes, uint32_t csize)
 {
 	pid_t pid;
 	int status, rc;
@@ -266,7 +266,7 @@ main(int argc, char *argv[])
 {
 	u_int8_t caseA[1];	/* unused payload; csize 0 */
 	u_int8_t caseB[1], caseC[32], caseD[32];
-	u_int32_t n;
+	uint32_t n;
 	int nfail;
 
 	(void)argc; (void)argv;

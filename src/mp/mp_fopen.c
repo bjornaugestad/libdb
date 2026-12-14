@@ -15,22 +15,22 @@
 #include "dbinc/hash.h"
 
 static int __memp_mpf_alloc __P((DB_MPOOL *,
-    DB_MPOOLFILE *, const char *, u_int32_t, u_int32_t, MPOOLFILE **));
+    DB_MPOOLFILE *, const char *, uint32_t, uint32_t, MPOOLFILE **));
 static int __memp_mpf_find __P((ENV *,
-    DB_MPOOLFILE *, DB_MPOOL_HASH *, const char *, u_int32_t, MPOOLFILE **));
+    DB_MPOOLFILE *, DB_MPOOL_HASH *, const char *, uint32_t, MPOOLFILE **));
 
 /*
  * __memp_fopen_pp --
  *	DB_MPOOLFILE->open pre/post processing.
  *
  * PUBLIC: int __memp_fopen_pp
- * PUBLIC:     (DB_MPOOLFILE *, const char *, u_int32_t, int, size_t);
+ * PUBLIC:     (DB_MPOOLFILE *, const char *, uint32_t, int, size_t);
  */
 int
 __memp_fopen_pp(dbmfp, path, flags, mode, pagesize)
 	DB_MPOOLFILE *dbmfp;
 	const char *path;
-	u_int32_t flags;
+	uint32_t flags;
 	int mode;
 	size_t pagesize;
 {
@@ -90,13 +90,13 @@ __memp_fopen_pp(dbmfp, path, flags, mode, pagesize)
  * there is an extra open count to keep the in memory db around.
  */
 #define MFP_OPEN_CNT(mfp)	((mfp)->mpf_cnt - ((mfp)->neutral_cnt +	\
-				   (u_int32_t)(mfp)->no_backing_file))
+				   (uint32_t)(mfp)->no_backing_file))
 /*
  * __memp_fopen --
  *	DB_MPOOLFILE->open.
  *
  * PUBLIC: int __memp_fopen __P((DB_MPOOLFILE *, MPOOLFILE *,
- * PUBLIC:     const char *, const char **, u_int32_t, int, size_t));
+ * PUBLIC:     const char *, const char **, uint32_t, int, size_t));
  */
 int
 __memp_fopen(dbmfp, mfp, path, dirp, flags, mode, pgsize)
@@ -104,7 +104,7 @@ __memp_fopen(dbmfp, mfp, path, dirp, flags, mode, pgsize)
 	MPOOLFILE *mfp;
 	const char *path;
 	const char **dirp;
-	u_int32_t flags;
+	uint32_t flags;
 	int mode;
 	size_t pgsize;
 {
@@ -117,7 +117,7 @@ __memp_fopen(dbmfp, mfp, path, dirp, flags, mode, pgsize)
 	MPOOLFILE *alloc_mfp;
 	size_t maxmap;
 	db_pgno_t last_pgno;
-	u_int32_t bucket, mbytes, bytes, oflags, pagesize;
+	uint32_t bucket, mbytes, bytes, oflags, pagesize;
 	int refinc, ret, isdir;
 	char *rpath;
 
@@ -136,9 +136,9 @@ __memp_fopen(dbmfp, mfp, path, dirp, flags, mode, pgsize)
 
 	/*
 	 * We're keeping the page size as a size_t in the public API, but
-	 * it's a u_int32_t everywhere internally.
+	 * it's a uint32_t everywhere internally.
 	 */
-	pagesize = (u_int32_t)pgsize;
+	pagesize = (uint32_t)pgsize;
 
 	/*
 	 * We're called internally with a specified mfp, in which case the
@@ -221,7 +221,7 @@ __memp_fopen(dbmfp, mfp, path, dirp, flags, mode, pgsize)
 				refinc = 1;
 
 				if (LF_ISSET(DB_MULTIVERSION)) {
-					if (MFP_OPEN_CNT(mfp) > (u_int32_t)
+					if (MFP_OPEN_CNT(mfp) > (uint32_t)
 					    (LF_ISSET(DB_RDONLY) ? 0 : 1) &&
 					    atomic_read(
 					    &mfp->multiversion) == 0) {
@@ -359,7 +359,7 @@ mvcc_err:				__db_errx(env, DB_STR("3041",
 			    DB_APP_DATA, path, dirp, &rpath);
 		if (ret == 0)
 			ret = __os_open(env, rpath,
-			     (u_int32_t)pagesize, oflags, mode, &dbmfp->fhp);
+			     (uint32_t)pagesize, oflags, mode, &dbmfp->fhp);
 		if (mfp != NULL)
 			MPOOL_SYSTEM_UNLOCK(env);
 		if (ret != 0)
@@ -409,7 +409,7 @@ mvcc_err:				__db_errx(env, DB_STR("3041",
 		}
 		if (bytes % pagesize != 0) {
 			if (LF_ISSET(DB_ODDFILESIZE))
-				bytes -= (u_int32_t)(bytes % pagesize);
+				bytes -= (uint32_t)(bytes % pagesize);
 			else {
 				__db_errx(env, DB_STR_A("3044",
 		    "%s: file size not a multiple of the pagesize", "%s"),
@@ -676,7 +676,7 @@ __memp_mpf_find(env, dbmfp, hp, path, flags, mfpp)
 	DB_MPOOLFILE *dbmfp;
 	DB_MPOOL_HASH *hp;
 	const char *path;
-	u_int32_t flags;
+	uint32_t flags;
 	MPOOLFILE **mfpp;
 {
 	DB_MPOOL *dbmp;
@@ -772,8 +772,8 @@ __memp_mpf_alloc(dbmp, dbmfp, path, pagesize, flags, retmfp)
 	DB_MPOOL *dbmp;
 	DB_MPOOLFILE *dbmfp;
 	const char *path;
-	u_int32_t pagesize;
-	u_int32_t flags;
+	uint32_t pagesize;
+	uint32_t flags;
 	MPOOLFILE **retmfp;
 {
 	ENV *env;
@@ -880,12 +880,12 @@ err:	return (ret);
  * memp_fclose_pp --
  *	DB_MPOOLFILE->close pre/post processing.
  *
- * PUBLIC: int __memp_fclose_pp (DB_MPOOLFILE *, u_int32_t);
+ * PUBLIC: int __memp_fclose_pp (DB_MPOOLFILE *, uint32_t);
  */
 int
 __memp_fclose_pp(dbmfp, flags)
 	DB_MPOOLFILE *dbmfp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -909,18 +909,18 @@ __memp_fclose_pp(dbmfp, flags)
  * __memp_fclose --
  *	DB_MPOOLFILE->close.
  *
- * PUBLIC: int __memp_fclose (DB_MPOOLFILE *, u_int32_t);
+ * PUBLIC: int __memp_fclose (DB_MPOOLFILE *, uint32_t);
  */
 int
 __memp_fclose(dbmfp, flags)
 	DB_MPOOLFILE *dbmfp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_MPOOL *dbmp;
 	ENV *env;
 	MPOOLFILE *mfp;
 	char *rpath;
-	u_int32_t ref;
+	uint32_t ref;
 	int deleted, ret, t_ret;
 
 	env = dbmfp->env;

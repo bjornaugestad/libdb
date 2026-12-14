@@ -21,13 +21,13 @@ static int __db_vrfy_pageinfo_create (ENV *, VRFY_PAGEINFO **);
  *	Allocate and initialize a VRFY_DBINFO structure.
  *
  * PUBLIC: int __db_vrfy_dbinfo_create
- * PUBLIC:     (ENV *, DB_THREAD_INFO *, u_int32_t, VRFY_DBINFO **);
+ * PUBLIC:     (ENV *, DB_THREAD_INFO *, uint32_t, VRFY_DBINFO **);
  */
 int
 __db_vrfy_dbinfo_create(env, ip, pgsize, vdpp)
 	ENV *env;
 	DB_THREAD_INFO *ip;
-	u_int32_t pgsize;
+	uint32_t pgsize;
 	VRFY_DBINFO **vdpp;
 {
 	DB *cdbp, *pgdbp, *pgset;
@@ -277,13 +277,13 @@ __db_vrfy_putpageinfo(env, vdp, pip)
  *	as well as for keeping track of which pages the verifier has seen.)
  *
  * PUBLIC: int __db_vrfy_pgset __P((ENV *,
- * PUBLIC:     DB_THREAD_INFO *, u_int32_t, DB **));
+ * PUBLIC:     DB_THREAD_INFO *, uint32_t, DB **));
  */
 int
 __db_vrfy_pgset(env, ip, pgsize, dbpp)
 	ENV *env;
 	DB_THREAD_INFO *ip;
-	u_int32_t pgsize;
+	uint32_t pgsize;
 	DB **dbpp;
 {
 	DB *dbp;
@@ -690,20 +690,20 @@ __db_salvage_destroy(vdp)
  *	in this search, as well as the page we're returning.
  *
  * PUBLIC: int __db_salvage_getnext
- * PUBLIC:     (VRFY_DBINFO *, DBC **, db_pgno_t *, u_int32_t *, int);
+ * PUBLIC:     (VRFY_DBINFO *, DBC **, db_pgno_t *, uint32_t *, int);
  */
 int
 __db_salvage_getnext(vdp, dbcp, pgnop, pgtypep, skip_overflow)
 	VRFY_DBINFO *vdp;
 	DBC **dbcp;
 	db_pgno_t *pgnop;
-	u_int32_t *pgtypep;
+	uint32_t *pgtypep;
 	int skip_overflow;
 {
 	DB *dbp;
 	DBT key, data;
 	int ret;
-	u_int32_t pgtype;
+	uint32_t pgtype;
 
 	dbp = vdp->salvage_pages;
 
@@ -715,7 +715,7 @@ __db_salvage_getnext(vdp, dbcp, pgnop, pgtypep, skip_overflow)
 		return (ret);
 
 	while ((ret = __dbc_get(*dbcp, &key, &data, DB_NEXT)) == 0) {
-		DB_ASSERT(dbp->env, data.size == sizeof(u_int32_t));
+		DB_ASSERT(dbp->env, data.size == sizeof(uint32_t));
 		memcpy(&pgtype, data.data, sizeof(pgtype));
 
 		if (skip_overflow && pgtype == SALVAGE_OVERFLOW)
@@ -725,10 +725,10 @@ __db_salvage_getnext(vdp, dbcp, pgnop, pgtypep, skip_overflow)
 			return (ret);
 		if (pgtype != SALVAGE_IGNORE) {
 			DB_ASSERT(dbp->env, key.size == sizeof(db_pgno_t));
-			DB_ASSERT(dbp->env, data.size == sizeof(u_int32_t));
+			DB_ASSERT(dbp->env, data.size == sizeof(uint32_t));
 
 			*pgnop = *(db_pgno_t *)key.data;
-			*pgtypep = *(u_int32_t *)data.data;
+			*pgtypep = *(uint32_t *)data.data;
 			break;
 		}
 	}
@@ -754,7 +754,7 @@ __db_salvage_isdone(vdp, pgno)
 	DB *dbp;
 	DBT key, data;
 	int ret;
-	u_int32_t currtype;
+	uint32_t currtype;
 
 	dbp = vdp->salvage_pages;
 
@@ -763,7 +763,7 @@ __db_salvage_isdone(vdp, pgno)
 
 	currtype = SALVAGE_INVALID;
 	data.data = &currtype;
-	data.ulen = sizeof(u_int32_t);
+	data.ulen = sizeof(uint32_t);
 	data.flags = DB_DBT_USERMEM;
 
 	key.data = &pgno;
@@ -807,7 +807,7 @@ __db_salvage_markdone(vdp, pgno)
 	DB *dbp;
 	DBT key, data;
 	int pgtype, ret;
-	u_int32_t currtype;
+	uint32_t currtype;
 
 	pgtype = SALVAGE_IGNORE;
 	dbp = vdp->salvage_pages;
@@ -817,7 +817,7 @@ __db_salvage_markdone(vdp, pgno)
 
 	currtype = SALVAGE_INVALID;
 	data.data = &currtype;
-	data.ulen = sizeof(u_int32_t);
+	data.ulen = sizeof(uint32_t);
 	data.flags = DB_DBT_USERMEM;
 
 	key.data = &pgno;
@@ -839,7 +839,7 @@ __db_salvage_markdone(vdp, pgno)
 	if ((ret = __db_salvage_isdone(vdp, pgno)) != 0)
 		return (ret == DB_KEYEXIST ? DB_VERIFY_BAD : ret);
 
-	data.size = sizeof(u_int32_t);
+	data.size = sizeof(uint32_t);
 	data.data = &pgtype;
 
 	return (__db_put(dbp, vdp->thread_info, vdp->txn, &key, &data, 0));
@@ -851,13 +851,13 @@ __db_salvage_markdone(vdp, pgno)
  *	must be dealt with later.
  *
  * PUBLIC: int __db_salvage_markneeded
- * PUBLIC:     (VRFY_DBINFO *, db_pgno_t, u_int32_t);
+ * PUBLIC:     (VRFY_DBINFO *, db_pgno_t, uint32_t);
  */
 int
 __db_salvage_markneeded(vdp, pgno, pgtype)
 	VRFY_DBINFO *vdp;
 	db_pgno_t pgno;
-	u_int32_t pgtype;
+	uint32_t pgtype;
 {
 	DB *dbp;
 	DBT key, data;
@@ -872,7 +872,7 @@ __db_salvage_markneeded(vdp, pgno, pgtype)
 	key.size = sizeof(db_pgno_t);
 
 	data.data = &pgtype;
-	data.size = sizeof(u_int32_t);
+	data.size = sizeof(uint32_t);
 
 	/*
 	 * Put an entry for this page, with pgno as key and type as data,

@@ -167,9 +167,9 @@
 static DB_ENV *env;
 static DB *db;
 static int hotkeys;		/* size of the contiguous hot key set */
-static u_int32_t iso_level = DB_TXN_SERIALIZABLE;
+static uint32_t iso_level = DB_TXN_SERIALIZABLE;
 static const char *iso_level_name = "serializable";
-static u_int32_t pagesize = SSI_PAGESIZE;
+static uint32_t pagesize = SSI_PAGESIZE;
 static int valsz = SSI_PAD;	/* value padding, bytes */
 static int spread_override;	/* 0 = auto (hotkeys / threads) */
 static int read_off;		/* SSI_READ_OFF: 0 = genuine ring */
@@ -182,7 +182,7 @@ static int use_zipf;
 static int emit_csv;
 static double *zipf_cdf;	/* [hotkeys], built once when use_zipf */
 static double recs_per_leaf;	/* measured after seeding */
-static u_int32_t leaf_pg, ndata;
+static uint32_t leaf_pg, ndata;
 static atomic_int stop;
 static atomic_int go;
 static atomic_int panicked;	/* set on DB_RUNRECOVERY: stop, don't spin */
@@ -262,7 +262,7 @@ one_txn(targ_t *t)
 	memset(&data, 0, sizeof(data));
 	/* Read the ring neighbour's write key. */
 	slot_key(kbuf, sizeof(kbuf), rkey);
-	key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+	key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 	data.flags = DB_DBT_MALLOC;
 	ret = db->get(db, txn, &key, &data, 0);
 	if (ret == 0 && data.data != NULL) {
@@ -277,8 +277,8 @@ one_txn(targ_t *t)
 	slot_key(kbuf, sizeof(kbuf), wkey);
 	make_value(vbuf, (size_t)valsz + 1, val + 1);
 	memset(&data, 0, sizeof(data));
-	key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-	data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+	key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+	data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 	ret = db->put(db, txn, &key, &data, 0);
 	if (ret == DB_LOCK_DEADLOCK || IS_SSI_ABORT(ret))
 		goto conflict;
@@ -410,7 +410,7 @@ rmw_txn(targ_t *t)
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
 		slot_key(kbuf, sizeof(kbuf), draw_read_key(t));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 		data.flags = DB_DBT_MALLOC;
 		ret = db->get(db, txn, &key, &data, 0);
 		if (ret == 0 && data.data != NULL) {
@@ -424,8 +424,8 @@ rmw_txn(targ_t *t)
 	memset(&data, 0, sizeof(data));
 	slot_key(kbuf, sizeof(kbuf), wkey);
 	make_value(vbuf, (size_t)valsz + 1, sum + 1);
-	key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-	data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+	key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+	data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 	ret = db->put(db, txn, &key, &data, 0);
 	if (ret == DB_LOCK_DEADLOCK || IS_SSI_ABORT(ret))
 		goto conflict;
@@ -525,7 +525,7 @@ read_key(DB_TXN *txn, int i)
 	memset(&key, 0, sizeof(key));
 	memset(&data, 0, sizeof(data));
 	slot_key(kbuf, sizeof(kbuf), i);
-	key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+	key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 	data.flags = DB_DBT_MALLOC;
 	ret = db->get(db, txn, &key, &data, 0);
 	if (ret == 0 && data.data != NULL) {
@@ -546,8 +546,8 @@ write_key(DB_TXN *txn, int i, int newval)
 	memset(&data, 0, sizeof(data));
 	slot_key(kbuf, sizeof(kbuf), i);
 	make_value(vbuf, (size_t)valsz + 1, newval);
-	key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-	data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+	key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+	data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 	return (db->put(db, txn, &key, &data, 0));
 }
 
@@ -650,7 +650,7 @@ parse_knobs(void)
 	const char *s;
 
 	if ((s = getenv("SSI_PAGESIZE")) != NULL) {
-		pagesize = (u_int32_t)atoi(s);
+		pagesize = (uint32_t)atoi(s);
 		if (pagesize < 512 || pagesize > 65536 ||
 		    (pagesize & (pagesize - 1)) != 0) {
 			fprintf(stderr, "SSI_PAGESIZE must be a power of two "

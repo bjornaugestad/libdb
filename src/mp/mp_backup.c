@@ -16,7 +16,7 @@
 
 #ifndef HAVE_ATOMICFILEREAD
 static int __memp_check_backup __P((ENV *,
-    MPOOLFILE *, void *, u_int32_t *, u_int32_t));
+    MPOOLFILE *, void *, uint32_t *, uint32_t));
 #endif
 
 /*
@@ -24,7 +24,7 @@ static int __memp_check_backup __P((ENV *,
  *	Setup to backup a database file.
  *
  * PUBLIC: int __memp_backup_open __P((ENV *, DB_MPOOLFILE *,
- * PUBLIC:     const char *, const char *, u_int32_t, DB_FH **, void**));
+ * PUBLIC:     const char *, const char *, uint32_t, DB_FH **, void**));
  */
 int
 __memp_backup_open(env, mpf, dbfile, target, flags, fpp, handlep)
@@ -32,7 +32,7 @@ __memp_backup_open(env, mpf, dbfile, target, flags, fpp, handlep)
 	DB_MPOOLFILE *mpf;
 	const char *dbfile;
 	const char *target;
-	u_int32_t flags;
+	uint32_t flags;
 	DB_FH **fpp;
 	void **handlep;
 {
@@ -40,7 +40,7 @@ __memp_backup_open(env, mpf, dbfile, target, flags, fpp, handlep)
 #ifndef HAVE_ATOMICFILEREAD
 	MPOOLFILE *mfp;
 #endif
-	u_int32_t oflags;
+	uint32_t oflags;
 	size_t len;
 	int ret;
 	char *path;
@@ -113,7 +113,7 @@ err:	if (path != NULL)
  * mpool write activity.
  *
  * PUBLIC: int __memp_backup_mpf __P((ENV *, DB_MPOOLFILE *, DB_THREAD_INFO *,
- * PUBLIC:     db_pgno_t, db_pgno_t, DB_FH *, void *,  u_int32_t));
+ * PUBLIC:     db_pgno_t, db_pgno_t, DB_FH *, void *,  uint32_t));
  */
 int
 __memp_backup_mpf(env, mpf, ip, first_pgno, last_pgno, fp, handle, flags)
@@ -123,14 +123,14 @@ __memp_backup_mpf(env, mpf, ip, first_pgno, last_pgno, fp, handle, flags)
 	db_pgno_t first_pgno, last_pgno;
 	DB_FH *fp;
 	void *handle;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_BACKUP *backup;
 	MPOOLFILE *mfp;
 	db_pgno_t high_pgno, pgno;
 	off_t t_off;
-	u_int32_t read_count, write_size;
-	u_int32_t gigs, off;
+	uint32_t read_count, write_size;
+	uint32_t gigs, off;
 	size_t len, nr, nw;
 	u_int8_t *buf;
 	int ret;
@@ -147,12 +147,12 @@ __memp_backup_mpf(env, mpf, ip, first_pgno, last_pgno, fp, handle, flags)
 		len = MEGABYTE;
 	if ((ret = __os_malloc(env, len, &buf)) != 0)
 		return (ret);
-	write_size = (u_int32_t)(len / mfp->pagesize);
+	write_size = (uint32_t)(len / mfp->pagesize);
 
 	if (first_pgno > 0) {
 		t_off = (off_t)first_pgno * mfp->pagesize;
-		gigs = (u_int32_t)(t_off / GIGABYTE);
-		off = (u_int32_t)(t_off - (off_t)gigs * GIGABYTE);
+		gigs = (uint32_t)(t_off / GIGABYTE);
+		off = (uint32_t)(t_off - (off_t)gigs * GIGABYTE);
 	}
 
 	for (pgno = first_pgno; pgno <= last_pgno; pgno = high_pgno + 1) {
@@ -180,7 +180,7 @@ __memp_backup_mpf(env, mpf, ip, first_pgno, last_pgno, fp, handle, flags)
 #endif
 
 		if ((ret = __os_io(env, DB_IO_READ, mpf->fhp, pgno,
-		    mfp->pagesize, 0, (u_int32_t)len, buf, &nr)) != 0)
+		    mfp->pagesize, 0, (uint32_t)len, buf, &nr)) != 0)
 			break;
 
 		if (nr == 0)
@@ -188,12 +188,12 @@ __memp_backup_mpf(env, mpf, ip, first_pgno, last_pgno, fp, handle, flags)
 
 		if (backup != NULL && backup->write != NULL) {
 			if ((ret = backup->write(
-			     env->dbenv, gigs, off, (u_int32_t)nr, 
+			     env->dbenv, gigs, off, (uint32_t)nr, 
 			     buf, handle)) != 0)
 				break;
 		} else {
 			if ((ret = __os_io(env, DB_IO_WRITE, fp, pgno,
-			    mfp->pagesize, 0, (u_int32_t)nr, buf, &nw)) != 0)
+			    mfp->pagesize, 0, (uint32_t)nr, buf, &nw)) != 0)
 				break;
 			if (nr != nw) {
 				ret = EIO;
@@ -201,7 +201,7 @@ __memp_backup_mpf(env, mpf, ip, first_pgno, last_pgno, fp, handle, flags)
 			}
 		}
 
-		off += (u_int32_t)nr;
+		off += (uint32_t)nr;
 		if (off >= GIGABYTE) {
 			gigs++;
 			off -= GIGABYTE;
@@ -285,8 +285,8 @@ __memp_check_backup(env, mfp, arg, countp, flags)
 	ENV *env;
 	MPOOLFILE *mfp;
 	void *arg;
-	u_int32_t *countp;
-	u_int32_t flags;
+	uint32_t *countp;
+	uint32_t flags;
 {
 	DB_ENV *dbenv;
 	char buf[DB_THREADID_STRLEN];

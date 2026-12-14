@@ -130,7 +130,7 @@
 #include "iso_knobs.h"
 
 /* ------------------------------------------------------------------ knobs */
-static u_int32_t iso_level = DB_TXN_SERIALIZABLE;
+static uint32_t iso_level = DB_TXN_SERIALIZABLE;
 static int	cyc_seeds = 4;
 static int	cyc_threads = 8;
 static int	cyc_secs = 2;
@@ -231,7 +231,7 @@ cyc_read(DB_TXN *txn, int key, uint64_t *stamp)
 	memset(&k, 0, sizeof(k));
 	memset(&d, 0, sizeof(d));
 	k.data = kb;
-	k.size = (u_int32_t)strlen(kb);
+	k.size = (uint32_t)strlen(kb);
 	d.data = rbuf;
 	d.ulen = sizeof(rbuf);
 	d.flags = DB_DBT_USERMEM;
@@ -274,9 +274,9 @@ cyc_write(DB_TXN *txn, int key, uint64_t stamp)
 	memset(&k, 0, sizeof(k));
 	memset(&d, 0, sizeof(d));
 	k.data = kb;
-	k.size = (u_int32_t)strlen(kb);
+	k.size = (uint32_t)strlen(kb);
 	d.data = buf;
-	d.size = (u_int32_t)vlen;
+	d.size = (uint32_t)vlen;
 	return (db->put(db, txn, &k, &d, 0));
 }
 
@@ -797,7 +797,7 @@ cyc_rmtree(const char *dir)
 }
 
 static void
-cyc_env_open(u_int32_t create)
+cyc_env_open(uint32_t create)
 {
 	int rc;
 
@@ -822,7 +822,7 @@ cyc_env_open(u_int32_t create)
 	if ((rc = db_create(&db, env, 0)) != 0)
 		iso_die("db_create", rc);
 	if (cyc_pagesize != 0 &&
-	    (rc = db->set_pagesize(db, (u_int32_t)cyc_pagesize)) != 0)
+	    (rc = db->set_pagesize(db, (uint32_t)cyc_pagesize)) != 0)
 		iso_die("set_pagesize", rc);
 	if ((rc = db->open(db, NULL, "cycle.db", NULL, cyc_am,
 	    create | DB_MULTIVERSION | DB_AUTO_COMMIT | DB_THREAD, 0600)) != 0)

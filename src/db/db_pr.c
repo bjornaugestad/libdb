@@ -18,17 +18,17 @@
 #include "dbinc/qam.h"
 #include "dbinc/db_verify.h"
 
-static int	 __db_bmeta (ENV *, DB *, BTMETA *, u_int32_t);
-static int	 __db_heapmeta (ENV *, DB *, HEAPMETA *, u_int32_t);
-static int	 __db_heapint (DB *, HEAPPG *, u_int32_t);
-static int	 __db_hmeta (ENV *, DB *, HMETA *, u_int32_t);
-static void	 __db_meta (ENV *, DB *, DBMETA *, FN const *, u_int32_t);
+static int	 __db_bmeta (ENV *, DB *, BTMETA *, uint32_t);
+static int	 __db_heapmeta (ENV *, DB *, HEAPMETA *, uint32_t);
+static int	 __db_heapint (DB *, HEAPPG *, uint32_t);
+static int	 __db_hmeta (ENV *, DB *, HMETA *, uint32_t);
+static void	 __db_meta (ENV *, DB *, DBMETA *, FN const *, uint32_t);
 static void	 __db_proff (ENV *, DB_MSGBUF *, void *);
-static int	 __db_qmeta (ENV *, DB *, QMETA *, u_int32_t);
+static int	 __db_qmeta (ENV *, DB *, QMETA *, uint32_t);
 #ifdef HAVE_STATISTICS
-static void	 __db_prdb (DB *, u_int32_t);
+static void	 __db_prdb (DB *, uint32_t);
 static int	 __db_prtree __P((DB *, DB_TXN *,
-		    u_int32_t, db_pgno_t, db_pgno_t));
+		    uint32_t, db_pgno_t, db_pgno_t));
 #endif
 
 /*
@@ -62,7 +62,7 @@ __db_dumptree(dbp, txn, op, name, first, last)
 {
 	ENV *env;
 	FILE *fp, *orig_fp;
-	u_int32_t flags;
+	uint32_t flags;
 	int ret;
 
 	env = dbp->env;
@@ -156,7 +156,7 @@ __db_get_flags_fn()
 static void
 __db_prdb(dbp, flags)
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	BTREE *bt;
 	DB_MSGBUF mb;
@@ -242,7 +242,7 @@ static int
 __db_prtree(dbp, txn, flags, first, last)
 	DB *dbp;
 	DB_TXN *txn;
-	u_int32_t flags;
+	uint32_t flags;
 	db_pgno_t first, last;
 {
 	DB_MPOOLFILE *mpf;
@@ -306,23 +306,23 @@ __db_prnpage(dbp, txn, pgno)
  * __db_prpage
  *	-- Print out a page.
  *
- * PUBLIC: int __db_prpage (DB *, PAGE *, u_int32_t);
+ * PUBLIC: int __db_prpage (DB *, PAGE *, uint32_t);
  */
 int
 __db_prpage(dbp, h, flags)
 	DB *dbp;
 	PAGE *h;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_MSGBUF mb;
-	u_int32_t pagesize;
+	uint32_t pagesize;
 	/*
 	 * !!!
 	 * Find out the page size.  We don't want to do it the "right" way,
 	 * by reading the value from the meta-data page, that's going to be
 	 * slow.  Reach down into the mpool region.
 	 */
-	pagesize = (u_int32_t)dbp->mpf->mfp->pagesize;
+	pagesize = (uint32_t)dbp->mpf->mfp->pagesize;
 	DB_MSGBUF_INIT(&mb);
 	return (__db_prpage_int(dbp->env,
 	    &mb, dbp, "", h, pagesize, NULL, flags));
@@ -416,7 +416,7 @@ __db_meta(env, dbp, dbmeta, fn, flags)
 	ENV *env;
 	DBMETA *dbmeta;
 	FN const *fn;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_MPOOLFILE *mpf;
 	DB_MSGBUF mb;
@@ -496,7 +496,7 @@ __db_bmeta(env, dbp, h, flags)
 	ENV *env;
 	DB *dbp;
 	BTMETA *h;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	static const FN fn[] = {
 		{ BTM_DUP,	"duplicates" },
@@ -530,7 +530,7 @@ __db_hmeta(env, dbp, h, flags)
 	ENV *env;
 	DB *dbp;
 	HMETA *h;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	static const FN fn[] = {
 		{ DB_HASH_DUP,		"duplicates" },
@@ -573,7 +573,7 @@ __db_qmeta(env, dbp, h, flags)
 	ENV *env;
 	DB *dbp;
 	QMETA *h;
-	u_int32_t flags;
+	uint32_t flags;
 {
 
 	__db_meta(env, dbp, (DBMETA *)h, NULL, flags);
@@ -597,7 +597,7 @@ __db_heapmeta(env, dbp, h, flags)
 	ENV *env;
 	DB *dbp;
 	HEAPMETA *h;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	__db_meta(env, dbp, (DBMETA *)h, NULL, flags);
 
@@ -618,12 +618,12 @@ static int
 __db_heapint(dbp, h, flags)
 	DB *dbp;
 	HEAPPG *h;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_MSGBUF mb;
 	ENV *env;
 	int count, printed;
-	u_int32_t i, max;
+	uint32_t i, max;
 	u_int8_t avail;
 
 	env = dbp->env;
@@ -669,7 +669,7 @@ __db_heapint(dbp, h, flags)
  *	-- Print out a page.
  *
  * PUBLIC: int __db_prpage_int __P((ENV *, DB_MSGBUF *,
- * PUBLIC:      DB *, char *, PAGE *, u_int32_t, u_int8_t *, u_int32_t));
+ * PUBLIC:      DB *, char *, PAGE *, uint32_t, u_int8_t *, uint32_t));
  */
 int
 __db_prpage_int(env, mbp, dbp, lead, h, pagesize, data, flags)
@@ -678,9 +678,9 @@ __db_prpage_int(env, mbp, dbp, lead, h, pagesize, data, flags)
 	DB *dbp;
 	char *lead;
 	PAGE *h;
-	u_int32_t pagesize;
+	uint32_t pagesize;
 	u_int8_t *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	BINTERNAL *bi;
 	BKEYDATA *bk;
@@ -692,7 +692,7 @@ __db_prpage_int(env, mbp, dbp, lead, h, pagesize, data, flags)
 	db_indx_t dlen, len, i, *inp, max;
 	db_pgno_t pgno;
 	db_recno_t recno;
-	u_int32_t qlen;
+	uint32_t qlen;
 	u_int8_t *ep, *hk, *p;
 	int deleted, ret;
 	const char *s;
@@ -991,17 +991,17 @@ type_err:		DB_MSGBUF_FLUSH(env, mbp);
  * __db_prbytes --
  *	Print out a data element.
  *
- * PUBLIC: void __db_prbytes (ENV *, DB_MSGBUF *, u_int8_t *, u_int32_t);
+ * PUBLIC: void __db_prbytes (ENV *, DB_MSGBUF *, u_int8_t *, uint32_t);
  */
 void
 __db_prbytes(env, mbp, bytes, len)
 	ENV *env;
 	DB_MSGBUF *mbp;
 	u_int8_t *bytes;
-	u_int32_t len;
+	uint32_t len;
 {
 	u_int8_t *p;
-	u_int32_t i, not_printable;
+	uint32_t i, not_printable;
 	int msg_truncated;
 
 	__db_msgadd(env, mbp, "len: %3lu", (u_long)len);
@@ -1080,13 +1080,13 @@ __db_proff(env, mbp, vp)
  *	Print out flags values.
  *
  * PUBLIC: void __db_prflags __P((ENV *, DB_MSGBUF *,
- * PUBLIC:     u_int32_t, const FN *, const char *, const char *));
+ * PUBLIC:     uint32_t, const FN *, const char *, const char *));
  */
 void
 __db_prflags(env, mbp, flags, fn, prefix, suffix)
 	ENV *env;
 	DB_MSGBUF *mbp;
-	u_int32_t flags;
+	uint32_t flags;
 	FN const *fn;
 	const char *prefix, *suffix;
 {
@@ -1149,11 +1149,11 @@ __db_name_to_val(strtable, s)
 /*
  * __db_pagetype_to_string --
  *	Return the name of the specified page type.
- * PUBLIC: const char *__db_pagetype_to_string (u_int32_t);
+ * PUBLIC: const char *__db_pagetype_to_string (uint32_t);
  */
 const char *
 __db_pagetype_to_string(type)
-	u_int32_t type;
+	uint32_t type;
 {
 	char *s;
 
@@ -1346,7 +1346,7 @@ retry: while ((ret =
 		}
 	}
 	if (ret == DB_BUFFER_SMALL) {
-		data.size = (u_int32_t)DB_ALIGN(data.size, 1024);
+		data.size = (uint32_t)DB_ALIGN(data.size, 1024);
 		if ((ret = __os_realloc(env, data.size, &data.data)) != 0)
 			goto err;
 		data.ulen = data.size;
@@ -1496,12 +1496,12 @@ __db_prheader(dbp, subname, pflag, keyflag, handle, callback, vdp, meta_pgno)
 	DBTYPE dbtype;
 	ENV *env;
 	VRFY_PAGEINFO *pip;
-	u_int32_t flags, tmp_u_int32;
+	uint32_t flags, tmp_u_int32;
 	size_t buflen;
 	char *buf;
 	int using_vdp, ret, t_ret, tmp_int;
 #ifdef HAVE_HEAP
-	u_int32_t tmp2_u_int32;
+	uint32_t tmp2_u_int32;
 #endif
 
 	ret = 0;
@@ -1859,7 +1859,7 @@ __db_prheader(dbp, subname, pflag, keyflag, handle, callback, vdp, meta_pgno)
 	if (dbp != NULL && DB_IS_PARTITIONED(dbp) &&
 	    F_ISSET((DB_PARTITION *)dbp->p_internal, PART_RANGE)) {
 		DBT *keys;
-		u_int32_t i;
+		uint32_t i;
 
 		if ((ret = __partition_get_keys(dbp, &tmp_u_int32, &keys)) != 0)
 			goto err;

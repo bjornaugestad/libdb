@@ -120,7 +120,7 @@ setdbt(DBT *d, void *p, size_t n)
 {
 	memset(d, 0, sizeof(*d));
 	d->data = p;
-	d->size = (u_int32_t)n;
+	d->size = (uint32_t)n;
 }
 
 static void
@@ -166,7 +166,7 @@ walk_check(DB *d, DB_TXN *t, const char *label,
 	char fkeys[64][64], rkeys[64][64];
 	char newkey[64];
 	int bad, haskey, i, nf, nr, ret;
-	u_int32_t fkl[64], rkl[64], newkeylen;
+	uint32_t fkl[64], rkl[64], newkeylen;
 
 	bad = nf = nr = haskey = 0;
 	newkeylen = 0;
@@ -232,7 +232,7 @@ walk_check(DB *d, DB_TXN *t, const char *label,
 		bad = bad ? bad : 2;	/* wrong record count / dropped rec */
 	/* The reverse walk must be the forward walk reversed. */
 	for (i = 0; !bad && i < nf && i < 64; i++) {
-		u_int32_t n = fkl[i] < 63 ? fkl[i] : 63;
+		uint32_t n = fkl[i] < 63 ? fkl[i] : 63;
 		if (fkl[i] != rkl[nf - 1 - i] ||
 		    memcmp(fkeys[i], rkeys[nf - 1 - i], n) != 0)
 			bad = 4;	/* fwd/rev disagree */
@@ -292,7 +292,7 @@ count_check(DB *d, DB_TXN *t, const char *newkeybytes, size_t nkl, int want)
  * nfill:   filler pairs to force a full-leaf split on the rewrite.
  */
 static void
-run(const char *base, int id, u_int32_t dflags, int ndup, int delall,
+run(const char *base, int id, uint32_t dflags, int ndup, int delall,
     int pin, int txn_env, size_t keylen, int nfill)
 {
 	DB_BTREE_STAT *st;
@@ -521,7 +521,7 @@ main(int argc, char **argv)
 {
 	const char *base;
 	int id, pin, txn;
-	u_int32_t df;
+	uint32_t df;
 
 	base = argc > 1 ? argv[1] : ".";
 	printf("%s\n", db_version(NULL, NULL, NULL));

@@ -24,7 +24,7 @@ extern int	csv_env_close(void);
 extern int	csv_env_open(const char *, int);
 extern int	csv_secondary_close(void);
 extern int	csv_secondary_open(void);
-extern int	entry_print(void *, size_t, u_int32_t);
+extern int	entry_print(void *, size_t, uint32_t);
 extern int	field_cmp_double(void *, void *, OPERATOR);
 extern int	field_cmp_re(void *, void *, OPERATOR);
 extern int	field_cmp_string(void *, void *, OPERATOR);

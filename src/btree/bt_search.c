@@ -124,16 +124,16 @@ __bam_opt_enabled()
  * they are diagnostics, not shared state, and adding a shared counter to the
  * read path would reintroduce the cacheline this RFC removes.
  */
-u_int32_t __bam_opt_tries;
-u_int32_t __bam_opt_pages;
-u_int32_t __bam_opt_invalid;
-u_int32_t __bam_opt_bailouts;
+uint32_t __bam_opt_tries;
+uint32_t __bam_opt_pages;
+uint32_t __bam_opt_invalid;
+uint32_t __bam_opt_bailouts;
 /*
  * Why the optimistic descent gave up, for diagnosing a disarmed fast path.
  * Index: 0 fget_opt returned RETRY, 1 __bam_opt_child rejected the page,
  * 2 validation failed, 3 level bound.
  */
-u_int32_t __bam_opt_why[4];
+uint32_t __bam_opt_why[4];
 
 /*
  * __bam_opt_child --
@@ -173,7 +173,7 @@ __bam_opt_child(dbc, key, h, childp)
 	DB *dbp;
 	DBT pg_dbt;
 	db_indx_t base, indx, lim, nent, off, *inp;
-	u_int32_t hoff, psize;
+	uint32_t hoff, psize;
 	int (*func) (DB *, const DBT *, const DBT *);
 	int cmp;
 
@@ -194,18 +194,18 @@ __bam_opt_child(dbc, key, h, childp)
 	nent = NUM_ENT(h);
 	hoff = HOFFSET(h);
 	if (nent == 0 || hoff > psize ||
-	    (u_int32_t)P_OVERHEAD(dbp) + nent * sizeof(db_indx_t) > hoff)
+	    (uint32_t)P_OVERHEAD(dbp) + nent * sizeof(db_indx_t) > hoff)
 		return (DB_MPOOL_RETRY);
 	inp = P_INP(dbp, h);
 
 #undef	OPT_BI
 #define	OPT_BI(i, bip) do {						\
 	off = inp[i];							\
-	if (off < hoff || (u_int32_t)off +				\
+	if (off < hoff || (uint32_t)off +				\
 	    SSZA(BINTERNAL, data) > psize)				\
 		return (DB_MPOOL_RETRY);				\
 	(bip) = (BINTERNAL *)((u_int8_t *)(h) + off);			\
-	if ((u_int32_t)off + BINTERNAL_SIZE((bip)->len) > psize)		\
+	if ((uint32_t)off + BINTERNAL_SIZE((bip)->len) > psize)		\
 		return (DB_MPOOL_RETRY);				\
 } while (0)
 
@@ -412,7 +412,7 @@ __bam_rsnap_refresh(dbc)
 	ENV *env;
 	PAGE *h;
 	db_pgno_t root_pgno;
-	u_int32_t psize;
+	uint32_t psize;
 	int ret, t_ret, wired;
 
 	dbp = dbc->dbp;
@@ -533,14 +533,14 @@ __bam_rsnap_child(dbc, key, childp, snap_lsnp)
  *	Fetch the root of a tree and see if we want to keep
  * it in the stack.
  *
- * PUBLIC: int __bam_get_root (DBC *, db_pgno_t, int, u_int32_t, int *);
+ * PUBLIC: int __bam_get_root (DBC *, db_pgno_t, int, uint32_t, int *);
  */
 int
 __bam_get_root(dbc, root_pgno, slevel, flags, stack)
 	DBC *dbc;
 	db_pgno_t root_pgno;
 	int slevel;
-	u_int32_t flags;
+	uint32_t flags;
 	int *stack;
 {
 	BTREE_CURSOR *cp;
@@ -549,7 +549,7 @@ __bam_get_root(dbc, root_pgno, slevel, flags, stack)
 	DB_MPOOLFILE *mpf;
 	PAGE *h;
 	db_lockmode_t lock_mode;
-	u_int32_t get_mode;
+	uint32_t get_mode;
 	int ret, t_ret;
 
 	COMPQUIET(h, NULL);
@@ -764,14 +764,14 @@ done:	BT_STK_ENTER(dbp->env, cp, h, 0, lock, lock_mode, ret);
  *	Search a btree for a key.
  *
  * PUBLIC: int __bam_search __P((DBC *, db_pgno_t,
- * PUBLIC:     const DBT *, u_int32_t, int, db_recno_t *, int *));
+ * PUBLIC:     const DBT *, uint32_t, int, db_recno_t *, int *));
  */
 int
 __bam_search(dbc, root_pgno, key, flags, slevel, recnop, exactp)
 	DBC *dbc;
 	db_pgno_t root_pgno;
 	const DBT *key;
-	u_int32_t flags;
+	uint32_t flags;
 	int slevel, *exactp;
 	db_recno_t *recnop;
 {
@@ -789,7 +789,7 @@ __bam_search(dbc, root_pgno, key, flags, slevel, recnop, exactp)
 	int adjust, cmp, deloffset, ret, set_stack, stack, t_ret;
 	int getlock, was_next;
 	int (*func) (DB *, const DBT *, const DBT *);
-	u_int32_t get_mode, wait;
+	uint32_t get_mode, wait;
 	u_int8_t level, saved_level;
 	int from_snap;
 	db_pgno_t snap_child;
@@ -1655,12 +1655,12 @@ err:	if (ret == 0)
  * __bam_stkrel --
  *	Release all pages currently held in the stack.
  *
- * PUBLIC: int __bam_stkrel (DBC *, u_int32_t);
+ * PUBLIC: int __bam_stkrel (DBC *, uint32_t);
  */
 int
 __bam_stkrel(dbc, flags)
 	DBC *dbc;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	BTREE_CURSOR *cp;
 	DB *dbp;

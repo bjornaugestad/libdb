@@ -29,15 +29,15 @@
 
 #define random(x) (rand() % x)
 
-int open_db(DB_ENV **, DB **, char *, char *, u_int32_t, int);
-int run_test(CuTest *, u_int32_t, int, int, int, int, int);
+int open_db(DB_ENV **, DB **, char *, char *, uint32_t, int);
+int run_test(CuTest *, uint32_t, int, int, int, int, int);
 int store_db(DB *, int, int, int, int);
 
 static const char *progname = "TestDbTuner";
 int total_cases, success_cases;
 
 int TestDbTuner(CuTest *ct) {
-	u_int32_t pgsize;
+	uint32_t pgsize;
 	int i, j;
 
 	total_cases = success_cases = 0;
@@ -77,7 +77,7 @@ int TestDbTuner(CuTest *ct) {
 /* 
  * run_test:
  *	CuTest *ct:
- *	u_int32_t pgsize: 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536
+ *	uint32_t pgsize: 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536
  *	int nrecs: number of unique key, {1000}
  *	int mkeys: max-length of key, {0: small; 16367: large for big key}
  *	int mdatas: max-length of data, {50: small; 16367: large for big data}
@@ -87,7 +87,7 @@ int TestDbTuner(CuTest *ct) {
 int
 run_test(ct, pgsize, mdatas, mkeys, mdups, nrecs, duptype)
 	CuTest *ct;
-	u_int32_t pgsize;
+	uint32_t pgsize;
 	int mdatas, mkeys, mdups, nrecs, duptype;
 {
 	DB *dbp;
@@ -166,7 +166,7 @@ store_db(dbp, nrecs, mkeys, mdatas, mdups)
 		dup_rec = random(mdups);
 		for (i = 0; i <= dup_rec; ++i) {
 			data.data = buf;
-			data.size = (u_int32_t)strlen(buf) + i + 1;
+			data.size = (uint32_t)strlen(buf) + i + 1;
 
 			if ((ret = dbp->put(dbp, NULL, &key, &data, 0)) != 0) {
 				dbp->err(dbp, ret, "DB->put"); 
@@ -183,7 +183,7 @@ open_db(dbenvp, dbpp, dbname, home, pgsize, duptype)
 	DB_ENV **dbenvp;
 	DB **dbpp;
 	char *dbname, *home;
-	u_int32_t pgsize;
+	uint32_t pgsize;
 	int duptype;
 {
 	DB *dbp;
@@ -204,8 +204,8 @@ open_db(dbenvp, dbpp, dbname, home, pgsize, duptype)
 	dbenv->set_errpfx(dbenv, progname);
 
 	if ((ret =
-	    dbenv->set_cachesize(dbenv, (u_int32_t)0,
-	     (u_int32_t)262144000 * 2, 1)) != 0) {
+	    dbenv->set_cachesize(dbenv, (uint32_t)0,
+	     (uint32_t)262144000 * 2, 1)) != 0) {
 		dbenv->err(dbenv, ret, "DB_ENV->set_cachesize");
 		return (EXIT_FAILURE);
 	}

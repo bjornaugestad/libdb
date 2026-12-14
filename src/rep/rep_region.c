@@ -472,8 +472,8 @@ __rep_egen_init(env, rep)
 		if ((ret = __os_open(env, p, 0,
 		    DB_OSO_RDONLY, DB_MODE_600, &fhp)) != 0)
 			goto err;
-		if ((ret = __os_read(env, fhp, &rep->egen, sizeof(u_int32_t),
-		    &cnt)) != 0 || cnt != sizeof(u_int32_t))
+		if ((ret = __os_read(env, fhp, &rep->egen, sizeof(uint32_t),
+		    &cnt)) != 0 || cnt != sizeof(uint32_t))
 			goto err1;
 		RPRINT(env, (env, DB_VERB_REP_MISC, "Read in egen %lu",
 		    (u_long)rep->egen));
@@ -487,7 +487,7 @@ err:	__os_free(env, p);
  * __rep_write_egen --
  *	Write out the egen into the env file.
  *
- * PUBLIC: int __rep_write_egen (ENV *, REP *, u_int32_t);
+ * PUBLIC: int __rep_write_egen (ENV *, REP *, uint32_t);
  *
  * Caller relies on us not dropping the REP_SYSTEM_LOCK.
  */
@@ -495,7 +495,7 @@ int
 __rep_write_egen(env, rep, egen)
 	ENV *env;
 	REP *rep;
-	u_int32_t egen;
+	uint32_t egen;
 {
 	DB_FH *fhp;
 	int ret;
@@ -515,7 +515,7 @@ __rep_write_egen(env, rep, egen)
 		return (ret);
 	if ((ret = __os_open(
 	    env, p, 0, DB_OSO_CREATE | DB_OSO_TRUNC, DB_MODE_600, &fhp)) == 0) {
-		if ((ret = __os_write(env, fhp, &egen, sizeof(u_int32_t),
+		if ((ret = __os_write(env, fhp, &egen, sizeof(uint32_t),
 		    &cnt)) != 0 || ((ret = __os_fsync(env, fhp)) != 0))
 			__db_err(env, ret, "%s", p);
 		(void)__os_closehandle(env, fhp);
@@ -559,7 +559,7 @@ __rep_gen_init(env, rep)
 		if ((ret = __os_open(env, p, 0,
 		    DB_OSO_RDONLY, DB_MODE_600, &fhp)) != 0)
 			goto err;
-		if ((ret = __os_read(env, fhp, &rep->gen, sizeof(u_int32_t),
+		if ((ret = __os_read(env, fhp, &rep->gen, sizeof(uint32_t),
 		    &cnt)) < 0 || cnt == 0)
 			goto err1;
 		RPRINT(env, (env, DB_VERB_REP_MISC, "Read in gen %lu",
@@ -574,13 +574,13 @@ err:	__os_free(env, p);
  * __rep_write_gen --
  *	Write out the gen into the env file.
  *
- * PUBLIC: int __rep_write_gen (ENV *, REP *, u_int32_t);
+ * PUBLIC: int __rep_write_gen (ENV *, REP *, uint32_t);
  */
 int
 __rep_write_gen(env, rep, gen)
 	ENV *env;
 	REP *rep;
-	u_int32_t gen;
+	uint32_t gen;
 {
 	DB_FH *fhp;
 	int ret;
@@ -600,7 +600,7 @@ __rep_write_gen(env, rep, gen)
 		return (ret);
 	if ((ret = __os_open(
 	    env, p, 0, DB_OSO_CREATE | DB_OSO_TRUNC, DB_MODE_600, &fhp)) == 0) {
-		if ((ret = __os_write(env, fhp, &gen, sizeof(u_int32_t),
+		if ((ret = __os_write(env, fhp, &gen, sizeof(uint32_t),
 		    &cnt)) != 0 || ((ret = __os_fsync(env, fhp)) != 0))
 			__db_err(env, ret, "%s", p);
 		(void)__os_closehandle(env, fhp);

@@ -98,7 +98,7 @@ clean_home(void)
 }
 
 static int
-open_env(DB_ENV **dbenvp, u_int32_t extra)
+open_env(DB_ENV **dbenvp, uint32_t extra)
 {
 	DB_ENV *dbenv;
 	int ret;
@@ -129,7 +129,7 @@ open_env(DB_ENV **dbenvp, u_int32_t extra)
  *	is the replay pass that drives the *_recover handlers.
  */
 static void
-recover(u_int32_t mode)
+recover(uint32_t mode)
 {
 	DB_ENV *dbenv;
 
@@ -154,7 +154,7 @@ scenario_ovref(int do_abort)
 	DB *db;
 	DB_TXN *txn;
 	DBT key, data;
-	u_int32_t count, i;
+	uint32_t count, i;
 	char kbuf[32];
 	char *big;
 	int ret;
@@ -185,7 +185,7 @@ scenario_ovref(int do_abort)
 		memset(&data, 0, sizeof(data));
 		(void)snprintf(kbuf, sizeof(kbuf), "big%03u", i);
 		key.data = kbuf;
-		key.size = (u_int32_t)strlen(kbuf) + 1;
+		key.size = (uint32_t)strlen(kbuf) + 1;
 		data.data = big;
 		data.size = 8192;
 		CHK(db->put(db, NULL, &key, &data, 0));
@@ -300,8 +300,8 @@ scenario_irep(void)
 	DB_TXN *txn;
 	DB_COMPACT c;
 	DBT key, data;
-	u_int32_t i;
-	const u_int32_t nrecs = 60000;	/* deep, multi-level tree */
+	uint32_t i;
+	const uint32_t nrecs = 60000;	/* deep, multi-level tree */
 	char kbuf[32], vbuf[48];
 	int ret;
 
@@ -322,8 +322,8 @@ scenario_irep(void)
 		memset(&data, 0, sizeof(data));
 		(void)snprintf(kbuf, sizeof(kbuf), "%010u", i);
 		(void)snprintf(vbuf, sizeof(vbuf), "v-%010u-pad", i);
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-		data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+		data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 		CHK(db->put(db, txn, &key, &data, 0));
 		if (i % 2000 == 1999 || i == nrecs - 1)
 			CHK(txn->commit(txn, 0));
@@ -343,7 +343,7 @@ scenario_irep(void)
 		if (i % 7 != 0) {
 			memset(&key, 0, sizeof(key));
 			(void)snprintf(kbuf, sizeof(kbuf), "%010u", i);
-			key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+			key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 			ret = db->del(db, txn, &key, 0);
 			if (ret != 0 && ret != DB_NOTFOUND)
 				CHK(ret);
@@ -395,7 +395,7 @@ scenario_rcuradj(void)
 	DBC *c1, *c2;
 	DBT key, data;
 	db_recno_t recno;
-	u_int32_t i;
+	uint32_t i;
 	char vbuf[32];
 	int ret;
 
@@ -418,7 +418,7 @@ scenario_rcuradj(void)
 		key.data = &recno; key.size = sizeof(recno); key.ulen = sizeof(recno);
 		key.flags = DB_DBT_USERMEM;
 		(void)snprintf(vbuf, sizeof(vbuf), "rec-%u", i);
-		data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+		data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 		CHK(db->put(db, NULL, &key, &data, DB_APPEND));
 	}
 

@@ -40,11 +40,11 @@ int gettimeofday(struct timeval *tv, struct timezone *tz)
 
 typedef enum { ACCOUNT, BRANCH, TELLER } FTYPE;
 
-DB_ENV	 *db_init (const char *, const char *, int, u_int32_t);
+DB_ENV	 *db_init (const char *, const char *, int, uint32_t);
 int	  hpopulate (DB *, int, int, int, int);
-int	  populate (DB *, u_int32_t, u_int32_t, int, const char *);
-u_int32_t random_id (FTYPE, int, int, int);
-u_int32_t random_int (u_int32_t, u_int32_t);
+int	  populate (DB *, uint32_t, uint32_t, int, const char *);
+uint32_t random_id (FTYPE, int, int, int);
+uint32_t random_int (uint32_t, uint32_t);
 int	  tp_populate (DB_ENV *, int, int, int, int, int);
 int	  tp_run (DB_ENV *, int, int, int, int, int);
 int	  tp_txn (DB_ENV *, DB *, DB *, DB *, DB *, int, int, int, int);
@@ -105,17 +105,17 @@ int	  usage (const char *);
 #define	BEGID		1000000
 
 typedef struct _defrec {
-	u_int32_t	id;
-	u_int32_t	balance;
-	u_int8_t	pad[RECLEN - sizeof(u_int32_t) - sizeof(u_int32_t)];
+	uint32_t	id;
+	uint32_t	balance;
+	u_int8_t	pad[RECLEN - sizeof(uint32_t) - sizeof(uint32_t)];
 } defrec;
 
 typedef struct _histrec {
-	u_int32_t	aid;
-	u_int32_t	bid;
-	u_int32_t	tid;
-	u_int32_t	amount;
-	u_int8_t	pad[RECLEN - 4 * sizeof(u_int32_t)];
+	uint32_t	aid;
+	uint32_t	bid;
+	uint32_t	tid;
+	uint32_t	amount;
+	u_int8_t	pad[RECLEN - 4 * sizeof(uint32_t)];
 } histrec;
 
 char *progname = "ex_tpcb";			/* Program name. */
@@ -256,10 +256,10 @@ DB_ENV *
 db_init(home, prefix, cachesize, flags)
 	const char *home, *prefix;
 	int cachesize;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_ENV *dbenv;
-	u_int32_t local_flags;
+	uint32_t local_flags;
 	int ret;
 
 	if ((ret = db_env_create(&dbenv, 0)) != 0) {
@@ -271,7 +271,7 @@ db_init(home, prefix, cachesize, flags)
 	dbenv->set_errpfx(dbenv, prefix);
 	(void)dbenv->set_lk_detect(dbenv, DB_LOCK_DEFAULT);
 	(void)dbenv->set_cachesize(dbenv, 0,
-	    cachesize == 0 ? 4 * 1024 * 1024 : (u_int32_t)cachesize, 0);
+	    cachesize == 0 ? 4 * 1024 * 1024 : (uint32_t)cachesize, 0);
 
 	if (flags & (DB_TXN_NOSYNC))
 		(void)dbenv->set_flags(dbenv, DB_TXN_NOSYNC, 1);
@@ -297,9 +297,9 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
 	int accounts, branches, history, tellers, verbose;
 {
 	DB *dbp;
-	u_int32_t balance, idnum, oflags;
-	u_int32_t end_anum, end_bnum, end_tnum;
-	u_int32_t start_anum, start_bnum, start_tnum;
+	uint32_t balance, idnum, oflags;
+	uint32_t end_anum, end_bnum, end_tnum;
+	uint32_t start_anum, start_bnum, start_tnum;
 	int ret;
 
 	idnum = BEGID;
@@ -310,7 +310,7 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
 		env->err(env, ret, "db_create");
 		return (1);
 	}
-	(void)dbp->set_h_nelem(dbp, (u_int32_t)accounts);
+	(void)dbp->set_h_nelem(dbp, (uint32_t)accounts);
 
 	if ((ret = dbp->open(dbp, NULL, "account", NULL,
 	    DB_HASH, oflags, 0644)) != 0) {
@@ -340,7 +340,7 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
 		return (1);
 	}
 	(void)dbp->set_h_ffactor(dbp, 1);
-	(void)dbp->set_h_nelem(dbp, (u_int32_t)branches);
+	(void)dbp->set_h_nelem(dbp, (uint32_t)branches);
 	(void)dbp->set_pagesize(dbp, 512);
 	if ((ret = dbp->open(dbp, NULL, "branch", NULL,
 	    DB_HASH, oflags, 0644)) != 0) {
@@ -368,7 +368,7 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
 		return (1);
 	}
 	(void)dbp->set_h_ffactor(dbp, 0);
-	(void)dbp->set_h_nelem(dbp, (u_int32_t)tellers);
+	(void)dbp->set_h_nelem(dbp, (uint32_t)tellers);
 	(void)dbp->set_pagesize(dbp, 512);
 	if ((ret = dbp->open(dbp, NULL, "teller", NULL,
 	    DB_HASH, oflags, 0644)) != 0) {
@@ -410,7 +410,7 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
 int
 populate(dbp, start_id, balance, nrecs, msg)
 	DB *dbp;
-	u_int32_t start_id, balance;
+	uint32_t start_id, balance;
 	int nrecs;
 	const char *msg;
 {
@@ -420,14 +420,14 @@ populate(dbp, start_id, balance, nrecs, msg)
 
 	kdbt.flags = 0;
 	kdbt.data = &drec.id;
-	kdbt.size = sizeof(u_int32_t);
+	kdbt.size = sizeof(uint32_t);
 	ddbt.flags = 0;
 	ddbt.data = &drec;
 	ddbt.size = sizeof(drec);
 	memset(&drec.pad[0], 1, sizeof(drec.pad));
 
 	for (i = 0; i < nrecs; i++) {
-		drec.id = start_id + (u_int32_t)i;
+		drec.id = start_id + (uint32_t)i;
 		drec.balance = balance;
 		if ((ret =
 		    (dbp->put)(dbp, NULL, &kdbt, &ddbt, DB_NOOVERWRITE)) != 0) {
@@ -470,29 +470,29 @@ hpopulate(dbp, history, accounts, branches, tellers)
 	return (0);
 }
 
-u_int32_t
+uint32_t
 random_int(lo, hi)
-	u_int32_t lo, hi;
+	uint32_t lo, hi;
 {
-	u_int32_t ret;
+	uint32_t ret;
 	int t;
 
 #ifndef RAND_MAX
 #define	RAND_MAX	0x7fffffff
 #endif
 	t = rand();
-	ret = (u_int32_t)(((double)t / ((double)(RAND_MAX) + 1)) *
+	ret = (uint32_t)(((double)t / ((double)(RAND_MAX) + 1)) *
 	    (hi - lo + 1));
 	ret += lo;
 	return (ret);
 }
 
-u_int32_t
+uint32_t
 random_id(type, accounts, branches, tellers)
 	FTYPE type;
 	int accounts, branches, tellers;
 {
-	u_int32_t min, max, num;
+	uint32_t min, max, num;
 
 	max = min = BEGID;
 	num = accounts;

@@ -59,7 +59,7 @@ my_isalive(dbenv, pid, tid, flags)
 	DB_ENV *dbenv;
 	pid_t pid;
 	db_threadid_t tid;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(dbenv, NULL);
 	COMPQUIET(tid, 0);
@@ -71,7 +71,7 @@ my_isalive(dbenv, pid, tid, flags)
 static int
 open_env(dbenvp, extra)
 	DB_ENV **dbenvp;
-	u_int32_t extra;
+	uint32_t extra;
 {
 	DB_ENV *dbenv;
 	int ret;

@@ -15,13 +15,13 @@
  *	Open a file descriptor (including page size and log size information).
  *
  * PUBLIC: int __os_open __P((ENV *,
- * PUBLIC:     const char *, u_int32_t, u_int32_t, int, DB_FH **));
+ * PUBLIC:     const char *, uint32_t, uint32_t, int, DB_FH **));
  */
 int
 __os_open(env, name, page_size, flags, mode, fhpp)
 	ENV *env;
 	const char *name;
-	u_int32_t page_size, flags;
+	uint32_t page_size, flags;
 	int mode;
 	DB_FH **fhpp;
 {

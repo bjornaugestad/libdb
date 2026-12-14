@@ -55,12 +55,12 @@
  *	ENV->txn_checkpoint pre/post processing.
  *
  * PUBLIC: int __txn_checkpoint_pp
- * PUBLIC:     (DB_ENV *, u_int32_t, u_int32_t, u_int32_t);
+ * PUBLIC:     (DB_ENV *, uint32_t, uint32_t, uint32_t);
  */
 int
 __txn_checkpoint_pp(dbenv, kbytes, minutes, flags)
 	DB_ENV *dbenv;
-	u_int32_t kbytes, minutes, flags;
+	uint32_t kbytes, minutes, flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -95,12 +95,12 @@ __txn_checkpoint_pp(dbenv, kbytes, minutes, flags)
  *	ENV->txn_checkpoint.
  *
  * PUBLIC: int __txn_checkpoint
- * PUBLIC:	(ENV *, u_int32_t, u_int32_t, u_int32_t);
+ * PUBLIC:	(ENV *, uint32_t, uint32_t, uint32_t);
  */
 int
 __txn_checkpoint(env, kbytes, minutes, flags)
 	ENV *env;
-	u_int32_t kbytes, minutes, flags;
+	uint32_t kbytes, minutes, flags;
 {
 	DB_LOG *dblp;
 	DB_LSN ckp_lsn, last_ckp, msg_lsn;
@@ -115,7 +115,7 @@ __txn_checkpoint(env, kbytes, minutes, flags)
 	REGENV *renv;
 	REGINFO *infop;
 	time_t last_ckp_time, now;
-	u_int32_t bytes, id, logflags, mbytes, op;
+	uint32_t bytes, id, logflags, mbytes, op;
 	int ret;
 
 	ret = 0;
@@ -197,7 +197,7 @@ __txn_checkpoint(env, kbytes, minutes, flags)
 		 * last checkpoint.
 		 */
 		if (kbytes != 0 &&
-		    mbytes * 1024 + bytes / 1024 >= (u_int32_t)kbytes)
+		    mbytes * 1024 + bytes / 1024 >= (uint32_t)kbytes)
 			goto do_ckp;
 
 		if (minutes != 0) {

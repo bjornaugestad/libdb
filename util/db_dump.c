@@ -17,7 +17,7 @@ static const char copyright[] =
     "Copyright (c) 1996, 2013 Oracle and/or its affiliates.  All rights reserved.\n";
 #endif
 
-int	 db_init (DB_ENV *, char *, int, u_int32_t, int *);
+int	 db_init (DB_ENV *, char *, int, uint32_t, int *);
 int	 dump_sub (DB_ENV *, DB *, char *, int, int);
 int	 main (int, char *[]);
 int	 show_subs (DB *);
@@ -36,7 +36,7 @@ main(argc, argv)
 	DB_ENV	*dbenv;
 	DB *dbp;
 	db_pgno_t first, last;
-	u_int32_t cache;
+	uint32_t cache;
 	int ch;
 	int exitval, keyflag, lflag, mflag, nflag, pflag, sflag, private;
 	int ret, Rflag, rflag, resize;
@@ -196,7 +196,7 @@ retry:	if ((ret = db_env_create(&dbenv, 0)) != 0) {
 	dbenv->set_errfile(dbenv, stderr);
 	dbenv->set_errpfx(dbenv, progname);
 	if (data_len != NULL)
-		(void)dbenv->set_data_len(dbenv, (u_int32_t)atol(data_len));
+		(void)dbenv->set_data_len(dbenv, (uint32_t)atol(data_len));
 
 	if (nflag) {
 		if ((ret = dbenv->set_flags(dbenv, DB_NOLOCKING, 1)) != 0) {
@@ -325,7 +325,7 @@ db_init(dbenv, home, is_salvage, cache, is_privatep)
 	DB_ENV *dbenv;
 	char *home;
 	int is_salvage;
-	u_int32_t cache;
+	uint32_t cache;
 	int *is_privatep;
 {
 	int ret;

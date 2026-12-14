@@ -87,7 +87,7 @@ rd(DB_TXN *txn, int key, int *out)
 	(void)snprintf(kb, sizeof(kb), "k%08d", key);
 	memset(&k, 0, sizeof(k));
 	memset(&d, 0, sizeof(d));
-	k.data = kb; k.size = (u_int32_t)strlen(kb);
+	k.data = kb; k.size = (uint32_t)strlen(kb);
 	d.data = &v; d.ulen = sizeof(v); d.flags = DB_DBT_USERMEM;
 	if ((rc = db->get(db, txn, &k, &d, 0)) != 0)
 		return (rc);
@@ -104,13 +104,13 @@ wr(DB_TXN *txn, int key, int val)
 	(void)snprintf(kb, sizeof(kb), "k%08d", key);
 	memset(&k, 0, sizeof(k));
 	memset(&d, 0, sizeof(d));
-	k.data = kb; k.size = (u_int32_t)strlen(kb);
+	k.data = kb; k.size = (uint32_t)strlen(kb);
 	d.data = &val; d.size = sizeof(val);
 	return (db->put(db, txn, &k, &d, 0));
 }
 
 static void
-open_env(u_int32_t create)
+open_env(uint32_t create)
 {
 	int rc;
 
@@ -126,7 +126,7 @@ open_env(u_int32_t create)
 	    DB_INIT_MPOOL | DB_INIT_TXN | DB_THREAD, 0600)) != 0)
 		die("env->open", rc);
 	if ((rc = db_create(&db, env, 0)) != 0) die("db_create", rc);
-	if (create && (rc = db->set_pagesize(db, (u_int32_t)smr_pagesize)) != 0)
+	if (create && (rc = db->set_pagesize(db, (uint32_t)smr_pagesize)) != 0)
 		die("set_pagesize", rc);
 	if ((rc = db->open(db, NULL, "skew.db", NULL, DB_BTREE,
 	    create | DB_MULTIVERSION | DB_AUTO_COMMIT | DB_THREAD, 0600)) != 0)

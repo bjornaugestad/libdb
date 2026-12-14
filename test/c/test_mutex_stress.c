@@ -170,7 +170,7 @@ main(int argc, char *argv[])
 
 	if ((ret = db_env_create(&dbenv, 0)) != 0 ||
 	    (spins > 0 && (ret = dbenv->mutex_set_tas_spins(dbenv,
-	    (u_int32_t)spins)) != 0) ||
+	    (uint32_t)spins)) != 0) ||
 	    (ret = dbenv->open(dbenv, argv[1],
 	    DB_CREATE | DB_INIT_MPOOL | DB_THREAD, 0644)) != 0 ||
 	    (ret = dbenv->mutex_alloc(dbenv, 0, &mtx)) != 0) {

@@ -33,7 +33,7 @@ ex_apprec_init_print(dbenv, dtabp)
 	DB_DISTAB *dtabp;
 {
 	int __db_add_recovery __P((DB_ENV *, DB_DISTAB *,
-	    int (*)(DB_ENV *, DBT *, DB_LSN *, db_recops), u_int32_t));
+	    int (*)(DB_ENV *, DBT *, DB_LSN *, db_recops), uint32_t));
 	int ret;
 
 	if ((ret = __db_add_recovery(dbenv, dtabp,

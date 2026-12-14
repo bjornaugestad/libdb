@@ -17,13 +17,13 @@
 #include "dbinc/txn.h"
 
 #ifdef HAVE_STATISTICS
-static int   __env_print_all (ENV *, u_int32_t);
-static int   __env_print_dbenv_all (ENV *, u_int32_t);
-static int   __env_print_env_all (ENV *, u_int32_t);
+static int   __env_print_all (ENV *, uint32_t);
+static int   __env_print_dbenv_all (ENV *, uint32_t);
+static int   __env_print_env_all (ENV *, uint32_t);
 static int   __env_print_fh (ENV *);
-static int   __env_print_stats (ENV *, u_int32_t);
+static int   __env_print_stats (ENV *, uint32_t);
 static int   __env_print_thread (ENV *);
-static int   __env_stat_print (ENV *, u_int32_t);
+static int   __env_stat_print (ENV *, uint32_t);
 static char *__env_thread_state_print (DB_THREAD_STATE);
 static const char *
 	     __reg_type (reg_type_t);
@@ -32,12 +32,12 @@ static const char *
  * __env_stat_print_pp --
  *	ENV->stat_print pre/post processor.
  *
- * PUBLIC: int __env_stat_print_pp (DB_ENV *, u_int32_t);
+ * PUBLIC: int __env_stat_print_pp (DB_ENV *, uint32_t);
  */
 int
 __env_stat_print_pp(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -65,7 +65,7 @@ __env_stat_print_pp(dbenv, flags)
 static int
 __env_stat_print(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	time_t now;
 	int ret;
@@ -152,7 +152,7 @@ __env_stat_print(env, flags)
 static int
 __env_print_stats(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	REGENV *renv;
 	REGINFO *infop;
@@ -201,7 +201,7 @@ __env_print_stats(env, flags)
 static int
 __env_print_all(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	int ret, t_ret;
 
@@ -222,7 +222,7 @@ __env_print_all(env, flags)
 static int
 __env_print_dbenv_all(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	static const FN db_env_fn[] = {
 		{ DB_ENV_AUTO_COMMIT,		"DB_ENV_AUTO_COMMIT" },
@@ -372,7 +372,7 @@ __env_print_dbenv_all(env, flags)
 static int
 __env_print_env_all(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	static const FN env_fn[] = {
 		{ ENV_CDB,			"ENV_CDB" },
@@ -417,7 +417,7 @@ __env_print_env_all(env, flags)
 	REGENV *renv;
 	REGINFO *infop;
 	REGION *rp;
-	u_int32_t i;
+	uint32_t i;
 	char time_buf[CTIME_BUFLEN];
 
 	infop = env->reginfo;
@@ -535,7 +535,7 @@ __env_print_thread(env)
 	REGENV *renv;
 	REGINFO *infop;
 	THREAD_INFO *thread;
-	u_int32_t i;
+	uint32_t i;
 	char buf[DB_THREADID_STRLEN];
 
 	dbenv = env->dbenv;
@@ -609,14 +609,14 @@ __env_print_fh(env)
  * __db_print_fh --
  *	Print out a file handle.
  *
- * PUBLIC: void __db_print_fh (ENV *, const char *, DB_FH *, u_int32_t);
+ * PUBLIC: void __db_print_fh (ENV *, const char *, DB_FH *, uint32_t);
  */
 void
 __db_print_fh(env, tag, fh, flags)
 	ENV *env;
 	const char *tag;
 	DB_FH *fh;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	static const FN fn[] = {
 		{ DB_FH_NOSYNC,	"DB_FH_NOSYNC" },
@@ -879,14 +879,14 @@ __db_dlbytes(env, msg, gbytes, mbytes, bytes)
  *	Print out underlying shared region information.
  *
  * PUBLIC: void __db_print_reginfo
- * PUBLIC:     (ENV *, REGINFO *, const char *, u_int32_t);
+ * PUBLIC:     (ENV *, REGINFO *, const char *, uint32_t);
  */
 void
 __db_print_reginfo(env, infop, s, flags)
 	ENV *env;
 	REGINFO *infop;
 	const char *s;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	static const FN fn[] = {
 		{ REGION_CREATE,	"REGION_CREATE" },
@@ -958,7 +958,7 @@ __db_stat_not_built(env)
 int
 __env_stat_print_pp(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 

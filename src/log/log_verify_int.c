@@ -38,35 +38,35 @@
 #include "dbinc/log_verify.h"
 
 static int __log_vrfy_proc __P((DB_LOG_VRFY_INFO *, DB_LSN, DB_LSN,
-    u_int32_t, DB_TXN *, int32_t, int *));
+    uint32_t, DB_TXN *, int32_t, int *));
 static int __lv_ckp_vrfy_handler __P((DB_LOG_VRFY_INFO *,
     VRFY_TXN_INFO *, void *));
-static const char *__lv_dbreg_str (u_int32_t);
+static const char *__lv_dbreg_str (uint32_t);
 static int __lv_dbregid_to_dbtype (DB_LOG_VRFY_INFO *, int32_t, DBTYPE *);
 static int __lv_dbt_str (const DBT *, char **);
 static const char *__lv_dbtype_str (DBTYPE);
-static u_int32_t __lv_first_offset (ENV *);
+static uint32_t __lv_first_offset (ENV *);
 static int __lv_new_logfile_vrfy (DB_LOG_VRFY_INFO *, const DB_LSN *);
 static int __lv_log_fwdscr_oncmt __P((DB_LOG_VRFY_INFO *, DB_LSN,
-    u_int32_t, u_int32_t, int32_t));
+    uint32_t, uint32_t, int32_t));
 static int __lv_log_fwdscr_onrec __P((DB_LOG_VRFY_INFO *,
-    u_int32_t, u_int32_t, DB_LSN, DB_LSN));
+    uint32_t, uint32_t, DB_LSN, DB_LSN));
 static int __lv_log_mismatch (DB_LOG_VRFY_INFO *, DB_LSN, DBTYPE, DBTYPE);
 static int __lv_on_bam_log (DB_LOG_VRFY_INFO *, DB_LSN, int32_t);
 static int __lv_on_ham_log (DB_LOG_VRFY_INFO *, DB_LSN, int32_t);
 static int __lv_on_heap_log (DB_LOG_VRFY_INFO *, DB_LSN, int32_t);
 static int __lv_on_new_txn __P((DB_LOG_VRFY_INFO *, const DB_LSN *,
-    const DB_TXN *, u_int32_t, int32_t, const DBT *));
+    const DB_TXN *, uint32_t, int32_t, const DBT *));
 static int __lv_on_nontxn_update __P((DB_LOG_VRFY_INFO *, const DB_LSN *,
-    u_int32_t, u_int32_t, int32_t));
+    uint32_t, uint32_t, int32_t));
 static int __lv_on_page_update __P((DB_LOG_VRFY_INFO *, DB_LSN, int32_t,
     db_pgno_t, DB_TXN *, int *));
 static int __lv_on_qam_log (DB_LOG_VRFY_INFO *, DB_LSN, int32_t);
 static int __lv_on_timestamp __P((DB_LOG_VRFY_INFO *, const DB_LSN *,
-    int32_t, u_int32_t));
+    int32_t, uint32_t));
 static int __lv_on_txn_aborted (DB_LOG_VRFY_INFO *);
 static int __lv_on_txn_logrec __P((DB_LOG_VRFY_INFO *, const DB_LSN *,
-    const DB_LSN *, const DB_TXN *, u_int32_t, int32_t));
+    const DB_LSN *, const DB_TXN *, uint32_t, int32_t));
 static int __lv_vrfy_for_dbfile (DB_LOG_VRFY_INFO *, int32_t, int *);
 
 /* General error handlers, called when a check fails. */
@@ -132,7 +132,7 @@ __lv_on_page_update(lvh, lsn, fileid, pgno, txnp, step)
 	DB_TXN *txnp;
 	int *step;
 {
-	u_int32_t otxn, txnid;
+	uint32_t otxn, txnid;
 	int res, ret;
 
 	txnid = txnp->txnid;
@@ -196,7 +196,7 @@ static int
 __log_vrfy_proc(lvh, lsn, prev_lsn, type, txnp, fileid, step)
 	DB_LOG_VRFY_INFO *lvh;
 	DB_LSN lsn, prev_lsn;
-	u_int32_t type; /* Log record type. */
+	uint32_t type; /* Log record type. */
 	DB_TXN *txnp;
 	int32_t fileid;
 	int *step;
@@ -340,7 +340,7 @@ static int
 __lv_log_fwdscr_oncmt(lvinfo, lsn, txnid, ptxnid, timestamp)
 	DB_LOG_VRFY_INFO *lvinfo;
 	DB_LSN lsn;
-	u_int32_t txnid, ptxnid;
+	uint32_t txnid, ptxnid;
 	int32_t timestamp;
 {
 	int ret;
@@ -369,11 +369,11 @@ err:
 static int
 __lv_log_fwdscr_onrec(lvinfo, txnid, lrtype, prevlsn, lsn)
 	DB_LOG_VRFY_INFO *lvinfo;
-	u_int32_t txnid, lrtype;
+	uint32_t txnid, lrtype;
 	DB_LSN prevlsn, lsn;
 {
 	int doput, ret, ret2, tret;
-	u_int32_t putflag;
+	uint32_t putflag;
 	struct __lv_txnrange tr, *ptr;
 	DBC *csr;
 	DBT key, key2, data, data2;
@@ -456,7 +456,7 @@ __lv_vrfy_for_dbfile(lvh, fileid, dovrfy)
 {
 	u_int8_t tmpuid[DB_FILE_ID_LEN];
 	VRFY_FILEREG_INFO *fregp;
-	u_int32_t i;
+	uint32_t i;
 	int ret, tret;
 	DBT tgtkey;
 
@@ -545,7 +545,7 @@ err:
 void __db_log_verify_global_report (lvinfo)
 	const DB_LOG_VRFY_INFO *lvinfo;
 {
-	u_int32_t i, nltype;
+	uint32_t i, nltype;
 
 	__db_msg(lvinfo->dbenv->env,
 	    "Number of active transactions: %u;", lvinfo->ntxn_active);
@@ -1389,7 +1389,7 @@ err:
 
 static const char *
 __lv_dbreg_str(op)
-	u_int32_t op;
+	uint32_t op;
 {
 	const char *p;
 
@@ -1435,7 +1435,7 @@ __lv_dbt_str(dbt, str)
 	char **str;
 {
 	char *p, *q;
-	u_int32_t buflen, bufsz, i;
+	uint32_t buflen, bufsz, i;
 	int ret;
 
 	ret = 0;
@@ -1453,7 +1453,7 @@ __lv_dbt_str(dbt, str)
 	 * memory access violation.
 	 */
 	for (i = 0; i < dbt->size && buflen < bufsz; i++) {
-		buflen = (u_int32_t)strlen(p);
+		buflen = (uint32_t)strlen(p);
 		snprintf(p + buflen, bufsz - (buflen + 1),
 		    isprint(q[i]) || q[i] == 0x0a ? "%c" : "%x", q[i]);
 	}
@@ -1506,7 +1506,7 @@ __dbreg_register_verify(env, dbtp, lsnp, notused2, lvhp)
 	VRFY_FILEREG_INFO *fregp, freg;
 	VRFY_FILELIFE *pflife, flife;
 	int checklife, rmv_dblife, ret, ret2;
-	u_int32_t opcode;
+	uint32_t opcode;
 	char *puid;
 	const char *dbfname;
 
@@ -3950,7 +3950,7 @@ __lv_on_timestamp(lvh, lsn, timestamp, logtype)
 	DB_LOG_VRFY_INFO *lvh;
 	const DB_LSN *lsn;
 	int32_t timestamp;
-	u_int32_t logtype;
+	uint32_t logtype;
 {
 	VRFY_TIMESTAMP_INFO *ltsinfo;
 	int ret;
@@ -3990,12 +3990,12 @@ __lv_on_txn_logrec(lvh, lsnp, prev_lsnp, txnp, type, dbregid)
 	const DB_LSN *lsnp;
 	const DB_LSN *prev_lsnp;
 	const DB_TXN *txnp;
-	u_int32_t type;
+	uint32_t type;
 	int32_t dbregid;
 {
 	DBT fid;
 	VRFY_TXN_INFO *pvti;
-	u_int32_t txnid;
+	uint32_t txnid;
 	VRFY_FILEREG_INFO *fregp;
 	int ret, ret2, started;
 
@@ -4116,13 +4116,13 @@ __lv_on_new_txn (lvh, lsnp, txnp, type, dbregid, fid)
 	DB_LOG_VRFY_INFO *lvh;
 	const DB_LSN *lsnp;
 	const DB_TXN *txnp;
-	u_int32_t type;
+	uint32_t type;
 	int32_t dbregid;
 	const DBT *fid;
 {
 	VRFY_TXN_INFO vti, *pvti, *vtip;
 	int ret, tret;
-	u_int32_t txnid;
+	uint32_t txnid;
 	ENV *env;
 
 	ret = tret = 0;
@@ -4245,11 +4245,11 @@ err:
 	return (ret);
 }
 
-static u_int32_t
+static uint32_t
 __lv_first_offset(env)
 	ENV *env;
 {
-	u_int32_t sz;
+	uint32_t sz;
 
 	if (CRYPTO_ON(env))
 		sz = HDR_CRYPTO_SZ;
@@ -4266,7 +4266,7 @@ static int
 __lv_on_nontxn_update(lvh, lsnp, txnid, logtype, fileid)
 	DB_LOG_VRFY_INFO *lvh;
 	const DB_LSN *lsnp;
-	u_int32_t txnid, logtype;
+	uint32_t txnid, logtype;
 	int32_t fileid;
 {
 	lvh->lrtypes[logtype]++;
@@ -4288,7 +4288,7 @@ __lv_on_txn_aborted(lvinfo)
 {
 	int ret, ret2, sres;
 	VRFY_TXN_INFO *ptvi;
-	u_int32_t abtid;
+	uint32_t abtid;
 	DB_LSN lsn, slsn;
 
 	ret = ret2 = sres = 0;

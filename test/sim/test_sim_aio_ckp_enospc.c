@@ -110,8 +110,8 @@ main(argc, argv)
 			return (EXIT_FAILURE);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-		data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+		data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 		if ((ret = db->put(db, txn, &key, &data, 0)) != 0)
 			return (EXIT_FAILURE);
 		if ((ret = txn->commit(txn, 0)) != 0)

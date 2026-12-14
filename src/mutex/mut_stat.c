@@ -13,23 +13,23 @@
 #include "dbinc/db_am.h"
 
 #ifdef HAVE_STATISTICS
-static int __mutex_print_all (ENV *, u_int32_t);
+static int __mutex_print_all (ENV *, uint32_t);
 static const char *__mutex_print_id (int);
-static int __mutex_print_stats (ENV *, u_int32_t);
+static int __mutex_print_stats (ENV *, uint32_t);
 static void __mutex_print_summary (ENV *);
-static int __mutex_stat (ENV *, DB_MUTEX_STAT **, u_int32_t);
+static int __mutex_stat (ENV *, DB_MUTEX_STAT **, uint32_t);
 
 /*
  * __mutex_stat_pp --
  *	ENV->mutex_stat pre/post processing.
  *
- * PUBLIC: int __mutex_stat_pp (DB_ENV *, DB_MUTEX_STAT **, u_int32_t);
+ * PUBLIC: int __mutex_stat_pp (DB_ENV *, DB_MUTEX_STAT **, uint32_t);
  */
 int
 __mutex_stat_pp(dbenv, statp, flags)
 	DB_ENV *dbenv;
 	DB_MUTEX_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -58,7 +58,7 @@ static int
 __mutex_stat(env, statp, flags)
 	ENV *env;
 	DB_MUTEX_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_MUTEXMGR *mtxmgr;
 	DB_MUTEXREGION *mtxregion;
@@ -96,12 +96,12 @@ __mutex_stat(env, statp, flags)
  * __mutex_stat_print_pp --
  *	ENV->mutex_stat_print pre/post processing.
  *
- * PUBLIC: int __mutex_stat_print_pp (DB_ENV *, u_int32_t);
+ * PUBLIC: int __mutex_stat_print_pp (DB_ENV *, uint32_t);
  */
 int
 __mutex_stat_print_pp(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -126,14 +126,14 @@ __mutex_stat_print_pp(dbenv, flags)
  * __mutex_stat_print
  *	ENV->mutex_stat_print method.
  *
- * PUBLIC: int __mutex_stat_print (ENV *, u_int32_t);
+ * PUBLIC: int __mutex_stat_print (ENV *, uint32_t);
  */
 int
 __mutex_stat_print(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
-	u_int32_t orig_flags;
+	uint32_t orig_flags;
 	int ret;
 
 	orig_flags = flags;
@@ -160,7 +160,7 @@ __mutex_print_summary(env)
 	DB_MUTEXREGION *mtxregion;
 	void *chunk;
 	db_mutex_t i;
-	u_int32_t counts[MTX_MAX_ENTRY + 2];
+	uint32_t counts[MTX_MAX_ENTRY + 2];
 	uintmax_t size;
 	int alloc_id;
 
@@ -215,7 +215,7 @@ __mutex_print_summary(env)
 static int
 __mutex_print_stats(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_MUTEX_STAT *sp;
 	int ret;
@@ -269,7 +269,7 @@ __mutex_print_stats(env, flags)
 static int
 __mutex_print_all(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	static const FN fn[] = {
 		{ DB_MUTEX_ALLOCATED,		"alloc" },
@@ -355,14 +355,14 @@ __mutex_print_all(env, flags)
  *	single output line.
  *
  * PUBLIC: void __mutex_print_debug_single
- * PUBLIC:          (ENV *, const char *, db_mutex_t, u_int32_t);
+ * PUBLIC:          (ENV *, const char *, db_mutex_t, uint32_t);
  */
 void
 __mutex_print_debug_single(env, tag, mutex, flags)
 	ENV *env;
 	const char *tag;
 	db_mutex_t mutex;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_MSGBUF mb, *mbp;
 
@@ -382,14 +382,14 @@ __mutex_print_debug_single(env, tag, mutex, flags)
  *	in the [] square brackets.
  *
  * PUBLIC: void __mutex_print_debug_stats
- * PUBLIC:          (ENV *, DB_MSGBUF *, db_mutex_t, u_int32_t);
+ * PUBLIC:          (ENV *, DB_MSGBUF *, db_mutex_t, uint32_t);
  */
 void
 __mutex_print_debug_stats(env, mbp, mutex, flags)
 	ENV *env;
 	DB_MSGBUF *mbp;
 	db_mutex_t mutex;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_ENV *dbenv;
 	DB_MUTEX *mutexp;
@@ -579,7 +579,7 @@ int
 __mutex_stat_pp(dbenv, statp, flags)
 	DB_ENV *dbenv;
 	DB_MUTEX_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(statp, NULL);
 	COMPQUIET(flags, 0);
@@ -590,7 +590,7 @@ __mutex_stat_pp(dbenv, statp, flags)
 int
 __mutex_stat_print_pp(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 

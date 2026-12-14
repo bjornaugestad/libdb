@@ -54,7 +54,7 @@ struct __db_cipher {
 	u_int8_t	spare[3];	/* Spares */
 
 #define	CIPHER_ANY	0x00000001	/* Only for DB_CIPHER */
-	u_int32_t	flags;		/* Other flags */
+	uint32_t	flags;		/* Other flags */
 };
 
 #ifdef HAVE_CRYPTO
@@ -68,7 +68,7 @@ struct __db_cipher {
 typedef struct __cipher {
 	roff_t		passwd;		/* Offset to shared passwd */
 	size_t		passwd_len;	/* Length of passwd */
-	u_int32_t	flags;		/* Algorithm used - see above */
+	uint32_t	flags;		/* Algorithm used - see above */
 } CIPHER;
 
 #define	DB_AES_KEYLEN	128	/* AES key length */
@@ -81,7 +81,7 @@ typedef struct __aes_cipher {
 	keyInstance	decrypt_ki;	/* Decryption key instance */
 	keyInstance	encrypt_ki;	/* Encryption key instance */
 #endif
-	u_int32_t	flags;		/* AES-specific flags */
+	uint32_t	flags;		/* AES-specific flags */
 } AES_CIPHER;
 
 #include "dbinc_auto/crypto_ext.h"

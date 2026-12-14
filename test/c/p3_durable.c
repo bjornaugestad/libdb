@@ -87,7 +87,7 @@ fillval(char *buf, int i)
 }
 
 static int
-open_env(DB_ENV **dbenvp, u_int32_t extra, int want_direct, int *unsuppp)
+open_env(DB_ENV **dbenvp, uint32_t extra, int want_direct, int *unsuppp)
 {
 	DB_ENV *dbenv;
 	int ret;
@@ -127,7 +127,7 @@ open_env(DB_ENV **dbenvp, u_int32_t extra, int want_direct, int *unsuppp)
 }
 
 static int
-open_db(DB_ENV *dbenv, DB **dbpp, u_int32_t flags)
+open_db(DB_ENV *dbenv, DB **dbpp, uint32_t flags)
 {
 	DB *dbp;
 	int ret;

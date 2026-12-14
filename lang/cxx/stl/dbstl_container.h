@@ -79,8 +79,8 @@ private:
 	// By default these flags are 0, users should configure these values
 	// on container initialization.
 	//
-	u_int32_t txn_begin_flags_, commit_flags_;
-	mutable u_int32_t cursor_oflags_;
+	uint32_t txn_begin_flags_, commit_flags_;
+	mutable uint32_t cursor_oflags_;
 
 	// Berkeley DB database handle for each container. Subclasses do not
 	// need to define it.
@@ -105,8 +105,8 @@ private:
 	// which will be append to each temporary database file name and by 
 	// default it is 0. there is a dbstl::set_global_dbfile_suffix_number
 	// to do so.
-	static u_int32_t g_db_file_suffix_;
-	friend void set_global_dbfile_suffix_number(u_int32_t);
+	static uint32_t g_db_file_suffix_;
+	friend void set_global_dbfile_suffix_number(uint32_t);
 protected:
 
 	// Does not clone or copy data from database parameter.
@@ -129,7 +129,7 @@ protected:
 	void verify_db_handles(const db_container &cntnr) const;
 
 	void open_db_handles(Db *&pdb, DbEnv *&penv, DBTYPE dbtype,
-	    u_int32_t oflags, u_int32_t sflags);
+	    uint32_t oflags, uint32_t sflags);
 
 	inline void set_is_set(bool b)
 	{
@@ -199,9 +199,9 @@ public:
 	//@{
 	/// Get the backing database's open flags.
 	/// \return The backing database's open flags.
-	inline u_int32_t get_db_open_flags()   const
+	inline uint32_t get_db_open_flags()   const
 	{
-		u_int32_t oflags;
+		uint32_t oflags;
 		pdb_->get_open_flags(&oflags);
 		return oflags;
 	}
@@ -209,9 +209,9 @@ public:
 	/// Get the backing database's flags that are set via Db::set_flags()
 	/// function.
 	/// \return Flags set to this container's database handle.
-	inline u_int32_t get_db_set_flags()   const
+	inline uint32_t get_db_set_flags()   const
 	{
-		u_int32_t oflags;
+		uint32_t oflags;
 		pdb_->get_flags(&oflags);
 		return oflags;
 	}
@@ -254,8 +254,8 @@ public:
 	\param commit_flags Flags to be set to DbTxn::commit().
 	\param cursor_open_flags Flags to be set to Db::cursor().
 	*/
-	inline void set_all_flags(u_int32_t txn_begin_flags,
-	    u_int32_t commit_flags, u_int32_t cursor_open_flags)
+	inline void set_all_flags(uint32_t txn_begin_flags,
+	    uint32_t commit_flags, uint32_t cursor_open_flags)
 	{
 		this->txn_begin_flags_ = txn_begin_flags;
 		this->commit_flags_ = commit_flags;
@@ -264,42 +264,42 @@ public:
 
 	/// Set flag of DbEnv::txn_begin() call.
 	/// \param flag Flags to be set to DbEnv::txn_begin().
-	inline void set_txn_begin_flags(u_int32_t flag )
+	inline void set_txn_begin_flags(uint32_t flag )
 	{
 		txn_begin_flags_ = flag;
 	}
 
 	/// Get flag of DbEnv::txn_begin() call.
 	/// \return Flags to be set to DbEnv::txn_begin().
-	inline u_int32_t get_txn_begin_flags()  const
+	inline uint32_t get_txn_begin_flags()  const
 	{
 		return txn_begin_flags_;
 	}
 
 	/// Set flag of DbTxn::commit() call.
 	/// \param flag Flags to be set to DbTxn::commit().
-	inline void set_commit_flags(u_int32_t flag)
+	inline void set_commit_flags(uint32_t flag)
 	{
 		commit_flags_ = flag;
 	}
 
 	/// Get flag of DbTxn::commit() call.
 	/// \return Flags to be set to DbTxn::commit().
-	inline u_int32_t get_commit_flags()  const
+	inline uint32_t get_commit_flags()  const
 	{
 		return commit_flags_;
 	}
 
 	/// Get flag of Db::cursor() call.
 	/// \return Flags to be set to Db::cursor().
-	inline u_int32_t get_cursor_open_flags()  const
+	inline uint32_t get_cursor_open_flags()  const
 	{
 		return cursor_oflags_;
 	}
 
 	/// Set flag of Db::cursor() call.
 	/// \param flag Flags to be set to Db::cursor().
-	inline void set_cursor_open_flags(u_int32_t flag)
+	inline void set_cursor_open_flags(uint32_t flag)
 	{
 		cursor_oflags_ = flag;
 	}
@@ -391,7 +391,7 @@ public:
 
 protected:
 	Option bulk_retrieve;
-	u_int32_t bulk_buf_sz_;
+	uint32_t bulk_buf_sz_;
 
 	inline BulkRetrievalOption()
 	{
@@ -401,7 +401,7 @@ protected:
 
 public:
 	inline BulkRetrievalOption(Option bulk_retrieve1, 
-	    u_int32_t bulk_buf_sz = DBSTL_BULK_BUF_SIZE)
+	    uint32_t bulk_buf_sz = DBSTL_BULK_BUF_SIZE)
 	{
 		this->bulk_retrieve = bulk_retrieve1;
 		this->bulk_buf_sz_ = bulk_buf_sz;
@@ -419,7 +419,7 @@ public:
  	/// This function indicates that you need a bulk retrieval iterator, 
  	/// and it can be also used to optionally set the bulk read buffer size.
   	inline static BulkRetrievalOption bulk_retrieval(
-  	    u_int32_t bulk_buf_sz = DBSTL_BULK_BUF_SIZE)
+  	    uint32_t bulk_buf_sz = DBSTL_BULK_BUF_SIZE)
   	{
   		return BulkRetrievalOption(BulkRetrieval, bulk_buf_sz);
   	}
@@ -444,7 +444,7 @@ public:
   	}
   
  	/// Return the buffer size set to this object.
- 	inline u_int32_t bulk_buf_size()
+ 	inline uint32_t bulk_buf_size()
   	{
   		return bulk_buf_sz_;
   	}
@@ -511,16 +511,16 @@ class _exported DbstlMultipleIterator : protected DbMultipleIterator
 protected:
 	DbstlMultipleIterator(const Dbt &dbt) : DbMultipleIterator(dbt) {}
 public:
-	u_int32_t get_pointer()
+	uint32_t get_pointer()
 	{
-		u_int32_t off;
-		off = (u_int32_t)((u_int8_t*)p_ - data_);
+		uint32_t off;
+		off = (uint32_t)((u_int8_t*)p_ - data_);
 		return off;
 	}
 
-	inline void set_pointer(u_int32_t offset)
+	inline void set_pointer(uint32_t offset)
 	{
-		p_ = (u_int32_t*)(data_ + offset);
+		p_ = (uint32_t*)(data_ + offset);
 	}
 
 };

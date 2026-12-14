@@ -18,7 +18,7 @@
 #include "dbinc/fop.h"
 #ifdef HAVE_FTRUNCATE
 static int __db_free_freelist (DB *, DB_THREAD_INFO *, DB_TXN *);
-static int __db_setup_freelist (DB *, db_pglist_t *, u_int32_t);
+static int __db_setup_freelist (DB *, db_pglist_t *, uint32_t);
 #endif
 
 #define	SAVE_START							\
@@ -51,7 +51,7 @@ static int __db_setup_freelist (DB *, db_pglist_t *, u_int32_t);
  * __db_compact_int -- compact a database.
  *
  * PUBLIC: int __db_compact_int __P((DB *, DB_THREAD_INFO *, DB_TXN *,
- * PUBLIC:     DBT *, DBT *, DB_COMPACT *, u_int32_t, DBT *));
+ * PUBLIC:     DBT *, DBT *, DB_COMPACT *, uint32_t, DBT *));
  */
 int
 __db_compact_int(dbp, ip, txn, start, stop, c_data, flags, end)
@@ -60,7 +60,7 @@ __db_compact_int(dbp, ip, txn, start, stop, c_data, flags, end)
 	DB_TXN *txn;
 	DBT *start, *stop;
 	DB_COMPACT *c_data;
-	u_int32_t flags;
+	uint32_t flags;
 	DBT *end;
 {
 	DBC *dbc;
@@ -68,13 +68,13 @@ __db_compact_int(dbp, ip, txn, start, stop, c_data, flags, end)
 	DB_COMPACT save_data;
 	DB_TXN *txn_orig;
 	ENV *env;
-	u_int32_t empty_buckets, factor, retry;
+	uint32_t empty_buckets, factor, retry;
 	int deadlock, have_freelist, isdone, ret, span, t_ret, txn_local;
 
 #ifdef HAVE_FTRUNCATE
 	db_pglist_t *list;
 	db_pgno_t last_pgno;
-	u_int32_t nelems, truncated;
+	uint32_t nelems, truncated;
 #endif
 
 	env = dbp->env;
@@ -314,7 +314,7 @@ static int
 __db_setup_freelist(dbp, list, nelems)
 	DB *dbp;
 	db_pglist_t *list;
-	u_int32_t nelems;
+	uint32_t nelems;
 {
 	DB_MPOOLFILE *mpf;
 	db_pgno_t *plist;
@@ -573,7 +573,7 @@ __db_exchange_page(dbc, pgp, opg, newpgno, flags, pgs_donep)
 	DB_ASSERT(dbp->env, oldpgno == *pgnop);
 	if (DBC_LOGGING(dbc)) {
 		if ((ret = __db_pgno_log(dbp, dbc->txn, &LSN(epg->page),
-		    0, PGNO(epg->page), &LSN(epg->page), (u_int32_t)epg->indx,
+		    0, PGNO(epg->page), &LSN(epg->page), (uint32_t)epg->indx,
 		    *pgnop, PGNO(newpage))) != 0)
 			return (ret);
 	} else
@@ -666,15 +666,15 @@ err:	if (page != NULL &&
 /*
  * __db_truncate_root -- swap a root page for a lower numbered page.
  * PUBLIC: int __db_truncate_root __P((DBC *,
- * PUBLIC:      PAGE *, u_int32_t, db_pgno_t *, u_int32_t, int *));
+ * PUBLIC:      PAGE *, uint32_t, db_pgno_t *, uint32_t, int *));
  */
 int
 __db_truncate_root(dbc, ppg, indx, pgnop, tlen, pgs_donep)
 	DBC *dbc;
 	PAGE *ppg;
-	u_int32_t indx;
+	uint32_t indx;
 	db_pgno_t *pgnop;
-	u_int32_t tlen;
+	uint32_t tlen;
 	int *pgs_donep;
 {
 	DB *dbp;
@@ -723,7 +723,7 @@ __db_truncate_root(dbc, ppg, indx, pgnop, tlen, pgs_donep)
 	/* Update the reference. */
 	if (DBC_LOGGING(dbc)) {
 		if ((ret = __db_pgno_log(dbp, dbc->txn, &LSN(ppg), 0, PGNO(ppg),
-		     &LSN(ppg), (u_int32_t)indx, *pgnop, newpgno)) != 0)
+		     &LSN(ppg), (uint32_t)indx, *pgnop, newpgno)) != 0)
 			goto err;
 	} else
 		LSN_NOT_LOGGED(LSN(ppg));
@@ -743,14 +743,14 @@ err:	if (page != NULL && (t_ret =
  *	Find a contiguous "size" range of free pages that are lower numbers
  * than the pages starting at "bstart".  We can also return a set of pages
  * that overlaps with the pages at "bstart".
- * PUBLIC: int __db_find_free __P((DBC *, u_int32_t,
- * PUBLIC:	u_int32_t, db_pgno_t, db_pgno_t *));
+ * PUBLIC: int __db_find_free __P((DBC *, uint32_t,
+ * PUBLIC:	uint32_t, db_pgno_t, db_pgno_t *));
  */
 int
 __db_find_free(dbc, type, size, bstart, freep)
 	DBC *dbc;
-	u_int32_t type;
-	u_int32_t size;
+	uint32_t type;
+	uint32_t size;
 	db_pgno_t bstart, *freep;
 {
 	DB *dbp;
@@ -760,7 +760,7 @@ __db_find_free(dbc, type, size, bstart, freep)
 	DB_LSN lsn;
 	DB_MPOOLFILE *mpf;
 	PAGE *page, *freepg;
-	u_int32_t i, j, start, nelems;
+	uint32_t i, j, start, nelems;
 	db_pgno_t *list, next_free, pgno;
 	db_pglist_t *lp, *pglist;
 	int hash, ret, t_ret;

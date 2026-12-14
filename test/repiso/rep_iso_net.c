@@ -108,9 +108,9 @@ writen(int fd, const void *vp, size_t n)
  */
 int
 riso_send(DB_ENV *dbenv, const DBT *control, const DBT *rec,
-    const DB_LSN *lsnp, int eid, u_int32_t flags)
+    const DB_LSN *lsnp, int eid, uint32_t flags)
 {
-	u_int32_t csize, rsize;
+	uint32_t csize, rsize;
 	int fd, ret;
 
 	COMPQUIET(lsnp, NULL);
@@ -154,7 +154,7 @@ riso_msg_loop(void *arg)
 {
 	DBT control, rec;
 	DB_LSN permlsn;
-	u_int32_t csize, rsize;
+	uint32_t csize, rsize;
 	int r;
 
 	COMPQUIET(arg, NULL);
@@ -207,7 +207,7 @@ riso_msg_loop(void *arg)
 }
 
 void
-riso_event(DB_ENV *dbenv, u_int32_t which, void *info)
+riso_event(DB_ENV *dbenv, uint32_t which, void *info)
 {
 	COMPQUIET(info, NULL);
 

@@ -53,7 +53,7 @@ static int __ham_alloc_pages (DBC *, __ham_groupalloc_args *, DB_LSN *);
 static int __ham_alloc_pages_42
     (DBC *, __ham_groupalloc_42_args *, DB_LSN *);
 static int __ham_chgpg_recover_func
-    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
+    (DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *);
 
 /*
  * __ham_insdel_recover --
@@ -176,7 +176,7 @@ __ham_insdel_42_recover(env, dbtp, lsnp, op, info)
 	DB_MPOOLFILE *mpf;
 	PAGE *pagep;
 	db_indx_t dindx;
-	u_int32_t dtype, ktype, opcode;
+	uint32_t dtype, ktype, opcode;
 	int cmp_n, cmp_p, ret;
 
 	ip = ((DB_TXNHEAD *)info)->thread_info;
@@ -430,7 +430,7 @@ __ham_replace_recover(env, dbtp, lsnp, op, info)
 	DB_MPOOLFILE *mpf;
 	DBT dbt;
 	PAGE *pagep;
-	u_int32_t change;
+	uint32_t change;
 	int cmp_n, cmp_p, is_plus, modified, off, ret;
 	u_int8_t *hk;
 
@@ -473,7 +473,7 @@ __ham_replace_recover(env, dbtp, lsnp, op, info)
 	if (off < 0 &&
 	     (OP_MODE_GET(argp->oldtype) == H_DUPLICATE ||
 	     OP_MODE_GET(argp->oldtype) == H_KEYDATA)) {
-		change -= (u_int32_t)off;
+		change -= (uint32_t)off;
 		if (DB_UNDO(op))
 			off = 0;
 	}
@@ -550,7 +550,7 @@ __ham_replace_42_recover(env, dbtp, lsnp, op, info)
 	DB_MPOOLFILE *mpf;
 	DBT dbt;
 	PAGE *pagep;
-	u_int32_t change;
+	uint32_t change;
 	int cmp_n, cmp_p, is_plus, modified, ret;
 	u_int8_t *hk;
 
@@ -885,7 +885,7 @@ __ham_metagroup_recover(env, dbtp, lsnp, op, info)
 	 * otherwise, we are simply allocated one new page.
 	 */
 	groupgrow =
-	    (u_int32_t)(1 << __db_log2(argp->bucket + 1)) == argp->bucket + 1;
+	    (uint32_t)(1 << __db_log2(argp->bucket + 1)) == argp->bucket + 1;
 	pgno = argp->pgno;
 	if (argp->newalloc)
 		pgno += argp->bucket;
@@ -1325,7 +1325,7 @@ __ham_changeslot_recover(env, dbtp, lsnp, op, info)
 	DB_THREAD_INFO *ip;
 	HASH_CURSOR *hcp;
 	HMETA *meta;
-	u_int32_t bucket;
+	uint32_t bucket;
 	int cmp_n, cmp_p, ret;
 
 	ip = ((DB_TXNHEAD *)info)->thread_info;
@@ -1437,14 +1437,14 @@ out:	REC_CLOSE;
 static int
 __ham_chgpg_recover_func(cp, my_dbc, countp, pgno, indx, vargs)
 	DBC *cp, *my_dbc;
-	u_int32_t *countp;
+	uint32_t *countp;
 	db_pgno_t pgno;
-	u_int32_t indx;
+	uint32_t indx;
 	void *vargs;
 {
 	BTREE_CURSOR *opdcp;
 	HASH_CURSOR *lcp;
-	u_int32_t order;
+	uint32_t order;
 	int ret;
 	__ham_chgpg_args *argp;
 	struct __cq_part *cqp;
@@ -1554,7 +1554,7 @@ __ham_chgpg_recover(env, dbtp, lsnp, op, info)
 	DB *file_dbp;
 	DBC *dbc;
 	int ret;
-	u_int32_t count;
+	uint32_t count;
 
 	ip = ((DB_TXNHEAD *)info)->thread_info;
 	REC_PRINT(__ham_chgpg_print);
@@ -1594,7 +1594,7 @@ __ham_metagroup_42_recover(env, dbtp, lsnp, op, info)
 	DB_MPOOLFILE *mpf;
 	PAGE *pagep;
 	db_pgno_t pgno;
-	u_int32_t flags;
+	uint32_t flags;
 	int cmp_n, cmp_p, did_alloc, groupgrow, ret;
 
 	ip = ((DB_TXNHEAD *)info)->thread_info;
@@ -1621,7 +1621,7 @@ __ham_metagroup_42_recover(env, dbtp, lsnp, op, info)
 	 * otherwise, we are simply allocated one new page.
 	 */
 	groupgrow =
-	    (u_int32_t)(1 << __db_log2(argp->bucket + 1)) == argp->bucket + 1;
+	    (uint32_t)(1 << __db_log2(argp->bucket + 1)) == argp->bucket + 1;
 	pgno = argp->pgno;
 	if (argp->newalloc)
 		pgno += argp->bucket;

@@ -130,7 +130,7 @@ __txn_init(env, mgr)
 	region->free_mvcc_mtx = INVALID_ROFF;
 	{
 		db_mutex_t *mv;
-		u_int32_t cap;
+		uint32_t cap;
 
 		cap = dbenv->tx_max != 0 ? dbenv->tx_max : DEF_MAX_TXNS;
 		if (cap != 0 && __env_alloc(&mgr->reginfo,
@@ -217,7 +217,7 @@ __txn_findlastckp(env, lsnp, max_lsn)
 	DB_LOGC *logc;
 	DB_LSN lsn;
 	int ret, t_ret;
-	u_int32_t rectype;
+	uint32_t rectype;
 
 	ZERO_LSN(*lsnp);
 
@@ -243,7 +243,7 @@ __txn_findlastckp(env, lsnp, max_lsn)
 
 	/* Read backwards, looking for checkpoints. */
 	while ((ret = __logc_get(logc, &lsn, &dbt, DB_PREV)) == 0) {
-		if (dbt.size < sizeof(u_int32_t))
+		if (dbt.size < sizeof(uint32_t))
 			continue;
 		LOGCOPY_32(env, &rectype, dbt.data);
 		if (rectype == DB___txn_ckp) {
@@ -275,7 +275,7 @@ __txn_env_refresh(env)
 	DB_TXN *txn;
 	DB_TXNMGR *mgr;
 	REGINFO *reginfo;
-	u_int32_t txnid;
+	uint32_t txnid;
 	int aborted, ret, t_ret;
 
 	ret = 0;
@@ -347,7 +347,7 @@ __txn_env_refresh(env)
 		{
 			DB_TXNREGION *fregion;
 			db_mutex_t *mv;
-			u_int32_t i;
+			uint32_t i;
 
 			fregion = reginfo->primary;
 			if (fregion->free_mvcc_mtx != INVALID_ROFF) {
@@ -373,9 +373,9 @@ __txn_env_refresh(env)
  * __txn_region_mutex_count --
  *	Return the number of mutexes the txn region will need.
  *
- * PUBLIC: u_int32_t __txn_region_mutex_count (ENV *);
+ * PUBLIC: uint32_t __txn_region_mutex_count (ENV *);
  */
-u_int32_t
+uint32_t
 __txn_region_mutex_count(env)
 	ENV *env;
 {
@@ -390,14 +390,14 @@ __txn_region_mutex_count(env)
  * __txn_region_mutex_max --
  *	Return the number of additional mutexes the txn region will need.
  *
- * PUBLIC: u_int32_t __txn_region_mutex_max (ENV *);
+ * PUBLIC: uint32_t __txn_region_mutex_max (ENV *);
  */
-u_int32_t
+uint32_t
 __txn_region_mutex_max(env)
 	ENV *env;
 {
 	DB_ENV *dbenv;
-	u_int32_t count;
+	uint32_t count;
 
 	dbenv = env->dbenv;
 
@@ -444,7 +444,7 @@ __txn_region_max(env)
 {
 	DB_ENV *dbenv;
 	size_t s;
-	u_int32_t count;
+	uint32_t count;
 
 	dbenv = env->dbenv;
 
@@ -462,12 +462,12 @@ __txn_region_max(env)
  *	Set the current transaction ID and current maximum unused ID (for
  *	testing purposes only).
  *
- * PUBLIC: int __txn_id_set (ENV *, u_int32_t, u_int32_t);
+ * PUBLIC: int __txn_id_set (ENV *, uint32_t, uint32_t);
  */
 int
 __txn_id_set(env, cur_txnid, max_txnid)
 	ENV *env;
-	u_int32_t cur_txnid, max_txnid;
+	uint32_t cur_txnid, max_txnid;
 {
 	DB_TXNMGR *mgr;
 	DB_TXNREGION *region;

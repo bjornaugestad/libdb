@@ -194,7 +194,7 @@ tcl_SeqStat(interp, objc, objv, seq)
 	DB_SEQUENCE *seq;		/* Database pointer */
 {
 	DB_SEQUENCE_STAT *sp;
-	u_int32_t flag;
+	uint32_t flag;
 	Tcl_Obj *res, *flaglist, *myobjv[2];
 	int result, ret;
 	char *arg;
@@ -272,7 +272,7 @@ tcl_SeqStatPrint(interp, objc, objv, seq)
 	enum seqstatprtopts {
 		SEQSTATPRTCLEAR
 	};
-	u_int32_t flag;
+	uint32_t flag;
 	int i, optindex, result, ret;
 
 	result = TCL_OK;
@@ -355,7 +355,7 @@ tcl_SeqGet(interp, objc, objv, seq)
 	DB_TXN *txn;
 	Tcl_Obj *res;
 	db_seq_t value;
-	u_int32_t aflag, delta;
+	uint32_t aflag, delta;
 	int i, end, optindex, result, ret;
 	char *arg, msg[MSG_SIZE];
 
@@ -451,7 +451,7 @@ tcl_SeqRemove(interp, objc, objv, seq, ip)
 		SEQGET_TXN
 	};
 	DB_TXN *txn;
-	u_int32_t aflag;
+	uint32_t aflag;
 	int i, end, optindex, result, ret;
 	char *arg, msg[MSG_SIZE];
 
@@ -528,12 +528,12 @@ tcl_SeqGetFlags(interp, objc, objv, seq)
 	DB_SEQUENCE *seq;		/* Sequence pointer */
 {
 	int i, ret, result;
-	u_int32_t flags;
+	uint32_t flags;
 	char buf[512];
 	Tcl_Obj *res;
 
 	static const struct {
-		u_int32_t flag;
+		uint32_t flag;
 		char *arg;
 	} seq_flags[] = {
 		{ DB_SEQ_INC, "-inc" },

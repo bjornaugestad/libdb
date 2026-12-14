@@ -74,7 +74,7 @@ __repmgr_set_ack_policy(dbenv, policy)
 /*
  * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
  * PUBLIC: int __repmgr_site
- * PUBLIC:     (DB_ENV *, const char *, u_int, DB_SITE **, u_int32_t);
+ * PUBLIC:     (DB_ENV *, const char *, u_int, DB_SITE **, uint32_t);
  * PUBLIC: #endif
  */
 int
@@ -83,7 +83,7 @@ __repmgr_site(dbenv, host, port, dbsitep, flags)
 	const char *host;
 	u_int port;
 	DB_SITE **dbsitep;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(host, NULL);
 	COMPQUIET(port, 0);
@@ -141,14 +141,14 @@ __repmgr_site_list(dbenv, countp, listp)
 
 /*
  * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_start (DB_ENV *, int, u_int32_t);
+ * PUBLIC: int __repmgr_start (DB_ENV *, int, uint32_t);
  * PUBLIC: #endif
  */
 int
 __repmgr_start(dbenv, nthreads, flags)
 	DB_ENV *dbenv;
 	int nthreads;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(nthreads, 0);
 	COMPQUIET(flags, 0);
@@ -157,14 +157,14 @@ __repmgr_start(dbenv, nthreads, flags)
 
 /*
  * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_stat_pp (DB_ENV *, DB_REPMGR_STAT **, u_int32_t);
+ * PUBLIC: int __repmgr_stat_pp (DB_ENV *, DB_REPMGR_STAT **, uint32_t);
  * PUBLIC: #endif
  */
 int
 __repmgr_stat_pp(dbenv, statp, flags)
 	DB_ENV *dbenv;
 	DB_REPMGR_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(statp, NULL);
 	COMPQUIET(flags, 0);
@@ -173,13 +173,13 @@ __repmgr_stat_pp(dbenv, statp, flags)
 
 /*
  * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_stat_print_pp (DB_ENV *, u_int32_t);
+ * PUBLIC: int __repmgr_stat_print_pp (DB_ENV *, uint32_t);
  * PUBLIC: #endif
  */
 int
 __repmgr_stat_print_pp(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 	return (__db_norepmgr(dbenv));
@@ -187,13 +187,13 @@ __repmgr_stat_print_pp(dbenv, flags)
 
 /*
  * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_handle_event (ENV *, u_int32_t, void *);
+ * PUBLIC: int __repmgr_handle_event (ENV *, uint32_t, void *);
  * PUBLIC: #endif
  */
 int
 __repmgr_handle_event(env, event, info)
 	ENV *env;
-	u_int32_t event;
+	uint32_t event;
 	void *info;
 {
 	COMPQUIET(env, NULL);
@@ -210,7 +210,7 @@ __repmgr_handle_event(env, event, info)
 
 /*
  * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_channel (DB_ENV *, int, DB_CHANNEL **, u_int32_t);
+ * PUBLIC: int __repmgr_channel (DB_ENV *, int, DB_CHANNEL **, uint32_t);
  * PUBLIC: #endif
  */
 int
@@ -218,7 +218,7 @@ __repmgr_channel(dbenv, eid, dbchannelp, flags)
 	DB_ENV *dbenv;
 	int eid;
 	DB_CHANNEL **dbchannelp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(eid, 0);
 	COMPQUIET(dbchannelp, NULL);
@@ -229,16 +229,16 @@ __repmgr_channel(dbenv, eid, dbchannelp, flags)
 /*
  * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
  * PUBLIC: int __repmgr_set_msg_dispatch __P((DB_ENV *,
- * PUBLIC:     void (*)(DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t),
- * PUBLIC:     u_int32_t));
+ * PUBLIC:     void (*)(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t),
+ * PUBLIC:     uint32_t));
  * PUBLIC: #endif
  */
 int
 __repmgr_set_msg_dispatch(dbenv, dispatch, flags)
 	DB_ENV *dbenv;
 	void (*dispatch) __P((DB_ENV *,
-		DB_CHANNEL *, DBT *, u_int32_t, u_int32_t));
-	u_int32_t flags;
+		DB_CHANNEL *, DBT *, uint32_t, uint32_t));
+	uint32_t flags;
 {
 	COMPQUIET(dispatch, NULL);
 	COMPQUIET(flags, 0);

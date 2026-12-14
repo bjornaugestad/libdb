@@ -97,7 +97,7 @@ put_gen(int k, int gen)
 	memset(&key, 0, sizeof(key));
 	memset(&data, 0, sizeof(data));
 	key.data = kb;
-	key.size = (u_int32_t)strlen(kb);
+	key.size = (uint32_t)strlen(kb);
 	data.data = vb;
 	data.size = VALBYTES;
 	for (;;) {
@@ -130,7 +130,7 @@ get_gen(DB_TXN *txn, int k)
 	memset(&key, 0, sizeof(key));
 	memset(&data, 0, sizeof(data));
 	key.data = kb;
-	key.size = (u_int32_t)strlen(kb);
+	key.size = (uint32_t)strlen(kb);
 	data.data = vb;
 	data.ulen = VALBYTES;
 	data.flags = DB_DBT_USERMEM;
@@ -256,7 +256,7 @@ main(void)
 	 */
 	{
 		DB_TXN_STAT *tsp;
-		u_int32_t before, after;
+		uint32_t before, after;
 		int pass2;
 
 		if ((ret = env->txn_stat(env, &tsp, 0)) != 0)

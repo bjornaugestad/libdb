@@ -1450,7 +1450,7 @@ struct __db_repmgr_site_address {
 
 struct __db_repmgr_sites {
        DB_REPMGR_SITE *sites;
-       u_int32_t nsites;
+       uint32_t nsites;
 };
 
 #define        Db __db
@@ -1478,11 +1478,11 @@ typedef struct __dbt_locked {
 	jbyteArray jarr;
 	jint offset;
 	int reuse;
-	u_int32_t orig_size;
+	uint32_t orig_size;
 	jsize array_len;
 } DBT_LOCKED;
 
-static int __dbj_dbt_memcopy(DBT *dbt, u_int32_t offset, void *buf, u_int32_t size, u_int32_t flags) {
+static int __dbj_dbt_memcopy(DBT *dbt, uint32_t offset, void *buf, uint32_t size, uint32_t flags) {
 	DBT_LOCKED *ldbt = dbt->app_data;
 	JNIEnv *jenv = ldbt->jenv;
 
@@ -1614,7 +1614,7 @@ static int __dbj_dbt_copyin(
 			return (__dbj_throw(jenv, EINVAL,
 			    "DirectBuffer may not be larger than 4GB",
 			    NULL, NULL));
-		ldbt->array_len = (u_int32_t)capacity;
+		ldbt->array_len = (uint32_t)capacity;
 	} else if (ldbt->jarr == NULL) {
 		/*
 		 * Some code makes the assumption that if a DBT's size or ulen
@@ -1857,7 +1857,7 @@ Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1lock_1vec(JNIEnv *jenv,
 		}
 	}
 
-	ret = dbenv->lock_vec(dbenv, (u_int32_t)locker, (u_int32_t)flags,
+	ret = dbenv->lock_vec(dbenv, (uint32_t)locker, (uint32_t)flags,
 	    lockreq, count, &failedreq);
 	if (ret == 0)
 		completed = count;
@@ -1948,7 +1948,7 @@ Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1commit(JNIEnv *jenv,
     jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbTxn *txn = (struct DbTxn *) 0 ;
   ENV *env = (ENV *) 0 ;
-  u_int32_t flags;
+  uint32_t flags;
   DB_TXN_TOKEN token;
   db_ret_t result;
   db_ret_t result1;
@@ -1956,7 +1956,7 @@ Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1commit(JNIEnv *jenv,
   
   (void)jcls;
   txn = *(struct DbTxn **)&jarg1; 
-  flags = (u_int32_t)jarg2; 
+  flags = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
      __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -2093,7 +2093,7 @@ static void __dbj_message(const DB_ENV *dbenv, const char *msg)
 		__dbj_detach();
 }
 
-static void __dbj_repmgr_msg_dispatch(DB_ENV *dbenv, DB_CHANNEL *chan, DBT *msgs, u_int32_t nmsgs, u_int32_t flags)
+static void __dbj_repmgr_msg_dispatch(DB_ENV *dbenv, DB_CHANNEL *chan, DBT *msgs, uint32_t nmsgs, uint32_t flags)
 {
 	int detach;
 	JNIEnv *jenv = __dbj_get_jnienv(&detach);
@@ -2101,7 +2101,7 @@ static void __dbj_repmgr_msg_dispatch(DB_ENV *dbenv, DB_CHANNEL *chan, DBT *msgs
 	jobject jdbt;
 	jobjectArray jmsgs;
 	jbyteArray jdbtarr;
-	u_int32_t i;
+	uint32_t i;
 
 	if (jdbenv == NULL)
 		return;
@@ -2186,7 +2186,7 @@ err:	if (detach)
 	return (ret);
 }
 
-static void __dbj_event_notify(DB_ENV *dbenv, u_int32_t event_id, void * info)
+static void __dbj_event_notify(DB_ENV *dbenv, uint32_t event_id, void * info)
 {
 	int detach;
 	JNIEnv *jenv = __dbj_get_jnienv(&detach);
@@ -2285,7 +2285,7 @@ done:	if (detach)
 
 static int __dbj_rep_transport(DB_ENV *dbenv,
     const DBT *control, const DBT *rec, const DB_LSN *lsn, int envid,
-    u_int32_t flags)
+    uint32_t flags)
 {
 	int detach;
 	JNIEnv *jenv = __dbj_get_jnienv(&detach);
@@ -2937,7 +2937,7 @@ static int __dbj_h_compare(DB *db, const DBT *dbt1, const DBT *dbt2)
 	return __dbj_am_compare(db, dbt1, dbt2, h_compare_method);
 }
 
-static u_int32_t __dbj_h_hash(DB *db, const void *data, u_int32_t len)
+static uint32_t __dbj_h_hash(DB *db, const void *data, uint32_t len)
 {
 	int detach;
 	JNIEnv *jenv = __dbj_get_jnienv(&detach);
@@ -2963,7 +2963,7 @@ static u_int32_t __dbj_h_hash(DB *db, const void *data, u_int32_t len)
 	return (ret);
 }
 
-static u_int32_t __dbj_partition(DB *db, DBT *dbt1)
+static uint32_t __dbj_partition(DB *db, DBT *dbt1)
 {
 	int detach, ret;
 	JNIEnv *jenv = __dbj_get_jnienv(&detach);
@@ -3045,7 +3045,7 @@ err:	if (detach)
 	return (ret);
 }
 
-static int __dbj_backup_write(DB_ENV *dbenv, u_int32_t file_pos_gbytes, u_int32_t file_pos_bytes, u_int32_t size, u_int8_t *buf, void *handle) {
+static int __dbj_backup_write(DB_ENV *dbenv, uint32_t file_pos_gbytes, uint32_t file_pos_bytes, uint32_t size, u_int8_t *buf, void *handle) {
 	int detach;
 	JNIEnv *jenv = __dbj_get_jnienv(&detach);
 	jobject jdbenv = (jobject)DB_ENV_INTERNAL(dbenv);
@@ -3139,33 +3139,33 @@ Java_com_sleepycat_db_internal_DbUtil_is_1big_1endian(
 	return (__db_isbigendian() ? JNI_TRUE : JNI_FALSE);
 }
 
-SWIGINTERN struct Db *new_Db(DB_ENV *dbenv,u_int32_t flags){
+SWIGINTERN struct Db *new_Db(DB_ENV *dbenv,uint32_t flags){
 		DB *self = NULL;
 		errno = db_create(&self, dbenv, flags);
 		if (errno == 0 && dbenv == NULL)
 			self->env->dbt_usercopy = __dbj_dbt_memcopy;
 		return self;
 	}
-SWIGINTERN db_ret_t Db_associate(struct Db *self,DB_TXN *txnid,DB *secondary,int (*callback)(DB *,DBT const *,DBT const *,DBT *),u_int32_t flags){
+SWIGINTERN db_ret_t Db_associate(struct Db *self,DB_TXN *txnid,DB *secondary,int (*callback)(DB *,DBT const *,DBT const *,DBT *),uint32_t flags){
 		return self->associate(self, txnid, secondary, callback, flags);
 	}
-SWIGINTERN db_ret_t Db_associate_foreign(struct Db *self,DB *primary,int (*callback)(DB *,DBT const *,DBT *,DBT const *,int *),u_int32_t flags){
+SWIGINTERN db_ret_t Db_associate_foreign(struct Db *self,DB *primary,int (*callback)(DB *,DBT const *,DBT *,DBT const *,int *),uint32_t flags){
 		return self->associate_foreign(self, primary, callback, flags);
 	}
-SWIGINTERN db_ret_t Db_compact(struct Db *self,DB_TXN *txnid,DBT *start,DBT *stop,DB_COMPACT *c_data,u_int32_t flags,DBT *end){
+SWIGINTERN db_ret_t Db_compact(struct Db *self,DB_TXN *txnid,DBT *start,DBT *stop,DB_COMPACT *c_data,uint32_t flags,DBT *end){
 		return self->compact(self, txnid, start, stop, c_data, flags,
 		    end);
 	}
-SWIGINTERN int Db_close(struct Db *self,u_int32_t flags){
+SWIGINTERN int Db_close(struct Db *self,uint32_t flags){
 		errno = self->close(self, flags);
 		return errno;
 	}
-SWIGINTERN DBC *Db_cursor(struct Db *self,DB_TXN *txnid,u_int32_t flags){
+SWIGINTERN DBC *Db_cursor(struct Db *self,DB_TXN *txnid,uint32_t flags){
 		DBC *cursorp = NULL;
 		errno = self->cursor(self, txnid, &cursorp, flags);
 		return cursorp;
 	}
-SWIGINTERN int Db_del(struct Db *self,DB_TXN *txnid,DBT *key,u_int32_t flags){
+SWIGINTERN int Db_del(struct Db *self,DB_TXN *txnid,DBT *key,uint32_t flags){
 		return self->del(self, txnid, key, flags);
 	}
 SWIGINTERN void Db_err(struct Db *self,int ret,char const *message){
@@ -3174,14 +3174,14 @@ SWIGINTERN void Db_err(struct Db *self,int ret,char const *message){
 SWIGINTERN void Db_errx(struct Db *self,char const *message){
 		self->errx(self, message);
 	}
-SWIGINTERN int Db_exists(struct Db *self,DB_TXN *txnid,DBT *key,u_int32_t flags){
+SWIGINTERN int Db_exists(struct Db *self,DB_TXN *txnid,DBT *key,uint32_t flags){
 		return self->exists(self, txnid, key, flags);
 	}
-SWIGINTERN int Db_get(struct Db *self,DB_TXN *txnid,DBT *key,DBT *data,u_int32_t flags){
+SWIGINTERN int Db_get(struct Db *self,DB_TXN *txnid,DBT *key,DBT *data,uint32_t flags){
 		return self->get(self, txnid, key, data, flags);
 	}
-SWIGINTERN u_int32_t Db_get_assoc_flags(struct Db *self){
-		u_int32_t ret = 0;
+SWIGINTERN uint32_t Db_get_assoc_flags(struct Db *self){
+		uint32_t ret = 0;
 		errno = self->get_assoc_flags(self, &ret);
 		return ret;
 	}
@@ -3191,11 +3191,11 @@ SWIGINTERN int_bool Db_get_byteswapped(struct Db *self){
 		return ret;
 	}
 SWIGINTERN jlong Db_get_cachesize(struct Db *self){
-		u_int32_t gbytes = 0, bytes = 0;
+		uint32_t gbytes = 0, bytes = 0;
 		errno = self->get_cachesize(self, &gbytes, &bytes, NULL);
 		return (jlong)gbytes * GIGABYTE + bytes;
 	}
-SWIGINTERN u_int32_t Db_get_cachesize_ncache(struct Db *self){
+SWIGINTERN uint32_t Db_get_cachesize_ncache(struct Db *self){
 		int ret = 0;
 		errno = self->get_cachesize(self, NULL, NULL, &ret);
 		return ret;
@@ -3215,13 +3215,13 @@ SWIGINTERN char const *Db_get_dbname(struct Db *self){
 		errno = self->get_dbname(self, NULL, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t Db_get_encrypt_flags(struct Db *self){
-		u_int32_t ret = 0;
+SWIGINTERN uint32_t Db_get_encrypt_flags(struct Db *self){
+		uint32_t ret = 0;
 		CRYPTO_ONLY(errno = self->get_encrypt_flags(self, &ret))
 		return ret;
 	}
-SWIGINTERN u_int32_t Db_get_flags(struct Db *self){
-		u_int32_t ret = 0;
+SWIGINTERN uint32_t Db_get_flags(struct Db *self){
+		uint32_t ret = 0;
 		errno = self->get_flags(self, &ret);
 		return ret;
 	}
@@ -3239,38 +3239,38 @@ SWIGINTERN DB_MPOOLFILE *Db_get_mpf(struct Db *self){
 		errno = 0;
 		return self->get_mpf(self);
 	}
-SWIGINTERN u_int32_t Db_get_open_flags(struct Db *self){
-		u_int32_t ret = 0;
+SWIGINTERN uint32_t Db_get_open_flags(struct Db *self){
+		uint32_t ret = 0;
 		errno = self->get_open_flags(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t Db_get_pagesize(struct Db *self){
-		u_int32_t ret = 0;
+SWIGINTERN uint32_t Db_get_pagesize(struct Db *self){
+		uint32_t ret = 0;
 		errno = self->get_pagesize(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t Db_get_bt_minkey(struct Db *self){
-		u_int32_t ret = 0;
+SWIGINTERN uint32_t Db_get_bt_minkey(struct Db *self){
+		uint32_t ret = 0;
 		errno = self->get_bt_minkey(self, &ret);
 		return ret;
 	}
 SWIGINTERN jlong Db_get_heapsize(struct Db *self){
-		u_int32_t gbytes = 0, bytes = 0;
+		uint32_t gbytes = 0, bytes = 0;
 		errno = self->get_heapsize(self, &gbytes, &bytes);
 		return (jlong)gbytes * GIGABYTE + bytes;
 	}
-SWIGINTERN u_int32_t Db_get_heap_regionsize(struct Db *self){
-		u_int32_t ret = 0;
+SWIGINTERN uint32_t Db_get_heap_regionsize(struct Db *self){
+		uint32_t ret = 0;
 		errno = self->get_heap_regionsize(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t Db_get_h_ffactor(struct Db *self){
-		u_int32_t ret = 0;
+SWIGINTERN uint32_t Db_get_h_ffactor(struct Db *self){
+		uint32_t ret = 0;
 		errno = self->get_h_ffactor(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t Db_get_h_nelem(struct Db *self){
-		u_int32_t ret = 0;
+SWIGINTERN uint32_t Db_get_h_nelem(struct Db *self){
+		uint32_t ret = 0;
 		errno = self->get_h_nelem(self, &ret);
 		return ret;
 	}
@@ -3295,15 +3295,15 @@ SWIGINTERN DBT *Db_get_partition_keys(struct Db *self){
 		return ret;
 	}
 SWIGINTERN int Db_get_partition_parts(struct Db *self){
-		u_int32_t ret = 0;
+		uint32_t ret = 0;
 		errno = self->get_partition_keys(self, &ret, NULL);
                 /* If not partitioned by range, check by callback. */
 		if (ret == 0)
 			errno = self->get_partition_callback(self, &ret, NULL);
 		return ret;
 	}
-SWIGINTERN u_int32_t Db_get_re_len(struct Db *self){
-		u_int32_t ret = 0;
+SWIGINTERN uint32_t Db_get_re_len(struct Db *self){
+		uint32_t ret = 0;
 		errno = self->get_re_len(self, &ret);
 		return ret;
 	}
@@ -3317,8 +3317,8 @@ SWIGINTERN char const *Db_get_re_source(struct Db *self){
 		errno = self->get_re_source(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t Db_get_q_extentsize(struct Db *self){
-		u_int32_t ret = 0;
+SWIGINTERN uint32_t Db_get_q_extentsize(struct Db *self){
+		uint32_t ret = 0;
 		errno = self->get_q_extentsize(self, &ret);
 		return ret;
 	}
@@ -3333,28 +3333,28 @@ SWIGINTERN DBTYPE Db_get_type(struct Db *self){
 		errno = self->get_type(self, &type);
 		return type;
 	}
-SWIGINTERN DBC *Db_join(struct Db *self,DBC **curslist,u_int32_t flags){
+SWIGINTERN DBC *Db_join(struct Db *self,DBC **curslist,uint32_t flags){
 		DBC *dbcp = NULL;
 		errno = self->join(self, curslist, &dbcp, flags);
 		return dbcp;
 	}
-SWIGINTERN db_ret_t Db_key_range(struct Db *self,DB_TXN *txnid,DBT *key,DB_KEY_RANGE *key_range,u_int32_t flags){
+SWIGINTERN db_ret_t Db_key_range(struct Db *self,DB_TXN *txnid,DBT *key,DB_KEY_RANGE *key_range,uint32_t flags){
 		return self->key_range(self, txnid, key, key_range, flags);
 	}
-SWIGINTERN db_ret_t Db_open(struct Db *self,DB_TXN *txnid,char const *file,char const *database,DBTYPE type,u_int32_t flags,int mode){
+SWIGINTERN db_ret_t Db_open(struct Db *self,DB_TXN *txnid,char const *file,char const *database,DBTYPE type,uint32_t flags,int mode){
 		return self->open(self, txnid, file, database,
 		    type, flags, mode);
 	}
-SWIGINTERN int Db_pget(struct Db *self,DB_TXN *txnid,DBT *key,DBT *pkey,DBT *data,u_int32_t flags){
+SWIGINTERN int Db_pget(struct Db *self,DB_TXN *txnid,DBT *key,DBT *pkey,DBT *data,uint32_t flags){
 		return self->pget(self, txnid, key, pkey, data, flags);
 	}
-SWIGINTERN int Db_put(struct Db *self,DB_TXN *txnid,DBT *key,DBT *db_put_data,u_int32_t flags){
+SWIGINTERN int Db_put(struct Db *self,DB_TXN *txnid,DBT *key,DBT *db_put_data,uint32_t flags){
 		return self->put(self, txnid, key, db_put_data, flags);
 	}
-SWIGINTERN db_ret_t Db_remove(struct Db *self,char const *file,char const *database,u_int32_t flags){
+SWIGINTERN db_ret_t Db_remove(struct Db *self,char const *file,char const *database,uint32_t flags){
 		return self->remove(self, file, database, flags);
 	}
-SWIGINTERN db_ret_t Db_rename(struct Db *self,char const *file,char const *database,char const *newname,u_int32_t flags){
+SWIGINTERN db_ret_t Db_rename(struct Db *self,char const *file,char const *database,char const *newname,uint32_t flags){
 		return self->rename(self, file, database, newname, flags);
 	}
 SWIGINTERN db_ret_t Db_set_append_recno(struct Db *self,int (*db_append_recno_fcn)(DB *,DBT *,db_recno_t)){
@@ -3363,7 +3363,7 @@ SWIGINTERN db_ret_t Db_set_append_recno(struct Db *self,int (*db_append_recno_fc
 SWIGINTERN db_ret_t Db_set_bt_compare(struct Db *self,int (*bt_compare_fcn)(DB *,DBT const *,DBT const *)){
 		return self->set_bt_compare(self, bt_compare_fcn);
 	}
-SWIGINTERN db_ret_t Db_set_bt_minkey(struct Db *self,u_int32_t bt_minkey){
+SWIGINTERN db_ret_t Db_set_bt_minkey(struct Db *self,uint32_t bt_minkey){
 		return self->set_bt_minkey(self, bt_minkey);
 	}
 SWIGINTERN db_ret_t Db_set_bt_compress(struct Db *self,int (*bt_compress_fcn)(DB *,DBT const *,DBT const *,DBT const *,DBT const *,DBT *),int (*bt_decompress_fcn)(DB *,DBT const *,DBT const *,DBT *,DBT *,DBT *)){
@@ -3375,8 +3375,8 @@ SWIGINTERN db_ret_t Db_set_bt_prefix(struct Db *self,size_t (*bt_prefix_fcn)(DB 
 	}
 SWIGINTERN db_ret_t Db_set_cachesize(struct Db *self,jlong bytes,int ncache){
 		return self->set_cachesize(self,
-		    (u_int32_t)(bytes / GIGABYTE),
-		    (u_int32_t)(bytes % GIGABYTE), ncache);
+		    (uint32_t)(bytes / GIGABYTE),
+		    (uint32_t)(bytes % GIGABYTE), ncache);
 	}
 SWIGINTERN db_ret_t Db_set_create_dir(struct Db *self,char const *dir){
 		return self->set_create_dir(self, dir);
@@ -3384,33 +3384,33 @@ SWIGINTERN db_ret_t Db_set_create_dir(struct Db *self,char const *dir){
 SWIGINTERN db_ret_t Db_set_dup_compare(struct Db *self,int (*dup_compare_fcn)(DB *,DBT const *,DBT const *)){
 		return self->set_dup_compare(self, dup_compare_fcn);
 	}
-SWIGINTERN db_ret_t Db_set_encrypt(struct Db *self,char const *passwd,u_int32_t flags){
+SWIGINTERN db_ret_t Db_set_encrypt(struct Db *self,char const *passwd,uint32_t flags){
 		return self->set_encrypt(self, passwd, flags);
 	}
 SWIGINTERN db_ret_t Db_set_feedback(struct Db *self,void (*db_feedback_fcn)(DB *,int,int)){
 		return self->set_feedback(self, db_feedback_fcn);
 	}
-SWIGINTERN db_ret_t Db_set_flags(struct Db *self,u_int32_t flags){
+SWIGINTERN db_ret_t Db_set_flags(struct Db *self,uint32_t flags){
 		return self->set_flags(self, flags);
 	}
 SWIGINTERN db_ret_t Db_set_heapsize(struct Db *self,jlong bytes){
 		return self->set_heapsize(self,
-		    (u_int32_t)(bytes / GIGABYTE),
-		    (u_int32_t)(bytes % GIGABYTE), 0);
+		    (uint32_t)(bytes / GIGABYTE),
+		    (uint32_t)(bytes % GIGABYTE), 0);
 	}
-SWIGINTERN db_ret_t Db_set_heap_regionsize(struct Db *self,u_int32_t npages){
+SWIGINTERN db_ret_t Db_set_heap_regionsize(struct Db *self,uint32_t npages){
 		return self->set_heap_regionsize(self, npages);
 	}
 SWIGINTERN db_ret_t Db_set_h_compare(struct Db *self,int (*h_compare_fcn)(DB *,DBT const *,DBT const *)){
 		return self->set_h_compare(self, h_compare_fcn);
 	}
-SWIGINTERN db_ret_t Db_set_h_ffactor(struct Db *self,u_int32_t h_ffactor){
+SWIGINTERN db_ret_t Db_set_h_ffactor(struct Db *self,uint32_t h_ffactor){
 		return self->set_h_ffactor(self, h_ffactor);
 	}
-SWIGINTERN db_ret_t Db_set_h_hash(struct Db *self,u_int32_t (*h_hash_fcn)(DB *,void const *,u_int32_t)){
+SWIGINTERN db_ret_t Db_set_h_hash(struct Db *self,uint32_t (*h_hash_fcn)(DB *,void const *,uint32_t)){
 		return self->set_h_hash(self, h_hash_fcn);
 	}
-SWIGINTERN db_ret_t Db_set_h_nelem(struct Db *self,u_int32_t h_nelem){
+SWIGINTERN db_ret_t Db_set_h_nelem(struct Db *self,uint32_t h_nelem){
 		return self->set_h_nelem(self, h_nelem);
 	}
 SWIGINTERN db_ret_t Db_set_lk_exclusive(struct Db *self,int nowait){
@@ -3419,10 +3419,10 @@ SWIGINTERN db_ret_t Db_set_lk_exclusive(struct Db *self,int nowait){
 SWIGINTERN db_ret_t Db_set_lorder(struct Db *self,int lorder){
 		return self->set_lorder(self, lorder);
 	}
-SWIGINTERN db_ret_t Db_set_pagesize(struct Db *self,u_int32_t pagesize){
+SWIGINTERN db_ret_t Db_set_pagesize(struct Db *self,uint32_t pagesize){
 		return self->set_pagesize(self, pagesize);
 	}
-SWIGINTERN db_ret_t Db_set_partition(struct Db *self,u_int32_t parts,DBT *keys,u_int32_t (*db_partition_fcn)(DB *,DBT *)){
+SWIGINTERN db_ret_t Db_set_partition(struct Db *self,uint32_t parts,DBT *keys,uint32_t (*db_partition_fcn)(DB *,DBT *)){
 		return self->set_partition(self, parts, keys, db_partition_fcn);
 	}
 SWIGINTERN db_ret_t Db_set_partition_dirs(struct Db *self,char const **dirp){
@@ -3434,7 +3434,7 @@ SWIGINTERN db_ret_t Db_set_priority(struct Db *self,DB_CACHE_PRIORITY priority){
 SWIGINTERN db_ret_t Db_set_re_delim(struct Db *self,int re_delim){
 		return self->set_re_delim(self, re_delim);
 	}
-SWIGINTERN db_ret_t Db_set_re_len(struct Db *self,u_int32_t re_len){
+SWIGINTERN db_ret_t Db_set_re_len(struct Db *self,uint32_t re_len){
 		return self->set_re_len(self, re_len);
 	}
 SWIGINTERN db_ret_t Db_set_re_pad(struct Db *self,int re_pad){
@@ -3443,35 +3443,35 @@ SWIGINTERN db_ret_t Db_set_re_pad(struct Db *self,int re_pad){
 SWIGINTERN db_ret_t Db_set_re_source(struct Db *self,char *source){
 		return self->set_re_source(self, source);
 	}
-SWIGINTERN db_ret_t Db_set_q_extentsize(struct Db *self,u_int32_t extentsize){
+SWIGINTERN db_ret_t Db_set_q_extentsize(struct Db *self,uint32_t extentsize){
 		return self->set_q_extentsize(self, extentsize);
 	}
 SWIGINTERN db_ret_t Db_sort_multiple(struct Db *self,DBT *key,DBT *data){
 		return self->sort_multiple(self, key, data, 0);
 	}
-SWIGINTERN void *Db_stat(struct Db *self,DB_TXN *txnid,u_int32_t flags){
+SWIGINTERN void *Db_stat(struct Db *self,DB_TXN *txnid,uint32_t flags){
 		void *statp = NULL;
 		errno = self->stat(self, txnid, &statp, flags);
 		return statp;
 	}
-SWIGINTERN db_ret_t Db_sync(struct Db *self,u_int32_t flags){
+SWIGINTERN db_ret_t Db_sync(struct Db *self,uint32_t flags){
 		return self->sync(self, flags);
 	}
-SWIGINTERN int Db_truncate(struct Db *self,DB_TXN *txnid,u_int32_t flags){
-		u_int32_t count = 0;
+SWIGINTERN int Db_truncate(struct Db *self,DB_TXN *txnid,uint32_t flags){
+		uint32_t count = 0;
 		errno = self->truncate(self, txnid, &count, flags);
 		return count;
 	}
-SWIGINTERN db_ret_t Db_upgrade(struct Db *self,char const *file,u_int32_t flags){
+SWIGINTERN db_ret_t Db_upgrade(struct Db *self,char const *file,uint32_t flags){
 		return self->upgrade(self, file, flags);
 	}
-SWIGINTERN int_bool Db_verify(struct Db *self,char const *file,char const *database,struct __db_out_stream outfile,u_int32_t flags){
+SWIGINTERN int_bool Db_verify(struct Db *self,char const *file,char const *database,struct __db_out_stream outfile,uint32_t flags){
 		/*
 		 * We can't easily #include "dbinc/db_ext.h" because of name
 		 * clashes, so we declare this explicitly.
 		 */
 		extern int __db_verify_internal __P((DB *, const char *, const
-		    char *, void *, int (*)(void *, const void *), u_int32_t));
+		    char *, void *, int (*)(void *, const void *), uint32_t));
 		errno = __db_verify_internal(self, file, database,
 		    outfile.handle, outfile.callback, flags);
 		if (errno == DB_VERIFY_BAD) {
@@ -3483,25 +3483,25 @@ SWIGINTERN int_bool Db_verify(struct Db *self,char const *file,char const *datab
 SWIGINTERN db_ret_t Dbc_close(struct Dbc *self){
 		return self->close(self);
 	}
-SWIGINTERN int Dbc_cmp(struct Dbc *self,DBC *odbc,u_int32_t flags){
+SWIGINTERN int Dbc_cmp(struct Dbc *self,DBC *odbc,uint32_t flags){
 		int result = 0;
 		errno = self->cmp(self, odbc, &result, flags);
 		return result;
 	}
-SWIGINTERN db_recno_t Dbc_count(struct Dbc *self,u_int32_t flags){
+SWIGINTERN db_recno_t Dbc_count(struct Dbc *self,uint32_t flags){
 		db_recno_t count = 0;
 		errno = self->count(self, &count, flags);
 		return count;
 	}
-SWIGINTERN int Dbc_del(struct Dbc *self,u_int32_t flags){
+SWIGINTERN int Dbc_del(struct Dbc *self,uint32_t flags){
 		return self->del(self, flags);
 	}
-SWIGINTERN DBC *Dbc_dup(struct Dbc *self,u_int32_t flags){
+SWIGINTERN DBC *Dbc_dup(struct Dbc *self,uint32_t flags){
 		DBC *newcurs = NULL;
 		errno = self->dup(self, &newcurs, flags);
 		return newcurs;
 	}
-SWIGINTERN int Dbc_get(struct Dbc *self,DBT *key,DBT *data,u_int32_t flags){
+SWIGINTERN int Dbc_get(struct Dbc *self,DBT *key,DBT *data,uint32_t flags){
 		return self->get(self, key, data, flags);
 	}
 SWIGINTERN DB_CACHE_PRIORITY Dbc_get_priority(struct Dbc *self){
@@ -3509,29 +3509,29 @@ SWIGINTERN DB_CACHE_PRIORITY Dbc_get_priority(struct Dbc *self){
 		errno = self->get_priority(self, &ret);
 		return ret;
 	}
-SWIGINTERN int Dbc_pget(struct Dbc *self,DBT *key,DBT *pkey,DBT *data,u_int32_t flags){
+SWIGINTERN int Dbc_pget(struct Dbc *self,DBT *key,DBT *pkey,DBT *data,uint32_t flags){
 		return self->pget(self, key, pkey, data, flags);
 	}
-SWIGINTERN int Dbc_put(struct Dbc *self,DBT *key,DBT *db_put_data,u_int32_t flags){
+SWIGINTERN int Dbc_put(struct Dbc *self,DBT *key,DBT *db_put_data,uint32_t flags){
 		return self->put(self, key, db_put_data, flags);
 	}
 SWIGINTERN db_ret_t Dbc_set_priority(struct Dbc *self,DB_CACHE_PRIORITY priority){
 		return self->set_priority(self, priority);
 	}
-SWIGINTERN struct DbEnv *new_DbEnv(u_int32_t flags){
+SWIGINTERN struct DbEnv *new_DbEnv(uint32_t flags){
 		DB_ENV *self = NULL;
 		errno = db_env_create(&self, flags);
 		if (errno == 0)
 			self->env->dbt_usercopy = __dbj_dbt_memcopy;
 		return self;
 	}
-SWIGINTERN db_ret_t DbEnv_close(struct DbEnv *self,u_int32_t flags){
+SWIGINTERN db_ret_t DbEnv_close(struct DbEnv *self,uint32_t flags){
 		return self->close(self, flags);
 	}
-SWIGINTERN db_ret_t DbEnv_dbremove(struct DbEnv *self,DB_TXN *txnid,char const *file,char const *database,u_int32_t flags){
+SWIGINTERN db_ret_t DbEnv_dbremove(struct DbEnv *self,DB_TXN *txnid,char const *file,char const *database,uint32_t flags){
 		return self->dbremove(self, txnid, file, database, flags);
 	}
-SWIGINTERN db_ret_t DbEnv_dbrename(struct DbEnv *self,DB_TXN *txnid,char const *file,char const *database,char const *newname,u_int32_t flags){
+SWIGINTERN db_ret_t DbEnv_dbrename(struct DbEnv *self,DB_TXN *txnid,char const *file,char const *database,char const *newname,uint32_t flags){
 		return self->dbrename(self,
 		    txnid, file, database, newname, flags);
 	}
@@ -3546,7 +3546,7 @@ SWIGINTERN DB_TXN *DbEnv_cdsgroup_begin(struct DbEnv *self){
 		errno = self->cdsgroup_begin(self, &tid);
 		return tid;
 	}
-SWIGINTERN db_ret_t DbEnv_fileid_reset(struct DbEnv *self,char const *file,u_int32_t flags){
+SWIGINTERN db_ret_t DbEnv_fileid_reset(struct DbEnv *self,char const *file,uint32_t flags){
 		return self->fileid_reset(self, file, flags);
 	}
 SWIGINTERN char const **DbEnv_get_data_dirs(struct DbEnv *self){
@@ -3554,13 +3554,13 @@ SWIGINTERN char const **DbEnv_get_data_dirs(struct DbEnv *self){
 		errno = self->get_data_dirs(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t DbEnv_get_encrypt_flags(struct DbEnv *self){
-		u_int32_t ret = 0;
+SWIGINTERN uint32_t DbEnv_get_encrypt_flags(struct DbEnv *self){
+		uint32_t ret = 0;
 		CRYPTO_ONLY(errno = self->get_encrypt_flags(self, &ret))
 		return ret;
 	}
-SWIGINTERN u_int32_t DbEnv_get_flags(struct DbEnv *self){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_get_flags(struct DbEnv *self){
+		uint32_t ret;
 		errno = self->get_flags(self, &ret);
 		return ret;
 	}
@@ -3574,8 +3574,8 @@ SWIGINTERN char const *DbEnv_get_intermediate_dir_mode(struct DbEnv *self){
 		errno = self->get_intermediate_dir_mode(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t DbEnv_get_open_flags(struct DbEnv *self){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_get_open_flags(struct DbEnv *self){
+		uint32_t ret;
 		errno = self->get_open_flags(self, &ret);
 		return ret;
 	}
@@ -3595,7 +3595,7 @@ SWIGINTERN char const *DbEnv_get_tmp_dir(struct DbEnv *self){
 		errno = self->get_tmp_dir(self, &ret);
 		return ret;
 	}
-SWIGINTERN int_bool DbEnv_get_verbose(struct DbEnv *self,u_int32_t which){
+SWIGINTERN int_bool DbEnv_get_verbose(struct DbEnv *self,uint32_t which){
 		int ret;
 		errno = self->get_verbose(self, which, &ret);
 		return ret;
@@ -3603,24 +3603,24 @@ SWIGINTERN int_bool DbEnv_get_verbose(struct DbEnv *self,u_int32_t which){
 SWIGINTERN int_bool DbEnv_is_bigendian(struct DbEnv *self){
 		return self->is_bigendian();
 	}
-SWIGINTERN db_ret_t DbEnv_lsn_reset(struct DbEnv *self,char const *file,u_int32_t flags){
+SWIGINTERN db_ret_t DbEnv_lsn_reset(struct DbEnv *self,char const *file,uint32_t flags){
 		return self->lsn_reset(self, file, flags);
 	}
-SWIGINTERN db_ret_t DbEnv_open(struct DbEnv *self,char const *db_home,u_int32_t flags,int mode){
+SWIGINTERN db_ret_t DbEnv_open(struct DbEnv *self,char const *db_home,uint32_t flags,int mode){
 		return self->open(self, db_home, flags, mode);
 	}
-SWIGINTERN db_ret_t DbEnv_remove(struct DbEnv *self,char const *db_home,u_int32_t flags){
+SWIGINTERN db_ret_t DbEnv_remove(struct DbEnv *self,char const *db_home,uint32_t flags){
 		return self->remove(self, db_home, flags);
 	}
 SWIGINTERN db_ret_t DbEnv_set_cachesize(struct DbEnv *self,jlong bytes,int ncache){
 		return self->set_cachesize(self,
-		    (u_int32_t)(bytes / GIGABYTE),
-		    (u_int32_t)(bytes % GIGABYTE), ncache);
+		    (uint32_t)(bytes / GIGABYTE),
+		    (uint32_t)(bytes % GIGABYTE), ncache);
 	}
 SWIGINTERN db_ret_t DbEnv_set_cache_max(struct DbEnv *self,jlong bytes){
 		return self->set_cache_max(self,
-		    (u_int32_t)(bytes / GIGABYTE),
-		    (u_int32_t)(bytes % GIGABYTE));
+		    (uint32_t)(bytes / GIGABYTE),
+		    (uint32_t)(bytes % GIGABYTE));
 	}
 SWIGINTERN db_ret_t DbEnv_set_create_dir(struct DbEnv *self,char const *dir){
 		return self->set_create_dir(self, dir);
@@ -3631,13 +3631,13 @@ SWIGINTERN db_ret_t DbEnv_add_data_dir(struct DbEnv *self,char const *dir){
 SWIGINTERN db_ret_t DbEnv_set_intermediate_dir_mode(struct DbEnv *self,char const *mode){
 		return self->set_intermediate_dir_mode(self, mode);
 	}
-SWIGINTERN db_ret_t DbEnv_set_encrypt(struct DbEnv *self,char const *passwd,u_int32_t flags){
+SWIGINTERN db_ret_t DbEnv_set_encrypt(struct DbEnv *self,char const *passwd,uint32_t flags){
 		return self->set_encrypt(self, passwd, flags);
 	}
 SWIGINTERN void DbEnv_set_errcall(struct DbEnv *self,void (*db_errcall_fcn)(DB_ENV const *,char const *,char const *)){
 		self->set_errcall(self, db_errcall_fcn);
 	}
-SWIGINTERN db_ret_t DbEnv_set_flags(struct DbEnv *self,u_int32_t flags,int_bool onoff){
+SWIGINTERN db_ret_t DbEnv_set_flags(struct DbEnv *self,uint32_t flags,int_bool onoff){
 		return self->set_flags(self, flags, onoff);
 	}
 SWIGINTERN db_ret_t DbEnv_set_feedback(struct DbEnv *self,void (*env_feedback_fcn)(DB_ENV *,int,int)){
@@ -3655,10 +3655,10 @@ SWIGINTERN db_ret_t DbEnv_set_mp_max_write(struct DbEnv *self,int maxwrite,db_ti
 SWIGINTERN db_ret_t DbEnv_set_mp_mmapsize(struct DbEnv *self,size_t mp_mmapsize){
 		return self->set_mp_mmapsize(self, mp_mmapsize);
 	}
-SWIGINTERN db_ret_t DbEnv_set_mp_pagesize(struct DbEnv *self,u_int32_t mp_pagesize){
+SWIGINTERN db_ret_t DbEnv_set_mp_pagesize(struct DbEnv *self,uint32_t mp_pagesize){
 		return self->set_mp_pagesize(self, mp_pagesize);
 	}
-SWIGINTERN db_ret_t DbEnv_set_mp_tablesize(struct DbEnv *self,u_int32_t mp_tablesize){
+SWIGINTERN db_ret_t DbEnv_set_mp_tablesize(struct DbEnv *self,uint32_t mp_tablesize){
 		return self->set_mp_tablesize(self, mp_tablesize);
 	}
 SWIGINTERN void DbEnv_set_msgcall(struct DbEnv *self,void (*db_msgcall_fcn)(DB_ENV const *,char const *)){
@@ -3670,25 +3670,25 @@ SWIGINTERN db_ret_t DbEnv_set_paniccall(struct DbEnv *self,void (*db_panic_fcn)(
 SWIGINTERN db_ret_t DbEnv_set_shm_key(struct DbEnv *self,long shm_key){
 		return self->set_shm_key(self, shm_key);
 	}
-SWIGINTERN db_ret_t DbEnv_set_timeout(struct DbEnv *self,db_timeout_t timeout,u_int32_t flags){
+SWIGINTERN db_ret_t DbEnv_set_timeout(struct DbEnv *self,db_timeout_t timeout,uint32_t flags){
 		return self->set_timeout(self, timeout, flags);
 	}
 SWIGINTERN db_ret_t DbEnv_set_tmp_dir(struct DbEnv *self,char const *dir){
 		return self->set_tmp_dir(self, dir);
 	}
-SWIGINTERN db_ret_t DbEnv_set_tx_max(struct DbEnv *self,u_int32_t max){
+SWIGINTERN db_ret_t DbEnv_set_tx_max(struct DbEnv *self,uint32_t max){
 		return self->set_tx_max(self, max);
 	}
 SWIGINTERN db_ret_t DbEnv_set_app_dispatch(struct DbEnv *self,int (*tx_recover)(DB_ENV *,DBT *,DB_LSN *,db_recops)){
 		return self->set_app_dispatch(self, tx_recover);
 	}
-SWIGINTERN db_ret_t DbEnv_set_event_notify(struct DbEnv *self,void (*event_notify)(DB_ENV *,u_int32_t,void *)){
+SWIGINTERN db_ret_t DbEnv_set_event_notify(struct DbEnv *self,void (*event_notify)(DB_ENV *,uint32_t,void *)){
 		return self->set_event_notify(self, event_notify);
 	}
 SWIGINTERN db_ret_t DbEnv_set_tx_timestamp(struct DbEnv *self,time_t *timestamp){
 		return self->set_tx_timestamp(self, timestamp);
 	}
-SWIGINTERN db_ret_t DbEnv_set_verbose(struct DbEnv *self,u_int32_t which,int_bool onoff){
+SWIGINTERN db_ret_t DbEnv_set_verbose(struct DbEnv *self,uint32_t which,int_bool onoff){
 		return self->set_verbose(self, which, onoff);
 	}
 SWIGINTERN struct __db_lk_conflicts DbEnv_get_lk_conflicts(struct DbEnv *self){
@@ -3697,75 +3697,75 @@ SWIGINTERN struct __db_lk_conflicts DbEnv_get_lk_conflicts(struct DbEnv *self){
 		    (const u_int8_t **)&ret.lk_conflicts, &ret.lk_modes);
 		return ret;
 	}
-SWIGINTERN u_int32_t DbEnv_get_lk_detect(struct DbEnv *self){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_get_lk_detect(struct DbEnv *self){
+		uint32_t ret;
 		errno = self->get_lk_detect(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t DbEnv_get_lk_max_locks(struct DbEnv *self){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_get_lk_max_locks(struct DbEnv *self){
+		uint32_t ret;
 		errno = self->get_lk_max_locks(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t DbEnv_get_lk_max_lockers(struct DbEnv *self){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_get_lk_max_lockers(struct DbEnv *self){
+		uint32_t ret;
 		errno = self->get_lk_max_lockers(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t DbEnv_get_lk_max_objects(struct DbEnv *self){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_get_lk_max_objects(struct DbEnv *self){
+		uint32_t ret;
 		errno = self->get_lk_max_objects(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t DbEnv_get_lk_partitions(struct DbEnv *self){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_get_lk_partitions(struct DbEnv *self){
+		uint32_t ret;
 		errno = self->get_lk_partitions(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t DbEnv_get_lk_priority(struct DbEnv *self,u_int32_t lockerid){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_get_lk_priority(struct DbEnv *self,uint32_t lockerid){
+		uint32_t ret;
 		errno = self->get_lk_priority(self, lockerid, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t DbEnv_get_lk_tablesize(struct DbEnv *self){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_get_lk_tablesize(struct DbEnv *self){
+		uint32_t ret;
 		errno = self->get_lk_tablesize(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t DbEnv_get_memory_init(struct DbEnv *self,u_int32_t config_type){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_get_memory_init(struct DbEnv *self,uint32_t config_type){
+		uint32_t ret;
 		errno = self->get_memory_init(self, (DB_MEM_CONFIG)config_type, &ret);
 		return ret;
 	}
 SWIGINTERN jlong DbEnv_get_memory_max(struct DbEnv *self){
-		u_int32_t gbytes, bytes;
+		uint32_t gbytes, bytes;
 		errno = self->get_memory_max(self, &gbytes, &bytes);
 		return (jlong)gbytes * GIGABYTE + bytes;
 	}
-SWIGINTERN int DbEnv_lock_detect(struct DbEnv *self,u_int32_t flags,u_int32_t atype){
+SWIGINTERN int DbEnv_lock_detect(struct DbEnv *self,uint32_t flags,uint32_t atype){
 		int aborted;
 		errno = self->lock_detect(self, flags, atype, &aborted);
 		return aborted;
 	}
-SWIGINTERN DB_LOCK *DbEnv_lock_get(struct DbEnv *self,u_int32_t locker,u_int32_t flags,DBT *object,db_lockmode_t lock_mode){
+SWIGINTERN DB_LOCK *DbEnv_lock_get(struct DbEnv *self,uint32_t locker,uint32_t flags,DBT *object,db_lockmode_t lock_mode){
 		DB_LOCK *lock = NULL;
 		if ((errno = __os_malloc(self->env, sizeof (DB_LOCK), &lock)) == 0)
 			errno = self->lock_get(self, locker, flags, object,
 			    lock_mode, lock);
 		return lock;
 	}
-SWIGINTERN u_int32_t DbEnv_lock_id(struct DbEnv *self){
-		u_int32_t id;
+SWIGINTERN uint32_t DbEnv_lock_id(struct DbEnv *self){
+		uint32_t id;
 		errno = self->lock_id(self, &id);
 		return id;
 	}
-SWIGINTERN db_ret_t DbEnv_lock_id_free(struct DbEnv *self,u_int32_t id){
+SWIGINTERN db_ret_t DbEnv_lock_id_free(struct DbEnv *self,uint32_t id){
 		return self->lock_id_free(self, id);
 	}
 SWIGINTERN db_ret_t DbEnv_lock_put(struct DbEnv *self,DB_LOCK *lock){
 		return self->lock_put(self, lock);
 	}
-SWIGINTERN DB_LOCK_STAT *DbEnv_lock_stat(struct DbEnv *self,u_int32_t flags){
+SWIGINTERN DB_LOCK_STAT *DbEnv_lock_stat(struct DbEnv *self,uint32_t flags){
 		DB_LOCK_STAT *statp = NULL;
 		errno = self->lock_stat(self, &statp, flags);
 		return statp;
@@ -3774,37 +3774,37 @@ SWIGINTERN db_ret_t DbEnv_set_lk_conflicts(struct DbEnv *self,struct __db_lk_con
 		return self->set_lk_conflicts(self,
 		    conflicts.lk_conflicts, conflicts.lk_modes);
 	}
-SWIGINTERN db_ret_t DbEnv_set_lk_detect(struct DbEnv *self,u_int32_t detect){
+SWIGINTERN db_ret_t DbEnv_set_lk_detect(struct DbEnv *self,uint32_t detect){
 		return self->set_lk_detect(self, detect);
 	}
-SWIGINTERN db_ret_t DbEnv_set_lk_max_lockers(struct DbEnv *self,u_int32_t max){
+SWIGINTERN db_ret_t DbEnv_set_lk_max_lockers(struct DbEnv *self,uint32_t max){
 		return self->set_lk_max_lockers(self, max);
 	}
-SWIGINTERN db_ret_t DbEnv_set_lk_max_locks(struct DbEnv *self,u_int32_t max){
+SWIGINTERN db_ret_t DbEnv_set_lk_max_locks(struct DbEnv *self,uint32_t max){
 		return self->set_lk_max_locks(self, max);
 	}
-SWIGINTERN db_ret_t DbEnv_set_lk_max_objects(struct DbEnv *self,u_int32_t max){
+SWIGINTERN db_ret_t DbEnv_set_lk_max_objects(struct DbEnv *self,uint32_t max){
 		return self->set_lk_max_objects(self, max);
 	}
-SWIGINTERN db_ret_t DbEnv_set_lk_partitions(struct DbEnv *self,u_int32_t partitions){
+SWIGINTERN db_ret_t DbEnv_set_lk_partitions(struct DbEnv *self,uint32_t partitions){
 		return self->set_lk_partitions(self, partitions);
 	}
-SWIGINTERN db_ret_t DbEnv_set_lk_priority(struct DbEnv *self,u_int32_t lockerid,u_int32_t priority){
+SWIGINTERN db_ret_t DbEnv_set_lk_priority(struct DbEnv *self,uint32_t lockerid,uint32_t priority){
 		return self->set_lk_priority(self, lockerid, priority);
 	}
-SWIGINTERN db_ret_t DbEnv_set_lk_tablesize(struct DbEnv *self,u_int32_t size){
+SWIGINTERN db_ret_t DbEnv_set_lk_tablesize(struct DbEnv *self,uint32_t size){
 		return self->set_lk_tablesize(self, size);
 	}
-SWIGINTERN db_ret_t DbEnv_set_memory_init(struct DbEnv *self,u_int32_t config_type,u_int32_t value){
+SWIGINTERN db_ret_t DbEnv_set_memory_init(struct DbEnv *self,uint32_t config_type,uint32_t value){
 		return self->set_memory_init(self, (DB_MEM_CONFIG)config_type, value);
 	}
 SWIGINTERN db_ret_t DbEnv_set_memory_max(struct DbEnv *self,jlong bytes){
 		return self->set_memory_max(self,
-		    (u_int32_t)(bytes / GIGABYTE),
-		    (u_int32_t)(bytes % GIGABYTE));
+		    (uint32_t)(bytes / GIGABYTE),
+		    (uint32_t)(bytes % GIGABYTE));
 	}
-SWIGINTERN u_int32_t DbEnv_get_lg_bsize(struct DbEnv *self){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_get_lg_bsize(struct DbEnv *self){
+		uint32_t ret;
 		errno = self->get_lg_bsize(self, &ret);
 		return ret;
 	}
@@ -3818,17 +3818,17 @@ SWIGINTERN int DbEnv_get_lg_filemode(struct DbEnv *self){
 		errno = self->get_lg_filemode(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t DbEnv_get_lg_max(struct DbEnv *self){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_get_lg_max(struct DbEnv *self){
+		uint32_t ret;
 		errno = self->get_lg_max(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t DbEnv_get_lg_regionmax(struct DbEnv *self){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_get_lg_regionmax(struct DbEnv *self){
+		uint32_t ret;
 		errno = self->get_lg_regionmax(self, &ret);
 		return ret;
 	}
-SWIGINTERN char **DbEnv_log_archive(struct DbEnv *self,u_int32_t flags){
+SWIGINTERN char **DbEnv_log_archive(struct DbEnv *self,uint32_t flags){
 		char **list = NULL;
 		errno = self->log_archive(self, &list, flags);
 		return list;
@@ -3836,7 +3836,7 @@ SWIGINTERN char **DbEnv_log_archive(struct DbEnv *self,u_int32_t flags){
 SWIGINTERN int DbEnv_log_compare(DB_LSN const *lsn0,DB_LSN const *lsn1){
 		return log_compare(lsn0, lsn1);
 	}
-SWIGINTERN DB_LOGC *DbEnv_log_cursor(struct DbEnv *self,u_int32_t flags){
+SWIGINTERN DB_LOGC *DbEnv_log_cursor(struct DbEnv *self,uint32_t flags){
 		DB_LOGC *cursor = NULL;
 		errno = self->log_cursor(self, &cursor, flags);
 		return cursor;
@@ -3849,31 +3849,31 @@ SWIGINTERN char *DbEnv_log_file(struct DbEnv *self,DB_LSN *lsn){
 SWIGINTERN db_ret_t DbEnv_log_flush(struct DbEnv *self,DB_LSN const *lsn_or_null){
 		return self->log_flush(self, lsn_or_null);
 	}
-SWIGINTERN int_bool DbEnv_log_get_config(struct DbEnv *self,u_int32_t which){
+SWIGINTERN int_bool DbEnv_log_get_config(struct DbEnv *self,uint32_t which){
 		int ret;
 		errno = self->log_get_config(self, which, &ret);
 		return ret;
 	}
-SWIGINTERN db_ret_t DbEnv_log_put(struct DbEnv *self,DB_LSN *lsn,DBT const *data,u_int32_t flags){
+SWIGINTERN db_ret_t DbEnv_log_put(struct DbEnv *self,DB_LSN *lsn,DBT const *data,uint32_t flags){
 		return self->log_put(self, lsn, data, flags);
 	}
 SWIGINTERN db_ret_t DbEnv_log_print(struct DbEnv *self,DB_TXN *txn,char const *msg){
 		return self->log_printf(self, txn, "%s", msg);
 	}
-SWIGINTERN db_ret_t DbEnv_log_set_config(struct DbEnv *self,u_int32_t which,int_bool onoff){
+SWIGINTERN db_ret_t DbEnv_log_set_config(struct DbEnv *self,uint32_t which,int_bool onoff){
 		return self->log_set_config(self, which, onoff);
 	}
-SWIGINTERN DB_LOG_STAT *DbEnv_log_stat(struct DbEnv *self,u_int32_t flags){
+SWIGINTERN DB_LOG_STAT *DbEnv_log_stat(struct DbEnv *self,uint32_t flags){
 		DB_LOG_STAT *sp = NULL;
 		errno = self->log_stat(self, &sp, flags);
 		return sp;
 	}
-SWIGINTERN int DbEnv_log_verify(struct DbEnv *self,char const *envhome,u_int32_t cachesz,char const *dbfile,char const *dbname,time_t stime,time_t etime,u_int32_t stfile,u_int32_t stoffset,u_int32_t efile,u_int32_t eoffset,int caf,int verbose){
+SWIGINTERN int DbEnv_log_verify(struct DbEnv *self,char const *envhome,uint32_t cachesz,char const *dbfile,char const *dbname,time_t stime,time_t etime,uint32_t stfile,uint32_t stoffset,uint32_t efile,uint32_t eoffset,int caf,int verbose){
                 return self->env->log_verify_wrap(self->env, envhome, cachesz,
                     dbfile, dbname, stime, etime, stfile, stoffset, efile, 
                     eoffset, caf, verbose);
         }
-SWIGINTERN db_ret_t DbEnv_set_lg_bsize(struct DbEnv *self,u_int32_t lg_bsize){
+SWIGINTERN db_ret_t DbEnv_set_lg_bsize(struct DbEnv *self,uint32_t lg_bsize){
 		return self->set_lg_bsize(self, lg_bsize);
 	}
 SWIGINTERN db_ret_t DbEnv_set_lg_dir(struct DbEnv *self,char const *dir){
@@ -3882,14 +3882,14 @@ SWIGINTERN db_ret_t DbEnv_set_lg_dir(struct DbEnv *self,char const *dir){
 SWIGINTERN db_ret_t DbEnv_set_lg_filemode(struct DbEnv *self,int mode){
 		return self->set_lg_filemode(self, mode);
 	}
-SWIGINTERN db_ret_t DbEnv_set_lg_max(struct DbEnv *self,u_int32_t lg_max){
+SWIGINTERN db_ret_t DbEnv_set_lg_max(struct DbEnv *self,uint32_t lg_max){
 		return self->set_lg_max(self, lg_max);
 	}
-SWIGINTERN db_ret_t DbEnv_set_lg_regionmax(struct DbEnv *self,u_int32_t lg_regionmax){
+SWIGINTERN db_ret_t DbEnv_set_lg_regionmax(struct DbEnv *self,uint32_t lg_regionmax){
 		return self->set_lg_regionmax(self, lg_regionmax);
 	}
 SWIGINTERN jlong DbEnv_get_cachesize(struct DbEnv *self){
-		u_int32_t gbytes, bytes;
+		uint32_t gbytes, bytes;
 		errno = self->get_cachesize(self, &gbytes, &bytes, NULL);
 		return (jlong)gbytes * GIGABYTE + bytes;
 	}
@@ -3899,7 +3899,7 @@ SWIGINTERN int DbEnv_get_cachesize_ncache(struct DbEnv *self){
 		return ret;
 	}
 SWIGINTERN jlong DbEnv_get_cache_max(struct DbEnv *self){
-		u_int32_t gbytes, bytes;
+		uint32_t gbytes, bytes;
 		errno = self->get_cache_max(self, &gbytes, &bytes);
 		return (jlong)gbytes * GIGABYTE + bytes;
 	}
@@ -3931,21 +3931,21 @@ SWIGINTERN size_t DbEnv_get_mp_mmapsize(struct DbEnv *self){
 		return ret;
 	}
 SWIGINTERN int DbEnv_get_mp_pagesize(struct DbEnv *self){
-		u_int32_t ret;
+		uint32_t ret;
 		errno = self->get_mp_pagesize(self, &ret);
 		return ret;
 	}
 SWIGINTERN int DbEnv_get_mp_tablesize(struct DbEnv *self){
-		u_int32_t ret;
+		uint32_t ret;
 		errno = self->get_mp_tablesize(self, &ret);
 		return ret;
 	}
-SWIGINTERN DB_MPOOL_STAT *DbEnv_memp_stat(struct DbEnv *self,u_int32_t flags){
+SWIGINTERN DB_MPOOL_STAT *DbEnv_memp_stat(struct DbEnv *self,uint32_t flags){
 		DB_MPOOL_STAT *mp_stat = NULL;
 		errno = self->memp_stat(self, &mp_stat, NULL, flags);
 		return mp_stat;
 	}
-SWIGINTERN DB_MPOOL_FSTAT **DbEnv_memp_fstat(struct DbEnv *self,u_int32_t flags){
+SWIGINTERN DB_MPOOL_FSTAT **DbEnv_memp_fstat(struct DbEnv *self,uint32_t flags){
 		DB_MPOOL_FSTAT **mp_fstat = NULL;
 		errno = self->memp_stat(self, NULL, &mp_fstat, flags);
 		return mp_fstat;
@@ -3958,53 +3958,53 @@ SWIGINTERN int DbEnv_memp_trickle(struct DbEnv *self,int percent){
 		errno = self->memp_trickle(self, percent, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t DbEnv_mutex_get_align(struct DbEnv *self){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_mutex_get_align(struct DbEnv *self){
+		uint32_t ret;
 		errno = self->mutex_get_align(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t DbEnv_mutex_get_increment(struct DbEnv *self){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_mutex_get_increment(struct DbEnv *self){
+		uint32_t ret;
 		errno = self->mutex_get_increment(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t DbEnv_mutex_get_init(struct DbEnv *self){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_mutex_get_init(struct DbEnv *self){
+		uint32_t ret;
 		errno = self->mutex_get_init(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t DbEnv_mutex_get_max(struct DbEnv *self){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_mutex_get_max(struct DbEnv *self){
+		uint32_t ret;
 		errno = self->mutex_get_max(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t DbEnv_mutex_get_tas_spins(struct DbEnv *self){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_mutex_get_tas_spins(struct DbEnv *self){
+		uint32_t ret;
 		errno = self->mutex_get_tas_spins(self, &ret);
 		return ret;
 	}
-SWIGINTERN db_ret_t DbEnv_mutex_set_align(struct DbEnv *self,u_int32_t align){
+SWIGINTERN db_ret_t DbEnv_mutex_set_align(struct DbEnv *self,uint32_t align){
 		return self->mutex_set_align(self, align);
 	}
-SWIGINTERN db_ret_t DbEnv_mutex_set_increment(struct DbEnv *self,u_int32_t increment){
+SWIGINTERN db_ret_t DbEnv_mutex_set_increment(struct DbEnv *self,uint32_t increment){
 		return self->mutex_set_increment(self, increment);
 	}
-SWIGINTERN db_ret_t DbEnv_mutex_set_init(struct DbEnv *self,u_int32_t mutex_init){
+SWIGINTERN db_ret_t DbEnv_mutex_set_init(struct DbEnv *self,uint32_t mutex_init){
 		return self->mutex_set_init(self, mutex_init);
 	}
-SWIGINTERN db_ret_t DbEnv_mutex_set_max(struct DbEnv *self,u_int32_t mutex_max){
+SWIGINTERN db_ret_t DbEnv_mutex_set_max(struct DbEnv *self,uint32_t mutex_max){
 		return self->mutex_set_max(self, mutex_max);
 	}
-SWIGINTERN db_ret_t DbEnv_mutex_set_tas_spins(struct DbEnv *self,u_int32_t tas_spins){
+SWIGINTERN db_ret_t DbEnv_mutex_set_tas_spins(struct DbEnv *self,uint32_t tas_spins){
 		return self->mutex_set_tas_spins(self, tas_spins);
 	}
-SWIGINTERN DB_MUTEX_STAT *DbEnv_mutex_stat(struct DbEnv *self,u_int32_t flags){
+SWIGINTERN DB_MUTEX_STAT *DbEnv_mutex_stat(struct DbEnv *self,uint32_t flags){
 		DB_MUTEX_STAT *statp = NULL;
 		errno = self->mutex_stat(self, &statp, flags);
 		return statp;
 	}
-SWIGINTERN u_int32_t DbEnv_get_tx_max(struct DbEnv *self){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_get_tx_max(struct DbEnv *self){
+		uint32_t ret;
 		errno = self->get_tx_max(self, &ret);
 		return ret;
 	}
@@ -4013,20 +4013,20 @@ SWIGINTERN time_t DbEnv_get_tx_timestamp(struct DbEnv *self){
 		errno = self->get_tx_timestamp(self, &ret);
 		return ret;
 	}
-SWIGINTERN db_timeout_t DbEnv_get_timeout(struct DbEnv *self,u_int32_t flag){
+SWIGINTERN db_timeout_t DbEnv_get_timeout(struct DbEnv *self,uint32_t flag){
 		db_timeout_t ret;
 		errno = self->get_timeout(self, &ret, flag);
 		return ret;
 	}
-SWIGINTERN int DbEnv_txn_applied(struct DbEnv *self,DB_TXN_TOKEN *token,u_int32_t maxwait,u_int32_t flags){
+SWIGINTERN int DbEnv_txn_applied(struct DbEnv *self,DB_TXN_TOKEN *token,uint32_t maxwait,uint32_t flags){
 		return self->txn_applied(self, token, maxwait, flags);
 	}
-SWIGINTERN DB_TXN *DbEnv_txn_begin(struct DbEnv *self,DB_TXN *parent,u_int32_t flags){
+SWIGINTERN DB_TXN *DbEnv_txn_begin(struct DbEnv *self,DB_TXN *parent,uint32_t flags){
 		DB_TXN *tid = NULL;
 		errno = self->txn_begin(self, parent, &tid, flags);
 		return tid;
 	}
-SWIGINTERN db_ret_t DbEnv_txn_checkpoint(struct DbEnv *self,u_int32_t kbyte,u_int32_t min,u_int32_t flags){
+SWIGINTERN db_ret_t DbEnv_txn_checkpoint(struct DbEnv *self,uint32_t kbyte,uint32_t min,uint32_t flags){
 		return self->txn_checkpoint(self, kbyte, min, flags);
 	}
 SWIGINTERN DB_PREPLIST *DbEnv_txn_recover(struct DbEnv *self,long count,long flags){
@@ -4047,17 +4047,17 @@ SWIGINTERN DB_PREPLIST *DbEnv_txn_recover(struct DbEnv *self,long count,long fla
 		preplist[retcount].txn = NULL;
 		return preplist;
 	}
-SWIGINTERN DB_TXN_STAT *DbEnv_txn_stat(struct DbEnv *self,u_int32_t flags){
+SWIGINTERN DB_TXN_STAT *DbEnv_txn_stat(struct DbEnv *self,uint32_t flags){
 		DB_TXN_STAT *statp = NULL;
 		errno = self->txn_stat(self, &statp, flags);
 		return statp;
 	}
 SWIGINTERN jlong DbEnv_rep_get_limit(struct DbEnv *self){
-		u_int32_t gbytes, bytes;
+		uint32_t gbytes, bytes;
 		errno = self->rep_get_limit(self, &gbytes, &bytes);
 		return (jlong)gbytes * GIGABYTE + bytes;
 	}
-SWIGINTERN db_ret_t DbEnv_rep_elect(struct DbEnv *self,u_int32_t nsites,int nvotes,u_int32_t flags){
+SWIGINTERN db_ret_t DbEnv_rep_elect(struct DbEnv *self,uint32_t nsites,int nvotes,uint32_t flags){
 		return self->rep_elect(self, nsites, nvotes, flags);
 	}
 SWIGINTERN int DbEnv_rep_process_message(struct DbEnv *self,DBT *control,DBT *rec,int envid,DB_LSN *ret_lsn){
@@ -4067,83 +4067,83 @@ SWIGINTERN int DbEnv_rep_process_message(struct DbEnv *self,DBT *control,DBT *re
 SWIGINTERN db_ret_t DbEnv_rep_flush(struct DbEnv *self){
 		return self->rep_flush(self);
 	}
-SWIGINTERN db_ret_t DbEnv_rep_set_config(struct DbEnv *self,u_int32_t which,int_bool onoff){
+SWIGINTERN db_ret_t DbEnv_rep_set_config(struct DbEnv *self,uint32_t which,int_bool onoff){
 		return self->rep_set_config(self, which, onoff);
 	}
-SWIGINTERN db_ret_t DbEnv_rep_set_clockskew(struct DbEnv *self,u_int32_t fast_clock,u_int32_t slow_clock){
+SWIGINTERN db_ret_t DbEnv_rep_set_clockskew(struct DbEnv *self,uint32_t fast_clock,uint32_t slow_clock){
 		return self->rep_set_clockskew(self, fast_clock, slow_clock);
 	}
-SWIGINTERN u_int32_t DbEnv_rep_get_clockskew_fast(struct DbEnv *self){
-		u_int32_t fast_clock, slow_clock;
+SWIGINTERN uint32_t DbEnv_rep_get_clockskew_fast(struct DbEnv *self){
+		uint32_t fast_clock, slow_clock;
 		errno = self->rep_get_clockskew(self, &fast_clock, &slow_clock);
 		return fast_clock;
 	}
-SWIGINTERN u_int32_t DbEnv_rep_get_clockskew_slow(struct DbEnv *self){
-		u_int32_t fast_clock, slow_clock;
+SWIGINTERN uint32_t DbEnv_rep_get_clockskew_slow(struct DbEnv *self){
+		uint32_t fast_clock, slow_clock;
 		errno = self->rep_get_clockskew(self, &fast_clock, &slow_clock);
 		return slow_clock;
 	}
-SWIGINTERN db_ret_t DbEnv_rep_start(struct DbEnv *self,DBT *cdata,u_int32_t flags){
+SWIGINTERN db_ret_t DbEnv_rep_start(struct DbEnv *self,DBT *cdata,uint32_t flags){
 		return self->rep_start(self, cdata, flags);
 	}
-SWIGINTERN db_ret_t DbEnv_rep_sync(struct DbEnv *self,u_int32_t flags){
+SWIGINTERN db_ret_t DbEnv_rep_sync(struct DbEnv *self,uint32_t flags){
 		return self->rep_sync(self, flags);
 	}
-SWIGINTERN int_bool DbEnv_rep_get_config(struct DbEnv *self,u_int32_t which){
+SWIGINTERN int_bool DbEnv_rep_get_config(struct DbEnv *self,uint32_t which){
 		int ret;
 		errno = self->rep_get_config(self, which, &ret);
 		return ret;
 	}
-SWIGINTERN DB_REP_STAT *DbEnv_rep_stat(struct DbEnv *self,u_int32_t flags){
+SWIGINTERN DB_REP_STAT *DbEnv_rep_stat(struct DbEnv *self,uint32_t flags){
 		DB_REP_STAT *statp = NULL;
 		errno = self->rep_stat(self, &statp, flags);
 		return statp;
 	}
 SWIGINTERN db_ret_t DbEnv_rep_set_limit(struct DbEnv *self,jlong bytes){
 		return self->rep_set_limit(self,
-		    (u_int32_t)(bytes / GIGABYTE),
-		    (u_int32_t)(bytes % GIGABYTE));
+		    (uint32_t)(bytes / GIGABYTE),
+		    (uint32_t)(bytes % GIGABYTE));
 	}
-SWIGINTERN u_int32_t DbEnv_rep_get_request_min(struct DbEnv *self){
-		u_int32_t min, max;
+SWIGINTERN uint32_t DbEnv_rep_get_request_min(struct DbEnv *self){
+		uint32_t min, max;
 		errno = self->rep_get_request(self, &min, &max);
 		return min;
 	}
-SWIGINTERN u_int32_t DbEnv_rep_get_request_max(struct DbEnv *self){
-		u_int32_t min, max;
+SWIGINTERN uint32_t DbEnv_rep_get_request_max(struct DbEnv *self){
+		uint32_t min, max;
 		errno = self->rep_get_request(self, &min, &max);
 		return max;
 	}
-SWIGINTERN DB_CHANNEL *DbEnv_repmgr_channel(struct DbEnv *self,int eid,u_int32_t flags){
+SWIGINTERN DB_CHANNEL *DbEnv_repmgr_channel(struct DbEnv *self,int eid,uint32_t flags){
 		DB_CHANNEL *channel = NULL;
 		errno = self->repmgr_channel(self, eid, &channel, flags);
 		return channel;
 	}
-SWIGINTERN db_ret_t DbEnv_rep_set_request(struct DbEnv *self,u_int32_t min,u_int32_t max){
+SWIGINTERN db_ret_t DbEnv_rep_set_request(struct DbEnv *self,uint32_t min,uint32_t max){
 		return self->rep_set_request(self, min, max);
 	}
-SWIGINTERN db_ret_t DbEnv_rep_set_transport(struct DbEnv *self,int envid,int (*send)(DB_ENV *,DBT const *,DBT const *,DB_LSN const *,int,u_int32_t)){
+SWIGINTERN db_ret_t DbEnv_rep_set_transport(struct DbEnv *self,int envid,int (*send)(DB_ENV *,DBT const *,DBT const *,DB_LSN const *,int,uint32_t)){
 		return self->rep_set_transport(self, envid, send);
 	}
-SWIGINTERN u_int32_t DbEnv_rep_get_nsites(struct DbEnv *self){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_rep_get_nsites(struct DbEnv *self){
+		uint32_t ret;
 		errno = self->rep_get_nsites(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t DbEnv_rep_get_priority(struct DbEnv *self){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_rep_get_priority(struct DbEnv *self){
+		uint32_t ret;
 		errno = self->rep_get_priority(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t DbEnv_rep_get_timeout(struct DbEnv *self,int which){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_rep_get_timeout(struct DbEnv *self,int which){
+		uint32_t ret;
 		errno = self->rep_get_timeout(self, which, &ret);
 		return ret;
 	}
-SWIGINTERN db_ret_t DbEnv_rep_set_nsites(struct DbEnv *self,u_int32_t number){
+SWIGINTERN db_ret_t DbEnv_rep_set_nsites(struct DbEnv *self,uint32_t number){
 		return self->rep_set_nsites(self, number);
 	}
-SWIGINTERN db_ret_t DbEnv_rep_set_priority(struct DbEnv *self,u_int32_t priority){
+SWIGINTERN db_ret_t DbEnv_rep_set_priority(struct DbEnv *self,uint32_t priority){
 		return self->rep_set_priority(self, priority);
 	}
 SWIGINTERN db_ret_t DbEnv_rep_set_timeout(struct DbEnv *self,int which,db_timeout_t timeout){
@@ -4172,7 +4172,7 @@ SWIGINTERN DB_SITE *DbEnv_repmgr_site_by_eid(struct DbEnv *self,int eid){
 		errno = self->repmgr_site_by_eid(self, eid, &site);
 		return site;
 	}
-SWIGINTERN db_ret_t DbEnv_repmgr_set_dispatch(struct DbEnv *self,void (*dispatch)(DB_ENV *,DB_CHANNEL *,DBT *,u_int32_t,u_int32_t),u_int32_t flags){
+SWIGINTERN db_ret_t DbEnv_repmgr_set_dispatch(struct DbEnv *self,void (*dispatch)(DB_ENV *,DB_CHANNEL *,DBT *,uint32_t,uint32_t),uint32_t flags){
 		return self->repmgr_msg_dispatch(self, dispatch, flags);
 	}
 SWIGINTERN struct __db_repmgr_sites DbEnv_repmgr_site_list(struct DbEnv *self){
@@ -4181,30 +4181,30 @@ SWIGINTERN struct __db_repmgr_sites DbEnv_repmgr_site_list(struct DbEnv *self){
 		    &sites.nsites, &sites.sites);
 		return sites;
 	}
-SWIGINTERN db_ret_t DbEnv_repmgr_start(struct DbEnv *self,int nthreads,u_int32_t flags){
+SWIGINTERN db_ret_t DbEnv_repmgr_start(struct DbEnv *self,int nthreads,uint32_t flags){
 		return self->repmgr_start(self, nthreads, flags);
 	}
-SWIGINTERN DB_REPMGR_STAT *DbEnv_repmgr_stat(struct DbEnv *self,u_int32_t flags){
+SWIGINTERN DB_REPMGR_STAT *DbEnv_repmgr_stat(struct DbEnv *self,uint32_t flags){
 		DB_REPMGR_STAT *statp = NULL;
 		errno = self->repmgr_stat(self, &statp, flags);
 		return statp;
 	}
-SWIGINTERN u_int32_t DbEnv_get_backup_config(struct DbEnv *self,u_int32_t config_type){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbEnv_get_backup_config(struct DbEnv *self,uint32_t config_type){
+		uint32_t ret;
 		errno = self->get_backup_config(self, (DB_BACKUP_CONFIG)config_type, &ret);
 		return ret;
 	}
-SWIGINTERN db_ret_t DbEnv_backup(struct DbEnv *self,char const *target,u_int32_t flags){
+SWIGINTERN db_ret_t DbEnv_backup(struct DbEnv *self,char const *target,uint32_t flags){
 		return self->backup(self, target, flags);
 	}
-SWIGINTERN db_ret_t DbEnv_dbbackup(struct DbEnv *self,char const *dbfile,char const *target,u_int32_t flags){
+SWIGINTERN db_ret_t DbEnv_dbbackup(struct DbEnv *self,char const *dbfile,char const *target,uint32_t flags){
 		return self->dbbackup(self, dbfile, target, flags);
 	}
-SWIGINTERN db_ret_t DbEnv_set_backup_callbacks(struct DbEnv *self,int (*backup_open_fcn)(DB_ENV *,char const *,char const *,void **),int (*backup_write_fcn)(DB_ENV *,u_int32_t,u_int32_t,u_int32_t,u_int8_t *,void *),int (*backup_close_fcn)(DB_ENV *,char const *,void *)){
+SWIGINTERN db_ret_t DbEnv_set_backup_callbacks(struct DbEnv *self,int (*backup_open_fcn)(DB_ENV *,char const *,char const *,void **),int (*backup_write_fcn)(DB_ENV *,uint32_t,uint32_t,uint32_t,u_int8_t *,void *),int (*backup_close_fcn)(DB_ENV *,char const *,void *)){
 		return self->set_backup_callbacks(
 		    self, backup_open_fcn, backup_write_fcn, backup_close_fcn);
 	}
-SWIGINTERN db_ret_t DbEnv_set_backup_config(struct DbEnv *self,u_int32_t config_type,u_int32_t value){
+SWIGINTERN db_ret_t DbEnv_set_backup_config(struct DbEnv *self,uint32_t config_type,uint32_t value){
 		return self->set_backup_config(self, (DB_BACKUP_CONFIG)config_type, value);
 	}
 SWIGINTERN char const *DbEnv_strerror(int ret){
@@ -4234,14 +4234,14 @@ SWIGINTERN char const *DbEnv_get_version_full_string(){
 SWIGINTERN void delete_DbLock(struct DbLock *self){
 		__os_free(NULL, self);
 	}
-SWIGINTERN db_ret_t DbLogc_close(struct DbLogc *self,u_int32_t flags){
+SWIGINTERN db_ret_t DbLogc_close(struct DbLogc *self,uint32_t flags){
 		return self->close(self, flags);
 	}
-SWIGINTERN int DbLogc_get(struct DbLogc *self,DB_LSN *lsn,DBT *data,u_int32_t flags){
+SWIGINTERN int DbLogc_get(struct DbLogc *self,DB_LSN *lsn,DBT *data,uint32_t flags){
 		return self->get(self, lsn, data, flags);
 	}
-SWIGINTERN u_int32_t DbLogc_version(struct DbLogc *self,u_int32_t flags){
-		u_int32_t result;
+SWIGINTERN uint32_t DbLogc_version(struct DbLogc *self,uint32_t flags){
+		uint32_t result;
 		errno = self->version(self, &result, flags);
 		return result;
 	}
@@ -4253,33 +4253,33 @@ SWIGINTERN DB_CACHE_PRIORITY DbMpoolFile_get_priority(struct DbMpoolFile *self){
 SWIGINTERN db_ret_t DbMpoolFile_set_priority(struct DbMpoolFile *self,DB_CACHE_PRIORITY priority){
 		return self->set_priority(self, priority);
 	}
-SWIGINTERN u_int32_t DbMpoolFile_get_flags(struct DbMpoolFile *self){
-		u_int32_t ret;
+SWIGINTERN uint32_t DbMpoolFile_get_flags(struct DbMpoolFile *self){
+		uint32_t ret;
 		errno = self->get_flags(self, &ret);
 		return ret;
 	}
-SWIGINTERN db_ret_t DbMpoolFile_set_flags(struct DbMpoolFile *self,u_int32_t flags,int_bool onoff){
+SWIGINTERN db_ret_t DbMpoolFile_set_flags(struct DbMpoolFile *self,uint32_t flags,int_bool onoff){
 		return self->set_flags(self, flags, onoff);
 	}
 SWIGINTERN jlong DbMpoolFile_get_maxsize(struct DbMpoolFile *self){
-		u_int32_t gbytes, bytes;
+		uint32_t gbytes, bytes;
 		errno = self->get_maxsize(self, &gbytes, &bytes);
 		return (jlong)gbytes * GIGABYTE + bytes;
 	}
 SWIGINTERN db_ret_t DbMpoolFile_set_maxsize(struct DbMpoolFile *self,jlong bytes){
 		return self->set_maxsize(self,
-		    (u_int32_t)(bytes / GIGABYTE),
-		    (u_int32_t)(bytes % GIGABYTE));
+		    (uint32_t)(bytes / GIGABYTE),
+		    (uint32_t)(bytes % GIGABYTE));
 	}
-SWIGINTERN struct DbSequence *new_DbSequence(DB *db,u_int32_t flags){
+SWIGINTERN struct DbSequence *new_DbSequence(DB *db,uint32_t flags){
 		DB_SEQUENCE *self = NULL;
 		errno = db_sequence_create(&self, db, flags);
 		return self;
 	}
-SWIGINTERN db_ret_t DbSequence_close(struct DbSequence *self,u_int32_t flags){
+SWIGINTERN db_ret_t DbSequence_close(struct DbSequence *self,uint32_t flags){
 		return self->close(self, flags);
 	}
-SWIGINTERN db_seq_t DbSequence_get(struct DbSequence *self,DB_TXN *txnid,int32_t delta,u_int32_t flags){
+SWIGINTERN db_seq_t DbSequence_get(struct DbSequence *self,DB_TXN *txnid,int32_t delta,uint32_t flags){
 		db_seq_t ret = 0;
 		errno = self->get(self, txnid, delta, &ret, flags);
 		return ret;
@@ -4294,8 +4294,8 @@ SWIGINTERN DB *DbSequence_get_db(struct DbSequence *self){
 		errno = self->get_db(self, &ret);
 		return ret;
 	}
-SWIGINTERN u_int32_t DbSequence_get_flags(struct DbSequence *self){
-		u_int32_t ret = 0;
+SWIGINTERN uint32_t DbSequence_get_flags(struct DbSequence *self){
+		uint32_t ret = 0;
 		errno = self->get_flags(self, &ret);
 		return ret;
 	}
@@ -4315,22 +4315,22 @@ SWIGINTERN db_seq_t DbSequence_get_range_max(struct DbSequence *self){
 SWIGINTERN db_ret_t DbSequence_initial_value(struct DbSequence *self,db_seq_t val){
 		return self->initial_value(self, val);
 	}
-SWIGINTERN db_ret_t DbSequence_open(struct DbSequence *self,DB_TXN *txnid,DBT *key,u_int32_t flags){
+SWIGINTERN db_ret_t DbSequence_open(struct DbSequence *self,DB_TXN *txnid,DBT *key,uint32_t flags){
 		return self->open(self, txnid, key, flags);
 	}
-SWIGINTERN db_ret_t DbSequence_remove(struct DbSequence *self,DB_TXN *txnid,u_int32_t flags){
+SWIGINTERN db_ret_t DbSequence_remove(struct DbSequence *self,DB_TXN *txnid,uint32_t flags){
 		return self->remove(self, txnid, flags);
 	}
 SWIGINTERN db_ret_t DbSequence_set_cachesize(struct DbSequence *self,int32_t size){
 		return self->set_cachesize(self, size);
 	}
-SWIGINTERN db_ret_t DbSequence_set_flags(struct DbSequence *self,u_int32_t flags){
+SWIGINTERN db_ret_t DbSequence_set_flags(struct DbSequence *self,uint32_t flags){
 		return self->set_flags(self, flags);
 	}
 SWIGINTERN db_ret_t DbSequence_set_range(struct DbSequence *self,db_seq_t min,db_seq_t max){
 		return self->set_range(self, min, max);
 	}
-SWIGINTERN DB_SEQUENCE_STAT *DbSequence_stat(struct DbSequence *self,u_int32_t flags){
+SWIGINTERN DB_SEQUENCE_STAT *DbSequence_stat(struct DbSequence *self,uint32_t flags){
 		DB_SEQUENCE_STAT *ret = NULL;
 		errno = self->stat(self, &ret, flags);
 		return ret;
@@ -4343,8 +4343,8 @@ SWIGINTERN struct __db_repmgr_site_address DbSite_get_address(struct DbSite *sel
 		errno = self->get_address(self, &address.host, &address.port);
 		return address;
 	}
-SWIGINTERN int_bool DbSite_get_config(struct DbSite *self,u_int32_t which){
-		u_int32_t ret = 0;
+SWIGINTERN int_bool DbSite_get_config(struct DbSite *self,uint32_t which){
+		uint32_t ret = 0;
 		errno = self->get_config(self, which, &ret);
 		return ret;
 	}
@@ -4356,13 +4356,13 @@ SWIGINTERN int DbSite_get_eid(struct DbSite *self){
 SWIGINTERN db_ret_t DbSite_remove(struct DbSite *self){
 		return self->remove(self);
 	}
-SWIGINTERN db_ret_t DbSite_set_config(struct DbSite *self,u_int32_t which,int_bool onoff){
+SWIGINTERN db_ret_t DbSite_set_config(struct DbSite *self,uint32_t which,int_bool onoff){
 		return self->set_config(self, which, onoff);
 	}
 SWIGINTERN db_ret_t DbTxn_abort(struct DbTxn *self){
 		return self->abort(self);
 	}
-SWIGINTERN db_ret_t DbTxn_discard(struct DbTxn *self,u_int32_t flags){
+SWIGINTERN db_ret_t DbTxn_discard(struct DbTxn *self,uint32_t flags){
 		return self->discard(self, flags);
 	}
 SWIGINTERN char const *DbTxn_get_name(struct DbTxn *self){
@@ -4370,33 +4370,33 @@ SWIGINTERN char const *DbTxn_get_name(struct DbTxn *self){
 		errno = self->get_name(self, &name);
 		return name;
 	}
-SWIGINTERN u_int32_t DbTxn_get_priority(struct DbTxn *self){
-		u_int32_t priority;
+SWIGINTERN uint32_t DbTxn_get_priority(struct DbTxn *self){
+		uint32_t priority;
 		errno = self->get_priority(self, &priority);
 		return priority;
 	}
-SWIGINTERN u_int32_t DbTxn_id(struct DbTxn *self){
+SWIGINTERN uint32_t DbTxn_id(struct DbTxn *self){
 		return self->id(self);
 	}
 SWIGINTERN db_ret_t DbTxn_prepare(struct DbTxn *self,u_int8_t *gid){
 		return self->prepare(self, gid);
 	}
-SWIGINTERN db_ret_t DbTxn_set_timeout(struct DbTxn *self,db_timeout_t timeout,u_int32_t flags){
+SWIGINTERN db_ret_t DbTxn_set_timeout(struct DbTxn *self,db_timeout_t timeout,uint32_t flags){
 		return self->set_timeout(self, timeout, flags);
 	}
 SWIGINTERN db_ret_t DbTxn_set_name(struct DbTxn *self,char const *name){
 		return self->set_name(self, name);
 	}
-SWIGINTERN db_ret_t DbTxn_set_priority(struct DbTxn *self,u_int32_t priority){
+SWIGINTERN db_ret_t DbTxn_set_priority(struct DbTxn *self,uint32_t priority){
 		return self->set_priority(self, priority);
 	}
-SWIGINTERN db_ret_t DbChannel_close(struct DbChannel *self,u_int32_t flags){
+SWIGINTERN db_ret_t DbChannel_close(struct DbChannel *self,uint32_t flags){
 		return self->close(self, flags);
 	}
-SWIGINTERN db_ret_t DbChannel_send_repmsg(struct DbChannel *self,DBT *chan_msgs,u_int32_t nmsg,u_int32_t flags){
+SWIGINTERN db_ret_t DbChannel_send_repmsg(struct DbChannel *self,DBT *chan_msgs,uint32_t nmsg,uint32_t flags){
 		return self->send_msg(self, chan_msgs, nmsg, flags);
 	}
-SWIGINTERN db_ret_t DbChannel_send_request(struct DbChannel *self,DBT *chan_msgs,u_int32_t nrequest,DBT *response,db_timeout_t timeout,u_int32_t flags){
+SWIGINTERN db_ret_t DbChannel_send_request(struct DbChannel *self,DBT *chan_msgs,uint32_t nrequest,DBT *response,db_timeout_t timeout,uint32_t flags){
 		return self->send_request(self, chan_msgs, nrequest, response, timeout, flags);
 	}
 SWIGINTERN db_ret_t DbChannel_set_timeout(struct DbChannel *self,db_timeout_t timeout){
@@ -4410,14 +4410,14 @@ extern "C" {
 SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_new_1Db(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jlong jresult = 0 ;
   DB_ENV *arg1 = (DB_ENV *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   struct Db *result = 0 ;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(DB_ENV **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   errno = 0;
   result = (struct Db *)new_Db(arg1,arg2);
@@ -4435,7 +4435,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1associate
   DB_TXN *arg2 = (DB_TXN *) 0 ;
   DB *arg3 = (DB *) 0 ;
   int (*arg4)(DB *,DBT const *,DBT const *,DBT *) = (int (*)(DB *,DBT const *,DBT const *,DBT *)) 0 ;
-  u_int32_t arg5 ;
+  uint32_t arg5 ;
   db_ret_t result;
   
   (void)jenv;
@@ -4449,7 +4449,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1associate
   
   arg4 = (jarg4 == JNI_TRUE) ? __dbj_seckey_create : NULL;
   
-  arg5 = (u_int32_t)jarg5; 
+  arg5 = (uint32_t)jarg5; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -4468,7 +4468,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1associate
   struct Db *arg1 = (struct Db *) 0 ;
   DB *arg2 = (DB *) 0 ;
   int (*arg3)(DB *,DBT const *,DBT *,DBT const *,int *) = (int (*)(DB *,DBT const *,DBT *,DBT const *,int *)) 0 ;
-  u_int32_t arg4 ;
+  uint32_t arg4 ;
   db_ret_t result;
   
   (void)jenv;
@@ -4480,7 +4480,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1associate
   
   arg3 = (jarg3 == JNI_TRUE) ? __dbj_foreignkey_nullify : NULL;
   
-  arg4 = (u_int32_t)jarg4; 
+  arg4 = (uint32_t)jarg4; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -4501,7 +4501,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1compact(J
   DBT *arg3 = (DBT *) 0 ;
   DBT *arg4 = (DBT *) 0 ;
   DB_COMPACT *arg5 = (DB_COMPACT *) 0 ;
-  u_int32_t arg6 ;
+  uint32_t arg6 ;
   DBT *arg7 = (DBT *) 0 ;
   DBT_LOCKED ldbt3 ;
   DBT_LOCKED ldbt4 ;
@@ -4533,7 +4533,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1compact(J
   arg5->compact_pages = (*jenv)->GetIntField(jenv, jarg5,
     compact_compact_pages_fid);
   
-  arg6 = (u_int32_t)jarg6; 
+  arg6 = (uint32_t)jarg6; 
   
   if (__dbj_dbt_copyin(jenv, &ldbt7, &arg7, jarg7, 1) != 0) {
     return ; /* An exception will be pending. */
@@ -4559,14 +4559,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1compact(J
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1close0(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jint jresult = 0 ;
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   int result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct Db **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -4588,7 +4588,7 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1cursor(J
   jlong jresult = 0 ;
   struct Db *arg1 = (struct Db *) 0 ;
   DB_TXN *arg2 = (DB_TXN *) 0 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   DBC *result = 0 ;
   
   (void)jenv;
@@ -4597,7 +4597,7 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1cursor(J
   (void)jarg2_;
   arg1 = *(struct Db **)&jarg1; 
   arg2 = *(DB_TXN **)&jarg2; 
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -4620,7 +4620,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1del(JNIEn
   struct Db *arg1 = (struct Db *) 0 ;
   DB_TXN *arg2 = (DB_TXN *) 0 ;
   DBT *arg3 = (DBT *) 0 ;
-  u_int32_t arg4 ;
+  uint32_t arg4 ;
   DBT_LOCKED ldbt3 ;
   int result;
   
@@ -4634,7 +4634,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1del(JNIEn
   if (__dbj_dbt_copyin(jenv, &ldbt3, &arg3, jarg3, 0) != 0) {
     return 0; /* An exception will be pending. */
   }
-  arg4 = (u_int32_t)jarg4; 
+  arg4 = (uint32_t)jarg4; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -4705,7 +4705,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1exists(JN
   struct Db *arg1 = (struct Db *) 0 ;
   DB_TXN *arg2 = (DB_TXN *) 0 ;
   DBT *arg3 = (DBT *) 0 ;
-  u_int32_t arg4 ;
+  uint32_t arg4 ;
   DBT_LOCKED ldbt3 ;
   int result;
   
@@ -4719,7 +4719,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1exists(JN
   if (__dbj_dbt_copyin(jenv, &ldbt3, &arg3, jarg3, 0) != 0) {
     return 0; /* An exception will be pending. */
   }
-  arg4 = (u_int32_t)jarg4; 
+  arg4 = (uint32_t)jarg4; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -4743,7 +4743,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get(JNIEn
   DB_TXN *arg2 = (DB_TXN *) 0 ;
   DBT *arg3 = (DBT *) 0 ;
   DBT *arg4 = (DBT *) 0 ;
-  u_int32_t arg5 ;
+  uint32_t arg5 ;
   DBT_LOCKED ldbt3 ;
   DBT_LOCKED ldbt4 ;
   int result;
@@ -4762,7 +4762,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get(JNIEn
   if (__dbj_dbt_copyin(jenv, &ldbt4, &arg4, jarg4, 0) != 0) {
     return 0; /* An exception will be pending. */
   }
-  arg5 = (u_int32_t)jarg5; 
+  arg5 = (uint32_t)jarg5; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -4784,7 +4784,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get(JNIEn
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1assoc_1flags(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -4797,7 +4797,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1asso
   }
   
   errno = 0;
-  result = (u_int32_t)Db_get_assoc_flags(arg1);
+  result = (uint32_t)Db_get_assoc_flags(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, DB2JDBENV);
   }
@@ -4862,7 +4862,7 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1cac
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1cachesize_1ncache(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -4875,7 +4875,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1cach
   }
   
   errno = 0;
-  result = (u_int32_t)Db_get_cachesize_ncache(arg1);
+  result = (uint32_t)Db_get_cachesize_ncache(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, DB2JDBENV);
   }
@@ -4966,7 +4966,7 @@ SWIGEXPORT jstring JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1d
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1encrypt_1flags(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -4979,7 +4979,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1encr
   }
   
   errno = 0;
-  result = (u_int32_t)Db_get_encrypt_flags(arg1);
+  result = (uint32_t)Db_get_encrypt_flags(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, DB2JDBENV);
   }
@@ -4992,7 +4992,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1encr
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1flags(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -5005,7 +5005,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1flag
   }
   
   errno = 0;
-  result = (u_int32_t)Db_get_flags(arg1);
+  result = (uint32_t)Db_get_flags(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, DB2JDBENV);
   }
@@ -5096,7 +5096,7 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1mpf
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1open_1flags(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -5109,7 +5109,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1open
   }
   
   errno = 0;
-  result = (u_int32_t)Db_get_open_flags(arg1);
+  result = (uint32_t)Db_get_open_flags(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, DB2JDBENV);
   }
@@ -5122,7 +5122,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1open
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1pagesize(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -5135,7 +5135,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1page
   }
   
   errno = 0;
-  result = (u_int32_t)Db_get_pagesize(arg1);
+  result = (uint32_t)Db_get_pagesize(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, DB2JDBENV);
   }
@@ -5148,7 +5148,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1page
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1bt_1minkey(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -5161,7 +5161,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1bt_1
   }
   
   errno = 0;
-  result = (u_int32_t)Db_get_bt_minkey(arg1);
+  result = (uint32_t)Db_get_bt_minkey(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, DB2JDBENV);
   }
@@ -5200,7 +5200,7 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1hea
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1heap_1regionsize(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -5213,7 +5213,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1heap
   }
   
   errno = 0;
-  result = (u_int32_t)Db_get_heap_regionsize(arg1);
+  result = (uint32_t)Db_get_heap_regionsize(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, DB2JDBENV);
   }
@@ -5226,7 +5226,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1heap
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1h_1ffactor(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -5239,7 +5239,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1h_1f
   }
   
   errno = 0;
-  result = (u_int32_t)Db_get_h_ffactor(arg1);
+  result = (uint32_t)Db_get_h_ffactor(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, DB2JDBENV);
   }
@@ -5252,7 +5252,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1h_1f
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1h_1nelem(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -5265,7 +5265,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1h_1n
   }
   
   errno = 0;
-  result = (u_int32_t)Db_get_h_nelem(arg1);
+  result = (uint32_t)Db_get_h_nelem(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, DB2JDBENV);
   }
@@ -5424,7 +5424,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1part
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1re_1len(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -5437,7 +5437,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1re_1
   }
   
   errno = 0;
-  result = (u_int32_t)Db_get_re_len(arg1);
+  result = (uint32_t)Db_get_re_len(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, DB2JDBENV);
   }
@@ -5502,7 +5502,7 @@ SWIGEXPORT jstring JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1r
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1q_1extentsize(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -5515,7 +5515,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1get_1q_1e
   }
   
   errno = 0;
-  result = (u_int32_t)Db_get_q_extentsize(arg1);
+  result = (uint32_t)Db_get_q_extentsize(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, DB2JDBENV);
   }
@@ -5595,7 +5595,7 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1join(JNI
   jlong jresult = 0 ;
   struct Db *arg1 = (struct Db *) 0 ;
   DBC **arg2 = (DBC **) 0 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   DBC *result = 0 ;
   
   (void)jenv;
@@ -5626,7 +5626,7 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1join(JNI
     }
     arg2[count] = NULL;
   }
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -5652,7 +5652,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1key_1rang
   DB_TXN *arg2 = (DB_TXN *) 0 ;
   DBT *arg3 = (DBT *) 0 ;
   DB_KEY_RANGE *arg4 = (DB_KEY_RANGE *) 0 ;
-  u_int32_t arg5 ;
+  uint32_t arg5 ;
   DBT_LOCKED ldbt3 ;
   DB_KEY_RANGE range4 ;
   db_ret_t result;
@@ -5670,7 +5670,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1key_1rang
   {
     arg4 = &range4;
   }
-  arg5 = (u_int32_t)jarg5; 
+  arg5 = (uint32_t)jarg5; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -5697,7 +5697,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1open(JNIE
   char *arg3 = (char *) 0 ;
   char *arg4 = (char *) 0 ;
   DBTYPE arg5 ;
-  u_int32_t arg6 ;
+  uint32_t arg6 ;
   int arg7 ;
   db_ret_t result;
   
@@ -5718,7 +5718,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1open(JNIE
     if (!arg4) return ;
   }
   arg5 = (DBTYPE)jarg5; 
-  arg6 = (u_int32_t)jarg6; 
+  arg6 = (uint32_t)jarg6; 
   arg7 = (int)jarg7; 
   
   if (jarg1 == 0) {
@@ -5743,7 +5743,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1pget(JNIE
   DBT *arg3 = (DBT *) 0 ;
   DBT *arg4 = (DBT *) 0 ;
   DBT *arg5 = (DBT *) 0 ;
-  u_int32_t arg6 ;
+  uint32_t arg6 ;
   DBT_LOCKED ldbt3 ;
   DBT_LOCKED ldbt4 ;
   DBT_LOCKED ldbt5 ;
@@ -5767,7 +5767,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1pget(JNIE
   if (__dbj_dbt_copyin(jenv, &ldbt5, &arg5, jarg5, 0) != 0) {
     return 0; /* An exception will be pending. */
   }
-  arg6 = (u_int32_t)jarg6; 
+  arg6 = (uint32_t)jarg6; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -5793,7 +5793,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1put(JNIEn
   DB_TXN *arg2 = (DB_TXN *) 0 ;
   DBT *arg3 = (DBT *) 0 ;
   DBT *arg4 = (DBT *) 0 ;
-  u_int32_t arg5 ;
+  uint32_t arg5 ;
   DBT_LOCKED ldbt3 ;
   DBT_LOCKED ldbt4 ;
   int result;
@@ -5812,7 +5812,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1put(JNIEn
   if (__dbj_dbt_copyin(jenv, &ldbt4, &arg4, jarg4, 1) != 0) {
     return 0; /* An exception will be pending. */
   }
-  arg5 = (u_int32_t)jarg5; 
+  arg5 = (uint32_t)jarg5; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -5835,7 +5835,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1remove0(J
   struct Db *arg1 = (struct Db *) 0 ;
   char *arg2 = (char *) 0 ;
   char *arg3 = (char *) 0 ;
-  u_int32_t arg4 ;
+  uint32_t arg4 ;
   db_ret_t result;
   
   (void)jenv;
@@ -5852,7 +5852,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1remove0(J
     arg3 = (char *)(*jenv)->GetStringUTFChars(jenv, jarg3, 0);
     if (!arg3) return ;
   }
-  arg4 = (u_int32_t)jarg4; 
+  arg4 = (uint32_t)jarg4; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -5874,7 +5874,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1rename0(J
   char *arg2 = (char *) 0 ;
   char *arg3 = (char *) 0 ;
   char *arg4 = (char *) 0 ;
-  u_int32_t arg5 ;
+  uint32_t arg5 ;
   db_ret_t result;
   
   (void)jenv;
@@ -5896,7 +5896,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1rename0(J
     arg4 = (char *)(*jenv)->GetStringUTFChars(jenv, jarg4, 0);
     if (!arg4) return ;
   }
-  arg5 = (u_int32_t)jarg5; 
+  arg5 = (uint32_t)jarg5; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -5968,14 +5968,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1bt_1
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1bt_1minkey(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct Db **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -6130,7 +6130,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1dup_
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1encrypt(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jstring jarg2, jint jarg3) {
   struct Db *arg1 = (struct Db *) 0 ;
   char *arg2 = (char *) 0 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   db_ret_t result;
   
   (void)jenv;
@@ -6142,7 +6142,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1encr
     arg2 = (char *)(*jenv)->GetStringUTFChars(jenv, jarg2, 0);
     if (!arg2) return ;
   }
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -6186,14 +6186,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1feed
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1flags(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct Db **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -6234,14 +6234,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1heap
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1heap_1regionsize(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct Db **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -6284,14 +6284,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1h_1c
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1h_1ffactor(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct Db **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -6308,7 +6308,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1h_1f
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1h_1hash(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jboolean jarg2) {
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t (*arg2)(DB *,void const *,u_int32_t) = (u_int32_t (*)(DB *,void const *,u_int32_t)) 0 ;
+  uint32_t (*arg2)(DB *,void const *,uint32_t) = (uint32_t (*)(DB *,void const *,uint32_t)) 0 ;
   db_ret_t result;
   
   (void)jenv;
@@ -6334,14 +6334,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1h_1h
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1h_1nelem(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct Db **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -6406,14 +6406,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1lord
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1pagesize(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jlong jarg2) {
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct Db **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -6430,9 +6430,9 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1page
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1partition(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2, jobject jarg3, jboolean jarg4) {
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   DBT *arg3 = (DBT *) 0 ;
-  u_int32_t (*arg4)(DB *,DBT *) = (u_int32_t (*)(DB *,DBT *)) 0 ;
+  uint32_t (*arg4)(DB *,DBT *) = (uint32_t (*)(DB *,DBT *)) 0 ;
   DBT_LOCKED ldbt3 ;
   db_ret_t result;
   
@@ -6440,7 +6440,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1part
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct Db **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (__dbj_dbt_copyin(jenv, &ldbt3, &arg3, jarg3, 1) != 0) {
     return ; /* An exception will be pending. */
@@ -6537,14 +6537,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1re_1
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1re_1len(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct Db **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -6614,14 +6614,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1re_1
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1set_1q_1extentsize(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct Db **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -6676,7 +6676,7 @@ SWIGEXPORT jobject JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1stat(J
   jobject jresult = 0 ;
   struct Db *arg1 = (struct Db *) 0 ;
   DB_TXN *arg2 = (DB_TXN *) 0 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   void *result = 0 ;
   
   (void)jenv;
@@ -6685,7 +6685,7 @@ SWIGEXPORT jobject JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1stat(J
   (void)jarg2_;
   arg1 = *(struct Db **)&jarg1; 
   arg2 = *(DB_TXN **)&jarg2; 
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -6764,14 +6764,14 @@ SWIGEXPORT jobject JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1stat(J
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1sync(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct Db *arg1 = (struct Db *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct Db **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -6790,7 +6790,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1truncate(
   jint jresult = 0 ;
   struct Db *arg1 = (struct Db *) 0 ;
   DB_TXN *arg2 = (DB_TXN *) 0 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   int result;
   
   (void)jenv;
@@ -6799,7 +6799,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1truncate(
   (void)jarg2_;
   arg1 = *(struct Db **)&jarg1; 
   arg2 = *(DB_TXN **)&jarg2; 
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -6820,7 +6820,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1truncate(
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1upgrade(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jstring jarg2, jint jarg3) {
   struct Db *arg1 = (struct Db *) 0 ;
   char *arg2 = (char *) 0 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   db_ret_t result;
   
   (void)jenv;
@@ -6832,7 +6832,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1upgrade(J
     arg2 = (char *)(*jenv)->GetStringUTFChars(jenv, jarg2, 0);
     if (!arg2) return ;
   }
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -6854,7 +6854,7 @@ SWIGEXPORT jboolean JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1verif
   char *arg2 = (char *) 0 ;
   char *arg3 = (char *) 0 ;
   struct __db_out_stream arg4 ;
-  u_int32_t arg5 ;
+  uint32_t arg5 ;
   struct __dbj_verify_data data4 ;
   int_bool result;
   
@@ -6880,7 +6880,7 @@ SWIGEXPORT jboolean JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Db_1verif
     (&arg4)->handle = &data4;
     (&arg4)->callback = __dbj_verify_callback;
   }
-  arg5 = (u_int32_t)jarg5; 
+  arg5 = (uint32_t)jarg5; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -6926,7 +6926,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Dbc_1cmp(JNIE
   jint jresult = 0 ;
   struct Dbc *arg1 = (struct Dbc *) 0 ;
   DBC *arg2 = (DBC *) 0 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   int result;
   
   (void)jenv;
@@ -6935,7 +6935,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Dbc_1cmp(JNIE
   (void)jarg2_;
   arg1 = *(struct Dbc **)&jarg1; 
   arg2 = *(DBC **)&jarg2; 
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -6956,14 +6956,14 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Dbc_1cmp(JNIE
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Dbc_1count(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jint jresult = 0 ;
   struct Dbc *arg1 = (struct Dbc *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_recno_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct Dbc **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -6984,14 +6984,14 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Dbc_1count(JN
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Dbc_1del(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jint jresult = 0 ;
   struct Dbc *arg1 = (struct Dbc *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   int result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct Dbc **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -7011,14 +7011,14 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Dbc_1del(JNIE
 SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Dbc_1dup(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jlong jresult = 0 ;
   struct Dbc *arg1 = (struct Dbc *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   DBC *result = 0 ;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct Dbc **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -7041,7 +7041,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Dbc_1get(JNIE
   struct Dbc *arg1 = (struct Dbc *) 0 ;
   DBT *arg2 = (DBT *) 0 ;
   DBT *arg3 = (DBT *) 0 ;
-  u_int32_t arg4 ;
+  uint32_t arg4 ;
   DBT_LOCKED ldbt2 ;
   DBT_LOCKED ldbt3 ;
   int result;
@@ -7058,7 +7058,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Dbc_1get(JNIE
   if (__dbj_dbt_copyin(jenv, &ldbt3, &arg3, jarg3, 0) != 0) {
     return 0; /* An exception will be pending. */
   }
-  arg4 = (u_int32_t)jarg4; 
+  arg4 = (uint32_t)jarg4; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -7109,7 +7109,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Dbc_1pget(JNI
   DBT *arg2 = (DBT *) 0 ;
   DBT *arg3 = (DBT *) 0 ;
   DBT *arg4 = (DBT *) 0 ;
-  u_int32_t arg5 ;
+  uint32_t arg5 ;
   DBT_LOCKED ldbt2 ;
   DBT_LOCKED ldbt3 ;
   DBT_LOCKED ldbt4 ;
@@ -7131,7 +7131,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Dbc_1pget(JNI
   if (__dbj_dbt_copyin(jenv, &ldbt4, &arg4, jarg4, 0) != 0) {
     return 0; /* An exception will be pending. */
   }
-  arg5 = (u_int32_t)jarg5; 
+  arg5 = (uint32_t)jarg5; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -7156,7 +7156,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Dbc_1put(JNIE
   struct Dbc *arg1 = (struct Dbc *) 0 ;
   DBT *arg2 = (DBT *) 0 ;
   DBT *arg3 = (DBT *) 0 ;
-  u_int32_t arg4 ;
+  uint32_t arg4 ;
   DBT_LOCKED ldbt2 ;
   DBT_LOCKED ldbt3 ;
   int result;
@@ -7173,7 +7173,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Dbc_1put(JNIE
   if (__dbj_dbt_copyin(jenv, &ldbt3, &arg3, jarg3, 1) != 0) {
     return 0; /* An exception will be pending. */
   }
-  arg4 = (u_int32_t)jarg4; 
+  arg4 = (uint32_t)jarg4; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -7219,12 +7219,12 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_Dbc_1set_1pri
 
 SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_new_1DbEnv(JNIEnv *jenv, jclass jcls, jint jarg1) {
   jlong jresult = 0 ;
-  u_int32_t arg1 ;
+  uint32_t arg1 ;
   struct DbEnv *result = 0 ;
   
   (void)jenv;
   (void)jcls;
-  arg1 = (u_int32_t)jarg1; 
+  arg1 = (uint32_t)jarg1; 
   
   errno = 0;
   result = (struct DbEnv *)new_DbEnv(arg1);
@@ -7239,14 +7239,14 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_new_1DbEnv(J
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1close0(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -7266,7 +7266,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1dbremo
   DB_TXN *arg2 = (DB_TXN *) 0 ;
   char *arg3 = (char *) 0 ;
   char *arg4 = (char *) 0 ;
-  u_int32_t arg5 ;
+  uint32_t arg5 ;
   db_ret_t result;
   
   (void)jenv;
@@ -7285,7 +7285,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1dbremo
     arg4 = (char *)(*jenv)->GetStringUTFChars(jenv, jarg4, 0);
     if (!arg4) return ;
   }
-  arg5 = (u_int32_t)jarg5; 
+  arg5 = (uint32_t)jarg5; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -7308,7 +7308,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1dbrena
   char *arg3 = (char *) 0 ;
   char *arg4 = (char *) 0 ;
   char *arg5 = (char *) 0 ;
-  u_int32_t arg6 ;
+  uint32_t arg6 ;
   db_ret_t result;
   
   (void)jenv;
@@ -7332,7 +7332,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1dbrena
     arg5 = (char *)(*jenv)->GetStringUTFChars(jenv, jarg5, 0);
     if (!arg5) return ;
   }
-  arg6 = (u_int32_t)jarg6; 
+  arg6 = (uint32_t)jarg6; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -7421,7 +7421,7 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1cdsgr
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1fileid_1reset(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jstring jarg2, jint jarg3) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
   char *arg2 = (char *) 0 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   db_ret_t result;
   
   (void)jenv;
@@ -7433,7 +7433,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1fileid
     arg2 = (char *)(*jenv)->GetStringUTFChars(jenv, jarg2, 0);
     if (!arg2) return ;
   }
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -7489,7 +7489,7 @@ SWIGEXPORT jobjectArray JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1encrypt_1flags(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -7502,7 +7502,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1e
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_get_encrypt_flags(arg1);
+  result = (uint32_t)DbEnv_get_encrypt_flags(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -7515,7 +7515,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1e
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1flags(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -7528,7 +7528,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1f
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_get_flags(arg1);
+  result = (uint32_t)DbEnv_get_flags(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -7593,7 +7593,7 @@ SWIGEXPORT jstring JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1open_1flags(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -7606,7 +7606,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1o
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_get_open_flags(arg1);
+  result = (uint32_t)DbEnv_get_open_flags(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -7697,14 +7697,14 @@ SWIGEXPORT jstring JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get
 SWIGEXPORT jboolean JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1verbose(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jboolean jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   int_bool result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -7745,7 +7745,7 @@ SWIGEXPORT jboolean JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1is
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1lsn_1reset(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jstring jarg2, jint jarg3) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
   char *arg2 = (char *) 0 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   db_ret_t result;
   
   (void)jenv;
@@ -7757,7 +7757,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1lsn_1r
     arg2 = (char *)(*jenv)->GetStringUTFChars(jenv, jarg2, 0);
     if (!arg2) return ;
   }
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -7776,7 +7776,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1lsn_1r
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1open(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jstring jarg2, jint jarg3, jint jarg4) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
   char *arg2 = (char *) 0 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   int arg4 ;
   db_ret_t result;
   
@@ -7789,7 +7789,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1open(J
     arg2 = (char *)(*jenv)->GetStringUTFChars(jenv, jarg2, 0);
     if (!arg2) return ;
   }
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   arg4 = (int)jarg4; 
   
   if (jarg1 == 0) {
@@ -7809,7 +7809,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1open(J
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1remove0(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jstring jarg2, jint jarg3) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
   char *arg2 = (char *) 0 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   db_ret_t result;
   
   (void)jenv;
@@ -7821,7 +7821,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1remove
     arg2 = (char *)(*jenv)->GetStringUTFChars(jenv, jarg2, 0);
     if (!arg2) return ;
   }
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -7977,7 +7977,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1i
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1encrypt(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jstring jarg2, jint jarg3) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
   char *arg2 = (char *) 0 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   db_ret_t result;
   
   (void)jenv;
@@ -7989,7 +7989,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1e
     arg2 = (char *)(*jenv)->GetStringUTFChars(jenv, jarg2, 0);
     if (!arg2) return ;
   }
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -8027,7 +8027,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1e
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1flags(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2, jboolean jarg3) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   int_bool arg3 ;
   db_ret_t result;
   
@@ -8035,7 +8035,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1f
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   arg3 = (jarg3 == JNI_TRUE); 
   
   if (jarg1 == 0) {
@@ -8182,14 +8182,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1m
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1mp_1pagesize(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -8206,14 +8206,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1m
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1mp_1tablesize(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -8301,7 +8301,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1s
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1timeout(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jlong jarg2, jint jarg3) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
   db_timeout_t arg2 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   db_ret_t result;
   
   (void)jenv;
@@ -8309,7 +8309,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1t
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
   arg2 = (db_timeout_t)jarg2; 
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -8355,14 +8355,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1t
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1tx_1max(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -8405,7 +8405,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1a
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1event_1notify(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jboolean jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  void (*arg2)(DB_ENV *,u_int32_t,void *) = (void (*)(DB_ENV *,u_int32_t,void *)) 0 ;
+  void (*arg2)(DB_ENV *,uint32_t,void *) = (void (*)(DB_ENV *,uint32_t,void *)) 0 ;
   db_ret_t result;
   
   (void)jenv;
@@ -8459,7 +8459,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1t
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1verbose(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2, jboolean jarg3) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   int_bool arg3 ;
   db_ret_t result;
   
@@ -8467,7 +8467,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1v
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   arg3 = (jarg3 == JNI_TRUE); 
   
   if (jarg1 == 0) {
@@ -8528,7 +8528,7 @@ SWIGEXPORT jobjectArray JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1lk_1detect(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -8541,7 +8541,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1l
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_get_lk_detect(arg1);
+  result = (uint32_t)DbEnv_get_lk_detect(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -8554,7 +8554,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1l
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1lk_1max_1locks(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -8567,7 +8567,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1l
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_get_lk_max_locks(arg1);
+  result = (uint32_t)DbEnv_get_lk_max_locks(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -8580,7 +8580,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1l
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1lk_1max_1lockers(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -8593,7 +8593,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1l
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_get_lk_max_lockers(arg1);
+  result = (uint32_t)DbEnv_get_lk_max_lockers(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -8606,7 +8606,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1l
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1lk_1max_1objects(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -8619,7 +8619,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1l
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_get_lk_max_objects(arg1);
+  result = (uint32_t)DbEnv_get_lk_max_objects(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -8632,7 +8632,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1l
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1lk_1partitions(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -8645,7 +8645,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1l
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_get_lk_partitions(arg1);
+  result = (uint32_t)DbEnv_get_lk_partitions(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -8658,14 +8658,14 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1l
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1lk_1priority(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
-  u_int32_t result;
+  uint32_t arg2 ;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -8673,7 +8673,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1l
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_get_lk_priority(arg1,arg2);
+  result = (uint32_t)DbEnv_get_lk_priority(arg1,arg2);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -8686,7 +8686,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1l
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1lk_1tablesize(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -8699,7 +8699,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1l
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_get_lk_tablesize(arg1);
+  result = (uint32_t)DbEnv_get_lk_tablesize(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -8712,14 +8712,14 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1l
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1memory_1init(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
-  u_int32_t result;
+  uint32_t arg2 ;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -8727,7 +8727,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1m
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_get_memory_init(arg1,arg2);
+  result = (uint32_t)DbEnv_get_memory_init(arg1,arg2);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -8766,16 +8766,16 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1lock_1detect(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2, jint jarg3) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
-  u_int32_t arg3 ;
+  uint32_t arg2 ;
+  uint32_t arg3 ;
   int result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
-  arg3 = (u_int32_t)jarg3; 
+  arg2 = (uint32_t)jarg2; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -8796,8 +8796,8 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1lock_1
 SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1lock_1get(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2, jint jarg3, jobject jarg4, jint jarg5) {
   jlong jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
-  u_int32_t arg3 ;
+  uint32_t arg2 ;
+  uint32_t arg3 ;
   DBT *arg4 = (DBT *) 0 ;
   db_lockmode_t arg5 ;
   DBT_LOCKED ldbt4 ;
@@ -8807,8 +8807,8 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1lock_
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
-  arg3 = (u_int32_t)jarg3; 
+  arg2 = (uint32_t)jarg2; 
+  arg3 = (uint32_t)jarg3; 
   
   if (__dbj_dbt_copyin(jenv, &ldbt4, &arg4, jarg4, 0) != 0) {
     return 0; /* An exception will be pending. */
@@ -8835,7 +8835,7 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1lock_
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1lock_1id(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -8848,7 +8848,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1lock_1
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_lock_id(arg1);
+  result = (uint32_t)DbEnv_lock_id(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -8860,14 +8860,14 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1lock_1
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1lock_1id_1free(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -8910,14 +8910,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1lock_1
 SWIGEXPORT jobject JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1lock_1stat(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jobject jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   DB_LOCK_STAT *result = 0 ;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -8991,14 +8991,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1l
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1lk_1detect(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -9015,14 +9015,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1l
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1lk_1max_1lockers(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -9039,14 +9039,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1l
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1lk_1max_1locks(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -9063,14 +9063,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1l
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1lk_1max_1objects(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -9087,14 +9087,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1l
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1lk_1partitions(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -9111,16 +9111,16 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1l
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1lk_1priority(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2, jint jarg3) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
-  u_int32_t arg3 ;
+  uint32_t arg2 ;
+  uint32_t arg3 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
-  arg3 = (u_int32_t)jarg3; 
+  arg2 = (uint32_t)jarg2; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -9137,14 +9137,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1l
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1lk_1tablesize(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -9161,16 +9161,16 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1l
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1memory_1init(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2, jint jarg3) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
-  u_int32_t arg3 ;
+  uint32_t arg2 ;
+  uint32_t arg3 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
-  arg3 = (u_int32_t)jarg3; 
+  arg2 = (uint32_t)jarg2; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -9212,7 +9212,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1m
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1lg_1bsize(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -9225,7 +9225,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1l
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_get_lg_bsize(arg1);
+  result = (uint32_t)DbEnv_get_lg_bsize(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -9290,7 +9290,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1l
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1lg_1max(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -9303,7 +9303,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1l
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_get_lg_max(arg1);
+  result = (uint32_t)DbEnv_get_lg_max(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -9316,7 +9316,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1l
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1lg_1regionmax(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -9329,7 +9329,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1l
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_get_lg_regionmax(arg1);
+  result = (uint32_t)DbEnv_get_lg_regionmax(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -9342,14 +9342,14 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1l
 SWIGEXPORT jobjectArray JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1log_1archive(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jobjectArray jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   char **result = 0 ;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -9449,14 +9449,14 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1log_1c
 SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1log_1cursor(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jlong jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   DB_LOGC *result = 0 ;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -9570,14 +9570,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1log_1f
 SWIGEXPORT jboolean JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1log_1get_1config(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jboolean jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   int_bool result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -9599,7 +9599,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1log_1p
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
   DB_LSN *arg2 = (DB_LSN *) 0 ;
   DBT *arg3 = (DBT *) 0 ;
-  u_int32_t arg4 ;
+  uint32_t arg4 ;
   DB_LSN lsn2 ;
   DBT_LOCKED ldbt3 ;
   db_ret_t result;
@@ -9622,7 +9622,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1log_1p
   if (__dbj_dbt_copyin(jenv, &ldbt3, &arg3, jarg3, 0) != 0) {
     return ; /* An exception will be pending. */
   }
-  arg4 = (u_int32_t)jarg4; 
+  arg4 = (uint32_t)jarg4; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -9685,7 +9685,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1log_1p
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1log_1set_1config(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2, jboolean jarg3) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   int_bool arg3 ;
   db_ret_t result;
   
@@ -9693,7 +9693,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1log_1s
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   arg3 = (jarg3 == JNI_TRUE); 
   
   if (jarg1 == 0) {
@@ -9712,14 +9712,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1log_1s
 SWIGEXPORT jobject JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1log_1stat(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jobject jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   DB_LOG_STAT *result = 0 ;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -9750,15 +9750,15 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1log_1v
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
   char *arg2 = (char *) 0 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   char *arg4 = (char *) 0 ;
   char *arg5 = (char *) 0 ;
   time_t arg6 ;
   time_t arg7 ;
-  u_int32_t arg8 ;
-  u_int32_t arg9 ;
-  u_int32_t arg10 ;
-  u_int32_t arg11 ;
+  uint32_t arg8 ;
+  uint32_t arg9 ;
+  uint32_t arg10 ;
+  uint32_t arg11 ;
   int arg12 ;
   int arg13 ;
   int result;
@@ -9772,7 +9772,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1log_1v
     arg2 = (char *)(*jenv)->GetStringUTFChars(jenv, jarg2, 0);
     if (!arg2) return 0;
   }
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   arg4 = 0;
   if (jarg4) {
     arg4 = (char *)(*jenv)->GetStringUTFChars(jenv, jarg4, 0);
@@ -9789,10 +9789,10 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1log_1v
   
   arg7 = jarg7;
   
-  arg8 = (u_int32_t)jarg8; 
-  arg9 = (u_int32_t)jarg9; 
-  arg10 = (u_int32_t)jarg10; 
-  arg11 = (u_int32_t)jarg11; 
+  arg8 = (uint32_t)jarg8; 
+  arg9 = (uint32_t)jarg9; 
+  arg10 = (uint32_t)jarg10; 
+  arg11 = (uint32_t)jarg11; 
   arg12 = (int)jarg12; 
   arg13 = (int)jarg13; 
   
@@ -9817,14 +9817,14 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1log_1v
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1lg_1bsize(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -9894,14 +9894,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1l
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1lg_1max(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -9918,14 +9918,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1l
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1lg_1regionmax(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -10203,14 +10203,14 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1m
 SWIGEXPORT jobject JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1memp_1stat(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jobject jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   DB_MPOOL_STAT *result = 0 ;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -10240,14 +10240,14 @@ SWIGEXPORT jobject JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mem
 SWIGEXPORT jobjectArray JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1memp_1fstat(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jobjectArray jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   DB_MPOOL_FSTAT **result = 0 ;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -10366,7 +10366,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1memp_1
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_1get_1align(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -10379,7 +10379,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_mutex_get_align(arg1);
+  result = (uint32_t)DbEnv_mutex_get_align(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -10392,7 +10392,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_1get_1increment(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -10405,7 +10405,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_mutex_get_increment(arg1);
+  result = (uint32_t)DbEnv_mutex_get_increment(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -10418,7 +10418,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_1get_1init(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -10431,7 +10431,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_mutex_get_init(arg1);
+  result = (uint32_t)DbEnv_mutex_get_init(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -10444,7 +10444,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_1get_1max(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -10457,7 +10457,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_mutex_get_max(arg1);
+  result = (uint32_t)DbEnv_mutex_get_max(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -10470,7 +10470,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_1get_1tas_1spins(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -10483,7 +10483,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_mutex_get_tas_spins(arg1);
+  result = (uint32_t)DbEnv_mutex_get_tas_spins(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -10495,14 +10495,14 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_1set_1align(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -10519,14 +10519,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_1set_1increment(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -10543,14 +10543,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_1set_1init(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -10567,14 +10567,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_1set_1max(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -10591,14 +10591,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_1set_1tas_1spins(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -10616,14 +10616,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_
 SWIGEXPORT jobject JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mutex_1stat(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jobject jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   DB_MUTEX_STAT *result = 0 ;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -10653,7 +10653,7 @@ SWIGEXPORT jobject JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1mut
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1tx_1max(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -10666,7 +10666,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1t
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_get_tx_max(arg1);
+  result = (uint32_t)DbEnv_get_tx_max(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -10705,14 +10705,14 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1
 SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1timeout(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jlong jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_timeout_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -10734,8 +10734,8 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1txn_1a
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
   DB_TXN_TOKEN *arg2 = (DB_TXN_TOKEN *) 0 ;
-  u_int32_t arg3 ;
-  u_int32_t arg4 ;
+  uint32_t arg3 ;
+  uint32_t arg4 ;
   DB_TXN_TOKEN token2 ;
   int result;
   
@@ -10751,8 +10751,8 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1txn_1a
     (*jenv)->GetByteArrayRegion(jenv, (jbyteArray)jarg2, 0, DB_TXN_TOKEN_SIZE, arg2->buf);
   }
   
-  arg3 = (u_int32_t)jarg3; 
-  arg4 = (u_int32_t)jarg4; 
+  arg3 = (uint32_t)jarg3; 
+  arg4 = (uint32_t)jarg4; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -10779,7 +10779,7 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1txn_1
   jlong jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
   DB_TXN *arg2 = (DB_TXN *) 0 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   DB_TXN *result = 0 ;
   
   (void)jenv;
@@ -10788,7 +10788,7 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1txn_1
   (void)jarg2_;
   arg1 = *(struct DbEnv **)&jarg1; 
   arg2 = *(DB_TXN **)&jarg2; 
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -10808,18 +10808,18 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1txn_1
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1txn_1checkpoint(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2, jint jarg3, jint jarg4) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
-  u_int32_t arg3 ;
-  u_int32_t arg4 ;
+  uint32_t arg2 ;
+  uint32_t arg3 ;
+  uint32_t arg4 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
-  arg3 = (u_int32_t)jarg3; 
-  arg4 = (u_int32_t)jarg4; 
+  arg2 = (uint32_t)jarg2; 
+  arg3 = (uint32_t)jarg3; 
+  arg4 = (uint32_t)jarg4; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -10897,14 +10897,14 @@ SWIGEXPORT jobjectArray JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv
 SWIGEXPORT jobject JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1txn_1stat(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jobject jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   DB_TXN_STAT *result = 0 ;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -10981,18 +10981,18 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1elect(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2, jint jarg3, jint jarg4) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   int arg3 ;
-  u_int32_t arg4 ;
+  uint32_t arg4 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   arg3 = (int)jarg3; 
-  arg4 = (u_int32_t)jarg4; 
+  arg4 = (uint32_t)jarg4; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -11097,7 +11097,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1f
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1set_1config(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2, jboolean jarg3) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   int_bool arg3 ;
   db_ret_t result;
   
@@ -11105,7 +11105,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1s
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   arg3 = (jarg3 == JNI_TRUE); 
   
   if (jarg1 == 0) {
@@ -11123,16 +11123,16 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1s
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1set_1clockskew(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2, jint jarg3) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
-  u_int32_t arg3 ;
+  uint32_t arg2 ;
+  uint32_t arg3 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
-  arg3 = (u_int32_t)jarg3; 
+  arg2 = (uint32_t)jarg2; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -11150,7 +11150,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1s
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1get_1clockskew_1fast(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -11163,7 +11163,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1g
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_rep_get_clockskew_fast(arg1);
+  result = (uint32_t)DbEnv_rep_get_clockskew_fast(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -11176,7 +11176,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1g
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1get_1clockskew_1slow(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -11189,7 +11189,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1g
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_rep_get_clockskew_slow(arg1);
+  result = (uint32_t)DbEnv_rep_get_clockskew_slow(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -11202,7 +11202,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1g
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1start(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jobject jarg2, jint jarg3) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
   DBT *arg2 = (DBT *) 0 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   DBT_LOCKED ldbt2 ;
   db_ret_t result;
   
@@ -11214,7 +11214,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1s
   if (__dbj_dbt_copyin(jenv, &ldbt2, &arg2, jarg2, 1) != 0) {
     return ; /* An exception will be pending. */
   }
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -11232,14 +11232,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1s
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1sync(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -11257,14 +11257,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1s
 SWIGEXPORT jboolean JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1get_1config(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jboolean jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   int_bool result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -11285,14 +11285,14 @@ SWIGEXPORT jboolean JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1re
 SWIGEXPORT jobject JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1stat(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jobject jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   DB_REP_STAT *result = 0 ;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -11346,7 +11346,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1s
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1get_1request_1min(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -11359,7 +11359,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1g
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_rep_get_request_min(arg1);
+  result = (uint32_t)DbEnv_rep_get_request_min(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -11372,7 +11372,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1g
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1get_1request_1max(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -11385,7 +11385,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1g
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_rep_get_request_max(arg1);
+  result = (uint32_t)DbEnv_rep_get_request_max(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -11399,7 +11399,7 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1repmg
   jlong jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
   int arg2 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   DB_CHANNEL *result = 0 ;
   
   (void)jenv;
@@ -11407,7 +11407,7 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1repmg
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
   arg2 = (int)jarg2; 
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -11427,16 +11427,16 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1repmg
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1set_1request(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2, jint jarg3) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
-  u_int32_t arg3 ;
+  uint32_t arg2 ;
+  uint32_t arg3 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
-  arg3 = (u_int32_t)jarg3; 
+  arg2 = (uint32_t)jarg2; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -11454,7 +11454,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1s
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1set_1transport(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2, jboolean jarg3) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
   int arg2 ;
-  int (*arg3)(DB_ENV *,DBT const *,DBT const *,DB_LSN const *,int,u_int32_t) = (int (*)(DB_ENV *,DBT const *,DBT const *,DB_LSN const *,int,u_int32_t)) 0 ;
+  int (*arg3)(DB_ENV *,DBT const *,DBT const *,DB_LSN const *,int,uint32_t) = (int (*)(DB_ENV *,DBT const *,DBT const *,DB_LSN const *,int,uint32_t)) 0 ;
   db_ret_t result;
   
   (void)jenv;
@@ -11482,7 +11482,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1s
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1get_1nsites(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -11495,7 +11495,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1g
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_rep_get_nsites(arg1);
+  result = (uint32_t)DbEnv_rep_get_nsites(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -11508,7 +11508,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1g
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1get_1priority(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -11521,7 +11521,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1g
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_rep_get_priority(arg1);
+  result = (uint32_t)DbEnv_rep_get_priority(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -11535,7 +11535,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1g
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
   int arg2 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -11549,7 +11549,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1g
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_rep_get_timeout(arg1,arg2);
+  result = (uint32_t)DbEnv_rep_get_timeout(arg1,arg2);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -11561,14 +11561,14 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1g
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1set_1nsites(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -11585,14 +11585,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1s
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep_1set_1priority(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -11776,8 +11776,8 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1repmg
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1repmgr_1set_1dispatch(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jboolean jarg2, jint jarg3) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  void (*arg2)(DB_ENV *,DB_CHANNEL *,DBT *,u_int32_t,u_int32_t) = (void (*)(DB_ENV *,DB_CHANNEL *,DBT *,u_int32_t,u_int32_t)) 0 ;
-  u_int32_t arg3 ;
+  void (*arg2)(DB_ENV *,DB_CHANNEL *,DBT *,uint32_t,uint32_t) = (void (*)(DB_ENV *,DB_CHANNEL *,DBT *,uint32_t,uint32_t)) 0 ;
+  uint32_t arg3 ;
   db_ret_t result;
   
   (void)jenv;
@@ -11787,7 +11787,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1repmgr
   
   arg2 = (jarg2 == JNI_TRUE) ? __dbj_repmgr_msg_dispatch : NULL;
   
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -11862,7 +11862,7 @@ SWIGEXPORT jobjectArray JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1repmgr_1start(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2, jint jarg3) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
   int arg2 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   db_ret_t result;
   
   (void)jenv;
@@ -11870,7 +11870,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1repmgr
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
   arg2 = (int)jarg2; 
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -11888,14 +11888,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1repmgr
 SWIGEXPORT jobject JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1repmgr_1stat(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jobject jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   DB_REPMGR_STAT *result = 0 ;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -11925,14 +11925,14 @@ SWIGEXPORT jobject JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1rep
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1backup_1config(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jint jresult = 0 ;
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
-  u_int32_t result;
+  uint32_t arg2 ;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -11940,7 +11940,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1b
   }
   
   errno = 0;
-  result = (u_int32_t)DbEnv_get_backup_config(arg1,arg2);
+  result = (uint32_t)DbEnv_get_backup_config(arg1,arg2);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, JDBENV);
   }
@@ -11953,7 +11953,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1get_1b
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1backup(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jstring jarg2, jint jarg3) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
   char *arg2 = (char *) 0 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   db_ret_t result;
   
   (void)jenv;
@@ -11965,7 +11965,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1backup
     arg2 = (char *)(*jenv)->GetStringUTFChars(jenv, jarg2, 0);
     if (!arg2) return ;
   }
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -11985,7 +11985,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1dbback
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
   char *arg2 = (char *) 0 ;
   char *arg3 = (char *) 0 ;
-  u_int32_t arg4 ;
+  uint32_t arg4 ;
   db_ret_t result;
   
   (void)jenv;
@@ -12002,7 +12002,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1dbback
     arg3 = (char *)(*jenv)->GetStringUTFChars(jenv, jarg3, 0);
     if (!arg3) return ;
   }
-  arg4 = (u_int32_t)jarg4; 
+  arg4 = (uint32_t)jarg4; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -12022,7 +12022,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1dbback
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1backup_1callbacks(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jboolean jarg2, jboolean jarg3, jboolean jarg4) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
   int (*arg2)(DB_ENV *,char const *,char const *,void **) = (int (*)(DB_ENV *,char const *,char const *,void **)) 0 ;
-  int (*arg3)(DB_ENV *,u_int32_t,u_int32_t,u_int32_t,u_int8_t *,void *) = (int (*)(DB_ENV *,u_int32_t,u_int32_t,u_int32_t,u_int8_t *,void *)) 0 ;
+  int (*arg3)(DB_ENV *,uint32_t,uint32_t,uint32_t,u_int8_t *,void *) = (int (*)(DB_ENV *,uint32_t,uint32_t,uint32_t,u_int8_t *,void *)) 0 ;
   int (*arg4)(DB_ENV *,char const *,void *) = (int (*)(DB_ENV *,char const *,void *)) 0 ;
   db_ret_t result;
   
@@ -12055,16 +12055,16 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1b
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1backup_1config(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2, jint jarg3) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
-  u_int32_t arg2 ;
-  u_int32_t arg3 ;
+  uint32_t arg2 ;
+  uint32_t arg3 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbEnv **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
-  arg3 = (u_int32_t)jarg3; 
+  arg2 = (uint32_t)jarg2; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -12194,14 +12194,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_delete_1DbLoc
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbLogc_1close0(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbLogc *arg1 = (struct DbLogc *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbLogc **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -12221,7 +12221,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbLogc_1get(J
   struct DbLogc *arg1 = (struct DbLogc *) 0 ;
   DB_LSN *arg2 = (DB_LSN *) 0 ;
   DBT *arg3 = (DBT *) 0 ;
-  u_int32_t arg4 ;
+  uint32_t arg4 ;
   DB_LSN lsn2 ;
   DBT_LOCKED ldbt3 ;
   int result;
@@ -12244,7 +12244,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbLogc_1get(J
   if (__dbj_dbt_copyin(jenv, &ldbt3, &arg3, jarg3, 0) != 0) {
     return 0; /* An exception will be pending. */
   }
-  arg4 = (u_int32_t)jarg4; 
+  arg4 = (uint32_t)jarg4; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -12278,14 +12278,14 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbLogc_1get(J
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbLogc_1version(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jint jresult = 0 ;
   struct DbLogc *arg1 = (struct DbLogc *) 0 ;
-  u_int32_t arg2 ;
-  u_int32_t result;
+  uint32_t arg2 ;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbLogc **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -12293,7 +12293,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbLogc_1versi
   }
   
   errno = 0;
-  result = (u_int32_t)DbLogc_version(arg1,arg2);
+  result = (uint32_t)DbLogc_version(arg1,arg2);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, NULL);
   }
@@ -12356,7 +12356,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbMpoolFile_1
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbMpoolFile_1get_1flags(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbMpoolFile *arg1 = (struct DbMpoolFile *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -12369,7 +12369,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbMpoolFile_1
   }
   
   errno = 0;
-  result = (u_int32_t)DbMpoolFile_get_flags(arg1);
+  result = (uint32_t)DbMpoolFile_get_flags(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, NULL);
   }
@@ -12381,7 +12381,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbMpoolFile_1
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbMpoolFile_1set_1flags(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2, jboolean jarg3) {
   struct DbMpoolFile *arg1 = (struct DbMpoolFile *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   int_bool arg3 ;
   db_ret_t result;
   
@@ -12389,7 +12389,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbMpoolFile_1
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbMpoolFile **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   arg3 = (jarg3 == JNI_TRUE); 
   
   if (jarg1 == 0) {
@@ -12458,14 +12458,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbMpoolFile_1
 SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_new_1DbSequence(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jlong jresult = 0 ;
   DB *arg1 = (DB *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   struct DbSequence *result = 0 ;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(DB **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   errno = 0;
   result = (struct DbSequence *)new_DbSequence(arg1,arg2);
@@ -12480,14 +12480,14 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_new_1DbSeque
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbSequence_1close0(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbSequence *arg1 = (struct DbSequence *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbSequence **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -12507,7 +12507,7 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbSequence_1
   struct DbSequence *arg1 = (struct DbSequence *) 0 ;
   DB_TXN *arg2 = (DB_TXN *) 0 ;
   int32_t arg3 ;
-  u_int32_t arg4 ;
+  uint32_t arg4 ;
   db_seq_t result;
   
   (void)jenv;
@@ -12517,7 +12517,7 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbSequence_1
   arg1 = *(struct DbSequence **)&jarg1; 
   arg2 = *(DB_TXN **)&jarg2; 
   arg3 = (int32_t)jarg3; 
-  arg4 = (u_int32_t)jarg4; 
+  arg4 = (uint32_t)jarg4; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -12590,7 +12590,7 @@ SWIGEXPORT jlong JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbSequence_1
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbSequence_1get_1flags(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbSequence *arg1 = (struct DbSequence *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -12603,7 +12603,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbSequence_1g
   }
   
   errno = 0;
-  result = (u_int32_t)DbSequence_get_flags(arg1);
+  result = (uint32_t)DbSequence_get_flags(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, NULL);
   }
@@ -12722,7 +12722,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbSequence_1o
   struct DbSequence *arg1 = (struct DbSequence *) 0 ;
   DB_TXN *arg2 = (DB_TXN *) 0 ;
   DBT *arg3 = (DBT *) 0 ;
-  u_int32_t arg4 ;
+  uint32_t arg4 ;
   DBT_LOCKED ldbt3 ;
   db_ret_t result;
   
@@ -12736,7 +12736,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbSequence_1o
   if (__dbj_dbt_copyin(jenv, &ldbt3, &arg3, jarg3, 0) != 0) {
     return ; /* An exception will be pending. */
   }
-  arg4 = (u_int32_t)jarg4; 
+  arg4 = (uint32_t)jarg4; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -12755,7 +12755,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbSequence_1o
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbSequence_1remove0(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jlong jarg2, jobject jarg2_, jint jarg3) {
   struct DbSequence *arg1 = (struct DbSequence *) 0 ;
   DB_TXN *arg2 = (DB_TXN *) 0 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   db_ret_t result;
   
   (void)jenv;
@@ -12764,7 +12764,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbSequence_1r
   (void)jarg2_;
   arg1 = *(struct DbSequence **)&jarg1; 
   arg2 = *(DB_TXN **)&jarg2; 
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -12805,14 +12805,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbSequence_1s
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbSequence_1set_1flags(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbSequence *arg1 = (struct DbSequence *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbSequence **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -12856,14 +12856,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbSequence_1s
 SWIGEXPORT jobject JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbSequence_1stat(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jobject jresult = 0 ;
   struct DbSequence *arg1 = (struct DbSequence *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   DB_SEQUENCE_STAT *result = 0 ;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbSequence **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -12952,14 +12952,14 @@ SWIGEXPORT jobject JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbSite_1ge
 SWIGEXPORT jboolean JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbSite_1get_1config(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   jboolean jresult = 0 ;
   struct DbSite *arg1 = (struct DbSite *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   int_bool result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbSite **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -13027,7 +13027,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbSite_1remov
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbSite_1set_1config(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2, jboolean jarg3) {
   struct DbSite *arg1 = (struct DbSite *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   int_bool arg3 ;
   db_ret_t result;
   
@@ -13035,7 +13035,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbSite_1set_1
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbSite **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   arg3 = (jarg3 == JNI_TRUE); 
   
   if (jarg1 == 0) {
@@ -13075,14 +13075,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1abort0
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1discard0(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbTxn *arg1 = (struct DbTxn *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbTxn **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -13126,7 +13126,7 @@ SWIGEXPORT jstring JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1get
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1get_1priority(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbTxn *arg1 = (struct DbTxn *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -13139,7 +13139,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1get_1p
   }
   
   errno = 0;
-  result = (u_int32_t)DbTxn_get_priority(arg1);
+  result = (uint32_t)DbTxn_get_priority(arg1);
   if (!DB_RETOK_STD(errno)) {
     __dbj_throw(jenv, errno, NULL, NULL, TXN2JDBENV);
   }
@@ -13152,7 +13152,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1get_1p
 SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1id(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
   jint jresult = 0 ;
   struct DbTxn *arg1 = (struct DbTxn *) 0 ;
-  u_int32_t result;
+  uint32_t result;
   
   (void)jenv;
   (void)jcls;
@@ -13163,7 +13163,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1id(JNI
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
     return 0;
   }
-  result = (u_int32_t)DbTxn_id(arg1); 
+  result = (uint32_t)DbTxn_id(arg1); 
   jresult = (jint)result; 
   return jresult;
 }
@@ -13209,7 +13209,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1prepar
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1set_1timeout(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jlong jarg2, jint jarg3) {
   struct DbTxn *arg1 = (struct DbTxn *) 0 ;
   db_timeout_t arg2 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   db_ret_t result;
   
   (void)jenv;
@@ -13217,7 +13217,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1set_1t
   (void)jarg1_;
   arg1 = *(struct DbTxn **)&jarg1; 
   arg2 = (db_timeout_t)jarg2; 
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -13263,14 +13263,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1set_1n
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1set_1priority(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbTxn *arg1 = (struct DbTxn *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbTxn **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -13287,14 +13287,14 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1set_1p
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbChannel_1close0(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbChannel *arg1 = (struct DbChannel *) 0 ;
-  u_int32_t arg2 ;
+  uint32_t arg2 ;
   db_ret_t result;
   
   (void)jenv;
   (void)jcls;
   (void)jarg1_;
   arg1 = *(struct DbChannel **)&jarg1; 
-  arg2 = (u_int32_t)jarg2; 
+  arg2 = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -13312,8 +13312,8 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbChannel_1cl
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbChannel_1send_1repmsg(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jobjectArray jarg2, jint jarg3, jint jarg4) {
   struct DbChannel *arg1 = (struct DbChannel *) 0 ;
   DBT *arg2 = (DBT *) 0 ;
-  u_int32_t arg3 ;
-  u_int32_t arg4 ;
+  uint32_t arg3 ;
+  uint32_t arg4 ;
   db_ret_t result;
   
   (void)jenv;
@@ -13357,8 +13357,8 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbChannel_1se
       (*jenv)->DeleteLocalRef(jenv, jresult);
     }
   }
-  arg3 = (u_int32_t)jarg3; 
-  arg4 = (u_int32_t)jarg4; 
+  arg3 = (uint32_t)jarg3; 
+  arg4 = (uint32_t)jarg4; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);
@@ -13386,10 +13386,10 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbChannel_1se
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbChannel_1send_1request(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jobjectArray jarg2, jint jarg3, jobject jarg4, jlong jarg5, jint jarg6) {
   struct DbChannel *arg1 = (struct DbChannel *) 0 ;
   DBT *arg2 = (DBT *) 0 ;
-  u_int32_t arg3 ;
+  uint32_t arg3 ;
   DBT *arg4 = (DBT *) 0 ;
   db_timeout_t arg5 ;
-  u_int32_t arg6 ;
+  uint32_t arg6 ;
   DBT_LOCKED ldbt4 ;
   db_ret_t result;
   
@@ -13434,13 +13434,13 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbChannel_1se
       (*jenv)->DeleteLocalRef(jenv, jresult);
     }
   }
-  arg3 = (u_int32_t)jarg3; 
+  arg3 = (uint32_t)jarg3; 
   
   if (__dbj_dbt_copyin(jenv, &ldbt4, &arg4, jarg4, 0) != 0) {
     return ; /* An exception will be pending. */
   }
   arg5 = (db_timeout_t)jarg5; 
-  arg6 = (u_int32_t)jarg6; 
+  arg6 = (uint32_t)jarg6; 
   
   if (jarg1 == 0) {
     __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);

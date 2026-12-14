@@ -16,11 +16,11 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-static int __ham_dups_unsorted (DB *, u_int8_t *, u_int32_t);
-static int __ham_vrfy_bucket __P((DB *, VRFY_DBINFO *, HMETA *, u_int32_t,
-    u_int32_t));
+static int __ham_dups_unsorted (DB *, u_int8_t *, uint32_t);
+static int __ham_vrfy_bucket __P((DB *, VRFY_DBINFO *, HMETA *, uint32_t,
+    uint32_t));
 static int __ham_vrfy_item __P((DB *,
-    VRFY_DBINFO *, db_pgno_t, PAGE *, u_int32_t, u_int32_t));
+    VRFY_DBINFO *, db_pgno_t, PAGE *, uint32_t, uint32_t));
 
 /*
  * __ham_vrfy_meta --
@@ -31,7 +31,7 @@ static int __ham_vrfy_item __P((DB *,
  *	amount of state here is significant.
  *
  * PUBLIC: int __ham_vrfy_meta __P((DB *, VRFY_DBINFO *, HMETA *,
- * PUBLIC:     db_pgno_t, u_int32_t));
+ * PUBLIC:     db_pgno_t, uint32_t));
  */
 int
 __ham_vrfy_meta(dbp, vdp, m, pgno, flags)
@@ -39,14 +39,14 @@ __ham_vrfy_meta(dbp, vdp, m, pgno, flags)
 	VRFY_DBINFO *vdp;
 	HMETA *m;
 	db_pgno_t pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	HASH *hashp;
 	VRFY_PAGEINFO *pip;
 	int i, ret, t_ret, isbad;
-	u_int32_t pwr, mbucket;
-	u_int32_t (*hfunc) (DB *, const void *, u_int32_t);
+	uint32_t pwr, mbucket;
+	uint32_t (*hfunc) (DB *, const void *, uint32_t);
 
 	env = dbp->env;
 	isbad = 0;
@@ -177,7 +177,7 @@ err:	if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
  *	Verify hash page.
  *
  * PUBLIC: int __ham_vrfy __P((DB *, VRFY_DBINFO *, PAGE *, db_pgno_t,
- * PUBLIC:     u_int32_t));
+ * PUBLIC:     uint32_t));
  */
 int
 __ham_vrfy(dbp, vdp, h, pgno, flags)
@@ -185,12 +185,12 @@ __ham_vrfy(dbp, vdp, h, pgno, flags)
 	VRFY_DBINFO *vdp;
 	PAGE *h;
 	db_pgno_t pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *dbc;
 	ENV *env;
 	VRFY_PAGEINFO *pip;
-	u_int32_t ent, himark, inpend;
+	uint32_t ent, himark, inpend;
 	db_indx_t *inp;
 	int isbad, ret, t_ret;
 
@@ -223,7 +223,7 @@ __ham_vrfy(dbp, vdp, h, pgno, flags)
 	 */
 	inp = P_INP(dbp, h);
 	for (ent = 0, himark = dbp->pgsize,
-	    inpend = (u_int32_t)((u_int8_t *)inp - (u_int8_t *)h);
+	    inpend = (uint32_t)((u_int8_t *)inp - (u_int8_t *)h);
 	    ent < NUM_ENT(h); ent++)
 		if (inp[ent] >= himark) {
 			EPRINT((env, DB_STR_A("1102",
@@ -270,7 +270,7 @@ __ham_vrfy_item(dbp, vdp, pgno, h, i, flags)
 	VRFY_DBINFO *vdp;
 	db_pgno_t pgno;
 	PAGE *h;
-	u_int32_t i, flags;
+	uint32_t i, flags;
 {
 	HOFFDUP hod;
 	HOFFPAGE hop;
@@ -394,14 +394,14 @@ err:	if ((t_ret =
  *	Verify the structure of a hash database.
  *
  * PUBLIC: int __ham_vrfy_structure __P((DB *, VRFY_DBINFO *, db_pgno_t,
- * PUBLIC:     u_int32_t));
+ * PUBLIC:     uint32_t));
  */
 int
 __ham_vrfy_structure(dbp, vdp, meta_pgno, flags)
 	DB *dbp;
 	VRFY_DBINFO *vdp;
 	db_pgno_t meta_pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *pgset;
 	DB_MPOOLFILE *mpf;
@@ -410,7 +410,7 @@ __ham_vrfy_structure(dbp, vdp, meta_pgno, flags)
 	VRFY_PAGEINFO *pip;
 	int isbad, p, ret, t_ret;
 	db_pgno_t pgno;
-	u_int32_t bucket, spares_entry;
+	uint32_t bucket, spares_entry;
 
 	mpf = dbp->mpf;
 	pgset = vdp->pgset;
@@ -527,7 +527,7 @@ __ham_vrfy_bucket(dbp, vdp, m, bucket, flags)
 	DB *dbp;
 	VRFY_DBINFO *vdp;
 	HMETA *m;
-	u_int32_t bucket, flags;
+	uint32_t bucket, flags;
 {
 	ENV *env;
 	HASH *hashp;
@@ -536,7 +536,7 @@ __ham_vrfy_bucket(dbp, vdp, m, bucket, flags)
 	int ret, t_ret, isbad, p;
 	db_pgno_t pgno, next_pgno;
 	DBC *cc;
-	u_int32_t (*hfunc) (DB *, const void *, u_int32_t);
+	uint32_t (*hfunc) (DB *, const void *, uint32_t);
 
 	env = dbp->env;
 	isbad = 0;
@@ -737,18 +737,18 @@ err:	if (cc != NULL && ((t_ret = __db_vrfy_ccclose(cc)) != 0) && ret == 0)
  *	Verify that all items on a given hash page hash correctly.
  *
  * PUBLIC: int __ham_vrfy_hashing __P((DBC *,
- * PUBLIC:     u_int32_t, HMETA *, u_int32_t, db_pgno_t, u_int32_t,
- * PUBLIC:     u_int32_t (*) (DB *, const void *, u_int32_t)));
+ * PUBLIC:     uint32_t, HMETA *, uint32_t, db_pgno_t, uint32_t,
+ * PUBLIC:     uint32_t (*) (DB *, const void *, uint32_t)));
  */
 int
 __ham_vrfy_hashing(dbc, nentries, m, thisbucket, pgno, flags, hfunc)
 	DBC *dbc;
-	u_int32_t nentries;
+	uint32_t nentries;
 	HMETA *m;
-	u_int32_t thisbucket;
+	uint32_t thisbucket;
 	db_pgno_t pgno;
-	u_int32_t flags;
-	u_int32_t (*hfunc) (DB *, const void *, u_int32_t);
+	uint32_t flags;
+	uint32_t (*hfunc) (DB *, const void *, uint32_t);
 {
 	DB *dbp;
 	DBT dbt;
@@ -757,7 +757,7 @@ __ham_vrfy_hashing(dbc, nentries, m, thisbucket, pgno, flags, hfunc)
 	PAGE *h;
 	db_indx_t i;
 	int ret, t_ret, isbad;
-	u_int32_t hval, bucket;
+	uint32_t hval, bucket;
 
 	dbp = dbc->dbp;
 	mpf = dbp->mpf;
@@ -809,7 +809,7 @@ err:	if (dbt.data != NULL)
  *	hash page.
  *
  * PUBLIC: int __ham_salvage __P((DB *, VRFY_DBINFO *, db_pgno_t, PAGE *,
- * PUBLIC:     void *, int (*)(void *, const void *), u_int32_t));
+ * PUBLIC:     void *, int (*)(void *, const void *), uint32_t));
  */
 int
 __ham_salvage(dbp, vdp, pgno, h, handle, callback, flags)
@@ -819,12 +819,12 @@ __ham_salvage(dbp, vdp, pgno, h, handle, callback, flags)
 	PAGE *h;
 	void *handle;
 	int (*callback) (void *, const void *);
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBT dbt, key_dbt, unkdbt;
 	db_pgno_t dpgno;
 	int ret, err_ret, t_ret;
-	u_int32_t himark, i, ovfl_bufsz;
+	uint32_t himark, i, ovfl_bufsz;
 	u_int8_t *hk, *p;
 	void *buf, *key_buf;
 	db_indx_t dlen, len, tlen;
@@ -869,7 +869,7 @@ __ham_salvage(dbp, vdp, pgno, h, handle, callback, flags)
 			len = LEN_HITEM(dbp, h, dbp->pgsize, i);
 			hk = P_ENTRY(dbp, h, i);
 			if (len == 0 || len > dbp->pgsize ||
-			    (u_int32_t)(hk + len - (u_int8_t *)h) >
+			    (uint32_t)(hk + len - (u_int8_t *)h) >
 			    dbp->pgsize) {
 				/* Item is unsafely large; skip it. */
 				err_ret = DB_VERIFY_BAD;
@@ -1024,7 +1024,7 @@ keydata:			memcpy(buf, HKEYDATA_DATA(hk), len);
  *	Return the set of hash pages corresponding to the given
  *	known-good meta page.
  *
- * PUBLIC: int __ham_meta2pgset __P((DB *, VRFY_DBINFO *, HMETA *, u_int32_t,
+ * PUBLIC: int __ham_meta2pgset __P((DB *, VRFY_DBINFO *, HMETA *, uint32_t,
  * PUBLIC:     DB *));
  */
 int
@@ -1032,14 +1032,14 @@ __ham_meta2pgset(dbp, vdp, hmeta, flags, pgset)
 	DB *dbp;
 	VRFY_DBINFO *vdp;
 	HMETA *hmeta;
-	u_int32_t flags;
+	uint32_t flags;
 	DB *pgset;
 {
 	DB_MPOOLFILE *mpf;
 	DB_THREAD_INFO *ip;
 	PAGE *h;
 	db_pgno_t pgno;
-	u_int32_t bucket, totpgs;
+	uint32_t bucket, totpgs;
 	int ret, val;
 
 	/*
@@ -1125,7 +1125,7 @@ static int
 __ham_dups_unsorted(dbp, buf, len)
 	DB *dbp;
 	u_int8_t *buf;
-	u_int32_t len;
+	uint32_t len;
 {
 	DBT a, b;
 	db_indx_t offset, dlen;

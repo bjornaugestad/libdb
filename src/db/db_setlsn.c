@@ -21,13 +21,13 @@ static int __env_lsn_reset (ENV *, DB_THREAD_INFO *, const char *, int);
  * __env_lsn_reset_pp --
  *	ENV->lsn_reset pre/post processing.
  *
- * PUBLIC: int __env_lsn_reset_pp (DB_ENV *, const char *, u_int32_t);
+ * PUBLIC: int __env_lsn_reset_pp (DB_ENV *, const char *, uint32_t);
  */
 int
 __env_lsn_reset_pp(dbenv, name, flags)
 	DB_ENV *dbenv;
 	const char *name;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;

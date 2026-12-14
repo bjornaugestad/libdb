@@ -17,7 +17,7 @@
 #ifdef CONFIG_TEST
 typedef struct {
 	const char *name;
-	u_int32_t value;
+	uint32_t value;
 } NAMEMAP;
 
 static const NAMEMAP rep_ack_policies[] = {
@@ -57,7 +57,7 @@ static const NAMEMAP rep_timeout_types[] = {
 	{NULL,			0}
 };
 
-static int tcl_RepNumberToName (const NAMEMAP *, u_int32_t, const char **);
+static int tcl_RepNumberToName (const NAMEMAP *, uint32_t, const char **);
 
 /*
  * tcl_RepConfig --
@@ -83,7 +83,7 @@ tcl_RepConfig(interp, dbenv, list)
 	};
 	Tcl_Obj **myobjv, *onoff, *which;
 	int myobjc, on, optindex, result, ret;
-	u_int32_t wh;
+	uint32_t wh;
 
 	result = Tcl_ListObjGetElements(interp, list, &myobjc, &myobjv);
 	if (result != TCL_OK)
@@ -128,7 +128,7 @@ tcl_RepGetTwo(interp, dbenv, op)
 	int op;				/* which getter */
 {
 	Tcl_Obj *myobjv[2], *res;
-	u_int32_t val1, val2;
+	uint32_t val1, val2;
 	int myobjc, result, ret;
 
 	ret = 0;
@@ -171,7 +171,7 @@ tcl_RepGetConfig(interp, dbenv, which)
 {
 	Tcl_Obj *res;
 	int on, optindex, result, ret;
-	u_int32_t wh;
+	uint32_t wh;
 
 	if (Tcl_GetIndexFromObjStruct(interp, which,
 	    &rep_config_types[0].name, sizeof(NAMEMAP),
@@ -203,7 +203,7 @@ tcl_RepGetTimeout(interp, dbenv, which)
 {
 	Tcl_Obj *res;
 	int optindex, result, ret, wh;
-	u_int32_t to;
+	uint32_t to;
 
 	if (Tcl_GetIndexFromObjStruct(interp, which,
 		&rep_timeout_types[0].name, sizeof(NAMEMAP),
@@ -243,7 +243,7 @@ tcl_RepGetAckPolicy(interp, objc, objv, dbenv)
 
 	if ((ret = dbenv->repmgr_get_ack_policy(dbenv, &policy)) != 0 ||
 	    (ret = tcl_RepNumberToName(rep_ack_policies,
-	    (u_int32_t)policy, &name)) != 0)
+	    (uint32_t)policy, &name)) != 0)
 		return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 			"env repmgr_get_ack_policy"));
 
@@ -300,7 +300,7 @@ tcl_RepGetLocalSite(interp, objc, objv, dbenv)
 static int
 tcl_RepNumberToName(map, value, namep)
 	const NAMEMAP *map;
-	u_int32_t value;
+	uint32_t value;
 	const char **namep;
 {
 	while (map->name) {
@@ -330,7 +330,7 @@ tcl_RepElect(interp, objc, objv, dbenv)
 	DB_ENV *dbenv;			/* Environment pointer */
 {
 	int result, ret;
-	u_int32_t full_timeout, nsites, nvotes, pri, timeout;
+	uint32_t full_timeout, nsites, nvotes, pri, timeout;
 
 	if (objc != 6 && objc != 7) {
 		Tcl_WrongNumArgs(interp, 2, objv,
@@ -443,7 +443,7 @@ tcl_RepLease(interp, objc, objv, dbenv)
 	Tcl_Obj *CONST objv[];		/* The argument objects */
 	DB_ENV *dbenv;
 {
-	u_int32_t clock_fast, clock_slow, timeout;
+	uint32_t clock_fast, clock_slow, timeout;
 	int result, ret;
 
 	COMPQUIET(clock_fast, 0);
@@ -517,7 +517,7 @@ tcl_RepLimit(interp, objc, objv, dbenv)
 	DB_ENV *dbenv;			/* Environment pointer */
 {
 	int result, ret;
-	u_int32_t bytes, gbytes;
+	uint32_t bytes, gbytes;
 
 	if (objc != 4) {
 		Tcl_WrongNumArgs(interp, 2, objv, "gbytes bytes");
@@ -555,7 +555,7 @@ tcl_RepNSites(interp, objc, objv, dbenv)
 	DB_ENV *dbenv;			/* Environment pointer */
 {
 	int result, ret;
-	u_int32_t nsites;
+	uint32_t nsites;
 
 	if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "nsites");
@@ -685,7 +685,7 @@ tcl_RepTransport(interp, objc, objv, dbenv, ip)
 	/*
 	 * Check that the machine ID is an int.  Note that
 	 * we do want to use GetIntFromObj;  the machine
-	 * ID is explicitly an int, not a u_int32_t.
+	 * ID is explicitly an int, not a uint32_t.
 	 */
 	if (ip->i_rep_eid != NULL) {
 		Tcl_DecrRefCount(ip->i_rep_eid);
@@ -739,7 +739,7 @@ tcl_RepStart(interp, objc, objv, dbenv)
 	};
 	char *arg;
 	int i, optindex, ret;
-	u_int32_t flag;
+	uint32_t flag;
 
 	flag = 0;
 
@@ -936,7 +936,7 @@ tcl_RepStat(interp, objc, objv, dbenv)
 {
 	DB_REP_STAT *sp;
 	Tcl_Obj *myobjv[2], *res, *thislist, *lsnlist;
-	u_int32_t flag;
+	uint32_t flag;
 	int myobjc, result, ret;
 	char *arg, *role;
 
@@ -1077,7 +1077,7 @@ tcl_RepStatPrint(interp, objc, objv, dbenv)
 		REPSTATPRTALL,
 		REPSTATPRTCLEAR
 	};
-	u_int32_t flag;
+	uint32_t flag;
 	int i, optindex, result, ret;
 
 	result = TCL_OK;
@@ -1154,7 +1154,7 @@ tcl_RepMgr(interp, objc, objv, dbenv)
 	long to;
 	int ack, creator, i, j, legacy, myobjc, optindex;
 	int peer, result, ret, totype, t_ret;
-	u_int32_t msgth, start_flag, uintarg;
+	uint32_t msgth, start_flag, uintarg;
 	char *arg;
 
 	result = TCL_OK;
@@ -1512,7 +1512,7 @@ tcl_RepMgrStat(interp, objc, objv, dbenv)
 {
 	DB_REPMGR_STAT *sp;
 	Tcl_Obj *res;
-	u_int32_t flag;
+	uint32_t flag;
 	int result, ret;
 	char *arg;
 
@@ -1587,7 +1587,7 @@ tcl_RepMgrStatPrint(interp, objc, objv, dbenv)
 		REPMGRSTATPRTALL,
 		REPMGRSTATPRTCLEAR
 	};
-	u_int32_t flag;
+	uint32_t flag;
 	int i, optindex, result, ret;
 
 	result = TCL_OK;

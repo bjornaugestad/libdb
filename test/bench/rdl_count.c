@@ -37,7 +37,7 @@
 
 static int nkeys = 20000;
 static int nreads = 2000;
-static u_int32_t pgsz = 512;
+static uint32_t pgsz = 512;
 
 static void
 mkkey(char *buf, int i)
@@ -52,7 +52,7 @@ mkkey(char *buf, int i)
  */
 static void
 pass(DB_ENV *dbenv, DB *dbp, const char *label,
-    int notxn, u_int32_t txnflags, u_int32_t getflags, int levels)
+    int notxn, uint32_t txnflags, uint32_t getflags, int levels)
 {
 	DB_LOCK_STAT *ls0, *ls1;
 	DB_MPOOL_STAT *ms0, *ms1;
@@ -61,7 +61,7 @@ pass(DB_ENV *dbenv, DB *dbp, const char *label,
 	char kb[32];
 	int i, ret;
 	double lpr, ppr;
-	u_int32_t nreq0, nrel0, nreq1, nrel1, nlk1, nsi1;
+	uint32_t nreq0, nrel0, nreq1, nrel1, nlk1, nsi1;
 	u_int64_t pg0, pg1;
 
 	/*
@@ -84,7 +84,7 @@ pass(DB_ENV *dbenv, DB *dbp, const char *label,
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
 		mkkey(kb, (i * 7919) % nkeys);	/* scattered, all distinct */
-		key.data = kb; key.size = (u_int32_t)strlen(kb) + 1;
+		key.data = kb; key.size = (uint32_t)strlen(kb) + 1;
 		data.flags = DB_DBT_MALLOC;
 		if ((ret = dbp->get(dbp, txn, &key, &data, getflags)) != 0) {
 			fprintf(stderr, "FAIL get %s: %s\n", label,
@@ -131,7 +131,7 @@ main(int argc, char *argv[])
 		case 'h': home = optarg; break;
 		case 'n': nreads = atoi(optarg); break;
 		case 'k': nkeys = atoi(optarg); break;
-		case 'p': pgsz = (u_int32_t)atoi(optarg); break;
+		case 'p': pgsz = (uint32_t)atoi(optarg); break;
 		default: exit(2);
 		}
 	if (home == NULL) { fprintf(stderr, "-h HOME required\n"); exit(2); }
@@ -162,8 +162,8 @@ main(int argc, char *argv[])
 		memset(&data, 0, sizeof(data));
 		mkkey(kb, i);
 		snprintf(vb, sizeof(vb), "v%060d", i);
-		key.data = kb; key.size = (u_int32_t)strlen(kb) + 1;
-		data.data = vb; data.size = (u_int32_t)strlen(vb) + 1;
+		key.data = kb; key.size = (uint32_t)strlen(kb) + 1;
+		data.data = vb; data.size = (uint32_t)strlen(vb) + 1;
 		CK(dbp->put(dbp, txn, &key, &data, 0));
 		CK(dbmv->put(dbmv, txn, &key, &data, 0));
 		if ((i % 2000) == 1999) {

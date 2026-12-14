@@ -23,7 +23,7 @@ __os_unlink(env, path, overwrite_test)
 	DB_ENV *dbenv;
 	HANDLE h;
 	_TCHAR *tpath, *orig_tpath, buf[DB_MAXPATHLEN];
-	u_int32_t id;
+	uint32_t id;
 	int ret, t_ret;
 
 	dbenv = env == NULL ? NULL : env->dbenv;

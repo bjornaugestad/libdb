@@ -20,7 +20,7 @@
 
 static int teardown_envdir(const char *dir);
 
-static int setup_envdir(const char *dir, u_int32_t remove)
+static int setup_envdir(const char *dir, uint32_t remove)
 {
 	int ret;
 

@@ -37,8 +37,8 @@ __log_print_record(env, recbuf, lsnp, name, spec, info)
 	LOG *lp;
 	PAGE *hdrstart, *hdrtmp;
 	int32_t inttmp;
-	u_int32_t hdrsize, op, uinttmp;
-	u_int32_t type, txnid;
+	uint32_t hdrsize, op, uinttmp;
+	uint32_t type, txnid;
 	u_int8_t *bp, *datatmp;
 	int has_data, ret, downrev;
 	struct tm *lt;
@@ -65,7 +65,7 @@ __log_print_record(env, recbuf, lsnp, name, spec, info)
 	 */
 	/* type */
 	LOGCOPY_32(env, &type, bp);
-	bp += sizeof(u_int32_t);
+	bp += sizeof(uint32_t);
 
 	/* txnp */
 	LOGCOPY_32(env, &txnid, bp);
@@ -172,7 +172,7 @@ __log_print_record(env, recbuf, lsnp, name, spec, info)
 		case LOGREC_DATA:
 		case LOGREC_DBT:
 			LOGCOPY_32(env, &uinttmp, bp);
-			bp += sizeof(u_int32_t);
+			bp += sizeof(uint32_t);
 			switch (sp->type) {
 			case LOGREC_HDR:
 				if (uinttmp == 0)
@@ -235,7 +235,7 @@ __log_print_record(env, recbuf, lsnp, name, spec, info)
 				if (downrev)
 					goto pr_data;
 				if (ALIGNP_INC(hdrstart,
-				    sizeof(u_int32_t)) != hdrstart) {
+				    sizeof(uint32_t)) != hdrstart) {
 					if ((ret = __os_malloc(env,
 					    hdrsize, &hdrtmp)) != 0)
 						return (ret);
@@ -243,7 +243,7 @@ __log_print_record(env, recbuf, lsnp, name, spec, info)
 				} else
 					hdrtmp = hdrstart;
 				if (has_data == 1 && ALIGNP_INC(bp,
-				    sizeof(u_int32_t)) != bp) {
+				    sizeof(uint32_t)) != bp) {
 					if ((ret = __os_malloc(env,
 					    uinttmp, &datatmp)) != 0)
 						return (ret);

@@ -73,8 +73,8 @@ init_xa_server(num_db, progname, use_mvcc)
 	int use_mvcc;
 {
 	int ret, i, j;
-	u_int32_t temp;
-	u_int32_t flags = DB_AUTO_COMMIT|DB_CREATE|DB_THREAD;
+	uint32_t temp;
+	uint32_t flags = DB_AUTO_COMMIT|DB_CREATE|DB_THREAD;
 
 	if (use_mvcc)
 		 flags |= DB_MULTIVERSION;
@@ -166,7 +166,7 @@ int check_data(dbenv1, name1, dbenv2, name2, progname)
 	DBC *dbc1, *dbc2;
 	DBT key1, data1, key2, data2;
 	int ret, ret1, ret2;
-	u_int32_t flags = DB_INIT_MPOOL | DB_INIT_LOG | DB_INIT_TXN |
+	uint32_t flags = DB_INIT_MPOOL | DB_INIT_LOG | DB_INIT_TXN |
 	  DB_INIT_LOCK | DB_THREAD;
 
 	dbp1 = dbp2 = NULL;

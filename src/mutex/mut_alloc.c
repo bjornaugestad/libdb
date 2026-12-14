@@ -14,13 +14,13 @@
  * __mutex_alloc --
  *	Allocate a mutex from the mutex region.
  *
- * PUBLIC: int __mutex_alloc (ENV *, int, u_int32_t, db_mutex_t *);
+ * PUBLIC: int __mutex_alloc (ENV *, int, uint32_t, db_mutex_t *);
  */
 int
 __mutex_alloc(env, alloc_id, flags, indxp)
 	ENV *env;
 	int alloc_id;
-	u_int32_t flags;
+	uint32_t flags;
 	db_mutex_t *indxp;
 {
 	/* The caller may depend on us to initialize. */
@@ -60,13 +60,13 @@ __mutex_alloc(env, alloc_id, flags, indxp)
  *	Internal routine to allocate a mutex.
  *
  * PUBLIC: int __mutex_alloc_int
- * PUBLIC:	(ENV *, int, int, u_int32_t, db_mutex_t *);
+ * PUBLIC:	(ENV *, int, int, uint32_t, db_mutex_t *);
  */
 int
 __mutex_alloc_int(env, locksys, alloc_id, flags, indxp)
 	ENV *env;
 	int locksys, alloc_id;
-	u_int32_t flags;
+	uint32_t flags;
 	db_mutex_t *indxp;
 {
 	DB_ENV *dbenv;
@@ -75,7 +75,7 @@ __mutex_alloc_int(env, locksys, alloc_id, flags, indxp)
 	DB_MUTEXREGION *mtxregion;
 	db_mutex_t i;
 	size_t len;
-	u_int32_t cnt;
+	uint32_t cnt;
 	int ret;
 
 	dbenv = env->dbenv;
@@ -125,7 +125,7 @@ nomem:			__db_errx(env, DB_STR("2034",
 			    R_ADDR(&mtxmgr->reginfo,
 			    mtxregion->mutex_off_alloc), &len)) != 0)
 				goto nomem;
-			cnt = (u_int32_t)(len / mtxregion->mutex_size);
+			cnt = (uint32_t)(len / mtxregion->mutex_size);
 			i = mtxregion->stat.st_mutex_cnt + 1;
 		}
 		if (cnt == 0)
@@ -307,7 +307,7 @@ __mutex_refresh(env, mutex)
 	db_mutex_t mutex;
 {
 	DB_MUTEX *mutexp;
-	u_int32_t flags;
+	uint32_t flags;
 	int ret;
 
 	mutexp = MUTEXP_SET(env, mutex);

@@ -27,7 +27,7 @@
 #define	REGISTRY_EXCL_UNLOCK(env)					\
 	REGISTRY_UNLOCK(env, 1)
 
-static	int __envreg_add (ENV *, int *, u_int32_t);
+static	int __envreg_add (ENV *, int *, uint32_t);
 static	int __envreg_pid_compare (const void *, const void *);
 static	int __envreg_create_active_pid (ENV *, char *);
 
@@ -115,17 +115,17 @@ static	int __envreg_create_active_pid (ENV *, char *);
  * __envreg_register --
  *	Register a ENV handle.
  *
- * PUBLIC: int __envreg_register (ENV *, int *, u_int32_t);
+ * PUBLIC: int __envreg_register (ENV *, int *, uint32_t);
  */
 int
 __envreg_register(env, need_recoveryp, flags)
 	ENV *env;
 	int *need_recoveryp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_ENV *dbenv;
 	pid_t pid;
-	u_int32_t bytes, mbytes;
+	uint32_t bytes, mbytes;
 	int ret;
 	char *pp;
 
@@ -211,7 +211,7 @@ static int
 __envreg_add(env, need_recoveryp, flags)
 	ENV *env;
 	int *need_recoveryp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_ENV *dbenv;
 	DB_THREAD_INFO *ip;
@@ -221,7 +221,7 @@ __envreg_add(env, need_recoveryp, flags)
 	off_t end, pos, dead;
 	size_t nr, nw;
 	u_int lcnt;
-	u_int32_t bytes, mbytes, orig_flags;
+	uint32_t bytes, mbytes, orig_flags;
 	int need_recovery, ret, t_ret;
 	char *p, buf[PID_LEN + 10], pid_buf[PID_LEN + 10];
 
@@ -389,7 +389,7 @@ kill_all:	/*
 				ret = t_ret;
 			if (ret == 0) {
 				if ((ret = __os_seek(env, dbenv->registry,
-				    0, 0,(u_int32_t)dead)) != 0 ||
+				    0, 0,(uint32_t)dead)) != 0 ||
 				    (ret = __os_write(env, dbenv->registry,
 				    PID_EMPTY, PID_LEN, &nw)) != 0)
 					return (ret);
@@ -445,7 +445,7 @@ sig_proc:	if (__env_attach(env, NULL, 0, 0) == 0) {
 			}
 
 			if ((ret = __os_seek(env,
-			    dbenv->registry, 0, 0, (u_int32_t)pos)) != 0 ||
+			    dbenv->registry, 0, 0, (uint32_t)pos)) != 0 ||
 			    (ret = __os_write(env,
 			    dbenv->registry, PID_EMPTY, PID_LEN, &nw)) != 0)
 				return (ret);
@@ -475,11 +475,11 @@ add:	if ((ret = __os_seek(env, dbenv->registry, 0, 0, 0)) != 0)
 				    (u_long)pos);
 
 			if ((ret = __os_seek(env,
-			    dbenv->registry, 0, 0, (u_int32_t)pos)) != 0 ||
+			    dbenv->registry, 0, 0, (uint32_t)pos)) != 0 ||
 			    (ret = __os_write(env,
 			    dbenv->registry, pid_buf, PID_LEN, &nw)) != 0)
 				return (ret);
-			dbenv->registry_off = (u_int32_t)pos;
+			dbenv->registry_off = (uint32_t)pos;
 			break;
 		}
 	}
@@ -601,14 +601,14 @@ __envreg_pid_compare(key, membr)
  *	alive.
  *
  * PUBLIC: int __envreg_isalive
- * PUBLIC:   (DB_ENV *, pid_t, db_threadid_t, u_int32_t);
+ * PUBLIC:   (DB_ENV *, pid_t, db_threadid_t, uint32_t);
  */
 int
 __envreg_isalive(dbenv, pid, tid, flags )
 	DB_ENV *dbenv;
 	pid_t pid;
 	db_threadid_t tid;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	/* in this case we really do not care about tid, simply for lint */
 	DB_THREADID_INIT(tid);

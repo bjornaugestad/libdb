@@ -25,12 +25,12 @@ static void __env_remove_file (ENV *);
  * __env_attach
  *	Join/create the environment
  *
- * PUBLIC: int __env_attach (ENV *, u_int32_t *, int, int);
+ * PUBLIC: int __env_attach (ENV *, uint32_t *, int, int);
  */
 int
 __env_attach(env, init_flagsp, create_ok, retry_ok)
 	ENV *env;
-	u_int32_t *init_flagsp;
+	uint32_t *init_flagsp;
 	int create_ok, retry_ok;
 {
 	DB_ENV *dbenv;
@@ -40,7 +40,7 @@ __env_attach(env, init_flagsp, create_ok, retry_ok)
 	REGION *rp, tregion;
 	size_t max, nrw, size;
 	long segid;
-	u_int32_t bytes, i, mbytes, nregions, signature;
+	uint32_t bytes, i, mbytes, nregions, signature;
 	u_int retry_cnt;
 	int majver, minver, patchver, ret;
 	char buf[sizeof(DB_REGION_FMT) + 20];
@@ -433,9 +433,9 @@ creation:
 	renv->panic = 0;
 
 	(void)db_version(&majver, &minver, &patchver);
-	renv->majver = (u_int32_t)majver;
-	renv->minver = (u_int32_t)minver;
-	renv->patchver = (u_int32_t)patchver;
+	renv->majver = (uint32_t)majver;
+	renv->minver = (uint32_t)minver;
+	renv->patchver = (uint32_t)patchver;
 	renv->signature = signature;
 
 	(void)time(&renv->timestamp);
@@ -619,12 +619,12 @@ __env_turn_on(env)
  * __env_turn_off --
  *	Turn off the environment.
  *
- * PUBLIC: int __env_turn_off (ENV *, u_int32_t);
+ * PUBLIC: int __env_turn_off (ENV *, uint32_t);
  */
 int
 __env_turn_off(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	REGENV *renv;
 	REGINFO *infop;
@@ -768,12 +768,12 @@ __env_ref_decrement(env)
  *	read of refcnt to simply provide a spot check of the value.  It
  *	is only intended for use as an internal utility routine.
  *
- * PUBLIC: int __env_ref_get (DB_ENV *, u_int32_t *);
+ * PUBLIC: int __env_ref_get (DB_ENV *, uint32_t *);
  */
 int
 __env_ref_get(dbenv, countp)
 	DB_ENV *dbenv;
-	u_int32_t *countp;
+	uint32_t *countp;
 {
 	ENV *env;
 	REGENV *renv;
@@ -870,7 +870,7 @@ __env_remove_env(env)
 	REGENV *renv;
 	REGINFO *infop, reginfo;
 	REGION *rp;
-	u_int32_t flags_orig, i;
+	uint32_t flags_orig, i;
 
 	dbenv = env->dbenv;
 
@@ -1361,7 +1361,7 @@ __env_des_get(env, env_infop, infop, rpp)
 {
 	REGENV *renv;
 	REGION *rp, *empty_slot, *first_type;
-	u_int32_t i, maxid;
+	uint32_t i, maxid;
 
 	*rpp = NULL;
 	renv = env_infop->primary;

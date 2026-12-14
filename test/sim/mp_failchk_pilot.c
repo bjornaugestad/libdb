@@ -67,7 +67,7 @@ mp_is_alive(dbenv, pid, tid, flags)
 	DB_ENV *dbenv;
 	pid_t pid;
 	db_threadid_t tid;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	(void)dbenv;
 	(void)tid;
@@ -89,7 +89,7 @@ open_shared_env(home, envp, create)
 {
 	DB_ENV *env;
 	int ret;
-	u_int32_t flags;
+	uint32_t flags;
 
 	if ((ret = db_env_create(&env, 0)) != 0)
 		return (ret);
@@ -174,8 +174,8 @@ role_setup(home, seed)
 			return (ret);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-		data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+		data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 		if ((ret = db->put(db, txn, &key, &data, 0)) != 0)
 			return (ret);
 		if ((ret = txn->commit(txn, DB_TXN_SYNC)) != 0)
@@ -226,8 +226,8 @@ role_victim(home, seed, sentinel)
 	(void)snprintf(vbuf, sizeof(vbuf), "victim-uncommitted");
 	memset(&key, 0, sizeof(key));
 	memset(&data, 0, sizeof(data));
-	key.data = (void *)VKEY; key.size = (u_int32_t)strlen(VKEY) + 1;
-	data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+	key.data = (void *)VKEY; key.size = (uint32_t)strlen(VKEY) + 1;
+	data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 	if ((ret = db->put(db, txn, &key, &data, 0)) != 0) {
 		fprintf(stderr, "[victim] put failed: %s\n", db_strerror(ret));
 		return (ret);
@@ -292,7 +292,7 @@ survivor_verify(env, seed, saw_uncommitted, missing, mismatch)
 	(void)env->set_timeout(env, 5000000, DB_SET_LOCK_TIMEOUT); /* 5s */
 	memset(&key, 0, sizeof(key));
 	memset(&data, 0, sizeof(data));
-	key.data = (void *)VKEY; key.size = (u_int32_t)strlen(VKEY) + 1;
+	key.data = (void *)VKEY; key.size = (uint32_t)strlen(VKEY) + 1;
 	data.flags = DB_DBT_MALLOC;
 	ret = db->get(db, txn, &key, &data, DB_RMW);
 	if (ret == 0) {
@@ -319,7 +319,7 @@ survivor_verify(env, seed, saw_uncommitted, missing, mismatch)
 		mkval(seed, i, vbuf);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 		data.flags = DB_DBT_MALLOC;
 		if (db->get(db, NULL, &key, &data, 0) != 0)
 			(*missing)++;

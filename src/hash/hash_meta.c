@@ -27,7 +27,7 @@ __ham_get_meta(dbc)
 	DB_MPOOLFILE *mpf;
 	HASH *hashp;
 	HASH_CURSOR *hcp;
-	u_int32_t revision;
+	uint32_t revision;
 	int ret, t_ret;
 
 	dbp = dbc->dbp;
@@ -98,12 +98,12 @@ __ham_release_meta(dbc)
 /*
  * Mark the meta-data page dirty.
  *
- * PUBLIC: int __ham_dirty_meta (DBC *, u_int32_t);
+ * PUBLIC: int __ham_dirty_meta (DBC *, uint32_t);
  */
 int
 __ham_dirty_meta(dbc, flags)
 	DBC *dbc;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_MPOOLFILE *mpf;
 	HASH *hashp;
@@ -142,12 +142,12 @@ __ham_dirty_meta(dbc, flags)
 /*
  * Return the meta data page if it is saved in the cursor.
  *
- * PUBLIC: int __ham_return_meta (DBC *, u_int32_t, DBMETA **);
+ * PUBLIC: int __ham_return_meta (DBC *, uint32_t, DBMETA **);
  */
  int
  __ham_return_meta(dbc, flags, metap)
 	DBC *dbc;
-	u_int32_t flags;
+	uint32_t flags;
 	DBMETA **metap;
 {
 	HASH_CURSOR *hcp;

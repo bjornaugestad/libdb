@@ -83,11 +83,11 @@ fail(const char *op, int ret)
 }
 
 /* Read st_nlockers and, on request, st_objects (the region size). */
-static u_int32_t
-lockers(u_int32_t *nobjp)
+static uint32_t
+lockers(uint32_t *nobjp)
 {
 	DB_LOCK_STAT *sp;
-	u_int32_t n;
+	uint32_t n;
 	int ret;
 
 	if ((ret = env->lock_stat(env, &sp, 0)) != 0)
@@ -99,11 +99,11 @@ lockers(u_int32_t *nobjp)
 	return (n);
 }
 
-static u_int32_t
+static uint32_t
 mutexes(void)
 {
 	DB_MUTEX_STAT *sp;
-	u_int32_t n;
+	uint32_t n;
 	int ret;
 
 	if ((ret = env->mutex_stat(env, &sp, 0)) != 0)
@@ -118,9 +118,9 @@ main(int argc, char *argv[])
 {
 	DB_TXN *txn;
 	DBT key, data;
-	u_int32_t base_lk, base_mtx, high_lk, high_mtx, lk, mtx, txn_flags;
-	u_int32_t nobj, ceiling;
-	u_int32_t early_lk, early_mtx, late_lk, late_mtx;
+	uint32_t base_lk, base_mtx, high_lk, high_mtx, lk, mtx, txn_flags;
+	uint32_t nobj, ceiling;
+	uint32_t early_lk, early_mtx, late_lk, late_mtx;
 	char keybuf[] = "key", valbuf[64];
 	const char *mode;
 	int completed, enomem, i, ret;

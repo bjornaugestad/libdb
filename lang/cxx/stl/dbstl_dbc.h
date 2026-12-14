@@ -324,7 +324,7 @@ protected:
 	// Whether to use bulk retrieval. If non-zero, do bulk retrieval,
 	// bulk buffer size is this member, otherwise not bulk read.
 	// By default this member is 0.
-	u_int32_t bulk_retrieval_;
+	uint32_t bulk_retrieval_;
 	// Whether to use DB_RMW flag in Dbc::get, by default false.
 	bool rmw_get_;
 
@@ -419,7 +419,7 @@ public:
 
 	bool set_rmw(bool rmw, DB_ENV *env = NULL )
 	{
-		u_int32_t flag = 0;
+		uint32_t flag = 0;
 		DB_ENV *dbenv = NULL;
 		int ret;
 
@@ -443,7 +443,7 @@ public:
 	// to another value, but can't enable/disable bulk read while an
 	// iterator is already alive. 
 	// Returns true if succeeded, false otherwise.
-	inline bool set_bulk_buffer(u_int32_t sz)
+	inline bool set_bulk_buffer(uint32_t sz)
 	{
 		if (bulk_retrieval_ && sz) {
 			normalize_bulk_bufsize(sz);
@@ -455,12 +455,12 @@ public:
 
 	}
 
-	inline u_int32_t get_bulk_bufsize()
+	inline uint32_t get_bulk_bufsize()
 	{
 		return bulk_retrieval_;
 	}
 
-	inline void enlarge_dbt(Dbt &d, u_int32_t sz)
+	inline void enlarge_dbt(Dbt &d, uint32_t sz)
 	{
 		void *p;
 
@@ -478,7 +478,7 @@ public:
 	{
 		int ret = 0;
 		Dbt &k = key_buf_, &d = data_buf_;
-		u_int32_t sz, getflags = 0, bulk_bufsz;
+		uint32_t sz, getflags = 0, bulk_bufsz;
 
 		if (csr_ == NULL)
 			return INVALID_ITERATOR_CURSOR;
@@ -638,11 +638,11 @@ public:
 	// Move Berkeley DB cursor to specified key k, by default use DB_SET,
 	// but DB_SET_RANGE can and may also be used.
 	//
-	int move_to(const key_dt&k, u_int32_t flag = DB_SET)
+	int move_to(const key_dt&k, uint32_t flag = DB_SET)
 	{
 		Dbt &d1 = data_buf_;
 		int ret;
-		u_int32_t sz;
+		uint32_t sz;
 		DataItem k1(k, true);
 
 		if (csr_ == NULL)
@@ -807,7 +807,7 @@ retry:		ret = csr_->get(&k1.get_dbt(), &d1, flag);
 	// This function may be called prior to cursor initialization, it is 
 	// not possible to verify that the buffer size is a multiple of the 
 	// page size here.
-	u_int32_t normalize_bulk_bufsize(u_int32_t &bulksz)
+	uint32_t normalize_bulk_bufsize(uint32_t &bulksz)
 	{
 		if (bulksz == 0)
 			return 0;
@@ -824,11 +824,11 @@ retry:		ret = csr_->get(&k1.get_dbt(), &d1, flag);
 	//
 	// Begin public constructors and destructor.
 	//
-	explicit DbCursor(u_int32_t b_bulk_retrieval = 0, bool brmw1 = false,
+	explicit DbCursor(uint32_t b_bulk_retrieval = 0, bool brmw1 = false,
 	    bool directdbget = true) : DbCursorBase(),
 	    curr_key_(sizeof(key_dt)), curr_data_(sizeof(data_dt))
 	{
-		u_int32_t bulksz = sizeof(data_dt); // non-bulk
+		uint32_t bulksz = sizeof(data_dt); // non-bulk
 		rmw_get_ = brmw1;
 		this->bulk_retrieval_ = 
 		    normalize_bulk_bufsize(b_bulk_retrieval);
@@ -919,7 +919,7 @@ retry:		ret = csr_->get(&k1.get_dbt(), &d1, flag);
 	    (const DbCursor<key_dt, data_dt>& dbc)
 	{
 		void *pk;
-		u_int32_t ulen;
+		uint32_t ulen;
 
 		DbCursorBase::operator =(dbc);
 		dbc.dup(*this);
@@ -1113,7 +1113,7 @@ retry:		if (bulk_retrieval_) {
 	// Do not poll from db again if doing bulk retrieval.
 	void update_current_key_data_from_db(DbcGetSkipOptions skipkd) {
 		int ret;
-		u_int32_t sz, sz1, kflags = DB_DBT_USERMEM,
+		uint32_t sz, sz1, kflags = DB_DBT_USERMEM,
 		    dflags = DB_DBT_USERMEM;
 		// Do not poll from db again if doing bulk retrieval.
 		if (this->bulk_retrieval_)
@@ -1244,7 +1244,7 @@ public:
 	{
 		int ret = 0;
 		index_type indx;
-		u_int32_t sz, flags = 0;
+		uint32_t sz, flags = 0;
 
 		indx = this->get_current_index();
 		if (n == 0)
@@ -1303,7 +1303,7 @@ retry:		if (this->csr_ &&
 			return get_current_index();
 	}
 
-	explicit RandDbCursor(u_int32_t b_bulk_retrieval = 0,
+	explicit RandDbCursor(uint32_t b_bulk_retrieval = 0,
 	    bool b_rmw1 = false, bool directdbget = true)
 	    : base(b_bulk_retrieval, b_rmw1, directdbget)
 	{

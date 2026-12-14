@@ -18,7 +18,7 @@ static const char copyright[] =
 typedef enum { T_NOTSET, T_DB,
     T_ENV, T_LOCK, T_LOG, T_MPOOL, T_MUTEX, T_REP, T_TXN } test_t;
 
-int	 db_init (DB_ENV *, char *, test_t, u_int32_t, int *);
+int	 db_init (DB_ENV *, char *, test_t, uint32_t, int *);
 int	 main (int, char *[]);
 int	 usage (void);
 int	 version_check (void);
@@ -35,7 +35,7 @@ main(argc, argv)
 	DB_ENV	*dbenv;
 	DB *dbp;
 	test_t ttype;
-	u_int32_t cache, flags;
+	uint32_t cache, flags;
 	int ch, exitval;
 	int nflag, private, resize, ret;
 	char *db, *home, *p, *passwd, *subdb;
@@ -398,10 +398,10 @@ db_init(dbenv, home, ttype, cache, is_private)
 	DB_ENV *dbenv;
 	char *home;
 	test_t ttype;
-	u_int32_t cache;
+	uint32_t cache;
 	int *is_private;
 {
-	u_int32_t oflags;
+	uint32_t oflags;
 	int ret;
 
 	/*

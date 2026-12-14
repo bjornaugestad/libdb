@@ -57,12 +57,12 @@ int
 DbRecord_read(u_long recno_ulong, DbRecord *recordp)
 {
 	DBT key, data;
-	u_int32_t recno;
+	uint32_t recno;
 	int ret;
 
 	/*
 	 * XXX
-	 * This code assumes a record number (typed as u_int32_t) is the same
+	 * This code assumes a record number (typed as uint32_t) is the same
 	 * size as an unsigned long, and there's no reason to believe that.
 	 */
 	recno = recno_ulong;
@@ -114,21 +114,21 @@ int
 DbRecord_init(const DBT *key, const DBT *data, DbRecord *recordp)
 {
 	DbField *f;
-	u_int32_t skip;
+	uint32_t skip;
 	void *faddr;
 
 	/* Initialize the structure (get the pre-set index values). */
 	*recordp = DbRecord_base;
 
 	/* Fill in the ID and version. */
-	memcpy(&recordp->recno, key->data, sizeof(u_int32_t));
+	memcpy(&recordp->recno, key->data, sizeof(uint32_t));
 	memcpy(&recordp->version,
-	    (u_int32_t *)data->data + 1, sizeof(u_int32_t));
+	    (uint32_t *)data->data + 1, sizeof(uint32_t));
 
 	/* Set up the record references. */
 	recordp->raw = data->data;
-	recordp->offset = (u_int32_t *)data->data + 1;
-	skip = (recordp->field_count + 2) * sizeof(u_int32_t);
+	recordp->offset = (uint32_t *)data->data + 1;
+	skip = (recordp->field_count + 2) * sizeof(uint32_t);
 	recordp->record = (u_int8_t *)data->data + skip;
 	recordp->record_len = data->size - skip;
 
@@ -227,7 +227,7 @@ DbRecord_search_field_name(char *field, char *value, OPERATOR op)
  *	Search, looking for a record by field number.
  */
 int
-DbRecord_search_field_number(u_int32_t fieldno, char *value, OPERATOR op)
+DbRecord_search_field_number(uint32_t fieldno, char *value, OPERATOR op)
 {
 	DbField *f;
 
@@ -249,13 +249,13 @@ DbRecord_search_recno(char *value, OPERATOR op)
 	DBC *dbc;
 	DbRecord record;
 	DBT key, data;
-	u_int32_t recno;
+	uint32_t recno;
 	u_long recno_ulong;
 	int ret;
 
 	/*
 	 * XXX
-	 * This code assumes a record number (typed as u_int32_t) is the same
+	 * This code assumes a record number (typed as uint32_t) is the same
 	 * size as an unsigned long, and there's no reason to believe that.
 	 */
 	if (strtoul_err(value, &recno_ulong) != 0)
@@ -325,7 +325,7 @@ DbRecord_search_field(DbField *f, char *value, OPERATOR op)
 	DBT key, data, pkey;
 	double value_double;
 	u_long value_ulong;
-	u_int32_t cursor_flags;
+	uint32_t cursor_flags;
 	int ret, t_ret;
 	int (*cmp)(void *, void *, OPERATOR);
 	void *faddr, *valuep;
@@ -369,7 +369,7 @@ DbRecord_search_field(DbField *f, char *value, OPERATOR op)
 		case STRING:
 			valuep = value;
 			cmp = field_cmp_string;
-			key.size = (u_int32_t)strlen(value);
+			key.size = (uint32_t)strlen(value);
 			break;
 		case UNSIGNED_LONG:
 			if (strtoul_err(value, &value_ulong) != 0)

@@ -14,14 +14,14 @@
  * __os_cpu_count --
  *	Return the number of CPUs.
  *
- * PUBLIC: u_int32_t __os_cpu_count (void);
+ * PUBLIC: uint32_t __os_cpu_count (void);
  */
-u_int32_t
+uint32_t
 __os_cpu_count()
 {
 	SYSTEM_INFO SystemInfo;
 
 	GetSystemInfo(&SystemInfo);
 
-	return ((u_int32_t)SystemInfo.dwNumberOfProcessors);
+	return ((uint32_t)SystemInfo.dwNumberOfProcessors);
 }

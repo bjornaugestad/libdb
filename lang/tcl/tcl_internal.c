@@ -190,14 +190,14 @@ _DeleteInfo(p)
 
 /*
  * PUBLIC: int _SetListElem __P((Tcl_Interp *,
- * PUBLIC:    Tcl_Obj *, void *, u_int32_t, void *, u_int32_t));
+ * PUBLIC:    Tcl_Obj *, void *, uint32_t, void *, uint32_t));
  */
 int
 _SetListElem(interp, list, elem1, e1cnt, elem2, e2cnt)
 	Tcl_Interp *interp;
 	Tcl_Obj *list;
 	void *elem1, *elem2;
-	u_int32_t e1cnt, e2cnt;
+	uint32_t e1cnt, e2cnt;
 {
 	Tcl_Obj *myobjv[2], *thislist;
 	int myobjc;
@@ -263,7 +263,7 @@ _SetListElemWideInt(interp, list, elem1, elem2)
 
 /*
  * PUBLIC: int _SetListRecnoElem __P((Tcl_Interp *, Tcl_Obj *,
- * PUBLIC:     db_recno_t, u_char *, u_int32_t));
+ * PUBLIC:     db_recno_t, u_char *, uint32_t));
  */
 int
 _SetListRecnoElem(interp, list, elem1, elem2, e2size)
@@ -271,7 +271,7 @@ _SetListRecnoElem(interp, list, elem1, elem2, e2size)
 	Tcl_Obj *list;
 	db_recno_t elem1;
 	u_char *elem2;
-	u_int32_t e2size;
+	uint32_t e2size;
 {
 	Tcl_Obj *myobjv[2], *thislist;
 	int myobjc;
@@ -288,7 +288,7 @@ _SetListRecnoElem(interp, list, elem1, elem2, e2size)
 
 /*
  * PUBLIC: int _SetListHeapElem __P((Tcl_Interp *, Tcl_Obj *,
- * PUBLIC:     DB_HEAP_RID, u_char *, u_int32_t));
+ * PUBLIC:     DB_HEAP_RID, u_char *, uint32_t));
  */
 int
 _SetListHeapElem(interp, list, elem1, elem2, e2size)
@@ -296,7 +296,7 @@ _SetListHeapElem(interp, list, elem1, elem2, e2size)
 	Tcl_Obj *list;
 	DB_HEAP_RID elem1;
 	u_char *elem2;
-	u_int32_t e2size;
+	uint32_t e2size;
 {
 	Tcl_Obj *intobj, *myobjv[2], *thislist;
 	int myobjc, result;
@@ -374,7 +374,7 @@ _Set3DBTList(interp, list, elem1, is1recno, elem2, is2recno, elem3)
  * _SetMultiList -- build a list for return from multiple get.
  *
  * PUBLIC: int _SetMultiList __P((Tcl_Interp *,
- * PUBLIC:	    Tcl_Obj *, DBT *, DBT*, DBTYPE, u_int32_t, DBC*));
+ * PUBLIC:	    Tcl_Obj *, DBT *, DBT*, DBTYPE, uint32_t, DBC*));
  */
 int
 _SetMultiList(interp, list, key, data, type, flag, dbc)
@@ -382,7 +382,7 @@ _SetMultiList(interp, list, key, data, type, flag, dbc)
 	Tcl_Obj *list;
 	DBT *key, *data;
 	DBTYPE type;
-	u_int32_t flag;
+	uint32_t flag;
 	DBC *dbc;
 {
 	DB *hsdbp;
@@ -390,7 +390,7 @@ _SetMultiList(interp, list, key, data, type, flag, dbc)
 	DBT hkey, rkey, rdata;
 	DBTCL_INFO *dbcip;
 	db_recno_t recno;
-	u_int32_t dlen, klen;
+	uint32_t dlen, klen;
 	int result, ret;
 	void *pointer, *dp, *kp;
 
@@ -585,17 +585,17 @@ _ErrorFunc(dbenv, pfx, msg)
 #ifdef CONFIG_TEST
 /*
  * PUBLIC: #ifdef CONFIG_TEST 
- * PUBLIC: void _EventFunc (DB_ENV *, u_int32_t, void *);
+ * PUBLIC: void _EventFunc (DB_ENV *, uint32_t, void *);
  * PUBLIC: #endif
  */
 void
 _EventFunc(dbenv, event, info)
 	DB_ENV *dbenv;
-	u_int32_t event;
+	uint32_t event;
 	void *info;
 {
 	DBTCL_INFO *ip;
-	u_int32_t bit_flag;
+	uint32_t bit_flag;
 
 	ip = (DBTCL_INFO *)dbenv->app_private;
 	DB_ASSERT(dbenv->env, ip->i_event_info != NULL);
@@ -697,7 +697,7 @@ _GetLsn(interp, obj, lsn)
 	Tcl_Obj **myobjv;
 	char msg[MSG_SIZE];
 	int myobjc, result;
-	u_int32_t tmp;
+	uint32_t tmp;
 
 	result = Tcl_ListObjGetElements(interp, obj, &myobjc, &myobjv);
 	if (result == TCL_ERROR)
@@ -731,7 +731,7 @@ _GetRid(interp, obj, rid)
 	Tcl_Obj **myobjv;
 	char msg[MSG_SIZE];
 	int myobjc, result;
-	u_int32_t tmp;
+	uint32_t tmp;
 
 	result = Tcl_ListObjGetElements(interp, obj, &myobjc, &myobjv);
 	if (result == TCL_ERROR)
@@ -753,24 +753,24 @@ _GetRid(interp, obj, rid)
 
 /*
  * _GetUInt32 --
- *	Get a u_int32_t from a Tcl object.  Tcl_GetIntFromObj does the
+ *	Get a uint32_t from a Tcl object.  Tcl_GetIntFromObj does the
  * right thing most of the time, but on machines where a long is 8 bytes
  * and an int is 4 bytes, it errors on integers between the maximum
- * int32_t and the maximum u_int32_t.  This is correct, but we generally
- * want a u_int32_t in the end anyway, so we use Tcl_GetLongFromObj and do
+ * int32_t and the maximum uint32_t.  This is correct, but we generally
+ * want a uint32_t in the end anyway, so we use Tcl_GetLongFromObj and do
  * the bounds checking ourselves.
  *
  * This code looks much like Tcl_GetIntFromObj, only with a different
  * bounds check.  It's essentially Tcl_GetUnsignedIntFromObj, which
  * unfortunately doesn't exist.
  *
- * PUBLIC: int _GetUInt32 (Tcl_Interp *, Tcl_Obj *, u_int32_t *);
+ * PUBLIC: int _GetUInt32 (Tcl_Interp *, Tcl_Obj *, uint32_t *);
  */
 int
 _GetUInt32(interp, obj, resp)
 	Tcl_Interp *interp;
 	Tcl_Obj *obj;
-	u_int32_t *resp;
+	uint32_t *resp;
 {
 	int result;
 	long ltmp;
@@ -779,16 +779,16 @@ _GetUInt32(interp, obj, resp)
 	if (result != TCL_OK)
 		return (result);
 
-	if ((unsigned long)ltmp != (u_int32_t)ltmp) {
+	if ((unsigned long)ltmp != (uint32_t)ltmp) {
 		if (interp != NULL) {
 			Tcl_ResetResult(interp);
 			Tcl_AppendToObj(Tcl_GetObjResult(interp),
-			    "integer value too large for u_int32_t", -1);
+			    "integer value too large for uint32_t", -1);
 		}
 		return (TCL_ERROR);
 	}
 
-	*resp = (u_int32_t)ltmp;
+	*resp = (uint32_t)ltmp;
 	return (TCL_OK);
 }
 
@@ -797,12 +797,12 @@ _GetUInt32(interp, obj, resp)
  *	Get a new Tcl object, containing a list of the string values
  * associated with a particular set of flag values.
  *
- * PUBLIC: Tcl_Obj *_GetFlagsList (Tcl_Interp *, u_int32_t, const FN *);
+ * PUBLIC: Tcl_Obj *_GetFlagsList (Tcl_Interp *, uint32_t, const FN *);
  */
 Tcl_Obj *
 _GetFlagsList(interp, flags, fnp)
 	Tcl_Interp *interp;
-	u_int32_t flags;
+	uint32_t flags;
 	const FN *fnp;
 {
 	Tcl_Obj *newlist, *newobj;
@@ -873,14 +873,14 @@ _debug_check()
  */
 /*
  * PUBLIC: int _CopyObjBytes  __P((Tcl_Interp *, Tcl_Obj *obj, void *,
- * PUBLIC:     u_int32_t *, int *));
+ * PUBLIC:     uint32_t *, int *));
  */
 int
 _CopyObjBytes(interp, obj, newp, sizep, freep)
 	Tcl_Interp *interp;
 	Tcl_Obj *obj;
 	void *newp;
-	u_int32_t *sizep;
+	uint32_t *sizep;
 	int *freep;
 {
 	void *tmp, *new;
@@ -894,7 +894,7 @@ _CopyObjBytes(interp, obj, newp, sizep, freep)
 	*freep = 0;
 	ret = Tcl_GetIntFromObj(interp, obj, &i);
 	tmp = Tcl_GetByteArrayFromObj(obj, &len);
-	*sizep = (u_int32_t)len;
+	*sizep = (uint32_t)len;
 	if (ret == TCL_ERROR) {
 		Tcl_ResetResult(interp);
 		*(void **)newp = tmp;

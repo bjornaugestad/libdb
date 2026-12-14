@@ -130,7 +130,7 @@ main(int argc, char **argv)
 {
 	pthread_t th[256];
 	DBT key, data;
-	u_int32_t oflags;
+	uint32_t oflags;
 	unsigned kb, i;
 	char buf[VALSZ];
 	const char *home;
@@ -161,7 +161,7 @@ main(int argc, char **argv)
 	    DB_INIT_LOG | DB_THREAD;
 	if (private) {
 		oflags |= DB_PRIVATE;
-		(void)env->set_thread_count(env, (u_int32_t)(nr + nw) + 16);
+		(void)env->set_thread_count(env, (uint32_t)(nr + nw) + 16);
 	}
 	if ((ret = env->open(env, home, oflags, 0)) != 0) {
 		env->err(env, ret, "env open %s", home); return (1);

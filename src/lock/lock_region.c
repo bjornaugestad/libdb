@@ -161,7 +161,7 @@ __lock_region_init(env, lt)
 	DB_LOCKOBJ *op;
 	DB_LOCKREGION *region;
 	DB_LOCKPART *part;
-	u_int32_t extra_locks, extra_objects, i, j, max;
+	uint32_t extra_locks, extra_objects, i, j, max;
 	u_int8_t *addr;
 	int lk_modes, ret;
 	/*
@@ -415,7 +415,7 @@ __lock_env_refresh(env)
 	DB_LOCKREGION *lr;
 	DB_LOCKTAB *lt;
 	REGINFO *reginfo;
-	u_int32_t j;
+	uint32_t j;
 	int ret;
 
 	lt = env->lk_handle;
@@ -496,9 +496,9 @@ __lock_env_refresh(env)
  * __lock_region_mutex_count --
  *	Return the number of mutexes the lock region will need.
  *
- * PUBLIC: u_int32_t __lock_region_mutex_count (ENV *);
+ * PUBLIC: uint32_t __lock_region_mutex_count (ENV *);
  */
-u_int32_t
+uint32_t
 __lock_region_mutex_count(env)
 	ENV *env;
 {
@@ -515,14 +515,14 @@ __lock_region_mutex_count(env)
  * __lock_region_mutex_max --
  *	Return the number of additional mutexes the lock region will need.
  *
- * PUBLIC: u_int32_t __lock_region_mutex_max (ENV *);
+ * PUBLIC: uint32_t __lock_region_mutex_max (ENV *);
  */
-u_int32_t
+uint32_t
 __lock_region_mutex_max(env)
 	ENV *env;
 {
 	DB_ENV *dbenv;
-	u_int32_t count;
+	uint32_t count;
 
 	dbenv = env->dbenv;
 
@@ -549,7 +549,7 @@ __lock_region_max(env)
 {
 	DB_ENV *dbenv;
 	size_t retval;
-	u_int32_t count;
+	uint32_t count;
 
 	dbenv = env->dbenv;
 
@@ -588,7 +588,7 @@ __lock_region_size(env, other_alloc)
 {
 	DB_ENV *dbenv;
 	size_t retval;
-	u_int32_t count;
+	uint32_t count;
 
 	dbenv = env->dbenv;
 
@@ -613,7 +613,7 @@ __lock_region_size(env, other_alloc)
 		dbenv->locker_t_size = __db_tablesize(dbenv->tx_max);
 	else {
 		if (dbenv->memory_max != 0)
-			count = (u_int32_t)
+			count = (uint32_t)
 			    (((dbenv->memory_max - other_alloc) / 10) /
 				sizeof(DB_LOCKER));
 		else
@@ -637,7 +637,7 @@ __lock_region_size(env, other_alloc)
 	 */
 	if ((count = dbenv->lk_max_objects) == 0) {
 		if (dbenv->memory_max != 0)
-			count = (u_int32_t)(
+			count = (uint32_t)(
 			    ((dbenv->memory_max - other_alloc) / 2)
 			    / sizeof(DB_LOCKOBJ));
 		else

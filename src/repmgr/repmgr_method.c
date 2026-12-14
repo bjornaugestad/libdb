@@ -16,7 +16,7 @@
 /* Context for an API thread waiting for response to a synchronous request. */
 struct response_wait {
 	REPMGR_CONNECTION *conn;
-	u_int32_t index;
+	uint32_t index;
 };
 
 static int addr_chk (const ENV *, const char *, u_int);
@@ -31,34 +31,34 @@ static int join_group_at_site (ENV *, repmgr_netaddr_t *);
 static int kick_blockers (ENV *, REPMGR_CONNECTION *, void *);
 static int make_request_conn __P((ENV *,
     repmgr_netaddr_t *, REPMGR_CONNECTION **));
-static int set_local_site (DB_SITE *, u_int32_t);
+static int set_local_site (DB_SITE *, uint32_t);
 static int read_own_msg __P((ENV *,
-    REPMGR_CONNECTION *, u_int32_t *, u_int8_t **, size_t *));
+    REPMGR_CONNECTION *, uint32_t *, u_int8_t **, size_t *));
 static int refresh_site (DB_SITE *);
 static int __repmgr_await_threads (ENV *);
 static int __repmgr_build_data_out __P((ENV *,
-    DBT *, u_int32_t, __repmgr_msg_metadata_args *, REPMGR_IOVECS **iovecsp));
+    DBT *, uint32_t, __repmgr_msg_metadata_args *, REPMGR_IOVECS **iovecsp));
 static int __repmgr_build_msg_out __P((ENV *,
-    DBT *, u_int32_t, __repmgr_msg_metadata_args *, REPMGR_IOVECS **iovecsp));
+    DBT *, uint32_t, __repmgr_msg_metadata_args *, REPMGR_IOVECS **iovecsp));
 static int repmgr_only (ENV *, const char *);
-static int __repmgr_restart (ENV *, int, u_int32_t);
+static int __repmgr_restart (ENV *, int, uint32_t);
 static int __repmgr_remove_site (DB_SITE *);
 static int __repmgr_remove_site_pp (DB_SITE *);
 static int __repmgr_start_msg_threads (ENV *, u_int);
-static int request_self (ENV *, DBT *, u_int32_t, DBT *, u_int32_t);
+static int request_self (ENV *, DBT *, uint32_t, DBT *, uint32_t);
 static int response_complete (ENV *, void *);
-static int send_msg_conn (ENV *, REPMGR_CONNECTION *, DBT *, u_int32_t);
-static int send_msg_self (ENV *, REPMGR_IOVECS *, u_int32_t);
+static int send_msg_conn (ENV *, REPMGR_CONNECTION *, DBT *, uint32_t);
+static int send_msg_self (ENV *, REPMGR_IOVECS *, uint32_t);
 static int site_by_addr (ENV *, const char *, u_int, DB_SITE **);
 
 /*
- * PUBLIC: int __repmgr_start (DB_ENV *, int, u_int32_t);
+ * PUBLIC: int __repmgr_start (DB_ENV *, int, uint32_t);
  */
 int
 __repmgr_start(dbenv, nthreads, flags)
 	DB_ENV *dbenv;
 	int nthreads;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_REP *db_rep;
 	REP *rep;
@@ -397,12 +397,12 @@ err:
 }
 
 /*
- * PUBLIC: int __repmgr_valid_config (ENV *, u_int32_t);
+ * PUBLIC: int __repmgr_valid_config (ENV *, uint32_t);
  */
 int
 __repmgr_valid_config(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_REP *db_rep;
 	int ret;
@@ -467,12 +467,12 @@ static int
 __repmgr_restart(env, nthreads, flags)
 	ENV *env;
 	int nthreads;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_REP *db_rep;
 	REP *rep;
 	REPMGR_RUNNABLE **th;
-	u_int32_t cur_repflags;
+	uint32_t cur_repflags;
 	int locked, ret, t_ret;
 	u_int delta, i, min, nth;
 
@@ -1032,14 +1032,14 @@ addr_chk(env, host, port)
 }
 
 /*
- * PUBLIC: int __repmgr_channel (DB_ENV *, int, DB_CHANNEL **, u_int32_t);
+ * PUBLIC: int __repmgr_channel (DB_ENV *, int, DB_CHANNEL **, uint32_t);
  */
 int
 __repmgr_channel(dbenv, eid, dbchannelp, flags)
 	DB_ENV *dbenv;
 	int eid;
 	DB_CHANNEL **dbchannelp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	DB_THREAD_INFO *ip;
@@ -1312,15 +1312,15 @@ out:
 
 /*
  * PUBLIC: int __repmgr_set_msg_dispatch __P((DB_ENV *,
- * PUBLIC:     void (*)(DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t),
- * PUBLIC:     u_int32_t));
+ * PUBLIC:     void (*)(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t),
+ * PUBLIC:     uint32_t));
  */
 int
 __repmgr_set_msg_dispatch(dbenv, dispatch, flags)
 	DB_ENV *dbenv;
 	void (*dispatch) __P((DB_ENV *,
-		DB_CHANNEL *, DBT *, u_int32_t, u_int32_t));
-	u_int32_t flags;
+		DB_CHANNEL *, DBT *, uint32_t, uint32_t));
+	uint32_t flags;
 {
 	ENV *env;
 	DB_REP *db_rep;
@@ -1345,14 +1345,14 @@ __repmgr_set_msg_dispatch(dbenv, dispatch, flags)
  * explicitly created by the message-originator application.
  *
  * PUBLIC: int __repmgr_send_msg __P((DB_CHANNEL *,
- * PUBLIC:     DBT *, u_int32_t, u_int32_t));
+ * PUBLIC:     DBT *, uint32_t, uint32_t));
  */
 int
 __repmgr_send_msg(db_channel, msg, nmsg, flags)
 	DB_CHANNEL *db_channel;
 	DBT *msg;
-	u_int32_t nmsg;
-	u_int32_t flags;
+	uint32_t nmsg;
+	uint32_t flags;
 {
 	ENV *env;
 	DB_THREAD_INFO *ip;
@@ -1383,7 +1383,7 @@ send_msg_conn(env, conn, msg, nmsg)
 	ENV *env;
 	REPMGR_CONNECTION *conn;
 	DBT *msg;
-	u_int32_t nmsg;
+	uint32_t nmsg;
 {
 	DB_REP *db_rep;
 	REPMGR_IOVECS *iovecs;
@@ -1420,7 +1420,7 @@ static int
 send_msg_self(env, iovecs, nmsg)
 	ENV *env;
 	REPMGR_IOVECS *iovecs;
-	u_int32_t nmsg;
+	uint32_t nmsg;
 {
 	REPMGR_MESSAGE *msg;
 	size_t align, bodysize, structsize;
@@ -1442,7 +1442,7 @@ send_msg_self(env, iovecs, nmsg)
 	 * usual case.
 	 */
 	msg->msg_hdr.type = REPMGR_APP_MESSAGE;
-	APP_MSG_BUFFER_SIZE(msg->msg_hdr) = (u_int32_t)bodysize;
+	APP_MSG_BUFFER_SIZE(msg->msg_hdr) = (uint32_t)bodysize;
 	APP_MSG_SEGMENT_COUNT(msg->msg_hdr) = nmsg;
 
 	msg->v.appmsg.conn = NULL;
@@ -1576,16 +1576,16 @@ out:
 
 /*
  * PUBLIC: int __repmgr_send_request __P((DB_CHANNEL *,
- * PUBLIC:     DBT *, u_int32_t, DBT *, db_timeout_t, u_int32_t));
+ * PUBLIC:     DBT *, uint32_t, DBT *, db_timeout_t, uint32_t));
  */
 int
 __repmgr_send_request(db_channel, request, nrequest, response, timeout, flags)
 	DB_CHANNEL *db_channel;
 	DBT *request;
-	u_int32_t nrequest;
+	uint32_t nrequest;
 	DBT *response;
 	db_timeout_t timeout;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	DB_THREAD_INFO *ip;
@@ -1598,7 +1598,7 @@ __repmgr_send_request(db_channel, request, nrequest, response, timeout, flags)
 	__repmgr_msg_metadata_args meta;
 	size_t sz;
 	void *dummy;
-	u_int32_t i, n;
+	uint32_t i, n;
 	int ret;
 
 	channel = db_channel->channel;
@@ -1770,9 +1770,9 @@ static int
 request_self(env, request, nrequest, response, flags)
 	ENV *env;
 	DBT *request;
-	u_int32_t nrequest;
+	uint32_t nrequest;
 	DBT *response;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_REP *db_rep;
 	DB_CHANNEL db_channel;
@@ -1826,7 +1826,7 @@ adjust_bulk_response(env, response)
 	ENV *env;
 	DBT *response;
 {
-	u_int32_t n, *p;
+	uint32_t n, *p;
 
 #ifndef	DIAGNOSTIC
 	COMPQUIET(env, NULL);
@@ -1836,13 +1836,13 @@ adjust_bulk_response(env, response)
 	 * Convert bulk-buffer segment info to host byte-order, and count
 	 * segments.  See the definition of DB_MULTIPLE_INIT for a reminder of
 	 * the structure of a bulk buffer.  Each segment has both an offset and
-	 * a length, so "n" ends up as the number of u_int32_t words we (might)
+	 * a length, so "n" ends up as the number of uint32_t words we (might)
 	 * need to shuffle, below.
 	 */
-	p = (u_int32_t *)((u_int8_t *)response->data +
-	    response->size - sizeof(u_int32_t));
-	for (n = 1; *p != (u_int32_t)-1; p -= 2) {
-		DB_ASSERT(env, p > (u_int32_t *)response->data);
+	p = (uint32_t *)((u_int8_t *)response->data +
+	    response->size - sizeof(uint32_t));
+	for (n = 1; *p != (uint32_t)-1; p -= 2) {
+		DB_ASSERT(env, p > (uint32_t *)response->data);
 		p[0] = ntohl(p[0]);
 		p[-1] = ntohl(p[-1]);
 		n += 2;
@@ -1854,8 +1854,8 @@ adjust_bulk_response(env, response)
 	 */
 	if (F_ISSET(response, DB_DBT_USERMEM))
 		memmove((u_int8_t *)response->data +
-		    response->ulen - n * sizeof(u_int32_t),
-		    p, n * sizeof(u_int32_t));
+		    response->ulen - n * sizeof(uint32_t),
+		    p, n * sizeof(uint32_t));
 	else
 		response->ulen = response->size;
 }
@@ -1865,14 +1865,14 @@ adjust_bulk_response(env, response)
  * dispatch callback function.
  *
  * PUBLIC: int __repmgr_send_response __P((DB_CHANNEL *,
- * PUBLIC:     DBT *, u_int32_t, u_int32_t));
+ * PUBLIC:     DBT *, uint32_t, uint32_t));
  */
 int
 __repmgr_send_response(db_channel, msg, nmsg, flags)
 	DB_CHANNEL *db_channel;
 	DBT *msg;
-	u_int32_t nmsg;
-	u_int32_t flags;
+	uint32_t nmsg;
+	uint32_t flags;
 {
 	ENV *env;
 	DB_REP *db_rep;
@@ -1924,7 +1924,7 @@ __repmgr_send_response(db_channel, msg, nmsg, flags)
 		msg_hdr.type = REPMGR_APP_RESPONSE;
 		APP_RESP_TAG(msg_hdr) = channel->meta->tag;
 		APP_RESP_BUFFER_SIZE(msg_hdr) =
-		    (u_int32_t)(iovecsp->total_bytes - __REPMGR_MSG_HDR_SIZE);
+		    (uint32_t)(iovecsp->total_bytes - __REPMGR_MSG_HDR_SIZE);
 		__repmgr_msg_hdr_marshal(env, &msg_hdr, msg_hdr_buf_p);
 	} else if (nmsg > 1) {
 		__db_errx(env, DB_STR("3658",
@@ -1968,7 +1968,7 @@ small:
 				else
 					ret = 0;
 			}
-			dbt->size = (u_int32_t)sz;
+			dbt->size = (uint32_t)sz;
 			copy_body(dbt->data, iovecsp);
 			channel->response.ret = 0;
 			ret = 0;
@@ -1997,7 +1997,7 @@ static int
 __repmgr_build_msg_out(env, msg, nmsg, meta, iovecsp)
 	ENV *env;
 	DBT *msg;
-	u_int32_t nmsg;
+	uint32_t nmsg;
 	__repmgr_msg_metadata_args *meta;
 	REPMGR_IOVECS **iovecsp;
 {
@@ -2018,7 +2018,7 @@ __repmgr_build_msg_out(env, msg, nmsg, meta, iovecsp)
 	msg_hdr_buf = (u_int8_t *)iovecs->vectors[0].iov_base;
 	msg_hdr.type = REPMGR_APP_MESSAGE;
 	APP_MSG_BUFFER_SIZE(msg_hdr) =
-	    (u_int32_t)(iovecs->total_bytes - __REPMGR_MSG_HDR_SIZE);
+	    (uint32_t)(iovecs->total_bytes - __REPMGR_MSG_HDR_SIZE);
 	APP_MSG_SEGMENT_COUNT(msg_hdr) = nmsg;
 	__repmgr_msg_hdr_marshal(env, &msg_hdr, msg_hdr_buf);
 
@@ -2034,12 +2034,12 @@ static int
 __repmgr_build_data_out(env, msg, nmsg, meta, iovecsp)
 	ENV *env;
 	DBT *msg;
-	u_int32_t nmsg;
+	uint32_t nmsg;
 	__repmgr_msg_metadata_args *meta;
 	REPMGR_IOVECS **iovecsp;
 {
 	REPMGR_IOVECS *iovecs;
-	u_int32_t *bulk_base, *bulk_ptr, i, n;
+	uint32_t *bulk_base, *bulk_ptr, i, n;
 	u_int8_t *membase, *meta_buf, *msg_hdr_buf, *p, *pad;
 	void *inc_p;
 	size_t align, bulk_area_sz, memsize, segments, sz, offset;
@@ -2088,7 +2088,7 @@ __repmgr_build_data_out(env, msg, nmsg, meta, iovecsp)
 	sz = segments > MIN_IOVEC ? REPMGR_IOVECS_ALLOC_SZ(segments) :
 	    sizeof(REPMGR_IOVECS);
 
-	bulk_area_sz = (nmsg * 2 + 1) * sizeof(u_int32_t);
+	bulk_area_sz = (nmsg * 2 + 1) * sizeof(uint32_t);
 	memsize = sz + __REPMGR_MSG_HDR_SIZE +
 	    bulk_area_sz + (n > 0 ? align : 0) + __REPMGR_MSG_METADATA_SIZE;
 
@@ -2097,7 +2097,7 @@ __repmgr_build_data_out(env, msg, nmsg, meta, iovecsp)
 	p = membase;
 	iovecs = (REPMGR_IOVECS *)p;
 	p += sz;
-	bulk_base = (u_int32_t *)p;
+	bulk_base = (uint32_t *)p;
 	p += bulk_area_sz;
 	if (n > 0) {
 		pad = p;
@@ -2145,7 +2145,7 @@ __repmgr_build_data_out(env, msg, nmsg, meta, iovecsp)
 			offset += sz;
 		}
 	}
-	*--bulk_ptr = (u_int32_t)-1;
+	*--bulk_ptr = (uint32_t)-1;
 	__repmgr_add_buffer(iovecs, bulk_ptr, bulk_area_sz);
 
 	if (meta != NULL) {
@@ -2159,18 +2159,18 @@ __repmgr_build_data_out(env, msg, nmsg, meta, iovecsp)
 }
 
 /*
- * PUBLIC: int __repmgr_channel_close (DB_CHANNEL *, u_int32_t);
+ * PUBLIC: int __repmgr_channel_close (DB_CHANNEL *, uint32_t);
  */
 int
 __repmgr_channel_close(dbchan, flags)
 	DB_CHANNEL *dbchan;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	DB_REP *db_rep;
 	REPMGR_CONNECTION *conn;
 	CHANNEL *channel;
-	u_int32_t i;
+	uint32_t i;
 	int ret, t_ret;
 
 	channel = dbchan->channel;
@@ -2235,16 +2235,16 @@ __repmgr_channel_timeout(chan, timeout)
 
 /*
  * PUBLIC: int __repmgr_send_request_inval __P((DB_CHANNEL *,
- * PUBLIC:     DBT *, u_int32_t, DBT *, db_timeout_t, u_int32_t));
+ * PUBLIC:     DBT *, uint32_t, DBT *, db_timeout_t, uint32_t));
  */
 int
 __repmgr_send_request_inval(dbchan, request, nrequest, response, timeout, flags)
 	DB_CHANNEL *dbchan;
 	DBT *request;
-	u_int32_t nrequest;
+	uint32_t nrequest;
 	DBT *response;
 	db_timeout_t timeout;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(request, NULL);
 	COMPQUIET(nrequest, 0);
@@ -2255,12 +2255,12 @@ __repmgr_send_request_inval(dbchan, request, nrequest, response, timeout, flags)
 }
 
 /*
- * PUBLIC: int __repmgr_channel_close_inval (DB_CHANNEL *, u_int32_t);
+ * PUBLIC: int __repmgr_channel_close_inval (DB_CHANNEL *, uint32_t);
  */
 int
 __repmgr_channel_close_inval(dbchan, flags)
 	DB_CHANNEL *dbchan;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 	return (bad_callback_method(dbchan, "close"));
@@ -2376,7 +2376,7 @@ join_group_at_site(env, addrp)
 	__repmgr_site_info_args site_info;
 	u_int8_t *p, *response_buf, siteinfo_buf[MAX_MSG_BUF];
 	char host_buf[MAXHOSTNAMELEN + 1], *host;
-	u_int32_t gen, type;
+	uint32_t gen, type;
 	size_t len;
 	int ret, t_ret;
 
@@ -2402,7 +2402,7 @@ retry:
 	if ((ret = make_request_conn(env, addrp, &conn)) != 0)
 		return (ret);
 	if ((ret = __repmgr_send_sync_msg(env, conn,
-	    REPMGR_JOIN_REQUEST, siteinfo_buf, (u_int32_t)len)) != 0)
+	    REPMGR_JOIN_REQUEST, siteinfo_buf, (uint32_t)len)) != 0)
 		goto err;
 
 	if ((ret = read_own_msg(env,
@@ -2482,13 +2482,13 @@ static int
 read_own_msg(env, conn, typep, bufp, lenp)
 	ENV *env;
 	REPMGR_CONNECTION *conn;
-	u_int32_t *typep;
+	uint32_t *typep;
 	u_int8_t **bufp;
 	size_t *lenp;
 {
 	__repmgr_msg_hdr_args msg_hdr;
 	u_int8_t *buf;
-	u_int32_t type;
+	uint32_t type;
 	size_t size;
 	int ret;
 
@@ -2600,7 +2600,7 @@ err:
 
 /*
  * PUBLIC: int __repmgr_site __P((DB_ENV *,
- * PUBLIC:     const char *, u_int, DB_SITE **, u_int32_t));
+ * PUBLIC:     const char *, u_int, DB_SITE **, uint32_t));
  */
 int
 __repmgr_site(dbenv, host, port, sitep, flags)
@@ -2608,7 +2608,7 @@ __repmgr_site(dbenv, host, port, sitep, flags)
 	const char *host;
 	u_int port;
 	DB_SITE **sitep;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	int ret;
 
@@ -2771,13 +2771,13 @@ __repmgr_get_eid(dbsite, eidp)
 }
 
 /*
- * PUBLIC: int __repmgr_get_config (DB_SITE *, u_int32_t, u_int32_t *);
+ * PUBLIC: int __repmgr_get_config (DB_SITE *, uint32_t, uint32_t *);
  */
 int
 __repmgr_get_config(dbsite, which, valuep)
 	DB_SITE *dbsite;
-	u_int32_t which;
-	u_int32_t *valuep;
+	uint32_t which;
+	uint32_t *valuep;
 {
 	DB_REP *db_rep;
 	DB_THREAD_INFO *ip;
@@ -2815,13 +2815,13 @@ __repmgr_get_config(dbsite, which, valuep)
 }
 
 /*
- * PUBLIC: int __repmgr_site_config (DB_SITE *, u_int32_t, u_int32_t);
+ * PUBLIC: int __repmgr_site_config (DB_SITE *, uint32_t, uint32_t);
  */
 int
 __repmgr_site_config(dbsite, which, value)
 	DB_SITE *dbsite;
-	u_int32_t which;
-	u_int32_t value;
+	uint32_t which;
+	uint32_t value;
 {
 	DB_REP *db_rep;
 	DB_THREAD_INFO *ip;
@@ -2911,7 +2911,7 @@ __repmgr_site_config(dbsite, which, value)
 static int
 set_local_site(dbsite, value)
 	DB_SITE *dbsite;
-	u_int32_t value;
+	uint32_t value;
 {
 	DB_REP *db_rep;
 	DB_THREAD_INFO *ip;
@@ -3026,7 +3026,7 @@ __repmgr_remove_site(dbsite)
 	__repmgr_site_info_args site_info;
 	u_int8_t *response_buf, siteinfo_buf[MAX_MSG_BUF];
 	size_t len;
-	u_int32_t type;
+	uint32_t type;
 	int master, ret, t_ret;
 
 	if ((ret = refresh_site(dbsite)) != 0)
@@ -3060,7 +3060,7 @@ __repmgr_remove_site(dbsite)
 	if ((ret = make_request_conn(env, &addr, &conn)) != 0)
 		return (ret);
 	if ((ret = __repmgr_send_sync_msg(env, conn,
-	    REPMGR_REMOVE_REQUEST, siteinfo_buf, (u_int32_t)len)) != 0)
+	    REPMGR_REMOVE_REQUEST, siteinfo_buf, (uint32_t)len)) != 0)
 		goto err;
 	if ((ret = read_own_msg(env,
 	    conn, &type, &response_buf, &len)) != 0)

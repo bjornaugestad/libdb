@@ -102,13 +102,13 @@ static struct report *get_rpt (const DB_ENV *);
 static int fortify (DB_ENV *, struct channel_test_globals *);
 static int get_avail_ports (u_int *, int);
 static int has_msgs (void *);
-static void msg_disp (DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t);
-static void msg_disp2 (DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t);
-static void msg_disp3 (DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t);
-static void msg_disp4 (DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t);
-static void msg_disp5 (DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t);
+static void msg_disp (DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t);
+static void msg_disp2 (DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t);
+static void msg_disp3 (DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t);
+static void msg_disp4 (DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t);
+static void msg_disp5 (DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t);
 static int mystrcmp (char *, const char *);
-static void notify (DB_ENV *, u_int32_t, void *);
+static void notify (DB_ENV *, uint32_t, void *);
 static int is_started (void *);
 static void td (DB_ENV *);
 static void test_data_init (DBT *, char *);
@@ -204,7 +204,7 @@ setup(envp1, envp2, envp3, g)
 {
 	DB_ENV *dbenv1, *dbenv2, *dbenv3;
 	DB_SITE *dbsite;
-	u_int32_t flags;
+	uint32_t flags;
 	int ret;
 	u_int *ports;
 
@@ -439,7 +439,7 @@ int TestChannelFeature(CuTest *ct) {
 	memset(&dbt, 0, sizeof(dbt));
 	p = "foobar";
 	dbt.data = p;
-	dbt.size = (u_int32_t)strlen(p) + 1;
+	dbt.size = (uint32_t)strlen(p) + 1;
 	memset(&resp, 0, sizeof(resp));
 	resp.flags = DB_DBT_MALLOC;
 	printf("1. send async msg with no msg dispatch in place\n");
@@ -823,7 +823,7 @@ is_started(ctx)
 {
 	DB_ENV *dbenv = ctx;
 	DB_REP_STAT *st;
-	u_int32_t ans;
+	uint32_t ans;
 	int ret;
 
 	if ((ret = dbenv->rep_stat(dbenv, &st, 0)) != 0) {
@@ -867,7 +867,7 @@ await_condition(pred, ctx, limit)
 static void
 notify(dbenv, event, unused)
 	DB_ENV *dbenv;
-	u_int32_t event;
+	uint32_t event;
 	void *unused;
 {
 	struct channel_test_globals *g;
@@ -891,15 +891,15 @@ msg_disp(dbenv, ch, request, nseg, flags)
 	DB_ENV *dbenv;
 	DB_CHANNEL *ch;
 	DBT *request;
-	u_int32_t nseg;
-	u_int32_t flags;
+	uint32_t nseg;
+	uint32_t flags;
 {
 	CuTest *ct;
 	struct report *rpt = get_rpt(dbenv);
 	DBT answer, mult[3];
 	char *p;
 	size_t sz;
-	u_int32_t i;
+	uint32_t i;
 	int ret;
 
 	ct = ((struct env_info *)dbenv->app_private)->g->test;
@@ -921,10 +921,10 @@ msg_disp(dbenv, ch, request, nseg, flags)
 			memset(&mult, 0, sizeof(mult));
 			p = "roses are red";
 			mult[0].data = p;
-			mult[0].size = (u_int32_t)strlen(p) + 1;
+			mult[0].size = (uint32_t)strlen(p) + 1;
 			p = "violets are blue";
 			mult[1].data = p;
-			mult[1].size = (u_int32_t)strlen(p) + 1;
+			mult[1].size = (uint32_t)strlen(p) + 1;
 			ret = ch->send_msg(ch, &mult[0], 2, 0);
 		} else if (nseg == 1) {
 			// pretend to ``forget'' to respond
@@ -944,18 +944,18 @@ msg_disp(dbenv, ch, request, nseg, flags)
 			memset(&mult, 0, sizeof(mult));
 			p = "roses are red";
 			mult[0].data = p;
-			mult[0].size = (u_int32_t)strlen(p) + 1;
+			mult[0].size = (uint32_t)strlen(p) + 1;
 			p = "violets are blue";
 			mult[1].size = 0;
 			mult[2].data = p;
-			mult[2].size = (u_int32_t)strlen(p) + 1;
+			mult[2].size = (uint32_t)strlen(p) + 1;
 			ret = ch->send_msg(ch, &mult[0], 3, 0);
 			
 		} else {
 			memset(&answer, 0, sizeof(answer));
 			p = "this is the answer to the request";
 			answer.data = p;
-			answer.size = (u_int32_t)strlen(p) + 1;
+			answer.size = (uint32_t)strlen(p) + 1;
 			ret = ch->send_msg(ch, &answer, 1, 0);
 		}
 	}
@@ -968,8 +968,8 @@ msg_disp2(dbenv, ch, request, nseg, flags)
 	DB_ENV *dbenv;
 	DB_CHANNEL *ch;
 	DBT *request;
-	u_int32_t nseg;
-	u_int32_t flags;
+	uint32_t nseg;
+	uint32_t flags;
 {
 	CuTest *ct;
 	struct report *rpt = get_rpt(dbenv);
@@ -977,7 +977,7 @@ msg_disp2(dbenv, ch, request, nseg, flags)
 	const char *p;
 	char buf[100];
 	size_t sz;
-	u_int32_t i;
+	uint32_t i;
 	int ret;
 
 	ct = ((struct env_info *)dbenv->app_private)->g->test;
@@ -997,7 +997,7 @@ msg_disp2(dbenv, ch, request, nseg, flags)
 		dbenv->get_errpfx(dbenv, &p);
 		strncpy(buf, p, sizeof(buf));
 		answer.data = buf;
-		answer.size = (u_int32_t)strlen(p) + 1;
+		answer.size = (uint32_t)strlen(p) + 1;
 		if (answer.size > sizeof(buf))
 			answer.size = sizeof(buf);
 		ret = ch->send_msg(ch, &answer, 1, 0);
@@ -1012,15 +1012,15 @@ msg_disp3(dbenv, ch, request, nseg, flags)
 	DB_ENV *dbenv;
 	DB_CHANNEL *ch;
 	DBT *request;
-	u_int32_t nseg;
-	u_int32_t flags;
+	uint32_t nseg;
+	uint32_t flags;
 {
 	CuTest *ct;
 	struct report *rpt = get_rpt(dbenv);
 	DBT answer;
 	char *p;
 	size_t sz;
-	u_int32_t i;
+	uint32_t i;
 	int ret;
 
 	ct = ((struct env_info *)dbenv->app_private)->g->test;
@@ -1043,13 +1043,13 @@ msg_disp3(dbenv, ch, request, nseg, flags)
 	memset(&answer, 0, sizeof(answer));
 	p = "roses may be pink";
 	answer.data = p;
-	answer.size = (u_int32_t)strlen(p) + 1;
+	answer.size = (uint32_t)strlen(p) + 1;
 	ret = ch->send_msg(ch, &answer, 1, 0);
 
 	if (ret == 0) {
 		p = "I think";
 		answer.data = p;
-		answer.size = (u_int32_t)strlen(p) + 1;
+		answer.size = (uint32_t)strlen(p) + 1;
 		ret = ch->send_msg(ch, &answer, 1, 0);
 	}
 	rpt->ret = ret;
@@ -1060,14 +1060,14 @@ msg_disp4(dbenv, ch, request, nseg, flags)
 	DB_ENV *dbenv;
 	DB_CHANNEL *ch;
 	DBT *request;
-	u_int32_t nseg;
-	u_int32_t flags;
+	uint32_t nseg;
+	uint32_t flags;
 {
 	CuTest *ct;
 	struct reports *rpts = ((struct env_info *)dbenv->app_private)->rpts;
 	struct report *rpt;
 	size_t sz;
-	u_int32_t i;
+	uint32_t i;
 
 	ct = ((struct env_info *)dbenv->app_private)->g->test;
 	LOCK_MUTEX(&rpts->m);
@@ -1095,8 +1095,8 @@ msg_disp5(dbenv, ch, request, nseg, flags)
 	DB_ENV *dbenv;
 	DB_CHANNEL *ch;
 	DBT *request;
-	u_int32_t nseg;
-	u_int32_t flags;
+	uint32_t nseg;
+	uint32_t flags;
 {
 	struct report *rpt = get_rpt(dbenv);
 	DBT answer;
@@ -1117,7 +1117,7 @@ msg_disp5(dbenv, ch, request, nseg, flags)
 	memset(&answer, 0, sizeof(answer));
 	p = "roses may be pink";
 	answer.data = p;
-	answer.size = (u_int32_t)strlen(p) + 1;
+	answer.size = (uint32_t)strlen(p) + 1;
 	ret = ch->send_msg(ch, &answer, 1, 0);
 	
 	rpt->done = 1;
@@ -1130,7 +1130,7 @@ test_data_init(dbt, data)
 {
 	memset(dbt, 0, sizeof(*dbt));
 	dbt->data = data;
-	dbt->size = (u_int32_t)strlen(data) + 1;
+	dbt->size = (uint32_t)strlen(data) + 1;
 }
 
 static void

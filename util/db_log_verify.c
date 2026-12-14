@@ -256,7 +256,7 @@ db_log_verify_app_record(dbenv, dbt, lsnp, op)
 	DB_LSN *lsnp;
 	db_recops op;
 {
-	u_int32_t i, len, len2, rectype;
+	uint32_t i, len, len2, rectype;
 	int ret;
 	u_int8_t ch;
 	char *buf, *p;
@@ -294,12 +294,12 @@ db_log_verify_app_record(dbenv, dbt, lsnp, op)
 	 */
 	for (i = 0; i < dbt->size && len2 < len; i++) {
 		ch = ((u_int8_t *)dbt->data)[i];
-		len2 = (u_int32_t)strlen(buf);
+		len2 = (uint32_t)strlen(buf);
 		p = buf + len2;
 		snprintf(p, len - len2 - 1,
 		    isprint(ch) || ch == 0x0a ? "%c" : "%#x ", ch);
 	}
-	len2 = (u_int32_t)strlen(buf);
+	len2 = (uint32_t)strlen(buf);
 	p = buf + len2;
 	snprintf(p, len - len2 - 1, "\n\n");
 	__db_msg(dbenv->env, "%s", buf);

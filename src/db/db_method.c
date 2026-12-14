@@ -28,7 +28,7 @@ static DB_MPOOLFILE *__db_get_mpf (DB *);
 static int  __db_get_multiple (DB *);
 static int  __db_get_transactional (DB *);
 static int  __db_get_type (DB *, DBTYPE *dbtype);
-static int  __db_init (DB *, u_int32_t);
+static int  __db_init (DB *, uint32_t);
 static int  __db_get_alloc (DB *, void *(**)(size_t,
 		void *(**)(void *, size_t), void (**)(void *)));
 static int  __db_set_alloc (DB *, void *(*)(size_t,
@@ -36,22 +36,22 @@ static int  __db_set_alloc (DB *, void *(*)(size_t,
 static int  __db_get_append_recno __P((DB *,
 		int (**)(DB *, DBT *, db_recno_t)));
 static int  __db_set_append_recno (DB *, int (*)(DB *, DBT *, db_recno_t));
-static int  __db_get_cachesize (DB *, u_int32_t *, u_int32_t *, int *);
-static int  __db_set_cachesize (DB *, u_int32_t, u_int32_t, int);
+static int  __db_get_cachesize (DB *, uint32_t *, uint32_t *, int *);
+static int  __db_set_cachesize (DB *, uint32_t, uint32_t, int);
 static int  __db_get_create_dir (DB *, const char **);
 static int  __db_set_create_dir (DB *, const char *);
 static int  __db_get_dup_compare
 		(DB *, int (**)(DB *, const DBT *, const DBT *));
 static int  __db_set_dup_compare
 		(DB *, int (*)(DB *, const DBT *, const DBT *));
-static int  __db_get_encrypt_flags (DB *, u_int32_t *);
-static int  __db_set_encrypt (DB *, const char *, u_int32_t);
+static int  __db_get_encrypt_flags (DB *, uint32_t *);
+static int  __db_set_encrypt (DB *, const char *, uint32_t);
 static int  __db_get_feedback (DB *, void (**)(DB *, int, int));
 static int  __db_set_feedback (DB *, void (*)(DB *, int, int));
 static int  __db_get_lk_exclusive (DB *, int *, int *);
 static int  __db_set_lk_exclusive (DB *, int);
-static void __db_map_flags (DB *, u_int32_t *, u_int32_t *);
-static int  __db_get_pagesize (DB *, u_int32_t *);
+static void __db_map_flags (DB *, uint32_t *, uint32_t *);
+static int  __db_get_pagesize (DB *, uint32_t *);
 static int  __db_set_paniccall (DB *, void (*)(DB_ENV *, int));
 static int  __db_set_priority (DB *, DB_CACHE_PRIORITY);
 static int  __db_get_priority (DB *, DB_CACHE_PRIORITY *);
@@ -67,7 +67,7 @@ static void __db_set_msgcall
 	      (DB *, void (*)(const DB_ENV *, const char *));
 static void __db_get_msgfile (DB *, FILE **);
 static void __db_set_msgfile (DB *, FILE *);
-static int  __db_get_assoc_flags (DB *, u_int32_t *);
+static int  __db_get_assoc_flags (DB *, uint32_t *);
 static void __dbh_err (DB *, int, const char *, ...);
 static void __dbh_errx (DB *, const char *, ...);
 
@@ -75,13 +75,13 @@ static void __dbh_errx (DB *, const char *, ...);
  * db_create --
  *	DB constructor.
  *
- * EXTERN: int db_create (DB **, DB_ENV *, u_int32_t);
+ * EXTERN: int db_create (DB **, DB_ENV *, uint32_t);
  */
 int
 db_create(dbpp, dbenv, flags)
 	DB **dbpp;
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -142,13 +142,13 @@ err:	if (env != NULL)
  * __db_create_internal --
  *	DB constructor internal routine.
  *
- * PUBLIC: int __db_create_internal  (DB **, ENV *, u_int32_t);
+ * PUBLIC: int __db_create_internal  (DB **, ENV *, uint32_t);
  */
 int
 __db_create_internal(dbpp, env, flags)
 	DB **dbpp;
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_ENV *dbenv;
@@ -235,7 +235,7 @@ err:	if (dbp != NULL) {
 static int
 __db_init(dbp, flags)
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	int ret;
 
@@ -244,7 +244,7 @@ __db_init(dbp, flags)
 	LOCK_INIT(dbp->handle_lock);
 
 	{
-		u_int32_t cqi;
+		uint32_t cqi;
 
 		for (cqi = 0; cqi < DB_CURSOR_NPART; cqi++) {
 			dbp->cq_parts[cqi].mutex = MUTEX_INVALID;
@@ -355,12 +355,12 @@ __db_init(dbp, flags)
  * __dbh_am_chk --
  *	Error if an unreasonable method is called.
  *
- * PUBLIC: int __dbh_am_chk (DB *, u_int32_t);
+ * PUBLIC: int __dbh_am_chk (DB *, uint32_t);
  */
 int
 __dbh_am_chk(dbp, flags)
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	/*
 	 * We start out allowing any access methods to be called, and as the
@@ -561,7 +561,7 @@ __db_set_append_recno(dbp, func)
 static int
 __db_get_cachesize(dbp, cache_gbytesp, cache_bytesp, ncachep)
 	DB *dbp;
-	u_int32_t *cache_gbytesp, *cache_bytesp;
+	uint32_t *cache_gbytesp, *cache_bytesp;
 	int *ncachep;
 {
 	DB_ILLEGAL_IN_ENV(dbp, "DB->get_cachesize");
@@ -577,7 +577,7 @@ __db_get_cachesize(dbp, cache_gbytesp, cache_bytesp, ncachep)
 static int
 __db_set_cachesize(dbp, cache_gbytes, cache_bytes, ncache)
 	DB *dbp;
-	u_int32_t cache_gbytes, cache_bytes;
+	uint32_t cache_gbytes, cache_bytes;
 	int ncache;
 {
 	DB_ILLEGAL_IN_ENV(dbp, "DB->set_cachesize");
@@ -679,7 +679,7 @@ __db_set_dup_compare(dbp, func)
 static int
 __db_get_encrypt_flags(dbp, flagsp)
 	DB *dbp;
-	u_int32_t *flagsp;
+	uint32_t *flagsp;
 {
 	DB_ILLEGAL_IN_ENV(dbp, "DB->get_encrypt_flags");
 
@@ -694,7 +694,7 @@ static int
 __db_set_encrypt(dbp, passwd, flags)
 	DB *dbp;
 	const char *passwd;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_CIPHER *db_cipher;
 	int ret;
@@ -816,7 +816,7 @@ __db_set_lk_exclusive(dbp, nowait)
 static void
 __db_map_flags(dbp, inflagsp, outflagsp)
 	DB *dbp;
-	u_int32_t *inflagsp, *outflagsp;
+	uint32_t *inflagsp, *outflagsp;
 {
 	COMPQUIET(dbp, NULL);
 
@@ -840,7 +840,7 @@ __db_map_flags(dbp, inflagsp, outflagsp)
 static int
 __db_get_assoc_flags(dbp, flagsp)
 	DB *dbp;
-	u_int32_t *flagsp;
+	uint32_t *flagsp;
 {
 	DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->get_assoc_flags");
 
@@ -852,14 +852,14 @@ __db_get_assoc_flags(dbp, flagsp)
  * __db_get_flags --
  *	The DB->get_flags method.
  *
- * PUBLIC: int __db_get_flags (DB *, u_int32_t *);
+ * PUBLIC: int __db_get_flags (DB *, uint32_t *);
  */
 int
 __db_get_flags(dbp, flagsp)
 	DB *dbp;
-	u_int32_t *flagsp;
+	uint32_t *flagsp;
 {
-	static const u_int32_t db_flags[] = {
+	static const uint32_t db_flags[] = {
 		DB_CHKSUM,
 		DB_DUP,
 		DB_DUPSORT,
@@ -874,7 +874,7 @@ __db_get_flags(dbp, flagsp)
 		DB_TXN_NOT_DURABLE,
 		0
 	};
-	u_int32_t f, flags, mapped_flag;
+	uint32_t f, flags, mapped_flag;
 	int i;
 
 	flags = 0;
@@ -899,12 +899,12 @@ __db_get_flags(dbp, flagsp)
  * __db_set_flags --
  *	DB->set_flags.
  *
- * PUBLIC: int  __db_set_flags (DB *, u_int32_t);
+ * PUBLIC: int  __db_set_flags (DB *, uint32_t);
  */
 int
 __db_set_flags(dbp, flags)
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	int ret;
@@ -1054,7 +1054,7 @@ __db_set_msgfile(dbp, msgfile)
 static int
 __db_get_pagesize(dbp, db_pagesizep)
 	DB *dbp;
-	u_int32_t *db_pagesizep;
+	uint32_t *db_pagesizep;
 {
 	*db_pagesizep = dbp->pgsize;
 	return (0);
@@ -1064,12 +1064,12 @@ __db_get_pagesize(dbp, db_pagesizep)
  * __db_set_pagesize --
  *	DB->set_pagesize
  *
- * PUBLIC: int  __db_set_pagesize (DB *, u_int32_t);
+ * PUBLIC: int  __db_set_pagesize (DB *, uint32_t);
  */
 int
 __db_set_pagesize(dbp, db_pagesize)
 	DB *dbp;
-	u_int32_t db_pagesize;
+	uint32_t db_pagesize;
 {
 	DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_pagesize");
 

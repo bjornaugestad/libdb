@@ -220,7 +220,7 @@ fillval(char *buf, int key)
 		buf[i] = (char)('a' + ((key + i) % 26));
 }
 
-static const u_int32_t ENVFLAGS = DB_CREATE | DB_INIT_MPOOL | DB_INIT_LOG |
+static const uint32_t ENVFLAGS = DB_CREATE | DB_INIT_MPOOL | DB_INIT_LOG |
     DB_INIT_TXN | DB_INIT_LOCK;
 
 /*
@@ -229,7 +229,7 @@ static const u_int32_t ENVFLAGS = DB_CREATE | DB_INIT_MPOOL | DB_INIT_LOG |
  *	BEFORE the open (which is required for DB_NOLOCKING and DB_CDB_ALLDB).
  */
 static int
-env_open(DB_ENV **dbenvp, u_int32_t oflags, u_int32_t env_flag)
+env_open(DB_ENV **dbenvp, uint32_t oflags, uint32_t env_flag)
 {
 	DB_ENV *dbenv;
 	int ret;
@@ -254,7 +254,7 @@ env_open(DB_ENV **dbenvp, u_int32_t oflags, u_int32_t env_flag)
 
 static int
 db_open_t(DB_ENV *dbenv, DB **dbpp, const char *fname, DBTYPE type,
-    u_int32_t dbflags, u_int32_t setflags)
+    uint32_t dbflags, uint32_t setflags)
 {
 	DB *dbp;
 	int ret;
@@ -282,7 +282,7 @@ db_open_t(DB_ENV *dbenv, DB **dbpp, const char *fname, DBTYPE type,
  *	given initial value / optional range.
  */
 static int
-seq_open(DB *dbp, DB_SEQUENCE **seqp, const char *keystr, u_int32_t sflags,
+seq_open(DB *dbp, DB_SEQUENCE **seqp, const char *keystr, uint32_t sflags,
     db_seq_t initial, int set_range, db_seq_t lo, db_seq_t hi)
 {
 	DB_SEQUENCE *seq;
@@ -305,7 +305,7 @@ seq_open(DB *dbp, DB_SEQUENCE **seqp, const char *keystr, u_int32_t sflags,
 	}
 	memset(&key, 0, sizeof(key));
 	key.data = (void *)keystr;
-	key.size = (u_int32_t)strlen(keystr);
+	key.size = (uint32_t)strlen(keystr);
 	if ((ret = seq->open(seq, NULL, &key, DB_CREATE)) != 0) {
 		(void)seq->close(seq, 0);
 		return (ret);
@@ -325,7 +325,7 @@ m_seq_dir(const char *name, const char *arm)
 	DB *dbp;
 	DB_SEQUENCE *seq;
 	db_seq_t v[4];
-	u_int32_t sflags;
+	uint32_t sflags;
 	int i, ret, inc, ok;
 
 	inc = strcmp(arm, "inc") == 0;
@@ -715,7 +715,7 @@ m_txn_wait(const char *name, const char *arm)
 	struct detect_arg da;
 	pthread_t tid;
 	char vbuf[VALBYTES];
-	u_int32_t bflags;
+	uint32_t bflags;
 	struct timespec ts0, ts1;
 	double elapsed;
 	int k, ret, getret;
@@ -962,7 +962,7 @@ m_inorder(const char *name, const char *arm)
 	DBT key, data;
 	db_recno_t recno, prev;
 	char vbuf[VALBYTES];
-	u_int32_t sflags;
+	uint32_t sflags;
 	int i, ret, consumed, outoforder, isinorder;
 
 	isinorder = strcmp(arm, "inorder") == 0;
@@ -1193,7 +1193,7 @@ m_nolocking(const char *name, const char *arm)
 	DB_LOCK_STAT *ls;
 	DBT key, data;
 	char vbuf[VALBYTES], want[VALBYTES];
-	u_int32_t eflag;
+	uint32_t eflag;
 	int i, ret, bad;
 
 	eflag = strcmp(arm, "nolocking") == 0 ? DB_NOLOCKING : 0;
@@ -1350,7 +1350,7 @@ m_overwrite(const char *name, const char *arm)
 	DB *dbp;
 	DBT key, data;
 	char vbuf[VALBYTES];
-	u_int32_t eflag;
+	uint32_t eflag;
 	int i, ret, overwritten, wasdata;
 
 	eflag = strcmp(arm, "overwrite") == 0 ? DB_OVERWRITE : 0;
@@ -1492,7 +1492,7 @@ m_hotbackup(const char *name)
 	DB *dbp;
 	DB_TXN *txn;
 	DBT key, data;
-	u_int32_t got;
+	uint32_t got;
 	char vbuf[VALBYTES];
 	int i, ret, set_seen, clear_seen;
 
@@ -1589,7 +1589,7 @@ out:	(void)dbp->close(dbp, 0);
  *	section would pass the presence check alone.
  */
 static int
-stat_capture(DB_ENV *dbenv, const char *path, int rep, u_int32_t flags)
+stat_capture(DB_ENV *dbenv, const char *path, int rep, uint32_t flags)
 {
 	FILE *fp;
 	int ret;
@@ -1884,7 +1884,7 @@ m_verify_flags(const char *name)
 		key.data = &i;
 		key.size = sizeof(i);
 		data.data = vbuf;
-		data.size = (u_int32_t)strlen(vbuf);
+		data.size = (uint32_t)strlen(vbuf);
 		if ((ret = dbp->put(dbp, NULL, &key, &data, 0)) != 0) {
 			verdict(name, "FAIL", "put: %s", db_strerror(ret));
 			goto out;
@@ -2052,7 +2052,7 @@ noflush_child(int noflush, int priv)
 	DB *dbp;
 	DBT key, data;
 	char vbuf[VALBYTES];
-	u_int32_t oflags;
+	uint32_t oflags;
 	int i, ret;
 
 	oflags = DB_CREATE | DB_INIT_MPOOL | (priv ? DB_PRIVATE : 0);

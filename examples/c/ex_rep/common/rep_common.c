@@ -249,7 +249,7 @@ print_stocks(dbp)
 #define	MAXDATASIZE	20
 	char keybuf[MAXKEYSIZE + 1], databuf[MAXDATASIZE + 1];
 	int ret, t_ret;
-	u_int32_t keysize, datasize;
+	uint32_t keysize, datasize;
 
 	if ((ret = dbp->cursor(dbp, NULL, &dbc, 0)) != 0) {
 		dbp->err(dbp, ret, "can't open cursor");
@@ -347,7 +347,7 @@ doloop(dbenv, shared_data)
 	DB *dbp;
 	DBT key, data;
 	char buf[BUFSIZE], *first, *price;
-	u_int32_t flags;
+	uint32_t flags;
 	int ret;
 
 	dbp = NULL;
@@ -460,10 +460,10 @@ doloop(dbenv, shared_data)
 				}
 		} else {
 			key.data = first;
-			key.size = (u_int32_t)strlen(first);
+			key.size = (uint32_t)strlen(first);
 
 			data.data = price;
-			data.size = (u_int32_t)strlen(price);
+			data.size = (uint32_t)strlen(price);
 
 			if ((ret = dbp->put(dbp,
 				 NULL, &key, &data, DB_AUTO_COMMIT)) != 0) {
@@ -505,7 +505,7 @@ env_init(dbenv, home)
 	DB_ENV *dbenv;
 	const char *home;
 {
-	u_int32_t flags;
+	uint32_t flags;
 	int ret;
 
 	(void)dbenv->set_cachesize(dbenv, 0, CACHESIZE, 0);

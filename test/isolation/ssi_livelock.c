@@ -40,7 +40,7 @@ static DB_ENV *env;
 static DB *db;
 static atomic_int stop;
 static atomic_long n_commit, n_abort;
-static u_int32_t level;
+static uint32_t level;
 
 static void
 die(const char *what, int rc)
@@ -55,7 +55,7 @@ setkey(DBT *k, char *kb, int i)
 	(void)snprintf(kb, 16, "k%08d", i);
 	memset(k, 0, sizeof(*k));
 	k->data = kb;
-	k->size = (u_int32_t)strlen(kb);
+	k->size = (uint32_t)strlen(kb);
 }
 
 static void *
@@ -117,7 +117,7 @@ worker(void *arg)
 }
 
 static long
-run(u_int32_t lvl, int nthreads, int secs)
+run(uint32_t lvl, int nthreads, int secs)
 {
 	pthread_t th[64];
 	DBT k, d;

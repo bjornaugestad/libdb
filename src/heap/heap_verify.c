@@ -24,7 +24,7 @@ static	int __heap_verify_offset_cmp (const void *, const void *);
  *	Verify the heap-specific part of a metadata page.
  *
  * PUBLIC: int __heap_vrfy_meta __P((DB *, VRFY_DBINFO *, HEAPMETA *,
- * PUBLIC:     db_pgno_t, u_int32_t));
+ * PUBLIC:     db_pgno_t, uint32_t));
  */
 int
 __heap_vrfy_meta(dbp, vdp, meta, pgno, flags)
@@ -32,7 +32,7 @@ __heap_vrfy_meta(dbp, vdp, meta, pgno, flags)
 	VRFY_DBINFO *vdp;
 	HEAPMETA *meta;
 	db_pgno_t pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	HEAP *h;
 	VRFY_PAGEINFO *pip;
@@ -123,7 +123,7 @@ err:	if (LF_ISSET(DB_SALVAGE))
  *	Verify a heap data or internal page.
  *
  * PUBLIC: int __heap_vrfy __P((DB *,
- * PUBLIC:     VRFY_DBINFO *, PAGE *, db_pgno_t, u_int32_t));
+ * PUBLIC:     VRFY_DBINFO *, PAGE *, db_pgno_t, uint32_t));
  */
 int
 __heap_vrfy(dbp, vdp, h, pgno, flags)
@@ -131,7 +131,7 @@ __heap_vrfy(dbp, vdp, h, pgno, flags)
 	VRFY_DBINFO *vdp;
 	PAGE *h;
 	db_pgno_t pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	HEAPHDR *hdr;
 	int cnt, i, j, ret;
@@ -252,13 +252,13 @@ __heap_verify_offset_cmp(off1, off2)
  * __heap_vrfy_structure --
  *	Verify the structure of a heap database.
  *
- * PUBLIC: int __heap_vrfy_structure (DB *, VRFY_DBINFO *, u_int32_t);
+ * PUBLIC: int __heap_vrfy_structure (DB *, VRFY_DBINFO *, uint32_t);
  */
 int
 __heap_vrfy_structure(dbp, vdp, flags)
 	DB *dbp;
 	VRFY_DBINFO *vdp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	VRFY_PAGEINFO *pip;
 	db_pgno_t i, next_region, high_pgno;
@@ -337,7 +337,7 @@ err:	if ((ret = __db_vrfy_putpageinfo(dbp->env, vdp, pip)) != 0)
  *	data page.
  *
  * PUBLIC: int __heap_salvage __P((DB *, VRFY_DBINFO *, db_pgno_t,
- * PUBLIC:     PAGE *, void *, int (*)(void *, const void *), u_int32_t));
+ * PUBLIC:     PAGE *, void *, int (*)(void *, const void *), uint32_t));
  */
 int
 __heap_salvage(dbp, vdp, pgno, h, handle, callback, flags)
@@ -347,7 +347,7 @@ __heap_salvage(dbp, vdp, pgno, h, handle, callback, flags)
 	PAGE *h;
 	void *handle;
 	int (*callback) (void *, const void *);
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBT dbt;
 	HEAPHDR *hdr;
@@ -414,7 +414,7 @@ __heap_safe_gsplit(dbp, vdp, h, i, dbt)
 	DB_MPOOLFILE *mpf;
 	HEAPSPLITHDR *hdr;
 	int gotpg, ret, t_ret;
-	u_int32_t bufsz, reclen;
+	uint32_t bufsz, reclen;
 	u_int8_t *buf;
 
 	mpf = dbp->mpf;

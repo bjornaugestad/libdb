@@ -74,7 +74,7 @@ main(argc, argv)
 		mkval(i, vbuf);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 		data.data = vbuf; data.size = VLEN;
 		if ((ret = db->put(db, NULL, &key, &data, 0)) != 0)
 			goto err;
@@ -105,7 +105,7 @@ main(argc, argv)
 		mkval(i, want);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 		ret = db->get(db, NULL, &key, &data, 0);
 		if (ret == 0) {
 			if (data.size == VLEN &&

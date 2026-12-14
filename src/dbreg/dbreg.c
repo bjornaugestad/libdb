@@ -83,13 +83,13 @@ static int __dbreg_pluck_id (ENV *, int32_t);
  * allocate a id for it later.  (This happens when the handle is on a
  * replication client that later becomes a master.)
  *
- * PUBLIC: int __dbreg_setup (DB *, const char *, const char *, u_int32_t);
+ * PUBLIC: int __dbreg_setup (DB *, const char *, const char *, uint32_t);
  */
 int
 __dbreg_setup(dbp, fname, dname, create_txnid)
 	DB *dbp;
 	const char *fname, *dname;
-	u_int32_t create_txnid;
+	uint32_t create_txnid;
 {
 	DB_LOG *dblp;
 	ENV *env;
@@ -571,13 +571,13 @@ __dbreg_revoke_id_int(env, fnp, have_lock, push, force_id)
  *	Take a dbreg id away from a dbp that we're closing, and log
  * the unregistry if the refcount goes to 0.
  *
- * PUBLIC: int __dbreg_close_id (DB *, DB_TXN *, u_int32_t);
+ * PUBLIC: int __dbreg_close_id (DB *, DB_TXN *, uint32_t);
  */
 int
 __dbreg_close_id(dbp, txn, op)
 	DB *dbp;
 	DB_TXN *txn;
-	u_int32_t op;
+	uint32_t op;
 {
 	DB_LOG *dblp;
 	ENV *env;
@@ -647,13 +647,13 @@ no_log:
  *	Close down a dbreg id and log the unregistry.  This is called only
  * when a transaction has the last ref to the fname.
  *
- * PUBLIC: int __dbreg_close_id_int (ENV *, FNAME *, u_int32_t, int);
+ * PUBLIC: int __dbreg_close_id_int (ENV *, FNAME *, uint32_t, int);
  */
 int
 __dbreg_close_id_int(env, fnp, op, locked)
 	ENV *env;
 	FNAME *fnp;
-	u_int32_t op;
+	uint32_t op;
 	int locked;
 {
 	DB_LOG *dblp;
@@ -760,14 +760,14 @@ __dbreg_failchk(env)
  * Assumes caller holds the lp->mutex_filelist lock already.
  *
  * PUBLIC: int __dbreg_log_close __P((ENV *, FNAME *,
- * PUBLIC:    DB_TXN *, u_int32_t));
+ * PUBLIC:    DB_TXN *, uint32_t));
  */
 int
 __dbreg_log_close(env, fnp, txn, op)
 	ENV *env;
 	FNAME *fnp;
 	DB_TXN *txn;
-	u_int32_t op;
+	uint32_t op;
 {
 	DBT fid_dbt, r_name, *dbtp;
 	DB_LOG *dblp;
@@ -782,7 +782,7 @@ __dbreg_log_close(env, fnp, txn, op)
 	else {
 		memset(&r_name, 0, sizeof(r_name));
 		r_name.data = R_ADDR(&dblp->reginfo, fnp->fname_off);
-		r_name.size = (u_int32_t)strlen((char *)r_name.data) + 1;
+		r_name.size = (uint32_t)strlen((char *)r_name.data) + 1;
 		dbtp = &r_name;
 	}
 	memset(&fid_dbt, 0, sizeof(fid_dbt));
@@ -843,7 +843,7 @@ __dbreg_push_id(env, id)
 	    lp->free_fids_alloced <= lp->free_fids + 1) {
 		LOG_SYSTEM_LOCK(env);
 		if ((ret = __env_alloc(infop,
-		    (lp->free_fids_alloced + 20) * sizeof(u_int32_t),
+		    (lp->free_fids_alloced + 20) * sizeof(uint32_t),
 		    &newstack)) != 0) {
 			LOG_SYSTEM_UNLOCK(env);
 			return (ret);
@@ -852,7 +852,7 @@ __dbreg_push_id(env, id)
 		if (lp->free_fid_stack != INVALID_ROFF) {
 			stack = R_ADDR(infop, lp->free_fid_stack);
 			memcpy(newstack, stack,
-			    lp->free_fids_alloced * sizeof(u_int32_t));
+			    lp->free_fids_alloced * sizeof(uint32_t));
 			__env_alloc_free(infop, stack);
 		}
 		lp->free_fid_stack = R_OFFSET(infop, newstack);
@@ -956,7 +956,7 @@ __dbreg_log_id(dbp, txn, id, needlock)
 	ENV *env;
 	FNAME *fnp;
 	LOG *lp;
-	u_int32_t op;
+	uint32_t op;
 	int i, ret;
 
 	env = dbp->env;
@@ -989,7 +989,7 @@ __dbreg_log_id(dbp, txn, id, needlock)
 
 	if (fnp->fname_off != INVALID_ROFF) {
 		r_name.data = R_ADDR(&dblp->reginfo, fnp->fname_off);
-		r_name.size = (u_int32_t)strlen((char *)r_name.data) + 1;
+		r_name.size = (uint32_t)strlen((char *)r_name.data) + 1;
 	}
 
 	fid_dbt.data = dbp->fileid;

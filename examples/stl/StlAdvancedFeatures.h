@@ -79,9 +79,9 @@ void using_charstr(TCHAR*str);
 class RGBB;
 class SMSMsg2;
 void SMSMsgRestore(SMSMsg2& dest, const void *srcdata);
-u_int32_t SMSMsgSize(const SMSMsg2& elem);
+uint32_t SMSMsgSize(const SMSMsg2& elem);
 void SMSMsgCopy(void *dest, const SMSMsg2&elem);
-u_int32_t rgblen(const RGBB * seq);
+uint32_t rgblen(const RGBB * seq);
 void rgbcpy(RGBB *seq, const RGBB *, size_t);
 
 
@@ -284,7 +284,7 @@ public:
 
 		check_expr(shortest > 0 && longest < BUFLEN);
 		check_expr(dbt.get_flags() & DB_DBT_USERMEM);// USER PROVIDE MEM
-		size_t len = (u_int32_t)(rd % longest);
+		size_t len = (uint32_t)(rd % longest);
 		if (len < shortest)
 			len = shortest;
 		else if (len >= BUFLEN)
@@ -303,7 +303,7 @@ public:
 			check_expr(dbt.get_data() != NULL);
 		}
 		memcpy(dbt.get_data(), (void*)(buf + start), len + 1);
-		dbt.set_size(u_int32_t(len + 1));// store the '\0' at the end
+		dbt.set_size(uint32_t(len + 1));// store the '\0' at the end
 		buf[start + len] = c; 
 	}
 }; // rand_str_dbt

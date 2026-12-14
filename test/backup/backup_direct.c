@@ -79,7 +79,7 @@ bk_open(DB_ENV *dbenv, const char *dbname, const char *target, void **handle)
 }
 
 static int
-bk_write(DB_ENV *dbenv, u_int32_t off_gb, u_int32_t off, u_int32_t size,
+bk_write(DB_ENV *dbenv, uint32_t off_gb, uint32_t off, uint32_t size,
     u_int8_t *buf, void *handle)
 {
 	FILE *fp = handle;
@@ -109,9 +109,9 @@ bk_close(DB_ENV *dbenv, const char *dbname, void *handle)
 static void
 test_config_api(DB_ENV *dbenv)
 {
-	u_int32_t v;
+	uint32_t v;
 	int (*op)(DB_ENV *, const char *, const char *, void **);
-	int (*wr)(DB_ENV *, u_int32_t, u_int32_t, u_int32_t, u_int8_t *, void *);
+	int (*wr)(DB_ENV *, uint32_t, uint32_t, uint32_t, u_int8_t *, void *);
 	int (*cl)(DB_ENV *, const char *, void *);
 
 	/* Getters before any handle exists must fail with EINVAL. */
@@ -152,7 +152,7 @@ main(void)
 	DB *db;
 	DB_TXN *txn;
 	DBT key, data;
-	u_int32_t i;
+	uint32_t i;
 	int ret;
 	char kbuf[32], vbuf[64];
 
@@ -187,8 +187,8 @@ main(void)
 		memset(&data, 0, sizeof(data));
 		(void)snprintf(kbuf, sizeof(kbuf), "key%08u", i);
 		(void)snprintf(vbuf, sizeof(vbuf), "value-%08u-payload", i);
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-		data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+		data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 		CHK0(db->put(db, txn, &key, &data, 0));
 	}
 	CHK0(txn->commit(txn, 0));

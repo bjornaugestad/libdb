@@ -16,7 +16,7 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __env_open_arg (DB_ENV *, u_int32_t);
+static int __env_open_arg (DB_ENV *, uint32_t);
 static int __file_handle_cleanup (ENV *);
 
 /*
@@ -68,13 +68,13 @@ db_full_version(familyp, releasep, majverp, minverp, patchp)
  * __env_open_pp --
  *	DB_ENV->open pre/post processing.
  *
- * PUBLIC: int __env_open_pp (DB_ENV *, const char *, u_int32_t, int);
+ * PUBLIC: int __env_open_pp (DB_ENV *, const char *, uint32_t, int);
  */
 int
 __env_open_pp(dbenv, db_home, flags, mode)
 	DB_ENV *dbenv;
 	const char *db_home;
-	u_int32_t flags;
+	uint32_t flags;
 	int mode;
 {
 	ENV *env;
@@ -118,18 +118,18 @@ __env_open_pp(dbenv, db_home, flags, mode)
  * __env_open --
  *	DB_ENV->open.
  *
- * PUBLIC: int __env_open (DB_ENV *, const char *, u_int32_t, int);
+ * PUBLIC: int __env_open (DB_ENV *, const char *, uint32_t, int);
  */
 int
 __env_open(dbenv, db_home, flags, mode)
 	DB_ENV *dbenv;
 	const char *db_home;
-	u_int32_t flags;
+	uint32_t flags;
 	int mode;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
-	u_int32_t orig_flags;
+	uint32_t orig_flags;
 	int register_recovery, ret, t_ret;
 
 	ip = NULL;
@@ -261,7 +261,7 @@ err:	if (ret != 0)
 static int
 __env_open_arg(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	int ret;
@@ -380,13 +380,13 @@ __env_open_arg(dbenv, flags)
  * __env_remove --
  *	DB_ENV->remove.
  *
- * PUBLIC: int __env_remove (DB_ENV *, const char *, u_int32_t);
+ * PUBLIC: int __env_remove (DB_ENV *, const char *, uint32_t);
  */
 int
 __env_remove(dbenv, db_home, flags)
 	DB_ENV *dbenv;
 	const char *db_home;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	int ret, t_ret;
@@ -423,18 +423,18 @@ __env_remove(dbenv, db_home, flags)
  * __env_config --
  *	Argument-based initialization.
  *
- * PUBLIC: int __env_config (DB_ENV *, const char *, u_int32_t *, int);
+ * PUBLIC: int __env_config (DB_ENV *, const char *, uint32_t *, int);
  */
 int
 __env_config(dbenv, db_home, flagsp, mode)
 	DB_ENV *dbenv;
 	const char *db_home;
-	u_int32_t *flagsp;
+	uint32_t *flagsp;
 	int mode;
 {
 	ENV *env;
 	int ret;
-	u_int32_t flags;
+	uint32_t flags;
 	char *home, home_buf[DB_MAXPATHLEN];
 
 	env = dbenv->env;
@@ -497,17 +497,17 @@ __env_config(dbenv, db_home, flagsp, mode)
  * __env_close_pp --
  *	DB_ENV->close pre/post processor.
  *
- * PUBLIC: int __env_close_pp (DB_ENV *, u_int32_t);
+ * PUBLIC: int __env_close_pp (DB_ENV *, uint32_t);
  */
 int
 __env_close_pp(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
 	int rep_check, ret, t_ret;
-	u_int32_t close_flags, flags_orig;
+	uint32_t close_flags, flags_orig;
 
 	env = dbenv->env;
 	ret = 0;
@@ -619,18 +619,18 @@ __env_close_pp(dbenv, flags)
  * __env_close --
  *	DB_ENV->close.
  *
- * PUBLIC: int __env_close (DB_ENV *, u_int32_t);
+ * PUBLIC: int __env_close (DB_ENV *, uint32_t);
  */
 int
 __env_close(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	ENV *env;
 	int ret, rep_check, t_ret;
 	char **p;
-	u_int32_t close_flags;
+	uint32_t close_flags;
 
 	env = dbenv->env;
 	ret = 0;
@@ -740,12 +740,12 @@ __env_close(dbenv, flags)
 /*
  * __env_refresh --
  *	Refresh the DB_ENV structure.
- * PUBLIC: int __env_refresh (DB_ENV *, u_int32_t, int);
+ * PUBLIC: int __env_refresh (DB_ENV *, uint32_t, int);
  */
 int
 __env_refresh(dbenv, orig_flags, rep_check)
 	DB_ENV *dbenv;
-	u_int32_t orig_flags;
+	uint32_t orig_flags;
 	int rep_check;
 {
 	DB *ldbp;
@@ -986,12 +986,12 @@ __file_handle_cleanup(env)
  * __env_get_open_flags
  *	DbEnv.get_open_flags method.
  *
- * PUBLIC: int __env_get_open_flags (DB_ENV *, u_int32_t *);
+ * PUBLIC: int __env_get_open_flags (DB_ENV *, uint32_t *);
  */
 int
 __env_get_open_flags(dbenv, flagsp)
 	DB_ENV *dbenv;
-	u_int32_t *flagsp;
+	uint32_t *flagsp;
 {
 	ENV *env;
 
@@ -1006,19 +1006,19 @@ __env_get_open_flags(dbenv, flagsp)
  * __env_attach_regions --
  *	Perform attaches to env and required regions (subsystems)
  *
- * PUBLIC: int __env_attach_regions (DB_ENV *,  u_int32_t, u_int32_t, int);
+ * PUBLIC: int __env_attach_regions (DB_ENV *,  uint32_t, uint32_t, int);
  */
 int
 __env_attach_regions(dbenv, flags, orig_flags, retry_ok)
 	DB_ENV *dbenv;
-	u_int32_t flags;
-	u_int32_t orig_flags;
+	uint32_t flags;
+	uint32_t orig_flags;
 	int retry_ok;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
 	REGINFO *infop;
-	u_int32_t init_flags;
+	uint32_t init_flags;
 	int create_ok, rep_check, ret;
 
 	ip = NULL;

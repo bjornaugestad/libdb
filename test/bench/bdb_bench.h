@@ -150,10 +150,10 @@ bb_getopt(int argc, char **argv, bb_config *c)
 }
 
 /* Build the env open flags from the toggles. */
-static u_int32_t
+static uint32_t
 bb_env_flags(const bb_config *c)
 {
-	u_int32_t f = DB_CREATE | DB_INIT_MPOOL | DB_THREAD;
+	uint32_t f = DB_CREATE | DB_INIT_MPOOL | DB_THREAD;
 
 	if (c->use_cdb)
 		return f | DB_INIT_CDB;
@@ -176,8 +176,8 @@ bb_env_open(bb_config *c, DB_ENV **envp)
 	}
 	env->set_errfile(env, stderr);
 	env->set_errpfx(env, "tproc");
-	(void)env->set_cachesize(env, (u_int32_t)(c->cachebytes >> 32),
-	    (u_int32_t)(c->cachebytes & 0xffffffff), 1);
+	(void)env->set_cachesize(env, (uint32_t)(c->cachebytes >> 32),
+	    (uint32_t)(c->cachebytes & 0xffffffff), 1);
 
 	/*
 	 * With locking on, enable automatic deadlock detection so a genuine
@@ -240,7 +240,7 @@ bb_env_open(bb_config *c, DB_ENV **envp)
 static int
 bb_begin(const bb_config *c, DB_ENV *env, DB_TXN **txnp, int rdonly)
 {
-	u_int32_t flags = 0;
+	uint32_t flags = 0;
 
 	*txnp = NULL;
 	if (!c->use_txn)
@@ -265,10 +265,10 @@ bb_abort(DB_TXN *txn)
 }
 
 /* Per-DB open flags: add DB_MULTIVERSION when MVCC is requested. */
-static u_int32_t
+static uint32_t
 bb_db_flags(const bb_config *c)
 {
-	u_int32_t f = DB_CREATE | DB_THREAD;
+	uint32_t f = DB_CREATE | DB_THREAD;
 
 	if (c->use_txn)
 		f |= DB_AUTO_COMMIT;

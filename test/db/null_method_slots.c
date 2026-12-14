@@ -49,7 +49,7 @@ static int
 rep_nsites_preopen(void)
 {
 	DB_ENV *dbenv;
-	u_int32_t nsites;
+	uint32_t nsites;
 	int ret;
 
 	if ((ret = db_env_create(&dbenv, 0)) != 0) {
@@ -94,7 +94,7 @@ cds_method_slots(const char *home)
 	DB_TXN *txn;
 	DB_TXN_TOKEN token;
 	DB_LSN *rlsnp, *lsnp;
-	u_int32_t priority;
+	uint32_t priority;
 	int ret;
 
 	if ((ret = db_env_create(&dbenv, 0)) != 0) {

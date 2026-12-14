@@ -27,7 +27,7 @@ void sqlite3Vacuum(Parse *pParse) {
 int btreeVacuum(Btree *p, char **pzErrMsg) {
 	sqlite3 *db;
 	int rc;
-	u_int32_t truncatedPages;
+	uint32_t truncatedPages;
 
 	db = p->db;
 
@@ -102,7 +102,7 @@ void btreeFreeVacuumInfo(Btree *p)
 ** with input parameter truncatedPages. Also, btreeIncrVacuum would skip
 ** the vacuum if enough pages has been truncated for optimization.
 */
-int btreeIncrVacuum(Btree *p, u_int32_t *truncatedPages)
+int btreeIncrVacuum(Btree *p, uint32_t *truncatedPages)
 {
 	BtShared *pBt;
 	CACHED_DB *cached_db;
@@ -111,7 +111,7 @@ int btreeIncrVacuum(Btree *p, u_int32_t *truncatedPages)
 	char *fileName, *tableName, tableNameBuf[DBNAME_SIZE];
 	void *app;
 	int iTable, rc, ret, t_ret;
-	u_int32_t was_create;
+	uint32_t was_create;
 	DB_COMPACT compact_data;
 	DBT *pStart, end;	/* start/end of db_compact() */
 	struct VacuumInfo *pInfo;

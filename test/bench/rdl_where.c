@@ -52,7 +52,7 @@ main(int argc, char *argv[])
 	DB_BTREE_STAT *bs;
 	char *home = NULL;
 	char kb[32], vb[64];
-	u_int32_t dbflags, txnflags;
+	uint32_t dbflags, txnflags;
 	int ch, i, mv = 0, ssi = 0;
 
 	while ((ch = getopt(argc, argv, "h:ms")) != EOF)
@@ -84,8 +84,8 @@ main(int argc, char *argv[])
 		memset(&data, 0, sizeof(data));
 		snprintf(kb, sizeof(kb), "k%08d", i);
 		snprintf(vb, sizeof(vb), "v%060d", i);
-		key.data = kb; key.size = (u_int32_t)strlen(kb) + 1;
-		data.data = vb; data.size = (u_int32_t)strlen(vb) + 1;
+		key.data = kb; key.size = (uint32_t)strlen(kb) + 1;
+		data.data = vb; data.size = (uint32_t)strlen(vb) + 1;
 		CK(dbp->put(dbp, txn, &key, &data, 0));
 		if ((i % 2000) == 1999) {
 			CK(txn->commit(txn, 0));
@@ -106,7 +106,7 @@ main(int argc, char *argv[])
 	memset(&key, 0, sizeof(key));
 	memset(&data, 0, sizeof(data));
 	snprintf(kb, sizeof(kb), "k%08d", 12345);
-	key.data = kb; key.size = (u_int32_t)strlen(kb) + 1;
+	key.data = kb; key.size = (uint32_t)strlen(kb) + 1;
 	data.flags = DB_DBT_MALLOC;
 	printf("RDLW mode=%s begin_read\n",
 	    ssi ? "serializable" : mv ? "snapshot" : "plain");

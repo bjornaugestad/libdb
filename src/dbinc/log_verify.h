@@ -30,67 +30,67 @@ struct __db_log_verify_info {
 	/* Secondary db of lsntime, use timestamp as secindex. */
 	DB *timelsn;
 
-	/* Time range database, (u_int32_t, __lv_txnrange) db. */
+	/* Time range database, (uint32_t, __lv_txnrange) db. */
 	DB *txnrngs;
 	/* Store abort txn (lsn, txnid) map. */
 	DB *txnaborts;	
 	DB_LSN last_lsn;	/* Lsn of last log record we verified. */
 	/* The number of active, abort, commit and prepared txns. */
-	u_int32_t ntxn_active, ntxn_abort, ntxn_commit, ntxn_prep; 
-	u_int32_t nckp;		/* The number of checkpoint log records. */
+	uint32_t ntxn_active, ntxn_abort, ntxn_commit, ntxn_prep; 
+	uint32_t nckp;		/* The number of checkpoint log records. */
 	/* 
 	 * Target database file unique id. Set if only verify log records 
 	 * of a database. 
 	 */
 	u_int8_t target_dbid[DB_FILE_ID_LEN];	
-	u_int32_t non_txnup_cnt;/* Number of non-txnal log records. */
-	u_int32_t unknown_logrec_cnt;/* Number of unknown log record. */
-	u_int32_t external_logrec_cnt;/* Number of external log record. */
+	uint32_t non_txnup_cnt;/* Number of non-txnal log records. */
+	uint32_t unknown_logrec_cnt;/* Number of unknown log record. */
+	uint32_t external_logrec_cnt;/* Number of external log record. */
 	/* 
 	 * (Log type, number of record) map. typeids are continuous 
 	 * integers, 256 is a big enough number. 
 	 */
-	u_int32_t lrtypes[256];	
-	u_int32_t aborted_txnid;/* The last aborted txnid. */
+	uint32_t lrtypes[256];	
+	uint32_t aborted_txnid;/* The last aborted txnid. */
 	DB_LSN aborted_txnlsn; /* Last aborted txn's last log. */
 	DB_LSN valid_lsn; /* When reach this log,unset DB_LOG_VERIFY_PARTIAL. */
 	char *logtype_names[256];/* The type name string of each type of log.*/
 	const DB_LOG_VERIFY_CONFIG *lv_config;
 	DB_THREAD_INFO *ip;
-	u_int32_t flags;	/* The result of the verification. */
+	uint32_t flags;	/* The result of the verification. */
 };
 
 /* Transaction information. */
 struct __txn_verify_info {
-#define TXN_VERIFY_INFO_FIXSIZE (4 * sizeof(DB_LSN) + 9 * sizeof(u_int32_t))
+#define TXN_VERIFY_INFO_FIXSIZE (4 * sizeof(DB_LSN) + 9 * sizeof(uint32_t))
 #define TXN_VERIFY_INFO_TOTSIZE(s)					\
 	(TXN_VERIFY_INFO_FIXSIZE + (s).num_recycle * sizeof(DB_LSN) + 	\
 	__lv_dbt_arrsz((s).fileups, (s).filenum) + 			\
 	sizeof(int32_t) * (s).filenum)
 
-	u_int32_t txnid; 	/* The key, also stored in data here. */
-	u_int32_t ptxnid; 	/* The parent txn id. */
+	uint32_t txnid; 	/* The key, also stored in data here. */
+	uint32_t ptxnid; 	/* The parent txn id. */
 	
 	DB_LSN first_lsn;	/* Lsn of the first log record of this txn. */
 	DB_LSN last_lsn; 	/* Last lsn of the txn. */
 	DB_LSN prep_lsn; 	/* txn_prepare's lsn.*/
 	DB_LSN cur_lsn;		/* The lsn of the latest db op of this txn. */
 
-	u_int32_t num_recycle; 	/* The number of recycle lsns. */
-	u_int32_t filenum; 	/* The number of files updated. */
+	uint32_t num_recycle; 	/* The number of recycle lsns. */
+	uint32_t filenum; 	/* The number of files updated. */
 
 #define TXN_STAT_ACTIVE 0
 #define TXN_STAT_ABORT 1
 #define TXN_STAT_COMMIT 2
 #define TXN_STAT_PREPARE 3
-	u_int32_t status;	/* Txn status */
+	uint32_t status;	/* Txn status */
 
 	/* The number of active, abort and commit children. */
-	u_int32_t nchild_active;
-	u_int32_t nchild_abort;
-	u_int32_t nchild_commit;
+	uint32_t nchild_active;
+	uint32_t nchild_abort;
+	uint32_t nchild_commit;
 
-	u_int32_t flags; /* Copied from the DB_TXN::flags member. */
+	uint32_t flags; /* Copied from the DB_TXN::flags member. */
 
 	DB_LSN *recycle_lsns; 	/* The array of txn_recycle records' lsns. */
 	/* The array of file unique ids of files updated by this txn. */
@@ -100,12 +100,12 @@ struct __txn_verify_info {
 
 /* Database file information. */
 struct __lv_filereg_info {
-#define FILE_REG_INFO_FIXSIZE (sizeof(u_int32_t))
+#define FILE_REG_INFO_FIXSIZE (sizeof(uint32_t))
 #define FILE_REG_INFO_TOTSIZE(s) (FILE_REG_INFO_FIXSIZE + (s).fileid.size + \
 	sizeof((s).fileid.size) + sizeof(int32_t) * (s).regcnt 	+ \
 	strlen((s).fname) + 1)
 
-	u_int32_t regcnt;	/* The number of dbregids for this file-uid. */
+	uint32_t regcnt;	/* The number of dbregids for this file-uid. */
 	int32_t *dbregids;
 	DBT fileid;		/* The file unique id. */
 	char *fname;		/* Database file name. */
@@ -115,7 +115,7 @@ struct __lv_filereg_info {
 struct __lv_filelife {
 	int32_t dbregid;	/* The primary key. */
 	DBTYPE dbtype;		/* The database type. */
-	u_int32_t lifetime;	/* DBREG_CHKPNT, DBREG_CLOSE, DBREG_OPEN, DBREG_XCHKPNT, DBREG_XOPEN */
+	uint32_t lifetime;	/* DBREG_CHKPNT, DBREG_CLOSE, DBREG_OPEN, DBREG_XCHKPNT, DBREG_XOPEN */
 	db_pgno_t meta_pgno;	/* The meta_pgno; */
 	u_int8_t fileid[DB_FILE_ID_LEN];
 	DB_LSN lsn;		/* The lsn of log updating lifetime. */
@@ -140,7 +140,7 @@ struct __lv_timestamp_info {
 	 * The log types containing a time stamp, so far only txn_ckp
 	 * and txn_regop types.
 	 */
-	u_int32_t logtype;
+	uint32_t logtype;
 };
 
 /* 
@@ -152,13 +152,13 @@ struct __lv_txnrange {
 	 * Transaction ID, the primary key. The db storing records of this 
 	 * type should allow dup since txnids maybe reused. 
 	 */
-	u_int32_t txnid;
+	uint32_t txnid;
 
 	/* 
 	 * The parent txn id, ptxnid is the parent of txnid 
 	 * during [begin, end]. 
 	 */
-	u_int32_t ptxnid; 	
+	uint32_t ptxnid; 	
 
 	/* 
 	 * The first and last lsn, end is used to sort dup data because it's
@@ -173,10 +173,10 @@ struct __lv_txnrange {
 
 /* Parameter types for __iterate_txninfo function. */
 struct __add_recycle_params {
-	u_int32_t min, max;/* The recycled txnid range. */
+	uint32_t min, max;/* The recycled txnid range. */
 	/* The array of txn info to update into db. */
 	VRFY_TXN_INFO **ti2u;
-	u_int32_t ti2ui, ti2ul;/* The effective length and array length. */
+	uint32_t ti2ui, ti2ul;/* The effective length and array length. */
 	DB_LSN recycle_lsn;
 }; 
 

@@ -19,13 +19,13 @@
  * __db_upgrade_pp --
  *	DB->upgrade pre/post processing.
  *
- * PUBLIC: int __db_upgrade_pp (DB *, const char *, u_int32_t);
+ * PUBLIC: int __db_upgrade_pp (DB *, const char *, uint32_t);
  */
 int
 __db_upgrade_pp(dbp, fname, flags)
 	DB *dbp;
 	const char *fname;
-	u_int32_t flags;
+	uint32_t flags;
 {
 #ifdef HAVE_UPGRADE_SUPPORT
 	DB_THREAD_INFO *ip;
@@ -57,7 +57,7 @@ __db_upgrade_pp(dbp, fname, flags)
 
 #ifdef HAVE_UPGRADE_SUPPORT
 static int (* const func_31_list[P_PAGETYPE_MAX])
-    (DB *, char *, u_int32_t, DB_FH *, PAGE *, int *) = {
+    (DB *, char *, uint32_t, DB_FH *, PAGE *, int *) = {
 	NULL,			/* P_INVALID */
 	NULL,			/* __P_DUPLICATE */
 	__ham_31_hash,		/* P_HASH_UNSORTED */
@@ -78,7 +78,7 @@ static int (* const func_31_list[P_PAGETYPE_MAX])
 };
 
 static int (* const func_46_list[P_PAGETYPE_MAX])
-    (DB *, char *, u_int32_t, DB_FH *, PAGE *, int *) = {
+    (DB *, char *, uint32_t, DB_FH *, PAGE *, int *) = {
 	NULL,			/* P_INVALID */
 	NULL,			/* __P_DUPLICATE */
 	__ham_46_hash,		/* P_HASH_UNSORTED */
@@ -98,21 +98,21 @@ static int (* const func_46_list[P_PAGETYPE_MAX])
 	NULL,			/* P_IHEAP */
 };
 
-static int __db_page_pass (DB *, char *, u_int32_t, int (* const []
-	       (DB *, char *, u_int32_t, DB_FH *, PAGE *, int *), DB_FH *));
+static int __db_page_pass (DB *, char *, uint32_t, int (* const []
+	       (DB *, char *, uint32_t, DB_FH *, PAGE *, int *), DB_FH *));
 static int __db_set_lastpgno (DB *, char *, DB_FH *);
 
 /*
  * __db_upgrade --
  *	Upgrade an existing database.
  *
- * PUBLIC: int __db_upgrade (DB *, const char *, u_int32_t);
+ * PUBLIC: int __db_upgrade (DB *, const char *, uint32_t);
  */
 int
 __db_upgrade(dbp, fname, flags)
 	DB *dbp;
 	const char *fname;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBMETA *meta;
 	DB_FH *fhp;
@@ -169,7 +169,7 @@ __db_upgrade(dbp, fname, flags)
 			 * We need the page size to do more.  Rip it out of
 			 * the meta-data page.
 			 */
-			memcpy(&dbp->pgsize, mbuf + 20, sizeof(u_int32_t));
+			memcpy(&dbp->pgsize, mbuf + 20, sizeof(uint32_t));
 
 			if ((ret = __db_page_pass(
 			    dbp, real_name, flags, func_31_list, fhp)) != 0)
@@ -230,7 +230,7 @@ __db_upgrade(dbp, fname, flags)
 			 * We need the page size to do more.  Rip it out of
 			 * the meta-data page.
 			 */
-			memcpy(&dbp->pgsize, mbuf + 20, sizeof(u_int32_t));
+			memcpy(&dbp->pgsize, mbuf + 20, sizeof(uint32_t));
 
 			if ((ret = __db_page_pass(
 			    dbp, real_name, flags, func_31_list, fhp)) != 0)
@@ -257,7 +257,7 @@ __db_upgrade(dbp, fname, flags)
 			 * the meta-data page.
 			 */
 			memcpy(&dbp->pgsize, &meta->pagesize,
-			    sizeof(u_int32_t));
+			    sizeof(uint32_t));
 			/*
 			 * Rip out metadata and encrypt_alg fields from the
 			 * metadata page. So the upgrade can know how big
@@ -398,9 +398,9 @@ static int
 __db_page_pass(dbp, real_name, flags, fl, fhp)
 	DB *dbp;
 	char *real_name;
-	u_int32_t flags;
+	uint32_t flags;
 	int (* const fl[P_PAGETYPE_MAX])
-	    (DB *, char *, u_int32_t, DB_FH *, PAGE *, int *);
+	    (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
 	DB_FH *fhp;
 {
 	ENV *env;
@@ -467,7 +467,7 @@ __db_lastpgno(dbp, real_name, fhp, pgno_lastp)
 {
 	ENV *env;
 	db_pgno_t pgno_last;
-	u_int32_t mbytes, bytes;
+	uint32_t mbytes, bytes;
 	int ret;
 
 	env = dbp->env;

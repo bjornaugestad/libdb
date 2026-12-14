@@ -194,13 +194,13 @@ too_few:
 }
 
 /*
- * PUBLIC: int __rep_fileinfo_marshal __P((ENV *, u_int32_t,
+ * PUBLIC: int __rep_fileinfo_marshal __P((ENV *, uint32_t,
  * PUBLIC:	 __rep_fileinfo_args *, u_int8_t *, size_t, size_t *));
  */
 int
 __rep_fileinfo_marshal(env, version, argp, bp, max, lenp)
 	ENV *env;
-	u_int32_t version;
+	uint32_t version;
 	__rep_fileinfo_args *argp;
 	u_int8_t *bp;
 	size_t *lenp, max;
@@ -219,43 +219,43 @@ __rep_fileinfo_marshal(env, version, argp, bp, max, lenp)
 	if (version < DB_REPVERSION_47)
 		copy_only = 1;
 	if (copy_only) {
-		memcpy(bp, &argp->pgsize, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->pgsize, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->pgsize);
 	if (copy_only) {
-		memcpy(bp, &argp->pgno, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->pgno, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->pgno);
 	if (copy_only) {
-		memcpy(bp, &argp->max_pgno, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->max_pgno, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->max_pgno);
 	if (copy_only) {
-		memcpy(bp, &argp->filenum, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->filenum, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->filenum);
 	if (copy_only) {
-		memcpy(bp, &argp->finfo_flags, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->finfo_flags, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->finfo_flags);
 	if (copy_only) {
-		memcpy(bp, &argp->type, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->type, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->type);
 	if (copy_only) {
-		memcpy(bp, &argp->db_flags, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->db_flags, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->db_flags);
 	if (copy_only) {
-		memcpy(bp, &argp->uid.size, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->uid.size, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->uid.size);
 	if (argp->uid.size > 0) {
@@ -263,8 +263,8 @@ __rep_fileinfo_marshal(env, version, argp, bp, max, lenp)
 		bp += argp->uid.size;
 	}
 	if (copy_only) {
-		memcpy(bp, &argp->info.size, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->info.size, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->info.size);
 	if (argp->info.size > 0) {
@@ -272,8 +272,8 @@ __rep_fileinfo_marshal(env, version, argp, bp, max, lenp)
 		bp += argp->info.size;
 	}
 	if (copy_only) {
-		memcpy(bp, &argp->dir.size, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->dir.size, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->dir.size);
 	if (argp->dir.size > 0) {
@@ -286,13 +286,13 @@ __rep_fileinfo_marshal(env, version, argp, bp, max, lenp)
 }
 
 /*
- * PUBLIC: int __rep_fileinfo_unmarshal __P((ENV *, u_int32_t,
+ * PUBLIC: int __rep_fileinfo_unmarshal __P((ENV *, uint32_t,
  * PUBLIC:	 __rep_fileinfo_args **, u_int8_t *, size_t, u_int8_t **));
  */
 int
 __rep_fileinfo_unmarshal(env, version, argpp, bp, max, nextp)
 	ENV *env;
-	u_int32_t version;
+	uint32_t version;
 	__rep_fileinfo_args **argpp;
 	u_int8_t *bp;
 	size_t max;
@@ -313,43 +313,43 @@ __rep_fileinfo_unmarshal(env, version, argpp, bp, max, nextp)
 	if (version < DB_REPVERSION_47)
 		copy_only = 1;
 	if (copy_only) {
-		memcpy(&argp->pgsize, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->pgsize, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->pgsize, bp);
 	if (copy_only) {
-		memcpy(&argp->pgno, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->pgno, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->pgno, bp);
 	if (copy_only) {
-		memcpy(&argp->max_pgno, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->max_pgno, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->max_pgno, bp);
 	if (copy_only) {
-		memcpy(&argp->filenum, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->filenum, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->filenum, bp);
 	if (copy_only) {
-		memcpy(&argp->finfo_flags, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->finfo_flags, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->finfo_flags, bp);
 	if (copy_only) {
-		memcpy(&argp->type, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->type, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->type, bp);
 	if (copy_only) {
-		memcpy(&argp->db_flags, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->db_flags, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->db_flags, bp);
 	if (copy_only) {
-		memcpy(&argp->uid.size, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->uid.size, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->uid.size, bp);
 	if (argp->uid.size == 0)
@@ -361,8 +361,8 @@ __rep_fileinfo_unmarshal(env, version, argpp, bp, max, nextp)
 		goto too_few;
 	bp += argp->uid.size;
 	if (copy_only) {
-		memcpy(&argp->info.size, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->info.size, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->info.size, bp);
 	if (argp->info.size == 0)
@@ -374,8 +374,8 @@ __rep_fileinfo_unmarshal(env, version, argpp, bp, max, nextp)
 		goto too_few;
 	bp += argp->info.size;
 	if (copy_only) {
-		memcpy(&argp->dir.size, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->dir.size, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->dir.size, bp);
 	if (argp->dir.size == 0)
@@ -399,13 +399,13 @@ too_few:
 }
 
 /*
- * PUBLIC: int __rep_fileinfo_v6_marshal __P((ENV *, u_int32_t,
+ * PUBLIC: int __rep_fileinfo_v6_marshal __P((ENV *, uint32_t,
  * PUBLIC:	 __rep_fileinfo_v6_args *, u_int8_t *, size_t, size_t *));
  */
 int
 __rep_fileinfo_v6_marshal(env, version, argp, bp, max, lenp)
 	ENV *env;
-	u_int32_t version;
+	uint32_t version;
 	__rep_fileinfo_v6_args *argp;
 	u_int8_t *bp;
 	size_t *lenp, max;
@@ -423,43 +423,43 @@ __rep_fileinfo_v6_marshal(env, version, argp, bp, max, lenp)
 	if (version < DB_REPVERSION_47)
 		copy_only = 1;
 	if (copy_only) {
-		memcpy(bp, &argp->pgsize, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->pgsize, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->pgsize);
 	if (copy_only) {
-		memcpy(bp, &argp->pgno, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->pgno, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->pgno);
 	if (copy_only) {
-		memcpy(bp, &argp->max_pgno, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->max_pgno, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->max_pgno);
 	if (copy_only) {
-		memcpy(bp, &argp->filenum, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->filenum, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->filenum);
 	if (copy_only) {
-		memcpy(bp, &argp->finfo_flags, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->finfo_flags, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->finfo_flags);
 	if (copy_only) {
-		memcpy(bp, &argp->type, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->type, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->type);
 	if (copy_only) {
-		memcpy(bp, &argp->db_flags, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->db_flags, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->db_flags);
 	if (copy_only) {
-		memcpy(bp, &argp->uid.size, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->uid.size, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->uid.size);
 	if (argp->uid.size > 0) {
@@ -467,8 +467,8 @@ __rep_fileinfo_v6_marshal(env, version, argp, bp, max, lenp)
 		bp += argp->uid.size;
 	}
 	if (copy_only) {
-		memcpy(bp, &argp->info.size, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->info.size, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->info.size);
 	if (argp->info.size > 0) {
@@ -481,13 +481,13 @@ __rep_fileinfo_v6_marshal(env, version, argp, bp, max, lenp)
 }
 
 /*
- * PUBLIC: int __rep_fileinfo_v6_unmarshal __P((ENV *, u_int32_t,
+ * PUBLIC: int __rep_fileinfo_v6_unmarshal __P((ENV *, uint32_t,
  * PUBLIC:	 __rep_fileinfo_v6_args **, u_int8_t *, size_t, u_int8_t **));
  */
 int
 __rep_fileinfo_v6_unmarshal(env, version, argpp, bp, max, nextp)
 	ENV *env;
-	u_int32_t version;
+	uint32_t version;
 	__rep_fileinfo_v6_args **argpp;
 	u_int8_t *bp;
 	size_t max;
@@ -508,43 +508,43 @@ __rep_fileinfo_v6_unmarshal(env, version, argpp, bp, max, nextp)
 	if (version < DB_REPVERSION_47)
 		copy_only = 1;
 	if (copy_only) {
-		memcpy(&argp->pgsize, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->pgsize, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->pgsize, bp);
 	if (copy_only) {
-		memcpy(&argp->pgno, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->pgno, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->pgno, bp);
 	if (copy_only) {
-		memcpy(&argp->max_pgno, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->max_pgno, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->max_pgno, bp);
 	if (copy_only) {
-		memcpy(&argp->filenum, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->filenum, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->filenum, bp);
 	if (copy_only) {
-		memcpy(&argp->finfo_flags, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->finfo_flags, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->finfo_flags, bp);
 	if (copy_only) {
-		memcpy(&argp->type, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->type, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->type, bp);
 	if (copy_only) {
-		memcpy(&argp->db_flags, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->db_flags, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->db_flags, bp);
 	if (copy_only) {
-		memcpy(&argp->uid.size, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->uid.size, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->uid.size, bp);
 	if (argp->uid.size == 0)
@@ -556,8 +556,8 @@ __rep_fileinfo_v6_unmarshal(env, version, argpp, bp, max, nextp)
 		goto too_few;
 	bp += argp->uid.size;
 	if (copy_only) {
-		memcpy(&argp->info.size, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->info.size, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->info.size, bp);
 	if (argp->info.size == 0)
@@ -732,13 +732,13 @@ too_few:
 }
 
 /*
- * PUBLIC: int __rep_update_marshal __P((ENV *, u_int32_t,
+ * PUBLIC: int __rep_update_marshal __P((ENV *, uint32_t,
  * PUBLIC:	 __rep_update_args *, u_int8_t *, size_t, size_t *));
  */
 int
 __rep_update_marshal(env, version, argp, bp, max, lenp)
 	ENV *env;
-	u_int32_t version;
+	uint32_t version;
 	__rep_update_args *argp;
 	u_int8_t *bp;
 	size_t *lenp, max;
@@ -754,22 +754,22 @@ __rep_update_marshal(env, version, argp, bp, max, lenp)
 	if (version < DB_REPVERSION_47)
 		copy_only = 1;
 	if (copy_only) {
-		memcpy(bp, &argp->first_lsn.file, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
-		memcpy(bp, &argp->first_lsn.offset, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->first_lsn.file, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
+		memcpy(bp, &argp->first_lsn.offset, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else {
 		DB_HTONL_COPYOUT(env, bp, argp->first_lsn.file);
 		DB_HTONL_COPYOUT(env, bp, argp->first_lsn.offset);
 	}
 	if (copy_only) {
-		memcpy(bp, &argp->first_vers, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->first_vers, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->first_vers);
 	if (copy_only) {
-		memcpy(bp, &argp->num_files, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(bp, &argp->num_files, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_HTONL_COPYOUT(env, bp, argp->num_files);
 
@@ -778,13 +778,13 @@ __rep_update_marshal(env, version, argp, bp, max, lenp)
 }
 
 /*
- * PUBLIC: int __rep_update_unmarshal __P((ENV *, u_int32_t,
+ * PUBLIC: int __rep_update_unmarshal __P((ENV *, uint32_t,
  * PUBLIC:	 __rep_update_args **, u_int8_t *, size_t, u_int8_t **));
  */
 int
 __rep_update_unmarshal(env, version, argpp, bp, max, nextp)
 	ENV *env;
-	u_int32_t version;
+	uint32_t version;
 	__rep_update_args **argpp;
 	u_int8_t *bp;
 	size_t max;
@@ -803,22 +803,22 @@ __rep_update_unmarshal(env, version, argpp, bp, max, nextp)
 	if (version < DB_REPVERSION_47)
 		copy_only = 1;
 	if (copy_only) {
-		memcpy(&argp->first_lsn.file, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
-		memcpy(&argp->first_lsn.offset, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->first_lsn.file, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
+		memcpy(&argp->first_lsn.offset, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else {
 		DB_NTOHL_COPYIN(env, argp->first_lsn.file, bp);
 		DB_NTOHL_COPYIN(env, argp->first_lsn.offset, bp);
 	}
 	if (copy_only) {
-		memcpy(&argp->first_vers, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->first_vers, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->first_vers, bp);
 	if (copy_only) {
-		memcpy(&argp->num_files, bp, sizeof(u_int32_t));
-		bp += sizeof(u_int32_t);
+		memcpy(&argp->num_files, bp, sizeof(uint32_t));
+		bp += sizeof(uint32_t);
 	} else
 		DB_NTOHL_COPYIN(env, argp->num_files, bp);
 

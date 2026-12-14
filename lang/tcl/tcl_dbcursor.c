@@ -227,7 +227,7 @@ tcl_DbcPut(interp, objc, objv, dbc)
 	Tcl_Obj **elemv, *res;
 	void *dtmp, *ktmp;
 	db_recno_t recno;
-	u_int32_t flag;
+	uint32_t flag;
 	int elemc, freekey, freedata, i, optindex, result, ret;
 
 	COMPQUIET(dtmp, NULL);
@@ -553,7 +553,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
 	Tcl_Obj **elemv, *myobj, *retlist;
 	void *dtmp, *ktmp;
 	db_recno_t precno, recno;
-	u_int32_t flag, heapflag, op;
+	uint32_t flag, heapflag, op;
 	int elemc, freekey, freedata, i, optindex, result, ret;
 #ifdef CONFIG_TEST
 	int data_buf_size, key_buf_size;
@@ -868,7 +868,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
 		if (data_buf_size != 0) {
 			(void)__os_malloc(
 			    NULL, (size_t)data_buf_size, &data.data);
-			data.ulen = (u_int32_t)data_buf_size;
+			data.ulen = (uint32_t)data_buf_size;
 			data.flags |= DB_DBT_USERMEM;
 		} else
 #endif
@@ -904,7 +904,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
 		if (key_buf_size != 0) {
 			(void)__os_malloc(
 			    NULL, (size_t)key_buf_size, &key.data);
-			key.ulen = (u_int32_t)key_buf_size;
+			key.ulen = (uint32_t)key_buf_size;
 			key.flags |= DB_DBT_USERMEM;
 		} else
 #endif
@@ -913,7 +913,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
 		if (data_buf_size != 0) {
 			(void)__os_malloc(
 			    NULL, (size_t)data_buf_size, &data.data);
-			data.ulen = (u_int32_t)data_buf_size;
+			data.ulen = (uint32_t)data_buf_size;
 			data.flags |= DB_DBT_USERMEM;
 		} else
 #endif
@@ -1176,7 +1176,7 @@ tcl_DbcDup(interp, objc, objv, dbc)
 	DBC *newdbc;
 	DBTCL_INFO *dbcip, *newdbcip, *dbip;
 	Tcl_Obj *res;
-	u_int32_t flag;
+	uint32_t flag;
 	int i, optindex, result, ret;
 	char newname[MSG_SIZE];
 
@@ -1289,7 +1289,7 @@ tcl_DbcDel(interp, objc, objv, dbc)
 	enum dbcdelopts {
 		DBCDEL_CONSUME
 	};
-	u_int32_t flag;
+	uint32_t flag;
 	int i, optindex, result, ret;
 
 	result = TCL_OK;

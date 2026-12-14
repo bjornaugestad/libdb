@@ -88,8 +88,8 @@ commit_batch(env, db, post, n)
 			return (ret);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-		data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+		data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 		if ((ret = db->put(db, txn, &key, &data, 0)) != 0)
 			return (ret);
 		if ((ret = txn->commit(txn, DB_TXN_SYNC)) != 0)
@@ -176,7 +176,7 @@ main(argc, argv)
 		mkrec(0, i, kbuf, vbuf);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 		if (db->get(db, NULL, &key, &data, 0) != 0)
 			missing_pre++;
 	}
@@ -184,7 +184,7 @@ main(argc, argv)
 		mkrec(1, i, kbuf, vbuf);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 		if (db->get(db, NULL, &key, &data, 0) != 0)
 			missing_post++;
 	}

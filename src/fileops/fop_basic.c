@@ -52,7 +52,7 @@
  * else you wish to store in a file system object.
  *
  * PUBLIC: int __fop_create __P((ENV *, DB_TXN *,
- * PUBLIC:     DB_FH **, const char *, const char **, APPNAME, int, u_int32_t));
+ * PUBLIC:     DB_FH **, const char *, const char **, APPNAME, int, uint32_t));
  */
 int
 __fop_create(env, txn, fhpp, name, dirp, appname, mode, flags)
@@ -62,7 +62,7 @@ __fop_create(env, txn, fhpp, name, dirp, appname, mode, flags)
 	const char *name, **dirp;
 	APPNAME appname;
 	int mode;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBT data, dirdata;
 	DB_FH *fhp;
@@ -91,7 +91,7 @@ __fop_create(env, txn, fhpp, name, dirp, appname, mode, flags)
 			memset(&dirdata, 0, sizeof(dirdata));
 		if ((ret = __fop_create_log(env, txn, &lsn,
 		    flags | DB_FLUSH,
-		    &data, &dirdata, (u_int32_t)appname, (u_int32_t)mode)) != 0)
+		    &data, &dirdata, (uint32_t)appname, (uint32_t)mode)) != 0)
 			goto err;
 	}
 
@@ -116,7 +116,7 @@ DB_TEST_RECOVERY_LABEL
  *	Remove a file system object.
  *
  * PUBLIC: int __fop_remove __P((ENV *, DB_TXN *,
- * PUBLIC:     u_int8_t *, const char *, const char **, APPNAME, u_int32_t));
+ * PUBLIC:     u_int8_t *, const char *, const char **, APPNAME, uint32_t));
  */
 int
 __fop_remove(env, txn, fileid, name, dirp, appname, flags)
@@ -125,7 +125,7 @@ __fop_remove(env, txn, fileid, name, dirp, appname, flags)
 	u_int8_t *fileid;
 	const char *name, **dirp;
 	APPNAME appname;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBT fdbt, ndbt;
 	DB_LSN lsn;
@@ -152,7 +152,7 @@ __fop_remove(env, txn, fileid, name, dirp, appname, flags)
 			fdbt.size = fileid == NULL ? 0 : DB_FILE_ID_LEN;
 			DB_INIT_DBT(ndbt, name, strlen(name) + 1);
 			if ((ret = __fop_remove_log(env, txn, &lsn,
-			    flags, &ndbt, &fdbt, (u_int32_t)appname)) != 0)
+			    flags, &ndbt, &fdbt, (uint32_t)appname)) != 0)
 				goto err;
 		}
 		ret = __txn_remevent(env, txn, real_name, fileid, 0);
@@ -177,8 +177,8 @@ err:	if (real_name != NULL)
  * log the before image of the data in the log record).
  *
  * PUBLIC: int __fop_write __P((ENV *, DB_TXN *,
- * PUBLIC:     const char *, const char *, APPNAME, DB_FH *, u_int32_t,
- * PUBLIC:     db_pgno_t, u_int32_t, void *, u_int32_t, u_int32_t, u_int32_t));
+ * PUBLIC:     const char *, const char *, APPNAME, DB_FH *, uint32_t,
+ * PUBLIC:     db_pgno_t, uint32_t, void *, uint32_t, uint32_t, uint32_t));
  */
 int
 __fop_write(env, txn,
@@ -188,11 +188,11 @@ __fop_write(env, txn,
 	const char *name, *dirname;
 	APPNAME appname;
 	DB_FH *fhp;
-	u_int32_t pgsize;
+	uint32_t pgsize;
 	db_pgno_t pageno;
-	u_int32_t off;
+	uint32_t off;
 	void *buf;
-	u_int32_t size, istmp, flags;
+	uint32_t size, istmp, flags;
 {
 	DBT data, namedbt, dirdbt;
 	DB_LSN lsn;
@@ -219,7 +219,7 @@ __fop_write(env, txn,
 		else
 			memset(&dirdbt, 0, sizeof(dirdbt));
 		if ((ret = __fop_write_log(env, txn,
-		    &lsn, flags, &namedbt, &dirdbt, (u_int32_t)appname,
+		    &lsn, flags, &namedbt, &dirdbt, (uint32_t)appname,
 		    pgsize, pageno, off, &data, istmp)) != 0)
 			goto err;
 	}
@@ -257,7 +257,7 @@ err:	if (local_open &&
  *	Change a file's name.
  *
  * PUBLIC: int __fop_rename __P((ENV *, DB_TXN *, const char *, const char *,
- * PUBLIC:      const char **, u_int8_t *, APPNAME, int, u_int32_t));
+ * PUBLIC:      const char **, u_int8_t *, APPNAME, int, uint32_t));
  */
 int
 __fop_rename(env, txn, oldname, newname, dirp, fid, appname, with_undo, flags)
@@ -269,7 +269,7 @@ __fop_rename(env, txn, oldname, newname, dirp, fid, appname, with_undo, flags)
 	u_int8_t *fid;
 	APPNAME appname;
 	int with_undo;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBT fiddbt, dir, new, old;
 	DB_LSN lsn;
@@ -299,11 +299,11 @@ __fop_rename(env, txn, oldname, newname, dirp, fid, appname, with_undo, flags)
 		if (with_undo)
 			ret = __fop_rename_log(env,
 			    txn, &lsn, flags | DB_FLUSH,
-			    &old, &new, &dir, &fiddbt, (u_int32_t)appname);
+			    &old, &new, &dir, &fiddbt, (uint32_t)appname);
 		else
 			ret = __fop_rename_noundo_log(env,
 			    txn, &lsn, flags | DB_FLUSH,
-			    &old, &new, &dir, &fiddbt, (u_int32_t)appname);
+			    &old, &new, &dir, &fiddbt, (uint32_t)appname);
 		if (ret != 0)
 			goto err;
 	}

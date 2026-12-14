@@ -73,7 +73,7 @@ int __heap_mswap( ENV *env; PAGE *pg)
 	SWAP32(p);		/* gbytes */
 	SWAP32(p);		/* bytes */
 	SWAP32(p);		/* region_size */
-	p += 92 * sizeof(u_int32_t); /* unused */
+	p += 92 * sizeof(uint32_t); /* unused */
 	SWAP32(p);		/* crypto_magic */
 
 	return (0);

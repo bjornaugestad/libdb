@@ -33,7 +33,7 @@ __db_zero_fill(env, fhp)
 #ifdef HAVE_FILESYSTEM_NOTZERO
 	off_t stat_offset, write_offset;
 	size_t blen, nw;
-	u_int32_t bytes, mbytes;
+	uint32_t bytes, mbytes;
 	int group_sync, ret;
 	u_int8_t *bp;
 
@@ -80,8 +80,8 @@ __db_zero_fill(env, fhp)
 		goto err;
 
 	/* Seek back to where we started. */
-	mbytes = (u_int32_t)(write_offset / MEGABYTE);
-	bytes = (u_int32_t)(write_offset % MEGABYTE);
+	mbytes = (uint32_t)(write_offset / MEGABYTE);
+	bytes = (uint32_t)(write_offset % MEGABYTE);
 	ret = __os_seek(env, fhp, mbytes, MEGABYTE, bytes);
 
 err:	 __os_free(env, bp);
@@ -98,14 +98,14 @@ err:	 __os_free(env, bp);
  *	Zero to the end of the file.
  *
  * PUBLIC: int __db_zero_extend __P((ENV *,
- * PUBLIC:     DB_FH *, db_pgno_t, db_pgno_t, u_int32_t));
+ * PUBLIC:     DB_FH *, db_pgno_t, db_pgno_t, uint32_t));
  */
 int
 __db_zero_extend(env, fhp, pgno, last_pgno, pgsize)
 	ENV *env;
 	DB_FH *fhp;
 	db_pgno_t pgno, last_pgno;
-	u_int32_t pgsize;
+	uint32_t pgsize;
 {
 	int ret;
 	size_t nwrote;

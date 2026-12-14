@@ -41,7 +41,7 @@ __bam_split_recover(env, dbtp, lsnp, op, info)
 	DB_MPOOLFILE *mpf;
 	PAGE *_lp, *lp, *np, *pp, *_rp, *rp, *sp;
 	db_pgno_t pgno, parent_pgno;
-	u_int32_t opflags, size;
+	uint32_t opflags, size;
 	int cmp, l_update, p_update, r_update, ret, rootsplit, t_ret;
 
 	ip = ((DB_TXNHEAD *)info)->thread_info;
@@ -374,7 +374,7 @@ __bam_split_48_recover(env, dbtp, lsnp, op, info)
 	DB_MPOOLFILE *mpf;
 	PAGE *_lp, *lp, *np, *pp, *_rp, *rp, *sp;
 	db_pgno_t pgno, parent_pgno;
-	u_int32_t ptype, size;
+	uint32_t ptype, size;
 	int cmp, l_update, p_update, r_update, ret, rootsplit, t_ret;
 
 	ip = ((DB_TXNHEAD *)info)->thread_info;
@@ -704,7 +704,7 @@ __bam_split_42_recover(env, dbtp, lsnp, op, info)
 	DB_MPOOLFILE *mpf;
 	PAGE *_lp, *lp, *np, *pp, *_rp, *rp, *sp;
 	db_pgno_t pgno, root_pgno;
-	u_int32_t ptype;
+	uint32_t ptype;
 	int cmp, l_update, p_update, r_update, rc, ret, rootsplit, t_ret;
 
 	ip = ((DB_TXNHEAD *)info)->thread_info;
@@ -1272,7 +1272,7 @@ __bam_cdel_recover(env, dbtp, lsnp, op, info)
 	DBC *dbc;
 	DB_MPOOLFILE *mpf;
 	PAGE *pagep;
-	u_int32_t indx;
+	uint32_t indx;
 	int cmp_n, cmp_p, ret;
 
 	ip = ((DB_TXNHEAD *)info)->thread_info;
@@ -1348,7 +1348,7 @@ __bam_repl_recover(env, dbtp, lsnp, op, info)
 	DB_MPOOLFILE *mpf;
 	PAGE *pagep;
 	int cmp_n, cmp_p, ret;
-	u_int32_t len;
+	uint32_t len;
 	u_int8_t *dp, *p;
 
 	ip = ((DB_TXNHEAD *)info)->thread_info;
@@ -1745,7 +1745,7 @@ __bam_merge_44_recover(env, dbtp, lsnp, op, info)
 	DB_MPOOLFILE *mpf;
 	PAGE *pagep;
 	db_indx_t indx, *ninp, *pinp;
-	u_int32_t size;
+	uint32_t size;
 	u_int8_t *bp;
 	int cmp_n, cmp_p, i, ret;
 

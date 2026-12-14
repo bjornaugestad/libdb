@@ -18,10 +18,10 @@
 #include "dbinc/txn.h"
 
 static int __fop_set_pgsize (DB *, DB_FH *, const char *);
-static int __fop_inmem_create (DB *, const char *, DB_TXN *, u_int32_t);
+static int __fop_inmem_create (DB *, const char *, DB_TXN *, uint32_t);
 static int __fop_inmem_dummy (DB *, DB_TXN *, const char *, u_int8_t *);
-static int __fop_inmem_read_meta __P((DB *, DB_TXN *, const char *, u_int32_t,
-	    u_int32_t));
+static int __fop_inmem_read_meta __P((DB *, DB_TXN *, const char *, uint32_t,
+	    uint32_t));
 static int __fop_inmem_swap __P((DB *, DB *, DB_TXN *,
 	       const char *, const char *, const char *, DB_LOCKER *));
 static int __fop_ondisk_dummy (DB *, DB_TXN *, const char *, u_int8_t *);
@@ -43,7 +43,7 @@ static int __fop_ondisk_swap __P((DB *, DB *, DB_TXN *,
 #else
 #define	GET_ENVLOCK(ENV, ID, L) do {					\
 	DBT __dbt;							\
-	u_int32_t __lockval;						\
+	uint32_t __lockval;						\
 									\
 	if (LOCKING_ON((ENV))) {					\
 		__lockval = 1;						\
@@ -91,7 +91,7 @@ static int __fop_ondisk_swap __P((DB *, DB *, DB_TXN *,
  * handle lock.
  *
  * PUBLIC: int __fop_lock_handle __P((ENV *,
- * PUBLIC:     DB *, DB_LOCKER *, db_lockmode_t, DB_LOCK *, u_int32_t));
+ * PUBLIC:     DB *, DB_LOCKER *, db_lockmode_t, DB_LOCK *, uint32_t));
  *
  */
 int
@@ -101,7 +101,7 @@ __fop_lock_handle(env, dbp, locker, mode, elockp, flags)
 	DB_LOCKER *locker;
 	db_lockmode_t mode;
 	DB_LOCK *elockp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBT fileobj;
 	DB_LOCKREQ reqs[2], *ereq;
@@ -198,7 +198,7 @@ __fop_lock_handle(env, dbp, locker, mode, elockp, flags)
  * databases if the files already exist and are not Berkeley DB files.
  *
  * PUBLIC: int __fop_file_setup __P((DB *, DB_THREAD_INFO *ip,
- * PUBLIC:     DB_TXN *, const char *, int, u_int32_t, u_int32_t *));
+ * PUBLIC:     DB_TXN *, const char *, int, uint32_t, uint32_t *));
  */
 int
 __fop_file_setup(dbp, ip, txn, name, mode, flags, retidp)
@@ -207,7 +207,7 @@ __fop_file_setup(dbp, ip, txn, name, mode, flags, retidp)
 	DB_TXN *txn;
 	const char *name;
 	int mode;
-	u_int32_t flags, *retidp;
+	uint32_t flags, *retidp;
 {
 	DBTYPE save_type;
 	DB_FH *fhp;
@@ -217,7 +217,7 @@ __fop_file_setup(dbp, ip, txn, name, mode, flags, retidp)
 	ENV *env;
 	size_t len;
 	APPNAME aflags;
-	u_int32_t dflags, oflags;
+	uint32_t dflags, oflags;
 	u_int8_t mbuf[DBMETASIZE];
 	int created_locker, create_ok, ret, retries, t_ret, tmp_created;
 	int truncating, was_inval;
@@ -751,7 +751,7 @@ __fop_set_pgsize(dbp, fhp, name)
 	const char *name;
 {
 	ENV *env;
-	u_int32_t iopsize;
+	uint32_t iopsize;
 	int ret;
 
 	env = dbp->env;
@@ -799,7 +799,7 @@ __fop_set_pgsize(dbp, fhp, name)
  * locks.
  *
  * PUBLIC: int __fop_subdb_setup __P((DB *, DB_THREAD_INFO *, DB_TXN *,
- * PUBLIC:     const char *, const char *, int, u_int32_t));
+ * PUBLIC:     const char *, const char *, int, uint32_t));
  */
 int
 __fop_subdb_setup(dbp, ip, txn, mname, name, mode, flags)
@@ -808,12 +808,12 @@ __fop_subdb_setup(dbp, ip, txn, mname, name, mode, flags)
 	DB_TXN *txn;
 	const char *mname, *name;
 	int mode;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *mdbp;
 	ENV *env;
 	db_lockmode_t lkmode;
-	u_int32_t mflags;
+	uint32_t mflags;
 	int ret, t_ret;
 
 	mdbp = NULL;
@@ -972,14 +972,14 @@ DB_TEST_RECOVERY_LABEL
  *	Open handle appropriately and lock for removal of a database file.
  *
  * PUBLIC: int __fop_remove_setup __P((DB *,
- * PUBLIC:      DB_TXN *, const char *, u_int32_t));
+ * PUBLIC:      DB_TXN *, const char *, uint32_t));
  */
 int
 __fop_remove_setup(dbp, txn, name, flags)
 	DB *dbp;
 	DB_TXN *txn;
 	const char *name;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_FH *fhp;
 	DB_LOCK elock;
@@ -1333,14 +1333,14 @@ __fop_inmem_create(dbp, name, txn, flags)
 	DB *dbp;
 	const char *name;
 	DB_TXN *txn;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBT fid_dbt, name_dbt;
 	DB_LSN lsn;
 	ENV *env;
 	int ret;
 	int32_t lfid;
-	u_int32_t dflags, *p32;
+	uint32_t dflags, *p32;
 
 	env = dbp->env;
 	dflags = F_ISSET(dbp, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0;
@@ -1364,14 +1364,14 @@ __fop_inmem_create(dbp, name, txn, flags)
 	 */
 	if (name == NULL) {
 		if (LOCKING_ON(env) && (ret =
-		    __lock_id(env, (u_int32_t *)dbp->fileid, NULL)) != 0)
+		    __lock_id(env, (uint32_t *)dbp->fileid, NULL)) != 0)
 			goto err;
 	}  else {
-		p32 = (u_int32_t *)(&dbp->fileid[0]);
+		p32 = (uint32_t *)(&dbp->fileid[0]);
 		__os_unique_id(env, p32);
 		p32++;
 		(void)strncpy(
-		    (char *)p32, name, DB_FILE_ID_LEN - sizeof(u_int32_t));
+		    (char *)p32, name, DB_FILE_ID_LEN - sizeof(uint32_t));
 		dbp->preserve_fid = 1;
 
 		if (DBENV_LOGGING(env) &&
@@ -1417,8 +1417,8 @@ __fop_inmem_read_meta(dbp, txn, name, flags, chkflags)
 	DB *dbp;
 	DB_TXN *txn;
 	const char *name;
-	u_int32_t flags;
-	u_int32_t chkflags;
+	uint32_t flags;
+	uint32_t chkflags;
 {
 	DBMETA *metap;
 	DB_THREAD_INFO *ip;
@@ -1458,7 +1458,7 @@ __fop_ondisk_dummy(dbp, txn, name, mbuf)
 	ENV *env;
 	int ret;
 	char *realname;
-	u_int32_t dflags;
+	uint32_t dflags;
 
 	realname = NULL;
 	env = dbp->env;
@@ -1547,7 +1547,7 @@ __fop_ondisk_swap(dbp, tmpdbp, txn, old, new, back, locker)
 	DB_TXN *parent;
 	ENV *env;
 	u_int8_t mbuf[DBMETASIZE];
-	u_int32_t child_txnid, dflags;
+	uint32_t child_txnid, dflags;
 	int ret, t_ret;
 	char *realold, *realnew;
 
@@ -1696,7 +1696,7 @@ retry:	GET_ENVLOCK(env, locker, &elock);
 	DB_INIT_DBT(namedbt, old, strlen(old) + 1);
 	if ((t_ret = __fop_file_remove_log(env,
 	    parent, &lsn, dflags, &fiddbt, &tmpdbt, &namedbt,
-	    (u_int32_t)DB_APP_DATA, child_txnid)) != 0 && ret == 0)
+	    (uint32_t)DB_APP_DATA, child_txnid)) != 0 && ret == 0)
 		ret = t_ret;
 
 	/* This is a delayed delete of the dummy file. */

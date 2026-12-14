@@ -186,7 +186,7 @@ my_isalive(dbenv, pid, tid, flags)
 	DB_ENV *dbenv;
 	pid_t pid;
 	db_threadid_t tid;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(dbenv, NULL);
 	COMPQUIET(pid, 0);
@@ -258,7 +258,7 @@ my_app_dispatch(dbenv, log_rec, lsnp, op)
 static void
 my_event_notify(dbenv, event, info)
 	DB_ENV *dbenv;
-	u_int32_t event;
+	uint32_t event;
 	void *info;
 {
 	COMPQUIET(dbenv, NULL);
@@ -317,7 +317,7 @@ env_getters_pre_open(dbenv)
 	void *(*rea) (void *, size_t);
 	void (*fre) (void *);
 	void (*fb) (DB_ENV *, int, int);
-	int (*ia) (DB_ENV *, pid_t, db_threadid_t, u_int32_t);
+	int (*ia) (DB_ENV *, pid_t, db_threadid_t, uint32_t);
 	void (*tid) (DB_ENV *, pid_t *, db_threadid_t *);
 	char *(*tids) (DB_ENV *, pid_t, db_threadid_t, char *);
 	int (*appd) (DB_ENV *, DBT *, DB_LSN *, db_recops);
@@ -325,7 +325,7 @@ env_getters_pre_open(dbenv)
 	void (*mc) (const DB_ENV *, const char *);
 	FILE *fp;
 	const char *cp;
-	u_int32_t a, b;
+	uint32_t a, b;
 	size_t sz;
 	int i;
 	long l;
@@ -662,7 +662,7 @@ env_getters_post_open(dbenv)
 	DB_ENV *dbenv;
 {
 	const char *cp;
-	u_int32_t a, b;
+	uint32_t a, b;
 	int i;
 	size_t sz;
 
@@ -721,7 +721,7 @@ env_getters_post_open(dbenv)
 	 */
 	{
 		DB_TXN *txn;
-		u_int32_t lockid;
+		uint32_t lockid;
 
 		if (dbenv->txn_begin(dbenv, NULL, &txn, 0) == 0) {
 			lockid = txn->id(txn);
@@ -792,7 +792,7 @@ db_getters(dbenv)
 	int (*dc) (DB *, const DBT *, const DBT *);
 	FILE *fp;
 	const char *cp;
-	u_int32_t a;
+	uint32_t a;
 	int ret;
 	DBTYPE type;
 
@@ -885,7 +885,7 @@ db_getters(dbenv)
 	mpf = dbp->get_mpf(dbp);
 	CHK_TRUE(mpf != NULL, "get_mpf post-open");
 	if (mpf != NULL) {
-		u_int32_t clen, lsnoff;
+		uint32_t clen, lsnoff;
 		DB_CACHE_PRIORITY mprio;
 		void *cookie;
 		db_pgno_t last;
@@ -1008,7 +1008,7 @@ db_getters_standalone()
 	void *(*mal) (size_t);
 	void *(*rea) (void *, size_t);
 	void (*fre) (void *);
-	u_int32_t g, b;
+	uint32_t g, b;
 	int nc, i;
 	char kbuf[32];
 
@@ -1044,15 +1044,15 @@ db_getters_standalone()
 	memset(&data, 0, sizeof(data));
 	for (i = 0; i < 20; i++) {
 		(void)snprintf(kbuf, sizeof(kbuf), "s%06d", i);
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf);
-		data.data = kbuf; data.size = (u_int32_t)strlen(kbuf);
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf);
+		data.data = kbuf; data.size = (uint32_t)strlen(kbuf);
 		CHK_OK(dbp->put(dbp, NULL, &key, &data, 0));
 	}
 	/* DB_DBT_MALLOC makes the library call the installed allocator. */
 	memset(&data, 0, sizeof(data));
 	data.flags = DB_DBT_MALLOC;
 	(void)snprintf(kbuf, sizeof(kbuf), "s%06d", 0);
-	key.data = kbuf; key.size = (u_int32_t)strlen(kbuf);
+	key.data = kbuf; key.size = (uint32_t)strlen(kbuf);
 	CHK_OK(dbp->get(dbp, NULL, &key, &data, 0));
 	CHK_TRUE(alloc_calls > 0, "user allocator was called");
 	if (data.data != NULL)
@@ -1068,7 +1068,7 @@ db_getters_standalone()
 	CHK_OK(dbp->open(dbp, NULL, "COVAPI_TESTDIR/cov_standalone.db", NULL,
 	    DB_BTREE, 0, 0600));
 	{
-		u_int32_t count = 0;
+		uint32_t count = 0;
 		CHK_OK(dbp->truncate(dbp, NULL, &count, 0));
 		CHK_TRUE(count > 0, "standalone truncate count");
 	}
@@ -1091,7 +1091,7 @@ txn_getters(dbenv)
 	DB_TXN_TOKEN token;
 	DBT key, data;
 	const char *name;
-	u_int32_t a;
+	uint32_t a;
 
 	CHK_OK(dbenv->txn_begin(dbenv, NULL, &txn, 0));
 	/* __txn_set_name + get_name. */
@@ -1219,7 +1219,7 @@ no_txn_env()
 	/* Likewise the log and lock subsystems are absent. */
 	{
 		DB_LSN lsn;
-		u_int32_t id;
+		uint32_t id;
 		CHK_FAILS(dbenv->log_flush(dbenv, NULL));
 		CHK_FAILS(dbenv->lock_id(dbenv, &id));
 		COMPQUIET(lsn.file, 0);
@@ -1243,7 +1243,7 @@ cds_group()
 	DB_TXN *cds;
 	DBT key, data;
 	const char *name;
-	u_int32_t a;
+	uint32_t a;
 	int ret;
 
 	if ((ret = db_env_create(&dbenv, 0)) != 0) {

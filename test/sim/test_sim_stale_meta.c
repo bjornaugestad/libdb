@@ -107,8 +107,8 @@ build(seed, out_reopen_ok)
 		mkrec(i, kbuf, vbuf);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-		data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+		data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 		(void)db->put(db, NULL, &key, &data, 0);
 		/* Periodic sync rewrites the meta page (last-pgno moves as the
 		 * file grows), snapshotting its prior version each time. */
@@ -185,7 +185,7 @@ main(argc, argv)
 		mkrec(i, kbuf, vbuf);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 		ret = db->get(db, NULL, &key, &data, 0);
 		if (ret == 0) {
 			if (data.size == strlen(vbuf) + 1 &&

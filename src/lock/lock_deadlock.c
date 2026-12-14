@@ -16,7 +16,7 @@
 #define	ISSET_MAP(M, N)	((M)[(N) / 32] & (1 << ((N) % 32)))
 
 #define	CLEAR_MAP(M, N) {						\
-	u_int32_t __i;							\
+	uint32_t __i;							\
 	for (__i = 0; __i < (N); __i++)					\
 		(M)[__i] = 0;						\
 }
@@ -25,7 +25,7 @@
 #define	CLR_MAP(M, B)	((M)[(B) / 32] &= ~((u_int)1 << ((B) % 32)))
 
 #define	OR_MAP(D, S, N)	{						\
-	u_int32_t __i;							\
+	uint32_t __i;							\
 	for (__i = 0; __i < (N); __i++)					\
 		D[__i] |= S[__i];					\
 }
@@ -35,40 +35,40 @@ typedef struct {
 	int		valid;
 	int		self_wait;
 	int		in_abort;
-	u_int32_t	count;
-	u_int32_t	id;
+	uint32_t	count;
+	uint32_t	id;
 	roff_t		last_lock;
 	roff_t		last_obj;
-	u_int32_t	last_ndx;
-	u_int32_t	last_locker_id;
+	uint32_t	last_ndx;
+	uint32_t	last_locker_id;
 	db_pgno_t	pgno;
-	u_int32_t	priority;
+	uint32_t	priority;
 } locker_info;
 
 static int __dd_abort (ENV *, locker_info *, int *);
-static int __dd_build __P((ENV *, u_int32_t, u_int32_t **,
-	    u_int32_t *, u_int32_t *, locker_info **, int*, int*));
+static int __dd_build __P((ENV *, uint32_t, uint32_t **,
+	    uint32_t *, uint32_t *, locker_info **, int*, int*));
 static int __dd_find __P((ENV *,
-	    u_int32_t *, locker_info *, u_int32_t, u_int32_t, u_int32_t ***));
-static int __dd_isolder (u_int32_t, u_int32_t, u_int32_t, u_int32_t);
-static int __dd_verify __P((locker_info *, u_int32_t *, u_int32_t *,
-	    u_int32_t *, u_int32_t, u_int32_t, u_int32_t));
+	    uint32_t *, locker_info *, uint32_t, uint32_t, uint32_t ***));
+static int __dd_isolder (uint32_t, uint32_t, uint32_t, uint32_t);
+static int __dd_verify __P((locker_info *, uint32_t *, uint32_t *,
+	    uint32_t *, uint32_t, uint32_t, uint32_t));
 
 #ifdef DIAGNOSTIC
 static void __dd_debug
-	    (ENV *, locker_info *, u_int32_t *, u_int32_t, u_int32_t);
+	    (ENV *, locker_info *, uint32_t *, uint32_t, uint32_t);
 #endif
 
 /*
  * __lock_detect_pp --
  *	ENV->lock_detect pre/post processing.
  *
- * PUBLIC: int __lock_detect_pp (DB_ENV *, u_int32_t, u_int32_t, int *);
+ * PUBLIC: int __lock_detect_pp (DB_ENV *, uint32_t, uint32_t, int *);
  */
 int
 __lock_detect_pp(dbenv, flags, atype, rejectp)
 	DB_ENV *dbenv;
-	u_int32_t flags, atype;
+	uint32_t flags, atype;
 	int *rejectp;
 {
 	DB_THREAD_INFO *ip;
@@ -110,21 +110,21 @@ __lock_detect_pp(dbenv, flags, atype, rejectp)
  * __lock_detect --
  *	ENV->lock_detect.
  *
- * PUBLIC: int __lock_detect (ENV *, u_int32_t, int *);
+ * PUBLIC: int __lock_detect (ENV *, uint32_t, int *);
  */
 int
 __lock_detect(env, atype, rejectp)
 	ENV *env;
-	u_int32_t atype;
+	uint32_t atype;
 	int *rejectp;
 {
 	DB_LOCKREGION *region;
 	DB_LOCKTAB *lt;
 	db_timespec now;
 	locker_info *idmap;
-	u_int32_t *bitmap, *copymap, **deadp, **deadlist, *tmpmap;
-	u_int32_t i, cid, keeper, killid, limit, nalloc, nlockers;
-	u_int32_t lock_max, txn_max;
+	uint32_t *bitmap, *copymap, **deadp, **deadlist, *tmpmap;
+	uint32_t i, cid, keeper, killid, limit, nalloc, nlockers;
+	uint32_t lock_max, txn_max;
 	int pri_set, ret, status;
 
 	/*
@@ -176,11 +176,11 @@ __lock_detect(env, atype, rejectp)
 
 	/* Now duplicate the bitmaps so we can verify deadlock participants. */
 	if ((ret = __os_calloc(env, (size_t)nlockers,
-	    sizeof(u_int32_t) * nalloc, &copymap)) != 0)
+	    sizeof(uint32_t) * nalloc, &copymap)) != 0)
 		goto err;
-	memcpy(copymap, bitmap, nlockers * sizeof(u_int32_t) * nalloc);
+	memcpy(copymap, bitmap, nlockers * sizeof(uint32_t) * nalloc);
 
-	if ((ret = __os_calloc(env, sizeof(u_int32_t), nalloc, &tmpmap)) != 0)
+	if ((ret = __os_calloc(env, sizeof(uint32_t), nalloc, &tmpmap)) != 0)
 		goto err;
 
 	/* Find a deadlock. */
@@ -196,7 +196,7 @@ __lock_detect(env, atype, rejectp)
 	 * and 3-7% of all that latch's waits per TPROC-C commit at t >= 8
 	 * (RFC 0015 E1, measured with DB_REGENV_PROF).
 	 *
-	 * A latch buys nothing here.  cur_maxid is an aligned u_int32_t,
+	 * A latch buys nothing here.  cur_maxid is an aligned uint32_t,
 	 * written only under TXN_SYSTEM_LOCK (txn.c __txn_recycle_id,
 	 * txn_region.c __txn_id_set), so a relaxed atomic load cannot tear;
 	 * and the value is only a tie-breaker for "oldest"/"youngest" victim
@@ -209,7 +209,7 @@ __lock_detect(env, atype, rejectp)
 	 * (build_windows); it is the same single aligned 32-bit load.
 	 */
 	if (TXN_ON(env))
-		txn_max = *(volatile u_int32_t *)&((DB_TXNREGION *)
+		txn_max = *(volatile uint32_t *)&((DB_TXNREGION *)
 		    env->tx_handle->reginfo.primary)->cur_maxid;
 	else
 		txn_max = TXN_MAXIMUM;
@@ -218,7 +218,7 @@ __lock_detect(env, atype, rejectp)
 	for (deadp = deadlist; *deadp != NULL; deadp++) {
 		if (rejectp != NULL)
 			++*rejectp;
-		killid = (u_int32_t)(*deadp - bitmap) / nalloc;
+		killid = (uint32_t)(*deadp - bitmap) / nalloc;
 		limit = killid;
 
 		/*
@@ -376,7 +376,7 @@ err:	if (copymap != NULL)
  * Utilities
  */
 
-#define	DD_INVALID_ID	((u_int32_t) -1)
+#define	DD_INVALID_ID	((uint32_t) -1)
 
 /*
  * __dd_build --
@@ -392,7 +392,7 @@ err:	if (copymap != NULL)
 static int
 __dd_build(env, atype, bmp, nlockers, allocp, idmap, rejectp, pri_set)
 	ENV *env;
-	u_int32_t atype, **bmp, *nlockers, *allocp;
+	uint32_t atype, **bmp, *nlockers, *allocp;
 	locker_info **idmap;
 	int *pri_set, *rejectp;
 {
@@ -403,8 +403,8 @@ __dd_build(env, atype, bmp, nlockers, allocp, idmap, rejectp, pri_set)
 	DB_LOCKTAB *lt;
 	locker_info *id_array;
 	db_timespec now, min_timeout;
-	u_int32_t *bitmap, count, dd;
-	u_int32_t *entryp, gen, id, indx, ndx, nentries, stripe, *tmpmap;
+	uint32_t *bitmap, count, dd;
+	uint32_t *entryp, gen, id, indx, ndx, nentries, stripe, *tmpmap;
 	u_int8_t *pptr;
 	int is_first, ret;
 
@@ -490,18 +490,18 @@ skip:		LOCK_DD(env, region);
 		__db_msg(env, DB_STR_A("2051", "%lu lockers",
 		    "%lu"), (u_long)count);
 
-	nentries = (u_int32_t)DB_ALIGN(count, 32) / 32;
+	nentries = (uint32_t)DB_ALIGN(count, 32) / 32;
 
 	/* Allocate enough space for a count by count bitmap matrix. */
 	if ((ret = __os_calloc(env, (size_t)count,
-	    sizeof(u_int32_t) * nentries, &bitmap)) != 0) {
+	    sizeof(uint32_t) * nentries, &bitmap)) != 0) {
 		UNLOCK_LOCKERS(env, region);
 		LOCK_SYSTEM_UNLOCK(lt, region);
 		return (ret);
 	}
 
 	if ((ret = __os_calloc(env,
-	    sizeof(u_int32_t), nentries, &tmpmap)) != 0) {
+	    sizeof(uint32_t), nentries, &tmpmap)) != 0) {
 		UNLOCK_LOCKERS(env, region);
 		LOCK_SYSTEM_UNLOCK(lt, region);
 		__os_free(env, bitmap);
@@ -566,7 +566,7 @@ skip:		LOCK_DD(env, region);
 	 */
 	if (0) {
 		/* If an object has changed state, start over. */
-again:		memset(bitmap, 0, count * sizeof(u_int32_t) * nentries);
+again:		memset(bitmap, 0, count * sizeof(uint32_t) * nentries);
 	}
 	LOCK_DD(env, region);
 	op = SH_TAILQ_FIRST(&region->dd_objs, __db_lockobj);
@@ -799,11 +799,11 @@ done:	if (timespecisset(&region->next_timeout))
 static int
 __dd_find(env, bmp, idmap, nlockers, nalloc, deadp)
 	ENV *env;
-	u_int32_t *bmp, nlockers, nalloc;
+	uint32_t *bmp, nlockers, nalloc;
 	locker_info *idmap;
-	u_int32_t ***deadp;
+	uint32_t ***deadp;
 {
-	u_int32_t i, j, k, *mymap, *tmpmap, **retp;
+	uint32_t i, j, k, *mymap, *tmpmap, **retp;
 	u_int ndead, ndeadalloc;
 	int ret;
 
@@ -813,7 +813,7 @@ __dd_find(env, bmp, idmap, nlockers, nalloc, deadp)
 	ndeadalloc = INITIAL_DEAD_ALLOC;
 	ndead = 0;
 	if ((ret = __os_malloc(env,
-	    ndeadalloc * sizeof(u_int32_t *), &retp)) != 0)
+	    ndeadalloc * sizeof(uint32_t *), &retp)) != 0)
 		return (ret);
 
 	/*
@@ -841,7 +841,7 @@ __dd_find(env, bmp, idmap, nlockers, nalloc, deadp)
 				 * deadlocks that we already have.
 				 */
 				if (__os_realloc(env,
-				    ndeadalloc * sizeof(u_int32_t *),
+				    ndeadalloc * sizeof(uint32_t *),
 				    &retp) != 0) {
 					retp[ndead] = NULL;
 					*deadp = retp;
@@ -949,10 +949,10 @@ static void
 __dd_debug(env, idmap, bitmap, nlockers, nalloc)
 	ENV *env;
 	locker_info *idmap;
-	u_int32_t *bitmap, nlockers, nalloc;
+	uint32_t *bitmap, nlockers, nalloc;
 {
 	DB_MSGBUF mb;
-	u_int32_t i, j, *mymap;
+	uint32_t i, j, *mymap;
 
 	DB_MSGBUF_INIT(&mb);
 
@@ -987,14 +987,14 @@ __dd_debug(env, idmap, bitmap, nlockers, nalloc)
 static int
 __dd_verify(idmap, deadmap, tmpmap, origmap, nlockers, nalloc, which)
 	locker_info *idmap;
-	u_int32_t *deadmap, *tmpmap, *origmap;
-	u_int32_t nlockers, nalloc, which;
+	uint32_t *deadmap, *tmpmap, *origmap;
+	uint32_t nlockers, nalloc, which;
 {
-	u_int32_t *tmap;
-	u_int32_t j;
+	uint32_t *tmap;
+	uint32_t j;
 	int count;
 
-	memset(tmpmap, 0, sizeof(u_int32_t) * nalloc);
+	memset(tmpmap, 0, sizeof(uint32_t) * nalloc);
 
 	/*
 	 * In order for "which" to be actively involved in
@@ -1050,10 +1050,10 @@ __dd_verify(idmap, deadmap, tmpmap, origmap, nlockers, nalloc, which)
  */
 static int
 __dd_isolder(a, b, lock_max, txn_max)
-	u_int32_t	a, b;
-	u_int32_t	lock_max, txn_max;
+	uint32_t	a, b;
+	uint32_t	lock_max, txn_max;
 {
-	u_int32_t max;
+	uint32_t max;
 
 	/* Check for comparing lock-id and txnid. */
 	if (a <= DB_LOCK_MAXID && b > DB_LOCK_MAXID)

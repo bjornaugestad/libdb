@@ -13,9 +13,9 @@
 #include "dbinc/db_am.h"
 
 #ifdef HAVE_STATISTICS
-static int __rep_print_all (ENV *, u_int32_t);
-static int __rep_print_stats (ENV *, u_int32_t);
-static int __rep_stat (ENV *, DB_REP_STAT **, u_int32_t);
+static int __rep_print_all (ENV *, uint32_t);
+static int __rep_print_stats (ENV *, uint32_t);
+static int __rep_stat (ENV *, DB_REP_STAT **, uint32_t);
 static int __rep_stat_summary_print (ENV *);
 static const char *__rep_syncstate_to_string (repsync_t);
 
@@ -77,13 +77,13 @@ static const char *__rep_syncstate_to_string (repsync_t);
  * __rep_stat_pp --
  *	ENV->rep_stat pre/post processing.
  *
- * PUBLIC: int __rep_stat_pp (DB_ENV *, DB_REP_STAT **, u_int32_t);
+ * PUBLIC: int __rep_stat_pp (DB_ENV *, DB_REP_STAT **, uint32_t);
  */
 int
 __rep_stat_pp(dbenv, statp, flags)
 	DB_ENV *dbenv;
 	DB_REP_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -113,14 +113,14 @@ static int
 __rep_stat(env, statp, flags)
 	ENV *env;
 	DB_REP_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_LOG *dblp;
 	DB_REP *db_rep;
 	DB_REP_STAT *stats;
 	LOG *lp;
 	REP *rep;
-	u_int32_t startupdone;
+	uint32_t startupdone;
 	uintmax_t queued;
 	int dolock, ret;
 
@@ -194,8 +194,8 @@ __rep_stat(env, statp, flags)
 		stats->st_waiting_lsn = lp->waiting_lsn;
 		stats->st_next_pg = rep->ready_pg;
 		stats->st_waiting_pg = rep->waiting_pg;
-		stats->st_max_lease_sec = (u_int32_t)lp->max_lease_ts.tv_sec;
-		stats->st_max_lease_usec = (u_int32_t)
+		stats->st_max_lease_sec = (uint32_t)lp->max_lease_ts.tv_sec;
+		stats->st_max_lease_usec = (uint32_t)
 		    (lp->max_lease_ts.tv_nsec / NS_PER_US);
 	} else {
 		if (F_ISSET(rep, REP_F_MASTER)) {
@@ -220,12 +220,12 @@ __rep_stat(env, statp, flags)
  * __rep_stat_print_pp --
  *	ENV->rep_stat_print pre/post processing.
  *
- * PUBLIC: int __rep_stat_print_pp (DB_ENV *, u_int32_t);
+ * PUBLIC: int __rep_stat_print_pp (DB_ENV *, uint32_t);
  */
 int
 __rep_stat_print_pp(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -251,14 +251,14 @@ __rep_stat_print_pp(dbenv, flags)
  * __rep_stat_print --
  *	ENV->rep_stat_print method.
  *
- * PUBLIC: int __rep_stat_print (ENV *, u_int32_t);
+ * PUBLIC: int __rep_stat_print (ENV *, uint32_t);
  */
 int
 __rep_stat_print(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
-	u_int32_t orig_flags;
+	uint32_t orig_flags;
 	int ret;
 
 	orig_flags = flags;
@@ -286,7 +286,7 @@ __rep_stat_print(env, flags)
 static int
 __rep_print_stats(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_REP_STAT *sp;
 	int is_client, ret;
@@ -459,7 +459,7 @@ __rep_print_stats(env, flags)
 static int
 __rep_print_all(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	static const FN rep_cfn[] = {
 		{ REP_C_2SITE_STRICT,	"REP_C_2SITE_STRICT" },
@@ -672,7 +672,7 @@ int
 __rep_stat_pp(dbenv, statp, flags)
 	DB_ENV *dbenv;
 	DB_REP_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(statp, NULL);
 	COMPQUIET(flags, 0);
@@ -683,7 +683,7 @@ __rep_stat_pp(dbenv, statp, flags)
 int
 __rep_stat_print_pp(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 

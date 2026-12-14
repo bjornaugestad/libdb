@@ -51,7 +51,7 @@ static const char *spell[NK][2] = {
 };
 
 static int
-verify(const char *path, u_int32_t fl)
+verify(const char *path, uint32_t fl)
 {
 	DB *d;
 	int r;
@@ -70,7 +70,7 @@ main(int argc, char **argv)
 	unsigned seed = argc > 1 ? (unsigned)atoi(argv[1]) : 1;
 	int ops = argc > 2 ? atoi(argv[2]) : 400;
 	const char *dir = argc > 3 ? argv[3] : "/tmp";
-	u_int32_t fl = (seed & 1) ? DB_DUPSORT : DB_DUP;
+	uint32_t fl = (seed & 1) ? DB_DUPSORT : DB_DUP;
 	char path[256];
 	int i, live[NK], bad = 0, op;
 	DB *d;

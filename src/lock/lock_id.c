@@ -46,12 +46,12 @@ __lock_locker_mutex_reuse()
  * __lock_id_pp --
  *	ENV->lock_id pre/post processing.
  *
- * PUBLIC: int __lock_id_pp (DB_ENV *, u_int32_t *);
+ * PUBLIC: int __lock_id_pp (DB_ENV *, uint32_t *);
  */
 int
 __lock_id_pp(dbenv, idp)
 	DB_ENV *dbenv;
-	u_int32_t *idp;
+	uint32_t *idp;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -72,18 +72,18 @@ __lock_id_pp(dbenv, idp)
  * __lock_id --
  *	ENV->lock_id.
  *
- * PUBLIC: int  __lock_id (ENV *, u_int32_t *, DB_LOCKER **);
+ * PUBLIC: int  __lock_id (ENV *, uint32_t *, DB_LOCKER **);
  */
 int
 __lock_id(env, idp, lkp)
 	ENV *env;
-	u_int32_t *idp;
+	uint32_t *idp;
 	DB_LOCKER **lkp;
 {
 	DB_LOCKER *lk;
 	DB_LOCKREGION *region;
 	DB_LOCKTAB *lt;
-	u_int32_t id, *ids, s;
+	uint32_t id, *ids, s;
 	int nids, ret;
 
 	lk = NULL;
@@ -130,7 +130,7 @@ __lock_id(env, idp, lkp)
 		 * ids).
 		 */
 		LOCK_LOCKERS_REST(env, region);
-		if ((ret = __os_malloc(env, sizeof(u_int32_t) *
+		if ((ret = __os_malloc(env, sizeof(uint32_t) *
 		    __lock_nlockers(region), &ids)) != 0) {
 			UNLOCK_LOCKERS_REST(env, region);
 			goto err;
@@ -210,12 +210,12 @@ __lock_set_thread_id(lref_arg, pid, tid)
  * __lock_id_free_pp --
  *	ENV->lock_id_free pre/post processing.
  *
- * PUBLIC: int __lock_id_free_pp (DB_ENV *, u_int32_t);
+ * PUBLIC: int __lock_id_free_pp (DB_ENV *, uint32_t);
  */
 int
 __lock_id_free_pp(dbenv, id)
 	DB_ENV *dbenv;
-	u_int32_t id;
+	uint32_t id;
 {
 	DB_LOCKER *sh_locker;
 	DB_LOCKREGION *region;
@@ -299,12 +299,12 @@ err:	return (ret);
  *	Set the current locker ID and current maximum unused ID (for
  *	testing purposes only).
  *
- * PUBLIC: int __lock_id_set (ENV *, u_int32_t, u_int32_t);
+ * PUBLIC: int __lock_id_set (ENV *, uint32_t, uint32_t);
  */
 int
 __lock_id_set(env, cur_id, max_id)
 	ENV *env;
-	u_int32_t cur_id, max_id;
+	uint32_t cur_id, max_id;
 {
 	DB_LOCKREGION *region;
 	DB_LOCKTAB *lt;
@@ -329,14 +329,14 @@ __lock_id_set(env, cur_id, max_id)
  * This must be called with the locker mutex lock if create == 1.
  *
  * PUBLIC: int __lock_getlocker __P((DB_LOCKTAB *,
- * PUBLIC:     u_int32_t, int, DB_LOCKER **));
+ * PUBLIC:     uint32_t, int, DB_LOCKER **));
  * PUBLIC: int __lock_getlocker_int __P((DB_LOCKTAB *,
- * PUBLIC:     u_int32_t, int, DB_LOCKER **));
+ * PUBLIC:     uint32_t, int, DB_LOCKER **));
  */
 int
 __lock_getlocker(lt, locker, create, retp)
 	DB_LOCKTAB *lt;
-	u_int32_t locker;
+	uint32_t locker;
 	int create;
 	DB_LOCKER **retp;
 {
@@ -411,13 +411,13 @@ __lock_getlocker(lt, locker, create, retp)
  * the same latitude the old single counter had (it was read without stripe 0)
  * and is harmless for a reported statistic.
  *
- * PUBLIC: u_int32_t __lock_nlockers (DB_LOCKREGION *);
+ * PUBLIC: uint32_t __lock_nlockers (DB_LOCKREGION *);
  */
-u_int32_t
+uint32_t
 __lock_nlockers(region)
 	DB_LOCKREGION *region;
 {
-	u_int32_t n, s;
+	uint32_t n, s;
 
 	for (n = 0, s = 0; s < LOCK_LOCKER_STRIPES; s++)
 		n += region->locker_stripe[s].nlockers;
@@ -434,13 +434,13 @@ __lock_nlockers(region)
  * figure, so erring high is the safe direction; a single exact region-wide
  * watermark is what P12 removed from the per-transaction path.
  *
- * PUBLIC: u_int32_t __lock_maxnlockers (DB_LOCKREGION *);
+ * PUBLIC: uint32_t __lock_maxnlockers (DB_LOCKREGION *);
  */
-u_int32_t
+uint32_t
 __lock_maxnlockers(region)
 	DB_LOCKREGION *region;
 {
-	u_int32_t n, s;
+	uint32_t n, s;
 
 	for (n = 0, s = 0; s < LOCK_LOCKER_STRIPES; s++)
 		n += region->locker_stripe[s].maxnlockers;
@@ -450,7 +450,7 @@ __lock_maxnlockers(region)
 int
 __lock_getlocker_int(lt, locker, create, retp)
 	DB_LOCKTAB *lt;
-	u_int32_t locker;
+	uint32_t locker;
 	int create;
 	DB_LOCKER **retp;
 {
@@ -460,7 +460,7 @@ __lock_getlocker_int(lt, locker, create, retp)
 	DB_THREAD_INFO *ip;
 	ENV *env;
 	db_mutex_t mutex;
-	u_int32_t i, indx, nlockers, s;
+	uint32_t i, indx, nlockers, s;
 	int ret;
 
 	env = lt->env;
@@ -696,12 +696,12 @@ __lock_getlocker_int(lt, locker, create, retp)
  *	Put a locker entry in for a child transaction.
  *
  * PUBLIC: int __lock_addfamilylocker __P((ENV *,
- * PUBLIC:     u_int32_t, u_int32_t, u_int32_t));
+ * PUBLIC:     uint32_t, uint32_t, uint32_t));
  */
 int
 __lock_addfamilylocker(env, pid, id, is_family)
 	ENV *env;
-	u_int32_t pid, id, is_family;
+	uint32_t pid, id, is_family;
 {
 	DB_LOCKER *lockerp, *mlockerp;
 	DB_LOCKREGION *region;
@@ -773,7 +773,7 @@ __lock_freelocker_int(lt, region, sh_locker, reallyfree)
 {
 	DB_LOCKERSTRIPE *ls;
 	ENV *env;
-	u_int32_t indx;
+	uint32_t indx;
 	int ret;
 
 	env = lt->env;
@@ -929,7 +929,7 @@ __lock_sireap_lockers(env)
 	DB_LOCKER *sh_locker, *next_locker;
 	DB_LOCKREGION *region;
 	DB_LOCKTAB *lt;
-	u_int32_t s;
+	uint32_t s;
 	int ret;
 
 	if (!LOCKING_ON(env))

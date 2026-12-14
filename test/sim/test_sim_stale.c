@@ -106,7 +106,7 @@ run_once(seed, out_stale, out_regress, out_reads)
 			memset(page, (int)(slot & 0xff), PGSZ);
 			memcpy(page + VOFF, &ver, sizeof(ver));
 			if ((ret = __os_io(env, DB_IO_WRITE, fhp, 0, 0,
-			    (u_int32_t)off, PGSZ, page, &nio)) != 0 ||
+			    (uint32_t)off, PGSZ, page, &nio)) != 0 ||
 			    nio != PGSZ)
 				continue;   /* skip this version on write fault */
 			/* Make it durable so `highest` is a true durable HWM. */
@@ -118,7 +118,7 @@ run_once(seed, out_stale, out_regress, out_reads)
 			 * may return a prior version. */
 			memset(page, 0, sizeof(page));
 			if ((ret = __os_io(env, DB_IO_READ, fhp, 0, 0,
-			    (u_int32_t)off, PGSZ, page, &nio)) != 0 ||
+			    (uint32_t)off, PGSZ, page, &nio)) != 0 ||
 			    nio != PGSZ)
 				continue;
 			reads++;

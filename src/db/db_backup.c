@@ -19,28 +19,28 @@
 #endif
 
 static void save_error (const DB_ENV *, const char *, const char *);
-static int backup_read_log_dir (DB_ENV *, const char *, int *, u_int32_t);
+static int backup_read_log_dir (DB_ENV *, const char *, int *, uint32_t);
 static int backup_read_data_dir
-    (DB_ENV *, DB_THREAD_INFO *, const char *, const char *, u_int32_t);
+    (DB_ENV *, DB_THREAD_INFO *, const char *, const char *, uint32_t);
 static int backup_dir_clean
-    (DB_ENV *, const char *, const char *, int *, u_int32_t);
+    (DB_ENV *, const char *, const char *, int *, uint32_t);
 static int backup_data_copy
     (DB_ENV *, const char *, const char *, const char *, int);
 static int __db_backup
-    (DB_ENV *, const char *, DB_THREAD_INFO *, int, u_int32_t);
+    (DB_ENV *, const char *, DB_THREAD_INFO *, int, uint32_t);
 
 /*
  * __db_dbbackup_pp --
  *	Copy a database file coordinated with mpool.
  *
  * PUBLIC: int __db_dbbackup_pp __P((DB_ENV *,
- * PUBLIC:     const char *, const char *, u_int32_t));
+ * PUBLIC:     const char *, const char *, uint32_t));
  */
 int
 __db_dbbackup_pp(dbenv, dbfile, target, flags)
 	DB_ENV *dbenv;
 	const char *dbfile, *target;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	int ret;
@@ -60,14 +60,14 @@ __db_dbbackup_pp(dbenv, dbfile, target, flags)
  *	Copy a database file coordinated with mpool.
  *
  * PUBLIC: int __db_dbbackup __P((DB_ENV *, DB_THREAD_INFO *,
- * PUBLIC:     const char *, const char *, u_int32_t));
+ * PUBLIC:     const char *, const char *, uint32_t));
  */
 int
 __db_dbbackup(dbenv, ip, dbfile, target, flags)
 	DB_ENV *dbenv;
 	DB_THREAD_INFO *ip;
 	const char *dbfile, *target;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_FH *fp;
@@ -136,7 +136,7 @@ backup_dir_clean(dbenv, backup_dir, log_dir, remove_maxp, flags)
 	DB_ENV *dbenv;
 	const char *backup_dir, *log_dir;
 	int *remove_maxp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	int cnt, fcnt, ret, v;
@@ -216,7 +216,7 @@ backup_data_copy(dbenv, file, from_dir, to_dir, log)
 	DB_BACKUP *backup;
 	DB_FH *rfhp, *wfhp;
 	ENV *env;
-	u_int32_t gigs, off;
+	uint32_t gigs, off;
 	size_t nr, nw;
 	int ret, t_ret;
 	char *buf;
@@ -285,7 +285,7 @@ backup_data_copy(dbenv, file, from_dir, to_dir, log)
 	    nr > 0) {
 		if (backup != NULL && backup->write != NULL) {
 			if ((ret = backup->write(env->dbenv, gigs,
-			     off, (u_int32_t)nr, (u_int8_t *)buf, handle)) != 0)
+			     off, (uint32_t)nr, (u_int8_t *)buf, handle)) != 0)
 				break;
 		} else {
 			if ((ret = __os_write(env, wfhp, buf, nr, &nw)) != 0)
@@ -295,7 +295,7 @@ backup_data_copy(dbenv, file, from_dir, to_dir, log)
 				break;
 			}
 		}
-		off += (u_int32_t)nr;
+		off += (uint32_t)nr;
 		if (off >= GIGABYTE) {
 			gigs++;
 			off -= GIGABYTE;
@@ -347,7 +347,7 @@ backup_read_data_dir(dbenv, ip, dir, backup_dir, flags)
 	DB_ENV *dbenv;
 	DB_THREAD_INFO *ip;
 	const char *dir, *backup_dir;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_MSGBUF mb;
 	ENV *env;
@@ -493,10 +493,10 @@ backup_read_log_dir(dbenv, backup_dir, copy_minp, flags)
 	DB_ENV *dbenv;
 	const char *backup_dir;
 	int *copy_minp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
-	u_int32_t aflag;
+	uint32_t aflag;
 	size_t cnt;
 	int ret, update, v;
 	const char *backupd;
@@ -663,13 +663,13 @@ err:	if (logd != dbenv->db_log_dir && logd != env->db_home)
  * __db_backup --
  *	Backup databases in the enviornment.
  *
- * PUBLIC: int __db_backup_pp (DB_ENV *, const char *, u_int32_t);
+ * PUBLIC: int __db_backup_pp (DB_ENV *, const char *, uint32_t);
  */
 int
 __db_backup_pp(dbenv, target, flags)
 	DB_ENV *dbenv;
 	const char *target;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -730,7 +730,7 @@ __db_backup(dbenv, target, ip, remove_max, flags)
 	const char *target;
 	DB_THREAD_INFO *ip;
 	int remove_max;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	int copy_min, ret;

@@ -300,7 +300,7 @@ static int stub_exists(const char *a, int *b)
 static void stub_free(void *p) { COMPQUIET(p, NULL); }
 static int stub_fsync(int fd) { COMPQUIET(fd, 0); return (0); }
 static int stub_ftruncate(int fd, off_t o) { COMPQUIET(fd, 0); COMPQUIET(o, 0); return (0); }
-static int stub_ioinfo(const char *a, int b, u_int32_t *c, u_int32_t *d, u_int32_t *e)
+static int stub_ioinfo(const char *a, int b, uint32_t *c, uint32_t *d, uint32_t *e)
 	{ COMPQUIET(a, NULL); COMPQUIET(b, 0); COMPQUIET(c, NULL);
 	  COMPQUIET(d, NULL); COMPQUIET(e, NULL); return (0); }
 static void *stub_malloc(size_t s) { return (malloc(s)); }
@@ -460,7 +460,7 @@ exercise_mpool_aio()
 	 * the async window.  Repeat so multiple checkpoints run.
 	 */
 	for (i = 0; i < 4000; i++) {
-		key.size = 1 + (u_int32_t)snprintf(kbuf, sizeof(kbuf),
+		key.size = 1 + (uint32_t)snprintf(kbuf, sizeof(kbuf),
 		    "k%08d", i);
 		if ((ret = dbp->put(dbp, NULL, &key, &data, 0)) != 0) {
 			fprintf(stderr, "FAIL: put %d: %s\n", i,

@@ -15,20 +15,20 @@
 #include "dbinc_auto/sequence_ext.h"
 
 #ifdef HAVE_STATISTICS
-static int __seq_print_all (DB_SEQUENCE *, u_int32_t);
-static int __seq_print_stats (DB_SEQUENCE *, u_int32_t);
+static int __seq_print_all (DB_SEQUENCE *, uint32_t);
+static int __seq_print_stats (DB_SEQUENCE *, uint32_t);
 
 /*
  * __seq_stat --
  *	Get statistics from the sequence.
  *
- * PUBLIC: int __seq_stat (DB_SEQUENCE *, DB_SEQUENCE_STAT **, u_int32_t);
+ * PUBLIC: int __seq_stat (DB_SEQUENCE *, DB_SEQUENCE_STAT **, uint32_t);
  */
 int
 __seq_stat(seq, spp, flags)
 	DB_SEQUENCE *seq;
 	DB_SEQUENCE_STAT **spp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DBT data;
@@ -114,12 +114,12 @@ err:	if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
  * __seq_stat_print --
  *	Print statistics from the sequence.
  *
- * PUBLIC: int __seq_stat_print (DB_SEQUENCE *, u_int32_t);
+ * PUBLIC: int __seq_stat_print (DB_SEQUENCE *, uint32_t);
  */
 int
 __seq_stat_print(seq, flags)
 	DB_SEQUENCE *seq;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_THREAD_INFO *ip;
@@ -183,7 +183,7 @@ __db_get_seq_flags_fn()
 static int
 __seq_print_stats(seq, flags)
 	DB_SEQUENCE *seq;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_SEQUENCE_STAT *sp;
 	ENV *env;
@@ -221,7 +221,7 @@ __seq_print_stats(seq, flags)
 static int
 __seq_print_all(seq, flags)
 	DB_SEQUENCE *seq;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(seq, NULL);
 	COMPQUIET(flags, 0);
@@ -234,7 +234,7 @@ int
 __seq_stat(seq, statp, flags)
 	DB_SEQUENCE *seq;
 	DB_SEQUENCE_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(statp, NULL);
 	COMPQUIET(flags, 0);
@@ -245,7 +245,7 @@ __seq_stat(seq, statp, flags)
 int
 __seq_stat_print(seq, flags)
 	DB_SEQUENCE *seq;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 

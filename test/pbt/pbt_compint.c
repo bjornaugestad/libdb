@@ -53,11 +53,11 @@
 #include "pbt_common.h"
 
 /* Exported by libdb (PUBLIC: prototypes in src/common/db_compint.c). */
-extern u_int32_t __db_compress_count_int(u_int64_t);
+extern uint32_t __db_compress_count_int(u_int64_t);
 extern int __db_compress_int(u_int8_t *, u_int64_t);
-extern u_int32_t __db_decompress_count_int(const u_int8_t *);
+extern uint32_t __db_decompress_count_int(const u_int8_t *);
 extern int __db_decompress_int(const u_int8_t *, u_int64_t *);
-extern int __db_decompress_int32(const u_int8_t *, u_int32_t *);
+extern int __db_decompress_int32(const u_int8_t *, uint32_t *);
 
 #if defined(PBT_HAVE_HEGEL)
 
@@ -104,7 +104,7 @@ prop_count_agrees(hegel_test_case *tc, void *u)
 {
 	u_int8_t buf[CMP_MAXLEN];
 	u_int64_t v, out;
-	u_int32_t predicted, back;
+	uint32_t predicted, back;
 	int written, read_len;
 	(void)u;
 
@@ -114,11 +114,11 @@ prop_count_agrees(hegel_test_case *tc, void *u)
 	back = __db_decompress_count_int(buf);
 	read_len = __db_decompress_int(buf, &out);
 
-	PBT_CHECK((u_int32_t)written == predicted,
+	PBT_CHECK((uint32_t)written == predicted,
 	    "__db_compress_int wrote a different byte count than count_int");
 	PBT_CHECK(back == predicted,
 	    "__db_decompress_count_int disagrees with count_int");
-	PBT_CHECK((u_int32_t)read_len == predicted,
+	PBT_CHECK((uint32_t)read_len == predicted,
 	    "__db_decompress_int length disagrees with count_int");
 }
 
@@ -164,11 +164,11 @@ prop_int32_matches(hegel_test_case *tc, void *u)
 {
 	u_int8_t buf[CMP_MAXLEN];
 	u_int64_t v, out64;
-	u_int32_t out32;
+	uint32_t out32;
 	int n32, n64;
 	(void)u;
 
-	v = (u_int64_t)(u_int32_t)hegel_draw_int(tc,
+	v = (u_int64_t)(uint32_t)hegel_draw_int(tc,
 	    hegel_integers(0, 0xFFFFFFFFLL));
 	(void)__db_compress_int(buf, v);
 	n32 = __db_decompress_int32(buf, &out32);
@@ -176,7 +176,7 @@ prop_int32_matches(hegel_test_case *tc, void *u)
 
 	PBT_CHECK((u_int64_t)out32 == out64,
 	    "int32 decoder value disagrees with 64-bit decoder");
-	PBT_CHECK(out32 == (u_int32_t)v,
+	PBT_CHECK(out32 == (uint32_t)v,
 	    "int32 decoder value != original");
 	PBT_CHECK(n32 == n64,
 	    "int32 decoder byte count disagrees with 64-bit decoder");

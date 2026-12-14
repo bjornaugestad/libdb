@@ -44,15 +44,15 @@ static int setup_test(ENV_CONF_T);
 static int open_dbp(DB_ENV **, DB **, ENV_CONF_T);
 static int store_records(DB *, ENV_CONF_T);
 static int cleanup_test(DB_ENV *, DB *);
-static int backup_db(CuTest *, DB_ENV *, const char *, u_int32_t, int);
-static int backup_env(CuTest *, DB_ENV *, u_int32_t, int);
+static int backup_db(CuTest *, DB_ENV *, const char *, uint32_t, int);
+static int backup_env(CuTest *, DB_ENV *, uint32_t, int);
 static int make_dbconfig(ENV_CONF_T);
 static int verify_db(ENV_CONF_T);
 static int verify_log(ENV_CONF_T);
 static int verify_dbconfig(ENV_CONF_T);
 static int cmp_files(const char *, const char *);
 int backup_open(DB_ENV *, const char *, const char *, void **);
-int backup_write(DB_ENV *, u_int32_t, u_int32_t, u_int32_t, u_int8_t *, void *);
+int backup_write(DB_ENV *, uint32_t, uint32_t, uint32_t, u_int8_t *, void *);
 int backup_close(DB_ENV *, const char *, void *);
 
 #define BACKUP_DIR "BACKUP"
@@ -105,7 +105,7 @@ int TestDbHotBackupSimpleEnv(CuTest *ct) {
 	struct handlers *info;
 	char **names;
 	int cnt, has_callback;
-	u_int32_t flag;
+	uint32_t flag;
 
 	envconf = SIMPLE_ENV;
 	info = ct->context;
@@ -146,7 +146,7 @@ int TestDbHotBackupPartitionDB(CuTest *ct) {
 	ENV_CONF_T envconf;
 	struct handlers *info;
 	int has_callback;
-	u_int32_t flag;
+	uint32_t flag;
 
 	envconf = PARTITION_DB;
 	info = ct->context;
@@ -191,7 +191,7 @@ int TestDbHotBackupMultiDataDir(CuTest *ct) {
 	ENV_CONF_T envconf;
 	struct handlers *info;
 	int has_callback;
-	u_int32_t flag;
+	uint32_t flag;
 
 	envconf = MULTI_DATA_DIR;
 	info = ct->context;
@@ -237,7 +237,7 @@ int TestDbHotBackupSetLogDir(CuTest *ct) {
 	ENV_CONF_T envconf;
 	struct handlers *info;
 	int has_callback = 1;
-	u_int32_t flag;
+	uint32_t flag;
 
 	envconf = SET_LOG_DIR;
 	info = ct->context;
@@ -279,7 +279,7 @@ int TestDbHotBackupQueueDB(CuTest *ct) {
 	ENV_CONF_T envconf;
 	struct handlers *info;
 	int has_callback;
-	u_int32_t flag;
+	uint32_t flag;
 
 	envconf = QUEUE_DB;
 	info = ct->context;
@@ -502,7 +502,7 @@ store_records(dbp, envconf)
 	DBT key, data;
 	int i, ret;
 	size_t num;
-	u_int32_t flag;
+	uint32_t flag;
 
 	char *buf = "abcdefghijefghijklmnopqrstuvwxyz";
 	num = strlen(buf);
@@ -552,14 +552,14 @@ cleanup_test(dbenv, dbp)
  * backup_env:
  * 	CuTest *ct
  *	DB_ENV *dbenv: the environment to backup
- *	u_int32_t flags: hotbackup flags
+ *	uint32_t flags: hotbackup flags
  *	int has_callback: 0 if not use callback, 1 otherwise
 */
 static int
 backup_env(ct, dbenv, flags, has_callback)
 	CuTest *ct;
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 	int has_callback;
 {
 	if (has_callback != 0) {
@@ -577,7 +577,7 @@ backup_env(ct, dbenv, flags, has_callback)
  * 	CuTest *ct
  * 	DB_ENV *dbenv: the environment to backup
  * 	const char *dname: the name of db file to backup
- * 	u_int32_t flags: hot_backup flags
+ * 	uint32_t flags: hot_backup flags
  * 	int has_callback: 0 if not use callback, 1 otherwise
 */
 
@@ -586,7 +586,7 @@ backup_db(ct, dbenv, dname, flags, has_callback)
 	CuTest *ct;
 	DB_ENV *dbenv;
 	const char *dname;
-	u_int32_t flags;
+	uint32_t flags;
 	int has_callback;
 {
 	if (has_callback != 0) {
@@ -796,7 +796,7 @@ int backup_open(dbenv, dbname, target, handle)
 	DB_FH *fp;
 	const char *t_target;
 	char str[1024];
-	u_int32_t flags;
+	uint32_t flags;
 	int ret;
 
 	fp = NULL;
@@ -819,7 +819,7 @@ int backup_open(dbenv, dbname, target, handle)
 
 int backup_write(dbenv, gigs, offset, size, buf, handle)
 	DB_ENV *dbenv;
-	u_int32_t gigs, offset, size;
+	uint32_t gigs, offset, size;
 	u_int8_t *buf;
 	void *handle;
 {

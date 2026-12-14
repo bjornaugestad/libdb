@@ -14,15 +14,15 @@
  * __db_util_cache --
  *	Compute if we have enough cache.
  *
- * PUBLIC: int __db_util_cache (DB *, u_int32_t *, int *);
+ * PUBLIC: int __db_util_cache (DB *, uint32_t *, int *);
  */
 int
 __db_util_cache(dbp, cachep, resizep)
 	DB *dbp;
-	u_int32_t *cachep;
+	uint32_t *cachep;
 	int *resizep;
 {
-	u_int32_t pgsize;
+	uint32_t pgsize;
 	int ret;
 
 	/* Get the current page size. */

@@ -11,7 +11,7 @@ typedef enum { MASTER, CLIENT, UNKNOWN } ENV_ROLE;
 /* User-specified information about a replication site. */
 typedef struct {
 	char *host;		/* Host name. */
-	u_int32_t port;		/* Port on which to connect to this site. */
+	uint32_t port;		/* Port on which to connect to this site. */
 	int peer;		/* Whether remote site is repmgr peer. */
 	int creator;		/* Whether local site is group creator. */
 } repsite_t;
@@ -116,13 +116,13 @@ typedef struct {
 void *checkpoint_thread (void *);
 int create_env (const char *, DB_ENV **);
 int env_init (DB_ENV *, const char *);
-void event_callback (DB_ENV *, u_int32_t, void *);
+void event_callback (DB_ENV *, uint32_t, void *);
 int finish_support_threads (thread_t *, thread_t *);
 void *log_archive_thread (void *);
 int open_dbp (DB_ENV *, int, DB **);
 int parse_cmd (char *);
 void print_cmdhelp ();
-void print_one (void *, u_int32_t, void *, u_int32_t, int);
+void print_one (void *, uint32_t, void *, uint32_t, int);
 int print_stocks (DB *);
 int rep_setup (DB_ENV *, int, char **, SETUP_DATA *);
 int start_support_threads __P((DB_ENV *, GLOBAL *, thread_t *,

@@ -28,10 +28,10 @@
  */
 typedef struct {
 	u_int8_t	*buf;	/* Buffer base address. */
-	u_int32_t	size;	/* Total allocated buffer size. */
+	uint32_t	size;	/* Total allocated buffer size. */
 	u_int8_t	*fillptr; /* Pointer to first unused space. */
-	u_int32_t	count;	/* Number of entries currently in list. */
-	u_int32_t	version; /* Rep version of marshaled format. */
+	uint32_t	count;	/* Number of entries currently in list. */
+	uint32_t	version; /* Rep version of marshaled format. */
 } FILE_LIST_CTX;
 #define	FIRST_FILE_PTR(buf)	((buf) + __REP_UPDATE_SIZE)
 
@@ -45,26 +45,26 @@ static FILE_WALK_FN __rep_check_uid;
 static int __rep_clean_interrupted (ENV *);
 static FILE_WALK_FN __rep_cleanup_nimdbs;
 static int __rep_filedone __P((ENV *, DB_THREAD_INFO *ip, int,
-     REP *, __rep_fileinfo_args *, u_int32_t));
+     REP *, __rep_fileinfo_args *, uint32_t));
 static int __rep_find_dbs (ENV *, FILE_LIST_CTX *);
 static FILE_WALK_FN __rep_find_inmem;
 static int __rep_get_fileinfo __P((ENV *, const char *,
     const char *, __rep_fileinfo_args *, u_int8_t *));
 static int __rep_get_file_list __P((ENV *,
-    DB_FH *, u_int32_t, u_int32_t *, DBT *));
+    DB_FH *, uint32_t, uint32_t *, DBT *));
 static int __rep_is_replicated_db (const char *, const char *);
 static int __rep_log_setup __P((ENV *,
-    REP *, u_int32_t, u_int32_t, DB_LSN *));
+    REP *, uint32_t, uint32_t, DB_LSN *));
 static int __rep_mpf_open __P((ENV *, DB_MPOOLFILE **,
-    __rep_fileinfo_args *, u_int32_t));
+    __rep_fileinfo_args *, uint32_t));
 static int __rep_nextfile (ENV *, int, REP *);
 static int __rep_page_gap __P((ENV *,
-     REP *, __rep_fileinfo_args *, u_int32_t));
+     REP *, __rep_fileinfo_args *, uint32_t));
 static int __rep_page_sendpages __P((ENV *, DB_THREAD_INFO *, int,
     __rep_control_args *, __rep_fileinfo_args *, DB_MPOOLFILE *, DB *));
 static int __rep_queue_filedone __P((ENV *,
     DB_THREAD_INFO *, REP *, __rep_fileinfo_args *));
-static int __rep_remove_all (ENV *, u_int32_t, DBT *);
+static int __rep_remove_all (ENV *, uint32_t, DBT *);
 static FILE_WALK_FN __rep_remove_by_list;
 static int __rep_remove_by_prefix __P((ENV *, const char *, const char *,
     size_t, APPNAME));
@@ -72,11 +72,11 @@ static FILE_WALK_FN __rep_remove_file;
 static int __rep_remove_logs (ENV *);
 static int __rep_remove_nimdbs (ENV *);
 static int __rep_rollback (ENV *, DB_LSN *);
-static int __rep_unlink_by_list __P((ENV *, u_int32_t,
-    u_int8_t *, u_int32_t, u_int32_t));
+static int __rep_unlink_by_list __P((ENV *, uint32_t,
+    u_int8_t *, uint32_t, uint32_t));
 static FILE_WALK_FN __rep_unlink_file;
-static int __rep_walk_filelist __P((ENV *, u_int32_t, u_int8_t *,
-    u_int32_t, u_int32_t, FILE_WALK_FN *, void *));
+static int __rep_walk_filelist __P((ENV *, uint32_t, u_int8_t *,
+    uint32_t, uint32_t, FILE_WALK_FN *, void *));
 static int __rep_walk_dir __P((ENV *, const char *, const char *,
     FILE_LIST_CTX*));
 static int __rep_write_page __P((ENV *,
@@ -102,7 +102,7 @@ __rep_update_req(env, rp)
 	__rep_update_args u_args;
 	FILE_LIST_CTX context;
 	size_t updlen;
-	u_int32_t flag, version;
+	uint32_t flag, version;
 	int ret, t_ret;
 
 	/*
@@ -528,7 +528,7 @@ __rep_get_fileinfo(env, file, subdb, rfp, uid)
 		rfp->max_pgno = dbmeta->last_pgno;
 	rfp->pgsize = dbp->pgsize;
 	memcpy(uid, dbp->fileid, DB_FILE_ID_LEN);
-	rfp->type = (u_int32_t)dbp->type;
+	rfp->type = (uint32_t)dbp->type;
 	rfp->db_flags = dbp->flags;
 	rfp->finfo_flags = 0;
 	/*
@@ -661,7 +661,7 @@ __rep_page_sendpages(env, ip, eid, rp, msgfp, mpf, dbp)
 	db_pgno_t p;
 	uintptr_t bulkoff;
 	size_t len, msgsz;
-	u_int32_t bulkflags, use_bulk;
+	uint32_t bulkflags, use_bulk;
 	int opened, ret, t_ret;
 	u_int8_t *buf;
 
@@ -675,7 +675,7 @@ __rep_page_sendpages(env, ip, eid, rp, msgfp, mpf, dbp)
 	buf = NULL;
 	bulk.addr = NULL;
 	use_bulk = FLD_ISSET(rep->config, REP_C_BULK);
-	if (msgfp->type == (u_int32_t)DB_QUEUE) {
+	if (msgfp->type == (uint32_t)DB_QUEUE) {
 		if (dbp == NULL) {
 			if ((ret = __db_create_internal(&qdbp, env, 0)) != 0)
 				goto err;
@@ -728,7 +728,7 @@ __rep_page_sendpages(env, ip, eid, rp, msgfp, mpf, dbp)
 	REP_SYSTEM_UNLOCK(env);
 
 	for (p = msgfp->pgno; p <= msgfp->max_pgno; p++) {
-		if (msgfp->type == (u_int32_t)DB_QUEUE && p != 0) {
+		if (msgfp->type == (uint32_t)DB_QUEUE && p != 0) {
 			/*
 			 * If queue returns ENOENT or if queue is not configured
 			 * convert it into PAGE_NOTFOUND.  Queue might return
@@ -809,7 +809,7 @@ __rep_page_sendpages(env, ip, eid, rp, msgfp, mpf, dbp)
 		else
 			ret = __rep_fileinfo_marshal(env, rp->rep_version,
 			    msgfp, buf, msgsz, &len);
-		if (msgfp->type != (u_int32_t)DB_QUEUE || p == 0)
+		if (msgfp->type != (uint32_t)DB_QUEUE || p == 0)
 			t_ret = __memp_fput(mpf,
 			    ip, pagep, DB_PRIORITY_UNCHANGED);
 #ifdef HAVE_QUEUE
@@ -902,7 +902,7 @@ __rep_update_setup(env, eid, rp, rec, savetime, lsn)
 	__rep_update_args *rup;
 	DB_LSN verify_lsn;
 	int clientdb_locked, *origbuf, ret;
-	u_int32_t count, size;
+	uint32_t count, size;
 	u_int8_t *end, *next;
 
 	db_rep = env->rep_handle;
@@ -941,7 +941,7 @@ __rep_update_setup(env, eid, rp, rec, savetime, lsn)
 	if (F_ISSET(rep, REP_F_ABBREVIATED)) {
 		count = rup->num_files;
 		end = &((u_int8_t*)rec->data)[rec->size];
-		size = (u_int32_t)(end - next);
+		size = (uint32_t)(end - next);
 		if ((ret = __rep_walk_filelist(env, rp->rep_version,
 		    next, size, count, __rep_find_inmem, NULL)) == 0) {
 			/*
@@ -1212,7 +1212,7 @@ out:
 static int
 __rep_remove_all(env, msg_version, rec)
 	ENV *env;
-	u_int32_t msg_version;
+	uint32_t msg_version;
 	DBT *rec;
 {
 	FILE_LIST_CTX context;
@@ -1224,7 +1224,7 @@ __rep_remove_all(env, msg_version, rec)
 #endif
 	REP *rep;
 	size_t cnt, updlen;
-	u_int32_t bufsz, fvers, mvers, zero;
+	uint32_t bufsz, fvers, mvers, zero;
 	int ret, t_ret;
 	char *fname;
 
@@ -1287,8 +1287,8 @@ __rep_remove_all(env, msg_version, rec)
 			goto out;
 		/* Sanity check that the write size fits into 32 bits. */
 		DB_ASSERT(env, (size_t)(context.fillptr - context.buf) ==
-		    (u_int32_t)(context.fillptr - context.buf));
-		bufsz = (u_int32_t)(context.fillptr - context.buf);
+		    (uint32_t)(context.fillptr - context.buf));
+		bufsz = (uint32_t)(context.fillptr - context.buf);
 
 		/*
 		 * (Short writes aren't possible, so we don't have to verify
@@ -1391,7 +1391,7 @@ __rep_remove_logs(env)
 	DB_LOG *dblp;
 	DB_LSN lsn;
 	LOG *lp;
-	u_int32_t fnum, lastfile;
+	uint32_t fnum, lastfile;
 	int ret;
 	char *name;
 
@@ -1463,7 +1463,7 @@ __rep_remove_file(env, rfp, unused)
 	 * extent files that might exist under this name.  Note that
 	 * in-memory queue databases can't have extent files.
 	 */
-	if (rfp->type == (u_int32_t)DB_QUEUE &&
+	if (rfp->type == (uint32_t)DB_QUEUE &&
 	    !FLD_ISSET(rfp->db_flags, DB_AM_INMEM)) {
 		if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
 			return (ret);
@@ -1868,7 +1868,7 @@ __rep_write_page(env, ip, rep, msgfp)
 	 * we'll use the normal path for that first page.  After that we
 	 * can assume the dbp is opened.
 	 */
-	if (msgfp->type == (u_int32_t)DB_QUEUE && msgfp->pgno != 0) {
+	if (msgfp->type == (uint32_t)DB_QUEUE && msgfp->pgno != 0) {
 #ifdef HAVE_QUEUE
 		ret = __qam_fget(db_rep->queue_dbc, &msgfp->pgno,
 		    DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &dst);
@@ -1921,7 +1921,7 @@ __rep_write_page(env, ip, rep, msgfp)
 
 	memcpy(dst, msgfp->info.data, msgfp->pgsize);
 #ifdef HAVE_QUEUE
-	if (msgfp->type == (u_int32_t)DB_QUEUE && msgfp->pgno != 0)
+	if (msgfp->type == (uint32_t)DB_QUEUE && msgfp->pgno != 0)
 		ret = __qam_fput(db_rep->queue_dbc,
 		     msgfp->pgno, dst, db_rep->queue_dbc->priority);
 	else
@@ -1942,7 +1942,7 @@ __rep_page_gap(env, rep, msgfp, type)
 	ENV *env;
 	REP *rep;
 	__rep_fileinfo_args *msgfp;
-	u_int32_t type;
+	uint32_t type;
 {
 	DBC *dbc;
 	DBT data, key;
@@ -2336,7 +2336,7 @@ __rep_filedone(env, ip, eid, rep, msgfp, type)
 	int eid;
 	REP *rep;
 	__rep_fileinfo_args *msgfp;
-	u_int32_t type;
+	uint32_t type;
 {
 	REGINFO *infop;
 	__rep_fileinfo_args *rfp;
@@ -2371,7 +2371,7 @@ __rep_filedone(env, ip, eid, rep, msgfp, type)
 	 * we need to do special queue processing.  Queue is handled in
 	 * several stages.
 	 */
-	if (rfp->type == (u_int32_t)DB_QUEUE &&
+	if (rfp->type == (uint32_t)DB_QUEUE &&
 	    ((ret = __rep_queue_filedone(env, ip, rep, rfp)) !=
 	    DB_REP_PAGEDONE))
 		return (ret);
@@ -2457,7 +2457,7 @@ __rep_nextfile(env, eid, rep)
 			}
 			rffree = rfp;
 		}
-		rep->infolen -= (u_int32_t)(nextinfo - info_ptr);
+		rep->infolen -= (uint32_t)(nextinfo - info_ptr);
 		MUTEX_LOCK(env, renv->mtx_regenv);
 		ret = __env_alloc(infop, sizeof(__rep_fileinfo_args) +
 		    rfp->uid.size + rfp->info.size + rfp->dir.size, &curbuf);
@@ -2617,7 +2617,7 @@ __rep_rollback(env, lsnp)
 	DB_THREAD_INFO *ip;
 	DB_LSN trunclsn;
 	int ret;
-	u_int32_t unused;
+	uint32_t unused;
 
 	db_rep = env->rep_handle;
 	rep = db_rep->region;
@@ -2672,7 +2672,7 @@ __rep_mpf_open(env, mpfp, rfp, flags)
 	ENV *env;
 	DB_MPOOLFILE **mpfp;
 	__rep_fileinfo_args *rfp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB db;
 	int ret;
@@ -2722,20 +2722,20 @@ __rep_mpf_open(env, mpfp, rfp, flags)
  *	Request a page gap.  Assumes the caller holds the rep_mutex.
  *
  * PUBLIC: int __rep_pggap_req __P((ENV *, REP *, __rep_fileinfo_args *,
- * PUBLIC:     u_int32_t));
+ * PUBLIC:     uint32_t));
  */
 int
 __rep_pggap_req(env, rep, reqfp, gapflags)
 	ENV *env;
 	REP *rep;
 	__rep_fileinfo_args *reqfp;
-	u_int32_t gapflags;
+	uint32_t gapflags;
 {
 	DBT max_pg_dbt;
 	REGINFO *infop;
 	__rep_fileinfo_args *curinfo, *tmpfp, t;
 	size_t len, msgsz;
-	u_int32_t flags;
+	uint32_t flags;
 	int alloc, master, ret;
 	u_int8_t *buf;
 
@@ -2921,8 +2921,8 @@ static int
 __rep_log_setup(env, rep, file, version, lsnp)
 	ENV *env;
 	REP *rep;
-	u_int32_t file;
-	u_int32_t version;
+	uint32_t file;
+	uint32_t version;
 	DB_LSN *lsnp;
 {
 	DB_LOG *dblp;
@@ -2996,7 +2996,7 @@ __rep_queue_filedone(env, ip, rep, rfp)
 	DB *queue_dbp;
 	DB_REP *db_rep;
 	db_pgno_t first, last;
-	u_int32_t flags;
+	uint32_t flags;
 	int empty, ret, t_ret;
 
 	db_rep = env->rep_handle;
@@ -3166,7 +3166,7 @@ __rep_reset_init(env)
 	DBT dbt;
 	char *allocated_dir, *dir, *init_name;
 	size_t cnt;
-	u_int32_t dbtvers, fvers, zero;
+	uint32_t dbtvers, fvers, zero;
 	u_int8_t *next;
 	int ret, t_ret;
 
@@ -3287,7 +3287,7 @@ out:	if (rup != NULL)
  * full file list is indicated by a NULL dbt->data.  On success, the list is
  * returned in allocated space, which becomes the responsibility of the caller.
  *
- * The file format is a u_int32_t buffer length, in native format, followed by
+ * The file format is a uint32_t buffer length, in native format, followed by
  * the file list itself, in the same format as in an UPDATE message (though
  * many parts of it in this case are meaningless).
  */
@@ -3295,14 +3295,14 @@ static int
 __rep_get_file_list(env, fhp, fvers, dbtvers, dbt)
 	ENV *env;
 	DB_FH *fhp;
-	u_int32_t fvers;
-	u_int32_t *dbtvers;
+	uint32_t fvers;
+	uint32_t *dbtvers;
 	DBT *dbt;
 {
 #ifdef HAVE_REPLICATION_THREADS
 	DBT mgrdbt;
 #endif
-	u_int32_t length, mvers;
+	uint32_t length, mvers;
 	size_t cnt;
 	int i, ret;
 
@@ -3430,10 +3430,10 @@ out:	__os_dirfree(env, names, cnt);
 static int
 __rep_unlink_by_list(env, version, files, size, count)
 	ENV *env;
-	u_int32_t version;
+	uint32_t version;
 	u_int8_t *files;
-	u_int32_t size;
-	u_int32_t count;
+	uint32_t size;
+	uint32_t count;
 {
 	DB_ENV *dbenv;
 	char **ddir, *dir;
@@ -3512,10 +3512,10 @@ __rep_remove_by_list(env, rfp, unused)
 static int
 __rep_walk_filelist(env, version, files, size, count, fn, arg)
 	ENV *env;
-	u_int32_t version;
+	uint32_t version;
 	u_int8_t *files;
-	u_int32_t size;
-	u_int32_t count;
+	uint32_t size;
+	uint32_t count;
 	FILE_WALK_FN *fn;
 	void *arg;
 {
@@ -3551,7 +3551,7 @@ __rep_walk_filelist(env, version, files, size, count, fn, arg)
 				break;
 			rffree = rfp;
 		}
-		size -= (u_int32_t)(next - files);
+		size -= (uint32_t)(next - files);
 		files = next;
 
 		if ((ret = (*fn)(env, rfp, arg)) != 0)

@@ -19,7 +19,7 @@
  *	Do an I/O.
  *
  * PUBLIC: int __os_io __P((ENV *, int, DB_FH *, db_pgno_t,
- * PUBLIC:     u_int32_t, u_int32_t, u_int32_t, u_int8_t *, size_t *));
+ * PUBLIC:     uint32_t, uint32_t, uint32_t, u_int8_t *, size_t *));
  */
 int
 __os_io(env, op, fhp, pgno, pgsize, relative, io_len, buf, niop)
@@ -27,7 +27,7 @@ __os_io(env, op, fhp, pgno, pgsize, relative, io_len, buf, niop)
 	int op;
 	DB_FH *fhp;
 	db_pgno_t pgno;
-	u_int32_t pgsize, relative, io_len;
+	uint32_t pgsize, relative, io_len;
 	u_int8_t *buf;
 	size_t *niop;
 {
@@ -43,8 +43,8 @@ __os_io(env, op, fhp, pgno, pgsize, relative, io_len, buf, niop)
 	 *
 	 * This routine is used in one of two ways: reading bytes from an
 	 * absolute offset and reading a specific database page.  All of
-	 * our absolute offsets are known to fit into a u_int32_t, while
-	 * our database pages might be at offsets larger than a u_int32_t.
+	 * our absolute offsets are known to fit into a uint32_t, while
+	 * our database pages might be at offsets larger than a uint32_t.
 	 */
 	DB_ASSERT(env, F_ISSET(fhp, DB_FH_OPENED) && fhp->fd != -1);
 	DB_ASSERT(env, (pgno == 0 && pgsize == 0) || relative == 0);
@@ -217,7 +217,7 @@ __os_read(env, fhp, addr, len, nrp)
 	}
 
 	for (taddr = addr, offset = 0;
-	    offset < len; taddr += nr, offset += (u_int32_t)nr) {
+	    offset < len; taddr += nr, offset += (uint32_t)nr) {
 		LAST_PANIC_CHECK_BEFORE_IO(env);
 		RETRY_CHK(((nr = read(fhp->fd,
 		    CHAR_STAR_CAST taddr, len - offset)) < 0 ? 1 : 0), ret);
@@ -319,7 +319,7 @@ __os_physwrite(env, fhp, addr, len, nwp)
 	}
 
 	for (taddr = addr, offset = 0;
-	    offset < len; taddr += nw, offset += (u_int32_t)nw) {
+	    offset < len; taddr += nw, offset += (uint32_t)nw) {
 		LAST_PANIC_CHECK_BEFORE_IO(env);
 		RETRY_CHK(((nw = write(fhp->fd,
 		    CHAR_STAR_CAST taddr, len - offset)) < 0 ? 1 : 0), ret);

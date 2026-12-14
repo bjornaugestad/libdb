@@ -51,7 +51,7 @@ main(argc, argv)
 	int ret, update, verbose;
 	char *backup_dir, **data_dir, *home, *log_dir, *passwd;
 	char home_buf[DB_MAXPATHLEN], time_buf[CTIME_BUFLEN];
-	u_int32_t flags;
+	uint32_t flags;
 
 	/*
 	 * Make sure all verbose message are output before any error messages

@@ -77,20 +77,20 @@ extern "C" {
 
 struct __db_hoff_stats {
 	/* Per-waiter samples. */
-	u_int32_t *rounds;	/* flush rounds crossed while waiting */
-	u_int32_t *wait_us;	/* enqueue -> woken+region reacquired */
-	u_int32_t *block_us;	/* enqueue -> woken (blocked only) */
-	u_int32_t *reacq_us;	/* woken -> region lock reacquired */
-	u_int32_t nwait;
-	u_int32_t wait_over;
+	uint32_t *rounds;	/* flush rounds crossed while waiting */
+	uint32_t *wait_us;	/* enqueue -> woken+region reacquired */
+	uint32_t *block_us;	/* enqueue -> woken (blocked only) */
+	uint32_t *reacq_us;	/* woken -> region lock reacquired */
+	uint32_t nwait;
+	uint32_t wait_over;
 
 	/* Per-round samples, recorded by the leader. */
-	u_int32_t *hold_us;	/* in_flush++ -> waiters woken */
-	u_int32_t *fsync_us;	/* the __os_fsync call itself */
-	u_int32_t *woke;	/* waiters released by this round */
-	u_int32_t *baton;	/* 1 if this round handed the FLUSH baton on */
-	u_int32_t nround;
-	u_int32_t round_over;
+	uint32_t *hold_us;	/* in_flush++ -> waiters woken */
+	uint32_t *fsync_us;	/* the __os_fsync call itself */
+	uint32_t *woke;	/* waiters released by this round */
+	uint32_t *baton;	/* 1 if this round handed the FLUSH baton on */
+	uint32_t nround;
+	uint32_t round_over;
 };
 
 /*
@@ -100,8 +100,8 @@ struct __db_hoff_stats {
  * stock builds for functions that do not exist in them.
  */
 void __db_hoff_init (void);
-void __db_hoff_wait (u_int32_t, u_int32_t, u_int32_t, u_int32_t);
-void __db_hoff_round (u_int32_t, u_int32_t, u_int32_t, u_int32_t);
+void __db_hoff_wait (uint32_t, uint32_t, uint32_t, uint32_t);
+void __db_hoff_round (uint32_t, uint32_t, uint32_t, uint32_t);
 void __db_hoff_dump (const char *);
 
 #define	DB_HOFF_DECL_WAIT						\
@@ -111,11 +111,11 @@ void __db_hoff_dump (const char *);
 
 #define	DB_HOFF_DECL_ROUND						\
 	db_timespec __hoff_h0, __hoff_h1, __hoff_f0, __hoff_f1;		\
-	u_int32_t __hoff_woke = 0, __hoff_baton = 0;			\
+	uint32_t __hoff_woke = 0, __hoff_baton = 0;			\
 	int __hoff_leader = 0
 
 #define	DB_HOFF_US(a, b)						\
-	((u_int32_t)(((b).tv_sec - (a).tv_sec) * 1000000 +		\
+	((uint32_t)(((b).tv_sec - (a).tv_sec) * 1000000 +		\
 	    ((b).tv_nsec - (a).tv_nsec) / 1000))
 
 /* Waiter: about to enqueue and drop the region lock. */
@@ -136,7 +136,7 @@ void __db_hoff_dump (const char *);
 		if (__hoff_waited) {					\
 			__os_gettime(env, &__hoff_t2, 1);		\
 			__db_hoff_wait(				 	\
-			    (u_int32_t)((lp)->hoff_round - __hoff_round0), \
+			    (uint32_t)((lp)->hoff_round - __hoff_round0), \
 			    DB_HOFF_US(__hoff_t0, __hoff_t2),		\
 			    DB_HOFF_US(__hoff_t0, __hoff_t1),		\
 			    DB_HOFF_US(__hoff_t1, __hoff_t2));		\

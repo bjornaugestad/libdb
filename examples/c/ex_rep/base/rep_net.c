@@ -23,7 +23,7 @@
 #include "dbinc/queue.h"		/* !!!: for the LIST_XXX macros. */
 #endif
 
-int machtab_add (machtab_t *, socket_t, u_int32_t, int, int *);
+int machtab_add (machtab_t *, socket_t, uint32_t, int, int *);
 #ifdef DIAGNOSTIC
 void machtab_print (machtab_t *);
 #endif
@@ -66,7 +66,7 @@ struct __machtab {
 	LIST_HEAD(__machlist, __member) machlist;
 	int nextid;
 	mutex_t mtmutex;
-	u_int32_t timeout_time;
+	uint32_t timeout_time;
 	int current;
 	int max;
 	int nsites;
@@ -74,7 +74,7 @@ struct __machtab {
 
 /* Data structure that describes each entry in the machtab. */
 struct __member {
-	u_int32_t hostaddr;	/* Host IP address. */
+	uint32_t hostaddr;	/* Host IP address. */
 	int port;		/* Port number. */
 	int eid;		/* Application-specific machine id. */
 	socket_t fd;		/* File descriptor for the socket. */
@@ -82,8 +82,8 @@ struct __member {
 				/* For linked list of all members we know of. */
 };
 
-static int quote_send_broadcast __P((machtab_t *, const DBT *, const DBT *, u_int32_t));
-static int quote_send_one (const DBT *, const DBT *, socket_t, u_int32_t);
+static int quote_send_broadcast __P((machtab_t *, const DBT *, const DBT *, uint32_t));
+static int quote_send_one (const DBT *, const DBT *, socket_t, uint32_t);
 
 /*
  * machtab_init --
@@ -128,7 +128,7 @@ int
 machtab_add(machtab, fd, hostaddr, port, idp)
 	machtab_t *machtab;
 	socket_t fd;
-	u_int32_t hostaddr;
+	uint32_t hostaddr;
 	int port, *idp;
 {
 	int ret;
@@ -190,7 +190,7 @@ int
 machtab_getinfo(machtab, eid, hostp, portp)
 	machtab_t *machtab;
 	int eid;
-	u_int32_t *hostp;
+	uint32_t *hostp;
 	int *portp;
 {
 	int ret;
@@ -268,7 +268,7 @@ void
 machtab_parm(machtab, nump, timeoutp)
 	machtab_t *machtab;
 	int *nump;
-	u_int32_t *timeoutp;
+	uint32_t *timeoutp;
 {
 	if (machtab->nsites == 0)
 		*nump = machtab->max;
@@ -424,7 +424,7 @@ get_connected_socket(machtab, progname, remotehost, port, is_open, eidp)
 	socket_t s;
 	struct hostent *hp;
 	struct sockaddr_in si;
-	u_int32_t addr;
+	uint32_t addr;
 	u_int16_t nport;
 
 	*is_open = 0;
@@ -486,7 +486,7 @@ get_next_message(fd, rec, control)
 	DBT *rec, *control;
 {
 	size_t nr;
-	u_int32_t rsize, csize;
+	uint32_t rsize, csize;
 	u_int8_t *recbuf, *controlbuf;
 
 	/*
@@ -592,7 +592,7 @@ quote_send(dbenv, control, rec, lsnp, eid, flags)
 	const DBT *control, *rec;
 	const DB_LSN *lsnp;
 	int eid;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	int n, ret, t_ret;
 	socket_t fd;
@@ -657,7 +657,7 @@ static int
 quote_send_broadcast(machtab, rec, control, flags)
 	machtab_t *machtab;
 	const DBT *rec, *control;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	int ret, sent;
 	member_t *m, *next;
@@ -699,7 +699,7 @@ static int
 quote_send_one(rec, control, fd, flags)
 	const DBT *rec, *control;
 	socket_t fd;
-	u_int32_t flags;
+	uint32_t flags;
 
 {
 	int retry;

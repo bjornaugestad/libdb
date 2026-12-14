@@ -29,7 +29,7 @@ main(argc, argv)
 	extern char *optarg;
 	extern int optind;
 	DB_ENV *dbenv;
-	u_int32_t atype;
+	uint32_t atype;
 	time_t now;
 	u_long secs, usecs;
 	int rejected, ch, exitval, ret, verbose;

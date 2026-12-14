@@ -37,12 +37,12 @@
 #define	NLOOKUP	4000		/* repeated gets to drive hash searches */
 
 /* Sum put_counter across all cache regions (default nreg == 1). */
-static u_int32_t
+static uint32_t
 sum_put_counter(ENV *env)
 {
 	DB_MPOOL *dbmp;
 	MPOOL *mp;
-	u_int32_t i, sum;
+	uint32_t i, sum;
 
 	dbmp = env->mp_handle;
 	mp = dbmp->reginfo[0].primary;
@@ -66,7 +66,7 @@ main(int argc, char *argv[])
 	DB_MPOOL_STAT *gsp;
 	DBT key, data;
 	ENV *env;
-	u_int32_t i, k, pc;
+	uint32_t i, k, pc;
 	int bad, ret;
 	char vbuf[256];
 
@@ -100,7 +100,7 @@ main(int argc, char *argv[])
 		key.size = sizeof(k);
 		snprintf(vbuf, sizeof(vbuf), "value-%u-padding-padding", i);
 		data.data = vbuf;
-		data.size = (u_int32_t)strlen(vbuf) + 1;
+		data.size = (uint32_t)strlen(vbuf) + 1;
 		if ((ret = dbp->put(dbp, NULL, &key, &data, 0)) != 0) {
 			printf("VERDICT s3_mpool_counters FAIL put %u: %s\n",
 			    i, db_strerror(ret));

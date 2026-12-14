@@ -16,13 +16,13 @@
 
 static int __db_join_close_pp (DBC *);
 static int __db_join_cmp (const void *, const void *);
-static int __db_join_del (DBC *, u_int32_t);
-static int __db_join_get (DBC *, DBT *, DBT *, u_int32_t);
-static int __db_join_get_pp (DBC *, DBT *, DBT *, u_int32_t);
-static int __db_join_getnext (DBC *, DBT *, DBT *, u_int32_t, u_int32_t);
+static int __db_join_del (DBC *, uint32_t);
+static int __db_join_get (DBC *, DBT *, DBT *, uint32_t);
+static int __db_join_get_pp (DBC *, DBT *, DBT *, uint32_t);
+static int __db_join_getnext (DBC *, DBT *, DBT *, uint32_t, uint32_t);
 static int __db_join_primget __P((DB *, DB_THREAD_INFO *,
-    DB_TXN *, DB_LOCKER *, DBT *, DBT *, u_int32_t));
-static int __db_join_put (DBC *, DBT *, DBT *, u_int32_t);
+    DB_TXN *, DB_LOCKER *, DBT *, DBT *, uint32_t));
+static int __db_join_put (DBC *, DBT *, DBT *, uint32_t);
 
 /*
  * Check to see if the Nth secondary cursor of join cursor jc is pointing
@@ -65,19 +65,19 @@ static int __db_join_put (DBC *, DBT *, DBT *, u_int32_t);
  * key and data are returned.  When no more items are left in the join
  * set, the  c_next operation off the join cursor will return DB_NOTFOUND.
  *
- * PUBLIC: int __db_join (DB *, DBC **, DBC **, u_int32_t);
+ * PUBLIC: int __db_join (DB *, DBC **, DBC **, uint32_t);
  */
 int
 __db_join(primary, curslist, dbcp, flags)
 	DB *primary;
 	DBC **curslist, **dbcp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *dbc;
 	ENV *env;
 	JOIN_CURSOR *jc;
 	size_t ncurs, nslots;
-	u_int32_t i;
+	uint32_t i;
 	int ret;
 
 	env = primary->env;
@@ -172,7 +172,7 @@ __db_join(primary, curslist, dbcp, flags)
 		jc->j_fdupcurs[i] = NULL;
 		jc->j_exhausted[i] = 0;
 	}
-	jc->j_ncurs = (u_int32_t)ncurs;
+	jc->j_ncurs = (uint32_t)ncurs;
 
 	/*
 	 * If DB_JOIN_NOSORT is not set, optimize secondary cursors by
@@ -282,7 +282,7 @@ __db_join_put(dbc, key, data, flags)
 	DBC *dbc;
 	DBT *key;
 	DBT *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(dbc, NULL);
 	COMPQUIET(key, NULL);
@@ -294,7 +294,7 @@ __db_join_put(dbc, key, data, flags)
 static int
 __db_join_del(dbc, flags)
 	DBC *dbc;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(dbc, NULL);
 	COMPQUIET(flags, 0);
@@ -309,12 +309,12 @@ static int
 __db_join_get_pp(dbc, key, data, flags)
 	DBC *dbc;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_THREAD_INFO *ip;
 	ENV *env;
-	u_int32_t handle_check, save_flags;
+	uint32_t handle_check, save_flags;
 	int ret, t_ret;
 
 	dbp = dbc->dbp;
@@ -380,7 +380,7 @@ static int
 __db_join_get(dbc, key_arg, data_arg, flags)
 	DBC *dbc;
 	DBT *key_arg, *data_arg;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DBC *cp;
@@ -388,7 +388,7 @@ __db_join_get(dbc, key_arg, data_arg, flags)
 	ENV *env;
 	JOIN_CURSOR *jc;
 	int db_manage_data, ret;
-	u_int32_t i, j, operation, opmods;
+	uint32_t i, j, operation, opmods;
 
 	dbp = dbc->dbp;
 	env = dbp->env;
@@ -729,7 +729,7 @@ __db_join_close(dbc)
 	ENV *env;
 	JOIN_CURSOR *jc;
 	int ret, t_ret;
-	u_int32_t i;
+	uint32_t i;
 
 	jc = (JOIN_CURSOR *)dbc->internal;
 	dbp = dbc->dbp;
@@ -797,7 +797,7 @@ static int
 __db_join_getnext(dbc, key, data, exhausted, opmods)
 	DBC *dbc;
 	DBT *key, *data;
-	u_int32_t exhausted, opmods;
+	uint32_t exhausted, opmods;
 {
 	int ret, cmp;
 	DB *dbp;
@@ -883,10 +883,10 @@ __db_join_primget(dbp, ip, txn, locker, key, data, flags)
 	DB_TXN *txn;
 	DB_LOCKER  *locker;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *dbc;
-	u_int32_t rmw;
+	uint32_t rmw;
 	int ret, t_ret;
 
 	if ((ret = __db_cursor_int(dbp, ip,

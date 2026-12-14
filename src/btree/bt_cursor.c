@@ -14,20 +14,20 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-static int  __bam_bulk (DBC *, DBT *, u_int32_t);
+static int  __bam_bulk (DBC *, DBT *, uint32_t);
 static int  __bamc_close (DBC *, db_pgno_t, int *);
-static int  __bamc_del (DBC *, u_int32_t);
+static int  __bamc_del (DBC *, uint32_t);
 static int  __bamc_destroy (DBC *);
-static int  __bamc_get (DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *);
+static int  __bamc_get (DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
 static int  __bamc_getstack (DBC *);
 static int  __bamc_next (DBC *, int, int);
 static int  __bamc_physdel (DBC *);
 static int  __bamc_prev (DBC *);
-static int  __bamc_put (DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *);
+static int  __bamc_put (DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
 static int  __bamc_search __P((DBC *,
-		db_pgno_t, const DBT *, u_int32_t, int *));
+		db_pgno_t, const DBT *, uint32_t, int *));
 static int  __bamc_writelock (DBC *);
-static int  __bam_getboth_finddatum (DBC *, DBT *, u_int32_t);
+static int  __bam_getboth_finddatum (DBC *, DBT *, uint32_t);
 static int  __bam_getbothc (DBC *, DBT *);
 static int  __bam_get_prev (DBC *);
 static int  __bam_isopd (DBC *, db_pgno_t *);
@@ -344,7 +344,7 @@ __bamc_close(dbc, root_pgno, rmroot)
 	ENV *env;
 	PAGE *h;
 	int cdb_lock, ret;
-	u_int32_t count;
+	uint32_t count;
 
 	dbp = dbc->dbp;
 	env = dbp->env;
@@ -805,13 +805,13 @@ __bamc_count(dbc, recnop)
 static int
 __bamc_del(dbc, flags)
 	DBC *dbc;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	BTREE_CURSOR *cp;
 	DB *dbp;
 	DB_MPOOLFILE *mpf;
 	int ret, t_ret;
-	u_int32_t count;
+	uint32_t count;
 
 	dbp = dbc->dbp;
 	mpf = dbp->mpf;
@@ -903,12 +903,12 @@ err:	/*
  *	Duplicate a btree cursor, such that the new one holds appropriate
  *	locks for the position of the original.
  *
- * PUBLIC: int __bamc_dup (DBC *, DBC *, u_int32_t);
+ * PUBLIC: int __bamc_dup (DBC *, DBC *, uint32_t);
  */
 int
 __bamc_dup(orig_dbc, new_dbc, flags)
 	DBC *orig_dbc, *new_dbc;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	BTREE_CURSOR *orig, *new;
 
@@ -937,7 +937,7 @@ static int
 __bamc_get(dbc, key, data, flags, pgnop)
 	DBC *dbc;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 	db_pgno_t *pgnop;
 {
 	BTREE_CURSOR *cp;
@@ -1191,7 +1191,7 @@ static int
 __bam_bulk(dbc, data, flags)
 	DBC *dbc;
 	DBT *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	BKEYDATA *bk;
 	BOVERFLOW *bo;
@@ -1200,7 +1200,7 @@ __bam_bulk(dbc, data, flags)
 	db_indx_t *inp, indx, pg_keyoff;
 	int32_t  *endp, key_off, *offp, *saveoffp;
 	u_int8_t *dbuf, *dp, *np;
-	u_int32_t key_size, pagesize, size, space;
+	uint32_t key_size, pagesize, size, space;
 	int adj, is_key, need_pg, next_key, no_dup, rec_key, ret;
 
 	ret = 0;
@@ -1318,7 +1318,7 @@ next_pg:
 get_key_space:
 						/* Nothing added, then error. */
 						if (offp == endp) {
-							data->size = (u_int32_t)
+							data->size = (uint32_t)
 							    DB_ALIGN(size +
 							    pagesize, 1024);
 							return
@@ -1454,7 +1454,7 @@ get_space:
 					if (offp >=
 					    (is_key ? &endp[-1] : endp) ||
 					    F_ISSET(dbc, DBC_FROM_DB_GET)) {
-						data->size = (u_int32_t)
+						data->size = (uint32_t)
 						    DB_ALIGN(size +
 						    data->ulen - space, 1024);
 						return (DB_BUFFER_SMALL);
@@ -1537,12 +1537,12 @@ get_space:
  *	Dump overflow record into the buffer.
  *	The space requirements have already been checked.
  * PUBLIC: int __bam_bulk_overflow
- * PUBLIC:    (DBC *, u_int32_t, db_pgno_t, u_int8_t *);
+ * PUBLIC:    (DBC *, uint32_t, db_pgno_t, u_int8_t *);
  */
 int
 __bam_bulk_overflow(dbc, len, pgno, dp)
 	DBC *dbc;
-	u_int32_t len;
+	uint32_t len;
 	db_pgno_t pgno;
 	u_int8_t *dp;
 {
@@ -1562,7 +1562,7 @@ __bam_bulk_overflow(dbc, len, pgno, dp)
  * the overflow tree.
  * PUBLIC: int __bam_bulk_duplicates __P((DBC *,
  * PUBLIC:       db_pgno_t, u_int8_t *, int32_t *,
- * PUBLIC:	 int32_t **, u_int8_t **, u_int32_t *, int));
+ * PUBLIC:	 int32_t **, u_int8_t **, uint32_t *, int));
  */
 int
 __bam_bulk_duplicates(dbc, pgno, dbuf, keyoff, offpp, dpp, spacep, no_dup)
@@ -1571,7 +1571,7 @@ __bam_bulk_duplicates(dbc, pgno, dbuf, keyoff, offpp, dpp, spacep, no_dup)
 	u_int8_t *dbuf;
 	int32_t *keyoff, **offpp;
 	u_int8_t **dpp;
-	u_int32_t *spacep;
+	uint32_t *spacep;
 	int no_dup;
 {
 	BKEYDATA *bk;
@@ -1583,7 +1583,7 @@ __bam_bulk_duplicates(dbc, pgno, dbuf, keyoff, offpp, dpp, spacep, no_dup)
 	PAGE *pg;
 	db_indx_t indx, *inp;
 	int32_t *offp;
-	u_int32_t pagesize, size, space;
+	uint32_t pagesize, size, space;
 	u_int8_t *dp, *np;
 	int first, need_pg, ret, t_ret;
 
@@ -1974,7 +1974,7 @@ static int
 __bam_getboth_finddatum(dbc, data, flags)
 	DBC *dbc;
 	DBT *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	BTREE_CURSOR *cp;
 	DB *dbp;
@@ -2080,7 +2080,7 @@ static int
 __bamc_put(dbc, key, data, flags, pgnop)
 	DBC *dbc;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 	db_pgno_t *pgnop;
 {
 	BTREE *t;
@@ -2090,7 +2090,7 @@ __bamc_put(dbc, key, data, flags, pgnop)
 	DB_MPOOLFILE *mpf;
 	db_pgno_t root_pgno;
 	int cmp, exact, gone, own, ret, stack;
-	u_int32_t iiop;
+	uint32_t iiop;
 	void *arg;
 
 	dbp = dbc->dbp;
@@ -2637,7 +2637,7 @@ __bamc_search(dbc, root_pgno, key, flags, exactp)
 	DBC *dbc;
 	db_pgno_t root_pgno;
 	const DBT *key;
-	u_int32_t flags;
+	uint32_t flags;
 	int *exactp;
 {
 	BTREE *t;
@@ -2647,7 +2647,7 @@ __bamc_search(dbc, root_pgno, key, flags, exactp)
 	db_indx_t base, indx, *inp, lim;
 	db_pgno_t bt_lpgno;
 	db_recno_t recno;
-	u_int32_t sflags;
+	uint32_t sflags;
 	int bulk, cmp, ret, t_ret;
 
 	COMPQUIET(cmp, 0);
@@ -3294,7 +3294,7 @@ __bam_dup_rekey(dbc, key)
 	DB *dbp;
 	PAGE *h;
 	db_indx_t indx;
-	u_int32_t have, need;
+	uint32_t have, need;
 	int bigkey, ret;
 
 	dbp = dbc->dbp;
@@ -3364,7 +3364,7 @@ __bam_rekey_slot(dbc, key)
 	DBT bk_hdr;
 	PAGE *h;
 	db_indx_t indx;
-	u_int32_t have, need;
+	uint32_t have, need;
 	int bigkey, ret;
 
 	dbp = dbc->dbp;

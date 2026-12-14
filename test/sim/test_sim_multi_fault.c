@@ -117,8 +117,8 @@ populate(seed)
 			continue;
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-		data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+		data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 		/* An ENOSPC write may fail the put/commit cleanly. */
 		if (db->put(db, txn, &key, &data, 0) != 0) {
 			(void)txn->abort(txn);
@@ -139,8 +139,8 @@ populate(seed)
 	if (env->txn_begin(env, NULL, &txn, 0) == 0) {
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-		data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+		data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 		(void)db->put(db, txn, &key, &data, 0);
 	}
 
@@ -191,7 +191,7 @@ main(argc, argv)
 		ncommitted++;
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 		ret = db->get(db, NULL, &key, &data, 0);
 		if (ret == 0) {
 			if (data.size != strlen(vbuf) + 1 ||
@@ -204,7 +204,7 @@ main(argc, argv)
 	mkrec(NCOMMIT, kbuf, vbuf);
 	memset(&key, 0, sizeof(key));
 	memset(&data, 0, sizeof(data));
-	key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+	key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 	if (db->get(db, NULL, &key, &data, 0) == 0)
 		saw_uncommitted = 1;
 	__db_sim_deactivate();

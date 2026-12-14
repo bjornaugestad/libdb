@@ -353,7 +353,7 @@ int dbPutGet(CuTest *ct, DB *dbp)
 		key.size = sizeof(cnt);
 
 		data.data = buf;
-		data.size = (u_int32_t)strlen(buf) + 1;
+		data.size = (uint32_t)strlen(buf) + 1;
 
 		CuAssert(ct, "DB->put",
 		    dbp->put(dbp, NULL, &key, &data, 0) == 0);

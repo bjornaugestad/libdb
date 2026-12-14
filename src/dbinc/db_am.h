@@ -43,7 +43,7 @@ extern "C" {
  *                         exactly as the old single dbp->mutex behaved).
  */
 #define	DB_CURSOR_PART_HASH(v)						\
-	((u_int32_t)(((u_int32_t)(uintptr_t)(v) * 2654435761U) >> 29) &	\
+	((uint32_t)(((uint32_t)(uintptr_t)(v) * 2654435761U) >> 29) &	\
 	    (DB_CURSOR_NPART - 1))
 
 #define	DB_CURSOR_PART_PICK(dbp, ip)	__db_cursor_part(dbp)
@@ -62,7 +62,7 @@ struct __db_foreign_info; \
  */
 struct __db_foreign_info {
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 	int (*callback) (DB *, const DBT *, DBT *, const DBT *, int *);
 
 	/*

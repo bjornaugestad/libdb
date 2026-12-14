@@ -167,7 +167,7 @@ run_once(seed, sc, silent_bad, out_hash)
 			memcpy(page + CKOFF, &ck, sizeof(ck));
 
 			ret = __os_io(env, DB_IO_WRITE, fhp, 0, 0,
-			    (u_int32_t)off, PGSZ, page, &nio);
+			    (uint32_t)off, PGSZ, page, &nio);
 			if (ret != 0 || nio != PGSZ)
 				continue;   /* ENOSPC / short: skip this ver */
 			(void)__os_fsync(env, fhp);
@@ -178,7 +178,7 @@ run_once(seed, sc, silent_bad, out_hash)
 			 * bit / stale version may be injected). */
 			memset(page, 0, sizeof(page));
 			ret = __os_io(env, DB_IO_READ, fhp, 0, 0,
-			    (u_int32_t)off, PGSZ, page, &nio);
+			    (uint32_t)off, PGSZ, page, &nio);
 			if (ret != 0 || nio != PGSZ)
 				continue;
 

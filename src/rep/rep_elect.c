@@ -27,17 +27,17 @@
     ((rep)->votes >= (rep)->nvotes && winner == (rep)->eid)
 
 static void __rep_cmp_vote __P((ENV *, REP *, int, DB_LSN *,
-    u_int32_t, u_int32_t, u_int32_t, u_int32_t, u_int32_t));
+    uint32_t, uint32_t, uint32_t, uint32_t, uint32_t));
 static int __rep_elect_init
-	       (ENV *, u_int32_t, u_int32_t, int *, u_int32_t *);
-static int __rep_fire_elected (ENV *, REP *, u_int32_t);
+	       (ENV *, uint32_t, uint32_t, int *, uint32_t *);
+static int __rep_fire_elected (ENV *, REP *, uint32_t);
 static void __rep_elect_master (ENV *, REP *);
-static int __rep_grow_sites (ENV *, u_int32_t);
-static void __rep_send_vote __P((ENV *, DB_LSN *, u_int32_t,
-    u_int32_t, u_int32_t, u_int32_t, u_int32_t, u_int32_t, int,
-    u_int32_t, u_int32_t));
-static int __rep_tally (ENV *, REP *, int, u_int32_t *, u_int32_t, int);
-static int __rep_wait (ENV *, db_timeout_t *, int, u_int32_t, u_int32_t);
+static int __rep_grow_sites (ENV *, uint32_t);
+static void __rep_send_vote __P((ENV *, DB_LSN *, uint32_t,
+    uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, int,
+    uint32_t, uint32_t));
+static int __rep_tally (ENV *, REP *, int, uint32_t *, uint32_t, int);
+static int __rep_wait (ENV *, db_timeout_t *, int, uint32_t, uint32_t);
 
 /*
  * __rep_elect_pp --
@@ -45,13 +45,13 @@ static int __rep_wait (ENV *, db_timeout_t *, int, u_int32_t, u_int32_t);
  *	a new master.
  *
  * PUBLIC:  int __rep_elect_pp
- * PUBLIC:      (DB_ENV *, u_int32_t, u_int32_t, u_int32_t);
+ * PUBLIC:      (DB_ENV *, uint32_t, uint32_t, uint32_t);
  */
 int
 __rep_elect_pp(dbenv, given_nsites, nvotes, flags)
 	DB_ENV *dbenv;
-	u_int32_t given_nsites, nvotes;
-	u_int32_t flags;
+	uint32_t given_nsites, nvotes;
+	uint32_t flags;
 {
 	DB_REP *db_rep;
 	ENV *env;
@@ -108,13 +108,13 @@ __rep_elect_pp(dbenv, given_nsites, nvotes, flags)
  *	a new master after master failure.
  *
  * PUBLIC:  int __rep_elect_int
- * PUBLIC:      (ENV *, u_int32_t, u_int32_t, u_int32_t);
+ * PUBLIC:      (ENV *, uint32_t, uint32_t, uint32_t);
  */
 int
 __rep_elect_int(env, given_nsites, nvotes, flags)
 	ENV *env;
-	u_int32_t given_nsites, nvotes;
-	u_int32_t flags;
+	uint32_t given_nsites, nvotes;
+	uint32_t flags;
 {
 	DB_LOG *dblp;
 	DB_LOGC *logc;
@@ -125,8 +125,8 @@ __rep_elect_int(env, given_nsites, nvotes, flags)
 	REP *rep;
 	int done, elected, in_progress;
 	int need_req, ret, send_vote, t_ret;
-	u_int32_t ack, ctlflags, data_gen, egen, nsites;
-	u_int32_t orig_tally, priority, realpri, repflags, tiebreaker;
+	uint32_t ack, ctlflags, data_gen, egen, nsites;
+	uint32_t orig_tally, priority, realpri, repflags, tiebreaker;
 	db_timeout_t timeout;
 
 	COMPQUIET(flags, 0);
@@ -669,7 +669,7 @@ __rep_vote1(env, rp, rec, eid)
 	__rep_egen_args egen_arg;
 	__rep_vote_info_v5_args tmpvi5;
 	__rep_vote_info_args tmpvi, *vi;
-	u_int32_t egen;
+	uint32_t egen;
 	int elected, master, resend, ret;
 	u_int8_t buf[__REP_MAXMSG_SIZE];
 	size_t len;
@@ -693,15 +693,15 @@ __rep_vote1(env, rp, rec, eid)
 	}
 
 	/*
-	 * In 4.7 we changed to having fixed sized u_int32_t's from
+	 * In 4.7 we changed to having fixed sized uint32_t's from
 	 * non-fixed 'int' fields in the vote structure.
 	 */
 	if (rp->rep_version < DB_REPVERSION_47) {
 		ovi = (REP_OLD_VOTE_INFO *)rec->data;
 		tmpvi.egen = ovi->egen;
-		tmpvi.nsites = (u_int32_t)ovi->nsites;
-		tmpvi.nvotes = (u_int32_t)ovi->nvotes;
-		tmpvi.priority = (u_int32_t)ovi->priority;
+		tmpvi.nsites = (uint32_t)ovi->nsites;
+		tmpvi.nvotes = (uint32_t)ovi->nvotes;
+		tmpvi.priority = (uint32_t)ovi->priority;
 		tmpvi.tiebreaker = ovi->tiebreaker;
 		tmpvi.data_gen = 0;
 	} else if (rp->rep_version < DB_REPVERSION_52) {
@@ -909,7 +909,7 @@ __rep_vote2(env, rp, rec, eid)
 	REP *rep;
 	REP_OLD_VOTE_INFO *ovi;
 	__rep_vote_info_args tmpvi, *vi;
-	u_int32_t egen;
+	uint32_t egen;
 	int ret;
 
 	ret = 0;
@@ -943,15 +943,15 @@ __rep_vote2(env, rp, rec, eid)
 	 * already received.
 	 */
 	/*
-	 * In 4.7 we changed to having fixed sized u_int32_t's from
+	 * In 4.7 we changed to having fixed sized uint32_t's from
 	 * non-fixed 'int' fields in the vote structure.
 	 */
 	if (rp->rep_version < DB_REPVERSION_47) {
 		ovi = (REP_OLD_VOTE_INFO *)rec->data;
 		tmpvi.egen = ovi->egen;
-		tmpvi.nsites = (u_int32_t)ovi->nsites;
-		tmpvi.nvotes = (u_int32_t)ovi->nvotes;
-		tmpvi.priority = (u_int32_t)ovi->priority;
+		tmpvi.nsites = (uint32_t)ovi->nsites;
+		tmpvi.nvotes = (uint32_t)ovi->nvotes;
+		tmpvi.priority = (uint32_t)ovi->priority;
 		tmpvi.tiebreaker = ovi->tiebreaker;
 	} else
 		if ((ret = __rep_vote_info_unmarshal(env,
@@ -1032,12 +1032,12 @@ __rep_tally(env, rep, eid, countp, egen, phase)
 	ENV *env;
 	REP *rep;
 	int eid;
-	u_int32_t *countp;
-	u_int32_t egen;
+	uint32_t *countp;
+	uint32_t egen;
 	int phase;
 {
 	REP_VTALLY *tally, *vtp;
-	u_int32_t i;
+	uint32_t i;
 	int ret;
 
 	if (rep->nsites > rep->asites &&
@@ -1103,8 +1103,8 @@ __rep_cmp_vote(env, rep, eid, lsnp, priority, gen, data_gen, tiebreaker, flags)
 	REP *rep;
 	int eid;
 	DB_LSN *lsnp;
-	u_int32_t priority;
-	u_int32_t data_gen, flags, gen, tiebreaker;
+	uint32_t priority;
+	uint32_t data_gen, flags, gen, tiebreaker;
 {
 	int better, cmp, electable;
 
@@ -1231,9 +1231,9 @@ __rep_cmp_vote(env, rep, eid, lsnp, priority, gen, data_gen, tiebreaker, flags)
 static int
 __rep_elect_init(env, nsites, nvotes, beginp, otally)
 	ENV *env;
-	u_int32_t nsites, nvotes;
+	uint32_t nsites, nvotes;
 	int *beginp;
-	u_int32_t *otally;
+	uint32_t *otally;
 {
 	DB_REP *db_rep;
 	REP *rep;
@@ -1311,7 +1311,7 @@ static int
 __rep_fire_elected(env, rep, egen)
 	ENV *env;
 	REP *rep;
-	u_int32_t egen;
+	uint32_t egen;
 {
 	REP_EVENT_LOCK(env);
 	if (rep->notified_egen < egen) {
@@ -1347,12 +1347,12 @@ __rep_wait(env, timeoutp, full_elect, egen, flags)
 	ENV *env;
 	db_timeout_t *timeoutp;
 	int full_elect;
-	u_int32_t egen, flags;
+	uint32_t egen, flags;
 {
 	DB_REP *db_rep;
 	REP *rep;
 	int done;
-	u_int32_t sleeptime, sleeptotal, timeout;
+	uint32_t sleeptime, sleeptotal, timeout;
 
 	db_rep = env->rep_handle;
 	rep = db_rep->region;
@@ -1403,13 +1403,13 @@ __rep_wait(env, timeoutp, full_elect, egen, flags)
 static int
 __rep_grow_sites(env, nsites)
 	ENV *env;
-	u_int32_t nsites;
+	uint32_t nsites;
 {
 	REGENV *renv;
 	REGINFO *infop;
 	REP *rep;
 	int ret, *tally;
-	u_int32_t nalloc;
+	uint32_t nalloc;
 
 	rep = env->rep_handle->region;
 
@@ -1476,8 +1476,8 @@ __rep_send_vote(env, lsnp,
 	ENV *env;
 	DB_LSN *lsnp;
 	int eid;
-	u_int32_t nsites, nvotes, pri;
-	u_int32_t flags, egen, data_gen, tie, vtype;
+	uint32_t nsites, nvotes, pri;
+	uint32_t flags, egen, data_gen, tie, vtype;
 {
 	DB_REP *db_rep;
 	DBT vote_dbt;

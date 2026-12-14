@@ -96,19 +96,19 @@ typedef struct __tuner_ff_stat {
 	uintmax_t pgsize_dup_dist[NUM_PGSIZES][DIST_DIVISION];
 
 	/* Info used to track stats across page in a traverse. */
-	u_int32_t pg_leaf_offset[NUM_PGSIZES];
-	u_int32_t pg_dup_offset[NUM_PGSIZES];
+	uint32_t pg_leaf_offset[NUM_PGSIZES];
+	uint32_t pg_dup_offset[NUM_PGSIZES];
 }TUNER_FF_STAT;
 
-static int __tuner_analyze_btree (DB_ENV *, DB *, u_int32_t);
+static int __tuner_analyze_btree (DB_ENV *, DB *, uint32_t);
 static int __tuner_ff_stat_callback (DBC *, PAGE *, void *, int *);
 static int __tuner_generate_fillfactor_stats __P((DB_ENV *, DB *,
     TUNER_FF_STAT *));
-static int __tuner_insert_dupdata (DB *, u_int32_t, int, TUNER_FF_STAT *);
-static int __tuner_insert_kvpair __P((DB *, u_int32_t, u_int32_t, int, int,
+static int __tuner_insert_dupdata (DB *, uint32_t, int, TUNER_FF_STAT *);
+static int __tuner_insert_kvpair __P((DB *, uint32_t, uint32_t, int, int,
     int, TUNER_FF_STAT *));
 static int __tuner_leaf_page (DBC *, PAGE *, TUNER_FF_STAT *);
-static int __tuner_leaf_dupdata __P((DBC*, PAGE *, int, int, u_int32_t,
+static int __tuner_leaf_dupdata __P((DBC*, PAGE *, int, int, uint32_t,
     TUNER_FF_STAT *));
 static int __tuner_leaf_dupdata_entries __P((DBC *, PAGE *, int, int, int, int,
     TUNER_FF_STAT *));
@@ -116,13 +116,13 @@ static int __tuner_opd_data_entries __P((DBC *, PAGE *, int, int,
     TUNER_FF_STAT *));
 static int __tuner_opd_data (DBC *, PAGE *, int, int, TUNER_FF_STAT *);
 static int __tuner_opd_page (DBC *, PAGE *, TUNER_FF_STAT *);
-static int __tuner_print_btree_fillfactor (u_int32_t, TUNER_FF_STAT *);
+static int __tuner_print_btree_fillfactor (uint32_t, TUNER_FF_STAT *);
 static int __tuner_record_dup_pg (int, TUNER_FF_STAT *);
 static int __tuner_record_last_opd (int, TUNER_FF_STAT *);
 static int __tuner_record_leaf_pg (int, TUNER_FF_STAT *);
-static int __tuner_record_ovfl_pg (u_int32_t, int, TUNER_FF_STAT *);
+static int __tuner_record_ovfl_pg (uint32_t, int, TUNER_FF_STAT *);
 
-static int get_opd_size (DBC*, PAGE*, u_int32_t*);
+static int get_opd_size (DBC*, PAGE*, uint32_t*);
 static int item_size (DB *, PAGE *, db_indx_t);
 static int item_space (DB *, PAGE *, db_indx_t);
 int main (int, char *[]);
@@ -144,7 +144,7 @@ main(argc, argv)
 	DBTYPE dbtype;
 	char *dbname, *home, *subdb;
 	int ch, is_set_dbfile, ret;
-	u_int32_t cachesize, verbose;
+	uint32_t cachesize, verbose;
 
 	if ((ret = version_check()) != 0)
 		return (ret);
@@ -194,7 +194,7 @@ main(argc, argv)
 	dbenv->set_errpfx(dbenv, progname);
 
 	if ((cachesize != 0) && (ret =
-	    dbenv->set_cachesize(dbenv, (u_int32_t)0, cachesize, 1)) != 0) {
+	    dbenv->set_cachesize(dbenv, (uint32_t)0, cachesize, 1)) != 0) {
 		dbenv->err(dbenv, ret, "DB_ENV->set_cachesize:");
 		goto err;
 	}
@@ -255,7 +255,7 @@ static int
 __tuner_analyze_btree(dbenv, dbp, verbose)
 	DB_ENV *dbenv;
 	DB *dbp;
-	u_int32_t verbose;
+	uint32_t verbose;
 {
 	TUNER_FF_STAT stats;
 	int ret;
@@ -389,7 +389,7 @@ __tuner_leaf_page(dbc, h, cookie)
 	DB *dbp;
 	DB_ENV *dbenv;
 	db_indx_t findx, lindx, indx, *inp, top;
-	u_int32_t data_sz, key_sz, onpd_sz;
+	uint32_t data_sz, key_sz, onpd_sz;
 	int i, ret, in_data_type;
 
 	dbp = dbc->dbp;
@@ -504,12 +504,12 @@ __tuner_leaf_dupdata(dbc, h, findx, lindx, dup_sz, cookie)
 	DBC *dbc;
 	PAGE *h;
 	int findx, lindx;
-	u_int32_t dup_sz;
+	uint32_t dup_sz;
 	TUNER_FF_STAT *cookie;
 {
 	DB_ENV *dbenv;
 	int i, is_opd, ret;
-	u_int32_t pgsize;
+	uint32_t pgsize;
 
 	dbenv = dbc->dbenv;
 
@@ -555,7 +555,7 @@ __tuner_leaf_dupdata_entries(dbc, h, findx, lindx, indx_pgsz, is_opd, cookie)
 	DB *dbp;
 	DB_ENV *dbenv;
 	db_indx_t indx;
-	u_int32_t data_sz, key_sz;
+	uint32_t data_sz, key_sz;
 	int ret, in_key_type;
 
 	dbp = dbc->dbp;
@@ -626,7 +626,7 @@ __tuner_opd_page(dbc, h, cookie)
 	TUNER_FF_STAT *cookie;
 {
 	DB_ENV *dbenv;
-	u_int32_t opd_sz, pgsize;
+	uint32_t opd_sz, pgsize;
 	int i, is_opd, ret;
 
 	dbenv = dbc->dbenv;
@@ -667,7 +667,7 @@ __tuner_opd_data(dbc, h, indx_pgsz, is_opd, cookie)
 	DB_MPOOLFILE *mpf;
 	PAGE *p;
 	db_pgno_t next_pgno;
-	u_int32_t pgsize;
+	uint32_t pgsize;
 	int ret;
 
 	dbp = dbc->dbp;
@@ -740,7 +740,7 @@ __tuner_opd_data_entries(dbc, h, indx_pgsz, is_opd, cookie)
 	DB *dbp;
 	DB_ENV *dbenv;
 	db_indx_t indx;
-	u_int32_t data_sz;
+	uint32_t data_sz;
 	int ret;
 
 	dbp = dbc->dbp;
@@ -789,13 +789,13 @@ __tuner_opd_data_entries(dbc, h, indx_pgsz, is_opd, cookie)
 static int
 __tuner_insert_kvpair(dbp, key_sz, data_sz, indx_pgsz, in_key, in_data, stats)
 	DB *dbp;
-	u_int32_t key_sz, data_sz;
+	uint32_t key_sz, data_sz;
 	int indx_pgsz, in_key, in_data;
 	TUNER_FF_STAT *stats;
 {
 	DB_ENV *dbenv;
 	int is_big_data, is_big_key, ret;
-	u_int32_t needed, pgsize;
+	uint32_t needed, pgsize;
 
 	dbenv = dbp->dbenv;
 	is_big_data = is_big_key = 0;
@@ -886,13 +886,13 @@ __tuner_insert_kvpair(dbp, key_sz, data_sz, indx_pgsz, in_key, in_data, stats)
 static int
 __tuner_insert_dupdata(dbp, data_sz, indx_pgsz, stats)
 	DB *dbp;
-	u_int32_t data_sz;
+	uint32_t data_sz;
 	int indx_pgsz;
 	TUNER_FF_STAT *stats;
 {
 	DB_ENV *dbenv;
 	int is_big_data, ret;
-	u_int32_t needed, pgsize;
+	uint32_t needed, pgsize;
 
 	dbenv = dbp->dbenv;
 	is_big_data = 0;
@@ -939,11 +939,11 @@ __tuner_insert_dupdata(dbp, data_sz, indx_pgsz, stats)
 /* Insert big item into simulated over flow pages. */
 static int
 __tuner_record_ovfl_pg(size, indx_pgsz, stats)
-	u_int32_t size;
+	uint32_t size;
 	int indx_pgsz;
 	TUNER_FF_STAT *stats;
 {
-	u_int32_t pgsize = (1 << indx_pgsz) * DB_MIN_PGSIZE;
+	uint32_t pgsize = (1 << indx_pgsz) * DB_MIN_PGSIZE;
 	int dist;
 
 	/* Update OVFLPAGE list: 1. Add to "full" ovfl pages.*/
@@ -970,7 +970,7 @@ __tuner_record_leaf_pg(indx_pgsz, stats)
 	TUNER_FF_STAT *stats;
 {
 	int dist;
-	u_int32_t pgsize;
+	uint32_t pgsize;
 
 	pgsize = (1 << indx_pgsz) * DB_MIN_PGSIZE;
 
@@ -995,7 +995,7 @@ __tuner_record_dup_pg(indx_pgsz, stats)
 	TUNER_FF_STAT *stats;
 {
 	int dist;
-	u_int32_t pgsize;
+	uint32_t pgsize;
 
 	pgsize = (1 << indx_pgsz) * DB_MIN_PGSIZE;
 
@@ -1045,7 +1045,7 @@ static int
 get_opd_size(dbc, h, opd_sz)
 	DBC *dbc;
 	PAGE *h;
-	u_int32_t *opd_sz;
+	uint32_t *opd_sz;
 {
 	DB *dbp;
 	DB_ENV *dbenv;
@@ -1053,7 +1053,7 @@ get_opd_size(dbc, h, opd_sz)
 	PAGE *p;
 	db_pgno_t next_pgno;
 	int  ret;
-	u_int32_t dup_sz;
+	uint32_t dup_sz;
 
 	dbp = dbc->dbp;
 	dbenv = dbp->dbenv;
@@ -1094,7 +1094,7 @@ sum_opd_page_data_entries(dbp, h)
 	PAGE *h;
 {
 	db_indx_t i;
-	u_int32_t sz;
+	uint32_t sz;
 	sz = 0;
 
 	for (i = 0; i < NUM_ENT(h); i += O_INDX) {
@@ -1128,7 +1128,7 @@ item_size(DB *dbp, PAGE *h, db_indx_t indx)
 /* Print out the information according to user's options. */
 static int
 __tuner_print_btree_fillfactor(verbose, stats)
-	u_int32_t verbose;
+	uint32_t verbose;
 	TUNER_FF_STAT *stats; 
 {
 	const char * DIVIDE_LINE1 = "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=";
@@ -1136,7 +1136,7 @@ __tuner_print_btree_fillfactor(verbose, stats)
 	const char * DIVIDE_LINE3 = "---------------------------------------";
 	double shift_point;
 	int best_indx, i, j;
-	u_int32_t pgsize;
+	uint32_t pgsize;
 	u_int64_t minispace, ttpgcnt[NUM_PGSIZES], ttspace[NUM_PGSIZES];
 	uintmax_t dup_cnt[NUM_PGSIZES], leaf_cnt[NUM_PGSIZES],
 	    ovfl_cnt[NUM_PGSIZES];
@@ -1229,20 +1229,20 @@ __tuner_print_btree_fillfactor(verbose, stats)
 		    DIVIDE_LINE2, DIVIDE_LINE2, DIVIDE_LINE2, DIVIDE_LINE2);
 		for (i = 0; i < NUM_PGSIZES; ++i) {
 			printf(" %10d|", (1 << i) * DB_MIN_PGSIZE);
-			printf(" %10u|", (u_int32_t)ttspace[i]);
-			if (ttspace[i] != (u_int32_t)ttspace[i])
+			printf(" %10u|", (uint32_t)ttspace[i]);
+			if (ttspace[i] != (uint32_t)ttspace[i])
 				printf("(truncated value reported)");
-			printf(" %10u|", (u_int32_t)ttpgcnt[i]);
-			if (ttpgcnt[i] != (u_int32_t)ttpgcnt[i])
+			printf(" %10u|", (uint32_t)ttpgcnt[i]);
+			if (ttpgcnt[i] != (uint32_t)ttpgcnt[i])
 				printf("(truncated value reported)");
-			printf(" %10u|", (u_int32_t)ovfl_cnt[i]);
-			if (ovfl_cnt[i] != (u_int32_t)ovfl_cnt[i])
+			printf(" %10u|", (uint32_t)ovfl_cnt[i]);
+			if (ovfl_cnt[i] != (uint32_t)ovfl_cnt[i])
 				printf("(truncated value reported)");
-			printf(" %10u|", (u_int32_t)leaf_cnt[i]);
-			if (leaf_cnt[i] != (u_int32_t)leaf_cnt[i])
+			printf(" %10u|", (uint32_t)leaf_cnt[i]);
+			if (leaf_cnt[i] != (uint32_t)leaf_cnt[i])
 				printf("(truncated value reported)");
-			printf(" %10u|", (u_int32_t)dup_cnt[i]);
-			if (dup_cnt[i] != (u_int32_t)dup_cnt[i])
+			printf(" %10u|", (uint32_t)dup_cnt[i]);
+			if (dup_cnt[i] != (uint32_t)dup_cnt[i])
 				printf("(truncated value reported)");
 			printf("\n");
 		}

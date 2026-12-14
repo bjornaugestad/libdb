@@ -20,10 +20,10 @@
 #ifdef CONFIG_TEST
 static int      lock_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
 static int	_LockMode (Tcl_Interp *, Tcl_Obj *, db_lockmode_t *);
-static int	_GetThisLock __P((Tcl_Interp *, DB_ENV *, u_int32_t,
-				     u_int32_t, DBT *, db_lockmode_t, char *));
+static int	_GetThisLock __P((Tcl_Interp *, DB_ENV *, uint32_t,
+				     uint32_t, DBT *, db_lockmode_t, char *));
 static void	_LockPutInfo __P((Tcl_Interp *, db_lockop_t, DB_LOCK *,
-				     u_int32_t, DBT *));
+				     uint32_t, DBT *));
 
 /*
  * tcl_LockDetect --
@@ -61,7 +61,7 @@ tcl_LockDetect(interp, objc, objv, dbenv)
 		LD_RANDOM,
 		LD_YOUNGEST
 	};
-	u_int32_t flag, policy;
+	uint32_t flag, policy;
 	int i, optindex, result, ret;
 
 	result = TCL_OK;
@@ -142,7 +142,7 @@ tcl_LockGet(interp, objc, objv, dbenv)
 	Tcl_Obj *res;
 	void *otmp;
 	db_lockmode_t mode;
-	u_int32_t flag, lockid;
+	uint32_t flag, lockid;
 	int freeobj, optindex, result, ret;
 	char newname[MSG_SIZE];
 
@@ -341,7 +341,7 @@ tcl_LockStatPrint(interp, objc, objv, dbenv)
 		LKSTATPRTOBJECTS,
 		LKSTATPRTPARAMS
 	};
-	u_int32_t flag;
+	uint32_t flag;
 	int i, optindex, result, ret;
 
 	result = TCL_OK;
@@ -417,7 +417,7 @@ tcl_LockTimeout(interp, objc, objv, dbenv)
 	if (result != TCL_OK)
 		return (result);
 	_debug_check();
-	ret = dbenv->set_timeout(dbenv, (u_int32_t)timeout,
+	ret = dbenv->set_timeout(dbenv, (uint32_t)timeout,
 	    DB_SET_LOCK_TIMEOUT);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "lock timeout");
 	return (result);
@@ -530,7 +530,7 @@ tcl_LockVec(interp, objc, objv, dbenv)
 	DBT obj;
 	Tcl_Obj **myobjv, *res, *thisop;
 	void *otmp;
-	u_int32_t flag, lockid;
+	uint32_t flag, lockid;
 	int freeobj, i, myobjc, optindex, result, ret;
 	char *lockname, msg[MSG_SIZE], newname[MSG_SIZE];
 
@@ -771,7 +771,7 @@ _LockPutInfo(interp, op, lock, lockid, objp)
 	Tcl_Interp *interp;
 	db_lockop_t op;
 	DB_LOCK *lock;
-	u_int32_t lockid;
+	uint32_t lockid;
 	DBT *objp;
 {
 	DBTCL_INFO *p, *nextp;
@@ -797,8 +797,8 @@ static int
 _GetThisLock(interp, dbenv, lockid, flag, objp, mode, newname)
 	Tcl_Interp *interp;		/* Interpreter */
 	DB_ENV *dbenv;			/* Env handle */
-	u_int32_t lockid;		/* Locker ID */
-	u_int32_t flag;			/* Lock flag */
+	uint32_t lockid;		/* Locker ID */
+	uint32_t flag;			/* Lock flag */
 	DBT *objp;			/* Object to lock */
 	db_lockmode_t mode;		/* Lock mode */
 	char *newname;			/* New command name */

@@ -72,7 +72,7 @@ __memp_skip_curadj(dbc, pgno)
 	REGINFO *infop;
 	roff_t mf_offset;
 	int ret, skip;
-	u_int32_t bucket;
+	uint32_t bucket;
 
 	env = dbc->env;
 	dbmp = env->mp_handle;
@@ -139,7 +139,7 @@ __memp_bh_freeze(dbmp, infop, hp, bhp, need_frozenp)
 	db_pgno_t maxpgno, newpgno, nextfree;
 	size_t nio;
 	int created, h_locked, ret, t_ret;
-	u_int32_t magic, nbucket, ncache, pagesize;
+	uint32_t magic, nbucket, ncache, pagesize;
 	char filename[100], *real_name;
 
 	env = dbmp->env;
@@ -188,8 +188,8 @@ __memp_bh_freeze(dbmp, infop, hp, bhp, need_frozenp)
 	 * hash bucket.  This improves concurrency but can mean lots of files
 	 * if there is lots of freezing.
 	 */
-	ncache = (u_int32_t)(infop - dbmp->reginfo);
-	nbucket = (u_int32_t)(hp - (DB_MPOOL_HASH *)R_ADDR(infop, c_mp->htab));
+	ncache = (uint32_t)(infop - dbmp->reginfo);
+	nbucket = (uint32_t)(hp - (DB_MPOOL_HASH *)R_ADDR(infop, c_mp->htab));
 	snprintf(filename, sizeof(filename), "__db.freezer.%lu.%lu.%luK",
 	    (u_long)ncache, (u_long)nbucket, (u_long)pagesize / 1024);
 
@@ -213,7 +213,7 @@ __memp_bh_freeze(dbmp, infop, hp, bhp, need_frozenp)
 		magic = DB_FREEZER_MAGIC;
 		maxpgno = newpgno = 0;
 		if ((ret = __os_write(env, fhp,
-		    &magic, sizeof(u_int32_t), &nio)) != 0 ||
+		    &magic, sizeof(uint32_t), &nio)) != 0 ||
 		    (ret = __os_write(env, fhp,
 		    &newpgno, sizeof(db_pgno_t), &nio)) != 0 ||
 		    (ret = __os_write(env, fhp,
@@ -226,7 +226,7 @@ __memp_bh_freeze(dbmp, infop, hp, bhp, need_frozenp)
 	if (ret != 0)
 		goto err;
 	if ((ret = __os_read(env, fhp,
-	    &magic, sizeof(u_int32_t), &nio)) != 0 ||
+	    &magic, sizeof(uint32_t), &nio)) != 0 ||
 	    (ret = __os_read(env, fhp,
 	    &newpgno, sizeof(db_pgno_t), &nio)) != 0 ||
 	    (ret = __os_read(env, fhp,
@@ -239,7 +239,7 @@ __memp_bh_freeze(dbmp, infop, hp, bhp, need_frozenp)
 	if (newpgno == 0) {
 		newpgno = ++maxpgno;
 		if ((ret = __os_seek(env,
-		    fhp, 0, 0, sizeof(u_int32_t) + sizeof(db_pgno_t))) != 0 ||
+		    fhp, 0, 0, sizeof(uint32_t) + sizeof(db_pgno_t))) != 0 ||
 		    (ret = __os_write(env, fhp, &maxpgno, sizeof(db_pgno_t),
 		    &nio)) != 0)
 			goto err;
@@ -249,7 +249,7 @@ __memp_bh_freeze(dbmp, infop, hp, bhp, need_frozenp)
 		    &nio)) != 0)
 			goto err;
 		if ((ret =
-		    __os_seek(env, fhp, 0, 0, sizeof(u_int32_t))) != 0 ||
+		    __os_seek(env, fhp, 0, 0, sizeof(uint32_t))) != 0 ||
 		    (ret = __os_write(env, fhp, &nextfree, sizeof(db_pgno_t),
 		    &nio)) != 0)
 			goto err;
@@ -389,7 +389,7 @@ __memp_bh_thaw(dbmp, infop, hp, frozen_bhp, alloc_bhp)
 	db_mutex_t mutex;
 	db_pgno_t *freelist, *ppgno, freepgno, maxpgno, spgno;
 	size_t nio;
-	u_int32_t listsize, magic, nbucket, ncache, ntrunc, nfree, pagesize;
+	uint32_t listsize, magic, nbucket, ncache, ntrunc, nfree, pagesize;
 #ifdef HAVE_FTRUNCATE
 	int i;
 #endif
@@ -437,8 +437,8 @@ __memp_bh_thaw(dbmp, infop, hp, frozen_bhp, alloc_bhp)
 	 * hash bucket.  This improves concurrency but can mean lots of files
 	 * if there is lots of freezing.
 	 */
-	ncache = (u_int32_t)(infop - dbmp->reginfo);
-	nbucket = (u_int32_t)(hp - (DB_MPOOL_HASH *)R_ADDR(infop, c_mp->htab));
+	ncache = (uint32_t)(infop - dbmp->reginfo);
+	nbucket = (uint32_t)(hp - (DB_MPOOL_HASH *)R_ADDR(infop, c_mp->htab));
 	snprintf(filename, sizeof(filename), "__db.freezer.%lu.%lu.%luK",
 	    (u_long)ncache, (u_long)nbucket, (u_long)pagesize / 1024);
 
@@ -453,7 +453,7 @@ __memp_bh_thaw(dbmp, infop, hp, frozen_bhp, alloc_bhp)
 	 * Read the first free page number -- we're about to free the page
 	 * after we we read it.
 	 */
-	if ((ret = __os_read(env, fhp, &magic, sizeof(u_int32_t), &nio)) != 0 ||
+	if ((ret = __os_read(env, fhp, &magic, sizeof(uint32_t), &nio)) != 0 ||
 	    (ret =
 	    __os_read(env, fhp, &freepgno, sizeof(db_pgno_t), &nio)) != 0 ||
 	    (ret = __os_read(env, fhp, &maxpgno, sizeof(db_pgno_t), &nio)) != 0)
@@ -503,8 +503,8 @@ __memp_bh_thaw(dbmp, infop, hp, frozen_bhp, alloc_bhp)
 		for (ppgno = &freelist[nfree - 1]; ppgno > freelist; ppgno--)
 			if (*(ppgno - 1) != *ppgno - 1)
 				break;
-		ntrunc = (u_int32_t)(&freelist[nfree] - ppgno);
-		if (ntrunc == (u_int32_t)maxpgno) {
+		ntrunc = (uint32_t)(&freelist[nfree] - ppgno);
+		if (ntrunc == (uint32_t)maxpgno) {
 			needfree = 0;
 			ret = __os_closehandle(env, fhp);
 			fhp = NULL;
@@ -522,7 +522,7 @@ __memp_bh_thaw(dbmp, infop, hp, frozen_bhp, alloc_bhp)
 			/* Fix up the linked list */
 			freelist[nfree - ntrunc] = 0;
 			if ((ret = __os_seek(env, fhp,
-			    0, 0, sizeof(u_int32_t))) != 0 ||
+			    0, 0, sizeof(uint32_t))) != 0 ||
 			    (ret = __os_write(env, fhp, &freelist[0],
 			    sizeof(db_pgno_t), &nio)) != 0 ||
 			    (ret = __os_write(env, fhp, &maxpgno,
@@ -544,7 +544,7 @@ __memp_bh_thaw(dbmp, infop, hp, frozen_bhp, alloc_bhp)
 		if ((ret = __os_seek(env, fhp, spgno, pagesize, 0)) != 0 ||
 		    (ret = __os_write(env, fhp,
 		    &freepgno, sizeof(db_pgno_t), &nio)) != 0 ||
-		    (ret = __os_seek(env, fhp, 0, 0, sizeof(u_int32_t))) != 0 ||
+		    (ret = __os_seek(env, fhp, 0, 0, sizeof(uint32_t))) != 0 ||
 		    (ret = __os_write(env, fhp,
 		    &spgno, sizeof(db_pgno_t), &nio)) != 0)
 			goto err;

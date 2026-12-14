@@ -17,13 +17,13 @@ static inline int __db_fcntl_mutex_lock_int
  * __db_fcntl_mutex_init --
  *	Initialize a fcntl mutex.
  *
- * PUBLIC: int __db_fcntl_mutex_init (ENV *, db_mutex_t, u_int32_t);
+ * PUBLIC: int __db_fcntl_mutex_init (ENV *, db_mutex_t, uint32_t);
  */
 int
 __db_fcntl_mutex_init(env, mutex, flags)
 	ENV *env;
 	db_mutex_t mutex;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(env, NULL);
 	COMPQUIET(mutex, MUTEX_INVALID);

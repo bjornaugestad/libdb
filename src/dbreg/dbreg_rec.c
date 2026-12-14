@@ -59,7 +59,7 @@ __dbreg_register_recover(env, dbtp, lsnp, op, info)
 	DB_ENTRY *dbe;
 	DB_LOG *dblp;
 	DB *dbp;
-	u_int32_t opcode, status;
+	uint32_t opcode, status;
 	int do_close, do_open, do_rem, ret, t_ret;
 
 	dblp = env->lg_handle;
@@ -306,7 +306,7 @@ __dbreg_open_file(env, txn, argp, info)
 	DB *dbp;
 	DB_ENTRY *dbe;
 	DB_LOG *dblp;
-	u_int32_t id, opcode, status;
+	uint32_t id, opcode, status;
 	int ret;
 
 	dblp = env->lg_handle;

@@ -18,13 +18,13 @@
  * __env_fileid_reset_pp --
  *	ENV->fileid_reset pre/post processing.
  *
- * PUBLIC: int __env_fileid_reset_pp (DB_ENV *, const char *, u_int32_t);
+ * PUBLIC: int __env_fileid_reset_pp (DB_ENV *, const char *, uint32_t);
  */
 int
 __env_fileid_reset_pp(dbenv, name, flags)
 	DB_ENV *dbenv;
 	const char *name;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;

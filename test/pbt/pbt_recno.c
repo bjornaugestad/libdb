@@ -73,7 +73,7 @@ recno_append(DB *dbp, const void *buf, size_t len)
 	key.ulen = sizeof(rec);
 	key.flags = DB_DBT_USERMEM;	/* DB_APPEND writes the recno here */
 	data.data = (void *)buf;
-	data.size = (u_int32_t)len;
+	data.size = (uint32_t)len;
 	if (dbp->put(dbp, NULL, &key, &data, DB_APPEND) != 0)
 		return (0);
 	return (rec);
@@ -110,7 +110,7 @@ prop_put_get_roundtrip(hegel_test_case *tc, void *u)
 	key.size = sizeof(rec);
 	ret = dbp->get(dbp, NULL, &key, &out, 0);
 	PBT_CHECK(ret == 0, "get of appended record failed");
-	PBT_CHECK(out.size == (u_int32_t)vlen, "appended record read back wrong size");
+	PBT_CHECK(out.size == (uint32_t)vlen, "appended record read back wrong size");
 	PBT_CHECK(memcmp(out.data, vbuf, vlen) == 0,
 	    "appended record read back wrong bytes");
 

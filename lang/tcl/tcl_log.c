@@ -39,7 +39,7 @@ tcl_LogArchive(interp, objc, objv, dbenv)
 		ARCH_ABS,	ARCH_DATA,	ARCH_LOG,	ARCH_REMOVE
 	};
 	Tcl_Obj *fileobj, *res;
-	u_int32_t flag;
+	uint32_t flag;
 	int i, optindex, result, ret;
 	char **file, **list;
 
@@ -272,7 +272,7 @@ tcl_LogPut(interp, objc, objv, dbenv)
 	DBT data;
 	Tcl_Obj *intobj, *res;
 	void *dtmp;
-	u_int32_t flag;
+	uint32_t flag;
 	int freedata, optindex, result, ret;
 
 	result = TCL_OK;
@@ -426,7 +426,7 @@ tcl_LogStatPrint(interp, objc, objv, dbenv)
 		LOGSTATPRTALL,
 		LOGSTATPRTCLEAR
 	};
-	u_int32_t flag;
+	uint32_t flag;
 	int i, optindex, result, ret;
 
 	result = TCL_OK;
@@ -490,7 +490,7 @@ logc_Cmd(clientData, interp, objc, objv)
 	DB_LOGC *logc;
 	DBTCL_INFO *logcip;
 	Tcl_Obj *res;
-	u_int32_t version;
+	uint32_t version;
 	int cmdindex, result, ret;
 
 	Tcl_ResetResult(interp);
@@ -587,7 +587,7 @@ tcl_LogcGet(interp, objc, objv, logc)
 	DB_LSN lsn;
 	DBT data;
 	Tcl_Obj *dataobj, *lsnlist, *myobjv[2], *res;
-	u_int32_t flag;
+	uint32_t flag;
 	int i, myobjc, optindex, result, ret;
 
 	result = TCL_OK;
@@ -729,7 +729,7 @@ tcl_LogConfig(interp, dbenv, which, onoff)
 		LOGCONF_ON
 	};
 	int on, optindex, ret;
-	u_int32_t wh;
+	uint32_t wh;
 
 	if (Tcl_GetIndexFromObj(interp,
 	    which, confwhich, "option", TCL_EXACT, &optindex) != TCL_OK)
@@ -787,7 +787,7 @@ tcl_LogGetConfig(interp, dbenv, which)
 {
 	Tcl_Obj *res;
 	int on, optindex, result, ret;
-	u_int32_t wh;
+	uint32_t wh;
 
 	if (Tcl_GetIndexFromObj(interp, which, confwhich, "option",
 	    TCL_EXACT, &optindex) != TCL_OK)

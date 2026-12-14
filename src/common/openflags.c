@@ -14,13 +14,13 @@
  * __db_openflags --
  *	Convert open(2) flags to DB flags.
  *
- * PUBLIC: u_int32_t __db_openflags (int);
+ * PUBLIC: uint32_t __db_openflags (int);
  */
-u_int32_t
+uint32_t
 __db_openflags(oflags)
 	int oflags;
 {
-	u_int32_t dbflags;
+	uint32_t dbflags;
 
 	dbflags = 0;
 

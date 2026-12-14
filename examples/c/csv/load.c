@@ -12,11 +12,11 @@
 
 typedef enum { GL_OK, GL_EOF, GL_FAIL } getline_status;
 
-static int input_field_count(const char *, size_t, u_int32_t *);
+static int input_field_count(const char *, size_t, uint32_t *);
 static getline_status
 	   input_getline(char **, size_t *, size_t *);
-static int input_put_alloc(u_int32_t **, size_t *, size_t, u_int32_t);
-static int input_set_offset(u_int32_t *, char *, size_t, u_int32_t);
+static int input_put_alloc(uint32_t **, size_t *, size_t, uint32_t);
+static int input_set_offset(uint32_t *, char *, size_t, uint32_t);
 
 static input_fmt ifmt;			/* Input format. */
 static u_long	 record_count = 0;	/* Input record count for errors. */
@@ -32,7 +32,7 @@ input_load(input_fmt ifmt_arg, u_long version_arg)
 	getline_status gtl_status;
 	DBT key, data;
 	DBC *cursor;
-	u_int32_t field_count, primary_key, *put_line;
+	uint32_t field_count, primary_key, *put_line;
 	size_t input_len, len, put_len;
 	int is_first, ret;
 	char *input_line;
@@ -115,8 +115,8 @@ input_load(input_fmt ifmt_arg, u_long version_arg)
 
 		memcpy(put_line + (field_count + 2), input_line, len);
 		data.data = put_line;
-		data.size = (u_int32_t)
-			((field_count + 2) * sizeof(u_int32_t) + len);
+		data.size = (uint32_t)
+			((field_count + 2) * sizeof(uint32_t) + len);
 
 		if (verbose > 1)
 			(void)entry_print(
@@ -223,9 +223,9 @@ end:	if (len == 0)
  *	Count the fields in the line.
  */
 static int
-input_field_count(const char *line, size_t len, u_int32_t *field_countp)
+input_field_count(const char *line, size_t len, uint32_t *field_countp)
 {
-	u_int32_t field_count;
+	uint32_t field_count;
 	int quoted;
 
 	field_count = 1;
@@ -263,12 +263,12 @@ input_field_count(const char *line, size_t len, u_int32_t *field_countp)
  *	Allocate room for the offset table plus the input.
  */
 static int
-input_put_alloc(u_int32_t **put_linep,
-    size_t *put_lenp, size_t len, u_int32_t field_count)
+input_put_alloc(uint32_t **put_linep,
+    size_t *put_lenp, size_t len, uint32_t field_count)
 {
 	size_t total;
 
-	total = (field_count + 2) * sizeof(u_int32_t) + len;
+	total = (field_count + 2) * sizeof(uint32_t) + len;
 	if (total > *put_lenp &&
 	    (*put_linep = realloc(*put_linep, *put_lenp += total)) == NULL) {
 		dbenv->err(dbenv, errno,
@@ -284,10 +284,10 @@ input_put_alloc(u_int32_t **put_linep,
  *	Build an offset table and record combination.
  */
 static int
-input_set_offset(u_int32_t *put_line,
-    char *input_line, size_t len, u_int32_t field_count)
+input_set_offset(uint32_t *put_line,
+    char *input_line, size_t len, uint32_t field_count)
 {
-	u_int32_t *op;
+	uint32_t *op;
 	int quoted;
 	char *p, *endp;
 
@@ -318,7 +318,7 @@ input_set_offset(u_int32_t *put_line,
 			}
 			--field_count;
 
-			*op++ = (u_int32_t)(p - input_line) + 1;
+			*op++ = (uint32_t)(p - input_line) + 1;
 
 			if (verbose > 1)
 				dbenv->errx(dbenv,
@@ -333,7 +333,7 @@ input_set_offset(u_int32_t *put_line,
 				break;
 		}
 	}
-	*op++ = (u_int32_t)(p - input_line);
+	*op++ = (uint32_t)(p - input_line);
 
 	if (field_count != 0) {
 		dbenv->errx(dbenv,

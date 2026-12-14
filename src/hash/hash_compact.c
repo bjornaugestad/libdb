@@ -16,29 +16,29 @@
 #include "dbinc/mp.h"
 
 static int __ham_copy_data (DBC *, PAGE *, DB_COMPACT *, int *);
-static int __ham_truncate_overflow (DBC *, u_int32_t, DB_COMPACT *, int *);
+static int __ham_truncate_overflow (DBC *, uint32_t, DB_COMPACT *, int *);
 
 /*
  * __ham_compact_int -- internal HASH compaction routine.
  *
  * PUBLIC: int __ham_compact_int __P((DBC *,
- * PUBLIC:      DBT *, DBT *, u_int32_t, DB_COMPACT *, int *, u_int32_t));
+ * PUBLIC:      DBT *, DBT *, uint32_t, DB_COMPACT *, int *, uint32_t));
  */
 int
 __ham_compact_int(dbc, start, stop, factor, c_data, donep, flags)
 	DBC *dbc;
 	DBT *start, *stop;
-	u_int32_t factor;
+	uint32_t factor;
 	DB_COMPACT *c_data;
 	int *donep;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_MPOOLFILE *mpf;
 	HASH_CURSOR *hcp;
 	db_pgno_t origpgno, pgno;
 	int check_trunc, pgs_done, ret, t_ret;
-	u_int32_t empty_buckets, i, stop_bucket;
+	uint32_t empty_buckets, i, stop_bucket;
 
 	dbp = dbc->dbp;
 	mpf = dbp->mpf;
@@ -50,12 +50,12 @@ __ham_compact_int(dbc, start, stop, factor, c_data, donep, flags)
 		return (ret);
 
 	if (stop != NULL && stop->size != 0)
-		stop_bucket = *(u_int32_t *)stop->data;
+		stop_bucket = *(uint32_t *)stop->data;
 	else
 		stop_bucket = hcp->hdr->max_bucket;
 
 	if (start != NULL && start->size != 0)
-		hcp->bucket = *(u_int32_t *)start->data;
+		hcp->bucket = *(uint32_t *)start->data;
 	else
 		hcp->bucket = 0;
 
@@ -289,7 +289,7 @@ __ham_copy_data(dbc, pg, c_data, pgs_donep)
 	PAGE *nextpage;
 	db_pgno_t origpgno;
 	int i, nument, records, ret, t_ret;
-	u_int32_t len;
+	uint32_t len;
 
 	dbp = dbc->dbp;
 	mpf = dbp->mpf;
@@ -382,7 +382,7 @@ __ham_copy_data(dbc, pg, c_data, pgs_donep)
 static int
 __ham_truncate_overflow(dbc, indx, c_data, pgs_done)
 	DBC *dbc;
-	u_int32_t indx;
+	uint32_t indx;
 	DB_COMPACT *c_data;
 	int *pgs_done;
 {
@@ -437,7 +437,7 @@ __ham_compact_hash(dbp, ip, txn, c_data)
 	PAGE *oldpage;
 	db_pgno_t free_pgno, last_pgno, pgno, start_pgno;
 	int flags, local_txn, pgs_done, ret, t_ret;
-	u_int32_t bucket, i, size;
+	uint32_t bucket, i, size;
 
 	local_txn = IS_DB_AUTO_COMMIT(dbp, txn);
 	pgs_done = 0;

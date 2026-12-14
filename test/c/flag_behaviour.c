@@ -308,11 +308,11 @@ workload(DB_ENV *dbenv, DB *dbp, int do_sync)
 	return (0);
 }
 
-static const u_int32_t ENVFLAGS =
+static const uint32_t ENVFLAGS =
     DB_CREATE | DB_INIT_MPOOL | DB_INIT_LOG | DB_INIT_TXN | DB_INIT_LOCK;
 
 /* No log, no txn: used by closesync, where log fsyncs would swamp the signal. */
-static const u_int32_t ENVFLAGS_MPOOL_ONLY = DB_CREATE | DB_INIT_MPOOL;
+static const uint32_t ENVFLAGS_MPOOL_ONLY = DB_CREATE | DB_INIT_MPOOL;
 
 /*
  * open_env --
@@ -321,8 +321,8 @@ static const u_int32_t ENVFLAGS_MPOOL_ONLY = DB_CREATE | DB_INIT_MPOOL;
  *	library was built without O_DIRECT so the caller can SKIP loudly.
  */
 static int
-open_env(DB_ENV **dbenvp, u_int32_t oflags, u_int32_t env_flag,
-    u_int32_t log_flag, int *unsupp)
+open_env(DB_ENV **dbenvp, uint32_t oflags, uint32_t env_flag,
+    uint32_t log_flag, int *unsupp)
 {
 	DB_ENV *dbenv;
 	int ret;
@@ -374,7 +374,7 @@ open_env(DB_ENV **dbenvp, u_int32_t oflags, u_int32_t env_flag,
 }
 
 static int
-open_db_named(DB_ENV *dbenv, DB **dbpp, const char *fname, u_int32_t dbflags)
+open_db_named(DB_ENV *dbenv, DB **dbpp, const char *fname, uint32_t dbflags)
 {
 	DB *dbp;
 	int ret;
@@ -394,7 +394,7 @@ open_db_named(DB_ENV *dbenv, DB **dbpp, const char *fname, u_int32_t dbflags)
 }
 
 static int
-open_db(DB_ENV *dbenv, DB **dbpp, u_int32_t dbflags)
+open_db(DB_ENV *dbenv, DB **dbpp, uint32_t dbflags)
 {
 	return (open_db_named(dbenv, dbpp, DBFILE, dbflags));
 }
@@ -455,7 +455,7 @@ probe_file(const char *name, const char *match, long want)
  *	create the database, run the workload, and probe the DATA file's fds.
  */
 static int
-m_datafile(const char *name, u_int32_t env_flag, long want)
+m_datafile(const char *name, uint32_t env_flag, long want)
 {
 	DB_ENV *dbenv;
 	DB *dbp;
@@ -516,7 +516,7 @@ m_datafile(const char *name, u_int32_t env_flag, long want)
  *	descriptors -- asserting first that none of them predates the flag.
  */
 static int
-m_logfile(const char *name, u_int32_t log_flag, long want)
+m_logfile(const char *name, uint32_t log_flag, long want)
 {
 	DB_ENV *dbenv;
 	DB *dbp;
@@ -794,7 +794,7 @@ m_closesync(const char *name, const char *arm)
 	DB_ENV *dbenv;
 	DB *dbs[CLOSE_DBS];
 	char fname[64];
-	u_int32_t cflags;
+	uint32_t cflags;
 	int i, ret, unsupp;
 
 	cflags = strcmp(arm, "nosync") == 0 ? DB_NOSYNC : 0;

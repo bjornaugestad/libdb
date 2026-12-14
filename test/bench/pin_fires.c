@@ -61,7 +61,7 @@ worker(void *a)
 		}
 		if (g_batch) {
 			ret = db_get_multiple(db, NULL, keys, datas, rets,
-			    (u_int32_t)g_batchsz, 0);
+			    (uint32_t)g_batchsz, 0);
 			if (ret != 0 && ret != DB_NOTFOUND) return (NULL);
 		} else
 			for (i = 0; i < g_batchsz; i++) {
@@ -80,7 +80,7 @@ main(int argc, char **argv)
 	pthread_t th[128];
 	DBT key, data;
 	unsigned kb, i;
-	u_int32_t oflags;
+	uint32_t oflags;
 	char vbuf[VALSZ];
 	const char *home;
 	unsigned long h0, a0, h1, a1;
@@ -114,7 +114,7 @@ main(int argc, char **argv)
 	    DB_INIT_LOG | DB_THREAD;
 	if (private) {
 		oflags |= DB_PRIVATE;
-		(void)env->set_thread_count(env, (u_int32_t)nthreads + 16);
+		(void)env->set_thread_count(env, (uint32_t)nthreads + 16);
 	}
 	if ((ret = env->open(env, home, oflags, 0)) != 0) {
 		env->err(env, ret, "env open %s", home); return (1);

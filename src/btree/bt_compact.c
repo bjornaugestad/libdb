@@ -15,17 +15,17 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __bam_compact_dups __P((DBC *, PAGE **, u_int32_t, int, DB_COMPACT *, int *));
+static int __bam_compact_dups __P((DBC *, PAGE **, uint32_t, int, DB_COMPACT *, int *));
 static int __bam_compact_isdone (DBC *, DBT *, PAGE *, int *);
-static int __bam_csearch (DBC *, DBT *, u_int32_t, int);
-static int __bam_lock_tree (DBC *, EPG *, EPG *csp, u_int32_t, u_int32_t);
-static int __bam_lock_subtree (DBC *, PAGE *, u_int32_t, u_int32_t);
-static int __bam_merge __P((DBC *, DBC *,  u_int32_t, DBT *, DB_COMPACT *, int *, int *));
+static int __bam_csearch (DBC *, DBT *, uint32_t, int);
+static int __bam_lock_tree (DBC *, EPG *, EPG *csp, uint32_t, uint32_t);
+static int __bam_lock_subtree (DBC *, PAGE *, uint32_t, uint32_t);
+static int __bam_merge __P((DBC *, DBC *,  uint32_t, DBT *, DB_COMPACT *, int *, int *));
 static int __bam_merge_internal (DBC *, DBC *, int, DB_COMPACT *, int *, int *);
 static int __bam_merge_pages (DBC *, DBC *, DB_COMPACT *);
-static int __bam_merge_records __P((DBC *, DBC *,  u_int32_t, DB_COMPACT *, int *));
+static int __bam_merge_records __P((DBC *, DBC *,  uint32_t, DB_COMPACT *, int *));
 static int __bam_truncate_internal_overflow __P((DBC *, PAGE *, DB_COMPACT *, int *));
-static int __bam_truncate_root_page __P((DBC *, PAGE *, u_int32_t, DB_COMPACT *, int *));
+static int __bam_truncate_root_page __P((DBC *, PAGE *, uint32_t, DB_COMPACT *, int *));
 
 #ifdef HAVE_FTRUNCATE
 static int __bam_savekey (DBC *, int, DBT *);
@@ -46,7 +46,7 @@ static int __bam_savekey (DBC *, int, DBT *);
 #define	CS_GETRECNO     0x80	/* Extract record number from start. */
 
 static int
-__bam_csearch( DBC *dbc; DBT *start; u_int32_t sflag; int level)
+__bam_csearch( DBC *dbc; DBT *start; uint32_t sflag; int level)
 {
 	BTREE_CURSOR *cp;
 	int not_used, ret;
@@ -135,13 +135,13 @@ __bam_csearch( DBC *dbc; DBT *start; u_int32_t sflag; int level)
  * or a cursor initialized to the root of an off page duplicate
  * tree.
  * PUBLIC: int __bam_compact_int __P((DBC *,
- * PUBLIC:      DBT *, DBT *, u_int32_t, int *, DB_COMPACT *, int *));
+ * PUBLIC:      DBT *, DBT *, uint32_t, int *, DB_COMPACT *, int *));
  */
 int
 __bam_compact_int(dbc, start, stop, factor, spanp, c_data, isdonep)
 	DBC *dbc;
 	DBT *start, *stop;
-	u_int32_t factor;
+	uint32_t factor;
 	int *spanp;
 	DB_COMPACT *c_data;
 	int *isdonep;
@@ -157,7 +157,7 @@ __bam_compact_int(dbc, start, stop, factor, spanp, c_data, isdonep)
 	db_pgno_t metapgno, npgno, nnext_pgno;
 	db_pgno_t pgno, prev_pgno, ppgno, saved_pgno;
 	db_recno_t next_recno;
-	u_int32_t nentry, sflag, pgs_free;
+	uint32_t nentry, sflag, pgs_free;
 	int check_dups, check_trunc, clear_root, do_commit, isdone;
 	int merged, next_p, pgs_done, ret, t_ret, tdone;
 
@@ -1020,7 +1020,7 @@ out:	*isdonep = isdone;
 static int
 __bam_merge(dbc, ndbc, factor, stop, c_data, isdonep, pgs_donep)
 	DBC *dbc, *ndbc;
-	u_int32_t factor;
+	uint32_t factor;
 	DBT *stop;
 	DB_COMPACT *c_data;
 	int *isdonep;
@@ -1078,7 +1078,7 @@ free_page:	ret = __bam_merge_pages(dbc, ndbc, c_data);
 static int
 __bam_merge_records(dbc, ndbc, factor, c_data, pgs_donep)
 	DBC *dbc, *ndbc;
-	u_int32_t factor;
+	uint32_t factor;
 	DB_COMPACT *c_data;
 	int *pgs_donep;
 {
@@ -1093,7 +1093,7 @@ __bam_merge_records(dbc, ndbc, factor, c_data, pgs_donep)
 	PAGE *pg, *npg;
 	db_indx_t adj, indx, nent, *ninp, pind;
 	int32_t adjust;
-	u_int32_t freespace, len, nksize, pfree, size;
+	uint32_t freespace, len, nksize, pfree, size;
 	int first_dup, is_dup, next_dup, n_ok, ret;
 	size_t (*func) (DB *, const DBT *, const DBT *);
 
@@ -1259,7 +1259,7 @@ __bam_merge_records(dbc, ndbc, factor, c_data, pgs_donep)
 		memset(&b, 0, sizeof(b));
 		b.size = bk->len;
 		b.data = bk->data;
-		nksize = (u_int32_t)func(dbp, &a, &b);
+		nksize = (uint32_t)func(dbp, &a, &b);
 		if (BINTERNAL_PSIZE(nksize) < pfree)
 			break;
 noprefix:
@@ -1395,7 +1395,7 @@ __bam_merge_pages(dbc, ndbc, c_data)
 	db_indx_t nent, *ninp, *pinp;
 	db_pgno_t pgno, ppgno;
 	u_int8_t *bp;
-	u_int32_t len;
+	uint32_t len;
 	int i, level, ret;
 
 	LOCK_INIT(root_lock);
@@ -1552,7 +1552,7 @@ __bam_merge_internal(dbc, ndbc, level, c_data, merged, pgs_donep)
 	db_pgno_t pgno, ppgno;
 	int32_t nrecs, trecs;
 	u_int16_t size;
-	u_int32_t freespace, pfree;
+	uint32_t freespace, pfree;
 	int ret;
 
 	COMPQUIET(bip, NULL);
@@ -1899,7 +1899,7 @@ static int
 __bam_compact_dups(dbc, ppg, factor, have_lock, c_data, pgs_donep)
 	DBC *dbc;
 	PAGE **ppg;
-	u_int32_t factor;
+	uint32_t factor;
 	int have_lock;
 	DB_COMPACT *c_data;
 	int *pgs_donep;
@@ -1976,14 +1976,14 @@ err:
  * __bam_compact_opd -- compact an off page duplicate tree.
  *
  * PUBLIC: int __bam_compact_opd __P((DBC *,
- * PUBLIC:      db_pgno_t, PAGE **, u_int32_t, DB_COMPACT *, int *));
+ * PUBLIC:      db_pgno_t, PAGE **, uint32_t, DB_COMPACT *, int *));
  */
 int
 __bam_compact_opd(dbc, root_pgno, ppg, factor, c_data, pgs_donep)
 	DBC *dbc;
 	db_pgno_t root_pgno;
 	PAGE **ppg;
-	u_int32_t factor;
+	uint32_t factor;
 	DB_COMPACT *c_data;
 	int *pgs_donep;
 {
@@ -2068,7 +2068,7 @@ static int
 __bam_truncate_root_page(dbc, pg, indx, c_data, pgs_donep)
 	DBC *dbc;
 	PAGE *pg;
-	u_int32_t indx;
+	uint32_t indx;
 	DB_COMPACT *c_data;
 	int *pgs_donep;
 {
@@ -2076,7 +2076,7 @@ __bam_truncate_root_page(dbc, pg, indx, c_data, pgs_donep)
 	BOVERFLOW *bo;
 	DB *dbp;
 	db_pgno_t *pgnop;
-	u_int32_t tlen;
+	uint32_t tlen;
 
 	COMPQUIET(bo, NULL);
 	COMPQUIET(c_data, NULL);
@@ -2186,7 +2186,7 @@ static int
 __bam_lock_tree(dbc, sp, csp, start, stop)
 	DBC *dbc;
 	EPG *sp, *csp;
-	u_int32_t start, stop;
+	uint32_t start, stop;
 {
 	PAGE *cpage;
 	db_pgno_t pgno;
@@ -2227,7 +2227,7 @@ static int
 __bam_lock_subtree(dbc, page, indx, stop)
 	DBC *dbc;
 	PAGE *page;
-	u_int32_t indx, stop;
+	uint32_t indx, stop;
 {
 	DB *dbp;
 	DB_LOCK lock;
@@ -2290,7 +2290,7 @@ __bam_savekey(dbc, next, start)
 	db_indx_t indx, top;
 	db_pgno_t pgno, saved_pgno;
 	int ret, t_ret;
-	u_int32_t len;
+	uint32_t len;
 	u_int8_t *data;
 	int level;
 
@@ -2407,7 +2407,7 @@ __bam_truncate_ipages(dbp, ip, txn, c_data, pgs_donep)
 	DB_TXN *txn_orig;
 	PAGE *pg, *root;
 	db_pgno_t pgno;
-	u_int32_t sflag;
+	uint32_t sflag;
 	int level, local_txn, ret, rlevel, t_ret;
 
 	COMPQUIET(pg, NULL);

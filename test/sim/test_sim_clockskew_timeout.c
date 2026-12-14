@@ -60,7 +60,7 @@
 #define WALL_LIMIT 20           /* hard wall-clock guard: fail if we hang */
 
 static DB_ENV  *g_env;
-static u_int32_t g_holder_id, g_waiter_id;
+static uint32_t g_holder_id, g_waiter_id;
 static volatile int g_helper_ret = -12345;    /* sentinel: not set yet */
 static volatile int g_helper_done;
 
@@ -96,7 +96,7 @@ helper(arg)
 	(void)arg;
 	memset(&obj, 0, sizeof(obj));
 	obj.data = (void *)OBJNAME;
-	obj.size = (u_int32_t)strlen(OBJNAME) + 1;
+	obj.size = (uint32_t)strlen(OBJNAME) + 1;
 	memset(&req, 0, sizeof(req));
 	req.op = DB_LOCK_GET_TIMEOUT;
 	req.mode = DB_LOCK_WRITE;
@@ -154,7 +154,7 @@ main(argc, argv)
 	/* Main thread grabs the write lock on the hot object. */
 	memset(&obj, 0, sizeof(obj));
 	obj.data = (void *)OBJNAME;
-	obj.size = (u_int32_t)strlen(OBJNAME) + 1;
+	obj.size = (uint32_t)strlen(OBJNAME) + 1;
 	memset(&holder_lock, 0, sizeof(holder_lock));
 	if ((ret = g_env->lock_get(g_env, g_holder_id, 0, &obj,
 	    DB_LOCK_WRITE, &holder_lock)) != 0)

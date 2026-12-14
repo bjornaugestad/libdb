@@ -18,7 +18,7 @@
  *	Upgrade a page from a read-only to a writable pointer.
  *
  * PUBLIC: int __memp_dirty __P((DB_MPOOLFILE *, void *,
- * PUBLIC:     DB_THREAD_INFO *, DB_TXN *, DB_CACHE_PRIORITY, u_int32_t));
+ * PUBLIC:     DB_THREAD_INFO *, DB_TXN *, DB_CACHE_PRIORITY, uint32_t));
  */
 int
 __memp_dirty(dbmfp, addrp, ip, txn, priority, flags)
@@ -27,7 +27,7 @@ __memp_dirty(dbmfp, addrp, ip, txn, priority, flags)
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
 	DB_CACHE_PRIORITY priority;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	BH *bhp;
 	DB_MPOOL *dbmp;

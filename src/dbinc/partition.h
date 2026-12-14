@@ -14,15 +14,15 @@ extern "C" {
 #endif
 
 typedef struct __db_partition {
-	u_int32_t	nparts;		/* number of partitions. */
+	uint32_t	nparts;		/* number of partitions. */
 	DBT		*keys;		/* array of range keys. */
 	void		*data;		/* the partition info. */
 	const char	**dirs;		/* locations for partitions. */
 	DB		**handles;	/* array of partition handles. */
-	u_int32_t	(*callback) (DB *, DBT *);
+	uint32_t	(*callback) (DB *, DBT *);
 #define	PART_CALLBACK	0x01
 #define	PART_RANGE	0x02
-	u_int32_t	flags;
+	uint32_t	flags;
 } DB_PARTITION;
 
 /*
@@ -30,7 +30,7 @@ typedef struct __db_partition {
  */
 typedef struct __part_internal {
 	__DBC_INTERNAL
-	u_int32_t	part_id;
+	uint32_t	part_id;
 	DBC		*sub_cursor;
 } PART_CURSOR;
 

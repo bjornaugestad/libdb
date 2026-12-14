@@ -85,9 +85,9 @@ static void *worker(void *arg)
 			snprintf(kb, sizeof(kb), "k%ld-%u-%d",
 			    id, (seed = seed * 1103515245 + 12345), i);
 			key.data = kb;
-			key.size = (u_int32_t)strlen(kb);
+			key.size = (uint32_t)strlen(kb);
 			data.data = vb;
-			data.size = empty_data ? 0 : (u_int32_t)valsz;
+			data.size = empty_data ? 0 : (uint32_t)valsz;
 			if ((ret = dbp->put(dbp, txn, &key, &data, 0)) != 0) {
 				/*
 				 * DB_LOCK_DEADLOCK is expected here and is not

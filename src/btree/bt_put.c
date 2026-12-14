@@ -54,27 +54,27 @@
 #endif
 
 static int __bam_build
-	       (DBC *, u_int32_t, DBT *, PAGE *, u_int32_t, u_int32_t);
-static int __bam_dup_check __P((DBC *, u_int32_t,
-		PAGE *, u_int32_t, u_int32_t, db_indx_t *));
-static int __bam_dup_convert (DBC *, PAGE *, u_int32_t, u_int32_t);
+	       (DBC *, uint32_t, DBT *, PAGE *, uint32_t, uint32_t);
+static int __bam_dup_check __P((DBC *, uint32_t,
+		PAGE *, uint32_t, uint32_t, db_indx_t *));
+static int __bam_dup_convert (DBC *, PAGE *, uint32_t, uint32_t);
 static int __bam_ovput
-	       (DBC *, u_int32_t, db_pgno_t, PAGE *, u_int32_t, DBT *);
-static u_int32_t
-	   __bam_partsize (DB *, u_int32_t, DBT *, PAGE *, u_int32_t);
-static int __bam_revive_chk (DBC *, PAGE *, u_int32_t, DBT *, int *);
+	       (DBC *, uint32_t, db_pgno_t, PAGE *, uint32_t, DBT *);
+static uint32_t
+	   __bam_partsize (DB *, uint32_t, DBT *, PAGE *, uint32_t);
+static int __bam_revive_chk (DBC *, PAGE *, uint32_t, DBT *, int *);
 
 /*
  * __bam_iitem --
  *	Insert an item into the tree.
  *
- * PUBLIC: int __bam_iitem (DBC *, DBT *, DBT *, u_int32_t, u_int32_t);
+ * PUBLIC: int __bam_iitem (DBC *, DBT *, DBT *, uint32_t, uint32_t);
  */
 int
 __bam_iitem(dbc, key, data, op, flags)
 	DBC *dbc;
 	DBT *key, *data;
-	u_int32_t op, flags;
+	uint32_t op, flags;
 {
 	BKEYDATA *bk, bk_tmp;
 	BOVERFLOW bo;
@@ -86,7 +86,7 @@ __bam_iitem(dbc, key, data, op, flags)
 	ENV *env;
 	PAGE *h;
 	db_indx_t cnt, indx;
-	u_int32_t data_size, have_bytes, need_bytes, needed, pages, pagespace;
+	uint32_t data_size, have_bytes, need_bytes, needed, pages, pagespace;
 	char tmp_ch;
 	int cmp, bigkey, bigdata, del, dupadjust;
 	int padrec, replace, ret, revive, t_ret, was_deleted;
@@ -601,7 +601,7 @@ static int
 __bam_revive_chk(dbc, h, indx, key, revivep)
 	DBC *dbc;
 	PAGE *h;
-	u_int32_t indx;
+	uint32_t indx;
 	DBT *key;
 	int *revivep;
 {
@@ -643,15 +643,15 @@ __bam_revive_chk(dbc, h, indx, key, revivep)
  * __bam_partsize --
  *	Figure out how much space a partial data item is in total.
  */
-static u_int32_t
+static uint32_t
 __bam_partsize(dbp, op, data, h, indx)
 	DB *dbp;
-	u_int32_t op, indx;
+	uint32_t op, indx;
 	DBT *data;
 	PAGE *h;
 {
 	BKEYDATA *bk;
-	u_int32_t nbytes;
+	uint32_t nbytes;
 
 	/*
 	 * If the record doesn't already exist, it's simply the data we're
@@ -678,7 +678,7 @@ __bam_partsize(dbp, op, data, h, indx)
 static int
 __bam_build(dbc, op, dbt, h, indx, nbytes)
 	DBC *dbc;
-	u_int32_t op, indx, nbytes;
+	uint32_t op, indx, nbytes;
 	DBT *dbt;
 	PAGE *h;
 {
@@ -687,7 +687,7 @@ __bam_build(dbc, op, dbt, h, indx, nbytes)
 	BTREE *t;
 	DB *dbp;
 	DBT copy, *rdata;
-	u_int32_t len, tlen;
+	uint32_t len, tlen;
 	u_int8_t *p;
 	int ret;
 
@@ -807,21 +807,21 @@ user_copy:
  * __bam_ritem --
  *	Replace an item on a page.
  *
- * PUBLIC: int __bam_ritem (DBC *, PAGE *, u_int32_t, DBT *, u_int32_t);
+ * PUBLIC: int __bam_ritem (DBC *, PAGE *, uint32_t, DBT *, uint32_t);
  */
 int
 __bam_ritem(dbc, h, indx, data, typeflag)
 	DBC *dbc;
 	PAGE *h;
-	u_int32_t indx;
+	uint32_t indx;
 	DBT *data;
-	u_int32_t typeflag;
+	uint32_t typeflag;
 {
 	BKEYDATA *bk;
 	DB *dbp;
 	DBT orig, repl;
 	db_indx_t min, prefix, suffix;
-	u_int32_t len;
+	uint32_t len;
 	int ret;
 	u_int8_t *dp, *p, *t, type;
 
@@ -864,8 +864,8 @@ __bam_ritem(dbc, h, indx, data, typeflag)
 		repl.data = (u_int8_t *)data->data + prefix;
 		repl.size = data->size - (prefix + suffix);
 		if ((ret = __bam_repl_log(dbp, dbc->txn, &LSN(h), 0, PGNO(h),
-		    &LSN(h), (u_int32_t)indx, typeflag,
-		    &orig, &repl, (u_int32_t)prefix, (u_int32_t)suffix)) != 0)
+		    &LSN(h), (uint32_t)indx, typeflag,
+		    &orig, &repl, (uint32_t)prefix, (uint32_t)suffix)) != 0)
 			return (ret);
 	} else
 		LSN_NOT_LOGGED(LSN(h));
@@ -878,15 +878,15 @@ __bam_ritem(dbc, h, indx, data, typeflag)
  *	Replace an item on a page.
  *
  * PUBLIC: int __bam_ritem_nolog __P((DBC *,
- * PUBLIC:      PAGE *, u_int32_t, DBT *, DBT *, u_int32_t));
+ * PUBLIC:      PAGE *, uint32_t, DBT *, DBT *, uint32_t));
  */
 int
 __bam_ritem_nolog(dbc, h, indx, hdr, data, type)
 	DBC *dbc;
 	PAGE *h;
-	u_int32_t indx;
+	uint32_t indx;
 	DBT *hdr, *data;
-	u_int32_t type;
+	uint32_t type;
 {
 	BKEYDATA *bk;
 	BINTERNAL *bi;
@@ -930,19 +930,19 @@ __bam_ritem_nolog(dbc, h, indx, hdr, data, type)
 	if (lo != ln) {
 		nbytes = (int32_t)(lo - ln);	/* Signed difference. */
 		if (p == t)			/* First index is fast. */
-			inp[indx] += (u_int32_t)nbytes;
+			inp[indx] += (uint32_t)nbytes;
 		else {				/* Else, shift the page. */
 			memmove(p + nbytes, p, (size_t)(t - p));
 
 			/* Adjust the indices' offsets. */
-			off = (u_int32_t)inp[indx];
+			off = (uint32_t)inp[indx];
 			for (cnt = 0; cnt < NUM_ENT(h); ++cnt)
 				if (inp[cnt] <= off)
-					inp[cnt] += (u_int32_t)nbytes;
+					inp[cnt] += (uint32_t)nbytes;
 		}
 
 		/* Clean up the page and adjust the item's reference. */
-		HOFFSET(h) += (u_int32_t)nbytes;
+		HOFFSET(h) += (uint32_t)nbytes;
 		t += nbytes;
 	}
 
@@ -967,13 +967,13 @@ __bam_ritem_nolog(dbc, h, indx, hdr, data, type)
  * __bam_irep --
  *	Replace an item on an internal page.
  *
- * PUBLIC: int __bam_irep (DBC *, PAGE *, u_int32_t, DBT *, DBT *);
+ * PUBLIC: int __bam_irep (DBC *, PAGE *, uint32_t, DBT *, DBT *);
  */
 int
 __bam_irep(dbc, h, indx, hdr, data)
 	DBC *dbc;
 	PAGE *h;
-	u_int32_t indx;
+	uint32_t indx;
 	DBT *hdr;
 	DBT *data;
 {
@@ -995,7 +995,7 @@ __bam_irep(dbc, h, indx, hdr, data)
 		dbt.data = bi;
 		dbt.size = BINTERNAL_SIZE(bi->len);
 		if ((ret = __bam_irep_log(dbp, dbc->txn, &LSN(h), 0, PGNO(h),
-		    &LSN(h), (u_int32_t)indx, TYPE(h), hdr, data, &dbt)) != 0)
+		    &LSN(h), (uint32_t)indx, TYPE(h), hdr, data, &dbt)) != 0)
 			return (ret);
 	} else
 		LSN_NOT_LOGGED(LSN(h));
@@ -1010,9 +1010,9 @@ __bam_irep(dbc, h, indx, hdr, data)
 static int
 __bam_dup_check(dbc, op, h, indx, sz, cntp)
 	DBC *dbc;
-	u_int32_t op;
+	uint32_t op;
 	PAGE *h;
-	u_int32_t indx, sz;
+	uint32_t indx, sz;
 	db_indx_t *cntp;
 {
 	BKEYDATA *bk;
@@ -1082,7 +1082,7 @@ static int
 __bam_dup_convert(dbc, h, indx, cnt)
 	DBC *dbc;
 	PAGE *h;
-	u_int32_t indx, cnt;
+	uint32_t indx, cnt;
 {
 	BKEYDATA *bk;
 	DB *dbp;
@@ -1191,7 +1191,7 @@ err:	if ((t_ret = __memp_fput(mpf,
 static int
 __bam_ovput(dbc, type, pgno, h, indx, item)
 	DBC *dbc;
-	u_int32_t type, indx;
+	uint32_t type, indx;
 	db_pgno_t pgno;
 	PAGE *h;
 	DBT *item;

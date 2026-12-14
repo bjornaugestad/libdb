@@ -44,7 +44,7 @@
 
 typedef uint8_t  u_int8_t;
 typedef uint16_t u_int16_t;
-typedef uint32_t u_int32_t;
+typedef uint32_t uint32_t;
 typedef uint64_t u_int64_t;
 
 /* db_int.h defines this; the codec uses it only via the switch table. */
@@ -62,14 +62,14 @@ int __db_isbigendian(void) { return 0; }
 
 int nondet_int(void);
 u_int64_t nondet_u64(void);
-u_int32_t nondet_u32(void);
+uint32_t nondet_u32(void);
 
 void harness(void)
 {
 	u_int64_t x;
 	u_int8_t enc[9];
 	u_int64_t dec;
-	u_int32_t count;
+	uint32_t count;
 	int wrote, read_bytes;
 
 	/* x ranges over ALL of uint64 via a fully nondet value. */
@@ -78,7 +78,7 @@ void harness(void)
 	/* Property 2a: count matches what compress will write. */
 	count = __db_compress_count_int(x);
 	wrote = __db_compress_int(enc, x);
-	__CPROVER_assert((u_int32_t)wrote == count,
+	__CPROVER_assert((uint32_t)wrote == count,
 	    "compress_count_int agrees with compress_int byte count");
 	__CPROVER_assert(wrote >= 1 && wrote <= 9,
 	    "compress_int writes 1..9 bytes");
@@ -95,7 +95,7 @@ void harness(void)
 	{
 		u_int64_t y = nondet_u64();
 		u_int8_t enc2[9];
-		u_int32_t cx, cy;
+		uint32_t cx, cy;
 		cx = __db_compress_count_int(x);
 		cy = __db_compress_count_int(y);
 		if (x <= y)
@@ -107,9 +107,9 @@ void harness(void)
 	/* decompress_int32: for values that fit in 32 bits, the 32-bit
 	 * decompressor must agree with the 64-bit one (same bytes). */
 	{
-		u_int32_t v = nondet_u32();
+		uint32_t v = nondet_u32();
 		u_int8_t e[9];
-		u_int32_t d32;
+		uint32_t d32;
 		u_int64_t d64;
 		int w, r32, r64;
 		w = __db_compress_int(e, (u_int64_t)v);

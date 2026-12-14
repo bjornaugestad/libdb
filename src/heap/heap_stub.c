@@ -53,7 +53,7 @@ __heap_db_close(dbp)
 int
 __heap_get_heapsize(dbp, gbytes, bytes)
 	DB *dbp;
-	u_int32_t *gbytes, *bytes;
+	uint32_t *gbytes, *bytes;
 {
 	COMPQUIET(gbytes, NULL);
 	COMPQUIET(bytes, NULL);
@@ -73,7 +73,7 @@ __heapc_gsplit(dbc, dbt, bpp, bpsz)
 	DBC *dbc;
 	DBT *dbt;
 	void **bpp;
-	u_int32_t *bpsz;
+	uint32_t *bpsz;
 {
 	COMPQUIET(dbt, NULL);
 	COMPQUIET(bpp, NULL);
@@ -98,7 +98,7 @@ __heap_backup(dbenv, dbp, ip, fp, handle, flags)
 	DB_THREAD_INFO *ip;
 	DB_FH *fp;
 	void *handle;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(dbp, NULL);
 	COMPQUIET(ip, NULL);
@@ -181,7 +181,7 @@ __heap_open(dbp, ip, txn, name, base_pgno, flags)
 	DB_TXN *txn;
 	const char *name;
 	db_pgno_t base_pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(ip, NULL);
 	COMPQUIET(txn, NULL);
@@ -239,7 +239,7 @@ __heap_salvage(dbp, vdp, pgno, h, handle, callback, flags)
 	PAGE *h;
 	void *handle;
 	int (*callback) (void *, const void *);
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(vdp, NULL);
 	COMPQUIET(pgno, 0);
@@ -254,7 +254,7 @@ int
 __heap_stat(dbc, spp, flags)
 	DBC *dbc;
 	void *spp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(spp, NULL);
 	COMPQUIET(flags, 0);
@@ -264,7 +264,7 @@ __heap_stat(dbc, spp, flags)
 int
 __heap_stat_print(dbc, flags)
 	DBC *dbc;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 	return (__db_no_heap_am(dbc->env));
@@ -273,7 +273,7 @@ __heap_stat_print(dbc, flags)
 int
 __heap_truncate(dbc, countp)
 	DBC *dbc;
-	u_int32_t *countp;
+	uint32_t *countp;
 {
 	COMPQUIET(countp, NULL);
 	return (__db_no_heap_am(dbc->env));
@@ -285,7 +285,7 @@ __heap_vrfy(dbp, vdbp, h, pgno, flags)
 	VRFY_DBINFO *vdbp;
 	PAGE *h;
 	db_pgno_t pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(h, NULL);
 	COMPQUIET(vdbp, NULL);
@@ -300,7 +300,7 @@ __heap_vrfy_meta(dbp, vdp, meta, pgno, flags)
 	VRFY_DBINFO *vdp;
 	HEAPMETA *meta;
 	db_pgno_t pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(vdp, NULL);
 	COMPQUIET(meta, NULL);
@@ -313,7 +313,7 @@ int
 __heap_vrfy_structure(dbp, vdp, flags)
 	DB *dbp;
 	VRFY_DBINFO *vdp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(vdp, NULL);
 	COMPQUIET(flags, 0);

@@ -19,7 +19,7 @@ __os_truncate(env, fhp, pgno, pgsize)
 	ENV *env;
 	DB_FH *fhp;
 	db_pgno_t pgno;
-	u_int32_t pgsize;
+	uint32_t pgsize;
 {
 	/* Yes, this really is how Microsoft have designed their API */
 	union {
@@ -49,7 +49,7 @@ __os_truncate(env, fhp, pgno, pgsize)
 	 */
 	if (__os_fs_notzero()) {
 		off_t stat_offset;
-		u_int32_t mbytes, bytes;
+		uint32_t mbytes, bytes;
 
 		/* Stat the file. */
 		if ((ret =

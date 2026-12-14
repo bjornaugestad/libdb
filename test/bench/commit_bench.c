@@ -115,7 +115,7 @@ prepopulate(void)
 		(void)snprintf(kbuf, sizeof(kbuf), "%010u", i);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf);
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf);
 		data.data = dbuf; data.size = sizeof(dbuf);
 		if ((ret = db->put(db, txn, &key, &data, 0)) != 0) {
 			(void)txn->abort(txn);
@@ -174,7 +174,7 @@ worker(void *arg)
 		(void)snprintf(kbuf, sizeof(kbuf), "%010u", kbase);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf);
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf);
 		data.data = dbuf; data.size = sizeof(dbuf);
 
 		t0 = now();
@@ -198,7 +198,7 @@ worker(void *arg)
 				memset(&key, 0, sizeof(key));
 				memset(&data, 0, sizeof(data));
 				key.data = kbuf;
-				key.size = (u_int32_t)strlen(kbuf);
+				key.size = (uint32_t)strlen(kbuf);
 				data.data = dbuf; data.size = sizeof(dbuf);
 			}
 			if ((ret = db->put(db, txn, &key, &data, 0)) != 0)

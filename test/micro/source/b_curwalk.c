@@ -22,7 +22,7 @@ b_curwalk(int argc, char *argv[])
 	DB_HEAP_RID rid;
 #endif
 	db_recno_t recno;
-	u_int32_t cachesize, pagesize, walkflags;
+	uint32_t cachesize, pagesize, walkflags;
 	int ch, i, count, dupcount, j;
 	int prev, ret, skipdupwalk, sorted, walkcount;
 	char *ts, dbuf[32], kbuf[32];
@@ -37,7 +37,7 @@ b_curwalk(int argc, char *argv[])
 	while ((ch = getopt(argc, argv, "C:c:d:P:pSst:w:")) != EOF)
 		switch (ch) {
 		case 'C':
-			cachesize = (u_int32_t)atoi(optarg);
+			cachesize = (uint32_t)atoi(optarg);
 			break;
 		case 'c':
 			count = atoi(optarg);
@@ -46,7 +46,7 @@ b_curwalk(int argc, char *argv[])
 			dupcount = atoi(optarg);
 			break;
 		case 'P':
-			pagesize = (u_int32_t)atoi(optarg);
+			pagesize = (uint32_t)atoi(optarg);
 			break;
 		case 'p':
 			prev = 1;

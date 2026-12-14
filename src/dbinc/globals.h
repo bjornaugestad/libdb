@@ -46,7 +46,7 @@ typedef struct __db_globals {
 
 	u_long rand_next;		/* rand/srand value */
 
-	u_int32_t fid_serial;		/* file id counter */
+	uint32_t fid_serial;		/* file id counter */
 
 	int db_errno;			/* Errno value if not available */
 
@@ -68,7 +68,7 @@ typedef struct __db_globals {
 	int	(*j_fsync) (int);
 	int	(*j_ftruncate) (int, off_t);
 	int	(*j_ioinfo) __P((const char *,
-		    int, u_int32_t *, u_int32_t *, u_int32_t *));
+		    int, uint32_t *, uint32_t *, uint32_t *));
 	void   *(*j_malloc) (size_t);
 	int	(*j_file_map) (DB_ENV *, char *, size_t, int, void **);
 	int	(*j_file_unmap) (DB_ENV *, void *);

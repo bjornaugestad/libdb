@@ -47,13 +47,13 @@ struct __fname {
 	db_pgno_t meta_pgno;		/* Page number of the meta page. */
 	u_int8_t  ufid[DB_FILE_ID_LEN];	/* Unique file id. */
 
-	u_int32_t create_txnid;		/*
+	uint32_t create_txnid;		/*
 					 * Txn ID of the DB create, stored so
 					 * we can log it at register time.
 					 */
 	db_mutex_t mutex;		/* mutex from db handle. */
 			/* number of txn referencing + 1 for the db handle. */
-	u_int32_t txn_ref;
+	uint32_t txn_ref;
 
 #define	DB_FNAME_CLOSED		0x01	/* DBP was closed. */
 #define	DB_FNAME_DURABLE	0x02	/* File is durable. */
@@ -62,7 +62,7 @@ struct __fname {
 #define	DB_FNAME_RECOVER	0x10	/* File was opened by recovery code. */
 #define	DB_FNAME_RESTORED	0x20	/* File may be in restored txn. */
 #define	DB_FNAME_DBREG_MASK	0xf000	/* These bits come from DBREG below. */
-	u_int32_t flags;
+	uint32_t flags;
 };
 
 /* File open/close register log record opcodes. */
@@ -127,7 +127,7 @@ struct __db_log {
 	 * These fields are only accessed when the region lock is held, so
 	 * they do not have to be protected by the thread lock as well.
 	 */
-	u_int32_t lfname;		/* Log file "name". */
+	uint32_t lfname;		/* Log file "name". */
 	DB_FH	 *lfhp;			/* Log file handle. */
 	time_t	  lf_timestamp;		/* Log file timestamp. */
 
@@ -147,7 +147,7 @@ struct __db_log {
 #define	DBLOG_RECOVER		0x40	/* We are in recovery. */
 #define	DBLOG_ZERO		0x80	/* Zero fill the log. */
 #define	DBLOG_VERIFYING		0x100	/* The log is being verified. */
-	u_int32_t flags;
+	uint32_t flags;
 };
 
 /*
@@ -155,11 +155,11 @@ struct __db_log {
  *	Log record header.
  */
 struct __hdr {
-	u_int32_t prev;			/* Previous offset. */
-	u_int32_t len;			/* Current length. */
+	uint32_t prev;			/* Previous offset. */
+	uint32_t len;			/* Current length. */
 	u_int8_t  chksum[DB_MAC_KEY];	/* Current checksum. */
 	u_int8_t  iv[DB_IV_BYTES];	/* IV */
-	u_int32_t orig_size;		/* Original size of log record */
+	uint32_t orig_size;		/* Original size of log record */
 	/* !!! - 'size' is not written to log, must be last in hdr */
 	size_t	  size;			/* Size of header to use */
 };
@@ -171,10 +171,10 @@ struct __hdr {
  */
 #define	LOG_HDR_SUM(crypto, hdr, sum) do {				\
 	if (crypto) {							\
-		((u_int32_t *)sum)[0] ^= ((HDR *)hdr)->prev;		\
-		((u_int32_t *)sum)[1] ^= ((HDR *)hdr)->len;		\
+		((uint32_t *)sum)[0] ^= ((HDR *)hdr)->prev;		\
+		((uint32_t *)sum)[1] ^= ((HDR *)hdr)->len;		\
 	} else {							\
-		((u_int32_t *)sum)[0] ^=				\
+		((uint32_t *)sum)[0] ^=				\
 		     ((HDR *)hdr)->prev ^ ((HDR *)hdr)->len;		\
 	}								\
 } while (0)
@@ -202,11 +202,11 @@ struct __hdr {
 #define	DB_LG_DIRECT_ALIGN	4096
 
 struct __log_persist {
-	u_int32_t magic;		/* DB_LOGMAGIC */
-	u_int32_t version;		/* DB_LOGVERSION */
+	uint32_t magic;		/* DB_LOGMAGIC */
+	uint32_t version;		/* DB_LOGVERSION */
 
-	u_int32_t log_size;		/* Log file size. */
-	u_int32_t notused;		/* Historically the log file mode. */
+	uint32_t log_size;		/* Log file size. */
+	uint32_t notused;		/* Historically the log file mode. */
 };
 
 /* Macros to lock/unlock the log region as a whole. */
@@ -232,8 +232,8 @@ struct __log { /* SHARED */
 	SH_TAILQ_HEAD(__fq1) fq;	/* List of file names. */
 	int32_t	fid_max;		/* Max fid allocated. */
 	roff_t	free_fid_stack;		/* Stack of free file ids. */
-	u_int32_t  free_fids;		/* Height of free fid stack. */
-	u_int32_t  free_fids_alloced;	/* N free fid slots allocated. */
+	uint32_t  free_fids;		/* Height of free fid stack. */
+	uint32_t  free_fids_alloced;	/* N free fid slots allocated. */
 
 	/*
 	 * The lsn LSN is the file offset that we're about to write and which
@@ -249,8 +249,8 @@ struct __log { /* SHARED */
 	 */
 	DB_LSN	  f_lsn;		/* LSN of first byte in the buffer. */
 	db_size_t b_off;		/* Current offset in the buffer. */
-	u_int32_t w_off;		/* Current write offset in the file. */
-	u_int32_t len;			/* Length of the last record. */
+	uint32_t w_off;		/* Current write offset in the file. */
+	uint32_t len;			/* Length of the last record. */
 
 	DB_LSN	  active_lsn;		/* Oldest active LSN in the buffer. */
 	db_size_t a_off;		/* Offset in the buffer of first active
@@ -324,8 +324,8 @@ struct __log { /* SHARED */
 	 */
 	roff_t	  bulk_buf;		/* Bulk transfer buffer in region. */
 	roff_t	  bulk_off;		/* Current offset into bulk buffer. */
-	u_int32_t bulk_len;		/* Length of buffer. */
-	u_int32_t bulk_flags;		/* Bulk buffer flags. */
+	uint32_t bulk_len;		/* Length of buffer. */
+	uint32_t bulk_flags;		/* Bulk buffer flags. */
 	/* END fields protected by rep->mtx_clientdb. */
 
 	/*
@@ -337,13 +337,13 @@ struct __log { /* SHARED */
 	 */
 	DB_LSN	cached_ckp_lsn;
 
-	u_int32_t regionmax;		/* Configured size of the region. */
+	uint32_t regionmax;		/* Configured size of the region. */
 
 	roff_t	  buffer_off;		/* Log buffer offset in the region. */
-	u_int32_t buffer_size;		/* Log buffer size. */
+	uint32_t buffer_size;		/* Log buffer size. */
 
-	u_int32_t log_size;		/* Log file's size. */
-	u_int32_t log_nsize;		/* Next log file's size. */
+	uint32_t log_size;		/* Log file's size. */
+	uint32_t log_nsize;		/* Next log file's size. */
 
 	int	  filemode;		/* Log file permissions mode. */
 
@@ -354,7 +354,7 @@ struct __log { /* SHARED */
 	int32_t	  db_log_autoremove;
 	int32_t	  db_log_inmemory;
 
-	u_int32_t ncommit;		/* Number of txns waiting to commit. */
+	uint32_t ncommit;		/* Number of txns waiting to commit. */
 	DB_LSN	  t_lsn;		/* LSN of first commit */
 	SH_TAILQ_HEAD(__commit) commits;/* list of txns waiting to commit. */
 	SH_TAILQ_HEAD(__free) free_commits;/* free list of commit structs. */
@@ -391,7 +391,7 @@ struct __db_commit {
 	SH_TAILQ_ENTRY	links;		/* Either on free or waiting list. */
 
 #define	DB_COMMIT_FLUSH		0x0001	/* Flush the log when you wake up. */
-	u_int32_t	flags;
+	uint32_t	flags;
 };
 
 /*
@@ -428,7 +428,7 @@ struct __db_commit {
  * in a ring buffer (inclusive of start, exclusive of end).
  */
 struct __db_filestart {
-	u_int32_t	file;
+	uint32_t	file;
 	size_t		b_off;
 
 	SH_TAILQ_ENTRY	links;		/* Either on free or waiting list. */
@@ -472,7 +472,7 @@ typedef enum {
  * All log records have these fields.
  */
 typedef struct __log_rec_hdr {
-	u_int32_t type;
+	uint32_t type;
 	DB_TXN *txnp;
 	DB_LSN prev_lsn;
 } LOG_REC_HEADER;

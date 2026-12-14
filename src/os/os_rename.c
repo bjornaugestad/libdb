@@ -15,13 +15,13 @@
  *	Rename a file.
  *
  * PUBLIC: int __os_rename __P((ENV *,
- * PUBLIC:    const char *, const char *, u_int32_t));
+ * PUBLIC:    const char *, const char *, uint32_t));
  */
 int
 __os_rename(env, oldname, newname, silent)
 	ENV *env;
 	const char *oldname, *newname;
-	u_int32_t silent;
+	uint32_t silent;
 {
 	DB_ENV *dbenv;
 	int ret;

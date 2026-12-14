@@ -19,25 +19,25 @@
 #include "dbinc/partition.h"
 
 #ifdef HAVE_STATISTICS
-static int __db_print_all (DB *, u_int32_t);
+static int __db_print_all (DB *, uint32_t);
 static int __db_print_citem (DBC *);
 static int __db_print_cursor (DB *);
-static int __db_print_stats (DB *, DB_THREAD_INFO *, u_int32_t);
-static int __db_stat (DB *, DB_THREAD_INFO *, DB_TXN *, void *, u_int32_t);
-static int __db_stat_arg (DB *, u_int32_t);
+static int __db_print_stats (DB *, DB_THREAD_INFO *, uint32_t);
+static int __db_stat (DB *, DB_THREAD_INFO *, DB_TXN *, void *, uint32_t);
+static int __db_stat_arg (DB *, uint32_t);
 
 /*
  * __db_stat_pp --
  *	DB->stat pre/post processing.
  *
- * PUBLIC: int __db_stat_pp (DB *, DB_TXN *, void *, u_int32_t);
+ * PUBLIC: int __db_stat_pp (DB *, DB_TXN *, void *, uint32_t);
  */
 int
 __db_stat_pp(dbp, txn, spp, flags)
 	DB *dbp;
 	DB_TXN *txn;
 	void *spp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -81,7 +81,7 @@ __db_stat(dbp, ip, txn, spp, flags)
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
 	void *spp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *dbc;
 	ENV *env;
@@ -134,7 +134,7 @@ __db_stat(dbp, ip, txn, spp, flags)
 static int
 __db_stat_arg(dbp, flags)
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 
@@ -157,12 +157,12 @@ __db_stat_arg(dbp, flags)
  * __db_stat_print_pp --
  *	DB->stat_print pre/post processing.
  *
- * PUBLIC: int __db_stat_print_pp (DB *, u_int32_t);
+ * PUBLIC: int __db_stat_print_pp (DB *, uint32_t);
  */
 int
 __db_stat_print_pp(dbp, flags)
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -203,13 +203,13 @@ err:	ENV_LEAVE(env, ip);
  * __db_stat_print --
  *	DB->stat_print.
  *
- * PUBLIC: int __db_stat_print (DB *, DB_THREAD_INFO *, u_int32_t);
+ * PUBLIC: int __db_stat_print (DB *, DB_THREAD_INFO *, uint32_t);
  */
 int
 __db_stat_print(dbp, ip, flags)
 	DB *dbp;
 	DB_THREAD_INFO *ip;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	time_t now;
 	int ret;
@@ -235,7 +235,7 @@ static int
 __db_print_stats(dbp, ip, flags)
 	DB *dbp;
 	DB_THREAD_INFO *ip;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *dbc;
 	ENV *env;
@@ -282,7 +282,7 @@ __db_print_stats(dbp, ip, flags)
 static int
 __db_print_all(dbp, flags)
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	static const FN fn[] = {
 		{ DB_AM_CHKSUM,			"DB_AM_CHKSUM" },
@@ -382,7 +382,7 @@ __db_print_cursor(dbp)
 {
 	DBC *dbc;
 	ENV *env;
-	u_int32_t cq_i;
+	uint32_t cq_i;
 	int ret, t_ret;
 
 	env = dbp->env;
@@ -494,7 +494,7 @@ __db_stat_pp(dbp, txn, spp, flags)
 	DB *dbp;
 	DB_TXN *txn;
 	void *spp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(spp, NULL);
 	COMPQUIET(txn, NULL);
@@ -506,7 +506,7 @@ __db_stat_pp(dbp, txn, spp, flags)
 int
 __db_stat_print_pp(dbp, flags)
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 

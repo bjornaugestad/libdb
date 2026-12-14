@@ -14,7 +14,7 @@
 #define	INIT_KEY(key, config) do {				\
 	memset(&key, 0, sizeof(key));				\
 	if (config->orderedkeys) {				\
-		key.size = sizeof (u_int32_t);			\
+		key.size = sizeof (uint32_t);			\
 	} else if (config->ksize != 0) {			\
 		DB_BENCH_ASSERT(				\
 		    (key.data = malloc(key.size = config->ksize)) != NULL); \
@@ -48,8 +48,8 @@
 /* Taken from dbinc/db_swap.h */
 #undef	M_32_SWAP
 #define	M_32_SWAP(a) {							\
-	u_int32_t _tmp;							\
-	_tmp = (u_int32_t)a;						\
+	uint32_t _tmp;							\
+	_tmp = (uint32_t)a;						\
 	((u_int8_t *)&a)[0] = ((u_int8_t *)&_tmp)[3];			\
 	((u_int8_t *)&a)[1] = ((u_int8_t *)&_tmp)[2];			\
 	((u_int8_t *)&a)[2] = ((u_int8_t *)&_tmp)[1];			\
@@ -129,18 +129,18 @@ typedef enum {
 
 typedef struct
 {
-	u_int32_t ksize;
-	u_int32_t dsize;
+	uint32_t ksize;
+	uint32_t dsize;
 	size_t orderedkeys;
 	size_t num_dups;
-	u_int32_t pagesz;
-	u_int32_t cachesz;
-	u_int32_t pcount;
+	uint32_t pagesz;
+	uint32_t cachesz;
+	uint32_t pcount;
 	size_t gcount;
 	size_t cursor_del;
 	size_t verbose;
 	test_type workload;
-	u_int32_t seed;
+	uint32_t seed;
 	size_t presize;
 	DBTYPE type;
 	char   *ts;

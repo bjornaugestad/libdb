@@ -27,12 +27,12 @@ const char *sdbName = "TestPartialSec.db";
 int expected = EINVAL;
 
 /* Test utilities declaration */
-static void CheckDbPartial(CuTest *, DB *, int, u_int32_t, int);
-static void CheckCursorPartial(CuTest *, DB *, int, u_int32_t, int);
+static void CheckDbPartial(CuTest *, DB *, int, uint32_t, int);
+static void CheckCursorPartial(CuTest *, DB *, int, uint32_t, int);
 static int CloseDb(DB *);
 static int Getkeystring(DB *, const DBT *, const DBT *, DBT *);
-static void OpenDb(CuTest *, DB *, DB **, const char *, DBTYPE, u_int32_t);
-static void PopulateDb(CuTest *, DB *, u_int32_t, u_int32_t);
+static void OpenDb(CuTest *, DB *, DB **, const char *, DBTYPE, uint32_t);
+static void PopulateDb(CuTest *, DB *, uint32_t, uint32_t);
 
 int TestPartialSuiteSetup(CuSuite *ct) {
 	return (0);
@@ -178,10 +178,10 @@ int TestCursorPartialPGet(CuTest *ct) {
 
 /* Test utilities */
 static void CheckDbPartial(CuTest *ct,
-    DB *dbp, int isSec, u_int32_t flags, int value) {
+    DB *dbp, int isSec, uint32_t flags, int value) {
 	DBT key, data, pkey;
 	char kstr[10], dstr[14];
-	u_int32_t indx = 5, dupindx = 0;
+	uint32_t indx = 5, dupindx = 0;
 	db_recno_t rid = 5;
 
 	memset(&key, 0, sizeof(DBT));
@@ -200,14 +200,14 @@ static void CheckDbPartial(CuTest *ct,
 			key.size = sizeof(db_recno_t);
 		}
 	} else if (flags == DB_GET_BOTH || flags == 0) {
-		memcpy(kstr, &indx, sizeof(u_int32_t));
+		memcpy(kstr, &indx, sizeof(uint32_t));
 		memcpy(kstr + 4, "hello", sizeof(char) * 5);
 		key.data = kstr;
 		key.size = 10;
 		if (flags == DB_GET_BOTH) {
 			if (isSec == 0) {
 				memcpy(dstr, kstr, sizeof(char) * 9);
-				memcpy(dstr + 9, &dupindx, sizeof(u_int32_t));
+				memcpy(dstr + 9, &dupindx, sizeof(uint32_t));
 				data.data = dstr;
 				data.size = 14;
 			} else {
@@ -241,22 +241,22 @@ static void CheckDbPartial(CuTest *ct,
 }
 
 static void CheckCursorPartial(CuTest *ct,
-    DB *dbp, int isSec, u_int32_t flags, int value) {
+    DB *dbp, int isSec, uint32_t flags, int value) {
 	DBT key, data, pkey;
 	DBC *cursor = NULL;
 	char kstr[10], dstr[14];
-	u_int32_t indx = 5, dupindx = 0;
+	uint32_t indx = 5, dupindx = 0;
 	db_recno_t rid = 5;
 
 	memset(&key, 0, sizeof(DBT));
 	memset(&data, 0, sizeof(DBT));
 	memset(&pkey, 0, sizeof(DBT));
 	memset(kstr, 0, sizeof(char) * 10);
-	memcpy(kstr, &indx, sizeof(u_int32_t));
+	memcpy(kstr, &indx, sizeof(uint32_t));
 	memcpy(kstr + 4, "hello", sizeof(char) * 5);
 	memset(dstr, 0, sizeof(char) * 14);
 	memcpy(dstr, kstr, sizeof(char) * 9);
-	memcpy(dstr + 9, &dupindx, sizeof(u_int32_t));
+	memcpy(dstr + 9, &dupindx, sizeof(uint32_t));
 
 	CuAssert(ct, "DB->cursor", dbp->cursor(dbp, NULL, &cursor, 0) == 0);
 
@@ -322,7 +322,7 @@ static int CloseDb(DB *dbp) {
 }
 
 static void OpenDb(CuTest *ct, DB *ldbp, DB **dbpp, const char *dbName,
-    DBTYPE type, u_int32_t openFlags) {
+    DBTYPE type, uint32_t openFlags) {
 	DB *dbp = NULL;
 
 	CuAssert(ct, "db_create", db_create(&dbp, NULL, 0) == 0);
@@ -348,11 +348,11 @@ static int Getkeystring(
 	return (0);
 }
 
-static void PopulateDb(CuTest *ct, DB *db, u_int32_t nkeys, u_int32_t ndups) {
+static void PopulateDb(CuTest *ct, DB *db, uint32_t nkeys, uint32_t ndups) {
 	DBT key, data;
 	char kstr[10], dstr[14];
 	DBTYPE type;
-	u_int32_t i, j, start;
+	uint32_t i, j, start;
 
 	start = 0;
 	memset(&key, 0, sizeof(DBT));
@@ -366,15 +366,15 @@ static void PopulateDb(CuTest *ct, DB *db, u_int32_t nkeys, u_int32_t ndups) {
 	for (i = 1; i <= nkeys; i++) {
 		key.data = kstr;
 		if (type == DB_BTREE || type == DB_HASH) {
-			memcpy(kstr, &i, sizeof(u_int32_t));
+			memcpy(kstr, &i, sizeof(uint32_t));
 			key.size = sizeof(char) * 10;
 		} else {
-			memcpy(kstr, &i, sizeof(u_int32_t));
+			memcpy(kstr, &i, sizeof(uint32_t));
 			key.size = sizeof(db_recno_t);
 		}
 		for (j = 0; j < ndups; j++) {
 			memcpy(dstr, kstr, sizeof(char) * 9);
-			memcpy(dstr + 9, &j, sizeof(u_int32_t));
+			memcpy(dstr + 9, &j, sizeof(uint32_t));
 			data.data = dstr;
 			data.size = sizeof(char) * 14;
 

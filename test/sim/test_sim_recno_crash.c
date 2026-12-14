@@ -87,7 +87,7 @@ populate(seed)
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
 		key.data = &recno; key.size = sizeof(recno);
-		data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+		data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 		if ((ret = db->put(db, txn, &key, &data, DB_APPEND)) != 0)
 			return (ret);
 		if ((ret = txn->commit(txn, DB_TXN_SYNC)) != 0)
@@ -100,7 +100,7 @@ populate(seed)
 	memset(&key, 0, sizeof(key));
 	memset(&data, 0, sizeof(data));
 	key.data = &recno; key.size = sizeof(recno);
-	data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+	data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 	(void)db->put(db, txn, &key, &data, DB_APPEND);
 
 	SIM_CRASH_EXIT();

@@ -25,8 +25,8 @@ __ham_30_hashmeta( DB *dbp; char *real_name; u_int8_t *obuf)
 	ENV *env;
 	HASHHDR *oldmeta;
 	HMETA30 newmeta;
-	u_int32_t *o_spares, *n_spares;
-	u_int32_t fillf, i, maxb, max_entry, nelem;
+	uint32_t *o_spares, *n_spares;
+	uint32_t fillf, i, maxb, max_entry, nelem;
 	int ret;
 
 	env = dbp->env;
@@ -114,7 +114,7 @@ __ham_30_sizefix( DB *dbp; DB_FH *fhp; char *realname; u_int8_t *metabuf)
 	db_pgno_t last_actual, last_desired;
 	int ret;
 	size_t nw;
-	u_int32_t pagesize;
+	uint32_t pagesize;
 
 	env = dbp->env;
 	memset(buf, 0, DB_MAX_PGSIZE);
@@ -156,10 +156,10 @@ __ham_30_sizefix( DB *dbp; DB_FH *fhp; char *realname; u_int8_t *metabuf)
  *	Upgrade the database from version 6 to version 7.
  *
  * PUBLIC: int __ham_31_hashmeta
- * PUBLIC:      (DB *, char *, u_int32_t, DB_FH *, PAGE *, int *);
+ * PUBLIC:      (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
  */
 int
-__ham_31_hashmeta( DB *dbp; char *real_name; u_int32_t flags; DB_FH *fhp; PAGE *h; int *dirtyp)
+__ham_31_hashmeta( DB *dbp; char *real_name; uint32_t flags; DB_FH *fhp; PAGE *h; int *dirtyp)
 {
 	HMETA30 *oldmeta;
 	HMETA31 *newmeta;
@@ -205,9 +205,9 @@ __ham_31_hashmeta( DB *dbp; char *real_name; u_int32_t flags; DB_FH *fhp; PAGE *
  *	Upgrade the database hash leaf pages.
  *
  * PUBLIC: int __ham_31_hash
- * PUBLIC:      (DB *, char *, u_int32_t, DB_FH *, PAGE *, int *);
+ * PUBLIC:      (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
  */
-int __ham_31_hash( DB *dbp; char *real_name; u_int32_t flags; DB_FH *fhp; PAGE *h; int *dirtyp)
+int __ham_31_hash( DB *dbp; char *real_name; uint32_t flags; DB_FH *fhp; PAGE *h; int *dirtyp)
 {
 	HKEYDATA *hk;
 	db_pgno_t pgno, tpgno;
@@ -241,9 +241,9 @@ int __ham_31_hash( DB *dbp; char *real_name; u_int32_t flags; DB_FH *fhp; PAGE *
  *	Upgrade the database from version 8 to version 9.
  *
  * PUBLIC: int __ham_46_hashmeta
- * PUBLIC:      (DB *, char *, u_int32_t, DB_FH *, PAGE *, int *);
+ * PUBLIC:      (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
  */
-int __ham_46_hashmeta( DB *dbp; char *real_name; u_int32_t flags; DB_FH *fhp; PAGE *h; int *dirtyp)
+int __ham_46_hashmeta( DB *dbp; char *real_name; uint32_t flags; DB_FH *fhp; PAGE *h; int *dirtyp)
 {
 	HMETA33 *newmeta;
 
@@ -267,9 +267,9 @@ int __ham_46_hashmeta( DB *dbp; char *real_name; u_int32_t flags; DB_FH *fhp; PA
  *	Involves sorting leaf pages, no format change.
  *
  * PUBLIC: int __ham_46_hash
- * PUBLIC:      (DB *, char *, u_int32_t, DB_FH *, PAGE *, int *);
+ * PUBLIC:      (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
  */
-int __ham_46_hash( DB *dbp; char *real_name; u_int32_t flags; DB_FH *fhp; PAGE *h; int *dirtyp)
+int __ham_46_hash( DB *dbp; char *real_name; uint32_t flags; DB_FH *fhp; PAGE *h; int *dirtyp)
 {
 	DBC *dbc;
 	int ret, t_ret;

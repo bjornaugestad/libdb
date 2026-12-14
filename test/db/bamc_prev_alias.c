@@ -31,7 +31,7 @@
 #define	N	20000
 
 static int
-walk(DB *dbp, u_int32_t how)
+walk(DB *dbp, uint32_t how)
 {
 	DBC *c;
 	DBT k, v;

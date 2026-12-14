@@ -99,7 +99,7 @@ verify(DB_ENV *e, int removed)
 		memset(&k, 0, sizeof(k));
 		memset(&v, 0, sizeof(v));
 		k.data = kb;
-		k.size = (u_int32_t)strlen(kb);
+		k.size = (uint32_t)strlen(kb);
 		v.flags = DB_DBT_MALLOC;
 		r = d->get(d, NULL, &k, &v, 0);
 		CHECK(r == 0 && v.size == VALSZ,
@@ -157,7 +157,7 @@ run(const char *home, int with_remove)
 		memset(&k, 0, sizeof(k));
 		memset(&v, 0, sizeof(v));
 		k.data = kb;
-		k.size = (u_int32_t)strlen(kb);
+		k.size = (uint32_t)strlen(kb);
 		v.data = val;
 		v.size = sizeof(val);
 		if ((r = s[i]->put(s[i], t, &k, &v, 0)) != 0) {

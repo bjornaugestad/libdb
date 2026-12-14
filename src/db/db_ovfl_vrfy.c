@@ -54,7 +54,7 @@
  *	Verify overflow page.
  *
  * PUBLIC: int __db_vrfy_overflow __P((DB *, VRFY_DBINFO *, PAGE *, db_pgno_t,
- * PUBLIC:     u_int32_t));
+ * PUBLIC:     uint32_t));
  */
 int
 __db_vrfy_overflow(dbp, vdp, h, pgno, flags)
@@ -62,7 +62,7 @@ __db_vrfy_overflow(dbp, vdp, h, pgno, flags)
 	VRFY_DBINFO *vdp;
 	PAGE *h;
 	db_pgno_t pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	VRFY_PAGEINFO *pip;
 	int isbad, ret, t_ret;
@@ -100,22 +100,22 @@ err:	if ((t_ret = __db_vrfy_putpageinfo(dbp->env, vdp, pip)) != 0)
  *	pages seen.
  *
  * PUBLIC: int __db_vrfy_ovfl_structure
- * PUBLIC:     (DB *, VRFY_DBINFO *, db_pgno_t, u_int32_t, u_int32_t);
+ * PUBLIC:     (DB *, VRFY_DBINFO *, db_pgno_t, uint32_t, uint32_t);
  */
 int
 __db_vrfy_ovfl_structure(dbp, vdp, pgno, tlen, flags)
 	DB *dbp;
 	VRFY_DBINFO *vdp;
 	db_pgno_t pgno;
-	u_int32_t tlen;
-	u_int32_t flags;
+	uint32_t tlen;
+	uint32_t flags;
 {
 	DB *pgset;
 	ENV *env;
 	VRFY_PAGEINFO *pip;
 	db_pgno_t next, prev;
 	int isbad, ret, seen_cnt, t_ret;
-	u_int32_t refcount;
+	uint32_t refcount;
 
 	env = dbp->env;
 	pgset = vdp->pgset;
@@ -165,7 +165,7 @@ __db_vrfy_ovfl_structure(dbp, vdp, pgno, tlen, flags)
 		if ((ret = __db_vrfy_pgset_get(pgset,
 		    vdp->thread_info, vdp->txn, pgno, &seen_cnt)) != 0)
 			goto err;
-		if ((u_int32_t)seen_cnt > refcount) {
+		if ((uint32_t)seen_cnt > refcount) {
 			EPRINT((env, DB_STR_A("0679",
 		"Page %lu: encountered too many times in overflow traversal",
 			    "%lu"), (u_long)pgno));
@@ -290,7 +290,7 @@ err:	if ((t_ret =
  *	in the context of the salvager.
  *
  * PUBLIC: int __db_safe_goff __P((DB *, VRFY_DBINFO *,
- * PUBLIC:      db_pgno_t, DBT *, void *, u_int32_t *, u_int32_t));
+ * PUBLIC:      db_pgno_t, DBT *, void *, uint32_t *, uint32_t));
  */
 int
 __db_safe_goff(dbp, vdp, pgno, dbt, buf, bufsz, flags)
@@ -299,13 +299,13 @@ __db_safe_goff(dbp, vdp, pgno, dbt, buf, bufsz, flags)
 	db_pgno_t pgno;
 	DBT *dbt;
 	void *buf;
-	u_int32_t *bufsz;
-	u_int32_t flags;
+	uint32_t *bufsz;
+	uint32_t flags;
 {
 	DB_MPOOLFILE *mpf;
 	PAGE *h;
 	int ret, t_ret;
-	u_int32_t bytesgot, bytes;
+	uint32_t bytesgot, bytes;
 	u_int8_t *src, *dest;
 
 	mpf = dbp->mpf;

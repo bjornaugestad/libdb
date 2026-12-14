@@ -71,13 +71,13 @@ db_sim_fkey(fhp)
  *	byte just past the end of this write.
  *
  * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: void __db_sim_io_write_hook (DB_FH *, u_int32_t);
+ * PUBLIC: void __db_sim_io_write_hook (DB_FH *, uint32_t);
  * PUBLIC: #endif
  */
 void
 __db_sim_io_write_hook(fhp, end_off)
 	DB_FH *fhp;
-	u_int32_t end_off;
+	uint32_t end_off;
 {
 	if (!__db_sim_active() || !__db_sim_wb_active())
 		return;
@@ -131,13 +131,13 @@ __db_sim_io_write_off_hook(fhp, end_off)
  *	A no-op (returns len) unless a sim armed the knobs.
  *
  * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: int __db_sim_io_write_fault_hook (DB_FH *, u_int32_t);
+ * PUBLIC: int __db_sim_io_write_fault_hook (DB_FH *, uint32_t);
  * PUBLIC: #endif
  */
 int
 __db_sim_io_write_fault_hook(fhp, len)
 	DB_FH *fhp;
-	u_int32_t len;
+	uint32_t len;
 {
 	COMPQUIET(fhp, NULL);
 	if (!__db_sim_active())
@@ -220,14 +220,14 @@ __db_sim_io_read_hook(fhp, off, buf, len)
  *	never perturbs a non-stale run.
  *
  * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: void __db_sim_io_presnapshot_hook (DB_FH *, u_int64_t, u_int32_t);
+ * PUBLIC: void __db_sim_io_presnapshot_hook (DB_FH *, u_int64_t, uint32_t);
  * PUBLIC: #endif
  */
 void
 __db_sim_io_presnapshot_hook(fhp, off, len)
 	DB_FH *fhp;
 	u_int64_t off;
-	u_int32_t len;
+	uint32_t len;
 {
 	unsigned char snap[512];
 	size_t cp;

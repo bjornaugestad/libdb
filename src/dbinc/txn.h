@@ -48,21 +48,21 @@ struct __txn_logrec;	typedef struct __txn_logrec DB_TXNLOGREC;
  * being populated for output through the API.
  */
 DB_ALIGN8 struct __db_txn_stat_int { /* SHARED */
-	u_int32_t st_nrestores;		/* number of restored transactions
+	uint32_t st_nrestores;		/* number of restored transactions
 					   after recovery. */
 #ifndef __TEST_DB_NO_STATISTICS
 	DB_LSN	  st_last_ckp;		/* lsn of the last checkpoint */
 	time_t	  st_time_ckp;		/* time of last checkpoint */
-	u_int32_t st_last_txnid;	/* last transaction id given out */
-	u_int32_t st_inittxns;		/* initial txns allocated */
-	u_int32_t st_maxtxns;		/* maximum txns possible */
+	uint32_t st_last_txnid;	/* last transaction id given out */
+	uint32_t st_inittxns;		/* initial txns allocated */
+	uint32_t st_maxtxns;		/* maximum txns possible */
 	uintmax_t st_naborts;		/* number of aborted transactions */
 	uintmax_t st_nbegins;		/* number of begun transactions */
 	uintmax_t st_ncommits;		/* number of committed transactions */
-	u_int32_t st_nactive;		/* number of active transactions */
-	u_int32_t st_nsnapshot;		/* number of snapshot transactions */
-	u_int32_t st_maxnactive;	/* maximum active transactions */
-	u_int32_t st_maxnsnapshot;	/* maximum snapshot transactions */
+	uint32_t st_nactive;		/* number of active transactions */
+	uint32_t st_nsnapshot;		/* number of snapshot transactions */
+	uint32_t st_maxnactive;	/* maximum active transactions */
+	uint32_t st_maxnsnapshot;	/* maximum snapshot transactions */
 	uintmax_t st_region_wait;	/* Region lock granted after wait. */
 	uintmax_t st_region_nowait;	/* Region lock granted without wait. */
 	roff_t	  st_regsize;		/* Region size. */
@@ -73,7 +73,7 @@ DB_ALIGN8 struct __db_txn_stat_int { /* SHARED */
  * Internal data maintained in shared memory for each transaction.
  */
 typedef struct __txn_detail {
-	u_int32_t txnid;		/* current transaction id
+	uint32_t txnid;		/* current transaction id
 					   used to link free list also */
 	pid_t pid;			/* Process owning txn */
 	db_threadid_t tid;		/* Thread owning txn */
@@ -83,15 +83,15 @@ typedef struct __txn_detail {
 	roff_t	parent;			/* Offset of transaction's parent. */
 	roff_t	name;			/* Offset of txn name. */
 	
-	u_int32_t	nlog_dbs;	/* Number of databases used. */
-	u_int32_t	nlog_slots;	/* Number of allocated slots. */
+	uint32_t	nlog_dbs;	/* Number of databases used. */
+	uint32_t	nlog_slots;	/* Number of allocated slots. */
 	roff_t		log_dbs;	/* Databases used. */
 
 	DB_LSN	read_lsn;		/* Read LSN for MVCC. */
 	DB_LSN	visible_lsn;		/* LSN at which this transaction's
 					   changes are visible. */
 	db_mutex_t	mvcc_mtx;	/* Version mutex. */
-	u_int32_t	mvcc_ref;	/* Number of buffers created by this
+	uint32_t	mvcc_ref;	/* Number of buffers created by this
 					   transaction still in cache.  */
 	db_atomic_t	si_ref;		/* SSI: outstanding SIREAD markers that
 					   reference this detail (keeps it alive
@@ -99,13 +99,13 @@ typedef struct __txn_detail {
 					   Atomic: inc/dec occur under different
 					   lock-manager partition mutexes. */
 
-	u_int32_t	priority;	/* Deadlock resolution priority. */
+	uint32_t	priority;	/* Deadlock resolution priority. */
 
 	SH_TAILQ_HEAD(__tdkids)	kids;	/* Linked list of child txn detail. */
 	SH_TAILQ_ENTRY		klinks;
 
 	/* TXN_{ABORTED, COMMITTED PREPARED, RUNNING} */
-	u_int32_t status;		/* status of the transaction */
+	uint32_t status;		/* status of the transaction */
 
 #define	TXN_DTL_COLLECTED	0x01	/* collected during txn_recover */
 #define	TXN_DTL_RESTORED	0x02	/* prepared txn restored */
@@ -115,17 +115,17 @@ typedef struct __txn_detail {
 #define	TXN_DTL_WCONF		0x20	/* SSI: write end of an rw-conflict. */
 #define	TXN_DTL_RCONF		0x40	/* SSI: read end of an rw-conflict. */
 #define	TXN_DTL_SICHECKED	0x80	/* SSI: past its commit pivot check. */
-	u_int32_t flags;
+	uint32_t flags;
 
 	SH_TAILQ_ENTRY	links;		/* active/free/snapshot list */
 
-	u_int32_t xa_ref;		/* XA: reference count; number
+	uint32_t xa_ref;		/* XA: reference count; number
 					   of DB_TXNs reffing this struct */
 	/* TXN_XA_{ACTIVE, DEADLOCKED, IDLE, PREPARED, ROLLEDBACK} */
-	u_int32_t xa_br_status;		/* status of XA branch */
+	uint32_t xa_br_status;		/* status of XA branch */
 	u_int8_t gid[DB_GID_SIZE];	/* global transaction id */
-	u_int32_t bqual;		/* bqual_length from XID */
-	u_int32_t gtrid;		/* gtrid_length from XID */
+	uint32_t bqual;		/* bqual_length from XID */
+	uint32_t gtrid;		/* gtrid_length from XID */
 	int32_t format;			/* XA format */
 	roff_t slots[TXN_NSLOTS];	/* Initial DB slot allocation. */
 } TXN_DETAIL;
@@ -174,7 +174,7 @@ struct __db_txnmgr {
 					/* List of active transactions. */
 	TAILQ_HEAD(_chain, __db_txn)	txn_chain;
 
-	u_int32_t n_discards;		/* Number of txns discarded. */
+	uint32_t n_discards;		/* Number of txns discarded. */
 
 	/* These fields are never updated after creation, so not protected. */
 	ENV	*env;			/* Environment. */
@@ -232,11 +232,11 @@ struct __db_txnmgr {
 struct __db_txnregion { /* SHARED */
 	db_mutex_t	mtx_region;	/* Region mutex. */
 
-	u_int32_t	inittxns;	/* initial number of active TXNs */
-	u_int32_t	curtxns;	/* current number of active TXNs */
-	u_int32_t	maxtxns;	/* maximum number of active TXNs */
-	u_int32_t	last_txnid;	/* last transaction id given out */
-	u_int32_t	cur_maxid;	/* current max unused id. */
+	uint32_t	inittxns;	/* initial number of active TXNs */
+	uint32_t	curtxns;	/* current number of active TXNs */
+	uint32_t	maxtxns;	/* maximum number of active TXNs */
+	uint32_t	last_txnid;	/* last transaction id given out */
+	uint32_t	cur_maxid;	/* current max unused id. */
 
 
 	db_mutex_t	mtx_ckp;	/* Single thread checkpoints. */
@@ -245,8 +245,8 @@ struct __db_txnregion { /* SHARED */
 
 	DB_TXN_STAT_INT	stat;		/* Statistics for txns. */
 
-	u_int32_t n_bulk_txn;		/* Num. bulk txns in progress. */
-	u_int32_t n_hotbackup;		/* Num. of outstanding backup notices.*/
+	uint32_t n_bulk_txn;		/* Num. bulk txns in progress. */
+	uint32_t n_hotbackup;		/* Num. of outstanding backup notices.*/
 
 #define	TXN_IN_RECOVERY	 0x01		/* environment is being recovered */
 #define	TXN_REGION_FREELIST 0x02	/* S5: recycle TXN_DETAILs via free_txn
@@ -258,7 +258,7 @@ struct __db_txnregion { /* SHARED */
 					 * latch, NOT aliased to mtx_regenv.
 					 * Latched by DB_TXN_LATCH_SPLIT at
 					 * region create (see txn_region.c). */
-	u_int32_t	flags;
+	uint32_t	flags;
 	/*
 	 * RFC 0015 S4: a bounded LIFO cache of initialised MTX_TXN_MVCC
 	 * mutexes retained from committed MVCC-writer details, so the next
@@ -272,8 +272,8 @@ struct __db_txnregion { /* SHARED */
 	 * these fields are additive and independent.
 	 */
 	roff_t		free_mvcc_mtx;	/* Array of retained MTX_TXN_MVCC. */
-	u_int32_t	free_mvcc_n;	/* Count currently stashed. */
-	u_int32_t	free_mvcc_max;	/* Capacity of the array. */
+	uint32_t	free_mvcc_n;	/* Count currently stashed. */
+	uint32_t	free_mvcc_max;	/* Capacity of the array. */
 					/* active TXN list */
 	SH_TAILQ_HEAD(__active) active_txn;
 	SH_TAILQ_HEAD(__mvcc) mvcc_txn;
@@ -307,9 +307,9 @@ struct __db_txnregion { /* SHARED */
  *	group.
  */
 struct __db_commit_info {
-	u_int32_t	version;	/* Stored format version. */
-	u_int32_t	gen;		/* Replication master generation. */
-	u_int32_t	envid;		/* Unique env ID of master. */
+	uint32_t	version;	/* Stored format version. */
+	uint32_t	gen;		/* Replication master generation. */
+	uint32_t	envid;		/* Unique env ID of master. */
 	DB_LSN		lsn;		/* LSN of commit log record. */
 };
 

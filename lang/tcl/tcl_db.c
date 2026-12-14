@@ -185,7 +185,7 @@ db_Cmd(clientData, interp, objc, objv)
 	Tcl_Obj *res, *myobjv[3];
 	int cmdindex, intval, ncache, result, ret, onoff, nowait;
 	char newname[MSG_SIZE];
-	u_int32_t bytes, gbytes, value;
+	uint32_t bytes, gbytes, value;
 	const char *strval, *filename, *dbname, *envid;
 
 	Tcl_ResetResult(interp);
@@ -616,7 +616,7 @@ tcl_DbStat(interp, objc, objv, dbp)
 	DB_QUEUE_STAT *qsp;
 	DB_TXN *txn;
 	Tcl_Obj *res, *flaglist, *myobjv[2];
-	u_int32_t flag;
+	uint32_t flag;
 	int i, optindex, result, ret;
 	char *arg, msg[MSG_SIZE];
 	void *sp;
@@ -806,7 +806,7 @@ tcl_DbStatPrint(interp, objc, objv, dbp)
 		DBSTATPRTFAST,
 		DBSTATPRTALL
 	};
-	u_int32_t flag;
+	uint32_t flag;
 	int i, optindex, result, ret;
 
 	result = TCL_OK;
@@ -862,7 +862,7 @@ tcl_DbClose(interp, objc, objv, dbp, dbip)
 	};
 	DB *recdbp, *secdbp;
 	DBTCL_INFO *rdbip, *sdbip;
-	u_int32_t flag;
+	uint32_t flag;
 	int endarg, handle_only, i, optindex, result, ret;
 	char *arg;
 
@@ -1007,7 +1007,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 	Tcl_Obj **delemv, **elemv, *res;
 	void *dtmp, *ktmp, *ptr;
 	db_recno_t recno;
-	u_int32_t flag, hflag, multiflag;
+	uint32_t flag, hflag, multiflag;
 	int delemc, elemc, end, freekey, freedata, skiprecno, sort_multiple;
 	int dlen, klen, i, optindex, result, ret;
 	char *arg, msg[MSG_SIZE];
@@ -1190,11 +1190,11 @@ tcl_DbPut(interp, objc, objv, dbp)
 		memset(&key, 0, sizeof(key));
 		if (type == DB_HEAP)
 			key.ulen = DB_ALIGN(
-			    (u_int32_t)elemc * sizeof(DB_HEAP_RID) +
-			    (u_int32_t)elemc * sizeof(u_int32_t) * 2, 1024UL);
+			    (uint32_t)elemc * sizeof(DB_HEAP_RID) +
+			    (uint32_t)elemc * sizeof(uint32_t) * 2, 1024UL);
 		else
-			key.ulen = DB_ALIGN((u_int32_t)klen +
-			    (u_int32_t)elemc * sizeof(u_int32_t) * 2, 1024UL);
+			key.ulen = DB_ALIGN((uint32_t)klen +
+			    (uint32_t)elemc * sizeof(uint32_t) * 2, 1024UL);
 
 		key.flags = DB_DBT_USERMEM | DB_DBT_BULK;
 		if ((ret = __os_malloc(dbp->env, key.ulen, &key.data)) != 0)
@@ -1202,8 +1202,8 @@ tcl_DbPut(interp, objc, objv, dbp)
 		freekey = 1;
 
 		memset(&data, 0, sizeof(data));
-		data.ulen = DB_ALIGN((u_int32_t)dlen +
-		    (u_int32_t)delemc * sizeof(u_int32_t) * 2, 1024UL);
+		data.ulen = DB_ALIGN((uint32_t)dlen +
+		    (uint32_t)delemc * sizeof(uint32_t) * 2, 1024UL);
 		data.flags = DB_DBT_USERMEM | DB_DBT_BULK;
 		if ((ret = __os_malloc(dbp->env, data.ulen, &data.data)) != 0)
 			return (ret);
@@ -1262,7 +1262,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 			for (i = 0; i < elemc; i++) {
 				ktmp = Tcl_GetByteArrayFromObj(elemv[i], &klen);
 				DB_MULTIPLE_WRITE_NEXT(ptr,
-				    &key, ktmp, (u_int32_t)klen);
+				    &key, ktmp, (uint32_t)klen);
 				DB_ASSERT(dbp->env, ptr != NULL);
 			}
 		}
@@ -1270,7 +1270,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 		for (i = 0; i < elemc; i++) {
 			dtmp = Tcl_GetByteArrayFromObj(delemv[i], &dlen);
 			DB_MULTIPLE_WRITE_NEXT(ptr,
-			    &data, dtmp, (u_int32_t)dlen);
+			    &data, dtmp, (uint32_t)dlen);
 			DB_ASSERT(dbp->env, ptr != NULL);
 		}
 		if (sort_multiple != 0) {
@@ -1296,12 +1296,12 @@ tcl_DbPut(interp, objc, objv, dbp)
 		if (type == DB_HEAP) {
 			/* Need to make sure there's room for RIDs. */
 			key.ulen = DB_ALIGN(
-			    (u_int32_t)klen +
-			    (u_int32_t)elemc * sizeof(DB_HEAP_RID) +
-			    (u_int32_t)elemc * sizeof(u_int32_t) * 4, 1024UL);
+			    (uint32_t)klen +
+			    (uint32_t)elemc * sizeof(DB_HEAP_RID) +
+			    (uint32_t)elemc * sizeof(uint32_t) * 4, 1024UL);
 		} else {
-			key.ulen = DB_ALIGN((u_int32_t)klen +
-			    (u_int32_t)elemc * sizeof(u_int32_t) * 2, 1024UL);
+			key.ulen = DB_ALIGN((uint32_t)klen +
+			    (uint32_t)elemc * sizeof(uint32_t) * 2, 1024UL);
 		}
 		key.flags = DB_DBT_USERMEM | DB_DBT_BULK;
 		if ((ret = __os_malloc(dbp->env, key.ulen, &key.data)) != 0)
@@ -1315,7 +1315,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 				dtmp = Tcl_GetByteArrayFromObj(elemv[i + 1],
 				    &dlen);
 				DB_MULTIPLE_RECNO_WRITE_NEXT(ptr, &key,
-				    recno, dtmp, (u_int32_t)dlen);
+				    recno, dtmp, (uint32_t)dlen);
 				DB_ASSERT(dbp->env, ptr != NULL);
 			}
 		} else if (type == DB_HEAP) {
@@ -1353,7 +1353,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 				if (ret == 0) {
 					DB_MULTIPLE_KEY_WRITE_NEXT(ptr,
 					    &key, hkey.data, hkey.size,
-					    dtmp, (u_int32_t)dlen);
+					    dtmp, (uint32_t)dlen);
 					DB_ASSERT(dbp->env, ptr != NULL);
 				} else {
 					result = _ReturnSetup(interp, ret,
@@ -1369,8 +1369,8 @@ tcl_DbPut(interp, objc, objv, dbp)
 				dtmp = Tcl_GetByteArrayFromObj(elemv[i + 1],
 				    &dlen);
 				DB_MULTIPLE_KEY_WRITE_NEXT(ptr,
-				    &key, ktmp, (u_int32_t)klen,
-				    dtmp, (u_int32_t)dlen);
+				    &key, ktmp, (uint32_t)klen,
+				    dtmp, (uint32_t)dlen);
 				DB_ASSERT(dbp->env, ptr != NULL);
 			}
 		}
@@ -1577,7 +1577,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
 	DB_TXN *txn;
 	Tcl_Obj **elemv, *retlist;
 	db_recno_t precno, recno;
-	u_int32_t cflag, flag, hflag, isdup, mflag, rmw;
+	uint32_t cflag, flag, hflag, isdup, mflag, rmw;
 	int elemc, end, endarg, freekey, freedata, i;
 	int optindex, result, ret, useglob, useprecno, userecno;
 	char *arg, *pattern, *prefix, msg[MSG_SIZE];
@@ -1884,7 +1884,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
 		} else {
 			(void)__os_malloc(
 			    NULL, (size_t)data_buf_size, &save.data);
-			save.ulen = (u_int32_t)data_buf_size;
+			save.ulen = (uint32_t)data_buf_size;
 			F_CLR(&save, DB_DBT_MALLOC);
 			F_SET(&save, DB_DBT_USERMEM);
 		}
@@ -1972,7 +1972,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
 					    db_strerror(ret), TCL_STATIC);
 					goto out;
 				}
-				save.ulen = (u_int32_t)bufsize;
+				save.ulen = (uint32_t)bufsize;
 				F_CLR(&save, DB_DBT_MALLOC);
 				F_SET(&save, DB_DBT_USERMEM);
 			}
@@ -2180,7 +2180,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
 			goto out1;
 		}
 		key.data = prefix;
-		key.size = (u_int32_t)strlen(prefix);
+		key.size = (uint32_t)strlen(prefix);
 		/*
 		 * If they give us an empty pattern string
 		 * (i.e. -glob *), go through entire DB.
@@ -2315,7 +2315,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 	db_recno_t recno;
 	int dlen, elemc, freekey, freerkey, i, j, klen, optindex, result, ret;
 	int sort_multiple;
-	u_int32_t dflag, flag, multiflag;
+	uint32_t dflag, flag, multiflag;
 	char *arg, *pattern, *prefix, msg[MSG_SIZE];
 
 	COMPQUIET(recdbp, NULL);
@@ -2481,12 +2481,12 @@ tcl_DbDelete(interp, objc, objv, dbp)
 			memset(&key, 0, sizeof(key));
 			memset(&rkey, 0, sizeof(rkey));
 			if (type == DB_HEAP) {
-				key.ulen = DB_ALIGN((u_int32_t)elemc * 
+				key.ulen = DB_ALIGN((uint32_t)elemc * 
 				    (sizeof(DB_HEAP_RID) + 
-				    sizeof(u_int32_t) * 2),
+				    sizeof(uint32_t) * 2),
 				    1024UL);
-				rkey.ulen = DB_ALIGN((u_int32_t)klen +
-				    (u_int32_t)elemc * sizeof(u_int32_t) * 2,
+				rkey.ulen = DB_ALIGN((uint32_t)klen +
+				    (uint32_t)elemc * sizeof(uint32_t) * 2,
 				    1024UL);
 				rkey.flags = DB_DBT_USERMEM | DB_DBT_BULK;
 				if ((ret = __os_malloc(
@@ -2494,8 +2494,8 @@ tcl_DbDelete(interp, objc, objv, dbp)
 					return (ret);
 				freerkey = 1;
 			} else
-				key.ulen = DB_ALIGN((u_int32_t)klen +
-				    (u_int32_t)elemc * sizeof(u_int32_t) * 2,
+				key.ulen = DB_ALIGN((uint32_t)klen +
+				    (uint32_t)elemc * sizeof(uint32_t) * 2,
 				    1024UL);
 			key.flags = DB_DBT_USERMEM | DB_DBT_BULK;
 			if ((ret =
@@ -2569,7 +2569,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 					ktmp = Tcl_GetByteArrayFromObj(elemv[j],
 					    &klen);
 					DB_MULTIPLE_WRITE_NEXT(ptr,
-					    &key, ktmp, (u_int32_t)klen);
+					    &key, ktmp, (uint32_t)klen);
 					DB_ASSERT(dbp->env, ptr != NULL);
 				}
 			}
@@ -2595,12 +2595,12 @@ tcl_DbDelete(interp, objc, objv, dbp)
 			memset(&key, 0, sizeof(key));
 			memset(&rkey, 0, sizeof(rkey));
 			if (type == DB_HEAP) {
-				key.ulen = DB_ALIGN((u_int32_t)klen +
-				    (u_int32_t)elemc * sizeof(DB_HEAP_RID) +
-				    (u_int32_t)elemc * sizeof(u_int32_t) * 2,
+				key.ulen = DB_ALIGN((uint32_t)klen +
+				    (uint32_t)elemc * sizeof(DB_HEAP_RID) +
+				    (uint32_t)elemc * sizeof(uint32_t) * 2,
 				    1024UL);
-				rkey.ulen = DB_ALIGN((u_int32_t)klen +
-				    (u_int32_t)elemc * sizeof(u_int32_t) * 2,
+				rkey.ulen = DB_ALIGN((uint32_t)klen +
+				    (uint32_t)elemc * sizeof(uint32_t) * 2,
 				    1024UL);
 				rkey.flags = DB_DBT_USERMEM | DB_DBT_BULK;
 				if ((ret = __os_malloc(
@@ -2608,8 +2608,8 @@ tcl_DbDelete(interp, objc, objv, dbp)
 					return (ret);
 				freerkey = 1;
 			} else
-				key.ulen = DB_ALIGN((u_int32_t)klen +
-				    (u_int32_t)elemc * sizeof(u_int32_t) * 2,
+				key.ulen = DB_ALIGN((uint32_t)klen +
+				    (uint32_t)elemc * sizeof(uint32_t) * 2,
 				    1024UL);
 			key.flags = DB_DBT_USERMEM | DB_DBT_BULK;
 			if ((ret =
@@ -2628,7 +2628,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 					dtmp = Tcl_GetByteArrayFromObj(
 					    elemv[j + 1], &dlen);
 					DB_MULTIPLE_RECNO_WRITE_NEXT(ptr,
-					    &key, recno, dtmp, (u_int32_t)dlen);
+					    &key, recno, dtmp, (uint32_t)dlen);
 					DB_ASSERT(dbp->env, ptr != NULL);
 				}
 			} else if (type == DB_HEAP) {
@@ -2676,7 +2676,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 					}
 					DB_MULTIPLE_KEY_WRITE_NEXT(ptr,
 					    &key, hkey.data, hkey.size,
-					    dtmp, (u_int32_t)dlen);
+					    dtmp, (uint32_t)dlen);
 					DB_ASSERT(dbp->env, ptr != NULL);
 					DB_MULTIPLE_RECNO_WRITE_NEXT(rptr,
 					    &rkey, recno, dtmp, 0);
@@ -2690,8 +2690,8 @@ tcl_DbDelete(interp, objc, objv, dbp)
 					dtmp = Tcl_GetByteArrayFromObj(
 					    elemv[j + 1], &dlen);
 					DB_MULTIPLE_KEY_WRITE_NEXT(ptr,
-					    &key, ktmp, (u_int32_t)klen,
-					    dtmp, (u_int32_t)dlen);
+					    &key, ktmp, (uint32_t)klen,
+					    dtmp, (uint32_t)dlen);
 					DB_ASSERT(dbp->env, ptr != NULL);
 				}
 			}
@@ -2827,7 +2827,7 @@ loopend:
 			goto out;
 		}
 		key.data = prefix;
-		key.size = (u_int32_t)strlen(prefix);
+		key.size = (uint32_t)strlen(prefix);
 		if (strlen(prefix) == 0)
 			flag = DB_FIRST;
 		else
@@ -2905,7 +2905,7 @@ tcl_DbCursor(interp, objc, objv, dbp, dbcp)
 		DBCUR_TXN
 	};
 	DB_TXN *txn;
-	u_int32_t flag;
+	uint32_t flag;
 	int i, optindex, result, ret;
 	char *arg, msg[MSG_SIZE];
 
@@ -2992,7 +2992,7 @@ tcl_DbAssociate(interp, objc, objv, dbp)
 	DBTCL_INFO *sdbip;
 	int i, optindex, result, ret;
 	char *arg, msg[MSG_SIZE];
-	u_int32_t flag;
+	uint32_t flag;
 
 	txn = NULL;
 	result = TCL_OK;
@@ -3120,7 +3120,7 @@ tcl_DbAssociateForeign(interp, objc, objv, dbp)
 	DBTCL_INFO *sdbip;
 	int i, optindex, result, ret;
 	char *arg, msg[MSG_SIZE];
-	u_int32_t flag;
+	uint32_t flag;
 	int (*callback)(DB *, const DBT *, DBT *, const DBT*, int*);
 
 	result = TCL_OK;
@@ -3230,7 +3230,7 @@ tcl_second_call(dbp, pkey, data, skey)
 	Tcl_Obj *pobj, *dobj, *objv[3], *robj, **skeylist;
 	size_t len;
 	int ilen, result, ret;
-	u_int32_t i, nskeys;
+	uint32_t i, nskeys;
 	void *retbuf, *databuf;
 
 	ip = (DBTCL_INFO *)dbp->api_internal;
@@ -3272,7 +3272,7 @@ tcl_second_call(dbp, pkey, data, skey)
 			    "Could not get list elements from Tcl callback");
 			return (EINVAL);
 		}
-		nskeys = (u_int32_t)ilen;
+		nskeys = (uint32_t)ilen;
 
 		/*
 		 * It would be nice to check for nskeys == 0 and return
@@ -3313,7 +3313,7 @@ tcl_second_call(dbp, pkey, data, skey)
 
 		memset(tskey, 0, sizeof(DBT));
 		tskey->data = databuf;
-		tskey->size = (u_int32_t)len;
+		tskey->size = (uint32_t)len;
 		F_SET(tskey, DB_DBT_APPMALLOC);
 	}
 
@@ -3381,13 +3381,13 @@ static int tcl_foreign_call(sdbp, pkey, data, fkey, changed)
 		*changed = 1;
 		if(orig_len >= len) {
 			memcpy(data->data, retbuf, len);
-			data->size = (u_int32_t)len;
+			data->size = (uint32_t)len;
 		} else {
 			if((ret = __os_malloc(
 			    sdbp->env, len, &data->data)) != 0)
 				return ret;
 			memcpy(data->data, retbuf, len);
-			data->size = (u_int32_t)len;
+			data->size = (uint32_t)len;
 			F_SET(data, DB_DBT_APPMALLOC);
 		}
 	}
@@ -3415,7 +3415,7 @@ tcl_DbJoin(interp, objc, objv, dbp, dbcp)
 	};
 	DBC **listp;
 	size_t size;
-	u_int32_t flag;
+	uint32_t flag;
 	int adj, i, j, optindex, result, ret;
 	char *arg, msg[MSG_SIZE];
 
@@ -3508,7 +3508,7 @@ tcl_DbGetjoin(interp, objc, objv, dbp)
 	Tcl_Obj **elemv, *retlist;
 	void *ktmp;
 	size_t size;
-	u_int32_t flag;
+	uint32_t flag;
 	int adj, elemc, freekey, i, j, optindex, result, ret;
 	char *arg, msg[MSG_SIZE];
 
@@ -3664,12 +3664,12 @@ tcl_DbGetFlags(interp, objc, objv, dbp)
 	DB *dbp;			/* Database pointer */
 {
 	int i, ret, result;
-	u_int32_t flags;
+	uint32_t flags;
 	char buf[512];
 	Tcl_Obj *res;
 
 	static const struct {
-		u_int32_t flag;
+		uint32_t flag;
 		char *arg;
 	} db_flags[] = {
 		{ DB_CHKSUM, "-chksum" },
@@ -3722,12 +3722,12 @@ tcl_DbGetOpenFlags(interp, objc, objv, dbp)
 	DB *dbp;			/* Database pointer */
 {
 	int i, ret, result;
-	u_int32_t flags;
+	uint32_t flags;
 	char buf[512];
 	Tcl_Obj *res;
 
 	static const struct {
-		u_int32_t flag;
+		uint32_t flag;
 		char *arg;
 	} open_flags[] = {
 		{ DB_AUTO_COMMIT,	"-auto_commit" },
@@ -3911,7 +3911,7 @@ tcl_DbKeyRange(interp, objc, objv, dbp)
 	Tcl_Obj *myobjv[3], *retlist;
 	void *ktmp;
 	db_recno_t recno;
-	u_int32_t flag;
+	uint32_t flag;
 	int freekey, i, myobjc, optindex, result, ret;
 	char *arg, msg[MSG_SIZE];
 
@@ -4027,7 +4027,7 @@ tcl_DbTruncate(interp, objc, objv, dbp)
 	DB *recdbp;
 	DB_TXN *txn;
 	Tcl_Obj *res;
-	u_int32_t count;
+	uint32_t count;
 	int i, optindex, result, ret;
 	char *arg, msg[MSG_SIZE];
 
@@ -4121,7 +4121,7 @@ tcl_DbCompact(interp, objc, objv, dbp)
 	DB_TXN *txn;
 	Tcl_Obj *myobj, *retlist;
 	db_recno_t recno, srecno;
-	u_int32_t arg, fillfactor, flags, pages, timeout;
+	uint32_t arg, fillfactor, flags, pages, timeout;
 	char *carg, msg[MSG_SIZE];
 	int freekey, i, optindex, result, ret;
 	void *kp;

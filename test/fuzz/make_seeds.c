@@ -56,8 +56,8 @@ make_dbfile(const char *scratch, const char *outpath)
 		(void)snprintf(v, sizeof(v), "val%d", i);
 		memset(&key, 0, sizeof(key));
 		memset(&val, 0, sizeof(val));
-		key.data = k; key.size = (u_int32_t)strlen(k) + 1;
-		val.data = v; val.size = (u_int32_t)strlen(v) + 1;
+		key.data = k; key.size = (uint32_t)strlen(k) + 1;
+		val.data = v; val.size = (uint32_t)strlen(v) + 1;
 		(void)db->put(db, NULL, &key, &val, 0);
 	}
 	(void)db->close(db, 0);

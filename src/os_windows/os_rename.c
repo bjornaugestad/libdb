@@ -18,7 +18,7 @@ int
 __os_rename(env, oldname, newname, silent)
 	ENV *env;
 	const char *oldname, *newname;
-	u_int32_t silent;
+	uint32_t silent;
 {
 	DB_ENV *dbenv;
 	_TCHAR *toldname, *tnewname;

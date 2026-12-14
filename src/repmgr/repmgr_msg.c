@@ -16,21 +16,21 @@
 
 static int dispatch_app_message (ENV *, REPMGR_MESSAGE *);
 static int finish_gmdb_update __P((ENV *,
-	DB_THREAD_INFO *, DBT *, u_int32_t, u_int32_t, __repmgr_member_args *));
+	DB_THREAD_INFO *, DBT *, uint32_t, uint32_t, __repmgr_member_args *));
 static int incr_gm_version (ENV *, DB_THREAD_INFO *, DB_TXN *);
-static void marshal_site_data (ENV *, u_int32_t, u_int8_t *, DBT *);
+static void marshal_site_data (ENV *, uint32_t, u_int8_t *, DBT *);
 static void marshal_site_key __P((ENV *,
 	repmgr_netaddr_t *, u_int8_t *, DBT *, __repmgr_member_args *));
 static int message_loop (ENV *, REPMGR_RUNNABLE *);
 static int process_message (ENV*, DBT*, DBT*, int);
 static int reject_fwd (ENV *, REPMGR_CONNECTION *);
 static int rescind_pending __P((ENV *,
-	DB_THREAD_INFO *, int, u_int32_t, u_int32_t));
+	DB_THREAD_INFO *, int, uint32_t, uint32_t));
 static int resolve_limbo_int (ENV *, DB_THREAD_INFO *);
 static int resolve_limbo_wrapper (ENV *, DB_THREAD_INFO *);
-static int send_permlsn (ENV *, u_int32_t, DB_LSN *);
+static int send_permlsn (ENV *, uint32_t, DB_LSN *);
 static int send_permlsn_conn __P((ENV *,
-	REPMGR_CONNECTION *, u_int32_t, DB_LSN *));
+	REPMGR_CONNECTION *, uint32_t, DB_LSN *));
 static int serve_join_request __P((ENV *,
 	DB_THREAD_INFO *, REPMGR_MESSAGE *));
 static int serve_remove_request __P((ENV *,
@@ -43,7 +43,7 @@ static int serve_repmgr_request (ENV *, REPMGR_MESSAGE *);
  * "present".  Otherwise ("deleting") the goal is to not even appear in the
  * database at all (0).
  */
-#define	NEXT_STATUS(s) (u_int32_t)((s) == SITE_ADDING ? SITE_PRESENT : 0)
+#define	NEXT_STATUS(s) (uint32_t)((s) == SITE_ADDING ? SITE_PRESENT : 0)
 
 /*
  * PUBLIC: void *__repmgr_msg_thread (void *);
@@ -78,7 +78,7 @@ message_loop(env, th)
 	REPMGR_SITE *site;
 	__repmgr_permlsn_args permlsn;
 	int incremented, ret, t_ret;
-	u_int32_t membership;
+	uint32_t membership;
 
 	COMPQUIET(membership, 0);
 	db_rep = env->rep_handle;
@@ -184,7 +184,7 @@ dispatch_app_message(env, msg)
 	CHANNEL channel;
 	__repmgr_msg_metadata_args meta;
 	DBT *dbt, *segment;
-	u_int32_t flags, i, size, *uiptr;
+	uint32_t flags, i, size, *uiptr;
 	u_int8_t *data;
 	void *ptr;
 	int ret;
@@ -288,7 +288,7 @@ __repmgr_send_err_resp(env, channel, err)
 
 	/* Make it non-negative, so we can send on wire without worry. */
 	DB_ASSERT(env, err < 0);
-	RESP_ERROR_CODE(msg_hdr) = (u_int32_t)(-err);
+	RESP_ERROR_CODE(msg_hdr) = (uint32_t)(-err);
 
 	RESP_ERROR_TAG(msg_hdr) = channel->meta->tag;
 
@@ -314,7 +314,7 @@ process_message(env, control, rec, eid)
 	DB_REP *db_rep;
 	REP *rep;
 	int dirty, ret, t_ret;
-	u_int32_t generation;
+	uint32_t generation;
 
 	db_rep = env->rep_handle;
 	rep = db_rep->region;
@@ -419,12 +419,12 @@ err:
  * Handle replication-related events.  Returns only 0 or DB_EVENT_NOT_HANDLED;
  * no other error returns are tolerated.
  *
- * PUBLIC: int __repmgr_handle_event (ENV *, u_int32_t, void *);
+ * PUBLIC: int __repmgr_handle_event (ENV *, uint32_t, void *);
  */
 int
 __repmgr_handle_event(env, event, info)
 	ENV *env;
-	u_int32_t event;
+	uint32_t event;
 	void *info;
 {
 	DB_REP *db_rep;
@@ -466,7 +466,7 @@ __repmgr_handle_event(env, event, info)
 static int
 send_permlsn(env, generation, lsn)
 	ENV *env;
-	u_int32_t generation;
+	uint32_t generation;
 	DB_LSN *lsn;
 {
 	DB_REP *db_rep;
@@ -579,7 +579,7 @@ static int
 send_permlsn_conn(env, conn, generation, lsn)
 	ENV *env;
 	REPMGR_CONNECTION *conn;
-	u_int32_t generation;
+	uint32_t generation;
 	DB_LSN *lsn;
 {
 	DBT control2, rec2;
@@ -679,7 +679,7 @@ serve_join_request(env, ip, msg)
 	u_int8_t *buf;
 	char *host;
 	size_t len;
-	u_int32_t status;
+	uint32_t status;
 	int eid, ret, t_ret;
 
 	db_rep = env->rep_handle;
@@ -734,7 +734,7 @@ serve_join_request(env, ip, msg)
 	if (ret != 0)
 		goto err;
 	ret = __repmgr_send_sync_msg(env, conn, REPMGR_JOIN_SUCCESS,
-	    buf, (u_int32_t)len);
+	    buf, (uint32_t)len);
 	__os_free(env, buf);
 
 err:
@@ -761,7 +761,7 @@ serve_remove_request(env, ip, msg)
 	DBT *dbt;
 	__repmgr_site_info_args site_info;
 	char *host;
-	u_int32_t status, type;
+	uint32_t status, type;
 	int eid, ret, t_ret;
 
 	COMPQUIET(status, 0);
@@ -892,7 +892,7 @@ resolve_limbo_int(env, ip)
 	DBT key_dbt, data_dbt;
 	__repmgr_member_args logrec;
 	repmgr_netaddr_t addr;
-	u_int32_t orig_status, status;
+	uint32_t orig_status, status;
 	int eid, locked, ret, t_ret;
 	u_int8_t data_buf[__REPMGR_MEMBERSHIP_DATA_SIZE];
 	u_int8_t key_buf[MAX_MSG_BUF];
@@ -1005,14 +1005,14 @@ out:
  * status is inferred (ADDING -> PRESENT, or DELETING -> 0).
  *
  * PUBLIC: int __repmgr_update_membership __P((ENV *,
- * PUBLIC:     DB_THREAD_INFO *, int, u_int32_t));
+ * PUBLIC:     DB_THREAD_INFO *, int, uint32_t));
  */
 int
 __repmgr_update_membership(env, ip, eid, pstatus)
 	ENV *env;
 	DB_THREAD_INFO *ip;
 	int eid;
-	u_int32_t pstatus;	/* Provisional status. */
+	uint32_t pstatus;	/* Provisional status. */
 {
 	DB_REP *db_rep;
 	REPMGR_SITE *site;
@@ -1021,7 +1021,7 @@ __repmgr_update_membership(env, ip, eid, pstatus)
 	DBT key_dbt, data_dbt;
 	__repmgr_member_args logrec;
 	repmgr_netaddr_t addr;
-	u_int32_t orig_status, ult_status;
+	uint32_t orig_status, ult_status;
 	int do_close, locked, ret, t_ret;
 	u_int8_t key_buf[MAX_MSG_BUF];
 	u_int8_t status_buf[__REPMGR_MEMBERSHIP_DATA_SIZE];
@@ -1192,7 +1192,7 @@ rescind_pending(env, ip, eid, cur_status, new_status)
 	ENV *env;
 	DB_THREAD_INFO *ip;
 	int eid;
-	u_int32_t cur_status, new_status;
+	uint32_t cur_status, new_status;
 {
 	DB_REP *db_rep;
 	REPMGR_SITE *site;
@@ -1245,7 +1245,7 @@ incr_gm_version(env, ip, txn)
 	DB_TXN *txn;
 {
 	DB_REP *db_rep;
-	u_int32_t version;
+	uint32_t version;
 	int ret;
 
 	db_rep = env->rep_handle;
@@ -1257,14 +1257,14 @@ incr_gm_version(env, ip, txn)
 
 /*
  * PUBLIC: int __repmgr_set_gm_version __P((ENV *,
- * PUBLIC:     DB_THREAD_INFO *, DB_TXN *, u_int32_t));
+ * PUBLIC:     DB_THREAD_INFO *, DB_TXN *, uint32_t));
  */
 int
 __repmgr_set_gm_version(env, ip, txn, version)
 	ENV *env;
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
-	u_int32_t version;
+	uint32_t version;
 {
 	DB_REP *db_rep;
 	DBT key_dbt, data_dbt;
@@ -1305,7 +1305,7 @@ finish_gmdb_update(env, ip, key_dbt, prev_status, status, logrec)
 	ENV *env;
 	DB_THREAD_INFO *ip;
 	DBT *key_dbt;
-	u_int32_t prev_status, status;
+	uint32_t prev_status, status;
 	__repmgr_member_args *logrec;
 {
 	DB_REP *db_rep;
@@ -1352,14 +1352,14 @@ err:
  * the same transaction as the updates).
  *
  * PUBLIC: int __repmgr_setup_gmdb_op __P((ENV *,
- * PUBLIC:     DB_THREAD_INFO *, DB_TXN **, u_int32_t));
+ * PUBLIC:     DB_THREAD_INFO *, DB_TXN **, uint32_t));
  */
 int
 __repmgr_setup_gmdb_op(env, ip, txnp, flags)
 	ENV *env;
 	DB_THREAD_INFO *ip;
 	DB_TXN **txnp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_REP *db_rep;
 	DB_TXN *txn;
@@ -1558,7 +1558,7 @@ reject_fwd(env, conn)
 	__repmgr_gm_fwd_args fwd;
 	repmgr_netaddr_t addr;
 	u_int8_t buf[MAX_MSG_BUF];
-	u_int32_t msg_type;
+	uint32_t msg_type;
 	size_t len;
 	int ret;
 
@@ -1574,7 +1574,7 @@ reject_fwd(env, conn)
 		    "Forwarding request to master %s",
 		    __repmgr_format_addr_loc(&addr, site_string)));
 		fwd.host.data = addr.host;
-		fwd.host.size = (u_int32_t)strlen(fwd.host.data) + 1;
+		fwd.host.size = (uint32_t)strlen(fwd.host.data) + 1;
 		fwd.port = addr.port;
 		fwd.gen = rep->mgen;
 		ret = __repmgr_gm_fwd_marshal(env,
@@ -1588,7 +1588,7 @@ reject_fwd(env, conn)
 	}
 
 	return (__repmgr_send_sync_msg(env, conn,
-	    msg_type, buf, (u_int32_t)len));
+	    msg_type, buf, (uint32_t)len));
 }
 
 /*
@@ -1619,7 +1619,7 @@ marshal_site_key(env, addr, buf, dbt, logrec)
 static void
 marshal_site_data(env, status, buf, dbt)
 	ENV *env;
-	u_int32_t status;
+	uint32_t status;
 	u_int8_t *buf;
 	DBT *dbt;
 {
@@ -1641,7 +1641,7 @@ __repmgr_set_sites(env)
 {
 	DB_REP *db_rep;
 	int ret;
-	u_int32_t n;
+	uint32_t n;
 	u_int i;
 
 	db_rep = env->rep_handle;

@@ -34,7 +34,7 @@ __mutex_open(env, create_ok)
 	DB_MUTEXMGR *mtxmgr;
 	DB_MUTEXREGION *mtxregion;
 	size_t size;
-	u_int32_t cpu_count;
+	uint32_t cpu_count;
 	int ret;
 #ifndef HAVE_ATOMIC_SUPPORT
 	u_int i;
@@ -368,7 +368,7 @@ __mutex_region_max(env)
 	ENV *env;
 {
 	DB_ENV *dbenv;
-	u_int32_t max;
+	uint32_t max;
 
 	dbenv = env->dbenv;
 

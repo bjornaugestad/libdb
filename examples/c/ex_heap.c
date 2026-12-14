@@ -72,8 +72,8 @@ int	file_size (DB *, DBTYPE, int *);
 int	generate_data (char [], int, int);
 int	insert_btree (DB *, DB_ENV *, int, int, int);
 int	insert_heap (DB *, DB_ENV *, int, int, int);
-int	open_db ( DB **, DB_ENV *, DBTYPE, char *, u_int32_t, u_int32_t, u_int32_t);
-int	open_env (DB_ENV **, char *, u_int32_t);
+int	open_db ( DB **, DB_ENV *, DBTYPE, char *, uint32_t, uint32_t, uint32_t);
+int	open_env (DB_ENV **, char *, uint32_t);
 int	run_workload (DB *, int, int, int);
 void	usage (void);
 
@@ -87,7 +87,7 @@ main(argc, argv)
 	extern char *optarg;
 	DB_ENV *dbenv;
 	DB *dbp;
-	u_int32_t cachesize, ghpsize, hpsize, pgsize;
+	uint32_t cachesize, ghpsize, hpsize, pgsize;
 	char *home;
 	int ch, ret, ret_t, set_ghpsize, set_hpsize, test_btree, test_var_data;
 	int recs_per_rep, repeats;
@@ -220,7 +220,7 @@ run_workload(dbp, repeats, recs_per_rep, test_var)
 {
 	DB_ENV *dbenv;
 	DBTYPE dbtype;
-	u_int32_t ghpsize, hpsize;
+	uint32_t ghpsize, hpsize;
 	struct timeval end_time, start_time;
 	double *time_secs;
 	int *db_file_sizes, fsize, i, ret;
@@ -347,7 +347,7 @@ file_size(dbp, dbtype, fsize)
 	int *fsize;
 {
 	DB_ENV *dbenv;
-	u_int32_t pgcnt, pgsize;
+	uint32_t pgcnt, pgsize;
 	int ret, size;
 	void *statp;
 
@@ -400,7 +400,7 @@ insert_heap(dbp, dbenv, numrecs, start, test_var)
 
 	for (cnt = start; cnt < (numrecs + start) &&
 	    (ret = generate_data(buf, cnt, test_var)) == 0; ++cnt) {
-		data.size = data.ulen = (u_int32_t)strlen(buf) + 1;
+		data.size = data.ulen = (uint32_t)strlen(buf) + 1;
 
 		/* Require DB_APPEND flag to add new data to the database.*/
 		if ((ret = dbp->put(dbp, NULL, &key, &data, DB_APPEND)) != 0) {
@@ -439,7 +439,7 @@ insert_btree(dbp, dbenv, numrecs, start, test_var)
 
 	for (cnt = start; cnt < (numrecs + start) &&
 	    (ret = generate_data(buf, cnt, test_var)) == 0; ++cnt) {
-		data.size = data.ulen = (u_int32_t)strlen(buf) + 1;
+		data.size = data.ulen = (uint32_t)strlen(buf) + 1;
 
 		if ((ret = dbp->put(dbp, NULL, &key, &data, 0)) != 0) {
 			dbenv->err(dbenv, ret, "insert_btree:DB->put");
@@ -543,7 +543,7 @@ int
 open_env(dbenvp, home, cachesize)
 	DB_ENV **dbenvp;
 	char *home;
-	u_int32_t cachesize;
+	uint32_t cachesize;
 {
 	DB_ENV *dbenv;
 	int ret = 0;
@@ -561,7 +561,7 @@ open_env(dbenvp, home, cachesize)
 	dbenv->set_errpfx(dbenv, progname);
 
 	if ((cachesize > 0) && (ret =
-	    dbenv->set_cachesize(dbenv, (u_int32_t)0, cachesize, 1)) != 0) {
+	    dbenv->set_cachesize(dbenv, (uint32_t)0, cachesize, 1)) != 0) {
 		dbenv->err(dbenv, ret, "DB_ENV->set_cachesize");
 		return (ret);
 	}
@@ -578,10 +578,10 @@ open_db(dbpp, dbenv, dbtype, home, ghpsize, hpsize, pgsize)
 	DB_ENV *dbenv;
 	DBTYPE dbtype;
 	char *home;
-	u_int32_t ghpsize, hpsize, pgsize;
+	uint32_t ghpsize, hpsize, pgsize;
 {
 	DB *dbp;
-	u_int32_t dbflags = 0;
+	uint32_t dbflags = 0;
 	char *dbname;
 	int ret = 0;
 

@@ -118,9 +118,9 @@ xa_put(DB *dbp, const char *k, const char *v)
 	memset(&key, 0, sizeof(key));
 	memset(&data, 0, sizeof(data));
 	key.data = (void *)k;
-	key.size = (u_int32_t)strlen(k) + 1;
+	key.size = (uint32_t)strlen(k) + 1;
 	data.data = (void *)v;
-	data.size = (u_int32_t)strlen(v) + 1;
+	data.size = (uint32_t)strlen(v) + 1;
 	return (dbp->put(dbp, NULL, &key, &data, 0));
 }
 

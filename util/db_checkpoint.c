@@ -31,7 +31,7 @@ main(argc, argv)
 	DB_ENV	*dbenv;
 	time_t now;
 	long argval;
-	u_int32_t flags, kbytes, minutes, seconds;
+	uint32_t flags, kbytes, minutes, seconds;
 	int ch, exitval, once, ret, verbose;
 	char *home, *logfile, *passwd, time_buf[CTIME_BUFLEN];
 
@@ -68,7 +68,7 @@ main(argc, argv)
 			if (__db_getlong(NULL, progname,
 			    optarg, 1, (long)MAX_UINT32_T, &argval))
 				return (EXIT_FAILURE);
-			kbytes = (u_int32_t)argval;
+			kbytes = (uint32_t)argval;
 			break;
 		case 'L':
 			logfile = optarg;
@@ -93,7 +93,7 @@ main(argc, argv)
 			if (__db_getlong(NULL, progname,
 			    optarg, 1, (long)MAX_UINT32_T, &argval))
 				return (EXIT_FAILURE);
-			minutes = (u_int32_t)argval;
+			minutes = (uint32_t)argval;
 			break;
 		case 'V':
 			printf("%s\n", db_version(NULL, NULL, NULL));

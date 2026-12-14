@@ -262,7 +262,7 @@ riso_put(DB *db, DB_TXN *txn, const char *key, int val)
 	memset(buf, 0x5a, sizeof(buf));
 	memcpy(buf, &val, sizeof(val));
 	k.data = (void *)key;
-	k.size = (u_int32_t)strlen(key);
+	k.size = (uint32_t)strlen(key);
 	d.data = buf;
 	d.size = sizeof(buf);
 	return (db->put(db, txn, &k, &d, 0));
@@ -278,7 +278,7 @@ riso_get(DB *db, DB_TXN *txn, const char *key, int *out)
 	memset(&k, 0, sizeof(k));
 	memset(&d, 0, sizeof(d));
 	k.data = (void *)key;
-	k.size = (u_int32_t)strlen(key);
+	k.size = (uint32_t)strlen(key);
 	d.data = buf;
 	d.ulen = sizeof(buf);
 	d.flags = DB_DBT_USERMEM;

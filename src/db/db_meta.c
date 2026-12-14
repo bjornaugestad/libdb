@@ -52,11 +52,11 @@
 #include "dbinc/db_am.h"
 #include "dbinc/hash.h"
 
-static void __db_init_meta (DB *, void *, db_pgno_t, u_int32_t);
+static void __db_init_meta (DB *, void *, db_pgno_t, uint32_t);
 #ifdef HAVE_FTRUNCATE
 static int  __db_pglistcmp (const void *, const void *);
 static int  __db_truncate_freelist __P((DBC *, DBMETA *,
-      PAGE *, db_pgno_t *, u_int32_t, u_int32_t));
+      PAGE *, db_pgno_t *, uint32_t, uint32_t));
 #endif
 
 /*
@@ -70,7 +70,7 @@ __db_init_meta(dbp, p, pgno, pgtype)
 	DB *dbp;
 	void *p;
 	db_pgno_t pgno;
-	u_int32_t pgtype;
+	uint32_t pgtype;
 {
 	DBMETA *meta;
 	DB_LSN save_lsn;
@@ -90,12 +90,12 @@ __db_init_meta(dbp, p, pgno, pgtype)
  * __db_new --
  *	Get a new page, preferably from the freelist.
  *
- * PUBLIC: int __db_new (DBC *, u_int32_t, DB_LOCK *, PAGE **);
+ * PUBLIC: int __db_new (DBC *, uint32_t, DB_LOCK *, PAGE **);
  */
 int
 __db_new(dbc, type, lockp, pagepp)
 	DBC *dbc;
-	u_int32_t type;
+	uint32_t type;
 	DB_LOCK *lockp;
 	PAGE **pagepp;
 {
@@ -195,7 +195,7 @@ __db_new(dbc, type, lockp, pagepp)
 	if (DBC_LOGGING(dbc)) {
 		if ((ret = __db_pg_alloc_log(dbp, dbc->txn, &LSN(meta), 0,
 		    &LSN(meta), PGNO_BASE_MD, &lsn,
-		    pgno, (u_int32_t)type, newnext, meta->last_pgno)) != 0)
+		    pgno, (uint32_t)type, newnext, meta->last_pgno)) != 0)
 			goto err;
 	} else
 		LSN_NOT_LOGGED(LSN(meta));
@@ -244,7 +244,7 @@ __db_new(dbc, type, lockp, pagepp)
 	/* Fix up the sorted free list if necessary. */
 #ifdef HAVE_FTRUNCATE
 	if (extend == 0) {
-		u_int32_t nelems = 0;
+		uint32_t nelems = 0;
 
 		if ((ret = __memp_get_freelist(dbp->mpf, &nelems, &list)) != 0)
 			goto err;
@@ -282,13 +282,13 @@ err:	if (h != NULL)
  * __db_free --
  *	Add a page to the head of the freelist.
  *
- * PUBLIC: int __db_free (DBC *, PAGE *, u_int32_t);
+ * PUBLIC: int __db_free (DBC *, PAGE *, uint32_t);
  */
 int
 __db_free(dbc, h, flags)
 	DBC *dbc;
 	PAGE *h;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DBMETA *meta;
@@ -298,11 +298,11 @@ __db_free(dbc, h, flags)
 	DB_MPOOLFILE *mpf;
 	PAGE *prev;
 	db_pgno_t last_pgno, next_pgno, pgno, prev_pgno;
-	u_int32_t lflag;
+	uint32_t lflag;
 	int hash, ret, t_ret;
 #ifdef HAVE_FTRUNCATE
 	db_pgno_t *list, *lp;
-	u_int32_t nelem, position, start;
+	uint32_t nelem, position, start;
 	int do_truncate;
 #endif
 
@@ -505,7 +505,7 @@ no_sort:
 logged:
 #ifdef HAVE_FTRUNCATE
 	if (do_truncate) {
-		start = (u_int32_t) (lp - list) + 1;
+		start = (uint32_t) (lp - list) + 1;
 		meta->last_pgno--;
 		ret = __db_truncate_freelist(
 		      dbc, meta, h, list, start, nelem);
@@ -602,17 +602,17 @@ err:	if (h != NULL && (t_ret = __memp_fput(mpf,
  *
  * PUBLIC: #ifdef HAVE_FTRUNCATE
  * PUBLIC: void __db_freelist_pos __P((db_pgno_t,
- * PUBLIC:       db_pgno_t *, u_int32_t, u_int32_t *));
+ * PUBLIC:       db_pgno_t *, uint32_t, uint32_t *));
  * PUBLIC: #endif
  */
 void
 __db_freelist_pos(pgno, list, nelem, posp)
 	db_pgno_t pgno;
 	db_pgno_t *list;
-	u_int32_t nelem;
-	u_int32_t *posp;
+	uint32_t nelem;
+	uint32_t *posp;
 {
-	u_int32_t base, indx, lim;
+	uint32_t base, indx, lim;
 
 	indx = 0;
 	for (base = 0, lim = nelem; lim != 0; lim >>= 1) {
@@ -646,12 +646,12 @@ __db_pglistcmp(a, b)
 
 /*
  * __db_freelist_sort -- sort a list of free pages.
- * PUBLIC: void __db_freelist_sort (db_pglist_t *, u_int32_t);
+ * PUBLIC: void __db_freelist_sort (db_pglist_t *, uint32_t);
  */
 void
 __db_freelist_sort(list, nelems)
 	db_pglist_t *list;
-	u_int32_t nelems;
+	uint32_t nelems;
 {
 	qsort(list, (size_t)nelems, sizeof(db_pglist_t), __db_pglistcmp);
 }
@@ -661,7 +661,7 @@ __db_freelist_sort(list, nelems)
  *
  * PUBLIC: #ifdef HAVE_FTRUNCATE
  * PUBLIC: int __db_pg_truncate __P((DBC *, DB_TXN *,
- * PUBLIC:    db_pglist_t *, DB_COMPACT *, u_int32_t *,
+ * PUBLIC:    db_pglist_t *, DB_COMPACT *, uint32_t *,
  * PUBLIC:    db_pgno_t , db_pgno_t *, DB_LSN *, int));
  * PUBLIC: #endif
  */
@@ -672,7 +672,7 @@ __db_pg_truncate(dbc, txn,
 	DB_TXN *txn;
 	db_pglist_t *list;
 	DB_COMPACT *c_data;
-	u_int32_t *nelemp;
+	uint32_t *nelemp;
 	db_pgno_t free_pgno, *last_pgno;
 	DB_LSN *lsnp;
 	int in_recovery;
@@ -684,7 +684,7 @@ __db_pg_truncate(dbc, txn,
 	PAGE *h;
 	db_pglist_t *lp, *slp;
 	db_pgno_t lpgno, pgno;
-	u_int32_t elems, log_size, tpoint;
+	uint32_t elems, log_size, tpoint;
 	int last, ret;
 
 	ret = 0;
@@ -806,7 +806,7 @@ skip:		if ((ret = __memp_fput(mpf,
 	 * try to go to the end of the list.
 	 */
 	if (last == 0) {
-		elems = (u_int32_t)(&list[*nelemp] - slp);
+		elems = (uint32_t)(&list[*nelemp] - slp);
 		lp = slp;
 		goto again;
 	}
@@ -841,7 +841,7 @@ err:		if (h != NULL)
  *
  * PUBLIC: #ifdef HAVE_FTRUNCATE
  * PUBLIC: int __db_free_truncate __P((DB *, DB_THREAD_INFO *, DB_TXN *,
- * PUBLIC:    u_int32_t, DB_COMPACT *, db_pglist_t **, u_int32_t *,
+ * PUBLIC:    uint32_t, DB_COMPACT *, db_pglist_t **, uint32_t *,
  * PUBLIC:    db_pgno_t *));
  * PUBLIC: #endif
  */
@@ -850,10 +850,10 @@ __db_free_truncate(dbp, ip, txn, flags, c_data, listp, nelemp, last_pgnop)
 	DB *dbp;
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
-	u_int32_t flags;
+	uint32_t flags;
 	DB_COMPACT *c_data;
 	db_pglist_t **listp;
-	u_int32_t *nelemp;
+	uint32_t *nelemp;
 	db_pgno_t *last_pgnop;
 {
 	DBC *dbc;
@@ -864,7 +864,7 @@ __db_free_truncate(dbp, ip, txn, flags, c_data, listp, nelemp, last_pgnop)
 	PAGE *h;
 	db_pglist_t *list, *lp;
 	db_pgno_t pgno;
-	u_int32_t nelems;
+	uint32_t nelems;
 	int ret, t_ret;
 	size_t size;
 
@@ -923,7 +923,7 @@ __db_free_truncate(dbp, ip, txn, flags, c_data, listp, nelemp, last_pgnop)
 			goto err;
 		lp++;
 	} while (pgno != PGNO_INVALID);
-	nelems = (u_int32_t)(lp - list);
+	nelems = (uint32_t)(lp - list);
 
 	if ((ret = __memp_dirty(mpf,
 	    &meta, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0)
@@ -955,7 +955,7 @@ done:	if (last_pgnop != NULL)
 	 * additional free pages during the compact.
 	 */
 	if (c_data) {
-		c_data->compact_truncate = (u_int32_t)meta->last_pgno - nelems;
+		c_data->compact_truncate = (uint32_t)meta->last_pgno - nelems;
 		if (c_data->compact_truncate > nelems >> 2)
 			c_data->compact_truncate -= nelems >> 2;
 	}
@@ -984,7 +984,7 @@ __db_truncate_freelist(dbc, meta, h, list, start, nelem)
 	DBMETA *meta;
 	PAGE *h;
 	db_pgno_t *list;
-	u_int32_t start, nelem;
+	uint32_t start, nelem;
 {
 	DB *dbp;
 	DBT ddbt;
@@ -993,7 +993,7 @@ __db_truncate_freelist(dbc, meta, h, list, start, nelem)
 	PAGE *last_free, *pg;
 	db_pgno_t *lp, free_pgno, lpgno;
 	db_pglist_t *plist, *pp, *spp;
-	u_int32_t elem, log_size;
+	uint32_t elem, log_size;
 	int last, ret;
 
 	dbp = dbc->dbp;
@@ -1036,10 +1036,10 @@ again:		ddbt.data = spp = pp;
 		lpgno = meta->last_pgno;
 		ddbt.size = elem * sizeof(*pp);
 		if (ddbt.size > log_size / 2) {
-			elem = (log_size / 2) / (u_int32_t)sizeof(*pp);
+			elem = (log_size / 2) / (uint32_t)sizeof(*pp);
 			ddbt.size = elem * sizeof(*pp);
 			pp += elem;
-			elem = (nelem - start) - (u_int32_t)(pp - plist);
+			elem = (nelem - start) - (uint32_t)(pp - plist);
 			lpgno = pp[-1].pgno;
 			last = 0;
 		} else
@@ -1142,7 +1142,7 @@ __db_lprint(dbc)
  *	The standard lock get call.
  *
  * PUBLIC: int __db_lget __P((DBC *,
- * PUBLIC:     int, db_pgno_t, db_lockmode_t, u_int32_t, DB_LOCK *));
+ * PUBLIC:     int, db_pgno_t, db_lockmode_t, uint32_t, DB_LOCK *));
  */
 int
 __db_lget(dbc, action, pgno, mode, lkflags, lockp)
@@ -1150,7 +1150,7 @@ __db_lget(dbc, action, pgno, mode, lkflags, lockp)
 	int action;
 	db_pgno_t pgno;
 	db_lockmode_t mode;
-	u_int32_t lkflags;
+	uint32_t lkflags;
 	DB_LOCK *lockp;
 {
 	DB *dbp;
@@ -1324,7 +1324,7 @@ do_couple:	couple[i].op = has_timeout? DB_LOCK_GET_TIMEOUT : DB_LOCK_GET;
  *
  * PUBLIC: #ifdef DIAGNOSTIC
  * PUBLIC: int __db_haslock __P((ENV *, DB_LOCKER *,
- * PUBLIC:     DB_MPOOLFILE *, db_pgno_t, db_lockmode_t, u_int32_t));
+ * PUBLIC:     DB_MPOOLFILE *, db_pgno_t, db_lockmode_t, uint32_t));
  * PUBLIC: #endif
  */
 int
@@ -1334,7 +1334,7 @@ __db_haslock(env, locker, dbmfp, pgno, mode, type)
 	DB_MPOOLFILE *dbmfp;
 	db_pgno_t pgno;
 	db_lockmode_t mode;
-	u_int32_t type;
+	uint32_t type;
 {
 	DBT lkdata;
 	DB_LOCK lock;

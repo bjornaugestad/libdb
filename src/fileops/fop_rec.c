@@ -609,7 +609,7 @@ __fop_file_remove_recover(env, dbtp, lsnp, op, info)
 	DB_FH *fhp;
 	size_t len;
 	u_int8_t mbuf[DBMETASIZE];
-	u_int32_t cstat, ret_stat;
+	uint32_t cstat, ret_stat;
 	int is_real, is_tmp, ret;
 	char *real_name;
 

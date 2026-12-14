@@ -82,7 +82,7 @@ TPSVCINFO *rqst;
 		len = strlen(buf);
 		key.data = buf;
 		data.data = buf;
-		data.size = key.size = (u_int32_t)len ;
+		data.size = key.size = (uint32_t)len ;
 	
 		switch (ret = dbp->put(dbp, NULL, &key, &data, 
 		    DB_NOOVERWRITE)) {

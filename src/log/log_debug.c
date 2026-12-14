@@ -139,7 +139,7 @@ __log_printf_int(env, txnid, fmt, ap)
 
 	memset(&msgdbt, 0, sizeof(msgdbt));
 	msgdbt.data = __logbuf;
-	msgdbt.size = (u_int32_t)vsnprintf(__logbuf, sizeof(__logbuf), fmt, ap);
+	msgdbt.size = (uint32_t)vsnprintf(__logbuf, sizeof(__logbuf), fmt, ap);
 
 	return (__db_debug_log(
 	    env, txnid, &lsn, 0, &opdbt, -1, &msgdbt, NULL, 0));

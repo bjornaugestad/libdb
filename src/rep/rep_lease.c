@@ -68,8 +68,8 @@ __rep_update_grant(env, ts)
 	 * Send the LEASE_GRANT message with the current lease grant
 	 * no matter if we've actually extended the lease or not.
 	 */
-	gi.msg_sec = (u_int32_t)ts->tv_sec;
-	gi.msg_nsec = (u_int32_t)ts->tv_nsec;
+	gi.msg_sec = (uint32_t)ts->tv_sec;
+	gi.msg_nsec = (uint32_t)ts->tv_nsec;
 
 	if ((ret = __rep_grant_info_marshal(env, &gi, buf,
 	    __REP_GRANT_INFO_SIZE, &len)) != 0)
@@ -119,19 +119,19 @@ __rep_islease_granted(env)
  * held.  We need to acquire the env region mutex, so we need to
  * make sure we never acquire those mutexes in the opposite order.
  *
- * PUBLIC: int __rep_lease_table_alloc (ENV *, u_int32_t);
+ * PUBLIC: int __rep_lease_table_alloc (ENV *, uint32_t);
  */
 int
 __rep_lease_table_alloc(env, nsites)
 	ENV *env;
-	u_int32_t nsites;
+	uint32_t nsites;
 {
 	REGENV *renv;
 	REGINFO *infop;
 	REP *rep;
 	REP_LEASE_ENTRY *le, *table;
 	int *lease, ret;
-	u_int32_t i;
+	uint32_t i;
 
 	rep = env->rep_handle->region;
 
@@ -254,7 +254,7 @@ __rep_find_entry(env, rep, eid, lep)
 {
 	REGINFO *infop;
 	REP_LEASE_ENTRY *le, *table;
-	u_int32_t i;
+	uint32_t i;
 
 	infop = env->reginfo;
 	table = R_ADDR(infop, rep->lease_off);
@@ -296,7 +296,7 @@ __rep_lease_check(env, refresh)
 	REP_LEASE_ENTRY *le, *table;
 	db_timespec curtime;
 	int max_tries, ret, tries;
-	u_int32_t i, min_leases, valid_leases;
+	uint32_t i, min_leases, valid_leases;
 
 	infop = env->reginfo;
 	tries = 0;
@@ -467,7 +467,7 @@ __rep_lease_expire(env)
 	REP *rep;
 	REP_LEASE_ENTRY *le, *table;
 	int ret;
-	u_int32_t i;
+	uint32_t i;
 
 	ret = 0;
 	db_rep = env->rep_handle;

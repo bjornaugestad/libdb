@@ -31,7 +31,7 @@ static int	__env_init_rec_47 (ENV *);
 static int	__env_init_rec_48 (ENV *);
 static int	__log_earliest (ENV *, DB_LOGC *, int32_t *, DB_LSN *);
 
-static double	__lsn_diff (DB_LSN *, DB_LSN *, DB_LSN *, u_int32_t, int);
+static double	__lsn_diff (DB_LSN *, DB_LSN *, DB_LSN *, uint32_t, int);
 static int	__log_backup (ENV *, DB_LOGC *, DB_LSN *, DB_LSN*);
 
 /*
@@ -42,7 +42,7 @@ static int	__log_backup (ENV *, DB_LOGC *, DB_LSN *, DB_LSN*);
  * to work.  See __log_backup for details.
  *
  * PUBLIC: int __db_apprec __P((ENV *,
- * PUBLIC:     DB_THREAD_INFO *, DB_LSN *, DB_LSN *, int, u_int32_t));
+ * PUBLIC:     DB_THREAD_INFO *, DB_LSN *, DB_LSN *, int, uint32_t));
  */
 int
 __db_apprec(env, ip, max_lsn, trunclsn, update, flags)
@@ -50,7 +50,7 @@ __db_apprec(env, ip, max_lsn, trunclsn, update, flags)
 	DB_THREAD_INFO *ip;
 	DB_LSN *max_lsn, *trunclsn;
 	int update;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBT data;
 	DB_ENV *dbenv;
@@ -64,7 +64,7 @@ __db_apprec(env, ip, max_lsn, trunclsn, update, flags)
 	__txn_ckp_args *ckp_args;
 	time_t now, tlow;
 	double nfiles;
-	u_int32_t hi_txn, log_size, txnid;
+	uint32_t hi_txn, log_size, txnid;
 	int32_t low;
 	int all_recovered, progress, rectype, ret, t_ret;
 	char *p, *pass;
@@ -295,7 +295,7 @@ __db_apprec(env, ip, max_lsn, trunclsn, update, flags)
 			LOGCOPY_32(env, &rectype, data.data);
 		/* txnid is after rectype, which is a u_int32. */
 		LOGCOPY_32(env, &txnid,
-		    (u_int8_t *)data.data + sizeof(u_int32_t));
+		    (u_int8_t *)data.data + sizeof(uint32_t));
 
 		if (txnid != 0)
 			break;
@@ -340,7 +340,7 @@ __db_apprec(env, ip, max_lsn, trunclsn, update, flags)
 	if (hi_txn != 0) do {
 		/* txnid is after rectype, which is a u_int32. */
 		LOGCOPY_32(env, &txnid,
-		    (u_int8_t *)data.data + sizeof(u_int32_t));
+		    (u_int8_t *)data.data + sizeof(uint32_t));
 
 		if (txnid != 0)
 			break;
@@ -647,7 +647,7 @@ err:	if (logc != NULL && (t_ret = __logc_close(logc)) != 0 && ret == 0)
 static double
 __lsn_diff(low, high, current, max, is_forward)
 	DB_LSN *low, *high, *current;
-	u_int32_t max;
+	uint32_t max;
 	int is_forward;
 {
 	double nf;
@@ -762,7 +762,7 @@ __log_earliest(env, logc, lowtime, lowlsn)
 	__txn_ckp_args *ckpargs;
 	DB_LSN first_lsn, lsn;
 	DBT data;
-	u_int32_t rectype;
+	uint32_t rectype;
 	int cmp, ret;
 
 	memset(&data, 0, sizeof(data));
@@ -820,7 +820,7 @@ __env_openfiles(env, logc, txninfo,
 {
 	DB_ENV *dbenv;
 	DB_LSN lsn, tlsn;
-	u_int32_t log_size;
+	uint32_t log_size;
 	int progress, ret;
 
 	dbenv = env->dbenv;
@@ -880,12 +880,12 @@ __db_log_corrupt(env, lsnp)
 /*
  * __env_init_rec --
  *
- * PUBLIC: int __env_init_rec (ENV *, u_int32_t);
+ * PUBLIC: int __env_init_rec (ENV *, uint32_t);
  */
 int
 __env_init_rec(env, version)
 	ENV *env;
-	u_int32_t version;
+	uint32_t version;
 {
 	int ret;
 

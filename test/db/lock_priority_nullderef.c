@@ -47,7 +47,7 @@ main(int argc, char *argv[])
 {
 	DB_ENV *dbenv;
 	DB_TXN *txn;
-	u_int32_t id, prio;
+	uint32_t id, prio;
 	const char *home = "LOCK_PRIORITY_TESTDIR";
 	int ret;
 

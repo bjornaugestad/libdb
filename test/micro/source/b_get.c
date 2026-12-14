@@ -9,11 +9,11 @@
 
 static int usage(void);
 
-u_int32_t part_callback(dbp, dbt)
+uint32_t part_callback(dbp, dbt)
 	DB *dbp;
 	DBT *dbt;
 {
-	extern u_int32_t __ham_func2(DB *, const void *, u_int32_t);
+	extern uint32_t __ham_func2(DB *, const void *, uint32_t);
 	return (__ham_func2(dbp, dbt->data, dbt->size));
 }
 
@@ -29,7 +29,7 @@ b_get(int argc, char *argv[])
 	DB_HEAP_RID rid;
 #endif
 	db_recno_t recno;
-	u_int32_t cachesize;
+	uint32_t cachesize;
 	int ch, i, count;
 	char *ts;
 
@@ -40,7 +40,7 @@ b_get(int argc, char *argv[])
 	while ((ch = getopt(argc, argv, "C:c:t:")) != EOF)
 		switch (ch) {
 		case 'C':
-			cachesize = (u_int32_t)atoi(optarg);
+			cachesize = (uint32_t)atoi(optarg);
 			break;
 		case 'c':
 			count = atoi(optarg);

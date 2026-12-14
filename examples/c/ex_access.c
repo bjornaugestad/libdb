@@ -101,7 +101,7 @@ main(argc, argv)
 
 		key.data = buf;
 		data.data = rbuf;
-		data.size = key.size = (u_int32_t)len - 1;
+		data.size = key.size = (uint32_t)len - 1;
 
 		switch (ret =
 		    dbp->put(dbp, NULL, &key, &data, DB_NOOVERWRITE)) {

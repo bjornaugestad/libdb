@@ -253,7 +253,7 @@ public:
 	// transaction for autocommit, and by db stl users to begin an
 	// external transaction.
 	//
-	DbTxn *begin_txn(u_int32_t flags/* flags for DbEnv::txn_begin */,
+	DbTxn *begin_txn(uint32_t flags/* flags for DbEnv::txn_begin */,
 	    DbEnv *env, int outtxn);
 
 	// Decrement reference count if it exists and if it goes to 0, commit
@@ -265,7 +265,7 @@ public:
 	// for auto commit, also can be called by db stl user to commit
 	// an external explicit transaction.
 	//
-	void commit_txn(DbEnv *env, u_int32_t flags = 0);
+	void commit_txn(DbEnv *env, uint32_t flags = 0);
 
 	// Commit specified transaction txn: find it by popping the stack,
 	// discard all its child transactions and commit it.
@@ -273,7 +273,7 @@ public:
 	// This function is called by dbstl user to commit an external
 	// explicit transaction.
 	//
-	void commit_txn(DbEnv *env, DbTxn *txn, u_int32_t flags = 0);
+	void commit_txn(DbEnv *env, DbTxn *txn, uint32_t flags = 0);
 
 	// Abort current transaction of the environment.
 	//
@@ -312,8 +312,8 @@ public:
 	// needing to be set before open.
 	//
 	Db* open_db (DbEnv *penv, const char *filename, DBTYPE dbtype,
-	    u_int32_t oflags, u_int32_t set_flags, int mode = 0644,
-	    DbTxn* txn = NULL, u_int32_t cflags = 0,
+	    uint32_t oflags, uint32_t set_flags, int mode = 0644,
+	    DbTxn* txn = NULL, uint32_t cflags = 0,
 	    const char *dbname = NULL);
 
 	// Helper function to open a dbenv and register it into
@@ -321,10 +321,10 @@ public:
 	// Users can set the create flags, open flags, db type, and flags
 	// needing to be set before open.
 	//
-	DbEnv *open_env(const char *env_home, u_int32_t set_flags,
-	    u_int32_t oflags = DB_CREATE | DB_INIT_MPOOL,
-	    u_int32_t cachesize = 4 * 1024 * 1024, int mode = 0644,
-	    u_int32_t cflags = 0/* Flags for DbEnv constructor. */);
+	DbEnv *open_env(const char *env_home, uint32_t set_flags,
+	    uint32_t oflags = DB_CREATE | DB_INIT_MPOOL,
+	    uint32_t cachesize = 4 * 1024 * 1024, int mode = 0644,
+	    uint32_t cflags = 0/* Flags for DbEnv constructor. */);
 
 	static ResourceManager *instance();
 

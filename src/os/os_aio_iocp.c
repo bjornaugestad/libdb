@@ -40,7 +40,7 @@ typedef struct __aio_iocp_pend {
 	HANDLE		 fh;		/* file handle (for GetOverlappedResult). */
 	void		*cookie;
 	db_aio_done_fn	 done;
-	u_int32_t	 len;		/* expected transfer. */
+	uint32_t	 len;		/* expected transfer. */
 } AIO_IOCP_PEND;
 
 typedef struct __aio_iocp_state {

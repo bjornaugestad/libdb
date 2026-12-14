@@ -82,7 +82,7 @@ main(argc, argv)
 
 	memset(&key, 0, sizeof(DBT));
 	key.data = SEQUENCE;
-	key.size = (u_int32_t)strlen(SEQUENCE);
+	key.size = (uint32_t)strlen(SEQUENCE);
 
 	if ((ret = seq->open(seq, NULL, &key, DB_CREATE)) != 0) {
 		dbp->err(dbp, ret, "%s: DB_SEQUENCE->open", SEQUENCE);

@@ -20,14 +20,14 @@
 
 static int doloop (DB_ENV *, GLOBAL *);
 static void get_op __P((DB_ENV *, DB_CHANNEL *, GLOBAL *, DBT *,
-    u_int32_t));
+    uint32_t));
 static int master_op (DB_ENV *, GLOBAL *, int, DBT *, int);
 static void operation_dispatch __P((DB_ENV *, DB_CHANNEL *, DBT *,
-    u_int32_t, u_int32_t));
+    uint32_t, uint32_t));
 static int parse_input (char *, int *, DBT *, int *);
 static int process_reply (DB_ENV *, int, DBT *);
 static void put_op __P((DB_ENV *, DB_CHANNEL *, int, GLOBAL *, DBT *,
-    u_int32_t));
+    uint32_t));
 static void send_error_reply (DB_CHANNEL *, int);
 static void send_reply (DB_CHANNEL *, DBT *, int);
 
@@ -42,7 +42,7 @@ main(argc, argv)
 	SETUP_DATA setup_info;
 	GLOBAL global;
 	thread_t ckp_thr, lga_thr;
-	u_int32_t start_policy;
+	uint32_t start_policy;
 	int ret, t_ret;
 
 	memset(&setup_info, 0, sizeof(SETUP_DATA));
@@ -288,7 +288,7 @@ parse_input(buf, cmdp, argsdbt, ndbtp)
 	    i++, arg = strtok(NULL, DELIM)) {
 		dbtp = &argsdbt[i];
 		dbtp->data = arg;
-		dbtp->size = (u_int32_t)strlen(arg);
+		dbtp->size = (uint32_t)strlen(arg);
 	}
 
 	/*
@@ -367,7 +367,7 @@ master_op(dbenv, global, cmd, cmdargs, ndbt)
 {
 	DB_CHANNEL *chan;
 	DBT resp;
-	u_int32_t flags;
+	uint32_t flags;
 	int ret;
 
 	memset(&resp, 0, sizeof(DBT));
@@ -413,7 +413,7 @@ operation_dispatch(dbenv, chan, reqdbts, ndbt, flags)
 	DB_ENV *dbenv;
 	DB_CHANNEL *chan;
 	DBT *reqdbts;
-	u_int32_t ndbt, flags;
+	uint32_t ndbt, flags;
 {
 	DBT *d;
 	GLOBAL *global = dbenv->app_private;
@@ -473,12 +473,12 @@ get_op(dbenv, chan, global, reqdbts, ndbt)
 	DB_CHANNEL *chan;
 	GLOBAL *global;
 	DBT *reqdbts;
-	u_int32_t ndbt;
+	uint32_t ndbt;
 {
 	DB *dbp;
 	DBT *key, reply[REPCMD_MAX_DBT];
 	DB_TXN *txn;
-	u_int32_t i, resp_ndbt;
+	uint32_t i, resp_ndbt;
 	int ret;
 
 	/*
@@ -553,14 +553,14 @@ put_op(dbenv, chan, cmd, global, reqdbts, ndbt)
 	int cmd;
 	GLOBAL *global;
 	DBT *reqdbts;
-	u_int32_t ndbt;
+	uint32_t ndbt;
 {
 	DB *dbp;
 	DBT *data, *key;
 	DBT reply[REPCMD_MAX_DBT];
 	DB_TXN *txn;
 	DB_TXN_TOKEN t;
-	u_int32_t i, reply_ndbt;
+	uint32_t i, reply_ndbt;
 	int ret;
 
 	/*
@@ -674,7 +674,7 @@ process_reply(dbenv, cmd, resp)
 	int cmd;
 	DBT *resp;
 {
-	u_int32_t dlen, hlen, klen;
+	uint32_t dlen, hlen, klen;
 	int first, ret;
 	char *cmdstr;
 	void *dp, *hdr, *kp, *p;

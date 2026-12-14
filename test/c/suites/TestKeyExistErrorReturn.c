@@ -77,7 +77,7 @@ int TestKeyExistErrorReturn(CuTest *ct) {
 	const char *env_dir = "TESTDIR";
 	int i;
 	thread_t writer_threads[NUMWRITERS];
-	u_int32_t db_flags, env_flags;
+	uint32_t db_flags, env_flags;
 
 	pdbp = sdbp = NULL;
 	dbenv = NULL;
@@ -174,7 +174,7 @@ retry:
 		for (j = 0; j < 10; j++) {
 			/* Set up our key and data DBTs. */
 			data.data = key_strings[j];
-			data.size = (u_int32_t)strlen(key_strings[j]) + 1;
+			data.size = (uint32_t)strlen(key_strings[j]) + 1;
 
 			payload = rand() + i;
 			key.data = &payload;

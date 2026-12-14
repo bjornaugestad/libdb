@@ -6,26 +6,26 @@
 #include "dbinc/log.h"
 #define	DB___repmgr_member	200
 typedef struct ___repmgr_member_args {
-	u_int32_t type;
+	uint32_t type;
 	DB_TXN *txnp;
 	DB_LSN prev_lsn;
-	u_int32_t	version;
-	u_int32_t	prev_status;
-	u_int32_t	status;
+	uint32_t	version;
+	uint32_t	prev_status;
+	uint32_t	status;
 	DBT	host;
-	u_int32_t	port;
+	uint32_t	port;
 } __repmgr_member_args;
 
 extern __DB_IMPORT DB_LOG_RECSPEC __repmgr_member_desc[];
 static inline int
-__repmgr_member_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, u_int32_t flags,
-    u_int32_t version, u_int32_t prev_status, u_int32_t status, const DBT *host, u_int32_t port)
+__repmgr_member_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+    uint32_t version, uint32_t prev_status, uint32_t status, const DBT *host, uint32_t port)
 {
 	return (__log_put_record(env, NULL, txnp, ret_lsnp,
 	    flags, DB___repmgr_member, 0,
-	    sizeof(u_int32_t) + sizeof(u_int32_t) + sizeof(DB_LSN) +
-	    sizeof(u_int32_t) + sizeof(u_int32_t) + sizeof(u_int32_t) +
-	    LOG_DBT_SIZE(host) + sizeof(u_int32_t),
+	    sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN) +
+	    sizeof(uint32_t) + sizeof(uint32_t) + sizeof(uint32_t) +
+	    LOG_DBT_SIZE(host) + sizeof(uint32_t),
 	    __repmgr_member_desc,
 	    version, prev_status, status, host, port));
 }

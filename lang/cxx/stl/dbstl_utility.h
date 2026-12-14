@@ -99,7 +99,7 @@ public:
 	/// to the object dest. This is also called unmashall.
 	typedef void (*ElemRstoreFunct)(T& dest, const void *srcdata);
 	/// Return object elem's size in bytes.
-	typedef u_int32_t (*ElemSizeFunct)(const T& elem);
+	typedef uint32_t (*ElemSizeFunct)(const T& elem);
 	/// Copy object elem's data to be persisted into a memory chunk 
 	/// referenced by dest. The dest memory is large enough. 
 	/// elem may not reside on a 
@@ -114,7 +114,7 @@ public:
 	/// value if a is less/equal/greater than b.
 	typedef int (*SequenceCompareFunct)(const T *a, const T *b);
 	/// Return the sequence's number of elements.
-	typedef u_int32_t (*SequenceLenFunct)(const T *seqs);
+	typedef uint32_t (*SequenceLenFunct)(const T *seqs);
 
 	/// Copy the sequence seqs's first num elements to seqd.
 	/// The sequence seqs of type T objects may not reside in a continuous
@@ -434,7 +434,7 @@ class DbstlDbt : public Dbt
 {
 	inline void deep_copy(const DbstlDbt &d)
 	{
-		u_int32_t len;
+		uint32_t len;
 		if (d.get_data() != NULL && d.get_size() > 0) {
 			if (d.get_flags() & DB_DBT_USERMEM)
 				len = d.get_ulen();
@@ -449,7 +449,7 @@ class DbstlDbt : public Dbt
 public:
 	/// Construct an object with an existing chunk of memory of size1 
 	/// bytes, refered by data1, 
-	DbstlDbt(void *data1, u_int32_t size1) : Dbt(data1, size1){}
+	DbstlDbt(void *data1, uint32_t size1) : Dbt(data1, size1){}
 	DbstlDbt() : Dbt(){}
 	/// The memory will be free'ed by the destructor.
 	~DbstlDbt() 

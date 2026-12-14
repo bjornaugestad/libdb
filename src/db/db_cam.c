@@ -24,17 +24,17 @@ static int __db_wrlock_err (ENV *);
 static int __dbc_del_foreign (DBC *);
 static int __dbc_del_oldskey (DB *, DBC *, DBT *, DBT *, DBT *);
 static int __dbc_del_secondary (DBC *);
-static int __dbc_pget_recno (DBC *, DBT *, DBT *, u_int32_t);
+static int __dbc_pget_recno (DBC *, DBT *, DBT *, uint32_t);
 static inline int __dbc_put_append __P((DBC *,
-		DBT *, DBT *, u_int32_t *, u_int32_t));
+		DBT *, DBT *, uint32_t *, uint32_t));
 static inline int __dbc_put_fixed_len (DBC *, DBT *, DBT *);
 static inline int __dbc_put_partial __P((DBC *,
-		DBT *, DBT *, DBT *, DBT *, u_int32_t *, u_int32_t));
-static int __dbc_put_primary (DBC *, DBT *, DBT *, u_int32_t);
+		DBT *, DBT *, DBT *, DBT *, uint32_t *, uint32_t));
+static int __dbc_put_primary (DBC *, DBT *, DBT *, uint32_t);
 static inline int __dbc_put_resolve_key __P((DBC *,
-		DBT *, DBT *, u_int32_t *, u_int32_t));
+		DBT *, DBT *, uint32_t *, uint32_t));
 static inline int __dbc_put_secondaries __P((DBC *,
-		DBT *, DBT *, DBT *, int, DBT *, u_int32_t *));
+		DBT *, DBT *, DBT *, int, DBT *, uint32_t *));
 
 #define	CDB_LOCKING_INIT(env, dbc)					\
 	/*								\
@@ -413,12 +413,12 @@ __dbc_count(dbc, recnop)
  * __dbc_del --
  *	DBC->del.
  *
- * PUBLIC: int __dbc_del (DBC *, u_int32_t);
+ * PUBLIC: int __dbc_del (DBC *, uint32_t);
  */
 int
 __dbc_del(dbc, flags)
 	DBC *dbc;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	ENV *env;
@@ -478,12 +478,12 @@ done:	CDB_LOCKING_DONE(env, dbc);
  * __dbc_del --
  *	Implemenation of DBC->del.
  *
- * PUBLIC: int __dbc_idel (DBC *, u_int32_t);
+ * PUBLIC: int __dbc_idel (DBC *, uint32_t);
  */
 int
 __dbc_idel(dbc, flags)
 	DBC *dbc;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DBC *opd;
@@ -542,14 +542,14 @@ __dbc_idel(dbc, flags)
  *	use the CDB_LOCKING_* macros.
  *
  * PUBLIC: #ifdef HAVE_COMPRESSION
- * PUBLIC: int __dbc_bulk_del (DBC *, DBT *, u_int32_t);
+ * PUBLIC: int __dbc_bulk_del (DBC *, DBT *, uint32_t);
  * PUBLIC: #endif
  */
 int
 __dbc_bulk_del(dbc, key, flags)
 	DBC *dbc;
 	DBT *key;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	int ret;
@@ -573,13 +573,13 @@ __dbc_bulk_del(dbc, key, flags)
  * __dbc_dup --
  *	Duplicate a cursor
  *
- * PUBLIC: int __dbc_dup (DBC *, DBC **, u_int32_t);
+ * PUBLIC: int __dbc_dup (DBC *, DBC **, uint32_t);
  */
 int
 __dbc_dup(dbc_orig, dbcp, flags)
 	DBC *dbc_orig;
 	DBC **dbcp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *dbc_n, *dbc_nopd;
 	int ret;
@@ -616,12 +616,12 @@ err:	if (dbc_n != NULL)
  * __dbc_idup --
  *	Internal version of __dbc_dup.
  *
- * PUBLIC: int __dbc_idup (DBC *, DBC **, u_int32_t);
+ * PUBLIC: int __dbc_idup (DBC *, DBC **, uint32_t);
  */
 int
 __dbc_idup(dbc_orig, dbcp, flags)
 	DBC *dbc_orig, **dbcp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DBC *dbc_n;
@@ -771,13 +771,13 @@ __dbc_newopd(dbc_parent, root, oldopd, dbcp)
  * __dbc_get --
  *	Get using a cursor.
  *
- * PUBLIC: int __dbc_get (DBC *, DBT *, DBT *, u_int32_t);
+ * PUBLIC: int __dbc_get (DBC *, DBT *, DBT *, uint32_t);
  */
 int
 __dbc_get(dbc, key, data, flags)
 	DBC *dbc;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	F_CLR(dbc, DBC_ERROR);
 #ifdef HAVE_PARTITION
@@ -797,13 +797,13 @@ __dbc_get(dbc, key, data, flags)
  * __dbc_iget --
  *	Implementation of get using a cursor.
  *
- * PUBLIC: int __dbc_iget (DBC *, DBT *, DBT *, u_int32_t);
+ * PUBLIC: int __dbc_iget (DBC *, DBT *, DBT *, uint32_t);
  */
 int
 __dbc_iget(dbc, key, data, flags)
 	DBC *dbc;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DBC *ddbc, *dbc_n, *opd;
@@ -812,7 +812,7 @@ __dbc_iget(dbc, key, data, flags)
 	ENV *env;
 	db_pgno_t pgno;
 	db_indx_t indx_off;
-	u_int32_t multi, orig_ulen, tmp_flags, tmp_read_locking, tmp_rmw;
+	uint32_t multi, orig_ulen, tmp_flags, tmp_read_locking, tmp_rmw;
 	u_int8_t type;
 	int key_small, ret, t_ret;
 
@@ -1209,7 +1209,7 @@ static inline int
 __dbc_put_resolve_key(dbc, oldkey, olddata, put_statep, flags)
 	DBC *dbc;
 	DBT *oldkey, *olddata;
-	u_int32_t flags, *put_statep;
+	uint32_t flags, *put_statep;
 {
 	DB *dbp;
 	ENV *env;
@@ -1251,7 +1251,7 @@ static inline int
 __dbc_put_append(dbc, key, data, put_statep, flags)
 	DBC *dbc;
 	DBT *key, *data;
-	u_int32_t flags, *put_statep;
+	uint32_t flags, *put_statep;
 {
 	DB *dbp;
 	ENV *env;
@@ -1346,7 +1346,7 @@ static inline int
 __dbc_put_partial(dbc, pkey, data, orig_data, out_data, put_statep, flags)
 	DBC *dbc;
 	DBT *pkey, *data, *orig_data, *out_data;
-	u_int32_t *put_statep, flags;
+	uint32_t *put_statep, flags;
 {
 	DB *dbp;
 	DBC *pdbc;
@@ -1411,7 +1411,7 @@ __dbc_put_fixed_len(dbc, data, out_data)
 	DB *dbp;
 	ENV *env;
 	int re_pad, ret;
-	u_int32_t re_len, size;
+	uint32_t re_len, size;
 
 	dbp = dbc->dbp;
 	env = dbp->env;
@@ -1479,14 +1479,14 @@ __dbc_put_secondaries(dbc,
 	DBC *dbc;
 	DBT *pkey, *data, *orig_data, *s_keys_buf;
 	int s_count;
-	u_int32_t *put_statep;
+	uint32_t *put_statep;
 {
 	DB *dbp, *sdbp;
 	DBC *fdbc, *sdbc;
 	DBT fdata, oldpkey, *skeyp, temppkey, tempskey, *tskeyp;
 	ENV *env;
 	int cmp, ret, rmw, t_ret;
-	u_int32_t nskey;
+	uint32_t nskey;
 
 	dbp = dbc->dbp;
 	env = dbp->env;
@@ -1751,7 +1751,7 @@ static int
 __dbc_put_primary(dbc, key, data, flags)
 	DBC *dbc;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp, *sdbp;
 	DBC *dbc_n, *pdbc;
@@ -1759,7 +1759,7 @@ __dbc_put_primary(dbc, key, data, flags)
 	DBT *all_skeys, *skeyp, *tskeyp;
 	ENV *env;
 	int ret, t_ret, s_count;
-	u_int32_t nskey, put_state, rmw;
+	uint32_t nskey, put_state, rmw;
 
 	dbp = dbc->dbp;
 	env = dbp->env;
@@ -2011,13 +2011,13 @@ err:
  * __dbc_put --
  *	Put using a cursor.
  *
- * PUBLIC: int __dbc_put (DBC *, DBT *, DBT *, u_int32_t);
+ * PUBLIC: int __dbc_put (DBC *, DBT *, DBT *, uint32_t);
  */
 int
 __dbc_put(dbc, key, data, flags)
 	DBC *dbc;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	int ret;
@@ -2076,18 +2076,18 @@ __dbc_put(dbc, key, data, flags)
  * __dbc_iput --
  *	Implementation of put using a cursor.
  *
- * PUBLIC: int __dbc_iput (DBC *, DBT *, DBT *, u_int32_t);
+ * PUBLIC: int __dbc_iput (DBC *, DBT *, DBT *, uint32_t);
  */
 int
 __dbc_iput(dbc, key, data, flags)
 	DBC *dbc;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *dbc_n, *oldopd, *opd;
 	db_pgno_t pgno;
 	int ret, t_ret;
-	u_int32_t tmp_flags;
+	uint32_t tmp_flags;
 
 	/*
 	 * Cursor Cleanup Note:
@@ -2206,7 +2206,7 @@ __dbc_del_oldskey(sdbp, dbc, skey, pkey, olddata)
 	DBT oldskey, temppkey, tempskey;
 	ENV *env;
 	int ret, t_ret;
-	u_int32_t i, noldskey, nsame, nskey, rmw;
+	uint32_t i, noldskey, nsame, nskey, rmw;
 
 	sdbc = NULL;
 	dbp = sdbp->s_primary;
@@ -2303,12 +2303,12 @@ err:	for (; noldskey > 0; noldskey--, toldskeyp++)
 /*
  * __db_duperr()
  *	Error message: we don't currently support sorted duplicate duplicates.
- * PUBLIC: int __db_duperr (DB *, u_int32_t);
+ * PUBLIC: int __db_duperr (DB *, uint32_t);
  */
 int
 __db_duperr(dbp, flags)
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	/*
 	 * If we run into this error while updating a secondary index,
@@ -2457,13 +2457,13 @@ done:
  *	This wrapper function for DBC->pget() is the DBC->get() function
  *	for a secondary index cursor.
  *
- * PUBLIC: int __dbc_secondary_get_pp (DBC *, DBT *, DBT *, u_int32_t);
+ * PUBLIC: int __dbc_secondary_get_pp (DBC *, DBT *, DBT *, uint32_t);
  */
 int
 __dbc_secondary_get_pp(dbc, skey, data, flags)
 	DBC *dbc;
 	DBT *skey, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_ASSERT(dbc->env, F_ISSET(dbc->dbp, DB_AM_SECONDARY));
 	return (__dbc_pget_pp(dbc, skey, NULL, data, flags));
@@ -2473,18 +2473,18 @@ __dbc_secondary_get_pp(dbc, skey, data, flags)
  * __dbc_pget --
  *	Get a primary key/data pair through a secondary index.
  *
- * PUBLIC: int __dbc_pget (DBC *, DBT *, DBT *, DBT *, u_int32_t);
+ * PUBLIC: int __dbc_pget (DBC *, DBT *, DBT *, DBT *, uint32_t);
  */
 int
 __dbc_pget(dbc, skey, pkey, data, flags)
 	DBC *dbc;
 	DBT *skey, *pkey, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *pdbp, *sdbp;
 	DBC *dbc_n, *pdbc;
 	DBT nullpkey, *save_data;
-	u_int32_t save_pkey_flags, tmp_flags, tmp_read_locking, tmp_rmw;
+	uint32_t save_pkey_flags, tmp_flags, tmp_read_locking, tmp_rmw;
 	int pkeymalloc, ret, t_ret;
 
 	sdbp = dbc->dbp;
@@ -2762,14 +2762,14 @@ static int
 __dbc_pget_recno(sdbc, pkey, data, flags)
 	DBC *sdbc;
 	DBT *pkey, *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *pdbp, *sdbp;
 	DBC *pdbc;
 	DBT discardme, primary_key;
 	ENV *env;
 	db_recno_t oob;
-	u_int32_t rmw;
+	uint32_t rmw;
 	int ret, t_ret;
 
 	sdbp = sdbc->dbp;
@@ -2874,7 +2874,7 @@ __dbc_del_secondary(dbc)
 	DBT skey, pkey;
 	ENV *env;
 	int ret, t_ret;
-	u_int32_t rmw;
+	uint32_t rmw;
 
 	pdbp = dbc->dbp->s_primary;
 	env = pdbp->env;
@@ -2957,7 +2957,7 @@ __dbc_del_primary(dbc)
 	DBT *tskeyp;
 	DBT data, pkey, skey, temppkey, tempskey;
 	ENV *env;
-	u_int32_t nskey, rmw;
+	uint32_t nskey, rmw;
 	int ret, t_ret;
 
 	dbp = dbc->dbp;
@@ -3091,7 +3091,7 @@ __dbc_del_foreign(dbc)
 	DBC *pdbc, *sdbc;
 	DBT data, fkey, pkey;
 	ENV *env;
-	u_int32_t flags, rmw;
+	uint32_t flags, rmw;
 	int changed, ret, t_ret;
 
 	dbp = dbc->dbp;
@@ -3426,7 +3426,7 @@ __db_buildpartial(dbp, oldrec, partial, newrec)
 	DBT *oldrec, *partial, *newrec;
 {
 	ENV *env;
-	u_int32_t len, nbytes;
+	uint32_t len, nbytes;
 	u_int8_t *buf;
 	int ret;
 
@@ -3472,11 +3472,11 @@ __db_buildpartial(dbp, oldrec, partial, newrec)
  *
  *	This code is called from __bam_partsize.
  *
- * PUBLIC: u_int32_t __db_partsize (u_int32_t, DBT *);
+ * PUBLIC: uint32_t __db_partsize (uint32_t, DBT *);
  */
-u_int32_t
+uint32_t
 __db_partsize(nbytes, data)
-	u_int32_t nbytes;
+	uint32_t nbytes;
 	DBT *data;
 {
 

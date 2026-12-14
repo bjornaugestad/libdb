@@ -190,9 +190,9 @@ writer_thread(void *arg)
 			memset(&key, 0, sizeof(key));
 			memset(&data, 0, sizeof(data));
 			key.data = kbuf;
-			key.size = (u_int32_t)strlen(kbuf) + 1;
+			key.size = (uint32_t)strlen(kbuf) + 1;
 			data.data = vbuf;
-			data.size = (u_int32_t)strlen(vbuf) + 1;
+			data.size = (uint32_t)strlen(vbuf) + 1;
 			if ((ret = dbp->put(dbp, txn, &key, &data, 0)) != 0) {
 				(void)txn->abort(txn);
 				txn = NULL;
@@ -339,7 +339,7 @@ audit(void)
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
 		key.data = kbuf;
-		key.size = (u_int32_t)strlen(kbuf) + 1;
+		key.size = (uint32_t)strlen(kbuf) + 1;
 		data.data = got;
 		data.ulen = sizeof(got);
 		data.flags = DB_DBT_USERMEM;
@@ -379,7 +379,7 @@ main(int argc, char *argv[])
 	const char *mode;
 	double t0, secs;
 	int i, ret, use_aio;
-	u_int32_t oflags;
+	uint32_t oflags;
 
 	mode = argc > 1 ? argv[1] : "aio";
 	secs = argc > 2 ? atof(argv[2]) : 8.0;

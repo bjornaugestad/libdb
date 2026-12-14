@@ -31,7 +31,7 @@ static int
 __db_ret_okitem(dbp, h, indx)
 	DB *dbp;
 	PAGE *h;
-	u_int32_t indx;
+	uint32_t indx;
 {
 	BKEYDATA *bk;
 	HEAPHDR *hdr;
@@ -136,23 +136,23 @@ __db_ret_okitem(dbp, h, indx)
  *	Build return DBT.
  *
  * PUBLIC: int __db_ret __P((DBC *,
- * PUBLIC:    PAGE *, u_int32_t, DBT *, void **, u_int32_t *));
+ * PUBLIC:    PAGE *, uint32_t, DBT *, void **, uint32_t *));
  */
 int
 __db_ret(dbc, h, indx, dbt, memp, memsize)
 	DBC *dbc;
 	PAGE *h;
-	u_int32_t indx;
+	uint32_t indx;
 	DBT *dbt;
 	void **memp;
-	u_int32_t *memsize;
+	uint32_t *memsize;
 {
 	BKEYDATA *bk;
 	BOVERFLOW *bo;
 	DB *dbp;
 	HEAPHDR *hdr;
 	HOFFPAGE ho;
-	u_int32_t len;
+	uint32_t len;
 	u_int8_t *hk;
 	void *data;
 
@@ -214,16 +214,16 @@ __db_ret(dbc, h, indx, dbt, memp, memsize)
  *	Copy the returned data into the user's DBT, handling special flags.
  *
  * PUBLIC: int __db_retcopy __P((ENV *, DBT *,
- * PUBLIC:    void *, u_int32_t, void **, u_int32_t *));
+ * PUBLIC:    void *, uint32_t, void **, uint32_t *));
  */
 int
 __db_retcopy(env, dbt, data, len, memp, memsize)
 	ENV *env;
 	DBT *dbt;
 	void *data;
-	u_int32_t len;
+	uint32_t len;
 	void **memp;
-	u_int32_t *memsize;
+	uint32_t *memsize;
 {
 	int ret;
 

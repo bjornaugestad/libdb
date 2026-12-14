@@ -22,7 +22,7 @@ b_del(int argc, char *argv[])
 	DB_HEAP_RID rid;
 #endif
 	db_recno_t recno;
-	u_int32_t cachesize;
+	uint32_t cachesize;
 	int ch, i, count, ret, use_cursor;
 	char *ts, buf[32];
 
@@ -34,7 +34,7 @@ b_del(int argc, char *argv[])
 	while ((ch = getopt(argc, argv, "C:c:t:w")) != EOF)
 		switch (ch) {
 		case 'C':
-			cachesize = (u_int32_t)atoi(optarg);
+			cachesize = (uint32_t)atoi(optarg);
 			break;
 		case 'c':
 			count = atoi(optarg);

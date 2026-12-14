@@ -89,7 +89,7 @@ __db_reclaim_callback(dbc, p, cookie, putp)
 	if ((dbp->type == DB_BTREE || dbp->type == DB_RECNO) &&
 	    PGNO(p) == ((BTREE *)dbp->bt_internal)->bt_root)
 		return (0);
-	if ((ret = __db_free(dbc, p, *(u_int32_t *)cookie)) != 0)
+	if ((ret = __db_free(dbc, p, *(uint32_t *)cookie)) != 0)
 		return (ret);
 	*putp = 1;
 
@@ -116,7 +116,7 @@ __db_truncate_callback(dbc, p, cookie, putp)
 	DB_MPOOLFILE *mpf;
 	db_indx_t indx, len, off, tlen, top;
 	u_int8_t *hk, type;
-	u_int32_t *countp;
+	uint32_t *countp;
 	int ret;
 
 	top = NUM_ENT(p);

@@ -12,7 +12,7 @@
  * Defect A1: sizeof(DB) grew 1456 -> 1744 bytes (+288) under an UNCHANGED
  * soname.  Commit f9937fab5 (cursor-shard) replaced struct __db's two cursor
  * queue heads with cq_parts[8] of {db_mutex_t + 2 heads}, and struct __dbc
- * gained a u_int32_t before links.  Nothing caught it, because the abidiff job
+ * gained a uint32_t before links.  Nothing caught it, because the abidiff job
  * compares a PR head against the PREVIOUS RELEASE TAG -- a struct that grows
  * once, in one commit, between two releases is invisible to every later
  * comparison, and nothing compares across the whole fork.

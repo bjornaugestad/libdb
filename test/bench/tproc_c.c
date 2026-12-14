@@ -218,7 +218,7 @@ get_rec(DB *db, DB_TXN *txn, uint32_t a, uint32_t b, uint32_t c,
 
 	mkkey(&k, &kk, a, b, c);
 	memset(&d, 0, sizeof(d));
-	d.data = out; d.ulen = (u_int32_t)outsz; d.flags = DB_DBT_USERMEM;
+	d.data = out; d.ulen = (uint32_t)outsz; d.flags = DB_DBT_USERMEM;
 	return db->get(db, txn, &k, &d, 0);
 }
 
@@ -230,7 +230,7 @@ put_rec(DB *db, DB_TXN *txn, uint32_t a, uint32_t b, uint32_t c,
 	key3 kk;
 
 	mkkey(&k, &kk, a, b, c);
-	memset(&d, 0, sizeof(d)); d.data = in; d.size = (u_int32_t)insz;
+	memset(&d, 0, sizeof(d)); d.data = in; d.size = (uint32_t)insz;
 	return db->put(db, txn, &k, &d, 0);
 }
 

@@ -35,7 +35,7 @@ __db_nomutex(env)
 int
 __mutex_alloc_pp(dbenv, flags, indxp)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 	db_mutex_t *indxp;
 {
 	COMPQUIET(flags, 0);
@@ -47,7 +47,7 @@ int
 __mutex_alloc(env, alloc_id, flags, indxp)
 	ENV *env;
 	int alloc_id;
-	u_int32_t flags;
+	uint32_t flags;
 	db_mutex_t *indxp;
 {
 	COMPQUIET(env, NULL);
@@ -88,7 +88,7 @@ __mutex_free(env, indxp)
 int
 __mutex_get_align(dbenv, alignp)
 	DB_ENV *dbenv;
-	u_int32_t *alignp;
+	uint32_t *alignp;
 {
 	COMPQUIET(alignp, NULL);
 	return (__db_nomutex(dbenv->env));
@@ -97,7 +97,7 @@ __mutex_get_align(dbenv, alignp)
 int
 __mutex_get_increment(dbenv, incrementp)
 	DB_ENV *dbenv;
-	u_int32_t *incrementp;
+	uint32_t *incrementp;
 {
 	COMPQUIET(incrementp, NULL);
 	return (__db_nomutex(dbenv->env));
@@ -106,7 +106,7 @@ __mutex_get_increment(dbenv, incrementp)
 int
 __mutex_get_max(dbenv, maxp)
 	DB_ENV *dbenv;
-	u_int32_t *maxp;
+	uint32_t *maxp;
 {
 	COMPQUIET(maxp, NULL);
 	return (__db_nomutex(dbenv->env));
@@ -115,7 +115,7 @@ __mutex_get_max(dbenv, maxp)
 int
 __mutex_get_tas_spins(dbenv, tas_spinsp)
 	DB_ENV *dbenv;
-	u_int32_t *tas_spinsp;
+	uint32_t *tas_spinsp;
 {
 	COMPQUIET(tas_spinsp, NULL);
 	return (__db_nomutex(dbenv->env));
@@ -135,7 +135,7 @@ __mutex_print_debug_single(env, tag, mutex, flags)
 	ENV *env;
 	const char *tag;
 	db_mutex_t mutex;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(env, NULL);
 	COMPQUIET(tag, NULL);
@@ -148,7 +148,7 @@ __mutex_print_debug_stats(env, mbp, mutex, flags)
 	ENV *env;
 	DB_MSGBUF *mbp;
 	db_mutex_t mutex;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(env, NULL);
 	COMPQUIET(mbp, NULL);
@@ -159,7 +159,7 @@ __mutex_print_debug_stats(env, mbp, mutex, flags)
 int
 __mutex_set_align(dbenv, align)
 	DB_ENV *dbenv;
-	u_int32_t align;
+	uint32_t align;
 {
 	COMPQUIET(align, 0);
 	return (__db_nomutex(dbenv->env));
@@ -168,7 +168,7 @@ __mutex_set_align(dbenv, align)
 int
 __mutex_set_increment(dbenv, increment)
 	DB_ENV *dbenv;
-	u_int32_t increment;
+	uint32_t increment;
 {
 	COMPQUIET(increment, 0);
 	return (__db_nomutex(dbenv->env));
@@ -177,7 +177,7 @@ __mutex_set_increment(dbenv, increment)
 int
 __mutex_get_init(dbenv, initp)
 	DB_ENV *dbenv;
-	u_int32_t *initp;
+	uint32_t *initp;
 {
 	COMPQUIET(initp, 0);
 	return (__db_nomutex(dbenv->env));
@@ -186,7 +186,7 @@ __mutex_get_init(dbenv, initp)
 int
 __mutex_set_init(dbenv, init)
 	DB_ENV *dbenv;
-	u_int32_t init;
+	uint32_t init;
 {
 	COMPQUIET(init, 0);
 	return (__db_nomutex(dbenv->env));
@@ -195,7 +195,7 @@ __mutex_set_init(dbenv, init)
 int
 __mutex_set_max(dbenv, max)
 	DB_ENV *dbenv;
-	u_int32_t max;
+	uint32_t max;
 {
 	COMPQUIET(max, 0);
 	return (__db_nomutex(dbenv->env));
@@ -204,7 +204,7 @@ __mutex_set_max(dbenv, max)
 int
 __mutex_set_tas_spins(dbenv, tas_spins)
 	DB_ENV *dbenv;
-	u_int32_t tas_spins;
+	uint32_t tas_spins;
 {
 	COMPQUIET(tas_spins, 0);
 	return (__db_nomutex(dbenv->env));
@@ -225,7 +225,7 @@ int
 __mutex_stat_pp(dbenv, statp, flags)
 	DB_ENV *dbenv;
 	DB_MUTEX_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(statp, NULL);
 	COMPQUIET(flags, 0);
@@ -235,7 +235,7 @@ __mutex_stat_pp(dbenv, statp, flags)
 int
 __mutex_stat_print_pp(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 	return (__db_nomutex(dbenv->env));

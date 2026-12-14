@@ -17,10 +17,10 @@ __db_idcmp(a, b)
 	const void *a;
 	const void *b;
 {
-	u_int32_t i, j;
+	uint32_t i, j;
 
-	i = *(u_int32_t *)a;
-	j = *(u_int32_t *)b;
+	i = *(uint32_t *)a;
+	j = *(uint32_t *)b;
 
 	if (i < j)
 		return (-1);
@@ -38,16 +38,16 @@ __db_idcmp(a, b)
  * available (by finding the biggest gap).  The minimum can be an inuse
  * value, but the maximum cannot be.
  *
- * PUBLIC: void __db_idspace (u_int32_t *, int, u_int32_t *, u_int32_t *);
+ * PUBLIC: void __db_idspace (uint32_t *, int, uint32_t *, uint32_t *);
  */
 void
 __db_idspace(inuse, n, minp, maxp)
-	u_int32_t *inuse;
+	uint32_t *inuse;
 	int n;
-	u_int32_t *minp, *maxp;
+	uint32_t *minp, *maxp;
 {
 	int i, low;
-	u_int32_t gap, t;
+	uint32_t gap, t;
 
 	/* A single locker ID is a special case. */
 	if (n == 1) {
@@ -65,7 +65,7 @@ __db_idspace(inuse, n, minp, maxp)
 
 	gap = 0;
 	low = 0;
-	qsort(inuse, (size_t)n, sizeof(u_int32_t), __db_idcmp);
+	qsort(inuse, (size_t)n, sizeof(uint32_t), __db_idcmp);
 	for (i = 0; i < n - 1; i++)
 		if ((t = (inuse[i + 1] - inuse[i])) > gap) {
 			gap = t;

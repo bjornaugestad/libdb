@@ -17,14 +17,14 @@
  * __bam_reclaim --
  *	Free a database.
  *
- * PUBLIC: int __bam_reclaim (DB *, DB_THREAD_INFO *, DB_TXN *, u_int32_t);
+ * PUBLIC: int __bam_reclaim (DB *, DB_THREAD_INFO *, DB_TXN *, uint32_t);
  */
 int
 __bam_reclaim(dbp, ip, txn, flags)
 	DB *dbp;
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *dbc;
 	DB_LOCK meta_lock;
@@ -60,18 +60,18 @@ err:	if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
  * __bam_truncate --
  *	Truncate a database.
  *
- * PUBLIC: int __bam_truncate (DBC *, u_int32_t *);
+ * PUBLIC: int __bam_truncate (DBC *, uint32_t *);
  */
 int
 __bam_truncate(dbc, countp)
 	DBC *dbc;
-	u_int32_t *countp;
+	uint32_t *countp;
 {
-	u_int32_t count;
+	uint32_t count;
 	int ret;
 
 #ifdef HAVE_COMPRESSION
-	u_int32_t comp_count;
+	uint32_t comp_count;
 
 	comp_count = 0;
 	if (DB_IS_COMPRESSED(dbc->dbp) &&

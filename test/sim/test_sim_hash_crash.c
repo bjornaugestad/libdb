@@ -84,8 +84,8 @@ populate(seed)
 			return (ret);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-		data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+		data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 		if ((ret = db->put(db, txn, &key, &data, 0)) != 0)
 			return (ret);
 		if ((ret = txn->commit(txn, DB_TXN_SYNC)) != 0)
@@ -98,8 +98,8 @@ populate(seed)
 		return (ret);
 	memset(&key, 0, sizeof(key));
 	memset(&data, 0, sizeof(data));
-	key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-	data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+	key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+	data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 	(void)db->put(db, txn, &key, &data, 0);
 
 	SIM_CRASH_EXIT();
@@ -133,7 +133,7 @@ main(argc, argv)
 		mkrec(i, kbuf, vbuf);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 		if (db->get(db, NULL, &key, &data, 0) != 0)
 			missing++;
 		else if (data.size != strlen(vbuf) + 1 ||
@@ -143,7 +143,7 @@ main(argc, argv)
 	mkrec(NCOMMIT, kbuf, vbuf);
 	memset(&key, 0, sizeof(key));
 	memset(&data, 0, sizeof(data));
-	key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+	key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 	if (db->get(db, NULL, &key, &data, 0) == 0)
 		saw_uncommitted = 1;
 	__db_sim_deactivate();

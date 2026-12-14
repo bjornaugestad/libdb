@@ -14,14 +14,14 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-static int  __ram_add (DBC *, db_recno_t *, DBT *, u_int32_t, u_int32_t);
+static int  __ram_add (DBC *, db_recno_t *, DBT *, uint32_t, uint32_t);
 static int  __ram_source (DB *);
 static int  __ram_sread (DBC *, db_recno_t);
 static int  __ram_update (DBC *, db_recno_t, int);
 static int __ram_ca_getorder
-    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
+    (DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *);
 static int __ram_ca_setorder
-    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
+    (DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *);
 /*
  * In recno, there are two meanings to the on-page "deleted" flag.  If we're
  * re-numbering records, it means the record was implicitly created.  We skip
@@ -99,7 +99,7 @@ static int __ram_ca_setorder
  *	Recno open function.
  *
  * PUBLIC: int __ram_open __P((DB *, DB_THREAD_INFO *,
- * PUBLIC:      DB_TXN *, const char *, db_pgno_t, u_int32_t));
+ * PUBLIC:      DB_TXN *, const char *, db_pgno_t, uint32_t));
  */
 int
 __ram_open(dbp, ip, txn, name, base_pgno, flags)
@@ -108,7 +108,7 @@ __ram_open(dbp, ip, txn, name, base_pgno, flags)
 	DB_TXN *txn;
 	const char *name;
 	db_pgno_t base_pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	BTREE *t;
 	DBC *dbc;
@@ -190,12 +190,12 @@ __ram_append(dbc, key, data)
  * __ramc_del --
  *	Recno DBC->del function.
  *
- * PUBLIC: int __ramc_del (DBC *, u_int32_t);
+ * PUBLIC: int __ramc_del (DBC *, uint32_t);
  */
 int
 __ramc_del(dbc, flags)
 	DBC *dbc;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	BKEYDATA bk;
 	BTREE *t;
@@ -354,13 +354,13 @@ err:	if (!DB_RETOK_DBCDEL(ret))
  *	Recno DBC->get function.
  *
  * PUBLIC: int __ramc_get
- * PUBLIC:     (DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *);
+ * PUBLIC:     (DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
  */
 int
 __ramc_get(dbc, key, data, flags, pgnop)
 	DBC *dbc;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 	db_pgno_t *pgnop;
 {
 	BTREE_CURSOR *cp;
@@ -602,20 +602,20 @@ err:	CD_CLR(cp);
  * __ramc_put --
  *	Recno DBC->put function.
  *
- * PUBLIC: int __ramc_put (DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *);
+ * PUBLIC: int __ramc_put (DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
  */
 int
 __ramc_put(dbc, key, data, flags, pgnop)
 	DBC *dbc;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 	db_pgno_t *pgnop;
 {
 	BTREE_CURSOR *cp;
 	DB *dbp;
 	DB_LSN lsn;
 	ENV *env;
-	u_int32_t iiflags;
+	uint32_t iiflags;
 	int exact, nc, ret, t_ret;
 	void *arg;
 
@@ -773,9 +773,9 @@ err:	CD_CLR(cp);
 static int
 __ram_ca_getorder(dbc, my_dbc, orderp, root_pgno, recno, args)
 	DBC *dbc, *my_dbc;
-	u_int32_t *orderp;
+	uint32_t *orderp;
 	db_pgno_t root_pgno;
-	u_int32_t recno;
+	uint32_t recno;
 	void *args;
 {
 	BTREE_CURSOR *cp;
@@ -795,9 +795,9 @@ __ram_ca_getorder(dbc, my_dbc, orderp, root_pgno, recno, args)
 static int
 __ram_ca_setorder(dbc, my_dbc, foundp, pgno, order, args)
 	DBC *dbc, *my_dbc;
-	u_int32_t *foundp;
+	uint32_t *foundp;
 	db_pgno_t pgno;
-	u_int32_t order;
+	uint32_t order;
 	void *args;
 {
 	BTREE_CURSOR *cp, *cp_arg;
@@ -902,7 +902,7 @@ __ram_ca(dbc_arg, op, foundp)
 	DB *dbp;
 	ENV *env;
 	db_recno_t recno;
-	u_int32_t found, order;
+	uint32_t found, order;
 	int ret;
 
 	dbp = dbc_arg->dbp;
@@ -1275,7 +1275,7 @@ __ram_sread(dbc, top)
 			rdata->data = NULL;
 			return (ret);
 		}
-		rdata->ulen = (u_int32_t)len;
+		rdata->ulen = (uint32_t)len;
 	}
 
 	memset(&data, 0, sizeof(data));
@@ -1348,7 +1348,7 @@ __ram_add(dbc, recnop, data, flags, bi_flags)
 	DBC *dbc;
 	db_recno_t *recnop;
 	DBT *data;
-	u_int32_t flags, bi_flags;
+	uint32_t flags, bi_flags;
 {
 	BTREE_CURSOR *cp;
 	int exact, ret, stack, t_ret;

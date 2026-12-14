@@ -14,18 +14,18 @@
 #include "dbinc/txn.h"
 
 #ifdef HAVE_STATISTICS
-static int __dbreg_print_all (ENV *, u_int32_t);
+static int __dbreg_print_all (ENV *, uint32_t);
 
 /*
  * __dbreg_stat_print --
  *	Print the dbreg statistics.
  *
- * PUBLIC: int __dbreg_stat_print (ENV *, u_int32_t);
+ * PUBLIC: int __dbreg_stat_print (ENV *, uint32_t);
  */
 int
 __dbreg_stat_print(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	int ret;
 
@@ -72,7 +72,7 @@ __dbreg_print_fname(env, fnp)
 static int
 __dbreg_print_all(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_LOG *dblp;
@@ -80,7 +80,7 @@ __dbreg_print_all(env, flags)
 	LOG *lp;
 	int32_t *stack;
 	int del, first;
-	u_int32_t i;
+	uint32_t i;
 
 	dblp = env->lg_handle;
 	lp = dblp->reginfo.primary;

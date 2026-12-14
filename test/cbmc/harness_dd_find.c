@@ -38,13 +38,13 @@
 #include <stdint.h>
 #include <stddef.h>
 
-typedef uint32_t u_int32_t;
+typedef uint32_t uint32_t;
 typedef unsigned int u_int;
 
 /* --- bitmap macros: VERBATIM from src/lock/lock_deadlock.c:16-30 --- */
 #define	ISSET_MAP(M, N)	((M)[(N) / 32] & (1 << ((N) % 32)))
 #define	OR_MAP(D, S, N)	{						\
-	u_int32_t __i;							\
+	uint32_t __i;							\
 	for (__i = 0; __i < (N); __i++)					\
 		D[__i] |= S[__i];					\
 }
@@ -58,7 +58,7 @@ typedef struct __env ENV; /* opaque */
  * INITIAL_DEAD_ALLOC (8) already exceeds the max deadlist size (NLOCKERS+1),
  * so realloc is never invoked -- one static buffer suffices and avoids the
  * cost of a symbolic-size dynamic malloc model. */
-static u_int32_t *dd_pool[16];
+static uint32_t *dd_pool[16];
 static int __os_malloc(ENV *env, size_t sz, void *storep)
 {
 	(void)env; (void)sz;
@@ -75,11 +75,11 @@ static int __os_realloc(ENV *env, size_t sz, void *storep)
 static int
 __dd_find(env, bmp, idmap, nlockers, nalloc, deadp)
 	ENV *env;
-	u_int32_t *bmp, nlockers, nalloc;
+	uint32_t *bmp, nlockers, nalloc;
 	locker_info *idmap;
-	u_int32_t ***deadp;
+	uint32_t ***deadp;
 {
-	u_int32_t i, j, k, *mymap, *tmpmap, **retp;
+	uint32_t i, j, k, *mymap, *tmpmap, **retp;
 	u_int ndead, ndeadalloc;
 	int ret;
 
@@ -89,7 +89,7 @@ __dd_find(env, bmp, idmap, nlockers, nalloc, deadp)
 	ndeadalloc = INITIAL_DEAD_ALLOC;
 	ndead = 0;
 	if ((ret = __os_malloc(env,
-	    ndeadalloc * sizeof(u_int32_t *), &retp)) != 0)
+	    ndeadalloc * sizeof(uint32_t *), &retp)) != 0)
 		return (ret);
 
 	for (mymap = bmp, i = 0; i < nlockers; i++, mymap += nalloc) {
@@ -109,7 +109,7 @@ __dd_find(env, bmp, idmap, nlockers, nalloc, deadp)
 			if (ndead + 2 >= ndeadalloc) {
 				ndeadalloc <<= 1;
 				if (__os_realloc(env,
-				    ndeadalloc * sizeof(u_int32_t *),
+				    ndeadalloc * sizeof(uint32_t *),
 				    &retp) != 0) {
 					retp[ndead] = NULL;
 					*deadp = retp;
@@ -133,14 +133,14 @@ __dd_find(env, bmp, idmap, nlockers, nalloc, deadp)
 
 #define NLOCKERS 4
 #define NALLOC   1  /* ceil(NLOCKERS/32) */
-u_int32_t nondet_u32(void);
+uint32_t nondet_u32(void);
 int nondet_int(void);
 
 void harness(void)
 {
-	u_int32_t bmp[NLOCKERS * NALLOC];
+	uint32_t bmp[NLOCKERS * NALLOC];
 	locker_info idmap[NLOCKERS];
-	u_int32_t **deadp = NULL;
+	uint32_t **deadp = NULL;
 	unsigned i;
 	int rc;
 

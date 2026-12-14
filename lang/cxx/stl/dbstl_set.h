@@ -125,7 +125,7 @@ public:
 	/// \param b_read_only Whether open a read only cursor. Only effective
 	/// when using Berkeley DB Concurrent Data Store.
 	explicit db_set_base_iterator(db_container*powner, 
-	    u_int32_t b_bulk_retrieval = 0, bool brmw = false, 
+	    uint32_t b_bulk_retrieval = 0, bool brmw = false, 
 	    bool directdbget = true, bool b_read_only = false)
 	    : base(powner, b_bulk_retrieval, brmw, directdbget, b_read_only)
 	{
@@ -360,7 +360,7 @@ public:
 	/// \param b_read_only Whether open a read only cursor. Only effective
 	/// when using Berkeley DB Concurrent Data Store.
 	explicit db_set_iterator(db_container*powner, 
-	    u_int32_t b_bulk_retrieval = 0, bool brmw = false, 
+	    uint32_t b_bulk_retrieval = 0, bool brmw = false, 
 	    bool directdbget = true, bool b_read_only = false)
 	    : base(powner, b_bulk_retrieval, brmw, directdbget, b_read_only)
 	{
@@ -1542,7 +1542,7 @@ private:
 	virtual const char* verify_config(Db*dbp, DbEnv* envp) const
 	{
 		DBTYPE dbtype;
-		u_int32_t oflags, sflags;
+		uint32_t oflags, sflags;
 		int ret;
 		const char *err = NULL;
 

@@ -20,7 +20,7 @@ __os_io(env, op, fhp, pgno, pgsize, relative, io_len, buf, niop)
 	int op;
 	DB_FH *fhp;
 	db_pgno_t pgno;
-	u_int32_t pgsize, relative, io_len;
+	uint32_t pgsize, relative, io_len;
 	u_int8_t *buf;
 	size_t *niop;
 {

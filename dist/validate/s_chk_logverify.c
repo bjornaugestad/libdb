@@ -16,9 +16,9 @@ static int put_get_cmp_ckp (DB_LOG_VRFY_INFO *, VRFY_CKP_INFO *, DB_LSN);
 
 static int put_get_cmp_ts (DB_LOG_VRFY_INFO *, VRFY_TIMESTAMP_INFO *, DB_LSN);
 static int put_get_cmp_freg (DB_LOG_VRFY_INFO *, VRFY_FILEREG_INFO *, const DBT *);
-static int put_get_cmp (DB_LOG_VRFY_INFO *, VRFY_TXN_INFO *, u_int32_t);
+static int put_get_cmp (DB_LOG_VRFY_INFO *, VRFY_TXN_INFO *, uint32_t);
 static int dbt_cmp (const DBT *, const DBT *);
-static int dbtarr_cmp (const DBT *, const DBT *, u_int32_t);
+static int dbtarr_cmp (const DBT *, const DBT *, uint32_t);
 /* 
  * __rem_last_recycle_lsn , clear_fileups __put_filelife, __del_filelife
  * __get_filelife __get_filereg_by_dbregid __add_dbregid __get_last_ckp_info
@@ -39,7 +39,7 @@ main(argc, argv)
 	VRFY_TIMESTAMP_INFO tsinfo;
 	DB_LSN rlsn;
 	char *buf;
-	u_int32_t bufsz;
+	uint32_t bufsz;
 	DBT fid;
 	DB_THREAD_INFO *ip;
 	DB_ENV *dbenv;
@@ -217,7 +217,7 @@ static int
 dbtarr_cmp(a1, a2, len)
 	const DBT *a1;
 	const DBT *a2;
-	u_int32_t len;
+	uint32_t len;
 {
 	int i, ret;
 
@@ -235,7 +235,7 @@ static int
 put_get_cmp(lvinfop, txninfo, tid)
 	DB_LOG_VRFY_INFO *lvinfop;
 	VRFY_TXN_INFO *txninfo;
-	u_int32_t tid;
+	uint32_t tid;
 {
 	int ret;
 	VRFY_TXN_INFO *txninfop;

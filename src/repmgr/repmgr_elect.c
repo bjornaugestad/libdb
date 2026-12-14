@@ -11,7 +11,7 @@
 #include "db_int.h"
 
 static db_timeout_t __repmgr_compute_response_time (ENV *);
-static int __repmgr_elect (ENV *, u_int32_t, db_timespec *);
+static int __repmgr_elect (ENV *, uint32_t, db_timespec *);
 static int __repmgr_elect_main (ENV *, REPMGR_RUNNABLE *);
 static void *__repmgr_elect_thread (void *);
 static int send_membership (ENV *);
@@ -19,7 +19,7 @@ static int send_membership (ENV *);
 /*
  * Starts an election thread.
  *
- * PUBLIC: int __repmgr_init_election (ENV *, u_int32_t);
+ * PUBLIC: int __repmgr_init_election (ENV *, uint32_t);
  *
  * !!!
  * Caller must hold mutex.
@@ -27,7 +27,7 @@ static int send_membership (ENV *);
 int
 __repmgr_init_election(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_REP *db_rep;
 	REPMGR_RUNNABLE *th;
@@ -123,7 +123,7 @@ __repmgr_elect_main(env, th)
 	db_timespec failtime, now, repstart_time, target, wait_til;
 	db_timeout_t delay_time, response_time, tmp_time;
 	u_long sec, usec;
-	u_int32_t flags;
+	uint32_t flags;
 	int done_repstart, ret, suppress_election;
 	enum { ELECTION, REPSTART } action;
 
@@ -415,12 +415,12 @@ __repmgr_compute_response_time(env)
 static int
 __repmgr_elect(env, flags, failtimep)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 	db_timespec *failtimep;
 {
 	DB_REP *db_rep;
 	REP *rep;
-	u_int32_t invitation, nsites, nvotes;
+	uint32_t invitation, nsites, nvotes;
 	int ret, t_ret;
 
 	db_rep = env->rep_handle;

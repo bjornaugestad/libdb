@@ -87,7 +87,7 @@ public:
 	inline void set_dbt(const DbstlDbt&dbt2, bool onstack)
 	{
 		void *buf;
-		u_int32_t s1, s2;
+		uint32_t s1, s2;
 		DBT *pdbt2, *pdbt;
 	       
 		pdbt2 = (DBT *)&dbt2;
@@ -117,7 +117,7 @@ public:
 	inline void set_dbt(const Dbt&dbt2, bool onstack)
 	{
 		void *buf;
-		u_int32_t s1, s2;
+		uint32_t s1, s2;
 		DBT *pdbt2, *pdbt;
 	       
 		pdbt2 = (DBT *)&dbt2;
@@ -146,7 +146,7 @@ public:
 	inline void set_dbt(const DBT&dbt2, bool onstack)
 	{
 		void *buf;
-		u_int32_t s1, s2;
+		uint32_t s1, s2;
 		DBT *pdbt = (DBT *)&dbt_;
 
 		if (!onstack) {
@@ -290,7 +290,7 @@ public:
 	{
 		int ret;
 		void *addr;
-		u_int32_t sz;
+		uint32_t sz;
 		DBT *pdbt = (DBT *)&dbt_, *pdata = (DBT *)&data;
 
 		if (pdbt->data) {
@@ -314,7 +314,7 @@ public:
 	{
 		int ret;
 		void*addr;
-		u_int32_t sz;
+		uint32_t sz;
 
 		if (dbt_.get_data()) {
 			addr = data.data;
@@ -337,7 +337,7 @@ public:
 	{
 		int ret;
 		void *addr;
-		u_int32_t sz;
+		uint32_t sz;
 		DBT *pdbt = (DBT *)&dbt_, *pdata = (DBT *)&data;
 
 		if (pdbt->data) {
@@ -398,7 +398,7 @@ public:
 	void make_dbt(const T& dt, bool onstack)
 	{
 		typedef DbstlElemTraits<T> EM;
-		u_int32_t sz;
+		uint32_t sz;
 		typename EM::ElemSizeFunct sizef;
 		typename EM::ElemCopyFunct copyf;
 		DBT *pdbt = (DBT *)&dbt_;
@@ -487,7 +487,7 @@ public:
 	}
 
 
-	inline DataItem(u_int32_t sz)
+	inline DataItem(uint32_t sz)
 	{
 		void *buf;
 		DBT *pdbt = (DBT *)&dbt_;
@@ -544,10 +544,10 @@ protected:
 	inline void make_dbt_chars(const char *t, bool onstack)
 	{
 		DBT *d = (DBT *)&dbt_;
-		u_int32_t sz;
+		uint32_t sz;
 		sz = ((t == NULL) ? 
 		    sizeof(char) : 
-		    (u_int32_t)((strlen(t) + 1) * sizeof(char)));
+		    (uint32_t)((strlen(t) + 1) * sizeof(char)));
 		if (!onstack) {
 			if (d->ulen < sz) {
 				d->flags |= DB_DBT_USERMEM;
@@ -572,10 +572,10 @@ protected:
 	inline void make_dbt_wchars(const wchar_t *t, bool onstack)
 	{
 		DBT *d = (DBT *)&dbt_;
-		u_int32_t sz;
+		uint32_t sz;
 		sz = ((t == NULL) ? 
 		    sizeof(wchar_t) : 
-		    (u_int32_t)((wcslen(t) + 1) * sizeof(wchar_t)));
+		    (uint32_t)((wcslen(t) + 1) * sizeof(wchar_t)));
 		if (!onstack) {					
 			if (d->ulen < sz) {
 				d->flags |= DB_DBT_USERMEM;
@@ -653,7 +653,7 @@ protected:
 	void make_dbt_internal(const T*t, bool onstack)
 	{
 		typedef DbstlElemTraits<T> EM;
-		u_int32_t i, sz, totalsz, sql;
+		uint32_t i, sz, totalsz, sql;
 		DBT *pdbt = (DBT *)&dbt_;
 		typename EM::ElemSizeFunct szf = NULL;
 		typename EM::SequenceLenFunct seqlenf = NULL;
@@ -664,7 +664,7 @@ protected:
 		seqcopyf = EM::instance()->get_sequence_copy_function();
 
 		assert(seqlenf != NULL);
-		sql = sz = (u_int32_t)seqlenf(t);
+		sql = sz = (uint32_t)seqlenf(t);
 		if (szf)
 			for (i = 0, totalsz = 0; i < sz; i++)
 				totalsz += szf(t[i]);

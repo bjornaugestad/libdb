@@ -46,7 +46,7 @@ static int __db_handle_lock (DB *);
  * 6. It can be called during recovery to open an in-memory database.
  *
  * PUBLIC: int __db_open __P((DB *, DB_THREAD_INFO *, DB_TXN *,
- * PUBLIC:     const char *, const char *, DBTYPE, u_int32_t, int, db_pgno_t));
+ * PUBLIC:     const char *, const char *, DBTYPE, uint32_t, int, db_pgno_t));
  */
 int
 __db_open(dbp, ip, txn, fname, dname, type, flags, mode, meta_pgno)
@@ -55,14 +55,14 @@ __db_open(dbp, ip, txn, fname, dname, type, flags, mode, meta_pgno)
 	DB_TXN *txn;
 	const char *fname, *dname;
 	DBTYPE type;
-	u_int32_t flags;
+	uint32_t flags;
 	int mode;
 	db_pgno_t meta_pgno;
 {
 	DB *tdbp;
 	ENV *env;
 	int ret;
-	u_int32_t id;
+	uint32_t id;
 
 	env = dbp->env;
 	id = TXN_INVALID;
@@ -172,7 +172,7 @@ __db_open(dbp, ip, txn, fname, dname, type, flags, mode, meta_pgno)
 			 * and it saves having two copies.
 			*/
 			if (LOCKING_ON(env) && (ret = __lock_id(env,
-			    (u_int32_t *)dbp->fileid, NULL)) != 0)
+			    (uint32_t *)dbp->fileid, NULL)) != 0)
 				return (ret);
 		} else
 			MAKE_INMEM(dbp);
@@ -295,12 +295,12 @@ err:
  * __db_get_open_flags --
  *	Accessor for flags passed into DB->open call
  *
- * PUBLIC: int __db_get_open_flags (DB *, u_int32_t *);
+ * PUBLIC: int __db_get_open_flags (DB *, uint32_t *);
  */
 int
 __db_get_open_flags(dbp, flagsp)
 	DB *dbp;
-	u_int32_t *flagsp;
+	uint32_t *flagsp;
 {
 	DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->get_open_flags");
 
@@ -437,18 +437,18 @@ err:	return (ret);
  *
  *	Return 0 on success, >0 (errno).
  *
- * PUBLIC: int __db_chk_meta (ENV *, DB *, DBMETA *, u_int32_t);
+ * PUBLIC: int __db_chk_meta (ENV *, DB *, DBMETA *, uint32_t);
  */
 int
 __db_chk_meta(env, dbp, meta, flags)
 	ENV *env;
 	DB *dbp;
 	DBMETA *meta;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_LSN swap_lsn;
 	int is_hmac, ret, swapped;
-	u_int32_t magic, orig_chk;
+	uint32_t magic, orig_chk;
 	u_int8_t *chksum;
 
 	ret = 0;
@@ -466,7 +466,7 @@ __db_chk_meta(env, dbp, meta, flags)
 		 * original checksum with 0, so we need to save a copy of the
 		 * original for swapping later.
 		 */
-		orig_chk = *(u_int32_t *)chksum;
+		orig_chk = *(uint32_t *)chksum;
 
 		/*
 		 * We cannot add this to __db_metaswap because that gets done
@@ -482,7 +482,7 @@ chk_retry:		if ((ret =
 
 				M_32_SWAP(orig_chk);
 				swapped = 1;
-				*(u_int32_t *)chksum = orig_chk;
+				*(uint32_t *)chksum = orig_chk;
 				goto chk_retry;
 			}
 		}
@@ -540,7 +540,7 @@ lsn_retry:
  * valid, and if so, initialize the dbp from the meta-data page.
  *
  * PUBLIC: int __db_meta_setup __P((ENV *,
- * PUBLIC:     DB *, const char *, DBMETA *, u_int32_t, u_int32_t));
+ * PUBLIC:     DB *, const char *, DBMETA *, uint32_t, uint32_t));
  */
 int
 __db_meta_setup(env, dbp, name, meta, oflags, flags)
@@ -548,10 +548,10 @@ __db_meta_setup(env, dbp, name, meta, oflags, flags)
 	DB *dbp;
 	const char *name;
 	DBMETA *meta;
-	u_int32_t oflags;
-	u_int32_t flags;
+	uint32_t oflags;
+	uint32_t flags;
 {
-	u_int32_t magic;
+	uint32_t magic;
 	int ret;
 
 	ret = 0;
@@ -825,7 +825,7 @@ __db_handle_lock(dbp)
 {
 	ENV *env;
 	int ret;
-	u_int32_t old_flags;
+	uint32_t old_flags;
 
 	env = dbp->env;
 	ret = 0;

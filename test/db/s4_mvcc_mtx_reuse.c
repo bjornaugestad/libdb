@@ -55,7 +55,7 @@ main(int argc, char *argv[])
 	DBT key, data;
 	ENV *env;
 	uintmax_t before, after, acq;
-	u_int32_t i, cache_n;
+	uint32_t i, cache_n;
 	int reuse_off, ret;
 	char kbuf[32], vbuf[64];
 	const char *tag;
@@ -127,8 +127,8 @@ main(int argc, char *argv[])
 		}
 		snprintf(kbuf, sizeof(kbuf), "k%u", i % 50);
 		snprintf(vbuf, sizeof(vbuf), "v%u", i);
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-		data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+		data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 		if ((ret = dbp->put(dbp, txn, &key, &data, 0)) != 0 ||
 		    (ret = txn->commit(txn, 0)) != 0) {
 			printf("VERDICT s4_mvcc_mtx_reuse FAIL put/commit %u: "

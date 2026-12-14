@@ -32,7 +32,7 @@ __lock_failchk(env)
 	DB_LOCKREQ request;
 	DB_LOCKTAB *lt;
 	struct __db_lock *lp;
-	u_int32_t i;
+	uint32_t i;
 	int released, ret;
 	char buf[DB_THREADID_STRLEN];
 

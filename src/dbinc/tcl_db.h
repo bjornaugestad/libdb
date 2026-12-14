@@ -47,7 +47,7 @@ enum INFOTYPE {
  * with the "env event_info" results.
  */
 typedef struct dbtcl_event_info {
-	u_int32_t	events;	/* Bit flag on for each event fired. */
+	uint32_t	events;	/* Bit flag on for each event fired. */
 	int		panic_error;
 	int		newmaster_eid;
 	int		added_eid;
@@ -105,7 +105,7 @@ typedef struct dbtcl_info {
 	union data {
 		int anydata;
 		db_pgno_t pgno;		      /* For I_MP. */
-		u_int32_t lockid;	      /* For I_LOCK. */
+		uint32_t lockid;	      /* For I_LOCK. */
 		DBTCL_EVENT_INFO *event_info; /* For I_ENV. */
 		DB_TXN_TOKEN *commit_token;   /* For I_TXN. */
 	} und;
@@ -245,8 +245,8 @@ extern DBTCL_GLOBAL __dbtcl_global;
  * returned by DB.
  */
 #define	MAKE_STAT_STRLIST(s,s1) do {					\
-	result = _SetListElem(interp, res, (s), (u_int32_t)strlen(s),	\
-	    (s1), (u_int32_t)strlen(s1));				\
+	result = _SetListElem(interp, res, (s), (uint32_t)strlen(s),	\
+	    (s1), (uint32_t)strlen(s1));				\
 	if (result != TCL_OK)						\
 		goto error;						\
 } while (0)

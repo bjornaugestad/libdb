@@ -40,7 +40,7 @@ __db_verify_pp(dbp, file, database, outfile, flags)
 	DB *dbp;
 	const char *file, *database;
 	FILE *outfile;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	int ret;
 
@@ -63,7 +63,7 @@ __db_verify_internal(dbp, name, subdb, handle, callback, flags)
 	const char *name, *subdb;
 	void *handle;
 	int (*callback) (void *, const void *);
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(dbp, NULL);
 	COMPQUIET(name, NULL);

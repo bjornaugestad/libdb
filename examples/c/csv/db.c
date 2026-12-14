@@ -234,11 +234,11 @@ csv_secondary_close()
 static int
 compare_uint32(DB *db_arg, const DBT *a_arg, const DBT *b_arg)
 {
-	u_int32_t a, b;
+	uint32_t a, b;
 
 	db_arg = db_arg;			/* Quiet compiler. */
 
-	memcpy(&a, a_arg->data, sizeof(u_int32_t));
-	memcpy(&b, b_arg->data, sizeof(u_int32_t));
+	memcpy(&a, a_arg->data, sizeof(uint32_t));
+	memcpy(&b, b_arg->data, sizeof(uint32_t));
 	return (a > b ? 1 : ((a < b) ? -1 : 0));
 }

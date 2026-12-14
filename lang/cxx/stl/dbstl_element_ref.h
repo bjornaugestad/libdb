@@ -830,7 +830,7 @@ public:
 		if (slen > holder->dbstl_str_buf_len_)
 			holder->dbstl_str_buf_ = DbstlReAlloc(
 			    holder->dbstl_str_buf_, 
-			    (u_int32_t)(holder->dbstl_str_buf_len_ = slen));
+			    (uint32_t)(holder->dbstl_str_buf_len_ = slen));
 
 		strcpy((char*)holder->dbstl_str_buf_, src);
 		holder->dbstl_my_value_ = (char*)holder->dbstl_str_buf_;

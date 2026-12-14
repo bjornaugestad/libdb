@@ -321,7 +321,7 @@ bdb_DbmCommand(
 	};
 	datum key, data;
 	void *dtmp, *ktmp;
-	u_int32_t size;
+	uint32_t size;
 	int cmdindex, freedata, freekey, stindex, result, ret;
 	char *name, *t;
 

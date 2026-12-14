@@ -14,17 +14,17 @@
  * __os_unique_id --
  *	Return a unique 32-bit value.
  *
- * PUBLIC: void __os_unique_id (ENV *, u_int32_t *);
+ * PUBLIC: void __os_unique_id (ENV *, uint32_t *);
  */
 void
 __os_unique_id(env, idp)
 	ENV *env;
-	u_int32_t *idp;
+	uint32_t *idp;
 {
 	DB_ENV *dbenv;
 	db_timespec v;
 	pid_t pid;
-	u_int32_t id;
+	uint32_t id;
 
 	*idp = 0;
 
@@ -37,8 +37,8 @@ __os_unique_id(env, idp)
 	__os_id(dbenv, &pid, NULL);
 	__os_gettime(env, &v, 1);
 
-	id = (u_int32_t)pid ^
-	    (u_int32_t)v.tv_sec ^ (u_int32_t)v.tv_nsec ^ P_TO_UINT32(&pid);
+	id = (uint32_t)pid ^
+	    (uint32_t)v.tv_sec ^ (uint32_t)v.tv_nsec ^ P_TO_UINT32(&pid);
 
 	/*
 	 * We could try and find a reasonable random-number generator, but

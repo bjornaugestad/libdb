@@ -22,8 +22,8 @@ static int	db185_compare (DB *, const DBT *, const DBT *);
 static int	db185_del (const DB185 *, const DBT185 *, u_int);
 static int	db185_fd (const DB185 *);
 static int	db185_get (const DB185 *, const DBT185 *, DBT185 *, u_int);
-static u_int32_t
-		db185_hash (DB *, const void *, u_int32_t);
+static uint32_t
+		db185_hash (DB *, const void *, uint32_t);
 static size_t	db185_prefix (DB *, const DBT *, const DBT *);
 static int	db185_put (const DB185 *, DBT185 *, const DBT185 *, u_int);
 static int	db185_seq (const DB185 *, DBT185 *, DBT185 *, u_int);
@@ -576,11 +576,11 @@ db185_prefix(dbp, a, b)
  * db185_hash --
  *	Cutout routine to call the user's hash function.
  */
-static u_int32_t
+static uint32_t
 db185_hash(dbp, key, len)
 	DB *dbp;
 	const void *key;
-	u_int32_t len;
+	uint32_t len;
 {
 	return (((DB185 *)dbp->api_internal)->hash(key, (size_t)len));
 }

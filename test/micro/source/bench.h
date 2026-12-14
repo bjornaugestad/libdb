@@ -213,6 +213,6 @@ int  b_util_have_heap (void);
 int  b_util_have_queue (void);
 int  b_util_unlink (char *);
 int  b_workload (int, char *[]);
-u_int32_t part_callback (DB *, DBT *);
+uint32_t part_callback (DB *, DBT *);
 
 #endif /* !_BENCH_H_ */

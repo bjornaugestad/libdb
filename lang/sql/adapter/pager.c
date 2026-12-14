@@ -11,7 +11,7 @@
 #define	INT32_MAX		2147483647
 #endif
 
-extern int __log_current_lsn(ENV *, DB_LSN *, u_int32_t *, u_int32_t *);
+extern int __log_current_lsn(ENV *, DB_LSN *, uint32_t *, uint32_t *);
 static sqlite3_file nullfile;
 
 int sqlite3PagerIsMemdb(Pager *pPager) { return 0; }
@@ -20,7 +20,7 @@ i64 sqlite3PagerJournalSizeLimit(Pager *pPager, i64 limit)
 {
 	Btree *p = (Btree *)pPager;
 	BtShared *pBt = p->pBt;
-	u_int32_t oldSize = pBt->logFileSize;
+	uint32_t oldSize = pBt->logFileSize;
 	int ret;
 	/* Choose an 8k min, since it's twice the common default page size. */
 	if ( limit == -1 || limit >= 8192) {
@@ -28,7 +28,7 @@ i64 sqlite3PagerJournalSizeLimit(Pager *pPager, i64 limit)
 			pBt->logFileSize =
 					SQLITE_DEFAULT_JOURNAL_SIZE_LIMIT;
 		} else
-			pBt->logFileSize = (u_int32_t)limit;
+			pBt->logFileSize = (uint32_t)limit;
 
 		if (pBt->transactional) {
 			ret = pBt->dbenv->set_lg_max(pBt->dbenv,
@@ -117,7 +117,7 @@ int sqlite3PagerWalCallback(Pager *pPager)
 	BtShared *pBt = p->pBt;
 	DB_LSN lsn;
 	i64 total;
-	u_int32_t bytes, mbytes;
+	uint32_t bytes, mbytes;
 
 	if (pBt == NULL || !pBt->env_opened || !pBt->transactional)
 		return (0);

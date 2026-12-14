@@ -100,8 +100,8 @@ populate(seed)
 			return (ret);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-		data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+		data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 		(void)db->put(db, txn, &key, &data, 0);
 		if ((ret = txn->commit(txn, DB_TXN_SYNC)) != 0)
 			return (ret);
@@ -114,7 +114,7 @@ populate(seed)
 		if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
 			return (ret);
 		memset(&key, 0, sizeof(key));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 		(void)db->del(db, txn, &key, 0);
 		if ((ret = txn->commit(txn, DB_TXN_SYNC)) != 0)
 			return (ret);
@@ -126,8 +126,8 @@ populate(seed)
 		if (env->txn_begin(env, NULL, &txn, 0) == 0) {
 			memset(&key, 0, sizeof(key));
 			memset(&data, 0, sizeof(data));
-			key.data = ukey; key.size = (u_int32_t)strlen(ukey) + 1;
-			data.data = ukey; data.size = (u_int32_t)strlen(ukey)+1;
+			key.data = ukey; key.size = (uint32_t)strlen(ukey) + 1;
+			data.data = ukey; data.size = (uint32_t)strlen(ukey)+1;
 			(void)db->put(db, txn, &key, &data, 0);
 			/* no commit */
 		}
@@ -163,7 +163,7 @@ main(argc, argv)
 		mkrec(i, kbuf, vbuf);
 		memset(&key, 0, sizeof(key));
 		memset(&data, 0, sizeof(data));
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 		ret = db->get(db, NULL, &key, &data, 0);
 		if (is_deleted(i)) {
 			if (ret == 0)
@@ -176,7 +176,7 @@ main(argc, argv)
 	{
 		char ukey[32] = "sk-99999999";
 		memset(&key, 0, sizeof(key));
-		key.data = ukey; key.size = (u_int32_t)strlen(ukey) + 1;
+		key.data = ukey; key.size = (uint32_t)strlen(ukey) + 1;
 		if (db->get(db, NULL, &key, &data, 0) == 0)
 			uncommitted = 1;
 	}

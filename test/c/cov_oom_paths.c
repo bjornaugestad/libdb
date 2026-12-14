@@ -134,7 +134,7 @@ workload()
 	u_int8_t gid[DB_GID_SIZE];
 	char kbuf[32];
 	int first_err, ret, i;
-	u_int32_t a;
+	uint32_t a;
 
 	first_err = 0;
 #define	NOTE(r) do { if ((r) != 0 && first_err == 0) first_err = (r); } while (0)
@@ -167,9 +167,9 @@ workload()
 					(void)snprintf(kbuf, sizeof(kbuf),
 					    "k%06d", i);
 					key.data = kbuf;
-					key.size = (u_int32_t)strlen(kbuf);
+					key.size = (uint32_t)strlen(kbuf);
 					data.data = kbuf;
-					data.size = (u_int32_t)strlen(kbuf);
+					data.size = (uint32_t)strlen(kbuf);
 					if ((ret = dbp->put(dbp, txn, &key,
 					    &data, 0)) != 0) {
 						NOTE(ret);
@@ -251,9 +251,9 @@ workload()
 				(void)snprintf(kbuf, sizeof(kbuf),
 				    "p%06d", i);
 				key.data = kbuf;
-				key.size = (u_int32_t)strlen(kbuf);
+				key.size = (uint32_t)strlen(kbuf);
 				data.data = kbuf;
-				data.size = (u_int32_t)strlen(kbuf);
+				data.size = (uint32_t)strlen(kbuf);
 				NOTE(dbp->put(dbp, NULL, &key, &data, 0));
 			}
 			/* pget through the secondary. */
@@ -297,9 +297,9 @@ workload()
 				(void)snprintf(kbuf, sizeof(kbuf),
 				    "h%06d", i);
 				key.data = kbuf;
-				key.size = (u_int32_t)strlen(kbuf);
+				key.size = (uint32_t)strlen(kbuf);
 				data.data = kbuf;
-				data.size = (u_int32_t)strlen(kbuf);
+				data.size = (uint32_t)strlen(kbuf);
 				NOTE(dbp->put(dbp, NULL, &key, &data, 0));
 			}
 		}
@@ -393,9 +393,9 @@ workload()
 		for (i = 0; i < 30; i++) {
 			(void)snprintf(kbuf, sizeof(kbuf), "a%06d", i);
 			key.data = kbuf;
-			key.size = (u_int32_t)strlen(kbuf);
+			key.size = (uint32_t)strlen(kbuf);
 			data.data = kbuf;
-			data.size = (u_int32_t)strlen(kbuf);
+			data.size = (uint32_t)strlen(kbuf);
 			NOTE(dbp->put(dbp, txn, &key, &data, 0));
 		}
 		/* A nested child, also aborted: the nested-undo path. */
@@ -458,7 +458,7 @@ workload()
 
 	/* ---- lock subsystem directly: locker + lock allocs. */
 	{
-		u_int32_t locker;
+		uint32_t locker;
 		DB_LOCK lock;
 		DBT obj;
 		if (dbenv->lock_id(dbenv, &locker) == 0) {

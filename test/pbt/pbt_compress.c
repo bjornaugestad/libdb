@@ -54,7 +54,7 @@ set_dbt(DBT *d, void *p, size_t n)
 {
 	memset(d, 0, sizeof(*d));
 	d->data = p;
-	d->size = (u_int32_t)n;
+	d->size = (uint32_t)n;
 }
 
 /* Set a DBT to reference an output buffer of capacity `cap` at `p`. */
@@ -63,7 +63,7 @@ set_out(DBT *d, void *p, size_t cap)
 {
 	memset(d, 0, sizeof(*d));
 	d->data = p;
-	d->ulen = (u_int32_t)cap;
+	d->ulen = (uint32_t)cap;
 }
 
 /*

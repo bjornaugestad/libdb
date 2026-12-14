@@ -16,13 +16,13 @@ static int __memp_add_bucket (DB_MPOOL *);
 static int __memp_add_region (DB_MPOOL *);
 static int __memp_map_regions (DB_MPOOL *);
 static int __memp_merge_buckets
-    (DB_MPOOL *, u_int32_t, u_int32_t, u_int32_t);
+    (DB_MPOOL *, uint32_t, uint32_t, uint32_t);
 static int __memp_remove_bucket (DB_MPOOL *);
 static int __memp_remove_region (DB_MPOOL *);
 
 /*
  * PUBLIC: int __memp_get_bucket __P((ENV *, MPOOLFILE *,
- * PUBLIC:     db_pgno_t, REGINFO **, DB_MPOOL_HASH **, u_int32_t *));
+ * PUBLIC:     db_pgno_t, REGINFO **, DB_MPOOL_HASH **, uint32_t *));
  */
 int
 __memp_get_bucket(env, mfp, pgno, infopp, hpp, bucketp)
@@ -31,15 +31,15 @@ __memp_get_bucket(env, mfp, pgno, infopp, hpp, bucketp)
 	db_pgno_t pgno;
 	REGINFO **infopp;
 	DB_MPOOL_HASH **hpp;
-	u_int32_t *bucketp;
+	uint32_t *bucketp;
 {
 	DB_MPOOL *dbmp;
 	DB_MPOOL_HASH *hp;
 	MPOOL *c_mp, *mp;
 	REGINFO *infop;
 	roff_t mf_offset;
-	u_int32_t bucket, nbuckets, new_bucket, new_nbuckets, region;
-	u_int32_t *regids;
+	uint32_t bucket, nbuckets, new_bucket, new_nbuckets, region;
+	uint32_t *regids;
 	int ret;
 
 	dbmp = env->mp_handle;
@@ -116,7 +116,7 @@ __memp_get_bucket(env, mfp, pgno, infopp, hpp, bucketp)
 static int
 __memp_merge_buckets(dbmp, new_nbuckets, old_bucket, new_bucket)
 	DB_MPOOL *dbmp;
-	u_int32_t new_nbuckets, old_bucket, new_bucket;
+	uint32_t new_nbuckets, old_bucket, new_bucket;
 {
 	BH *alloc_bhp, *bhp, *current_bhp, *new_bhp, *next_bhp;
 	DB_LSN vlsn;
@@ -125,7 +125,7 @@ __memp_merge_buckets(dbmp, new_nbuckets, old_bucket, new_bucket)
 	MPOOL *mp, *new_mp, *old_mp;
 	MPOOLFILE *mfp;
 	REGINFO *new_infop, *old_infop;
-	u_int32_t bucket, high_mask, new_region, old_region;
+	uint32_t bucket, high_mask, new_region, old_region;
 	int ret;
 
 	env = dbmp->env;
@@ -331,7 +331,7 @@ __memp_add_bucket(dbmp)
 {
 	ENV *env;
 	MPOOL *mp;
-	u_int32_t high_mask, new_bucket, old_bucket;
+	uint32_t high_mask, new_bucket, old_bucket;
 
 	env = dbmp->env;
 	mp = dbmp->reginfo[0].primary;
@@ -364,7 +364,7 @@ __memp_add_region(dbmp)
 	int ret;
 	roff_t cache_size, reg_size;
 	u_int i;
-	u_int32_t *regids;
+	uint32_t *regids;
 
 	env = dbmp->env;
 	mp = dbmp->reginfo[0].primary;
@@ -385,8 +385,8 @@ __memp_add_region(dbmp)
 	    dbmp, mp->nreg, mp->htab_buckets, mp->max_nreg)) != 0)
 		return (ret);
 	cache_size += reg_size;
-	mp->gbytes = (u_int32_t)(cache_size / GIGABYTE);
-	mp->bytes = (u_int32_t)(cache_size % GIGABYTE);
+	mp->gbytes = (uint32_t)(cache_size / GIGABYTE);
+	mp->bytes = (uint32_t)(cache_size % GIGABYTE);
 	regids = R_ADDR(dbmp->reginfo, mp->regids);
 	regids[mp->nreg++] = infop->id;
 
@@ -403,7 +403,7 @@ __memp_remove_bucket(dbmp)
 {
 	ENV *env;
 	MPOOL *mp;
-	u_int32_t high_mask, new_bucket, old_bucket;
+	uint32_t high_mask, new_bucket, old_bucket;
 
 	env = dbmp->env;
 	mp = dbmp->reginfo[0].primary;
@@ -467,8 +467,8 @@ __memp_remove_region(dbmp)
 	if  (ret == 0) {
 		mp->nreg--;
 		cache_size -= reg_size;
-		mp->gbytes = (u_int32_t)(cache_size / GIGABYTE);
-		mp->bytes = (u_int32_t)(cache_size % GIGABYTE);
+		mp->gbytes = (uint32_t)(cache_size / GIGABYTE);
+		mp->bytes = (uint32_t)(cache_size % GIGABYTE);
 	}
 
 	return (ret);
@@ -482,7 +482,7 @@ __memp_map_regions(dbmp)
 	MPOOL *mp;
 	int ret;
 	u_int i;
-	u_int32_t *regids;
+	uint32_t *regids;
 
 	env = dbmp->env;
 	mp = dbmp->reginfo[0].primary;
@@ -518,24 +518,24 @@ __memp_map_regions(dbmp)
 }
 
 /*
- * PUBLIC: int __memp_resize (DB_MPOOL *, u_int32_t, u_int32_t);
+ * PUBLIC: int __memp_resize (DB_MPOOL *, uint32_t, uint32_t);
  */
 int
 __memp_resize(dbmp, gbytes, bytes)
 	DB_MPOOL *dbmp;
-	u_int32_t gbytes, bytes;
+	uint32_t gbytes, bytes;
 {
 	ENV *env;
 	MPOOL *mp;
 	int ret;
-	u_int32_t ncache;
+	uint32_t ncache;
 	roff_t reg_size, total_size;
 
 	env = dbmp->env;
 	mp = dbmp->reginfo[0].primary;
 	reg_size = dbmp->reginfo[0].rp->size;
 	total_size = (roff_t)gbytes * GIGABYTE + bytes;
-	ncache = (u_int32_t)((total_size + reg_size / 2) / reg_size);
+	ncache = (uint32_t)((total_size + reg_size / 2) / reg_size);
 
 	if (ncache < 1)
 		ncache = 1;
@@ -559,12 +559,12 @@ __memp_resize(dbmp, gbytes, bytes)
 }
 
 /*
- * PUBLIC: int __memp_get_cache_max (DB_ENV *, u_int32_t *, u_int32_t *);
+ * PUBLIC: int __memp_get_cache_max (DB_ENV *, uint32_t *, uint32_t *);
  */
 int
 __memp_get_cache_max(dbenv, max_gbytesp, max_bytesp)
 	DB_ENV *dbenv;
-	u_int32_t *max_gbytesp, *max_bytesp;
+	uint32_t *max_gbytesp, *max_bytesp;
 {
 	DB_MPOOL *dbmp;
 	ENV *env;
@@ -582,8 +582,8 @@ __memp_get_cache_max(dbenv, max_gbytesp, max_bytesp)
 		mp = dbmp->reginfo[0].primary;
 		reg_size = dbmp->reginfo[0].rp->size;
 		max_size = mp->max_nreg * reg_size;
-		*max_gbytesp = (u_int32_t)(max_size / GIGABYTE);
-		*max_bytesp = (u_int32_t)(max_size % GIGABYTE);
+		*max_gbytesp = (uint32_t)(max_size / GIGABYTE);
+		*max_bytesp = (uint32_t)(max_size % GIGABYTE);
 	} else {
 		*max_gbytesp = dbenv->mp_max_gbytes;
 		*max_bytesp = dbenv->mp_max_bytes;
@@ -593,12 +593,12 @@ __memp_get_cache_max(dbenv, max_gbytesp, max_bytesp)
 }
 
 /*
- * PUBLIC: int __memp_set_cache_max (DB_ENV *, u_int32_t, u_int32_t);
+ * PUBLIC: int __memp_set_cache_max (DB_ENV *, uint32_t, uint32_t);
  */
 int
 __memp_set_cache_max(dbenv, max_gbytes, max_bytes)
 	DB_ENV *dbenv;
-	u_int32_t max_gbytes, max_bytes;
+	uint32_t max_gbytes, max_bytes;
 {
 	ENV *env;
 

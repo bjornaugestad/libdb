@@ -51,7 +51,7 @@ __memp_trickle(env, pct, nwrotep)
 {
 	DB_MPOOL *dbmp;
 	MPOOL *c_mp, *mp;
-	u_int32_t clean, dirty, i, need_clean, total, dtmp, wrote;
+	uint32_t clean, dirty, i, need_clean, total, dtmp, wrote;
 	int ret;
 
 	dbmp = env->mp_handle;

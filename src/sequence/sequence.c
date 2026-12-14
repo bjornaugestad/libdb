@@ -54,35 +54,35 @@
 	} while (0)
 
 static int __seq_chk_cachesize (ENV *, int32_t, db_seq_t, db_seq_t);
-static int __seq_close (DB_SEQUENCE *, u_int32_t);
-static int __seq_close_pp (DB_SEQUENCE *, u_int32_t);
+static int __seq_close (DB_SEQUENCE *, uint32_t);
+static int __seq_close_pp (DB_SEQUENCE *, uint32_t);
 static int __seq_get
-	       (DB_SEQUENCE *, DB_TXN *, int32_t,  db_seq_t *, u_int32_t);
+	       (DB_SEQUENCE *, DB_TXN *, int32_t,  db_seq_t *, uint32_t);
 static int __seq_get_cachesize (DB_SEQUENCE *, int32_t *);
 static int __seq_get_db (DB_SEQUENCE *, DB **);
-static int __seq_get_flags (DB_SEQUENCE *, u_int32_t *);
+static int __seq_get_flags (DB_SEQUENCE *, uint32_t *);
 static int __seq_get_key (DB_SEQUENCE *, DBT *);
 static int __seq_get_range (DB_SEQUENCE *, db_seq_t *, db_seq_t *);
 static int __seq_initial_value (DB_SEQUENCE *, db_seq_t);
-static int __seq_open_pp (DB_SEQUENCE *, DB_TXN *, DBT *, u_int32_t);
-static int __seq_remove (DB_SEQUENCE *, DB_TXN *, u_int32_t);
+static int __seq_open_pp (DB_SEQUENCE *, DB_TXN *, DBT *, uint32_t);
+static int __seq_remove (DB_SEQUENCE *, DB_TXN *, uint32_t);
 static int __seq_set_cachesize (DB_SEQUENCE *, int32_t);
-static int __seq_set_flags (DB_SEQUENCE *, u_int32_t);
+static int __seq_set_flags (DB_SEQUENCE *, uint32_t);
 static int __seq_set_range (DB_SEQUENCE *, db_seq_t, db_seq_t);
 static int __seq_update
-	(DB_SEQUENCE *, DB_THREAD_INFO *, DB_TXN *, int32_t, u_int32_t);
+	(DB_SEQUENCE *, DB_THREAD_INFO *, DB_TXN *, int32_t, uint32_t);
 
 /*
  * db_sequence_create --
  *	DB_SEQUENCE constructor.
  *
- * EXTERN: int db_sequence_create (DB_SEQUENCE **, DB *, u_int32_t);
+ * EXTERN: int db_sequence_create (DB_SEQUENCE **, DB *, uint32_t);
  */
 int
 db_sequence_create(seqp, dbp, flags)
 	DB_SEQUENCE **seqp;
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_SEQUENCE *seq;
 	ENV *env;
@@ -143,13 +143,13 @@ __seq_open_pp(seq, txn, keyp, flags)
 	DB_SEQUENCE *seq;
 	DB_TXN *txn;
 	DBT *keyp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_SEQ_RECORD *rp;
 	DB_THREAD_INFO *ip;
 	ENV *env;
-	u_int32_t tflags;
+	uint32_t tflags;
 	int handle_check, txn_local, ret, t_ret;
 #define	SEQ_OPEN_FLAGS	(DB_CREATE | DB_EXCL | DB_THREAD)
 
@@ -435,7 +435,7 @@ __seq_set_cachesize(seq, cachesize)
 static int
 __seq_get_flags(seq, flagsp)
 	DB_SEQUENCE *seq;
-	u_int32_t *flagsp;
+	uint32_t *flagsp;
 {
 	SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->get_flags");
 
@@ -451,7 +451,7 @@ __seq_get_flags(seq, flagsp)
 static int
 __seq_set_flags(seq, flags)
 	DB_SEQUENCE *seq;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_SEQ_RECORD *rp;
 	ENV *env;
@@ -558,7 +558,7 @@ __seq_update(seq, ip, txn, delta, flags)
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
 	int32_t delta;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DBT *data, ldata;
@@ -727,7 +727,7 @@ __seq_get(seq, txn, delta, retp, flags)
 	DB_TXN *txn;
 	int32_t delta;
 	db_seq_t *retp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_SEQ_RECORD *rp;
@@ -852,7 +852,7 @@ __seq_get_key(seq, key)
 static int
 __seq_close_pp(seq, flags)
 	DB_SEQUENCE *seq;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	int ret;
@@ -872,7 +872,7 @@ __seq_close_pp(seq, flags)
 static int
 __seq_close(seq, flags)
 	DB_SEQUENCE *seq;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	int ret, t_ret;
@@ -907,7 +907,7 @@ static int
 __seq_remove(seq, txn, flags)
 	DB_SEQUENCE *seq;
 	DB_TXN *txn;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_THREAD_INFO *ip;
@@ -986,7 +986,7 @@ __seq_chk_cachesize(env, cachesize, max, min)
 	 * the difference will fit in an unsigned variable of the same type.
 	 * Assume a 2's complement machine, and simply subtract.
 	 */
-	if ((u_int32_t)cachesize > (u_int64_t)max - (u_int64_t)min) {
+	if ((uint32_t)cachesize > (u_int64_t)max - (u_int64_t)min) {
 		__db_errx(env, DB_STR("4014",
     "Number of items to be cached is larger than the sequence range"));
 		return (EINVAL);
@@ -1000,7 +1000,7 @@ int
 db_sequence_create(seqp, dbp, flags)
 	DB_SEQUENCE **seqp;
 	DB *dbp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(seqp, NULL);
 	COMPQUIET(flags, 0);

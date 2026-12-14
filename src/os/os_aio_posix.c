@@ -47,14 +47,14 @@ typedef struct __aio_posix_op {
 	struct aiocb	 cb;		/* kernel/library control block. */
 	void		*cookie;	/* caller context (BH *). */
 	db_aio_done_fn	 done;		/* completion callback. */
-	u_int32_t	 len;		/* expected transfer length. */
+	uint32_t	 len;		/* expected transfer length. */
 	int		 op;		/* DB_IO_READ / DB_IO_WRITE. */
 	int		 active;	/* slot in use. */
 } AIO_POSIX_OP;
 
 typedef struct __aio_posix_state {
 	AIO_POSIX_OP	*ops;		/* in-flight table, depth entries. */
-	u_int32_t	 depth;		/* table capacity. */
+	uint32_t	 depth;		/* table capacity. */
 } AIO_POSIX_STATE;
 
 static int __aio_posix_submit (ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *);
@@ -109,7 +109,7 @@ __aio_posix_submit(env, ctx, aio)
 {
 	AIO_POSIX_STATE *st;
 	AIO_POSIX_OP *slot;
-	u_int32_t i;
+	uint32_t i;
 	int r;
 
 	st = ctx->priv;
@@ -188,7 +188,7 @@ __aio_posix_reap(env, ctx, max, wait)
 {
 	AIO_POSIX_STATE *st;
 	const struct aiocb **list;
-	u_int32_t i;
+	uint32_t i;
 	int err, got, nlist;
 
 	st = ctx->priv;

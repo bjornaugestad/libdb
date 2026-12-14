@@ -74,7 +74,7 @@ typedef enum { NOTSET=1, DOUBLE, STRING, UNSIGNED_LONG } datatype;
  */
 typedef struct {
 	char	 *name;				/* Field name */
-	u_int32_t fieldno;			/* Field index */
+	uint32_t fieldno;			/* Field index */
 	datatype  type;				/* Data type */
 
 	int	  indx;				/* Indexed */

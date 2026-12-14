@@ -62,7 +62,7 @@ draw_dbt(hegel_test_case *tc, DBT *d)
 	uint8_t *p = hegel_draw_bytes(tc, hegel_binary(0, 64), &len);
 	memset(d, 0, sizeof(*d));
 	d->data = p;
-	d->size = (u_int32_t)len;
+	d->size = (uint32_t)len;
 	return (p);
 }
 
@@ -183,7 +183,7 @@ prop_separates(hegel_test_case *tc, void *u)
 
 	memset(&trunc, 0, sizeof(trunc));
 	trunc.data = hi.data;
-	trunc.size = (u_int32_t)pfx;
+	trunc.size = (uint32_t)pfx;
 
 	/* Truncated separator still sorts strictly after the smaller key. */
 	PBT_CHECK(__bam_defcmp(NULL, &trunc, lo) > 0,

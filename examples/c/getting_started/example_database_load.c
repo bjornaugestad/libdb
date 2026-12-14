@@ -145,7 +145,7 @@ load_vendors_database(STOCK_DBS my_stock, char *vendor_file)
 
 	/* Set up the database record's key */
 	key.data = my_vendor.name;
-	key.size = (u_int32_t)strlen(my_vendor.name) + 1;
+	key.size = (uint32_t)strlen(my_vendor.name) + 1;
 
 	/* Set up the database record's data */
 	data.data = &my_vendor;
@@ -257,11 +257,11 @@ load_inventory_database(STOCK_DBS my_stock, char *inventory_file)
 
 	/* The key is the item's SKU */
 	key.data = sku;
-	key.size = (u_int32_t)strlen(sku) + 1;
+	key.size = (uint32_t)strlen(sku) + 1;
 
 	/* The data is the information that we packed into databuf. */
 	data.data = databuf;
-	data.size = (u_int32_t)bufLen;
+	data.size = (uint32_t)bufLen;
 
 	/* Put the data into the database */
 	my_stock.vendor_dbp->put(my_stock.inventory_dbp, 0, &key, &data, 0);

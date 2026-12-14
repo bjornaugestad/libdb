@@ -46,16 +46,16 @@ static int __lock_sort_cmp (const void *, const void *);
 
 /*
  * These macros are bigger than one might expect because some compilers say a
- * cast does not return an lvalue, so constructs like *(u_int32_t*)dp = count;
+ * cast does not return an lvalue, so constructs like *(uint32_t*)dp = count;
  * generate warnings.
  */
 #define	RET_SIZE(size, count)  ((size) +				\
-     sizeof(u_int32_t) + (count) * 2 * sizeof(u_int16_t))
+     sizeof(uint32_t) + (count) * 2 * sizeof(u_int16_t))
 
-#define	PUT_COUNT(dp, count)	do {	u_int32_t __c = (count);	\
+#define	PUT_COUNT(dp, count)	do {	uint32_t __c = (count);	\
 					LOGCOPY_32(env, dp, &__c);	\
 					dp = (u_int8_t *)dp +		\
-					     sizeof(u_int32_t);		\
+					     sizeof(uint32_t);		\
 				} while (0)
 #define	PUT_PCOUNT(dp, count)	do {	u_int16_t __c = (count);	\
 					LOGCOPY_16(env, dp, &__c);	\
@@ -77,11 +77,11 @@ static int __lock_sort_cmp (const void *, const void *);
 					    (obj)->data, (obj)->size);  \
 					dp = (u_int8_t *)dp +		\
 					     DB_ALIGN((obj)->size,	\
-					     sizeof(u_int32_t));	\
+					     sizeof(uint32_t));	\
 				} while (0)
 #define	GET_COUNT(dp, count)	do {	LOGCOPY_32(env, &count, dp);	\
 					dp = (u_int8_t *)dp +		\
-					     sizeof(u_int32_t);	\
+					     sizeof(uint32_t);	\
 				} while (0)
 #define	GET_PCOUNT(dp, count)	do {	LOGCOPY_16(env, &count, dp);	\
 					dp = (u_int8_t *)dp +		\
@@ -99,17 +99,17 @@ static int __lock_sort_cmp (const void *, const void *);
 /*
  * __lock_fix_list --
  *
- * PUBLIC: int __lock_fix_list (ENV *, DBT *, u_int32_t);
+ * PUBLIC: int __lock_fix_list (ENV *, DBT *, uint32_t);
  */
 int
 __lock_fix_list(env, list_dbt, nlocks)
 	ENV *env;
 	DBT *list_dbt;
-	u_int32_t nlocks;
+	uint32_t nlocks;
 {
 	DBT *obj;
 	DB_LOCK_ILOCK *lock, *plock;
-	u_int32_t i, j, nfid, npgno, size;
+	uint32_t i, j, nfid, npgno, size;
 	u_int8_t *data, *dp;
 	int ret;
 
@@ -209,14 +209,14 @@ not_ilock:	size = nfid * sizeof(DB_LOCK_ILOCK);
 }
 
 /*
- * PUBLIC: int __lock_get_list __P((ENV *, DB_LOCKER *, u_int32_t,
+ * PUBLIC: int __lock_get_list __P((ENV *, DB_LOCKER *, uint32_t,
  * PUBLIC:	      db_lockmode_t, DBT *));
  */
 int
 __lock_get_list(env, locker, flags, lock_mode, list)
 	ENV *env;
 	DB_LOCKER *locker;
-	u_int32_t flags;
+	uint32_t flags;
 	db_lockmode_t lock_mode;
 	DBT *list;
 {
@@ -227,7 +227,7 @@ __lock_get_list(env, locker, flags, lock_mode, list)
 	DB_LOCK_ILOCK *lock;
 	db_pgno_t save_pgno;
 	u_int16_t npgno, size;
-	u_int32_t i, nlocks;
+	uint32_t i, nlocks;
 	int ret;
 	void *data, *dp;
 
@@ -244,7 +244,7 @@ __lock_get_list(env, locker, flags, lock_mode, list)
 	 * copy the data to an aligned region so the rest of the code does
 	 * not have to worry about it.
 	 */
-	if ((uintptr_t)dp != DB_ALIGN((uintptr_t)dp, sizeof(u_int32_t))) {
+	if ((uintptr_t)dp != DB_ALIGN((uintptr_t)dp, sizeof(uint32_t))) {
 		if ((ret = __os_malloc(env, list->size, &data)) != 0)
 			return (ret);
 		memcpy(data, list->data, list->size);
@@ -262,7 +262,7 @@ __lock_get_list(env, locker, flags, lock_mode, list)
 		save_pgno = lock->pgno;
 		obj_dbt.data = dp;
 		obj_dbt.size = size;
-		dp = ((u_int8_t *)dp) + DB_ALIGN(size, sizeof(u_int32_t));
+		dp = ((u_int8_t *)dp) + DB_ALIGN(size, sizeof(uint32_t));
 		do {
 			if ((ret = __lock_get_internal(lt, locker,
 			     flags, &obj_dbt, lock_mode, 0, &ret_lock)) != 0) {
@@ -320,7 +320,7 @@ __lock_list_print(env, mbp, list)
 	DB_LOCK_ILOCK *lock;
 	db_pgno_t pgno;
 	u_int16_t npgno, size;
-	u_int32_t i, nlocks;
+	uint32_t i, nlocks;
 	u_int8_t *fidp;
 	char *fname, *dname, *p, namebuf[26];
 	void *dp;
@@ -353,7 +353,7 @@ __lock_list_print(env, mbp, list)
 				p = dname;
 			__db_msgadd(env, mbp, "%-25s", p);
 		}
-		dp = ((u_int8_t *)dp) + DB_ALIGN(size, sizeof(u_int32_t));
+		dp = ((u_int8_t *)dp) + DB_ALIGN(size, sizeof(uint32_t));
 		LOGCOPY_32(env, &pgno, &lock->pgno);
 		do {
 			__db_msgadd(env, mbp, " %d", pgno);

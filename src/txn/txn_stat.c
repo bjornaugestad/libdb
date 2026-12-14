@@ -15,9 +15,9 @@
 
 #ifdef HAVE_STATISTICS
 static int  __txn_compare (const void *, const void *);
-static int  __txn_print_all (ENV *, u_int32_t);
-static int  __txn_print_stats (ENV *, u_int32_t);
-static int  __txn_stat (ENV *, DB_TXN_STAT **, u_int32_t);
+static int  __txn_print_all (ENV *, uint32_t);
+static int  __txn_print_stats (ENV *, uint32_t);
+static int  __txn_stat (ENV *, DB_TXN_STAT **, uint32_t);
 static char *__txn_status (DB_TXN_ACTIVE *);
 static char *__txn_xa_status (DB_TXN_ACTIVE *);
 static void __txn_gid (ENV *, DB_MSGBUF *, DB_TXN_ACTIVE *);
@@ -26,13 +26,13 @@ static void __txn_gid (ENV *, DB_MSGBUF *, DB_TXN_ACTIVE *);
  * __txn_stat_pp --
  *	DB_ENV->txn_stat pre/post processing.
  *
- * PUBLIC: int __txn_stat_pp (DB_ENV *, DB_TXN_STAT **, u_int32_t);
+ * PUBLIC: int __txn_stat_pp (DB_ENV *, DB_TXN_STAT **, uint32_t);
  */
 int
 __txn_stat_pp(dbenv, statp, flags)
 	DB_ENV *dbenv;
 	DB_TXN_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -61,14 +61,14 @@ static int
 __txn_stat(env, statp, flags)
 	ENV *env;
 	DB_TXN_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_TXNMGR *mgr;
 	DB_TXNREGION *region;
 	DB_TXN_STAT *stats;
 	TXN_DETAIL *td;
 	size_t nbytes;
-	u_int32_t maxtxn, ndx;
+	uint32_t maxtxn, ndx;
 	int ret;
 
 	*statp = NULL;
@@ -147,12 +147,12 @@ __txn_stat(env, statp, flags)
  * __txn_stat_print_pp --
  *	DB_ENV->txn_stat_print pre/post processing.
  *
- * PUBLIC: int __txn_stat_print_pp (DB_ENV *, u_int32_t);
+ * PUBLIC: int __txn_stat_print_pp (DB_ENV *, uint32_t);
  */
 int
 __txn_stat_print_pp(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -177,14 +177,14 @@ __txn_stat_print_pp(dbenv, flags)
  * __txn_stat_print
  *	ENV->txn_stat_print method.
  *
- * PUBLIC: int  __txn_stat_print (ENV *, u_int32_t);
+ * PUBLIC: int  __txn_stat_print (ENV *, uint32_t);
  */
 int
 __txn_stat_print(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
-	u_int32_t orig_flags;
+	uint32_t orig_flags;
 	int ret;
 
 	orig_flags = flags;
@@ -209,13 +209,13 @@ __txn_stat_print(env, flags)
 static int
 __txn_print_stats(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_ENV *dbenv;
 	DB_MSGBUF mb;
 	DB_TXN_ACTIVE *txn;
 	DB_TXN_STAT *sp;
-	u_int32_t i;
+	uint32_t i;
 	int ret;
 	char buf[DB_THREADID_STRLEN], tagbuf[80], time_buf[CTIME_BUFLEN];
 
@@ -331,7 +331,7 @@ __txn_print_stats(env, flags)
 static int
 __txn_print_all(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	static const FN fn[] = {
 		{ TXN_IN_RECOVERY,	"TXN_IN_RECOVERY" },
@@ -426,15 +426,15 @@ __txn_gid(env, mbp, txn)
 	DB_MSGBUF *mbp;
 	DB_TXN_ACTIVE *txn;
 {
-	u_int32_t v, *xp;
+	uint32_t v, *xp;
 	u_int i;
 	int cnt;
 
 	__db_msgadd(env, mbp, "\n\tGID:");
-	for (cnt = 0, xp = (u_int32_t *)txn->gid, i = 0;;) {
-		memcpy(&v, xp++, sizeof(u_int32_t));
+	for (cnt = 0, xp = (uint32_t *)txn->gid, i = 0;;) {
+		memcpy(&v, xp++, sizeof(uint32_t));
 		__db_msgadd(env, mbp, "%#lx ", (u_long)v);
-		if ((i += sizeof(u_int32_t)) >= DB_GID_SIZE)
+		if ((i += sizeof(uint32_t)) >= DB_GID_SIZE)
 			break;
 		if (++cnt == 4) {
 			DB_MSGBUF_FLUSH(env, mbp);
@@ -466,7 +466,7 @@ int
 __txn_stat_pp(dbenv, statp, flags)
 	DB_ENV *dbenv;
 	DB_TXN_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(statp, NULL);
 	COMPQUIET(flags, 0);
@@ -477,7 +477,7 @@ __txn_stat_pp(dbenv, statp, flags)
 int
 __txn_stat_print_pp(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 

@@ -590,7 +590,7 @@ main(int argc, char **argv)
 	xe_hist agg[T_N];
 	uint64_t total[T_N], rtot[T_N], etot[T_N], natot[T_N];
 	uint64_t grand, rows, warm_ops;
-	u_int32_t o_t0 = 0, o_p0 = 0, o_v0 = 0, o_b0 = 0;
+	uint32_t o_t0 = 0, o_p0 = 0, o_v0 = 0, o_b0 = 0;
 	double t0, elapsed, dbbytes;
 	int i, t, ret, ch, nthreads;
 

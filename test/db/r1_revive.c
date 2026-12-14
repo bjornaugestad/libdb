@@ -113,7 +113,7 @@ setdbt(DBT *d, void *p, size_t n)
 {
 	memset(d, 0, sizeof(*d));
 	d->data = p;
-	d->size = (u_int32_t)n;
+	d->size = (uint32_t)n;
 }
 
 /* Describe a stored key: its first three bytes and its length. */

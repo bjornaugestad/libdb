@@ -54,7 +54,7 @@ static int fails = 0;
 } while (0)
 
 static int
-open_env(DB_ENV **dbenvp, u_int32_t extra)
+open_env(DB_ENV **dbenvp, uint32_t extra)
 {
 	DB_ENV *dbenv;
 	int ret;
@@ -82,7 +82,7 @@ main(void)
 	DB_TXN *txn;
 	DB_COMPACT c;
 	DBT key, data;
-	u_int32_t i;
+	uint32_t i;
 	int ret;
 	char kbuf[32], vbuf[64];
 
@@ -110,8 +110,8 @@ main(void)
 		memset(&data, 0, sizeof(data));
 		(void)snprintf(kbuf, sizeof(kbuf), "%010u", i);
 		(void)snprintf(vbuf, sizeof(vbuf), "val-%010u-pad", i);
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-		data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+		data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 		CHK0(db->put(db, txn, &key, &data, 0));
 		if (i % 1000 == 999 || i == NRECS - 1)
 			CHK0(txn->commit(txn, 0));
@@ -122,7 +122,7 @@ main(void)
 	for (i = NRECS / 5; i < NRECS - NRECS / 5; i++) {
 		memset(&key, 0, sizeof(key));
 		(void)snprintf(kbuf, sizeof(kbuf), "%010u", i);
-		key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+		key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 		ret = db->del(db, txn, &key, 0);
 		if (ret != 0 && ret != DB_NOTFOUND)
 			CHK0(ret);
@@ -160,8 +160,8 @@ main(void)
 	CHK0(db->open(db, NULL, TABLE, NULL, DB_BTREE, DB_AUTO_COMMIT, 0644));
 	memset(&key, 0, sizeof(key));
 	memset(&data, 0, sizeof(data));
-	(void)snprintf(kbuf, sizeof(kbuf), "%010u", (u_int32_t)0);
-	key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+	(void)snprintf(kbuf, sizeof(kbuf), "%010u", (uint32_t)0);
+	key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 	CHK0(db->get(db, NULL, &key, &data, 0));
 	CHK0(db->close(db, 0));
 

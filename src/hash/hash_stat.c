@@ -21,13 +21,13 @@ static int __ham_stat_callback (DBC *, PAGE *, void *, int *);
  * __ham_stat --
  *	Gather/print the hash statistics
  *
- * PUBLIC: int __ham_stat (DBC *, void *, u_int32_t);
+ * PUBLIC: int __ham_stat (DBC *, void *, uint32_t);
  */
 int
 __ham_stat(dbc, spp, flags)
 	DBC *dbc;
 	void *spp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_HASH_STAT *sp;
@@ -126,12 +126,12 @@ err:	if (sp != NULL)
  * __ham_stat_print --
  *	Display hash statistics.
  *
- * PUBLIC: int __ham_stat_print (DBC *, u_int32_t);
+ * PUBLIC: int __ham_stat_print (DBC *, uint32_t);
  */
 int
 __ham_stat_print(dbc, flags)
 	DBC *dbc;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	static const FN fn[] = {
 		{ DB_HASH_DUP,		"duplicates" },
@@ -352,7 +352,7 @@ int
 __ham_stat(dbc, spp, flags)
 	DBC *dbc;
 	void *spp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(spp, NULL);
 	COMPQUIET(flags, 0);
@@ -384,7 +384,7 @@ __ham_traverse(dbc, mode, callback, cookie, look_past_max)
 	HKEYDATA *hk;
 	db_pgno_t pgno, opgno;
 	int did_put, i, ret, t_ret;
-	u_int32_t bucket, spares_entry;
+	uint32_t bucket, spares_entry;
 
 	dbp = dbc->dbp;
 	opd = NULL;

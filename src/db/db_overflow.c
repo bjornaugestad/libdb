@@ -62,16 +62,16 @@
  *	Get an offpage item.
  *
  * PUBLIC: int __db_goff __P((DBC *,
- * PUBLIC:     DBT *, u_int32_t, db_pgno_t, void **, u_int32_t *));
+ * PUBLIC:     DBT *, uint32_t, db_pgno_t, void **, uint32_t *));
  */
 int
 __db_goff(dbc, dbt, tlen, pgno, bpp, bpsz)
 	DBC *dbc;
 	DBT *dbt;
-	u_int32_t tlen;
+	uint32_t tlen;
 	db_pgno_t pgno;
 	void **bpp;
-	u_int32_t *bpsz;
+	uint32_t *bpsz;
 {
 	DB *dbp;
 	DB_MPOOLFILE *mpf;
@@ -81,7 +81,7 @@ __db_goff(dbc, dbt, tlen, pgno, bpp, bpsz)
 	PAGE *h;
 	DB_THREAD_INFO *ip;
 	db_indx_t bytes;
-	u_int32_t curoff, needed, start;
+	uint32_t curoff, needed, start;
 	u_int8_t *p, *src;
 	int ret;
 
@@ -244,7 +244,7 @@ __db_poff(dbc, dbt, pgnop)
 	PAGE *pagep, *lastp;
 	db_indx_t pagespace;
 	db_pgno_t pgno;
-	u_int32_t space, sz, tlen;
+	uint32_t space, sz, tlen;
 	u_int8_t *p;
 	int ret, t_ret;
 
@@ -508,7 +508,7 @@ __db_doff(dbc, pgno)
  * ordering off page items. __db_moff matches an overflow DBT with an offpage
  * item. __db_coff compares two offpage items for lexicographic sort order.
  *
- * PUBLIC: int __db_moff __P((DBC *, const DBT *, db_pgno_t, u_int32_t,
+ * PUBLIC: int __db_moff __P((DBC *, const DBT *, db_pgno_t, uint32_t,
  * PUBLIC:     int (*)(DB *, const DBT *, const DBT *), int *));
  */
 int
@@ -516,7 +516,7 @@ __db_moff(dbc, dbt, pgno, tlen, cmpfunc, cmpp)
 	DBC *dbc;
 	const DBT *dbt;
 	db_pgno_t pgno;
-	u_int32_t tlen;
+	uint32_t tlen;
 	int (*cmpfunc) (DB *, const DBT *, const DBT *), *cmpp;
 {
 	DB *dbp;
@@ -525,7 +525,7 @@ __db_moff(dbc, dbt, pgno, tlen, cmpfunc, cmpp)
 	DB_THREAD_INFO *ip;
 	PAGE *pagep;
 	void *buf;
-	u_int32_t bufsize, cmp_bytes, key_left;
+	uint32_t bufsize, cmp_bytes, key_left;
 	u_int8_t *p1, *p2;
 	int ret;
 
@@ -614,8 +614,8 @@ __db_coff(dbc, dbt, match, cmpfunc, cmpp)
 	DBT local_key, local_match;
 	PAGE *dbt_pagep, *match_pagep;
 	db_pgno_t dbt_pgno, match_pgno;
-	u_int32_t cmp_bytes, dbt_bufsz, dbt_len, match_bufsz;
-	u_int32_t match_len, max_data, page_space;
+	uint32_t cmp_bytes, dbt_bufsz, dbt_len, match_bufsz;
+	uint32_t match_len, max_data, page_space;
 	u_int8_t *p1, *p2;
 	int ret;
 	void *dbt_buf, *match_buf;
@@ -632,9 +632,9 @@ __db_coff(dbc, dbt, match, cmpfunc, cmpp)
 	DB_ASSERT(dbp->env, HPAGE_PTYPE(match->data) == H_OFFPAGE);
 
 	/* Extract potentially unaligned length and pgno fields from DBTs */
-	memcpy(&dbt_len, HOFFPAGE_TLEN(dbt->data), sizeof(u_int32_t));
+	memcpy(&dbt_len, HOFFPAGE_TLEN(dbt->data), sizeof(uint32_t));
 	memcpy(&dbt_pgno, HOFFPAGE_PGNO(dbt->data), sizeof(db_pgno_t));
-	memcpy(&match_len, HOFFPAGE_TLEN(match->data), sizeof(u_int32_t));
+	memcpy(&match_len, HOFFPAGE_TLEN(match->data), sizeof(uint32_t));
 	memcpy(&match_pgno, HOFFPAGE_PGNO(match->data), sizeof(db_pgno_t));
 	max_data = (dbt_len < match_len ? dbt_len : match_len);
 

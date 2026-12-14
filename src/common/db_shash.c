@@ -14,11 +14,11 @@
  * __db_tablesize --
  *	Choose a size for the hash table.
  *
- * PUBLIC: u_int32_t __db_tablesize (u_int32_t);
+ * PUBLIC: uint32_t __db_tablesize (uint32_t);
  */
-u_int32_t
+uint32_t
 __db_tablesize(n_buckets)
-	u_int32_t n_buckets;
+	uint32_t n_buckets;
 {
 	/*
 	 * We try to be clever about how big we make the hash tables.  Use a
@@ -87,14 +87,14 @@ __db_tablesize(n_buckets)
  * __db_hashinit --
  *	Initialize a hash table that resides in shared memory.
  *
- * PUBLIC: void __db_hashinit (void *, u_int32_t);
+ * PUBLIC: void __db_hashinit (void *, uint32_t);
  */
 void
 __db_hashinit(begin, nelements)
 	void *begin;
-	u_int32_t nelements;
+	uint32_t nelements;
 {
-	u_int32_t i;
+	uint32_t i;
 	SH_TAILQ_HEAD(hash_head) *headp;
 
 	headp = (struct hash_head *)begin;

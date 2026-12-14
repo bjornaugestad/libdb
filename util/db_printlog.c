@@ -25,7 +25,7 @@ static const char copyright[] =
 #endif
 
 int db_printlog_print_app_record (DB_ENV *, DBT *, DB_LSN *, db_recops);
-int env_init_print (ENV *, u_int32_t, DB_DISTAB *);
+int env_init_print (ENV *, uint32_t, DB_DISTAB *);
 int env_init_print_42 (ENV *, DB_DISTAB *);
 int env_init_print_43 (ENV *, DB_DISTAB *);
 int env_init_print_47 (ENV *, DB_DISTAB *);
@@ -54,7 +54,7 @@ main(argc, argv)
 	DB_LOGC *logc;
 	DB_LSN key, start, stop, verslsn;
 	ENV *env;
-	u_int32_t logcflag, newversion, version;
+	uint32_t logcflag, newversion, version;
 	int ch, cmp, exitval, i, nflag, rflag, ret, repflag;
 	char *data_len, *home, *passwd;
 
@@ -153,7 +153,7 @@ main(argc, argv)
 	dbenv->set_msgfile(dbenv, stdout);
 
 	if (data_len != NULL)
-		(void)dbenv->set_data_len(dbenv, (u_int32_t)atol(data_len));
+		(void)dbenv->set_data_len(dbenv, (uint32_t)atol(data_len));
 
 	if (nflag) {
 		if ((ret = dbenv->set_flags(dbenv, DB_NOLOCKING, 1)) != 0) {
@@ -352,7 +352,7 @@ err:		exitval = 1;
 int
 env_init_print(env, version, dtabp)
 	ENV *env;
-	u_int32_t version;
+	uint32_t version;
 	DB_DISTAB *dtabp;
 {
 	int ret;
@@ -590,7 +590,7 @@ db_printlog_print_app_record(dbenv, dbt, lsnp, op)
 	DB_LSN *lsnp;
 	db_recops op;
 {
-	u_int32_t i, rectype;
+	uint32_t i, rectype;
 	int ch;
 
 	DB_ASSERT(dbenv->env, op == DB_TXN_PRINT);

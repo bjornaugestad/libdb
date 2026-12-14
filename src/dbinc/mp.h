@@ -141,7 +141,7 @@ struct __db_mpreg {
 /* Number of file hash buckets, a small prime number */
 #define	MPOOL_FILE_BUCKETS	17
 
-#define	FHASH(id, len)	__ham_func5(NULL, id, (u_int32_t)(len))
+#define	FHASH(id, len)	__ham_func5(NULL, id, (uint32_t)(len))
 
 #define	FNBUCKET(id, len)						\
 	(FHASH(id, len) % MPOOL_FILE_BUCKETS)
@@ -187,10 +187,10 @@ struct __mpool { /* SHARED */
 	DB_LSN	  lsn;			/* Maximum checkpoint LSN. */
 
 	/* Configuration information: protected by the region lock. */
-	u_int32_t max_nreg;		/* Maximum number of regions. */
-	u_int32_t gbytes;		/* Number of gigabytes in cache. */
-	u_int32_t bytes;		/* Number of bytes in cache. */
-	u_int32_t pagesize;		/* Default page size. */
+	uint32_t max_nreg;		/* Maximum number of regions. */
+	uint32_t gbytes;		/* Number of gigabytes in cache. */
+	uint32_t bytes;		/* Number of bytes in cache. */
+	uint32_t pagesize;		/* Default page size. */
 	db_size_t mp_mmapsize;		/* Maximum file size for mmap. */
 	int32_t mp_maxopenfd;		/* Maximum open file descriptors. */
 	int32_t mp_maxwrite;		/* Maximum buffers to write. */
@@ -205,8 +205,8 @@ struct __mpool { /* SHARED */
 	 * resizing is single-threaded.  See the comment in mp_resize.c for
 	 * more information.
 	 */
-	u_int32_t nreg;			/* Number of underlying REGIONS. */
-	u_int32_t nbuckets;		/* Total number of hash buckets. */
+	uint32_t nreg;			/* Number of underlying REGIONS. */
+	uint32_t nbuckets;		/* Total number of hash buckets. */
 
 	/*
 	 * The regid field is protected by the resize mutex.
@@ -225,16 +225,16 @@ struct __mpool { /* SHARED */
 	 * by the region lock.
 	 */
 	roff_t	  htab;			/* Hash table offset. */
-	u_int32_t htab_buckets;		/* Number of hash table entries. */
-	u_int32_t last_checked;		/* Last bucket checked for free. */
-	u_int32_t htab_mutexes;		/* Number of hash mutexes per region. */
+	uint32_t htab_buckets;		/* Number of hash table entries. */
+	uint32_t last_checked;		/* Last bucket checked for free. */
+	uint32_t htab_mutexes;		/* Number of hash mutexes per region. */
 
 	 /*
 	  * The pages field keeps track of the number of pages in the cache
 	  * and is protected by the region lock.  It is accessed for reading
 	  * without the lock to return statistics.
 	  */
-	u_int32_t pages;		/* Number of pages in the cache. */
+	uint32_t pages;		/* Number of pages in the cache. */
 
 	/*
 	 * Count of buffers currently wired (non-evictable; B-tree internal
@@ -255,7 +255,7 @@ struct __mpool { /* SHARED */
 	 * going to succeed.  We don't lock the field, all we care about is
 	 * if it changes.
 	 */
-	u_int32_t  put_counter;		/* Count of page put calls. */
+	uint32_t  put_counter;		/* Count of page put calls. */
 
 	/*
 	 * Cache flush operations take a long time...
@@ -273,7 +273,7 @@ struct __mpool { /* SHARED */
 	 */
 #define	DB_MEMP_SUPPRESS_WRITE	0x01
 #define	DB_MEMP_SYNC_INTERRUPT	0x02
-	u_int32_t config_flags;
+	uint32_t config_flags;
 
 	/* Free frozen buffer headers, protected by the region lock. */
 	SH_TAILQ_HEAD(__free_frozen) free_frozen;
@@ -308,7 +308,7 @@ struct __mpool { /* SHARED */
  *	 hash bucket.  Use a nearby prime instead.
  */
 #define	MP_HASH(mf_offset, pgno)					\
-	((((pgno) << 8) ^ (pgno)) ^ (((u_int32_t) mf_offset) * 509))
+	((((pgno) << 8) ^ (pgno)) ^ (((uint32_t) mf_offset) * 509))
 
 /*
  * Inline the calculation of the mask, since we can't reliably store the mask
@@ -329,7 +329,7 @@ struct __mpool { /* SHARED */
 } while (0)
 
 #define	MP_BUCKET(mf_offset, pgno, nbuckets, bucket) do {		\
-	u_int32_t __mask;						\
+	uint32_t __mask;						\
 	MP_MASK(nbuckets, __mask);					\
 	MP_HASH_BUCKET(MP_HASH(mf_offset, pgno), nbuckets,		\
 	    __mask, bucket);						\
@@ -385,15 +385,15 @@ struct __db_mpool_hash {
 	db_atomic_t	hash_page_dirty;/* Count of dirty pages. */
 
 #ifndef __TEST_DB_NO_STATISTICS
-	u_int32_t	hash_io_wait;	/* Count of I/O waits. */
-	u_int32_t	hash_frozen;	/* Count of frozen buffers. */
-	u_int32_t	hash_thawed;	/* Count of thawed buffers. */
-	u_int32_t	hash_frozen_freed;/* Count of freed frozen buffers. */
+	uint32_t	hash_io_wait;	/* Count of I/O waits. */
+	uint32_t	hash_frozen;	/* Count of frozen buffers. */
+	uint32_t	hash_thawed;	/* Count of thawed buffers. */
+	uint32_t	hash_frozen_freed;/* Count of freed frozen buffers. */
 #endif
 
 	DB_LSN		old_reader;	/* Oldest snapshot reader (cached). */
 
-	u_int32_t	flags;
+	uint32_t	flags;
 };
 
 /*
@@ -403,9 +403,9 @@ struct __db_mpool_hash {
  * being populated for output through the API.
  */
 struct __db_mpool_fstat_int { /* SHARED */
-	u_int32_t st_pagesize;		/* Page size. */
+	uint32_t st_pagesize;		/* Page size. */
 #ifndef __TEST_DB_NO_STATISTICS
-	u_int32_t st_map;		/* Pages from mapped files. */
+	uint32_t st_map;		/* Pages from mapped files. */
 	uintmax_t st_cache_hit;	/* Pages found in the cache. */
 	uintmax_t st_cache_miss;	/* Pages not found in the cache. */
 	uintmax_t st_page_create;	/* Pages created in the cache. */
@@ -483,7 +483,7 @@ struct __mpoolfile { /* SHARED */
 
 #ifndef HAVE_ATOMICFILEREAD
 	/* Information to synchronize backups. */
-	u_int32_t   backup_in_progress;	/* Backup running. */
+	uint32_t   backup_in_progress;	/* Backup running. */
 	pid_t       pid;		/* Process doing backup. */
 	db_threadid_t tid;		/* Thread doing backup. */
 	db_atomic_t writers;		/* Number of current writers. */
@@ -492,13 +492,13 @@ struct __mpoolfile { /* SHARED */
 #endif
 	
 	/* Protected by MPOOLFILE mutex. */
-	u_int32_t revision;		/* Bumped on any movement subdbs. */
-	u_int32_t mpf_cnt;		/* Ref count: DB_MPOOLFILEs. */
-	u_int32_t neutral_cnt;		/* Ref count: refs that don't care about
+	uint32_t revision;		/* Bumped on any movement subdbs. */
+	uint32_t mpf_cnt;		/* Ref count: DB_MPOOLFILEs. */
+	uint32_t neutral_cnt;		/* Ref count: refs that don't care about
 					 * MVCC or DURABLE.  That is, read-only
 					 * or write behind references.
 					 */
-	u_int32_t block_cnt;		/* Ref count: blocks in cache. */
+	uint32_t block_cnt;		/* Ref count: blocks in cache. */
 	db_pgno_t last_pgno;		/* Last page in the file. */
 	db_pgno_t last_flushed_pgno;	/* Last page flushed to disk. */
 	db_pgno_t orig_last_pgno;	/* Original last page in the file. */
@@ -517,8 +517,8 @@ struct __mpoolfile { /* SHARED */
 	 * Other threads may look here when freeing a page.
 	 * Protected by a lock on the metapage.
 	 */
-	u_int32_t free_ref;		/* Refcount to freelist. */
-	u_int32_t free_cnt;		/* Count of free pages. */
+	uint32_t free_ref;		/* Refcount to freelist. */
+	uint32_t free_cnt;		/* Count of free pages. */
 	db_size_t free_size;		/* Allocated size of free list. */
 	roff_t	  free_list;		/* Offset to free list. */
 
@@ -529,7 +529,7 @@ struct __mpoolfile { /* SHARED */
 	 */
 	int32_t	  deadfile;		/* Dirty pages can be discarded. */
 
-	u_int32_t bucket;		/* hash bucket for this file. */
+	uint32_t bucket;		/* hash bucket for this file. */
 
 	/*
 	 * None of the following fields are thread protected.
@@ -582,11 +582,11 @@ struct __mpoolfile { /* SHARED */
 	 * modified.
 	 */
 	int32_t	  lsn_off;		/* Page's LSN offset. */
-	u_int32_t clear_len;		/* Bytes to clear on page create. */
+	uint32_t clear_len;		/* Bytes to clear on page create. */
 
 	roff_t	  fileid_off;		/* File ID string location. */
 
-	u_int32_t pagesize;		/* Underlying pagesize. */
+	uint32_t pagesize;		/* Underlying pagesize. */
 	roff_t	  pgcookie_len;		/* Pgin/pgout cookie length. */
 	roff_t	  pgcookie_off;		/* Pgin/pgout cookie location. */
 
@@ -604,11 +604,11 @@ struct __mpoolfile { /* SHARED */
 #define	MP_FAKE_UOC		0x100	/* Unlink_on_close field: fake flag. */
 #define	MP_NOT_DURABLE		0x200	/* File is not durable. */
 #define	MP_TEMP			0x400	/* Backing file is a temporary. */
-	u_int32_t  flags;
+	uint32_t  flags;
 
 	db_pgno_t  fe_watermark;	/* File extension watermark. */
-	u_int32_t  fe_txnid;		/* Transaction that set watermark. */
-	u_int32_t  fe_nlws;		/* Number of log writes suppressed. */
+	uint32_t  fe_txnid;		/* Transaction that set watermark. */
+	uint32_t  fe_nlws;		/* Number of log writes suppressed. */
 };
 
 /*
@@ -679,12 +679,12 @@ struct __bh { /* SHARED */
 	 */
 	u_int8_t	gen;
 
-	u_int32_t	priority;	/* Priority. */
+	uint32_t	priority;	/* Priority. */
 	SH_TAILQ_ENTRY	hq;		/* MPOOL hash bucket queue. */
 
 	db_pgno_t	pgno;		/* Underlying MPOOLFILE page number. */
 	roff_t		mf_offset;	/* Associated MPOOLFILE offset. */
-	u_int32_t	bucket;		/* Hash bucket containing header. */
+	uint32_t	bucket;		/* Hash bucket containing header. */
 	int		region;		/* Region containing header. */
 
 	roff_t		td_off;		/* MVCC: creating TXN_DETAIL offset. */

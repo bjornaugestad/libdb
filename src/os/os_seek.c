@@ -15,14 +15,14 @@
  *	Seek to a page/byte offset in the file.
  *
  * PUBLIC: int __os_seek __P((ENV *,
- * PUBLIC:      DB_FH *, db_pgno_t, u_int32_t, off_t));
+ * PUBLIC:      DB_FH *, db_pgno_t, uint32_t, off_t));
  */
 int
 __os_seek(env, fhp, pgno, pgsize, relative)
 	ENV *env;
 	DB_FH *fhp;
 	db_pgno_t pgno;
-	u_int32_t pgsize;
+	uint32_t pgsize;
 	off_t relative;
 {
 	DB_ENV *dbenv;

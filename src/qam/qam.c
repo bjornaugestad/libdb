@@ -15,12 +15,12 @@
 #include "dbinc/mp.h"
 #include "dbinc/qam.h"
 
-static int __qam_bulk (DBC *, DBT *, u_int32_t);
+static int __qam_bulk (DBC *, DBT *, uint32_t);
 static int __qamc_close (DBC *, db_pgno_t, int *);
-static int __qamc_del (DBC *, u_int32_t);
+static int __qamc_del (DBC *, uint32_t);
 static int __qamc_destroy (DBC *);
-static int __qamc_get (DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *);
-static int __qamc_put (DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *);
+static int __qamc_get (DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
+static int __qamc_put (DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
 static int __qam_consume (DBC *, QMETA *, db_recno_t);
 static int __qam_getno (DB *, const DBT *, db_recno_t *);
 
@@ -32,13 +32,13 @@ static int __qam_getno (DB *, const DBT *, db_recno_t *);
  *	Position a queued access method cursor at a record.  This returns
  *	the page locked.  *exactp will be set if the record is valid.
  * PUBLIC: int __qam_position
- * PUBLIC:      (DBC *, db_recno_t *, u_int32_t, int *);
+ * PUBLIC:      (DBC *, db_recno_t *, uint32_t, int *);
  */
 int
 __qam_position(dbc, recnop, get_mode, exactp)
 	DBC *dbc;		/* open cursor */
 	db_recno_t *recnop;	/* pointer to recno to find */
-	u_int32_t get_mode;	/* flags to __memp_fget */
+	uint32_t get_mode;	/* flags to __memp_fget */
 	int *exactp;		/* indicate if it was found */
 {
 	DB *dbp;
@@ -93,13 +93,13 @@ __qam_position(dbc, recnop, get_mode, exactp)
  *   pagep must be write locked
  *
  * PUBLIC: int __qam_pitem
- * PUBLIC:    (DBC *,  QPAGE *, u_int32_t, db_recno_t, DBT *);
+ * PUBLIC:    (DBC *,  QPAGE *, uint32_t, db_recno_t, DBT *);
  */
 int
 __qam_pitem(dbc, pagep, indx, recno, data)
 	DBC *dbc;
 	QPAGE *pagep;
-	u_int32_t indx;
+	uint32_t indx;
 	db_recno_t recno;
 	DBT *data;
 {
@@ -211,7 +211,7 @@ static int
 __qamc_put(dbc, key, data, flags, pgnop)
 	DBC *dbc;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 	db_pgno_t *pgnop;
 {
 	DB *dbp;
@@ -221,7 +221,7 @@ __qamc_put(dbc, key, data, flags, pgnop)
 	QUEUE_CURSOR *cp;
 	db_pgno_t metapg;
 	db_recno_t new_cur, new_first;
-	u_int32_t opcode;
+	uint32_t opcode;
 	int exact, ret, t_ret, writelock;
 
 	dbp = dbc->dbp;
@@ -501,7 +501,7 @@ err:	/* Release the meta page. */
 static int
 __qamc_del(dbc, flags)
 	DBC *dbc;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DBT data;
@@ -620,7 +620,7 @@ static int
 __qamc_get(dbc, key, data, flags, pgnop)
 	DBC *dbc;
 	DBT *key, *data;
-	u_int32_t flags;
+	uint32_t flags;
 	db_pgno_t *pgnop;
 {
 	DB *dbp;
@@ -639,7 +639,7 @@ __qamc_get(dbc, key, data, flags, pgnop)
 	db_recno_t first;
 	int exact, inorder, is_first, ret, t_ret, wait, with_delete;
 	int retrying;
-	u_int32_t skip, meta_mode;
+	uint32_t skip, meta_mode;
 
 	dbp = dbc->dbp;
 	env = dbp->env;
@@ -1215,7 +1215,7 @@ __qam_consume(dbc, meta, first)
 	db_indx_t save_indx;
 	db_pgno_t save_page;
 	db_recno_t current, save_first, save_recno;
-	u_int32_t rec_extent;
+	uint32_t rec_extent;
 	int exact, ret, t_ret, wrapped;
 
 	dbp = dbc->dbp;
@@ -1379,7 +1379,7 @@ static int
 __qam_bulk(dbc, data, flags)
 	DBC *dbc;
 	DBT *data;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_LOCK rlock;
@@ -1391,8 +1391,8 @@ __qam_bulk(dbc, data, flags)
 	db_indx_t indx;
 	db_lockmode_t lkmode;
 	db_pgno_t metapno;
-	u_int32_t  *endp, *offp;
-	u_int32_t pagesize, re_len, recs;
+	uint32_t  *endp, *offp;
+	uint32_t pagesize, re_len, recs;
 	u_int8_t *dbuf, *dp, *np;
 	int exact, ret, t_ret, valid;
 	int is_key, need_pg, size, space;
@@ -1419,7 +1419,7 @@ __qam_bulk(dbc, data, flags)
 	space -= (int)sizeof(*offp);
 
 	/* Build the offset/size table from the end up. */
-	endp = (u_int32_t *)((u_int8_t *)dbuf + data->ulen);
+	endp = (uint32_t *)((u_int8_t *)dbuf + data->ulen);
 	endp--;
 	offp = endp;
 	/* Save the lock on the current position of the cursor. */
@@ -1484,10 +1484,10 @@ next_pg:
 					if (space < size) {
 get_space:
 						if (offp == endp) {
-							data->size = (u_int32_t)
-							    DB_ALIGN((u_int32_t)
+							data->size = (uint32_t)
+							    DB_ALIGN((uint32_t)
 							    size + pagesize,
-							    sizeof(u_int32_t));
+							    sizeof(uint32_t));
 							ret = DB_BUFFER_SMALL;
 							break;
 						}
@@ -1506,7 +1506,7 @@ get_space:
 				}
 				if (is_key)
 					*offp-- = cp->recno;
-				*offp-- = (u_int32_t)((((u_int8_t *)qp -
+				*offp-- = (uint32_t)((((u_int8_t *)qp -
 				    (u_int8_t *)pg) - QPAGE_SZ(dbp)) +
 				    (dp - dbuf) + SSZA(QAMDATA, data));
 				*offp-- = re_len;
@@ -1543,7 +1543,7 @@ get_space:
 	if (is_key == 1)
 		*offp = RECNO_OOB;
 	else
-		*offp = (u_int32_t)-1;
+		*offp = (uint32_t)-1;
 
 done:	/* Release the meta page. */
 	if ((t_ret = __memp_fput(mpf,
@@ -1695,18 +1695,18 @@ __qam_getno(dbp, key, rep)
  * __qam_truncate --
  *	Truncate a queue database
  *
- * PUBLIC: int __qam_truncate (DBC *, u_int32_t *);
+ * PUBLIC: int __qam_truncate (DBC *, uint32_t *);
  */
 int
 __qam_truncate(dbc, countp)
 	DBC *dbc;
-	u_int32_t *countp;
+	uint32_t *countp;
 {
 	DB *dbp;
 	DB_MPOOLFILE *mpf;
 	QMETA *meta;
 	db_pgno_t metapno;
-	u_int32_t count;
+	uint32_t count;
 	int ret, t_ret;
 
 	dbp = dbc->dbp;
@@ -1755,13 +1755,13 @@ err:	if ((t_ret = __memp_fput(mpf,
  * __qam_delete --
  *	Queue fast delete function.
  *
- * PUBLIC: int __qam_delete (DBC *,  DBT *, u_int32_t);
+ * PUBLIC: int __qam_delete (DBC *,  DBT *, uint32_t);
  */
 int
 __qam_delete(dbc, key, flags)
 	DBC *dbc;
 	DBT *key;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	QUEUE_CURSOR *cp;
 	int ret;

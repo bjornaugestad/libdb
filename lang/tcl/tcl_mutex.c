@@ -39,7 +39,7 @@ tcl_Mutex(interp, objc, objv, dbenv)
 		SELFBLOCK
 	};
 	int arg, i, result, ret;
-	u_int32_t flags;
+	uint32_t flags;
 	db_mutex_t indx;
 	Tcl_Obj *res;
 
@@ -125,7 +125,7 @@ tcl_MutGet(interp, dbenv, op)
 	int op;				/* Which item to get */
 {
 	Tcl_Obj *res;
-	u_int32_t val;
+	uint32_t val;
 	int result, ret;
 
 	res = NULL;
@@ -203,7 +203,7 @@ tcl_MutSet(interp, obj, dbenv, op)
 	int op;				/* Which item to set */
 {
 	int result, ret;
-	u_int32_t val;
+	uint32_t val;
 
 	if ((result = _GetUInt32(interp, obj, &val)) != TCL_OK)
 		return (result);
@@ -245,7 +245,7 @@ tcl_MutStat(interp, objc, objv, dbenv)
 {
 	DB_MUTEX_STAT *sp;
 	Tcl_Obj *res;
-	u_int32_t flag;
+	uint32_t flag;
 	int result, ret;
 	char *arg;
 
@@ -321,7 +321,7 @@ tcl_MutStatPrint(interp, objc, objv, dbenv)
 		MUTSTATPRTALL,
 		MUTSTATPRTCLEAR
 	};
-	u_int32_t flag;
+	uint32_t flag;
 	int i, optindex, result, ret;
 
 	result = TCL_OK;

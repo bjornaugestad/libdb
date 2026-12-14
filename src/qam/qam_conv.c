@@ -38,7 +38,7 @@ __qam_mswap(env, pg)
 	SWAP32(p);		/* re_pad */
 	SWAP32(p);		/* rec_page */
 	SWAP32(p);		/* page_ext */
-	p += 91 * sizeof(u_int32_t); /* unused */
+	p += 91 * sizeof(uint32_t); /* unused */
 	SWAP32(p);		/* crypto_magic */
 
 	return (0);

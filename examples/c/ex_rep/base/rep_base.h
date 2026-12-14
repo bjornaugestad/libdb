@@ -107,10 +107,10 @@ int   get_next_message (socket_t, DBT *, DBT *);
 socket_t   listen_socket_init (const char *, int);
 socket_t   listen_socket_accept
 	(machtab_t *, const char *, socket_t, int *);
-int   machtab_getinfo (machtab_t *, int, u_int32_t *, int *);
+int   machtab_getinfo (machtab_t *, int, uint32_t *, int *);
 int   machtab_init (machtab_t **, int);
-void  machtab_parm (machtab_t *, int *, u_int32_t *);
+void  machtab_parm (machtab_t *, int *, uint32_t *);
 int   machtab_rem (machtab_t *, int, int);
-int   quote_send (DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, u_int32_t);
+int   quote_send (DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint32_t);
 
 #endif /* !_EX_REPQUOTE_H_ */

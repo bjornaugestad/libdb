@@ -20,14 +20,14 @@
  * is permitted to wait.
  *
  * PUBLIC: int __lock_set_timeout __P((ENV *,
- * PUBLIC:      DB_LOCKER *, db_timeout_t, u_int32_t));
+ * PUBLIC:      DB_LOCKER *, db_timeout_t, uint32_t));
  */
 int
 __lock_set_timeout(env, locker, timeout, op)
 	ENV *env;
 	DB_LOCKER *locker;
 	db_timeout_t timeout;
-	u_int32_t op;
+	uint32_t op;
 {
 	int ret;
 
@@ -48,14 +48,14 @@ __lock_set_timeout(env, locker, timeout, op)
  * for this transaction is permitted to wait.
  *
  * PUBLIC: int __lock_set_timeout_internal
- * PUBLIC:     (ENV *, DB_LOCKER *, db_timeout_t, u_int32_t);
+ * PUBLIC:     (ENV *, DB_LOCKER *, db_timeout_t, uint32_t);
  */
 int
 __lock_set_timeout_internal(env, sh_locker, timeout, op)
 	ENV *env;
 	DB_LOCKER *sh_locker;
 	db_timeout_t timeout;
-	u_int32_t op;
+	uint32_t op;
 {
 	DB_LOCKREGION *region;
 	region = env->lk_handle->reginfo.primary;

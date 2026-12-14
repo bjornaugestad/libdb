@@ -168,16 +168,16 @@ typedef struct __db_reg_env { /* SHARED */
 	 * The magic and panic fields are NOT protected by any mutex, and for
 	 * this reason cannot be anything more complicated than zero/non-zero.
 	 */
-	u_int32_t magic;		/* Valid region magic number. */
-	u_int32_t panic;		/* Environment is dead. */
+	uint32_t magic;		/* Valid region magic number. */
+	uint32_t panic;		/* Environment is dead. */
 
-	u_int32_t majver;		/* Major DB version number. */
-	u_int32_t minver;		/* Minor DB version number. */
-	u_int32_t patchver;		/* Patch DB version number. */
+	uint32_t majver;		/* Major DB version number. */
+	uint32_t minver;		/* Minor DB version number. */
+	uint32_t patchver;		/* Patch DB version number. */
 
-	u_int32_t envid;		/* Unique environment ID. */
+	uint32_t envid;		/* Unique environment ID. */
 
-	u_int32_t signature;		/* Structure signatures. */
+	uint32_t signature;		/* Structure signatures. */
 
 	time_t	  timestamp;		/* Creation time. */
 
@@ -185,7 +185,7 @@ typedef struct __db_reg_env { /* SHARED */
 	 * Flags saved in the init_flags field of the environment, representing
 	 * flags to DB_ENV->set_flags and DB_ENV->open that need to be set.
 	 */
-	u_int32_t init_flags;
+	uint32_t init_flags;
 #define	DB_INITENV_CDB		0x0001	/* DB_INIT_CDB */
 #define	DB_INITENV_CDB_ALLDB	0x0002	/* DB_INIT_CDB_ALLDB */
 #define	DB_INITENV_LOCK		0x0004	/* DB_INIT_LOCK */
@@ -208,9 +208,9 @@ typedef struct __db_reg_env { /* SHARED */
 	 * is used in recovery as that is already single threaded.
 	 */
 	db_mutex_t mtx_regenv;		/* Refcnt, region allocation mutex. */
-	u_int32_t  refcnt;		/* References to the environment. */
+	uint32_t  refcnt;		/* References to the environment. */
 
-	u_int32_t region_cnt;		/* Number of REGIONs. */
+	uint32_t region_cnt;		/* Number of REGIONs. */
 	roff_t	  region_off;		/* Offset of region array */
 	roff_t    lt_primary;		/* Lock primary. */
 	roff_t    lg_primary;		/* Log primary. */
@@ -222,11 +222,11 @@ typedef struct __db_reg_env { /* SHARED */
 
 	roff_t	  rep_off;		/* Offset of the replication area. */
 #define	DB_REGENV_REPLOCKED	0x0001	/* Env locked for rep backup. */
-	u_int32_t flags;		/* Shared environment flags. */
+	uint32_t flags;		/* Shared environment flags. */
 #define	DB_REGENV_TIMEOUT	30	/* Backup timeout. */
 	time_t	  op_timestamp;		/* Timestamp for operations. */
 	time_t	  rep_timestamp;	/* Timestamp for rep db handles. */
-	u_int32_t reg_panic;		/* DB_REGISTER triggered panic */
+	uint32_t reg_panic;		/* DB_REGISTER triggered panic */
 	uintmax_t unused;		/* The ALLOC_LAYOUT structure follows
 					 * the REGENV structure in memory and
 					 * contains uintmax_t fields.  Force
@@ -240,7 +240,7 @@ typedef struct __db_region { /* SHARED */
 	roff_t  max;			/* Region max in bytes. */
 	long	segid;			/* UNIX shmget(2), Win16 segment ID. */
 
-	u_int32_t	id;		/* Region id. */
+	uint32_t	id;		/* Region id. */
 	reg_type_t	type;		/* Region type. */
 
 	roff_t	primary;		/* Primary data structure offset. */
@@ -262,7 +262,7 @@ struct __db_region_mem_t {
 struct __db_reginfo_t {		/* __env_region_attach IN parameters. */
 	ENV	   *env;		/* Enclosing environment. */
 	reg_type_t  type;		/* Region type. */
-	u_int32_t   id;			/* Region id. */
+	uint32_t   id;			/* Region id. */
 
 				/* env_region_attach OUT parameters. */
 	REGION	   *rp;			/* Shared region. */
@@ -290,7 +290,7 @@ struct __db_reginfo_t {		/* __env_region_attach IN parameters. */
 #define	REGION_JOIN_OK		0x04	/* Caller is looking for a match. */
 #define	REGION_SHARED		0x08	/* Region is shared. */
 #define	REGION_TRACKED		0x10	/* Region private memory is tracked. */
-	u_int32_t   flags;
+	uint32_t   flags;
 };
 
 /*

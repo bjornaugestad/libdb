@@ -121,7 +121,7 @@ noop_send(dbenv, control, rec, lsnp, eid, flags)
 	const DBT *control, *rec;
 	const DB_LSN *lsnp;
 	int eid;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(dbenv, NULL);
 	COMPQUIET(control, NULL);
@@ -137,7 +137,7 @@ noop_dispatch(dbenv, chan, request, nsegs, flags)
 	DB_ENV *dbenv;
 	DB_CHANNEL *chan;
 	DBT *request;
-	u_int32_t nsegs, flags;
+	uint32_t nsegs, flags;
 {
 	COMPQUIET(dbenv, NULL);
 	COMPQUIET(chan, NULL);
@@ -174,12 +174,12 @@ rep_config_roundtrip(dbenv, opened)
 	DB_ENV *dbenv;
 	int opened;
 {
-	static const u_int32_t base_flags[] = {
+	static const uint32_t base_flags[] = {
 		DB_REP_CONF_AUTOINIT, DB_REP_CONF_AUTOROLLBACK,
 		DB_REP_CONF_BULK, DB_REP_CONF_DELAYCLIENT,
 		DB_REP_CONF_NOWAIT
 	};
-	u_int32_t f;
+	uint32_t f;
 	size_t i;
 	int on;
 
@@ -229,7 +229,7 @@ static void
 rep_scalar_knobs(dbenv)
 	DB_ENV *dbenv;
 {
-	u_int32_t g, b, n, p, mn, mx, fast, slow, to;
+	uint32_t g, b, n, p, mn, mx, fast, slow, to;
 	int i;
 	static const int timeouts[] = {
 		DB_REP_CHECKPOINT_DELAY, DB_REP_ELECTION_TIMEOUT,
@@ -345,7 +345,7 @@ repmgr_knobs(dbenv)
 	DB_SITE *site, *site2;
 	const char *host;
 	u_int port;
-	u_int32_t cfg;
+	uint32_t cfg;
 	int policy, eid, on;
 	static const int policies[] = {
 		DB_REPMGR_ACKS_ALL, DB_REPMGR_ACKS_ALL_AVAILABLE,
@@ -639,7 +639,7 @@ unconfigured_env_rejects()
 {
 	DB_ENV *dbenv;
 	DB_SITE *site;
-	u_int32_t a, b;
+	uint32_t a, b;
 	int i, ret;
 
 	if ((ret = db_env_create(&dbenv, 0)) != 0) {
@@ -696,7 +696,7 @@ static void
 pre_open_knobs()
 {
 	DB_ENV *dbenv;
-	u_int32_t a, b;
+	uint32_t a, b;
 	int ret, on;
 
 	if ((ret = db_env_create(&dbenv, 0)) != 0) {

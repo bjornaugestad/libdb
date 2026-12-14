@@ -45,7 +45,7 @@ struct __db_aio_op {
 	int		 op;		/* DB_IO_READ / DB_IO_WRITE. */
 	DB_FH		*fhp;		/* Target file. */
 	db_pgno_t	 pgno;		/* Page number. */
-	u_int32_t	 pagesize;	/* Bytes. */
+	uint32_t	 pagesize;	/* Bytes. */
 	void		*buf;		/* Data buffer (page-aligned). */
 	void		*cookie;	/* Caller context (BH *). */
 	db_aio_done_fn	 done;		/* Completion callback. */
@@ -142,19 +142,19 @@ typedef struct __db_aio_backend {
 struct __db_aio_context {
 	const DB_AIO_BACKEND *backend;	/* NULL = synchronous fallback. */
 	void		*priv;		/* Backend-private state. */
-	u_int32_t	 depth;		/* Requested queue depth. */
-	u_int32_t	 inflight;	/* Ops submitted, not yet reaped. */
+	uint32_t	 depth;		/* Requested queue depth. */
+	uint32_t	 inflight;	/* Ops submitted, not yet reaped. */
 	db_mutex_t	 mtx_aio;	/* Exclusive-use latch; see above. */
 };
 
 /*
- * PUBLIC: int __os_aio_create (ENV *, u_int32_t, DB_AIO_CONTEXT **);
+ * PUBLIC: int __os_aio_create (ENV *, uint32_t, DB_AIO_CONTEXT **);
  * PUBLIC: int __os_aio_submit (ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *);
  * PUBLIC: int __os_aio_reap (ENV *, DB_AIO_CONTEXT *, int, int);
  * PUBLIC: int __os_aio_destroy (ENV *, DB_AIO_CONTEXT *);
  * PUBLIC: int __os_aio_available (ENV *);
  */
-int __os_aio_create (ENV *, u_int32_t, DB_AIO_CONTEXT **);
+int __os_aio_create (ENV *, uint32_t, DB_AIO_CONTEXT **);
 int __os_aio_submit (ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *);
 int __os_aio_reap (ENV *, DB_AIO_CONTEXT *, int /*max*/, int /*wait*/);
 int __os_aio_destroy (ENV *, DB_AIO_CONTEXT *);

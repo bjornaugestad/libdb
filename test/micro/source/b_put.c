@@ -23,7 +23,7 @@ b_put(int argc, char *argv[])
 	DB_HEAP_RID rid;
 #endif
 	db_recno_t recno;
-	u_int32_t cachesize, dsize;
+	uint32_t cachesize, dsize;
 	int ch, i, count, secondaries;
 	char *ts, buf[64];
 
@@ -37,13 +37,13 @@ b_put(int argc, char *argv[])
 	while ((ch = getopt(argc, argv, "C:c:d:s:t:")) != EOF)
 		switch (ch) {
 		case 'C':
-			cachesize = (u_int32_t)atoi(optarg);
+			cachesize = (uint32_t)atoi(optarg);
 			break;
 		case 'c':
 			count = atoi(optarg);
 			break;
 		case 'd':
-			dsize = (u_int32_t)atoi(optarg);
+			dsize = (uint32_t)atoi(optarg);
 			break;
 		case 's':
 			secondaries = atoi(optarg);

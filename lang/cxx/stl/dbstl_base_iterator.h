@@ -68,7 +68,7 @@ protected:
 	// do bulk retrieval and use this member as the bulk buffer size,
 	// otherwise, do not use bulk retrieval. While doing bulk retrieval,
 	// no longer read from database even if directdb_get is true.
-	u_int32_t bulk_retrieval_;
+	uint32_t bulk_retrieval_;
 
 	// Whether to use DB_RMW flag in Dbc::get. Users can set this flag in
 	// db_container::begin(). The flag may be ignored when there is no
@@ -154,11 +154,11 @@ public:
 	\param sz The new buffer size in bytes.
 	\return true if succeeded, false otherwise.
 	*/
-	bool set_bulk_buffer(u_int32_t sz);
+	bool set_bulk_buffer(uint32_t sz);
 	
 	/// Return current bulk buffer size. Returns 0 if bulk retrieval is
 	/// not enabled.
-	u_int32_t get_bulk_bufsize();
+	uint32_t get_bulk_bufsize();
 #endif // NEVER_DEFINE_THIS_MACRO_IT_IS_FOR_DOXYGEN_ONLY
 
 	////////////////////////////////////////////////////////////////////
@@ -181,7 +181,7 @@ public:
 
 	/// Constructor.
 	db_base_iterator(db_container *powner, bool directdbget,
-	    bool b_read_only, u_int32_t bulk, bool rmw)
+	    bool b_read_only, uint32_t bulk, bool rmw)
 	{
 		owner_ = powner;
 		directdb_get_ = directdbget;
@@ -244,7 +244,7 @@ public:
 	///
 	/// Return bulk buffer size. If the size is 0, bulk retrieval is not
 	/// enabled.
-	u_int32_t get_bulk_retrieval() const { return bulk_retrieval_; }
+	uint32_t get_bulk_retrieval() const { return bulk_retrieval_; }
 
 	/// \brief Get DB_RMW setting.
 	///

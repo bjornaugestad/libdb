@@ -43,18 +43,18 @@
 #include <stdlib.h>
 #include <stdint.h>
 
-typedef uint32_t u_int32_t;
-typedef struct __db_lsn { u_int32_t file; u_int32_t offset; } DB_LSN;
+typedef uint32_t uint32_t;
+typedef struct __db_lsn { uint32_t file; uint32_t offset; } DB_LSN;
 typedef struct __env ENV;
 
 typedef struct __rep {
-	u_int32_t	sites;
+	uint32_t	sites;
 	int		winner;
-	u_int32_t	w_priority;
-	u_int32_t	w_gen;
-	u_int32_t	w_datagen;
+	uint32_t	w_priority;
+	uint32_t	w_gen;
+	uint32_t	w_datagen;
 	DB_LSN		w_lsn;
-	u_int32_t	w_tiebreaker;
+	uint32_t	w_tiebreaker;
 } REP;
 
 #define	DB_EID_INVALID		(-1)
@@ -79,7 +79,7 @@ typedef struct __rep {
 static void
 __rep_cmp_vote(env, rep, eid, lsnp, priority, gen, data_gen, tiebreaker, flags)
 	ENV *env; REP *rep; int eid; DB_LSN *lsnp;
-	u_int32_t priority; u_int32_t data_gen, flags, gen, tiebreaker;
+	uint32_t priority; uint32_t data_gen, flags, gen, tiebreaker;
 {
 	int cmp, like_pri;
 
@@ -127,8 +127,8 @@ __rep_cmp_vote(env, rep, eid, lsnp, priority, gen, data_gen, tiebreaker, flags)
 	REP *rep;
 	int eid;
 	DB_LSN *lsnp;
-	u_int32_t priority;
-	u_int32_t data_gen, flags, gen, tiebreaker;
+	uint32_t priority;
+	uint32_t data_gen, flags, gen, tiebreaker;
 {
 	int better, cmp, electable;
 
@@ -249,11 +249,11 @@ __rep_cmp_vote(env, rep, eid, lsnp, priority, gen, data_gen, tiebreaker, flags)
 struct vote {
 	int		eid;
 	DB_LSN		lsn;
-	u_int32_t	priority;
-	u_int32_t	gen;
-	u_int32_t	data_gen;
-	u_int32_t	tiebreaker;
-	u_int32_t	flags;
+	uint32_t	priority;
+	uint32_t	gen;
+	uint32_t	data_gen;
+	uint32_t	tiebreaker;
+	uint32_t	flags;
 };
 
 /* Tally votes in a given order (as __rep_tally + __rep_cmp_vote do). */

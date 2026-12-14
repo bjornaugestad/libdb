@@ -75,7 +75,7 @@ main(int argc, char *argv[])
 	ENV *env;
 	FILE *fp;
 	uintmax_t w, nw, sw, snw, s0w, s0nw;
-	u_int32_t i;
+	uint32_t i;
 	int bad, r, ret;
 	const char *f;
 	static const char *files[] = { HOME "/c.out", HOME "/t.out",

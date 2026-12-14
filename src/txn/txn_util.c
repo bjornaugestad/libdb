@@ -428,7 +428,7 @@ __txn_fname_recorded(env, txn, fname)
 	DB_TXNMGR *mgr;
 	TXN_DETAIL *td;
 	roff_t fname_off, *np, *ldbs;
-	u_int32_t i;
+	uint32_t i;
 
 	if ((td = txn->td) == NULL)
 		return (0);
@@ -456,7 +456,7 @@ __txn_record_fname(env, txn, fname)
 	TXN_DETAIL *td;
 	roff_t fname_off;
 	roff_t *np, *ldbs;
-	u_int32_t i;
+	uint32_t i;
 	int ret;
 
 	if ((td = txn->td) == NULL)
@@ -513,7 +513,7 @@ __txn_dref_fname(env, txn)
 	FNAME *fname;
 	roff_t *np;
 	TXN_DETAIL *ptd, *td;
-	u_int32_t i;
+	uint32_t i;
 	int ret;
 
 	td = txn->td;

@@ -68,7 +68,7 @@ is_alive(dbenv, pid, tid, flags)
 	DB_ENV *dbenv;
 	pid_t pid;
 	db_threadid_t tid;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(dbenv, NULL);
 	COMPQUIET(tid, 0);
@@ -84,7 +84,7 @@ myinfo(ENV *env)
 	DB_HASHTAB *htab;
 	DB_THREAD_INFO *ip;
 	pid_t pid;
-	u_int32_t i;
+	uint32_t i;
 
 	pid = getpid();
 	if ((htab = env->thr_hashtab) == NULL)

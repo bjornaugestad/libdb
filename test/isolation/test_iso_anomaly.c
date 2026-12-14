@@ -161,7 +161,7 @@ static int	 verbose;
  * Set from ISO_LEVEL=snapshot|serializable (default: serializable, matching
  * the historical tier expectation).
  */
-static u_int32_t iso_level = DB_TXN_SERIALIZABLE;
+static uint32_t iso_level = DB_TXN_SERIALIZABLE;
 
 static void iso_die(const char *, int) __attribute__((noreturn));
 
@@ -228,8 +228,8 @@ iso_home_init(const char *scenario)
  *	push two records onto different pages.
  */
 static void
-iso_env_open(u_int32_t create, int n, const char *const *names,
-    u_int32_t pagesize)
+iso_env_open(uint32_t create, int n, const char *const *names,
+    uint32_t pagesize)
 {
 	int i, rc;
 
@@ -301,7 +301,7 @@ iso_env_close(void)
  * bytes let a scenario make records big enough to force page splits.
  */
 #define	ISO_PAD_MAX	512
-static u_int32_t iso_pad;
+static uint32_t iso_pad;
 
 static int
 iso_get(DB *db, DB_TXN *txn, const char *key, int *out)
@@ -313,7 +313,7 @@ iso_get(DB *db, DB_TXN *txn, const char *key, int *out)
 	memset(&k, 0, sizeof(k));
 	memset(&d, 0, sizeof(d));
 	k.data = (void *)key;
-	k.size = (u_int32_t)strlen(key);
+	k.size = (uint32_t)strlen(key);
 	d.data = buf;
 	d.ulen = sizeof(buf);
 	d.flags = DB_DBT_USERMEM;
@@ -336,9 +336,9 @@ iso_put(DB *db, DB_TXN *txn, const char *key, int val)
 	memset(buf, 0x5a, sizeof(buf));
 	memcpy(buf, &val, sizeof(val));
 	k.data = (void *)key;
-	k.size = (u_int32_t)strlen(key);
+	k.size = (uint32_t)strlen(key);
 	d.data = buf;
-	d.size = (u_int32_t)(sizeof(int) + iso_pad);
+	d.size = (uint32_t)(sizeof(int) + iso_pad);
 	return (db->put(db, txn, &k, &d, 0));
 }
 
@@ -555,7 +555,7 @@ sk_t2_thread(void *arg)
 
 static int
 sk_run_common(iso_scenario *sc, iso_state *initial, iso_txn *t,
-    int one_btree, u_int32_t pagesize, u_int32_t pad)
+    int one_btree, uint32_t pagesize, uint32_t pad)
 {
 	static const char *two_dbs[] = { "alice.db", "bob.db" };
 	static const char *one_db[] = { "roster.db" };
@@ -651,7 +651,7 @@ sk_run_common(iso_scenario *sc, iso_state *initial, iso_txn *t,
 
 static int
 sk_read_back(iso_scenario *sc, iso_state *actual, int one_btree,
-    u_int32_t pagesize)
+    uint32_t pagesize)
 {
 	static const char *two_dbs[] = { "alice.db", "bob.db" };
 	static const char *one_db[] = { "roster.db" };
@@ -681,7 +681,7 @@ sk_read_back(iso_scenario *sc, iso_state *actual, int one_btree,
 
 static int
 sk_run(iso_scenario *sc, iso_state *st, iso_txn *t, enum sk_mode mode,
-    int one_btree, u_int32_t pagesize, u_int32_t pad)
+    int one_btree, uint32_t pagesize, uint32_t pad)
 {
 	iso_state initial;
 	int rc;
@@ -989,7 +989,7 @@ phantom_pages(iso_scenario *sc, iso_state *st, iso_txn *t)
 		}
 		memset(&pk, 0, sizeof(pk));
 		pk.data = (void *)"a_mark_probe";
-		pk.size = (u_int32_t)strlen("a_mark_probe");
+		pk.size = (uint32_t)strlen("a_mark_probe");
 		if ((rc = dbs[0]->del(dbs[0], NULL, &pk, 0)) != 0)
 			iso_die("predicate self-check del", rc);
 		if ((rc = ph_count_markers(dbs[0], NULL, &probe)) != 0)

@@ -18,12 +18,12 @@
  * __heap_truncate --
  *	Truncate a database.
  *
- * PUBLIC: int __heap_truncate (DBC *, u_int32_t *);
+ * PUBLIC: int __heap_truncate (DBC *, uint32_t *);
  */
 int
 __heap_truncate(dbc, countp)
 	DBC *dbc;
-	u_int32_t *countp;
+	uint32_t *countp;
 {
 	DB *dbp;
 	DB_LOCK lock, meta_lock;
@@ -34,7 +34,7 @@ __heap_truncate(dbc, countp)
 	HEAPPG *pg;
 	db_pgno_t pgno;
 	int i, ret, t_ret;
-	u_int32_t count, next_region, region_size;
+	uint32_t count, next_region, region_size;
 
 	LOCK_INIT(lock);
 	dbp = dbc->dbp;

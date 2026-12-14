@@ -72,7 +72,7 @@ tcl_TxnCheckpoint(interp, objc, objv, dbenv)
 		TXNCKP_KB,
 		TXNCKP_MIN
 	};
-	u_int32_t flags;
+	uint32_t flags;
 	int i, kb, min, optindex, result, ret;
 
 	result = TCL_OK;
@@ -114,7 +114,7 @@ tcl_TxnCheckpoint(interp, objc, objv, dbenv)
 		}
 	}
 	_debug_check();
-	ret = dbenv->txn_checkpoint(dbenv, (u_int32_t)kb, (u_int32_t)min,
+	ret = dbenv->txn_checkpoint(dbenv, (uint32_t)kb, (uint32_t)min,
 	    flags);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 	    "txn checkpoint");
@@ -176,12 +176,12 @@ tcl_Txn(interp, objc, objv, dbenv, envip)
 	DB_TXN *parent;
 	DB_TXN *txn;
 	Tcl_Obj *res;
-	u_int32_t flag;
+	uint32_t flag;
 	int i, optindex, result, ret;
 	char *arg, *call, msg[MSG_SIZE], newname[MSG_SIZE];
 #ifdef CONFIG_TEST
 	db_timeout_t lk_time, tx_time;
-	u_int32_t lk_timeflag, tx_timeflag;
+	uint32_t lk_timeflag, tx_timeflag;
 	int use_token_buffer;
 #endif
 
@@ -410,7 +410,7 @@ tcl_TxnStat(interp, objc, objv, dbenv)
 	DB_TXN_ACTIVE *p;
 	DB_TXN_STAT *sp;
 	Tcl_Obj *myobjv[2], *res, *thislist, *lsnlist;
-	u_int32_t i;
+	uint32_t i;
 	int myobjc, result, ret;
 
 	result = TCL_OK;
@@ -497,7 +497,7 @@ tcl_TxnStatPrint(interp, objc, objv, dbenv)
 		TXNPRTALL,
 		TXNPRTCLEAR
 	};
-	u_int32_t flag;
+	uint32_t flag;
 	int i, optindex, result, ret;
 
 	result = TCL_OK;
@@ -561,7 +561,7 @@ tcl_TxnTimeout(interp, objc, objv, dbenv)
 	if (result != TCL_OK)
 		return (result);
 	_debug_check();
-	ret = dbenv->set_timeout(dbenv, (u_int32_t)timeout, DB_SET_TXN_TIMEOUT);
+	ret = dbenv->set_timeout(dbenv, (uint32_t)timeout, DB_SET_TXN_TIMEOUT);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 	    "lock timeout");
 	return (result);
@@ -611,7 +611,7 @@ txn_Cmd(clientData, interp, objc, objv)
 	u_int8_t *gid, garray[DB_GID_SIZE];
 	int length;
 	const char *name;
-	u_int32_t timeout;
+	uint32_t timeout;
 #endif
 
 	Tcl_ResetResult(interp);
@@ -772,7 +772,7 @@ tcl_TxnCommit(interp, objc, objv, txnp, txnip)
 	};
 	Tcl_Obj *res;
 	void *p;
-	u_int32_t flag;
+	uint32_t flag;
 	int optindex, result, ret;
 
 #ifndef CONFIG_TEST
@@ -848,7 +848,7 @@ for (i = 0; i < count; i++) {						\
 	(void)Tcl_CreateObjCommand(interp, newname,			\
 	    (Tcl_ObjCmdProc *)txn_Cmd, (ClientData)p->txn, NULL);	\
 	result = _SetListElem(interp, res, newname,			\
-	    (u_int32_t)strlen(newname), p->gid, DB_GID_SIZE);		\
+	    (uint32_t)strlen(newname), p->gid, DB_GID_SIZE);		\
 	if (result != TCL_OK)						\
 		goto error;						\
 }

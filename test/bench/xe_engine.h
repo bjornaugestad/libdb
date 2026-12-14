@@ -373,10 +373,10 @@ xe_hist_q(const xe_hist *h, double q)
  * of claiming engagement it cannot see).
  */
 #ifndef XE_HAVE_WIREDTIGER_ONLY
-extern u_int32_t __bam_opt_tries __attribute__((weak));
-extern u_int32_t __bam_opt_pages __attribute__((weak));
-extern u_int32_t __bam_opt_invalid __attribute__((weak));
-extern u_int32_t __bam_opt_bailouts __attribute__((weak));
+extern uint32_t __bam_opt_tries __attribute__((weak));
+extern uint32_t __bam_opt_pages __attribute__((weak));
+extern uint32_t __bam_opt_invalid __attribute__((weak));
+extern uint32_t __bam_opt_bailouts __attribute__((weak));
 #endif
 
 static int
@@ -398,7 +398,7 @@ xe_libdb_open(xe_env *env)
 {
 	DB_ENV *dbenv;
 	struct xe_config *c = &env->cfg;
-	u_int32_t flags;
+	uint32_t flags;
 	int ret;
 
 	if ((ret = db_env_create(&dbenv, 0)) != 0) {
@@ -409,8 +409,8 @@ xe_libdb_open(xe_env *env)
 	dbenv->set_errpfx(dbenv, "xe-libdb");
 
 	(void)dbenv->set_cachesize(dbenv,
-	    (u_int32_t)(c->cachebytes >> 32),
-	    (u_int32_t)(c->cachebytes & 0xffffffff),
+	    (uint32_t)(c->cachebytes >> 32),
+	    (uint32_t)(c->cachebytes & 0xffffffff),
 	    /*
 	     * ncache: split the cache into regions.  A 139 GiB cache in one
 	     * region would be one hash table and one set of region locks for
@@ -459,7 +459,7 @@ xe_libdb_open(xe_env *env)
 	 * measures the pessimistic path while believing otherwise.  We verify
 	 * engagement from the counters at the end rather than trusting this.
 	 */
-	(void)dbenv->set_thread_count(dbenv, (u_int32_t)(c->threads * 2 + 16));
+	(void)dbenv->set_thread_count(dbenv, (uint32_t)(c->threads * 2 + 16));
 
 	(void)dbenv->set_lk_detect(dbenv, DB_LOCK_DEFAULT);
 	(void)dbenv->set_lk_max_locks(dbenv, 2000000);
@@ -840,13 +840,13 @@ xe_table_open(xe_env *env, xe_table **tblp, const char *name, enum xe_am am)
 #endif
 	} else {
 		DB *db;
-		u_int32_t f = DB_CREATE | DB_THREAD | DB_AUTO_COMMIT;
+		uint32_t f = DB_CREATE | DB_THREAD | DB_AUTO_COMMIT;
 
 		if ((ret = db_create(&db, env->dbenv, 0)) != 0) {
 			free(t);
 			return xe_libdb_err(env, ret, "db_create");
 		}
-		(void)db->set_pagesize(db, (u_int32_t)env->cfg.pagesize_kb * 1024);
+		(void)db->set_pagesize(db, (uint32_t)env->cfg.pagesize_kb * 1024);
 		if (env->cfg.use_mvcc)
 			f |= DB_MULTIVERSION;
 		/*
@@ -858,7 +858,7 @@ xe_table_open(xe_env *env, xe_table **tblp, const char *name, enum xe_am am)
 		 */
 		if (am == XE_AM_HASH)
 			(void)db->set_h_nelem(db,
-			    (u_int32_t)(env->cfg.scale > 0 ?
+			    (uint32_t)(env->cfg.scale > 0 ?
 			    env->cfg.scale * 1000000u : 1000000u));
 		if ((ret = db->open(db, NULL, name, NULL,
 		    am == XE_AM_HASH ? DB_HASH : DB_BTREE, f, 0)) != 0) {
@@ -916,7 +916,7 @@ xe_txn_begin(xe_thread *th, xe_txn *txn, int rdonly)
 		txn->active = 1;
 #endif
 	} else {
-		u_int32_t f = 0;
+		uint32_t f = 0;
 
 		if (env->cfg.use_mvcc && rdonly)
 			f |= DB_TXN_SNAPSHOT;
@@ -977,7 +977,7 @@ xe_txn_abort(xe_txn *txn)
 
 /* Forward declaration: the flags-taking read worker is defined below. */
 static int xe_get_fl(xe_table *, xe_txn *, const xe_key *, void *, size_t,
-    size_t *, u_int32_t);
+    size_t *, uint32_t);
 static int xe_get(xe_table *, xe_txn *, const xe_key *, void *, size_t,
     size_t *);
 
@@ -1030,7 +1030,7 @@ xe_get(xe_table *t, xe_txn *txn, const xe_key *key, void *val, size_t valsz,
  */
 static int
 xe_get_fl(xe_table *t, xe_txn *txn, const xe_key *key, void *val, size_t valsz,
-    size_t *gotsz, u_int32_t dbflags)
+    size_t *gotsz, uint32_t dbflags)
 {
 	int ret;
 
@@ -1068,7 +1068,7 @@ xe_get_fl(xe_table *t, xe_txn *txn, const xe_key *key, void *val, size_t valsz,
 		memset(&k, 0, sizeof(k));
 		k.data = (void *)key->b; k.size = XE_KEYLEN;
 		memset(&d, 0, sizeof(d));
-		d.data = val; d.ulen = (u_int32_t)valsz;
+		d.data = val; d.ulen = (uint32_t)valsz;
 		d.flags = DB_DBT_USERMEM;
 		ret = t->db->get(t->db, txn->dbtxn, &k, &d, dbflags);
 		if (ret == 0 && gotsz) *gotsz = d.size;
@@ -1106,7 +1106,7 @@ xe_put(xe_table *t, xe_txn *txn, const xe_key *key, const void *val,
 		memset(&k, 0, sizeof(k));
 		k.data = (void *)key->b; k.size = XE_KEYLEN;
 		memset(&d, 0, sizeof(d));
-		d.data = (void *)val; d.size = (u_int32_t)valsz;
+		d.data = (void *)val; d.size = (uint32_t)valsz;
 		ret = t->db->put(t->db, txn->dbtxn, &k, &d, 0);
 		return xe_libdb_err(t->env, ret, "put");
 	}
@@ -1251,7 +1251,7 @@ xe_cursor_seek_ge(xe_cursor *cur, const xe_key *key, xe_key *gotkey,
 		k.data = gotkey->b; k.ulen = XE_KEYLEN; k.size = XE_KEYLEN;
 		k.flags = DB_DBT_USERMEM;
 		memset(&d, 0, sizeof(d));
-		d.data = val; d.ulen = (u_int32_t)valsz;
+		d.data = val; d.ulen = (uint32_t)valsz;
 		d.flags = DB_DBT_USERMEM;
 		ret = cur->dbc->get(cur->dbc, &k, &d, DB_SET_RANGE);
 		return xe_libdb_err(cur->tbl->env, ret, "c_get SET_RANGE");
@@ -1288,7 +1288,7 @@ xe_cursor_first(xe_cursor *cur, xe_key *gotkey, void *val, size_t valsz)
 		memset(&k, 0, sizeof(k));
 		k.data = gotkey->b; k.ulen = XE_KEYLEN; k.flags = DB_DBT_USERMEM;
 		memset(&d, 0, sizeof(d));
-		d.data = val; d.ulen = (u_int32_t)valsz; d.flags = DB_DBT_USERMEM;
+		d.data = val; d.ulen = (uint32_t)valsz; d.flags = DB_DBT_USERMEM;
 		ret = cur->dbc->get(cur->dbc, &k, &d, DB_FIRST);
 		return xe_libdb_err(cur->tbl->env, ret, "c_get FIRST");
 	}
@@ -1324,7 +1324,7 @@ xe_cursor_next(xe_cursor *cur, xe_key *gotkey, void *val, size_t valsz)
 		memset(&k, 0, sizeof(k));
 		k.data = gotkey->b; k.ulen = XE_KEYLEN; k.flags = DB_DBT_USERMEM;
 		memset(&d, 0, sizeof(d));
-		d.data = val; d.ulen = (u_int32_t)valsz; d.flags = DB_DBT_USERMEM;
+		d.data = val; d.ulen = (uint32_t)valsz; d.flags = DB_DBT_USERMEM;
 		ret = cur->dbc->get(cur->dbc, &k, &d, DB_NEXT);
 		return xe_libdb_err(cur->tbl->env, ret, "c_get NEXT");
 	}
@@ -1558,8 +1558,8 @@ xe_dir_bytes(const char *path)
  * about the optimistic path in this run would be vacuous.
  */
 static void
-xe_optread_report(const char *tag, u_int32_t t0, u_int32_t p0,
-    u_int32_t v0, u_int32_t b0)
+xe_optread_report(const char *tag, uint32_t t0, uint32_t p0,
+    uint32_t v0, uint32_t b0)
 {
 #ifndef XE_HAVE_WIREDTIGER_ONLY
 	if (&__bam_opt_tries == NULL) {

@@ -49,7 +49,7 @@ put1(DB_ENV *env, const char *file, const char *sub, const char *key)
 		memset(&k, 0, sizeof(k));
 		memset(&v, 0, sizeof(v));
 		k.data = (void *)key;
-		k.size = (u_int32_t)strlen(key);
+		k.size = (uint32_t)strlen(key);
 		v.data = "v";
 		v.size = 1;
 		ret = dbp->put(dbp, NULL, &k, &v, 0);

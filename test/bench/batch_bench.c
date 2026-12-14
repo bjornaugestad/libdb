@@ -102,7 +102,7 @@ worker(void *a)
 		t0 = now_ns();
 		if (g_batch_mode) {
 			ret = db_get_multiple(db, NULL, keys, datas, rets,
-			    (u_int32_t)g_batchsz, 0);
+			    (uint32_t)g_batchsz, 0);
 			if (ret != 0 && ret != DB_NOTFOUND) {
 				env->err(env, ret, "db_get_multiple");
 				t->ret = ret;

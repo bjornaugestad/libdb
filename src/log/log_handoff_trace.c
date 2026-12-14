@@ -39,7 +39,7 @@ __db_hoff_init()
 
 	if (hoff_ready)
 		return;
-	n = DB_HOFF_MAX * sizeof(u_int32_t);
+	n = DB_HOFF_MAX * sizeof(uint32_t);
 	hoff.rounds = malloc(n);
 	hoff.wait_us = malloc(n);
 	hoff.block_us = malloc(n);
@@ -70,9 +70,9 @@ __db_hoff_init()
  */
 void
 __db_hoff_wait(rounds, wait_us, block_us, reacq_us)
-	u_int32_t rounds, wait_us, block_us, reacq_us;
+	uint32_t rounds, wait_us, block_us, reacq_us;
 {
-	u_int32_t i;
+	uint32_t i;
 
 	if (!hoff_ready)
 		return;
@@ -103,9 +103,9 @@ __db_hoff_wait(rounds, wait_us, block_us, reacq_us)
  */
 void
 __db_hoff_round(hold_us, fsync_us, woke, baton)
-	u_int32_t hold_us, fsync_us, woke, baton;
+	uint32_t hold_us, fsync_us, woke, baton;
 {
-	u_int32_t i;
+	uint32_t i;
 
 	if (!hoff_ready)
 		return;
@@ -125,7 +125,7 @@ static int
 hoff_cmp(a, b)
 	const void *a, *b;
 {
-	u_int32_t x = *(const u_int32_t *)a, y = *(const u_int32_t *)b;
+	uint32_t x = *(const uint32_t *)a, y = *(const uint32_t *)b;
 
 	return (x < y ? -1 : x > y ? 1 : 0);
 }
@@ -133,12 +133,12 @@ hoff_cmp(a, b)
 static void
 hoff_pct(tag, v, n, out)
 	const char *tag;
-	u_int32_t *v, n;
+	uint32_t *v, n;
 	FILE *out;
 {
-	u_int32_t *c;
+	uint32_t *c;
 	double mean;
-	u_int32_t i;
+	uint32_t i;
 
 	if (n == 0) {
 		fprintf(out, "%s n=0\n", tag);
@@ -169,9 +169,9 @@ __db_hoff_dump(path)
 	const char *path;
 {
 	FILE *out;
-	u_int32_t i, nb, nw;
+	uint32_t i, nb, nw;
 	u_int64_t sum_hold, sum_fsync;
-	u_int32_t hist[12];
+	uint32_t hist[12];
 
 	out = (path == NULL || strcmp(path, "-") == 0) ?
 	    stderr : fopen(path, "w");
@@ -205,7 +205,7 @@ __db_hoff_dump(path)
 	/* Explicit histogram of rounds waited -- the shape, not just quantiles. */
 	memset(hist, 0, sizeof(hist));
 	for (i = 0; i < hoff.nwait; i++) {
-		u_int32_t r = hoff.rounds[i], b = 0;
+		uint32_t r = hoff.rounds[i], b = 0;
 		while (r > 0 && b < 11) { r >>= 1; b++; }
 		hist[b]++;
 	}

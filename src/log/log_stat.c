@@ -13,21 +13,21 @@
 #include "dbinc/db_am.h"
 
 #ifdef HAVE_STATISTICS
-static int __log_print_all (ENV *, u_int32_t);
-static int __log_print_stats (ENV *, u_int32_t);
-static int __log_stat (ENV *, DB_LOG_STAT **, u_int32_t);
+static int __log_print_all (ENV *, uint32_t);
+static int __log_print_stats (ENV *, uint32_t);
+static int __log_stat (ENV *, DB_LOG_STAT **, uint32_t);
 
 /*
  * __log_stat_pp --
  *	DB_ENV->log_stat pre/post processing.
  *
- * PUBLIC: int __log_stat_pp (DB_ENV *, DB_LOG_STAT **, u_int32_t);
+ * PUBLIC: int __log_stat_pp (DB_ENV *, DB_LOG_STAT **, uint32_t);
  */
 int
 __log_stat_pp(dbenv, statp, flags)
 	DB_ENV *dbenv;
 	DB_LOG_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -56,7 +56,7 @@ static int
 __log_stat(env, statp, flags)
 	ENV *env;
 	DB_LOG_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_LOG *dblp;
 	DB_LOG_STAT *stats;
@@ -104,12 +104,12 @@ __log_stat(env, statp, flags)
  * __log_stat_print_pp --
  *	DB_ENV->log_stat_print pre/post processing.
  *
- * PUBLIC: int __log_stat_print_pp (DB_ENV *, u_int32_t);
+ * PUBLIC: int __log_stat_print_pp (DB_ENV *, uint32_t);
  */
 int
 __log_stat_print_pp(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_THREAD_INFO *ip;
 	ENV *env;
@@ -134,14 +134,14 @@ __log_stat_print_pp(dbenv, flags)
  * __log_stat_print --
  *	DB_ENV->log_stat_print method.
  *
- * PUBLIC: int __log_stat_print (ENV *, u_int32_t);
+ * PUBLIC: int __log_stat_print (ENV *, uint32_t);
  */
 int
 __log_stat_print(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
-	u_int32_t orig_flags;
+	uint32_t orig_flags;
 	int ret;
 
 	orig_flags = flags;
@@ -166,7 +166,7 @@ __log_stat_print(env, flags)
 static int
 __log_print_stats(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_LOG_STAT *sp;
 	int ret;
@@ -235,7 +235,7 @@ __log_print_stats(env, flags)
 static int
 __log_print_all(env, flags)
 	ENV *env;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	static const FN fn[] = {
 		{ DBLOG_RECOVER,	"DBLOG_RECOVER" },
@@ -319,7 +319,7 @@ int
 __log_stat_pp(dbenv, statp, flags)
 	DB_ENV *dbenv;
 	DB_LOG_STAT **statp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(statp, NULL);
 	COMPQUIET(flags, 0);
@@ -330,7 +330,7 @@ __log_stat_pp(dbenv, statp, flags)
 int
 __log_stat_print_pp(dbenv, flags)
 	DB_ENV *dbenv;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(flags, 0);
 

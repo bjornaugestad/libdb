@@ -41,8 +41,8 @@ __os_gettime(env, tp, monotonic)
 		if (ticks < last_ticks)
 			base_seconds += TIMER_WRAP_SECONDS;
 		last_ticks = ticks;
-		tp->tv_sec = base_seconds + (u_int32_t)(ticks / 1000);
-		tp->tv_nsec = (u_int32_t)((ticks % 1000) * NS_PER_MS);
+		tp->tv_sec = base_seconds + (uint32_t)(ticks / 1000);
+		tp->tv_nsec = (uint32_t)((ticks % 1000) * NS_PER_MS);
 	} else {
 		struct _timeb now;
 

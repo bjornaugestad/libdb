@@ -23,7 +23,7 @@ static void __heap_init_meta (DB *, HEAPMETA *, db_pgno_t, DB_LSN*);
  *	Open a heap.
  *
  * PUBLIC: int __heap_open __P((DB *, DB_THREAD_INFO *,
- * PUBLIC:      DB_TXN *, const char *, db_pgno_t, u_int32_t));
+ * PUBLIC:      DB_TXN *, const char *, db_pgno_t, uint32_t));
  */
 int
 __heap_open(dbp, ip, txn, name, base_pgno, flags)
@@ -32,7 +32,7 @@ __heap_open(dbp, ip, txn, name, base_pgno, flags)
 	DB_TXN *txn;
 	const char *name;
 	db_pgno_t base_pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	HEAP *h;
 	db_pgno_t npgs;
@@ -78,7 +78,7 @@ __heap_metachk(dbp, name, hm)
 	ENV *env;
 	HEAP *h;
 	int ret;
-	u_int32_t vers;
+	uint32_t vers;
 
 	env = dbp->env;
 	h = (HEAP *)dbp->heap_internal;
@@ -127,7 +127,7 @@ __heap_metachk(dbp, name, hm)
  *	Read the meta page and set up the internal structure.
  *
  * PUBLIC: int __heap_read_meta __P((DB *,
- * PUBLIC:	DB_THREAD_INFO *, DB_TXN *, db_pgno_t, u_int32_t));
+ * PUBLIC:	DB_THREAD_INFO *, DB_TXN *, db_pgno_t, uint32_t));
  */
 int
 __heap_read_meta(dbp, ip, txn, meta_pgno, flags)
@@ -135,7 +135,7 @@ __heap_read_meta(dbp, ip, txn, meta_pgno, flags)
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
 	db_pgno_t meta_pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *dbc;
 	DB_LOCK metalock;
@@ -240,7 +240,7 @@ __heap_new_file(dbp, ip, txn, fhp, name)
 	HEAPPG *region;
 	db_pgno_t pgno;
 	int ret, t_ret;
-	u_int32_t max_size;
+	uint32_t max_size;
 	void *buf;
 
 	env = dbp->env;
@@ -389,7 +389,7 @@ __heap_create_region(dbc, pgno)
 	if (DBC_LOGGING(dbc)) {
 		if ((ret = __heap_pg_alloc_log(dbp,
 		    dbc->txn, &LSN(meta), 0, &LSN(meta), meta_pgno,
-		    pgno, (u_int32_t)P_IHEAP, meta->dbmeta.last_pgno)) != 0)
+		    pgno, (uint32_t)P_IHEAP, meta->dbmeta.last_pgno)) != 0)
 			goto done;
 	} else
 		LSN_NOT_LOGGED(LSN(&meta->dbmeta));

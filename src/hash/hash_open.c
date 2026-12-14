@@ -59,7 +59,7 @@ static db_pgno_t __ham_init_meta (DB *, HMETA *, db_pgno_t, DB_LSN *);
  * __ham_open --
  *
  * PUBLIC: int __ham_open __P((DB *, DB_THREAD_INFO *,
- * PUBLIC:     DB_TXN *, const char * name, db_pgno_t, u_int32_t));
+ * PUBLIC:     DB_TXN *, const char * name, db_pgno_t, uint32_t));
  */
 int
 __ham_open(dbp, ip, txn, name, base_pgno, flags)
@@ -68,7 +68,7 @@ __ham_open(dbp, ip, txn, name, base_pgno, flags)
 	DB_TXN *txn;
 	const char *name;
 	db_pgno_t base_pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *dbc;
 	DBMETA *dbmeta;
@@ -145,7 +145,7 @@ __ham_metachk(dbp, name, hashm)
 	HMETA *hashm;
 {
 	ENV *env;
-	u_int32_t vers;
+	uint32_t vers;
 	int ret;
 
 	env = dbp->env;

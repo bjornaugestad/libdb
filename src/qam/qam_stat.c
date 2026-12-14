@@ -20,13 +20,13 @@
  * __qam_stat --
  *	Gather/print the qam statistics
  *
- * PUBLIC: int __qam_stat (DBC *, void *, u_int32_t);
+ * PUBLIC: int __qam_stat (DBC *, void *, uint32_t);
  */
 int
 __qam_stat(dbc, spp, flags)
 	DBC *dbc;
 	void *spp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_LOCK lock;
@@ -38,7 +38,7 @@ __qam_stat(dbc, spp, flags)
 	QUEUE *t;
 	db_indx_t indx;
 	db_pgno_t first, last, pgno, pg_ext, stop;
-	u_int32_t re_len;
+	uint32_t re_len;
 	int ret, t_ret;
 
 	dbp = dbc->dbp;
@@ -190,12 +190,12 @@ err:		if (sp != NULL)
  * __qam_stat_print --
  *	Display queue statistics.
  *
- * PUBLIC: int __qam_stat_print (DBC *, u_int32_t);
+ * PUBLIC: int __qam_stat_print (DBC *, uint32_t);
  */
 int
 __qam_stat_print(dbc, flags)
 	DBC *dbc;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *dbp;
 	DB_QUEUE_STAT *sp;
@@ -245,7 +245,7 @@ int
 __qam_stat(dbc, spp, flags)
 	DBC *dbc;
 	void *spp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	COMPQUIET(spp, NULL);
 	COMPQUIET(flags, 0);

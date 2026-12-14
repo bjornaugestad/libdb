@@ -12,12 +12,12 @@
 #include "dbinc/db_page.h"
 #include "dbinc/hash.h"
 
-static int __ham_set_h_ffactor (DB *, u_int32_t);
+static int __ham_set_h_ffactor (DB *, uint32_t);
 static int __ham_get_h_hash
-	       (DB *, u_int32_t(**)(DB *, const void *, u_int32_t));
+	       (DB *, uint32_t(**)(DB *, const void *, uint32_t));
 static int __ham_set_h_hash
-	       (DB *, u_int32_t(*)(DB *, const void *, u_int32_t));
-static int __ham_set_h_nelem (DB *, u_int32_t);
+	       (DB *, uint32_t(*)(DB *, const void *, uint32_t));
+static int __ham_set_h_nelem (DB *, uint32_t);
 
 static int __ham_get_h_compare
 	(DB *, int (**)(DB *, const DBT *, const DBT *));
@@ -75,12 +75,12 @@ __ham_db_close(dbp)
 /*
  * __ham_get_h_ffactor --
  *
- * PUBLIC: int __ham_get_h_ffactor (DB *, u_int32_t *);
+ * PUBLIC: int __ham_get_h_ffactor (DB *, uint32_t *);
  */
 int
 __ham_get_h_ffactor(dbp, h_ffactorp)
 	DB *dbp;
-	u_int32_t *h_ffactorp;
+	uint32_t *h_ffactorp;
 {
 	HASH *hashp;
 
@@ -96,7 +96,7 @@ __ham_get_h_ffactor(dbp, h_ffactorp)
 static int
 __ham_set_h_ffactor(dbp, h_ffactor)
 	DB *dbp;
-	u_int32_t h_ffactor;
+	uint32_t h_ffactor;
 {
 	HASH *hashp;
 
@@ -115,7 +115,7 @@ __ham_set_h_ffactor(dbp, h_ffactor)
 static int
 __ham_get_h_hash(dbp, funcp)
 	DB *dbp;
-	u_int32_t (**funcp) (DB *, const void *, u_int32_t);
+	uint32_t (**funcp) (DB *, const void *, uint32_t);
 {
 	HASH *hashp;
 
@@ -134,7 +134,7 @@ __ham_get_h_hash(dbp, funcp)
 static int
 __ham_set_h_hash(dbp, func)
 	DB *dbp;
-	u_int32_t (*func) (DB *, const void *, u_int32_t);
+	uint32_t (*func) (DB *, const void *, uint32_t);
 {
 	HASH *hashp;
 
@@ -193,12 +193,12 @@ __ham_set_h_compare(dbp, func)
 /*
  * __db_get_h_nelem --
  *
- * PUBLIC: int __ham_get_h_nelem (DB *, u_int32_t *);
+ * PUBLIC: int __ham_get_h_nelem (DB *, uint32_t *);
  */
 int
 __ham_get_h_nelem(dbp, h_nelemp)
 	DB *dbp;
-	u_int32_t *h_nelemp;
+	uint32_t *h_nelemp;
 {
 	HASH *hashp;
 
@@ -216,7 +216,7 @@ __ham_get_h_nelem(dbp, h_nelemp)
 static int
 __ham_set_h_nelem(dbp, h_nelem)
 	DB *dbp;
-	u_int32_t h_nelem;
+	uint32_t h_nelem;
 {
 	HASH *hashp;
 
@@ -231,12 +231,12 @@ __ham_set_h_nelem(dbp, h_nelem)
 /*
  * __ham_copy_config
  *	Copy the configuration of one DB handle to another.
- * PUBLIC: void __ham_copy_config (DB *, DB*, u_int32_t);
+ * PUBLIC: void __ham_copy_config (DB *, DB*, uint32_t);
  */
 void
 __ham_copy_config(src, dst, nparts)
 	DB *src, *dst;
-	u_int32_t nparts;
+	uint32_t nparts;
 {
 	HASH *s, *d;
 

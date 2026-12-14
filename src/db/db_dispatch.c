@@ -49,8 +49,8 @@
 #include "dbinc/log_verify.h"
 
 static int __db_txnlist_find_internal __P((ENV *, DB_TXNHEAD *,
-		db_txnlist_type, u_int32_t,  DB_TXNLIST **,
-		int, u_int32_t *));
+		db_txnlist_type, uint32_t,  DB_TXNLIST **,
+		int, uint32_t *));
 
 /*
  * __db_dispatch --
@@ -77,7 +77,7 @@ __db_dispatch(env, dtab, db, lsnp, redo, params)
 	DB_TXNHEAD *info;	/* Transaction list. */
 	DB_LOG_VRFY_INFO *lvh;
 	DB_LSN prev_lsn;
-	u_int32_t rectype, status, txnid, urectype;
+	uint32_t rectype, status, txnid, urectype;
 	int make_call, ret;
 
 	dbenv = env->dbenv;
@@ -252,7 +252,7 @@ __db_dispatch(env, dtab, db, lsnp, redo, params)
 		break;
 	default:
 		return (__db_unknown_flag(
-		    env, "__db_dispatch", (u_int32_t)redo));
+		    env, "__db_dispatch", (uint32_t)redo));
 	}
 
 	if (make_call) {
@@ -328,14 +328,14 @@ __db_dispatch(env, dtab, db, lsnp, redo, params)
  * This is the external version.
  *
  * PUBLIC: int __db_add_recovery __P((DB_ENV *, DB_DISTAB *,
- * PUBLIC:   int (*)(DB_ENV *, DBT *, DB_LSN *, db_recops), u_int32_t));
+ * PUBLIC:   int (*)(DB_ENV *, DBT *, DB_LSN *, db_recops), uint32_t));
  */
 int
 __db_add_recovery(dbenv, dtab, func, ndx)
 	DB_ENV *dbenv;
 	DB_DISTAB *dtab;
 	int (*func) (DB_ENV *, DBT *, DB_LSN *, db_recops);
-	u_int32_t ndx;
+	uint32_t ndx;
 {
 	size_t i, nsize;
 	int ret;
@@ -373,14 +373,14 @@ __db_add_recovery(dbenv, dtab, func, ndx)
  *
  *
  * PUBLIC: int __db_add_recovery_int __P((ENV *, DB_DISTAB *,
- * PUBLIC:   int (*)(ENV *, DBT *, DB_LSN *, db_recops, void *), u_int32_t));
+ * PUBLIC:   int (*)(ENV *, DBT *, DB_LSN *, db_recops, void *), uint32_t));
  */
 int
 __db_add_recovery_int(env, dtab, func, ndx)
 	ENV *env;
 	DB_DISTAB *dtab;
 	int (*func) (ENV *, DBT *, DB_LSN *, db_recops, void *);
-	u_int32_t ndx;
+	uint32_t ndx;
 {
 	size_t i, nsize;
 	int ret;
@@ -413,18 +413,18 @@ __db_add_recovery_int(env, dtab, func, ndx)
  *	Initialize transaction linked list.
  *
  * PUBLIC: int __db_txnlist_init __P((ENV *, DB_THREAD_INFO *,
- * PUBLIC:     u_int32_t, u_int32_t, DB_LSN *, DB_TXNHEAD **));
+ * PUBLIC:     uint32_t, uint32_t, DB_LSN *, DB_TXNHEAD **));
  */
 int
 __db_txnlist_init(env, ip, low_txn, hi_txn, trunc_lsn, retp)
 	ENV *env;
 	DB_THREAD_INFO *ip;
-	u_int32_t low_txn, hi_txn;
+	uint32_t low_txn, hi_txn;
 	DB_LSN *trunc_lsn;
 	DB_TXNHEAD **retp;
 {
 	DB_TXNHEAD *headp;
-	u_int32_t size, tmp;
+	uint32_t size, tmp;
 	int ret;
 
 	/*
@@ -483,7 +483,7 @@ __db_txnlist_init(env, ip, low_txn, hi_txn, trunc_lsn, retp)
 }
 
 #define	FIND_GENERATION(hp, txnid, gen) do {				\
-	u_int32_t __i;							\
+	uint32_t __i;							\
 	for (__i = 0; __i <= (hp)->generation; __i++)			\
 		/* The range may wrap around the end. */		\
 		if ((hp)->gen_array[__i].txn_min <			\
@@ -502,13 +502,13 @@ __db_txnlist_init(env, ip, low_txn, hi_txn, trunc_lsn, retp)
  *	Add an element to our transaction linked list.
  *
  * PUBLIC: int __db_txnlist_add __P((ENV *,
- * PUBLIC:     DB_TXNHEAD *, u_int32_t, u_int32_t, DB_LSN *));
+ * PUBLIC:     DB_TXNHEAD *, uint32_t, uint32_t, DB_LSN *));
  */
 int
 __db_txnlist_add(env, hp, txnid, status, lsn)
 	ENV *env;
 	DB_TXNHEAD *hp;
-	u_int32_t txnid, status;
+	uint32_t txnid, status;
 	DB_LSN *lsn;
 {
 	DB_TXNLIST *elp;
@@ -539,16 +539,16 @@ __db_txnlist_add(env, hp, txnid, status, lsn)
  * __db_txnlist_remove --
  *	Remove an element from our transaction linked list.
  *
- * PUBLIC: int __db_txnlist_remove (ENV *, DB_TXNHEAD *, u_int32_t);
+ * PUBLIC: int __db_txnlist_remove (ENV *, DB_TXNHEAD *, uint32_t);
  */
 int
 __db_txnlist_remove(env, hp, txnid)
 	ENV *env;
 	DB_TXNHEAD *hp;
-	u_int32_t txnid;
+	uint32_t txnid;
 {
 	DB_TXNLIST *entry;
-	u_int32_t status;
+	uint32_t status;
 
 	return (__db_txnlist_find_internal(env,
 	    hp, TXNLIST_TXNID, txnid, &entry, 1, &status));
@@ -589,7 +589,7 @@ __db_txnlist_end(env, hp)
 	ENV *env;
 	DB_TXNHEAD *hp;
 {
-	u_int32_t i;
+	uint32_t i;
 	DB_TXNLIST *p;
 
 	if (hp == NULL)
@@ -628,13 +628,13 @@ __db_txnlist_end(env, hp)
  *	was generated while not in a transaction.
  *
  * PUBLIC: int __db_txnlist_find __P((ENV *,
- * PUBLIC:     DB_TXNHEAD *, u_int32_t, u_int32_t *));
+ * PUBLIC:     DB_TXNHEAD *, uint32_t, uint32_t *));
  */
 int
 __db_txnlist_find(env, hp, txnid, statusp)
 	ENV *env;
 	DB_TXNHEAD *hp;
-	u_int32_t txnid, *statusp;
+	uint32_t txnid, *statusp;
 {
 	DB_TXNLIST *entry;
 
@@ -651,15 +651,15 @@ __db_txnlist_find(env, hp, txnid, statusp)
  *	Returns DB_NOTFOUND if no such entry exists.
  *
  * PUBLIC: int __db_txnlist_update __P((ENV *, DB_TXNHEAD *,
- * PUBLIC:     u_int32_t, u_int32_t, DB_LSN *, u_int32_t *, int));
+ * PUBLIC:     uint32_t, uint32_t, DB_LSN *, uint32_t *, int));
  */
 int
 __db_txnlist_update(env, hp, txnid, status, lsn, ret_status, add_ok)
 	ENV *env;
 	DB_TXNHEAD *hp;
-	u_int32_t txnid, status;
+	uint32_t txnid, status;
 	DB_LSN *lsn;
-	u_int32_t *ret_status;
+	uint32_t *ret_status;
 	int add_ok;
 {
 	DB_TXNLIST *elp;
@@ -702,14 +702,14 @@ __db_txnlist_find_internal(env,
 	ENV *env;
 	DB_TXNHEAD *hp;
 	db_txnlist_type type;
-	u_int32_t  txnid;
+	uint32_t  txnid;
 	DB_TXNLIST **txnlistp;
 	int del;
-	u_int32_t *statusp;
+	uint32_t *statusp;
 {
 	struct __db_headlink *head;
 	DB_TXNLIST *p;
-	u_int32_t generation, hash;
+	uint32_t generation, hash;
 	int ret;
 
 	ret = 0;
@@ -767,14 +767,14 @@ __db_txnlist_find_internal(env,
  *	Change the current generation number.
  *
  * PUBLIC: int __db_txnlist_gen __P((ENV *,
- * PUBLIC:       DB_TXNHEAD *, int, u_int32_t, u_int32_t));
+ * PUBLIC:       DB_TXNHEAD *, int, uint32_t, uint32_t));
  */
 int
 __db_txnlist_gen(env, hp, incr, min, max)
 	ENV *env;
 	DB_TXNHEAD *hp;
 	int incr;
-	u_int32_t min, max;
+	uint32_t min, max;
 {
 	int ret;
 
@@ -856,7 +856,7 @@ __db_txnlist_lsnadd(env, hp, lsnp)
  * __db_txnlist_lsnget --
  *
  * PUBLIC: int __db_txnlist_lsnget __P((ENV *,
- * PUBLIC:     DB_TXNHEAD *, DB_LSN *, u_int32_t));
+ * PUBLIC:     DB_TXNHEAD *, DB_LSN *, uint32_t));
  *	Get the lsn saved from a txn_child record.
  */
 int
@@ -864,7 +864,7 @@ __db_txnlist_lsnget(env, hp, lsnp, flags)
 	ENV *env;
 	DB_TXNHEAD *hp;
 	DB_LSN *lsnp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB_TXNLIST *elp;
 
@@ -932,7 +932,7 @@ __db_txnlist_print(hp)
 	DB_TXNHEAD *hp;
 {
 	DB_TXNLIST *p;
-	u_int32_t i;
+	uint32_t i;
 	char *txntype;
 
 	printf("Maxid: %lu Generation: %lu\n",

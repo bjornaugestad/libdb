@@ -186,9 +186,9 @@ run_child(seed)
 			mkkv(t, i, kbuf, vbuf, tok);
 			memset(&key, 0, sizeof(key));
 			memset(&data, 0, sizeof(data));
-			key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+			key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 			data.data = vbuf;
-			data.size = (u_int32_t)strlen(vbuf) + 1;
+			data.size = (uint32_t)strlen(vbuf) + 1;
 			if ((ret = bt->put(bt, txn, &key, &data, 0)) != 0)
 				return (ret);
 			if ((ret = hash->put(hash, txn, &key, &data, 0)) != 0)
@@ -208,8 +208,8 @@ run_child(seed)
 	mkkv(NCOMMIT, 0, kbuf, vbuf, tok_for(NCOMMIT, 0));
 	memset(&key, 0, sizeof(key));
 	memset(&data, 0, sizeof(data));
-	key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
-	data.data = vbuf; data.size = (u_int32_t)strlen(vbuf) + 1;
+	key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
+	data.data = vbuf; data.size = (uint32_t)strlen(vbuf) + 1;
 	(void)bt->put(bt, txn, &key, &data, 0);
 	/* Deliberately DO NOT commit. */
 
@@ -279,7 +279,7 @@ verify_after_recovery(seed, saw_uncommitted, missing_out)
 				memset(&key, 0, sizeof(key));
 				memset(&data, 0, sizeof(data));
 				key.data = kbuf;
-				key.size = (u_int32_t)strlen(kbuf) + 1;
+				key.size = (uint32_t)strlen(kbuf) + 1;
 				if ((ret = d->get(d, NULL, &key, &data, 0))
 				    != 0) {
 					fprintf(stderr, "MISSING %s in %s: "
@@ -299,7 +299,7 @@ verify_after_recovery(seed, saw_uncommitted, missing_out)
 	mkkv(NCOMMIT, 0, kbuf, vbuf, tok_for(NCOMMIT, 0));
 	memset(&key, 0, sizeof(key));
 	memset(&data, 0, sizeof(data));
-	key.data = kbuf; key.size = (u_int32_t)strlen(kbuf) + 1;
+	key.data = kbuf; key.size = (uint32_t)strlen(kbuf) + 1;
 	if (bt->get(bt, NULL, &key, &data, 0) == 0)
 		*saw_uncommitted = 1;
 	__db_sim_deactivate();

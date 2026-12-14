@@ -19,7 +19,7 @@
  *	Verify the queue-specific part of a metadata page.
  *
  * PUBLIC: int __qam_vrfy_meta __P((DB *, VRFY_DBINFO *, QMETA *,
- * PUBLIC:     db_pgno_t, u_int32_t));
+ * PUBLIC:     db_pgno_t, uint32_t));
  */
 int
 __qam_vrfy_meta(dbp, vdp, meta, pgno, flags)
@@ -27,7 +27,7 @@ __qam_vrfy_meta(dbp, vdp, meta, pgno, flags)
 	VRFY_DBINFO *vdp;
 	QMETA *meta;
 	db_pgno_t pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	QUEUE *qp;
@@ -86,7 +86,7 @@ __qam_vrfy_meta(dbp, vdp, meta, pgno, flags)
 	 * queue AM, so a corrupt 0 would divide by zero (SIGFPE).
 	 */
 	if (meta->rec_page == 0 ||
-	    DB_ALIGN(meta->re_len + sizeof(QAMDATA) - 1, sizeof(u_int32_t)) *
+	    DB_ALIGN(meta->re_len + sizeof(QAMDATA) - 1, sizeof(uint32_t)) *
 	    meta->rec_page + QPAGE_SZ(dbp) > dbp->pgsize) {
 		EPRINT((env, DB_STR_A("1147",
     "Page %lu: queue record length %lu too high for page size and recs/page",
@@ -218,7 +218,7 @@ __qam_meta2pgset(dbp, vdp, pgset)
 	PAGE *h;
 	db_pgno_t first, last, pgno, pg_ext, stop;
 	int ret, t_ret;
-	u_int32_t i;
+	uint32_t i;
 
 	ret = 0;
 	h = NULL;
@@ -313,7 +313,7 @@ err:
  *	Verify a queue data page.
  *
  * PUBLIC: int __qam_vrfy_data __P((DB *, VRFY_DBINFO *, QPAGE *,
- * PUBLIC:     db_pgno_t, u_int32_t));
+ * PUBLIC:     db_pgno_t, uint32_t));
  */
 int
 __qam_vrfy_data(dbp, vdp, h, pgno, flags)
@@ -321,7 +321,7 @@ __qam_vrfy_data(dbp, vdp, h, pgno, flags)
 	VRFY_DBINFO *vdp;
 	QPAGE *h;
 	db_pgno_t pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB fakedb;
 	struct __queue fakeq;
@@ -364,13 +364,13 @@ __qam_vrfy_data(dbp, vdp, h, pgno, flags)
  * __qam_vrfy_structure --
  *	Verify a queue database structure, such as it is.
  *
- * PUBLIC: int __qam_vrfy_structure (DB *, VRFY_DBINFO *, u_int32_t);
+ * PUBLIC: int __qam_vrfy_structure (DB *, VRFY_DBINFO *, uint32_t);
  */
 int
 __qam_vrfy_structure(dbp, vdp, flags)
 	DB *dbp;
 	VRFY_DBINFO *vdp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	VRFY_PAGEINFO *pip;
 	db_pgno_t i;
@@ -424,7 +424,7 @@ err:	if ((ret = __db_vrfy_putpageinfo(dbp->env, vdp, pip)) != 0)
  * extent pages.
  *
  * PUBLIC: int __qam_vrfy_walkqueue __P((DB *, VRFY_DBINFO *, void *,
- * PUBLIC:    int (*)(void *, const void *), u_int32_t));
+ * PUBLIC:    int (*)(void *, const void *), uint32_t));
  */
 int
 __qam_vrfy_walkqueue(dbp, vdp, handle, callback, flags)
@@ -432,7 +432,7 @@ __qam_vrfy_walkqueue(dbp, vdp, handle, callback, flags)
 	VRFY_DBINFO *vdp;
 	void *handle;
 	int (*callback) (void *, const void *);
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBC *dbc;
 	ENV *env;
@@ -638,7 +638,7 @@ err1:	if (dbc != NULL && (t_ret = __dbc_close(dbc)) != 0 && ret == 0)
  *	Safely dump out all recnos and data on a queue page.
  *
  * PUBLIC: int __qam_salvage __P((DB *, VRFY_DBINFO *, db_pgno_t, PAGE *,
- * PUBLIC:     void *, int (*)(void *, const void *), u_int32_t));
+ * PUBLIC:     void *, int (*)(void *, const void *), uint32_t));
  */
 int
 __qam_salvage(dbp, vdp, pgno, h, handle, callback, flags)
@@ -648,21 +648,21 @@ __qam_salvage(dbp, vdp, pgno, h, handle, callback, flags)
 	PAGE *h;
 	void *handle;
 	int (*callback) (void *, const void *);
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DBT dbt, key;
 	QAMDATA *qp, *qep;
 	db_recno_t recno;
 	int ret, err_ret, t_ret;
-	u_int32_t pagesize, qlen;
-	u_int32_t i;
+	uint32_t pagesize, qlen;
+	uint32_t i;
 
 	memset(&dbt, 0, sizeof(DBT));
 	memset(&key, 0, sizeof(DBT));
 
 	err_ret = ret = 0;
 
-	pagesize = (u_int32_t)dbp->mpf->mfp->pagesize;
+	pagesize = (uint32_t)dbp->mpf->mfp->pagesize;
 	qlen = ((QUEUE *)dbp->q_internal)->re_len;
 	dbt.size = qlen;
 	key.data = &recno;

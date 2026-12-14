@@ -79,7 +79,7 @@ retryable(int ret)
  */
 static int
 send_message(DB_ENV *dbenv, const DBT *control, const DBT *rec,
-    const DB_LSN *lsn, int eid, u_int32_t flags)
+    const DB_LSN *lsn, int eid, uint32_t flags)
 {
 	(void)dbenv;
 	(void)control;
@@ -95,7 +95,7 @@ make_dbt(DBT *dbt, const char *s)
 {
 	memset(dbt, 0, sizeof(*dbt));
 	dbt->data = (void *)s;
-	dbt->size = (u_int32_t)strlen(s);
+	dbt->size = (uint32_t)strlen(s);
 }
 
 static int

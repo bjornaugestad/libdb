@@ -162,7 +162,7 @@ public:
 	/// \param readonly Whether open a read only cursor. Only effective 
 	/// when using Berkeley DB Concurrent Data Store.
 	explicit db_map_base_iterator(db_container*powner, 
-	    u_int32_t b_bulk_retrieval = 0, bool rmw = false, 
+	    uint32_t b_bulk_retrieval = 0, bool rmw = false, 
 	    bool directdbget = true, bool readonly = false)
 	    : db_base_iterator<ddt>(
 	    powner, directdbget, readonly, b_bulk_retrieval, rmw),
@@ -451,8 +451,8 @@ public:
 	/// iterator is already alive. 
 	/// \param sz The new size of the bulk read buffer of this iterator.
 	/// \return Returns true if succeeded, false otherwise.
-	/// \sa db_base_iterator::set_bulk_buffer(u_int32_t )
-	bool set_bulk_buffer(u_int32_t sz)
+	/// \sa db_base_iterator::set_bulk_buffer(uint32_t )
+	bool set_bulk_buffer(uint32_t sz)
 	{
 		bool ret = this->pcsr_->set_bulk_buffer(sz);
 		if (ret)
@@ -465,7 +465,7 @@ public:
 	/// \return Return current bulk buffer size or 0 if bulk retrieval is
 	/// not enabled.
 	/// \sa db_base_iterator::get_bulk_bufsize()
-	u_int32_t get_bulk_bufsize()
+	uint32_t get_bulk_bufsize()
 	{
 		this->bulk_retrieval_ = pcsr_->get_bulk_bufsize();
 		return this->bulk_retrieval_;
@@ -535,7 +535,7 @@ protected:
 	//
 	void open() const
 	{	
-		u_int32_t oflags = 0, coflags = 0;
+		uint32_t oflags = 0, coflags = 0;
 		int ret;
 		Db *pdb = this->owner_->get_db_handle();
 		DbEnv *penv = pdb->get_env();
@@ -815,7 +815,7 @@ public:
 	/// \param b_read_only Whether open a read only cursor. Only effective
 	/// when using Berkeley DB Concurrent Data Store.
 	explicit db_map_iterator(db_container*powner, 
-	    u_int32_t b_bulk_retrieval = 0, bool brmw = false, 
+	    uint32_t b_bulk_retrieval = 0, bool brmw = false, 
 	    bool directdbget = true, bool b_read_only = false)
 	    : db_map_base_iterator<kdt, realddt, ddt>
 	    (powner, b_bulk_retrieval, brmw, directdbget, b_read_only) 
@@ -1104,7 +1104,7 @@ assign_second(value_type_wrap &v, const _DB_STL_set_value<kdt>&
 #else
 };
 #endif // DOXYGEN_CANNOT_SEE_THIS
-u_int32_t hash_default(Db *dbp, const void *key, u_int32_t len);
+uint32_t hash_default(Db *dbp, const void *key, uint32_t len);
 
 //////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////
@@ -1574,7 +1574,7 @@ public:
 	    bool directdb_get = true) 
 	{
 		bool b_rmw;
-		u_int32_t bulk_retrieval = 0;
+		uint32_t bulk_retrieval = 0;
 
 		b_rmw = (rmw == ReadModifyWriteOption::read_modify_write());
 		// Read only cursor don't need acquire write lock.
@@ -1604,7 +1604,7 @@ public:
 	    BulkRetrievalOption::no_bulk_retrieval(), 
 	    bool directdb_get = true) const 
 	{
-		u_int32_t b_bulk_retrieval = (bulkretrieval == 
+		uint32_t b_bulk_retrieval = (bulkretrieval == 
 		    BulkRetrievalOption::BulkRetrieval ? 
 		    bulkretrieval.bulk_buf_size() : 0);
 
@@ -1673,7 +1673,7 @@ public:
 	    BulkRetrievalOption::no_bulk_retrieval(), 
 	    bool directdb_get = true) 
 	{
-		u_int32_t bulk_retrieval = 0;
+		uint32_t bulk_retrieval = 0;
 
 		iterator itr = end();
 		itr.rmw_csr_ = (rmw == (
@@ -1771,7 +1771,7 @@ public:
 	size_type bucket_count() const
 	{
 		DBTYPE dbtype;
-		u_int32_t flags;
+		uint32_t flags;
 		void *sp;
 		size_type sz;
 		int ret;
@@ -1814,7 +1814,7 @@ public:
 	/// false.
 	size_type size(bool accurate = true) const
 	{
-		u_int32_t flags;
+		uint32_t flags;
 		void *sp;
 		DBTYPE dbtype;
 		size_t sz;
@@ -2069,7 +2069,7 @@ public:
 	void clear (bool b_truncate = true) 
 	{
 		int ret;
-		u_int32_t flag;
+		uint32_t flag;
 		DbEnv *penv = this->get_db_handle()->get_env();
 
 		if (b_truncate) {
@@ -2394,7 +2394,7 @@ protected:
 	virtual const char* verify_config(Db*dbp, DbEnv* envp) const
 	{
 		DBTYPE dbtype;
-		u_int32_t oflags, sflags;
+		uint32_t oflags, sflags;
 		int ret;
 		const char *err = NULL;
 		
@@ -2428,8 +2428,8 @@ protected:
 	typedef ddt mapped_type;
 	typedef int (*db_compare_fcn_t)(Db *db, const Dbt *dbt1, 
 	    const Dbt *dbt2);
-	typedef u_int32_t (*h_hash_fcn_t)
-	(Db *, const void *bytes, u_int32_t length);
+	typedef uint32_t (*h_hash_fcn_t)
+	(Db *, const void *bytes, uint32_t length);
 	typedef db_set_iterator<kdt> db_multiset_iterator_t;
 
 	static bool compare_keys(Db *pdb, const kdt& k1, const kdt& k2) 
@@ -2437,7 +2437,7 @@ protected:
 		DBTYPE dbtype;
 		int ret;
 		bool bret;
-		u_int32_t sz1, sz2;
+		uint32_t sz1, sz2;
 
 		assert(pdb != NULL);
 		ret = pdb->get_type(&dbtype);
@@ -2467,7 +2467,7 @@ protected:
 	void open_itr(db_map_base_iterator<kdt, realddt, ddt>&itr, 
 	    bool readonly = false) const
 	{	
-		u_int32_t oflags = 0;
+		uint32_t oflags = 0;
 		int ret;
 		DbEnv *penv = this->get_db_handle()->get_env();
 
@@ -2487,7 +2487,7 @@ protected:
 	void open_itr(const_reverse_iterator
 	    &itr, bool readonly = false) const
 	{	
-		u_int32_t oflags = 0;
+		uint32_t oflags = 0;
 		int ret;
 		DbEnv *penv = this->get_db_handle()->get_env();
 
@@ -3202,7 +3202,7 @@ public:
 		const char *dbfilename, *dbname;
 		const char *pname1, *pname2;
 		string name1, name2;
-		u_int32_t oflags;
+		uint32_t oflags;
 
 		this->verify_db_handles(m2);
 		pdb = this->get_db_handle();
@@ -3346,7 +3346,7 @@ private:
 	virtual const char* verify_config(Db*dbp, DbEnv* envp) const
 	{
 		DBTYPE dbtype;
-		u_int32_t oflags, sflags;
+		uint32_t oflags, sflags;
 		int ret;
 		const char *err = NULL;
 

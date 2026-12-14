@@ -16,21 +16,21 @@
 #include "dbinc/mp.h"
 
 static int __bam_safe_getdata __P((DB *, DB_THREAD_INFO *,
-    PAGE *, u_int32_t, int, DBT *, int *));
+    PAGE *, uint32_t, int, DBT *, int *));
 static int __bam_vrfy_inp __P((DB *, VRFY_DBINFO *, PAGE *, db_pgno_t,
-    db_indx_t *, u_int32_t));
+    db_indx_t *, uint32_t));
 static int __bam_vrfy_treeorder __P((DB *, DB_THREAD_INFO *, PAGE *,
     BINTERNAL *, BINTERNAL *, int (*)(DB *, const DBT *, const DBT *),
-    u_int32_t));
+    uint32_t));
 static int __ram_vrfy_inp __P((DB *, VRFY_DBINFO *, PAGE *, db_pgno_t,
-    db_indx_t *, u_int32_t));
+    db_indx_t *, uint32_t));
 
 /*
  * __bam_vrfy_meta --
  *	Verify the btree-specific part of a metadata page.
  *
  * PUBLIC: int __bam_vrfy_meta __P((DB *, VRFY_DBINFO *, BTMETA *,
- * PUBLIC:     db_pgno_t, u_int32_t));
+ * PUBLIC:     db_pgno_t, uint32_t));
  */
 int
 __bam_vrfy_meta(dbp, vdp, meta, pgno, flags)
@@ -38,7 +38,7 @@ __bam_vrfy_meta(dbp, vdp, meta, pgno, flags)
 	VRFY_DBINFO *vdp;
 	BTMETA *meta;
 	db_pgno_t pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	VRFY_PAGEINFO *pip;
@@ -219,7 +219,7 @@ err:	if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
  *	Verify a recno leaf page.
  *
  * PUBLIC: int __ram_vrfy_leaf __P((DB *, VRFY_DBINFO *, PAGE *, db_pgno_t,
- * PUBLIC:     u_int32_t));
+ * PUBLIC:     uint32_t));
  */
 int
 __ram_vrfy_leaf(dbp, vdp, h, pgno, flags)
@@ -227,14 +227,14 @@ __ram_vrfy_leaf(dbp, vdp, h, pgno, flags)
 	VRFY_DBINFO *vdp;
 	PAGE *h;
 	db_pgno_t pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	BKEYDATA *bk;
 	ENV *env;
 	VRFY_PAGEINFO *pip;
 	db_indx_t i;
 	int ret, t_ret, isbad;
-	u_int32_t re_len_guess, len;
+	uint32_t re_len_guess, len;
 
 	env = dbp->env;
 	isbad = 0;
@@ -324,7 +324,7 @@ err:	if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
  *	Verify a btree leaf or internal page.
  *
  * PUBLIC: int __bam_vrfy __P((DB *, VRFY_DBINFO *, PAGE *, db_pgno_t,
- * PUBLIC:     u_int32_t));
+ * PUBLIC:     uint32_t));
  */
 int
 __bam_vrfy(dbp, vdp, h, pgno, flags)
@@ -332,7 +332,7 @@ __bam_vrfy(dbp, vdp, h, pgno, flags)
 	VRFY_DBINFO *vdp;
 	PAGE *h;
 	db_pgno_t pgno;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	VRFY_PAGEINFO *pip;
@@ -424,14 +424,14 @@ __ram_vrfy_inp(dbp, vdp, h, pgno, nentriesp, flags)
 	PAGE *h;
 	db_pgno_t pgno;
 	db_indx_t *nentriesp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	ENV *env;
 	RINTERNAL *ri;
 	VRFY_CHILDINFO child;
 	VRFY_PAGEINFO *pip;
 	int ret, t_ret, isbad;
-	u_int32_t himark, i, offset, nentries;
+	uint32_t himark, i, offset, nentries;
 	db_indx_t *inp;
 	u_int8_t *pagelayout, *p;
 
@@ -468,9 +468,9 @@ __ram_vrfy_inp(dbp, vdp, h, pgno, nentriesp, flags)
 		 * somewhere after the inp array and before the end of the
 		 * page.
 		 */
-		if (offset <= (u_int32_t)((u_int8_t *)inp + i -
+		if (offset <= (uint32_t)((u_int8_t *)inp + i -
 		    (u_int8_t *)h) ||
-		    offset > (u_int32_t)(dbp->pgsize - RINTERNAL_SIZE)) {
+		    offset > (uint32_t)(dbp->pgsize - RINTERNAL_SIZE)) {
 			isbad = 1;
 			EPRINT((env, DB_STR_A("1047",
 			    "Page %lu: bad offset %lu at index %lu",
@@ -544,7 +544,7 @@ __bam_vrfy_inp(dbp, vdp, h, pgno, nentriesp, flags)
 	PAGE *h;
 	db_pgno_t pgno;
 	db_indx_t *nentriesp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	BKEYDATA *bk;
 	BOVERFLOW *bo;
@@ -552,11 +552,11 @@ __bam_vrfy_inp(dbp, vdp, h, pgno, nentriesp, flags)
 	VRFY_CHILDINFO child;
 	VRFY_ITEM *pagelayout;
 	VRFY_PAGEINFO *pip;
-	u_int32_t himark, offset;		/*
+	uint32_t himark, offset;		/*
 						 * These would be db_indx_ts
 						 * but for alignment.
 						 */
-	u_int32_t i, endoff, nentries;
+	uint32_t i, endoff, nentries;
 	int isbad, initem, isdupitem, ret, t_ret;
 
 	env = dbp->env;
@@ -809,7 +809,7 @@ __bam_vrfy_inp(dbp, vdp, h, pgno, nentriesp, flags)
 			switch (pagelayout[i]) {
 			case VRFY_ITEM_NOTSET:
 				/* May be just for alignment. */
-				if (i != DB_ALIGN(i, sizeof(u_int32_t)))
+				if (i != DB_ALIGN(i, sizeof(uint32_t)))
 					continue;
 
 				isbad = 1;
@@ -823,7 +823,7 @@ __bam_vrfy_inp(dbp, vdp, h, pgno, nentriesp, flags)
 				break;
 			case VRFY_ITEM_BEGIN:
 				/* We've found an item. Check its alignment. */
-				if (i != DB_ALIGN(i, sizeof(u_int32_t))) {
+				if (i != DB_ALIGN(i, sizeof(uint32_t))) {
 					isbad = 1;
 					EPRINT((env, DB_STR_A("1060",
 					    "Page %lu: offset %lu unaligned",
@@ -900,7 +900,7 @@ err:	if (nentriesp != NULL)
  *	we shouldn't be called if any exist.
  *
  * PUBLIC: int __bam_vrfy_itemorder __P((DB *, VRFY_DBINFO *, DB_THREAD_INFO *,
- * PUBLIC:      PAGE *, db_pgno_t, u_int32_t, int, int, u_int32_t));
+ * PUBLIC:      PAGE *, db_pgno_t, uint32_t, int, int, uint32_t));
  */
 int
 __bam_vrfy_itemorder(dbp, vdp, ip, h, pgno, nentries, ovflok, hasdups, flags)
@@ -909,9 +909,9 @@ __bam_vrfy_itemorder(dbp, vdp, ip, h, pgno, nentries, ovflok, hasdups, flags)
 	DB_THREAD_INFO *ip;
 	PAGE *h;
 	db_pgno_t pgno;
-	u_int32_t nentries;
+	uint32_t nentries;
 	int ovflok, hasdups;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	BINTERNAL *bi;
 	BKEYDATA *bk;
@@ -1275,7 +1275,7 @@ err:	if (pip != NULL && ((t_ret =
  *	database containing subdbs).
  *
  * PUBLIC: int __bam_vrfy_structure __P((DB *, VRFY_DBINFO *, db_pgno_t,
- * PUBLIC:     void *, void *, u_int32_t));
+ * PUBLIC:     void *, void *, uint32_t));
  */
 int
 __bam_vrfy_structure(dbp, vdp, meta_pgno, lp, rp, flags)
@@ -1283,14 +1283,14 @@ __bam_vrfy_structure(dbp, vdp, meta_pgno, lp, rp, flags)
 	VRFY_DBINFO *vdp;
 	db_pgno_t meta_pgno;
 	void *lp, *rp;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	DB *pgset;
 	ENV *env;
 	VRFY_PAGEINFO *mip, *rip;
 	db_pgno_t root, p;
 	int t_ret, ret;
-	u_int32_t nrecs, level, relen, stflags;
+	uint32_t nrecs, level, relen, stflags;
 
 	env = dbp->env;
 	mip = rip = 0;
@@ -1394,7 +1394,7 @@ err:	if (mip != NULL && ((t_ret =
  *	offpage dup trees, including from hash.
  *
  * PUBLIC: int __bam_vrfy_subtree __P((DB *, VRFY_DBINFO *, db_pgno_t, void *,
- * PUBLIC:     void *, u_int32_t, u_int32_t *, u_int32_t *, u_int32_t *));
+ * PUBLIC:     void *, uint32_t, uint32_t *, uint32_t *, uint32_t *));
  */
 int
 __bam_vrfy_subtree(dbp, vdp, pgno, l, r, flags, levelp, nrecsp, relenp)
@@ -1402,7 +1402,7 @@ __bam_vrfy_subtree(dbp, vdp, pgno, l, r, flags, levelp, nrecsp, relenp)
 	VRFY_DBINFO *vdp;
 	db_pgno_t pgno;
 	void *l, *r;
-	u_int32_t flags, *levelp, *nrecsp, *relenp;
+	uint32_t flags, *levelp, *nrecsp, *relenp;
 {
 	BINTERNAL *li, *ri;
 	DB *pgset;
@@ -1415,7 +1415,7 @@ __bam_vrfy_subtree(dbp, vdp, pgno, l, r, flags, levelp, nrecsp, relenp)
 	db_indx_t i;
 	db_pgno_t next_pgno, prev_pgno;
 	db_recno_t child_nrecs, nrecs;
-	u_int32_t child_level, child_relen, j, level, relen, stflags;
+	uint32_t child_level, child_relen, j, level, relen, stflags;
 	u_int8_t leaf_type;
 	int (*func) (DB *, const DBT *, const DBT *);
 	int isbad, p, ret, t_ret, toplevel;
@@ -2051,7 +2051,7 @@ __bam_vrfy_treeorder(dbp, ip, h, lp, rp, func, flags)
 	PAGE *h;
 	BINTERNAL *lp, *rp;
 	int (*func) (DB *, const DBT *, const DBT *);
-	u_int32_t flags;
+	uint32_t flags;
 {
 	BOVERFLOW *bo;
 	DBC *dbc;
@@ -2176,20 +2176,20 @@ err:
  *	pages, just mark any overflow pages as seen.
  *
  * PUBLIC: int __bam_salvage __P((DB *, VRFY_DBINFO *,
- * PUBLIC:     db_pgno_t, u_int32_t, PAGE *, void *,
- * PUBLIC:     int (*)(void *, const void *), DBT *, u_int32_t));
+ * PUBLIC:     db_pgno_t, uint32_t, PAGE *, void *,
+ * PUBLIC:     int (*)(void *, const void *), DBT *, uint32_t));
  */
 int
 __bam_salvage(dbp, vdp, pgno, pgtype, h, handle, callback, key, flags)
 	DB *dbp;
 	VRFY_DBINFO *vdp;
 	db_pgno_t pgno;
-	u_int32_t pgtype;
+	uint32_t pgtype;
 	PAGE *h;
 	void *handle;
 	int (*callback) (void *, const void *);
 	DBT *key;
-	u_int32_t flags;
+	uint32_t flags;
 {
 	BKEYDATA *bk;
 	BOVERFLOW *bo;
@@ -2198,7 +2198,7 @@ __bam_salvage(dbp, vdp, pgno, pgtype, h, handle, callback, key, flags)
 	VRFY_ITEM *pgmap;
 	db_indx_t i, last, beg, end, *inp;
 	db_pgno_t ovflpg;
-	u_int32_t himark, ovfl_bufsz;
+	uint32_t himark, ovfl_bufsz;
 	void *ovflbuf;
 	int adj, ret, t_ret, t2_ret;
 #ifdef HAVE_COMPRESSION
@@ -2389,7 +2389,7 @@ __bam_salvage(dbp, vdp, pgno, pgtype, h, handle, callback, key, flags)
 				break;
 
 			end = (db_indx_t)DB_ALIGN(
-			    beg + bk->len, sizeof(u_int32_t)) - 1;
+			    beg + bk->len, sizeof(uint32_t)) - 1;
 
 			dbt.data = bk->data;
 			dbt.size = bk->len;
@@ -2597,7 +2597,7 @@ err:	if (pgmap != NULL)
  *	a dup tree, calling __db_salvage_duptree on each child page.
  *
  * PUBLIC: int __bam_salvage_walkdupint __P((DB *, VRFY_DBINFO *, PAGE *,
- * PUBLIC:     DBT *, void *, int (*)(void *, const void *), u_int32_t));
+ * PUBLIC:     DBT *, void *, int (*)(void *, const void *), uint32_t));
  */
 int
 __bam_salvage_walkdupint(dbp, vdp, h, key, handle, callback, flags)
@@ -2607,7 +2607,7 @@ __bam_salvage_walkdupint(dbp, vdp, h, key, handle, callback, flags)
 	DBT *key;
 	void *handle;
 	int (*callback) (void *, const void *);
-	u_int32_t flags;
+	uint32_t flags;
 {
 	BINTERNAL *bi;
 	ENV *env;
@@ -2658,14 +2658,14 @@ __bam_salvage_walkdupint(dbp, vdp, h, key, handle, callback, flags)
  *	for the left branch.
  *
  * PUBLIC: int __bam_meta2pgset __P((DB *, VRFY_DBINFO *, BTMETA *,
- * PUBLIC:     u_int32_t, DB *));
+ * PUBLIC:     uint32_t, DB *));
  */
 int
 __bam_meta2pgset(dbp, vdp, btmeta, flags, pgset)
 	DB *dbp;
 	VRFY_DBINFO *vdp;
 	BTMETA *btmeta;
-	u_int32_t flags;
+	uint32_t flags;
 	DB *pgset;
 {
 	BINTERNAL *bi;
@@ -2777,7 +2777,7 @@ __bam_safe_getdata(dbp, ip, h, i, ovflok, dbt, freedbtp)
 	DB *dbp;
 	DB_THREAD_INFO *ip;
 	PAGE *h;
-	u_int32_t i;
+	uint32_t i;
 	int ovflok;
 	DBT *dbt;
 	int *freedbtp;

@@ -73,9 +73,9 @@ extern "C" {
 typedef struct _dbmeta33 {
 	DB_LSN	  lsn;		/* 00-07: LSN. */
 	db_pgno_t pgno;		/* 08-11: Current page number. */
-	u_int32_t magic;	/* 12-15: Magic number. */
-	u_int32_t version;	/* 16-19: Version. */
-	u_int32_t pagesize;	/* 20-23: Pagesize. */
+	uint32_t magic;	/* 12-15: Magic number. */
+	uint32_t version;	/* 16-19: Version. */
+	uint32_t pagesize;	/* 20-23: Pagesize. */
 	u_int8_t  encrypt_alg;	/*    24: Encryption algorithm. */
 	u_int8_t  type;		/*    25: Page type. */
 #define	DBMETA_CHKSUM		0x01
@@ -83,12 +83,12 @@ typedef struct _dbmeta33 {
 #define	DBMETA_PART_CALLBACK	0x04
 	u_int8_t  metaflags;	/* 26: Meta-only flags */
 	u_int8_t  unused1;	/* 27: Unused. */
-	u_int32_t free;		/* 28-31: Free list page number. */
+	uint32_t free;		/* 28-31: Free list page number. */
 	db_pgno_t last_pgno;	/* 32-35: Page number of last page in db. */
-	u_int32_t nparts;	/* 36-39: Number of partitions. */
-	u_int32_t key_count;	/* 40-43: Cached key count. */
-	u_int32_t record_count;	/* 44-47: Cached record count. */
-	u_int32_t flags;	/* 48-51: Flags: unique to each AM. */
+	uint32_t nparts;	/* 36-39: Number of partitions. */
+	uint32_t key_count;	/* 40-43: Cached key count. */
+	uint32_t record_count;	/* 44-47: Cached record count. */
+	uint32_t flags;	/* 48-51: Flags: unique to each AM. */
 				/* 52-71: Unique file ID. */
 	u_int8_t  uid[DB_FILE_ID_LEN];
 } DBMETA33, DBMETA;
@@ -108,14 +108,14 @@ typedef struct _btmeta33 {
 #define	BTM_MASK	0x0ff
 	DBMETA	dbmeta;		/* 00-71: Generic meta-data header. */
 
-	u_int32_t unused1;	/* 72-75: Unused space. */
-	u_int32_t minkey;	/* 76-79: Btree: Minkey. */
-	u_int32_t re_len;	/* 80-83: Recno: fixed-length record length. */
-	u_int32_t re_pad;	/* 84-87: Recno: fixed-length record pad. */
-	u_int32_t root;		/* 88-91: Root page. */
-	u_int32_t unused2[92];	/* 92-459: Unused space. */
-	u_int32_t crypto_magic;		/* 460-463: Crypto magic number */
-	u_int32_t trash[3];		/* 464-475: Trash space - Do not use */
+	uint32_t unused1;	/* 72-75: Unused space. */
+	uint32_t minkey;	/* 76-79: Btree: Minkey. */
+	uint32_t re_len;	/* 80-83: Recno: fixed-length record length. */
+	uint32_t re_pad;	/* 84-87: Recno: fixed-length record pad. */
+	uint32_t root;		/* 88-91: Root page. */
+	uint32_t unused2[92];	/* 92-459: Unused space. */
+	uint32_t crypto_magic;		/* 460-463: Crypto magic number */
+	uint32_t trash[3];		/* 464-475: Trash space - Do not use */
 	u_int8_t iv[DB_IV_BYTES];	/* 476-495: Crypto IV */
 	u_int8_t chksum[DB_MAC_KEY];	/* 496-511: Page chksum */
 
@@ -133,18 +133,18 @@ typedef struct _hashmeta33 {
 #define	DB_HASH_DUPSORT	0x04	/*	  Duplicates are sorted. */
 	DBMETA dbmeta;		/* 00-71: Generic meta-data page header. */
 
-	u_int32_t max_bucket;	/* 72-75: ID of Maximum bucket in use */
-	u_int32_t high_mask;	/* 76-79: Modulo mask into table */
-	u_int32_t low_mask;	/* 80-83: Modulo mask into table lower half */
-	u_int32_t ffactor;	/* 84-87: Fill factor */
-	u_int32_t nelem;	/* 88-91: Number of keys in hash table */
-	u_int32_t h_charkey;	/* 92-95: Value of hash(CHARKEY) */
+	uint32_t max_bucket;	/* 72-75: ID of Maximum bucket in use */
+	uint32_t high_mask;	/* 76-79: Modulo mask into table */
+	uint32_t low_mask;	/* 80-83: Modulo mask into table lower half */
+	uint32_t ffactor;	/* 84-87: Fill factor */
+	uint32_t nelem;	/* 88-91: Number of keys in hash table */
+	uint32_t h_charkey;	/* 92-95: Value of hash(CHARKEY) */
 #define	NCACHED	32		/* number of spare points */
 				/* 96-223: Spare pages for overflow */
-	u_int32_t spares[NCACHED];
-	u_int32_t unused[59];	/* 224-459: Unused space */
-	u_int32_t crypto_magic;	/* 460-463: Crypto magic number */
-	u_int32_t trash[3];	/* 464-475: Trash space - Do not use */
+	uint32_t spares[NCACHED];
+	uint32_t unused[59];	/* 224-459: Unused space */
+	uint32_t crypto_magic;	/* 460-463: Crypto magic number */
+	uint32_t trash[3];	/* 464-475: Trash space - Do not use */
 	u_int8_t iv[DB_IV_BYTES];	/* 476-495: Crypto IV */
 	u_int8_t chksum[DB_MAC_KEY];	/* 496-511: Page chksum */
 
@@ -164,13 +164,13 @@ typedef struct _heapmeta {
 	DBMETA    dbmeta;		/* 00-71: Generic meta-data header. */
 
 	db_pgno_t curregion;		/* 72-75: Current region pgno. */
-	u_int32_t nregions;		/* 76-79: Number of regions. */
-	u_int32_t gbytes;		/* 80-83: GBytes for fixed size heap. */
-	u_int32_t bytes;		/* 84-87: Bytes for fixed size heap. */
-	u_int32_t region_size;		/* 88-91: Max region size. */
-	u_int32_t unused2[92];		/* 92-459: Unused space.*/
-	u_int32_t crypto_magic;		/* 460-463: Crypto magic number */
-	u_int32_t trash[3];		/* 464-475: Trash space - Do not use */
+	uint32_t nregions;		/* 76-79: Number of regions. */
+	uint32_t gbytes;		/* 80-83: GBytes for fixed size heap. */
+	uint32_t bytes;		/* 84-87: Bytes for fixed size heap. */
+	uint32_t region_size;		/* 88-91: Max region size. */
+	uint32_t unused2[92];		/* 92-459: Unused space.*/
+	uint32_t crypto_magic;		/* 460-463: Crypto magic number */
+	uint32_t trash[3];		/* 464-475: Trash space - Do not use */
 	u_int8_t  iv[DB_IV_BYTES];	/* 476-495: Crypto IV */
 	u_int8_t  chksum[DB_MAC_KEY];	/* 496-511: Page chksum */
 
@@ -190,16 +190,16 @@ typedef struct _heapmeta {
 typedef struct _qmeta33 {
 	DBMETA    dbmeta;	/* 00-71: Generic meta-data header. */
 
-	u_int32_t first_recno;	/* 72-75: First not deleted record. */
-	u_int32_t cur_recno;	/* 76-79: Next recno to be allocated. */
-	u_int32_t re_len;	/* 80-83: Fixed-length record length. */
-	u_int32_t re_pad;	/* 84-87: Fixed-length record pad. */
-	u_int32_t rec_page;	/* 88-91: Records Per Page. */
-	u_int32_t page_ext;	/* 92-95: Pages per extent */
+	uint32_t first_recno;	/* 72-75: First not deleted record. */
+	uint32_t cur_recno;	/* 76-79: Next recno to be allocated. */
+	uint32_t re_len;	/* 80-83: Fixed-length record length. */
+	uint32_t re_pad;	/* 84-87: Fixed-length record pad. */
+	uint32_t rec_page;	/* 88-91: Records Per Page. */
+	uint32_t page_ext;	/* 92-95: Pages per extent */
 
-	u_int32_t unused[91];	/* 96-459: Unused space */
-	u_int32_t crypto_magic;	/* 460-463: Crypto magic number */
-	u_int32_t trash[3];	/* 464-475: Trash space - Do not use */
+	uint32_t unused[91];	/* 96-459: Unused space */
+	uint32_t crypto_magic;	/* 460-463: Crypto magic number */
+	uint32_t trash[3];	/* 464-475: Trash space - Do not use */
 	u_int8_t iv[DB_IV_BYTES];	/* 476-495: Crypto IV */
 	u_int8_t chksum[DB_MAC_KEY];	/* 496-511: Page chksum */
 	/*
@@ -351,7 +351,7 @@ typedef struct _db_page {
 typedef struct _heappg {
 	DB_LSN lsn;		/* 00-07: Log sequence number. */
 	db_pgno_t pgno;		/* 08-11: Current page number. */
-	u_int32_t high_pgno;	/* 12-15: Highest page in region. */
+	uint32_t high_pgno;	/* 12-15: Highest page in region. */
 	u_int16_t high_indx;	/* 16-17: Highest index in the offset table. */
 	db_indx_t free_indx;	/* 18-19: First available index. */
 	db_indx_t entries;	/* 20-21: Number of items on the page. */
@@ -378,7 +378,7 @@ typedef struct __heaphdr {
 
 typedef struct __heaphdrsplt {
 	HEAPHDR std_hdr;	/* 00-03: The standard data header */
-	u_int32_t tsize;	/* 04-07: Total record size, 1st piece only */
+	uint32_t tsize;	/* 04-07: Total record size, 1st piece only */
 	db_pgno_t nextpg;	/* 08-11: RID.pgno of the next record piece */
 	db_indx_t nextindx;	/* 12-13: RID.indx of the next record piece */
 	u_int16_t unused;	/* 14-15: Padding. */
@@ -394,7 +394,7 @@ typedef struct __heaphdrsplt {
 /* Each byte in the bitmap describes 4 pages (2 bits per page.) */
 #define HEAP_REGION_COUNT(dbp, size) (((size) - HEAPPG_SZ(dbp)) * 4)
 #define HEAP_DEFAULT_REGION_MAX(dbp)				\
-	(HEAP_REGION_COUNT(dbp, (u_int32_t)8 * 1024))
+	(HEAP_REGION_COUNT(dbp, (uint32_t)8 * 1024))
 #define	HEAP_REGION_SIZE(dbp)	(((HEAP*) (dbp)->heap_internal)->region_size)
 
 /* Figure out which region a given page belongs to. */
@@ -470,7 +470,7 @@ typedef struct __heaphdrsplt {
 typedef struct _qpage {
 	DB_LSN	  lsn;		/* 00-07: Log sequence number. */
 	db_pgno_t pgno;		/* 08-11: Current page number. */
-	u_int32_t unused0[3];	/* 12-23: Unused. */
+	uint32_t unused0[3];	/* 12-23: Unused. */
 	u_int8_t  unused1[1];	/*    24: Unused. */
 	u_int8_t  type;		/*    25: Page type. */
 	u_int8_t  unused2[2];	/* 26-27: Unused. */
@@ -656,7 +656,7 @@ typedef struct _hoffpage {
 	u_int8_t  type;		/*    00: Page type and delete flag. */
 	u_int8_t  unused[3];	/* 01-03: Padding, unused. */
 	db_pgno_t pgno;		/* 04-07: Offpage page number. */
-	u_int32_t tlen;		/* 08-11: Total length of item. */
+	uint32_t tlen;		/* 08-11: Total length of item. */
 } HOFFPAGE;
 
 #define	HOFFPAGE_PGNO(p)	(((u_int8_t *)p) + SSZ(HOFFPAGE, pgno))
@@ -730,7 +730,7 @@ typedef struct _bkeydata {
  * smaller than uintmax_t.
  */
 #define	BKEYDATA_SIZE(len)						\
-	(u_int16_t)DB_ALIGN((len) + SSZA(BKEYDATA, data), sizeof(u_int32_t))
+	(u_int16_t)DB_ALIGN((len) + SSZA(BKEYDATA, data), sizeof(uint32_t))
 #define	BKEYDATA_PSIZE(len)						\
 	(BKEYDATA_SIZE(len) + sizeof(db_indx_t))
 
@@ -743,7 +743,7 @@ typedef struct _boverflow {
 	u_int8_t  type;		/*    02: Page type AND DELETE FLAG. */
 	u_int8_t  unused2;	/*    03: Padding, unused. */
 	db_pgno_t pgno;		/* 04-07: Next page number. */
-	u_int32_t tlen;		/* 08-11: Total length of item. */
+	uint32_t tlen;		/* 08-11: Total length of item. */
 } BOVERFLOW;
 
 /* Get a BOVERFLOW item for a specific index. */
@@ -755,7 +755,7 @@ typedef struct _boverflow {
  * without the index value.
  */
 #define	BOVERFLOW_SIZE							\
-	((u_int16_t)DB_ALIGN(sizeof(BOVERFLOW), sizeof(u_int32_t)))
+	((u_int16_t)DB_ALIGN(sizeof(BOVERFLOW), sizeof(uint32_t)))
 #define	BOVERFLOW_PSIZE							\
 	(BOVERFLOW_SIZE + sizeof(db_indx_t))
 
@@ -800,7 +800,7 @@ typedef struct _binternal {
  * without the index value.
  */
 #define	BINTERNAL_SIZE(len)						\
-	(u_int16_t)DB_ALIGN((len) + SSZA(BINTERNAL, data), sizeof(u_int32_t))
+	(u_int16_t)DB_ALIGN((len) + SSZA(BINTERNAL, data), sizeof(uint32_t))
 #define	BINTERNAL_PSIZE(len)						\
 	(BINTERNAL_SIZE(len) + sizeof(db_indx_t))
 
@@ -825,7 +825,7 @@ typedef struct _rinternal {
  * without the index value.
  */
 #define	RINTERNAL_SIZE							\
-	(u_int16_t)DB_ALIGN(sizeof(RINTERNAL), sizeof(u_int32_t))
+	(u_int16_t)DB_ALIGN(sizeof(RINTERNAL), sizeof(uint32_t))
 #define	RINTERNAL_PSIZE							\
 	(RINTERNAL_SIZE + sizeof(db_indx_t))
 

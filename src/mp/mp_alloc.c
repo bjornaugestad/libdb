@@ -49,9 +49,9 @@ __memp_alloc(dbmp, infop, mfp, len, offsetp, retp)
 	MPOOL *c_mp;
 	MPOOLFILE *bh_mfp;
 	size_t freed_space;
-	u_int32_t buckets, bucket_priority, buffers;
-	u_int32_t dirty_eviction, high_priority, priority, versions;
-	u_int32_t priority_saved, put_counter, total_buckets;
+	uint32_t buckets, bucket_priority, buffers;
+	uint32_t dirty_eviction, high_priority, priority, versions;
+	uint32_t priority_saved, put_counter, total_buckets;
 	int aggressive, alloc_freeze, b_lock, giveup;
 	int h_locked, need_free, obsolete, ret, write_error;
 	u_int8_t *endp;
@@ -332,7 +332,7 @@ retry_search:	bhp = NULL;
 			 * we have found so far in this bucket.
 			 */
 			if (SH_CHAIN_SINGLETON(current_bhp, vc)) {
-				u_int32_t warmth;
+				uint32_t warmth;
 
 				if (BH_REFCOUNT(current_bhp) != 0 ||
 				    current_bhp->wired)
@@ -810,7 +810,7 @@ __memp_purge_obsolete(env)
 	MPOOL *c_mp, *mp;
 	MPOOLFILE *bh_mfp;
 	REGINFO *infop;
-	u_int32_t bucket;
+	uint32_t bucket;
 	u_int i;
 	int ret;
 
@@ -979,7 +979,7 @@ __memp_bh_pinned(env, infop, bhp)
 	DB_THREAD_INFO *ip;
 	PIN_LIST *list, *lp;
 	roff_t b_ref;
-	u_int32_t i;
+	uint32_t i;
 	int region;
 
 	if ((htab = env->thr_hashtab) == NULL)

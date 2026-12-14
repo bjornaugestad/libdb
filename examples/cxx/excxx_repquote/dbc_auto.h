@@ -26,7 +26,7 @@
  */
 class DbcAuto {
 public:
-	DbcAuto(Db *db, DbTxn *txn, u_int32_t flags) {
+	DbcAuto(Db *db, DbTxn *txn, uint32_t flags) {
 		db->cursor(txn, &dbc_, flags);
 	}
 

@@ -91,7 +91,7 @@ __db_chksum(hdr, data, data_len, mac_key, store)
 	u_int8_t *store;
 {
 	int sumlen;
-	u_int32_t hash4;
+	uint32_t hash4;
 
 	/*
 	 * Since the checksum might be on a page of data we are checksumming
@@ -104,7 +104,7 @@ __db_chksum(hdr, data, data_len, mac_key, store)
 	 * file.
 	 */
 	if (mac_key == NULL)
-		sumlen = sizeof(u_int32_t);
+		sumlen = sizeof(uint32_t);
 	else
 		sumlen = DB_MAC_KEY;
 	if (hdr == NULL)
@@ -113,7 +113,7 @@ __db_chksum(hdr, data, data_len, mac_key, store)
 		store = ((HDR*)hdr)->chksum;
 	if (mac_key == NULL) {
 		/* Just a hash, no MAC */
-		hash4 = __ham_func4(NULL, data, (u_int32_t)data_len);
+		hash4 = __ham_func4(NULL, data, (uint32_t)data_len);
 		if (hdr != NULL)
 			hash4 ^= ((HDR *)hdr)->prev ^ ((HDR *)hdr)->len;
 		memcpy(store, &hash4, sumlen);
@@ -171,7 +171,7 @@ __db_check_chksum(env, hdr, db_cipher, chksum, data, data_len, is_hmac)
 {
 	int ret;
 	size_t sum_len;
-	u_int32_t hash4;
+	uint32_t hash4;
 	u_int8_t *mac_key, old[DB_MAC_KEY], new[DB_MAC_KEY];
 
 	/*
@@ -185,7 +185,7 @@ __db_check_chksum(env, hdr, db_cipher, chksum, data, data_len, is_hmac)
     "Unencrypted checksum with a supplied encryption key"));
 			return (EINVAL);
 		}
-		sum_len = sizeof(u_int32_t);
+		sum_len = sizeof(uint32_t);
 		mac_key = NULL;
 	} else {
 		if (db_cipher == NULL) {
@@ -212,10 +212,10 @@ __db_check_chksum(env, hdr, db_cipher, chksum, data, data_len, is_hmac)
 
 	if (mac_key == NULL) {
 		/* Just a hash, no MAC */
-		hash4 = __ham_func4(NULL, data, (u_int32_t)data_len);
+		hash4 = __ham_func4(NULL, data, (uint32_t)data_len);
 		if (hdr != NULL)
 			LOG_HDR_SUM(0, hdr, &hash4);
-		ret = memcmp((u_int32_t *)chksum, &hash4, sum_len) ? -1 : 0;
+		ret = memcmp((uint32_t *)chksum, &hash4, sum_len) ? -1 : 0;
 	} else {
 		__db_hmac(mac_key, data, data_len, new);
 		if (hdr != NULL)
