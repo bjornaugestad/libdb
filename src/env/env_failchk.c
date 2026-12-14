@@ -500,11 +500,7 @@ init:
 }
 
 /*
- * __env_thread_id_string --
  *	Convert a thread id to a string.
- *
- * PUBLIC: char *__env_thread_id_string
- * PUBLIC:     (DB_ENV *, pid_t, db_threadid_t, char *);
  */
 char *__env_thread_id_string(DB_ENV *dbenv, pid_t pid, db_threadid_t tid, char *buf)
 {

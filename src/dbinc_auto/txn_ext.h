@@ -12,7 +12,7 @@ int __txn_recycle_id(ENV *, int);
 int __txn_continue(ENV *, DB_TXN *, TXN_DETAIL *, DB_THREAD_INFO *, int);
 int __txn_commit(DB_TXN *, uint32_t);
 int __txn_abort(DB_TXN *);
-int __txn_discard_int(DB_TXN *, uint32_t flags);
+int __txn_discard_int(DB_TXN *);
 int __txn_prepare(DB_TXN *, uint8_t *);
 uint32_t __txn_id(DB_TXN *);
 int __txn_get_name(DB_TXN *, const char **);

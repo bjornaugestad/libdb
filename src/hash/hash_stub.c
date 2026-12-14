@@ -146,11 +146,10 @@ DB_DISTAB *dtabp;
     return 0;
 }
 
-int __ham_meta2pgset(dbp, vdp, hmeta, flags, pgset)
+int __ham_meta2pgset(dbp, vdp, hmeta, pgset)
 DB *dbp;
 VRFY_DBINFO *vdp;
 HMETA *hmeta;
-uint32_t flags;
 DB *pgset;
 {
     return (__db_no_hash_am(dbp->env));

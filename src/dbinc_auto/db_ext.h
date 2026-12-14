@@ -125,7 +125,7 @@ int __db_add_recovery_int(ENV *, DB_DISTAB *, int (*)(ENV *, DBT *, DB_LSN *, db
 int __db_txnlist_init(ENV *, DB_THREAD_INFO *, uint32_t, uint32_t, DB_LSN *, DB_TXNHEAD **);
 int __db_txnlist_add(ENV *, DB_TXNHEAD *, uint32_t, uint32_t, DB_LSN *);
 int __db_txnlist_remove(ENV *, DB_TXNHEAD *, uint32_t);
-void __db_txnlist_ckp(ENV *, DB_TXNHEAD *, DB_LSN *);
+void __db_txnlist_ckp(DB_TXNHEAD *, DB_LSN *);
 void __db_txnlist_end(ENV *, DB_TXNHEAD *);
 int __db_txnlist_find(ENV *, DB_TXNHEAD *, uint32_t, uint32_t *);
 int __db_txnlist_update(ENV *, DB_TXNHEAD *, uint32_t, uint32_t, DB_LSN *, uint32_t *, int);

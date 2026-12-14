@@ -931,14 +931,10 @@ keydata:
 }
 
 /*
- * __ham_meta2pgset --
  *	Return the set of hash pages corresponding to the given
  *	known-good meta page.
- *
- * PUBLIC: int __ham_meta2pgset __P((DB *, VRFY_DBINFO *, HMETA *, uint32_t,
- * PUBLIC:     DB *));
  */
-int __ham_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, HMETA *hmeta, uint32_t flags, DB *pgset)
+int __ham_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, HMETA *hmeta, DB *pgset)
 {
     DB_MPOOLFILE *mpf;
     DB_THREAD_INFO *ip;
@@ -947,10 +943,6 @@ int __ham_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, HMETA *hmeta, uint32_t flags, DB
     uint32_t bucket, totpgs;
     int ret, val;
 
-    /*
-     * We don't really need flags, but leave them for consistency with
-     * __bam_meta2pgset.
-     */
     ip = vdp->thread_info;
 
     DB_ASSERT(dbp->env, pgset != NULL);

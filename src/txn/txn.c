@@ -1348,7 +1348,7 @@ static int __txn_discard(DB_TXN *txn, uint32_t flags)
     rep_check = IS_ENV_REPLICATED(env) && txn->parent == NULL && IS_REAL_TXN(txn);
 
     ENV_ENTER(env, ip);
-    ret = __txn_discard_int(txn, flags);
+    ret = __txn_discard_int(txn);
     if (rep_check && (t_ret = __op_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
     ENV_LEAVE(env, ip);
@@ -1356,12 +1356,9 @@ static int __txn_discard(DB_TXN *txn, uint32_t flags)
 }
 
 /*
- * __txn_discard --
  *	Free the per-process resources associated with this txn handle.
- *
- * PUBLIC: int __txn_discard_int (DB_TXN *, uint32_t flags);
  */
-int __txn_discard_int(DB_TXN *txn, uint32_t flags)
+int __txn_discard_int(DB_TXN *txn)
 {
     DB_TXNMGR *mgr;
     ENV *env;

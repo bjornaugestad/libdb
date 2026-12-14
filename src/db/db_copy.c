@@ -15,11 +15,8 @@
  * db_copy --
  *	Copy a database file coordinated with mpool.
  * This is for backward compatibility to the quick fix in 5.2.
- *
- * EXTERN: int db_copy __P((DB_ENV *,
- * EXTERN:     const char *, const char *, const char *));
  */
-int db_copy(DB_ENV *dbenv, const char *dbfile, const char *target, const char *passwd)
+int db_copy(DB_ENV *dbenv, const char *dbfile, const char *target)
 {
     return (__db_dbbackup_pp(dbenv, dbfile, target, 0));
 }

@@ -2698,7 +2698,7 @@ static int __db_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t f
         ret = __bam_meta2pgset(dbp, vdp, (BTMETA *)h, flags, pgset);
         break;
     case P_HASHMETA:
-        ret = __ham_meta2pgset(dbp, vdp, (HMETA *)h, flags, pgset);
+        ret = __ham_meta2pgset(dbp, vdp, (HMETA *)h, pgset);
         break;
     case P_HEAPMETA:
         ret = __heap_meta2pgset(dbp, vdp, (HEAPMETA *)h, pgset);

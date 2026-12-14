@@ -3014,7 +3014,6 @@ typedef struct entry {
 #ifndef	_DB_EXT_DEF_IN_
 #define	_DB_EXT_DEF_IN_
 
-#define	db_copy db_copy
 #define	db_get_multiple db_get_multiple
 #define	db_create db_create
 #define	db_strerror db_strerror
@@ -3082,7 +3081,7 @@ typedef struct entry {
 extern "C" {
 #endif
 
-int db_copy (DB_ENV *, const char *, const char *, const char *);
+int db_copy (DB_ENV *, const char *, const char *);
 int db_get_multiple (DB *, DB_TXN *, DBT *, DBT *, int *, u_int32_t, u_int32_t);
 int db_create (DB **, DB_ENV *, u_int32_t);
 char *db_strerror (int);

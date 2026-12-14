@@ -124,7 +124,7 @@ int __ham_vrfy_hashing(DBC *, uint32_t, HMETA *, uint32_t, db_pgno_t, uint32_t,
                        uint32_t(*) __P((DB *, const void *, uint32_t)));
 int __ham_salvage(DB *, VRFY_DBINFO *, db_pgno_t, PAGE *, void *, int (*)(void *, const void *),
                   uint32_t);
-int __ham_meta2pgset(DB *, VRFY_DBINFO *, HMETA *, uint32_t, DB *);
+int __ham_meta2pgset(DB *, VRFY_DBINFO *, HMETA *, DB *);
 
 #if defined(__cplusplus)
 }

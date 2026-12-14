@@ -972,9 +972,7 @@ static int __partc_writelock(DBC *dbc)
 }
 
 /*
- * __partc_close
  *	Close interface to partitioned cursors.
- *
  */
 static int __partc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
 {

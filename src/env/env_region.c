@@ -18,7 +18,7 @@ static int __env_des_get(ENV *, REGINFO *, REGINFO *, REGION **);
 static int __env_faultmem(ENV *, void *, size_t, int);
 static int __env_sys_attach(ENV *, REGINFO *, REGION *);
 static int __env_sys_detach(ENV *, REGINFO *, int);
-static void __env_des_destroy(ENV *, REGION *);
+static void __env_des_destroy(REGION *);
 static void __env_remove_file(ENV *);
 
 /*
@@ -1087,7 +1087,7 @@ err: /* Discard the underlying region. */
 
     /* Discard the REGION structure if we created it. */
     if (F_ISSET(infop, REGION_CREATE)) {
-        __env_des_destroy(env, rp);
+        __env_des_destroy(rp);
         F_CLR(infop, REGION_CREATE);
     }
 
@@ -1162,7 +1162,7 @@ int __env_region_detach(ENV *env, REGINFO *infop, int destroy)
 
     /* If we destroyed the region, discard the REGION structure. */
     if (destroy)
-        __env_des_destroy(env, rp);
+        __env_des_destroy(rp);
 
     /* Destroy the structure. */
     if (infop->name != NULL)
@@ -1376,7 +1376,7 @@ static int __env_des_get(ENV *env, REGINFO *env_infop, REGINFO *infop, REGION **
 /*
  *	Destroy a reference to a REGION.
  */
-static void __env_des_destroy(ENV *env, REGION *rp)
+static void __env_des_destroy(REGION *rp)
 {
     rp->id = INVALID_REGION_ID;
 }

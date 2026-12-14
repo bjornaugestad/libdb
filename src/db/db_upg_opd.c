@@ -13,7 +13,7 @@
 #include "dbinc/btree.h"
 
 static int __db_build_bi(DB *, DB_FH *, PAGE *, PAGE *, uint32_t, int *);
-static int __db_build_ri(DB *, DB_FH *, PAGE *, PAGE *, uint32_t, int *);
+static int __db_build_ri(DB *, PAGE *, PAGE *, uint32_t, int *);
 static int __db_up_ovref(DB *, DB_FH *, db_pgno_t);
 
 #define GET_PAGE(dbp, fhp, pgno, page)                                                             \
@@ -133,7 +133,7 @@ int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *
             if (sorted) {
                 if ((ret = __db_build_bi(dbp, fhp, ipage, page, indx, &nomem)) != 0)
                     goto err;
-            } else if ((ret = __db_build_ri(dbp, fhp, ipage, page, indx, &nomem)) != 0)
+            } else if ((ret = __db_build_ri(dbp, ipage, page, indx, &nomem)) != 0)
                 goto err;
             if (nomem) {
                 indx = 0;
@@ -263,10 +263,9 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
 }
 
 /*
- * __db_build_ri --
  *	Build a RINTERNAL entry for an internal parent page.
  */
-static int __db_build_ri(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t indx, int *nomemp)
+static int __db_build_ri(DB *dbp, PAGE *ipage, PAGE *page, uint32_t indx, int *nomemp)
 {
     RINTERNAL ri;
     db_indx_t *inp;

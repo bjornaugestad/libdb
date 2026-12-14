@@ -240,7 +240,7 @@ int __txn_ckp_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
         return ret;
 
     if (op == DB_TXN_BACKWARD_ROLL)
-        __db_txnlist_ckp(env, info, lsnp);
+        __db_txnlist_ckp(info, lsnp);
 
     *lsnp = argp->last_ckp;
     __os_free(env, argp);
@@ -535,7 +535,7 @@ int __txn_ckp_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
         return ret;
 
     if (op == DB_TXN_BACKWARD_ROLL)
-        __db_txnlist_ckp(env, info, lsnp);
+        __db_txnlist_ckp(info, lsnp);
 
     *lsnp = argp->last_ckp;
     __os_free(env, argp);

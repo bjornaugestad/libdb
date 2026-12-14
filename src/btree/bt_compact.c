@@ -25,7 +25,7 @@ static int __bam_merge_internal(DBC *, DBC *, int, DB_COMPACT *, int *, int *);
 static int __bam_merge_pages(DBC *, DBC *, DB_COMPACT *);
 static int __bam_merge_records (DBC *, DBC *, uint32_t, DB_COMPACT *, int *);
 static int __bam_truncate_internal_overflow (DBC *, PAGE *, DB_COMPACT *, int *);
-static int __bam_truncate_root_page (DBC *, PAGE *, uint32_t, DB_COMPACT *, int *);
+static int __bam_truncate_root_page (DBC *, PAGE *, uint32_t, int *);
 
 #ifdef HAVE_FTRUNCATE
 static int __bam_savekey(DBC *, int, DBT *);
@@ -1820,7 +1820,7 @@ static int __bam_compact_dups( DBC *dbc, PAGE **ppg, uint32_t factor, int have_l
                     goto err;
             }
             pgno = bo->pgno;
-            if ((ret = __bam_truncate_root_page(dbc, *ppg, i, c_data, pgs_donep)) != 0)
+            if ((ret = __bam_truncate_root_page(dbc, *ppg, i, pgs_donep)) != 0)
                 goto err;
             /* Just in case it should move.  Could it? */
             bo = GET_BOVERFLOW(dbp, *ppg, i);
@@ -1918,7 +1918,7 @@ done:
  *    the root of an off page dup tree or the head of an overflow.
  * The page is reference by the pg/indx passed in.
  */
-static int __bam_truncate_root_page( DBC *dbc, PAGE *pg, uint32_t indx, DB_COMPACT *c_data, int *pgs_donep)
+static int __bam_truncate_root_page( DBC *dbc, PAGE *pg, uint32_t indx, int *pgs_donep)
 {
     BINTERNAL *bi;
     BOVERFLOW *bo;
@@ -1970,7 +1970,7 @@ static int __bam_truncate_internal_overflow( DBC *dbc, PAGE *page, DB_COMPACT *c
             continue;
         bo = (BOVERFLOW *)(bi->data);
         if (bo->pgno > c_data->compact_truncate &&
-            (ret = __bam_truncate_root_page(dbc, page, indx, c_data, pgs_donep)) != 0)
+            (ret = __bam_truncate_root_page(dbc, page, indx, pgs_donep)) != 0)
             break;
         if ((ret = __db_truncate_overflow(dbc, bo->pgno, NULL, c_data, pgs_donep)) != 0)
             break;

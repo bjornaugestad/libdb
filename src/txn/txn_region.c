@@ -281,7 +281,7 @@ int __txn_env_refresh(ENV *env)
             /* Prepared transactions are OK. */
             txnid = txn->txnid;
             if (((TXN_DETAIL *)txn->td)->status == TXN_PREPARED) {
-                if ((ret = __txn_discard_int(txn, 0)) != 0) {
+                if ((ret = __txn_discard_int(txn)) != 0) {
                     __db_err(env, ret, DB_STR_A("4509", "unable to discard txn %#lx", "%#lx"),
                              (u_long)txnid);
                     break;
