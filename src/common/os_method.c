@@ -76,8 +76,8 @@ int db_env_set_func_ftruncate(int (*func_ftruncate)(int, off_t))
 }
 
 /*
- * EXTERN: int db_env_set_func_ioinfo (int (*(const char *,
- * EXTERN:     int, uint32_t *, uint32_t *, uint32_t *)));
+ * EXTERN: int db_env_set_func_ioinfo (int (*)(const char *,
+ * EXTERN:     int, uint32_t *, uint32_t *, uint32_t *));
  */
 int db_env_set_func_ioinfo(
     int (*func_ioinfo)(const char *, int, uint32_t *, uint32_t *, uint32_t *))
@@ -88,8 +88,8 @@ int db_env_set_func_ioinfo(
 
 /*
  * EXTERN: int db_env_set_func_file_map
- * EXTERN:    (int (*)(DB_ENV *, char *, size_t, int, void **,
- * EXTERN:    int (*)(DB_ENV *, void *)));
+ * EXTERN:    (int (*)(DB_ENV *, char *, size_t, int, void **),
+ * EXTERN:    int (*)(DB_ENV *, void *));
  */
 int db_env_set_func_file_map(int (*func_file_map)(DB_ENV *, char *, size_t, int, void **),
     int (*func_file_unmap)(DB_ENV *, void *))
@@ -101,8 +101,8 @@ int db_env_set_func_file_map(int (*func_file_map)(DB_ENV *, char *, size_t, int,
 
 /*
  * EXTERN: int db_env_set_func_region_map
- * EXTERN:    (int (*)(DB_ENV *, char *, size_t, int *, void **,
- * EXTERN:    int (*)(DB_ENV *, void *)));
+ * EXTERN:    (int (*)(DB_ENV *, char *, size_t, int *, void **),
+ * EXTERN:    int (*)(DB_ENV *, void *));
  */
 int db_env_set_func_region_map(int (*func_region_map)(DB_ENV *, char *, size_t, int *, void **),
     int (*func_region_unmap)(DB_ENV *, void *))

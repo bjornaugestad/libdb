@@ -29,9 +29,9 @@ static int __env_get_intermediate_dir_mode(DB_ENV *, const char **);
 static int __env_get_metadata_dir(DB_ENV *, const char **);
 static int __env_get_shm_key(DB_ENV *, long *);
 static int __env_get_thread_count(DB_ENV *, uint32_t *);
-static int __env_get_thread_id_fn __P((DB_ENV *, void (**)(DB_ENV *, pid_t *, db_threadid_t *)));
-static int __env_get_thread_id_string_fn __P((DB_ENV *,
-                                              char *(**)(DB_ENV *, pid_t, db_threadid_t, char *)));
+static int __env_get_thread_id_fn(DB_ENV *, void (**)(DB_ENV *, pid_t *, db_threadid_t *));
+static int __env_get_thread_id_string_fn(DB_ENV *,
+                                              char *(**)(DB_ENV *, pid_t, db_threadid_t, char *));
 static int __env_get_timeout(DB_ENV *, db_timeout_t *, uint32_t);
 static int __env_get_tmp_dir(DB_ENV *, const char **);
 static int __env_get_verbose(DB_ENV *, uint32_t, int *);
@@ -40,11 +40,11 @@ static int __env_set_app_dispatch(DB_ENV *, int (*)(DB_ENV *, DBT *, DB_LSN *, d
 static int __env_set_event_notify(DB_ENV *, void (*)(DB_ENV *, uint32_t, void *));
 static int __env_get_feedback(DB_ENV *, void (**)(DB_ENV *, int, int));
 static int __env_set_feedback(DB_ENV *, void (*)(DB_ENV *, int, int));
-static int __env_get_isalive __P((DB_ENV *, int (**)(DB_ENV *, pid_t, db_threadid_t, uint32_t)));
-static int __env_set_isalive __P((DB_ENV *, int (*)(DB_ENV *, pid_t, db_threadid_t, uint32_t)));
+static int __env_get_isalive(DB_ENV *, int (**)(DB_ENV *, pid_t, db_threadid_t, uint32_t));
+static int __env_set_isalive(DB_ENV *, int (*)(DB_ENV *, pid_t, db_threadid_t, uint32_t));
 static int __env_set_thread_id(DB_ENV *, void (*)(DB_ENV *, pid_t *, db_threadid_t *));
-static int __env_set_thread_id_string __P((DB_ENV *,
-                                           char *(*)(DB_ENV *, pid_t, db_threadid_t, char *)));
+static int __env_set_thread_id_string(DB_ENV *,
+                                           char *(*)(DB_ENV *, pid_t, db_threadid_t, char *));
 
 /*
  * db_env_create --

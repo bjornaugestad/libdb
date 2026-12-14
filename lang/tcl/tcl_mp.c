@@ -33,10 +33,7 @@ static int      tcl_PgIsset (Tcl_Interp *, int, Tcl_Obj * CONST*, void *, DBTCL_
  *
  * PUBLIC: void _MpInfoDelete (Tcl_Interp *, DBTCL_INFO *);
  */
-void
-_MpInfoDelete(interp, mpip)
-	Tcl_Interp *interp;		/* Interpreter */
-	DBTCL_INFO *mpip)		/* Info for mp */
+void _MpInfoDelete(Tcl_Interp *interp, DBTCL_INFO *mpip)
 {
 	DBTCL_INFO *nextp, *p;
 
