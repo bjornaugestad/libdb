@@ -64,7 +64,7 @@ def handle_methods():
 
 def ext_functions():
     t = EXT.read_text()
-    return sorted(set(re.findall(r"^(?:int|char \*|void|u_int32_t) "
+    return sorted(set(re.findall(r"^(?:int|char \*|void|uint32_t) "
                                  r"((?:db_[a-z_]+)|log_compare) __P", t, re.M)))
 
 

@@ -39,7 +39,7 @@ The following code fragment illustrates a database open:
 ...
 
 DB *dbp;           /* DB structure handle */
-u_int32_t flags;   /* database open flags */
+uint32_t flags;   /* database open flags */
 int ret;           /* function return value */
 
 /* Initialize the structure. This

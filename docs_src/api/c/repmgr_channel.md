@@ -10,7 +10,7 @@ source: docs/api_reference/C/repmgr_channel.html
 
 int
 DB_ENV->repmgr_channel(DB_ENV *env, int eid, DB_CHANNEL **channelp, 
-    u_int32_t flags);  
+    uint32_t flags);  
 ```
 
 The `DB_ENV->repmgr_channel()` method returns a DB_CHANNEL handle. This is used to create and manage custom message traffic between the sites in the replication group.

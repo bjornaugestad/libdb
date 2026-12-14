@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbset_re_len.html
 #include <db.h>
 
 int
-DB->set_re_len(DB *db, u_int32_t re_len);  
+DB->set_re_len(DB *db, uint32_t re_len);  
 ```
 
 For the Queue access method, specify that the records are of length **re_len**. For the Queue access method, the record length must be enough smaller than the database's page size that at least one record plus the database page's metadata information can fit on each database page.

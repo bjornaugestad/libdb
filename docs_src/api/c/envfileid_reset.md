@@ -9,7 +9,7 @@ source: docs/api_reference/C/envfileid_reset.html
 #include <db.h>
 
 int
-DB_ENV->fileid_reset(DB_ENV *dbenv, const char *file, u_int32_t flags);  
+DB_ENV->fileid_reset(DB_ENV *dbenv, const char *file, uint32_t flags);  
 ```
 
 The `DB_ENV->fileid_reset()` method allows database files to be copied, and then the copy used in the same database environment as the original.

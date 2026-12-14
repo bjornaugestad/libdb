@@ -9,7 +9,7 @@ source: docs/api_reference/C/mutexset_init.html
 #include <db.h>
 
 int
-DB_ENV->mutex_set_init(DB_ENV *dbenv, u_int32_t init); 
+DB_ENV->mutex_set_init(DB_ENV *dbenv, uint32_t init); 
 ```
 
 Configure the inital number of mutexes to allocate.

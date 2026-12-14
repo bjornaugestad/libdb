@@ -10,7 +10,7 @@ source: docs/api_reference/C/logput.html
 
 int
 DB_ENV->log_put(DB_ENV *env,
-    DB_LSN *lsn, const DBT *data, u_int32_t flags);  
+    DB_LSN *lsn, const DBT *data, uint32_t flags);  
 ```
 
 The `DB_ENV->log_put()` method appends records to the log. The <a href="lsn.md" class="link" title="Chapter 7.  The DB_LSN Handle">DB_LSN</a> of the put record is returned in the **lsn** parameter.

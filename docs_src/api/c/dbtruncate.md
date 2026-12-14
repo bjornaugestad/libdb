@@ -10,7 +10,7 @@ source: docs/api_reference/C/dbtruncate.html
 
 int
 DB->truncate(DB *db,
-    DB_TXN *txnid, u_int32_t *countp, u_int32_t flags);  
+    DB_TXN *txnid, uint32_t *countp, uint32_t flags);  
 ```
 
 The `DB->truncate()` method empties the database, discarding all records it contains. The number of records discarded from the database is returned in **countp**.

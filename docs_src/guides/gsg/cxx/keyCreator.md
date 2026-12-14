@@ -100,9 +100,9 @@ my_callback(Db *dbp, const Dbt *pkey, const Dbt *pdata, Dbt *skey)
 
     // Now assign secondary keys to each element of the array. 
     tmpdbt[0].set_data(tmpdata1);
-    tmpdbt[0].set_size((u_int32_t)strlen(tmpdbt[0].data) + 1);
+    tmpdbt[0].set_size((uint32_t)strlen(tmpdbt[0].data) + 1);
     tmpdbt[1].set_data(tmpdata2);
-    tmpdbt[1].set_size((u_int32_t)strlen(tmpdbt[1].data) + 1);
+    tmpdbt[1].set_size((uint32_t)strlen(tmpdbt[1].data) + 1);
 
     // Now we set flags for the returned Dbt. DB_DBT_MULTIPLE is
     // required in order for DB to know that the Dbt references an 

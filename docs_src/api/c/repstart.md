@@ -9,7 +9,7 @@ source: docs/api_reference/C/repstart.html
 #include <db.h>
 
 int
-DB_ENV->rep_start(DB_ENV *env, DBT *cdata, u_int32_t flags);  
+DB_ENV->rep_start(DB_ENV *env, DBT *cdata, uint32_t flags);  
 ```
 
 The `DB_ENV->rep_start()` method configures the database environment as a client or master in a group of replicated database environments.

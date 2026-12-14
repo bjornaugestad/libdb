@@ -8,7 +8,7 @@ source: docs/api_reference/C/txnid.html
 ``` c
 #include <db.h>
 
-u_int32_t
+uint32_t
 DB_TXN->id(DB_TXN *tid);  
 ```
 

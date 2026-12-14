@@ -9,7 +9,7 @@ source: docs/api_reference/C/envset_mp_tablesize.html
 #include <db.h>
 
 int
-DB_ENV->set_mp_tablesize(DB_ENV *dbenv, u_int32_t tablesize);  
+DB_ENV->set_mp_tablesize(DB_ENV *dbenv, uint32_t tablesize);  
 ```
 
 The `DB_ENV->set_mp_tablesize()` method overrides the calculated hash table size. This value is then internally adjusted to a nearby prime number in order to enhance the hashing algorithm.

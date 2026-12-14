@@ -697,8 +697,8 @@ class TpcbExample {
 
 // Simulate the following C struct:
 // struct Defrec {
-//     u_int32_t   id;
-//     u_int32_t   balance;
+//     uint32_t   id;
+//     uint32_t   balance;
 //     u_int8_t    pad[RECLEN - sizeof(int) - sizeof(int)];
 // };
 
@@ -737,11 +737,11 @@ class Defrec {
 
 // Simulate the following C struct:
 // struct Histrec {
-//     u_int32_t   aid;
-//     u_int32_t   bid;
-//     u_int32_t   tid;
-//     u_int32_t   amount;
-//     u_int8_t    pad[RECLEN - 4 * sizeof(u_int32_t)];
+//     uint32_t   aid;
+//     uint32_t   bid;
+//     uint32_t   tid;
+//     uint32_t   amount;
+//     u_int8_t    pad[RECLEN - 4 * sizeof(uint32_t)];
 // };
 
 class Histrec {

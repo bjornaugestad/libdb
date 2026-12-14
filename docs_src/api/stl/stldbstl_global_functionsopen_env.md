@@ -8,10 +8,10 @@ source: docs/api_reference/STL/stldbstl_global_functionsopen_env.html
 ### Function Details
 
 ``` c
- DbEnv* open_env(const char *env_home, u_int32_t set_flags,
-    u_int32_t oflags=DB_CREATE|DB_INIT_MPOOL, 
-    u_int32_t cachesize=4 *1024 *1024, int mode=0644,
-    u_int32_t cflags=0)
+ DbEnv* open_env(const char *env_home, uint32_t set_flags,
+    uint32_t oflags=DB_CREATE|DB_INIT_MPOOL, 
+    uint32_t cachesize=4 *1024 *1024, int mode=0644,
+    uint32_t cflags=0)
  
 ```
 

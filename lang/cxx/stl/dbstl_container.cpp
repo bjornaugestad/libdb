@@ -27,9 +27,9 @@ void __os_gettime(ENV *env, db_timespec *tp, int monotonic);
 START_NS(dbstl)
 
 using std::string;
-u_int32_t db_container::g_db_file_suffix_ = 0;
+uint32_t db_container::g_db_file_suffix_ = 0;
 
-void set_global_dbfile_suffix_number(u_int32_t num)
+void set_global_dbfile_suffix_number(uint32_t num)
 {
 	db_container::g_db_file_suffix_ = num;
 }
@@ -112,7 +112,7 @@ void db_container::init_members(const db_container&dbctnr)
 	dbenv_ = dbctnr.dbenv_;
 }
 void db_container::open_db_handles(Db *&pdb, DbEnv *&penv, DBTYPE dbtype, 
-    u_int32_t oflags, u_int32_t sflags)
+    uint32_t oflags, uint32_t sflags)
 {
 	if (pdb == NULL) {
 		pdb = open_db(penv, NULL, dbtype, oflags, sflags);
@@ -140,7 +140,7 @@ Db* db_container::clone_db_config(Db *dbp, string &dbfname)
 	Db *tdb = NULL;
 	int ret;
 	DBTYPE dbtype;
-	u_int32_t oflags, sflags;
+	uint32_t oflags, sflags;
 	const char *dbfilename, *dbname, *tdbname;
 
 	BDBOP2(dbp->get_type(&dbtype), ret, dbp->close(0));
@@ -183,7 +183,7 @@ int db_container::construct_db_file_name(string &filename) const
 
 void db_container::set_auto_commit(Db *db) 
 {
-	u_int32_t envof, envf, dbf;
+	uint32_t envof, envf, dbf;
 
 	if (db == NULL || dbenv_ == NULL) {
 		auto_commit_ = false;
@@ -225,7 +225,7 @@ void db_container::verify_db_handles(const db_container &cntnr) const
 	const char *home = NULL, *home2 = NULL, *dbf = NULL, *dbn = NULL,
 	    *dbf2 = NULL, *dbn2 = NULL;
 	int ret = 0;
-	u_int32_t flags = 0, flags2 = 0;
+	uint32_t flags = 0, flags2 = 0;
 	bool same_dbfile, same_dbname, anonymous_inmemdbs;
 	// Check the two database handles do not refer to the same database.
 	// If they don't point to two anonymous databases at the same time,
@@ -291,17 +291,17 @@ void close_db(Db *pdb)
 	ResourceManager::instance()->close_db(pdb);
 }
 
-DbTxn* begin_txn(u_int32_t flags, DbEnv*env) 
+DbTxn* begin_txn(uint32_t flags, DbEnv*env) 
 {
 	return ResourceManager::instance()->begin_txn(flags, env, 1);
 }
 
-void commit_txn(DbEnv *env, u_int32_t flags) 
+void commit_txn(DbEnv *env, uint32_t flags) 
 {
 	ResourceManager::instance()->commit_txn(env, flags);
 }
 
-void commit_txn(DbEnv *env, DbTxn *txn, u_int32_t flags) 
+void commit_txn(DbEnv *env, DbTxn *txn, uint32_t flags) 
 {
 	ResourceManager::instance()->commit_txn(env, txn, flags);
 }
@@ -338,16 +338,16 @@ void register_db_env(DbEnv *env1)
 }
 
 Db* open_db (DbEnv *penv, const char *filename, DBTYPE dbtype, 
-    u_int32_t oflags, u_int32_t set_flags, int mode, 
-    DbTxn *txn, u_int32_t cflags, const char *dbname) 
+    uint32_t oflags, uint32_t set_flags, int mode, 
+    DbTxn *txn, uint32_t cflags, const char *dbname) 
 {
 	return ResourceManager::instance()->open_db(
 	    penv, filename, dbtype, oflags, set_flags, mode, txn, 
 	    cflags, dbname);
 }
 
-DbEnv* open_env(const char *env_home, u_int32_t set_flags,
-    u_int32_t oflags, u_int32_t cachesize, int mode, u_int32_t cflags)
+DbEnv* open_env(const char *env_home, uint32_t set_flags,
+    uint32_t oflags, uint32_t cachesize, int mode, uint32_t cflags)
 {
 	return ResourceManager::instance()->open_env(
 	    env_home, set_flags, oflags, cachesize, mode, cflags);
@@ -457,10 +457,10 @@ void register_global_object(DbstlGlobalInnerObject *gio)
 	ResourceManager::instance()->register_global_object(gio);
 }
 
-u_int32_t hash_default(Db * /* dbp */, const void *key, u_int32_t len)
+uint32_t hash_default(Db * /* dbp */, const void *key, uint32_t len)
 {
 	const u_int8_t *k, *e;
-	u_int32_t h;
+	uint32_t h;
 
 	k = (const u_int8_t *)key;
 	e = k + len;
@@ -473,7 +473,7 @@ u_int32_t hash_default(Db * /* dbp */, const void *key, u_int32_t len)
 
 bool DbstlMultipleDataIterator::next(Dbt &data)
 {
-	if (*p_ == (u_int32_t)-1) {
+	if (*p_ == (uint32_t)-1) {
 		data.set_data(0);
 		data.set_size(0);
 		p_ = 0;
@@ -488,7 +488,7 @@ bool DbstlMultipleDataIterator::next(Dbt &data)
 
 bool DbstlMultipleKeyDataIterator::next(Dbt &key, Dbt &data)
 {
-	if (*p_ == (u_int32_t)-1) {
+	if (*p_ == (uint32_t)-1) {
 		key.set_data(0);
 		key.set_size(0);
 		data.set_data(0);
@@ -509,7 +509,7 @@ bool DbstlMultipleKeyDataIterator::next(Dbt &key, Dbt &data)
 
 bool DbstlMultipleRecnoDataIterator::next(db_recno_t &recno, Dbt &data)
 {
-	if (*p_ == (u_int32_t)0) {
+	if (*p_ == (uint32_t)0) {
 		recno = 0;
 		data.set_data(0);
 		data.set_size(0);

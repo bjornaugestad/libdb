@@ -10,7 +10,7 @@ source: docs/api_reference/C/dbkey_range.html
 
 int
 DB->key_range(DB *db, DB_TXN *txnid,
-    DBT *key, DB_KEY_RANGE *key_range, u_int32_t flags);  
+    DBT *key, DB_KEY_RANGE *key_range, uint32_t flags);  
 ```
 
 The `DB->key_range()` method returns an estimate of the proportion of keys that are less than, equal to, and greater than the specified key. The underlying database must be of type Btree.

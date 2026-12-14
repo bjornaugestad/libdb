@@ -42,7 +42,7 @@ public:
 private:
     Db db_;
     std::string dbFileName_;
-    u_int32_t cFlags_;
+    uint32_t cFlags_;
 
     // Make sure the default constructor is private
     // We don't want it used.

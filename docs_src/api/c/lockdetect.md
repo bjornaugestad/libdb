@@ -10,7 +10,7 @@ source: docs/api_reference/C/lockdetect.html
 
 int
 DB_ENV->lock_detect(DB_ENV *env,
-    u_int32_t flags, u_int32_t atype, int *rejected);  
+    uint32_t flags, uint32_t atype, int *rejected);  
 ```
 
 The `DB_ENV->lock_detect()` method runs one iteration of the deadlock detector. The deadlock detector traverses the lock table and marks one of the participating lock requesters for rejection in each deadlock it finds.

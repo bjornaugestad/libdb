@@ -35,17 +35,17 @@ INCLUDE
  */
 BEGIN split		50	62
 DB	fileid		int32_t		ld
-OP	opflags		u_int32_t	lu
+OP	opflags		uint32_t	lu
 ARG	left		db_pgno_t	lu
 POINTER	llsn		DB_LSN *	lu
 ARG	right		db_pgno_t	lu
 POINTER	rlsn		DB_LSN *	lu
-ARG	indx		u_int32_t	lu
+ARG	indx		uint32_t	lu
 ARG	npgno		db_pgno_t	lu
 POINTER	nlsn		DB_LSN *	lu
 ARG	ppgno		db_pgno_t	lu
 POINTER	plsn		DB_LSN *	lu
-ARG	pindx		u_int32_t	lu
+ARG	pindx		uint32_t	lu
 PGDBT	pg		DBT		s
 HDR	pentry		DBT		s
 HDR	rentry		DBT		s
@@ -57,16 +57,16 @@ ARG	left		db_pgno_t	lu
 POINTER	llsn		DB_LSN *	lu
 ARG	right		db_pgno_t	lu
 POINTER	rlsn		DB_LSN *	lu
-ARG	indx		u_int32_t	lu
+ARG	indx		uint32_t	lu
 ARG	npgno		db_pgno_t	lu
 POINTER	nlsn		DB_LSN *	lu
 ARG	ppgno		db_pgno_t	lu
 POINTER	plsn		DB_LSN *	lu
-ARG	pindx		u_int32_t	lu
+ARG	pindx		uint32_t	lu
 PGDBT	pg		DBT		s
 DBT	pentry		DBT		s
 DBT	rentry		DBT		s
-ARG	opflags		u_int32_t	lu
+ARG	opflags		uint32_t	lu
 END
 
 BEGIN_COMPAT split	42	62
@@ -75,12 +75,12 @@ ARG	left		db_pgno_t	lu
 POINTER	llsn		DB_LSN *	lu
 ARG	right		db_pgno_t	lu
 POINTER	rlsn		DB_LSN *	lu
-ARG	indx		u_int32_t	lu
+ARG	indx		uint32_t	lu
 ARG	npgno		db_pgno_t	lu
 POINTER	nlsn		DB_LSN *	lu
 ARG	root_pgno	db_pgno_t	lu
 PGDBT	pg		DBT		s
-ARG	opflags		u_int32_t	lu
+ARG	opflags		uint32_t	lu
 END
 
 /*
@@ -116,9 +116,9 @@ BEGIN adj		42	55
 DB	fileid		int32_t		ld
 ARG	pgno		db_pgno_t	lu
 POINTER	lsn		DB_LSN *	lu
-ARG	indx		u_int32_t	lu
-ARG	indx_copy	u_int32_t	lu
-ARG	is_insert	u_int32_t	lu
+ARG	indx		uint32_t	lu
+ARG	indx_copy	uint32_t	lu
+ARG	is_insert	uint32_t	lu
 END
 
 /*
@@ -134,9 +134,9 @@ BEGIN cadjust		42	56
 DB	fileid		int32_t		ld
 ARG	pgno		db_pgno_t	lu
 POINTER	lsn		DB_LSN *	lu
-ARG	indx		u_int32_t	lu
+ARG	indx		uint32_t	lu
 ARG	adjust		int32_t		ld
-ARG	opflags		u_int32_t	lu
+ARG	opflags		uint32_t	lu
 END
 
 /*
@@ -150,7 +150,7 @@ BEGIN cdel		42	57
 DB	fileid		int32_t		ld
 ARG	pgno		db_pgno_t	lu
 POINTER	lsn		DB_LSN *	lu
-ARG	indx		u_int32_t	lu
+ARG	indx		uint32_t	lu
 END
 
 /*
@@ -169,12 +169,12 @@ BEGIN repl		42	58
 DB	fileid		int32_t		ld
 ARG	pgno		db_pgno_t	lu
 POINTER	lsn		DB_LSN *	lu
-ARG	indx		u_int32_t	lu
-ARG	isdeleted	u_int32_t	lu
+ARG	indx		uint32_t	lu
+ARG	isdeleted	uint32_t	lu
 DBT	orig		DBT		s
 DBT	repl		DBT		s
-ARG	prefix		u_int32_t	lu
-ARG	suffix		u_int32_t	lu
+ARG	prefix		uint32_t	lu
+ARG	suffix		uint32_t	lu
 END
 
 /*
@@ -191,8 +191,8 @@ BEGIN irep		50	67
 DB	fileid		int32_t		ld
 ARG	pgno		db_pgno_t	lu
 POINTER	lsn		DB_LSN *	lu
-ARG	indx		u_int32_t	lu
-OP	ptype		u_int32_t	lu
+ARG	indx		uint32_t	lu
+OP	ptype		uint32_t	lu
 HDR	hdr		DBT		s
 DATA	data		DBT		s
 HDR	old		DBT		s
@@ -227,11 +227,11 @@ ARG	to_pgno		db_pgno_t	lu
 /* Left page of root split. */
 ARG	left_pgno	db_pgno_t	lu
 /* First index of dup set. Also used as adjustment. */
-ARG	first_indx	u_int32_t	lu
+ARG	first_indx	uint32_t	lu
 /* Index entry is from. */
-ARG	from_indx	u_int32_t	lu
+ARG	from_indx	uint32_t	lu
 /* Index where entry went. */
-ARG	to_indx		u_int32_t	lu
+ARG	to_indx		uint32_t	lu
 END
 
 /*
@@ -249,7 +249,7 @@ ARG	root		db_pgno_t	ld
 /* Recno of the adjustment. */
 ARG	recno		db_recno_t	ld
 /* Order number of the adjustment. */
-ARG	order		u_int32_t	lu
+ARG	order		uint32_t	lu
 END
 
 /*

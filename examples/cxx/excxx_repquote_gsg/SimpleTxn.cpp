@@ -205,10 +205,10 @@ int RepMgr::doloop()
         }
 
         key.set_data(buf);
-        key.set_size((u_int32_t)strlen(buf));
+        key.set_size((uint32_t)strlen(buf));
 
         data.set_data(rbuf);
-        data.set_size((u_int32_t)strlen(rbuf));
+        data.set_size((uint32_t)strlen(rbuf));
 
         if ((ret = dbp->put(NULL, &key, &data, 0)) != 0)
         {
@@ -234,7 +234,7 @@ int RepMgr::print_stocks(Db *dbp)
 #define    MAXDATASIZE    20
     char keybuf[MAXKEYSIZE + 1], databuf[MAXDATASIZE + 1];
     int ret, t_ret;
-    u_int32_t keysize, datasize;
+    uint32_t keysize, datasize;
 
      if ((ret = dbp->cursor(NULL, &dbc, 0)) != 0) {
         dbp->err(ret, "can't open cursor");

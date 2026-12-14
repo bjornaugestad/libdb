@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbstat_print.html
 #include <db.h>
 
 int
-DB->stat_print(DB *db, u_int32_t flags);  
+DB->stat_print(DB *db, uint32_t flags);  
 ```
 
 The `DB->stat_print()` method displays the database statistical information, as described for the <a href="dbstat.md" class="xref" title="DB-&gt;stat()">DB-&gt;stat()</a> method. The information is printed to a specified output channel (see the <a href="envset_msgfile.md" class="xref" title="DB_ENV-&gt;set_msgfile()">DB_ENV-&gt;set_msgfile()</a> method for more information), or passed to an application callback function (see the <a href="envset_msgcall.md" class="xref" title="DB_ENV-&gt;set_msgcall()">DB_ENV-&gt;set_msgcall()</a> method for more information).

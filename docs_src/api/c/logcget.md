@@ -9,7 +9,7 @@ source: docs/api_reference/C/logcget.html
 #include <db.h>
 
 int
-DB_LOGC->get(DB_LOGC *logc, DB_LSN *lsn, DBT *data, u_int32_t flags);  
+DB_LOGC->get(DB_LOGC *logc, DB_LSN *lsn, DBT *data, uint32_t flags);  
 ```
 
 The `DB_LOGC->get()` method returns records from the log.

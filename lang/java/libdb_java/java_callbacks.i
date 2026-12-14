@@ -67,7 +67,7 @@ static void __dbj_message(const DB_ENV *dbenv, const char *msg)
 		__dbj_detach();
 }
 
-static void __dbj_repmgr_msg_dispatch(DB_ENV *dbenv, DB_CHANNEL *chan, DBT *msgs, u_int32_t nmsgs, u_int32_t flags)
+static void __dbj_repmgr_msg_dispatch(DB_ENV *dbenv, DB_CHANNEL *chan, DBT *msgs, uint32_t nmsgs, uint32_t flags)
 {
 	int detach;
 	JNIEnv *jenv = __dbj_get_jnienv(&detach);
@@ -75,7 +75,7 @@ static void __dbj_repmgr_msg_dispatch(DB_ENV *dbenv, DB_CHANNEL *chan, DBT *msgs
 	jobject jdbt;
 	jobjectArray jmsgs;
 	jbyteArray jdbtarr;
-	u_int32_t i;
+	uint32_t i;
 
 	if (jdbenv == NULL)
 		return;
@@ -160,7 +160,7 @@ err:	if (detach)
 	return (ret);
 }
 
-static void __dbj_event_notify(DB_ENV *dbenv, u_int32_t event_id, void * info)
+static void __dbj_event_notify(DB_ENV *dbenv, uint32_t event_id, void * info)
 {
 	int detach;
 	JNIEnv *jenv = __dbj_get_jnienv(&detach);
@@ -259,7 +259,7 @@ done:	if (detach)
 
 static int __dbj_rep_transport(DB_ENV *dbenv,
     const DBT *control, const DBT *rec, const DB_LSN *lsn, int envid,
-    u_int32_t flags)
+    uint32_t flags)
 {
 	int detach;
 	JNIEnv *jenv = __dbj_get_jnienv(&detach);
@@ -911,7 +911,7 @@ static int __dbj_h_compare(DB *db, const DBT *dbt1, const DBT *dbt2)
 	return __dbj_am_compare(db, dbt1, dbt2, h_compare_method);
 }
 
-static u_int32_t __dbj_h_hash(DB *db, const void *data, u_int32_t len)
+static uint32_t __dbj_h_hash(DB *db, const void *data, uint32_t len)
 {
 	int detach;
 	JNIEnv *jenv = __dbj_get_jnienv(&detach);
@@ -937,7 +937,7 @@ static u_int32_t __dbj_h_hash(DB *db, const void *data, u_int32_t len)
 	return (ret);
 }
 
-static u_int32_t __dbj_partition(DB *db, DBT *dbt1)
+static uint32_t __dbj_partition(DB *db, DBT *dbt1)
 {
 	int detach, ret;
 	JNIEnv *jenv = __dbj_get_jnienv(&detach);
@@ -1019,7 +1019,7 @@ err:	if (detach)
 	return (ret);
 }
 
-static int __dbj_backup_write(DB_ENV *dbenv, u_int32_t file_pos_gbytes, u_int32_t file_pos_bytes, u_int32_t size, u_int8_t *buf, void *handle) {
+static int __dbj_backup_write(DB_ENV *dbenv, uint32_t file_pos_gbytes, uint32_t file_pos_bytes, uint32_t size, u_int8_t *buf, void *handle) {
 	int detach;
 	JNIEnv *jenv = __dbj_get_jnienv(&detach);
 	jobject jdbenv = (jobject)DB_ENV_INTERNAL(dbenv);
@@ -1057,8 +1057,8 @@ JAVA_CALLBACK(int (*backup_close_fcn)(DB_ENV *,
     const char *, void *), com.sleepycat.db.BackupHandler, backup_close)
 JAVA_CALLBACK(int (*backup_open_fcn)(DB_ENV *,
     const char *, const char *, void **), com.sleepycat.db.BackupHandler, backup_open)
-JAVA_CALLBACK(int (*backup_write_fcn)(DB_ENV *, u_int32_t,
-    u_int32_t, u_int32_t, u_int8_t *, void *), com.sleepycat.db.BackupHandler, backup_write)
+JAVA_CALLBACK(int (*backup_write_fcn)(DB_ENV *, uint32_t,
+    uint32_t, uint32_t, u_int8_t *, void *), com.sleepycat.db.BackupHandler, backup_write)
 JAVA_CALLBACK(void (*db_errcall_fcn)(const DB_ENV *,
     const char *, const char *), com.sleepycat.db.ErrorHandler, error)
 JAVA_CALLBACK(void (*env_feedback_fcn)(DB_ENV *, int, int),
@@ -1067,14 +1067,14 @@ JAVA_CALLBACK(void (*db_msgcall_fcn)(const DB_ENV *, const char *),
     com.sleepycat.db.MessageHandler, message)
 JAVA_CALLBACK(void (*db_panic_fcn)(DB_ENV *, int),
     com.sleepycat.db.PanicHandler, panic)
-JAVA_CALLBACK(void (*event_notify)(DB_ENV *, u_int32_t, void *),
+JAVA_CALLBACK(void (*event_notify)(DB_ENV *, uint32_t, void *),
     com.sleepycat.db.EventHandler, event_notify)
 JAVA_CALLBACK(int (*tx_recover)(DB_ENV *, DBT *, DB_LSN *, db_recops),
     com.sleepycat.db.LogRecordHandler, app_dispatch)
 JAVA_CALLBACK(int (*send)(DB_ENV *, const DBT *, const DBT *,
-			       const DB_LSN *, int, u_int32_t),
+			       const DB_LSN *, int, uint32_t),
     com.sleepycat.db.ReplicationTransport, rep_transport)
-JAVA_CALLBACK(void (*dispatch)(DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t),
+JAVA_CALLBACK(void (*dispatch)(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t),
     com.sleepycat.db.ReplicationManagerMessageDispatch, repmgr_msg_dispatch)
 
 /*
@@ -1105,7 +1105,7 @@ JAVA_CALLBACK(int (*bt_compress_fcn)(DB *, const DBT *, const DBT *,
     com.sleepycat.db.BtreeCompressor, bt_compress)
 JAVA_CALLBACK(int (*bt_decompress_fcn)(DB *, const DBT *, const DBT *,
     DBT *, DBT *, DBT *), com.sleepycat.db.BtreeCompressor, bt_decompress)
-JAVA_CALLBACK(u_int32_t (*db_partition_fcn)(DB *, DBT *),
+JAVA_CALLBACK(uint32_t (*db_partition_fcn)(DB *, DBT *),
     com.sleepycat.db.PartitionHandler, partition)
 JAVA_CALLBACK(size_t (*bt_prefix_fcn)(DB *, const DBT *, const DBT *),
     com.sleepycat.db.BtreePrefixCalculator, bt_prefix)
@@ -1115,5 +1115,5 @@ JAVA_CALLBACK(void (*db_feedback_fcn)(DB *, int, int),
     com.sleepycat.db.FeedbackHandler, db_feedback)
 JAVA_CALLBACK(int (*h_compare_fcn)(DB *, const DBT *, const DBT *),
     java.util.Comparator, h_compare)
-JAVA_CALLBACK(u_int32_t (*h_hash_fcn)(DB *, const void *, u_int32_t),
+JAVA_CALLBACK(uint32_t (*h_hash_fcn)(DB *, const void *, uint32_t),
     com.sleepycat.db.Hasher, h_hash)

@@ -8,7 +8,7 @@ source: docs/api_reference/STL/stldb_base_iteratorget_bulk_retrieval.html
 ### Function Details
 
 ``` c
-u_int32_t get_bulk_retrieval() const
+uint32_t get_bulk_retrieval() const
  
 ```
 

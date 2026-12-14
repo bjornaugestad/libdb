@@ -10,7 +10,7 @@ source: docs/api_reference/C/envget_timeout.html
 
 int
 DB_ENV->get_timeout(DB_ENV *dbenv, db_timeout_t *timeoutp, 
-    u_int32_t flag);  
+    uint32_t flag);  
 ```
 
 The `DB_ENV->get_timeout()` method returns a value, in microseconds, representing either lock or transaction timeouts. These values are set using the <a href="envset_timeout.md" class="xref" title="DB_ENV-&gt;set_timeout()">DB_ENV-&gt;set_timeout()</a> method.

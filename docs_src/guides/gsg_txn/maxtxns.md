@@ -45,7 +45,7 @@ int
 main(void)
 {
     int ret, ret_c;
-    u_int32_t db_flags, env_flags;
+    uint32_t db_flags, env_flags;
     DB *dbp;
     DB_ENV *envp;
     DB_TXN *txn;

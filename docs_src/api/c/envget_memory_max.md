@@ -9,8 +9,8 @@ source: docs/api_reference/C/envget_memory_max.html
 #include <db.h>
 
 int
-DB_ENV->get_memory_max(DB_ENV *dbenv, u_int32_t *gbytesp, 
-                       u_int32_t *bytesp); 
+DB_ENV->get_memory_max(DB_ENV *dbenv, uint32_t *gbytesp, 
+                       uint32_t *bytesp); 
 ```
 
 The `DB_ENV->get_memory_max()` method returns the maximum amount of memory to be used by shared structures other than mutexes and the page cache (memory pool). This value is set using the <a href="envset_memory_max.md" class="xref" title="DB_ENV-&gt;set_memory_max()">DB_ENV-&gt;set_memory_max()</a> method.

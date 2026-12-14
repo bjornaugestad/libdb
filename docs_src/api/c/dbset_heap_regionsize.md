@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbset_heap_regionsize.html
 #include <db.h>
 
 int
-DB->set_heap_regionsize(DB *db, u_int32_t npages);  
+DB->set_heap_regionsize(DB *db, uint32_t npages);  
 ```
 
 Sets the number of pages in a region of a database configured to use the Heap access method. If this method is never called, the default region size for the database's page size will be used. You can set the database page size using the <a href="dbset_pagesize.md" class="xref" title="DB-&gt;set_pagesize()">DB-&gt;set_pagesize()</a> method.

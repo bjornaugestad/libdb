@@ -8,7 +8,7 @@ source: docs/api_reference/STL/stldb_containerget_db_set_flags.html
 ### Function Details
 
 ``` c
-u_int32_t get_db_set_flags() const
+uint32_t get_db_set_flags() const
  
 ```
 

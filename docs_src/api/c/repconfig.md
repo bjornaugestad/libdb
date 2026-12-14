@@ -9,7 +9,7 @@ source: docs/api_reference/C/repconfig.html
 #include <db.h>
 
 int
-DB_ENV->rep_set_config(DB_ENV *env, u_int32_t which, int onoff);  
+DB_ENV->rep_set_config(DB_ENV *env, uint32_t which, int onoff);  
 ```
 
 The `DB_ENV->rep_set_config()` method configures the Berkeley DB replication subsystem.

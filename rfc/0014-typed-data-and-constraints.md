@@ -665,33 +665,33 @@ and PK are correct at all levels. #18 and #33 require 2PL or SSI.
 typedef struct __db_codec DB_CODEC;
 struct __db_codec {
 	const char *name;		/* Stable identity, e.g. "app.text.icu.de-u-ks-level2". */
-	u_int32_t   version;		/* Bump whenever ordering/equality/hash semantics change. */
+	uint32_t   version;		/* Bump whenever ordering/equality/hash semantics change. */
 
 #define	DB_CODEC_TOTAL		0x0001	/* Every function is total over arbitrary bytes. */
 #define	DB_CODEC_MEMCMP		0x0002	/* memcmp(a,b) has the same sign as compare(a,b). */
 #define	DB_CODEC_EQUALIMAGE	0x0004	/* compare(a,b)==0 iff a and b are byte-identical. */
 #define	DB_CODEC_FIXED		0x0008	/* Every value is exactly fixed_len bytes. */
-	u_int32_t   flags;
-	u_int32_t   fixed_len;
+	uint32_t   flags;
+	uint32_t   fixed_len;
 
 	/* All functions: reads bounded by [p, p+len); must not allocate,
 	 * lock, call libdb, or fault; must be deterministic. */
-	int	  (*compare)(const DB_CODEC *, const u_int8_t *a, u_int32_t alen,
-		      const u_int8_t *b, u_int32_t blen);
-	int	  (*equal)(const DB_CODEC *, const u_int8_t *a, u_int32_t alen,
-		      const u_int8_t *b, u_int32_t blen);	/* NULL: compare()==0 */
-	u_int32_t (*hash)(const DB_CODEC *, const u_int8_t *, u_int32_t);
+	int	  (*compare)(const DB_CODEC *, const u_int8_t *a, uint32_t alen,
+		      const u_int8_t *b, uint32_t blen);
+	int	  (*equal)(const DB_CODEC *, const u_int8_t *a, uint32_t alen,
+		      const u_int8_t *b, uint32_t blen);	/* NULL: compare()==0 */
+	uint32_t (*hash)(const DB_CODEC *, const u_int8_t *, uint32_t);
 						/* NULL only if EQUALIMAGE (then bytes are hashed) */
-	int	  (*validate)(const DB_CODEC *, const u_int8_t *, u_int32_t);
+	int	  (*validate)(const DB_CODEC *, const u_int8_t *, uint32_t);
 						/* 0 or DB_CODEC_MALFORMED */
-	int	  (*sortkey)(const DB_CODEC *, const u_int8_t *, u_int32_t,
-		      u_int8_t *out, u_int32_t outlen, u_int32_t *needed);
+	int	  (*sortkey)(const DB_CODEC *, const u_int8_t *, uint32_t,
+		      u_int8_t *out, uint32_t outlen, uint32_t *needed);
 						/* Optional: memcmp-ordered image (ucol_getSortKey, strxfrm, JE sorted tuple) */
 	void	   *app_private;		/* e.g. the UCollator * */
 
 	/* Golden vectors: an ordered list the codec must reproduce. */
 	const DBT  *vectors;
-	u_int32_t   nvectors;
+	uint32_t   nvectors;
 };
 ```
 
@@ -743,12 +743,12 @@ schema is:
 typedef struct __db_record_codec DB_RECORD_CODEC;
 struct __db_record_codec {
 	const char *name;
-	u_int32_t   version;
-	u_int32_t   nfields;
+	uint32_t   version;
+	uint32_t   nfields;
 	/* Locate field i of rec.  Total: bounded by rec->size; a malformed
 	 * record returns DB_CODEC_MALFORMED, never faults. */
-	int (*field)(const DB_RECORD_CODEC *, const DBT *rec, u_int32_t i,
-	    const u_int8_t **p, u_int32_t *len, int *isnull);
+	int (*field)(const DB_RECORD_CODEC *, const DBT *rec, uint32_t i,
+	    const u_int8_t **p, uint32_t *len, int *isnull);
 	/* Optional: walk every field once (bounded), the __sm_rec_valid pattern. */
 	int (*validate)(const DB_RECORD_CODEC *, const DBT *rec);
 	const DB_CODEC **types;		/* per-field codec, nfields entries */
@@ -1150,8 +1150,8 @@ int DB_ENV->codec_register(DB_ENV *, const DB_CODEC *);
 int DB_ENV->record_codec_register(DB_ENV *, const DB_RECORD_CODEC *);
 int DB->set_schema(DB *, const DB_SCHEMA *);	/* before DB->open */
 int DB->get_schema(DB *, const DB_SCHEMA **);
-int db_record_fixed(DB_RECORD_CODEC *, u_int32_t n,
-    const u_int32_t *off, const u_int32_t *len, const DB_CODEC **types);
+int db_record_fixed(DB_RECORD_CODEC *, uint32_t n,
+    const uint32_t *off, const uint32_t *len, const DB_CODEC **types);
 
 /* DB_SCHEMA: record codec for key and data, plus constraints[] of
  * { kind (NOT_NULL|MAXLEN|VALID|UNIQUE), field ref, nulls_distinct,

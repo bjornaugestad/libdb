@@ -9,7 +9,7 @@ source: docs/api_reference/STL/stldbstl_global_functionscommit_txn.html
 
 ``` c
  void commit_txn(DbEnv *env,
-    u_int32_t flags=0)
+    uint32_t flags=0)
  
 ```
 
@@ -29,11 +29,11 @@ The environment whose current transaction is to be committed.
 
 #### See Also
 
-<a href="stldbstl_global_functionscommit_txn.md" class="link" title="commit_txn">commit_txn(DbEnv *, DbTxn *, u_int32_t)</a> ;
+<a href="stldbstl_global_functionscommit_txn.md" class="link" title="commit_txn">commit_txn(DbEnv *, DbTxn *, uint32_t)</a> ;
 
 ``` c
  void commit_txn(DbEnv *env, DbTxn *txn,
-    u_int32_t flags=0)
+    uint32_t flags=0)
  
 ```
 
@@ -55,7 +55,7 @@ The environment where txn is started from.
 
 #### See Also
 
-<a href="stldbstl_global_functionscommit_txn.md" class="link" title="commit_txn">commit_txn(DbEnv *, u_int32_t)</a> ;
+<a href="stldbstl_global_functionscommit_txn.md" class="link" title="commit_txn">commit_txn(DbEnv *, uint32_t)</a> ;
 
 ### Group: Transaction control global functions.
 

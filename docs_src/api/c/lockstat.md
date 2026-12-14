@@ -9,7 +9,7 @@ source: docs/api_reference/C/lockstat.html
 #include <db.h>
 
 int
-DB_ENV->lock_stat(DB_ENV *env, DB_LOCK_STAT **statp, u_int32_t flags);  
+DB_ENV->lock_stat(DB_ENV *env, DB_LOCK_STAT **statp, uint32_t flags);  
 ```
 
 The `DB_ENV->lock_stat()` method returns the locking subsystem statistics.
@@ -20,27 +20,27 @@ Statistical structures are stored in allocated memory. If application-specific a
 
 The following DB_LOCK_STAT fields will be filled in:
 
-- **u_int32_t st_cur_maxid;**
+- **uint32_t st_cur_maxid;**
 
   The current maximum unused locker ID.
 
-- **u_int32_t st_hash_len;**
+- **uint32_t st_hash_len;**
 
   Maximum length of a lock hash bucket.
 
-- **u_int32_t st_id;**
+- **uint32_t st_id;**
 
   The last allocated locker ID.
 
-- **u_int32_t st_initlocks;**
+- **uint32_t st_initlocks;**
 
   The initial number of locks allocated in the lock table.
 
-- **u_int32_t st_initlockers;**
+- **uint32_t st_initlockers;**
 
   The initial number of lockers allocated in the lock table.
 
-- **u_int32_t st_initobjects;**
+- **uint32_t st_initobjects;**
 
   The initial number of lock objects allocated in the lock table.
 
@@ -60,11 +60,11 @@ The following DB_LOCK_STAT fields will be filled in:
 
   The number of requests to allocate or deallocate a locker for which the thread of control waited.
 
-- **u_int32_t st_lockers;**
+- **uint32_t st_lockers;**
 
   The current number of lockers allocated in the lock table.
 
-- **u_int32_t st_locks;**
+- **uint32_t st_locks;**
 
   The current number of locks allocated in the lock table.
 
@@ -76,19 +76,19 @@ The following DB_LOCK_STAT fields will be filled in:
 
   Lock timeout value.
 
-- **u_int32_t st_maxhlocks;**
+- **uint32_t st_maxhlocks;**
 
   The maximum number of locks in any hash bucket at any one time.
 
-- **u_int32_t st_maxhobjects;**
+- **uint32_t st_maxhobjects;**
 
   The maximum number of objects in any hash bucket at any one time.
 
-- **u_int32_t st_maxlockers;**
+- **uint32_t st_maxlockers;**
 
   The maximum number of lockers possible.
 
-- **u_int32_t st_maxlocks;**
+- **uint32_t st_maxlocks;**
 
   The maximum number of locks possible.
 
@@ -96,19 +96,19 @@ The following DB_LOCK_STAT fields will be filled in:
 
   The maximum number of lock steals for any one partition.
 
-- **u_int32_t st_maxnlockers;**
+- **uint32_t st_maxnlockers;**
 
   The maximum number of lockers at any one time.
 
-- **u_int32_t st_maxnobjects;**
+- **uint32_t st_maxnobjects;**
 
   The maximum number of lock objects at any one time. Note that if there is more than one partition this is the sum of the maximum across all partitions.
 
-- **u_int32_t st_maxnlocks;**
+- **uint32_t st_maxnlocks;**
 
   The maximum number of locks at any one time. Note that if there is more than one partition, this is the sum of the maximum across all partitions.
 
-- **u_int32_t st_maxobjects;**
+- **uint32_t st_maxobjects;**
 
   The maximum number of lock objects possible.
 
@@ -124,11 +124,11 @@ The following DB_LOCK_STAT fields will be filled in:
 
   The total number of locks downgraded.
 
-- **u_int32_t st_nlockers;**
+- **uint32_t st_nlockers;**
 
   The number of current lockers.
 
-- **u_int32_t st_nlocks;**
+- **uint32_t st_nlocks;**
 
   The number of current locks.
 
@@ -140,7 +140,7 @@ The following DB_LOCK_STAT fields will be filled in:
 
   The number of lock modes.
 
-- **u_int32_t st_nobjects;**
+- **uint32_t st_nobjects;**
 
   The number of current lock objects.
 
@@ -160,7 +160,7 @@ The following DB_LOCK_STAT fields will be filled in:
 
   The total number of locks upgraded.
 
-- **u_int32_t st_objects;**
+- **uint32_t st_objects;**
 
   The current number of lock objects allocated in the lock table.
 
@@ -192,7 +192,7 @@ The following DB_LOCK_STAT fields will be filled in:
 
   The number of times that a thread of control was forced to wait before obtaining the lock partition mutex.
 
-- **u_int32_t st_partitions;**
+- **uint32_t st_partitions;**
 
   The number of lock table partitions.
 
@@ -208,7 +208,7 @@ The following DB_LOCK_STAT fields will be filled in:
 
   The region size, in bytes.
 
-- **u_int32_t st_tablesize;**
+- **uint32_t st_tablesize;**
 
   The size of the object hash table.
 

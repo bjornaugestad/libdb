@@ -199,8 +199,8 @@ BEGIN {
 
 	if ($1 == "DB" || $1 == "DBOP" || $1 == "ARG" || \
 	    $1 == "OP" || $1 == "TIME") {
-		sizes[nvars] = sprintf("sizeof(u_int32_t)");
-		if ($3 != "u_int32_t")
+		sizes[nvars] = sprintf("sizeof(uint32_t)");
+		if ($3 != "uint32_t")
 			is_uint = 1;
 	} else if ($1 == "POINTER")
 		sizes[nvars] = sprintf("sizeof(*%s)", $2);
@@ -260,7 +260,7 @@ BEGIN {
 	printf("typedef struct _%s_args {\n", funcname) >> HFILE
 
 	# Here are the required fields for every structure
-	printf("\tu_int32_t type;\n\tDB_TXN *txnp;\n") >> HFILE
+	printf("\tuint32_t type;\n\tDB_TXN *txnp;\n") >> HFILE
 	printf("\tDB_LSN prev_lsn;\n") >>HFILE
 
 	# Here are the specified fields.
@@ -332,7 +332,7 @@ END {
 		    "\tint __db_add_recovery __P((%s *, DB_DISTAB *,\n",\
 		    env_type) >> PFILE
 		printf(\
-	"\t    int (*)(%s *, DBT *, DB_LSN *, db_recops), u_int32_t));\n",\
+	"\t    int (*)(%s *, DBT *, DB_LSN *, db_recops), uint32_t));\n",\
 		    env_type) >> PFILE
 	}
 
@@ -405,7 +405,7 @@ function log_function(logfunc, arg)
 			printf("%s *%s, ", env_type, env_var) >> HFILE
 		}
 		printf("DB_TXN *txnp, DB_LSN *ret_lsnp, ") >> HFILE
-		printf("u_int32_t flags") >> HFILE
+		printf("uint32_t flags") >> HFILE
 	}
 
 	for (i = 0; i < nvars; i++) {
@@ -458,7 +458,7 @@ function log_function(logfunc, arg)
 	}
 	printf("txnp, ret_lsnp,\n\t    flags, DB_%s, %d,\n\t",
 	       logfunc, has_data) >> HFILE
-	printf("    sizeof(u_int32_t) + sizeof(u_int32_t) + sizeof(DB_LSN)")\
+	printf("    sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN)")\
 	    >> HFILE
 	for (i = 0; i < nvars; i++) {
 		if (i % 3 == 0)

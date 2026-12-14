@@ -10,7 +10,7 @@ source: docs/api_reference/C/repelect.html
 
 int
 DB_ENV->rep_elect(DB_ENV *env,
-    u_int32_t nsites, u_int32_t nvotes, u_int32_t flags);  
+    uint32_t nsites, uint32_t nvotes, uint32_t flags);  
 ```
 
 The `DB_ENV->rep_elect()` method holds an election for the master of a replication group.

@@ -14,13 +14,13 @@
 
 DbMultipleIterator::DbMultipleIterator(const Dbt &dbt)
  : data_((u_int8_t*)dbt.get_data()),
-   p_((u_int32_t*)(data_ + dbt.get_ulen() - sizeof(u_int32_t)))
+   p_((uint32_t*)(data_ + dbt.get_ulen() - sizeof(uint32_t)))
 {
 }
 
 bool DbMultipleDataIterator::next(Dbt &data)
 {
-	if (*p_ == (u_int32_t)-1) {
+	if (*p_ == (uint32_t)-1) {
 		data.set_data(0);
 		data.set_size(0);
 		p_ = 0;
@@ -35,7 +35,7 @@ bool DbMultipleDataIterator::next(Dbt &data)
 
 bool DbMultipleKeyDataIterator::next(Dbt &key, Dbt &data)
 {
-	if (*p_ == (u_int32_t)-1) {
+	if (*p_ == (uint32_t)-1) {
 		key.set_data(0);
 		key.set_size(0);
 		data.set_data(0);
@@ -52,7 +52,7 @@ bool DbMultipleKeyDataIterator::next(Dbt &key, Dbt &data)
 
 bool DbMultipleRecnoDataIterator::next(db_recno_t &recno, Dbt &data)
 {
-	if (*p_ == (u_int32_t)0) {
+	if (*p_ == (uint32_t)0) {
 		recno = 0;
 		data.set_data(0);
 		data.set_size(0);

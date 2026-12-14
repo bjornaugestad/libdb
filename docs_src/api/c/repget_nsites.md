@@ -9,7 +9,7 @@ source: docs/api_reference/C/repget_nsites.html
 #include <db.h>
 
 int
-DB_ENV->rep_get_nsites(DB_ENV *env, u_int32_t *nsitesp);  
+DB_ENV->rep_get_nsites(DB_ENV *env, uint32_t *nsitesp);  
 ```
 
 The `DB_ENV->rep_get_nsites()` method returns the total number of sites in the replication group. For Base API applications, his value is configurable using the <a href="repnsites.md" class="xref" title="DB_ENV-&gt;rep_set_nsites()">DB_ENV-&gt;rep_set_nsites()</a> method. For Replication Manager applications, this value is determined dynamically.

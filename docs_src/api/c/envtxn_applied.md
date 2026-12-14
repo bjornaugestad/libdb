@@ -10,7 +10,7 @@ source: docs/api_reference/C/envtxn_applied.html
 
 int
 DB_ENV->txn_applied(DB_ENV *env, DB_TXN_TOKEN *token, 
-                    db_timeout_t timeout, u_int32_t flags);  
+                    db_timeout_t timeout, uint32_t flags);  
 ```
 
 The `DB_ENV->txn_applied()` method checks to see if a specified transaction has been replicated from the master of a replication group. It may be called by applications using either the Base API or the Replication Manager.

@@ -91,7 +91,7 @@ A single additive entry point, `src/db/db_iface.c`:
 
 ```c
 int db_get_multiple(DB *, DB_TXN *,
-    DBT *keys, DBT *datas, int *rets, u_int32_t nkeys, u_int32_t flags);
+    DBT *keys, DBT *datas, int *rets, uint32_t nkeys, uint32_t flags);
 ```
 
 Fetches N scattered keys per API crossing. Each key still gets:
@@ -361,7 +361,7 @@ hand-edited), which the `cocci.yml` workflow checks; the diff is two lines:
 
 ```
 +#define db_get_multiple db_get_multiple@DB_VERSION_UNIQUE_NAME@   (ext_def.in)
-+int db_get_multiple __P((DB *, DB_TXN *, DBT *, DBT *, int *, u_int32_t, u_int32_t));   (ext_prot.in)
++int db_get_multiple __P((DB *, DB_TXN *, DBT *, DBT *, int *, uint32_t, uint32_t));   (ext_prot.in)
 ```
 
 The prototype's visibility was verified, not assumed: the first EC2 build

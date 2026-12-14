@@ -8,7 +8,7 @@ source: docs/api_reference/STL/stldb_map_base_iteratorget_bulk_bufsize.html
 ### Function Details
 
 ``` c
-u_int32_t get_bulk_bufsize()
+uint32_t get_bulk_bufsize()
  
 ```
 

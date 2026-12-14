@@ -9,7 +9,7 @@ source: docs/api_reference/C/mutexget_tas_spins.html
 #include <db.h>
 
 int
-DB_ENV->mutex_get_tas_spins(DB_ENV *dbenv, u_int32_t *tas_spinsp);  
+DB_ENV->mutex_get_tas_spins(DB_ENV *dbenv, uint32_t *tas_spinsp);  
 ```
 
 The `DB_ENV->mutex_get_tas_spins()` method returns the test-and-set spin count. This value may be configured using the <a href="mutexset_tas_spins.md" class="xref" title="DB_ENV-&gt;mutex_set_tas_spins()">DB_ENV-&gt;mutex_set_tas_spins()</a> method.

@@ -15,7 +15,7 @@ The following `Db` methods may be useful to you when managing DB databases:
   #include <db_cxx.h>
   ...
   Db db(NULL, 0);
-  u_int32_t open_flags;
+  uint32_t open_flags;
 
   // Database open and subsequent operations omitted for clarity
 

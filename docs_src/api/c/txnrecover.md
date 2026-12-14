@@ -10,7 +10,7 @@ source: docs/api_reference/C/txnrecover.html
 
 int
 DB_ENV->txn_recover(DB_ENV *dbenv, DB_PREPLIST preplist[],
-    long count, long *retp, u_int32_t flags);  
+    long count, long *retp, uint32_t flags);  
 ```
 
 Database environment recovery restores transactions that were prepared, but not yet resolved at the time of the system shut down or crash, to their state prior to the shut down or crash, including any locks previously held. The `DB_ENV->txn_recover()` method returns a list of those prepared transactions.

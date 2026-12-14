@@ -16,7 +16,7 @@ Default constructor.
 
 ``` c
 db_base_iterator(db_container *powner, bool directdbget, bool b_read_only,
-    u_int32_t bulk,
+    uint32_t bulk,
     bool rmw)
  
 ```

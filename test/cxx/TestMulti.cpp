@@ -177,12 +177,12 @@ void test3()
 			err= dbc->get(&multikey,&multidata,DB_NEXT|DB_MULTIPLE_KEY);
 			if(err==0)
 			{
-				u_int32_t recno= 0;
+				uint32_t recno= 0;
 				Dbt data;
 				DbMultipleRecnoDataIterator i(multidata);
 				while(err==0 && i.next(recno,data))
 				{
-					u_int32_t actualData;
+					uint32_t actualData;
 					memmove(&actualData, data.get_data(), sizeof(actualData));
 					if(recno!=actualData+1)
 					{

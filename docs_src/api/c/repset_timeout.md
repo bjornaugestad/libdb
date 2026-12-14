@@ -9,7 +9,7 @@ source: docs/api_reference/C/repset_timeout.html
 #include <db.h>
 
 int
-DB_ENV->rep_set_timeout(DB_ENV *env, int which, u_int32_t timeout);  
+DB_ENV->rep_set_timeout(DB_ENV *env, int which, uint32_t timeout);  
 ```
 
 The `DB_ENV->rep_set_timeout()` method specifies a variety of replication timeout values.

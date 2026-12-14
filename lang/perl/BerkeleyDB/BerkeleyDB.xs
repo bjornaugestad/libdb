@@ -205,31 +205,31 @@ typedef struct {
         int (*dup_compare)
             __P((DB_callback const DBT *, const DBT *));
 
-        u_int32_t        bt_maxkey;
-        u_int32_t        bt_minkey;
+        uint32_t        bt_maxkey;
+        uint32_t        bt_minkey;
         int (*bt_compare)
             __P((DB_callback const DBT *, const DBT *));
         size_t (*bt_prefix)
             __P((DB_callback const DBT *, const DBT *));
 
-        u_int32_t        h_ffactor;
-        u_int32_t        h_nelem;
-        u_int32_t      (*h_hash)
-            __P((DB_callback const void *, u_int32_t));
+        uint32_t        h_ffactor;
+        uint32_t        h_nelem;
+        uint32_t      (*h_hash)
+            __P((DB_callback const void *, uint32_t));
 
         int              re_pad;
         int              re_delim;
-        u_int32_t        re_len;
+        uint32_t        re_len;
         char            *re_source;
 
 #define DB_DELIMITER            0x0001
 #define DB_FIXEDLEN             0x0008
 #define DB_PAD                  0x0010
-        u_int32_t        flags;
-        u_int32_t        q_extentsize;
+        uint32_t        flags;
+        uint32_t        q_extentsize;
 
-        u_int32_t        heapsize_gbytes;
-        u_int32_t        heapsize_bytes;
+        uint32_t        heapsize_gbytes;
+        uint32_t        heapsize_bytes;
 } DB_INFO ;
 
 #endif /* DB_VERSION_MAJOR > 2 */
@@ -284,9 +284,9 @@ typedef struct {
 #ifdef AT_LEAST_DB_4_3
 	int		open_sequences ;
 #endif
-	u_int32_t	partial ;
-	u_int32_t	dlen ;
-	u_int32_t	doff ;
+	uint32_t	partial ;
+	uint32_t	dlen ;
+	uint32_t	doff ;
 	int		active ;
 	bool		cds_enabled;
 #ifdef ALLOW_RECNO_OFFSET
@@ -324,9 +324,9 @@ typedef struct {
         DBC *   	cursor ;
 	DB_TXN *	txn ;
 	BerkeleyDB_type *		parent_db ;
-	u_int32_t	partial ;
-	u_int32_t	dlen ;
-	u_int32_t	doff ;
+	uint32_t	partial ;
+	uint32_t	dlen ;
+	uint32_t	doff ;
 	int		active ;
 	bool		cds_enabled;
 #ifdef ALLOW_RECNO_OFFSET
@@ -1239,8 +1239,8 @@ btree_prefix(DB_callback const DBT * key1, const DBT * key2 )
     return (retval) ;
 }
 
-static u_int32_t
-hash_cb(DB_callback const void * data, u_int32_t size)
+static uint32_t
+hash_cb(DB_callback const void * data, uint32_t size)
 {
 #ifdef dTHX
     dTHX;
@@ -1735,7 +1735,7 @@ db_errcall_cb(const char * db_errpfx, char * buffer)
 #if defined(AT_LEAST_DB_4_4) && ! defined(_WIN32)
 
 int
-db_isalive_cb(DB_ENV *dbenv, pid_t pid, db_threadid_t tid, u_int32_t flags)
+db_isalive_cb(DB_ENV *dbenv, pid_t pid, db_threadid_t tid, uint32_t flags)
 {
   bool processAlive = ( kill(pid, 0) == 0 ) || ( errno != ESRCH );
   return processAlive;
@@ -2183,7 +2183,7 @@ _db_remove(ref)
 	    BerkeleyDB__Env	env 	= NULL ;
 	    BerkeleyDB__Txn	txn 	= NULL ;
     	    DB_ENV *		dbenv   = NULL ;
-	    u_int32_t		flags	= 0 ;
+	    uint32_t		flags	= 0 ;
 
 	    hash = (HV*) SvRV(ref) ;
 	    SetValue_pv(db,    "Filename", char *) ;
@@ -2230,7 +2230,7 @@ _db_verify(ref)
 	    FILE *		ofh = NULL;
 	    BerkeleyDB__Env	env 	= NULL ;
     	    DB_ENV *		dbenv   = NULL ;
-	    u_int32_t		flags	= 0 ;
+	    uint32_t		flags	= 0 ;
 
 	    hash = (HV*) SvRV(ref) ;
 	    SetValue_pv(db,    "Filename", char *) ;
@@ -2278,7 +2278,7 @@ _db_rename(ref)
 	    BerkeleyDB__Env	env 	= NULL ;
 	    BerkeleyDB__Txn	txn 	= NULL ;
     	    DB_ENV *		dbenv   = NULL ;
-	    u_int32_t		flags	= 0 ;
+	    uint32_t		flags	= 0 ;
 
 	    hash = (HV*) SvRV(ref) ;
 	    SetValue_pv(db,    "Filename", char *) ;
@@ -2312,7 +2312,7 @@ MODULE = BerkeleyDB::Env		PACKAGE = BerkeleyDB::Env PREFIX = env_
 
 BerkeleyDB::Env::Raw
 create(flags=0)
-	u_int32_t flags
+	uint32_t flags
 	PREINIT:
 	  dMY_CXT;
 	CODE:
@@ -2343,7 +2343,7 @@ int
 open(env, db_home=NULL, flags=0, mode=0777)
 	BerkeleyDB::Env env
 	char * db_home
-	u_int32_t flags
+	uint32_t flags
 	int mode
 	PREINIT:
 	  dMY_CXT;
@@ -2372,7 +2372,7 @@ int
 set_encrypt(env, passwd, flags)
 	BerkeleyDB::Env env
 	const char * passwd
-	u_int32_t flags
+	uint32_t flags
 	PREINIT:
 	  dMY_CXT;
     CODE:
@@ -2769,7 +2769,7 @@ DB_ENV(env)
 
 void
 log_archive(env, flags=0)
-	u_int32_t		flags
+	uint32_t		flags
 	BerkeleyDB::Env		env
 	PREINIT:
 	  dMY_CXT;
@@ -2808,7 +2808,7 @@ log_archive(env, flags=0)
 DualType
 log_set_config(env, flags=0, onoff=0)
 	BerkeleyDB::Env		env
-	u_int32_t		flags
+	uint32_t		flags
 	int			onoff
 	PREINIT:
 	  dMY_CXT;
@@ -2826,7 +2826,7 @@ log_set_config(env, flags=0, onoff=0)
 DualType
 log_get_config(env, flags, onoff)
 	BerkeleyDB::Env		env
-	u_int32_t		flags
+	uint32_t		flags
 	int			    onoff=NO_INIT
 	PREINIT:
 	  dMY_CXT;
@@ -2845,7 +2845,7 @@ log_get_config(env, flags, onoff)
 
 BerkeleyDB::Txn::Raw
 _txn_begin(env, pid=NULL, flags=0)
-	u_int32_t		flags
+	uint32_t		flags
 	BerkeleyDB::Env		env
 	BerkeleyDB::Txn		pid
 	PREINIT:
@@ -2905,7 +2905,7 @@ env_txn_checkpoint(env, kbyte, min, flags=0)
 	BerkeleyDB::Env		env
 	long			kbyte
 	long			min
-	u_int32_t		flags
+	uint32_t		flags
 	PREINIT:
 	  dMY_CXT;
 
@@ -3131,7 +3131,7 @@ set_lg_dir(env, dir)
 int
 set_lg_bsize(env, bsize)
         BerkeleyDB::Env  env
-	u_int32_t	 bsize
+	uint32_t	 bsize
 	PREINIT:
 	  dMY_CXT;
 	INIT:
@@ -3148,7 +3148,7 @@ set_lg_bsize(env, bsize)
 int
 set_lg_max(env, lg_max)
         BerkeleyDB::Env  env
-	u_int32_t	 lg_max
+	uint32_t	 lg_max
 	PREINIT:
 	  dMY_CXT;
 	INIT:
@@ -3225,7 +3225,7 @@ set_mutexlocks(env, do_lock)
 int
 set_verbose(env, which, onoff)
         BerkeleyDB::Env  env
-	u_int32_t	 which
+	uint32_t	 which
 	int	 	 onoff
 	PREINIT:
 	  dMY_CXT;
@@ -3243,7 +3243,7 @@ set_verbose(env, which, onoff)
 int
 set_flags(env, flags, onoff)
         BerkeleyDB::Env  env
-	u_int32_t	 flags
+	uint32_t	 flags
 	int	 	 onoff
 	PREINIT:
 	  dMY_CXT;
@@ -3262,7 +3262,7 @@ int
 lsn_reset(env, file, flags)
         BerkeleyDB::Env  env
 	char*       file
-	u_int32_t	 flags
+	uint32_t	 flags
 	PREINIT:
 	  dMY_CXT;
 	INIT:
@@ -3279,8 +3279,8 @@ lsn_reset(env, file, flags)
 int
 lock_detect(env, atype=DB_LOCK_DEFAULT, flags=0)
    BerkeleyDB::Env  env
-   u_int32_t  atype
-   u_int32_t    flags
+   uint32_t  atype
+   uint32_t    flags
    PREINIT:
        dMY_CXT;
    INIT:
@@ -3299,7 +3299,7 @@ int
 set_timeout(env, timeout, flags=0)
         BerkeleyDB::Env  env
 	db_timeout_t	 timeout
-	u_int32_t	 flags
+	uint32_t	 flags
 	PREINIT:
 	  dMY_CXT;
 	INIT:
@@ -3317,7 +3317,7 @@ int
 get_timeout(env, timeout, flags=0)
         BerkeleyDB::Env  env
 	db_timeout_t	 timeout = NO_INIT
-	u_int32_t	 flags
+	uint32_t	 flags
 	PREINIT:
 	  dMY_CXT;
 	INIT:
@@ -3335,7 +3335,7 @@ get_timeout(env, timeout, flags=0)
 int
 stat_print(env, flags=0)
 	BerkeleyDB::Env  env
-	u_int32_t    flags
+	uint32_t    flags
 	INIT:
 	  ckActive_Database(env->active) ;
 	CODE:
@@ -3350,7 +3350,7 @@ stat_print(env, flags=0)
 int
 lock_stat_print(env, flags=0)
 	BerkeleyDB::Env  env
-	u_int32_t    flags
+	uint32_t    flags
 	INIT:
 	  ckActive_Database(env->active) ;
 	CODE:
@@ -3365,7 +3365,7 @@ lock_stat_print(env, flags=0)
 int
 mutex_stat_print(env, flags=0)
 	BerkeleyDB::Env  env
-	u_int32_t    flags
+	uint32_t    flags
 	INIT:
 	  ckActive_Database(env->active) ;
 	CODE:
@@ -3381,7 +3381,7 @@ mutex_stat_print(env, flags=0)
 int
 txn_stat_print(env, flags=0)
 	BerkeleyDB::Env  env
-	u_int32_t    flags
+	uint32_t    flags
 	INIT:
 	  ckActive_Database(env->active) ;
 	CODE:
@@ -3396,7 +3396,7 @@ txn_stat_print(env, flags=0)
 int
 failchk(env, flags=0)
 	BerkeleyDB::Env  env
-	u_int32_t    flags
+	uint32_t    flags
 	INIT:
 	  ckActive_Database(env->active) ;
 	CODE:
@@ -3890,7 +3890,7 @@ _db_open_recno(self, ref)
 		flagSet_DB2(info.flags, DB_DELIMITER) ;
 	    }
 	    if ((sv = readHash(hash, "Pad")) && sv != &PL_sv_undef) {
-		info.re_pad = (u_int32_t)SvPOK(sv) ? *SvPV(sv,PL_na) : SvIV(sv) ; ;
+		info.re_pad = (uint32_t)SvPOK(sv) ? *SvPV(sv,PL_na) : SvIV(sv) ; ;
 		flagSet_DB2(info.flags, DB_PAD) ;
 	    }
 	    ZMALLOC(db, BerkeleyDB_type) ;
@@ -3958,7 +3958,7 @@ _db_open_queue(self, ref)
 		flagSet_DB2(info.flags, DB_FIXEDLEN) ;
 	    }
 	    if ((sv = readHash(hash, "Pad")) && sv != &PL_sv_undef) {
-		info.re_pad = (u_int32_t)SvPOK(sv) ? *SvPV(sv,PL_na) : SvIV(sv) ; ;
+		info.re_pad = (uint32_t)SvPOK(sv) ? *SvPV(sv,PL_na) : SvIV(sv) ; ;
 		flagSet_DB2(info.flags, DB_PAD) ;
 	    }
 	    ZMALLOC(db, BerkeleyDB_type) ;
@@ -4085,7 +4085,7 @@ dab__DESTROY(db)
 #endif
 BerkeleyDB::Cursor::Raw
 _db_cursor(db, flags=0)
-	u_int32_t		flags
+	uint32_t		flags
         BerkeleyDB::Common 	db
         BerkeleyDB::Cursor 	RETVAL = NULL ;
 	PREINIT:
@@ -4150,7 +4150,7 @@ _db_cursor(db, flags=0)
 
 BerkeleyDB::Cursor::Raw
 _db_join(db, cursors, flags=0)
-	u_int32_t		flags
+	uint32_t		flags
         BerkeleyDB::Common 	db
 	AV *			cursors
         BerkeleyDB::Cursor 	RETVAL = NULL ;
@@ -4260,7 +4260,7 @@ cds_enabled(db)
 int
 stat_print(db, flags=0)
 	BerkeleyDB::Common  db
-	u_int32_t    flags
+	uint32_t    flags
 	INIT:
 	  ckActive_Database(db->active) ;
 	CODE:
@@ -4376,8 +4376,8 @@ filter_store_value(db, code)
 void
 partial_set(db, offset, length)
         BerkeleyDB::Common 	db
-	u_int32_t		offset
-	u_int32_t		length
+	uint32_t		offset
+	uint32_t		length
 	PREINIT:
 	  dMY_CXT;
 	INIT:
@@ -4533,7 +4533,7 @@ db_put(db, key, data, flags=0)
 	(db->Status = ((db->dbp)->key_range)(db->dbp, db->txn, &key, &range, flags))
 DualType
 db_key_range(db, key, less, equal, greater, flags=0)
-	u_int32_t	flags
+	uint32_t	flags
 	BerkeleyDB::Common	db
 	DBTKEY_B	key
 	double          less = 0.0 ;
@@ -4616,8 +4616,8 @@ _Txn(db, txn=NULL)
 DualType
 truncate(db, countp, flags=0)
 	BerkeleyDB::Common	db
-	u_int32_t		countp = NO_INIT
-	u_int32_t		flags
+	uint32_t		countp = NO_INIT
+	uint32_t		flags
 	PREINIT:
 	  dMY_CXT;
 	INIT:
@@ -4645,7 +4645,7 @@ associate(db, secondary, callback, flags=0)
 	BerkeleyDB::Common	db
 	BerkeleyDB::Common	secondary
 	SV*			callback
-	u_int32_t		flags
+	uint32_t		flags
 	PREINIT:
 	  dMY_CXT;
 	INIT:
@@ -4675,7 +4675,7 @@ associate_foreign(db, secondary, callback, flags)
 	BerkeleyDB::Common	db
 	BerkeleyDB::Common	secondary
 	SV*			callback
-	u_int32_t		flags
+	uint32_t		flags
     foreign_cb_type callback_ptr = NULL;
 	PREINIT:
 	  dMY_CXT;
@@ -4712,7 +4712,7 @@ compact(db, start=NULL, stop=NULL, c_data=NULL, flags=0, end=NULL)
 	SVnull*   	    start
 	SVnull*   	    stop
 	SVnull*   	    c_data
-	u_int32_t	flags
+	uint32_t	flags
 	SVnull*   	    end 
 	CODE:
     {
@@ -4773,7 +4773,7 @@ MODULE = BerkeleyDB::Cursor              PACKAGE = BerkeleyDB::Cursor	PREFIX = c
 
 BerkeleyDB::Cursor::Raw
 _c_dup(db, flags=0)
-	u_int32_t		flags
+	uint32_t		flags
     	BerkeleyDB::Cursor	db
         BerkeleyDB::Cursor 	RETVAL = NULL ;
 	PREINIT:
@@ -4963,7 +4963,7 @@ DualType
 cu_c_count(db, count, flags=0)
     int			flags
     BerkeleyDB::Cursor	db
-    u_int32_t           count = NO_INIT
+    uint32_t           count = NO_INIT
 	PREINIT:
 	  dMY_CXT;
 	CODE:
@@ -4984,7 +4984,7 @@ MODULE = BerkeleyDB::TxnMgr           PACKAGE = BerkeleyDB::TxnMgr	PREFIX = xx_
 
 BerkeleyDB::Txn::Raw
 _txn_begin(txnmgr, pid=NULL, flags=0)
-	u_int32_t		flags
+	uint32_t		flags
 	BerkeleyDB::TxnMgr	txnmgr
 	BerkeleyDB::Txn		pid
 	PREINIT:
@@ -5068,7 +5068,7 @@ xx_txn_checkpoint(txnp, kbyte, min, flags=0)
 	BerkeleyDB::TxnMgr	txnp
 	long			kbyte
 	long			min
-	u_int32_t		flags
+	uint32_t		flags
 	PREINIT:
 	  dMY_CXT;
 
@@ -5140,7 +5140,7 @@ int
 set_timeout(txn, timeout, flags=0)
         BerkeleyDB::Txn txn
 	db_timeout_t	 timeout
-	u_int32_t	 flags
+	uint32_t	 flags
 	PREINIT:
 	  dMY_CXT;
 	INIT:
@@ -5157,7 +5157,7 @@ set_timeout(txn, timeout, flags=0)
 int
 set_tx_max(env, max)
         BerkeleyDB::Env env
-	u_int32_t	 max
+	uint32_t	 max
 	PREINIT:
 	  dMY_CXT;
 	INIT:
@@ -5175,7 +5175,7 @@ set_tx_max(env, max)
 int
 get_tx_max(env, max)
         BerkeleyDB::Env env
-	u_int32_t	 max = NO_INIT
+	uint32_t	 max = NO_INIT
 	PREINIT:
 	  dMY_CXT;
 	INIT:
@@ -5243,7 +5243,7 @@ xx_txn_prepare(tid)
 #endif
 DualType
 _txn_commit(tid, flags=0)
-	u_int32_t	flags
+	uint32_t	flags
 	BerkeleyDB::Txn	tid
 	PREINIT:
 	  dMY_CXT;
@@ -5279,7 +5279,7 @@ _txn_abort(tid)
 DualType
 _txn_discard(tid, flags=0)
 	BerkeleyDB::Txn	tid
-	u_int32_t       flags
+	uint32_t       flags
 	PREINIT:
 	  dMY_CXT;
 	INIT:
@@ -5292,7 +5292,7 @@ _txn_discard(tid, flags=0)
 #else
 #  define xx_txn_id(t) txn_id(t->txn)
 #endif
-u_int32_t
+uint32_t
 xx_txn_id(tid)
 	BerkeleyDB::Txn	tid
 	PREINIT:
@@ -5387,7 +5387,7 @@ MODULE = BerkeleyDB::Common  PACKAGE = BerkeleyDB::Common
 BerkeleyDB::Sequence
 db_create_sequence(db, flags=0)
     BerkeleyDB::Common  db
-    u_int32_t		flags
+    uint32_t		flags
     PREINIT:
       dMY_CXT;
     CODE:
@@ -5418,7 +5418,7 @@ DualType
 open(seq, key, flags=0)
     BerkeleyDB::Sequence seq
     DBTKEY_seq		 key
-    u_int32_t            flags
+    uint32_t            flags
     PREINIT:
         dMY_CXT;
     INIT:
@@ -5435,7 +5435,7 @@ open(seq, key, flags=0)
 DualType
 close(seq,flags=0)
     BerkeleyDB::Sequence seq;
-    u_int32_t            flags;
+    uint32_t            flags;
     PREINIT:
         dMY_CXT;
     INIT:
@@ -5457,7 +5457,7 @@ close(seq,flags=0)
 DualType
 remove(seq,flags=0)
     BerkeleyDB::Sequence seq;
-    u_int32_t            flags;
+    uint32_t            flags;
     PREINIT:
         dMY_CXT;
     INIT:
@@ -5491,7 +5491,7 @@ get(seq, element, delta=1, flags=0)
     BerkeleyDB::Sequence seq;
     IV                   delta;
     db_seq_t             element = NO_INIT
-    u_int32_t            flags;
+    uint32_t            flags;
     PREINIT:
         dMY_CXT;
     INIT:
@@ -5581,7 +5581,7 @@ get_cachesize(seq, size)
 DualType
 set_flags(seq, flags)
     BerkeleyDB::Sequence seq;
-    u_int32_t flags
+    uint32_t flags
     PREINIT:
         dMY_CXT;
     INIT:
@@ -5598,7 +5598,7 @@ set_flags(seq, flags)
 DualType
 get_flags(seq, flags)
     BerkeleyDB::Sequence seq;
-    u_int32_t flags = NO_INIT
+    uint32_t flags = NO_INIT
     PREINIT:
         dMY_CXT;
     INIT:

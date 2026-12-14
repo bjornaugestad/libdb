@@ -9,8 +9,8 @@ source: docs/api_reference/C/envget_cache_max.html
 #include <db.h>
 
 int
-DB_ENV->get_cache_max(DB_ENV *dbenv, u_int32_t *gbytesp, 
-                      u_int32_t *bytesp);  
+DB_ENV->get_cache_max(DB_ENV *dbenv, uint32_t *gbytesp, 
+                      uint32_t *bytesp);  
 ```
 
 The `DB_ENV->get_cache_max()` method returns the maximum size of the cache as set using the <a href="envset_cache_max.md" class="xref" title="DB_ENV-&gt;set_cache_max()">DB_ENV-&gt;set_cache_max()</a> method.

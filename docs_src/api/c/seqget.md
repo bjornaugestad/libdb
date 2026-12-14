@@ -10,7 +10,7 @@ source: docs/api_reference/C/seqget.html
 
 int
 DB_SEQUENCE->get(DB_SEQUENCE *seq,
-    DB_TXN *txnid, int32_t delta, db_seq_t *retp, u_int32_t flags);  
+    DB_TXN *txnid, int32_t delta, db_seq_t *retp, uint32_t flags);  
 ```
 
 The `DB_SEQUENCE->get()` method returns the next available element in the sequence and changes the sequence value by **delta**. The value of **delta** must be greater than zero. If there are enough cached values in the sequence handle then they will be returned. Otherwise the next value will be fetched from the database and incremented (decremented) by enough to cover the **delta** and the next batch of cached values.

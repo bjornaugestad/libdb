@@ -10,7 +10,7 @@ source: docs/api_reference/C/mempfcreate.html
 
 int
 DB_ENV->memp_fcreate(DB_ENV *dbenvp, DB_MPOOLFILE **dbmfp, 
-                     u_int32_t flags);  
+                     uint32_t flags);  
 ```
 
 The `DB_ENV->memp_fcreate()` method creates a <a href="memp.md" class="link" title="Chapter 8.  The DB_MPOOLFILE Handle">DB_MPOOLFILE</a> structure that is the handle for a Berkeley DB cache (that is, a shared memory buffer pool file). A pointer to this structure is returned in the memory to which **dbmfp** refers. Calling the <a href="mempfclose.md" class="xref" title="DB_MPOOLFILE-&gt;close()">DB_MPOOLFILE-&gt;close()</a> method will discard the returned handle.

@@ -10,7 +10,7 @@ source: docs/api_reference/C/mempset_maxsize.html
 
 int
 DB_MPOOLFILE->set_maxsize(DB_MPOOLFILE *mpf,
-    u_int32_t gbytes, u_int32_t bytes);  
+    uint32_t gbytes, uint32_t bytes);  
 ```
 
 Set the maximum size for the file to be **gbytes** gigabytes plus **bytes**. Attempts to allocate new pages in the file after the limit has been reached will fail.

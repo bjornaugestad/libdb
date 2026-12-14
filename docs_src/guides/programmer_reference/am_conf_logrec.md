@@ -24,7 +24,7 @@ recno_build(DB *dbp)
     DBC *dbcp;
     DBT key, data;
     db_recno_t recno;
-    u_int32_t len;
+    uint32_t len;
     int ret;
     char buf[1024];
 

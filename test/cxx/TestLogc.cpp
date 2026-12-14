@@ -69,7 +69,7 @@ int main(int argc, char *argv[])
 		int ret = 0;
 		DbLsn lsn;
 		Dbt *dbt = new Dbt();
-		u_int32_t flags = DB_FIRST;
+		uint32_t flags = DB_FIRST;
 
 		int count = 0;
 		while ((ret = logc->get(&lsn, dbt, flags)) == 0) {

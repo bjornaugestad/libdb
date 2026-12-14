@@ -10,7 +10,7 @@ source: docs/api_reference/C/dbopen.html
 
 int
 DB->open(DB *db, DB_TXN *txnid, const char *file,
-    const char *database, DBTYPE type, u_int32_t flags, int mode);  
+    const char *database, DBTYPE type, uint32_t flags, int mode);  
 ```
 
 The `DB->open()` method opens the database represented by the **file** and **database**.

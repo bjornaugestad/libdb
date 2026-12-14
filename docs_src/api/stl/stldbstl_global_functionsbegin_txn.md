@@ -8,7 +8,7 @@ source: docs/api_reference/STL/stldbstl_global_functionsbegin_txn.html
 ### Function Details
 
 ``` c
- DbTxn* begin_txn(u_int32_t flags,
+ DbTxn* begin_txn(uint32_t flags,
     DbEnv *env)
  
 ```

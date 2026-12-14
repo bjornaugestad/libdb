@@ -160,7 +160,7 @@ Read this list as the blast radius. Every entry was verified in the tree.
 
 1. **The lock object *is* a page.** `DB_LOCK_ILOCK`
    (`src/dbinc/db.in:445`) is `{db_pgno_t pgno; u_int8_t fileid[20];
-   u_int32_t type;}`. `__db_cursor_int` (`src/db/db_am.c:227`) points
+   uint32_t type;}`. `__db_cursor_int` (`src/db/db_am.c:227`) points
    `dbc->lock_dbt` at `&dbc->lock` with `size = sizeof(dbc->lock)` and
    `type = DB_PAGE_LOCK`; `__db_lget` (`src/db/db_meta.c:1148`, the single
    entry point for every access-method lock — 86 call sites in 25 files across

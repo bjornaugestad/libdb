@@ -8,7 +8,7 @@ source: docs/api_reference/STL/stldb_set_base_iteratordb_set_base_iterator.html
 ### Function Details
 
 ``` c
-db_set_base_iterator(db_container *powner, u_int32_t b_bulk_retrieval=0,
+db_set_base_iterator(db_container *powner, uint32_t b_bulk_retrieval=0,
     bool brmw=false, bool directdbget=true,
     bool b_read_only=false)
  

@@ -9,7 +9,7 @@ source: docs/api_reference/C/envlsn_reset.html
 #include <db.h>
 
 int
-DB_ENV->lsn_reset(DB_ENV *dbenv, const char *file, u_int32_t flags);  
+DB_ENV->lsn_reset(DB_ENV *dbenv, const char *file, uint32_t flags);  
 ```
 
 The `DB_ENV->lsn_reset()` method allows database files to be moved from one transactional database environment to another.

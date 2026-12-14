@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbget_h_ffactor.html
 #include <db.h>
 
 int
-DB->get_h_ffactor(DB *db, u_int32_t *h_ffactorp);  
+DB->get_h_ffactor(DB *db, uint32_t *h_ffactorp);  
 ```
 
 The `DB->get_h_ffactor()` method returns the hash table density as set by the <a href="dbset_h_ffactor.md" class="xref" title="DB-&gt;set_h_ffactor()">DB-&gt;set_h_ffactor()</a> method. The hash table density is the number of items that Berkeley DB tries to place in a hash bucket before splitting the hash bucket.

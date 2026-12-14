@@ -9,7 +9,7 @@ source: docs/api_reference/C/envremove.html
 #include <db.h>
 
 int
-DB_ENV->remove(DB_ENV *dbenv, char *db_home, u_int32_t flags);  
+DB_ENV->remove(DB_ENV *dbenv, char *db_home, uint32_t flags);  
 ```
 
 The `DB_ENV->remove()` method destroys a Berkeley DB environment if it is not currently in use. The environment regions, including any backing files, are removed. Any log or database files and the environment directory are not removed.

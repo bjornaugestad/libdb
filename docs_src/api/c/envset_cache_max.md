@@ -9,7 +9,7 @@ source: docs/api_reference/C/envset_cache_max.html
 #include <db.h>
 
 int
-DB_ENV->set_cache_max(DB_ENV *dbenv, u_int32_t gbytes, u_int32_t bytes);  
+DB_ENV->set_cache_max(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes);  
 ```
 
 Sets the maximum cache size in bytes. The specified size is rounded to the nearest multiple of the cache region size, which is the initial cache size divided by the number of regions specified to the <a href="envset_cachesize.md" class="xref" title="DB_ENV-&gt;set_cachesize()">DB_ENV-&gt;set_cachesize()</a> method. If no value is specified, it defaults to the initial cache size.

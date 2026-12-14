@@ -9,7 +9,7 @@ source: docs/api_reference/C/repget_request.html
 #include <db.h>
 
 int
-DB_ENV->rep_get_request(DB_ENV *env, u_int32_t *minp, u_int32_t *maxp);  
+DB_ENV->rep_get_request(DB_ENV *env, uint32_t *minp, uint32_t *maxp);  
 ```
 
 The `DB_ENV->rep_get_request()` method returns the minimum and maximum number of microseconds a client waits before requesting retransmission. These values can be configured using the <a href="repset_request.md" class="xref" title="DB_ENV-&gt;rep_set_request()">DB_ENV-&gt;rep_set_request()</a> method.

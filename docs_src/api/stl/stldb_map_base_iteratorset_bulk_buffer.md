@@ -8,7 +8,7 @@ source: docs/api_reference/STL/stldb_map_base_iteratorset_bulk_buffer.html
 ### Function Details
 
 ``` c
-bool set_bulk_buffer(u_int32_t sz)
+bool set_bulk_buffer(uint32_t sz)
  
 ```
 
@@ -28,7 +28,7 @@ Returns true if succeeded, false otherwise.
 
 #### See Also
 
-<a href="stldb_base_iteratorset_bulk_buffer.md" class="link" title="set_bulk_buffer">db_base_iterator::set_bulk_buffer(u_int32_t )</a>
+<a href="stldb_base_iteratorset_bulk_buffer.md" class="link" title="set_bulk_buffer">db_base_iterator::set_bulk_buffer(uint32_t )</a>
 
 ### Class
 

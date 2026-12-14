@@ -9,7 +9,7 @@ source: docs/api_reference/C/envclose.html
 #include <db.h>
 
 int
-DB_ENV->close(DB_ENV *dbenv, u_int32_t flags);  
+DB_ENV->close(DB_ENV *dbenv, uint32_t flags);  
 ```
 
 The `DB_ENV->close()` method closes the Berkeley DB environment, freeing any allocated resources and closing all database handles opened with this environment handle, as well as closing any underlying subsystems.

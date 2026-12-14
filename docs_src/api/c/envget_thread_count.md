@@ -9,7 +9,7 @@ source: docs/api_reference/C/envget_thread_count.html
 #include <db.h>
 
 int
-DB_ENV->get_thread_count(DB_ENV *dbenv, u_int32_t *countp);  
+DB_ENV->get_thread_count(DB_ENV *dbenv, uint32_t *countp);  
 ```
 
 The `DB_ENV->get_thread_count()` method returns the thread count as set by the <a href="envset_thread_count.md" class="xref" title="DB_ENV-&gt;set_thread_count()">DB_ENV-&gt;set_thread_count()</a> method.

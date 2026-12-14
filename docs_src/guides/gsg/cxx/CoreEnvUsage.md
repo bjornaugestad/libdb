@@ -16,7 +16,7 @@ For example, to create an environment handle and open an environment:
 ``` c
 #include <db_cxx.h>
 ...
-u_int32_t env_flags = DB_CREATE |     // If the environment does not
+uint32_t env_flags = DB_CREATE |     // If the environment does not
                                       // exist, create it.
                       DB_INIT_MPOOL; // Initialize the in-memory cache.
 
@@ -43,12 +43,12 @@ Once an environment is opened, you can open databases in it. Note that by defaul
 ``` c
 #include <db_cxx.h>
 ...
-u_int32_t env_flags = DB_CREATE |  // If the environment does not
+uint32_t env_flags = DB_CREATE |  // If the environment does not
                                   // exist, create it.
                       DB_INIT_MPOOL; // Initialize the in-memory cache.
 std::string envHome("/export1/testEnv");
                     
-u_int32_t db_flags = DB_CREATE;   // If the database does not
+uint32_t db_flags = DB_CREATE;   // If the database does not
                                   // exist, create it.
 std::string dbName("mydb.db");
 DbEnv myEnv(0);

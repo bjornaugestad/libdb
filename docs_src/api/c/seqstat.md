@@ -10,7 +10,7 @@ source: docs/api_reference/C/seqstat.html
 
 int
 DB_SEQUENCE->stat(DB_SEQUENCE *db, DB_SEQUENCE_STAT **spp, 
-                  u_int32_t flags); 
+                  uint32_t flags); 
 ```
 
 The `DB_SEQUENCE->stat()` method creates a statistical structure and copies a pointer to it into user-specified memory locations. Specifically, if **spp** is non-NULL, a pointer to the statistics for the database are copied into the memory location to which it refers.
@@ -33,7 +33,7 @@ The statistics are stored in a structure of type `DB_SEQUENCE_STAT`. The followi
 
   The current value of the sequence in the database.
 
-- **u_int32_t st_flags;**
+- **uint32_t st_flags;**
 
   The flags value for the sequence.
 

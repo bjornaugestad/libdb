@@ -40,7 +40,7 @@ The following code fragment illustrates a database open:
 
 Db db(NULL, 0);               // Instantiate the Db object
 
-u_int32_t oFlags = DB_CREATE; // Open flags;
+uint32_t oFlags = DB_CREATE; // Open flags;
 
 try {
     // Open the database

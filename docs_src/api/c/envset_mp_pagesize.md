@@ -9,7 +9,7 @@ source: docs/api_reference/C/envset_mp_pagesize.html
 #include <db.h>
 
 int
-DB_ENV->set_mp_pagesize(DB_ENV *dbenv, u_int32_t pagesize);  
+DB_ENV->set_mp_pagesize(DB_ENV *dbenv, uint32_t pagesize);  
 ```
 
 The `DB_ENV->set_mp_pagesize()` method sets the pagesize used to allocate the hash table and the number of mutexes expected to be needed by the buffer pool.

@@ -9,7 +9,7 @@ source: docs/api_reference/C/envset_lg_bsize.html
 #include <db.h>
 
 int
-DB_ENV->set_lg_bsize(DB_ENV *dbenv, u_int32_t lg_bsize);  
+DB_ENV->set_lg_bsize(DB_ENV *dbenv, uint32_t lg_bsize);  
 ```
 
 Sets the size of the in-memory log buffer, in bytes.

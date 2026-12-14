@@ -9,7 +9,7 @@ source: docs/api_reference/C/seqstat_print.html
 #include <db.h>
 
 int
-DB_SEQUENCE->stat_print(DB_SEQUENCE *db, u_int32_t flags);  
+DB_SEQUENCE->stat_print(DB_SEQUENCE *db, uint32_t flags);  
 ```
 
 The `DB_SEQUENCE->stat_print()` method prints diagnostic information to the output channel described by the <a href="envset_msgfile.md" class="xref" title="DB_ENV-&gt;set_msgfile()">DB_ENV-&gt;set_msgfile()</a> method.

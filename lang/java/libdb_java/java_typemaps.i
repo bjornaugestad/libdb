@@ -9,8 +9,8 @@
 %enddef
 
 JAVA_TYPEMAP(int32_t, int, jint)
-JAVA_TYPEMAP(u_int32_t, int, jint)
-JAVA_TYPEMAP(u_int32_t pagesize, long, jlong)
+JAVA_TYPEMAP(uint32_t, int, jint)
+JAVA_TYPEMAP(uint32_t pagesize, long, jlong)
 JAVA_TYPEMAP(long, long, jlong)
 JAVA_TYPEMAP(db_seq_t, long, jlong)
 JAVA_TYPEMAP(db_size_t, long, jlong)
@@ -55,7 +55,7 @@ struct __db_repmgr_site_address {
 
 struct __db_repmgr_sites {
        DB_REPMGR_SITE *sites;
-       u_int32_t nsites;
+       uint32_t nsites;
 };
 
 #define        Db __db
@@ -87,11 +87,11 @@ typedef struct __dbt_locked {
 	jbyteArray jarr;
 	jint offset;
 	int reuse;
-	u_int32_t orig_size;
+	uint32_t orig_size;
 	jsize array_len;
 } DBT_LOCKED;
 
-static int __dbj_dbt_memcopy(DBT *dbt, u_int32_t offset, void *buf, u_int32_t size, u_int32_t flags) {
+static int __dbj_dbt_memcopy(DBT *dbt, uint32_t offset, void *buf, uint32_t size, uint32_t flags) {
 	DBT_LOCKED *ldbt = dbt->app_data;
 	JNIEnv *jenv = ldbt->jenv;
 
@@ -223,7 +223,7 @@ static int __dbj_dbt_copyin(
 			return (__dbj_throw(jenv, EINVAL,
 			    "DirectBuffer may not be larger than 4GB",
 			    NULL, NULL));
-		ldbt->array_len = (u_int32_t)capacity;
+		ldbt->array_len = (uint32_t)capacity;
 	} else if (ldbt->jarr == NULL) {
 		/*
 		 * Some code makes the assumption that if a DBT's size or ulen
@@ -613,8 +613,8 @@ JAVA_TYPEMAP(DB_PREPLIST *, com.sleepycat.db.PreparedTransaction[],
 
 JAVA_TYPEMAP(DB_LOCKREQ *, com.sleepycat.db.LockRequest[], jobjectArray)
 
-%native(DbEnv_lock_vec) void DbEnv_lock_vec(DB_ENV *dbenv, u_int32_t locker,
-    u_int32_t flags, DB_LOCKREQ *list, int offset, int nlist);
+%native(DbEnv_lock_vec) void DbEnv_lock_vec(DB_ENV *dbenv, uint32_t locker,
+    uint32_t flags, DB_LOCKREQ *list, int offset, int nlist);
 %{
 SWIGEXPORT void JNICALL
 Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1lock_1vec(JNIEnv *jenv,
@@ -742,7 +742,7 @@ Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1lock_1vec(JNIEnv *jenv,
 		}
 	}
 
-	ret = dbenv->lock_vec(dbenv, (u_int32_t)locker, (u_int32_t)flags,
+	ret = dbenv->lock_vec(dbenv, (uint32_t)locker, (uint32_t)flags,
 	    lockreq, count, &failedreq);
 	if (ret == 0)
 		completed = count;
@@ -828,14 +828,14 @@ err:	for (i = 0, prereq = &lockreq[0]; i < count; i++, prereq++)
 }
 %}
 
-%native(DbTxn_commit) void DbTxn_commit(DB_TXN *txn, u_int32_t flags);
+%native(DbTxn_commit) void DbTxn_commit(DB_TXN *txn, uint32_t flags);
 %{
 SWIGEXPORT void JNICALL
 Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1commit(JNIEnv *jenv,
     jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
   struct DbTxn *txn = (struct DbTxn *) 0 ;
   ENV *env = (ENV *) 0 ;
-  u_int32_t flags;
+  uint32_t flags;
   DB_TXN_TOKEN token;
   db_ret_t result;
   db_ret_t result1;
@@ -843,7 +843,7 @@ Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1commit(JNIEnv *jenv,
   
   (void)jcls;
   txn = *(struct DbTxn **)&jarg1; 
-  flags = (u_int32_t)jarg2; 
+  flags = (uint32_t)jarg2; 
   
   if (jarg1 == 0) {
      __dbj_throw(jenv, EINVAL, "call on closed handle", NULL, NULL);

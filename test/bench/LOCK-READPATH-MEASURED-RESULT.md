@@ -44,7 +44,7 @@ Files / functions / fields:
 - `src/dbinc/lock.h`
   - `#define DB_LOCK_NMODES 10` (max lock modes; the RIW conflict table is the
     widest, `DB_LOCK_SIREAD == 9`).
-  - `DB_LOCKOBJ` gains `u_int32_t nheld[DB_LOCK_NMODES]` — per-mode count of the
+  - `DB_LOCKOBJ` gains `uint32_t nheld[DB_LOCK_NMODES]` — per-mode count of the
     granted locks currently on this object's `holders` list. (SIREAD markers
     live on the separate `sireaders` list and are intentionally NOT counted;
     they never participate in holders conflicts.)

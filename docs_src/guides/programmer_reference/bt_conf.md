@@ -231,7 +231,7 @@ For example, to configure your database for default compression:
 ``` c
     DB *dbp = NULL;
     DB_ENV *envp = NULL;
-     u_int32_t db_flags; 
+     uint32_t db_flags; 
     const char *file_name = "mydb.db"; 
     int ret;
 
@@ -300,7 +300,7 @@ For example, the following code fragments illustrate the use of a custom compres
     suffix = key->size - prefix;
 
     /* Check that we have enough space in dest */
-    dest->size = (u_int32_t)(__db_compress_count_int(prefix) +
+    dest->size = (uint32_t)(__db_compress_count_int(prefix) +
         __db_compress_count_int(suffix) +
         __db_compress_count_int(data->size) + suffix + data->size);
     if (dest->size > dest->ulen)
@@ -346,7 +346,7 @@ int decompress(DB *dbp, const DBT *prevKey, const DBT *prevData,
     DBT *compressed, DBT *destKey, DBT *destData)
 {
     u_int8_t *comp_data, *dest_data;
-    u_int32_t prefix, suffix, size;
+    uint32_t prefix, suffix, size;
 
     /* Unmarshal prefix, suffix and data length */
     comp_data = (u_int8_t*)compressed->data;
@@ -394,7 +394,7 @@ int decompress(DB *dbp, const DBT *prevKey, const DBT *prevData,
 
     /* Return bytes read */
     compressed->size = 
-        (u_int32_t)(comp_data - (u_int8_t*)compressed->data);
+        (uint32_t)(comp_data - (u_int8_t*)compressed->data);
     return (0);
 } 
 ```

@@ -9,7 +9,7 @@ source: docs/api_reference/C/repmgrstart.html
 #include <db.h>
 
 int
-DB_ENV->repmgr_start(DB_ENV *env, int nthreads, u_int32_t flags);  
+DB_ENV->repmgr_start(DB_ENV *env, int nthreads, uint32_t flags);  
 ```
 
 The `DB_ENV->repmgr_start()` method starts the Replication Manager.

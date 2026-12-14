@@ -10,7 +10,7 @@ source: docs/api_reference/C/txncheckpoint.html
 
 int
 DB_ENV->txn_checkpoint(const DB_ENV *env,
-    u_int32_t kbyte, u_int32_t min, u_int32_t flags);  
+    uint32_t kbyte, uint32_t min, uint32_t flags);  
 ```
 
 If there has been any logging activity in the database environment since the last checkpoint, the `DB_ENV->txn_checkpoint()` method flushes the underlying memory pool, writes a checkpoint record to the log, and then flushes the log.

@@ -30,7 +30,7 @@ jclass()
 	/;/!d
 	/^}/d
 	/db_threadid_t/d
-	/u_int32_t status/d
+	/uint32_t status/d
 	/xa_status/d
 	/char[	 ]*/{
 		s/^[	 ]*char[*	 ]*[	 ]*\([^[;]*\).*/\\
@@ -88,7 +88,7 @@ $2        return \1;\\
 $2    }/p
 		d
 	}
-	/u_int32_t.*startup_complete/{
+	/uint32_t.*startup_complete/{
 		s/^[	 ]*[^	 ]*[	 ]*\([^[;]*\).*/\\
 $2    private int \1;\\
 $2    public boolean get_\1() {\\
@@ -158,7 +158,7 @@ jclass_jni()
 	/;/!d
 	/^}/d
 	/db_threadid_t/d
-	/u_int32_t status/d
+	/uint32_t status/d
 	/xa_status/d
 	/char[	 ]*/{
 		s/^[	 ]*char[*	 ]*[	 ]*\([^[;]*\).*/	JAVADB_STAT_STRING(jnienv, jobj, $1_\1_fid, statp, \1);/p
@@ -219,7 +219,7 @@ jni_fieldid_decls()
 	/;/!d
 	/^}/d
 	/db_threadid_t/d
-	/u_int32_t status/d
+	/uint32_t status/d
 	/xa_status/d
 	/char[	 ]*/{
 		s/^[	 ]*char[*	 ]*[	 ]*\([^[;]*\).*/static jfieldID $1_\1_fid;/p
@@ -276,7 +276,7 @@ jni_fieldids()
 	/;/!d
 	/^}/d
 	/db_threadid_t/d
-	/u_int32_t status/d
+	/uint32_t status/d
 	/xa_status/d
 	/char[	 ]*/{
 		s/^[	 ]*char[*	 ]*[	 ]*\([^[;]*\).*/	{ \&$1_\1_fid, \&$1_class, \"\1\", \"Ljava\/lang\/String;\" },/p
@@ -334,7 +334,7 @@ jclass_toString()
 	/;/!d
 	/^}/d
 	/db_threadid_t/d
-	/u_int32_t status/d
+	/uint32_t status/d
 	/xa_status/d
 	/char[	 ]*/{
 		s/^[	 ]*char[*	 ]*[	 ]*\([^[;]*\).*/$3            + "\\\\n$3  \1=" + \1/p
@@ -348,7 +348,7 @@ jclass_toString()
 		s/^[	 ]*[^	 ]*[	 ]*\([^[;]*\).*/$3            + \"\\\\n$3  \1=\" + DbUtil.byteArrayToString(\1)/p
 		d
 	}
-	/u_int32_t.*startup_complete/{
+	/uint32_t.*startup_complete/{
 		s/^[	 ]*[^	 ]*[	 ]*\([^[;]*\).*/$3            + \"\\\\n$3  \1=\" + (\1 != 0)/p
 		d
 	}

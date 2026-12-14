@@ -13,17 +13,17 @@
 #define	BEGID		1000000
 
 struct Defrec {
-	u_int32_t   id;
-	u_int32_t   balance;
-	u_int8_t    pad[RECLEN - sizeof(u_int32_t) - sizeof(u_int32_t)];
+	uint32_t   id;
+	uint32_t   balance;
+	u_int8_t    pad[RECLEN - sizeof(uint32_t) - sizeof(uint32_t)];
 };
 
 struct Histrec {
-	u_int32_t   aid;
-	u_int32_t   bid;
-	u_int32_t   tid;
-	u_int32_t   amount;
-	u_int8_t    pad[RECLEN - 4 * sizeof(u_int32_t)];
+	uint32_t   aid;
+	uint32_t   bid;
+	uint32_t   tid;
+	uint32_t   amount;
+	u_int8_t    pad[RECLEN - 4 * sizeof(uint32_t)];
 };
 
 const char *progname = "wce_tpcb";
@@ -40,7 +40,7 @@ TpcbExample::TpcbExample()
 int TpcbExample::createEnv(int flags)
 {
 	int ret;
-	u_int32_t local_flags;
+	uint32_t local_flags;
 
 	// If the env object already exists, close and re-open
 	// don't just return immediately, since advanced options
@@ -58,7 +58,7 @@ int TpcbExample::createEnv(int flags)
 	dbenv->set_errcall(dbenv, &tpcb_errcallback);
 	dbenv->set_errpfx(dbenv, "TpcbExample");
 	dbenv->set_cachesize(dbenv, 0, cachesize == 0 ?
-			    1 * 1024 * 1024 : (u_int32_t)cachesize, 0);
+			    1 * 1024 * 1024 : (uint32_t)cachesize, 0);
 
 	if (fast_mode)
 		dbenv->set_flags(dbenv, DB_TXN_NOSYNC, 1);
@@ -87,9 +87,9 @@ TpcbExample::populate()
 	DB *dbp;
 
 	int err;
-	u_int32_t balance, idnum;
-	u_int32_t end_anum, end_bnum, end_tnum;
-	u_int32_t start_anum, start_bnum, start_tnum;
+	uint32_t balance, idnum;
+	uint32_t end_anum, end_bnum, end_tnum;
+	uint32_t start_anum, start_bnum, start_tnum;
 
 	idnum = BEGID;
 	balance = 500000;
@@ -212,7 +212,7 @@ TpcbExample::populate()
 
 int
 TpcbExample::populateTable(DB *dbp,
-			   u_int32_t start_id, u_int32_t balance,
+			   uint32_t start_id, uint32_t balance,
 			   int nrecs, const char *msg)
 {
 	DBT kdbt, ddbt;
@@ -222,12 +222,12 @@ TpcbExample::populateTable(DB *dbp,
 	memset(&kdbt, 0, sizeof(kdbt));
 	memset(&ddbt, 0, sizeof(ddbt));
 	kdbt.data = &drec.id;
-	kdbt.size = sizeof(u_int32_t);
+	kdbt.size = sizeof(uint32_t);
 	ddbt.data = &drec;
 	ddbt.size = sizeof(drec);
 
 	for (int i = 0; i < nrecs; i++) {
-		drec.id = start_id + (u_int32_t)i;
+		drec.id = start_id + (uint32_t)i;
 		drec.balance = balance;
 		int err;
 		if ((err =
@@ -242,8 +242,8 @@ TpcbExample::populateTable(DB *dbp,
 }
 
 int
-TpcbExample::populateHistory(DB *dbp, int nrecs, u_int32_t accounts,
-			     u_int32_t branches, u_int32_t tellers)
+TpcbExample::populateHistory(DB *dbp, int nrecs, uint32_t accounts,
+			     uint32_t branches, uint32_t tellers)
 {
 	DBT kdbt, ddbt;
 	Histrec hrec;
@@ -254,7 +254,7 @@ TpcbExample::populateHistory(DB *dbp, int nrecs, u_int32_t accounts,
 	memset(&kdbt, 0, sizeof(kdbt));
 	memset(&ddbt, 0, sizeof(ddbt));
 	kdbt.data = &key;
-	kdbt.size = sizeof(u_int32_t);
+	kdbt.size = sizeof(uint32_t);
 	ddbt.data = &hrec;
 	ddbt.size = sizeof(hrec);
 
@@ -478,24 +478,24 @@ err:
 
 // Utility functions
 
-u_int32_t
-TpcbExample::randomInt(u_int32_t lo, u_int32_t hi)
+uint32_t
+TpcbExample::randomInt(uint32_t lo, uint32_t hi)
 {
-	u_int32_t ret;
+	uint32_t ret;
 	int t;
 
 	t = rand();
-	ret = (u_int32_t)(((double)t / ((double)(RAND_MAX) + 1)) *
+	ret = (uint32_t)(((double)t / ((double)(RAND_MAX) + 1)) *
 			  (hi - lo + 1));
 	ret += lo;
 	return (ret);
 }
 
-u_int32_t
-TpcbExample::randomId(FTYPE type, u_int32_t accounts,
-		      u_int32_t branches, u_int32_t tellers)
+uint32_t
+TpcbExample::randomId(FTYPE type, uint32_t accounts,
+		      uint32_t branches, uint32_t tellers)
 {
-	u_int32_t min, max, num;
+	uint32_t min, max, num;
 
 	max = min = BEGID;
 	num = accounts;

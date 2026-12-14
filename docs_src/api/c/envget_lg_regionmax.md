@@ -9,7 +9,7 @@ source: docs/api_reference/C/envget_lg_regionmax.html
 #include <db.h>
 
 int
-DB_ENV->get_lg_regionmax(DB_ENV *dbenv, u_int32_t *lg_regionmaxp);  
+DB_ENV->get_lg_regionmax(DB_ENV *dbenv, uint32_t *lg_regionmaxp);  
 ```
 
 The `DB_ENV->get_lg_regionmax()` method returns the size of the underlying logging subsystem region. You can manage this value using the <a href="envset_lg_regionmax.md" class="xref" title="DB_ENV-&gt;set_lg_regionmax()">DB_ENV-&gt;set_lg_regionmax()</a> method.

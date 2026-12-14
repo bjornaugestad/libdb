@@ -10,7 +10,7 @@ source: docs/api_reference/C/envset_cachesize.html
 
 int
 DB_ENV->set_cachesize(DB_ENV *dbenv,
-    u_int32_t gbytes, u_int32_t bytes, int ncache);  
+    uint32_t gbytes, uint32_t bytes, int ncache);  
 ```
 
 Sets the size of the shared memory buffer pool — that is, the cache. The cache should be the size of the normal working data set of the application, with some small amount of additional memory for unusual situations. (Note: the working set is not the same as the number of pages accessed simultaneously, and is usually much larger.)

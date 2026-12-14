@@ -10,7 +10,7 @@ source: docs/api_reference/C/envdbrename.html
 
 int
 DB_ENV->dbrename(DB_ENV *dbenv, DB_TXN *txnid, const char *file,
-    const char *database, const char *newname, u_int32_t flags);  
+    const char *database, const char *newname, uint32_t flags);  
 ```
 
 The `DB_ENV->dbrename()` method renames the database specified by the **file** and **database** parameters to **newname**. If no **database** is specified, the underlying file represented by **file** is renamed using the value supplied to **newname**, incidentally renaming all of the databases it contained.

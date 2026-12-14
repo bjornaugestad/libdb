@@ -61,7 +61,7 @@ int main(int argc, char *argv[])
 
 		// Now, truncate and make sure that it's really gone.
 		cout << "truncating data...\n";
-		u_int32_t nrecords;
+		uint32_t nrecords;
 		db->truncate(NULL, &nrecords, 0);
 		cout << "truncate returns " << nrecords << "\n";
 		if ((ret = db->get(NULL, goodkeydbt, resultdbt, 0)) != 0) {

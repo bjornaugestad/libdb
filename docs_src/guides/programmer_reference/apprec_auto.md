@@ -39,7 +39,7 @@ typedef struct _PREFIX_RECORD_TYPE_args {
     /*
      * These three fields are generated for every record.
      */
-    u_int32_t type;      /* Record type used for dispatch. */
+    uint32_t type;      /* Record type used for dispatch. */
 
     /*
      * Transaction handle that identifies the transaction on whose
@@ -64,7 +64,7 @@ Thus, the auto-generated ex_apprec_mkdir_args structure looks as follows:
 
 ``` c
 typedef struct _ex_apprec_mkdir_args {
-    u_int32_t type;
+    uint32_t type;
     DB_TXN *txnid;
     DB_LSN prev_lsn;
     DBT dirname;

@@ -51,7 +51,7 @@ completed".  It then unconditionally finishes all `n` of its own slots.
 - io_uring (`src/os/os_aio_uring.c:__aio_uring_reap`): `io_uring_wait_cqe` /
   `io_uring_peek_cqe` on one ring per context, returning `got` = however many
   CQEs were ready.  Nothing filters by submitter.  `ctx->inflight` is a plain
-  `u_int32_t` (`src/dbinc/os_aio.h:struct __db_aio_context`), incremented in
+  `uint32_t` (`src/dbinc/os_aio.h:struct __db_aio_context`), incremented in
   `__aio_uring_submit` and decremented in reap — a non-atomic counter mutated
   by multiple threads.
 - thread pool (`src/os/os_aio_pool.c:__aio_pool_reap`): pops

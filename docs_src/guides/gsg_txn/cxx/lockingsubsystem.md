@@ -56,7 +56,7 @@ For example, to configure the number of locks that your environment can use:
 
 int main(void)
 {
-    u_int32_t env_flags = DB_CREATE     |  // If the environment does not
+    uint32_t env_flags = DB_CREATE     |  // If the environment does not
                                            // exist, create it.
                           DB_INIT_LOCK  |  // Initialize locking
                           DB_INIT_LOG   |  // Initialize logging
@@ -132,7 +132,7 @@ For example, to configure your application such that DB checks the lock table fo
 
 int main(void)
 {
-    u_int32_t env_flags = DB_CREATE     |  // If the environment does not
+    uint32_t env_flags = DB_CREATE     |  // If the environment does not
                                            // exist, create it.
                           DB_INIT_LOCK  |  // Initialize locking
                           DB_INIT_LOG   |  // Initialize logging

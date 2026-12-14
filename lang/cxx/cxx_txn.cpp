@@ -75,8 +75,8 @@ DbTxn::~DbTxn()
 }
 
 DBTXN_METHOD(abort, 1, (), (txn))
-DBTXN_METHOD(commit, 1, (u_int32_t flags), (txn, flags))
-DBTXN_METHOD(discard, 1, (u_int32_t flags), (txn, flags))
+DBTXN_METHOD(commit, 1, (uint32_t flags), (txn, flags))
+DBTXN_METHOD(discard, 1, (uint32_t flags), (txn, flags))
 
 void DbTxn::remove_child_txn(DbTxn *kid)
 {
@@ -90,7 +90,7 @@ void DbTxn::add_child_txn(DbTxn *kid)
 	kid->set_parent(this);
 }
 
-u_int32_t DbTxn::id()
+uint32_t DbTxn::id()
 {
 	DB_TXN *txn;
 
@@ -99,11 +99,11 @@ u_int32_t DbTxn::id()
 }
 
 DBTXN_METHOD(get_name, 0, (const char **namep), (txn, namep))
-DBTXN_METHOD(get_priority, 0, (u_int32_t *priorityp), (txn, priorityp))
+DBTXN_METHOD(get_priority, 0, (uint32_t *priorityp), (txn, priorityp))
 DBTXN_METHOD(prepare, 0, (u_int8_t *gid), (txn, gid))
 DBTXN_METHOD(set_name, 0, (const char *name), (txn, name))
-DBTXN_METHOD(set_priority, 0, (u_int32_t priority), (txn, priority))
-DBTXN_METHOD(set_timeout, 0, (db_timeout_t timeout, u_int32_t flags),
+DBTXN_METHOD(set_priority, 0, (uint32_t priority), (txn, priority))
+DBTXN_METHOD(set_timeout, 0, (db_timeout_t timeout, uint32_t flags),
     (txn, timeout, flags))
 
 // static method

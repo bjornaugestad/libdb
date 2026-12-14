@@ -11,9 +11,9 @@ source: docs/api_reference/C/repmgr_msg_dispatch.html
 int
 DB_ENV->repmgr_msg_dispatch(DB_ENV *env, 
         void (*msg_dispatch_fcn) (DB_ENV *env, DB_CHANNEL *channel, 
-                                  DBT *request, u_int32_t nrequest,
-                                  u_int32_t cb_flags), 
-        u_int32_t flags);  
+                                  DBT *request, uint32_t nrequest,
+                                  uint32_t cb_flags), 
+        uint32_t flags);  
 ```
 
 Sets the message dispatch function. This function is responsible for receiving messages sent from remote sites using either the <a href="dbchannel_send_msg.md" class="xref" title="DB_CHANNEL-&gt;send_msg()">DB_CHANNEL-&gt;send_msg()</a> or <a href="dbchannel_send_request.md" class="xref" title="DB_CHANNEL-&gt;send_request()">DB_CHANNEL-&gt;send_request()</a> methods. If the message received by this function was sent using the <a href="dbchannel_send_msg.md" class="xref" title="DB_CHANNEL-&gt;send_msg()">DB_CHANNEL-&gt;send_msg()</a> method then no response is required. If the message was sent using the <a href="dbchannel_send_request.md" class="xref" title="DB_CHANNEL-&gt;send_request()">DB_CHANNEL-&gt;send_request()</a> method, then this function must send a response using the <a href="dbchannel_send_msg.md" class="xref" title="DB_CHANNEL-&gt;send_msg()">DB_CHANNEL-&gt;send_msg()</a> method.

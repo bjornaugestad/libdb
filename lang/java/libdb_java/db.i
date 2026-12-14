@@ -21,9 +21,9 @@ typedef	long long pid_t;
 #ifndef SWIGJAVA
 typedef	long long db_threadid_t;
 #endif
-typedef	unsigned long u_int32_t;
-typedef	u_int32_t	db_recno_t;	/* Record number type. */
-typedef	u_int32_t	db_timeout_t;	/* Type of a timeout. */
+typedef	unsigned long uint32_t;
+typedef	uint32_t	db_recno_t;	/* Record number type. */
+typedef	uint32_t	db_timeout_t;	/* Type of a timeout. */
 
 typedef	int db_recops;
 typedef	int db_lockmode_t;
@@ -44,17 +44,17 @@ struct DbSite;	typedef struct DbSite DB_SITE;
 struct DbTxn;	typedef struct DbTxn DB_TXN;
 
 /* Methods that allocate new objects */
-%newobject Db::join(DBC **curslist, u_int32_t flags);
-%newobject Db::dup(u_int32_t flags);
-%newobject DbEnv::lock_get(u_int32_t locker,
-	u_int32_t flags, DBT *object, db_lockmode_t lock_mode);
-%newobject DbEnv::log_cursor(u_int32_t flags);
+%newobject Db::join(DBC **curslist, uint32_t flags);
+%newobject Db::dup(uint32_t flags);
+%newobject DbEnv::lock_get(uint32_t locker,
+	uint32_t flags, DBT *object, db_lockmode_t lock_mode);
+%newobject DbEnv::log_cursor(uint32_t flags);
 
 struct Db
 {
 %extend {
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, JDBENV)
-	Db(DB_ENV *dbenv, u_int32_t flags) {
+	Db(DB_ENV *dbenv, uint32_t flags) {
 		DB *self = NULL;
 		errno = db_create(&self, dbenv, flags);
 		if (errno == 0 && dbenv == NULL)
@@ -65,17 +65,17 @@ struct Db
 	JAVA_EXCEPT(DB_RETOK_STD, DB2JDBENV)
 	db_ret_t associate(DB_TXN *txnid, DB *secondary,
 	    int (*callback)(DB *, const DBT *, const DBT *, DBT *),
-	    u_int32_t flags) {
+	    uint32_t flags) {
 		return self->associate(self, txnid, secondary, callback, flags);
 	}
 
 	db_ret_t associate_foreign(DB *primary, 
-	    int (*callback)(DB *, const DBT *, DBT *, const DBT *, int *), u_int32_t flags) {
+	    int (*callback)(DB *, const DBT *, DBT *, const DBT *, int *), uint32_t flags) {
 		return self->associate_foreign(self, primary, callback, flags);
 	}
 
 	db_ret_t compact(DB_TXN *txnid, DBT *start, DBT *stop,
-	    DB_COMPACT *c_data, u_int32_t flags, DBT *end) {
+	    DB_COMPACT *c_data, uint32_t flags, DBT *end) {
 		return self->compact(self, txnid, start, stop, c_data, flags,
 		    end);
 	}
@@ -85,20 +85,20 @@ struct Db
 	 * for now.
 	 */
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, NULL)
-	int close(u_int32_t flags) {
+	int close(uint32_t flags) {
 		errno = self->close(self, flags);
 		return errno;
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, DB2JDBENV)
-	DBC *cursor(DB_TXN *txnid, u_int32_t flags) {
+	DBC *cursor(DB_TXN *txnid, uint32_t flags) {
 		DBC *cursorp = NULL;
 		errno = self->cursor(self, txnid, &cursorp, flags);
 		return cursorp;
 	}
 
 	JAVA_EXCEPT(DB_RETOK_DBDEL, DB2JDBENV)
-	int del(DB_TXN *txnid, DBT *key, u_int32_t flags) {
+	int del(DB_TXN *txnid, DBT *key, uint32_t flags) {
 		return self->del(self, txnid, key, flags);
 	}
 
@@ -112,7 +112,7 @@ struct Db
 	}
 
 	JAVA_EXCEPT(DB_RETOK_EXISTS, DB2JDBENV)
-	int exists(DB_TXN *txnid, DBT *key, u_int32_t flags) {
+	int exists(DB_TXN *txnid, DBT *key, uint32_t flags) {
 		return self->exists(self, txnid, key, flags);
 	}
 
@@ -125,13 +125,13 @@ struct Db
 #endif
 
 	JAVA_EXCEPT(DB_RETOK_DBGET, DB2JDBENV)
-	int get(DB_TXN *txnid, DBT *key, DBT *data, u_int32_t flags) {
+	int get(DB_TXN *txnid, DBT *key, DBT *data, uint32_t flags) {
 		return self->get(self, txnid, key, data, flags);
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, DB2JDBENV)
-	u_int32_t get_assoc_flags() {
-		u_int32_t ret = 0;
+	uint32_t get_assoc_flags() {
+		uint32_t ret = 0;
 		errno = self->get_assoc_flags(self, &ret);
 		return ret;
 	}
@@ -143,12 +143,12 @@ struct Db
 	}
 
 	jlong get_cachesize() {
-		u_int32_t gbytes = 0, bytes = 0;
+		uint32_t gbytes = 0, bytes = 0;
 		errno = self->get_cachesize(self, &gbytes, &bytes, NULL);
 		return (jlong)gbytes * GIGABYTE + bytes;
 	}
 
-	u_int32_t get_cachesize_ncache() {
+	uint32_t get_cachesize_ncache() {
 		int ret = 0;
 		errno = self->get_cachesize(self, NULL, NULL, &ret);
 		return ret;
@@ -172,8 +172,8 @@ struct Db
 		return ret;
 	}
 
-	u_int32_t get_encrypt_flags() {
-		u_int32_t ret = 0;
+	uint32_t get_encrypt_flags() {
+		uint32_t ret = 0;
 		CRYPTO_ONLY(errno = self->get_encrypt_flags(self, &ret))
 		return ret;
 	}
@@ -197,8 +197,8 @@ struct Db
 	}
 #endif
 
-	u_int32_t get_flags() {
-		u_int32_t ret = 0;
+	uint32_t get_flags() {
+		uint32_t ret = 0;
 		errno = self->get_flags(self, &ret);
 		return ret;
 	}
@@ -220,44 +220,44 @@ struct Db
 		return self->get_mpf(self);
 	}
 
-	u_int32_t get_open_flags() {
-		u_int32_t ret = 0;
+	uint32_t get_open_flags() {
+		uint32_t ret = 0;
 		errno = self->get_open_flags(self, &ret);
 		return ret;
 	}
 
-	u_int32_t get_pagesize() {
-		u_int32_t ret = 0;
+	uint32_t get_pagesize() {
+		uint32_t ret = 0;
 		errno = self->get_pagesize(self, &ret);
 		return ret;
 	}
 
-	u_int32_t get_bt_minkey() {
-		u_int32_t ret = 0;
+	uint32_t get_bt_minkey() {
+		uint32_t ret = 0;
 		errno = self->get_bt_minkey(self, &ret);
 		return ret;
 	}
 
 	jlong get_heapsize() {
-		u_int32_t gbytes = 0, bytes = 0;
+		uint32_t gbytes = 0, bytes = 0;
 		errno = self->get_heapsize(self, &gbytes, &bytes);
 		return (jlong)gbytes * GIGABYTE + bytes;
 	}
 
-	u_int32_t get_heap_regionsize() {
-		u_int32_t ret = 0;
+	uint32_t get_heap_regionsize() {
+		uint32_t ret = 0;
 		errno = self->get_heap_regionsize(self, &ret);
 		return ret;
 	}
 
-	u_int32_t get_h_ffactor() {
-		u_int32_t ret = 0;
+	uint32_t get_h_ffactor() {
+		uint32_t ret = 0;
 		errno = self->get_h_ffactor(self, &ret);
 		return ret;
 	}
 
-	u_int32_t get_h_nelem() {
-		u_int32_t ret = 0;
+	uint32_t get_h_nelem() {
+		uint32_t ret = 0;
 		errno = self->get_h_nelem(self, &ret);
 		return ret;
 	}
@@ -287,7 +287,7 @@ struct Db
 	}
 
 	int get_partition_parts() {
-		u_int32_t ret = 0;
+		uint32_t ret = 0;
 		errno = self->get_partition_keys(self, &ret, NULL);
                 /* If not partitioned by range, check by callback. */
 		if (ret == 0)
@@ -295,8 +295,8 @@ struct Db
 		return ret;
 	}
 
-	u_int32_t get_re_len() {
-		u_int32_t ret = 0;
+	uint32_t get_re_len() {
+		uint32_t ret = 0;
 		errno = self->get_re_len(self, &ret);
 		return ret;
 	}
@@ -313,8 +313,8 @@ struct Db
 		return ret;
 	}
 
-	u_int32_t get_q_extentsize() {
-		u_int32_t ret = 0;
+	uint32_t get_q_extentsize() {
+		uint32_t ret = 0;
 		errno = self->get_q_extentsize(self, &ret);
 		return ret;
 	}
@@ -335,7 +335,7 @@ struct Db
 		return type;
 	}
 
-	DBC *join(DBC **curslist, u_int32_t flags) {
+	DBC *join(DBC **curslist, uint32_t flags) {
 		DBC *dbcp = NULL;
 		errno = self->join(self, curslist, &dbcp, flags);
 		return dbcp;
@@ -343,35 +343,35 @@ struct Db
 
 	JAVA_EXCEPT(DB_RETOK_STD, DB2JDBENV)
 	db_ret_t key_range(DB_TXN *txnid, DBT *key, DB_KEY_RANGE *key_range,
-	    u_int32_t flags) {
+	    uint32_t flags) {
 		return self->key_range(self, txnid, key, key_range, flags);
 	}
 
 	db_ret_t open(DB_TXN *txnid, const char *file, const char *database,
-	    DBTYPE type, u_int32_t flags, int mode) {
+	    DBTYPE type, uint32_t flags, int mode) {
 		return self->open(self, txnid, file, database,
 		    type, flags, mode);
 	}
 
 	JAVA_EXCEPT(DB_RETOK_DBGET, DB2JDBENV)
 	int pget(DB_TXN *txnid, DBT *key, DBT *pkey, DBT *data,
-	    u_int32_t flags) {
+	    uint32_t flags) {
 		return self->pget(self, txnid, key, pkey, data, flags);
 	}
 
 	JAVA_EXCEPT(DB_RETOK_DBPUT, DB2JDBENV)
-	int put(DB_TXN *txnid, DBT *key, DBT *db_put_data, u_int32_t flags) {
+	int put(DB_TXN *txnid, DBT *key, DBT *db_put_data, uint32_t flags) {
 		return self->put(self, txnid, key, db_put_data, flags);
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, NULL)
 	db_ret_t remove(const char *file, const char *database,
-	    u_int32_t flags) {
+	    uint32_t flags) {
 		return self->remove(self, file, database, flags);
 	}
 
 	db_ret_t rename(const char *file, const char *database,
-	    const char *newname, u_int32_t flags) {
+	    const char *newname, uint32_t flags) {
 		return self->rename(self, file, database, newname, flags);
 	}
 
@@ -386,7 +386,7 @@ struct Db
 		return self->set_bt_compare(self, bt_compare_fcn);
 	}
 
-	db_ret_t set_bt_minkey(u_int32_t bt_minkey) {
+	db_ret_t set_bt_minkey(uint32_t bt_minkey) {
 		return self->set_bt_minkey(self, bt_minkey);
 	}
 
@@ -406,8 +406,8 @@ struct Db
 
 	db_ret_t set_cachesize(jlong bytes, int ncache) {
 		return self->set_cachesize(self,
-		    (u_int32_t)(bytes / GIGABYTE),
-		    (u_int32_t)(bytes % GIGABYTE), ncache);
+		    (uint32_t)(bytes / GIGABYTE),
+		    (uint32_t)(bytes % GIGABYTE), ncache);
 	}
 
 	db_ret_t set_create_dir(const char *dir) {
@@ -419,7 +419,7 @@ struct Db
 		return self->set_dup_compare(self, dup_compare_fcn);
 	}
 
-	db_ret_t set_encrypt(const char *passwd, u_int32_t flags) {
+	db_ret_t set_encrypt(const char *passwd, uint32_t flags) {
 		return self->set_encrypt(self, passwd, flags);
 	}
 
@@ -440,17 +440,17 @@ struct Db
 		return self->set_feedback(self, db_feedback_fcn);
 	}
 
-	db_ret_t set_flags(u_int32_t flags) {
+	db_ret_t set_flags(uint32_t flags) {
 		return self->set_flags(self, flags);
 	}
 
 	db_ret_t set_heapsize(jlong bytes) {
 		return self->set_heapsize(self,
-		    (u_int32_t)(bytes / GIGABYTE),
-		    (u_int32_t)(bytes % GIGABYTE), 0);
+		    (uint32_t)(bytes / GIGABYTE),
+		    (uint32_t)(bytes % GIGABYTE), 0);
 	}
 
-	db_ret_t set_heap_regionsize(u_int32_t npages) {
+	db_ret_t set_heap_regionsize(uint32_t npages) {
 		return self->set_heap_regionsize(self, npages);
 	}
 
@@ -459,16 +459,16 @@ struct Db
 		return self->set_h_compare(self, h_compare_fcn);
 	}
 
-	db_ret_t set_h_ffactor(u_int32_t h_ffactor) {
+	db_ret_t set_h_ffactor(uint32_t h_ffactor) {
 		return self->set_h_ffactor(self, h_ffactor);
 	}
 
 	db_ret_t set_h_hash(
-	    u_int32_t (*h_hash_fcn)(DB *, const void *, u_int32_t)) {
+	    uint32_t (*h_hash_fcn)(DB *, const void *, uint32_t)) {
 		return self->set_h_hash(self, h_hash_fcn);
 	}
 
-	db_ret_t set_h_nelem(u_int32_t h_nelem) {
+	db_ret_t set_h_nelem(uint32_t h_nelem) {
 		return self->set_h_nelem(self, h_nelem);
 	}
 
@@ -486,7 +486,7 @@ struct Db
 	}
 #endif /* SWIGJAVA */
 
-	db_ret_t set_pagesize(u_int32_t pagesize) {
+	db_ret_t set_pagesize(uint32_t pagesize) {
 		return self->set_pagesize(self, pagesize);
 	}
 
@@ -496,8 +496,8 @@ struct Db
 	}
 #endif /* SWIGJAVA */
 
-	db_ret_t set_partition(u_int32_t parts, DBT *keys, 
-	    u_int32_t (*db_partition_fcn)(DB *, DBT *)) {
+	db_ret_t set_partition(uint32_t parts, DBT *keys, 
+	    uint32_t (*db_partition_fcn)(DB *, DBT *)) {
 		return self->set_partition(self, parts, keys, db_partition_fcn);
 	}
 
@@ -513,7 +513,7 @@ struct Db
 		return self->set_re_delim(self, re_delim);
 	}
 
-	db_ret_t set_re_len(u_int32_t re_len) {
+	db_ret_t set_re_len(uint32_t re_len) {
 		return self->set_re_len(self, re_len);
 	}
 
@@ -525,7 +525,7 @@ struct Db
 		return self->set_re_source(self, source);
 	}
 
-	db_ret_t set_q_extentsize(u_int32_t extentsize) {
+	db_ret_t set_q_extentsize(uint32_t extentsize) {
 		return self->set_q_extentsize(self, extentsize);
 	}
 
@@ -534,38 +534,38 @@ struct Db
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, DB2JDBENV)
-	void *stat(DB_TXN *txnid, u_int32_t flags) {
+	void *stat(DB_TXN *txnid, uint32_t flags) {
 		void *statp = NULL;
 		errno = self->stat(self, txnid, &statp, flags);
 		return statp;
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, DB2JDBENV)
-	db_ret_t sync(u_int32_t flags) {
+	db_ret_t sync(uint32_t flags) {
 		return self->sync(self, flags);
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, DB2JDBENV)
-	int truncate(DB_TXN *txnid, u_int32_t flags) {
-		u_int32_t count = 0;
+	int truncate(DB_TXN *txnid, uint32_t flags) {
+		uint32_t count = 0;
 		errno = self->truncate(self, txnid, &count, flags);
 		return count;
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, DB2JDBENV)
-	db_ret_t upgrade(const char *file, u_int32_t flags) {
+	db_ret_t upgrade(const char *file, uint32_t flags) {
 		return self->upgrade(self, file, flags);
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, NULL)
 	int_bool verify(const char *file, const char *database,
-	    struct __db_out_stream outfile, u_int32_t flags) {
+	    struct __db_out_stream outfile, uint32_t flags) {
 		/*
 		 * We can't easily #include "dbinc/db_ext.h" because of name
 		 * clashes, so we declare this explicitly.
 		 */
 		extern int __db_verify_internal __P((DB *, const char *, const
-		    char *, void *, int (*)(void *, const void *), u_int32_t));
+		    char *, void *, int (*)(void *, const void *), uint32_t));
 		errno = __db_verify_internal(self, file, database,
 		    outfile.handle, outfile.callback, flags);
 		if (errno == DB_VERIFY_BAD) {
@@ -586,33 +586,33 @@ struct Dbc
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, DBC2JDBENV)
-	int cmp(DBC *odbc, u_int32_t flags) {
+	int cmp(DBC *odbc, uint32_t flags) {
 		int result = 0;
 		errno = self->cmp(self, odbc, &result, flags);
 		return result;
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, DBC2JDBENV)
-	db_recno_t count(u_int32_t flags) {
+	db_recno_t count(uint32_t flags) {
 		db_recno_t count = 0;
 		errno = self->count(self, &count, flags);
 		return count;
 	}
 
 	JAVA_EXCEPT(DB_RETOK_DBCDEL, DBC2JDBENV)
-	int del(u_int32_t flags) {
+	int del(uint32_t flags) {
 		return self->del(self, flags);
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, DBC2JDBENV)
-	DBC *dup(u_int32_t flags) {
+	DBC *dup(uint32_t flags) {
 		DBC *newcurs = NULL;
 		errno = self->dup(self, &newcurs, flags);
 		return newcurs;
 	}
 
 	JAVA_EXCEPT(DB_RETOK_DBCGET, DBC2JDBENV)
-	int get(DBT* key, DBT *data, u_int32_t flags) {
+	int get(DBT* key, DBT *data, uint32_t flags) {
 		return self->get(self, key, data, flags);
 	}
 
@@ -624,12 +624,12 @@ struct Dbc
 	}
 
 	JAVA_EXCEPT(DB_RETOK_DBCGET, DBC2JDBENV)
-	int pget(DBT* key, DBT* pkey, DBT *data, u_int32_t flags) {
+	int pget(DBT* key, DBT* pkey, DBT *data, uint32_t flags) {
 		return self->pget(self, key, pkey, data, flags);
 	}
 
 	JAVA_EXCEPT(DB_RETOK_DBCPUT, DBC2JDBENV)
-	int put(DBT* key, DBT *db_put_data, u_int32_t flags) {
+	int put(DBT* key, DBT *db_put_data, uint32_t flags) {
 		return self->put(self, key, db_put_data, flags);
 	}
 
@@ -644,7 +644,7 @@ struct DbEnv
 {
 %extend {
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, NULL)
-	DbEnv(u_int32_t flags) {
+	DbEnv(uint32_t flags) {
 		DB_ENV *self = NULL;
 		errno = db_env_create(&self, flags);
 		if (errno == 0)
@@ -653,18 +653,18 @@ struct DbEnv
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, NULL)
-	db_ret_t close(u_int32_t flags) {
+	db_ret_t close(uint32_t flags) {
 		return self->close(self, flags);
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, JDBENV)
 	db_ret_t dbremove(DB_TXN *txnid, const char *file, const char *database,
-	    u_int32_t flags) {
+	    uint32_t flags) {
 		return self->dbremove(self, txnid, file, database, flags);
 	}
 
 	db_ret_t dbrename(DB_TXN *txnid, const char *file, const char *database,
-	    const char *newname, u_int32_t flags) {
+	    const char *newname, uint32_t flags) {
 		return self->dbrename(self,
 		    txnid, file, database, newname, flags);
 	}
@@ -679,8 +679,8 @@ struct DbEnv
 	}
 
 #ifndef SWIGJAVA
-	u_int32_t get_thread_count() {
-		u_int32_t ret;
+	uint32_t get_thread_count() {
+		uint32_t ret;
 		errno = self->get_thread_count(self, &ret);
 		return ret;
 	}
@@ -700,7 +700,7 @@ struct DbEnv
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, JDBENV)
-	db_ret_t failchk(u_int32_t flags) {
+	db_ret_t failchk(uint32_t flags) {
 		return self->failchk(self, flags);
 	}
 
@@ -709,7 +709,7 @@ struct DbEnv
 		return self->set_isalive(self, isalive_fcn);
 	}
 
-	db_ret_t set_thread_count(u_int32_t count) {
+	db_ret_t set_thread_count(uint32_t count) {
 		return self->set_thread_count(self, count);
 	}
 
@@ -730,7 +730,7 @@ struct DbEnv
 		return tid;
 	}
 
-	db_ret_t fileid_reset(const char *file, u_int32_t flags) {
+	db_ret_t fileid_reset(const char *file, uint32_t flags) {
 		return self->fileid_reset(self, file, flags);
 	}
 
@@ -741,8 +741,8 @@ struct DbEnv
 		return ret;
 	}
 
-	u_int32_t get_encrypt_flags() {
-		u_int32_t ret = 0;
+	uint32_t get_encrypt_flags() {
+		uint32_t ret = 0;
 		CRYPTO_ONLY(errno = self->get_encrypt_flags(self, &ret))
 		return ret;
 	}
@@ -756,8 +756,8 @@ struct DbEnv
 	}
 #endif /* SWIGJAVA */
 
-	u_int32_t get_flags() {
-		u_int32_t ret;
+	uint32_t get_flags() {
+		uint32_t ret;
 		errno = self->get_flags(self, &ret);
 		return ret;
 	}
@@ -774,8 +774,8 @@ struct DbEnv
 		return ret;
 	}
 
-	u_int32_t get_open_flags() {
-		u_int32_t ret;
+	uint32_t get_open_flags() {
+		uint32_t ret;
 		errno = self->get_open_flags(self, &ret);
 		return ret;
 	}
@@ -798,7 +798,7 @@ struct DbEnv
 		return ret;
 	}
 
-	int_bool get_verbose(u_int32_t which) {
+	int_bool get_verbose(uint32_t which) {
 		int ret;
 		errno = self->get_verbose(self, which, &ret);
 		return ret;
@@ -810,30 +810,30 @@ struct DbEnv
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, JDBENV)
-	db_ret_t lsn_reset(const char *file, u_int32_t flags) {
+	db_ret_t lsn_reset(const char *file, uint32_t flags) {
 		return self->lsn_reset(self, file, flags);
 	}
 
-	db_ret_t open(const char *db_home, u_int32_t flags, int mode) {
+	db_ret_t open(const char *db_home, uint32_t flags, int mode) {
 		return self->open(self, db_home, flags, mode);
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, NULL)
-	db_ret_t remove(const char *db_home, u_int32_t flags) {
+	db_ret_t remove(const char *db_home, uint32_t flags) {
 		return self->remove(self, db_home, flags);
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, JDBENV)
 	db_ret_t set_cachesize(jlong bytes, int ncache) {
 		return self->set_cachesize(self,
-		    (u_int32_t)(bytes / GIGABYTE),
-		    (u_int32_t)(bytes % GIGABYTE), ncache);
+		    (uint32_t)(bytes / GIGABYTE),
+		    (uint32_t)(bytes % GIGABYTE), ncache);
 	}
 
 	db_ret_t set_cache_max(jlong bytes) {
 		return self->set_cache_max(self,
-		    (u_int32_t)(bytes / GIGABYTE),
-		    (u_int32_t)(bytes % GIGABYTE));
+		    (uint32_t)(bytes / GIGABYTE),
+		    (uint32_t)(bytes % GIGABYTE));
 	}
 
 	db_ret_t set_create_dir(const char *dir) {
@@ -848,7 +848,7 @@ struct DbEnv
 		return self->set_intermediate_dir_mode(self, mode);
 	}
 
-	db_ret_t set_encrypt(const char *passwd, u_int32_t flags) {
+	db_ret_t set_encrypt(const char *passwd, uint32_t flags) {
 		return self->set_encrypt(self, passwd, flags);
 	}
 
@@ -865,7 +865,7 @@ struct DbEnv
 #endif
 
 	JAVA_EXCEPT(DB_RETOK_STD, JDBENV)
-	db_ret_t set_flags(u_int32_t flags, int_bool onoff) {
+	db_ret_t set_flags(uint32_t flags, int_bool onoff) {
 		return self->set_flags(self, flags, onoff);
 	}
 
@@ -889,11 +889,11 @@ struct DbEnv
 		return self->set_mp_mmapsize(self, mp_mmapsize);
 	}
 
-	db_ret_t set_mp_pagesize(u_int32_t mp_pagesize) {
+	db_ret_t set_mp_pagesize(uint32_t mp_pagesize) {
 		return self->set_mp_pagesize(self, mp_pagesize);
 	}
 
-	db_ret_t set_mp_tablesize(u_int32_t mp_tablesize) {
+	db_ret_t set_mp_tablesize(uint32_t mp_tablesize) {
 		return self->set_mp_tablesize(self, mp_tablesize);
 	}
 
@@ -911,7 +911,7 @@ struct DbEnv
 		return self->set_shm_key(self, shm_key);
 	}
 
-	db_ret_t set_timeout(db_timeout_t timeout, u_int32_t flags) {
+	db_ret_t set_timeout(db_timeout_t timeout, uint32_t flags) {
 		return self->set_timeout(self, timeout, flags);
 	}
 
@@ -919,7 +919,7 @@ struct DbEnv
 		return self->set_tmp_dir(self, dir);
 	}
 
-	db_ret_t set_tx_max(u_int32_t max) {
+	db_ret_t set_tx_max(uint32_t max) {
 		return self->set_tx_max(self, max);
 	}
 
@@ -929,7 +929,7 @@ struct DbEnv
 	}
 
 	db_ret_t set_event_notify(
-	    void (*event_notify)(DB_ENV *, u_int32_t, void *)) {
+	    void (*event_notify)(DB_ENV *, uint32_t, void *)) {
 		return self->set_event_notify(self, event_notify);
 	}
 
@@ -937,7 +937,7 @@ struct DbEnv
 		return self->set_tx_timestamp(self, timestamp);
 	}
 
-	db_ret_t set_verbose(u_int32_t which, int_bool onoff) {
+	db_ret_t set_verbose(uint32_t which, int_bool onoff) {
 		return self->set_verbose(self, which, onoff);
 	}
 
@@ -950,68 +950,68 @@ struct DbEnv
 		return ret;
 	}
 
-	u_int32_t get_lk_detect() {
-		u_int32_t ret;
+	uint32_t get_lk_detect() {
+		uint32_t ret;
 		errno = self->get_lk_detect(self, &ret);
 		return ret;
 	}
 
-	u_int32_t get_lk_max_locks() {
-		u_int32_t ret;
+	uint32_t get_lk_max_locks() {
+		uint32_t ret;
 		errno = self->get_lk_max_locks(self, &ret);
 		return ret;
 	}
 
-	u_int32_t get_lk_max_lockers() {
-		u_int32_t ret;
+	uint32_t get_lk_max_lockers() {
+		uint32_t ret;
 		errno = self->get_lk_max_lockers(self, &ret);
 		return ret;
 	}
 
-	u_int32_t get_lk_max_objects() {
-		u_int32_t ret;
+	uint32_t get_lk_max_objects() {
+		uint32_t ret;
 		errno = self->get_lk_max_objects(self, &ret);
 		return ret;
 	}
 
-	u_int32_t get_lk_partitions() {
-		u_int32_t ret;
+	uint32_t get_lk_partitions() {
+		uint32_t ret;
 		errno = self->get_lk_partitions(self, &ret);
 		return ret;
 	}
 
-	u_int32_t get_lk_priority(u_int32_t lockerid) {
-		u_int32_t ret;
+	uint32_t get_lk_priority(uint32_t lockerid) {
+		uint32_t ret;
 		errno = self->get_lk_priority(self, lockerid, &ret);
 		return ret;
 	}
 
-	u_int32_t get_lk_tablesize() {
-		u_int32_t ret;
+	uint32_t get_lk_tablesize() {
+		uint32_t ret;
 		errno = self->get_lk_tablesize(self, &ret);
 		return ret;
 	}
 
-	u_int32_t get_memory_init(u_int32_t config_type) {
-		u_int32_t ret;
+	uint32_t get_memory_init(uint32_t config_type) {
+		uint32_t ret;
 		errno = self->get_memory_init(self, (DB_MEM_CONFIG)config_type, &ret);
 		return ret;
 	}
 
 	jlong get_memory_max() {
-		u_int32_t gbytes, bytes;
+		uint32_t gbytes, bytes;
 		errno = self->get_memory_max(self, &gbytes, &bytes);
 		return (jlong)gbytes * GIGABYTE + bytes;
 	}
 
-	int lock_detect(u_int32_t flags, u_int32_t atype) {
+	int lock_detect(uint32_t flags, uint32_t atype) {
 		int aborted;
 		errno = self->lock_detect(self, flags, atype, &aborted);
 		return aborted;
 	}
 
-	DB_LOCK *lock_get(u_int32_t locker,
-	    u_int32_t flags, DBT *object, db_lockmode_t lock_mode) {
+	DB_LOCK *lock_get(uint32_t locker,
+	    uint32_t flags, DBT *object, db_lockmode_t lock_mode) {
 		DB_LOCK *lock = NULL;
 		if ((errno = __os_malloc(self->env, sizeof (DB_LOCK), &lock)) == 0)
 			errno = self->lock_get(self, locker, flags, object,
@@ -1019,14 +1019,14 @@ struct DbEnv
 		return lock;
 	}
 
-	u_int32_t lock_id() {
-		u_int32_t id;
+	uint32_t lock_id() {
+		uint32_t id;
 		errno = self->lock_id(self, &id);
 		return id;
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, JDBENV)
-	db_ret_t lock_id_free(u_int32_t id) {
+	db_ret_t lock_id_free(uint32_t id) {
 		return self->lock_id_free(self, id);
 	}
 
@@ -1035,7 +1035,7 @@ struct DbEnv
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, JDBENV)
-	DB_LOCK_STAT *lock_stat(u_int32_t flags) {
+	DB_LOCK_STAT *lock_stat(uint32_t flags) {
 		DB_LOCK_STAT *statp = NULL;
 		errno = self->lock_stat(self, &statp, flags);
 		return statp;
@@ -1043,7 +1043,7 @@ struct DbEnv
 
 #ifndef SWIGJAVA
 	/* For Java, this is defined in native code */
-	db_ret_t lock_vec(u_int32_t locker, u_int32_t flags, DB_LOCKREQ *list,
+	db_ret_t lock_vec(uint32_t locker, uint32_t flags, DB_LOCKREQ *list,
 	    int offset, int nlist)
 	{
 		DB_LOCKREQ *elistp;
@@ -1058,49 +1058,49 @@ struct DbEnv
 		    conflicts.lk_conflicts, conflicts.lk_modes);
 	}
 
-	db_ret_t set_lk_detect(u_int32_t detect) {
+	db_ret_t set_lk_detect(uint32_t detect) {
 		return self->set_lk_detect(self, detect);
 	}
 
-	db_ret_t set_lk_max_lockers(u_int32_t max) {
+	db_ret_t set_lk_max_lockers(uint32_t max) {
 		return self->set_lk_max_lockers(self, max);
 	}
 
-	db_ret_t set_lk_max_locks(u_int32_t max) {
+	db_ret_t set_lk_max_locks(uint32_t max) {
 		return self->set_lk_max_locks(self, max);
 	}
 
-	db_ret_t set_lk_max_objects(u_int32_t max) {
+	db_ret_t set_lk_max_objects(uint32_t max) {
 		return self->set_lk_max_objects(self, max);
 	}
 
-	db_ret_t set_lk_partitions(u_int32_t partitions) {
+	db_ret_t set_lk_partitions(uint32_t partitions) {
 		return self->set_lk_partitions(self, partitions);
 	}
 
-	db_ret_t set_lk_priority(u_int32_t lockerid, u_int32_t priority) {
+	db_ret_t set_lk_priority(uint32_t lockerid, uint32_t priority) {
 		return self->set_lk_priority(self, lockerid, priority);
 	}
 
 
-	db_ret_t set_lk_tablesize(u_int32_t size) {
+	db_ret_t set_lk_tablesize(uint32_t size) {
 		return self->set_lk_tablesize(self, size);
 	}
 
-	db_ret_t set_memory_init(u_int32_t config_type, u_int32_t value) {
+	db_ret_t set_memory_init(uint32_t config_type, uint32_t value) {
 		return self->set_memory_init(self, (DB_MEM_CONFIG)config_type, value);
 	}
 
 	db_ret_t set_memory_max(jlong bytes) {
 		return self->set_memory_max(self,
-		    (u_int32_t)(bytes / GIGABYTE),
-		    (u_int32_t)(bytes % GIGABYTE));
+		    (uint32_t)(bytes / GIGABYTE),
+		    (uint32_t)(bytes % GIGABYTE));
 	}
 
 	/* Log functions */
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, JDBENV)
-	u_int32_t get_lg_bsize() {
-		u_int32_t ret;
+	uint32_t get_lg_bsize() {
+		uint32_t ret;
 		errno = self->get_lg_bsize(self, &ret);
 		return ret;
 	}
@@ -1117,19 +1117,19 @@ struct DbEnv
 		return ret;
 	}
 
-	u_int32_t get_lg_max() {
-		u_int32_t ret;
+	uint32_t get_lg_max() {
+		uint32_t ret;
 		errno = self->get_lg_max(self, &ret);
 		return ret;
 	}
 
-	u_int32_t get_lg_regionmax() {
-		u_int32_t ret;
+	uint32_t get_lg_regionmax() {
+		uint32_t ret;
 		errno = self->get_lg_regionmax(self, &ret);
 		return ret;
 	}
 
-	char **log_archive(u_int32_t flags) {
+	char **log_archive(uint32_t flags) {
 		char **list = NULL;
 		errno = self->log_archive(self, &list, flags);
 		return list;
@@ -1141,7 +1141,7 @@ struct DbEnv
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, JDBENV)
-	DB_LOGC *log_cursor(u_int32_t flags) {
+	DB_LOGC *log_cursor(uint32_t flags) {
 		DB_LOGC *cursor = NULL;
 		errno = self->log_cursor(self, &cursor, flags);
 		return cursor;
@@ -1159,14 +1159,14 @@ struct DbEnv
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, JDBENV)
-	int_bool log_get_config(u_int32_t which) {
+	int_bool log_get_config(uint32_t which) {
 		int ret;
 		errno = self->log_get_config(self, which, &ret);
 		return ret;
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, JDBENV)
-	db_ret_t log_put(DB_LSN *lsn, const DBT *data, u_int32_t flags) {
+	db_ret_t log_put(DB_LSN *lsn, const DBT *data, uint32_t flags) {
 		return self->log_put(self, lsn, data, flags);
 	}
 
@@ -1174,22 +1174,22 @@ struct DbEnv
 		return self->log_printf(self, txn, "%s", msg);
 	}
 
-	db_ret_t log_set_config(u_int32_t which, int_bool onoff) {
+	db_ret_t log_set_config(uint32_t which, int_bool onoff) {
 		return self->log_set_config(self, which, onoff);
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, JDBENV)
-	DB_LOG_STAT *log_stat(u_int32_t flags) {
+	DB_LOG_STAT *log_stat(uint32_t flags) {
 		DB_LOG_STAT *sp = NULL;
 		errno = self->log_stat(self, &sp, flags);
 		return sp;
 	}
 
-        int log_verify(const char *envhome, u_int32_t cachesz, 
+        int log_verify(const char *envhome, uint32_t cachesz, 
             const char *dbfile, const char *dbname, 
             time_t stime, time_t etime,
-            u_int32_t stfile, u_int32_t stoffset, 
-            u_int32_t efile, u_int32_t eoffset, 
+            uint32_t stfile, uint32_t stoffset, 
+            uint32_t efile, uint32_t eoffset, 
             int caf, int verbose) {
                 return self->env->log_verify_wrap(self->env, envhome, cachesz,
                     dbfile, dbname, stime, etime, stfile, stoffset, efile, 
@@ -1197,7 +1197,7 @@ struct DbEnv
         }
 
 	JAVA_EXCEPT(DB_RETOK_STD, JDBENV)
-	db_ret_t set_lg_bsize(u_int32_t lg_bsize) {
+	db_ret_t set_lg_bsize(uint32_t lg_bsize) {
 		return self->set_lg_bsize(self, lg_bsize);
 	}
 
@@ -1209,18 +1209,18 @@ struct DbEnv
 		return self->set_lg_filemode(self, mode);
 	}
 
-	db_ret_t set_lg_max(u_int32_t lg_max) {
+	db_ret_t set_lg_max(uint32_t lg_max) {
 		return self->set_lg_max(self, lg_max);
 	}
 
-	db_ret_t set_lg_regionmax(u_int32_t lg_regionmax) {
+	db_ret_t set_lg_regionmax(uint32_t lg_regionmax) {
 		return self->set_lg_regionmax(self, lg_regionmax);
 	}
 
 	/* Memory pool functions */
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, JDBENV)
 	jlong get_cachesize() {
-		u_int32_t gbytes, bytes;
+		uint32_t gbytes, bytes;
 		errno = self->get_cachesize(self, &gbytes, &bytes, NULL);
 		return (jlong)gbytes * GIGABYTE + bytes;
 	}
@@ -1232,7 +1232,7 @@ struct DbEnv
 	}
 
 	jlong get_cache_max() {
-		u_int32_t gbytes, bytes;
+		uint32_t gbytes, bytes;
 		errno = self->get_cache_max(self, &gbytes, &bytes);
 		return (jlong)gbytes * GIGABYTE + bytes;
 	}
@@ -1270,24 +1270,24 @@ struct DbEnv
 	}
 
 	int get_mp_pagesize() {
-		u_int32_t ret;
+		uint32_t ret;
 		errno = self->get_mp_pagesize(self, &ret);
 		return ret;
 	}
 
 	int get_mp_tablesize() {
-		u_int32_t ret;
+		uint32_t ret;
 		errno = self->get_mp_tablesize(self, &ret);
 		return ret;
 	}
 
-	DB_MPOOL_STAT *memp_stat(u_int32_t flags) {
+	DB_MPOOL_STAT *memp_stat(uint32_t flags) {
 		DB_MPOOL_STAT *mp_stat = NULL;
 		errno = self->memp_stat(self, &mp_stat, NULL, flags);
 		return mp_stat;
 	}
 
-	DB_MPOOL_FSTAT **memp_fstat(u_int32_t flags) {
+	DB_MPOOL_FSTAT **memp_fstat(uint32_t flags) {
 		DB_MPOOL_FSTAT **mp_fstat = NULL;
 		errno = self->memp_stat(self, NULL, &mp_fstat, flags);
 		return mp_fstat;
@@ -1306,67 +1306,67 @@ struct DbEnv
 
 	/* Mutex functions */
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, JDBENV)
-	u_int32_t mutex_get_align() {
-		u_int32_t ret;
+	uint32_t mutex_get_align() {
+		uint32_t ret;
 		errno = self->mutex_get_align(self, &ret);
 		return ret;
 	}
 
-	u_int32_t mutex_get_increment() {
-		u_int32_t ret;
+	uint32_t mutex_get_increment() {
+		uint32_t ret;
 		errno = self->mutex_get_increment(self, &ret);
 		return ret;
 	}
 
-	u_int32_t mutex_get_init() {
-		u_int32_t ret;
+	uint32_t mutex_get_init() {
+		uint32_t ret;
 		errno = self->mutex_get_init(self, &ret);
 		return ret;
 	}
 
-	u_int32_t mutex_get_max() {
-		u_int32_t ret;
+	uint32_t mutex_get_max() {
+		uint32_t ret;
 		errno = self->mutex_get_max(self, &ret);
 		return ret;
 	}
 
-	u_int32_t mutex_get_tas_spins() {
-		u_int32_t ret;
+	uint32_t mutex_get_tas_spins() {
+		uint32_t ret;
 		errno = self->mutex_get_tas_spins(self, &ret);
 		return ret;
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, JDBENV)
-	db_ret_t mutex_set_align(u_int32_t align) {
+	db_ret_t mutex_set_align(uint32_t align) {
 		return self->mutex_set_align(self, align);
 	}
 
-	db_ret_t mutex_set_increment(u_int32_t increment) {
+	db_ret_t mutex_set_increment(uint32_t increment) {
 		return self->mutex_set_increment(self, increment);
 	}
 
-	db_ret_t mutex_set_init(u_int32_t mutex_init) {
+	db_ret_t mutex_set_init(uint32_t mutex_init) {
 		return self->mutex_set_init(self, mutex_init);
 	}
 
-	db_ret_t mutex_set_max(u_int32_t mutex_max) {
+	db_ret_t mutex_set_max(uint32_t mutex_max) {
 		return self->mutex_set_max(self, mutex_max);
 	}
 
-	db_ret_t mutex_set_tas_spins(u_int32_t tas_spins) {
+	db_ret_t mutex_set_tas_spins(uint32_t tas_spins) {
 		return self->mutex_set_tas_spins(self, tas_spins);
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, JDBENV)
-	DB_MUTEX_STAT *mutex_stat(u_int32_t flags) {
+	DB_MUTEX_STAT *mutex_stat(uint32_t flags) {
 		DB_MUTEX_STAT *statp = NULL;
 		errno = self->mutex_stat(self, &statp, flags);
 		return statp;
 	}
 
 	/* Transaction functions */
-	u_int32_t get_tx_max() {
-		u_int32_t ret;
+	uint32_t get_tx_max() {
+		uint32_t ret;
 		errno = self->get_tx_max(self, &ret);
 		return ret;
 	}
@@ -1377,27 +1377,27 @@ struct DbEnv
 		return ret;
 	}
 
-	db_timeout_t get_timeout(u_int32_t flag) {
+	db_timeout_t get_timeout(uint32_t flag) {
 		db_timeout_t ret;
 		errno = self->get_timeout(self, &ret, flag);
 		return ret;
 	}
 
 	JAVA_EXCEPT(DB_RETOK_TXNAPPLIED, JDBENV)
-	int txn_applied(DB_TXN_TOKEN *token, u_int32_t maxwait, u_int32_t flags) {
+	int txn_applied(DB_TXN_TOKEN *token, uint32_t maxwait, uint32_t flags) {
 		return self->txn_applied(self, token, maxwait, flags);
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, JDBENV)
-	DB_TXN *txn_begin(DB_TXN *parent, u_int32_t flags) {
+	DB_TXN *txn_begin(DB_TXN *parent, uint32_t flags) {
 		DB_TXN *tid = NULL;
 		errno = self->txn_begin(self, parent, &tid, flags);
 		return tid;
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, JDBENV)
-	db_ret_t txn_checkpoint(u_int32_t kbyte, u_int32_t min,
-	    u_int32_t flags) {
+	db_ret_t txn_checkpoint(uint32_t kbyte, uint32_t min,
+	    uint32_t flags) {
 		return self->txn_checkpoint(self, kbyte, min, flags);
 	}
 
@@ -1421,7 +1421,7 @@ struct DbEnv
 		return preplist;
 	}
 
-	DB_TXN_STAT *txn_stat(u_int32_t flags) {
+	DB_TXN_STAT *txn_stat(uint32_t flags) {
 		DB_TXN_STAT *statp = NULL;
 		errno = self->txn_stat(self, &statp, flags);
 		return statp;
@@ -1429,13 +1429,13 @@ struct DbEnv
 
 	/* Replication functions */
 	jlong rep_get_limit() {
-		u_int32_t gbytes, bytes;
+		uint32_t gbytes, bytes;
 		errno = self->rep_get_limit(self, &gbytes, &bytes);
 		return (jlong)gbytes * GIGABYTE + bytes;
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, JDBENV)
-	db_ret_t rep_elect(u_int32_t nsites, int nvotes, u_int32_t flags) {
+	db_ret_t rep_elect(uint32_t nsites, int nvotes, uint32_t flags) {
 		return self->rep_elect(self, nsites, nvotes, flags);
 	}
  
@@ -1451,44 +1451,44 @@ struct DbEnv
 		return self->rep_flush(self);
 	}
 
-	db_ret_t rep_set_config(u_int32_t which, int_bool onoff) {
+	db_ret_t rep_set_config(uint32_t which, int_bool onoff) {
 		return self->rep_set_config(self, which, onoff);
 	}
 
-	db_ret_t rep_set_clockskew(u_int32_t fast_clock, u_int32_t slow_clock) {
+	db_ret_t rep_set_clockskew(uint32_t fast_clock, uint32_t slow_clock) {
 		return self->rep_set_clockskew(self, fast_clock, slow_clock);
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, JDBENV)
-	u_int32_t rep_get_clockskew_fast() {
-		u_int32_t fast_clock, slow_clock;
+	uint32_t rep_get_clockskew_fast() {
+		uint32_t fast_clock, slow_clock;
 		errno = self->rep_get_clockskew(self, &fast_clock, &slow_clock);
 		return fast_clock;
 	}
 
-	u_int32_t rep_get_clockskew_slow() {
-		u_int32_t fast_clock, slow_clock;
+	uint32_t rep_get_clockskew_slow() {
+		uint32_t fast_clock, slow_clock;
 		errno = self->rep_get_clockskew(self, &fast_clock, &slow_clock);
 		return slow_clock;
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, JDBENV)
-	db_ret_t rep_start(DBT *cdata, u_int32_t flags) {
+	db_ret_t rep_start(DBT *cdata, uint32_t flags) {
 		return self->rep_start(self, cdata, flags);
 	}
 
-	db_ret_t rep_sync(u_int32_t flags) {
+	db_ret_t rep_sync(uint32_t flags) {
 		return self->rep_sync(self, flags);
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, JDBENV)
-	int_bool rep_get_config(u_int32_t which) {
+	int_bool rep_get_config(uint32_t which) {
 		int ret;
 		errno = self->rep_get_config(self, which, &ret);
 		return ret;
 	}
 
-	DB_REP_STAT *rep_stat(u_int32_t flags) {
+	DB_REP_STAT *rep_stat(uint32_t flags) {
 		DB_REP_STAT *statp = NULL;
 		errno = self->rep_stat(self, &statp, flags);
 		return statp;
@@ -1497,66 +1497,66 @@ struct DbEnv
 	JAVA_EXCEPT(DB_RETOK_STD, JDBENV)
 	db_ret_t rep_set_limit(jlong bytes) {
 		return self->rep_set_limit(self,
-		    (u_int32_t)(bytes / GIGABYTE),
-		    (u_int32_t)(bytes % GIGABYTE));
+		    (uint32_t)(bytes / GIGABYTE),
+		    (uint32_t)(bytes % GIGABYTE));
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, JDBENV)
-	u_int32_t rep_get_request_min(){
-		u_int32_t min, max;
+	uint32_t rep_get_request_min(){
+		uint32_t min, max;
 		errno = self->rep_get_request(self, &min, &max);
 		return min;
 	}
 
-	u_int32_t rep_get_request_max(){
-		u_int32_t min, max;
+	uint32_t rep_get_request_max(){
+		uint32_t min, max;
 		errno = self->rep_get_request(self, &min, &max);
 		return max;
 	}
 
-	DB_CHANNEL *repmgr_channel(int eid, u_int32_t flags) {
+	DB_CHANNEL *repmgr_channel(int eid, uint32_t flags) {
 		DB_CHANNEL *channel = NULL;
 		errno = self->repmgr_channel(self, eid, &channel, flags);
 		return channel;
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, JDBENV)
-	db_ret_t rep_set_request(u_int32_t min, u_int32_t max) {
+	db_ret_t rep_set_request(uint32_t min, uint32_t max) {
 		return self->rep_set_request(self, min, max);
 	}
 
 	db_ret_t rep_set_transport(int envid,
 	    int (*send)(DB_ENV *, const DBT *, const DBT *,
-	    const DB_LSN *, int, u_int32_t)) {
+	    const DB_LSN *, int, uint32_t)) {
 		return self->rep_set_transport(self, envid, send);
 	}
 
 	/* Advanced replication functions. */
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, JDBENV)
-	u_int32_t rep_get_nsites() {
-		u_int32_t ret;
+	uint32_t rep_get_nsites() {
+		uint32_t ret;
 		errno = self->rep_get_nsites(self, &ret);
 		return ret;
 	}
 
-	u_int32_t rep_get_priority() {
-		u_int32_t ret;
+	uint32_t rep_get_priority() {
+		uint32_t ret;
 		errno = self->rep_get_priority(self, &ret);
 		return ret;
 	}
 
-	u_int32_t rep_get_timeout(int which) {
-		u_int32_t ret;
+	uint32_t rep_get_timeout(int which) {
+		uint32_t ret;
 		errno = self->rep_get_timeout(self, which, &ret);
 		return ret;
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, JDBENV)
-	db_ret_t rep_set_nsites(u_int32_t number) {
+	db_ret_t rep_set_nsites(uint32_t number) {
 		return self->rep_set_nsites(self, number);
 	}
 
-	db_ret_t rep_set_priority(u_int32_t priority) {
+	db_ret_t rep_set_priority(uint32_t priority) {
 		return self->rep_set_priority(self, priority);
 	}
 
@@ -1598,7 +1598,7 @@ struct DbEnv
 	}
 
 	db_ret_t repmgr_set_dispatch(
-	    void (*dispatch)(DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t), u_int32_t flags) {
+	    void (*dispatch)(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t), uint32_t flags) {
 		return self->repmgr_msg_dispatch(self, dispatch, flags);
 	}
 
@@ -1611,43 +1611,43 @@ struct DbEnv
 	}
 
 	JAVA_EXCEPT(DB_RETOK_REPMGR_START, JDBENV)
-	db_ret_t repmgr_start(int nthreads, u_int32_t flags) {
+	db_ret_t repmgr_start(int nthreads, uint32_t flags) {
 		return self->repmgr_start(self, nthreads, flags);
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, JDBENV)
-	DB_REPMGR_STAT *repmgr_stat(u_int32_t flags) {
+	DB_REPMGR_STAT *repmgr_stat(uint32_t flags) {
 		DB_REPMGR_STAT *statp = NULL;
 		errno = self->repmgr_stat(self, &statp, flags);
 		return statp;
 	}
 
-	u_int32_t get_backup_config(u_int32_t config_type) {
-		u_int32_t ret;
+	uint32_t get_backup_config(uint32_t config_type) {
+		uint32_t ret;
 		errno = self->get_backup_config(self, (DB_BACKUP_CONFIG)config_type, &ret);
 		return ret;
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, JDBENV)
-	db_ret_t backup(const char *target, u_int32_t flags) {
+	db_ret_t backup(const char *target, uint32_t flags) {
 		return self->backup(self, target, flags);
 	}
 
-	db_ret_t dbbackup(const char *dbfile, const char *target, u_int32_t flags) {
+	db_ret_t dbbackup(const char *dbfile, const char *target, uint32_t flags) {
 		return self->dbbackup(self, dbfile, target, flags);
 	}
 
 	db_ret_t set_backup_callbacks(int (*backup_open_fcn)(DB_ENV *,
 		const char *dbname, const char *target, void **handle),
-		int (*backup_write_fcn)(DB_ENV *, u_int32_t file_pos_gbytes,
-		u_int32_t file_pos_bytes, u_int32_t size, u_int8_t *buf,
+		int (*backup_write_fcn)(DB_ENV *, uint32_t file_pos_gbytes,
+		uint32_t file_pos_bytes, uint32_t size, u_int8_t *buf,
 		void *handle), int (*backup_close_fcn)(
 		DB_ENV *, const char *dbname, void *handle)) {
 		return self->set_backup_callbacks(
 		    self, backup_open_fcn, backup_write_fcn, backup_close_fcn);
 	}
 
-	db_ret_t set_backup_config(u_int32_t config_type, u_int32_t value) {
+	db_ret_t set_backup_config(uint32_t config_type, uint32_t value) {
 		return self->set_backup_config(self, (DB_BACKUP_CONFIG)config_type, value);
 	}
 
@@ -1702,18 +1702,18 @@ struct DbLogc
 {
 %extend {
 	JAVA_EXCEPT(DB_RETOK_STD, NULL)
-	db_ret_t close(u_int32_t flags) {
+	db_ret_t close(uint32_t flags) {
 		return self->close(self, flags);
 	}
 
 	JAVA_EXCEPT(DB_RETOK_LGGET, NULL)
-	int get(DB_LSN *lsn, DBT *data, u_int32_t flags) {
+	int get(DB_LSN *lsn, DBT *data, uint32_t flags) {
 		return self->get(self, lsn, data, flags);
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, NULL)
-	u_int32_t version(u_int32_t flags) {
-		u_int32_t result;
+	uint32_t version(uint32_t flags) {
+		uint32_t result;
 		errno = self->version(self, &result, flags);
 		return result;
 	}
@@ -1725,7 +1725,7 @@ struct DbLsn
 {
 %extend {
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, NULL)
-	DbLsn(u_int32_t file, u_int32_t offset) {
+	DbLsn(uint32_t file, uint32_t offset) {
 		DB_LSN *self = NULL;
 		if ((errno = __os_malloc(NULL, sizeof (DB_LSN), &self)) == 0) {
 			self->file = file;
@@ -1739,11 +1739,11 @@ struct DbLsn
 		__os_free(NULL, self);
 	}
 
-	u_int32_t get_file() {
+	uint32_t get_file() {
 		return self->file;
 	}
 
-	u_int32_t get_offset() {
+	uint32_t get_offset() {
 		return self->offset;
 	}
 }
@@ -1766,20 +1766,20 @@ struct DbMpoolFile
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, NULL)
-	u_int32_t get_flags() {
-		u_int32_t ret;
+	uint32_t get_flags() {
+		uint32_t ret;
 		errno = self->get_flags(self, &ret);
 		return ret;
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, NULL)
-	db_ret_t set_flags(u_int32_t flags, int_bool onoff) {
+	db_ret_t set_flags(uint32_t flags, int_bool onoff) {
 		return self->set_flags(self, flags, onoff);
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, NULL)
 	jlong get_maxsize() {
-		u_int32_t gbytes, bytes;
+		uint32_t gbytes, bytes;
 		errno = self->get_maxsize(self, &gbytes, &bytes);
 		return (jlong)gbytes * GIGABYTE + bytes;
 	}
@@ -1788,8 +1788,8 @@ struct DbMpoolFile
 	JAVA_EXCEPT(DB_RETOK_STD, NULL)
 	db_ret_t set_maxsize(jlong bytes) {
 		return self->set_maxsize(self,
-		    (u_int32_t)(bytes / GIGABYTE),
-		    (u_int32_t)(bytes % GIGABYTE));
+		    (uint32_t)(bytes / GIGABYTE),
+		    (uint32_t)(bytes % GIGABYTE));
 	}
 }
 };
@@ -1798,19 +1798,19 @@ struct DbSequence
 {
 %extend {
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, NULL)
-	DbSequence(DB *db, u_int32_t flags) {
+	DbSequence(DB *db, uint32_t flags) {
 		DB_SEQUENCE *self = NULL;
 		errno = db_sequence_create(&self, db, flags);
 		return self;
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, NULL)
-	db_ret_t close(u_int32_t flags) {
+	db_ret_t close(uint32_t flags) {
 		return self->close(self, flags);
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, NULL)
-	db_seq_t get(DB_TXN *txnid, int32_t delta, u_int32_t flags) {
+	db_seq_t get(DB_TXN *txnid, int32_t delta, uint32_t flags) {
 		db_seq_t ret = 0;
 		errno = self->get(self, txnid, delta, &ret, flags);
 		return ret;
@@ -1828,8 +1828,8 @@ struct DbSequence
 		return ret;
 	}
 
-	u_int32_t get_flags() {
-		u_int32_t ret = 0;
+	uint32_t get_flags() {
+		uint32_t ret = 0;
 		errno = self->get_flags(self, &ret);
 		return ret;
 	}
@@ -1857,11 +1857,11 @@ struct DbSequence
 		return self->initial_value(self, val);
 	}
 
-	db_ret_t open(DB_TXN *txnid, DBT *key, u_int32_t flags) {
+	db_ret_t open(DB_TXN *txnid, DBT *key, uint32_t flags) {
 		return self->open(self, txnid, key, flags);
 	}
 
-	db_ret_t remove(DB_TXN *txnid, u_int32_t flags) {
+	db_ret_t remove(DB_TXN *txnid, uint32_t flags) {
 		return self->remove(self, txnid, flags);
 	}
 
@@ -1869,7 +1869,7 @@ struct DbSequence
 		return self->set_cachesize(self, size);
 	}
 
-	db_ret_t set_flags(u_int32_t flags) {
+	db_ret_t set_flags(uint32_t flags) {
 		return self->set_flags(self, flags);
 	}
 
@@ -1878,7 +1878,7 @@ struct DbSequence
 	}
 
 	JAVA_EXCEPT_ERRNO(DB_RETOK_STD, NULL)
-	DB_SEQUENCE_STAT *stat(u_int32_t flags) {
+	DB_SEQUENCE_STAT *stat(uint32_t flags) {
 		DB_SEQUENCE_STAT *ret = NULL;
 		errno = self->stat(self, &ret, flags);
 		return ret;
@@ -1901,8 +1901,8 @@ struct DbSite
 		return address;
 	}
 
-	int_bool get_config(u_int32_t which) {
-		u_int32_t ret = 0;
+	int_bool get_config(uint32_t which) {
+		uint32_t ret = 0;
 		errno = self->get_config(self, which, &ret);
 		return ret;
 	}
@@ -1918,7 +1918,7 @@ struct DbSite
 		return self->remove(self);
 	}
 
-	db_ret_t set_config(u_int32_t which, int_bool onoff) {
+	db_ret_t set_config(uint32_t which, int_bool onoff) {
 		return self->set_config(self, which, onoff);
 	}
 }
@@ -1934,12 +1934,12 @@ struct DbTxn
 
 #ifndef SWIGJAVA
 	/* For Java, this is defined in native code */
-	db_ret_t commit(u_int32_t flags) {
+	db_ret_t commit(uint32_t flags) {
 		return self->commit(self, flags);
 	}
 #endif /* SWIGJAVA */
 
-	db_ret_t discard(u_int32_t flags) {
+	db_ret_t discard(uint32_t flags) {
 		return self->discard(self, flags);
 	}
 
@@ -1950,14 +1950,14 @@ struct DbTxn
 		return name;
 	}
 
-	u_int32_t get_priority() {
-		u_int32_t priority;
+	uint32_t get_priority() {
+		uint32_t priority;
 		errno = self->get_priority(self, &priority);
 		return priority;
 	}
 
 	JAVA_EXCEPT_NONE
-	u_int32_t id() {
+	uint32_t id() {
 		return self->id(self);
 	}
 
@@ -1966,7 +1966,7 @@ struct DbTxn
 		return self->prepare(self, gid);
 	}
 
-	db_ret_t set_timeout(db_timeout_t timeout, u_int32_t flags) {
+	db_ret_t set_timeout(db_timeout_t timeout, uint32_t flags) {
 		return self->set_timeout(self, timeout, flags);
 	}
 
@@ -1974,7 +1974,7 @@ struct DbTxn
 		return self->set_name(self, name);
 	}
 
-	db_ret_t set_priority(u_int32_t priority) {
+	db_ret_t set_priority(uint32_t priority) {
 		return self->set_priority(self, priority);
 	}
 }
@@ -1984,16 +1984,16 @@ struct DbChannel
 {
 %extend {
 	JAVA_EXCEPT(DB_RETOK_STD, NULL)
-	db_ret_t close(u_int32_t flags) {
+	db_ret_t close(uint32_t flags) {
 		return self->close(self, flags);
 	}
 
 	/* Renamed because we have certain expectations of *_msg named methods. */
-	db_ret_t send_repmsg(DBT *chan_msgs, u_int32_t nmsg, u_int32_t flags) {
+	db_ret_t send_repmsg(DBT *chan_msgs, uint32_t nmsg, uint32_t flags) {
 		return self->send_msg(self, chan_msgs, nmsg, flags);
 	}
 
-	db_ret_t send_request(DBT *chan_msgs, u_int32_t nrequest, DBT *response, db_timeout_t timeout, u_int32_t flags) {
+	db_ret_t send_request(DBT *chan_msgs, uint32_t nrequest, DBT *response, db_timeout_t timeout, uint32_t flags) {
 		return self->send_request(self, chan_msgs, nrequest, response, timeout, flags);
 	}
 

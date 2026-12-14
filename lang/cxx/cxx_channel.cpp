@@ -48,7 +48,7 @@ DbChannel::~DbChannel()
 
 DB_CHANNEL_METHOD(close, 1, (), (dbchannel, 0), DB_RETOK_STD)
 
-int DbChannel::send_msg(Dbt *msg, u_int32_t nmsg, u_int32_t flags)
+int DbChannel::send_msg(Dbt *msg, uint32_t nmsg, uint32_t flags)
 {
 	DB_CHANNEL *dbchannel = unwrap(this);
 	DB_ENV *dbenv = unwrap(dbenv_);
@@ -72,8 +72,8 @@ int DbChannel::send_msg(Dbt *msg, u_int32_t nmsg, u_int32_t flags)
 	return (ret);
 }
 
-int DbChannel::send_request(Dbt *request, u_int32_t nrequest,
-    Dbt *response, db_timeout_t timeout, u_int32_t flags)
+int DbChannel::send_request(Dbt *request, uint32_t nrequest,
+    Dbt *response, db_timeout_t timeout, uint32_t flags)
 {
 	DB_CHANNEL *dbchannel = unwrap(this);
 	DB_ENV *dbenv = unwrap(dbenv_);

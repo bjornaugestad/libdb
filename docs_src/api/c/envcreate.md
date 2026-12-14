@@ -9,7 +9,7 @@ source: docs/api_reference/C/envcreate.html
 #include <db.h>
 
 int
-db_env_create(DB_ENV **dbenvp, u_int32_t flags);  
+db_env_create(DB_ENV **dbenvp, uint32_t flags);  
 ```
 
 The `db_env_create()` function creates a `DB_ENV` structure that is the handle for a Berkeley DB environment. This function allocates memory for the structure, returning a pointer to the structure in the memory to which **dbenvp** refers. To release the allocated memory and discard the handle, call the <a href="envclose.md" class="xref" title="DB_ENV-&gt;close()">DB_ENV-&gt;close()</a> or <a href="envremove.md" class="xref" title="DB_ENV-&gt;remove()">DB_ENV-&gt;remove()</a> methods.

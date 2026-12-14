@@ -9,7 +9,7 @@ source: docs/api_reference/C/envstat.html
 #include <db.h>
 
 int
-DB_ENV->stat_print(DB_ENV *dbenv, u_int32_t flags);  
+DB_ENV->stat_print(DB_ENV *dbenv, uint32_t flags);  
 ```
 
 The `DB_ENV->stat_print()` method displays the default statistical information. The information is printed to a specified output channel (see the <a href="envset_msgfile.md" class="xref" title="DB_ENV-&gt;set_msgfile()">DB_ENV-&gt;set_msgfile()</a> method for more information), or passed to an application callback function (see the <a href="envset_msgcall.md" class="xref" title="DB_ENV-&gt;set_msgcall()">DB_ENV-&gt;set_msgcall()</a> method for more information).

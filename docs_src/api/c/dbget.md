@@ -10,11 +10,11 @@ source: docs/api_reference/C/dbget.html
 
 int
 DB->get(DB *db,
-    DB_TXN *txnid, DBT *key, DBT *data, u_int32_t flags);
+    DB_TXN *txnid, DBT *key, DBT *data, uint32_t flags);
 
 int
 DB->pget(DB *db,
-    DB_TXN *txnid, DBT *key, DBT *pkey, DBT *data, u_int32_t flags);  
+    DB_TXN *txnid, DBT *key, DBT *pkey, DBT *data, uint32_t flags);  
 ```
 
 The `DB->get()` method retrieves key/data pairs from the database. The address and length of the data associated with the specified **key** are returned in the structure to which **data** refers.

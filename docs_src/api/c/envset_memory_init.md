@@ -10,7 +10,7 @@ source: docs/api_reference/C/envset_memory_init.html
 
 int
 DB_ENV->set_memory_init(DB_ENV *dbenv, DB_MEM_CONFIG type, 
-                        u_int32_t count);  
+                        uint32_t count);  
 ```
 
 This method sets the number of objects to allocate and initialize for a specified structure when an environment is created. Doing this helps avoid memory contention after startup. Using this method is optional; failure to use this method causes BDB to allocate a minimal number of structures that will grow dynamically. These structures are all allocated from the main environment region. The amount of memory in this region can be set via the <a href="envset_memory_max.md" class="xref" title="DB_ENV-&gt;set_memory_max()">DB_ENV-&gt;set_memory_max()</a> method. If this method is not called then memory will be limited to the initial settings or by the (deprecated) set maximum interfaces.

@@ -9,7 +9,7 @@ source: docs/api_reference/C/envget_lg_bsize.html
 #include <db.h>
 
 int
-DB_ENV->get_lg_bsize(DB_ENV *dbenv, u_int32_t *lg_bsizep);  
+DB_ENV->get_lg_bsize(DB_ENV *dbenv, uint32_t *lg_bsizep);  
 ```
 
 The `DB_ENV->get_lg_bsize()` method returns the size of the log buffer, in bytes. You can manage this value using the <a href="envset_lg_bsize.md" class="xref" title="DB_ENV-&gt;set_lg_bsize()">DB_ENV-&gt;set_lg_bsize()</a> method.

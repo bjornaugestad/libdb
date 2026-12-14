@@ -9,7 +9,7 @@ source: docs/api_reference/C/mempset_flags.html
 #include <db.h>
 
 int
-DB_MPOOLFILE->set_flags(DB_MPOOLFILE *mpf, u_int32_t flags, int onoff)  
+DB_MPOOLFILE->set_flags(DB_MPOOLFILE *mpf, uint32_t flags, int onoff)  
 ```
 
 Configure a file in the cache.

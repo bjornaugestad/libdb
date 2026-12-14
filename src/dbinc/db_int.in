@@ -226,7 +226,7 @@ typedef SH_TAILQ_HEAD(__hash_head) DB_HASHTAB;
  * it to a small integral type so we don't get complaints when we assign the
  * final result to an integral type smaller than uintptr_t.
  */
-#define	P_TO_UINT32(p)	((u_int32_t)(uintptr_t)(p))
+#define	P_TO_UINT32(p)	((uint32_t)(uintptr_t)(p))
 #define	P_TO_UINT16(p)	((u_int16_t)(uintptr_t)(p))
 #define	P_TO_ROFF(p)	((roff_t)(uintptr_t)(p))
 
@@ -254,7 +254,7 @@ typedef SH_TAILQ_HEAD(__hash_head) DB_HASHTAB;
 
 /* Structure used to print flag values. */
 typedef struct __fn {
-	u_int32_t mask;			/* Flag value. */
+	uint32_t mask;			/* Flag value. */
 	const char *name;		/* Flag name. */
 } FN;
 
@@ -472,7 +472,7 @@ typedef struct __db_msgbuf {
  */
 #define	DB_SET_DBT(dbt, d, s)  do {					\
 	(dbt).data = (void *)(d);					\
-	(dbt).size = (u_int32_t)(s);					\
+	(dbt).size = (uint32_t)(s);					\
 } while (0)
 #define	DB_INIT_DBT(dbt, d, s)  do {					\
 	memset(&(dbt), 0, sizeof(dbt));					\
@@ -702,7 +702,7 @@ struct __db_thread_info { /* SHARED */
 	 * transaction currently associated with this thread of control.
 	 */
 	SH_TAILQ_HEAD(__dbth_xatxn) dbth_xatxn;
-	u_int32_t	dbth_xa_status;
+	uint32_t	dbth_xa_status;
 	/*
 	 * The following fields track which buffers this thread of
 	 * control has pinned in the mpool buffer cache.
@@ -713,7 +713,7 @@ struct __db_thread_info { /* SHARED */
 	PIN_LIST	dbth_pinarray[PINMAX];	/* Initial array of slots. */
 #ifdef DIAGNOSTIC
 	roff_t		dbth_locker;	/* Current locker for this thread. */
-	u_int32_t	dbth_check_off;	/* Count of number of LOCK_OFF calls. */
+	uint32_t	dbth_check_off;	/* Count of number of LOCK_OFF calls. */
 #endif
 };
 #ifdef DIAGNOSTIC
@@ -734,10 +734,10 @@ struct __db_thread_info { /* SHARED */
 #endif
 
 typedef struct __env_thread_info {
-	u_int32_t	thr_count;
-	u_int32_t	thr_init;
-	u_int32_t	thr_max;
-	u_int32_t	thr_nbucket;
+	uint32_t	thr_count;
+	uint32_t	thr_init;
+	uint32_t	thr_max;
+	uint32_t	thr_nbucket;
 	roff_t		thr_hashoff;
 } THREAD_INFO;
 
@@ -748,17 +748,17 @@ typedef struct __env_thread_info {
 } while (0)
 
 typedef struct __flag_map {
-	u_int32_t inflag, outflag;
+	uint32_t inflag, outflag;
 } FLAG_MAP;
 
 typedef struct __db_backup_handle {
 	int	(*open) __P((DB_ENV *, const char *, const char *, void **));
 	int	(*write) __P((DB_ENV *,
-		    u_int32_t, u_int32_t, u_int32_t, u_int8_t *, void *));
+		    uint32_t, uint32_t, uint32_t, u_int8_t *, void *));
 	int	(*close) __P((DB_ENV *, const char *, void *));
-	u_int32_t	size;
-	u_int32_t	read_count;
-	u_int32_t	read_sleep;
+	uint32_t	size;
+	uint32_t	read_count;
+	uint32_t	read_sleep;
 #define	BACKUP_WRITE_DIRECT	0x0001
 	int	flags;
 } DB_BACKUP;
@@ -791,7 +791,7 @@ struct __env {
 	 * Arguments to DB_ENV->open.
 	 */
 	char	 *db_home;		/* Database home */
-	u_int32_t open_flags;		/* Flags */
+	uint32_t open_flags;		/* Flags */
 	int	  db_mode;		/* Default open permissions */
 
 	pid_t	pid_cache;		/* Cached process ID */
@@ -805,10 +805,10 @@ struct __env {
 	int dir_mode;			/* Intermediate directory perms. */
 
 #define ENV_DEF_DATA_LEN		100
-	u_int32_t data_len;		/* Data length in __db_prbytes. */
+	uint32_t data_len;		/* Data length in __db_prbytes. */
 
 	/* Thread tracking */
-	u_int32_t	 thr_nbucket;	/* Number of hash buckets */
+	uint32_t	 thr_nbucket;	/* Number of hash buckets */
 	DB_HASHTAB	*thr_hashtab;	/* Hash table of DB_THREAD_INFO */
 
 	/*
@@ -850,11 +850,11 @@ struct __env {
 #define	DB_USERCOPY_GETDATA	0x0001
 #define	DB_USERCOPY_SETDATA	0x0002
 	int (*dbt_usercopy)
-	    __P((DBT *, u_int32_t, void *, u_int32_t, u_int32_t));
+	    __P((DBT *, uint32_t, void *, uint32_t, uint32_t));
 
-	int (*log_verify_wrap) __P((ENV *, const char *, u_int32_t,
-	    const char *, const char *, time_t, time_t, u_int32_t,  u_int32_t,
-	    u_int32_t, u_int32_t, int, int));
+	int (*log_verify_wrap) __P((ENV *, const char *, uint32_t,
+	    const char *, const char *, time_t, time_t, uint32_t,  uint32_t,
+	    uint32_t, uint32_t, int, int));
 
 	REGINFO	*reginfo;		/* REGINFO structure reference */
 
@@ -886,7 +886,7 @@ struct __env {
 #define	ENV_SYSTEM_MEM		0x00000200 /* DB_SYSTEM_MEM set */
 #define	ENV_THREAD		0x00000400 /* DB_THREAD set */
 #define ENV_FORCE_TXN_BULK	0x00000800 /* Txns use bulk mode-for testing */
-	u_int32_t flags;
+	uint32_t flags;
 };
 
 /*******************************************************
@@ -925,14 +925,14 @@ struct __env {
 	DBC	 *pdbc;			/* Pointer to parent cursor. */ \
 									\
 	void	 *page;			/* Referenced page. */		\
-	u_int32_t part;			/* Partition number. */		\
+	uint32_t part;			/* Partition number. */		\
 	db_pgno_t root;			/* Tree root. */		\
 	db_pgno_t pgno;			/* Referenced page number. */	\
 	db_indx_t indx;			/* Referenced key item index. */\
 									\
 	/* Streaming -- cache last position. */				\
 	db_pgno_t stream_start_pgno;	/* Last start pgno. */		\
-	u_int32_t stream_off;		/* Current offset. */		\
+	uint32_t stream_off;		/* Current offset. */		\
 	db_pgno_t stream_curr_pgno;	/* Current overflow page. */	\
 									\
 	DB_LOCK		lock;		/* Cursor lock. */		\
@@ -1011,8 +1011,8 @@ typedef enum { MU_REMOVE, MU_RENAME, MU_OPEN, MU_MOVE } mu_action;
 
 /* Structure used as the DB pgin/pgout pgcookie. */
 typedef struct __dbpginfo {
-	u_int32_t db_pagesize;		/* Underlying page size. */
-	u_int32_t flags;		/* Some DB_AM flags needed. */
+	uint32_t db_pagesize;		/* Underlying page size. */
+	uint32_t flags;		/* Some DB_AM flags needed. */
 	DBTYPE  type;			/* DB type */
 } DB_PGINFO;
 

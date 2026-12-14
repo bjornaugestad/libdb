@@ -10,7 +10,7 @@ source: docs/api_reference/C/mempfopen.html
 
 int
 DB_MPOOLFILE->open(DB_MPOOLFILE *mpf,
-    char *file, u_int32_t flags, int mode, size_t pagesize);  
+    char *file, uint32_t flags, int mode, size_t pagesize);  
 ```
 
 The `DB_MPOOLFILE->open()` method opens a file in the in-memory cache.

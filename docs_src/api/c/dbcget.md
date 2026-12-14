@@ -10,11 +10,11 @@ source: docs/api_reference/C/dbcget.html
 
 int
 DBcursor->get(DBC *DBcursor,
-    DBT *key, DBT *data, u_int32_t flags);
+    DBT *key, DBT *data, uint32_t flags);
 
 int
 DBcursor->pget(DBC *DBcursor,
-    DBT *key, DBT *pkey, DBT *data, u_int32_t flags);  
+    DBT *key, DBT *pkey, DBT *data, uint32_t flags);  
 ```
 
 The `DBcursor->get()` method retrieves key/data pairs from the database. The address and length of the key are returned in the object to which **key** refers (except for the case of the DB_SET flag, in which the **key** object is unchanged), and the address and length of the data are returned in the object to which **data** refers.

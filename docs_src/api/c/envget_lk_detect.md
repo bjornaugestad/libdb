@@ -9,7 +9,7 @@ source: docs/api_reference/C/envget_lk_detect.html
 #include <db.h>
 
 int
-DB_ENV->get_lk_detect(DB_ENV *dbenv, u_int32_t *lk_detectp);  
+DB_ENV->get_lk_detect(DB_ENV *dbenv, uint32_t *lk_detectp);  
 ```
 
 The `DB_ENV->get_lk_detect()` method returns the deadlock detector configuration. You can manage this using the <a href="envset_lk_detect.md" class="xref" title="DB_ENV-&gt;set_lk_detect()">DB_ENV-&gt;set_lk_detect()</a> method.

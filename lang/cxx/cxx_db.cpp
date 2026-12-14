@@ -83,7 +83,7 @@ void Db::_name _argspec							\
 // coordinating the open objects between Db/DbEnv turned
 // out to be overly complicated.  Now we do not allow this.
 
-Db::Db(DbEnv *dbenv, u_int32_t flags)
+Db::Db(DbEnv *dbenv, uint32_t flags)
 :	imp_(0)
 ,	dbenv_(dbenv)
 ,	mpf_(0)
@@ -137,7 +137,7 @@ int Db::initialize()
 	DB *db;
 	DB_ENV *cenv = unwrap(dbenv_);
 	int ret;
-	u_int32_t cxx_flags;
+	uint32_t cxx_flags;
 
 	cxx_flags = construct_flags_ & DB_CXX_NO_EXCEPTIONS;
 
@@ -216,17 +216,17 @@ int Db::error_policy()
 	}
 }
 
-DB_DESTRUCTOR(close, (u_int32_t flags), (db, flags), DB_RETOK_STD)
+DB_DESTRUCTOR(close, (uint32_t flags), (db, flags), DB_RETOK_STD)
 DB_METHOD(compact, (DbTxn *txnid, Dbt *start, Dbt *stop,
-    DB_COMPACT *c_data, u_int32_t flags, Dbt *end),
+    DB_COMPACT *c_data, uint32_t flags, Dbt *end),
     (db, unwrap(txnid), start, stop, c_data, flags, end), DB_RETOK_STD)
 
 // The following cast implies that Dbc can be no larger than DBC
-DB_METHOD(cursor, (DbTxn *txnid, Dbc **cursorp, u_int32_t flags),
+DB_METHOD(cursor, (DbTxn *txnid, Dbc **cursorp, uint32_t flags),
     (db, unwrap(txnid), (DBC **)cursorp, flags),
     DB_RETOK_STD)
 
-DB_METHOD(del, (DbTxn *txnid, Dbt *key, u_int32_t flags),
+DB_METHOD(del, (DbTxn *txnid, Dbt *key, uint32_t flags),
     (db, unwrap(txnid), key, flags),
     DB_RETOK_DBDEL)
 
@@ -244,12 +244,12 @@ void Db::errx(const char *format, ...)
 	DB_REAL_ERR(db->dbenv, 0, DB_ERROR_NOT_SET, 1, format);
 }
 
-DB_METHOD(exists, (DbTxn *txnid, Dbt *key, u_int32_t flags),
+DB_METHOD(exists, (DbTxn *txnid, Dbt *key, uint32_t flags),
     (db, unwrap(txnid), key, flags), DB_RETOK_EXISTS)
 
 DB_METHOD(fd, (int *fdp), (db, fdp), DB_RETOK_STD)
 
-int Db::get(DbTxn *txnid, Dbt *key, Dbt *value, u_int32_t flags)
+int Db::get(DbTxn *txnid, Dbt *key, Dbt *value, uint32_t flags)
 {
 	DB *db = unwrap(this);
 	int ret;
@@ -287,7 +287,7 @@ DbMpoolFile *Db::get_mpf()
 DB_METHOD(get_dbname, (const char **filenamep, const char **dbnamep),
     (db, filenamep, dbnamep), DB_RETOK_STD)
 
-DB_METHOD(get_open_flags, (u_int32_t *flagsp), (db, flagsp), DB_RETOK_STD)
+DB_METHOD(get_open_flags, (uint32_t *flagsp), (db, flagsp), DB_RETOK_STD)
 
 int Db::get_type(DBTYPE *dbtype)
 {
@@ -298,11 +298,11 @@ int Db::get_type(DBTYPE *dbtype)
 // Dbc is a "compatible" subclass of DBC - that is, no virtual functions
 // or even extra data members, so these casts, although technically
 // non-portable, "should" always be okay.
-DB_METHOD(join, (Dbc **curslist, Dbc **cursorp, u_int32_t flags),
+DB_METHOD(join, (Dbc **curslist, Dbc **cursorp, uint32_t flags),
     (db, (DBC **)curslist, (DBC **)cursorp, flags), DB_RETOK_STD)
 
 DB_METHOD(key_range,
-    (DbTxn *txnid, Dbt *key, DB_KEY_RANGE *results, u_int32_t flags),
+    (DbTxn *txnid, Dbt *key, DB_KEY_RANGE *results, uint32_t flags),
     (db, unwrap(txnid), key, results, flags), DB_RETOK_STD)
 
 int Db::get_lk_exclusive(bool *onoff, bool *nowait)
@@ -329,7 +329,7 @@ int Db::set_lk_exclusive(bool nowait)
 // Otherwise, call the underlying DB->open method.
 //
 int Db::open(DbTxn *txnid, const char *file, const char *database,
-	     DBTYPE type, u_int32_t flags, int mode)
+	     DBTYPE type, uint32_t flags, int mode)
 {
 	int ret;
 	DB *db = unwrap(this);
@@ -346,7 +346,7 @@ int Db::open(DbTxn *txnid, const char *file, const char *database,
 	return (ret);
 }
 
-int Db::pget(DbTxn *txnid, Dbt *key, Dbt *pkey, Dbt *value, u_int32_t flags)
+int Db::pget(DbTxn *txnid, Dbt *key, Dbt *pkey, Dbt *value, uint32_t flags)
 {
 	DB *db = unwrap(this);
 	int ret;
@@ -364,29 +364,29 @@ int Db::pget(DbTxn *txnid, Dbt *key, Dbt *pkey, Dbt *value, u_int32_t flags)
 	return (ret);
 }
 
-DB_METHOD(put, (DbTxn *txnid, Dbt *key, Dbt *value, u_int32_t flags),
+DB_METHOD(put, (DbTxn *txnid, Dbt *key, Dbt *value, uint32_t flags),
     (db, unwrap(txnid), key, value, flags), DB_RETOK_DBPUT)
 
 DB_DESTRUCTOR(rename,
     (const char *file, const char *database, const char *newname,
-    u_int32_t flags),
+    uint32_t flags),
     (db, file, database, newname, flags), DB_RETOK_STD)
 
-DB_DESTRUCTOR(remove, (const char *file, const char *database, u_int32_t flags),
+DB_DESTRUCTOR(remove, (const char *file, const char *database, uint32_t flags),
     (db, file, database, flags), DB_RETOK_STD)
 
-DB_METHOD(truncate, (DbTxn *txnid, u_int32_t *countp, u_int32_t flags),
+DB_METHOD(truncate, (DbTxn *txnid, uint32_t *countp, uint32_t flags),
     (db, unwrap(txnid), countp, flags), DB_RETOK_STD)
 
-DB_METHOD(stat, (DbTxn *txnid, void *sp, u_int32_t flags),
+DB_METHOD(stat, (DbTxn *txnid, void *sp, uint32_t flags),
     (db, unwrap(txnid), sp, flags), DB_RETOK_STD)
 
-DB_METHOD(stat_print, (u_int32_t flags), (db, flags), DB_RETOK_STD)
+DB_METHOD(stat_print, (uint32_t flags), (db, flags), DB_RETOK_STD)
 
-DB_METHOD(sync, (u_int32_t flags), (db, flags), DB_RETOK_STD)
+DB_METHOD(sync, (uint32_t flags), (db, flags), DB_RETOK_STD)
 
 DB_METHOD(upgrade,
-    (const char *name, u_int32_t flags), (db, name, flags), DB_RETOK_STD)
+    (const char *name, uint32_t flags), (db, name, flags), DB_RETOK_STD)
 
 ////////////////////////////////////////////////////////////////////////
 //
@@ -463,7 +463,7 @@ DB_CALLBACK_C_INTERCEPT(associate,
     Dbt::get_Dbt(retval)))
 
 int Db::associate(DbTxn *txn, Db *secondary, int (*callback)(Db *, const Dbt *,
-	const Dbt *, Dbt *), u_int32_t flags)
+	const Dbt *, Dbt *), uint32_t flags)
 {
 	DB *cthis = unwrap(this);
 
@@ -483,7 +483,7 @@ DB_CALLBACK_C_INTERCEPT(associate_foreign, int,
     Dbt::get_Dbt(data), Dbt::get_const_Dbt(fkey), changed))
 
 int Db::associate_foreign(Db *secondary, int (*callback)(Db *,
-        const Dbt *, Dbt *, const Dbt *, int *), u_int32_t flags)
+        const Dbt *, Dbt *, const Dbt *, int *), uint32_t flags)
 {
 	DB *cthis = unwrap(this);
 	
@@ -599,14 +599,14 @@ DB_SET_CALLBACK(set_h_compare, h_compare,
     (int (*arg)(Db *cxxthis, const Dbt *data1, const Dbt *data2)), arg)
 
 DB_CALLBACK_C_INTERCEPT(h_hash,
-    u_int32_t, (DB *cthis, const void *data, u_int32_t len),
+    uint32_t, (DB *cthis, const void *data, uint32_t len),
     return, (cxxthis, data, len))
 
 DB_GET_CALLBACK(get_h_hash, h_hash,
-    (u_int32_t (**argp)(Db *cxxthis, const void *data, u_int32_t len)), argp)
+    (uint32_t (**argp)(Db *cxxthis, const void *data, uint32_t len)), argp)
 
 DB_SET_CALLBACK(set_h_hash, h_hash,
-    (u_int32_t (*arg)(Db *cxxthis, const void *data, u_int32_t len)), arg)
+    (uint32_t (*arg)(Db *cxxthis, const void *data, uint32_t len)), arg)
 
 // This is a 'glue' function declared as extern "C" so it will
 // be compatible with picky compilers that do not allow mixing
@@ -630,7 +630,7 @@ int _verify_callback_c(void *handle, const void *str_arg)
 }
 
 int Db::verify(const char *name, const char *subdb,
-	       __DB_STD(ostream) *ostr, u_int32_t flags)
+	       __DB_STD(ostream) *ostr, uint32_t flags)
 {
 	DB *db = unwrap(this);
 	int ret;
@@ -655,45 +655,45 @@ int Db::verify(const char *name, const char *subdb,
 
 DB_METHOD(set_bt_compare, (bt_compare_fcn_type func),
     (db, func), DB_RETOK_STD)
-DB_METHOD(get_bt_minkey, (u_int32_t *bt_minkeyp),
+DB_METHOD(get_bt_minkey, (uint32_t *bt_minkeyp),
     (db, bt_minkeyp), DB_RETOK_STD)
-DB_METHOD(set_bt_minkey, (u_int32_t bt_minkey),
+DB_METHOD(set_bt_minkey, (uint32_t bt_minkey),
     (db, bt_minkey), DB_RETOK_STD)
 DB_METHOD(set_bt_prefix, (bt_prefix_fcn_type func),
     (db, func), DB_RETOK_STD)
 DB_METHOD(set_dup_compare, (dup_compare_fcn_type func),
     (db, func), DB_RETOK_STD)
-DB_METHOD(get_encrypt_flags, (u_int32_t *flagsp),
+DB_METHOD(get_encrypt_flags, (uint32_t *flagsp),
     (db, flagsp), DB_RETOK_STD)
-DB_METHOD(set_encrypt, (const char *passwd, u_int32_t flags),
+DB_METHOD(set_encrypt, (const char *passwd, uint32_t flags),
     (db, passwd, flags), DB_RETOK_STD)
 DB_METHOD_VOID(get_errfile, (FILE **errfilep), (db, errfilep))
 DB_METHOD_VOID(set_errfile, (FILE *errfile), (db, errfile))
 DB_METHOD_VOID(get_errpfx, (const char **errpfx), (db, errpfx))
 DB_METHOD_VOID(set_errpfx, (const char *errpfx), (db, errpfx))
-DB_METHOD(get_flags, (u_int32_t *flagsp), (db, flagsp),
+DB_METHOD(get_flags, (uint32_t *flagsp), (db, flagsp),
     DB_RETOK_STD)
-DB_METHOD(set_flags, (u_int32_t flags), (db, flags),
+DB_METHOD(set_flags, (uint32_t flags), (db, flags),
     DB_RETOK_STD)
-DB_METHOD(get_heapsize, (u_int32_t *gbytesp, u_int32_t *bytesp),
+DB_METHOD(get_heapsize, (uint32_t *gbytesp, uint32_t *bytesp),
     (db, gbytesp, bytesp), DB_RETOK_STD)
-DB_METHOD(set_heapsize, (u_int32_t gbytes, u_int32_t bytes),
+DB_METHOD(set_heapsize, (uint32_t gbytes, uint32_t bytes),
     (db, gbytes, bytes, 0), DB_RETOK_STD)
-DB_METHOD(get_heap_regionsize, (u_int32_t *npagesp),
+DB_METHOD(get_heap_regionsize, (uint32_t *npagesp),
     (db, npagesp), DB_RETOK_STD)
-DB_METHOD(set_heap_regionsize, (u_int32_t npages),
+DB_METHOD(set_heap_regionsize, (uint32_t npages),
     (db, npages), DB_RETOK_STD)
 DB_METHOD(set_h_compare, (h_compare_fcn_type func),
     (db, func), DB_RETOK_STD)
-DB_METHOD(get_h_ffactor, (u_int32_t *h_ffactorp),
+DB_METHOD(get_h_ffactor, (uint32_t *h_ffactorp),
     (db, h_ffactorp), DB_RETOK_STD)
-DB_METHOD(set_h_ffactor, (u_int32_t h_ffactor),
+DB_METHOD(set_h_ffactor, (uint32_t h_ffactor),
     (db, h_ffactor), DB_RETOK_STD)
 DB_METHOD(set_h_hash, (h_hash_fcn_type func),
     (db, func), DB_RETOK_STD)
-DB_METHOD(get_h_nelem, (u_int32_t *h_nelemp),
+DB_METHOD(get_h_nelem, (uint32_t *h_nelemp),
     (db, h_nelemp), DB_RETOK_STD)
-DB_METHOD(set_h_nelem, (u_int32_t h_nelem),
+DB_METHOD(set_h_nelem, (uint32_t h_nelem),
     (db, h_nelem), DB_RETOK_STD)
 DB_METHOD(get_lorder, (int *db_lorderp), (db, db_lorderp),
     DB_RETOK_STD)
@@ -702,19 +702,19 @@ DB_METHOD(set_lorder, (int db_lorder), (db, db_lorder),
 DB_METHOD_VOID(get_msgfile, (FILE **msgfilep), (db, msgfilep))
 DB_METHOD_VOID(set_msgfile, (FILE *msgfile), (db, msgfile))
 DB_METHOD_QUIET(get_multiple, (), (db))
-DB_METHOD(get_pagesize, (u_int32_t *db_pagesizep),
+DB_METHOD(get_pagesize, (uint32_t *db_pagesizep),
     (db, db_pagesizep), DB_RETOK_STD)
-DB_METHOD(set_pagesize, (u_int32_t db_pagesize),
+DB_METHOD(set_pagesize, (uint32_t db_pagesize),
     (db, db_pagesize), DB_RETOK_STD)
 
 DB_CALLBACK_C_INTERCEPT(db_partition,
-    u_int32_t, (DB *cthis, DBT *key),
+    uint32_t, (DB *cthis, DBT *key),
     return, (cxxthis, Dbt::get_Dbt(key)))
 
 // set_partition and get_partition_callback do not fit into the macro 
 // templates, since there is an additional argument in the API calls.
-int Db::set_partition(u_int32_t parts, Dbt *keys, 
-    u_int32_t (*arg)(Db *cxxthis, Dbt *key))
+int Db::set_partition(uint32_t parts, Dbt *keys, 
+    uint32_t (*arg)(Db *cxxthis, Dbt *key))
 {
 	DB *cthis = unwrap(this);
 
@@ -723,8 +723,8 @@ int Db::set_partition(u_int32_t parts, Dbt *keys,
 	    arg ? _db_db_partition_intercept_c : NULL));
 }
 
-int Db::get_partition_callback(u_int32_t *parts, 
-    u_int32_t (**argp)(Db *cxxthis, Dbt *key))
+int Db::get_partition_callback(uint32_t *parts, 
+    uint32_t (**argp)(Db *cxxthis, Dbt *key))
 {
 	DB *cthis = unwrap(this);
 	if (argp != NULL)
@@ -736,7 +736,7 @@ int Db::get_partition_callback(u_int32_t *parts,
 
 DB_METHOD(set_partition_dirs, (const char **dirp), (db, dirp), DB_RETOK_STD)
 DB_METHOD(get_partition_dirs, (const char ***dirpp), (db, dirpp), DB_RETOK_STD)
-DB_METHOD(get_partition_keys, (u_int32_t *parts, Dbt **keys),
+DB_METHOD(get_partition_keys, (uint32_t *parts, Dbt **keys),
     (db, parts, (DBT **)keys), DB_RETOK_STD)
 DB_METHOD(get_priority, (DB_CACHE_PRIORITY *priorityp),
     (db, priorityp), DB_RETOK_STD)
@@ -746,9 +746,9 @@ DB_METHOD(get_re_delim, (int *re_delimp),
     (db, re_delimp), DB_RETOK_STD)
 DB_METHOD(set_re_delim, (int re_delim),
     (db, re_delim), DB_RETOK_STD)
-DB_METHOD(get_re_len, (u_int32_t *re_lenp),
+DB_METHOD(get_re_len, (uint32_t *re_lenp),
     (db, re_lenp), DB_RETOK_STD)
-DB_METHOD(set_re_len, (u_int32_t re_len),
+DB_METHOD(set_re_len, (uint32_t re_len),
     (db, re_len), DB_RETOK_STD)
 DB_METHOD(get_re_pad, (int *re_padp),
     (db, re_padp), DB_RETOK_STD)
@@ -758,11 +758,11 @@ DB_METHOD(get_re_source, (const char **re_source),
     (db, re_source), DB_RETOK_STD)
 DB_METHOD(set_re_source, (const char *re_source),
     (db, re_source), DB_RETOK_STD)
-DB_METHOD(sort_multiple, (Dbt *key, Dbt *data, u_int32_t flags),
+DB_METHOD(sort_multiple, (Dbt *key, Dbt *data, uint32_t flags),
     (db, key, data, flags), DB_RETOK_STD)
-DB_METHOD(get_q_extentsize, (u_int32_t *extentsizep),
+DB_METHOD(get_q_extentsize, (uint32_t *extentsizep),
     (db, extentsizep), DB_RETOK_STD)
-DB_METHOD(set_q_extentsize, (u_int32_t extentsize),
+DB_METHOD(set_q_extentsize, (uint32_t extentsize),
     (db, extentsize), DB_RETOK_STD)
 
 DB_METHOD_QUIET(get_alloc, (db_malloc_fcn_type *malloc_fcnp,
@@ -803,9 +803,9 @@ void Db::set_app_private(void *value)
 	unwrap(this)->app_private = value;
 }
 
-DB_METHOD(get_cachesize, (u_int32_t *gbytesp, u_int32_t *bytesp, int *ncachep),
+DB_METHOD(get_cachesize, (uint32_t *gbytesp, uint32_t *bytesp, int *ncachep),
     (db, gbytesp, bytesp, ncachep), DB_RETOK_STD)
-DB_METHOD(set_cachesize, (u_int32_t gbytes, u_int32_t bytes, int ncache),
+DB_METHOD(set_cachesize, (uint32_t gbytes, uint32_t bytes, int ncache),
     (db, gbytes, bytes, ncache), DB_RETOK_STD)
 
 DB_METHOD(get_create_dir, (const char **dirp), (db, dirp), DB_RETOK_STD)
@@ -838,7 +838,7 @@ void Db::set_message_stream(__DB_STD(ostream) *message_stream)
 
 DB_METHOD_QUIET(get_transactional, (), (db))
 
-int Db::alt_close(DB *pdb, u_int32_t flags)
+int Db::alt_close(DB *pdb, uint32_t flags)
 {
 	int ret;
 	

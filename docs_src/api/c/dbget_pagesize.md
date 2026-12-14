@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbget_pagesize.html
 #include <db.h>
 
 int
-DB->get_pagesize(DB *db, u_int32_t *pagesizep);  
+DB->get_pagesize(DB *db, uint32_t *pagesizep);  
 ```
 
 The `DB->get_pagesize()` method returns the database's current page size, as set by the <a href="dbset_pagesize.md" class="xref" title="DB-&gt;set_pagesize()">DB-&gt;set_pagesize()</a> method. Note that if `DB->set_pagesize()` was not called by your application, then the default pagesize is selected based on the underlying filesystem I/O block size. If you call `DB->get_pagesize()` before you have opened the database, the value returned by this method is therefore the underlying filesystem I/O block size.

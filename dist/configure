@@ -22822,24 +22822,24 @@ fi
 
 
 
-ac_fn_c_check_type "$LINENO" "u_int32_t" "ac_cv_type_u_int32_t" "$db_includes
+ac_fn_c_check_type "$LINENO" "uint32_t" "ac_cv_type_uint32_t" "$db_includes
 "
-if test "x$ac_cv_type_u_int32_t" = xyes
+if test "x$ac_cv_type_uint32_t" = xyes
 then :
 
 else case e in #(
   e)
 	case "4" in
 	"$ac_cv_sizeof_unsigned_int")
-		u_int32_decl="typedef unsigned int u_int32_t;";;
+		u_int32_decl="typedef unsigned int uint32_t;";;
 	"$ac_cv_sizeof_unsigned_char")
-		u_int32_decl="typedef unsigned char u_int32_t;";;
+		u_int32_decl="typedef unsigned char uint32_t;";;
 	"$ac_cv_sizeof_unsigned_short")
-		u_int32_decl="typedef unsigned short u_int32_t;";;
+		u_int32_decl="typedef unsigned short uint32_t;";;
 	"$ac_cv_sizeof_unsigned_long")
-		u_int32_decl="typedef unsigned long u_int32_t;";;
+		u_int32_decl="typedef unsigned long uint32_t;";;
 	"$ac_cv_sizeof_unsigned_long_long")
-		u_int32_decl="typedef unsigned long long u_int32_t;";;
+		u_int32_decl="typedef unsigned long long uint32_t;";;
 	*)
 		if test "" != "notfatal"; then
 			as_fn_error $? "No unsigned 4-byte integral type" "$LINENO" 5

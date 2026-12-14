@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbset_bt_minkey.html
 #include <db.h>
 
 int
-DB->set_bt_minkey(DB *db, u_int32_t bt_minkey);  
+DB->set_bt_minkey(DB *db, uint32_t bt_minkey);  
 ```
 
 Set the minimum number of key/data pairs intended to be stored on any single Btree leaf page.

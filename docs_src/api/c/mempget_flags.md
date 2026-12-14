@@ -9,7 +9,7 @@ source: docs/api_reference/C/mempget_flags.html
 #include <db.h>
 
 int
-DB_MPOOLFILE->get_flags(DB_MPOOLFILE *mpf, u_int32_t *flagsp);  
+DB_MPOOLFILE->get_flags(DB_MPOOLFILE *mpf, uint32_t *flagsp);  
 ```
 
 The `DB_MPOOLFILE->get_flags()` method returns the flags used to configure a file in the cache.

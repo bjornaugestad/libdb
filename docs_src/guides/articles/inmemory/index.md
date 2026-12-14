@@ -126,7 +126,7 @@ For example:
 
     int ret, ret_c;
     const char *db_name = "in_mem_db1";
-    u_int32_t db_flags;  /* For open flags */
+    uint32_t db_flags;  /* For open flags */
     DB *dbp;             /* Database handle */
 
 ...
@@ -196,7 +196,7 @@ For example:
 ...
 
     int ret, ret_c;
-    u_int32_t env_flags;  /* For open flags */
+    uint32_t env_flags;  /* For open flags */
     DB_ENV *envp;         /* Environment handle */
 
 ...
@@ -278,7 +278,7 @@ The following code fragment creates a database handle, sets the cache size to 10
 
     int ret, ret_c;
     const char *db_name = "in_mem_db1";
-    u_int32_t db_flags;  /* For open flags */
+    uint32_t db_flags;  /* For open flags */
     DB *dbp;             /* Database handle */
 
 ...
@@ -346,7 +346,7 @@ The following code fragment creates an environment handle, sets the cache size t
 ...
 
     int ret, ret_c;
-    u_int32_t env_flags;  /* For open flags */
+    uint32_t env_flags;  /* For open flags */
     DB_ENV *envp;         /* Environment handle */
 
 ...
@@ -432,7 +432,7 @@ For example:
 ...
 
     int ret, ret_c;
-    u_int32_t env_flags;  /* For open flags */
+    uint32_t env_flags;  /* For open flags */
     DB_ENV *envp;         /* Environment handle */
 
 ...
@@ -475,7 +475,7 @@ For example, the following code fragment configure in-memory log usage, and it c
 ...
 
     int ret, ret_c;
-    u_int32_t env_flags;  /* For open flags */
+    uint32_t env_flags;  /* For open flags */
     DB_ENV *envp;         /* Environment handle */
 
 ...
@@ -594,7 +594,7 @@ main(void)
 
     int ret, ret_t; 
     const char *db_name = "in_mem_db1";
-    u_int32_t open_flags;
+    uint32_t open_flags;
 
     /* Create the environment */
     ret = db_env_create(&envp, 0);

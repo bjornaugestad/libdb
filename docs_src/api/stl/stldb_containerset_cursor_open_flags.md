@@ -8,7 +8,7 @@ source: docs/api_reference/STL/stldb_containerset_cursor_open_flags.html
 ### Function Details
 
 ``` c
-void set_cursor_open_flags(u_int32_t flag)
+void set_cursor_open_flags(uint32_t flag)
  
 ```
 

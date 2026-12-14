@@ -15,7 +15,7 @@ The Berkeley DB library is careful to avoid C language programmer name spaces, b
 
 The Berkeley DB library uses a macro named "\_\_P" to configure for systems that do not provide ANSI C function prototypes. This could potentially collide with other systems using a "\_\_P" macro for similar or different purposes.
 
-The Berkeley DB library needs information about specifically sized types for each architecture. If they are not provided by the system, they are typedef'd in the db.h include file. The types that may be typedef'd by db.h include the following: u_int8_t, int16_t, u_int16_t, int32_t, u_int32_t, u_char, u_short, u_int, and u_long.
+The Berkeley DB library needs information about specifically sized types for each architecture. If they are not provided by the system, they are typedef'd in the db.h include file. The types that may be typedef'd by db.h include the following: u_int8_t, int16_t, u_int16_t, int32_t, uint32_t, u_char, u_short, u_int, and u_long.
 
 The Berkeley DB library declares a few external routines. All these routines are prefixed with the strings "db\_". All internal Berkeley DB routines are prefixed with the strings "\_\_XXX\_", where "XXX" is the subsystem prefix (for example, "\_\_db_XXX\_" and "\_\_txn_XXX\_").
 

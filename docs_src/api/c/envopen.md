@@ -9,7 +9,7 @@ source: docs/api_reference/C/envopen.html
 #include <db.h>
 
 int
-DB_ENV->open(DB_ENV *dbenv, char *db_home, u_int32_t flags, int mode);  
+DB_ENV->open(DB_ENV *dbenv, char *db_home, uint32_t flags, int mode);  
 ```
 
 The `DB_ENV->open()` method opens a Berkeley DB environment. It provides a structure for creating a consistent environment for processes using one or more of the features of Berkeley DB.

@@ -10,7 +10,7 @@ source: docs/api_reference/C/envset_lk_priority.html
 
 int
 DB_ENV->set_lk_priority(DB_ENV *dbenv,
-    u_int32_t lockerid, u_int32_t priority);  
+    uint32_t lockerid, uint32_t priority);  
 ```
 
 Set the priority of the given locker. This value is used when resolving deadlocks, the deadlock resolution algorithm will reject a lock request from a locker with a lower priority before a request from a locker with a higher priority.

@@ -9,7 +9,7 @@ source: docs/api_reference/C/envset_verbose.html
 #include <db.h>
 
 int
-DB_ENV->set_verbose(DB_ENV *dbenv, u_int32_t which, int onoff);  
+DB_ENV->set_verbose(DB_ENV *dbenv, uint32_t which, int onoff);  
 ```
 
 The `DB_ENV->set_verbose()` method turns specific additional informational and debugging messages in the Berkeley DB message output on and off. To see the additional messages, verbose messages must also be configured for the application. For more information on verbose messages, see the <a href="envset_msgfile.md" class="xref" title="DB_ENV-&gt;set_msgfile()">DB_ENV-&gt;set_msgfile()</a> method.

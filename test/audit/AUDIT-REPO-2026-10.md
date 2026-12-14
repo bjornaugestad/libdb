@@ -435,7 +435,7 @@ Two 2-pointer queue heads (≈32 bytes on LP64) are replaced by an 8-element arr
 **`struct __dbc` — field ADDED (breaking):**
 
 ```c
-+ u_int32_t part;    /* Cursor-queue partition index. */
++ uint32_t part;    /* Cursor-queue partition index. */
 ```
 Inserted immediately before the `links` TAILQ entry, so every subsequent `DBC` field shifts.
 

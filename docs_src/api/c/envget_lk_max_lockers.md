@@ -9,7 +9,7 @@ source: docs/api_reference/C/envget_lk_max_lockers.html
 #include <db.h>
 
 int
-DB_ENV->get_lk_max_lockers(DB_ENV *dbenv, u_int32_t *lk_maxp);  
+DB_ENV->get_lk_max_lockers(DB_ENV *dbenv, uint32_t *lk_maxp);  
 ```
 
 The `DB_ENV->get_lk_max_lockers()` method returns the maximum number of potential lockers. You can configure this using the <a href="envset_lk_max_lockers.md" class="xref" title="DB_ENV-&gt;set_lk_max_lockers()">DB_ENV-&gt;set_lk_max_lockers()</a> method.

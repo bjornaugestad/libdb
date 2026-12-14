@@ -15,9 +15,9 @@ INCLUDE #include "dbinc_auto/repmgr_auto.h"
 INCLUDE
 
 BEGIN member		52	200
-ARG	version         u_int32_t       lu
-ARG	prev_status	u_int32_t	lu
-ARG	status		u_int32_t	lu
+ARG	version         uint32_t       lu
+ARG	prev_status	uint32_t	lu
+ARG	status		uint32_t	lu
 DBT	host		DBT		s
-ARG	port		u_int32_t	lu
+ARG	port		uint32_t	lu
 END

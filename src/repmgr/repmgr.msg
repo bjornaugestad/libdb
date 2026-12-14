@@ -7,51 +7,51 @@ INCLUDE
 BEGIN_MSG handshake
 ARG	port		u_int16_t
 ARG	alignment	u_int16_t
-ARG	ack_policy	u_int32_t
-ARG	flags		u_int32_t
+ARG	ack_policy	uint32_t
+ARG	flags		uint32_t
 END
 
 BEGIN_MSG v3handshake
 ARG	port		u_int16_t
-ARG	priority	u_int32_t
-ARG	flags		u_int32_t
+ARG	priority	uint32_t
+ARG	flags		uint32_t
 END
 
 BEGIN_MSG v2handshake
 ARG	port		u_int16_t
-ARG	priority	u_int32_t
+ARG	priority	uint32_t
 END
 
 BEGIN_MSG parm_refresh
-ARG	ack_policy	u_int32_t
-ARG	flags		u_int32_t
+ARG	ack_policy	uint32_t
+ARG	flags		uint32_t
 END
 
 BEGIN_MSG permlsn
-ARG	generation	u_int32_t
+ARG	generation	uint32_t
 ARG	lsn		DB_LSN
 END
 
 BEGIN_MSG version_proposal
-ARG	min		u_int32_t
-ARG	max		u_int32_t
+ARG	min		uint32_t
+ARG	max		uint32_t
 END
 
 BEGIN_MSG version_confirmation
-ARG	version		u_int32_t
+ARG	version		uint32_t
 END
 
 BEGIN_MSG msg_hdr
 ARG	type		u_int8_t
-ARG	word1		u_int32_t
-ARG	word2		u_int32_t
+ARG	word1		uint32_t
+ARG	word2		uint32_t
 END
 
 /* Metadata that goes along with user message on a DB_CHANNEL. */
 BEGIN_MSG msg_metadata
-ARG	tag		u_int32_t
-ARG	limit		u_int32_t
-ARG	flags		u_int32_t
+ARG	tag		uint32_t
+ARG	limit		uint32_t
+ARG	flags		uint32_t
 END
 
 /*
@@ -65,7 +65,7 @@ ARG	port		u_int16_t
 END
 
 BEGIN_MSG membership_data
-ARG	flags           u_int32_t
+ARG	flags           uint32_t
 END
 
 /*
@@ -77,8 +77,8 @@ END
  * a group, during a single release of Berkeley DB.
  */ 
 BEGIN_MSG member_metadata
-ARG	format		u_int32_t
-ARG	version		u_int32_t
+ARG	format		uint32_t
+ARG	version		uint32_t
 END
 
 /*
@@ -90,18 +90,18 @@ END
 BEGIN_MSG gm_fwd check_length
 ARG	host		DBT
 ARG	port		u_int16_t
-ARG	gen		u_int32_t
+ARG	gen		uint32_t
 END
 
 /* Membership list version header: */
 BEGIN_MSG membr_vers
-ARG	version		u_int32_t
-ARG	gen		u_int32_t
+ARG	version		uint32_t
+ARG	gen		uint32_t
 END
 BEGIN_MSG site_info check_length
 ARG	host		DBT
 ARG	port		u_int16_t
-ARG	flags		u_int32_t
+ARG	flags		uint32_t
 END
 
 /*
@@ -114,6 +114,6 @@ END
  * the group, and so instead it should shut down and notify the application.
  */
 BEGIN_MSG connect_reject
-ARG	version		u_int32_t
-ARG	gen		u_int32_t
+ARG	version		uint32_t
+ARG	gen		uint32_t
 END

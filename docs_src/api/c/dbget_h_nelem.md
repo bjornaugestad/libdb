@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbget_h_nelem.html
 #include <db.h>
 
 int
-DB->get_h_nelem(DB *db, u_int32_t *h_nelemp);  
+DB->get_h_nelem(DB *db, uint32_t *h_nelemp);  
 ```
 
 The `DB->get_h_nelem()` method returns the estimate of the final size of the hash table as set by the <a href="dbset_h_nelem.md" class="xref" title="DB-&gt;set_h_nelem()">DB-&gt;set_h_nelem()</a> method.

@@ -106,7 +106,7 @@ is the local csv_local.h include file:
 	 * Record structure.
 	 */
 	typedef struct __DbRecord {
-		u_int32_t	 recno;		/* Record number */
+		uint32_t	 recno;		/* Record number */
 
 		/*
 		 * Management fields
@@ -115,10 +115,10 @@ is the local csv_local.h include file:
 		char		*record;	/* Raw record */
 		size_t		 record_len;	/* Raw record length */
 
-		u_int32_t	 field_count;	/* Field count */
-		u_int32_t	 version;	/* Record version */
+		uint32_t	 field_count;	/* Field count */
+		uint32_t	 version;	/* Record version */
 
-		u_int32_t	*offset;	/* Offset table */
+		uint32_t	*offset;	/* Offset table */
 
 		/*
 		 * Indexed fields
@@ -181,7 +181,7 @@ Here are the helper routines:
 
 	int
 	DbRecord_search_field_number(
-	    u_int32_t fieldno, char *value, OPERATOR op)
+	    uint32_t fieldno, char *value, OPERATOR op)
 		Display the DbRecords where the field (named by field)
 		has the specified relationship to the value.  The field
 		number used as an argument comes from the csv_local.h

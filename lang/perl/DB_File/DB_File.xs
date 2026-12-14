@@ -222,7 +222,7 @@
 #ifdef DB_Hash_t
 #    undef DB_Hash_t
 #endif
-#define DB_Hash_t	u_int32_t
+#define DB_Hash_t	uint32_t
 
 /* DBTYPE stays the same */
 /* HASHINFO, RECNOINFO and BTREEINFO  map to DB_INFO */
@@ -440,7 +440,7 @@ typedef DBT DBTKEY ;
 	  } 								\
 	}
 
-#define my_SvUV32(sv) ((u_int32_t)SvUV(sv))
+#define my_SvUV32(sv) ((uint32_t)SvUV(sv))
 
 #ifdef CAN_PROTOTYPE
 extern void __getBerkeleyDBInfo(void);
@@ -708,14 +708,14 @@ const DBT * key2 ;
 #ifdef BERKELEY_DB_1
 #    define HASH_CB_SIZE_TYPE size_t
 #else
-#    define HASH_CB_SIZE_TYPE u_int32_t
+#    define HASH_CB_SIZE_TYPE uint32_t
 #endif
 
 static DB_Hash_t
 #ifdef AT_LEAST_DB_3_2
 
 #ifdef CAN_PROTOTYPE
-hash_cb(DB * db, const void *data, u_int32_t size)
+hash_cb(DB * db, const void *data, uint32_t size)
 #else
 hash_cb(db, data, size)
 DB * db ;
@@ -1398,7 +1398,7 @@ SV *   sv ;
 	   if (fixed) {
                svp = hv_fetch(action, "reclen", 6, FALSE);
 	       if (svp) {
-		   u_int32_t len =  my_SvUV32(*svp) ;
+		   uint32_t len =  my_SvUV32(*svp) ;
                    status = dbp->set_re_len(dbp, len) ;
 	       }    
 	   }
@@ -1417,10 +1417,10 @@ SV *   sv ;
 		name = NULL ;
          
 
-	    status = dbp->set_flags(dbp, (u_int32_t)DB_RENUMBER) ;
+	    status = dbp->set_flags(dbp, (uint32_t)DB_RENUMBER) ;
          
 		if (flags){
-	            (void)dbp->set_flags(dbp, (u_int32_t)flags) ;
+	            (void)dbp->set_flags(dbp, (uint32_t)flags) ;
 		}
             PrintRecno(info) ;
         }
@@ -1429,7 +1429,7 @@ SV *   sv ;
     }
 
     {
-        u_int32_t 	Flags = 0 ;
+        uint32_t 	Flags = 0 ;
         int		status ;
 
         /* Map 1.x flags to 3.x flags */

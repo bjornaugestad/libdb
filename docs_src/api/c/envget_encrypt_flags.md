@@ -9,7 +9,7 @@ source: docs/api_reference/C/envget_encrypt_flags.html
 #include <db.h>
 
 int
-DB_ENV->get_encrypt_flags(DB_ENV *dbenv, u_int32_t *flagsp);  
+DB_ENV->get_encrypt_flags(DB_ENV *dbenv, uint32_t *flagsp);  
 ```
 
 The `DB_ENV->get_encrypt_flags()` method returns the encryption flags.

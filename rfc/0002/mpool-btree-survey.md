@@ -255,12 +255,12 @@ victim is reused in place (`p = bhp; goto found;`, lines 660–666).
 552:#define	BH_THAWED	0x100
 553:	u_int16_t	flags;
 554:
-555:	u_int32_t	priority;	/* Priority. */
+555:	uint32_t	priority;	/* Priority. */
 556:	SH_TAILQ_ENTRY	hq;		/* MPOOL hash bucket queue. */
 557:
 558:	db_pgno_t	pgno;
 559:	roff_t		mf_offset;
-560:	u_int32_t	bucket;
+560:	uint32_t	bucket;
 561:	int		region;
 562:
 563:	roff_t		td_off;		/* MVCC: creating TXN_DETAIL offset. */

@@ -41,7 +41,7 @@ All dbstl containers are fully multi-threaded, you should not need any synchroni
 ### Function Details
 
 ``` c
-u_int32_t get_db_open_flags() const
+uint32_t get_db_open_flags() const
  
 ```
 

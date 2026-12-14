@@ -110,7 +110,7 @@ void SequenceExample::run(bool removeExistingDatabase, const char *fileName)
 	// in the event of an error.
 	//
 	try {
-		Dbt key((void *)SEQUENCE, (u_int32_t)strlen(SEQUENCE));
+		Dbt key((void *)SEQUENCE, (uint32_t)strlen(SEQUENCE));
 		DbSequence seq(&db, 0);
 		seq.open(0, &key, DB_CREATE);
 

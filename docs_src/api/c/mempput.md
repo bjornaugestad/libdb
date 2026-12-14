@@ -10,7 +10,7 @@ source: docs/api_reference/C/mempput.html
 
 int
 DB_MPOOLFILE->put(DB_MPOOLFILE *mpf,
-    void *pgaddr, DB_CACHE_PRIORITY priority, u_int32_t flags);  
+    void *pgaddr, DB_CACHE_PRIORITY priority, uint32_t flags);  
 ```
 
 The `DB_MPOOLFILE->put()` method returns a reference to a page in the cache, setting the priority of the page as specified by the **priority** parameter.

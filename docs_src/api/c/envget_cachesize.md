@@ -10,7 +10,7 @@ source: docs/api_reference/C/envget_cachesize.html
 
 int
 DB_ENV->get_cachesize(DB_ENV *dbenv,
-    u_int32_t *gbytesp, u_int32_t *bytesp, int *ncachep);  
+    uint32_t *gbytesp, uint32_t *bytesp, int *ncachep);  
 ```
 
 The `DB_ENV->get_cachesize()` method returns the current size and composition of the cache, as set using the <a href="envset_cachesize.md" class="xref" title="DB_ENV-&gt;set_cachesize()">DB_ENV-&gt;set_cachesize()</a> method.

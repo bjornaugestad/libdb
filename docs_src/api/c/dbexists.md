@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbexists.html
 #include <db.h>
 
 int
-DB->exists(DB *db, DB_TXN *txnid, DBT *key, u_int32_t flags);  
+DB->exists(DB *db, DB_TXN *txnid, DBT *key, uint32_t flags);  
 ```
 
 The `DB->exists()` method returns whether the specified key appears in the database.

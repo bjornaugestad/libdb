@@ -9,7 +9,7 @@ source: docs/api_reference/C/envset_lk_tablesize.html
 #include <db.h>
 
 int
-DB_ENV->set_lk_tablesize(DB_ENV *dbenv, u_int32_t tablesize);  
+DB_ENV->set_lk_tablesize(DB_ENV *dbenv, uint32_t tablesize);  
 ```
 
 Sets the number of buckets in the lock object hash table in the Berkeley DB environment. The default value is estimated based on defaults, initial and (deprecated) maximum settings of the number of lock objects allocated. The maximum memory allocation is also considered. The table is generally set to be close to the number of lock objects in the system to avoid collisions and delay in processing lock operations.

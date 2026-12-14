@@ -9,7 +9,7 @@ source: docs/api_reference/C/logstat.html
 #include <db.h>
 
 int
-DB_ENV->log_stat(DB_ENV *env, DB_LOG_STAT **statp, u_int32_t flags);  
+DB_ENV->log_stat(DB_ENV *env, DB_LOG_STAT **statp, uint32_t flags);  
 ```
 
 The `DB_ENV->log_stat()` method returns the logging subsystem statistics.
@@ -20,47 +20,47 @@ Statistical structures are stored in allocated memory. If application-specific a
 
 The following `DB_LOG_STAT` fields will be filled in:
 
-- **u_int32_t st_cur_file;**
+- **uint32_t st_cur_file;**
 
   The current log file number.
 
-- **u_int32_t st_cur_offset;**
+- **uint32_t st_cur_offset;**
 
   The byte offset in the current log file.
 
-- **u_int32_t st_disk_file;**
+- **uint32_t st_disk_file;**
 
   The log file number of the last record known to be on disk.
 
-- **u_int32_t st_disk_offset;**
+- **uint32_t st_disk_offset;**
 
   The byte offset of the last record known to be on disk.
 
-- **u_int32_t st_fileid_init;**
+- **uint32_t st_fileid_init;**
 
   The initial allocated file logging identifiers.
 
-- **u_int32_t st_lg_bsize;**
+- **uint32_t st_lg_bsize;**
 
   The in-memory log record cache size.
 
-- **u_int32_t st_lg_size;**
+- **uint32_t st_lg_size;**
 
   The log file size.
 
-- **u_int32_t st_magic;**
+- **uint32_t st_magic;**
 
   The magic number that identifies a file as a log file.
 
-- **u_int32_t st_maxcommitperflush;**
+- **uint32_t st_maxcommitperflush;**
 
   The maximum number of commits contained in a single log flush.
 
-- **u_int32_t st_maxnfileid;**
+- **uint32_t st_maxnfileid;**
 
   The maximum number of file logging identifiers used.
 
-- **u_int32_t st_mincommitperflush;**
+- **uint32_t st_mincommitperflush;**
 
   The minimum number of commits contained in a single log flush that contained a commit.
 
@@ -68,7 +68,7 @@ The following `DB_LOG_STAT` fields will be filled in:
 
   The mode of any created log files.
 
-- **u_int32_t st_nfileid;**
+- **uint32_t st_nfileid;**
 
   The current number of file logging identifiers.
 
@@ -96,23 +96,23 @@ The following `DB_LOG_STAT` fields will be filled in:
 
   The number of times the log has been flushed to disk.
 
-- **u_int32_t st_version;**
+- **uint32_t st_version;**
 
   The version of the log file type.
 
-- **u_int32_t st_w_bytes;**
+- **uint32_t st_w_bytes;**
 
   The number of bytes over and above **st_w_mbytes** written to this log.
 
-- **u_int32_t st_w_mbytes;**
+- **uint32_t st_w_mbytes;**
 
   The number of megabytes written to this log.
 
-- **u_int32_t st_wc_bytes;**
+- **uint32_t st_wc_bytes;**
 
   The number of bytes over and above **st_wc_mbytes** written to this log since the last checkpoint.
 
-- **u_int32_t st_wc_mbytes;**
+- **uint32_t st_wc_mbytes;**
 
   The number of megabytes written to this log since the last checkpoint.
 

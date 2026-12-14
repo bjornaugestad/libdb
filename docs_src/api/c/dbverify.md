@@ -10,7 +10,7 @@ source: docs/api_reference/C/dbverify.html
 
 int
 DB->verify(DB *db, const char *file,
-    const char *database, FILE *outfile, u_int32_t flags);  
+    const char *database, FILE *outfile, uint32_t flags);  
 ```
 
 The `DB->verify()` method verifies the integrity of all databases in the file specified by the **file** parameter, and optionally outputs the databases' key/data pairs to the file stream specified by the **outfile** parameter.

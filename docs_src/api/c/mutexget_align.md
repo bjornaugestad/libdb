@@ -9,7 +9,7 @@ source: docs/api_reference/C/mutexget_align.html
 #include <db.h>
 
 int
-DB_ENV->mutex_get_align(DB_ENV *dbenv, u_int32_t *alignp);  
+DB_ENV->mutex_get_align(DB_ENV *dbenv, uint32_t *alignp);  
 ```
 
 The `DB_ENV->mutex_get_align()` method returns the mutex alignment, in bytes.

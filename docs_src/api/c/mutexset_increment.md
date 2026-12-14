@@ -9,7 +9,7 @@ source: docs/api_reference/C/mutexset_increment.html
 #include <db.h>
 
 int
-DB_ENV->mutex_set_increment(DB_ENV *dbenv, u_int32_t increment);  
+DB_ENV->mutex_set_increment(DB_ENV *dbenv, uint32_t increment);  
 ```
 
 Configure the number of additional mutexes to allocate.

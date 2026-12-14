@@ -10,11 +10,11 @@ source: docs/api_reference/C/dbt.html
 
     typedef struct {
         void *data;
-        u_int32_t size;
-        u_int32_t ulen;
-        u_int32_t dlen;
-        u_int32_t doff;
-        u_int32_t flags;
+        uint32_t size;
+        uint32_t ulen;
+        uint32_t dlen;
+        uint32_t doff;
+        uint32_t flags;
     } DBT;
 
  
@@ -32,11 +32,11 @@ The elements of the DBT structure are defined as follows:
 
   A pointer to a byte string.
 
-- **u_int32_t size;**
+- **uint32_t size;**
 
   The length of **data**, in bytes.
 
-- **u_int32_t ulen;**
+- **uint32_t ulen;**
 
   The size of the user's buffer (to which **data** refers), in bytes. This location is not written by the Berkeley DB functions.
 
@@ -44,15 +44,15 @@ The elements of the DBT structure are defined as follows:
 
   Note that applications can determine the length of a record by setting the `ulen` field to 0 and checking the return value in the **size** field. See the `DB_DBT_USERMEM` flag for more information.
 
-- **u_int32_t dlen;**
+- **uint32_t dlen;**
 
   The length of the partial record being read or written by the application, in bytes. See the `DB_DBT_PARTIAL` flag for more information.
 
-- **u_int32_t doff;**
+- **uint32_t doff;**
 
   The offset of the partial record being read or written by the application, in bytes. See the `DB_DBT_PARTIAL` flag for more information.
 
-- **u_int32_t flags;**
+- **uint32_t flags;**
 
   The **flags** parameter must be set to 0 or by bitwise inclusively **OR**'ing together one or more of the following values:
 

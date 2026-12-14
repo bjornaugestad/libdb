@@ -94,7 +94,7 @@ main(int argc, char *argv[])
     const char *home;
     char ch, *host, *portstr;
     int ret, local_is_set, is_group_creator;
-    u_int32_t port;
+    uint32_t port;
 
     dbenv = NULL;
 
@@ -212,7 +212,7 @@ Also, because we are using the Replication Manager, we must prepare our environm
 int
 env_init(DB_ENV *dbenv, const char *home)
 {
-    u_int32_t flags;
+    uint32_t flags;
     int ret;
 
     (void)dbenv->set_cachesize(dbenv, 0, CACHESIZE, 0);

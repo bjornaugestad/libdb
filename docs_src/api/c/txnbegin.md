@@ -10,7 +10,7 @@ source: docs/api_reference/C/txnbegin.html
 
 int
 DB_ENV->txn_begin(DB_ENV *env,
-    DB_TXN *parent, DB_TXN **tid, u_int32_t flags);  
+    DB_TXN *parent, DB_TXN **tid, uint32_t flags);  
 ```
 
 The `DB_ENV->txn_begin()` method creates a new transaction in the environment and copies a pointer to a <a href="txn.md" class="link" title="Chapter 12.  The DB_TXN Handle">DB_TXN</a> that uniquely identifies it into the memory to which **tid** refers. Calling the <a href="txnabort.md" class="xref" title="DB_TXN-&gt;abort()">DB_TXN-&gt;abort()</a>, <a href="txncommit.md" class="xref" title="DB_TXN-&gt;commit()">DB_TXN-&gt;commit()</a> or <a href="txndiscard.md" class="xref" title="DB_TXN-&gt;discard()">DB_TXN-&gt;discard()</a> methods will discard the returned handle.

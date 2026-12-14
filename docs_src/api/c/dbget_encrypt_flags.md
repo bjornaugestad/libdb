@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbget_encrypt_flags.html
 #include <db.h>
 
 int
-DB->get_encrypt_flags(DB *db, u_int32_t *flagsp);  
+DB->get_encrypt_flags(DB *db, uint32_t *flagsp);  
 ```
 
 The `DB->get_encrypt_flags()` method returns the encryption flags. This flag can be set using the <a href="dbset_encrypt.md" class="xref" title="DB-&gt;set_encrypt()">DB-&gt;set_encrypt()</a> method.

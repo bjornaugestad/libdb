@@ -41,7 +41,7 @@ This class handles the task of allocating and de-allocating memory internally. A
 
 ``` c
 DbstlDbt(void *data1,
-    u_int32_t size1)
+    uint32_t size1)
  
 ```
 

@@ -12,7 +12,7 @@ int
 DB->associate_foreign(DB *foreign, DB *secondary,,
    int (*callback)(DB *secondary,
    const DBT *key, DBT *data, const DBT *foreignkey, int *changed), 
-   u_int32_t flags);  
+   uint32_t flags);  
 ```
 
 The `DB->associate_foreign()` function is used to declare one database a foreign constraint for a secondary database. The <a href="db.md" class="link" title="Chapter 2.  The DB Handle">DB</a> handle that you call the `associate_foreign()` method from is the foreign database.

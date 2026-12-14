@@ -9,7 +9,7 @@ source: docs/api_reference/C/envset_thread_count.html
 #include <db.h>
 
 int
-DB_ENV->set_thread_count(DB_ENV *dbenv, u_int32_t count);  
+DB_ENV->set_thread_count(DB_ENV *dbenv, uint32_t count);  
 ```
 
 Declare an approximate number of threads in the database environment. This method allocates resources in your environment for the threads your application will use. If you fail to properly estimate the number of threads your application will use, your application will run out of resources and errors will be returned when the application attempts to start one too many threads.

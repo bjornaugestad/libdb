@@ -9,7 +9,7 @@ source: docs/api_reference/C/envget_verbose.html
 #include <db.h>
 
 int
-DB_ENV->get_verbose(DB_ENV *dbenv, u_int32_t which, int *onoffp);  
+DB_ENV->get_verbose(DB_ENV *dbenv, uint32_t which, int *onoffp);  
 ```
 
 The `DB_ENV->get_verbose()` method returns whether the specified **which** parameter is currently set or not. These parameters are set using the <a href="envset_verbose.md" class="xref" title="DB_ENV-&gt;set_verbose()">DB_ENV-&gt;set_verbose()</a> method.

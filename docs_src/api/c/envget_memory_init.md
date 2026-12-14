@@ -10,7 +10,7 @@ source: docs/api_reference/C/envget_memory_init.html
 
 int
 DB_ENV->get_memory_init(DB_ENV *dbenv, DB_MEM_CONFIG type, 
-                        u_int32_t *countp);  
+                        uint32_t *countp);  
 ```
 
 The `DB_ENV->get_memory_init()` method returns the number of objects to allocate and initialize when an environment is created. The count is returned for a specific named structure. The count for each structure is set using the <a href="envset_memory_init.md" class="xref" title="DB_ENV-&gt;set_memory_init()">DB_ENV-&gt;set_memory_init()</a> method.

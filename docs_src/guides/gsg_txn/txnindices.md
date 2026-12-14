@@ -20,7 +20,7 @@ For example:
 
 DB_ENV *envp;      /* Environment pointer */
 DB *dbp, *sdbp;    /* Primary and secondary DB handles */
-u_int32_t flags;   /* Primary database open flags */
+uint32_t flags;   /* Primary database open flags */
 int ret;           /* Function return value */
 
 /* Environment and primary database opens omitted */

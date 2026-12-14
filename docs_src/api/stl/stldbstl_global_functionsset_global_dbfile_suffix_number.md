@@ -8,7 +8,7 @@ source: docs/api_reference/STL/stldbstl_global_functionsset_global_dbfile_suffix
 ### Function Details
 
 ``` c
- void set_global_dbfile_suffix_number(u_int32_t num)
+ void set_global_dbfile_suffix_number(uint32_t num)
  
 ```
 

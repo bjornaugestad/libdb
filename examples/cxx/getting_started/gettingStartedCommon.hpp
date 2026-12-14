@@ -172,7 +172,7 @@ get_item_name(Db *dbp, const Dbt *pkey, const Dbt *pdata, Dbt *skey)
      * first string in the buffer after the price (a double) and the quantity
      * (a long).
      */
-    u_int32_t offset = sizeof(double) + sizeof(long);
+    uint32_t offset = sizeof(double) + sizeof(long);
     char *itemname = (char *)pdata->get_data() + offset;
 
     // unused
@@ -191,7 +191,7 @@ get_item_name(Db *dbp, const Dbt *pkey, const Dbt *pdata, Dbt *skey)
 
     /* Now set the secondary key's data to be the item name */
     skey->set_data(itemname);
-    skey->set_size((u_int32_t)strlen(itemname) + 1);
+    skey->set_size((uint32_t)strlen(itemname) + 1);
 
     return (0);
 };

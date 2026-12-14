@@ -9,7 +9,7 @@ source: docs/api_reference/C/seqset_flags.html
 #include <db.h>
 
 int
-DB_SEQUENCE->set_flags(DB_SEQUENCE *seq, u_int32_t flags);  
+DB_SEQUENCE->set_flags(DB_SEQUENCE *seq, uint32_t flags);  
 ```
 
 Configure a sequence. The flags are only effective when creating a sequence. Calling `DB_SEQUENCE->set_flags()` is additive; there is no way to clear flags.

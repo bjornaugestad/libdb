@@ -10,7 +10,7 @@ source: docs/api_reference/C/mempfget.html
 
 int
 DB_MPOOLFILE->get(DB_MPOOLFILE *mpf,
-    db_pgno_t *pgnoaddr, DB_TXN * txnid, u_int32_t flags, void **pagep);  
+    db_pgno_t *pgnoaddr, DB_TXN * txnid, uint32_t flags, void **pagep);  
 ```
 
 The `DB_MPOOLFILE->get()` method returns pages from the cache.

@@ -58,7 +58,7 @@ DbMpoolFile::~DbMpoolFile()
 {
 }
 
-int DbMpoolFile::close(u_int32_t flags)
+int DbMpoolFile::close(uint32_t flags)
 {
 	DB_MPOOLFILE *mpf = unwrap(this);
 	int ret;
@@ -82,25 +82,25 @@ int DbMpoolFile::close(u_int32_t flags)
 }
 
 DB_MPOOLFILE_METHOD(get,
-    (db_pgno_t *pgnoaddr, DbTxn *txn, u_int32_t flags, void *pagep),
+    (db_pgno_t *pgnoaddr, DbTxn *txn, uint32_t flags, void *pagep),
     (mpf, pgnoaddr, unwrap(txn), flags, pagep), DB_RETOK_MPGET)
 DB_MPOOLFILE_METHOD(open,
-    (const char *file, u_int32_t flags, int mode, size_t pagesize),
+    (const char *file, uint32_t flags, int mode, size_t pagesize),
     (mpf, file, flags, mode, pagesize), DB_RETOK_STD)
 DB_MPOOLFILE_METHOD(put,
-    (void *pgaddr, DB_CACHE_PRIORITY priority, u_int32_t flags),
+    (void *pgaddr, DB_CACHE_PRIORITY priority, uint32_t flags),
     (mpf, pgaddr, priority, flags), DB_RETOK_STD)
-DB_MPOOLFILE_METHOD(get_clear_len, (u_int32_t *lenp),
+DB_MPOOLFILE_METHOD(get_clear_len, (uint32_t *lenp),
     (mpf, lenp), DB_RETOK_STD)
-DB_MPOOLFILE_METHOD(set_clear_len, (u_int32_t len),
+DB_MPOOLFILE_METHOD(set_clear_len, (uint32_t len),
     (mpf, len), DB_RETOK_STD)
 DB_MPOOLFILE_METHOD(get_fileid, (u_int8_t *fileid),
     (mpf, fileid), DB_RETOK_STD)
 DB_MPOOLFILE_METHOD(set_fileid, (u_int8_t *fileid),
     (mpf, fileid), DB_RETOK_STD)
-DB_MPOOLFILE_METHOD(get_flags, (u_int32_t *flagsp),
+DB_MPOOLFILE_METHOD(get_flags, (uint32_t *flagsp),
     (mpf, flagsp), DB_RETOK_STD)
-DB_MPOOLFILE_METHOD(set_flags, (u_int32_t flags, int onoff),
+DB_MPOOLFILE_METHOD(set_flags, (uint32_t flags, int onoff),
     (mpf, flags, onoff), DB_RETOK_STD)
 DB_MPOOLFILE_METHOD(get_ftype, (int *ftypep),
     (mpf, ftypep), DB_RETOK_STD)
@@ -112,9 +112,9 @@ DB_MPOOLFILE_METHOD(get_lsn_offset, (int32_t *offsetp),
     (mpf, offsetp), DB_RETOK_STD)
 DB_MPOOLFILE_METHOD(set_lsn_offset, (int32_t offset),
     (mpf, offset), DB_RETOK_STD)
-DB_MPOOLFILE_METHOD(get_maxsize, (u_int32_t *gbytesp, u_int32_t *bytesp),
+DB_MPOOLFILE_METHOD(get_maxsize, (uint32_t *gbytesp, uint32_t *bytesp),
     (mpf, gbytesp, bytesp), DB_RETOK_STD)
-DB_MPOOLFILE_METHOD(set_maxsize, (u_int32_t gbytes, u_int32_t bytes),
+DB_MPOOLFILE_METHOD(set_maxsize, (uint32_t gbytes, uint32_t bytes),
     (mpf, gbytes, bytes), DB_RETOK_STD)
 DB_MPOOLFILE_METHOD(get_pgcookie, (DBT *dbt),
     (mpf, dbt), DB_RETOK_STD)

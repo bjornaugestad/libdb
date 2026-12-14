@@ -12,7 +12,7 @@ First, you can do some form of run-length encoding and copy your structure into 
 ``` c
 struct {
     char *data1;
-    u_int32_t data2;
+    uint32_t data2;
    ...
 } info;
 size_t len;
@@ -34,7 +34,7 @@ and so on, until all the fields of the structure have been loaded into the byte 
 ``` c
 struct {
     char *data1;
-    u_int32_t data2;
+    uint32_t data2;
     ...
 } info;
 size_t len;

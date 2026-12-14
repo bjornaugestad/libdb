@@ -9,7 +9,7 @@ source: docs/api_reference/C/txncommit.html
 #include <db.h>
 
 int
-DB_TXN->commit(DB_TXN *tid, u_int32_t flags);  
+DB_TXN->commit(DB_TXN *tid, uint32_t flags);  
 ```
 
 The `DB_TXN->commit()` method ends the transaction.

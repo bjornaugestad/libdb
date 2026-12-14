@@ -9,8 +9,8 @@ source: docs/api_reference/C/lockget.html
 #include <db.h>
 
 int
-DB_ENV->lock_get(DB_ENV *env, u_int32_t locker,
-    u_int32_t flags, const DBT *object,
+DB_ENV->lock_get(DB_ENV *env, uint32_t locker,
+    uint32_t flags, const DBT *object,
     const db_lockmode_t lock_mode, DB_LOCK *lock);  
 ```
 

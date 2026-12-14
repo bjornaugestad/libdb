@@ -25,11 +25,11 @@ s/@u_int8_decl@/typedef unsigned char u_int8_t;/
 s/@int16_decl@/typedef short int16_t;/
 s/@u_int16_decl@/typedef unsigned short u_int16_t;/
 s/@int32_decl@/typedef int int32_t;/
-s/@u_int32_decl@/typedef unsigned int u_int32_t;/
+s/@u_int32_decl@/typedef unsigned int uint32_t;/
 s/@int64_decl@/typedef __int64 int64_t;/
 s/@u_int64_decl@/typedef unsigned __int64 u_int64_t;/
 s/@db_seq_decl@/typedef int64_t db_seq_t;/
-s/@db_threadid_t_decl@/typedef u_int32_t db_threadid_t;/
+s/@db_threadid_t_decl@/typedef uint32_t db_threadid_t;/
 s/@pid_t_decl@/typedef int32_t pid_t;/
 /@u_char_decl@/{
 	i\\
@@ -59,7 +59,7 @@ typedef int32_t ssize_t;\\
 /@uintmax_t_decl@/{
 	i\\
 #if defined(_MSC_VER) && _MSC_VER < 1300\\
-typedef u_int32_t uintmax_t;\\
+typedef uint32_t uintmax_t;\\
 #else\\
 typedef u_int64_t uintmax_t;\\
 #endif
@@ -70,7 +70,7 @@ typedef u_int64_t uintmax_t;\\
 #ifdef _WIN64\\
 typedef u_int64_t uintptr_t;\\
 #else\\
-typedef u_int32_t uintptr_t;\\
+typedef uint32_t uintptr_t;\\
 #endif
 	d
 }

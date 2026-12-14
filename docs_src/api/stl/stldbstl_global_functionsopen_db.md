@@ -9,8 +9,8 @@ source: docs/api_reference/STL/stldbstl_global_functionsopen_db.html
 
 ``` c
  Db* open_db(DbEnv *penv, const char *filename, DBTYPE dbtype,
-    u_int32_t oflags, u_int32_t set_flags, int mode=0644, DbTxn *txn=NULL,
-    u_int32_t cflags=0,
+    uint32_t oflags, uint32_t set_flags, int mode=0644, DbTxn *txn=NULL,
+    uint32_t cflags=0,
     const char *dbname=NULL)
  
 ```

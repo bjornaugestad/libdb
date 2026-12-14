@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbget_open_flags.html
 #include <db.h>
 
 int
-DB->get_open_flags(DB *db, u_int32_t *flagsp);  
+DB->get_open_flags(DB *db, uint32_t *flagsp);  
 ```
 
 The `DB->get_open_flags()` method returns the current open method flags. That is, this method returns the flags that were specified when <a href="dbopen.md" class="xref" title="DB-&gt;open()">DB-&gt;open()</a> was called.

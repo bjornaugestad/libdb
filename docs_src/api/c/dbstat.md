@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbstat.html
 #include <db.h>
 
 int
-DB->stat(DB *db, DB_TXN *txnid, void *sp, u_int32_t flags);  
+DB->stat(DB *db, DB_TXN *txnid, void *sp, uint32_t flags);  
 ```
 
 The `DB->stat()` method creates a statistical structure and copies a pointer to it into user-specified memory locations. Specifically, if **sp** is non-NULL, a pointer to the statistics for the database are copied into the memory location to which it refers.
@@ -60,7 +60,7 @@ In the case of a Hash database, the statistics are stored in a structure of type
 
   The number of bytes free on bucket pages.
 
-- `u_int32_t hash_bigpages;`
+- `uint32_t hash_bigpages;`
 
   The number of big key/data pages.
 
@@ -68,11 +68,11 @@ In the case of a Hash database, the statistics are stored in a structure of type
 
   The number of bytes free on big item pages.
 
-- `u_int32_t hash_buckets;`
+- `uint32_t hash_buckets;`
 
   The number of hash buckets. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t hash_dup;`
+- `uint32_t hash_dup;`
 
   The number of duplicate pages.
 
@@ -80,31 +80,31 @@ In the case of a Hash database, the statistics are stored in a structure of type
 
   The number of bytes free on duplicate pages.
 
-- `u_int32_t hash_ffactor;`
+- `uint32_t hash_ffactor;`
 
   The desired fill factor (number of items per bucket) specified at database-creation time. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t hash_free;`
+- `uint32_t hash_free;`
 
   The number of pages on the free list.
 
-- `u_int32_t hash_magic;`
+- `uint32_t hash_magic;`
 
   Magic number that identifies the file as a Hash file. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t hash_metaflags;`
+- `uint32_t hash_metaflags;`
 
   Reports internal flags. For internal use only.
 
-- `u_int32_t hash_ndata;`
+- `uint32_t hash_ndata;`
 
   The number of key/data pairs in the database. If DB_FAST_STAT was specified the count will be the last saved value unless it has never been calculated, in which case it will be 0. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t hash_nkeys;`
+- `uint32_t hash_nkeys;`
 
   The number of unique keys in the database. If DB_FAST_STAT was specified the count will be the last saved value unless it has never been calculated, in which case it will be 0. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t hash_overflows;`
+- `uint32_t hash_overflows;`
 
   The number of overflow pages (overflow pages are pages that contain items that did not fit in the main bucket page).
 
@@ -112,15 +112,15 @@ In the case of a Hash database, the statistics are stored in a structure of type
 
   The number of bytes free on overflow pages.
 
-- `u_int32_t hash_pagecnt;`
+- `uint32_t hash_pagecnt;`
 
   The number of pages in the database. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t hash_pagesize;`
+- `uint32_t hash_pagesize;`
 
   The underlying database page (and bucket) size, in bytes. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t hash_version;`
+- `uint32_t hash_version;`
 
   The version of the Hash database. Returned if DB_FAST_STAT is set.
 
@@ -128,35 +128,35 @@ In the case of a Hash database, the statistics are stored in a structure of type
 
 In the case of a Heap database, the statistics are stored in a structure of type `DB_HEAP_STAT`. The following fields will be filled in:
 
-- `u_int32_t heap_magic;`
+- `uint32_t heap_magic;`
 
   Magic number that identifies the file as a Heap file. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t heap_version;`
+- `uint32_t heap_version;`
 
   The version of the Heap database. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t heap_metaflags;`
+- `uint32_t heap_metaflags;`
 
   Reports internal flags. For internal use only.
 
-- `u_int32_t heap_nrecs;`
+- `uint32_t heap_nrecs;`
 
   Reports the number of records in the Heap database. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t heap_pagecnt;`
+- `uint32_t heap_pagecnt;`
 
   The number of pages in the database. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t heap_pagesize;`
+- `uint32_t heap_pagesize;`
 
   The underlying database page (and bucket) size, in bytes. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t heap_nregions;`
+- `uint32_t heap_nregions;`
 
   The number of regions in the Heap database. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t heap_regionsize;`
+- `uint32_t heap_regionsize;`
 
   The number of pages in a region in the Heap database. Returned if DB_FAST_STAT is set.
 
@@ -164,7 +164,7 @@ In the case of a Heap database, the statistics are stored in a structure of type
 
 In the case of a Btree or Recno database, the statistics are stored in a structure of type `DB_BTREE_STAT`. The following fields will be filled in:
 
-- `u_int32_t bt_dup_pg;`
+- `uint32_t bt_dup_pg;`
 
   Number of database duplicate pages.
 
@@ -172,15 +172,15 @@ In the case of a Btree or Recno database, the statistics are stored in a structu
 
   Number of bytes free in database duplicate pages.
 
-- `u_int32_t bt_empty_pg;`
+- `uint32_t bt_empty_pg;`
 
   Number of empty database pages.
 
-- `u_int32_t bt_free;`
+- `uint32_t bt_free;`
 
   Number of pages on the free list.
 
-- `u_int32_t bt_int_pg;`
+- `uint32_t bt_int_pg;`
 
   Number of database internal pages.
 
@@ -188,7 +188,7 @@ In the case of a Btree or Recno database, the statistics are stored in a structu
 
   Number of bytes free in database internal pages.
 
-- `u_int32_t bt_leaf_pg;`
+- `uint32_t bt_leaf_pg;`
 
   Number of database leaf pages.
 
@@ -196,23 +196,23 @@ In the case of a Btree or Recno database, the statistics are stored in a structu
 
   Number of bytes free in database leaf pages.
 
-- `u_int32_t bt_levels;`
+- `uint32_t bt_levels;`
 
   Number of levels in the database.
 
-- `u_int32_t bt_magic;`
+- `uint32_t bt_magic;`
 
   Magic number that identifies the file as a Btree database. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t bt_metaflags;`
+- `uint32_t bt_metaflags;`
 
   Reports internal flags. For internal use only.
 
-- `u_int32_t bt_minkey;`
+- `uint32_t bt_minkey;`
 
   The minimum keys per page. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t bt_ndata;`
+- `uint32_t bt_ndata;`
 
   For the Btree Access Method, the number of key/data pairs in the database. If the DB_FAST_STAT flag is not specified, the count will be exact. Otherwise, the count will be the last saved value unless it has never been calculated, in which case it will be 0.
 
@@ -220,7 +220,7 @@ In the case of a Btree or Recno database, the statistics are stored in a structu
 
   Returned if DB_FAST_STAT is set.
 
-- `u_int32_t bt_nkeys;`
+- `uint32_t bt_nkeys;`
 
   For the Btree Access Method, the number of keys in the database. If the DB_FAST_STAT flag is not specified or the database was configured to support record numbers (see <a href="dbset_flags.md#dbset_flags_DB_RECNUM" class="link">DB_RECNUM</a>), the count will be exact. Otherwise, the count will be the last saved value unless it has never been calculated, in which case it will be 0.
 
@@ -228,7 +228,7 @@ In the case of a Btree or Recno database, the statistics are stored in a structu
 
   Returned if DB_FAST_STAT is set.
 
-- `u_int32_t bt_over_pg;`
+- `uint32_t bt_over_pg;`
 
   Number of database overflow pages.
 
@@ -236,23 +236,23 @@ In the case of a Btree or Recno database, the statistics are stored in a structu
 
   Number of bytes free in database overflow pages.
 
-- `u_int32_t bt_pagecnt;`
+- `uint32_t bt_pagecnt;`
 
   The number of pages in the database. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t bt_pagesize;`
+- `uint32_t bt_pagesize;`
 
   The underlying database page size, in bytes. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t bt_re_len;`
+- `uint32_t bt_re_len;`
 
   The length of fixed-length records. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t bt_re_pad;`
+- `uint32_t bt_re_pad;`
 
   The padding byte value for fixed-length records. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t bt_version;`
+- `uint32_t bt_version;`
 
   The version of the Btree database. Returned if DB_FAST_STAT is set.
 
@@ -260,55 +260,55 @@ In the case of a Btree or Recno database, the statistics are stored in a structu
 
 In the case of a Queue database, the statistics are stored in a structure of type `DB_QUEUE_STAT`. The following fields will be filled in:
 
-- `u_int32_t qs_cur_recno;`
+- `uint32_t qs_cur_recno;`
 
   Next available record number. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t qs_extentsize;`
+- `uint32_t qs_extentsize;`
 
   Underlying database extent size, in pages. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t qs_first_recno;`
+- `uint32_t qs_first_recno;`
 
   First undeleted record in the database. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t qs_magic;`
+- `uint32_t qs_magic;`
 
   Magic number that identifies the file as a Queue file. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t qs_metaflags;`
+- `uint32_t qs_metaflags;`
 
   Reports internal flags. For internal use only.
 
-- `u_int32_t qs_nkeys;`
+- `uint32_t qs_nkeys;`
 
   The number of records in the database. If DB_FAST_STAT was specified the count will be the last saved value unless it has never been calculated, in which case it will be 0. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t qs_ndata;`
+- `uint32_t qs_ndata;`
 
   The number of records in the database. If DB_FAST_STAT was specified the count will be the last saved value unless it has never been calculated, in which case it will be 0. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t qs_pages;`
+- `uint32_t qs_pages;`
 
   Number of pages in the database.
 
-- `u_int32_t qs_pagesize;`
+- `uint32_t qs_pagesize;`
 
   Underlying database page size, in bytes. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t qs_pgfree;`
+- `uint32_t qs_pgfree;`
 
   Number of bytes free in database pages.
 
-- `u_int32_t qs_re_len;`
+- `uint32_t qs_re_len;`
 
   The length of the records. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t qs_re_pad;`
+- `uint32_t qs_re_pad;`
 
   The padding byte value for the records. Returned if DB_FAST_STAT is set.
 
-- `u_int32_t qs_version;`
+- `uint32_t qs_version;`
 
   The version of the Queue file type. Returned if DB_FAST_STAT is set.
 

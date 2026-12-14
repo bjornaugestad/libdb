@@ -10,7 +10,7 @@ source: docs/api_reference/C/dbcompact.html
 
 int
 DB->compact(DB *db, DB_TXN *txnid,
-    DBT *start, DBT *stop, DB_COMPACT *c_data, u_int32_t flags, DBT *end); 
+    DBT *start, DBT *stop, DB_COMPACT *c_data, uint32_t flags, DBT *end); 
 ```
 
 The `DB->compact()` method compacts Btree, Hash, and Recno access method databases, and optionally returns unused Btree, Hash or Recno database pages to the underlying filesystem.
@@ -55,27 +55,27 @@ The following input configuration fields are available from the `DB_COMPACT` str
 
 The following output statistics fields are available from the `DB_COMPACT` structure:
 
-- `u_int32_t compact_deadlock;`
+- `uint32_t compact_deadlock;`
 
   An output statistics parameter: if no **txnid** parameter was specified, the number of deadlocks which occurred.
 
-- `u_int32_t compact_pages_examine;`
+- `uint32_t compact_pages_examine;`
 
   An output statistics parameter: the number of database pages reviewed during the compaction phase.
 
-- `u_int32_t compact_empty_buckets;`
+- `uint32_t compact_empty_buckets;`
 
   An output statistics parameter: the number of empty hash buckets that were found the compaction phase.
 
-- `u_int32_t compact_pages_free;`
+- `uint32_t compact_pages_free;`
 
   An output statistics parameter: the number of database pages freed during the compaction phase.
 
-- `u_int32_t compact_levels;`
+- `uint32_t compact_levels;`
 
   An output statistics parameter: the number of levels removed from the Btree or Recno database during the compaction phase.
 
-- `u_int32_t compact_pages_truncated;`
+- `uint32_t compact_pages_truncated;`
 
   An output statistics parameter: the number of database pages returned to the filesystem.
 

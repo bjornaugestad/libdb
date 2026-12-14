@@ -9,7 +9,7 @@ source: docs/api_reference/C/repget_priority.html
 #include <db.h>
 
 int
-DB_ENV->rep_get_priority(DB_ENV *env, u_int32_t *priorityp);  
+DB_ENV->rep_get_priority(DB_ENV *env, uint32_t *priorityp);  
 ```
 
 The `DB_ENV->rep_get_priority()` method returns the database environment priority as configured using the <a href="reppriority.md" class="xref" title="DB_ENV-&gt;rep_set_priority()">DB_ENV-&gt;rep_set_priority()</a> method.

@@ -216,7 +216,7 @@ all the `*_STAT` types + `DB_COMPACT DB_PREPLIST`) and **every one is
 unchanged**. Cause, from the `db.h` diff: `struct __db`'s single
 `free_queue`/`active_queue` pair became `struct __cq_part
 cq_parts[DB_CURSOR_NPART]` with `DB_CURSOR_NPART = 8`, and `struct __dbc`
-gained `u_int32_t part`.
+gained `uint32_t part`.
 
 **(b) Existing environments cannot be attached across the two builds.**
 Run with controls:

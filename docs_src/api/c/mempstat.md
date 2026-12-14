@@ -10,7 +10,7 @@ source: docs/api_reference/C/mempstat.html
 
 int
 DB_ENV->memp_stat(DB_ENV *env, DB_MPOOL_STAT **gsp,
-    DB_MPOOL_FSTAT *(*fsp)[], u_int32_t flags);  
+    DB_MPOOL_FSTAT *(*fsp)[], uint32_t flags);  
 ```
 
 The `DB_ENV->memp_stat()` method returns the memory pool (that is, the buffer cache) subsystem statistics.
@@ -21,19 +21,19 @@ Statistical structures are stored in allocated memory. If application-specific a
 
 If **gsp** is non-NULL, the global statistics for the cache **mp** are copied into the memory location to which it refers. The following `DB_MPOOL_STAT` fields will be filled in:
 
-- **u_int32_t st_gbytes;**
+- **uint32_t st_gbytes;**
 
   Gigabytes of cache (total cache size is st_gbytes + st_bytes).
 
-- **u_int32_t st_bytes;**
+- **uint32_t st_bytes;**
 
   Bytes of cache (total cache size is st_gbytes + st_bytes).
 
-- **u_int32_t st_ncache;**
+- **uint32_t st_ncache;**
 
   Number of caches.
 
-- **u_int32_t st_max_ncache;**
+- **uint32_t st_max_ncache;**
 
   Maximum number of caches, as configured with the <a href="envset_cache_max.md" class="xref" title="DB_ENV-&gt;set_cache_max()">DB_ENV-&gt;set_cache_max()</a> method.
 
@@ -57,7 +57,7 @@ If **gsp** is non-NULL, the global statistics for the cache **mp** are copied in
 
   Microseconds to pause after writing maximum sequential buffers.
 
-- **u_int32_t st_map;**
+- **uint32_t st_map;**
 
   Requested pages mapped into the process' address space (there is no available information about whether or not this request caused disk I/O, although examining the application page fault rate may be helpful).
 
@@ -93,19 +93,19 @@ If **gsp** is non-NULL, the global statistics for the cache **mp** are copied in
 
   Dirty pages written using the <a href="memptrickle.md" class="xref" title="DB_ENV-&gt;memp_trickle()">DB_ENV-&gt;memp_trickle()</a> method.
 
-- **u_int32_t st_pages;**
+- **uint32_t st_pages;**
 
   Pages in the cache.
 
-- **u_int32_t st_page_clean;**
+- **uint32_t st_page_clean;**
 
   Clean pages currently in the cache.
 
-- **u_int32_t st_page_dirty;**
+- **uint32_t st_page_dirty;**
 
   Dirty pages currently in the cache.
 
-- **u_int32_t st_hash_buckets;**
+- **uint32_t st_hash_buckets;**
 
   Number of hash buckets in buffer hash table.
 
@@ -113,11 +113,11 @@ If **gsp** is non-NULL, the global statistics for the cache **mp** are copied in
 
   Total number of hash elements traversed during hash table lookups.
 
-- **u_int32_t st_hash_longest;**
+- **uint32_t st_hash_longest;**
 
   Longest chain ever encountered in buffer hash table lookups.
 
-- **u_int32_t st_hash_mutexes;**
+- **uint32_t st_hash_mutexes;**
 
   The number of hash bucket mutexes in the buffer hash table.
 
@@ -125,7 +125,7 @@ If **gsp** is non-NULL, the global statistics for the cache **mp** are copied in
 
   Number of times that a thread of control was able to obtain a hash bucket lock without waiting.
 
-- **u_int32_t st_hash_searches;**
+- **uint32_t st_hash_searches;**
 
   Total number of buffer hash table lookups.
 
@@ -209,7 +209,7 @@ The per-file statistics are stored in structures of type `DB_MPOOL_FSTAT`. The f
 
   Requested pages not found in the cache.
 
-- **u_int32_t st_map;**
+- **uint32_t st_map;**
 
   Requested pages mapped into the process' address space.
 

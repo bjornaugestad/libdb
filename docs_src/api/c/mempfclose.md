@@ -9,7 +9,7 @@ source: docs/api_reference/C/mempfclose.html
 #include <db.h>
 
 int
-DB_MPOOLFILE->close(DB_MPOOLFILE *mpf, u_int32_t flags);  
+DB_MPOOLFILE->close(DB_MPOOLFILE *mpf, uint32_t flags);  
 ```
 
 The `DB_MPOOLFILE->close()` method closes the source file indicated by the <a href="memp.md" class="link" title="Chapter 8.  The DB_MPOOLFILE Handle">DB_MPOOLFILE</a> structure. Calling `DB_MPOOLFILE->close()` does not imply a call to <a href="mempfsync.md" class="xref" title="DB_MPOOLFILE-&gt;sync()">DB_MPOOLFILE-&gt;sync()</a>; that is, no pages are written to the source file as as a result of calling `DB_MPOOLFILE->close.()`.

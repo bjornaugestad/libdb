@@ -9,7 +9,7 @@ source: docs/api_reference/C/seqget_cachesize.html
 #include <db.h>
 
 int
-DB_SEQUENCE->get_cachesize(DB_SEQUENCE *seq, u_int32_t *sizep);  
+DB_SEQUENCE->get_cachesize(DB_SEQUENCE *seq, uint32_t *sizep);  
 ```
 
 The `DB_SEQUENCE->get_cachesize()` method returns the current cache size.

@@ -40,7 +40,7 @@ main(void)
 {
     DB *dbp1 = 0, *dbp2 = 0;
     DB_ENV *envp = 0;
-    u_int32_t env_flags, pagesize, gbytes, bytes;
+    uint32_t env_flags, pagesize, gbytes, bytes;
     int ret = 0, ret_t = 0, numcachepages, pagecount; 
 ```
 
@@ -176,7 +176,7 @@ int
 open_db(DB_ENV *envp, DB **dbpp, const char *file_name)
 {
     int ret = 0;
-    u_int32_t db_flags = 0;
+    uint32_t db_flags = 0;
     DB *dbp;
 
     /* Open the database */

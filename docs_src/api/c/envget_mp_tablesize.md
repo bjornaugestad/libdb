@@ -9,7 +9,7 @@ source: docs/api_reference/C/envget_mp_tablesize.html
 #include <db.h>
 
 int
-DB_ENV->get_mp_tablesize(DB_ENV *dbenv, u_int32_t *tablesizep);  
+DB_ENV->get_mp_tablesize(DB_ENV *dbenv, uint32_t *tablesizep);  
 ```
 
 The `DB_ENV->get_mp_tablesize()` method returns the hash table size in the buffer pool.

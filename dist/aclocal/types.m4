@@ -158,8 +158,8 @@ AC_CHECK_TYPE(int16_t,,
     [AM_SEARCH_SSIZES(int16_decl, int16_t, 2)], $db_includes)
 
 AC_SUBST(u_int32_decl)
-AC_CHECK_TYPE(u_int32_t,,
-    [AM_SEARCH_USIZES(u_int32_decl, u_int32_t, 4)], $db_includes)
+AC_CHECK_TYPE(uint32_t,,
+    [AM_SEARCH_USIZES(u_int32_decl, uint32_t, 4)], $db_includes)
 
 AC_SUBST(int32_decl)
 AC_CHECK_TYPE(int32_t,,

@@ -19,7 +19,7 @@ int
 main(void)
 {
     int ret, ret_c;
-    u_int32_t env_flags;
+    uint32_t env_flags;
     DB_ENV *envp;
     const char *db_home_dir = "/tmp/myEnvironment";
     
@@ -74,7 +74,7 @@ int
 main(void)
 {
     int ret, ret_c;
-    u_int32_t db_flags, env_flags;
+    uint32_t db_flags, env_flags;
     DB *dbp;
     DB_ENV *envp;
     const char *db_home_dir = "/tmp/myEnvironment";

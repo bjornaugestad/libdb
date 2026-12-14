@@ -46,7 +46,7 @@ public:
 
     void addOtherHost(char* host, int port);
 public:
-    u_int32_t start_policy;
+    uint32_t start_policy;
     char* home;
     bool got_listen_address;
     REP_HOST_INFO this_host;

@@ -30,14 +30,14 @@ The following example shows how to configure an individual cursor handle to read
 
 int main(void)
 {
-    u_int32_t env_flags = DB_CREATE     |  // If the environment does not
+    uint32_t env_flags = DB_CREATE     |  // If the environment does not
                                            // exist, create it.
                           DB_INIT_LOCK  |  // Initialize locking
                           DB_INIT_LOG   |  // Initialize logging
                           DB_INIT_MPOOL |  // Initialize the cache
                           DB_INIT_TXN;     // Initialize transactions
 
-    u_int32_t db_flags = DB_CREATE |           // Create the db if it does
+    uint32_t db_flags = DB_CREATE |           // Create the db if it does
                                                // not exist
                          DB_AUTO_COMMIT |      // Enable auto commit
                          DB_READ_UNCOMMITTED;  // Enable uncommitted reads

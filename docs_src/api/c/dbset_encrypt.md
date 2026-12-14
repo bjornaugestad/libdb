@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbset_encrypt.html
 #include <db.h>
 
 int
-DB->set_encrypt(DB *db, const char *passwd, u_int32_t flags);  
+DB->set_encrypt(DB *db, const char *passwd, uint32_t flags);  
 ```
 
 Set the password used by the Berkeley DB library to perform encryption and decryption.

@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbset_h_ffactor.html
 #include <db.h>
 
 int
-DB->set_h_ffactor(DB *db, u_int32_t h_ffactor);  
+DB->set_h_ffactor(DB *db, uint32_t h_ffactor);  
 ```
 
 Set the desired density within the hash table. If no value is specified, the fill factor will be selected dynamically as pages are filled.

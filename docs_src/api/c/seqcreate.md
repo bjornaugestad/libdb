@@ -8,7 +8,7 @@ source: docs/api_reference/C/seqcreate.html
 ``` c
 #include <db.h>
 
-int db_sequence_create(DB_SEQUENCE **seq, DB *db, u_int32_t flags);  
+int db_sequence_create(DB_SEQUENCE **seq, DB *db, uint32_t flags);  
 ```
 
 Creates a sequence handle, which can then be opened with <a href="seqopen.md" class="xref" title="DB_SEQUENCE-&gt;open()">DB_SEQUENCE-&gt;open()</a>.

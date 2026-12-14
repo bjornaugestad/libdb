@@ -34,11 +34,11 @@ The following `DB_REPMGR_SITE` fields will be filled in:
 
   TCP/IP port number.
 
-- **u_int32_t status;**
+- **uint32_t status;**
 
   Zero (if unknown), or one of the following constants: `DB_REPMGR_CONNECTED`, `DB_REPMGR_DISCONNECTED`.
 
-- **u_int32_t flags;**
+- **uint32_t flags;**
 
   Zero or a bitwise inclusive OR of the `DB_REPMGR_ISPEER` constant. The `DB_REPMGR_ISPEER` value means that the site is a possible client-to-client peer.
 

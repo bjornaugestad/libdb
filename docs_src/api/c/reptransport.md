@@ -12,7 +12,7 @@ int
 DB_ENV->rep_set_transport(DB_ENV *env, int envid,
     int (*send)(DB_ENV *dbenv,
     const DBT *control, const DBT *rec, const DB_LSN *lsnp,
-    int envid, u_int32_t flags));  
+    int envid, uint32_t flags));  
 ```
 
 The `DB_ENV->rep_set_transport()` method initializes the communication infrastructure for a database environment participating in a replicated application.

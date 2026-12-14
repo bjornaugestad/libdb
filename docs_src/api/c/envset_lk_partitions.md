@@ -9,7 +9,7 @@ source: docs/api_reference/C/envset_lk_partitions.html
 #include <db.h>
 
 int
-DB_ENV->set_lk_partitions(DB_ENV *dbenv, u_int32_t partitions);  
+DB_ENV->set_lk_partitions(DB_ENV *dbenv, uint32_t partitions);  
 ```
 
 Set the number of lock table partitions in the Berkeley DB environment. The default value is 10 times the number of CPUs on the system if there is more than one CPU. Increasing the number of partitions can provide for greater throughput on a system with multiple CPUs and more than one thread contending for the lock manager. On single processor systems more than one partition may increase the overhead of the lock manager. Systems often report threading contexts as CPUs. If your system does this, set the number of partitions to 1 to get optimal performance.

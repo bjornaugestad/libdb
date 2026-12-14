@@ -10,7 +10,7 @@ source: docs/api_reference/C/envdbremove.html
 
 int
 DB_ENV->dbremove(DB_ENV *dbenv, DB_TXN *txnid,
-    const char *file, const char *database, u_int32_t flags);  
+    const char *file, const char *database, uint32_t flags);  
 ```
 
 The `DB_ENV->dbremove()` method removes the database specified by the **file** and **database** parameters. If no **database** is specified, the underlying file represented by **file** is removed, incidentally removing all of the databases it contained.

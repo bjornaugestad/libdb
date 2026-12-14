@@ -10,7 +10,7 @@ source: docs/api_reference/C/dbrename.html
 
 int
 DB->rename(DB *db, const char *file,
-    const char *database, const char *newname, u_int32_t flags);  
+    const char *database, const char *newname, uint32_t flags);  
 ```
 
 The `DB->rename()` method renames the database specified by the **file** and **database** parameters to **newname**. If no **database** is specified, the underlying file represented by **file** is renamed, incidentally renaming all of the databases it contained.

@@ -10,8 +10,8 @@ source: docs/api_reference/C/dbchannel_send_request.html
 
 int
 DB_CHANNEL->send_request(DB_CHANNEL *channel, DBT *request, 
-                     u_int32_t nrequest, DBT *response,
-                     db_timeout_t timeout, u_int32_t flags);  
+                     uint32_t nrequest, DBT *response,
+                     db_timeout_t timeout, uint32_t flags);  
 ```
 
 The `DB_CHANNEL->send_request()` method sends a message on the message channel. The message is sent synchronously; the method blocks waiting for a response before returning. If a response is not received within the timeout value configured for this request, this method returns with an error condition.

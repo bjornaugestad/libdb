@@ -174,11 +174,11 @@ loadInventoryDB(MyDb &inventoryDB, std::string &inventoryFile)
 
             void *buff = (void *)inventoryData.getSKU().c_str();
             size_t size = inventoryData.getSKU().size()+1;
-            Dbt key(buff, (u_int32_t)size);
+            Dbt key(buff, (uint32_t)size);
 
             buff = inventoryData.getBuffer();
             size = inventoryData.getBufferSize();
-            Dbt data(buff, (u_int32_t)size);
+            Dbt data(buff, (uint32_t)size);
 
             inventoryDB.getDb().put(NULL, &key, &data, 0);
         }
@@ -219,7 +219,7 @@ loadVendorDB(MyDb &vendorDB, std::string &vendorFile)
           my_vendor.zipcode, my_vendor.phone_number,
           my_vendor.sales_rep, my_vendor.sales_rep_phone);
 
-        Dbt key(my_vendor.name, (u_int32_t)strlen(my_vendor.name) + 1);
+        Dbt key(my_vendor.name, (uint32_t)strlen(my_vendor.name) + 1);
         Dbt data(&my_vendor, sizeof(VENDOR));
 
         vendorDB.getDb().put(NULL, &key, &data, 0);

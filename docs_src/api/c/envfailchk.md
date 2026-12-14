@@ -9,7 +9,7 @@ source: docs/api_reference/C/envfailchk.html
 #include <db.h>
 
 int
-DB_ENV->failchk(DB_ENV *dbenv, u_int32_t flags);  
+DB_ENV->failchk(DB_ENV *dbenv, uint32_t flags);  
 ```
 
 The `DB_ENV->failchk()` method checks for threads of control (either a true thread or a process) that have exited while manipulating Berkeley DB library data structures, while holding a logical database lock, or with an unresolved transaction (that is, a transaction that was never aborted or committed). For more information, see <a href="../../guides/programmer_reference/cam_app.md" class="olink">Architecting Data Store and Concurrent Data Store applications</a>, and <a href="../../guides/programmer_reference/transapp_app.md" class="olink">Architecting Transactional Data Store applications</a>, both in the *Berkeley DB Programmer's Reference Guide*.

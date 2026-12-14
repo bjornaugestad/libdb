@@ -9,7 +9,7 @@ source: docs/api_reference/C/txnset_priority.html
 #include <db.h>
 
 int
-DB_TXN->set_priority(DB_TXN *tid, u_int32_t priority);  
+DB_TXN->set_priority(DB_TXN *tid, uint32_t priority);  
 ```
 
 The `DB_TXN->set_priority()` method sets the priority for the transaction. The deadlock detector will reject lock requests from lower priority transactions before those from higher priority transactions.

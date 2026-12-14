@@ -24,8 +24,8 @@ using std::cerr;
 typedef enum { ACCOUNT, BRANCH, TELLER } FTYPE;
 
 static int	  invarg(int, char *);
-u_int32_t random_id(FTYPE, u_int32_t, u_int32_t, u_int32_t);
-u_int32_t random_int(u_int32_t, u_int32_t);
+uint32_t random_id(FTYPE, uint32_t, uint32_t, uint32_t);
+uint32_t random_int(uint32_t, uint32_t);
 static int	  usage(void);
 
 int verbose;
@@ -35,7 +35,7 @@ const char *progname = "StlTpcbExample";                    // Program name.
 class Defrec;
 class Histrec;
 
-typedef dbstl::db_map<u_int32_t, Defrec > DefrecMap;
+typedef dbstl::db_map<uint32_t, Defrec > DefrecMap;
 typedef dbstl::db_vector<Histrec > HistrecVector;
 
 class StlTpcbExample : public DbEnv
@@ -46,9 +46,9 @@ public:
 	int txn(DefrecMap *, DefrecMap *, DefrecMap *, HistrecVector *,
 	    int accounts, int branches, int tellers);
 	void populateHistory(
-	    HistrecVector *, int, u_int32_t, u_int32_t, u_int32_t);
+	    HistrecVector *, int, uint32_t, uint32_t, uint32_t);
 	void populateTable(
-	    DefrecMap *, u_int32_t, u_int32_t, int, const char *);
+	    DefrecMap *, uint32_t, uint32_t, int, const char *);
 
 	// Note: the constructor creates a DbEnv(), which is
 	// not fully initialized until the DbEnv::open() method
@@ -110,18 +110,18 @@ private:
 
 class Defrec {
 public:
-	u_int32_t   id;
-	u_int32_t   balance;
-	u_int8_t    pad[RECLEN - sizeof(u_int32_t) - sizeof(u_int32_t)];
+	uint32_t   id;
+	uint32_t   balance;
+	u_int8_t    pad[RECLEN - sizeof(uint32_t) - sizeof(uint32_t)];
 };
 
 class Histrec {
 public:
-	u_int32_t   aid;
-	u_int32_t   bid;
-	u_int32_t   tid;
-	u_int32_t   amount;
-	u_int8_t    pad[RECLEN - 4 * sizeof(u_int32_t)];
+	uint32_t   aid;
+	uint32_t   bid;
+	uint32_t   tid;
+	uint32_t   amount;
+	u_int8_t    pad[RECLEN - 4 * sizeof(uint32_t)];
 };
 
 int
@@ -261,13 +261,13 @@ usage()
 StlTpcbExample::StlTpcbExample(const char *home, int cachesize, int flags)
 :	DbEnv(DB_CXX_NO_EXCEPTIONS)
 {
-	u_int32_t local_flags;
+	uint32_t local_flags;
 
 	set_error_stream(&cerr);
 	set_errpfx("StlTpcbExample");
 	(void)set_lk_detect(DB_LOCK_DEFAULT);
 	(void)set_cachesize(0, cachesize == 0 ?
-	    4 * 1024 * 1024 : (u_int32_t)cachesize, 0);
+	    4 * 1024 * 1024 : (uint32_t)cachesize, 0);
 
 	set_lk_max_lockers(1024 * 128);
 	set_lk_max_locks(1024 * 128);
@@ -294,9 +294,9 @@ StlTpcbExample::populate(int accounts, int branches, int history, int tellers)
 	HistrecVector *history_vector;
 
 	int err, oflags;
-	u_int32_t balance, idnum;
-	u_int32_t end_anum, end_bnum, end_tnum;
-	u_int32_t start_anum, start_bnum, start_tnum;
+	uint32_t balance, idnum;
+	uint32_t end_anum, end_bnum, end_tnum;
+	uint32_t start_anum, start_bnum, start_tnum;
 
 	idnum = BEGID;
 	balance = 500000;
@@ -399,17 +399,17 @@ StlTpcbExample::populate(int accounts, int branches, int history, int tellers)
 }
 
 void
-StlTpcbExample::populateTable(DefrecMap *drm, u_int32_t start_id,
-			      u_int32_t balance, int nrecs, const char *msg)
+StlTpcbExample::populateTable(DefrecMap *drm, uint32_t start_id,
+			      uint32_t balance, int nrecs, const char *msg)
 {
 	Defrec drec;
 	int i;
-	dbstl::pair<dbstl::db_map<u_int32_t, Defrec >::iterator, bool > ib;
+	dbstl::pair<dbstl::db_map<uint32_t, Defrec >::iterator, bool > ib;
 
 	memset(&drec.pad[0], 1, sizeof(drec.pad));
 	try {
 		for (i = 0; i < nrecs; i++) {
-			drec.id = start_id + (u_int32_t)i;
+			drec.id = start_id + (uint32_t)i;
 			drec.balance = balance;
 			ib = drm->insert(dbstl::make_pair(drec.id, drec));
 			if (ib.second == false)
@@ -422,8 +422,8 @@ StlTpcbExample::populateTable(DefrecMap *drm, u_int32_t start_id,
 
 void
 StlTpcbExample::populateHistory(HistrecVector *hrm, int nrecs,
-				u_int32_t accounts, u_int32_t branches, 
-				u_int32_t tellers)
+				uint32_t accounts, uint32_t branches, 
+				uint32_t tellers)
 {
 	Histrec hrec;
 	int i;
@@ -445,23 +445,23 @@ StlTpcbExample::populateHistory(HistrecVector *hrm, int nrecs,
 	}
 }
 
-u_int32_t
-random_int(u_int32_t lo, u_int32_t hi)
+uint32_t
+random_int(uint32_t lo, uint32_t hi)
 {
-	u_int32_t ret;
+	uint32_t ret;
 	int t;
 
 	t = rand();
-	ret = (u_int32_t)(((double)t / ((double)(RAND_MAX) + 1)) *
+	ret = (uint32_t)(((double)t / ((double)(RAND_MAX) + 1)) *
 	    (hi - lo + 1));
 	ret += lo;
 	return (ret);
 }
 
-u_int32_t
-random_id(FTYPE type, u_int32_t accounts, u_int32_t branches, u_int32_t tellers)
+uint32_t
+random_id(FTYPE type, uint32_t accounts, uint32_t branches, uint32_t tellers)
 {
-	u_int32_t min, max, num;
+	uint32_t min, max, num;
 
 	max = min = BEGID;
 	num = accounts;

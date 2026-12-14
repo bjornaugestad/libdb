@@ -8,7 +8,7 @@ source: docs/api_reference/STL/stlBulkRetrievalOptionbulk_retrieval.html
 ### Function Details
 
 ``` c
-static BulkRetrievalOption bulk_retrieval(u_int32_t bulk_buf_sz=
+static BulkRetrievalOption bulk_retrieval(uint32_t bulk_buf_sz=
     DBSTL_BULK_BUF_SIZE)
  
 ```

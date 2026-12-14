@@ -27,11 +27,11 @@ INCLUDE
  * id: transaction id of the subtransaction that created the fs object
  */
 BEGIN register		42	2
-DBOP	opcode		u_int32_t	lu
+DBOP	opcode		uint32_t	lu
 DBT	name		DBT		s
 DBT	uid		DBT		s
 ARG	fileid		int32_t		ld
 ARG	ftype		DBTYPE		lx
 ARG	meta_pgno	db_pgno_t	lu
-ARG	id		u_int32_t	lx
+ARG	id		uint32_t	lx
 END

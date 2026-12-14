@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbset_q_extentsize.html
 #include <db.h>
 
 int
-DB->set_q_extentsize(DB *db, u_int32_t extentsize);  
+DB->set_q_extentsize(DB *db, uint32_t extentsize);  
 ```
 
 Set the size of the extents used to hold pages in a Queue database, specified as a number of pages. Each extent is created as a separate physical file. If no extent size is set, the default behavior is to create only a single underlying database file.

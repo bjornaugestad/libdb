@@ -53,7 +53,7 @@ The <a href="../../api/c/dbset_partition.md" class="olink">DB-&gt;set_partition(
 DB *dbp = NULL;
     DB_ENV *envp = NULL;
     DBT partKeys[2];
-    u_int32_t db_flags;
+    uint32_t db_flags;
     const char *file_name = "mydb.db";
     int ret;
 
@@ -111,9 +111,9 @@ Also, remember that if you use a partitioning function when you create your data
 The following code fragment illustrates a partition callback:
 
 ``` c
-u_int32_t db_partition_fn(DB *db, DBT *key) {
+uint32_t db_partition_fn(DB *db, DBT *key) {
     char *key_data;
-    u_int32_t ret_number;
+    uint32_t ret_number;
     /* Obtain your key data, unpacking it as necessary
      * Here, we do the very simple thing just for illustrative purposes.
      */
@@ -143,7 +143,7 @@ The <a href="../../api/c/dbset_partition.md" class="olink">DB-&gt;set_partition(
 ``` c
 DB *dbp = NULL;
     DB_ENV *envp = NULL;
-    u_int32_t db_flags;
+    uint32_t db_flags;
     const char *file_name = "mydb.db";
     int ret;
 

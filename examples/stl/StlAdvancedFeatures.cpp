@@ -72,7 +72,7 @@ private:
 	Db *dmstringdb;
 	Db *dbprim;
 	DbEnv *penv;
-	u_int32_t dboflags;
+	uint32_t dboflags;
 
 	map<int, int> m1;
 	multimap<int, int> mm1;
@@ -178,8 +178,8 @@ void StlAdvancedFeaturesExample::arbitrary_object_storage()
 		smsmsgs[i] = SMSMsg::make_sms_msg(time(NULL), 
 		    (char *)dbt.get_data(), i);
 		dbtmsg.set_data(pmsg);
-		dbtmsg.set_ulen((u_int32_t)(pmsg->mysize));
-		dbtmsg.set_size((u_int32_t)(pmsg->mysize));
+		dbtmsg.set_ulen((uint32_t)(pmsg->mysize));
+		dbtmsg.set_size((uint32_t)(pmsg->mysize));
 		dbtmsg.set_flags(DB_DBT_USERMEM);
 		msgmap.insert(make_pair(i, dbtmsg));
 		free(pmsg);
@@ -652,7 +652,7 @@ void StlAdvancedFeaturesExample::bulk_retrieval_read()
 			++smsitr; // Exercise both pre/post increment.
 		if (i % 100 == 0)
 			smsitr.set_bulk_buffer(
-			    (u_int32_t)(smsitr.get_bulk_bufsize() * 1.1));
+			    (uint32_t)(smsitr.get_bulk_bufsize() * 1.1));
 	}
 
 	smsmap.clear();
@@ -684,7 +684,7 @@ void StlAdvancedFeaturesExample::bulk_retrieval_read()
 		check_expr(*itrv == *sitrv);
 		if (i % 100 == 0)
 			itrv.set_bulk_buffer(
-			    (u_int32_t)(itrv.get_bulk_bufsize() * 1.1));
+			    (uint32_t)(itrv.get_bulk_bufsize() * 1.1));
 	}
 
 	if (explicit_txn)
@@ -899,7 +899,7 @@ int main(int argc, char *argv[])
 	int test_autocommit = 1, totalinsert = 100, verbose = 0;
 	DBTYPE dbtype = DB_BTREE;
 	int shortest = 50, longest = 200;
-	u_int32_t cachesize = 8 * 1024 * 1024;
+	uint32_t cachesize = 8 * 1024 * 1024;
 	DbEnv *penv = NULL;
 
 	TestParam *ptp = new TestParam;
@@ -1049,9 +1049,9 @@ void SMSMsgRestore(SMSMsg2& dest, const void *srcdata)
 	strcpy(dest.msg, (char*)srcdata + sizeof(dest));
 }
 
-u_int32_t SMSMsgSize(const SMSMsg2& elem)
+uint32_t SMSMsgSize(const SMSMsg2& elem)
 {
-	return (u_int32_t)(sizeof(elem) + strlen(elem.msg) + 1);
+	return (uint32_t)(sizeof(elem) + strlen(elem.msg) + 1);
 }
 
 void SMSMsgCopy(void *dest, const SMSMsg2&elem)
@@ -1060,7 +1060,7 @@ void SMSMsgCopy(void *dest, const SMSMsg2&elem)
 	strcpy((char*)dest + sizeof(elem), elem.msg);
 }
 
-u_int32_t rgblen(const RGBB *seq)
+uint32_t rgblen(const RGBB *seq)
 {
 	size_t s = 0;
 	
@@ -1068,7 +1068,7 @@ u_int32_t rgblen(const RGBB *seq)
 	for (s = 0, p = seq; memcmp(p, &rgb0, sizeof(rgb0)) != 0; p++, s++);
 	// this size includes the all-0 last element used like '\0' 
 	// for char* strings 
-	return (u_int32_t)(s + 1);
+	return (uint32_t)(s + 1);
 }
 
 // The seqs sequence of RGBB objects may not reside in a consecutive chunk of 

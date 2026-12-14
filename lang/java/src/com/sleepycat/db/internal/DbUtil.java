@@ -15,7 +15,7 @@ package com.sleepycat.db.internal;
 
 public class DbUtil {
     /**
-     *  Get the u_int32_t stored beginning at offset "offset" into
+     *  Get the uint32_t stored beginning at offset "offset" into
      *  array "arr". We have to do the conversion manually since it's
      *  a C-native int, and we're not really supposed to make this
      *  kind of cast in Java.
@@ -67,7 +67,7 @@ public class DbUtil {
 
 
     /**
-     *  Store the specified u_int32_t, with endianness appropriate to
+     *  Store the specified uint32_t, with endianness appropriate to
      *  the platform we're running on, into four consecutive bytes of
      *  the specified byte array, starting from the specified offset.
      */

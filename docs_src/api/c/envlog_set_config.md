@@ -9,7 +9,7 @@ source: docs/api_reference/C/envlog_set_config.html
 #include <db.h>
 
 int
-DB_ENV->log_set_config(DB_ENV *dbenv, u_int32_t flags, int onoff);  
+DB_ENV->log_set_config(DB_ENV *dbenv, uint32_t flags, int onoff);  
 ```
 
 The `DB_ENV->log_set_config()` method configures the Berkeley DB logging subsystem.

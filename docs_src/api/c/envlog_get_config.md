@@ -9,7 +9,7 @@ source: docs/api_reference/C/envlog_get_config.html
 #include <db.h>
 
 int
-DB_ENV->log_get_config(DB_ENV *dbenv, u_int32_t which, int *onoffp);  
+DB_ENV->log_get_config(DB_ENV *dbenv, uint32_t which, int *onoffp);  
 ```
 
 The `DB_ENV->log_get_config()` method returns whether the specified **which** parameter is currently set or not. You can manage this value using the <a href="envlog_set_config.md" class="xref" title="DB_ENV-&gt;log_set_config()">DB_ENV-&gt;log_set_config()</a> method.

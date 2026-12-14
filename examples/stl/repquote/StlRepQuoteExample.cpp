@@ -106,7 +106,7 @@ public:
 	void doloop();
 	int terminate();
 
-	static void event_callback(DbEnv * dbenv, u_int32_t which, void *info);
+	static void event_callback(DbEnv * dbenv, uint32_t which, void *info);
 
 private:
 	// disable copy constructor.
@@ -144,7 +144,7 @@ bool RepQuoteExample::open_db(bool creating)
 
 	dbp = new Db(cur_env, DB_CXX_NO_EXCEPTIONS);
 
-	u_int32_t flags = DB_AUTO_COMMIT | DB_THREAD;
+	uint32_t flags = DB_AUTO_COMMIT | DB_THREAD;
 	if (creating)
 		flags |= DB_CREATE;
 
@@ -455,7 +455,7 @@ void RepQuoteExample::doloop() {
 	close_db();
 }
 
-void RepQuoteExample::event_callback(DbEnv* dbenv, u_int32_t which, void *info)
+void RepQuoteExample::event_callback(DbEnv* dbenv, uint32_t which, void *info)
 {
 	APP_DATA *app = (APP_DATA*)dbenv->get_app_private();
 

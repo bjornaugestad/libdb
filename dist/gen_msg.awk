@@ -147,7 +147,7 @@ function type_length(type)
 {
 	if (type == "DB_LSN")
 		return (8);
-	if (type == "DBT" || type == "u_int32_t" || type == "db_pgno_t")
+	if (type == "DBT" || type == "uint32_t" || type == "db_pgno_t")
 		return (4);
 	if (type == "u_int16_t")
 		return (2);
@@ -168,7 +168,7 @@ function emit_marshal()
 	p[pi++] = function_name;
 	p[pi++] = " __P((ENV *, ";
 	if (version)
-		p[pi++] = "u_int32_t, ";
+		p[pi++] = "uint32_t, ";
 	p[pi++] = sprintf("%s *, u_int8_t *", typedef_name);
 	if (check_length)
 		p[pi++] = ", size_t, size_t *";
@@ -189,7 +189,7 @@ function emit_marshal()
 
 	printf("\tENV *env;\n") >> CFILE;
 	if (version)
-		printf("\tu_int32_t version;\n") >> CFILE;
+		printf("\tuint32_t version;\n") >> CFILE;
 	printf("\t%s *argp;\n", typedef_name) >> CFILE;
 	printf("\tu_int8_t *bp;\n") >> CFILE;
 	if (check_length)
@@ -217,13 +217,13 @@ function emit_marshal()
 		printf("\t\tcopy_only = 1;\n") >> CFILE;
 	}
 	for (i = 0; i < nvars; i++) {
-		if (types[i] == "u_int32_t" || types[i] == "db_pgno_t") {
+		if (types[i] == "uint32_t" || types[i] == "db_pgno_t") {
 			if (version) {
 				printf("\tif (copy_only) {\n") >> CFILE;
 				printf(\
-    "\t\tmemcpy(bp, &argp->%s, sizeof(u_int32_t));\n", vars[i]) >> CFILE;
+    "\t\tmemcpy(bp, &argp->%s, sizeof(uint32_t));\n", vars[i]) >> CFILE;
 				printf(\
-    "\t\tbp += sizeof(u_int32_t);\n") >> CFILE;
+    "\t\tbp += sizeof(uint32_t);\n") >> CFILE;
 				printf("\t} else\n\t") >> CFILE;
 			}
 			printf("\tDB_HTONL_COPYOUT(env, bp, argp->%s);\n", \
@@ -246,13 +246,13 @@ function emit_marshal()
 			if (version) {
 				printf("\tif (copy_only) {\n") >> CFILE;
 				printf(\
-    "\t\tmemcpy(bp, &argp->%s.file, sizeof(u_int32_t));\n", vars[i]) >> CFILE;
+    "\t\tmemcpy(bp, &argp->%s.file, sizeof(uint32_t));\n", vars[i]) >> CFILE;
 				printf(\
-    "\t\tbp += sizeof(u_int32_t);\n") >> CFILE;
+    "\t\tbp += sizeof(uint32_t);\n") >> CFILE;
 				printf(\
-    "\t\tmemcpy(bp, &argp->%s.offset, sizeof(u_int32_t));\n", vars[i]) >> CFILE;
+    "\t\tmemcpy(bp, &argp->%s.offset, sizeof(uint32_t));\n", vars[i]) >> CFILE;
 				printf(\
-    "\t\tbp += sizeof(u_int32_t);\n") >> CFILE;
+    "\t\tbp += sizeof(uint32_t);\n") >> CFILE;
 				printf("\t} else {\n\t") >> CFILE;
 			}
 			printf("\tDB_HTONL_COPYOUT(env, bp, argp->%s.file);\n",\
@@ -268,9 +268,9 @@ function emit_marshal()
 			if (version) {
 				printf("\tif (copy_only) {\n") >> CFILE;
 				printf(\
-    "\t\tmemcpy(bp, &argp->%s.size, sizeof(u_int32_t));\n", vars[i]) >> CFILE;
+    "\t\tmemcpy(bp, &argp->%s.size, sizeof(uint32_t));\n", vars[i]) >> CFILE;
 				printf(\
-    "\t\tbp += sizeof(u_int32_t);\n") >> CFILE;
+    "\t\tbp += sizeof(uint32_t);\n") >> CFILE;
 				printf("\t} else\n\t") >> CFILE;
 			}
 			printf("\tDB_HTONL_COPYOUT(env, bp, argp->%s.size);\n",\
@@ -303,7 +303,7 @@ function emit_unmarshal()
 	p[pi++] = function_name;
 	p[pi++] = " __P((ENV *, ";
 	if (version)
-		p[pi++] = sprintf("u_int32_t, ");
+		p[pi++] = sprintf("uint32_t, ");
 	if (alloc)
 		p[pi++] = sprintf("%s **, u_int8_t *, ", typedef_name);
 	else
@@ -323,7 +323,7 @@ function emit_unmarshal()
 	printf("max, nextp)\n") >> CFILE;
 	printf("\tENV *env;\n") >> CFILE;
 	if (version)
-		printf("\tu_int32_t version;\n") >> CFILE;
+		printf("\tuint32_t version;\n") >> CFILE;
 	if (alloc)
 		printf("\t%s **argpp;\n", typedef_name) >> CFILE;
 	else
@@ -371,13 +371,13 @@ function emit_unmarshal()
 	}
 	
 	for (i = 0; i < nvars; i++) {
-		if (types[i] == "u_int32_t" || types[i] == "db_pgno_t") {
+		if (types[i] == "uint32_t" || types[i] == "db_pgno_t") {
 			if (version) {
 				printf("\tif (copy_only) {\n") >> CFILE;
 				printf(\
-    "\t\tmemcpy(&argp->%s, bp, sizeof(u_int32_t));\n", vars[i]) >> CFILE;
+    "\t\tmemcpy(&argp->%s, bp, sizeof(uint32_t));\n", vars[i]) >> CFILE;
 				printf(\
-    "\t\tbp += sizeof(u_int32_t);\n") >> CFILE;
+    "\t\tbp += sizeof(uint32_t);\n") >> CFILE;
 				printf("\t} else\n\t") >> CFILE;
 			}
 			printf("\tDB_NTOHL_COPYIN(env, argp->%s, bp);\n", \
@@ -400,13 +400,13 @@ function emit_unmarshal()
 			if (version) {
 				printf("\tif (copy_only) {\n") >> CFILE;
 				printf(\
-    "\t\tmemcpy(&argp->%s.file, bp, sizeof(u_int32_t));\n", vars[i]) >> CFILE;
+    "\t\tmemcpy(&argp->%s.file, bp, sizeof(uint32_t));\n", vars[i]) >> CFILE;
 				printf(\
-    "\t\tbp += sizeof(u_int32_t);\n") >> CFILE;
+    "\t\tbp += sizeof(uint32_t);\n") >> CFILE;
 				printf(\
-    "\t\tmemcpy(&argp->%s.offset, bp, sizeof(u_int32_t));\n", vars[i]) >> CFILE;
+    "\t\tmemcpy(&argp->%s.offset, bp, sizeof(uint32_t));\n", vars[i]) >> CFILE;
 				printf(\
-    "\t\tbp += sizeof(u_int32_t);\n") >> CFILE;
+    "\t\tbp += sizeof(uint32_t);\n") >> CFILE;
 				printf("\t} else {\n\t") >> CFILE;
 			}
 			printf("\tDB_NTOHL_COPYIN(env, argp->%s.file, bp);\n", \
@@ -422,9 +422,9 @@ function emit_unmarshal()
 			if (version) {
 				printf("\tif (copy_only) {\n") >> CFILE;
 				printf(\
-    "\t\tmemcpy(&argp->%s.size, bp, sizeof(u_int32_t));\n", vars[i]) >> CFILE;
+    "\t\tmemcpy(&argp->%s.size, bp, sizeof(uint32_t));\n", vars[i]) >> CFILE;
 				printf(\
-    "\t\tbp += sizeof(u_int32_t);\n") >> CFILE;
+    "\t\tbp += sizeof(uint32_t);\n") >> CFILE;
 				printf("\t} else\n\t") >> CFILE;
 			}
 			printf("\tDB_NTOHL_COPYIN(env, argp->%s.size, bp);\n", \

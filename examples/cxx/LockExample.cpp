@@ -30,7 +30,7 @@ public:
 	void run();
 	int error_code() { return (ecode); }
 
-	LockExample(const char *home, u_int32_t maxlocks, int do_unlink);
+	LockExample(const char *home, uint32_t maxlocks, int do_unlink);
 
 private:
 	static const char FileName[];
@@ -48,7 +48,7 @@ main(int argc, char *argv[])
 {
 	const char *home;
 	int do_unlink;
-	u_int32_t maxlocks;
+	uint32_t maxlocks;
 	int i;
 
 	home = "TESTDIR";
@@ -65,7 +65,7 @@ main(int argc, char *argv[])
 				return (usage());
 			if ((i = atoi(argv[argnum])) <= 0)
 				return (usage());
-			maxlocks = (u_int32_t)i;  /* XXX: possible overflow. */
+			maxlocks = (uint32_t)i;  /* XXX: possible overflow. */
 		}
 		else if (strcmp(argv[argnum], "-u") == 0) {
 			do_unlink = 1;
@@ -99,7 +99,7 @@ main(int argc, char *argv[])
 	}
 }
 
-LockExample::LockExample(const char *home, u_int32_t maxlocks, int do_unlink)
+LockExample::LockExample(const char *home, uint32_t maxlocks, int do_unlink)
 :	DbEnv(0)
 ,	ecode(0)
 {
@@ -125,7 +125,7 @@ void LockExample::run()
 {
 	long held;
 	size_t len;
-	u_int32_t locker;
+	uint32_t locker;
 	int did_get, ret;
 	DbLock *locks = 0;
 	int lockcount = 0;
@@ -172,7 +172,7 @@ void LockExample::run()
 			else
 				lock_type = DB_LOCK_WRITE;
 
-			Dbt dbt(objbuf, (u_int32_t)strlen(objbuf));
+			Dbt dbt(objbuf, (uint32_t)strlen(objbuf));
 
 			DbLock lock;
 			ret = lock_get(locker, DB_LOCK_NOWAIT, &dbt,

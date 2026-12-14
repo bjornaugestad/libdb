@@ -9,7 +9,7 @@ source: docs/api_reference/C/repstat.html
 #include <db.h>
 
 int
-DB_ENV->rep_stat(DB_ENV *env, DB_REP_STAT **statp, u_int32_t flags);  
+DB_ENV->rep_stat(DB_ENV *env, DB_REP_STAT **statp, uint32_t flags);  
 ```
 
 The `DB_ENV->rep_stat()` method returns the replication subsystem statistics.
@@ -48,11 +48,11 @@ The following `DB_REP_STAT` fields will be filled in:
 
   The number of "request" type messages received by this client. ("Request" messages are usually sent from a client to the master, but a message marked with the <a href="reptransport.md#transport_DB_REP_ANYWHERE" class="link">DB_REP_ANYWHERE</a> flag in the invocation of the application's **send** function may be sent to another client instead.)
 
-- **u_int32_t st_dupmasters;**
+- **uint32_t st_dupmasters;**
 
   The number of duplicate master conditions originally detected at this site.
 
-- **u_int32_t st_egen;**
+- **uint32_t st_egen;**
 
   The election generation number for the current or next election.
 
@@ -60,11 +60,11 @@ The following `DB_REP_STAT` fields will be filled in:
 
   The environment ID of the winner of the current or last election.
 
-- **u_int32_t st_election_datagen;**
+- **uint32_t st_election_datagen;**
 
   The master data generation number of the winner of the current or last election.
 
-- **u_int32_t st_election_gen;**
+- **uint32_t st_election_gen;**
 
   The master generation number of the winner of the current or last election.
 
@@ -72,19 +72,19 @@ The following `DB_REP_STAT` fields will be filled in:
 
   The maximum LSN of the winner of the current or last election.
 
-- **u_int32_t st_election_nsites;**
+- **uint32_t st_election_nsites;**
 
   The number of sites responding to this site during the current election.
 
-- **u_int32_t st_election_nvotes;**
+- **uint32_t st_election_nvotes;**
 
   The number of votes required in the current or last election.
 
-- **u_int32_t st_election_priority;**
+- **uint32_t st_election_priority;**
 
   The priority of the winner of the current or last election.
 
-- **u_int32_t st_election_sec;**
+- **uint32_t st_election_sec;**
 
   The number of seconds the last election took (the total election time is **st_election_sec** plus **st_election_usec**).
 
@@ -92,15 +92,15 @@ The following `DB_REP_STAT` fields will be filled in:
 
   The current election phase (0 if no election is in progress).
 
-- **u_int32_t st_election_tiebreaker;**
+- **uint32_t st_election_tiebreaker;**
 
   The tiebreaker value of the winner of the current or last election.
 
-- **u_int32_t st_election_usec;**
+- **uint32_t st_election_usec;**
 
   The number of microseconds the last election took (the total election time is **st_election_sec** plus **st_election_usec**).
 
-- **u_int32_t st_election_votes;**
+- **uint32_t st_election_votes;**
 
   The number of votes received during the current election.
 
@@ -116,11 +116,11 @@ The following `DB_REP_STAT` fields will be filled in:
 
   The current environment ID.
 
-- **u_int32_t st_env_priority;**
+- **uint32_t st_env_priority;**
 
   The current environment priority.
 
-- **u_int32_t st_gen;**
+- **uint32_t st_gen;**
 
   The current master generation number.
 
@@ -172,11 +172,11 @@ The following `DB_REP_STAT` fields will be filled in:
 
   The number of times the master has changed.
 
-- **u_int32_t st_max_lease_sec;**
+- **uint32_t st_max_lease_sec;**
 
   The number of seconds of the longest lease (the total lease time is **st_max_lease_sec** plus **st_max_lease_usec**).
 
-- **u_int32_t st_max_lease_usec;**
+- **uint32_t st_max_lease_usec;**
 
   The number of microseconds of the longest lease (the total lease time is **st_max_lease_sec** plus **st_max_lease_usec**).
 
@@ -212,11 +212,11 @@ The following `DB_REP_STAT` fields will be filled in:
 
   In replication environments configured as masters, the next LSN to be used. In replication environments configured as clients, the next LSN expected.
 
-- **u_int32_t st_next_pg;**
+- **uint32_t st_next_pg;**
 
   The next page number we expect to receive.
 
-- **u_int32_t st_nsites;**
+- **uint32_t st_nsites;**
 
   The number of sites used in the last election.
 
@@ -244,11 +244,11 @@ The following `DB_REP_STAT` fields will be filled in:
 
   The number of times the client had to delay the start of a cache flush operation (initiated by the master for an impending checkpoint) because it was missing some previous log record(s).
 
-- **u_int32_t st_startup_complete;**
+- **uint32_t st_startup_complete;**
 
   The client site has completed its startup procedures and is now handling live records from the master.
 
-- **u_int32_t st_status;**
+- **uint32_t st_status;**
 
   The current replication mode. Set to <a href="repmgrstart.md#repmgrstart_DB_REP_MASTER" class="link">DB_REP_MASTER</a> if the environment is a replication master, <a href="repmgrstart.md#repmgrstart_DB_REP_CLIENT" class="link">DB_REP_CLIENT</a> if the environment is a replication client, or 0 if replication is not configured.
 
@@ -260,7 +260,7 @@ The following `DB_REP_STAT` fields will be filled in:
 
   The LSN of the first log record we have after missing log records being waited for, or 0 if no log records are currently missing.
 
-- **u_int32_t st_waiting_pg;**
+- **uint32_t st_waiting_pg;**
 
   The page number of the first page we have after missing pages being waited for, or 0 if no pages are currently missing.
 

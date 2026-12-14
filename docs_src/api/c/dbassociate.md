@@ -11,7 +11,7 @@ source: docs/api_reference/C/dbassociate.html
 int
 DB->associate(DB *primary, DB_TXN *txnid, DB *secondary,
     int (*callback)(DB *secondary,
-    const DBT *key, const DBT *data, DBT *result), u_int32_t flags);  
+    const DBT *key, const DBT *data, DBT *result), uint32_t flags);  
 ```
 
 The `DB->associate()` function is used to declare one database a secondary index for a primary database. The <a href="db.md" class="link" title="Chapter 2.  The DB Handle">DB</a> handle that you call the `associate()` method from is the primary database.

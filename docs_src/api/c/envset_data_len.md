@@ -9,7 +9,7 @@ source: docs/api_reference/C/envset_data_len.html
 #include <db.h>
 
 int
-DB_ENV->set_data_len(DB_ENV *dbenv, u_int32_t bytes);  
+DB_ENV->set_data_len(DB_ENV *dbenv, uint32_t bytes);  
 ```
 
 Limits the amount of data displayed when <a href="lockstat_print.md" class="xref" title="DB_ENV-&gt;lock_stat_print()">DB_ENV-&gt;lock_stat_print()</a> is called with the `DB_STAT_ALL` or `DB_STAT_LOCK_OBJECTS` flag.

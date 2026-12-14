@@ -9,7 +9,7 @@ source: docs/api_reference/C/lockid_free.html
 #include <db.h>
 
 int
-DB_ENV->lock_id_free(DB_ENV *env, u_int32_t id);  
+DB_ENV->lock_id_free(DB_ENV *env, uint32_t id);  
 ```
 
 The `DB_ENV->lock_id_free()` method frees a locker ID allocated by the <a href="lockid.md" class="xref" title="DB_ENV-&gt;lock_id()">DB_ENV-&gt;lock_id()</a> method.

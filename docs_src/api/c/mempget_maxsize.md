@@ -10,7 +10,7 @@ source: docs/api_reference/C/mempget_maxsize.html
 
 int
 DB_MPOOLFILE->get_maxsize(DB_MPOOLFILE *mpf,
-    u_int32_t *gbytesp, u_int32_t *bytesp);  
+    uint32_t *gbytesp, uint32_t *bytesp);  
 ```
 
 Returns the maximum size configured for the file, as configured using the <a href="mempset_maxsize.md" class="xref" title="DB_MPOOLFILE-&gt;set_maxsize()">DB_MPOOLFILE-&gt;set_maxsize()</a> method.

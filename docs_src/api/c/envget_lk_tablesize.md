@@ -9,7 +9,7 @@ source: docs/api_reference/C/envget_lk_tablesize.html
 #include <db.h>
 
 int
-DB_ENV->get_lk_tablesize(DB_ENV *dbenv, u_int32_t *tablesizep; 
+DB_ENV->get_lk_tablesize(DB_ENV *dbenv, uint32_t *tablesizep; 
 ```
 
 The `DB_ENV->get_lk_tablesize()` method returns the size of the lock object hash table in the Berkeley DB environment. This value is set using the <a href="envset_lk_tablesize.md" class="xref" title="DB_ENV-&gt;set_lk_tablesize()">DB_ENV-&gt;set_lk_tablesize()</a> method.

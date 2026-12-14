@@ -9,7 +9,7 @@ source: docs/api_reference/C/logcursor.html
 #include <db.h>
 
 int
-DB_ENV->log_cursor(DB_ENV *dbenv, DB_LOGC **cursorp, u_int32_t flags);  
+DB_ENV->log_cursor(DB_ENV *dbenv, DB_LOGC **cursorp, uint32_t flags);  
 ```
 
 The `DB_ENV->log_cursor()` method returns a created log cursor.

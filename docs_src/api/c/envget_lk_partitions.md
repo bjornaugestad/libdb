@@ -9,7 +9,7 @@ source: docs/api_reference/C/envget_lk_partitions.html
 #include <db.h>
 
 int
-DB_ENV->get_lk_partitions(DB_ENV *dbenv, u_int32_t *lk_partitions);  
+DB_ENV->get_lk_partitions(DB_ENV *dbenv, uint32_t *lk_partitions);  
 ```
 
 The `DB_ENV->get_lk_partitions()` method returns the number of lock table partitions used in the Berkeley DB environment. You can configure this using the <a href="envset_lk_partitions.md" class="xref" title="DB_ENV-&gt;set_lk_partitions()">DB_ENV-&gt;set_lk_partitions()</a> method.

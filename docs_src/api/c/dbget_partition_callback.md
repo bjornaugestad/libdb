@@ -9,8 +9,8 @@ source: docs/api_reference/C/dbget_partition_callback.html
 #include <db.h>
 
 int
-DB->get_partition_callback(DB *db, u_int32_t *partsp,
-    u_int32_t (**callback_fcn) (DB *dbp, DBT *key);  
+DB->get_partition_callback(DB *db, uint32_t *partsp,
+    uint32_t (**callback_fcn) (DB *dbp, DBT *key);  
 ```
 
 The `DB->get_partition_callback()` method returns the partitioning information as set by the <a href="dbset_partition.md" class="xref" title="DB-&gt;set_partition()">DB-&gt;set_partition()</a> method.

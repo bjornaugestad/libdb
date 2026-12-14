@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbsort_multiple.html
 #include <db.h>
 
 int
-DB->sort_multiple(DB *db, DBT *key, DBT *data, u_int32_t flags); 
+DB->sort_multiple(DB *db, DBT *key, DBT *data, uint32_t flags); 
 ```
 
 The `DB->sort_multiple()` method is used to sort a set of <a href="dbt.md" class="link" title="Chapter 4.  The DBT Handle">DBT</a>s into database insert order.

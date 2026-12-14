@@ -365,9 +365,9 @@ evaluated over the log's total order."** Concretely, the commit record gains
 
 ```
    BEGIN regop  <new-version>
-   ARG   opcode      u_int32_t
+   ARG   opcode      uint32_t
    TIME  timestamp   int32_t
-   ARG   envid       u_int32_t      /* already present: originator identity */
+   ARG   envid       uint32_t      /* already present: originator identity */
    ARG   snap_pos    <log position> /* the snapshot this txn read */
    LOCKS locks       DBT            /* write set (as today) */
    LOCKS reads       DBT            /* NEW: read set, i.e. the SIREAD markers */

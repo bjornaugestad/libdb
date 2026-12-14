@@ -9,7 +9,7 @@ source: docs/api_reference/C/envget_lg_max.html
 #include <db.h>
 
 int
-DB_ENV->get_lg_max(DB_ENV *dbenv, u_int32_t *lg_maxp);  
+DB_ENV->get_lg_max(DB_ENV *dbenv, uint32_t *lg_maxp);  
 ```
 
 The `DB_ENV->get_lg_max()` method returns the maximum log file size. You can manage this value using the <a href="envset_lg_max.md" class="xref" title="DB_ENV-&gt;set_lg_max()">DB_ENV-&gt;set_lg_max()</a> method.

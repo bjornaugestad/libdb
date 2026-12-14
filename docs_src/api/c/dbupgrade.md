@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbupgrade.html
 #include <db.h>
 
 int
-DB->upgrade(DB *db, const char *file, u_int32_t flags);  
+DB->upgrade(DB *db, const char *file, uint32_t flags);  
 ```
 
 The `DB->upgrade()` method upgrades all of the databases included in the file **file**, if necessary. If no upgrade is necessary, `DB->upgrade()` always returns success.

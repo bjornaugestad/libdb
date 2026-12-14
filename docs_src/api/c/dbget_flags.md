@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbget_flags.html
 #include <db.h>
 
 int
-DB->get_flags(DB *db, u_int32_t *flagsp);  
+DB->get_flags(DB *db, uint32_t *flagsp);  
 ```
 
 The `DB->get_flags()` method returns the current database flags as set by the <a href="dbset_flags.md" class="xref" title="DB-&gt;set_flags()">DB-&gt;set_flags()</a> method.

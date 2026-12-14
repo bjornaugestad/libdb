@@ -9,7 +9,7 @@ source: docs/api_reference/C/repsync.html
 #include <db.h>
 
 int
-DB_ENV->rep_sync(DB_ENV *env, u_int32_t flags);  
+DB_ENV->rep_sync(DB_ENV *env, uint32_t flags);  
 ```
 
 The `DB_ENV->rep_sync()` method forces master synchronization to begin for this client. This method is the other half of setting the <a href="repconfig.md#config_DB_REP_CONF_DELAYCLIENT" class="link">DB_REP_CONF_DELAYCLIENT</a> flag via the <a href="repconfig.md" class="xref" title="DB_ENV-&gt;rep_set_config()">DB_ENV-&gt;rep_set_config()</a> method.

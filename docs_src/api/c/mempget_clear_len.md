@@ -9,7 +9,7 @@ source: docs/api_reference/C/mempget_clear_len.html
 #include <db.h>
 
 int
-DB_MPOOLFILE->get_clear_len(DB_MPOOLFILE *mpf, u_int32_t *lenp);  
+DB_MPOOLFILE->get_clear_len(DB_MPOOLFILE *mpf, uint32_t *lenp);  
 ```
 
 The `DB_MPOOLFILE->get_clear_len()` method returns the bytes to be cleared.

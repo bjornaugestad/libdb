@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbcursor.html
 #include <db.h>
 
 int
-DB->cursor(DB *db, DB_TXN *txnid, DBC **cursorp, u_int32_t flags);  
+DB->cursor(DB *db, DB_TXN *txnid, DBC **cursorp, uint32_t flags);  
 ```
 
 The `DB->cursor()` method returns a created database cursor.

@@ -9,7 +9,7 @@ source: docs/api_reference/C/repnsites.html
 #include <db.h>
 
 int
-DB_ENV->rep_set_nsites(DB_ENV *env, u_int32_t nsites);  
+DB_ENV->rep_set_nsites(DB_ENV *env, uint32_t nsites);  
 ```
 
 The `DB_ENV->rep_set_nsites()` method specifies the total number of sites in a replication group. This method should not be used by Replication Manager applications; the number of sites in use by a Replication Manager application is determined dynamically.

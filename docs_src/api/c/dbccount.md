@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbccount.html
 #include <db.h>
 
 int
-DBcursor->count(DBC *DBcursor, db_recno_t *countp, u_int32_t flags);  
+DBcursor->count(DBC *DBcursor, db_recno_t *countp, uint32_t flags);  
 ```
 
 The `DBcursor->count()` method returns a count of the number of data items for the key to which the cursor refers.

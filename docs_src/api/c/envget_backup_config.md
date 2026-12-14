@@ -9,7 +9,7 @@ source: docs/api_reference/C/envget_backup_config.html
 #include <db.h>
 
 DB_ENV->get_backup_config(DB_ENV, db_backup_config_t option, 
-                          u_int32_t *valuep);  
+                          uint32_t *valuep);  
 ```
 
 The `DB_ENV->get_backup_config()` method retrieves the value set for hot backup tuning parameters. See the <a href="envbackup.md" class="xref" title="DB_ENV-&gt;backup()">DB_ENV-&gt;backup()</a> and <a href="envdbbackup.md" class="xref" title="DB_ENV-&gt;dbbackup()">DB_ENV-&gt;dbbackup()</a> methods for a description of the hot backup APIs. These tuning parameters can be set using the <a href="envset_backup_config.md" class="xref" title="DB_ENV-&gt;set_backup_config()">DB_ENV-&gt;set_backup_config()</a> method.

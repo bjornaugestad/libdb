@@ -10,7 +10,7 @@ source: docs/api_reference/C/envget_lk_priority.html
 
 int
 DB_ENV->get_lk_priority(DB_ENV *dbenv,
-    u_int32_t lockerid, u_int32_t *priority);  
+    uint32_t lockerid, uint32_t *priority);  
 ```
 
 Get the deadlock priority for the given locker.

@@ -10,7 +10,7 @@ source: docs/api_reference/C/repclockskew.html
 
 int
 DB_ENV->rep_set_clockskew(DB_ENV *env,
-    u_int32_t fast_clock, u_int32_t slow_clock);  
+    uint32_t fast_clock, uint32_t slow_clock);  
 ```
 
 The `DB_ENV->rep_set_clockskew()` method sets the clock skew ratio among replication group members based on the fastest and slowest measurements among the group for use with master leases. Calling this method is optional; the default values for clock skew assume no skew. The user must also configure leases via the <a href="repconfig.md" class="xref" title="DB_ENV-&gt;rep_set_config()">DB_ENV-&gt;rep_set_config()</a> method. Additionally, the user must also set the master lease timeout via the <a href="repset_timeout.md" class="xref" title="DB_ENV-&gt;rep_set_timeout()">DB_ENV-&gt;rep_set_timeout()</a> method. For Base API applications, the user must also set the number of sites in the replication group via the <a href="repnsites.md" class="xref" title="DB_ENV-&gt;rep_set_nsites()">DB_ENV-&gt;rep_set_nsites()</a> method. These methods may be called in any order. For a description of the clock skew values, see <a href="../../guides/programmer_reference/rep_clock_skew.md" class="olink">Clock skew</a> in the *Berkeley DB Programmer's Reference Guide*. For a description of master leases, see <a href="../../guides/programmer_reference/rep_lease.md" class="olink">Master leases</a> in the *Berkeley DB Programmer's Reference Guide*.

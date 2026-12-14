@@ -47,7 +47,7 @@ pthread_mutex_t thread_num_lock;
 
 // Forward declarations
 int countRecords(Db *, DbTxn *);
-int openDb(Db **, const char *, const char *, DbEnv *, u_int32_t);
+int openDb(Db **, const char *, const char *, DbEnv *, uint32_t);
 int usage(void);
 void *writerThread(void *);  
 ```
@@ -76,7 +76,7 @@ main(int argc, char *argv[])
 
     pthread_t writerThreads[NUMWRITERS];
     int ch, i;
-    u_int32_t envFlags;
+    uint32_t envFlags;
     char *dbHomeDir;
 
     // Application name
@@ -430,10 +430,10 @@ Finally, we provide the implementation of our `openDb()` function. This function
 // Open a Berkeley DB database
 int
 openDb(Db **dbpp, const char *progname, const char *fileName,
-  DbEnv *envp, u_int32_t extraFlags)
+  DbEnv *envp, uint32_t extraFlags)
 {
     int ret;
-    u_int32_t openFlags;
+    uint32_t openFlags;
 
     try {
         Db *dbp = new Db(envp, 0);

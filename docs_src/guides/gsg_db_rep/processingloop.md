@@ -29,7 +29,7 @@ The following code fragment illustrates these points (note that we fill out this
 DB *dbp;
 int ret;
 APP_DATA *app_data;
-u_int32_t flags;
+uint32_t flags;
 
 dbp = NULL;
 ret = 0;

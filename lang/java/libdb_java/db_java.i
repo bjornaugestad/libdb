@@ -294,7 +294,7 @@ import java.util.Comparator;
 		    (flags & DbConstants.DB_REP_REREQUEST) != 0);
 	}
 
-	public void lock_vec(/*u_int32_t*/ int locker, int flags,
+	public void lock_vec(/*uint32_t*/ int locker, int flags,
 			     LockRequest[] list, int offset, int count)
 	    throws DatabaseException {
 		db_javaJNI.DbEnv_lock_vec(swigCPtr, this, locker, flags, list,

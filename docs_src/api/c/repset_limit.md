@@ -9,7 +9,7 @@ source: docs/api_reference/C/repset_limit.html
 #include <db.h>
 
 int
-DB_ENV->rep_set_limit(DB_ENV *env, u_int32_t gbytes, u_int32_t bytes);  
+DB_ENV->rep_set_limit(DB_ENV *env, uint32_t gbytes, uint32_t bytes);  
 ```
 
 The `DB_ENV->rep_set_limit()` method sets record transmission throttling. This is a byte-count limit on the amount of data that will be transmitted from a site in response to a single message processed by the <a href="repmessage.md" class="xref" title="DB_ENV-&gt;rep_process_message()">DB_ENV-&gt;rep_process_message()</a> method. The limit is not a hard limit, and the record that exceeds the limit is the last record to be sent.

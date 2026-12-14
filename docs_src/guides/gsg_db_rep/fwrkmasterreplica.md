@@ -112,7 +112,7 @@ For example:
 ``` c
 #include <db.h>
 /* Forward declaration */
-void *event_callback(DB_ENV *, u_int32_t, void *);
+void *event_callback(DB_ENV *, uint32_t, void *);
 
 ...
 
@@ -157,7 +157,7 @@ That done, we still need to implement the callback itself. This implementation c
  * when the local environment changes state.
  */
 void *
-event_callback(DB_ENV *dbenv, u_int32_t which, void *info)
+event_callback(DB_ENV *dbenv, uint32_t which, void *info)
 {
     APP_DATA *app = dbenv->app_private;
 

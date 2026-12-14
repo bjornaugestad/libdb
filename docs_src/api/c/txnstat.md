@@ -9,7 +9,7 @@ source: docs/api_reference/C/txnstat.html
 #include <db.h>
 
 int
-DB_ENV->txn_stat(DB_ENV *env, DB_TXN_STAT **statp, u_int32_t flags);  
+DB_ENV->txn_stat(DB_ENV *env, DB_TXN_STAT **statp, uint32_t flags);  
 ```
 
 The `DB_ENV->txn_stat()` method returns the transaction subsystem statistics.
@@ -20,7 +20,7 @@ Statistical structures are stored in allocated memory. If application-specific a
 
 The following DB_TXN_STAT fields will be filled in:
 
-- **u_int32_t st_inittxns;**
+- **uint32_t st_inittxns;**
 
   The initial number of transactions configured.
 
@@ -28,19 +28,19 @@ The following DB_TXN_STAT fields will be filled in:
 
   The LSN of the last checkpoint.
 
-- **u_int32_t st_last_txnid;**
+- **uint32_t st_last_txnid;**
 
   The last transaction ID allocated.
 
-- **u_int32_t st_maxnactive;**
+- **uint32_t st_maxnactive;**
 
   The maximum number of active transactions at any one time.
 
-- **u_int32_t st_maxnsnapshot;**
+- **uint32_t st_maxnsnapshot;**
 
   The maximum number of transactions on the snapshot list at any one time.
 
-- **u_int32_t st_maxtxns;**
+- **uint32_t st_maxtxns;**
 
   The maximum number of active transactions configured.
 
@@ -48,7 +48,7 @@ The following DB_TXN_STAT fields will be filled in:
 
   The number of transactions that have aborted.
 
-- **u_int32_t st_nactive;**
+- **uint32_t st_nactive;**
 
   The number of transactions that are currently active.
 
@@ -60,11 +60,11 @@ The following DB_TXN_STAT fields will be filled in:
 
   The number of transactions that have committed.
 
-- **u_int32_t st_nrestores;**
+- **uint32_t st_nrestores;**
 
   The number of transactions that have been restored.
 
-- **u_int32_t st_nsnapshot;**
+- **uint32_t st_nsnapshot;**
 
   The number of transactions on the snapshot list. These are transactions which modified a database opened with <a href="dbopen.md#dbopen_DB_MULTIVERSION" class="link">DB_MULTIVERSION</a>, and which have committed or aborted, but the copies of pages they created are still in the cache.
 
@@ -88,11 +88,11 @@ The following DB_TXN_STAT fields will be filled in:
 
   A pointer to an array of **st_nactive** DB_TXN_ACTIVE structures, describing the currently active transactions. The following fields of the DB_TXN_ACTIVE structure will be filled in:
 
-  - **u_int32_t txnid;**
+  - **uint32_t txnid;**
 
     The transaction ID of the transaction.
 
-  - **u_int32_t parentid;**
+  - **uint32_t parentid;**
 
     The transaction ID of the parent transaction (or 0, if no parent).
 
@@ -112,15 +112,15 @@ The following DB_TXN_STAT fields will be filled in:
 
     The log sequence number of reads for snapshot transactions.
 
-  - **u_int32_t mvcc_ref;**
+  - **uint32_t mvcc_ref;**
 
     The number of buffer copies created by this transaction that remain in cache.
 
-  - **u_int32_t priority;**
+  - **uint32_t priority;**
 
     This transaction's deadlock resolution priority.
 
-  - **u_int32_t status;**
+  - **uint32_t status;**
 
     Provides one of the following constants, indicating the transaction status:
 
@@ -132,7 +132,7 @@ The following DB_TXN_STAT fields will be filled in:
     | TXN_PREPARED   |
     | TXN_RUNNING    |
 
-  - **u_int32_t xa_status;**
+  - **uint32_t xa_status;**
 
     Provides one of the following constants, which indicate the XA status:
 

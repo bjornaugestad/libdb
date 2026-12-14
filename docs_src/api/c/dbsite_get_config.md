@@ -9,8 +9,8 @@ source: docs/api_reference/C/dbsite_get_config.html
 #include <db.h>
 
 int
-DB_SITE->get_config(DB_SITE *site, u_int32_t which, 
-                    u_int32_t *valuep); 
+DB_SITE->get_config(DB_SITE *site, uint32_t which, 
+                    uint32_t *valuep); 
 ```
 
 The `DB_SITE->get_config()` method returns whether the specified **which** parameter is currently set. See the <a href="dbsite_set_config.md" class="xref" title="DB_SITE-&gt;set_config()">DB_SITE-&gt;set_config()</a> method for the configuration flags that can be set for a DB_SITE handle.

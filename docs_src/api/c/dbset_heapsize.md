@@ -10,7 +10,7 @@ source: docs/api_reference/C/dbset_heapsize.html
 
 int
 DB->set_heapsize(DB *db,
-    u_int32_t gbytes, u_int32_t bytes, u_int32_t flags);  
+    uint32_t gbytes, uint32_t bytes, uint32_t flags);  
 ```
 
 Sets the maximum on-disk database file size used by a database configured to use the Heap access method. If this method is never called, the database's file size can grow without bound. If this method is called, then the heap file can never grow larger than the limit defined by this method. In that case, attempts to update or create records in a Heap database that has reached its maximum size will result in a `DB_HEAP_FULL` error return.

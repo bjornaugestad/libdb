@@ -9,7 +9,7 @@ source: docs/api_reference/C/repset_request.html
 #include <db.h>
 
 int
-DB_ENV->rep_set_request(DB_ENV *env, u_int32_t min, u_int32_t max);  
+DB_ENV->rep_set_request(DB_ENV *env, uint32_t min, uint32_t max);  
 ```
 
 The `DB_ENV->rep_set_request()` method sets a threshold for the minimum and maximum time that a client waits before requesting retransmission of a missing message. Specifically, if the client detects a gap in the sequence of incoming log records or database pages, Berkeley DB will wait for at least **min** microseconds before requesting retransmission of the missing record. Berkeley DB will double that amount before requesting the same missing record again, and so on, up to a maximum threshold of **max** microseconds.

@@ -10,7 +10,7 @@ source: docs/api_reference/C/db_env_set_func_ioinfo.html
 
 int
 db_env_set_func_ioinfo(int (*func_ioinfo)(const char *path,
-    int fd, u_int32_t *mbytesp, u_int32_t *bytesp, u_int32_t *iosizep)); 
+    int fd, uint32_t *mbytesp, uint32_t *bytesp, uint32_t *iosizep)); 
 ```
 
 The Berkeley DB library requires the ability to determine the size and I/O characteristics of a file.

@@ -8,8 +8,8 @@ source: docs/api_reference/C/txnset_timeout.html
 ``` c
 #include <db.h>
 
-u_int32_t
-DB_TXN->set_timeout(DB_TXN *tid, db_timeout_t timeout, u_int32_t flags);  
+uint32_t
+DB_TXN->set_timeout(DB_TXN *tid, db_timeout_t timeout, uint32_t flags);  
 ```
 
 The `DB_TXN->set_timeout()` method sets timeout values for locks or transactions for the specified transaction.

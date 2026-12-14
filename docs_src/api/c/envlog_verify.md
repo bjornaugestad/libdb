@@ -31,7 +31,7 @@ The configuration parameter of type DB_LOG_VERIFY_CONFIG is for the verification
 ``` c
 struct __db_logvrfy_config {
 int continue_after_fail, verbose;
-u_int32_t cachesize;
+uint32_t cachesize;
 const char *temp_envhome;
 const char *dbfile, *dbname;
 DB_LSN start_lsn, end_lsn;

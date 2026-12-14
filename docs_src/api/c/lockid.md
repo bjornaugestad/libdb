@@ -9,7 +9,7 @@ source: docs/api_reference/C/lockid.html
 #include <db.h>
 
 int
-DB_ENV->lock_id(DB_ENV *env, u_int32_t *idp);  
+DB_ENV->lock_id(DB_ENV *env, uint32_t *idp);  
 ```
 
 The `DB_ENV->lock_id()` method copies a locker ID, which is guaranteed to be unique in the environment's lock table, into the memory location to which **idp** refers.

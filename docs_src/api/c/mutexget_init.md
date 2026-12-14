@@ -8,7 +8,7 @@ source: docs/api_reference/C/mutexget_init.html
 ``` c
 #include <db.h>
 int
-DB_ENV->mutex_get_init(DB_ENV *dbenv, u_int32_t *init);  
+DB_ENV->mutex_get_init(DB_ENV *dbenv, uint32_t *init);  
 ```
 
 The `DB_ENV->mutex_get_init()` method returns the inital number of mutexes allocated. This value can be set using the <a href="mutexset_init.md" class="xref" title="DB_ENV-&gt;mutex_set_init()">DB_ENV-&gt;mutex_set_init()</a> method.

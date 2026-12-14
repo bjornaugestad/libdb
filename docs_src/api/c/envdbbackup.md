@@ -10,7 +10,7 @@ source: docs/api_reference/C/envdbbackup.html
 
 int
 DB_ENV->dbbackup(DB_ENV *dbenv, const char *dbfile, const char *target, 
-                 u_int32_t flags); 
+                 uint32_t flags); 
 ```
 
 The `DB_ENV->dbbackup()` method performs a hot backup of a single database file contained within the environment.

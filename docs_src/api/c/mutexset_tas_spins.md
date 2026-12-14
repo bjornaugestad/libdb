@@ -9,7 +9,7 @@ source: docs/api_reference/C/mutexset_tas_spins.html
 #include <db.h>
 
 int
-DB_ENV->mutex_set_tas_spins(DB_ENV *dbenv, u_int32_t tas_spins);  
+DB_ENV->mutex_set_tas_spins(DB_ENV *dbenv, uint32_t tas_spins);  
 ```
 
 Specify that test-and-set mutexes should spin **tas_spins** times without blocking. The value defaults to 1 on uniprocessor systems and to 50 times the number of processors on multiprocessor systems.

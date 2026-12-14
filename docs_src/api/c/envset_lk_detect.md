@@ -9,7 +9,7 @@ source: docs/api_reference/C/envset_lk_detect.html
 #include <db.h>
 
 int
-DB_ENV->set_lk_detect(DB_ENV *dbenv, u_int32_t detect);  
+DB_ENV->set_lk_detect(DB_ENV *dbenv, uint32_t detect);  
 ```
 
 Set if the deadlock detector is to be run whenever a lock conflict occurs, and specify what lock request(s) should be rejected. As transactions acquire locks on behalf of a single locker ID, rejecting a lock request associated with a transaction normally requires the transaction be aborted.

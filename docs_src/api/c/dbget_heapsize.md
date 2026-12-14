@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbget_heapsize.html
 #include <db.h>
 
 int
-DB->get_heapsize(DB *db, u_int32_t *gbytesp, u_int32_t *bytesp);  
+DB->get_heapsize(DB *db, uint32_t *gbytesp, uint32_t *bytesp);  
 ```
 
 Used when the underlying database is configured to use the Heap access method. This method returns the maximum size of the database's heap file. This value may be set using the <a href="dbset_heapsize.md" class="xref" title="DB-&gt;set_heapsize()">DB-&gt;set_heapsize()</a> method.

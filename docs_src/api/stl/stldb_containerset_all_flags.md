@@ -8,8 +8,8 @@ source: docs/api_reference/STL/stldb_containerset_all_flags.html
 ### Function Details
 
 ``` c
-void set_all_flags(u_int32_t txn_begin_flags, u_int32_t commit_flags,
-    u_int32_t cursor_open_flags)
+void set_all_flags(uint32_t txn_begin_flags, uint32_t commit_flags,
+    uint32_t cursor_open_flags)
  
 ```
 

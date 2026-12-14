@@ -9,7 +9,7 @@ source: docs/api_reference/C/envbackup.html
 #include <db.h>
 
 int
-DB_ENV->backup(DB_ENV *dbenv, const char *target, u_int32_t flags); 
+DB_ENV->backup(DB_ENV *dbenv, const char *target, uint32_t flags); 
 ```
 
 The `DB_ENV->backup()` method performs a hot backup of the open environment. All files used by the environment are backed up, so long as the normal rules for file placement are followed. For information on how files are normally placed relative to the environment directory, see <a href="../../guides/programmer_reference/env_naming.md" class="olink">Berkeley DB File Naming</a> in the *Berkeley DB Programmer's Reference Guide*.

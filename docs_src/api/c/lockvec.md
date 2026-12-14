@@ -9,7 +9,7 @@ source: docs/api_reference/C/lockvec.html
 #include <db.h>
 
 int
-DB_ENV->lock_vec(DB_ENV *env, u_int32_t locker, u_int32_t flags,
+DB_ENV->lock_vec(DB_ENV *env, uint32_t locker, uint32_t flags,
     DB_LOCKREQ list[], int nlist, DB_LOCKREQ **elistp);  
 ```
 
@@ -103,7 +103,7 @@ A DB_LOCKREQ structure has at least the following fields:
 
   An untyped byte string that specifies the object to be locked or released. Applications using the locking subsystem directly while also doing locking via the Berkeley DB access methods must take care not to inadvertently lock objects that happen to be equal to the unique file IDs used to lock files. See <a href="../../guides/programmer_reference/lock_am_conv.md" class="olink">Access method locking conventions</a> in the *Berkeley DB Programmer's Reference Guide* for more information.
 
-- **u_int32_t timeout;**
+- **uint32_t timeout;**
 
   The lock timeout value.
 

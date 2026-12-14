@@ -9,7 +9,7 @@ source: docs/api_reference/C/mutexalloc.html
 #include <db.h>
 
 int
-DB_ENV->mutex_alloc(DB_ENV *dbenv, u_int32_t flags, db_mutex_t *mutexp);  
+DB_ENV->mutex_alloc(DB_ENV *dbenv, uint32_t flags, db_mutex_t *mutexp);  
 ```
 
 The `DB_ENV->mutex_alloc()` method allocates a mutex and returns a reference to it into the memory specified by **mutexp**.

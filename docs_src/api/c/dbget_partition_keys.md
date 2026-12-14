@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbget_partition_keys.html
 #include <db.h>
 
 int
-DB->get_partition_keys(DB *db, u_int32_t *partsp, DBT *keysp);  
+DB->get_partition_keys(DB *db, uint32_t *partsp, DBT *keysp);  
 ```
 
 The `DB->get_partition_keys()` method returns the partitioning information as set by the <a href="dbset_partition.md" class="xref" title="DB-&gt;set_partition()">DB-&gt;set_partition()</a> method.

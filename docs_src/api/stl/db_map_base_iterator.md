@@ -59,7 +59,7 @@ Base copy constructor.
 Initialize from a base class iterator.
 
 ``` c
-db_map_base_iterator(db_container *powner, u_int32_t b_bulk_retrieval=0,
+db_map_base_iterator(db_container *powner, uint32_t b_bulk_retrieval=0,
     bool rmw=false, bool directdbget=true,
     bool readonly=false)
  

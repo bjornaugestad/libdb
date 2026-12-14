@@ -9,7 +9,7 @@ source: docs/api_reference/C/mutexget_max.html
 #include <db.h>
 
 int
-DB_ENV->mutex_get_max(DB_ENV *dbenv, u_int32_t *maxp);  
+DB_ENV->mutex_get_max(DB_ENV *dbenv, uint32_t *maxp);  
 ```
 
 The `DB_ENV->mutex_get_max()` method returns the total number of mutexes allocated. This method is deprecated.

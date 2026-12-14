@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbget_re_len.html
 #include <db.h>
 
 int
-DB->get_re_len(DB *db, u_int32_t *re_lenp);  
+DB->get_re_len(DB *db, uint32_t *re_lenp);  
 ```
 
 The `DB->get_re_len()` method returns the length of the records held in a Queue access method database. This value can be set using the <a href="dbset_re_len.md" class="xref" title="DB-&gt;set_re_len()">DB-&gt;set_re_len()</a> method.

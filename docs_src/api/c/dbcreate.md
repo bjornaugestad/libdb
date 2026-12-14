@@ -8,7 +8,7 @@ source: docs/api_reference/C/dbcreate.html
 ``` c
 #include <db.h>
 
-int db_create(DB **dbp, DB_ENV *dbenv, u_int32_t flags);  
+int db_create(DB **dbp, DB_ENV *dbenv, uint32_t flags);  
 ```
 
 The `db_create()` function creates a <a href="db.md" class="link" title="Chapter 2.  The DB Handle">DB</a> structure that is the handle for a Berkeley DB database. This function allocates memory for the structure, returning a pointer to the structure in the memory to which **dbp** refers. To release the allocated memory and discard the handle, call the <a href="dbclose.md" class="xref" title="DB-&gt;close()">DB-&gt;close()</a>, <a href="dbremove.md" class="xref" title="DB-&gt;remove()">DB-&gt;remove()</a>, <a href="dbrename.md" class="xref" title="DB-&gt;rename()">DB-&gt;rename()</a>, or <a href="dbverify.md" class="xref" title="DB-&gt;verify()">DB-&gt;verify()</a> methods.

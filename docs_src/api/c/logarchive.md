@@ -9,7 +9,7 @@ source: docs/api_reference/C/logarchive.html
 #include <db.h>
 
 int
-DB_ENV->log_archive(DB_ENV *env, char *(*listp)[], u_int32_t flags);  
+DB_ENV->log_archive(DB_ENV *env, char *(*listp)[], uint32_t flags);  
 ```
 
 The `DB_ENV->log_archive()` method returns an array of log or database filenames.

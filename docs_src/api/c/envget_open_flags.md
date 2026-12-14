@@ -9,7 +9,7 @@ source: docs/api_reference/C/envget_open_flags.html
 #include <db.h>
 
 int
-DB_ENV->get_open_flags(DB_ENV *dbenv, u_int32_t *flagsp);  
+DB_ENV->get_open_flags(DB_ENV *dbenv, uint32_t *flagsp);  
 ```
 
 The `DB_ENV->get_open_flags()` method returns the open method flags originally used to create the database environment.

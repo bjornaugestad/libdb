@@ -115,7 +115,7 @@ void AccessExample::run(bool removeExistingDatabase, const char *fileName)
 	char buf[1024], rbuf[1024];
 	char *p, *t;
 	int ret;
-	u_int32_t len;
+	uint32_t len;
 
 	for (;;) {
 		cout << "input> ";
@@ -125,7 +125,7 @@ void AccessExample::run(bool removeExistingDatabase, const char *fileName)
 		if (cin.eof())
 			break;
 
-		if ((len = (u_int32_t)strlen(buf)) <= 0)
+		if ((len = (uint32_t)strlen(buf)) <= 0)
 			continue;
 		for (t = rbuf, p = buf + (len - 1); p >= buf;)
 			*t++ = *p--;

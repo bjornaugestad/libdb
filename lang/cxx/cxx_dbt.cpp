@@ -26,7 +26,7 @@ Dbt::Dbt()
 	memset(dbt, 0, sizeof(DBT));
 }
 
-Dbt::Dbt(void *data_arg, u_int32_t size_arg)
+Dbt::Dbt(void *data_arg, uint32_t size_arg)
 {
 	DBT *dbt = this;
 	memset(dbt, 0, sizeof(DBT));

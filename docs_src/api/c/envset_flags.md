@@ -9,7 +9,7 @@ source: docs/api_reference/C/envset_flags.html
 #include <db.h>
 
 int
-DB_ENV->set_flags(DB_ENV *dbenv, u_int32_t flags, int onoff);  
+DB_ENV->set_flags(DB_ENV *dbenv, uint32_t flags, int onoff);  
 ```
 
 Configure a database environment.

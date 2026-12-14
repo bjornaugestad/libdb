@@ -9,7 +9,7 @@ source: docs/api_reference/C/mutexset_max.html
 #include <db.h>
 
 int
-DB_ENV->mutex_set_max(DB_ENV *dbenv, u_int32_t max);  
+DB_ENV->mutex_set_max(DB_ENV *dbenv, uint32_t max);  
 ```
 
 Configure the total number of mutexes to allocate. This method is deprecated. The maximum size of the mutex region is now inferred by the sizes of the other memory structures, and so this method is no longer needed. For example, the cache requires one mutex per page in the cache. When you specify the cache size, DB assumes a page size of 4K and allocates mutexes accordingly. If your page size is different than 4K, you indicate this using <a href="envset_mp_pagesize.md" class="xref" title="DB_ENV-&gt;set_mp_pagesize()">DB_ENV-&gt;set_mp_pagesize()</a>. DB will then allocate the proper number of mutexes based on this new page size.

@@ -167,7 +167,7 @@ open_database(DB **dbpp,       /* The DB handle that we are opening */
     int is_secondary)
 {
     DB *dbp;    /* For convenience */
-    u_int32_t open_flags;
+    uint32_t open_flags;
     int ret;
 
     /* Initialize the DB handle */

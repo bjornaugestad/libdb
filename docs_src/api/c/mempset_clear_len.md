@@ -9,7 +9,7 @@ source: docs/api_reference/C/mempset_clear_len.html
 #include <db.h>
 
 int
-DB_MPOOLFILE->set_clear_len(DB_MPOOLFILE *mpf, u_int32_t len);  
+DB_MPOOLFILE->set_clear_len(DB_MPOOLFILE *mpf, uint32_t len);  
 ```
 
 The `DB_MPOOLFILE->set_clear_len()` method sets the number of initial bytes in a page that should be set to nul when the page is created as a result of the <a href="mempfget.md#mpoolfget_DB_MPOOL_CREATE" class="link">DB_MPOOL_CREATE</a> or <a href="mempfget.md#mpoolfget_DB_MPOOL_NEW" class="link">DB_MPOOL_NEW</a> flags specified to <a href="mempfget.md" class="xref" title="DB_MPOOLFILE-&gt;get()">DB_MPOOLFILE-&gt;get()</a>. If no clear length is specified, the entire page is cleared when it is created.

@@ -9,7 +9,7 @@ source: docs/api_reference/C/envget_lk_max_locks.html
 #include <db.h>
 
 int
-DB_ENV->get_lk_max_locks(DB_ENV *dbenv, u_int32_t *lk_maxp);  
+DB_ENV->get_lk_max_locks(DB_ENV *dbenv, uint32_t *lk_maxp);  
 ```
 
 The `DB_ENV->get_lk_max_locks()` method returns the maximum number of potential locks. You can configure this using the <a href="envset_lk_max_locks.md" class="xref" title="DB_ENV-&gt;set_lk_max_locks()">DB_ENV-&gt;set_lk_max_locks()</a> method.

@@ -9,7 +9,7 @@ source: docs/api_reference/C/reppriority.html
 #include <db.h>
 
 int
-DB_ENV->rep_set_priority(DB_ENV *env, u_int32_t priority);  
+DB_ENV->rep_set_priority(DB_ENV *env, uint32_t priority);  
 ```
 
 The `DB_ENV->rep_set_priority()` method specifies the database environment's priority in replication group elections. A special value of 0 indicates that this environment cannot be a replication group master.

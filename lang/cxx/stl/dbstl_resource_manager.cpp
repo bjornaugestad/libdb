@@ -78,9 +78,9 @@ int ResourceManager::global_unlock(db_mutex_t dbcontainer_mtx)
 	return 0;
 }
 
-u_int32_t dbstl_strlen(const char *str)
+uint32_t dbstl_strlen(const char *str)
 {
-	return (u_int32_t)strlen(str);
+	return (uint32_t)strlen(str);
 }
 
 void dbstl_strcpy(char *dest, const char *src, size_t num)
@@ -108,9 +108,9 @@ int dbstl_wcscmp(const wchar_t *s1, const wchar_t *s2)
 	return wcscmp(s1, s2);
 }
 
-u_int32_t dbstl_wcslen(const wchar_t *str)
+uint32_t dbstl_wcslen(const wchar_t *str)
 {
-	return (u_int32_t)wcslen(str);
+	return (uint32_t)wcslen(str);
 }
 
 void dbstl_wcscpy(wchar_t *dest, const wchar_t *src, size_t num)
@@ -184,7 +184,7 @@ void ResourceManager::close_db(Db *pdb)
 
 void ResourceManager::close_all_db_envs()
 {
-	u_int32_t oflags;
+	uint32_t oflags;
 	int ret;
 	size_t txnstk_sz;
 
@@ -215,7 +215,7 @@ void ResourceManager::close_all_db_envs()
 
 void ResourceManager::close_db_env(DbEnv *penv)
 {
-	u_int32_t oflags;
+	uint32_t oflags;
 	int ret;
 	size_t txnstk_sz;
 	bool berase = false;
@@ -277,7 +277,7 @@ void ResourceManager::close_all_dbs()
 
 ResourceManager::~ResourceManager(void)
 {
-	u_int32_t oflags;
+	uint32_t oflags;
 	int ret;
 	set<Db *> dbs2del;
 	set<DbEnv *> envs2del;
@@ -358,11 +358,11 @@ ResourceManager::~ResourceManager(void)
 
 Db* ResourceManager::open_db (
     DbEnv*penv, const char* filename, DBTYPE dbtype,
-    u_int32_t oflags, u_int32_t set_flags1, int mode, DbTxn* txn,
-    u_int32_t cflags, const char* dbname)
+    uint32_t oflags, uint32_t set_flags1, int mode, DbTxn* txn,
+    uint32_t cflags, const char* dbname)
 {
 	int ret, ci = 0;
-	u_int32_t envf = 0, envoflags = 0;
+	uint32_t envf = 0, envoflags = 0;
 	DbTxn *ptxn = NULL;
 	Db *pdb = new Db(penv, cflags | DB_CXX_NO_EXCEPTIONS);
 
@@ -404,8 +404,8 @@ Db* ResourceManager::open_db (
 }
 
 // Only called if the user does not supply an environment handle.
-DbEnv* ResourceManager::open_env(const char* env_home, u_int32_t set_flags1,
-    u_int32_t oflags, u_int32_t cachesize, int mode, u_int32_t cflags)
+DbEnv* ResourceManager::open_env(const char* env_home, uint32_t set_flags1,
+    uint32_t oflags, uint32_t cachesize, int mode, uint32_t cflags)
 {
 	int ret;
 
@@ -498,7 +498,7 @@ ResourceManager* ResourceManager::instance()
 int ResourceManager::open_cursor(DbCursorBase *dcbcsr,
     Db *pdb, int flags)
 {
-	u_int32_t oflags = 0;
+	uint32_t oflags = 0;
 	int ret;
 
 	if (!pdb || !dcbcsr)
@@ -783,7 +783,7 @@ void ResourceManager::remove_txn_cursor(DbTxn* txn)
 // Otherwise, we are starting an internal transaction for autocommit,
 // no new transaction will be started, but current transaction's reference
 // count will be incremented.
-DbTxn* ResourceManager::begin_txn(u_int32_t flags, DbEnv*env1, int outtxn)
+DbTxn* ResourceManager::begin_txn(uint32_t flags, DbEnv*env1, int outtxn)
 {
 	DbEnv *env = env1;
 	DbTxn *ptxn, *txn = NULL;
@@ -831,7 +831,7 @@ DbTxn* ResourceManager::begin_txn(u_int32_t flags, DbEnv*env1, int outtxn)
 	return txn;
 }
 
-void ResourceManager::commit_txn(DbEnv *env, u_int32_t flags)
+void ResourceManager::commit_txn(DbEnv *env, uint32_t flags)
 {
 	int ret;
 	DbTxn *ptxn;
@@ -857,7 +857,7 @@ void ResourceManager::commit_txn(DbEnv *env, u_int32_t flags)
 
 }
 
-void ResourceManager::commit_txn(DbEnv *env, DbTxn *txn, u_int32_t flags)
+void ResourceManager::commit_txn(DbEnv *env, DbTxn *txn, uint32_t flags)
 {
 	DbTxn *ptxn = NULL;
 	int ret;
@@ -895,7 +895,7 @@ void ResourceManager::abort_txn(DbEnv *env, DbTxn *txn)
 {
 	int ret;
 	DbTxn *ptxn = NULL;
-	u_int32_t oflags;
+	uint32_t oflags;
 
 	if (env == NULL || txn == NULL)
 		return;
@@ -933,7 +933,7 @@ void ResourceManager::abort_txn(DbEnv*env)
 {
 	int ret;
 	DbTxn *ptxn;
-	u_int32_t oflags;
+	uint32_t oflags;
 
 	if (!env)
 		return;
@@ -978,7 +978,7 @@ void ResourceManager::add_txn_cursor(DbCursorBase *dcbcsr, DbEnv *env)
 	if (ptxn == NULL)
 		return;
 
-	u_int32_t oflags;
+	uint32_t oflags;
 	int ret;
 
 	BDBOP(env->get_open_flags(&oflags), ret);
@@ -1020,7 +1020,7 @@ void ResourceManager::register_db(Db*pdb1)
 
 void ResourceManager::register_db_env(DbEnv*env1)
 {
-	u_int32_t oflags = 0;
+	uint32_t oflags = 0;
 	DbTxn *ptxn = NULL;
 	int ret;
 

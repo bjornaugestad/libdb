@@ -10,7 +10,7 @@ source: docs/api_reference/C/seqopen.html
 
 int
 DB_SEQUENCE->open(DB_SEQUENCE *seq, DB_TXN *txnid, DBT *key, 
-                  u_int32_t flags); 
+                  uint32_t flags); 
 ```
 
 The `DB_SEQUENCE->open()` method opens the sequence represented by the **key**. The key must be compatible with the underlying database specified in the corresponding call to <a href="seqcreate.md" class="xref" title="db_sequence_create">db_sequence_create</a>.

@@ -10,7 +10,7 @@ source: docs/api_reference/C/repmgrstat.html
 
 int
 DB_ENV->repmgr_stat(DB_ENV *env, DB_REPMGR_STAT **statp, 
-    u_int32_t flags);  
+    uint32_t flags);  
 ```
 
 The `DB_ENV->repmgr_stat()` method returns the Replication Manager statistics.

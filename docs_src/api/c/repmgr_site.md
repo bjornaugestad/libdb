@@ -10,7 +10,7 @@ source: docs/api_reference/C/repmgr_site.html
 
 int
 DB_ENV->repmgr_site(DB_ENV *env, const char *host,
-    u_int port, DB_SITE **sitep, u_int32_t flags);  
+    u_int port, DB_SITE **sitep, uint32_t flags);  
 ```
 
 The `DB_ENV->repmgr_site()` method returns a DB_SITE handle that defines a site's host/port network address. You use the DB_SITE handle to configure and manage replication sites.

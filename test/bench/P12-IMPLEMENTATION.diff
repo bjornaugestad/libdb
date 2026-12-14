@@ -50,8 +50,8 @@ index 6426e6457..b565c8049 100644
 +typedef struct __db_lockerstripe { /* SHARED */
 +	SH_TAILQ_HEAD(__flocker) free_lockers;	/* Free locker list. */
 +	SH_TAILQ_HEAD(__lkrs) lockers;	/* In-use list (ulinks). */
-+	u_int32_t	nlockers;	/* Lockers in use on this stripe. */
-+	u_int32_t	maxnlockers;	/* Watermark of the above. */
++	uint32_t	nlockers;	/* Lockers in use on this stripe. */
++	uint32_t	maxnlockers;	/* Watermark of the above. */
 +	/*
 +	 * Explicit tail padding rather than __attribute__((aligned)): this
 +	 * struct lives in a shared region whose layout must be identical for
@@ -119,9 +119,9 @@ index 6426e6457..b565c8049 100644
  	db_timeout_t	tx_timeout;	/* timeout for txns. */
 @@ -133,7 +215,24 @@ typedef struct __db_lockregion { /* SHARED */
  
- 	u_int32_t	lock_id;	/* Current lock(er) id to allocate. */
- 	u_int32_t	cur_maxid;	/* Current max lock(er) id. */
--	u_int32_t	nlockers;	/* Current number of lockers. */
+ 	uint32_t	lock_id;	/* Current lock(er) id to allocate. */
+ 	uint32_t	cur_maxid;	/* Current max lock(er) id. */
+-	uint32_t	nlockers;	/* Current number of lockers. */
 +	/*
 +	 * P12 A/B SWITCH.  1 = per-stripe locker allocation (the fix); 0 = all
 +	 * locker allocation state on locker_stripe[0], guarded by stripe 0,
@@ -139,7 +139,7 @@ index 6426e6457..b565c8049 100644
 +	 *    a 1.65x "win" that was memory layout, not code.  Both arms here run
 +	 *    the same binary over the same region layout.
 +	 */
-+	u_int32_t	locker_shard;
++	uint32_t	locker_shard;
  	db_atomic_t	nsireaders;	/* SSI: approximate count of live SIREAD
  					   markers held by committed readers,
  					   used only to trigger best-effort GC
@@ -275,7 +275,7 @@ index 6426e6457..b565c8049 100644
 + * follows it, and by the switched-off arm of LOCK_LOCKER_WRITE.
   */
  #define	LOCK_LOCKER_BUCKET(env, region, id) do {			\
- 	u_int32_t __bs = LOCK_LOCKER_ID_STRIPE(region, id);		\
+ 	uint32_t __bs = LOCK_LOCKER_ID_STRIPE(region, id);		\
 @@ -458,6 +590,35 @@ struct __db_lock { /* SHARED */
  		MUTEX_UNLOCK(env, (region)->mtx_locker_stripe[__bs]);	\
  } while (0)
@@ -310,7 +310,7 @@ index 6426e6457..b565c8049 100644
 +} while (0)
 +
  #define	LOCK_LOCKERS(env, region) do {					\
- 	u_int32_t __s;							\
+ 	uint32_t __s;							\
  	for (__s = 0; __s < LOCK_LOCKER_STRIPES; __s++)			\
 @@ -470,11 +631,11 @@ struct __db_lock { /* SHARED */
  } while (0)
@@ -328,7 +328,7 @@ index 6426e6457..b565c8049 100644
 + * while holding the id counters.
   */
  #define	LOCK_LOCKERS_REST(env, region) do {				\
- 	u_int32_t __s;							\
+ 	uint32_t __s;							\
 diff --git a/src/dbinc_auto/int_def.in b/src/dbinc_auto/int_def.in
 index c9d97680a..86fb6ebac 100644
 --- a/src/dbinc_auto/int_def.in
@@ -347,12 +347,12 @@ index 5d9c85200..a511d2adf 100644
 --- a/src/dbinc_auto/lock_ext.h
 +++ b/src/dbinc_auto/lock_ext.h
 @@ -31,6 +31,8 @@ int  __lock_id_free __P((ENV *, DB_LOCKER *));
- int __lock_id_set __P((ENV *, u_int32_t, u_int32_t));
- int __lock_getlocker __P((DB_LOCKTAB *, u_int32_t, int, DB_LOCKER **));
- int __lock_getlocker_int __P((DB_LOCKTAB *, u_int32_t, int, DB_LOCKER **));
-+u_int32_t __lock_nlockers __P((DB_LOCKREGION *));
-+u_int32_t __lock_maxnlockers __P((DB_LOCKREGION *));
- int __lock_addfamilylocker __P((ENV *, u_int32_t, u_int32_t, u_int32_t));
+ int __lock_id_set __P((ENV *, uint32_t, uint32_t));
+ int __lock_getlocker __P((DB_LOCKTAB *, uint32_t, int, DB_LOCKER **));
+ int __lock_getlocker_int __P((DB_LOCKTAB *, uint32_t, int, DB_LOCKER **));
++uint32_t __lock_nlockers __P((DB_LOCKREGION *));
++uint32_t __lock_maxnlockers __P((DB_LOCKREGION *));
+ int __lock_addfamilylocker __P((ENV *, uint32_t, uint32_t, uint32_t));
  int __lock_sireap_lockers __P((ENV *));
  int __lock_freelocker  __P((DB_LOCKTAB *, DB_LOCKER *));
 diff --git a/src/env/env_sig.c b/src/env/env_sig.c
@@ -386,9 +386,9 @@ index c58b53d35..774db19fc 100644
 @@ -395,7 +395,7 @@ __dd_build(env, atype, bmp, nlockers, allocp, idmap, rejectp, pri_set)
  	locker_info *id_array;
  	db_timespec now, min_timeout;
- 	u_int32_t *bitmap, count, dd;
--	u_int32_t *entryp, gen, id, indx, ndx, nentries, *tmpmap;
-+	u_int32_t *entryp, gen, id, indx, ndx, nentries, stripe, *tmpmap;
+ 	uint32_t *bitmap, count, dd;
+-	uint32_t *entryp, gen, id, indx, ndx, nentries, *tmpmap;
++	uint32_t *entryp, gen, id, indx, ndx, nentries, stripe, *tmpmap;
  	u_int8_t *pptr;
  	int is_first, ret;
  
@@ -445,8 +445,8 @@ index 98e2cbb14..80dbb39b0 100644
  	DB_LOCKER *lk;
  	DB_LOCKREGION *region;
  	DB_LOCKTAB *lt;
--	u_int32_t id, *ids;
-+	u_int32_t id, *ids, s;
+-	uint32_t id, *ids;
++	uint32_t id, *ids, s;
  	int nids, ret;
  
  	lk = NULL;
@@ -486,8 +486,8 @@ index 98e2cbb14..80dbb39b0 100644
  		 */
  		LOCK_LOCKERS_REST(env, region);
 -		if ((ret = __os_malloc(env,
--		    sizeof(u_int32_t) * region->nlockers, &ids)) != 0) {
-+		if ((ret = __os_malloc(env, sizeof(u_int32_t) *
+-		    sizeof(uint32_t) * region->nlockers, &ids)) != 0) {
++		if ((ret = __os_malloc(env, sizeof(uint32_t) *
 +		    __lock_nlockers(region), &ids)) != 0) {
  			UNLOCK_LOCKERS_REST(env, region);
  			goto err;
@@ -627,13 +627,13 @@ index 98e2cbb14..80dbb39b0 100644
 + * the same latitude the old single counter had (it was read without stripe 0)
 + * and is harmless for a reported statistic.
 + *
-+ * PUBLIC: u_int32_t __lock_nlockers __P((DB_LOCKREGION *));
++ * PUBLIC: uint32_t __lock_nlockers __P((DB_LOCKREGION *));
 + */
-+u_int32_t
++uint32_t
 +__lock_nlockers(region)
 +	DB_LOCKREGION *region;
 +{
-+	u_int32_t n, s;
++	uint32_t n, s;
 +
 +	for (n = 0, s = 0; s < LOCK_LOCKER_STRIPES; s++)
 +		n += region->locker_stripe[s].nlockers;
@@ -650,13 +650,13 @@ index 98e2cbb14..80dbb39b0 100644
 + * figure, so erring high is the safe direction; a single exact region-wide
 + * watermark is what P12 removed from the per-transaction path.
 + *
-+ * PUBLIC: u_int32_t __lock_maxnlockers __P((DB_LOCKREGION *));
++ * PUBLIC: uint32_t __lock_maxnlockers __P((DB_LOCKREGION *));
 + */
-+u_int32_t
++uint32_t
 +__lock_maxnlockers(region)
 +	DB_LOCKREGION *region;
 +{
-+	u_int32_t n, s;
++	uint32_t n, s;
 +
 +	for (n = 0, s = 0; s < LOCK_LOCKER_STRIPES; s++)
 +		n += region->locker_stripe[s].maxnlockers;
@@ -675,8 +675,8 @@ index 98e2cbb14..80dbb39b0 100644
  	DB_THREAD_INFO *ip;
  	ENV *env;
  	db_mutex_t mutex;
--	u_int32_t i, indx, nlockers;
-+	u_int32_t i, indx, nlockers, s;
+-	uint32_t i, indx, nlockers;
++	uint32_t i, indx, nlockers, s;
  	int ret;
  
  	env = lt->env;
@@ -788,7 +788,7 @@ index 98e2cbb14..80dbb39b0 100644
  {
 +	DB_LOCKERSTRIPE *ls;
  	ENV *env;
- 	u_int32_t indx;
+ 	uint32_t indx;
  	int ret;
 @@ -593,18 +709,28 @@ __lock_freelocker_int(lt, region, sh_locker, reallyfree)
  
@@ -827,7 +827,7 @@ index 98e2cbb14..80dbb39b0 100644
  	DB_LOCKER *sh_locker, *next_locker;
  	DB_LOCKREGION *region;
  	DB_LOCKTAB *lt;
-+	u_int32_t s;
++	uint32_t s;
  	int ret;
  
  	if (!LOCKING_ON(env))
@@ -907,7 +907,7 @@ index 290b6d9c2..d79a9e3fe 100644
 --- a/src/lock/lock_region.c
 +++ b/src/lock/lock_region.c
 @@ -164,8 +164,18 @@ __lock_region_init(env, lt)
- 	u_int32_t extra_locks, extra_objects, i, j, max;
+ 	uint32_t extra_locks, extra_objects, i, j, max;
  	u_int8_t *addr;
  	int lk_modes, ret;
 +	/*

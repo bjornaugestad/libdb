@@ -9,7 +9,7 @@ source: docs/api_reference/C/envset_lg_regionmax.html
 #include <db.h>
 
 int
-DB_ENV->set_lg_regionmax(DB_ENV *dbenv, u_int32_t lg_regionmax);  
+DB_ENV->set_lg_regionmax(DB_ENV *dbenv, uint32_t lg_regionmax);  
 ```
 
 Set the size of the underlying logging area of the Berkeley DB environment, in bytes. By default, or if the value is set to 0, the minimum region size is used, approximately 128KB. The log region is used to store filenames, and so may need to be increased in size if a large number of files will be opened and registered with the specified Berkeley DB environment's log manager.

@@ -67,7 +67,7 @@ BtRecExample::BtRecExample(FILE *fp)
 		(void)sprintf(buf, "%04d_", cnt);
 		if (fgets(buf + 4, sizeof(buf) - 4, fp) == NULL)
 			break;
-		u_int32_t len = (u_int32_t)strlen(buf);
+		uint32_t len = (uint32_t)strlen(buf);
 		buf[len - 1] = '\0';
 		for (t = rbuf, p = buf + (len - 2); p >= buf;)
 			*t++ = *p--;

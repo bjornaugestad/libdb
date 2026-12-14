@@ -45,7 +45,7 @@ int create_env(const char *, DB_ENV **);
 int env_init(DB_ENV *, const char *);
 int doloop (DB_ENV *);
 static int print_stocks(DBC *);
-void *event_callback(DB_ENV *, u_int32_t, void *); 
+void *event_callback(DB_ENV *, uint32_t, void *); 
 ```
 
 In our `main()` function, most of what we have to add to it is some new variable declarations and initializations:
@@ -60,7 +60,7 @@ main(int argc, char *argv[])
     const char *home;
     char ch, *host, *portstr;
     int ret, local_is_set, is_group_creator;
-    u_int32_t port;
+    uint32_t port;
     /* Used to track whether this is a replica or a master */
     APP_DATA my_app_data;
 
@@ -196,7 +196,7 @@ create_env(const char *progname, DB_ENV **dbenvp)
 int
 env_init(DB_ENV *dbenv, const char *home)
 {
-    u_int32_t flags;
+    uint32_t flags;
     int ret;
 
     (void)dbenv->set_cachesize(dbenv, 0, CACHESIZE, 0);
@@ -226,7 +226,7 @@ That done, we need to implement our `event_callback()` callback. Note that what 
  * when the local replication environment changes state.
  */
 void *
-event_callback(DB_ENV *dbenv, u_int32_t which, void *info)
+event_callback(DB_ENV *dbenv, uint32_t which, void *info)
 {
     APP_DATA *app = dbenv->app_private;
 
@@ -275,7 +275,7 @@ doloop(DB_ENV *dbenv)
     DBT key, data;
     char buf[BUFSIZE], *rbuf;
     int ret;
-    u_int32_t flags;
+    uint32_t flags;
 
     dbp = NULL;
     ret = 0;
@@ -369,10 +369,10 @@ That done, we need to add a little error checking to our command prompt to make 
             continue;
         }
         key.data = buf;
-        key.size = (u_int32_t)strlen(buf);
+        key.size = (uint32_t)strlen(buf);
 
         data.data = rbuf;
-        data.size = (u_int32_t)strlen(rbuf);
+        data.size = (uint32_t)strlen(rbuf);
 
         if ((ret = dbp->put(dbp,
             NULL, &key, &data, 0)) != 0) {

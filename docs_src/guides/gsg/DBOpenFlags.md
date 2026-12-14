@@ -12,7 +12,7 @@ The following are the flags that you may want to use at database open time. Note
 To specify more than one flag on the call to `DB->open()`, you must bitwise inclusively OR them together:
 
 ``` c
-u_int32_t open_flags = DB_CREATE | DB_EXCL;
+uint32_t open_flags = DB_CREATE | DB_EXCL;
 ```
 
 - `DB_CREATE`

@@ -14,7 +14,7 @@ To enable transactions for your environment, you must initialize the transaction
 
 int main(void)
 {
-    u_int32_t env_flags = DB_CREATE     |  // If the environment does not
+    uint32_t env_flags = DB_CREATE     |  // If the environment does not
                                            // exist, create it.
                           DB_INIT_LOCK  |  // Initialize locking
                           DB_INIT_LOG   |  // Initialize logging
@@ -57,14 +57,14 @@ You then create and open your database(s) as you would for a non-transactional s
 
 int main(void)
 {
-    u_int32_t env_flags = DB_CREATE     |  // If the environment does not
+    uint32_t env_flags = DB_CREATE     |  // If the environment does not
                                            // exist, create it.
                           DB_INIT_LOCK  |  // Initialize locking
                           DB_INIT_LOG   |  // Initialize logging
                           DB_INIT_MPOOL |  // Initialize the cache
                           DB_INIT_TXN;     // Initialize transactions
 
-    u_int32_t db_flags = DB_CREATE | DB_AUTO_COMMIT;
+    uint32_t db_flags = DB_CREATE | DB_AUTO_COMMIT;
     Db *dbp = NULL;
     const char *file_name = "mydb.db";
 

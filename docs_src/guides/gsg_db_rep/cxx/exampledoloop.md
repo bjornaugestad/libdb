@@ -54,7 +54,7 @@ public:
 
     // event notification callback
     static void 
-    event_callback(DbEnv * dbenv, u_int32_t which, void *info);
+    event_callback(DbEnv * dbenv, uint32_t which, void *info);
 
 private:
     // disable copy constructor.
@@ -107,7 +107,7 @@ That done, we need to implement our `event_callback()` callback. Note that what 
  * replica or a master. This is called by the Replication Manager
  * when the local replication environment changes state.
  */
-void RepMgrGSG::event_callback(DbEnv *dbenv, u_int32_t which, void *info)
+void RepMgrGSG::event_callback(DbEnv *dbenv, uint32_t which, void *info)
 {
     APP_DATA *app = dbenv->get_app_private();
 
@@ -245,10 +245,10 @@ That done, we need to add a little error checking to our command prompt to make 
         }
 
         key.set_data(buf);
-        key.set_size((u_int32_t)strlen(buf));
+        key.set_size((uint32_t)strlen(buf));
 
         data.set_data(rbuf);
-        data.set_size((u_int32_t)strlen(rbuf));
+        data.set_size((uint32_t)strlen(rbuf));
 
         if ((ret = dbp->put(NULL, &key, &data, 0)) != 0)
         {

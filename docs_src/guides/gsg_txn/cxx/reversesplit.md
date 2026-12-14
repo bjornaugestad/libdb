@@ -24,7 +24,7 @@ For example:
 
 int main(void)
 {
-    u_int32_t env_flags = DB_CREATE     |  // If the environment does not
+    uint32_t env_flags = DB_CREATE     |  // If the environment does not
                                            // exist, create it.
                           DB_INIT_LOCK  |  // Initialize locking
                           DB_INIT_LOG   |  // Initialize locking
@@ -32,7 +32,7 @@ int main(void)
                           DB_THREAD     |  // Free-thread the env handle
                           DB_INIT_TXN;     // Initialize transactions
 
-    u_int32_t db_flags = DB_CREATE | DB_AUTO_COMMIT;
+    uint32_t db_flags = DB_CREATE | DB_AUTO_COMMIT;
     Db *dbp = NULL;
     const char *file_name = "mydb.db";
 

@@ -9,7 +9,7 @@ source: docs/api_reference/C/mutexset_align.html
 #include <db.h>
 
 int
-DB_ENV->mutex_set_align(DB_ENV *dbenv, u_int32_t align);  
+DB_ENV->mutex_set_align(DB_ENV *dbenv, uint32_t align);  
 ```
 
 Set the mutex alignment, in bytes.

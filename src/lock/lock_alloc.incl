@@ -23,7 +23,7 @@
     DB_LOCKPART *end_p, *cur_p, *orig_p;
     DB_LOCKREGION *region;
     int begin, locked;
-    u_int32_t i, nobjs;
+    uint32_t i, nobjs;
 
     region = lt->reginfo.primary;
 

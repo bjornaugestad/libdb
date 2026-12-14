@@ -9,7 +9,7 @@ api-name: "db_get_multiple()"
 
 int
 db_get_multiple(DB *db, DB_TXN *txnid,
-    DBT *keys, DBT *datas, int *rets, u_int32_t nkeys, u_int32_t flags);
+    DBT *keys, DBT *datas, int *rets, uint32_t nkeys, uint32_t flags);
 ```
 
 The `db_get_multiple()` function retrieves **many scattered keys in a single API

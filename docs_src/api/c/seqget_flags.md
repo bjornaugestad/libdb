@@ -9,7 +9,7 @@ source: docs/api_reference/C/seqget_flags.html
 #include <db.h>
 
 int
-DB_SEQUENCE->get_flags(DB_SEQUENCE *seq, u_int32_t *flagsp);  
+DB_SEQUENCE->get_flags(DB_SEQUENCE *seq, uint32_t *flagsp);  
 ```
 
 The `DB_SEQUENCE->get_flags()` method returns the current flags.

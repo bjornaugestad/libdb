@@ -9,7 +9,7 @@ source: docs/api_reference/C/envset_lg_max.html
 #include <db.h>
 
 int
-DB_ENV->set_lg_max(DB_ENV *dbenv, u_int32_t lg_max);  
+DB_ENV->set_lg_max(DB_ENV *dbenv, uint32_t lg_max);  
 ```
 
 Sets the maximum size of a single file in the log, in bytes. Because <a href="lsn.md" class="link" title="Chapter 7.  The DB_LSN Handle">DB_LSN</a> file offsets are unsigned four-byte values, the set value may not be larger than the maximum unsigned four-byte value.

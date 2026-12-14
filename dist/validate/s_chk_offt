@@ -59,7 +59,7 @@ sed -e "/#undef off_t/d" \
     -e "/os_aio_uring.c:.*off = (off_t)aio->pgno/d" \
     -e "/mp_backup.c:.*off_t t_off;/d" \
     -e "/mp_backup.c:.*t_off = (off_t)first_pgno/d" \
-    -e "/mp_backup.c:.*off = (u_int32_t)(t_off - (off_t)gigs/d" \
+    -e "/mp_backup.c:.*off = (uint32_t)(t_off - (off_t)gigs/d" \
     -e "/rep.h/d" \
     -e "/zerofill.c:.*stat_offset/d" \
     -e "/zerofill.c:.*write_offset/d" \

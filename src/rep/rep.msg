@@ -20,7 +20,7 @@ INCLUDE
  * bulk - message for bulk log records or pages
  */
 BEGIN_MSG bulk		check_length
-ARG	len		u_int32_t
+ARG	len		uint32_t
 ARG	lsn		DB_LSN
 ARG	bulkdata	DBT
 END
@@ -29,21 +29,21 @@ END
  * control - replication control message
  */
 BEGIN_MSG control	check_length
-ARG	rep_version	u_int32_t
-ARG	log_version	u_int32_t
+ARG	rep_version	uint32_t
+ARG	log_version	uint32_t
 ARG	lsn		DB_LSN
-ARG	rectype		u_int32_t
-ARG	gen		u_int32_t
-ARG	msg_sec		u_int32_t
-ARG	msg_nsec	u_int32_t
-ARG	flags		u_int32_t
+ARG	rectype		uint32_t
+ARG	gen		uint32_t
+ARG	msg_sec		uint32_t
+ARG	msg_nsec	uint32_t
+ARG	flags		uint32_t
 END
 
 /*
  * egen data
  */
 BEGIN_MSG egen		check_length
-ARG	egen		u_int32_t
+ARG	egen		uint32_t
 END
 
 /*
@@ -53,26 +53,26 @@ END
  * GET_CURINFO macro.
  */
 BEGIN_MSG fileinfo	alloc check_length version
-ARG	pgsize		u_int32_t
+ARG	pgsize		uint32_t
 ARG	pgno		db_pgno_t
 ARG	max_pgno	db_pgno_t
-ARG	filenum		u_int32_t
-ARG	finfo_flags	u_int32_t		
-ARG	type		u_int32_t
-ARG	db_flags	u_int32_t
+ARG	filenum		uint32_t
+ARG	finfo_flags	uint32_t		
+ARG	type		uint32_t
+ARG	db_flags	uint32_t
 ARG	uid		DBT
 ARG	info		DBT
 ARG	dir		DBT
 END
 
 BEGIN_MSG fileinfo_v6	alloc check_length version
-ARG	pgsize		u_int32_t
+ARG	pgsize		uint32_t
 ARG	pgno		db_pgno_t
 ARG	max_pgno	db_pgno_t
-ARG	filenum		u_int32_t
-ARG	finfo_flags	u_int32_t		
-ARG	type		u_int32_t
-ARG	db_flags	u_int32_t
+ARG	filenum		uint32_t
+ARG	finfo_flags	uint32_t		
+ARG	type		uint32_t
+ARG	db_flags	uint32_t
 ARG	uid		DBT
 ARG	info		DBT
 END
@@ -81,8 +81,8 @@ END
  * grant info - clients send to masters granting a lease.
  */
 BEGIN_MSG grant_info	check_length
-ARG	msg_sec		u_int32_t
-ARG	msg_nsec	u_int32_t
+ARG	msg_sec		uint32_t
+ARG	msg_nsec	uint32_t
 END
 
 /*
@@ -106,7 +106,7 @@ END
  * newfile version
  */
 BEGIN_MSG newfile	check_length
-ARG	version		u_int32_t
+ARG	version		uint32_t
 END
 
 /*
@@ -114,47 +114,47 @@ END
  */
 BEGIN_MSG update	alloc check_length version
 ARG	first_lsn	DB_LSN
-ARG	first_vers	u_int32_t
-ARG	num_files	u_int32_t
+ARG	first_vers	uint32_t
+ARG	num_files	uint32_t
 END
 
 /*
  * vote info.  Current version.
  */
 BEGIN_MSG vote_info	check_length
-ARG	egen		u_int32_t
-ARG	nsites		u_int32_t
-ARG	nvotes		u_int32_t
-ARG	priority	u_int32_t
-ARG	spare_pri	u_int32_t
-ARG	tiebreaker	u_int32_t
-ARG	data_gen	u_int32_t
+ARG	egen		uint32_t
+ARG	nsites		uint32_t
+ARG	nvotes		uint32_t
+ARG	priority	uint32_t
+ARG	spare_pri	uint32_t
+ARG	tiebreaker	uint32_t
+ARG	data_gen	uint32_t
 END
 /*
  * vote info old version from REPVERSION 5 and earlier.
  */
 BEGIN_MSG vote_info_v5	check_length
-ARG	egen		u_int32_t
-ARG	nsites		u_int32_t
-ARG	nvotes		u_int32_t
-ARG	priority	u_int32_t
-ARG	tiebreaker	u_int32_t
+ARG	egen		uint32_t
+ARG	nsites		uint32_t
+ARG	nvotes		uint32_t
+ARG	priority	uint32_t
+ARG	tiebreaker	uint32_t
 END
 
 /*
  * LSN history database - key
  */ 
 BEGIN_MSG lsn_hist_key
-ARG	version		u_int32_t
-ARG	gen		u_int32_t
+ARG	version		uint32_t
+ARG	gen		uint32_t
 END
 
 /*
  * LSN history database - data
  */ 
 BEGIN_MSG lsn_hist_data
-ARG	envid		u_int32_t
+ARG	envid		uint32_t
 ARG	lsn		DB_LSN
-ARG	hist_sec	u_int32_t
-ARG	hist_nsec	u_int32_t
+ARG	hist_sec	uint32_t
+ARG	hist_nsec	uint32_t
 END

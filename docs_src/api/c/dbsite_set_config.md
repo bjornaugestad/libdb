@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbsite_set_config.html
 #include <db.h>
 
 int
-DB_SITE->set_config(DB_SITE *site, u_int32_t which, u_int32_t value); 
+DB_SITE->set_config(DB_SITE *site, uint32_t which, uint32_t value); 
 ```
 
 The `DB_SITE->set_config()` method configures a Replication Manager site.

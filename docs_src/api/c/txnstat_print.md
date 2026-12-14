@@ -9,7 +9,7 @@ source: docs/api_reference/C/txnstat_print.html
 #include <db.h>
 
 int
-DB_ENV->txn_stat_print(DB_ENV *env, u_int32_t flags);  
+DB_ENV->txn_stat_print(DB_ENV *env, uint32_t flags);  
 ```
 
 The `DB_ENV->txn_stat_print()` method displays the transaction subsystem statistical information, as described for the `DB_ENV->txn_stat()` method. The information is printed to a specified output channel (see the <a href="envset_msgfile.md" class="xref" title="DB_ENV-&gt;set_msgfile()">DB_ENV-&gt;set_msgfile()</a> method for more information), or passed to an application callback function (see the <a href="envset_msgcall.md" class="xref" title="DB_ENV-&gt;set_msgcall()">DB_ENV-&gt;set_msgcall()</a> method for more information).

@@ -9,8 +9,8 @@ source: docs/api_reference/C/dbchannel_send_msg.html
 #include <db.h>
 
 int
-DB_CHANNEL->send_msg(DB_CHANNEL *channel, DBT *msg, u_int32_t nmsg,
-                     u_int32_t flags);  
+DB_CHANNEL->send_msg(DB_CHANNEL *channel, DBT *msg, uint32_t nmsg,
+                     uint32_t flags);  
 ```
 
 The `DB_CHANNEL->send_msg()` method sends a message on the message channel. The message is sent asynchronously; the method does not wait for a response before returning. This method usually completes quickly because it only waits for the local TCP implementation to accept the bytes into its network data buffer. However, this message could block briefly for longer messages, and/or if the network data buffer is nearly full. This method could even block indefinitely if the remote site is slow to read.

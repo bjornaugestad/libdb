@@ -156,7 +156,7 @@
 	exception_type ex; throw ex; } while (0)
 
 #define INVALID_INDEX ((index_type)-1)
-#define INVALID_DLEN ((u_int32_t)-1)
+#define INVALID_DLEN ((uint32_t)-1)
 
 #define DBSTL_MAX_DATA_BUF_LEN 1024 * 4096
 #define DBSTL_MAX_KEY_BUF_LEN 1024 * 4096
@@ -239,15 +239,15 @@ _exported void close_all_db_envs();
 /// \param flags It is set to DbEnv::txn_begin() function.
 /// \return The newly created transaction.
 ///
-_exported DbTxn* begin_txn(u_int32_t flags, DbEnv *env);
+_exported DbTxn* begin_txn(uint32_t flags, DbEnv *env);
 
 /// Commit current transaction opened in the environment "env".
 /// This function is called by user to commit an external explicit transaction.
 /// \param env The environment whose current transaction is to be committed.
 /// \param flags It is set to DbTxn::commit() funcion.
-/// \sa commit_txn(DbEnv *, DbTxn *, u_int32_t);
+/// \sa commit_txn(DbEnv *, DbTxn *, uint32_t);
 ///
-_exported void commit_txn(DbEnv *env, u_int32_t flags = 0);
+_exported void commit_txn(DbEnv *env, uint32_t flags = 0);
 
 /// Commit a specified transaction and all its child transactions.
 /// \param env The environment where txn is started from.
@@ -255,8 +255,8 @@ _exported void commit_txn(DbEnv *env, u_int32_t flags = 0);
 /// nested transaction group, all un-aborted child transactions of 
 /// it will be committed. 
 /// \param flags It is passed to each DbTxn::commit() call.
-/// \sa commit_txn(DbEnv *, u_int32_t);
-_exported void commit_txn(DbEnv *env, DbTxn *txn, u_int32_t flags = 0);
+/// \sa commit_txn(DbEnv *, uint32_t);
+_exported void commit_txn(DbEnv *env, DbTxn *txn, uint32_t flags = 0);
 
 /// Abort current transaction of environment "env". This function is called by
 /// dbstl user to abort an outside explicit transaction.
@@ -336,8 +336,8 @@ _exported void register_db_env(DbEnv *env1);
 /// \sa open_db_env;
 ///
 _exported Db* open_db (DbEnv *penv, const char *filename, DBTYPE dbtype,
-    u_int32_t oflags, u_int32_t set_flags, int mode = 0644, DbTxn *txn = NULL,
-    u_int32_t cflags = 0, const char* dbname = NULL);
+    uint32_t oflags, uint32_t set_flags, int mode = 0644, DbTxn *txn = NULL,
+    uint32_t cflags = 0, const char* dbname = NULL);
 
 /// Helper function to open an environment and register it into dbstl for the
 /// calling thread. Users still need to register it in any other thread if it
@@ -359,11 +359,11 @@ _exported Db* open_db (DbEnv *penv, const char *filename, DBTYPE dbtype,
 /// \sa register_db_env(DbEnv *); 
 /// \sa open_db;
 ///
-_exported DbEnv* open_env(const char *env_home, u_int32_t set_flags,
-    u_int32_t oflags = DB_CREATE | DB_INIT_MPOOL,
-    u_int32_t cachesize = 4 * 1024 * 1024,
+_exported DbEnv* open_env(const char *env_home, uint32_t set_flags,
+    uint32_t oflags = DB_CREATE | DB_INIT_MPOOL,
+    uint32_t cachesize = 4 * 1024 * 1024,
     int mode = 0644,
-    u_int32_t cflags = 0/* Flags for DbEnv constructor. */);
+    uint32_t cflags = 0/* Flags for DbEnv constructor. */);
 //@}
 
 /// @name Mutex API based on Berkeley DB mutex.
@@ -427,7 +427,7 @@ _exported bool operator==(const DBT&d1, const DBT&d2);
 /// be append to each temporary database file name and incremented after each
 /// append, and by default it is 0.
 /// \param num Starting number to append to each temporary db file name.
-_exported void set_global_dbfile_suffix_number(u_int32_t num);
+_exported void set_global_dbfile_suffix_number(uint32_t num);
 //@}
 
 //@} // dbstl_global_functions
@@ -437,16 +437,16 @@ _exported void set_global_dbfile_suffix_number(u_int32_t num);
 _exported void * DbstlReAlloc(void *ptr, size_t size);
 _exported void * DbstlMalloc(size_t size);
 
-_exported u_int32_t hash_default(Db * /*dbp*/, const void *key, u_int32_t len);
+_exported uint32_t hash_default(Db * /*dbp*/, const void *key, uint32_t len);
 
 // Default string manipulation callbacks.
-_exported u_int32_t dbstl_strlen(const char *str);
+_exported uint32_t dbstl_strlen(const char *str);
 _exported void dbstl_strcpy(char *dest, const char *src, size_t num);
 _exported int dbstl_strncmp(const char *s1, const char *s2, size_t num);
 _exported int dbstl_strcmp(const char *s1, const char *s2);
 _exported int dbstl_wcscmp(const wchar_t *s1, const wchar_t *s2);
 _exported int dbstl_wcsncmp(const wchar_t *s1, const wchar_t *s2, size_t num);
-_exported u_int32_t dbstl_wcslen(const wchar_t *str);
+_exported uint32_t dbstl_wcslen(const wchar_t *str);
 _exported void dbstl_wcscpy(wchar_t *dest, const wchar_t *src, size_t num);
 
 END_NS

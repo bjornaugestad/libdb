@@ -24,11 +24,11 @@ Opcodes and the file handle:
 
 | Function | Lines | Signature | Notes |
 |---|---|---|---|
-| `__os_io` | 20-128 | `(ENV*, int op, DB_FH*, db_pgno_t pgno, u_int32_t pgsize, u_int32_t relative, u_int32_t io_len, u_int8_t *buf, size_t *niop)` | Entry point for page I/O. |
+| `__os_io` | 20-128 | `(ENV*, int op, DB_FH*, db_pgno_t pgno, uint32_t pgsize, uint32_t relative, uint32_t io_len, u_int8_t *buf, size_t *niop)` | Entry point for page I/O. |
 | `__os_read` | 134-196 | `(ENV*, DB_FH*, void *addr, size_t len, size_t *nrp)` | Loop over `read(2)`. |
 | `__os_write` | 204-229 | `(ENV*, DB_FH*, void *addr, size_t len, size_t *nwp)` | Zero-fill wrapper → `__os_physwrite`. |
 | `__os_physwrite` | 236-310 | `(ENV*, DB_FH*, void *addr, size_t len, size_t *nwp)` | Loop over `write(2)`. |
-| `__os_seek` | `src/os/os_seek.c:19-66` | `(ENV*, DB_FH*, db_pgno_t, u_int32_t pgsize, off_t relative)` | `lseek(2)`. |
+| `__os_seek` | `src/os/os_seek.c:19-66` | `(ENV*, DB_FH*, db_pgno_t, uint32_t pgsize, off_t relative)` | `lseek(2)`. |
 
 Behavior of `__os_io` (`os_rw.c:48-101`): if `pread`/`pwrite` are available
 and no `j_*` hook / no-zero-fill quirk applies, it computes
@@ -43,7 +43,7 @@ every syscall.
 ### Open — `src/os/os_open.c`
 
 `__os_open` (`:18-200`), signature
-`(ENV*, const char *name, u_int32_t page_size, u_int32_t flags, int mode, DB_FH **fhpp)`.
+`(ENV*, const char *name, uint32_t page_size, uint32_t flags, int mode, DB_FH **fhpp)`.
 Translates `DB_OSO_*` to `open(2)` `oflags`. Relevant flags for AIO:
 
 - `DB_OSO_DIRECT` → `O_DIRECT` (`:78-80`) and Solaris `directio()` (`:166-170`).
@@ -134,7 +134,7 @@ Three callers of `__memp_bhwrite`, each an async-writeback candidate:
 
 2. **Checkpoint / explicit sync & trickle** — `src/mp/mp_sync.c`,
    `__memp_sync_int` (proto `src/dbinc_auto/mp_ext.h:99`:
-   `(ENV*, DB_MPOOLFILE*, u_int32_t, u_int32_t flags, u_int32_t *wrote, int *interrupted)`).
+   `(ENV*, DB_MPOOLFILE*, uint32_t, uint32_t flags, uint32_t *wrote, int *interrupted)`).
    The write loop is `mp_sync.c:477-...`; the write call is `mp_sync.c:562-563`
    `t_ret = __memp_bhwrite(dbmp, hp, mfp, bhp, 1)`. Buffers are gathered into
    `bharray`, sorted by `__bhcmp` for file/page order (`:451-452`) — already a
@@ -351,7 +351,7 @@ by `os_aio_submit_write`. The dirty-state bookkeeping in the `err:`/
 struct __db_aio_op {              /* one submitted operation */
     DB_FH      *fhp;              /* target file handle              */
     db_pgno_t   pgno;            /* page number (offset = pgno*pgsize) */
-    u_int32_t   pgsize;          /* transfer length == page size     */
+    uint32_t   pgsize;          /* transfer length == page size     */
     u_int8_t   *buf;             /* page buffer (bhp->buf)           */
     void       *cookie;          /* opaque: {BH*, DB_MPOOL_HASH*, MPOOLFILE*} */
     int         op;              /* DB_AIO_READ | DB_AIO_WRITE       */
@@ -375,8 +375,8 @@ int  __os_aio_submit __P((ENV *, DB_AIO_CTX *, struct __db_aio_op *));
 
 /* Reap between min and max completions; honors DB_SYNC_INTERRUPT_OK-style
  * cancellation via a timeout. Returns count in *np. */
-int  __os_aio_reap   __P((ENV *, DB_AIO_CTX *, u_int32_t min, u_int32_t max,
-                          struct __db_aio_completion *, u_int32_t *np,
+int  __os_aio_reap   __P((ENV *, DB_AIO_CTX *, uint32_t min, uint32_t max,
+                          struct __db_aio_completion *, uint32_t *np,
                           db_timeout_t timeout));
 
 /* Best-effort cancel (used on env shutdown / interrupt). */

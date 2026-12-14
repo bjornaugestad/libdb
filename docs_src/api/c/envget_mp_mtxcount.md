@@ -9,7 +9,7 @@ source: docs/api_reference/C/envget_mp_mtxcount.html
 #include <db.h>
 
 int
-DB_ENV->get_mp_mtxcount(DB_ENV *dbenv, u_int32_t *mtxcount);  
+DB_ENV->get_mp_mtxcount(DB_ENV *dbenv, uint32_t *mtxcount);  
 ```
 
 The `DB_ENV->get_mp_mtxcount()` method returns the number of mutexes allocated for the hash table in the buffer pool.

@@ -37,7 +37,7 @@ and add your Apache include directory to your CPPFLAGS.
 In mod_foo, to create a mod_db4 managed <a href="../../api/c/env.md" class="olink">DB_ENV</a> handle, use the following:
 
 ``` c
-int mod_db4_db_env_create(DB_ENV **dbenvp, u_int32_t flags);
+int mod_db4_db_env_create(DB_ENV **dbenvp, uint32_t flags);
 ```
 
 which takes identical arguments to <a href="../../api/c/envcreate.md" class="olink">db_env_create()</a>.
@@ -45,7 +45,7 @@ which takes identical arguments to <a href="../../api/c/envcreate.md" class="oli
 To create a mod_db4 managed <a href="../../api/c/db.md" class="olink">DB</a> handle, use the following:
 
 ``` c
-int mod_db4_db_create(DB **dbp, DB_ENV *dbenv, u_int32_t flags);
+int mod_db4_db_create(DB **dbp, DB_ENV *dbenv, uint32_t flags);
 ```
 
 which takes identical arguments to <a href="../../api/c/dbcreate.md" class="olink">db_create()</a>.

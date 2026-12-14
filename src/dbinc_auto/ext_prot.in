@@ -8,8 +8,8 @@ extern "C" {
 #endif
 
 int db_copy __P((DB_ENV *, const char *, const char *, const char *));
-int db_get_multiple __P((DB *, DB_TXN *, DBT *, DBT *, int *, u_int32_t, u_int32_t));
-int db_create __P((DB **, DB_ENV *, u_int32_t));
+int db_get_multiple __P((DB *, DB_TXN *, DBT *, DBT *, int *, uint32_t, uint32_t));
+int db_create __P((DB **, DB_ENV *, uint32_t));
 char *db_strerror __P((int));
 int db_env_set_func_assert __P((void (*)(const char *, const char *, int)));
 int db_env_set_func_close __P((int (*)(int)));
@@ -19,7 +19,7 @@ int db_env_set_func_exists __P((int (*)(const char *, int *)));
 int db_env_set_func_free __P((void (*)(void *)));
 int db_env_set_func_fsync __P((int (*)(int)));
 int db_env_set_func_ftruncate __P((int (*)(int, off_t)));
-int db_env_set_func_ioinfo __P((int (*)(const char *, int, u_int32_t *, u_int32_t *, u_int32_t *)));
+int db_env_set_func_ioinfo __P((int (*)(const char *, int, uint32_t *, uint32_t *, uint32_t *)));
 int db_env_set_func_malloc __P((void *(*)(size_t)));
 int db_env_set_func_file_map __P((int (*)(DB_ENV *, char *, size_t, int, void **), int (*)(DB_ENV *, void *)));
 int db_env_set_func_region_map __P((int (*)(DB_ENV *, char *, size_t, int *, void **), int (*)(DB_ENV *, void *)));
@@ -33,14 +33,14 @@ int db_env_set_func_seek __P((int (*)(int, off_t, int)));
 int db_env_set_func_unlink __P((int (*)(const char *)));
 int db_env_set_func_write __P((ssize_t (*)(int, const void *, size_t)));
 int db_env_set_func_yield __P((int (*)(u_long, u_long)));
-int db_env_create __P((DB_ENV **, u_int32_t));
+int db_env_create __P((DB_ENV **, uint32_t));
 char *db_version __P((int *, int *, int *));
 char *db_full_version __P((int *, int *, int *, int *, int *));
 int log_compare __P((const DB_LSN *, const DB_LSN *));
 #if defined(DB_WIN32)
 int db_env_set_win_security __P((SECURITY_ATTRIBUTES *sa));
 #endif
-int db_sequence_create __P((DB_SEQUENCE **, DB *, u_int32_t));
+int db_sequence_create __P((DB_SEQUENCE **, DB *, uint32_t));
 #if DB_DBM_HSEARCH != 0
 int	 __db_ndbm_clearerr __P((DBM *));
 void	 __db_ndbm_close __P((DBM *));

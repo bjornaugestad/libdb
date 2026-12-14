@@ -9,7 +9,7 @@ source: docs/api_reference/C/repget_config.html
 #include <db.h>
 
 int
-DB_ENV->rep_get_config(DB_ENV *env, u_int32_t which, int *onoffp);  
+DB_ENV->rep_get_config(DB_ENV *env, uint32_t which, int *onoffp);  
 ```
 
 The `DB_ENV->rep_get_config()` method returns whether the specified **which** parameter is currently set or not. See the <a href="repconfig.md" class="xref" title="DB_ENV-&gt;rep_set_config()">DB_ENV-&gt;rep_set_config()</a> method for the configuration flags that can be set for replication.

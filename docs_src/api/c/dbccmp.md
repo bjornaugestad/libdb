@@ -10,7 +10,7 @@ source: docs/api_reference/C/dbccmp.html
 
 int
 DBcursor->cmp(DBC *DBcursor, 
-    DBC *other_cursor, int *result, u_int32_t flags);  
+    DBC *other_cursor, int *result, uint32_t flags);  
 ```
 
 The `DBcursor->cmp()` method compares two cursors for equality. Two cursors are equal if and only if they are positioned on the same item in the same database.

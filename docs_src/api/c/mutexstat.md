@@ -9,7 +9,7 @@ source: docs/api_reference/C/mutexstat.html
 #include <db.h>
 
 int
-DB_ENV->mutex_stat(DB_ENV *env, DB_MUTEX_STAT **statp, u_int32_t flags);  
+DB_ENV->mutex_stat(DB_ENV *env, DB_MUTEX_STAT **statp, uint32_t flags);  
 ```
 
 The `DB_ENV->mutex_stat()` method returns the mutex subsystem statistics.
@@ -20,7 +20,7 @@ Statistical structures are stored in allocated memory. If application-specific a
 
 The following `DB_MUTEX_STAT` fields will be filled in:
 
-- **u_int32_t st_mutex_align;**
+- **uint32_t st_mutex_align;**
 
   The mutex alignment, in bytes.
 
@@ -28,27 +28,27 @@ The following `DB_MUTEX_STAT` fields will be filled in:
 
   The total number of mutexes configured.
 
-- **u_int32_t st_mutex_free;**
+- **uint32_t st_mutex_free;**
 
   The number of mutexes currently available.
 
-- **u_int32_t st_mutex_init;**
+- **uint32_t st_mutex_init;**
 
   The initial number of mutexes configured.
 
-- **u_int32_t st_mutex_inuse;**
+- **uint32_t st_mutex_inuse;**
 
   The number of mutexes currently in use.
 
-- **u_int32_t st_mutex_inuse_max;**
+- **uint32_t st_mutex_inuse_max;**
 
   The maximum number of mutexes ever in use.
 
-- **u_int32_t st_mutex_max;**
+- **uint32_t st_mutex_max;**
 
   The maximum number of mutexes.
 
-- **u_int32_t st_mutex_tas_spins;**
+- **uint32_t st_mutex_tas_spins;**
 
   The number of times test-and-set mutexes will spin without blocking.
 

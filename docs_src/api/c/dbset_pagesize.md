@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbset_pagesize.html
 #include <db.h>
 
 int
-DB->set_pagesize(DB *db, u_int32_t pagesize);  
+DB->set_pagesize(DB *db, uint32_t pagesize);  
 ```
 
 Set the size of the pages used to hold items in the database, in bytes. The minimum page size is 512 bytes, the maximum page size is 64K bytes, and the page size must be a power-of-two. If the page size is not explicitly set, one is selected based on the underlying filesystem I/O block size. The automatically selected size has a lower limit of 512 bytes and an upper limit of 16K bytes.

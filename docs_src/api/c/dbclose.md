@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbclose.html
 #include <db.h>
 
 int
-DB->close(DB *db, u_int32_t flags);  
+DB->close(DB *db, uint32_t flags);  
 ```
 
 The `DB->close()` method flushes cached database information to disk, closes any open cursors, frees allocated resources, and closes underlying files. When the close operation for a cursor fails, the method returns a non-zero error value for the first instance of such an error, and continues to close the rest of the cursors and database handles.

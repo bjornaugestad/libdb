@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbchannel_close.html
 #include <db.h>
 
 int
-DB_CHANNEL->close(DB_CHANNEL *channel, u_int32_t flags);  
+DB_CHANNEL->close(DB_CHANNEL *channel, uint32_t flags);  
 ```
 
 The `DB_CHANNEL->close()` method closes the DB_CHANNEL handle, freeing any resources allocated to the handle. All DB_CHANNEL handles must be closed before the encompassing environment handle is closed. Also, all on-going messaging operations on the channel should be allowed to complete before attempting to close the channel handle.

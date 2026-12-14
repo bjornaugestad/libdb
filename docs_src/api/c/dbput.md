@@ -10,7 +10,7 @@ source: docs/api_reference/C/dbput.html
 
 int
 DB->put(DB *db,
-    DB_TXN *txnid, DBT *key, DBT *data, u_int32_t flags);  
+    DB_TXN *txnid, DBT *key, DBT *data, uint32_t flags);  
 ```
 
 The `DB->put()` method stores key/data pairs in the database. The default behavior of the `DB->put()` function is to enter the new key/data pair, replacing any previously existing key if duplicates are disallowed, or adding a duplicate data item if duplicates are allowed. If the database supports duplicates, the `DB->put()` method adds the new data value at the end of the duplicate set. If the database supports sorted duplicates, the new data value is inserted at the correct sorted location.

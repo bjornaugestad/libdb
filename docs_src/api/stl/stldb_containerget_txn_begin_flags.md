@@ -8,7 +8,7 @@ source: docs/api_reference/STL/stldb_containerget_txn_begin_flags.html
 ### Function Details
 
 ``` c
-u_int32_t get_txn_begin_flags() const
+uint32_t get_txn_begin_flags() const
  
 ```
 

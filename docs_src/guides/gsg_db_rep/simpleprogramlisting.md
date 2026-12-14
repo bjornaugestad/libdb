@@ -183,7 +183,7 @@ Having written the function that initializes an environment handle, we now imple
 int
 env_init(DB_ENV *dbenv, const char *home)
 {
-    u_int32_t flags;
+    uint32_t flags;
     int ret;
 
     (void)dbenv->set_cachesize(dbenv, 0, CACHESIZE, 0);
@@ -218,7 +218,7 @@ doloop(DB_ENV *dbenv)
     DBT key, data;
     char buf[BUFSIZE], *rbuf;
     int ret;
-    u_int32_t db_flags;
+    uint32_t db_flags;
 
     dbp = NULL;
     memset(&key, 0, sizeof(key));
@@ -280,10 +280,10 @@ Now we assign data to the `DBT`s that we will use to write the new information t
 
 ``` c
         key.data = buf;
-        key.size = (u_int32_t)strlen(buf);
+        key.size = (uint32_t)strlen(buf);
 
         data.data = rbuf;
-        data.size = (u_int32_t)strlen(rbuf);  
+        data.size = (uint32_t)strlen(rbuf);  
 ```
 
 Having done that, we can write the new information to the database. Remember that this application uses autocommit, so no explicit transaction management is required. Also, the database is not configured for duplicate records, so the data portion of a record is overwritten if the provided key already exists in the database. However, in this case DB returns `DB_KEYEXIST` — which we ignore.
@@ -325,7 +325,7 @@ print_stocks(DB *dbp)
 #define MAXDATASIZE 20
     char keybuf[MAXKEYSIZE + 1], databuf[MAXDATASIZE + 1];
     int ret, t_ret;
-    u_int32_t keysize, datasize;
+    uint32_t keysize, datasize;
 
     if ((ret = dbp->cursor(dbp, NULL, &dbc, 0)) != 0) {
         dbp->err(dbp, ret, "can't open cursor");

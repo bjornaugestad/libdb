@@ -28,7 +28,7 @@ DbLogc::~DbLogc()
 }
 
 // The name _flags prevents a name clash with __db_log_cursor::flags
-int DbLogc::close(u_int32_t _flags)
+int DbLogc::close(uint32_t _flags)
 {
 	DB_LOGC *logc = this;
 	int ret;
@@ -43,7 +43,7 @@ int DbLogc::close(u_int32_t _flags)
 }
 
 // The name _flags prevents a name clash with __db_log_cursor::flags
-int DbLogc::get(DbLsn *get_lsn, Dbt *data, u_int32_t _flags)
+int DbLogc::get(DbLsn *get_lsn, Dbt *data, uint32_t _flags)
 {
 	DB_LOGC *logc = this;
 	int ret;
@@ -63,7 +63,7 @@ int DbLogc::get(DbLsn *get_lsn, Dbt *data, u_int32_t _flags)
 }
 
 // The name _flags prevents a name clash with __db_log_cursor::flags
-int DbLogc::version(u_int32_t *versionp, u_int32_t _flags)
+int DbLogc::version(uint32_t *versionp, uint32_t _flags)
 {
 	DB_LOGC *logc = this;
 	int ret;

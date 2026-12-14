@@ -10,7 +10,7 @@ source: docs/api_reference/C/repget_clockskew.html
 
 int
 DB_ENV->rep_get_clockskew(DB_ENV *env,
-    u_int32_t *fast_clockp, u_int32_t *slow_clockp);  
+    uint32_t *fast_clockp, uint32_t *slow_clockp);  
 ```
 
 The `DB_ENV->rep_get_clockskew()` method returns the current clock skew ratio values, as set by the <a href="repclockskew.md" class="xref" title="DB_ENV-&gt;rep_set_clockskew()">DB_ENV-&gt;rep_set_clockskew()</a> method.

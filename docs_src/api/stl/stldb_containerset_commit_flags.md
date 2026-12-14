@@ -8,7 +8,7 @@ source: docs/api_reference/STL/stldb_containerset_commit_flags.html
 ### Function Details
 
 ``` c
-void set_commit_flags(u_int32_t flag)
+void set_commit_flags(uint32_t flag)
  
 ```
 

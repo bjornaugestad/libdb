@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbcput.html
 #include <db.h>
 
 int
-DBcursor->put(DBC *DBcursor, DBT *key, DBT *data, u_int32_t flags);  
+DBcursor->put(DBC *DBcursor, DBT *key, DBT *data, uint32_t flags);  
 ```
 
 The `DBcursor->put()` method stores key/data pairs into the database.

@@ -8,7 +8,7 @@ source: docs/api_reference/STL/stldb_containerget_cursor_open_flags.html
 ### Function Details
 
 ``` c
-u_int32_t get_cursor_open_flags() const
+uint32_t get_cursor_open_flags() const
  
 ```
 

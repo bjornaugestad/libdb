@@ -11,8 +11,8 @@ source: docs/api_reference/C/envget_backup_callbacks.html
 DB_ENV->get_backup_callbacks(DB_ENV, 
         int (**open_func)(DB_ENV *, const char *dbname, 
                           const char *target, void **handle),
-        int (**write_func)(DB_ENV *, u_int32_t offset_gbytes, 
-                           u_int32_t offset_bytes, u_int32_t size, 
+        int (**write_func)(DB_ENV *, uint32_t offset_gbytes, 
+                           uint32_t offset_bytes, uint32_t size, 
                            u_int8_t *buf, void *handle),
         int (**close_func)(DB_ENV *, const char *dbname, void *handle));  
 ```

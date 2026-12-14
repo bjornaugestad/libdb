@@ -30,7 +30,7 @@ Used by the begin() function of a container.
 
 ``` c
 BulkRetrievalOption(Option bulk_retrieve1,
-    u_int32_t bulk_buf_sz=DBSTL_BULK_BUF_SIZE)
+    uint32_t bulk_buf_sz=DBSTL_BULK_BUF_SIZE)
  
 ```
 

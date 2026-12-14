@@ -18,8 +18,8 @@ For example, to create an environment handle and open an environment:
 ...
 DB_ENV *myEnv;            /* Env structure handle */
 DB *dbp;                  /* DB structure handle */
-u_int32_t db_flags;       /* database open flags */
-u_int32_t env_flags;      /* env open flags */
+uint32_t db_flags;       /* database open flags */
+uint32_t env_flags;      /* env open flags */
 int ret;                  /* function return value */
 
 /* 

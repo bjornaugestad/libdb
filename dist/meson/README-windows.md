@@ -45,7 +45,7 @@ targets, and writes `db_config.h`, `db.h`, `db_int.h`, `db_int_def.h` and
 
 5. **~102 distinct syntax errors in the generated `db.h`** once the missing
    headers are stubbed out: `db_ssize_t`, `db_threadid_t`, `db_pgno_t`,
-   `db_indx_t`, `db_recno_t`, `db_timeout_t`, `u_int32_t` and every struct member
+   `db_indx_t`, `db_recno_t`, `db_timeout_t`, `uint32_t` and every struct member
    declared with them (`C2059`/`C2061`).
 
    Root cause, and the reason this is the expensive blocker:
@@ -55,7 +55,7 @@ targets, and writes `db_config.h`, `db.h`, `db_int.h`, `db_int_def.h` and
    `off_t_decl`, `uintptr_t_decl`, `uintmax_t_decl`, `pid_t_decl`, ...) are all
    **empty**, because glibc already declares those types. MSVC declares none of
    them. `dist/s_windows` fills exactly these slots with MSVC-specific text
-   (`typedef unsigned int u_int32_t;`, `typedef __int64 int64_t;`, the `_WIN64`
+   (`typedef unsigned int uint32_t;`, `typedef __int64 int64_t;`, the `_WIN64`
    `ssize_t`/`uintptr_t` branches, the `off_t` -> `__db_off_t` override, the
    `_MSC_VER` warning pragmas). A Windows Meson build needs a `db_subs`
    equivalent of that.

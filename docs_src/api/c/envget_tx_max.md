@@ -9,7 +9,7 @@ source: docs/api_reference/C/envget_tx_max.html
 #include <db.h>
 
 int
-DB_ENV->get_tx_max(DB_ENV *dbenv, u_int32_t *tx_maxp);  
+DB_ENV->get_tx_max(DB_ENV *dbenv, uint32_t *tx_maxp);  
 ```
 
 The `DB_ENV->get_tx_max()` method returns the maximum number of active transactions currently configured for the environment. You can manage this value using the <a href="envset_tx_max.md" class="xref" title="DB_ENV-&gt;set_tx_max()">DB_ENV-&gt;set_tx_max()</a> method.

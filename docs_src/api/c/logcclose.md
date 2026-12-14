@@ -9,7 +9,7 @@ source: docs/api_reference/C/logcclose.html
 #include <db.h>
 
 int
-DB_LOGC->close(DB_LOGC *cursor, u_int32_t flags);  
+DB_LOGC->close(DB_LOGC *cursor, uint32_t flags);  
 ```
 
 The `DB_LOGC->close()` method discards the log cursor. After `DB_LOGC->close()` has been called, regardless of its return, the cursor handle may not be used again.

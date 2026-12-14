@@ -9,7 +9,7 @@ source: docs/api_reference/C/envget_data_len.html
 #include <db.h>
 
 int
-DB_ENV->get_data_len(DB_ENV *dbenv, u_int32_t *bytes);  
+DB_ENV->get_data_len(DB_ENV *dbenv, uint32_t *bytes);  
 ```
 
 The `DB_ENV->get_data_len()` method returns the maximum number of bytes to display for each key/data item when dumping the database or printing the log. This limit can be set using the <a href="envset_data_len.md" class="xref" title="DB_ENV-&gt;set_data_len()">DB_ENV-&gt;set_data_len()</a> method.

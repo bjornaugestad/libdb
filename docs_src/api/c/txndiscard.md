@@ -9,7 +9,7 @@ source: docs/api_reference/C/txndiscard.html
 #include <db.h>
 
 int
-DB_TXN->discard(DB_TXN *tid, u_int32_t flags);  
+DB_TXN->discard(DB_TXN *tid, uint32_t flags);  
 ```
 
 The `DB_TXN->discard()` method frees up all the per-process resources associated with the specified <a href="txn.md" class="link" title="Chapter 12.  The DB_TXN Handle">DB_TXN</a> handle, neither committing nor aborting the transaction. This call may be used only after calls to <a href="txnrecover.md" class="xref" title="DB_ENV-&gt;txn_recover()">DB_ENV-&gt;txn_recover()</a> when there are multiple global transaction managers recovering transactions in a single Berkeley DB environment. Any transactions returned by <a href="txnrecover.md" class="xref" title="DB_ENV-&gt;txn_recover()">DB_ENV-&gt;txn_recover()</a> that are not handled by the current global transaction manager should be discarded using `DB_TXN->discard()`.

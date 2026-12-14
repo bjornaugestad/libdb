@@ -9,7 +9,7 @@ source: docs/api_reference/C/mutexget_increment.html
 #include <db.h>
 
 int
-DB_ENV->mutex_get_increment(DB_ENV *dbenv, u_int32_t *incrementp);  
+DB_ENV->mutex_get_increment(DB_ENV *dbenv, uint32_t *incrementp);  
 ```
 
 The `DB_ENV->mutex_get_increment()` method returns the number of additional mutexes to allocate.

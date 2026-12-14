@@ -10,8 +10,8 @@ source: docs/api_reference/C/dbset_h_hash.html
 
 int
 DB->set_h_hash(DB *db,
-    u_int32_t (*h_hash_fcn)(DB *dbp, const void *bytes, 
-    u_int32_t length));  
+    uint32_t (*h_hash_fcn)(DB *dbp, const void *bytes, 
+    uint32_t length));  
 ```
 
 Set a user-defined hash function; if no hash function is specified, a default hash function is used. Because no hash function performs equally well on all possible data, the user may find that the built-in hash function performs poorly with a particular data set.
@@ -28,7 +28,7 @@ The `DB->set_h_hash()` method returns a non-zero error value on failure and 0 on
 
 The **h_hash_fcn** parameter is the application-specified hash function.
 
-Application-specified hash functions take a pointer to a byte string and a length as parameters, and return a value of type **u_int32_t**. The hash function must handle any key values used by the application (possibly including zero-length keys).
+Application-specified hash functions take a pointer to a byte string and a length as parameters, and return a value of type **uint32_t**. The hash function must handle any key values used by the application (possibly including zero-length keys).
 
 ### Errors
 

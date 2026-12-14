@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbset_flags.html
 #include <db.h>
 
 int
-DB->set_flags(DB *db, u_int32_t flags);  
+DB->set_flags(DB *db, uint32_t flags);  
 ```
 
 Configure a database. Calling `DB->set_flags()` is additive; there is no way to clear flags.

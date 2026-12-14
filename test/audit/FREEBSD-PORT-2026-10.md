@@ -548,7 +548,7 @@ release. Minimal, at the one place all paths route through:
  	DB_LOCKREQ request;
  	DB_LOCKTAB *lt;
 +	struct __db_lock *lp;
- 	u_int32_t i;
+ 	uint32_t i;
 -	int ret;
 +	int released, ret;
  	char buf[DB_THREADID_STRLEN];

@@ -90,7 +90,7 @@ void _paniccall_intercept_c(DB_ENV *dbenv, int errval)
 }
 
 extern "C"
-void _event_func_intercept_c(DB_ENV *dbenv, u_int32_t event, void *event_info)
+void _event_func_intercept_c(DB_ENV *dbenv, uint32_t event, void *event_info)
 {
 	DbEnv::_event_func_intercept(dbenv, event, event_info);
 }
@@ -116,7 +116,7 @@ int _app_dispatch_intercept_c(DB_ENV *dbenv, DBT *dbt, DB_LSN *lsn, db_recops op
 
 extern "C"
 int _rep_send_intercept_c(DB_ENV *dbenv, const DBT *cntrl, const DBT *data,
-    const DB_LSN *lsn, int id, u_int32_t flags)
+    const DB_LSN *lsn, int id, uint32_t flags)
 {
 	return (DbEnv::_rep_send_intercept(dbenv,
 	    cntrl, data, lsn, id, flags));
@@ -124,7 +124,7 @@ int _rep_send_intercept_c(DB_ENV *dbenv, const DBT *cntrl, const DBT *data,
 
 extern "C"
 void _message_dispatch_intercept_c(DB_ENV *dbenv, DB_CHANNEL *channel,
-    DBT *request, u_int32_t nrequest, u_int32_t cb_flags)
+    DBT *request, uint32_t nrequest, uint32_t cb_flags)
 {
 	DbEnv::_message_dispatch_intercept(dbenv, channel, request, nrequest,
 	    cb_flags);
@@ -132,7 +132,7 @@ void _message_dispatch_intercept_c(DB_ENV *dbenv, DB_CHANNEL *channel,
 
 extern "C"
 int _isalive_intercept_c(
-    DB_ENV *dbenv, pid_t pid, db_threadid_t thrid, u_int32_t flags)
+    DB_ENV *dbenv, pid_t pid, db_threadid_t thrid, uint32_t flags)
 {
 	return (DbEnv::_isalive_intercept(dbenv, pid, thrid, flags));
 }
@@ -164,8 +164,8 @@ int _backup_open_intercept_c(DB_ENV *dbenv,
 }
 
 extern "C"
-int _backup_write_intercept_c(DB_ENV *dbenv, u_int32_t off_gbytes,
-    u_int32_t off_bytes, u_int32_t size, u_int8_t *buf, void *handle)
+int _backup_write_intercept_c(DB_ENV *dbenv, uint32_t off_gbytes,
+    uint32_t off_bytes, uint32_t size, u_int8_t *buf, void *handle)
 {
 	return (DbEnv::_backup_write_intercept(
 		dbenv, off_gbytes, off_bytes, size, buf, handle));
@@ -204,7 +204,7 @@ void DbEnv::_paniccall_intercept(DB_ENV *dbenv, int errval)
 }
 
 void DbEnv::_event_func_intercept(
-    DB_ENV *dbenv, u_int32_t event, void *event_info)
+    DB_ENV *dbenv, uint32_t event, void *event_info)
 {
 	DbEnv *cxxenv = DbEnv::get_DbEnv(dbenv);
 	if (cxxenv == 0) {
@@ -241,7 +241,7 @@ int DbEnv::_app_dispatch_intercept(DB_ENV *dbenv, DBT *dbt, DB_LSN *lsn,
 }
 
 int DbEnv::_isalive_intercept(
-    DB_ENV *dbenv, pid_t pid, db_threadid_t thrid, u_int32_t flags)
+    DB_ENV *dbenv, pid_t pid, db_threadid_t thrid, uint32_t flags)
 {
 	DbEnv *cxxenv = DbEnv::get_DbEnv(dbenv);
 	if (cxxenv == 0) {
@@ -253,7 +253,7 @@ int DbEnv::_isalive_intercept(
 }
 
 void DbEnv::_message_dispatch_intercept(DB_ENV *dbenv, DB_CHANNEL *dbchannel, 
-    DBT *request, u_int32_t nrequest, u_int32_t cb_flags)
+    DBT *request, uint32_t nrequest, uint32_t cb_flags)
 {
 	DbEnv *cxxenv = DbEnv::get_DbEnv(dbenv);
 	if (cxxenv == 0)
@@ -269,7 +269,7 @@ void DbEnv::_message_dispatch_intercept(DB_ENV *dbenv, DB_CHANNEL *dbchannel,
 }
 
 int DbEnv::_rep_send_intercept(DB_ENV *dbenv, const DBT *cntrl, const DBT *data,
-    const DB_LSN *lsn, int id, u_int32_t flags)
+    const DB_LSN *lsn, int id, uint32_t flags)
 {
 	DbEnv *cxxenv = DbEnv::get_DbEnv(dbenv);
 	if (cxxenv == 0) {
@@ -342,8 +342,8 @@ int DbEnv::_backup_open_intercept(DB_ENV *dbenv,
 	return (*cxxenv->backup_open_callback_)(cxxenv, dbname, target, handle);
 }
 
-int DbEnv::_backup_write_intercept(DB_ENV *dbenv, u_int32_t off_gbytes,
-    u_int32_t off_bytes, u_int32_t size, u_int8_t *buf, void *handle)
+int DbEnv::_backup_write_intercept(DB_ENV *dbenv, uint32_t off_gbytes,
+    uint32_t off_bytes, uint32_t size, u_int8_t *buf, void *handle)
 {
 	DbEnv *cxxenv = DbEnv::get_DbEnv(dbenv);
 	if (cxxenv == 0) {
@@ -372,7 +372,7 @@ int DbEnv::_backup_write_intercept(DB_ENV *dbenv, u_int32_t off_gbytes,
 // coordinating the open objects between Db/DbEnv turned
 // out to be overly complicated.  Now we do not allow this.
 
-DbEnv::DbEnv(u_int32_t flags)
+DbEnv::DbEnv(uint32_t flags)
 :	imp_(0)
 ,	construct_error_(0)
 ,	construct_flags_(flags)
@@ -390,7 +390,7 @@ DbEnv::DbEnv(u_int32_t flags)
 		    error_policy());
 }
 
-DbEnv::DbEnv(DB_ENV *dbenv, u_int32_t flags)
+DbEnv::DbEnv(DB_ENV *dbenv, uint32_t flags)
 :	imp_(0)
 ,	construct_error_(0)
 ,	construct_flags_(flags)
@@ -439,7 +439,7 @@ void DbEnv::cleanup()
 	imp_ = 0;
 }
 
-int DbEnv::close(u_int32_t flags)
+int DbEnv::close(uint32_t flags)
 {
 	int ret;
 	DB_ENV *dbenv = unwrap(this);
@@ -461,10 +461,10 @@ int DbEnv::close(u_int32_t flags)
 }
 
 DBENV_METHOD(dbremove,
-    (DbTxn *txn, const char *name, const char *subdb, u_int32_t flags),
+    (DbTxn *txn, const char *name, const char *subdb, uint32_t flags),
     (dbenv, unwrap(txn), name, subdb, flags))
 DBENV_METHOD(dbrename, (DbTxn *txn, const char *name, const char *subdb,
-    const char *newname, u_int32_t flags),
+    const char *newname, uint32_t flags),
     (dbenv, unwrap(txn), name, subdb, newname, flags))
 
 void DbEnv::err(int error, const char *format, ...)
@@ -502,11 +502,11 @@ void *DbEnv::get_app_private() const
 	return unwrapConst(this)->app_private;
 }
 
-DBENV_METHOD(failchk, (u_int32_t flags), (dbenv, flags))
-DBENV_METHOD(fileid_reset, (const char *file, u_int32_t flags),
+DBENV_METHOD(failchk, (uint32_t flags), (dbenv, flags))
+DBENV_METHOD(fileid_reset, (const char *file, uint32_t flags),
     (dbenv, file, flags))
 DBENV_METHOD(get_home, (const char **homep), (dbenv, homep))
-DBENV_METHOD(get_open_flags, (u_int32_t *flagsp), (dbenv, flagsp))
+DBENV_METHOD(get_open_flags, (uint32_t *flagsp), (dbenv, flagsp))
 DBENV_METHOD(get_data_dirs, (const char ***dirspp), (dbenv, dirspp))
 
 bool DbEnv::is_bigendian()
@@ -514,8 +514,8 @@ bool DbEnv::is_bigendian()
 	return unwrap(this)->is_bigendian() ? true : false;
 }
 
-DBENV_METHOD(get_thread_count, (u_int32_t *count), (dbenv, count))
-DBENV_METHOD(set_thread_count, (u_int32_t count), (dbenv, count))
+DBENV_METHOD(get_thread_count, (uint32_t *count), (dbenv, count))
+DBENV_METHOD(set_thread_count, (uint32_t count), (dbenv, count))
 
 // used internally during constructor
 // to associate an existing DB_ENV with this DbEnv,
@@ -539,23 +539,23 @@ int DbEnv::initialize(DB_ENV *dbenv)
 }
 
 // lock methods
-DBENV_METHOD(lock_detect, (u_int32_t flags, u_int32_t atype, int *aborted),
+DBENV_METHOD(lock_detect, (uint32_t flags, uint32_t atype, int *aborted),
     (dbenv, flags, atype, aborted))
 DBENV_METHOD_ERR(lock_get,
-    (u_int32_t locker, u_int32_t flags, Dbt *obj,
+    (uint32_t locker, uint32_t flags, Dbt *obj,
     db_lockmode_t lock_mode, DbLock *lock),
     (dbenv, locker, flags, obj, lock_mode, &lock->lock_),
     DbEnv::runtime_error_lock_get(this, "DbEnv::lock_get", ret,
 				  DB_LOCK_GET, lock_mode, obj, *lock,
 				  -1, error_policy()))
-DBENV_METHOD(lock_id, (u_int32_t *idp), (dbenv, idp))
-DBENV_METHOD(lock_id_free, (u_int32_t id), (dbenv, id))
+DBENV_METHOD(lock_id, (uint32_t *idp), (dbenv, idp))
+DBENV_METHOD(lock_id_free, (uint32_t id), (dbenv, id))
 DBENV_METHOD(lock_put, (DbLock *lock), (dbenv, &lock->lock_))
-DBENV_METHOD(lock_stat, (DB_LOCK_STAT **statp, u_int32_t flags),
+DBENV_METHOD(lock_stat, (DB_LOCK_STAT **statp, uint32_t flags),
     (dbenv, statp, flags))
-DBENV_METHOD(lock_stat_print, (u_int32_t flags), (dbenv, flags))
+DBENV_METHOD(lock_stat_print, (uint32_t flags), (dbenv, flags))
 DBENV_METHOD_ERR(lock_vec,
-    (u_int32_t locker, u_int32_t flags, DB_LOCKREQ list[],
+    (uint32_t locker, uint32_t flags, DB_LOCKREQ list[],
     int nlist, DB_LOCKREQ **elist_returned),
     (dbenv, locker, flags, list, nlist, elist_returned),
     DbEnv::runtime_error_lock_get(this, "DbEnv::lock_vec", ret,
@@ -563,7 +563,7 @@ DBENV_METHOD_ERR(lock_vec,
 	Dbt::get_Dbt((*elist_returned)->obj), DbLock((*elist_returned)->lock),
 	(int)((*elist_returned) - list), error_policy()))
 // log methods
-DBENV_METHOD(log_archive, (char **list[], u_int32_t flags),
+DBENV_METHOD(log_archive, (char **list[], uint32_t flags),
     (dbenv, list, flags))
 
 int DbEnv::log_compare(const DbLsn *lsn0, const DbLsn *lsn1)
@@ -572,14 +572,14 @@ int DbEnv::log_compare(const DbLsn *lsn0, const DbLsn *lsn1)
 }
 
 // The following cast implies that DbLogc can be no larger than DB_LOGC
-DBENV_METHOD(log_cursor, (DbLogc **cursorp, u_int32_t flags),
+DBENV_METHOD(log_cursor, (DbLogc **cursorp, uint32_t flags),
     (dbenv, (DB_LOGC **)cursorp, flags))
 DBENV_METHOD(log_file, (DbLsn *lsn, char *namep, size_t len),
     (dbenv, lsn, namep, len))
 DBENV_METHOD(log_flush, (const DbLsn *lsn), (dbenv, lsn))
-DBENV_METHOD(log_get_config, (u_int32_t which, int *onoffp),
+DBENV_METHOD(log_get_config, (uint32_t which, int *onoffp),
     (dbenv, which, onoffp))
-DBENV_METHOD(log_put, (DbLsn *lsn, const Dbt *data, u_int32_t flags),
+DBENV_METHOD(log_put, (DbLsn *lsn, const Dbt *data, uint32_t flags),
     (dbenv, lsn, data, flags))
 
 int DbEnv::log_printf(DbTxn *txn, const char *fmt, ...)
@@ -595,11 +595,11 @@ int DbEnv::log_printf(DbTxn *txn, const char *fmt, ...)
 	return (ret);
 }
 
-DBENV_METHOD(log_set_config, (u_int32_t which, int onoff),
+DBENV_METHOD(log_set_config, (uint32_t which, int onoff),
     (dbenv, which, onoff))
-DBENV_METHOD(log_stat, (DB_LOG_STAT **spp, u_int32_t flags),
+DBENV_METHOD(log_stat, (DB_LOG_STAT **spp, uint32_t flags),
     (dbenv, spp, flags))
-DBENV_METHOD(log_stat_print, (u_int32_t flags), (dbenv, flags))
+DBENV_METHOD(log_stat_print, (uint32_t flags), (dbenv, flags))
 
 int DbEnv::log_verify(DB_LOG_VERIFY_CONFIG *config)
 {
@@ -609,10 +609,10 @@ int DbEnv::log_verify(DB_LOG_VERIFY_CONFIG *config)
 	return dbenv->log_verify(dbenv, config);
 }
 
-DBENV_METHOD(lsn_reset, (const char *file, u_int32_t flags),
+DBENV_METHOD(lsn_reset, (const char *file, uint32_t flags),
     (dbenv, file, flags))
 
-int DbEnv::memp_fcreate(DbMpoolFile **dbmfp, u_int32_t flags)
+int DbEnv::memp_fcreate(DbMpoolFile **dbmfp, uint32_t flags)
 {
 	DB_ENV *dbenv = unwrap(this);
 	int ret;
@@ -638,16 +638,16 @@ DBENV_METHOD(memp_register,
 
 // memory pool methods
 DBENV_METHOD(memp_stat,
-    (DB_MPOOL_STAT **gsp, DB_MPOOL_FSTAT ***fsp, u_int32_t flags),
+    (DB_MPOOL_STAT **gsp, DB_MPOOL_FSTAT ***fsp, uint32_t flags),
     (dbenv, gsp, fsp, flags))
-DBENV_METHOD(memp_stat_print, (u_int32_t flags), (dbenv, flags))
+DBENV_METHOD(memp_stat_print, (uint32_t flags), (dbenv, flags))
 DBENV_METHOD(memp_sync, (DbLsn *sn), (dbenv, sn))
 DBENV_METHOD(memp_trickle, (int pct, int *nwrotep), (dbenv, pct, nwrotep))
 
 // If an error occurred during the constructor, report it now.
 // Otherwise, call the underlying DB->open method.
 //
-int DbEnv::open(const char *db_home, u_int32_t flags, int mode)
+int DbEnv::open(const char *db_home, uint32_t flags, int mode)
 {
 	int ret;
 	DB_ENV *dbenv = unwrap(this);
@@ -663,7 +663,7 @@ int DbEnv::open(const char *db_home, u_int32_t flags, int mode)
 	return (ret);
 }
 
-int DbEnv::remove(const char *db_home, u_int32_t flags)
+int DbEnv::remove(const char *db_home, uint32_t flags)
 {
 	int ret;
 	DB_ENV *dbenv = unwrap(this);
@@ -823,12 +823,12 @@ char *DbEnv::strerror(int error)
 // We keep these alphabetical by field name,
 // for comparison with Java's list.
 //
-DBENV_METHOD(get_backup_config, (DB_BACKUP_CONFIG type, u_int32_t *valuep), (dbenv, type, valuep))
-DBENV_METHOD(set_backup_config, (DB_BACKUP_CONFIG type, u_int32_t value), (dbenv, type, value))
+DBENV_METHOD(get_backup_config, (DB_BACKUP_CONFIG type, uint32_t *valuep), (dbenv, type, valuep))
+DBENV_METHOD(set_backup_config, (DB_BACKUP_CONFIG type, uint32_t value), (dbenv, type, value))
 DBENV_METHOD(set_data_dir, (const char *dir), (dbenv, dir))
-DBENV_METHOD(get_encrypt_flags, (u_int32_t *flagsp),
+DBENV_METHOD(get_encrypt_flags, (uint32_t *flagsp),
     (dbenv, flagsp))
-DBENV_METHOD(set_encrypt, (const char *passwd, u_int32_t flags),
+DBENV_METHOD(set_encrypt, (const char *passwd, uint32_t flags),
     (dbenv, passwd, flags))
 DBENV_METHOD_VOID(get_errfile, (FILE **errfilep), (dbenv, errfilep))
 DBENV_METHOD_VOID(set_errfile, (FILE *errfile), (dbenv, errfile))
@@ -836,40 +836,40 @@ DBENV_METHOD_VOID(get_errpfx, (const char **errpfxp), (dbenv, errpfxp))
 DBENV_METHOD_VOID(set_errpfx, (const char *errpfx), (dbenv, errpfx))
 DBENV_METHOD(get_intermediate_dir_mode, (const char **modep), (dbenv, modep))
 DBENV_METHOD(set_intermediate_dir_mode, (const char *mode), (dbenv, mode))
-DBENV_METHOD(get_lg_bsize, (u_int32_t *bsizep), (dbenv, bsizep))
-DBENV_METHOD(set_lg_bsize, (u_int32_t bsize), (dbenv, bsize))
+DBENV_METHOD(get_lg_bsize, (uint32_t *bsizep), (dbenv, bsizep))
+DBENV_METHOD(set_lg_bsize, (uint32_t bsize), (dbenv, bsize))
 DBENV_METHOD(get_lg_dir, (const char **dirp), (dbenv, dirp))
 DBENV_METHOD(set_lg_dir, (const char *dir), (dbenv, dir))
 DBENV_METHOD(get_lg_filemode, (int *modep), (dbenv, modep))
 DBENV_METHOD(set_lg_filemode, (int mode), (dbenv, mode))
-DBENV_METHOD(get_lg_max, (u_int32_t *maxp), (dbenv, maxp))
-DBENV_METHOD(set_lg_max, (u_int32_t max), (dbenv, max))
-DBENV_METHOD(get_lg_regionmax, (u_int32_t *regionmaxp), (dbenv, regionmaxp))
-DBENV_METHOD(set_lg_regionmax, (u_int32_t regionmax), (dbenv, regionmax))
+DBENV_METHOD(get_lg_max, (uint32_t *maxp), (dbenv, maxp))
+DBENV_METHOD(set_lg_max, (uint32_t max), (dbenv, max))
+DBENV_METHOD(get_lg_regionmax, (uint32_t *regionmaxp), (dbenv, regionmaxp))
+DBENV_METHOD(set_lg_regionmax, (uint32_t regionmax), (dbenv, regionmax))
 DBENV_METHOD(get_lk_conflicts, (const u_int8_t **lk_conflictsp, int *lk_maxp),
     (dbenv, lk_conflictsp, lk_maxp))
 DBENV_METHOD(set_lk_conflicts, (u_int8_t *lk_conflicts, int lk_max),
     (dbenv, lk_conflicts, lk_max))
-DBENV_METHOD(get_lk_detect, (u_int32_t *detectp), (dbenv, detectp))
-DBENV_METHOD(set_lk_detect, (u_int32_t detect), (dbenv, detect))
-DBENV_METHOD(get_lk_max_lockers, (u_int32_t *max_lockersp),
+DBENV_METHOD(get_lk_detect, (uint32_t *detectp), (dbenv, detectp))
+DBENV_METHOD(set_lk_detect, (uint32_t detect), (dbenv, detect))
+DBENV_METHOD(get_lk_max_lockers, (uint32_t *max_lockersp),
     (dbenv, max_lockersp))
-DBENV_METHOD(set_lk_max_lockers, (u_int32_t max_lockers), (dbenv, max_lockers))
-DBENV_METHOD(get_lk_max_locks, (u_int32_t *max_locksp), (dbenv, max_locksp))
-DBENV_METHOD(set_lk_max_locks, (u_int32_t max_locks), (dbenv, max_locks))
-DBENV_METHOD(get_lk_max_objects, (u_int32_t *max_objectsp),
+DBENV_METHOD(set_lk_max_lockers, (uint32_t max_lockers), (dbenv, max_lockers))
+DBENV_METHOD(get_lk_max_locks, (uint32_t *max_locksp), (dbenv, max_locksp))
+DBENV_METHOD(set_lk_max_locks, (uint32_t max_locks), (dbenv, max_locks))
+DBENV_METHOD(get_lk_max_objects, (uint32_t *max_objectsp),
     (dbenv, max_objectsp))
-DBENV_METHOD(set_lk_max_objects, (u_int32_t max_objects), (dbenv, max_objects))
-DBENV_METHOD(get_lk_partitions, (u_int32_t *partitionsp), (dbenv, partitionsp))
-DBENV_METHOD(set_lk_partitions, (u_int32_t partitions), (dbenv, partitions))
-DBENV_METHOD(get_lk_priority, (u_int32_t lockerid, u_int32_t *priorityp), (dbenv, lockerid, priorityp))
-DBENV_METHOD(set_lk_priority, (u_int32_t lockerid, u_int32_t priority), (dbenv, lockerid, priority))
-DBENV_METHOD(get_lk_tablesize, (u_int32_t *tablesize), (dbenv, tablesize))
-DBENV_METHOD(set_lk_tablesize, (u_int32_t tablesize), (dbenv, tablesize))
-DBENV_METHOD(get_memory_init, (DB_MEM_CONFIG type, u_int32_t *count), (dbenv, type, count))
-DBENV_METHOD(set_memory_init, (DB_MEM_CONFIG type, u_int32_t count), (dbenv, type, count))
-DBENV_METHOD(get_memory_max, (u_int32_t *gbytes, u_int32_t *bytes), (dbenv, gbytes, bytes))
-DBENV_METHOD(set_memory_max, (u_int32_t gbytes, u_int32_t bytes), (dbenv, gbytes, bytes))
+DBENV_METHOD(set_lk_max_objects, (uint32_t max_objects), (dbenv, max_objects))
+DBENV_METHOD(get_lk_partitions, (uint32_t *partitionsp), (dbenv, partitionsp))
+DBENV_METHOD(set_lk_partitions, (uint32_t partitions), (dbenv, partitions))
+DBENV_METHOD(get_lk_priority, (uint32_t lockerid, uint32_t *priorityp), (dbenv, lockerid, priorityp))
+DBENV_METHOD(set_lk_priority, (uint32_t lockerid, uint32_t priority), (dbenv, lockerid, priority))
+DBENV_METHOD(get_lk_tablesize, (uint32_t *tablesize), (dbenv, tablesize))
+DBENV_METHOD(set_lk_tablesize, (uint32_t tablesize), (dbenv, tablesize))
+DBENV_METHOD(get_memory_init, (DB_MEM_CONFIG type, uint32_t *count), (dbenv, type, count))
+DBENV_METHOD(set_memory_init, (DB_MEM_CONFIG type, uint32_t count), (dbenv, type, count))
+DBENV_METHOD(get_memory_max, (uint32_t *gbytes, uint32_t *bytes), (dbenv, gbytes, bytes))
+DBENV_METHOD(set_memory_max, (uint32_t gbytes, uint32_t bytes), (dbenv, gbytes, bytes))
 DBENV_METHOD(get_metadata_dir, (const char **dirp), (dbenv, dirp))
 DBENV_METHOD(set_metadata_dir, (const char *dir), (dbenv, dir))
 DBENV_METHOD(get_mp_max_openfd, (int *maxopenfdp), (dbenv, maxopenfdp))
@@ -880,18 +880,18 @@ DBENV_METHOD(set_mp_max_write, (int maxwrite, db_timeout_t maxwrite_sleep),
     (dbenv, maxwrite, maxwrite_sleep))
 DBENV_METHOD(get_mp_mmapsize, (size_t *mmapsizep), (dbenv, mmapsizep))
 DBENV_METHOD(set_mp_mmapsize, (size_t mmapsize), (dbenv, mmapsize))
-DBENV_METHOD(get_mp_pagesize, (u_int32_t *pagesizep), (dbenv, pagesizep))
-DBENV_METHOD(set_mp_pagesize, (u_int32_t pagesize), (dbenv, pagesize))
-DBENV_METHOD(get_mp_tablesize, (u_int32_t *tablesizep), (dbenv, tablesizep))
-DBENV_METHOD(set_mp_tablesize, (u_int32_t tablesize), (dbenv, tablesize))
+DBENV_METHOD(get_mp_pagesize, (uint32_t *pagesizep), (dbenv, pagesizep))
+DBENV_METHOD(set_mp_pagesize, (uint32_t pagesize), (dbenv, pagesize))
+DBENV_METHOD(get_mp_tablesize, (uint32_t *tablesizep), (dbenv, tablesizep))
+DBENV_METHOD(set_mp_tablesize, (uint32_t tablesize), (dbenv, tablesize))
 DBENV_METHOD_VOID(get_msgfile, (FILE **msgfilep), (dbenv, msgfilep))
 DBENV_METHOD_VOID(set_msgfile, (FILE *msgfile), (dbenv, msgfile))
 DBENV_METHOD(get_tmp_dir, (const char **tmp_dirp), (dbenv, tmp_dirp))
 DBENV_METHOD(set_tmp_dir, (const char *tmp_dir), (dbenv, tmp_dir))
-DBENV_METHOD(get_tx_max, (u_int32_t *tx_maxp), (dbenv, tx_maxp))
-DBENV_METHOD(set_tx_max, (u_int32_t tx_max), (dbenv, tx_max))
+DBENV_METHOD(get_tx_max, (uint32_t *tx_maxp), (dbenv, tx_maxp))
+DBENV_METHOD(set_tx_max, (uint32_t tx_max), (dbenv, tx_max))
 
-DBENV_METHOD(stat_print, (u_int32_t flags), (dbenv, flags))
+DBENV_METHOD(stat_print, (uint32_t flags), (dbenv, flags))
 
 DBENV_METHOD_QUIET(get_alloc,
     (db_malloc_fcn_type *malloc_fcnp, db_realloc_fcn_type *realloc_fcnp,
@@ -909,14 +909,14 @@ void DbEnv::set_app_private(void *value)
 }
 
 DBENV_METHOD(get_cachesize,
-    (u_int32_t *gbytesp, u_int32_t *bytesp, int *ncachep),
+    (uint32_t *gbytesp, uint32_t *bytesp, int *ncachep),
     (dbenv, gbytesp, bytesp, ncachep))
 DBENV_METHOD(set_cachesize,
-    (u_int32_t gbytes, u_int32_t bytes, int ncache),
+    (uint32_t gbytes, uint32_t bytes, int ncache),
     (dbenv, gbytes, bytes, ncache))
-DBENV_METHOD(get_cache_max, (u_int32_t *gbytesp, u_int32_t *bytesp),
+DBENV_METHOD(get_cache_max, (uint32_t *gbytesp, uint32_t *bytesp),
     (dbenv, gbytesp, bytesp))
-DBENV_METHOD(set_cache_max, (u_int32_t gbytes, u_int32_t bytes),
+DBENV_METHOD(set_cache_max, (uint32_t gbytes, uint32_t bytes),
     (dbenv, gbytes, bytes))
 DBENV_METHOD(get_create_dir, (const char **dirp), (dbenv, dirp))
 DBENV_METHOD(set_create_dir, (const char *dir), (dbenv, dir))
@@ -972,8 +972,8 @@ int DbEnv::set_feedback(void (*arg)(DbEnv *, int, int))
 	    arg == 0 ? 0 : _feedback_intercept_c));
 }
 
-DBENV_METHOD(get_flags, (u_int32_t *flagsp), (dbenv, flagsp))
-DBENV_METHOD(set_flags, (u_int32_t flags, int onoff), (dbenv, flags, onoff))
+DBENV_METHOD(get_flags, (uint32_t *flagsp), (dbenv, flagsp))
+DBENV_METHOD(set_flags, (uint32_t flags, int onoff), (dbenv, flags, onoff))
 
 void DbEnv::get_msgcall(void (**argp)(const DbEnv *, const char *))
 {
@@ -1018,7 +1018,7 @@ int DbEnv::set_paniccall(void (*arg)(DbEnv *, int))
 	    arg == 0 ? 0 : _paniccall_intercept_c));
 }
 
-int DbEnv::set_event_notify(void (*arg)(DbEnv *, u_int32_t, void *))
+int DbEnv::set_event_notify(void (*arg)(DbEnv *, uint32_t, void *))
 {
 	DB_ENV *dbenv = unwrap(this);
 
@@ -1054,7 +1054,7 @@ int DbEnv::set_app_dispatch
 }
 
 int DbEnv::get_isalive
-    (int (**argp)(DbEnv *, pid_t, db_threadid_t, u_int32_t))
+    (int (**argp)(DbEnv *, pid_t, db_threadid_t, uint32_t))
 {
 	if (argp != NULL)
 		*argp = isalive_callback_;
@@ -1062,7 +1062,7 @@ int DbEnv::get_isalive
 }
 
 int DbEnv::set_isalive
-    (int (*arg)(DbEnv *, pid_t, db_threadid_t, u_int32_t))
+    (int (*arg)(DbEnv *, pid_t, db_threadid_t, uint32_t))
 {
 	DB_ENV *dbenv = unwrap(this);
 	int ret;
@@ -1077,27 +1077,27 @@ int DbEnv::set_isalive
 
 DBENV_METHOD(get_tx_timestamp, (time_t *timestamp), (dbenv, timestamp))
 DBENV_METHOD(set_tx_timestamp, (time_t *timestamp), (dbenv, timestamp))
-DBENV_METHOD(get_verbose, (u_int32_t which, int *onoffp),
+DBENV_METHOD(get_verbose, (uint32_t which, int *onoffp),
     (dbenv, which, onoffp))
-DBENV_METHOD(set_verbose, (u_int32_t which, int onoff), (dbenv, which, onoff))
+DBENV_METHOD(set_verbose, (uint32_t which, int onoff), (dbenv, which, onoff))
 
 DBENV_METHOD(mutex_alloc,
-    (u_int32_t flags, db_mutex_t *mutexp), (dbenv, flags, mutexp))
+    (uint32_t flags, db_mutex_t *mutexp), (dbenv, flags, mutexp))
 DBENV_METHOD(mutex_free, (db_mutex_t mutex), (dbenv, mutex))
-DBENV_METHOD(mutex_get_align, (u_int32_t *argp), (dbenv, argp))
-DBENV_METHOD(mutex_get_increment, (u_int32_t *argp), (dbenv, argp))
-DBENV_METHOD(mutex_get_init, (u_int32_t *argp), (dbenv, argp))
-DBENV_METHOD(mutex_get_max, (u_int32_t *argp), (dbenv, argp))
-DBENV_METHOD(mutex_get_tas_spins, (u_int32_t *argp), (dbenv, argp))
+DBENV_METHOD(mutex_get_align, (uint32_t *argp), (dbenv, argp))
+DBENV_METHOD(mutex_get_increment, (uint32_t *argp), (dbenv, argp))
+DBENV_METHOD(mutex_get_init, (uint32_t *argp), (dbenv, argp))
+DBENV_METHOD(mutex_get_max, (uint32_t *argp), (dbenv, argp))
+DBENV_METHOD(mutex_get_tas_spins, (uint32_t *argp), (dbenv, argp))
 DBENV_METHOD(mutex_lock, (db_mutex_t mutex), (dbenv, mutex))
-DBENV_METHOD(mutex_set_align, (u_int32_t arg), (dbenv, arg))
-DBENV_METHOD(mutex_set_increment, (u_int32_t arg), (dbenv, arg))
-DBENV_METHOD(mutex_set_init, (u_int32_t arg), (dbenv, arg))
-DBENV_METHOD(mutex_set_max, (u_int32_t arg), (dbenv, arg))
-DBENV_METHOD(mutex_set_tas_spins, (u_int32_t arg), (dbenv, arg))
+DBENV_METHOD(mutex_set_align, (uint32_t arg), (dbenv, arg))
+DBENV_METHOD(mutex_set_increment, (uint32_t arg), (dbenv, arg))
+DBENV_METHOD(mutex_set_init, (uint32_t arg), (dbenv, arg))
+DBENV_METHOD(mutex_set_max, (uint32_t arg), (dbenv, arg))
+DBENV_METHOD(mutex_set_tas_spins, (uint32_t arg), (dbenv, arg))
 DBENV_METHOD(mutex_stat,
-    (DB_MUTEX_STAT **statp, u_int32_t flags), (dbenv, statp, flags))
-DBENV_METHOD(mutex_stat_print, (u_int32_t flags), (dbenv, flags))
+    (DB_MUTEX_STAT **statp, uint32_t flags), (dbenv, statp, flags))
+DBENV_METHOD(mutex_stat_print, (uint32_t flags), (dbenv, flags))
 DBENV_METHOD(mutex_unlock, (db_mutex_t mutex), (dbenv, mutex))
 
 int DbEnv::get_thread_id_fn(void (**argp)(DbEnv *, pid_t *, db_threadid_t *))
@@ -1145,7 +1145,7 @@ int DbEnv::set_thread_id_string(
 
 int DbEnv::get_backup_callbacks(
     int (**open_funcp)(DbEnv *, const char *, const char *, void **),
-    int (**write_funcp)(DbEnv *, u_int32_t, u_int32_t, u_int32_t, u_int8_t *, void *),
+    int (**write_funcp)(DbEnv *, uint32_t, uint32_t, uint32_t, u_int8_t *, void *),
     int (**close_funcp)(DbEnv *, const char *, void *))
 {
 	if (open_funcp != NULL)
@@ -1160,7 +1160,7 @@ int DbEnv::get_backup_callbacks(
 
 int DbEnv::set_backup_callbacks(
     int (*open_func)(DbEnv *, const char *, const char *, void **),
-    int (*write_func)(DbEnv *, u_int32_t, u_int32_t, u_int32_t, u_int8_t *, void *),
+    int (*write_func)(DbEnv *, uint32_t, uint32_t, uint32_t, u_int8_t *, void *),
     int (*close_func)(DbEnv *, const char *, void *))
 {
 	DB_ENV *dbenv = unwrap(this);
@@ -1197,7 +1197,7 @@ int DbEnv::cdsgroup_begin(DbTxn **tid)
 	return (ret);
 }
 
-int DbEnv::txn_begin(DbTxn *pid, DbTxn **tid, u_int32_t flags)
+int DbEnv::txn_begin(DbTxn *pid, DbTxn **tid, uint32_t flags)
 {
 	DB_ENV *dbenv = unwrap(this);
 	DB_TXN *txn;
@@ -1212,11 +1212,11 @@ int DbEnv::txn_begin(DbTxn *pid, DbTxn **tid, u_int32_t flags)
 	return (ret);
 }
 
-DBENV_METHOD(txn_checkpoint, (u_int32_t kbyte, u_int32_t min, u_int32_t flags),
+DBENV_METHOD(txn_checkpoint, (uint32_t kbyte, uint32_t min, uint32_t flags),
     (dbenv, kbyte, min, flags))
 
 int DbEnv::txn_recover(DbPreplist *preplist, long count,
-    long *retp, u_int32_t flags)
+    long *retp, uint32_t flags)
 {
 	DB_ENV *dbenv = unwrap(this);
 	DB_PREPLIST *c_preplist;
@@ -1258,12 +1258,12 @@ int DbEnv::txn_recover(DbPreplist *preplist, long count,
 	return (0);
 }
 
-DBENV_METHOD(txn_stat, (DB_TXN_STAT **statp, u_int32_t flags),
+DBENV_METHOD(txn_stat, (DB_TXN_STAT **statp, uint32_t flags),
     (dbenv, statp, flags))
-DBENV_METHOD(txn_stat_print, (u_int32_t flags), (dbenv, flags))
+DBENV_METHOD(txn_stat_print, (uint32_t flags), (dbenv, flags))
 
 int DbEnv::rep_set_transport(int myid, int (*arg)(DbEnv *,
-    const Dbt *, const Dbt *, const DbLsn *, int, u_int32_t))
+    const Dbt *, const Dbt *, const DbLsn *, int, uint32_t))
 {
 	DB_ENV *dbenv = unwrap(this);
 	int ret;
@@ -1276,14 +1276,14 @@ int DbEnv::rep_set_transport(int myid, int (*arg)(DbEnv *,
 	return (ret);
 }
 
-DBENV_METHOD(rep_elect, (u_int32_t nsites, u_int32_t nvotes, u_int32_t flags),
+DBENV_METHOD(rep_elect, (uint32_t nsites, uint32_t nvotes, uint32_t flags),
     (dbenv, nsites, nvotes, flags))
 DBENV_METHOD(rep_flush, (), (dbenv))
-DBENV_METHOD(rep_get_config, (u_int32_t which, int *onoffp),
+DBENV_METHOD(rep_get_config, (uint32_t which, int *onoffp),
     (dbenv, which, onoffp))
-DBENV_METHOD(rep_get_request, (u_int32_t *min, u_int32_t *max),
+DBENV_METHOD(rep_get_request, (uint32_t *min, uint32_t *max),
     (dbenv, min, max))
-DBENV_METHOD(rep_set_request, (u_int32_t min, u_int32_t max), (dbenv, min, max))
+DBENV_METHOD(rep_set_request, (uint32_t min, uint32_t max), (dbenv, min, max))
 
 int DbEnv::rep_process_message(Dbt *control,
     Dbt *rec, int id, DbLsn *ret_lsnp)
@@ -1300,32 +1300,32 @@ int DbEnv::rep_process_message(Dbt *control,
 }
 
 DBENV_METHOD(rep_set_config,
-    (u_int32_t which, int onoff), (dbenv, which, onoff))
+    (uint32_t which, int onoff), (dbenv, which, onoff))
 DBENV_METHOD(rep_start,
-    (Dbt *cookie, u_int32_t flags),
+    (Dbt *cookie, uint32_t flags),
     (dbenv, (DBT *)cookie, flags))
 
-DBENV_METHOD(rep_stat, (DB_REP_STAT **statp, u_int32_t flags),
+DBENV_METHOD(rep_stat, (DB_REP_STAT **statp, uint32_t flags),
     (dbenv, statp, flags))
-DBENV_METHOD(rep_stat_print, (u_int32_t flags), (dbenv, flags))
-DBENV_METHOD(rep_sync, (u_int32_t flags), (dbenv, flags))
+DBENV_METHOD(rep_stat_print, (uint32_t flags), (dbenv, flags))
+DBENV_METHOD(rep_sync, (uint32_t flags), (dbenv, flags))
 
-DBENV_METHOD(rep_get_clockskew, (u_int32_t *fast_clockp, u_int32_t *slow_clockp),
+DBENV_METHOD(rep_get_clockskew, (uint32_t *fast_clockp, uint32_t *slow_clockp),
     (dbenv, fast_clockp, slow_clockp))
-DBENV_METHOD(rep_set_clockskew, (u_int32_t fast_clock, u_int32_t slow_clock),
+DBENV_METHOD(rep_set_clockskew, (uint32_t fast_clock, uint32_t slow_clock),
     (dbenv, fast_clock, slow_clock))
-DBENV_METHOD(rep_get_limit, (u_int32_t *gbytesp, u_int32_t *bytesp),
+DBENV_METHOD(rep_get_limit, (uint32_t *gbytesp, uint32_t *bytesp),
     (dbenv, gbytesp, bytesp))
-DBENV_METHOD(rep_set_limit, (u_int32_t gbytes, u_int32_t bytes),
+DBENV_METHOD(rep_set_limit, (uint32_t gbytes, uint32_t bytes),
     (dbenv, gbytes, bytes))
 
 //
 // Begin advanced replication API method implementations
-DBENV_METHOD(rep_get_nsites, (u_int32_t *n), (dbenv, n))
-DBENV_METHOD(rep_set_nsites, (u_int32_t n), (dbenv, n))
-DBENV_METHOD(rep_get_priority, (u_int32_t *priority),
+DBENV_METHOD(rep_get_nsites, (uint32_t *n), (dbenv, n))
+DBENV_METHOD(rep_set_nsites, (uint32_t n), (dbenv, n))
+DBENV_METHOD(rep_get_priority, (uint32_t *priority),
     (dbenv, priority))
-DBENV_METHOD(rep_set_priority, (u_int32_t priority),
+DBENV_METHOD(rep_set_priority, (uint32_t priority),
     (dbenv, priority))
 DBENV_METHOD(rep_get_timeout, (int which, db_timeout_t * timeout),
     (dbenv, which, timeout))
@@ -1334,7 +1334,7 @@ DBENV_METHOD(rep_set_timeout, (int which, db_timeout_t timeout),
 DBENV_METHOD(repmgr_get_ack_policy, (int *policy), (dbenv, policy))
 DBENV_METHOD(repmgr_set_ack_policy, (int policy), (dbenv, policy))
 
-int DbEnv::repmgr_channel(int eid, DbChannel **dbchannel, u_int32_t flags)
+int DbEnv::repmgr_channel(int eid, DbChannel **dbchannel, uint32_t flags)
 {
 	DB_ENV *dbenv = unwrap(this);
 	DB_CHANNEL *channel;
@@ -1352,8 +1352,8 @@ int DbEnv::repmgr_channel(int eid, DbChannel **dbchannel, u_int32_t flags)
 }
 
 int DbEnv::repmgr_msg_dispatch(
-    void (*arg)(DbEnv *, DbChannel *, Dbt *, u_int32_t, u_int32_t),
-    u_int32_t flags)
+    void (*arg)(DbEnv *, DbChannel *, Dbt *, uint32_t, uint32_t),
+    uint32_t flags)
 {
 	DB_ENV *dbenv = unwrap(this);
 	int ret;
@@ -1385,7 +1385,7 @@ int DbEnv::repmgr_local_site(DbSite **dbsite)
 }	
 
 int DbEnv::repmgr_site(const char *host, u_int port, DbSite **dbsite,
-    u_int32_t flags)
+    uint32_t flags)
 {
 	DB_ENV *dbenv = unwrap(this);
 	DB_SITE *site;
@@ -1421,7 +1421,7 @@ int DbEnv::repmgr_site_by_eid(int eid, DbSite **dbsite)
 DBENV_METHOD(repmgr_site_list, (u_int *countp, DB_REPMGR_SITE **listp),
     (dbenv, countp, listp))
 
-int DbEnv::repmgr_start(int nthreads, u_int32_t flags)
+int DbEnv::repmgr_start(int nthreads, uint32_t flags)
 {
 	DB_ENV *dbenv = unwrap(this);
 	int ret;
@@ -1434,23 +1434,23 @@ int DbEnv::repmgr_start(int nthreads, u_int32_t flags)
 	return (ret);
 }
 
-DBENV_METHOD(repmgr_stat, (DB_REPMGR_STAT **statp, u_int32_t flags),
+DBENV_METHOD(repmgr_stat, (DB_REPMGR_STAT **statp, uint32_t flags),
     (dbenv, statp, flags))
-DBENV_METHOD(repmgr_stat_print, (u_int32_t flags), (dbenv, flags))
+DBENV_METHOD(repmgr_stat_print, (uint32_t flags), (dbenv, flags))
 
 // End advanced replication API method implementations.
 
 DBENV_METHOD(get_timeout,
-    (db_timeout_t *timeoutp, u_int32_t flags),
+    (db_timeout_t *timeoutp, uint32_t flags),
     (dbenv, timeoutp, flags))
 DBENV_METHOD(set_timeout,
-    (db_timeout_t timeout, u_int32_t flags),
+    (db_timeout_t timeout, uint32_t flags),
     (dbenv, timeout, flags))
 
 DBENV_METHOD(backup,
-    (const char *target, u_int32_t flags), (dbenv, target, flags))
+    (const char *target, uint32_t flags), (dbenv, target, flags))
 DBENV_METHOD(dbbackup,
-    (const char *dbfile, const char *target, u_int32_t flags),
+    (const char *dbfile, const char *target, uint32_t flags),
     (dbenv, dbfile, target, flags))
 
 // static method

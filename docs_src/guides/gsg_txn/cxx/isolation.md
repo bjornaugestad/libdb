@@ -78,7 +78,7 @@ For example, the following opens the database such that it supports uncommitted 
 
 int main(void)
 {
-    u_int32_t env_flags = DB_CREATE     |  // If the environment does not
+    uint32_t env_flags = DB_CREATE     |  // If the environment does not
                                            // exist, create it.
                           DB_INIT_LOCK  |  // Initialize locking
                           DB_INIT_LOG   |  // Initialize logging
@@ -86,7 +86,7 @@ int main(void)
                           DB_THREAD     |  // Free-thread the env handle
                           DB_INIT_TXN;     // Initialize transactions
 
-    u_int32_t db_flags = DB_CREATE |           // Create the db if it does
+    uint32_t db_flags = DB_CREATE |           // Create the db if it does
                                                // not exist
                          DB_AUTO_COMMIT |      // Enable auto commit
                          DB_READ_UNCOMMITTED;  // Enable uncommitted reads
@@ -144,7 +144,7 @@ For example, the following creates a transaction that allows committed reads:
 
 int main(void)
 {
-    u_int32_t env_flags = DB_CREATE     |  // If the environment does not
+    uint32_t env_flags = DB_CREATE     |  // If the environment does not
                                            // exist, create it.
                           DB_INIT_LOCK  |  // Initialize locking
                           DB_INIT_LOG   |  // Initialize logging
@@ -155,7 +155,7 @@ int main(void)
     // Notice that we do not have to specify any flags to the database to
     // allow committed reads (this is as opposed to uncommitted reads 
     // where we DO have to specify a flag on the database open.
-    u_int32_t db_flags = DB_CREATE | DB_AUTO_COMMIT;
+    uint32_t db_flags = DB_CREATE | DB_AUTO_COMMIT;
     Db *dbp = NULL;
     const char *file_name = "mydb.db";
 
@@ -248,7 +248,7 @@ The following code fragment turns on snapshot isolation for a transaction:
 
 int main(void)
 {
-    u_int32_t env_flags = DB_CREATE     |  // If the environment does not
+    uint32_t env_flags = DB_CREATE     |  // If the environment does not
                                            // exist, create it.
                           DB_INIT_LOCK  |  // Initialize locking
                           DB_INIT_LOG   |  // Initialize logging
@@ -257,7 +257,7 @@ int main(void)
                           
     // Note that no special flags are required here for snapshot isolation.
     // This is because it will be enabled at the environment level.
-    u_int32_t db_flags = DB_CREATE | DB_AUTO_COMMIT;
+    uint32_t db_flags = DB_CREATE | DB_AUTO_COMMIT;
     Db *dbp = NULL;
     const char *file_name = "mydb.db";
 

@@ -9,7 +9,7 @@ source: docs/api_reference/C/envget_mp_pagesize.html
 #include <db.h>
 
 int
-DB_ENV->get_mp_pagesize(DB_ENV *dbenv, u_int32_t *pagesizep);  
+DB_ENV->get_mp_pagesize(DB_ENV *dbenv, uint32_t *pagesizep);  
 ```
 
 The `DB_ENV->get_mp_pagesize()` method returns the assumed page size used to configure the buffer pool.

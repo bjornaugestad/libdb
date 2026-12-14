@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbsync.html
 #include <db.h>
 
 int
-DB->sync(DB *db, u_int32_t flags);  
+DB->sync(DB *db, uint32_t flags);  
 ```
 
 The `DB->sync()` method flushes any cached information to disk. This method operates on the database file level, so if the file contains multiple database handles then this method will flush to disk any information that is cached for any of those handles.

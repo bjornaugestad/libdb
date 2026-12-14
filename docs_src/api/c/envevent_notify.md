@@ -10,7 +10,7 @@ source: docs/api_reference/C/envevent_notify.html
 
 int
 DB_ENV->set_event_notify(DB_ENV *dbenv,
-    void (*db_event_fcn)(DB_ENV *dbenv, u_int32_t event, 
+    void (*db_event_fcn)(DB_ENV *dbenv, uint32_t event, 
     void *event_info));  
 ```
 

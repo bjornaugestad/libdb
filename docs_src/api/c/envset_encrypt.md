@@ -9,7 +9,7 @@ source: docs/api_reference/C/envset_encrypt.html
 #include <db.h>
 
 int
-DB_ENV->set_encrypt(DB_ENV *dbenv, const char *passwd, u_int32_t flags);  
+DB_ENV->set_encrypt(DB_ENV *dbenv, const char *passwd, uint32_t flags);  
 ```
 
 Set the password used by the Berkeley DB library to perform encryption and decryption.

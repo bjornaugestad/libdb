@@ -50,7 +50,7 @@ db_vector_base_iterator(const db_vector_base_iterator< T > &vi)
 ```
 
 ``` c
-db_vector_base_iterator(db_container *powner, u_int32_t b_bulk_retrieval=0,
+db_vector_base_iterator(db_container *powner, uint32_t b_bulk_retrieval=0,
     bool rmw=false, bool directdbget=true,
     bool readonly=false)
  

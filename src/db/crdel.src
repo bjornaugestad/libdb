@@ -42,7 +42,7 @@ BEGIN	inmem_create	44	138
 ARG	fileid	int32_t		ld
 DBT	name	DBT		s
 DBT	fid	DBT		s
-ARG	pgsize	u_int32_t	lu
+ARG	pgsize	uint32_t	lu
 END
 
 /*

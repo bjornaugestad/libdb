@@ -65,7 +65,7 @@ For example, to open a secondary database and associate it to a primary database
 ...
 
 DB *dbp, *sdbp;    /* Primary and secondary DB handles */
-u_int32_t flags;   /* Primary database open flags */
+uint32_t flags;   /* Primary database open flags */
 int ret;           /* Function return value */
 
 /* Primary */

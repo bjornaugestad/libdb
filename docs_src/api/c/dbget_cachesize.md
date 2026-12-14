@@ -10,7 +10,7 @@ source: docs/api_reference/C/dbget_cachesize.html
 
 int
 DB->get_cachesize(DB *db,
-    u_int32_t *gbytesp, u_int32_t *bytesp, int *ncachep);  
+    uint32_t *gbytesp, uint32_t *bytesp, int *ncachep);  
 ```
 
 The `DB->get_cachesize()` method returns the current size and composition of the cache. These values may be set using the <a href="dbset_cachesize.md" class="xref" title="DB-&gt;set_cachesize()">DB-&gt;set_cachesize()</a> method.

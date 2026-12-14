@@ -9,7 +9,7 @@ source: docs/api_reference/C/envset_lk_max_locks.html
 #include <db.h>
 
 int
-DB_ENV->set_lk_max_locks(DB_ENV *dbenv, u_int32_t max);  
+DB_ENV->set_lk_max_locks(DB_ENV *dbenv, uint32_t max);  
 ```
 
 This method is deprecated. Instead, use <a href="envset_memory_init.md" class="xref" title="DB_ENV-&gt;set_memory_init()">DB_ENV-&gt;set_memory_init()</a>, <a href="envset_memory_max.md" class="xref" title="DB_ENV-&gt;set_memory_max()">DB_ENV-&gt;set_memory_max()</a>, and <a href="envset_lk_tablesize.md" class="xref" title="DB_ENV-&gt;set_lk_tablesize()">DB_ENV-&gt;set_lk_tablesize()</a>.

@@ -9,7 +9,7 @@ source: docs/api_reference/C/seqremove.html
 #include <db.h>
 
 int
-DB_SEQUENCE->remove(DB_SEQUENCE *seq, DB_TXN *txnid, u_int32_t flags);  
+DB_SEQUENCE->remove(DB_SEQUENCE *seq, DB_TXN *txnid, uint32_t flags);  
 ```
 
 The `DB_SEQUENCE->remove()` method removes the sequence from the database. This method should not be called if there are other open handles on this sequence.

@@ -8,7 +8,7 @@ source: docs/api_reference/STL/stlBulkRetrievalOptionbulk_buf_size.html
 ### Function Details
 
 ``` c
-u_int32_t bulk_buf_size()
+uint32_t bulk_buf_size()
  
 ```
 

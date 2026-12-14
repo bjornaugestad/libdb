@@ -9,7 +9,7 @@ source: docs/api_reference/C/envset_tx_max.html
 #include <db.h>
 
 int
-DB_ENV->set_tx_max(DB_ENV *dbenv, u_int32_t max);  
+DB_ENV->set_tx_max(DB_ENV *dbenv, uint32_t max);  
 ```
 
 Configure the Berkeley DB database environment to support at least **max** active transactions. This value bounds the size of the memory allocated for transactions. Child transactions are counted as active until they either commit or abort.

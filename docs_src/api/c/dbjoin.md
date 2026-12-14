@@ -10,7 +10,7 @@ source: docs/api_reference/C/dbjoin.html
 
 int
 DB->join(DB *primary,
-    DBC **curslist, DBC **dbcp, u_int32_t flags);  
+    DBC **curslist, DBC **dbcp, uint32_t flags);  
 ```
 
 The `DB->join()` method creates a specialized join cursor for use in performing equality or natural joins on secondary indices. For information on how to organize your data to use this functionality, see <a href="../../guides/programmer_reference/am_cursor.md#am_join" class="olink">Equality join</a>.

@@ -9,7 +9,7 @@ source: docs/api_reference/C/envget_flags.html
 #include <db.h>
 
 int
-DB_ENV->get_flags(DB_ENV *dbenv, u_int32_t *flagsp);  
+DB_ENV->get_flags(DB_ENV *dbenv, uint32_t *flagsp);  
 ```
 
 The `DB_ENV->get_flags()` method returns the configuration flags set for a <a href="env.md" class="link" title="Chapter 5.  The DB_ENV Handle">DB_ENV</a> handle. These flags are set using the <a href="envset_flags.md" class="xref" title="DB_ENV-&gt;set_flags()">DB_ENV-&gt;set_flags()</a> method.

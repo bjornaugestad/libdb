@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbget_q_extentsize.html
 #include <db.h>
 
 int
-DB->get_q_extentsize(DB *db, u_int32_t *extentsizep);  
+DB->get_q_extentsize(DB *db, uint32_t *extentsizep);  
 ```
 
 The `DB->get_q_extentsize()` method returns the number of pages in an extent. This value is used only for Queue databases and is set using the <a href="dbset_q_extentsize.md" class="xref" title="DB-&gt;set_q_extentsize()">DB-&gt;set_q_extentsize()</a> method.

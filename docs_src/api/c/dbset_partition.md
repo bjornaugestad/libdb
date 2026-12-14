@@ -9,8 +9,8 @@ source: docs/api_reference/C/dbset_partition.html
 #include <db.h>
 
 int
-DB->set_partition(DB * db, u_int32_t parts,  DBT *keys,
-    u_int32_t (*db_partition_fcn) (DB *db, DBT *key));  
+DB->set_partition(DB * db, uint32_t parts,  DBT *keys,
+    uint32_t (*db_partition_fcn) (DB *db, DBT *key));  
 ```
 
 Set up partitioning for a database. Partitioning may be used on either BTREE or HASH databases. Partitions may be specified by either a set of keys specifying a range of values in each partition or with a callback function that returns the number of the partition to put a specific key. Partition range keys may only be specified for BTREE databases.

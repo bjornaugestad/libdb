@@ -8,7 +8,7 @@ source: docs/api_reference/STL/stldb_base_iteratorset_bulk_buffer.html
 ### Function Details
 
 ``` c
-bool set_bulk_buffer(u_int32_t sz)
+bool set_bulk_buffer(uint32_t sz)
  
 ```
 

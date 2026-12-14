@@ -10,7 +10,7 @@ source: docs/api_reference/C/envset_timeout.html
 
 int
 DB_ENV->set_timeout(DB_ENV *dbenv, db_timeout_t timeout, 
-    u_int32_t flags);  
+    uint32_t flags);  
 ```
 
 The `DB_ENV->set_timeout()` method sets timeout values for locks or transactions in the database environment, and the wait time for a process to exit the environment when <a href="envopen.md#envopen_DB_REGISTER" class="link">DB_REGISTER</a> recovery is needed.

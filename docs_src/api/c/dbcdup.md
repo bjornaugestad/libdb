@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbcdup.html
 #include <db.h>
 
 int
-DBcursor->dup(DBC *DBcursor, DBC **cursorp, u_int32_t flags);  
+DBcursor->dup(DBC *DBcursor, DBC **cursorp, uint32_t flags);  
 ```
 
 The `DBcursor->dup()` method creates a new cursor that uses the same transaction and locker ID as the original cursor. This is useful when an application is using locking and requires two or more cursors in the same thread of control.

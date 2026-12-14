@@ -341,10 +341,10 @@ Now we assign data to the `Dbt`s that we will use to write the new information t
 
 ``` c
         key.set_data(buf);
-        key.set_size((u_int32_t)strlen(buf));
+        key.set_size((uint32_t)strlen(buf));
 
         data.set_data(rbuf);
-        data.set_size((u_int32_t)strlen(rbuf));  
+        data.set_size((uint32_t)strlen(rbuf));  
 ```
 
 Having done that, we can write the new information to the database. Remember that this application uses autocommit, so no explicit transaction management is required. Also, the database is not configured for duplicate records, so the data portion of a record is overwritten if the provided key already exists in the database. However, in this case DB returns `DB_KEYEXIST` — which we ignore.
@@ -386,7 +386,7 @@ int SimpleTxn::print_stocks(Db *dbp)
 #define MAXDATASIZE 20
     char keybuf[MAXKEYSIZE + 1], databuf[MAXDATASIZE + 1];
     int ret, t_ret;
-    u_int32_t keysize, datasize;
+    uint32_t keysize, datasize;
 
     if ((ret = dbp->cursor(NULL, &dbc, 0)) != 0) {
         dbp->err(ret, "can't open cursor");

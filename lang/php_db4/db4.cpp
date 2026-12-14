@@ -943,7 +943,7 @@ ZEND_NAMED_FUNCTION(_wrap_db_txn_abort)
 ZEND_NAMED_FUNCTION(_wrap_db_txn_commit)
 {
     struct php_DB_TXN *ptxn;
-    u_int32_t flags = 0;
+    uint32_t flags = 0;
     int ret;
     zval *self;
 
@@ -1002,7 +1002,7 @@ ZEND_NAMED_FUNCTION(_wrap_db_txn_id)
 ZEND_NAMED_FUNCTION(_wrap_db_txn_set_timeout)
 {
     DB_TXN *txn;
-    u_int32_t flags = 0;
+    uint32_t flags = 0;
     long timeout;
     int ret;
 
@@ -1112,7 +1112,7 @@ ZEND_NAMED_FUNCTION(_wrap_db_open)
     char *file = NULL, *database = NULL;
     long filelen = 0, databaselen = 0;
     DBTYPE type = DB_BTREE;
-    u_int32_t flags = DB_CREATE;
+    uint32_t flags = DB_CREATE;
     int mode = 0;
     int ret;
     
@@ -1172,7 +1172,7 @@ ZEND_NAMED_FUNCTION(_wrap_db_del)
     DB *db = NULL;
     DB_TXN *txn = NULL;
     zval *txn_obj = NULL;
-    u_int32_t flags;
+    uint32_t flags;
     DBT key;
     char *keyname;
     int keylen;
@@ -1204,7 +1204,7 @@ ZEND_NAMED_FUNCTION(_wrap_db_get)
     DBT key, value;
     char *keyname;
     int keylen;
-    u_int32_t flags = 0;
+    uint32_t flags = 0;
 
     getDbFromThis(db);
     if(zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "s|Ol", &keyname, &keylen, 
@@ -1237,7 +1237,7 @@ ZEND_NAMED_FUNCTION(_wrap_db_pget)
     char *keyname;
     int keylen;
     zval *z_pkey;
-    u_int32_t flags = 0;
+    uint32_t flags = 0;
 
     getDbFromThis(db);
     if(zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "sz|Ol", 
@@ -1306,7 +1306,7 @@ ZEND_NAMED_FUNCTION(_wrap_db_set_encrypt)
     DB *db = NULL;
     char *pass;
     long passlen;
-	u_int32_t flags = 0;
+	uint32_t flags = 0;
     getDbFromThis(db);
     if(zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "s|l", &pass, &passlen,
 							 &flags) == FAILURE)
@@ -1324,7 +1324,7 @@ ZEND_NAMED_FUNCTION(_wrap_db_get_encrypt_flags)
     DB *db = NULL;
 
     getDbFromThis(db);
-	u_int32_t flags = 0;
+	uint32_t flags = 0;
 	if (db->get_encrypt_flags(db, &flags) != 0)
 			RETURN_FALSE;
 	RETURN_LONG(flags);
@@ -1339,7 +1339,7 @@ ZEND_NAMED_FUNCTION(_wrap_db_stat)
     DB_TXN *txn = NULL;
     zval *txn_obj = NULL;
     DBTYPE type;
-    u_int32_t flags = 0;
+    uint32_t flags = 0;
 
     getDbFromThis(db);
     if(zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "|zl", &txn_obj, db_txn_ce, &flags) == FAILURE) {
@@ -1451,7 +1451,7 @@ ZEND_NAMED_FUNCTION(_wrap_db_join)
     zval **z_cursor;
     int num_cursors, rv, i;
 
-    u_int32_t flags = 0;
+    uint32_t flags = 0;
 
     getDbFromThis(db);
     if(zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "a|l", 
@@ -1539,7 +1539,7 @@ ZEND_NAMED_FUNCTION(_wrap_db_truncate)
     DB_TXN *txn = NULL;
     zval *txn_obj = NULL;
     long flags = DB_AUTO_COMMIT;
-    u_int32_t countp;
+    uint32_t countp;
 
     getDbFromThis(db);
     if(zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "|Ol", 
@@ -1566,7 +1566,7 @@ ZEND_NAMED_FUNCTION(_wrap_db_cursor)
     DB_TXN *txn = NULL;
     zval *txn_obj = NULL, *self;
     DBC *cursor = NULL;
-    u_int32_t flags = 0;
+    uint32_t flags = 0;
     int ret;
 
     self = getThis();
@@ -1657,7 +1657,7 @@ ZEND_NAMED_FUNCTION(_wrap_dbc_del)
 ZEND_NAMED_FUNCTION(_wrap_dbc_dup)
 {
     DBC *dbc, *newdbc;
-    u_int32_t flags = 0;
+    uint32_t flags = 0;
     int ret;
 
     if(zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "|l", &flags) == FAILURE) return;
@@ -1679,7 +1679,7 @@ ZEND_NAMED_FUNCTION(_wrap_dbc_get)
     DBC *dbc;
     DBT key, value;
     zval *zkey, *zvalue;
-    u_int32_t flags = DB_NEXT;
+    uint32_t flags = DB_NEXT;
     zval *self;
     int ret;
     
@@ -1715,7 +1715,7 @@ ZEND_NAMED_FUNCTION(_wrap_dbc_pget)
     DBC *dbc;
     DBT key, pkey, value;
     zval *zkey, *zvalue, *zpkey;
-    u_int32_t flags = DB_NEXT;
+    uint32_t flags = DB_NEXT;
     zval *self;
     int ret;
     
@@ -1756,7 +1756,7 @@ ZEND_NAMED_FUNCTION(_wrap_dbc_put)
     DBT key, value;
     char *keyname, *dataname;
     int keylen, datalen;
-    u_int32_t flags = 0;
+    uint32_t flags = 0;
     int ret;
 
     getDbcFromThis(dbc);
@@ -1800,7 +1800,7 @@ void php_db4_error(const DB_ENV *dp, const char *errpfx, const char *msg)
 ZEND_NAMED_FUNCTION(_wrap_new_DbEnv) 
 {
     DB_ENV *dbenv;
-    u_int32_t flags = 0;
+    uint32_t flags = 0;
 
     if(zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "|l", &flags) == FAILURE)
     {
@@ -1822,7 +1822,7 @@ ZEND_NAMED_FUNCTION(_wrap_db_env_close)
 {
     struct php_DB_ENV *pdb;
     DbEnv *dbe;
-    u_int32_t flags = 0;
+    uint32_t flags = 0;
     
     pdb = php_db4_getPhpDbEnvFromObj(getThis() TSRMLS_CC);
     if(!pdb || !pdb->dbenv) { 
@@ -1847,7 +1847,7 @@ ZEND_NAMED_FUNCTION(_wrap_db_env_dbremove)
     zval *txn_obj;
     char *filename=NULL, *database=NULL;
     int filenamelen, databaselen;
-    u_int32_t flags = 0;
+    uint32_t flags = 0;
 
     getDbEnvFromThis(dbenv);
     if(zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "O!s|sl", &txn_obj, db_txn_ce, 
@@ -1875,7 +1875,7 @@ ZEND_NAMED_FUNCTION(_wrap_db_env_dbrename)
     zval *txn_obj;
     char *filename=NULL, *database=NULL, *newname=NULL;
     int filenamelen, databaselen, newnamelen;
-    u_int32_t flags = 0;
+    uint32_t flags = 0;
 
     getDbEnvFromThis(dbenv);
     if(zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "O!sss|l", &txn_obj, db_txn_ce, 
@@ -1903,7 +1903,7 @@ ZEND_NAMED_FUNCTION(_wrap_db_env_open)
     zval *self;
     char *home = NULL;
     long  homelen;
-    u_int32_t flags = DB_CREATE  | DB_INIT_LOCK | DB_INIT_LOG | \
+    uint32_t flags = DB_CREATE  | DB_INIT_LOCK | DB_INIT_LOG | \
             DB_INIT_MPOOL | DB_INIT_TXN ;
     int mode = 0666;
     int ret;
@@ -1932,7 +1932,7 @@ ZEND_NAMED_FUNCTION(_wrap_db_env_remove)
     zval *self;
     char *home;
     long homelen;
-    u_int32_t flags = 0;
+    uint32_t flags = 0;
     self = getThis();
     getDbEnvFromThis(dbenv);
 	dbe = DbEnv::get_DbEnv(dbenv);
@@ -1970,7 +1970,7 @@ ZEND_NAMED_FUNCTION(_wrap_db_env_set_encrypt)
     zval *self;
     char *pass;
     long passlen;
-	u_int32_t flags = 0;
+	uint32_t flags = 0;
     self = getThis();
     getDbEnvFromThis(dbenv);
     if(zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "s|l", &pass, &passlen,
@@ -1988,7 +1988,7 @@ ZEND_NAMED_FUNCTION(_wrap_db_env_get_encrypt_flags)
 {
     DB_ENV *dbenv;
     zval *self;
-	u_int32_t flags = 0;
+	uint32_t flags = 0;
     self = getThis();
     getDbEnvFromThis(dbenv);
 	if (dbenv->get_encrypt_flags(dbenv, &flags) != 0)
@@ -2006,7 +2006,7 @@ ZEND_NAMED_FUNCTION(_wrap_db_env_txn_begin)
     zval *self;
     zval *cursor_array;
     zval *parenttxn_obj = NULL;
-    u_int32_t flags = 0;
+    uint32_t flags = 0;
     int ret;
 
     self = getThis();
@@ -2038,9 +2038,9 @@ ZEND_NAMED_FUNCTION(_wrap_db_env_txn_checkpoint)
 {
     DB_ENV *dbenv;
     zval *self;
-    u_int32_t kbytes = 0;
-    u_int32_t mins = 0;
-    u_int32_t flags = 0;
+    uint32_t kbytes = 0;
+    uint32_t mins = 0;
+    uint32_t flags = 0;
     int ret;
 
     self = getThis();

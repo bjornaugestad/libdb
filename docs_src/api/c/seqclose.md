@@ -9,7 +9,7 @@ source: docs/api_reference/C/seqclose.html
 #include <db.h>
 
 int
-DB_SEQUENCE->close(DB_SEQUENCE *seq, u_int32_t flags);  
+DB_SEQUENCE->close(DB_SEQUENCE *seq, uint32_t flags);  
 ```
 
 The `DB_SEQUENCE->close()` method closes the sequence handle. Any unused cached values are lost.

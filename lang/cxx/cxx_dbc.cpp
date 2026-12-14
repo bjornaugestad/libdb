@@ -46,14 +46,14 @@ Dbc::~Dbc()
 }
 
 DBC_METHOD(close, (void), (dbc), DB_RETOK_STD)
-DBC_METHOD(cmp, (Dbc *other_cursor, int *result, u_int32_t _flags),
+DBC_METHOD(cmp, (Dbc *other_cursor, int *result, uint32_t _flags),
     (dbc, other_cursor, result, _flags), DB_RETOK_STD)
-DBC_METHOD(count, (db_recno_t *countp, u_int32_t _flags),
+DBC_METHOD(count, (db_recno_t *countp, uint32_t _flags),
     (dbc, countp, _flags), DB_RETOK_STD)
-DBC_METHOD(del, (u_int32_t _flags),
+DBC_METHOD(del, (uint32_t _flags),
     (dbc, _flags), DB_RETOK_DBCDEL)
 
-int Dbc::dup(Dbc** cursorp, u_int32_t _flags)
+int Dbc::dup(Dbc** cursorp, uint32_t _flags)
 {
 	int ret;
 	DBC *dbc = this;
@@ -71,7 +71,7 @@ int Dbc::dup(Dbc** cursorp, u_int32_t _flags)
 	return (ret);
 }
 
-int Dbc::get(Dbt* key, Dbt *data, u_int32_t _flags)
+int Dbc::get(Dbt* key, Dbt *data, uint32_t _flags)
 {
 	int ret;
 	DBC *dbc = this;
@@ -93,7 +93,7 @@ int Dbc::get(Dbt* key, Dbt *data, u_int32_t _flags)
 	return (ret);
 }
 
-int Dbc::pget(Dbt* key, Dbt *pkey, Dbt *data, u_int32_t _flags)
+int Dbc::pget(Dbt* key, Dbt *pkey, Dbt *data, uint32_t _flags)
 {
 	int ret;
 	DBC *dbc = this;
@@ -116,7 +116,7 @@ int Dbc::pget(Dbt* key, Dbt *pkey, Dbt *data, u_int32_t _flags)
 	return (ret);
 }
 
-DBC_METHOD(put, (Dbt* key, Dbt *data, u_int32_t _flags),
+DBC_METHOD(put, (Dbt* key, Dbt *data, uint32_t _flags),
     (dbc, key, data, _flags), DB_RETOK_DBCPUT)
 DBC_METHOD(get_priority, (DB_CACHE_PRIORITY *priorityp),
     (dbc, priorityp), DB_RETOK_STD)

@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbdel.html
 #include <db.h>
 
 int
-DB->del(DB *db, DB_TXN *txnid, DBT *key, u_int32_t flags);  
+DB->del(DB *db, DB_TXN *txnid, DBT *key, uint32_t flags);  
 ```
 
 The `DB->del()` method removes key/data pairs from the database. The key/data pair associated with the specified **key** is discarded from the database. In the presence of duplicate key values, all records associated with the designated key will be discarded.

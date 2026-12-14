@@ -9,7 +9,7 @@ source: docs/api_reference/C/repget_timeout.html
 #include <db.h>
 
 int
-DB_ENV->rep_get_timeout(DB_ENV *env, int which, u_int32_t *timeoutp);  
+DB_ENV->rep_get_timeout(DB_ENV *env, int which, uint32_t *timeoutp);  
 ```
 
 The `DB_ENV->rep_get_timeout()` method returns the timeout value for the specified **which** parameter. Timeout values can be managed using the <a href="repset_timeout.md" class="xref" title="DB_ENV-&gt;rep_set_timeout()">DB_ENV-&gt;rep_set_timeout()</a> method.

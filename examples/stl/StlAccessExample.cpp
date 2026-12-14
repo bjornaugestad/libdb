@@ -88,7 +88,7 @@ void AccessExample::run()
 	//
 	char buf[1024], rbuf[1024];
 	char *p, *t;
-	u_int32_t len;
+	uint32_t len;
 
 	for (;;) {
 		// Acquire user input string as key.
@@ -99,7 +99,7 @@ void AccessExample::run()
 		if (cin.eof())
 			break;
 
-		if ((len = (u_int32_t)strlen(buf)) <= 0)
+		if ((len = (uint32_t)strlen(buf)) <= 0)
 			continue;
 		if (strcmp(buf, "quit") == 0)
 			break;

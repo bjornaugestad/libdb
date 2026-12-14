@@ -9,7 +9,7 @@ source: docs/api_reference/C/dbcdel.html
 #include <db.h>
 
 int
-DBcursor->del(DBC *DBcursor, u_int32_t flags);  
+DBcursor->del(DBC *DBcursor, uint32_t flags);  
 ```
 
 The `DBcursor->del()` method deletes the key/data pair to which the cursor refers.
