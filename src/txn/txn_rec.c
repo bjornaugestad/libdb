@@ -423,7 +423,7 @@ int __txn_restore_txn(ENV *env, DB_LSN *lsnp, __txn_prepare_args *argp)
  * PUBLIC: int __txn_recycle_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __txn_recycle_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __txn_recycle_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp __attribute__((unused)), db_recops op, void *info)
 {
     __txn_recycle_args *argp;
     int ret;

@@ -51,7 +51,7 @@ static int __fop_rename_42_recover_int(ENV *, DBT *, DB_LSN *, db_recops, void *
 /*
  *	Recovery function for create.
  */
-int __fop_create_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __fop_create_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info __attribute__((unused)))
 {
     __fop_create_args *argp;
     DB_FH *fhp;
@@ -113,7 +113,7 @@ out:
 /*
  *	Recovery function for create.
  */
-int __fop_create_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __fop_create_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info __attribute__((unused)))
 {
     __fop_create_args *argp;
     DB_FH *fhp;
@@ -166,7 +166,7 @@ out:
 /*
  *	Recovery function for remove.
  */
-int __fop_remove_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __fop_remove_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info __attribute__((unused)))
 {
     __fop_remove_args *argp;
     int ret;
@@ -194,7 +194,7 @@ out:
 /*
  *	Recovery function for writechunk.
  */
-int __fop_write_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __fop_write_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info __attribute__((unused)))
 {
     __fop_write_args *argp;
     int ret;
@@ -220,7 +220,7 @@ int __fop_write_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
 /*
  *	Recovery function for writechunk.
  */
-int __fop_write_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __fop_write_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info __attribute__((unused)))
 {
     __fop_write_args *argp;
     int ret;

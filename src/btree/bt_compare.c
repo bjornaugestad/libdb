@@ -144,7 +144,7 @@ int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
  *
  * PUBLIC: int __bam_defcmp (DB *, const DBT *, const DBT *);
  */
-int __bam_defcmp(DB *dbp, const DBT *a, const DBT *b)
+int __bam_defcmp(DB *dbp __attribute__((unused)), const DBT *a, const DBT *b)
 {
     size_t len;
     uint8_t *p1, *p2;
@@ -174,7 +174,7 @@ int __bam_defcmp(DB *dbp, const DBT *a, const DBT *b)
  *
  * PUBLIC: size_t __bam_defpfx (DB *, const DBT *, const DBT *);
  */
-size_t __bam_defpfx( DB *dbp, const DBT *a, const DBT *b)
+size_t __bam_defpfx( DB *dbp __attribute__((unused)), const DBT *a, const DBT *b)
 {
     size_t cnt, len;
     uint8_t *p1, *p2;

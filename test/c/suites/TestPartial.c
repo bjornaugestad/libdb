@@ -34,24 +34,24 @@ static int Getkeystring(DB *, const DBT *, const DBT *, DBT *);
 static void OpenDb(CuTest *, DB *, DB **, const char *, DBTYPE, uint32_t);
 static void PopulateDb(CuTest *, DB *, uint32_t, uint32_t);
 
-int TestPartialSuiteSetup(CuSuite *ct)
+int TestPartialSuiteSetup(CuSuite *ct __attribute__((unused)))
 {
     return (0);
 }
 
-int TestPartialSuiteTeardown(CuSuite *ct)
+int TestPartialSuiteTeardown(CuSuite *ct __attribute__((unused)))
 {
     return (0);
 }
 
-int TestPartialTestSetup(CuTest *ct)
+int TestPartialTestSetup(CuTest *ct __attribute__((unused)))
 {
     remove(dbName);
     remove(sdbName);
     return (0);
 }
 
-int TestPartialTestTeardown(CuTest *ct)
+int TestPartialTestTeardown(CuTest *ct __attribute__((unused)))
 {
     remove(dbName);
     remove(sdbName);
@@ -335,7 +335,7 @@ static void OpenDb(CuTest *ct, DB *ldbp, DB **dbpp, const char *dbName, DBTYPE t
     *dbpp = dbp;
 }
 
-static int Getkeystring(DB *secondary, const DBT *pkey, const DBT *pdata, DBT *skey)
+static int Getkeystring(DB *secondary __attribute__((unused)), const DBT *pkey, const DBT *pdata, DBT *skey)
 {
     memset(skey, 0, sizeof(DBT));
     skey->data = pdata->data;

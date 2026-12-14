@@ -43,7 +43,7 @@ static int __cdsgroup_abort(DB_TXN *txn)
     return (__cdsgroup_notsup(txn->mgrp->env, "abort"));
 }
 
-static int __cdsgroup_commit( DB_TXN *txn, uint32_t flags)
+static int __cdsgroup_commit( DB_TXN *txn, uint32_t flags __attribute__((unused)))
 {
     DB_LOCKER *locker;
     DB_LOCKREQ lreq;
@@ -72,7 +72,7 @@ static int __cdsgroup_commit( DB_TXN *txn, uint32_t flags)
     return (ret);
 }
 
-static int __cdsgroup_discard( DB_TXN *txn, uint32_t flags)
+static int __cdsgroup_discard( DB_TXN *txn, uint32_t flags __attribute__((unused)))
 {
     return (__cdsgroup_notsup(txn->mgrp->env, "discard"));
 }
@@ -82,37 +82,37 @@ static uint32_t __cdsgroup_id(DB_TXN *txn)
     return (txn->txnid);
 }
 
-static int __cdsgroup_prepare( DB_TXN *txn, uint8_t *gid)
+static int __cdsgroup_prepare( DB_TXN *txn, uint8_t *gid __attribute__((unused)))
 {
     return (__cdsgroup_notsup(txn->mgrp->env, "prepare"));
 }
 
-static int __cdsgroup_get_name( DB_TXN *txn, const char **namep)
+static int __cdsgroup_get_name( DB_TXN *txn, const char **namep __attribute__((unused)))
 {
     return (__cdsgroup_notsup(txn->mgrp->env, "get_name"));
 }
 
-static int __cdsgroup_set_name( DB_TXN *txn, const char *name)
+static int __cdsgroup_set_name( DB_TXN *txn, const char *name __attribute__((unused)))
 {
     return (__cdsgroup_notsup(txn->mgrp->env, "set_name"));
 }
 
-static int __cdsgroup_set_timeout( DB_TXN *txn, db_timeout_t timeout, uint32_t flags)
+static int __cdsgroup_set_timeout( DB_TXN *txn, db_timeout_t timeout __attribute__((unused)), uint32_t flags __attribute__((unused)))
 {
     return (__cdsgroup_notsup(txn->mgrp->env, "set_timeout"));
 }
 
-static int __cdsgroup_get_priority( DB_TXN *txn, uint32_t *priorityp)
+static int __cdsgroup_get_priority( DB_TXN *txn, uint32_t *priorityp __attribute__((unused)))
 {
     return (__cdsgroup_notsup(txn->mgrp->env, "get_priority"));
 }
 
-static int __cdsgroup_set_priority( DB_TXN *txn, uint32_t priority)
+static int __cdsgroup_set_priority( DB_TXN *txn, uint32_t priority __attribute__((unused)))
 {
     return (__cdsgroup_notsup(txn->mgrp->env, "set_priority"));
 }
 
-static int __cdsgroup_set_commit_token( DB_TXN *txn, DB_TXN_TOKEN *tokenp)
+static int __cdsgroup_set_commit_token( DB_TXN *txn, DB_TXN_TOKEN *tokenp __attribute__((unused)))
 {
     return (__cdsgroup_notsup(txn->mgrp->env, "set_commit_token"));
 }
@@ -125,7 +125,7 @@ static int __cdsgroup_set_commit_token( DB_TXN *txn, DB_TXN_TOKEN *tokenp)
  *	NULL, and leaving the slot itself NULL meant an indirect call through a
  *	NULL function pointer instead.
  */
-static void __cdsgroup_set_txn_lsnp( DB_TXN *txn, DB_LSN **rlsnp, DB_LSN **lsnp)
+static void __cdsgroup_set_txn_lsnp( DB_TXN *txn __attribute__((unused)), DB_LSN **rlsnp, DB_LSN **lsnp)
 {
     if (rlsnp != NULL)
         *rlsnp = NULL;

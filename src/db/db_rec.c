@@ -550,7 +550,7 @@ out:
  * PUBLIC: int __db_debug_recover __P((ENV *,
  * PUBLIC:     DBT *, DB_LSN *, db_recops, void *));
  */
-int __db_debug_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_debug_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op __attribute__((unused)), void *info __attribute__((unused)))
 {
     __db_debug_args *argp;
     int ret;
@@ -1103,7 +1103,7 @@ out:
  * PUBLIC: int __db_cksum_recover __P((ENV *,
  * PUBLIC:      DBT *, DB_LSN *, db_recops, void *));
  */
-int __db_cksum_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __db_cksum_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp __attribute__((unused)), db_recops op __attribute__((unused)), void *info __attribute__((unused)))
 {
     __db_cksum_args *argp;
     int ret;

@@ -125,12 +125,12 @@ static int two_done(void *);
         assert(__ret == 0);                                                                        \
     } while (0)
 
-int TestChannelSuiteSetup(CuSuite *suite)
+int TestChannelSuiteSetup(CuSuite *suite __attribute__((unused)))
 {
     return (0);
 }
 
-int TestChannelSuiteTeardown(CuSuite *suite)
+int TestChannelSuiteTeardown(CuSuite *suite __attribute__((unused)))
 {
     return (0);
 }
@@ -169,7 +169,7 @@ int TestChannelTestTeardown(CuTest *test)
     return (ret);
 }
 
-static void myerrcall(const DB_ENV *dbenv, const char *errpfx, const char *msg)
+static void myerrcall(const DB_ENV *dbenv, const char *errpfx __attribute__((unused)), const char *msg)
 {
     struct report *rpt = get_rpt(dbenv);
 
@@ -823,7 +823,7 @@ static int await_condition(PRED pred, void *ctx, long limit)
     return (0);
 }
 
-static void notify(DB_ENV *dbenv, uint32_t event, void *unused)
+static void notify(DB_ENV *dbenv, uint32_t event, void *unused __attribute__((unused)))
 {
     struct channel_test_globals *g;
     struct env_info *info;
@@ -989,7 +989,7 @@ static void msg_disp3(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg
     rpt->ret = ret;
     rpt->done = 1;
 }
-static void msg_disp4(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg, uint32_t flags)
+static void msg_disp4(DB_ENV *dbenv, DB_CHANNEL *ch __attribute__((unused)), DBT *request, uint32_t nseg, uint32_t flags)
 {
     CuTest *ct;
     struct reports *rpts = ((struct env_info *)dbenv->app_private)->rpts;
@@ -1016,7 +1016,7 @@ static void msg_disp4(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg
     rpt->done = 1;
 }
 
-static void msg_disp5(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg, uint32_t flags)
+static void msg_disp5(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg, uint32_t flags __attribute__((unused)))
 {
     struct report *rpt = get_rpt(dbenv);
     DBT answer;

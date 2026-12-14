@@ -62,12 +62,12 @@ int backup_close(DB_ENV *, const char *, void *);
 
 char *data_dirs[3] = {"DATA1", "DATA2", NULL};
 
-int TestDbHotBackupSuiteSetup(CuSuite *suite)
+int TestDbHotBackupSuiteSetup(CuSuite *suite __attribute__((unused)))
 {
     return (0);
 }
 
-int TestDbHotBackupSuiteTeardown(CuSuite *suite)
+int TestDbHotBackupSuiteTeardown(CuSuite *suite __attribute__((unused)))
 {
     return (0);
 }
@@ -733,7 +733,7 @@ err:
     return (ret);
 }
 
-int backup_open(DB_ENV *dbenv, const char *dbname, const char *target, void **handle)
+int backup_open(DB_ENV *dbenv __attribute__((unused)), const char *dbname, const char *target, void **handle)
 {
     DB_FH *fp;
     const char *t_target;
@@ -759,7 +759,7 @@ int backup_open(DB_ENV *dbenv, const char *dbname, const char *target, void **ha
     return (ret);
 }
 
-int backup_write(DB_ENV *dbenv, uint32_t gigs, uint32_t offset, uint32_t size, uint8_t *buf,
+int backup_write(DB_ENV *dbenv __attribute__((unused)), uint32_t gigs __attribute__((unused)), uint32_t offset __attribute__((unused)), uint32_t size, uint8_t *buf,
     void *handle)
 {
     DB_FH *fp;
@@ -780,7 +780,7 @@ int backup_write(DB_ENV *dbenv, uint32_t gigs, uint32_t offset, uint32_t size, u
     return (ret);
 }
 
-int backup_close(DB_ENV *dbenv, const char *dbname, void *handle)
+int backup_close(DB_ENV *dbenv __attribute__((unused)), const char *dbname __attribute__((unused)), void *handle)
 {
     DB_FH *fp;
     int ret;

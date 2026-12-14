@@ -116,7 +116,7 @@ out:
  * PUBLIC: int __crdel_inmem_create_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __crdel_inmem_create_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __crdel_inmem_create_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info __attribute__((unused)))
 {
     __crdel_inmem_create_args *argp;
     DB *dbp;
@@ -207,7 +207,7 @@ out:
  * PUBLIC: int __crdel_inmem_rename_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __crdel_inmem_rename_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __crdel_inmem_rename_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info __attribute__((unused)))
 {
     __crdel_inmem_rename_args *argp;
     uint8_t *fileid;
@@ -239,7 +239,7 @@ int __crdel_inmem_rename_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op
  * PUBLIC: int __crdel_inmem_remove_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __crdel_inmem_remove_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __crdel_inmem_remove_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info __attribute__((unused)))
 {
     __crdel_inmem_remove_args *argp;
     int ret;

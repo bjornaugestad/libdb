@@ -22,23 +22,23 @@
         dbenv->set_errfile(dbenv, stderr);                                                         \
     }
 
-int TestEnvConfigSuiteSetup(CuSuite *ct)
+int TestEnvConfigSuiteSetup(CuSuite *ct __attribute__((unused)))
 {
     return (0);
 }
 
-int TestEnvConfigSuiteTeardown(CuSuite *ct)
+int TestEnvConfigSuiteTeardown(CuSuite *ct __attribute__((unused)))
 {
     return (0);
 }
 
-int TestEnvConfigTestSetup(CuTest *ct)
+int TestEnvConfigTestSetup(CuTest *ct __attribute__((unused)))
 {
     setup_envdir(TEST_ENV, 1);
     return (0);
 }
 
-int TestEnvConfigTestTeardown(CuTest *ct)
+int TestEnvConfigTestTeardown(CuTest *ct __attribute__((unused)))
 {
     teardown_envdir(TEST_ENV);
     return (0);
