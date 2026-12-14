@@ -26,9 +26,7 @@ static int txn_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST *);
  *
  * PUBLIC: void _TxnInfoDelete (Tcl_Interp *, DBTCL_INFO *);
  */
-void _TxnInfoDelete(
-	Tcl_Interp *interp;		/* Interpreter */
-	DBTCL_INFO *txnip)		/* Info for txn */
+void _TxnInfoDelete(Tcl_Interp *interp, DBTCL_INFO *txnip)
 {
 	DBTCL_INFO *nextp, *p;
 

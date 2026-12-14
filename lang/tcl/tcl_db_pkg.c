@@ -5093,7 +5093,7 @@ tcl_set_partition_dirs(interp, dbp, obj)
 }
 #endif
 
-static int heap_callback( DB *dbp, const DBT *key, *data, DBT *seckey)
+static int heap_callback(DB *dbp, const DBT *key, const DBT *data, DBT *seckey)
 {
 	memset(seckey, 0, sizeof(DBT));
 	seckey->data = data->data;

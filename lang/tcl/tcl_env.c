@@ -3229,13 +3229,8 @@ void tcl_EnvSetMsgfile(
  * tcl_EnvSetErrpfx --
  *	Implements the ENV->set_errpfx command.
  */
-int
-tcl_EnvSetErrpfx(
-	Tcl_Interp *interp;		/* Interpreter */
-	DB_ENV *dbenv;			/* Database pointer */
-	DBTCL_INFO *ip;			/* Our internal info */
-	char *pfx;
-)
+int tcl_EnvSetErrpfx(Tcl_Interp *interp, DB_ENV *dbenv, DBTCL_INFO *ip,
+    char *pfx)
 {
 	int result, ret;
 
