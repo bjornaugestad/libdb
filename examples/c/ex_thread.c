@@ -17,11 +17,7 @@
 #include <string.h>
 #include <time.h>
 
-#ifdef _WIN32
-extern int getopt(int, char * const *, const char *);
-#else
 #include <unistd.h>
-#endif
 
 #include <db.h>
 

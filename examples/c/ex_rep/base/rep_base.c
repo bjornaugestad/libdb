@@ -41,11 +41,7 @@ main(argc, argv)
     machtab_t *machtab;
     thread_t all_thr, ckp_thr, conn_thr, lga_thr;
     void *astatus, *cstatus;
-#ifdef _WIN32
-    WSADATA wsaData;
-#else
     struct sigaction sigact;
-#endif
     APP_DATA my_app_data;
     int ret;
 
@@ -72,14 +68,6 @@ main(argc, argv)
     myaddr = strdup(setup_info.self.host);
     myport = setup_info.self.port;
 
-#ifdef _WIN32
-    /* Initialize the Windows sockets DLL. */
-    if ((ret = WSAStartup(MAKEWORD(2, 2), &wsaData)) != 0) {
-        fprintf(stderr,
-            "Unable to initialize Windows sockets: %d\n", ret);
-        goto err;
-    }
-#else
     /*
      * Turn off SIGPIPE so that we don't kill processes when they
      * happen to lose a connection at the wrong time.
@@ -91,7 +79,6 @@ main(argc, argv)
             "Unable to turn off SIGPIPE: %s\n", strerror(ret));
         goto err;
     }
-#endif
 
     /*
      * We are hardcoding priorities here that all clients have the
@@ -200,10 +187,6 @@ err:	if (machtab != NULL)
         free(machtab);
     if (dbenv != NULL)
         (void)dbenv->close(dbenv, 0);
-#ifdef _WIN32
-    /* Shut down the Windows sockets DLL. */
-    (void)WSACleanup();
-#endif
     return ret;
 }
 

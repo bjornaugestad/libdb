@@ -15,21 +15,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-#ifdef _WIN32
-#define	WIN32_LEAN_AND_MEAN	1
-
-#include <direct.h>
-#include <db.h>
-
-extern int getopt(int, char * const *, const char *);
-extern char *optarg;
-extern int optind;
-#else
 #define	HAVE_WILDCARD_SUPPORT	1
 
 #include <regex.h>
 #include <unistd.h>
-#endif
 
 #include "db.h"
 
@@ -92,10 +81,3 @@ extern DbField	  fieldlist[];			/* Field list */
 extern DB_ENV	 *dbenv;			/* Database environment */
 extern char	 *progname;			/* Program name */
 extern int	  verbose;			/* Program verbosity */
-#ifdef _WIN32
-#undef strcasecmp
-#define	strcasecmp _stricmp
-#undef strncasecmp
-#define	strncasecmp _strnicmp
-#define	mkdir(d, perm) _mkdir(d)
-#endif

@@ -307,54 +307,10 @@ typedef volatile unsigned char tsl_t;
  * We should simplify this by always returning a no-need-to-lock lock
  * when we initialize the mutex.
  *********************************************************************/
-#ifdef HAVE_MUTEX_WIN16
-typedef unsigned int tsl_t;
-
-#ifdef LOAD_ACTUAL_MUTEX_CODE
-#define MUTEX_INIT(x) 0
-#define MUTEX_SET(tsl) (*(tsl) = 1)
-#define MUTEX_UNSET(tsl) (*(tsl) = 0)
-#endif
-#endif
 
 /*********************************************************************
  * Win32 - always a hybrid mutex
  *********************************************************************/
-#if defined(HAVE_MUTEX_WIN32) || defined(HAVE_MUTEX_WIN32_GCC)
-typedef LONG volatile tsl_t;
-#define MUTEX_FIELDS                                                                               \
-    LONG nwaiters;                                                                                 \
-    uint32_t id; /* ID used for creating events */
-
-#if defined(LOAD_ACTUAL_MUTEX_CODE)
-#define MUTEX_SET(tsl) (!InterlockedExchange((PLONG)tsl, 1))
-#define MUTEX_UNSET(tsl) InterlockedExchange((PLONG)tsl, 0)
-#define MUTEX_INIT(tsl) MUTEX_UNSET(tsl)
-
-/*
- * From Intel's performance tuning documentation (and see SR #6975):
- * ftp://download.intel.com/design/perftool/cbts/appnotes/sse2/w_spinlock.pdf
- *
- * "For this reason, it is highly recommended that you insert the PAUSE
- * instruction into all spin-wait code immediately. Using the PAUSE
- * instruction does not affect the correctness of programs on existing
- * platforms, and it improves performance on Pentium 4 processor platforms."
- */
-#ifdef HAVE_MUTEX_WIN32
-#if !defined(_WIN64)
-#define MUTEX_PAUSE                                                                                \
-    {                                                                                              \
-        __asm {_emit 0xf3}                                                                          \
-        ;                                                                                          \
-        __asm {_emit 0x90}                                                                          \
-    }
-#endif
-#endif
-#ifdef HAVE_MUTEX_WIN32_GCC
-#define MUTEX_PAUSE __asm__ volatile("rep; nop" : :);
-#endif
-#endif
-#endif
 
 /*********************************************************************
  * 68K/gcc assembly.

@@ -155,17 +155,6 @@ static inline int __db_pthread_mutex_tryreadlock(ENV *env, db_mutex_t mutex)
     return ret;
 }
 #endif
-#elif defined(HAVE_MUTEX_WIN32) || defined(HAVE_MUTEX_WIN32_GCC)
-#define __mutex_init(a, b, c) __db_win32_mutex_init(a, b, c)
-#define __mutex_lock(a, b) __db_win32_mutex_lock(a, b, 0)
-#define __mutex_timedlock(a, b, c) __db_win32_mutex_lock(a, b, c)
-#define __mutex_trylock(a, b) __db_win32_mutex_trylock(a, b)
-#define __mutex_unlock(a, b) __db_win32_mutex_unlock(a, b)
-#define __mutex_destroy(a, b) __db_win32_mutex_destroy(a, b)
-#ifdef HAVE_SHARED_LATCHES
-#define __mutex_rdlock(a, b) __db_win32_mutex_readlock(a, b)
-#define __mutex_tryrdlock(a, b) __db_win32_mutex_tryreadlock(a, b)
-#endif
 #elif defined(HAVE_MUTEX_FCNTL)
 #define __mutex_init(a, b, c) __db_fcntl_mutex_init(a, b, c)
 #define __mutex_lock(a, b) __db_fcntl_mutex_lock(a, b, 0)

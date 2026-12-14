@@ -62,31 +62,6 @@ typedef struct {
 extern const char *progname;
 
 /* Portability macros for basic threading & timing */
-#ifdef _WIN32
-#define	WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#include <winsock2.h>
-#define	snprintf		_snprintf
-#define	sleep(s)		Sleep(1000 * (s))
-
-extern int getopt(int, char * const *, const char *);
-
-typedef HANDLE thread_t;
-#define	thread_create(thrp, attr, func, arg)				   \
-    (((*(thrp) = CreateThread(NULL, 0,					   \
-    (LPTHREAD_START_ROUTINE)(func), (arg), 0, NULL)) == NULL) ? -1 : 0)
-#define	thread_join(thr, statusp)					   \
-    ((WaitForSingleObject((thr), INFINITE) == WAIT_OBJECT_0) &&		   \
-    GetExitCodeThread((thr), (LPDWORD)(statusp)) ? 0 : -1)
-
-typedef HANDLE mutex_t;
-#define	mutex_init(m, attr)                                                \
-    (((*(m) = CreateMutex(NULL, FALSE, NULL)) != NULL) ? 0 : -1)
-#define	mutex_lock(m)                                                      \
-    ((WaitForSingleObject(*(m), INFINITE) == WAIT_OBJECT_0) ? 0 : -1)
-#define	mutex_unlock(m)         (ReleaseMutex(*(m)) ? 0 : -1)
-
-#else /* !_WIN32 */
 #include <sys/time.h>
 #include <pthread.h>
 
@@ -100,7 +75,6 @@ typedef pthread_mutex_t mutex_t;
 #define mutex_lock(m)           pthread_mutex_lock(m)
 #define mutex_unlock(m)         pthread_mutex_unlock(m)
 
-#endif
 
 /* Global data. */
 typedef struct {

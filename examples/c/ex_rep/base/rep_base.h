@@ -52,23 +52,6 @@ typedef struct {
 #define	SLEEPTIME	3
 
 /* Portability macros for basic threading and networking */
-#ifdef _WIN32
-
-typedef HANDLE mutex_t;
-#define	mutex_init(m, attr)						   \
-    (((*(m) = CreateMutex(NULL, FALSE, NULL)) != NULL) ? 0 : -1)
-#define	mutex_lock(m)							   \
-    ((WaitForSingleObject(*(m), INFINITE) == WAIT_OBJECT_0) ? 0 : -1)
-#define	mutex_unlock(m)		(ReleaseMutex(*(m)) ? 0 : -1)
-
-typedef int socklen_t;
-typedef SOCKET socket_t;
-#define	SOCKET_CREATION_FAILURE INVALID_SOCKET
-#define	readsocket(s, buf, sz)	recv((s), (buf), (int)(sz), 0)
-#define	writesocket(s, buf, sz)	send((s), (const char *)(buf), (int)(sz), 0)
-#define	net_errno		WSAGetLastError()
-
-#else /* !_WIN32 */
 
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -90,7 +73,6 @@ typedef int socket_t;
 #define	readsocket(s, buf, sz)	read((s), (buf), (sz))
 #define	writesocket(s, buf, sz)	write((s), (buf), (sz))
 
-#endif
 
 void *connect_all (void *);
 void *connect_thread (void *);

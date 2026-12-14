@@ -9,13 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#ifdef _WIN32
-extern int getopt(int, char * const *, const char *);
-extern char *optarg;
-#define snprintf _snprintf
-#else
 #include <unistd.h>
-#endif
 
 #define DEFAULT_HOMEDIR	"./"
 #define INVENTORY_FILE	"inventory.txt"

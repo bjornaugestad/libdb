@@ -107,11 +107,7 @@ int run_test(CuTest *ct, uint32_t pgsize, int mdatas, int mkeys, int mdups, int 
         CuAssert(ct, "DB->close", dbp->close(dbp, 0) == 0);
 
     /* Step 2: Test db_tuner utility. */
-#ifdef _WIN32
-    sprintf(cmd, "Win32\\Debug\\db_tuner.exe -h %s -d %s -v >/null 2>&1", home, db_file_name);
-#else
     sprintf(cmd, "./db_tuner -d %s//%s -v >/dev/null 2>&1", home, db_file_name);
-#endif
     system(cmd);
 
     if (dbenv != NULL)

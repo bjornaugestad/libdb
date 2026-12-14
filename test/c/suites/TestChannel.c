@@ -12,12 +12,10 @@
 #include <time.h>
 #include <stdlib.h>
 #include <errno.h>
-#ifndef _WIN32
 #include <pthread.h>
 #include <unistd.h>
 #include <sys/select.h>
 #include <sys/uio.h>
-#endif
 
 #include "CuTest.h"
 #include "test_util.h"
@@ -27,19 +25,6 @@
 
 #undef LOCK_MUTEX
 #undef UNLOCK_MUTEX
-#ifdef _WIN32
-#define sleep(s) Sleep(1000 * (s))
-typedef HANDLE mutex_t;
-#define mutex_init(m) (((*(m) = CreateMutex(NULL, FALSE, NULL)) != NULL) ? 0 : -1)
-#define mutex_lock(m) ((WaitForSingleObject(*(m), INFINITE) == WAIT_OBJECT_0) ? 0 : GetLastError())
-#define mutex_unlock(m) (ReleaseMutex(*(m)) ? 0 : GetLastError())
-#define mutex_destroy(m) (CloseHandle(*(m)) ? 0 : GetLastError())
-typedef HANDLE cond_t;
-#define cond_init(c) ((*(c) = CreateEvent(NULL, TRUE, FALSE, NULL)) == NULL ? GetLastError() : 0)
-#define cond_wait(c, m)                                                                            \
-    (SignalObjectAndWait(*(m), *(c), INFINITE, FALSE) == WAIT_OBJECT_0 ? 0 : GetLastError())
-#define cond_wake(c) (SetEvent(*(c)) ? 0 : GetLastError())
-#else
 typedef pthread_mutex_t mutex_t;
 #define mutex_init(m) pthread_mutex_init((m), NULL)
 #define mutex_lock(m) pthread_mutex_lock(m)
@@ -49,7 +34,6 @@ typedef pthread_cond_t cond_t;
 #define cond_init(c) pthread_cond_init((c), NULL)
 #define cond_wait(c, m) pthread_cond_wait((c), (m))
 #define cond_wake(c) pthread_cond_broadcast(c)
-#endif
 
 struct channel_test_globals {
     CuTest *test;
@@ -389,9 +373,6 @@ int TestChannelFeature(CuTest *ct)
     int done, eid, ret;
     u_int ports[3];
 
-#ifdef _WIN32
-    setvbuf(stdout, NULL, _IONBF, 0);
-#endif
     printf("this is a test for repmgr channels feature\n");
 
     g = ct->context;
@@ -591,9 +572,7 @@ int TestChannelFeature(CuTest *ct)
         cond_wait(&g->cond, &g->mtx);
     }
 // TODO: fix these macros so that this ridiculous hack isn't necessary
-#ifndef _WIN32
     UNLOCK_MUTEX(&g->mtx);
-#endif
 
     printf("11. send request which should go to new master (only)\n");
     clear_rpt(dbenv1);
@@ -801,9 +780,7 @@ static int is_started(void *ctx)
 
 static int await_condition(PRED pred, void *ctx, long limit)
 {
-#ifndef _WIN32
     struct timeval t;
-#endif
     time_t tim;
 
     tim = time(NULL) + limit;
@@ -812,13 +789,9 @@ static int await_condition(PRED pred, void *ctx, long limit)
             return 1;
         // sleep 1/10th of a second at a time
         // (maybe Windows can use select() too, if include Winsock2.h)
-#ifdef _WIN32
-        Sleep(100);
-#else
         t.tv_sec = 0;
         t.tv_usec = 100000;
         select(0, NULL, NULL, NULL, &t);
-#endif
     }
     return 0;
 }
@@ -1206,17 +1179,6 @@ static int get_avail_ports(u_int *ports, int count)
     char buf[20], *rbuf, *str;
     socket_t s;
     ADDRINFO *orig_ai, *ai;
-#ifdef _WIN32
-#define in_port_t u_short
-#ifndef EADDRINUSE
-#define EADDRINUSE WSAEADDRINUSE
-#endif
-    WSADATA wsaData;
-    if ((ret = WSAStartup(MAKEWORD(2, 2), &wsaData)) != 0) {
-        printf("WSAStartup failed with error: %d\n", ret);
-        return ret;
-    }
-#endif
     base = 30100;
     upper = 65535;
 
@@ -1287,14 +1249,6 @@ clean:
         }
     }
 end:
-#ifdef _WIN32
-    if (WSACleanup() == SOCKET_ERROR) {
-        t_ret = net_errno;
-        printf("WSACleanup failed with error: %d\n", t_ret);
-        if (ret == 0)
-            ret = t_ret;
-    }
-#endif
 
     return ret;
 #else

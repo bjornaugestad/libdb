@@ -14,29 +14,6 @@
 #include <string.h>
 #include <db.h>
 
-#ifdef _WIN32
-#include <windows.h>
-#define	PATHD '\\'
-extern int getopt(int, char * const *, const char *);
-extern char *optarg;
-
-/* Wrap Windows thread API to make it look POSIXey. */
-typedef HANDLE thread_t;
-#define	thread_create(thrp, attr, func, arg)                               \
-    (((*(thrp) = CreateThread(NULL, 0,                                     \
-    (LPTHREAD_START_ROUTINE)(func), (arg), 0, NULL)) == NULL) ? -1 : 0)
-#define	thread_join(thr, statusp)                                          \
-    ((WaitForSingleObject((thr), INFINITE) == WAIT_OBJECT_0) &&            \
-    ((statusp == NULL) ? 0 :						   \
-    (GetExitCodeThread((thr), (LPDWORD)(statusp)) ? 0 : -1)))
-
-typedef HANDLE mutex_t;
-#define	mutex_init(m, attr)                                                \
-    (((*(m) = CreateMutex(NULL, FALSE, NULL)) != NULL) ? 0 : -1)
-#define	mutex_lock(m)                                                      \
-    ((WaitForSingleObject(*(m), INFINITE) == WAIT_OBJECT_0) ? 0 : -1)
-#define	mutex_unlock(m)         (ReleaseMutex(*(m)) ? 0 : -1)
-#else
 #include <pthread.h>
 #include <unistd.h>
 #define	PATHD '/'
@@ -50,7 +27,6 @@ typedef pthread_mutex_t mutex_t;
 #define	mutex_init(m, attr)     pthread_mutex_init((m), (attr))
 #define	mutex_lock(m)           pthread_mutex_lock(m)
 #define	mutex_unlock(m)         pthread_mutex_unlock(m)
-#endif
 
 /* Run 5 writers threads at a time. */
 #define	NUMWRITERS 5
@@ -93,11 +69,7 @@ main(int argc, char *argv[])
     const char *file_name = "mydb.db";
 
     /* Parse the command line arguments */
-#ifdef _WIN32
-    db_home_dir = ".\\";
-#else
     db_home_dir = "./";
-#endif
     while ((ch = getopt(argc, argv, "h:")) != EOF)
     switch (ch) {
     case 'h':

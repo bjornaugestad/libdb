@@ -41,30 +41,8 @@ static const char copyright[] =
  */
 #define	AVG_SPACE_PER_RECORD	36
 
-#ifdef _WIN32
-#include <sys/timeb.h>
-#include <time.h>
-
-extern int getopt(int, char * const *, const char *);
-
-/* Implement a basic high resource timer with a POSIX interface for Windows.*/
-struct timeval {
-    time_t tv_sec;
-    long tv_usec;
-};
-
-int gettimeofday(struct timeval *tv, struct timezone *tz)
-{
-    struct _timeb now;
-    _ftime(&now);
-    tv->tv_sec = now.time;
-    tv->tv_usec = now.millitm * NS_PER_US;
-    return 0;
-}
-#else
 #include <sys/time.h>
 #include <unistd.h>
-#endif
 
 int	compare_int(DB *, const DBT *, const DBT *);
 int	delete_recs (DB *, DB_ENV *, int);

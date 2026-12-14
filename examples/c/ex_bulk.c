@@ -25,28 +25,9 @@
 #define	STRLEN		DATALEN - sizeof(int)      /* The length of string */
 #define	UPDATES_PER_BULK_PUT	100
 
-#ifdef _WIN32
-#include <sys/timeb.h>
-extern int getopt(int, char * const *, const char *);
-/* Implement a basic high res timer with a POSIX interface for Windows. */
-struct timeval {
-    time_t tv_sec;
-    long tv_usec;
-};
-int gettimeofday(struct timeval *tv, struct timezone *tz)
-{
-    struct _timeb now;
-    _ftime(&now);
-    tv->tv_sec = now.time;
-    tv->tv_usec = now.millitm * NS_PER_US;
-    return 0;
-}
-#define CLEANUP_CMD "rmdir EX_BULK /q/s"
-#else
 #include <sys/time.h>
 #include <unistd.h>
 #define CLEANUP_CMD "rm -rf EX_BULK"
-#endif
 
 #include <db.h>
 

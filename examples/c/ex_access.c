@@ -12,11 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#ifdef _WIN32
-extern int getopt(int, char * const *, const char *);
-#else
 #include <unistd.h>
-#endif
 
 #include <db.h>
 

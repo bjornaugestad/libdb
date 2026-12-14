@@ -12,11 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#ifdef _WIN32
-extern int getopt(int, char * const *, const char *);
-#else
 #include <unistd.h>
-#endif
 
 #include <db.h>
 
@@ -96,12 +92,8 @@ main(argc, argv)
         }
 
         /* There's no portable way to print 64-bit numbers. */
-#ifdef _WIN32
-        printf("Got sequence number %I64d\n", (int64_t)seqnum);
-#else
         printf(
             "Got sequence number %llu\n", (unsigned long long)seqnum);
-#endif
     }
 
     /* Close everything down. */

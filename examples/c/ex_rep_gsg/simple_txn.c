@@ -8,15 +8,10 @@
 
 #include <stdlib.h>
 #include <string.h>
-#ifndef _WIN32
 #include <unistd.h>
-#endif
 
 #include <db.h>
 
-#ifdef _WIN32
-extern int getopt(int, char * const *, const char *);
-#endif
 
 #define	CACHESIZE   (10 * 1024 * 1024)
 #define	DATABASE    "quote.db"

@@ -18,9 +18,6 @@
 #include "CuTest.h"
 #include "db.h"
 
-#ifdef _WIN32
-extern int getopt(int, char *const *, const char *);
-#endif
 
 int append_case(char **cases, int *num_cases, const char *this_case);
 int usage();

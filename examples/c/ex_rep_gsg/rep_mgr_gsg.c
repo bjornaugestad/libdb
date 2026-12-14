@@ -19,18 +19,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
-#ifdef _WIN32
-#include <windows.h>
-#define	sleep(s)		Sleep(1000 * (s))
-#else /* !_WIN32 */
 #include <unistd.h>
-#endif
 
 #include <db.h>
 
-#ifdef _WIN32
-extern int getopt(int, char * const *, const char *);
-#endif
 
 #define	CACHESIZE (10 * 1024 * 1024)
 #define	DATABASE "quote.db"
