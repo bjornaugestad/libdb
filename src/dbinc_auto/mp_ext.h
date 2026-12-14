@@ -91,10 +91,8 @@ int __memp_init(ENV *, DB_MPOOL *, u_int, uint32_t, u_int);
 uint32_t __memp_max_regions(ENV *);
 uint32_t __memp_region_mutex_count(ENV *);
 int __memp_env_refresh(ENV *);
-int __memp_register_pp(DB_ENV *, int, int (*)(DB_ENV *, db_pgno_t, void *, DBT *),
-                       int (*)(DB_ENV *, db_pgno_t, void *, DBT *));
-int __memp_register(ENV *, int, int (*)(DB_ENV *, db_pgno_t, void *, DBT *),
-                    int (*)(DB_ENV *, db_pgno_t, void *, DBT *));
+int __memp_register_pp(DB_ENV *, int, int (*)(DB_ENV *, db_pgno_t, void *, DBT *), int (*)(DB_ENV *, db_pgno_t, void *, DBT *));
+int __memp_register(ENV *, int, int (*)(DB_ENV *, db_pgno_t, void *, DBT *), int (*)(DB_ENV *, db_pgno_t, void *, DBT *));
 int __memp_get_bucket(ENV *, MPOOLFILE *, db_pgno_t, REGINFO **, DB_MPOOL_HASH **, uint32_t *);
 int __memp_resize(DB_MPOOL *, uint32_t, uint32_t);
 int __memp_get_cache_max(DB_ENV *, uint32_t *, uint32_t *);
@@ -103,9 +101,7 @@ int __memp_stat_pp(DB_ENV *, DB_MPOOL_STAT **, DB_MPOOL_FSTAT ***, uint32_t);
 int __memp_stat_print_pp(DB_ENV *, uint32_t);
 int __memp_stat_print(ENV *, uint32_t);
 void __memp_stat_hash(REGINFO *, MPOOL *, uint32_t *);
-int __memp_walk_files(ENV *, MPOOL *,
-                      int(*) __P((ENV *, MPOOLFILE *, void *, uint32_t *, uint32_t)), void *,
-                      uint32_t *, uint32_t);
+int __memp_walk_files(ENV *, MPOOL *, int(*) __P((ENV *, MPOOLFILE *, void *, uint32_t *, uint32_t)), void *, uint32_t *, uint32_t);
 int __memp_discard_all_mpfs(ENV *, MPOOL *);
 int __memp_sync_pp(DB_ENV *, DB_LSN *);
 int __memp_sync(ENV *, uint32_t, DB_LSN *);

@@ -32,7 +32,6 @@ int __log_verify_pp(dbenv, lvconfig)
 DB_ENV *dbenv;
 const DB_LOG_VERIFY_CONFIG *lvconfig;
 {
-    COMPQUIET(lvconfig, NULL);
 
     /* The dbenv is intact, callers should properly take care of it. */
     return (__db_log_novrfy(dbenv->env));
@@ -42,7 +41,6 @@ int __log_verify(dbenv, lvconfig)
 DB_ENV *dbenv;
 const DB_LOG_VERIFY_CONFIG *lvconfig;
 {
-    COMPQUIET(lvconfig, NULL);
 
     return (__db_log_novrfy(dbenv->env));
 }
@@ -55,18 +53,6 @@ time_t stime, etime;
 uint32_t cachesize, stfile, stoffset, efile, eoffset;
 int caf, verbose;
 {
-    COMPQUIET(envhome, NULL);
-    COMPQUIET(dbfile, NULL);
-    COMPQUIET(dbname, NULL);
-    COMPQUIET(stime, 0);
-    COMPQUIET(etime, 0);
-    COMPQUIET(cachesize, 0);
-    COMPQUIET(stfile, 0);
-    COMPQUIET(stoffset, 0);
-    COMPQUIET(efile, 0);
-    COMPQUIET(eoffset, 0);
-    COMPQUIET(caf, 0);
-    COMPQUIET(verbose, 0);
     return (__db_log_novrfy(env));
 }
 

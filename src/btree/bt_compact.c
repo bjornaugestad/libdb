@@ -45,7 +45,7 @@ static int __bam_savekey(DBC *, int, DBT *);
 #define CS_NEXT_BOTH 6   /* Get this page and the next, write lock. */
 #define CS_GETRECNO 0x80 /* Extract record number from start. */
 
-static int __bam_csearch(DBC *dbc; DBT * start; uint32_t sflag; int level)
+static int __bam_csearch(DBC *dbc, DBT * start, uint32_t sflag, int level)
 {
     BTREE_CURSOR *cp;
     int not_used, ret;
@@ -159,7 +159,7 @@ int *isdonep;
 #ifdef DEBUG
 #define CTRACE(dbc, location, t, start, f)                                                         \
     do {                                                                                           \
-        DBT __trace;                                                                               \
+        DBT __trace; (void)__trace;                                                                \
         DB_SET_DBT(__trace, t, strlen(t));                                                         \
         DEBUG_LWRITE(dbc, (dbc)->txn, location, &__trace, start, f)                                \
     } while (0)

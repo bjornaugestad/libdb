@@ -185,7 +185,6 @@ char *argv[];
 
     DB_BENCH_ASSERT(dbenv->mutex_free(dbenv, mutex) == 0);
     DB_BENCH_ASSERT(dbenv->close(dbenv, 0) == 0);
-    COMPQUIET(contended, 0);
 
     return (0);
 }

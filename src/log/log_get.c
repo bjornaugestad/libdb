@@ -1439,10 +1439,6 @@ void **argpp;
     uint8_t *ap, *bp;
     int has_data, ret, downrev;
 
-    COMPQUIET(has_data, 0);
-    COMPQUIET(hdrsize, 0);
-    COMPQUIET(hdrstart, NULL);
-    COMPQUIET(op, 0);
     ap = *argpp;
     /*
 	 * Allocate space for the arg structure and a transaction

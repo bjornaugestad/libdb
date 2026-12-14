@@ -135,7 +135,6 @@ size_t off;
 {
     TXN_DETAIL *td;
 
-    COMPQUIET(xid, NULL);
 
     td = R_ADDR(&env->tx_handle->reginfo, off);
     memset(td->gid, 0, sizeof(td->gid));

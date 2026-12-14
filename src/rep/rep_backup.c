@@ -1084,8 +1084,6 @@ ENV *env;
 __rep_fileinfo_args *rfp;
 void *unused;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(unused, NULL);
 
     return (FLD_ISSET(rfp->db_flags, DB_AM_INMEM) ? DB_KEYEXIST : 0);
 }
@@ -1361,7 +1359,6 @@ void *unused;
     char *name;
     int ret, t_ret;
 
-    COMPQUIET(unused, NULL);
     dbp = NULL;
     name = rfp->info.data;
 
@@ -2100,7 +2097,6 @@ void *unused;
     char *namep;
     int ret, t_ret;
 
-    COMPQUIET(unused, NULL);
 
     ret = 0;
     dbp = NULL;
@@ -2814,9 +2810,6 @@ REP *rep;
 __rep_fileinfo_args *rfp;
 {
 #ifndef HAVE_QUEUE
-    COMPQUIET(ip, NULL);
-    COMPQUIET(rep, NULL);
-    COMPQUIET(rfp, NULL);
     return (__db_no_queue_am(env));
 #else
     DB *queue_dbp;
@@ -3266,7 +3259,6 @@ void *unused;
     char *namep;
     int ret;
 
-    COMPQUIET(unused, NULL);
 
     if ((ret = __db_appname(env, DB_APP_DATA, rfp->info.data, NULL, &namep)) == 0) {
         (void)__os_unlink(env, namep, 0);
@@ -3282,7 +3274,6 @@ void *unused;
 {
     int ret;
 
-    COMPQUIET(unused, NULL);
 
     if ((ret = __rep_remove_file(env, rfp, NULL)) == ENOENT) {
         /*

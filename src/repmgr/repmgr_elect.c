@@ -33,7 +33,6 @@ uint32_t flags;
     int ret;
     u_int i, new_size;
 
-    COMPQUIET(th, NULL);
 
     db_rep = env->rep_handle;
     if (db_rep->repmgr_status == stopped) {
@@ -120,7 +119,6 @@ REPMGR_RUNNABLE *th;
     int done_repstart, ret, suppress_election;
     enum { ELECTION, REPSTART } action;
 
-    COMPQUIET(action, ELECTION);
 
     db_rep = env->rep_handle;
     rep = db_rep->region;

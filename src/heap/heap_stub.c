@@ -35,14 +35,12 @@ ENV *env;
 int __heap_db_create(dbp)
 DB *dbp;
 {
-    COMPQUIET(dbp, NULL);
     return (0);
 }
 
 int __heap_db_close(dbp)
 DB *dbp;
 {
-    COMPQUIET(dbp, NULL);
     return (0);
 }
 
@@ -50,15 +48,12 @@ int __heap_get_heapsize(dbp, gbytes, bytes)
 DB *dbp;
 uint32_t *gbytes, *bytes;
 {
-    COMPQUIET(gbytes, NULL);
-    COMPQUIET(bytes, NULL);
     return (__db_no_heap_am(dbp->env));
 }
 
 int __heapc_dup(orig_dbc, new_dbc)
 DBC *orig_dbc, *new_dbc;
 {
-    COMPQUIET(new_dbc, NULL);
     return (__db_no_heap_am(orig_dbc->env));
 }
 
@@ -68,9 +63,6 @@ DBT *dbt;
 void **bpp;
 uint32_t *bpsz;
 {
-    COMPQUIET(dbt, NULL);
-    COMPQUIET(bpp, NULL);
-    COMPQUIET(bpsz, NULL);
     return (__db_no_heap_am(dbc->env));
 }
 
@@ -78,8 +70,6 @@ int __heap_append(dbc, key, data)
 DBC *dbc;
 DBT *key, *data;
 {
-    COMPQUIET(key, NULL);
-    COMPQUIET(data, NULL);
     return (__db_no_heap_am(dbc->env));
 }
 
@@ -91,11 +81,6 @@ DB_FH *fp;
 void *handle;
 uint32_t flags;
 {
-    COMPQUIET(dbp, NULL);
-    COMPQUIET(ip, NULL);
-    COMPQUIET(fp, NULL);
-    COMPQUIET(handle, NULL);
-    COMPQUIET(flags, 0);
     return (__db_no_heap_am(dbenv->env));
 }
 
@@ -109,8 +94,6 @@ int __heap_init_print(env, dtabp)
 ENV *env;
 DB_DISTAB *dtabp;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(dtabp, NULL);
     return (0);
 }
 
@@ -118,8 +101,6 @@ int __heap_init_recover(env, dtabp)
 ENV *env;
 DB_DISTAB *dtabp;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(dtabp, NULL);
     return (0);
 }
 
@@ -129,9 +110,6 @@ VRFY_DBINFO *vdp;
 HEAPMETA *heapmeta;
 DB *pgset;
 {
-    COMPQUIET(vdp, NULL);
-    COMPQUIET(heapmeta, NULL);
-    COMPQUIET(pgset, NULL);
     return (__db_no_heap_am(dbp->env));
 }
 
@@ -140,8 +118,6 @@ DB *dbp;
 const char *name;
 HEAPMETA *hm;
 {
-    COMPQUIET(name, NULL);
-    COMPQUIET(hm, NULL);
     return (__db_no_heap_am(dbp->env));
 }
 
@@ -152,10 +128,6 @@ DB_TXN *txn;
 DB_FH *fhp;
 const char *name;
 {
-    COMPQUIET(ip, NULL);
-    COMPQUIET(txn, NULL);
-    COMPQUIET(fhp, NULL);
-    COMPQUIET(name, NULL);
     return (__db_no_heap_am(dbp->env));
 }
 
@@ -167,11 +139,6 @@ const char *name;
 db_pgno_t base_pgno;
 uint32_t flags;
 {
-    COMPQUIET(ip, NULL);
-    COMPQUIET(txn, NULL);
-    COMPQUIET(name, NULL);
-    COMPQUIET(base_pgno, 0);
-    COMPQUIET(flags, 0);
     return (__db_no_heap_am(dbp->env));
 }
 
@@ -181,9 +148,6 @@ db_pgno_t pg;
 void *pp;
 DBT *cookie;
 {
-    COMPQUIET(pg, 0);
-    COMPQUIET(pp, NULL);
-    COMPQUIET(cookie, NULL);
     return (__db_no_heap_am(dbp->env));
 }
 
@@ -193,9 +157,6 @@ db_pgno_t pg;
 void *pp;
 DBT *cookie;
 {
-    COMPQUIET(pg, 0);
-    COMPQUIET(pp, NULL);
-    COMPQUIET(cookie, NULL);
     return (__db_no_heap_am(dbp->env));
 }
 
@@ -219,12 +180,6 @@ void *handle;
 int (*callback)(void *, const void *);
 uint32_t flags;
 {
-    COMPQUIET(vdp, NULL);
-    COMPQUIET(pgno, 0);
-    COMPQUIET(handle, NULL);
-    COMPQUIET(h, NULL);
-    COMPQUIET(callback, NULL);
-    COMPQUIET(flags, 0);
     return (__db_no_heap_am(dbp->env));
 }
 
@@ -233,8 +188,6 @@ DBC *dbc;
 void *spp;
 uint32_t flags;
 {
-    COMPQUIET(spp, NULL);
-    COMPQUIET(flags, 0);
     return (__db_no_heap_am(dbc->env));
 }
 
@@ -242,7 +195,6 @@ int __heap_stat_print(dbc, flags)
 DBC *dbc;
 uint32_t flags;
 {
-    COMPQUIET(flags, 0);
     return (__db_no_heap_am(dbc->env));
 }
 
@@ -250,7 +202,6 @@ int __heap_truncate(dbc, countp)
 DBC *dbc;
 uint32_t *countp;
 {
-    COMPQUIET(countp, NULL);
     return (__db_no_heap_am(dbc->env));
 }
 
@@ -261,10 +212,6 @@ PAGE *h;
 db_pgno_t pgno;
 uint32_t flags;
 {
-    COMPQUIET(h, NULL);
-    COMPQUIET(vdbp, NULL);
-    COMPQUIET(pgno, 0);
-    COMPQUIET(flags, 0);
     return (__db_no_heap_am(dbp->env));
 }
 
@@ -275,10 +222,6 @@ HEAPMETA *meta;
 db_pgno_t pgno;
 uint32_t flags;
 {
-    COMPQUIET(vdp, NULL);
-    COMPQUIET(meta, NULL);
-    COMPQUIET(pgno, 0);
-    COMPQUIET(flags, 0);
     return (__db_no_heap_am(dbp->env));
 }
 
@@ -287,8 +230,6 @@ DB *dbp;
 VRFY_DBINFO *vdp;
 uint32_t flags;
 {
-    COMPQUIET(vdp, NULL);
-    COMPQUIET(flags, 0);
     return (__db_no_heap_am(dbp->env));
 }
 

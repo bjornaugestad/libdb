@@ -990,7 +990,6 @@ DB *pgset;
 	 * We don't really need flags, but leave them for consistency with
 	 * __bam_meta2pgset.
 	 */
-    COMPQUIET(flags, 0);
     ip = vdp->thread_info;
 
     DB_ASSERT(dbp->env, pgset != NULL);

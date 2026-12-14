@@ -60,9 +60,6 @@ pid_t pid;
 db_threadid_t tid;
 uint32_t flags;
 {
-    COMPQUIET(dbenv, NULL);
-    COMPQUIET(tid, 0);
-    COMPQUIET(flags, 0);
 
     return (pid == getpid() ? 1 : 0);
 }
@@ -104,8 +101,6 @@ int main(int argc, char *argv[])
     pid_t kid;
     int ret, status;
 
-    COMPQUIET(argc, 0);
-    COMPQUIET(argv, NULL);
 
     if ((ret = open_env(&dbenv, DB_RECOVER)) != 0) {
         printf("VERDICT f6_mvcc_doublefree SKIP env open: %s\n", db_strerror(ret));

@@ -290,8 +290,6 @@ int *rmroot;
     HEAP_CURSOR *cp;
     int ret;
 
-    COMPQUIET(root_pgno, 0);
-    COMPQUIET(rmroot, 0);
 
     cp = (HEAP_CURSOR *)dbc->internal;
     mpf = dbc->dbp->mpf;
@@ -326,7 +324,6 @@ uint32_t flags;
     h = dbp->heap_internal;
     cp = (HEAP_CURSOR *)dbc->internal;
     rpage = NULL;
-    COMPQUIET(flags, 0);
 
     /*
 	 * We need to be able to reset the cursor after deleting a record split
@@ -535,7 +532,6 @@ db_pgno_t *pgnop;
     h = dbp->heap_internal;
     cp = (HEAP_CURSOR *)dbc->internal;
     LOCK_INIT(meta_lock);
-    COMPQUIET(pgnop, NULL);
 
     if (F_ISSET(key, DB_DBT_USERMEM) && key->ulen < DB_HEAP_RID_SZ) {
         key->size = DB_HEAP_RID_SZ;
@@ -952,7 +948,6 @@ DBT *data;
     memset(&hdr_dbt, 0, sizeof(DBT));
     memset(&log_dbt, 0, sizeof(DBT));
     buf = NULL;
-    COMPQUIET(key, NULL);
 
     /* We only work on partial puts. */
     DB_ASSERT(dbp->env, F_ISSET(data, DB_DBT_PARTIAL));
@@ -1334,7 +1329,6 @@ DBT *data;
     old_hdr = (HEAPHDR *)(P_ENTRY(dbp, cp->page, cp->indx));
     memset(&hdr_dbt, 0, sizeof(DBT));
     memset(&log_dbt, 0, sizeof(DBT));
-    COMPQUIET(key, NULL);
 
     /*
 	 * We are updating an existing record, which will grow into a split

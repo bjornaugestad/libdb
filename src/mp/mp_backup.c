@@ -89,7 +89,6 @@ void **handlep;
     env->dbenv->thread_id(env->dbenv, &mfp->pid, &mfp->tid);
     MUTEX_UNLOCK(env, mfp->mtx_write);
 #else
-    COMPQUIET(mpf, NULL);
 #endif
 err:
     if (path != NULL)
@@ -130,7 +129,6 @@ uint32_t flags;
     uint8_t *buf;
     int ret;
 
-    COMPQUIET(flags, 0);
     backup = env->backup_handle;
     read_count = 0;
     buf = NULL;
@@ -223,7 +221,6 @@ uint32_t flags;
     mfp->high_pgno = PGNO_INVALID;
     MUTEX_UNLOCK(env, mfp->mtx_write);
 #else
-    COMPQUIET(ip, NULL);
 #endif
 
     return (ret);
@@ -258,7 +255,6 @@ void *handle;
     mfp->backup_in_progress = 0;
     MUTEX_UNLOCK(env, mfp->mtx_write);
 #else
-    COMPQUIET(mpf, NULL);
 #endif
     if (fp != NULL)
         ret = __os_closehandle(env, fp);
@@ -282,9 +278,6 @@ uint32_t flags;
     DB_ENV *dbenv;
     char buf[DB_THREADID_STRLEN];
 
-    COMPQUIET(arg, NULL);
-    COMPQUIET(countp, NULL);
-    COMPQUIET(flags, 0);
 
     dbenv = env->dbenv;
 
@@ -308,7 +301,6 @@ int __memp_failchk(env)
 ENV *env;
 {
 #ifdef HAVE_ATOMICFILEREAD
-    COMPQUIET(env, NULL);
     return (0);
 #else
     DB_MPOOL *dbmp;

@@ -612,7 +612,6 @@ uint32_t *versionp;
     /* Most log versions include the hdr in the checksum. */
     chksum_includes_hdr = 1;
 #else
-    COMPQUIET(chksum_includes_hdr, 0);
 #endif
 
     /* Return the file handle to our caller, on request */

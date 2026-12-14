@@ -68,9 +68,6 @@ pid_t pid;
 db_threadid_t tid;
 uint32_t flags;
 {
-    COMPQUIET(dbenv, NULL);
-    COMPQUIET(tid, 0);
-    COMPQUIET(flags, 0);
 
     return (kill(pid, 0) == 0 || errno != ESRCH);
 }

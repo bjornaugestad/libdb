@@ -17,7 +17,6 @@
 void __os_yield(env, secs, usecs) ENV *env;
 u_long secs, usecs; /* Seconds and microseconds. */
 {
-    COMPQUIET(env, NULL);
 
     /* Don't require the values be normalized. */
     for (; usecs >= US_PER_SEC; usecs -= US_PER_SEC)

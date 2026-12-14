@@ -24,12 +24,6 @@ const DB_LSN *lsn;
 int eid;
 uint32_t flags;
 {
-    COMPQUIET(dbenv, NULL);
-    COMPQUIET(control, NULL);
-    COMPQUIET(rec, NULL);
-    COMPQUIET(lsn, NULL);
-    COMPQUIET(eid, 0);
-    COMPQUIET(flags, 0);
     return (0);
 }
 #endif

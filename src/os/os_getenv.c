@@ -48,9 +48,6 @@ size_t buflen;
         return (EINVAL);
     }
 #else
-    COMPQUIET(env, NULL);
-    COMPQUIET(name, NULL);
-    COMPQUIET(buflen, 0);
 #endif
     *bpp = NULL;
     return (0);

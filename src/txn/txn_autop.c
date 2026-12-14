@@ -21,7 +21,6 @@ DB_LSN *lsnp;
 db_recops notused2;
 void *info;
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_regop_42", __txn_regop_42_desc, info));
 }
@@ -37,7 +36,6 @@ DB_LSN *lsnp;
 db_recops notused2;
 void *info;
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_regop", __txn_regop_desc, info));
 }
@@ -53,7 +51,6 @@ DB_LSN *lsnp;
 db_recops notused2;
 void *info;
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_ckp_42", __txn_ckp_42_desc, info));
 }
@@ -69,7 +66,6 @@ DB_LSN *lsnp;
 db_recops notused2;
 void *info;
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_ckp", __txn_ckp_desc, info));
 }
@@ -85,7 +81,6 @@ DB_LSN *lsnp;
 db_recops notused2;
 void *info;
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_child", __txn_child_desc, info));
 }
@@ -101,7 +96,6 @@ DB_LSN *lsnp;
 db_recops notused2;
 void *info;
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_xa_regop_42", __txn_xa_regop_42_desc, info));
 }
@@ -117,7 +111,6 @@ DB_LSN *lsnp;
 db_recops notused2;
 void *info;
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_prepare", __txn_prepare_desc, info));
 }
@@ -133,7 +126,6 @@ DB_LSN *lsnp;
 db_recops notused2;
 void *info;
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_recycle", __txn_recycle_desc, info));
 }

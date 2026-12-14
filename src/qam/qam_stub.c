@@ -37,7 +37,6 @@ int __db_prqueue(dbp, flags)
 DB *dbp;
 uint32_t flags;
 {
-    COMPQUIET(flags, 0);
     return (__db_no_queue_am(dbp->env));
 }
 
@@ -46,8 +45,6 @@ DB *dbp;
 char *real_name;
 uint8_t *buf;
 {
-    COMPQUIET(real_name, NULL);
-    COMPQUIET(buf, NULL);
     return (__db_no_queue_am(dbp->env));
 }
 
@@ -56,8 +53,6 @@ DB *dbp;
 char *real_name;
 uint8_t *buf;
 {
-    COMPQUIET(real_name, NULL);
-    COMPQUIET(buf, NULL);
     return (__db_no_queue_am(dbp->env));
 }
 
@@ -65,15 +60,12 @@ int __qam_append(dbc, key, data)
 DBC *dbc;
 DBT *key, *data;
 {
-    COMPQUIET(key, NULL);
-    COMPQUIET(data, NULL);
     return (__db_no_queue_am(dbc->env));
 }
 
 int __qamc_dup(orig_dbc, new_dbc)
 DBC *orig_dbc, *new_dbc;
 {
-    COMPQUIET(new_dbc, NULL);
     return (__db_no_queue_am(orig_dbc->env));
 }
 
@@ -87,15 +79,12 @@ int __qam_db_close(dbp, flags)
 DB *dbp;
 uint32_t flags;
 {
-    COMPQUIET(dbp, NULL);
-    COMPQUIET(flags, 0);
     return (0);
 }
 
 int __qam_db_create(dbp)
 DB *dbp;
 {
-    COMPQUIET(dbp, NULL);
     return (0);
 }
 
@@ -104,8 +93,6 @@ ENV *env;
 char *name;
 char ***namelistp;
 {
-    COMPQUIET(name, NULL);
-    COMPQUIET(namelistp, NULL);
     return (__db_no_queue_am(env));
 }
 
@@ -114,8 +101,6 @@ DB *dbp;
 DB_THREAD_INFO *ip;
 QUEUE_FILELIST **filelistp;
 {
-    COMPQUIET(ip, NULL);
-    COMPQUIET(filelistp, NULL);
     return (__db_no_queue_am(dbp->env));
 }
 
@@ -123,8 +108,6 @@ int __qam_init_print(env, dtabp)
 ENV *env;
 DB_DISTAB *dtabp;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(dtabp, NULL);
     return (0);
 }
 
@@ -132,8 +115,6 @@ int __qam_init_recover(env, dtabp)
 ENV *env;
 DB_DISTAB *dtabp;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(dtabp, NULL);
     return (0);
 }
 
@@ -142,8 +123,6 @@ DB *dbp;
 const char *name;
 QMETA *qmeta;
 {
-    COMPQUIET(name, NULL);
-    COMPQUIET(qmeta, NULL);
     return (__db_no_queue_am(dbp->env));
 }
 
@@ -151,7 +130,6 @@ int __qam_mswap(env, pg)
 ENV *env;
 PAGE *pg;
 {
-    COMPQUIET(pg, NULL);
     return (__db_no_queue_am(env));
 }
 
@@ -162,10 +140,6 @@ DB_TXN *txn;
 DB_FH *fhp;
 const char *name;
 {
-    COMPQUIET(ip, NULL);
-    COMPQUIET(txn, NULL);
-    COMPQUIET(fhp, NULL);
-    COMPQUIET(name, NULL);
     return (__db_no_queue_am(dbp->env));
 }
 
@@ -178,12 +152,6 @@ db_pgno_t base_pgno;
 int mode;
 uint32_t flags;
 {
-    COMPQUIET(ip, NULL);
-    COMPQUIET(txn, NULL);
-    COMPQUIET(name, NULL);
-    COMPQUIET(base_pgno, 0);
-    COMPQUIET(mode, 0);
-    COMPQUIET(flags, 0);
     return (__db_no_queue_am(dbp->env));
 }
 
@@ -193,9 +161,6 @@ db_pgno_t pg;
 void *pp;
 DBT *cookie;
 {
-    COMPQUIET(pg, 0);
-    COMPQUIET(pp, NULL);
-    COMPQUIET(cookie, NULL);
     return (__db_no_queue_am(env));
 }
 
@@ -208,12 +173,6 @@ void *handle;
 int (*callback)(void *, const void *);
 uint32_t flags;
 {
-    COMPQUIET(vdp, NULL);
-    COMPQUIET(pgno, 0);
-    COMPQUIET(h, NULL);
-    COMPQUIET(handle, NULL);
-    COMPQUIET(callback, NULL);
-    COMPQUIET(flags, 0);
     return (__db_no_queue_am(dbp->env));
 }
 
@@ -221,7 +180,6 @@ int __qam_set_ext_data(dbp, name)
 DB *dbp;
 const char *name;
 {
-    COMPQUIET(name, NULL);
     return (__db_no_queue_am(dbp->env));
 }
 
@@ -230,8 +188,6 @@ DBC *dbc;
 void *spp;
 uint32_t flags;
 {
-    COMPQUIET(spp, NULL);
-    COMPQUIET(flags, 0);
     return (__db_no_queue_am(dbc->env));
 }
 
@@ -239,7 +195,6 @@ int __qam_stat_print(dbc, flags)
 DBC *dbc;
 uint32_t flags;
 {
-    COMPQUIET(flags, 0);
     return (__db_no_queue_am(dbc->env));
 }
 
@@ -253,7 +208,6 @@ int __qam_truncate(dbc, countp)
 DBC *dbc;
 uint32_t *countp;
 {
-    COMPQUIET(countp, NULL);
     return (__db_no_queue_am(dbc->env));
 }
 
@@ -264,10 +218,6 @@ QPAGE *h;
 db_pgno_t pgno;
 uint32_t flags;
 {
-    COMPQUIET(vdp, NULL);
-    COMPQUIET(h, NULL);
-    COMPQUIET(pgno, 0);
-    COMPQUIET(flags, 0);
     return (__db_no_queue_am(dbp->env));
 }
 
@@ -278,10 +228,6 @@ QMETA *meta;
 db_pgno_t pgno;
 uint32_t flags;
 {
-    COMPQUIET(vdp, NULL);
-    COMPQUIET(meta, NULL);
-    COMPQUIET(pgno, 0);
-    COMPQUIET(flags, 0);
     return (__db_no_queue_am(dbp->env));
 }
 
@@ -290,8 +236,6 @@ DB *dbp;
 VRFY_DBINFO *vdp;
 uint32_t flags;
 {
-    COMPQUIET(vdp, NULL);
-    COMPQUIET(flags, 0);
     return (__db_no_queue_am(dbp->env));
 }
 
@@ -302,10 +246,6 @@ void *handle;
 int (*callback)(void *, const void *);
 uint32_t flags;
 {
-    COMPQUIET(vdp, NULL);
-    COMPQUIET(handle, NULL);
-    COMPQUIET(callback, NULL);
-    COMPQUIET(flags, 0);
     return (__db_no_queue_am(dbp->env));
 }
 #endif /* !HAVE_QUEUE */

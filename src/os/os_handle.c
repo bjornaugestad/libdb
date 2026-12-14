@@ -115,7 +115,6 @@ DB_FH **fhpp;
             goto err;
         }
 #else
-        COMPQUIET(fcntl_flags, 0);
 #endif
 
 done:

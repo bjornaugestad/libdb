@@ -1525,7 +1525,6 @@ uint32_t field_val, lockout_flag;
         REP_SYSTEM_LOCK(env);
     }
 
-    COMPQUIET(msg, NULL);
     return (0);
 }
 

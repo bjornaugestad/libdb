@@ -48,7 +48,6 @@
  */
 static void on_alarm(int sig)
 {
-    COMPQUIET(sig, 0);
     (void)write(1,
                 "  VERDICT s5_failchk_spin FAIL DB_ENV->failchk did NOT return "
                 "within the alarm -- __lock_failchk is spinning (S5)\n",
@@ -87,9 +86,6 @@ static const char *modestr(db_lockmode_t m)
 
 static int my_isalive(DB_ENV *dbenv, pid_t pid, db_threadid_t tid, uint32_t flags)
 {
-    COMPQUIET(dbenv, NULL);
-    COMPQUIET(tid, 0);
-    COMPQUIET(flags, 0);
     return (kill(pid, 0) == 0 || errno == EPERM);
 }
 
@@ -112,7 +108,6 @@ static int dump_lockers(ENV *env, const char *tag)
     uint32_t i;
     int nstuck, nseen;
 
-    COMPQUIET(lp_unused, NULL);
     dbenv = env->dbenv;
     lt = env->lk_handle;
     lrp = lt->reginfo.primary;

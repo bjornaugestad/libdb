@@ -165,7 +165,6 @@ nomem:
 #ifdef HAVE_STATISTICS
     mutexp->alloc_id = alloc_id;
 #else
-    COMPQUIET(alloc_id, 0);
 #endif
 
     if ((ret = __mutex_init(env, *indxp, flags)) != 0)

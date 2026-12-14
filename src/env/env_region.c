@@ -1405,26 +1405,17 @@ REGION **rpp;
 }
 
 /*
- * __env_des_destroy --
  *	Destroy a reference to a REGION.
  */
-static void __env_des_destroy(env, rp) ENV *env;
-REGION *rp;
+static void __env_des_destroy(ENV *env, REGION *rp)
 {
-    COMPQUIET(env, NULL);
-
     rp->id = INVALID_REGION_ID;
 }
 
 /*
- * __env_faultmem --
  *	Fault the region into memory.
  */
-static int __env_faultmem(env, addr, size, created)
-ENV *env;
-void *addr;
-size_t size;
-int created;
+static int __env_faultmem( ENV *env, void *addr, size_t size, int created)
 {
     int ret;
     uint8_t *p, *t;

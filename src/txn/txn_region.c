@@ -366,7 +366,6 @@ ENV *env;
 uint32_t __txn_region_mutex_count(env)
 ENV *env;
 {
-    COMPQUIET(env, NULL);
     /*
 	 * We need  a mutex for DB_TXNMGR structure, two mutexes for
 	 * the DB_TXNREGION structure.
@@ -652,7 +651,6 @@ TXN_DETAIL *td;
     ++td->mvcc_ref;
     MUTEX_UNLOCK(env, td->mvcc_mtx);
 
-    COMPQUIET(env, NULL);
     return (0);
 }
 

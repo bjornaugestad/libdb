@@ -207,8 +207,6 @@ static int __seq_print_all(seq, flags)
 DB_SEQUENCE *seq;
 uint32_t flags;
 {
-    COMPQUIET(seq, NULL);
-    COMPQUIET(flags, 0);
     return (0);
 }
 
@@ -219,8 +217,6 @@ DB_SEQUENCE *seq;
 DB_SEQUENCE_STAT **statp;
 uint32_t flags;
 {
-    COMPQUIET(statp, NULL);
-    COMPQUIET(flags, 0);
 
     return (__db_stat_not_built(seq->seq_dbp->env));
 }
@@ -229,7 +225,6 @@ int __seq_stat_print(seq, flags)
 DB_SEQUENCE *seq;
 uint32_t flags;
 {
-    COMPQUIET(flags, 0);
 
     return (__db_stat_not_built(seq->seq_dbp->env));
 }

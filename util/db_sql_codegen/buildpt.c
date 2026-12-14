@@ -246,8 +246,6 @@ char *sought_name;
 
 void sqlite3BeginParse(Parse *pParse, int explainFlag)
 {
-    COMPQUIET(pParse, NULL);
-    COMPQUIET(explainFlag, 0);
     /* no-op */
 }
 
@@ -280,10 +278,6 @@ int noErr;                                   /* Do nothing if table already exis
     ENTITY *entity;
     DB_INDEX *idx;
 
-    COMPQUIET(isTemp, 0);
-    COMPQUIET(isView, 0);
-    COMPQUIET(isVirtual, 0);
-    COMPQUIET(noErr, 0);
 
     if (the_schema.environment.name == NULL) {
         sqlite3ErrorMsg(pParse, "Please specify CREATE DATABASE before CREATE TABLE");
@@ -598,11 +592,6 @@ int sortOrder; /* SQLITE_SO_ASC or SQLITE_SO_DESC */
     ENTITY *entity;
     ATTRIBUTE *attr;
 
-    COMPQUIET(pParse, NULL);
-    COMPQUIET(pList, NULL);
-    COMPQUIET(onError, 0);
-    COMPQUIET(autoInc, 0);
-    COMPQUIET(sortOrder, 0);
 
     entity = get_current_entity();
     attr = get_current_attribute();
@@ -654,9 +643,6 @@ void sqlite3ExprListCheckLength(pParse, pElist, zObject) Parse *pParse;
 ExprList *pElist;
 const char *zObject;
 {
-    COMPQUIET(pParse, NULL);
-    COMPQUIET(pElist, NULL);
-    COMPQUIET(zObject, NULL);
     /* no-op */
 }
 
@@ -681,8 +667,6 @@ Token *pDatabase; /* Database of the table, not used at this time */
     struct SrcList_item *pItem;
     char *table_name;
 
-    COMPQUIET(db, NULL);
-    COMPQUIET(pDatabase, NULL);
 
     table_name = NULL;
 
@@ -744,7 +728,6 @@ int flags;                                         /* Conflict resolution algori
 {
     char *s;
 
-    COMPQUIET(flags, 0);
 
     if (debug) {
         if ((s = name_from_token(pTo, pParse)) == NULL)
@@ -758,8 +741,6 @@ FromTable %s FromCol %s ToTable %s ToCol %s\n",
 
 void sqlite3DeferForeignKey(Parse *pParse, int isDeferred)
 {
-    COMPQUIET(pParse, NULL);
-    COMPQUIET(isDeferred, 0);
     /* no-op */
 }
 
@@ -780,12 +761,6 @@ int ifNotExist; /* Omit error if index already exists */
     DB_INDEX *idx;
     char *entity_name, *attribute_name, *index_name;
 
-    COMPQUIET(pName2, NULL);
-    COMPQUIET(onError, 0);
-    COMPQUIET(pStart, NULL);
-    COMPQUIET(pEnd, NULL);
-    COMPQUIET(sortOrder, 0);
-    COMPQUIET(ifNotExist, 0);
 
     entity_name = pTblName->a->zName;
     attribute_name = pList->a->zName;
@@ -840,15 +815,10 @@ Token *pCons;    /* The ',' token after the last column defn. */
 Token *pEnd;     /* The final ')' token in the CREATE TABLE */
 Select *pSelect; /* Select from a "CREATE ... AS SELECT" */
 {
-    COMPQUIET(pParse, NULL);
-    COMPQUIET(pCons, NULL);
-    COMPQUIET(pEnd, NULL);
-    COMPQUIET(pSelect, NULL);
     the_parse_progress.last_event = PE_ENTITY;
 }
 
 void sqlite3FinishCoding(pParse) Parse *pParse;
 {
-    COMPQUIET(pParse, NULL);
     /* no-op */
 }

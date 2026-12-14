@@ -133,7 +133,6 @@ int __db_sim_io_write_fault_hook(fhp, len)
 DB_FH *fhp;
 uint32_t len;
 {
-    COMPQUIET(fhp, NULL);
     if (!__db_sim_active())
         return ((int)len);
     if (__db_sim_io_enospc())

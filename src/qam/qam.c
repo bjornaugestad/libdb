@@ -1475,8 +1475,6 @@ int *rmroot;
     QUEUE_CURSOR *cp;
     int ret;
 
-    COMPQUIET(root_pgno, 0);
-    COMPQUIET(rmroot, NULL);
 
     cp = (QUEUE_CURSOR *)dbc->internal;
 

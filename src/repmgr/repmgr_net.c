@@ -100,7 +100,6 @@ int *errp;
     int err, ret;
     u_int port;
 
-    COMPQUIET(err, 0);
 #ifdef CONFIG_TEST
     port = fake_port(env, netaddr->port);
 #else
@@ -409,7 +408,6 @@ uint32_t flags;
         switch (policy) {
         case DB_REPMGR_ACKS_NONE:
             needed = 0;
-            COMPQUIET(available, 0);
             break;
 
         case DB_REPMGR_ACKS_ONE:
@@ -1681,7 +1679,6 @@ ENV *env;
 	 * means 'why' will have been set by the time it's needed.  But of
 	 * course lint doesn't know about DB_ASSERT.
 	 */
-    COMPQUIET(why, "");
     DB_ASSERT(env, ai != NULL);
     for (; ai != NULL; ai = ai->ai_next) {
 
@@ -1777,7 +1774,6 @@ void *unused;
     REPMGR_SITE *site;
     int ret, t_ret;
 
-    COMPQUIET(unused, NULL);
     db_rep = env->rep_handle;
 
     ret = __repmgr_close_connection(env, conn);

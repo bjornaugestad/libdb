@@ -49,18 +49,9 @@ static int __fop_rename_42_recover_int(ENV *, DBT *, DB_LSN *, db_recops, void *
  */
 
 /*
- * __fop_create_recover --
  *	Recovery function for create.
- *
- * PUBLIC: int __fop_create_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __fop_create_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __fop_create_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __fop_create_args *argp;
     DB_FH *fhp;
@@ -69,8 +60,6 @@ void *info;
     int ret;
     char *real_name;
     const char *dirname;
-
-    COMPQUIET(info, NULL);
 
     real_name = NULL;
     REC_PRINT(__fop_create_print);
@@ -122,18 +111,9 @@ out:
 }
 
 /*
- * __fop_create_42_recover --
  *	Recovery function for create.
- *
- * PUBLIC: int __fop_create_42_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __fop_create_42_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __fop_create_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __fop_create_args *argp;
     DB_FH *fhp;
@@ -141,8 +121,6 @@ void *info;
     uint8_t mbuf[DBMETASIZE];
     int ret;
     char *real_name;
-
-    COMPQUIET(info, NULL);
 
     real_name = NULL;
     REC_PRINT(__fop_create_print);
@@ -186,24 +164,13 @@ out:
 }
 
 /*
- * __fop_remove_recover --
  *	Recovery function for remove.
- *
- * PUBLIC: int __fop_remove_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __fop_remove_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __fop_remove_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __fop_remove_args *argp;
     int ret;
     char *real_name;
-
-    COMPQUIET(info, NULL);
 
     real_name = NULL;
     REC_PRINT(__fop_remove_print);
@@ -225,23 +192,12 @@ out:
 }
 
 /*
- * __fop_write_recover --
  *	Recovery function for writechunk.
- *
- * PUBLIC: int __fop_write_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __fop_write_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __fop_write_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __fop_write_args *argp;
     int ret;
-
-    COMPQUIET(info, NULL);
 
     REC_PRINT(__fop_write_print);
     REC_NOOP_INTRO(__fop_write_read);
@@ -262,23 +218,12 @@ void *info;
 }
 
 /*
- * __fop_write_42_recover --
  *	Recovery function for writechunk.
- *
- * PUBLIC: int __fop_write_42_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __fop_write_42_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __fop_write_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __fop_write_args *argp;
     int ret;
-
-    COMPQUIET(info, NULL);
 
     REC_PRINT(__fop_write_print);
     REC_NOOP_INTRO(__fop_write_read);
@@ -297,46 +242,24 @@ void *info;
 }
 
 /*
- * __fop_rename_recover --
  *	Recovery functions for rename.  There are two variants that
  * both use the same utility function.  Had we known about this on day
  * one, we would have simply added a parameter.  However, since we need
  * to retain old records for backward compatibility (online-upgrade)
  * wrapping the two seems like the right solution.
  *
- * PUBLIC: int __fop_rename_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
- *
- * PUBLIC: int __fop_rename_noundo_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __fop_rename_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __fop_rename_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     return (__fop_rename_recover_int(env, dbtp, lsnp, op, info, 1));
 }
 
-int __fop_rename_noundo_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __fop_rename_noundo_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     return (__fop_rename_recover_int(env, dbtp, lsnp, op, info, 0));
 }
 
-static int __fop_rename_recover_int(env, dbtp, lsnp, op, info, undo)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
-int undo;
+static int __fop_rename_recover_int( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info, int undo)
 {
     __fop_rename_args *argp;
     APPNAME appname;
@@ -346,8 +269,6 @@ int undo;
     int ret;
     char *real_new, *real_old, *src;
     const char *dirname;
-
-    COMPQUIET(info, NULL);
 
     fhp = NULL;
     meta = (DBMETA *)&mbuf[0];
@@ -434,46 +355,23 @@ out:
     REC_NOOP_CLOSE;
 }
 /*
- * __fop_rename_42_recover --
  *	Recovery functions for rename.  There are two variants that
  * both use the same utility function.  Had we known about this on day
  * one, we would have simply added a parameter.  However, since we need
  * to retain old records for backward compatibility (online-upgrade)
  * wrapping the two seems like the right solution.
- *
- * PUBLIC: int __fop_rename_42_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
- *
- * PUBLIC: int __fop_rename_noundo_46_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __fop_rename_42_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __fop_rename_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     return (__fop_rename_42_recover_int(env, dbtp, lsnp, op, info, 1));
 }
 
-int __fop_rename_noundo_46_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __fop_rename_noundo_46_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     return (__fop_rename_42_recover_int(env, dbtp, lsnp, op, info, 0));
 }
 
-static int __fop_rename_42_recover_int(env, dbtp, lsnp, op, info, undo)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
-int undo;
+static int __fop_rename_42_recover_int( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info, int undo)
 {
     __fop_rename_args *argp;
     DB_FH *fhp;
@@ -481,8 +379,6 @@ int undo;
     uint8_t *fileid, mbuf[DBMETASIZE];
     int ret;
     char *real_new, *real_old, *src;
-
-    COMPQUIET(info, NULL);
 
     fhp = NULL;
     meta = (DBMETA *)&mbuf[0];
@@ -560,22 +456,13 @@ out:
 }
 
 /*
- * __fop_file_remove_recover --
  *	Recovery function for file_remove.  On the REDO pass, we need to
  * make sure no one recreated the file while we weren't looking.  On an
  * undo pass must check if the file we are interested in is the one that
  * exists and then set the status of the child transaction depending on
  * what we find out.
- *
- * PUBLIC: int __fop_file_remove_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __fop_file_remove_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __fop_file_remove_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __fop_file_remove_args *argp;
     DBMETA *meta;

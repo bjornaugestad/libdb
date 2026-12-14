@@ -115,7 +115,6 @@ uint32_t gbytes, bytes, flags;
     DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_heapsize");
     DB_ILLEGAL_METHOD(dbp, DB_OK_HEAP);
 
-    COMPQUIET(flags, 0);
     h = dbp->heap_internal;
     h->gbytes = gbytes;
     h->bytes = bytes;

@@ -174,7 +174,6 @@ void db_recover_feedback(dbenv, opcode, percent) DB_ENV *dbenv;
 int opcode;
 int percent;
 {
-    COMPQUIET(dbenv, NULL);
 
     if (opcode == DB_RECOVER) {
         printf(DB_STR_A("5022", "\rrecovery %d%% complete", "%d"), percent);

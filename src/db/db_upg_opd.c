@@ -286,7 +286,6 @@ int *nomemp;
     RINTERNAL ri;
     db_indx_t *inp;
 
-    COMPQUIET(fhp, NULL);
     inp = P_INP(dbp, ipage);
     if (P_FREESPACE(dbp, ipage) < RINTERNAL_PSIZE) {
         *nomemp = 1;

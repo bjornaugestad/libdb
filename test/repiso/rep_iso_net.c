@@ -110,9 +110,6 @@ int riso_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LSN *l
     uint32_t csize, rsize;
     int fd, ret;
 
-    COMPQUIET(lsnp, NULL);
-    COMPQUIET(eid, 0);
-    COMPQUIET(flags, 0);
 
     if ((fd = peer_fd) < 0)
         return (DB_REP_UNAVAIL);
@@ -153,7 +150,6 @@ static void *riso_msg_loop(void *arg)
     uint32_t csize, rsize;
     int r;
 
-    COMPQUIET(arg, NULL);
     memset(&control, 0, sizeof(control));
     memset(&rec, 0, sizeof(rec));
 
@@ -200,7 +196,6 @@ static void *riso_msg_loop(void *arg)
 
 void riso_event(DB_ENV *dbenv, uint32_t which, void *info)
 {
-    COMPQUIET(info, NULL);
 
     switch (which) {
     case DB_EVENT_REP_CLIENT:
@@ -215,7 +210,6 @@ void riso_event(DB_ENV *dbenv, uint32_t which, void *info)
     case DB_EVENT_REP_NEWMASTER:
         break;
     default:
-        COMPQUIET(dbenv, NULL);
         break;
     }
 }

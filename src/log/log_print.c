@@ -45,11 +45,6 @@ void *info;
     char time_buf[CTIME_BUFLEN], *s;
     const char *hdrname;
 
-    COMPQUIET(hdrstart, NULL);
-    COMPQUIET(hdrname, NULL);
-    COMPQUIET(hdrsize, 0);
-    COMPQUIET(has_data, 0);
-    COMPQUIET(op, 0);
 
     bp = recbuf->data;
     dblp = info;

@@ -268,8 +268,6 @@ db_mutex_t mutex;
     mutexp = MUTEXP_SET(env, mutex);
     return (mutexp->alloc_id);
 #else
-    COMPQUIET(env, NULL);
-    COMPQUIET(mutex, 0);
     return (0);
 #endif
 }
@@ -619,7 +617,6 @@ db_mutex_t mutex;
 int __db_lo_rank(alloc_id)
 int alloc_id;
 {
-    COMPQUIET(alloc_id, 0);
     return (DB_LO_RANK_EXEMPT);
 }
 
@@ -628,10 +625,6 @@ db_mutex_t mutex;
 const char *file;
 int line;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(mutex, 0);
-    COMPQUIET(file, NULL);
-    COMPQUIET(line, 0);
 }
 
 void __db_lo_acquire(env, mutex, file, line) ENV *env;
@@ -639,17 +632,11 @@ db_mutex_t mutex;
 const char *file;
 int line;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(mutex, 0);
-    COMPQUIET(file, NULL);
-    COMPQUIET(line, 0);
 }
 
 void __db_lo_release(env, mutex) ENV *env;
 db_mutex_t mutex;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(mutex, 0);
 }
 
 #endif /* DB_LO_TLS */

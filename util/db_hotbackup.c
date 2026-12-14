@@ -31,7 +31,6 @@ const char *progname;
 void __db_util_msg(dbenv, msgstr) const DB_ENV *dbenv;
 const char *msgstr;
 {
-    COMPQUIET(dbenv, NULL);
     printf("%s: %s\n", progname, msgstr);
 }
 

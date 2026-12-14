@@ -1004,7 +1004,6 @@ uint32_t flags;
 
                     DB_ASSERT(env, __log_current_lsn_int(env, &s_lsn, NULL, NULL) == 0);
                     DB_ASSERT(env, LOG_COMPARE(&td->visible_lsn, &s_lsn) <= 0);
-                    COMPQUIET(s_lsn.file, 0);
                 }
 #endif
             }
@@ -1398,7 +1397,6 @@ uint32_t flags;
     ENV *env;
     int ret;
 
-    COMPQUIET(flags, 0);
 
     mgr = txn->mgrp;
     env = mgr->env;

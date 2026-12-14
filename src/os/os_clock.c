@@ -75,7 +75,6 @@ int monotonic;
 	 */
     __db_sim_clock_hook(tp, monotonic);
 #endif
-    COMPQUIET(monotonic, 0);
     return;
 
 err:

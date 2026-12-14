@@ -23,9 +23,6 @@ ENV *env;
 db_mutex_t mutex;
 uint32_t flags;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(mutex, MUTEX_INVALID);
-    COMPQUIET(flags, 0);
 
     return (0);
 }
@@ -232,8 +229,6 @@ int __db_fcntl_mutex_destroy(env, mutex)
 ENV *env;
 db_mutex_t mutex;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(mutex, MUTEX_INVALID);
 
     return (0);
 }

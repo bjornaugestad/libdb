@@ -16,10 +16,8 @@
 /*
  * __ham_30_hashmeta --
  *	Upgrade the database from version 4/5 to version 6.
- *
- * PUBLIC: int __ham_30_hashmeta (DB *, char *, uint8_t *);
  */
-int __ham_30_hashmeta(DB *dbp; char *real_name; uint8_t * obuf)
+int __ham_30_hashmeta(DB *dbp, char *real_name, uint8_t * obuf)
 {
     ENV *env;
     HASHHDR *oldmeta;
@@ -103,7 +101,7 @@ int __ham_30_hashmeta(DB *dbp; char *real_name; uint8_t * obuf)
  *
  * PUBLIC: int __ham_30_sizefix (DB *, DB_FH *, char *, uint8_t *);
  */
-int __ham_30_sizefix(DB *dbp; DB_FH * fhp; char *realname; uint8_t * metabuf)
+int __ham_30_sizefix(DB *dbp, DB_FH * fhp, char *realname, uint8_t * metabuf)
 {
     uint8_t buf[DB_MAX_PGSIZE];
     ENV *env;
@@ -193,7 +191,7 @@ int __ham_31_hashmeta(DB *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAG
  * PUBLIC: int __ham_31_hash
  * PUBLIC:      (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
  */
-int __ham_31_hash(DB *dbp; char *real_name; uint32_t flags; DB_FH * fhp; PAGE * h; int *dirtyp)
+int __ham_31_hash(DB *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAGE * h, int *dirtyp)
 {
     HKEYDATA *hk;
     db_pgno_t pgno, tpgno;
@@ -226,7 +224,7 @@ int __ham_31_hash(DB *dbp; char *real_name; uint32_t flags; DB_FH * fhp; PAGE * 
  * PUBLIC: int __ham_46_hashmeta
  * PUBLIC:      (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
  */
-int __ham_46_hashmeta(DB *dbp; char *real_name; uint32_t flags; DB_FH * fhp; PAGE * h; int *dirtyp)
+int __ham_46_hashmeta(DB *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAGE * h, int *dirtyp)
 {
     HMETA33 *newmeta;
 
@@ -248,7 +246,7 @@ int __ham_46_hashmeta(DB *dbp; char *real_name; uint32_t flags; DB_FH * fhp; PAG
  * PUBLIC: int __ham_46_hash
  * PUBLIC:      (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
  */
-int __ham_46_hash(DB *dbp; char *real_name; uint32_t flags; DB_FH * fhp; PAGE * h; int *dirtyp)
+int __ham_46_hash(DB *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAGE * h, int *dirtyp)
 {
     DBC *dbc;
     int ret, t_ret;

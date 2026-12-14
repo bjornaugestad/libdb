@@ -395,7 +395,6 @@ int *pri_set, *rejectp;
     uint8_t *pptr;
     int is_first, ret;
 
-    COMPQUIET(indx, 0);
     lt = env->lk_handle;
     region = lt->reginfo.primary;
     timespecclear(&now);

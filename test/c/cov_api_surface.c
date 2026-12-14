@@ -112,7 +112,6 @@ static int checks = 0;
 
 static void on_alarm(sig) int sig;
 {
-    COMPQUIET(sig, 0);
     fprintf(stderr, "FAIL: cov_api_surface timed out after %d s\n", ALARM_SECS);
     _exit(3);
 }
@@ -129,26 +128,18 @@ static int recno_calls = 0;
 static void my_feedback(dbenv, opcode, percent) DB_ENV *dbenv;
 int opcode, percent;
 {
-    COMPQUIET(dbenv, NULL);
-    COMPQUIET(opcode, 0);
-    COMPQUIET(percent, 0);
     feedback_calls++;
 }
 
 static void my_db_feedback(dbp, opcode, percent) DB *dbp;
 int opcode, percent;
 {
-    COMPQUIET(dbp, NULL);
-    COMPQUIET(opcode, 0);
-    COMPQUIET(percent, 0);
     feedback_calls++;
 }
 
 static void my_panic(dbenv, errval) DB_ENV *dbenv;
 int errval;
 {
-    COMPQUIET(dbenv, NULL);
-    COMPQUIET(errval, 0);
     panic_calls++;
 }
 
@@ -177,10 +168,6 @@ pid_t pid;
 db_threadid_t tid;
 uint32_t flags;
 {
-    COMPQUIET(dbenv, NULL);
-    COMPQUIET(pid, 0);
-    COMPQUIET(flags, 0);
-    COMPQUIET(tid, tid);
     isalive_calls++;
     return (1);
 }
@@ -189,7 +176,6 @@ static void my_thread_id(dbenv, pidp, tidp) DB_ENV *dbenv;
 pid_t *pidp;
 db_threadid_t *tidp;
 {
-    COMPQUIET(dbenv, NULL);
     if (pidp != NULL)
         *pidp = getpid();
     if (tidp != NULL)
@@ -202,8 +188,6 @@ pid_t pid;
 db_threadid_t tid;
 char *buf;
 {
-    COMPQUIET(dbenv, NULL);
-    COMPQUIET(tid, tid);
     (void)snprintf(buf, DB_THREADID_STRLEN, "%lu", (u_long)pid);
     return (buf);
 }
@@ -211,16 +195,11 @@ char *buf;
 static void my_errcall(dbenv, prefix, msg) const DB_ENV *dbenv;
 const char *prefix, *msg;
 {
-    COMPQUIET(dbenv, NULL);
-    COMPQUIET(prefix, NULL);
-    COMPQUIET(msg, NULL);
 }
 
 static void my_msgcall(dbenv, msg) const DB_ENV *dbenv;
 const char *msg;
 {
-    COMPQUIET(dbenv, NULL);
-    COMPQUIET(msg, NULL);
 }
 
 static int my_app_dispatch(dbenv, log_rec, lsnp, op)
@@ -229,10 +208,6 @@ DBT *log_rec;
 DB_LSN *lsnp;
 db_recops op;
 {
-    COMPQUIET(dbenv, NULL);
-    COMPQUIET(log_rec, NULL);
-    COMPQUIET(lsnp, NULL);
-    COMPQUIET(op, 0);
     return (0);
 }
 
@@ -240,9 +215,6 @@ static void my_event_notify(dbenv, event, info) DB_ENV *dbenv;
 uint32_t event;
 void *info;
 {
-    COMPQUIET(dbenv, NULL);
-    COMPQUIET(event, 0);
-    COMPQUIET(info, NULL);
 }
 
 static int my_append_recno(dbp, data, recno)
@@ -250,9 +222,6 @@ DB *dbp;
 DBT *data;
 db_recno_t recno;
 {
-    COMPQUIET(dbp, NULL);
-    COMPQUIET(data, NULL);
-    COMPQUIET(recno, 0);
     recno_calls++;
     return (0);
 }
@@ -264,7 +233,6 @@ const DBT *a, *b;
     size_t len;
     int ret;
 
-    COMPQUIET(dbp, NULL);
     len = a->size < b->size ? a->size : b->size;
     if ((ret = memcmp(a->data, b->data, len)) != 0)
         return (ret);
@@ -777,9 +745,6 @@ static void db_getters(dbenv) DB_ENV *dbenv;
 	 * db_getters_standalone() below.
 	 */
     CHK_FAILS(dbp->set_alloc(dbp, my_malloc, my_realloc, my_free));
-    COMPQUIET(mal, NULL);
-    COMPQUIET(rea, NULL);
-    COMPQUIET(fre, NULL);
     /* __db_set_feedback + __db_get_feedback. */
     CHK_OK(dbp->set_feedback(dbp, my_db_feedback));
     fb = NULL;
@@ -869,7 +834,6 @@ static void db_getters(dbenv) DB_ENV *dbenv;
         CHK_EQ(mprio, DB_PRIORITY_LOW, "mpf get_priority");
         memset(&ck, 0, sizeof(ck));
         CHK_OK(mpf->get_pgcookie(mpf, &ck));
-        COMPQUIET(cookie, NULL);
         CHK_OK(mpf->get_maxsize(mpf, &clen, &lsnoff));
         CHK_OK(mpf->set_maxsize(mpf, 0, 16 * 1024 * 1024));
         CHK_OK(mpf->get_maxsize(mpf, &clen, &lsnoff));
@@ -1180,7 +1144,6 @@ static void no_txn_env()
         uint32_t id;
         CHK_FAILS(dbenv->log_flush(dbenv, NULL));
         CHK_FAILS(dbenv->lock_id(dbenv, &id));
-        COMPQUIET(lsn.file, 0);
     }
     CHK_OK(dbenv->close(dbenv, 0));
 }
@@ -1259,7 +1222,6 @@ static void cds_group()
         name = NULL;
         CHK_FAILS(cds->get_name(cds, &name));
         CHK_FAILS(cds->discard(cds, 0));
-        COMPQUIET(a, 0);
         /* __cdsgroup_commit releases the group's locks. */
         CHK_OK(cds->commit(cds, 0));
 
@@ -1286,8 +1248,6 @@ char *argv[];
     DB_ENV *dbenv;
     int ret;
 
-    COMPQUIET(argc, 0);
-    COMPQUIET(argv, NULL);
 
     (void)signal(SIGALRM, on_alarm);
     (void)alarm(ALARM_SECS);

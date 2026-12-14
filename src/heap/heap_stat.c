@@ -155,7 +155,6 @@ uint32_t flags;
  */
 void __heap_print_cursor(dbc) DBC *dbc;
 {
-    COMPQUIET(dbc, NULL);
 
     return;
 }
@@ -209,8 +208,6 @@ DBC *dbc;
 void *spp;
 uint32_t flags;
 {
-    COMPQUIET(spp, NULL);
-    COMPQUIET(flags, 0);
 
     return (__db_stat_not_built(dbc->env));
 }

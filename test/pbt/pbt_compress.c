@@ -17,7 +17,6 @@
  *	writes into `dest` a compressed encoding of (key, data) expressed
  *	relative to the preceding (prevKey, prevData): it stores the length
  *	of the common prefix key shares with prevKey, then the differing
- *	suffix, then the data.  dbp is COMPQUIET'd, so NULL is safe.
  *   __bam_defdecompress(dbp, prevKey, prevData, compressed, destKey, destData)
  *	reverses it: it reconstructs (key, data) from the same preceding
  *	(prevKey, prevData) and the compressed bytes.

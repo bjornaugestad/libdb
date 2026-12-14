@@ -84,7 +84,6 @@ uint32_t flags;
     array = NULL;
     name = NULL;
     ret = 0;
-    COMPQUIET(fnum, 0);
 
     if (flags != DB_ARCH_REMOVE)
         *listp = NULL;
@@ -324,7 +323,6 @@ int group_wide;
         (t_ret = __repmgr_stable_lsn(env, stable_lsn)) != 0)
         ret = t_ret;
 #else
-    COMPQUIET(group_wide, 0);
 #endif
 err:
     return (ret);

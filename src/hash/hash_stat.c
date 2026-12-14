@@ -320,20 +320,13 @@ DBC *dbc;
 void *spp;
 uint32_t flags;
 {
-    COMPQUIET(spp, NULL);
-    COMPQUIET(flags, 0);
-
     return (__db_stat_not_built(dbc->env));
 }
 #endif
 
 /*
- * __ham_traverse
  *	 Traverse an entire hash table.  We use the callback so that we
  * can use this both for stat collection and for deallocation.
- *
- * PUBLIC: int __ham_traverse __P((DBC *, db_lockmode_t,
- * PUBLIC:     int (*)(DBC *, PAGE *, void *, int *), void *, int));
  */
 int __ham_traverse(dbc, mode, callback, cookie, look_past_max)
 DBC *dbc;

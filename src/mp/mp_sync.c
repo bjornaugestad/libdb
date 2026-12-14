@@ -826,8 +826,6 @@ uint32_t flags;
     DB_MPOOLFILE *dbmfp;
     int ret, t_ret;
 
-    COMPQUIET(countp, NULL);
-    COMPQUIET(flags, 0);
 
     if (!mfp->file_written || mfp->no_backing_file || mfp->deadfile || F_ISSET(mfp, MP_TEMP))
         return (0);
@@ -1014,7 +1012,6 @@ int locked;
     int ret, t_ret;
     char *rpath;
 
-    COMPQUIET(hp, NULL);
     env = dbmp->env;
 
     /*

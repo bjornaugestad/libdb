@@ -1976,12 +1976,6 @@ va_list argp;
     int is_durable, ret;
     void *hdrstart;
 
-    COMPQUIET(lr, NULL);
-    COMPQUIET(hdrsize, 0);
-    COMPQUIET(op, 0);
-    COMPQUIET(hdrstart, NULL);
-    COMPQUIET(pghdrstart, NULL);
-    COMPQUIET(header, NULL);
 
     /*
 	 * rlsnp will be stored into while holding the log system lock.

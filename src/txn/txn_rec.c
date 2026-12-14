@@ -462,7 +462,6 @@ void *info;
     if ((ret = __txn_recycle_read(env, dbtp->data, &argp)) != 0)
         return (ret);
 
-    COMPQUIET(lsnp, NULL);
 
     if ((ret = __db_txnlist_gen(env, info, DB_UNDO(op) ? -1 : 1, argp->min, argp->max)) != 0)
         return (ret);

@@ -39,7 +39,6 @@ DB_ENV *dbenv;
  */
 void __txn_env_destroy(dbenv) DB_ENV *dbenv;
 {
-    COMPQUIET(dbenv, NULL);
 }
 
 /*

@@ -59,8 +59,6 @@ static int grep_line(const char *path, const char *needle, const char *want)
 int main(int argc, char *argv[])
 {
 #ifndef HAVE_STATISTICS
-    COMPQUIET(argc, 0);
-    COMPQUIET(argv, NULL);
     printf("VERDICT s7_stat_truth SKIP built without statistics\n");
     return (0);
 #else
@@ -78,8 +76,6 @@ int main(int argc, char *argv[])
     const char *f;
     static const char *files[] = {HOME "/c.out", HOME "/t.out", HOME "/l.out"};
 
-    COMPQUIET(argc, 0);
-    COMPQUIET(argv, NULL);
     bad = 0;
 
     if ((ret = db_env_create(&dbenv, 0)) != 0 ||

@@ -39,5 +39,4 @@ void __os_stack(env) ENV *env;
         __db_errx(env, "%s", strings[i]);
     free(strings);
 #endif
-    COMPQUIET(env, NULL);
 }

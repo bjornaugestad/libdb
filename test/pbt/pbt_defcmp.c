@@ -15,7 +15,6 @@
  * Contract from the source:
  *	Returns < 0 if a < b, = 0 if a == b, > 0 if a > b, comparing byte
  *	strings lexicographically with the shorter-is-less tiebreak.  The
- *	dbp argument is COMPQUIET'd (unused), so NULL is safe.
  *
  * __bam_defcmp returns *raw* differences (not clamped to -1/0/1), so we
  * assert only sign relations: it is a total order over byte strings --

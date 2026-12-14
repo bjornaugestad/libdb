@@ -789,7 +789,6 @@ REPMGR_CONNECTION *conn;
             rec_offset = memsize;
             memsize += rec_size;
         } else
-            COMPQUIET(rec_offset, 0);
         if ((ret = __os_malloc(env, memsize, &membase)) != 0)
             return (ret);
         conn->input.rep_message = membase;

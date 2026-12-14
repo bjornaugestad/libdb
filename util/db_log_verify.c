@@ -252,7 +252,6 @@ db_recops op;
     char *buf, *p;
 
     DB_ASSERT(dbenv->env, op == DB_TXN_LOG_VERIFY);
-    COMPQUIET(op, DB_TXN_LOG_VERIFY);
     ch = 0;
     ret = 0;
     i = len = len2 = rectype = 0;

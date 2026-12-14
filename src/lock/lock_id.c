@@ -325,7 +325,6 @@ DB_LOCKER **retp;
     ENV *env;
     int ret;
 
-    COMPQUIET(region, NULL);
     env = lt->env;
     region = lt->reginfo.primary;
 
@@ -666,7 +665,6 @@ uint32_t pid, id, is_family;
     DB_LOCKTAB *lt;
     int ret;
 
-    COMPQUIET(region, NULL);
     lt = env->lk_handle;
     region = lt->reginfo.primary;
     LOCK_LOCKERS(env, region);

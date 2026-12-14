@@ -781,6 +781,5 @@ int sqlite3IsNaN(double x)
 
 void *sqlite3DbMallocZero(sqlite3 *db, unsigned n)
 {
-    COMPQUIET(db, NULL);
     return calloc(n, 1);
 }

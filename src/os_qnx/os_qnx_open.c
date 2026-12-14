@@ -71,7 +71,6 @@ err:
         return (__os_posix_err(ret));
     }
 #else
-    COMPQUIET(fcntl_flags, 0);
 #endif
     F_SET(fhp, DB_FH_OPENED);
     *fhpp = fhp;

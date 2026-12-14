@@ -948,8 +948,6 @@ DB_SEQUENCE **seqp;
 DB *dbp;
 uint32_t flags;
 {
-    COMPQUIET(seqp, NULL);
-    COMPQUIET(flags, 0);
     __db_errx(dbp->env, DB_STR("4015", "library build did not include support for sequences"));
     return (DB_OPNOTSUP);
 }

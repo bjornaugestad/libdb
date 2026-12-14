@@ -136,7 +136,6 @@ DB_MUTEXMGR *mtxmgr;
 
     dbenv = env->dbenv;
 
-    COMPQUIET(mutexp, NULL);
 
     if ((ret = __env_alloc(&mtxmgr->reginfo, sizeof(DB_MUTEXREGION), &mtxmgr->reginfo.primary)) !=
         0) {

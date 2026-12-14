@@ -31,8 +31,6 @@ int main(int argc, char *argv[])
 {
     BH_SAMPLE s;
 
-    COMPQUIET(argc, 0);
-    COMPQUIET(argv, NULL);
 
     /*
 	 * A sample as __memp_fget_opt leaves it when the fetch fails: bhp NULL,

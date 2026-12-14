@@ -16,7 +16,6 @@
  *
  * Contract from the source: each is
  *	uint32_t f(DB *dbp, const void *key, uint32_t len);
- * a pure function of (key bytes, len).  dbp is COMPQUIET'd (unused), so
  * NULL is safe.  It reads exactly `len` bytes of `key` and returns a
  * 32-bit hash.  The contract a hash function must honor for the access
  * method to be correct:

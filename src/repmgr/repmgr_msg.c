@@ -73,7 +73,6 @@ REPMGR_RUNNABLE *th;
     int incremented, ret, t_ret;
     uint32_t membership;
 
-    COMPQUIET(membership, 0);
     db_rep = env->rep_handle;
     rep = db_rep->region;
     LOCK_MUTEX(db_rep->mutex);
@@ -176,7 +175,6 @@ REPMGR_MESSAGE *msg;
     void *ptr;
     int ret;
 
-    COMPQUIET(size, 0);
 
     db_rep = env->rep_handle;
 
@@ -639,7 +637,6 @@ REPMGR_MESSAGE *msg;
     int eid, ret, t_ret;
 
     db_rep = env->rep_handle;
-    COMPQUIET(status, 0);
 
     conn = msg->v.gmdb_msg.conn;
     dbt = &msg->v.gmdb_msg.request;
@@ -715,7 +712,6 @@ REPMGR_MESSAGE *msg;
     uint32_t status, type;
     int eid, ret, t_ret;
 
-    COMPQUIET(status, 0);
     db_rep = env->rep_handle;
 
     conn = msg->v.gmdb_msg.conn;
@@ -970,9 +966,6 @@ uint32_t pstatus; /* Provisional status. */
     DB_ASSERT(env, pstatus == SITE_ADDING || pstatus == SITE_DELETING);
 
     db_rep = env->rep_handle;
-    COMPQUIET(orig_status, 0);
-    COMPQUIET(addr.host, NULL);
-    COMPQUIET(addr.port, 0);
 
 retry:
     txn = NULL;

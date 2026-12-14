@@ -24,7 +24,6 @@ char *argv[];
 {
     fprintf(stderr, DB_STR_A("5092", "Cannot run %s without Replication Manager.\n", "%s\n"),
             argv[0]);
-    COMPQUIET(argc, 0);
     exit(1);
 }
 #else
@@ -292,7 +291,6 @@ static void event_callback(dbenv, which, info) DB_ENV *dbenv;
 uint32_t which;
 void *info;
 {
-    COMPQUIET(info, NULL);
     switch (which) {
     case DB_EVENT_PANIC:
         /*

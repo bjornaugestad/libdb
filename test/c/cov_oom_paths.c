@@ -94,8 +94,6 @@ DB *sdbp;
 const DBT *pkey, *pdata;
 DBT *skeyp;
 {
-    COMPQUIET(sdbp, NULL);
-    COMPQUIET(pkey, NULL);
     memset(skeyp, 0, sizeof(*skeyp));
     /* Index on the first byte of the data. */
     if (pdata->size < 1)
@@ -515,7 +513,6 @@ static int workload()
 #ifdef HAVE_FAULT_INJECT
 static void on_child_alarm(sig) int sig;
 {
-    COMPQUIET(sig, 0);
     /*
 	 * The child hung (a lock held on the OOM return path).  Flush what
 	 * this child DID cover before dying, so a hang still contributes its
@@ -532,8 +529,6 @@ int argc;
 char *argv[];
 {
 #ifndef HAVE_FAULT_INJECT
-    COMPQUIET(argc, 0);
-    COMPQUIET(argv, NULL);
     printf("cov_oom_paths: SKIP (built without --enable-faultinject)\n");
     return (0);
 #else
@@ -544,8 +539,6 @@ char *argv[];
     pid_t pid;
     time_t t_start;
 
-    COMPQUIET(argc, 0);
-    COMPQUIET(argv, NULL);
 
     printf("cov_oom_paths: OOM error-path sweep (coverage-oriented)\n");
 

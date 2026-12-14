@@ -164,12 +164,10 @@ DB_LOCKTAB *lt;
 	 * negative-width bitfield only fires where the type is USED, and this
 	 * is the function that lays the stripe array out, so it is the right
 	 * place for "a stripe is still exactly one cache line" to be checked.
-	 * Never read -- it is a compile-time assertion, hence COMPQUIET.
 	 */
     DB_LOCKERSTRIPE_SIZE_CHECK szchk;
 
     dbenv = env->dbenv;
-    COMPQUIET(szchk.db_lockerstripe_is_one_cache_line, 0);
     DB_ASSERT(env, sizeof(DB_LOCKERSTRIPE) == DB_CACHE_LINE_BYTES);
 
     if ((ret = __env_alloc(&lt->reginfo, sizeof(DB_LOCKREGION), &lt->reginfo.primary)) != 0)

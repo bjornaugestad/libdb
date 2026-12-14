@@ -209,7 +209,6 @@ atomic_value_t __os_atomic_inc(env, p)
 ENV *env;
 db_atomic_t *p;
 {
-    COMPQUIET(env, NULL);
     return (__atomic_add_fetch(&p->value, 1, __ATOMIC_ACQ_REL));
 }
 
@@ -226,7 +225,6 @@ atomic_value_t __os_atomic_dec(env, p)
 ENV *env;
 db_atomic_t *p;
 {
-    COMPQUIET(env, NULL);
     return (__atomic_sub_fetch(&p->value, 1, __ATOMIC_ACQ_REL));
 }
 
@@ -248,7 +246,6 @@ atomic_value_t newval;
 {
     atomic_value_t expected;
 
-    COMPQUIET(env, NULL);
     expected = oldval;
     return (__atomic_compare_exchange_n(&p->value, &expected, newval, 0, __ATOMIC_SEQ_CST,
                                         __ATOMIC_SEQ_CST));
@@ -276,7 +273,6 @@ void *newval;
 {
     intptr_t expected;
 
-    COMPQUIET(env, NULL);
     expected = (intptr_t)oldval;
     return (__atomic_compare_exchange_n((volatile intptr_t *)p, &expected, (intptr_t)newval, 0,
                                         __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST));
@@ -296,7 +292,6 @@ ENV *env;
 db_atomic_t *p;
 atomic_value_t val;
 {
-    COMPQUIET(env, NULL);
     return (__atomic_add_fetch(&p->value, val, __ATOMIC_SEQ_CST));
 }
 
@@ -314,7 +309,6 @@ ENV *env;
 db_atomic_t *p;
 atomic_value_t val;
 {
-    COMPQUIET(env, NULL);
     return (__atomic_fetch_add(&p->value, val, __ATOMIC_SEQ_CST));
 }
 
@@ -332,7 +326,6 @@ ENV *env;
 db_atomic_t *p;
 atomic_value_t val;
 {
-    COMPQUIET(env, NULL);
     return (__atomic_exchange_n(&p->value, val, __ATOMIC_SEQ_CST));
 }
 
@@ -368,7 +361,6 @@ int64_t newval;
 {
     int64_t expected;
 
-    COMPQUIET(env, NULL);
     expected = oldval;
     return (
         __atomic_compare_exchange_n(p, &expected, newval, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST));
@@ -463,7 +455,6 @@ atomic_value_t __os_atomic_inc(env, p)
 ENV *env;
 db_atomic_t *p;
 {
-    COMPQUIET(env, NULL);
     return (__sync_add_and_fetch(&p->value, 1));
 }
 
@@ -481,7 +472,6 @@ atomic_value_t __os_atomic_dec(env, p)
 ENV *env;
 db_atomic_t *p;
 {
-    COMPQUIET(env, NULL);
     return (__sync_sub_and_fetch(&p->value, 1));
 }
 
@@ -501,7 +491,6 @@ db_atomic_t *p;
 atomic_value_t oldval;
 atomic_value_t newval;
 {
-    COMPQUIET(env, NULL);
     return (__sync_bool_compare_and_swap(&p->value, oldval, newval));
 }
 
@@ -522,7 +511,6 @@ void *volatile *p;
 void *oldval;
 void *newval;
 {
-    COMPQUIET(env, NULL);
     return (
         __sync_bool_compare_and_swap((volatile intptr_t *)p, (intptr_t)oldval, (intptr_t)newval));
 }
@@ -542,7 +530,6 @@ ENV *env;
 db_atomic_t *p;
 atomic_value_t val;
 {
-    COMPQUIET(env, NULL);
     return (__sync_add_and_fetch(&p->value, val));
 }
 
@@ -561,7 +548,6 @@ ENV *env;
 db_atomic_t *p;
 atomic_value_t val;
 {
-    COMPQUIET(env, NULL);
     return (__sync_fetch_and_add(&p->value, val));
 }
 
@@ -582,7 +568,6 @@ atomic_value_t val;
 {
     atomic_value_t old;
 
-    COMPQUIET(env, NULL);
     for (;;) {
         old = p->value;
         if (__sync_bool_compare_and_swap(&p->value, old, val))
@@ -621,7 +606,6 @@ volatile int64_t *p;
 int64_t oldval;
 int64_t newval;
 {
-    COMPQUIET(env, NULL);
     return (__sync_bool_compare_and_swap(p, oldval, newval));
 }
 #endif /* HAVE_64BIT_TYPES */
@@ -729,7 +713,6 @@ db_atomic_t *p;
 {
     atomic_value_t temp;
 
-    COMPQUIET(env, NULL);
     temp = 1;
     /*
 	 * Use "m" constraint for the memory operand to let the compiler
@@ -757,7 +740,6 @@ db_atomic_t *p;
 {
     atomic_value_t temp;
 
-    COMPQUIET(env, NULL);
     temp = -1;
     __asm__ __volatile__("lock; xaddl %0, %1" : "+r"(temp), "+m"(p->value) : : "memory", "cc");
     return (temp - 1);
@@ -785,7 +767,6 @@ atomic_value_t newval;
 {
     atomic_value_t was;
 
-    COMPQUIET(env, NULL);
     /*
 	 * Fast check without locking the cache line.  This is safe
 	 * because a false positive just falls through to the real CAS.
@@ -824,7 +805,6 @@ atomic_value_t val;
 {
     atomic_value_t temp;
 
-    COMPQUIET(env, NULL);
     temp = val;
     __asm__ __volatile__("lock; xaddl %0, %1" : "+r"(temp), "+m"(p->value) : : "memory", "cc");
     return (temp + val);
@@ -849,7 +829,6 @@ atomic_value_t val;
 {
     atomic_value_t temp;
 
-    COMPQUIET(env, NULL);
     temp = val;
     /* xadd returns the old value in the register operand. */
     __asm__ __volatile__("lock; xaddl %0, %1" : "+r"(temp), "+m"(p->value) : : "memory", "cc");
@@ -876,7 +855,6 @@ atomic_value_t val;
 {
     atomic_value_t ret;
 
-    COMPQUIET(env, NULL);
     ret = val;
     /* xchg has an implicit lock prefix; always atomic on x86. */
     __asm__ __volatile__("xchgl %0, %1" : "+r"(ret), "+m"(p->value) : : "memory");
@@ -1015,7 +993,6 @@ db_atomic_t *p;
     atomic_value_t result, temp;
     int failed;
 
-    COMPQUIET(env, NULL);
     __asm__ __volatile__("1:\n\t"
                          "ldxr %w0, %2\n\t"      /* Load exclusive */
                          "add %w0, %w0, #1\n\t"  /* Increment */
@@ -1047,7 +1024,6 @@ db_atomic_t *p;
     atomic_value_t result, temp;
     int failed;
 
-    COMPQUIET(env, NULL);
     __asm__ __volatile__("1:\n\t"
                          "ldxr %w0, %2\n\t"
                          "sub %w0, %w0, #1\n\t"
@@ -1083,7 +1059,6 @@ atomic_value_t newval;
     atomic_value_t current;
     int result, failed;
 
-    COMPQUIET(env, NULL);
     /* Fast check without exclusive access. */
     if (p->value != oldval)
         return (0);
@@ -1123,7 +1098,6 @@ atomic_value_t val;
     atomic_value_t result;
     int failed;
 
-    COMPQUIET(env, NULL);
     __asm__ __volatile__("1:\n\t"
                          "ldxr %w0, %2\n\t"
                          "add %w0, %w0, %w3\n\t"
@@ -1156,7 +1130,6 @@ atomic_value_t val;
     atomic_value_t old, temp;
     int failed;
 
-    COMPQUIET(env, NULL);
     __asm__ __volatile__("1:\n\t"
                          "ldxr %w0, %3\n\t"
                          "add %w2, %w0, %w4\n\t"
@@ -1189,7 +1162,6 @@ atomic_value_t val;
     atomic_value_t old;
     int failed;
 
-    COMPQUIET(env, NULL);
     __asm__ __volatile__("1:\n\t"
                          "ldxr %w0, %2\n\t"
                          "stxr %w1, %w3, %2\n\t"
@@ -1320,7 +1292,6 @@ db_atomic_t *p;
     atomic_value_t result;
     int failed;
 
-    COMPQUIET(env, NULL);
     __asm__ __volatile__("1:\n\t"
                          "ldrex %0, [%2]\n\t"     /* Load exclusive */
                          "add %0, %0, #1\n\t"     /* Increment */
@@ -1353,7 +1324,6 @@ db_atomic_t *p;
     atomic_value_t result;
     int failed;
 
-    COMPQUIET(env, NULL);
     __asm__ __volatile__("1:\n\t"
                          "ldrex %0, [%2]\n\t"
                          "sub %0, %0, #1\n\t"
@@ -1389,7 +1359,6 @@ atomic_value_t newval;
     atomic_value_t current;
     int result, failed;
 
-    COMPQUIET(env, NULL);
     /* Fast check without exclusive access. */
     if (p->value != oldval)
         return (0);
@@ -1431,7 +1400,6 @@ atomic_value_t val;
     atomic_value_t result;
     int failed;
 
-    COMPQUIET(env, NULL);
     __asm__ __volatile__("1:\n\t"
                          "ldrex %0, [%2]\n\t"
                          "add %0, %0, %3\n\t"
@@ -1465,7 +1433,6 @@ atomic_value_t val;
     atomic_value_t old, temp;
     int failed;
 
-    COMPQUIET(env, NULL);
     __asm__ __volatile__("1:\n\t"
                          "ldrex %0, [%3]\n\t"
                          "add %2, %0, %4\n\t"
@@ -1499,7 +1466,6 @@ atomic_value_t val;
     atomic_value_t old;
     int failed;
 
-    COMPQUIET(env, NULL);
     __asm__ __volatile__("1:\n\t"
                          "ldrex %0, [%2]\n\t"
                          "strex %1, %3, [%2]\n\t"
@@ -1614,7 +1580,6 @@ atomic_value_t __os_atomic_inc(env, p)
 ENV *env;
 db_atomic_t *p;
 {
-    COMPQUIET(env, NULL);
     return ((atomic_value_t)atomic_inc_uint_nv((volatile unsigned int *)&p->value));
 }
 
@@ -1634,7 +1599,6 @@ atomic_value_t __os_atomic_dec(env, p)
 ENV *env;
 db_atomic_t *p;
 {
-    COMPQUIET(env, NULL);
     return ((atomic_value_t)atomic_dec_uint_nv((volatile unsigned int *)&p->value));
 }
 
@@ -1657,7 +1621,6 @@ db_atomic_t *p;
 atomic_value_t oldval;
 atomic_value_t newval;
 {
-    COMPQUIET(env, NULL);
     return (atomic_cas_32((volatile unsigned int *)&p->value, (unsigned int)oldval,
                           (unsigned int)newval) == (unsigned int)oldval);
 }
@@ -1679,7 +1642,6 @@ ENV *env;
 db_atomic_t *p;
 atomic_value_t val;
 {
-    COMPQUIET(env, NULL);
     return ((atomic_value_t)atomic_add_int_nv((volatile unsigned int *)&p->value, val));
 }
 
@@ -1702,7 +1664,6 @@ atomic_value_t val;
 {
     atomic_value_t old;
 
-    COMPQUIET(env, NULL);
     /*
 	 * Solaris has no fetch-and-add; use the add_nv variant and
 	 * subtract to recover the old value.
@@ -1728,7 +1689,6 @@ ENV *env;
 db_atomic_t *p;
 atomic_value_t val;
 {
-    COMPQUIET(env, NULL);
     return ((atomic_value_t)atomic_swap_32((volatile unsigned int *)&p->value, (unsigned int)val));
 }
 
@@ -1836,7 +1796,6 @@ atomic_value_t __os_atomic_inc(env, p)
 ENV *env;
 db_atomic_t *p;
 {
-    COMPQUIET(env, NULL);
     return ((atomic_value_t)InterlockedIncrement((interlocked_val)(&p->value)));
 }
 
@@ -1855,7 +1814,6 @@ atomic_value_t __os_atomic_dec(env, p)
 ENV *env;
 db_atomic_t *p;
 {
-    COMPQUIET(env, NULL);
     return ((atomic_value_t)InterlockedDecrement((interlocked_val)(&p->value)));
 }
 
@@ -1877,7 +1835,6 @@ db_atomic_t *p;
 atomic_value_t oldval;
 atomic_value_t newval;
 {
-    COMPQUIET(env, NULL);
     return (InterlockedCompareExchange((interlocked_val)(&p->value), (LONG)newval, (LONG)oldval) ==
             (LONG)oldval);
 }
@@ -1898,7 +1855,6 @@ ENV *env;
 db_atomic_t *p;
 atomic_value_t val;
 {
-    COMPQUIET(env, NULL);
     /* InterlockedExchangeAdd returns the OLD value. */
     return ((atomic_value_t)InterlockedExchangeAdd((interlocked_val)(&p->value), (LONG)val) + val);
 }
@@ -1919,7 +1875,6 @@ ENV *env;
 db_atomic_t *p;
 atomic_value_t val;
 {
-    COMPQUIET(env, NULL);
     return ((atomic_value_t)InterlockedExchangeAdd((interlocked_val)(&p->value), (LONG)val));
 }
 
@@ -1939,7 +1894,6 @@ ENV *env;
 db_atomic_t *p;
 atomic_value_t val;
 {
-    COMPQUIET(env, NULL);
     return ((atomic_value_t)InterlockedExchange((interlocked_val)(&p->value), (LONG)val));
 }
 
@@ -1978,7 +1932,6 @@ volatile int64_t *p;
 int64_t oldval;
 int64_t newval;
 {
-    COMPQUIET(env, NULL);
     return (InterlockedCompareExchange64(p, newval, oldval) == oldval);
 }
 #endif /* HAVE_64BIT_TYPES */
@@ -2313,7 +2266,6 @@ atomic_value_t __os_atomic_inc(env, p)
 ENV *env;
 db_atomic_t *p;
 {
-    COMPQUIET(env, NULL);
     return (++p->value);
 }
 
@@ -2330,7 +2282,6 @@ atomic_value_t __os_atomic_dec(env, p)
 ENV *env;
 db_atomic_t *p;
 {
-    COMPQUIET(env, NULL);
     return (--p->value);
 }
 
@@ -2350,7 +2301,6 @@ db_atomic_t *p;
 atomic_value_t oldval;
 atomic_value_t newval;
 {
-    COMPQUIET(env, NULL);
     if (p->value != oldval)
         return (0);
     p->value = newval;
@@ -2371,7 +2321,6 @@ ENV *env;
 db_atomic_t *p;
 atomic_value_t val;
 {
-    COMPQUIET(env, NULL);
     p->value += val;
     return (p->value);
 }
@@ -2392,7 +2341,6 @@ atomic_value_t val;
 {
     atomic_value_t old;
 
-    COMPQUIET(env, NULL);
     old = p->value;
     p->value += val;
     return (old);
@@ -2414,7 +2362,6 @@ atomic_value_t val;
 {
     atomic_value_t old;
 
-    COMPQUIET(env, NULL);
     old = p->value;
     p->value = val;
     return (old);
@@ -2488,7 +2435,6 @@ void *newval;
     return (ret);
 #else
     /* No atomics and no mutex emulation: single-threaded only. */
-    COMPQUIET(env, NULL);
     if (*p != oldval)
         return (0);
     *p = newval;

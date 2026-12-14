@@ -36,7 +36,6 @@ uint32_t flags;
     int count, i, isbad, nextents, ret, t_ret;
     char *buf, **names;
 
-    COMPQUIET(count, 0);
 
     env = dbp->env;
     qp = (QUEUE *)dbp->q_internal;
@@ -432,7 +431,6 @@ uint32_t flags;
     db_pgno_t first, i, last, maxpage, pg_ext, stop;
     int isbad, nextents, ret, t_ret;
 
-    COMPQUIET(h, NULL);
 
     env = dbp->env;
     qp = dbp->q_internal;

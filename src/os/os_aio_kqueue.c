@@ -258,8 +258,6 @@ int __os_aio_kqueue_init(env, ctx)
 ENV *env;
 DB_AIO_CONTEXT *ctx;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(ctx, NULL);
     return (DB_OPNOTSUP);
 }
 

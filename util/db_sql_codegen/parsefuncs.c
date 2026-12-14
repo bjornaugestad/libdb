@@ -50,37 +50,31 @@ void sqlite3AddCheckConstraint(Parse *pParse,   /* Parsing context */
                                Expr *pCheckExpr /* The check expression */
 )
 {
-    COMPQUIET(pCheckExpr, NULL);
     unsupported(pParse, "AddCheckConstraint");
 }
 
 void sqlite3AddCollateType(Parse *pParse, Token *pToken)
 {
-    COMPQUIET(pToken, NULL);
     unsupported(pParse, "AddCollateType");
 }
 
 void sqlite3AddDefaultValue(Parse *pParse, Expr *pExpr)
 {
-    COMPQUIET(pExpr, NULL);
     unsupported(pParse, "AddDefaultValue");
 }
 
 void sqlite3AddNotNull(Parse *pParse, int onError)
 {
-    COMPQUIET(onError, 0);
     unsupported(pParse, "AddNotNull");
 }
 
 void sqlite3AlterBeginAddColumn(Parse *pParse, SrcList *pSrc)
 {
-    COMPQUIET(pSrc, NULL);
     unsupported(pParse, "AlterBeginAddColumn");
 }
 
 void sqlite3AlterFinishAddColumn(Parse *pParse, Token *pColDef)
 {
-    COMPQUIET(pColDef, NULL);
     unsupported(pParse, "AlterFinishAddColumn");
 }
 
@@ -89,29 +83,21 @@ void sqlite3AlterRenameTable(Parse *pParse, /* Parser context. */
                              Token *pName   /* The new table name. */
 )
 {
-    COMPQUIET(pSrc, NULL);
-    COMPQUIET(pName, NULL);
     unsupported(pParse, "AlterRenameTable");
 }
 
 void sqlite3Analyze(Parse *pParse, Token *pName1, Token *pName2)
 {
-    COMPQUIET(pName1, NULL);
-    COMPQUIET(pName2, NULL);
     unsupported(pParse, "Analyze");
 }
 
 void sqlite3Attach(Parse *pParse, Expr *p, Expr *pDbname, Expr *pKey)
 {
-    COMPQUIET(p, NULL);
-    COMPQUIET(pDbname, NULL);
-    COMPQUIET(pKey, 0);
     unsupported(pParse, "Attach");
 }
 
 void sqlite3BeginTransaction(Parse *pParse, int type)
 {
-    COMPQUIET(type, 0);
     unsupported(pParse, "BeginTransaction");
 }
 
@@ -128,15 +114,6 @@ void sqlite3BeginTrigger(
     int noErr            /* Suppress errors if the trigger already exists */
 )
 {
-    COMPQUIET(pName1, NULL);
-    COMPQUIET(pName2, NULL);
-    COMPQUIET(tr_tm, 0);
-    COMPQUIET(op, 0);
-    COMPQUIET(pColumns, NULL);
-    COMPQUIET(pTableName, NULL);
-    COMPQUIET(pWhen, NULL);
-    COMPQUIET(isTemp, 0);
-    COMPQUIET(noErr, 0);
     unsupported(pParse, "BeginTrigger");
 }
 
@@ -154,12 +131,6 @@ void sqlite3CreateView(Parse *pParse,   /* The parsing context */
                        int noErr        /* Suppress error messages if VIEW already exists */
 )
 {
-    COMPQUIET(pBegin, NULL);
-    COMPQUIET(pName1, NULL);
-    COMPQUIET(pName2, NULL);
-    COMPQUIET(pSelect, NULL);
-    COMPQUIET(isTemp, 0);
-    COMPQUIET(noErr, 0);
     unsupported(pParse, "CreateView");
 }
 
@@ -168,90 +139,68 @@ void sqlite3DeleteFrom(Parse *pParse,     /* The parser context */
                        Expr *pWhere       /* The WHERE clause.  May be null */
 )
 {
-    COMPQUIET(pTabList, NULL);
-    COMPQUIET(pWhere, NULL);
     unsupported(pParse, "DeleteFrom");
 }
 
 void sqlite3DeleteTriggerStep(TriggerStep *pTriggerStep)
 {
-    COMPQUIET(pTriggerStep, NULL);
     unsupported(0, "DeleteTriggerStep");
 }
 
 void sqlite3Detach(Parse *pParse, Expr *pDbname)
 {
-    COMPQUIET(pDbname, NULL);
     unsupported(pParse, "Detach");
 }
 
 void sqlite3DropIndex(Parse *pParse, SrcList *pName, int ifExists)
 {
-    COMPQUIET(pName, NULL);
-    COMPQUIET(ifExists, 0);
     unsupported(pParse, "DropIndex");
 }
 
 void sqlite3DropTable(Parse *pParse, SrcList *pName, int isView, int noErr)
 {
-    COMPQUIET(pName, NULL);
-    COMPQUIET(isView, 0);
-    COMPQUIET(noErr, 0);
     unsupported(pParse, "DropTable");
 }
 
 void sqlite3DropTrigger(Parse *pParse, SrcList *pName, int noErr)
 {
-    COMPQUIET(pName, NULL);
-    COMPQUIET(noErr, 0);
     unsupported(pParse, "DropTrigger");
 }
 
 void sqlite3ExprAssignVarNumber(Parse *pParse, Expr *pExpr)
 {
-    COMPQUIET(pExpr, NULL);
     unsupported(pParse, "ExprAssignVarNumber");
 }
 
 void sqlite3ExprDelete(Expr *p)
 {
-    COMPQUIET(p, NULL);
     unsupported(0, "ExprDelete");
 }
 
 Expr *sqlite3ExprFunction(Parse *pParse, ExprList *pList, Token *pToken)
 {
-    COMPQUIET(pList, NULL);
-    COMPQUIET(pToken, NULL);
     unsupported(pParse, "ExprFunction");
     return NULL;
 }
 
 void sqlite3ExprListDelete(ExprList *pList)
 {
-    COMPQUIET(pList, NULL);
     unsupported(0, "ExprListDelete");
 }
 
 Expr *sqlite3ExprSetColl(Parse *pParse, Expr *pExpr, Token *pName)
 {
-    COMPQUIET(pExpr, NULL);
-    COMPQUIET(pName, NULL);
     unsupported(pParse, "ExprSetColl");
     return NULL;
 }
 
 void sqlite3ExprSetHeight(Expr *p)
 {
-    COMPQUIET(p, NULL);
     unsupported(0, "ExprSetHeight");
 }
 
 void sqlite3ExprSpan(Expr *pExpr, Token *pLeft, Token *pRight)
 {
-    COMPQUIET(pExpr, NULL);
-    COMPQUIET(pLeft, NULL);
-    COMPQUIET(pRight, NULL);
     unsupported(0, "ExprSpan");
 }
 
@@ -260,23 +209,17 @@ void sqlite3FinishTrigger(Parse *pParse,          /* Parser context */
                           Token *pAll /* Token that describes the complete CREATE TRIGGER */
 )
 {
-    COMPQUIET(pStepList, NULL);
-    COMPQUIET(pAll, NULL);
     unsupported(pParse, "FinishTrigger");
 }
 
 IdList *sqlite3IdListAppend(sqlite3 *db, IdList *pList, Token *pToken)
 {
-    COMPQUIET(db, NULL);
-    COMPQUIET(pList, NULL);
-    COMPQUIET(pToken, NULL);
     unsupported(0, "IdListAppend");
     return NULL;
 }
 
 void sqlite3IdListDelete(IdList *pList)
 {
-    COMPQUIET(pList, NULL);
     unsupported(0, "IdListDelete");
 }
 
@@ -288,19 +231,11 @@ void sqlite3Insert(Parse *pParse,     /* Parser context */
                    int onError        /* How to handle constraint errors */
 )
 {
-    COMPQUIET(pTabList, NULL);
-    COMPQUIET(pList, NULL);
-    COMPQUIET(pSelect, NULL);
-    COMPQUIET(pColumn, NULL);
-    COMPQUIET(onError, 0);
     unsupported(pParse, "Insert");
 }
 
 int sqlite3JoinType(Parse *pParse, Token *pA, Token *pB, Token *pC)
 {
-    COMPQUIET(pA, NULL);
-    COMPQUIET(pB, NULL);
-    COMPQUIET(pC, NULL);
     unsupported(pParse, "JoinType");
     return 0;
 }
@@ -312,10 +247,6 @@ Expr *sqlite3PExpr(Parse *pParse,      /* Parsing context */
                    const Token *pToken /* Argument token */
 )
 {
-    COMPQUIET(op, 0);
-    COMPQUIET(pLeft, NULL);
-    COMPQUIET(pRight, NULL);
-    COMPQUIET(pToken, NULL);
     unsupported(pParse, "PExpr");
     return NULL;
 }
@@ -326,24 +257,17 @@ void sqlite3Pragma(Parse *pParse, Token *pId1, /* First part of [database.]id fi
                    int minusFlag               /* True if a '-' sign preceded <value> */
 )
 {
-    COMPQUIET(pId1, NULL);
-    COMPQUIET(pId2, NULL);
-    COMPQUIET(pValue, NULL);
-    COMPQUIET(minusFlag, 0);
     unsupported(pParse, "Pragma");
 }
 
 Expr *sqlite3RegisterExpr(Parse *pParse, Token *pToken)
 {
-    COMPQUIET(pToken, NULL);
     unsupported(pParse, "RegisterExpr");
     return NULL;
 }
 
 void sqlite3Reindex(Parse *pParse, Token *pName1, Token *pName2)
 {
-    COMPQUIET(pName1, NULL);
-    COMPQUIET(pName2, NULL);
     unsupported(pParse, "Reindex");
 }
 
@@ -361,19 +285,12 @@ int sqlite3Select(Parse *pParse,     /* The parser context */
                   char *aff          /* If eDest is SRT_Union, the affinity string */
 )
 {
-    COMPQUIET(p, NULL);
-    COMPQUIET(pDest, NULL);
-    COMPQUIET(pParent, NULL);
-    COMPQUIET(parentTab, 0);
-    COMPQUIET(pParentAgg, NULL);
-    COMPQUIET(aff, NULL);
     unsupported(pParse, "Select");
     return 0;
 }
 
 void sqlite3SelectDelete(Select *p)
 {
-    COMPQUIET(p, NULL);
     unsupported(0, "SelectDelete");
 }
 
@@ -389,15 +306,6 @@ Select *sqlite3SelectNew(Parse *pParse,      /* Parsing context */
                          Expr *pOffset       /* OFFSET value.  NULL means no offset */
 )
 {
-    COMPQUIET(pEList, NULL);
-    COMPQUIET(pSrc, NULL);
-    COMPQUIET(pWhere, NULL);
-    COMPQUIET(pGroupBy, NULL);
-    COMPQUIET(pHaving, NULL);
-    COMPQUIET(pOrderBy, NULL);
-    COMPQUIET(isDistinct, 0);
-    COMPQUIET(pLimit, NULL);
-    COMPQUIET(pOffset, NULL);
     unsupported(pParse, NULL);
     return NULL;
 }
@@ -413,26 +321,17 @@ sqlite3SrcListAppendFromTerm(Parse *pParse,     /* Parsing context */
                              IdList *pUsing     /* The USING clause of a join */
 )
 {
-    COMPQUIET(p, NULL);
-    COMPQUIET(pTable, NULL);
-    COMPQUIET(pDatabase, NULL);
-    COMPQUIET(pAlias, NULL);
-    COMPQUIET(pSubquery, NULL);
-    COMPQUIET(pOn, NULL);
-    COMPQUIET(pUsing, NULL);
     unsupported(pParse, "SrcListAppendFromTerm");
     return NULL;
 }
 
 void sqlite3SrcListDelete(SrcList *pList)
 {
-    COMPQUIET(pList, NULL);
     unsupported(0, "SrcListDelete");
 }
 
 void sqlite3SrcListShiftJoinType(SrcList *p)
 {
-    COMPQUIET(p, NULL);
     unsupported(0, "SrcListShiftJoinType");
 }
 
@@ -441,9 +340,6 @@ TriggerStep *sqlite3TriggerDeleteStep(sqlite3 *db,       /* Database connection 
                                       Expr *pWhere       /* The WHERE clause */
 )
 {
-    COMPQUIET(db, NULL);
-    COMPQUIET(pTableName, NULL);
-    COMPQUIET(pWhere, NULL);
     unsupported(0, "TriggerDeleteStep");
     return NULL;
 }
@@ -457,20 +353,12 @@ sqlite3TriggerInsertStep(sqlite3 *db,       /* The database connection */
                          int orconf /* The conflict algorithm (OE_Abort, OE_Replace, etc.) */
 )
 {
-    COMPQUIET(db, NULL);
-    COMPQUIET(pTableName, NULL);
-    COMPQUIET(pColumn, NULL);
-    COMPQUIET(pEList, NULL);
-    COMPQUIET(pSelect, NULL);
-    COMPQUIET(orconf, 0);
     unsupported(0, "TriggerInsertStep");
     return NULL;
 }
 
 TriggerStep *sqlite3TriggerSelectStep(sqlite3 *db, Select *pSelect)
 {
-    COMPQUIET(db, NULL);
-    COMPQUIET(pSelect, NULL);
     unsupported(0, "TriggerSelectStep");
     return NULL;
 }
@@ -483,11 +371,6 @@ sqlite3TriggerUpdateStep(sqlite3 *db,       /* The database connection */
                          int orconf         /* The conflict algorithm. (OE_Abort, OE_Ignore, etc) */
 )
 {
-    COMPQUIET(db, NULL);
-    COMPQUIET(pTableName, NULL);
-    COMPQUIET(pEList, NULL);
-    COMPQUIET(pWhere, NULL);
-    COMPQUIET(orconf, 0);
     unsupported(0, "TriggerUpdateStep");
     return NULL;
 }
@@ -499,10 +382,6 @@ void sqlite3Update(Parse *pParse,      /* The parser context */
                    int onError         /* How to handle constraint errors */
 )
 {
-    COMPQUIET(pTabList, NULL);
-    COMPQUIET(pChanges, NULL);
-    COMPQUIET(pWhere, NULL);
-    COMPQUIET(onError, 0);
     unsupported(pParse, "Update");
 }
 
@@ -513,7 +392,6 @@ void sqlite3Vacuum(Parse *pParse)
 
 void sqlite3VtabArgExtend(Parse *pParse, Token *p)
 {
-    COMPQUIET(p, NULL);
     unsupported(pParse, "VtabArgExtend");
 }
 
@@ -528,26 +406,20 @@ void sqlite3VtabBeginParse(Parse *pParse,     /* Parsing context */
                            Token *pModuleName /* Name of the module for the virtual table */
 )
 {
-    COMPQUIET(pName1, NULL);
-    COMPQUIET(pName2, NULL);
-    COMPQUIET(pModuleName, NULL);
     unsupported(pParse, "VtabBeginParse");
 }
 
 void sqlite3VtabFinishParse(Parse *pParse, Token *pEnd)
 {
-    COMPQUIET(pEnd, NULL);
     unsupported(pParse, "VtabFinishParse");
 }
 
 void sqlite3DeleteTable(Table *pTable)
 {
-    COMPQUIET(pTable, NULL);
     unsupported(0, "DeleteTable");
 }
 
 void sqlite3DeleteTrigger(Trigger *pTrigger)
 {
-    COMPQUIET(pTrigger, NULL);
     unsupported(0, "DeleteTrigger");
 }

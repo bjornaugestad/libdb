@@ -554,8 +554,6 @@ db_recops op;
 
     DB_ASSERT(dbenv->env, op == DB_TXN_PRINT);
 
-    COMPQUIET(dbenv, NULL);
-    COMPQUIET(op, DB_TXN_PRINT);
 
     /*
 	 * Fetch the rectype, which always must be at the beginning of the

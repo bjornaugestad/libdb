@@ -89,7 +89,6 @@ int ending;
     int ret;
 
     dbenv = env->dbenv;
-    COMPQUIET(ip, NULL);
     ENV_ENTER_RET(env, ip, ret);
     if (ret != 0)
         return (XAER_RMFAIL);
@@ -222,7 +221,6 @@ DB_THREAD_INFO **ipp;
     int ret;
     DB_THREAD_INFO *ip;
 
-    COMPQUIET(ip, NULL);
     ENV_ENTER_RET(env, ip, ret);
     if (ret == 0)
         ip->dbth_xa_status = TXN_XA_THREAD_UNASSOCIATED;
@@ -376,8 +374,6 @@ long arg_flags;
     int ret, t_ret;
     u_long flags;
 
-    COMPQUIET(xa_info, NULL);
-    COMPQUIET(ip, NULL);
     ret = 0;
 
     flags = (u_long)arg_flags; /* Conversion for bit operations. */
@@ -608,7 +604,6 @@ int rmid;
     int ret;
     ENV *env2;
 
-    COMPQUIET(home, NULL);
     ret = 0;
     dbenv = env->dbenv;
     path = NULL;
@@ -999,10 +994,6 @@ static int __db_xa_complete(handle, retval, rmid, flags)
 int *handle, *retval, rmid;
 long flags;
 {
-    COMPQUIET(handle, NULL);
-    COMPQUIET(retval, NULL);
-    COMPQUIET(rmid, 0);
-    COMPQUIET(flags, 0);
 
     return (XAER_INVAL);
 }

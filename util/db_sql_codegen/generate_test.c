@@ -316,7 +316,6 @@ static void invoke_full_iteration_enter_entop(ENTITY *e)
 }
 static void invoke_full_iteration_exit_entop(ENTITY *e)
 {
-    COMPQUIET(e, NULL);
     pr_test("if (ret != 0) {                                                             \n\
  printf(\"Full Iteration Error\\n\");                                       \n\
  goto exit_error;                                                           \n\
@@ -355,7 +354,6 @@ static void insertion_test_enter_entop(ENTITY *e)
 }
 static void insertion_test_exit_entop(ENTITY *e)
 {
-    COMPQUIET(e, NULL);
     pr_test(");\n");
     pr_test("if (ret != 0) {                                                            \n\
  printf(\"Insert error\\n\");                                              \n\
@@ -366,8 +364,6 @@ static void insertion_test_exit_entop(ENTITY *e)
 }
 static void insertion_test_attrop(ENTITY *e, ATTRIBUTE *a, int first, int last)
 {
-    COMPQUIET(e, NULL);
-    COMPQUIET(first, 0);
 
     pr_test("%s", data_value_for_type(a->type));
     if (!last)
@@ -381,8 +377,6 @@ static void insertion_test_attrop(ENTITY *e, ATTRIBUTE *a, int first, int last)
  */
 static void callback_function_attrop(ENTITY *e, ATTRIBUTE *a, int first, int last)
 {
-    COMPQUIET(first, 0);
-    COMPQUIET(last, 0);
 
     pr_test("printf(\"%s->%s: ", e->name, a->name);
 
@@ -407,7 +401,6 @@ void %s_iteration_callback_test(void *msg, %s_data *%s_record)              \n\
 }
 static void callback_function_exit_entop(ENTITY *e)
 {
-    COMPQUIET(e, NULL);
 
     test_indent_level--;
     pr_test("}\n\n");
@@ -426,7 +419,6 @@ static void retrieval_test_enter_entop(ENTITY *e)
 }
 static void retrieval_test_exit_entop(ENTITY *e)
 {
-    COMPQUIET(e, NULL);
     pr_test("if (ret != 0)                                                              \n\
 {                                                                           \n\
  printf(\"Retrieve error\\n\");                                             \n\
@@ -438,8 +430,6 @@ static void retrieval_test_exit_entop(ENTITY *e)
 
 static void retrieval_test_attrop(ENTITY *e, ATTRIBUTE *a, int first, int last)
 {
-    COMPQUIET(first, 0);
-    COMPQUIET(last, 0);
 
     pr_test("printf(\"%s.%s: ", e->name, a->name);
 
@@ -465,7 +455,6 @@ static void deletion_test_enter_entop(ENTITY *e)
 }
 static void deletion_test_exit_entop(ENTITY *e)
 {
-    COMPQUIET(e, NULL);
     pr_test("if (ret != 0) {                                                            \n\
  printf(\"Delete error\\n\");                                               \n\
  goto exit_error;                                                           \n\

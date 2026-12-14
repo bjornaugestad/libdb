@@ -52,8 +52,6 @@ ADDRINFO **res;
     uint32_t tmpaddr;
     int ret;
 
-    COMPQUIET(hints, NULL);
-    COMPQUIET(servname, NULL);
 
     /* INADDR_NONE is not defined on Solaris 2.6, 2.7 or 2.8. */
 #ifndef INADDR_NONE
@@ -146,7 +144,6 @@ void __os_freeaddrinfo(env, ai) ENV *env;
 ADDRINFO *ai;
 {
 #ifdef HAVE_GETADDRINFO
-    COMPQUIET(env, NULL);
 
     freeaddrinfo(ai);
 #else

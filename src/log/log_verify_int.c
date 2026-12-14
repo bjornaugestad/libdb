@@ -361,7 +361,6 @@ DB_LSN prevlsn, lsn;
         return (0);
 
     /* Not used for now, but may be used later. Pass lint checks. */
-    COMPQUIET(lrtype, 0);
     putflag = 0;
     doput = ret = ret2 = 0;
     csr = NULL;
@@ -3926,7 +3925,6 @@ const DBT *fid;
     vti.txnid = txnid;
     env = lvh->dbenv->env;
     /* Log record type, may be used later. Pass lint checks. */
-    COMPQUIET(type, 0);
 
     /*
 	 * It's possible that the new txn is a child txn, we will decrement
@@ -4058,7 +4056,6 @@ uint32_t txnid, logtype;
 int32_t fileid;
 {
     lvh->lrtypes[logtype]++;
-    COMPQUIET(txnid, 0);
     if (fileid != INVAL_DBREGID) {
         lvh->non_txnup_cnt++;
         __db_msg(lvh->dbenv->env,

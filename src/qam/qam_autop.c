@@ -22,7 +22,6 @@ DB_LSN *lsnp;
 db_recops notused2;
 void *info;
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
 
     return (__log_print_record(env, dbtp, lsnp, "__qam_incfirst", __qam_incfirst_desc, info));
 }
@@ -38,7 +37,6 @@ DB_LSN *lsnp;
 db_recops notused2;
 void *info;
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
 
     return (__log_print_record(env, dbtp, lsnp, "__qam_mvptr", __qam_mvptr_desc, info));
 }
@@ -54,7 +52,6 @@ DB_LSN *lsnp;
 db_recops notused2;
 void *info;
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
 
     return (__log_print_record(env, dbtp, lsnp, "__qam_del", __qam_del_desc, info));
 }
@@ -70,7 +67,6 @@ DB_LSN *lsnp;
 db_recops notused2;
 void *info;
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
 
     return (__log_print_record(env, dbtp, lsnp, "__qam_add", __qam_add_desc, info));
 }
@@ -86,7 +82,6 @@ DB_LSN *lsnp;
 db_recops notused2;
 void *info;
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
 
     return (__log_print_record(env, dbtp, lsnp, "__qam_delext", __qam_delext_desc, info));
 }

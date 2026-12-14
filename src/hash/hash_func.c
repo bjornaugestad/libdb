@@ -55,17 +55,11 @@
  */
 #define DCHARHASH(h, c) ((h) = 0x63c63cd9 * (h) + 0x9c39c33d + (c))
 
-uint32_t __ham_func2(dbp, key, len)
-DB *dbp;
-const void *key;
-uint32_t len;
+uint32_t __ham_func2( DB *dbp, const void *key, uint32_t len)
 {
     const uint8_t *e, *k;
     uint32_t h;
     uint8_t c;
-
-    if (dbp != NULL)
-        COMPQUIET(dbp, NULL);
 
     k = key;
     e = k + len;
@@ -89,16 +83,10 @@ uint32_t len;
  *
  * PUBLIC: uint32_t __ham_func3 (DB *, const void *, uint32_t);
  */
-uint32_t __ham_func3(dbp, key, len)
-DB *dbp;
-const void *key;
-uint32_t len;
+uint32_t __ham_func3( DB *dbp, const void *key, uint32_t len)
 {
     const uint8_t *k;
     uint32_t n, loop;
-
-    if (dbp != NULL)
-        COMPQUIET(dbp, NULL);
 
     if (len == 0)
         return (0);
@@ -136,19 +124,11 @@ uint32_t len;
  *	Chris Torek's hash function.  Although this function performs only
  *	slightly worse than __ham_func5 on strings, it performs horribly on
  *	numbers.
- *
- * PUBLIC: uint32_t __ham_func4 (DB *, const void *, uint32_t);
  */
-uint32_t __ham_func4(dbp, key, len)
-DB *dbp;
-const void *key;
-uint32_t len;
+uint32_t __ham_func4( DB *dbp, const void *key, uint32_t len)
 {
     const uint8_t *k;
     uint32_t h, loop;
-
-    if (dbp != NULL)
-        COMPQUIET(dbp, NULL);
 
     if (len == 0)
         return (0);
@@ -196,19 +176,11 @@ uint32_t len;
  *
  * This hash produces the fewest collisions of any function that we've seen so
  * far, and works well on both numbers and strings.
- *
- * PUBLIC: uint32_t __ham_func5 (DB *, const void *, uint32_t);
  */
-uint32_t __ham_func5(dbp, key, len)
-DB *dbp;
-const void *key;
-uint32_t len;
+uint32_t __ham_func5( DB *dbp, const void *key, uint32_t len)
 {
     const uint8_t *k, *e;
     uint32_t h;
-
-    if (dbp != NULL)
-        COMPQUIET(dbp, NULL);
 
     k = key;
     e = k + len;
@@ -221,15 +193,8 @@ uint32_t len;
 
 /*
  * __ham_test --
- *
- * PUBLIC: uint32_t __ham_test (DB *, const void *, uint32_t);
  */
-uint32_t __ham_test(dbp, key, len)
-DB *dbp;
-const void *key;
-uint32_t len;
+uint32_t __ham_test( DB *dbp, const void *key, uint32_t len)
 {
-    COMPQUIET(dbp, NULL);
-    COMPQUIET(len, 0);
     return ((uint32_t)*(char *)key);
 }

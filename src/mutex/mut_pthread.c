@@ -265,8 +265,6 @@ int exclusive;
         RET_SET_PTHREAD_LOCK(mutexp, ret);
 
     PERFMON4(env, mutex, resume, mutex, exclusive, mutexp->alloc_id, mutexp);
-    COMPQUIET(mutex, 0);
-    COMPQUIET(exclusive, 0);
     return (ret);
 }
 
@@ -335,8 +333,6 @@ db_timespec *timespec;
 ret:
     PERFMON4(env, mutex, resume, mutex, TRUE, mutexp->alloc_id, mutexp);
 
-    COMPQUIET(mutex, 0);
-    COMPQUIET(env, 0);
     return (ret);
 }
 

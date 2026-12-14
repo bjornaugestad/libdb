@@ -137,7 +137,7 @@ static int __bamc_compress_merge_delete(DBC *, BTREE_COMPRESS_STREAM *, uint32_t
 static int __bamc_compress_merge_delete_dups(DBC *, BTREE_COMPRESS_STREAM *, uint32_t *);
 
 /* BTREE_COMPRESS_STREAM->next() for when the data has finished. */
-static int __bam_cs_next_done(BTREE_COMPRESS_STREAM *stream; DBT *key, DBT *data)
+static int __bam_cs_next_done(BTREE_COMPRESS_STREAM *stream, DBT *key, DBT *data)
 {
     return (0);
 }
@@ -154,7 +154,7 @@ static int __bam_cs_single_next( BTREE_COMPRESS_STREAM *stream, DBT *key, DBT *d
 }
 
 /* Create a BTREE_COMPRESS_STREAM for a single key/data pair */
-static void __bam_cs_create_single(BTREE_COMPRESS_STREAM *stream; DBT *key, DBT *data)
+static void __bam_cs_create_single(BTREE_COMPRESS_STREAM *stream, DBT *key, DBT *data)
 {
     stream->next = __bam_cs_single_next;
     stream->key = key;
@@ -185,7 +185,7 @@ static void __bam_cs_create_single_keyonly(BTREE_COMPRESS_STREAM *stream, DBT *k
  * BTREE_COMPRESS_STREAM->next() for a single buffer in the DB_MULTIPLE_KEY
  * format.
  */
-static int __bam_cs_multiple_key_next(BTREE_COMPRESS_STREAM *stream; DBT *key, DBT *data)
+static int __bam_cs_multiple_key_next(BTREE_COMPRESS_STREAM *stream, DBT *key, DBT *data)
 {
     DB_MULTIPLE_KEY_NEXT(stream->kptr, stream->key, key->data, key->size, data->data, data->size);
     if (key->data == NULL) {
@@ -338,7 +338,7 @@ const DBT *b;
     return ((BTREE *)db->bt_internal)->compress_dup_compare(db, &dcmp_a, &dcmp_b);
 }
 
-int __bam_defcompress(DB *dbp; const DBT *prevKey, DPT *prevData, DPT *key, DPT *data, DBT *dest)
+int __bam_defcompress(DB *dbp, const DBT *prevKey, const DBT *prevData, const DBT *key, const DBT *data, DBT *dest)
 {
     uint8_t *ptr;
     const uint8_t *k, *p;

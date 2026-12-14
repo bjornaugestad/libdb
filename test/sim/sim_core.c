@@ -930,7 +930,6 @@ int monotonic;
     int jpct;
     long left;
 
-    COMPQUIET(monotonic, 0);
     if (sec == NULL || nsec == NULL || !__db_sim_clock_armed())
         return;
 

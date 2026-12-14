@@ -27,8 +27,6 @@ uint8_t *buf;
     QMETA30 *oldmeta;
     QMETA31 *newmeta;
 
-    COMPQUIET(dbp, NULL);
-    COMPQUIET(real_name, NULL);
 
     newmeta = (QMETA31 *)buf;
     oldmeta = (QMETA30 *)buf;
@@ -69,8 +67,6 @@ uint8_t *buf;
     QMETA31 *oldmeta;
     QMETA32 *newmeta;
 
-    COMPQUIET(dbp, NULL);
-    COMPQUIET(real_name, NULL);
 
     newmeta = (QMETA32 *)buf;
     oldmeta = (QMETA31 *)buf;

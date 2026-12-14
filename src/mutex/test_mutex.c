@@ -932,8 +932,6 @@ char *const argv[];
     os_pid_t pid;
     int status;
 
-    COMPQUIET(pid, 0);
-    COMPQUIET(status, 0);
 
 #if defined(HAVE_QNX)
     /*

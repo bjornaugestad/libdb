@@ -34,9 +34,6 @@ int __db_rep_enter(dbp, checkgen, checklock, return_now)
 DB *dbp;
 int checkgen, checklock, return_now;
 {
-    COMPQUIET(checkgen, 0);
-    COMPQUIET(checklock, 0);
-    COMPQUIET(return_now, 0);
     return (__db_norep(dbp->env));
 }
 
@@ -44,7 +41,6 @@ int __env_rep_enter(env, checklock)
 ENV *env;
 int checklock;
 {
-    COMPQUIET(checklock, 0);
     return (__db_norep(env));
 }
 
@@ -58,8 +54,6 @@ int __op_rep_enter(env, local_nowait, obey_user)
 ENV *env;
 int local_nowait, obey_user;
 {
-    COMPQUIET(local_nowait, 0);
-    COMPQUIET(obey_user, 0);
     return (__db_norep(env));
 }
 
@@ -72,14 +66,12 @@ ENV *env;
 int __archive_rep_enter(env)
 ENV *env;
 {
-    COMPQUIET(env, NULL);
     return (0);
 }
 
 int __archive_rep_exit(env)
 ENV *env;
 {
-    COMPQUIET(env, NULL);
     return (0);
 }
 
@@ -91,18 +83,12 @@ DB_LSN *lsnp;
 const DBT *dbt;
 uint32_t flags;
 {
-    COMPQUIET(bulkp, NULL);
-    COMPQUIET(repth, NULL);
-    COMPQUIET(lsnp, NULL);
-    COMPQUIET(dbt, NULL);
-    COMPQUIET(flags, 0);
     return (__db_norep(env));
 }
 
 int __rep_env_refresh(env)
 ENV *env;
 {
-    COMPQUIET(env, NULL);
     return (0);
 }
 
@@ -111,9 +97,6 @@ DB_ENV *dbenv;
 uint32_t nsites, nvotes;
 uint32_t flags;
 {
-    COMPQUIET(nsites, 0);
-    COMPQUIET(nvotes, 0);
-    COMPQUIET(flags, 0);
     return (__db_norep(dbenv->env));
 }
 
@@ -127,7 +110,6 @@ int __rep_lease_check(env, refresh)
 ENV *env;
 int refresh;
 {
-    COMPQUIET(refresh, 0);
     return (__db_norep(env));
 }
 
@@ -140,8 +122,6 @@ ENV *env;
 void __rep_msg(env, msg) const ENV *env;
 const char *msg;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(msg, NULL);
     return;
 }
 
@@ -149,8 +129,6 @@ int __rep_get_clockskew(dbenv, fast_clockp, slow_clockp)
 DB_ENV *dbenv;
 uint32_t *fast_clockp, *slow_clockp;
 {
-    COMPQUIET(fast_clockp, NULL);
-    COMPQUIET(slow_clockp, NULL);
     return (__db_norep(dbenv->env));
 }
 
@@ -158,8 +136,6 @@ int __rep_set_clockskew(dbenv, fast_clock, slow_clock)
 DB_ENV *dbenv;
 uint32_t fast_clock, slow_clock;
 {
-    COMPQUIET(fast_clock, 0);
-    COMPQUIET(slow_clock, 0);
     return (__db_norep(dbenv->env));
 }
 
@@ -167,7 +143,6 @@ int __rep_set_nsites_pp(dbenv, n)
 DB_ENV *dbenv;
 uint32_t n;
 {
-    COMPQUIET(n, 0);
     return (__db_norep(dbenv->env));
 }
 
@@ -175,7 +150,6 @@ int __rep_get_nsites(dbenv, n)
 DB_ENV *dbenv;
 uint32_t *n;
 {
-    COMPQUIET(n, NULL);
     return (__db_norep(dbenv->env));
 }
 
@@ -183,7 +157,6 @@ int __rep_set_priority(dbenv, priority)
 DB_ENV *dbenv;
 uint32_t priority;
 {
-    COMPQUIET(priority, 0);
     return (__db_norep(dbenv->env));
 }
 
@@ -191,7 +164,6 @@ int __rep_get_priority(dbenv, priority)
 DB_ENV *dbenv;
 uint32_t *priority;
 {
-    COMPQUIET(priority, NULL);
     return (__db_norep(dbenv->env));
 }
 
@@ -200,8 +172,6 @@ DB_ENV *dbenv;
 int which;
 db_timeout_t timeout;
 {
-    COMPQUIET(which, 0);
-    COMPQUIET(timeout, 0);
     return (__db_norep(dbenv->env));
 }
 
@@ -210,8 +180,6 @@ DB_ENV *dbenv;
 int which;
 db_timeout_t *timeout;
 {
-    COMPQUIET(which, 0);
-    COMPQUIET(timeout, NULL);
     return (__db_norep(dbenv->env));
 }
 
@@ -220,8 +188,6 @@ DB_ENV *dbenv;
 uint32_t which;
 int *onp;
 {
-    COMPQUIET(which, 0);
-    COMPQUIET(onp, NULL);
     return (__db_norep(dbenv->env));
 }
 
@@ -230,8 +196,6 @@ DB_ENV *dbenv;
 uint32_t which;
 int on;
 {
-    COMPQUIET(which, 0);
-    COMPQUIET(on, 0);
     return (__db_norep(dbenv->env));
 }
 
@@ -239,15 +203,12 @@ int __rep_get_limit(dbenv, gbytesp, bytesp)
 DB_ENV *dbenv;
 uint32_t *gbytesp, *bytesp;
 {
-    COMPQUIET(gbytesp, NULL);
-    COMPQUIET(bytesp, NULL);
     return (__db_norep(dbenv->env));
 }
 
 int __rep_open(env)
 ENV *env;
 {
-    COMPQUIET(env, NULL);
     return (0);
 }
 
@@ -263,10 +224,6 @@ DBT *control, *rec;
 int eid;
 DB_LSN *ret_lsnp;
 {
-    COMPQUIET(control, NULL);
-    COMPQUIET(rec, NULL);
-    COMPQUIET(eid, 0);
-    COMPQUIET(ret_lsnp, NULL);
     return (__db_norep(dbenv->env));
 }
 
@@ -278,12 +235,6 @@ DB_LSN *lsnp;
 const DBT *dbtp;
 uint32_t logflags, repflags;
 {
-    COMPQUIET(eid, 0);
-    COMPQUIET(rtype, 0);
-    COMPQUIET(lsnp, NULL);
-    COMPQUIET(dbtp, NULL);
-    COMPQUIET(logflags, 0);
-    COMPQUIET(repflags, 0);
     return (__db_norep(env));
 }
 
@@ -291,8 +242,6 @@ int __rep_set_limit(dbenv, gbytes, bytes)
 DB_ENV *dbenv;
 uint32_t gbytes, bytes;
 {
-    COMPQUIET(gbytes, 0);
-    COMPQUIET(bytes, 0);
     return (__db_norep(dbenv->env));
 }
 
@@ -301,8 +250,6 @@ DB_ENV *dbenv;
 int eid;
 int(*f_send) __P((DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint32_t));
 {
-    COMPQUIET(eid, 0);
-    COMPQUIET(f_send, NULL);
     return (__db_norep(dbenv->env));
 }
 
@@ -310,8 +257,6 @@ int __rep_set_request(dbenv, min, max)
 DB_ENV *dbenv;
 uint32_t min, max;
 {
-    COMPQUIET(min, 0);
-    COMPQUIET(max, 0);
     return (__db_norep(dbenv->env));
 }
 
@@ -319,8 +264,6 @@ int __rep_get_request(dbenv, minp, maxp)
 DB_ENV *dbenv;
 uint32_t *minp, *maxp;
 {
-    COMPQUIET(minp, NULL);
-    COMPQUIET(maxp, NULL);
     return (__db_norep(dbenv->env));
 }
 
@@ -329,8 +272,6 @@ DB_ENV *dbenv;
 DBT *dbt;
 uint32_t flags;
 {
-    COMPQUIET(dbt, NULL);
-    COMPQUIET(flags, 0);
     return (__db_norep(dbenv->env));
 }
 
@@ -339,8 +280,6 @@ DB_ENV *dbenv;
 DB_REP_STAT **statp;
 uint32_t flags;
 {
-    COMPQUIET(statp, NULL);
-    COMPQUIET(flags, 0);
     return (__db_norep(dbenv->env));
 }
 
@@ -348,7 +287,6 @@ int __rep_stat_print_pp(dbenv, flags)
 DB_ENV *dbenv;
 uint32_t flags;
 {
-    COMPQUIET(flags, 0);
     return (__db_norep(dbenv->env));
 }
 
@@ -356,7 +294,6 @@ int __rep_stat_print(env, flags)
 ENV *env;
 uint32_t flags;
 {
-    COMPQUIET(flags, 0);
     return (__db_norep(env));
 }
 
@@ -364,7 +301,6 @@ int __rep_sync(dbenv, flags)
 DB_ENV *dbenv;
 uint32_t flags;
 {
-    COMPQUIET(flags, 0);
     return (__db_norep(dbenv->env));
 }
 
@@ -374,9 +310,6 @@ DB_THREAD_INFO *ip;
 DB_COMMIT_INFO *commit_info;
 db_timeout_t timeout;
 {
-    COMPQUIET(ip, 0);
-    COMPQUIET(commit_info, NULL);
-    COMPQUIET(timeout, 0);
     return (__db_norep(env));
 }
 #endif /* !HAVE_REPLICATION */

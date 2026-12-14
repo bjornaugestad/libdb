@@ -136,7 +136,6 @@ size_t size;
     SH_TAILQ_INIT(&head->addrq);
     for (i = 0; i < DB_SIZE_Q_COUNT; ++i)
         SH_TAILQ_INIT(&head->sizeq[i]);
-    COMPQUIET(head->unused, 0);
 
     /*
 	 * The rest of the memory is the first available chunk.
@@ -271,7 +270,6 @@ void *retp;
     total_len = DB_ALLOC_SIZE(len);
 
     /* Find the first size queue that could satisfy the request. */
-    COMPQUIET(q, NULL);
 #ifdef HAVE_MMAP_EXTEND
 retry:
 #endif

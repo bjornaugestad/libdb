@@ -55,7 +55,6 @@ static int fails = 0;
 
 static void on_alarm(int sig)
 {
-    COMPQUIET(sig, 0);
     fprintf(stderr, "FAIL: os_aio_direct timed out after %d s (hung)\n", ALARM_SECS);
     _exit(3);
 }
@@ -75,7 +74,6 @@ int ret;
 {
     OP_STATE *s = cookie;
 
-    COMPQUIET(env, NULL);
     s->done = 1;
     s->ret = ret;
 }
@@ -283,49 +281,32 @@ int (*initfn)(ENV *, DB_AIO_CONTEXT *);
  */
 static int stub_close(int fd)
 {
-    COMPQUIET(fd, 0);
     return (0);
 }
 static void stub_dirfree(char **a, int b)
 {
-    COMPQUIET(a, NULL);
-    COMPQUIET(b, 0);
 }
 static int stub_dirlist(const char *a, char ***b, int *c)
 {
-    COMPQUIET(a, NULL);
-    COMPQUIET(b, NULL);
-    COMPQUIET(c, NULL);
     return (0);
 }
 static int stub_exists(const char *a, int *b)
 {
-    COMPQUIET(a, NULL);
-    COMPQUIET(b, NULL);
     return (0);
 }
 static void stub_free(void *p)
 {
-    COMPQUIET(p, NULL);
 }
 static int stub_fsync(int fd)
 {
-    COMPQUIET(fd, 0);
     return (0);
 }
 static int stub_ftruncate(int fd, off_t o)
 {
-    COMPQUIET(fd, 0);
-    COMPQUIET(o, 0);
     return (0);
 }
 static int stub_ioinfo(const char *a, int b, uint32_t *c, uint32_t *d, uint32_t *e)
 {
-    COMPQUIET(a, NULL);
-    COMPQUIET(b, 0);
-    COMPQUIET(c, NULL);
-    COMPQUIET(d, NULL);
-    COMPQUIET(e, NULL);
     return (0);
 }
 static void *stub_malloc(size_t s)
@@ -334,61 +315,34 @@ static void *stub_malloc(size_t s)
 }
 static int stub_file_map(DB_ENV *e, char *a, size_t s, int i, void **p)
 {
-    COMPQUIET(e, NULL);
-    COMPQUIET(a, NULL);
-    COMPQUIET(s, 0);
-    COMPQUIET(i, 0);
-    COMPQUIET(p, NULL);
     return (0);
 }
 static int stub_file_unmap(DB_ENV *e, void *p)
 {
-    COMPQUIET(e, NULL);
-    COMPQUIET(p, NULL);
     return (0);
 }
 static int stub_region_map(DB_ENV *e, char *a, size_t s, int *i, void **p)
 {
-    COMPQUIET(e, NULL);
-    COMPQUIET(a, NULL);
-    COMPQUIET(s, 0);
-    COMPQUIET(i, NULL);
-    COMPQUIET(p, NULL);
     return (0);
 }
 static int stub_region_unmap(DB_ENV *e, void *p)
 {
-    COMPQUIET(e, NULL);
-    COMPQUIET(p, NULL);
     return (0);
 }
 static ssize_t stub_pread(int fd, void *b, size_t s, off_t o)
 {
-    COMPQUIET(fd, 0);
-    COMPQUIET(b, NULL);
-    COMPQUIET(s, 0);
-    COMPQUIET(o, 0);
     return (0);
 }
 static ssize_t stub_pwrite(int fd, const void *b, size_t s, off_t o)
 {
-    COMPQUIET(fd, 0);
-    COMPQUIET(b, NULL);
-    COMPQUIET(s, 0);
-    COMPQUIET(o, 0);
     return (0);
 }
 static int stub_open(const char *a, int f, ...)
 {
-    COMPQUIET(a, NULL);
-    COMPQUIET(f, 0);
     return (0);
 }
 static ssize_t stub_read(int fd, void *b, size_t s)
 {
-    COMPQUIET(fd, 0);
-    COMPQUIET(b, NULL);
-    COMPQUIET(s, 0);
     return (0);
 }
 static void *stub_realloc(void *p, size_t s)
@@ -397,40 +351,26 @@ static void *stub_realloc(void *p, size_t s)
 }
 static int stub_rename(const char *a, const char *b)
 {
-    COMPQUIET(a, NULL);
-    COMPQUIET(b, NULL);
     return (0);
 }
 static int stub_seek(int fd, off_t o, int w)
 {
-    COMPQUIET(fd, 0);
-    COMPQUIET(o, 0);
-    COMPQUIET(w, 0);
     return (0);
 }
 static int stub_unlink(const char *a)
 {
-    COMPQUIET(a, NULL);
     return (0);
 }
 static ssize_t stub_write(int fd, const void *b, size_t s)
 {
-    COMPQUIET(fd, 0);
-    COMPQUIET(b, NULL);
-    COMPQUIET(s, 0);
     return (0);
 }
 static int stub_yield(u_long a, u_long b)
 {
-    COMPQUIET(a, 0);
-    COMPQUIET(b, 0);
     return (0);
 }
 static void stub_assert(const char *a, const char *b, int c)
 {
-    COMPQUIET(a, NULL);
-    COMPQUIET(b, NULL);
-    COMPQUIET(c, 0);
 }
 
 static void exercise_os_methods()
@@ -577,8 +517,6 @@ char *argv[];
     ENV *env;
     DB_AIO_CONTEXT *ctx;
 
-    COMPQUIET(argc, 0);
-    COMPQUIET(argv, NULL);
 
     (void)signal(SIGALRM, on_alarm);
     (void)alarm(ALARM_SECS);

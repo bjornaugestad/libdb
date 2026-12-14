@@ -41,8 +41,6 @@
 int main(int argc, char *argv[])
 {
 #ifndef HAVE_STATISTICS
-    COMPQUIET(argc, 0);
-    COMPQUIET(argv, NULL);
     printf("VERDICT s4_mvcc_mtx_reuse SKIP built without statistics\n");
     return (0);
 #else
@@ -59,8 +57,6 @@ int main(int argc, char *argv[])
     char kbuf[32], vbuf[64];
     const char *tag;
 
-    COMPQUIET(argc, 0);
-    COMPQUIET(argv, NULL);
     reuse_off = getenv("DB_NO_MVCC_MTX_REUSE") != NULL;
     tag = reuse_off ? "NOREUSE" : "REUSE";
 

@@ -352,14 +352,12 @@ static void define_records_enter_entop(ENTITY *e)
 }
 static void define_records_exit_entop(ENTITY *e)
 {
-    COMPQUIET(e, NULL);
     pr_test("};\n\n");
 }
 static void define_records_fields_attrop(ENTITY *e, ATTRIBUTE *a, int first, int last)
 {
     int get_row_num;
 
-    COMPQUIET(first, 0);
 
     if ((e->primary_key != a) && round > 9)
         get_row_num = round - 10;
@@ -549,7 +547,6 @@ for (i = 0; i < %d; i++) {                                                  \n\
 }
 static void callback_function_exit_entop(ENTITY *e)
 {
-    COMPQUIET(e, NULL);
 
     pr_test(") {\n");
     test_indent_level--;
@@ -620,14 +617,11 @@ static void retrieval_test_enter_entop(ENTITY *e)
 
 static void retrieval_test_exit_entop(ENTITY *e)
 {
-    COMPQUIET(e, NULL);
     pr_test("\n");
 }
 
 static void retrieval_test_attrop(ENTITY *e, ATTRIBUTE *a, int first, int last)
 {
-    COMPQUIET(first, 0);
-    COMPQUIET(last, 0);
 
     pr_test("assert(");
 

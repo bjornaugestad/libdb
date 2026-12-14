@@ -26,7 +26,6 @@ PAGE *pg;
 {
     uint8_t *p;
 
-    COMPQUIET(env, NULL);
 
     __db_metaswap(pg);
     p = (uint8_t *)pg + sizeof(DBMETA);
@@ -60,7 +59,6 @@ DBT *cookie;
     DB_PGINFO *pginfo;
     QPAGE *h;
 
-    COMPQUIET(pg, 0);
     pginfo = (DB_PGINFO *)cookie->data;
     if (!F_ISSET(pginfo, DB_AM_SWAP))
         return (0);

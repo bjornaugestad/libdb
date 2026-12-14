@@ -695,7 +695,6 @@ uint32_t *flagsp;
         *flagsp = 0;
     return (0);
 #else
-    COMPQUIET(flagsp, 0);
     __db_errx(env, DB_STR("1555", "library build did not include support for cryptography"));
     return (DB_OPNOTSUP);
 #endif
@@ -776,9 +775,6 @@ err:
     ENV_LEAVE(env, ip);
     return (ret);
 #else
-    COMPQUIET(passwd, NULL);
-    COMPQUIET(flags, 0);
-
     __db_errx(dbenv->env, DB_STR("1557", "library build did not include support for cryptography"));
     return (DB_OPNOTSUP);
 #endif

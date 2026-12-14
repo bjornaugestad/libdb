@@ -174,10 +174,7 @@ DBC *dbc;
  * __hamc_close --
  *	Close down the cursor from a single use.
  */
-static int __hamc_close(dbc, root_pgno, rmroot)
-DBC *dbc;
-db_pgno_t root_pgno;
-int *rmroot;
+static int __hamc_close( DBC *dbc, db_pgno_t root_pgno, int *rmroot)
 {
     DB_MPOOLFILE *mpf;
     HASH_CURSOR *hcp;
@@ -185,7 +182,6 @@ int *rmroot;
     db_lockmode_t lock_mode;
     int doroot, gotmeta, ret, t_ret;
 
-    COMPQUIET(rmroot, 0);
     mpf = dbc->dbp->mpf;
     doroot = gotmeta = ret = 0;
     hcp = (HASH_CURSOR *)dbc->internal;
@@ -239,11 +235,9 @@ done:
 }
 
 /*
- * __hamc_destroy --
  *	Cleanup the access method private part of a cursor.
  */
-static int __hamc_destroy(dbc)
-DBC *dbc;
+static int __hamc_destroy(DBC *dbc)
 {
     HASH_CURSOR *hcp;
 
@@ -256,14 +250,9 @@ DBC *dbc;
 }
 
 /*
- * __hamc_count --
  *	Return a count of on-page duplicates.
- *
- * PUBLIC: int __hamc_count (DBC *, db_recno_t *);
  */
-int __hamc_count(dbc, recnop)
-DBC *dbc;
-db_recno_t *recnop;
+int __hamc_count( DBC *dbc, db_recno_t *recnop)
 {
     DB *dbp;
     DB_MPOOLFILE *mpf;
@@ -316,7 +305,6 @@ err:
 }
 
 /*
- * __hamc_cmp --
  *	Compare two hash cursors for equality.
  *
  * This function is only called with two cursors that point to the same item.
@@ -326,9 +314,7 @@ err:
  *
  * PUBLIC: int __hamc_cmp (DBC *, DBC *, int *);
  */
-int __hamc_cmp(dbc, other_dbc, result)
-DBC *dbc, *other_dbc;
-int *result;
+int __hamc_cmp( DBC *dbc, DBC *other_dbc, int *result)
 {
     ENV *env;
     HASH_CURSOR *hcp, *ohcp;
@@ -349,9 +335,7 @@ int *result;
     return (0);
 }
 
-static int __hamc_del(dbc, flags)
-DBC *dbc;
-uint32_t flags;
+static int __hamc_del( DBC *dbc, uint32_t flags)
 {
     DB *dbp;
     DBT repldbt;
@@ -359,7 +343,6 @@ uint32_t flags;
     HASH_CURSOR *hcp;
     int ret, t_ret;
 
-    COMPQUIET(flags, 0);
     dbp = dbc->dbp;
     mpf = dbp->mpf;
     hcp = (HASH_CURSOR *)dbc->internal;
@@ -416,14 +399,10 @@ out:
 }
 
 /*
- * __hamc_dup --
  *	Duplicate a hash cursor, such that the new one holds appropriate
  *	locks for the position of the original.
- *
- * PUBLIC: int __hamc_dup (DBC *, DBC *);
  */
-int __hamc_dup(orig_dbc, new_dbc)
-DBC *orig_dbc, *new_dbc;
+int __hamc_dup(DBC *orig_dbc, DBC *new_dbc)
 {
     HASH_CURSOR *orig, *new;
 
@@ -989,12 +968,7 @@ get_space:
     return (0);
 }
 
-static int __hamc_put(dbc, key, data, flags, pgnop)
-DBC *dbc;
-DBT *key;
-DBT *data;
-uint32_t flags;
-db_pgno_t *pgnop;
+static int __hamc_put( DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
 {
     DB *dbp;
     DBT tmp_val, *myval;
@@ -1002,13 +976,6 @@ db_pgno_t *pgnop;
     HASH_CURSOR *hcp;
     uint32_t nbytes;
     int ret, t_ret;
-
-    /*
-	 * The compiler doesn't realize that we only use this when ret is
-	 * equal to 0 and that if ret is equal to 0, that we must have set
-	 * myval.  So, we initialize it here to shut the compiler up.
-	 */
-    COMPQUIET(myval, NULL);
 
     dbp = dbc->dbp;
     mpf = dbp->mpf;
@@ -1127,12 +1094,9 @@ err1:
 /********************************* UTILITIES ************************/
 
 /*
- * __ham_contract_table -- remove the last bucket.
- * PUBLIC: int  __ham_contract_table (DBC *, DB_COMPACT *);
+ * remove the last bucket.
  */
-int __ham_contract_table(dbc, c_data)
-DBC *dbc;
-DB_COMPACT *c_data;
+int __ham_contract_table( DBC *dbc, DB_COMPACT *c_data)
 {
     DB *dbp;
     DB_MPOOLFILE *mpf;
@@ -1150,8 +1114,7 @@ DB_COMPACT *c_data;
     hcp = (HASH_CURSOR *)dbc->internal;
     hdr = hcp->hdr;
 
-    if ((ret = __ham_merge_pages(dbc, hdr->max_bucket & hdr->low_mask, hdr->max_bucket, c_data)) !=
-        0)
+    if ((ret = __ham_merge_pages(dbc, hdr->max_bucket & hdr->low_mask, hdr->max_bucket, c_data)) != 0)
         return (ret);
 
     maxpgno = BUCKET_TO_PAGE(hcp, hdr->max_bucket);
@@ -1190,11 +1153,7 @@ err:
     return (ret);
 }
 
-/*
- * __ham_expand_table --
- */
-static int __ham_expand_table(dbc)
-DBC *dbc;
+static int __ham_expand_table(DBC *dbc)
 {
     DB *dbp;
     DBMETA *mmeta;
@@ -1344,13 +1303,7 @@ err:
     return (ret);
 }
 
-/*
- * PUBLIC: uint32_t __ham_call_hash (DBC *, uint8_t *, uint32_t);
- */
-uint32_t __ham_call_hash(dbc, k, len)
-DBC *dbc;
-uint8_t *k;
-uint32_t len;
+uint32_t __ham_call_hash(DBC *dbc, uint8_t *k, uint32_t len)
 {
     DB *dbp;
     HASH *hashp;
@@ -1373,10 +1326,7 @@ uint32_t len;
  * Check for duplicates, and call __db_ret appropriately.  Release
  * everything held by the cursor.
  */
-static int __ham_dup_return(dbc, val, flags)
-DBC *dbc;
-DBT *val;
-uint32_t flags;
+static int __ham_dup_return( DBC *dbc, DBT *val, uint32_t flags)
 {
     DB *dbp;
     DBT *myval, tmp_val;
@@ -1558,13 +1508,8 @@ uint32_t flags;
 
 /*
  * Overwrite a record.
- *
- * PUBLIC: int  __ham_overwrite (DBC *, DBT *, uint32_t);
  */
-int __ham_overwrite(dbc, nval, flags)
-DBC *dbc;
-DBT *nval;
-uint32_t flags;
+int __ham_overwrite( DBC *dbc, DBT *nval, uint32_t flags)
 {
     DB *dbp;
     DBT *myval, tmp_val, tmp_val2;
@@ -1769,12 +1714,7 @@ uint32_t flags;
  * PUBLIC: int  __ham_lookup __P((DBC *,
  * PUBLIC:	const DBT *, uint32_t, db_lockmode_t, db_pgno_t *));
  */
-int __ham_lookup(dbc, key, sought, mode, pgnop)
-DBC *dbc;
-const DBT *key;
-uint32_t sought;
-db_lockmode_t mode;
-db_pgno_t *pgnop;
+int __ham_lookup( DBC *dbc, const DBT *key, uint32_t sought, db_lockmode_t mode, db_pgno_t *pgnop)
 {
     DB *dbp;
     HASH_CURSOR *hcp;
@@ -1844,19 +1784,10 @@ db_pgno_t *pgnop;
 }
 
 /*
- * __ham_init_dbt --
  *	Initialize a dbt using some possibly already allocated storage
  *	for items.
- *
- * PUBLIC: int __ham_init_dbt __P((ENV *,
- * PUBLIC:     DBT *, uint32_t, void **, uint32_t *));
  */
-int __ham_init_dbt(env, dbt, size, bufp, sizep)
-ENV *env;
-DBT *dbt;
-uint32_t size;
-void **bufp;
-uint32_t *sizep;
+int __ham_init_dbt( ENV *env, DBT *dbt, uint32_t size, void **bufp, uint32_t *sizep)
 {
     int ret;
 
@@ -1883,20 +1814,10 @@ uint32_t *sizep;
  * added (add == 1) or deleted (add == 0).
  * dup indicates if the addition occurred into a duplicate set.
  *
- * PUBLIC: int __hamc_update
- * PUBLIC:    (DBC *, uint32_t, db_ham_curadj, int);
  */
-static int __hamc_update_getorder(cp, dbc, orderp, pgno, is_dup, args)
-DBC *dbc, *cp;
-uint32_t *orderp;
-db_pgno_t pgno;
-uint32_t is_dup;
-void *args;
+static int __hamc_update_getorder(DBC *cp, DBC *dbc, uint32_t *orderp, db_pgno_t pgno, uint32_t is_dup, void *args)
 {
     HASH_CURSOR *hcp, *lcp;
-
-    COMPQUIET(args, NULL);
-    COMPQUIET(pgno, 0);
 
     hcp = (HASH_CURSOR *)dbc->internal;
     if (cp == dbc || cp->dbtype != DB_HASH)
@@ -1923,8 +1844,6 @@ void *vargs;
 {
     HASH_CURSOR *hcp, *lcp;
     struct __hamc_update_setorder_args *args;
-
-    COMPQUIET(pgno, 0);
 
     if (cp == dbc || cp->dbtype != DB_HASH)
         return (0);
@@ -2108,8 +2027,6 @@ void *vargs;
     int ret;
     struct __ham_get_clist_args *args;
 
-    COMPQUIET(my_dbc, NULL);
-    COMPQUIET(countp, NULL);
     args = vargs;
     /*
 	 * We match if dbc->pgno matches the specified
@@ -2167,8 +2084,7 @@ DBC ***listp;
     return (0);
 }
 
-static int __hamc_writelock(dbc)
-DBC *dbc;
+static int __hamc_writelock( DBC *dbc)
 {
     DB_LOCK tmp_lock;
     HASH_CURSOR *hcp;

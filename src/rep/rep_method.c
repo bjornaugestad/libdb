@@ -301,7 +301,6 @@ int on;
 static void __rep_config_map(env, inflagsp, outflagsp) ENV *env;
 uint32_t *inflagsp, *outflagsp;
 {
-    COMPQUIET(env, NULL);
 
     if (FLD_ISSET(*inflagsp, DB_REP_CONF_AUTOINIT)) {
         FLD_SET(*outflagsp, REP_C_AUTOINIT);
@@ -1200,7 +1199,6 @@ const DBT *dbt1, *dbt2;
     DB_LSN lsn1, lsn2;
     __rep_control_args *rp1, *rp2;
 
-    COMPQUIET(dbp, NULL);
 
     rp1 = dbt1->data;
     rp2 = dbt2->data;
@@ -2249,7 +2247,6 @@ uint32_t flags;
     env = dbenv->env;
     db_rep = env->rep_handle;
 
-    COMPQUIET(flags, 0);
 
     ENV_REQUIRES_CONFIG_XX(env, rep_handle, "DB_ENV->rep_sync", DB_INIT_REP);
 
@@ -2856,7 +2853,6 @@ static uint32_t __rep_conv_vers(env, log_ver)
 ENV *env;
 uint32_t log_ver;
 {
-    COMPQUIET(env, NULL);
 
     /*
 	 * We can't use a switch statement, some of the DB_LOGVERSION_XX

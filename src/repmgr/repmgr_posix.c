@@ -115,7 +115,6 @@ int __repmgr_wake_waiters(env, waiter)
 ENV *env;
 waiter_t *waiter;
 {
-    COMPQUIET(env, NULL);
     return (pthread_cond_broadcast(waiter));
 }
 
@@ -142,7 +141,6 @@ waiter_t *wait_condition;
     if ((timed = (timeout > 0)))
         __repmgr_compute_wait_deadline(env, &deadline, timeout);
     else
-        COMPQUIET(deadline.tv_sec, 0);
 
     while (!(*pred)(env, ctx)) {
         if (timed)
@@ -439,7 +437,6 @@ int __repmgr_init_waiters(env, waiters)
 ENV *env;
 waiter_t *waiters;
 {
-    COMPQUIET(env, NULL);
     return (pthread_cond_init(waiters, NULL));
 }
 
@@ -450,7 +447,6 @@ int __repmgr_destroy_waiters(env, waiters)
 ENV *env;
 waiter_t *waiters;
 {
-    COMPQUIET(env, NULL);
     return (pthread_cond_destroy(waiters));
 }
 
@@ -501,7 +497,6 @@ u_int n;
 {
     DB_REP *db_rep;
 
-    COMPQUIET(n, 0);
 
     db_rep = env->rep_handle;
     return (__repmgr_signal(&db_rep->msg_avail));
@@ -518,7 +513,6 @@ ENV *env;
     DB_REP *db_rep;
     uint8_t any_value;
 
-    COMPQUIET(any_value, 0);
     db_rep = env->rep_handle;
 
     /*

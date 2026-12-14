@@ -543,8 +543,6 @@ char *buf;
     snprintf(buf, DB_THREADID_STRLEN, "%lu/TID", (u_long)pid);
 #endif
 #endif
-    COMPQUIET(dbenv, NULL);
-    COMPQUIET(*(uint8_t *)&tid, 0);
 
     return (buf);
 }

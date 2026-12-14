@@ -838,7 +838,6 @@ DB_LOCK *lock;
     DB_LOCKREGION *region;
     int ret;
 
-    COMPQUIET(region, NULL);
 
     region = env->lk_handle->reginfo.primary;
 
@@ -937,7 +936,6 @@ int *rwconfp;
     struct __db_lock *sireadlp, *next_lock;
     int ret;
 
-    COMPQUIET(lt, NULL);
     ret = 0;
     for (sireadlp = SH_TAILQ_FIRST(&sh_obj->sireaders, __db_lock); sireadlp != NULL;
          sireadlp = next_lock) {
@@ -1586,7 +1584,6 @@ upgrade:
             newl->links.stqe_prev = -1;
             goto done;
         }
-        COMPQUIET(action, UPGRADE);
     }
 
     switch (action) {
@@ -2067,7 +2064,6 @@ uint32_t obj_ndx, flags;
     uint32_t part_id;
     int ret, state_changed;
 
-    COMPQUIET(env, NULL);
     env = lt->env;
     region = lt->reginfo.primary;
     ret = state_changed = 0;

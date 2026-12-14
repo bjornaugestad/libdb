@@ -51,7 +51,6 @@
  *
  *	__bam_defdecompress is an internal (non-public) entry point, so its
  *	prototype is declared here; the DB * argument is only passed to
- *	COMPQUIET and is never dereferenced, so a dummy pointer is fine.
  */
 #include <sys/types.h>
 #include <sys/mman.h>

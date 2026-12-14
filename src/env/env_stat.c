@@ -872,24 +872,16 @@ reg_type_t t;
 #else /* !HAVE_STATISTICS */
 
 /*
- * __db_stat_not_built --
  *	Common error routine when library not built with statistics.
- *
- * PUBLIC: int __db_stat_not_built (ENV *);
  */
-int __db_stat_not_built(env)
-ENV *env;
+int __db_stat_not_built(ENV *env)
 {
     __db_errx(env, DB_STR("1554", "Library build did not include statistics support"));
     return (DB_OPNOTSUP);
 }
 
-int __env_stat_print_pp(dbenv, flags)
-DB_ENV *dbenv;
-uint32_t flags;
+int __env_stat_print_pp( DB_ENV *dbenv, uint32_t flags)
 {
-    COMPQUIET(flags, 0);
-
     return (__db_stat_not_built(dbenv->env));
 }
 #endif

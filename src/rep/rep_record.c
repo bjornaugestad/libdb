@@ -1043,8 +1043,6 @@ DB_LSN *last_lsnp;
     uint32_t gen, rectype;
     int cmp, event, master, newfile_seen, ret, set_apply, t_ret;
 
-    COMPQUIET(gen, 0);
-    COMPQUIET(master, DB_EID_INVALID);
 
     db_rep = env->rep_handle;
     rep = db_rep->region;

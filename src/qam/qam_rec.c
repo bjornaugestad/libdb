@@ -93,7 +93,6 @@ void *info;
     db_pgno_t metapg;
     int ret;
 
-    COMPQUIET(meta, NULL);
 
     ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__qam_incfirst_print);
@@ -312,7 +311,6 @@ void *info;
     db_pgno_t metapg;
     int cmp_n, ret, t_ret;
 
-    COMPQUIET(pagep, NULL);
     meta = NULL;
     pagep = NULL;
 
@@ -429,7 +427,6 @@ void *info;
     db_pgno_t metapg;
     int cmp_n, ret, t_ret;
 
-    COMPQUIET(pagep, NULL);
     meta = NULL;
     pagep = NULL;
 
@@ -550,7 +547,6 @@ void *info;
     db_pgno_t metapg;
     int cmp_n, ret;
 
-    COMPQUIET(pagep, NULL);
 
     ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__qam_add_print);

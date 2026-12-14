@@ -46,7 +46,6 @@ DB_ENV *dbenv;
  */
 void __memp_env_destroy(dbenv) DB_ENV *dbenv;
 {
-    COMPQUIET(dbenv, NULL);
 }
 
 /*
@@ -608,10 +607,6 @@ int inmem;
 #undef op_is_remove
 #define op_is_remove (newname == NULL)
 
-    COMPQUIET(bucket, 0);
-    COMPQUIET(hp, NULL);
-    COMPQUIET(newname_off, 0);
-    COMPQUIET(nlen, 0);
 
     dbmp = NULL;
     mfp = NULL;

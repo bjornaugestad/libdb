@@ -49,10 +49,6 @@ off_t offset;
         __db_syserr(env, ret, DB_STR("0139", "fcntl"));
     return (t_ret);
 #else
-    COMPQUIET(fhp, NULL);
-    COMPQUIET(acquire, 0);
-    COMPQUIET(nowait, 0);
-    COMPQUIET(offset, 0);
     __db_syserr(env, DB_OPNOTSUP, DB_STR("0140", "advisory file locking unavailable"));
     return (DB_OPNOTSUP);
 #endif

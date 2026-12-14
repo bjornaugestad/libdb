@@ -75,19 +75,12 @@ DBT *cookie;
 }
 
 /*
- * __ham_mswap --
  *	Swap the bytes on the hash metadata page.
- *
- * PUBLIC: int __ham_mswap (ENV *, void *);
  */
-int __ham_mswap(env, pg)
-ENV *env;
-void *pg;
+int __ham_mswap( ENV *env, void *pg)
 {
     uint8_t *p;
     int i;
-
-    COMPQUIET(env, NULL);
 
     __db_metaswap(pg);
     p = (uint8_t *)pg + sizeof(DBMETA);

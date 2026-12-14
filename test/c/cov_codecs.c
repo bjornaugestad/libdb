@@ -445,8 +445,6 @@ int main(argc, argv)
 int argc;
 char *argv[];
 {
-    COMPQUIET(argc, 0);
-    COMPQUIET(argv, NULL);
 
     printf("cov_codecs: db_compint varint codec + db_getlong parsers\n");
 

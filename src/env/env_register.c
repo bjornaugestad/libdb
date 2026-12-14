@@ -218,8 +218,6 @@ uint32_t flags;
 
     dbenv = env->dbenv;
     need_recovery = 0;
-    COMPQUIET(dead, 0);
-    COMPQUIET(p, NULL);
     ip = NULL;
 
     /* Get a copy of our process ID. */

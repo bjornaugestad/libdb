@@ -124,9 +124,6 @@ int max, wait;
         return (ctx->backend->reap(env, ctx, max, wait));
 
     /* Synchronous fallback: nothing is ever outstanding. */
-    COMPQUIET(env, NULL);
-    COMPQUIET(max, 0);
-    COMPQUIET(wait, 0);
     return (0);
 }
 
@@ -157,7 +154,6 @@ DB_AIO_CONTEXT *ctx;
 int __os_aio_available(env)
 ENV *env;
 {
-    COMPQUIET(env, NULL);
     return (0); /* overridden per-context; see __os_aio_ctx_available */
 }
 

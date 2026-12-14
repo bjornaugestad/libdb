@@ -2836,8 +2836,6 @@ void *args;
 {
     HASH_CURSOR *hcp;
 
-    COMPQUIET(args, NULL);
-
     if (cp == my_dbc || cp->dbtype != DB_HASH)
         return (0);
     hcp = (HASH_CURSOR *)cp->internal;

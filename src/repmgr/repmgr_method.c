@@ -862,7 +862,6 @@ void *unused;
 {
     int ret, t_ret;
 
-    COMPQUIET(unused, NULL);
 
     ret = __repmgr_signal(&conn->drained);
     if ((t_ret = __repmgr_wake_waiters(env, &conn->response_waiters)) != 0 && ret == 0)
@@ -1660,7 +1659,6 @@ void *ctx;
     REPMGR_CONNECTION *conn;
     struct response_wait *rw;
 
-    COMPQUIET(env, NULL);
 
     rw = ctx;
     conn = rw->conn;
@@ -1729,7 +1727,6 @@ DBT *response;
     uint32_t n, *p;
 
 #ifndef DIAGNOSTIC
-    COMPQUIET(env, NULL);
 #endif
 
     /*
@@ -1782,7 +1779,6 @@ uint32_t flags;
     size_t sz;
     int alloc, ret;
 
-    COMPQUIET(iovecsp, NULL);
 
     channel = db_channel->channel;
     env = channel->env;
@@ -1930,7 +1926,6 @@ REPMGR_IOVECS **iovecsp;
     size_t align, bulk_area_sz, memsize, segments, sz, offset;
     int ret;
 
-    COMPQUIET(pad, NULL);
 
     /*
 	 * The actual message as it will be sent on the wire is composed of the
@@ -2121,11 +2116,6 @@ DBT *response;
 db_timeout_t timeout;
 uint32_t flags;
 {
-    COMPQUIET(request, NULL);
-    COMPQUIET(nrequest, 0);
-    COMPQUIET(response, NULL);
-    COMPQUIET(timeout, 0);
-    COMPQUIET(flags, 0);
     return (bad_callback_method(dbchan, "send_request"));
 }
 
@@ -2136,7 +2126,6 @@ int __repmgr_channel_close_inval(dbchan, flags)
 DB_CHANNEL *dbchan;
 uint32_t flags;
 {
-    COMPQUIET(flags, 0);
     return (bad_callback_method(dbchan, "close"));
 }
 
@@ -2147,7 +2136,6 @@ int __repmgr_channel_timeout_inval(dbchan, timeout)
 DB_CHANNEL *dbchan;
 db_timeout_t timeout;
 {
-    COMPQUIET(timeout, 0);
     return (bad_callback_method(dbchan, "set_timeout"));
 }
 
@@ -2485,7 +2473,6 @@ DB_SITE **sitep;
     REPMGR_SITE *site;
     int eid, locked, ret;
 
-    COMPQUIET(ip, NULL);
     PANIC_CHECK(env);
     db_rep = env->rep_handle;
     ENV_NOT_CONFIGURED(env, db_rep->region, "repmgr_site", DB_INIT_REP);
@@ -2763,8 +2750,6 @@ uint32_t value;
     REPMGR_SITE *site;
     int locked, ret;
 
-    COMPQUIET(rep, NULL);
-    COMPQUIET(ip, NULL);
     env = dbsite->env;
     db_rep = env->rep_handle;
     ret = 0;

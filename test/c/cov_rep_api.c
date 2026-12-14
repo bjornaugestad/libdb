@@ -106,7 +106,6 @@ static int checks = 0;
 
 static void on_alarm(sig) int sig;
 {
-    COMPQUIET(sig, 0);
     fprintf(stderr, "FAIL: cov_rep_api timed out after %d s (hung)\n", ALARM_SECS);
     _exit(3);
 }
@@ -123,12 +122,6 @@ const DB_LSN *lsnp;
 int eid;
 uint32_t flags;
 {
-    COMPQUIET(dbenv, NULL);
-    COMPQUIET(control, NULL);
-    COMPQUIET(rec, NULL);
-    COMPQUIET(lsnp, NULL);
-    COMPQUIET(eid, 0);
-    COMPQUIET(flags, 0);
     return (0);
 }
 
@@ -137,11 +130,6 @@ DB_CHANNEL *chan;
 DBT *request;
 uint32_t nsegs, flags;
 {
-    COMPQUIET(dbenv, NULL);
-    COMPQUIET(chan, NULL);
-    COMPQUIET(request, NULL);
-    COMPQUIET(nsegs, 0);
-    COMPQUIET(flags, 0);
 }
 
 static void clean_home(home) const char *home;
@@ -765,8 +753,6 @@ char *argv[];
     DB_ENV *dbenv;
     int ret;
 
-    COMPQUIET(argc, 0);
-    COMPQUIET(argv, NULL);
 
     (void)signal(SIGALRM, on_alarm);
     (void)alarm(ALARM_SECS);

@@ -156,9 +156,6 @@ static void op_ds_bulk(u_int ops, u_int *totalp)
 
     DB_BENCH_ASSERT(dbp->close(dbp, 0) == 0);
 
-    COMPQUIET(dp, NULL);
-    COMPQUIET(klen, 0);
-    COMPQUIET(len, 0);
 }
 
 static void op_tds(u_int ops, int update, uint32_t env_flags, uint32_t log_flags)
@@ -394,8 +391,6 @@ static int usage()
 #else
 int b_inmem(int argc, char *argv[])
 {
-    COMPQUIET(argc, 0);
-    COMPQUIET(argv, NULL);
     return (0);
 }
 #endif

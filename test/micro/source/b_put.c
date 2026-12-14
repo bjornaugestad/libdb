@@ -225,8 +225,6 @@ DBT *skey;
     skey->data = pdata->data;
     skey->size = pdata->size;
 
-    COMPQUIET(dbp, NULL);
-    COMPQUIET(pkey, NULL);
     return (0);
 }
 

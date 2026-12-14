@@ -343,7 +343,6 @@ uint32_t flags;
     db_indx_t i, *offtbl;
     int err_ret, ret, t_ret;
 
-    COMPQUIET(flags, 0);
     memset(&dbt, 0, sizeof(DBT));
 
     offtbl = (db_indx_t *)HEAP_OFFSETTBL(dbp, h);
@@ -461,7 +460,6 @@ DB *pgset;
     db_pgno_t pgno, last;
     int ret;
 
-    COMPQUIET(dbp, NULL);
 
     last = heapmeta->dbmeta.last_pgno;
     ret = 0;

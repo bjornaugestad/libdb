@@ -14,7 +14,7 @@ int __db_addrem_print( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, vo
     return (__log_print_record(env, dbtp, lsnp, "__db_addrem", __db_addrem_desc, info));
 }
 
-int __db_addrem_42_print( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info,
+int __db_addrem_42_print( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__db_addrem_42", __db_addrem_42_desc, info));
 }

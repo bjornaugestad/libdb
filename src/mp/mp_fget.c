@@ -214,8 +214,6 @@ void *addrp;
 #endif
 
     *(void **)addrp = NULL;
-    COMPQUIET(c_mp, NULL);
-    COMPQUIET(infop, NULL);
 
     env = dbmfp->env;
     dbmp = env->mp_handle;

@@ -37,8 +37,6 @@
 int main(int argc, char *argv[])
 {
 #ifndef HAVE_STATISTICS
-    COMPQUIET(argc, 0);
-    COMPQUIET(argv, NULL);
     printf("VERDICT m5_fname_cache SKIP built without statistics\n");
     return (0);
 #else
@@ -52,8 +50,6 @@ int main(int argc, char *argv[])
     int i, nocache, ret;
     const char *tag;
 
-    COMPQUIET(argc, 0);
-    COMPQUIET(argv, NULL);
     nocache = getenv("DB_NO_FNAME_CACHE") != NULL;
     tag = nocache ? "NOCACHE" : "CACHE";
 

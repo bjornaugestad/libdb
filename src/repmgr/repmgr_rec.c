@@ -30,8 +30,6 @@ void *info;
     __repmgr_member_args *argp;
     int ret;
 
-    COMPQUIET(info, NULL);
-    COMPQUIET(op, DB_TXN_APPLY);
 
     REC_PRINT(__repmgr_member_print);
     REC_NOOP_INTRO(__repmgr_member_read);

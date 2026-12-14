@@ -20,7 +20,6 @@ DB_LSN *lsnp;
 db_recops notused2;
 void *info;
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
 
     return (__log_print_record(env, dbtp, lsnp, "__repmgr_member", __repmgr_member_desc, info));
 }

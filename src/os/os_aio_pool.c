@@ -98,7 +98,6 @@ static void *__aio_pool_worker(arg) void *arg;
     AIO_WORK *w;
     size_t nio;
 
-    COMPQUIET(arg, NULL);
     for (;;) {
         (void)pthread_mutex_lock(&g_lock);
         while (g_sub_head == NULL && !g_stopping)
@@ -344,8 +343,6 @@ int __os_aio_pool_init(env, ctx)
 ENV *env;
 DB_AIO_CONTEXT *ctx;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(ctx, NULL);
     return (DB_OPNOTSUP);
 }
 

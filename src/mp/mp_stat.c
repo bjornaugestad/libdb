@@ -213,8 +213,6 @@ uint32_t flags;
 {
     DB_MPOOL_STAT *sp;
 
-    COMPQUIET(env, NULL);
-    COMPQUIET(countp, NULL);
 
     sp = argp;
 
@@ -240,7 +238,6 @@ uint32_t flags;
     DB_MPOOL *dbmp;
     size_t len;
 
-    COMPQUIET(flags, 0);
     dbmp = env->mp_handle;
     len = *(size_t *)argp;
 
@@ -755,9 +752,6 @@ DB_MPOOL_STAT **gspp;
 DB_MPOOL_FSTAT ***fspp;
 uint32_t flags;
 {
-    COMPQUIET(gspp, NULL);
-    COMPQUIET(fspp, NULL);
-    COMPQUIET(flags, 0);
 
     return (__db_stat_not_built(dbenv->env));
 }
@@ -766,7 +760,6 @@ int __memp_stat_print_pp(dbenv, flags)
 DB_ENV *dbenv;
 uint32_t flags;
 {
-    COMPQUIET(flags, 0);
 
     return (__db_stat_not_built(dbenv->env));
 }

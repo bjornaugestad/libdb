@@ -37,7 +37,6 @@ DB_ENV *dbenv;
 int __repmgr_close(env)
 ENV *env;
 {
-    COMPQUIET(env, NULL);
     return (0);
 }
 
@@ -50,7 +49,6 @@ int __repmgr_get_ack_policy(dbenv, policy)
 DB_ENV *dbenv;
 int *policy;
 {
-    COMPQUIET(policy, NULL);
     return (__db_norepmgr(dbenv));
 }
 
@@ -63,7 +61,6 @@ int __repmgr_set_ack_policy(dbenv, policy)
 DB_ENV *dbenv;
 int policy;
 {
-    COMPQUIET(policy, 0);
     return (__db_norepmgr(dbenv));
 }
 
@@ -80,10 +77,6 @@ u_int port;
 DB_SITE **dbsitep;
 uint32_t flags;
 {
-    COMPQUIET(host, NULL);
-    COMPQUIET(port, 0);
-    COMPQUIET(dbsitep, NULL);
-    COMPQUIET(flags, 0);
     return (__db_norepmgr(dbenv));
 }
 
@@ -97,8 +90,6 @@ DB_ENV *dbenv;
 int eid;
 DB_SITE **dbsitep;
 {
-    COMPQUIET(eid, 0);
-    COMPQUIET(dbsitep, NULL);
     return (__db_norepmgr(dbenv));
 }
 
@@ -112,7 +103,6 @@ int __repmgr_local_site(dbenv, dbsitep)
 DB_ENV *dbenv;
 DB_SITE **dbsitep;
 {
-    COMPQUIET(dbsitep, NULL);
     return (__db_norepmgr(dbenv));
 }
 
@@ -126,8 +116,6 @@ DB_ENV *dbenv;
 u_int *countp;
 DB_REPMGR_SITE **listp;
 {
-    COMPQUIET(countp, NULL);
-    COMPQUIET(listp, NULL);
     return (__db_norepmgr(dbenv));
 }
 
@@ -141,8 +129,6 @@ DB_ENV *dbenv;
 int nthreads;
 uint32_t flags;
 {
-    COMPQUIET(nthreads, 0);
-    COMPQUIET(flags, 0);
     return (__db_norepmgr(dbenv));
 }
 
@@ -156,8 +142,6 @@ DB_ENV *dbenv;
 DB_REPMGR_STAT **statp;
 uint32_t flags;
 {
-    COMPQUIET(statp, NULL);
-    COMPQUIET(flags, 0);
     return (__db_norepmgr(dbenv));
 }
 
@@ -170,7 +154,6 @@ int __repmgr_stat_print_pp(dbenv, flags)
 DB_ENV *dbenv;
 uint32_t flags;
 {
-    COMPQUIET(flags, 0);
     return (__db_norepmgr(dbenv));
 }
 
@@ -184,9 +167,6 @@ ENV *env;
 uint32_t event;
 void *info;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(event, 0);
-    COMPQUIET(info, NULL);
 
     /*
 	 * It's not an error for this function to be called.  Replication calls
@@ -207,9 +187,6 @@ int eid;
 DB_CHANNEL **dbchannelp;
 uint32_t flags;
 {
-    COMPQUIET(eid, 0);
-    COMPQUIET(dbchannelp, NULL);
-    COMPQUIET(flags, 0);
     return (__db_norepmgr(dbenv));
 }
 
@@ -225,8 +202,6 @@ DB_ENV *dbenv;
 void(*dispatch) __P((DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t));
 uint32_t flags;
 {
-    COMPQUIET(dispatch, NULL);
-    COMPQUIET(flags, 0);
     return (__db_norepmgr(dbenv));
 }
 
@@ -239,8 +214,6 @@ int __repmgr_init_recover(env, dtabp)
 ENV *env;
 DB_DISTAB *dtabp;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(dtabp, NULL);
     return (0);
 }
 #endif /* !HAVE_REPLICATION_THREADS */

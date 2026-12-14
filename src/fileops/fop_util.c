@@ -942,19 +942,13 @@ err:
  * PUBLIC: int __fop_remove_setup __P((DB *,
  * PUBLIC:      DB_TXN *, const char *, uint32_t));
  */
-int __fop_remove_setup(dbp, txn, name, flags)
-DB *dbp;
-DB_TXN *txn;
-const char *name;
-uint32_t flags;
+int __fop_remove_setup( DB *dbp, DB_TXN *txn, const char *name, uint32_t flags)
 {
     DB_FH *fhp;
     DB_LOCK elock;
     ENV *env;
     uint8_t mbuf[DBMETASIZE];
     int ret;
-
-    COMPQUIET(flags, 0);
 
     env = dbp->env;
 
@@ -1068,20 +1062,9 @@ err:
 }
 
 /*
- * __fop_read_meta --
  *	Read the meta-data page from a file and return it in buf.
- *
- * PUBLIC: int __fop_read_meta __P((ENV *, const char *,
- * PUBLIC:     uint8_t *, size_t, DB_FH *, int, size_t *));
  */
-int __fop_read_meta(env, name, buf, size, fhp, errok, nbytesp)
-ENV *env;
-const char *name;
-uint8_t *buf;
-size_t size;
-DB_FH *fhp;
-int errok;
-size_t *nbytesp;
+int __fop_read_meta( ENV *env, const char *name, uint8_t *buf, size_t size, DB_FH *fhp, int errok, size_t *nbytesp)
 {
     size_t nr;
     int ret;
@@ -1153,17 +1136,12 @@ err:
 }
 
 /*
- * __fop_dummy --
  *	This implements the creation and name swapping of dummy files that
  * we use for remove and rename (remove is simply a rename with a delayed
  * remove).
  *
- * PUBLIC: int __fop_dummy __P((DB *,
- * PUBLIC:     DB_TXN *, const char *, const char *));
  */
-int __fop_dummy(dbp, txn, old, new) DB *dbp;
-DB_TXN *txn;
-const char *old, *new;
+int __fop_dummy( DB *dbp, DB_TXN *txn, const char *old, const char *new)
 {
     DB *tmpdbp;
     DB_TXN *stxn;
@@ -1220,16 +1198,12 @@ err:
 }
 
 /*
- * __fop_dbrename --
  *	Do the appropriate file locking and file system operations
  * to effect a dbrename in the absence of transactions (__fop_dummy
  * and the subsequent calls in __db_rename do the work for the
  * transactional case).
- *
- * PUBLIC: int __fop_dbrename (DB *, const char *, const char *);
  */
-int __fop_dbrename(dbp, old, new) DB *dbp;
-const char *old, *new;
+int __fop_dbrename(DB *dbp, const char *old, const char *new)
 {
     DB_LOCK elock;
     ENV *env;
@@ -1279,11 +1253,7 @@ err:
     return (ret);
 }
 
-static int __fop_inmem_create(dbp, name, txn, flags)
-DB *dbp;
-const char *name;
-DB_TXN *txn;
-uint32_t flags;
+static int __fop_inmem_create( DB *dbp, const char *name, DB_TXN *txn, uint32_t flags)
 {
     DBT fid_dbt, name_dbt;
     DB_LSN lsn;
@@ -1358,12 +1328,7 @@ err:
     return (ret);
 }
 
-static int __fop_inmem_read_meta(dbp, txn, name, flags, chkflags)
-DB *dbp;
-DB_TXN *txn;
-const char *name;
-uint32_t flags;
-uint32_t chkflags;
+static int __fop_inmem_read_meta( DB *dbp, DB_TXN *txn, const char *name, uint32_t flags, uint32_t chkflags)
 {
     DBMETA *metap;
     DB_THREAD_INFO *ip;
@@ -1390,11 +1355,7 @@ uint32_t chkflags;
     return (ret);
 }
 
-static int __fop_ondisk_dummy(dbp, txn, name, mbuf)
-DB *dbp;
-DB_TXN *txn;
-const char *name;
-uint8_t *mbuf;
+static int __fop_ondisk_dummy( DB *dbp, DB_TXN *txn, const char *name, uint8_t *mbuf)
 {
     ENV *env;
     int ret;
@@ -1428,11 +1389,7 @@ err:
     return (ret);
 }
 
-static int __fop_inmem_dummy(dbp, txn, name, mbuf)
-DB *dbp;
-DB_TXN *txn;
-const char *name;
-uint8_t *mbuf;
+static int __fop_inmem_dummy( DB *dbp, DB_TXN *txn, const char *name, uint8_t *mbuf)
 {
     DBMETA *metap;
     DB_THREAD_INFO *ip;
@@ -1473,11 +1430,7 @@ err:
     return (ret);
 }
 
-static int __fop_ondisk_swap(dbp, tmpdbp, txn, old, new, back, locker)
-DB *dbp, *tmpdbp;
-DB_TXN *txn;
-const char *old, *new, *back;
-DB_LOCKER *locker;
+static int __fop_ondisk_swap( DB *dbp, DB *tmpdbp, DB_TXN *txn, const char *old, const char *new, const char *back, DB_LOCKER *locker)
 {
     DBT fiddbt, namedbt, tmpdbt;
     DB_FH *fhp;
@@ -1656,11 +1609,7 @@ err:
     return (ret);
 }
 
-static int __fop_inmem_swap(olddbp, backdbp, txn, old, new, back, locker)
-DB *olddbp, *backdbp;
-DB_TXN *txn;
-const char *old, *new, *back;
-DB_LOCKER *locker;
+static int __fop_inmem_swap( DB *olddbp, DB *backdbp, DB_TXN *txn, const char *old, const char *new, const char *back; DB_LOCKER *locker)
 {
     DB *tmpdbp;
     DBT fid_dbt, n1_dbt, n2_dbt;

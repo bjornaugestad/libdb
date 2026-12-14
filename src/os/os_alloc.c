@@ -407,7 +407,6 @@ void *ptr;
     if (size != 0)
         memset(ptr, CLEAR_BYTE, size);
 #else
-    COMPQUIET(env, NULL);
 #endif
 
     if (DB_GLOBAL(j_free) != NULL)

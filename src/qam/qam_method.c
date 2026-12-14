@@ -169,8 +169,6 @@ uint32_t flags;
     if (prpage)
         ret = __db_prpage(dbp, (PAGE *)meta, flags);
 #else
-    COMPQUIET(prpage, 0);
-    COMPQUIET(flags, 0);
 #endif
 
     if ((t_ret = __memp_fput(mpf, ip, meta, dbp->priority)) != 0 && ret == 0)
@@ -261,7 +259,6 @@ DB_TXN *txn;
 const char *name, *subdb;
 uint32_t flags;
 {
-    COMPQUIET(flags, 0);
     return (__qam_rr(dbp, ip, txn, name, subdb, NULL, QAM_NAME_REMOVE));
 }
 
@@ -355,7 +352,6 @@ err: /*
 void __qam_map_flags(dbp, inflagsp, outflagsp) DB *dbp;
 uint32_t *inflagsp, *outflagsp;
 {
-    COMPQUIET(dbp, NULL);
 
     if (FLD_ISSET(*inflagsp, DB_INORDER)) {
         FLD_SET(*outflagsp, DB_AM_INORDER);

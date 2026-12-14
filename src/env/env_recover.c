@@ -69,8 +69,6 @@ uint32_t flags;
     char *p, *pass;
     char t1[CTIME_BUFLEN], t2[CTIME_BUFLEN], time_buf[CTIME_BUFLEN];
 
-    COMPQUIET(nfiles, (double)0.001);
-
     dbenv = env->dbenv;
     logc = NULL;
     ckp_args = NULL;

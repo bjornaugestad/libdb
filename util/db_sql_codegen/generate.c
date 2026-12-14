@@ -327,8 +327,6 @@ static void generate_db_removal_functions()
  */
 static void array_dim_attrop(ENTITY *e, ATTRIBUTE *a, int first, int last)
 {
-    COMPQUIET(first, 0);
-    COMPQUIET(last, 0);
 
     if (is_array(a->type))
         pr_header("#define %s %d\n", array_dim_name(e, a), a->type->array_dim);
@@ -354,8 +352,6 @@ static void structs_exit_entop(ENTITY *e)
 
 static void structs_attrop(ENTITY *e, ATTRIBUTE *a, int first, int last)
 {
-    COMPQUIET(first, 0);
-    COMPQUIET(last, 0);
     pr_header("%s\t%s;\n", a->type->c_type, decl_name(e, a));
 }
 
@@ -371,7 +367,6 @@ static void serialized_length_enter_entop(ENTITY *e)
 
 static void serialized_length_exit_entop(ENTITY *e)
 {
-    COMPQUIET(e, NULL);
     pr_header(")\n\n");
 }
 
@@ -379,7 +374,6 @@ static void serialized_length_attrop(ENTITY *e, ATTRIBUTE *a, int first, int las
 {
     static char *sizeof_template = "%ssizeof(%s_data_specimen.%s)";
 
-    COMPQUIET(last, 0);
 
     if (strcmp(e->primary_key->name, a->name) == 0)
         pr_header("%s0", first ? "" : " + \\\n\t");
@@ -484,8 +478,6 @@ memcpy(p, %sp->%s, len);                                                    \n\
 p += len;                                                                   \n\
 ";
 
-    COMPQUIET(first, 0);
-    COMPQUIET(last, 0);
 
     /* Primary key is not stored in data. */
     if (strcmp(e->primary_key->name, a->name) != 0) {
@@ -540,8 +532,6 @@ memcpy(%sp->%s, buffer, len);                                               \n\
 buffer += len;                                                              \n\
 ";
 
-    COMPQUIET(first, 0);
-    COMPQUIET(last, 0);
 
     if ((e->attributes_head != e->attributes_tail) || (e->primary_key != e->attributes_head)) {
         if (strcmp(e->primary_key->name, a->name) != 0) {
@@ -621,8 +611,6 @@ static void insert_fields_list_args_attrop(ENTITY *e, ATTRIBUTE *a, int first, i
 	 * insert_fields_enter_entop to produce the arguments to the
 	 * function it defines.
 	 */
-    COMPQUIET(e, NULL);
-    COMPQUIET(first, 0);
 
     if (SEPARATE_HEADER) {
         pr_header("%s %s%s", a->type->c_type, is_array(a->type) ? "*" : "", a->name);
@@ -639,8 +627,6 @@ static void insert_fields_list_args_attrop(ENTITY *e, ATTRIBUTE *a, int first, i
 static void insert_fields_declare_args_attrop(ENTITY *e, ATTRIBUTE *a, int first, int last)
 {
 
-    COMPQUIET(e, NULL);
-    COMPQUIET(first, 0);
 
     pr_code("%s %s%s", a->type->c_type, is_array(a->type) ? "*" : "", a->name);
     if (!last)
@@ -678,8 +664,6 @@ static void insert_fields_function_exit_entop(ENTITY *e)
 
 static void insert_fields_function_attrop(ENTITY *e, ATTRIBUTE *a, int first, int last)
 {
-    COMPQUIET(first, 0);
-    COMPQUIET(last, 0);
 
     if (is_string(a->type)) {
         pr_code("assert(strlen(%s) < %s);\n", a->name, array_dim_name(e, a));

@@ -122,7 +122,6 @@ uint32_t flags;
     uint32_t orig_tally, priority, realpri, repflags, tiebreaker;
     db_timeout_t timeout;
 
-    COMPQUIET(flags, 0);
 
     db_rep = env->rep_handle;
     rep = db_rep->region;
@@ -652,7 +651,6 @@ int eid;
     uint8_t buf[__REP_MAXMSG_SIZE];
     size_t len;
 
-    COMPQUIET(egen, 0);
 
     elected = resend = ret = 0;
     db_rep = env->rep_handle;

@@ -31,13 +31,11 @@ ENV *env;
 int __lock_env_create(dbenv)
 DB_ENV *dbenv;
 {
-    COMPQUIET(dbenv, 0);
     return (0);
 }
 
 void __lock_env_destroy(dbenv) DB_ENV *dbenv;
 {
-    COMPQUIET(dbenv, 0);
 }
 
 int __lock_get_lk_conflicts(dbenv, lk_conflictsp, lk_modesp)
@@ -45,8 +43,6 @@ DB_ENV *dbenv;
 const uint8_t **lk_conflictsp;
 int *lk_modesp;
 {
-    COMPQUIET(lk_conflictsp, NULL);
-    COMPQUIET(lk_modesp, NULL);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -54,7 +50,6 @@ int __lock_get_lk_detect(dbenv, lk_detectp)
 DB_ENV *dbenv;
 uint32_t *lk_detectp;
 {
-    COMPQUIET(lk_detectp, NULL);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -62,7 +57,6 @@ int __lock_get_lk_init_lockers(dbenv, lk_initp)
 DB_ENV *dbenv;
 uint32_t *lk_initp;
 {
-    COMPQUIET(lk_initp, NULL);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -70,7 +64,6 @@ int __lock_get_lk_init_locks(dbenv, lk_initp)
 DB_ENV *dbenv;
 uint32_t *lk_initp;
 {
-    COMPQUIET(lk_initp, NULL);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -78,7 +71,6 @@ int __lock_get_lk_init_objects(dbenv, lk_initp)
 DB_ENV *dbenv;
 uint32_t *lk_initp;
 {
-    COMPQUIET(lk_initp, NULL);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -86,7 +78,6 @@ int __lock_get_lk_max_lockers(dbenv, lk_maxp)
 DB_ENV *dbenv;
 uint32_t *lk_maxp;
 {
-    COMPQUIET(lk_maxp, NULL);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -94,7 +85,6 @@ int __lock_get_lk_max_locks(dbenv, lk_maxp)
 DB_ENV *dbenv;
 uint32_t *lk_maxp;
 {
-    COMPQUIET(lk_maxp, NULL);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -102,7 +92,6 @@ int __lock_get_lk_max_objects(dbenv, lk_maxp)
 DB_ENV *dbenv;
 uint32_t *lk_maxp;
 {
-    COMPQUIET(lk_maxp, NULL);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -110,7 +99,6 @@ int __lock_get_lk_partitions(dbenv, lk_maxp)
 DB_ENV *dbenv;
 uint32_t *lk_maxp;
 {
-    COMPQUIET(lk_maxp, NULL);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -118,7 +106,6 @@ int __lock_get_lk_tablesize(dbenv, lk_tablesizep)
 DB_ENV *dbenv;
 uint32_t *lk_tablesizep;
 {
-    COMPQUIET(lk_tablesizep, NULL);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -126,7 +113,6 @@ int __lock_set_lk_tablesize(dbenv, lk_tablesize)
 DB_ENV *dbenv;
 uint32_t lk_tablesize;
 {
-    COMPQUIET(lk_tablesize, 0);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -134,8 +120,6 @@ int __lock_get_lk_priority(dbenv, lockid, priorityp)
 DB_ENV *dbenv;
 uint32_t lockid, *priorityp;
 {
-    COMPQUIET(lockid, 0);
-    COMPQUIET(priorityp, NULL);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -143,8 +127,6 @@ int __lock_set_lk_priority(dbenv, lockid, priority)
 DB_ENV *dbenv;
 uint32_t lockid, priority;
 {
-    COMPQUIET(lockid, 0);
-    COMPQUIET(priority, 0);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -153,8 +135,6 @@ DB_ENV *dbenv;
 db_timeout_t *timeoutp;
 uint32_t flag;
 {
-    COMPQUIET(timeoutp, NULL);
-    COMPQUIET(flag, 0);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -163,9 +143,6 @@ DB_ENV *dbenv;
 uint32_t flags, atype;
 int *abortp;
 {
-    COMPQUIET(flags, 0);
-    COMPQUIET(atype, 0);
-    COMPQUIET(abortp, NULL);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -176,11 +153,6 @@ DBT *obj;
 db_lockmode_t lock_mode;
 DB_LOCK *lock;
 {
-    COMPQUIET(locker, 0);
-    COMPQUIET(flags, 0);
-    COMPQUIET(obj, NULL);
-    COMPQUIET(lock_mode, 0);
-    COMPQUIET(lock, NULL);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -188,7 +160,6 @@ int __lock_id_pp(dbenv, idp)
 DB_ENV *dbenv;
 uint32_t *idp;
 {
-    COMPQUIET(idp, NULL);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -196,7 +167,6 @@ int __lock_id_free_pp(dbenv, id)
 DB_ENV *dbenv;
 uint32_t id;
 {
-    COMPQUIET(id, 0);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -204,7 +174,6 @@ int __lock_put_pp(dbenv, lock)
 DB_ENV *dbenv;
 DB_LOCK *lock;
 {
-    COMPQUIET(lock, NULL);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -213,8 +182,6 @@ DB_ENV *dbenv;
 DB_LOCK_STAT **statp;
 uint32_t flags;
 {
-    COMPQUIET(statp, NULL);
-    COMPQUIET(flags, 0);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -222,7 +189,6 @@ int __lock_stat_print_pp(dbenv, flags)
 DB_ENV *dbenv;
 uint32_t flags;
 {
-    COMPQUIET(flags, 0);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -232,11 +198,6 @@ uint32_t locker, flags;
 int nlist;
 DB_LOCKREQ *list, **elistp;
 {
-    COMPQUIET(locker, 0);
-    COMPQUIET(flags, 0);
-    COMPQUIET(list, NULL);
-    COMPQUIET(nlist, 0);
-    COMPQUIET(elistp, NULL);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -245,8 +206,6 @@ DB_ENV *dbenv;
 uint8_t *lk_conflicts;
 int lk_modes;
 {
-    COMPQUIET(lk_conflicts, NULL);
-    COMPQUIET(lk_modes, 0);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -254,7 +213,6 @@ int __lock_set_lk_detect(dbenv, lk_detect)
 DB_ENV *dbenv;
 uint32_t lk_detect;
 {
-    COMPQUIET(lk_detect, 0);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -262,7 +220,6 @@ int __lock_set_lk_max_locks(dbenv, lk_max)
 DB_ENV *dbenv;
 uint32_t lk_max;
 {
-    COMPQUIET(lk_max, 0);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -270,7 +227,6 @@ int __lock_set_lk_max_lockers(dbenv, lk_max)
 DB_ENV *dbenv;
 uint32_t lk_max;
 {
-    COMPQUIET(lk_max, 0);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -278,7 +234,6 @@ int __lock_set_lk_max_objects(dbenv, lk_max)
 DB_ENV *dbenv;
 uint32_t lk_max;
 {
-    COMPQUIET(lk_max, 0);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -286,7 +241,6 @@ int __lock_set_lk_partitions(dbenv, lk_max)
 DB_ENV *dbenv;
 uint32_t lk_max;
 {
-    COMPQUIET(lk_max, 0);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -295,8 +249,6 @@ DB_ENV *dbenv;
 db_timeout_t timeout;
 uint32_t flags;
 {
-    COMPQUIET(timeout, 0);
-    COMPQUIET(flags, 0);
     return (__db_nolocking(dbenv->env));
 }
 
@@ -328,7 +280,6 @@ size_t __lock_region_size(env, other_alloc)
 ENV *env;
 size_t other_alloc;
 {
-    COMPQUIET(other_alloc, 0);
     return (0);
 }
 
@@ -336,15 +287,12 @@ int __lock_id_free(env, sh_locker)
 ENV *env;
 DB_LOCKER *sh_locker;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(sh_locker, 0);
     return (0);
 }
 
 int __lock_env_refresh(env)
 ENV *env;
 {
-    COMPQUIET(env, NULL);
     return (0);
 }
 
@@ -352,8 +300,6 @@ int __lock_stat_print(env, flags)
 ENV *env;
 uint32_t flags;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(flags, 0);
     return (0);
 }
 
@@ -361,8 +307,6 @@ int __lock_put(env, lock)
 ENV *env;
 DB_LOCK *lock;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(lock, NULL);
     return (0);
 }
 
@@ -373,12 +317,6 @@ uint32_t flags;
 int nlist;
 DB_LOCKREQ *list, **elistp;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(sh_locker, 0);
-    COMPQUIET(flags, 0);
-    COMPQUIET(list, NULL);
-    COMPQUIET(nlist, 0);
-    COMPQUIET(elistp, NULL);
     return (0);
 }
 
@@ -390,12 +328,6 @@ const DBT *obj;
 db_lockmode_t lock_mode;
 DB_LOCK *lock;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(locker, NULL);
-    COMPQUIET(flags, 0);
-    COMPQUIET(obj, NULL);
-    COMPQUIET(lock_mode, 0);
-    COMPQUIET(lock, NULL);
     return (0);
 }
 
@@ -404,9 +336,6 @@ ENV *env;
 uint32_t *idp;
 DB_LOCKER **lkp;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(idp, NULL);
-    COMPQUIET(lkp, NULL);
     return (0);
 }
 
@@ -414,9 +343,6 @@ int __lock_inherit_timeout(env, parent, locker)
 ENV *env;
 DB_LOCKER *parent, *locker;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(parent, NULL);
-    COMPQUIET(locker, NULL);
     return (0);
 }
 
@@ -426,10 +352,6 @@ DB_LOCKER *locker;
 db_timeout_t timeout;
 uint32_t op;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(locker, NULL);
-    COMPQUIET(timeout, 0);
-    COMPQUIET(op, 0);
     return (0);
 }
 
@@ -437,24 +359,18 @@ int __lock_addfamilylocker(env, pid, id, is_family)
 ENV *env;
 uint32_t pid, id, is_family;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(pid, 0);
-    COMPQUIET(id, 0);
-    COMPQUIET(is_family, 0);
     return (0);
 }
 
 int __lock_sireap_lockers(env)
 ENV *env;
 {
-    COMPQUIET(env, NULL);
     return (0);
 }
 
 int __lock_sicleanup(env)
 ENV *env;
 {
-    COMPQUIET(env, NULL);
     return (0);
 }
 
@@ -463,9 +379,6 @@ ENV *env;
 DB_LOCKER *sh_locker;
 int is_commit;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(sh_locker, NULL);
-    COMPQUIET(is_commit, 0);
     return (0);
 }
 
@@ -473,8 +386,6 @@ int __lock_freelocker(lt, sh_locker)
 DB_LOCKTAB *lt;
 DB_LOCKER *sh_locker;
 {
-    COMPQUIET(lt, NULL);
-    COMPQUIET(sh_locker, NULL);
     return (0);
 }
 
@@ -482,8 +393,6 @@ int __lock_familyremove(lt, sh_locker)
 DB_LOCKTAB *lt;
 DB_LOCKER *sh_locker;
 {
-    COMPQUIET(lt, NULL);
-    COMPQUIET(sh_locker, NULL);
     return (0);
 }
 
@@ -493,10 +402,6 @@ DB_LOCK *lock;
 db_lockmode_t new_mode;
 uint32_t flags;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(lock, NULL);
-    COMPQUIET(new_mode, 0);
-    COMPQUIET(flags, 0);
     return (0);
 }
 
@@ -506,9 +411,6 @@ DB_LOCKER *locker1;
 DB_LOCKER *locker2;
 int *retp;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(locker1, NULL);
-    COMPQUIET(locker2, NULL);
 
     *retp = 1;
     return (0);
@@ -518,15 +420,11 @@ void __lock_set_thread_id(lref, pid, tid) void *lref;
 pid_t pid;
 db_threadid_t tid;
 {
-    COMPQUIET(lref, NULL);
-    COMPQUIET(pid, 0);
-    COMPQUIET(tid, 0);
 }
 
 int __lock_failchk(env)
 ENV *env;
 {
-    COMPQUIET(env, NULL);
     return (0);
 }
 
@@ -537,11 +435,6 @@ uint32_t flags;
 db_lockmode_t lock_mode;
 DBT *list;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(locker, NULL);
-    COMPQUIET(flags, 0);
-    COMPQUIET(lock_mode, 0);
-    COMPQUIET(list, NULL);
     return (0);
 }
 
@@ -549,8 +442,6 @@ void __lock_list_print(env, mbp, list) ENV *env;
 DB_MSGBUF *mbp;
 DBT *list;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(list, NULL);
 }
 
 int __lock_getlocker(lt, locker, create, retp)
@@ -559,9 +450,6 @@ uint32_t locker;
 int create;
 DB_LOCKER **retp;
 {
-    COMPQUIET(locker, 0);
-    COMPQUIET(create, 0);
-    COMPQUIET(retp, NULL);
     return (__db_nolocking(lt->env));
 }
 
@@ -569,9 +457,6 @@ int __lock_id_set(env, cur_id, max_id)
 ENV *env;
 uint32_t cur_id, max_id;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(cur_id, 0);
-    COMPQUIET(max_id, 0);
     return (0);
 }
 
@@ -579,7 +464,6 @@ int __lock_wakeup(env, obj)
 ENV *env;
 const DBT *obj;
 {
-    COMPQUIET(obj, NULL);
     return (__db_nolocking(env));
 }
 
@@ -587,7 +471,4 @@ int __lock_change(env, old_lock, new_lock)
 ENV *env;
 DB_LOCK *old_lock, *new_lock;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(old_lock, NULL);
-    COMPQUIET(new_lock, NULL);
 }

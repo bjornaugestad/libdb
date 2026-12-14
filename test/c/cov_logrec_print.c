@@ -84,7 +84,6 @@ static int checks = 0;
 
 static void on_alarm(sig) int sig;
 {
-    COMPQUIET(sig, 0);
     fprintf(stderr, "FAIL: cov_logrec_print timed out after %d s\n", ALARM_SECS);
     _exit(3);
 }
@@ -842,8 +841,6 @@ char *argv[];
     DB_ENV *dbenv;
     int ret;
 
-    COMPQUIET(argc, 0);
-    COMPQUIET(argv, NULL);
 
     (void)signal(SIGALRM, on_alarm);
     (void)alarm(ALARM_SECS);

@@ -481,8 +481,6 @@ format:
             goto format;
 #else
         /* If repmgr not built, __repmgr_site() returns DB_OPNOTSUP. */
-        COMPQUIET(i, 0);
-        COMPQUIET(t_ret, 0);
         DB_ASSERT(env, 0);
 #endif
         return (ret);

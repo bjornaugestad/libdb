@@ -538,7 +538,6 @@ int eid;
     db_rep = env->rep_handle;
     rep = db_rep->region;
 
-    /* COMPQUIET_LSN is what this is...  */
     ZERO_LSN(lr_args.endlsn);
 
     if (rec != NULL && rec->size != 0) {

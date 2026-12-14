@@ -523,7 +523,6 @@ int io_ret;
 {
     MEMP_AIO_W *w;
 
-    COMPQUIET(env, NULL);
     w = cookie;
     w->io_ret = io_ret;
     w->done = 1;

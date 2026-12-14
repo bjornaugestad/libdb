@@ -572,8 +572,6 @@ DB_ENV *dbenv;
 DB_MUTEX_STAT **statp;
 uint32_t flags;
 {
-    COMPQUIET(statp, NULL);
-    COMPQUIET(flags, 0);
 
     return (__db_stat_not_built(dbenv->env));
 }
@@ -582,7 +580,6 @@ int __mutex_stat_print_pp(dbenv, flags)
 DB_ENV *dbenv;
 uint32_t flags;
 {
-    COMPQUIET(flags, 0);
 
     return (__db_stat_not_built(dbenv->env));
 }

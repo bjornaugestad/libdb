@@ -187,8 +187,6 @@ static int __repmgr_print_all(env, flags)
 ENV *env;
 uint32_t flags;
 {
-    COMPQUIET(env, NULL);
-    COMPQUIET(flags, 0);
     return (0);
 }
 
@@ -199,8 +197,6 @@ DB_ENV *dbenv;
 DB_REPMGR_STAT **statp;
 uint32_t flags;
 {
-    COMPQUIET(statp, NULL);
-    COMPQUIET(flags, 0);
 
     return (__db_stat_not_built(dbenv->env));
 }
@@ -209,7 +205,6 @@ int __repmgr_stat_print_pp(dbenv, flags)
 DB_ENV *dbenv;
 uint32_t flags;
 {
-    COMPQUIET(flags, 0);
 
     return (__db_stat_not_built(dbenv->env));
 }

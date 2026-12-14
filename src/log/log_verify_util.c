@@ -82,7 +82,6 @@ static int __lv_unpack_filereg(const DBT *, VRFY_FILEREG_INFO **);
 static void __lv_on_bdbop_err(ret) int ret;
 {
     /* Pass lint checks. We need the ret and this function for debugging. */
-    COMPQUIET(ret, 0);
 }
 
 /*
@@ -242,7 +241,6 @@ DBT *result;
     size_t buflen, slen;
 
     ret = tret = 0;
-    COMPQUIET(key, NULL);
     if ((ret = __lv_unpack_filereg(data, &freg)) != 0)
         goto out;
     if (freg->fname == NULL || (slen = strlen(freg->fname)) == 0) {
@@ -270,8 +268,6 @@ const DBT *key;
 const DBT *data;
 DBT *result;
 {
-    COMPQUIET(key, NULL);
-    COMPQUIET(secdb, NULL);
     /* Txnid is the secondary key, and it's all the data dbt has. */
     result->data = data->data;
     result->size = data->size;
@@ -288,8 +284,6 @@ DBT *result;
 {
     VRFY_TIMESTAMP_INFO *lvti;
 
-    COMPQUIET(key, NULL);
-    COMPQUIET(secdb, NULL);
 
     lvti = (VRFY_TIMESTAMP_INFO *)data->data;
     result->data = &(lvti->timestamp);
@@ -361,7 +355,6 @@ const DBT *dbt2;
     int ret;
     size_t len;
 
-    COMPQUIET(db, NULL);
     len = DB_FILE_ID_LEN;
     ret = memcmp(dbt1->data, dbt2->data, len);
     if (ret == 0) {
@@ -381,7 +374,6 @@ const DBT *dbt2;
 {
     int32_t k1, k2;
 
-    COMPQUIET(db, NULL);
     memcpy(&k1, dbt1->data, sizeof(k1));
     memcpy(&k2, dbt2->data, sizeof(k2));
 
@@ -396,7 +388,6 @@ const DBT *dbt2;
 {
     uint32_t k1, k2;
 
-    COMPQUIET(db, NULL);
     memcpy(&k1, dbt1->data, sizeof(k1));
     memcpy(&k2, dbt2->data, sizeof(k2));
 

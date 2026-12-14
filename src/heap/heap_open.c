@@ -38,7 +38,6 @@ uint32_t flags;
     int ret;
 
     h = (HEAP *)dbp->heap_internal;
-    COMPQUIET(name, NULL);
 
     ret = __heap_read_meta(dbp, ip, txn, base_pgno, flags);
 
@@ -139,7 +138,6 @@ uint32_t flags;
     HEAP *h;
     int ret, t_ret;
 
-    COMPQUIET(flags, 0);
 
     meta = NULL;
     h = dbp->heap_internal;

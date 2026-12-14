@@ -20,7 +20,6 @@
  *		a->size < b->size  -> a->size + 1
  *		b->size < a->size  -> b->size + 1
  *		equal sizes        -> b->size          (== a->size)
- *	COMPQUIET(dbp) so NULL is safe.
  *
  * The value __bam_defpfx returns is the number of leading bytes of the
  * LARGER key that must be retained for it to still sort strictly after

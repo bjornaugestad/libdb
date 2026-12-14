@@ -941,7 +941,6 @@ ENV *env;
     rep = db_rep->region;
     infop = env->reginfo;
     ret = 0;
-    COMPQUIET(i, 0);
 
     if (F_ISSET(env, ENV_PRIVATE)) {
         ret = __mutex_free(env, &rep->mtx_repmgr);
@@ -1339,7 +1338,6 @@ size_t *lenp;
     dbp = NULL;
     dbc = NULL;
     buf = NULL;
-    COMPQUIET(len, 0);
 
     if ((ret = __rep_get_datagen(env, &gen)) != 0)
         return (ret);
@@ -1822,8 +1820,6 @@ uint32_t status;
     rep = db_rep->region;
     infop = env->reginfo;
 
-    COMPQUIET(orig, 0);
-    COMPQUIET(site, NULL);
     DB_ASSERT(env, REP_ON(env));
 
     MUTEX_LOCK(env, rep->mtx_repmgr);

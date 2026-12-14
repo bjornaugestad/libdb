@@ -81,7 +81,6 @@ uint32_t flags;
     int ret;
 
 #ifndef HAVE_MUTEX_HYBRID
-    COMPQUIET(flags, 0);
 #endif
 
     dbenv = env->dbenv;
@@ -632,6 +631,5 @@ db_mutex_t mutex;
         return (ret);
 #endif
 
-    COMPQUIET(mutexp, NULL); /* MUTEX_DESTROY may not be defined. */
     return (0);
 }

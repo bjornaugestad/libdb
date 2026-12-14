@@ -54,8 +54,6 @@ static uint32_t sum_put_counter(ENV *env)
 int main(int argc, char *argv[])
 {
 #ifndef HAVE_STATISTICS
-    COMPQUIET(argc, 0);
-    COMPQUIET(argv, NULL);
     printf("VERDICT s3_mpool_counters SKIP built without statistics\n");
     return (0);
 #else
@@ -68,8 +66,6 @@ int main(int argc, char *argv[])
     int bad, ret;
     char vbuf[256];
 
-    COMPQUIET(argc, 0);
-    COMPQUIET(argv, NULL);
     bad = 0;
 
     if ((ret = db_env_create(&dbenv, 0)) != 0 ||

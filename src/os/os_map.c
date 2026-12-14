@@ -237,8 +237,6 @@ REGION *rp;
         return (ret);
     }
 #else
-    COMPQUIET(infop, NULL);
-    COMPQUIET(rp, NULL);
     __db_errx(env, DB_STR("0120", "architecture lacks mmap(2), shared environments not possible"));
     return (DB_OPNOTSUP);
 #endif
@@ -328,8 +326,6 @@ int destroy;
 
     return (0);
 #else
-    COMPQUIET(destroy, 0);
-    COMPQUIET(ret, 0);
     return (EINVAL);
 #endif
 }
@@ -365,12 +361,6 @@ void **addrp;
 
     return (__os_map(env, path, fhp, len, 0, is_rdonly, addrp));
 #else
-    COMPQUIET(env, NULL);
-    COMPQUIET(path, NULL);
-    COMPQUIET(fhp, NULL);
-    COMPQUIET(is_rdonly, 0);
-    COMPQUIET(len, 0);
-    COMPQUIET(addrp, NULL);
     return (DB_OPNOTSUP);
 #endif
 }
@@ -412,12 +402,10 @@ size_t len;
 		 * The return value is ignored.
 		 */
 #else
-    COMPQUIET(env, NULL);
 #endif
     RETRY_CHK((munmap(addr, len)), ret);
     ret = __os_posix_err(ret);
 #else
-    COMPQUIET(env, NULL);
     ret = EINVAL;
 #endif
     return (ret);
@@ -478,7 +466,6 @@ void **addrp;
     if (is_region && !is_rdonly)
         flags |= MAP_HASSEMAPHORE;
 #else
-    COMPQUIET(is_region, 0);
 #endif
 
     /*

@@ -28,7 +28,6 @@ DB_FH **fhpp;
     DB_FH *fhp;
     int oflags, ret;
 
-    COMPQUIET(page_size, 0);
 
     dbenv = env == NULL ? NULL : env->dbenv;
     *fhpp = NULL;

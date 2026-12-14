@@ -1418,9 +1418,6 @@ void *vargs;
     __ham_chgpg_args *argp;
     struct __cq_part *cqp;
 
-    COMPQUIET(my_dbc, NULL);
-    COMPQUIET(countp, NULL);
-    COMPQUIET(pgno, 0);
     lcp = (HASH_CURSOR *)cp->internal;
     argp = vargs;
 

@@ -40,7 +40,6 @@ DB_ENV *dbenv;
  */
 void __log_env_destroy(dbenv) DB_ENV *dbenv;
 {
-    COMPQUIET(dbenv, NULL);
 }
 
 /*
