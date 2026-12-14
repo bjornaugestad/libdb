@@ -130,16 +130,8 @@ static int __bam_csearch(DBC *dbc, DBT * start, uint32_t sflag, int level)
  *	Called either with a cursor on the main database
  * or a cursor initialized to the root of an off page duplicate
  * tree.
- * PUBLIC: int __bam_compact_int __P((DBC *,
- * PUBLIC:      DBT *, DBT *, uint32_t, int *, DB_COMPACT *, int *));
  */
-int __bam_compact_int(dbc, start, stop, factor, spanp, c_data, isdonep)
-DBC *dbc;
-DBT *start, *stop;
-uint32_t factor;
-int *spanp;
-DB_COMPACT *c_data;
-int *isdonep;
+int __bam_compact_int( DBC *dbc, DBT *start, DBT *stop, uint32_t factor, int *spanp, DB_COMPACT *c_data, int *isdonep)
 {
     BTREE_CURSOR *cp, *ncp;
     DB *dbp;
@@ -1017,11 +1009,7 @@ free_page:
     return (ret);
 }
 
-static int __bam_merge_records(dbc, ndbc, factor, c_data, pgs_donep)
-DBC *dbc, *ndbc;
-uint32_t factor;
-DB_COMPACT *c_data;
-int *pgs_donep;
+static int __bam_merge_records( DBC *dbc,  DBC *ndbc, uint32_t factor, DB_COMPACT *c_data, int *pgs_donep)
 {
     BINTERNAL *bi;
     BKEYDATA *bk, *tmp_bk;
@@ -1312,9 +1300,7 @@ err:
     return (ret);
 }
 
-static int __bam_merge_pages(dbc, ndbc, c_data)
-DBC *dbc, *ndbc;
-DB_COMPACT *c_data;
+static int __bam_merge_pages( DBC *dbc, DBC *ndbc, DB_COMPACT *c_data)
 {
     BTREE_CURSOR *cp, *ncp;
     DB *dbp;
@@ -1449,18 +1435,12 @@ err:
 }
 
 /*
- * __bam_merge_internal --
  *	Merge internal nodes of the tree.
  *
  *	The first key of an internal page does not have a guaranteed-
  *	useful key.
  */
-static int __bam_merge_internal(dbc, ndbc, level, c_data, merged, pgs_donep)
-DBC *dbc, *ndbc;
-int level;
-DB_COMPACT *c_data;
-int *merged;
-int *pgs_donep;
+static int __bam_merge_internal( DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_data, int *merged, int *pgs_donep)
 {
     BINTERNAL bi, *bip, *fip;
     BOVERFLOW bo;
@@ -1802,13 +1782,7 @@ err:
  * __bam_compact_dups -- try to compress off page dup trees.
  * We may or may not have a write lock on this page.
  */
-static int __bam_compact_dups(dbc, ppg, factor, have_lock, c_data, pgs_donep)
-DBC *dbc;
-PAGE **ppg;
-uint32_t factor;
-int have_lock;
-DB_COMPACT *c_data;
-int *pgs_donep;
+static int __bam_compact_dups( DBC *dbc, PAGE **ppg, uint32_t factor, int have_lock, DB_COMPACT *c_data, int *pgs_donep)
 {
     BOVERFLOW *bo;
     BTREE_CURSOR *cp;
@@ -1880,13 +1854,7 @@ err:
  * PUBLIC: int __bam_compact_opd __P((DBC *,
  * PUBLIC:      db_pgno_t, PAGE **, uint32_t, DB_COMPACT *, int *));
  */
-int __bam_compact_opd(dbc, root_pgno, ppg, factor, c_data, pgs_donep)
-DBC *dbc;
-db_pgno_t root_pgno;
-PAGE **ppg;
-uint32_t factor;
-DB_COMPACT *c_data;
-int *pgs_donep;
+int __bam_compact_opd( DBC *dbc, db_pgno_t root_pgno, PAGE **ppg, uint32_t factor, DB_COMPACT *c_data, int *pgs_donep)
 {
     BTREE_CURSOR *cp;
     DBC *opd;
@@ -1959,12 +1927,7 @@ done:
  *    the root of an off page dup tree or the head of an overflow.
  * The page is reference by the pg/indx passed in.
  */
-static int __bam_truncate_root_page(dbc, pg, indx, c_data, pgs_donep)
-DBC *dbc;
-PAGE *pg;
-uint32_t indx;
-DB_COMPACT *c_data;
-int *pgs_donep;
+static int __bam_truncate_root_page( DBC *dbc, PAGE *pg, uint32_t indx, DB_COMPACT *c_data, int *pgs_donep)
 {
     BINTERNAL *bi;
     BOVERFLOW *bo;
@@ -2002,11 +1965,7 @@ int *pgs_donep;
  * Note that if there are overflow keys in the internal
  * nodes they will get copied adding pages to the database.
  */
-static int __bam_truncate_internal_overflow(dbc, page, c_data, pgs_donep)
-DBC *dbc;
-PAGE *page;
-DB_COMPACT *c_data;
-int *pgs_donep;
+static int __bam_truncate_internal_overflow( DBC *dbc, PAGE *page, DB_COMPACT *c_data, int *pgs_donep)
 {
     BINTERNAL *bi;
     BOVERFLOW *bo;
@@ -2034,11 +1993,7 @@ int *pgs_donep;
  * Check to see if the stop key specified by the caller is on the
  * current page, in which case we are done compacting.
  */
-static int __bam_compact_isdone(dbc, stop, pg, isdone)
-DBC *dbc;
-DBT *stop;
-PAGE *pg;
-int *isdone;
+static int __bam_compact_isdone( DBC *dbc, DBT *stop, PAGE *pg, int *isdone)
 {
     db_recno_t recno;
     BTREE *t;
@@ -2068,10 +2023,7 @@ int *isdone;
  *	The 0'th child may be in the stack and locked otherwise iterate
  * through the records by calling __bam_lock_subtree.
  */
-static int __bam_lock_tree(dbc, sp, csp, start, stop)
-DBC *dbc;
-EPG *sp, *csp;
-uint32_t start, stop;
+static int __bam_lock_tree( DBC *dbc, EPG *sp, EPG *csp, uint32_t start, uint32_t stop)
 {
     PAGE *cpage;
     db_pgno_t pgno;
@@ -2107,10 +2059,7 @@ uint32_t start, stop;
 /*
  * Lock the subtree from the current node.
  */
-static int __bam_lock_subtree(dbc, page, indx, stop)
-DBC *dbc;
-PAGE *page;
-uint32_t indx, stop;
+static int __bam_lock_subtree( DBC *dbc, PAGE *page, uint32_t indx, uint32_t stop)
 {
     DB *dbp;
     DB_LOCK lock;
