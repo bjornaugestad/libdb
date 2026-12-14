@@ -7,14 +7,19 @@ CLANG ?= clang
 MODES := debug release asan ubsan lsan tsan san
 COMPILERS := gcc clang
 CONFIGS := $(foreach c,$(COMPILERS),$(addprefix $(c)_,$(MODES)))
-PROFILE ?= mk/linux-x86_64-glibc.h
-PROFILE_FROM ?= .build/gcc/debug/db_config.h
 PYTHON ?= python3
+CONFIG_HEADER := src/db_config.h
+GENERATED_HEADERS := db.h db_int.h db_int_def.h clib_port.h
+HEADERS := $(CONFIG_HEADER) $(addprefix src/,$(GENERATED_HEADERS))
+GEN := dist/meson/gen_header.py
+SUBS := dist/meson/db_subs.json
+PUBLIC_INPUTS := src/dbinc/db.in src/dbinc_auto/api_flags.in \
+	src/dbinc_auto/ext_def.in src/dbinc_auto/ext_prot.in
 
 # Keep clean separate from builds and installation.
-ifneq ($(filter clean profile,$(MAKECMDGOALS)),)
+ifneq ($(filter clean headers,$(MAKECMDGOALS)),)
 ifneq ($(words $(MAKECMDGOALS)),1)
-$(error Run clean/profile separately from other goals)
+$(error Run clean/headers separately from other goals)
 endif
 endif
 
@@ -24,7 +29,7 @@ ifeq ($(BUILD),)
 .NOTPARALLEL:
 GOALS := $(or $(MAKECMDGOALS),all)
 RUNS := $(addprefix run-,$(CONFIGS))
-.PHONY: all check check-all install clean list profile $(RUNS) \
+.PHONY: all check check-all install clean list headers $(RUNS) \
 	$(COMPILERS) $(MODES) $(CONFIGS) \
 	$(addprefix check-,$(COMPILERS) $(MODES) $(CONFIGS)) \
 	$(addprefix install-,$(COMPILERS) $(MODES) $(CONFIGS))
@@ -53,19 +58,21 @@ $(RUNS): run-%:
 
 list:
 	@printf '%s\n' $(CONFIGS)
-# Capture the platform facts once from a completed reference configure.
-# No probe or external build system runs during normal builds.
-profile:
-	@test -s "$(PROFILE_FROM)" || { \
-		echo "Missing $(PROFILE_FROM); set PROFILE_FROM to an existing db_config.h" >&2; exit 1; }
-	@test ! -e "$(PROFILE)" || { \
-		echo "Profile already exists: $(PROFILE)" >&2; exit 1; }
-	@mkdir -p "$(dir $(PROFILE))"
-	@sed -E '/^#define[[:space:]]+(DEBUG|DIAGNOSTIC)([[:space:]]|$$)/d' \
-		"$(PROFILE_FROM)" > "$(PROFILE).tmp"
-	@grep -Eq '^#define[[:space:]]+SIZEOF_LONG[[:space:]]+8$$' "$(PROFILE).tmp"
-	@grep -Eq '^#define[[:space:]]+HAVE_MUTEX_PTHREADS[[:space:]]+1$$' "$(PROFILE).tmp"
-	@mv "$(PROFILE).tmp" "$(PROFILE)"
+# Explicit maintenance target. Commit the generated headers alongside
+# changes to their templates. Ordinary builds never regenerate headers.
+headers:
+	@set -e; dir=$$(mktemp -d src/.headers.XXXXXXXX); \
+		trap 'rm -rf -- "$$dir"' EXIT; \
+		$(PYTHON) $(GEN) "$$dir/db.h" $(SUBS) $(PUBLIC_INPUTS); \
+		$(PYTHON) $(GEN) "$$dir/db_int.h" $(SUBS) src/dbinc/db_int.in; \
+		$(PYTHON) $(GEN) "$$dir/db_int_def.h" $(SUBS) src/dbinc_auto/int_def.in; \
+		$(PYTHON) $(GEN) "$$dir/clib_port.h" $(SUBS) dist/clib_port.in; \
+		for h in $(GENERATED_HEADERS); do \
+			if ! cmp -s "$$dir/$$h" "src/$$h"; then \
+				mv "$$dir/$$h" "src/$$h"; \
+			fi; \
+		done
+
 clean:
 	rm -rf -- .build/gcc .build/clang
 
@@ -77,8 +84,9 @@ endif
 ifeq ($(filter $(BUILD),$(MODES)),)
 $(error Unknown BUILD=$(BUILD))
 endif
-ifeq ($(wildcard $(PROFILE)),)
-$(error Missing $(PROFILE); run make profile first)
+MISSING_HEADERS := $(filter-out $(wildcard $(HEADERS)),$(HEADERS))
+ifneq ($(MISSING_HEADERS),)
+$(error Missing $(MISSING_HEADERS); install src/db_config.h and run make headers)
 endif
 
 OUTDIR := .build/$(TOOLCHAIN)/$(BUILD)
@@ -86,7 +94,7 @@ VERSION := $(shell sed -n 's/^DB_CALVER="\([^"]*\)"$$/\1/p' dist/RELEASE)
 BDB_ROOT ?= $(HOME)/opt/bdb/$(VERSION)
 PREFIX := $(abspath $(BDB_ROOT)/$(TOOLCHAIN)/$(BUILD))
 COMPILER := $(if $(filter gcc,$(TOOLCHAIN)),$(GCC),$(CLANG))
-COMMON_CPPFLAGS := -I$(OUTDIR) -Isrc -Isrc/dbinc \
+COMMON_CPPFLAGS := -Isrc -Isrc/dbinc \
 	-D_DEFAULT_SOURCE -D_GNU_SOURCE -D_REENTRANT
 COMMON_CFLAGS := -std=gnu17 -pthread -Wall -Wextra
 ifeq ($(BUILD),release)
@@ -112,7 +120,7 @@ LINK.c = $(COMPILER) $(COMMON_CFLAGS) $(MODE_CFLAGS) $(CFLAGS) \
 	$(EXTRA_CFLAGS) $(MODE_LDFLAGS) $(LDFLAGS) $(EXTRA_LDFLAGS)
 # Linux/glibc: preserve the optional io_uring choice in the profile.
 SYSLIBS := -pthread -lm -ldl -lrt
-ifneq ($(shell grep -E '^#define[[:space:]]+HAVE_IO_URING[[:space:]]+1' $(PROFILE)),)
+ifneq ($(shell grep -E '^#define[[:space:]]+HAVE_IO_URING[[:space:]]+1' $(CONFIG_HEADER)),)
 SYSLIBS += -luring
 endif
 
@@ -125,7 +133,7 @@ CHECK_TIMEOUT ?= 1800s
 
 # Explicit C source list, taken from the LTS core-library build.
 include mk/sources.mk
-ifneq ($(shell grep -E '^#define[[:space:]]+HAVE_MUTEX_X86_64_GCC_ASSEMBLY[[:space:]]+1' $(PROFILE)),)
+ifneq ($(shell grep -E '^#define[[:space:]]+HAVE_MUTEX_X86_64_GCC_ASSEMBLY[[:space:]]+1' $(CONFIG_HEADER)),)
 LIB_SRC += src/mutex/mut_tas.c
 endif
 TEST_SRC := $(addprefix test/c/cutest/,CuTest.c CuTests.c Runner.c) \
@@ -150,38 +158,8 @@ $(FLAGS): FORCE
 	@printf '%s\n' $(call quote,COMPILE=$(COMPILE.c)) \
 		$(call quote,LINK=$(LINK.c)) $(call quote,AR=$(AR)) \
 		$(call quote,SYSLIBS=$(SYSLIBS)) \
-		$(call quote,PROFILE=$(PROFILE)) > "$@.tmp"
+		$(call quote,CONFIG_HEADER=$(CONFIG_HEADER)) > "$@.tmp"
 	@cmp -s "$@.tmp" "$@" && rm -f "$@.tmp" || mv -f "$@.tmp" "$@"
-
-# Platform facts are explicit. Mode-specific DEBUG/DIAGNOSTIC are -D flags.
-# Do not run configure, config.status, meson, ninja or libtool.
-$(OUTDIR)/db_config.h: $(PROFILE) Makefile
-	@mkdir -p "$(@D)"
-	@{ printf '%s\n' '#if !defined(__linux__) || !defined(__x86_64__)' \
-		'#error This profile requires Linux x86-64' '#endif'; \
-		cat "$<"; } > "$@.tmp"
-	@mv "$@.tmp" "$@"
-
-# These are upstream's existing template substitutions, not probes.
-GEN := dist/meson/gen_header.py
-SUBS := dist/meson/db_subs.json
-GEN_DEPS := $(GEN) $(SUBS) dist/RELEASE
-PUBLIC_INPUTS := src/dbinc/db.in src/dbinc_auto/api_flags.in \
-	src/dbinc_auto/ext_def.in src/dbinc_auto/ext_prot.in
-$(OUTDIR)/db.h: $(PUBLIC_INPUTS) $(GEN_DEPS)
-	@mkdir -p "$(@D)"
-	$(PYTHON) $(GEN) "$@" $(SUBS) $(PUBLIC_INPUTS)
-$(OUTDIR)/db_int.h: src/dbinc/db_int.in $(GEN_DEPS)
-	@mkdir -p "$(@D)"
-	$(PYTHON) $(GEN) "$@" $(SUBS) "$<"
-$(OUTDIR)/db_int_def.h: src/dbinc_auto/int_def.in $(GEN_DEPS)
-	@mkdir -p "$(@D)"
-	$(PYTHON) $(GEN) "$@" $(SUBS) "$<"
-$(OUTDIR)/clib_port.h: dist/clib_port.in $(GEN_DEPS)
-	@mkdir -p "$(@D)"
-	$(PYTHON) $(GEN) "$@" $(SUBS) "$<"
-HEADERS := $(addprefix $(OUTDIR)/,db_config.h db.h db_int.h \
-	db_int_def.h clib_port.h)
 
 $(TEST_O): private TEST_CPPFLAGS = -Itest/c/cutest -Itest/c/suites -Itest/c/common
 $(OUTDIR)/%.o: %.c Makefile mk/sources.mk $(FLAGS) | $(HEADERS)
@@ -207,7 +185,7 @@ check check-all: all
 
 install: $(LIB)
 	install -d "$(DESTDIR)$(PREFIX)/include" "$(DESTDIR)$(PREFIX)/lib"
-	install -C -m 644 "$(OUTDIR)/db.h" "$(DESTDIR)$(PREFIX)/include/db.h"
+	install -C -m 644 "src/db.h" "$(DESTDIR)$(PREFIX)/include/db.h"
 	install -C -m 644 "$(LIB)" "$(DESTDIR)$(PREFIX)/lib/libdb.a"
 	install -C -m 644 "$(FLAGS)" "$(DESTDIR)$(PREFIX)/build-flags.txt"
 
