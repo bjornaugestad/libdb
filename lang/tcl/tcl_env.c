@@ -1980,7 +1980,7 @@ env_EventInfo(interp, objc, objv, dbenv, ip)
         }
     }
 
-    if(ip->i_event_info == NULL) {
+    if (ip->i_event_info == NULL) {
         /* Script needs "-event" in "berkdb env" cmd. */
         Tcl_SetResult(interp,
             "event collection not enabled on this env", TCL_STATIC);

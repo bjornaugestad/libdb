@@ -683,7 +683,7 @@ txn_Cmd(clientData, interp, objc, objv)
         ret = txnp->get_name(txnp, &name);
         if ((result = _ReturnSetup(
             interp, ret, DB_RETOK_STD(ret), "txn getname")) == TCL_OK) {
-            if(name != NULL) {
+            if (name != NULL) {
                 res = NewStringObj(name, strlen(name));
             } else {
                 res = NewStringObj("", 0);

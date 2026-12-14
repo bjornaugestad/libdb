@@ -3370,16 +3370,16 @@ static int tcl_foreign_call(sdbp, pkey, data, fkey, changed)
     retbuf = Tcl_GetByteArrayFromObj(robj, &ilen);
     len = (size_t)ilen;
     orig_len = (size_t)data->size;
-    if((len == orig_len) && (memcmp(retbuf, data->data, len) == 0)) {
+    if ((len == orig_len) && (memcmp(retbuf, data->data, len) == 0)) {
         *changed = 0;
         return 0;
     } else {
         *changed = 1;
-        if(orig_len >= len) {
+        if (orig_len >= len) {
             memcpy(data->data, retbuf, len);
             data->size = (uint32_t)len;
         } else {
-            if((ret = __os_malloc(
+            if ((ret = __os_malloc(
                 sdbp->env, len, &data->data)) != 0)
                 return ret;
             memcpy(data->data, retbuf, len);
