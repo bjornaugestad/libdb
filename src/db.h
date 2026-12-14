@@ -36,9 +36,6 @@ extern "C" {
 #endif
 
 
-
-
-
 /*
  * Berkeley DB version information.
  */
@@ -74,16 +71,7 @@ extern "C" {
 #define	__BIT_TYPES_DEFINED__
 
 
-
-
-
-
-
 #endif
-
-
-
-
 
 
 /*
@@ -104,11 +92,6 @@ extern "C" {
  * get upset about that.  So far we haven't run on any machine where there's
  * no unsigned type the same size as a pointer -- here's hoping.
  */
-
-
-
-
-
 
 
 #ifdef HAVE_MIXED_SIZE_ADDRESSING

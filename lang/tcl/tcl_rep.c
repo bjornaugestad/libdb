@@ -291,8 +291,6 @@ tcl_RepGetLocalSite(interp, objc, objv, dbenv)
 }
 
 
-
-
 /*
  * tcl_RepNumberToName
  *	Map a #define'd int value to the corresponding name.
