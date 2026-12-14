@@ -35,7 +35,7 @@ int __repmgr_queue_destroy(ENV *env)
                 (t_ret = __repmgr_decr_conn_ref(env, conn)) != 0 && ret == 0)
                 ret = t_ret;
         }
-        __os_free(env, m);
+        free(m);
     }
     return (ret);
 }

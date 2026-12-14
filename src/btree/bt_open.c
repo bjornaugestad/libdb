@@ -536,7 +536,7 @@ int __bam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
 
 err:
     if (buf != NULL)
-        __os_free(env, buf);
+        free(buf);
     else {
         if (meta != NULL && (t_ret = __memp_fput(mpf, ip, meta, dbp->priority)) != 0 && ret == 0)
             ret = t_ret;

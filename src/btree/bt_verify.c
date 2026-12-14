@@ -417,7 +417,9 @@ static int __ram_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
     }
 
     himark = dbp->pgsize;
-    if ((ret = __os_malloc(env, dbp->pgsize, &pagelayout)) != 0)
+    pagelayout = malloc(dbp->pgsize);
+    ret = pagelayout == NULL ? ENOMEM : 0;
+    if (ret != 0)
         goto err;
     memset(pagelayout, 0, dbp->pgsize);
     inp = P_INP(dbp, h);
@@ -486,7 +488,7 @@ err:
     if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
         ret = t_ret;
     if (pagelayout != NULL)
-        __os_free(env, pagelayout);
+        free(pagelayout);
     return ((ret == 0 && isbad == 1) ? DB_VERIFY_BAD : ret);
 }
 
@@ -809,7 +811,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
                 break;
             }
 
-    __os_free(env, pagelayout);
+    free(pagelayout);
 
     /* Verify HOFFSET. */
     if ((db_indx_t)himark != HOFFSET(h)) {
@@ -1171,9 +1173,9 @@ overflow:
                         F_SET(pip, VRFY_DUPS_UNSORTED);
 
                     if (freedup_1)
-                        __os_ufree(env, dup_1.data);
+                        free(dup_1.data);
                     if (freedup_2)
-                        __os_ufree(env, dup_2.data);
+                        free(dup_2.data);
                 }
             }
         }
@@ -1184,9 +1186,9 @@ err:
         ret = t_ret;
 
     if (buf1 != NULL)
-        __os_ufree(env, buf1);
+        free(buf1);
     if (buf2 != NULL)
-        __os_ufree(env, buf2);
+        free(buf2);
 
     return ((ret == 0 && isbad == 1) ? DB_VERIFY_BAD : ret);
 }
@@ -2005,7 +2007,7 @@ static int __bam_vrfy_treeorder(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, BINTERNAL 
                     (u_long)PGNO(h)));
 
         if (dbt.data != lp->data)
-            __os_ufree(env, dbt.data);
+            free(dbt.data);
         if (ret != 0)
             goto err;
     }
@@ -2038,7 +2040,7 @@ static int __bam_vrfy_treeorder(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, BINTERNAL 
                     (u_long)PGNO(h)));
 
         if (dbt.data != rp->data)
-            __os_ufree(env, dbt.data);
+            free(dbt.data);
     }
 err:
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
@@ -2097,7 +2099,9 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
 	 * Allocate a buffer for overflow items.  Start at one page;
 	 * __db_safe_goff will realloc as needed.
 	 */
-    if ((ret = __os_malloc(env, dbp->pgsize, &ovflbuf)) != 0)
+    ovflbuf = malloc(dbp->pgsize);
+    ret = ovflbuf == NULL ? ENOMEM : 0;
+    if (ret != 0)
         goto err;
     ovfl_bufsz = dbp->pgsize;
 
@@ -2421,14 +2425,14 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
 
 err:
     if (pgmap != NULL)
-        __os_free(env, pgmap);
+        free(pgmap);
     if (ovflbuf != NULL)
-        __os_free(env, ovflbuf);
+        free(ovflbuf);
     if (repldbt.data != NULL)
-        __os_free(env, repldbt.data);
+        free(repldbt.data);
 #ifdef HAVE_COMPRESSION
     if (kcpy.data != NULL)
-        __os_free(env, kcpy.data);
+        free(kcpy.data);
 #endif
 
     /* Mark this page as done. */

@@ -71,7 +71,7 @@ static int __bamc_start_decompress(DBC *);
 #define CMP_FREE_DBT(env, dbt)                                                                     \
     do {                                                                                           \
         DB_ASSERT((env), F_ISSET((dbt), DB_DBT_USERMEM));                                          \
-        __os_free((env), (dbt)->data);                                                             \
+        free((dbt)->data);                                                                       \
     } while (0)
 
 #define CMP_RESIZE_DBT(ret, env, dbt)                                                              \
@@ -866,7 +866,9 @@ static int __bamc_compress_merge_insert(DBC *dbc, BTREE_COMPRESS_STREAM *stream,
 
     CMP_INIT_DBT(&destkey);
     CMP_INIT_DBT(&destbuf);
-    if ((ret = __os_malloc(env, cp->ovflsize, &destbuf.data)) != 0)
+    destbuf.data = malloc(cp->ovflsize);
+    ret = destbuf.data == NULL ? ENOMEM : 0;
+    if (ret != 0)
         goto end;
     destbuf.ulen = cp->ovflsize;
 
@@ -1080,7 +1082,9 @@ static int __bamc_compress_merge_delete(DBC *dbc, BTREE_COMPRESS_STREAM *stream,
 
     CMP_INIT_DBT(&destkey);
     CMP_INIT_DBT(&destbuf);
-    if ((ret = __os_malloc(env, cp->ovflsize, &destbuf.data)) != 0)
+    destbuf.data = malloc(cp->ovflsize);
+    ret = destbuf.data == NULL ? ENOMEM : 0;
+    if (ret != 0)
         goto end;
     destbuf.ulen = cp->ovflsize;
 
@@ -1257,7 +1261,9 @@ static int __bamc_compress_merge_delete_dups(DBC *dbc, BTREE_COMPRESS_STREAM *st
 
     CMP_INIT_DBT(&destkey);
     CMP_INIT_DBT(&destbuf);
-    if ((ret = __os_malloc(env, cp->ovflsize, &destbuf.data)) != 0)
+    destbuf.data = malloc(cp->ovflsize);
+    ret = destbuf.data == NULL ? ENOMEM : 0;
+    if (ret != 0)
         goto end;
     destbuf.ulen = cp->ovflsize;
 
@@ -2191,7 +2197,7 @@ static int __bamc_compress_iput(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 
 end:
     if (pdata.data != NULL)
-        __os_free(env, pdata.data);
+        free(pdata.data);
     return (ret);
 }
 
@@ -2695,10 +2701,10 @@ unknown_data:
     }
 
 err:
-    __os_free(env, key1.data);
-    __os_free(env, key2.data);
-    __os_free(env, data1.data);
-    __os_free(env, data2.data);
+    free(key1.data);
+    free(key2.data);
+    free(data1.data);
+    free(data2.data);
     return (ret);
 }
 

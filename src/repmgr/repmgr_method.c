@@ -116,7 +116,7 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
 
     if (db_rep->restored_list != NULL) {
         ret = __repmgr_refresh_membership(env, db_rep->restored_list, db_rep->restored_list_length);
-        __os_free(env, db_rep->restored_list);
+        free(db_rep->restored_list);
         db_rep->restored_list = NULL;
     } else {
         ret = __repmgr_reload_gmdb(env);
@@ -419,7 +419,7 @@ static int __repmgr_start_msg_threads(ENV *env, u_int n)
 
         messenger->run = __repmgr_msg_thread;
         if ((ret = __repmgr_thread_start(env, messenger)) != 0) {
-            __os_free(env, messenger);
+            free(messenger);
             return (ret);
         }
         db_rep->messengers[db_rep->nthreads++] = messenger;
@@ -530,9 +530,9 @@ static int __repmgr_restart(ENV *env, int nthreads, uint32_t flags)
         for (i = 0; i < delta; i++) {
             if ((t_ret = __repmgr_thread_join(th[i])) != 0 && ret == 0)
                 ret = t_ret;
-            __os_free(env, th[i]);
+            free(th[i]);
         }
-        __os_free(env, th);
+        free(th);
     }
 
 out:
@@ -609,7 +609,7 @@ int __repmgr_start_selector(ENV *env)
     db_rep->selector = selector;
     if ((ret = __repmgr_thread_start(env, selector)) != 0) {
         __db_err(env, ret, DB_STR("3645", "can't start selector thread"));
-        __os_free(env, selector);
+        free(selector);
         db_rep->selector = NULL;
         return (ret);
     }
@@ -640,7 +640,7 @@ int __repmgr_close(ENV *env)
             DB_ASSERT(env, TAILQ_EMPTY(&site->sub_conns));
             __repmgr_cleanup_netaddr(env, &site->net_addr);
         }
-        __os_free(env, db_rep->sites);
+        free(db_rep->sites);
         db_rep->sites = NULL;
     }
 
@@ -680,7 +680,7 @@ int __repmgr_stop(ENV *env)
     if ((t_ret = __repmgr_queue_destroy(env)) != 0 && ret == 0)
         ret = t_ret;
     if (db_rep->restored_list != NULL) {
-        __os_free(env, db_rep->restored_list);
+        free(db_rep->restored_list);
         db_rep->restored_list = NULL;
     }
     /*
@@ -871,16 +871,16 @@ static int __repmgr_await_threads(ENV *env)
         th = db_rep->messengers[i];
         if ((t_ret = __repmgr_thread_join(th)) != 0 && ret == 0)
             ret = t_ret;
-        __os_free(env, th);
+        free(th);
     }
-    __os_free(env, db_rep->messengers);
+    free(db_rep->messengers);
     db_rep->messengers = NULL;
 
     /* The select() loop thread. */
     if (db_rep->selector != NULL) {
         if ((t_ret = __repmgr_thread_join(db_rep->selector)) != 0 && ret == 0)
             ret = t_ret;
-        __os_free(env, db_rep->selector);
+        free(db_rep->selector);
         db_rep->selector = NULL;
     }
 
@@ -890,10 +890,10 @@ static int __repmgr_await_threads(ENV *env)
         if (th != NULL) {
             if ((t_ret = __repmgr_thread_join(th)) != 0 && ret == 0)
                 ret = t_ret;
-            __os_free(env, th);
+            free(th);
         }
     }
-    __os_free(env, db_rep->elect_threads);
+    free(db_rep->elect_threads);
     db_rep->aelect_threads = 0;
 
     /* Threads opening outgoing socket connections. */
@@ -907,7 +907,7 @@ static int __repmgr_await_threads(ENV *env)
         if (th != NULL) {
             if ((t_ret = __repmgr_thread_join(th)) != 0 && ret == 0)
                 ret = t_ret;
-            __os_free(env, th);
+            free(th);
         }
     }
 
@@ -1052,10 +1052,10 @@ err:
         if (channel != NULL) {
             if (!IS_VALID_EID(eid) && channel->c.conns.mutex != NULL)
                 (void)__repmgr_destroy_mutex(env, channel->c.conns.mutex);
-            __os_free(env, channel);
+            free(channel);
         }
         if (dbchannel != NULL)
-            __os_free(env, dbchannel);
+            free(dbchannel);
     }
     ENV_LEAVE(env, ip);
     return (ret);
@@ -1193,9 +1193,9 @@ out:
 
     if (alloc) {
         DB_ASSERT(env, conn->input.repmgr_msg.cntrl.size > 0);
-        __os_free(env, conn->input.repmgr_msg.cntrl.data);
+        free(conn->input.repmgr_msg.cntrl.data);
         DB_ASSERT(env, conn->input.repmgr_msg.rec.size > 0);
-        __os_free(env, conn->input.repmgr_msg.rec.data);
+        free(conn->input.repmgr_msg.rec.data);
     }
     return (ret);
 }
@@ -1279,7 +1279,7 @@ static int send_msg_conn(ENV *env, REPMGR_CONNECTION *conn, DBT *msg, uint32_t n
         UNLOCK_MUTEX(db_rep->mutex);
     }
 
-    __os_free(env, iovecs);
+    free(iovecs);
     return (ret);
 }
 
@@ -1298,7 +1298,9 @@ static int send_msg_self(ENV *env, REPMGR_IOVECS *iovecs, uint32_t nmsg)
     align = sizeof(double);
     bodysize = iovecs->total_bytes - __REPMGR_MSG_HDR_SIZE;
     structsize = (size_t)DB_ALIGN((size_t)(sizeof(REPMGR_MESSAGE) + nmsg * sizeof(DBT)), align);
-    if ((ret = __os_malloc(env, structsize + bodysize, &membase)) != 0)
+    membase = malloc(structsize + bodysize);
+    ret = membase == NULL ? ENOMEM : 0;
+    if (ret != 0)
         return (ret);
 
     msg = (void *)membase;
@@ -1527,7 +1529,7 @@ int __repmgr_send_request(DB_CHANNEL *db_channel, DBT *request, uint32_t nreques
     if (ret == DB_TIMEOUT)
         F_CLR(&conn->responses[i], RESP_IN_USE | RESP_THREAD_WAITING);
     UNLOCK_MUTEX(db_rep->mutex);
-    __os_free(env, iovecs);
+    free(iovecs);
     if (ret != 0) {
         /*
 		 * An error while writing will force the connection to be
@@ -1577,7 +1579,9 @@ int __repmgr_send_request(DB_CHANNEL *db_channel, DBT *request, uint32_t nreques
             DB_ASSERT(env, conn->iovecs.offset == 0 && conn->iovecs.count == 1);
             sz = conn->iovecs.vectors[0].iov_len;
 
-            if ((ret = __os_malloc(env, sz, &dummy)) != 0)
+            dummy = malloc(sz);
+            ret = dummy == NULL ? ENOMEM : 0;
+            if (ret != 0)
                 goto out;
             __repmgr_iovec_init(&conn->iovecs);
             DB_INIT_DBT(resp->dbt, dummy, sz);
@@ -1792,7 +1796,7 @@ small:
 
 out:
     if (alloc)
-        __os_free(env, iovecsp);
+        free(iovecsp);
 
     /*
 	 * Once we've handed the tag back to the originator it becomes
@@ -1890,7 +1894,9 @@ static int __repmgr_build_data_out(ENV *env, DBT *msg, uint32_t nmsg,
     memsize = sz + __REPMGR_MSG_HDR_SIZE + bulk_area_sz + (n > 0 ? align : 0) +
               __REPMGR_MSG_METADATA_SIZE;
 
-    if ((ret = __os_malloc(env, memsize, &membase)) != 0)
+    membase = malloc(memsize);
+    ret = membase == NULL ? ENOMEM : 0;
+    if (ret != 0)
         return (ret);
     p = membase;
     iovecs = (REPMGR_IOVECS *)p;
@@ -1993,7 +1999,7 @@ int __repmgr_channel_close(DB_CHANNEL *dbchan, uint32_t flags)
                 if ((t_ret = __repmgr_decr_conn_ref(env, conn)) != 0 && ret == 0)
                     ret = t_ret;
             }
-        __os_free(env, channel->c.conns.array);
+        free(channel->c.conns.array);
     }
     UNLOCK_MUTEX(db_rep->mutex);
 
@@ -2004,8 +2010,8 @@ int __repmgr_channel_close(DB_CHANNEL *dbchan, uint32_t flags)
     if ((t_ret = __repmgr_wake_main_thread(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    __os_free(env, channel);
-    __os_free(env, dbchan);
+    free(channel);
+    free(dbchan);
 
     return (ret);
 }
@@ -2197,7 +2203,7 @@ retry:
             RPRINT(env, (env, DB_VERB_REPMGR_MISC,
                          "will retry join request at forwarded master %s, gen %lu",
                          __repmgr_format_addr_loc(addrp, addr_buf), (u_long)gen));
-            __os_free(env, response_buf);
+            free(response_buf);
             response_buf = NULL;
             goto retry;
         } else {
@@ -2218,7 +2224,7 @@ err:
             ret = t_ret;
     }
     if (response_buf != NULL)
-        __os_free(env, response_buf);
+        free(response_buf);
 
     return (ret);
 }
@@ -2250,13 +2256,15 @@ static int read_own_msg(ENV *env, REPMGR_CONNECTION *conn, uint32_t *typep, uint
         conn->reading_phase = DATA_PHASE;
         __repmgr_iovec_init(&conn->iovecs);
 
-        if ((ret = __os_malloc(env, size, &buf)) != 0)
+        buf = malloc(size);
+        ret = buf == NULL ? ENOMEM : 0;
+        if (ret != 0)
             goto err;
         conn->input.rep_message = NULL;
 
         __repmgr_add_buffer(&conn->iovecs, buf, size);
         if ((ret = __repmgr_read_conn(conn)) != 0) {
-            __os_free(env, buf);
+            free(buf);
             goto err;
         }
         *bufp = buf;
@@ -2320,9 +2328,9 @@ static int make_request_conn(ENV *env, repmgr_netaddr_t *addr, REPMGR_CONNECTION
 err:
     if (alloc) {
         DB_ASSERT(env, conn->input.repmgr_msg.cntrl.size > 0);
-        __os_free(env, conn->input.repmgr_msg.cntrl.data);
+        free(conn->input.repmgr_msg.cntrl.data);
         DB_ASSERT(env, conn->input.repmgr_msg.rec.size > 0);
-        __os_free(env, conn->input.repmgr_msg.rec.data);
+        free(conn->input.repmgr_msg.rec.data);
     }
     __repmgr_reset_for_reading(conn);
     if (ret == 0)
@@ -2751,7 +2759,7 @@ err:
             ret = t_ret;
     }
     if (response_buf != NULL)
-        __os_free(env, response_buf);
+        free(response_buf);
     return (ret);
 }
 
@@ -2760,6 +2768,6 @@ err:
  */
 int __repmgr_site_close(DB_SITE *dbsite)
 {
-    __os_free(dbsite->env, dbsite);
+    free(dbsite);
     return (0);
 }

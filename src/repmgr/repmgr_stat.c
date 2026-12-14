@@ -54,7 +54,9 @@ static int __repmgr_stat(ENV *env, DB_REPMGR_STAT **statp, uint32_t flags)
     *statp = NULL;
 
     /* Allocate a stat struct to return to the user. */
-    if ((ret = __os_umalloc(env, sizeof(DB_REPMGR_STAT), &copy)) != 0)
+    copy = malloc(sizeof(DB_REPMGR_STAT));
+    ret = copy == NULL ? ENOMEM : 0;
+    if (ret != 0)
         return (ret);
 
     memcpy(copy, stats, sizeof(*stats));
@@ -129,7 +131,7 @@ static int __repmgr_print_stats(ENV *env, uint32_t flags)
     __db_dl(env, "Number of currently active election threads", (u_long)sp->st_elect_threads);
     __db_dl(env, "Election threads for which space is reserved", (u_long)sp->st_max_elect_threads);
 
-    __os_ufree(env, sp);
+    free(sp);
 
     return (0);
 }
@@ -161,7 +163,7 @@ static int __repmgr_print_sites(ENV *env)
         DB_MSGBUF_FLUSH(env, &mb);
     }
 
-    __os_ufree(env, list);
+    free(list);
 
     return (0);
 }
@@ -256,7 +258,9 @@ int __repmgr_site_list(DB_ENV *dbenv, u_int *countp, DB_REPMGR_SITE **listp)
     array_size = sizeof(DB_REPMGR_SITE) * count;
     total_size += array_size;
 
-    if ((ret = __os_umalloc(env, total_size, &status)) != 0)
+    status = malloc(total_size);
+    ret = status == NULL ? ENOMEM : 0;
+    if (ret != 0)
         goto err;
 
     /*

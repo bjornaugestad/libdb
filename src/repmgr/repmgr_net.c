@@ -206,7 +206,9 @@ static int __repmgr_propose_version(ENV *env, REPMGR_CONNECTION *conn)
 
     hostname_len = strlen(my_addr->host);
     rec_length = hostname_len + 1 + __REPMGR_VERSION_PROPOSAL_SIZE + 1;
-    if ((ret = __os_malloc(env, rec_length, &buf)) != 0)
+    buf = malloc(rec_length);
+    ret = buf == NULL ? ENOMEM : 0;
+    if (ret != 0)
         goto out;
     p = buf;
     (void)strcpy((char *)p, my_addr->host);
@@ -217,7 +219,7 @@ static int __repmgr_propose_version(ENV *env, REPMGR_CONNECTION *conn)
     __repmgr_version_proposal_marshal(env, &versions, p);
 
     ret = __repmgr_send_v1_handshake(env, conn, buf, rec_length);
-    __os_free(env, buf);
+    free(buf);
 out:
     return (ret);
 }
@@ -978,7 +980,9 @@ int __repmgr_write_iovecs(ENV *env, REPMGR_CONNECTION *conn, REPMGR_IOVECS *iove
         sz = sizeof(iovec_buf);
     } else {
         sz = (size_t)REPMGR_IOVECS_ALLOC_SZ((u_int)iovecs->count);
-        if ((ret = __os_malloc(env, sz, &v)) != 0)
+        v = malloc(sz);
+        ret = v == NULL ? ENOMEM : 0;
+        if (ret != 0)
             return (ret);
     }
     memcpy(v, iovecs, sz);
@@ -992,7 +996,7 @@ int __repmgr_write_iovecs(ENV *env, REPMGR_CONNECTION *conn, REPMGR_IOVECS *iove
     }
     *writtenp = total_written;
     if (v != &iovec_buf)
-        __os_free(env, v);
+        free(v);
     return (ret);
 }
 
@@ -1359,7 +1363,7 @@ int __repmgr_destroy_conn(ENV *env, REPMGR_CONNECTION *conn)
         case REPMGR_APP_MESSAGE:
         case REPMGR_HEARTBEAT:
         case REPMGR_REP_MESSAGE:
-            __os_free(env, conn->input.rep_message);
+            free(conn->input.rep_message);
             break;
 
         case REPMGR_APP_RESPONSE:
@@ -1372,17 +1376,17 @@ int __repmgr_destroy_conn(ENV *env, REPMGR_CONNECTION *conn)
             resp = &conn->responses[conn->cur_resp];
             DB_ASSERT(env, F_ISSET(resp, RESP_READING));
             if (F_ISSET(resp, RESP_DUMMY_BUF))
-                __os_free(env, resp->dbt.data);
+                free(resp->dbt.data);
             break;
 
         case REPMGR_PERMLSN:
         case REPMGR_HANDSHAKE:
             dbt = &conn->input.repmgr_msg.cntrl;
             if (dbt->size > 0)
-                __os_free(env, dbt->data);
+                free(dbt->data);
             dbt = &conn->input.repmgr_msg.rec;
             if (dbt->size > 0)
-                __os_free(env, dbt->data);
+                free(dbt->data);
             break;
 
         case REPMGR_RESP_ERROR:
@@ -1396,7 +1400,7 @@ int __repmgr_destroy_conn(ENV *env, REPMGR_CONNECTION *conn)
     }
 
     if (conn->type == APP_CONNECTION && conn->responses != NULL)
-        __os_free(env, conn->responses);
+        free(conn->responses);
 
     if ((t_ret = __repmgr_destroy_waiters(env, &conn->response_waiters)) != 0 && ret == 0)
         ret = t_ret;
@@ -1406,13 +1410,13 @@ int __repmgr_destroy_conn(ENV *env, REPMGR_CONNECTION *conn)
         STAILQ_REMOVE_HEAD(&conn->outbound_queue, entries);
         msg = out->msg;
         if (--msg->ref_count <= 0)
-            __os_free(env, msg);
-        __os_free(env, out);
+            free(msg);
+        free(out);
     }
     if ((t_ret = __repmgr_free_cond(&conn->drained)) != 0 && ret == 0)
         ret = t_ret;
 
-    __os_free(env, conn);
+    free(conn);
     return (ret);
 }
 
@@ -1423,7 +1427,9 @@ static int enqueue_msg(ENV *env, REPMGR_CONNECTION *conn, struct sending_msg *ms
 
     if (msg->fmsg == NULL && ((ret = flatten(env, msg)) != 0))
         return (ret);
-    if ((ret = __os_malloc(env, sizeof(QUEUED_OUTPUT), &q_element)) != 0)
+    q_element = malloc(sizeof(QUEUED_OUTPUT));
+    ret = q_element == NULL ? ENOMEM : 0;
+    if (ret != 0)
         return (ret);
     q_element->msg = msg->fmsg;
     msg->fmsg->ref_count++; /* encapsulation would be sweeter */
@@ -1478,7 +1484,9 @@ static int flatten(ENV *env, struct sending_msg *msg)
     DB_ASSERT(env, msg->fmsg == NULL);
 
     msg_size = msg->iovecs->total_bytes;
-    if ((ret = __os_malloc(env, sizeof(*msg->fmsg) + msg_size, &msg->fmsg)) != 0)
+    msg->fmsg = malloc(sizeof(*msg->fmsg) + msg_size);
+    ret = msg->fmsg == NULL ? ENOMEM : 0;
+    if (ret != 0)
         return (ret);
     msg->fmsg->length = msg_size;
     msg->fmsg->ref_count = 0;
@@ -1730,7 +1738,7 @@ void __repmgr_net_destroy(ENV *env, DB_REP *db_rep)
     while (!TAILQ_EMPTY(&db_rep->retries)) {
         retry = TAILQ_FIRST(&db_rep->retries);
         TAILQ_REMOVE(&db_rep->retries, retry, entries);
-        __os_free(env, retry);
+        free(retry);
     }
 
     DB_ASSERT(env, TAILQ_EMPTY(&db_rep->connections));

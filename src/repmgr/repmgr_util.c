@@ -44,7 +44,9 @@ int __repmgr_schedule_connection_attempt(ENV *env, int eid, int immediate)
 
     db_rep = env->rep_handle;
     rep = db_rep->region;
-    if ((ret = __os_malloc(env, sizeof(*retry), &retry)) != 0)
+    retry = malloc(sizeof(*retry));
+    ret = retry == NULL ? ENOMEM : 0;
+    if (ret != 0)
         return (ret);
 
     DB_ASSERT(env, IS_VALID_EID(eid));
@@ -151,12 +153,12 @@ int __repmgr_new_connection(ENV *env, REPMGR_CONNECTION **connp, socket_t s, int
     if ((ret = __os_calloc(env, 1, sizeof(REPMGR_CONNECTION), &c)) != 0)
         return (ret);
     if ((ret = __repmgr_alloc_cond(&c->drained)) != 0) {
-        __os_free(env, c);
+        free(c);
         return (ret);
     }
     if ((ret = __repmgr_init_waiters(env, &c->response_waiters)) != 0) {
         (void)__repmgr_free_cond(&c->drained);
-        __os_free(env, c);
+        free(c);
         return (ret);
     }
 
@@ -214,7 +216,9 @@ int __repmgr_new_site(ENV *env, REPMGR_SITE **sitep, const char *host, u_int por
     db_rep = env->rep_handle;
     if (db_rep->site_cnt >= db_rep->site_max) {
         new_site_max = db_rep->site_max == 0 ? INITIAL_SITES_ALLOCATION : db_rep->site_max * 2;
-        if ((ret = __os_malloc(env, sizeof(REPMGR_SITE) * new_site_max, &sites)) != 0)
+        sites = malloc(sizeof(REPMGR_SITE) * new_site_max);
+        ret = sites == NULL ? ENOMEM : 0;
+        if (ret != 0)
             return (ret);
         if (db_rep->site_max > 0) {
             /*
@@ -235,7 +239,7 @@ int __repmgr_new_site(ENV *env, REPMGR_SITE **sitep, const char *host, u_int por
                     TAILQ_INSERT_TAIL(&sites[i].sub_conns, conn, entries);
                 }
             }
-            __os_free(env, db_rep->sites);
+            free(db_rep->sites);
         }
         db_rep->sites = sites;
         db_rep->site_max = new_site_max;
@@ -274,9 +278,10 @@ int __repmgr_create_mutex(ENV *env, mgr_mutex_t **mtxp)
     mgr_mutex_t *mtx;
     int ret;
 
-    if ((ret = __os_malloc(env, sizeof(mgr_mutex_t), &mtx)) == 0 &&
-        (ret = __repmgr_create_mutex_pf(mtx)) != 0) {
-        __os_free(env, mtx);
+    if ((mtx = malloc(sizeof(mgr_mutex_t))) == NULL)
+        return (ENOMEM);
+    if ((ret = __repmgr_create_mutex_pf(mtx)) != 0) {
+        free(mtx);
     }
     if (ret == 0)
         *mtxp = mtx;
@@ -291,7 +296,7 @@ int __repmgr_destroy_mutex(ENV *env, mgr_mutex_t *mtx)
     int ret;
 
     ret = __repmgr_destroy_mutex_pf(mtx);
-    __os_free(env, mtx);
+    free(mtx);
     return (ret);
 }
 
@@ -305,7 +310,7 @@ int __repmgr_destroy_mutex(ENV *env, mgr_mutex_t *mtx)
 void __repmgr_cleanup_netaddr(ENV *env, repmgr_netaddr_t *addr)
 {
     if (addr->host != NULL) {
-        __os_free(env, addr->host);
+        free(addr->host);
         addr->host = NULL;
     }
 }
@@ -426,7 +431,9 @@ int __repmgr_prepare_my_addr(ENV *env, DBT *dbt)
 	 */
     port_buffer = htons(addr.port);
     size = sizeof(port_buffer) + (hlen = strlen(addr.host) + 1);
-    if ((ret = __os_malloc(env, size, &ptr)) != 0)
+    ptr = malloc(size);
+    ret = ptr == NULL ? ENOMEM : 0;
+    if (ret != 0)
         return (ret);
 
     DB_INIT_DBT(*dbt, ptr, size);
@@ -539,7 +546,7 @@ int __repmgr_repstart(ENV *env, uint32_t flags)
     if ((ret = __repmgr_prepare_my_addr(env, &my_addr)) != 0)
         return (ret);
     ret = __rep_start_int(env, &my_addr, flags);
-    __os_free(env, my_addr.data);
+    free(my_addr.data);
     if (ret != 0)
         __db_err(env, ret, DB_STR("3673", "rep_start"));
     return (ret);
@@ -1209,7 +1216,9 @@ int __repmgr_marshal_member_list(ENV *env, uint8_t **bufp, size_t *lenp)
     /* Compute a (generous) upper bound on needed buffer size. */
     bufsize = __REPMGR_MEMBR_VERS_SIZE +
               db_rep->site_cnt * (__REPMGR_SITE_INFO_SIZE + MAXHOSTNAMELEN + 1);
-    if ((ret = __os_malloc(env, bufsize, &buf)) != 0)
+    buf = malloc(bufsize);
+    ret = buf == NULL ? ENOMEM : 0;
+    if (ret != 0)
         return (ret);
     p = buf;
 
@@ -1299,7 +1308,9 @@ static int read_gmdb(ENV *env, DB_THREAD_INFO *ip, uint8_t **bufp, size_t *lenp)
     DB_ASSERT(env, metadata.version > 0);
 
     bufsize = 1000; /* Initial guess. */
-    if ((ret = __os_malloc(env, bufsize, &buf)) != 0)
+    buf = malloc(bufsize);
+    ret = buf == NULL ? ENOMEM : 0;
+    if (ret != 0)
         goto err;
     membr_vers.version = metadata.version;
     membr_vers.gen = gen;
@@ -1351,7 +1362,7 @@ err:
         *bufp = buf;
         *lenp = len;
     } else if (buf != NULL)
-        __os_free(env, buf);
+        free(buf);
     return (ret);
 }
 
@@ -1446,7 +1457,7 @@ int __repmgr_reload_gmdb(ENV *env)
     if ((ret = read_gmdb(env, ip, &buf, &len)) == 0) {
         env->rep_handle->have_gmdb = TRUE;
         ret = __repmgr_refresh_membership(env, buf, len);
-        __os_free(env, buf);
+        free(buf);
     }
     ENV_LEAVE(env, ip);
     return (ret);

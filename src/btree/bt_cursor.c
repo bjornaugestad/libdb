@@ -656,20 +656,20 @@ static int __bamc_destroy(DBC *dbc)
 
     /* Discard the structures. */
     if (cp->sp != cp->stack)
-        __os_free(env, cp->sp);
+        free(cp->sp);
 
 #ifdef HAVE_COMPRESSION
     /* Free the memory used for compression */
-    __os_free(env, cp->compressed.data);
-    __os_free(env, cp->key1.data);
-    __os_free(env, cp->key2.data);
-    __os_free(env, cp->data1.data);
-    __os_free(env, cp->data2.data);
-    __os_free(env, cp->del_key.data);
-    __os_free(env, cp->del_data.data);
+    free(cp->compressed.data);
+    free(cp->key1.data);
+    free(cp->key2.data);
+    free(cp->data1.data);
+    free(cp->data2.data);
+    free(cp->del_key.data);
+    free(cp->del_data.data);
 #endif
 
-    __os_free(env, cp);
+    free(cp);
 
     return (0);
 }

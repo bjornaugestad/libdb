@@ -237,7 +237,9 @@ static int __bam_root(DBC *dbc, EPG *cp)
 
     if (DBC_LOGGING(dbc)) {
         memset(&log_dbt, 0, sizeof(log_dbt));
-        if ((ret = __os_malloc(dbp->env, dbp->pgsize, &log_dbt.data)) != 0)
+        log_dbt.data = malloc(dbp->pgsize);
+        ret = log_dbt.data == NULL ? ENOMEM : 0;
+        if (ret != 0)
             goto err;
         log_dbt.size = dbp->pgsize;
         memcpy(log_dbt.data, cp->page, dbp->pgsize);
@@ -247,7 +249,7 @@ static int __bam_root(DBC *dbc, EPG *cp)
     if ((ret = (dbc->dbtype == DB_RECNO ? __ram_root(dbc, cp->page, lp, rp)
                                         : __bam_broot(dbc, cp->page, split, lp, rp))) != 0) {
         if (DBC_LOGGING(dbc))
-            __os_free(dbp->env, log_dbt.data);
+            free(log_dbt.data);
         goto err;
     }
 
@@ -274,7 +276,7 @@ static int __bam_root(DBC *dbc, EPG *cp)
         /* On failure, restore the page. */
         if (ret != 0)
             memcpy(cp->page, log_dbt.data, dbp->pgsize);
-        __os_free(dbp->env, log_dbt.data);
+        free(log_dbt.data);
 
         if (ret != 0)
             goto err;
@@ -357,7 +359,9 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
 	 * up the tree badly, because we've violated the rule of always locking
 	 * down the tree, and never up.
 	 */
-    if ((ret = __os_malloc(dbp->env, dbp->pgsize * 2, &lp)) != 0)
+    lp = malloc(dbp->pgsize * 2);
+    ret = lp == NULL ? ENOMEM : 0;
+    if (ret != 0)
         goto err;
     P_INIT(lp, dbp->pgsize, PGNO(cp->page),
            ISINTERNAL(cp->page) ? PGNO_INVALID : PREV_PGNO(cp->page),
@@ -502,7 +506,7 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
     if ((ret = __bam_ca_split(dbc, PGNO(cp->page), PGNO(cp->page), PGNO(rp), split, 0)) != 0)
         goto err;
 
-    __os_free(dbp->env, lp);
+    free(lp);
 
     /*
 	 * Success -- write the real pages back to the store.
@@ -521,7 +525,7 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
 
 err:
     if (lp != NULL)
-        __os_free(dbp->env, lp);
+        free(lp);
     if (alloc_rp != NULL)
         (void)__memp_fput(mpf, dbc->thread_info, alloc_rp, dbc->priority);
     if (tp != NULL)
@@ -585,7 +589,9 @@ int __bam_broot(DBC *dbc, PAGE *rootp, uint32_t split, PAGE *lp, PAGE *rp)
             B_TSET(bi.type, B_KEYDATA);
             bi.pgno = rp->pgno;
             DB_SET_DBT(hdr, &bi, SSZA(BINTERNAL, data));
-            if ((ret = __os_malloc(dbp->env, child_bi->len, &data.data)) != 0)
+            data.data = malloc(child_bi->len);
+            ret = data.data == NULL ? ENOMEM : 0;
+            if (ret != 0)
                 return (ret);
             memcpy(data.data, child_bi->data, child_bi->len);
             data.size = child_bi->len;
@@ -618,7 +624,9 @@ int __bam_broot(DBC *dbc, PAGE *rootp, uint32_t split, PAGE *lp, PAGE *rp)
             B_TSET(bi.type, B_KEYDATA);
             bi.pgno = rp->pgno;
             DB_SET_DBT(hdr, &bi, SSZA(BINTERNAL, data));
-            if ((ret = __os_malloc(dbp->env, child_bk->len, &data.data)) != 0)
+            data.data = malloc(child_bk->len);
+            ret = data.data == NULL ? ENOMEM : 0;
+            if (ret != 0)
                 return (ret);
             memcpy(data.data, child_bk->data, child_bk->len);
             data.size = child_bk->len;
@@ -635,7 +643,7 @@ int __bam_broot(DBC *dbc, PAGE *rootp, uint32_t split, PAGE *lp, PAGE *rp)
                 ret = __db_poff(dbc, &hdr, &bo.pgno);
 
             if (hdr.data != NULL)
-                __os_free(dbp->env, hdr.data);
+                free(hdr.data);
             if (ret != 0)
                 return (ret);
 
@@ -683,7 +691,7 @@ pgfmt:
 
 err:
     if (data.data != NULL && child_bo == NULL)
-        __os_free(dbp->env, data.data);
+        free(data.data);
     return (ret);
 }
 
@@ -851,7 +859,7 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
                                      &hdr.size)) == 0)
                     ret = __db_poff(dbc, &hdr, &bo.pgno);
                 if (hdr.data != NULL)
-                    __os_free(dbp->env, hdr.data);
+                    free(hdr.data);
                 if (ret != 0)
                     return (ret);
             } else
@@ -954,7 +962,7 @@ noprefix:
                 ret = __db_poff(dbc, &hdr, &bo.pgno);
 
             if (hdr.data != NULL)
-                __os_free(dbp->env, hdr.data);
+                free(hdr.data);
             if (ret != 0)
                 return (ret);
 

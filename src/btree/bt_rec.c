@@ -66,7 +66,9 @@ int __bam_split_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
 	 * so it's got to be aligned.  Copying it into allocated memory is
 	 * the only way to guarantee this.
 	 */
-    if ((ret = __os_malloc(env, argp->pg.size, &sp)) != 0)
+    sp = malloc(argp->pg.size);
+    ret = sp == NULL ? ENOMEM : 0;
+    if (ret != 0)
         goto out;
     memcpy(sp, argp->pg.data, argp->pg.size);
 
@@ -119,9 +121,12 @@ redo:
             goto check_next;
 
         /* Allocate and initialize new left/right child pages. */
-        if ((ret = __os_malloc(env, file_dbp->pgsize, &_lp)) != 0 ||
-            (ret = __os_malloc(env, file_dbp->pgsize, &_rp)) != 0)
+        if ((_lp = malloc(file_dbp->pgsize)) == NULL ||
+            (_rp = malloc(file_dbp->pgsize)) == NULL) {
+            ret = ENOMEM;
             goto out;
+        }
+        ret = 0;
         if (rootsplit) {
             P_INIT(_lp, file_dbp->pgsize, argp->left, PGNO_INVALID,
                    ISINTERNAL(sp) ? PGNO_INVALID : argp->right, LEVEL(sp), TYPE(sp));
@@ -312,11 +317,11 @@ out: /* Free any pages that are left. */
 
     /* Free any allocated space. */
     if (_lp != NULL)
-        __os_free(env, _lp);
+        free(_lp);
     if (_rp != NULL)
-        __os_free(env, _rp);
+        free(_rp);
     if (sp != NULL)
-        __os_free(env, sp);
+        free(sp);
 
     REC_CLOSE;
 }
@@ -369,7 +374,9 @@ int __bam_split_48_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
 	 * so it's got to be aligned.  Copying it into allocated memory is
 	 * the only way to guarantee this.
 	 */
-    if ((ret = __os_malloc(env, argp->pg.size, &sp)) != 0)
+    sp = malloc(argp->pg.size);
+    ret = sp == NULL ? ENOMEM : 0;
+    if (ret != 0)
         goto out;
     memcpy(sp, argp->pg.data, argp->pg.size);
 
@@ -422,9 +429,12 @@ redo:
             goto check_next;
 
         /* Allocate and initialize new left/right child pages. */
-        if ((ret = __os_malloc(env, file_dbp->pgsize, &_lp)) != 0 ||
-            (ret = __os_malloc(env, file_dbp->pgsize, &_rp)) != 0)
+        if ((_lp = malloc(file_dbp->pgsize)) == NULL ||
+            (_rp = malloc(file_dbp->pgsize)) == NULL) {
+            ret = ENOMEM;
             goto out;
+        }
+        ret = 0;
         if (rootsplit) {
             P_INIT(_lp, file_dbp->pgsize, argp->left, PGNO_INVALID,
                    ISINTERNAL(sp) ? PGNO_INVALID : argp->right, LEVEL(sp), TYPE(sp));
@@ -614,11 +624,11 @@ out: /* Free any pages that are left. */
 
     /* Free any allocated space. */
     if (_lp != NULL)
-        __os_free(env, _lp);
+        free(_lp);
     if (_rp != NULL)
-        __os_free(env, _rp);
+        free(_rp);
     if (sp != NULL)
-        __os_free(env, sp);
+        free(sp);
 
     REC_CLOSE;
 }
@@ -663,7 +673,9 @@ int __bam_split_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
 	 * so it's got to be aligned.  Copying it into allocated memory is
 	 * the only way to guarantee this.
 	 */
-    if ((ret = __os_malloc(env, argp->pg.size, &sp)) != 0)
+    sp = malloc(argp->pg.size);
+    ret = sp == NULL ? ENOMEM : 0;
+    if (ret != 0)
         goto out;
     memcpy(sp, argp->pg.data, argp->pg.size);
 
@@ -709,9 +721,12 @@ do_left:
             goto check_next;
 
         /* Allocate and initialize new left/right child pages. */
-        if ((ret = __os_malloc(env, file_dbp->pgsize, &_lp)) != 0 ||
-            (ret = __os_malloc(env, file_dbp->pgsize, &_rp)) != 0)
+        if ((_lp = malloc(file_dbp->pgsize)) == NULL ||
+            (_rp = malloc(file_dbp->pgsize)) == NULL) {
+            ret = ENOMEM;
             goto out;
+        }
+        ret = 0;
         if (rootsplit) {
             P_INIT(_lp, file_dbp->pgsize, argp->left, PGNO_INVALID,
                    ISINTERNAL(sp) ? PGNO_INVALID : argp->right, LEVEL(sp), TYPE(sp));
@@ -885,11 +900,11 @@ out: /* Free any pages that weren't dirtied. */
 
     /* Free any allocated space. */
     if (_lp != NULL)
-        __os_free(env, _lp);
+        free(_lp);
     if (_rp != NULL)
-        __os_free(env, _rp);
+        free(_rp);
     if (sp != NULL)
-        __os_free(env, sp);
+        free(sp);
 
     REC_CLOSE;
 }
@@ -1261,7 +1276,9 @@ int __bam_repl_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
         len = bk->len;
         memset(&dbt, 0, sizeof(dbt));
         dbt.size = argp->prefix + argp->suffix + argp->repl.size;
-        if ((ret = __os_malloc(env, dbt.size, &dbt.data)) != 0)
+        dbt.data = malloc(dbt.size);
+        ret = dbt.data == NULL ? ENOMEM : 0;
+        if (ret != 0)
             goto out;
         p = dbt.data;
         memcpy(p, dp, argp->prefix);
@@ -1271,7 +1288,7 @@ int __bam_repl_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
         memcpy(p, dp + (len - argp->suffix), argp->suffix);
 
         ret = __bam_ritem(dbc, pagep, argp->indx, &dbt, 0);
-        __os_free(env, dbt.data);
+        free(dbt.data);
         if (ret != 0)
             goto out;
 
@@ -1288,7 +1305,9 @@ int __bam_repl_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
         len = bk->len;
         memset(&dbt, 0, sizeof(dbt));
         dbt.size = argp->prefix + argp->suffix + argp->orig.size;
-        if ((ret = __os_malloc(env, dbt.size, &dbt.data)) != 0)
+        dbt.data = malloc(dbt.size);
+        ret = dbt.data == NULL ? ENOMEM : 0;
+        if (ret != 0)
             goto out;
         p = dbt.data;
         memcpy(p, dp, argp->prefix);
@@ -1298,7 +1317,7 @@ int __bam_repl_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
         memcpy(p, dp + (len - argp->suffix), argp->suffix);
 
         ret = __bam_ritem(dbc, pagep, argp->indx, &dbt, 0);
-        __os_free(env, dbt.data);
+        free(dbt.data);
         if (ret != 0)
             goto out;
 

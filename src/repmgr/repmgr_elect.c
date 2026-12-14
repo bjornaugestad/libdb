@@ -61,15 +61,15 @@ int __repmgr_init_election(ENV *env, uint32_t flags)
         th = db_rep->elect_threads[i] = NULL;
     }
 
-    if (th == NULL && (ret = __os_malloc(env, sizeof(REPMGR_RUNNABLE), &th)) != 0)
-        return (ret);
+    if (th == NULL && (th = malloc(sizeof(REPMGR_RUNNABLE))) == NULL)
+        return (ENOMEM);
     th->run = __repmgr_elect_thread;
     th->args.flags = flags;
 
     if ((ret = __repmgr_thread_start(env, th)) == 0)
         STAT(db_rep->region->mstat.st_elect_threads++);
     else {
-        __os_free(env, th);
+        free(th);
         th = NULL;
     }
     db_rep->elect_threads[i] = th;
@@ -492,7 +492,7 @@ static int send_membership(ENV *env)
 out:
     UNLOCK_MUTEX(db_rep->mutex);
     if (buf != NULL)
-        __os_free(env, buf);
+        free(buf);
     return (ret);
 }
 

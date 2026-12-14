@@ -48,7 +48,9 @@ int __bam_stat(DBC *dbc, void *spp, uint32_t flags)
     ret = write_meta = 0;
 
     /* Allocate and clear the structure. */
-    if ((ret = __os_umalloc(env, sizeof(*sp), &sp)) != 0)
+    sp = malloc(sizeof(*sp));
+    ret = sp == NULL ? ENOMEM : 0;
+    if (ret != 0)
         goto err;
     memset(sp, 0, sizeof(*sp));
 
@@ -187,7 +189,7 @@ err: /* Discard the second page. */
         ret = t_ret;
 
     if (ret != 0 && sp != NULL) {
-        __os_ufree(env, sp);
+        free(sp);
         *(DB_BTREE_STAT **)spp = NULL;
     }
 
@@ -285,7 +287,7 @@ int __bam_stat_print(DBC *dbc, uint32_t flags)
 
     __db_dl(env, "Number of pages on the free list", (u_long)sp->bt_free);
 
-    __os_ufree(env, sp);
+    free(sp);
 
     return (0);
 }

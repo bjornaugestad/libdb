@@ -375,7 +375,7 @@ static int __repmgr_retry_connections(ENV *env)
         TAILQ_REMOVE(&db_rep->retries, retry, entries);
 
         eid = retry->eid;
-        __os_free(env, retry);
+        free(retry);
         DB_ASSERT(env, IS_VALID_EID(eid));
         site = SITE_FROM_EID(eid);
         DB_ASSERT(env, site->state == SITE_PAUSING);
@@ -452,7 +452,7 @@ static int __repmgr_try_one(ENV *env, int eid)
     th->run = __repmgr_connector_thread;
     th->args.eid = eid;
     if ((ret = __repmgr_thread_start(env, th)) != 0) {
-        __os_free(env, th);
+        free(th);
         site->connector = NULL;
     }
     return (ret);
@@ -949,7 +949,7 @@ int __repmgr_prepare_simple_input(ENV *env, REPMGR_CONNECTION *conn, __repmgr_ms
         if ((ret = __os_malloc(env, dbt->size, &dbt->data)) != 0) {
             dbt = &conn->input.repmgr_msg.cntrl;
             if (dbt->size > 0)
-                __os_free(env, dbt->data);
+                free(dbt->data);
             return (ret);
         }
         __repmgr_add_dbt(&conn->iovecs, dbt);
@@ -997,7 +997,7 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
         if (th != NULL && th->finished) {
             if ((ret = __repmgr_thread_join(th)) != 0)
                 return (ret);
-            __os_free(env, th);
+            free(th);
             site->connector = NULL;
         }
 
@@ -1118,7 +1118,7 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
 				 * reading into a dummy buffer, so free it now.
 				 */
                 DB_ASSERT(env, F_ISSET(resp, RESP_DUMMY_BUF));
-                __os_free(env, resp->dbt.data);
+                free(resp->dbt.data);
                 F_CLR(resp, RESP_IN_USE);
             }
             break;
@@ -1143,10 +1143,10 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
     case REPMGR_PERMLSN:
         dbt = &conn->input.repmgr_msg.cntrl;
         if (dbt->size > 0)
-            __os_free(env, dbt->data);
+            free(dbt->data);
         dbt = &conn->input.repmgr_msg.rec;
         if (dbt->size > 0)
-            __os_free(env, dbt->data);
+            free(dbt->data);
         break;
     default:
         /*
@@ -1245,7 +1245,7 @@ static int process_own_msg(ENV *env, REPMGR_CONNECTION *conn)
 	 * free it now.
 	 */
     if (msg != NULL)
-        __os_free(env, msg);
+        free(msg);
     return (ret);
 }
 
@@ -1407,7 +1407,7 @@ int __repmgr_send_handshake(ENV *env, REPMGR_CONNECTION *conn, void *opt, size_t
 
     /* Never block on select thread: pass maxblock as 0. */
     ret = __repmgr_send_one(env, conn, REPMGR_HANDSHAKE, &cntrl, &rec, 0);
-    __os_free(env, buf);
+    free(buf);
     return (ret);
 }
 
@@ -1625,7 +1625,7 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, u_i
                                  "handshake from paused site %s:%u EID %u", host, port, eid));
                     retry = site->ref.retry;
                     TAILQ_REMOVE(&db_rep->retries, retry, entries);
-                    __os_free(env, retry);
+                    free(retry);
                     break;
                 case SITE_CONNECTED:
                     /*
@@ -1873,10 +1873,10 @@ int __repmgr_write_some(ENV *env, REPMGR_CONNECTION *conn)
 
         if ((output->offset += (size_t)bytes) >= msg->length) {
             STAILQ_REMOVE_HEAD(&conn->outbound_queue, entries);
-            __os_free(env, output);
+            free(output);
             conn->out_queue_length--;
             if (--msg->ref_count <= 0)
-                __os_free(env, msg);
+                free(msg);
 
             /*
 			 * We've achieved enough movement to free up at least

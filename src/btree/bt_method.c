@@ -103,7 +103,7 @@ int __bam_db_close(DB *dbp)
 
     /* Free any backing source file name. */
     if (t->re_source != NULL)
-        __os_free(dbp->env, t->re_source);
+        free(t->re_source);
 
     /* Free root snapshots: the current copy and all retired copies. */
     {
@@ -111,15 +111,15 @@ int __bam_db_close(DB *dbp)
 
         for (s = t->bt_rsnap; s != NULL; s = snext) {
             snext = s->next;
-            __os_free(dbp->env, s);
+            free(s);
         }
         for (s = t->bt_rsnap_free; s != NULL; s = snext) {
             snext = s->next;
-            __os_free(dbp->env, s);
+            free(s);
         }
     }
 
-    __os_free(dbp->env, t);
+    free(t);
     dbp->bt_internal = NULL;
 
     return (0);

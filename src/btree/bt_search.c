@@ -420,12 +420,17 @@ static int __bam_rsnap_refresh(DBC *dbc)
     lsn = LSN(h);
     psize = dbp->pgsize;
     snap = NULL;
-    if (wired && TYPE(h) == P_IBTREE && psize != 0 &&
-        (ret = __os_malloc(env, sizeof(BAM_RSNAP) + psize, &snap)) == 0) {
-        snap->next = NULL;
-        snap->lsn = lsn;
-        snap->size = psize;
-        memcpy(BAM_RSNAP_PAGE(snap), h, psize);
+    if (wired && TYPE(h) == P_IBTREE && psize != 0) {
+        snap = malloc(sizeof(BAM_RSNAP) + psize);
+        if (snap == NULL)
+            ret = ENOMEM;
+        else {
+            ret = 0;
+            snap->next = NULL;
+            snap->lsn = lsn;
+            snap->size = psize;
+            memcpy(BAM_RSNAP_PAGE(snap), h, psize);
+        }
     }
 
     MUTEX_LOCK(env, dbp->mutex);
@@ -1631,7 +1636,7 @@ int __bam_stkgrow(ENV *env, BTREE_CURSOR *cp)
         return (ret);
     memcpy(p, cp->sp, entries * sizeof(EPG));
     if (cp->sp != cp->stack)
-        __os_free(env, cp->sp);
+        free(cp->sp);
     cp->sp = p;
     cp->csp = p + entries;
     cp->esp = p + entries * 2;

@@ -983,7 +983,7 @@ static int __ram_source(DB *dbp)
     /* Find the real name, and swap out the one we had before. */
     if ((ret = __db_appname(env, DB_APP_DATA, t->re_source, NULL, &source)) != 0)
         return (ret);
-    __os_free(env, t->re_source);
+    free(t->re_source);
     t->re_source = source;
 
     /*
@@ -1107,7 +1107,9 @@ int __ram_writeback(DB *dbp)
         case DB_KEYEMPTY:
             if (F_ISSET(dbp, DB_AM_FIXEDLEN)) {
                 if (pad == NULL) {
-                    if ((ret = __os_malloc(env, t->re_len, &pad)) != 0)
+                    pad = malloc(t->re_len);
+                    ret = pad == NULL ? ENOMEM : 0;
+                    if (ret != 0)
                         goto err;
                     memset(pad, t->re_pad, t->re_len);
                 }
@@ -1145,9 +1147,9 @@ done: /* Close the file descriptor. */
 
     /* Discard memory allocated to hold the data items. */
     if (data.data != NULL)
-        __os_ufree(env, data.data);
+        free(data.data);
     if (pad != NULL)
-        __os_free(env, pad);
+        free(pad);
 
     if (ret == 0)
         t->re_modified = 0;

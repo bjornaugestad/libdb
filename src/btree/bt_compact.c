@@ -1602,7 +1602,7 @@ fits:
                 if ((ret = __db_goff(dbc, &hdr, bo.tlen, bo.pgno, &hdr.data, &hdr.size)) == 0)
                     ret = __db_poff(dbc, &hdr, &bo.pgno);
                 if (hdr.data != NULL)
-                    __os_free(dbp->env, hdr.data);
+                    free(hdr.data);
                 if (ret != 0)
                     return (ret);
                 data.size = sizeof(bo);
@@ -1906,7 +1906,7 @@ int __bam_compact_opd( DBC *dbc, db_pgno_t root_pgno, PAGE **ppg, uint32_t facto
     } while (!isdone);
 
     if (start.data != NULL)
-        __os_free(env, start.data);
+        free(start.data);
 
 err:
     if (opd != NULL && (t_ret = __dbc_close(opd)) != 0 && ret == 0)
@@ -2270,7 +2270,7 @@ new_txn:
             if (ret == DB_NOTFOUND) {
                 level++;
                 if (start.data != NULL)
-                    __os_free(dbp->env, start.data);
+                    free(start.data);
                 memset(&start, 0, sizeof(start));
                 sflag = CS_READ | CS_GETRECNO;
                 continue;
@@ -2476,7 +2476,7 @@ err:
     if (local_txn && txn != NULL && (t_ret = __txn_abort(txn)) != 0 && ret == 0)
         ret = t_ret;
     if (start.data != NULL)
-        __os_free(dbp->env, start.data);
+        free(start.data);
     return (ret);
 }
 

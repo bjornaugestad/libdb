@@ -141,7 +141,7 @@ static int message_loop(ENV *env, REPMGR_RUNNABLE *th)
             break;
         }
 
-        __os_free(env, msg);
+        free(msg);
         LOCK_MUTEX(db_rep->mutex);
         if (incremented)
             db_rep->non_rep_th--;
@@ -660,7 +660,7 @@ static int serve_join_request(ENV *env, DB_THREAD_INFO *ip, REPMGR_MESSAGE *msg)
     if (ret != 0)
         goto err;
     ret = __repmgr_send_sync_msg(env, conn, REPMGR_JOIN_SUCCESS, buf, (uint32_t)len);
-    __os_free(env, buf);
+    free(buf);
 
 err:
 
