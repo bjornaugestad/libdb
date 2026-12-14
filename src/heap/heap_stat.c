@@ -25,7 +25,7 @@ int __heap_stat(DBC *dbc, void *spp, uint32_t flags)
 {
     DB *dbp;
     DB_HEAP_STAT *sp;
-    DB_LOCK lock, metalock;
+    DB_LOCK metalock;
     DB_MPOOLFILE *mpf;
     ENV *env;
     HEAPMETA *meta;
@@ -37,7 +37,6 @@ int __heap_stat(DBC *dbc, void *spp, uint32_t flags)
 
     meta = NULL;
     LOCK_INIT(metalock);
-    LOCK_INIT(lock);
     mpf = dbp->mpf;
     sp = NULL;
     ret = t_ret = write_meta = 0;

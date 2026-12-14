@@ -552,10 +552,9 @@ static int __envreg_pid_compare(const void *key, const void *membr)
  * PUBLIC: int __envreg_isalive
  * PUBLIC:   (DB_ENV *, pid_t, db_threadid_t, uint32_t);
  */
-int __envreg_isalive(DB_ENV *dbenv, pid_t pid, db_threadid_t tid, uint32_t flags)
+int __envreg_isalive(DB_ENV *dbenv, pid_t pid,
+    db_threadid_t tid __attribute__((unused)), uint32_t flags)
 {
-    /* in this case we really do not care about tid, simply for lint */
-    DB_THREADID_INIT(tid);
 
     /* if is not an expected value then return early */
     if (!((flags == 0) || (flags == DB_MUTEX_PROCESS_ONLY)))

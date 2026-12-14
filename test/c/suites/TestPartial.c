@@ -348,9 +348,8 @@ static void PopulateDb(CuTest *ct, DB *db, uint32_t nkeys, uint32_t ndups)
     DBT key, data;
     char kstr[10], dstr[14];
     DBTYPE type;
-    uint32_t i, j, start;
+    uint32_t i, j;
 
-    start = 0;
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
     memset(kstr, 0, sizeof(char) * 10);

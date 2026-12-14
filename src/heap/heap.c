@@ -279,13 +279,11 @@ next_pg:
 
 static int __heapc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
 {
-    DB_MPOOLFILE *mpf;
     HEAP_CURSOR *cp;
     int ret;
 
 
     cp = (HEAP_CURSOR *)dbc->internal;
-    mpf = dbc->dbp->mpf;
     ret = 0;
 
     /* Release the page/lock held by the cursor. */
@@ -500,7 +498,6 @@ static int __heapc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
     DB_MPOOLFILE *mpf;
     DB_LOCK meta_lock;
     DBT tmp_val;
-    HEAP *h;
     HEAPHDR *hdr;
     HEAPMETA *meta;
     HEAPPG *dpage;
@@ -511,7 +508,6 @@ static int __heapc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
 
     dbp = dbc->dbp;
     mpf = dbp->mpf;
-    h = dbp->heap_internal;
     cp = (HEAP_CURSOR *)dbc->internal;
     LOCK_INIT(meta_lock);
 
@@ -1703,7 +1699,7 @@ static int __heap_getpage(DBC *dbc, uint32_t size, uint8_t *avail)
     HEAP *h;
     HEAPPG *rpage;
     HEAP_CURSOR *cp;
-    db_pgno_t data_pgno, *lkd_pgs, meta_pgno, region_pgno, start_region;
+    db_pgno_t data_pgno, meta_pgno, region_pgno, start_region;
     int i, lk_mode, max, p, ret, space, start, t_ret;
 
     LOCK_INIT(meta_lock);
@@ -1714,7 +1710,6 @@ static int __heap_getpage(DBC *dbc, uint32_t size, uint8_t *avail)
     start_region = region_pgno = h->curregion;
     max = HEAP_REGION_SIZE(dbp);
     i = ret = t_ret = 0;
-    lkd_pgs = NULL;
 
     /*
 	 * The algorithm for finding a page:

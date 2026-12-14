@@ -45,9 +45,7 @@ int __heap_db_create(DB *dbp)
 int __heap_db_close(DB *dbp)
 {
     HEAP *h;
-    int ret;
 
-    ret = 0;
     if ((h = dbp->heap_internal) == NULL)
         return (0);
 

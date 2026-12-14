@@ -1304,7 +1304,7 @@ static int __bam_merge_pages( DBC *dbc, DBC *ndbc, DB_COMPACT *c_data)
     DB_MPOOLFILE *dbmp;
     PAGE *pg, *npg;
     db_indx_t nent, *ninp, *pinp;
-    db_pgno_t pgno, ppgno;
+    db_pgno_t pgno;
     uint8_t *bp;
     uint32_t len;
     int i, level, ret;
@@ -1394,7 +1394,6 @@ free_page:
         if ((ret = __bam_stkrel(dbc, STK_CLRDBC | STK_PGONLY)) != 0)
             goto err;
         level = LEVEL(ncp->sp->page);
-        ppgno = PGNO(ncp->csp[-1].page);
     } else
         level = 0;
     COMPACT_TRUNCATE(c_data);
@@ -1448,7 +1447,7 @@ static int __bam_merge_internal( DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_d
     PAGE *pg, *npg;
     RINTERNAL *rk;
     db_indx_t first, indx, pind;
-    db_pgno_t pgno, ppgno;
+    db_pgno_t pgno;
     int32_t nrecs, trecs;
     u_int16_t size;
     uint32_t freespace, pfree;
@@ -1717,7 +1716,6 @@ fits:
             if ((ret = __bam_stkrel(dbc, STK_CLRDBC)) != 0)
                 goto err;
             level = LEVEL(ncp->sp->page);
-            ppgno = PGNO(ncp->csp[-1].page);
         } else
             level = 0;
 
@@ -1855,7 +1853,6 @@ int __bam_compact_opd( DBC *dbc, db_pgno_t root_pgno, PAGE **ppg, uint32_t facto
     DBC *opd;
     DBT start;
     DB_MPOOLFILE *dbmp;
-    ENV *env;
     PAGE *dpg;
     int isdone, level, ret, span, t_ret;
     db_pgno_t pgno;
@@ -1863,7 +1860,6 @@ int __bam_compact_opd( DBC *dbc, db_pgno_t root_pgno, PAGE **ppg, uint32_t facto
     LOCK_CHECK_OFF(dbc->thread_info);
 
     opd = NULL;
-    env = dbc->dbp->env;
     dbmp = dbc->dbp->mpf;
     cp = (BTREE_CURSOR *)dbc->internal;
 

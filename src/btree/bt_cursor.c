@@ -649,10 +649,8 @@ int __bamc_cmp(DBC *dbc, DBC *other_dbc, int *result)
 static int __bamc_destroy(DBC *dbc)
 {
     BTREE_CURSOR *cp;
-    ENV *env;
 
     cp = (BTREE_CURSOR *)dbc->internal;
-    env = dbc->env;
 
     /* Discard the structures. */
     if (cp->sp != cp->stack)
