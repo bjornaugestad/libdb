@@ -759,11 +759,7 @@ struct __db_rep {
     mgr_mutex_t *mutex;
     cond_var_t check_election, gmdb_idle, msg_avail;
     waiter_t ack_waiters; /* For threads awaiting PERM acks. */
-#ifdef DB_WIN32
-    HANDLE signaler;
-#else
     int read_pipe, write_pipe;
-#endif
 
     /* Operational stuff. */
     REPMGR_SITE *sites; /* Array of known sites. */

@@ -105,22 +105,12 @@ typedef struct __cond_waiters_table COND_WAITERS_TABLE;
 /* Current Group Membership DB format ID. */
 #define REPMGR_GMDB_FMT_VERSION 1
 
-#ifdef DB_WIN32
-typedef SOCKET socket_t;
-typedef HANDLE thread_id_t;
-typedef HANDLE mgr_mutex_t;
-typedef HANDLE cond_var_t;
-
-typedef COND_WAITERS_TABLE *waiter_t;
-typedef WSABUF db_iovec_t;
-#else
 typedef int socket_t;
 typedef pthread_t thread_id_t;
 typedef pthread_mutex_t mgr_mutex_t;
 typedef pthread_cond_t cond_var_t;
 typedef pthread_cond_t waiter_t;
 typedef struct iovec db_iovec_t;
-#endif
 
 /*
  * The (arbitrary) maximum number of outgoing messages we're willing to hold, on
@@ -167,9 +157,6 @@ struct __repmgr_runnable {
     void *(*run)(void *);
     int finished;       /* Boolean: thread is exiting, may be joined. */
     int quit_requested; /* Boolean: thread has been asked to quit. */
-#ifdef DB_WIN32
-    HANDLE quit_event;
-#endif
     union {
 
 /*
@@ -300,9 +287,6 @@ struct __repmgr_connection {
     TAILQ_ENTRY(__repmgr_connection) entries;
 
     socket_t fd;
-#ifdef DB_WIN32
-    WSAEVENT event_object;
-#endif
 
     /*
      * Number of other structures referring to this conn struct.  This
@@ -786,22 +770,6 @@ typedef struct {
     } while (0)
 
 /* POSIX/Win32 socket (and other) portability. */
-#ifdef DB_WIN32
-#define WOULDBLOCK WSAEWOULDBLOCK
-#undef DB_REPMGR_EAGAIN
-
-#define net_errno WSAGetLastError()
-typedef int socklen_t;
-typedef char *sockopt_t;
-#define sendsocket(s, buf, len, flags) send((s), (buf), (int)(len), (flags))
-
-#define iov_len len
-#define iov_base buf
-
-typedef DWORD threadsync_timeout_t;
-
-#define REPMGR_INITED(db_rep) (db_rep->signaler != NULL)
-#else
 
 #define INVALID_SOCKET -1
 #define SOCKET_ERROR -1
@@ -817,7 +785,6 @@ typedef void *sockopt_t;
 typedef struct timespec threadsync_timeout_t;
 
 #define REPMGR_INITED(db_rep) (db_rep->read_pipe >= 0)
-#endif
 
 #define SELECTOR_RUNNING(db_rep) ((db_rep)->selector != NULL)
 

@@ -392,11 +392,7 @@ CONFIG *config;
  * It would be nice to be able to define stat as _stat on
  * Windows, but that substitutes _stat for the db call as well.
  */
-#ifdef DB_WIN32
-    struct _stat fstat;
-#else
     struct stat fstat;
-#endif
     DB_HASH_STAT *hstat;
     DB_BTREE_STAT *bstat;
     double free_prop;
@@ -448,11 +444,7 @@ CONFIG *config;
                config->ts, (u_long)config->del_time.tv_sec, config->del_time.tv_nsec);
 
     (void)snprintf(path, sizeof(path), "%s%c%s", TESTDIR, PATH_SEPARATOR[0], TESTFILE);
-#ifdef DB_WIN32
-    if (_stat(path, &fstat) == 0) {
-#else
     if (stat(path, &fstat) == 0) {
-#endif
         printf("%s Size of db file (%s): %lu K\n",
                config->message[0] == '\0' ? "" : config->message, config->ts,
                (u_long)fstat.st_size / 1024);

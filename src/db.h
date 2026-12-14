@@ -3040,9 +3040,6 @@ typedef struct entry {
 #define	db_version db_version
 #define	db_full_version db_full_version
 #define	log_compare log_compare
-#if defined(DB_WIN32)
-#define	db_env_set_win_security db_env_set_win_security
-#endif
 #define	db_sequence_create db_sequence_create
 #if DB_DBM_HSEARCH != 0
 #define	__db_ndbm_clearerr __db_ndbm_clearerr
@@ -3108,9 +3105,6 @@ int db_env_create (DB_ENV **, u_int32_t);
 char *db_version (int *, int *, int *);
 char *db_full_version (int *, int *, int *, int *, int *);
 int log_compare (const DB_LSN *, const DB_LSN *);
-#if defined(DB_WIN32)
-int db_env_set_win_security (SECURITY_ATTRIBUTES *sa);
-#endif
 int db_sequence_create (DB_SEQUENCE **, DB *, u_int32_t);
 #if DB_DBM_HSEARCH != 0
 int	 __db_ndbm_clearerr (DBM *);

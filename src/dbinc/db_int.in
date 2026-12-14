@@ -76,9 +76,6 @@
 
 #endif /* !HAVE_SYSTEM_INCLUDE_FILES */
 
-#ifdef DB_WIN32
-#include "dbinc/win_db.h"
-#endif
 
 #ifdef HAVE_DBM
 #undef	DB_DBM_HSEARCH

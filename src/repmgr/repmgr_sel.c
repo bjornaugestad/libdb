@@ -98,10 +98,6 @@ int __repmgr_accept(ENV *env)
          * Application Development, p. 416.
          */
         switch (ret = net_errno) {
-#ifdef DB_WIN32
-        case WSAECONNRESET:
-        case WSAEWOULDBLOCK:
-#else
         case EINTR:
         case EWOULDBLOCK:
         case ECONNABORTED:
@@ -117,7 +113,6 @@ int __repmgr_accept(ENV *env)
         case EHOSTUNREACH:
         case EOPNOTSUPP:
         case ENETUNREACH:
-#endif
             VPRINT(env, (env, DB_VERB_REPMGR_MISC, "accept error %d considered innocuous", ret));
             return 0;
         default:
@@ -620,10 +615,8 @@ int __repmgr_read_from_site(ENV *env, REPMGR_CONNECTION *conn)
      */
     for (;;) {
         switch ((ret = __repmgr_read_conn(conn))) {
-#ifndef DB_WIN32
         case EINTR:
             continue;
-#endif
 
 #if defined(DB_REPMGR_EAGAIN) && DB_REPMGR_EAGAIN != WOULDBLOCK
         case DB_REPMGR_EAGAIN:

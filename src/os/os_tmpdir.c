@@ -76,29 +76,6 @@ found:
             return (__os_strdup(env, FSp2FullPath(&spec), &dbenv->db_tmp_dir));
     }
 #endif
-#ifdef DB_WIN32
-    /* Get the path to the temporary directory. */
-    {
-        _TCHAR tpath[DB_MAXPATHLEN + 1];
-        char *path, *eos;
-
-        if (GetTempPath(DB_MAXPATHLEN, tpath) > 2) {
-            FROM_TSTRING(env, tpath, path, ret);
-            if (ret != 0)
-                return ret;
-
-            eos = path + strlen(path) - 1;
-            if (*eos == '\\' || *eos == '/')
-                *eos = '\0';
-            if (__os_exists(env, path, &isdir) == 0 && isdir) {
-                ret = __os_strdup(env, path, &dbenv->db_tmp_dir);
-                FREE_STRING(env, path);
-                return ret;
-            }
-            FREE_STRING(env, path);
-        }
-    }
-#endif
 
     /*
      * Step through the static list looking for a possibility.
@@ -112,17 +89,11 @@ found:
         if (__os_exists(env, __p, &isdir) == 0 && isdir != 0)                                      \
             return (__os_strdup(env, __p, &dbenv->db_tmp_dir));                                    \
     }
-#ifdef DB_WIN32
-    DB_TEMP_DIRECTORY("/temp");
-    DB_TEMP_DIRECTORY("C:/temp");
-    DB_TEMP_DIRECTORY("C:/tmp");
-#else
     DB_TEMP_DIRECTORY("/var/tmp");
     DB_TEMP_DIRECTORY("/usr/tmp");
     DB_TEMP_DIRECTORY("/tmp");
 #if defined(ANDROID) || defined(DB_ANDROID)
     DB_TEMP_DIRECTORY("/cache");
-#endif
 #endif
 
     /*

@@ -54,9 +54,6 @@ int __repmgr_queue_get(ENV *env, REPMGR_MESSAGE **msgp, REPMGR_RUNNABLE *th)
 {
     DB_REP *db_rep;
     REPMGR_MESSAGE *m;
-#ifdef DB_WIN32
-    HANDLE wait_events[2];
-#endif
     int ret;
 
     ret = 0;
@@ -64,31 +61,8 @@ int __repmgr_queue_get(ENV *env, REPMGR_MESSAGE **msgp, REPMGR_RUNNABLE *th)
 
     while ((m = available_work(env)) == NULL && db_rep->repmgr_status == running &&
            !th->quit_requested) {
-#ifdef DB_WIN32
-        /*
-         * On Windows, msg_avail means either there's something in the
-         * queue, or we're all finished.  So, reset the event if that is
-         * not true.
-         */
-        if (STAILQ_EMPTY(&db_rep->input_queue.header) && db_rep->repmgr_status == running &&
-            !ResetEvent(db_rep->msg_avail)) {
-            ret = GetLastError();
-            goto err;
-        }
-        wait_events[0] = db_rep->msg_avail;
-        wait_events[1] = th->quit_event;
-        UNLOCK_MUTEX(db_rep->mutex);
-        ret = WaitForMultipleObjects(2, wait_events, FALSE, INFINITE);
-        LOCK_MUTEX(db_rep->mutex);
-        if (ret == WAIT_FAILED) {
-            ret = GetLastError();
-            goto err;
-        }
-
-#else
         if ((ret = pthread_cond_wait(&db_rep->msg_avail, db_rep->mutex)) != 0)
             goto err;
-#endif
     }
     if (db_rep->repmgr_status == stopped || th->quit_requested)
         ret = DB_REP_UNAVAIL;

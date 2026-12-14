@@ -71,11 +71,7 @@ extern "C" {
  * and to avoid signed/unsigned mismatches with the Interlocked APIs.
  * Use Berkeley DB's standard signed 32-bit type.
  */
-#if defined(DB_WIN32)
-typedef DWORD atomic_value_t;
-#else
 typedef signed int atomic_value_t;
-#endif
 
 /*
  * Windows CE has strange issues using the Interlocked APIs with variables

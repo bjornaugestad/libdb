@@ -43,8 +43,6 @@ void __os_id(DB_ENV *dbenv, pid_t *pidp, db_threadid_t *tidp)
         *tidp = pthread_self();
 #elif defined(HAVE_MUTEX_UI_THREADS)
         *tidp = thr_self();
-#elif defined(DB_WIN32)
-        *tidp = GetCurrentThreadId();
 #else
         /*
          * Default to just getpid.

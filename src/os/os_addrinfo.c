@@ -35,11 +35,7 @@ int __os_getaddrinfo(ENV *env, const char *nodename, u_int port, const char *ser
 
     __db_errx(env, DB_STR_A("0153", "%s(%u): host lookup failed: %s", "%s %u %s"),
               nodename == NULL ? "" : nodename, port,
-#ifdef DB_WIN32
-              gai_strerrorA(ret));
-#else
               gai_strerror(ret));
-#endif
     return (__os_posix_err(ret));
 #else
     ADDRINFO *answer;
@@ -68,12 +64,6 @@ int __os_getaddrinfo(ENV *env, const char *nodename, u_int port, const char *ser
         } else {
             hostaddr = gethostbyname(nodename);
             if (hostaddr == NULL) {
-#ifdef DB_WIN32
-                ret = __os_get_neterr();
-                __db_syserr(env, ret, DB_STR_A("0154", "%s(%u): host lookup failed", "%s %u"),
-                            nodename == NULL ? "" : nodename, port);
-                return (__os_posix_err(ret));
-#else
                 /*
                  * Historic UNIX systems used the h_errno
                  * global variable to return gethostbyname
@@ -103,7 +93,6 @@ int __os_getaddrinfo(ENV *env, const char *nodename, u_int port, const char *ser
                     return EFAULT;
                 }
                 /* NOTREACHED */
-#endif
             }
             memcpy(&(sin.sin_addr), hostaddr->h_addr, (size_t)hostaddr->h_length);
         }

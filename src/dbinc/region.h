@@ -282,9 +282,6 @@ struct __db_reginfo_t { /* __env_region_attach IN parameters. */
 
     db_mutex_t mtx_alloc; /* number of mutex for allocation. */
 
-#ifdef DB_WIN32
-    HANDLE wnt_handle; /* Win/NT HANDLE. */
-#endif
 
 #define REGION_CREATE 0x01    /* Caller created region. */
 #define REGION_CREATE_OK 0x02 /* Caller willing to create region. */

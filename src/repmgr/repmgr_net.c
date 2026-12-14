@@ -1293,9 +1293,6 @@ int __repmgr_cleanup_defunct(ENV *env, REPMGR_CONNECTION *conn)
 int __repmgr_close_connection(ENV *env, REPMGR_CONNECTION *conn)
 {
     int ret;
-#ifdef DB_WIN32
-    int t_ret;
-#endif
 
     ret = 0;
     if (conn->fd != INVALID_SOCKET && closesocket(conn->fd) == SOCKET_ERROR) {
@@ -1303,15 +1300,6 @@ int __repmgr_close_connection(ENV *env, REPMGR_CONNECTION *conn)
         __db_err(env, ret, DB_STR("3582", "closing socket"));
     }
     conn->fd = INVALID_SOCKET;
-#ifdef DB_WIN32
-    if (conn->event_object != WSA_INVALID_EVENT && !WSACloseEvent(conn->event_object)) {
-        t_ret = net_errno;
-        __db_err(env, t_ret, DB_STR("3583", "releasing WSA event object"));
-        if (ret == 0)
-            ret = t_ret;
-    }
-    conn->event_object = WSA_INVALID_EVENT;
-#endif
     return ret;
 }
 

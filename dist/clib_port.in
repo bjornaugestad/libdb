@@ -63,15 +63,9 @@
 #undef	INT64_MIN
 #undef	UINT64_MAX
 
-#ifdef	DB_WIN32
-#define	INT64_MAX	_I64_MAX
-#define	INT64_MIN	_I64_MIN
-#define	UINT64_MAX	_UI64_MAX
-#else
 #define	INT64_MAX	9223372036854775807LL
 #define	INT64_MIN	(-INT64_MAX-1)
 #define	UINT64_MAX	18446744073709551615ULL
-#endif	/* DB_WIN32 */
 
 @INT64_FMT@
 @UINT64_FMT@
@@ -88,41 +82,6 @@
 /*
  * File modes.
  */
-#ifdef DB_WIN32
-#ifndef S_IREAD
-#define	S_IREAD		0
-#endif
-#ifndef S_IWRITE
-#define	S_IWRITE	0
-#endif
-#ifndef	S_IRUSR
-#define	S_IRUSR		S_IREAD		/* R for owner */
-#endif
-#ifndef	S_IWUSR
-#define	S_IWUSR		S_IWRITE	/* W for owner */
-#endif
-#ifndef	S_IXUSR
-#define	S_IXUSR		0		/* X for owner */
-#endif
-#ifndef	S_IRGRP
-#define	S_IRGRP		0		/* R for group */
-#endif
-#ifndef	S_IWGRP
-#define	S_IWGRP		0		/* W for group */
-#endif
-#ifndef	S_IXGRP
-#define	S_IXGRP		0		/* X for group */
-#endif
-#ifndef	S_IROTH
-#define	S_IROTH		0		/* R for other */
-#endif
-#ifndef	S_IWOTH
-#define	S_IWOTH		0		/* W for other */
-#endif
-#ifndef	S_IXOTH
-#define	S_IXOTH		0		/* X for other */
-#endif
-#else /* !DB_WIN32 */
 #ifndef	S_IRUSR
 #define	S_IRUSR		0000400		/* R for owner */
 #endif
@@ -150,7 +109,6 @@
 #ifndef	S_IXOTH
 #define	S_IXOTH		0000001		/* X for other */
 #endif
-#endif /* !DB_WIN32 */
 
 /*
  * Don't step on the namespace.  Other libraries may have their own

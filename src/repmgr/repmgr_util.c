@@ -165,9 +165,6 @@ int __repmgr_new_connection(ENV *env, REPMGR_CONNECTION **connp, socket_t s, int
     c->fd = s;
     c->state = state;
     c->type = UNKNOWN_CONN_TYPE;
-#ifdef DB_WIN32
-    c->event_object = WSA_INVALID_EVENT;
-#endif
 
     STAILQ_INIT(&c->outbound_queue);
     c->out_queue_length = 0;

@@ -37,9 +37,6 @@ int db_env_create __P((DB_ENV **, uint32_t));
 char *db_version __P((int *, int *, int *));
 char *db_full_version __P((int *, int *, int *, int *, int *));
 int log_compare __P((const DB_LSN *, const DB_LSN *));
-#if defined(DB_WIN32)
-int db_env_set_win_security __P((SECURITY_ATTRIBUTES *sa));
-#endif
 int db_sequence_create __P((DB_SEQUENCE **, DB *, uint32_t));
 #if DB_DBM_HSEARCH != 0
 int	 __db_ndbm_clearerr __P((DBM *));

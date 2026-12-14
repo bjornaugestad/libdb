@@ -12,26 +12,6 @@
 
 #include "db_int.h"
 
-#ifdef DB_WIN32
-#define MUTEX_THREAD_TEST 1
-
-extern int getopt(int, char *const *, const char *);
-
-typedef HANDLE os_pid_t;
-typedef HANDLE os_thread_t;
-
-#define os_thread_create(thrp, attr, func, arg)                                                    \
-    (((*(thrp) = CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)(func), (arg), 0, NULL)) == NULL)   \
-         ? -1                                                                                      \
-         : 0)
-#define os_thread_join(thr, statusp)                                                               \
-    ((WaitForSingleObject((thr), INFINITE) == WAIT_OBJECT_0) &&                                    \
-             GetExitCodeThread((thr), (LPDWORD)(statusp))                                          \
-         ? 0                                                                                       \
-         : -1)
-#define os_thread_self() GetCurrentThreadId()
-
-#else /* !DB_WIN32 */
 
 #include <sys/wait.h>
 
@@ -58,7 +38,6 @@ typedef pthread_t os_thread_t;
 #define os_thread_join(thr, statusp) pthread_join((thr), (statusp))
 #define os_thread_self() pthread_self()
 #endif /* HAVE_PTHREAD_YIELD */
-#endif /* !DB_WIN32 */
 
 #define OS_BAD_PID ((os_pid_t) - 1)
 
@@ -861,27 +840,9 @@ u_int n;
 {
     u_int i;
     int status;
-#if defined(DB_WIN32)
-    DWORD ret;
-#endif
 
     status = 0;
 
-#if defined(DB_WIN32)
-    do {
-        ret = WaitForMultipleObjects(n, procs, FALSE, INFINITE);
-        i = ret - WAIT_OBJECT_0;
-        if (i < 0 || i >= n)
-            return (__os_posix_err(__os_get_syserr()));
-
-        if ((GetExitCodeProcess(procs[i], &ret) == 0) || (ret != 0))
-            return ret;
-
-        /* remove the process handle from the list */
-        while (++i < n)
-            procs[i - 1] = procs[i];
-    } while (--n);
-#else
     do {
         if (wait(&status) == -1)
             return (__os_posix_err(__os_get_syserr()));
@@ -892,7 +853,6 @@ u_int n;
             return (WEXITSTATUS(status));
         }
     } while (--n);
-#endif
 
     return 0;
 }
@@ -943,8 +903,6 @@ char *const argv[];
      * on the value of the 'wait' arg.
      */
     return (spawnv(P_NOWAIT, path, argv));
-#elif defined(DB_WIN32)
-    return (os_pid_t)(_spawnv(P_NOWAIT, path, argv));
 #else
     if ((pid = fork()) != 0) {
         if (pid == -1)

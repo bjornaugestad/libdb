@@ -102,12 +102,7 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
 {
     DB_REP *db_rep;
     REP *rep;
-#ifdef DB_WIN32
-    DWORD duration;
-    db_timeout_t t;
-#else
     struct timespec deadline;
-#endif
     db_timespec failtime, now, repstart_time, target, wait_til;
     db_timeout_t delay_time, response_time, tmp_time;
     u_long sec, usec;
@@ -272,40 +267,12 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
         }
 
         if (timespecisset(&wait_til)) {
-#ifdef DB_WIN32
-            timespecsub(&wait_til, &now);
-            DB_TIMESPEC_TO_TIMEOUT(t, &wait_til, TRUE);
-            duration = t / US_PER_MS;
-            if ((ret = SignalObjectAndWait(*db_rep->mutex, db_rep->check_election, duration,
-                                           FALSE)) != WAIT_OBJECT_0 &&
-                ret != WAIT_TIMEOUT)
-                goto out;
-
-            LOCK_MUTEX(db_rep->mutex);
-
-            /*
-             * Although there could be multiple threads, only the
-             * "preferred" thread resets the event object.  If the
-             * others tried to do so, the preferred thread might
-             * miss the wake-up.  Another way of saying this is that
-             * the precise meaning of the check_election event is
-             * that "there may be some election-thread-related work
-             * to do, and the correct thread to do it has not yet
-             * been woken up".
-             */
-            if (ret == WAIT_OBJECT_0 && db_rep->preferred_elect_thr == th &&
-                !ResetEvent(db_rep->check_election)) {
-                ret = GetLastError();
-                goto unlock;
-            }
-#else
             deadline.tv_sec = wait_til.tv_sec;
             deadline.tv_nsec = wait_til.tv_nsec;
             if ((ret = pthread_cond_timedwait(&db_rep->check_election, db_rep->mutex, &deadline)) !=
                     ETIMEDOUT &&
                 ret != 0)
                 goto unlock;
-#endif
             continue;
         }
 

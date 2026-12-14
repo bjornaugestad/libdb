@@ -16,12 +16,6 @@
  * Older releases of Berkeley DB don't include standard include files in
  * db_int.h.
  */
-#ifdef DB_WIN32
-#define WIN32_LEAN_AND_MEAN 1
-#include <windows.h>
-#include <direct.h>
-#include <sys/timeb.h>
-#else
 #include <sys/stat.h>
 #include <sys/time.h>
 
@@ -29,7 +23,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#endif
 #endif
 
 #define TESTDIR "TESTDIR"
@@ -80,28 +73,6 @@
 #define TIMER_START SET_TIMER_FROM_GETRUSAGE(&__start_time);
 #define TIMER_STOP SET_TIMER_FROM_GETRUSAGE(&__end_time);
 
-#elif defined(DB_WIN32) && !defined(DB_WINCE)
-
-#define SET_TIMER_FROM_GETPROCESSTIMES(tp)                                                         \
-    do {                                                                                           \
-        FILETIME lpCreationTime, lpExitTime, lpKernelTime, lpUserTIme;                             \
-        LARGE_INTEGER large_int;                                                                   \
-        LONGLONG __ns_since_epoch;                                                                 \
-        DB_BENCH_ASSERT(GetProcessTimes(GetCurrentProcess(), &lpCreationTime, &lpExitTime,         \
-                                        &lpKernelTime, &lpUserTIme) != 0);                         \
-        memcpy(&large_int, &lpKernelTime, sizeof(lpKernelTime));                                   \
-        __ns_since_epoch = (large_int.QuadPart * 100);                                             \
-        (tp)->tv_sec = (time_t)(__ns_since_epoch / NS_PER_SEC);                                    \
-        (tp)->tv_nsec = (long)(__ns_since_epoch % NS_PER_SEC);                                     \
-        memcpy(&large_int, &lpUserTIme, sizeof(lpUserTIme));                                       \
-        __ns_since_epoch = (large_int.QuadPart * 100);                                             \
-        (tp)->tv_sec += (time_t)(__ns_since_epoch / NS_PER_SEC);                                   \
-        (tp)->tv_nsec += (long)(__ns_since_epoch % NS_PER_SEC);                                    \
-    } while (0);
-
-#define TIMER_START SET_TIMER_FROM_GETPROCESSTIMES(&__start_time);
-#define TIMER_STOP SET_TIMER_FROM_GETPROCESSTIMES(&__end_time);
-
 #else /* !HAVEGETRUSAGE && !DB_WIN32 */
 
 #if DB_VERSION_MAJOR > 4 || DB_VERSION_MAJOR == 4 && DB_VERSION_MINOR > 6
@@ -150,14 +121,6 @@ typedef struct {
 #define CLOCK(tm)                                                                                  \
     do {                                                                                           \
         DB_BENCH_ASSERT(clock_gettime(CLOCK_REALTIME, (struct timespec *)&(tm)) == 0);             \
-    } while (0)
-#elif defined(DB_WIN32)
-#define CLOCK(tm)                                                                                  \
-    do {                                                                                           \
-        struct _timeb __now;                                                                       \
-        _ftime(&__now);                                                                            \
-        (tm).tv_sec = __now.time;                                                                  \
-        (tm).tv_nsec = __now.millitm * MS_PER_NS;                                                  \
     } while (0)
 #else
 #define CLOCK(tm)                                                                                  \

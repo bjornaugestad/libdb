@@ -142,10 +142,6 @@ struct __fh_t {
 
     int ref; /* Reference count. */
 
-#if defined(DB_WIN32)
-    HANDLE handle;       /* Windows/32 file handle. */
-    HANDLE trunc_handle; /* Handle for truncate calls. */
-#endif
     int fd; /* POSIX file descriptor. */
 
     char *name; /* File name at open. */
