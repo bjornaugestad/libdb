@@ -210,12 +210,7 @@ err:
  * PUBLIC: int __ram_vrfy_leaf __P((DB *, VRFY_DBINFO *, PAGE *, db_pgno_t,
  * PUBLIC:     uint32_t));
  */
-int __ram_vrfy_leaf(dbp, vdp, h, pgno, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-PAGE *h;
-db_pgno_t pgno;
-uint32_t flags;
+int __ram_vrfy_leaf(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
     BKEYDATA *bk;
     ENV *env;
@@ -312,12 +307,7 @@ err:
  * PUBLIC: int __bam_vrfy __P((DB *, VRFY_DBINFO *, PAGE *, db_pgno_t,
  * PUBLIC:     uint32_t));
  */
-int __bam_vrfy(dbp, vdp, h, pgno, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-PAGE *h;
-db_pgno_t pgno;
-uint32_t flags;
+int __bam_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
     ENV *env;
     VRFY_PAGEINFO *pip;
@@ -400,13 +390,8 @@ err:
  *	P_IRECNOs are a special, and simpler, case, since they have
  *	RINTERNALs rather than BKEYDATA/BINTERNALs.
  */
-static int __ram_vrfy_inp(dbp, vdp, h, pgno, nentriesp, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-PAGE *h;
-db_pgno_t pgno;
-db_indx_t *nentriesp;
-uint32_t flags;
+static int __ram_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db_indx_t *nentriesp,
+    uint32_t flags)
 {
     ENV *env;
     RINTERNAL *ri;
@@ -512,13 +497,8 @@ typedef enum { VRFY_ITEM_NOTSET = 0, VRFY_ITEM_BEGIN, VRFY_ITEM_END } VRFY_ITEM;
  *	Verify that all entries in inp[] array are reasonable;
  *	count them.
  */
-static int __bam_vrfy_inp(dbp, vdp, h, pgno, nentriesp, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-PAGE *h;
-db_pgno_t pgno;
-db_indx_t *nentriesp;
-uint32_t flags;
+static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db_indx_t *nentriesp,
+    uint32_t flags)
 {
     BKEYDATA *bk;
     BOVERFLOW *bo;
@@ -865,15 +845,8 @@ err:
  * PUBLIC: int __bam_vrfy_itemorder __P((DB *, VRFY_DBINFO *, DB_THREAD_INFO *,
  * PUBLIC:      PAGE *, db_pgno_t, uint32_t, int, int, uint32_t));
  */
-int __bam_vrfy_itemorder(dbp, vdp, ip, h, pgno, nentries, ovflok, hasdups, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-DB_THREAD_INFO *ip;
-PAGE *h;
-db_pgno_t pgno;
-uint32_t nentries;
-int ovflok, hasdups;
-uint32_t flags;
+int __bam_vrfy_itemorder(DB *dbp, VRFY_DBINFO *vdp, DB_THREAD_INFO *ip, PAGE *h, db_pgno_t pgno,
+    uint32_t nentries, int ovflok, int hasdups, uint32_t flags)
 {
     BINTERNAL *bi;
     BKEYDATA *bk;
@@ -1226,12 +1199,8 @@ err:
  * PUBLIC: int __bam_vrfy_structure __P((DB *, VRFY_DBINFO *, db_pgno_t,
  * PUBLIC:     void *, void *, uint32_t));
  */
-int __bam_vrfy_structure(dbp, vdp, meta_pgno, lp, rp, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-db_pgno_t meta_pgno;
-void *lp, *rp;
-uint32_t flags;
+int __bam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *lp, void *rp,
+    uint32_t flags)
 {
     DB *pgset;
     ENV *env;
@@ -1337,12 +1306,8 @@ err:
  * PUBLIC: int __bam_vrfy_subtree __P((DB *, VRFY_DBINFO *, db_pgno_t, void *,
  * PUBLIC:     void *, uint32_t, uint32_t *, uint32_t *, uint32_t *));
  */
-int __bam_vrfy_subtree(dbp, vdp, pgno, l, r, flags, levelp, nrecsp, relenp)
-DB *dbp;
-VRFY_DBINFO *vdp;
-db_pgno_t pgno;
-void *l, *r;
-uint32_t flags, *levelp, *nrecsp, *relenp;
+int __bam_vrfy_subtree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, void *l, void *r, uint32_t flags,
+    uint32_t *levelp, uint32_t *nrecsp, uint32_t *relenp)
 {
     BINTERNAL *li, *ri;
     DB *pgset;
@@ -1961,13 +1926,8 @@ err:
  *	If rp is NULL, lp was the highest key on the parent, so there's
  *	no higher key we must sort less than.
  */
-static int __bam_vrfy_treeorder(dbp, ip, h, lp, rp, func, flags)
-DB *dbp;
-DB_THREAD_INFO *ip;
-PAGE *h;
-BINTERNAL *lp, *rp;
-int (*func)(DB *, const DBT *, const DBT *);
-uint32_t flags;
+static int __bam_vrfy_treeorder(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, BINTERNAL *lp, BINTERNAL *rp,
+    int (*func)(DB *, const DBT *, const DBT *), uint32_t flags)
 {
     BOVERFLOW *bo;
     DBC *dbc;
@@ -2097,16 +2057,8 @@ err:
  * PUBLIC:     db_pgno_t, uint32_t, PAGE *, void *,
  * PUBLIC:     int (*)(void *, const void *), DBT *, uint32_t));
  */
-int __bam_salvage(dbp, vdp, pgno, pgtype, h, handle, callback, key, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-db_pgno_t pgno;
-uint32_t pgtype;
-PAGE *h;
-void *handle;
-int (*callback)(void *, const void *);
-DBT *key;
-uint32_t flags;
+int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PAGE *h, void *handle,
+    int (*callback)(void *, const void *), DBT *key, uint32_t flags)
 {
     BKEYDATA *bk;
     BOVERFLOW *bo;
@@ -2494,14 +2446,8 @@ err:
  * PUBLIC: int __bam_salvage_walkdupint __P((DB *, VRFY_DBINFO *, PAGE *,
  * PUBLIC:     DBT *, void *, int (*)(void *, const void *), uint32_t));
  */
-int __bam_salvage_walkdupint(dbp, vdp, h, key, handle, callback, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-PAGE *h;
-DBT *key;
-void *handle;
-int (*callback)(void *, const void *);
-uint32_t flags;
+int __bam_salvage_walkdupint(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, DBT *key, void *handle,
+    int (*callback)(void *, const void *), uint32_t flags)
 {
     BINTERNAL *bi;
     ENV *env;
@@ -2553,12 +2499,7 @@ uint32_t flags;
  * PUBLIC: int __bam_meta2pgset __P((DB *, VRFY_DBINFO *, BTMETA *,
  * PUBLIC:     uint32_t, DB *));
  */
-int __bam_meta2pgset(dbp, vdp, btmeta, flags, pgset)
-DB *dbp;
-VRFY_DBINFO *vdp;
-BTMETA *btmeta;
-uint32_t flags;
-DB *pgset;
+int __bam_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, BTMETA *btmeta, uint32_t flags, DB *pgset)
 {
     BINTERNAL *bi;
     DB_MPOOLFILE *mpf;
@@ -2657,14 +2598,8 @@ err:
  *	overflow item, we do a safe_goff to get the item and signal that we need
  *	to free dbt->data;  if ovflok is 0, we leaves the DBT zeroed.
  */
-static int __bam_safe_getdata(dbp, ip, h, i, ovflok, dbt, freedbtp)
-DB *dbp;
-DB_THREAD_INFO *ip;
-PAGE *h;
-uint32_t i;
-int ovflok;
-DBT *dbt;
-int *freedbtp;
+static int __bam_safe_getdata(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, uint32_t i, int ovflok,
+    DBT *dbt, int *freedbtp)
 {
     BKEYDATA *bk;
     BOVERFLOW *bo;

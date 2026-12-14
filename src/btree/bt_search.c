@@ -159,11 +159,7 @@ uint32_t __bam_opt_why[4];
  *	search, same __bam_cmp semantics, same base->index rule), so the child
  *	chosen is identical to a normal descent.
  */
-static int __bam_opt_child(dbc, key, h, childp)
-DBC *dbc;
-const DBT *key;
-PAGE *h;
-db_pgno_t *childp;
+static int __bam_opt_child(DBC *dbc, const DBT *key, PAGE *h, db_pgno_t *childp)
 {
     BINTERNAL *bi;
     DB *dbp;
@@ -275,12 +271,8 @@ db_pgno_t *childp;
  *	Returns 0 (descended at least one level), or DB_MPOOL_RETRY when the
  *	caller should use the ordinary pinning path.
  */
-static int __bam_opt_descend(dbc, key, pg, lastp, leafp)
-DBC *dbc;
-const DBT *key;
-db_pgno_t pg;
-BH_SAMPLE *lastp;
-db_pgno_t *leafp;
+static int __bam_opt_descend(DBC *dbc, const DBT *key, db_pgno_t pg, BH_SAMPLE *lastp,
+    db_pgno_t *leafp)
 {
     BH_SAMPLE parent, child;
     DB *dbp;
@@ -392,8 +384,7 @@ static int __bam_rsnap_enabled()
  *	holding it is never freed underneath -- root changes are rare, so few
  *	copies accumulate.  Serialized by the handle mutex.
  */
-static int __bam_rsnap_refresh(dbc)
-DBC *dbc;
+static int __bam_rsnap_refresh(DBC *dbc)
 {
     BTREE *t;
     BAM_RSNAP *snap;
@@ -462,11 +453,7 @@ DBC *dbc;
  *	the snapshot LSN.  Returns DB_NOTFOUND if there is no current snapshot
  *	(the caller falls back to the normal descent and refreshes).
  */
-static int __bam_rsnap_child(dbc, key, childp, snap_lsnp)
-DBC *dbc;
-const DBT *key;
-db_pgno_t *childp;
-DB_LSN *snap_lsnp;
+static int __bam_rsnap_child(DBC *dbc, const DBT *key, db_pgno_t *childp, DB_LSN *snap_lsnp)
 {
     BTREE *t;
     BAM_RSNAP *snap;
@@ -524,12 +511,7 @@ DB_LSN *snap_lsnp;
  *
  * PUBLIC: int __bam_get_root (DBC *, db_pgno_t, int, uint32_t, int *);
  */
-int __bam_get_root(dbc, root_pgno, slevel, flags, stack)
-DBC *dbc;
-db_pgno_t root_pgno;
-int slevel;
-uint32_t flags;
-int *stack;
+int __bam_get_root(DBC *dbc, db_pgno_t root_pgno, int slevel, uint32_t flags, int *stack)
 {
     BTREE_CURSOR *cp;
     DB *dbp;
@@ -737,13 +719,8 @@ done:
  * PUBLIC: int __bam_search __P((DBC *, db_pgno_t,
  * PUBLIC:     const DBT *, uint32_t, int, db_recno_t *, int *));
  */
-int __bam_search(dbc, root_pgno, key, flags, slevel, recnop, exactp)
-DBC *dbc;
-db_pgno_t root_pgno;
-const DBT *key;
-uint32_t flags;
-int slevel, *exactp;
-db_recno_t *recnop;
+int __bam_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t flags, int slevel,
+    db_recno_t *recnop, int *exactp)
 {
     BTREE *t;
     BTREE_CURSOR *cp;
@@ -1584,9 +1561,7 @@ err:
  *
  * PUBLIC: int __bam_stkrel (DBC *, uint32_t);
  */
-int __bam_stkrel(dbc, flags)
-DBC *dbc;
-uint32_t flags;
+int __bam_stkrel(DBC *dbc, uint32_t flags)
 {
     BTREE_CURSOR *cp;
     DB *dbp;
@@ -1644,9 +1619,7 @@ uint32_t flags;
  *
  * PUBLIC: int __bam_stkgrow (ENV *, BTREE_CURSOR *);
  */
-int __bam_stkgrow(env, cp)
-ENV *env;
-BTREE_CURSOR *cp;
+int __bam_stkgrow(ENV *env, BTREE_CURSOR *cp)
 {
     EPG *p;
     size_t entries;

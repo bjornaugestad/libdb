@@ -62,13 +62,8 @@ static void __bam_init_meta(DB *, BTMETA *, db_pgno_t, DB_LSN *);
  * PUBLIC: int __bam_open __P((DB *, DB_THREAD_INFO *,
  * PUBLIC:      DB_TXN *, const char *, db_pgno_t, uint32_t));
  */
-int __bam_open(dbp, ip, txn, name, base_pgno, flags)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-const char *name;
-db_pgno_t base_pgno;
-uint32_t flags;
+int __bam_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pgno_t base_pgno,
+    uint32_t flags)
 {
     BTREE *t;
 
@@ -108,10 +103,7 @@ uint32_t flags;
  *
  * PUBLIC: int __bam_metachk (DB *, const char *, BTMETA *);
  */
-int __bam_metachk(dbp, name, btm)
-DB *dbp;
-const char *name;
-BTMETA *btm;
+int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
 {
     ENV *env;
     uint32_t vers;
@@ -285,12 +277,7 @@ wrong_type:
  * PUBLIC: int __bam_read_root __P((DB *,
  * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, db_pgno_t, uint32_t));
  */
-int __bam_read_root(dbp, ip, txn, base_pgno, flags)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-db_pgno_t base_pgno;
-uint32_t flags;
+int __bam_read_root(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t base_pgno, uint32_t flags)
 {
     BTMETA *meta;
     BTREE *t;
@@ -383,10 +370,7 @@ err: /* Put the metadata page back. */
  * Initialize a btree meta-data page.  The following fields may need
  * to be updated later: last_pgno, root.
  */
-static void __bam_init_meta(dbp, meta, pgno, lsnp) DB *dbp;
-BTMETA *meta;
-db_pgno_t pgno;
-DB_LSN *lsnp;
+static void __bam_init_meta(DB *dbp, BTMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)
 {
     BTREE *t;
 #ifdef HAVE_PARTITION
@@ -461,12 +445,7 @@ DB_LSN *lsnp;
  * PUBLIC: int __bam_new_file __P((DB *,
  * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DB_FH *, const char *));
  */
-int __bam_new_file(dbp, ip, txn, fhp, name)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-DB_FH *fhp;
-const char *name;
+int __bam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
 {
     BTMETA *meta;
     DBT pdbt;
@@ -573,10 +552,7 @@ err:
  *
  * PUBLIC: int __bam_new_subdb (DB *, DB *, DB_THREAD_INFO *, DB_TXN *);
  */
-int __bam_new_subdb(mdbp, dbp, ip, txn)
-DB *mdbp, *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
+int __bam_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
 {
     BTMETA *meta;
     DBC *dbc;

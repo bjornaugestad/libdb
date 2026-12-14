@@ -20,11 +20,7 @@
  *
  * PUBLIC: int __bam_pgin (DB *, db_pgno_t, void *, DBT *);
  */
-int __bam_pgin(dbp, pg, pp, cookie)
-DB *dbp;
-db_pgno_t pg;
-void *pp;
-DBT *cookie;
+int __bam_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
 {
     DB_PGINFO *pginfo;
     PAGE *h;
@@ -45,11 +41,7 @@ DBT *cookie;
  *
  * PUBLIC: int __bam_pgout (DB *, db_pgno_t, void *, DBT *);
  */
-int __bam_pgout(dbp, pg, pp, cookie)
-DB *dbp;
-db_pgno_t pg;
-void *pp;
-DBT *cookie;
+int __bam_pgout(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
 {
     DB_PGINFO *pginfo;
     PAGE *h;
@@ -69,9 +61,7 @@ DBT *cookie;
  *
  * PUBLIC: int __bam_mswap (ENV *, PAGE *);
  */
-int __bam_mswap(env, pg)
-ENV *env;
-PAGE *pg;
+int __bam_mswap(ENV *env, PAGE *pg)
 {
     uint8_t *p;
 

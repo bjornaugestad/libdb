@@ -66,10 +66,7 @@ static int __bam_revive_chk(DBC *, PAGE *, uint32_t, DBT *, int *);
  *
  * PUBLIC: int __bam_iitem (DBC *, DBT *, DBT *, uint32_t, uint32_t);
  */
-int __bam_iitem(dbc, key, data, op, flags)
-DBC *dbc;
-DBT *key, *data;
-uint32_t op, flags;
+int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
 {
     BKEYDATA *bk, bk_tmp;
     BOVERFLOW bo;
@@ -557,12 +554,7 @@ uint32_t op, flags;
  * shared key means splitting it off the set (__bam_adjindx surgery).  Typed
  * databases refuse duplicates (RFC 0014 C12), so nothing relies on it yet.
  */
-static int __bam_revive_chk(dbc, h, indx, key, revivep)
-DBC *dbc;
-PAGE *h;
-uint32_t indx;
-DBT *key;
-int *revivep;
+static int __bam_revive_chk(DBC *dbc, PAGE *h, uint32_t indx, DBT *key, int *revivep)
 {
     BKEYDATA *bk;
     BOVERFLOW *bo;
@@ -601,11 +593,7 @@ int *revivep;
  * __bam_partsize --
  *	Figure out how much space a partial data item is in total.
  */
-static uint32_t __bam_partsize(dbp, op, data, h, indx)
-DB *dbp;
-uint32_t op, indx;
-DBT *data;
-PAGE *h;
+static uint32_t __bam_partsize(DB *dbp, uint32_t op, DBT *data, PAGE *h, uint32_t indx)
 {
     BKEYDATA *bk;
     uint32_t nbytes;
@@ -631,11 +619,7 @@ PAGE *h;
  * __bam_build --
  *	Build the real record for a partial put, or short fixed-length record.
  */
-static int __bam_build(dbc, op, dbt, h, indx, nbytes)
-DBC *dbc;
-uint32_t op, indx, nbytes;
-DBT *dbt;
-PAGE *h;
+static int __bam_build(DBC *dbc, uint32_t op, DBT *dbt, PAGE *h, uint32_t indx, uint32_t nbytes)
 {
     BKEYDATA *bk, tbk;
     BOVERFLOW *bo;
@@ -757,12 +741,7 @@ user_copy:
  *
  * PUBLIC: int __bam_ritem (DBC *, PAGE *, uint32_t, DBT *, uint32_t);
  */
-int __bam_ritem(dbc, h, indx, data, typeflag)
-DBC *dbc;
-PAGE *h;
-uint32_t indx;
-DBT *data;
-uint32_t typeflag;
+int __bam_ritem(DBC *dbc, PAGE *h, uint32_t indx, DBT *data, uint32_t typeflag)
 {
     BKEYDATA *bk;
     DB *dbp;
@@ -822,12 +801,7 @@ uint32_t typeflag;
  * PUBLIC: int __bam_ritem_nolog __P((DBC *,
  * PUBLIC:      PAGE *, uint32_t, DBT *, DBT *, uint32_t));
  */
-int __bam_ritem_nolog(dbc, h, indx, hdr, data, type)
-DBC *dbc;
-PAGE *h;
-uint32_t indx;
-DBT *hdr, *data;
-uint32_t type;
+int __bam_ritem_nolog(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data, uint32_t type)
 {
     BKEYDATA *bk;
     BINTERNAL *bi;
@@ -910,12 +884,7 @@ uint32_t type;
  *
  * PUBLIC: int __bam_irep (DBC *, PAGE *, uint32_t, DBT *, DBT *);
  */
-int __bam_irep(dbc, h, indx, hdr, data)
-DBC *dbc;
-PAGE *h;
-uint32_t indx;
-DBT *hdr;
-DBT *data;
+int __bam_irep(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data)
 {
     BINTERNAL *bi, *bn;
     DB *dbp;
@@ -947,12 +916,8 @@ DBT *data;
  * __bam_dup_check --
  *	Check to see if the duplicate set at indx should have its own page.
  */
-static int __bam_dup_check(dbc, op, h, indx, sz, cntp)
-DBC *dbc;
-uint32_t op;
-PAGE *h;
-uint32_t indx, sz;
-db_indx_t *cntp;
+static int __bam_dup_check(DBC *dbc, uint32_t op, PAGE *h, uint32_t indx, uint32_t sz,
+    db_indx_t *cntp)
 {
     BKEYDATA *bk;
     DB *dbp;
@@ -1013,10 +978,7 @@ db_indx_t *cntp;
  * __bam_dup_convert --
  *	Move a set of duplicates off-page and into their own tree.
  */
-static int __bam_dup_convert(dbc, h, indx, cnt)
-DBC *dbc;
-PAGE *h;
-uint32_t indx, cnt;
+static int __bam_dup_convert(DBC *dbc, PAGE *h, uint32_t indx, uint32_t cnt)
 {
     BKEYDATA *bk;
     DB *dbp;
@@ -1113,12 +1075,7 @@ err:
  *	Build an item for an off-page duplicates page or overflow page and
  *	insert it on the page.
  */
-static int __bam_ovput(dbc, type, pgno, h, indx, item)
-DBC *dbc;
-uint32_t type, indx;
-db_pgno_t pgno;
-PAGE *h;
-DBT *item;
+static int __bam_ovput(DBC *dbc, uint32_t type, db_pgno_t pgno, PAGE *h, uint32_t indx, DBT *item)
 {
     BOVERFLOW bo;
     DBT hdr;

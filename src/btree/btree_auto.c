@@ -147,9 +147,7 @@ DB_LOG_RECSPEC __bam_merge_44_desc[] = {
 /*
  * PUBLIC: int __bam_init_recover (ENV *, DB_DISTAB *);
  */
-int __bam_init_recover(env, dtabp)
-ENV *env;
-DB_DISTAB *dtabp;
+int __bam_init_recover(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
 

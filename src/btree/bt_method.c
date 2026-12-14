@@ -33,8 +33,7 @@ static int __ram_set_re_source(DB *, const char *);
  *
  * PUBLIC: int __bam_db_create (DB *);
  */
-int __bam_db_create(dbp)
-DB *dbp;
+int __bam_db_create(DB *dbp)
 {
     BTREE *t;
     int ret;
@@ -91,8 +90,7 @@ DB *dbp;
  *
  * PUBLIC: int __bam_db_close (DB *);
  */
-int __bam_db_close(dbp)
-DB *dbp;
+int __bam_db_close(DB *dbp)
 {
     BTREE *t;
 
@@ -157,9 +155,7 @@ void __bam_map_flags( DB *dbp, uint32_t *inflagsp, uint32_t *outflagsp)
  *
  * PUBLIC: int __bam_set_flags (DB *, uint32_t *flagsp);
  */
-int __bam_set_flags(dbp, flagsp)
-DB *dbp;
-uint32_t *flagsp;
+int __bam_set_flags(DB *dbp, uint32_t *flagsp)
 {
     BTREE *t;
     uint32_t flags;
@@ -229,9 +225,7 @@ incompat:
  * __bam_get_bt_compare --
  *	Get the comparison function.
  */
-static int __bam_get_bt_compare(dbp, funcp)
-DB *dbp;
-int (**funcp)(DB *, const DBT *, const DBT *);
+static int __bam_get_bt_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const DBT *))
 {
     BTREE *t;
 
@@ -252,9 +246,7 @@ int (**funcp)(DB *, const DBT *, const DBT *);
  * PUBLIC: int __bam_set_bt_compare
  * PUBLIC:         (DB *, int (*)(DB *, const DBT *, const DBT *));
  */
-int __bam_set_bt_compare(dbp, func)
-DB *dbp;
-int (*func)(DB *, const DBT *, const DBT *);
+int __bam_set_bt_compare(DB *dbp, int (*func)(DB *, const DBT *, const DBT *))
 {
     BTREE *t;
 
@@ -278,10 +270,9 @@ int (*func)(DB *, const DBT *, const DBT *);
  * __bam_get_bt_compress --
  *	Get the compression functions.
  */
-static int __bam_get_bt_compress(dbp, compressp, decompressp)
-DB *dbp;
-int(**compressp) __P((DB *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *));
-int(**decompressp) __P((DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *));
+static int __bam_get_bt_compress(DB *dbp,
+    int (**compressp)(DB *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *),
+    int (**decompressp)(DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *))
 {
 #ifdef HAVE_COMPRESSION
     BTREE *t;
@@ -311,10 +302,9 @@ int(**decompressp) __P((DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *));
  * PUBLIC:	    const DBT *, const DBT *, DBT *),
  * PUBLIC:  int (*)(DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *)));
  */
-int __bam_set_bt_compress(dbp, compress, decompress)
-DB *dbp;
-int(*compress) __P((DB *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *));
-int(*decompress) __P((DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *));
+int __bam_set_bt_compress(DB *dbp,
+    int (*compress)(DB *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *),
+    int (*decompress)(DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *))
 {
 #ifdef HAVE_COMPRESSION
     BTREE *t;
@@ -371,9 +361,7 @@ int(*decompress) __P((DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *));
  *
  * PUBLIC: int __bam_get_bt_minkey (DB *, uint32_t *);
  */
-int __bam_get_bt_minkey(dbp, bt_minkeyp)
-DB *dbp;
-uint32_t *bt_minkeyp;
+int __bam_get_bt_minkey(DB *dbp, uint32_t *bt_minkeyp)
 {
     BTREE *t;
 
@@ -388,9 +376,7 @@ uint32_t *bt_minkeyp;
  * __bam_set_bt_minkey --
  *	Set the minimum keys per page.
  */
-static int __bam_set_bt_minkey(dbp, bt_minkey)
-DB *dbp;
-uint32_t bt_minkey;
+static int __bam_set_bt_minkey(DB *dbp, uint32_t bt_minkey)
 {
     BTREE *t;
 
@@ -412,9 +398,7 @@ uint32_t bt_minkey;
  * __bam_get_bt_prefix --
  *	Get the prefix function.
  */
-static int __bam_get_bt_prefix(dbp, funcp)
-DB *dbp;
-size_t (**funcp)(DB *, const DBT *, const DBT *);
+static int __bam_get_bt_prefix(DB *dbp, size_t (**funcp)(DB *, const DBT *, const DBT *))
 {
     BTREE *t;
 
@@ -430,9 +414,7 @@ size_t (**funcp)(DB *, const DBT *, const DBT *);
  * __bam_set_bt_prefix --
  *	Set the prefix function.
  */
-static int __bam_set_bt_prefix(dbp, func)
-DB *dbp;
-size_t (*func)(DB *, const DBT *, const DBT *);
+static int __bam_set_bt_prefix(DB *dbp, size_t (*func)(DB *, const DBT *, const DBT *))
 {
     BTREE *t;
 
@@ -450,8 +432,7 @@ size_t (*func)(DB *, const DBT *, const DBT *);
  *	Copy the configuration of one DB handle to another.
  * PUBLIC: void __bam_copy_config (DB *, DB*, uint32_t);
  */
-void __bam_copy_config(src, dst, nparts) DB *src, *dst;
-uint32_t nparts;
+void __bam_copy_config(DB *src, DB *dst, uint32_t nparts)
 {
     BTREE *s, *d;
 
@@ -474,8 +455,7 @@ uint32_t nparts;
  *
  * PUBLIC: void __ram_map_flags (DB *, uint32_t *, uint32_t *);
  */
-void __ram_map_flags(dbp, inflagsp, outflagsp) DB *dbp;
-uint32_t *inflagsp, *outflagsp;
+void __ram_map_flags(DB *dbp, uint32_t *inflagsp, uint32_t *outflagsp)
 {
     if (FLD_ISSET(*inflagsp, DB_RENUMBER)) {
         FLD_SET(*outflagsp, DB_AM_RENUMBER);
@@ -493,9 +473,7 @@ uint32_t *inflagsp, *outflagsp;
  *
  * PUBLIC: int __ram_set_flags (DB *, uint32_t *flagsp);
  */
-int __ram_set_flags(dbp, flagsp)
-DB *dbp;
-uint32_t *flagsp;
+int __ram_set_flags(DB *dbp, uint32_t *flagsp)
 {
     uint32_t flags;
 
@@ -513,9 +491,7 @@ uint32_t *flagsp;
  * __db_get_re_delim --
  *	Get the variable-length input record delimiter.
  */
-static int __ram_get_re_delim(dbp, re_delimp)
-DB *dbp;
-int *re_delimp;
+static int __ram_get_re_delim(DB *dbp, int *re_delimp)
 {
     BTREE *t;
 
@@ -529,9 +505,7 @@ int *re_delimp;
  * __ram_set_re_delim --
  *	Set the variable-length input record delimiter.
  */
-static int __ram_set_re_delim(dbp, re_delim)
-DB *dbp;
-int re_delim;
+static int __ram_set_re_delim(DB *dbp, int re_delim)
 {
     BTREE *t;
 
@@ -552,9 +526,7 @@ int re_delim;
  *
  * PUBLIC: int __ram_get_re_len (DB *, uint32_t *);
  */
-int __ram_get_re_len(dbp, re_lenp)
-DB *dbp;
-uint32_t *re_lenp;
+int __ram_get_re_len(DB *dbp, uint32_t *re_lenp)
 {
     BTREE *t;
     QUEUE *q;
@@ -583,9 +555,7 @@ uint32_t *re_lenp;
  * __ram_set_re_len --
  *	Set the variable-length input record length.
  */
-static int __ram_set_re_len(dbp, re_len)
-DB *dbp;
-uint32_t re_len;
+static int __ram_set_re_len(DB *dbp, uint32_t re_len)
 {
     BTREE *t;
 #ifdef HAVE_QUEUE
@@ -614,9 +584,7 @@ uint32_t re_len;
  *
  * PUBLIC: int __ram_get_re_pad (DB *, int *);
  */
-int __ram_get_re_pad(dbp, re_padp)
-DB *dbp;
-int *re_padp;
+int __ram_get_re_pad(DB *dbp, int *re_padp)
 {
     BTREE *t;
     QUEUE *q;
@@ -645,9 +613,7 @@ int *re_padp;
  * __ram_set_re_pad --
  *	Set the fixed-length record pad character.
  */
-static int __ram_set_re_pad(dbp, re_pad)
-DB *dbp;
-int re_pad;
+static int __ram_set_re_pad(DB *dbp, int re_pad)
 {
     BTREE *t;
 #ifdef HAVE_QUEUE
@@ -674,9 +640,7 @@ int re_pad;
  * __db_get_re_source --
  *	Get the backing source file name.
  */
-static int __ram_get_re_source(dbp, re_sourcep)
-DB *dbp;
-const char **re_sourcep;
+static int __ram_get_re_source(DB *dbp, const char **re_sourcep)
 {
     BTREE *t;
 
@@ -691,9 +655,7 @@ const char **re_sourcep;
  * __ram_set_re_source --
  *	Set the backing source file name.
  */
-static int __ram_set_re_source(dbp, re_source)
-DB *dbp;
-const char *re_source;
+static int __ram_set_re_source(DB *dbp, const char *re_source)
 {
     BTREE *t;
 

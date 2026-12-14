@@ -19,10 +19,7 @@
  *
  * PUBLIC: int __bam_30_btreemeta (DB *, char *, uint8_t *);
  */
-int __bam_30_btreemeta(dbp, real_name, buf)
-DB *dbp;
-char *real_name;
-uint8_t *buf;
+int __bam_30_btreemeta(DB *dbp, char *real_name, uint8_t *buf)
 {
     BTMETA2X *oldmeta;
     BTMETA30 *newmeta;
@@ -65,13 +62,7 @@ uint8_t *buf;
  * PUBLIC: int __bam_31_btreemeta
  * PUBLIC:      (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
  */
-int __bam_31_btreemeta(dbp, real_name, flags, fhp, h, dirtyp)
-DB *dbp;
-char *real_name;
-uint32_t flags;
-DB_FH *fhp;
-PAGE *h;
-int *dirtyp;
+int __bam_31_btreemeta(DB *dbp, char *real_name, uint32_t flags, DB_FH *fhp, PAGE *h, int *dirtyp)
 {
     BTMETA30 *oldmeta;
     BTMETA31 *newmeta;
@@ -113,13 +104,7 @@ int *dirtyp;
  * PUBLIC: int __bam_31_lbtree
  * PUBLIC:      (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
  */
-int __bam_31_lbtree(dbp, real_name, flags, fhp, h, dirtyp)
-DB *dbp;
-char *real_name;
-uint32_t flags;
-DB_FH *fhp;
-PAGE *h;
-int *dirtyp;
+int __bam_31_lbtree(DB *dbp, char *real_name, uint32_t flags, DB_FH *fhp, PAGE *h, int *dirtyp)
 {
     BKEYDATA *bk;
     db_pgno_t pgno;

@@ -54,13 +54,8 @@
  * PUBLIC: int __bam_cmp __P((DBC *, const DBT *, PAGE *, uint32_t,
  * PUBLIC:    int (*)(DB *, const DBT *, const DBT *), int *));
  */
-int __bam_cmp(dbc, dbt, h, indx, func, cmpp)
-DBC *dbc;
-const DBT *dbt;
-PAGE *h;
-uint32_t indx;
-int (*func)(DB *, const DBT *, const DBT *);
-int *cmpp;
+int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
+    int (*func)(DB *, const DBT *, const DBT *), int *cmpp)
 {
     BINTERNAL *bi;
     BKEYDATA *bk;
@@ -149,9 +144,7 @@ int *cmpp;
  *
  * PUBLIC: int __bam_defcmp (DB *, const DBT *, const DBT *);
  */
-int __bam_defcmp(dbp, a, b)
-DB *dbp;
-const DBT *a, *b;
+int __bam_defcmp(DB *dbp, const DBT *a, const DBT *b)
 {
     size_t len;
     uint8_t *p1, *p2;

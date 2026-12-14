@@ -52,11 +52,7 @@
  *
  * PUBLIC: int __bam_rsearch (DBC *, db_recno_t *, uint32_t, int, int *);
  */
-int __bam_rsearch(dbc, recnop, flags, stop, exactp)
-DBC *dbc;
-db_recno_t *recnop;
-uint32_t flags;
-int stop, *exactp;
+int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *exactp)
 {
     BINTERNAL *bi;
     BTREE_CURSOR *cp;
@@ -366,9 +362,7 @@ done:
  *
  * PUBLIC: int __bam_adjust (DBC *, int32_t);
  */
-int __bam_adjust(dbc, adjust)
-DBC *dbc;
-int32_t adjust;
+int __bam_adjust(DBC *dbc, int32_t adjust)
 {
     BTREE_CURSOR *cp;
     DB *dbp;
@@ -417,9 +411,7 @@ int32_t adjust;
  *
  * PUBLIC: int __bam_nrecs (DBC *, db_recno_t *);
  */
-int __bam_nrecs(dbc, rep)
-DBC *dbc;
-db_recno_t *rep;
+int __bam_nrecs(DBC *dbc, db_recno_t *rep)
 {
     DB *dbp;
     DB_LOCK lock;
@@ -454,9 +446,7 @@ err:
  *
  * PUBLIC: db_recno_t __bam_total (DB *, PAGE *);
  */
-db_recno_t __bam_total(dbp, h)
-DB *dbp;
-PAGE *h;
+db_recno_t __bam_total(DB *dbp, PAGE *h)
 {
     db_recno_t nrecs;
     db_indx_t indx, top;

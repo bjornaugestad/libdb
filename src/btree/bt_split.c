@@ -56,10 +56,7 @@ static int __bam_root(DBC *, EPG *);
  *
  * PUBLIC: int __bam_split (DBC *, void *, db_pgno_t *);
  */
-int __bam_split(dbc, arg, root_pgnop)
-DBC *dbc;
-void *arg;
-db_pgno_t *root_pgnop;
+int __bam_split(DBC *dbc, void *arg, db_pgno_t *root_pgnop)
 {
     BTREE_CURSOR *cp;
     DB_LOCK metalock, next_lock;
@@ -196,9 +193,7 @@ done:
  * __bam_root --
  *	Split the root page of a btree.
  */
-static int __bam_root(dbc, cp)
-DBC *dbc;
-EPG *cp;
+static int __bam_root(DBC *dbc, EPG *cp)
 {
     DB *dbp;
     DBT log_dbt, rootent[2];
@@ -322,9 +317,7 @@ err:
  * __bam_page --
  *	Split the non-root page of a btree.
  */
-static int __bam_page(dbc, pp, cp)
-DBC *dbc;
-EPG *pp, *cp;
+static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
 {
     BTREE_CURSOR *bc;
     DB *dbp;
@@ -565,10 +558,7 @@ err:
  *	Fix up the btree root page after it has been split.
  * PUBLIC: int __bam_broot (DBC *, PAGE *, uint32_t, PAGE *, PAGE *);
  */
-int __bam_broot(dbc, rootp, split, lp, rp)
-DBC *dbc;
-uint32_t split;
-PAGE *rootp, *lp, *rp;
+int __bam_broot(DBC *dbc, PAGE *rootp, uint32_t split, PAGE *lp, PAGE *rp)
 {
     BINTERNAL bi, bi0, *child_bi;
     BKEYDATA *child_bk;
@@ -702,9 +692,7 @@ err:
  *	Fix up the recno root page after it has been split.
  * PUBLIC:  int __ram_root (DBC *, PAGE *, PAGE *, PAGE *);
  */
-int __ram_root(dbc, rootp, lp, rp)
-DBC *dbc;
-PAGE *rootp, *lp, *rp;
+int __ram_root(DBC *dbc, PAGE *rootp, PAGE *lp, PAGE *rp)
 {
     DB *dbp;
     DBT hdr;
@@ -765,12 +753,7 @@ PAGE *rootp, *lp, *rp;
  * PUBLIC: int __bam_pinsert
  * PUBLIC:     (DBC *, EPG *, uint32_t, PAGE *, PAGE *, int);
  */
-int __bam_pinsert(dbc, parent, split, lchild, rchild, flags)
-DBC *dbc;
-EPG *parent;
-uint32_t split;
-PAGE *lchild, *rchild;
-int flags;
+int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rchild, int flags)
 {
     BINTERNAL bi, *child_bi;
     BKEYDATA *child_bk, *tmp_bk;
@@ -1060,11 +1043,7 @@ pgfmt:
  * __bam_psplit --
  *	Do the real work of splitting the page.
  */
-static int __bam_psplit(dbc, cp, lp, rp, splitret)
-DBC *dbc;
-EPG *cp;
-PAGE *lp, *rp;
-db_indx_t *splitret;
+static int __bam_psplit(DBC *dbc, EPG *cp, PAGE *lp, PAGE *rp, db_indx_t *splitret)
 {
     DB *dbp;
     PAGE *pp;
@@ -1248,10 +1227,7 @@ sort:
  *
  * PUBLIC: int __bam_copy (DB *, PAGE *, PAGE *, uint32_t, uint32_t);
  */
-int __bam_copy(dbp, pp, cp, nxt, stop)
-DB *dbp;
-PAGE *pp, *cp;
-uint32_t nxt, stop;
+int __bam_copy(DB *dbp, PAGE *pp, PAGE *cp, uint32_t nxt, uint32_t stop)
 {
     BINTERNAL *bi, internal;
     db_indx_t *cinp, nbytes, off, *pinp;

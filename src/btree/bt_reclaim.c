@@ -19,11 +19,7 @@
  *
  * PUBLIC: int __bam_reclaim (DB *, DB_THREAD_INFO *, DB_TXN *, uint32_t);
  */
-int __bam_reclaim(dbp, ip, txn, flags)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-uint32_t flags;
+int __bam_reclaim(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags)
 {
     DBC *dbc;
     DB_LOCK meta_lock;
@@ -60,9 +56,7 @@ err:
  *
  * PUBLIC: int __bam_truncate (DBC *, uint32_t *);
  */
-int __bam_truncate(dbc, countp)
-DBC *dbc;
-uint32_t *countp;
+int __bam_truncate(DBC *dbc, uint32_t *countp)
 {
     uint32_t count;
     int ret;

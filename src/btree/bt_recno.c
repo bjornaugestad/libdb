@@ -100,13 +100,8 @@ static int __ram_ca_setorder(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void
  * PUBLIC: int __ram_open __P((DB *, DB_THREAD_INFO *,
  * PUBLIC:      DB_TXN *, const char *, db_pgno_t, uint32_t));
  */
-int __ram_open(dbp, ip, txn, name, base_pgno, flags)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-const char *name;
-db_pgno_t base_pgno;
-uint32_t flags;
+int __ram_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pgno_t base_pgno,
+    uint32_t flags)
 {
     BTREE *t;
     DBC *dbc;
@@ -153,9 +148,7 @@ uint32_t flags;
  *
  * PUBLIC: int __ram_append (DBC *, DBT *, DBT *);
  */
-int __ram_append(dbc, key, data)
-DBC *dbc;
-DBT *key, *data;
+int __ram_append(DBC *dbc, DBT *key, DBT *data)
 {
     BTREE_CURSOR *cp;
     int ret;
@@ -187,9 +180,7 @@ DBT *key, *data;
  *
  * PUBLIC: int __ramc_del (DBC *, uint32_t);
  */
-int __ramc_del(dbc, flags)
-DBC *dbc;
-uint32_t flags;
+int __ramc_del(DBC *dbc, uint32_t flags)
 {
     BKEYDATA bk;
     BTREE *t;
@@ -346,11 +337,7 @@ err:
  * PUBLIC: int __ramc_get
  * PUBLIC:     (DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
  */
-int __ramc_get(dbc, key, data, flags, pgnop)
-DBC *dbc;
-DBT *key, *data;
-uint32_t flags;
-db_pgno_t *pgnop;
+int __ramc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
 {
     BTREE_CURSOR *cp;
     DB *dbp;
@@ -587,11 +574,7 @@ err:
  *
  * PUBLIC: int __ramc_put (DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
  */
-int __ramc_put(dbc, key, data, flags, pgnop)
-DBC *dbc;
-DBT *key, *data;
-uint32_t flags;
-db_pgno_t *pgnop;
+int __ramc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
 {
     BTREE_CURSOR *cp;
     DB *dbp;
@@ -749,12 +732,8 @@ err:
     return (ret);
 }
 
-static int __ram_ca_getorder(dbc, my_dbc, orderp, root_pgno, recno, args)
-DBC *dbc, *my_dbc;
-uint32_t *orderp;
-db_pgno_t root_pgno;
-uint32_t recno;
-void *args;
+static int __ram_ca_getorder(DBC *dbc, DBC *my_dbc, uint32_t *orderp, db_pgno_t root_pgno,
+    uint32_t recno, void *args)
 {
     BTREE_CURSOR *cp;
 
@@ -765,12 +744,8 @@ void *args;
     return (0);
 }
 
-static int __ram_ca_setorder(dbc, my_dbc, foundp, pgno, order, args)
-DBC *dbc, *my_dbc;
-uint32_t *foundp;
-db_pgno_t pgno;
-uint32_t order;
-void *args;
+static int __ram_ca_setorder(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t pgno,
+    uint32_t order, void *args)
 {
     BTREE_CURSOR *cp, *cp_arg;
     int adjusted;
@@ -861,10 +836,7 @@ iafter:
  *
  * PUBLIC: int __ram_ca (DBC *, ca_recno_arg, int *);
  */
-int __ram_ca(dbc_arg, op, foundp)
-DBC *dbc_arg;
-ca_recno_arg op;
-int *foundp;
+int __ram_ca(DBC *dbc_arg, ca_recno_arg op, int *foundp)
 {
     BTREE_CURSOR *cp_arg;
     DB *dbp;
@@ -914,11 +886,7 @@ int *foundp;
  *
  * PUBLIC: int __ram_getno (DBC *, const DBT *, db_recno_t *, int);
  */
-int __ram_getno(dbc, key, rep, can_create)
-DBC *dbc;
-const DBT *key;
-db_recno_t *rep;
-int can_create;
+int __ram_getno(DBC *dbc, const DBT *key, db_recno_t *rep, int can_create)
 {
     DB *dbp;
     db_recno_t recno;
@@ -950,10 +918,7 @@ int can_create;
  * __ram_update --
  *	Ensure the tree has records up to and including the specified one.
  */
-static int __ram_update(dbc, recno, can_create)
-DBC *dbc;
-db_recno_t recno;
-int can_create;
+static int __ram_update(DBC *dbc, db_recno_t recno, int can_create)
 {
     BTREE *t;
     DB *dbp;
@@ -1005,8 +970,7 @@ int can_create;
  * __ram_source --
  *	Load information about the backing file.
  */
-static int __ram_source(dbp)
-DB *dbp;
+static int __ram_source(DB *dbp)
 {
     BTREE *t;
     ENV *env;
@@ -1044,8 +1008,7 @@ DB *dbp;
  *
  * PUBLIC: int __ram_writeback (DB *);
  */
-int __ram_writeback(dbp)
-DB *dbp;
+int __ram_writeback(DB *dbp)
 {
     BTREE *t;
     DBC *dbc;
@@ -1196,9 +1159,7 @@ done: /* Close the file descriptor. */
  * __ram_sread --
  *	Read records from a source file.
  */
-static int __ram_sread(dbc, top)
-DBC *dbc;
-db_recno_t top;
+static int __ram_sread(DBC *dbc, db_recno_t top)
 {
     BTREE *t;
     DB *dbp;
@@ -1295,11 +1256,7 @@ err:
  * __ram_add --
  *	Add records into the tree.
  */
-static int __ram_add(dbc, recnop, data, flags, bi_flags)
-DBC *dbc;
-db_recno_t *recnop;
-DBT *data;
-uint32_t flags, bi_flags;
+static int __ram_add(DBC *dbc, db_recno_t *recnop, DBT *data, uint32_t flags, uint32_t bi_flags)
 {
     BTREE_CURSOR *cp;
     int exact, ret, stack, t_ret;

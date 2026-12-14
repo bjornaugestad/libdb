@@ -55,10 +55,7 @@
  *
  * PUBLIC: int __bam_ditem (DBC *, PAGE *, uint32_t);
  */
-int __bam_ditem(dbc, h, indx)
-DBC *dbc;
-PAGE *h;
-uint32_t indx;
+int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
 {
     BINTERNAL *bi;
     BKEYDATA *bk;
@@ -157,11 +154,7 @@ uint32_t indx;
  *
  * PUBLIC: int __bam_adjindx (DBC *, PAGE *, uint32_t, uint32_t, int);
  */
-int __bam_adjindx(dbc, h, indx, indx_copy, is_insert)
-DBC *dbc;
-PAGE *h;
-uint32_t indx, indx_copy;
-int is_insert;
+int __bam_adjindx(DBC *dbc, PAGE *h, uint32_t indx, uint32_t indx_copy, int is_insert)
 {
     DB *dbp;
     db_indx_t copy, *inp;
@@ -200,10 +193,7 @@ int is_insert;
  *
  * PUBLIC: int __bam_dpages (DBC *, int, int);
  */
-int __bam_dpages(dbc, use_top, flags)
-DBC *dbc;
-int use_top;
-int flags;
+int __bam_dpages(DBC *dbc, int use_top, int flags)
 {
     BINTERNAL *bi;
     BTREE_CURSOR *cp;
@@ -483,9 +473,7 @@ stop:
  *
  * PUBLIC: int __bam_pupdate (DBC *, PAGE *);
  */
-int __bam_pupdate(dbc, lpg)
-DBC *dbc;
-PAGE *lpg;
+int __bam_pupdate(DBC *dbc, PAGE *lpg)
 {
     BTREE_CURSOR *cp;
     ENV *env;

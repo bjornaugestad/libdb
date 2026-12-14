@@ -22,10 +22,7 @@
  *
  * PUBLIC: int __bam_stat (DBC *, void *, uint32_t);
  */
-int __bam_stat(dbc, spp, flags)
-DBC *dbc;
-void *spp;
-uint32_t flags;
+int __bam_stat(DBC *dbc, void *spp, uint32_t flags)
 {
     BTMETA *meta;
     BTREE *t;
@@ -203,9 +200,7 @@ err: /* Discard the second page. */
  *
  * PUBLIC: int __bam_stat_print (DBC *, uint32_t);
  */
-int __bam_stat_print(dbc, flags)
-DBC *dbc;
-uint32_t flags;
+int __bam_stat_print(DBC *dbc, uint32_t flags)
 {
     static const FN fn[] = {{BTM_DUP, "duplicates"},
                             {BTM_RECNO, "recno"},
@@ -301,11 +296,7 @@ uint32_t flags;
  *
  * PUBLIC: int __bam_stat_callback (DBC *, PAGE *, void *, int *);
  */
-int __bam_stat_callback(dbc, h, cookie, putp)
-DBC *dbc;
-PAGE *h;
-void *cookie;
-int *putp;
+int __bam_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
 {
     DB *dbp;
     DB_BTREE_STAT *sp;
@@ -409,7 +400,7 @@ int *putp;
  *
  * PUBLIC: void __bam_print_cursor (DBC *);
  */
-void __bam_print_cursor(dbc) DBC *dbc;
+void __bam_print_cursor(DBC *dbc)
 {
     static const FN fn[] = {
         {C_DELETED, "C_DELETED"}, {C_RECNUM, "C_RECNUM"}, {C_RENUMBER, "C_RENUMBER"}, {0, NULL}};
@@ -451,11 +442,7 @@ uint32_t flags;
  *
  * PUBLIC: int __bam_key_range (DBC *, DBT *, DB_KEY_RANGE *, uint32_t);
  */
-int __bam_key_range(dbc, dbt, kp, flags)
-DBC *dbc;
-DBT *dbt;
-DB_KEY_RANGE *kp;
-uint32_t flags;
+int __bam_key_range(DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
 {
     BTREE_CURSOR *cp;
     EPG *sp;
@@ -519,12 +506,8 @@ uint32_t flags;
  * PUBLIC: int __bam_traverse __P((DBC *, db_lockmode_t,
  * PUBLIC:     db_pgno_t, int (*)(DBC *, PAGE *, void *, int *), void *));
  */
-int __bam_traverse(dbc, mode, root_pgno, callback, cookie)
-DBC *dbc;
-db_lockmode_t mode;
-db_pgno_t root_pgno;
-int (*callback)(DBC *, PAGE *, void *, int *);
-void *cookie;
+int __bam_traverse(DBC *dbc, db_lockmode_t mode, db_pgno_t root_pgno,
+    int (*callback)(DBC *, PAGE *, void *, int *), void *cookie)
 {
     BINTERNAL *bi;
     BKEYDATA *bk;

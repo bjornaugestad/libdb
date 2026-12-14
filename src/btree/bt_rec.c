@@ -24,12 +24,7 @@
  * PUBLIC: int __bam_split_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __bam_split_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __bam_split_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_split_args *argp;
     DB_THREAD_INFO *ip;
@@ -332,12 +327,7 @@ out: /* Free any pages that are left. */
  * PUBLIC: int __bam_split_48_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __bam_split_48_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __bam_split_48_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_split_48_args *argp;
     DB_THREAD_INFO *ip;
@@ -639,12 +629,7 @@ out: /* Free any pages that are left. */
  * PUBLIC: int __bam_split_42_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __bam_split_42_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __bam_split_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_split_42_args *argp;
     DB_THREAD_INFO *ip;
@@ -916,12 +901,7 @@ out: /* Free any pages that weren't dirtied. */
  * PUBLIC: int __bam_rsplit_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __bam_rsplit_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __bam_rsplit_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_rsplit_args *argp;
     DB_THREAD_INFO *ip;
@@ -1029,12 +1009,7 @@ out:
  * PUBLIC: int __bam_adj_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __bam_adj_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __bam_adj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_adj_args *argp;
     DB_THREAD_INFO *ip;
@@ -1098,12 +1073,7 @@ out:
  * PUBLIC: int __bam_cadjust_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __bam_cadjust_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __bam_cadjust_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_cadjust_args *argp;
     DB_THREAD_INFO *ip;
@@ -1179,12 +1149,7 @@ out:
  * PUBLIC: int __bam_cdel_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __bam_cdel_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __bam_cdel_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_cdel_args *argp;
     DB_THREAD_INFO *ip;
@@ -1252,12 +1217,7 @@ out:
  * PUBLIC: int __bam_repl_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __bam_repl_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __bam_repl_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_repl_args *argp;
     DB_THREAD_INFO *ip;
@@ -1369,12 +1329,7 @@ out:
  * PUBLIC: int __bam_irep_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __bam_irep_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __bam_irep_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_irep_args *argp;
     BINTERNAL *bn;
@@ -1439,12 +1394,7 @@ out:
  * PUBLIC: int __bam_root_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __bam_root_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __bam_root_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_root_args *argp;
     DB_THREAD_INFO *ip;
@@ -1504,12 +1454,7 @@ out:
  * PUBLIC: int __bam_curadj_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __bam_curadj_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __bam_curadj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_curadj_args *argp;
     DB_THREAD_INFO *ip;
@@ -1563,12 +1508,7 @@ out:
  * PUBLIC: int __bam_rcuradj_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __bam_rcuradj_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __bam_rcuradj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_rcuradj_args *argp;
     DB_THREAD_INFO *ip;
@@ -1647,12 +1587,7 @@ out:
  * PUBLIC: int __bam_merge_44_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __bam_merge_44_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __bam_merge_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_merge_44_args *argp;
     DB_THREAD_INFO *ip;
@@ -1815,12 +1750,7 @@ out:
  * PUBLIC: int __bam_relink_43_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __bam_relink_43_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __bam_relink_43_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_relink_43_args *argp;
     DB_THREAD_INFO *ip;

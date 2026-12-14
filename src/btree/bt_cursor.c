@@ -178,9 +178,7 @@ static int __bam_getlte(DBC *, DBT *, DBT *);
  *
  * PUBLIC: int __bamc_init (DBC *, DBTYPE);
  */
-int __bamc_init(dbc, dbtype)
-DBC *dbc;
-DBTYPE dbtype;
+int __bamc_init(DBC *dbc, DBTYPE dbtype)
 {
     ENV *env;
     int ret;
@@ -243,8 +241,7 @@ DBTYPE dbtype;
  *
  * PUBLIC: int __bamc_refresh (DBC *);
  */
-int __bamc_refresh(dbc)
-DBC *dbc;
+int __bamc_refresh(DBC *dbc)
 {
     BTREE *t;
     BTREE_CURSOR *cp;
@@ -318,10 +315,7 @@ DBC *dbc;
  * __bamc_close --
  *	Close down the cursor.
  */
-static int __bamc_close(dbc, root_pgno, rmroot)
-DBC *dbc;
-db_pgno_t root_pgno;
-int *rmroot;
+static int __bamc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
 {
     BTREE_CURSOR *cp, *cp_opd, *cp_c;
     DB *dbp;
@@ -631,9 +625,7 @@ done: /*
  *
  * PUBLIC: int __bamc_cmp (DBC *, DBC *, int *);
  */
-int __bamc_cmp(dbc, other_dbc, result)
-DBC *dbc, *other_dbc;
-int *result;
+int __bamc_cmp(DBC *dbc, DBC *other_dbc, int *result)
 {
     ENV *env;
     BTREE_CURSOR *bcp, *obcp;
@@ -654,8 +646,7 @@ int *result;
  * __bamc_destroy --
  *	Close a single cursor -- internal version.
  */
-static int __bamc_destroy(dbc)
-DBC *dbc;
+static int __bamc_destroy(DBC *dbc)
 {
     BTREE_CURSOR *cp;
     ENV *env;
@@ -689,9 +680,7 @@ DBC *dbc;
  *
  * PUBLIC: int __bamc_count (DBC *, db_recno_t *);
  */
-int __bamc_count(dbc, recnop)
-DBC *dbc;
-db_recno_t *recnop;
+int __bamc_count(DBC *dbc, db_recno_t *recnop)
 {
     BTREE_CURSOR *cp;
     DB *dbp;
@@ -771,9 +760,7 @@ db_recno_t *recnop;
  * __bamc_del --
  *	Delete using a cursor.
  */
-static int __bamc_del(dbc, flags)
-DBC *dbc;
-uint32_t flags;
+static int __bamc_del(DBC *dbc, uint32_t flags)
 {
     BTREE_CURSOR *cp;
     DB *dbp;
@@ -870,9 +857,7 @@ err: /*
  *
  * PUBLIC: int __bamc_dup (DBC *, DBC *, uint32_t);
  */
-int __bamc_dup(orig_dbc, new_dbc, flags)
-DBC *orig_dbc, *new_dbc;
-uint32_t flags;
+int __bamc_dup(DBC *orig_dbc, DBC *new_dbc, uint32_t flags)
 {
     BTREE_CURSOR *orig, *new;
 
@@ -895,11 +880,7 @@ uint32_t flags;
  * __bamc_get --
  *	Get using a cursor (btree).
  */
-static int __bamc_get(dbc, key, data, flags, pgnop)
-DBC *dbc;
-DBT *key, *data;
-uint32_t flags;
-db_pgno_t *pgnop;
+static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
 {
     BTREE_CURSOR *cp;
     DB *dbp;
@@ -1105,8 +1086,7 @@ err: /*
     return (ret);
 }
 
-static int __bam_get_prev(dbc)
-DBC *dbc;
+static int __bam_get_prev(DBC *dbc)
 {
     BTREE_CURSOR *cp;
     DBT key, data;
@@ -1130,10 +1110,7 @@ DBC *dbc;
 /*
  * __bam_bulk -- Return bulk data from a btree.
  */
-static int __bam_bulk(dbc, data, flags)
-DBC *dbc;
-DBT *data;
-uint32_t flags;
+static int __bam_bulk(DBC *dbc, DBT *data, uint32_t flags)
 {
     BKEYDATA *bk;
     BOVERFLOW *bo;
@@ -1461,11 +1438,7 @@ get_space:
  * PUBLIC: int __bam_bulk_overflow
  * PUBLIC:    (DBC *, uint32_t, db_pgno_t, uint8_t *);
  */
-int __bam_bulk_overflow(dbc, len, pgno, dp)
-DBC *dbc;
-uint32_t len;
-db_pgno_t pgno;
-uint8_t *dp;
+int __bam_bulk_overflow(DBC *dbc, uint32_t len, db_pgno_t pgno, uint8_t *dp)
 {
     DBT dbt;
 
@@ -1485,14 +1458,8 @@ uint8_t *dp;
  * PUBLIC:       db_pgno_t, uint8_t *, int32_t *,
  * PUBLIC:	 int32_t **, uint8_t **, uint32_t *, int));
  */
-int __bam_bulk_duplicates(dbc, pgno, dbuf, keyoff, offpp, dpp, spacep, no_dup)
-DBC *dbc;
-db_pgno_t pgno;
-uint8_t *dbuf;
-int32_t *keyoff, **offpp;
-uint8_t **dpp;
-uint32_t *spacep;
-int no_dup;
+int __bam_bulk_duplicates(DBC *dbc, db_pgno_t pgno, uint8_t *dbuf, int32_t *keyoff, int32_t **offpp,
+    uint8_t **dpp, uint32_t *spacep, int no_dup)
 {
     BKEYDATA *bk;
     BOVERFLOW *bo;
@@ -1664,9 +1631,7 @@ close_opd:
  * __bam_getbothc --
  *	Search for a matching data item on a join.
  */
-static int __bam_getbothc(dbc, data)
-DBC *dbc;
-DBT *data;
+static int __bam_getbothc(DBC *dbc, DBT *data)
 {
     BTREE_CURSOR *cp;
     DB *dbp;
@@ -1740,9 +1705,7 @@ DBT *data;
  *	OPD manipulation as well - no need to return to the caller to
  *	perform more OPD movements.
  */
-static int __bam_getlte(dbc, key, data)
-DBC *dbc;
-DBT *key, *data;
+static int __bam_getlte(DBC *dbc, DBT *key, DBT *data)
 {
     BTREE_CURSOR *cp, *ocp;
     DB *dbp;
@@ -1876,10 +1839,7 @@ find_last_dup:
  * __bam_getboth_finddatum --
  *	Find a matching on-page data item.
  */
-static int __bam_getboth_finddatum(dbc, data, flags)
-DBC *dbc;
-DBT *data;
-uint32_t flags;
+static int __bam_getboth_finddatum(DBC *dbc, DBT *data, uint32_t flags)
 {
     BTREE_CURSOR *cp;
     DB *dbp;
@@ -1978,11 +1938,7 @@ uint32_t flags;
  * __bamc_put --
  *	Put using a cursor.
  */
-static int __bamc_put(dbc, key, data, flags, pgnop)
-DBC *dbc;
-DBT *key, *data;
-uint32_t flags;
-db_pgno_t *pgnop;
+static int __bamc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
 {
     BTREE *t;
     BTREE_CURSOR *cp;
@@ -2314,9 +2270,7 @@ done: /*
  *
  * PUBLIC: int __bamc_rget (DBC *, DBT *);
  */
-int __bamc_rget(dbc, data)
-DBC *dbc;
-DBT *data;
+int __bamc_rget(DBC *dbc, DBT *data)
 {
     BTREE_CURSOR *cp;
     DB *dbp;
@@ -2363,8 +2317,7 @@ err:
  * __bamc_writelock --
  *	Upgrade the cursor to a write lock.
  */
-static int __bamc_writelock(dbc)
-DBC *dbc;
+static int __bamc_writelock(DBC *dbc)
 {
     BTREE_CURSOR *cp;
     int ret;
@@ -2388,9 +2341,7 @@ DBC *dbc;
  * __bamc_next --
  *	Move to the next record.
  */
-static int __bamc_next(dbc, initial_move, deleted_okay)
-DBC *dbc;
-int initial_move, deleted_okay;
+static int __bamc_next(DBC *dbc, int initial_move, int deleted_okay)
 {
     BTREE_CURSOR *cp;
     db_indx_t adjust;
@@ -2455,8 +2406,7 @@ int initial_move, deleted_okay;
  * __bamc_prev --
  *	Move to the previous record.
  */
-static int __bamc_prev(dbc)
-DBC *dbc;
+static int __bamc_prev(DBC *dbc)
 {
     BTREE_CURSOR *cp;
     db_indx_t adjust;
@@ -2515,12 +2465,7 @@ DBC *dbc;
  * __bamc_search --
  *	Move to a specified record.
  */
-static int __bamc_search(dbc, root_pgno, key, flags, exactp)
-DBC *dbc;
-db_pgno_t root_pgno;
-const DBT *key;
-uint32_t flags;
-int *exactp;
+static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t flags, int *exactp)
 {
     BTREE *t;
     BTREE_CURSOR *cp;
@@ -2765,8 +2710,7 @@ done: /* Initialize the cursor from the stack. */
  * __bamc_physdel --
  *	Physically remove an item from the page.
  */
-static int __bamc_physdel(dbc)
-DBC *dbc;
+static int __bamc_physdel(DBC *dbc)
 {
     BTREE_CURSOR *cp;
     DB *dbp;
@@ -2906,8 +2850,7 @@ err:
  * __bamc_getstack --
  *	Acquire a full stack for a cursor.
  */
-static int __bamc_getstack(dbc)
-DBC *dbc;
+static int __bamc_getstack(DBC *dbc)
 {
     BTREE_CURSOR *cp;
     DB *dbp;
@@ -2948,9 +2891,7 @@ DBC *dbc;
  *	Return if the cursor references an off-page duplicate tree via its
  *	page number.
  */
-static int __bam_isopd(dbc, pgnop)
-DBC *dbc;
-db_pgno_t *pgnop;
+static int __bam_isopd(DBC *dbc, db_pgno_t *pgnop)
 {
     BOVERFLOW *bo;
 
@@ -2972,10 +2913,7 @@ db_pgno_t *pgnop;
  *	cursor pins it).  An empty tree counts as all-deleted.  Short-circuits
  *	at the first live item, so a set with live members costs one page.
  */
-static int __bam_opd_alldel(dbc, root, allp)
-DBC *dbc;
-db_pgno_t root;
-int *allp;
+static int __bam_opd_alldel(DBC *dbc, db_pgno_t root, int *allp)
 {
     DB *dbp;
     DB_MPOOLFILE *mpf;
@@ -3030,10 +2968,7 @@ int *allp;
  *	Handles both an on-page set (slots sharing inp[indx]) and an off-page
  *	duplicate tree (a B_DUPLICATE item whose tree is walked).
  */
-static int __bam_dup_alldeleted(dbc, key, gonep)
-DBC *dbc;
-DBT *key;
-int *gonep;
+static int __bam_dup_alldeleted(DBC *dbc, DBT *key, int *gonep)
 {
     BKEYDATA *bk;
     BOVERFLOW *bo;
@@ -3126,9 +3061,7 @@ int *gonep;
  *	key bytes -- the pre-R2 behaviour, which is a single valid set, not
  *	corruption.  KNOWN-ISSUES records this narrow residual.
  */
-static int __bam_dup_rekey(dbc, key)
-DBC *dbc;
-DBT *key;
+static int __bam_dup_rekey(DBC *dbc, DBT *key)
 {
     BKEYDATA *bk;
     BOVERFLOW *bop;
@@ -3194,9 +3127,7 @@ DBT *key;
  *	The data slot (indx + O_INDX) is a B_DUPLICATE pointer and is left
  *	untouched; only the key half of the pair is replaced.
  */
-static int __bam_rekey_slot(dbc, key)
-DBC *dbc;
-DBT *key;
+static int __bam_rekey_slot(DBC *dbc, DBT *key)
 {
     BKEYDATA *bk;
     BOVERFLOW bo;
@@ -3255,9 +3186,7 @@ DBT *key;
  *	Return if the current position has any data.
  * PUBLIC: int  __bam_opd_exists (DBC *, db_pgno_t);
  */
-int __bam_opd_exists(dbc, pgno)
-DBC *dbc;
-db_pgno_t pgno;
+int __bam_opd_exists(DBC *dbc, db_pgno_t pgno)
 {
     PAGE *h;
     int ret;
