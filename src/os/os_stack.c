@@ -3,16 +3,12 @@
  *
  * Copyright (c) 2001, 2013 Oracle and/or its affiliates.  All rights reserved.
  *
- * $Id$
  */
 
-#include "db_config.h"
-
-#include "db_int.h"
-#if defined(HAVE_SYSTEM_INCLUDE_FILES) && defined(HAVE_BACKTRACE) &&                               \
-    defined(HAVE_BACKTRACE_SYMBOLS) && defined(HAVE_EXECINFO_H)
 #include <execinfo.h>
-#endif
+
+#include "db_config.h"
+#include "db_int.h"
 
 /*
  * __os_stack --
