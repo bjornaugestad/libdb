@@ -67,7 +67,7 @@ int __db_sim_active()
 
 uint64_t __db_sim_seed()
 {
-    return (g_sim_seed);
+    return g_sim_seed;
 }
 
 /* ---- determinism guard ---- */
@@ -125,7 +125,7 @@ unsigned long __db_sim_fault_count(cls)
 int cls;
 {
     if (cls < 0 || cls >= DB_SIM_FC_NCLASSES)
-        return (0);
+        return 0;
     return (atomic_load_explicit(&g_fc[cls], memory_order_relaxed));
 }
 
@@ -141,21 +141,21 @@ int cls;
 {
     switch (cls) {
     case DB_SIM_FC_TORN:
-        return ("torn");
+        return "torn";
     case DB_SIM_FC_ENOSPC:
-        return ("enospc");
+        return "enospc";
     case DB_SIM_FC_CORRUPT:
-        return ("corrupt");
+        return "corrupt";
     case DB_SIM_FC_STALE:
-        return ("stale");
+        return "stale";
     case DB_SIM_FC_LATENCY:
-        return ("latency");
+        return "latency";
     case DB_SIM_FC_SHORTEIO:
-        return ("shorteio");
+        return "shorteio";
     case DB_SIM_FC_CLOCK:
-        return ("clock");
+        return "clock";
     default:
-        return ("?");
+        return "?";
     }
 }
 
@@ -196,7 +196,7 @@ uint64_t __db_sim_rng(s)
 int s;
 {
     if (!__db_sim_active())
-        return (0);
+        return 0;
     if (s < 0 || s >= DB_SIM_RNG_NSTREAMS)
         s = DB_SIM_RNG_APP;
     return (splitmix64(&g_sim_stream[s]));
@@ -207,7 +207,7 @@ int s;
 uint64_t bound;
 {
     if (bound == 0)
-        return (0);
+        return 0;
     /* Modulo bias over a 64-bit draw with a small bound is negligible
 	 * and -- crucially -- deterministic. */
     return (__db_sim_rng(s) % bound);
@@ -219,11 +219,11 @@ int __db_sim_fault(pct_per_1000)
 unsigned pct_per_1000;
 {
     if (!__db_sim_active())
-        return (0);
+        return 0;
     if (pct_per_1000 == 0)
-        return (0);
+        return 0;
     if (pct_per_1000 >= 1000)
-        return (1);
+        return 1;
     return (__db_sim_rng_range(DB_SIM_RNG_FAULT, 1000) < pct_per_1000);
 }
 
@@ -281,21 +281,21 @@ int __db_sim_buggify(name) const char *name;
     int i, n, pct, decision;
 
     if (name == NULL)
-        return (0);
+        return 0;
     if (!atomic_load_explicit(&g_bug_on, memory_order_acquire))
-        return (0);
+        return 0;
     if (!__db_sim_active())
-        return (0);
+        return 0;
 
     n = atomic_load_explicit(&g_bug_n, memory_order_relaxed);
     for (i = 0; i < n; i++)
         if (strncmp(g_bug_name[i], name, sizeof(g_bug_name[0])) == 0) {
             g_bug_reached[i]++;
-            return (g_bug_decided[i]);
+            return g_bug_decided[i];
         }
 
     if (n >= DB_SIM_BUG_MAX)
-        return (0); /* table full: no buggify */
+        return 0; /* table full: no buggify */
     pct = atomic_load_explicit(&g_bug_pct, memory_order_relaxed);
     if (pct == 0)
         decision = 0;
@@ -308,7 +308,7 @@ int __db_sim_buggify(name) const char *name;
     g_bug_decided[n] = (signed char)decision;
     g_bug_reached[n] = 1;
     atomic_store_explicit(&g_bug_n, n + 1, memory_order_relaxed);
-    return (decision);
+    return decision;
 }
 
 /*
@@ -324,24 +324,24 @@ const char *__db_sim_buggify_point_name(idx)
 int idx;
 {
     if (idx < 0 || idx >= atomic_load_explicit(&g_bug_n, memory_order_relaxed))
-        return (NULL);
-    return (g_bug_name[idx]);
+        return NULL;
+    return g_bug_name[idx];
 }
 
 unsigned long __db_sim_buggify_point_reached(idx)
 int idx;
 {
     if (idx < 0 || idx >= atomic_load_explicit(&g_bug_n, memory_order_relaxed))
-        return (0);
-    return (g_bug_reached[idx]);
+        return 0;
+    return g_bug_reached[idx];
 }
 
 int __db_sim_buggify_point_activated(idx)
 int idx;
 {
     if (idx < 0 || idx >= atomic_load_explicit(&g_bug_n, memory_order_relaxed))
-        return (0);
-    return (g_bug_decided[idx]);
+        return 0;
+    return g_bug_decided[idx];
 }
 
 /*
@@ -355,12 +355,12 @@ int __db_sim_buggify_decided(name) const char *name;
     int i, n;
 
     if (name == NULL)
-        return (-1);
+        return -1;
     n = atomic_load_explicit(&g_bug_n, memory_order_relaxed);
     for (i = 0; i < n; i++)
         if (strncmp(g_bug_name[i], name, sizeof(g_bug_name[0])) == 0)
-            return (g_bug_decided[i]);
-    return (-1);
+            return g_bug_decided[i];
+    return -1;
 }
 
 /* ---- simulated I/O faults ---- */
@@ -394,11 +394,11 @@ int64_t __db_sim_io_latency()
     int64_t lo, hi;
 
     if (!__db_sim_io_faults_active() || !__db_sim_active())
-        return (0);
+        return 0;
     lo = atomic_load_explicit(&g_io_lat_min_ns, memory_order_relaxed);
     hi = atomic_load_explicit(&g_io_lat_max_ns, memory_order_relaxed);
     if (hi <= lo)
-        return (lo);
+        return lo;
     return (lo + (int64_t)__db_sim_rng_range(DB_SIM_RNG_IO, (uint64_t)(hi - lo + 1)));
 }
 
@@ -407,19 +407,19 @@ int __db_sim_io_should_fault()
     int pct;
 
     if (!__db_sim_io_faults_active() || !__db_sim_active())
-        return (0);
+        return 0;
     pct = atomic_load_explicit(&g_io_fault_pct, memory_order_relaxed);
     if (pct == 0)
-        return (0);
+        return 0;
     if (pct >= 1000) {
         fc_hit(DB_SIM_FC_SHORTEIO);
-        return (1);
+        return 1;
     }
     if ((int)__db_sim_rng_range(DB_SIM_RNG_IO, 1000) < pct) {
         fc_hit(DB_SIM_FC_SHORTEIO);
-        return (1);
+        return 1;
     }
-    return (0);
+    return 0;
 }
 
 void __db_sim_io_enospc_enable(pct_per_1000) unsigned pct_per_1000;
@@ -434,12 +434,12 @@ int __db_sim_io_enospc()
     int pct = atomic_load_explicit(&g_io_enospc_pct, memory_order_acquire);
 
     if (pct <= 0 || !__db_sim_active())
-        return (0);
+        return 0;
     if ((int)__db_sim_rng_range(DB_SIM_RNG_IO, 1000) < pct) {
         fc_hit(DB_SIM_FC_ENOSPC);
-        return (1);
+        return 1;
     }
-    return (0);
+    return 0;
 }
 
 /* ---- torn write / corrupt read ---- */
@@ -460,12 +460,12 @@ static int io_should_corrupt()
     int pct;
 
     if (!atomic_load_explicit(&g_io_corrupt_on, memory_order_acquire) || !__db_sim_active())
-        return (0);
+        return 0;
     pct = atomic_load_explicit(&g_io_corrupt_pct, memory_order_relaxed);
     if (pct == 0)
-        return (0);
+        return 0;
     if (pct >= 1000)
-        return (1);
+        return 1;
     return ((int)__db_sim_rng_range(DB_SIM_RNG_IO, 1000) < pct);
 }
 
@@ -473,7 +473,7 @@ int __db_sim_io_torn_prefix(full_len)
 int full_len;
 {
     if (full_len < 2 || !io_should_corrupt())
-        return (full_len);
+        return full_len;
     fc_hit(DB_SIM_FC_TORN);
     /* Persist a strict prefix in [1, full_len-1] -- a torn write always
 	 * loses at least the last byte -- but report full success. */
@@ -484,7 +484,7 @@ int __db_sim_io_flip_byte(len)
 int len;
 {
     if (len <= 0 || !io_should_corrupt())
-        return (-1);
+        return -1;
     fc_hit(DB_SIM_FC_CORRUPT);
     return ((int)__db_sim_rng_range(DB_SIM_RNG_IO, (uint64_t)len));
 }
@@ -553,7 +553,7 @@ uint64_t key;
 
     for (k = 0; k < DB_SIM_WB_FILES; k++) {
         if (g_wb[k].used && g_wb[k].key == key)
-            return (&g_wb[k]);
+            return &g_wb[k];
         if (free_k < 0 && !g_wb[k].used)
             free_k = k;
     }
@@ -563,9 +563,9 @@ uint64_t key;
         g_wb[free_k].written_end = 0;
         g_wb[free_k].durable_end = 0;
         g_wb[free_k].name[0] = '\0';
-        return (&g_wb[free_k]);
+        return &g_wb[free_k];
     }
-    return (NULL); /* table full: this file is not tracked (bounded) */
+    return NULL; /* table full: this file is not tracked (bounded) */
 }
 
 /*
@@ -633,9 +633,9 @@ uint64_t key;
     struct sim_wb_ent *e;
 
     if (!__db_sim_wb_active())
-        return (0);
+        return 0;
     e = wb_slot(key);
-    return (e != NULL ? e->written_end : 0);
+    return e != NULL ? e->written_end : 0;
 }
 
 uint64_t __db_sim_io_durable_end(key)
@@ -644,9 +644,9 @@ uint64_t key;
     struct sim_wb_ent *e;
 
     if (!__db_sim_wb_active())
-        return (0);
+        return 0;
     e = wb_slot(key);
-    return (e != NULL ? e->durable_end : 0);
+    return e != NULL ? e->durable_end : 0;
 }
 
 /*
@@ -667,7 +667,7 @@ int __db_sim_wb_crash()
     int k, n = 0;
 
     if (!__db_sim_wb_active())
-        return (0);
+        return 0;
     for (k = 0; k < DB_SIM_WB_FILES; k++) {
         if (!g_wb[k].used || g_wb[k].name[0] == '\0')
             continue;
@@ -678,7 +678,7 @@ int __db_sim_wb_crash()
         /* After the crash the volatile cache is gone: written == durable. */
         g_wb[k].written_end = g_wb[k].durable_end;
     }
-    return (n);
+    return n;
 }
 
 /* ---- crash-DURING-recovery model ----
@@ -829,9 +829,9 @@ int len;
 
     pct = atomic_load_explicit(&g_stale_pct, memory_order_acquire);
     if (pct <= 0 || !__db_sim_active() || buf == NULL || len <= 0)
-        return (0);
+        return 0;
     if ((int)__db_sim_rng_range(DB_SIM_RNG_IO, 1000) >= pct)
-        return (0);
+        return 0;
     /* Newest matching prior version wins. */
     h = atomic_load_explicit(&g_stale_head, memory_order_relaxed);
     for (i = 0; i < DB_SIM_STALE_RING; i++) {
@@ -840,10 +840,10 @@ int len;
             int cp = g_stale[k].len < len ? g_stale[k].len : len;
             memcpy(buf, g_stale[k].buf, (size_t)cp);
             fc_hit(DB_SIM_FC_STALE);
-            return (1);
+            return 1;
         }
     }
-    return (0);
+    return 0;
 }
 
 /* ---- clock-skew / time-jump fault (sim_clock.h) ----

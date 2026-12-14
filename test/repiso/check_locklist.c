@@ -78,11 +78,11 @@ static txninfo *txn_find(const char *id)
 
     for (i = 0; i < ntxns; i++)
         if (strcmp(txns[i].txnid, id) == 0)
-            return (&txns[i]);
+            return &txns[i];
     if (ntxns == MAXTXN)
-        return (NULL);
+        return NULL;
     (void)snprintf(txns[ntxns].txnid, sizeof(txns[ntxns].txnid), "%s", id);
-    return (&txns[ntxns++]);
+    return &txns[ntxns++];
 }
 
 static void add_page(pageref *set, int *n, const char *fid, unsigned long pgno)
@@ -116,8 +116,8 @@ static int has_page(const pageref *set, int n, unsigned long pgno)
 	 */
     for (i = 0; i < n; i++)
         if (set[i].pgno == pgno)
-            return (1);
-    return (0);
+            return 1;
+    return 0;
 }
 
 /*
@@ -131,25 +131,25 @@ static int parse_header(const char *line, char *name, size_t namelen, char *txni
     size_t n;
 
     if (line[0] != '[')
-        return (0);
+        return 0;
     if ((p = strstr(line, "]__")) == NULL)
-        return (0);
+        return 0;
     p += 1; /* at "__name" */
     if ((q = strchr(p, ':')) == NULL)
-        return (0);
+        return 0;
     n = (size_t)(q - p);
     if (n >= namelen)
-        return (0);
+        return 0;
     memcpy(name, p, n);
     name[n] = '\0';
 
     if ((p = strstr(line, "txnp ")) == NULL)
-        return (0);
+        return 0;
     p += 5;
     for (n = 0; n < txnlen - 1 && isxdigit((unsigned char)p[n]); n++)
         txnid[n] = p[n];
     txnid[n] = '\0';
-    return (n > 0);
+    return n > 0;
 }
 
 /*
@@ -217,8 +217,8 @@ static int is_page_modify(const char *name)
     /* __db_debug and __db_noop carry no pgno; harmless either way. */
     for (i = 0; mods[i] != NULL; i++)
         if (strcmp(name, mods[i]) == 0)
-            return (1);
-    return (0);
+            return 1;
+    return 0;
 }
 
 /*
@@ -257,25 +257,25 @@ static int parse_pgfield(const char *line, unsigned long *pgnop)
     while (*p == '\t' || *p == ' ')
         p++;
     if ((q = strchr(p, ':')) == NULL)
-        return (0);
+        return 0;
     n = (size_t)(q - p);
     for (i = 0; pgfields[i] != NULL; i++)
         if (strlen(pgfields[i]) == n && memcmp(p, pgfields[i], n) == 0)
             break;
     if (pgfields[i] == NULL)
-        return (0);
+        return 0;
 
     p = q + 1;
     while (*p == ' ' || *p == '\t')
         p++;
     if (!isdigit((unsigned char)*p))
-        return (0);
+        return 0;
     *pgnop = strtoul(p, &end, 10);
     /* Anything but trailing whitespace means this was a page dump. */
     for (p = end; *p != '\0'; p++)
         if (*p != ' ' && *p != '\t' && *p != '\n' && *p != '\r')
-            return (0);
-    return (1);
+            return 0;
+    return 1;
 }
 
 static void print_pageset(const pageref *set, int n)
@@ -303,7 +303,7 @@ int main(int argc, char **argv)
                     "usage: db_printlog -h DIR | %s "
                     "[--verbose]\n",
                     argv[0]);
-            return (2);
+            return 2;
         }
     }
 
@@ -402,16 +402,16 @@ int main(int argc, char **argv)
         printf("LOCKLIST: RESULT verdict=NO_EVIDENCE -- the log "
                "contained no committed transaction that both modified a "
                "page and shipped a lock list, so nothing was checked\n");
-        return (2);
+        return 2;
     }
     if (omissions != 0) {
         printf("LOCKLIST: RESULT verdict=OMISSION_FOUND -- apply on a "
                "client would modify %d page(s) it holds no lock on "
                "(issue #140 client consequence)\n",
                omissions);
-        return (1);
+        return 1;
     }
     printf("LOCKLIST: RESULT verdict=PASS -- every modified page appears "
            "in its transaction's commit lock list\n");
-    return (0);
+    return 0;
 }

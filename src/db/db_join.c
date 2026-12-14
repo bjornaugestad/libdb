@@ -203,7 +203,7 @@ int __db_join(DB *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
     TAILQ_INSERT_TAIL(&primary->join_queue, dbc, links);
     MUTEX_UNLOCK(env, primary->mutex);
 
-    return (0);
+    return 0;
 
 err:
     if (jc != NULL) {
@@ -231,7 +231,7 @@ err:
     }
     if (dbc != NULL)
         __os_free(env, dbc);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -263,17 +263,17 @@ static int __db_join_close_pp(DBC *dbc)
 
 err:
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 static int __db_join_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
-    return (EINVAL);
+    return EINVAL;
 }
 
 static int __db_join_del(DBC *dbc, uint32_t flags)
 {
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -321,7 +321,7 @@ static int __db_join_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 	 */
     if (F_ISSET(key, DB_DBT_PARTIAL)) {
         __db_errx(env, DB_STR("0516", "DB_DBT_PARTIAL may not be set on key during join_get"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     ENV_ENTER(env, ip);
@@ -343,7 +343,7 @@ static int __db_join_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 err:
     ENV_LEAVE(env, ip);
     __dbt_userfree(env, key, NULL, NULL);
-    return (ret);
+    return ret;
 }
 
 static int __db_join_get(DBC *dbc, DBT *key_arg, DBT *data_arg, uint32_t flags)
@@ -578,7 +578,7 @@ mem_err:
 
 err:
     if (ret != 0)
-        return (ret);
+        return ret;
 
     if (0) {
 samekey: /*
@@ -586,7 +586,7 @@ samekey: /*
 		 * it should be the current datum of all the secondary cursors.
 		 */
         if ((ret = __dbc_get(jc->j_workcurs[0], &jc->j_key, key_n, DB_CURRENT | opmods)) != 0)
-            return (ret);
+            return ret;
         F_CLR(jc, JOIN_RETRY);
     }
 
@@ -608,7 +608,7 @@ samekey: /*
 		 * retry next time, and return.
 		 */
         F_SET(jc, JOIN_RETRY);
-        return (ret);
+        return ret;
     }
 
     /*
@@ -616,7 +616,7 @@ samekey: /*
 	 * in the primary and then return.
 	 */
     if (operation == DB_JOIN_ITEM)
-        return (0);
+        return 0;
 
     /*
 	 * If data_arg->flags == 0--that is, if DB is managing the
@@ -662,7 +662,7 @@ samekey: /*
         data_arg->size = jc->j_rdata.size;
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -721,7 +721,7 @@ int __db_join_close(DBC *dbc)
     __os_free(env, jc);
     __os_free(env, dbc);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -768,9 +768,9 @@ static int __db_join_getnext(DBC *dbc, DBT *key, DBT *data, uint32_t exhausted, 
 			 */
             if ((ret = __db_retcopy(dbp->env, data, ldata.data, ldata.size, &data->data,
                                     &data->size)) != 0)
-                return (ret);
+                return ret;
             __os_ufree(dbp->env, ldata.data);
-            return (0);
+            return 0;
         }
 
         /*
@@ -788,7 +788,7 @@ static int __db_join_getnext(DBC *dbc, DBT *key, DBT *data, uint32_t exhausted, 
         break;
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -804,7 +804,7 @@ static int __db_join_cmp(const void *a, const void *b)
     dbcb = *((DBC *const *)b);
 
     if (__dbc_count(dbca, &counta) != 0 || __dbc_count(dbcb, &countb) != 0)
-        return (0);
+        return 0;
 
     return ((long)counta - (long)countb);
 }
@@ -822,7 +822,7 @@ static int __db_join_primget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_LOCKER
     int ret, t_ret;
 
     if ((ret = __db_cursor_int(dbp, ip, txn, dbp->type, PGNO_INVALID, 0, locker, &dbc)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * The only allowable flags here are the two flags copied into "opmods"
@@ -854,7 +854,7 @@ static int __db_join_primget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_LOCKER
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -867,5 +867,5 @@ int __db_secondary_corrupt(DB *dbp)
 {
     __db_err(dbp->env, DB_SECONDARY_BAD, "%s%s%s", dbp->fname == NULL ? "unnamed" : dbp->fname,
              dbp->dname == NULL ? "" : "/", dbp->dname == NULL ? "" : dbp->dname);
-    return (DB_SECONDARY_BAD);
+    return DB_SECONDARY_BAD;
 }

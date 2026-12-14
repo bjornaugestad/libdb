@@ -95,7 +95,7 @@ uint32_t ***deadp;
     ndeadalloc = INITIAL_DEAD_ALLOC;
     ndead = 0;
     if ((ret = __os_malloc(env, ndeadalloc * sizeof(uint32_t *), &retp)) != 0)
-        return (ret);
+        return ret;
 
     for (mymap = bmp, i = 0; i < nlockers; i++, mymap += nalloc) {
         if (!idmap[i].valid)
@@ -116,7 +116,7 @@ uint32_t ***deadp;
                 if (__os_realloc(env, ndeadalloc * sizeof(uint32_t *), &retp) != 0) {
                     retp[ndead] = NULL;
                     *deadp = retp;
-                    return (0);
+                    return 0;
                 }
             }
             retp[ndead++] = mymap;
@@ -130,7 +130,7 @@ uint32_t ***deadp;
     }
     retp[ndead] = NULL;
     *deadp = retp;
-    return (0);
+    return 0;
 }
 /* --- END verbatim copy --- */
 

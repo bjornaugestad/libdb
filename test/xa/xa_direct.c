@@ -94,16 +94,16 @@ static DB *xa_db_open(void)
 
     if ((ret = db_create(&dbp, NULL, DB_XA_CREATE)) != 0) {
         fprintf(stderr, "db_create(XA): %s\n", db_strerror(ret));
-        return (NULL);
+        return NULL;
     }
     dbp->set_errfile(dbp, stderr);
     if ((ret = dbp->open(dbp, NULL, TABLE, NULL, DB_BTREE, DB_AUTO_COMMIT | DB_CREATE | DB_THREAD,
                          0664)) != 0) {
         fprintf(stderr, "DB->open: %s\n", db_strerror(ret));
         (void)dbp->close(dbp, 0);
-        return (NULL);
+        return NULL;
     }
-    return (dbp);
+    return dbp;
 }
 
 static int xa_put(DB *dbp, const char *k, const char *v)
@@ -128,14 +128,14 @@ static int count_records(DB *dbp)
 
     if ((ret = dbp->cursor(dbp, NULL, &dbc, 0)) != 0) {
         fprintf(stderr, "cursor: %s\n", db_strerror(ret));
-        return (-1);
+        return -1;
     }
     memset(&key, 0, sizeof(key));
     memset(&data, 0, sizeof(data));
     for (n = 0; dbc->get(dbc, &key, &data, DB_NEXT) == 0;)
         n++;
     (void)dbc->close(dbc);
-    return (n);
+    return n;
 }
 
 int main(int argc, char *argv[])
@@ -162,7 +162,7 @@ int main(int argc, char *argv[])
     /* Open the DB handle before any xa_start (see xa_db_open). */
     if ((dbp = xa_db_open()) == NULL) {
         fprintf(stderr, "XA DIRECT TEST: cannot open DB\n");
-        return (1);
+        return 1;
     }
 
     /* --- Branch 1: start -> put -> end -> prepare -> commit (2PC) --- */
@@ -242,8 +242,8 @@ int main(int argc, char *argv[])
     (void)alarm(0);
     if (fails != 0) {
         fprintf(stderr, "XA DIRECT TEST: %d FAILURE(S)\n", fails);
-        return (1);
+        return 1;
     }
     fprintf(stderr, "XA DIRECT TEST: PASS\n");
-    return (0);
+    return 0;
 }

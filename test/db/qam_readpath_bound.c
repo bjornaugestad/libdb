@@ -90,7 +90,7 @@ static DB *open_queue(const char *path, uint32_t flags)
         fprintf(stderr, "open %s: %s\n", path, db_strerror(ret));
         exit(EXIT_FAILURE);
     }
-    return (dbp);
+    return dbp;
 }
 
 static void append_recs(DB *dbp, int n, const char *tag)
@@ -141,7 +141,7 @@ static long consume_all(DB *dbp)
             free(data.data);
         n++;
     }
-    return (n);
+    return n;
 }
 
 static long walk_all(DB *dbp)
@@ -163,7 +163,7 @@ static long walk_all(DB *dbp)
         n++;
     }
     (void)dbc->close(dbc);
-    return (n);
+    return n;
 }
 
 /*
@@ -178,16 +178,16 @@ static int corrupt_meta_wrapped(const char *path)
     uint32_t first, cur;
 
     if ((fp = fopen(path, "r+b")) == NULL)
-        return (1);
+        return 1;
     first = 4000000000U;
     cur = 10;
     if (fseek(fp, 72L, SEEK_SET) != 0 || fwrite(&first, sizeof(first), 1, fp) != 1 ||
         fseek(fp, 76L, SEEK_SET) != 0 || fwrite(&cur, sizeof(cur), 1, fp) != 1) {
         (void)fclose(fp);
-        return (1);
+        return 1;
     }
     (void)fclose(fp);
-    return (0);
+    return 0;
 }
 
 int main(int argc, char *argv[])
@@ -233,7 +233,7 @@ int main(int argc, char *argv[])
 	 */
     if (corrupt_meta_wrapped(DBNAME) != 0) {
         printf("qam_readpath_bound: FAIL (could not rewrite meta)\n");
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("  rewrote meta: first_recno=4000000000 cur_recno=10 (wrapped)\n");
 
@@ -254,5 +254,5 @@ int main(int argc, char *argv[])
 
     printf("qam_readpath_bound: %d checks, %d failures\n", checks, failures);
     printf("qam_readpath_bound: %s\n", failures == 0 ? "PASS" : "FAIL");
-    return (failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }

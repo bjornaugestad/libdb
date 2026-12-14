@@ -45,7 +45,7 @@ int __os_exists(ENV *env, const char *path, int *isdirp)
     if (isdirp != NULL)
         *isdirp = S_ISDIR(sb.st_mode);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -93,5 +93,5 @@ int __os_ioinfo(ENV *env, const char *path, DB_FH *fhp, uint32_t *mbytesp, uint3
     if (iosizep != NULL)
         *iosizep = DB_DEF_IOSIZE;
 #endif
-    return (0);
+    return 0;
 }

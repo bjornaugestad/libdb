@@ -208,7 +208,7 @@ err:
     if (ret != 0) {
         __db_err(env, ret, DB_STR("2021", "unable to initialize mutex"));
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -259,7 +259,7 @@ inline static int __db_pthread_mutex_prep(ENV *env, db_mutex_t mutex, DB_MUTEX *
         RET_SET_PTHREAD_LOCK(mutexp, ret);
 
     PERFMON4(env, mutex, resume, mutex, exclusive, mutexp->alloc_id, mutexp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -324,7 +324,7 @@ inline static int __db_pthread_mutex_condwait(ENV *env, db_mutex_t mutex, DB_MUT
 ret:
     PERFMON4(env, mutex, resume, mutex, TRUE, mutexp->alloc_id, mutexp);
 
-    return (ret);
+    return ret;
 }
 
 #ifndef HAVE_MUTEX_HYBRID
@@ -352,7 +352,7 @@ db_timeout_t timeout;
     dbenv = env->dbenv;
 
     if (!MUTEX_ON(env) || F_ISSET(dbenv, DB_ENV_NOLOCKING))
-        return (0);
+        return 0;
 
     t_ret = 0;
     mutexp = MUTEXP_SET(env, mutex);
@@ -428,7 +428,7 @@ out:
     if (F_ISSET(dbenv, DB_ENV_YIELDCPU))
         __os_yield(env, 0, 0);
 #endif
-    return (t_ret);
+    return t_ret;
 
 err:
     __db_err(env, ret, DB_STR("2023", "pthread lock failed"));
@@ -456,7 +456,7 @@ db_mutex_t mutex;
     dbenv = env->dbenv;
 
     if (!MUTEX_ON(env) || F_ISSET(dbenv, DB_ENV_NOLOCKING))
-        return (0);
+        return 0;
 
     mutexp = MUTEXP_SET(env, mutex);
     DB_ASSERT(env, F_ISSET(mutexp, DB_MUTEX_SHARED));
@@ -492,7 +492,7 @@ db_mutex_t mutex;
     if (F_ISSET(dbenv, DB_ENV_YIELDCPU))
         __os_yield(env, 0, 0);
 #endif
-    return (0);
+    return 0;
 
 err:
     __db_err(env, ret, DB_STR("2024", "pthread readlock failed"));
@@ -567,7 +567,7 @@ int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, db_timespec *timespec,
     if (F_ISSET(env->dbenv, DB_ENV_YIELDCPU))
         __os_yield(env, 0, 0);
 #endif
-    return (t_ret);
+    return t_ret;
 
 err:
     PERFMON4(env, mutex, resume, mutex, exclusive, mutexp->alloc_id, mutexp);
@@ -594,7 +594,7 @@ int __db_pthread_mutex_unlock(ENV *env, db_mutex_t mutex)
     dbenv = env->dbenv;
 
     if (!MUTEX_ON(env) || F_ISSET(dbenv, DB_ENV_NOLOCKING))
-        return (0);
+        return 0;
 
     mutexp = MUTEXP_SET(env, mutex);
 #if defined(MUTEX_DIAG) && defined(HAVE_MUTEX_HYBRID)
@@ -648,7 +648,7 @@ err:
         printf("unlock %ld %x busy %x waiters %d/%d\n", mutex, pthread_self(), ret,
                MUTEXP_BUSY_FIELD(mutexp), waiters, mutexp->wait);
 #endif
-    return (ret);
+    return ret;
 }
 
 /*
@@ -667,7 +667,7 @@ int __db_pthread_mutex_destroy(ENV *env, db_mutex_t mutex)
     int ret, t_ret, failchk_thread;
 
     if (!MUTEX_ON(env))
-        return (0);
+        return 0;
 
     mutexp = MUTEXP_SET(env, mutex);
 
@@ -694,7 +694,7 @@ int __db_pthread_mutex_destroy(ENV *env, db_mutex_t mutex)
 #endif
             RET_SET((pthread_rwlock_destroy(&mutexp->u.rwlock)), ret);
         /* For rwlocks, we're done - must not destroy rest of union */
-        return (ret);
+        return ret;
 #endif
     }
 #endif
@@ -717,5 +717,5 @@ int __db_pthread_mutex_destroy(ENV *env, db_mutex_t mutex)
         if (ret == 0)
             ret = t_ret;
     }
-    return (ret);
+    return ret;
 }

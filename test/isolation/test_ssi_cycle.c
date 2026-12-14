@@ -231,11 +231,11 @@ static int cyc_read(DB_TXN *txn, int key, uint64_t *stamp)
     d.ulen = sizeof(rbuf);
     d.flags = DB_DBT_USERMEM;
     if ((rc = db->get(db, txn, &k, &d, 0)) != 0)
-        return (rc);
+        return rc;
     if (d.size < sizeof(uint64_t))
-        return (EINVAL);
+        return EINVAL;
     memcpy(stamp, rbuf, sizeof(uint64_t)); /* leading 8 bytes = stamp */
-    return (0);
+    return 0;
 }
 
 static int cyc_write(DB_TXN *txn, int key, uint64_t stamp)
@@ -442,7 +442,7 @@ static void *cyc_worker(void *vp)
         }
         g_log->txns[slot] = rec;
     }
-    return (NULL);
+    return NULL;
 }
 
 /* ----------------------------------------------------------- the checker
@@ -483,10 +483,10 @@ static int tm_get(const struct tagmap *tm, uint64_t t)
 
     while (tm->idx[h] != -1) {
         if (tm->tags[h] == t)
-            return (tm->idx[h]);
+            return tm->idx[h];
         h = (h + 1) % tm->cap;
     }
-    return (-1); /* initial load, or unknown */
+    return -1; /* initial load, or unknown */
 }
 
 /*
@@ -510,8 +510,8 @@ static int edge_cmp(const void *a, const void *b)
 {
     const struct edge *x = a, *y = b;
     if (x->s != y->s)
-        return (x->s - y->s);
-    return (x->d - y->d);
+        return x->s - y->s;
+    return x->d - y->d;
 }
 
 /*
@@ -546,7 +546,7 @@ static int iter_cycle(long n, struct edge *E, int m, int *start, char *color, in
                     for (j = pos[v]; j <= top; j++)
                         cyc[k++] = path[j];
                     *cyclen = k;
-                    return (1);
+                    return 1;
                 }
                 if (color[v] == 0) {
                     color[v] = 1;
@@ -560,7 +560,7 @@ static int iter_cycle(long n, struct edge *E, int m, int *start, char *color, in
             }
         }
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -578,7 +578,7 @@ static int cyc_check(long n, const char *label)
     int cap, cyclen, j, serializable = 1, m = 0, mmax;
 
     if (n <= 0)
-        return (1);
+        return 1;
 
     /* 1. tag -> index map (initial load tag 0 is not in it). */
     cap = 1;
@@ -773,7 +773,7 @@ static int cyc_check(long n, const char *label)
     free(color);
     free(stack);
     free(cyc);
-    return (serializable);
+    return serializable;
 }
 
 /* ------------------------------------------------------------- env / run */
@@ -946,7 +946,7 @@ static int run_seed(unsigned seed, int *found_cycle_out)
                seed, n, (long)cyc_min_commits * cyc_secs, cyc_min_commits, cyc_secs);
         cyc_floor_failed = 1;
     }
-    return (serializable);
+    return serializable;
 }
 
 static int geti(const char *name, int dflt)
@@ -1060,24 +1060,24 @@ static int cyc_selfcheck(void)
             printf("PASS selfcheck(SI): both committed a write skew "
                    "and the Adya checker flagged the rw-rw cycle -- "
                    "the oracle has teeth.\n");
-            return (0);
+            return 0;
         }
         printf("FAIL selfcheck(SI): rc1=%s rc2=%s checker=%s -- "
                "expected both-commit AND a detected cycle.\n",
                db_strerror(rc1), db_strerror(rc2), serializable ? "acyclic" : "cycle");
-        return (1);
+        return 1;
     } else {
         /* Exactly one commits; graph acyclic. */
         if (((rc1 == 0) ^ (rc2 == 0)) && serializable) {
             printf("PASS selfcheck(SSI): SSI aborted one "
                    "(rc1=%s rc2=%s) and the history is serializable.\n",
                    db_strerror(rc1), db_strerror(rc2));
-            return (0);
+            return 0;
         }
         printf("FAIL selfcheck(SSI): rc1=%s rc2=%s checker=%s -- "
                "expected exactly one commit AND acyclic.\n",
                db_strerror(rc1), db_strerror(rc2), serializable ? "acyclic" : "cycle");
-        return (1);
+        return 1;
     }
 }
 
@@ -1094,7 +1094,7 @@ int main(void)
             iso_level = DB_TXN_SERIALIZABLE;
         else {
             fprintf(stderr, "bad ISO_LEVEL\n");
-            return (2);
+            return 2;
         }
     }
     cyc_seeds = geti("CYC_SEEDS", cyc_seeds);
@@ -1140,7 +1140,7 @@ int main(void)
     if (geti("CYC_SELFCHECK", 0)) {
         int rc = cyc_selfcheck();
         (void)munmap(g_log, cyc_log_bytes(cap));
-        return (rc);
+        return rc;
     }
 
     printf("test_ssi_cycle: level=%s am=%s seeds=%d %s=%d secs=%d keys=%d "
@@ -1164,17 +1164,17 @@ int main(void)
         if (!serializable_all) {
             printf("FAIL: a committed history under SSI is NOT "
                    "serializable (cycle above)\n");
-            return (1);
+            return 1;
         }
         if (cyc_floor_failed) {
             printf("FAIL: a seed committed below the throughput floor "
                    "(CYC_MIN_COMMITS=%d/s) -- serializable but not making "
                    "progress\n",
                    cyc_min_commits);
-            return (1);
+            return 1;
         }
         printf("PASS: every seed serializable under SSI\n");
-        return (0);
+        return 0;
     } else {
         /*
 		 * SI mode is a diagnostic companion, NOT a hard gate.  At the
@@ -1192,6 +1192,6 @@ int main(void)
         else
             printf("note (SI): no cycle this run (expected at ~1 "
                    "record/leaf; the teeth are in ssi_multiread_skew).\n");
-        return (0);
+        return 0;
     }
 }

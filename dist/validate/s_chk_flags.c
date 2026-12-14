@@ -75,5 +75,5 @@ main(int argc, char *argv[])
 		chk(*argv, "F_ISSET(");
 		chk(*argv, "F_SET(");
 	}
-	return (0);
+	return 0;
 }

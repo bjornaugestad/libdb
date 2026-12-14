@@ -47,7 +47,7 @@ char *argv[];
         ++progname;
 
     if ((ret = version_check()) != 0)
-        return (ret);
+        return ret;
 
     dbenv = NULL;
     dbp = NULL;
@@ -70,7 +70,7 @@ char *argv[];
             if (freopen(optarg, "w", stdout) == NULL) {
                 fprintf(stderr, DB_STR_A("5108", "%s: %s: reopen: %s\n", "%s %s %s\n"), progname,
                         optarg, strerror(errno));
-                return (EXIT_FAILURE);
+                return EXIT_FAILURE;
             }
             break;
         case 'F':
@@ -99,14 +99,14 @@ char *argv[];
             if (passwd != NULL) {
                 fprintf(stderr, DB_STR("5130", "Password may not be specified twice"));
                 free(passwd);
-                return (EXIT_FAILURE);
+                return EXIT_FAILURE;
             }
             passwd = strdup(optarg);
             memset(optarg, 0, strlen(optarg));
             if (passwd == NULL) {
                 fprintf(stderr, DB_STR_A("5109", "%s: strdup: %s\n", "%s %s\n"), progname,
                         strerror(errno));
-                return (EXIT_FAILURE);
+                return EXIT_FAILURE;
             }
             break;
         case 'p':
@@ -125,7 +125,7 @@ char *argv[];
             break;
         case 'V':
             printf("%s\n", db_version(NULL, NULL, NULL));
-            return (EXIT_SUCCESS);
+            return EXIT_SUCCESS;
         case '?':
         default:
             return (usage());
@@ -148,19 +148,19 @@ char *argv[];
         fprintf(stderr,
                 DB_STR_A("5110", "%s: the -d and -p options may not both be specified\n", "%s\n"),
                 progname);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     if (lflag && sflag) {
         fprintf(stderr,
                 DB_STR_A("5111", "%s: the -l and -s options may not both be specified\n", "%s\n"),
                 progname);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     if ((lflag || sflag) && mflag) {
         fprintf(stderr,
                 DB_STR_A("5112", "%s: the -m option may not be specified with -l or -s\n", "%s\n"),
                 progname);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     if (keyflag && rflag) {
@@ -168,14 +168,14 @@ char *argv[];
             stderr,
             DB_STR_A("5113", "%s: the -k and -r or -R options may not both be specified\n", "%s\n"),
             progname);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     if (sflag && rflag) {
         fprintf(stderr,
                 DB_STR_A("5114", "%s: the -r or R options may not be specified with -s\n", "%s\n"),
                 progname);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     /* Handle possible interruptions. */
@@ -305,7 +305,7 @@ done:
     /* Resend any caught signal. */
     __db_util_sigresend();
 
-    return (exitval == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    return exitval == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 /*
@@ -341,7 +341,7 @@ int *is_privatep;
 	 */
     *is_privatep = 0;
     if ((ret = dbenv->open(dbenv, home, DB_USE_ENVIRON | (is_salvage ? DB_INIT_MPOOL : 0), 0)) == 0)
-        return (0);
+        return 0;
     if (ret == DB_VERSION_MISMATCH || ret == DB_REP_LOCKOUT)
         goto err;
 
@@ -359,12 +359,12 @@ int *is_privatep;
     if ((ret = dbenv->set_cachesize(dbenv, 0, cache, 1)) == 0 &&
         (ret = dbenv->open(dbenv, home, DB_CREATE | DB_INIT_MPOOL | DB_PRIVATE | DB_USE_ENVIRON,
                            0)) == 0)
-        return (0);
+        return 0;
 
     /* An environment is required. */
 err:
     dbenv->err(dbenv, ret, "DB_ENV->open");
-    return (1);
+    return 1;
 }
 
 /*
@@ -389,7 +389,7 @@ int pflag, keyflag;
 	 */
     if ((ret = parent_dbp->cursor(parent_dbp, NULL, &dbcp, 0)) != 0) {
         dbenv->err(dbenv, ret, "DB->cursor");
-        return (1);
+        return 1;
     }
 
     memset(&key, 0, sizeof(key));
@@ -398,7 +398,7 @@ int pflag, keyflag;
         /* Nul terminate the subdatabase name. */
         if ((subdb = malloc(key.size + 1)) == NULL) {
             dbenv->err(dbenv, ENOMEM, NULL);
-            return (1);
+            return 1;
         }
         memcpy(subdb, key.data, key.size);
         subdb[key.size] = '\0';
@@ -407,7 +407,7 @@ int pflag, keyflag;
         if ((ret = db_create(&dbp, dbenv, 0)) != 0) {
             dbenv->err(dbenv, ret, "db_create");
             free(subdb);
-            return (1);
+            return 1;
         }
 
 #if 0
@@ -428,19 +428,19 @@ int pflag, keyflag;
         (void)dbp->close(dbp, 0);
         free(subdb);
         if (ret != 0)
-            return (1);
+            return 1;
     }
     if (ret != DB_NOTFOUND) {
         parent_dbp->err(parent_dbp, ret, "DBcursor->get");
-        return (1);
+        return 1;
     }
 
     if ((ret = dbcp->close(dbcp)) != 0) {
         parent_dbp->err(parent_dbp, ret, "DBcursor->close");
-        return (1);
+        return 1;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -460,7 +460,7 @@ DB *dbp;
 	 */
     if ((ret = dbp->cursor(dbp, NULL, &dbcp, 0)) != 0) {
         dbp->err(dbp, ret, "DB->cursor");
-        return (1);
+        return 1;
     }
 
     memset(&key, 0, sizeof(key));
@@ -468,19 +468,19 @@ DB *dbp;
     while ((ret = dbcp->get(dbcp, &key, &data, DB_IGNORE_LEASE | DB_NEXT)) == 0) {
         if ((ret = dbp->dbenv->prdbt(&key, 1, NULL, stdout, __db_pr_callback, 0, 0)) != 0) {
             dbp->errx(dbp, NULL);
-            return (1);
+            return 1;
         }
     }
     if (ret != DB_NOTFOUND) {
         dbp->err(dbp, ret, "DBcursor->get");
-        return (1);
+        return 1;
     }
 
     if ((ret = dbcp->close(dbcp)) != 0) {
         dbp->err(dbp, ret, "DBcursor->close");
-        return (1);
+        return 1;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -493,7 +493,7 @@ int usage()
                   "[-d ahr] [-f output] [-h home] [-P password] [-s database] db_file");
     (void)fprintf(stderr, "usage: %s [-kNpV] %s\n", progname,
                   "[-d ahr] [-f output] [-h home] -m database");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }
 
 int version_check()
@@ -507,7 +507,7 @@ int version_check()
                 DB_STR_A("5118", "%s: version %d.%d doesn't match library version %d.%d\n",
                          "%s %d %d %d %d\n"),
                 progname, DB_VERSION_MAJOR, DB_VERSION_MINOR, v_major, v_minor);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
-    return (0);
+    return 0;
 }

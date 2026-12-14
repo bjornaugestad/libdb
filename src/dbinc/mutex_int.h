@@ -735,7 +735,7 @@ static inline int MUTEX_SET(tsl_t *tsl)
                      : "=&r"(__t), "=m"(*tsl), "=&r"(__r)
                      : "m"(*tsl)
                      : "memory");
-    return (!__r);
+    return !__r;
 }
 
 static inline void MUTEX_UNSET(tsl_t *tsl)

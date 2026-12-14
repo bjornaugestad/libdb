@@ -73,9 +73,9 @@ int __db_fi_fail()
         fi_fired = 1;
         if (fi_verbose)
             fprintf(stderr, "fi: injecting OOM at allocation #%ld\n", fi_count);
-        return (1);
+        return 1;
     }
-    return (0);
+    return 0;
 }
 
 void __db_fi_arm(k) long k;
@@ -100,10 +100,10 @@ void __db_fi_reset()
 
 long __db_fi_count()
 {
-    return (fi_count);
+    return fi_count;
 }
 
 int __db_fi_fired()
 {
-    return (fi_fired);
+    return fi_fired;
 }

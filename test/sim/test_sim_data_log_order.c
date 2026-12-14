@@ -60,14 +60,14 @@ int create;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = db->open(db, NULL, DBFILE, NULL, DB_BTREE, (create ? DB_CREATE : 0) | DB_AUTO_COMMIT,
                         0664)) != 0) {
         fprintf(stderr, "open: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
     *dbp = db;
-    return (0);
+    return 0;
 }
 
 static int populate(seed)
@@ -84,20 +84,20 @@ uint64_t seed;
     __db_sim_wb_enable(1);
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = env->open(env, HOME,
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN,
                          0664)) != 0)
-        return (ret);
+        return ret;
     if ((ret = open_db(env, &db, 1)) != 0)
-        return (ret);
+        return ret;
 
     /* NOSYNC commits: fast, log buffered, NOT fsync'd at commit time.
 	 * Durability for these depends entirely on the checkpoint below. */
     for (i = 0; i < NCOMMIT; i++) {
         mkrec(i, kbuf, vbuf);
         if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
-            return (ret);
+            return ret;
         memset(&key, 0, sizeof(key));
         memset(&data, 0, sizeof(data));
         key.data = kbuf;
@@ -105,16 +105,16 @@ uint64_t seed;
         data.data = vbuf;
         data.size = (uint32_t)strlen(vbuf) + 1;
         if ((ret = db->put(db, txn, &key, &data, 0)) != 0)
-            return (ret);
+            return ret;
         if ((ret = txn->commit(txn, DB_TXN_NOSYNC)) != 0)
-            return (ret);
+            return ret;
     }
 
     /* The checkpoint: flush dirty data pages AND make the log durable.
 	 * A correct checkpoint fsyncs the log (DB_FLUSH) so the NOSYNC
 	 * commits above are now genuinely on stable storage. */
     if ((ret = env->txn_checkpoint(env, 0, 0, DB_FORCE)) != 0)
-        return (ret);
+        return ret;
 
     /* Close the DB handle so its pages are flushed to the data file
 	 * (belt-and-braces: the committed data lives in the data file after
@@ -123,7 +123,7 @@ uint64_t seed;
     (void)db->close(db, 0);
 
     SIM_CRASH_EXIT();
-    return (0);
+    return 0;
 }
 
 int main(argc, argv)
@@ -138,14 +138,14 @@ char *argv[];
     int i, ret, missing = 0, mismatch = 0;
 
     if (sim_fresh_home(HOME) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if (sim_run_crash_child(seed, populate) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     if (sim_env_recover(HOME, &env) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if (open_db(env, &db, 0) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     __db_sim_activate(seed);
     for (i = 0; i < NCOMMIT; i++) {
@@ -175,11 +175,11 @@ char *argv[];
                 "log was not durable before its data was trusted, seed "
                 "0x%llx)\n",
                 missing + mismatch, (unsigned long long)seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("test_sim_data_log_order: PASS -- all %d NOSYNC commits made "
            "durable by the checkpoint survived the crash (log durable before "
            "data trusted, seed 0x%llx)\n",
            NCOMMIT, (unsigned long long)seed);
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

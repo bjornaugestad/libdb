@@ -91,11 +91,11 @@ static int decode_truncated(const uint8_t *bytes, uint32_t csize)
     /* Two pages: a readable first page, a PROT_NONE guard second page. */
     region = mmap(NULL, (size_t)pg * 2, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (region == MAP_FAILED)
-        return (ENOMEM);
+        return ENOMEM;
     guard = region + pg;
     if (mprotect(guard, (size_t)pg, PROT_NONE) != 0) {
         munmap(region, (size_t)pg * 2);
-        return (ENOMEM);
+        return ENOMEM;
     }
 
     /* Place the csize-byte item so its last byte is the last readable byte
@@ -129,7 +129,7 @@ static int decode_truncated(const uint8_t *bytes, uint32_t csize)
     rc = __bam_defdecompress((DB *)NULL, &prevKey, &prevData, &compressed, &destKey, &destData);
 
     munmap(region, (size_t)pg * 2);
-    return (rc);
+    return rc;
 }
 
 /* Run one case in a child; return 0 if the child returned the EINVAL verdict
@@ -143,7 +143,7 @@ static int run_case(const char *name, const uint8_t *bytes, uint32_t csize)
     pid = fork();
     if (pid < 0) {
         printf("%s: fork failed\n", name);
-        return (1);
+        return 1;
     }
     if (pid == 0) {
         rc = decode_truncated(bytes, csize);
@@ -153,18 +153,18 @@ static int run_case(const char *name, const uint8_t *bytes, uint32_t csize)
     }
     if (waitpid(pid, &status, 0) != pid) {
         printf("%s: waitpid failed\n", name);
-        return (1);
+        return 1;
     }
     if (WIFSIGNALED(status)) {
         printf("%s: child died on signal %d (the over-read)\n", name, WTERMSIG(status));
-        return (1);
+        return 1;
     }
     if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
         printf("%s: child exited %d (expected EINVAL verdict)\n", name,
                WIFEXITED(status) ? WEXITSTATUS(status) : -1);
-        return (1);
+        return 1;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -185,7 +185,7 @@ static int run_page_case(void)
     int found, ret, status;
 
     if (mkdtemp(dir) == NULL)
-        return (1);
+        return 1;
     snprintf(path, sizeof(path), "%s/c.db", dir);
 
     memset(&key, 0, sizeof(key));
@@ -199,18 +199,18 @@ static int run_page_case(void)
         (ret = dbp->open(dbp, NULL, path, NULL, DB_BTREE, DB_CREATE, 0600)) != 0 ||
         (ret = dbp->put(dbp, NULL, &key, &data, 0)) != 0 || (ret = dbp->close(dbp, 0)) != 0) {
         printf("case E: setup failed: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     /* The first record is stored as [varint 16]["VVVV..."]. */
     if ((fp = fopen(path, "r+b")) == NULL)
-        return (1);
+        return 1;
     (void)fseek(fp, 0, SEEK_END);
     len = ftell(fp);
     rewind(fp);
     buf = malloc((size_t)len);
     if (buf == NULL || fread(buf, 1, (size_t)len, fp) != (size_t)len)
-        return (1);
+        return 1;
     found = 0;
     for (p = buf; p + 17 <= buf + len; p++)
         if (p[0] == 16 && memcmp(p + 1, PAGE_MARK, 16) == 0) {
@@ -219,7 +219,7 @@ static int run_page_case(void)
         }
     if (found != 1) {
         printf("case E: found %d copies of the record\n", found);
-        return (1);
+        return 1;
     }
     rewind(fp);
     (void)fwrite(buf, 1, (size_t)len, fp);
@@ -228,7 +228,7 @@ static int run_page_case(void)
 
     pid = fork();
     if (pid < 0)
-        return (1);
+        return 1;
     if (pid == 0) {
         if (db_create(&dbp, NULL, 0) != 0 || dbp->set_bt_compress(dbp, NULL, NULL) != 0 ||
             dbp->open(dbp, NULL, path, NULL, DB_BTREE, 0, 0) != 0)
@@ -239,22 +239,22 @@ static int run_page_case(void)
         _exit(ret == EINVAL ? 0 : 2);
     }
     if (waitpid(pid, &status, 0) != pid)
-        return (1);
+        return 1;
     (void)unlink(path);
     (void)rmdir(dir);
     if (WIFSIGNALED(status)) {
         printf("case E (corrupt first-record length): child died on "
                "signal %d (the over-read)\n",
                WTERMSIG(status));
-        return (1);
+        return 1;
     }
     if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
         printf("case E (corrupt first-record length): child exited %d "
                "(expected EINVAL)\n",
                WIFEXITED(status) ? WEXITSTATUS(status) : -1);
-        return (1);
+        return 1;
     }
-    return (0);
+    return 0;
 }
 
 int main(int argc, char *argv[])
@@ -312,5 +312,5 @@ int main(int argc, char *argv[])
     nfail += run_page_case();
 
     printf("VERDICT bt_decompress_bounds %s\n", nfail ? "FAIL" : "PASS");
-    return (nfail != 0);
+    return nfail != 0;
 }

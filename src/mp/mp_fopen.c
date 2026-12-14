@@ -39,7 +39,7 @@ int __memp_fopen_pp(DB_MPOOLFILE *dbmfp, const char *path, uint32_t flags, int m
     if ((ret = __db_fchk(env, "DB_MPOOLFILE->open", flags,
                          DB_CREATE | DB_DIRECT | DB_EXTENT | DB_MULTIVERSION | DB_NOMMAP |
                              DB_ODDFILESIZE | DB_RDONLY | DB_TRUNCATE)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Require a power-of-two pagesize, smaller than the clear length.  A
@@ -50,28 +50,28 @@ int __memp_fopen_pp(DB_MPOOLFILE *dbmfp, const char *path, uint32_t flags, int m
         (pagesize == 0 &&
          (LF_ISSET(DB_CREATE) || !FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE)))) {
         __db_errx(env, DB_STR("3033", "DB_MPOOLFILE->open: page sizes must be a power-of-2"));
-        return (EINVAL);
+        return EINVAL;
     }
     if (pagesize != 0 && dbmfp->clear_len > pagesize) {
         __db_errx(env, DB_STR("3034", "DB_MPOOLFILE->open: clear length larger than page size"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* Read-only checks, and local flag. */
     if (LF_ISSET(DB_RDONLY) && path == NULL) {
         __db_errx(env, DB_STR("3035", "DB_MPOOLFILE->open: temporary files can't be readonly"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (LF_ISSET(DB_MULTIVERSION) && !TXN_ON(env)) {
         __db_errx(env, DB_STR("3036", "DB_MPOOLFILE->open: DB_MULTIVERSION requires transactions"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__memp_fopen(dbmfp, NULL, path, NULL, flags, mode, pagesize)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -104,7 +104,7 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
 
     /* If this handle is already open, return. */
     if (F_ISSET(dbmfp, MP_OPEN_CALLED))
-        return (0);
+        return 0;
 
     env = dbmfp->env;
     dbmp = env->mp_handle;
@@ -620,7 +620,7 @@ err:
     }
     if (rpath != NULL)
         __os_free(env, rpath);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -714,7 +714,7 @@ static int __memp_mpf_find(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, con
     }
 
     *mfpp = mfp;
-    return (0);
+    return 0;
 }
 
 static int __memp_mpf_alloc(DB_MPOOL *dbmp, DB_MPOOLFILE *dbmfp, const char *path,
@@ -810,7 +810,7 @@ static int __memp_mpf_alloc(DB_MPOOL *dbmp, DB_MPOOLFILE *dbmfp, const char *pat
     *retmfp = mfp;
 
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -836,7 +836,7 @@ int __memp_fclose_pp(DB_MPOOLFILE *dbmfp, uint32_t flags)
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__memp_fclose(dbmfp, 0)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -884,7 +884,7 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
         dbmfp->fhp = NULL;
     MUTEX_UNLOCK(env, dbmp->mutex);
     if (ref != 0)
-        return (0);
+        return 0;
 
     /* Complain if pinned blocks never returned. */
     if (dbmfp->pinref != 0) {
@@ -983,7 +983,7 @@ done: /* Discard the DB_MPOOLFILE structure. */
     }
     __os_free(env, dbmfp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1083,7 +1083,7 @@ int __memp_mf_discard(DB_MPOOL *dbmp, MPOOLFILE *mfp, int hp_locked)
 
     MPOOL_SYSTEM_UNLOCK(env);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1134,7 +1134,7 @@ int __memp_inmemlist(ENV *env, char ***namesp, int *cntp)
     }
     *namesp = names;
     *cntp = cnt;
-    return (0);
+    return 0;
 
 nomem:
     MUTEX_UNLOCK(env, hp->mtx_hash);
@@ -1147,5 +1147,5 @@ nomem:
     /* Make sure we don't return any garbage. */
     *cntp = 0;
     *namesp = NULL;
-    return (ret);
+    return ret;
 }

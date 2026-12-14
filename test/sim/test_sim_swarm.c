@@ -78,7 +78,7 @@ size_t n;
         h ^= p[i];
         h *= 1099511628211ull;
     }
-    return (h);
+    return h;
 }
 
 /* Per-seed scenario: which fault classes are armed (from the seed bits),
@@ -130,7 +130,7 @@ uint64_t *out_hash;
     *out_hash = 0;
 
     if ((ret = db_env_create(&dbenv, 0)) != 0)
-        return (-1);
+        return -1;
     env = dbenv->env;
 
     __db_sim_activate(seed);
@@ -146,7 +146,7 @@ uint64_t *out_hash;
     if (__os_open(env, SWARMDB, 0, DB_OSO_CREATE, 0664, &fhp) != 0) {
         (void)dbenv->close(dbenv, 0);
         __db_sim_deactivate();
-        return (-1);
+        return -1;
     }
 
     for (p = 0; p < NPAGE; p++) {
@@ -213,7 +213,7 @@ uint64_t *out_hash;
     *out_hash = h;
     __db_sim_deactivate();
     (void)dbenv->close(dbenv, 0);
-    return (0);
+    return 0;
 }
 
 int main(argc, argv)
@@ -310,12 +310,12 @@ char *argv[];
         printf("FAIL: %ld seed(s) violated a safety invariant "
                "(re-run ./test_sim_swarm 1 <seed-index> to reproduce)\n",
                failures);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     if (n_seeds >= 20 && n_seen < 2) {
         printf("FAIL: the swarm explored only one result -- the "
                "workload is not seed-sensitive\n");
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     /*
 	 * Coverage-gap guard (FoundationDB discipline): on a sweep large
@@ -342,11 +342,11 @@ char *argv[];
             }
         }
         if (gap)
-            return (EXIT_FAILURE);
+            return EXIT_FAILURE;
     }
     printf("OK: %ld-seed swarm -- 0 invariant violations (no corrupt/"
            "stale page ever accepted as valid), every seed replayed "
            "identically, %d distinct results explored\n",
            n_seeds, n_seen);
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

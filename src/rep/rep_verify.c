@@ -43,7 +43,7 @@ int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t sav
 
     /* Do nothing if VERIFY is not set. */
     if (rep->sync_state != SYNC_VERIFY)
-        return (ret);
+        return ret;
 
 #ifdef DIAGNOSTIC
     /*
@@ -57,7 +57,7 @@ int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t sav
 #endif
 
     if ((ret = __log_cursor(env, &logc)) != 0)
-        return (ret);
+        return ret;
     memset(&mylog, 0, sizeof(mylog));
     /* If verify_lsn of ZERO is passed in, get last log. */
     MUTEX_LOCK(env, rep->mtx_clientdb);
@@ -184,7 +184,7 @@ int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t sav
 out:
     if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 static int __rep_internal_init(ENV *env, uint32_t abbrev)
@@ -222,7 +222,7 @@ static int __rep_internal_init(ENV *env, uint32_t abbrev)
     REP_SYSTEM_UNLOCK(env);
     if (ret == 0 && master != DB_EID_INVALID)
         (void)__rep_send_message(env, master, REP_UPDATE_REQ, NULL, NULL, 0, 0);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -251,7 +251,7 @@ int __rep_verify_fail(ENV *env, __rep_control_args *rp)
 	 * then we ignore this message.
 	 */
     if (rep->sync_state == SYNC_PAGE || rep->sync_state == SYNC_UPDATE)
-        return (0);
+        return 0;
     REP_SYSTEM_LOCK(env);
     /*
 	 * We should not ever be in internal init with a lease granted.
@@ -353,7 +353,7 @@ unlock:
         if (clnt_lock_held)
             MUTEX_UNLOCK(env, rep->mtx_clientdb);
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -377,7 +377,7 @@ int __rep_verify_req(ENV *env, __rep_control_args *rp, int eid)
 
     type = REP_VERIFY;
     if ((ret = __log_cursor(env, &logc)) != 0)
-        return (ret);
+        return ret;
     d = &data_dbt;
     memset(d, 0, sizeof(data_dbt));
     F_SET(logc, DB_LOG_SILENT_ERR);
@@ -397,7 +397,7 @@ int __rep_verify_req(ENV *env, __rep_control_args *rp, int eid)
     if (ret == DB_NOTFOUND) {
         if (F_ISSET(rep, REP_F_CLIENT)) {
             (void)__logc_close(logc);
-            return (DB_NOTFOUND);
+            return DB_NOTFOUND;
         }
         if (__log_is_outdated(env, rp->lsn.file, &old) == 0 && old != 0)
             type = REP_VERIFY_FAIL;
@@ -432,7 +432,7 @@ int __rep_dorecovery(ENV *env, DB_LSN *lsnp, DB_LSN *trunclsnp)
 
     /* Figure out if we are backing out any committed transactions. */
     if ((ret = __log_cursor(env, &logc)) != 0)
-        return (ret);
+        return ret;
 
     memset(&mylog, 0, sizeof(mylog));
     if (rep->sync_state == SYNC_LOG) {
@@ -541,7 +541,7 @@ err:
     if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -585,7 +585,7 @@ int __rep_verify_match(ENV *env, DB_LSN *reclsnp, time_t savetime)
     done = savetime != renv->rep_timestamp;
     if (done) {
         MUTEX_UNLOCK(env, rep->mtx_clientdb);
-        return (0);
+        return 0;
     }
     ZERO_LSN(lp->verify_lsn);
     MUTEX_UNLOCK(env, rep->mtx_clientdb);
@@ -708,5 +708,5 @@ errunlock:
         REP_SYSTEM_UNLOCK(env);
     }
 out:
-    return (ret);
+    return ret;
 }

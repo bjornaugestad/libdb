@@ -45,7 +45,7 @@ ex_btrec()
 	if ((fp = fopen(WORDLIST, "r")) == NULL) {
 		fprintf(stderr, "%s: open %s: %s\n",
 		    progname, WORDLIST, db_strerror(errno));
-		return (1);
+		return 1;
 	}
 
 	/* Remove the previous database. */
@@ -55,22 +55,22 @@ ex_btrec()
 	if ((ret = db_create(&dbp, NULL, 0)) != 0) {
 		fprintf(stderr,
 		    "%s: db_create: %s\n", progname, db_strerror(ret));
-		return (1);
+		return 1;
 	}
 	dbp->set_errfile(dbp, stderr);
 	dbp->set_errpfx(dbp, progname);			/* 1K page sizes. */
 	if ((ret = dbp->set_pagesize(dbp, 1024)) != 0) {
 		dbp->err(dbp, ret, "set_pagesize");
-		return (1);
+		return 1;
 	}						/* Record numbers. */
 	if ((ret = dbp->set_flags(dbp, DB_RECNUM)) != 0) {
 		dbp->err(dbp, ret, "set_flags: DB_RECNUM");
-		return (1);
+		return 1;
 	}
 	if ((ret = dbp->open(dbp,
 	    NULL, DATABASE, NULL, DB_BTREE, DB_CREATE, 0664)) != 0) {
 		dbp->err(dbp, ret, "open: %s", DATABASE);
-		return (1);
+		return 1;
 	}
 
 	/*
@@ -176,14 +176,14 @@ get_err:		dbp->err(dbp, ret, "DBcursor->get");
 	if ((ret = dbp->close(dbp, 0)) != 0) {
 		fprintf(stderr,
 		    "%s: DB->close: %s\n", progname, db_strerror(ret));
-		return (1);
+		return 1;
 	}
 
-	return (0);
+	return 0;
 
 err2:	(void)dbcp->close(dbcp);
 err1:	(void)dbp->close(dbp, 0);
-	return (ret);
+	return ret;
 
 }
 

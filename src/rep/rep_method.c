@@ -41,7 +41,7 @@ int __rep_env_create(DB_ENV *dbenv)
     env = dbenv->env;
 
     if ((ret = __os_calloc(env, 1, sizeof(DB_REP), &db_rep)) != 0)
-        return (ret);
+        return ret;
 
     db_rep->eid = DB_EID_INVALID;
     db_rep->bytes = REP_DEFAULT_THROTTLE;
@@ -67,12 +67,12 @@ int __rep_env_create(DB_ENV *dbenv)
 #ifdef HAVE_REPLICATION_THREADS
     if ((ret = __repmgr_env_create(env, db_rep)) != 0) {
         __os_free(env, db_rep);
-        return (ret);
+        return ret;
     }
 #endif
 
     env->rep_handle = db_rep;
-    return (0);
+    return 0;
 }
 
 /*
@@ -137,7 +137,7 @@ int __rep_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
         else
             *onp = 0;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -183,13 +183,13 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
                            "%s cannot configure repmgr settings from base replication application",
                            "%s"),
                   "DB_ENV->rep_set_config:");
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (REP_ON(env)) {
 #ifdef HAVE_REPLICATION_THREADS
         if ((ret = __repmgr_valid_config(env, mapped)) != 0)
-            return (ret);
+            return ret;
 #endif
 
         ENV_ENTER(env, ip);
@@ -208,7 +208,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
                                "%s"),
                       "DB_ENV->rep_set_config:");
             ENV_LEAVE(env, ip);
-            return (EINVAL);
+            return EINVAL;
         }
         /*
 		 * Leases must be turned on before calling rep_start.
@@ -227,7 +227,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
             }
             if (ret != 0) {
                 ENV_LEAVE(env, ip);
-                return (ret);
+                return ret;
             }
         }
         MUTEX_LOCK(env, rep->mtx_clientdb);
@@ -288,7 +288,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
     /* Configuring 2SITE_STRICT, etc. makes this a repmgr application */
     if (ret == 0 && FLD_ISSET(mapped, REPMGR_FLAGS))
         APP_SET_REPMGR(env);
-    return (ret);
+    return ret;
 }
 
 static void __rep_config_map(ENV *env, uint32_t *inflagsp, uint32_t *outflagsp)
@@ -355,7 +355,7 @@ int __rep_start_pp(DB_ENV *dbenv, DBT *dbt, uint32_t flags)
         __db_errx(
             env,
             DB_STR("3552", "DB_ENV->rep_start: cannot call from Replication Manager application"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     switch (LF_ISSET(DB_REP_CLIENT | DB_REP_MASTER)) {
@@ -365,14 +365,14 @@ int __rep_start_pp(DB_ENV *dbenv, DBT *dbt, uint32_t flags)
     default:
         __db_errx(env,
                   DB_STR("3553", "DB_ENV->rep_start: must specify DB_REP_CLIENT or DB_REP_MASTER"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* We need a transport function because we send messages. */
     if (db_rep->send == NULL) {
         __db_errx(env, DB_STR("3554",
                               "DB_ENV->rep_start: must be called after DB_ENV->rep_set_transport"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     return (__rep_start_int(env, dbt, flags));
@@ -443,7 +443,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
         __db_errx(env,
                   DB_STR("3555",
                          "DB_ENV->rep_start: must call DB_ENV->rep_set_timeout for leases first"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     ENV_ENTER(env, ip);
@@ -915,7 +915,7 @@ out:
         MUTEX_UNLOCK(env, rep->mtx_repstart);
     __dbt_userfree(env, dbt, NULL, NULL);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -943,7 +943,7 @@ static int __rep_save_lsn_hist(ENV *env, DB_THREAD_INFO *ip, DB_LSN *lsnp)
     ret = 0;
 
     if ((ret = __txn_begin(env, ip, NULL, &txn, DB_IGNORE_LEASE)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Use the cached handle to the history database if it is already open.
@@ -979,7 +979,7 @@ err:
     if ((t_ret = __db_txn_auto_resolve(env, txn, 0, ret)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1009,7 +1009,7 @@ int __rep_open_sysdb(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, const char *dbna
     rep = db_rep->region;
 
     if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
-        return (ret);
+        return ret;
 
     myflags = DB_INTERNAL_PERSISTENT_DB | (F_ISSET(env, ENV_THREAD) ? DB_THREAD : 0);
 
@@ -1060,11 +1060,11 @@ err:
     if (dbp != NULL && (t_ret = __db_close(dbp, txn, DB_NOSYNC)) != 0 &&
         (ret == 0 || ret == ENOENT))
         ret = t_ret;
-    return (ret);
+    return ret;
 
 found:
     *dbpp = dbp;
-    return (0);
+    return 0;
 }
 
 /*
@@ -1103,7 +1103,7 @@ int __rep_client_dbinit(ENV *env, int startup, repdb_t which)
     }
     /* Check if this has already been called on this environment. */
     if (*rdbpp != NULL)
-        return (0);
+        return 0;
 
     ENV_GET_THREAD_INFO(env, ip);
 
@@ -1156,7 +1156,7 @@ err:
         *rdbpp = NULL;
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1180,18 +1180,18 @@ static int __rep_bt_cmp(DB *dbp, const DBT *dbt1, const DBT *dbt2)
     (void)__ua_memcpy(&lsn2, &rp2->lsn, sizeof(DB_LSN));
 
     if (lsn1.file > lsn2.file)
-        return (1);
+        return 1;
 
     if (lsn1.file < lsn2.file)
-        return (-1);
+        return -1;
 
     if (lsn1.offset > lsn2.offset)
-        return (1);
+        return 1;
 
     if (lsn1.offset < lsn2.offset)
-        return (-1);
+        return -1;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1220,16 +1220,16 @@ static int __rep_abort_prepared(ENV *env)
     lp = dblp->reginfo.primary;
 
     if (region->stat.st_nrestores == 0)
-        return (0);
+        return 0;
 
     op = DB_FIRST;
     do {
         if ((ret = __txn_recover(env, prep, PREPLISTSIZE, &count, op)) != 0)
-            return (ret);
+            return ret;
         for (i = 0; i < count; i++) {
             p = &prep[i];
             if ((ret = __txn_abort(p->txn)) != 0)
-                return (ret);
+                return ret;
             env->rep_handle->region->op_cnt--;
             env->rep_handle->region->max_prep_lsn = lp->lsn;
             region->stat.st_nrestores--;
@@ -1237,7 +1237,7 @@ static int __rep_abort_prepared(ENV *env)
         op = DB_NEXT;
     } while (count == PREPLISTSIZE);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1268,7 +1268,7 @@ static int __rep_restore_prepared(ENV *env)
     rep = db_rep->region;
     if (IS_ZERO_LSN(rep->max_prep_lsn)) {
         VPRINT(env, (env, DB_VERB_REP_MISC, "restore_prep: No prepares. Skip."));
-        return (0);
+        return 0;
     }
     txninfo = NULL;
     ckp_args = NULL;
@@ -1278,7 +1278,7 @@ static int __rep_restore_prepared(ENV *env)
     ZERO_LSN(lsn);
 
     if ((ret = __log_cursor(env, &logc)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Get our first LSN to see if the prepared LSN is still
@@ -1469,7 +1469,7 @@ err:
     if (txninfo != NULL)
         __db_txnlist_end(env, txninfo);
 
-    return (ret == 0 ? t_ret : ret);
+    return ret == 0 ? t_ret : ret;
 }
 
 /*
@@ -1508,7 +1508,7 @@ int __rep_get_limit(DB_ENV *dbenv, uint32_t *gbytesp, uint32_t *bytesp)
             *bytesp = db_rep->bytes;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1548,7 +1548,7 @@ int __rep_set_limit(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes)
         db_rep->bytes = bytes;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1570,11 +1570,11 @@ int __rep_set_nsites_pp(DB_ENV *dbenv, uint32_t n)
             env,
             DB_STR("3565",
                    "DB_ENV->rep_set_nsites: cannot call from Replication Manager application"));
-        return (EINVAL);
+        return EINVAL;
     }
     if ((ret = __rep_set_nsites_int(env, n)) == 0)
         APP_SET_BASEAPI(env);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1599,7 +1599,7 @@ int __rep_set_nsites_int(ENV *env, uint32_t n)
         }
     } else
         db_rep->config_nsites = n;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1624,7 +1624,7 @@ int __rep_get_nsites(DB_ENV *dbenv, uint32_t *n)
     } else
         *n = db_rep->config_nsites;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1653,7 +1653,7 @@ int __rep_set_priority(DB_ENV *dbenv, uint32_t priority)
 #endif
     } else
         db_rep->my_priority = priority;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1675,7 +1675,7 @@ int __rep_get_priority(DB_ENV *dbenv, uint32_t *priority)
         *priority = rep->priority;
     } else
         *priority = db_rep->my_priority;
-    return (0);
+    return 0;
 }
 
 /*
@@ -1698,7 +1698,7 @@ int __rep_set_timeout(DB_ENV *dbenv, int which, db_timeout_t timeout)
     if (timeout == 0 && (which == DB_REP_CONNECTION_RETRY || which == DB_REP_ELECTION_TIMEOUT ||
                          which == DB_REP_LEASE_TIMEOUT || which == DB_REP_ELECTION_RETRY)) {
         __db_errx(env, DB_STR("3566", "timeout value must be > 0"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (which == DB_REP_ACK_TIMEOUT || which == DB_REP_CONNECTION_RETRY ||
@@ -1715,14 +1715,14 @@ int __rep_set_timeout(DB_ENV *dbenv, int which, db_timeout_t timeout)
                      "%scannot set Replication Manager timeout from base replication application",
                      "%s"),
             "DB_ENV->rep_set_timeout:");
-        return (EINVAL);
+        return EINVAL;
     }
     if (which == DB_REP_LEASE_TIMEOUT && IS_REP_STARTED(env)) {
         ret = EINVAL;
         __db_errx(env,
                   DB_STR_A("3568", "%s: lease timeout must be set before DB_ENV->rep_start.", "%s"),
                   "DB_ENV->rep_set_timeout");
-        return (EINVAL);
+        return EINVAL;
     }
 
     switch (which) {
@@ -1790,7 +1790,7 @@ int __rep_set_timeout(DB_ENV *dbenv, int which, db_timeout_t timeout)
     /* Setting a repmgr timeout makes this a repmgr application */
     if (ret == 0 && repmgr_timeout)
         APP_SET_REPMGR(env);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1840,10 +1840,10 @@ int __rep_get_timeout(DB_ENV *dbenv, int which, db_timeout_t *timeout)
 #endif
     default:
         __db_errx(env, DB_STR("3570", "unknown timeout type argument to DB_ENV->rep_get_timeout"));
-        return (EINVAL);
+        return EINVAL;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1886,7 +1886,7 @@ int __rep_get_request(DB_ENV *dbenv, db_timeout_t *minp, db_timeout_t *maxp)
             DB_TIMESPEC_TO_TIMEOUT((*maxp), &db_rep->max_gap, 0);
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1912,7 +1912,7 @@ int __rep_set_request(DB_ENV *dbenv, db_timeout_t min, db_timeout_t max)
 
     if (min == 0 || max < min) {
         __db_errx(env, DB_STR("3571", "DB_ENV->rep_set_request: Invalid min or max values"));
-        return (EINVAL);
+        return EINVAL;
     }
     if (REP_ON(env)) {
         rep = db_rep->region;
@@ -1937,7 +1937,7 @@ int __rep_set_request(DB_ENV *dbenv, db_timeout_t min, db_timeout_t max)
         DB_TIMEOUT_TO_TIMESPEC(max, &db_rep->max_gap);
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1965,18 +1965,18 @@ int __rep_set_transport_pp(DB_ENV *dbenv, int eid,
     if (APP_IS_REPMGR(env)) {
         __db_errx(env, DB_STR("3572", "DB_ENV->rep_set_transport: cannot call from "
                                       "Replication Manager application"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (f_send == NULL) {
         __db_errx(env, DB_STR("3573", "DB_ENV->rep_set_transport: no send function specified"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (eid < 0) {
         __db_errx(env, DB_STR("3574",
                               "DB_ENV->rep_set_transport: eid must be greater than or equal to 0"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     if ((ret = __rep_set_transport_int(env, eid, f_send)) == 0)
@@ -1986,7 +1986,7 @@ int __rep_set_transport_pp(DB_ENV *dbenv, int eid,
 		 */
         APP_SET_BASEAPI(env);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2010,7 +2010,7 @@ int __rep_set_transport_int(ENV *env, int eid,
         rep->eid = eid;
     } else
         db_rep->eid = eid;
-    return (0);
+    return 0;
 }
 
 /*
@@ -2041,7 +2041,7 @@ int __rep_get_clockskew(DB_ENV *dbenv, uint32_t *fast_clockp, uint32_t *slow_clo
         *slow_clockp = db_rep->clock_base;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -2078,7 +2078,7 @@ int __rep_set_clockskew(DB_ENV *dbenv, uint32_t fast_clock, uint32_t slow_clock)
         if (slow_clock != 0 || fast_clock != 0) {
             __db_errx(env, DB_STR("3575", "DB_ENV->rep_set_clockskew: Zero only valid for "
                                           "when used for both arguments"));
-            return (EINVAL);
+            return EINVAL;
         }
         fast_clock = 1;
         slow_clock = 1;
@@ -2086,7 +2086,7 @@ int __rep_set_clockskew(DB_ENV *dbenv, uint32_t fast_clock, uint32_t slow_clock)
     if (fast_clock < slow_clock) {
         __db_errx(env, DB_STR("3576", "DB_ENV->rep_set_clockskew: slow_clock value is "
                                       "larger than fast_clock_value"));
-        return (EINVAL);
+        return EINVAL;
     }
     if (REP_ON(env)) {
         rep = db_rep->region;
@@ -2094,7 +2094,7 @@ int __rep_set_clockskew(DB_ENV *dbenv, uint32_t fast_clock, uint32_t slow_clock)
             __db_errx(env,
                       DB_STR("3577",
                              "DB_ENV->rep_set_clockskew: must be called before DB_ENV->rep_start"));
-            return (EINVAL);
+            return EINVAL;
         }
         ENV_ENTER(env, ip);
         REP_SYSTEM_LOCK(env);
@@ -2106,7 +2106,7 @@ int __rep_set_clockskew(DB_ENV *dbenv, uint32_t fast_clock, uint32_t slow_clock)
         db_rep->clock_skew = fast_clock;
         db_rep->clock_base = slow_clock;
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2132,19 +2132,19 @@ int __rep_flush(DB_ENV *dbenv)
     ENV_REQUIRES_CONFIG_XX(env, rep_handle, "DB_ENV->rep_flush", DB_INIT_REP);
 
     if (IS_REP_CLIENT(env))
-        return (0);
+        return 0;
 
     /* We need a transport function because we send messages. */
     if (db_rep->send == NULL) {
         __db_errx(env, DB_STR("3578",
                               "DB_ENV->rep_flush: must be called after DB_ENV->rep_set_transport"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     ENV_ENTER(env, ip);
 
     if ((ret = __log_cursor(env, &logc)) != 0)
-        return (ret);
+        return ret;
 
     memset(&rec, 0, sizeof(rec));
     memset(&lsn, 0, sizeof(lsn));
@@ -2158,7 +2158,7 @@ err:
     if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
         ret = t_ret;
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2190,7 +2190,7 @@ int __rep_sync(DB_ENV *dbenv, uint32_t flags)
     if (db_rep->send == NULL) {
         __db_errx(env, DB_STR("3579",
                               "DB_ENV->rep_sync: must be called after DB_ENV->rep_set_transport"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     dblp = env->lg_handle;
@@ -2259,7 +2259,7 @@ int __rep_sync(DB_ENV *dbenv, uint32_t flags)
 
 out:
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2277,7 +2277,7 @@ int __rep_txn_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_info,
 
     if (commit_info->gen == 0) {
         __db_errx(env, DB_STR("3580", "non-replication commit token in replication env"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     rep = env->rep_handle->region;
@@ -2381,7 +2381,7 @@ retry:
         ret = t_ret;
 
 out:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2416,7 +2416,7 @@ static int __rep_await_condition(ENV *env, struct rep_waitgoal *reasonp, db_time
         }
         MUTEX_UNLOCK(env, renv->mtx_regenv);
         if (ret != 0)
-            return (ret);
+            return ret;
 
         MUTEX_LOCK(env, waiter->mtx_repwait);
     } else
@@ -2435,7 +2435,7 @@ static int __rep_await_condition(ENV *env, struct rep_waitgoal *reasonp, db_time
         SH_TAILQ_REMOVE(&rep->waiters, waiter, links, __rep_waiter);
     SH_TAILQ_INSERT_HEAD(&rep->free_waiters, waiter, links, __rep_waiter);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -2637,9 +2637,9 @@ static int __rep_check_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *com
         if (F_ISSET(rep, REP_F_CLIENT) && LOG_COMPARE(&commit_info->lsn, &lsn) > 0) {
             reasonp->why = AWAIT_GEN;
             reasonp->u.gen = commit_info->gen;
-            return (DB_TIMEOUT);
+            return DB_TIMEOUT;
         }
-        return (DB_NOTFOUND);
+        return DB_NOTFOUND;
     }
 
 out:
@@ -2647,7 +2647,7 @@ out:
         ret = t_ret;
     if (txn != NULL && (t_ret = __db_txn_auto_resolve(env, txn, 1, ret)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2686,7 +2686,7 @@ static int __rep_read_lsn_history(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txn, DB
     tries = 0;
 retry:
     if (*txn == NULL && (ret = __txn_begin(env, ip, NULL, txn, 0)) != 0)
-        return (ret);
+        return ret;
 
     if ((dbp = db_rep->lsn_db) == NULL) {
         if ((ret = __rep_open_sysdb(env, ip, *txn, REPLSNHIST, 0, &dbp)) != 0) {
@@ -2761,7 +2761,7 @@ unlock:
     REP_SYSTEM_UNLOCK(env);
 
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2777,25 +2777,25 @@ static uint32_t __rep_conv_vers(ENV *env, uint32_t log_ver)
 	 * constants are the same
 	 */
     if (log_ver == DB_LOGVERSION_53)
-        return (DB_REPVERSION_53);
+        return DB_REPVERSION_53;
     if (log_ver == DB_LOGVERSION_52)
-        return (DB_REPVERSION_52);
+        return DB_REPVERSION_52;
     /* 5.0 and 5.1 had identical log and rep versions. */
     if (log_ver == DB_LOGVERSION_51)
-        return (DB_REPVERSION_51);
+        return DB_REPVERSION_51;
     if (log_ver == DB_LOGVERSION_48p2)
-        return (DB_REPVERSION_48);
+        return DB_REPVERSION_48;
     if (log_ver == DB_LOGVERSION_48)
-        return (DB_REPVERSION_48);
+        return DB_REPVERSION_48;
     if (log_ver == DB_LOGVERSION_47)
-        return (DB_REPVERSION_47);
+        return DB_REPVERSION_47;
     if (log_ver == DB_LOGVERSION_46)
-        return (DB_REPVERSION_46);
+        return DB_REPVERSION_46;
     if (log_ver == DB_LOGVERSION_45)
-        return (DB_REPVERSION_45);
+        return DB_REPVERSION_45;
     if (log_ver == DB_LOGVERSION_44)
-        return (DB_REPVERSION_44);
+        return DB_REPVERSION_44;
     if (log_ver == DB_LOGVERSION)
-        return (DB_REPVERSION);
-    return (DB_REPVERSION_INVALID);
+        return DB_REPVERSION;
+    return DB_REPVERSION_INVALID;
 }

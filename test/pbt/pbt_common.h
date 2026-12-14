@@ -82,7 +82,7 @@ static inline int pbt_run_all(const char *suite_name, const pbt_entry_t *tests)
         fprintf(stderr, "[%s] FAIL: cannot start hegel session\n", suite_name);
         fprintf(stderr, "  hint: install hegel-core (pip install "
                         "hegel-core) or set HEGEL_SERVER_COMMAND\n");
-        return (1);
+        return 1;
     }
 
     for (e = tests; e->name != NULL; e++) {
@@ -102,7 +102,7 @@ static inline int pbt_run_all(const char *suite_name, const pbt_entry_t *tests)
         hegel_results_free(&r);
     }
     hegel_session_free(s);
-    return (failures == 0 ? 0 : 1);
+    return failures == 0 ? 0 : 1;
 }
 
 #define PBT_MAIN(SUITE, TESTS)                                                                     \
@@ -142,7 +142,7 @@ static inline int pbt_run_all(const char *suite_name, const pbt_entry_t *tests)
     printf("  [PBT] %s SKIP (built without -Dhegel=enabled); "
            "%d properties unverified\n",
            suite_name, n);
-    return (0);
+    return 0;
 }
 
 #define PBT_MAIN(SUITE, TESTS)                                                                     \
@@ -158,13 +158,13 @@ static inline int64_t hegel_draw_int(hegel_test_case *tc, hegel_generator *gen)
 {
     (void)tc;
     (void)gen;
-    return (0);
+    return 0;
 }
 static inline int hegel_draw_bool(hegel_test_case *tc, hegel_generator *gen)
 {
     (void)tc;
     (void)gen;
-    return (0);
+    return 0;
 }
 static inline uint8_t *hegel_draw_bytes(hegel_test_case *tc, hegel_generator *gen, size_t *len)
 {
@@ -172,23 +172,23 @@ static inline uint8_t *hegel_draw_bytes(hegel_test_case *tc, hegel_generator *ge
     (void)gen;
     if (len != NULL)
         *len = 0;
-    return (NULL);
+    return NULL;
 }
 static inline hegel_generator *hegel_integers(int64_t lo, int64_t hi)
 {
     (void)lo;
     (void)hi;
-    return (NULL);
+    return NULL;
 }
 static inline hegel_generator *hegel_booleans(void)
 {
-    return (NULL);
+    return NULL;
 }
 static inline hegel_generator *hegel_binary(size_t lo, size_t hi)
 {
     (void)lo;
     (void)hi;
-    return (NULL);
+    return NULL;
 }
 static inline void hegel_assume(int cond)
 {

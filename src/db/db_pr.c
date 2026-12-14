@@ -71,7 +71,7 @@ int __db_dumptree(DB *dbp, DB_TXN *txn, char *op, char *name, db_pgno_t first, d
             LF_SET(DB_PR_RECOVERYTEST);
             break;
         default:
-            return (EINVAL);
+            return EINVAL;
         }
 
     if (name != NULL) {
@@ -94,7 +94,7 @@ int __db_dumptree(DB *dbp, DB_TXN *txn, char *op, char *name, db_pgno_t first, d
         env->dbenv->db_msgfile = orig_fp;
     }
 
-    return (ret);
+    return ret;
 }
 
 static const FN __db_flags_fn[] = {{DB_AM_CHKSUM, "checksumming"},
@@ -136,7 +136,7 @@ static const FN __db_flags_fn[] = {{DB_AM_CHKSUM, "checksumming"},
  */
 const FN *__db_get_flags_fn()
 {
-    return (__db_flags_fn);
+    return __db_flags_fn;
 }
 
 /*
@@ -234,16 +234,16 @@ static int __db_prtree(DB *dbp, DB_TXN *txn, uint32_t flags, db_pgno_t first, db
 	 * dump each page.
 	 */
     if (last == PGNO_INVALID && (ret = __memp_get_last_pgno(mpf, &last)) != 0)
-        return (ret);
+        return ret;
     for (i = first; i <= last; ++i) {
         if ((ret = __memp_fget(mpf, &i, NULL, txn, 0, &h)) != 0)
-            return (ret);
+            return ret;
         (void)__db_prpage(dbp, h, flags);
         if ((ret = __memp_fput(mpf, NULL, h, dbp->priority)) != 0)
-            return (ret);
+            return ret;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -261,14 +261,14 @@ int __db_prnpage(DB *dbp, DB_TXN *txn, db_pgno_t pgno)
     mpf = dbp->mpf;
 
     if ((ret = __memp_fget(mpf, &pgno, NULL, txn, 0, &h)) != 0)
-        return (ret);
+        return ret;
 
     ret = __db_prpage(dbp, h, DB_PR_PAGE);
 
     if ((t_ret = __memp_fput(mpf, NULL, h, dbp->priority)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -302,29 +302,29 @@ const char *__db_lockmode_to_string(db_lockmode_t mode)
 {
     switch (mode) {
     case DB_LOCK_NG:
-        return ("Not granted");
+        return "Not granted";
     case DB_LOCK_READ:
-        return ("Shared/read");
+        return "Shared/read";
     case DB_LOCK_WRITE:
-        return ("Exclusive/write");
+        return "Exclusive/write";
     case DB_LOCK_WAIT:
-        return ("Wait for event");
+        return "Wait for event";
     case DB_LOCK_IWRITE:
-        return ("Intent exclusive/write");
+        return "Intent exclusive/write";
     case DB_LOCK_IREAD:
-        return ("Intent shared/read");
+        return "Intent shared/read";
     case DB_LOCK_IWR:
-        return ("Intent to read/write");
+        return "Intent to read/write";
     case DB_LOCK_READ_UNCOMMITTED:
-        return ("Read uncommitted");
+        return "Read uncommitted";
     case DB_LOCK_WWRITE:
-        return ("Was written");
+        return "Was written";
     case DB_LOCK_SIREAD:
-        return ("Snapshot isolation read");
+        return "Snapshot isolation read";
     default:
         break;
     }
-    return ("UNKNOWN LOCK MODE");
+    return "UNKNOWN LOCK MODE";
 }
 
 #else /* !HAVE_STATISTICS */
@@ -357,7 +357,7 @@ const FN *__db_get_flags_fn()
 	 * !!!
 	 * The Tcl API uses this interface, stub it off.
 	 */
-    return (NULL);
+    return NULL;
 }
 #endif
 
@@ -454,7 +454,7 @@ static int __db_bmeta(ENV *env, DB *dbp, BTMETA *h, uint32_t flags)
         __db_msg(env, "\tre_len: %#lx re_pad: %#lx", (u_long)h->re_len, (u_long)h->re_pad);
     __db_msg(env, "\troot: %lu", (u_long)h->root);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -489,7 +489,7 @@ static int __db_hmeta(ENV *env, DB *dbp, HMETA *h, uint32_t flags)
     }
     DB_MSGBUF_FLUSH(env, &mb);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -507,7 +507,7 @@ static int __db_qmeta(ENV *env, DB *dbp, QMETA *h, uint32_t flags)
     __db_msg(env, "\trec_page: %lu", (u_long)h->rec_page);
     __db_msg(env, "\tpage_ext: %lu", (u_long)h->page_ext);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -524,7 +524,7 @@ static int __db_heapmeta(ENV *env, DB *dbp, HEAPMETA *h, uint32_t flags)
     __db_msg(env, "\tgbytes: %lu", (u_long)h->gbytes);
     __db_msg(env, "\tbytes: %lu", (u_long)h->bytes);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -564,7 +564,7 @@ static int __db_heapint(DB *dbp, HEAPPG *h, uint32_t flags)
         __db_msgadd(env, &mb, "All pages in this region less than 33 percent full");
 
     DB_MSGBUF_FLUSH(env, &mb);
-    return (0);
+    return 0;
 }
 
 /*
@@ -604,12 +604,12 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
 	 * assume it's a page that's on the free list, and don't display it.
 	 */
     if (LF_ISSET(DB_PR_RECOVERYTEST) && TYPE(h) == P_INVALID)
-        return (0);
+        return 0;
 
     if ((s = __db_pagetype_to_string(TYPE(h))) == NULL) {
         __db_msg(env, "%sILLEGAL PAGE TYPE: page: %lu type: %lu", lead, (u_long)h->pgno,
                  (u_long)TYPE(h));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* Page number, page type. */
@@ -646,7 +646,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
         return (__db_qmeta(env, dbp, (QMETA *)h, flags));
     case P_QAMDATA: /* Should be meta->start. */
         if (!LF_ISSET(DB_PR_PAGE) || dbp == NULL)
-            return (0);
+            return 0;
 
         qlen = ((QUEUE *)dbp->q_internal)->re_len;
         recno = (h->pgno - 1) * QAM_RECNO_PER_PAGE(dbp) + 1;
@@ -662,12 +662,12 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
                         (u_long)((uint8_t *)qp - (uint8_t *)h));
             __db_prbytes(env, mbp, qp->data, qlen);
         }
-        return (0);
+        return 0;
     case P_HEAPMETA:
         return (__db_heapmeta(env, dbp, (HEAPMETA *)h, flags));
     case P_IHEAP:
         if (!LF_ISSET(DB_PR_PAGE) || dbp == NULL)
-            return (0);
+            return 0;
         return (__db_heapint(dbp, (HEAPPG *)h, flags));
     default:
         break;
@@ -692,19 +692,19 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
             __db_msgadd(env, mbp, " len: %4lu ", (u_long)OV_LEN(h));
         else
             __db_prbytes(env, mbp, (uint8_t *)h + P_OVERHEAD(dbp), OV_LEN(h));
-        return (0);
+        return 0;
     }
     __db_msgadd(env, mbp, "%sentries: %4lu", s, (u_long)NUM_ENT(h));
     __db_msgadd(env, mbp, " offset: %4lu", (u_long)HOFFSET(h));
     DB_MSGBUF_FLUSH(env, mbp);
 
     if (dbp == NULL || TYPE(h) == P_INVALID || !LF_ISSET(DB_PR_PAGE))
-        return (0);
+        return 0;
 
     if (data != NULL)
         pagesize += HOFFSET(h);
     else if (pagesize < HOFFSET(h))
-        return (0);
+        return 0;
 
     ret = 0;
     inp = P_INP(dbp, h);
@@ -859,7 +859,7 @@ type_err:
             continue;
         }
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -999,7 +999,7 @@ int __db_name_to_val(FN const *strtable, char *s)
                 return ((int)strtable->mask);
         } while ((++strtable)->name != NULL);
     }
-    return (-1);
+    return -1;
 }
 
 /*
@@ -1065,7 +1065,7 @@ const char *__db_pagetype_to_string(uint32_t type)
         /* Just return a NULL. */
         break;
     }
-    return (s);
+    return s;
 }
 
 /*
@@ -1103,7 +1103,7 @@ int __db_dump_pp(DB *dbp, const char *subname, int (*callback)(void *, const voi
 
 err:
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1129,14 +1129,14 @@ int __db_dump(DB *dbp, const char *subname, int (*callback)(void *, const void *
     is_heap = 0;
 
     if ((ret = __db_prheader(dbp, subname, pflag, keyflag, handle, callback, NULL, 0)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Get a cursor and step through the database, printing out each
 	 * key/data pair.
 	 */
     if ((ret = __db_cursor(dbp, NULL, NULL, &dbcp, 0)) != 0)
-        return (ret);
+        return ret;
 
     memset(&key, 0, sizeof(key));
     memset(&data, 0, sizeof(data));
@@ -1203,7 +1203,7 @@ err:
     if (data.data != NULL)
         __os_free(env, data.data);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1232,7 +1232,7 @@ int __db_prdbt(DBT *dbtp, int checkprint, const char *prefix, void *handle,
 	 * cannot change.
 	 */
     if (prefix != NULL && (ret = callback(handle, prefix)) != 0)
-        return (ret);
+        return ret;
     if (is_recno) {
         /*
 		 * We're printing a record number, and this has to be done
@@ -1254,7 +1254,7 @@ int __db_prdbt(DBT *dbtp, int checkprint, const char *prefix, void *handle,
             ret = callback(handle, buf);
 
         if (ret != 0)
-            return (ret);
+            return ret;
     } else if (is_heap) {
         /*
 		 * We're printing a heap record number, and this has to be
@@ -1276,25 +1276,25 @@ int __db_prdbt(DBT *dbtp, int checkprint, const char *prefix, void *handle,
             ret = callback(handle, buf);
 
         if (ret != 0)
-            return (ret);
+            return ret;
     } else if (checkprint) {
         for (len = dbtp->size, p = dbtp->data; len--; ++p)
             if (isprint((int)*p)) {
                 if (*p == '\\' && (ret = callback(handle, "\\")) != 0)
-                    return (ret);
+                    return ret;
                 snprintf(buf, DBTBUFLEN, "%c", *p);
                 if ((ret = callback(handle, buf)) != 0)
-                    return (ret);
+                    return ret;
             } else {
                 snprintf(buf, DBTBUFLEN, "\\%c%c", hex[(uint8_t)(*p & 0xf0) >> 4], hex[*p & 0x0f]);
                 if ((ret = callback(handle, buf)) != 0)
-                    return (ret);
+                    return ret;
             }
     } else
         for (len = dbtp->size, p = dbtp->data; len--; ++p) {
             snprintf(buf, DBTBUFLEN, "%c%c", hex[(uint8_t)(*p & 0xf0) >> 4], hex[*p & 0x0f]);
             if ((ret = callback(handle, buf)) != 0)
-                return (ret);
+                return ret;
         }
 
     return (callback(handle, "\n"));
@@ -1348,7 +1348,7 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
 	 */
     if (vdp != NULL) {
         if ((ret = __db_vrfy_getpageinfo(vdp, meta_pgno, &pip)) != 0)
-            return (ret);
+            return ret;
 
         if (F_ISSET(vdp, SALVAGE_PRINTABLE))
             pflag = 1;
@@ -1675,7 +1675,7 @@ err:
     if (buf != NULL)
         __os_free(env, buf);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1706,9 +1706,9 @@ int __db_pr_callback(void *handle, const void *str_arg)
     f = (FILE *)handle;
 
     if (fprintf(f, "%s", str) != (int)strlen(str))
-        return (EIO);
+        return EIO;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1721,18 +1721,18 @@ const char *__db_dbtype_to_string(DBTYPE type)
 {
     switch (type) {
     case DB_BTREE:
-        return ("btree");
+        return "btree";
     case DB_HASH:
-        return ("hash");
+        return "hash";
     case DB_RECNO:
-        return ("recno");
+        return "recno";
     case DB_QUEUE:
-        return ("queue");
+        return "queue";
     case DB_HEAP:
-        return ("heap");
+        return "heap";
     case DB_UNKNOWN:
     default:
         break;
     }
-    return ("UNKNOWN TYPE");
+    return "UNKNOWN TYPE";
 }

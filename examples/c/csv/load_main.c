@@ -50,7 +50,7 @@ main(int argc, char *argv[])
 			if (freopen(optarg, "r", stdin) == NULL) {
 				fprintf(stderr,
 				    "%s: %s\n", optarg, db_strerror(errno));
-				return (EXIT_FAILURE);
+				return EXIT_FAILURE;
 			}
 			break;
 		case 'F':
@@ -64,7 +64,7 @@ main(int argc, char *argv[])
 			break;
 		case 'V':
 			if (strtoul_err(optarg, &version))
-				return (EXIT_FAILURE);
+				return EXIT_FAILURE;
 			break;
 		case 'v':
 			++verbose;
@@ -92,7 +92,7 @@ main(int argc, char *argv[])
 
 	/* Create or join the database environment. */
 	if (csv_env_open(home, 0) != 0)
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 
 	/* Load records into the database. */
 	ret = input_load(ifmt, version);
@@ -101,7 +101,7 @@ main(int argc, char *argv[])
 	if ((t_ret = csv_env_close()) != 0 && ret == 0)
 		ret = t_ret;
 
-	return (ret == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+	return ret == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 /*
@@ -113,5 +113,5 @@ usage(void)
 {
 	(void)fprintf(stderr,
 	    "usage: %s [-v] [-F excel] [-f csv-file] [-h home]\n", progname);
-	return (EXIT_FAILURE);
+	return EXIT_FAILURE;
 }

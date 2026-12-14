@@ -110,7 +110,7 @@ int __rep_update_req(ENV *env, __rep_control_args *rp)
     REP_SYSTEM_LOCK(env);
     if (F_ISSET(rep, REP_F_INUPDREQ)) {
         REP_SYSTEM_UNLOCK(env);
-        return (0);
+        return 0;
     }
     F_SET(rep, REP_F_INUPDREQ);
     REP_SYSTEM_UNLOCK(env);
@@ -198,7 +198,7 @@ err_noalloc:
     REP_SYSTEM_LOCK(env);
     F_CLR(rep, REP_F_INUPDREQ);
     REP_SYSTEM_UNLOCK(env);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -250,7 +250,7 @@ static int __rep_find_dbs(ENV *env, FILE_LIST_CTX *context)
 
     if (real_dir != NULL)
         __os_free(env, real_dir);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -272,12 +272,12 @@ static int __rep_walk_dir(ENV *env, const char *dir, const char *datadir, FILE_L
     if (dir == NULL) {
         VPRINT(env, (env, DB_VERB_REP_SYNC, "Walk_dir: Getting info for in-memory named files"));
         if ((ret = __memp_inmemlist(env, &names, &cnt)) != 0)
-            return (ret);
+            return ret;
     } else {
         VPRINT(env, (env, DB_VERB_REP_SYNC, "Walk_dir: Getting info for datadir %s, dir: %s",
                      datadir == NULL ? "NULL" : datadir, dir));
         if ((ret = __os_dirlist(env, dir, 0, &names, &cnt)) != 0)
-            return (ret);
+            return ret;
     }
     VPRINT(env, (env, DB_VERB_REP_SYNC, "Walk_dir: Dir %s has %d files",
                  (dir == NULL) ? "INMEM" : dir, cnt));
@@ -381,7 +381,7 @@ retry:
     }
 err:
     __os_dirfree(env, names, cnt);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -391,19 +391,19 @@ err:
 static int __rep_is_replicated_db(const char *name, const char *dir)
 {
     if (strcmp(name, "DB_CONFIG") == 0 || strcmp(name, "pragma") == 0)
-        return (0);
+        return 0;
     if (IS_LOG_FILE(name))
-        return (0);
+        return 0;
 
     /*
 	 * Remaining things that don't have a "__db" prefix are eligible.
 	 */
     if (!IS_DB_FILE(name))
-        return (1);
+        return 1;
 
     /* Here, we know we have a "__db" name. */
     if (name[sizeof(DB_REGION_PREFIX) - 1] == 'p')
-        return (1); /* Partition files are eligible. */
+        return 1; /* Partition files are eligible. */
 
     /*
 	 * Replicated system databases are eligible.  When on disk, both DBs are
@@ -411,14 +411,14 @@ static int __rep_is_replicated_db(const char *name, const char *dir)
 	 */
     if (dir == NULL) {
         if (strcmp(name, REPMEMBERSHIP) == 0 || strcmp(name, REPLSNHIST) == 0)
-            return (1);
+            return 1;
     } else {
         if (IS_REP_FILE(name))
-            return (1);
+            return 1;
     }
 
     /* Some other "__db" named file. */
-    return (0);
+    return 0;
 }
 
 /*
@@ -434,7 +434,7 @@ static int __rep_check_uid(ENV *env, __rep_fileinfo_args *rfp, void *uid)
         VPRINT(env, (env, DB_VERB_REP_SYNC, "Check_uid: Found matching file."));
         ret = DB_KEYEXIST;
     }
-    return (ret);
+    return ret;
 }
 
 static int __rep_get_fileinfo(ENV *env, const char *file, const char *subdb,
@@ -510,7 +510,7 @@ err:
         ret = t_ret;
     if (dbp != NULL && (t_ret = __db_close(dbp, NULL, 0)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -543,7 +543,7 @@ int __rep_page_req(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp
 		 */
         if ((ret = __rep_fileinfo_v6_unmarshal(env, rp->rep_version, &msgfpv6, rec->data, rec->size,
                                                &next)) != 0)
-            return (ret);
+            return ret;
         memcpy(&msgf, msgfpv6, sizeof(__rep_fileinfo_v6_args));
         msgf.dir.data = NULL;
         msgf.dir.size = 0;
@@ -552,7 +552,7 @@ int __rep_page_req(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp
     } else {
         if ((ret = __rep_fileinfo_unmarshal(env, rp->rep_version, &msgfp, rec->data, rec->size,
                                             &next)) != 0)
-            return (ret);
+            return ret;
         msgfree = msgfp;
     }
 
@@ -581,7 +581,7 @@ int __rep_page_req(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp
 err:
     DB_TEST_RECOVERY_LABEL
     __os_free(env, msgfree);
-    return (ret);
+    return ret;
 }
 
 static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp,
@@ -791,7 +791,7 @@ err:
         ret = t_ret;
     if (buf != NULL)
         __os_free(env, buf);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -832,13 +832,13 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
     REP_SYSTEM_LOCK(env);
     if (rep->sync_state != SYNC_UPDATE || IN_ELECTION(rep)) {
         REP_SYSTEM_UNLOCK(env);
-        return (0);
+        return 0;
     }
     rep->sync_state = SYNC_OFF;
 
     if ((ret = __rep_update_unmarshal(env, rp->rep_version, &rup, rec->data, rec->size, &next)) !=
         0)
-        return (ret);
+        return ret;
     DB_ASSERT(env, next == FIRST_FILE_PTR((uint8_t *)rec->data));
 
     /*
@@ -874,7 +874,7 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
                 (ret = __rep_verify_match(env, &verify_lsn, savetime)) == DB_REP_WOULDROLLBACK)
                 *lsn = verify_lsn;
             __os_free(env, rup);
-            return (ret);
+            return ret;
         } else if (ret != DB_KEYEXIST)
             goto err;
     }
@@ -1047,7 +1047,7 @@ err: /*
     if (clientdb_locked)
         MUTEX_UNLOCK(env, rep->mtx_clientdb);
     __os_free(env, rup);
-    return (ret);
+    return ret;
 }
 
 static int __rep_find_inmem(ENV *env, __rep_fileinfo_args *rfp, void *unused)
@@ -1067,7 +1067,7 @@ static int __rep_remove_nimdbs(ENV *env)
     int ret;
 
     if ((ret = __os_calloc(env, 1, MEGABYTE, &context.buf)) != 0)
-        return (ret);
+        return ret;
     context.size = MEGABYTE;
     context.count = 0;
     context.fillptr = context.buf;
@@ -1085,7 +1085,7 @@ static int __rep_remove_nimdbs(ENV *env)
 
 out:
     __os_free(env, context.buf);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1131,7 +1131,7 @@ static int __rep_remove_all(ENV *env, uint32_t msg_version, DBT *rec)
 	 *    intend to remove.
 	 */
     if ((ret = __os_calloc(env, 1, MEGABYTE, &context.buf)) != 0)
-        return (ret);
+        return ret;
     context.size = MEGABYTE;
     context.count = 0;
     context.version = DB_REPVERSION;
@@ -1254,7 +1254,7 @@ out:
     if (fname != NULL)
         __os_free(env, fname);
     __os_free(env, context.buf);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1282,9 +1282,9 @@ static int __rep_remove_logs(ENV *env)
 	 */
     if ((ret = __memp_sync_int(env, NULL, 0, DB_SYNC_CACHE | DB_SYNC_INTERRUPT_OK, NULL, NULL)) !=
         0)
-        return (ret);
+        return ret;
     if ((ret = __log_flush(env, NULL)) != 0)
-        return (ret);
+        return ret;
     /*
 	 * Forcibly remove existing log files or reset
 	 * the in-memory log space.
@@ -1292,18 +1292,18 @@ static int __rep_remove_logs(ENV *env)
     if (lp->db_log_inmemory) {
         ZERO_LSN(lsn);
         if ((ret = __log_zero(env, &lsn)) != 0)
-            return (ret);
+            return ret;
     } else {
         lastfile = lp->lsn.file;
         for (fnum = 1; fnum <= lastfile; fnum++) {
             if ((ret = __log_name(dblp, fnum, &name, NULL, 0)) != 0)
-                return (ret);
+                return ret;
             (void)time(&lp->timestamp);
             (void)__os_unlink(env, name, 0);
             __os_free(env, name);
         }
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -1335,7 +1335,7 @@ static int __rep_remove_file(ENV *env, __rep_fileinfo_args *rfp, void *unused)
 	 */
     if (rfp->type == (uint32_t)DB_QUEUE && !FLD_ISSET(rfp->db_flags, DB_AM_INMEM)) {
         if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
-            return (ret);
+            return ret;
 
         /*
 		 * At present, qam_remove expects the passed-in dbp to have a
@@ -1365,7 +1365,7 @@ static int __rep_remove_file(ENV *env, __rep_fileinfo_args *rfp, void *unused)
 	 */
     if (FLD_ISSET(rfp->db_flags, DB_AM_INMEM)) {
         if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
-            return (ret);
+            return ret;
         MAKE_INMEM(dbp);
         F_SET(dbp, DB_AM_RECOVER); /* Skirt locking. */
         ret = __db_inmem_remove(dbp, NULL, name);
@@ -1387,7 +1387,7 @@ out:
 #endif
     if (dbp != NULL && (t_ret = __db_close(dbp, NULL, DB_NOSYNC)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1420,7 +1420,7 @@ int __rep_bulk_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *r
 		 * of this page, then the page info itself.
 		 */
         if ((ret = __rep_bulk_unmarshal(env, &b_args, p, rec->size, &p)) != 0)
-            return (ret);
+            return ret;
         VPRINT(env, (env, DB_VERB_REP_SYNC, "rep_bulk_page: Processing LSN [%lu][%lu]",
                      (u_long)tmprp.lsn.file, (u_long)tmprp.lsn.offset));
         VPRINT(env, (env, DB_VERB_REP_SYNC,
@@ -1442,7 +1442,7 @@ int __rep_bulk_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *r
             break;
         }
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1471,7 +1471,7 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
     rep = db_rep->region;
 
     if (rep->sync_state != SYNC_PAGE)
-        return (DB_REP_PAGEDONE);
+        return DB_REP_PAGEDONE;
 
     if (rp->rectype == REP_PAGE_FAIL)
         msg = "PAGE_FAIL";
@@ -1490,7 +1490,7 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
         RPRINT(env, (env, DB_VERB_REP_SYNC, "%s: Old page: msg LSN [%lu][%lu] first_lsn [%lu][%lu]",
                      msg, (u_long)rp->lsn.file, (u_long)rp->lsn.offset, (u_long)rep->first_lsn.file,
                      (u_long)rep->first_lsn.offset));
-        return (DB_REP_PAGEDONE);
+        return DB_REP_PAGEDONE;
     }
     if (rp->rep_version < DB_REPVERSION_53) {
         /*
@@ -1501,7 +1501,7 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
 		 */
         if ((ret = __rep_fileinfo_v6_unmarshal(env, rp->rep_version, &msgfpv6, rec->data, rec->size,
                                                NULL)) != 0)
-            return (ret);
+            return ret;
         memcpy(&msgf, msgfpv6, sizeof(__rep_fileinfo_v6_args));
         msgf.dir.data = NULL;
         msgf.dir.size = 0;
@@ -1510,7 +1510,7 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
     } else {
         if ((ret = __rep_fileinfo_unmarshal(env, rp->rep_version, &msgfp, rec->data, rec->size,
                                             NULL)) != 0)
-            return (ret);
+            return ret;
         msgfree = msgfp;
     }
     MUTEX_LOCK(env, rep->mtx_clientdb);
@@ -1622,7 +1622,7 @@ err:
     MUTEX_UNLOCK(env, rep->mtx_clientdb);
 
     __os_free(env, msgfree);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1757,7 +1757,7 @@ static int __rep_write_page(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_filein
         ret = __memp_fput(db_rep->file_mpf, ip, dst, db_rep->file_dbp->priority);
 
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1947,7 +1947,7 @@ err:
     if (dbc != NULL && (t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2019,7 +2019,7 @@ int __rep_init_cleanup(ENV *env, REP *rep, int force)
         }
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2058,7 +2058,7 @@ static int __rep_cleanup_nimdbs(ENV *env, __rep_fileinfo_args *rfp, void *unused
     }
 
 out:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2118,7 +2118,7 @@ static int __rep_clean_interrupted(ENV *env)
     if (ret == 0)
         ret = __rep_remove_init_file(env);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2147,7 +2147,7 @@ static int __rep_filedone(ENV *env, DB_THREAD_INFO *ip, int eid, REP *rep,
 	 * We're done here.
 	 */
     if (ret == DB_REP_PAGEDONE)
-        return (0);
+        return 0;
 
     infop = env->reginfo;
     GET_CURINFO(rep, infop, rfp);
@@ -2158,7 +2158,7 @@ static int __rep_filedone(ENV *env, DB_THREAD_INFO *ip, int eid, REP *rep,
     VPRINT(env, (env, DB_VERB_REP_SYNC, "FILEDONE: have %lu pages. Need %lu.", (u_long)rep->npages,
                  (u_long)rfp->max_pgno + 1));
     if (rep->npages <= rfp->max_pgno)
-        return (0);
+        return 0;
 
     /*
 	 * If we're queue and we think we have all the pages for this file,
@@ -2167,7 +2167,7 @@ static int __rep_filedone(ENV *env, DB_THREAD_INFO *ip, int eid, REP *rep,
 	 */
     if (rfp->type == (uint32_t)DB_QUEUE &&
         ((ret = __rep_queue_filedone(env, ip, rep, rfp)) != DB_REP_PAGEDONE))
-        return (ret);
+        return ret;
     /*
 	 * We have all the pages for this file.  Clean up.
 	 */
@@ -2177,7 +2177,7 @@ static int __rep_filedone(ENV *env, DB_THREAD_INFO *ip, int eid, REP *rep,
     rep->curfile++;
     ret = __rep_nextfile(env, eid, rep);
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2227,7 +2227,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
 			 */
             if ((ret = __rep_fileinfo_v6_unmarshal(env, rep->infoversion, &rfpv6, info_ptr,
                                                    rep->infolen, &nextinfo)) != 0)
-                return (ret);
+                return ret;
             memcpy(&rf, rfpv6, sizeof(__rep_fileinfo_v6_args));
             rf.dir.data = NULL;
             rf.dir.size = 0;
@@ -2238,7 +2238,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
                                                 &nextinfo)) != 0) {
                 RPRINT(env,
                        (env, DB_VERB_REP_SYNC, "NEXTINFO: Fileinfo read: %s", db_strerror(ret)));
-                return (ret);
+                return ret;
             }
             rffree = rfp;
         }
@@ -2250,7 +2250,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
         MUTEX_UNLOCK(env, renv->mtx_regenv);
         if (ret != 0) {
             __os_free(env, rffree);
-            return (ret);
+            return ret;
         } else
             rep->curinfo_off = R_OFFSET(infop, curbuf);
         /* Copy fileinfo basic structure into curinfo. */
@@ -2292,7 +2292,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
                      curinfo->dir.size > 0 ? (char *)curinfo->dir.data : "NULL"));
         msgsz = __REP_FILEINFO_SIZE + curinfo->dir.size + curinfo->uid.size + curinfo->info.size;
         if ((ret = __os_calloc(env, 1, msgsz, &buf)) != 0)
-            return (ret);
+            return ret;
         if (rep->infoversion < DB_REPVERSION_53)
             /*
 			 * It is safe to cast to the old struct
@@ -2305,13 +2305,13 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
             ret = __rep_fileinfo_marshal(env, rep->infoversion, curinfo, buf, msgsz, &len);
         if (ret != 0) {
             __os_free(env, buf);
-            return (ret);
+            return ret;
         }
         DB_INIT_DBT(dbt, buf, len);
         (void)__rep_send_message(env, eid, REP_PAGE_REQ, NULL, &dbt, 0, DB_REP_ANYWHERE);
         __os_free(env, buf);
 
-        return (0);
+        return 0;
     }
 
     RPRINT(env, (env, DB_VERB_REP_SYNC, "NEXTFILE: have %d files.  RECOVER_LOG now", rep->nfiles));
@@ -2327,12 +2327,12 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
 	 */
     if ((ret = __memp_sync_int(env, NULL, 0, DB_SYNC_CACHE | DB_SYNC_INTERRUPT_OK, NULL, NULL)) !=
         0)
-        return (ret);
+        return ret;
     rep->sync_state = SYNC_LOG;
     memset(&dbt, 0, sizeof(dbt));
     lr_args.endlsn = rep->last_lsn;
     if ((ret = __rep_logreq_marshal(env, &lr_args, lrbuf, __REP_LOGREQ_SIZE, &len)) != 0)
-        return (ret);
+        return ret;
     DB_INIT_DBT(dbt, lrbuf, len);
 
     /*
@@ -2352,7 +2352,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
     if (!F_ISSET(rep, REP_F_ABBREVIATED) &&
         (ret = __rep_log_setup(env, rep, rep->first_lsn.file, rep->first_vers, &lp->ready_lsn)) !=
             0)
-        return (ret);
+        return ret;
     RPRINT(env, (env, DB_VERB_REP_SYNC, "NEXTFILE: LOG_REQ from LSN [%lu][%lu] to [%lu][%lu]",
                  (u_long)rep->first_lsn.file, (u_long)rep->first_lsn.offset,
                  (u_long)rep->last_lsn.file, (u_long)rep->last_lsn.offset));
@@ -2362,7 +2362,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
     (void)__rep_send_message(env, eid, REP_LOG_REQ, &rep->first_lsn, &dbt, REPCTL_INIT,
                              DB_REP_ANYWHERE);
     REP_SYSTEM_LOCK(env);
-    return (0);
+    return 0;
 }
 
 /*
@@ -2423,7 +2423,7 @@ static int __rep_rollback(ENV *env, DB_LSN *lsnp)
 errlock:
     REP_SYSTEM_LOCK(env);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2437,7 +2437,7 @@ static int __rep_mpf_open(ENV *env, DB_MPOOLFILE **mpfp, __rep_fileinfo_args *rf
     int ret;
 
     if ((ret = __memp_fcreate(env, mpfp)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * We need a dbp to pass into to __env_mpool.  Set up
@@ -2471,7 +2471,7 @@ static int __rep_mpf_open(ENV *env, DB_MPOOLFILE **mpfp, __rep_fileinfo_args *rf
         (void)__memp_fclose(db.mpf, 0);
         *mpfp = NULL;
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2503,11 +2503,11 @@ int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gap
 	 * setup.  If curinfo isn't set up there is nothing to do.
 	 */
     if (rep->curinfo_off == INVALID_ROFF)
-        return (0);
+        return 0;
     GET_CURINFO(rep, infop, curinfo);
     if (reqfp == NULL) {
         if ((ret = __rep_finfo_alloc(env, curinfo, &tmpfp)) != 0)
-            return (ret);
+            return ret;
         alloc = 1;
     } else {
         t = *reqfp;
@@ -2605,7 +2605,7 @@ int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gap
 err:
     if (alloc)
         __os_free(env, tmpfp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2627,7 +2627,7 @@ int __rep_finfo_alloc(ENV *env, __rep_fileinfo_args *rfpsrc, __rep_fileinfo_args
 	 */
     size = sizeof(__rep_fileinfo_args) + rfpsrc->uid.size + rfpsrc->info.size + rfpsrc->dir.size;
     if ((ret = __os_malloc(env, size, &rfp)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Copy the structure itself, and then set the DBT data pointers
@@ -2649,7 +2649,7 @@ int __rep_finfo_alloc(ENV *env, __rep_fileinfo_args *rfpsrc, __rep_fileinfo_args
     } else
         rfp->dir.data = NULL;
     *rfpp = rfp;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2690,7 +2690,7 @@ static int __rep_log_setup(ENV *env, REP *rep, uint32_t file, uint32_t version, 
     TXN_SYSTEM_LOCK(env);
     ZERO_LSN(region->last_ckp);
     TXN_SYSTEM_UNLOCK(env);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2801,7 +2801,7 @@ req:
         rep->waiting_pg = rfp->max_pgno + 1;
         rep->max_wait_pg = PGNO_INVALID;
         ret = __rep_pggap_req(env, rep, rfp, 0);
-        return (ret);
+        return ret;
     }
     /*
 	 * max_pgno == last
@@ -2817,7 +2817,7 @@ out:
         ret = t_ret;
     if (ret == 0)
         ret = DB_REP_PAGEDONE;
-    return (ret);
+    return ret;
 #endif
 }
 
@@ -2839,17 +2839,17 @@ int __rep_remove_init_file(ENV *env)
 	 * operations.
 	 */
     if (FLD_ISSET(rep->config, REP_C_INMEM))
-        return (0);
+        return 0;
 
     /* Abbreviated internal init doesn't use an init file. */
     if (F_ISSET(rep, REP_F_ABBREVIATED))
-        return (0);
+        return 0;
 
     if ((ret = __db_appname(env, DB_APP_META, REP_INITNAME, NULL, &name)) != 0)
-        return (ret);
+        return ret;
     (void)__os_unlink(env, name, 0);
     __os_free(env, name);
-    return (0);
+    return 0;
 }
 
 /*
@@ -2883,7 +2883,7 @@ int __rep_reset_init(ENV *env)
     dbt.data = NULL;
 
     if ((ret = __db_appname(env, DB_APP_META, REP_INITNAME, NULL, &init_name)) != 0)
-        return (ret);
+        return ret;
 
     if ((ret = __os_open(env, init_name, 0, DB_OSO_RDONLY, DB_MODE_600, &fhp)) != 0) {
         if (ret == ENOENT)
@@ -2980,7 +2980,7 @@ out:
         __os_free(env, dbt.data);
 
     __os_free(env, init_name);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -3059,7 +3059,7 @@ absent:
 
     *dbtvers = mvers;
     dbt->size = length;
-    return (0);
+    return 0;
 
 err:
 #ifdef HAVE_REPLICATION_THREADS
@@ -3074,7 +3074,7 @@ err:
     if (dbt->data != NULL)
         __os_free(env, dbt->data);
     dbt->data = NULL;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -3092,7 +3092,7 @@ static int __rep_remove_by_prefix(
     int cnt, i, ret;
 
     if ((ret = __os_dirlist(env, dir, 0, &names, &cnt)) != 0)
-        return (ret);
+        return ret;
     for (i = 0; i < cnt; i++) {
         if (strncmp(names[i], prefix, pref_len) == 0) {
             if ((ret = __db_appname(env, appname, names[i], NULL, &namep)) != 0)
@@ -3103,7 +3103,7 @@ static int __rep_remove_by_prefix(
     }
 out:
     __os_dirfree(env, names, cnt);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -3143,7 +3143,7 @@ static int __rep_unlink_by_list(ENV *env, uint32_t version, uint8_t *files, uint
     }
 
 out:
-    return (ret);
+    return ret;
 }
 
 static int __rep_unlink_file(ENV *env, __rep_fileinfo_args *rfp, void *unused)
@@ -3156,7 +3156,7 @@ static int __rep_unlink_file(ENV *env, __rep_fileinfo_args *rfp, void *unused)
         (void)__os_unlink(env, namep, 0);
         __os_free(env, namep);
     }
-    return (ret);
+    return ret;
 }
 
 static int __rep_remove_by_list(ENV *env, __rep_fileinfo_args *rfp, void *unused)
@@ -3173,7 +3173,7 @@ static int __rep_remove_by_list(ENV *env, __rep_fileinfo_args *rfp, void *unused
 		 */
         ret = 0;
     }
-    return (ret);
+    return ret;
 }
 
 static int __rep_walk_filelist(ENV *env, uint32_t version, uint8_t *files, uint32_t size,
@@ -3222,5 +3222,5 @@ static int __rep_walk_filelist(ENV *env, uint32_t version, uint8_t *files, uint3
 
     if (rffree != NULL)
         __os_free(env, rffree);
-    return (ret);
+    return ret;
 }

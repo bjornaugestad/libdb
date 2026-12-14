@@ -104,7 +104,7 @@ done:
         goto err;
 
     *(DB_HASH_STAT **)spp = sp;
-    return (0);
+    return 0;
 
 err:
     if (sp != NULL)
@@ -113,7 +113,7 @@ err:
     if (hcp->hdr != NULL)
         (void)__ham_release_meta(dbc);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -138,7 +138,7 @@ int __ham_stat_print(DBC *dbc, uint32_t flags)
     env = dbp->env;
 
     if ((ret = __ham_stat(dbc, &sp, LF_ISSET(DB_FAST_STAT))) != 0)
-        return (ret);
+        return ret;
 
     if (LF_ISSET(DB_STAT_ALL)) {
         __db_msg(env, "%s", DB_GLOBAL(db_line));
@@ -186,7 +186,7 @@ int __ham_stat_print(DBC *dbc, uint32_t flags)
 
     __os_ufree(env, sp);
 
-    return (0);
+    return 0;
 }
 
 static int __ham_stat_callback(DBC *dbc, PAGE *pagep, void *cookie, int *putp)
@@ -259,7 +259,7 @@ static int __ham_stat_callback(DBC *dbc, PAGE *pagep, void *cookie, int *putp)
 		 */
         memset(&bstat, 0, sizeof(bstat));
         if ((ret = __bam_stat_callback(dbc, pagep, &bstat, putp)) != 0)
-            return (ret);
+            return ret;
         sp->hash_dup++;
         sp->hash_dup_free += bstat.bt_leaf_pgfree + bstat.bt_dup_pgfree + bstat.bt_int_pgfree;
         sp->hash_ndata += bstat.bt_ndata;
@@ -272,7 +272,7 @@ static int __ham_stat_callback(DBC *dbc, PAGE *pagep, void *cookie, int *putp)
         return (__db_pgfmt(dbp->env, PGNO(pagep)));
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -397,11 +397,11 @@ int __ham_traverse(DBC *dbc, db_lockmode_t mode, int (*callback)(DBC *, PAGE *, 
                 case H_OFFDUP:
                     memcpy(&opgno, HOFFDUP_PGNO(hk), sizeof(db_pgno_t));
                     if ((ret = __dbc_newopd(dbc, opgno, NULL, &opd)) != 0)
-                        return (ret);
+                        return ret;
                     if ((ret = __bam_traverse(opd, DB_LOCK_READ, opgno, callback, cookie)) != 0)
                         goto err;
                     if ((ret = __dbc_close(opd)) != 0)
-                        return (ret);
+                        return ret;
                     opd = NULL;
                     break;
                 case H_OFFPAGE:
@@ -439,12 +439,12 @@ int __ham_traverse(DBC *dbc, db_lockmode_t mode, int (*callback)(DBC *, PAGE *, 
 
         if (hcp->page != NULL) {
             if ((ret = __memp_fput(mpf, dbc->thread_info, hcp->page, dbc->priority)) != 0)
-                return (ret);
+                return ret;
             hcp->page = NULL;
         }
     }
 err:
     if (opd != NULL && (t_ret = __dbc_close(opd)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }

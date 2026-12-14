@@ -43,7 +43,7 @@ main(int argc, char *argv[])
 	if ((clp = clist =
 	    (char **)calloc((size_t)argc + 1, sizeof(char *))) == NULL) {
 		fprintf(stderr, "%s: %s\n", progname, strerror(ENOMEM));
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
 
 	/* Process arguments. */
@@ -70,7 +70,7 @@ main(int argc, char *argv[])
 
 	/* Create or join the database environment. */
 	if (csv_env_open(home, 1) != 0)
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 
 	/* Handle the queries. */
 	if (clp == clist)
@@ -84,7 +84,7 @@ main(int argc, char *argv[])
 	if ((t_ret = csv_env_close()) != 0 && ret == 0)
 		ret = t_ret;
 
-	return (ret == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+	return ret == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 /*
@@ -95,5 +95,5 @@ static int
 usage(void)
 {
 	(void)fprintf(stderr, "usage: %s [-v] [-c cmd] [-h home]\n", progname);
-	return (EXIT_FAILURE);
+	return EXIT_FAILURE;
 }

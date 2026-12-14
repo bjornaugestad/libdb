@@ -88,7 +88,7 @@ ex_apprec_mkdir_recover(dbenv, dbtp, lsnp, op)
 		 * using replication, so there's no need to in this example.
 		 */
 		dbenv->errx(dbenv, "Unexpected operation type\n");
-		return (EINVAL);
+		return EINVAL;
 	}
 
 	/*
@@ -105,5 +105,5 @@ ex_apprec_mkdir_recover(dbenv, dbtp, lsnp, op)
 
 out:	if (argp != NULL)
 		free(argp);
-	return (ret);
+	return ret;
 }

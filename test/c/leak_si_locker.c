@@ -94,7 +94,7 @@ static uint32_t lockers(uint32_t *nobjp)
     if (nobjp != NULL)
         *nobjp = sp->st_objects;
     free(sp);
-    return (n);
+    return n;
 }
 
 static uint32_t mutexes(void)
@@ -107,7 +107,7 @@ static uint32_t mutexes(void)
         fail("DB_ENV->mutex_stat", ret);
     n = sp->st_mutex_inuse;
     free(sp);
-    return (n);
+    return n;
 }
 
 int main(int argc, char *argv[])
@@ -124,7 +124,7 @@ int main(int argc, char *argv[])
     mode = argc > 1 ? argv[1] : "snapshot";
     if (strcmp(mode, "snapshot") != 0 && strcmp(mode, "control") != 0) {
         fprintf(stderr, "usage: %s [snapshot|control]\n", argv[0]);
-        return (2);
+        return 2;
     }
     txn_flags = strcmp(mode, "control") == 0 ? 0 : DB_TXN_SERIALIZABLE;
 
@@ -312,5 +312,5 @@ int main(int argc, char *argv[])
         ret = 1;
     }
     printf("%s: mode=%s\n", ret == 0 ? "PASS" : "FAIL", mode);
-    return (ret);
+    return ret;
 }

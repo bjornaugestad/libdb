@@ -29,19 +29,19 @@ int __db_no_heap_am(env)
 ENV *env;
 {
     __db_errx(env, "library build did not include support for the Heap access method");
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 }
 
 int __heap_db_create(dbp)
 DB *dbp;
 {
-    return (0);
+    return 0;
 }
 
 int __heap_db_close(dbp)
 DB *dbp;
 {
-    return (0);
+    return 0;
 }
 
 int __heap_get_heapsize(dbp, gbytes, bytes)
@@ -94,14 +94,14 @@ int __heap_init_print(env, dtabp)
 ENV *env;
 DB_DISTAB *dtabp;
 {
-    return (0);
+    return 0;
 }
 
 int __heap_init_recover(env, dtabp)
 ENV *env;
 DB_DISTAB *dtabp;
 {
-    return (0);
+    return 0;
 }
 
 int __heap_meta2pgset(dbp, vdp, heapmeta, pgset)
@@ -235,6 +235,6 @@ uint32_t flags;
 
 int __heap_exist()
 {
-    return (0);
+    return 0;
 }
 #endif /* !HAVE_HEAP */

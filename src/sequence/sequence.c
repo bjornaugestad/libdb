@@ -94,12 +94,12 @@ int db_sequence_create(DB_SEQUENCE **seqp, DB *dbp, uint32_t flags)
 
     if (dbp->type == DB_HEAP) {
         __db_errx(env, DB_STR("4016", "Heap databases may not be used with sequences."));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* Allocate the sequence. */
     if ((ret = __os_calloc(env, 1, sizeof(*seq), &seq)) != 0)
-        return (ret);
+        return ret;
 
     seq->seq_dbp = dbp;
     seq->close = __seq_close_pp;
@@ -120,7 +120,7 @@ int db_sequence_create(DB_SEQUENCE **seqp, DB *dbp, uint32_t flags)
     seq->seq_rp = &seq->seq_record;
     *seqp = seq;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -344,7 +344,7 @@ err:
 
     ENV_LEAVE(env, ip);
     __dbt_userfree(env, keyp, NULL, NULL);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -357,7 +357,7 @@ static int __seq_get_cachesize(DB_SEQUENCE *seq, int32_t *cachesize)
     SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->get_cachesize");
 
     *cachesize = seq->seq_cache_size;
-    return (0);
+    return 0;
 }
 
 /*
@@ -374,7 +374,7 @@ static int __seq_set_cachesize(DB_SEQUENCE *seq, int32_t cachesize)
 
     if (cachesize < 0) {
         __db_errx(env, DB_STR("4007", "Cache size must be >= 0"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /*
@@ -382,10 +382,10 @@ static int __seq_set_cachesize(DB_SEQUENCE *seq, int32_t cachesize)
 	 */
     if (SEQ_IS_OPEN(seq) && (ret = __seq_chk_cachesize(env, cachesize, seq->seq_rp->seq_max,
                                                        seq->seq_rp->seq_min)) != 0)
-        return (ret);
+        return ret;
 
     seq->seq_cache_size = cachesize;
-    return (0);
+    return 0;
 }
 
 #define SEQ_SET_FLAGS (DB_SEQ_WRAP | DB_SEQ_INC | DB_SEQ_DEC)
@@ -399,7 +399,7 @@ static int __seq_get_flags(DB_SEQUENCE *seq, uint32_t *flagsp)
     SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->get_flags");
 
     *flagsp = F_ISSET(seq->seq_rp, SEQ_SET_FLAGS);
-    return (0);
+    return 0;
 }
 
 /*
@@ -419,15 +419,15 @@ static int __seq_set_flags(DB_SEQUENCE *seq, uint32_t flags)
     SEQ_ILLEGAL_AFTER_OPEN(seq, "DB_SEQUENCE->set_flags");
 
     if ((ret = __db_fchk(env, "DB_SEQUENCE->set_flags", flags, SEQ_SET_FLAGS)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_fcchk(env, "DB_SEQUENCE->set_flags", flags, DB_SEQ_DEC, DB_SEQ_INC)) != 0)
-        return (ret);
+        return ret;
 
     if (LF_ISSET(DB_SEQ_DEC | DB_SEQ_INC))
         F_CLR(rp, DB_SEQ_DEC | DB_SEQ_INC);
     F_SET(rp, flags);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -446,12 +446,12 @@ static int __seq_initial_value(DB_SEQUENCE *seq, db_seq_t value)
     rp = seq->seq_rp;
     if (F_ISSET(rp, DB_SEQ_RANGE_SET) && (value > rp->seq_max || value < rp->seq_min)) {
         __db_errx(env, DB_STR("4008", "Sequence value out of range"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     rp->seq_value = value;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -465,7 +465,7 @@ static int __seq_get_range(DB_SEQUENCE *seq, db_seq_t *minp, db_seq_t *maxp)
 
     *minp = seq->seq_rp->seq_min;
     *maxp = seq->seq_rp->seq_max;
-    return (0);
+    return 0;
 }
 
 /*
@@ -485,14 +485,14 @@ static int __seq_set_range(DB_SEQUENCE *seq, db_seq_t min, db_seq_t max)
     if (min >= max) {
         __db_errx(
             env, DB_STR("4009", "Minimum sequence value must be less than maximum sequence value"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     rp->seq_min = min;
     rp->seq_max = max;
     F_SET(rp, DB_SEQ_RANGE_SET);
 
-    return (0);
+    return 0;
 }
 
 static int __seq_update(DB_SEQUENCE *seq, DB_THREAD_INFO *ip, DB_TXN *txn, int32_t delta,
@@ -517,7 +517,7 @@ static int __seq_update(DB_SEQUENCE *seq, DB_THREAD_INFO *ip, DB_TXN *txn, int32
 	 */
     if (IS_DB_AUTO_COMMIT(dbp, txn)) {
         if ((ret = __txn_begin(env, ip, NULL, &txn, flags)) != 0)
-            return (ret);
+            return ret;
         txn_local = 1;
     } else
         txn_local = 0;
@@ -673,12 +673,12 @@ static int __seq_get(DB_SEQUENCE *seq, DB_TXN *txn, int32_t delta, db_seq_t *ret
 
     if (delta < 0 || (delta == 0 && !LF_ISSET(DB_CURRENT))) {
         __db_errx(env, "Sequence delta must be greater than 0");
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (seq->seq_cache_size != 0 && txn != NULL) {
         __db_errx(env, "Sequence with non-zero cache may not specify transaction handle");
-        return (EINVAL);
+        return EINVAL;
     }
 
     ENV_ENTER(env, ip);
@@ -686,7 +686,7 @@ static int __seq_get(DB_SEQUENCE *seq, DB_TXN *txn, int32_t delta, db_seq_t *ret
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
     if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, IS_REAL_TXN(txn))) != 0)
-        return (ret);
+        return ret;
 
     MUTEX_LOCK(env, seq->mtx_seq);
 
@@ -731,7 +731,7 @@ err:
         ret = t_ret;
 
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -742,7 +742,7 @@ err:
 static int __seq_get_db(DB_SEQUENCE *seq, DB **dbpp)
 {
     *dbpp = seq->seq_dbp;
-    return (0);
+    return 0;
 }
 
 /*
@@ -761,7 +761,7 @@ static int __seq_get_key(DB_SEQUENCE *seq, DBT *key)
     key->data = seq->seq_key.data;
     key->size = key->ulen = seq->seq_key.size;
     key->flags = seq->seq_key.flags;
-    return (0);
+    return 0;
 }
 
 /*
@@ -778,7 +778,7 @@ static int __seq_close_pp(DB_SEQUENCE *seq, uint32_t flags)
     ret = __seq_close(seq, flags);
     ENV_LEAVE(seq->seq_dbp->env, ip);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -809,7 +809,7 @@ static int __seq_close(DB_SEQUENCE *seq, uint32_t flags)
     memset(seq, CLEAR_BYTE, sizeof(*seq));
     __os_free(env, seq);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -852,7 +852,7 @@ static int __seq_remove(DB_SEQUENCE *seq, DB_TXN *txn, uint32_t flags)
 	 */
     if (IS_DB_AUTO_COMMIT(dbp, txn)) {
         if ((ret = __txn_begin(env, ip, NULL, &txn, flags)) != 0)
-            return (ret);
+            return ret;
         txn_local = 1;
     }
 
@@ -873,7 +873,7 @@ err:
         ret = t_ret;
 
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -892,9 +892,9 @@ static int __seq_chk_cachesize(ENV *env, int32_t cachesize, db_seq_t max, db_seq
     if ((uint32_t)cachesize > (u_int64_t)max - (u_int64_t)min) {
         __db_errx(env,
                   DB_STR("4014", "Number of items to be cached is larger than the sequence range"));
-        return (EINVAL);
+        return EINVAL;
     }
-    return (0);
+    return 0;
 }
 
 #else  /* !HAVE_64BIT_TYPES */
@@ -905,6 +905,6 @@ DB *dbp;
 uint32_t flags;
 {
     __db_errx(dbp->env, DB_STR("4015", "library build did not include support for sequences"));
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 }
 #endif /* HAVE_64BIT_TYPES */

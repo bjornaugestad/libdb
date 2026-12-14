@@ -79,7 +79,7 @@ main(int argc, char *argv[])
 	argv += optind;
 
 	if (parse() || generate_flags())
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 
 	switch (output) {
 	case API_MASK:
@@ -98,7 +98,7 @@ main(int argc, char *argv[])
 		dump_flags();
 	}
 
-	return (EXIT_SUCCESS);
+	return EXIT_SUCCESS;
 }
 
 int
@@ -118,7 +118,7 @@ parse()
 		else {
 			fprintf(
 			    stderr, "%s: %d: line too long\n", progname, lc);
-			return (1);
+			return 1;
 		}
 
 		/* Ignore any empty line or hash mark. */
@@ -165,7 +165,7 @@ parse()
 
 			/* Enter the pair into the array. */
 			if (add_entry(api, flag, pin))
-				return (1);
+				return 1;
 			continue;
 		} else {
 			if ((p = strtok(buf, " \t")) == NULL)
@@ -179,10 +179,10 @@ parse()
 			goto format;
 	}
 
-	return (0);
+	return 0;
 
 format:	fprintf(stderr, "%s: format error: line %d\n", progname, lc);
-	return (1);
+	return 1;
 }
 
 int
@@ -224,7 +224,7 @@ add_entry(char *api_name, char *flag_name, u_int pin)
 	if (strncmp(flag_name, "__MASK=", sizeof("__MASK=") - 1) == 0) {
 		ap->used_mask |=
 		    strtoul(flag_name + sizeof("__MASK=") - 1, NULL, 0);
-		return (0);
+		return 0;
 	}
 
 	/* Search for this flag's FLAG structure. */
@@ -264,7 +264,7 @@ add_entry(char *api_name, char *flag_name, u_int pin)
 		if (strcmp(api_name, (*p)->name) == 0) {
 			fprintf(stderr,
 			    "duplicate entry: %s / %s\n", api_name, flag_name);
-			return (1);
+			return 1;
 		}
 
 	/* Realloc space in the FLAG's API array if necessary. */
@@ -278,7 +278,7 @@ add_entry(char *api_name, char *flag_name, u_int pin)
 	}
 	*p = ap;
 
-	return (0);
+	return 0;
 }
 
 void
@@ -321,18 +321,18 @@ flag_cmp_api_cnt(const void *a, const void *b)
 
 	if (af == NULL) {
 		if (bf == NULL)
-			return (0);
-		return (1);
+			return 0;
+		return 1;
 	}
 	if (bf == NULL) {
 		if (af == NULL)
-			return (0);
-		return (-1);
+			return 0;
+		return -1;
 	}
 	if (af->api_cnt > bf->api_cnt)
-		return (-1);
+		return -1;
 	if (af->api_cnt < bf->api_cnt)
-		return (1);
+		return 1;
 	return (strcmp(af->name, bf->name));
 }
 
@@ -361,7 +361,7 @@ generate_flags()
 				fprintf(stderr,
 		    "%s: pinned bit %#x for flag %s already in use\n",
 				    progname, (*fpp)->value, (*fpp)->name);
-				return (1);
+				return 1;
 			}
 			(*api)->used_mask |= (*fpp)->value;
 		}
@@ -381,14 +381,14 @@ generate_flags()
 		if (mask == 0) {
 			fprintf(stderr, "%s: ran out of bits at flag %s\n",
 			   progname, (*fpp)->name);
-			return (1);
+			return 1;
 		}
 		(*fpp)->value = mask = 1 << (ffs(mask) - 1);
 		for (api = (*fpp)->api; *api != NULL; ++api)
 			(*api)->used_mask |= mask;	/* Set bit for API */
 	}
 
-	return (0);
+	return 0;
 }
 
 int
@@ -401,13 +401,13 @@ flag_cmp_alpha(const void *a, const void *b)
 
 	if (af == NULL) {
 		if (bf == NULL)
-			return (0);
-		return (1);
+			return 0;
+		return 1;
 	}
 	if (bf == NULL) {
 		if (af == NULL)
-			return (0);
-		return (-1);
+			return 0;
+		return -1;
 	}
 	return (strcmp(af->name, bf->name));
 }
@@ -489,12 +489,12 @@ int
 syserr(void)
 {
 	fprintf(stderr, "%s: %s\n", progname, strerror(errno));
-	return (1);
+	return 1;
 }
 
 int
 usage()
 {
 	(void)fprintf(stderr, "usage: %s [-mrv]\n", progname);
-	return (EXIT_FAILURE);
+	return EXIT_FAILURE;
 }

@@ -45,7 +45,7 @@ char *progname; /* Client run-time name. */
 int usage()
 {
     fprintf(stderr, "usage: %s [-v] [-k]\n", progname);
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }
 
 static int thread_error = 1;
@@ -189,7 +189,7 @@ end:
     if (kill_thread != NULL)
         tpfree((char *)kill_thread);
 
-    return (result);
+    return result;
 }
 
 /*
@@ -271,5 +271,5 @@ err:
 
     if (dbenv != NULL)
         dbenv->close(dbenv, 0);
-    return (ret);
+    return ret;
 }

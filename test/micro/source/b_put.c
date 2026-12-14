@@ -59,16 +59,16 @@ int b_put(int argc, char *argv[])
                 if (optarg[1] == 'E' || optarg[1] == 'e') {
 #if DB_VERSION_MAJOR > 5 || (DB_VERSION_MAJOR == 5 && DB_VERSION_MINOR >= 2)
                     if (b_util_have_heap())
-                        return (0);
+                        return 0;
                     ts = "Heap";
                     type = DB_HEAP;
 #else
                     fprintf(stderr, "b_curwalk: Heap is not supported! \n");
-                    return (EXIT_SUCCESS);
+                    return EXIT_SUCCESS;
 #endif
                 } else {
                     if (b_util_have_hash())
-                        return (0);
+                        return 0;
                     ts = "Hash";
                     type = DB_HASH;
                 }
@@ -76,7 +76,7 @@ int b_put(int argc, char *argv[])
             case 'Q':
             case 'q':
                 if (b_util_have_queue())
-                    return (0);
+                    return 0;
                 ts = "Queue";
                 type = DB_QUEUE;
                 break;
@@ -103,7 +103,7 @@ int b_put(int argc, char *argv[])
 	 * Secondaries were added after DB 3.2.9.
 	 */
     if (secondaries)
-        return (0);
+        return 0;
 #endif
 
     /* Create the environment. */
@@ -214,7 +214,7 @@ int b_put(int argc, char *argv[])
     DB_BENCH_ASSERT(dbp->close(dbp, 0) == 0);
     DB_BENCH_ASSERT(dbenv->close(dbenv, 0) == 0);
 
-    return (0);
+    return 0;
 }
 
 static int b_put_secondary(dbp, pkey, pdata, skey)
@@ -225,12 +225,12 @@ DBT *skey;
     skey->data = pdata->data;
     skey->size = pdata->size;
 
-    return (0);
+    return 0;
 }
 
 static int usage()
 {
     (void)fprintf(stderr, "usage: b_put %s\n",
                   "[-C cachesz] [-c count] [-d bytes] [-s secondaries] [-t type]");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }

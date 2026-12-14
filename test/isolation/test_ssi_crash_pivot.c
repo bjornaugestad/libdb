@@ -171,16 +171,16 @@ static void die(const char *what, int ret)
 static const char *rc_name(int rc)
 {
     if (rc == 0)
-        return ("success");
+        return "success";
     switch (rc) {
     case DB_SNAPSHOT_CONFLICT:
-        return ("DB_SNAPSHOT_CONFLICT");
+        return "DB_SNAPSHOT_CONFLICT";
     case DB_SNAPSHOT_UNSAFE:
-        return ("DB_SNAPSHOT_UNSAFE");
+        return "DB_SNAPSHOT_UNSAFE";
     case DB_LOCK_DEADLOCK:
-        return ("DB_LOCK_DEADLOCK");
+        return "DB_LOCK_DEADLOCK";
     case DB_LOCK_NOTGRANTED:
-        return ("DB_LOCK_NOTGRANTED");
+        return "DB_LOCK_NOTGRANTED";
     default:
         return (db_strerror(rc));
     }
@@ -205,9 +205,9 @@ static int get_int(DB *db, DB_TXN *txn, const char *key, int *out)
     d.ulen = sizeof(val);
     d.flags = DB_DBT_USERMEM;
     if ((rc = db->get(db, txn, &k, &d, 0)) != 0)
-        return (rc);
+        return rc;
     *out = val;
-    return (0);
+    return 0;
 }
 
 static int put_int(DB *db, DB_TXN *txn, const char *key, int val)
@@ -374,8 +374,8 @@ static int child_run(int point, unsigned int seed)
         die("child DB_ENV->close", rc);
 
     if (t1_rc != 0)
-        return (12);
-    return (t2_rc == 0 ? 11 : 10);
+        return 12;
+    return t2_rc == 0 ? 11 : 10;
 }
 
 /*
@@ -427,7 +427,7 @@ static int parent_verify(int *state)
 	 * transactions to have taken effect -- only a COMMITTED pivot does that.
 	 */
     bad = (a == 0 && b == 0);
-    return (bad);
+    return bad;
 }
 
 int main(int argc, char *argv[])
@@ -450,7 +450,7 @@ int main(int argc, char *argv[])
     if (argc > 1)
         nseeds = atoi(argv[1]);
     if (nseeds <= 0)
-        return (2);
+        return 2;
 
     pointspec = getenv("SSI_PIVOT_POINTS");
     if (pointspec == NULL)
@@ -459,7 +459,7 @@ int main(int argc, char *argv[])
     for (tok = strtok(pbuf, ","); tok != NULL && npoints < 8; tok = strtok(NULL, ","))
         points[npoints++] = atoi(tok);
     if (npoints == 0)
-        return (2);
+        return 2;
 
     printf("=== SSI commit-window durability: a pivot must not survive a"
            " crash\n");
@@ -491,7 +491,7 @@ int main(int argc, char *argv[])
 
                 if ((pid = fork()) < 0) {
                     perror("fork");
-                    return (2);
+                    return 2;
                 }
                 if (pid == 0) {
                     char val[16];
@@ -505,7 +505,7 @@ int main(int argc, char *argv[])
                 }
                 if (waitpid(pid, &status, 0) != pid) {
                     perror("waitpid");
-                    return (2);
+                    return 2;
                 }
 
                 printf("    point %d armed=%s seed %d: ", p,
@@ -558,7 +558,7 @@ int main(int argc, char *argv[])
     }
 
     if (fail)
-        return (1);
+        return 1;
     /*
 	 * Anti-vacuity: at least one run must have shown the engine refusing
 	 * T2 as a pivot.  Without that, every "serializable" verdict above
@@ -567,7 +567,7 @@ int main(int argc, char *argv[])
     if (sawpivot == 0) {
         printf("FAIL: no run refused T2 -- the schedule never made a"
                " pivot, so the sweep proves nothing\n");
-        return (1);
+        return 1;
     }
     /*
 	 * Anti-vacuity #2: the hook must have reached the LATE points at all.
@@ -580,12 +580,12 @@ int main(int argc, char *argv[])
         printf("FAIL: no crash was reached with the legal transaction"
                " armed -- the crash hook is not firing, so the sweep"
                " proves nothing about the later commit-window points\n");
-        return (1);
+        return 1;
     }
     printf("PASS: serializable after recovery at every kill point"
            " (%d crashes inside the PIVOT's commit, %d inside the legal"
            " txn's commit, %d runs saw the engine refuse the pivot,"
            " 0 recovered states required a committed pivot)\n",
            ncrashed, nlegal_crashed, sawpivot);
-    return (0);
+    return 0;
 }

@@ -103,7 +103,7 @@ int __fop_lock_handle(ENV *env, DB *dbp, DB_LOCKER *locker, db_lockmode_t mode, 
     int ret;
 
     if (!LOCKING_ON(env) || F_ISSET(dbp, DB_AM_COMPENSATE | DB_AM_RECOVER))
-        return (0);
+        return 0;
 
     /*
 	 * If we are in recovery, the only locking we should be
@@ -142,7 +142,7 @@ int __fop_lock_handle(ENV *env, DB *dbp, DB_LOCKER *locker, db_lockmode_t mode, 
     }
 
     dbp->cur_locker = locker;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -350,7 +350,7 @@ reopen:
         if (F_ISSET(dbp, DB_AM_INMEM)) {
             if (LOGGING_ON(env) &&
                 (ret = __env_dbreg_setup(dbp, txn, NULL, name, TXN_INVALID)) != 0)
-                return (ret);
+                return ret;
             ret = __fop_inmem_read_meta(dbp, txn, name, flags, DB_CHK_META | DB_CHK_ONLY);
         } else {
             ret = __fop_read_meta(
@@ -555,9 +555,9 @@ create:
 
     if (F_ISSET(dbp, DB_AM_INMEM)) {
         if (LOGGING_ON(env) && (ret = __env_dbreg_setup(dbp, txn, NULL, name, TXN_INVALID)) != 0)
-            return (ret);
+            return ret;
         if ((ret = __fop_inmem_create(dbp, name, txn, flags)) != 0)
-            return (ret);
+            return ret;
     } else {
         if ((ret = __db_backup_name(env, name, txn, &tmpname)) != 0)
             goto err;
@@ -603,7 +603,7 @@ creat2:
     /* Output the REOPEN record after we create. */
     if (F_ISSET(dbp, DB_AM_INMEM) && dbp->log_filename != NULL &&
         (ret = __dbreg_log_id(dbp, txn, dbp->log_filename->id, 0)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * We need to close the handle here on platforms where remove and
@@ -699,7 +699,7 @@ done: /*
         __os_free(env, real_tmpname);
     CLOSE_HANDLE(dbp, fhp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -722,7 +722,7 @@ static int __fop_set_pgsize(DB *dbp, DB_FH *fhp, const char *name)
 	 */
     if ((ret = __os_ioinfo(env, name, fhp, NULL, NULL, &iopsize)) != 0) {
         __db_err(env, ret, "%s", name);
-        return (ret);
+        return ret;
     }
     if (iopsize < 512)
         iopsize = 512;
@@ -741,7 +741,7 @@ static int __fop_set_pgsize(DB *dbp, DB_FH *fhp, const char *name)
     dbp->pgsize = iopsize;
     F_SET(dbp, DB_AM_PGDEF);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -774,7 +774,7 @@ int __fop_subdb_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *mnam
     mflags = flags | DB_RDONLY;
 retry:
     if ((ret = __db_master_open(dbp, ip, txn, mname, mflags, mode, &mdbp)) != 0)
-        return (ret);
+        return ret;
     /*
 	 * If we created this file, then we need to set the DISCARD flag so
 	 * that if we fail in the middle of this routine, we discard from the
@@ -914,7 +914,7 @@ err:
         ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1040,7 +1040,7 @@ err:
 	 */
     if (ret == 0 && !F_ISSET(dbp, DB_AM_INMEM))
         F_SET(dbp, DB_AM_DISCARD);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1114,7 +1114,7 @@ int __fop_read_meta( ENV *env, const char *name, uint8_t *buf, size_t size, DB_F
     }
 
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1176,7 +1176,7 @@ err:
         ret = t_ret;
     if (back != NULL)
         __os_free(env, back);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1232,7 +1232,7 @@ err:
         __os_free(env, real_old);
     if (!F_ISSET(dbp, DB_AM_INMEM) && real_new != NULL)
         __os_free(env, real_new);
-    return (ret);
+    return ret;
 }
 
 static int __fop_inmem_create( DB *dbp, const char *name, DB_TXN *txn, uint32_t flags)
@@ -1307,7 +1307,7 @@ static int __fop_inmem_create( DB *dbp, const char *name, DB_TXN *txn, uint32_t 
     F_SET(dbp, DB_AM_CREATED);
 
 err:
-    return (ret);
+    return ret;
 }
 
 static int __fop_inmem_read_meta( DB *dbp, DB_TXN *txn, const char *name, uint32_t flags, uint32_t chkflags)
@@ -1324,7 +1324,7 @@ static int __fop_inmem_read_meta( DB *dbp, DB_TXN *txn, const char *name, uint32
 
     pgno = PGNO_BASE_MD;
     if ((ret = __memp_fget(dbp->mpf, &pgno, ip, txn, 0, &metap)) != 0)
-        return (ret);
+        return ret;
     if (FLD_ISSET(chkflags, DB_CHK_ONLY)) {
         if ((ret = __db_chk_meta(dbp->env, dbp, metap, chkflags)) == 0)
             memcpy(dbp->fileid, ((DBMETA *)metap)->uid, DB_FILE_ID_LEN);
@@ -1334,7 +1334,7 @@ static int __fop_inmem_read_meta( DB *dbp, DB_TXN *txn, const char *name, uint32
     if ((t_ret = __memp_fput(dbp->mpf, ip, metap, dbp->priority)) && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 static int __fop_ondisk_dummy( DB *dbp, DB_TXN *txn, const char *name, uint8_t *mbuf)
@@ -1368,7 +1368,7 @@ err:
     if (realname != NULL)
         __os_free(env, realname);
 
-    return (ret);
+    return ret;
 }
 
 static int __fop_inmem_dummy( DB *dbp, DB_TXN *txn, const char *name, uint8_t *mbuf)
@@ -1379,7 +1379,7 @@ static int __fop_inmem_dummy( DB *dbp, DB_TXN *txn, const char *name, uint8_t *m
     int ret, t_ret;
 
     if ((ret = __fop_inmem_create(dbp, name, txn, DB_CREATE)) != 0)
-        return (ret);
+        return ret;
     if (txn == NULL)
         ENV_GET_THREAD_INFO(dbp->env, ip);
     else
@@ -1388,7 +1388,7 @@ static int __fop_inmem_dummy( DB *dbp, DB_TXN *txn, const char *name, uint8_t *m
     pgno = PGNO_BASE_MD;
     if ((ret = __memp_fget(dbp->mpf, &pgno, ip, txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &metap)) !=
         0)
-        return (ret);
+        return ret;
     /* Check file existed. */
     if (metap->magic != 0)
         ret = EEXIST;
@@ -1409,7 +1409,7 @@ static int __fop_inmem_dummy( DB *dbp, DB_TXN *txn, const char *name, uint8_t *m
     ((DBMETA *)mbuf)->magic = DB_RENAMEMAGIC;
 
 err:
-    return (ret);
+    return ret;
 }
 
 static int __fop_ondisk_swap( DB *dbp, DB *tmpdbp, DB_TXN *txn, const char *old, const char *new, const char *back, DB_LOCKER *locker)
@@ -1588,7 +1588,7 @@ err:
         __os_free(env, realnew);
     if (realold != NULL)
         __os_free(env, realold);
-    return (ret);
+    return ret;
 }
 
 static int __fop_inmem_swap(DB *olddbp, DB *backdbp, DB_TXN *txn, const char *old,
@@ -1607,7 +1607,7 @@ static int __fop_inmem_swap(DB *olddbp, DB *backdbp, DB_TXN *txn, const char *ol
 retry:
     LOCK_INIT(elock);
     if ((ret = __db_create_internal(&tmpdbp, env, 0)) != 0)
-        return (ret);
+        return ret;
     MAKE_INMEM(tmpdbp);
 
     GET_ENVLOCK(env, locker, &elock);
@@ -1718,5 +1718,5 @@ err:
     if ((t_ret = __db_close(tmpdbp, NULL, 0)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }

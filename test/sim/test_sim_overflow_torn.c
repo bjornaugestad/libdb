@@ -52,7 +52,7 @@ char *argv[];
     int i, ret, correct = 0, detected = 0, silent_bad = 0;
 
     if (sim_fresh_home(HOME) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     /* ---- populate a DB_CHKSUM btree with big (overflow) values ---- */
     if ((ret = db_env_create(&env, 0)) != 0)
@@ -128,13 +128,13 @@ char *argv[];
                 "test_sim_overflow_torn: FAIL -- %d silently "
                 "corrupted overflow records slipped past the checksum\n",
                 silent_bad);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("test_sim_overflow_torn: PASS -- no silent corruption of "
            "overflow records; every read correct or cleanly rejected\n");
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 
 err:
     fprintf(stderr, "test_sim_overflow_torn: setup error: %s\n", db_strerror(ret));
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }

@@ -41,8 +41,8 @@ static int fuzz_scratch_make(char *buf, size_t buflen)
         tmp = "/tmp";
     (void)snprintf(buf, buflen, "%s/libdb_fuzz_%d_%lu_XXXXXX", tmp, (int)getpid(), counter++);
     if (mkdtemp(buf) == NULL)
-        return (-1);
-    return (0);
+        return -1;
+    return 0;
 }
 
 /* Recursively remove a scratch dir made by fuzz_scratch_make(). */
@@ -66,13 +66,13 @@ static int fuzz_write_file(const char *dir, const char *name, const unsigned cha
 
     (void)snprintf(path, sizeof(path), "%s/%s", dir, name);
     if ((f = fopen(path, "wb")) == NULL)
-        return (-1);
+        return -1;
     if (size > 0 && fwrite(data, 1, (size_t)size, f) != (size_t)size) {
         (void)fclose(f);
-        return (-1);
+        return -1;
     }
     (void)fclose(f);
-    return (0);
+    return 0;
 }
 
 #endif /* FUZZ_UTIL_H */

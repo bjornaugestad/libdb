@@ -193,7 +193,7 @@ err: /* Discard the second page. */
         *(DB_BTREE_STAT **)spp = NULL;
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -224,11 +224,11 @@ int __bam_stat_print(DBC *dbc, uint32_t flags)
 #ifdef HAVE_PARTITION
     if (DB_IS_PARTITIONED(dbp)) {
         if ((ret = __partition_stat(dbc, &sp, flags)) != 0)
-            return (ret);
+            return ret;
     } else
 #endif
         if ((ret = __bam_stat(dbc, &sp, LF_ISSET(DB_FAST_STAT))) != 0)
-        return (ret);
+        return ret;
 
     if (LF_ISSET(DB_STAT_ALL)) {
         __db_msg(env, "%s", DB_GLOBAL(db_line));
@@ -289,7 +289,7 @@ int __bam_stat_print(DBC *dbc, uint32_t flags)
 
     free(sp);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -393,7 +393,7 @@ int __bam_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
     default:
         return (__db_pgfmt(dbp->env, h->pgno));
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -452,7 +452,7 @@ int __bam_key_range(DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
     int exact, ret;
 
     if ((ret = __bam_search(dbc, PGNO_INVALID, dbt, SR_STK_ONLY, 1, NULL, &exact)) != 0)
-        return (ret);
+        return ret;
 
     cp = (BTREE_CURSOR *)dbc->internal;
     kp->less = kp->greater = 0.0;
@@ -496,9 +496,9 @@ int __bam_key_range(DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
     }
 
     if ((ret = __bam_stkrel(dbc, 0)) != 0)
-        return (ret);
+        return ret;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -594,5 +594,5 @@ err1:
     if ((t_ret = __TLPUT(dbc, lock)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }

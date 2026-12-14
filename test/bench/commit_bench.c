@@ -109,7 +109,7 @@ static int prepopulate(void)
     txn = NULL;
     for (i = 0; i < keyrange; i++) {
         if (txn == NULL && (ret = env->txn_begin(env, NULL, &txn, DB_TXN_NOSYNC)) != 0)
-            return (ret);
+            return ret;
         (void)snprintf(kbuf, sizeof(kbuf), "%010u", i);
         memset(&key, 0, sizeof(key));
         memset(&data, 0, sizeof(data));
@@ -119,17 +119,17 @@ static int prepopulate(void)
         data.size = sizeof(dbuf);
         if ((ret = db->put(db, txn, &key, &data, 0)) != 0) {
             (void)txn->abort(txn);
-            return (ret);
+            return ret;
         }
         if (++batch >= 1000) {
             if ((ret = txn->commit(txn, DB_TXN_NOSYNC)) != 0)
-                return (ret);
+                return ret;
             txn = NULL;
             batch = 0;
         }
     }
     if (txn != NULL && (ret = txn->commit(txn, DB_TXN_NOSYNC)) != 0)
-        return (ret);
+        return ret;
     return (env->log_flush(env, NULL));
 }
 
@@ -152,7 +152,7 @@ static double now(void)
 {
     struct timespec t;
     (void)clock_gettime(CLOCK_MONOTONIC, &t);
-    return (t.tv_sec + t.tv_nsec / 1e9);
+    return t.tv_sec + t.tv_nsec / 1e9;
 }
 
 static void *worker(void *arg)
@@ -231,13 +231,13 @@ static void *worker(void *arg)
             s->lat[s->nlat++] = (unsigned long)((t1 - t0) * 1e6);
         }
     }
-    return (NULL);
+    return NULL;
 }
 
 static int cmpul(const void *a, const void *b)
 {
     unsigned long x = *(const unsigned long *)a, y = *(const unsigned long *)b;
-    return (x < y ? -1 : x > y ? 1 : 0);
+    return x < y ? -1 : x > y ? 1 : 0;
 }
 
 /* Pool one per-thread array across every thread and print its percentiles. */
@@ -267,7 +267,7 @@ int main(int argc, char **argv)
 
     if (argc < 4) {
         fprintf(stderr, "usage: %s <dir> <nthreads> <secs> [sync|nosync|wrnosync]\n", argv[0]);
-        return (1);
+        return 1;
     }
     nthreads = atoi(argv[2]);
     secs = atoi(argv[3]);
@@ -346,14 +346,14 @@ int main(int argc, char **argv)
     free(lsp);
 
     if ((ts = calloc((size_t)nthreads, sizeof(*ts))) == NULL)
-        return (1);
+        return 1;
     for (i = 0; i < (unsigned long)nthreads; i++) {
         ts[i].id = (int)i;
         if ((ts[i].lat = malloc(MAXLAT * sizeof(unsigned long))) == NULL ||
             (ts[i].lat_begin = malloc(MAXLAT * sizeof(unsigned long))) == NULL ||
             (ts[i].lat_put = malloc(MAXLAT * sizeof(unsigned long))) == NULL ||
             (ts[i].lat_commit = malloc(MAXLAT * sizeof(unsigned long))) == NULL)
-            return (1);
+            return 1;
     }
 
     t0 = now();
@@ -377,7 +377,7 @@ int main(int argc, char **argv)
         nall += ts[i].nlat;
     }
     if ((all = malloc((nall ? nall : 1) * sizeof(unsigned long))) == NULL)
-        return (1);
+        return 1;
     for (i = 0, j = 0; i < (unsigned long)nthreads; i++) {
         memcpy(all + j, ts[i].lat, ts[i].nlat * sizeof(unsigned long));
         j += ts[i].nlat;
@@ -413,8 +413,8 @@ int main(int argc, char **argv)
 
     (void)db->close(db, 0);
     (void)env->close(env, 0);
-    return (0);
+    return 0;
 err:
     fprintf(stderr, "error: %s\n", db_strerror(ret));
-    return (1);
+    return 1;
 }

@@ -19,7 +19,7 @@
 int __os_get_errno_ret_zero()
 {
     /* This routine must be able to return the same value repeatedly. */
-    return (errno);
+    return errno;
 }
 
 /*
@@ -68,7 +68,7 @@ int __os_get_syserr()
     /* This routine must be able to return the same value repeatedly. */
     if (errno == 0)
         __os_set_errno(EAGAIN);
-    return (errno);
+    return errno;
 }
 
 /*
@@ -102,7 +102,7 @@ char *__os_strerror(int error, char *buf, size_t len)
     (void)strncpy(buf, strerror(error), len - 1);
     buf[len - 1] = '\0';
 
-    return (buf);
+    return buf;
 }
 
 /*
@@ -113,5 +113,5 @@ char *__os_strerror(int error, char *buf, size_t len)
  */
 int __os_posix_err(int error)
 {
-    return (error);
+    return error;
 }

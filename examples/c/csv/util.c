@@ -41,7 +41,7 @@ entry_print(void *data, size_t len, uint32_t field_count)
 		}
 	}
 
-	return (0);
+	return 0;
 }
 
 /*
@@ -61,17 +61,17 @@ strtod_err(char *input, double *valp)
 	val = strtod(input, &end);
 	if (errno == ERANGE) {
 		dbenv->err(dbenv, ERANGE, "%s", input);
-		return (1);
+		return 1;
 	}
 	if (input[0] == '\0' ||
 	    (end[0] != '\0' && end[0] != '\n' && !isspace(end[0]))) {
 		dbenv->errx(dbenv,
 		    "%s: invalid floating point argument", input);
-		return (1);
+		return 1;
 	}
 
 	*valp = val;
-	return (0);
+	return 0;
 }
 
 /*
@@ -91,16 +91,16 @@ strtoul_err(char *input, u_long *valp)
 	val = strtoul(input, &end, 10);
 	if (errno == ERANGE) {
 		dbenv->err(dbenv, ERANGE, "%s", input);
-		return (1);
+		return 1;
 	}
 	if (input[0] == '\0' ||
 	    (end[0] != '\0' && end[0] != '\n' && !isspace(end[0]))) {
 		dbenv->errx(dbenv, "%s: invalid unsigned long argument", input);
-		return (1);
+		return 1;
 	}
 
 	*valp = val;
-	return (0);
+	return 0;
 }
 
 int
@@ -112,7 +112,7 @@ secondary_callback(DB *db_arg, const DBT *key, const DBT *data, DBT *result)
 
 	/* Populate the field. */
 	if (DbRecord_init(key, data, &record) != 0)
-		return (-1);
+		return -1;
 
 	f = db_arg->app_private;
 	faddr = (uint8_t *)&record + f->offset;
@@ -128,7 +128,7 @@ secondary_callback(DB *db_arg, const DBT *key, const DBT *data, DBT *result)
 		break;
 	case DOUBLE:
 		if ((addr = malloc(sizeof(double))) == NULL)
-			return (-1);
+			return -1;
 		result->data = addr;
 		result->size = sizeof(double);
 		result->flags = DB_DBT_APPMALLOC;
@@ -136,7 +136,7 @@ secondary_callback(DB *db_arg, const DBT *key, const DBT *data, DBT *result)
 		break;
 	case UNSIGNED_LONG:
 		if ((addr = malloc(sizeof(u_long))) == NULL)
-			return (-1);
+			return -1;
 		result->data = addr;
 		result->size = sizeof(u_long);
 		result->flags = DB_DBT_APPMALLOC;
@@ -148,7 +148,7 @@ secondary_callback(DB *db_arg, const DBT *key, const DBT *data, DBT *result)
 		/* NOTREACHED */
 	}
 
-	return (0);
+	return 0;
 }
 
 /*
@@ -259,17 +259,17 @@ field_cmp_string(void *a, void *b, OPERATOR op)
 	v = strcasecmp(*(char **)a, b);
 	switch (op) {
 	case GT:
-		return (v > 0 ? 1 : 0);
+		return v > 0 ? 1 : 0;
 	case GTEQ:
-		return (v >= 0 ? 1 : 0);
+		return v >= 0 ? 1 : 0;
 	case LT:
-		return (v < 0 ? 1 : 0);
+		return v < 0 ? 1 : 0;
 	case LTEQ:
-		return (v <= 0 ? 1 : 0);
+		return v <= 0 ? 1 : 0;
 	case NEQ:
-		return (v ? 1 : 0);
+		return v ? 1 : 0;
 	case EQ:
-		return (v ? 0 : 1);
+		return v ? 0 : 1;
 	case WC:
 	case NWC:
 		break;

@@ -544,7 +544,7 @@ atomic_value_t val;
     for (;;) {
         old = p->value;
         if (__sync_bool_compare_and_swap(&p->value, old, val))
-            return (old);
+            return old;
     }
 }
 
@@ -639,7 +639,7 @@ atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
 	 */
     val = p->value;
     __asm__ __volatile__("" ::: "memory");
-    return (val);
+    return val;
 }
 
 /*
@@ -692,7 +692,7 @@ db_atomic_t *p;
 	 * generate correct addressing, and explicit "l" size suffix.
 	 */
     __asm__ __volatile__("lock; xaddl %0, %1" : "+r"(temp), "+m"(p->value) : : "memory", "cc");
-    return (temp + 1);
+    return temp + 1;
 }
 
 /*
@@ -715,7 +715,7 @@ db_atomic_t *p;
 
     temp = -1;
     __asm__ __volatile__("lock; xaddl %0, %1" : "+r"(temp), "+m"(p->value) : : "memory", "cc");
-    return (temp - 1);
+    return temp - 1;
 }
 
 /*
@@ -745,7 +745,7 @@ atomic_value_t newval;
 	 * because a false positive just falls through to the real CAS.
 	 */
     if (p->value != oldval)
-        return (0);
+        return 0;
     /*
 	 * Use "m" constraint for the memory operand, and mark it as
 	 * both input and output ("+m") so GCC knows the memory is
@@ -756,7 +756,7 @@ atomic_value_t newval;
                          : "=a"(was), "+m"(p->value)
                          : "r"(newval), "0"(oldval)
                          : "memory", "cc");
-    return (was == oldval);
+    return was == oldval;
 }
 
 /*
@@ -780,7 +780,7 @@ atomic_value_t val;
 
     temp = val;
     __asm__ __volatile__("lock; xaddl %0, %1" : "+r"(temp), "+m"(p->value) : : "memory", "cc");
-    return (temp + val);
+    return temp + val;
 }
 
 /*
@@ -805,7 +805,7 @@ atomic_value_t val;
     temp = val;
     /* xadd returns the old value in the register operand. */
     __asm__ __volatile__("lock; xaddl %0, %1" : "+r"(temp), "+m"(p->value) : : "memory", "cc");
-    return (temp);
+    return temp;
 }
 
 /*
@@ -831,7 +831,7 @@ atomic_value_t val;
     ret = val;
     /* xchg has an implicit lock prefix; always atomic on x86. */
     __asm__ __volatile__("xchgl %0, %1" : "+r"(ret), "+m"(p->value) : : "memory");
-    return (ret);
+    return ret;
 }
 
 /*
@@ -917,7 +917,7 @@ atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
                          : "=r"(val)
                          : "Q"(p->value)
                          : "memory");
-    return (val);
+    return val;
 }
 
 /*
@@ -975,7 +975,7 @@ db_atomic_t *p;
                          : "=&r"(result), "=&r"(failed), "+Q"(p->value)
                          :
                          : "memory");
-    return (result);
+    return result;
 }
 
 /*
@@ -1006,7 +1006,7 @@ db_atomic_t *p;
                          : "=&r"(result), "=&r"(failed), "+Q"(p->value)
                          :
                          : "memory");
-    return (result);
+    return result;
 }
 
 /*
@@ -1034,7 +1034,7 @@ atomic_value_t newval;
 
     /* Fast check without exclusive access. */
     if (p->value != oldval)
-        return (0);
+        return 0;
 
     __asm__ __volatile__("1:\n\t"
                          "ldxr %w0, %3\n\t"      /* Load exclusive */
@@ -1048,7 +1048,7 @@ atomic_value_t newval;
                          : "=&r"(current), "=&r"(failed), "=&r"(result), "+Q"(p->value)
                          : "r"(oldval), "r"(newval)
                          : "memory", "cc");
-    return (result);
+    return result;
 }
 
 /*
@@ -1080,7 +1080,7 @@ atomic_value_t val;
                          : "=&r"(result), "=&r"(failed), "+Q"(p->value)
                          : "r"(val)
                          : "memory");
-    return (result);
+    return result;
 }
 
 /*
@@ -1112,7 +1112,7 @@ atomic_value_t val;
                          : "=&r"(old), "=&r"(failed), "=&r"(temp), "+Q"(p->value)
                          : "r"(val)
                          : "memory");
-    return (old);
+    return old;
 }
 
 /*
@@ -1143,7 +1143,7 @@ atomic_value_t val;
                          : "=&r"(old), "=&r"(failed), "+Q"(p->value)
                          : "r"(val)
                          : "memory");
-    return (old);
+    return old;
 }
 
 /*
@@ -1220,7 +1220,7 @@ atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
                          : "=r"(val)
                          : "m"(p->value)
                          : "memory");
-    return (val);
+    return val;
 }
 
 /*
@@ -1275,7 +1275,7 @@ db_atomic_t *p;
                          : "=&r"(result), "=&r"(failed)
                          : "r"(&p->value)
                          : "memory", "cc");
-    return (result);
+    return result;
 }
 
 /*
@@ -1307,7 +1307,7 @@ db_atomic_t *p;
                          : "=&r"(result), "=&r"(failed)
                          : "r"(&p->value)
                          : "memory", "cc");
-    return (result);
+    return result;
 }
 
 /*
@@ -1334,7 +1334,7 @@ atomic_value_t newval;
 
     /* Fast check without exclusive access. */
     if (p->value != oldval)
-        return (0);
+        return 0;
 
     __asm__ __volatile__("1:\n\t"
                          "ldrex %0, [%4]\n\t"     /* Load exclusive */
@@ -1350,7 +1350,7 @@ atomic_value_t newval;
                          : "=&r"(current), "=&r"(failed), "=&r"(result), "+m"(p->value)
                          : "r"(&p->value), "r"(oldval), "r"(newval)
                          : "memory", "cc");
-    return (result);
+    return result;
 }
 
 /*
@@ -1383,7 +1383,7 @@ atomic_value_t val;
                          : "=&r"(result), "=&r"(failed)
                          : "r"(&p->value), "r"(val)
                          : "memory", "cc");
-    return (result);
+    return result;
 }
 
 /*
@@ -1416,7 +1416,7 @@ atomic_value_t val;
                          : "=&r"(old), "=&r"(failed), "=&r"(temp)
                          : "r"(&p->value), "r"(val)
                          : "memory", "cc");
-    return (old);
+    return old;
 }
 
 /*
@@ -1448,7 +1448,7 @@ atomic_value_t val;
                          : "=&r"(old), "=&r"(failed)
                          : "r"(&p->value), "r"(val)
                          : "memory", "cc");
-    return (old);
+    return old;
 }
 
 /*
@@ -1642,7 +1642,7 @@ atomic_value_t val;
 	 * subtract to recover the old value.
 	 */
     old = (atomic_value_t)atomic_add_int_nv((volatile unsigned int *)&p->value, val);
-    return (old - val);
+    return old - val;
 }
 
 /*
@@ -1734,7 +1734,7 @@ atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
 	 * Use a compiler barrier to prevent reordering.
 	 */
     MemoryBarrier();
-    return (p->value);
+    return p->value;
 }
 
 /*
@@ -1948,10 +1948,10 @@ db_atomic_t *v;
     DB_MUTEXREGION *mtxreg;
 
     if (!MUTEX_ON(env))
-        return (MUTEX_INVALID);
+        return MUTEX_INVALID;
     index = (u_int)(((uintptr_t)(v)) >> 6) % MAX_ATOMIC_MUTEXES;
     mtxreg = (DB_MUTEXREGION *)env->mutex_handle->reginfo.primary;
-    return (mtxreg->mtx_atomic[index]);
+    return mtxreg->mtx_atomic[index];
 }
 
 /*
@@ -1982,7 +1982,7 @@ atomic_value_t val;
  */
 atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
 {
-    return (p->value);
+    return p->value;
 }
 
 /*
@@ -2021,7 +2021,7 @@ db_atomic_t *p;
     MUTEX_LOCK(env, mtx);
     ret = ++p->value;
     MUTEX_UNLOCK(env, mtx);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2044,7 +2044,7 @@ db_atomic_t *p;
     MUTEX_LOCK(env, mtx);
     ret = --p->value;
     MUTEX_UNLOCK(env, mtx);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2068,7 +2068,7 @@ atomic_value_t newval;
 
     /* Fast check without lock. */
     if (p->value != oldval)
-        return (0);
+        return 0;
 
     mtx = __os_atomic_get_mutex(env, p);
     MUTEX_LOCK(env, mtx);
@@ -2076,7 +2076,7 @@ atomic_value_t newval;
     if (ret)
         p->value = newval;
     MUTEX_UNLOCK(env, mtx);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2101,7 +2101,7 @@ atomic_value_t val;
     p->value += val;
     ret = p->value;
     MUTEX_UNLOCK(env, mtx);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2126,7 +2126,7 @@ atomic_value_t val;
     ret = p->value;
     p->value += val;
     MUTEX_UNLOCK(env, mtx);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2151,7 +2151,7 @@ atomic_value_t val;
     ret = p->value;
     p->value = val;
     MUTEX_UNLOCK(env, mtx);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2208,7 +2208,7 @@ atomic_value_t val;
  */
 atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
 {
-    return (p->value);
+    return p->value;
 }
 
 /*
@@ -2239,7 +2239,7 @@ atomic_value_t __os_atomic_inc(env, p)
 ENV *env;
 db_atomic_t *p;
 {
-    return (++p->value);
+    return ++p->value;
 }
 
 /*
@@ -2255,7 +2255,7 @@ atomic_value_t __os_atomic_dec(env, p)
 ENV *env;
 db_atomic_t *p;
 {
-    return (--p->value);
+    return --p->value;
 }
 
 /*
@@ -2275,9 +2275,9 @@ atomic_value_t oldval;
 atomic_value_t newval;
 {
     if (p->value != oldval)
-        return (0);
+        return 0;
     p->value = newval;
-    return (1);
+    return 1;
 }
 
 /*
@@ -2295,7 +2295,7 @@ db_atomic_t *p;
 atomic_value_t val;
 {
     p->value += val;
-    return (p->value);
+    return p->value;
 }
 
 /*
@@ -2316,7 +2316,7 @@ atomic_value_t val;
 
     old = p->value;
     p->value += val;
-    return (old);
+    return old;
 }
 
 /*
@@ -2337,7 +2337,7 @@ atomic_value_t val;
 
     old = p->value;
     p->value = val;
-    return (old);
+    return old;
 }
 
 /*
@@ -2405,13 +2405,13 @@ void *newval;
     } else
         ret = 0;
     MUTEX_UNLOCK(env, mtx);
-    return (ret);
+    return ret;
 #else
     /* No atomics and no mutex emulation: single-threaded only. */
     if (*p != oldval)
-        return (0);
+        return 0;
     *p = newval;
-    return (1);
+    return 1;
 #endif
 }
 #endif /* fallback __os_atomic_cas_ptr */

@@ -35,7 +35,7 @@ get_item_name(DB *dbp, const DBT *pkey, const DBT *pdata, DBT *skey)
 
     /* Check to make sure there's data */
     if (pdata->size < offset)
-	return (-1); /* Returning non-zero means that the
+	return -1; /* Returning non-zero means that the
 		      * secondary record is not created/updated.
 		      */
 
@@ -44,7 +44,7 @@ get_item_name(DB *dbp, const DBT *pkey, const DBT *pdata, DBT *skey)
     skey->data = (uint8_t *)pdata->data + offset;
     skey->size = (uint32_t)strlen(skey->data) + 1;
 
-    return (0);
+    return 0;
 }
 
 /* Opens a database */
@@ -62,7 +62,7 @@ open_database(DB **dbpp, const char *file_name,
     if (ret != 0) {
 	fprintf(error_file_pointer, "%s: %s\n", program_name,
 		db_strerror(ret));
-	return (ret);
+	return ret;
     }
     /* Point to the memory malloc'd by db_create() */
     *dbpp = dbp;
@@ -80,7 +80,7 @@ open_database(DB **dbpp, const char *file_name,
 	if (ret != 0) {
 	    dbp->err(dbp, ret, "Attempt to set DUPSORT flags failed.",
 	      file_name);
-	    return (ret);
+	    return ret;
 	}
     }
 
@@ -97,10 +97,10 @@ open_database(DB **dbpp, const char *file_name,
 		    0);         /* File mode. Using defaults */
     if (ret != 0) {
 	dbp->err(dbp, ret, "Database '%s' open failed.", file_name);
-	return (ret);
+	return ret;
     }
 
-    return (0);
+    return 0;
 }
 
 /* opens all databases */
@@ -120,7 +120,7 @@ databases_setup(STOCK_DBS *my_stock, const char *program_name,
 	 * Error reporting is handled in open_database() so just return
 	 * the return code.
 	 */
-	return (ret);
+	return ret;
 
     /* Open the inventory database */
     ret = open_database(&(my_stock->inventory_dbp),
@@ -132,7 +132,7 @@ databases_setup(STOCK_DBS *my_stock, const char *program_name,
 	 * Error reporting is handled in open_database() so just return
 	 * the return code.
 	 */
-	return (ret);
+	return ret;
 
     /*
      * Open the itemname secondary database. This is used to
@@ -148,7 +148,7 @@ databases_setup(STOCK_DBS *my_stock, const char *program_name,
 	 * Error reporting is handled in open_database() so just return
 	 * the return code.
 	 */
-	return (ret);
+	return ret;
 
     /*
      * Associate the itemname db with its primary db
@@ -162,7 +162,7 @@ databases_setup(STOCK_DBS *my_stock, const char *program_name,
        0);                         /* Flags */
 
     printf("databases opened successfully\n");
-    return (0);
+    return 0;
 }
 
 /* Initializes the STOCK_DBS struct.*/
@@ -235,5 +235,5 @@ databases_close(STOCK_DBS *my_stock)
     }
 
     printf("databases closed.\n");
-    return (0);
+    return 0;
 }

@@ -66,7 +66,7 @@ HANDLE *eventp;
         __db_syserr(env, ret, DB_STR("2002", "Win32 create event failed"));
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -99,7 +99,7 @@ int wait;
     dbenv = env->dbenv;
 
     if (!MUTEX_ON(env) || F_ISSET(dbenv, DB_ENV_NOLOCKING))
-        return (0);
+        return 0;
 
     mtxmgr = env->mutex_handle;
     mtxregion = mtxmgr->reginfo.primary;
@@ -135,10 +135,10 @@ loop: /* Attempt to acquire the mutex mutex_tas_spins times, if waiting. */
                 dbenv->is_alive(dbenv, mutexp->pid, mutexp->tid, 0) == 0) {
                 ret = __env_set_state(env, &ip, THREAD_VERIFY);
                 if (ret != 0 || ip->dbth_state == THREAD_FAILCHK)
-                    return (DB_RUNRECOVERY);
+                    return DB_RUNRECOVERY;
             }
             if (!wait)
-                return (DB_LOCK_NOTGRANTED);
+                return DB_LOCK_NOTGRANTED;
             /*
 			 * Some systems (notably those with newer Intel CPUs)
 			 * need a small pause before retrying. [#6975]
@@ -188,7 +188,7 @@ loop: /* Attempt to acquire the mutex mutex_tas_spins times, if waiting. */
             __os_yield(env, 0, 0);
 #endif
 
-        return (0);
+        return 0;
     }
 
     /*
@@ -204,7 +204,7 @@ loop: /* Attempt to acquire the mutex mutex_tas_spins times, if waiting. */
                 CloseHandle(event);
                 InterlockedDecrement(&mutexp->nwaiters);
             }
-            return (DB_TIMEOUT);
+            return DB_TIMEOUT;
         }
         /* Reduce the event wait if the timeout would happen first. */
         tempspec = timeoutspec;
@@ -256,7 +256,7 @@ uint32_t flags;
     mutexp->id = ((getpid() & 0xffff) << 16) ^ P_TO_UINT32(mutexp);
     F_SET(mutexp, flags);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -310,7 +310,7 @@ int nowait;
     dbenv = env->dbenv;
 
     if (!MUTEX_ON(env) || F_ISSET(dbenv, DB_ENV_NOLOCKING))
-        return (0);
+        return 0;
 
     mtxmgr = env->mutex_handle;
     mtxregion = mtxmgr->reginfo.primary;
@@ -337,7 +337,7 @@ retry:
         mtx_val = atomic_read(&mutexp->sharecount);
         if (mtx_val == MUTEX_SHARE_ISEXCLUSIVE) {
             if (nowait)
-                return (DB_LOCK_NOTGRANTED);
+                return DB_LOCK_NOTGRANTED;
 
             continue;
         } else if (!atomic_compare_exchange(env, &mutexp->sharecount, mtx_val, mtx_val + 1)) {
@@ -379,7 +379,7 @@ retry:
             __os_yield(env, 0, 0);
 #endif
 
-        return (0);
+        return 0;
     }
 
     /*
@@ -464,7 +464,7 @@ db_mutex_t mutex;
     dbenv = env->dbenv;
 
     if (!MUTEX_ON(env) || F_ISSET(dbenv, DB_ENV_NOLOCKING))
-        return (0);
+        return 0;
 
     mutexp = MUTEXP_SET(env, mutex);
 
@@ -494,7 +494,7 @@ db_mutex_t mutex;
                 goto err;
             }
         } else if (InterlockedDecrement((interlocked_val)(&mutexp->sharecount.value)) > 0)
-            return (0);
+            return 0;
     } else
 #endif
     {
@@ -520,7 +520,7 @@ db_mutex_t mutex;
         CloseHandle(event);
     }
 
-    return (0);
+    return 0;
 
 err:
     __db_syserr(env, ret, DB_STR("2012", "Win32 unlock failed"));
@@ -537,7 +537,7 @@ int __db_win32_mutex_destroy(env, mutex)
 ENV *env;
 db_mutex_t mutex;
 {
-    return (0);
+    return 0;
 }
 
 /*
@@ -554,5 +554,5 @@ int db_env_set_win_security(sa)
 SECURITY_ATTRIBUTES *sa;
 {
     DB_GLOBAL(win_sec_attr) = sa;
-    return (0);
+    return 0;
 }

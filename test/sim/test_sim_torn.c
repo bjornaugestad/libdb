@@ -154,7 +154,7 @@ char *argv[];
                 "test_sim_torn: FAIL -- %d silently corrupted "
                 "reads slipped past the checksum\n",
                 silent_bad);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     /* Sanity: with 30% corruption over NKEYS reads we expect the engine
 	 * to have DETECTED at least some corruption (else the fault never
@@ -165,9 +165,9 @@ char *argv[];
                         "this seed (try another seed)\n");
     printf("test_sim_torn: PASS -- no silent corruption; every read was "
            "correct or cleanly rejected\n");
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 
 env_err:
     fprintf(stderr, "test_sim_torn: setup error: %s\n", db_strerror(ret));
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }

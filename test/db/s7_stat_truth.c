@@ -45,7 +45,7 @@ static int grep_line(const char *path, const char *needle, const char *want)
     int found;
 
     if ((fp = fopen(path, "r")) == NULL)
-        return (-1);
+        return -1;
     found = 0;
     while (fgets(line, sizeof(line), fp) != NULL)
         if (strstr(line, needle) != NULL) {
@@ -53,14 +53,14 @@ static int grep_line(const char *path, const char *needle, const char *want)
             break;
         }
     (void)fclose(fp);
-    return (found);
+    return found;
 }
 
 int main(int argc, char *argv[])
 {
 #ifndef HAVE_STATISTICS
     printf("VERDICT s7_stat_truth SKIP built without statistics\n");
-    return (0);
+    return 0;
 #else
     DB_ENV *dbenv;
     DB_LOCKREGION *region;
@@ -84,7 +84,7 @@ int main(int argc, char *argv[])
                                DB_THREAD,
                            0600)) != 0) {
         printf("VERDICT s7_stat_truth FAIL env open: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
     env = dbenv->env;
 
@@ -93,13 +93,13 @@ int main(int argc, char *argv[])
         if ((ret = dbenv->txn_begin(dbenv, NULL, &txn, 0)) != 0 ||
             (ret = txn->commit(txn, 0)) != 0) {
             printf("VERDICT s7_stat_truth FAIL txn %u: %s\n", i, db_strerror(ret));
-            return (1);
+            return 1;
         }
     }
 
     if ((ret = dbenv->lock_stat(dbenv, &lsp, 0)) != 0) {
         printf("VERDICT s7_stat_truth FAIL lock_stat: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
     region = env->lk_handle->reginfo.primary;
     sw = snw = 0;
@@ -135,7 +135,7 @@ int main(int argc, char *argv[])
     if ((ret = dbenv->txn_stat(dbenv, &tsp, 0)) != 0 ||
         (ret = dbenv->log_stat(dbenv, &gsp, 0)) != 0) {
         printf("VERDICT s7_stat_truth FAIL txn/log stat: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
     printf("  region latch: lock %ju/%ju  txn %ju/%ju  log %ju/%ju\n", lsp->st_region_wait,
            lsp->st_region_nowait, tsp->st_region_wait, tsp->st_region_nowait, gsp->st_region_wait,
@@ -149,7 +149,7 @@ int main(int argc, char *argv[])
     for (i = 0; i < 3; i++) {
         if ((fp = fopen(files[i], "w")) == NULL) {
             printf("VERDICT s7_stat_truth FAIL open %s\n", files[i]);
-            return (1);
+            return 1;
         }
         dbenv->set_msgfile(dbenv, fp);
         ret = i == 0   ? dbenv->lock_stat_print(dbenv, 0)
@@ -159,7 +159,7 @@ int main(int argc, char *argv[])
         (void)fclose(fp);
         if (ret != 0) {
             printf("VERDICT s7_stat_truth FAIL stat_print %d: %s\n", (int)i, db_strerror(ret));
-            return (1);
+            return 1;
         }
     }
     for (i = 0; i < 3; i++) {
@@ -187,15 +187,15 @@ int main(int argc, char *argv[])
     free(gsp);
     if ((ret = dbenv->close(dbenv, 0)) != 0) {
         printf("VERDICT s7_stat_truth FAIL env close: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
     if (bad) {
         printf("VERDICT s7_stat_truth FAIL\n");
-        return (1);
+        return 1;
     }
     printf("VERDICT s7_stat_truth PASS c_locker sums all %d stripes; "
            "-c/-t/-l name the shared mtx_regenv\n",
            LOCK_LOCKER_STRIPES);
-    return (0);
+    return 0;
 #endif
 }

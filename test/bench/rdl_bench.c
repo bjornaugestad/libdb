@@ -73,7 +73,7 @@ static double now_sec(void)
 {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (ts.tv_sec + ts.tv_nsec / 1e9);
+    return ts.tv_sec + ts.tv_nsec / 1e9;
 }
 
 static void *worker(void *a)
@@ -140,13 +140,13 @@ static void *worker(void *a)
                 t->rtxn = NULL;
                 if (env->txn_begin(env, NULL, &t->rtxn,
                                    g_iso == I_SSI ? DB_TXN_SERIALIZABLE : DB_TXN_SNAPSHOT) != 0)
-                    return (NULL);
+                    return NULL;
             }
             continue;
         }
         t->ops++;
     }
-    return (NULL);
+    return NULL;
 }
 
 static int open_handle(uint32_t extra, DB **dbp)
@@ -154,7 +154,7 @@ static int open_handle(uint32_t extra, DB **dbp)
     int ret;
 
     if ((ret = db_create(dbp, env, 0)) != 0)
-        return (ret);
+        return ret;
     /*
 	 * DB_AUTO_COMMIT is required here even though the handle only reads: the
 	 * open itself must be transactional or the handle is non-transactional,
@@ -273,7 +273,7 @@ int main(int argc, char **argv)
                 "<none|plain|rc|uncom|si|ssi> <nkeys> <secs> <home> "
                 "<t1> [t2 ...]\n",
                 argv[0]);
-        return (1);
+        return 1;
     }
     g_regime = strcmp(argv[1], "hot") == 0 ? R_HOT : R_UNIFORM;
     g_iso = strcmp(argv[2], "plain") == 0   ? I_PLAIN
@@ -287,7 +287,7 @@ int main(int argc, char **argv)
 
     if ((ret = db_env_create(&env, 0)) != 0) {
         fprintf(stderr, "env_create %d\n", ret);
-        return (1);
+        return 1;
     }
     env->set_errfile(env, stderr);
     env->set_cachesize(env, 0, 1024 * 1024 * 1024, 1);
@@ -299,24 +299,24 @@ int main(int argc, char **argv)
                              DB_THREAD,
                          0)) != 0) {
         env->err(env, ret, "env open");
-        return (1);
+        return 1;
     }
 
     /* Bulk load on a plain handle: a DB_MULTIVERSION load would retain
 	 * versions of every page and measure version-chain walking instead. */
     if ((ret = db_create(&db, env, 0)) != 0) {
         env->err(env, ret, "db_create");
-        return (1);
+        return 1;
     }
     if ((ret = db->open(db, NULL, "rdl.db", NULL, DB_BTREE, DB_CREATE | DB_AUTO_COMMIT | DB_THREAD,
                         0)) != 0) {
         env->err(env, ret, "db open");
-        return (1);
+        return 1;
     }
     memset(vbuf, 'v', sizeof(vbuf));
     if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0) {
         env->err(env, ret, "txn_begin");
-        return (1);
+        return 1;
     }
     for (i = 0; i < g_nkeys; i++) {
         kb = i;
@@ -328,13 +328,13 @@ int main(int argc, char **argv)
         data.size = sizeof(vbuf);
         if ((ret = db->put(db, txn, &key, &data, 0)) != 0) {
             env->err(env, ret, "load");
-            return (1);
+            return 1;
         }
         if ((i % 5000) == 4999) {
             (void)txn->commit(txn, 0);
             if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0) {
                 env->err(env, ret, "txn_begin");
-                return (1);
+                return 1;
             }
         }
     }
@@ -349,5 +349,5 @@ int main(int argc, char **argv)
         run(atoi(argv[ai]), atof(argv[4]));
 
     (void)env->close(env, 0);
-    return (0);
+    return 0;
 }

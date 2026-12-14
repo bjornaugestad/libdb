@@ -43,7 +43,7 @@ int __heap_truncate(DBC *dbc, uint32_t *countp)
     /* Traverse the entire database, starting with the metadata pg. */
     pgno = PGNO_BASE_MD;
     if ((ret = __db_lget(dbc, LCK_ALWAYS, pgno, DB_LOCK_WRITE, 0, &meta_lock)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, &meta)) != 0) {
         __TLPUT(dbc, lock);
         goto err;
@@ -135,5 +135,5 @@ err:
         ret = t_ret;
     if ((t_ret = __TLPUT(dbc, meta_lock)) && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }

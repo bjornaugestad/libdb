@@ -578,7 +578,7 @@ typedef enum {
 	ip = NULL;							\
 	ENV_ENTER_RET(env, ip, __ret);					\
 	if (__ret != 0)							\
-		return (__ret);						\
+		return __ret;						\
 } while (0)
 
 #define	FAILCHK_THREAD(env, ip) do {					\
@@ -860,7 +860,7 @@ struct __env {
 #define	DB_ILLEGAL_METHOD(dbp, flags) {					\
 	int __ret;							\
 	if ((__ret = __dbh_am_chk(dbp, flags)) != 0)			\
-		return (__ret);						\
+		return __ret;						\
 }
 
 /*

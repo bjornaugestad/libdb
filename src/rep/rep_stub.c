@@ -27,7 +27,7 @@ static int __db_norep(env)
 ENV *env;
 {
     __db_errx(env, DB_STR("3581", "library build did not include support for replication"));
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 }
 
 int __db_rep_enter(dbp, checkgen, checklock, return_now)
@@ -66,13 +66,13 @@ ENV *env;
 int __archive_rep_enter(env)
 ENV *env;
 {
-    return (0);
+    return 0;
 }
 
 int __archive_rep_exit(env)
 ENV *env;
 {
-    return (0);
+    return 0;
 }
 
 int __rep_bulk_message(env, bulkp, repth, lsnp, dbt, flags)
@@ -89,7 +89,7 @@ uint32_t flags;
 int __rep_env_refresh(env)
 ENV *env;
 {
-    return (0);
+    return 0;
 }
 
 int __rep_elect_pp(dbenv, nsites, nvotes, flags)
@@ -209,7 +209,7 @@ uint32_t *gbytesp, *bytesp;
 int __rep_open(env)
 ENV *env;
 {
-    return (0);
+    return 0;
 }
 
 int __rep_preclose(env)

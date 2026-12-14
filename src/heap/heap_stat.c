@@ -102,7 +102,7 @@ err: /* Discard metadata page. */
         *(DB_BTREE_STAT **)spp = NULL;
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -122,7 +122,7 @@ int __heap_stat_print(DBC *dbc, uint32_t flags)
     env = dbp->env;
 
     if ((ret = __heap_stat(dbc, &sp, LF_ISSET(DB_FAST_STAT))) != 0)
-        return (ret);
+        return ret;
 
     if (LF_ISSET(DB_STAT_ALL)) {
         __db_msg(env, "%s", DB_GLOBAL(db_line));
@@ -138,7 +138,7 @@ int __heap_stat_print(DBC *dbc, uint32_t flags)
 
     __os_ufree(env, sp);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -188,7 +188,7 @@ int __heap_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
         break;
     }
 
-    return (0);
+    return 0;
 }
 
 #else /* !HAVE_STATISTICS */
@@ -251,5 +251,5 @@ int __heap_traverse(DBC *dbc, int (*callback)(DBC *, PAGE *, void *, int *), voi
         pgno++;
     }
 
-    return (ret);
+    return ret;
 }

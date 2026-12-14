@@ -41,7 +41,7 @@ int __ham_compact_int(DBC *dbc, DBT *start, DBT *stop, uint32_t factor, DB_COMPA
     empty_buckets = 0;
     check_trunc = c_data->compact_truncate != PGNO_INVALID;
     if ((ret = __ham_get_meta(dbc)) != 0)
-        return (ret);
+        return ret;
 
     if (stop != NULL && stop->size != 0)
         stop_bucket = *(uint32_t *)stop->data;
@@ -187,7 +187,7 @@ err:
     c_data->compact_empty_buckets += empty_buckets;
     if (hcp->bucket > stop_bucket)
         *donep = 1;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -244,7 +244,7 @@ int __ham_compact_bucket(DBC *dbc, DB_COMPACT *c_data, int *pgs_donep)
     if (pg != NULL && pg != hcp->page &&
         (t_ret = __memp_fput(mpf, dbc->thread_info, pg, dbc->priority)) && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -268,7 +268,7 @@ static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_done
     records = 0;
 
     if ((ret = __dbc_dup(dbc, &newdbc, 0)) != 0)
-        return (ret);
+        return ret;
     ncp = (HASH_CURSOR *)newdbc->internal;
     ncp->hdr = hcp->hdr;
 
@@ -307,7 +307,7 @@ static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_done
                 break;
             if (!STD_LOCKING(dbc)) {
                 if ((ret = __ham_dirty_meta(dbc, 0)) != 0)
-                    return (ret);
+                    return ret;
                 ++hcp->hdr->nelem;
             }
         }
@@ -339,7 +339,7 @@ static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_done
         ret = t_ret;
     if (records != 0)
         (*pgs_donep)++;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -360,9 +360,9 @@ static int __ham_truncate_overflow(DBC *dbc, uint32_t indx, DB_COMPACT *c_data, 
         origpgno = pgno;
         if ((ret = __memp_dirty(dbp->mpf, &hcp->page, dbc->thread_info, dbc->txn, dbc->priority,
                                 0)) != 0)
-            return (ret);
+            return ret;
         if ((ret = __db_truncate_root(dbc, hcp->page, indx, &pgno, 0, pgs_done)) != 0)
-            return (ret);
+            return ret;
         if (pgno != origpgno) {
             memcpy(HOFFPAGE_PGNO(P_ENTRY(dbp, hcp->page, indx)), &pgno, sizeof(db_pgno_t));
             (*pgs_done)++;
@@ -370,8 +370,8 @@ static int __ham_truncate_overflow(DBC *dbc, uint32_t indx, DB_COMPACT *c_data, 
         }
     }
     if ((ret = __db_truncate_overflow(dbc, pgno, NULL, c_data, pgs_done)) != 0)
-        return (ret);
-    return (0);
+        return ret;
+    return 0;
 }
 
 #ifdef HAVE_FTRUNCATE
@@ -398,7 +398,7 @@ int __ham_compact_hash(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_d
     LOCK_INIT(lock);
 
     if (local_txn && (ret = __txn_begin(dbp->env, ip, txn, &txn, 0)) != 0)
-        return (ret);
+        return ret;
 
     if ((ret = __db_cursor(dbp, ip, txn, &dbc, 0)) != 0)
         goto err1;
@@ -493,6 +493,6 @@ err1:
         ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 #endif

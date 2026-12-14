@@ -44,7 +44,7 @@ static int latch_usage()
 {
     (void)fprintf(stderr, "usage: b_latch [-c number of %s",
                   "lock+unlock pairs] [-n number of threads]\n");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }
 
 /*
@@ -68,7 +68,7 @@ int iterations;
         CurrentCounter++;
         DB_BENCH_ASSERT(__mutex_unlock(ENV_ARG(dbenv), mutex) == 0);
     }
-    return (contended);
+    return contended;
 }
 
 #ifdef _POSIX_THREADS
@@ -186,5 +186,5 @@ char *argv[];
     DB_BENCH_ASSERT(dbenv->mutex_free(dbenv, mutex) == 0);
     DB_BENCH_ASSERT(dbenv->close(dbenv, 0) == 0);
 
-    return (0);
+    return 0;
 }

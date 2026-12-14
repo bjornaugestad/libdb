@@ -38,7 +38,7 @@ chk(f)
 next:		if (ch == '\n')
 			++l;
 	}
-	return (r);
+	return r;
 }
 
 int
@@ -49,5 +49,5 @@ main(int argc, char *argv[])
 	for (r = 0; *++argv != NULL;)
 		if (chk(*argv))
 			r = 1;
-	return (r);
+	return r;
 }

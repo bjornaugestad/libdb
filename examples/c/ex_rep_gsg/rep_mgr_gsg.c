@@ -177,7 +177,7 @@ main(int argc, char *argv[])
 err: if (dbenv != NULL)
 	(void)dbenv->close(dbenv, 0);
 
-    return (ret);
+    return ret;
 
 }
 
@@ -191,7 +191,7 @@ create_env(const char *progname, DB_ENV **dbenvp)
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
 	fprintf(stderr, "can't create env handle: %s\n",
 	    db_strerror(ret));
-	return (ret);
+	return ret;
     }
 
     dbenv->set_errfile(dbenv, stderr);
@@ -199,7 +199,7 @@ create_env(const char *progname, DB_ENV **dbenvp)
     (void)dbenv->set_event_notify(dbenv, event_callback);
 
     *dbenvp = dbenv;
-    return (0);
+    return 0;
 }
 
 /* Open and configure an environment. */
@@ -222,7 +222,7 @@ env_init(DB_ENV *dbenv, const char *home)
 	DB_THREAD;
     if ((ret = dbenv->open(dbenv, home, flags, 0)) != 0)
 	dbenv->err(dbenv, ret, "can't open environment");
-    return (ret);
+    return ret;
 }
 
 /*
@@ -284,7 +284,7 @@ doloop(DB_ENV *dbenv)
     for (;;) {
 	if (dbp == NULL) {
 	    if ((ret = db_create(&dbp, dbenv, 0)) != 0)
-		return (ret);
+		return ret;
 
 	    flags = DB_AUTO_COMMIT;
 	    if (app_data->is_master)
@@ -357,7 +357,7 @@ doloop(DB_ENV *dbenv)
 err: if (dbp != NULL)
 	(void)dbp->close(dbp, DB_NOSYNC);
 
-    return (ret);
+    return ret;
 }
 
 /* Display all the stock quote information in the database. */
@@ -374,7 +374,7 @@ print_stocks(DB *dbp)
 
     if ((ret = dbp->cursor(dbp, NULL, &dbc, 0)) != 0) {
 	dbp->err(dbp, ret, "can't open cursor");
-	return (ret);
+	return ret;
     }
 
     memset(&key, 0, sizeof(key));
@@ -405,11 +405,11 @@ print_stocks(DB *dbp)
     switch (ret) {
     case 0:
     case DB_NOTFOUND:
-	return (0);
+	return 0;
     case DB_LOCK_DEADLOCK:
-	return (0);
+	return 0;
     default:
-	return (ret);
+	return ret;
     }
 }
 

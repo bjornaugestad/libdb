@@ -225,7 +225,7 @@ static uint64_t xe_rng_next(xe_rng *r)
     x ^= x << 13;
     x ^= x >> 7;
     x ^= x << 17;
-    return (r->s = x);
+    return r->s = x;
 }
 
 static uint32_t xe_rand_between(xe_rng *r, uint32_t lo, uint32_t hi)

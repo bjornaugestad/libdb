@@ -47,7 +47,7 @@ int __qam_31_qammeta(DB *dbp, char *real_name, uint8_t *buf)
     /* Update the version. */
     newmeta->dbmeta.version = 2;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -84,5 +84,5 @@ int __qam_32_qammeta(DB *dbp, char *real_name, uint8_t *buf)
     /* Update the version. */
     newmeta->dbmeta.version = 3;
 
-    return (0);
+    return 0;
 }

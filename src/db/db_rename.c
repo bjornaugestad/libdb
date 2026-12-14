@@ -48,7 +48,7 @@ int __env_dbrename_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
 	 * the replication block.
 	 */
     if ((ret = __db_fchk(env, "DB->rename", flags, DB_AUTO_COMMIT | DB_NOSYNC)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
     XA_NO_TXN(ip, ret);
@@ -121,7 +121,7 @@ err:
         ret = t_ret;
 
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -156,11 +156,11 @@ int __db_rename_pp(DB *dbp, const char *name, const char *subdb, const char *new
 
     /* Validate arguments. */
     if ((ret = __db_fchk(env, "DB->rename", flags, DB_NOSYNC)) != 0)
-        return (ret);
+        return ret;
 
     /* Check for consistent transaction usage. */
     if ((ret = __db_check_txn(dbp, NULL, DB_LOCK_INVALIDID, 0)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
 
@@ -177,7 +177,7 @@ int __db_rename_pp(DB *dbp, const char *name, const char *subdb, const char *new
         ret = t_ret;
 err:
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -195,7 +195,7 @@ static int __db_rename(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *nam
     if ((t_ret = __db_close(dbp, txn, DB_NOSYNC)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -282,7 +282,7 @@ err:
     if (!F_ISSET(dbp, DB_AM_INMEM) && real_name != NULL)
         __os_free(env, real_name);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -349,5 +349,5 @@ err:
         ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }

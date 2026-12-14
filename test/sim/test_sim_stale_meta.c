@@ -84,15 +84,15 @@ int *out_reopen_ok;
     *out_reopen_ok = 0;
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = env->open(env, HOME, DB_CREATE | DB_INIT_MPOOL, 0664)) != 0)
-        return (ret);
+        return ret;
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (ret);
+        return ret;
     (void)db->set_flags(db, DB_CHKSUM);
     (void)db->set_pagesize(db, PGSIZE);
     if ((ret = db->open(db, NULL, DBFILE, NULL, DB_BTREE, DB_CREATE, 0664)) != 0)
-        return (ret);
+        return ret;
 
     __db_sim_activate(seed);
     /* Arm stale reads so the presnapshot hook records prior meta bytes
@@ -118,7 +118,7 @@ int *out_reopen_ok;
     (void)env->close(env, 0);
     __db_sim_deactivate();
     *out_reopen_ok = 1;
-    return (0);
+    return 0;
 }
 
 int main(argc, argv)
@@ -145,22 +145,22 @@ char *argv[];
                 "test_sim_stale_meta: build failed "
                 "(seed 0x%llx)\n",
                 (unsigned long long)seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     /* Reopen COLD with stale reads armed so cold reads (incl. the meta
 	 * page) can return a prior version from the ring. */
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     (void)env->set_cachesize(env, 0, 48 * 1024, 1);
     if ((ret = env->open(env, HOME, DB_CREATE | DB_INIT_MPOOL | DB_PRIVATE, 0664)) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     __db_sim_activate(seed);
     __db_sim_io_stale_enable(350);
 
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     (void)db->set_flags(db, DB_CHKSUM);
     (void)db->set_pagesize(db, PGSIZE);
     if ((ret = db->open(db, NULL, DBFILE, NULL, DB_BTREE, 0, 0664)) != 0) {
@@ -175,7 +175,7 @@ char *argv[];
         (void)env->close(env, 0);
         printf("test_sim_stale_meta: PASS -- stale meta read caught, "
                "never silently-wrong data\n");
-        return (EXIT_SUCCESS);
+        return EXIT_SUCCESS;
     }
 
     for (i = 0; i < NKEYS; i++) {
@@ -208,10 +208,10 @@ char *argv[];
                 "stale/wrong records slipped past the meta-page LSN+"
                 "checksum (seed 0x%llx)\n",
                 silent_bad, (unsigned long long)seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("test_sim_stale_meta: PASS -- no stale meta page ever returned "
            "as silently-wrong data (seed 0x%llx)\n",
            (unsigned long long)seed);
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

@@ -39,18 +39,18 @@ int __db_zero_fill(ENV *env, DB_FH *fhp)
 
     /* Stat the file. */
     if ((ret = __os_ioinfo(env, NULL, fhp, &mbytes, &bytes, NULL)) != 0)
-        return (ret);
+        return ret;
     stat_offset = (off_t)mbytes * MEGABYTE + bytes;
 
     /* Check if the file is large enough. */
     if (stat_offset >= write_offset)
-        return (0);
+        return 0;
 
     /* Get a large buffer if we're writing lots of data. */
 #undef ZF_LARGE_WRITE
 #define ZF_LARGE_WRITE (64 * 1024)
     if ((ret = __os_calloc(env, 1, ZF_LARGE_WRITE, &bp)) != 0)
-        return (ret);
+        return ret;
     blen = ZF_LARGE_WRITE;
 
     /* Seek to the current end of the file. */
@@ -83,9 +83,9 @@ int __db_zero_fill(ENV *env, DB_FH *fhp)
 
 err:
     __os_free(env, bp);
-    return (ret);
+    return ret;
 #else
-    return (0);
+    return 0;
 #endif /* HAVE_FILESYSTEM_NOTZERO */
 }
 
@@ -103,7 +103,7 @@ int __db_zero_extend(ENV *env, DB_FH *fhp, db_pgno_t pgno, db_pgno_t last_pgno, 
     uint8_t *buf;
 
     if ((ret = __os_calloc(env, 1, pgsize, &buf)) != 0)
-        return (ret);
+        return ret;
     memset(buf, 0, pgsize);
     for (; pgno <= last_pgno; pgno++)
         if ((ret = __os_io(env, DB_IO_WRITE, fhp, pgno, pgsize, 0, pgsize, buf, &nwrote)) != 0) {
@@ -116,5 +116,5 @@ int __db_zero_extend(ENV *env, DB_FH *fhp, db_pgno_t pgno, db_pgno_t last_pgno, 
 
 err:
     __os_free(env, buf);
-    return (ret);
+    return ret;
 }

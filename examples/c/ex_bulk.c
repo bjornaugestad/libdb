@@ -39,7 +39,7 @@ int gettimeofday(struct timeval *tv, struct timezone *tz)
 	_ftime(&now);
 	tv->tv_sec = now.time;
 	tv->tv_usec = now.millitm * NS_PER_US;
-	return (0);
+	return 0;
 }
 #define CLEANUP_CMD "rmdir EX_BULK /q/s"
 #else
@@ -143,7 +143,7 @@ main(argc, argv)
 	}
 
 	if ((dbenv = db_init("EX_BULK", "ex_bulk", cache)) == NULL)
-		return (-1);
+		return -1;
 	if (init)
 		exit(0);
 
@@ -290,21 +290,21 @@ main(argc, argv)
 		if ((ret = sdbp->close(sdbp, rflag ? DB_NOSYNC : 0)) != 0) {
 			fprintf(stderr, "%s: DB->close: %s\n",
 			    progname, db_strerror(ret));
-			return (1);
+			return 1;
 		}
 
 	if ((ret = dbp->close(dbp, rflag ? DB_NOSYNC : 0)) != 0) {
 		fprintf(stderr,
 		    "%s: DB->close: %s\n", progname, db_strerror(ret));
-		return (1);
+		return 1;
 	}
-	return (ret);
+	return ret;
 
 err:
 	if (sflag)
 		(void)sdbp->close(sdbp, 0);
 	(void)dbp->close(dbp, 0);
-	return (1);
+	return 1;
 }
 
 /*
@@ -426,7 +426,7 @@ err:	if (txnp != NULL)
 		(void)txnp->abort(txnp);
 	free(data_val);
 	free(key.data);
-	return (ret);
+	return ret;
 }
 
 /*
@@ -539,7 +539,7 @@ bulk_delete_sec(dbenv, dbp, num, pair, countp, iterp, verbose)
 err:	if (txnp != NULL)
 		(void)txnp->abort(txnp);
 	free(key.data);
-	return (ret);
+	return ret;
 }
 
 /*
@@ -671,7 +671,7 @@ err:
 	free(key.data);
 	free(data.data);
 	free(data_val);
-	return (ret);
+	return ret;
 }
 
 /*
@@ -763,7 +763,7 @@ err:
 	if (ret != 0)
 		dbp->err(dbp, ret, "get");
 	free(data.data);
-	return (ret);
+	return ret;
 }
 
 int
@@ -783,7 +783,7 @@ compare_int(dbp, a, b)
 	 */
 	memcpy(&ai, a->data, sizeof(int));
 	memcpy(&bi, b->data, sizeof(int));
-	return (ai - bi);
+	return ai - bi;
 }
 
 /*
@@ -800,7 +800,7 @@ db_init(home, prefix, cachesize)
 
 	if ((ret = db_env_create(&dbenv, 0)) != 0) {
 		dbenv->err(dbenv, ret, "db_env_create");
-		return (NULL);
+		return NULL;
 	}
 	dbenv->set_errfile(dbenv, stderr);
 	dbenv->set_errpfx(dbenv, prefix);
@@ -811,9 +811,9 @@ db_init(home, prefix, cachesize)
 	    DB_INIT_TXN | DB_INIT_LOCK, 0)) != 0) {
 		dbenv->err(dbenv, ret, "DB_ENV->open: %s", home);
 		(void)dbenv->close(dbenv, 0);
-		return (NULL);
+		return NULL;
 	}
-	return (dbenv);
+	return dbenv;
 }
 
 int
@@ -829,7 +829,7 @@ get_first_str(sdbp, key, data, skey)
 	memset(skey, 0, sizeof(DBT));
 	skey->data = ((struct data *)(data->data))->str;
 	skey->size = sizeof(char);
-	return (0);
+	return 0;
 }
 
 int
@@ -843,7 +843,7 @@ get_string(src, des, off)
 	for (i = 0; i < (int)(STRLEN - 1); i++) 
 		des[i] = src[(off + i) % (STRLEN - 1)];
 	des[STRLEN - 1] = '\0';
-	return (0);
+	return 0;
 }
 
 void

@@ -25,10 +25,10 @@ int b_uname()
     if (fclose(fp) != 0) {
 file_err:
         fprintf(stderr, "%s: %s: %s\n", progname, UNAMEFILE, strerror(errno));
-        return (1);
+        return 1;
     }
 
-    return (ret);
+    return ret;
 }
 
 #ifdef DB_WIN32
@@ -106,7 +106,7 @@ FILE *fp;
         break;
     }
     fprintf(fp, "%s, %ld.%02ld", p, osver.dwMajorVersion, osver.dwMinorVersion);
-    return (0);
+    return 0;
 }
 
 #else /* POSIX */
@@ -129,6 +129,6 @@ FILE *fp;
 
         fprintf(fp, "<p>POSIX");
     }
-    return (0);
+    return 0;
 }
 #endif

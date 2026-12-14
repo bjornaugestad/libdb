@@ -57,20 +57,20 @@ _NewInfo(interp, anyp, name, type)
 
 	if ((ret = __os_calloc(NULL, sizeof(DBTCL_INFO), 1, &p)) != 0) {
 		Tcl_SetResult(interp, db_strerror(ret), TCL_STATIC);
-		return (NULL);
+		return NULL;
 	}
 
 	if ((ret = __os_strdup(NULL, name, &p->i_name)) != 0) {
 		Tcl_SetResult(interp, db_strerror(ret), TCL_STATIC);
 		__os_free(NULL, p);
-		return (NULL);
+		return NULL;
 	}
 	p->i_interp = interp;
 	p->i_anyp = anyp;
 	p->i_type = type;
 
 	LIST_INSERT_HEAD(&__db_infohead, p, entries);
-	return (p);
+	return p;
 }
 
 /*
@@ -84,8 +84,8 @@ _NameToPtr(name)
 
 	LIST_FOREACH(p, &__db_infohead, entries)
 		if (strcmp(name, p->i_name) == 0)
-			return (p->i_anyp);
-	return (NULL);
+			return p->i_anyp;
+	return NULL;
 }
 
 /*
@@ -99,8 +99,8 @@ _PtrToInfo(ptr)
 
 	LIST_FOREACH(p, &__db_infohead, entries)
 		if (p->i_anyp == ptr)
-			return (p);
-	return (NULL);
+			return p;
+	return NULL;
 }
 
 /*
@@ -113,11 +113,11 @@ _NameToInfo(name)
 	DBTCL_INFO *p;
 
 	if (name == NULL)
-		return (NULL);
+		return NULL;
 	LIST_FOREACH(p, &__db_infohead, entries)
 		if (strcmp(name, p->i_name) == 0)
-			return (p);
-	return (NULL);
+			return p;
+	return NULL;
 }
 
 /*
@@ -207,7 +207,7 @@ _SetListElem(interp, list, elem1, e1cnt, elem2, e2cnt)
 	myobjv[1] = Tcl_NewByteArrayObj((u_char *)elem2, (int)e2cnt);
 	thislist = Tcl_NewListObj(myobjc, myobjv);
 	if (thislist == NULL)
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	return (Tcl_ListObjAppendElement(interp, list, thislist));
 
 }
@@ -231,7 +231,7 @@ _SetListElemInt(interp, list, elem1, elem2)
 	myobjv[1] = Tcl_NewLongObj(elem2);
 	thislist = Tcl_NewListObj(myobjc, myobjv);
 	if (thislist == NULL)
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	return (Tcl_ListObjAppendElement(interp, list, thislist));
 }
 
@@ -256,7 +256,7 @@ _SetListElemWideInt(interp, list, elem1, elem2)
 	myobjv[1] = Tcl_NewWideIntObj(elem2);
 	thislist = Tcl_NewListObj(myobjc, myobjv);
 	if (thislist == NULL)
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	return (Tcl_ListObjAppendElement(interp, list, thislist));
 }
 #endif /* HAVE_64BIT_TYPES */
@@ -281,7 +281,7 @@ _SetListRecnoElem(interp, list, elem1, elem2, e2size)
 	myobjv[1] = Tcl_NewByteArrayObj(elem2, (int)e2size);
 	thislist = Tcl_NewListObj(myobjc, myobjv);
 	if (thislist == NULL)
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	return (Tcl_ListObjAppendElement(interp, list, thislist));
 
 }
@@ -307,15 +307,15 @@ _SetListHeapElem(interp, list, elem1, elem2, e2size)
 	intobj = Tcl_NewWideIntObj((Tcl_WideInt)elem1.pgno);
 	result = Tcl_ListObjAppendElement(interp, myobjv[0], intobj);
 	if (result != TCL_OK)
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	intobj = Tcl_NewWideIntObj((Tcl_WideInt)elem1.indx);
 	result = Tcl_ListObjAppendElement(interp, myobjv[0], intobj);
 	if (result != TCL_OK)
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	myobjv[1] = Tcl_NewByteArrayObj(elem2, (int)e2size);
 	thislist = Tcl_NewListObj(myobjc, myobjv);
 	if (thislist == NULL)
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	return (Tcl_ListObjAppendElement(interp, list, thislist));
 
 }
@@ -366,7 +366,7 @@ _Set3DBTList(interp, list, elem1, is1recno, elem2, is2recno, elem3)
 	thislist = Tcl_NewListObj(3, myobjv);
 
 	if (thislist == NULL)
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	return (Tcl_ListObjAppendElement(interp, list, thislist));
 }
 
@@ -446,7 +446,7 @@ _SetMultiList(interp, list, key, data, type, flag, dbc)
 					result = _ReturnSetup(interp,
 					    ret, DB_RETOK_DBGET(ret), "db get");
 					if (result == TCL_ERROR)
-						return (result);
+						return result;
 				} else
 					recno = 0;
 			}
@@ -460,7 +460,7 @@ _SetMultiList(interp, list, key, data, type, flag, dbc)
 			result = _SetListElem(interp, list, kp, klen, dp, dlen);
 	} while (result == TCL_OK);
 
-	return (result);
+	return result;
 }
 /*
  * PUBLIC: int _GetGlobPrefix (char *, char **);
@@ -477,7 +477,7 @@ _GetGlobPrefix(pattern, prefix)
 	 * Duplicate it, we get enough space and most of the work is done.
 	 */
 	if (__os_strdup(NULL, pattern, prefix) != 0)
-		return (1);
+		return 1;
 
 	p = *prefix;
 	for (i = 0, j = 0; p[i] && !GLOB_CHAR(p[i]); i++, j++)
@@ -490,7 +490,7 @@ _GetGlobPrefix(pattern, prefix)
 		} else
 			p[j] = p[i];
 	p[j] = 0;
-	return (0);
+	return 0;
 }
 
 /*
@@ -516,17 +516,17 @@ _ReturnSetup(interp, ret, ok, errmsg)
 	 */
 	if (ret == 0) {
 		Tcl_SetResult(interp, "0", TCL_STATIC);
-		return (TCL_OK);
+		return TCL_OK;
 	}
 
 	msg = db_strerror(ret);
 	Tcl_AppendResult(interp, msg, NULL);
 
 	if (ok)
-		return (TCL_OK);
+		return TCL_OK;
 	else {
 		Tcl_SetErrorCode(interp, "BerkeleyDB", msg, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 }
 
@@ -541,7 +541,7 @@ _ErrorSetup(interp, ret, errmsg)
 {
 	Tcl_SetErrno(ret);
 	Tcl_AppendResult(interp, errmsg, ":", Tcl_PosixError(interp), NULL);
-	return (TCL_ERROR);
+	return TCL_ERROR;
 }
 
 /*
@@ -699,20 +699,20 @@ _GetLsn(interp, obj, lsn)
 
 	result = Tcl_ListObjGetElements(interp, obj, &myobjc, &myobjv);
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 	if (myobjc != 2) {
 		result = TCL_ERROR;
 		snprintf(msg, MSG_SIZE, INVALID_LSNMSG, myobjc);
 		Tcl_SetResult(interp, msg, TCL_VOLATILE);
-		return (result);
+		return result;
 	}
 	result = _GetUInt32(interp, myobjv[0], &tmp);
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 	lsn->file = tmp;
 	result = _GetUInt32(interp, myobjv[1], &tmp);
 	lsn->offset = tmp;
-	return (result);
+	return result;
 }
 
 #define	INVALID_RIDMSG "Invalid RID with %d parts. Should have 2.\n"
@@ -733,20 +733,20 @@ _GetRid(interp, obj, rid)
 
 	result = Tcl_ListObjGetElements(interp, obj, &myobjc, &myobjv);
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 	if (myobjc != 2) {
 		result = TCL_ERROR;
 		snprintf(msg, MSG_SIZE, INVALID_RIDMSG, myobjc);
 		Tcl_SetResult(interp, msg, TCL_VOLATILE);
-		return (result);
+		return result;
 	}
 	result = _GetUInt32(interp, myobjv[0], &tmp);
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 	rid->pgno = tmp;
 	result = _GetUInt32(interp, myobjv[1], &tmp);
 	rid->indx = (u_int16_t)tmp;
-	return (result);
+	return result;
 }
 
 /*
@@ -775,7 +775,7 @@ _GetUInt32(interp, obj, resp)
 
 	result = Tcl_GetLongFromObj(interp, obj, &ltmp);
 	if (result != TCL_OK)
-		return (result);
+		return result;
 
 	if ((unsigned long)ltmp != (uint32_t)ltmp) {
 		if (interp != NULL) {
@@ -783,11 +783,11 @@ _GetUInt32(interp, obj, resp)
 			Tcl_AppendToObj(Tcl_GetObjResult(interp),
 			    "integer value too large for uint32_t", -1);
 		}
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	*resp = (uint32_t)ltmp;
-	return (TCL_OK);
+	return TCL_OK;
 }
 
 /*
@@ -813,7 +813,7 @@ _GetFlagsList(interp, flags, fnp)
 	 * we may get a NULL reference.
 	 */
 	if (fnp == NULL)
-		return (newlist);
+		return newlist;
 
 	/*
 	 * Append a Tcl_Obj containing each pertinent flag string to the
@@ -834,7 +834,7 @@ _GetFlagsList(interp, flags, fnp)
 			DB_ASSERT(NULL, result == TCL_OK);
 		}
 
-	return (newlist);
+	return newlist;
 }
 
 int __debug_stop, __debug_on, __debug_print, __debug_test;
@@ -896,7 +896,7 @@ _CopyObjBytes(interp, obj, newp, sizep, freep)
 	if (ret == TCL_ERROR) {
 		Tcl_ResetResult(interp);
 		*(void **)newp = tmp;
-		return (0);
+		return 0;
 	}
 
 	/*
@@ -905,9 +905,9 @@ _CopyObjBytes(interp, obj, newp, sizep, freep)
 	 * keeping our pointer valid.
 	 */
 	if ((ret = __os_malloc(NULL, (size_t)len, &new)) != 0)
-		return (ret);
+		return ret;
 	memcpy(new, tmp, (size_t)len);
 	*(void **)newp = new;
 	*freep = 1;
-	return (0);
+	return 0;
 }

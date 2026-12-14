@@ -69,7 +69,7 @@ uint32_t __ham_func2( DB *dbp __attribute__((unused)), const void *key, uint32_t
             break;
         DCHARHASH(h, c);
     }
-    return (h);
+    return h;
 }
 
 /*
@@ -89,7 +89,7 @@ uint32_t __ham_func3( DB *dbp __attribute__((unused)), const void *key, uint32_t
     uint32_t n, loop;
 
     if (len == 0)
-        return (0);
+        return 0;
 
 #define HASHC n = *k++ + 65599 * n
     n = 0;
@@ -123,7 +123,7 @@ uint32_t __ham_func3( DB *dbp __attribute__((unused)), const void *key, uint32_t
             HASHC;
         } while (--loop);
     }
-    return (n);
+    return n;
 }
 
 /*
@@ -138,7 +138,7 @@ uint32_t __ham_func4( DB *dbp __attribute__((unused)), const void *key, uint32_t
     uint32_t h, loop;
 
     if (len == 0)
-        return (0);
+        return 0;
 
 #define HASH4a h = (h << 5) - h + *k++;
 #define HASH4b h = (h << 5) + h + *k++;
@@ -174,7 +174,7 @@ uint32_t __ham_func4( DB *dbp __attribute__((unused)), const void *key, uint32_t
             HASH4;
         } while (--loop);
     }
-    return (h);
+    return h;
 }
 
 /*
@@ -202,7 +202,7 @@ uint32_t __ham_func5( DB *dbp __attribute__((unused)), const void *key, uint32_t
         h *= 16777619;
         h ^= *k;
     }
-    return (h);
+    return h;
 }
 
 /*

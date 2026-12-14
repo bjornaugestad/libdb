@@ -31,7 +31,7 @@ int __os_getaddrinfo(ENV *env, const char *nodename, u_int port, const char *ser
     int ret;
 
     if ((ret = getaddrinfo(nodename, servname, hints, res)) == 0)
-        return (0);
+        return 0;
 
     __db_errx(env, DB_STR_A("0153", "%s(%u): host lookup failed: %s", "%s %u %s"),
               nodename == NULL ? "" : nodename, port,
@@ -95,12 +95,12 @@ int __os_getaddrinfo(ENV *env, const char *nodename, u_int port, const char *ser
                 switch (h_errno) {
                 case HOST_NOT_FOUND:
                 case NO_DATA:
-                    return (EHOSTUNREACH);
+                    return EHOSTUNREACH;
                 case TRY_AGAIN:
-                    return (EAGAIN);
+                    return EAGAIN;
                 case NO_RECOVERY:
                 default:
-                    return (EFAULT);
+                    return EFAULT;
                 }
                 /* NOTREACHED */
 #endif
@@ -112,10 +112,10 @@ int __os_getaddrinfo(ENV *env, const char *nodename, u_int port, const char *ser
     sin.sin_port = htons((u_int16_t)port);
 
     if ((ret = __os_calloc(env, 1, sizeof(ADDRINFO), &answer)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __os_malloc(env, sizeof(sin), &answer->ai_addr)) != 0) {
         __os_free(env, answer);
-        return (ret);
+        return ret;
     }
 
     answer->ai_family = AF_INET;
@@ -125,7 +125,7 @@ int __os_getaddrinfo(ENV *env, const char *nodename, u_int port, const char *ser
     memcpy(answer->ai_addr, &sin, sizeof(sin));
     *res = answer;
 
-    return (0);
+    return 0;
 #endif /* HAVE_GETADDRINFO */
 }
 

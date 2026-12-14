@@ -70,7 +70,7 @@ bdb_HCommand(
 		 */
 		if (objc != 3) {
 			Tcl_WrongNumArgs(interp, 2, objv, "nelem");
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		result = Tcl_GetIntFromObj(interp, objv[2], &nelem);
 		if (result == TCL_OK) {
@@ -86,7 +86,7 @@ bdb_HCommand(
 		 */
 		if (objc != 5) {
 			Tcl_WrongNumArgs(interp, 2, objv, "key data action");
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		item.key = Tcl_GetStringFromObj(objv[2], NULL);
 		item.data = Tcl_GetStringFromObj(objv[3], NULL);
@@ -119,7 +119,7 @@ bdb_HCommand(
 		 */
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		hdestroy();
@@ -132,7 +132,7 @@ bdb_HCommand(
 	 */
 	if (result == TCL_OK && res)
 		Tcl_SetObjResult(interp, res);
-	return (result);
+	return result;
 }
 
 /*
@@ -175,7 +175,7 @@ bdb_NdbmOpen(
 
 	if (objc < 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?args?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -269,11 +269,11 @@ bdb_NdbmOpen(
 		    "db open");
 		goto error;
 	}
-	return (TCL_OK);
+	return TCL_OK;
 
 error:
 	*dbpp = NULL;
-	return (result);
+	return result;
 }
 
 /*
@@ -345,7 +345,7 @@ bdb_DbmCommand(
 		 */
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		if (flag == DBTCL_DBM)
@@ -353,7 +353,7 @@ bdb_DbmCommand(
 		else {
 			Tcl_SetResult(interp,
 			    "Bad interface flag for command", TCL_STATIC);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		(void)_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "dbmclose");
 		break;
@@ -363,7 +363,7 @@ bdb_DbmCommand(
 		 */
 		if (objc != 3) {
 			Tcl_WrongNumArgs(interp, 2, objv, "file");
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		name = Tcl_GetStringFromObj(objv[2], NULL);
 		if (flag == DBTCL_DBM)
@@ -371,7 +371,7 @@ bdb_DbmCommand(
 		else {
 			Tcl_SetResult(interp, "Bad interface flag for command",
 			    TCL_STATIC);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		(void)_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "dbminit");
 		break;
@@ -381,7 +381,7 @@ bdb_DbmCommand(
 		 */
 		if (objc != 3) {
 			Tcl_WrongNumArgs(interp, 2, objv, "key");
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		if ((ret = _CopyObjBytes(
 		    interp, objv[2], &ktmp, &size, &freekey)) != 0) {
@@ -418,11 +418,11 @@ bdb_DbmCommand(
 		 */
 		if (objc != 4 && flag == DBTCL_DBM) {
 			Tcl_WrongNumArgs(interp, 2, objv, "key data");
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		if (objc != 5 && flag == DBTCL_NDBM) {
 			Tcl_WrongNumArgs(interp, 2, objv, "key data action");
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		if ((ret = _CopyObjBytes(
 		    interp, objv[2], &ktmp, &size, &freekey)) != 0) {
@@ -459,7 +459,7 @@ bdb_DbmCommand(
 		} else {
 			Tcl_SetResult(interp,
 			    "Bad interface flag for command", TCL_STATIC);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		(void)_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "store");
 		break;
@@ -469,7 +469,7 @@ bdb_DbmCommand(
 		 */
 		if (objc != 3) {
 			Tcl_WrongNumArgs(interp, 2, objv, "key");
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		if ((ret = _CopyObjBytes(
 		    interp, objv[2], &ktmp, &size, &freekey)) != 0) {
@@ -487,7 +487,7 @@ bdb_DbmCommand(
 		else {
 			Tcl_SetResult(interp,
 			    "Bad interface flag for command", TCL_STATIC);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		(void)_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "delete");
 		break;
@@ -497,7 +497,7 @@ bdb_DbmCommand(
 		 */
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		if (flag == DBTCL_DBM)
@@ -507,7 +507,7 @@ bdb_DbmCommand(
 		else {
 			Tcl_SetResult(interp,
 			    "Bad interface flag for command", TCL_STATIC);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		if (key.dptr == NULL ||
 		    (ret = __os_malloc(NULL, (size_t)key.dsize + 1, &t)) != 0)
@@ -527,7 +527,7 @@ bdb_DbmCommand(
 		if (flag == DBTCL_DBM) {
 			if (objc != 3) {
 				Tcl_WrongNumArgs(interp, 2, objv, NULL);
-				return (TCL_ERROR);
+				return TCL_ERROR;
 			}
 			if ((ret = _CopyObjBytes(
 			    interp, objv[2], &ktmp, &size, &freekey)) != 0) {
@@ -541,13 +541,13 @@ bdb_DbmCommand(
 		} else if (flag == DBTCL_NDBM) {
 			if (objc != 2) {
 				Tcl_WrongNumArgs(interp, 2, objv, NULL);
-				return (TCL_ERROR);
+				return TCL_ERROR;
 			}
 			data = dbm_nextkey(dbm);
 		} else {
 			Tcl_SetResult(interp,
 			    "Bad interface flag for command", TCL_STATIC);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		if (data.dptr == NULL ||
 		    (ret = __os_malloc(NULL, (size_t)data.dsize + 1, &t)) != 0)
@@ -565,7 +565,7 @@ out:	if (dtmp != NULL && freedata)
 		__os_free(NULL, dtmp);
 	if (ktmp != NULL && freekey)
 		__os_free(NULL, ktmp);
-	return (result);
+	return result;
 }
 
 /*
@@ -619,15 +619,15 @@ ndbm_Cmd(
 	result = TCL_OK;
 	if (objc <= 1) {
 		Tcl_WrongNumArgs(interp, 1, objv, "command cmdargs");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (dbp == NULL) {
 		Tcl_SetResult(interp, "NULL db pointer", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (dbip == NULL) {
 		Tcl_SetResult(interp, "NULL db info pointer", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -660,7 +660,7 @@ ndbm_Cmd(
 		 */
 		if (objc > 2) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		ret = dbm_clearerr(dbp);
@@ -676,7 +676,7 @@ ndbm_Cmd(
 		 */
 		if (objc > 2) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		ret = dbm_dirfno(dbp);
@@ -688,7 +688,7 @@ ndbm_Cmd(
 		 */
 		if (objc > 2) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		ret = dbm_pagfno(dbp);
@@ -700,7 +700,7 @@ ndbm_Cmd(
 		 */
 		if (objc > 2) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		ret = dbm_error(dbp);
@@ -714,7 +714,7 @@ ndbm_Cmd(
 		 */
 		if (objc > 2) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		ret = dbm_rdonly(dbp);
@@ -732,6 +732,6 @@ ndbm_Cmd(
 	 */
 	if (result == TCL_OK && res)
 		Tcl_SetObjResult(interp, res);
-	return (result);
+	return result;
 }
 #endif /* CONFIG_TEST */

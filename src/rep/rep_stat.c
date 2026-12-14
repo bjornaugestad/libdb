@@ -89,13 +89,13 @@ int __rep_stat_pp(DB_ENV *dbenv, DB_REP_STAT **statp, uint32_t flags)
     ENV_REQUIRES_CONFIG_XX(env, rep_handle, "DB_ENV->rep_stat", DB_INIT_REP);
 
     if ((ret = __db_fchk(env, "DB_ENV->rep_stat", flags, DB_STAT_CLEAR)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
     ret = __rep_stat(env, statp, flags);
     ENV_LEAVE(env, ip);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -122,7 +122,7 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
 
     /* Allocate a stat struct to return to the user. */
     if ((ret = __os_umalloc(env, sizeof(DB_REP_STAT), &stats)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Read without holding the lock.  If we are in client recovery, we
@@ -201,7 +201,7 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
         MUTEX_UNLOCK(env, rep->mtx_clientdb);
 
     *statp = stats;
-    return (0);
+    return 0;
 }
 
 /*
@@ -222,13 +222,13 @@ int __rep_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
     if ((ret = __db_fchk(env, "DB_ENV->rep_stat_print", flags,
                          DB_STAT_ALL | DB_STAT_CLEAR | DB_STAT_SUMMARY)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
     ret = __rep_stat_print(env, flags);
     ENV_LEAVE(env, ip);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -250,13 +250,13 @@ int __rep_stat_print(ENV *env, uint32_t flags)
     if (flags == 0 || LF_ISSET(DB_STAT_ALL)) {
         ret = __rep_print_stats(env, orig_flags);
         if (flags == 0 || ret != 0)
-            return (ret);
+            return ret;
     }
 
     if (LF_ISSET(DB_STAT_ALL) && (ret = __rep_print_all(env, orig_flags)) != 0)
-        return (ret);
+        return ret;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -270,7 +270,7 @@ static int __rep_print_stats(ENV *env, uint32_t flags)
     char *p;
 
     if ((ret = __rep_stat(env, &sp, flags)) != 0)
-        return (ret);
+        return ret;
 
     if (LF_ISSET(DB_STAT_ALL))
         __db_msg(env, "Default replication region information:");
@@ -380,7 +380,7 @@ static int __rep_print_stats(ENV *env, uint32_t flags)
 
     __os_ufree(env, sp);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -510,26 +510,26 @@ static int __rep_print_all(ENV *env, uint32_t flags)
     MUTEX_UNLOCK(env, rep->mtx_clientdb);
     ENV_LEAVE(env, ip);
 
-    return (0);
+    return 0;
 }
 
 static const char *__rep_syncstate_to_string(repsync_t state)
 {
     switch (state) {
     case SYNC_OFF:
-        return ("Not Synchronizing");
+        return "Not Synchronizing";
     case SYNC_LOG:
-        return ("SYNC_LOG");
+        return "SYNC_LOG";
     case SYNC_PAGE:
-        return ("SYNC_PAGE");
+        return "SYNC_PAGE";
     case SYNC_UPDATE:
-        return ("SYNC_UPDATE");
+        return "SYNC_UPDATE";
     case SYNC_VERIFY:
-        return ("SYNC_VERIFY");
+        return "SYNC_VERIFY";
     default:
         break;
     }
-    return ("UNKNOWN STATE");
+    return "UNKNOWN STATE";
 }
 
 /*
@@ -562,7 +562,7 @@ static int __rep_stat_summary_print(ENV *env)
         PRINT_LOGQUEUED(sp);
         __os_ufree(env, sp);
     }
-    return (ret);
+    return ret;
 }
 
 #else /* !HAVE_STATISTICS */

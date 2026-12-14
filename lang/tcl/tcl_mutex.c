@@ -49,7 +49,7 @@ tcl_Mutex(interp, objc, objv, dbenv)
 	if (objc < 2) {
 		Tcl_WrongNumArgs(interp, 2, objv,
 		    "-proccess_only | -self_block");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	i = 2;
@@ -80,7 +80,7 @@ tcl_Mutex(interp, objc, objv, dbenv)
 		res = Tcl_NewWideIntObj((Tcl_WideInt)indx);
 		Tcl_SetObjResult(interp, res);
 	}
-	return (result);
+	return result;
 }
 
 /*
@@ -103,10 +103,10 @@ tcl_MutFree(interp, objc, objv, dbenv)
 
 	if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 3, objv, "mutexid");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if ((result = Tcl_GetWideIntFromObj(interp, objv[2], &tmp)) != TCL_OK)
-		return (result);
+		return result;
 	indx = (db_mutex_t)tmp;
 	ret = dbenv->mutex_free(dbenv, indx);
 	return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "env mutex_free"));
@@ -149,14 +149,14 @@ tcl_MutGet(interp, dbenv, op)
 		ret = dbenv->mutex_get_tas_spins(dbenv, &val);
 		break;
 	default:
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 	    "mutex_get")) == TCL_OK) {
 		res = Tcl_NewLongObj((long)val);
 		Tcl_SetObjResult(interp, res);
 	}
-	return (result);
+	return result;
 }
 
 /*
@@ -179,10 +179,10 @@ tcl_MutLock(interp, objc, objv, dbenv)
 
 	if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 3, objv, "mutexid");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if ((result = Tcl_GetWideIntFromObj(interp, objv[2], &tmp)) != TCL_OK)
-		return (result);
+		return result;
 	indx = (db_mutex_t)tmp;
 	ret = dbenv->mutex_lock(dbenv, indx);
 	return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "env mutex_lock"));
@@ -206,7 +206,7 @@ tcl_MutSet(interp, obj, dbenv, op)
 	uint32_t val;
 
 	if ((result = _GetUInt32(interp, obj, &val)) != TCL_OK)
-		return (result);
+		return result;
 	switch (op) {
 	case DBTCL_MUT_ALIGN:
 		ret = dbenv->mutex_set_align(dbenv, val);
@@ -224,7 +224,7 @@ tcl_MutSet(interp, obj, dbenv, op)
 		ret = dbenv->mutex_set_tas_spins(dbenv, val);
 		break;
 	default:
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "env mutex_set"));
 }
@@ -254,7 +254,7 @@ tcl_MutStat(interp, objc, objv, dbenv)
 
 	if (objc > 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?-clear?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	if (objc == 3) {
@@ -264,7 +264,7 @@ tcl_MutStat(interp, objc, objv, dbenv)
 		else {
 			Tcl_SetResult(interp,
 			    "db stat: unknown arg", TCL_STATIC);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 	}
 
@@ -272,7 +272,7 @@ tcl_MutStat(interp, objc, objv, dbenv)
 	ret = dbenv->mutex_stat(dbenv, &sp, flag);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "mutex stat");
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 
 	res = Tcl_NewObj();
 	MAKE_STAT_LIST("Mutex align", sp->st_mutex_align);
@@ -295,7 +295,7 @@ tcl_MutStat(interp, objc, objv, dbenv)
 	 * sp is allocated at that time.
 	 */
 error:	__os_ufree(dbenv->env, sp);
-	return (result);
+	return result;
 }
 
 /*
@@ -354,7 +354,7 @@ tcl_MutStatPrint(interp, objc, objv, dbenv)
 	result = _ReturnSetup(interp, 
 	    ret, DB_RETOK_STD(ret), "dbenv mutex_stat_print");
 error:
-	return (result);
+	return result;
 }
 
 /*
@@ -377,10 +377,10 @@ tcl_MutUnlock(interp, objc, objv, dbenv)
 
 	if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 3, objv, "mutexid");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if ((result = Tcl_GetWideIntFromObj(interp, objv[2], &tmp)) != TCL_OK)
-		return (result);
+		return result;
 	indx = (db_mutex_t)tmp;
 	ret = dbenv->mutex_unlock(dbenv, indx);
 	return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),

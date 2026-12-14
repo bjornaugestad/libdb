@@ -35,5 +35,5 @@ char *__os_ctime(const time_t *tod, char *time_buf)
 #else
     (void)strncpy(time_buf, ctime(tod), CTIME_BUFLEN - 1);
 #endif
-    return (time_buf);
+    return time_buf;
 }

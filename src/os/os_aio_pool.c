@@ -75,11 +75,11 @@ static AIO_WORK *__aio_q_pop(AIO_WORK **head, AIO_WORK **tail)
     AIO_WORK *w;
 
     if ((w = *head) == NULL)
-        return (NULL);
+        return NULL;
     if ((*head = w->next) == NULL)
         *tail = NULL;
     w->next = NULL;
-    return (w);
+    return w;
 }
 
 static void __aio_q_push(AIO_WORK **head, AIO_WORK **tail, AIO_WORK *w)
@@ -103,7 +103,7 @@ static void *__aio_pool_worker(void *arg)
             (void)pthread_cond_wait(&g_work_cv, &g_lock);
         if (g_stopping && g_sub_head == NULL) {
             (void)pthread_mutex_unlock(&g_lock);
-            return (NULL);
+            return NULL;
         }
         w = __aio_q_pop(&g_sub_head, &g_sub_tail);
         (void)pthread_mutex_unlock(&g_lock);
@@ -177,7 +177,7 @@ static int __aio_pool_start_locked()
     int i;
 
     if (g_started)
-        return (0);
+        return 0;
     g_stopping = 0;
     g_nthreads = 0;
     for (i = 0; i < AIO_POOL_THREADS; i++) {
@@ -186,9 +186,9 @@ static int __aio_pool_start_locked()
         g_nthreads++;
     }
     if (g_nthreads == 0)
-        return (-1);
+        return -1;
     g_started = 1;
-    return (0);
+    return 0;
 }
 
 static int __aio_pool_submit(ENV *env, DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
@@ -200,7 +200,7 @@ static int __aio_pool_submit(ENV *env, DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
     (void)pthread_once(&g_atfork_once, __aio_install_atfork);
     st = ctx->priv;
     if ((ret = __os_calloc(env, 1, sizeof(*w), &w)) != 0)
-        return (ret);
+        return ret;
     w->env = env;
     w->op = *aio; /* caller's op may be transient. */
     w->result = 0;
@@ -211,13 +211,13 @@ static int __aio_pool_submit(ENV *env, DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
     if (__aio_pool_start_locked() != 0) {
         (void)pthread_mutex_unlock(&g_lock);
         __os_free(env, w);
-        return (DB_OPNOTSUP); /* caller writes synchronously */
+        return DB_OPNOTSUP; /* caller writes synchronously */
     }
     __aio_q_push(&g_sub_head, &g_sub_tail, w);
     ctx->inflight++;
     (void)pthread_cond_signal(&g_work_cv);
     (void)pthread_mutex_unlock(&g_lock);
-    return (0);
+    return 0;
 }
 
 static int __aio_pool_reap(ENV *env, DB_AIO_CONTEXT *ctx, int max, int wait)
@@ -251,7 +251,7 @@ static int __aio_pool_reap(ENV *env, DB_AIO_CONTEXT *ctx, int max, int wait)
         (void)pthread_mutex_lock(&g_lock);
     }
     (void)pthread_mutex_unlock(&g_lock);
-    return (got);
+    return got;
 }
 
 static int __aio_pool_destroy(ENV *env, DB_AIO_CONTEXT *ctx)
@@ -260,7 +260,7 @@ static int __aio_pool_destroy(ENV *env, DB_AIO_CONTEXT *ctx)
     AIO_WORK *w;
 
     if ((st = ctx->priv) == NULL)
-        return (0);
+        return 0;
 
     /* Drain any writes still in flight so no worker references st. */
     while (ctx->inflight != 0)
@@ -285,7 +285,7 @@ static int __aio_pool_destroy(ENV *env, DB_AIO_CONTEXT *ctx)
     (void)pthread_cond_destroy(&st->done_cv);
     __os_free(env, st);
     ctx->priv = NULL;
-    return (0);
+    return 0;
 }
 
 static const DB_AIO_BACKEND __aio_pool_backend = {"threadpool", __aio_pool_submit, __aio_pool_reap,
@@ -304,10 +304,10 @@ int __os_aio_pool_init(ENV *env, DB_AIO_CONTEXT *ctx)
     int ret;
 
     if ((ret = __os_calloc(env, 1, sizeof(*st), &st)) != 0)
-        return (ret);
+        return ret;
     if (pthread_cond_init(&st->done_cv, NULL) != 0) {
         __os_free(env, st);
-        return (DB_OPNOTSUP);
+        return DB_OPNOTSUP;
     }
     st->ctx = ctx;
     /* Register so the atfork-child handler can reset our in-flight state. */
@@ -318,7 +318,7 @@ int __os_aio_pool_init(ENV *env, DB_AIO_CONTEXT *ctx)
     (void)pthread_mutex_unlock(&g_lock);
     ctx->priv = st;
     ctx->backend = &__aio_pool_backend;
-    return (0);
+    return 0;
 }
 
 #else /* !HAVE_AIO_THREADPOOL */
@@ -332,7 +332,7 @@ int __os_aio_pool_init(env, ctx)
 ENV *env;
 DB_AIO_CONTEXT *ctx;
 {
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 }
 
 #endif /* HAVE_AIO_THREADPOOL */

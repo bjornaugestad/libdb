@@ -329,7 +329,7 @@ static uint64_t bb_rng_next(bb_rng *r)
     x ^= x << 13;
     x ^= x >> 7;
     x ^= x << 17;
-    return (r->s = x);
+    return r->s = x;
 }
 
 /* Uniform integer in [lo, hi]. */

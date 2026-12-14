@@ -647,5 +647,5 @@ int main(int argc, char *argv[])
 done:
     printf("SMOKE pass=%d fail=%d skip=%d\n", npass, nfail, nskip);
     (void)fflush(stdout);
-    return (nfail != 0 ? 1 : 0);
+    return nfail != 0 ? 1 : 0;
 }

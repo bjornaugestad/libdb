@@ -348,7 +348,7 @@ static int draw_key(targ_t *t)
         else
             hi = mid;
     }
-    return (lo);
+    return lo;
 }
 
 static void build_zipf(double theta)
@@ -392,7 +392,7 @@ static int draw_write_key(targ_t *t)
     if (wstride == 0)
         return (draw_key(t));
     k = draw_key(t) / wstride * wstride;
-    return (k < hotkeys ? k : 0);
+    return k < hotkeys ? k : 0;
 }
 
 static int draw_read_key(targ_t *t)
@@ -485,7 +485,7 @@ static void *worker(void *arg)
         ;
     while (!atomic_load(&stop) && !atomic_load(&panicked))
         one_txn(t);
-    return (NULL);
+    return NULL;
 }
 
 static void run(int nthreads, int secs)
@@ -563,9 +563,9 @@ static int read_key(DB_TXN *txn, int i)
     if (ret == 0 && data.data != NULL) {
         val = atoi((char *)data.data);
         free(data.data);
-        return (val);
+        return val;
     }
-    return (0);
+    return 0;
 }
 
 static int write_key(DB_TXN *txn, int i, int newval)
@@ -612,7 +612,7 @@ static int selfcheck(void)
     if (env->txn_begin(env, NULL, &t1, iso_level) != 0 ||
         env->txn_begin(env, NULL, &t2, iso_level) != 0) {
         fprintf(stderr, "selfcheck: txn_begin failed\n");
-        return (1);
+        return 1;
     }
     /* Both reads first (interleaved). */
     rA = read_key(t1, SC_A);
@@ -658,7 +658,7 @@ static int selfcheck(void)
             fail = 1;
         }
     }
-    return (fail);
+    return fail;
 }
 
 static int parse_iso_level(void)
@@ -672,9 +672,9 @@ static int parse_iso_level(void)
         iso_level_name = "snapshot";
     } else {
         fprintf(stderr, "ISO_LEVEL must be serializable or snapshot\n");
-        return (-1);
+        return -1;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -690,28 +690,28 @@ static int parse_knobs(void)
         if (pagesize < 512 || pagesize > 65536 || (pagesize & (pagesize - 1)) != 0) {
             fprintf(stderr, "SSI_PAGESIZE must be a power of two "
                             "in [512,65536]\n");
-            return (-1);
+            return -1;
         }
     }
     if ((s = getenv("SSI_VALSZ")) != NULL) {
         valsz = atoi(s);
         if (valsz < 8 || valsz > SSI_PAD_MAX) {
             fprintf(stderr, "SSI_VALSZ must be in [8,%d]\n", SSI_PAD_MAX);
-            return (-1);
+            return -1;
         }
     }
     if ((s = getenv("SSI_SPREAD")) != NULL) {
         spread_override = atoi(s);
         if (spread_override < 1) {
             fprintf(stderr, "SSI_SPREAD must be >= 1\n");
-            return (-1);
+            return -1;
         }
     }
     if ((s = getenv("SSI_READ_OFF")) != NULL) {
         read_off = atoi(s);
         if (read_off < 0) {
             fprintf(stderr, "SSI_READ_OFF must be >= 0\n");
-            return (-1);
+            return -1;
         }
     }
     if ((s = getenv("SSI_ENV")) != NULL && *s != '\0')
@@ -721,14 +721,14 @@ static int parse_knobs(void)
             rmw_mode = 1;
         else if (strcmp(s, "ring") != 0) {
             fprintf(stderr, "SSI_WORKLOAD must be ring or rmw\n");
-            return (-1);
+            return -1;
         }
     }
     if ((s = getenv("SSI_READS")) != NULL) {
         rmw_reads = atoi(s);
         if (rmw_reads < 1 || rmw_reads > 256) {
             fprintf(stderr, "SSI_READS must be in [1,256]\n");
-            return (-1);
+            return -1;
         }
     }
     if ((s = getenv("SSI_ZIPF")) != NULL && atoi(s) != 0)
@@ -737,19 +737,19 @@ static int parse_knobs(void)
         wstride = atoi(s);
         if (wstride < 0) {
             fprintf(stderr, "SSI_WSTRIDE must be >= 0\n");
-            return (-1);
+            return -1;
         }
         if (wstride == 1) {
             fprintf(stderr, "SSI_WSTRIDE=1 leaves no non-multiple "
                             "keys to read\n");
-            return (-1);
+            return -1;
         }
     }
     if ((s = getenv("SSI_WSPLIT")) != NULL && atoi(s) != 0)
         wsplit = 1;
     if ((s = getenv("SSI_CSV")) != NULL && atoi(s) != 0)
         emit_csv = 1;
-    return (0);
+    return 0;
 }
 
 /*
@@ -781,7 +781,7 @@ int main(int argc, char **argv)
     int i, secs, ret, do_selfcheck = 0;
 
     if (parse_iso_level() != 0 || parse_knobs() != 0)
-        return (2);
+        return 2;
 
     /* --selfcheck runs the deterministic two-txn sanity and exits. */
     if (argc >= 2 && strcmp(argv[1], "--selfcheck") == 0) {
@@ -794,14 +794,14 @@ int main(int argc, char **argv)
                 "       %s --selfcheck\n"
                 "  ISO_LEVEL=serializable|snapshot (default serializable)\n",
                 argv[0], argv[0]);
-        return (1);
+        return 1;
     } else {
         int j, maxthreads = 0;
         hotkeys = atoi(argv[1]);
         secs = atoi(argv[2]);
         if (hotkeys < 2) {
             fprintf(stderr, "hotkeys (hot set size) must be >= 2\n");
-            return (1);
+            return 1;
         }
         /*
 		 * Grow the hot set so the spread SP = hotkeys/threads stays
@@ -893,7 +893,7 @@ int main(int argc, char **argv)
         ret = selfcheck();
         db->close(db, 0);
         env->close(env, 0);
-        return (ret);
+        return ret;
     }
 
     for (i = 3; i < argc; i++)
@@ -902,8 +902,8 @@ int main(int argc, char **argv)
     db->close(db, 0);
     env->close(env, 0);
     free(zipf_cdf);
-    return (0);
+    return 0;
 err:
     fprintf(stderr, "error: %s\n", db_strerror(ret));
-    return (1);
+    return 1;
 }

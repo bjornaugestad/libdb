@@ -51,13 +51,13 @@ int reOpen(CuTest *, DB **, char *, CRYPT_CONFIG *);
 int TestNoEncryptedDb(CuTest *ct)
 {
     CuAssert(ct, "TestNoEncryption", encryptTestCase(ct, 0, 0, 0, 0) == 0);
-    return (0);
+    return 0;
 }
 
 int TestEncryptedDbFlag(CuTest *ct)
 {
     CuAssert(ct, "TestEncryptedDbFlag", encryptTestCase(ct, 0, 0, 0, 1) == 0);
-    return (0);
+    return 0;
 }
 
 int TestEncryptedDb(CuTest *ct)
@@ -68,37 +68,37 @@ int TestEncryptedDb(CuTest *ct)
 #else
     printf("TestEncryptedDb is not supported by the build.\n");
 #endif /* HAVE_CRYPTO */
-    return (0);
+    return 0;
 }
 
 int TestEncryptedDbFlagAndDb(CuTest *ct)
 {
     CuAssert(ct, "TestEncryptedDbFlagAndDb", encryptTestCase(ct, 0, 0, 1, 1) == 0);
-    return (0);
+    return 0;
 }
 
 int TestEnvWithNoEncryption(CuTest *ct)
 {
     CuAssert(ct, "TestEnvWithNoEncryption", encryptTestCase(ct, 1, 0, 0, 0) == 0);
-    return (0);
+    return 0;
 }
 
 int TestEnvWithEncryptedDbFlag(CuTest *ct)
 {
     CuAssert(ct, "TestEnvWithEncryptedDbFlag", encryptTestCase(ct, 1, 0, 0, 1) == 0);
-    return (0);
+    return 0;
 }
 
 int TestEnvWithEncryptedDb(CuTest *ct)
 {
     CuAssert(ct, "TestEnvWithEncryptedDb", encryptTestCase(ct, 1, 0, 1, 0) == 0);
-    return (0);
+    return 0;
 }
 
 int TestEnvWithEncryptedDbFlagAndDb(CuTest *ct)
 {
     CuAssert(ct, "TestEnvWithEncryptedDbFlagAndDb", encryptTestCase(ct, 1, 0, 1, 1) == 0);
-    return (0);
+    return 0;
 }
 
 int TestEncyptedEnv(CuTest *ct)
@@ -109,7 +109,7 @@ int TestEncyptedEnv(CuTest *ct)
 #else
     printf("TestEyptedEnv is not supported by the build.\n");
 #endif /* HAVE_CRYPTO */
-    return (0);
+    return 0;
 }
 
 int TestEncyptedEnvWithEncyptedDbFlag(CuTest *ct)
@@ -121,7 +121,7 @@ int TestEncyptedEnvWithEncyptedDbFlag(CuTest *ct)
     printf("TestEncyptedEnvWithEncyptedDbFlag "
            "is not supported by the build.\n");
 #endif /* HAVE_CRYPTO */
-    return (0);
+    return 0;
 }
 
 int TestEncyptedEnvWithEncyptedDb(CuTest *ct)
@@ -133,7 +133,7 @@ int TestEncyptedEnvWithEncyptedDb(CuTest *ct)
     printf("TestEncyptedEnvWithEncyptedDb "
            "is not supported by the build.\n");
 #endif /* HAVE_CRYPTO */
-    return (0);
+    return 0;
 }
 
 int TestEncyptedEnvWithEncryptedDbFlagAndDb(CuTest *ct)
@@ -145,7 +145,7 @@ int TestEncyptedEnvWithEncryptedDbFlagAndDb(CuTest *ct)
     printf("TestEncyptedEnvWithEncyptedDbFlagAndDb "
            "is not supported by the build.\n");
 #endif /* HAVE_CRYPTO */
-    return (0);
+    return 0;
 }
 
 int initConfig(CRYPT_CONFIG *crypt, int in_env, int is_env_encrypt, int is_db_encrypt,
@@ -157,7 +157,7 @@ int initConfig(CRYPT_CONFIG *crypt, int in_env, int is_env_encrypt, int is_db_en
     crypt->is_db_encrypt = is_db_encrypt;
     crypt->is_db_flags_encrypt = is_db_flags_encrypt;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -209,7 +209,7 @@ int encryptTestCase(CuTest *ct, int in_env, int is_env_encrypt, int is_db_encryp
 
     TestEnvConfigTestTeardown(ct);
 
-    return (0);
+    return 0;
 }
 
 int openEnv(CuTest *ct, DB_ENV **dbenvp, char *home, int is_encrypt)
@@ -231,7 +231,7 @@ int openEnv(CuTest *ct, DB_ENV **dbenvp, char *home, int is_encrypt)
     CuAssert(ct, "DB_ENV->open",
              dbenv->open(dbenv, home, DB_CREATE | DB_INIT_MPOOL | DB_PRIVATE, 0) == 0);
 
-    return (0);
+    return 0;
 }
 
 int openDb(CuTest *ct, DB **dbpp, DB_ENV *dbenv, char *dbname, CRYPT_CONFIG *crypt)
@@ -281,7 +281,7 @@ int openDb(CuTest *ct, DB **dbpp, DB_ENV *dbenv, char *dbname, CRYPT_CONFIG *cry
         CuAssert(ct, "dbPutGet", dbPutGet(ct, dbp) == 0);
     }
 
-    return (ret);
+    return ret;
 }
 
 /* Re-open the previous database and check the encryption. */
@@ -323,7 +323,7 @@ int reOpen(CuTest *ct, DB **dbpp, char *dbname, CRYPT_CONFIG *crypt)
     if (!ret)
         CuAssert(ct, "dbPutGet", dbPutGet(ct, dbp) == 0);
 
-    return (0);
+    return 0;
 }
 
 int dbPutGet(CuTest *ct, DB *dbp)
@@ -353,7 +353,7 @@ int dbPutGet(CuTest *ct, DB *dbp)
         CuAssert(ct, "DB->put", dbp->put(dbp, NULL, &key, &data, 0) == 0);
     }
 
-    return (0);
+    return 0;
 }
 
 int closeDb(DB_ENV *dbenv, DB *dbp)
@@ -366,5 +366,5 @@ int closeDb(DB_ENV *dbenv, DB *dbp)
     if (dbenv != NULL && (ret = dbenv->close(dbenv, 0)) != 0)
         fprintf(stderr, "%s: DB_ENV->close: %s", progname_crypt, db_strerror(ret));
 
-    return (ret);
+    return ret;
 }

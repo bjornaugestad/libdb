@@ -37,7 +37,7 @@ int __qam_mswap(ENV *env, PAGE *pg)
     p += 91 * sizeof(uint32_t); /* unused */
     SWAP32(p);                  /* crypto_magic */
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -55,7 +55,7 @@ int __qam_pgin_out(ENV *env, db_pgno_t pg, void *pp, DBT *cookie)
 
     pginfo = (DB_PGINFO *)cookie->data;
     if (!F_ISSET(pginfo, DB_AM_SWAP))
-        return (0);
+        return 0;
 
     h = pp;
     if (h->type == P_QAMMETA)
@@ -65,5 +65,5 @@ int __qam_pgin_out(ENV *env, db_pgno_t pg, void *pp, DBT *cookie)
     M_32_SWAP(h->lsn.offset);
     M_32_SWAP(h->pgno);
 
-    return (0);
+    return 0;
 }

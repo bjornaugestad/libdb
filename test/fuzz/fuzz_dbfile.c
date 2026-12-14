@@ -56,10 +56,10 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
         size = (1u << 20);
 
     if (fuzz_scratch_make(dir, sizeof(dir)) != 0)
-        return (0);
+        return 0;
     if (fuzz_write_file(dir, DBNAME, data, size) != 0) {
         fuzz_scratch_rm(dir);
-        return (0);
+        return 0;
     }
     (void)snprintf(dbpath, sizeof(dbpath), "%s/%s", dir, DBNAME);
 
@@ -124,5 +124,5 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
     if (env != NULL)
         (void)env->close(env, 0);
     fuzz_scratch_rm(dir);
-    return (0);
+    return 0;
 }

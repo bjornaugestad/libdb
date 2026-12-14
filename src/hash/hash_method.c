@@ -31,7 +31,7 @@ int __ham_db_create(DB *dbp)
     int ret;
 
     if ((ret = __os_malloc(dbp->env, sizeof(HASH), &dbp->h_internal)) != 0)
-        return (ret);
+        return ret;
 
     hashp = dbp->h_internal;
 
@@ -49,7 +49,7 @@ int __ham_db_create(DB *dbp)
     dbp->get_h_nelem = __ham_get_h_nelem;
     dbp->set_h_nelem = __ham_set_h_nelem;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -58,10 +58,10 @@ int __ham_db_create(DB *dbp)
 int __ham_db_close(DB *dbp)
 {
     if (dbp->h_internal == NULL)
-        return (0);
+        return 0;
     __os_free(dbp->env, dbp->h_internal);
     dbp->h_internal = NULL;
-    return (0);
+    return 0;
 }
 
 /*
@@ -75,7 +75,7 @@ int __ham_get_h_ffactor(DB *dbp, uint32_t *h_ffactorp)
 
     hashp = dbp->h_internal;
     *h_ffactorp = hashp->h_ffactor;
-    return (0);
+    return 0;
 }
 
 /*
@@ -91,7 +91,7 @@ static int __ham_set_h_ffactor(DB *dbp, uint32_t h_ffactor)
 
     hashp = dbp->h_internal;
     hashp->h_ffactor = h_ffactor;
-    return (0);
+    return 0;
 }
 
 /*
@@ -107,7 +107,7 @@ static int __ham_get_h_hash(DB *dbp, uint32_t (**funcp)(DB *, const void *, uint
     hashp = dbp->h_internal;
     if (funcp != NULL)
         *funcp = hashp->h_hash;
-    return (0);
+    return 0;
 }
 
 /*
@@ -123,7 +123,7 @@ static int __ham_set_h_hash(DB *dbp, uint32_t (*func)(DB *, const void *, uint32
 
     hashp = dbp->h_internal;
     hashp->h_hash = func;
-    return (0);
+    return 0;
 }
 
 /*
@@ -140,7 +140,7 @@ static int __ham_get_h_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const D
     if (funcp != NULL)
         *funcp = t->h_compare;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -161,7 +161,7 @@ int __ham_set_h_compare(DB *dbp, int (*func)(DB *, const DBT *, const DBT *))
 
     t->h_compare = func;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -177,7 +177,7 @@ int __ham_get_h_nelem(DB *dbp, uint32_t *h_nelemp)
 
     hashp = dbp->h_internal;
     *h_nelemp = hashp->h_nelem;
-    return (0);
+    return 0;
 }
 
 /*
@@ -193,7 +193,7 @@ static int __ham_set_h_nelem(DB *dbp, uint32_t h_nelem)
 
     hashp = dbp->h_internal;
     hashp->h_nelem = h_nelem;
-    return (0);
+    return 0;
 }
 
 /*

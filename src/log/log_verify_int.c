@@ -170,7 +170,7 @@ static int __lv_on_page_update(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid
     *step = 0;
 out:
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -251,7 +251,7 @@ out:
 err:
         *step = -1;
     }
-    return (ret);
+    return ret;
 }
 
 /* Log record handlers used by log types for each access method. */
@@ -264,7 +264,7 @@ static int __lv_on_bam_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
         ret = __lv_log_mismatch(lvh, lsn, dbtype, DB_BTREE);
     if (ret == DB_NOTFOUND && F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL))
         ret = 0;
-    return (ret);
+    return ret;
 }
 
 static int __lv_on_ham_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
@@ -275,7 +275,7 @@ static int __lv_on_ham_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
         ret = __lv_log_mismatch(lvh, lsn, dbtype, DB_HASH);
     if (ret == DB_NOTFOUND && F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL))
         ret = 0;
-    return (ret);
+    return ret;
 }
 
 static int __lv_on_heap_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
@@ -286,7 +286,7 @@ static int __lv_on_heap_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
         ret = __lv_log_mismatch(lvh, lsn, dbtype, DB_HEAP);
     if (ret == DB_NOTFOUND && F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL))
         ret = 0;
-    return (ret);
+    return ret;
 }
 
 static int __lv_on_qam_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
@@ -297,7 +297,7 @@ static int __lv_on_qam_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
         ret = __lv_log_mismatch(lvh, lsn, dbtype, DB_QUEUE);
     if (ret == DB_NOTFOUND && F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL))
         ret = 0;
-    return (ret);
+    return ret;
 }
 
 /* Catch commits and store into lvinfo->txnrngs database. */
@@ -322,7 +322,7 @@ static int __lv_log_fwdscr_oncmt(DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn, uint32_t 
     if ((ret = __db_put(lvinfo->txnrngs, lvinfo->ip, NULL, &key, &data, 0)) != 0)
         goto err;
 err:
-    return (ret);
+    return ret;
 }
 
 /* Catch aborts and txn beginnings and store into lvinfo->txnrngs database. */
@@ -337,7 +337,7 @@ static int __lv_log_fwdscr_onrec(DB_LOG_VRFY_INFO *lvinfo, uint32_t txnid, uint3
 
     /* Ignore non-txnal log records. */
     if (txnid < TXN_MINIMUM)
-        return (0);
+        return 0;
 
     /* Not used for now, but may be used later. Pass lint checks. */
     putflag = 0;
@@ -393,7 +393,7 @@ err:
     if (csr != NULL && (tret = __dbc_close(csr)) != 0 && ret == 0)
         ret = tret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -439,7 +439,7 @@ err:
     if (fregp != NULL && (tret = __free_filereg_info(fregp)) != 0 && ret == 0)
         ret = tret;
 
-    return (ret);
+    return ret;
 }
 
 static int __lv_log_mismatch(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, DBTYPE dbtype, DBTYPE exp_dbtype)
@@ -457,7 +457,7 @@ static int __lv_log_mismatch(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, DBTYPE dbtype, D
     ret = DB_LOG_VERIFY_BAD;
     ON_ERROR(lvh, DB_LOG_VERIFY_ERR);
 err:
-    return (ret);
+    return ret;
 }
 
 static int __lv_dbregid_to_dbtype(DB_LOG_VRFY_INFO *lvh, int32_t id, DBTYPE *ptype)
@@ -475,7 +475,7 @@ err:
     if (pflife != NULL)
         __os_free(lvh->dbenv->env, pflife);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -522,7 +522,7 @@ int __crdel_metasub_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __crdel_metasub_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -533,7 +533,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -550,7 +550,7 @@ int __crdel_inmem_create_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __crdel_inmem_create_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
 
@@ -560,7 +560,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -577,7 +577,7 @@ int __crdel_inmem_rename_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __crdel_inmem_rename_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID);
 
@@ -587,7 +587,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -604,7 +604,7 @@ int __crdel_inmem_remove_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __crdel_inmem_remove_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID);
 
@@ -614,7 +614,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -631,7 +631,7 @@ int __db_addrem_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_addrem_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -642,7 +642,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -659,7 +659,7 @@ int __db_big_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_big_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -670,7 +670,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -687,7 +687,7 @@ int __db_ovref_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_ovref_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -698,7 +698,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -715,7 +715,7 @@ int __db_relink_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_relink_42_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     ON_NOT_SUPPORTED(env, lvh, *lsnp, argp->type);
     /* LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid); */
@@ -723,7 +723,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -740,7 +740,7 @@ int __db_debug_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_debug_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
 
@@ -750,7 +750,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -767,7 +767,7 @@ int __db_noop_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_noop_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
 
@@ -777,7 +777,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -794,7 +794,7 @@ int __db_pg_alloc_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_pg_alloc_42_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     ON_NOT_SUPPORTED(env, lvh, *lsnp, argp->type);
     /* LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid); */
@@ -802,7 +802,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -819,7 +819,7 @@ int __db_pg_alloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_pg_alloc_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -830,7 +830,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -847,7 +847,7 @@ int __db_pg_free_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_pg_free_42_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     ON_NOT_SUPPORTED(env, lvh, *lsnp, argp->type);
     /* LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid); */
@@ -855,7 +855,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -872,7 +872,7 @@ int __db_pg_free_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_pg_free_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -883,7 +883,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -900,7 +900,7 @@ int __db_cksum_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_cksum_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID);
 
@@ -910,7 +910,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -927,7 +927,7 @@ int __db_pg_freedata_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_pg_freedata_42_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     ON_NOT_SUPPORTED(env, lvh, *lsnp, argp->type);
     /* LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid); */
@@ -935,7 +935,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -952,7 +952,7 @@ int __db_pg_freedata_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_pg_freedata_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -963,7 +963,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -980,7 +980,7 @@ int __db_pg_init_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_pg_init_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -991,7 +991,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1008,7 +1008,7 @@ int __db_pg_sort_44_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_pg_sort_44_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     ON_NOT_SUPPORTED(env, lvh, *lsnp, argp->type);
     /* LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid); */
@@ -1016,7 +1016,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1033,13 +1033,13 @@ int __db_pg_trunc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_pg_trunc_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE4 /* No pages are locked by txns. */
         out : err : __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1056,7 +1056,7 @@ int __db_realloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_realloc_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE4 /* No pages are locked by txns. */
@@ -1067,7 +1067,7 @@ int __db_realloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
 
         __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1084,7 +1084,7 @@ int __db_relink_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_relink_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -1095,7 +1095,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1112,7 +1112,7 @@ int __db_merge_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_merge_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -1123,7 +1123,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1140,7 +1140,7 @@ int __db_pgno_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_pgno_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -1150,7 +1150,7 @@ out:
 err:
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 static const char *__lv_dbreg_str(uint32_t op)
@@ -1190,7 +1190,7 @@ static const char *__lv_dbreg_str(uint32_t op)
         break;
     }
 
-    return (p);
+    return p;
 }
 
 static int __lv_dbt_str(const DBT *dbt, char **str)
@@ -1220,7 +1220,7 @@ static int __lv_dbt_str(const DBT *dbt, char **str)
     }
     *str = p;
 err:
-    return (ret);
+    return ret;
 }
 
 static const char *__lv_dbtype_str(DBTYPE dbtype)
@@ -1245,7 +1245,7 @@ static const char *__lv_dbtype_str(DBTYPE dbtype)
         break;
     }
 
-    return (p);
+    return p;
 }
 
 /*
@@ -1276,7 +1276,7 @@ int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     memset(&freg, 0, sizeof(freg));
 
     if ((ret = __dbreg_register_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     opcode = FLD_ISSET(argp->opcode, DBREG_OP_MASK);
     dbfname = argp->name.size == 0 ? "(null)" : (char *)(argp->name.data);
@@ -1490,7 +1490,7 @@ err:
     if (pflife != NULL)
         __os_free(env, pflife);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1507,7 +1507,7 @@ int __bam_split_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __bam_split_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
 
@@ -1523,7 +1523,7 @@ out:
 err:
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1540,7 +1540,7 @@ int __bam_split_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __bam_split_42_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     ON_NOT_SUPPORTED(env, lvh, *lsnp, argp->type);
     /* LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid); */
@@ -1548,7 +1548,7 @@ int __bam_split_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
 err:
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1565,7 +1565,7 @@ int __bam_rsplit_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __bam_rsplit_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
 
@@ -1578,7 +1578,7 @@ out:
 err:
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1595,7 +1595,7 @@ int __bam_adj_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __bam_adj_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
 
@@ -1608,7 +1608,7 @@ out:
 err:
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1625,7 +1625,7 @@ int __bam_irep_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __bam_irep_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
 
@@ -1638,7 +1638,7 @@ out:
 err:
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1655,7 +1655,7 @@ int __bam_cadjust_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __bam_cadjust_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
 
@@ -1668,7 +1668,7 @@ out:
 err:
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1685,7 +1685,7 @@ int __bam_cdel_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __bam_cdel_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
 
@@ -1698,7 +1698,7 @@ out:
 err:
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1715,7 +1715,7 @@ int __bam_repl_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __bam_repl_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
 
@@ -1728,7 +1728,7 @@ out:
 err:
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1745,7 +1745,7 @@ int __bam_root_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __bam_root_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     if ((ret = __lv_on_bam_log(lvh, *lsnp, argp->fileid)) != 0)
@@ -1756,7 +1756,7 @@ out:
 err:
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1773,7 +1773,7 @@ int __bam_curadj_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __bam_curadj_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     if ((ret = __lv_on_bam_log(lvh, *lsnp, argp->fileid)) != 0)
@@ -1785,7 +1785,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1802,7 +1802,7 @@ int __bam_rcuradj_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __bam_rcuradj_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     if ((ret = __lv_on_bam_log(lvh, *lsnp, argp->fileid)) != 0)
@@ -1814,7 +1814,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1831,7 +1831,7 @@ int __bam_relink_43_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __bam_relink_43_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     ON_NOT_SUPPORTED(env, lvh, *lsnp, argp->type);
     /* LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid); */
@@ -1839,7 +1839,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1856,7 +1856,7 @@ int __bam_merge_44_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __bam_merge_44_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     ON_NOT_SUPPORTED(env, lvh, *lsnp, argp->type);
     /* LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid); */
@@ -1864,7 +1864,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1881,7 +1881,7 @@ int __fop_create_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __fop_create_42_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     ON_NOT_SUPPORTED(env, lvh, *lsnp, argp->type);
     /* LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID); */
@@ -1889,7 +1889,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1906,7 +1906,7 @@ int __fop_create_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __fop_create_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID);
 
@@ -1916,7 +1916,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1933,7 +1933,7 @@ int __fop_remove_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __fop_remove_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID);
 
@@ -1943,7 +1943,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1960,14 +1960,14 @@ int __fop_write_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __fop_write_42_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     ON_NOT_SUPPORTED(env, lvh, *lsnp, argp->type);
     /* LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID); */
 err:
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1984,7 +1984,7 @@ int __fop_write_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __fop_write_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID);
     ON_PAGE_UPDATE4 /* No pages are locked by txns. */
@@ -1993,7 +1993,7 @@ int __fop_write_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
         err :
 
         __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2010,7 +2010,7 @@ int __fop_rename_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __fop_rename_42_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     ON_NOT_SUPPORTED(env, lvh, *lsnp, argp->type);
     /* LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID); */
@@ -2018,7 +2018,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2040,7 +2040,7 @@ int __fop_rename_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     buf = NULL;
 
     if ((ret = __fop_rename_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID);
     if (F_ISSET(lvh, DB_LOG_VERIFY_FORWARD)) {
@@ -2076,7 +2076,7 @@ err:
         __os_free(lvh->dbenv->env, buf);
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2093,7 +2093,7 @@ int __fop_file_remove_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __fop_file_remove_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID);
 
@@ -2103,7 +2103,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 #ifdef HAVE_HASH
@@ -2121,7 +2121,7 @@ int __ham_insdel_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __ham_insdel_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -2133,7 +2133,7 @@ out:
 err:
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2150,7 +2150,7 @@ int __ham_newpage_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __ham_newpage_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
 
@@ -2162,7 +2162,7 @@ out:
 err:
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2179,7 +2179,7 @@ int __ham_splitdata_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __ham_splitdata_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -2192,7 +2192,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2209,7 +2209,7 @@ int __ham_replace_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __ham_replace_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
 
@@ -2223,7 +2223,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2240,7 +2240,7 @@ int __ham_copypage_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __ham_copypage_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -2252,7 +2252,7 @@ out:
 err:
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2269,7 +2269,7 @@ int __ham_metagroup_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __ham_metagroup_42_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     ON_NOT_SUPPORTED(env, lvh, *lsnp, argp->type);
     /* LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid); */
@@ -2277,7 +2277,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2294,7 +2294,7 @@ int __ham_metagroup_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __ham_metagroup_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -2306,7 +2306,7 @@ out:
 err:
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2323,7 +2323,7 @@ int __ham_groupalloc_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __ham_groupalloc_42_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     ON_NOT_SUPPORTED(env, lvh, *lsnp, argp->type);
     /* LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid); */
@@ -2331,7 +2331,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2352,7 +2352,7 @@ int __ham_groupalloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __ham_groupalloc_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE4 /* No pages are locked by txns. */
@@ -2384,7 +2384,7 @@ err:
         __os_free(lvh->dbenv->env, pflife);
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2401,7 +2401,7 @@ int __ham_changeslot_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __ham_changeslot_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE4 /* No pages are locked by txns. */
@@ -2413,7 +2413,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2430,7 +2430,7 @@ int __ham_contract_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __ham_contract_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -2442,7 +2442,7 @@ out:
 err:
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2459,7 +2459,7 @@ int __ham_curadj_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __ham_curadj_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -2472,7 +2472,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2489,7 +2489,7 @@ int __ham_chgpg_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __ham_chgpg_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE4 /* No pages are locked by txns. */
@@ -2500,7 +2500,7 @@ out:
 err:
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 #endif
 
@@ -2519,7 +2519,7 @@ int __heap_addrem_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __heap_addrem_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -2529,7 +2529,7 @@ out:
 
 err:
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2546,7 +2546,7 @@ int __heap_pg_alloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __heap_pg_alloc_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -2556,7 +2556,7 @@ out:
 
 err:
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2573,7 +2573,7 @@ int __heap_trunc_meta_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __heap_trunc_meta_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -2584,7 +2584,7 @@ out:
 err:
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2601,7 +2601,7 @@ int __heap_trunc_page_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __heap_trunc_page_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     ON_PAGE_UPDATE(lvh, *lsnp, argp, argp->pgno);
@@ -2611,7 +2611,7 @@ out:
 
 err:
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 #endif
 
@@ -2630,7 +2630,7 @@ int __qam_incfirst_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __qam_incfirst_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     if ((ret = __lv_on_qam_log(lvh, *lsnp, argp->fileid)) != 0)
@@ -2642,7 +2642,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2659,7 +2659,7 @@ int __qam_mvptr_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __qam_mvptr_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     if ((ret = __lv_on_qam_log(lvh, *lsnp, argp->fileid)) != 0)
@@ -2671,7 +2671,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2688,7 +2688,7 @@ int __qam_del_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __qam_del_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     if ((ret = __lv_on_qam_log(lvh, *lsnp, argp->fileid)) != 0)
@@ -2700,7 +2700,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2717,7 +2717,7 @@ int __qam_add_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __qam_add_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, argp->fileid);
     if ((ret = __lv_on_qam_log(lvh, *lsnp, argp->fileid)) != 0)
@@ -2729,7 +2729,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2746,7 +2746,7 @@ int __qam_delext_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __qam_delext_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID);
     if ((ret = __lv_on_qam_log(lvh, *lsnp, argp->fileid)) != 0)
@@ -2758,7 +2758,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 #endif
 
@@ -2776,7 +2776,7 @@ int __txn_regop_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __txn_regop_42_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     ON_NOT_SUPPORTED(env, lvh, *lsnp, argp->type);
     /* LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID); */
@@ -2784,7 +2784,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2805,7 +2805,7 @@ int __txn_regop_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     ret = ret2 = started = 0;
 
     if ((ret = __txn_regop_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * The __lv_log_fwdscr_oncmt call must precede LOG_VRFY_PROC otherwise
@@ -2891,7 +2891,7 @@ err:
         ret = ret2;
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2908,7 +2908,7 @@ int __txn_ckp_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __txn_ckp_42_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     ON_NOT_SUPPORTED(env, lvh, *lsnp, argp->type);
     /* LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID); */
@@ -2916,7 +2916,7 @@ err:
 
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2941,7 +2941,7 @@ int __txn_ckp_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     memset(&cvp, 0, sizeof(cvp));
 
     if ((ret = __txn_ckp_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID);
 
@@ -2974,7 +2974,7 @@ int __txn_ckp_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     if ((ret = __lv_on_timestamp(lvh, lsnp, argp->timestamp, DB___txn_ckp)) != 0)
         goto err;
     if (((ret = __get_last_ckp_info(lvh, &lastckp)) != 0) && ret != DB_NOTFOUND)
-        return (ret);
+        return ret;
     if (ret == DB_NOTFOUND)
         goto cont;
 
@@ -3033,7 +3033,7 @@ err:
         __os_free(env, argp);
     if (lastckp)
         __os_free(env, lastckp);
-    return (ret);
+    return ret;
 }
 
 static int __lv_ckp_vrfy_handler(DB_LOG_VRFY_INFO *lvinfo, VRFY_TXN_INFO *txninfop, void *param)
@@ -3060,7 +3060,7 @@ static int __lv_ckp_vrfy_handler(DB_LOG_VRFY_INFO *lvinfo, VRFY_TXN_INFO *txninf
             ret = DB_LOG_VERIFY_BAD;
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -3086,7 +3086,7 @@ int __txn_child_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     ret = ret2 = started = 0;
 
     if ((ret = __txn_child_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * The __lv_log_fwdscr_oncmt call must precede LOG_VRFY_PROC otherwise
@@ -3191,7 +3191,7 @@ err:
     if (ptvi2 != NULL && (ret2 = __free_txninfo(ptvi2)) != 0 && ret == 0)
         ret = ret2;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -3208,14 +3208,14 @@ int __txn_xa_regop_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __txn_xa_regop_42_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     ON_NOT_SUPPORTED(env, lvh, *lsnp, argp->type);
     /* LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID); */
 err:
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -3235,7 +3235,7 @@ int __txn_prepare_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __txn_prepare_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID);
 
@@ -3290,7 +3290,7 @@ err:
     __os_free(env, argp);
     if (ptvi != NULL && (ret2 = __free_txninfo(ptvi)) != 0 && ret == 0)
         ret = ret2;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -3308,7 +3308,7 @@ int __txn_recycle_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     ret = 0;
 
     if ((ret = __txn_recycle_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID);
 
@@ -3320,7 +3320,7 @@ out:
 err:
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /* Handle log types having timestamps, so far only __txn_ckp and __txn_regop. */
@@ -3352,7 +3352,7 @@ static int __lv_on_timestamp(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsn, int32_t t
     if (ret == DB_NOTFOUND)
         ret = 0;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -3475,7 +3475,7 @@ err:
         ret = ret2;
     if (fregp != NULL && (ret2 = __free_filereg_info(fregp)) != 0 && ret == 0)
         ret = ret2;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -3568,7 +3568,7 @@ err:
     if ((tret = __free_txninfo_stack(&vti)) != 0 && ret == 0)
         ret = tret;
 
-    return (ret);
+    return ret;
 }
 
 /* Called when we detect that a new log file is used. */
@@ -3579,7 +3579,7 @@ static int __lv_new_logfile_vrfy(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp)
     ret = 0;
     if (IS_ZERO_LSN(lvh->last_lsn) || lvh->last_lsn.file == lsnp->file) {
         lvh->last_lsn = *lsnp;
-        return (0);
+        return 0;
     }
 
     /*
@@ -3599,7 +3599,7 @@ static int __lv_new_logfile_vrfy(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp)
 
     lvh->last_lsn = *lsnp;
 err:
-    return (ret);
+    return ret;
 }
 
 static uint32_t __lv_first_offset(ENV *env)
@@ -3631,7 +3631,7 @@ static int __lv_on_nontxn_update(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, uint
                  (u_long)lsnp->file, (u_long)lsnp->offset, logtype, fileid);
     }
 
-    return (0);
+    return 0;
 }
 
 static int __lv_on_txn_aborted(DB_LOG_VRFY_INFO *lvinfo)
@@ -3700,5 +3700,5 @@ static int __lv_on_txn_aborted(DB_LOG_VRFY_INFO *lvinfo)
         goto err;
 out:
 err:
-    return (ret);
+    return ret;
 }

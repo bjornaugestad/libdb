@@ -26,7 +26,7 @@ DB_ENV *dbenv;
 {
     __db_errx(dbenv->env,
               DB_STR("3628", "library build did not include support for the Replication Manager"));
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 }
 
 /*
@@ -37,7 +37,7 @@ DB_ENV *dbenv;
 int __repmgr_close(env)
 ENV *env;
 {
-    return (0);
+    return 0;
 }
 
 /*
@@ -173,7 +173,7 @@ void *info;
 	 * this to let repmgr handle events.  If repmgr isn't part of the build,
 	 * all replication events should be forwarded to the application.
 	 */
-    return (DB_EVENT_NOT_HANDLED);
+    return DB_EVENT_NOT_HANDLED;
 }
 
 /*
@@ -214,6 +214,6 @@ int __repmgr_init_recover(env, dtabp)
 ENV *env;
 DB_DISTAB *dtabp;
 {
-    return (0);
+    return 0;
 }
 #endif /* !HAVE_REPLICATION_THREADS */

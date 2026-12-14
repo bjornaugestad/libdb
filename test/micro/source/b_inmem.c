@@ -305,7 +305,7 @@ int b_inmem(int argc, char *argv[])
     } else if (strcasecmp(argv[0], "bulk") == 0) {
         if (keysize < 8) {
             fprintf(stderr, "%s: bulk read requires a key size >= 10\n", progname);
-            return (EXIT_FAILURE);
+            return EXIT_FAILURE;
         }
         /*
 		 * The ops value is the number of bulk operations, not key get
@@ -343,7 +343,7 @@ int b_inmem(int argc, char *argv[])
         printf("# %u transactional in-memory logging Btree database writes of %u/%u%s", ops,
                keysize, datasize, " byte key/data pairs\n");
 #else
-        return (EXIT_SUCCESS);
+        return EXIT_SUCCESS;
 #endif
     } else if (strcasecmp(argv[0], "txn-nosync") == 0) {
         if (ops == 0)
@@ -359,7 +359,7 @@ int b_inmem(int argc, char *argv[])
         printf("# %u transactional OS-write/nosync logging Btree database writes of %u/%u%s", ops,
                keysize, datasize, " byte key/data pairs\n");
 #else
-        return (EXIT_SUCCESS);
+        return EXIT_SUCCESS;
 #endif
     } else if (strcasecmp(argv[0], "txn-sync") == 0) {
         /*
@@ -373,11 +373,11 @@ int b_inmem(int argc, char *argv[])
                datasize, "byte key/data pairs\n");
     } else {
         fprintf(stderr, "%s: unknown keyword %s\n", progname, argv[0]);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     TIMER_DISPLAY(ops);
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }
 
 static int usage()
@@ -386,11 +386,11 @@ static int usage()
             "[-d datasize] [-k keysize] [-l logbufsz] [-o ops] [-P pagesz]\n\t",
             "[read | bulk | write | txn-read |\n\t",
             "txn-write | txn-nosync | txn-write-nosync | txn-sync]\n");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }
 #else
 int b_inmem(int argc, char *argv[])
 {
-    return (0);
+    return 0;
 }
 #endif

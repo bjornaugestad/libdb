@@ -22,7 +22,7 @@ int __dbt_usercopy(ENV *env, DBT *dbt)
     int ret;
 
     if (dbt == NULL || !F_ISSET(dbt, DB_DBT_USERCOPY) || dbt->size == 0 || dbt->data != NULL)
-        return (0);
+        return 0;
 
     buf = NULL;
     if ((ret = __os_umalloc(env, dbt->size, &buf)) != 0 ||
@@ -30,7 +30,7 @@ int __dbt_usercopy(ENV *env, DBT *dbt)
         goto err;
     dbt->data = buf;
 
-    return (0);
+    return 0;
 
 err:
     if (buf != NULL) {
@@ -38,7 +38,7 @@ err:
         dbt->data = NULL;
     }
 
-    return (ret);
+    return ret;
 }
 
 /*

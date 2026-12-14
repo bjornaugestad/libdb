@@ -148,7 +148,7 @@ int main(void)
         printf("VERDICT p3_align FAIL staging buffer not %d-aligned "
                "or short of room\n",
                BLOCK);
-        return (1);
+        return 1;
     }
 
     /* Constraints 2-4 -- offsets, lengths, and the resulting bytes. */
@@ -175,12 +175,12 @@ int main(void)
     if (bad_addr != 0 || bad_off != 0 || bad_len != 0) {
         printf("VERDICT p3_align FAIL a staged write violated "
                "O_DIRECT (addr/off/len)\n");
-        return (1);
+        return 1;
     }
     if (nwrites == 0) {
         printf("VERDICT p3_align FAIL no writes were staged -- "
                "nothing was measured\n");
-        return (1);
+        return 1;
     }
 
     /* Every byte below the frontier must match the unaligned reference. */
@@ -189,7 +189,7 @@ int main(void)
             printf("VERDICT p3_align FAIL log byte %u is %02x, "
                    "expected %02x -- restaging LOST DATA\n",
                    i, sim[i], ref[i]);
-            return (1);
+            return 1;
         }
     /* Past the frontier only padding, and padding must be zero. */
     for (i = frontier; i < ((frontier + BLOCK - 1) / BLOCK) * BLOCK; i++)
@@ -198,12 +198,12 @@ int main(void)
                    "not zero -- the reader would see garbage past "
                    "end-of-log\n",
                    i, sim[i]);
-            return (1);
+            return 1;
         }
 
     printf("VERDICT p3_align PASS %d writes all %d-aligned in "
            "addr/off/len, %u bytes below the frontier identical to the "
            "unaligned reference, padding zero, bare_was_aligned=%s\n",
            nwrites, BLOCK, frontier, bare_ok ? "yes" : "no");
-    return (0);
+    return 0;
 }

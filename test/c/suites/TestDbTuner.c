@@ -70,7 +70,7 @@ int TestDbTuner(CuTest *ct)
            "\t \t%0.2f%% passed (%d/%d).\n",
            (((double)success_cases / total_cases) * 100), success_cases, total_cases);
 
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }
 
 /* 
@@ -120,7 +120,7 @@ int run_test(CuTest *ct, uint32_t pgsize, int mdatas, int mkeys, int mdups, int 
     TestEnvConfigTestTeardown(ct);
     success_cases++;
 
-    return (0);
+    return 0;
 }
 
 /* Produce the btree database for the specific test case. */
@@ -162,7 +162,7 @@ int store_db(DB *dbp, int nrecs, int mkeys, int mdatas, int mdups)
         }
     }
 
-    return (ret);
+    return ret;
 }
 
 int open_db(DB_ENV **dbenvp, DB **dbpp, char *dbname, char *home, uint32_t pgsize, int duptype)
@@ -176,7 +176,7 @@ int open_db(DB_ENV **dbenvp, DB **dbpp, char *dbname, char *home, uint32_t pgsiz
 
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "db_env_create: %s\n", db_strerror(ret));
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     *dbenvp = dbenv;
@@ -186,40 +186,40 @@ int open_db(DB_ENV **dbenvp, DB **dbpp, char *dbname, char *home, uint32_t pgsiz
 
     if ((ret = dbenv->set_cachesize(dbenv, (uint32_t)0, (uint32_t)262144000 * 2, 1)) != 0) {
         dbenv->err(dbenv, ret, "DB_ENV->set_cachesize");
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     if ((ret = dbenv->mutex_set_max(dbenv, 10000)) != 0) {
         dbenv->err(dbenv, ret, "DB_ENV->mutex_set_max");
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     if ((ret = dbenv->open(dbenv, home, DB_CREATE | DB_PRIVATE | DB_INIT_MPOOL, 0)) != 0) {
         dbenv->err(dbenv, ret, "DB_ENV->open");
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     if ((ret = db_create(&dbp, dbenv, 0)) != 0) {
         dbenv->err(dbenv, ret, "db_create");
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     *dbpp = dbp;
 
     if ((ret = dbp->set_pagesize(dbp, pgsize)) != 0) {
         dbenv->err(dbenv, ret, "DB->set_pagesize");
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     if (duptype && (ret = dbp->set_flags(dbp, duptype == 1 ? DB_DUP : DB_DUPSORT)) != 0) {
         dbenv->err(dbenv, ret, "DB->set_flags");
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     if ((ret = dbp->open(dbp, NULL, dbname, NULL, DB_BTREE, DB_CREATE, 0)) != 0) {
         dbenv->err(dbenv, ret, "%s: DB->open", dbname);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

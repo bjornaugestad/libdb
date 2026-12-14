@@ -249,7 +249,7 @@ int __env_read_db_config(ENV *env)
     /* Parse the config file. */
     p = NULL;
     if ((ret = __db_appname(env, DB_APP_NONE, "DB_CONFIG", NULL, &p)) != 0)
-        return (ret);
+        return ret;
     if (p == NULL)
         fp = NULL;
     else {
@@ -258,7 +258,7 @@ int __env_read_db_config(ENV *env)
     }
 
     if (fp == NULL)
-        return (0);
+        return 0;
 
     for (lc = 1; fgets(buf, sizeof(buf), fp) != NULL; ++lc) {
         if ((p = strchr(buf, '\n')) == NULL)
@@ -276,7 +276,7 @@ int __env_read_db_config(ENV *env)
     }
     (void)fclose(fp);
 
-    return (ret);
+    return ret;
 }
 
 #undef CFG_GET_INT
@@ -284,27 +284,27 @@ int __env_read_db_config(ENV *env)
     do {                                                                                           \
         int __ret;                                                                                 \
         if ((__ret = __db_getlong(env->dbenv, NULL, s, 0, INT_MAX, vp)) != 0)                      \
-            return (__ret);                                                                        \
+            return __ret;                                                                        \
     } while (0)
 #undef CFG_GET_LONG
 #define CFG_GET_LONG(s, vp)                                                                        \
     do {                                                                                           \
         int __ret;                                                                                 \
         if ((__ret = __db_getlong(env->dbenv, NULL, s, 0, LONG_MAX, vp)) != 0)                     \
-            return (__ret);                                                                        \
+            return __ret;                                                                        \
     } while (0)
 #undef CFG_GET_UINT
 #define CFG_GET_UINT(s, vp)                                                                        \
     do {                                                                                           \
         int __ret;                                                                                 \
         if ((__ret = __db_getulong(env->dbenv, NULL, s, 0, UINT_MAX, vp)) != 0)                    \
-            return (__ret);                                                                        \
+            return __ret;                                                                        \
     } while (0)
 #undef CFG_GET_UINT32
 #define CFG_GET_UINT32(s, vp)                                                                      \
     do {                                                                                           \
         if (__db_getulong(env->dbenv, NULL, s, 0, UINT32_MAX, vp) != 0)                            \
-            return (EINVAL);                                                                       \
+            return EINVAL;                                                                       \
     } while (0)
 
 /* This is the maximum number of tokens in a DB_CONFIG line. */
@@ -338,7 +338,7 @@ static int __config_parse(ENV *env, char *s, int lc)
 format:
         __db_errx(env, DB_STR_A("1584", "line %d: %s: incorrect name-value pair", "%d %s"), lc,
                   argv[0]);
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* Handle simple configuration lines here. */
@@ -386,7 +386,7 @@ format:
             ret = ((CFG_FUNC_STRING)desc->func)(dbenv, argv[1]);
             break;
         }
-        return (ret);
+        return ret;
     }
 
     /*
@@ -454,7 +454,7 @@ format:
         port = (u_int)uv2;
 
         if ((ret = __repmgr_site(dbenv, argv[1], port, &site, 0)) != 0)
-            return (ret);
+            return ret;
 #ifdef HAVE_REPLICATION_THREADS
         for (i = 3; i < nf; i += 2) {
             if ((lv1 = __db_name_to_val(config_repmgr_site, argv[i])) == -1) {
@@ -479,7 +479,7 @@ format:
         /* If repmgr not built, __repmgr_site() returns DB_OPNOTSUP. */
         DB_ASSERT(env, 0);
 #endif
-        return (ret);
+        return ret;
     }
 
     /* set_cachesize <unsigned gbytes> <unsigned bytes> <int ncaches> */
@@ -500,7 +500,7 @@ format:
         if (lv1 <= 0)
             goto format;
         env->dir_mode = (int)lv1;
-        return (0);
+        return 0;
     }
 
     /* set_flags <env or log flag name> [on | off] */
@@ -572,7 +572,7 @@ format:
             FLD_SET(env->open_flags, (uint32_t)lv1);
         else
             FLD_CLR(env->open_flags, (uint32_t)lv1);
-        return (0);
+        return 0;
     }
 
     /* set_region_init <0 or 1> */
@@ -618,7 +618,7 @@ format:
     }
 
     __db_errx(env, DB_STR_A("1585", "unrecognized name-value pair: %s", "%s"), s);
-    return (EINVAL);
+    return EINVAL;
 }
 
 /* cmp_cfg_name --
@@ -677,5 +677,5 @@ static int __config_scan(char *input, char *argv[CFG_SLOTS], const CFG_DESC **de
         if (count >= CFG_SLOTS)
             break;
     }
-    return (count);
+    return count;
 }

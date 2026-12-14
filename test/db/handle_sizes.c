@@ -67,7 +67,7 @@ int main(int argc, char **argv)
                "(sizeof(void*)=%zu sizeof(long)=%zu); sizes are "
                "recorded for LP64 only\n",
                sizeof(void *), sizeof(long));
-        return (0);
+        return 0;
     }
 
     for (i = 0; i < n; i++) {
@@ -81,7 +81,7 @@ int main(int argc, char **argv)
         printf("VERDICT handle_sizes PASS all %zu handle sizes "
                "match the recorded values\n",
                n);
-        return (0);
+        return 0;
     }
 
     printf("VERDICT handle_sizes FAIL %d handle size(s) changed\n", bad);
@@ -99,5 +99,5 @@ int main(int argc, char **argv)
     printf("  3. Update the expected value in test/db/handle_sizes.c IN THIS\n");
     printf("     COMMIT, so the size change appears in the diff that caused\n");
     printf("     it rather than in a later release note.\n");
-    return (1);
+    return 1;
 }

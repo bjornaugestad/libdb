@@ -52,5 +52,5 @@ int __os_seek(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, off_t relat
         ret = __os_posix_err(ret);
     }
 
-    return (ret);
+    return ret;
 }

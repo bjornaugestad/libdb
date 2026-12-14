@@ -71,15 +71,15 @@ dbc_Cmd(clientData, interp, objc, objv)
 
 	if (objc <= 1) {
 		Tcl_WrongNumArgs(interp, 1, objv, "command cmdargs");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (dbc == NULL) {
 		Tcl_SetResult(interp, "NULL dbc pointer", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (dbip == NULL) {
 		Tcl_SetResult(interp, "NULL dbc info pointer", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -101,7 +101,7 @@ dbc_Cmd(clientData, interp, objc, objv)
 		 */
 		if (objc > 2) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		ret = dbc->close(dbc);
@@ -115,7 +115,7 @@ dbc_Cmd(clientData, interp, objc, objv)
 	case DBCCOMPARE:
 		if (objc > 3) {
 			Tcl_WrongNumArgs(interp, 3, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		result = tcl_DbcCompare(interp, objc, objv, dbc);
@@ -133,7 +133,7 @@ dbc_Cmd(clientData, interp, objc, objv)
 		result = tcl_DbcPut(interp, objc, objv, dbc);
 		break;
 	}
-	return (result);
+	return result;
 }
 
 /*
@@ -236,7 +236,7 @@ tcl_DbcPut(interp, objc, objv, dbc)
 
 	if (objc < 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?-args? ?key?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	memset(&key, 0, sizeof(key));
@@ -345,7 +345,7 @@ tcl_DbcPut(interp, objc, objv, dbc)
 			Tcl_SetResult(interp, "Cursor without parent database",
 			    TCL_STATIC);
 			result = TCL_ERROR;
-			return (result);
+			return result;
 		}
 		thisdbp = dbip->i_dbp;
 		(void)thisdbp->get_type(thisdbp, &type);
@@ -384,14 +384,14 @@ tcl_DbcPut(interp, objc, objv, dbc)
 				key.data = &recno;
 				key.size = sizeof(db_recno_t);
 			} else
-				return (result);
+				return result;
 		} else {
 			ret = _CopyObjBytes(interp, objv[objc-2], &ktmp,
 			    &key.size, &freekey);
 			if (ret != 0) {
 				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_DBCPUT(ret), "dbc put");
-				return (result);
+				return result;
 			}
 			key.data = ktmp;
 		}
@@ -469,7 +469,7 @@ out:
 		__os_free(NULL, dtmp);
 	if (freekey)
 		__os_free(NULL, ktmp);
-	return (result);
+	return result;
 }
 
 /*
@@ -573,7 +573,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
 
 	if (objc < 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?-args? ?key?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -826,7 +826,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
 				if (ret != 0) {
 					result = _ReturnSetup(interp, ret,
 					    DB_RETOK_DBCGET(ret), "dbc get");
-					return (result);
+					return result;
 				}
 				key.data = ktmp;
 			}
@@ -884,7 +884,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
 			if (ret != 0) {
 				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_DBCGET(ret), "dbc get");
-				return (result);
+				return result;
 			}
 			key.data = ktmp;
 		}
@@ -1081,7 +1081,7 @@ out:
 		__os_free(NULL, dtmp);
 	if (freekey)
 		__os_free(NULL, ktmp);
-	return (result);
+	return result;
 
 }
 
@@ -1106,7 +1106,7 @@ tcl_DbcCompare(interp, objc, objv, dbc)
 
 	if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 3, objv, "?-args?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	dbcip = _PtrToInfo(dbc);
@@ -1142,12 +1142,12 @@ tcl_DbcCompare(interp, objc, objv, dbc)
 	if (ret != 0) {
 		result = _ReturnSetup(interp, ret,
 		    DB_RETOK_STD(ret), "dbc cmp");
-		return (result);
+		return result;
 	}
 	res = Tcl_NewIntObj(cmp_res);
 	Tcl_SetObjResult(interp, res);
 out:
-	return (result);
+	return result;
 
 }
 
@@ -1181,7 +1181,7 @@ tcl_DbcDup(interp, objc, objv, dbc)
 
 	if (objc < 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?-args?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -1263,7 +1263,7 @@ tcl_DbcDup(interp, objc, objv, dbc)
 		result = TCL_ERROR;
 	}
 out:
-	return (result);
+	return result;
 
 }
 
@@ -1291,7 +1291,7 @@ tcl_DbcDel(interp, objc, objv, dbc)
 	flag = 0;
 	if (objc < 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?-args?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -1329,5 +1329,5 @@ tcl_DbcDel(interp, objc, objv, dbc)
 		    interp, ret, DB_RETOK_DBCDEL(ret), "dbc delete");
 	}
 out:
-	return (result);
+	return result;
 }

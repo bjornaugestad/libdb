@@ -71,11 +71,11 @@ static void *t_malloc(size_t n)
     struct hdr *h;
 
     if ((h = malloc(sizeof(*h) + n)) == NULL)
-        return (NULL);
+        return NULL;
     h->magic = MAGIC;
     h->size = n;
     live++;
-    return (h + 1);
+    return h + 1;
 }
 
 static void t_free(void *p)
@@ -104,9 +104,9 @@ static void *t_realloc(void *p, size_t n)
     if (h->magic != MAGIC)
         return (realloc(p, n));
     if ((nh = realloc(h, sizeof(*nh) + n)) == NULL)
-        return (NULL);
+        return NULL;
     nh->size = n;
-    return (nh + 1);
+    return nh + 1;
 }
 
 enum end { ABORT_PARENT, ABORT_CHILD, COMMIT_BOTH, TOP_ABORT, NOREMOVE };
@@ -128,10 +128,10 @@ static long run(const char *label, int inmem, enum end how, int *existsp)
     int r;
 
     if (mkdtemp(home) == NULL)
-        return (-1000);
+        return -1000;
     before = live; /* everything below is freed by e->close */
     if ((r = db_env_create(&e, 0)) != 0)
-        return (-1001);
+        return -1001;
     e->set_errfile(e, stderr);
     if (inmem) {
         e->log_set_config(e, DB_LOG_IN_MEMORY, 1);
@@ -142,7 +142,7 @@ static long run(const char *label, int inmem, enum end how, int *existsp)
                          DB_INIT_TXN,
                      0)) != 0) {
         printf("  %s: env open: %s\n", label, db_strerror(r));
-        return (-1002);
+        return -1002;
     }
     e->txn_begin(e, NULL, &top, 0);
     db_create(&d, e, 0);
@@ -184,7 +184,7 @@ static long run(const char *label, int inmem, enum end how, int *existsp)
     d->close(d, 0);
     top->commit(top, 0);
     e->close(e, 0);
-    return (live - before);
+    return live - before;
 }
 
 int main(void)
@@ -236,5 +236,5 @@ int main(void)
     CHECK(exists, "control inmem top-abort: the aborted remove happened");
 
     printf("txn_remevent_leak: %d checks, %d failures\n", checks, failures);
-    return (failures != 0);
+    return failures != 0;
 }

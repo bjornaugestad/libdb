@@ -236,10 +236,10 @@ int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
 #endif
 
     if ((ret = __TLPUT(dbc, metalock)) != 0)
-        return (ret);
+        return ret;
     *pagepp = h;
     PERFMON6(env, alloc, new, dbp->fname, dbp->dname, pgno, type, h, 0);
-    return (0);
+    return 0;
 
 err:
     if (h != NULL)
@@ -251,7 +251,7 @@ err:
         (void)__LPUT(dbc, *lockp);
     /* Failure return - report 0 pgno, null page address. */
     PERFMON6(env, alloc, new, dbp->fname, dbp->dname, 0, type, NULL, ret);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -547,7 +547,7 @@ err:
 	 * XXX
 	 * We have to unlock the caller's page in the caller!
 	 */
-    return (ret);
+    return ret;
 }
 
 #ifdef HAVE_FTRUNCATE
@@ -760,7 +760,7 @@ err:
         if (h != NULL)
             (void)__memp_fput(mpf, dbc->thread_info, h, dbc->priority);
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -802,7 +802,7 @@ int __db_free_truncate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags,
     }
 
     if ((ret = __db_cursor(dbp, ip, txn, &dbc, DB_WRITELOCK)) != 0)
-        return (ret);
+        return ret;
 
     pgno = PGNO_BASE_MD;
     if ((ret = __db_lget(dbc, LCK_ALWAYS, pgno, DB_LOCK_WRITE, 0, &metalock)) != 0)
@@ -891,7 +891,7 @@ err:
         ret = t_ret;
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 static int __db_truncate_freelist(DBC *dbc, DBMETA *meta, PAGE *h, db_pgno_t *list, uint32_t start,
@@ -1009,7 +1009,7 @@ err:
     if (last_free != NULL)
         (void)__memp_fput(mpf, dbc->thread_info, last_free, dbc->priority);
 
-    return (ret);
+    return ret;
 }
 #endif
 
@@ -1033,7 +1033,7 @@ int __db_lprint(DBC *dbc)
         req.op = DB_LOCK_DUMP;
         (void)__lock_vec(env, dbc->locker, 0, &req, 1, NULL);
     }
-    return (0);
+    return 0;
 }
 #endif
 
@@ -1065,7 +1065,7 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
         (F_ISSET(dbc, DBC_RECOVER) && (action != LCK_ROLLBACK || IS_REP_CLIENT(env))) ||
         (action != LCK_ALWAYS && F_ISSET(dbc, DBC_OPD))) {
         LOCK_INIT(*lockp);
-        return (0);
+        return 0;
     }
 
     /*
@@ -1077,7 +1077,7 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
     if (MULTIVERSION(dbp) && mode == DB_LOCK_READ && txn != NULL && F_ISSET(txn, TXN_SNAPSHOT)) {
         if (!F_ISSET(txn, TXN_SNAPSHOT_SAFE)) {
             LOCK_INIT(*lockp);
-            return (0);
+            return 0;
         }
         lkflags |= DB_LOCK_SNAPSHOT_SAFE;
         mode = DB_LOCK_SIREAD;
@@ -1110,17 +1110,17 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
                 if (!IS_REAL_TXN(txn))
                     dbc->mylock = *lockp;
                 LOCK_INIT(*lockp);
-                return (0);
+                return 0;
             }
         } else if (ret == DB_LOCK_NOTGRANTED && (lkflags & DB_LOCK_NOWAIT) == 0) {
             if ((ret = __lock_get(env, dbc->locker, 0, &dbc->lock_dbt, DB_LOCK_WRITE, lockp)) != 0)
-                return (ret);
+                return ret;
             F_CLR(dbp->mpf->mfp, MP_DATABASE_LOCKING);
             if ((ret = __lock_put(env, lockp)) != 0)
-                return (ret);
+                return ret;
             LOCK_INIT(*lockp);
         } else if (ret != 0)
-            return (ret);
+            return ret;
     }
 
     dbc->lock.pgno = pgno;
@@ -1251,17 +1251,17 @@ int __db_has_pagelock(ENV *env, DB_LOCKER *locker, DB_MPOOLFILE *dbmfp, PAGE *pa
     case P_QAMDATA:
     case P_QAMMETA:
     case P_IHEAP:
-        return (0);
+        return 0;
     case P_HASH:
         if (PREV_PGNO(pagep) != PGNO_INVALID)
-            return (0);
+            return 0;
         break;
     default:
         break;
     }
     if ((ret = __db_haslock(env, locker, dbmfp, pagep->pgno, mode, DB_PAGE_LOCK)) != 0)
         ret = __db_haslock(env, locker, dbmfp, PGNO_BASE_MD, mode, DB_DATABASE_LOCK);
-    return (ret);
+    return ret;
 }
 #endif
 
@@ -1318,5 +1318,5 @@ int __db_lput(DBC *dbc, DB_LOCK *lockp)
         break;
     }
 
-    return (ret);
+    return ret;
 }

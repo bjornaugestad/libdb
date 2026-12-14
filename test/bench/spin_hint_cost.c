@@ -19,7 +19,7 @@ static double now(void)
     struct timespec t;
 
     clock_gettime(CLOCK_MONOTONIC, &t);
-    return (t.tv_sec * 1e9 + t.tv_nsec);
+    return t.tv_sec * 1e9 + t.tv_nsec;
 }
 
 #define N 20000000L
@@ -48,5 +48,5 @@ int main(void)
     RUN("nop", "nop");
     RUN("pause", "pause");
 #endif
-    return (0);
+    return 0;
 }

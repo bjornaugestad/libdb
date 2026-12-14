@@ -75,12 +75,12 @@ tcl_MpSync(interp, objc, objv, dbenv)
 	if (objc == 3) {
 		result = _GetLsn(interp, objv[2], &lsn);
 		if (result == TCL_ERROR)
-			return (result);
+			return result;
 		lsnp = &lsn;
 	}
 	else if (objc != 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "lsn");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	_debug_check();
@@ -111,22 +111,22 @@ tcl_MpTrickle(interp, objc, objv, dbenv)
 	 */
 	if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "percent");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	result = Tcl_GetIntFromObj(interp, objv[2], &percent);
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 
 	_debug_check();
 	ret = dbenv->memp_trickle(dbenv, percent, &pages);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "memp trickle");
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 
 	res = Tcl_NewIntObj(pages);
 	Tcl_SetObjResult(interp, res);
-	return (result);
+	return result;
 
 }
 
@@ -183,7 +183,7 @@ tcl_Mp(interp, objc, objv, dbenv, envip)
 			 * This arg is the file name.
 			 */
 			if (IS_HELP(objv[i]) == TCL_OK)
-				return (TCL_OK);
+				return TCL_OK;
 			Tcl_ResetResult(interp);
 			break;
 		}
@@ -254,7 +254,7 @@ tcl_Mp(interp, objc, objv, dbenv, envip)
 	if (ip == NULL) {
 		Tcl_SetResult(interp, "Could not set up info",
 		    TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	_debug_check();
@@ -290,7 +290,7 @@ tcl_Mp(interp, objc, objv, dbenv, envip)
 	Tcl_SetObjResult(interp, res);
 
 error:
-	return (result);
+	return result;
 }
 
 /*
@@ -322,7 +322,7 @@ tcl_MpStat(interp, objc, objv, dbenv)
 	 */
 	if (objc > 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	if (objc == 3) {
@@ -332,7 +332,7 @@ tcl_MpStat(interp, objc, objv, dbenv)
 		else {
 			Tcl_SetResult(interp,
 			    "db stat: unknown arg", TCL_STATIC);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 	}
 
@@ -340,7 +340,7 @@ tcl_MpStat(interp, objc, objv, dbenv)
 	ret = dbenv->memp_stat(dbenv, &sp, &fsp, flag);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "memp stat");
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 
 	/*
 	 * Have our stats, now construct the name value
@@ -434,7 +434,7 @@ error:
 	__os_ufree(dbenv->env, sp);
 	if (savefsp != NULL)
 		__os_ufree(dbenv->env, savefsp);
-	return (result);
+	return result;
 }
 
 /*
@@ -497,7 +497,7 @@ tcl_MpStatPrint(interp, objc, objv, dbenv)
 	result = _ReturnSetup(interp, 
 	    ret, DB_RETOK_STD(ret), "dbenv memp_stat_print");
 error:
-	return (result);
+	return result;
 
 }
 
@@ -551,11 +551,11 @@ mp_Cmd(clientData, interp, objc, objv)
 
 	if (mp == NULL) {
 		Tcl_SetResult(interp, "NULL mp pointer", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (mpip == NULL) {
 		Tcl_SetResult(interp, "NULL mp info pointer", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -571,7 +571,7 @@ mp_Cmd(clientData, interp, objc, objv)
 	case MPCLOSE:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		ret = mp->close(mp, 0);
@@ -584,7 +584,7 @@ mp_Cmd(clientData, interp, objc, objv)
 	case MPFSYNC:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		ret = mp->sync(mp);
@@ -596,7 +596,7 @@ mp_Cmd(clientData, interp, objc, objv)
 	case MPGETCLEARLEN:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = mp->get_clear_len(mp, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -606,7 +606,7 @@ mp_Cmd(clientData, interp, objc, objv)
 	case MPGETFILEID:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = mp->get_fileid(mp, fileid);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -616,7 +616,7 @@ mp_Cmd(clientData, interp, objc, objv)
 	case MPGETFTYPE:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = mp->get_ftype(mp, &ftype);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -626,7 +626,7 @@ mp_Cmd(clientData, interp, objc, objv)
 	case MPGETLSNOFFSET:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = mp->get_lsn_offset(mp, &intval);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -636,7 +636,7 @@ mp_Cmd(clientData, interp, objc, objv)
 	case MPGETPGCOOKIE:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		memset(&cookie, 0, sizeof(DBT));
 		ret = mp->get_pgcookie(mp, &cookie);
@@ -652,7 +652,7 @@ mp_Cmd(clientData, interp, objc, objv)
 	 */
 	if (result == TCL_OK && res)
 		Tcl_SetObjResult(interp, res);
-	return (result);
+	return result;
 }
 
 /*
@@ -705,7 +705,7 @@ tcl_MpGet(interp, objc, objv, mp, mpip)
 			 * This arg is the page number.
 			 */
 			if (IS_HELP(objv[i]) == TCL_OK)
-				return (TCL_OK);
+				return TCL_OK;
 			Tcl_ResetResult(interp);
 			break;
 		}
@@ -763,7 +763,7 @@ tcl_MpGet(interp, objc, objv, mp, mpip)
 	if (ip == NULL) {
 		Tcl_SetResult(interp, "Could not set up info",
 		    TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	_debug_check();
 	pgno = (db_pgno_t)ipgno;
@@ -787,7 +787,7 @@ tcl_MpGet(interp, objc, objv, mp, mpip)
 		Tcl_SetObjResult(interp, res);
 	}
 error:
-	return (result);
+	return result;
 }
 
 /*
@@ -832,15 +832,15 @@ pg_Cmd(clientData, interp, objc, objv)
 
 	if (page == NULL) {
 		Tcl_SetResult(interp, "NULL page pointer", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (mp == NULL) {
 		Tcl_SetResult(interp, "NULL mp pointer", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (pgip == NULL) {
 		Tcl_SetResult(interp, "NULL page info pointer", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -876,7 +876,7 @@ pg_Cmd(clientData, interp, objc, objv)
 	 */
 	if (result == TCL_OK && res != NULL)
 		Tcl_SetObjResult(interp, res);
-	return (result);
+	return result;
 }
 
 static int
@@ -920,7 +920,7 @@ tcl_Pg(interp, objc, objv, page, mp, pgip)
 
 	(void)Tcl_DeleteCommand(interp, pgip->i_name);
 	_DeleteInfo(pgip);
-	return (result);
+	return result;
 }
 
 static int
@@ -939,7 +939,7 @@ tcl_PgInit(interp, objc, objv, page, pgip)
 	result = TCL_OK;
 	if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "val");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	pgsz = pgip->i_pgsz;
@@ -947,7 +947,7 @@ tcl_PgInit(interp, objc, objv, page, pgip)
 	if (result != TCL_OK) {
 		s = Tcl_GetByteArrayFromObj(objv[2], &length);
 		if (s == NULL)
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		memcpy(page, s, (size_t)((length < pgsz) ? length : pgsz));
 		result = TCL_OK;
 	} else {
@@ -957,7 +957,7 @@ tcl_PgInit(interp, objc, objv, page, pgip)
 	}
 	res = Tcl_NewIntObj(0);
 	Tcl_SetObjResult(interp, res);
-	return (result);
+	return result;
 }
 
 static int
@@ -976,21 +976,21 @@ tcl_PgIsset(interp, objc, objv, page, pgip)
 	result = TCL_OK;
 	if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "val");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	pgsz = pgip->i_pgsz;
 	result = Tcl_GetLongFromObj(interp, objv[2], &newval);
 	if (result != TCL_OK) {
 		if ((s = Tcl_GetByteArrayFromObj(objv[2], &length)) == NULL)
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		result = TCL_OK;
 
 		if (memcmp(page, s,
 		    (size_t)((length < pgsz) ? length : pgsz)) != 0) {
 			res = Tcl_NewIntObj(0);
 			Tcl_SetObjResult(interp, res);
-			return (result);
+			return result;
 		}
 	} else {
 		p = (long *)page;
@@ -1003,12 +1003,12 @@ tcl_PgIsset(interp, objc, objv, page, pgip)
 			if (*p != newval) {
 				res = Tcl_NewIntObj(0);
 				Tcl_SetObjResult(interp, res);
-				return (result);
+				return result;
 			}
 	}
 
 	res = Tcl_NewIntObj(1);
 	Tcl_SetObjResult(interp, res);
-	return (result);
+	return result;
 }
 #endif

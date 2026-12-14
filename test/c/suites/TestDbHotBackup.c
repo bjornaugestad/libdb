@@ -64,12 +64,12 @@ char *data_dirs[3] = {"DATA1", "DATA2", NULL};
 
 int TestDbHotBackupSuiteSetup(CuSuite *suite __attribute__((unused)))
 {
-    return (0);
+    return 0;
 }
 
 int TestDbHotBackupSuiteTeardown(CuSuite *suite __attribute__((unused)))
 {
-    return (0);
+    return 0;
 }
 
 int TestDbHotBackupTestSetup(CuTest *ct)
@@ -77,11 +77,11 @@ int TestDbHotBackupTestSetup(CuTest *ct)
     struct handlers *info;
 
     if ((info = calloc(1, sizeof(*info))) == NULL)
-        return (ENOMEM);
+        return ENOMEM;
     ct->context = info;
     setup_envdir(TEST_ENV, 1);
     setup_envdir(BACKUP_DIR, 1);
-    return (0);
+    return 0;
 }
 
 int TestDbHotBackupTestTeardown(CuTest *ct)
@@ -91,7 +91,7 @@ int TestDbHotBackupTestTeardown(CuTest *ct)
     DB *dbp;
 
     if (ct->context == NULL)
-        return (EINVAL);
+        return EINVAL;
     info = ct->context;
     dbenv = info->dbenvp;
     dbp = info->dbp;
@@ -99,7 +99,7 @@ int TestDbHotBackupTestTeardown(CuTest *ct)
     CuAssert(ct, "cleanup_test", cleanup_test(dbenv, dbp) == 0);
     free(info);
     ct->context = NULL;
-    return (0);
+    return 0;
 }
 
 int TestDbHotBackupSimpleEnv(CuTest *ct)
@@ -140,7 +140,7 @@ int TestDbHotBackupSimpleEnv(CuTest *ct)
     CuAssert(ct, "__os_dirlist", __os_dirlist(NULL, BACKUP_DIR, 0, &names, &cnt) == 0);
     CuAssert(ct, "too many files in backupdir", cnt == 1);
 
-    return (0);
+    return 0;
 }
 
 int TestDbHotBackupPartitionDB(CuTest *ct)
@@ -185,7 +185,7 @@ int TestDbHotBackupPartitionDB(CuTest *ct)
     /* 5d: verify that DB_CONFIG is not in backupdir*/
     CuAssert(ct, "verify_dbconfig", verify_dbconfig(envconf) == 0);
 
-    return (0);
+    return 0;
 }
 
 int TestDbHotBackupMultiDataDir(CuTest *ct)
@@ -231,7 +231,7 @@ int TestDbHotBackupMultiDataDir(CuTest *ct)
     /* 5d: verify that DB_CONFIG is in backupdir. */
     CuAssert(ct, "verify_dbconfig", verify_dbconfig(envconf) == 0);
 
-    return (0);
+    return 0;
 }
 
 int TestDbHotBackupSetLogDir(CuTest *ct)
@@ -273,7 +273,7 @@ int TestDbHotBackupSetLogDir(CuTest *ct)
     /* 5c: verify that DB_CONFIG is in backupdir*/
     CuAssert(ct, "verify_dbconfig", verify_dbconfig(envconf) == 0);
 
-    return (0);
+    return 0;
 }
 
 int TestDbHotBackupQueueDB(CuTest *ct)
@@ -315,7 +315,7 @@ int TestDbHotBackupQueueDB(CuTest *ct)
     /* 5c: vertify that DB_CONFIG is not in backupdir. */
     CuAssert(ct, "verify_dbconfig", verify_dbconfig(envconf) == 0);
 
-    return (0);
+    return 0;
 }
 
 static int setup_test(ENV_CONF_T envconf)
@@ -330,31 +330,31 @@ static int setup_test(ENV_CONF_T envconf)
     case PARTITION_DB:
         snprintf(path, sizeof(path), "%s%c%s", TEST_ENV, PATH_SEPARATOR[0], data_dirs[0]);
         if ((ret = setup_envdir(path, 1)) != 0)
-            return (ret);
+            return ret;
         break;
     case MULTI_DATA_DIR:
         for (i = 0; i < 2; i++) {
             snprintf(path, sizeof(path), "%s%c%s", TEST_ENV, PATH_SEPARATOR[0], data_dirs[i]);
             if ((ret = setup_envdir(path, 1)) != 0)
-                return (ret);
+                return ret;
         }
         break;
     case SET_LOG_DIR:
         snprintf(path, sizeof(path), "%s%c%s", TEST_ENV, PATH_SEPARATOR[0], LOG_DIR);
         if ((ret = setup_envdir(path, 1)) != 0)
-            return (ret);
+            return ret;
         break;
     case QUEUE_DB:
         break;
     default:
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* Make DB_CONFIG for PARTITION_DB, MULT_DATA_DIR and SET_LOG_DIR. */
     if (envconf >= 2 && envconf <= 4)
         make_dbconfig(envconf);
 
-    return (0);
+    return 0;
 }
 
 static int open_dbp(DB_ENV **dbenvp, DB **dbpp, ENV_CONF_T envconf)
@@ -372,7 +372,7 @@ static int open_dbp(DB_ENV **dbenvp, DB **dbpp, ENV_CONF_T envconf)
 
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "db_env_create: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
 
     *dbenvp = dbenv;
@@ -390,7 +390,7 @@ static int open_dbp(DB_ENV **dbenvp, DB **dbpp, ENV_CONF_T envconf)
         for (i = 0; i < 2; i++) {
             if ((ret = dbenv->add_data_dir(dbenv, data_dirs[i])) != 0) {
                 fprintf(stderr, "DB_ENV->add_data_dir: %s\n", db_strerror(ret));
-                return (ret);
+                return ret;
             }
         }
         break;
@@ -398,14 +398,14 @@ static int open_dbp(DB_ENV **dbenvp, DB **dbpp, ENV_CONF_T envconf)
     case SET_LOG_DIR:
         if ((ret = dbenv->set_lg_dir(dbenv, LOG_DIR)) != 0) {
             fprintf(stderr, "DB_ENV->set_lg_dir: %s\n", db_strerror(ret));
-            return (ret);
+            return ret;
         }
         break;
     case QUEUE_DB:
         dtype = DB_QUEUE;
         break;
     default:
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* Open the environment. */
@@ -413,13 +413,13 @@ static int open_dbp(DB_ENV **dbenvp, DB **dbpp, ENV_CONF_T envconf)
                            DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN,
                            0)) != 0) {
         fprintf(stderr, "DB_ENV->open: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
 
     /* Configure the db handle. */
     if ((ret = db_create(&dbp, dbenv, 0)) != 0) {
         fprintf(stderr, "db_create: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
 
     *dbpp = dbp;
@@ -431,7 +431,7 @@ static int open_dbp(DB_ENV **dbenvp, DB **dbpp, ENV_CONF_T envconf)
     if (envconf == PARTITION_DB || envconf == MULTI_DATA_DIR) {
         if ((ret = dbp->set_create_dir(dbp, data_dirs[0])) != 0) {
             fprintf(stderr, "DB_ENV->add_data_dir: %s\n", db_strerror(ret));
-            return (ret);
+            return ret;
         }
     }
 
@@ -447,7 +447,7 @@ static int open_dbp(DB_ENV **dbenvp, DB **dbpp, ENV_CONF_T envconf)
         keys[1] = key2;
         if ((ret = dbp->set_partition(dbp, NPARTS, keys, NULL)) != 0) {
             dbp->err(dbp, ret, "DB->set_partition");
-            return (ret);
+            return ret;
         }
     }
 
@@ -455,33 +455,33 @@ static int open_dbp(DB_ENV **dbenvp, DB **dbpp, ENV_CONF_T envconf)
     if (envconf == QUEUE_DB) {
         if ((ret = dbp->set_re_len(dbp, 50)) != 0) {
             dbp->err(dbp, ret, "DB->set_re_len");
-            return (ret);
+            return ret;
         }
         if ((ret = dbp->set_q_extentsize(dbp, 1)) != 0) {
             dbp->err(dbp, ret, "DB->set_q_extentsize");
-            return (ret);
+            return ret;
         }
     }
     /* Set flag for Btree. */
     else {
         if ((ret = dbp->set_flags(dbp, DB_DUPSORT)) != 0) {
             dbp->err(dbp, ret, "DB->set_flags");
-            return (ret);
+            return ret;
         }
     }
 
     if ((ret = dbp->set_pagesize(dbp, 512)) != 0) {
         dbp->err(dbp, ret, "DB->set_pagesize");
-        return (ret);
+        return ret;
     }
 
     /*Open the db handle. */
     if ((ret = dbp->open(dbp, NULL, BACKUP_DB, NULL, dtype, DB_CREATE, 0644)) != 0) {
         dbp->err(dbp, ret, "%s: DB->open", BACKUP_DB);
-        return (ret);
+        return ret;
     }
 
-    return (0);
+    return 0;
 }
 
 static int store_records(DB *dbp, ENV_CONF_T envconf)
@@ -507,10 +507,10 @@ static int store_records(DB *dbp, ENV_CONF_T envconf)
 
         if ((ret = dbp->put(dbp, NULL, &key, &data, flag)) != 0) {
             dbp->err(dbp, ret, "DB->put");
-            return (ret);
+            return ret;
         }
     }
-    return (ret);
+    return ret;
 }
 
 static int cleanup_test(DB_ENV *dbenv, DB *dbp)
@@ -530,7 +530,7 @@ static int cleanup_test(DB_ENV *dbenv, DB *dbp)
     teardown_envdir(TEST_ENV);
     teardown_envdir(BACKUP_DIR);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -547,7 +547,7 @@ static int backup_env(CuTest *ct, DB_ENV *dbenv, uint32_t flags, int has_callbac
                  dbenv->set_backup_callbacks(dbenv, backup_open, backup_write, backup_close) == 0);
     }
     CuAssert(ct, "DB_ENV->backup", dbenv->backup(dbenv, BACKUP_DIR, flags) == 0);
-    return (0);
+    return 0;
 }
 
 /*
@@ -566,7 +566,7 @@ static int backup_db(CuTest *ct, DB_ENV *dbenv, const char *dname, uint32_t flag
                  dbenv->set_backup_callbacks(dbenv, backup_open, backup_write, backup_close) == 0);
     }
     CuAssert(ct, "DB_ENV->dbbackup", dbenv->dbbackup(dbenv, dname, BACKUP_DIR, flags) == 0);
-    return (0);
+    return 0;
 }
 
 static int verify_db(ENV_CONF_T envconf)
@@ -600,9 +600,9 @@ static int verify_db(ENV_CONF_T envconf)
 
     /* Get the lists of db file, partition db files and queue extent. */
     if ((ret = __os_dirlist(NULL, path1, 0, &names1, &cnt1)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __os_dirlist(NULL, path2, 0, &names2, &cnt2)) != 0)
-        return (ret);
+        return ret;
 
     /* Get the numbers of db files. */
     m_cnt = cnt1 > cnt2 ? cnt1 : cnt2;
@@ -621,7 +621,7 @@ static int verify_db(ENV_CONF_T envconf)
         }
     }
     if ((ret = t_cnt1 == t_cnt2 ? 0 : EINVAL) != 0)
-        return (ret);
+        return ret;
 
     /* Compare each db file. */
     for (i = 0; i < cnt1; i++) {
@@ -633,7 +633,7 @@ static int verify_db(ENV_CONF_T envconf)
             break;
     }
 
-    return (ret);
+    return ret;
 }
 
 static int verify_log(ENV_CONF_T envconf)
@@ -658,9 +658,9 @@ static int verify_log(ENV_CONF_T envconf)
 
     /* Get the lists of log files. */
     if ((ret = __os_dirlist(NULL, lg1, 0, &names1, &cnt1)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __os_dirlist(NULL, lg2, 0, &names2, &cnt2)) != 0)
-        return (ret);
+        return ret;
 
     /* Get the numbers of log files. */
     m_cnt = cnt1 > cnt2 ? cnt1 : cnt2;
@@ -677,7 +677,7 @@ static int verify_log(ENV_CONF_T envconf)
         }
     }
     if ((ret = t_cnt1 == t_cnt2 ? 0 : EINVAL) != 0)
-        return (ret);
+        return ret;
 
     /* Compare each log file. */
     for (i = 0; i < cnt1; i++) {
@@ -689,7 +689,7 @@ static int verify_log(ENV_CONF_T envconf)
             break;
     }
 
-    return (ret);
+    return ret;
 }
 
 static int verify_dbconfig(ENV_CONF_T envconf)
@@ -711,7 +711,7 @@ static int verify_dbconfig(ENV_CONF_T envconf)
     case PARTITION_DB:
     case QUEUE_DB:
         if ((ret = __os_exists(NULL, "BACKUP/DB_CONFIG", 0)) != 0)
-            return (0);
+            return 0;
         break;
     /* DB_CONFIG is in backupdir for MULTI_DATA_DIR and SET_LOG_DIR. */
     case MULTI_DATA_DIR:
@@ -722,7 +722,7 @@ static int verify_dbconfig(ENV_CONF_T envconf)
             goto err;
         break;
     default:
-        return (EINVAL);
+        return EINVAL;
     }
 
 err:
@@ -730,7 +730,7 @@ err:
         __os_free(NULL, path1);
     if (path2 != NULL)
         __os_free(NULL, path2);
-    return (ret);
+    return ret;
 }
 
 int backup_open(DB_ENV *dbenv __attribute__((unused)), const char *dbname, const char *target, void **handle)
@@ -752,11 +752,11 @@ int backup_open(DB_ENV *dbenv __attribute__((unused)), const char *dbname, const
     sprintf(str, "%s%s%s", t_target, "/", dbname);
 
     if ((ret = __os_open(NULL, str, 0, flags, DB_MODE_600, &fp)) != 0)
-        return (ret);
+        return ret;
 
     *handle = fp;
 
-    return (ret);
+    return ret;
 }
 
 int backup_write(DB_ENV *dbenv __attribute__((unused)), uint32_t gigs __attribute__((unused)), uint32_t offset __attribute__((unused)), uint32_t size, uint8_t *buf,
@@ -770,14 +770,14 @@ int backup_write(DB_ENV *dbenv __attribute__((unused)), uint32_t gigs __attribut
     fp = (DB_FH *)handle;
 
     if (size <= 0)
-        return (EINVAL);
+        return EINVAL;
 
     if ((ret = __os_write(NULL, fp, buf, size, &nw)) != 0)
-        return (ret);
+        return ret;
     if (nw != size)
         ret = EIO;
 
-    return (ret);
+    return ret;
 }
 
 int backup_close(DB_ENV *dbenv __attribute__((unused)), const char *dbname __attribute__((unused)), void *handle)
@@ -790,7 +790,7 @@ int backup_close(DB_ENV *dbenv __attribute__((unused)), const char *dbname __att
 
     ret = __os_closehandle(NULL, fp);
 
-    return (ret);
+    return ret;
 }
 
 static int make_dbconfig(ENV_CONF_T envconf)
@@ -802,7 +802,7 @@ static int make_dbconfig(ENV_CONF_T envconf)
     if (envconf >= PARTITION_DB && envconf <= SET_LOG_DIR)
         fp = fopen(path, "w");
     else
-        return (0);
+        return 0;
 
     switch (envconf) {
     case PARTITION_DB:
@@ -813,13 +813,13 @@ static int make_dbconfig(ENV_CONF_T envconf)
         snprintf(str, 1024, "%s", "set_lg_dir LOG");
         break;
     default:
-        return (EINVAL);
+        return EINVAL;
     }
 
     fputs(str, fp);
     fclose(fp);
 
-    return (0);
+    return 0;
 }
 
 static int cmp_files(const char *name1, const char *name2)
@@ -870,5 +870,5 @@ err:
         ret = t_ret;
     if (fhp2 != NULL && (t_ret = __os_closehandle(NULL, fhp2)) != 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }

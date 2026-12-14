@@ -206,60 +206,60 @@ uint32_t indx;
 
     if (TYPE(h) == P_HEAP) {
         if (indx > HEAP_HIGHINDX(h))
-            return (DB_PAGE_NOTFOUND);
+            return DB_PAGE_NOTFOUND;
         off = inp[indx];
         if (off == 0 || (size_t)off + sizeof(HEAPHDR) > pgsize)
-            return (DB_PAGE_NOTFOUND);
+            return DB_PAGE_NOTFOUND;
         hdr = (HEAPHDR *)((uint8_t *)h + off);
         if (!F_ISSET(hdr, (HEAP_RECSPLIT | HEAP_RECFIRST)) &&
             (size_t)off + sizeof(HEAPHDR) + hdr->size > pgsize)
-            return (DB_PAGE_NOTFOUND);
-        return (0);
+            return DB_PAGE_NOTFOUND;
+        return 0;
     }
 
     if (indx >= NUM_ENT(h))
-        return (DB_PAGE_NOTFOUND);
+        return DB_PAGE_NOTFOUND;
 
     off = inp[indx];
     if ((size_t)((uint8_t *)(inp + indx + 1) - (uint8_t *)h) > pgsize)
-        return (DB_PAGE_NOTFOUND);
+        return DB_PAGE_NOTFOUND;
     if ((size_t)off < (size_t)((uint8_t *)(inp + NUM_ENT(h)) - (uint8_t *)h) ||
         (size_t)off >= pgsize)
-        return (DB_PAGE_NOTFOUND);
+        return DB_PAGE_NOTFOUND;
 
     switch (TYPE(h)) {
     case P_HASH_UNSORTED:
     case P_HASH:
         if ((size_t)off + 1 > pgsize)
-            return (DB_PAGE_NOTFOUND);
+            return DB_PAGE_NOTFOUND;
         prev = indx == 0 ? (db_indx_t)pgsize : inp[indx - 1];
         if ((size_t)prev > pgsize || off >= prev)
-            return (DB_PAGE_NOTFOUND);
+            return DB_PAGE_NOTFOUND;
         if (HPAGE_PTYPE((uint8_t *)h + off) == H_OFFPAGE && (size_t)off + HOFFPAGE_SIZE > pgsize)
-            return (DB_PAGE_NOTFOUND);
+            return DB_PAGE_NOTFOUND;
         if (HPAGE_PTYPE((uint8_t *)h + off) != H_OFFPAGE &&
             (size_t)(prev - off) < HKEYDATA_SIZE(0))
-            return (DB_PAGE_NOTFOUND);
+            return DB_PAGE_NOTFOUND;
         break;
     case P_LBTREE:
     case P_LDUP:
     case P_LRECNO:
         if ((size_t)off + SSZA(BKEYDATA, data) > pgsize)
-            return (DB_PAGE_NOTFOUND);
+            return DB_PAGE_NOTFOUND;
         bk = GET_BKEYDATA(dbp, h, indx);
         if (B_TYPE(bk->type) == B_OVERFLOW || B_TYPE(bk->type) == B_DUPLICATE) {
             if ((size_t)off + BOVERFLOW_SIZE > pgsize)
-                return (DB_PAGE_NOTFOUND);
+                return DB_PAGE_NOTFOUND;
         } else if (B_TYPE(bk->type) == B_KEYDATA) {
             if ((size_t)off + SSZA(BKEYDATA, data) + bk->len > pgsize)
-                return (DB_PAGE_NOTFOUND);
+                return DB_PAGE_NOTFOUND;
         } else
-            return (DB_PAGE_NOTFOUND);
+            return DB_PAGE_NOTFOUND;
         break;
     default:
         break;
     }
-    return (0);
+    return 0;
 }
 /* --- END verbatim copy --- */
 

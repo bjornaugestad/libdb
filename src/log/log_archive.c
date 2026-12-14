@@ -39,18 +39,18 @@ int __log_archive_pp(DB_ENV *dbenv, char ***listp, uint32_t flags)
 #define OKFLAGS (DB_ARCH_ABS | DB_ARCH_DATA | DB_ARCH_LOG | DB_ARCH_REMOVE)
     if (flags != 0) {
         if ((ret = __db_fchk(env, "DB_ENV->log_archive", flags, OKFLAGS)) != 0)
-            return (ret);
+            return ret;
         if ((ret = __db_fcchk(env, "DB_ENV->log_archive", flags, DB_ARCH_DATA, DB_ARCH_LOG)) != 0)
-            return (ret);
+            return ret;
         if ((ret = __db_fcchk(env, "DB_ENV->log_archive", flags, DB_ARCH_REMOVE,
                               DB_ARCH_ABS | DB_ARCH_DATA | DB_ARCH_LOG)) != 0)
-            return (ret);
+            return ret;
     }
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__log_archive(env, listp, flags)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -86,7 +86,7 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
     if (lp->db_log_inmemory) {
         LF_CLR(~DB_ARCH_DATA);
         if (flags == 0)
-            return (0);
+            return 0;
     }
 
     /*
@@ -104,7 +104,7 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
         if (handle_check && (ret = __archive_rep_enter(env)) != 0) {
             if (ret == DB_REP_LOCKOUT)
                 ret = 0;
-            return (ret);
+            return ret;
         }
     }
 
@@ -245,7 +245,7 @@ err:
     if (handle_check && (t_ret = __archive_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -316,7 +316,7 @@ int __log_get_stable_lsn(ENV *env, DB_LSN *stable_lsn, int group_wide)
 #else
 #endif
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -368,12 +368,12 @@ static int __build_data(ENV *env, char *pref, char ***listp)
     /* Get some initial space. */
     array_size = 64;
     if ((ret = __os_malloc(env, sizeof(char *) * array_size, &array)) != 0)
-        return (ret);
+        return ret;
     array[0] = NULL;
 
     memset(&rec, 0, sizeof(rec));
     if ((ret = __log_cursor(env, &logc)) != 0)
-        return (ret);
+        return ret;
     for (n = 0; (ret = __logc_get(logc, &lsn, &rec, DB_PREV)) == 0;) {
         if (rec.size < sizeof(rectype)) {
             ret = EINVAL;
@@ -496,7 +496,7 @@ free_continue:
         goto err1;
 
     *listp = array;
-    return (0);
+    return 0;
 
 err2: /*
 	 * XXX
@@ -514,7 +514,7 @@ err1:
             __os_free(env, *arrayp);
         __os_free(env, array);
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -533,7 +533,7 @@ static int __absname(ENV *env, char *pref, char *name, char **newnamep)
 
     /* Malloc space for concatenating the two. */
     if ((ret = __os_malloc(env, l_pref + l_name + 2, &newname)) != 0)
-        return (ret);
+        return ret;
     *newnamep = newname;
 
     /* Build the name.  If `name' is an absolute path, ignore any prefix. */
@@ -544,7 +544,7 @@ static int __absname(ENV *env, char *pref, char *name, char **newnamep)
     }
     memcpy(newname + l_pref, name, l_name + 1);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -565,7 +565,7 @@ static int __usermem(ENV *env, char ***listp)
 
     /* Allocate it and set up the pointers. */
     if ((ret = __os_umalloc(env, len, &array)) != 0)
-        return (ret);
+        return ret;
 
     strp = (char *)(array + (orig - *listp) + 1);
 
@@ -585,7 +585,7 @@ static int __usermem(ENV *env, char ***listp)
     __os_free(env, *listp);
     *listp = array;
 
-    return (0);
+    return 0;
 }
 
 static int __cmpfunc(const void *p1, const void *p2)

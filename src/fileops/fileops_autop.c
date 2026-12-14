@@ -62,17 +62,17 @@ int __fop_init_print( ENV *env, DB_DISTAB *dtabp)
     int ret;
 
     if ((ret = __db_add_recovery_int(env, dtabp, __fop_create_print, DB___fop_create)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_add_recovery_int(env, dtabp, __fop_remove_print, DB___fop_remove)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_add_recovery_int(env, dtabp, __fop_write_print, DB___fop_write)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_add_recovery_int(env, dtabp, __fop_rename_print, DB___fop_rename)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_add_recovery_int(env, dtabp, __fop_rename_print, DB___fop_rename_noundo)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_add_recovery_int(env, dtabp, __fop_file_remove_print, DB___fop_file_remove)) !=
         0)
-        return (ret);
-    return (0);
+        return ret;
+    return 0;
 }

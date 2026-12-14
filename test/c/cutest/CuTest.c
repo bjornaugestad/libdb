@@ -36,7 +36,7 @@ int RunAllSuites(void)
         CuStringDelete(output);
         printf("Finished suite %s\n", g_suites[i].name);
     }
-    return (failCount);
+    return failCount;
 }
 
 int RunSuite(const char *suite)
@@ -53,13 +53,13 @@ int RunSuite(const char *suite)
             break;
         }
 
-    return (failCount);
+    return failCount;
 }
 
 int RunTest(const char *suite, const char *test)
 {
     fprintf(stderr, "TODO: Implement RunTest: %s:%s.\n", suite, test);
-    return (1);
+    return 1;
 }
 
 /*-------------------------------------------------------------------------*
@@ -117,9 +117,9 @@ int CuStringResize(CuString *str, int newSize)
     if (newStr != 0) {
         str->size = newSize;
         str->buffer = newStr;
-        return (0);
+        return 0;
     }
-    return (ENOMEM);
+    return ENOMEM;
 }
 
 int CuStringAppend(CuString *str, const char *text, int dump)
@@ -139,11 +139,11 @@ int CuStringAppend(CuString *str, const char *text, int dump)
                     "malloc failure. Outputting appended text instead.",
                     text);
         }
-        return (ENOMEM);
+        return ENOMEM;
     }
     str->length += length;
     strcat(str->buffer, text);
-    return (0);
+    return 0;
 }
 
 int CuStringAppendChar(CuString *str, char ch, int dump)
@@ -177,12 +177,12 @@ int CuStringInsert(CuString *str, const char *text, int pos, int dump)
                     "malloc failure. Outputting appended text instead.",
                     text);
         }
-        return (ENOMEM);
+        return ENOMEM;
     }
     memmove(str->buffer + pos + length, str->buffer + pos, (str->length - pos) + 1);
     str->length += length;
     memcpy(str->buffer + pos, text, length);
-    return (0);
+    return 0;
 }
 
 /*-------------------------------------------------------------------------*

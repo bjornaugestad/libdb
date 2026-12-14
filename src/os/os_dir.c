@@ -101,14 +101,14 @@ int __os_dirlist(ENV *env, const char *dir, int returndir, char ***namesp, int *
 
     *namesp = names;
     *cntp = cnt;
-    return (0);
+    return 0;
 
 err:
     if (names != NULL)
         __os_dirfree(env, names, cnt);
     if (dirp != NULL)
         (void)closedir(dirp);
-    return (ret);
+    return ret;
 }
 
 /*

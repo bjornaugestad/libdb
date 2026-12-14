@@ -150,7 +150,7 @@ found:
             STAT_ADJUST(env, mpool, alloc_pages, c_mp->stat.st_alloc_pages, buffers, infop->id);
         }
 #endif
-        return (0);
+        return 0;
     } else if (giveup || c_mp->pages == 0) {
         MPOOL_REGION_UNLOCK(env, infop);
 
@@ -398,7 +398,7 @@ retry_search:
                     MUTEX_UNLOCK(env, hp->mtx_hash);
                     if (bhp != NULL)
                         atomic_dec(env, &bhp->ref);
-                    return (ret);
+                    return ret;
                 }
                 if (LOG_COMPARE(&oldest_reader, &hp->old_reader) > 0)
                     hp->old_reader = oldest_reader;
@@ -496,7 +496,7 @@ this_buffer: /*
         /* We cannot block as the caller is probably holding locks. */
         if ((ret = MUTEX_TRYLOCK(env, bhp->mtx_buf)) != 0) {
             if (ret != DB_LOCK_NOTGRANTED)
-                return (ret);
+                return ret;
             goto next_hb;
         }
         BH_SET_EXCLUSIVE(bhp);
@@ -578,7 +578,7 @@ this_buffer: /*
                 BH_CLR_EXCLUSIVE(bhp);
                 MUTEX_UNLOCK(env, bhp->mtx_buf);
                 DB_ASSERT(env, !h_locked);
-                return (ret);
+                return ret;
             }
         }
 
@@ -611,7 +611,7 @@ this_buffer: /*
 				 * to re-lock it.
 				 */
                 if ((ret = __memp_bh_thaw(dbmp, infop, hp, bhp, NULL)) != 0)
-                    return (ret);
+                    return ret;
                 MUTEX_READLOCK(env, hp->mtx_hash);
             } else {
                 need_free = (atomic_dec(env, &bhp->ref) == 0);
@@ -641,7 +641,7 @@ this_buffer: /*
 		 */
         if (alloc_freeze) {
             if ((ret = __memp_bhfree(dbmp, infop, bh_mfp, hp, bhp, 0)) != 0)
-                return (ret);
+                return ret;
             b_lock = 0;
             h_locked = 0;
 
@@ -671,14 +671,14 @@ this_buffer: /*
 		 */
         if (mfp != NULL && mfp->pagesize == bh_mfp->pagesize) {
             if ((ret = __memp_bhfree(dbmp, infop, bh_mfp, hp, bhp, 0)) != 0)
-                return (ret);
+                return ret;
             p = bhp;
             goto found;
         }
 
         freed_space += sizeof(*bhp) + bh_mfp->pagesize;
         if ((ret = __memp_bhfree(dbmp, infop, bh_mfp, hp, bhp, BH_FREE_FREEMEM)) != 0)
-            return (ret);
+            return ret;
 
         /* Reset "aggressive" and "write_error" if we free any space. */
         if (aggressive > 1)
@@ -776,7 +776,7 @@ int __memp_purge_obsolete(ENV *env)
     int ret;
 
     if (!MPOOL_ON(env) || !TXN_ON(env))
-        return (0);
+        return 0;
 
     dbmp = env->mp_handle;
     mp = dbmp->reginfo[0].primary;
@@ -791,7 +791,7 @@ int __memp_purge_obsolete(ENV *env)
 	 * __memp_alloc.
 	 */
     if ((ret = __txn_oldest_reader(env, &oldest_reader)) != 0)
-        return (ret);
+        return ret;
 
     for (i = 0; i < mp->nreg; ++i) {
         infop = &dbmp->reginfo[i];
@@ -856,7 +856,7 @@ retry_bucket:
             if ((ret = MUTEX_TRYLOCK(env, bhp->mtx_buf)) != 0) {
                 atomic_dec(env, &bhp->ref);
                 if (ret != DB_LOCK_NOTGRANTED)
-                    return (ret);
+                    return ret;
                 ret = 0;
                 continue;
             }
@@ -890,14 +890,14 @@ retry_bucket:
 			 * releases mtx_hash and mtx_buf, and returns the memory.
 			 */
             if ((ret = __memp_bhfree(dbmp, infop, bh_mfp, hp, bhp, BH_FREE_FREEMEM)) != 0)
-                return (ret);
+                return ret;
 
             /* Bucket may hold more obsolete versions; rescan it. */
             goto retry_bucket;
         }
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -934,7 +934,7 @@ int __memp_bh_pinned(ENV *env, REGINFO *infop, BH *bhp)
     int region;
 
     if ((htab = env->thr_hashtab) == NULL)
-        return (0);
+        return 0;
     dbenv = env->dbenv;
     dbmp = env->mp_handle;
     b_ref = R_OFFSET(infop, bhp);
@@ -963,7 +963,7 @@ int __memp_bh_pinned(ENV *env, REGINFO *infop, BH *bhp)
             list = R_ADDR(env->reginfo, ip->dbth_pinlist);
             for (lp = list; lp < &list[ip->dbth_pinmax]; lp++)
                 if (lp->b_ref == b_ref && lp->region == region)
-                    return (1);
+                    return 1;
         }
-    return (0);
+    return 0;
 }

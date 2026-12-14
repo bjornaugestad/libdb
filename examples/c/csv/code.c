@@ -59,7 +59,7 @@ main(int argc, char *argv[])
 			if (freopen(optarg, "r", stdin) == NULL) {
 				fprintf(stderr,
 				    "%s: %s\n", optarg, strerror(errno));
-				return (EXIT_FAILURE);
+				return EXIT_FAILURE;
 			}
 			break;
 		case 'h':
@@ -80,31 +80,31 @@ main(int argc, char *argv[])
 
 	/* Load records from the input file. */
 	if (desc_load())
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 
 	/* Dump records for debugging. */
 	if (verbose && desc_dump())
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 
 	/* Open output files. */
 	if ((cfp = fopen(cfile, "w")) == NULL) {
 		fprintf(stderr,
 		    "%s: %s: %s\n", progname, cfile, strerror(errno));
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
 	if ((hfp = fopen(hfile, "w")) == NULL) {
 		fprintf(stderr,
 		    "%s: %s: %s\n", progname, hfile, strerror(errno));
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
 
 	/* Build the source and header files. */
 	if (code_header())
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	if (code_source())
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 
-	return (EXIT_SUCCESS);
+	return EXIT_SUCCESS;
 }
 
 /*
@@ -122,7 +122,7 @@ desc_load()
 	while (fgets(buf, sizeof(buf), stdin) != NULL) {
 		if ((p = strchr(buf, '\n')) == NULL) {
 			fprintf(stderr, "%s: input line too long\n", progname);
-			return (1);
+			return 1;
 		}
 		*p = '\0';
 
@@ -143,7 +143,7 @@ desc_load()
 			}
 			fprintf(stderr,
 			    "%s: expected \"version\" line\n", progname);
-			return (1);
+			return 1;
 		}
 
 		/*
@@ -160,7 +160,7 @@ desc_load()
 		    (fields = realloc(fields,
 		        (field_alloc += 10) * sizeof(FIELD))) == NULL) {
 			fprintf(stderr, "%s: %s\n", progname, strerror(errno));
-			return (1);
+			return 1;
 		}
 
 		/* Find the end of the field name. */
@@ -171,7 +171,7 @@ desc_load()
 		if ((fields[field_cnt].name = strdup(p)) == NULL ||
 		    (fields[field_cnt].upper = strdup(p)) == NULL) {
 			fprintf(stderr, "%s: %s\n", progname, strerror(errno));
-			return (1);
+			return 1;
 		}
 		*t = save_ch;
 		p = t;
@@ -201,7 +201,7 @@ desc_load()
 			else {
 				fprintf(stderr,
 				    "%s: unknown keyword: %s\n", progname, p);
-				return (1);
+				return 1;
 			}
 			*t = save_ch;
 			p = t;
@@ -215,9 +215,9 @@ desc_load()
 	}
 	if (ferror(stdin)) {
 		fprintf(stderr, "%s: stdin: %s\n", progname, strerror(errno));
-		return (1);
+		return 1;
 	}
-	return (0);
+	return 0;
 }
 
 /*
@@ -250,7 +250,7 @@ desc_dump()
 			fprintf(stderr, ", indexed");
 		fprintf(stderr, ")\n");
 	}
-	return (0);
+	return 0;
 }
 
 /*
@@ -309,7 +309,7 @@ code_header()
 	}
 	fprintf(hfp, "} DbRecord;\n");
 
-	return (0);
+	return 0;
 }
 
 /*
@@ -374,7 +374,7 @@ code_source()
 	}
 	fprintf(cfp, "\t{NULL, 0, STRING, 0, NULL, 0}\n};\n");
 
-	return (0);
+	return 0;
 }
 
 char *
@@ -383,13 +383,13 @@ type_to_string(type)
 {
 	switch (type) {
 	case NOTSET:
-		return ("NOTSET");
+		return "NOTSET";
 	case DOUBLE:
-		return ("DOUBLE");
+		return "DOUBLE";
 	case STRING:
-		return ("STRING");
+		return "STRING";
 	case UNSIGNED_LONG:
-		return ("UNSIGNED_LONG");
+		return "UNSIGNED_LONG";
 	}
 
 	abort();

@@ -33,12 +33,12 @@ int __memp_bh_settxn(DB_MPOOL *dbmp, MPOOLFILE *mfp, BH *bhp, void *vtd)
         __db_errx(env,
                   DB_STR_A("3002", "%s: non-transactional update to a multiversion file", "%s"),
                   __memp_fns(dbmp, mfp));
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (bhp->td_off != INVALID_ROFF) {
         DB_ASSERT(env, BH_OWNER(env, bhp) == td);
-        return (0);
+        return 0;
     }
 
     bhp->td_off = R_OFFSET(&env->tx_handle->reginfo, td);
@@ -85,7 +85,7 @@ int __memp_skip_curadj(DBC *dbc, db_pgno_t pgno)
     if (ret != 0) {
         /* Panic: there is no way to return the error. */
         (void)__env_panic(env, ret);
-        return (0);
+        return 0;
     }
 
     SH_TAILQ_FOREACH(bhp, &hp->hash_bucket, hq, __bh)
@@ -99,7 +99,7 @@ int __memp_skip_curadj(DBC *dbc, db_pgno_t pgno)
     }
     MUTEX_UNLOCK(env, hp->mtx_hash);
 
-    return (skip);
+    return skip;
 }
 
 #define DB_FREEZER_MAGIC 0x06102002
@@ -315,7 +315,7 @@ err:
     if (ret != 0 && ret != EBUSY && ret != ENOMEM)
         __db_err(env, ret, "__memp_bh_freeze");
 
-    return (ret);
+    return ret;
 }
 
 static int __pgno_cmp(const void *a, const void *b)
@@ -569,5 +569,5 @@ err:
     if (ret != 0)
         __db_err(env, ret, "__memp_bh_thaw");
 
-    return (ret);
+    return ret;
 }

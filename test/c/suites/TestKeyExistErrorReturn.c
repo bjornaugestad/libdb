@@ -125,7 +125,7 @@ int TestKeyExistErrorReturn(CuTest *ct)
 
     TestEnvConfigTestTeardown(ct);
 
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }
 
 void *writer_thread(void *args)
@@ -243,7 +243,7 @@ cursor_err:
         }
     }
 
-    return (count);
+    return count;
 }
 
 int assoc_callback(DB *pdbp, const DBT *pkey, const DBT *pdata, DBT *skey)
@@ -252,5 +252,5 @@ int assoc_callback(DB *pdbp, const DBT *pkey, const DBT *pdata, DBT *skey)
     skey->data = pdata->data;
     skey->size = pdata->size;
 
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

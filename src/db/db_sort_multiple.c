@@ -32,7 +32,7 @@ int __db_compare_both(DB *db, const DBT *akey, const DBT *adata, const DBT *bkey
     if (cmp != 0)
         return cmp;
     if (!F_ISSET(db, DB_AM_DUPSORT))
-        return (0);
+        return 0;
 
     if (adata == 0)
         return bdata == 0 ? 0 : -1;
@@ -259,7 +259,7 @@ error:
     if (stack != stackbuf)
         __os_free(env, stack);
 
-    return (ret);
+    return ret;
 }
 
 #undef DB_SORT_SWAP

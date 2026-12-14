@@ -61,7 +61,7 @@ static int open_env(DB_ENV **dbenvp, uint32_t extra)
 
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "db_env_create: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
     dbenv->set_errpfx(dbenv, "recd_compact");
     if ((ret = dbenv->open(
@@ -70,10 +70,10 @@ static int open_env(DB_ENV **dbenvp, uint32_t extra)
         0) {
         fprintf(stderr, "env open: %s\n", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (ret);
+        return ret;
     }
     *dbenvp = dbenv;
-    return (0);
+    return 0;
 }
 
 int main(void)
@@ -96,7 +96,7 @@ int main(void)
 
     /* Phase 1: build data, delete a range, compact -- all logged. */
     if (open_env(&dbenv, DB_RECOVER) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     CHK0(db_create(&db, dbenv, 0));
     CHK0(db->set_pagesize(db, PAGESIZE));
@@ -155,7 +155,7 @@ int main(void)
 	 * start -> forward-roll redo of merge/pgno/pg_trunc handlers.
 	 */
     if (open_env(&dbenv, DB_RECOVER_FATAL) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     /* Verify the database still opens and reads back after recovery. */
     CHK0(db_create(&db, dbenv, 0));
@@ -171,13 +171,13 @@ int main(void)
     /* A plain (non-fatal) recovery pass too, for the redo-from-ckpt path. */
     CHK0(dbenv->close(dbenv, 0));
     if (open_env(&dbenv, DB_RECOVER) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     CHK0(dbenv->close(dbenv, 0));
 
     if (fails != 0) {
         fprintf(stderr, "recd_compact: %d checks FAILED\n", fails);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("recd_compact: PASS\n");
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

@@ -27,7 +27,7 @@ int __bam_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
 
     pginfo = (DB_PGINFO *)cookie->data;
     if (!F_ISSET(pginfo, DB_AM_SWAP))
-        return (0);
+        return 0;
 
     h = pp;
     return (TYPE(h) == P_BTREEMETA ? __bam_mswap(dbp->env, pp)
@@ -48,7 +48,7 @@ int __bam_pgout(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
 
     pginfo = (DB_PGINFO *)cookie->data;
     if (!F_ISSET(pginfo, DB_AM_SWAP))
-        return (0);
+        return 0;
 
     h = pp;
     return (TYPE(h) == P_BTREEMETA ? __bam_mswap(dbp->env, pp)
@@ -76,5 +76,5 @@ int __bam_mswap(ENV *env, PAGE *pg)
     p += 92 * sizeof(uint32_t); /* unused */
     SWAP32(p);                  /* crypto_magic */
 
-    return (0);
+    return 0;
 }

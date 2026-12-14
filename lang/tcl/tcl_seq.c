@@ -79,17 +79,17 @@ seq_Cmd(
 	dbip = NULL;
 	if (objc <= 1) {
 		Tcl_WrongNumArgs(interp, 1, objv, "command cmdargs");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (seq == NULL) {
 		Tcl_SetResult(interp, "NULL sequence pointer", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	ip = _PtrToInfo((void *)seq);
 	if (ip == NULL) {
 		Tcl_SetResult(interp, "NULL info pointer", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -129,7 +129,7 @@ seq_Cmd(
 	case SEQGETCACHESIZE:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = seq->get_cachesize(seq, &ncache);
 		if ((result = _ReturnSetup(interp, ret,
@@ -139,13 +139,13 @@ seq_Cmd(
 	case SEQGETDB:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = seq->get_db(seq, &dbp);
 		if (ret == 0 && (dbip = _PtrToInfo((void *)dbp)) == NULL) {
 			Tcl_SetResult(interp,
 			     "NULL db info pointer", TCL_STATIC);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 
 		if ((result = _ReturnSetup(interp, ret,
@@ -155,7 +155,7 @@ seq_Cmd(
 	case SEQGETKEY:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = seq->get_key(seq, &key);
 		if ((result = _ReturnSetup(interp, ret,
@@ -174,7 +174,7 @@ seq_Cmd(
 	 */
 	if (result == TCL_OK && res)
 		Tcl_SetObjResult(interp, res);
-	return (result);
+	return result;
 }
 
 /*
@@ -198,7 +198,7 @@ tcl_SeqStat(interp, objc, objv, seq)
 
 	if (objc > 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?-clear?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	if (objc == 3) {
@@ -208,7 +208,7 @@ tcl_SeqStat(interp, objc, objv, seq)
 		else {
 			Tcl_SetResult(interp,
 			    "db stat: unknown arg", TCL_STATIC);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 	}
 
@@ -216,7 +216,7 @@ tcl_SeqStat(interp, objc, objv, seq)
 	ret = seq->stat(seq, &sp, flag);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "db stat");
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 
 	res = Tcl_NewObj();
 	MAKE_WSTAT_LIST("Wait", sp->st_wait);
@@ -246,7 +246,7 @@ tcl_SeqStat(interp, objc, objv, seq)
 	Tcl_SetObjResult(interp, res);
 
 error:	__os_ufree(seq->seq_dbp->env, sp);
-	return (result);
+	return result;
 }
 
 /*
@@ -296,7 +296,7 @@ tcl_SeqStatPrint(interp, objc, objv, seq)
 	result = _ReturnSetup(interp, 
 	    ret, DB_RETOK_STD(ret), "seq stat_print");
 error:
-	return (result);
+	return result;
 
 }
 
@@ -316,7 +316,7 @@ tcl_SeqClose(interp, objc, objv, seq, ip)
 	result = TCL_OK;
 	if (objc > 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	_DeleteInfo(ip);
@@ -324,7 +324,7 @@ tcl_SeqClose(interp, objc, objv, seq, ip)
 
 	ret = seq->close(seq, 0);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "sequence close");
-	return (result);
+	return result;
 }
 
 /*
@@ -359,7 +359,7 @@ tcl_SeqGet(interp, objc, objv, seq)
 
 	if (objc < 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?-args? delta");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -423,7 +423,7 @@ tcl_SeqGet(interp, objc, objv, seq)
 		Tcl_SetObjResult(interp, res);
 	}
 out:
-	return (result);
+	return result;
 }
 /*
  */
@@ -457,7 +457,7 @@ tcl_SeqRemove(interp, objc, objv, seq, ip)
 
 	if (objc < 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?-args?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -508,7 +508,7 @@ tcl_SeqRemove(interp, objc, objv, seq, ip)
 	result = _ReturnSetup(interp,
 	    ret, DB_RETOK_DBGET(ret), "sequence remove");
 out:
-	return (result);
+	return result;
 }
 
 /*
@@ -538,7 +538,7 @@ tcl_SeqGetFlags(interp, objc, objv, seq)
 
 	if (objc != 2) {
 		Tcl_WrongNumArgs(interp, 1, objv, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	ret = seq->get_flags(seq, &flags);
@@ -559,6 +559,6 @@ tcl_SeqGetFlags(interp, objc, objv, seq)
 		Tcl_SetObjResult(interp, res);
 	}
 
-	return (result);
+	return result;
 }
 #endif /* HAVE_64BIT_TYPES */

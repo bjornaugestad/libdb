@@ -60,7 +60,7 @@ int main()
         err("dbopen: recno");
     ops(dbp, DB_RECNO);
 
-    return (0);
+    return 0;
 }
 
 int mycmp(a, b) const DBT *a, *b;

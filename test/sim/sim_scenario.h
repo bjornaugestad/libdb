@@ -76,18 +76,18 @@ sim_populate_fn populate;
 
     if ((pid = fork()) < 0) {
         perror("fork");
-        return (-1);
+        return -1;
     }
     if (pid == 0)
         exit(populate(seed) == 0 ? 0 : 1); /* only on setup error */
     if (waitpid(pid, &status, 0) < 0) {
         perror("waitpid");
-        return (-1);
+        return -1;
     }
     if (WIFEXITED(status) && WEXITSTATUS(status) == 42)
-        return (0);
+        return 0;
     fprintf(stderr, "child did not reach the crash point (status %d)\n", status);
-    return (-1);
+    return -1;
 }
 
 /* Open an env for recovery (always DB_RECOVER before verify). */
@@ -98,16 +98,16 @@ DB_ENV **envp;
     int ret;
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = env->open(env, home,
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN |
                              DB_RECOVER,
                          0664)) != 0) {
         fprintf(stderr, "recover open failed: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
     *envp = env;
-    return (0);
+    return 0;
 }
 
 /*
@@ -139,13 +139,13 @@ unsigned long *ticksp;
         *ticksp = 0;
     if (pipe(fds) != 0) {
         perror("pipe");
-        return (-1);
+        return -1;
     }
     if ((pid = fork()) < 0) {
         perror("fork");
         (void)close(fds[0]);
         (void)close(fds[1]);
-        return (-1);
+        return -1;
     }
     if (pid == 0) {
         DB_ENV *env;
@@ -190,16 +190,16 @@ unsigned long *ticksp;
     (void)close(fds[0]);
     if (waitpid(pid, &status, 0) < 0) {
         perror("waitpid");
-        return (-1);
+        return -1;
     }
     if (ticksp != NULL)
         *ticksp = ticks;
     if (WIFEXITED(status) && WEXITSTATUS(status) == 42)
-        return (1); /* crashed mid-recovery */
+        return 1; /* crashed mid-recovery */
     if (WIFEXITED(status) && WEXITSTATUS(status) == 0)
-        return (0); /* recovery completed */
+        return 0; /* recovery completed */
     fprintf(stderr, "recover child unexpected status %d (crash_at=%lu)\n", status, crash_at);
-    return (-1);
+    return -1;
 }
 
 /* Crash the write-back model then _exit like a power loss. */

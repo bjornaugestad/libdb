@@ -63,7 +63,7 @@ int __lock_open(ENV *env)
 
     /* Create the lock table structure. */
     if ((ret = __os_calloc(env, 1, sizeof(DB_LOCKTAB), &lt)) != 0)
-        return (ret);
+        return ret;
     lt->env = env;
 
     /* Join/create the lock region. */
@@ -126,7 +126,7 @@ int __lock_open(ENV *env)
     LOCK_REGION_UNLOCK(env);
     region_locked = 0;
 
-    return (0);
+    return 0;
 
 err:
     if (lt->reginfo.addr != NULL) {
@@ -137,7 +137,7 @@ err:
     env->lk_handle = NULL;
 
     __os_free(env, lt);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -250,10 +250,10 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
     region->part_off = R_OFFSET(&lt->reginfo, part);
     for (i = 0; i < region->part_t_size; i++) {
         if ((ret = __mutex_alloc(env, MTX_LOCK_REGION, 0, &part[i].mtx_part)) != 0)
-            return (ret);
+            return ret;
     }
     if ((ret = __mutex_alloc(env, MTX_LOCK_REGION, 0, &region->mtx_dd)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * The locker hash table is guarded by a set of striped SHARED latches.
@@ -270,7 +270,7 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
     for (i = 0; i < LOCK_LOCKER_STRIPES; i++)
         if ((ret = __mutex_alloc(env, MTX_LOCK_REGION, DB_MUTEX_SHARED,
                                  &region->mtx_locker_stripe[i])) != 0)
-            return (ret);
+            return ret;
 
     /* Allocate room for the locker hash table and initialize it. */
     if ((ret = __env_alloc(&lt->reginfo, region->locker_t_size * sizeof(DB_HASHTAB), &addr)) != 0)
@@ -362,10 +362,10 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
             lidp, links, __db_locker);
         ++lidp;
     }
-    return (0);
+    return 0;
 mem_err:
     __db_errx(env, DB_STR("2042", "unable to allocate memory for the lock table"));
-    return (ret);
+    return ret;
 }
 
 /*
@@ -446,7 +446,7 @@ int __lock_env_refresh(ENV *env)
     __os_free(env, lt);
     env->lk_handle = NULL;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -464,7 +464,7 @@ uint32_t __lock_region_mutex_count(ENV *env)
     /*
 	 * We need one mutex per locker for it to block on.
 	 */
-    return (dbenv->lk_init_lockers + dbenv->lk_partitions + 3);
+    return dbenv->lk_init_lockers + dbenv->lk_partitions + 3;
 }
 /*
  * __lock_region_mutex_max --
@@ -486,9 +486,9 @@ uint32_t __lock_region_mutex_max(ENV *env)
     if ((count = dbenv->lk_max_lockers) == 0)
         count = DB_LOCK_DEFAULT_N;
     if (count > dbenv->lk_init_lockers)
-        return (count - dbenv->lk_init_lockers);
+        return count - dbenv->lk_init_lockers;
     else
-        return (0);
+        return 0;
 }
 
 /*
@@ -521,7 +521,7 @@ size_t __lock_region_max(ENV *env)
     /* And we keep getting this wrong, let's be generous. */
     retval += retval / 4;
 
-    return (retval);
+    return retval;
 }
 
 /*
@@ -598,5 +598,5 @@ size_t __lock_region_size(ENV *env, size_t other_alloc)
     retval += __env_alloc_size(dbenv->lk_partitions * (sizeof(DB_LOCKPART)));
     retval += __env_alloc_size(sizeof(DB_LOCKOBJ) * dbenv->lk_init_objects);
 
-    return (retval);
+    return retval;
 }

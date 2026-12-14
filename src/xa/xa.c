@@ -85,7 +85,7 @@ static int __xa_get_txn(ENV *env, XID *xid, TXN_DETAIL *td, DB_TXN **txnp, u_lon
     dbenv = env->dbenv;
     ENV_ENTER_RET(env, ip, ret);
     if (ret != 0)
-        return (XAER_RMFAIL);
+        return XAER_RMFAIL;
     else
         ret = XA_OK;
     DB_ASSERT(env, ip != NULL);
@@ -185,7 +185,7 @@ static int __xa_get_txn(ENV *env, XID *xid, TXN_DETAIL *td, DB_TXN **txnp, u_lon
     }
 out:
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -216,7 +216,7 @@ static int __xa_thread_enter(ENV *env, DB_THREAD_INFO **ipp)
     if (ret == 0)
         ip->dbth_xa_status = TXN_XA_THREAD_UNASSOCIATED;
     *ipp = ip;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -243,7 +243,7 @@ static int __xa_txn_get_prepared(
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__txn_get_prepared(env, xids, txns, count, retp, flags)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 #define XA_FLAGS                                                                                   \
@@ -274,9 +274,9 @@ static int __db_xa_open(char *xa_info, int rmid, long arg_flags)
     ret = 0;
 
     if (LF_ISSET(TMASYNC))
-        return (XAER_ASYNC);
+        return XAER_ASYNC;
     if (flags != TMNOFLAGS)
-        return (XAER_INVAL);
+        return XAER_INVAL;
 
     /* Verify if we already have this environment open. */
     if (__db_rmid_to_env(rmid, &env) == 0) {
@@ -285,15 +285,15 @@ static int __db_xa_open(char *xa_info, int rmid, long arg_flags)
         if ((ret = __xa_thread_enter(env, &ip)) == 0) {
             DB_ASSERT(env, ip != NULL);
             ENV_LEAVE(env, ip);
-            return (XA_OK);
+            return XA_OK;
         } else
-            return (XAER_RMERR);
+            return XAER_RMERR;
     }
 
     /* Open a new environment. */
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4545", "xa_open: Failure creating env handle"));
-        return (XAER_RMERR);
+        return XAER_RMERR;
     }
     if ((ret = dbenv->set_thread_count(dbenv, 25)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4546", "xa_open: Failure setting thread count"));
@@ -326,9 +326,9 @@ static int __db_xa_open(char *xa_info, int rmid, long arg_flags)
     /* Indicate that this thread is in an XA environment. */
     if ((ret = __xa_thread_enter(env, &ip)) == 0) {
         ENV_LEAVE(env, ip);
-        return (XA_OK);
+        return XA_OK;
     } else
-        return (XAER_RMERR);
+        return XAER_RMERR;
 
 err:
     (void)dbenv->close(dbenv, 0);
@@ -341,7 +341,7 @@ err:
     if (ret == DB_RUNRECOVERY)
         exit(1);
 
-    return (XAER_RMERR);
+    return XAER_RMERR;
 }
 
 /*
@@ -364,13 +364,13 @@ static int __db_xa_close(char *xa_info, int rmid, long arg_flags)
     flags = (u_long)arg_flags; /* Conversion for bit operations. */
 
     if (LF_ISSET(TMASYNC))
-        return (XAER_ASYNC);
+        return XAER_ASYNC;
     if (flags != TMNOFLAGS)
-        return (XAER_INVAL);
+        return XAER_INVAL;
 
     /* If the environment is closed, then we're done. */
     if (__db_rmid_to_env(rmid, &env) != 0)
-        return (XA_OK);
+        return XA_OK;
 
     /* Check if there are any pending transactions. */
     ENV_ENTER_RET(env, ip, ret);
@@ -383,7 +383,7 @@ static int __db_xa_close(char *xa_info, int rmid, long arg_flags)
     if (ret == DB_RUNRECOVERY)
         exit(1);
     else if (ret != 0)
-        return (XAER_RMFAIL);
+        return XAER_RMFAIL;
 
     /*
 	 * If we are calling close without ever having called open, then we
@@ -423,7 +423,7 @@ static int __db_xa_close(char *xa_info, int rmid, long arg_flags)
 err:
     ENV_LEAVE(env, ip);
 out:
-    return (ret == 0 ? XA_OK : ret);
+    return ret == 0 ? XA_OK : ret;
 }
 
 /*
@@ -444,16 +444,16 @@ static int __db_xa_start(XID *xid, int rmid, long arg_flags)
 
 #define OK_FLAGS (TMJOIN | TMRESUME | TMNOWAIT | TMASYNC | TMNOFLAGS)
     if (LF_ISSET(~OK_FLAGS))
-        return (XAER_INVAL);
+        return XAER_INVAL;
 
     if (LF_ISSET(TMJOIN) && LF_ISSET(TMRESUME))
-        return (XAER_INVAL);
+        return XAER_INVAL;
 
     if (LF_ISSET(TMASYNC))
-        return (XAER_ASYNC);
+        return XAER_ASYNC;
 
     if (__db_rmid_to_env(rmid, &env) != 0)
-        return (XAER_PROTO);
+        return XAER_PROTO;
     dbenv = env->dbenv;
 
     /* Die if the environment is corrupted. */
@@ -467,7 +467,7 @@ static int __db_xa_start(XID *xid, int rmid, long arg_flags)
 	 */
     if ((ret = __db_xid_to_txn(env, xid, &td)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4550", "xa_start: failure mapping xid"));
-        return (XAER_RMFAIL);
+        return XAER_RMFAIL;
     }
 
     /*
@@ -477,14 +477,14 @@ static int __db_xa_start(XID *xid, int rmid, long arg_flags)
 	 */
     if (td != NULL) {
         if (td->xa_br_status == TXN_XA_DEADLOCKED)
-            return (XA_RBDEADLOCK);
+            return XA_RBDEADLOCK;
         if (td->xa_br_status == TXN_XA_ROLLEDBACK)
-            return (XA_RBOTHER);
+            return XA_RBOTHER;
     }
     if ((ret = __xa_get_txn(env, xid, td, &txnp, flags, 0)) != 0)
-        return (ret);
+        return ret;
 
-    return (XA_OK);
+    return XA_OK;
 }
 
 /*
@@ -502,35 +502,35 @@ static int __db_xa_end(XID *xid, int rmid, long arg_flags)
 
     flags = (u_long)arg_flags; /* Convert for bit manipulation. */
     if (flags != TMNOFLAGS && !LF_ISSET(TMSUSPEND | TMSUCCESS | TMFAIL))
-        return (XAER_INVAL);
+        return XAER_INVAL;
 
     if (__db_rmid_to_env(rmid, &env) != 0)
-        return (XAER_PROTO);
+        return XAER_PROTO;
     dbenv = env->dbenv;
 
     if ((ret = __db_xid_to_txn(env, xid, &td)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4551", "xa_end: failure mapping xid"));
-        return (XAER_RMFAIL);
+        return XAER_RMFAIL;
     }
     if (td == NULL)
-        return (XAER_NOTA);
+        return XAER_NOTA;
 
     if ((ret = __xa_get_txn(env, xid, td, &txn, flags, 1)) != 0)
-        return (ret);
+        return ret;
 
     /* We are ending; make sure there are no open cursors. */
     if (txn->cursors != 0) {
         dbenv->err(dbenv, EINVAL, DB_STR("4552", "xa_end: cannot end with open cursors"));
-        return (XAER_RMERR);
+        return XAER_RMERR;
     }
 
     if (td != txn->td) {
         dbenv->err(dbenv, ret, DB_STR("4553", "xa_end: txn_detail mismatch"));
-        return (XAER_RMERR);
+        return XAER_RMERR;
     }
 
     if (td->xa_br_status == TXN_XA_DEADLOCKED)
-        return (XA_RBDEADLOCK);
+        return XA_RBDEADLOCK;
 
     /*
 	 * This happens if this process timed out,
@@ -540,14 +540,14 @@ static int __db_xa_end(XID *xid, int rmid, long arg_flags)
 	 */
     if (td->status == TXN_NEED_ABORT) {
         if (txn->abort(txn) != 0)
-            return (XAER_RMERR);
+            return XAER_RMERR;
         __xa_put_txn(env, txn);
-        return (XA_RBOTHER);
+        return XA_RBOTHER;
     }
 
     if (td->xa_br_status == TXN_XA_IDLE) {
         dbenv->err(dbenv, EINVAL, DB_STR("4554", "xa_end: ending transaction that is idle"));
-        return (XAER_PROTO);
+        return XAER_PROTO;
     }
 
     /*
@@ -563,7 +563,7 @@ static int __db_xa_end(XID *xid, int rmid, long arg_flags)
     } else {
         __xa_put_txn(env, txn);
     }
-    return (XA_OK);
+    return XA_OK;
 }
 
 /*
@@ -636,9 +636,9 @@ static int __db_xa_prepare(XID *xid, int rmid, long arg_flags)
     ret = 0;
 
     if (LF_ISSET(TMASYNC))
-        return (XAER_ASYNC);
+        return XAER_ASYNC;
     if (flags != TMNOFLAGS)
-        return (XAER_INVAL);
+        return XAER_INVAL;
 
     /*
 	 * We need to know if we've ever called prepare on this.
@@ -647,7 +647,7 @@ static int __db_xa_prepare(XID *xid, int rmid, long arg_flags)
 	 * it's ever called again, it's an error.
 	 */
     if (__db_rmid_to_env(rmid, &env) != 0)
-        return (XAER_PROTO);
+        return XAER_PROTO;
     dbenv = env->dbenv;
 
     /*
@@ -658,43 +658,43 @@ static int __db_xa_prepare(XID *xid, int rmid, long arg_flags)
     if (ret == DB_RUNRECOVERY) {
         corrupted_env(env, rmid);
         if (__db_rmid_to_env(rmid, &env) != 0)
-            return (XAER_PROTO);
+            return XAER_PROTO;
         dbenv = env->dbenv;
     }
 
     if ((ret = __db_xid_to_txn(env, xid, &td)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4555", "xa_prepare: failure mapping xid"));
-        return (XAER_RMFAIL);
+        return XAER_RMFAIL;
     }
     if (td == NULL) {
         dbenv->err(dbenv, EINVAL, DB_STR("4556", "xa_prepare: xid not found"));
-        return (XAER_NOTA);
+        return XAER_NOTA;
     }
 
     if (td->xa_br_status == TXN_XA_DEADLOCKED)
-        return (XA_RBDEADLOCK);
+        return XA_RBDEADLOCK;
     if (td->xa_br_status == TXN_XA_ROLLEDBACK)
-        return (XA_RBOTHER);
+        return XA_RBOTHER;
 
     if (td->xa_br_status != TXN_XA_ACTIVE && td->xa_br_status != TXN_XA_IDLE) {
         dbenv->err(dbenv, EINVAL,
                    DB_STR("4557", "xa_prepare: transaction neither active nor idle"));
-        return (XAER_PROTO);
+        return XAER_PROTO;
     }
 
     /* Now, fill in the global transaction structure. */
     if ((ret = __xa_get_txn(env, xid, td, &txnp, TMJOIN, 0)) != 0)
-        return (ret);
+        return ret;
 
     if ((ret = txnp->prepare(txnp, (uint8_t *)xid->data)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4558", "xa_prepare: txnp->prepare failed"));
         td->xa_br_status = TXN_XA_IDLE;
-        return (XAER_RMERR);
+        return XAER_RMERR;
     }
     td->xa_br_status = TXN_XA_PREPARED;
 
     __xa_put_txn(env, txnp);
-    return (XA_OK);
+    return XA_OK;
 }
 
 /*
@@ -714,18 +714,18 @@ static int __db_xa_commit(XID *xid, int rmid, long arg_flags)
     ret = 0;
 
     if (LF_ISSET(TMASYNC))
-        return (XAER_ASYNC);
+        return XAER_ASYNC;
 #undef OK_FLAGS
 #define OK_FLAGS (TMNOFLAGS | TMNOWAIT | TMONEPHASE)
     if (LF_ISSET(~OK_FLAGS))
-        return (XAER_INVAL);
+        return XAER_INVAL;
 
     /*
 	 * We need to know if we've ever called prepare on this.
 	 * We can verify this by examining the xa_status field.
 	 */
     if (__db_rmid_to_env(rmid, &env) != 0)
-        return (XAER_PROTO);
+        return XAER_PROTO;
     dbenv = env->dbenv;
 
     /*
@@ -736,40 +736,40 @@ static int __db_xa_commit(XID *xid, int rmid, long arg_flags)
     if (ret == DB_RUNRECOVERY) {
         corrupted_env(env, rmid);
         if (__db_rmid_to_env(rmid, &env) != 0)
-            return (XAER_PROTO);
+            return XAER_PROTO;
         dbenv = env->dbenv;
     }
 
     if ((ret = __db_xid_to_txn(env, xid, &td)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4559", "xa_commit: failure mapping xid"));
-        return (XAER_RMFAIL);
+        return XAER_RMFAIL;
     }
     if (td == NULL) {
         dbenv->err(dbenv, EINVAL, DB_STR("4560", "xa_commit: xid not found"));
-        return (XAER_NOTA);
+        return XAER_NOTA;
     }
 
     if (td->xa_br_status == TXN_XA_DEADLOCKED)
-        return (XA_RBDEADLOCK);
+        return XA_RBDEADLOCK;
 
     if (td->xa_br_status == TXN_XA_ROLLEDBACK)
-        return (XA_RBOTHER);
+        return XA_RBOTHER;
 
     if (LF_ISSET(TMONEPHASE) && td->xa_br_status != TXN_XA_IDLE) {
         dbenv->err(dbenv, EINVAL,
                    DB_STR("4561", "xa_commit: commiting transaction active in branch"));
-        return (XAER_PROTO);
+        return XAER_PROTO;
     }
 
     if (!LF_ISSET(TMONEPHASE) && td->xa_br_status != TXN_XA_PREPARED) {
         dbenv->err(dbenv, EINVAL,
                    DB_STR("4562", "xa_commit: attempting to commit unprepared transaction"));
-        return (XAER_PROTO);
+        return XAER_PROTO;
     }
 
     /* Now, fill in the global transaction structure. */
     if ((ret = __xa_get_txn(env, xid, td, &txnp, TMJOIN, 0)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Because this transaction is currently associated, commit will not free
@@ -778,11 +778,11 @@ static int __db_xa_commit(XID *xid, int rmid, long arg_flags)
 	 */
     if ((ret = txnp->commit(txnp, 0)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4563", "xa_commit: txnp->commit failed"));
-        return (XAER_RMERR);
+        return XAER_RMERR;
     }
 
     __xa_put_txn(env, txnp);
-    return (XA_OK);
+    return XA_OK;
 }
 
 /*
@@ -802,7 +802,7 @@ static int __db_xa_recover(XID *xids, long count, int rmid, long flags)
 
     /* If the environment is closed, then we're done. */
     if (__db_rmid_to_env(rmid, &env) != 0)
-        return (XAER_PROTO);
+        return XAER_PROTO;
 
     if (LF_ISSET(TMSTARTRSCAN))
         newflags = DB_FIRST;
@@ -814,10 +814,10 @@ static int __db_xa_recover(XID *xids, long count, int rmid, long flags)
     rval = 0;
     if ((ret = __xa_txn_get_prepared(env, xids, NULL, count, &rval, newflags)) != 0) {
         env->dbenv->err(env->dbenv, ret, DB_STR("4564", "xa_recover: txn_get_prepared failed"));
-        return (XAER_RMERR);
+        return XAER_RMERR;
     }
 
-    return (rval);
+    return rval;
 }
 
 /*
@@ -837,12 +837,12 @@ static int __db_xa_rollback(XID *xid, int rmid, long arg_flags)
     ret = 0;
 
     if (LF_ISSET(TMASYNC))
-        return (XAER_ASYNC);
+        return XAER_ASYNC;
     if (flags != TMNOFLAGS)
-        return (XAER_INVAL);
+        return XAER_INVAL;
 
     if (__db_rmid_to_env(rmid, &env) != 0)
-        return (XAER_PROTO);
+        return XAER_PROTO;
     dbenv = env->dbenv;
 
     /*
@@ -853,48 +853,48 @@ static int __db_xa_rollback(XID *xid, int rmid, long arg_flags)
     if (ret == DB_RUNRECOVERY) {
         corrupted_env(env, rmid);
         if (__db_rmid_to_env(rmid, &env) != 0)
-            return (XAER_PROTO);
+            return XAER_PROTO;
         dbenv = env->dbenv;
     }
 
     if ((ret = __db_xid_to_txn(env, xid, &td)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4565", "xa_rollback: failure mapping xid"));
-        return (XAER_RMFAIL);
+        return XAER_RMFAIL;
     }
     if (td == NULL) {
         dbenv->err(dbenv, ret, DB_STR("4566", "xa_rollback: xid not found"));
-        return (XAER_NOTA);
+        return XAER_NOTA;
     }
 
     if (td->xa_br_status == TXN_XA_DEADLOCKED)
-        return (XA_RBDEADLOCK);
+        return XA_RBDEADLOCK;
 
     if (td->xa_br_status == TXN_XA_ROLLEDBACK)
-        return (XA_RBOTHER);
+        return XA_RBOTHER;
 
     if (td->xa_br_status != TXN_XA_ACTIVE && td->xa_br_status != TXN_XA_IDLE &&
         td->xa_br_status != TXN_XA_PREPARED) {
         dbenv->err(dbenv, EINVAL,
                    DB_STR_A("4567", "xa_rollback: transaction in invalid state %d", "%d"),
                    (int)td->xa_br_status);
-        return (XAER_PROTO);
+        return XAER_PROTO;
     }
 
     /* Now, fill in the global transaction structure. */
     if ((ret = __xa_get_txn(env, xid, td, &txnp, TMJOIN, 0)) != 0)
-        return (ret);
+        return ret;
     /*
 	 * Normally abort frees the txnp, but if this is an associated XA
 	 * transaction, then abort will not free it; we do that below.
 	 */
     if ((ret = txnp->abort(txnp)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4568", "xa_rollback: failure aborting transaction"));
-        return (XAER_RMERR);
+        return XAER_RMERR;
     }
 
     __xa_put_txn(env, txnp);
 
-    return (XA_OK);
+    return XA_OK;
 }
 
 /*
@@ -916,12 +916,12 @@ static int __db_xa_forget(XID *xid, int rmid, long arg_flags)
     flags = (u_long)arg_flags; /* Conversion for bit operations. */
 
     if (LF_ISSET(TMASYNC))
-        return (XAER_ASYNC);
+        return XAER_ASYNC;
     if (flags != TMNOFLAGS)
-        return (XAER_INVAL);
+        return XAER_INVAL;
 
     if (__db_rmid_to_env(rmid, &env) != 0)
-        return (XAER_PROTO);
+        return XAER_PROTO;
     dbenv = env->dbenv;
 
     /*
@@ -929,23 +929,23 @@ static int __db_xa_forget(XID *xid, int rmid, long arg_flags)
 	 */
     if ((ret = __db_xid_to_txn(env, xid, &td)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4569", "xa_forget: failure mapping xid"));
-        return (XAER_RMFAIL);
+        return XAER_RMFAIL;
     }
     if (td == NULL) {
         dbenv->err(dbenv, ret, DB_STR("4570", "xa_forget: xid not found"));
-        return (XA_OK);
+        return XA_OK;
     }
 
     if ((ret = __xa_get_txn(env, xid, td, &txnp, TMJOIN, 0)) != 0)
-        return (ret);
+        return ret;
 
     if ((ret = txnp->discard(txnp, 0)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4571", "xa_forget: txnp->discard failed"));
-        return (XAER_RMFAIL);
+        return XAER_RMFAIL;
     }
 
     __xa_put_txn(env, txnp);
-    return (XA_OK);
+    return XA_OK;
 }
 
 /*
@@ -956,5 +956,5 @@ static int __db_xa_forget(XID *xid, int rmid, long arg_flags)
 static int __db_xa_complete(int *handle, int *retval, int rmid, long flags)
 {
 
-    return (XAER_INVAL);
+    return XAER_INVAL;
 }

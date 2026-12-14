@@ -42,7 +42,7 @@ char *argv[];
         ++progname;
 
     if ((ret = version_check()) != 0)
-        return (ret);
+        return ret;
 
     home = passwd = NULL;
     timestamp = 0;
@@ -65,23 +65,23 @@ char *argv[];
             if (passwd != NULL) {
                 fprintf(stderr, DB_STR("5137", "Password may not be specified twice"));
                 free(passwd);
-                return (EXIT_FAILURE);
+                return EXIT_FAILURE;
             }
             passwd = strdup(optarg);
             memset(optarg, 0, strlen(optarg));
             if (passwd == NULL) {
                 fprintf(stderr, DB_STR_A("5021", "%s: strdup: %s\n", "%s %s\n"), progname,
                         strerror(errno));
-                return (EXIT_FAILURE);
+                return EXIT_FAILURE;
             }
             break;
         case 't':
             if ((ret = read_timestamp(optarg, &timestamp)) != 0)
-                return (ret);
+                return ret;
             break;
         case 'V':
             printf("%s\n", db_version(NULL, NULL, NULL));
-            return (EXIT_SUCCESS);
+            return EXIT_SUCCESS;
         case 'v':
             verbose = 1;
             break;
@@ -104,7 +104,7 @@ char *argv[];
 	 */
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "%s: db_env_create: %s\n", progname, db_strerror(ret));
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     dbenv->set_errfile(dbenv, stderr);
     dbenv->set_errpfx(dbenv, progname);
@@ -163,7 +163,7 @@ err:
     /* Resend any caught signal. */
     __db_util_sigresend();
 
-    return (exitval == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    return exitval == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 /*
@@ -230,7 +230,7 @@ time_t *timep;
     if ((t = localtime(&now)) == NULL) {
         fprintf(stderr, DB_STR_A("5023", "%s: localtime: %s\n", "%s %s\n"), progname,
                 strerror(errno));
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     /* [[CC]YY]MMDDhhmm[.SS] */
     if ((p = strchr(arg, '.')) == NULL)
@@ -283,16 +283,16 @@ terr:
                          "%s: out of range or illegal time specification: [[CC]YY]MMDDhhmm[.SS]",
                          "%s"),
                 progname);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
-    return (0);
+    return 0;
 }
 
 int usage()
 {
     (void)fprintf(stderr, "usage: %s %s\n", progname,
                   "[-cefVv] [-h home] [-P password] [-t [[CC]YY]MMDDhhmm[.SS]]");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }
 
 int version_check()
@@ -306,7 +306,7 @@ int version_check()
                 DB_STR_A("5025", "%s: version %d.%d doesn't match library version %d.%d\n",
                          "%s %d %d %d %d\n"),
                 progname, DB_VERSION_MAJOR, DB_VERSION_MINOR, v_major, v_minor);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
-    return (0);
+    return 0;
 }

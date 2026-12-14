@@ -56,7 +56,7 @@ static double now(void)
 {
     struct timespec ts;
     (void)clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (ts.tv_sec + ts.tv_nsec / 1e9);
+    return ts.tv_sec + ts.tv_nsec / 1e9;
 }
 
 static void *worker(void *arg)
@@ -70,7 +70,7 @@ static void *worker(void *arg)
     unsigned seed = (unsigned)(id * 7919 + 13);
 
     if ((vb = malloc((size_t)(valsz > 0 ? valsz : 1))) == NULL)
-        return (NULL);
+        return NULL;
     memset(vb, 'v', (size_t)(valsz > 0 ? valsz : 1));
 
     while (!stop) {
@@ -112,7 +112,7 @@ next:;
     total_txn += ntxn;
     total_row += nrow;
     (void)pthread_mutex_unlock(&acc);
-    return (NULL);
+    return NULL;
 }
 
 int main(int argc, char **argv)
@@ -128,7 +128,7 @@ int main(int argc, char **argv)
                 "usage: %s <dir> <threads> <secs> <rows/txn> "
                 "<valsz> <empty_data 0|1>\n",
                 argv[0]);
-        return (2);
+        return 2;
     }
     home = argv[1];
     nthreads = atoi(argv[2]);
@@ -139,7 +139,7 @@ int main(int argc, char **argv)
 
     if ((ret = db_env_create(&env, 0)) != 0) {
         fprintf(stderr, "env_create: %s\n", db_strerror(ret));
-        return (2);
+        return 2;
     }
     env->set_errfile(env, stderr);
     (void)env->set_cachesize(env, 0, 512 * 1024 * 1024, 1);
@@ -155,14 +155,14 @@ int main(int argc, char **argv)
                              DB_THREAD,
                          0644)) != 0) {
         fprintf(stderr, "env->open: %s\n", db_strerror(ret));
-        return (2);
+        return 2;
     }
     if ((ret = db_create(&dbp, env, 0)) != 0)
-        return (2);
+        return 2;
     if ((ret = dbp->open(dbp, NULL, "d0.db", NULL, DB_BTREE, DB_CREATE | DB_AUTO_COMMIT | DB_THREAD,
                          0644)) != 0) {
         fprintf(stderr, "db->open: %s\n", db_strerror(ret));
-        return (2);
+        return 2;
     }
 
     th = calloc((size_t)nthreads, sizeof(*th));
@@ -177,7 +177,7 @@ int main(int argc, char **argv)
 
     if ((ret = env->log_stat(env, &ls, 0)) != 0) {
         fprintf(stderr, "log_stat: %s\n", db_strerror(ret));
-        return (2);
+        return 2;
     }
 
     printf("threads=%d rows_per_txn=%d valsz=%d empty_data=%d secs=%.2f\n", nthreads, rows_per_txn,
@@ -199,5 +199,5 @@ int main(int argc, char **argv)
     free(th);
     (void)dbp->close(dbp, 0);
     (void)env->close(env, 0);
-    return (0);
+    return 0;
 }

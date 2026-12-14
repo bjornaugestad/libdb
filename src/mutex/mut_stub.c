@@ -27,7 +27,7 @@ static int __db_nomutex(env)
 ENV *env;
 {
     __db_errx(env, DB_STR("2001", "library build did not include support for mutexes"));
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 }
 
 int __mutex_alloc_pp(dbenv, flags, indxp)
@@ -45,7 +45,7 @@ uint32_t flags;
 db_mutex_t *indxp;
 {
     *indxp = MUTEX_INVALID;
-    return (0);
+    return 0;
 }
 
 void __mutex_clear(env, mutex) ENV *env;
@@ -65,7 +65,7 @@ ENV *env;
 db_mutex_t *indxp;
 {
     *indxp = MUTEX_INVALID;
-    return (0);
+    return 0;
 }
 
 int __mutex_get_align(dbenv, alignp)

@@ -599,7 +599,7 @@ err:
         free(rkey.data);
     free(data.data);
     free_keys(part_keys);
-    return (rval);
+    return rval;
 }
 
 /*
@@ -615,7 +615,7 @@ LDG *ldg;
 
     if ((ret = db_env_create(dbenvp, 0)) != 0) {
         fprintf(stderr, "%s: db_env_create: %s\n", ldg->progname, db_strerror(ret));
-        return (ret);
+        return ret;
     }
     dbenv = *dbenvp;
     dbenv->set_errfile(dbenv, stderr);
@@ -623,13 +623,13 @@ LDG *ldg;
     if (ldg->passwd != NULL &&
         (ret = dbenv->set_encrypt(dbenv, ldg->passwd, DB_ENCRYPT_AES)) != 0) {
         dbenv->err(dbenv, ret, "set_passwd");
-        return (ret);
+        return ret;
     }
     if ((ret = db_init(dbenv, ldg->home, ldg->cache, &ldg->private)) != 0)
-        return (ret);
+        return ret;
     dbenv->app_private = ldg;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -649,7 +649,7 @@ int *is_private;
     /* We may be loading into a live environment.  Try and join. */
     flags = DB_USE_ENVIRON | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN;
     if ((ret = dbenv->open(dbenv, home, flags, 0)) == 0)
-        return (0);
+        return 0;
     if (ret == DB_VERSION_MISMATCH || ret == DB_REP_LOCKOUT)
         goto err;
 
@@ -670,15 +670,15 @@ int *is_private;
     *is_private = 1;
     if ((ret = dbenv->set_cachesize(dbenv, 0, cache, 1)) != 0) {
         dbenv->err(dbenv, ret, "set_cachesize");
-        return (1);
+        return 1;
     }
     if ((ret = dbenv->open(dbenv, home, flags, 0)) == 0)
-        return (0);
+        return 0;
 
     /* An environment is required. */
 err:
     dbenv->err(dbenv, ret, "DB_ENV->open");
-    return (1);
+    return 1;
 }
 
 #define FLAG(name, value, keyword, flag)                                                           \
@@ -767,7 +767,7 @@ int *keysp;
     for (; (name = *clp) != NULL; *--value = savech, ++clp) {
         if ((value = strchr(name, '=')) == NULL) {
             dbp->errx(dbp, DB_STR("5081", "command-line configuration uses name=value format"));
-            return (1);
+            return 1;
         }
         savech = *value;
         *value++ = '\0';
@@ -777,7 +777,7 @@ int *keysp;
                 free(*subdbp);
             if ((*subdbp = strdup(value)) == NULL) {
                 dbp->err(dbp, ENOMEM, NULL);
-                return (1);
+                return 1;
             }
             continue;
         }
@@ -788,7 +788,7 @@ int *keysp;
                 *keysp = 0;
             else {
                 badnum(dbenv);
-                return (1);
+                return 1;
             }
             continue;
         }
@@ -809,12 +809,12 @@ int *keysp;
 
         dbp->errx(dbp, DB_STR_A("5082", "unknown command-line configuration keyword \"%s\"", "%s"),
                   name);
-        return (1);
+        return 1;
     }
     if (heap_gbytes != 0 || heap_bytes != 0)
         if ((ret = dbp->set_heapsize(dbp, heap_gbytes, heap_bytes, 0)) != 0)
             goto heaperr;
-    return (0);
+    return 0;
 
 nameerr:
     dbp->err(dbp, ret, "%s: %s=%s", G(progname), name, value);
@@ -824,7 +824,7 @@ heaperr:
                  heap_bytes);
     }
 err:
-    return (1);
+    return 1;
 }
 
 /*
@@ -1091,7 +1091,7 @@ err:
         *part_keyp = NULL;
         free_keys(keys);
     }
-    return (ret);
+    return ret;
 }
 
 void free_keys(part_keys) DBT *part_keys;
@@ -1219,7 +1219,7 @@ char *instr, **outstrp;
 	 * be able to duplicate it.
 	 */
     if ((outstr = malloc(strlen(instr) + 1)) == NULL)
-        return (ENOMEM);
+        return ENOMEM;
 
     *outstrp = outstr;
 
@@ -1235,7 +1235,7 @@ char *instr, **outstrp;
 
     *outstr = '\0';
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1259,7 +1259,7 @@ DBT *dbtp;
         if (c1 == EOF) {
             if (len == 0) {
                 G(endofile) = G(endodata) = 1;
-                return (0);
+                return 0;
             }
             return (badend(dbenv));
         }
@@ -1272,7 +1272,7 @@ DBT *dbtp;
                         strcmp(buf, "DATA=END\n") != 0)
                         return (badend(dbenv));
                     G(endodata) = 1;
-                    return (0);
+                    return 0;
                 }
                 continue;
             }
@@ -1292,7 +1292,7 @@ DBT *dbtp;
             dbtp->ulen *= 2;
             if ((dbtp->data = realloc(dbtp->data, dbtp->ulen)) == NULL) {
                 dbenv->err(dbenv, ENOMEM, NULL);
-                return (1);
+                return 1;
             }
             p = (uint8_t *)dbtp->data + len;
         }
@@ -1301,7 +1301,7 @@ DBT *dbtp;
     }
     dbtp->size = len;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1324,7 +1324,7 @@ DBT *dbtp;
         if (c1 == EOF) {
             if (len == 0) {
                 G(endofile) = G(endodata) = 1;
-                return (0);
+                return 0;
             }
             return (badend(dbenv));
         }
@@ -1337,7 +1337,7 @@ DBT *dbtp;
                         strcmp(buf, "DATA=END\n") != 0)
                         return (badend(dbenv));
                     G(endodata) = 1;
-                    return (0);
+                    return 0;
                 }
                 continue;
             }
@@ -1348,7 +1348,7 @@ DBT *dbtp;
             dbtp->ulen *= 2;
             if ((dbtp->data = realloc(dbtp->data, dbtp->ulen)) == NULL) {
                 dbenv->err(dbenv, ENOMEM, NULL);
-                return (1);
+                return 1;
             }
             p = (uint8_t *)dbtp->data + len;
         }
@@ -1357,7 +1357,7 @@ DBT *dbtp;
     }
     dbtp->size = len;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1376,12 +1376,12 @@ int ishex;
 
     if (fgets(buf, sizeof(buf), stdin) == NULL) {
         G(endofile) = G(endodata) = 1;
-        return (0);
+        return 0;
     }
 
     if (strcmp(buf, "DATA=END\n") == 0) {
         G(endodata) = 1;
-        return (0);
+        return 0;
     }
 
     if (buf[0] != ' ')
@@ -1414,7 +1414,7 @@ int ishex;
 
     *((db_recno_t *)dbtp->data) = recno;
     dbtp->size = sizeof(db_recno_t);
-    return (0);
+    return 0;
 
 err:
     return (badend(dbenv));
@@ -1450,7 +1450,7 @@ int badend(dbenv)
 DB_ENV *dbenv;
 {
     dbenv->errx(dbenv, DB_STR("5090", "unexpected end of input data or key/data pair"));
-    return (1);
+    return 1;
 }
 
 /*
@@ -1463,7 +1463,7 @@ int usage()
                   "[-h home] [-P password] [-t btree | hash | recno | queue] db_file");
     (void)fprintf(stderr, "usage: %s %s\n", progname,
                   "-r lsn | fileid [-h home] [-P password] db_file");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }
 
 int version_check()
@@ -1477,7 +1477,7 @@ int version_check()
                 DB_STR_A("5091", "%s: version %d.%d doesn't match library version %d.%d\n",
                          "%s %d %d %d %d\n"),
                 progname, DB_VERSION_MAJOR, DB_VERSION_MINOR, v_major, v_minor);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
-    return (0);
+    return 0;
 }

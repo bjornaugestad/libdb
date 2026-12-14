@@ -73,7 +73,7 @@ int
 usage()
 {
     fprintf(stderr, " [-h <database_home_directory>]\n");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }
 
 int
@@ -195,7 +195,7 @@ err:
 
     /* Final status message and return. */
     printf("I'm all done.\n");
-    return (ret == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    return ret == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 /*
@@ -418,7 +418,7 @@ cursor_err:
 	}
     }
 
-    return (count);
+    return count;
 }
 
 /* Open a Berkeley DB database */
@@ -435,7 +435,7 @@ open_db(DB **dbpp, const char *progname, const char *file_name,
     if (ret != 0) {
 	fprintf(stderr, "%s: %s\n", progname,
 		db_strerror(ret));
-	return (EXIT_FAILURE);
+	return EXIT_FAILURE;
     }
 
     /* Point to the memory malloc'd by db_create() */
@@ -446,7 +446,7 @@ open_db(DB **dbpp, const char *progname, const char *file_name,
 	if (ret != 0) {
 	    dbp->err(dbp, ret,
 		"open_db: Attempt to set extra flags failed.");
-	    return (EXIT_FAILURE);
+	    return EXIT_FAILURE;
 	}
     }
 
@@ -466,7 +466,7 @@ open_db(DB **dbpp, const char *progname, const char *file_name,
     if (ret != 0) {
 	dbp->err(dbp, ret, "Database '%s' open failed",
 	    file_name);
-	return (EXIT_FAILURE);
+	return EXIT_FAILURE;
     }
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

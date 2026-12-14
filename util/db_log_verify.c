@@ -38,7 +38,7 @@ char *argv[];
         ++progname;
 
     if ((ret = version_check()) != 0)
-        return (ret);
+        return ret;
 
     dbenv = NULL;
     dbfile = dbname = home = lvhome = passwd = NULL;
@@ -88,13 +88,13 @@ char *argv[];
         case 'P':
             if ((ret = __os_strdup(NULL, optarg, &passwd)) != 0) {
                 __db_err(NULL, ret, "__os_strdup: ");
-                return (EXIT_FAILURE);
+                return EXIT_FAILURE;
             }
             memset(optarg, 0, strlen(optarg));
             break;
         case 'V':
             printf("%s\n", db_version(NULL, NULL, NULL));
-            return (EXIT_SUCCESS);
+            return EXIT_SUCCESS;
         case 'v':
             lvconfig.verbose = 1;
             break;
@@ -204,7 +204,7 @@ err:
     if (passwd != NULL)
         __os_free(NULL, passwd);
 
-    return (exitval == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    return exitval == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 int usage()
@@ -215,7 +215,7 @@ int usage()
             "[-P password] [-C cache size in megabytes]", "[-d db file name] [-D db name]",
             "[-b file/offset] [-e file/offset]", "[-s start time] [-z end time]");
 
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }
 
 int version_check()
@@ -229,9 +229,9 @@ int version_check()
                 DB_STR_A("5003", "%s: version %d.%d doesn't match library version %d.%d\n",
                          "%s %d %d %d %d\n"),
                 progname, DB_VERSION_MAJOR, DB_VERSION_MINOR, v_major, v_minor);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -293,7 +293,7 @@ db_recops op;
 err:
     if (buf != NULL)
         __os_free(dbenv->env, buf);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -311,14 +311,14 @@ DB_LSN *lsnp;
 	 * Expected format is: lsn.file/lsn.offset.
 	 */
     if ((p = strchr(arg, '/')) == NULL)
-        return (1);
+        return 1;
     *p = '\0';
 
     if (__db_getulong(NULL, progname, arg, 0, UINT32_MAX, &uval))
-        return (1);
+        return 1;
     lsnp->file = uval;
     if (__db_getulong(NULL, progname, p + 1, 0, UINT32_MAX, &uval))
-        return (1);
+        return 1;
     lsnp->offset = uval;
-    return (0);
+    return 0;
 }

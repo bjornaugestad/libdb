@@ -76,7 +76,7 @@
 static int fail(const char *what, int ret)
 {
     fprintf(stderr, "FAIL curadj_dup_partition: %s: %s\n", what, db_strerror(ret));
-    return (1);
+    return 1;
 }
 
 int main(int argc, char *argv[])
@@ -168,7 +168,7 @@ int main(int argc, char *argv[])
     if (ret == 0 && (key.size != 1 || memcmp(key.data, "K", 1) != 0)) {
         fprintf(stderr, "FAIL curadj_dup_partition: parked cursor left "
                         "its key after the off-page dup conversion\n");
-        return (1);
+        return 1;
     }
 
     /* It must also still be able to walk the whole duplicate set. */
@@ -179,7 +179,7 @@ int main(int argc, char *argv[])
                 "FAIL curadj_dup_partition: parked cursor "
                 "reached %lu of %d duplicates\n",
                 (unsigned long)nreach, NDUPS);
-        return (1);
+        return 1;
     }
 
     if ((ret = other->close(other)) != 0)
@@ -194,5 +194,5 @@ int main(int argc, char *argv[])
     printf("PASS curadj_dup_partition: off-page dup conversion adjusted a "
            "parked cursor on a DB_THREAD handle (%lu dups reachable)\n",
            (unsigned long)nreach);
-    return (0);
+    return 0;
 }

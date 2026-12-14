@@ -82,12 +82,12 @@ static DB_THREAD_INFO *myinfo(ENV *env)
 
     pid = getpid();
     if ((htab = env->thr_hashtab) == NULL)
-        return (NULL);
+        return NULL;
     for (i = 0; i < env->thr_nbucket; i++)
         SH_TAILQ_FOREACH(ip, &htab[i], dbth_links, __db_thread_info)
     if (ip->dbth_pid == pid && ip->dbth_state != THREAD_SLOT_NOT_IN_USE)
-        return (ip);
-    return (NULL);
+        return ip;
+    return NULL;
 }
 
 /* A pid that is definitely dead: fork, exit immediately, reap. */
@@ -99,9 +99,9 @@ static pid_t deadpid()
     if ((pid = fork()) == 0)
         _exit(0);
     if (pid < 0)
-        return (-1);
+        return -1;
     (void)waitpid(pid, &status, 0);
-    return (pid);
+    return pid;
 }
 
 int main(argc, argv)
@@ -127,11 +127,11 @@ char **argv;
 
     if (argc != 2) {
         fprintf(stderr, "usage: %s <home>\n", argv[0]);
-        return (2);
+        return 2;
     }
 
     if ((ret = db_env_create(&dbenv, 0)) != 0)
-        return (2);
+        return 2;
     dbenv->set_errfile(dbenv, stderr);
     (void)dbenv->set_cachesize(dbenv, 0, 8 * 1024 * 1024, 1);
     (void)dbenv->set_flags(dbenv, DB_TXN_NOSYNC, 1);
@@ -143,17 +143,17 @@ char **argv;
                                DB_THREAD,
                            0)) != 0) {
         dbenv->err(dbenv, ret, "env open");
-        return (2);
+        return 2;
     }
     env = dbenv->env;
     dbmp = env->mp_handle;
 
     if ((ret = db_create(&db, dbenv, 0)) != 0)
-        return (2);
+        return 2;
     if ((ret = db->open(db, NULL, "dead.db", NULL, DB_BTREE, DB_CREATE | DB_AUTO_COMMIT | DB_THREAD,
                         0)) != 0) {
         dbenv->err(dbenv, ret, "db open");
-        return (2);
+        return 2;
     }
     memset(vbuf, 'd', sizeof(vbuf));
     for (i = 0; i < 2000; i++) {
@@ -166,7 +166,7 @@ char **argv;
         data.size = sizeof(vbuf);
         if ((ret = db->put(db, NULL, &key, &data, 0)) != 0) {
             dbenv->err(dbenv, ret, "load");
-            return (2);
+            return 2;
         }
     }
     (void)dbenv->txn_checkpoint(dbenv, 0, 0, DB_FORCE);
@@ -186,27 +186,27 @@ char **argv;
 	 */
     if ((ret = __env_set_state(env, &ip, THREAD_ACTIVE)) != 0) {
         dbenv->err(dbenv, ret, "set_state");
-        return (2);
+        return 2;
     }
     if ((ret = __memp_fget(mpf, &pgno, ip, NULL, 0, &h)) != 0) {
         dbenv->err(dbenv, ret, "fget");
-        return (2);
+        return 2;
     }
     bhp = PAGE_TO_BH(h);
     infop = &dbmp->reginfo[bhp->region];
     if ((ret = __memp_fput(mpf, ip, h, DB_PRIORITY_UNCHANGED)) != 0) {
         dbenv->err(dbenv, ret, "fput");
-        return (2);
+        return 2;
     }
 
     if (ip == NULL) {
         printf("FAIL opt-deadpin no DB_THREAD_INFO for this process "
                "(thread region missing?)\n");
-        return (1);
+        return 1;
     }
     if ((dead = deadpid()) < 0) {
         printf("FAIL opt-deadpin could not create a dead pid\n");
-        return (1);
+        return 1;
     }
 
     printf("opt-deadpin: frame=%p pgno=%lu region=%d owner_pid=%ld "
@@ -223,7 +223,7 @@ char **argv;
             break;
     if (lp == &list[ip->dbth_pinmax]) {
         printf("FAIL opt-deadpin no free pin slot\n");
-        return (1);
+        return 1;
     }
     lp->b_ref = R_OFFSET(infop, bhp);
     lp->region = bhp->region;
@@ -258,9 +258,9 @@ char **argv;
 
     if (fails != 0) {
         printf("FAIL opt-deadpin %d of 5 assertions failed\n", fails);
-        return (1);
+        return 1;
     }
     printf("VERDICT opt-deadpin dead-process pin does NOT block eviction; "
            "live pin does; 5/5 assertions\n");
-    return (0);
+    return 0;
 }

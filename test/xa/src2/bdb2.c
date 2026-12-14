@@ -40,14 +40,14 @@ static int writedb(DB *dbp, void *buf, uint32_t size)
     ret = dbp->put(dbp, NULL, &key, &data, DB_NOOVERWRITE);
     switch (ret) {
     case 0:
-        return (EXIT_SUCCESS);
+        return EXIT_SUCCESS;
     case DB_KEYEXIST:
-        return (EXIT_SUCCESS);
+        return EXIT_SUCCESS;
     case DB_LOCK_DEADLOCK:
-        return (EXIT_SUCCESS);
+        return EXIT_SUCCESS;
     default:
         userlog("put: %s", db_strerror(ret));
-        return (-1);
+        return -1;
     }
 }
 

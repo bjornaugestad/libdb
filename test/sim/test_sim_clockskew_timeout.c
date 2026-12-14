@@ -108,7 +108,7 @@ static void *helper(arg) void *arg;
         (void)g_env->lock_put(g_env, &req.lock);
     g_helper_ret = ret;
     g_helper_done = 1;
-    return (NULL);
+    return NULL;
 }
 
 int main(argc, argv)
@@ -126,7 +126,7 @@ char *argv[];
 
     (void)snprintf(cmd, sizeof(cmd), "rm -rf %s && mkdir -p %s", HOME, HOME);
     if (system(cmd) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     /* Hard wall-clock guard against a hung (lost) timeout. */
     (void)signal(SIGALRM, on_alarm);
@@ -213,14 +213,14 @@ char *argv[];
                 "test_sim_clockskew_timeout: FAIL -- waiter "
                 "never resolved under clock skew (seed 0x%llx)\n",
                 (unsigned long long)g_seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     if (g_helper_ret != DB_LOCK_NOTGRANTED && g_helper_ret != DB_LOCK_DEADLOCK) {
         fprintf(stderr,
                 "test_sim_clockskew_timeout: FAIL -- waiter "
                 "resolved with unexpected ret %d (%s) (seed 0x%llx)\n",
                 g_helper_ret, db_strerror(g_helper_ret), (unsigned long long)g_seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     printf("test_sim_clockskew_timeout: PASS -- lock timeout fired "
@@ -228,9 +228,9 @@ char *argv[];
            "no hang, no corruption (seed 0x%llx)\n",
            g_helper_ret == DB_LOCK_NOTGRANTED ? "NOTGRANTED" : "DEADLOCK",
            __db_sim_clock_fire_count(), (unsigned long long)g_seed);
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 
 envfail:
     fprintf(stderr, "test_sim_clockskew_timeout: setup failed: %s\n", db_strerror(ret));
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }

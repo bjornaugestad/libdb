@@ -47,16 +47,16 @@ static DB *open_inmem_recno(int renumber)
     DB *dbp = NULL;
 
     if (db_create(&dbp, NULL, 0) != 0)
-        return (NULL);
+        return NULL;
     if (renumber && dbp->set_flags(dbp, DB_RENUMBER) != 0) {
         (void)dbp->close(dbp, 0);
-        return (NULL);
+        return NULL;
     }
     if (dbp->open(dbp, NULL, NULL, NULL, DB_RECNO, DB_CREATE, 0600) != 0) {
         (void)dbp->close(dbp, 0);
-        return (NULL);
+        return NULL;
     }
-    return (dbp);
+    return dbp;
 }
 
 /* Append one data item; return the assigned record number (0 on failure). */
@@ -73,8 +73,8 @@ static db_recno_t recno_append(DB *dbp, const void *buf, size_t len)
     data.data = (void *)buf;
     data.size = (uint32_t)len;
     if (dbp->put(dbp, NULL, &key, &data, DB_APPEND) != 0)
-        return (0);
-    return (rec);
+        return 0;
+    return rec;
 }
 
 /*

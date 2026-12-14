@@ -40,7 +40,7 @@
         if (ret != 0) {                                                                            \
             __lv_on_bdbop_err(ret);                                                                \
             __db_err(dbenv->env, ret, "\n%s", funct);                                              \
-            return (ret);                                                                          \
+            return ret;                                                                          \
         }                                                                                          \
     } while (0)
 
@@ -51,7 +51,7 @@
             __lv_on_bdbop_err(ret);                                                                \
             if (ret != excpt) {                                                                    \
                 __db_err(dbenv->env, ret, "\n%s", funct);                                          \
-                return (ret);                                                                      \
+                return ret;                                                                      \
             }                                                                                      \
         }                                                                                          \
     } while (0)
@@ -173,13 +173,13 @@ int __create_log_vrfy_info(const DB_LOG_VERIFY_CONFIG *cfg, DB_LOG_VRFY_INFO **l
 
     *lvinfopp = lvinfop;
 
-    return (0);
+    return 0;
 err:
     if (lvinfop->dbenv && ret != 0)
         __db_err(lvinfop->dbenv->env, ret, "__create_log_vrfy_info");
     (void)__destroy_log_vrfy_info(lvinfop);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -194,7 +194,7 @@ int __destroy_log_vrfy_info(DB_LOG_VRFY_INFO *lvinfop)
 
     ret = 0;
     if (lvinfop == NULL)
-        return (0);
+        return 0;
 
     if (lvinfop->txnaborts != NULL && (ret = __db_close(lvinfop->txnaborts, NULL, 0)) != 0)
         goto err;
@@ -223,7 +223,7 @@ int __destroy_log_vrfy_info(DB_LOG_VRFY_INFO *lvinfop)
 err:
     __os_free(NULL, lvinfop);
 
-    return (ret);
+    return ret;
 }
 
 /* Secondary index callback function for DB_LOG_VRFY_INFO->timelsn. */
@@ -252,7 +252,7 @@ static int __lv_seccbk_fname(DB *secdb, const DBT *key, const DBT *data, DBT *re
 out:
     if (freg != NULL && (tret = __free_filereg_info(freg)) != 0 && ret == 0)
         ret = tret;
-    return (ret);
+    return ret;
 }
 
 /* Secondary index callback function for DB_LOG_VRFY_INFO->txnpg. */
@@ -262,7 +262,7 @@ static int __lv_seccbk_txnpg(DB *secdb, const DBT *key, const DBT *data, DBT *re
     result->data = data->data;
     result->size = data->size;
 
-    return (0);
+    return 0;
 }
 
 /* Secondary index callback function for DB_LOG_VRFY_INFO->timelsn. */
@@ -275,7 +275,7 @@ static int __lv_seccbk_lsn(DB *secdb, const DBT *key, const DBT *data, DBT *resu
     result->data = &(lvti->timestamp);
     result->size = sizeof(lvti->timestamp);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -314,14 +314,14 @@ static int __lv_open_db(DB_ENV *dbenv, DB **dbpp, DB_THREAD_INFO *ip, const char
 
     *dbpp = dbp;
 
-    return (0);
+    return 0;
 err:
     if (dbenv != NULL && ret != 0)
         __db_err(dbenv->env, ret, "__lv_open_db");
     if (dbp != NULL)
         (void)__db_close(dbp, NULL, 0);
 
-    return (ret);
+    return ret;
 }
 
 /* Btree compare function for a [fileid, pgno] key. */
@@ -339,7 +339,7 @@ static int __lv_fidpgno_cmp(DB *db, const DBT *dbt1, const DBT *dbt2)
         ret = NUMCMP(pgno1, pgno2);
     }
 
-    return (ret);
+    return ret;
 }
 
 /* Btree compare function for a int32_t type of key. */
@@ -402,7 +402,7 @@ int __put_txn_vrfy_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_TXN_INFO *txn
            "__put_txn_vrfy_info");
     __os_free(lvinfo->dbenv->env, data.data);
 
-    return (0);
+    return 0;
 }
 
 /* Construct a key and data DBT from the structure. */
@@ -442,7 +442,7 @@ static int __lv_pack_txn_vrfy_info(const VRFY_TXN_INFO *txninfop, DBT *key, DBT 
     data->size = (uint32_t)bufsz;
     data->flags |= DB_DBT_MALLOC;
 err:
-    return (ret);
+    return ret;
 }
 
 /* Calculate a DBT array's total number of bytes to store. */
@@ -484,7 +484,7 @@ int __get_txn_vrfy_info(const DB_LOG_VRFY_INFO *lvinfo, uint32_t txnid, VRFY_TXN
     if (ret != DB_NOTFOUND)
         ret = __lv_unpack_txn_vrfy_info(txninfopp, &data);
 
-    return (ret);
+    return ret;
 }
 
 /* Construct a structure from a DBT. */
@@ -537,7 +537,7 @@ static int __lv_unpack_txn_vrfy_info(VRFY_TXN_INFO **txninfopp, const DBT *data)
 
     *txninfopp = buf;
 err:
-    return (ret);
+    return ret;
 }
 
 static int __lv_add_recycle_lsn(VRFY_TXN_INFO *txninfop, const DB_LSN *lsn)
@@ -551,7 +551,7 @@ static int __lv_add_recycle_lsn(VRFY_TXN_INFO *txninfop, const DB_LSN *lsn)
         goto err;
     txninfop->recycle_lsns[txninfop->num_recycle - 1] = *lsn;
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -612,7 +612,7 @@ err:
     if (ret != 0)
         __db_err(lvinfo->dbenv->env, ret, "__add_recycle_lsn_range");
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -728,7 +728,7 @@ err:
     if (csr != NULL && (tret = __dbc_close(csr)) != 0 && ret == 0)
         ret = tret;
     __os_free(lvinfo->dbenv->env, btbuf);
-    return (ret);
+    return ret;
 }
 
 /* Txninfo iteration handler to add recycle info for affected txns. */
@@ -746,7 +746,7 @@ static int __lv_add_recycle_handler(DB_LOG_VRFY_INFO *lvinfo, VRFY_TXN_INFO *txn
 	 */
     if (txninfop->txnid < param->min && txninfop->txnid > param->max) {
         ret = __free_txninfo(txninfop);
-        return (ret);
+        return ret;
     }
 
     ret = __lv_add_recycle_lsn(txninfop, &(param->recycle_lsn));
@@ -776,7 +776,7 @@ static int __lv_add_recycle_handler(DB_LOG_VRFY_INFO *lvinfo, VRFY_TXN_INFO *txn
         BDBOP(__os_realloc(lvinfo->dbenv->env, sizeof(VRFY_TXN_INFO *) * (param->ti2ul *= 2),
                            &(param->ti2u)));
 err:
-    return (ret);
+    return ret;
 }
 /*
  * PUBLIC: int __rem_last_recycle_lsn (VRFY_TXN_INFO *);
@@ -787,7 +787,7 @@ int __rem_last_recycle_lsn(VRFY_TXN_INFO *txninfop)
 
     ret = 0;
     if (txninfop->num_recycle == 0)
-        return (0);
+        return 0;
     txninfop->num_recycle--;
     if (txninfop->num_recycle > 0)
         BDBOP(
@@ -797,7 +797,7 @@ int __rem_last_recycle_lsn(VRFY_TXN_INFO *txninfop)
         txninfop->recycle_lsns = NULL;
     }
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -825,7 +825,7 @@ int __add_file_updated(VRFY_TXN_INFO *txninfop, const DBT *fileid, int32_t dbreg
     }
 
     if (found)
-        return (0);
+        return 0;
 
     /* Add file's uid into the array, deep copy from fileid. */
     txninfop->filenum++;
@@ -842,7 +842,7 @@ int __add_file_updated(VRFY_TXN_INFO *txninfop, const DBT *fileid, int32_t dbreg
     BDBOP(__os_realloc(NULL, txninfop->filenum * sizeof(int32_t), &(txninfop->dbregid)));
     txninfop->dbregid[txninfop->filenum - 1] = dbregid;
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -858,7 +858,7 @@ int __del_file_updated(VRFY_TXN_INFO *txninfop, const DBT *fileid)
     ret = 0;
 
     if (txninfop->filenum == 0)
-        return (0);
+        return 0;
 
     /*
 	 * If the array has an element identical to fileid, remove it. fileid
@@ -893,7 +893,7 @@ int __del_file_updated(VRFY_TXN_INFO *txninfop, const DBT *fileid)
         __os_free(NULL, pdbtdata);
     }
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -912,7 +912,7 @@ int __clear_fileups(VRFY_TXN_INFO *txninfop)
     txninfop->dbregid = NULL;
     txninfop->filenum = 0;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -925,7 +925,7 @@ int __free_txninfo_stack(VRFY_TXN_INFO *p)
     uint32_t i;
 
     if (p == NULL)
-        return (0);
+        return 0;
 
     if (p->fileups != NULL) {
         for (i = 0; i < p->filenum; i++)
@@ -939,7 +939,7 @@ int __free_txninfo_stack(VRFY_TXN_INFO *p)
     if (p->recycle_lsns != NULL)
         __os_free(NULL, p->recycle_lsns);
 
-    return (0);
+    return 0;
 }
 /*
  * PUBLIC: int __free_txninfo (VRFY_TXN_INFO *);
@@ -949,7 +949,7 @@ int __free_txninfo(VRFY_TXN_INFO *p)
     (void)__free_txninfo_stack(p);
     __os_free(NULL, p);
 
-    return (0);
+    return 0;
 }
 
 /* Construct a key and data DBT from the structure. */
@@ -980,7 +980,7 @@ static int __lv_pack_filereg(const VRFY_FILEREG_INFO *freginfo, DBT *data)
     data->data = buf;
     data->size = (uint32_t)bufsz;
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1018,7 +1018,7 @@ err:
     if (data.data != NULL)
         __os_free(lvinfo->dbenv->env, data.data);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1037,7 +1037,7 @@ int __del_filelife(const DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid)
         goto err;
 
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1059,7 +1059,7 @@ int __put_filelife(const DB_LOG_VRFY_INFO *lvinfo, VRFY_FILELIFE *pflife)
         goto err;
 
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1087,7 +1087,7 @@ int __get_filelife(const DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid, VRFY_FILELIF
     memcpy(flifep, data.data, sizeof(VRFY_FILELIFE));
     *flifepp = flifep;
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1127,7 +1127,7 @@ int __get_filereg_by_dbregid(const DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid,
         goto err;
 
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1190,7 +1190,7 @@ int __add_dbregid(DB_LOG_VRFY_INFO *lvh, VRFY_FILEREG_INFO *freg, int32_t dbregi
 
 err:
     *addp = tret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1213,7 +1213,7 @@ int __get_filereg_info(const DB_LOG_VRFY_INFO *lvinfo, const DBT *fuid,
         goto err;
 
 err:
-    return (ret);
+    return ret;
 }
 
 static int __lv_unpack_filereg(const DBT *data, VRFY_FILEREG_INFO **freginfopp)
@@ -1257,7 +1257,7 @@ static int __lv_unpack_filereg(const DBT *data, VRFY_FILEREG_INFO **freginfopp)
 
     (*freginfopp)->fname = q;
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1266,7 +1266,7 @@ err:
 int __free_filereg_info(VRFY_FILEREG_INFO *p)
 {
     if (p == NULL)
-        return (0);
+        return 0;
     if (p->fname != NULL)
         __os_free(NULL, (void *)(p->fname));
     if (p->fileid.data != NULL)
@@ -1275,7 +1275,7 @@ int __free_filereg_info(VRFY_FILEREG_INFO *p)
         __os_free(NULL, p->dbregids);
     __os_free(NULL, p);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1303,7 +1303,7 @@ int __get_ckp_info(const DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn, VRFY_CKP_INFO **c
     memcpy(ckpinfo, data.data, sizeof(VRFY_CKP_INFO));
     *ckpinfopp = ckpinfo;
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1335,7 +1335,7 @@ err:
         ret = tret;
     if (ret != 0 && ret != DB_NOTFOUND)
         __db_err(lvinfo->dbenv->env, ret, "__get_last_ckp_info");
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1356,7 +1356,7 @@ int __put_ckp_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_CKP_INFO *ckpinfo)
 
     BDBOP2(lvinfo->dbenv, __db_put(lvinfo->ckps, lvinfo->ip, NULL, &key, &data, 0),
            "__put_ckp_info");
-    return (0);
+    return 0;
 }
 
 /*
@@ -1385,7 +1385,7 @@ int __get_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn, VRFY_TIMEST
     memcpy(tsinfo, data.data, sizeof(VRFY_TIMESTAMP_INFO));
     *tsinfopp = tsinfo;
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1425,7 +1425,7 @@ err:
         __db_err(lvinfo->dbenv->env, ret, "__get_latest_timestamp_info");
     if (csr != NULL && (tret = __dbc_close(csr)) != 0 && ret == 0)
         ret = tret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1446,7 +1446,7 @@ int __put_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_TIMESTAMP_IN
     BDBOP2(lvinfo->dbenv, __db_put(lvinfo->lsntime, lvinfo->ip, NULL, &key, &data, 0),
            "__put_timestamp_info");
 
-    return (0);
+    return 0;
 }
 
 static int __lv_txnrgns_lsn_cmp(DB *db, const DBT *d1, const DBT *d2)
@@ -1532,7 +1532,7 @@ err:
         ret = 0;
     if (csr != NULL && (tret = __dbc_close(csr)) != 0 && ret == 0)
         ret = tret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1586,7 +1586,7 @@ int __add_txnrange(
 err:
     if (csr != NULL && (tret = __dbc_close(csr)) != 0 && ret == 0)
         ret = tret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1627,7 +1627,7 @@ err:
         ret = 0;
     if (csr != NULL && (tret = __dbc_close(csr)) != 0 && ret == 0)
         ret = tret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1666,7 +1666,7 @@ err:
         ret = 0; /* It's OK if can't find it. */
     if (csr != NULL && (tret = __dbc_close(csr)) != 0 && ret == 0)
         ret = tret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1694,7 +1694,7 @@ int __set_logvrfy_dbfuid(DB_LOG_VRFY_INFO *lvinfo)
 
     memcpy(lvinfo->target_dbid, data.data, DB_FILE_ID_LEN);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1716,7 +1716,7 @@ int __add_page_to_txn(DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid, db_pgno_t pgno,
 
     if (txnid < TXN_MINIMUM) {
         *result = 0;
-        return (0);
+        return 0;
     }
     buf = NULL;
     ret = 0;
@@ -1776,7 +1776,7 @@ out:
 err:
     if (buf != NULL)
         __os_free(lvinfo->dbenv->env, buf);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1795,7 +1795,7 @@ int __del_txn_pages(DB_LOG_VRFY_INFO *lvinfo, uint32_t txnid)
     BDBOP(__db_del(lvinfo->txnpg, lvinfo->ip, NULL, &key, 0));
 
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1852,7 +1852,7 @@ err:
         ret = 0;
     if (csr != NULL && (tret = __dbc_close(csr)) != 0 && ret == 0)
         ret = tret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1893,7 +1893,7 @@ int __return_txn_pages(DB_LOG_VRFY_INFO *lvh, uint32_t ctxn, uint32_t ptxn)
 err:
     if (csr != NULL && (tret = __dbc_close(csr)) != 0 && ret == 0)
         ret = tret;
-    return (ret);
+    return ret;
 }
 
 #define ADD_ITEM(lvh, logtype) ((lvh)->logtype_names[(logtype)] = (#logtype))

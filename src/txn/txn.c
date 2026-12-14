@@ -141,20 +141,20 @@ int __txn_begin_pp(DB_ENV *dbenv, DB_TXN *parent, DB_TXN **txnpp, uint32_t flags
                          DB_IGNORE_LEASE | DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_TXN_FAMILY |
                              DB_TXN_NOSYNC | DB_TXN_SERIALIZABLE | DB_TXN_SNAPSHOT | DB_TXN_SYNC |
                              DB_TXN_WAIT | DB_TXN_WRITE_NOSYNC | DB_TXN_NOWAIT | DB_TXN_BULK)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_fcchk(env, "txn_begin", flags, DB_TXN_WRITE_NOSYNC | DB_TXN_NOSYNC,
                           DB_TXN_SYNC)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_fcchk(env, "txn_begin", flags, DB_TXN_WRITE_NOSYNC, DB_TXN_NOSYNC)) != 0)
-        return (ret);
+        return ret;
     if (parent != NULL && LF_ISSET(DB_TXN_FAMILY)) {
         __db_errx(env, DB_STR("4521", "Family transactions cannot have parents"));
-        return (EINVAL);
+        return EINVAL;
     } else if (IS_REAL_TXN(parent) &&
                ((!F_ISSET(parent, TXN_SNAPSHOT) && LF_ISSET(DB_TXN_SNAPSHOT)) ||
                 (!F_ISSET(parent, TXN_SNAPSHOT_SAFE) && LF_ISSET(DB_TXN_SERIALIZABLE)))) {
         __db_errx(env, DB_STR("4522", "Child transaction snapshot setting must match parent"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     ENV_ENTER(env, ip);
@@ -177,7 +177,7 @@ int __txn_begin_pp(DB_ENV *dbenv, DB_TXN *parent, DB_TXN **txnpp, uint32_t flags
 
 err:
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -208,7 +208,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
     *txnpp = NULL;
     if ((ret = __os_calloc(env, 1, sizeof(DB_TXN), &txn)) != 0) {
         __db_errx(env, TxnAlloc);
-        return (ret);
+        return ret;
     }
 
     dbenv = env->dbenv;
@@ -273,7 +273,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
         if (IS_REP_CLIENT(env)) {
             __db_errx(env,
                       DB_STR("4572", "DB_TXN_SNAPSHOT may not be used on a replication client"));
-            return (EINVAL);
+            return EINVAL;
         } else
             F_SET(txn, TXN_SNAPSHOT);
     }
@@ -377,11 +377,11 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
 
     *txnpp = txn;
     PERFMON2(env, txn, begin, txn->txnid, flags);
-    return (0);
+    return 0;
 
 err:
     __os_free(env, txn);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -404,7 +404,7 @@ int __txn_recycle_id(ENV *env, int locked)
 
     if ((ret = __os_malloc(env, sizeof(uint32_t) * region->curtxns, &ids)) != 0) {
         __db_errx(env, DB_STR("4523", "Unable to allocate transaction recycle buffer"));
-        return (ret);
+        return ret;
     }
     nids = 0;
     SH_TAILQ_FOREACH(td, &region->active_txn, links, __txn_detail)
@@ -428,7 +428,7 @@ int __txn_recycle_id(ENV *env, int locked)
             TXN_SYSTEM_LOCK(env);
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -453,7 +453,7 @@ static int __txn_mvcc_mtx_reuse()
 
     if (cached == -1)
         cached = getenv("DB_NO_MVCC_MTX_REUSE") != NULL ? 0 : 1;
-    return (cached);
+    return cached;
 }
 
 /*
@@ -646,7 +646,7 @@ static int __txn_begin_int(DB_TXN *txn)
         MUTEX_UNLOCK(env, mgr->mutex);
     }
 
-    return (0);
+    return 0;
 
 err:
     if (inserted) {
@@ -659,7 +659,7 @@ err:
     if (td != NULL)
         __env_alloc_free(&mgr->reginfo, td);
     TXN_SYSTEM_UNLOCK(env);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -749,11 +749,11 @@ int __txn_continue(ENV *env, DB_TXN *txn, TXN_DETAIL *td, DB_THREAD_INFO *ip, in
         if (region->tx_timeout != 0 &&
             (ret = __lock_set_timeout(env, txn->locker, region->tx_timeout, DB_SET_TXN_TIMEOUT)) !=
                 0)
-            return (ret);
+            return ret;
         txn->lock_timeout = region->tx_timeout;
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -774,7 +774,7 @@ static int __txn_commit_pp(DB_TXN *txn, uint32_t flags)
     if (rep_check && (t_ret = __op_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -861,7 +861,7 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
         goto err;
 
     if ((ret = __txn_isvalid(txn, TXN_OP_COMMIT)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Check for master leases at the beginning.  If we are a master and
@@ -1060,7 +1060,7 @@ err: /*
 
     if ((t_ret = __txn_abort(txn)) != 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1077,7 +1077,7 @@ static int __txn_close_cursors(DB_TXN *txn)
     dbc = NULL;
 
     if (txn == NULL)
-        return (0);
+        return 0;
 
     while ((dbc = TAILQ_FIRST(&txn->my_cursors)) != NULL) {
 
@@ -1107,7 +1107,7 @@ static int __txn_close_cursors(DB_TXN *txn)
     txn->my_cursors.tqh_first = NULL;
     txn->my_cursors.tqh_last = NULL;
 
-    return (tret); /* Return the first error if any. */
+    return tret; /* Return the first error if any. */
 }
 
 /*
@@ -1122,11 +1122,11 @@ static int __txn_set_commit_token(DB_TXN *txn, DB_TXN_TOKEN *tokenp)
     ENV_REQUIRES_CONFIG(env, env->lg_handle, "DB_TXN->set_commit_token", DB_INIT_LOG);
     if (txn->parent != NULL) {
         __db_errx(env, DB_STR("4526", "commit token unavailable for nested txn"));
-        return (EINVAL);
+        return EINVAL;
     }
     if (IS_REP_CLIENT(env)) {
         __db_errx(env, DB_STR("4527", "may not be called on a replication client"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     txn->token_buffer = tokenp;
@@ -1141,7 +1141,7 @@ static int __txn_set_commit_token(DB_TXN *txn, DB_TXN_TOKEN *tokenp)
     memset(tokenp, 0, DB_TXN_TOKEN_SIZE);
 #endif
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1189,7 +1189,7 @@ static int __txn_abort_pp(DB_TXN *txn)
     if (rep_check && (t_ret = __op_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1218,7 +1218,7 @@ int __txn_abort(DB_TXN *txn)
 	 */
     if (txn->xa_thr_status != TXN_XA_THREAD_NOTA && td->xa_ref > 1) {
         td->status = TXN_NEED_ABORT;
-        return (0);
+        return 0;
     }
 
     PERFMON1(env, txn, abort, txn->txnid);
@@ -1248,7 +1248,7 @@ int __txn_abort(DB_TXN *txn)
 	 */
     while ((kid = TAILQ_FIRST(&txn->kids)) != NULL)
         if ((ret = __txn_abort(kid)) != 0)
-            return (ret);
+            return ret;
 
     infop = env->reginfo;
     renv = infop->primary;
@@ -1352,7 +1352,7 @@ static int __txn_discard(DB_TXN *txn, uint32_t flags)
     if (rep_check && (t_ret = __op_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1373,10 +1373,10 @@ int __txn_discard_int(DB_TXN *txn, uint32_t flags)
 
     /* Close registered cursors. */
     if ((ret = __txn_close_cursors(txn)) != 0)
-        return (ret);
+        return ret;
 
     if ((ret = __txn_isvalid(txn, TXN_OP_DISCARD)) != 0)
-        return (ret);
+        return ret;
 
     /* Should be no children. */
     DB_ASSERT(env, TAILQ_FIRST(&txn->kids) == NULL);
@@ -1391,7 +1391,7 @@ int __txn_discard_int(DB_TXN *txn, uint32_t flags)
     if (F_ISSET(txn, TXN_MALLOC) && txn->xa_thr_status != TXN_XA_THREAD_ASSOCIATED)
         __os_free(env, txn);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1485,7 +1485,7 @@ int __txn_prepare(DB_TXN *txn, uint8_t *gid)
     MUTEX_UNLOCK(env, txn->mgrp->mutex);
 err:
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1496,7 +1496,7 @@ err:
  */
 uint32_t __txn_id(DB_TXN *txn)
 {
-    return (txn->txnid);
+    return txn->txnid;
 }
 
 /*
@@ -1509,7 +1509,7 @@ int __txn_get_name(DB_TXN *txn, const char **namep)
 {
     *namep = txn->name;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1534,7 +1534,7 @@ int __txn_set_name(DB_TXN *txn, const char *name)
     len = strlen(name) + 1;
 
     if ((ret = __os_realloc(env, len, &txn->name)) != 0)
-        return (ret);
+        return ret;
     memcpy(txn->name, name, len);
 
     ENV_ENTER(env, ip);
@@ -1551,7 +1551,7 @@ int __txn_set_name(DB_TXN *txn, const char *name)
         txn->name = NULL;
 
         ENV_LEAVE(env, ip);
-        return (ret);
+        return ret;
     }
     TXN_SYSTEM_UNLOCK(env);
     td->name = R_OFFSET(&mgr->reginfo, p);
@@ -1567,7 +1567,7 @@ int __txn_set_name(DB_TXN *txn, const char *name)
 #endif
 
     ENV_LEAVE(env, ip);
-    return (0);
+    return 0;
 }
 
 /*
@@ -1581,7 +1581,7 @@ int __txn_get_priority(DB_TXN *txn, uint32_t *priorityp)
         return EINVAL;
 
     *priorityp = txn->locker->priority;
-    return (0);
+    return 0;
 }
 
 /*
@@ -1597,7 +1597,7 @@ int __txn_set_priority(DB_TXN *txn, uint32_t priority)
     txn->locker->priority = priority;
     ((TXN_DETAIL *)txn->td)->priority = priority;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1619,7 +1619,7 @@ int __txn_set_timeout(DB_TXN *txn, db_timeout_t timeout, uint32_t op)
     ENV_ENTER(env, ip);
     ret = __lock_set_timeout(env, txn->locker, timeout, op);
     ENV_LEAVE(txn->mgrp->env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1662,7 +1662,7 @@ static int __txn_isvalid(const DB_TXN *txn, txnop_t op)
 
         /* Transaction is already been reused. */
         if (txn->txnid != td->txnid)
-            return (0);
+            return 0;
 
         /*
 		 * What we've got had better be either a prepared or
@@ -1673,7 +1673,7 @@ static int __txn_isvalid(const DB_TXN *txn, txnop_t op)
             return (__env_panic(env, EINVAL));
         }
 
-        return (0);
+        return 0;
     case TXN_OP_PREPARE:
         if (txn->parent != NULL) {
             /*
@@ -1684,7 +1684,7 @@ static int __txn_isvalid(const DB_TXN *txn, txnop_t op)
 			 * someone doing it.
 			 */
             __db_errx(env, DB_STR("4533", "Prepare disallowed on child transactions"));
-            return (EINVAL);
+            return EINVAL;
         }
         break;
     case TXN_OP_ABORT:
@@ -1702,7 +1702,7 @@ static int __txn_isvalid(const DB_TXN *txn, txnop_t op)
 			 * in this case, give the user the opportunity to
 			 * abort or commit.
 			 */
-            return (EINVAL);
+            return EINVAL;
         }
         break;
     case TXN_RUNNING:
@@ -1716,7 +1716,7 @@ static int __txn_isvalid(const DB_TXN *txn, txnop_t op)
         goto err;
     }
 
-    return (0);
+    return 0;
 
 err: /*
 	 * If there's a serious problem with the transaction, panic.  TXN
@@ -1970,7 +1970,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
         (void)__txn_checkpoint(env, 0, 0, DB_CKP_INTERNAL | DB_FORCE);
     }
 
-    return (0);
+    return 0;
 }
 
 static int __txn_dispatch_undo(ENV *env, DB_TXN *txn, DBT *rdbt, DB_LSN *key_lsn,
@@ -1987,7 +1987,7 @@ static int __txn_dispatch_undo(ENV *env, DB_TXN *txn, DBT *rdbt, DB_LSN *key_lsn
     if (ret == 0 && F_ISSET(txn, TXN_CHILDCOMMIT) && IS_ZERO_LSN(*key_lsn))
         ret = __db_txnlist_lsnget(env, txnlist, key_lsn, 0);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2013,7 +2013,7 @@ static int __txn_undo(DB_TXN *txn)
     ret = 0;
 
     if (!LOGGING_ON(env))
-        return (0);
+        return 0;
 
     /*
 	 * This is the simplest way to code this, but if the mallocs during
@@ -2036,7 +2036,7 @@ static int __txn_undo(DB_TXN *txn)
     else if (txn->txn_list != NULL)
         txnlist = txn->txn_list;
     else if ((ret = __db_txnlist_init(env, txn->thread_info, 0, 0, NULL, &txnlist)) != 0)
-        return (ret);
+        return ret;
     else if (ptxn != NULL)
         ptxn->txn_list = txnlist;
 
@@ -2084,7 +2084,7 @@ err:
 
     if (ptxn == NULL && txnlist != NULL)
         __db_txnlist_end(env, txnlist);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2100,13 +2100,13 @@ int __txn_activekids(ENV *env, uint32_t rectype, DB_TXN *txn)
 	 * committing child at the least.  In that case, skip this check.
 	 */
     if (F_ISSET(txn, TXN_COMPENSATE) || rectype == DB___txn_child)
-        return (0);
+        return 0;
 
     if (TAILQ_FIRST(&txn->kids) != NULL) {
         __db_errx(env, DB_STR("4538", "Child transaction is active"));
-        return (EPERM);
+        return EPERM;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -2168,7 +2168,7 @@ int __txn_force_abort(ENV *env, uint8_t *buffer)
     memcpy(buffer + SSZA(HDR, chksum), hdr.chksum, sum_len);
 #endif
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -2206,7 +2206,7 @@ int __txn_preclose(ENV *env)
     } else
         ret = 0;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2281,14 +2281,14 @@ int __txn_applied_pp(DB_ENV *dbenv, DB_TXN_TOKEN *token, db_timeout_t timeout, u
 	 * keep track, so we don't really forbid it.
 	 */
     if (IS_ZERO_LSN(commit_info.lsn))
-        return (DB_KEYEMPTY);
+        return DB_KEYEMPTY;
 
     ENV_REQUIRES_CONFIG(env, env->lg_handle, "DB_ENV->txn_applied", DB_INIT_LOG);
 
     ENV_ENTER(env, ip);
     ret = __txn_applied(env, ip, &commit_info, timeout);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 static int __txn_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_info,
@@ -2309,7 +2309,7 @@ static int __txn_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_in
 
     if (commit_info->gen != 0) {
         __db_errx(env, DB_STR("4539", "replication commit token in non-replication env"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     lp = env->lg_handle->reginfo.primary;
@@ -2320,6 +2320,6 @@ static int __txn_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_in
     renv = env->reginfo->primary;
 
     if (renv->envid == commit_info->envid && LOG_COMPARE(&commit_info->lsn, &lsn) <= 0)
-        return (0);
-    return (DB_NOTFOUND);
+        return 0;
+    return DB_NOTFOUND;
 }

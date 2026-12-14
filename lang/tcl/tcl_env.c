@@ -331,15 +331,15 @@ env_Cmd(clientData, interp, objc, objv)
 
 	if (objc <= 1) {
 		Tcl_WrongNumArgs(interp, 1, objv, "command cmdargs");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (dbenv == NULL) {
 		Tcl_SetResult(interp, "NULL env pointer", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (envip == NULL) {
 		Tcl_SetResult(interp, "NULL env info pointer", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -361,7 +361,7 @@ env_Cmd(clientData, interp, objc, objv)
 		 */
 		if (objc > 2) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		ret = dbenv->failchk(dbenv, 0);
@@ -392,7 +392,7 @@ env_Cmd(clientData, interp, objc, objv)
 		 */
 		if (objc > 2) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		ret = dbenv->lock_id(dbenv, &lockid);
@@ -404,11 +404,11 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVLKFREEID:
 		if (objc != 3) {
 			Tcl_WrongNumArgs(interp, 3, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		result = Tcl_GetLongFromObj(interp, objv[2], &newval);
 		if (result != TCL_OK)
-			return (result);
+			return result;
 		ret = dbenv->lock_id_free(dbenv, (uint32_t)newval);
 		result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 		    "lock id_free");
@@ -416,14 +416,14 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVLKSETID:
 		if (objc != 4) {
 			Tcl_WrongNumArgs(interp, 4, objv, "current max");
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		result = Tcl_GetLongFromObj(interp, objv[2], &newval);
 		if (result != TCL_OK)
-			return (result);
+			return result;
 		result = Tcl_GetLongFromObj(interp, objv[3], &otherval);
 		if (result != TCL_OK)
-			return (result);
+			return result;
 		ret = __lock_id_set(dbenv->env,
 		    (uint32_t)newval, (uint32_t)otherval);
 		result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -432,17 +432,17 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVLKPRI:
 		if (objc != 4) {
 			Tcl_WrongNumArgs(interp, 4, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		result = _GetUInt32(interp, objv[2], &lockid);
 		if (result != TCL_OK)
-			return (result);
+			return result;
 		result = _GetUInt32(interp, objv[3], &value);
 		if (result != TCL_OK)
-			return (result);
+			return result;
 		if (dbenv->env->lk_handle == NULL) {
 			Tcl_SetResult(interp, "env not configured for locking", NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->set_lk_priority(dbenv, lockid, value);
 		result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -466,7 +466,7 @@ env_Cmd(clientData, interp, objc, objv)
 		 */
 		if (objc != 4) {
 			Tcl_WrongNumArgs(interp, 2, objv, "opt on|off");
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		result = tcl_LogConfig(interp, dbenv, objv[2], objv[3]);
 		break;
@@ -515,7 +515,7 @@ env_Cmd(clientData, interp, objc, objv)
 		 */
 		if (objc != 3) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		result = tcl_LogGetConfig(interp, dbenv, objv[2]);
 		break;
@@ -567,7 +567,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVMUTSETTASSPINS:
 		if (objc != 3) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		result = tcl_MutSet(interp, objv[2], dbenv, DBTCL_MUT_TAS);
 		break;
@@ -586,7 +586,7 @@ env_Cmd(clientData, interp, objc, objv)
 		 */
 		if (objc != 3) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		result = tcl_RepConfig(interp, dbenv, objv[2]);
 		break;
@@ -605,7 +605,7 @@ env_Cmd(clientData, interp, objc, objv)
 		 */
 		if (objc != 3) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		result = tcl_RepGetConfig(interp, dbenv, objv[2]);
 		break;
@@ -615,7 +615,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVREPGETNSITES:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->rep_get_nsites(dbenv, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -625,7 +625,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVREPGETPRIORITY:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->rep_get_priority(dbenv, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -641,14 +641,14 @@ env_Cmd(clientData, interp, objc, objv)
 		 */
 		if (objc != 3) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		result = tcl_RepGetTimeout(interp, dbenv, objv[2]);
 		break;
 	case ENVREPLEASE:
 		if (objc != 3) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		result = Tcl_ListObjGetElements(interp, objv[2],
 		    &listobjc, &listobjv);
@@ -683,7 +683,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVREPTRANSPORT:
 		if (objc != 3) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		result = Tcl_ListObjGetElements(interp, objv[2],
 		    &listobjc, &listobjv);
@@ -715,14 +715,14 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVTXNSETID:
 		if (objc != 4) {
 			Tcl_WrongNumArgs(interp, 4, objv, "current max");
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		result = Tcl_GetLongFromObj(interp, objv[2], &newval);
 		if (result != TCL_OK)
-			return (result);
+			return result;
 		result = Tcl_GetLongFromObj(interp, objv[3], &otherval);
 		if (result != TCL_OK)
-			return (result);
+			return result;
 		ret = __txn_id_set(dbenv->env,
 		    (uint32_t)newval, (uint32_t)otherval);
 		result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -749,7 +749,7 @@ env_Cmd(clientData, interp, objc, objv)
 		 */
 		if (objc != 3) {
 			Tcl_WrongNumArgs(interp, 2, objv, "errfile");
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		strarg = Tcl_GetStringFromObj(objv[2], NULL);
 		tcl_EnvSetErrfile(interp, dbenv, envip, strarg);
@@ -761,7 +761,7 @@ env_Cmd(clientData, interp, objc, objv)
 		 */
 		if (objc != 3) {
 			Tcl_WrongNumArgs(interp, 2, objv, "pfx");
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		strarg = Tcl_GetStringFromObj(objv[2], NULL);
 		result = tcl_EnvSetErrpfx(interp, dbenv, envip, strarg);
@@ -772,7 +772,7 @@ env_Cmd(clientData, interp, objc, objv)
 		 */
 		if (objc != 3) {
 			Tcl_WrongNumArgs(interp, 2, objv, "msgfile");
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		strarg = Tcl_GetStringFromObj(objv[2], NULL);
 		tcl_EnvSetMsgfile(interp, dbenv, envip, strarg);
@@ -784,7 +784,7 @@ env_Cmd(clientData, interp, objc, objv)
 		 */
 		if (objc != 4) {
 			Tcl_WrongNumArgs(interp, 2, objv, "which on|off");
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		result = tcl_EnvSetFlags(interp, dbenv, objv[2], objv[3]);
 		break;
@@ -800,7 +800,7 @@ env_Cmd(clientData, interp, objc, objv)
 		 */
 		if (objc != 4) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		result = tcl_EnvVerbose(interp, dbenv, objv[2], objv[3]);
 		break;
@@ -820,7 +820,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETCACHESIZE:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_cachesize(dbenv, &gbytes, &bytes, &ncache);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -834,7 +834,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETCACHEMAX:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_cache_max(dbenv, &gbytes, &bytes);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -847,7 +847,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETCREATEDIR:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_create_dir(dbenv, &strval);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -857,7 +857,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETDATADIRS:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_data_dirs(dbenv, &dirs);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -874,7 +874,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETERRPFX:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		dbenv->get_errpfx(dbenv, &strval);
 		res = NewStringObj(strval, strlen(strval));
@@ -885,7 +885,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETHOME:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_home(dbenv, &strval);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -895,7 +895,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETLGBSIZE:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_lg_bsize(dbenv, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -905,7 +905,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETLGDIR:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_lg_dir(dbenv, &strval);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -915,7 +915,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETLGFILEMODE:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_lg_filemode(dbenv, &intvalue);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -925,7 +925,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETLGMAX:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_lg_max(dbenv, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -935,7 +935,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETLGREGIONMAX:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_lg_regionmax(dbenv, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -948,7 +948,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETLKINITLOCKERS:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_memory_init(dbenv, DB_MEM_LOCKER, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -958,7 +958,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETLKINITLOCKS:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_memory_init(dbenv, DB_MEM_LOCK, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -968,7 +968,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETLKINITOBJECTS:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_memory_init(dbenv, DB_MEM_LOCKOBJECT, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -978,7 +978,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETLKMAXLOCKERS:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_lk_max_lockers(dbenv, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -988,7 +988,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETLKMAXLOCKS:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_lk_max_locks(dbenv, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -998,7 +998,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETLKMAXOBJECTS:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_lk_max_objects(dbenv, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -1008,7 +1008,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETLKPARTITIONS:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_lk_partitions(dbenv, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -1018,7 +1018,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETMETADATADIR:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_metadata_dir(dbenv, &strval);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -1028,7 +1028,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETMPMAXOPENFD:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_mp_max_openfd(dbenv, &intvalue);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -1038,7 +1038,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETMPMAXWRITE:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_mp_max_write(dbenv, &intvalue, &timeout);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -1051,7 +1051,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETMPMMAPSIZE:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_mp_mmapsize(dbenv, &size);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -1061,7 +1061,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETMPMTXCOUNT:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_mp_mtxcount(dbenv, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -1071,7 +1071,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETMPPAGESIZE:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_mp_pagesize(dbenv, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -1084,7 +1084,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETSHMKEY:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_shm_key(dbenv, &shm_key);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -1094,7 +1094,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETTASSPINS:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->mutex_get_tas_spins(dbenv, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -1107,7 +1107,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETTMPDIR:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_tmp_dir(dbenv, &strval);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -1117,7 +1117,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETTXINIT:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_memory_init(dbenv, DB_MEM_TRANSACTION, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -1127,7 +1127,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETTXMAX:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_tx_max(dbenv, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -1137,7 +1137,7 @@ env_Cmd(clientData, interp, objc, objv)
 	case ENVGETTXTIMESTAMP:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbenv->get_tx_timestamp(dbenv, &timeval);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -1179,7 +1179,7 @@ env_Cmd(clientData, interp, objc, objv)
 		 */
 		if (objc != 3) {
 			Tcl_WrongNumArgs(interp, 2, objv, "pfx");
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		strarg = Tcl_GetStringFromObj(objv[2], NULL);
 		ret = dbenv->set_data_dir(dbenv, strarg);
@@ -1224,7 +1224,7 @@ env_Cmd(clientData, interp, objc, objv)
 	 */
 	if (result == TCL_OK && res)
 		Tcl_SetObjResult(interp, res);
-	return (result);
+	return result;
 }
 
 /*
@@ -1283,7 +1283,7 @@ tcl_EnvRemove(interp, objc, objv)
 
 	if (objc < 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?args?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	i = 2;
@@ -1448,7 +1448,7 @@ tcl_EnvRemove(interp, objc, objv)
 	ret = dbenv->remove(dbenv, home, flag);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "env remove");
 error:
-	return (result);
+	return result;
 }
 
 static void
@@ -1540,7 +1540,7 @@ tcl_EnvClose(interp, objc, objv, dbenv, envip)
 	Tcl_SetResult(interp, "0", TCL_STATIC);
 	if (objc > 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?-forcesync?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	} else if (objc == 3) {
 		/*
 		 * If there is an arg, make sure it is the right one.
@@ -1571,7 +1571,7 @@ tcl_EnvClose(interp, objc, objv, dbenv, envip)
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "env close");
 	_EnvInfoDelete(interp, envip);
 	envip = NULL;
-	return (result);
+	return result;
 }
 
 #ifdef CONFIG_TEST
@@ -1606,7 +1606,7 @@ tcl_EnvIdReset(interp, objc, objv, dbenv)
 	Tcl_SetResult(interp, "0", TCL_STATIC);
 	if (objc < 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?-encrypt? filename");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	} else if (objc > 3) {
 		/*
 		 * If there is an arg, make sure it is the right one.
@@ -1624,7 +1624,7 @@ tcl_EnvIdReset(interp, objc, objv, dbenv)
 	file = Tcl_GetStringFromObj(objv[i], NULL);
 	ret = dbenv->fileid_reset(dbenv, file, flags);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "fileid reset");
-	return (result);
+	return result;
 }
 
 /*
@@ -1658,7 +1658,7 @@ tcl_EnvLsnReset(interp, objc, objv, dbenv)
 	Tcl_SetResult(interp, "0", TCL_STATIC);
 	if (objc < 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?-encrypt? filename");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	} else if (objc > 3) {
 		/*
 		 * If there is an arg, make sure it is the right one.
@@ -1677,7 +1677,7 @@ tcl_EnvLsnReset(interp, objc, objv, dbenv)
 	file = Tcl_GetStringFromObj(objv[i], NULL);
 	ret = dbenv->lsn_reset(dbenv, file, flags);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "lsn reset");
-	return (result);
+	return result;
 }
 
 /*
@@ -1801,7 +1801,7 @@ tcl_EnvVerbose(interp, dbenv, which, onoff)
 		wh = DB_VERB_WAITSFOR;
 		break;
 	default:
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (Tcl_GetIndexFromObj(interp, onoff, verbonoff, "option",
 	    TCL_EXACT, &optindex) != TCL_OK)
@@ -1814,7 +1814,7 @@ tcl_EnvVerbose(interp, dbenv, which, onoff)
 		on = 1;
 		break;
 	default:
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	ret = dbenv->set_verbose(dbenv, wh, on);
 	return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -1845,7 +1845,7 @@ tcl_EnvAttr(interp, objc, objv, dbenv)
 
 	if (objc > 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	retlist = Tcl_NewListObj(0, NULL);
 	/*
@@ -1905,7 +1905,7 @@ tcl_EnvAttr(interp, objc, objv, dbenv)
 	}
 	Tcl_SetObjResult(interp, retlist);
 err:
-	return (result);
+	return result;
 }
 
 /*
@@ -1966,7 +1966,7 @@ env_EventInfo(interp, objc, objv, dbenv, ip)
 
 	if (objc > 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?-clear?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	clear = 0;
 	if (objc == 3) {
@@ -1984,7 +1984,7 @@ env_EventInfo(interp, objc, objv, dbenv, ip)
 		/* Script needs "-event" in "berkdb env" cmd. */
 		Tcl_SetResult(interp,
 		    "event collection not enabled on this env", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	res = Tcl_NewListObj(0, NULL);
@@ -2071,7 +2071,7 @@ env_EventInfo(interp, objc, objv, dbenv, ip)
 	 */
 	t_ret = tcl_UnlockMutex(dbenv, ip->i_mutex);
 	if (ret != TCL_OK)
-		return (ret);
+		return ret;
 	if (t_ret != 0)
 		return (_ReturnSetup(interp, t_ret, DB_RETOK_STD(t_ret),
 			"mutex unlock"));
@@ -2079,7 +2079,7 @@ env_EventInfo(interp, objc, objv, dbenv, ip)
 
 	if (clear)
 		ip->i_event_info->events = 0;
-	return (TCL_OK);
+	return TCL_OK;
 }
 
 /*
@@ -2194,7 +2194,7 @@ tcl_EnvSetFlags(interp, dbenv, which, onoff)
 		wh = DB_HOTBACKUP_IN_PROGRESS;
 		break;
 	default:
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (Tcl_GetIndexFromObj(interp, onoff, sfonoff, "option",
 	    TCL_EXACT, &optindex) != TCL_OK)
@@ -2207,7 +2207,7 @@ tcl_EnvSetFlags(interp, dbenv, which, onoff)
 		on = 1;
 		break;
 	default:
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	ret = dbenv->set_flags(dbenv, wh, on);
 	return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -2298,7 +2298,7 @@ tcl_EnvTest(interp, objc, objv, dbenv)
 	if (objc != 4) {
 		Tcl_WrongNumArgs(interp,
 		    2, objv, "abort|check|copy|force <args>");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -2307,7 +2307,7 @@ tcl_EnvTest(interp, objc, objv, dbenv)
 	if (Tcl_GetIndexFromObj(interp, objv[2], envtestcmd, "command",
 	    TCL_EXACT, &optindex) != TCL_OK) {
 		result = IS_HELP(objv[2]);
-		return (result);
+		return result;
 	}
 	switch ((enum envtestcmd)optindex) {
 	case ENVTEST_ABORT:
@@ -2317,7 +2317,7 @@ tcl_EnvTest(interp, objc, objv, dbenv)
 		loc = &env->test_check;
 		if (Tcl_GetIntFromObj(interp, objv[3], &testval) != TCL_OK) {
 			result = IS_HELP(objv[3]);
-			return (result);
+			return result;
 		}
 		goto done;
 	case ENVTEST_COPY:
@@ -2327,7 +2327,7 @@ tcl_EnvTest(interp, objc, objv, dbenv)
 		if (Tcl_GetIndexFromObj(interp, objv[3], envtestforce, "arg",
 			TCL_EXACT, &optindex) != TCL_OK) {
 			result = IS_HELP(objv[3]);
-			return (result);
+			return result;
 		}
 		/*
 		 * In the future we might add more, and then we'd use a switch
@@ -2338,7 +2338,7 @@ tcl_EnvTest(interp, objc, objv, dbenv)
 		return (tcl_RepNoarchiveTimeout(interp, dbenv));
 	default:
 		Tcl_SetResult(interp, "Illegal store location", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -2347,7 +2347,7 @@ tcl_EnvTest(interp, objc, objv, dbenv)
 	if (Tcl_GetIndexFromObj(interp, objv[3], envtestat, "location",
 	    TCL_EXACT, &optindex) != TCL_OK) {
 		result = IS_HELP(objv[3]);
-		return (result);
+		return result;
 	}
 	switch ((enum envtestat)optindex) {
 	case ENVTEST_ELECTINIT:
@@ -2396,12 +2396,12 @@ tcl_EnvTest(interp, objc, objv, dbenv)
 		break;
 	default:
 		Tcl_SetResult(interp, "Illegal test location", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 done:
 	*loc = testval;
 	Tcl_SetResult(interp, "0", TCL_STATIC);
-	return (result);
+	return result;
 }
 #endif
 
@@ -2445,7 +2445,7 @@ env_DbRemove(interp, objc, objv, dbenv)
 
 	if (objc < 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?args? filename ?database?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -2481,7 +2481,7 @@ env_DbRemove(interp, objc, objv, dbenv)
 				snprintf(msg, MSG_SIZE,
 				    "env dbremove: Invalid txn %s\n", arg);
 				Tcl_SetResult(interp, msg, TCL_VOLATILE);
-				return (TCL_ERROR);
+				return TCL_ERROR;
 			}
 			break;
 		case TCL_EDBREM_ENDARG:
@@ -2522,7 +2522,7 @@ env_DbRemove(interp, objc, objv, dbenv)
 			    dbenv->env, (size_t)subdblen + 1, &subdb)) != 0) {
 				Tcl_SetResult(interp,
 				    db_strerror(ret), TCL_STATIC);
-				return (0);
+				return 0;
 			}
 			memcpy(subdb, subdbtmp, (size_t)subdblen);
 			subdb[subdblen] = '\0';
@@ -2549,7 +2549,7 @@ env_DbRemove(interp, objc, objv, dbenv)
 			    dbenv->env, nlen + 2, &dbr)) != 0) {
 				Tcl_SetResult(
 				    interp, db_strerror(ret), TCL_STATIC);
-				return (0);
+				return 0;
 			}
 			memcpy(dbr, db, nlen);
 			dbr[nlen] = '1';
@@ -2561,7 +2561,7 @@ env_DbRemove(interp, objc, objv, dbenv)
 			    dbenv->env, (size_t)subdblen + 2, &subdbr)) != 0) {
 				Tcl_SetResult(
 				    interp, db_strerror(ret), TCL_STATIC);
-				return (0);
+				return 0;
 			}
 			memcpy(subdbr, subdb, (size_t)subdblen);
 			subdbr[subdblen] = '1';
@@ -2595,7 +2595,7 @@ error:
 		__os_free(dbenv->env, subdbr);
 	if (dbr)
 		__os_free(dbenv->env, dbr);
-	return (result);
+	return result;
 }
 
 /*
@@ -2638,7 +2638,7 @@ env_DbRename(interp, objc, objv, dbenv)
 	if (objc < 2) {
 		Tcl_WrongNumArgs(interp, 3, objv,
 		    "?args? filename ?database? ?newname?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -2674,7 +2674,7 @@ env_DbRename(interp, objc, objv, dbenv)
 				snprintf(msg, MSG_SIZE,
 				    "env dbrename: Invalid txn %s\n", arg);
 				Tcl_SetResult(interp, msg, TCL_VOLATILE);
-				return (TCL_ERROR);
+				return TCL_ERROR;
 			}
 			break;
 		case TCL_EDBMV_ENDARG:
@@ -2712,7 +2712,7 @@ env_DbRename(interp, objc, objv, dbenv)
 			    dbenv->env, (size_t)subdblen + 1, &subdb)) != 0) {
 				Tcl_SetResult(interp,
 				    db_strerror(ret), TCL_STATIC);
-				return (0);
+				return 0;
 			}
 			memcpy(subdb, subdbtmp, (size_t)subdblen);
 			subdb[subdblen] = '\0';
@@ -2722,7 +2722,7 @@ env_DbRename(interp, objc, objv, dbenv)
 		    dbenv->env, (size_t)newlen + 1, &newname)) != 0) {
 			Tcl_SetResult(interp,
 			    db_strerror(ret), TCL_STATIC);
-			return (0);
+			return 0;
 		}
 		memcpy(newname, subdbtmp, (size_t)newlen);
 		newname[newlen] = '\0';
@@ -2749,7 +2749,7 @@ env_DbRename(interp, objc, objv, dbenv)
 			    dbenv->env, nlen + 2, &dbr)) != 0) {
 				Tcl_SetResult(
 				    interp, db_strerror(ret), TCL_STATIC);
-				return (0);
+				return 0;
 			}
 			memcpy(dbr, db, nlen);
 			dbr[nlen] = '1';
@@ -2761,7 +2761,7 @@ env_DbRename(interp, objc, objv, dbenv)
 			    dbenv->env, (size_t)subdblen + 2, &subdbr)) != 0) {
 				Tcl_SetResult(
 				    interp, db_strerror(ret), TCL_STATIC);
-				return (0);
+				return 0;
 			}
 			memcpy(subdbr, subdb, (size_t)subdblen);
 			subdbr[subdblen] = '1';
@@ -2771,7 +2771,7 @@ env_DbRename(interp, objc, objv, dbenv)
 		if ((ret = __os_malloc(dbenv->env, 
 		    (size_t)newlen + 2, &newnamer)) != 0) {
 			Tcl_SetResult(interp, db_strerror(ret), TCL_STATIC);
-			return (0);
+			return 0;
 		}
 		memcpy(newnamer, newname, (size_t)newlen);
 		newnamer[newlen] = '1';
@@ -2811,7 +2811,7 @@ error:
 		__os_free(dbenv->env, subdbr);
 	if (newnamer)
 		__os_free(dbenv->env, newnamer);
-	return (result);
+	return result;
 }
 
 /*
@@ -2858,7 +2858,7 @@ env_GetFlags(interp, objc, objv, dbenv)
 
 	if (objc != 2) {
 		Tcl_WrongNumArgs(interp, 1, objv, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	ret = dbenv->get_flags(dbenv, &flags);
@@ -2880,7 +2880,7 @@ env_GetFlags(interp, objc, objv, dbenv)
 		Tcl_SetObjResult(interp, res);
 	}
 
-	return (result);
+	return result;
 }
 
 /*
@@ -2926,7 +2926,7 @@ env_GetOpenFlag(interp, objc, objv, dbenv)
 
 	if (objc != 2) {
 		Tcl_WrongNumArgs(interp, 1, objv, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	ret = dbenv->get_open_flags(dbenv, &flags);
@@ -2947,7 +2947,7 @@ env_GetOpenFlag(interp, objc, objv, dbenv)
 		Tcl_SetObjResult(interp, res);
 	}
 
-	return (result);
+	return result;
 }
 
 /*
@@ -2979,7 +2979,7 @@ tcl_EnvGetEncryptFlags(interp, objc, objv, dbenv)
 
 	if (objc != 2) {
 		Tcl_WrongNumArgs(interp, 1, objv, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	ret = dbenv->get_encrypt_flags(dbenv, &flags);
@@ -3000,7 +3000,7 @@ tcl_EnvGetEncryptFlags(interp, objc, objv, dbenv)
 		Tcl_SetObjResult(interp, res);
 	}
 
-	return (result);
+	return result;
 }
 
 /*
@@ -3036,7 +3036,7 @@ env_GetLockDetect(interp, objc, objv, dbenv)
 
 	if (objc != 2) {
 		Tcl_WrongNumArgs(interp, 1, objv, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	ret = dbenv->get_lk_detect(dbenv, &lk_detect);
 	if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -3050,7 +3050,7 @@ env_GetLockDetect(interp, objc, objv, dbenv)
 		Tcl_SetObjResult(interp, res);
 	}
 
-	return (result);
+	return result;
 }
 
 /*
@@ -3081,7 +3081,7 @@ env_GetTimeout(interp, objc, objv, dbenv)
 
 	if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 1, objv, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	arg = Tcl_GetStringFromObj(objv[2], NULL);
@@ -3101,7 +3101,7 @@ err:	if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 		Tcl_SetObjResult(interp, res);
 	}
 
-	return (result);
+	return result;
 }
 
 /*
@@ -3145,7 +3145,7 @@ env_GetVerbose(interp, objc, objv, dbenv)
 
 	if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 1, objv, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	arg = Tcl_GetStringFromObj(objv[2], NULL);
@@ -3166,7 +3166,7 @@ err:	if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 		Tcl_SetObjResult(interp, res);
 	}
 
-	return (result);
+	return result;
 }
 
 /*
@@ -3255,7 +3255,7 @@ int tcl_EnvSetErrpfx(Tcl_Interp *interp, DB_ENV *dbenv, DBTCL_INFO *ip,
 	}
 	if (ip->i_errpfx != NULL)
 		dbenv->set_errpfx(dbenv, ip->i_errpfx);
-	return (result);
+	return result;
 }
 
 /*
@@ -3317,6 +3317,6 @@ int tcl_EnvStatPrint(
 	result = _ReturnSetup(interp, 
 	    ret, DB_RETOK_STD(ret), "dbenv stat_print");
 error:
-	return (result);
+	return result;
 
 }

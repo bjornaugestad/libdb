@@ -45,5 +45,5 @@ uint32_t __db_openflags(int oflags)
         dbflags |= DB_RDONLY;
         break;
     }
-    return (dbflags);
+    return dbflags;
 }

@@ -42,7 +42,7 @@ int main(int argc, char *argv[])
 {
 #ifndef HAVE_STATISTICS
     printf("VERDICT s4_mvcc_mtx_reuse SKIP built without statistics\n");
-    return (0);
+    return 0;
 #else
     DB *dbp;
     DB_ENV *dbenv;
@@ -67,7 +67,7 @@ int main(int argc, char *argv[])
                                DB_PRIVATE | DB_THREAD,
                            0600)) != 0) {
         printf("VERDICT s4_mvcc_mtx_reuse FAIL env open: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
     env = dbenv->env;
     region = env->tx_handle->reginfo.primary;
@@ -75,7 +75,7 @@ int main(int argc, char *argv[])
     if ((ret = db_create(&dbp, dbenv, 0)) != 0 ||
         (ret = dbp->set_flags(dbp, DB_MULTIVERSION)) != 0) {
         printf("VERDICT s4_mvcc_mtx_reuse FAIL db create: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
     /* DB_MULTIVERSION requires the open to run inside a transaction. */
     if ((ret = dbenv->txn_begin(dbenv, NULL, &txn, 0)) != 0 ||
@@ -83,7 +83,7 @@ int main(int argc, char *argv[])
             0 ||
         (ret = txn->commit(txn, 0)) != 0) {
         printf("VERDICT s4_mvcc_mtx_reuse FAIL db open: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     /* Warm one writer so the pool/free-list growth is out of the window. */
@@ -91,7 +91,7 @@ int main(int argc, char *argv[])
     memset(&data, 0, sizeof(data));
     if ((ret = dbenv->txn_begin(dbenv, NULL, &txn, 0)) != 0) {
         printf("VERDICT s4_mvcc_mtx_reuse FAIL warm begin: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
     key.data = (char *)"warm";
     key.size = 4;
@@ -99,12 +99,12 @@ int main(int argc, char *argv[])
     data.size = 4;
     if ((ret = dbp->put(dbp, txn, &key, &data, 0)) != 0 || (ret = txn->commit(txn, 0)) != 0) {
         printf("VERDICT s4_mvcc_mtx_reuse FAIL warm put/commit: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     if ((ret = dbenv->mutex_stat(dbenv, &msp, 0)) != 0) {
         printf("VERDICT s4_mvcc_mtx_reuse FAIL mutex_stat: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
     before = (uintmax_t)msp->st_region_wait + msp->st_region_nowait;
     free(msp);
@@ -113,7 +113,7 @@ int main(int argc, char *argv[])
     for (i = 0; i < NWRITER; i++) {
         if ((ret = dbenv->txn_begin(dbenv, NULL, &txn, 0)) != 0) {
             printf("VERDICT s4_mvcc_mtx_reuse FAIL begin %u: %s\n", i, db_strerror(ret));
-            return (1);
+            return 1;
         }
         snprintf(kbuf, sizeof(kbuf), "k%u", i % 50);
         snprintf(vbuf, sizeof(vbuf), "v%u", i);
@@ -125,7 +125,7 @@ int main(int argc, char *argv[])
             printf("VERDICT s4_mvcc_mtx_reuse FAIL put/commit %u: "
                    "%s\n",
                    i, db_strerror(ret));
-            return (1);
+            return 1;
         }
         /*
 		 * Reclaim obsolete versions periodically so the committed
@@ -140,13 +140,13 @@ int main(int argc, char *argv[])
             printf("VERDICT s4_mvcc_mtx_reuse FAIL checkpoint %u: "
                    "%s\n",
                    i, db_strerror(ret));
-            return (1);
+            return 1;
         }
     }
 
     if ((ret = dbenv->mutex_stat(dbenv, &msp, 0)) != 0) {
         printf("VERDICT s4_mvcc_mtx_reuse FAIL mutex_stat2: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
     after = (uintmax_t)msp->st_region_wait + msp->st_region_nowait;
     free(msp);
@@ -168,7 +168,7 @@ int main(int argc, char *argv[])
 
     if ((ret = dbp->close(dbp, 0)) != 0 || (ret = dbenv->close(dbenv, 0)) != 0) {
         printf("VERDICT s4_mvcc_mtx_reuse FAIL close: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     /*
@@ -181,7 +181,7 @@ int main(int argc, char *argv[])
             printf("VERDICT s4_mvcc_mtx_reuse FAIL (NOREUSE): cache "
                    "populated (%u) with reuse disabled\n",
                    cache_n);
-            return (1);
+            return 1;
         }
     } else {
         if (cache_n == 0) {
@@ -189,10 +189,10 @@ int main(int argc, char *argv[])
                    "empty after %d MVCC writers -- mutex not "
                    "retained\n",
                    NWRITER);
-            return (1);
+            return 1;
         }
     }
     printf("VERDICT s4_mvcc_mtx_reuse PASS %s acq=%ju cache=%u\n", tag, acq, cache_n);
-    return (0);
+    return 0;
 #endif
 }

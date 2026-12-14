@@ -97,10 +97,10 @@ DBT *skeyp;
     memset(skeyp, 0, sizeof(*skeyp));
     /* Index on the first byte of the data. */
     if (pdata->size < 1)
-        return (DB_DONOTINDEX);
+        return DB_DONOTINDEX;
     skeyp->data = pdata->data;
     skeyp->size = 1;
-    return (0);
+    return 0;
 }
 
 /*
@@ -140,7 +140,7 @@ static int workload()
 
     /* ---- env create + open (the region-setup allocations). */
     if ((ret = db_env_create(&dbenv, 0)) != 0)
-        return (ret);
+        return ret;
     dbenv->set_errfile(dbenv, NULL);
     dbenv->set_msgfile(dbenv, NULL);
     (void)dbenv->set_cachesize(dbenv, 0, 1024 * 1024, 1);
@@ -148,7 +148,7 @@ static int workload()
                            DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN,
                            0600)) != 0) {
         (void)dbenv->close(dbenv, 0);
-        return (ret);
+        return ret;
     }
 
     /* ---- a btree, populated under a txn. */
@@ -506,7 +506,7 @@ static int workload()
         /* verify() closes the handle itself; do not close again. */
     }
 
-    return (first_err);
+    return first_err;
 #undef NOTE
 }
 
@@ -530,7 +530,7 @@ char *argv[];
 {
 #ifndef HAVE_FAULT_INJECT
     printf("cov_oom_paths: SKIP (built without --enable-faultinject)\n");
-    return (0);
+    return 0;
 #else
     long k, maxk, M, step;
     int status, ret;
@@ -551,13 +551,13 @@ char *argv[];
                 "cov_oom_paths: FATAL: baseline workload "
                 "failed with no injection: %d (%s)\n",
                 ret, db_strerror(ret));
-        return (2);
+        return 2;
     }
     M = __db_fi_count();
     printf("cov_oom_paths: baseline allocation count M = %ld\n", M);
     if (M <= 0) {
         printf("cov_oom_paths: SKIP (injection hook inactive)\n");
-        return (0);
+        return 0;
     }
 
     maxk = M;
@@ -645,6 +645,6 @@ char *argv[];
                "this driver measures coverage and does not gate on "
                "them.\n");
     printf("cov_oom_paths: PASS (coverage sweep completed)\n");
-    return (0);
+    return 0;
 #endif /* HAVE_FAULT_INJECT */
 }

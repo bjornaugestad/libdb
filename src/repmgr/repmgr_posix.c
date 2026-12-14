@@ -42,7 +42,7 @@ int __repmgr_thread_start(ENV *env, REPMGR_RUNNABLE *runnable)
     attrp = &attributes;
     if ((ret = pthread_attr_init(&attributes)) != 0) {
         __db_err(env, ret, DB_STR("3630", "pthread_attr_init in repmgr_thread_start"));
-        return (ret);
+        return ret;
     }
 
     size = DB_STACKSIZE;
@@ -53,7 +53,7 @@ int __repmgr_thread_start(ENV *env, REPMGR_RUNNABLE *runnable)
 #endif
     if ((ret = pthread_attr_setstacksize(&attributes, size)) != 0) {
         __db_err(env, ret, DB_STR("3631", "pthread_attr_setstacksize in repmgr_thread_start"));
-        return (ret);
+        return ret;
     }
 #else
     attrp = NULL;
@@ -90,10 +90,10 @@ int __repmgr_set_nonblocking(socket_t fd)
     int flags;
 
     if ((flags = fcntl(fd, F_GETFL, 0)) < 0)
-        return (errno);
+        return errno;
     if (fcntl(fd, F_SETFL, flags | O_NONBLOCK) < 0)
-        return (errno);
-    return (0);
+        return errno;
+    return 0;
 }
 
 /*
@@ -137,13 +137,13 @@ int __repmgr_await_cond(ENV *env, PREDICATE pred, void *ctx, db_timeout_t timeou
         else
             ret = pthread_cond_wait(wait_condition, db_rep->mutex);
         if (db_rep->repmgr_status == stopped)
-            return (DB_REP_UNAVAIL);
+            return DB_REP_UNAVAIL;
         if (ret == ETIMEDOUT)
-            return (DB_TIMEOUT);
+            return DB_TIMEOUT;
         if (ret != 0)
-            return (ret);
+            return ret;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -161,8 +161,8 @@ int __repmgr_await_gmdbop(ENV *env)
     db_rep = env->rep_handle;
     while (db_rep->gmdb_busy)
         if ((ret = pthread_cond_wait(&db_rep->gmdb_idle, db_rep->mutex)) != 0)
-            return (ret);
-    return (0);
+            return ret;
+    return 0;
 }
 
 /*
@@ -252,7 +252,7 @@ int __repmgr_await_drain(ENV *env, REPMGR_CONNECTION *conn, db_timeout_t timeout
     /* #1. */
 
 out:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -323,7 +323,7 @@ int __repmgr_init(ENV *env)
     if (sigaction(SIGPIPE, NULL, &sigact) == -1) {
         ret = errno;
         __db_err(env, ret, DB_STR("3632", "can't access signal handler"));
-        return (ret);
+        return ret;
     }
     if (sigact.sa_handler == SIG_DFL) {
         sigact.sa_handler = SIG_IGN;
@@ -331,7 +331,7 @@ int __repmgr_init(ENV *env)
         if (sigaction(SIGPIPE, &sigact, NULL) == -1) {
             ret = errno;
             __db_err(env, ret, DB_STR("3633", "can't access signal handler"));
-            return (ret);
+            return ret;
         }
     }
 
@@ -359,7 +359,7 @@ int __repmgr_init(ENV *env)
 
     db_rep->read_pipe = file_desc[0];
     db_rep->write_pipe = file_desc[1];
-    return (0);
+    return 0;
 err:
     if (queue_inited)
         (void)pthread_cond_destroy(&db_rep->msg_avail);
@@ -371,7 +371,7 @@ err:
         (void)__repmgr_destroy_waiters(env, &db_rep->ack_waiters);
     db_rep->read_pipe = db_rep->write_pipe = NO_SUCH_FILE_DESC;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -385,7 +385,7 @@ int __repmgr_deinit(ENV *env)
     db_rep = env->rep_handle;
 
     if (!(REPMGR_INITED(db_rep)))
-        return (0);
+        return 0;
 
     ret = pthread_cond_destroy(&db_rep->msg_avail);
 
@@ -404,7 +404,7 @@ int __repmgr_deinit(ENV *env)
         ret = errno;
 
     db_rep->read_pipe = db_rep->write_pipe = NO_SUCH_FILE_DESC;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -488,8 +488,8 @@ int __repmgr_wake_main_thread(ENV *env)
 	 * the pipe.
 	 */
     if (write(db_rep->write_pipe, VOID_STAR_CAST & any_value, 1) == -1)
-        return (errno);
-    return (0);
+        return errno;
+    return 0;
 }
 
 /*
@@ -503,10 +503,10 @@ int __repmgr_writev(socket_t fd, db_iovec_t *iovec, int buf_count, size_t *byte_
         /* Why?  See note at __repmgr_readv(). */
         result = errno;
         DB_ASSERT(NULL, result != 0);
-        return (result);
+        return result;
     }
     *byte_count_p = (size_t)nw;
-    return (0);
+    return 0;
 }
 
 /*
@@ -527,10 +527,10 @@ int __repmgr_readv(socket_t fd, db_iovec_t *iovec, int buf_count, size_t *byte_c
 		 */
         result = errno;
         DB_ASSERT(NULL, result != 0);
-        return (result);
+        return result;
     }
     *byte_count_p = (size_t)nw;
-    return (0);
+    return 0;
 }
 
 /*
@@ -598,7 +598,7 @@ int __repmgr_select_loop(ENV *env)
                 continue; /* simply retry */
             default:
                 __db_err(env, ret, DB_STR("3634", "select"));
-                return (ret);
+                return ret;
             }
         }
         LOCK_MUTEX(db_rep->mutex);
@@ -641,7 +641,7 @@ out:
     LOCK_MUTEX(db_rep->mutex);
     (void)__repmgr_net_close(env);
     UNLOCK_MUTEX(db_rep->mutex);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -672,7 +672,7 @@ static int prepare_io(ENV *env, REPMGR_CONNECTION *conn, void *info_)
     if (conn->fd > info->maxfd)
         info->maxfd = conn->fd;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -689,7 +689,7 @@ static int __repmgr_conn_work(ENV *env, REPMGR_CONNECTION *conn, void *info_)
     info = info_;
 
     if (conn->state == CONN_DEFUNCT)
-        return (0);
+        return 0;
 
     if (FD_ISSET(fd, info->writes))
         ret = __repmgr_write_some(env, conn);
@@ -699,5 +699,5 @@ static int __repmgr_conn_work(ENV *env, REPMGR_CONNECTION *conn, void *info_)
 
     if (ret == DB_REP_UNAVAIL)
         ret = __repmgr_bust_connection(env, conn);
-    return (ret);
+    return ret;
 }

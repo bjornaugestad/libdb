@@ -124,5 +124,5 @@ int __os_fileid(ENV *env, const char *fname, int unique_okay, uint8_t *fidp)
             *fidp++ = *p++;
     }
 
-    return (0);
+    return 0;
 }

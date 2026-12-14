@@ -69,7 +69,7 @@ static void *worker(void *arg)
         busy(think_ns);
     }
     count[id * 16] = n;
-    return (NULL);
+    return NULL;
 }
 
 int main(int argc, char *argv[])
@@ -81,7 +81,7 @@ int main(int argc, char *argv[])
 
     if (argc != 7) {
         fprintf(stderr, "usage: %s HOME THREADS SECONDS SPINS CS_NS THINK_NS\n", argv[0]);
-        return (2);
+        return 2;
     }
     nthreads = atoi(argv[2]);
     secs = atoi(argv[3]);
@@ -89,14 +89,14 @@ int main(int argc, char *argv[])
     cs_ns = strtoul(argv[5], NULL, 10);
     think_ns = strtoul(argv[6], NULL, 10);
     if (nthreads < 1 || nthreads > 256)
-        return (2);
+        return 2;
 
     if ((ret = db_env_create(&dbenv, 0)) != 0 ||
         (spins > 0 && (ret = dbenv->mutex_set_tas_spins(dbenv, (uint32_t)spins)) != 0) ||
         (ret = dbenv->open(dbenv, argv[1], DB_CREATE | DB_INIT_MPOOL | DB_THREAD, 0644)) != 0 ||
         (ret = dbenv->mutex_alloc(dbenv, 0, &mtx)) != 0) {
         fprintf(stderr, "setup: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     for (i = 0; i < nthreads; i++)
@@ -115,5 +115,5 @@ int main(int argc, char *argv[])
     free(sp);
     (void)dbenv->mutex_free(dbenv, mtx);
     (void)dbenv->close(dbenv, 0);
-    return (0);
+    return 0;
 }

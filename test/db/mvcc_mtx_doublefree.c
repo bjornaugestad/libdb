@@ -72,7 +72,7 @@ uint32_t extra;
     int ret;
 
     if ((ret = db_env_create(&dbenv, 0)) != 0)
-        return (ret);
+        return ret;
     dbenv->set_errfile(dbenv, stderr);
     (void)dbenv->set_thread_count(dbenv, 16);
     (void)dbenv->set_isalive(dbenv, my_isalive);
@@ -86,10 +86,10 @@ uint32_t extra;
                                DB_PRIVATE | DB_THREAD | DB_FAILCHK | extra,
                            0600)) != 0) {
         (void)dbenv->close(dbenv, 0);
-        return (ret);
+        return ret;
     }
     *dbenvp = dbenv;
-    return (0);
+    return 0;
 }
 
 int main(int argc, char *argv[])
@@ -104,14 +104,14 @@ int main(int argc, char *argv[])
 
     if ((ret = open_env(&dbenv, DB_RECOVER)) != 0) {
         printf("VERDICT f6_mvcc_doublefree SKIP env open: %s\n", db_strerror(ret));
-        return (0);
+        return 0;
     }
     if ((ret = db_create(&dbp, dbenv, 0)) != 0 ||
         (ret = dbp->open(dbp, NULL, DBFILE, NULL, DB_BTREE,
                          DB_CREATE | DB_AUTO_COMMIT | DB_MULTIVERSION | DB_THREAD, 0600)) != 0) {
         printf("VERDICT f6_mvcc_doublefree SKIP db open: %s\n", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (0);
+        return 0;
     }
     memset(&key, 0, sizeof(key));
     memset(&data, 0, sizeof(data));
@@ -167,14 +167,14 @@ int main(int argc, char *argv[])
                "is unavailable, so no mvcc_mtx was left behind\n",
                WIFEXITED(status) ? WEXITSTATUS(status) : -1);
         (void)dbenv->close(dbenv, 0);
-        return (0);
+        return 0;
     }
 
     /* Reclaims the dead child's PROCESS_ONLY mutexes, mvcc_mtx among them. */
     if ((ret = dbenv->failchk(dbenv, 0)) != 0) {
         printf("VERDICT f6_mvcc_doublefree FAIL failchk: %s\n", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
 
     /*
@@ -185,10 +185,10 @@ int main(int argc, char *argv[])
 	 */
     if ((ret = dbenv->close(dbenv, 0)) != 0) {
         printf("VERDICT f6_mvcc_doublefree FAIL env close: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     printf("VERDICT f6_mvcc_doublefree PASS failchk + env close survived "
            "a reclaimed mvcc_mtx without a double free\n");
-    return (0);
+    return 0;
 }

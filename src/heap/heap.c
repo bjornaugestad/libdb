@@ -97,7 +97,7 @@ int __heapc_init(DBC *dbc)
 
     if (dbc->internal == NULL)
         if ((ret = __os_calloc(env, 1, sizeof(HEAP_CURSOR), &dbc->internal)) != 0)
-            return (ret);
+            return ret;
 
     /* Initialize methods. */
     dbc->close = dbc->c_close = __dbc_close_pp;
@@ -116,7 +116,7 @@ int __heapc_init(DBC *dbc)
     dbc->am_put = __heapc_put;
     dbc->am_writelock = NULL;
 
-    return (0);
+    return 0;
 }
 
 static int __heap_bulk(DBC *dbc, DBT *data, uint32_t flags)
@@ -210,7 +210,7 @@ next_pg:
         if (needed > space) {
             if (np == dbuf || F_ISSET(dbc, DBC_FROM_DB_GET)) {
                 data->size = (uint32_t)DB_ALIGN(needed + data->ulen - space, 1024);
-                return (DB_BUFFER_SMALL);
+                return DB_BUFFER_SMALL;
             }
             break;
         }
@@ -237,7 +237,7 @@ next_pg:
             cp->pgno = rid.pgno;
             cp->indx = rid.indx;
             if ((ret = __heapc_gsplit(dbc, &sdata, NULL, NULL)) != 0)
-                return (ret);
+                return ret;
         } else {
             memcpy(np, (uint8_t *)hdr + sizeof(HEAPHDR), hdr->size);
         }
@@ -265,7 +265,7 @@ next_pg:
             cp->indx = 0;
             goto next_pg;
         } else if (ret != DB_PAGE_NOTFOUND)
-            return (ret);
+            return ret;
     }
 
     DB_ASSERT(dbp->env, (ret == 0 || ret == DB_PAGE_NOTFOUND));
@@ -274,7 +274,7 @@ next_pg:
 
     *offp = -1;
 
-    return (0);
+    return 0;
 }
 
 static int __heapc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
@@ -291,7 +291,7 @@ static int __heapc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
     if (ret == 0 && !LOCK_ISSET(cp->lock))
         cp->lock_mode = DB_LOCK_NG;
 
-    return (ret);
+    return ret;
 }
 
 static int __heapc_del(DBC *dbc, uint32_t flags)
@@ -330,11 +330,11 @@ static int __heapc_del(DBC *dbc, uint32_t flags)
 start:
     if (STD_LOCKING(dbc) &&
         (ret = __db_lget(dbc, LCK_COUPLE, cp->pgno, DB_LOCK_WRITE, 0, &cp->lock)) != 0)
-        return (ret);
+        return ret;
 
     if ((ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
                            &cp->page)) != 0)
-        return (ret);
+        return ret;
 
     HEAP_CALCSPACEBITS(dbp, HEAP_FREESPACE(dbp, cp->page), oldspacebits);
 
@@ -411,7 +411,7 @@ err:
     cp->pgno = orig_rid.pgno;
     cp->indx = orig_rid.indx;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -473,7 +473,7 @@ int __heap_ditem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
     else if (HEAP_FREEINDX(pagep) > HEAP_HIGHINDX(pagep) + 1)
         HEAP_FREEINDX(pagep) = HEAP_HIGHINDX(pagep) + 1;
 
-    return (0);
+    return 0;
 }
 
 static int __heapc_destroy(DBC *dbc)
@@ -484,7 +484,7 @@ static int __heapc_destroy(DBC *dbc)
     __os_free(dbc->env, cp);
     dbc->internal = NULL;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -513,7 +513,7 @@ static int __heapc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
 
     if (F_ISSET(key, DB_DBT_USERMEM) && key->ulen < DB_HEAP_RID_SZ) {
         key->size = DB_HEAP_RID_SZ;
-        return (DB_BUFFER_SMALL);
+        return DB_BUFFER_SMALL;
     }
 
     /* Check for additional bits for locking */
@@ -894,7 +894,7 @@ err:
             (void)__LPUT(dbc, cp->lock);
     }
     DB_ASSERT(dbp->env, ret != DB_PAGE_NOTFOUND);
-    return (ret);
+    return ret;
 }
 
 #undef IS_FIRST
@@ -1012,7 +1012,7 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *key, DBT *data)
 
         if (data_size > buflen) {
             if (__os_realloc(dbp->env, data_size, &buf) != 0)
-                return (ENOMEM);
+                return ENOMEM;
             buflen = data_size;
         }
         t_data.data = buf;
@@ -1277,7 +1277,7 @@ err:
     DB_ASSERT(dbp->env, ret != DB_PAGE_NOTFOUND);
     if (buf != NULL)
         __os_free(dbp->env, buf);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1479,7 +1479,7 @@ next_pg:
 
 err:
     DB_ASSERT(dbp->env, ret != DB_PAGE_NOTFOUND);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1517,20 +1517,20 @@ static int __heapc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
         dbc->flags = old_flags;
         DB_ASSERT(dbp->env, ret != DB_PAGE_NOTFOUND);
         if (ret != 0)
-            return (ret);
+            return ret;
         else if (flags == DB_NOOVERWRITE)
-            return (DB_KEYEXIST);
+            return DB_KEYEXIST;
         if ((ret = __memp_dirty(mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0)
-            return (ret);
+            return ret;
     } else {
         /* We have a read lock, but need a write lock. */
         if (STD_LOCKING(dbc) && cp->lock_mode != DB_LOCK_WRITE &&
             (ret = __db_lget(dbc, LCK_COUPLE, cp->pgno, DB_LOCK_WRITE, 0, &cp->lock)) != 0)
-            return (ret);
+            return ret;
 
         if ((ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
                                &cp->page)) != 0)
-            return (ret);
+            return ret;
     }
 
     /* We've got the page locked and stored in cp->page. */
@@ -1681,7 +1681,7 @@ err:
     if (ret != 0 && LOCK_ISSET(cp->lock))
         (void)__TLPUT(dbc, cp->lock);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1749,17 +1749,17 @@ find:
         if (ret == DB_LOCK_NOTGRANTED)
             goto next_region;
         if (ret != 0 && ret != DB_PAGE_NOTFOUND)
-            return (ret);
+            return ret;
         /*
 		 * The region page doesn't exist, or hasn't been initialized,
 		 * create it, then try again.  If the page exists, we have to
 		 * drop it before initializing the region.
 		 */
         if (ret == 0 && (ret = __memp_fput(mpf, dbc->thread_info, rpage, dbc->priority)) != 0)
-            return (ret);
+            return ret;
 
         if ((ret = __heap_create_region(dbc, region_pgno)) != 0)
-            return (ret);
+            return ret;
     }
 
     start = h->curpgindx;
@@ -2031,7 +2031,7 @@ err:
         ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2128,7 +2128,7 @@ err:
     if (ret == 0 && key != NULL)
         ret = __db_retcopy(dbp->env, key, &rid, DB_HEAP_RID_SZ, &dbc->rkey->data, &dbc->rkey->ulen);
 
-    return (ret);
+    return ret;
 }
 
 static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
@@ -2187,7 +2187,7 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
             hdrs.std_hdr.flags |= HEAP_RECFIRST;
 
         if ((ret = __heap_getpage(dbc, size, &availbits)) != 0)
-            return (ret);
+            return ret;
 
         /*
 		 * size is the total number of bytes being written to the page.
@@ -2234,7 +2234,7 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
         if (F_ISSET(data, DB_DBT_PARTIAL) && t_data.size > left - doff) {
             if (buflen < t_data.size) {
                 if (__os_realloc(dbp->env, t_data.size, &buf) != 0)
-                    return (ENOMEM);
+                    return ENOMEM;
                 buflen = t_data.size;
             }
             /*
@@ -2313,7 +2313,7 @@ err:
     if (ret == 0 && key != NULL)
         ret = __db_retcopy(dbp->env, key, &rid, DB_HEAP_RID_SZ, &dbc->rkey->data, &dbc->rkey->ulen);
     DB_ASSERT(dbp->env, ret != DB_PAGE_NOTFOUND);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2384,7 +2384,7 @@ int __heap_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr
     HOFFSET(pagep) -= nbytes;
     NUM_ENT(pagep)++;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -2401,7 +2401,7 @@ int __heapc_dup(DBC *orig_dbc, DBC *new_dbc)
     orig = (HEAP_CURSOR *)orig_dbc->internal;
     new = (HEAP_CURSOR *)new_dbc->internal;
     new->flags = orig->flags;
-    return (0);
+    return 0;
 }
 
 /*
@@ -2472,7 +2472,7 @@ int __heapc_gsplit(DBC *dbc, DBT *dbt, void **bpp, uint32_t *bpsz)
 	 */
     if (needed == 0) {
         dbt->size = 0;
-        return (0);
+        return 0;
     }
 
     /*
@@ -2488,17 +2488,17 @@ int __heapc_gsplit(DBC *dbc, DBT *dbt, void **bpp, uint32_t *bpsz)
     if (F_ISSET(dbt, DB_DBT_USERMEM)) {
         if (needed > dbt->ulen) {
             dbt->size = needed;
-            return (DB_BUFFER_SMALL);
+            return DB_BUFFER_SMALL;
         }
     } else if (F_ISSET(dbt, DB_DBT_MALLOC)) {
         if ((ret = __os_umalloc(env, needed, &dbt->data)) != 0)
-            return (ret);
+            return ret;
     } else if (F_ISSET(dbt, DB_DBT_REALLOC)) {
         if ((ret = __os_urealloc(env, needed, &dbt->data)) != 0)
-            return (ret);
+            return ret;
     } else if (bpsz != NULL && (*bpsz == 0 || *bpsz < needed)) {
         if ((ret = __os_realloc(env, needed, bpp)) != 0)
-            return (ret);
+            return ret;
         *bpsz = needed;
         dbt->data = *bpp;
     } else if (bpp != NULL)
@@ -2506,7 +2506,7 @@ int __heapc_gsplit(DBC *dbc, DBT *dbt, void **bpp, uint32_t *bpsz)
     else {
         DB_ASSERT(env, F_ISSET(dbt, DB_DBT_USERMEM | DB_DBT_MALLOC | DB_DBT_REALLOC) ||
                            bpsz != NULL || bpp != NULL);
-        return (DB_BUFFER_SMALL);
+        return DB_BUFFER_SMALL;
     }
 
 skip_alloc:
@@ -2541,7 +2541,7 @@ skip_alloc:
                     if (putpage)
                         (void)__memp_fput(mpf, dbc->thread_info, dpage, dbp->priority);
 
-                    return (ret);
+                    return ret;
                 }
             } else
                 memcpy(p, src, bytes);
@@ -2602,7 +2602,7 @@ err:
     if ((t_ret = __TLPUT(dbc, data_lock)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 /*
  * __heapc_refresh --
@@ -2620,5 +2620,5 @@ int __heapc_refresh(DBC *dbc)
     cp->lock_mode = DB_LOCK_NG;
     cp->flags = 0;
 
-    return (0);
+    return 0;
 }

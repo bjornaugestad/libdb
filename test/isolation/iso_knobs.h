@@ -62,9 +62,9 @@ static int iso_set_partitions(DB_ENV *dbenv)
     int nparts;
 
     if ((s = getenv("ISO_LK_PARTITIONS")) == NULL || *s == '\0')
-        return (0);
+        return 0;
     if ((nparts = atoi(s)) <= 0)
-        return (0);
+        return 0;
     return (dbenv->set_lk_partitions(dbenv, (uint32_t)nparts));
 }
 

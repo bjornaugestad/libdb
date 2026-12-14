@@ -36,5 +36,5 @@ int TestSetThreadCount(CuTest *ct)
 #else
     printf("TestSetThreadCount is not supported by the build.\n");
 #endif /* HAVE_HASH */
-    return (0);
+    return 0;
 }

@@ -186,7 +186,7 @@ done:
 
     if (F_ISSET(dbc, DBC_OPD))
         LOCK_CHECK_ON(dbc->thread_info);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -214,7 +214,7 @@ static int __bam_root(DBC *dbc, EPG *cp)
     /* Yeah, right. */
     if (cp->page->level >= MAXBTREELEVEL) {
         __db_errx(dbp->env, DB_STR_A("1021", "Too many btree levels: %d", "%d"), cp->page->level);
-        return (ENOSPC);
+        return ENOSPC;
     }
 
     if ((ret = __memp_dirty(mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0)
@@ -312,7 +312,7 @@ err:
         ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -521,7 +521,7 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
     }
     if ((t_ret = __bam_stkrel(dbc, STK_CLRDBC)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 
 err:
     if (lp != NULL)
@@ -554,7 +554,7 @@ err:
     if (dbc->txn == NULL || ret == DB_NEEDSPLIT)
         (void)__LPUT(dbc, cp->lock);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -592,7 +592,7 @@ int __bam_broot(DBC *dbc, PAGE *rootp, uint32_t split, PAGE *lp, PAGE *rp)
             data.data = malloc(child_bi->len);
             ret = data.data == NULL ? ENOMEM : 0;
             if (ret != 0)
-                return (ret);
+                return ret;
             memcpy(data.data, child_bi->data, child_bi->len);
             data.size = child_bi->len;
             break;
@@ -627,7 +627,7 @@ int __bam_broot(DBC *dbc, PAGE *rootp, uint32_t split, PAGE *lp, PAGE *rp)
             data.data = malloc(child_bk->len);
             ret = data.data == NULL ? ENOMEM : 0;
             if (ret != 0)
-                return (ret);
+                return ret;
             memcpy(data.data, child_bk->data, child_bk->len);
             data.size = child_bk->len;
             break;
@@ -645,7 +645,7 @@ int __bam_broot(DBC *dbc, PAGE *rootp, uint32_t split, PAGE *lp, PAGE *rp)
             if (hdr.data != NULL)
                 free(hdr.data);
             if (ret != 0)
-                return (ret);
+                return ret;
 
             bi.len = BOVERFLOW_SIZE;
             B_TSET(bi.type, B_OVERFLOW);
@@ -692,7 +692,7 @@ pgfmt:
 err:
     if (data.data != NULL && child_bo == NULL)
         free(data.data);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -721,14 +721,14 @@ int __ram_root(DBC *dbc, PAGE *rootp, PAGE *lp, PAGE *rp)
     ri.pgno = lp->pgno;
     ri.nrecs = __bam_total(dbp, lp);
     if ((ret = __db_pitem_nolog(dbc, rootp, 0, RINTERNAL_SIZE, &hdr, NULL)) != 0)
-        return (ret);
+        return ret;
     RE_NREC_SET(rootp, ri.nrecs);
     ri.pgno = rp->pgno;
     ri.nrecs = __bam_total(dbp, rp);
     if ((ret = __db_pitem_nolog(dbc, rootp, 1, RINTERNAL_SIZE, &hdr, NULL)) != 0)
-        return (ret);
+        return ret;
     RE_NREC_ADJ(rootp, ri.nrecs);
-    return (0);
+    return 0;
 }
 
 /*
@@ -827,9 +827,9 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
         nbytes = BINTERNAL_PSIZE(child_bi->len);
 
         if (P_FREESPACE(dbp, ppage) + oldsize < nbytes)
-            return (DB_NEEDSPLIT);
+            return DB_NEEDSPLIT;
         if (LF_ISSET(BPI_SPACEONLY))
-            return (0);
+            return 0;
 
         switch (B_TYPE(child_bi->type)) {
         case B_KEYDATA:
@@ -861,7 +861,7 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
                 if (hdr.data != NULL)
                     free(hdr.data);
                 if (ret != 0)
-                    return (ret);
+                    return ret;
             } else
                 bo.pgno = child_bo->pgno;
             bi.len = BOVERFLOW_SIZE;
@@ -930,9 +930,9 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
 
 noprefix:
             if (P_FREESPACE(dbp, ppage) + oldsize < nbytes)
-                return (DB_NEEDSPLIT);
+                return DB_NEEDSPLIT;
             if (LF_ISSET(BPI_SPACEONLY))
-                return (0);
+                return 0;
 
             memset(&bi, 0, sizeof(bi));
             bi.len = nksize;
@@ -947,9 +947,9 @@ noprefix:
             nbytes = BINTERNAL_PSIZE(BOVERFLOW_SIZE);
 
             if (P_FREESPACE(dbp, ppage) + oldsize < nbytes)
-                return (DB_NEEDSPLIT);
+                return DB_NEEDSPLIT;
             if (LF_ISSET(BPI_SPACEONLY))
-                return (0);
+                return 0;
 
             /* Copy the overflow key. */
             child_bo = (BOVERFLOW *)child_bk;
@@ -964,7 +964,7 @@ noprefix:
             if (hdr.data != NULL)
                 free(hdr.data);
             if (ret != 0)
-                return (ret);
+                return ret;
 
             memset(&bi, 0, sizeof(bi));
             bi.len = BOVERFLOW_SIZE;
@@ -985,9 +985,9 @@ noprefix:
         nbytes = RINTERNAL_PSIZE;
 
         if (P_FREESPACE(dbp, ppage) + oldsize < nbytes)
-            return (DB_NEEDSPLIT);
+            return DB_NEEDSPLIT;
         if (LF_ISSET(BPI_SPACEONLY))
-            return (0);
+            return 0;
 
         /* Add a new record for the right page. */
         DB_SET_DBT(hdr, &ri, RINTERNAL_SIZE);
@@ -1001,7 +1001,7 @@ noprefix:
 		 */
         if (LF_ISSET(BPI_REPLACE)) {
             if ((ret = __bam_ditem(dbc, ppage, off)) != 0)
-                return (ret);
+                return ret;
             LF_CLR(BPI_REPLACE);
         }
         break;
@@ -1013,7 +1013,7 @@ pgfmt:
     if (LF_ISSET(BPI_REPLACE)) {
         DB_ASSERT(dbp->env, !LF_ISSET(BPI_NOLOGGING));
         if ((ret = __bam_irep(dbc, ppage, off, &hdr, &data)) != 0)
-            return (ret);
+            return ret;
     } else {
         if (LF_ISSET(BPI_NOLOGGING))
             pitem = __db_pitem_nolog;
@@ -1021,7 +1021,7 @@ pgfmt:
             pitem = __db_pitem;
 
         if ((ret = pitem(dbc, ppage, off, size, &hdr, data.size != 0 ? &data : NULL)) != 0)
-            return (ret);
+            return ret;
     }
 
     /*
@@ -1033,7 +1033,7 @@ pgfmt:
         if (DBC_LOGGING(dbc)) {
             if ((ret = __bam_cadjust_log(dbp, dbc->txn, &LSN(ppage), 0, PGNO(ppage), &LSN(ppage),
                                          parent->indx, -(int32_t)nrecs, 0)) != 0)
-                return (ret);
+                return ret;
         } else
             LSN_NOT_LOGGED(LSN(ppage));
 
@@ -1044,7 +1044,7 @@ pgfmt:
             GET_BINTERNAL(dbp, ppage, parent->indx)->nrecs -= nrecs;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1221,12 +1221,12 @@ sort:
 
     /* We're going to split at splitp. */
     if ((ret = __bam_copy(dbp, pp, lp, 0, splitp)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __bam_copy(dbp, pp, rp, splitp, NUM_ENT(pp))) != 0)
-        return (ret);
+        return ret;
 
     *splitret = splitp;
-    return (0);
+    return 0;
 }
 
 /*
@@ -1291,5 +1291,5 @@ int __bam_copy(DB *dbp, PAGE *pp, PAGE *cp, uint32_t nxt, uint32_t stop)
         } else
             memcpy(P_ENTRY(dbp, cp, off), bi, nbytes);
     }
-    return (0);
+    return 0;
 }

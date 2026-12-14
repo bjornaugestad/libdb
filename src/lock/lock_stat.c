@@ -39,12 +39,12 @@ int __lock_stat_pp(DB_ENV *dbenv, DB_LOCK_STAT **statp, uint32_t flags)
     ENV_REQUIRES_CONFIG(env, env->lk_handle, "DB_ENV->lock_stat", DB_INIT_LOCK);
 
     if ((ret = __db_fchk(env, "DB_ENV->lock_stat", flags, DB_STAT_CLEAR)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__lock_stat(env, statp, flags)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -66,7 +66,7 @@ static int __lock_stat(ENV *env, DB_LOCK_STAT **statp, uint32_t flags)
     lt = env->lk_handle;
 
     if ((ret = __os_umalloc(env, sizeof(*stats), &stats)) != 0)
-        return (ret);
+        return ret;
 
     /* Copy out the global statistics. */
     LOCK_REGION_LOCK(env);
@@ -190,7 +190,7 @@ static int __lock_stat(ENV *env, DB_LOCK_STAT **statp, uint32_t flags)
     LOCK_REGION_UNLOCK(env);
 
     *statp = stats;
-    return (0);
+    return 0;
 }
 
 /*
@@ -214,12 +214,12 @@ int __lock_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
      DB_STAT_LOCK_OBJECTS | DB_STAT_LOCK_PARAMS)
     if ((ret = __db_fchk(env, "DB_ENV->lock_stat_print", flags,
                          DB_STAT_CLEAR | DB_STAT_LOCK_FLAGS)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__lock_stat_print(env, flags)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -238,15 +238,15 @@ int __lock_stat_print(ENV *env, uint32_t flags)
     if (flags == 0 || LF_ISSET(DB_STAT_ALL)) {
         ret = __lock_print_stats(env, orig_flags);
         if (flags == 0 || ret != 0)
-            return (ret);
+            return ret;
     }
 
     if (LF_ISSET(DB_STAT_ALL | DB_STAT_LOCK_CONF | DB_STAT_LOCK_LOCKERS | DB_STAT_LOCK_OBJECTS |
                  DB_STAT_LOCK_PARAMS) &&
         (ret = __lock_print_all(env, orig_flags)) != 0)
-        return (ret);
+        return ret;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -292,7 +292,7 @@ static int __lock_print_stats(ENV *env, uint32_t flags)
     }
 #endif
     if ((ret = __lock_stat(env, &sp, flags)) != 0)
-        return (ret);
+        return ret;
 
     if (LF_ISSET(DB_STAT_ALL))
         __db_msg(env, "Default locking region information:");
@@ -399,7 +399,7 @@ static int __lock_print_stats(ENV *env, uint32_t flags)
 
     __os_ufree(env, sp);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -506,7 +506,7 @@ static int __lock_print_all(ENV *env, uint32_t flags)
             MUTEX_UNLOCK(env, lg->mtx_filelist);
     }
 
-    return (0);
+    return 0;
 }
 
 static int __lock_dump_locker(ENV *env, DB_MSGBUF *mbp, DB_LOCKTAB *lt, DB_LOCKER *lip)
@@ -568,7 +568,7 @@ retry:
             OBJECT_UNLOCK(lt, lrp, ndx);
         }
     }
-    return (0);
+    return 0;
 }
 
 static int __lock_dump_object(
@@ -590,7 +590,7 @@ static int __lock_dump_object(
 	 */
     SH_TAILQ_FOREACH(lp, &op->sireaders, links, __db_lock)
     __lock_printlock_fl(lt, mbp, lp, 1, fl_locked);
-    return (0);
+    return 0;
 }
 
 /*

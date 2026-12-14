@@ -48,7 +48,7 @@ static int __db_ret_okitem(DB *dbp, PAGE *h, uint32_t indx)
 	 */
     if (TYPE(h) == P_HEAP) {
         if (indx > HEAP_HIGHINDX(h))
-            return (DB_PAGE_NOTFOUND);
+            return DB_PAGE_NOTFOUND;
         off = inp[indx];
         /*
 		 * A zero offset is an empty/deleted slot -- nothing to copy out;
@@ -56,18 +56,18 @@ static int __db_ret_okitem(DB *dbp, PAGE *h, uint32_t indx)
 		 * offset must leave room for the heap record header on-page.
 		 */
         if (off == 0 || (size_t)off + sizeof(HEAPHDR) > pgsize)
-            return (DB_PAGE_NOTFOUND);
+            return DB_PAGE_NOTFOUND;
         hdr = (HEAPHDR *)((uint8_t *)h + off);
         /* Split records are copied out separately; skip the size check. */
         if (!F_ISSET(hdr, (HEAP_RECSPLIT | HEAP_RECFIRST)) &&
             (size_t)off + sizeof(HEAPHDR) + hdr->size > pgsize)
-            return (DB_PAGE_NOTFOUND);
-        return (0);
+            return DB_PAGE_NOTFOUND;
+        return 0;
     }
 
     /* The index must be one of the entries the page claims to hold. */
     if (indx >= NUM_ENT(h))
-        return (DB_PAGE_NOTFOUND);
+        return DB_PAGE_NOTFOUND;
 
     /*
 	 * The item offset must fall after the inp[] array (which grows down
@@ -75,10 +75,10 @@ static int __db_ret_okitem(DB *dbp, PAGE *h, uint32_t indx)
 	 */
     off = inp[indx];
     if ((size_t)((uint8_t *)(inp + indx + 1) - (uint8_t *)h) > pgsize)
-        return (DB_PAGE_NOTFOUND);
+        return DB_PAGE_NOTFOUND;
     if ((size_t)off < (size_t)((uint8_t *)(inp + NUM_ENT(h)) - (uint8_t *)h) ||
         (size_t)off >= pgsize)
-        return (DB_PAGE_NOTFOUND);
+        return DB_PAGE_NOTFOUND;
 
     switch (TYPE(h)) {
     case P_HASH_UNSORTED:
@@ -91,38 +91,38 @@ static int __db_ret_okitem(DB *dbp, PAGE *h, uint32_t indx)
 		 * a prev_off that itself runs past the page.
 		 */
         if ((size_t)off + 1 > pgsize)
-            return (DB_PAGE_NOTFOUND);
+            return DB_PAGE_NOTFOUND;
         prev = indx == 0 ? (db_indx_t)pgsize : inp[indx - 1];
         if ((size_t)prev > pgsize || off >= prev)
-            return (DB_PAGE_NOTFOUND);
+            return DB_PAGE_NOTFOUND;
         if (HPAGE_PTYPE((uint8_t *)h + off) == H_OFFPAGE && (size_t)off + HOFFPAGE_SIZE > pgsize)
-            return (DB_PAGE_NOTFOUND);
+            return DB_PAGE_NOTFOUND;
         /* On-page H_KEYDATA/H_DUPLICATE: item must hold its header. */
         if (HPAGE_PTYPE((uint8_t *)h + off) != H_OFFPAGE &&
             (size_t)(prev - off) < HKEYDATA_SIZE(0))
-            return (DB_PAGE_NOTFOUND);
+            return DB_PAGE_NOTFOUND;
         break;
     case P_LBTREE:
     case P_LDUP:
     case P_LRECNO:
         /* The BKEYDATA/BOVERFLOW header (len,type) must be on-page. */
         if ((size_t)off + SSZA(BKEYDATA, data) > pgsize)
-            return (DB_PAGE_NOTFOUND);
+            return DB_PAGE_NOTFOUND;
         bk = GET_BKEYDATA(dbp, h, indx);
         if (B_TYPE(bk->type) == B_OVERFLOW || B_TYPE(bk->type) == B_DUPLICATE) {
             if ((size_t)off + BOVERFLOW_SIZE > pgsize)
-                return (DB_PAGE_NOTFOUND);
+                return DB_PAGE_NOTFOUND;
         } else if (B_TYPE(bk->type) == B_KEYDATA) {
             /* data[bk->len] must not run past the page end. */
             if ((size_t)off + SSZA(BKEYDATA, data) + bk->len > pgsize)
-                return (DB_PAGE_NOTFOUND);
+                return DB_PAGE_NOTFOUND;
         } else
-            return (DB_PAGE_NOTFOUND);
+            return DB_PAGE_NOTFOUND;
         break;
     default:
         break;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -144,7 +144,7 @@ int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, DBT *dbt, void **memp, uint32_t *
     void *data;
 
     if (F_ISSET(dbt, DB_DBT_READONLY))
-        return (0);
+        return 0;
     dbp = dbc->dbp;
 
     /*
@@ -155,7 +155,7 @@ int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, DBT *dbt, void **memp, uint32_t *
     if ((TYPE(h) == P_HASH_UNSORTED || TYPE(h) == P_HASH || TYPE(h) == P_HEAP ||
          TYPE(h) == P_LBTREE || TYPE(h) == P_LDUP || TYPE(h) == P_LRECNO) &&
         __db_ret_okitem(dbp, h, indx) != 0)
-        return (DB_PAGE_NOTFOUND);
+        return DB_PAGE_NOTFOUND;
 
     switch (TYPE(h)) {
     case P_HASH_UNSORTED:
@@ -205,7 +205,7 @@ int __db_retcopy(ENV *env, DBT *dbt, void *data, uint32_t len, void **memp, uint
     int ret;
 
     if (F_ISSET(dbt, DB_DBT_READONLY))
-        return (0);
+        return 0;
     ret = 0;
 
     /* If returning a partial record, reset the length. */
@@ -270,5 +270,5 @@ int __db_retcopy(ENV *env, DBT *dbt, void *data, uint32_t len, void **memp, uint
 	 */
     dbt->size = len;
 
-    return (ret);
+    return ret;
 }

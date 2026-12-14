@@ -59,14 +59,14 @@ int create;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (ret);
+        return ret;
     (void)db->set_flags(db, DB_CHKSUM);
     (void)db->set_pagesize(db, PGSIZE);
     if ((ret = db->open(db, NULL, DBFILE, NULL, DB_BTREE, (create ? DB_CREATE : 0) | DB_AUTO_COMMIT,
                         0664)) != 0)
-        return (ret);
+        return ret;
     *dbp = db;
-    return (0);
+    return 0;
 }
 
 static int populate(seed)
@@ -83,18 +83,18 @@ uint64_t seed;
     __db_sim_wb_enable(1);
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = env->open(env, HOME,
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN,
                          0664)) != 0)
-        return (ret);
+        return ret;
     if ((ret = open_db(env, &db, 1)) != 0)
-        return (ret);
+        return ret;
 
     for (i = 0; i < NCOMMIT; i++) {
         mkrec(i, kbuf, vbuf);
         if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
-            return (ret);
+            return ret;
         memset(&key, 0, sizeof(key));
         memset(&data, 0, sizeof(data));
         key.data = kbuf;
@@ -102,9 +102,9 @@ uint64_t seed;
         data.data = vbuf;
         data.size = (uint32_t)strlen(vbuf) + 1;
         if ((ret = db->put(db, txn, &key, &data, 0)) != 0)
-            return (ret);
+            return ret;
         if ((ret = txn->commit(txn, DB_TXN_SYNC)) != 0)
-            return (ret);
+            return ret;
     }
 
     /*
@@ -118,7 +118,7 @@ uint64_t seed;
     fflush(NULL);
     _exit(42);
     /* NOTREACHED */
-    return (0);
+    return 0;
 }
 
 int main(argc, argv)
@@ -133,14 +133,14 @@ char *argv[];
     int i, ret, missing = 0, silent_bad = 0, rec_failed = 0;
 
     if (sim_fresh_home(HOME) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if (sim_run_crash_child(seed, populate) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     /* Recover with corrupt reads armed: pages read during replay can be
 	 * bit-flipped.  A checksum-failed recovery is a CLEAN failure. */
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     __db_sim_activate(seed);
     __db_sim_io_corrupt_enable(40); /* 4% corrupt reads during recovery */
     ret = env->open(
@@ -154,7 +154,7 @@ char *argv[];
                "corrupt input: %s (corrupt=%lu, seed 0x%llx)\n",
                db_strerror(ret), __db_sim_fault_count(DB_SIM_FC_CORRUPT), (unsigned long long)seed);
         __db_sim_deactivate();
-        return (EXIT_SUCCESS);
+        return EXIT_SUCCESS;
     }
     __db_sim_deactivate();
 
@@ -165,7 +165,7 @@ char *argv[];
         printf("test_sim_recover_corrupt: DB open cleanly refused "
                "after corrupt recovery (seed 0x%llx)\n",
                (unsigned long long)seed);
-        return (EXIT_SUCCESS);
+        return EXIT_SUCCESS;
     }
 
     __db_sim_activate(seed);
@@ -198,9 +198,9 @@ char *argv[];
                 "committed values silently wrong after recovery under "
                 "corrupt reads\n",
                 silent_bad);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("test_sim_recover_corrupt: PASS -- recovery under corrupt "
            "reads never returned silently-wrong committed data\n");
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

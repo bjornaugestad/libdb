@@ -72,9 +72,9 @@ static int bk_open(DB_ENV *dbenv, const char *dbname, const char *target, void *
     (void)dbenv;
     (void)snprintf(path, sizeof(path), "%s/%s", target, dbname);
     if ((fp = fopen(path, "wb")) == NULL)
-        return (errno == 0 ? EIO : errno);
+        return errno == 0 ? EIO : errno;
     *handle = fp;
-    return (0);
+    return 0;
 }
 
 static int bk_write(DB_ENV *dbenv, uint32_t off_gb, uint32_t off, uint32_t size, uint8_t *buf,
@@ -85,10 +85,10 @@ static int bk_write(DB_ENV *dbenv, uint32_t off_gb, uint32_t off, uint32_t size,
     (void)dbenv;
     (void)off_gb;
     if (fseek(fp, (long)off, SEEK_SET) != 0)
-        return (EIO);
+        return EIO;
     if (fwrite(buf, 1, size, fp) != size)
-        return (EIO);
-    return (0);
+        return EIO;
+    return 0;
 }
 
 static int bk_close(DB_ENV *dbenv, const char *dbname, void *handle)
@@ -98,8 +98,8 @@ static int bk_close(DB_ENV *dbenv, const char *dbname, void *handle)
     (void)dbenv;
     (void)dbname;
     if (fp != NULL && fclose(fp) != 0)
-        return (EIO);
-    return (0);
+        return EIO;
+    return 0;
 }
 
 /* Exercise env_backup.c's config + callback API in isolation. */
@@ -174,7 +174,7 @@ int main(void)
 
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "db_env_create: %s\n", db_strerror(ret));
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     dbenv->set_errpfx(dbenv, "backup_direct");
 
@@ -217,8 +217,8 @@ int main(void)
 
     if (fails != 0) {
         fprintf(stderr, "backup_direct: %d checks FAILED\n", fails);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("backup_direct: PASS\n");
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

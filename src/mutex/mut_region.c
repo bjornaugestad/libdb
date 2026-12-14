@@ -40,7 +40,7 @@ int __mutex_open(ENV *env, int create_ok)
     dbenv = env->dbenv;
     if (dbenv->mutex_max == 0 && dbenv->mutex_cnt == 0 && dbenv->mutex_inc == 0 &&
         F_ISSET(env, ENV_PRIVATE | ENV_THREAD) == ENV_PRIVATE)
-        return (0);
+        return 0;
 
     /*
 	 * Initialize the ENV handle information if not already initialized.
@@ -53,7 +53,7 @@ int __mutex_open(ENV *env, int create_ok)
         cpu_count = __os_cpu_count();
         if ((ret = __mutex_set_tas_spins(
                  dbenv, cpu_count == 1 ? cpu_count : cpu_count * MUTEX_SPINS_PER_PROCESSOR)) != 0)
-            return (ret);
+            return ret;
     }
 
     /*
@@ -72,7 +72,7 @@ int __mutex_open(ENV *env, int create_ok)
 
     /* Create/initialize the mutex manager structure. */
     if ((ret = __os_calloc(env, 1, sizeof(DB_MUTEXMGR), &mtxmgr)) != 0)
-        return (ret);
+        return ret;
 
     /* Join/create the mutex region. */
     mtxmgr->reginfo.env = env;
@@ -103,10 +103,10 @@ int __mutex_open(ENV *env, int create_ok)
         for (i = 0; i != MAX_ATOMIC_MUTEXES; i++)
             if ((ret = __mutex_alloc_int(env, 0, MTX_ATOMIC_EMULATION, 0,
                                          &mtxregion->mtx_atomic[i])) != 0)
-                return (ret);
+                return ret;
 #endif
 
-    return (0);
+    return 0;
 
 err:
     env->mutex_handle = NULL;
@@ -114,7 +114,7 @@ err:
         (void)__env_region_detach(env, &mtxmgr->reginfo, 0);
 
     __os_free(env, mtxmgr);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -136,7 +136,7 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
     if ((ret = __env_alloc(&mtxmgr->reginfo, sizeof(DB_MUTEXREGION), &mtxmgr->reginfo.primary)) !=
         0) {
         __db_errx(env, DB_STR("2013", "Unable to allocate memory for the mutex region"));
-        return (ret);
+        return ret;
     }
     mtxmgr->reginfo.rp->primary = R_OFFSET(&mtxmgr->reginfo, mtxmgr->reginfo.primary);
     mtxregion = mtxmgr->reginfo.primary;
@@ -171,7 +171,7 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
                                (mtxregion->stat.st_mutex_cnt + 1) * mtxregion->mutex_size,
                            &mutex_array)) != 0) {
         __db_errx(env, DB_STR("2014", "Unable to allocate memory for mutexes from the region"));
-        return (ret);
+        return ret;
     }
 
     mtxregion->mutex_off_alloc = R_OFFSET(&mtxmgr->reginfo, mutex_array);
@@ -211,7 +211,7 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
     mtxregion->stat.st_mutex_free = mtxregion->stat.st_mutex_cnt;
     mtxregion->stat.st_mutex_inuse = mtxregion->stat.st_mutex_inuse_max = 0;
     if ((ret = __mutex_alloc(env, MTX_MUTEX_REGION, 0, &mutex)) != 0)
-        return (ret);
+        return ret;
     mtxmgr->reginfo.mtx_alloc = mtxregion->mtx_region = mutex;
 
     /*
@@ -228,7 +228,7 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
         (ret = __mutex_trylock(env, mutex)) != 0 || (ret = __mutex_unlock(env, mutex)) != 0 ||
         (ret = __mutex_free(env, &mutex)) != 0) {
         __db_errx(env, DB_STR("2015", "Unable to acquire/release a mutex; check configuration"));
-        return (ret);
+        return ret;
     }
 #ifdef HAVE_SHARED_LATCHES
     if ((ret = __mutex_alloc(env, MTX_MUTEX_TEST, DB_MUTEX_SHARED, &mutex)) != 0 ||
@@ -239,11 +239,11 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
         (ret = __mutex_unlock(env, mutex)) != 0 || (ret = __mutex_free(env, &mutex)) != 0) {
         __db_errx(env,
                   DB_STR("2016", "Unable to acquire/release a shared latch; check configuration"));
-        return (ret);
+        return ret;
     }
 #endif
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -289,7 +289,7 @@ int __mutex_env_refresh(ENV *env)
 
     env->mutex_handle = NULL;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -322,7 +322,7 @@ static size_t __mutex_region_size(ENV *env)
     /* We discard one mutex for the OOB slot. */
     s += __env_alloc_size((dbenv->mutex_cnt + 1) * __mutex_align_size(env));
 
-    return (s);
+    return s;
 }
 
 /*
@@ -343,7 +343,7 @@ static size_t __mutex_region_max(ENV *env)
             max = __lock_region_mutex_max(env) + __txn_region_mutex_max(env) +
                   __log_region_mutex_max(env) + dbenv->mutex_inc + 100;
     } else if (max <= dbenv->mutex_cnt)
-        return (0);
+        return 0;
     else
         max -= dbenv->mutex_cnt;
 

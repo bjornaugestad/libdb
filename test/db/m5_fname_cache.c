@@ -38,7 +38,7 @@ int main(int argc, char *argv[])
 {
 #ifndef HAVE_STATISTICS
     printf("VERDICT m5_fname_cache SKIP built without statistics\n");
-    return (0);
+    return 0;
 #else
     DB *dbp;
     DBC *dbc[NCURSOR];
@@ -59,7 +59,7 @@ int main(int argc, char *argv[])
                                DB_THREAD,
                            0600)) != 0) {
         printf("VERDICT m5_fname_cache FAIL env open: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
     env = dbenv->env;
 
@@ -67,7 +67,7 @@ int main(int argc, char *argv[])
         (ret = dbp->open(dbp, NULL, "m5.db", NULL, DB_BTREE, DB_CREATE | DB_AUTO_COMMIT, 0600)) !=
             0) {
         printf("VERDICT m5_fname_cache FAIL db open: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     /* Seed a row so cursors have something to position on. */
@@ -79,19 +79,19 @@ int main(int argc, char *argv[])
     data.size = 2;
     if ((ret = dbp->put(dbp, NULL, &key, &data, 0)) != 0) {
         printf("VERDICT m5_fname_cache FAIL put: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     /* dbp->mutex must be a real mutex for the measurement to mean anything. */
     if (dbp->mutex == MUTEX_INVALID) {
         printf("VERDICT m5_fname_cache SKIP dbp->mutex is INVALID "
                "(no free-threading mutex on this handle)\n");
-        return (0);
+        return 0;
     }
 
     if ((ret = dbenv->txn_begin(dbenv, NULL, &txn, 0)) != 0) {
         printf("VERDICT m5_fname_cache FAIL txn_begin: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     __mutex_set_wait_info(env, dbp->mutex, &w, &nw);
@@ -101,7 +101,7 @@ int main(int argc, char *argv[])
     for (i = 0; i < NCURSOR; i++)
         if ((ret = dbp->cursor(dbp, txn, &dbc[i], 0)) != 0) {
             printf("VERDICT m5_fname_cache FAIL cursor %d: %s\n", i, db_strerror(ret));
-            return (1);
+            return 1;
         }
 
     __mutex_set_wait_info(env, dbp->mutex, &w, &nw);
@@ -114,7 +114,7 @@ int main(int argc, char *argv[])
     if ((ret = txn->commit(txn, 0)) != 0 || (ret = dbp->close(dbp, 0)) != 0 ||
         (ret = dbenv->close(dbenv, 0)) != 0) {
         printf("VERDICT m5_fname_cache FAIL close: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     /*
@@ -126,17 +126,17 @@ int main(int argc, char *argv[])
             printf("VERDICT m5_fname_cache FAIL (NOCACHE): only %ju "
                    "locks for %d cursors -- expected ~one each\n",
                    acq, NCURSOR);
-            return (1);
+            return 1;
         }
     } else {
         if (acq > (uintmax_t)(NCURSOR / 4)) {
             printf("VERDICT m5_fname_cache FAIL (CACHE): %ju locks "
                    "for %d cursors -- the mutex was not skipped\n",
                    acq, NCURSOR);
-            return (1);
+            return 1;
         }
     }
     printf("VERDICT m5_fname_cache PASS %s acq=%ju\n", tag, acq);
-    return (0);
+    return 0;
 #endif
 }

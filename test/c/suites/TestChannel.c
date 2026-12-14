@@ -127,12 +127,12 @@ static int two_done(void *);
 
 int TestChannelSuiteSetup(CuSuite *suite __attribute__((unused)))
 {
-    return (0);
+    return 0;
 }
 
 int TestChannelSuiteTeardown(CuSuite *suite __attribute__((unused)))
 {
-    return (0);
+    return 0;
 }
 
 int TestChannelTestSetup(CuTest *test)
@@ -141,19 +141,19 @@ int TestChannelTestSetup(CuTest *test)
     int ret;
 
     if ((g = calloc(1, sizeof(*g))) == NULL)
-        return (ENOMEM);
+        return ENOMEM;
     if ((ret = mutex_init(&g->mtx)) != 0) {
         free(g);
-        return (ret);
+        return ret;
     }
     if ((ret = cond_init(&g->cond)) != 0) {
         mutex_destroy(&g->mtx);
         free(g);
-        return (ret);
+        return ret;
     }
     g->test = test;
     test->context = g;
-    return (0);
+    return 0;
 }
 
 int TestChannelTestTeardown(CuTest *test)
@@ -166,7 +166,7 @@ int TestChannelTestTeardown(CuTest *test)
     ret = mutex_destroy(&g->mtx);
     free(g);
     test->context = NULL;
-    return (ret);
+    return ret;
 }
 
 static void myerrcall(const DB_ENV *dbenv, const char *errpfx __attribute__((unused)), const char *msg)
@@ -183,17 +183,17 @@ static int fortify(DB_ENV *dbenv, struct channel_test_globals *g)
     struct env_info *info;
 
     if ((info = calloc(1, sizeof(*info))) == NULL)
-        return (ENOMEM);
+        return ENOMEM;
     if ((rpt = calloc(1, sizeof(*rpt))) == NULL) {
         free(info);
-        return (ENOMEM);
+        return ENOMEM;
     }
     info->rpt = rpt;
     info->rpts = NULL;
     info->g = g;
     info->startupdone = 0;
     dbenv->app_private = info;
-    return (0);
+    return 0;
 }
 
 static int setup(DB_ENV **envp1, DB_ENV **envp2, DB_ENV **envp3, struct channel_test_globals *g)
@@ -284,7 +284,7 @@ static int setup(DB_ENV **envp1, DB_ENV **envp2, DB_ENV **envp3, struct channel_
     *envp1 = dbenv1;
     *envp2 = dbenv2;
     *envp3 = dbenv3;
-    return (0);
+    return 0;
 
 err:
     if (dbenv3 != NULL)
@@ -293,7 +293,7 @@ err:
         td(dbenv2);
     if (dbenv1 != NULL)
         td(dbenv1);
-    return (ret);
+    return ret;
 }
 
 static void td(DB_ENV *dbenv)
@@ -342,7 +342,7 @@ static int env_done(void *ctx)
     DB_ENV *dbenv = ctx;
     struct report *rpt = get_rpt(dbenv);
 
-    return (rpt->done);
+    return rpt->done;
 }
 
 static void await_done(DB_ENV *dbenv)
@@ -357,7 +357,7 @@ static int has_msgs(void *ctx)
     DB_ENV *dbenv = inf->dbenv;
     struct report *rpt = get_rpt(dbenv);
 
-    return (rpt->msg_count == inf->count);
+    return rpt->msg_count == inf->count;
 }
 
 static struct report *get_rpt(const DB_ENV *dbenv)
@@ -365,8 +365,8 @@ static struct report *get_rpt(const DB_ENV *dbenv)
     struct env_info *info;
 
     if ((info = dbenv->app_private) == NULL)
-        return (NULL);
-    return (info->rpt);
+        return NULL;
+    return info->rpt;
 }
 
 int TestChannelFeature(CuTest *ct)
@@ -504,7 +504,7 @@ int TestChannelFeature(CuTest *ct)
 #define BUFLEN 20000
     buffer = malloc(BUFLEN);
     if (buffer == NULL)
-        return (2);
+        return 2;
     resp.data = buffer;
     resp.ulen = BUFLEN;
     resp.flags = DB_DBT_USERMEM;
@@ -762,7 +762,7 @@ int TestChannelFeature(CuTest *ct)
 #else
     printf("TestChannelFeature is not supported by the build.\n");
 #endif /* HAVE_REPLICATION */
-    return (0);
+    return 0;
 }
 
 static int two_done(void *ctx)
@@ -770,16 +770,16 @@ static int two_done(void *ctx)
     DB_ENV *dbenv = ctx;
     struct reports *rpts = ((struct env_info *)dbenv->app_private)->rpts;
 
-    return (rpts->count == 2 && rpts->rpt[0].done && rpts->rpt[1].done);
+    return rpts->count == 2 && rpts->rpt[0].done && rpts->rpt[1].done;
 }
 
 /* return 1 ("true") for a match, 0 ("false") otherwise */
 static int check_dbt_string(DBT *dbt, const char *s)
 {
     if (dbt->size != strlen(s))
-        return (0);
+        return 0;
     if (dbt->size == 0)
-        return (1);
+        return 1;
     return (strcmp((char *)dbt->data, s) == 0);
 }
 
@@ -792,11 +792,11 @@ static int is_started(void *ctx)
 
     if ((ret = dbenv->rep_stat(dbenv, &st, 0)) != 0) {
         dbenv->err(dbenv, ret, "rep_stat");
-        return (0);
+        return 0;
     }
     ans = st->st_startup_complete;
     free(st);
-    return (ans);
+    return ans;
 }
 
 static int await_condition(PRED pred, void *ctx, long limit)
@@ -809,7 +809,7 @@ static int await_condition(PRED pred, void *ctx, long limit)
     tim = time(NULL) + limit;
     while (time(NULL) < tim) {
         if ((*pred)(ctx))
-            return (1);
+            return 1;
         // sleep 1/10th of a second at a time
         // (maybe Windows can use select() too, if include Winsock2.h)
 #ifdef _WIN32
@@ -820,7 +820,7 @@ static int await_condition(PRED pred, void *ctx, long limit)
         select(0, NULL, NULL, NULL, &t);
 #endif
     }
-    return (0);
+    return 0;
 }
 
 static void notify(DB_ENV *dbenv, uint32_t event, void *unused __attribute__((unused)))
@@ -1214,7 +1214,7 @@ static int get_avail_ports(u_int *ports, int count)
     WSADATA wsaData;
     if ((ret = WSAStartup(MAKEWORD(2, 2), &wsaData)) != 0) {
         printf("WSAStartup failed with error: %d\n", ret);
-        return (ret);
+        return ret;
     }
 #endif
     base = 30100;
@@ -1296,8 +1296,8 @@ end:
     }
 #endif
 
-    return (ret);
+    return ret;
 #else
-    return (0);
+    return 0;
 #endif /* HAVE_REPLICATION */
 }

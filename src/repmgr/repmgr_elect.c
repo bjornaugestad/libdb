@@ -36,7 +36,7 @@ int __repmgr_init_election(ENV *env, uint32_t flags)
     if (db_rep->repmgr_status == stopped) {
         RPRINT(env, (env, DB_VERB_REPMGR_MISC,
                      "ignoring elect thread request %#lx; repmgr is stopped", (u_long)flags));
-        return (0);
+        return 0;
     }
 
     /* Find an available slot, indexed by 'i'; allocate more if needed. */
@@ -46,7 +46,7 @@ int __repmgr_init_election(ENV *env, uint32_t flags)
             break;
         if (th->finished) {
             if ((ret = __repmgr_thread_join(th)) != 0)
-                return (ret);
+                return ret;
             /* Reuse the space in a moment. */
             break;
         }
@@ -55,14 +55,14 @@ int __repmgr_init_election(ENV *env, uint32_t flags)
         new_size = db_rep->aelect_threads + 1;
         if ((ret = __os_realloc(env, sizeof(REPMGR_RUNNABLE *) * new_size,
                                 &db_rep->elect_threads)) != 0)
-            return (ret);
+            return ret;
         db_rep->aelect_threads = new_size;
         STAT(db_rep->region->mstat.st_max_elect_threads = new_size);
         th = db_rep->elect_threads[i] = NULL;
     }
 
     if (th == NULL && (th = malloc(sizeof(REPMGR_RUNNABLE))) == NULL)
-        return (ENOMEM);
+        return ENOMEM;
     th->run = __repmgr_elect_thread;
     th->args.flags = flags;
 
@@ -74,7 +74,7 @@ int __repmgr_init_election(ENV *env, uint32_t flags)
     }
     db_rep->elect_threads[i] = th;
 
-    return (ret);
+    return ret;
 }
 
 static void *__repmgr_elect_thread(void *argsp)
@@ -95,7 +95,7 @@ static void *__repmgr_elect_thread(void *argsp)
 
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "election thread is exiting"));
     th->finished = TRUE;
-    return (NULL);
+    return NULL;
 }
 
 static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
@@ -353,7 +353,7 @@ unlock:
     UNLOCK_MUTEX(db_rep->mutex);
 out:
 #endif
-    return (ret);
+    return ret;
 }
 
 static db_timeout_t __repmgr_compute_response_time(ENV *env)
@@ -381,9 +381,9 @@ static db_timeout_t __repmgr_compute_response_time(ENV *env)
     ato = rep->ack_timeout;
     eto = rep->elect_timeout;
     if (ato > 0 && rep->perm_policy != DB_REPMGR_ACKS_NONE && rep->priority > 0 && ato < eto)
-        return (ato);
+        return ato;
 
-    return (eto);
+    return eto;
 }
 
 static int __repmgr_elect(ENV *env, uint32_t flags, db_timespec *failtimep)
@@ -462,7 +462,7 @@ static int __repmgr_elect(ENV *env, uint32_t flags, db_timespec *failtimep)
         __db_err(env, ret, DB_STR("3629", "unexpected election failure"));
         break;
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -493,7 +493,7 @@ out:
     UNLOCK_MUTEX(db_rep->mutex);
     if (buf != NULL)
         free(buf);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -511,7 +511,7 @@ int __repmgr_claim_victory(ENV *env)
         RPRINT(env, (env, DB_VERB_REPMGR_MISC,
                      "Won election but lost race with DUPMASTER client intent"));
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -541,5 +541,5 @@ int __repmgr_turn_on_elections(ENV *env)
 
 out:
     UNLOCK_MUTEX(db_rep->mutex);
-    return (ret);
+    return ret;
 }

@@ -149,7 +149,7 @@ db_threadid_t tid;
 uint32_t flags;
 {
     isalive_calls++;
-    return (1);
+    return 1;
 }
 
 static void my_thread_id(dbenv, pidp, tidp) DB_ENV *dbenv;
@@ -169,7 +169,7 @@ db_threadid_t tid;
 char *buf;
 {
     (void)snprintf(buf, DB_THREADID_STRLEN, "%lu", (u_long)pid);
-    return (buf);
+    return buf;
 }
 
 static void my_errcall(dbenv, prefix, msg) const DB_ENV *dbenv;
@@ -188,7 +188,7 @@ DBT *log_rec;
 DB_LSN *lsnp;
 db_recops op;
 {
-    return (0);
+    return 0;
 }
 
 static void my_event_notify(dbenv, event, info) DB_ENV *dbenv;
@@ -203,7 +203,7 @@ DBT *data;
 db_recno_t recno;
 {
     recno_calls++;
-    return (0);
+    return 0;
 }
 
 static int my_dup_compare(dbp, a, b)
@@ -215,7 +215,7 @@ const DBT *a, *b;
 
     len = a->size < b->size ? a->size : b->size;
     if ((ret = memcmp(a->data, b->data, len)) != 0)
-        return (ret);
+        return ret;
     return ((int)a->size - (int)b->size);
 }
 
@@ -1200,7 +1200,7 @@ char *argv[];
     clean_home();
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "FAIL: db_env_create: %s\n", db_strerror(ret));
-        return (2);
+        return 2;
     }
 
     printf("1. DB_ENV getters/setters before open\n");
@@ -1212,7 +1212,7 @@ char *argv[];
                            0600)) != 0) {
         fprintf(stderr, "FAIL: open env: %s\n", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (2);
+        return 2;
     }
 
     printf("3. DB_ENV getters after open + illegal-after-open setters\n");
@@ -1242,8 +1242,8 @@ char *argv[];
     printf("cov_api_surface: %d checks, %d failures\n", checks, fails);
     if (fails != 0) {
         printf("cov_api_surface: FAIL\n");
-        return (1);
+        return 1;
     }
     printf("cov_api_surface: PASS\n");
-    return (0);
+    return 0;
 }

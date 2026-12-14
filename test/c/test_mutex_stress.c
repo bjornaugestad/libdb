@@ -91,7 +91,7 @@ static void *handoff_a(void *arg)
         progress[0] = r;
     }
     acquired[0] = r;
-    return (NULL);
+    return NULL;
 }
 
 static void *handoff_b(void *arg)
@@ -113,7 +113,7 @@ static void *handoff_b(void *arg)
         progress[16] = r;
     }
     acquired[1] = r;
-    return (NULL);
+    return NULL;
 }
 
 static void *worker(void *arg)
@@ -142,7 +142,7 @@ static void *worker(void *arg)
         progress[id * 16] = n;
     }
     acquired[id] = n;
-    return (NULL);
+    return NULL;
 }
 
 int main(int argc, char *argv[])
@@ -156,21 +156,21 @@ int main(int argc, char *argv[])
     (void)pad2;
     if (argc != 5 && argc != 6) {
         fprintf(stderr, "usage: %s HOME NTHREADS SECONDS SPINS [handoff]\n", argv[0]);
-        return (2);
+        return 2;
     }
     handoff = argc == 6 && strcmp(argv[5], "handoff") == 0;
     nthreads = atoi(argv[2]);
     secs = atoi(argv[3]);
     spins = atoi(argv[4]);
     if (nthreads < 1 || nthreads > 256)
-        return (2);
+        return 2;
 
     if ((ret = db_env_create(&dbenv, 0)) != 0 ||
         (spins > 0 && (ret = dbenv->mutex_set_tas_spins(dbenv, (uint32_t)spins)) != 0) ||
         (ret = dbenv->open(dbenv, argv[1], DB_CREATE | DB_INIT_MPOOL | DB_THREAD, 0644)) != 0 ||
         (ret = dbenv->mutex_alloc(dbenv, 0, &mtx)) != 0) {
         printf("VERDICT mutex_stress FAIL setup %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     if (handoff) {
@@ -211,12 +211,12 @@ int main(int argc, char *argv[])
     if (handoff) {
         if (violation != 0) {
             printf("VERDICT mutex_stress FAIL handoff violation=%d\n", violation);
-            return (1);
+            return 1;
         }
         printf("VERDICT mutex_stress PASS mode=handoff rounds=%lu "
                "spins=%d secs=%d\n",
                round_b, spins, secs);
-        return (0);
+        return 0;
     }
     for (total = 0, i = 0; i < nthreads; i++)
         total += acquired[i];
@@ -225,12 +225,12 @@ int main(int argc, char *argv[])
         printf("VERDICT mutex_stress FAIL violation=%d acquisitions=%lu "
                "counter=%lu lost=%ld threads=%d spins=%d\n",
                violation, total, counter, (long)total - (long)counter, nthreads, spins);
-        return (1);
+        return 1;
     }
     printf("VERDICT mutex_stress PASS acquisitions=%lu counter=%lu "
            "threads=%d spins=%d secs=%d\n",
            total, counter, nthreads, spins, secs);
     (void)dbenv->mutex_free(dbenv, mtx);
     (void)dbenv->close(dbenv, 0);
-    return (0);
+    return 0;
 }

@@ -702,11 +702,11 @@ static char *find_util(name) const char *name;
         (void)snprintf(path, sizeof(path), "%s/%s", dirs[i], name);
         if (__os_exists(NULL, path, NULL) == 0) {
             if ((out = strdup(path)) == NULL)
-                return (NULL);
-            return (out);
+                return NULL;
+            return out;
         }
     }
-    return (NULL);
+    return NULL;
 }
 
 /*
@@ -728,7 +728,7 @@ static int print_whole_log()
     if ((util = find_util("db_printlog")) == NULL) {
         fprintf(stderr, "note: db_printlog not found; skipping the "
                         "print pass\n");
-        return (0);
+        return 0;
     }
     /*
 	 * Plain invocation prints every record in the log.  (Upstream BDB's
@@ -750,7 +750,7 @@ static int print_whole_log()
         (void)system(cmd);
     }
     free(util);
-    return (rc);
+    return rc;
 }
 
 /*
@@ -784,7 +784,7 @@ static int verify_whole_log()
     if ((util = find_util("db_log_verify")) == NULL) {
         fprintf(stderr, "note: db_log_verify not found; skipping the "
                         "verify pass\n");
-        return (0);
+        return 0;
     }
     ran = 0;
 
@@ -831,7 +831,7 @@ static int verify_whole_log()
     ran++;
 
     free(util);
-    return (ran >= 10 ? 0 : 1);
+    return ran >= 10 ? 0 : 1;
 }
 
 int main(argc, argv)
@@ -851,7 +851,7 @@ char *argv[];
     clean_home();
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "FAIL: db_env_create: %s\n", db_strerror(ret));
-        return (2);
+        return 2;
     }
     dbenv->set_errpfx(dbenv, "cov_logrec_print");
     dbenv->set_errfile(dbenv, NULL);
@@ -877,7 +877,7 @@ char *argv[];
                            0600)) != 0) {
         fprintf(stderr, "FAIL: open env: %s\n", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (2);
+        return 2;
     }
 
     printf("1. btree: splits, overflow, rsplit, compact, subdb, dups\n");
@@ -923,8 +923,8 @@ char *argv[];
     printf("cov_logrec_print: %d checks, %d failures\n", checks, fails);
     if (fails != 0) {
         printf("cov_logrec_print: FAIL\n");
-        return (1);
+        return 1;
     }
     printf("cov_logrec_print: PASS\n");
-    return (0);
+    return 0;
 }

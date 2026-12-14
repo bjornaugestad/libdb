@@ -43,10 +43,10 @@ int __db_rmid_to_env(int rmid, ENV **envp)
                 TAILQ_REMOVE(&DB_GLOBAL(envq), env, links);
                 TAILQ_INSERT_HEAD(&DB_GLOBAL(envq), env, links);
             }
-            return (0);
+            return 0;
         }
     }
-    return (1);
+    return 1;
 }
 
 /*
@@ -80,7 +80,7 @@ int __db_xid_to_txn(ENV *env, XID *xid, TXN_DETAIL **tdp)
 	 * This returns an error, because TXN_SYSTEM_{UN}LOCK may return
 	 * an error.
 	 */
-    return (0);
+    return 0;
 }
 
 /*
@@ -109,10 +109,10 @@ int __db_unmap_rmid(int rmid)
         ;
 
     if (e == NULL)
-        return (EINVAL);
+        return EINVAL;
 
     TAILQ_REMOVE(&DB_GLOBAL(envq), e, links);
-    return (0);
+    return 0;
 }
 
 /*

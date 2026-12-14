@@ -33,14 +33,14 @@ int __qam_db_create(DB *dbp)
 
     /* Allocate and initialize the private queue structure. */
     if ((ret = __os_calloc(dbp->env, 1, sizeof(QUEUE), &t)) != 0)
-        return (ret);
+        return ret;
     dbp->q_internal = t;
     dbp->get_q_extentsize = __qam_get_extentsize;
     dbp->set_q_extentsize = __qam_set_extentsize;
 
     t->re_pad = ' ';
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -60,7 +60,7 @@ int __qam_db_close(DB *dbp, uint32_t flags)
 
     ret = 0;
     if ((t = dbp->q_internal) == NULL)
-        return (0);
+        return 0;
 
     array = &t->array1;
 again:
@@ -91,7 +91,7 @@ again:
     __os_free(dbp->env, t);
     dbp->q_internal = NULL;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -103,7 +103,7 @@ again:
 int __qam_get_extentsize(DB *dbp, uint32_t *q_extentsizep)
 {
     *q_extentsizep = ((QUEUE *)dbp->q_internal)->page_ext;
-    return (0);
+    return 0;
 }
 
 static int __qam_set_extentsize(DB *dbp, uint32_t extentsize)
@@ -112,12 +112,12 @@ static int __qam_set_extentsize(DB *dbp, uint32_t extentsize)
 
     if (extentsize < 1) {
         __db_errx(dbp->env, DB_STR("1140", "Extent size must be at least 1"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     ((QUEUE *)dbp->q_internal)->page_ext = extentsize;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -142,7 +142,7 @@ int __queue_pageinfo(DB *dbp, db_pgno_t *firstp, db_pgno_t *lastp, int *emptyp, 
     /* Find out the page number of the last page in the database. */
     i = PGNO_BASE_MD;
     if ((ret = __memp_fget(mpf, &i, ip, NULL, 0, &meta)) != 0)
-        return (ret);
+        return ret;
 
     first = QAM_RECNO_PAGE(dbp, meta->first_recno);
     last = QAM_RECNO_PAGE(dbp, meta->cur_recno == 1 ? 1 : meta->cur_recno - 1);
@@ -163,7 +163,7 @@ int __queue_pageinfo(DB *dbp, db_pgno_t *firstp, db_pgno_t *lastp, int *emptyp, 
     if ((t_ret = __memp_fput(mpf, ip, meta, dbp->priority)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 #ifdef HAVE_STATISTICS
@@ -182,14 +182,14 @@ int __db_prqueue(DB *dbp, uint32_t flags)
     int empty, ret, t_ret;
 
     if ((ret = __queue_pageinfo(dbp, &first, &last, &empty, 1, flags)) != 0)
-        return (ret);
+        return ret;
 
     if (empty || ret != 0)
-        return (ret);
+        return ret;
 
     ENV_GET_THREAD_INFO(dbp->env, ip);
     if ((ret = __db_cursor(dbp, ip, NULL, &dbc, 0)) != 0)
-        return (ret);
+        return ret;
     i = first;
     if (first > last)
         stop = QAM_RECNO_PAGE(dbp, UINT32_MAX);
@@ -228,7 +228,7 @@ begin:
 err:
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 #endif
 
@@ -275,7 +275,7 @@ static int __qam_rr(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
 
     if (subdb != NULL && name != NULL) {
         __db_errx(env, DB_STR("1141", "Queue does not support multiple databases per file"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /*
@@ -286,7 +286,7 @@ static int __qam_rr(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
         tmpdbp = dbp;
     else {
         if ((ret = __db_create_internal(&tmpdbp, env, 0)) != 0)
-            return (ret);
+            return ret;
 
         /*
 		 * We need to make sure we don't self-deadlock, so give
@@ -316,7 +316,7 @@ err: /*
         if ((t_ret = __db_close(tmpdbp, txn, DB_NOSYNC)) != 0 && ret == 0)
             ret = t_ret;
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -344,5 +344,5 @@ int __qam_set_flags(DB *dbp, uint32_t *flagsp)
 {
 
     __qam_map_flags(dbp, flagsp, &dbp->flags);
-    return (0);
+    return 0;
 }

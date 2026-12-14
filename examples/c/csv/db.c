@@ -28,7 +28,7 @@ csv_env_open(const char *home, int is_rdonly)
 	if ((ret = db_env_create(&dbenv, 0)) != 0) {
 		fprintf(stderr,
 		    "%s: db_env_create: %s\n", progname, db_strerror(ret));
-		return (1);
+		return 1;
 	}
 
 	/*
@@ -44,7 +44,7 @@ csv_env_open(const char *home, int is_rdonly)
 	 */
 	if ((ret = dbenv->set_cachesize(dbenv, 0, 1048576, 1)) != 0) {
 		dbenv->err(dbenv, ret, "DB_ENV->set_cachesize");
-		return (1);
+		return 1;
 	}
 
 	/*
@@ -57,13 +57,13 @@ csv_env_open(const char *home, int is_rdonly)
 	    (ret = dbenv->open(dbenv, home,
 	    DB_CREATE | DB_INIT_MPOOL | DB_PRIVATE | DB_USE_ENVIRON, 0)) != 0) {
 		dbenv->err(dbenv, ret, "DB_ENV->open");
-		return (1);
+		return 1;
 	}
 
 	/* Create the primary database handle. */
 	if ((ret = db_create(&db, dbenv, 0)) != 0) {
 		dbenv->err(dbenv, ret, "db_create");
-		return (1);
+		return 1;
 	}
 
 	/*
@@ -71,7 +71,7 @@ csv_env_open(const char *home, int is_rdonly)
 	 */
 	if ((ret = db->set_pagesize(db, 32 * 1024)) != 0) {
 		dbenv->err(dbenv, ret, "DB->set_pagesize");
-		return (1);
+		return 1;
 	}
 
 	/*
@@ -82,21 +82,21 @@ csv_env_open(const char *home, int is_rdonly)
 	 */
 	if ((ret = db->set_bt_compare(db, compare_uint32)) != 0) {
 		dbenv->err(dbenv, ret, "DB->set_bt_compare");
-		return (1);
+		return 1;
 	}
 
 	/* Open the primary database. */
 	if ((ret = db->open(db, NULL,
 	    "primary", NULL, DB_BTREE, is_rdonly ? 0 : DB_CREATE, 0)) != 0) {
 		dbenv->err(dbenv, ret, "DB->open: primary");
-		return (1);
+		return 1;
 	}
 
 	/* Open the secondaries.  */
 	if ((ret = csv_secondary_open()) != 0)
-		return (1);
+		return 1;
 
-	return (0);
+	return 0;
 }
 
 /*
@@ -126,7 +126,7 @@ csv_env_close()
 			ret = t_ret;
 	}
 
-	return (ret);
+	return ret;
 }
 
 /*
@@ -149,14 +149,14 @@ csv_secondary_open()
 
 		if ((ret = db_create(&sdb, dbenv, 0)) != 0) {
 			dbenv->err(dbenv, ret, "db_create");
-			return (1);
+			return 1;
 		}
 		sdb->app_private = f;
 
 		/* Keys are small, use a relatively small page size. */
 		if ((ret = sdb->set_pagesize(sdb, 8 * 1024)) != 0) {
 			dbenv->err(dbenv, ret, "DB->set_pagesize");
-			return (1);
+			return 1;
 		}
 
 		/*
@@ -179,33 +179,33 @@ csv_secondary_open()
 		if (fcmp != NULL &&
 		    (ret = sdb->set_bt_compare(sdb, fcmp)) != 0) {
 			dbenv->err(dbenv, ret, "DB->set_bt_compare");
-			return (1);
+			return 1;
 		}
 
 		/* Always configure secondaries for sorted duplicates. */
 		if ((ret = sdb->set_flags(sdb, DB_DUPSORT)) != 0) {
 			dbenv->err(dbenv, ret, "DB->set_flags");
-			return (1);
+			return 1;
 		}
 		if ((ret = sdb->set_dup_compare(sdb, compare_ulong)) != 0) {
 			dbenv->err(dbenv, ret, "DB->set_dup_compare");
-			return (1);
+			return 1;
 		}
 
 		if ((ret = sdb->open(
 		    sdb, NULL, f->name, NULL, DB_BTREE, DB_CREATE, 0)) != 0) {
 			dbenv->err(dbenv, ret, "DB->open: %s", f->name);
-			return (1);
+			return 1;
 		}
 		if ((ret = sdb->associate(
 		    db, NULL, sdb, secondary_callback, DB_CREATE)) != 0) {
 			dbenv->err(dbenv, ret, "DB->set_associate");
-			return (1);
+			return 1;
 		}
 		f->secondary = sdb;
 	}
 
-	return (0);
+	return 0;
 }
 
 /*
@@ -224,7 +224,7 @@ csv_secondary_close()
 		    f->secondary->close(f->secondary, 0)) != 0 && ret == 0)
 			ret = t_ret;
 
-	return (ret);
+	return ret;
 }
 
 /*

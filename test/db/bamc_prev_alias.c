@@ -39,11 +39,11 @@ static int walk(DB *dbp, uint32_t how)
     memset(&k, 0, sizeof(k));
     memset(&v, 0, sizeof(v));
     if (dbp->cursor(dbp, NULL, &c, 0) != 0)
-        return (-1);
+        return -1;
     for (n = 0; c->get(c, &k, &v, how) == 0; n++)
         ;
     (void)c->close(c);
-    return (n);
+    return n;
 }
 
 static int one(DB_ENV *env, DBTYPE type, const char *name)
@@ -58,7 +58,7 @@ static int one(DB_ENV *env, DBTYPE type, const char *name)
     if (db_create(&dbp, env, 0) != 0 ||
         dbp->open(dbp, NULL, name, NULL, type, DB_CREATE, 0600) != 0) {
         printf("  FAIL %s: create/open\n", name);
-        return (1);
+        return 1;
     }
     memset(&k, 0, sizeof(k));
     memset(&v, 0, sizeof(v));
@@ -76,12 +76,12 @@ static int one(DB_ENV *env, DBTYPE type, const char *name)
         v.size = 8;
         if (dbp->put(dbp, NULL, &k, &v, 0) != 0) {
             printf("  FAIL %s: put %d\n", name, i);
-            return (1);
+            return 1;
         }
     }
     /* Keep c open: its deleted slots must stay on the pages. */
     if (dbp->cursor(dbp, NULL, &c, 0) != 0)
-        return (1);
+        return 1;
     for (i = 0, del = 0; c->get(c, &k, &v, DB_NEXT) == 0; i++)
         if (i % 3 == 0 && c->del(c, 0) == 0)
             del++;
@@ -92,7 +92,7 @@ static int one(DB_ENV *env, DBTYPE type, const char *name)
     (void)dbp->close(dbp, 0);
     printf("  %s %s: truth=%d DB_NEXT=%d DB_PREV=%d\n",
            (fwd == live && rev == live) ? "ok  " : "FAIL", name, live, fwd, rev);
-    return (fwd != live || rev != live);
+    return fwd != live || rev != live;
 }
 
 int main(int argc, char *argv[])
@@ -102,16 +102,16 @@ int main(int argc, char *argv[])
 
     if (argc != 2) {
         fprintf(stderr, "usage: bamc_prev_alias home\n");
-        return (2);
+        return 2;
     }
     if (db_env_create(&env, 0) != 0 ||
         env->open(env, argv[1], DB_CREATE | DB_INIT_MPOOL | DB_PRIVATE, 0) != 0) {
         printf("VERDICT bamc_prev_alias FAIL env\n");
-        return (1);
+        return 1;
     }
     env->set_errfile(env, stderr);
     nfail = one(env, DB_BTREE, "bt.db") + one(env, DB_RECNO, "rn.db");
     (void)env->close(env, 0);
     printf("VERDICT bamc_prev_alias %s\n", nfail ? "FAIL" : "PASS");
-    return (nfail != 0);
+    return nfail != 0;
 }

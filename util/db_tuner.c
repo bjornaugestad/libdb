@@ -139,7 +139,7 @@ int main(int argc, char *argv[])
     uint32_t cachesize, verbose;
 
     if ((ret = version_check()) != 0)
-        return (ret);
+        return ret;
 
     dbenv = NULL;
     dbp = NULL;
@@ -230,7 +230,7 @@ err:
     /* Resend any caught signal. */
     __db_util_sigresend();
 
-    return (ret == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    return ret == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 /*
@@ -247,12 +247,12 @@ static int __tuner_analyze_btree(DB_ENV *dbenv, DB *dbp, uint32_t verbose)
 
     if ((ret = __tuner_generate_fillfactor_stats(dbenv, dbp, &stats)) != 0) {
         dbenv->err(dbenv, ret, "__tuner_generate_fillfactor_stats fails.");
-        return (ret);
+        return ret;
     }
 
     (void)__tuner_print_btree_fillfactor(verbose, &stats);
 
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }
 
 /* Traverse the database to gather simulated statistics for each pagesize.*/
@@ -265,7 +265,7 @@ static int __tuner_generate_fillfactor_stats(DB_ENV *dbenv, DB *dbp, TUNER_FF_ST
 
     if ((ret = dbp->cursor(dbp, NULL, &dbc, 0)) != 0) {
         dbenv->err(dbenv, ret, "DB_ENV->cursor:");
-        return (ret);
+        return ret;
     }
 
     /*
@@ -301,7 +301,7 @@ err:
     if (ret == 0 && t_ret != 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -320,7 +320,7 @@ static int __tuner_ff_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
     case P_LBTREE:
         if ((ret = __tuner_leaf_page(dbc, h, cookie)) != 0) {
             dbenv->err(dbenv, ret, "__tuner_leaf_page");
-            return (ret);
+            return ret;
         }
         break;
     case P_LDUP:
@@ -328,7 +328,7 @@ static int __tuner_ff_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
         /* Coming a new off-page duplicate set.*/
         if (h->prev_pgno == PGNO_INVALID && (ret = __tuner_opd_page(dbc, h, cookie)) != 0) {
             dbenv->err(dbenv, ret, "__tuner_opd_page:");
-            return (ret);
+            return ret;
         }
         break;
     case P_IBTREE:
@@ -336,10 +336,10 @@ static int __tuner_ff_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
     case P_OVERFLOW:
         break;
     default:
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }
 
 /*
@@ -395,12 +395,12 @@ static int __tuner_leaf_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
             lindx = indx;
 
             if (onpd_sz == 0)
-                return (EXIT_INSERT_ZERO_ONPGDUP);
+                return EXIT_INSERT_ZERO_ONPGDUP;
 
             /* "Move" on-page duplicate set to simualted pages.*/
             if ((ret = __tuner_leaf_dupdata(dbc, h, findx, lindx, onpd_sz, cookie)) != 0) {
                 dbenv->err(dbenv, ret, "__tuner_leaf_dupdata");
-                return (ret);
+                return ret;
             }
         } else {
             in_data_type = INSERT_NORMAL;
@@ -440,7 +440,7 @@ static int __tuner_leaf_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
         }
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -475,7 +475,7 @@ static int __tuner_leaf_dupdata(DBC *dbc, PAGE *h, int findx, int lindx, uint32_
         /* "Move" this on-page duplicate to our simulated pages. */
         if ((ret = __tuner_leaf_dupdata_entries(dbc, h, findx, lindx, i, is_opd, cookie)) != 0) {
             dbenv->err(dbenv, ret, "__tuner_leaf_dupdata_entries");
-            return (ret);
+            return ret;
         }
 
         /*
@@ -485,11 +485,11 @@ static int __tuner_leaf_dupdata(DBC *dbc, PAGE *h, int findx, int lindx, uint32_
 		 */
         if (is_opd && (ret = __tuner_record_last_opd(i, cookie)) != 0) {
             dbenv->err(dbenv, ret, "__tuner_record_last_opd");
-            return (ret);
+            return ret;
         }
     }
 
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }
 
 /*
@@ -532,7 +532,7 @@ static int __tuner_leaf_dupdata_entries(DBC *dbc, PAGE *h, int findx, int lindx,
             if (is_opd && (ret = __tuner_insert_kvpair(dbp, key_sz, 0, indx_pgsz, INSERT_NORMAL,
                                                        INSERT_BDUPLICATE, cookie)) != 0) {
                 dbenv->err(dbenv, ret, "__tuner_insert_kvpair");
-                return (ret);
+                return ret;
             }
         }
 
@@ -546,7 +546,7 @@ static int __tuner_leaf_dupdata_entries(DBC *dbc, PAGE *h, int findx, int lindx,
             ret = __tuner_insert_dupdata(dbp, data_sz, indx_pgsz, cookie);
             if (ret != 0) {
                 dbenv->err(dbenv, ret, "__tuner_insert_dupdata");
-                return (ret);
+                return ret;
             }
         } else {
             ret = __tuner_insert_kvpair(dbp, key_sz, data_sz, indx_pgsz, in_key_type, INSERT_NORMAL,
@@ -554,11 +554,11 @@ static int __tuner_leaf_dupdata_entries(DBC *dbc, PAGE *h, int findx, int lindx,
 
             if (ret != 0) {
                 dbenv->err(dbenv, ret, "__tuner_insert_kvpair");
-                return (ret);
+                return ret;
             }
         }
     }
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }
 
 /* Tuner the off-page duplicate pages from existing database. */
@@ -574,7 +574,7 @@ static int __tuner_opd_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
     /* 1st calculate the total size of the duplicate set. */
     if ((ret = get_opd_size(dbc, h, &opd_sz)) != 0) {
         dbenv->err(dbenv, ret, "get_opd_size:");
-        return (ret);
+        return ret;
     }
 
     /* 2nd insert this set into "simulated" pages for each page size.*/
@@ -590,7 +590,7 @@ static int __tuner_opd_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
         }
     }
 
-    return (ret);
+    return ret;
 }
 
 /* "Move" all the off-page duplicate data into simulated on-page or off-page.*/
@@ -622,7 +622,7 @@ static int __tuner_opd_data(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd, TUNER_
 
         if (ret != 0) {
             dbenv->err(dbenv, ret, "__tuner_insert_kvpair");
-            return (ret);
+            return ret;
         }
     }
 
@@ -631,14 +631,14 @@ static int __tuner_opd_data(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd, TUNER_
         ret = __tuner_opd_data_entries(dbc, h, indx_pgsz, is_opd, cookie);
         if (ret != 0) {
             dbenv->err(dbenv, ret, "__tuner_opd_data_entries");
-            return (ret);
+            return ret;
         }
 
         next_pgno = p->next_pgno;
 
         if (p != h && (ret = mpf->put(mpf, p, dbc->priority, 0)) != 0) {
             dbenv->err(dbenv, ret, "DB_MPOOLFILE->put:");
-            return (ret);
+            return ret;
         }
 
         if (next_pgno == PGNO_INVALID)
@@ -646,17 +646,17 @@ static int __tuner_opd_data(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd, TUNER_
 
         if ((ret = mpf->get(mpf, &next_pgno, dbc->txn, 0, &p)) != 0) {
             dbenv->err(dbenv, ret, "DB_MPOOLFILE->get:");
-            return (ret);
+            return ret;
         }
     }
 
     /* Record the last simulate duplicate page if goto off-page duplicate*/
     if (is_opd && (ret = __tuner_record_last_opd(indx_pgsz, cookie)) != 0) {
         dbenv->err(dbenv, ret, "__tuner_record_last_opd");
-        return (ret);
+        return ret;
     }
 
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }
 
 /*
@@ -687,7 +687,7 @@ static int __tuner_opd_data_entries(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd
 
             if (ret != 0) {
                 dbenv->err(dbenv, ret, "__tuner_insert_dupdata");
-                return (ret);
+                return ret;
             }
         } else {
             /*
@@ -700,11 +700,11 @@ static int __tuner_opd_data_entries(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd
 
             if (ret != 0) {
                 dbenv->err(dbenv, ret, "__tuner_insert_kvpair");
-                return (ret);
+                return ret;
             }
         }
     }
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }
 
 /*
@@ -735,7 +735,7 @@ static int __tuner_insert_kvpair(DB *dbp, uint32_t key_sz, uint32_t data_sz, int
         /* Add big key into ovfl pages. */
         if ((ret = __tuner_record_ovfl_pg(key_sz, indx_pgsz, stats)) != 0) {
             dbenv->err(dbenv, ret, "__tuner_record_ovfl_pg:key_sz");
-            return (ret);
+            return ret;
         }
     } else {
         /*
@@ -758,7 +758,7 @@ static int __tuner_insert_kvpair(DB *dbp, uint32_t key_sz, uint32_t data_sz, int
         /* Add big data into ovfl pages. */
         if ((ret = __tuner_record_ovfl_pg(data_sz, indx_pgsz, stats)) != 0) {
             dbenv->err(dbenv, ret, "__tuner_record_ovfl_pg");
-            return (ret);
+            return ret;
         }
     } else {
         /*
@@ -780,7 +780,7 @@ static int __tuner_insert_kvpair(DB *dbp, uint32_t key_sz, uint32_t data_sz, int
     }
 
     if (needed == 0)
-        return (EXIT_INSERT_ZERO_NEED);
+        return EXIT_INSERT_ZERO_NEED;
 
     /* 1st leaf page, add overhead size. */
     if (stats->pg_leaf_offset[indx_pgsz] == 0)
@@ -790,7 +790,7 @@ static int __tuner_insert_kvpair(DB *dbp, uint32_t key_sz, uint32_t data_sz, int
         /* No enough space, then record current page info. */
         if ((ret = __tuner_record_leaf_pg(indx_pgsz, stats)) != 0) {
             dbenv->err(dbenv, ret, "__tuner_record_leaf_pg");
-            return (ret);
+            return ret;
         }
 
         /* Insert pair into new page. */
@@ -798,7 +798,7 @@ static int __tuner_insert_kvpair(DB *dbp, uint32_t key_sz, uint32_t data_sz, int
     } else
         stats->pg_leaf_offset[indx_pgsz] += needed;
 
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }
 
 /* Try to insert a duplicate data into simulated off duplicate pages. */
@@ -822,13 +822,13 @@ static int __tuner_insert_dupdata(DB *dbp, uint32_t data_sz, int indx_pgsz, TUNE
         /* Add big data into ovfl pages. */
         if ((ret = __tuner_record_ovfl_pg(data_sz, indx_pgsz, stats)) != 0) {
             dbenv->err(dbenv, ret, "__tuner_record_ovfl_pg");
-            return (ret);
+            return ret;
         }
     } else
         needed += BKEYDATA_PSIZE(data_sz);
 
     if (needed == 0)
-        return (EXIT_INSERT_ZERO_NEED);
+        return EXIT_INSERT_ZERO_NEED;
 
     /* 1st opd page, add overhead size. */
     if (stats->pg_dup_offset[indx_pgsz] == 0)
@@ -838,7 +838,7 @@ static int __tuner_insert_dupdata(DB *dbp, uint32_t data_sz, int indx_pgsz, TUNE
         /* no enough space then record current page info. */
         if ((ret = __tuner_record_dup_pg(indx_pgsz, stats)) != 0) {
             dbenv->err(dbenv, ret, "__tuner_record_dup_pg");
-            return (ret);
+            return ret;
         }
 
         /* insert new item into new page. */
@@ -846,7 +846,7 @@ static int __tuner_insert_dupdata(DB *dbp, uint32_t data_sz, int indx_pgsz, TUNE
     } else
         stats->pg_dup_offset[indx_pgsz] += needed;
 
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }
 
 /* Insert big item into simulated over flow pages. */
@@ -863,11 +863,11 @@ static int __tuner_record_ovfl_pg(uint32_t size, int indx_pgsz, TUNER_FF_STAT *s
 
     /* assert(dist < DIST_DIVISION); */
     if (dist >= DIST_DIVISION)
-        return (EXIT_DIST_OUTRANGE);
+        return EXIT_DIST_OUTRANGE;
 
     ++stats->pgsize_ovfl_dist[indx_pgsz][dist];
 
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }
 
 /* Record simulated leaf page if it has no space to contain new record. */
@@ -883,12 +883,12 @@ static int __tuner_record_leaf_pg(int indx_pgsz, TUNER_FF_STAT *stats)
 
     /* assert(dist < DIST_DIVISION); */
     if (dist >= DIST_DIVISION)
-        return (EXIT_DIST_OUTRANGE);
+        return EXIT_DIST_OUTRANGE;
 
     /* Then add one page to its corresponding distribution. */
     ++stats->pgsize_leaf_dist[indx_pgsz][dist];
 
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }
 
 /* Record simulated duplicate page if it has no enough space for new record. */
@@ -904,12 +904,12 @@ static int __tuner_record_dup_pg(int indx_pgsz, TUNER_FF_STAT *stats)
 
     /* assert(dist < DIST_DIVISION); */
     if (dist >= DIST_DIVISION)
-        return (EXIT_DIST_OUTRANGE);
+        return EXIT_DIST_OUTRANGE;
 
     /* Then add one page to its corresponding distribution. */
     ++stats->pgsize_dup_dist[indx_pgsz][dist];
 
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }
 
 /*
@@ -921,12 +921,12 @@ static int __tuner_record_last_opd(int indx_pgsz, TUNER_FF_STAT *stats)
     int ret;
     if (stats->pg_dup_offset[indx_pgsz] != 0 &&
         (ret = __tuner_record_dup_pg(indx_pgsz, stats)) != 0)
-        return (ret);
+        return ret;
 
     /* Reset offset to zero for new opd set. */
     stats->pg_dup_offset[indx_pgsz] = 0;
 
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }
 
 /*
@@ -960,7 +960,7 @@ static int get_opd_size(DBC *dbc, PAGE *h, uint32_t *opd_sz)
         next_pgno = p->next_pgno;
         if (p != h && (ret = mpf->put(mpf, p, dbc->priority, 0)) != 0) {
             dbenv->err(dbenv, ret, "DB_MPOOLFILE->put:");
-            return (ret);
+            return ret;
         }
 
         if (next_pgno == PGNO_INVALID)
@@ -968,13 +968,13 @@ static int get_opd_size(DBC *dbc, PAGE *h, uint32_t *opd_sz)
 
         if ((ret = mpf->get(mpf, &next_pgno, dbc->txn, 0, &p)) != 0) {
             dbenv->err(dbenv, ret, "DB_MPOOLFILE->get:");
-            return (ret);
+            return ret;
         }
     }
 
     *opd_sz = dup_sz;
 
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }
 
 /* Sum up the space used to contain all the data in a specific page.*/
@@ -1138,7 +1138,7 @@ static int __tuner_print_btree_fillfactor(uint32_t verbose, TUNER_FF_STAT *stats
            "out of 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536 for you.\n",
            (1 << best_indx) * DB_MIN_PGSIZE);
 
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }
 
 /* Open the specific existing database. */
@@ -1149,7 +1149,7 @@ static int open_db(DB **dbpp, DB_ENV *dbenv, char *dbname, char *subdb)
 
     if ((ret = db_create(&dbp, dbenv, 0)) != 0) {
         dbenv->err(dbenv, ret, "db_create fails.\n");
-        return (ret);
+        return ret;
     }
 
     *dbpp = dbp;
@@ -1158,7 +1158,7 @@ static int open_db(DB **dbpp, DB_ENV *dbenv, char *dbname, char *subdb)
     if ((ret = dbp->open(dbp, NULL, dbname, subdb, DB_UNKNOWN, DB_RDONLY, 0)) != 0)
         dbenv->err(dbenv, ret, "DB->open");
 
-    return (ret);
+    return ret;
 }
 
 /* Usage flag information to indicate what can user query for given database.*/
@@ -1182,8 +1182,8 @@ static int version_check()
                          "%s %d %d %d %d"),
                 progname, DB_VERSION_MAJOR, DB_VERSION_MINOR, v_major, v_minor);
 
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

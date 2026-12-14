@@ -1034,7 +1034,7 @@ out:
     if (meta != NULL)
         (void)__memp_fput(mpf, ip, meta, file_dbp->priority);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1111,7 +1111,7 @@ int __db_cksum_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp __attribute__((unused))
     REC_PRINT(__db_cksum_print);
 
     if ((ret = __db_cksum_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * We had a checksum failure -- the only option is to run catastrophic
@@ -1125,7 +1125,7 @@ int __db_cksum_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp __attribute__((unused))
     }
 
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1374,7 +1374,7 @@ out:
 	 * If HAVE_FTRUNCATE is not defined, we'll never see pg_trunc records
 	 * to recover.
 	 */
-    return (EINVAL);
+    return EINVAL;
 #endif
 }
 /*
@@ -1611,7 +1611,7 @@ out:
 	 * If HAVE_FTRUNCATE is not defined, we'll never see pg_sort records
 	 * to recover.
 	 */
-    return (EINVAL);
+    return EINVAL;
 #endif
 }
 
@@ -1893,7 +1893,7 @@ out:
     if (meta != NULL)
         (void)__memp_fput(mpf, ip, meta, file_dbp->priority);
 
-    return (ret);
+    return ret;
 }
 
 /*

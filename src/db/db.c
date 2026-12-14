@@ -83,7 +83,7 @@ int __db_master_open(DB *subdbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *na
 
     /* Open up a handle on the main database. */
     if ((ret = __db_create_internal(&dbp, subdbp->env, 0)) != 0)
-        return (ret);
+        return ret;
 
     /* Set the creation directory. */
     dbp->dirname = subdbp->dirname;
@@ -132,7 +132,7 @@ err:
             (void)__db_close(dbp, txn, DB_NOSYNC);
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -166,7 +166,7 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
 
     if ((ret = __db_cursor(mdbp, ip, txn, &dbc,
                            (CDB_LOCKING(env) && modify) ? DB_WRITECURSOR : 0)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Point the cursor at the record.
@@ -370,7 +370,7 @@ done: /*
     if (ndbc != NULL && (t_ret = __dbc_close(ndbc)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -395,7 +395,7 @@ int __env_dbreg_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname
     ) {
         if ((ret = __dbreg_setup(dbp, F_ISSET(dbp, DB_AM_INMEM) ? dname : fname,
                                  F_ISSET(dbp, DB_AM_INMEM) ? NULL : dname, id)) != 0)
-            return (ret);
+            return ret;
 
         /*
 		 * If we're actively logging and our caller isn't a
@@ -404,9 +404,9 @@ int __env_dbreg_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname
 		 */
         if (DBENV_LOGGING(env) && !F_ISSET(dbp, DB_AM_RECOVER) &&
             (ret = __dbreg_new_id(dbp, txn)) != 0)
-            return (ret);
+            return ret;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -440,28 +440,28 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
 #if defined(HAVE_MIXED_SIZE_ADDRESSING) && (SIZEOF_CHAR_P == 8)
         __db_errx(env, DB_STR("0701", "DB_PRIVATE is not supported by"
                                       " 64-bit applications in mixed-size-addressing mode"));
-        return (EINVAL);
+        return EINVAL;
 #endif
         /* Make sure we have at least DB_MINCACHE pages in our cache. */
         if (dbenv->mp_gbytes == 0 && dbenv->mp_bytes < dbp->pgsize * DB_MINPAGECACHE &&
             (ret = __memp_set_cachesize(dbenv, 0, dbp->pgsize * DB_MINPAGECACHE, 0)) != 0)
-            return (ret);
+            return ret;
 
         if ((ret = __env_open(dbenv, NULL,
                               DB_CREATE | DB_INIT_MPOOL | DB_PRIVATE | LF_ISSET(DB_THREAD), 0)) !=
             0)
-            return (ret);
+            return ret;
     }
 
     /* Join the underlying cache. */
     if ((!F_ISSET(dbp, DB_AM_INMEM) || F_ISSET(dbp, DB_AM_VERIFYING) || dname == NULL) &&
         (ret = __env_mpool(dbp, fname, flags)) != 0)
-        return (ret);
+        return ret;
 
     /* We may need a per-thread mutex. */
     if (LF_ISSET(DB_THREAD) &&
         (ret = __mutex_alloc(env, MTX_DB_HANDLE, DB_MUTEX_PROCESS_ONLY, &dbp->mutex)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * For a threaded handle, allocate the per-partition cursor-queue
@@ -476,7 +476,7 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
         for (cqi = 0; cqi < DB_CURSOR_NPART; cqi++)
             if ((ret = __mutex_alloc(env, MTX_DB_HANDLE, DB_MUTEX_PROCESS_ONLY,
                                      &dbp->cq_parts[cqi].mutex)) != 0)
-                return (ret);
+                return ret;
     }
 
     /*
@@ -487,7 +487,7 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
 	 */
     if (LOGGING_ON(env) && (!F_ISSET(dbp, DB_AM_INMEM) || dname == NULL) &&
         (ret = __env_dbreg_setup(dbp, txn, fname, dname, id)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Insert ourselves into the ENV's dblist.  We allocate a
@@ -538,7 +538,7 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
     }
     MUTEX_UNLOCK(env, env->mtx_dblist);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -565,7 +565,7 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
 
     /* It's possible that this database is already open. */
     if (F_ISSET(dbp, DB_AM_OPEN_CALLED))
-        return (0);
+        return 0;
 
     /*
 	 * If we need to pre- or post-process a file's pages on I/O, set the
@@ -674,7 +674,7 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
         (void)__memp_fcreate(env, &dbp->mpf);
         if (F_ISSET(dbp, DB_AM_INMEM))
             MAKE_INMEM(dbp);
-        return (ret);
+        return ret;
     }
 
     /*
@@ -690,7 +690,7 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
         dbp->preserve_fid = 1;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -717,7 +717,7 @@ int __db_close(DB *dbp, DB_TXN *txn, uint32_t flags)
 	 * return our failure right away without destroying the handle.
 	 */
     if (deferred_close)
-        return (ret);
+        return ret;
 
     /* !!!
 	 * This code has an apparent race between the moment we read and
@@ -741,7 +741,7 @@ int __db_close(DB *dbp, DB_TXN *txn, uint32_t flags)
     memset(dbp, CLEAR_BYTE, sizeof(*dbp));
     __os_free(env, dbp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -944,7 +944,7 @@ never_opened:
                     return (__env_panic(env, ret));
                 if (deferred_closep != NULL)
                     *deferred_closep = 1;
-                return (t_ret);
+                return t_ret;
             }
             /*
 			 * If dbreg_close_id failed and we were not in a
@@ -1076,13 +1076,13 @@ never_opened:
         save_flags = F_ISSET(dbp, DB_AM_INMEM | DB_AM_RDONLY | DB_AM_TXN);
 
         if ((ret = __bam_db_create(dbp)) != 0)
-            return (ret);
+            return ret;
         if ((ret = __ham_db_create(dbp)) != 0)
-            return (ret);
+            return ret;
         if ((ret = __heap_db_create(dbp)) != 0)
-            return (ret);
+            return ret;
         if ((ret = __qam_db_create(dbp)) != 0)
-            return (ret);
+            return ret;
 
         /* Restore flags */
         dbp->flags = dbp->orig_flags | save_flags;
@@ -1096,7 +1096,7 @@ never_opened:
             memset(dbp->fileid, 0, sizeof(dbp->fileid));
             MAKE_INMEM(dbp);
         }
-        return (ret);
+        return ret;
     }
 
     dbp->type = DB_UNKNOWN;
@@ -1162,7 +1162,7 @@ never_opened:
     /* Reset flags to whatever the user configured. */
     dbp->flags = dbp->orig_flags;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1200,7 +1200,7 @@ static int __db_disassociate(DB *sdbp)
                 ret = t_ret;
 
     F_CLR(sdbp, DB_AM_SECONDARY);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1214,9 +1214,9 @@ static int __db_disassociate_foreign(DB *sdbp)
     int ret;
 
     if (sdbp->s_foreign == NULL)
-        return (0);
+        return 0;
     if ((ret = __os_malloc(sdbp->env, sizeof(DB_FOREIGN_INFO), &tmp)) != 0)
-        return (ret);
+        return ret;
 
     fdbp = sdbp->s_foreign;
     ret = 0;
@@ -1230,7 +1230,7 @@ static int __db_disassociate_foreign(DB *sdbp)
         f_info = tmp;
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1246,7 +1246,7 @@ int __db_log_page(DB *dbp, DB_TXN *txn, DB_LSN *lsn, db_pgno_t pgno, PAGE *page)
     int ret;
 
     if (!LOGGING_ON(dbp->env) || txn == NULL)
-        return (0);
+        return 0;
 
     memset(&page_dbt, 0, sizeof(page_dbt));
     page_dbt.size = dbp->pgsize;
@@ -1258,7 +1258,7 @@ int __db_log_page(DB *dbp, DB_TXN *txn, DB_LSN *lsn, db_pgno_t pgno, PAGE *page)
 
     if (ret == 0)
         page->lsn = new_lsn;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1349,7 +1349,7 @@ loop:
             break;
     }
     MUTEX_UNLOCK(env, env->mtx_dblist);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1381,7 +1381,7 @@ int __db_backup_name(ENV *env, const char *name, DB_TXN *txn, char **backup)
 	 */
     len = strlen(name) + strlen(BACKUP_PREFIX) + 2 * MAX_INT_TO_HEX + 1;
     if ((ret = __os_malloc(env, len, &retp)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Create the name.  Backup file names are in one of 2 forms: in a
@@ -1413,7 +1413,7 @@ int __db_backup_name(ENV *env, const char *name, DB_TXN *txn, char **backup)
     }
 
     *backup = retp;
-    return (0);
+    return 0;
 }
 
 #ifdef CONFIG_TEST
@@ -1463,7 +1463,7 @@ const char *name;
 
     filelist = NULL;
     if ((ret = __db_testdocopy(dbp->env, name)) != 0)
-        return (ret);
+        return ret;
 
     /* Call ENV_GET_THREAD_INFO to get a valid DB_THREAD_INFO */
     ENV_GET_THREAD_INFO(dbp->env, ip);
@@ -1471,17 +1471,17 @@ const char *name;
         goto done;
 
     if (filelist == NULL)
-        return (0);
+        return 0;
     dir = ((QUEUE *)dbp->q_internal)->dir;
     for (fp = filelist; fp->mpf != NULL; fp++) {
         snprintf(buf, sizeof(buf), QUEUE_EXTENT, dir, PATH_SEPARATOR[0], name, fp->id);
         if ((ret = __db_testdocopy(dbp->env, buf)) != 0)
-            return (ret);
+            return ret;
     }
 
 done:
     __os_free(dbp->env, filelist);
-    return (0);
+    return 0;
 }
 
 /*
@@ -1503,7 +1503,7 @@ const char *name;
 
     /* Create the real backing file name. */
     if ((ret = __db_appname(env, DB_APP_DATA, name, NULL, &real_name)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * !!!
@@ -1513,7 +1513,7 @@ const char *name;
 	 */
     if (__os_exists(env, real_name, NULL) != 0) {
         __os_free(env, real_name);
-        return (0);
+        return 0;
     }
 
     /*
@@ -1587,7 +1587,7 @@ err:
         __os_free(env, copy);
     if (real_name != NULL)
         __os_free(env, real_name);
-    return (ret);
+    return ret;
 }
 
 static int __db_makecopy(env, src, dest)
@@ -1629,6 +1629,6 @@ err:
         (void)__os_closehandle(env, rfhp);
     if (wfhp != NULL)
         (void)__os_closehandle(env, wfhp);
-    return (ret);
+    return ret;
 }
 #endif

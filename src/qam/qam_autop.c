@@ -74,15 +74,15 @@ int __qam_init_print(ENV *env, DB_DISTAB *dtabp)
     int ret;
 
     if ((ret = __db_add_recovery_int(env, dtabp, __qam_incfirst_print, DB___qam_incfirst)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_add_recovery_int(env, dtabp, __qam_mvptr_print, DB___qam_mvptr)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_add_recovery_int(env, dtabp, __qam_del_print, DB___qam_del)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_add_recovery_int(env, dtabp, __qam_add_print, DB___qam_add)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_add_recovery_int(env, dtabp, __qam_delext_print, DB___qam_delext)) != 0)
-        return (ret);
-    return (0);
+        return ret;
+    return 0;
 }
 #endif /* HAVE_QUEUE */

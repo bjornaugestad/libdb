@@ -112,7 +112,7 @@ int __db_goff(DBC *dbc, DBT *dbt, uint32_t tlen, db_pgno_t pgno, void **bpp, uin
 	 */
     if (needed == 0) {
         dbt->size = 0;
-        return (0);
+        return 0;
     }
 
     if (F_ISSET(dbt, DB_DBT_USERCOPY))
@@ -122,17 +122,17 @@ int __db_goff(DBC *dbc, DBT *dbt, uint32_t tlen, db_pgno_t pgno, void **bpp, uin
     if (F_ISSET(dbt, DB_DBT_USERMEM)) {
         if (needed > dbt->ulen) {
             dbt->size = needed;
-            return (DB_BUFFER_SMALL);
+            return DB_BUFFER_SMALL;
         }
     } else if (F_ISSET(dbt, DB_DBT_MALLOC)) {
         if ((ret = __os_umalloc(env, needed, &dbt->data)) != 0)
-            return (ret);
+            return ret;
     } else if (F_ISSET(dbt, DB_DBT_REALLOC)) {
         if ((ret = __os_urealloc(env, needed, &dbt->data)) != 0)
-            return (ret);
+            return ret;
     } else if (bpsz != NULL && (*bpsz == 0 || *bpsz < needed)) {
         if ((ret = __os_realloc(env, needed, bpp)) != 0)
-            return (ret);
+            return ret;
         *bpsz = needed;
         dbt->data = *bpp;
     } else if (bpp != NULL)
@@ -140,7 +140,7 @@ int __db_goff(DBC *dbc, DBT *dbt, uint32_t tlen, db_pgno_t pgno, void **bpp, uin
     else {
         DB_ASSERT(env,
                   F_ISSET(dbt, DB_DBT_USERMEM | DB_DBT_MALLOC | DB_DBT_REALLOC) || bpsz != NULL);
-        return (DB_BUFFER_SMALL);
+        return DB_BUFFER_SMALL;
     }
 
 skip_alloc:
@@ -161,7 +161,7 @@ skip_alloc:
     dbt->size = needed;
     for (p = dbt->data; pgno != PGNO_INVALID && needed > 0;) {
         if ((ret = __memp_fget(mpf, &pgno, ip, txn, 0, &h)) != 0)
-            return (ret);
+            return ret;
         DB_ASSERT(env, TYPE(h) == P_OVERFLOW);
 
         /*
@@ -171,7 +171,7 @@ skip_alloc:
 		 */
         if (TYPE(h) != P_OVERFLOW || OV_LEN(h) > P_MAXSPACE(dbp, dbp->pgsize)) {
             (void)__memp_fput(mpf, ip, h, dbp->priority);
-            return (DB_PAGE_NOTFOUND);
+            return DB_PAGE_NOTFOUND;
         }
 
         /* Check if we need any bytes from this page. */
@@ -194,7 +194,7 @@ skip_alloc:
                 if ((ret = env->dbt_usercopy(dbt, dbt->size - needed, src, bytes,
                                              DB_USERCOPY_SETDATA)) != 0) {
                     (void)__memp_fput(mpf, ip, h, dbp->priority);
-                    return (ret);
+                    return ret;
                 }
             } else
                 memcpy(p, src, bytes);
@@ -208,7 +208,7 @@ skip_alloc:
         (void)__memp_fput(mpf, ip, h, dbp->priority);
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -251,7 +251,7 @@ int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
         pgno = dbc->internal->stream_curr_pgno;
         if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, &lastp)) !=
             0)
-            return (ret);
+            return ret;
 
         /*
 		 * Calculate how much we can write on the last page of the
@@ -350,7 +350,7 @@ err:
         if ((t_ret = __memp_fput(mpf, dbc->thread_info, lastp, dbc->priority)) != 0 && ret == 0)
             ret = t_ret;
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -370,12 +370,12 @@ int __db_ovref(DBC *dbc, db_pgno_t pgno)
     mpf = dbp->mpf;
 
     if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, &h)) != 0)
-        return (ret);
+        return ret;
 
     if (DBC_LOGGING(dbc)) {
         if ((ret = __db_ovref_log(dbp, dbc->txn, &LSN(h), 0, h->pgno, -1, &LSN(h))) != 0) {
             (void)__memp_fput(mpf, dbc->thread_info, h, dbc->priority);
-            return (ret);
+            return ret;
         }
     } else
         LSN_NOT_LOGGED(LSN(h));
@@ -414,7 +414,7 @@ int __db_doff(DBC *dbc, db_pgno_t pgno)
 
     do {
         if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, 0, &pagep)) != 0)
-            return (ret);
+            return ret;
 
         DB_ASSERT(dbp->env, TYPE(pagep) == P_OVERFLOW);
         /*
@@ -429,7 +429,7 @@ int __db_doff(DBC *dbc, db_pgno_t pgno)
         if ((ret = __memp_dirty(mpf, &pagep, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0) {
             if (pagep != NULL)
                 (void)__memp_fput(mpf, dbc->thread_info, pagep, dbc->priority);
-            return (ret);
+            return ret;
         }
 
         if (DBC_LOGGING(dbc)) {
@@ -440,17 +440,17 @@ int __db_doff(DBC *dbc, db_pgno_t pgno)
                                     PGNO(pagep), PREV_PGNO(pagep), NEXT_PGNO(pagep), &tmp_dbt,
                                     &LSN(pagep), &null_lsn, &null_lsn)) != 0) {
                 (void)__memp_fput(mpf, dbc->thread_info, pagep, dbc->priority);
-                return (ret);
+                return ret;
             }
         } else
             LSN_NOT_LOGGED(LSN(pagep));
         pgno = pagep->next_pgno;
         OV_LEN(pagep) = 0;
         if ((ret = __db_free(dbc, pagep, 0)) != 0)
-            return (ret);
+            return ret;
     } while (pgno != PGNO_INVALID);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -497,17 +497,17 @@ int __db_moff(DBC *dbc, const DBT *dbt, db_pgno_t pgno, uint32_t tlen,
         bufsize = 0;
 
         if ((ret = __db_goff(dbc, &local_dbt, tlen, pgno, &buf, &bufsize)) != 0)
-            return (ret);
+            return ret;
         /* Pass the key as the first argument */
         *cmpp = cmpfunc(dbp, dbt, &local_dbt);
         __os_free(dbp->env, buf);
-        return (0);
+        return 0;
     }
 
     /* While there are both keys to compare. */
     for (*cmpp = 0, p1 = dbt->data, key_left = dbt->size; key_left > 0 && pgno != PGNO_INVALID;) {
         if ((ret = __memp_fget(mpf, &pgno, ip, dbc->txn, 0, &pagep)) != 0)
-            return (ret);
+            return ret;
 
         DB_ASSERT(dbc->env, TYPE(pagep) == P_OVERFLOW);
         cmp_bytes = OV_LEN(pagep) < key_left ? OV_LEN(pagep) : key_left;
@@ -520,9 +520,9 @@ int __db_moff(DBC *dbc, const DBT *dbt, db_pgno_t pgno, uint32_t tlen,
             }
         pgno = NEXT_PGNO(pagep);
         if ((ret = __memp_fput(mpf, ip, pagep, dbp->priority)) != 0)
-            return (ret);
+            return ret;
         if (*cmpp != 0)
-            return (0);
+            return 0;
     }
     if (key_left > 0) /* DBT is longer than the page key. */
         *cmpp = 1;
@@ -531,7 +531,7 @@ int __db_moff(DBC *dbc, const DBT *dbt, db_pgno_t pgno, uint32_t tlen,
     else
         *cmpp = 0;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -608,17 +608,17 @@ err1:
             __os_free(dbp->env, dbt_buf);
         if (match_buf != NULL)
             __os_free(dbp->env, match_buf);
-        return (ret);
+        return ret;
     }
 
     /* Match the offpage DBTs a page at a time. */
     while (dbt_pgno != PGNO_INVALID && match_pgno != PGNO_INVALID) {
         if ((ret = __memp_fget(mpf, &dbt_pgno, ip, txn, 0, &dbt_pagep)) != 0)
-            return (ret);
+            return ret;
         DB_ASSERT(dbc->env, TYPE(dbt_pagep) == P_OVERFLOW);
         if ((ret = __memp_fget(mpf, &match_pgno, ip, txn, 0, &match_pagep)) != 0) {
             (void)__memp_fput(mpf, ip, dbt_pagep, DB_PRIORITY_UNCHANGED);
-            return (ret);
+            return ret;
         }
         DB_ASSERT(dbc->env, TYPE(match_pagep) == P_OVERFLOW);
         cmp_bytes = page_space < max_data ? page_space : max_data;
@@ -635,12 +635,12 @@ err1:
         max_data -= page_space;
         if ((ret = __memp_fput(mpf, ip, dbt_pagep, DB_PRIORITY_UNCHANGED)) != 0) {
             (void)__memp_fput(mpf, ip, match_pagep, DB_PRIORITY_UNCHANGED);
-            return (ret);
+            return ret;
         }
         if ((ret = __memp_fput(mpf, ip, match_pagep, DB_PRIORITY_UNCHANGED)) != 0)
-            return (ret);
+            return ret;
         if (*cmpp != 0)
-            return (0);
+            return 0;
     }
 
     /* If a lexicographic mismatch was found, then the result has already
@@ -654,5 +654,5 @@ err1:
     else
         *cmpp = 0;
 
-    return (0);
+    return 0;
 }

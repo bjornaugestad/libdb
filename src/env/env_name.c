@@ -54,7 +54,7 @@ static int __db_fullpath(ENV *env, const char *dir, const char *file, int check_
           (file == NULL ? 0 : strlen(file) + 1);
 
     if ((ret = __os_malloc(env, len, &str)) != 0)
-        return (ret);
+        return ret;
 
     slash = 0;
     p = str;
@@ -63,7 +63,7 @@ static int __db_fullpath(ENV *env, const char *dir, const char *file, int check_
     *p = '\0';
     if (check_dir && (__os_exists(env, str, &isdir) != 0 || !isdir)) {
         __os_free(env, str);
-        return (ENOENT);
+        return ENOENT;
     }
     DB_ADDSTR(file);
     *p = '\0';
@@ -74,14 +74,14 @@ static int __db_fullpath(ENV *env, const char *dir, const char *file, int check_
 	 */
     if (check_file && __os_exists(env, str, NULL) != 0) {
         __os_free(env, str);
-        return (ENOENT);
+        return ENOENT;
     }
 
     if (namep == NULL)
         __os_free(env, str);
     else
         *namep = str;
-    return (0);
+    return 0;
 }
 
 #define DB_CHECKFILE(file, dir, check_file, check_dir, namep, ret_dir)                             \
@@ -90,7 +90,7 @@ static int __db_fullpath(ENV *env, const char *dir, const char *file, int check_
         if (ret == 0 && (ret_dir) != NULL)                                                         \
             *(ret_dir) = (dir);                                                                    \
         if (ret != ENOENT)                                                                         \
-            return (ret);                                                                          \
+            return ret;                                                                          \
     } while (0)
 
 /*
@@ -182,7 +182,7 @@ int __db_appname(ENV *env, APPNAME appname, const char *file, const char **dirp,
 	 */
     DB_CHECKFILE(file, dir, 0, appname == DB_APP_TMP, namep, dirp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -260,5 +260,5 @@ int __db_tmp_open(ENV *env, uint32_t oflags, DB_FH **fhpp)
     }
 done:
     __os_free(env, path);
-    return (ret);
+    return ret;
 }

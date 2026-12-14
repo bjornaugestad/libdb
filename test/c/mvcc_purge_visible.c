@@ -67,7 +67,7 @@ static void fail(const char *op, int ret)
 
 static int retryable(int ret)
 {
-    return (ret == DB_LOCK_DEADLOCK || ret == DB_SNAPSHOT_CONFLICT || ret == DB_SNAPSHOT_UNSAFE);
+    return ret == DB_LOCK_DEADLOCK || ret == DB_SNAPSHOT_CONFLICT || ret == DB_SNAPSHOT_UNSAFE;
 }
 
 /* value for key k at write-generation gen: first byte encodes both. */
@@ -133,7 +133,7 @@ static int get_gen(DB_TXN *txn, int k)
         fail("DB->get short value", EINVAL);
     if ((vb[0] & 0xff) != (k & 0xff))
         fail("DB->get wrong key", EINVAL);
-    return (vb[1] & 0xff);
+    return vb[1] & 0xff;
 }
 
 int main(void)
@@ -187,7 +187,7 @@ int main(void)
                     "FAIL: reader saw gen %d at seed "
                     "(expected 0) key %d\n",
                     gen, k);
-            return (1);
+            return 1;
         }
 
     /*
@@ -292,5 +292,5 @@ int main(void)
         fail("DB_ENV->close", ret);
 
     printf("%s\n", failures == 0 ? "PASS" : "FAIL");
-    return (failures);
+    return failures;
 }

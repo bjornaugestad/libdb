@@ -153,5 +153,5 @@ int main(int argc, char *argv[])
     CK(dbp->close(dbp, 0));
     CK(dbenv->close(dbenv, 0));
     printf("RDLW done\n");
-    return (0);
+    return 0;
 }

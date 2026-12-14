@@ -80,7 +80,7 @@ int *out_stale, *out_regress, *out_reads;
     *out_stale = *out_regress = *out_reads = 0;
 
     if ((ret = db_env_create(&dbenv, 0)) != 0)
-        return (ret);
+        return ret;
     env = dbenv->env;
 
     __db_sim_activate(seed);
@@ -144,7 +144,7 @@ done:
     *out_stale = stale;
     *out_regress = regress;
     *out_reads = reads;
-    return (ret);
+    return ret;
 }
 
 int main(argc, argv)
@@ -198,7 +198,7 @@ char *argv[];
                 "read fired across the sweep; the ring/hooks are not "
                 "wired (stale=%lu)\n",
                 __db_sim_fault_count(DB_SIM_FC_STALE));
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     if (fails == 0) {
         printf("test_sim_stale: PASS -- %d seeds, the version check "
@@ -206,8 +206,8 @@ char *argv[];
                "zero adopted as current, zero future versions), replayed "
                "identically from seed\n",
                n, total_stale);
-        return (EXIT_SUCCESS);
+        return EXIT_SUCCESS;
     }
     fprintf(stderr, "test_sim_stale: FAIL -- %d/%d seeds failed\n", fails, n);
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }

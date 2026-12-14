@@ -44,16 +44,16 @@ int __db_byteorder(ENV *env, int lorder)
         break;
     case 1234:
         if (!F_ISSET(env, ENV_LITTLEENDIAN))
-            return (DB_SWAPBYTES);
+            return DB_SWAPBYTES;
         break;
     case 4321:
         if (F_ISSET(env, ENV_LITTLEENDIAN))
-            return (DB_SWAPBYTES);
+            return DB_SWAPBYTES;
         break;
     default:
         __db_errx(env,
                   DB_STR("0041", "unsupported byte order, only big and little-endian supported"));
-        return (EINVAL);
+        return EINVAL;
     }
-    return (0);
+    return 0;
 }

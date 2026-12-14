@@ -29,7 +29,7 @@ int gettimeofday(struct timeval *tv, struct timezone *tz)
 	_ftime(&now);
 	tv->tv_sec = now.time;
 	tv->tv_usec = now.millitm * NS_PER_US;
-	return (0);
+	return 0;
 }
 #else
 #include <unistd.h>
@@ -191,7 +191,7 @@ main(argc, argv)
 	/* Initialize the database environment. */
 	if ((dbenv = db_init(home,
 	    progname, mpool, txn_no_sync ? DB_TXN_NOSYNC : 0)) == NULL)
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 
 	accounts = accounts == 0 ? ACCOUNTS : accounts;
 	branches = branches == 0 ? BRANCHES : branches;
@@ -217,10 +217,10 @@ main(argc, argv)
 	if ((ret = dbenv->close(dbenv, 0)) != 0) {
 		fprintf(stderr, "%s: dbenv->close failed: %s\n",
 		    progname, db_strerror(ret));
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
 
-	return (EXIT_SUCCESS);
+	return EXIT_SUCCESS;
 }
 
 int
@@ -231,7 +231,7 @@ invarg(progname, arg, str)
 {
 	(void)fprintf(stderr,
 	    "%s: invalid argument for -%c: %s\n", progname, arg, str);
-	return (EXIT_FAILURE);
+	return EXIT_FAILURE;
 }
 
 int
@@ -245,7 +245,7 @@ usage(progname)
 	(void)fprintf(stderr, "usage: %s -i %s %s\n", progname, a1, a2);
 	(void)fprintf(stderr,
 	    "       %s -n transactions %s %s\n", progname, a1, a2);
-	return (EXIT_FAILURE);
+	return EXIT_FAILURE;
 }
 
 /*
@@ -265,7 +265,7 @@ db_init(home, prefix, cachesize, flags)
 	if ((ret = db_env_create(&dbenv, 0)) != 0) {
 		fprintf(stderr,
 		    "%s: db_env_create: %s\n", progname, db_strerror(ret));
-		return (NULL);
+		return NULL;
 	}
 	dbenv->set_errfile(dbenv, stderr);
 	dbenv->set_errpfx(dbenv, prefix);
@@ -282,9 +282,9 @@ db_init(home, prefix, cachesize, flags)
 	if ((ret = dbenv->open(dbenv, home, local_flags, 0)) != 0) {
 		dbenv->err(dbenv, ret, "DB_ENV->open: %s", home);
 		(void)dbenv->close(dbenv, 0);
-		return (NULL);
+		return NULL;
 	}
-	return (dbenv);
+	return dbenv;
 }
 
 /*
@@ -308,14 +308,14 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
 
 	if ((ret = db_create(&dbp, env, 0)) != 0) {
 		env->err(env, ret, "db_create");
-		return (1);
+		return 1;
 	}
 	(void)dbp->set_h_nelem(dbp, (uint32_t)accounts);
 
 	if ((ret = dbp->open(dbp, NULL, "account", NULL,
 	    DB_HASH, oflags, 0644)) != 0) {
 		env->err(env, ret, "DB->open: account");
-		return (1);
+		return 1;
 	}
 
 	start_anum = idnum;
@@ -324,7 +324,7 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
 	end_anum = idnum - 1;
 	if ((ret = dbp->close(dbp, 0)) != 0) {
 		env->err(env, ret, "DB->close: account");
-		return (1);
+		return 1;
 	}
 	if (verbose)
 		printf("Populated accounts: %ld - %ld\n",
@@ -337,7 +337,7 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
 	 */
 	if ((ret = db_create(&dbp, env, 0)) != 0) {
 		env->err(env, ret, "db_create");
-		return (1);
+		return 1;
 	}
 	(void)dbp->set_h_ffactor(dbp, 1);
 	(void)dbp->set_h_nelem(dbp, (uint32_t)branches);
@@ -345,7 +345,7 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
 	if ((ret = dbp->open(dbp, NULL, "branch", NULL,
 	    DB_HASH, oflags, 0644)) != 0) {
 		env->err(env, ret, "DB->open: branch");
-		return (1);
+		return 1;
 	}
 	start_bnum = idnum;
 	populate(dbp, idnum, balance, branches, "branch");
@@ -353,7 +353,7 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
 	end_bnum = idnum - 1;
 	if ((ret = dbp->close(dbp, 0)) != 0) {
 		env->err(env, ret, "DB->close: branch");
-		return (1);
+		return 1;
 	}
 	if (verbose)
 		printf("Populated branches: %ld - %ld\n",
@@ -365,7 +365,7 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
 	 */
 	if ((ret = db_create(&dbp, env, 0)) != 0) {
 		env->err(env, ret, "db_create");
-		return (1);
+		return 1;
 	}
 	(void)dbp->set_h_ffactor(dbp, 0);
 	(void)dbp->set_h_nelem(dbp, (uint32_t)tellers);
@@ -373,7 +373,7 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
 	if ((ret = dbp->open(dbp, NULL, "teller", NULL,
 	    DB_HASH, oflags, 0644)) != 0) {
 		env->err(env, ret, "DB->open: teller");
-		return (1);
+		return 1;
 	}
 
 	start_tnum = idnum;
@@ -382,7 +382,7 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
 	end_tnum = idnum - 1;
 	if ((ret = dbp->close(dbp, 0)) != 0) {
 		env->err(env, ret, "DB->close: teller");
-		return (1);
+		return 1;
 	}
 	if (verbose)
 		printf("Populated tellers: %ld - %ld\n",
@@ -390,21 +390,21 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
 
 	if ((ret = db_create(&dbp, env, 0)) != 0) {
 		env->err(env, ret, "db_create");
-		return (1);
+		return 1;
 	}
 	(void)dbp->set_re_len(dbp, HISTORY_LEN);
 	if ((ret = dbp->open(dbp, NULL, "history", NULL,
 	    DB_RECNO, oflags, 0644)) != 0) {
 		env->err(env, ret, "DB->open: history");
-		return (1);
+		return 1;
 	}
 
 	hpopulate(dbp, history, accounts, branches, tellers);
 	if ((ret = dbp->close(dbp, 0)) != 0) {
 		env->err(env, ret, "DB->close: history");
-		return (1);
+		return 1;
 	}
-	return (0);
+	return 0;
 }
 
 int
@@ -433,10 +433,10 @@ populate(dbp, start_id, balance, nrecs, msg)
 		    (dbp->put)(dbp, NULL, &kdbt, &ddbt, DB_NOOVERWRITE)) != 0) {
 			dbp->err(dbp,
 			    ret, "Failure initializing %s file\n", msg);
-			return (1);
+			return 1;
 		}
 	}
-	return (0);
+	return 0;
 }
 
 int
@@ -464,10 +464,10 @@ hpopulate(dbp, history, accounts, branches, tellers)
 		hrec.tid = random_id(TELLER, accounts, branches, tellers);
 		if ((ret = dbp->put(dbp, NULL, &kdbt, &ddbt, DB_APPEND)) != 0) {
 			dbp->err(dbp, ret, "dbp->put");
-			return (1);
+			return 1;
 		}
 	}
-	return (0);
+	return 0;
 }
 
 uint32_t
@@ -484,7 +484,7 @@ random_int(lo, hi)
 	ret = (uint32_t)(((double)t / ((double)(RAND_MAX) + 1)) *
 	    (hi - lo + 1));
 	ret += lo;
-	return (ret);
+	return ret;
 }
 
 uint32_t
@@ -590,7 +590,7 @@ err:	if (adb != NULL)
 		(void)tdb->close(tdb, 0);
 	if (hdb != NULL)
 		(void)hdb->close(hdb, 0);
-	return (ret == 0 ? 0 : 1);
+	return ret == 0 ? 0 : 1;
 }
 
 /*
@@ -700,7 +700,7 @@ tp_txn(dbenv, adb, bdb, tdb, hdb, accounts, branches, tellers, verbose)
 		goto err;
 	/* END PER-TRANSACTION TIMING. */
 
-	return (0);
+	return 0;
 
 err:	if (acurs != NULL)
 		(void)acurs->close(acurs);
@@ -714,5 +714,5 @@ err:	if (acurs != NULL)
 	if (verbose)
 		printf("Transaction A=%ld B=%ld T=%ld failed\n",
 		    (long)account, (long)branch, (long)teller);
-	return (-1);
+	return -1;
 }

@@ -55,11 +55,11 @@ int b_curalloc(int argc, char *argv[])
 
     DB_BENCH_ASSERT(dbp->close(dbp, 0) == 0);
 
-    return (0);
+    return 0;
 }
 
 static int usage()
 {
     (void)fprintf(stderr, "usage: b_curalloc [-c count]\n");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }

@@ -114,7 +114,7 @@ tcl_TxnCheckpoint(interp, objc, objv, dbenv)
 	    flags);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 	    "txn checkpoint");
-	return (result);
+	return result;
 }
 
 /*
@@ -208,13 +208,13 @@ tcl_Txn(interp, objc, objv, dbenv, envip)
 get_timeout:		if (i >= objc) {
 				Tcl_WrongNumArgs(interp, 2, objv,
 				    "?-txn_timestamp time?");
-				return (TCL_ERROR);
+				return TCL_ERROR;
 			}
 			result = Tcl_GetLongFromObj(interp, objv[i++], (long *)
 			    ((enum txnopts)optindex == TXNLOCK_TIMEOUT ?
 			    &lk_time : &tx_time));
 			if (result != TCL_OK)
-				return (TCL_ERROR);
+				return TCL_ERROR;
 			break;
 		case TXNREAD_COMMITTED:
 			flag |= DB_READ_COMMITTED;
@@ -252,7 +252,7 @@ get_timeout:		if (i >= objc) {
 				    "Invalid parent txn: %s\n",
 				    arg);
 				Tcl_SetResult(interp, msg, TCL_VOLATILE);
-				return (TCL_ERROR);
+				return TCL_ERROR;
 			}
 			break;
 		case TXNSNAPSHOT:
@@ -278,7 +278,7 @@ get_timeout:		if (i >= objc) {
 	snprintf(newname, sizeof(newname), "%s.txn%d",
 	    envip->i_name, envip->i_envtxnid);
 	if ((ip = _NewInfo(interp, NULL, newname, I_TXN)) == NULL)
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	_debug_check();
 	if ((ret = dbenv->txn_begin(dbenv, parent, &txn, flag)) != 0) {
 		call = "txn";
@@ -320,14 +320,14 @@ get_timeout:		if (i >= objc) {
 	    (Tcl_ObjCmdProc *)txn_Cmd, (ClientData)txn, NULL);
 	res = NewStringObj(newname, strlen(newname));
 	Tcl_SetObjResult(interp, res);
-	return (TCL_OK);
+	return TCL_OK;
 
 err:
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), call);
 	if (txn != NULL)
 		(void)txn->abort(txn);
 	_DeleteInfo(ip);
-	return (result);
+	return result;
 }
 
 /*
@@ -352,7 +352,7 @@ tcl_CDSGroup(interp, objc, objv, dbenv, envip)
 
 	if (objc != 2) {
 		Tcl_WrongNumArgs(interp, 1, objv, "env cdsgroup");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	result = TCL_OK;
@@ -364,7 +364,7 @@ tcl_CDSGroup(interp, objc, objv, dbenv, envip)
 	if (ip == NULL) {
 		Tcl_SetResult(interp, "Could not set up info",
 		    TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	_debug_check();
 	ret = dbenv->cdsgroup_begin(dbenv, &txn);
@@ -384,7 +384,7 @@ tcl_CDSGroup(interp, objc, objv, dbenv, envip)
 		res = NewStringObj(newname, strlen(newname));
 		Tcl_SetObjResult(interp, res);
 	}
-	return (result);
+	return result;
 }
 
 /*
@@ -413,14 +413,14 @@ tcl_TxnStat(interp, objc, objv, dbenv)
 	 */
 	if (objc != 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	_debug_check();
 	ret = dbenv->txn_stat(dbenv, &sp, 0);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 	    "txn stat");
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 
 	/*
 	 * Have our stats, now construct the name value
@@ -466,7 +466,7 @@ tcl_TxnStat(interp, objc, objv, dbenv)
 	Tcl_SetObjResult(interp, res);
 error:
 	__os_ufree(dbenv->env, sp);
-	return (result);
+	return result;
 }
 
 /*
@@ -524,7 +524,7 @@ tcl_TxnStatPrint(interp, objc, objv, dbenv)
 	result = _ReturnSetup(interp, 
 	    ret, DB_RETOK_STD(ret), "dbenv txn_stat_print");
 error:
-	return (result);
+	return result;
 
 }
 
@@ -549,16 +549,16 @@ tcl_TxnTimeout(interp, objc, objv, dbenv)
 	 */
 	if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?timeout?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	result = Tcl_GetLongFromObj(interp, objv[2], &timeout);
 	if (result != TCL_OK)
-		return (result);
+		return result;
 	_debug_check();
 	ret = dbenv->set_timeout(dbenv, (uint32_t)timeout, DB_SET_TXN_TIMEOUT);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 	    "lock timeout");
-	return (result);
+	return result;
 }
 
 /*
@@ -614,11 +614,11 @@ txn_Cmd(clientData, interp, objc, objv)
 	result = TCL_OK;
 	if (txnp == NULL) {
 		Tcl_SetResult(interp, "NULL txn pointer", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (txnip == NULL) {
 		Tcl_SetResult(interp, "NULL txn info pointer", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -635,7 +635,7 @@ txn_Cmd(clientData, interp, objc, objv)
 	case TXNDISCARD:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		ret = txnp->discard(txnp, 0);
@@ -648,7 +648,7 @@ txn_Cmd(clientData, interp, objc, objv)
 	case TXNID:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		res = Tcl_NewIntObj((int)txnp->id(txnp));
@@ -656,7 +656,7 @@ txn_Cmd(clientData, interp, objc, objv)
 	case TXNPREPARE:
 		if (objc != 3) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		gid = (uint8_t *)Tcl_GetByteArrayFromObj(objv[2], &length);
@@ -676,7 +676,7 @@ txn_Cmd(clientData, interp, objc, objv)
 	case TXNGETNAME:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		name = NULL;
@@ -693,7 +693,7 @@ txn_Cmd(clientData, interp, objc, objv)
 	case TXNSETNAME:
 		if (objc != 3) {
 			Tcl_WrongNumArgs(interp, 2, objv, "name");
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		ret = txnp->set_name(txnp, Tcl_GetStringFromObj(objv[2], NULL));
@@ -703,13 +703,13 @@ txn_Cmd(clientData, interp, objc, objv)
 	case TXNSETTIMEOUT:
 		if (objc != 3) {
 			Tcl_WrongNumArgs(interp, 2, objv, "timeout");
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		timeout = 0;
 		ret = _GetUInt32(interp, objv[2], &timeout);
 		if (ret != TCL_OK)
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		ret = txnp->set_timeout(txnp, (db_timeout_t)timeout, 
 		    DB_SET_TXN_TIMEOUT);
 		result =
@@ -719,7 +719,7 @@ txn_Cmd(clientData, interp, objc, objv)
 	case TXNABORT:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		ret = txnp->abort(txnp);
@@ -742,7 +742,7 @@ txn_Cmd(clientData, interp, objc, objv)
 	 */
 	if (result == TCL_OK && res)
 		Tcl_SetObjResult(interp, res);
-	return (result);
+	return result;
 }
 
 static int
@@ -773,7 +773,7 @@ tcl_TxnCommit(interp, objc, objv, txnp, txnip)
 	flag = 0;
 	if (objc != 2 && objc != 3) {
 		Tcl_WrongNumArgs(interp, 1, objv, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (objc == 3) {
 		if (Tcl_GetIndexFromObj(interp, objv[2], commitopt,
@@ -803,7 +803,7 @@ tcl_TxnCommit(interp, objc, objv, txnp, txnip)
 		Tcl_SetObjResult(interp, res);
 	}
 #endif
-	return (result);
+	return result;
 }
 
 #ifdef CONFIG_TEST
@@ -829,7 +829,7 @@ for (i = 0; i < count; i++) {						\
 	if (ip == NULL) {						\
 		Tcl_SetResult(interp, "Could not set up info",		\
 		    TCL_STATIC);					\
-		return (TCL_ERROR);					\
+		return TCL_ERROR;					\
 	}								\
 	envip->i_envtxnid++;						\
 	ip->i_parent = envip;						\
@@ -856,14 +856,14 @@ for (i = 0; i < count; i++) {						\
 	 */
 	if (objc != 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	_debug_check();
 	ret = dbenv->txn_recover(dbenv, prep, DBTCL_PREP, &count, DB_FIRST);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 	    "txn recover");
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 	res = Tcl_NewObj();
 	DO_PREPLIST(count);
 
@@ -877,11 +877,11 @@ for (i = 0; i < count; i++) {						\
 		result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 		    "txn recover");
 		if (result == TCL_ERROR)
-			return (result);
+			return result;
 		DO_PREPLIST(count);
 	}
 	Tcl_SetObjResult(interp, res);
 error:
-	return (result);
+	return result;
 }
 #endif

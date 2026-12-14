@@ -77,7 +77,7 @@ static int init_it(pthread_mutex_t *m)
     (void)pthread_mutexattr_setpshared(&a, PTHREAD_PROCESS_SHARED);
     ret = pthread_mutex_init(m, &a);
     (void)pthread_mutexattr_destroy(&a);
-    return (ret);
+    return ret;
 }
 
 static void report(const char *arm, pthread_mutex_t *m)
@@ -111,7 +111,7 @@ int main(void)
     /* B: initialiser is still alive when the attacher locks. */
     if (pipe(pfd) != 0) {
         perror("pipe");
-        return (2);
+        return 2;
     }
     if ((kid = fork()) == 0) {
         m = map_it(1);
@@ -153,5 +153,5 @@ int main(void)
     }
 
     (void)unlink(PATH);
-    return (0);
+    return 0;
 }

@@ -43,7 +43,7 @@ uint32_t __ham_func4( DB *dbp, const void *key, uint32_t len)
     uint32_t h, loop;
 
     if (len == 0)
-        return (0);
+        return 0;
 
 #define HASH4a h = (h << 5) - h + *k++;
 #define HASH4b h = (h << 5) + h + *k++;
@@ -72,7 +72,7 @@ uint32_t __ham_func4( DB *dbp, const void *key, uint32_t len)
             HASH4;
         } while (--loop);
     }
-    return (h);
+    return h;
 }
 
 #define MAXLEN 8

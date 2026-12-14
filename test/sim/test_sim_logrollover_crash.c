@@ -58,14 +58,14 @@ int create;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = db->open(db, NULL, DBFILE, NULL, DB_BTREE, (create ? DB_CREATE : 0) | DB_AUTO_COMMIT,
                         0664)) != 0) {
         fprintf(stderr, "open: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
     *dbp = db;
-    return (0);
+    return 0;
 }
 
 static int open_env(env, home, recover)
@@ -77,7 +77,7 @@ int recover;
     int ret;
 
     if ((ret = db_env_create(&e, 0)) != 0)
-        return (ret);
+        return ret;
     /* Small log files force rollovers -- set BEFORE open. */
     (void)e->set_lg_max(e, LGMAX);
     if ((ret = e->open(e, home,
@@ -85,10 +85,10 @@ int recover;
                            (recover ? DB_RECOVER : 0),
                        0664)) != 0) {
         fprintf(stderr, "env open: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
     *env = e;
-    return (0);
+    return 0;
 }
 
 static int populate(seed)
@@ -105,14 +105,14 @@ uint64_t seed;
     __db_sim_wb_enable(1);
 
     if ((ret = open_env(&env, HOME, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = open_db(env, &db, 1)) != 0)
-        return (ret);
+        return ret;
 
     for (i = 0; i < NCOMMIT; i++) {
         mkrec(i, kbuf, vbuf);
         if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
-            return (ret);
+            return ret;
         memset(&key, 0, sizeof(key));
         memset(&data, 0, sizeof(data));
         key.data = kbuf;
@@ -120,15 +120,15 @@ uint64_t seed;
         data.data = vbuf;
         data.size = (uint32_t)strlen(vbuf) + 1;
         if ((ret = db->put(db, txn, &key, &data, 0)) != 0)
-            return (ret);
+            return ret;
         if ((ret = txn->commit(txn, DB_TXN_SYNC)) != 0)
-            return (ret);
+            return ret;
     }
 
     /* Uncommitted tail, then crash mid-txn (in the current log file). */
     mkrec(NCOMMIT, kbuf, vbuf);
     if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
-        return (ret);
+        return ret;
     memset(&key, 0, sizeof(key));
     memset(&data, 0, sizeof(data));
     key.data = kbuf;
@@ -138,7 +138,7 @@ uint64_t seed;
     (void)db->put(db, txn, &key, &data, 0);
 
     SIM_CRASH_EXIT();
-    return (0);
+    return 0;
 }
 
 /* Count the log files present so the test can confirm a rollover happened. */
@@ -151,11 +151,11 @@ static int count_logfiles(home) const char *home;
 
     (void)snprintf(cmd, sizeof(cmd), "ls %s/log.* 2>/dev/null | wc -l", home);
     if ((fp = popen(cmd, "r")) == NULL)
-        return (-1);
+        return -1;
     if (fgets(line, sizeof(line), fp) != NULL)
         n = atoi(line);
     (void)pclose(fp);
-    return (n);
+    return n;
 }
 
 int main(argc, argv)
@@ -170,16 +170,16 @@ char *argv[];
     int i, ret, missing = 0, mismatch = 0, saw_uncommitted = 0, nlogs;
 
     if (sim_fresh_home(HOME) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if (sim_run_crash_child(seed, populate) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     nlogs = count_logfiles(HOME);
 
     if (open_env(&env, HOME, 1) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if (open_db(env, &db, 0) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     __db_sim_activate(seed);
     for (i = 0; i < NCOMMIT; i++) {
@@ -204,14 +204,14 @@ char *argv[];
     (void)db->close(db, 0);
 
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if ((ret = db->verify(db, DBFILE, NULL, NULL, 0)) != 0) {
         fprintf(stderr,
                 "test_sim_logrollover_crash: verify FAILED: %s "
                 "(seed 0x%llx)\n",
                 db_strerror(ret), (unsigned long long)seed);
         (void)env->close(env, 0);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     (void)env->close(env, 0);
 
@@ -225,7 +225,7 @@ char *argv[];
                 "log file(s); no rollover occurred, the scenario is not "
                 "exercising the boundary (seed 0x%llx)\n",
                 nlogs, (unsigned long long)seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     if (missing != 0 || mismatch != 0 || saw_uncommitted != 0) {
         fprintf(stderr,
@@ -233,11 +233,11 @@ char *argv[];
                 "missing, %d mismatch, uncommitted=%d across a log "
                 "rollover (seed 0x%llx)\n",
                 missing, mismatch, saw_uncommitted, (unsigned long long)seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("test_sim_logrollover_crash: PASS -- all %d committed txns "
            "survived a crash across %d log files, uncommitted gone, tree "
            "clean (seed 0x%llx)\n",
            NCOMMIT, nlogs, (unsigned long long)seed);
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

@@ -75,7 +75,7 @@ static double now_sec(void)
 {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (ts.tv_sec + ts.tv_nsec / 1e9);
+    return ts.tv_sec + ts.tv_nsec / 1e9;
 }
 
 static uint64_t now_ns(void)
@@ -92,7 +92,7 @@ static int bucket_of(uint64_t ns)
         ns >>= 1;
         b++;
     }
-    return (b);
+    return b;
 }
 
 /*
@@ -163,7 +163,7 @@ static void *worker(void *a)
             if (ret != 0 && ret != DB_NOTFOUND) {
                 env->err(env, ret, "db_get_multiple");
                 t->ret = ret;
-                return (NULL);
+                return NULL;
             }
             for (i = 0; i < g_batchsz; i++)
                 if (rets[i] == DB_NOTFOUND)
@@ -178,7 +178,7 @@ static void *worker(void *a)
                 if (ret != 0) {
                     env->err(env, ret, "DB->get");
                     t->ret = ret;
-                    return (NULL);
+                    return NULL;
                 }
             }
         }
@@ -186,7 +186,7 @@ static void *worker(void *a)
         t->hist[bucket_of(t1 - t0)]++;
         t->keys += (uint64_t)g_batchsz;
     }
-    return (NULL);
+    return NULL;
 }
 
 static double pctile(uint64_t hist[NBUCK], double p)
@@ -197,13 +197,13 @@ static double pctile(uint64_t hist[NBUCK], double p)
     for (b = 0; b < NBUCK; b++)
         tot += hist[b];
     if (tot == 0)
-        return (0.0);
+        return 0.0;
     for (b = 0; b < NBUCK; b++) {
         acc += hist[b];
         if ((double)acc / (double)tot >= p)
             return (((double)(1ull << b)) / 1000.0); /* usec */
     }
-    return (0.0);
+    return 0.0;
 }
 
 /*
@@ -229,7 +229,7 @@ static double one_window(int nthreads, double secs, uint64_t agg[NBUCK], uint64_
         ta[i].tid = i;
         if (pthread_create(&th[i], NULL, worker, &ta[i]) != 0) {
             fprintf(stderr, "pthread_create failed\n");
-            return (-1.0);
+            return -1.0;
         }
     }
     go = 1;
@@ -250,7 +250,7 @@ static double one_window(int nthreads, double secs, uint64_t agg[NBUCK], uint64_
     }
     dur = now_sec() - t0;
     if (failed || dur <= 0.0)
-        return (-1.0);
+        return -1.0;
     *nfp = nf;
     *p50 = pctile(agg, 0.50);
     *p99 = pctile(agg, 0.99);
@@ -268,7 +268,7 @@ static int run(int nthreads, double warmup, double secs)
     if (warmup > 0.0 && one_window(nthreads, warmup, agg, &nf, &p50, &p99) < 0.0) {
         printf("FAIL tag=%s mode=%s thr=%d warmup window failed\n", g_tag,
                g_batch_mode ? "batch" : "indiv", nthreads);
-        return (1);
+        return 1;
     }
 
     t0 = __bam_opt_tries;
@@ -278,7 +278,7 @@ static int run(int nthreads, double warmup, double secs)
     if (kps <= 0.0) {
         printf("FAIL tag=%s mode=%s thr=%d no throughput\n", g_tag,
                g_batch_mode ? "batch" : "indiv", nthreads);
-        return (1);
+        return 1;
     }
     printf("RESULT tag=%s mode=%s thr=%d batch=%d keys_per_sec=%.0f "
            "batch_p50_us=%.1f batch_p99_us=%.1f notfound=%llu "
@@ -287,7 +287,7 @@ static int run(int nthreads, double warmup, double secs)
            (unsigned long long)nf, __bam_opt_tries - t0, __bam_opt_pages - p0,
            __bam_opt_invalid - v0);
     fflush(stdout);
-    return (0);
+    return 0;
 }
 
 int main(int argc, char **argv)
@@ -305,12 +305,12 @@ int main(int argc, char **argv)
                 "usage: %s <indiv|batch> <nkeys> <batchsz>"
                 " <warmup_secs> <secs> <t..>\n",
                 argv[0]);
-        return (1);
+        return 1;
     }
     g_batch_mode = strcmp(argv[1], "batch") == 0;
     if (!g_batch_mode && strcmp(argv[1], "indiv") != 0) {
         fprintf(stderr, "arm must be indiv or batch\n");
-        return (1);
+        return 1;
     }
     g_nkeys = (uint32_t)atoi(argv[2]);
     g_batchsz = atoi(argv[3]);
@@ -318,11 +318,11 @@ int main(int argc, char **argv)
     secs = atof(argv[5]);
     if (g_nkeys < 1000 || g_batchsz < 1 || g_batchsz > MAXB || secs <= 0.0) {
         fprintf(stderr, "bad nkeys/batchsz/secs\n");
-        return (1);
+        return 1;
     }
     if ((home = getenv("PIN_HOME")) == NULL) {
         fprintf(stderr, "set PIN_HOME to an existing dir\n");
-        return (1);
+        return 1;
     }
     if ((s = getenv("PIN_TAG")) != NULL)
         g_tag = s;
@@ -331,7 +331,7 @@ int main(int argc, char **argv)
     cache_mb = (s = getenv("PIN_CACHE_MB")) != NULL ? atoi(s) : 512;
     if (cache_mb < 16) {
         fprintf(stderr, "PIN_CACHE_MB too small\n");
-        return (1);
+        return 1;
     }
 
     maxt = 1;
@@ -340,11 +340,11 @@ int main(int argc, char **argv)
             maxt = atoi(argv[ai]);
     if (maxt > MAXT) {
         fprintf(stderr, "thread count > %d\n", MAXT);
-        return (1);
+        return 1;
     }
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (1);
+        return 1;
     env->set_errfile(env, stderr);
     (void)env->set_cachesize(env, (uint32_t)(cache_mb / 1024),
                              (uint32_t)(cache_mb % 1024) * 1024 * 1024,
@@ -370,14 +370,14 @@ int main(int argc, char **argv)
         oflags |= DB_PRIVATE;
     if ((ret = env->open(env, home, oflags, 0)) != 0) {
         env->err(env, ret, "env open %s", home);
-        return (1);
+        return 1;
     }
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (1);
+        return 1;
     if ((ret = db->open(db, NULL, "bench.db", NULL, DB_BTREE,
                         DB_CREATE | DB_AUTO_COMMIT | DB_THREAD, 0)) != 0) {
         env->err(env, ret, "db open");
-        return (1);
+        return 1;
     }
     memset(vbuf, 'v', sizeof(vbuf));
     for (i = 0; i < g_nkeys; i++) {
@@ -390,7 +390,7 @@ int main(int argc, char **argv)
         data.size = sizeof(vbuf);
         if ((ret = db->put(db, NULL, &key, &data, 0)) != 0) {
             env->err(env, ret, "load");
-            return (1);
+            return 1;
         }
     }
     /*
@@ -406,7 +406,7 @@ int main(int argc, char **argv)
 	 */
     if ((ret = env->txn_checkpoint(env, 0, 0, DB_FORCE)) != 0) {
         env->err(env, ret, "txn_checkpoint");
-        return (1);
+        return 1;
     }
     {
         int nwrote = 0;
@@ -431,7 +431,7 @@ int main(int argc, char **argv)
     (void)env->close(env, 0);
     if (bad != 0) {
         printf("FAIL tag=%s %d point(s) produced no verdict\n", g_tag, bad);
-        return (1);
+        return 1;
     }
-    return (0);
+    return 0;
 }

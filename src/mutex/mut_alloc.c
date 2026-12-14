@@ -31,7 +31,7 @@ int __mutex_alloc(ENV *env, int alloc_id, uint32_t flags, db_mutex_t *indxp)
         (F_ISSET(env->dbenv, DB_ENV_NOLOCKING) ||
          (!F_ISSET(env, ENV_THREAD) &&
           (LF_ISSET(DB_MUTEX_PROCESS_ONLY) || F_ISSET(env, ENV_PRIVATE)))))
-        return (0);
+        return 0;
 
     /* Private environments never share mutexes. */
     if (F_ISSET(env, ENV_PRIVATE))
@@ -87,7 +87,7 @@ nomem:
                       DB_STR("2034", "unable to allocate memory for mutex; resize mutex region"));
             if (locksys)
                 MUTEX_SYSTEM_UNLOCK(env);
-            return (ret == 0 ? ENOMEM : ret);
+            return ret == 0 ? ENOMEM : ret;
         }
         cnt = mtxregion->stat.st_mutex_cnt / 2;
         if (cnt < 8)
@@ -164,7 +164,7 @@ nomem:
     if (locksys)
         MUTEX_SYSTEM_UNLOCK(env);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -189,7 +189,7 @@ int __mutex_free(ENV *env, db_mutex_t *indxp)
 	 * If the mutex has never been configured, we're done.
 	 */
     if (!MUTEX_ON(env) || *indxp == MUTEX_INVALID)
-        return (0);
+        return 0;
 
     /*
 	 * F6: the slot may ALREADY have been reclaimed by __mutex_failchk.
@@ -221,7 +221,7 @@ int __mutex_free(ENV *env, db_mutex_t *indxp)
 	 */
     if (!F_ISSET(MUTEXP_SET(env, *indxp), DB_MUTEX_ALLOCATED)) {
         *indxp = MUTEX_INVALID;
-        return (0);
+        return 0;
     }
 
     return (__mutex_free_int(env, 1, indxp));
@@ -265,7 +265,7 @@ int __mutex_free_int(ENV *env, int locksys, db_mutex_t *indxp)
     if (locksys)
         MUTEX_SYSTEM_UNLOCK(env);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -289,5 +289,5 @@ int __mutex_refresh(ENV *env, db_mutex_t mutex)
         LF_CLR(DB_MUTEX_LOCKED);
         ret = __mutex_init(env, mutex, flags);
     }
-    return (ret);
+    return ret;
 }

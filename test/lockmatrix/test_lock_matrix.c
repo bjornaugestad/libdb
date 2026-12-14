@@ -111,12 +111,12 @@ static void lm_fail(const char *fmt, ...)
 static const char *rc_name(int rc)
 {
     if (rc == 0)
-        return ("granted");
+        return "granted";
     switch (rc) {
     case DB_LOCK_NOTGRANTED:
-        return ("NOTGRANTED");
+        return "NOTGRANTED";
     case DB_LOCK_DEADLOCK:
-        return ("DEADLOCK");
+        return "DEADLOCK";
     default:
         return (db_strerror(rc));
     }
@@ -254,7 +254,7 @@ static int conflict_probe(int held, int wanted, db_pgno_t pgno, int *rc_out)
         (void)env->lock_id_free(env, la);
         (void)env->lock_id_free(env, lb);
         *rc_out = rc;
-        return (-1);
+        return -1;
     }
     rc = env->lock_get(env, lb, DB_LOCK_NOWAIT, &obj, modes[wanted].mode, &wl);
     *rc_out = rc;
@@ -263,7 +263,7 @@ static int conflict_probe(int held, int wanted, db_pgno_t pgno, int *rc_out)
     (void)env->lock_put(env, &hl);
     (void)env->lock_id_free(env, la);
     (void)env->lock_id_free(env, lb);
-    return (rc == 0 ? 0 : 1); /* 0 = compatible, 1 = blocks */
+    return rc == 0 ? 0 : 1; /* 0 = compatible, 1 = blocks */
 }
 
 static void section_conflicts(void)
@@ -430,7 +430,7 @@ static int list_shape(db_lockop_t op, const char *opname, int nwrite, int nsirea
         lm_fail("PUT_ALL after %s -> %s", opname, rc_name(rc));
     if ((rc = env->lock_id_free(env, locker)) != 0)
         lm_die("lock_id_free", rc);
-    return (0);
+    return 0;
 }
 
 static void section_list(void)
@@ -498,7 +498,7 @@ int main(int argc, char **argv)
                         "usage: %s "
                         "[modes|conflicts|list]...\n",
                         argv[0]);
-                return (2);
+                return 2;
             }
         }
     }
@@ -515,5 +515,5 @@ int main(int argc, char **argv)
         lm_die("DB_ENV->close", rc);
 
     printf("%d check(s) failed\n", failures);
-    return (failures != 0);
+    return failures != 0;
 }

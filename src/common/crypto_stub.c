@@ -35,10 +35,10 @@ ENV *env;
     MUTEX_UNLOCK(env, renv->mtx_regenv);
 
     if (ret == 0)
-        return (0);
+        return 0;
 
     __db_errx(env,
               DB_STR("0040",
                      "Encrypted environment: library build did not include cryptography support"));
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 }

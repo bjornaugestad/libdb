@@ -47,13 +47,13 @@ int __heap_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_p
         h->maxpgno = npgs - 1;
         if (h->maxpgno < FIRST_HEAP_DPAGE) {
             __db_errx(dbp->env, "requested database size is too small");
-            return (EINVAL);
+            return EINVAL;
         }
     } else
         /* If not fixed size heap, set maxregion to maximum value */
         h->maxpgno = UINT32_MAX;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -83,12 +83,12 @@ int __heap_metachk(DB *dbp, const char *name, HEAPMETA *hm)
         break;
     default:
         __db_errx(env, "%s: unsupported heap version: %lu", name, (u_long)vers);
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* Swap the page if needed. */
     if (F_ISSET(dbp, DB_AM_SWAP) && (ret = __heap_mswap((PAGE *)hm)) != 0)
-        return (ret);
+        return ret;
 
     /* Check application info against metadata info. */
     if (h->gbytes != 0 || h->bytes != 0)
@@ -97,7 +97,7 @@ int __heap_metachk(DB *dbp, const char *name, HEAPMETA *hm)
                       DB_STR_A("1155",
                                "%s: specified heap size does not match size set in database", "%s"),
                       name);
-            return (EINVAL);
+            return EINVAL;
         }
 
     /* Set the page size. */
@@ -106,7 +106,7 @@ int __heap_metachk(DB *dbp, const char *name, HEAPMETA *hm)
     /* Copy the file's ID. */
     memcpy(dbp->fileid, hm->dbmeta.uid, DB_FILE_ID_LEN);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -134,7 +134,7 @@ int __heap_read_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t meta_pg
 
     /* Get a cursor.  */
     if ((ret = __db_cursor(dbp, ip, txn, &dbc, 0)) != 0)
-        return (ret);
+        return ret;
 
     /* Get the metadata page. */
     if ((ret = __db_lget(dbc, 0, meta_pgno, DB_LOCK_READ, 0, &metalock)) != 0)
@@ -186,7 +186,7 @@ err: /* Put the metadata page back. */
 
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -223,14 +223,14 @@ int __heap_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const 
     else if (h->region_size > max_size) {
         __db_errx(dbp->env, DB_STR_A("1177", "region size may not be larger than %lu", "%lu"),
                   (u_long)max_size);
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (F_ISSET(dbp, DB_AM_INMEM)) {
         /* Build the meta-data page. */
         pgno = PGNO_BASE_MD;
         if ((ret = __memp_fget(mpf, &pgno, ip, txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &meta)) != 0)
-            return (ret);
+            return ret;
         LSN_NOT_LOGGED(lsn);
         __heap_init_meta(dbp, meta, PGNO_BASE_MD, &lsn);
         ret = __db_log_page(dbp, txn, &lsn, pgno, (PAGE *)meta);
@@ -265,7 +265,7 @@ int __heap_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const 
         pdbt.data = &pginfo;
         pdbt.size = sizeof(pginfo);
         if ((ret = __os_calloc(env, 1, dbp->pgsize, &buf)) != 0)
-            return (ret);
+            return ret;
         meta = (HEAPMETA *)buf;
         LSN_NOT_LOGGED(lsn);
         __heap_init_meta(dbp, meta, PGNO_BASE_MD, &lsn);
@@ -294,7 +294,7 @@ int __heap_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const 
 err:
     if (buf != NULL)
         __os_free(env, buf);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -321,10 +321,10 @@ int __heap_create_region(DBC *dbc, db_pgno_t pgno)
     /* We may need to update the last page number on the metadata page. */
     meta_pgno = PGNO_BASE_MD;
     if ((ret = __db_lget(dbc, LCK_ALWAYS, meta_pgno, DB_LOCK_WRITE, 0, &meta_lock)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __memp_fget(mpf, &meta_pgno, dbc->thread_info, NULL, DB_MPOOL_DIRTY, &meta)) != 0) {
         (void)__LPUT(dbc, meta_lock);
-        return (ret);
+        return ret;
     }
 
     ret =
@@ -367,7 +367,7 @@ done:
     if ((t_ret = __TLPUT(dbc, meta_lock)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 static void __heap_init_meta(DB *dbp, HEAPMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)

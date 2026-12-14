@@ -104,7 +104,7 @@ static uint32_t in_use(void)
     saw_mvcc_type = 0;
     if ((ret = env->mutex_stat_print(env, 0)) != 0)
         fail("DB_ENV->mutex_stat_print", ret);
-    return (n);
+    return n;
 }
 
 static void pair(DBT *key, DBT *data, char *keybuf, char *databuf)
@@ -123,7 +123,7 @@ static void pair(DBT *key, DBT *data, char *keybuf, char *databuf)
 
 static int retryable(int ret)
 {
-    return (ret == DB_LOCK_DEADLOCK || ret == DB_SNAPSHOT_CONFLICT || ret == DB_SNAPSHOT_UNSAFE);
+    return ret == DB_LOCK_DEADLOCK || ret == DB_SNAPSHOT_CONFLICT || ret == DB_SNAPSHOT_UNSAFE;
 }
 
 /* One snapshot transaction: optionally read accounts, then write journal. */
@@ -137,7 +137,7 @@ static int cycle_txn(int with_read, int cycle, char *databuf)
     for (;;) {
         txn = NULL;
         if ((ret = env->txn_begin(env, NULL, &txn, DB_TXN_SERIALIZABLE)) == ENOMEM)
-            return (ret);
+            return ret;
         if (retryable(ret))
             continue;
         if (ret != 0)
@@ -155,7 +155,7 @@ static int cycle_txn(int with_read, int cycle, char *databuf)
             goto undo;
 
         if ((ret = txn->commit(txn, 0)) == 0 || ret == ENOMEM)
-            return (ret);
+            return ret;
         if (!retryable(ret))
             fail("DB_TXN->commit", ret);
         continue;
@@ -164,7 +164,7 @@ undo:
         if ((abort_ret = txn->abort(txn)) != 0)
             fail("DB_TXN->abort", abort_ret);
         if (ret == ENOMEM)
-            return (ret);
+            return ret;
         if (!retryable(ret))
             fail("txn body", ret);
     }
@@ -182,7 +182,7 @@ int main(int argc, char *argv[])
     mode = argc > 1 ? argv[1] : "read";
     if (strcmp(mode, "read") != 0 && strcmp(mode, "no-read") != 0) {
         fprintf(stderr, "usage: %s [read|no-read]\n", argv[0]);
-        return (2);
+        return 2;
     }
     with_read = strcmp(mode, "read") == 0;
 
@@ -361,5 +361,5 @@ done:
         ret = 1;
     }
     printf("%s: mode=%s\n", ret == 0 ? "PASS" : "FAIL", mode);
-    return (ret);
+    return ret;
 }

@@ -43,11 +43,11 @@ static int check(void)
     /* The fix must align, and the slack must be sufficient. */
     if (!fix_ok) {
         printf("VERDICT p2_align FAIL bounce buffer not aligned\n");
-        return (1);
+        return 1;
     }
     if (!room) {
         printf("VERDICT p2_align FAIL DBMETASIZE does not fit after rounding\n");
-        return (1);
+        return 1;
     }
     /*
 	 * If the bare buffer happened to be aligned the fix is a no-op on this
@@ -55,7 +55,7 @@ static int check(void)
 	 */
     printf("VERDICT p2_align PASS aligned=%p bare_was_aligned=%s\n", (void *)aligned,
            bare_ok ? "yes(fix is a no-op this run)" : "no");
-    return (0);
+    return 0;
 }
 
 int main(void)
@@ -65,5 +65,5 @@ int main(void)
     /* Several frames, since stack alignment varies with call depth. */
     for (i = 0; i < 3; i++)
         bad |= check();
-    return (bad);
+    return bad;
 }

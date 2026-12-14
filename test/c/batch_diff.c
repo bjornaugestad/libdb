@@ -613,7 +613,7 @@ int main(int argc, char **argv)
 
     if ((ret = db_env_create(&env, 0)) != 0) {
         fprintf(stderr, "db_env_create: %s\n", db_strerror(ret));
-        return (2);
+        return 2;
     }
     env->set_errfile(env, stderr);
     env->set_errpfx(env, "batch_diff");
@@ -627,7 +627,7 @@ int main(int argc, char **argv)
 	 */
     if ((ret = env->set_lk_detect(env, DB_LOCK_MINWRITE)) != 0) {
         fprintf(stderr, "set_lk_detect: %s\n", db_strerror(ret));
-        return (2);
+        return 2;
     }
     /*
 	 * Belt and braces: a lock timeout so that even a cycle the detector
@@ -673,7 +673,7 @@ int main(int argc, char **argv)
                spread, readset_delta(rs_batch, 32, spread, rs_base));
         (void)db->close(db, 0);
         (void)env->close(env, 0);
-        return (0);
+        return 0;
     }
 
     phase1_values(nkeys);
@@ -692,5 +692,5 @@ int main(int argc, char **argv)
     }
     printf("%s: %d failure(s), %d verdict(s)\n", failures == 0 ? "PASS" : "FAIL", failures,
            phase_verdicts);
-    return (failures == 0 ? 0 : 1);
+    return failures == 0 ? 0 : 1;
 }

@@ -77,12 +77,12 @@ int __txn_checkpoint_pp(DB_ENV *dbenv, uint32_t kbytes, uint32_t minutes, uint32
 	 * master and a client.
 	 */
     if (IS_REP_CLIENT(env))
-        return (0);
+        return 0;
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__txn_checkpoint(env, kbytes, minutes, flags)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -122,9 +122,9 @@ int __txn_checkpoint(ENV *env, uint32_t kbytes, uint32_t minutes, uint32_t flags
     if (IS_REP_CLIENT(env)) {
         if (MPOOL_ON(env) && (ret = __memp_sync(env, DB_SYNC_CHECKPOINT, NULL)) != 0) {
             __db_err(env, ret, DB_STR("4518", "txn_checkpoint: failed to flush the buffer cache"));
-            return (ret);
+            return ret;
         }
-        return (0);
+        return 0;
     }
 
     dblp = env->lg_handle;
@@ -368,7 +368,7 @@ err:
     MUTEX_UNLOCK(env, region->mtx_ckp);
     if (ret == 0 && lp->db_log_autoremove)
         __log_autoremove(env);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -419,7 +419,7 @@ int __txn_getactive(ENV *env, DB_LSN *lsnp)
         LOG_SYSTEM_UNLOCK(env);
     TXN_SYSTEM_UNLOCK(env);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -442,10 +442,10 @@ int __txn_getckp(ENV *env, DB_LSN *lsnp)
     TXN_SYSTEM_UNLOCK(env);
 
     if (IS_ZERO_LSN(lsn))
-        return (DB_NOTFOUND);
+        return DB_NOTFOUND;
 
     *lsnp = lsn;
-    return (0);
+    return 0;
 }
 
 /*
@@ -477,5 +477,5 @@ int __txn_updateckp(ENV *env, DB_LSN *lsnp)
     }
     TXN_SYSTEM_UNLOCK(env);
 
-    return (0);
+    return 0;
 }

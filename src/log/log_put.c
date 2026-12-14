@@ -54,7 +54,7 @@ int __log_put_pp(DB_ENV *dbenv, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
     if ((ret = __db_fchk(env, "DB_ENV->log_put", flags,
                          DB_LOG_CHKPNT | DB_LOG_COMMIT | DB_FLUSH | DB_LOG_NOCOPY |
                              DB_LOG_WRNOSYNC)) != 0)
-        return (ret);
+        return ret;
 
     /* DB_LOG_WRNOSYNC and DB_FLUSH are mutually exclusive. */
     if (LF_ISSET(DB_LOG_WRNOSYNC) && LF_ISSET(DB_FLUSH))
@@ -63,13 +63,13 @@ int __log_put_pp(DB_ENV *dbenv, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
     /* Replication clients should never write log records. */
     if (IS_REP_CLIENT(env)) {
         __db_errx(env, DB_STR("2511", "DB_ENV->log_put is illegal on replication clients"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__log_put(env, lsnp, udbt, flags)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -117,14 +117,14 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
 #ifdef HAVE_REPLICATION_THREADS
         if (F_ISSET(env, ENV_THREAD) && APP_IS_REPMGR(env)) {
             if ((ret = __repmgr_autostart(env)) != 0)
-                return (ret);
+                return ret;
         } else
 #endif
         {
 #if !defined(DEBUG_ROP) && !defined(DEBUG_WOP)
             __db_errx(env, DB_STR("2512", "Non-replication DB_ENV handle attempting "
                                           "to modify a replicated environment"));
-            return (EINVAL);
+            return EINVAL;
 #endif
         }
     }
@@ -346,7 +346,7 @@ err:
     if (ret == 0 && !IS_ZERO_LSN(old_lsn) && lp->db_log_autoremove)
         __log_autoremove(env);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -393,7 +393,7 @@ int __log_current_lsn_int(ENV *env, DB_LSN *lsnp, uint32_t *mbytesp, uint32_t *b
 
     LOG_SYSTEM_UNLOCK(env);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -482,11 +482,11 @@ static int __log_put_next(ENV *env, DB_LSN *lsn, const DBT *dbt, HDR *hdr, DB_LS
                                "DB_ENV->log_put: record larger than maximum file size (%lu > %lu)",
                                "%lu %lu"),
                       (u_long)hdr->size + sizeof(LOGP) + dbt->size, (u_long)lp->log_nsize);
-            return (EINVAL);
+            return EINVAL;
         }
 
         if ((ret = __log_newfile(dblp, NULL, 0, 0)) != 0)
-            return (ret);
+            return ret;
 
         /*
 		 * Flag that we switched files, in case we're a master
@@ -546,11 +546,11 @@ static int __log_flush_commit(ENV *env, const DB_LSN *lsnp, uint32_t flags)
 	 * ignore the failure, because there's no way to undo the commit.)
 	 */
     if (ret == 0 || !LF_ISSET(DB_LOG_COMMIT))
-        return (ret);
+        return ret;
 
     if (LF_ISSET(DB_FLUSH) ? flush_lsn.file != lp->s_lsn.file || flush_lsn.offset < lp->s_lsn.offset
                            : flush_lsn.file != lp->lsn.file || flush_lsn.offset < lp->w_off)
-        return (0);
+        return 0;
 
     if (IS_REP_MASTER(env)) {
         __db_err(env, ret, DB_STR("2514", "Write failed on MASTER commit."));
@@ -600,7 +600,7 @@ static int __log_flush_commit(ENV *env, const DB_LSN *lsnp, uint32_t flags)
 	 */
     (void)__log_flush_int(dblp, &flush_lsn, 0);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -645,7 +645,7 @@ int __log_newfile(DB_LOG *dblp, DB_LSN *lsnp, uint32_t logfile, uint32_t version
 		 * seem like this would get much more throughput, if any.
 		 */
         if ((ret = __log_flush_int(dblp, NULL, 0)) != 0)
-            return (ret);
+            return ret;
 
         /*
 		 * Save the last known offset from the previous file, we'll
@@ -677,13 +677,13 @@ int __log_newfile(DB_LOG *dblp, DB_LSN *lsnp, uint32_t logfile, uint32_t version
         } else {
             lp->s_lsn = lp->lsn;
             if ((ret = __log_newfh(dblp, 1)) != 0)
-                return (ret);
+                return ret;
         }
     }
 
     DB_ASSERT(env, lp->db_log_inmemory || lp->b_off == 0);
     if (lp->db_log_inmemory && (ret = __log_inmem_newfile(dblp, lp->lsn.file)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Insert persistent information as the first record in every file.
@@ -699,7 +699,7 @@ int __log_newfile(DB_LOG *dblp, DB_LSN *lsnp, uint32_t logfile, uint32_t version
     if (CRYPTO_ON(env))
         tsize += db_cipher->adj_size(tsize);
     if ((ret = __os_calloc(env, 1, tsize, &tpersist)) != 0)
-        return (ret);
+        return ret;
     need_free = 1;
     /*
 	 * If we're told what version to make this file, then we
@@ -729,7 +729,7 @@ int __log_newfile(DB_LOG *dblp, DB_LSN *lsnp, uint32_t logfile, uint32_t version
 err:
     if (need_free)
         __os_free(env, tpersist);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -830,7 +830,7 @@ static int __log_putr(DB_LOG *dblp, DB_LSN *lsn, const DBT *dbt, uint32_t prev, 
 
     lp->len = (uint32_t)(hdr->size + dbt->size);
     lp->lsn.offset += lp->len;
-    return (0);
+    return 0;
 err:
     /*
 	 * If we wrote more than one buffer before failing, get the
@@ -853,7 +853,7 @@ err:
     lp->b_off = b_off;
     lp->f_lsn = f_lsn;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -875,7 +875,7 @@ int __log_flush_pp(DB_ENV *dbenv, const DB_LSN *lsn)
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__log_flush(env, lsn)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -912,7 +912,7 @@ static int __log_group_commit_enabled()
 
     if (cached == -1)
         cached = getenv("DB_NO_GROUP_COMMIT") != NULL ? 0 : 1;
-    return (cached);
+    return cached;
 }
 
 /*
@@ -930,11 +930,11 @@ int __log_flush(ENV *env, const DB_LSN *lsn)
     dblp = env->lg_handle;
     lp = dblp->reginfo.primary;
     if (lsn != NULL && ALREADY_FLUSHED(lp, lsn))
-        return (0);
+        return 0;
     LOG_SYSTEM_LOCK(env);
     ret = __log_flush_int(dblp, lsn, 1);
     LOG_SYSTEM_UNLOCK(env);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -967,7 +967,7 @@ int __log_flush_int(DB_LOG *dblp, const DB_LSN *lsnp, int release)
     if (lp->db_log_inmemory) {
         lp->s_lsn = lp->lsn;
         STAT(++lp->stat.st_scount);
-        return (0);
+        return 0;
     }
 
     /*
@@ -991,7 +991,7 @@ int __log_flush_int(DB_LOG *dblp, const DB_LSN *lsnp, int release)
         return (__env_panic(env, DB_RUNRECOVERY));
     } else {
         if (ALREADY_FLUSHED(lp, lsnp))
-            return (0);
+            return 0;
         flush_lsn = *lsnp;
     }
 
@@ -1015,7 +1015,7 @@ int __log_flush_int(DB_LOG *dblp, const DB_LSN *lsnp, int release)
             if ((ret = __mutex_alloc(env, MTX_TXN_COMMIT, DB_MUTEX_SELF_BLOCK,
                                      &commit->mtx_txnwait)) != 0) {
                 __env_alloc_free(&dblp->reginfo, commit);
-                return (ret);
+                return ret;
             }
             MUTEX_LOCK(env, commit->mtx_txnwait);
         } else
@@ -1076,7 +1076,7 @@ int __log_flush_int(DB_LOG *dblp, const DB_LSN *lsnp, int release)
 			 * durability of the return value depend only on
 			 * lp->s_lsn, never on having been woken correctly.
 			 */
-            return (0);
+            return 0;
         else {
             /*
 			 * Unreachable by the argument above: we were woken
@@ -1232,7 +1232,7 @@ done:
         lp->stat.st_mincommitperflush = ncommit;
 #endif
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1252,7 +1252,7 @@ static int __log_fill(DB_LOG *dblp, DB_LSN *lsn, void *addr, uint32_t len)
     if (lp->db_log_inmemory) {
         __log_inmem_copyin(dblp, lp->b_off, addr, len);
         lp->b_off = (lp->b_off + len) % lp->buffer_size;
-        return (0);
+        return 0;
     }
 
     while (len > 0) { /* Copy out the data. */
@@ -1272,7 +1272,7 @@ static int __log_fill(DB_LOG *dblp, DB_LSN *lsn, void *addr, uint32_t len)
         if (lp->b_off == 0 && len >= bsize) {
             nrec = len / bsize;
             if ((ret = __log_write(dblp, addr, nrec * bsize)) != 0)
-                return (ret);
+                return ret;
             addr = (uint8_t *)addr + nrec * bsize;
             len -= nrec * bsize;
             STAT(++lp->stat.st_wcount_fill);
@@ -1290,12 +1290,12 @@ static int __log_fill(DB_LOG *dblp, DB_LSN *lsn, void *addr, uint32_t len)
         /* If we fill the buffer, flush it. */
         if (lp->b_off == bsize) {
             if ((ret = __log_write(dblp, dblp->bufp, bsize)) != 0)
-                return (ret);
+                return ret;
             lp->b_off = 0;
             STAT(++lp->stat.st_wcount_fill);
         }
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -1369,10 +1369,10 @@ static int __log_write_direct(DB_LOG *dblp, uint8_t *addr, uint32_t len)
     if (head != 0) {
         if ((ret = __os_io(env, DB_IO_READ, dblp->lfhp, 0, 0, base, DB_LG_DIRECT_ALIGN, stage,
                            &nio)) != 0)
-            return (ret);
+            return ret;
         if (nio < (size_t)head) {
             __db_errx(env, "Short read of the log block preceding offset %lu", (u_long)lp->w_off);
-            return (EIO);
+            return EIO;
         }
     }
 
@@ -1393,10 +1393,10 @@ static int __log_write_direct(DB_LOG *dblp, uint8_t *addr, uint32_t len)
             memset(stage + n, 0, DB_LG_DIRECT_ALIGN - n);
         if ((ret = __os_io(env, DB_IO_WRITE, dblp->lfhp, 0, 0, base + off, DB_LG_DIRECT_ALIGN,
                            stage, &nio)) != 0)
-            return (ret);
+            return ret;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1423,7 +1423,7 @@ static int __log_write(DB_LOG *dblp, void *addr, uint32_t len)
 	 */
     if (dblp->lfhp == NULL || dblp->lfname != lp->lsn.file || dblp->lf_timestamp != lp->timestamp)
         if ((ret = __log_newfh(dblp, lp->w_off == 0)) != 0)
-            return (ret);
+            return ret;
 
     /*
 	 * If we're writing the first block in a log file on a filesystem that
@@ -1472,10 +1472,10 @@ static int __log_write(DB_LOG *dblp, void *addr, uint32_t len)
 		 */
         ret = 0;
 #else
-        return (ret);
+        return ret;
 #endif
 #else
-        return (ret);
+        return ret;
 #endif
     }
 
@@ -1495,7 +1495,7 @@ static int __log_write(DB_LOG *dblp, void *addr, uint32_t len)
     ++lp->stat.st_wcount;
 #endif
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1515,16 +1515,16 @@ int __log_file_pp(DB_ENV *dbenv, const DB_LSN *lsn, char *namep, size_t len)
     ENV_REQUIRES_CONFIG(env, env->lg_handle, "DB_ENV->log_file", DB_INIT_LOG);
 
     if ((ret = __log_get_config(dbenv, DB_LOG_IN_MEMORY, &set)) != 0)
-        return (ret);
+        return ret;
     if (set) {
         __db_errx(env, DB_STR("2518", "DB_ENV->log_file is illegal with in-memory logs"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__log_file(env, lsn, namep, len)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1542,18 +1542,18 @@ static int __log_file(ENV *env, const DB_LSN *lsn, char *namep, size_t len)
     ret = __log_name(dblp, lsn->file, &name, NULL, 0);
     LOG_SYSTEM_UNLOCK(env);
     if (ret != 0)
-        return (ret);
+        return ret;
 
     /* Check to make sure there's enough room and copy the name. */
     if (len < strlen(name) + 1) {
         *namep = '\0';
         __db_errx(env, DB_STR("2519", "DB_ENV->log_file: name buffer is too short"));
-        return (EINVAL);
+        return EINVAL;
     }
     (void)strcpy(namep, name);
     __os_free(env, name);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1588,7 +1588,7 @@ static int __log_newfh(DB_LOG *dblp, int create)
     else if (status != DB_LV_NORMAL && status != DB_LV_INCOMPLETE && status != DB_LV_OLD_READABLE)
         ret = DB_NOTFOUND;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1631,7 +1631,7 @@ int __log_name(DB_LOG *dblp, uint32_t filenumber, char **namep, DB_FH **fhpp, ui
 	 */
     (void)snprintf(new, sizeof(new), LFNAME, filenumber);
     if ((ret = __db_appname(env, DB_APP_LOG, new, NULL, namep)) != 0 || fhpp == NULL)
-        return (ret);
+        return ret;
 
     /* The application may have specified an absolute file mode. */
     if (lp->filemode == 0)
@@ -1644,7 +1644,7 @@ int __log_name(DB_LOG *dblp, uint32_t filenumber, char **namep, DB_FH **fhpp, ui
     /* Open the new-style file -- if we succeed, we're done. */
     dblp->lf_timestamp = lp->timestamp;
     if ((ret = __os_open(env, *namep, 0, flags, mode, fhpp)) == 0)
-        return (0);
+        return 0;
 
     /*
 	 * If the open failed for reason other than the file
@@ -1661,7 +1661,7 @@ int __log_name(DB_LOG *dblp, uint32_t filenumber, char **namep, DB_FH **fhpp, ui
     if (ret == EMFILE || ret == ENFILE) {
         __db_err(env, ret, DB_STR_A("5316", "%s: log file open ran out of file descriptors", "%s"),
                  *namep);
-        return (ret);
+        return ret;
     }
     if (ret != ENOENT) {
         __db_err(env, ret, DB_STR_A("2520", "%s: log file unreadable", "%s"), *namep);
@@ -1690,7 +1690,7 @@ int __log_name(DB_LOG *dblp, uint32_t filenumber, char **namep, DB_FH **fhpp, ui
     if ((ret = __os_open(env, oname, 0, flags, mode, fhpp)) == 0) {
         __os_free(env, *namep);
         *namep = oname;
-        return (0);
+        return 0;
     }
 
     /*
@@ -1703,7 +1703,7 @@ int __log_name(DB_LOG *dblp, uint32_t filenumber, char **namep, DB_FH **fhpp, ui
 	 */
 err:
     __os_free(env, oname);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1763,7 +1763,7 @@ err:
     LOG_SYSTEM_UNLOCK(env);
     if (need_free)
         __os_free(env, t.data);
-    return (ret);
+    return ret;
 }
 
 static int __log_encrypt_record(ENV *env, DBT *dbt, HDR *hdr, uint32_t orig)
@@ -1776,11 +1776,11 @@ static int __log_encrypt_record(ENV *env, DBT *dbt, HDR *hdr, uint32_t orig)
         hdr->size = HDR_CRYPTO_SZ;
         hdr->orig_size = orig;
         if ((ret = db_cipher->encrypt(env, db_cipher->data, hdr->iv, dbt->data, dbt->size)) != 0)
-            return (ret);
+            return ret;
     } else {
         hdr->size = HDR_NORMAL_SZ;
     }
-    return (0);
+    return 0;
 }
 /*
  * __log_put_record_pp --
@@ -1821,7 +1821,7 @@ va_dcl
     if ((ret = __db_fchk(env, "DB_ENV->log_put_record", flags,
                          DB_LOG_CHKPNT | DB_LOG_COMMIT | DB_FLUSH | DB_LOG_NOCOPY |
                              DB_LOG_WRNOSYNC)) != 0)
-        return (ret);
+        return ret;
 
     /* DB_LOG_WRNOSYNC and DB_FLUSH are mutually exclusive. */
     if (LF_ISSET(DB_LOG_WRNOSYNC) && LF_ISSET(DB_FLUSH))
@@ -1830,7 +1830,7 @@ va_dcl
     /* Replication clients should never write log records. */
     if (IS_REP_CLIENT(env)) {
         __db_errx(env, DB_STR("2522", "DB_ENV->log_put is illegal on replication clients"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     ENV_ENTER(env, ip);
@@ -1841,7 +1841,7 @@ va_dcl
                      0, ret);
     va_end(argp);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1873,7 +1873,7 @@ va_dcl
     ret =
         __log_put_record_int(env, dbp, txnp, ret_lsnp, flags, rectype, has_data, size, spec, argp);
     va_end(argp);
-    return (ret);
+    return ret;
 }
 
 #ifdef STDC_HEADERS
@@ -1924,7 +1924,7 @@ va_list argp;
 
     if (LF_ISSET(DB_LOG_NOT_DURABLE) || (dbp != NULL && F_ISSET(dbp, DB_AM_NOT_DURABLE))) {
         if (txnp == NULL)
-            return (0);
+            return 0;
         is_durable = 0;
     } else
         is_durable = 1;
@@ -1935,7 +1935,7 @@ va_list argp;
         null_lsn.file = null_lsn.offset = 0;
     } else {
         if (TAILQ_FIRST(&txnp->kids) != NULL && (ret = __txn_activekids(env, rectype, txnp)) != 0)
-            return (ret);
+            return ret;
         /*
 		 * We need to assign begin_lsn while holding region mutex.
 		 * That assignment is done inside the DbEnv->log_put call,
@@ -1949,7 +1949,7 @@ va_list argp;
     if (dbp != NULL) {
         DB_ASSERT(env, dbp->log_filename != NULL);
         if (dbp->log_filename->id == DB_LOGFILEID_INVALID && (ret = __dbreg_lazy_id(dbp)) != 0)
-            return (ret);
+            return ret;
     }
 
     logrec.size = size;
@@ -1961,14 +1961,14 @@ va_list argp;
 
     if (is_durable || txnp == NULL) {
         if ((ret = __os_malloc(env, logrec.size, &logrec.data)) != 0)
-            return (ret);
+            return ret;
     } else {
         if ((ret = __os_malloc(env, logrec.size + sizeof(DB_TXNLOGREC), &lr)) != 0)
-            return (ret);
+            return ret;
 #ifdef DIAGNOSTIC
         if ((ret = __os_malloc(env, logrec.size, &logrec.data)) != 0) {
             __os_free(env, lr);
-            return (ret);
+            return ret;
         }
 #else
         logrec.data = lr->data;
@@ -2071,7 +2071,7 @@ va_list argp;
                     memcpy(bp, header->data, header->size);
                 if (has_data == 0 && F_ISSET(dbp, DB_AM_SWAP) &&
                     (ret = __db_pageswap(env, dbp, pghdrstart, (size_t)header->size, NULL, 0)) != 0)
-                    return (ret);
+                    return ret;
                 bp += header->size;
             }
             break;
@@ -2086,7 +2086,7 @@ va_list argp;
                 if (F_ISSET(dbp, DB_AM_SWAP) &&
                     (ret = __db_pageswap(env, dbp, pghdrstart, (size_t)header->size, (DBT *)data,
                                          0)) != 0)
-                    return (ret);
+                    return ret;
                 LOGCOPY_32(env, bp, &data->size);
                 bp += sizeof(data->size);
                 if (data->size != 0)
@@ -2102,7 +2102,7 @@ va_list argp;
                 if (txnp != NULL) {
                     if (LOG_COMPARE(pagelsn, &lp->lsn) >= 0 &&
                         (ret = __log_check_page_lsn(env, dbp, pagelsn)) != 0)
-                        return (ret);
+                        return ret;
                 }
                 LOGCOPY_FROMLSN(env, bp, pagelsn);
             } else
@@ -2153,5 +2153,5 @@ va_list argp;
     if (is_durable || txnp == NULL)
         __os_free(env, logrec.data);
 #endif
-    return (ret);
+    return ret;
 }

@@ -48,7 +48,7 @@ main(argc, argv)
 	dbenv = NULL;
 
 	if ((ret = mutex_init(&global.mutex, NULL)) != 0)
-		return (ret);
+		return ret;
 	start_policy = DB_REP_ELECTION;
 
 	if ((ret = create_env(progname, &dbenv)) != 0)
@@ -122,7 +122,7 @@ err:
 			ret = t_ret;
 	}
 
-	return (ret);
+	return ret;
 }
 
 /*
@@ -149,7 +149,7 @@ doloop(dbenv, global)
 		if (fgets(buf, sizeof(buf), stdin) == NULL)
 			break;
 		if ((ret = parse_input(buf, &cmd, cmdargs, &ndbt)) != 0)
-			return (ret);
+			return ret;
 		if (cmd == REPCMD_INVALID)
 			continue;
 		if (cmd == REPCMD_HELP) {
@@ -216,7 +216,7 @@ doloop(dbenv, global)
 err:
 	if (dbp != NULL)
 		(void)dbp->close(dbp, DB_NOSYNC);
-	return (ret);
+	return ret;
 }
 
 /*
@@ -255,7 +255,7 @@ parse_input(buf, cmdp, argsdbt, ndbtp)
 	 */
 	if (*cmdp == REPCMD_INVALID || *cmdp == REPCMD_HELP ||
 	    *cmdp == REPCMD_PRINT || *cmdp == REPCMD_EXIT)
-		return (0);
+		return 0;
 
 	/*
 	 * All other commands require at least one arg.  Print a message
@@ -264,7 +264,7 @@ parse_input(buf, cmdp, argsdbt, ndbtp)
 	 */
 	if ((arg = strtok(NULL, DELIM)) == NULL) {
 		printf("%s command expects at least one arg\n",cmd);
-		return (0);
+		return 0;
 	}
 
 	/*
@@ -305,7 +305,7 @@ parse_input(buf, cmdp, argsdbt, ndbtp)
 		*ndbtp = i - 1;
 		printf("Mismatched key/data pairs.  Ignoring straggler.\n");
 	}
-	return (0);
+	return 0;
 }
 
 /*
@@ -372,7 +372,7 @@ master_op(dbenv, global, cmd, cmdargs, ndbt)
 	if (global->channel == NULL &&
 	    (ret = dbenv->repmgr_channel(dbenv, DB_EID_MASTER,
 		    &global->channel, 0)) != 0) {
-			return (ret);
+			return ret;
 		/*
 		 * If you want to change the default channel timeout
 		 * call global->channel->set_timeout here.
@@ -395,7 +395,7 @@ master_op(dbenv, global, cmd, cmdargs, ndbt)
 	ret = process_reply(dbenv, cmd, &resp);
 	free(resp.data);
 out:
-	return (ret);
+	return ret;
 }
 
 /*
@@ -750,5 +750,5 @@ process_reply(dbenv, cmd, resp)
 	}
 
 out:
-	return (ret);
+	return ret;
 }

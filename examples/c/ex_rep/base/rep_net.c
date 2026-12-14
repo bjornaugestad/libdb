@@ -102,7 +102,7 @@ machtab_init(machtabp, nsites)
 
 	if ((machtab = malloc(sizeof(machtab_t))) == NULL) {
 		fprintf(stderr, "can't allocate memory\n");
-		return (ENOMEM);
+		return ENOMEM;
 	}
 
 	LIST_INIT(&machtab->machlist);
@@ -116,7 +116,7 @@ machtab_init(machtabp, nsites)
 	ret = mutex_init(&machtab->mtmutex, NULL);
 	*machtabp = machtab;
 
-	return (ret);
+	return ret;
 }
 
 /*
@@ -137,7 +137,7 @@ machtab_add(machtab, fd, hostaddr, port, idp)
 	ret = 0;
 	if ((member = malloc(sizeof(member_t))) == NULL) {
 		fprintf(stderr, "can't allocate memory\n");
-		return (ENOMEM);
+		return ENOMEM;
 	}
 
 	member->fd = fd;
@@ -146,7 +146,7 @@ machtab_add(machtab, fd, hostaddr, port, idp)
 
 	if ((ret = mutex_lock(&machtab->mtmutex)) != 0) {
 		fprintf(stderr, "can't lock mutex");
-		return (ret);
+		return ret;
 	}
 
 	for (m = LIST_FIRST(&machtab->machlist);
@@ -162,7 +162,7 @@ machtab_add(machtab, fd, hostaddr, port, idp)
 
 	if ((ret = mutex_unlock(&machtab->mtmutex)) != 0) {
 		fprintf(stderr, "can't unlock mutex\n");
-		return (ret);
+		return ret;
 	}
 
 	if (idp != NULL)
@@ -179,7 +179,7 @@ machtab_add(machtab, fd, hostaddr, port, idp)
 	printf("Exiting machtab_add\n");
 	machtab_print(machtab);
 #endif
-	return (ret);
+	return ret;
 }
 
 /*
@@ -198,7 +198,7 @@ machtab_getinfo(machtab, eid, hostp, portp)
 
 	if ((ret = mutex_lock(&machtab->mtmutex)) != 0) {
 		fprintf(stderr, "can't lock mutex\n");
-		return (ret);
+		return ret;
 	}
 
 	for (member = LIST_FIRST(&machtab->machlist);
@@ -212,10 +212,10 @@ machtab_getinfo(machtab, eid, hostp, portp)
 
 	if ((ret = mutex_unlock(&machtab->mtmutex)) != 0) {
 		fprintf(stderr, "can't unlock mutex\n");
-		return (ret);
+		return ret;
 	}
 
-	return (member != NULL ? 0 : EINVAL);
+	return member != NULL ? 0 : EINVAL;
 }
 
 /*
@@ -236,7 +236,7 @@ machtab_rem(machtab, eid, lock)
 	ret = 0;
 	if (lock && (ret = mutex_lock(&machtab->mtmutex)) != 0) {
 		fprintf(stderr, "can't lock mutex\n");
-		return (ret);
+		return ret;
 	}
 
 	for (found = 0, member = LIST_FIRST(&machtab->machlist);
@@ -261,7 +261,7 @@ machtab_rem(machtab, eid, lock)
 	printf("Exiting machtab_rem\n");
 	machtab_print(machtab);
 #endif
-	return (ret);
+	return ret;
 }
 
 void
@@ -319,7 +319,7 @@ listen_socket_init(progname, port)
 
 	if ((s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)) < 0) {
 		perror("can't create listen socket");
-		return (-1);
+		return -1;
 	}
 
 	memset(&si, 0, sizeof(si));
@@ -346,10 +346,10 @@ listen_socket_init(progname, port)
 		goto err;
 	}
 
-	return (s);
+	return s;
 
 err:	closesocket(s);
-	return (-1);
+	return -1;
 }
 
 /*
@@ -396,7 +396,7 @@ accept_wait:
 	} else if (ret != 0)
 		goto err;
 	printf("Connected to host %x port %d, eid = %d\n", host, port, *eidp);
-	return (ns);
+	return ns;
 
 err:	closesocket(ns);
 	return SOCKET_CREATION_FAILURE;
@@ -428,12 +428,12 @@ get_connected_socket(machtab, progname, remotehost, port, is_open, eidp)
 	if ((hp = gethostbyname(remotehost)) == NULL) {
 		fprintf(stderr, "%s: host not found: %s\n", progname,
 		    strerror(net_errno));
-		return (-1);
+		return -1;
 	}
 
 	if ((s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)) < 0) {
 		perror("can't create outgoing socket");
-		return (-1);
+		return -1;
 	}
 	memset(&si, 0, sizeof(si));
 	memcpy((char *)&si.sin_addr, hp->h_addr, hp->h_length);
@@ -442,10 +442,10 @@ get_connected_socket(machtab, progname, remotehost, port, is_open, eidp)
 	if (ret == EEXIST) {
 		*is_open = 1;
 		closesocket(s);
-		return (0);
+		return 0;
 	} else if (ret != 0) {
 		closesocket(s);
-		return (-1);
+		return -1;
 	}
 
 	si.sin_family = AF_INET;
@@ -454,7 +454,7 @@ get_connected_socket(machtab, progname, remotehost, port, is_open, eidp)
 		fprintf(stderr, "%s: connection failed: %s\n",
 		    progname, strerror(net_errno));
 		(void)machtab_rem(machtab, *eidp, 1);
-		return (-1);
+		return -1;
 	}
 
 	/*
@@ -465,7 +465,7 @@ get_connected_socket(machtab, progname, remotehost, port, is_open, eidp)
 	nport = htons(myport);
 	writesocket(s, &nport, 2);
 
-	return (s);
+	return s;
 }
 
 /*
@@ -497,14 +497,14 @@ get_next_message(fd, rec, control)
 	/* Read rec->size. */
 	nr = readn(fd, &rsize, 4);
 	if (nr != 4)
-		return (1);
+		return 1;
 
 	/* Read the record itself. */
 	if (rsize > 0) {
 		if (rec->size < rsize)
 			rec->data = realloc(rec->data, rsize);
 		if ((recbuf = rec->data) == NULL)
-			return (1);
+			return 1;
 		nr = readn(fd, recbuf, rsize);
 	} else {
 		if (rec->data != NULL)
@@ -516,7 +516,7 @@ get_next_message(fd, rec, control)
 	/* Read control->size. */
 	nr = readn(fd, &csize, 4);
 	if (nr != 4)
-		return (1);
+		return 1;
 
 	/* Read the control struct itself. */
 	if (csize > 0) {
@@ -524,10 +524,10 @@ get_next_message(fd, rec, control)
 		if (control->size < csize)
 			controlbuf = realloc(controlbuf, csize);
 		if (controlbuf == NULL)
-			return (1);
+			return 1;
 		nr = readn(fd, controlbuf, csize);
 		if (nr != csize)
-			return (1);
+			return 1;
 	} else {
 		if (control->data != NULL)
 			free(control->data);
@@ -536,7 +536,7 @@ get_next_message(fd, rec, control)
 	control->data = controlbuf;
 	control->size = csize;
 
-	return (0);
+	return 0;
 }
 
 /*
@@ -566,7 +566,7 @@ readn(fd, vptr, n)
 				nread = 0;
 			else {
 				perror("can't read from socket");
-				return (-1);
+				return -1;
 			}
 		} else if (nread == 0)
 			break;  /* EOF */
@@ -575,7 +575,7 @@ readn(fd, vptr, n)
 		ptr   += nread;
 	}
 
-	return (n - nleft);
+	return n - nleft;
 }
 
 /*
@@ -605,13 +605,13 @@ quote_send(dbenv, control, rec, lsnp, eid, flags)
 		 */
 		n = quote_send_broadcast(machtab, rec, control, flags);
 		if (n < 0 /*|| (n == 0 && LF_ISSET(DB_REP_PERMANENT))*/)
-			return (DB_REP_UNAVAIL);
-		return (0);
+			return DB_REP_UNAVAIL;
+		return 0;
 	}
 
 	if ((ret = mutex_lock(&machtab->mtmutex)) != 0) {
 		dbenv->errx(dbenv, "can't lock mutex");
-		return (ret);
+		return ret;
 	}
 
 	fd = 0;
@@ -626,7 +626,7 @@ quote_send(dbenv, control, rec, lsnp, eid, flags)
 	if (fd == 0) {
 		dbenv->err(dbenv, DB_REP_UNAVAIL,
 		    "quote_send: cannot find machine ID %d", eid);
-		return (DB_REP_UNAVAIL);
+		return DB_REP_UNAVAIL;
 	}
 
 	if ((ret = quote_send_one(rec, control, fd, flags)) != 0)
@@ -638,7 +638,7 @@ quote_send(dbenv, control, rec, lsnp, eid, flags)
 			ret = t_ret;
 	}
 
-	return (ret);
+	return ret;
 }
 
 /*
@@ -658,7 +658,7 @@ quote_send_broadcast(machtab, rec, control, flags)
 
 	if ((ret = mutex_lock(&machtab->mtmutex)) != 0) {
 		fprintf(stderr, "can't lock mutex\n");
-		return (ret);
+		return ret;
 	}
 
 	sent = 0;
@@ -673,10 +673,10 @@ quote_send_broadcast(machtab, rec, control, flags)
 
 	if (mutex_unlock(&machtab->mtmutex) != 0) {
 		fprintf(stderr, "can't unlock mutex\n");
-		return (-1);
+		return -1;
 	}
 
-	return (sent);
+	return sent;
 }
 
 /*
@@ -706,12 +706,12 @@ quote_send_one(rec, control, fd, flags)
 	 */
 	nw = writesocket(fd, (const char *)&rec->size, 4);
 	if (nw != 4)
-		return (DB_REP_UNAVAIL);
+		return DB_REP_UNAVAIL;
 
 	if (rec->size > 0) {
 		nw = writesocket(fd, rec->data, rec->size);
 		if (nw < 0)
-			return (DB_REP_UNAVAIL);
+			return DB_REP_UNAVAIL;
 		if (nw != (ssize_t)rec->size) {
 			/* Try a couple of times to finish the write. */
 			wp = (uint8_t *)rec->data + nw;
@@ -719,22 +719,22 @@ quote_send_one(rec, control, fd, flags)
 			for (retry = 0; bytes_left > 0 && retry < 3; retry++) {
 				nw = writesocket(fd, wp, bytes_left);
 				if (nw < 0)
-					return (DB_REP_UNAVAIL);
+					return DB_REP_UNAVAIL;
 				bytes_left -= nw;
 				wp += nw;
 			}
 			if (bytes_left > 0)
-				return (DB_REP_UNAVAIL);
+				return DB_REP_UNAVAIL;
 		}
 	}
 
 	nw = writesocket(fd, (const char *)&control->size, 4);
 	if (nw != 4)
-		return (DB_REP_UNAVAIL);
+		return DB_REP_UNAVAIL;
 	if (control->size > 0) {
 		nw = writesocket(fd, control->data, control->size);
 		if (nw != (ssize_t)control->size)
-			return (DB_REP_UNAVAIL);
+			return DB_REP_UNAVAIL;
 	}
-	return (0);
+	return 0;
 }

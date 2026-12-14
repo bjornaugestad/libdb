@@ -46,7 +46,7 @@ static int put1(DB_ENV *env, const char *file, const char *sub, const char *key)
     int ret;
 
     if ((ret = db_create(&dbp, env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = dbp->open(dbp, NULL, file, sub, DB_BTREE, DB_CREATE, 0600)) == 0) {
         memset(&k, 0, sizeof(k));
         memset(&v, 0, sizeof(v));
@@ -57,7 +57,7 @@ static int put1(DB_ENV *env, const char *file, const char *sub, const char *key)
         ret = dbp->put(dbp, NULL, &k, &v, 0);
     }
     (void)dbp->close(dbp, 0);
-    return (ret);
+    return ret;
 }
 
 /* Row count, or -errno if the open fails. */
@@ -69,10 +69,10 @@ static int count(DB_ENV *env, const char *file, const char *sub)
     int n, ret;
 
     if ((ret = db_create(&dbp, env, 0)) != 0)
-        return (-ret);
+        return -ret;
     if ((ret = dbp->open(dbp, NULL, file, sub, DB_BTREE, DB_RDONLY, 0)) != 0) {
         (void)dbp->close(dbp, 0);
-        return (ret > 0 ? -ret : -1);
+        return ret > 0 ? -ret : -1;
     }
     memset(&k, 0, sizeof(k));
     memset(&v, 0, sizeof(v));
@@ -83,7 +83,7 @@ static int count(DB_ENV *env, const char *file, const char *sub)
         (void)c->close(c);
     }
     (void)dbp->close(dbp, 0);
-    return (n);
+    return n;
 }
 
 static int topen(DB_ENV *env, const char *file, const char *sub, DB **dbpp)
@@ -93,13 +93,13 @@ static int topen(DB_ENV *env, const char *file, const char *sub, DB **dbpp)
 
     *dbpp = NULL;
     if ((ret = db_create(&dbp, env, 0)) != 0)
-        return (ret);
+        return ret;
     ret = dbp->open(dbp, NULL, file, sub, DB_BTREE, DB_CREATE | DB_TRUNCATE, 0600);
     if (ret != 0)
         (void)dbp->close(dbp, 0);
     else
         *dbpp = dbp;
-    return (ret);
+    return ret;
 }
 
 int main(int argc, char *argv[])
@@ -111,12 +111,12 @@ int main(int argc, char *argv[])
 
     if (argc != 2) {
         fprintf(stderr, "usage: truncate_subdb home\n");
-        return (2);
+        return 2;
     }
     /* DB_TRUNCATE is refused with locking or transactions: mpool only. */
     if (db_env_create(&env, 0) != 0 || env->open(env, argv[1], DB_CREATE | DB_INIT_MPOOL, 0) != 0) {
         printf("VERDICT truncate_subdb FAIL env\n");
-        return (1);
+        return 1;
     }
     env->set_errfile(env, stdout);
 
@@ -150,5 +150,5 @@ int main(int argc, char *argv[])
 
     (void)env->close(env, 0);
     printf("VERDICT truncate_subdb %s\n", nfail ? "FAIL" : "PASS");
-    return (nfail != 0);
+    return nfail != 0;
 }

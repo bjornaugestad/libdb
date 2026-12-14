@@ -61,7 +61,7 @@ int __os_csprng(ENV *env, void *buf, size_t len)
         need -= (size_t)n;
     }
     if (need == 0)
-        return (0);
+        return 0;
     /* Reset and try the device. */
     p = buf;
     need = len;
@@ -72,20 +72,20 @@ int __os_csprng(ENV *env, void *buf, size_t len)
 	 * The BSDs and macOS: arc4random_buf() cannot fail and needs no fd.
 	 */
     arc4random_buf(p, need);
-    return (0);
+    return 0;
 #else
     /*
 	 * Portable fallback: read /dev/urandom.  Use the OS layer so the file
 	 * handling matches the rest of the library (DB_FH handle, not a raw fd).
 	 */
     if ((ret = __os_open(env, "/dev/urandom", 0, DB_OSO_RDONLY, DB_MODE_600, &fhp)) != 0)
-        return (ret);
+        return ret;
 
     while (need > 0) {
         nr = 0;
         if ((ret = __os_read(env, fhp, p, need, &nr)) != 0) {
             (void)__os_closehandle(env, fhp);
-            return (ret);
+            return ret;
         }
         if (nr == 0) /* Unexpected EOF. */
             break;
@@ -96,8 +96,8 @@ int __os_csprng(ENV *env, void *buf, size_t len)
 
     if (need != 0) {
         __db_errx(env, DB_STR("0213", "Unable to obtain random bytes from the operating system"));
-        return (EIO);
+        return EIO;
     }
-    return (0);
+    return 0;
 #endif
 }

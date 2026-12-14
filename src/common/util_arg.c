@@ -35,7 +35,7 @@ int *argcp;
 
 #define MAXARGS 25
     if ((ret = __os_malloc(NULL, (MAXARGS + 1) * sizeof(char **), &argv)) != 0)
-        return (ret);
+        return ret;
 
     ap = argv;
     *ap++ = arg0;
@@ -50,5 +50,5 @@ int *argcp;
     *argcp = (int)(ap - argv);
     *argvp = argv;
 
-    return (0);
+    return 0;
 }

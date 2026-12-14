@@ -77,7 +77,7 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
 	 * rather than dereferencing past it.
 	 */
     if (cookie == NULL || cookie->data == NULL || cookie->size < sizeof(DB_PGINFO))
-        return (EINVAL);
+        return EINVAL;
     pginfo = (DB_PGINFO *)cookie->data;
     env = dbenv->env;
     pagep = (PAGE *)pp;
@@ -157,11 +157,11 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
                 (u_long)pg);
             return (__env_panic(env, DB_RUNRECOVERY));
         default:
-            return (ret);
+            return ret;
         }
     }
     if ((ret = __db_decrypt_pg(env, dbp, pagep)) != 0)
-        return (ret);
+        return ret;
     switch (pagep->type) {
     case P_INVALID:
         if (pginfo->type == DB_QUEUE)
@@ -225,7 +225,7 @@ int __db_pgout(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
 
     /* See __db_pgin: a page swap needs a valid DB_PGINFO cookie. */
     if (cookie == NULL || cookie->data == NULL || cookie->size < sizeof(DB_PGINFO))
-        return (EINVAL);
+        return EINVAL;
     pginfo = (DB_PGINFO *)cookie->data;
     env = dbenv->env;
     pagep = (PAGE *)pp;
@@ -295,7 +295,7 @@ int __db_pgout(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
         return (__db_pgfmt(env, pg));
     }
     if (ret)
-        return (ret);
+        return ret;
 
     return (__db_encrypt_and_checksum_pg(env, dbp, pagep));
 }
@@ -352,7 +352,7 @@ int __db_decrypt_pg(ENV *env, DB *dbp, PAGE *pagep)
             ret = db_cipher->decrypt(env, db_cipher->data, iv, ((uint8_t *)pagep) + pg_off,
                                      pg_len - pg_off);
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -402,7 +402,7 @@ int __db_encrypt_and_checksum_pg(ENV *env, DB *dbp, PAGE *pagep)
         }
         if ((ret = db_cipher->encrypt(env, db_cipher->data, iv, ((uint8_t *)pagep) + pg_off,
                                       pg_len - pg_off)) != 0)
-            return (ret);
+            return ret;
     }
     if (F_ISSET(dbp, DB_AM_CHKSUM)) {
         switch (pagep->type) {
@@ -428,7 +428,7 @@ int __db_encrypt_and_checksum_pg(ENV *env, DB *dbp, PAGE *pagep)
         if (F_ISSET(dbp, DB_AM_SWAP) && !F_ISSET(dbp, DB_AM_ENCRYPT))
             P_32_SWAP(chksum);
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -477,7 +477,7 @@ int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
     uint8_t *end, *p, *pgend;
 
     if (pagesize == 0)
-        return (0);
+        return 0;
 
     if (pgin) {
         M_32_SWAP(h->lsn.file);
@@ -490,7 +490,7 @@ int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
     }
 
     if (dbp == NULL)
-        return (0);
+        return 0;
     env = dbp->env;
 
     pgend = (uint8_t *)h + pagesize;
@@ -664,7 +664,7 @@ out:
         M_16_SWAP(h->entries);
         M_16_SWAP(h->hf_offset);
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -725,7 +725,7 @@ int __db_pageswap(ENV *env, DB *dbp, void *pp, size_t len, DBT *pdata, int pgin)
     else {
         pgsize = hoffset + pdata->size;
         if ((ret = __os_malloc(env, pgsize, &pgcopy)) != 0)
-            return (ret);
+            return ret;
         memset(pgcopy, 0, pgsize);
         memcpy(pgcopy, pp, len);
         memcpy((uint8_t *)pgcopy + hoffset, pdata->data, pdata->size);
@@ -742,7 +742,7 @@ int __db_pageswap(ENV *env, DB *dbp, void *pp, size_t len, DBT *pdata, int pgin)
         if (!pgin) {
             if ((ret = __os_malloc(env, pdata->size, &pdata->data)) != 0) {
                 __os_free(env, pgcopy);
-                return (ret);
+                return ret;
             }
             F_SET(pdata, DB_DBT_APPMALLOC);
         }
@@ -750,7 +750,7 @@ int __db_pageswap(ENV *env, DB *dbp, void *pp, size_t len, DBT *pdata, int pgin)
         __os_free(env, pgcopy);
     }
 
-    return (ret);
+    return ret;
 }
 
 /*

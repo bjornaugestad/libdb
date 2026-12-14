@@ -32,7 +32,7 @@ int __repmgr_stat_pp(DB_ENV *dbenv, DB_REPMGR_STAT **statp, uint32_t flags)
     ENV_REQUIRES_CONFIG_XX(env, rep_handle, "DB_ENV->repmgr_stat", DB_INIT_REP);
 
     if ((ret = __db_fchk(env, "DB_ENV->repmgr_stat", flags, DB_STAT_CLEAR)) != 0)
-        return (ret);
+        return ret;
 
     return (__repmgr_stat(env, statp, flags));
 }
@@ -57,7 +57,7 @@ static int __repmgr_stat(ENV *env, DB_REPMGR_STAT **statp, uint32_t flags)
     copy = malloc(sizeof(DB_REPMGR_STAT));
     ret = copy == NULL ? ENOMEM : 0;
     if (ret != 0)
-        return (ret);
+        return ret;
 
     memcpy(copy, stats, sizeof(*stats));
     if (LF_ISSET(DB_STAT_CLEAR)) {
@@ -67,7 +67,7 @@ static int __repmgr_stat(ENV *env, DB_REPMGR_STAT **statp, uint32_t flags)
     }
 
     *statp = copy;
-    return (0);
+    return 0;
 }
 
 /*
@@ -87,7 +87,7 @@ int __repmgr_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
     if ((ret = __db_fchk(env, "DB_ENV->repmgr_stat_print", flags, DB_STAT_ALL | DB_STAT_CLEAR)) !=
         0)
-        return (ret);
+        return ret;
 
     return (__repmgr_stat_print(env, flags));
 }
@@ -106,13 +106,13 @@ int __repmgr_stat_print(ENV *env, uint32_t flags)
         if ((ret = __repmgr_print_stats(env, orig_flags)) == 0)
             ret = __repmgr_print_sites(env);
         if (flags == 0 || ret != 0)
-            return (ret);
+            return ret;
     }
 
     if (LF_ISSET(DB_STAT_ALL) && (ret = __repmgr_print_all(env, orig_flags)) != 0)
-        return (ret);
+        return ret;
 
-    return (0);
+    return 0;
 }
 
 static int __repmgr_print_stats(ENV *env, uint32_t flags)
@@ -121,7 +121,7 @@ static int __repmgr_print_stats(ENV *env, uint32_t flags)
     int ret;
 
     if ((ret = __repmgr_stat(env, &sp, flags)) != 0)
-        return (ret);
+        return ret;
 
     __db_dl(env, "Number of PERM messages not acknowledged", (u_long)sp->st_perm_failed);
     __db_dl(env, "Number of messages queued due to network delay", (u_long)sp->st_msgs_queued);
@@ -133,7 +133,7 @@ static int __repmgr_print_stats(ENV *env, uint32_t flags)
 
     free(sp);
 
-    return (0);
+    return 0;
 }
 
 static int __repmgr_print_sites(ENV *env)
@@ -144,10 +144,10 @@ static int __repmgr_print_sites(ENV *env)
     int ret;
 
     if ((ret = __repmgr_site_list(env->dbenv, &count, &list)) != 0)
-        return (ret);
+        return ret;
 
     if (count == 0)
-        return (0);
+        return 0;
 
     __db_msg(env, "%s", DB_GLOBAL(db_line));
     __db_msg(env, "DB_REPMGR site information:");
@@ -165,7 +165,7 @@ static int __repmgr_print_sites(ENV *env)
 
     free(list);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -174,7 +174,7 @@ static int __repmgr_print_sites(ENV *env)
  */
 static int __repmgr_print_all(ENV *env, uint32_t flags)
 {
-    return (0);
+    return 0;
 }
 
 #else /* !HAVE_STATISTICS */
@@ -315,5 +315,5 @@ int __repmgr_site_list(DB_ENV *dbenv, u_int *countp, DB_REPMGR_SITE **listp)
 err:
     if (locked)
         UNLOCK_MUTEX(db_rep->mutex);
-    return (ret);
+    return ret;
 }

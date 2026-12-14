@@ -37,7 +37,7 @@ static int __lock_locker_mutex_reuse()
 
     if (cached == -1)
         cached = getenv("DB_NO_LOCKER_MUTEX_REUSE") != NULL ? 0 : 1;
-    return (cached);
+    return cached;
 }
 
 /*
@@ -59,7 +59,7 @@ int __lock_id_pp(DB_ENV *dbenv, uint32_t *idp)
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__lock_id(env, idp, NULL)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -170,7 +170,7 @@ err:
     if (lkp != NULL)
         *lkp = lk;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -234,7 +234,7 @@ int __lock_id_free_pp(DB_ENV *dbenv, uint32_t id)
 
 err:
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -264,7 +264,7 @@ int __lock_id_free(ENV *env, DB_LOCKER *sh_locker)
     UNLOCK_LOCKERS(env, region);
 
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -286,7 +286,7 @@ int __lock_id_set(ENV *env, uint32_t cur_id, uint32_t max_id)
     region->lock_id = cur_id;
     region->cur_maxid = max_id;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -352,7 +352,7 @@ int __lock_getlocker(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER **re
         UNLOCK_LOCKER_WRITE(env, region, locker);
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -382,7 +382,7 @@ uint32_t __lock_nlockers(DB_LOCKREGION *region)
 
     for (n = 0, s = 0; s < LOCK_LOCKER_STRIPES; s++)
         n += region->locker_stripe[s].nlockers;
-    return (n);
+    return n;
 }
 
 /*
@@ -403,7 +403,7 @@ uint32_t __lock_maxnlockers(DB_LOCKREGION *region)
 
     for (n = 0, s = 0; s < LOCK_LOCKER_STRIPES; s++)
         n += region->locker_stripe[s].maxnlockers;
-    return (n);
+    return n;
 }
 
 int __lock_getlocker_int(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER **retp)
@@ -586,7 +586,7 @@ int __lock_getlocker_int(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER 
             if ((ret = __mutex_alloc(env, MTX_LOGICAL_LOCK,
                                      DB_MUTEX_LOGICAL_LOCK | DB_MUTEX_SELF_BLOCK, &mutex)) != 0) {
                 SH_TAILQ_INSERT_HEAD(&ls->free_lockers, sh_locker, links, __db_locker);
-                return (ret);
+                return ret;
             }
         }
         MUTEX_LOCK(env, mutex);
@@ -623,7 +623,7 @@ int __lock_getlocker_int(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER 
     }
 
     *retp = sh_locker;
-    return (0);
+    return 0;
 }
 
 /*
@@ -687,7 +687,7 @@ int __lock_addfamilylocker(ENV *env, uint32_t pid, uint32_t id, uint32_t is_fami
 err:
     UNLOCK_LOCKERS(env, region);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -707,7 +707,7 @@ static int __lock_freelocker_int(DB_LOCKTAB *lt, DB_LOCKREGION *region, DB_LOCKE
 
     if (SH_LIST_FIRST(&sh_locker->heldby, __db_lock) != NULL) {
         __db_errx(env, DB_STR("2047", "Freeing locker with locks"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /*
@@ -724,7 +724,7 @@ static int __lock_freelocker_int(DB_LOCKTAB *lt, DB_LOCKREGION *region, DB_LOCKE
 	 */
     if (sh_locker->td_off != INVALID_ROFF && atomic_read(&LOCKER_TD(env, sh_locker)->si_ref) != 0) {
         F_SET(sh_locker, DB_LOCKER_FREED);
-        return (0);
+        return 0;
     }
 
     /* If this is part of a family, we must fix up its links. */
@@ -812,7 +812,7 @@ static int __lock_freelocker_int(DB_LOCKTAB *lt, DB_LOCKREGION *region, DB_LOCKE
             if (__lock_locker_mutex_reuse() && !F_ISSET(env->dbenv, DB_ENV_FAILCHK)) {
                 MUTEX_UNLOCK(env, sh_locker->mtx_locker);
             } else if ((ret = __mutex_free(env, &sh_locker->mtx_locker)) != 0)
-                return (ret);
+                return ret;
         }
         SH_TAILQ_INSERT_HEAD(&ls->free_lockers, sh_locker, links, __db_locker);
         SH_TAILQ_REMOVE(&ls->lockers, sh_locker, ulinks, __db_locker);
@@ -820,7 +820,7 @@ static int __lock_freelocker_int(DB_LOCKTAB *lt, DB_LOCKREGION *region, DB_LOCKE
         STAT_PERFMON2(env, lock, nlockers, ls->nlockers, sh_locker->id);
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -849,7 +849,7 @@ int __lock_sireap_lockers(ENV *env)
     int ret;
 
     if (!LOCKING_ON(env))
-        return (0);
+        return 0;
     lt = env->lk_handle;
     region = lt->reginfo.primary;
     ret = 0;
@@ -881,7 +881,7 @@ int __lock_sireap_lockers(ENV *env)
         }
     UNLOCK_LOCKERS(env, region);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -902,7 +902,7 @@ int __lock_freelocker(DB_LOCKTAB *lt, DB_LOCKER *sh_locker)
     env = lt->env;
 
     if (sh_locker == NULL)
-        return (0);
+        return 0;
 
     /*
 	 * Hot path (txn.c:1916, every txn_end).  __lock_freelocker_int touches
@@ -937,7 +937,7 @@ int __lock_freelocker(DB_LOCKTAB *lt, DB_LOCKER *sh_locker)
         UNLOCK_LOCKER_WRITE(env, region, sh_locker->id);
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -961,5 +961,5 @@ int __lock_familyremove(DB_LOCKTAB *lt, DB_LOCKER *sh_locker)
     ret = __lock_freelocker_int(lt, region, sh_locker, 0);
     UNLOCK_LOCKERS(env, region);
 
-    return (ret);
+    return ret;
 }

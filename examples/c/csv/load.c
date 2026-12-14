@@ -50,7 +50,7 @@ input_load(input_fmt ifmt_arg, u_long version_arg)
 	 */
 	if ((ret = db->cursor(db, NULL, &cursor, 0)) != 0) {
 		dbenv->err(dbenv, ret, "DB->cursor");
-		return (1);
+		return 1;
 	}
 	memset(&key, 0, sizeof(key));
 	memset(&data, 0, sizeof(data));
@@ -59,13 +59,13 @@ input_load(input_fmt ifmt_arg, u_long version_arg)
 			primary_key = 0;
 		else {
 			dbenv->err(dbenv, ret, "DB->cursor: DB_LAST");
-			return (1);
+			return 1;
 		}
 	else
 		memcpy(&primary_key, key.data, sizeof(primary_key));
 	if ((ret = cursor->c_close(cursor)) != 0) {
 		dbenv->err(dbenv, ret, "DBC->close");
-		return (1);
+		return 1;
 	}
 	if (verbose)
 		dbenv->errx(dbenv,
@@ -94,14 +94,14 @@ input_load(input_fmt ifmt_arg, u_long version_arg)
 			/* Count the fields we're expecting in the input. */
 			if (input_field_count(
 			    input_line, len, &field_count) != 0)
-				return (1);
+				return 1;
 
 		}
 
 		/* Allocate room for the table of offsets. */
 		if (input_put_alloc(
 		    &put_line, &put_len, len, field_count) != 0)
-			return (1);
+			return 1;
 
 		/*
 		 * Build the offset table and create the record we're
@@ -109,7 +109,7 @@ input_load(input_fmt ifmt_arg, u_long version_arg)
 		 */
 		if (input_set_offset(put_line,
 		    input_line, len, field_count) != 0)
-			return (1);
+			return 1;
 
 		++primary_key;
 
@@ -126,12 +126,12 @@ input_load(input_fmt ifmt_arg, u_long version_arg)
 		if ((ret = db->put(db, NULL, &key, &data, 0)) != 0) {
 			dbenv->err(dbenv, ret,
 			    "DB->put: %lu", (u_long)primary_key);
-			return (1);
+			return 1;
 		}
 	}
 
 	if (gtl_status != GL_EOF)
-		return (1);
+		return 1;
 
 	if (verbose)
 		dbenv->errx(dbenv,
@@ -143,10 +143,10 @@ input_load(input_fmt ifmt_arg, u_long version_arg)
 	 */
 	if ((ret = db->sync(db, 0)) != 0) {
 		dbenv->err(dbenv, ret, "DB->sync");
-		return (1);
+		return 1;
 	}
 
-	return (0);
+	return 0;
 }
 
 /*
@@ -196,7 +196,7 @@ input_getline(char **input_linep, size_t *input_lenp, size_t *lenp)
 				dbenv->err(dbenv, errno,
 				    "unable to allocate %lu bytes for record",
 				    (u_long)input_len);
-				return (GL_FAIL);
+				return GL_FAIL;
 			}
 			p = input_line;
 			endp = p + input_len;
@@ -209,13 +209,13 @@ input_getline(char **input_linep, size_t *input_lenp, size_t *lenp)
 	}
 
 end:	if (len == 0)
-		return (GL_EOF);
+		return GL_EOF;
 
 	*lenp = len;
 	*input_linep = input_line;
 	*input_lenp = input_len;
 
-	return (GL_OK);
+	return GL_OK;
 }
 
 /*
@@ -255,7 +255,7 @@ input_field_count(const char *line, size_t len, uint32_t *field_countp)
 		dbenv->errx(dbenv,
 		    "input file made up of %lu fields", (u_int)field_count);
 
-	return (0);
+	return 0;
 }
 
 /*
@@ -274,9 +274,9 @@ input_put_alloc(uint32_t **put_linep,
 		dbenv->err(dbenv, errno,
 		    "unable to allocate %lu bytes for record",
 		    (u_long)*put_lenp);
-		return (1);
+		return 1;
 	}
-	return (0);
+	return 0;
 }
 
 /*
@@ -314,7 +314,7 @@ input_set_offset(uint32_t *put_line,
 				dbenv->errx(dbenv,
 				    "record %lu: too many fields in the record",
 				    record_count);
-				return (1);
+				return 1;
 			}
 			--field_count;
 
@@ -339,9 +339,9 @@ input_set_offset(uint32_t *put_line,
 		dbenv->errx(dbenv,
 		    "record %lu: not enough fields in the record",
 		    record_count);
-		return (1);
+		return 1;
 	}
 	memcpy(op, input_line, len);
 
-	return (0);
+	return 0;
 }

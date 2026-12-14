@@ -121,7 +121,7 @@ static void verdict(const char *name, const char *v, const char *fmt, ...)
 static int die(const char *op, int ret)
 {
     fprintf(stderr, "ERROR %s: %s (%d)\n", op, db_strerror(ret), ret);
-    return (ret);
+    return ret;
 }
 
 /* ------------------------------------------------------- directory probes */
@@ -142,7 +142,7 @@ static int count_matching(const char *dir, const char *prefix)
 
     if ((d = opendir(dir)) == NULL) {
         fprintf(stderr, "opendir %s: %s\n", dir, strerror(errno));
-        return (-1);
+        return -1;
     }
     plen = strlen(prefix);
     n = 0;
@@ -150,7 +150,7 @@ static int count_matching(const char *dir, const char *prefix)
         if (strncmp(e->d_name, prefix, plen) == 0)
             n++;
     (void)closedir(d);
-    return (n);
+    return n;
 }
 
 /* Does PATH exist (relative to the process cwd)? */
@@ -251,7 +251,7 @@ static int setup(DB_ENV **dbenvp, DB **dbpp)
 
     *dbenvp = dbenv;
     *dbpp = dbp;
-    return (0);
+    return 0;
 }
 
 /*
@@ -269,11 +269,11 @@ static int assert_rolled(const char *name)
                 "only %d log file(s) in %s -- the log did not roll, so "
                 "nothing was measured",
                 n, HOME);
-        return (0);
+        return 0;
     }
     printf("SETUP %s logfiles=%d\n", name, n);
     (void)fflush(stdout);
-    return (1);
+    return 1;
 }
 
 /* How many names in a NULL-terminated log_archive list. */
@@ -282,10 +282,10 @@ static int listlen(char **list)
     int n;
 
     if (list == NULL)
-        return (0);
+        return 0;
     for (n = 0; list[n] != NULL; n++)
         ;
-    return (n);
+    return n;
 }
 
 /* Print a list, bounded, so a failure report says WHICH names were wrong. */
@@ -319,7 +319,7 @@ static int m_arch_log(const char *name)
     int i, n, ret, bad, missing;
 
     if ((ret = setup(&dbenv, &dbp)) != 0)
-        return (1);
+        return 1;
     if (!assert_rolled(name))
         goto out;
 
@@ -358,7 +358,7 @@ freelist:
 out:
     (void)dbp->close(dbp, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /*
@@ -375,7 +375,7 @@ static int m_arch_data(const char *name)
     int i, n, ret, logs, missing, saw1, saw2;
 
     if ((ret = setup(&dbenv, &dbp)) != 0)
-        return (1);
+        return 1;
 
     if ((ret = dbenv->log_archive(dbenv, &list, DB_ARCH_DATA)) != 0) {
         verdict(name, "FAIL", "log_archive(DB_ARCH_DATA): %s (%d)", db_strerror(ret), ret);
@@ -428,7 +428,7 @@ freelist:
 out:
     (void)dbp->close(dbp, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /*
@@ -448,7 +448,7 @@ static int m_arch_abs(const char *name)
 
     rel = abs = NULL;
     if ((ret = setup(&dbenv, &dbp)) != 0)
-        return (1);
+        return 1;
 
     if ((ret = dbenv->log_archive(dbenv, &rel, DB_ARCH_DATA)) != 0) {
         verdict(name, "FAIL", "log_archive(DB_ARCH_DATA): %s", db_strerror(ret));
@@ -501,7 +501,7 @@ out:
     free(abs);
     (void)dbp->close(dbp, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /*
@@ -532,7 +532,7 @@ static int m_arch_remove(const char *name)
 
     list = NULL;
     if ((ret = setup(&dbenv, &dbp)) != 0)
-        return (1);
+        return 1;
     if (!assert_rolled(name))
         goto out;
 
@@ -633,7 +633,7 @@ out:
     free(list);
     (void)dbp->close(dbp, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /*
@@ -684,7 +684,7 @@ static int m_backup_nologs(const char *name)
     int ret, flogs, fdbs, nlogs, ndbs;
 
     if ((ret = setup(&dbenv, &dbp)) != 0)
-        return (1);
+        return 1;
     if (!assert_rolled(name))
         goto out;
     /* The handles must be closed for a consistent backup of the files. */
@@ -749,7 +749,7 @@ out:
     if (dbp != NULL)
         (void)dbp->close(dbp, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /*
@@ -775,7 +775,7 @@ static int m_backup_update(const char *name)
     int ret, logs0, dbs0, logs1, dbs1;
 
     if ((ret = setup(&dbenv, &dbp)) != 0)
-        return (1);
+        return 1;
     if (!assert_rolled(name))
         goto out;
     if ((ret = dbp->close(dbp, 0)) != 0)
@@ -839,7 +839,7 @@ out:
     if (dbp != NULL)
         (void)dbp->close(dbp, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 int main(int argc, char *argv[])
@@ -849,7 +849,7 @@ int main(int argc, char *argv[])
 
     if (argc < 2) {
         fprintf(stderr, "usage: %s <mode>\n", argv[0]);
-        return (2);
+        return 2;
     }
     mode = argv[1];
 
@@ -867,7 +867,7 @@ int main(int argc, char *argv[])
         rc = m_backup_update(mode);
     else {
         fprintf(stderr, "unknown mode: %s\n", mode);
-        return (2);
+        return 2;
     }
-    return (rc != 0 || fails != 0 ? 1 : 0);
+    return rc != 0 || fails != 0 ? 1 : 0;
 }

@@ -92,7 +92,7 @@ char *argv[];
             case 'H':
             case 'h':
                 if (b_util_have_hash())
-                    return (0);
+                    return 0;
                 conf.ts = "Hash";
                 conf.type = DB_HASH;
                 break;
@@ -237,7 +237,7 @@ char *argv[];
     } else
         TIMER_DISPLAY(conf.pcount);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -313,7 +313,7 @@ CONFIG *config;
     TIMER_STOP;
     TIMER_GET(config->tot_time);
 
-    return (0);
+    return 0;
 }
 
 static int run_std_workload(dbp, config)
@@ -381,7 +381,7 @@ CONFIG *config;
         TIMER_STOP;
         TIMER_GET(config->del_time);
     }
-    return (0);
+    return 0;
 }
 
 static int dump_verbose_stats(dbp, config)
@@ -490,7 +490,7 @@ CONFIG *config;
                config->message[0] == '\0' ? "" : config->message, config->ts, free_prop * 100);
         free(bstat);
     }
-    return (0);
+    return 0;
 }
 
 static char *workload_str(workload)
@@ -500,30 +500,30 @@ int workload;
 
     switch (workload) {
     case T_PUT_GET_DELETE:
-        return ("PUT/GET/DELETE");
+        return "PUT/GET/DELETE";
         /* NOTREACHED */
     case T_GET:
-        return ("GET");
+        return "GET";
         /* NOTREACHED */
     case T_PUT:
-        return ("PUT");
+        return "PUT";
         /* NOTREACHED */
     case T_DELETE:
-        return ("DELETE");
+        return "DELETE";
         /* NOTREACHED */
     case T_PUT_GET:
-        return ("PUT/GET");
+        return "PUT/GET";
         /* NOTREACHED */
     case T_PUT_DELETE:
-        return ("PUT/DELETE");
+        return "PUT/DELETE";
         /* NOTREACHED */
     case T_GET_DELETE:
-        return ("GET/DELETE");
+        return "GET/DELETE";
         /* NOTREACHED */
     case T_MIXED:
         snprintf(buf, sizeof(buf), "MIXED (get: %d, put: %d, del: %d)", (int)GET_PROPORTION,
                  (int)PUT_PROPORTION, (int)DEL_PROPORTION);
-        return (buf);
+        return buf;
     default:
         break;
     }
@@ -599,5 +599,5 @@ static int usage()
     (void)fprintf(stderr, "\t\tF - PUT_DELETE\n");
     (void)fprintf(stderr, "\t\tG - GET_DELETE\n");
     (void)fprintf(stderr, "\t\tH - MIXED\n");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }

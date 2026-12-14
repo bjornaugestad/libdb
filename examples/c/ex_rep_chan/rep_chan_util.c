@@ -214,7 +214,7 @@ rep_setup(dbenv, argc, argv, setup_info)
 		    "Could not set heartbeat monitor timeout.\n");
 
 err:
-	return (ret);
+	return ret;
 }
 
 void
@@ -287,7 +287,7 @@ print_stocks(dbp)
 
 	if ((ret = dbp->cursor(dbp, NULL, &dbc, 0)) != 0) {
 		dbp->err(dbp, ret, "can't open cursor");
-		return (ret);
+		return ret;
 	}
 
 	memset(&key, 0, sizeof(key));
@@ -305,9 +305,9 @@ print_stocks(dbp)
 	case 0:
 	case DB_NOTFOUND:
 	case DB_LOCK_DEADLOCK:
-		return (0);
+		return 0;
 	default:
-		return (ret);
+		return ret;
 	}
 }
 
@@ -359,7 +359,7 @@ start_support_threads(dbenv, sup_args, ckp_thr, lga_thr)
 	    sup_args)) != 0)
 		dbenv->errx(dbenv, "can't create log archive thread");
 err:
-	return (ret);
+	return ret;
 
 }
 
@@ -382,7 +382,7 @@ finish_support_threads(ckp_thr, lga_thr)
 	    (uintptr_t)ctstatus != EXIT_SUCCESS)
 		ret = -1;
 err:
-	return (ret);
+	return ret;
 }
 
 int
@@ -396,14 +396,14 @@ create_env(progname, dbenvp)
 	if ((ret = db_env_create(&dbenv, 0)) != 0) {
 		fprintf(stderr, "can't create env handle: %s\n",
 		    db_strerror(ret));
-		return (ret);
+		return ret;
 	}
 
 	dbenv->set_errfile(dbenv, stderr);
 	dbenv->set_errpfx(dbenv, progname);
 
 	*dbenvp = dbenv;
-	return (0);
+	return 0;
 }
 
 /* Open and configure an environment. */
@@ -422,7 +422,7 @@ env_init(dbenv, home)
 	    DB_INIT_REP | DB_INIT_TXN | DB_RECOVER | DB_THREAD;
 	if ((ret = dbenv->open(dbenv, home, flags, 0)) != 0)
 		dbenv->err(dbenv, ret, "can't open environment");
-	return (ret);
+	return ret;
 }
 
 /*
@@ -582,22 +582,22 @@ parse_cmd(cmd)
 	  * put_sync
 	  */
 	if (cmd == NULL || strcmp(cmd, "print") == 0)
-		return (REPCMD_PRINT);
+		return REPCMD_PRINT;
 	if (strcmp(cmd, "exit") == 0 ||
 	    strcmp(cmd, "quit") == 0 ||
 	    strcmp(cmd, "q") == 0)
-		return (REPCMD_EXIT);
+		return REPCMD_EXIT;
 	if (strcmp(cmd, "get") == 0)
-		return (REPCMD_GET);
+		return REPCMD_GET;
 	if (strcmp(cmd, "?") == 0 ||
 	    strcmp(cmd, "help") == 0)
-		return (REPCMD_HELP);
+		return REPCMD_HELP;
 	if (strcmp(cmd, "put_sync") == 0)
-		return (REPCMD_PUTSYNC);
+		return REPCMD_PUTSYNC;
 	if (strcmp(cmd, "put") == 0)
-		return (REPCMD_PUT);
+		return REPCMD_PUT;
 	printf("Unknown invalid command %s\n", cmd);
-	return (REPCMD_INVALID);
+	return REPCMD_INVALID;
 }
 
 void
@@ -625,7 +625,7 @@ open_dbp(dbenv, is_master, dbpp)
 	int ret;
 
 	if ((ret = db_create(dbpp, dbenv, 0)) != 0)
-		return (ret);
+		return ret;
 
 	dbp = *dbpp;
 	flags = DB_AUTO_COMMIT;
@@ -666,5 +666,5 @@ open_dbp(dbenv, is_master, dbpp)
 		goto err;
 	}
 err:
-	return (ret);
+	return ret;
 }

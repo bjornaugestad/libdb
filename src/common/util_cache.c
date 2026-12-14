@@ -23,7 +23,7 @@ int __db_util_cache(DB *dbp, uint32_t *cachep, int *resizep)
 
     /* Get the current page size. */
     if ((ret = dbp->get_pagesize(dbp, &pgsize)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * The current cache size is in cachep.  If it's insufficient, set the
@@ -39,5 +39,5 @@ int __db_util_cache(DB *dbp, uint32_t *cachep, int *resizep)
     } else
         *resizep = 0;
 
-    return (0);
+    return 0;
 }

@@ -45,7 +45,7 @@ static uint32_t __db_tas_backoff_max()
         v = (p = getenv("DB_MUTEX_BACKOFF")) == NULL ? 1 : strtol(p, NULL, 10);
         cached = v < 1 ? 1 : v > 4096 ? 4096 : (uint32_t)v;
     }
-    return (cached);
+    return cached;
 }
 
 /*
@@ -86,7 +86,7 @@ int __db_tas_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
     /* Check alignment. */
     if (((uintptr_t)mutexp & (dbenv->mutex_align - 1)) != 0) {
         __db_errx(env, DB_STR("2028", "TAS: mutex not appropriately aligned"));
-        return (EINVAL);
+        return EINVAL;
     }
 
 #ifdef HAVE_SHARED_LATCHES
@@ -101,9 +101,9 @@ int __db_tas_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
     }
 #ifdef HAVE_MUTEX_HYBRID
     if ((ret = __db_pthread_mutex_init(env, mutex, flags | DB_MUTEX_SELF_BLOCK)) != 0)
-        return (ret);
+        return ret;
 #endif
-    return (0);
+    return 0;
 }
 
 /*
@@ -131,7 +131,7 @@ inline static int __db_tas_mutex_lock_int(ENV *env, db_mutex_t mutex, db_timeout
     dbenv = env->dbenv;
 
     if (!MUTEX_ON(env) || F_ISSET(dbenv, DB_ENV_NOLOCKING))
-        return (0);
+        return 0;
 
     mtxmgr = env->mutex_handle;
     mtxregion = mtxmgr->reginfo.primary;
@@ -190,10 +190,10 @@ relock:
                 dbenv->is_alive(dbenv, mutexp->pid, mutexp->tid, 0) == 0) {
                 ret = __env_set_state(env, &ip, THREAD_VERIFY);
                 if (ret != 0 || ip->dbth_state == THREAD_FAILCHK)
-                    return (DB_RUNRECOVERY);
+                    return DB_RUNRECOVERY;
             }
             if (nowait)
-                return (DB_LOCK_NOTGRANTED);
+                return DB_LOCK_NOTGRANTED;
             /*
 			 * Some systems (notably those with newer Intel CPUs)
 			 * need a small pause here. [#6975]  With the default
@@ -247,7 +247,7 @@ relock:
         if (F_ISSET(dbenv, DB_ENV_YIELDCPU))
             __os_yield(env, 0, 0);
 #endif
-        return (0);
+        return 0;
     }
 
     /*
@@ -262,7 +262,7 @@ relock:
         else {
             timespecclear(&now);
             if (__clock_expired(env, &now, &timespec))
-                return (DB_TIMEOUT);
+                return DB_TIMEOUT;
 #ifndef HAVE_MUTEX_HYBRID
             timespecsub(&now, &timespec);
             DB_TIMESPEC_TO_TIMEOUT(time_left, &now, 0);
@@ -289,7 +289,7 @@ relock:
         goto loop;
     /* Wait until the mutex can be obtained exclusively or it times out. */
     if ((ret = __db_hybrid_mutex_suspend(env, mutex, timeout == 0 ? NULL : &timespec, TRUE)) != 0)
-        return (ret);
+        return ret;
 #else
     if ((micros <<= 1) > max_micros)
         micros = max_micros;
@@ -357,7 +357,7 @@ static inline int __db_tas_mutex_readlock_int(ENV *env, db_mutex_t mutex, int no
     dbenv = env->dbenv;
 
     if (!MUTEX_ON(env) || F_ISSET(dbenv, DB_ENV_NOLOCKING))
-        return (0);
+        return 0;
 
     mtxmgr = env->mutex_handle;
     mtxregion = mtxmgr->reginfo.primary;
@@ -403,7 +403,7 @@ loop: /* Attempt to acquire the resource for N spins. */
 		 */
         dbenv->thread_id(dbenv, &mutexp->pid, &mutexp->tid);
 
-        return (0);
+        return 0;
     }
 
     /*
@@ -414,7 +414,7 @@ loop: /* Attempt to acquire the resource for N spins. */
         dbenv->is_alive(dbenv, mutexp->pid, mutexp->tid, 0) == 0) {
         ret = __env_set_state(env, &ip, THREAD_VERIFY);
         if (ret != 0 || ip->dbth_state == THREAD_FAILCHK)
-            return (DB_RUNRECOVERY);
+            return DB_RUNRECOVERY;
     }
 
     /*
@@ -425,7 +425,7 @@ loop: /* Attempt to acquire the resource for N spins. */
     if (nowait) {
         if (atomic_read(&mutexp->sharecount) != MUTEX_SHARE_ISEXCLUSIVE)
             goto loop;
-        return (DB_LOCK_NOTGRANTED);
+        return DB_LOCK_NOTGRANTED;
     }
 
     /* Wait for the lock to become available. */
@@ -442,7 +442,7 @@ loop: /* Attempt to acquire the resource for N spins. */
         goto loop;
     /* Wait until the mutex is no longer exclusively locked. */
     if ((ret = __db_hybrid_mutex_suspend(env, mutex, NULL, FALSE)) != 0)
-        return (ret);
+        return ret;
 #else
     PERFMON4(env, mutex, suspend, mutex, FALSE, mutexp->alloc_id, mutexp);
     __os_yield(env, 0, micros);
@@ -516,7 +516,7 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
     dbenv = env->dbenv;
 
     if (!MUTEX_ON(env) || F_ISSET(dbenv, DB_ENV_NOLOCKING))
-        return (0);
+        return 0;
 
     mutexp = MUTEXP_SET(env, mutex);
 #if defined(HAVE_MUTEX_HYBRID) && defined(MUTEX_DIAG)
@@ -554,7 +554,7 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
             sharecount = atomic_dec(env, &mutexp->sharecount);
             DB_ASSERT(env, sharecount >= 0);
             if (sharecount > 0)
-                return (0);
+                return 0;
         }
     } else
 #endif
@@ -572,7 +572,7 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
     /* Prevent the load of wait from being hoisted before MUTEX_UNSET */
     MUTEX_MEMBAR(mutexp->flags);
     if (mutexp->wait && (ret = __db_pthread_mutex_unlock(env, mutex)) != 0)
-        return (ret);
+        return ret;
 
 #ifdef MUTEX_DIAG
     if (mutexp->wait)
@@ -581,7 +581,7 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
 #endif
 #endif
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -598,7 +598,7 @@ int __db_tas_mutex_destroy(ENV *env, db_mutex_t mutex)
 #endif
 
     if (!MUTEX_ON(env))
-        return (0);
+        return 0;
 
     mutexp = MUTEXP_SET(env, mutex);
 
@@ -606,8 +606,8 @@ int __db_tas_mutex_destroy(ENV *env, db_mutex_t mutex)
 
 #ifdef HAVE_MUTEX_HYBRID
     if ((ret = __db_pthread_mutex_destroy(env, mutex)) != 0)
-        return (ret);
+        return ret;
 #endif
 
-    return (0);
+    return 0;
 }

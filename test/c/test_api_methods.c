@@ -25,7 +25,7 @@
     {                                                                                              \
         if ((ret = api(func)) != 0) {                                                              \
             fprintf(stderr, "%s: %s", name, db_strerror(ret));                                     \
-            return (1);                                                                            \
+            return 1;                                                                            \
         }                                                                                          \
     }
 
@@ -33,7 +33,7 @@
     {                                                                                              \
         if ((ret = api(func1, func2)) != 0) {                                                      \
             fprintf(stderr, "%s: %s", name, db_strerror(ret));                                     \
-            return (1);                                                                            \
+            return 1;                                                                            \
         }                                                                                          \
     }
 
@@ -43,35 +43,35 @@ void dirfree(char **namesp, int cnt)
 }
 int dirlist(const char *dir, char ***namesp, int *cntp)
 {
-    return (0);
+    return 0;
 }
 int exists(const char *path, int *isdirp)
 {
-    return (0);
+    return 0;
 }
 int ioinfo(const char *path, int fd, uint32_t *mbytesp, uint32_t *bytesp, uint32_t *iosizep)
 {
-    return (0);
+    return 0;
 }
 int file_map(DB_ENV *dbenv, char *path, size_t len, int is_readonly, void **addr)
 {
-    return (0);
+    return 0;
 }
 int region_map(DB_ENV *dbenv, char *path, size_t len, int *is_create, void **addr)
 {
-    return (0);
+    return 0;
 }
 int seek(int fd, off_t offset, int whence)
 {
-    return (0);
+    return 0;
 }
 int local_sleep(u_long seconds, u_long microseconds)
 {
-    return (0);
+    return 0;
 }
 int unmap(DB_ENV *dbenv, void *addr)
 {
-    return (0);
+    return 0;
 }
 
 int main(int argc, char *argv[])
@@ -97,5 +97,5 @@ int main(int argc, char *argv[])
     E(db_env_set_func_write, write, "write");
     E(db_env_set_func_yield, local_sleep, "sleep/yield");
 
-    return (0);
+    return 0;
 }

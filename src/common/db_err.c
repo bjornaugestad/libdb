@@ -54,7 +54,7 @@ int __db_ferr(const ENV *env, const char *name, int iscombo)
     else
         __db_errx(env, DB_STR_A("0055", "illegal flag specified to %s", "%s"), name);
 
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -70,7 +70,7 @@ int __db_fnl(const ENV *env, const char *name)
                        "%s: DB_READ_COMMITTED, DB_READ_UNCOMMITTED and DB_RMW require locking",
                        "%s"),
               name);
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -155,7 +155,7 @@ int __env_panic_msg(ENV *env)
     else
         DB_EVENT(env, DB_EVENT_PANIC, &ret);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -206,7 +206,7 @@ int __env_panic(ENV *env, int errval)
 	 * Reflect, repent, and reboot.
 	 * Order shall return.
 	 */
-    return (DB_RUNRECOVERY);
+    return DB_RUNRECOVERY;
 }
 
 /*
@@ -223,7 +223,7 @@ char *db_strerror(int error)
         return (DB_STR("0062", "Successful return: 0"));
     if (error > 0) {
         if ((p = strerror(error)) != NULL)
-            return (p);
+            return p;
         return (__db_unknown_error(error));
     }
 
@@ -630,7 +630,7 @@ int __db_unknown_flag(ENV *env, char *routine, uint32_t flag)
     __os_abort(env);
     /* NOTREACHED */
 #endif
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -647,7 +647,7 @@ int __db_unknown_type(ENV *env, char *routine, DBTYPE type)
     __os_abort(env);
     /* NOTREACHED */
 #endif
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -663,7 +663,7 @@ int __db_unknown_path(ENV *env, char *routine)
     __os_abort(env);
     /* NOTREACHED */
 #endif
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -688,7 +688,7 @@ int __db_check_txn(DB *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
 	 * outside a transaction since we're aborting.
 	 */
     if (IS_RECOVERING(env) || F_ISSET(dbp, DB_AM_RECOVER))
-        return (0);
+        return 0;
 
     /*
 	 * Check for common transaction errors:
@@ -698,7 +698,7 @@ int __db_check_txn(DB *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
 	 */
     if (!read_op && txn != NULL && F_ISSET(txn, TXN_READONLY)) {
         __db_errx(env, DB_STR("0096", "Read-only transaction cannot be used for an update"));
-        return (EINVAL);
+        return EINVAL;
     } else if (txn == NULL || F_ISSET(txn, TXN_PRIVATE)) {
         if (dbp->cur_locker != NULL && dbp->cur_locker->id >= TXN_MINIMUM)
             goto open_err;
@@ -706,14 +706,14 @@ int __db_check_txn(DB *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
         if (!read_op && F_ISSET(dbp, DB_AM_TXN)) {
             __db_errx(env,
                       DB_STR("0097", "Transaction not specified for a transactional database"));
-            return (EINVAL);
+            return EINVAL;
         }
     } else if (F_ISSET(txn, TXN_FAMILY)) {
         /*
 		 * Family transaction handles can be passed to any method,
 		 * since they only determine locker IDs.
 		 */
-        return (0);
+        return 0;
     } else {
         if (!TXN_ON(env))
             return (__db_not_txn_env(env));
@@ -721,7 +721,7 @@ int __db_check_txn(DB *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
         if (!F_ISSET(dbp, DB_AM_TXN)) {
             __db_errx(env,
                       DB_STR("0098", "Transaction specified for a non-transactional database"));
-            return (EINVAL);
+            return EINVAL;
         }
 
         if (F_ISSET(txn, TXN_DEADLOCK))
@@ -730,7 +730,7 @@ int __db_check_txn(DB *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
         if (dbp->cur_locker != NULL && dbp->cur_locker->id >= TXN_MINIMUM &&
             dbp->cur_locker->id != txn->txnid) {
             if ((ret = __lock_locker_same_family(env, dbp->cur_locker, txn->locker, &related)) != 0)
-                return (ret);
+                return ret;
             if (!related)
                 goto open_err;
         }
@@ -755,7 +755,7 @@ int __db_check_txn(DB *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
         dbp->associate_locker != assoc_locker) {
         __db_errx(env,
                   DB_STR("0099", "Operation forbidden while secondary index is being created"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /*
@@ -763,10 +763,10 @@ int __db_check_txn(DB *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
 	 */
     if (txn != NULL && env != txn->mgrp->env) {
         __db_errx(env, DB_STR("0100", "Transaction and database from different environments"));
-        return (EINVAL);
+        return EINVAL;
     }
 
-    return (0);
+    return 0;
 open_err:
     if (F2_ISSET(dbp, DB2_AM_EXCL))
         __db_errx(
@@ -775,7 +775,7 @@ open_err:
                    "Exclusive database handles can only have one active transaction at a time."));
     else
         __db_errx(env, DB_STR("0101", "Transaction that opened the DB handle is still active"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -795,7 +795,7 @@ int __db_txn_deadlock_err(ENV *env, DB_TXN *txn)
               DB_STR_A("0102", "%s%sprevious transaction deadlock return not resolved", "%s %s"),
               name == NULL ? "" : name, name == NULL ? "" : ": ");
 
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -807,7 +807,7 @@ int __db_txn_deadlock_err(ENV *env, DB_TXN *txn)
 int __db_not_txn_env(ENV *env)
 {
     __db_errx(env, DB_STR("0103", "DB environment not configured for transactions"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -821,7 +821,7 @@ int __db_rec_toobig(ENV *env, uint32_t data_len, uint32_t fixed_rec_len)
     __db_errx(env,
               DB_STR_A("0104", "%lu larger than database's maximum record length %lu", "%lu %lu"),
               (u_long)data_len, (u_long)fixed_rec_len);
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -838,7 +838,7 @@ int __db_rec_repl(ENV *env, uint32_t data_size, uint32_t data_dlen)
                        "replacement length %lu differs from replaced length %lu",
                        "%lu %lu"),
               (u_long)data_size, (u_long)data_dlen);
-    return (EINVAL);
+    return EINVAL;
 }
 
 #if defined(DIAGNOSTIC) || defined(DEBUG_ROP) || defined(DEBUG_WOP)
@@ -863,7 +863,7 @@ int __dbc_logging(DBC *dbc)
 	 * If we're not using replication or running recovery, return.
 	 */
     if (db_rep == NULL || F_ISSET(dbc, DBC_RECOVER))
-        return (ret);
+        return ret;
 
 #ifndef DEBUG_ROP
     /*
@@ -906,7 +906,7 @@ err:
         }
     }
 #endif
-    return (ret);
+    return ret;
 }
 #endif
 
@@ -923,7 +923,7 @@ int __db_check_lsn(ENV *env, DB_LSN *lsn, DB_LSN *prev)
                        "%lu %lu %lu %lu"),
               (u_long)(lsn)->file, (u_long)(lsn)->offset, (u_long)(prev)->file,
               (u_long)(prev)->offset);
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -934,7 +934,7 @@ int __db_check_lsn(ENV *env, DB_LSN *lsn, DB_LSN *prev)
 int __db_rdonly(const ENV *env, const char *name)
 {
     __db_errx(env, DB_STR_A("0111", "%s: attempt to modify a read-only database", "%s"), name);
-    return (EACCES);
+    return EACCES;
 }
 
 /*
@@ -946,7 +946,7 @@ int __db_space_err(const DB *dbp)
 {
     __db_errx(dbp->env, DB_STR_A("0112", "%s: file limited to %lu pages", "%s %lu"), dbp->fname,
               (u_long)dbp->mpf->mfp->maxpgno);
-    return (ENOSPC);
+    return ENOSPC;
 }
 
 /*
@@ -965,5 +965,5 @@ int __db_failed(const ENV *env, const char *msg, pid_t pid, db_threadid_t tid)
 
     __db_errx(env, DB_STR_A("0113", "Thread/process %s failed: %s", "%s %s"),
               dbenv->thread_id_string(dbenv, pid, tid, buf), msg);
-    return (DB_RUNRECOVERY);
+    return DB_RUNRECOVERY;
 }

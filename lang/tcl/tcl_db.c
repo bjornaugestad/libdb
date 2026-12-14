@@ -195,15 +195,15 @@ db_Cmd(clientData, interp, objc, objv)
 	result = TCL_OK;
 	if (objc <= 1) {
 		Tcl_WrongNumArgs(interp, 1, objv, "command cmdargs");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (dbp == NULL) {
 		Tcl_SetResult(interp, "NULL db pointer", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (dbip == NULL) {
 		Tcl_SetResult(interp, "NULL db info pointer", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -263,7 +263,7 @@ db_Cmd(clientData, interp, objc, objv)
 		 */
 		if (objc > 2) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		ret = dbp->get_byteswapped(dbp, &intval);
@@ -275,7 +275,7 @@ db_Cmd(clientData, interp, objc, objv)
 		 */
 		if (objc > 2) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		ret = dbp->get_type(dbp, &type);
@@ -307,7 +307,7 @@ db_Cmd(clientData, interp, objc, objv)
 		 */
 		if (objc > 2) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		ret = dbp->sync(dbp, 0);
@@ -386,7 +386,7 @@ db_Cmd(clientData, interp, objc, objv)
 	case DBGETBTMINKEY:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbp->get_bt_minkey(dbp, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -396,7 +396,7 @@ db_Cmd(clientData, interp, objc, objv)
 	case DBGETCACHESIZE:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbp->get_cachesize(dbp, &gbytes, &bytes, &ncache);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -410,7 +410,7 @@ db_Cmd(clientData, interp, objc, objv)
 	case DBGETDBNAME:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbp->get_dbname(dbp, &filename, &dbname);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -428,7 +428,7 @@ db_Cmd(clientData, interp, objc, objv)
 	case DBGETENV:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		dbenv = dbp->get_env(dbp);
 		if (dbenv != NULL && (ip = _PtrToInfo(dbenv)) != NULL) {
@@ -440,7 +440,7 @@ db_Cmd(clientData, interp, objc, objv)
 	case DBGETERRPFX:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		dbp->get_errpfx(dbp, &strval);
 		res = NewStringObj(strval, strlen(strval));
@@ -451,7 +451,7 @@ db_Cmd(clientData, interp, objc, objv)
 	case DBGETHEAPREGIONSIZE:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbp->get_heap_regionsize(dbp, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -461,7 +461,7 @@ db_Cmd(clientData, interp, objc, objv)
 	case DBGETHFFACTOR:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbp->get_h_ffactor(dbp, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -471,7 +471,7 @@ db_Cmd(clientData, interp, objc, objv)
 	case DBGETHNELEM:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbp->get_h_nelem(dbp, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -487,7 +487,7 @@ db_Cmd(clientData, interp, objc, objv)
 		 */
 		if (objc > 2) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		ret = dbp->get_lorder(dbp, &intval);
@@ -499,7 +499,7 @@ db_Cmd(clientData, interp, objc, objv)
 	case DBGETPAGESIZE:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbp->get_pagesize(dbp, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -509,7 +509,7 @@ db_Cmd(clientData, interp, objc, objv)
 	case DBGETQEXTENTSIZE:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbp->get_q_extentsize(dbp, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -519,7 +519,7 @@ db_Cmd(clientData, interp, objc, objv)
 	case DBGETREDELIM:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbp->get_re_delim(dbp, &intval);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -529,7 +529,7 @@ db_Cmd(clientData, interp, objc, objv)
 	case DBGETRELEN:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbp->get_re_len(dbp, &value);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -539,7 +539,7 @@ db_Cmd(clientData, interp, objc, objv)
 	case DBGETREPAD:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbp->get_re_pad(dbp, &intval);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -549,7 +549,7 @@ db_Cmd(clientData, interp, objc, objv)
 	case DBGETRESOURCE:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbp->get_re_source(dbp, &strval);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -559,7 +559,7 @@ db_Cmd(clientData, interp, objc, objv)
 	case DBGETLKEXCLUSIVE:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		ret = dbp->get_lk_exclusive(dbp, &onoff, &nowait);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -579,7 +579,7 @@ db_Cmd(clientData, interp, objc, objv)
 	 */
 	if (result == TCL_OK && res)
 		Tcl_SetObjResult(interp, res);
-	return (result);
+	return result;
 }
 
 /*
@@ -671,7 +671,7 @@ tcl_DbStat(interp, objc, objv, dbp)
 	ret = dbp->stat(dbp, txn, &sp, flag);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "db stat");
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 
 	(void)dbp->get_type(dbp, &type);
 	/*
@@ -784,7 +784,7 @@ tcl_DbStat(interp, objc, objv, dbp)
 error:
 	if (sp != NULL)
 		__os_ufree(dbp->env, sp);
-	return (result);
+	return result;
 }
 
 /*
@@ -838,7 +838,7 @@ tcl_DbStatPrint(interp, objc, objv, dbp)
 	ret = dbp->stat_print(dbp, flag);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "db stat_print");
 error:
-	return (result);
+	return result;
 }
 
 /*
@@ -873,7 +873,7 @@ tcl_DbClose(interp, objc, objv, dbp, dbip)
 
 	if (objc > 4) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?-nosync | -handle_only?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	for (i = 2; i < objc; ++i) {
@@ -902,7 +902,7 @@ tcl_DbClose(interp, objc, objv, dbp, dbip)
 		 * bail out and return.
 		 */
 		if (result != TCL_OK)
-			return (result);
+			return result;
 		if (endarg)
 			break;
 	}
@@ -953,7 +953,7 @@ tcl_DbClose(interp, objc, objv, dbp, dbip)
 			    ret, DB_RETOK_STD(ret), "db close");
 	}
 
-	return (result);
+	return result;
 }
 
 /*
@@ -1017,7 +1017,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 	flag = hflag = multiflag = sort_multiple = 0;
 	if (objc <= 3) {
 		Tcl_WrongNumArgs(interp, 3, objv, "?-args? key data");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	dtmp = ktmp = NULL;
@@ -1160,7 +1160,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 	}
 
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 
 	if (multiflag == DB_MULTIPLE) {
 		/*
@@ -1172,13 +1172,13 @@ tcl_DbPut(interp, objc, objv, dbp)
 		result = Tcl_ListObjGetElements(interp, objv[objc - 2],
 		    &elemc, &elemv);
 		if (result != TCL_OK)
-			return (result);
+			return result;
 
 		dtmp = Tcl_GetByteArrayFromObj(objv[objc - 1], &dlen);
 		result = Tcl_ListObjGetElements(interp, objv[objc - 1],
 		    &delemc, &delemv);
 		if (result != TCL_OK)
-			return (result);
+			return result;
 
 		if (elemc < delemc)
 			delemc = elemc;
@@ -1196,7 +1196,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 
 		key.flags = DB_DBT_USERMEM | DB_DBT_BULK;
 		if ((ret = __os_malloc(dbp->env, key.ulen, &key.data)) != 0)
-			return (ret);
+			return ret;
 		freekey = 1;
 
 		memset(&data, 0, sizeof(data));
@@ -1204,7 +1204,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 		    (uint32_t)delemc * sizeof(uint32_t) * 2, 1024UL);
 		data.flags = DB_DBT_USERMEM | DB_DBT_BULK;
 		if ((ret = __os_malloc(dbp->env, data.ulen, &data.data)) != 0)
-			return (ret);
+			return ret;
 		freedata = 1;
 
 		if (type == DB_QUEUE || type == DB_RECNO) {
@@ -1288,7 +1288,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 		result = Tcl_ListObjGetElements(interp, objv[objc - 1],
 		    &elemc, &elemv);
 		if (result != TCL_OK)
-			return (result);
+			return result;
 
 		memset(&key, 0, sizeof(key));
 		if (type == DB_HEAP) {
@@ -1303,7 +1303,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 		}
 		key.flags = DB_DBT_USERMEM | DB_DBT_BULK;
 		if ((ret = __os_malloc(dbp->env, key.ulen, &key.data)) != 0)
-			return (ret);
+			return ret;
 		freekey = 1;
 
 		if (type == DB_QUEUE || type == DB_RECNO) {
@@ -1392,7 +1392,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 		else {
 			result = _GetUInt32(interp, objv[objc-2], &recno);
 			if (result != TCL_OK)
-				return (result);
+				return result;
 		}
 	} else if (type == DB_HEAP) {
 		/* 
@@ -1429,7 +1429,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 		} else {
 			result = _GetUInt32(interp, objv[objc-2], &recno);
 			if (result != TCL_OK)
-				return (result);
+				return result;
 
 			ret = recdbp->get(recdbp, txn, &key, &hkey, 0);
 			if (ret == 0) {
@@ -1451,7 +1451,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 		if (ret != 0) {
 			result = _ReturnSetup(interp, ret,
 			    DB_RETOK_DBPUT(ret), "db put");
-			return (result);
+			return result;
 		}
 		key.data = ktmp;
 	}
@@ -1516,7 +1516,7 @@ out:	if (freedata && data.data != NULL)
 		__os_free(dbp->env, data.data);
 	if (freekey && key.data != NULL)
 		__os_free(dbp->env, key.data);
-	return (result);
+	return result;
 }
 
 /*
@@ -1599,7 +1599,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
 
 	if (objc < 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?-args? key");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	memset(&key, 0, sizeof(key));
@@ -1846,7 +1846,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
 		ret = __os_malloc(dbp->env, rdata.ulen, &rdata.data);
 		if (ret != 0) {
 			Tcl_SetResult(interp, db_strerror(ret), TCL_STATIC);
-			return(TCL_ERROR);
+			return TCL_ERROR;
 		}
 	}
 
@@ -2143,7 +2143,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
 		if (ret != 0) {
 			result = _ReturnSetup(interp, ret,
 			    DB_RETOK_DBGET(ret), "db get");
-			return (result);
+			return result;
 		}
 	}
 	ktmp = key.data;
@@ -2271,7 +2271,7 @@ out:
 		__os_free(dbp->env, dtmp);
 	if (ktmp != NULL && freekey)
 		__os_free(dbp->env, ktmp);
-	return (result);
+	return result;
 }
 
 /*
@@ -2324,7 +2324,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 	txn = NULL;
 	if (objc < 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?-args? key");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	dtmp = ktmp = NULL;
@@ -2348,7 +2348,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 			 * error.
 			 */
 			if (IS_HELP(objv[i]) == TCL_OK)
-				return (TCL_OK);
+				return TCL_OK;
 			Tcl_ResetResult(interp);
 			break;
 		}
@@ -2472,7 +2472,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 			result = Tcl_ListObjGetElements(interp, objv[i++],
 			    &elemc, &elemv);
 			if (result != TCL_OK)
-				return (result);
+				return result;
 
 			memset(&key, 0, sizeof(key));
 			memset(&rkey, 0, sizeof(rkey));
@@ -2487,7 +2487,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 				rkey.flags = DB_DBT_USERMEM | DB_DBT_BULK;
 				if ((ret = __os_malloc(
 				    dbp->env, rkey.ulen, &rkey.data)) != 0)
-					return (ret);
+					return ret;
 				freerkey = 1;
 			} else
 				key.ulen = DB_ALIGN((uint32_t)klen +
@@ -2496,7 +2496,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 			key.flags = DB_DBT_USERMEM | DB_DBT_BULK;
 			if ((ret =
 			    __os_malloc(dbp->env, key.ulen, &key.data)) != 0)
-				return (ret);
+				return ret;
 			freekey = 1;
 
 			if (type == DB_RECNO || type == DB_QUEUE) {
@@ -2506,7 +2506,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 					    _GetUInt32(interp,
 					    elemv[j], &recno);
 					if (result != TCL_OK)
-						return (result);
+						return result;
 					DB_MULTIPLE_RECNO_WRITE_NEXT(ptr,
 					    &key, recno, dtmp, 0);
 					DB_ASSERT(dbp->env, ptr != NULL);
@@ -2543,7 +2543,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 					    _GetUInt32(interp,
 					    elemv[j], &recno);
 					if (result != TCL_OK)
-						return (result);
+						return result;
 					ret = recdbp->get(
 					    recdbp, txn, &data, &hkey, 0);
 					if (ret != 0) {
@@ -2586,7 +2586,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 			result = Tcl_ListObjGetElements(interp, objv[i++],
 			    &elemc, &elemv);
 			if (result != TCL_OK)
-				return (result);
+				return result;
 
 			memset(&key, 0, sizeof(key));
 			memset(&rkey, 0, sizeof(rkey));
@@ -2601,7 +2601,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 				rkey.flags = DB_DBT_USERMEM | DB_DBT_BULK;
 				if ((ret = __os_malloc(
 				    dbp->env, rkey.ulen, &rkey.data)) != 0)
-					return (ret);
+					return ret;
 				freerkey = 1;
 			} else
 				key.ulen = DB_ALIGN((uint32_t)klen +
@@ -2610,7 +2610,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 			key.flags = DB_DBT_USERMEM | DB_DBT_BULK;
 			if ((ret =
 			    __os_malloc(dbp->env, key.ulen, &key.data)) != 0)
-				return (ret);
+				return ret;
 			freekey = 1;
 
 			if (type == DB_RECNO || type == DB_QUEUE) {
@@ -2620,7 +2620,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 					    _GetUInt32(interp,
 					    elemv[j], &recno);
 					if (result != TCL_OK)
-						return (result);
+						return result;
 					dtmp = Tcl_GetByteArrayFromObj(
 					    elemv[j + 1], &dlen);
 					DB_MULTIPLE_RECNO_WRITE_NEXT(ptr,
@@ -2659,7 +2659,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 					    _GetUInt32(interp,
 					    elemv[j], &recno);
 					if (result != TCL_OK)
-						return (result);
+						return result;
 					dtmp = Tcl_GetByteArrayFromObj(
 					    elemv[j + 1], &dlen);
 					ret = recdbp->get(
@@ -2704,7 +2704,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 				key.data = &recno;
 				key.size = sizeof(db_recno_t);
 			} else
-				return (result);
+				return result;
 		} else if (type == DB_HEAP) {
 			/* For heap, the incoming key is to a recno db */
 			result = _GetUInt32(interp, objv[i++], &recno);
@@ -2712,14 +2712,14 @@ tcl_DbDelete(interp, objc, objv, dbp)
 				key.data = &recno;
 				key.size = sizeof(db_recno_t);
 			} else
-				return (result);
+				return result;
 		} else {
 			ret = _CopyObjBytes(interp, objv[i++], &ktmp,
 			    &key.size, &freekey);
 			if (ret != 0) {
 				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_DBDEL(ret), "db del");
-				return (result);
+				return result;
 			}
 			key.data = ktmp;
 		}
@@ -2741,7 +2741,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 				if (ret != 0) {
 					Tcl_SetResult(interp, 
 				    	    db_strerror(ret), TCL_STATIC);
-					return(TCL_ERROR);
+					return TCL_ERROR;
 				}
 			}
 			/* 
@@ -2867,7 +2867,7 @@ out:
 	if (rdata.data != NULL)
 		__os_free(dbp->env, rdata.data);
 
-	return (result);
+	return result;
 }
 
 /*
@@ -2958,7 +2958,7 @@ tcl_DbCursor(interp, objc, objv, dbp, dbcp)
 	if (ret != 0)
 		result = _ErrorSetup(interp, ret, "db cursor");
 out:
-	return (result);
+	return result;
 }
 
 /*
@@ -2995,7 +2995,7 @@ tcl_DbAssociate(interp, objc, objv, dbp)
 	flag = 0;
 	if (objc < 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "[callback] secondary");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	i = 2;
@@ -3004,7 +3004,7 @@ tcl_DbAssociate(interp, objc, objv, dbp)
 		    TCL_EXACT, &optindex) != TCL_OK) {
 			result = IS_HELP(objv[i]);
 			if (result == TCL_OK)
-				return (result);
+				return result;
 			result = TCL_OK;
 			Tcl_ResetResult(interp);
 			break;
@@ -3035,7 +3035,7 @@ tcl_DbAssociate(interp, objc, objv, dbp)
 		}
 	}
 	if (result != TCL_OK)
-		return (result);
+		return result;
 
 	/*
 	 * Better be 1 or 2 args left.  The last arg must be the sdb
@@ -3049,7 +3049,7 @@ tcl_DbAssociate(interp, objc, objv, dbp)
 		snprintf(msg, MSG_SIZE,
 		    "Associate: Invalid database handle: %s\n", arg);
 		Tcl_SetResult(interp, msg, TCL_VOLATILE);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -3087,7 +3087,7 @@ tcl_DbAssociate(interp, objc, objv, dbp)
 	}
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "associate");
 
-	return (result);
+	return result;
 }
 
 /*
@@ -3124,7 +3124,7 @@ tcl_DbAssociateForeign(interp, objc, objv, dbp)
 	if (objc < 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, 
 		    "?args? ?callback? secondary");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	i = 2;
@@ -3133,7 +3133,7 @@ tcl_DbAssociateForeign(interp, objc, objv, dbp)
 		    TCL_EXACT, &optindex) != TCL_OK) {
 			result = IS_HELP(objv[i]);
 			if (result == TCL_OK)
-				return (result);
+				return result;
 			result = TCL_OK;
 			Tcl_ResetResult(interp);
 			break;
@@ -3158,7 +3158,7 @@ tcl_DbAssociateForeign(interp, objc, objv, dbp)
 		}
 	}
 	if (result != TCL_OK)
-		return (result);
+		return result;
 
 	/*
 	 * Better be 1 or 2 args left.  The last arg must be the sdb
@@ -3172,7 +3172,7 @@ tcl_DbAssociateForeign(interp, objc, objv, dbp)
 		snprintf(msg, MSG_SIZE,
 		    "Associate_foreign: Invalid database handle: %s\n", arg);
 		Tcl_SetResult(interp, msg, TCL_VOLATILE);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -3206,7 +3206,7 @@ tcl_DbAssociateForeign(interp, objc, objv, dbp)
 
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "associate_foreign");
 
-	return (result);
+	return result;
 }
 
 /*
@@ -3253,7 +3253,7 @@ tcl_second_call(dbp, pkey, data, skey)
 	if (result != TCL_OK) {
 		__db_errx(dbp->env,
 		    "Tcl callback function failed with code %d", result);
-		return (EINVAL);
+		return EINVAL;
 	}
 
 	robj = Tcl_GetObjResult(interp);
@@ -3266,7 +3266,7 @@ tcl_second_call(dbp, pkey, data, skey)
 		    robj, &ilen, &skeylist)) != TCL_OK) {
 			__db_errx(dbp->env,
 			    "Could not get list elements from Tcl callback");
-			return (EINVAL);
+			return EINVAL;
 		}
 		nskeys = (uint32_t)ilen;
 
@@ -3286,7 +3286,7 @@ tcl_second_call(dbp, pkey, data, skey)
 			memset(skey, 0, sizeof(DBT));
 			if ((ret = __os_umalloc(dbp->env,
 			    nskeys * sizeof(DBT), &skey->data)) != 0)
-				return (ret);
+				return ret;
 			skey->size = nskeys;
 			F_SET(skey, DB_DBT_MULTIPLE | DB_DBT_APPMALLOC);
 			tskey = (DBT *)skey->data;
@@ -3304,7 +3304,7 @@ tcl_second_call(dbp, pkey, data, skey)
 		 * flag tells DB to free application-allocated memory.
 		 */
 		if ((ret = __os_umalloc(dbp->env, len, &databuf)) != 0)
-			return (ret);
+			return ret;
 		memcpy(databuf, retbuf, len);
 
 		memset(tskey, 0, sizeof(DBT));
@@ -3313,7 +3313,7 @@ tcl_second_call(dbp, pkey, data, skey)
 		F_SET(tskey, DB_DBT_APPMALLOC);
 	}
 
-	return (0);
+	return 0;
 }
 
 /*
@@ -3363,7 +3363,7 @@ static int tcl_foreign_call(sdbp, pkey, data, fkey, changed)
 		__db_errx(sdbp->env,
 		    "Tcl foreign callback function failed with code %d", 
 		    result);
-		return (EINVAL);
+		return EINVAL;
 	}
 
 	robj = Tcl_GetObjResult(interp);
@@ -3388,7 +3388,7 @@ static int tcl_foreign_call(sdbp, pkey, data, fkey, changed)
 		}
 	}
 
-	return (0);
+	return 0;
 }
 
 /*
@@ -3419,7 +3419,7 @@ tcl_DbJoin(interp, objc, objv, dbp, dbcp)
 	flag = 0;
 	if (objc < 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "curs1 curs2 ...");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	for (adj = i = 2; i < objc; i++) {
@@ -3427,7 +3427,7 @@ tcl_DbJoin(interp, objc, objv, dbp, dbcp)
 		    TCL_EXACT, &optindex) != TCL_OK) {
 			result = IS_HELP(objv[i]);
 			if (result == TCL_OK)
-				return (result);
+				return result;
 			result = TCL_OK;
 			Tcl_ResetResult(interp);
 			break;
@@ -3440,7 +3440,7 @@ tcl_DbJoin(interp, objc, objv, dbp, dbcp)
 		}
 	}
 	if (result != TCL_OK)
-		return (result);
+		return result;
 	/*
 	 * Allocate one more for NULL ptr at end of list.
 	 */
@@ -3448,7 +3448,7 @@ tcl_DbJoin(interp, objc, objv, dbp, dbcp)
 	ret = __os_malloc(dbp->env, size, &listp);
 	if (ret != 0) {
 		Tcl_SetResult(interp, db_strerror(ret), TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	memset(listp, 0, size);
@@ -3470,7 +3470,7 @@ tcl_DbJoin(interp, objc, objv, dbp, dbcp)
 
 out:
 	__os_free(dbp->env, listp);
-	return (result);
+	return result;
 }
 
 /*
@@ -3514,7 +3514,7 @@ tcl_DbGetjoin(interp, objc, objv, dbp)
 	freekey = 0;
 	if (objc < 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "{db1 key1} {db2 key2} ...");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	txn = NULL;
@@ -3525,7 +3525,7 @@ tcl_DbGetjoin(interp, objc, objv, dbp)
 		    TCL_EXACT, &optindex) != TCL_OK) {
 			result = IS_HELP(objv[i]);
 			if (result == TCL_OK)
-				return (result);
+				return result;
 			result = TCL_OK;
 			Tcl_ResetResult(interp);
 			break;
@@ -3557,12 +3557,12 @@ tcl_DbGetjoin(interp, objc, objv, dbp)
 		}
 	}
 	if (result != TCL_OK)
-		return (result);
+		return result;
 	size = sizeof(DBC *) * (size_t)((objc - adj) + 1);
 	ret = __os_malloc(NULL, size, &listp);
 	if (ret != 0) {
 		Tcl_SetResult(interp, db_strerror(ret), TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	memset(listp, 0, size);
@@ -3646,7 +3646,7 @@ out:
 		j--;
 	}
 	__os_free(dbp->env, listp);
-	return (result);
+	return result;
 }
 
 /*
@@ -3683,7 +3683,7 @@ tcl_DbGetFlags(interp, objc, objv, dbp)
 
 	if (objc != 2) {
 		Tcl_WrongNumArgs(interp, 1, objv, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	ret = dbp->get_flags(dbp, &flags);
@@ -3704,7 +3704,7 @@ tcl_DbGetFlags(interp, objc, objv, dbp)
 		Tcl_SetObjResult(interp, res);
 	}
 
-	return (result);
+	return result;
 }
 
 /*
@@ -3740,7 +3740,7 @@ tcl_DbGetOpenFlags(interp, objc, objv, dbp)
 
 	if (objc != 2) {
 		Tcl_WrongNumArgs(interp, 1, objv, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	ret = dbp->get_open_flags(dbp, &flags);
@@ -3761,7 +3761,7 @@ tcl_DbGetOpenFlags(interp, objc, objv, dbp)
 		Tcl_SetObjResult(interp, res);
 	}
 
-	return (result);
+	return result;
 }
 
 /*
@@ -3792,7 +3792,7 @@ tcl_DbCount(interp, objc, objv, dbp)
 
 	if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "key");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -3824,14 +3824,14 @@ tcl_DbCount(interp, objc, objv, dbp)
 				key.size = sizeof(db_recno_t);
 			}
 		} else
-			return (result);
+			return result;
 	} else {
 		ret = _CopyObjBytes(interp, objv[2], &ktmp,
 		    &key.size, &freekey);
 		if (ret != 0) {
 			result = _ReturnSetup(interp, ret,
 			    DB_RETOK_STD(ret), "db count");
-			return (result);
+			return result;
 		}
 		key.data = ktmp;
 	}
@@ -3848,7 +3848,7 @@ tcl_DbCount(interp, objc, objv, dbp)
 		} else if (ret != 0) {
 			result = _ReturnSetup(interp, ret, 
 			    DB_RETOK_DBGET(ret), "db get heap");
-			return (result);
+			return result;
 		}
 	}
 
@@ -3879,7 +3879,7 @@ out:	if (ktmp != NULL && freekey)
 		__os_free(dbp->env, ktmp);
 	if (dbc != NULL)
 		(void)dbc->close(dbc);
-	return (result);
+	return result;
 }
 
 #ifdef CONFIG_TEST
@@ -3917,7 +3917,7 @@ tcl_DbKeyRange(interp, objc, objv, dbp)
 	result = TCL_OK;
 	if (objc < 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?-txn id? key");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	txn = NULL;
@@ -3926,7 +3926,7 @@ tcl_DbKeyRange(interp, objc, objv, dbp)
 		    TCL_EXACT, &optindex) != TCL_OK) {
 			result = IS_HELP(objv[i]);
 			if (result == TCL_OK)
-				return (result);
+				return result;
 			result = TCL_OK;
 			Tcl_ResetResult(interp);
 			break;
@@ -3951,7 +3951,7 @@ tcl_DbKeyRange(interp, objc, objv, dbp)
 		}
 	}
 	if (result != TCL_OK)
-		return (result);
+		return result;
 	(void)dbp->get_type(dbp, &type);
 	ret = 0;
 	/*
@@ -3969,14 +3969,14 @@ tcl_DbKeyRange(interp, objc, objv, dbp)
 			key.data = &recno;
 			key.size = sizeof(db_recno_t);
 		} else
-			return (result);
+			return result;
 	} else {
 		ret = _CopyObjBytes(interp, objv[i++], &ktmp,
 		    &key.size, &freekey);
 		if (ret != 0) {
 			result = _ReturnSetup(interp, ret,
 			    DB_RETOK_STD(ret), "db keyrange");
-			return (result);
+			return result;
 		}
 		key.data = ktmp;
 	}
@@ -3999,7 +3999,7 @@ tcl_DbKeyRange(interp, objc, objv, dbp)
 
 out:	if (ktmp != NULL && freekey)
 		__os_free(dbp->env, ktmp);
-	return (result);
+	return result;
 }
 #endif
 
@@ -4076,7 +4076,7 @@ tcl_DbTruncate(interp, objc, objv, dbp)
 		Tcl_SetObjResult(interp, res);
 	}
 out:
-	return (result);
+	return result;
 }
 
 #ifdef CONFIG_TEST
@@ -4294,7 +4294,7 @@ out:
 	if (end.data != NULL)
 		__os_free(NULL, end.data);
 
-	return (result);
+	return result;
 }
 
 static int tcl_DbCompactStat(
@@ -4342,6 +4342,6 @@ int tcl_CompactStat(
 
 	Tcl_SetObjResult(interp, res);
 error:
-	return (result);
+	return result;
 }
 #endif

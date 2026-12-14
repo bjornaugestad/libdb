@@ -29,7 +29,7 @@ int __db_getlong(DB_ENV *dbenv, const char *progname, char *p, long min, long ma
             fprintf(stderr, "%s: %s: %s\n", progname, p, strerror(ERANGE));
         else
             dbenv->err(dbenv, ERANGE, "%s", p);
-        return (ERANGE);
+        return ERANGE;
     }
     if (p[0] == '\0' || (end[0] != '\0' && end[0] != '\n')) {
         if (dbenv == NULL)
@@ -37,7 +37,7 @@ int __db_getlong(DB_ENV *dbenv, const char *progname, char *p, long min, long ma
                     progname, p);
         else
             dbenv->errx(dbenv, DB_STR_A("0043", "%s: Invalid numeric argument", "%s"), p);
-        return (EINVAL);
+        return EINVAL;
     }
     if (val < min) {
         if (dbenv == NULL)
@@ -47,7 +47,7 @@ int __db_getlong(DB_ENV *dbenv, const char *progname, char *p, long min, long ma
         else
             dbenv->errx(dbenv, DB_STR_A("0045", "%s: Less than minimum value (%ld)", "%s %ld"), p,
                         min);
-        return (ERANGE);
+        return ERANGE;
     }
     if (val > max) {
         if (dbenv == NULL)
@@ -57,10 +57,10 @@ int __db_getlong(DB_ENV *dbenv, const char *progname, char *p, long min, long ma
         else
             dbenv->errx(dbenv, DB_STR_A("0047", "%s: Greater than maximum value (%ld)", "%s %ld"),
                         p, max);
-        return (ERANGE);
+        return ERANGE;
     }
     *storep = val;
-    return (0);
+    return 0;
 }
 
 /*
@@ -83,7 +83,7 @@ int __db_getulong(DB_ENV *dbenv, const char *progname, char *p, u_long min, u_lo
             fprintf(stderr, "%s: %s: %s\n", progname, p, strerror(ERANGE));
         else
             dbenv->err(dbenv, ERANGE, "%s", p);
-        return (ERANGE);
+        return ERANGE;
     }
     if (p[0] == '\0' || (end[0] != '\0' && end[0] != '\n')) {
         if (dbenv == NULL)
@@ -91,7 +91,7 @@ int __db_getulong(DB_ENV *dbenv, const char *progname, char *p, u_long min, u_lo
                     progname, p);
         else
             dbenv->errx(dbenv, DB_STR_A("0049", "%s: Invalid numeric argument", "%s"), p);
-        return (EINVAL);
+        return EINVAL;
     }
     if (val < min) {
         if (dbenv == NULL)
@@ -101,7 +101,7 @@ int __db_getulong(DB_ENV *dbenv, const char *progname, char *p, u_long min, u_lo
         else
             dbenv->errx(dbenv, DB_STR_A("0051", "%s: Less than minimum value (%lu)", "%s %lu"), p,
                         min);
-        return (ERANGE);
+        return ERANGE;
     }
 
     /*
@@ -118,8 +118,8 @@ int __db_getulong(DB_ENV *dbenv, const char *progname, char *p, u_long min, u_lo
         else
             dbenv->errx(dbenv, DB_STR_A("0053", "%s: Greater than maximum value (%lu)", "%s %lu"),
                         p, max);
-        return (ERANGE);
+        return ERANGE;
     }
     *storep = val;
-    return (0);
+    return 0;
 }

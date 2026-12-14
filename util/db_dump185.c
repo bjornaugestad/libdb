@@ -194,7 +194,7 @@ char *argv[];
         case 'f':
             if (freopen(optarg, "w", stdout) == NULL) {
                 fprintf(stderr, "db_dump185: %s: %s\n", optarg, strerror(errno));
-                return (EXIT_FAILURE);
+                return EXIT_FAILURE;
             }
             break;
         case 'p':
@@ -213,7 +213,7 @@ char *argv[];
     if ((dbp = dbopen(argv[0], O_RDONLY, 0, DB_BTREE, NULL)) == NULL) {
         if ((dbp = dbopen(argv[0], O_RDONLY, 0, DB_HASH, NULL)) == NULL) {
             fprintf(stderr, "db_dump185: %s: %s\n", argv[0], strerror(errno));
-            return (EXIT_FAILURE);
+            return EXIT_FAILURE;
         }
         db_hash(dbp, pflag);
     } else
@@ -237,9 +237,9 @@ char *argv[];
 
     if (rval == -1) {
         fprintf(stderr, "db_dump185: seq: %s\n", strerror(errno));
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }
 
 /*
@@ -339,5 +339,5 @@ void dbt_print(dbtp) DBT *dbtp;
 int usage()
 {
     (void)fprintf(stderr, "usage: db_dump185 [-p] [-f file] db_file\n");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }

@@ -73,7 +73,7 @@ static int build_queue(const char *path)
 
     if ((ret = db_create(&dbp, NULL, 0)) != 0) {
         fprintf(stderr, "db_create: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
     (void)dbp->set_re_len(dbp, RECLEN);
     (void)dbp->set_q_extentsize(dbp, EXTENTSZ);
@@ -81,7 +81,7 @@ static int build_queue(const char *path)
 
     if ((ret = dbp->open(dbp, NULL, path, NULL, DB_QUEUE, DB_CREATE, 0600)) != 0) {
         fprintf(stderr, "open %s: %s\n", path, db_strerror(ret));
-        return (ret);
+        return ret;
     }
 
     memset(&key, 0, sizeof(key));
@@ -97,14 +97,14 @@ static int build_queue(const char *path)
         if ((ret = dbp->put(dbp, NULL, &key, &data, DB_APPEND)) != 0) {
             fprintf(stderr, "put %d: %s\n", i, db_strerror(ret));
             (void)dbp->close(dbp, 0);
-            return (ret);
+            return ret;
         }
     }
     if ((ret = dbp->close(dbp, 0)) != 0) {
         fprintf(stderr, "close: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -125,7 +125,7 @@ static int count_extents(char *firstp, size_t firstlen)
 	 * platform directory-reading differences.
 	 */
     if ((fp = popen("ls __dbq." DBNAME ".* 2>/dev/null", "r")) == NULL)
-        return (0);
+        return 0;
     while (fgets(line, (int)sizeof(line), fp) != NULL) {
         line[strcspn(line, "\r\n")] = '\0';
         if (line[0] == '\0')
@@ -135,7 +135,7 @@ static int count_extents(char *firstp, size_t firstlen)
         n++;
     }
     (void)pclose(fp);
-    return (n);
+    return n;
 }
 
 /*
@@ -150,19 +150,19 @@ static int corrupt_extent_page(const char *path)
 
     if ((fp = fopen(path, "r+b")) == NULL) {
         fprintf(stderr, "open %s for corruption failed\n", path);
-        return (1);
+        return 1;
     }
     if (fseek(fp, 25L, SEEK_SET) != 0) {
         (void)fclose(fp);
-        return (1);
+        return 1;
     }
     bad = 255;
     if (fwrite(&bad, 1, 1, fp) != 1) {
         (void)fclose(fp);
-        return (1);
+        return 1;
     }
     (void)fclose(fp);
-    return (0);
+    return 0;
 }
 
 /*
@@ -176,7 +176,7 @@ static int verify_db(const char *path)
 
     if ((ret = db_create(&dbp, NULL, 0)) != 0) {
         fprintf(stderr, "db_create: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
     /* The corruption diagnostics in case 2 are expected; stay quiet. */
     dbp->set_errfile(dbp, NULL);
@@ -201,7 +201,7 @@ int main(int argc, char *argv[])
     (void)system("rm -f " DBNAME " __dbq." DBNAME ".* 2>/dev/null");
 
     if (build_queue(DBNAME) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     nextents = count_extents(first, sizeof(first));
     printf("  built %s: %d records, %d extent file(s)\n", DBNAME, NRECS, nextents);
@@ -211,7 +211,7 @@ int main(int argc, char *argv[])
           nextents);
     if (nextents < 1) {
         printf("qam_extent_vrfy: FAIL (no extents built)\n");
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     /* Case 1: the untouched queue must verify clean. */
@@ -226,7 +226,7 @@ int main(int argc, char *argv[])
     /* Case 2: one corrupted extent page must be DETECTED. */
     if (corrupt_extent_page(first) != 0) {
         printf("qam_extent_vrfy: FAIL (could not corrupt %s)\n", first);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("  corrupted %s page type -> 255\n", first);
 
@@ -238,5 +238,5 @@ int main(int argc, char *argv[])
 
     printf("qam_extent_vrfy: %d checks, %d failures\n", checks, failures);
     printf("qam_extent_vrfy: %s\n", failures == 0 ? "PASS" : "FAIL");
-    return (failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }

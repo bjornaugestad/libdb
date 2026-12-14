@@ -47,7 +47,7 @@ static double now_sec(void)
 {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (ts.tv_sec + ts.tv_nsec / 1e9);
+    return ts.tv_sec + ts.tv_nsec / 1e9;
 }
 
 static void fill_key(DBT *k, uint32_t *kb, uint32_t v)
@@ -98,13 +98,13 @@ static void *worker(void *a)
         }
         if (ret != 0 && ret != DB_NOTFOUND) {
             env->err(env, ret, "op k=%u", k);
-            return (NULL);
+            return NULL;
         }
         t->ops++;
     }
     if (txn != NULL)
         (void)txn->commit(txn, 0);
-    return (NULL);
+    return NULL;
 }
 
 static void run(int nthreads, double secs)
@@ -179,7 +179,7 @@ int main(int argc, char **argv)
 
     if (argc < 5) {
         fprintf(stderr, "usage: %s <rrand|rhot|wrand> <nkeys> <secs> <t..>\n", argv[0]);
-        return (1);
+        return 1;
     }
     g_workload = strcmp(argv[1], "rhot") == 0    ? W_RHOT
                  : strcmp(argv[1], "wrand") == 0 ? W_WRAND
@@ -281,5 +281,5 @@ int main(int argc, char **argv)
     if (db)
         db->close(db, 0);
     env->close(env, 0);
-    return (0);
+    return 0;
 }

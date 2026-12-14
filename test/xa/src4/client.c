@@ -147,11 +147,11 @@ err:
         printf("%s: test passed.\n", progname);
     else if (verbose)
         printf("%s: test failed.\n", progname);
-    return (ret);
+    return ret;
 }
 
 int usage()
 {
     fprintf(stderr, "usage: %s [-v] [-n txn]\n", progname);
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }

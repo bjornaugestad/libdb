@@ -89,7 +89,7 @@ int create;
     uint32_t flags;
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (ret);
+        return ret;
 
     (void)env->set_isalive(env, mp_is_alive);
     (void)env->set_thread_count(env, 64);
@@ -103,10 +103,10 @@ int create;
     if ((ret = env->open(env, home, flags, 0664)) != 0) {
         fprintf(stderr, "env->open(%s) failed: %s\n", home, db_strerror(ret));
         (void)env->close(env, 0);
-        return (ret);
+        return ret;
     }
     *envp = env;
-    return (0);
+    return 0;
 }
 
 static int open_db(env, txn, dbp, create)
@@ -119,16 +119,16 @@ int create;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = db->open(db, txn, DBFILE, NULL, DB_BTREE,
                         (create ? DB_CREATE : 0) | DB_THREAD | (txn == NULL ? DB_AUTO_COMMIT : 0),
                         0664)) != 0) {
         fprintf(stderr, "db->open failed: %s\n", db_strerror(ret));
         (void)db->close(db, 0);
-        return (ret);
+        return ret;
     }
     *dbp = db;
-    return (0);
+    return 0;
 }
 
 static void mkval(seed, i, vbuf) uint64_t seed;
@@ -152,15 +152,15 @@ uint64_t seed;
     int i, ret;
 
     if ((ret = open_shared_env(home, &env, 1)) != 0)
-        return (ret);
+        return ret;
     if ((ret = open_db(env, NULL, &db, 1)) != 0)
-        return (ret);
+        return ret;
 
     for (i = 0; i < NCOMMIT; i++) {
         (void)snprintf(kbuf, sizeof(kbuf), "durable-%04d", i);
         mkval(seed, i, vbuf);
         if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
-            return (ret);
+            return ret;
         memset(&key, 0, sizeof(key));
         memset(&data, 0, sizeof(data));
         key.data = kbuf;
@@ -168,17 +168,17 @@ uint64_t seed;
         data.data = vbuf;
         data.size = (uint32_t)strlen(vbuf) + 1;
         if ((ret = db->put(db, txn, &key, &data, 0)) != 0)
-            return (ret);
+            return ret;
         if ((ret = txn->commit(txn, DB_TXN_SYNC)) != 0)
-            return (ret);
+            return ret;
     }
     if ((ret = db->close(db, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = env->close(env, 0)) != 0)
-        return (ret);
+        return ret;
     printf("[setup] committed %d durable records (seed 0x%llx)\n", NCOMMIT,
            (unsigned long long)seed);
-    return (0);
+    return 0;
 }
 
 /* ---- role: victim ----
@@ -205,11 +205,11 @@ const char *sentinel;
     killpt = __db_sim_sched_killpoint(NKILLPTS);
 
     if ((ret = open_shared_env(home, &env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = open_db(env, NULL, &db, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
-        return (ret);
+        return ret;
 
     /* Acquire the write lock: put VKEY inside the open txn. */
     (void)snprintf(vbuf, sizeof(vbuf), "victim-uncommitted");
@@ -221,7 +221,7 @@ const char *sentinel;
     data.size = (uint32_t)strlen(vbuf) + 1;
     if ((ret = db->put(db, txn, &key, &data, 0)) != 0) {
         fprintf(stderr, "[victim] put failed: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
 
     /*
@@ -246,7 +246,7 @@ const char *sentinel;
     for (;;)
         sleep(1);
     /* NOTREACHED */
-    return (0);
+    return 0;
 }
 
 /* ---- role: survivor ----
@@ -270,14 +270,14 @@ int *saw_uncommitted, *missing, *mismatch;
     *saw_uncommitted = *missing = *mismatch = 0;
 
     if ((ret = open_db(env, NULL, &db, 0)) != 0)
-        return (ret);
+        return ret;
 
     /* (1)+(2): try to acquire the write lock the victim held and read
 	 * VKEY.  A held-forever lock would BLOCK here -- the harness timeout
 	 * catches that as the severe-bug signature.  Use a txn with a short
 	 * lock timeout so we FAIL rather than hang if the lock leaked. */
     if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
-        return (ret);
+        return ret;
     (void)env->set_timeout(env, 5000000, DB_SET_LOCK_TIMEOUT); /* 5s */
     memset(&key, 0, sizeof(key));
     memset(&data, 0, sizeof(data));
@@ -295,12 +295,12 @@ int *saw_uncommitted, *missing, *mismatch;
                 VKEY, db_strerror(ret));
         (void)txn->abort(txn);
         (void)db->close(db, 0);
-        return (ret);
+        return ret;
     }
     /* DB_NOTFOUND is the expected/good case: uncommitted put rolled back. */
     if ((ret = txn->commit(txn, 0)) != 0) {
         (void)db->close(db, 0);
-        return (ret);
+        return ret;
     }
 
     /* (3): committed set intact. */
@@ -321,7 +321,7 @@ int *saw_uncommitted, *missing, *mismatch;
         }
     }
     (void)db->close(db, 0);
-    return (0);
+    return 0;
 }
 
 static int role_survivor(home, seed) const char *home;
@@ -332,7 +332,7 @@ uint64_t seed;
     int ret, fcret, saw_uncommitted, missing, mismatch, recovered = 0;
 
     if ((ret = open_shared_env(home, &env, 0)) != 0)
-        return (ret);
+        return ret;
 
     /* THE multi-process recovery step. */
     fcret = env->failchk(env, 0);
@@ -360,7 +360,7 @@ uint64_t seed;
                             "running DB_RECOVER\n");
         (void)env->close(env, 0);
         if ((ret = db_env_create(&env, 0)) != 0)
-            return (ret);
+            return ret;
         (void)env->set_isalive(env, mp_is_alive);
         (void)env->set_thread_count(env, 64);
         env->set_errpfx(env, "mp_failchk_pilot");
@@ -370,25 +370,25 @@ uint64_t seed;
                                  DB_THREAD | DB_RECOVER,
                              0664)) != 0) {
             fprintf(stderr, "[survivor] recover open failed: %s\n", db_strerror(ret));
-            return (ret);
+            return ret;
         }
         recovered = 1;
     }
 
     if ((ret = survivor_verify(env, seed, &saw_uncommitted, &missing, &mismatch)) != 0) {
         (void)env->close(env, 0);
-        return (ret);
+        return ret;
     }
 
     /* (4): DB verifies clean. */
     if ((ret = db_create(&db, env, 0)) != 0) {
         (void)env->close(env, 0);
-        return (ret);
+        return ret;
     }
     if ((ret = db->verify(db, DBFILE, NULL, NULL, 0)) != 0) {
         fprintf(stderr, "[survivor] verify FAILED: %s\n", db_strerror(ret));
         (void)env->close(env, 0);
-        return (ret);
+        return ret;
     }
     (void)env->close(env, 0);
 
@@ -397,14 +397,14 @@ uint64_t seed;
                 "[survivor] FAIL -- uncommitted=%d missing=%d "
                 "mismatch=%d (seed 0x%llx)\n",
                 saw_uncommitted, missing, mismatch, (unsigned long long)seed);
-        return (1);
+        return 1;
     }
     printf("[survivor] PASS -- failchk %s the dead txn's write lock, "
            "%d committed intact, uncommitted gone, verifies clean "
            "(seed 0x%llx)\n",
            recovered ? "recovered (via DB_RECOVER)" : "released", NCOMMIT,
            (unsigned long long)seed);
-    return (0);
+    return 0;
 }
 
 int main(argc, argv)
@@ -416,7 +416,7 @@ char *argv[];
 
     if (argc < 4) {
         fprintf(stderr, "usage: %s setup|victim|survivor <home> <seed> [sentinel]\n", argv[0]);
-        return (2);
+        return 2;
     }
     role = argv[1];
     home = argv[2];
@@ -427,7 +427,7 @@ char *argv[];
     if (strcmp(role, "victim") == 0) {
         if (argc < 5) {
             fprintf(stderr, "victim needs <sentinel>\n");
-            return (2);
+            return 2;
         }
         return (role_victim(home, seed, argv[4]) == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
     }
@@ -435,5 +435,5 @@ char *argv[];
         return (role_survivor(home, seed) == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
 
     fprintf(stderr, "unknown role: %s\n", role);
-    return (2);
+    return 2;
 }

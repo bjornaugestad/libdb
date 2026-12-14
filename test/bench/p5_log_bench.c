@@ -96,7 +96,7 @@ static void *worker(void *arg)
     int ret;
 
     if ((vbuf = malloc(valsz)) == NULL)
-        return (NULL);
+        return NULL;
     memset(vbuf, 'v', valsz);
 
     while (!stop) {
@@ -141,7 +141,7 @@ static void *worker(void *arg)
     total_ops += n;
     pthread_mutex_unlock(&tally);
     free(vbuf);
-    return (NULL);
+    return NULL;
 }
 
 int main(int argc, char **argv)
@@ -210,7 +210,7 @@ int main(int argc, char **argv)
         (void)env->set_flags(env, DB_TXN_WRITE_NOSYNC, 1);
     else if (strcmp(mode, "sync") != 0) {
         fprintf(stderr, "mode must be nosync|wrnosync|sync|nolog|notdur\n");
-        return (2);
+        return 2;
     }
     if ((ret = env->open(env, home,
                          DB_CREATE | DB_INIT_MPOOL | DB_THREAD |
@@ -242,7 +242,7 @@ int main(int argc, char **argv)
     }
 
     if ((th = calloc(nthreads, sizeof(*th))) == NULL)
-        return (2);
+        return 2;
     t0 = now();
     for (i = 0; i < nthreads; i++)
         if (pthread_create(&th[i], NULL, worker, (void *)(uintptr_t)(i + 1)) != 0)
@@ -260,7 +260,7 @@ int main(int argc, char **argv)
         (void)dbp->close(dbp, 0);
         (void)env->close(env, 0);
         free(th);
-        return (0);
+        return 0;
     }
     if ((ret = env->log_stat(env, &ls, 0)) != 0)
         die(ret, "log_stat");
@@ -290,5 +290,5 @@ int main(int argc, char **argv)
     (void)dbp->close(dbp, 0);
     (void)env->close(env, 0);
     free(th);
-    return (0);
+    return 0;
 }

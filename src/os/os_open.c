@@ -37,7 +37,7 @@ int __os_open(ENV *env, const char *name, uint32_t page_size, uint32_t flags, in
     (DB_OSO_ABSMODE | DB_OSO_CREATE | DB_OSO_DIRECT | DB_OSO_DSYNC | DB_OSO_EXCL | DB_OSO_RDONLY | \
      DB_OSO_REGION | DB_OSO_SEQ | DB_OSO_TEMP | DB_OSO_TRUNC)
     if ((ret = __db_fchk(env, "__os_open", flags, OKFLAGS)) != 0)
-        return (ret);
+        return ret;
 
 #if defined(O_BINARY)
     /*
@@ -83,7 +83,7 @@ int __os_open(ENV *env, const char *name, uint32_t page_size, uint32_t flags, in
 	 */
     if (dbenv != NULL && env->dir_mode != 0 && LF_ISSET(DB_OSO_CREATE) &&
         (ret = __db_mkpath(env, name)) != 0)
-        return (ret);
+        return ret;
 
     /* Open the file. */
 #ifdef HAVE_QNX
@@ -93,7 +93,7 @@ int __os_open(ENV *env, const char *name, uint32_t page_size, uint32_t flags, in
 #endif
         ret = __os_openhandle(env, name, oflags, mode, &fhp);
     if (ret != 0)
-        return (ret);
+        return ret;
 
     if (LF_ISSET(DB_OSO_REGION))
         F_SET(fhp, DB_FH_REGION);
@@ -148,5 +148,5 @@ int __os_open(ENV *env, const char *name, uint32_t page_size, uint32_t flags, in
     }
 
     *fhpp = fhp;
-    return (0);
+    return 0;
 }

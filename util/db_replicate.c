@@ -123,7 +123,7 @@ char *argv[];
             if (passwd == NULL) {
                 fprintf(stderr, DB_STR_A("5094", "%s: strdup: %s\n", "%s %s\n"), progname,
                         strerror(errno));
-                return (EXIT_FAILURE);
+                return EXIT_FAILURE;
             }
             ret = dbenv->set_encrypt(dbenv, passwd, DB_ENCRYPT_AES);
             free(passwd);
@@ -134,17 +134,17 @@ char *argv[];
             break;
         case 'T':
             if (__db_getlong(NULL, progname, optarg, 1, (long)MAX_UINT32_T, &argval))
-                return (EXIT_FAILURE);
+                return EXIT_FAILURE;
             repmgr_th = (uint32_t)argval;
             break;
         case 't':
             if (__db_getlong(NULL, progname, optarg, 1, (long)MAX_UINT32_T, &argval))
-                return (EXIT_FAILURE);
+                return EXIT_FAILURE;
             seconds = (uint32_t)argval;
             break;
         case 'V':
             printf("%s\n", db_version(NULL, NULL, NULL));
-            return (EXIT_SUCCESS);
+            return EXIT_SUCCESS;
         case 'v':
             verbose = 1;
             break;
@@ -263,7 +263,7 @@ err:
         exitval = 1;
 
     prog_close(dbenv, exitval);
-    return (exitval == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    return exitval == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 static void prog_close(dbenv, exitval) DB_ENV *dbenv;
@@ -352,7 +352,7 @@ static int usage()
 {
     (void)fprintf(stderr, "usage: %s [-MVv]\n\t%s\n", progname,
                   "[-h home] [-P password] [-T nthreads] [-t seconds]");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }
 
 static int version_check()
@@ -366,9 +366,9 @@ static int version_check()
                 DB_STR_A("5098", "%s: version %d.%d doesn't match library version %d.%d\n",
                          "%s %d %d %d %d\n"),
                 progname, DB_VERSION_MAJOR, DB_VERSION_MINOR, v_major, v_minor);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
-    return (0);
+    return 0;
 }
 
 static int db_replicate_logmsg(dbenv, msg)
@@ -380,7 +380,7 @@ const char *msg;
     char time_buf[CTIME_BUFLEN];
 
     if (logfp == NULL)
-        return (0);
+        return 0;
 
     (void)time(&now);
     (void)__os_ctime(&now, time_buf);
@@ -388,9 +388,9 @@ const char *msg;
                                 time_buf, msg)) >= sizeof(log_msg)) {
         dbenv->errx(dbenv, DB_STR_A("5099", "%s: %lu %s %s: message too long", "%s %lu %s %s"),
                     progname, (u_long)pid, time_buf, msg);
-        return (1);
+        return 1;
     }
     fprintf(logfp, "%s\n", log_msg);
-    return (0);
+    return 0;
 }
 #endif

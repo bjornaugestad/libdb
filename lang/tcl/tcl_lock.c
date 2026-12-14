@@ -113,7 +113,7 @@ tcl_LockDetect(interp, objc, objv, dbenv)
 	_debug_check();
 	ret = dbenv->lock_detect(dbenv, flag, policy, NULL);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "lock detect");
-	return (result);
+	return result;
 }
 
 /*
@@ -149,7 +149,7 @@ tcl_LockGet(interp, objc, objv, dbenv)
 	memset(newname, 0, MSG_SIZE);
 	if (objc != 5 && objc != 6) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?-nowait? mode id obj");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	/*
 	 * Work back from required args.
@@ -161,14 +161,14 @@ tcl_LockGet(interp, objc, objv, dbenv)
 
 	if ((result =
 	    _GetUInt32(interp, objv[objc-2], &lockid)) != TCL_OK)
-		return (result);
+		return result;
 
 	ret = _CopyObjBytes(interp, objv[objc-1], &otmp,
 	    &obj.size, &freeobj);
 	if (ret != 0) {
 		result = _ReturnSetup(interp, ret,
 		    DB_RETOK_STD(ret), "lock get");
-		return (result);
+		return result;
 	}
 	obj.data = otmp;
 	if ((result = _LockMode(interp, objv[(objc - 3)], &mode)) != TCL_OK)
@@ -197,7 +197,7 @@ tcl_LockGet(interp, objc, objv, dbenv)
 out:
 	if (freeobj)
 		__os_free(dbenv->env, otmp);
-	return (result);
+	return result;
 }
 
 /*
@@ -223,13 +223,13 @@ tcl_LockStat(interp, objc, objv, dbenv)
 	 */
 	if (objc != 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	_debug_check();
 	ret = dbenv->lock_stat(dbenv, &sp, 0);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "lock stat");
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 	/*
 	 * Have our stats, now construct the name value
 	 * list pairs and free up the memory.
@@ -306,7 +306,7 @@ tcl_LockStat(interp, objc, objv, dbenv)
 	Tcl_SetObjResult(interp, res);
 error:
 	__os_ufree(dbenv->env, sp);
-	return (result);
+	return result;
 }
 
 /*
@@ -384,7 +384,7 @@ tcl_LockStatPrint(interp, objc, objv, dbenv)
 	result = _ReturnSetup(interp, 
 	    ret, DB_RETOK_STD(ret), "dbenv lock_stat_print");
 error:
-	return (result);	
+	return result;	
 
 }
 
@@ -409,16 +409,16 @@ tcl_LockTimeout(interp, objc, objv, dbenv)
 	 */
 	if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?timeout?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	result = Tcl_GetLongFromObj(interp, objv[2], &timeout);
 	if (result != TCL_OK)
-		return (result);
+		return result;
 	_debug_check();
 	ret = dbenv->set_timeout(dbenv, (uint32_t)timeout,
 	    DB_SET_LOCK_TIMEOUT);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "lock timeout");
-	return (result);
+	return result;
 }
 
 /*
@@ -451,11 +451,11 @@ lock_Cmd(clientData, interp, objc, objv)
 
 	if (lock == NULL) {
 		Tcl_SetResult(interp, "NULL lock", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (lkip == NULL) {
 		Tcl_SetResult(interp, "NULL lock info pointer", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	dbenv = NAME_TO_ENV(lkip->i_parent->i_name);
@@ -464,7 +464,7 @@ lock_Cmd(clientData, interp, objc, objv)
 	 */
 	if (objc != 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	/*
 	 * Get the command name index from the object based on the dbcmds
@@ -485,7 +485,7 @@ lock_Cmd(clientData, interp, objc, objv)
 		__os_free(dbenv->env, lock);
 		break;
 	}
-	return (result);
+	return result;
 }
 
 /*
@@ -553,7 +553,7 @@ tcl_LockVec(interp, objc, objv, dbenv)
 		i = 3;
 	} else {
 		if (IS_HELP(objv[2]) == TCL_OK)
-			return (TCL_OK);
+			return TCL_OK;
 		Tcl_ResetResult(interp);
 		i = 2;
 	}
@@ -563,7 +563,7 @@ tcl_LockVec(interp, objc, objv, dbenv)
 	 */
 	result = _GetUInt32(interp, objv[i++], &lockid);
 	if (result != TCL_OK)
-		return (result);
+		return result;
 
 	/*
 	 * All other remaining args are operation tuples.
@@ -609,7 +609,7 @@ tcl_LockVec(interp, objc, objv, dbenv)
 			if (ret != 0) {
 				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_STD(ret), "lock vec");
-				return (result);
+				return result;
 			}
 			obj.data = otmp;
 			ret = _GetThisLock(interp, dbenv, lockid, flag,
@@ -670,7 +670,7 @@ tcl_LockVec(interp, objc, objv, dbenv)
 			if (ret != 0) {
 				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_STD(ret), "lock vec");
-				return (result);
+				return result;
 			}
 			obj.data = otmp;
 			list.obj = &obj;
@@ -710,7 +710,7 @@ tcl_LockVec(interp, objc, objv, dbenv)
 	if (result == TCL_OK && res)
 		Tcl_SetObjResult(interp, res);
 error:
-	return (result);
+	return result;
 }
 
 static int
@@ -761,7 +761,7 @@ _LockMode(interp, obj, mode)
 		*mode = DB_LOCK_IWR;
 		break;
 	}
-	return (TCL_OK);
+	return TCL_OK;
 }
 
 static void
@@ -809,7 +809,7 @@ _GetThisLock(interp, dbenv, lockid, flag, objp, mode, newname)
 	envip = _PtrToInfo((void *)dbenv);
 	if (envip == NULL) {
 		Tcl_SetResult(interp, "Could not find env info\n", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	snprintf(newname, MSG_SIZE, "%s.lock%d",
 	    envip->i_name, envip->i_envlockid);
@@ -817,12 +817,12 @@ _GetThisLock(interp, dbenv, lockid, flag, objp, mode, newname)
 	if (ip == NULL) {
 		Tcl_SetResult(interp, "Could not set up info",
 		    TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	ret = __os_malloc(dbenv->env, sizeof(DB_LOCK), &lock);
 	if (ret != 0) {
 		Tcl_SetResult(interp, db_strerror(ret), TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	_debug_check();
 	ret = dbenv->lock_get(dbenv, lockid, flag, objp, mode, lock);
@@ -830,7 +830,7 @@ _GetThisLock(interp, dbenv, lockid, flag, objp, mode, newname)
 	if (result == TCL_ERROR) {
 		__os_free(dbenv->env, lock);
 		_DeleteInfo(ip);
-		return (result);
+		return result;
 	}
 	/*
 	 * Success.  Set up return.  Set up new info
@@ -855,6 +855,6 @@ _GetThisLock(interp, dbenv, lockid, flag, objp, mode, newname)
 	(void)Tcl_CreateObjCommand(interp, newname,
 	    (Tcl_ObjCmdProc *)lock_Cmd, (ClientData)lock, NULL);
 error:
-	return (result);
+	return result;
 }
 #endif

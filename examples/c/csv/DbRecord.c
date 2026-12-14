@@ -84,12 +84,12 @@ DbRecord_read(u_long recno_ulong, DbRecord *recordp)
 	key.size = sizeof(recno);
 	data.flags = DB_DBT_MALLOC;
 	if ((ret = db->get(db, NULL, &key, &data, 0)) != 0)
-		return (ret);
+		return ret;
 
 	if ((ret = DbRecord_init(&key, &data, recordp)) != 0)
-		return (ret);
+		return ret;
 
-	return (0);
+	return 0;
 }
 
 /*
@@ -103,7 +103,7 @@ DbRecord_discard(DbRecord *recordp)
 	free(recordp->raw);
 	recordp->raw = NULL;
 
-	return (0);
+	return 0;
 }
 
 /*
@@ -136,9 +136,9 @@ DbRecord_init(const DBT *key, const DBT *data, DbRecord *recordp)
 		faddr = (uint8_t *)recordp + f->offset;
 		if (DbRecord_field(
 		    recordp, f->fieldno, faddr, f->type) != 0)
-			return (1);
+			return 1;
 	}
-	return (0);
+	return 0;
 }
 
 /*
@@ -176,7 +176,7 @@ DbRecord_field(
 			dbenv->errx(dbenv,
     "record %lu field %lu: numeric field is %lu bytes and too large to copy",
 			    recordp->recno, field, (u_long)len);
-			return (1);
+			return 1;
 		}
 		memcpy(number_buf,
 		    recordp->record + recordp->offset[field], len);
@@ -194,11 +194,11 @@ DbRecord_field(
 fmt_err:			dbenv->errx(dbenv,
 				    "record %lu: numeric field %u error: %s",
 				    recordp->recno, field, number_buf);
-				return (1);
+				return 1;
 			}
 		break;
 	}
-	return (0);
+	return 0;
 }
 
 /*
@@ -219,7 +219,7 @@ DbRecord_search_field_name(char *field, char *value, OPERATOR op)
 		return (DbRecord_search_recno(value, op));
 
 	dbenv->errx(dbenv, "unknown field name: %s", field);
-	return (1);
+	return 1;
 }
 
 /*
@@ -236,7 +236,7 @@ DbRecord_search_field_number(uint32_t fieldno, char *value, OPERATOR op)
 			return (DbRecord_search_field(f, value, op));
 
 	dbenv->errx(dbenv, "field number %lu not configured", (u_long)fieldno);
-	return (1);
+	return 1;
 }
 
 /*
@@ -259,7 +259,7 @@ DbRecord_search_recno(char *value, OPERATOR op)
 	 * size as an unsigned long, and there's no reason to believe that.
 	 */
 	if (strtoul_err(value, &recno_ulong) != 0)
-		return (1);
+		return 1;
 
 	memset(&key, 0, sizeof(key));
 	memset(&data, 0, sizeof(data));
@@ -267,7 +267,7 @@ DbRecord_search_recno(char *value, OPERATOR op)
 	key.size = sizeof(recno);
 
 	if ((ret = db->cursor(db, NULL, &dbc, 0)) != 0)
-		return (ret);
+		return ret;
 
 	/*
 	 * Retrieve the first record that interests us.  The range depends on
@@ -286,7 +286,7 @@ DbRecord_search_recno(char *value, OPERATOR op)
 	else if (op == WC || op == NWC) {
 		dbenv->errx(dbenv,
 		    "wildcard operator only supported for string fields");
-		return (1);
+		return 1;
 	} else {
 		recno = recno_ulong;
 		if (op == GT)
@@ -344,24 +344,24 @@ DbRecord_search_field(DbField *f, char *value, OPERATOR op)
 		if (f->type != STRING) {
 			dbenv->errx(dbenv,
 		    "wildcard operator only supported for string fields");
-			return (1);
+			return 1;
 		}
 		if (regcomp(&preq, value, 0) != 0) {
 			dbenv->errx(dbenv, "regcomp of pattern failed");
-			return (1);
+			return 1;
 		}
 		valuep = &preq;
 		cmp = field_cmp_re;
 #else
 		dbenv->errx(dbenv,
 		    "wildcard operators not supported in this build");
-		return (1);
+		return 1;
 #endif
 	} else
 		switch (f->type) {
 		case DOUBLE:
 			if (strtod_err(value, &value_double) != 0)
-				return (1);
+				return 1;
 			cmp = field_cmp_double;
 			valuep = &value_double;
 			key.size = sizeof(double);
@@ -373,7 +373,7 @@ DbRecord_search_field(DbField *f, char *value, OPERATOR op)
 			break;
 		case UNSIGNED_LONG:
 			if (strtoul_err(value, &value_ulong) != 0)
-				return (1);
+				return 1;
 			cmp = field_cmp_ulong;
 			valuep = &value_ulong;
 			key.size = sizeof(u_long);
@@ -466,5 +466,5 @@ err:	if (dbc != NULL && (t_ret = dbc->c_close(dbc)) != 0 && ret == 0)
 		regfree(&preq);
 #endif
 
-	return (ret);
+	return ret;
 }

@@ -59,7 +59,7 @@ static double now_sec(void)
 {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (ts.tv_sec + ts.tv_nsec / 1e9);
+    return ts.tv_sec + ts.tv_nsec / 1e9;
 }
 
 static void *worker(void *a)
@@ -111,18 +111,18 @@ static void *worker(void *a)
             ret = 0;
         if (ret != 0 && ret != DB_NOTFOUND) {
             env->err(env, ret, "get k=%u", k);
-            return (NULL);
+            return NULL;
         }
         t->ops++;
     }
-    return (NULL);
+    return NULL;
 }
 
 static int open_handle(const char *file, uint32_t flags, DB **dbp)
 {
     int ret;
     if ((ret = db_create(dbp, env, 0)) != 0)
-        return (ret);
+        return ret;
     return ((*dbp)->open(*dbp, NULL, file, NULL, DB_BTREE, flags, 0));
 }
 
@@ -185,7 +185,7 @@ int main(int argc, char **argv)
 
     if (argc < 5) {
         fprintf(stderr, "usage: %s <none|rc|snap|uncom> <nkeys> <secs> <t..>\n", argv[0]);
-        return (1);
+        return 1;
     }
     g_iso = strcmp(argv[1], "snap") == 0    ? ISO_SNAP
             : strcmp(argv[1], "rc") == 0    ? ISO_RC
@@ -249,5 +249,5 @@ int main(int argc, char **argv)
         run(atoi(argv[ai]), secs);
 
     env->close(env, 0);
-    return (0);
+    return 0;
 }

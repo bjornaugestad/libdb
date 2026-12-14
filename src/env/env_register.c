@@ -189,7 +189,7 @@ err:
     if (pp != NULL)
         __os_free(env, pp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -228,7 +228,7 @@ kill_all: /*
 		 * processes still running.
 		 */
         if ((ret = __os_seek(env, dbenv->registry, 0, 0, 0)) != 0)
-            return (ret);
+            return ret;
     }
 #endif
 
@@ -240,7 +240,7 @@ kill_all: /*
 	 */
     for (lcnt = 0;; ++lcnt) {
         if ((ret = __os_read(env, dbenv->registry, buf, PID_LEN, &nr)) != 0)
-            return (ret);
+            return ret;
         if (nr == 0)
             break;
 
@@ -271,7 +271,7 @@ kill_all: /*
                 env,
                 DB_STR("1528",
                        "DB_REGISTER limits processes to one open DB_ENV handle per environment"));
-            return (EINVAL);
+            return EINVAL;
         }
 
         if (FLD_ISSET(dbenv->verbose, DB_VERB_REGISTER)) {
@@ -293,7 +293,7 @@ kill_all: /*
         pos = (off_t)lcnt * PID_LEN;
         if (REGISTRY_LOCK(env, pos, 1) == 0) {
             if ((ret = REGISTRY_UNLOCK(env, pos)) != 0)
-                return (ret);
+                return ret;
 
             if (FLD_ISSET(dbenv->verbose, DB_VERB_REGISTER))
                 __db_msg(env, DB_STR_A("1530", "%02u: %s: FAILED", "%02u %s"), lcnt, p);
@@ -360,7 +360,7 @@ kill_all: /*
             if (ret == 0) {
                 if ((ret = __os_seek(env, dbenv->registry, 0, 0, (uint32_t)dead)) != 0 ||
                     (ret = __os_write(env, dbenv->registry, PID_EMPTY, PID_LEN, &nw)) != 0)
-                    return (ret);
+                    return ret;
                 need_recovery = 0;
                 goto add;
             }
@@ -384,7 +384,7 @@ sig_proc:
 
         /* FIGURE out how big the file is. */
         if ((ret = __os_ioinfo(env, NULL, dbenv->registry, &mbytes, &bytes, NULL)) != 0)
-            return (ret);
+            return ret;
         end = (off_t)mbytes * MEGABYTE + bytes;
 
         /*
@@ -396,12 +396,12 @@ sig_proc:
 		 * correct for it and overwrite it as well.
 		 */
         if ((ret = __os_seek(env, dbenv->registry, 0, 0, 0)) != 0)
-            return (ret);
+            return ret;
         for (lcnt = 0; lcnt < ((u_int)end / PID_LEN + ((u_int)end % PID_LEN == 0 ? 0 : 1));
              ++lcnt) {
 
             if ((ret = __os_read(env, dbenv->registry, buf, PID_LEN, &nr)) != 0)
-                return (ret);
+                return ret;
 
             pos = (off_t)lcnt * PID_LEN;
             /* do not notify on dead process */
@@ -412,7 +412,7 @@ sig_proc:
 
             if ((ret = __os_seek(env, dbenv->registry, 0, 0, (uint32_t)pos)) != 0 ||
                 (ret = __os_write(env, dbenv->registry, PID_EMPTY, PID_LEN, &nw)) != 0)
-                return (ret);
+                return ret;
         }
         /* wait one last time to get everyone out */
         __os_yield(env, 0, dbenv->envreg_timeout);
@@ -424,10 +424,10 @@ sig_proc:
 	 */
 add:
     if ((ret = __os_seek(env, dbenv->registry, 0, 0, 0)) != 0)
-        return (ret);
+        return ret;
     for (lcnt = 0;; ++lcnt) {
         if ((ret = __os_read(env, dbenv->registry, buf, PID_LEN, &nr)) != 0)
-            return (ret);
+            return ret;
         if (nr == PID_LEN && !PID_ISEMPTY(buf))
             continue;
         pos = (off_t)lcnt * PID_LEN;
@@ -439,7 +439,7 @@ add:
 
             if ((ret = __os_seek(env, dbenv->registry, 0, 0, (uint32_t)pos)) != 0 ||
                 (ret = __os_write(env, dbenv->registry, pid_buf, PID_LEN, &nw)) != 0)
-                return (ret);
+                return ret;
             dbenv->registry_off = (uint32_t)pos;
             break;
         }
@@ -448,7 +448,7 @@ add:
     if (need_recovery)
         *need_recoveryp = 1;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -504,7 +504,7 @@ err:
         ret = t_ret;
 
     dbenv->registry = NULL;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -526,7 +526,7 @@ int __envreg_xunlock(ENV *env)
         __db_msg(env, DB_STR_A("1533", "%lu: recovery completed, unlocking", "%lu"), (u_long)pid);
 
     if ((ret = REGISTRY_EXCL_UNLOCK(env)) == 0)
-        return (ret);
+        return ret;
 
     __db_err(env, ret, DB_STR_A("1534", "%s: exclusive file unlock", "%s"), REGISTER_FILE);
     return (__env_panic(env, ret));
@@ -558,10 +558,10 @@ int __envreg_isalive(DB_ENV *dbenv, pid_t pid,
 
     /* if is not an expected value then return early */
     if (!((flags == 0) || (flags == DB_MUTEX_PROCESS_ONLY)))
-        return (EINVAL);
+        return EINVAL;
 
     if (DB_GLOBAL(active_pids) == NULL || DB_GLOBAL(num_active_pids) == 0 || dbenv == NULL)
-        return (0);
+        return 0;
     /*
 	 * bsearch returns a pointer to an entry in active_pids if a match
 	 * is found on pid, else no match found it returns NULL.   This
@@ -571,7 +571,7 @@ int __envreg_isalive(DB_ENV *dbenv, pid_t pid,
                 __envreg_pid_compare))
         return 1;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -599,10 +599,10 @@ static int __envreg_create_active_pid(ENV *env, char *my_pid)
 	 * slots, or those that are unlocked.
 	 */
     if ((ret = __os_seek(env, dbenv->registry, 0, 0, 0)) != 0)
-        return (ret);
+        return ret;
     for (lcnt = 0;; ++lcnt) {
         if ((ret = __os_read(env, dbenv->registry, buf, PID_LEN, &nr)) != 0)
-            return (ret);
+            return ret;
 
         /* all done is read nothing, or get a partial record */
         if (nr == 0 || nr != PID_LEN)
@@ -614,7 +614,7 @@ static int __envreg_create_active_pid(ENV *env, char *my_pid)
         if (REGISTRY_LOCK(env, pos, 1) == 0) {
             /* got lock, so process died. Do not add to array */
             if ((ret = REGISTRY_UNLOCK(env, pos)) != 0)
-                return (ret);
+                return ret;
         } else {
             /* first, check to make sure we have room in arrary */
             if (DB_GLOBAL(num_active_pids) + 1 > DB_GLOBAL(size_active_pids)) {
@@ -623,7 +623,7 @@ static int __envreg_create_active_pid(ENV *env, char *my_pid)
                 /* start with 512, then double if must grow */
                 tmpsize = tmpsize > 0 ? tmpsize * 2 : 512;
                 if ((ret = __os_malloc(env, tmpsize, &tmparray)) != 0)
-                    return (ret);
+                    return ret;
 
                 /* if array exists, then copy and free */
                 if (DB_GLOBAL(active_pids)) {
@@ -656,5 +656,5 @@ static int __envreg_create_active_pid(ENV *env, char *my_pid)
 
     /* lets sort the array to allow for binary search in isalive func */
     qsort(DB_GLOBAL(active_pids), DB_GLOBAL(num_active_pids), sizeof(pid_t), __envreg_pid_compare);
-    return (ret);
+    return ret;
 }

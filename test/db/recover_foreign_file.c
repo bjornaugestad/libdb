@@ -51,16 +51,16 @@ static DB_ENV *env_open(const char *home, int *rp)
     DB_ENV *e;
 
     if ((*rp = db_env_create(&e, 0)) != 0)
-        return (NULL);
+        return NULL;
     e->set_errpfx(e, "recover_foreign_file");
     if ((*rp = e->open(e, home,
                        DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN |
                            DB_REGISTER | DB_RECOVER | DB_THREAD,
                        0644)) != 0) {
         (void)e->close(e, 0);
-        return (NULL);
+        return NULL;
     }
-    return (e);
+    return e;
 }
 
 static DB *db_open(DB_ENV *e, const char *file, int *rp)
@@ -68,13 +68,13 @@ static DB *db_open(DB_ENV *e, const char *file, int *rp)
     DB *d;
 
     if ((*rp = db_create(&d, e, 0)) != 0)
-        return (NULL);
+        return NULL;
     if ((*rp = d->open(d, NULL, file, NULL, DB_BTREE, DB_CREATE | DB_AUTO_COMMIT | DB_THREAD,
                        0644)) != 0) {
         (void)d->close(d, 0);
-        return (NULL);
+        return NULL;
     }
-    return (d);
+    return d;
 }
 
 static void put1(DB *d, DB_TXN *t, const char *key, const char *val, int autocommit)
@@ -104,7 +104,7 @@ static int get1(DB *d, const char *key, char *out, size_t outsz)
     v.flags = DB_DBT_USERMEM;
     if ((r = d->get(d, NULL, &k, &v, 0)) == 0)
         out[v.size < outsz ? v.size : outsz - 1] = '\0';
-    return (r);
+    return r;
 }
 
 int main(int argc, char *argv[])
@@ -163,7 +163,7 @@ int main(int argc, char *argv[])
     if ((e = env_open(home, &r)) == NULL) {
         CHECK(0, "reopen after foreign f.db: %s", db_strerror(r));
         printf("recover_foreign_file: %d failure%s\n", fails, fails == 1 ? "" : "s");
-        return (1);
+        return 1;
     }
 
     /* keep.db must still have its committed record. */
@@ -186,5 +186,5 @@ int main(int argc, char *argv[])
     (void)e->close(e, 0);
 
     printf("recover_foreign_file: %d failure%s\n", fails, fails == 1 ? "" : "s");
-    return (fails == 0 ? 0 : 1);
+    return fails == 0 ? 0 : 1;
 }

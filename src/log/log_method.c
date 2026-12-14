@@ -28,7 +28,7 @@ int __log_env_create(DB_ENV *dbenv)
     dbenv->lg_bsize = 0;
     dbenv->lg_regionmax = 0;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -57,7 +57,7 @@ int __log_get_lg_bsize(DB_ENV *dbenv, uint32_t *lg_bsizep)
         *lg_bsizep = ((LOG *)env->lg_handle->reginfo.primary)->buffer_size;
     } else
         *lg_bsizep = dbenv->lg_bsize;
-    return (0);
+    return 0;
 }
 
 /*
@@ -75,7 +75,7 @@ int __log_set_lg_bsize(DB_ENV *dbenv, uint32_t lg_bsize)
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_lg_bsize");
 
     dbenv->lg_bsize = lg_bsize;
-    return (0);
+    return 0;
 }
 
 /*
@@ -101,7 +101,7 @@ int __log_get_lg_filemode(DB_ENV *dbenv, int *lg_modep)
     } else
         *lg_modep = dbenv->lg_filemode;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -132,7 +132,7 @@ int __log_set_lg_filemode(DB_ENV *dbenv, int lg_mode)
     } else
         dbenv->lg_filemode = lg_mode;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -158,7 +158,7 @@ int __log_get_lg_max(DB_ENV *dbenv, uint32_t *lg_maxp)
     } else
         *lg_maxp = dbenv->lg_size;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -193,7 +193,7 @@ int __log_set_lg_max(DB_ENV *dbenv, uint32_t lg_max)
     } else
         dbenv->lg_size = lg_max;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -212,7 +212,7 @@ int __log_get_lg_regionmax(DB_ENV *dbenv, uint32_t *lg_regionmaxp)
         *lg_regionmaxp = ((LOG *)env->lg_handle->reginfo.primary)->regionmax;
     } else
         *lg_regionmaxp = dbenv->lg_regionmax;
-    return (0);
+    return 0;
 }
 
 /*
@@ -233,11 +233,11 @@ int __log_set_lg_regionmax(DB_ENV *dbenv, uint32_t lg_regionmax)
     if (lg_regionmax != 0 && lg_regionmax < LG_BASE_REGION_SIZE) {
         __db_errx(env, DB_STR_A("2569", "log region size must be >= %d", "%d"),
                   LG_BASE_REGION_SIZE);
-        return (EINVAL);
+        return EINVAL;
     }
 
     dbenv->lg_regionmax = lg_regionmax;
-    return (0);
+    return 0;
 }
 
 /*
@@ -246,7 +246,7 @@ int __log_set_lg_regionmax(DB_ENV *dbenv, uint32_t lg_regionmax)
 int __log_get_lg_dir(DB_ENV *dbenv, const char **dirp)
 {
     *dirp = dbenv->db_log_dir;
-    return (0);
+    return 0;
 }
 
 /*
@@ -361,7 +361,7 @@ int __log_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
     else
         *onp = 0;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -393,7 +393,7 @@ int __log_set_config_int(DB_ENV *dbenv, uint32_t flags, int on, int in_open)
     ENV_NOT_CONFIGURED(env, dblp, "DB_ENV->log_set_config", DB_INIT_LOG);
     if (LF_ISSET(DB_LOG_DIRECT) && __os_support_direct_io() == 0) {
         __db_errx(env, "DB_ENV->log_set_config: direct I/O either not configured or not supported");
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (LOGGING_ON(env)) {
@@ -422,7 +422,7 @@ int __log_set_config_int(DB_ENV *dbenv, uint32_t flags, int on, int in_open)
             FLD_CLR(dbenv->lg_flags, flags);
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -454,9 +454,9 @@ int __log_check_sizes(ENV *env, uint32_t lg_max, uint32_t lg_bsize)
 
         if (lg_bsize <= lg_max) {
             __db_errx(env, "in-memory log buffer must be larger than the log file size");
-            return (EINVAL);
+            return EINVAL;
         }
     }
 
-    return (0);
+    return 0;
 }

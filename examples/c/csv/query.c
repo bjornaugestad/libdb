@@ -61,21 +61,21 @@ query_interactive()
 			if (ferror(stdin)) {
 				dbenv->err(dbenv, errno,
 				    "error occurred reading from stdin");
-				return (1);
+				return 1;
 			}
 			break;
 		}
 		if ((p = strchr(input, '\n')) == NULL) {
 			dbenv->errx(dbenv, "input buffer too small");
-			return (1);
+			return 1;
 		}
 		*p = '\0';
 		if (query(input, &done) != 0)
-			return (1);
+			return 1;
 		if (done != 0)
 			break;
 	}
-	return (0);
+	return 0;
 }
 
 /*
@@ -101,7 +101,7 @@ query(char *cmd, int *donep)
 	if (p->f == NULL) {
 		if (donep != NULL)
 			*donep = 1;
-		return (0);
+		return 0;
 	}
 
 	return (p->f(cmd));
@@ -209,7 +209,7 @@ query_fieldlist(char *input)
 
 	for (f = fieldlist; f->name != NULL; ++f)
 		printf("field %3d: %s\n", f->fieldno, f->name);
-	return (0);
+	return 0;
 }
 
 /*
@@ -226,7 +226,7 @@ query_help(char *input)
 	printf("Query commands:\n");
 	for (p = cmdtab; p->help != NULL; ++p)
 		printf("\t%s\n", p->help);
-	return (0);
+	return 0;
 }
 
 /*

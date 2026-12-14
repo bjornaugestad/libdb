@@ -67,7 +67,7 @@ int __fop_create(ENV *env, DB_TXN *txn, DB_FH **fhpp, const char *name, const ch
     fhp = NULL;
 
     if ((ret = __db_appname(env, appname, name, dirp, &real_name)) != 0)
-        return (ret);
+        return ret;
 
     if (mode == 0)
         mode = DB_MODE_600;
@@ -99,7 +99,7 @@ err:
         (void)__os_closehandle(env, fhp);
     if (real_name != NULL)
         __os_free(env, real_name);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -145,7 +145,7 @@ int __fop_remove(ENV *env, DB_TXN *txn, uint8_t *fileid, const char *name, const
 err:
     if (real_name != NULL)
         __os_free(env, real_name);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -201,7 +201,7 @@ int __fop_write(ENV *env, DB_TXN *txn, const char *name, const char *dirname, AP
     if (fhp == NULL) {
         /* File isn't open; we need to reopen it. */
         if ((ret = __db_appname(env, appname, name, &dirname, &real_name)) != 0)
-            return (ret);
+            return ret;
 
         if ((ret = __os_open(env, real_name, 0, 0, 0, &fhp)) != 0)
             goto err;
@@ -222,7 +222,7 @@ err:
 
     if (real_name != NULL)
         __os_free(env, real_name);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -277,5 +277,5 @@ err:
         __os_free(env, o);
     if (n != NULL)
         __os_free(env, n);
-    return (ret);
+    return ret;
 }

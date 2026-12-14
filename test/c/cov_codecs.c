@@ -170,10 +170,10 @@ size_t alen, blen;
 
     n = alen < blen ? alen : blen;
     if ((r = memcmp(a, b, n)) != 0)
-        return (r);
+        return r;
     if (alen == blen)
-        return (0);
-    return (alen < blen ? -1 : 1);
+        return 0;
+    return alen < blen ? -1 : 1;
 }
 
 /*
@@ -457,8 +457,8 @@ char *argv[];
     printf("cov_codecs: %ld checks, %d failures\n", checks, fails);
     if (fails != 0) {
         printf("cov_codecs: FAIL\n");
-        return (1);
+        return 1;
     }
     printf("cov_codecs: PASS\n");
-    return (0);
+    return 0;
 }

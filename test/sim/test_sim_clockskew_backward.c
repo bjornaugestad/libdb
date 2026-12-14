@@ -106,7 +106,7 @@ static void *helper(arg) void *arg;
         (void)g_env->lock_put(g_env, &req.lock);
     g_helper_ret = ret;
     g_helper_done = 1;
-    return (NULL);
+    return NULL;
 }
 
 /* One full run at a given seed; returns 0 on PASS, sets skews + verdict. */
@@ -125,17 +125,17 @@ int *verdict;
     g_helper_done = 0;
 
     if ((ret = db_env_create(&g_env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = g_env->open(g_env, HOME, DB_CREATE | DB_INIT_LOCK | DB_INIT_MPOOL | DB_INIT_TXN,
                            0664)) != 0)
-        return (ret);
+        return ret;
     (void)g_env->set_lk_detect(g_env, DB_LOCK_EXPIRE);
 
     if ((ret = g_env->lock_id(g_env, &g_holder_id)) != 0)
-        return (ret);
+        return ret;
     /* Waiter runs inside a real txn with a txn timeout. */
     if ((ret = g_env->txn_begin(g_env, NULL, &g_waiter_txn, 0)) != 0)
-        return (ret);
+        return ret;
 
     /* Main thread holds the write lock on the contended object. */
     memset(&obj, 0, sizeof(obj));
@@ -143,7 +143,7 @@ int *verdict;
     obj.size = (uint32_t)strlen(OBJNAME) + 1;
     memset(&holder_lock, 0, sizeof(holder_lock));
     if ((ret = g_env->lock_get(g_env, g_holder_id, 0, &obj, DB_LOCK_WRITE, &holder_lock)) != 0)
-        return (ret);
+        return ret;
 
     __db_sim_activate(seed);
     /*
@@ -151,7 +151,7 @@ int *verdict;
 	 * true_now + 60ms (a legitimate, correctly-computed deadline).
 	 */
     if ((ret = g_waiter_txn->set_timeout(g_waiter_txn, TXN_TMOUT, DB_SET_TXN_TIMEOUT)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * NOW knock the clock backward (the TRANSIENT FoundationDB model): a
@@ -180,7 +180,7 @@ int *verdict;
     /* The txn must own the tx_expire deadline: touch a lock under it so
 	 * the locker exists, then start the waiter which contends. */
     if ((ret = pthread_create(&tid, NULL, helper, NULL)) != 0)
-        return (ret);
+        return ret;
 
     nap.tv_sec = 0;
     nap.tv_nsec = 5 * 1000 * 1000;
@@ -201,8 +201,8 @@ int *verdict;
     (void)g_env->close(g_env, 0);
 
     if (!g_helper_done)
-        return (-100); /* never resolved */
-    return (0);
+        return -100; /* never resolved */
+    return 0;
 }
 
 int main(argc, argv)
@@ -220,7 +220,7 @@ char *argv[];
 
     (void)snprintf(cmd, sizeof(cmd), "rm -rf %s && mkdir -p %s", HOME, HOME);
     if (system(cmd) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     if ((ret = run_once(g_seed, &skews1, &verdict1)) != 0) {
         if (ret == -100)
@@ -234,7 +234,7 @@ char *argv[];
                     "test_sim_clockskew_backward: run "
                     "failed: %s\n",
                     db_strerror(ret));
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     /* Timeout must have fired cleanly, never granted. */
@@ -243,7 +243,7 @@ char *argv[];
                 "test_sim_clockskew_backward: FAIL -- "
                 "unexpected verdict %d (%s) (seed 0x%llx)\n",
                 verdict1, db_strerror(verdict1), (unsigned long long)g_seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     /* Determinism: rerun the same seed -> identical skew count + verdict. */
@@ -254,7 +254,7 @@ char *argv[];
                 "test_sim_clockskew_backward: FAIL -- replay "
                 "run did not resolve (seed 0x%llx)\n",
                 (unsigned long long)g_seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     if (skews1 != skews2 || verdict1 != verdict2) {
         fprintf(stderr,
@@ -262,7 +262,7 @@ char *argv[];
                 "DETERMINISTIC: skews %lu vs %lu, verdict %d vs %d "
                 "(seed 0x%llx)\n",
                 skews1, skews2, verdict1, verdict2, (unsigned long long)g_seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     (void)alarm(0);
@@ -271,5 +271,5 @@ char *argv[];
            "deterministic (%lu skews, replay identical) (seed 0x%llx)\n",
            verdict1 == DB_LOCK_NOTGRANTED ? "NOTGRANTED" : "DEADLOCK", skews1,
            (unsigned long long)g_seed);
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

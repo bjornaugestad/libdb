@@ -63,7 +63,7 @@ char *argv[];
         ++progname;
 
     if ((ret = version_check()) != 0)
-        return (ret);
+        return ret;
 
     dbp = NULL;
     dbc = NULL;
@@ -103,14 +103,14 @@ char *argv[];
             if (passwd != NULL) {
                 fprintf(stderr, DB_STR("5138", "Password may not be specified twice"));
                 free(passwd);
-                return (EXIT_FAILURE);
+                return EXIT_FAILURE;
             }
             passwd = strdup(optarg);
             memset(optarg, 0, strlen(optarg));
             if (passwd == NULL) {
                 fprintf(stderr, DB_STR_A("5010", "%s: strdup: %s\n", "%s %s\n"), progname,
                         strerror(errno));
-                return (EXIT_FAILURE);
+                return EXIT_FAILURE;
             }
             break;
         case 'r':
@@ -121,7 +121,7 @@ char *argv[];
             break;
         case 'V':
             printf("%s\n", db_version(NULL, NULL, NULL));
-            return (EXIT_SUCCESS);
+            return EXIT_SUCCESS;
         case '?':
         default:
             return (usage());
@@ -329,7 +329,7 @@ err:
     /* Resend any caught signal. */
     __db_util_sigresend();
 
-    return (exitval == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    return exitval == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 /*
@@ -412,7 +412,7 @@ DB_DISTAB *dtabp;
     ret = env_init_print_42(env, dtabp);
 done:
 err:
-    return (ret);
+    return ret;
 }
 
 int env_init_print_42(env, dtabp)
@@ -441,7 +441,7 @@ DB_DISTAB *dtabp;
     if ((ret = __db_add_recovery_int(env, dtabp, __txn_ckp_42_print, DB___txn_ckp_42)) != 0)
         goto err;
 err:
-    return (ret);
+    return ret;
 }
 
 int env_init_print_43(env, dtabp)
@@ -459,7 +459,7 @@ DB_DISTAB *dtabp;
         goto err;
 
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -492,7 +492,7 @@ DB_DISTAB *dtabp;
         goto err;
 
 err:
-    return (ret);
+    return ret;
 }
 
 int env_init_print_48(env, dtabp)
@@ -516,14 +516,14 @@ DB_DISTAB *dtabp;
 #endif
 
 err:
-    return (ret);
+    return ret;
 }
 
 int usage()
 {
     fprintf(stderr, "usage: %s %s\n", progname,
             "[-NrV] [-b file/offset] [-e file/offset] [-h home] [-P password]");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }
 
 int version_check()
@@ -537,9 +537,9 @@ int version_check()
                 DB_STR_A("5015", "%s: version %d.%d doesn't match library version %d.%d\n",
                          "%s %d %d %d %d\n"),
                 progname, DB_VERSION_MAJOR, DB_VERSION_MINOR, v_major, v_minor);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
-    return (0);
+    return 0;
 }
 
 /* Print an unknown, application-specific log record as best we can. */
@@ -575,7 +575,7 @@ db_recops op;
     }
     printf("\n\n");
 
-    return (0);
+    return 0;
 }
 
 int open_rep_db(dbenv, dbpp, dbcp)
@@ -591,7 +591,7 @@ DBC **dbcp;
 
     if ((ret = db_create(dbpp, dbenv, 0)) != 0) {
         dbenv->err(dbenv, ret, "db_create");
-        return (ret);
+        return ret;
     }
 
     dbp = *dbpp;
@@ -605,12 +605,12 @@ DBC **dbcp;
         goto err;
     }
 
-    return (0);
+    return 0;
 
 err:
     if (*dbpp != NULL)
         (void)(*dbpp)->close(*dbpp, 0);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -628,14 +628,14 @@ DB_LSN *lsnp;
 	 * Expected format is: lsn.file/lsn.offset.
 	 */
     if ((p = strchr(arg, '/')) == NULL)
-        return (1);
+        return 1;
     *p = '\0';
 
     if (__db_getulong(NULL, progname, arg, 0, UINT32_MAX, &uval))
-        return (1);
+        return 1;
     lsnp->file = uval;
     if (__db_getulong(NULL, progname, p + 1, 0, UINT32_MAX, &uval))
-        return (1);
+        return 1;
     lsnp->offset = uval;
-    return (0);
+    return 0;
 }

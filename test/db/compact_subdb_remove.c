@@ -63,7 +63,7 @@ static int sub_open(DB_ENV *e, DB_TXN *t, const char *name, DB **dp)
     if ((r = (*dp)->open(*dp, t, "f.db", name, DB_BTREE, DB_CREATE | DB_THREAD | DB_MULTIVERSION,
                          0644)) != 0)
         printf("  FAIL: open %s: %s\n", name, db_strerror(r));
-    return (r);
+    return r;
 }
 
 static void verify(DB_ENV *e, int removed)
@@ -236,5 +236,5 @@ int main(int argc, char *argv[])
     total += fails;
 
     printf("compact_subdb_remove: %d failure%s\n", total, total == 1 ? "" : "s");
-    return (total == 0 ? 0 : 1);
+    return total == 0 ? 0 : 1;
 }

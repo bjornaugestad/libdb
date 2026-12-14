@@ -24,24 +24,24 @@
 
 int TestEnvConfigSuiteSetup(CuSuite *ct __attribute__((unused)))
 {
-    return (0);
+    return 0;
 }
 
 int TestEnvConfigSuiteTeardown(CuSuite *ct __attribute__((unused)))
 {
-    return (0);
+    return 0;
 }
 
 int TestEnvConfigTestSetup(CuTest *ct __attribute__((unused)))
 {
     setup_envdir(TEST_ENV, 1);
-    return (0);
+    return 0;
 }
 
 int TestEnvConfigTestTeardown(CuTest *ct __attribute__((unused)))
 {
     teardown_envdir(TEST_ENV);
-    return (0);
+    return 0;
 }
 
 int TestSetTxMax(CuTest *ct)
@@ -59,7 +59,7 @@ int TestSetTxMax(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_tx_max(dbenv, &v) == 0);
     CuAssertTrue(ct, v == 37);
-    return (0);
+    return 0;
 }
 
 int TestSetLogMax(CuTest *ct)
@@ -77,7 +77,7 @@ int TestSetLogMax(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_lg_max(dbenv, &v) == 0);
     CuAssertTrue(ct, v == 63 * 1024 * 1024);
-    return (0);
+    return 0;
 }
 
 int TestSetLogBufferSize(CuTest *ct)
@@ -95,7 +95,7 @@ int TestSetLogBufferSize(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_lg_bsize(dbenv, &v) == 0);
     CuAssertTrue(ct, v == 37 * 1024);
-    return (0);
+    return 0;
 }
 
 int TestSetLogRegionSize(CuTest *ct)
@@ -113,7 +113,7 @@ int TestSetLogRegionSize(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_lg_regionmax(dbenv, &v) == 0);
     CuAssertTrue(ct, v == 137 * 1024);
-    return (0);
+    return 0;
 }
 
 int TestGetLockConflicts(CuTest *ct)
@@ -140,7 +140,7 @@ int TestGetLockConflicts(CuTest *ct)
     CuAssertTrue(ct, lk_conflicts[0] == 'a');
     CuAssertTrue(ct, lk_modes == 6);
 
-    return (0);
+    return 0;
 }
 
 int TestSetLockDetect(CuTest *ct)
@@ -158,7 +158,7 @@ int TestSetLockDetect(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_lk_detect(dbenv, &v) == 0);
     CuAssertTrue(ct, v == DB_LOCK_MAXLOCKS);
-    return (0);
+    return 0;
 }
 
 int TestLockMaxLocks(CuTest *ct)
@@ -176,7 +176,7 @@ int TestLockMaxLocks(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_lk_max_locks(dbenv, &v) == 0);
     CuAssertTrue(ct, v == 1037);
-    return (0);
+    return 0;
 }
 
 int TestLockMaxLockers(CuTest *ct)
@@ -194,7 +194,7 @@ int TestLockMaxLockers(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_lk_max_lockers(dbenv, &v) == 0);
     CuAssertTrue(ct, v == 37);
-    return (0);
+    return 0;
 }
 
 int TestSetLockMaxObjects(CuTest *ct)
@@ -212,7 +212,7 @@ int TestSetLockMaxObjects(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_lk_max_objects(dbenv, &v) == 0);
     CuAssertTrue(ct, v == 1037);
-    return (0);
+    return 0;
 }
 
 int TestSetLockTimeout(CuTest *ct)
@@ -230,7 +230,7 @@ int TestSetLockTimeout(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_timeout(dbenv, &timeout, DB_SET_LOCK_TIMEOUT) == 0);
     CuAssertTrue(ct, timeout == 63);
-    return (0);
+    return 0;
 }
 
 int TestSetTransactionTimeout(CuTest *ct)
@@ -248,7 +248,7 @@ int TestSetTransactionTimeout(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_timeout(dbenv, &timeout, DB_SET_TXN_TIMEOUT) == 0);
     CuAssertTrue(ct, timeout == 63);
-    return (0);
+    return 0;
 }
 
 int TestSetCachesize(CuTest *ct)
@@ -268,5 +268,5 @@ int TestSetCachesize(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_cachesize(dbenv, &a, &b, &ncache) == 0);
     CuAssertTrue(ct, a == 1 && b == 131072 && ncache == 3);
-    return (0);
+    return 0;
 }

@@ -26,13 +26,13 @@ int __mutex_alloc_pp(DB_ENV *dbenv, uint32_t flags, db_mutex_t *indxp)
 
     if ((ret = __db_fchk(env, "DB_ENV->mutex_alloc", flags,
                          DB_MUTEX_PROCESS_ONLY | DB_MUTEX_SELF_BLOCK)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
     ret = __mutex_alloc(env, MTX_APPLICATION, flags, indxp);
     ENV_LEAVE(env, ip);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -50,7 +50,7 @@ int __mutex_free_pp(DB_ENV *dbenv, db_mutex_t indx)
     env = dbenv->env;
 
     if (indx == MUTEX_INVALID)
-        return (EINVAL);
+        return EINVAL;
 
     /*
 	 * Internally Berkeley DB passes around the db_mutex_t address on
@@ -62,7 +62,7 @@ int __mutex_free_pp(DB_ENV *dbenv, db_mutex_t indx)
     ret = __mutex_free(env, &indx);
     ENV_LEAVE(env, ip);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -80,12 +80,12 @@ int __mutex_lock_pp(DB_ENV *dbenv, db_mutex_t indx)
     env = dbenv->env;
 
     if (indx == MUTEX_INVALID)
-        return (EINVAL);
+        return EINVAL;
 
     ENV_ENTER(env, ip);
     ret = __mutex_lock(env, indx);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -103,12 +103,12 @@ int __mutex_unlock_pp(DB_ENV *dbenv, db_mutex_t indx)
     env = dbenv->env;
 
     if (indx == MUTEX_INVALID)
-        return (EINVAL);
+        return EINVAL;
 
     ENV_ENTER(env, ip);
     ret = __mutex_unlock(env, indx);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -128,7 +128,7 @@ int __mutex_get_align(DB_ENV *dbenv, uint32_t *alignp)
         *alignp = ((DB_MUTEXREGION *)env->mutex_handle->reginfo.primary)->stat.st_mutex_align;
     } else
         *alignp = dbenv->mutex_align;
-    return (0);
+    return 0;
 }
 
 /*
@@ -150,11 +150,11 @@ int __mutex_set_align(DB_ENV *dbenv, uint32_t align)
             env,
             DB_STR("2018",
                    "DB_ENV->mutex_set_align: alignment value must be a non-zero power-of-two"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     dbenv->mutex_align = align;
-    return (0);
+    return 0;
 }
 
 /*
@@ -171,7 +171,7 @@ int __mutex_get_increment(DB_ENV *dbenv, uint32_t *incrementp)
 	 * nobody is ever going to notice.
 	 */
     *incrementp = dbenv->mutex_inc;
-    return (0);
+    return 0;
 }
 
 /*
@@ -190,7 +190,7 @@ int __mutex_set_increment(DB_ENV *dbenv, uint32_t increment)
 
     dbenv->mutex_cnt = 0;
     dbenv->mutex_inc = increment;
-    return (0);
+    return 0;
 }
 
 /*
@@ -210,7 +210,7 @@ int __mutex_get_init(DB_ENV *dbenv, uint32_t *initp)
         *initp = ((DB_MUTEXREGION *)env->mutex_handle->reginfo.primary)->stat.st_mutex_init;
     } else
         *initp = dbenv->mutex_cnt;
-    return (0);
+    return 0;
 }
 
 /*
@@ -229,7 +229,7 @@ int __mutex_set_init(DB_ENV *dbenv, uint32_t init)
 
     dbenv->mutex_cnt = init;
     dbenv->mutex_inc = 0;
-    return (0);
+    return 0;
 }
 
 /*
@@ -249,7 +249,7 @@ int __mutex_get_max(DB_ENV *dbenv, uint32_t *maxp)
         *maxp = ((DB_MUTEXREGION *)env->mutex_handle->reginfo.primary)->stat.st_mutex_max;
     } else
         *maxp = dbenv->mutex_max;
-    return (0);
+    return 0;
 }
 
 /*
@@ -268,7 +268,7 @@ int __mutex_set_max(DB_ENV *dbenv, uint32_t max)
 
     dbenv->mutex_max = max;
     dbenv->mutex_inc = 0;
-    return (0);
+    return 0;
 }
 
 /*
@@ -289,7 +289,7 @@ int __mutex_get_tas_spins(DB_ENV *dbenv, uint32_t *tas_spinsp)
             ((DB_MUTEXREGION *)env->mutex_handle->reginfo.primary)->stat.st_mutex_tas_spins;
     } else
         *tas_spinsp = dbenv->mutex_tas_spins;
-    return (0);
+    return 0;
 }
 
 /*
@@ -323,7 +323,7 @@ int __mutex_set_tas_spins(DB_ENV *dbenv, uint32_t tas_spins)
         ((DB_MUTEXREGION *)env->mutex_handle->reginfo.primary)->stat.st_mutex_tas_spins = tas_spins;
     else
         dbenv->mutex_tas_spins = tas_spins;
-    return (0);
+    return 0;
 }
 
 #if !defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_MUTEX_SUPPORT)
@@ -345,10 +345,10 @@ db_atomic_t *v;
     DB_MUTEXREGION *mtxreg;
 
     if (!MUTEX_ON(env))
-        return (MUTEX_INVALID);
+        return MUTEX_INVALID;
     index = (u_int)(((uintptr_t)(v)) >> 6) % MAX_ATOMIC_MUTEXES;
     mtxreg = (DB_MUTEXREGION *)env->mutex_handle->reginfo.primary;
-    return (mtxreg->mtx_atomic[index]);
+    return mtxreg->mtx_atomic[index];
 }
 
 /*
@@ -371,7 +371,7 @@ db_atomic_t *v;
     ret = ++v->value;
     MUTEX_UNLOCK(env, mtx);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -394,7 +394,7 @@ db_atomic_t *v;
     ret = --v->value;
     MUTEX_UNLOCK(env, mtx);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -420,7 +420,7 @@ atomic_value_t newval;
     int ret;
 
     if (atomic_read(v) != oldval)
-        return (0);
+        return 0;
 
     mtx = atomic_get_mutex(env, v);
     MUTEX_LOCK(env, mtx);
@@ -429,6 +429,6 @@ atomic_value_t newval;
         atomic_init(v, newval);
     MUTEX_UNLOCK(env, mtx);
 
-    return (ret);
+    return ret;
 }
 #endif

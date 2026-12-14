@@ -87,10 +87,10 @@ DBT *skey;
     (void)pkey;
     memset(skey, 0, sizeof(*skey));
     if (pdata->size < 4)
-        return (DB_DONOTINDEX);
+        return DB_DONOTINDEX;
     skey->data = pdata->data;
     skey->size = 4;
-    return (0);
+    return 0;
 }
 
 /*
@@ -144,7 +144,7 @@ int *heldp;
 
     /* Env: private, transactional, in-memory-ish home on disk. */
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (ret);
+        return ret;
     env->set_errpfx(env, "fi_sweep");
     if ((ret = env->open(env, HOME,
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN |
@@ -509,7 +509,7 @@ done:
         if ((t_ret = env->close(env, 0)) != 0 && ret == 0)
             ret = t_ret;
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -526,7 +526,7 @@ static int reopen_ok()
     int ret, t_ret;
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (ret);
+        return ret;
     /* DB_RECOVER: a crashed/half-written env is expected to need it;
 	 * requiring recovery to succeed is the real "still consistent"
 	 * bar, not "opens with no recovery". */
@@ -540,7 +540,7 @@ done:
         if ((t_ret = env->close(env, 0)) != 0 && ret == 0)
             ret = t_ret;
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -576,10 +576,10 @@ long k;
     ret = workload(&held);
 
     if (k == 0)
-        return (ret == 0 ? EX_OK : EX_BADSTATE);
+        return ret == 0 ? EX_OK : EX_BADSTATE;
 
     if (ret == 0)
-        return (EX_OK); /* OOM tolerated / not reached. */
+        return EX_OK; /* OOM tolerated / not reached. */
 
     /*
 	 * The workload reported an error (from the injected OOM or its
@@ -591,7 +591,7 @@ long k;
 	 */
     __db_fi_disarm();
     recheck = reopen_ok();
-    return (recheck == 0 ? EX_ERR : EX_DIRTY);
+    return recheck == 0 ? EX_ERR : EX_DIRTY;
 }
 
 int main(argc, argv)
@@ -625,7 +625,7 @@ char *argv[];
                "allocs=%ld, fired=%d\n",
                getenv("DB_FI_FAIL_AT") ? getenv("DB_FI_FAIL_AT") : "(unset)", ret,
                ret == 0 ? "clean" : db_strerror(ret), __db_fi_count(), __db_fi_fired());
-        return (0);
+        return 0;
     }
 
     /* --- Phase 1: baseline, injection OFF, measure M in-process. --- */
@@ -639,7 +639,7 @@ char *argv[];
                 "fi: FATAL: baseline workload failed with no injection: "
                 "ret=%d (%s)\n",
                 ret, db_strerror(ret));
-        return (2);
+        return 2;
     }
     printf("fi: baseline allocation count M = %ld "
            "(clean run, no injection)\n",
@@ -660,7 +660,7 @@ char *argv[];
         fflush(stderr);
         if ((pid = fork()) < 0) {
             perror("fork");
-            return (2);
+            return 2;
         }
         if (pid == 0) {
             /* Child: watchdog itself so a hung mutex -> SIGALRM. */
@@ -672,7 +672,7 @@ char *argv[];
 		 * a hang into SIGALRM, which we see as a signal exit. */
         if (waitpid(pid, &status, 0) < 0) {
             perror("waitpid");
-            return (2);
+            return 2;
         }
 
         if (WIFSIGNALED(status)) {
@@ -734,9 +734,9 @@ char *argv[];
                "Reproduce a point with: "
                "DB_FI_FAIL_AT=<K> DB_FI_VERBOSE=1 ./fi_sweep --one\n",
                n_crash, n_hang, n_dirty);
-        return (1);
+        return 1;
     }
     printf("\nfi: RESULT: PASS -- every failure point returned cleanly, "
            "held no lock, tore down cleanly.\n");
-    return (0);
+    return 0;
 }

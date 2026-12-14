@@ -41,7 +41,7 @@ int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint
     names = NULL;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Queue can't be used in subdatabases, so if this isn't set
@@ -184,7 +184,7 @@ err:
         __os_free(env, extents);
     if (LF_ISSET(DB_SALVAGE) && (t_ret = __db_salvage_markdone(vdp, pgno)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret == 0 && isbad == 1 ? DB_VERIFY_BAD : ret);
+    return ret == 0 && isbad == 1 ? DB_VERIFY_BAD : ret;
 }
 
 /*
@@ -209,7 +209,7 @@ int __qam_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, DB *pgset)
     ret = 0;
     h = NULL;
     if (vdp->last_recno <= vdp->first_recno)
-        return (0);
+        return 0;
 
     pg_ext = vdp->page_ext;
 
@@ -222,7 +222,7 @@ int __qam_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, DB *pgset)
     last = QAM_RECNO_PAGE(dbp, vdp->last_recno - 1);
 
     if (first == PGNO_INVALID || last == PGNO_INVALID)
-        return (DB_VERIFY_BAD);
+        return DB_VERIFY_BAD;
 
     pgno = first;
     if (first > last)
@@ -243,11 +243,11 @@ int __qam_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, DB *pgset)
                 if ((ret = __db_vrfy_pgset_inc(pgset, vdp->thread_info, vdp->txn, pgno)) != 0)
                     break;
 
-        return (ret);
+        return ret;
     }
 
     if ((ret = __db_cursor(dbp, vdp->thread_info, NULL, &dbc, 0)) != 0)
-        return (ret);
+        return ret;
     /*
 	 * Check if we can get the first page of each extent.  If we can, then
 	 * add all of that extent's pages to the pgset.  If we can't, assume the
@@ -289,7 +289,7 @@ err:
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -324,7 +324,7 @@ int __qam_vrfy_data(DB *dbp, VRFY_DBINFO *vdp, QPAGE *h, db_pgno_t pgno, uint32_
                 (dbp->env,
                  DB_STR_A("1150", "Page %lu: queue record %lu extends past end of page", "%lu %lu"),
                  (u_long)pgno, (u_long)i));
-            return (DB_VERIFY_BAD);
+            return DB_VERIFY_BAD;
         }
 
         if (qp->flags & ~(QAM_VALID | QAM_SET)) {
@@ -332,11 +332,11 @@ int __qam_vrfy_data(DB *dbp, VRFY_DBINFO *vdp, QPAGE *h, db_pgno_t pgno, uint32_
                 dbp->env,
                 DB_STR_A("1151", "Page %lu: queue record %lu has bad flags (%#lx)", "%lu %lu %#lx"),
                 (u_long)pgno, (u_long)i, (u_long)qp->flags));
-            return (DB_VERIFY_BAD);
+            return DB_VERIFY_BAD;
         }
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -354,7 +354,7 @@ int __qam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
     isbad = 0;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, PGNO_BASE_MD, &pip)) != 0)
-        return (ret);
+        return ret;
 
     if (pip->type != P_QAMMETA) {
         EPRINT((dbp->env, DB_STR_A("1152", "Page %lu: queue database has no meta page", "%lu"),
@@ -373,7 +373,7 @@ int __qam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
 
         if ((ret = __db_vrfy_putpageinfo(dbp->env, vdp, pip)) != 0 ||
             (ret = __db_vrfy_getpageinfo(vdp, i, &pip)) != 0)
-            return (ret);
+            return ret;
         if (!F_ISSET(pip, VRFY_IS_ALLZEROES) && pip->type != P_QAMDATA &&
             !F_ISSET(pip, VRFY_NONEXISTENT)) {
             EPRINT(
@@ -388,8 +388,8 @@ int __qam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
 
 err:
     if ((ret = __db_vrfy_putpageinfo(dbp->env, vdp, pip)) != 0)
-        return (ret);
-    return (isbad == 1 ? DB_VERIFY_BAD : 0);
+        return ret;
+    return isbad == 1 ? DB_VERIFY_BAD : 0;
 }
 
 /*
@@ -421,7 +421,7 @@ int __qam_vrfy_walkqueue(DB *dbp, VRFY_DBINFO *vdp, void *handle,
 
     /* If this database has no extents, we've seen all the pages already. */
     if (pg_ext == 0)
-        return (0);
+        return 0;
 
     first = QAM_RECNO_PAGE(dbp, vdp->first_recno);
     last = QAM_RECNO_PAGE(dbp, vdp->last_recno);
@@ -459,7 +459,7 @@ int __qam_vrfy_walkqueue(DB *dbp, VRFY_DBINFO *vdp, void *handle,
 	 * to walk, so the queue's own first/last remain the only bound.
 	 */
     if ((ret = __qam_extent_maxpage(dbp, &maxpage)) != 0)
-        return (ret);
+        return ret;
     if (maxpage == PGNO_INVALID)
         /*
 		 * No extent file exists at all -- a newly created or fully
@@ -475,7 +475,7 @@ int __qam_vrfy_walkqueue(DB *dbp, VRFY_DBINFO *vdp, void *handle,
 
     /* Verify/salvage each page. */
     if ((ret = __db_cursor(dbp, vdp->thread_info, NULL, &dbc, 0)) != 0)
-        return (ret);
+        return ret;
 begin:
     for (; i <= stop; i++) {
         /*
@@ -647,6 +647,6 @@ int __qam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *hand
     }
 
     if ((t_ret = __db_salvage_markdone(vdp, pgno)) != 0)
-        return (t_ret);
+        return t_ret;
     return ((ret == 0 && err_ret != 0) ? err_ret : ret);
 }

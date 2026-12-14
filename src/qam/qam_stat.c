@@ -45,7 +45,7 @@ int __qam_stat(DBC *dbc, void *spp, uint32_t flags)
     t = dbp->q_internal;
 
     if (spp == NULL)
-        return (0);
+        return 0;
 
     /* Allocate and clear the structure. */
     if ((ret = __os_umalloc(dbp->env, sizeof(*sp), &sp)) != 0)
@@ -175,7 +175,7 @@ err:
     if ((t_ret = __LPUT(dbc, lock)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -195,7 +195,7 @@ int __qam_stat_print(DBC *dbc, uint32_t flags)
     env = dbp->env;
 
     if ((ret = __qam_stat(dbc, &sp, LF_ISSET(DB_FAST_STAT))) != 0)
-        return (ret);
+        return ret;
 
     if (LF_ISSET(DB_STAT_ALL)) {
         __db_msg(env, "%s", DB_GLOBAL(db_line));
@@ -217,7 +217,7 @@ int __qam_stat_print(DBC *dbc, uint32_t flags)
 
     __os_ufree(env, sp);
 
-    return (0);
+    return 0;
 }
 
 #else /* !HAVE_STATISTICS */

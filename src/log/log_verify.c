@@ -60,7 +60,7 @@ int __log_verify_pp(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig)
     ret = __log_verify(dbenv, lvconfig, ip);
     ENV_LEAVE(dbenv->env, ip);
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -320,7 +320,7 @@ err:
     if (dtab.ext_dispatch)
         __os_free(dbenv->env, dtab.ext_dispatch);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -371,7 +371,7 @@ static int __env_init_verify(ENV *env, uint32_t version, DB_DISTAB *dtabp)
         break;
     }
 err:
-    return (ret);
+    return ret;
 }
 
 /*

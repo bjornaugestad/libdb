@@ -83,7 +83,7 @@ int db_create(DB **dbpp, DB_ENV *dbenv, uint32_t flags)
         if (dbenv != NULL) {
             __db_errx(
                 env, DB_STR("0504", "XA applications may not specify an environment to db_create"));
-            return (EINVAL);
+            return EINVAL;
         }
 
         /*
@@ -95,7 +95,7 @@ int db_create(DB **dbpp, DB_ENV *dbenv, uint32_t flags)
         env = TAILQ_FIRST(&DB_GLOBAL(envq));
         if (env == NULL) {
             __db_errx(env, DB_STR("0505", "Cannot open XA database before XA is enabled"));
-            return (EINVAL);
+            return EINVAL;
         }
         break;
     default:
@@ -120,7 +120,7 @@ err:
     if (env != NULL)
         ENV_LEAVE(env, ip);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -141,7 +141,7 @@ int __db_create_internal(DB **dbpp, ENV *env, uint32_t flags)
     /* If we don't have an environment yet, allocate a local one. */
     if (env == NULL) {
         if ((ret = db_env_create(&dbenv, 0)) != 0)
-            return (ret);
+            return ret;
         env = dbenv->env;
         F_SET(env, ENV_DBLOCAL);
     } else
@@ -181,7 +181,7 @@ int __db_create_internal(DB **dbpp, ENV *env, uint32_t flags)
     dbp->type = DB_UNKNOWN;
 
     *dbpp = dbp;
-    return (0);
+    return 0;
 
 err:
     if (dbp != NULL) {
@@ -206,7 +206,7 @@ err:
     if (dbp != NULL && F_ISSET(env, ENV_DBLOCAL))
         (void)__env_close(dbp->dbenv, 0);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -313,15 +313,15 @@ static int __db_init(DB *dbp, uint32_t flags)
 
     /* Access method specific. */
     if ((ret = __bam_db_create(dbp)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __ham_db_create(dbp)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __heap_db_create(dbp)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __qam_db_create(dbp)) != 0)
-        return (ret);
+        return ret;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -343,13 +343,13 @@ int __dbh_am_chk(DB *dbp, uint32_t flags)
         (LF_ISSET(DB_OK_QUEUE) && FLD_ISSET(dbp->am_ok, DB_OK_QUEUE)) ||
         (LF_ISSET(DB_OK_RECNO) && FLD_ISSET(dbp->am_ok, DB_OK_RECNO))) {
         FLD_CLR(dbp->am_ok, ~flags);
-        return (0);
+        return 0;
     }
 
     __db_errx(
         dbp->env,
         DB_STR("0506", "call implies an access method which is inconsistent with previous calls"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -396,7 +396,7 @@ static int __db_get_byteswapped(DB *dbp, int *isswapped)
     DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->get_byteswapped");
 
     *isswapped = F_ISSET(dbp, DB_AM_SWAP) ? 1 : 0;
-    return (0);
+    return 0;
 }
 
 /*
@@ -411,7 +411,7 @@ static int __db_get_dbname(DB *dbp, const char **fnamep, const char **dnamep)
         *fnamep = dbp->fname;
     if (dnamep != NULL)
         *dnamep = dbp->dname;
-    return (0);
+    return 0;
 }
 
 /*
@@ -420,7 +420,7 @@ static int __db_get_dbname(DB *dbp, const char **fnamep, const char **dnamep)
  */
 static DB_ENV *__db_get_env(DB *dbp)
 {
-    return (dbp->dbenv);
+    return dbp->dbenv;
 }
 
 /*
@@ -429,7 +429,7 @@ static DB_ENV *__db_get_env(DB *dbp)
  */
 static DB_MPOOLFILE *__db_get_mpf(DB *dbp)
 {
-    return (dbp->mpf);
+    return dbp->mpf;
 }
 
 /*
@@ -471,7 +471,7 @@ static int __db_get_type(DB *dbp, DBTYPE *dbtype)
     DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->get_type");
 
     *dbtype = dbp->type;
-    return (0);
+    return 0;
 }
 
 /*
@@ -484,7 +484,7 @@ static int __db_get_append_recno(DB *dbp, int (**funcp)(DB *, DBT *, db_recno_t)
     if (funcp)
         *funcp = dbp->db_append_recno;
 
-    return (0);
+    return 0;
 }
 /*
  * __db_set_append_recno --
@@ -497,7 +497,7 @@ static int __db_set_append_recno(DB *dbp, int (*func)(DB *, DBT *, db_recno_t))
 
     dbp->db_append_recno = func;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -537,17 +537,17 @@ static int __db_set_create_dir(DB *dbp, const char *dir)
 
     if (i == dbenv->data_next) {
         __db_errx(dbp->env, DB_STR_A("0507", "Directory %s not in environment list.", "%s"), dir);
-        return (EINVAL);
+        return EINVAL;
     }
 
     dbp->dirname = dbenv->db_data_dir[i];
-    return (0);
+    return 0;
 }
 
 static int __db_get_create_dir(DB *dbp, const char **dirp)
 {
     *dirp = dbp->dirname;
-    return (0);
+    return 0;
 }
 
 /*
@@ -568,7 +568,7 @@ static int __db_get_dup_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const 
             *funcp = dbp->dup_compare;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -583,7 +583,7 @@ static int __db_set_dup_compare(DB *dbp, int (*func)(DB *, const DBT *, const DB
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE | DB_OK_HASH);
 
     if ((ret = __db_set_flags(dbp, DB_DUPSORT)) != 0)
-        return (ret);
+        return ret;
 
 #ifdef HAVE_COMPRESSION
     if (DB_IS_COMPRESSED(dbp)) {
@@ -593,7 +593,7 @@ static int __db_set_dup_compare(DB *dbp, int (*func)(DB *, const DBT *, const DB
 #endif
         dbp->dup_compare = func;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -619,7 +619,7 @@ static int __db_set_encrypt(DB *dbp, const char *passwd, uint32_t flags)
     DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_encrypt");
 
     if ((ret = __env_set_encrypt(dbp->dbenv, passwd, flags)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * In a real env, this gets initialized with the region.  In a local
@@ -627,7 +627,7 @@ static int __db_set_encrypt(DB *dbp, const char *passwd, uint32_t flags)
 	 */
     db_cipher = dbp->env->crypto_handle;
     if (!F_ISSET(db_cipher, CIPHER_ANY) && (ret = db_cipher->init(dbp->env, db_cipher)) != 0)
-        return (ret);
+        return ret;
 
     return (__db_set_flags(dbp, DB_ENCRYPT));
 }
@@ -666,20 +666,20 @@ static int __db_get_feedback(DB *dbp, void (**feedbackp)(DB *, int, int))
 {
     if (feedbackp != NULL)
         *feedbackp = dbp->db_feedback;
-    return (0);
+    return 0;
 }
 
 static int __db_set_feedback(DB *dbp, void (*feedback)(DB *, int, int))
 {
     dbp->db_feedback = feedback;
-    return (0);
+    return 0;
 }
 
 static int __db_get_lk_exclusive(DB *dbp, int *onoff, int *nowait)
 {
     *onoff = (F2_ISSET(dbp, DB2_AM_EXCL) ? 1 : 0);
     *nowait = (F2_ISSET(dbp, DB2_AM_NOWAIT) ? 1 : 0);
-    return (0);
+    return 0;
 }
 
 static int __db_set_lk_exclusive(DB *dbp, int nowait)
@@ -688,7 +688,7 @@ static int __db_set_lk_exclusive(DB *dbp, int nowait)
 
     F2_CLR(dbp, DB2_AM_NOWAIT);
     F2_SET(dbp, (nowait ? DB2_AM_NOWAIT | DB2_AM_EXCL : DB2_AM_EXCL));
-    return (0);
+    return 0;
 }
 
 /*
@@ -720,7 +720,7 @@ static int __db_get_assoc_flags(DB *dbp, uint32_t *flagsp)
     DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->get_assoc_flags");
 
     *flagsp = dbp->s_assoc_flags;
-    return (0);
+    return 0;
 }
 
 /*
@@ -755,7 +755,7 @@ int __db_get_flags(DB *dbp, uint32_t *flagsp)
     }
 
     *flagsp = flags;
-    return (0);
+    return 0;
 }
 
 /*
@@ -773,7 +773,7 @@ int __db_set_flags(DB *dbp, uint32_t flags)
 
     if (LF_ISSET(DB_ENCRYPT) && !CRYPTO_ON(env)) {
         __db_errx(env, DB_STR("0508", "Database environment not configured for encryption"));
-        return (EINVAL);
+        return EINVAL;
     }
     if (LF_ISSET(DB_TXN_NOT_DURABLE))
         ENV_REQUIRES_CONFIG(env, env->tx_handle, "DB_NOT_DURABLE", DB_INIT_TXN);
@@ -781,12 +781,12 @@ int __db_set_flags(DB *dbp, uint32_t flags)
     __db_map_flags(dbp, &flags, &dbp->flags);
 
     if ((ret = __bam_set_flags(dbp, &flags)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __ram_set_flags(dbp, &flags)) != 0)
-        return (ret);
+        return ret;
 #ifdef HAVE_QUEUE
     if ((ret = __qam_set_flags(dbp, &flags)) != 0)
-        return (ret);
+        return ret;
 #endif
 
     return (flags == 0 ? 0 : __db_ferr(env, "DB->set_flags", 0));
@@ -811,11 +811,11 @@ int __db_get_lorder(DB *dbp, int *db_lorderp)
         *db_lorderp = F_ISSET(dbp, DB_AM_SWAP) ? 1234 : 4321;
         break;
     default:
-        return (ret);
+        return ret;
         /* NOTREACHED */
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -839,10 +839,10 @@ int __db_set_lorder(DB *dbp, int db_lorder)
         F_SET(dbp, DB_AM_SWAP);
         break;
     default:
-        return (ret);
+        return ret;
         /* NOTREACHED */
     }
-    return (0);
+    return 0;
 }
 
 static void __db_get_msgcall(DB *dbp, void (**msgcallp)(const DB_ENV *, const char *))
@@ -868,7 +868,7 @@ static void __db_set_msgfile(DB *dbp, FILE *msgfile)
 static int __db_get_pagesize(DB *dbp, uint32_t *db_pagesizep)
 {
     *db_pagesizep = dbp->pgsize;
-    return (0);
+    return 0;
 }
 
 /*
@@ -884,12 +884,12 @@ int __db_set_pagesize(DB *dbp, uint32_t db_pagesize)
     if (db_pagesize < DB_MIN_PGSIZE) {
         __db_errx(dbp->env, DB_STR_A("0509", "page sizes may not be smaller than %lu", "%lu"),
                   (u_long)DB_MIN_PGSIZE);
-        return (EINVAL);
+        return EINVAL;
     }
     if (db_pagesize > DB_MAX_PGSIZE) {
         __db_errx(dbp->env, DB_STR_A("0510", "page sizes may not be larger than %lu", "%lu"),
                   (u_long)DB_MAX_PGSIZE);
-        return (EINVAL);
+        return EINVAL;
     }
 
     /*
@@ -898,7 +898,7 @@ int __db_set_pagesize(DB *dbp, uint32_t db_pagesize)
 	 */
     if (!POWER_OF_TWO(db_pagesize)) {
         __db_errx(dbp->env, DB_STR("0511", "page sizes must be a power-of-2"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /*
@@ -908,7 +908,7 @@ int __db_set_pagesize(DB *dbp, uint32_t db_pagesize)
 	 */
     dbp->pgsize = db_pagesize;
 
-    return (0);
+    return 0;
 }
 
 static int __db_set_paniccall(DB *dbp, void (*paniccall)(DB_ENV *, int))
@@ -919,7 +919,7 @@ static int __db_set_paniccall(DB *dbp, void (*paniccall)(DB_ENV *, int))
 static int __db_set_priority(DB *dbp, DB_CACHE_PRIORITY priority)
 {
     dbp->priority = priority;
-    return (0);
+    return 0;
 }
 
 static int __db_get_priority(DB *dbp, DB_CACHE_PRIORITY *priority)
@@ -929,5 +929,5 @@ static int __db_get_priority(DB *dbp, DB_CACHE_PRIORITY *priority)
     else
         *priority = dbp->priority;
 
-    return (0);
+    return 0;
 }

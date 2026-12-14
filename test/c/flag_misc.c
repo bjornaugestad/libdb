@@ -200,7 +200,7 @@ static void verdict(const char *name, const char *v, const char *fmt, ...)
 static int die(const char *op, int ret)
 {
     fprintf(stderr, "ERROR %s: %s (%d)\n", op, db_strerror(ret), ret);
-    return (ret);
+    return ret;
 }
 
 static void fillval(char *buf, int key)
@@ -238,7 +238,7 @@ static int env_open(DB_ENV **dbenvp, uint32_t oflags, uint32_t env_flag)
         (ret = dbenv->set_timeout(dbenv, g_lk_timeout, DB_SET_LOCK_TIMEOUT)) != 0)
         return (die("set_timeout", ret));
     *dbenvp = dbenv;
-    return (0);
+    return 0;
 }
 
 static int db_open_t(DB_ENV *dbenv, DB **dbpp, const char *fname, DBTYPE type, uint32_t dbflags,
@@ -255,10 +255,10 @@ static int db_open_t(DB_ENV *dbenv, DB **dbpp, const char *fname, DBTYPE type, u
         return (die("set_re_len", ret));
     if ((ret = dbp->open(dbp, NULL, fname, NULL, type, DB_CREATE | dbflags, 0600)) != 0) {
         *dbpp = NULL;
-        return (ret);
+        return ret;
     }
     *dbpp = dbp;
-    return (0);
+    return 0;
 }
 
 /* ---------------------------------------------------------- DB_SEQUENCE */
@@ -279,25 +279,25 @@ static int seq_open(DB *dbp, DB_SEQUENCE **seqp, const char *keystr, uint32_t sf
         return (die("db_sequence_create", ret));
     if (sflags != 0 && (ret = seq->set_flags(seq, sflags)) != 0) {
         (void)seq->close(seq, 0);
-        return (ret);
+        return ret;
     }
     if (set_range && (ret = seq->set_range(seq, lo, hi)) != 0) {
         (void)seq->close(seq, 0);
-        return (ret);
+        return ret;
     }
     if ((ret = seq->initial_value(seq, initial)) != 0) {
         (void)seq->close(seq, 0);
-        return (ret);
+        return ret;
     }
     memset(&key, 0, sizeof(key));
     key.data = (void *)keystr;
     key.size = (uint32_t)strlen(keystr);
     if ((ret = seq->open(seq, NULL, &key, DB_CREATE)) != 0) {
         (void)seq->close(seq, 0);
-        return (ret);
+        return ret;
     }
     *seqp = seq;
-    return (0);
+    return 0;
 }
 
 /*
@@ -316,11 +316,11 @@ static int m_seq_dir(const char *name, const char *arm)
     inc = strcmp(arm, "inc") == 0;
     sflags = inc ? DB_SEQ_INC : DB_SEQ_DEC;
     if ((ret = env_open(&dbenv, ENVFLAGS, 0)) != 0)
-        return (1);
+        return 1;
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, DB_AUTO_COMMIT, 0)) != 0) {
         verdict(name, "FAIL", "DB->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     if ((ret = seq_open(dbp, &seq, arm, sflags, 1000, 0, 0, 0)) != 0) {
         verdict(name, "FAIL", "sequence open (%s): %s", arm, db_strerror(ret));
@@ -355,7 +355,7 @@ static int m_seq_dir(const char *name, const char *arm)
 out:
     (void)dbp->close(dbp, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /*
@@ -376,11 +376,11 @@ static int m_seq_wrap(const char *name)
     int i, ret, nowrap_err, wrap_ok;
 
     if ((ret = env_open(&dbenv, ENVFLAGS, 0)) != 0)
-        return (1);
+        return 1;
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, DB_AUTO_COMMIT, 0)) != 0) {
         verdict(name, "FAIL", "DB->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
 
     /* Control: range [10,13], DB_SEQ_INC, NO wrap -- must exhaust. */
@@ -445,7 +445,7 @@ static int m_seq_wrap(const char *name)
 out:
     (void)dbp->close(dbp, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /*
@@ -464,11 +464,11 @@ static int m_seq_range(const char *name)
     int i, ret, bounded, unbounded;
 
     if ((ret = env_open(&dbenv, ENVFLAGS, 0)) != 0)
-        return (1);
+        return 1;
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, DB_AUTO_COMMIT, 0)) != 0) {
         verdict(name, "FAIL", "DB->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
 
     /* Bounded: [100,104] -> at most 5 values. */
@@ -518,7 +518,7 @@ static int m_seq_range(const char *name)
 out:
     (void)dbp->close(dbp, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /* -------------------------------------------------------------- DB_TXN_* */
@@ -541,14 +541,14 @@ static int m_txn_family(const char *name)
     int k, ret, famret, indret;
 
     if ((ret = env_open(&dbenv, ENVFLAGS, 0)) != 0)
-        return (1);
+        return 1;
     /* A short lock timeout so the independent arm cannot hang the test. */
     if ((ret = dbenv->set_timeout(dbenv, 1000000, DB_SET_LOCK_TIMEOUT)) != 0)
         (void)die("set_timeout", ret);
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, DB_AUTO_COMMIT, 0)) != 0) {
         verdict(name, "FAIL", "DB->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
 
     k = 42;
@@ -624,7 +624,7 @@ static int m_txn_family(const char *name)
 out:
     (void)dbp->close(dbp, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /*
@@ -670,7 +670,7 @@ static void *detect_thread(void *a)
         rejected = 0;
         (void)da->dbenv->lock_detect(da->dbenv, 0, DB_LOCK_EXPIRE, &rejected);
     }
-    return (NULL);
+    return NULL;
 }
 
 static int m_txn_wait(const char *name, const char *arm)
@@ -695,11 +695,11 @@ static int m_txn_wait(const char *name, const char *arm)
 	 */
     g_lk_timeout = 2000000;
     if ((ret = env_open(&dbenv, ENVFLAGS, DB_TXN_NOWAIT)) != 0)
-        return (1);
+        return 1;
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, DB_AUTO_COMMIT, 0)) != 0) {
         verdict(name, "FAIL", "DB->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     k = 7;
     fillval(vbuf, k);
@@ -766,7 +766,7 @@ static int m_txn_wait(const char *name, const char *arm)
 out:
     (void)dbp->close(dbp, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /* ----------------------------------------------------------- DB_CURSOR_* */
@@ -790,11 +790,11 @@ static int m_cursor_bulk(const char *name)
     int i, ret, missing, bad, qret;
 
     if ((ret = env_open(&dbenv, ENVFLAGS, 0)) != 0)
-        return (1);
+        return 1;
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, DB_AUTO_COMMIT, 0)) != 0) {
         verdict(name, "FAIL", "DB->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     if ((ret = dbenv->txn_begin(dbenv, NULL, &txn, 0)) != 0) {
         verdict(name, "FAIL", "txn_begin: %s", db_strerror(ret));
@@ -867,7 +867,7 @@ static int m_cursor_bulk(const char *name)
 out:
     (void)dbp->close(dbp, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /* ------------------------------------------------------------- DB_INORDER */
@@ -927,12 +927,12 @@ static int m_inorder(const char *name, const char *arm)
     isinorder = strcmp(arm, "inorder") == 0;
     sflags = isinorder ? DB_INORDER : 0;
     if ((ret = env_open(&dbenv, ENVFLAGS, 0)) != 0)
-        return (1);
+        return 1;
     if ((ret = db_open_t(dbenv, &dbp, "inorder.db", DB_QUEUE, DB_AUTO_COMMIT, sflags)) != 0) {
         verdict(name, "FAIL", "DB->open(queue, 0x%lx): %s", (unsigned long)sflags,
                 db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     for (i = 0; i < 64; i++) {
         fillval(vbuf, i);
@@ -1006,7 +1006,7 @@ static int m_inorder(const char *name, const char *arm)
 out:
     (void)dbp->close(dbp, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /* ------------------------------------------------------- DB_FREELIST_ONLY */
@@ -1032,11 +1032,11 @@ static int m_freelist_only(const char *name)
     int i, ret, survivors, missing, bad;
 
     if ((ret = env_open(&dbenv, ENVFLAGS, 0)) != 0)
-        return (1);
+        return 1;
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, DB_AUTO_COMMIT, 0)) != 0) {
         verdict(name, "FAIL", "DB->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     /* Fill, then delete the second half so there is a free list. */
     for (i = 0; i < 20000; i++) {
@@ -1123,7 +1123,7 @@ static int m_freelist_only(const char *name)
 out:
     (void)dbp->close(dbp, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /* ------------------------------------------------------------ DB_NOLOCKING */
@@ -1161,11 +1161,11 @@ static int m_nolocking(const char *name, const char *arm)
 	 * which excludes transactions.
 	 */
     if ((ret = env_open(&dbenv, DB_CREATE | DB_INIT_MPOOL | DB_INIT_LOCK, eflag)) != 0)
-        return (1);
+        return 1;
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, 0, 0)) != 0) {
         verdict(name, "FAIL", "DB->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     for (i = 0; i < NKEYS; i++) {
         fillval(vbuf, i);
@@ -1217,7 +1217,7 @@ static int m_nolocking(const char *name, const char *arm)
 out:
     (void)dbp->close(dbp, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /* ------------------------------------------------------------ DB_OVERWRITE */
@@ -1282,11 +1282,11 @@ static int ovw_all(int byte)
     int i;
 
     if (ovw_probe_len <= 0)
-        return (0);
+        return 0;
     for (i = 0; i < ovw_probe_len; i++)
         if ((unsigned char)ovw_probe[i] != (unsigned char)byte)
-            return (0);
-    return (1);
+            return 0;
+    return 1;
 }
 
 static int m_overwrite(const char *name, const char *arm)
@@ -1309,16 +1309,16 @@ static int m_overwrite(const char *name, const char *arm)
     ovw_probe_len = 0;
     if ((ret = db_env_set_func_unlink(ovw_unlink)) != 0) {
         verdict(name, "FAIL", "db_env_set_func_unlink: %s", db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     /* Create and populate an environment so the region file has content. */
     if ((ret = env_open(&dbenv, ENVFLAGS, eflag)) != 0)
-        return (1);
+        return 1;
     if ((ret = db_open_t(dbenv, &dbp, "victim.db", DB_BTREE, DB_AUTO_COMMIT, 0)) != 0) {
         verdict(name, "FAIL", "DB->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     for (i = 0; i < NKEYS; i++) {
         fillval(vbuf, i);
@@ -1332,7 +1332,7 @@ static int m_overwrite(const char *name, const char *arm)
             verdict(name, "FAIL", "put: %s", db_strerror(ret));
             (void)dbp->close(dbp, 0);
             (void)dbenv->close(dbenv, 0);
-            return (1);
+            return 1;
         }
     }
     if ((ret = dbp->close(dbp, 0)) != 0)
@@ -1350,14 +1350,14 @@ static int m_overwrite(const char *name, const char *arm)
     dbenv->set_errpfx(dbenv, "flag_misc");
     if (eflag != 0 && (ret = dbenv->set_flags(dbenv, eflag, 1)) != 0) {
         verdict(name, "FAIL", "set_flags(DB_OVERWRITE): %s", db_strerror(ret));
-        return (1);
+        return 1;
     }
     printf("OVERWRITE arm=%s flags=0x%lx removing env, watching %s\n", arm, (unsigned long)eflag,
            ovw_target);
     (void)fflush(stdout);
     if ((ret = dbenv->remove(dbenv, HOME, DB_FORCE)) != 0) {
         verdict(name, "FAIL", "DB_ENV->remove: %s (%d)", db_strerror(ret), ret);
-        return (1);
+        return 1;
     }
 
     if (!ovw_probe_seen) {
@@ -1365,7 +1365,7 @@ static int m_overwrite(const char *name, const char *arm)
                 "the unlink hook never saw %s removed -- nothing was "
                 "probed, so no claim about its contents can be made",
                 ovw_target);
-        return (1);
+        return 1;
     }
     overwritten = ovw_all(0xff) || ovw_all(0x00);
     /* A region file's first bytes are structure, never all one value. */
@@ -1408,7 +1408,7 @@ static int m_overwrite(const char *name, const char *arm)
                     "unlink time (first byte 0x%02x over %d bytes)",
                     ovw_target, (unsigned char)ovw_probe[0], ovw_probe_len);
     }
-    return (fails != 0);
+    return fails != 0;
 }
 
 /* -------------------------------------------------- DB_HOTBACKUP_IN_PROGRESS */
@@ -1437,13 +1437,13 @@ static int m_hotbackup(const char *name)
     int i, ret, set_seen, clear_seen;
 
     if ((ret = env_open(&dbenv, ENVFLAGS, 0)) != 0)
-        return (1);
+        return 1;
     if ((ret = dbenv->set_lg_max(dbenv, 64 * 1024)) != 0)
         (void)die("set_lg_max", ret);
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, DB_AUTO_COMMIT, 0)) != 0) {
         verdict(name, "FAIL", "DB->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     for (i = 0; i < 2000; i++) {
         if ((ret = dbenv->txn_begin(dbenv, NULL, &txn, 0)) != 0) {
@@ -1505,7 +1505,7 @@ static int m_hotbackup(const char *name)
 out:
     (void)dbp->close(dbp, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /* ------------------------------------------------------------- DB_STAT_* */
@@ -1527,13 +1527,13 @@ static int stat_capture(DB_ENV *dbenv, const char *path, int rep, uint32_t flags
 
     if ((fp = fopen(path, "w")) == NULL) {
         fprintf(stderr, "fopen %s: %s\n", path, strerror(errno));
-        return (EIO);
+        return EIO;
     }
     dbenv->set_msgfile(dbenv, fp);
     ret = rep ? dbenv->rep_stat_print(dbenv, flags) : dbenv->lock_stat_print(dbenv, flags);
     dbenv->set_msgfile(dbenv, NULL);
     (void)fclose(fp);
-    return (ret);
+    return ret;
 }
 
 /* Does FILE contain NEEDLE?  -1 when the file cannot be read at all. */
@@ -1544,7 +1544,7 @@ static int file_has(const char *path, const char *needle)
     int found;
 
     if ((fp = fopen(path, "r")) == NULL)
-        return (-1);
+        return -1;
     found = 0;
     while (fgets(line, sizeof(line), fp) != NULL)
         if (strstr(line, needle) != NULL) {
@@ -1552,7 +1552,7 @@ static int file_has(const char *path, const char *needle)
             break;
         }
     (void)fclose(fp);
-    return (found);
+    return found;
 }
 
 /* Size of FILE, or -1. */
@@ -1577,11 +1577,11 @@ static int m_stat_sections(const char *name)
     long plain_sz;
 
     if ((ret = env_open(&dbenv, ENVFLAGS, 0)) != 0)
-        return (1);
+        return 1;
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, DB_AUTO_COMMIT, 0)) != 0) {
         verdict(name, "FAIL", "DB->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     /*
 	 * Hold real locks while the stats are printed: DB_STAT_LOCK_OBJECTS
@@ -1688,7 +1688,7 @@ static int m_stat_sections(const char *name)
 out:
     (void)dbp->close(dbp, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /*
@@ -1714,13 +1714,13 @@ static int m_stat_summary(const char *name)
                 "has no replication support, so DB_STAT_SUMMARY has no "
                 "rep region to summarise",
                 db_strerror(ret));
-        return (0);
+        return 0;
     }
     if ((ret = stat_capture(dbenv, "rep_plain.txt", 1, 0)) != 0 ||
         (ret = stat_capture(dbenv, "rep_summ.txt", 1, DB_STAT_SUMMARY)) != 0) {
         verdict(name, "FAIL", "rep_stat_print: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     plain_sz = file_size("rep_plain.txt");
     summ_sz = file_size("rep_summ.txt");
@@ -1743,7 +1743,7 @@ static int m_stat_summary(const char *name)
                 "rep_stat_print (%ld vs %ld bytes)",
                 summ_sz, plain_sz);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /* ------------------------------------------------------- DB->verify flags */
@@ -1784,7 +1784,7 @@ static int m_verify_flags(const char *name)
     const char *marker = "zzmarkerzz";
 
     if ((ret = env_open(&dbenv, ENVFLAGS, 0)) != 0)
-        return (1);
+        return 1;
     /*
 	 * A NAMED SUBDATABASE, because DB_ORDERCHKONLY requires one.  The same
 	 * file is used by every arm, so all four grade the same bytes.
@@ -1792,13 +1792,13 @@ static int m_verify_flags(const char *name)
     if ((ret = db_create(&dbp, dbenv, 0)) != 0) {
         verdict(name, "FAIL", "db_create: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     if ((ret = dbp->open(dbp, NULL, DBFILE, "sub1", DB_BTREE, DB_CREATE | DB_AUTO_COMMIT, 0600)) !=
         0) {
         verdict(name, "FAIL", "DB->open(subdb): %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     /* A distinctive printable value the salvage output must contain. */
     for (i = 0; i < 200; i++) {
@@ -1914,7 +1914,7 @@ out:
     if (dbp != NULL)
         (void)dbp->close(dbp, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /* ------------------------------------------------------------- DB_NOFLUSH */
@@ -1980,17 +1980,17 @@ static int noflush_child(int noflush, int priv)
 
     oflags = DB_CREATE | DB_INIT_MPOOL | (priv ? DB_PRIVATE : 0);
     if ((ret = db_env_create(&dbenv, 0)) != 0)
-        return (2);
+        return 2;
     dbenv->set_errfile(dbenv, stderr);
     dbenv->set_errpfx(dbenv, "flag_misc");
     if (noflush && (ret = dbenv->set_flags(dbenv, DB_NOFLUSH, 1)) != 0)
-        return (3);
+        return 3;
     if ((ret = dbenv->open(dbenv, HOME, oflags, 0600)) != 0)
-        return (4);
+        return 4;
     if ((ret = db_create(&dbp, dbenv, 0)) != 0)
-        return (2);
+        return 2;
     if ((ret = dbp->open(dbp, NULL, DBFILE, NULL, DB_BTREE, DB_CREATE, 0600)) != 0)
-        return (5);
+        return 5;
     for (i = 0; i < 2000; i++) {
         fillval(vbuf, i);
         memset(&key, 0, sizeof(key));
@@ -2000,7 +2000,7 @@ static int noflush_child(int noflush, int priv)
         data.data = vbuf;
         data.size = VALBYTES;
         if ((ret = dbp->put(dbp, NULL, &key, &data, 0)) != 0)
-            return (6);
+            return 6;
     }
     for (i = 0; i < 2000; i++) {
         memset(&key, 0, sizeof(key));
@@ -2008,11 +2008,11 @@ static int noflush_child(int noflush, int priv)
         key.data = &i;
         key.size = sizeof(i);
         if (dbp->get(dbp, NULL, &key, &data, 0) != 0)
-            return (7);
+            return 7;
     }
     (void)dbp->close(dbp, DB_NOSYNC);
     (void)dbenv->close(dbenv, 0);
-    return (0);
+    return 0;
 }
 
 /*
@@ -2028,11 +2028,11 @@ static int run_noflush_arm(int noflush, int priv, int *sigp)
 
     *sigp = 0;
     if ((pid = fork()) < 0)
-        return (-1000);
+        return -1000;
     if (pid == 0)
         _exit(noflush_child(noflush, priv));
     if (waitpid(pid, &status, 0) < 0)
-        return (-1000);
+        return -1000;
     if (WIFSIGNALED(status)) {
         *sigp = WTERMSIG(status);
         return (-WTERMSIG(status));
@@ -2081,7 +2081,7 @@ static int m_noflush(const char *name, const char *arm)
                     "arm=default both a shared and a private "
                     "environment created, filled with 2000 records and "
                     "read back");
-        return (fails != 0);
+        return fails != 0;
     }
 
     if (drc == 0 && prc == 0)
@@ -2110,7 +2110,7 @@ static int m_noflush(const char *name, const char *arm)
                 "rc=%d sig=%d, private rc=%d sig=%d -- this is a different "
                 "defect and needs its own diagnosis",
                 drc, dsig, prc, psig);
-    return (fails != 0);
+    return fails != 0;
 }
 
 int main(int argc, char *argv[])
@@ -2120,7 +2120,7 @@ int main(int argc, char *argv[])
 
     if (argc < 2) {
         fprintf(stderr, "usage: %s <mode> [arm]\n", argv[0]);
-        return (2);
+        return 2;
     }
     mode = argv[1];
     arm = argc > 2 ? argv[2] : "";
@@ -2157,7 +2157,7 @@ int main(int argc, char *argv[])
         rc = m_noflush(mode, arm);
     else {
         fprintf(stderr, "unknown mode: %s\n", mode);
-        return (2);
+        return 2;
     }
-    return (rc != 0 || fails != 0 ? 1 : 0);
+    return rc != 0 || fails != 0 ? 1 : 0;
 }

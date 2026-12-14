@@ -39,12 +39,12 @@ int __txn_stat_pp(DB_ENV *dbenv, DB_TXN_STAT **statp, uint32_t flags)
     ENV_REQUIRES_CONFIG(env, env->tx_handle, "DB_ENV->txn_stat", DB_INIT_TXN);
 
     if ((ret = __db_fchk(env, "DB_ENV->txn_stat", flags, DB_STAT_CLEAR)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__txn_stat(env, statp, flags)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -70,7 +70,7 @@ static int __txn_stat(ENV *env, DB_TXN_STAT **statp, uint32_t flags)
     nbytes = sizeof(DB_TXN_STAT) + sizeof(DB_TXN_ACTIVE) * maxtxn;
     if ((ret = __os_umalloc(env, nbytes, &stats)) != 0) {
         TXN_SYSTEM_UNLOCK(env);
-        return (ret);
+        return ret;
     }
 
     memcpy(stats, &region->stat, sizeof(region->stat));
@@ -122,7 +122,7 @@ static int __txn_stat(ENV *env, DB_TXN_STAT **statp, uint32_t flags)
     TXN_SYSTEM_UNLOCK(env);
 
     *statp = stats;
-    return (0);
+    return 0;
 }
 
 /*
@@ -143,12 +143,12 @@ int __txn_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
     if ((ret = __db_fchk(env, "DB_ENV->txn_stat_print", flags,
                          DB_STAT_ALL | DB_STAT_ALLOC | DB_STAT_CLEAR)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__txn_stat_print(env, flags)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -167,13 +167,13 @@ int __txn_stat_print(ENV *env, uint32_t flags)
     if (flags == 0 || LF_ISSET(DB_STAT_ALL)) {
         ret = __txn_print_stats(env, orig_flags);
         if (flags == 0 || ret != 0)
-            return (ret);
+            return ret;
     }
 
     if (LF_ISSET(DB_STAT_ALL) && (ret = __txn_print_all(env, orig_flags)) != 0)
-        return (ret);
+        return ret;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -193,7 +193,7 @@ static int __txn_print_stats(ENV *env, uint32_t flags)
     dbenv = env->dbenv;
 
     if ((ret = __txn_stat(env, &sp, flags)) != 0)
-        return (ret);
+        return ret;
 
     if (LF_ISSET(DB_STAT_ALL))
         __db_msg(env, "Default transaction region information:");
@@ -274,7 +274,7 @@ static int __txn_print_stats(ENV *env, uint32_t flags)
 
     __os_ufree(env, sp);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -317,45 +317,45 @@ static int __txn_print_all(ENV *env, uint32_t flags)
     __db_msg(env, "%s", DB_GLOBAL(db_line));
     TXN_SYSTEM_UNLOCK(env);
 
-    return (0);
+    return 0;
 }
 
 static char *__txn_status(DB_TXN_ACTIVE *txn)
 {
     switch (txn->status) {
     case TXN_ABORTED:
-        return ("aborted");
+        return "aborted";
     case TXN_COMMITTED:
-        return ("committed");
+        return "committed";
     case TXN_NEED_ABORT:
-        return ("need abort");
+        return "need abort";
     case TXN_PREPARED:
-        return ("prepared");
+        return "prepared";
     case TXN_RUNNING:
-        return ("running");
+        return "running";
     default:
         break;
     }
-    return ("unknown state");
+    return "unknown state";
 }
 
 static char *__txn_xa_status(DB_TXN_ACTIVE *txn)
 {
     switch (txn->xa_status) {
     case TXN_XA_ACTIVE:
-        return ("xa active");
+        return "xa active";
     case TXN_XA_DEADLOCKED:
-        return ("xa deadlock");
+        return "xa deadlock";
     case TXN_XA_IDLE:
-        return ("xa idle");
+        return "xa idle";
     case TXN_XA_PREPARED:
-        return ("xa prepared");
+        return "xa prepared";
     case TXN_XA_ROLLEDBACK:
-        return ("xa rollback");
+        return "xa rollback";
     default:
         break;
     }
-    return ("no xa state");
+    return "no xa state";
 }
 
 static void __txn_gid(ENV *env, DB_MSGBUF *mbp, DB_TXN_ACTIVE *txn)
@@ -386,10 +386,10 @@ static int __txn_compare(const void *a1, const void *b1)
     b = b1;
 
     if (a->txnid > b->txnid)
-        return (1);
+        return 1;
     if (a->txnid < b->txnid)
-        return (-1);
-    return (0);
+        return -1;
+    return 0;
 }
 
 #else /* !HAVE_STATISTICS */

@@ -49,7 +49,7 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
     /* If we have it exclusively then its already dirty. */
     if (F_ISSET(bhp, BH_EXCLUSIVE)) {
         DB_ASSERT(env, F_ISSET(bhp, BH_DIRTY));
-        return (0);
+        return 0;
     }
 
     if (flags == 0)
@@ -59,7 +59,7 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
     if (F_ISSET(dbmfp, MP_READONLY)) {
         __db_errx(env, DB_STR_A("3008", "%s: dirty flag set for readonly file page", "%s"),
                   __memp_fn(dbmfp));
-        return (EACCES);
+        return EACCES;
     }
 
     for (ancestor = txn; ancestor != NULL && ancestor->parent != NULL; ancestor = ancestor->parent)
@@ -73,7 +73,7 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
             __db_errx(env, DB_STR_A("3009", "%s: error releasing a read-only page", "%s"),
                       __memp_fn(dbmfp));
             atomic_dec(env, &bhp->ref);
-            return (ret);
+            return ret;
         }
         if ((ret = __memp_fget(dbmfp, &pgno, ip, txn, flags, addrp)) != 0) {
             /*
@@ -85,7 +85,7 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
                 __db_errx(env, DB_STR_A("3010", "%s: error getting a page for writing", "%s"),
                           __memp_fn(dbmfp));
             atomic_dec(env, &bhp->ref);
-            return (ret);
+            return ret;
         }
         atomic_dec(env, &bhp->ref);
 
@@ -98,7 +98,7 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
         pgaddr = *(void **)addrp;
         bhp = (BH *)((uint8_t *)pgaddr - SSZA(BH, buf));
         DB_ASSERT(env, pgno == bhp->pgno);
-        return (0);
+        return 0;
     }
 
     infop = &dbmp->reginfo[bhp->region];
@@ -129,7 +129,7 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
     MVCC_MPROTECT(bhp->buf, mfp->pagesize, PROT_READ | PROT_WRITE);
 #endif
     DB_ASSERT(env, !F_ISSET(bhp, BH_DIRTY) || atomic_read_relaxed(&hp->hash_page_dirty) != 0);
-    return (0);
+    return 0;
 }
 
 /*
@@ -154,5 +154,5 @@ int __memp_shared(DB_MPOOLFILE *dbmfp, void *pgaddr)
     MUTEX_UNLOCK(env, bhp->mtx_buf);
     MUTEX_READLOCK(env, bhp->mtx_buf);
 
-    return (0);
+    return 0;
 }

@@ -33,7 +33,7 @@ int __os_aio_create(ENV *env, uint32_t depth, DB_AIO_CONTEXT **ctxp)
 
     *ctxp = NULL;
     if ((ret = __os_calloc(env, 1, sizeof(DB_AIO_CONTEXT), &ctx)) != 0)
-        return (ret);
+        return ret;
     ctx->depth = depth == 0 ? DB_AIO_DEFAULT_DEPTH : depth;
     ctx->backend = NULL; /* synchronous fallback */
     ctx->priv = NULL;
@@ -47,7 +47,7 @@ int __os_aio_create(ENV *env, uint32_t depth, DB_AIO_CONTEXT **ctxp)
 	 */
     if ((ret = __mutex_alloc(env, MTX_MPOOL_AIO, DB_MUTEX_PROCESS_ONLY, &ctx->mtx_aio)) != 0) {
         __os_free(env, ctx);
-        return (ret);
+        return ret;
     }
 
     /*
@@ -79,7 +79,7 @@ int __os_aio_create(ENV *env, uint32_t depth, DB_AIO_CONTEXT **ctxp)
         (void)__os_aio_pool_init(env, ctx);
 #endif
     *ctxp = ctx;
-    return (0);
+    return 0;
 }
 
 /*
@@ -101,7 +101,7 @@ int __os_aio_submit(ENV *env, DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
                   (uint8_t *)aio->buf, &nio);
     if (aio->done != NULL)
         aio->done(env, aio->cookie, ret);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -115,7 +115,7 @@ int __os_aio_reap(ENV *env, DB_AIO_CONTEXT *ctx, int max, int wait)
         return (ctx->backend->reap(env, ctx, max, wait));
 
     /* Synchronous fallback: nothing is ever outstanding. */
-    return (0);
+    return 0;
 }
 
 /*
@@ -128,12 +128,12 @@ int __os_aio_destroy(ENV *env, DB_AIO_CONTEXT *ctx)
 
     ret = 0;
     if (ctx == NULL)
-        return (0);
+        return 0;
     if (ctx->backend != NULL && ctx->backend->destroy != NULL)
         ret = ctx->backend->destroy(env, ctx);
     (void)__mutex_free(env, &ctx->mtx_aio);
     __os_free(env, ctx);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -142,7 +142,7 @@ int __os_aio_destroy(ENV *env, DB_AIO_CONTEXT *ctx)
  */
 int __os_aio_available(ENV *env)
 {
-    return (0); /* overridden per-context; see __os_aio_ctx_available */
+    return 0; /* overridden per-context; see __os_aio_ctx_available */
 }
 
 /*
@@ -153,5 +153,5 @@ int __os_aio_available(ENV *env)
  */
 int __os_aio_ctx_available(DB_AIO_CONTEXT *ctx)
 {
-    return (ctx != NULL && ctx->backend != NULL);
+    return ctx != NULL && ctx->backend != NULL;
 }

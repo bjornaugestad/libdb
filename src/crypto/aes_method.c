@@ -43,7 +43,7 @@ int __aes_setup(ENV *env, DB_CIPHER *db_cipher)
     db_cipher->encrypt = __aes_encrypt;
     db_cipher->init = __aes_init;
     if ((ret = __os_calloc(env, 1, sizeof(AES_CIPHER), &aes_cipher)) != 0)
-        return (ret);
+        return ret;
 #ifdef HAVE_CRYPTO_IPP
     /*
 	 * IPP AES encryption context size can only be obtained through this
@@ -52,15 +52,15 @@ int __aes_setup(ENV *env, DB_CIPHER *db_cipher)
 	 */
     if ((ipp_ret = ippsRijndael128GetSize(&ctx_size)) != ippStsNoErr) {
         __aes_err(env, (int)ipp_ret);
-        return (EAGAIN);
+        return EAGAIN;
     }
     if ((ret = __os_malloc(env, ctx_size, &aes_cipher->ipp_ctx)) != 0) {
         __os_free(env, aes_cipher);
-        return (ret);
+        return ret;
     }
 #endif
     db_cipher->data = aes_cipher;
-    return (0);
+    return 0;
 }
 
 /*
@@ -73,7 +73,7 @@ int __aes_setup(ENV *env, DB_CIPHER *db_cipher)
 u_int __aes_adj_size(size_t len)
 {
     if (len % DB_AES_CHUNK == 0)
-        return (0);
+        return 0;
     return (DB_AES_CHUNK - (u_int)(len % DB_AES_CHUNK));
 }
 
@@ -90,7 +90,7 @@ int __aes_close(ENV *env, void *data)
     __os_free(env, aes_cipher->ipp_ctx);
 #endif
     __os_free(env, data);
-    return (0);
+    return 0;
 }
 
 /*
@@ -112,16 +112,16 @@ int __aes_decrypt(ENV *env, void *aes_data, void *iv, uint8_t *cipher, size_t ci
 
     aes = (AES_CIPHER *)aes_data;
     if (iv == NULL || cipher == NULL)
-        return (EINVAL);
+        return EINVAL;
     if ((cipher_len % DB_AES_CHUNK) != 0)
-        return (EINVAL);
+        return EINVAL;
 
 #ifdef HAVE_CRYPTO_IPP
     if ((ipp_ret = ippsRijndael128DecryptCBC((const Ipp8u *)cipher, (Ipp8u *)cipher, cipher_len,
                                              (IppsRijndael128Spec *)aes->ipp_ctx, (const Ipp8u *)iv,
                                              0)) != ippStsNoErr) {
         __aes_err(env, (int)ipp_ret);
-        return (EAGAIN);
+        return EAGAIN;
     }
 #else
     /*
@@ -129,16 +129,16 @@ int __aes_decrypt(ENV *env, void *aes_data, void *iv, uint8_t *cipher, size_t ci
 	 */
     if ((ret = __db_cipherInit(&c, MODE_CBC, iv)) < 0) {
         __aes_err(env, ret);
-        return (EAGAIN);
+        return EAGAIN;
     }
 
     /* Do the decryption */
     if ((ret = __db_blockDecrypt(&c, &aes->decrypt_ki, cipher, cipher_len * 8, cipher)) < 0) {
         __aes_err(env, ret);
-        return (EAGAIN);
+        return EAGAIN;
     }
 #endif
-    return (0);
+    return 0;
 }
 
 /*
@@ -161,9 +161,9 @@ int __aes_encrypt(ENV *env, void *aes_data, void *iv, uint8_t *data, size_t data
 
     aes = (AES_CIPHER *)aes_data;
     if (aes == NULL || data == NULL)
-        return (EINVAL);
+        return EINVAL;
     if ((data_len % DB_AES_CHUNK) != 0)
-        return (EINVAL);
+        return EINVAL;
     /*
 	 * Generate the IV here.  We store it in a tmp IV because
 	 * the IV might be stored within the data we are encrypting
@@ -174,14 +174,14 @@ int __aes_encrypt(ENV *env, void *aes_data, void *iv, uint8_t *data, size_t data
 	 * want on here.
 	 */
     if ((ret = __db_generate_iv(env, tmp_iv)) != 0)
-        return (ret);
+        return ret;
 
 #ifdef HAVE_CRYPTO_IPP
     if ((ipp_ret = ippsRijndael128EncryptCBC((const Ipp8u *)data, (Ipp8u *)data, data_len,
                                              (IppsRijndael128Spec *)aes->ipp_ctx,
                                              (const Ipp8u *)tmp_iv, 0)) != ippStsNoErr) {
         __aes_err(env, (int)ipp_ret);
-        return (EAGAIN);
+        return EAGAIN;
     }
 #else
     /*
@@ -189,17 +189,17 @@ int __aes_encrypt(ENV *env, void *aes_data, void *iv, uint8_t *data, size_t data
 	 */
     if ((ret = __db_cipherInit(&c, MODE_CBC, (char *)tmp_iv)) < 0) {
         __aes_err(env, ret);
-        return (EAGAIN);
+        return EAGAIN;
     }
 
     /* Do the encryption */
     if ((ret = __db_blockEncrypt(&c, &aes->encrypt_ki, data, data_len * 8, data)) < 0) {
         __aes_err(env, ret);
-        return (EAGAIN);
+        return EAGAIN;
     }
 #endif
     memcpy(iv, tmp_iv, DB_IV_BYTES);
-    return (0);
+    return 0;
 }
 
 /*
@@ -229,7 +229,7 @@ static int __aes_derivekeys(ENV *env, DB_CIPHER *db_cipher, uint8_t *passwd, siz
     uint32_t temp[DB_MAC_KEY / 4];
 
     if (passwd == NULL)
-        return (EINVAL);
+        return EINVAL;
 
     aes = (AES_CIPHER *)db_cipher->data;
 
@@ -244,19 +244,19 @@ static int __aes_derivekeys(ENV *env, DB_CIPHER *db_cipher, uint8_t *passwd, siz
     if ((ipp_ret = ippsRijndael128Init((const Ipp8u *)temp, IppsRijndaelKey128,
                                        (IppsRijndael128Spec *)aes->ipp_ctx)) != ippStsNoErr) {
         __aes_err(env, (int)ipp_ret);
-        return (EAGAIN);
+        return EAGAIN;
     }
 #else
     if ((ret = __db_makeKey(&aes->encrypt_ki, DIR_ENCRYPT, DB_AES_KEYLEN, (char *)temp)) != TRUE) {
         __aes_err(env, ret);
-        return (EAGAIN);
+        return EAGAIN;
     }
     if ((ret = __db_makeKey(&aes->decrypt_ki, DIR_DECRYPT, DB_AES_KEYLEN, (char *)temp)) != TRUE) {
         __aes_err(env, ret);
-        return (EAGAIN);
+        return EAGAIN;
     }
 #endif
-    return (0);
+    return 0;
 }
 
 /*

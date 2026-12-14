@@ -28,7 +28,7 @@ int __repmgr_init_print(ENV *env, DB_DISTAB *dtabp)
     int ret;
 
     if ((ret = __db_add_recovery_int(env, dtabp, __repmgr_member_print, DB___repmgr_member)) != 0)
-        return (ret);
-    return (0);
+        return ret;
+    return 0;
 }
 #endif /* HAVE_REPLICATION_THREADS */

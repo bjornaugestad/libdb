@@ -122,7 +122,7 @@ const DB_LSN *lsnp;
 int eid;
 uint32_t flags;
 {
-    return (0);
+    return 0;
 }
 
 static void noop_dispatch(dbenv, chan, request, nsegs, flags) DB_ENV *dbenv;
@@ -772,7 +772,7 @@ char *argv[];
     clean_home(HOME_BASE);
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "FAIL: db_env_create: %s\n", db_strerror(ret));
-        return (2);
+        return 2;
     }
     dbenv->set_errpfx(dbenv, "cov_rep_api-base");
     dbenv->set_errfile(dbenv, NULL);
@@ -784,7 +784,7 @@ char *argv[];
                            0600)) != 0) {
         fprintf(stderr, "FAIL: open base rep env: %s\n", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (2);
+        return 2;
     }
     /* Post-open: the REP_ON(env) half of every setter/getter. */
     rep_config_roundtrip(dbenv, 1);
@@ -804,7 +804,7 @@ char *argv[];
     clean_home(HOME_MGR);
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "FAIL: db_env_create: %s\n", db_strerror(ret));
-        return (2);
+        return 2;
     }
     dbenv->set_errpfx(dbenv, "cov_rep_api-mgr");
     dbenv->set_errfile(dbenv, NULL);
@@ -815,7 +815,7 @@ char *argv[];
                            0600)) != 0) {
         fprintf(stderr, "FAIL: open repmgr env: %s\n", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (2);
+        return 2;
     }
     repmgr_knobs(dbenv);
     repmgr_before_start(dbenv);
@@ -825,8 +825,8 @@ char *argv[];
     printf("cov_rep_api: %d checks, %d failures\n", checks, fails);
     if (fails != 0) {
         printf("cov_rep_api: FAIL\n");
-        return (1);
+        return 1;
     }
     printf("cov_rep_api: PASS\n");
-    return (0);
+    return 0;
 }

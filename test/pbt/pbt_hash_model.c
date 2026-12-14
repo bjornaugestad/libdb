@@ -57,12 +57,12 @@ static DB *open_inmem_hash(void)
 {
     DB *dbp = NULL;
     if (db_create(&dbp, NULL, 0) != 0)
-        return (NULL);
+        return NULL;
     if (dbp->open(dbp, NULL, NULL, NULL, DB_HASH, DB_CREATE, 0600) != 0) {
         (void)dbp->close(dbp, 0);
-        return (NULL);
+        return NULL;
     }
-    return (dbp);
+    return dbp;
 }
 
 /* Assert the subject DB agrees with the model for key index ki. */
@@ -77,16 +77,16 @@ static int check_key(DB *dbp, const struct model_ent *m, int ki)
     ret = dbp->get(dbp, NULL, &k, &out, 0);
     if (m->present) {
         if (ret != 0)
-            return (0);
+            return 0;
         if (out.size != m->vlen)
-            return (0);
+            return 0;
         if (m->vlen != 0 && memcmp(out.data, m->val, m->vlen) != 0)
-            return (0);
+            return 0;
     } else {
         if (ret != DB_NOTFOUND)
-            return (0);
+            return 0;
     }
-    return (1);
+    return 1;
 }
 
 static void prop_hash_matches_model(hegel_test_case *tc, void *u)

@@ -54,7 +54,7 @@ bdb_RandCommand(interp, objc, objv)
 		 */
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 #ifdef	HAVE_RANDOM
 		ret = random();
@@ -69,18 +69,18 @@ bdb_RandCommand(interp, objc, objv)
 		 */
 		if (objc != 4) {
 			Tcl_WrongNumArgs(interp, 2, objv, "lo hi");
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		if ((result =
 		    Tcl_GetIntFromObj(interp, objv[2], &lo)) != TCL_OK)
-			return (result);
+			return result;
 		if ((result =
 		    Tcl_GetIntFromObj(interp, objv[3], &hi)) != TCL_OK)
-			return (result);
+			return result;
 		if (lo < 0 || hi < 0) {
 			Tcl_SetResult(interp,
 			    "Range value less than 0", TCL_STATIC);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 
 		_debug_check();
@@ -97,7 +97,7 @@ bdb_RandCommand(interp, objc, objv)
 		 */
 		if (objc != 3) {
 			Tcl_WrongNumArgs(interp, 2, objv, "seed");
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		if ((result =
 		    Tcl_GetIntFromObj(interp, objv[2], &lo)) == TCL_OK) {
@@ -117,7 +117,7 @@ bdb_RandCommand(interp, objc, objv)
 	 */
 	if (result == TCL_OK && res)
 		Tcl_SetObjResult(interp, res);
-	return (result);
+	return result;
 }
 
 /*
@@ -136,7 +136,7 @@ tcl_LockMutex(dbenv, mutex)
 	 * a maintenance burden, and it's just not worth it.
 	 */ 
 	MUTEX_LOCK(dbenv->env, mutex);
-	return (0);
+	return 0;
 }
 
 /*
@@ -148,5 +148,5 @@ tcl_UnlockMutex(dbenv, mutex)
 	db_mutex_t mutex;
 {
 	MUTEX_UNLOCK(dbenv->env, mutex);
-	return (0);
+	return 0;
 }

@@ -120,7 +120,7 @@ static int hoff_cmp(a, b) const void *a, *b;
 {
     uint32_t x = *(const uint32_t *)a, y = *(const uint32_t *)b;
 
-    return (x < y ? -1 : x > y ? 1 : 0);
+    return x < y ? -1 : x > y ? 1 : 0;
 }
 
 static void hoff_pct(tag, v, n, out) const char *tag;

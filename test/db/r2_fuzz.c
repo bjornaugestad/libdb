@@ -57,7 +57,7 @@ static int verify(const char *path, uint32_t fl)
     d->set_flags(d, fl);
     d->set_errfile(d, stderr);
     r = d->verify(d, path, NULL, NULL, 0);
-    return (r);
+    return r;
 }
 
 int main(int argc, char **argv)
@@ -89,7 +89,7 @@ int main(int argc, char **argv)
         d->set_pagesize(d, 512);
         if ((r = d->open(d, NULL, path, NULL, DB_BTREE, DB_CREATE, 0644)) != 0) {
             printf("open %d\n", r);
-            return (2);
+            return 2;
         }
         /* Pins live only within one handle lifetime. */
         np = rand() % 3;
@@ -189,5 +189,5 @@ int main(int argc, char **argv)
     (void)unlink(path);
     printf("seed %u %s ops=%d: %s\n", seed, fl == DB_DUPSORT ? "DUPSORT" : "DUP", op,
            bad ? "FAIL" : "PASS");
-    return (bad);
+    return bad;
 }

@@ -35,7 +35,7 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
     isbad = 0;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * If we came through __db_vrfy_pagezero, we have already checked the
@@ -223,7 +223,7 @@ int __ram_vrfy_leaf(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t
     isbad = 0;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-        return (ret);
+        return ret;
 
     if (TYPE(h) != P_LRECNO) {
         ret = __db_unknown_path(env, "__ram_vrfy_leaf");
@@ -317,7 +317,7 @@ int __bam_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
     isbad = 0;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-        return (ret);
+        return ret;
 
     switch (TYPE(h)) {
     case P_IBTREE:
@@ -409,7 +409,7 @@ static int __ram_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
     pagelayout = NULL;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-        return (ret);
+        return ret;
 
     if (TYPE(h) != P_IRECNO) {
         ret = __db_unknown_path(env, "__ram_vrfy_inp");
@@ -520,7 +520,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
     nentries = 0;
     memset(&child, 0, sizeof(VRFY_CHILDINFO));
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-        return (ret);
+        return ret;
 
     switch (TYPE(h)) {
     case P_IBTREE:
@@ -874,7 +874,7 @@ int __bam_vrfy_itemorder(DB *dbp, VRFY_DBINFO *vdp, DB_THREAD_INFO *ip, PAGE *h,
 	 */
     if (vdp != NULL) {
         if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-            return (ret);
+            return ret;
         nentries = pip->entries;
     } else
         pip = NULL;
@@ -1216,7 +1216,7 @@ int __bam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *l
     pgset = vdp->pgset;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, meta_pgno, &mip)) != 0)
-        return (ret);
+        return ret;
 
     if ((ret = __db_vrfy_pgset_get(pgset, vdp->thread_info, vdp->txn, meta_pgno, (int *)&p)) != 0)
         goto err;
@@ -1295,7 +1295,7 @@ err:
         ret = t_ret;
     if (rip != NULL && ((t_ret = __db_vrfy_putpageinfo(env, vdp, rip)) != 0) && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1346,7 +1346,7 @@ int __bam_vrfy_subtree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, void *l, void 
         __db_vrfy_struct_feedback(dbp, vdp);
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-        return (ret);
+        return ret;
 
     cc = NULL;
     level = pip->bt_level;
@@ -1949,7 +1949,7 @@ static int __bam_vrfy_treeorder(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, BINTERNAL 
 	 * pages legally may be.
 	 */
     if (NUM_ENT(h) == 0)
-        return (0);
+        return 0;
 
     switch (TYPE(h)) {
     case P_IBTREE:
@@ -1965,7 +1965,7 @@ static int __bam_vrfy_treeorder(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, BINTERNAL 
 
     if ((ret = __db_cursor_int(dbp, ip, NULL, DB_BTREE, PGNO_INVALID, 0, DB_LOCK_INVALIDID,
                                &dbc)) != 0)
-        return (ret);
+        return ret;
     /*
 	 * The key on page h, the child page, is more likely to be
 	 * an overflow page, so we pass its offset, rather than lp/rp's,
@@ -2046,7 +2046,7 @@ err:
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2439,7 +2439,7 @@ err:
     if ((t_ret = __db_salvage_markdone(vdp, pgno)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2483,7 +2483,7 @@ int __bam_salvage_walkdupint(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, DBT *key, void 
         flags &= ~LF_ISSET(DB_SA_SKIPFIRSTKEY);
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2591,7 +2591,7 @@ err:
     if (h != NULL)
         (void)__memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED);
 
-    return (ret == 0 ? err_ret : ret);
+    return ret == 0 ? err_ret : ret;
 }
 
 /*
@@ -2616,11 +2616,11 @@ static int __bam_safe_getdata(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, uint32_t i, 
     bk = GET_BKEYDATA(dbp, h, i);
     if (B_TYPE(bk->type) == B_OVERFLOW) {
         if (!ovflok)
-            return (0);
+            return 0;
 
         if ((ret = __db_cursor_int(dbp, ip, NULL, DB_BTREE, PGNO_INVALID, 0, DB_LOCK_INVALIDID,
                                    &dbc)) != 0)
-            return (ret);
+            return ret;
         bo = (BOVERFLOW *)bk;
         F_SET(dbt, DB_DBT_MALLOC);
 
@@ -2631,5 +2631,5 @@ static int __bam_safe_getdata(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, uint32_t i, 
         dbt->size = bk->len;
     }
 
-    return (0);
+    return 0;
 }

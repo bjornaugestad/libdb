@@ -115,7 +115,7 @@ int __lock_fix_list(ENV *env, DBT *list_dbt, uint32_t nlocks)
     int ret;
 
     if ((size = list_dbt->size) == 0)
-        return (0);
+        return 0;
 
     obj = (DBT *)list_dbt->data;
 
@@ -131,7 +131,7 @@ int __lock_fix_list(ENV *env, DBT *list_dbt, uint32_t nlocks)
     case 1:
         size = RET_SIZE(obj->size, 1);
         if ((ret = __os_malloc(env, size, &data)) != 0)
-            return (ret);
+            return ret;
 
         dp = data;
         PUT_COUNT(dp, 1);
@@ -183,7 +183,7 @@ not_ilock:
 
         size = RET_SIZE(size, nfid);
         if ((ret = __os_malloc(env, size, &data)) != 0)
-            return (ret);
+            return ret;
 
         dp = data;
         PUT_COUNT(dp, nfid);
@@ -205,7 +205,7 @@ not_ilock:
     list_dbt->data = data;
     list_dbt->size = size;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -226,7 +226,7 @@ int __lock_get_list(ENV *env, DB_LOCKER *locker, uint32_t flags, db_lockmode_t l
     void *data, *dp;
 
     if (list->size == 0)
-        return (0);
+        return 0;
     ret = 0;
     data = NULL;
 
@@ -240,7 +240,7 @@ int __lock_get_list(ENV *env, DB_LOCKER *locker, uint32_t flags, db_lockmode_t l
 	 */
     if ((uintptr_t)dp != DB_ALIGN((uintptr_t)dp, sizeof(uint32_t))) {
         if ((ret = __os_malloc(env, list->size, &data)) != 0)
-            return (ret);
+            return ret;
         memcpy(data, list->data, list->size);
         dp = data;
     }
@@ -273,7 +273,7 @@ err:
     LOCK_SYSTEM_UNLOCK(lt, region);
     if (data != NULL)
         __os_free(env, data);
-    return (ret);
+    return ret;
 }
 
 #define UINT32_CMP(A, B) ((A) == (B) ? 0 : ((A) > (B) ? 1 : -1))
@@ -290,9 +290,9 @@ static int __lock_sort_cmp(const void *a, const void *b)
         if (d2->size != sizeof(DB_LOCK_ILOCK))
             return (UINT32_CMP(d1->size, d2->size));
         else
-            return (1);
+            return 1;
     } else if (d2->size != sizeof(DB_LOCK_ILOCK))
-        return (-1);
+        return -1;
 
     l1 = d1->data;
     l2 = d2->data;

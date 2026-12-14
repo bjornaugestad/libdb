@@ -87,7 +87,7 @@ tcl_RepConfig(interp, dbenv, list)
 
 	result = Tcl_ListObjGetElements(interp, list, &myobjc, &myobjv);
 	if (result != TCL_OK)
-		return (result);
+		return result;
 	which = myobjv[0];
 	onoff = myobjv[1];
 	if (Tcl_GetIndexFromObjStruct(interp, which,
@@ -107,7 +107,7 @@ tcl_RepConfig(interp, dbenv, list)
 		on = 1;
 		break;
 	default:
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	ret = dbenv->rep_set_config(dbenv, wh, on);
 	return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -144,7 +144,7 @@ tcl_RepGetTwo(interp, dbenv, op)
 		ret = dbenv->rep_get_request(dbenv, &val1, &val2);
 		break;
 	default:
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 	    "env rep_get")) == TCL_OK) {
@@ -154,7 +154,7 @@ tcl_RepGetTwo(interp, dbenv, op)
 		res = Tcl_NewListObj(myobjc, myobjv);
 		Tcl_SetObjResult(interp, res);
 	}
-	return (result);
+	return result;
 }
 
 /*
@@ -185,7 +185,7 @@ tcl_RepGetConfig(interp, dbenv, which)
 		res = Tcl_NewIntObj(on);
 		Tcl_SetObjResult(interp, res);
 	}
-	return (result);
+	return result;
 }
 
 /*
@@ -216,7 +216,7 @@ tcl_RepGetTimeout(interp, dbenv, which)
 		res = Tcl_NewLongObj((long)to);
 		Tcl_SetObjResult(interp, res);
 	}
-	return (result);
+	return result;
 }
 
 /*
@@ -238,7 +238,7 @@ tcl_RepGetAckPolicy(interp, objc, objv, dbenv)
 
 	if (objc != 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	if ((ret = dbenv->repmgr_get_ack_policy(dbenv, &policy)) != 0 ||
@@ -248,7 +248,7 @@ tcl_RepGetAckPolicy(interp, objc, objv, dbenv)
 			"env repmgr_get_ack_policy"));
 
 	Tcl_SetObjResult(interp, NewStringObj(name, strlen(name)));
-	return (TCL_OK);
+	return TCL_OK;
 }
 
 /*
@@ -273,7 +273,7 @@ tcl_RepGetLocalSite(interp, objc, objv, dbenv)
 
 	if (objc != 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	if ((ret = dbenv->repmgr_local_site(dbenv, &dbsite)) == 0) {
@@ -306,11 +306,11 @@ tcl_RepNumberToName(map, value, namep)
 	while (map->name) {
 		if (map->value == value) {
 			*namep = map->name;
-			return (0);
+			return 0;
 		}
 		map++;
 	}
-	return (DB_NOTFOUND);
+	return DB_NOTFOUND;
 }
 #endif
 
@@ -335,22 +335,22 @@ tcl_RepElect(interp, objc, objv, dbenv)
 	if (objc != 6 && objc != 7) {
 		Tcl_WrongNumArgs(interp, 2, objv,
 		    "nsites nvotes pri timeout [full_timeout]");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	if ((result = _GetUInt32(interp, objv[2], &nsites)) != TCL_OK)
-		return (result);
+		return result;
 	if ((result = _GetUInt32(interp, objv[3], &nvotes)) != TCL_OK)
-		return (result);
+		return result;
 	if ((result = _GetUInt32(interp, objv[4], &pri)) != TCL_OK)
-		return (result);
+		return result;
 	if ((result = _GetUInt32(interp, objv[5], &timeout)) != TCL_OK)
-		return (result);
+		return result;
 	full_timeout = 0;
 	if (objc == 7)
 		if ((result = _GetUInt32(interp, objv[6], &full_timeout))
 		    != TCL_OK)
-			return (result);
+			return result;
 
 	_debug_check();
 
@@ -448,18 +448,18 @@ tcl_RepLease(interp, objc, objv, dbenv)
 
 	if (objc != 3 && objc != 1) {
 		Tcl_WrongNumArgs(interp, 1, objv, "{timeout fast slow}");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	if ((result = _GetUInt32(interp, objv[0], &timeout)) != TCL_OK)
-		return (result);
+		return result;
 	if (objc == 4) {
 		if ((result = _GetUInt32(interp, objv[1], &clock_fast))
 		    != TCL_OK)
-			return (result);
+			return result;
 		if ((result = _GetUInt32(interp, objv[2], &clock_slow))
 		    != TCL_OK)
-			return (result);
+			return result;
 	}
 	ret = dbenv->rep_set_timeout(dbenv, DB_REP_LEASE_TIMEOUT,
 	    (db_timeout_t)timeout);
@@ -469,7 +469,7 @@ tcl_RepLease(interp, objc, objv, dbenv)
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 	    "rep_set_config");
 	if (result != TCL_OK)
-		return (result);
+		return result;
 	if (objc == 3)
 		ret = dbenv->rep_set_clockskew(dbenv, clock_fast, clock_slow);
 	return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -518,13 +518,13 @@ tcl_RepLimit(interp, objc, objv, dbenv)
 
 	if (objc != 4) {
 		Tcl_WrongNumArgs(interp, 2, objv, "gbytes bytes");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	if ((result = _GetUInt32(interp, objv[2], &gbytes)) != TCL_OK)
-		return (result);
+		return result;
 	if ((result = _GetUInt32(interp, objv[3], &bytes)) != TCL_OK)
-		return (result);
+		return result;
 
 	_debug_check();
 	if ((ret = dbenv->rep_set_limit(dbenv, gbytes, bytes)) != 0)
@@ -556,11 +556,11 @@ tcl_RepNSites(interp, objc, objv, dbenv)
 
 	if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "nsites");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	if ((result = _GetUInt32(interp, objv[2], &nsites)) != TCL_OK)
-		return (result);
+		return result;
 
 	_debug_check();
 	ret = dbenv->rep_set_nsites(dbenv, nsites);
@@ -588,13 +588,13 @@ tcl_RepRequest(interp, objc, objv, dbenv)
 
 	if (objc != 4) {
 		Tcl_WrongNumArgs(interp, 2, objv, "min max");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	if ((result = Tcl_GetLongFromObj(interp, objv[2], &min)) != TCL_OK)
-		return (result);
+		return result;
 	if ((result = Tcl_GetLongFromObj(interp, objv[3], &max)) != TCL_OK)
-		return (result);
+		return result;
 
 	_debug_check();
 	if ((ret = dbenv->rep_set_request(dbenv, (db_timeout_t)min,
@@ -663,7 +663,7 @@ tcl_RepTransport(interp, objc, objv, dbenv, ip)
 
 	if (objc != 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "{id transport_func}");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -692,7 +692,7 @@ tcl_RepTransport(interp, objc, objv, dbenv, ip)
 	result = Tcl_GetIntFromObj(interp,
 	    ip->i_rep_eid, &intarg);
 	if (result != TCL_OK)
-		return (result);
+		return result;
 
 	if (ip->i_rep_send != NULL) {
 		Tcl_DecrRefCount(ip->i_rep_send);
@@ -742,7 +742,7 @@ tcl_RepStart(interp, objc, objv, dbenv)
 
 	if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "[-master/-client]");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	i = 2;
@@ -798,7 +798,7 @@ tcl_RepProcessMessage(interp, objc, objv, dbenv)
 
 	if (objc != 5) {
 		Tcl_WrongNumArgs(interp, 2, objv, "id control rec");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	freectl = freerec = 0;
 
@@ -806,14 +806,14 @@ tcl_RepProcessMessage(interp, objc, objv, dbenv)
 	memset(&rec, 0, sizeof(rec));
 
 	if ((result = Tcl_GetIntFromObj(interp, objv[2], &eid)) != TCL_OK)
-		return (result);
+		return result;
 
 	ret = _CopyObjBytes(interp, objv[3], &ctmp,
 	    &control.size, &freectl);
 	if (ret != 0) {
 		result = _ReturnSetup(interp, ret,
 		    DB_RETOK_REPPMSG(ret), "rep_proc_msg");
-		return (result);
+		return result;
 	}
 	control.data = ctmp;
 	ret = _CopyObjBytes(interp, objv[4], &rtmp,
@@ -912,7 +912,7 @@ out:
 	if (freerec)
 		__os_free(NULL, rtmp);
 
-	return (result);
+	return result;
 }
 #endif
 
@@ -942,7 +942,7 @@ tcl_RepStat(interp, objc, objv, dbenv)
 
 	if (objc > 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (objc == 3) {
 		arg = Tcl_GetStringFromObj(objv[2], NULL);
@@ -951,7 +951,7 @@ tcl_RepStat(interp, objc, objv, dbenv)
 		else {
 			Tcl_SetResult(interp,
 			    "db stat: unknown arg", TCL_STATIC);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 	}
 
@@ -960,7 +960,7 @@ tcl_RepStat(interp, objc, objv, dbenv)
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 	    "rep stat");
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 
 	/*
 	 * Have our stats, now construct the name value
@@ -1049,7 +1049,7 @@ tcl_RepStat(interp, objc, objv, dbenv)
 	Tcl_SetObjResult(interp, res);
 error:
 	__os_ufree(dbenv->env, sp);
-	return (result);
+	return result;
 }
 
 /*
@@ -1107,7 +1107,7 @@ tcl_RepStatPrint(interp, objc, objv, dbenv)
 	result = _ReturnSetup(interp, 
 	    ret, DB_RETOK_STD(ret), "dbenv rep_stat_print");
 error:
-	return (result);
+	return result;
 
 }
 
@@ -1161,7 +1161,7 @@ tcl_RepMgr(interp, objc, objv, dbenv)
 
 	if (objc <= 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?args?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	/*
 	 * Get the command name index from the object based on the bdbcmds
@@ -1427,7 +1427,7 @@ tcl_RepMgr(interp, objc, objv, dbenv)
 		    interp, ret, DB_RETOK_REPMGR_START(ret), "repmgr_start");
 	}
 error:
-	return (result);
+	return result;
 }
 
 /*
@@ -1454,7 +1454,7 @@ tcl_RepMgrSiteList(interp, objc, objv, dbenv)
 
 	if (objc > 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	_debug_check();
@@ -1462,7 +1462,7 @@ tcl_RepMgrSiteList(interp, objc, objv, dbenv)
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 	    "repmgr sitelist");
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 
 	/*
 	 * Have our sites, now construct the {eid host port status peer}
@@ -1490,7 +1490,7 @@ tcl_RepMgrSiteList(interp, objc, objv, dbenv)
 	Tcl_SetObjResult(interp, res);
 error:
 	__os_ufree(dbenv->env, sp);
-	return (result);
+	return result;
 }
 
 /*
@@ -1518,7 +1518,7 @@ tcl_RepMgrStat(interp, objc, objv, dbenv)
 
 	if (objc > 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (objc == 3) {
 		arg = Tcl_GetStringFromObj(objv[2], NULL);
@@ -1527,7 +1527,7 @@ tcl_RepMgrStat(interp, objc, objv, dbenv)
 		else {
 			Tcl_SetResult(interp,
 			    "db stat: unknown arg", TCL_STATIC);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 	}
 
@@ -1536,7 +1536,7 @@ tcl_RepMgrStat(interp, objc, objv, dbenv)
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 	    "repmgr stat");
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 
 	/*
 	 * Have our stats, now construct the name value
@@ -1559,7 +1559,7 @@ tcl_RepMgrStat(interp, objc, objv, dbenv)
 	Tcl_SetObjResult(interp, res);
 error:
 	__os_ufree(dbenv->env, sp);
-	return (result);
+	return result;
 }
 
 /*
@@ -1617,7 +1617,7 @@ tcl_RepMgrStatPrint(interp, objc, objv, dbenv)
 	result = _ReturnSetup(interp, 
 	    ret, DB_RETOK_STD(ret), "dbenv repmgr_stat_print");
 error:
-	return (result);
+	return result;
 
 }
 
@@ -1649,7 +1649,7 @@ tcl_RepApplied(interp, objc, objv, dbenv)
 	if (objc != 3 && objc != 5) {
 		Tcl_WrongNumArgs(interp, 2, objv,
 		    "?-timeout t? token");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	timeout = 0;
 	i = 2;
@@ -1663,7 +1663,7 @@ tcl_RepApplied(interp, objc, objv, dbenv)
 		case REPAPPLIEDTIMEOUT:
 			result = _GetUInt32(interp, objv[i++], &timeout);
 			if (result != TCL_OK)
-				return (result);
+				return result;
 			break;
 		}
 	}
@@ -1677,13 +1677,13 @@ tcl_RepApplied(interp, objc, objv, dbenv)
 		    "Bad commit token size %lu, should be %lu",
 		    (u_long)len, (u_long)DB_TXN_TOKEN_SIZE);
 		Tcl_SetResult(interp, msg, TCL_VOLATILE);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}		
 
 	_debug_check();
 	ret = dbenv->txn_applied(dbenv, (DB_TXN_TOKEN*)arg, timeout, 0);
 	result = _ReturnSetup(interp, ret , DB_RETOK_TXNAPPLIED(ret),
 	    "txn_applied");
-	return (result);
+	return result;
 }
 #endif

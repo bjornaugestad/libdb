@@ -190,7 +190,7 @@ int main(int argc, char *argv[])
         hold_reader = 0;
     } else {
         fprintf(stderr, "usage: %s [si137|si138|control]\n", argv[0]);
-        return (2);
+        return 2;
     }
 
     /* The caller is expected to run this in a fresh scratch directory. */
@@ -485,7 +485,7 @@ int main(int argc, char *argv[])
             ret = 1;
         }
         printf("%s: mode=%s\n", ret == 0 ? "PASS" : "FAIL", mode);
-        return (ret);
+        return ret;
     }
 
     /* (1) The signal MOVED: it must rise measurably above baseline. */
@@ -605,5 +605,5 @@ int main(int argc, char *argv[])
     }
 
     printf("%s: mode=%s\n", ret == 0 ? "PASS" : "FAIL", mode);
-    return (ret);
+    return ret;
 }

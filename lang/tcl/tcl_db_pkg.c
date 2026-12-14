@@ -78,7 +78,7 @@ Db_tcl_Init(interp)
 	snprintf(pkg, sizeof(pkg), "%d.%d", DB_VERSION_MAJOR, DB_VERSION_MINOR);
 	code = Tcl_PkgProvide(interp, "Db_tcl", pkg);
 	if (code != TCL_OK)
-		return (code);
+		return code;
 
 	/*
 	 * Don't allow setuid/setgid scripts for the Tcl API because some Tcl
@@ -107,7 +107,7 @@ Db_tcl_Init(interp)
 	    interp, "__debug_test", (char *)&__debug_test,
 	    TCL_LINK_INT);
 	LIST_INIT(&__db_infohead);
-	return (TCL_OK);
+	return TCL_OK;
 }
 
 /*
@@ -213,7 +213,7 @@ berkdb_Cmd(notused, interp, objc, objv)
 	result = TCL_OK;
 	if (objc <= 1) {
 		Tcl_WrongNumArgs(interp, 1, objv, "command cmdargs");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -429,7 +429,7 @@ berkdb_Cmd(notused, interp, objc, objv)
 	 */
 	if (result == TCL_OK && res != NULL)
 		Tcl_SetObjResult(interp, res);
-	return (result);
+	return result;
 }
 
 /*
@@ -681,12 +681,12 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
 
 	if (objc <= 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?args?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	i = 2;
 	if (result != TCL_OK)
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	if ((ret = db_env_create(&dbenv, cr_flags)) != 0)
 		return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 		    "db_env_create"));
@@ -1737,7 +1737,7 @@ error:	if (result == TCL_ERROR) {
 		(void)__mutex_free(dbenv->env, &ip->i_mutex);
 		(void)dbenv->close(dbenv, 0);
 	}
-	return (result);
+	return result;
 }
 
 /*
@@ -1938,7 +1938,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
 
 	if (objc < 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?args?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -1963,7 +1963,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
 			if (dbenv == NULL) {
 				Tcl_SetResult(interp,
 				    "db open: illegal environment", TCL_STATIC);
-				return (TCL_ERROR);
+				return TCL_ERROR;
 			}
 		}
 		break;
@@ -2693,7 +2693,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
 			   (size_t)subdblen + 1, &subdb)) != 0) {
 				Tcl_SetResult(interp, db_strerror(ret),
 				    TCL_STATIC);
-				return (0);
+				return 0;
 			}
 			memcpy(subdb, subdbtmp, (size_t)subdblen);
 			subdb[subdblen] = '\0';
@@ -2748,7 +2748,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
 			if ((ret = __os_malloc(env, nlen + 2, &dbr)) != 0) {
 				Tcl_SetResult(interp, db_strerror(ret),
 				    TCL_STATIC);
-				return (0);
+				return 0;
 			}
 			memcpy(dbr, db, nlen);
 			dbr[nlen] = '1';
@@ -2759,7 +2759,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
 			if ((ret = __os_malloc(env, nlen + 2, &subdbr)) != 0) {
 				Tcl_SetResult(interp, db_strerror(ret),
 				    TCL_STATIC);
-				return (0);
+				return 0;
 			}
 			memcpy(subdbr, subdb, nlen);
 			subdbr[nlen] = '1';
@@ -2919,7 +2919,7 @@ error:
 		}		
 		*dbp = NULL;
 	}
-	return (result);
+	return result;
 }
 
 #ifdef HAVE_64BIT_TYPES
@@ -2977,7 +2977,7 @@ bdb_SeqOpen(interp, objc, objv, ip, seqp)
 
 	if (objc < 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?args?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	txn = NULL;
@@ -3099,7 +3099,7 @@ bdb_SeqOpen(interp, objc, objv, ip, seqp)
 
 	if (objc - i != 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?args?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	/*
 	 * The db must be a string but the sequence key may
@@ -3108,14 +3108,14 @@ bdb_SeqOpen(interp, objc, objv, ip, seqp)
 	db = Tcl_GetStringFromObj(objv[i++], NULL);
 	if ((dbp = NAME_TO_DB(db)) == NULL) {
 		Tcl_SetResult(interp, "No such dbp", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	(void)dbp->get_type(dbp, &type);
 
 	if (type == DB_QUEUE || type == DB_RECNO) {
 		result = _GetUInt32(interp, objv[i++], &recno);
 		if (result != TCL_OK)
-			return (result);
+			return result;
 		DB_INIT_DBT(key, &recno, sizeof(recno));
 	} else
 		DB_INIT_DBT(key, Tcl_GetByteArrayFromObj(objv[i++], &v), v);
@@ -3123,7 +3123,7 @@ bdb_SeqOpen(interp, objc, objv, ip, seqp)
 	if ((result = _ReturnSetup(interp,
 	    ret, DB_RETOK_STD(ret), "sequence create")) != TCL_OK) {
 		*seqp = NULL;
-		return (result);
+		return result;
 	}
 
 	ret = (*seqp)->set_flags(*seqp, flags);
@@ -3158,7 +3158,7 @@ error:		if (*seqp != NULL)
 			(void)(*seqp)->close(*seqp, 0);
 		*seqp = NULL;
 	}
-	return (result);
+	return result;
 }
 #endif
 
@@ -3215,7 +3215,7 @@ bdb_DbRemove(interp, objc, objv)
 
 	if (objc < 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?args? filename ?database?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -3273,7 +3273,7 @@ bdb_DbRemove(interp, objc, objv)
 				Tcl_SetResult(interp,
 				    "db remove: illegal environment",
 				    TCL_STATIC);
-				return (TCL_ERROR);
+				return TCL_ERROR;
 			}
 			env = dbenv->env;
 			break;
@@ -3330,7 +3330,7 @@ bdb_DbRemove(interp, objc, objv)
 			if ((ret = __os_malloc(env, (size_t)subdblen + 1,
 			    &subdb)) != 0) { Tcl_SetResult(interp,
 				    db_strerror(ret), TCL_STATIC);
-				return (0);
+				return 0;
 			}
 			memcpy(subdb, subdbtmp, (size_t)subdblen);
 			subdb[subdblen] = '\0';
@@ -3398,7 +3398,7 @@ bdb_DbRemove(interp, objc, objv)
 			if ((ret = __os_malloc(env, nlen + 2, &dbr)) != 0) {
 				Tcl_SetResult(interp,
 				    db_strerror(ret), TCL_STATIC);
-				return (0);
+				return 0;
 			}
 			memcpy(dbr, db, nlen);
 			dbr[nlen] = '1';
@@ -3409,7 +3409,7 @@ bdb_DbRemove(interp, objc, objv)
 			    env, (size_t)subdblen + 2, &subdbr)) != 0) {
 				Tcl_SetResult(
 				    interp, db_strerror(ret), TCL_STATIC);
-				return (0);
+				return 0;
 			}
 			memcpy(subdbr, subdb, (size_t)subdblen);
 			subdbr[subdblen] = '1';
@@ -3522,7 +3522,7 @@ error:
 		__os_free(env, subdbr);
 	if (result == TCL_ERROR && dbp != NULL)
 		(void)dbp->close(dbp, 0);
-	return (result);
+	return result;
 }
 
 /*
@@ -3579,7 +3579,7 @@ bdb_DbRename(interp, objc, objv)
 	if (objc < 2) {
 		Tcl_WrongNumArgs(interp,
 			3, objv, "?args? filename ?database? ?newname?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -3637,7 +3637,7 @@ bdb_DbRename(interp, objc, objv)
 				Tcl_SetResult(interp,
 				    "db rename: illegal environment",
 				    TCL_STATIC);
-				return (TCL_ERROR);
+				return TCL_ERROR;
 			}
 			env = dbenv->env;
 			break;
@@ -3691,7 +3691,7 @@ bdb_DbRename(interp, objc, objv)
 			    (size_t)subdblen + 1, &subdb)) != 0) {
 				Tcl_SetResult(interp,
 				    db_strerror(ret), TCL_STATIC);
-				return (0);
+				return 0;
 			}
 			memcpy(subdb, subdbtmp, (size_t)subdblen);
 			subdb[subdblen] = '\0';
@@ -3702,7 +3702,7 @@ bdb_DbRename(interp, objc, objv)
 		    env, (size_t)newlen + 1, &newname)) != 0) {
 			Tcl_SetResult(interp,
 			    db_strerror(ret), TCL_STATIC);
-			return (0);
+			return 0;
 		}
 		memcpy(newname, subdbtmp, (size_t)newlen);
 		newname[newlen] = '\0';
@@ -3765,7 +3765,7 @@ bdb_DbRename(interp, objc, objv)
 			if ((ret = __os_malloc(env, nlen + 2, &dbr)) != 0) {
 				Tcl_SetResult(interp,
 				    db_strerror(ret), TCL_STATIC);
-				return (0);
+				return 0;
 			}
 			memcpy(dbr, db, nlen);
 			dbr[nlen] = '1';
@@ -3776,7 +3776,7 @@ bdb_DbRename(interp, objc, objv)
 			    env, (size_t)subdblen + 2, &subdbr)) != 0) {
 				Tcl_SetResult(
 				    interp, db_strerror(ret), TCL_STATIC);
-				return (0);
+				return 0;
 			}
 			memcpy(subdbr, subdb, (size_t)subdblen);
 			subdbr[subdblen] = '1';
@@ -3786,7 +3786,7 @@ bdb_DbRename(interp, objc, objv)
 		if ((ret = __os_malloc(env, 
 		    (size_t)newlen + 2, &newnamer)) != 0) {
 			Tcl_SetResult(interp, db_strerror(ret), TCL_STATIC);
-			return (0);
+			return 0;
 		}
 		memcpy(newnamer, newname, (size_t)newlen);
 		newnamer[newlen] = '1';
@@ -3905,7 +3905,7 @@ error:
 		__os_free(env, newnamer);
 	if (result == TCL_ERROR && dbp != NULL)
 		(void)dbp->close(dbp, 0);
-	return (result);
+	return result;
 }
 
 #ifdef CONFIG_TEST
@@ -3982,7 +3982,7 @@ bdb_DbVerify(interp, objc, objv, ip)
 
 	if (objc < 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?args? filename");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -4200,7 +4200,7 @@ bdb_DbVerify(interp, objc, objv, ip)
 			   (size_t)subdblen + 1, &subdb)) != 0) {
 				Tcl_SetResult(interp, db_strerror(ret),
 				    TCL_STATIC);
-				return (0);
+				return 0;
 			}
 			memcpy(subdb, subdbtmp, (size_t)subdblen);
 			subdb[subdblen] = '\0';
@@ -4279,7 +4279,7 @@ error:
 		__os_free(dbenv->env, subdb);
 	if (dbp)
 		(void)dbp->close(dbp, 0);
-	return (result);
+	return result;
 }
 #endif
 
@@ -4308,7 +4308,7 @@ bdb_Version(interp, objc, objv)
 
 	if (objc < 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?args?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -4355,7 +4355,7 @@ bdb_Version(interp, objc, objv)
 	}
 	Tcl_SetObjResult(interp, res);
 error:
-	return (result);
+	return result;
 }
 
 #ifdef CONFIG_TEST
@@ -4366,7 +4366,7 @@ error:
 #define	ADD_CONFIG_NAME(name)						\
 	conf = NewStringObj(name, strlen(name));			\
 	if (Tcl_ListObjAppendElement(interp, res, conf) != TCL_OK)	\
-		return (TCL_ERROR);
+		return TCL_ERROR;
 
 static int
 bdb_GetConfig(interp, objc, objv)
@@ -4381,7 +4381,7 @@ bdb_GetConfig(interp, objc, objv)
 	 */
 	if (objc != 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	res = Tcl_NewListObj(0, NULL);
 	conf = NULL;
@@ -4426,7 +4426,7 @@ bdb_GetConfig(interp, objc, objv)
 	ADD_CONFIG_NAME("verify");
 #endif
 	Tcl_SetObjResult(interp, res);
-	return (TCL_OK);
+	return TCL_OK;
 }
 
 /*
@@ -4447,7 +4447,7 @@ bdb_Handles(interp, objc, objv)
 	 */
 	if (objc != 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	res = Tcl_NewListObj(0, NULL);
 
@@ -4456,10 +4456,10 @@ bdb_Handles(interp, objc, objv)
 			continue;
 		handle = NewStringObj(p->i_name, strlen(p->i_name));
 		if (Tcl_ListObjAppendElement(interp, res, handle) != TCL_OK)
-			return (TCL_ERROR);
+			return TCL_ERROR;
 	}
 	Tcl_SetObjResult(interp, res);
-	return (TCL_OK);
+	return TCL_OK;
 }
 
 /*
@@ -4499,14 +4499,14 @@ bdb_MsgType(interp, objc, objv)
 	 */
 	if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 3, objv, "msgtype msg");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	ret = _CopyObjBytes(interp, objv[2], &rp, &len, &freerp);
 	if (ret != TCL_OK) {
 		Tcl_SetResult(interp,
 		    "msgtype: bad control message", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	swaptype = msgtype = rp->rectype;
 	/*
@@ -4520,7 +4520,7 @@ bdb_MsgType(interp, objc, objv)
 	Tcl_SetObjResult(interp, msgname);
 	if (rp != NULL && freerp)
 		__os_free(NULL, rp);
-	return (TCL_OK);
+	return TCL_OK;
 }
 
 /*
@@ -4555,7 +4555,7 @@ bdb_DbUpgrade(interp, objc, objv)
 
 	if (objc < 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?args? filename");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	i = 2;
@@ -4582,7 +4582,7 @@ bdb_DbUpgrade(interp, objc, objv)
 				Tcl_SetResult(interp,
 				    "db upgrade: illegal environment",
 				    TCL_STATIC);
-				return (TCL_ERROR);
+				return TCL_ERROR;
 			}
 			break;
 		case TCL_DBUPG_ENDARG:
@@ -4634,7 +4634,7 @@ bdb_DbUpgrade(interp, objc, objv)
 error:
 	if (dbp)
 		(void)dbp->close(dbp, 0);
-	return (result);
+	return result;
 }
 
 /*
@@ -4725,7 +4725,7 @@ err:		__db_errx(dbp->env, "Tcl %s callback failed", errname);
 
 	Tcl_DecrRefCount(a);
 	Tcl_DecrRefCount(b);
-	return (cmp);
+	return cmp;
 }
 
 /*
@@ -4767,7 +4767,7 @@ tcl_h_hash(dbp, buf, len)
 
 err:	__db_errx(dbp->env, "Tcl h_hash callback failed");
 	(void)__env_panic(dbp->env, DB_RUNRECOVERY);
-	return (0);
+	return 0;
 }
 
 static int
@@ -4788,13 +4788,13 @@ tcl_isalive(dbenv, pid, tid, flags)
 	__os_id(dbenv, &mypid, &mytid);
 	if (mypid == pid && (LF_ISSET(DB_MUTEX_PROCESS_ONLY) ||
 	    mytid == tid))
-		return (1);
+		return 1;
 	/*
 	 * We only support the PROCESS_ONLY case for now, because that seems
 	 * easiest, and that's all we need for our tests for the moment.
 	 */
 	if (!LF_ISSET(DB_MUTEX_PROCESS_ONLY))
-		return (1);
+		return 1;
 
 	ip = (DBTCL_INFO *)dbenv->app_private;
 	interp = ip->i_interp;
@@ -4811,14 +4811,14 @@ tcl_isalive(dbenv, pid, tid, flags)
 	if (result != TCL_OK)
 		goto err;
 
-	return (answer);
+	return answer;
 
 err:	env = dbenv->env;
 	__db_errx(env, "Tcl isalive callback failed: %s",
 	    Tcl_GetStringResult(interp));
 
 	(void)__env_panic(env, DB_RUNRECOVERY);
-	return (0);
+	return 0;
 }
 
 /*
@@ -4854,7 +4854,7 @@ tcl_part_callback(dbp, data)
 
 err:	__db_errx(dbp->env, "Tcl part_callback callback failed");
 	(void)__env_panic(dbp->env, DB_RUNRECOVERY);
-	return (0);
+	return 0;
 }
 
 /*
@@ -4948,7 +4948,7 @@ tcl_rep_send(dbenv, control, rec, lsnp, eid, flags)
 		 */
 err:		__db_errx(dbenv->env,
 		    "Tcl rep_send failure: %s", Tcl_GetStringResult(interp));
-		return (EINVAL);
+		return EINVAL;
 	}
 
 	resobj = Tcl_GetObjResult(interp);
@@ -4968,7 +4968,7 @@ err:		__db_errx(dbenv->env,
 	Tcl_DecrRefCount(lsnobj[1]);
 	Tcl_DecrRefCount(lsn_o);
 
-	return (ret);
+	return ret;
 }
 #endif
 
@@ -4988,7 +4988,7 @@ tcl_db_malloc(size)
 
 	obj = Tcl_NewObj();
 	if (obj == NULL)
-		return (NULL);
+		return NULL;
 	Tcl_IncrRefCount(obj);
 
 	Tcl_SetObjLength(obj, (int)(size + sizeof(Tcl_Obj *)));
@@ -4996,7 +4996,7 @@ tcl_db_malloc(size)
 	memcpy(buf, &obj, sizeof(obj));
 
 	buf = (Tcl_Obj **)buf + 1;
-	return (buf);
+	return buf;
 }
 
 static void *
@@ -5016,7 +5016,7 @@ tcl_db_realloc(ptr, size)
 	memcpy(ptr, &obj, sizeof(obj));
 
 	ptr = (Tcl_Obj **)ptr + 1;
-	return (ptr);
+	return ptr;
 }
 
 static void
@@ -5044,10 +5044,10 @@ tcl_set_partition_keys(interp, dbp, obj, keyp)
 	*keyp = NULL;
 	if ((ret = Tcl_ListObjGetElements(interp,
 	    obj, (int *)&count, &obj_list)) != TCL_OK)
-		return (EINVAL);
+		return EINVAL;
 
 	if ((ret = __os_calloc(NULL, count, sizeof(DBT), &keys)) != 0)
-		return (ret);
+		return ret;
 
 	*keyp = keys;
 
@@ -5057,9 +5057,9 @@ tcl_set_partition_keys(interp, dbp, obj, keyp)
 
 	if ((ret = dbp->set_partition(dbp,
 	     (uint32_t)count + 1, keys, NULL)) != 0)
-		return (ret);
+		return ret;
 
-	return (0);
+	return 0;
 }
 
 static int
@@ -5075,21 +5075,21 @@ tcl_set_partition_dirs(interp, dbp, obj)
 
 	if ((ret = Tcl_ListObjGetElements(interp,
 	    obj, (int*)&count, &obj_list)) != TCL_OK)
-		return (EINVAL);
+		return EINVAL;
 
 	if ((ret = __os_calloc(NULL, count + 1, sizeof(char *), &dirs)) != 0)
-		return (ret);
+		return ret;
 
 	dp = dirs;
 	for (i = 0; i < count; i++, dp++)
 		*dp = Tcl_GetStringFromObj(obj_list[i], NULL);
 
 	if ((ret = dbp->set_partition_dirs(dbp, (const char **)dirs)) != 0)
-		return (ret);
+		return ret;
 
 	__os_free(NULL, dirs);
 
-	return (0);
+	return 0;
 }
 #endif
 

@@ -41,6 +41,6 @@ uint32_t __os_cpu_count()
     nproc = sysconf(_SC_NPROCESSORS_ONLN);
     return ((uint32_t)(nproc > 1 ? nproc : 1));
 #else
-    return (1);
+    return 1;
 #endif
 }

@@ -31,7 +31,7 @@ ENV *env;
 {
     __db_errx(env,
               DB_STR("0571", "library build did not include support for database verification"));
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 }
 
 int __db_verify_pp(dbp, file, database, outfile, flags)
@@ -47,7 +47,7 @@ uint32_t flags;
     /* The verify method is a destructor. */
     (void)__db_close(dbp, NULL, 0);
 
-    return (ret);
+    return ret;
 }
 
 int __db_verify_internal(dbp, name, subdb, handle, callback, flags)
@@ -57,7 +57,7 @@ void *handle;
 int (*callback)(void *, const void *);
 uint32_t flags;
 {
-    return (0);
+    return 0;
 }
 
 int __db_vrfy_getpageinfo(vdp, pgno, pipp)

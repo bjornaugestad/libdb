@@ -104,7 +104,7 @@ int __ham_quick_delete(DBC *dbc)
     hcp = (HASH_CURSOR *)dbc->internal;
     mpf = dbc->dbp->mpf;
     if ((ret = __ham_get_meta(dbc)) != 0)
-        return (ret);
+        return ret;
 
     if ((ret = __hamc_writelock(dbc)) == 0) {
         ret = __ham_del_pair(dbc, 0, NULL);
@@ -124,7 +124,7 @@ int __ham_quick_delete(DBC *dbc)
     if ((t_ret = __ham_release_meta(dbc)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /* ****************** CURSORS ********************************** */
@@ -142,10 +142,10 @@ int __hamc_init(DBC *dbc)
 
     env = dbc->env;
     if ((ret = __os_calloc(env, 1, sizeof(struct cursor_t), &new_curs)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __os_malloc(env, dbc->dbp->pgsize, &new_curs->split_buf)) != 0) {
         __os_free(env, new_curs);
-        return (ret);
+        return ret;
     }
 
     dbc->internal = (DBC_INTERNAL *)new_curs;
@@ -229,7 +229,7 @@ out:
 done:
     if ((t_ret = __ham_item_init(dbc)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -244,7 +244,7 @@ static int __hamc_destroy(DBC *dbc)
         __os_free(dbc->env, hcp->split_buf);
     __os_free(dbc->env, hcp);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -267,7 +267,7 @@ int __hamc_count( DBC *dbc, db_recno_t *recnop)
     recno = 0;
 
     if ((ret = __ham_get_cpage(dbc, DB_LOCK_READ)) != 0)
-        return (ret);
+        return ret;
     if (hcp->indx >= NUM_ENT(hcp->page)) {
         *recnop = 0;
         goto err;
@@ -299,7 +299,7 @@ err:
     if ((t_ret = __memp_fput(mpf, dbc->thread_info, hcp->page, dbc->priority)) != 0 && ret == 0)
         ret = t_ret;
     hcp->page = NULL;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -330,7 +330,7 @@ int __hamc_cmp( DBC *dbc, DBC *other_dbc, int *result)
         *result = 1;
     else
         *result = 0;
-    return (0);
+    return 0;
 }
 
 static int __hamc_del( DBC *dbc, uint32_t flags)
@@ -346,7 +346,7 @@ static int __hamc_del( DBC *dbc, uint32_t flags)
     hcp = (HASH_CURSOR *)dbc->internal;
 
     if (F_ISSET(hcp, H_DELETED))
-        return (DB_NOTFOUND);
+        return DB_NOTFOUND;
 
     if ((ret = __ham_get_meta(dbc)) != 0)
         goto out;
@@ -393,7 +393,7 @@ out:
     }
     if ((t_ret = __ham_release_meta(dbc)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -418,7 +418,7 @@ int __hamc_dup(DBC *orig_dbc, DBC *new_dbc)
     if (F_ISSET(orig, H_ISDUP))
         F_SET(new, H_ISDUP);
 
-    return (0);
+    return 0;
 }
 
 static int __hamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
@@ -442,7 +442,7 @@ static int __hamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
         lock_type = DB_LOCK_READ;
 
     if ((ret = __ham_get_meta(dbc)) != 0)
-        return (ret);
+        return ret;
     hcp->seek_size = 0;
 
     ret = 0;
@@ -587,7 +587,7 @@ err:
     F_CLR(hcp, H_DUPONLY);
     F_CLR(hcp, H_NEXT_NODUP);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -650,7 +650,7 @@ next_pg:
                 if (key_size > space)
                     goto get_key_space;
                 if ((ret = __bam_bulk_overflow(dbc, key_size, pgno, np)) != 0)
-                    return (ret);
+                    return ret;
                 space -= key_size;
                 key_off = (uint32_t)(np - dbuf);
                 np += key_size;
@@ -662,7 +662,7 @@ next_pg:
 get_key_space:
                         if (offp == endp) {
                             data->size = (uint32_t)DB_ALIGN(size + pagesize, 1024);
-                            return (DB_BUFFER_SMALL);
+                            return DB_BUFFER_SMALL;
                         }
                         goto back_up;
                     }
@@ -721,23 +721,23 @@ back_up:
                     cp->dup_tlen = dup_tlen;
                     if ((ret = __ham_item_prev(dbc, lock_mode, &pgno)) != 0) {
                         if (ret != DB_NOTFOUND)
-                            return (ret);
+                            return ret;
                         if ((ret = __memp_fput(mpf, dbc->thread_info, cp->page, dbc->priority)) !=
                             0)
-                            return (ret);
+                            return ret;
                         cp->page = NULL;
                         if (cp->bucket == 0) {
                             cp->indx = indx = NDX_INVALID;
                             goto get_space;
                         }
                         if ((ret = __ham_get_meta(dbc)) != 0)
-                            return (ret);
+                            return ret;
 
                         cp->bucket--;
                         cp->pgno = BUCKET_TO_PAGE(cp, cp->bucket);
                         cp->indx = NDX_INVALID;
                         if ((ret = __ham_release_meta(dbc)) != 0)
-                            return (ret);
+                            return ret;
                         /*
 						 * Not an error to get
 						 * DB_NOTFOUND, we're just at
@@ -745,7 +745,7 @@ back_up:
 						 */
                         if ((ret = __ham_item_prev(dbc, lock_mode, &pgno)) != 0) {
                             if (ret != DB_NOTFOUND)
-                                return (ret);
+                                return ret;
                             else
                                 ret = 0;
                         }
@@ -757,7 +757,7 @@ get_space:
 					 */
                     if (offp >= endp || F_ISSET(dbc, DBC_TRANSIENT)) {
                         data->size = (uint32_t)DB_ALIGN(size + data->ulen - space, 1024);
-                        return (DB_BUFFER_SMALL);
+                        return DB_BUFFER_SMALL;
                     }
                     /*
 					 * Don't continue;  we're all out
@@ -871,7 +871,7 @@ get_space:
                     }
                     goto get_space;
                 }
-                return (ret);
+                return ret;
             }
             break;
         case H_OFFPAGE:
@@ -885,7 +885,7 @@ get_space:
                 goto back_up;
 
             if ((ret = __bam_bulk_overflow(dbc, size, pgno, np)) != 0)
-                return (ret);
+                return ret;
 
             if (is_key) {
                 *offp-- = (int32_t)key_off;
@@ -914,12 +914,12 @@ get_space:
         if ((ret = __ham_item_next(dbc, lock_mode, &pgno)) == 0)
             goto next_pg;
         if (ret != DB_NOTFOUND)
-            return (ret);
+            return ret;
         if ((ret = __memp_fput(dbc->dbp->mpf, dbc->thread_info, cp->page, dbc->priority)) != 0)
-            return (ret);
+            return ret;
         cp->page = NULL;
         if ((ret = __ham_get_meta(dbc)) != 0)
-            return (ret);
+            return ret;
 
         cp->bucket++;
         if (cp->bucket > cp->hdr->max_bucket) {
@@ -948,14 +948,14 @@ get_space:
         }
 
         if ((t_ret = __ham_release_meta(dbc)) != 0)
-            return (t_ret);
+            return t_ret;
         if (ret == 0)
             goto next_pg;
         if (ret != DB_NOTFOUND)
-            return (ret);
+            return ret;
     }
     *offp = -1;
-    return (0);
+    return 0;
 }
 
 static int __hamc_put( DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
@@ -973,7 +973,7 @@ static int __hamc_put( DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
 
     if (F_ISSET(hcp, H_DELETED) && flags != DB_KEYFIRST && flags != DB_KEYLAST &&
         flags != DB_OVERWRITE_DUP)
-        return (DB_NOTFOUND);
+        return DB_NOTFOUND;
 
     if ((ret = __ham_get_meta(dbc)) != 0)
         goto err1;
@@ -1078,7 +1078,7 @@ err2:
         ret = t_ret;
 
 err1:
-    return (ret);
+    return ret;
 }
 
 /********************************* UTILITIES ************************/
@@ -1100,12 +1100,12 @@ int __ham_contract_table( DBC *dbc, DB_COMPACT *c_data)
     mpf = dbp->mpf;
     h = NULL;
     if ((ret = __ham_dirty_meta(dbc, 0)) != 0)
-        return (ret);
+        return ret;
     hcp = (HASH_CURSOR *)dbc->internal;
     hdr = hcp->hdr;
 
     if ((ret = __ham_merge_pages(dbc, hdr->max_bucket & hdr->low_mask, hdr->max_bucket, c_data)) != 0)
-        return (ret);
+        return ret;
 
     maxpgno = BUCKET_TO_PAGE(hcp, hdr->max_bucket);
     drop_segment = hdr->max_bucket == (hdr->low_mask + 1);
@@ -1140,7 +1140,7 @@ int __ham_contract_table( DBC *dbc, DB_COMPACT *c_data)
     }
 
 err:
-    return (ret);
+    return ret;
 }
 
 static int __ham_expand_table(DBC *dbc)
@@ -1162,7 +1162,7 @@ static int __ham_expand_table(DBC *dbc)
     mpf = dbp->mpf;
     hcp = (HASH_CURSOR *)dbc->internal;
     if ((ret = __ham_dirty_meta(dbc, 0)) != 0)
-        return (ret);
+        return ret;
 
     LOCK_INIT(metalock);
     mmeta = (DBMETA *)hcp->hdr;
@@ -1290,7 +1290,7 @@ err:
         ret = __ham_split_page(dbc, old_bucket, new_bucket);
     LOCK_CHECK_ON(dbc->thread_info);
 
-    return (ret);
+    return ret;
 }
 
 uint32_t __ham_call_hash(DBC *dbc, uint8_t *k, uint32_t len)
@@ -1309,7 +1309,7 @@ uint32_t __ham_call_hash(DBC *dbc, uint8_t *k, uint32_t len)
     bucket = n & hcp->hdr->high_mask;
     if (bucket > hcp->hdr->max_bucket)
         bucket = bucket & hcp->hdr->low_mask;
-    return (bucket);
+    return bucket;
 }
 
 /*
@@ -1352,7 +1352,7 @@ static int __ham_dup_return( DBC *dbc, DBT *val, uint32_t flags)
     /* Case 1 */
     if (type != H_DUPLICATE && flags != DB_GET_BOTH && flags != DB_GET_BOTHC &&
         flags != DB_GET_BOTH_RANGE)
-        return (0);
+        return 0;
 
     /*
 	 * Here we check for the case where we just stumbled onto a
@@ -1405,7 +1405,7 @@ static int __ham_dup_return( DBC *dbc, DBT *val, uint32_t flags)
                 memcpy(&tlen, HOFFPAGE_TLEN(hk), sizeof(uint32_t));
                 memcpy(&pgno, HOFFPAGE_PGNO(hk), sizeof(db_pgno_t));
                 if ((ret = __db_moff(dbc, val, pgno, tlen, dbp->dup_compare, &cmp)) != 0)
-                    return (ret);
+                    return ret;
                 cmp = -cmp;
             } else {
                 /*
@@ -1423,7 +1423,7 @@ static int __ham_dup_return( DBC *dbc, DBT *val, uint32_t flags)
         }
 
         if (cmp != 0)
-            return (DB_NOTFOUND);
+            return DB_NOTFOUND;
     }
 
     /*
@@ -1431,7 +1431,7 @@ static int __ham_dup_return( DBC *dbc, DBT *val, uint32_t flags)
 	 * get, we don't want to return the data.
 	 */
     if (F_ISSET(dbc, DBC_MULTIPLE | DBC_MULTIPLE_KEY) || F_ISSET(val, DB_DBT_ISSET))
-        return (0);
+        return 0;
 
     /*
 	 * Now, everything is initialized, grab a duplicate if
@@ -1481,7 +1481,7 @@ static int __ham_dup_return( DBC *dbc, DBT *val, uint32_t flags)
     if ((ret = __db_ret(dbc, pp, ndx, myval, &dbc->rdata->data, &dbc->rdata->ulen)) != 0) {
         if (ret == DB_BUFFER_SMALL)
             val->size = myval->size;
-        return (ret);
+        return ret;
     }
 
     /*
@@ -1493,7 +1493,7 @@ static int __ham_dup_return( DBC *dbc, DBT *val, uint32_t flags)
 
     F_SET(val, DB_DBT_ISSET);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1529,7 +1529,7 @@ int __ham_overwrite( DBC *dbc, DBT *nval, uint32_t flags)
 			 */
             memset(&tmp_val, 0, sizeof(tmp_val));
             if ((ret = __ham_dup_return(dbc, &tmp_val, DB_CURRENT)) != 0)
-                return (ret);
+                return ret;
 
             /* Figure out new size. */
             nondup_size = tmp_val.size;
@@ -1556,12 +1556,12 @@ int __ham_overwrite( DBC *dbc, DBT *nval, uint32_t flags)
 			 */
             if (ISBIG(hcp, (hcp->dup_tlen - nondup_size) + newsize)) {
                 if ((ret = __ham_dup_convert(dbc)) != 0)
-                    return (ret);
+                    return ret;
                 return (hcp->opd->am_put(hcp->opd, NULL, nval, flags, NULL));
             }
 
             if ((ret = __os_malloc(dbp->env, DUP_SIZE(newsize), &newrec)) != 0)
-                return (ret);
+                return ret;
             memset(&tmp_val2, 0, sizeof(tmp_val2));
             F_SET(&tmp_val2, DB_DBT_PARTIAL);
 
@@ -1619,26 +1619,26 @@ int __ham_overwrite( DBC *dbc, DBT *nval, uint32_t flags)
 
             /* Update cursor */
             if (ret != 0)
-                return (ret);
+                return ret;
 
             if (newsize > nondup_size) {
                 if ((ret = __hamc_update(dbc, (newsize - nondup_size), DB_HAM_CURADJ_ADDMOD, 1)) !=
                     0)
-                    return (ret);
+                    return ret;
                 hcp->dup_tlen += (newsize - nondup_size);
             } else {
                 if ((ret = __hamc_update(dbc, (nondup_size - newsize), DB_HAM_CURADJ_DELMOD, 1)) !=
                     0)
-                    return (ret);
+                    return ret;
                 hcp->dup_tlen -= (nondup_size - newsize);
             }
             hcp->dup_len = newsize;
-            return (0);
+            return 0;
         } else {
             /* Check whether we need to convert to off page. */
             if (ISBIG(hcp, (hcp->dup_tlen - hcp->dup_len) + nval->size)) {
                 if ((ret = __ham_dup_convert(dbc)) != 0)
-                    return (ret);
+                    return ret;
                 return (hcp->opd->am_put(hcp->opd, NULL, nval, flags, NULL));
             }
 
@@ -1649,13 +1649,13 @@ int __ham_overwrite( DBC *dbc, DBT *nval, uint32_t flags)
                 tmp_val2.size = hcp->dup_len;
                 if (dbp->dup_compare(dbp, nval, &tmp_val2) != 0) {
                     __db_errx(env, DB_STR("1131", "Existing data sorts differently from put data"));
-                    return (EINVAL);
+                    return EINVAL;
                 }
             }
             /* Overwriting a complete duplicate. */
             if ((ret = __ham_make_dup(dbp->env, nval, &tmp_val, &dbc->my_rdata.data,
                                       &dbc->my_rdata.ulen)) != 0)
-                return (ret);
+                return ret;
             /* Now fix what we are replacing. */
             tmp_val.doff = hcp->dup_off;
             tmp_val.dlen = DUP_SIZE(hcp->dup_len);
@@ -1664,12 +1664,12 @@ int __ham_overwrite( DBC *dbc, DBT *nval, uint32_t flags)
             if (nval->size > hcp->dup_len) {
                 if ((ret = __hamc_update(dbc, (nval->size - hcp->dup_len), DB_HAM_CURADJ_ADDMOD,
                                          1)) != 0)
-                    return (ret);
+                    return ret;
                 hcp->dup_tlen += (nval->size - hcp->dup_len);
             } else {
                 if ((ret = __hamc_update(dbc, (hcp->dup_len - nval->size), DB_HAM_CURADJ_DELMOD,
                                          1)) != 0)
-                    return (ret);
+                    return ret;
                 hcp->dup_tlen -= (hcp->dup_len - nval->size);
             }
             hcp->dup_len = (db_indx_t)nval->size;
@@ -1720,14 +1720,14 @@ int __ham_lookup( DBC *dbc, const DBT *key, uint32_t sought, db_lockmode_t mode,
 	 * as we cycle through the pages looking for the key.
 	 */
     if ((ret = __ham_item_reset(dbc)) != 0)
-        return (ret);
+        return ret;
     hcp->seek_size = sought;
 
     hcp->bucket = __ham_call_hash(dbc, (uint8_t *)key->data, key->size);
     hcp->pgno = BUCKET_TO_PAGE(hcp, hcp->bucket);
     /* look though all pages in the bucket for the key */
     if ((ret = __ham_get_cpage(dbc, mode)) != 0)
-        return (ret);
+        return ret;
 
     *pgnop = PGNO_INVALID;
     if (hcp->indx == NDX_INVALID) {
@@ -1743,7 +1743,7 @@ int __ham_lookup( DBC *dbc, const DBT *key, uint32_t sought, db_lockmode_t mode,
         }
 
         if ((ret = __ham_getindex(dbc, hcp->page, key, H_KEYDATA, &match, &hcp->indx)) != 0)
-            return (ret);
+            return ret;
 
         /*
 		 * If this is the first page in the bucket with space for
@@ -1758,7 +1758,7 @@ int __ham_lookup( DBC *dbc, const DBT *key, uint32_t sought, db_lockmode_t mode,
             dk = H_PAIRDATA(dbp, hcp->page, hcp->indx);
             if (HPAGE_PTYPE(dk) == H_OFFDUP)
                 memcpy(pgnop, HOFFDUP_PGNO(dk), sizeof(db_pgno_t));
-            return (0);
+            return 0;
         }
 
         /* move the cursor to the next page. */
@@ -1767,10 +1767,10 @@ int __ham_lookup( DBC *dbc, const DBT *key, uint32_t sought, db_lockmode_t mode,
         next_pgno = NEXT_PGNO(hcp->page);
         hcp->indx = 0;
         if ((ret = __ham_next_cpage(dbc, next_pgno)) != 0)
-            return (ret);
+            return ret;
     }
     F_SET(hcp, H_NOMORE);
-    return (DB_NOTFOUND);
+    return DB_NOTFOUND;
 }
 
 /*
@@ -1785,13 +1785,13 @@ int __ham_init_dbt( ENV *env, DBT *dbt, uint32_t size, void **bufp, uint32_t *si
     if (*sizep < size) {
         if ((ret = __os_realloc(env, size, bufp)) != 0) {
             *sizep = 0;
-            return (ret);
+            return ret;
         }
         *sizep = size;
     }
     dbt->data = *bufp;
     dbt->size = size;
-    return (0);
+    return 0;
 }
 
 /*
@@ -1811,13 +1811,13 @@ static int __hamc_update_getorder(DBC *cp, DBC *dbc, uint32_t *orderp, db_pgno_t
 
     hcp = (HASH_CURSOR *)dbc->internal;
     if (cp == dbc || cp->dbtype != DB_HASH)
-        return (0);
+        return 0;
     lcp = (HASH_CURSOR *)cp->internal;
     if (F_ISSET(lcp, H_DELETED) && hcp->pgno == lcp->pgno && hcp->indx == lcp->indx &&
         *orderp < lcp->order && (!is_dup || hcp->dup_off == lcp->dup_off) &&
         !MVCC_SKIP_CURADJ(cp, lcp->pgno))
         *orderp = lcp->order;
-    return (0);
+    return 0;
 }
 struct __hamc_update_setorder_args {
     int was_mod, was_add;
@@ -1832,13 +1832,13 @@ static int __hamc_update_setorder(DBC *cp, DBC *dbc, uint32_t *foundp, db_pgno_t
     struct __hamc_update_setorder_args *args;
 
     if (cp == dbc || cp->dbtype != DB_HASH)
-        return (0);
+        return 0;
 
     hcp = (HASH_CURSOR *)dbc->internal;
     lcp = (HASH_CURSOR *)cp->internal;
 
     if (lcp->pgno != hcp->pgno || lcp->indx == NDX_INVALID || MVCC_SKIP_CURADJ(cp, lcp->pgno))
-        return (0);
+        return 0;
 
     args = vargs;
     /*
@@ -1923,7 +1923,7 @@ static int __hamc_update_setorder(DBC *cp, DBC *dbc, uint32_t *foundp, db_pgno_t
             }
         }
     }
-    return (0);
+    return 0;
 }
 
 int __hamc_update(DBC *dbc, uint32_t len, db_ham_curadj operation, int is_dup)
@@ -1965,7 +1965,7 @@ int __hamc_update(DBC *dbc, uint32_t len, db_ham_curadj operation, int is_dup)
         args.was_add = 1;
         break;
     default:
-        return (EINVAL);
+        return EINVAL;
     }
 
     /*
@@ -1976,22 +1976,22 @@ int __hamc_update(DBC *dbc, uint32_t len, db_ham_curadj operation, int is_dup)
     if (args.was_add == 0) {
         if ((ret = __db_walk_cursors(dbp, dbc, __hamc_update_getorder, &args.order, 0,
                                      (uint32_t)is_dup, NULL)) != 0)
-            return (ret);
+            return ret;
         args.order++;
         hcp->order = args.order;
     }
 
     if ((ret = __db_walk_cursors(dbp, dbc, __hamc_update_setorder, &found, 0, (uint32_t)is_dup,
                                  &args)) != 0)
-        return (ret);
+        return ret;
 
     if (found != 0 && DBC_LOGGING(dbc)) {
         if ((ret = __ham_curadj_log(dbp, args.my_txn, &lsn, 0, hcp->pgno, hcp->indx, len,
                                     hcp->dup_off, (int)operation, is_dup, args.order)) != 0)
-            return (ret);
+            return ret;
     }
 
-    return (0);
+    return 0;
 }
 
 struct __ham_get_clist_args {
@@ -2017,11 +2017,11 @@ static int __ham_get_clist_func(DBC *dbc, DBC *my_dbc, uint32_t *countp, db_pgno
             args->nalloc += 10;
             if ((ret = __os_realloc(dbc->dbp->env, args->nalloc * sizeof(HASH_CURSOR *),
                                     &args->listp)) != 0)
-                return (ret);
+                return ret;
         }
         args->listp[args->nused++] = dbc;
     }
-    return (0);
+    return 0;
 }
 /*
  * __ham_get_clist --
@@ -2045,17 +2045,17 @@ int __ham_get_clist(DB *dbp, db_pgno_t pgno, uint32_t indx, DBC ***listp)
     args.nalloc = args.nused = 0;
 
     if ((ret = __db_walk_cursors(dbp, NULL, __ham_get_clist_func, &count, pgno, indx, &args)) != 0)
-        return (ret);
+        return ret;
     if (args.listp != NULL) {
         if (args.nused >= args.nalloc) {
             args.nalloc++;
             if ((ret = __os_realloc(env, args.nalloc * sizeof(HASH_CURSOR *), &args.listp)) != 0)
-                return (ret);
+                return ret;
         }
         args.listp[args.nused] = NULL;
     }
     *listp = args.listp;
-    return (0);
+    return 0;
 }
 
 static int __hamc_writelock( DBC *dbc)
@@ -2069,7 +2069,7 @@ static int __hamc_writelock( DBC *dbc)
 	 * dup tree do its thing.
 	 */
     if (!STD_LOCKING(dbc))
-        return (0);
+        return 0;
 
     hcp = (HASH_CURSOR *)dbc->internal;
     ret = 0;
@@ -2078,5 +2078,5 @@ static int __hamc_writelock( DBC *dbc)
         if ((ret = __ham_lock_bucket(dbc, DB_LOCK_WRITE)) == 0 && tmp_lock.mode != DB_LOCK_WWRITE)
             ret = __LPUT(dbc, tmp_lock);
     }
-    return (ret);
+    return ret;
 }

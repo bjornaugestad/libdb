@@ -105,7 +105,7 @@ static int open_env(DB_ENV **dbenvp, uint32_t extra)
 
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "db_env_create: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
     dbenv->set_errpfx(dbenv, "recd_handlers");
     /* Big lock table: deep-tree deletes + compaction hold many locks. */
@@ -118,10 +118,10 @@ static int open_env(DB_ENV **dbenvp, uint32_t extra)
         0) {
         fprintf(stderr, "env open: %s\n", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (ret);
+        return ret;
     }
     *dbenvp = dbenv;
-    return (0);
+    return 0;
 }
 
 /*
@@ -509,8 +509,8 @@ int main(void)
 
     if (fails != 0) {
         fprintf(stderr, "recd_handlers: %d checks FAILED\n", fails);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("recd_handlers: PASS\n");
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

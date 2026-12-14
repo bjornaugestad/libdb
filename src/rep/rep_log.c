@@ -44,7 +44,7 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
     arch_flag = 0;
 
     if ((ret = __log_cursor(env, &logc)) != 0)
-        return (ret);
+        return ret;
     memset(&data_dbt, 0, sizeof(data_dbt));
     /*
 	 * If we're doing bulk transfer, allocate a bulk buffer to put our
@@ -215,7 +215,7 @@ err:
     }
     if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -325,7 +325,7 @@ int __rep_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, in
         MUTEX_UNLOCK(env, rep->mtx_clientdb);
     }
 out:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -361,7 +361,7 @@ int __rep_bulk_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *re
     default:
         break;
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -417,7 +417,7 @@ static int __rep_log_split(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp,
             p += b_args.len;
         } else {
             if ((ret = __rep_bulk_unmarshal(env, &b_args, p, rec->size, &p)) != 0)
-                return (ret);
+                return ret;
             tmprp.lsn = b_args.lsn;
             logrec.data = b_args.bulkdata.data;
             logrec.size = b_args.len;
@@ -485,7 +485,7 @@ out:
         ret = save_ret;
         *ret_lsnp = save_lsn;
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -521,7 +521,7 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
         if (rp->rep_version < DB_REPVERSION_47)
             lr_args.endlsn = *(DB_LSN *)rec->data;
         else if ((ret = __rep_logreq_unmarshal(env, &lr_args, rec->data, rec->size, NULL)) != 0)
-            return (ret);
+            return ret;
         RPRINT(env, (env, DB_VERB_REP_MISC, "[%lu][%lu]: LOG_REQ max lsn: [%lu][%lu]",
                      (u_long)rp->lsn.file, (u_long)rp->lsn.offset, (u_long)lr_args.endlsn.file,
                      (u_long)lr_args.endlsn.offset));
@@ -544,7 +544,7 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     memset(&data_dbt, 0, sizeof(data_dbt));
     oldfilelsn = lsn = rp->lsn;
     if ((ret = __log_cursor(env, &logc)) != 0)
-        return (ret);
+        return ret;
     REP_SYSTEM_LOCK(env);
     if ((ret = __rep_lockout_archive(env, rep)) != 0) {
         REP_SYSTEM_UNLOCK(env);
@@ -714,7 +714,7 @@ err:
     REP_SYSTEM_UNLOCK(env);
     if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -823,7 +823,7 @@ int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
     } else
         (void)__rep_send_message(env, DB_EID_BROADCAST, REP_MASTER_REQ, NULL, NULL, 0, 0);
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -863,7 +863,7 @@ int __rep_logready(ENV *env, REP *rep, time_t savetime, DB_LSN *last_lsnp)
     if (ret != 0)
         goto err;
 
-    return (0);
+    return 0;
 
 err:
     DB_ASSERT(env, ret != DB_REP_WOULDROLLBACK);
@@ -954,7 +954,7 @@ static int __rep_chk_newfile(ENV *env, DB_LOGC *logc, REP *rep, __rep_control_ar
                 else {
                     if ((ret = __rep_newfile_marshal(env, &nf_args, buf, __REP_NEWFILE_SIZE,
                                                      &len)) != 0)
-                        return (ret);
+                        return ret;
                     DB_INIT_DBT(newfiledbt, buf, len);
                 }
                 (void)__rep_send_message(env, eid, REP_NEWFILE, &endlsn, &newfiledbt, REPCTL_RESEND,
@@ -964,5 +964,5 @@ static int __rep_chk_newfile(ENV *env, DB_LOGC *logc, REP *rep, __rep_control_ar
     } else
         ret = DB_NOTFOUND;
 
-    return (ret);
+    return ret;
 }

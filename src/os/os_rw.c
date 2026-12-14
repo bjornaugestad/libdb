@@ -94,7 +94,7 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
             __db_sim_io_presnapshot_hook(fhp, (u_int64_t)offset, io_len);
             if (persist < 0) {
                 *niop = 0;
-                return (persist == -1 ? ENOSPC : EIO);
+                return persist == -1 ? ENOSPC : EIO;
             }
             nio = DB_GLOBAL(j_pwrite) != NULL
                       ? DB_GLOBAL(j_pwrite)(fhp->fd, buf, (size_t)persist, offset)
@@ -109,7 +109,7 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
 #endif
         break;
     default:
-        return (EINVAL);
+        return EINVAL;
     }
     if (nio == (ssize_t)io_len) {
         *niop = io_len;
@@ -127,7 +127,7 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
         else if (op == DB_IO_READ)
             __db_sim_io_read_hook(fhp, (u_int64_t)offset, buf, io_len);
 #endif
-        return (0);
+        return 0;
     }
 slow:
 #endif
@@ -150,7 +150,7 @@ slow:
 err:
     MUTEX_UNLOCK(env, fhp->mtx_fh);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -188,7 +188,7 @@ int __os_read(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nrp)
                         (u_long)len);
             ret = __os_posix_err(ret);
         }
-        return (ret);
+        return ret;
     }
 
     for (taddr = addr, offset = 0; offset < len; taddr += nr, offset += (uint32_t)nr) {
@@ -203,7 +203,7 @@ int __os_read(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nrp)
                     (u_long)len - offset);
         ret = __os_posix_err(ret);
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -221,7 +221,7 @@ int __os_write(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
     if (__os_fs_notzero()) {
         int ret;
         if ((ret = __db_zero_fill(env, fhp)) != 0)
-            return (ret);
+            return ret;
     }
 #endif
     return (__os_physwrite(env, fhp, addr, len, nwp));
@@ -273,7 +273,7 @@ int __os_physwrite(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
 
             DB_EVENT(env, DB_EVENT_WRITE_FAILED, NULL);
         }
-        return (ret);
+        return ret;
     }
 
     for (taddr = addr, offset = 0; offset < len; taddr += nw, offset += (uint32_t)nw) {
@@ -290,5 +290,5 @@ int __os_physwrite(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
 
         DB_EVENT(env, DB_EVENT_WRITE_FAILED, NULL);
     }
-    return (ret);
+    return ret;
 }

@@ -77,7 +77,7 @@ int __lock_detect_pp(DB_ENV *dbenv, uint32_t flags, uint32_t atype, int *rejectp
 
     /* Validate arguments. */
     if ((ret = __db_fchk(env, "DB_ENV->lock_detect", flags, 0)) != 0)
-        return (ret);
+        return ret;
     switch (atype) {
     case DB_LOCK_DEFAULT:
     case DB_LOCK_EXPIRE:
@@ -92,13 +92,13 @@ int __lock_detect_pp(DB_ENV *dbenv, uint32_t flags, uint32_t atype, int *rejectp
     default:
         __db_errx(env,
                   DB_STR("2048", "DB_ENV->lock_detect: unknown deadlock detection mode specified"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__lock_detect(env, atype, rejectp)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -140,7 +140,7 @@ int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
     timespecclear(&now);
     if (region->need_dd == 0 && (!timespecisset(&region->next_timeout) ||
                                  !__clock_expired(env, &now, &region->next_timeout))) {
-        return (0);
+        return 0;
     }
     if (region->need_dd == 0)
         atype = DB_LOCK_EXPIRE;
@@ -152,11 +152,11 @@ int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
     ret = __dd_build(env, atype, &bitmap, &nlockers, &nalloc, &idmap, rejectp, &pri_set);
     lock_max = region->stat.st_cur_maxid;
     if (ret != 0 || atype == DB_LOCK_EXPIRE)
-        return (ret);
+        return ret;
 
     /* If there are no lockers, there are no deadlocks. */
     if (nlockers == 0)
-        return (0);
+        return 0;
 
 #ifdef DIAGNOSTIC
     if (FLD_ISSET(env->dbenv->verbose, DB_VERB_WAITSFOR))
@@ -173,7 +173,7 @@ int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
 
     /* Find a deadlock. */
     if ((ret = __dd_find(env, bitmap, idmap, nlockers, nalloc, &deadlist)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * We need the cur_maxid from the txn region as well.  This used to
@@ -350,7 +350,7 @@ err:
     __os_free(env, bitmap);
     __os_free(env, idmap);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -456,7 +456,7 @@ skip:
         UNLOCK_LOCKERS(env, region);
         LOCK_SYSTEM_UNLOCK(lt, region);
         *nlockers = 0;
-        return (0);
+        return 0;
     }
 
     if (FLD_ISSET(env->dbenv->verbose, DB_VERB_DEADLOCK))
@@ -468,14 +468,14 @@ skip:
     if ((ret = __os_calloc(env, (size_t)count, sizeof(uint32_t) * nentries, &bitmap)) != 0) {
         UNLOCK_LOCKERS(env, region);
         LOCK_SYSTEM_UNLOCK(lt, region);
-        return (ret);
+        return ret;
     }
 
     if ((ret = __os_calloc(env, sizeof(uint32_t), nentries, &tmpmap)) != 0) {
         UNLOCK_LOCKERS(env, region);
         LOCK_SYSTEM_UNLOCK(lt, region);
         __os_free(env, bitmap);
-        return (ret);
+        return ret;
     }
 
     if ((ret = __os_calloc(env, (size_t)count, sizeof(locker_info), &id_array)) != 0) {
@@ -483,7 +483,7 @@ skip:
         LOCK_SYSTEM_UNLOCK(lt, region);
         __os_free(env, bitmap);
         __os_free(env, tmpmap);
-        return (ret);
+        return ret;
     }
 
     /*
@@ -753,7 +753,7 @@ get_lock:
 done:
     if (timespecisset(&region->next_timeout))
         region->next_timeout = min_timeout;
-    return (0);
+    return 0;
 }
 
 static int __dd_find(ENV *env, uint32_t *bmp, locker_info *idmap, uint32_t nlockers,
@@ -769,7 +769,7 @@ static int __dd_find(ENV *env, uint32_t *bmp, locker_info *idmap, uint32_t nlock
     ndeadalloc = INITIAL_DEAD_ALLOC;
     ndead = 0;
     if ((ret = __os_malloc(env, ndeadalloc * sizeof(uint32_t *), &retp)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * For each locker, OR in the bits from the lockers on which that
@@ -798,7 +798,7 @@ static int __dd_find(ENV *env, uint32_t *bmp, locker_info *idmap, uint32_t nlock
                 if (__os_realloc(env, ndeadalloc * sizeof(uint32_t *), &retp) != 0) {
                     retp[ndead] = NULL;
                     *deadp = retp;
-                    return (0);
+                    return 0;
                 }
             }
             retp[ndead++] = mymap;
@@ -812,7 +812,7 @@ static int __dd_find(ENV *env, uint32_t *bmp, locker_info *idmap, uint32_t nlock
     }
     retp[ndead] = NULL;
     *deadp = retp;
-    return (0);
+    return 0;
 }
 
 static int __dd_abort(ENV *env, locker_info *info, int *statusp)
@@ -888,7 +888,7 @@ done:
 err:
     UNLOCK_LOCKERS(env, region);
     LOCK_SYSTEM_UNLOCK(lt, region);
-    return (ret);
+    return ret;
 }
 
 #ifdef DIAGNOSTIC
@@ -966,7 +966,7 @@ static int __dd_verify(locker_info *idmap, uint32_t *deadmap, uint32_t *tmpmap, 
     }
 
     if (count == 1)
-        return (1);
+        return 1;
 
     /*
 	 * Now check the resulting map and see whether
@@ -976,9 +976,9 @@ static int __dd_verify(locker_info *idmap, uint32_t *deadmap, uint32_t *tmpmap, 
         if (!ISSET_MAP(deadmap, j) || j == which)
             continue;
         if (!ISSET_MAP(tmpmap, j))
-            return (1);
+            return 1;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -994,9 +994,9 @@ static int __dd_isolder(uint32_t a, uint32_t b, uint32_t lock_max, uint32_t txn_
 
     /* Check for comparing lock-id and txnid. */
     if (a <= DB_LOCK_MAXID && b > DB_LOCK_MAXID)
-        return (1);
+        return 1;
     if (b <= DB_LOCK_MAXID && a > DB_LOCK_MAXID)
-        return (0);
+        return 0;
 
     /* In the same space; figure out which one. */
     max = txn_max;
@@ -1013,9 +1013,9 @@ static int __dd_isolder(uint32_t a, uint32_t b, uint32_t lock_max, uint32_t txn_
 	 * Check for a wrapped case with ids above max.
 	 */
     if (a > max && b < max)
-        return (1);
+        return 1;
     if (b > max && a < max)
-        return (0);
+        return 0;
 
-    return (a < b);
+    return a < b;
 }

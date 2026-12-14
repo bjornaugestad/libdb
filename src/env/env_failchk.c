@@ -43,7 +43,7 @@ int __env_failchk_pp(DB_ENV *dbenv, uint32_t flags)
 	 */
     if (!ALIVE_ON(env)) {
         __db_errx(env, DB_STR("1503", "DB_ENV->failchk requires DB_ENV->is_alive be configured"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (flags != 0)
@@ -62,7 +62,7 @@ int __env_failchk_pp(DB_ENV *dbenv, uint32_t flags)
     if (ip != NULL && ip->dbth_state == THREAD_FAILCHK)
         ip->dbth_state = THREAD_ACTIVE;
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 /*
  * __env_failchk_int --
@@ -108,7 +108,7 @@ int __env_failchk_int(DB_ENV *dbenv)
 
 err:
     F_CLR(dbenv, DB_ENV_FAILCHK);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -151,7 +151,7 @@ size_t __env_thread_size(ENV *env, size_t other_alloc)
     dbenv->thr_max = max;
     if (max != 0)
         size += __env_alloc_size(sizeof(DB_HASHTAB) * __db_tablesize(max / 8));
-    return (size);
+    return size;
 }
 
 /*
@@ -179,7 +179,7 @@ size_t __env_thread_max(ENV *env)
     }
 
     size = size * __env_alloc_size(sizeof(DB_THREAD_INFO));
-    return (size);
+    return size;
 }
 
 /*
@@ -207,9 +207,9 @@ int __env_thread_init(ENV *env, int during_creation)
             if (ALIVE_ON(env)) {
                 __db_errx(env, DB_STR("1504",
                                       "is_alive method specified but no thread region allocated"));
-                return (EINVAL);
+                return EINVAL;
             }
-            return (0);
+            return 0;
         }
 
         if (!during_creation) {
@@ -217,18 +217,18 @@ int __env_thread_init(ENV *env, int during_creation)
                 env,
                 DB_STR("1505",
                        "thread table must be allocated when the database environment is created"));
-            return (EINVAL);
+            return EINVAL;
         }
 
         if ((ret = __env_alloc(infop, sizeof(THREAD_INFO), &thread)) != 0) {
             __db_err(env, ret, DB_STR("1506", "unable to allocate a thread status block"));
-            return (ret);
+            return ret;
         }
         memset(thread, 0, sizeof(*thread));
         renv->thread_off = R_OFFSET(infop, thread);
         thread->thr_nbucket = __db_tablesize(dbenv->thr_max / 8);
         if ((ret = __env_alloc(infop, thread->thr_nbucket * sizeof(DB_HASHTAB), &htab)) != 0)
-            return (ret);
+            return ret;
         thread->thr_hashoff = R_OFFSET(infop, htab);
         __db_hashinit(htab, thread->thr_nbucket);
         thread->thr_max = dbenv->thr_max;
@@ -242,7 +242,7 @@ int __env_thread_init(ENV *env, int during_creation)
     env->thr_nbucket = thread->thr_nbucket;
     dbenv->thr_max = thread->thr_max;
     dbenv->thr_init = thread->thr_init;
-    return (0);
+    return 0;
 }
 
 /*
@@ -299,7 +299,7 @@ static int __env_in_api(ENV *env)
     int unpin, ret;
 
     if ((htab = env->thr_hashtab) == NULL)
-        return (EINVAL);
+        return EINVAL;
 
     dbenv = env->dbenv;
     infop = env->reginfo;
@@ -329,14 +329,14 @@ static int __env_in_api(ENV *env)
         }
 
     if (unpin == 0)
-        return (0);
+        return 0;
 
     for (i = 0; i < env->thr_nbucket; i++)
         SH_TAILQ_FOREACH(ip, &htab[i], dbth_links, __db_thread_info)
     if (ip->dbth_state == THREAD_BLOCKED_DEAD && (ret = __memp_unpin_buffers(env, ip)) != 0)
-        return (ret);
+        return ret;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -381,7 +381,7 @@ int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
 
     if (F_ISSET(dbenv, DB_ENV_NOLOCKING)) {
         *ipp = NULL;
-        return (0);
+        return 0;
     }
     dbenv->thread_id(dbenv, &id.pid, &id.tid);
 
@@ -425,10 +425,10 @@ int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
         DB_ASSERT(env, ip != NULL && ip->dbth_state != THREAD_OUT);
         if (ipp != NULL) {
             if (ip == NULL) /* The control block wasn't found */
-                return (EINVAL);
+                return EINVAL;
             *ipp = ip;
         }
-        return (0);
+        return 0;
     }
 
     *ipp = NULL;
@@ -496,7 +496,7 @@ init:
     DB_ASSERT(env, ret == 0);
     if (ret != 0)
         __db_errx(env, DB_STR("1508", "Unable to allocate thread control block"));
-    return (ret);
+    return ret;
 }
 
 /*
@@ -515,5 +515,5 @@ char *__env_thread_id_string(DB_ENV *dbenv, pid_t pid, db_threadid_t tid, char *
     snprintf(buf, DB_THREADID_STRLEN, "%" PRIu64 "/TID", (uint64_t)pid);
 #endif
 
-    return (buf);
+    return buf;
 }

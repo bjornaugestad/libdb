@@ -33,11 +33,11 @@ int __repmgr_handshake_unmarshal(ENV *env, __repmgr_handshake_args *argp, uint8_
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5300", "Not enough input bytes to fill a __repmgr_handshake message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -66,11 +66,11 @@ int __repmgr_v3handshake_unmarshal(ENV *env, __repmgr_v3handshake_args *argp, ui
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5301", "Not enough input bytes to fill a __repmgr_v3handshake message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -97,11 +97,11 @@ int __repmgr_v2handshake_unmarshal(ENV *env, __repmgr_v2handshake_args *argp, ui
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5302", "Not enough input bytes to fill a __repmgr_v2handshake message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -128,12 +128,12 @@ int __repmgr_parm_refresh_unmarshal(ENV *env, __repmgr_parm_refresh_args *argp, 
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env,
               DB_STR("5303", "Not enough input bytes to fill a __repmgr_parm_refresh message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -162,11 +162,11 @@ int __repmgr_permlsn_unmarshal(ENV *env, __repmgr_permlsn_args *argp, uint8_t *b
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5304", "Not enough input bytes to fill a __repmgr_permlsn message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -194,12 +194,12 @@ int __repmgr_version_proposal_unmarshal(ENV *env, __repmgr_version_proposal_args
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env,
               DB_STR("5305", "Not enough input bytes to fill a __repmgr_version_proposal message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -226,13 +226,13 @@ int __repmgr_version_confirmation_unmarshal(ENV *env, __repmgr_version_confirmat
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(
         env,
         DB_STR("5306", "Not enough input bytes to fill a __repmgr_version_confirmation message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -261,11 +261,11 @@ int __repmgr_msg_hdr_unmarshal(ENV *env, __repmgr_msg_hdr_args *argp, uint8_t *b
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5307", "Not enough input bytes to fill a __repmgr_msg_hdr message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -294,12 +294,12 @@ int __repmgr_msg_metadata_unmarshal(ENV *env, __repmgr_msg_metadata_args *argp, 
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env,
               DB_STR("5308", "Not enough input bytes to fill a __repmgr_msg_metadata message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -312,7 +312,7 @@ int __repmgr_membership_key_marshal(ENV *env, __repmgr_membership_key_args *argp
     uint8_t *start;
 
     if (max < __REPMGR_MEMBERSHIP_KEY_SIZE + (size_t)argp->host.size)
-        return (ENOMEM);
+        return ENOMEM;
     start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->host.size);
@@ -323,7 +323,7 @@ int __repmgr_membership_key_marshal(ENV *env, __repmgr_membership_key_args *argp
     DB_HTONS_COPYOUT(env, bp, argp->port);
 
     *lenp = (size_t)(bp - start);
-    return (0);
+    return 0;
 }
 
 /*
@@ -351,12 +351,12 @@ int __repmgr_membership_key_unmarshal(ENV *env, __repmgr_membership_key_args *ar
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env,
               DB_STR("5309", "Not enough input bytes to fill a __repmgr_membership_key message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -382,12 +382,12 @@ int __repmgr_membership_data_unmarshal(ENV *env, __repmgr_membership_data_args *
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env,
               DB_STR("5310", "Not enough input bytes to fill a __repmgr_membership_data message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -415,12 +415,12 @@ int __repmgr_member_metadata_unmarshal(ENV *env, __repmgr_member_metadata_args *
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env,
               DB_STR("5311", "Not enough input bytes to fill a __repmgr_member_metadata message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -433,7 +433,7 @@ int __repmgr_gm_fwd_marshal(ENV *env, __repmgr_gm_fwd_args *argp, uint8_t *bp, s
     uint8_t *start;
 
     if (max < __REPMGR_GM_FWD_SIZE + (size_t)argp->host.size)
-        return (ENOMEM);
+        return ENOMEM;
     start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->host.size);
@@ -445,7 +445,7 @@ int __repmgr_gm_fwd_marshal(ENV *env, __repmgr_gm_fwd_args *argp, uint8_t *bp, s
     DB_HTONL_COPYOUT(env, bp, argp->gen);
 
     *lenp = (size_t)(bp - start);
-    return (0);
+    return 0;
 }
 
 /*
@@ -474,11 +474,11 @@ int __repmgr_gm_fwd_unmarshal(ENV *env, __repmgr_gm_fwd_args *argp, uint8_t *bp,
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5312", "Not enough input bytes to fill a __repmgr_gm_fwd message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -505,11 +505,11 @@ int __repmgr_membr_vers_unmarshal(ENV *env, __repmgr_membr_vers_args *argp, uint
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5313", "Not enough input bytes to fill a __repmgr_membr_vers message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -522,7 +522,7 @@ int __repmgr_site_info_marshal(ENV *env, __repmgr_site_info_args *argp, uint8_t 
     uint8_t *start;
 
     if (max < __REPMGR_SITE_INFO_SIZE + (size_t)argp->host.size)
-        return (ENOMEM);
+        return ENOMEM;
     start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->host.size);
@@ -534,7 +534,7 @@ int __repmgr_site_info_marshal(ENV *env, __repmgr_site_info_args *argp, uint8_t 
     DB_HTONL_COPYOUT(env, bp, argp->flags);
 
     *lenp = (size_t)(bp - start);
-    return (0);
+    return 0;
 }
 
 /*
@@ -563,11 +563,11 @@ int __repmgr_site_info_unmarshal(ENV *env, __repmgr_site_info_args *argp, uint8_
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5314", "Not enough input bytes to fill a __repmgr_site_info message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -594,10 +594,10 @@ int __repmgr_connect_reject_unmarshal(ENV *env, __repmgr_connect_reject_args *ar
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env,
               DB_STR("5315", "Not enough input bytes to fill a __repmgr_connect_reject message"));
-    return (EINVAL);
+    return EINVAL;
 }

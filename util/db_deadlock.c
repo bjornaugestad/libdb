@@ -40,7 +40,7 @@ char *argv[];
         ++progname;
 
     if ((ret = version_check()) != 0)
-        return (ret);
+        return ret;
 
     dbenv = NULL;
     atype = DB_LOCK_DEFAULT;
@@ -89,31 +89,31 @@ char *argv[];
             if (passwd != NULL) {
                 fprintf(stderr, DB_STR("5136", "Password may not be specified twice"));
                 free(passwd);
-                return (EXIT_FAILURE);
+                return EXIT_FAILURE;
             }
             passwd = strdup(optarg);
             memset(optarg, 0, strlen(optarg));
             if (passwd == NULL) {
                 fprintf(stderr, DB_STR_A("5100", "%s: strdup: %s\n", "%s %s\n"), progname,
                         strerror(errno));
-                return (EXIT_FAILURE);
+                return EXIT_FAILURE;
             }
             break;
         case 't':
             if ((str = strchr(optarg, '.')) != NULL) {
                 *str++ = '\0';
                 if (*str != '\0' && __db_getulong(NULL, progname, str, 0, LONG_MAX, &usecs))
-                    return (EXIT_FAILURE);
+                    return EXIT_FAILURE;
             }
             if (*optarg != '\0' && __db_getulong(NULL, progname, optarg, 0, LONG_MAX, &secs))
-                return (EXIT_FAILURE);
+                return EXIT_FAILURE;
             if (secs == 0 && usecs == 0)
                 return (usage());
 
             break;
         case 'V':
             printf("%s\n", db_version(NULL, NULL, NULL));
-            return (EXIT_SUCCESS);
+            return EXIT_SUCCESS;
         case 'v':
             verbose = 1;
             break;
@@ -203,14 +203,14 @@ err:
     /* Resend any caught signal. */
     __db_util_sigresend();
 
-    return (exitval == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    return exitval == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 int usage()
 {
     (void)fprintf(stderr, "usage: %s [-Vv] [-a e | m | n | o | W | w | y]\n\t%s\n", progname,
                   "[-h home] [-L file] [-P password] [-t sec.usec]");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }
 
 int version_check()
@@ -224,7 +224,7 @@ int version_check()
                 DB_STR_A("5104", "%s: version %d.%d doesn't match library version %d.%d\n",
                          "%s %d %d %d %d\n"),
                 progname, DB_VERSION_MAJOR, DB_VERSION_MINOR, v_major, v_minor);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
-    return (0);
+    return 0;
 }

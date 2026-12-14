@@ -45,7 +45,7 @@
         __hp[1] = __cp[1] ^ __cp[13];                                                              \
         __hp[2] = __cp[2] ^ __cp[14];                                                              \
         __hp[3] = __cp[3] ^ __cp[15];                                                              \
-        return (__h);                                                                              \
+        return __h;                                                                              \
     }
 
 /*
@@ -87,5 +87,5 @@ uint32_t __lock_lhash(DB_LOCKOBJ *lock_obj)
 int __lock_nomem(ENV *env, const char *res)
 {
     __db_errx(env, DB_STR_A("2055", "Lock table is out of available %s", "%s"), res);
-    return (ENOMEM);
+    return ENOMEM;
 }

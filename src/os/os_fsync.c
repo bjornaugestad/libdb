@@ -24,7 +24,7 @@ int fd;
 
     FCONTROL(_MPE_FILENO(fd), 2, NULL); /* Flush the buffers */
     FCONTROL(_MPE_FILENO(fd), 6, NULL); /* Write the EOF */
-    return (0);
+    return 0;
 }
 #endif
 
@@ -48,7 +48,7 @@ int __os_fsync(ENV *env, DB_FH *fhp)
 	 * any sync to disk.
 	 */
     if (F_ISSET(fhp, DB_FH_NOSYNC))
-        return (0);
+        return 0;
 
     if (dbenv != NULL && FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0150", "fileops: flush %s", "%s"), fhp->name);
@@ -86,5 +86,5 @@ int __os_fsync(ENV *env, DB_FH *fhp)
     if (ret == 0)
         __db_sim_io_sync_hook(fhp);
 #endif
-    return (ret);
+    return ret;
 }

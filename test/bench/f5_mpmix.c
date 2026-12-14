@@ -88,7 +88,7 @@ static struct shared *map_prog(const char *path, int create)
         exit(1);
     }
     (void)close(fd);
-    return (s);
+    return s;
 }
 
 static void worker_alarm(int sig)
@@ -118,18 +118,18 @@ static int worker(int idx, int secs, const char *progfile)
 
     if ((ret = db_env_create(&env, 0)) != 0) {
         fprintf(stderr, "w%d db_env_create: %s\n", idx, db_strerror(ret));
-        return (1);
+        return 1;
     }
     env->set_errfile(env, stderr);
     (void)env->set_lk_detect(env, DB_LOCK_YOUNGEST);
     /* ATTACH, do not create: the region must genuinely be shared. */
     if ((ret = env->open(env, home, DB_INIT_LOCK | DB_INIT_MPOOL | DB_THREAD, 0644)) != 0) {
         fprintf(stderr, "w%d env open: %s\n", idx, db_strerror(ret));
-        return (1);
+        return 1;
     }
     if ((ret = env->lock_id(env, &locker)) != 0) {
         fprintf(stderr, "w%d lock_id: %s\n", idx, db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     rng = 0x9E3779B97F4A7C15ULL * (uint64_t)(idx + 1) + 31;
@@ -161,7 +161,7 @@ static int worker(int idx, int secs, const char *progfile)
         }
         if (ret != 0) {
             fprintf(stderr, "w%d get1: %s\n", idx, db_strerror(ret));
-            return (1);
+            return 1;
         }
         key = k2;
         ret = env->lock_get(env, locker, 0, &obj, DB_LOCK_WRITE, &l2);
@@ -174,7 +174,7 @@ static int worker(int idx, int secs, const char *progfile)
         if (ret != 0) {
             fprintf(stderr, "w%d get2: %s\n", idx, db_strerror(ret));
             (void)env->lock_put(env, &l1);
-            return (1);
+            return 1;
         }
         (void)env->lock_put(env, &l2);
         (void)env->lock_put(env, &l1);
@@ -182,7 +182,7 @@ static int worker(int idx, int secs, const char *progfile)
     }
     (void)env->lock_id_free(env, locker);
     (void)env->close(env, 0);
-    return (0);
+    return 0;
 }
 
 int main(int argc, char **argv)
@@ -214,7 +214,7 @@ int main(int argc, char **argv)
     /* Parent creates the region the workers will attach to. */
     if ((ret = db_env_create(&env, 0)) != 0) {
         fprintf(stderr, "db_env_create: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
     env->set_errfile(env, stderr);
     (void)env->set_lk_detect(env, DB_LOCK_YOUNGEST);
@@ -224,7 +224,7 @@ int main(int argc, char **argv)
     if ((ret = env->open(env, home, DB_CREATE | DB_INIT_LOCK | DB_INIT_MPOOL | DB_THREAD, 0644)) !=
         0) {
         fprintf(stderr, "parent env open %s: %s\n", home, db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     sh = map_prog(progfile, 1);
@@ -250,7 +250,7 @@ int main(int argc, char **argv)
         }
         if (pid[i] < 0) {
             perror("fork");
-            return (1);
+            return 1;
         }
     }
 

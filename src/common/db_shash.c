@@ -39,7 +39,7 @@ uint32_t __db_tablesize(uint32_t n_buckets)
 #define HASH_SIZE(power, prime)                                                                    \
     {                                                                                              \
         if ((power) >= n_buckets)                                                                  \
-            return (prime);                                                                        \
+            return prime;                                                                        \
     }
     HASH_SIZE(32, 37);                 /* 2^5 */
     HASH_SIZE(64, 67);                 /* 2^6 */
@@ -79,7 +79,7 @@ uint32_t __db_tablesize(uint32_t n_buckets)
     HASH_SIZE(536870912, 536870909);   /* 2^29 */
     HASH_SIZE(805306368, 805306357);   /* 2^29 + 2^29/2 */
     HASH_SIZE(1073741824, 1073741827); /* 2^30 */
-    return (1073741827);
+    return 1073741827;
 }
 
 /*

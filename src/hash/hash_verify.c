@@ -44,7 +44,7 @@ int __ham_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, db_pgno_t pgno, uint32_
     isbad = 0;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-        return (ret);
+        return ret;
 
     hashp = dbp->h_internal;
 
@@ -184,7 +184,7 @@ int __ham_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
     isbad = 0;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-        return (ret);
+        return ret;
 
     if (TYPE(h) != P_HASH && TYPE(h) != P_HASH_UNSORTED) {
         ret = __db_unknown_path(env, "__ham_vrfy");
@@ -232,7 +232,7 @@ int __ham_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
 
     if ((ret = __db_cursor_int(dbp, vdp->thread_info, NULL, DB_HASH, PGNO_INVALID, 0,
                                DB_LOCK_INVALIDID, &dbc)) != 0)
-        return (ret);
+        return ret;
     if (!LF_ISSET(DB_NOORDERCHK) && TYPE(h) == P_HASH &&
         (ret = __ham_verify_sorted_page(dbc, h)) != 0)
         isbad = 1;
@@ -240,7 +240,7 @@ int __ham_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
 err:
     if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret == 0 && isbad == 1 ? DB_VERIFY_BAD : ret);
+    return ret == 0 && isbad == 1 ? DB_VERIFY_BAD : ret;
 }
 
 /*
@@ -260,7 +260,7 @@ static int __ham_vrfy_item(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, u
     uint8_t *databuf;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-        return (ret);
+        return ret;
 
     switch (HPAGE_TYPE(dbp, h, i)) {
     case H_KEYDATA:
@@ -359,7 +359,7 @@ static int __ham_vrfy_item(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, u
 err:
     if ((t_ret = __db_vrfy_putpageinfo(dbp->env, vdp, pip)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -386,18 +386,18 @@ int __ham_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, uint32_
     ret = isbad = 0;
 
     if ((ret = __db_vrfy_pgset_get(pgset, vdp->thread_info, vdp->txn, meta_pgno, &p)) != 0)
-        return (ret);
+        return ret;
     if (p != 0) {
         EPRINT((dbp->env, DB_STR_A("1110", "Page %lu: Hash meta page referenced twice", "%lu"),
                 (u_long)meta_pgno));
-        return (DB_VERIFY_BAD);
+        return DB_VERIFY_BAD;
     }
     if ((ret = __db_vrfy_pgset_inc(pgset, vdp->thread_info, vdp->txn, meta_pgno)) != 0)
-        return (ret);
+        return ret;
 
     /* Get the meta page;  we'll need it frequently. */
     if ((ret = __memp_fget(mpf, &meta_pgno, vdp->thread_info, NULL, 0, &m)) != 0)
-        return (ret);
+        return ret;
 
     /* Loop through bucket by bucket. */
     for (bucket = 0; bucket <= m->max_bucket; bucket++)
@@ -472,9 +472,9 @@ int __ham_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, uint32_
 
 err:
     if ((t_ret = __memp_fput(mpf, vdp->thread_info, m, dbp->priority)) != 0)
-        return (t_ret);
+        return t_ret;
     if (h != NULL && (t_ret = __memp_fput(mpf, vdp->thread_info, h, dbp->priority)) != 0)
-        return (t_ret);
+        return t_ret;
     return ((isbad == 1 && ret == 0) ? DB_VERIFY_BAD : ret);
 }
 
@@ -505,7 +505,7 @@ static int __ham_vrfy_bucket(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, uint32_t bucke
         hfunc = __ham_func5;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, PGNO(m), &mip)) != 0)
-        return (ret);
+        return ret;
 
     /* Calculate the first pgno for this bucket. */
     pgno = BS_TO_PAGE(bucket, m->spares);
@@ -703,7 +703,7 @@ int __ham_vrfy_hashing(DBC *dbc, uint32_t nentries, HMETA *m, uint32_t thisbucke
     ENV_GET_THREAD_INFO(dbp->env, ip);
 
     if ((ret = __memp_fget(mpf, &pgno, ip, NULL, 0, &h)) != 0)
-        return (ret);
+        return ret;
 
     for (i = 0; i < nentries; i += 2) {
         /*
@@ -733,7 +733,7 @@ err:
     if (dbt.data != NULL)
         __os_ufree(dbp->env, dbt.data);
     if ((t_ret = __memp_fput(mpf, ip, h, dbp->priority)) != 0)
-        return (t_ret);
+        return t_ret;
 
     return ((ret == 0 && isbad == 1) ? DB_VERIFY_BAD : ret);
 }
@@ -769,7 +769,7 @@ int __ham_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *hand
 	 * __db_safe_goff will realloc as needed.
 	 */
     if ((ret = __os_malloc(dbp->env, dbp->pgsize, &buf)) != 0)
-        return (ret);
+        return ret;
     ovfl_bufsz = dbp->pgsize;
 
     himark = dbp->pgsize;
@@ -876,7 +876,7 @@ keydata:
 				 */
                 memset(&key_dbt, 0, sizeof(key_dbt));
                 if ((ret = __os_malloc(dbp->env, dbt.size, &key_buf)) != 0)
-                    return (ret);
+                    return ret;
                 memcpy(key_buf, buf, dbt.size);
                 key_dbt.data = key_buf;
                 key_dbt.size = dbt.size;
@@ -926,7 +926,7 @@ keydata:
 
     __os_free(dbp->env, buf);
     if ((t_ret = __db_salvage_markdone(vdp, pgno)) != 0)
-        return (t_ret);
+        return t_ret;
     return ((ret == 0 && err_ret != 0) ? err_ret : ret);
 }
 
@@ -973,7 +973,7 @@ int __ham_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, HMETA *hmeta, uint32_t flags, DB
 		 */
         for (;;) {
             if ((ret = __memp_fget(mpf, &pgno, ip, NULL, 0, &h)) != 0)
-                return (ret);
+                return ret;
             if (TYPE(h) == P_HASH || TYPE(h) == P_HASH_UNSORTED) {
 
                 /*
@@ -982,11 +982,11 @@ int __ham_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, HMETA *hmeta, uint32_t flags, DB
 				 */
                 if (++totpgs > vdp->last_pgno) {
                     (void)__memp_fput(mpf, ip, h, dbp->priority);
-                    return (DB_VERIFY_BAD);
+                    return DB_VERIFY_BAD;
                 }
                 if ((ret = __db_vrfy_pgset_inc(pgset, vdp->thread_info, vdp->txn, pgno)) != 0) {
                     (void)__memp_fput(mpf, ip, h, dbp->priority);
-                    return (ret);
+                    return ret;
                 }
 
                 pgno = NEXT_PGNO(h);
@@ -994,7 +994,7 @@ int __ham_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, HMETA *hmeta, uint32_t flags, DB
                 pgno = PGNO_INVALID;
 
             if ((ret = __memp_fput(mpf, ip, h, dbp->priority)) != 0)
-                return (ret);
+                return ret;
 
             /* If the new pgno is wonky, go onto the next bucket. */
             if (!IS_VALID_PGNO(pgno) || pgno == PGNO_INVALID)
@@ -1005,12 +1005,12 @@ int __ham_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, HMETA *hmeta, uint32_t flags, DB
 			 * go on to the next bucket.
 			 */
             if ((ret = __db_vrfy_pgset_get(pgset, vdp->thread_info, vdp->txn, pgno, &val)) != 0)
-                return (ret);
+                return ret;
             if (val != 0)
                 break;
         }
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -1041,11 +1041,11 @@ static int __ham_dups_unsorted(DB *dbp, uint8_t *buf, uint32_t len)
         b.size = dlen;
 
         if (a.data != NULL && func(dbp, &a, &b) > 0)
-            return (1);
+            return 1;
 
         a.data = b.data;
         a.size = b.size;
     }
 
-    return (0);
+    return 0;
 }

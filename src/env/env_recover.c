@@ -604,7 +604,7 @@ err:
     F_CLR(env->lg_handle, DBLOG_RECOVER);
     F_CLR(region, TXN_IN_RECOVERY);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -643,7 +643,7 @@ static double __lsn_diff(DB_LSN *low, DB_LSN *high, DB_LSN *current, uint32_t ma
             nf = (double)(high->file - current->file) +
                  (double)(high->offset - current->offset) / max;
     }
-    return (nf);
+    return nf;
 }
 
 /*
@@ -669,7 +669,7 @@ static int __log_backup(ENV *env, DB_LOGC *logc, DB_LSN *max_lsn, DB_LSN *start_
         goto err;
     while ((ret = __logc_get(logc, &lsn, &data, DB_SET)) == 0) {
         if ((ret = __txn_ckp_read(env, data.data, &ckp_args)) != 0)
-            return (ret);
+            return ret;
         /*
 		 * Follow checkpoints through the log until
 		 * we find one with a ckp_lsn less than
@@ -702,7 +702,7 @@ static int __log_backup(ENV *env, DB_LOGC *logc, DB_LSN *max_lsn, DB_LSN *start_
 err:
     if (IS_ZERO_LSN(*start_lsn) && (ret == 0 || ret == DB_NOTFOUND))
         ret = __logc_get(logc, start_lsn, &data, DB_FIRST);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -742,7 +742,7 @@ static int __log_earliest(ENV *env, DB_LOGC *logc, int32_t *lowtime, DB_LSN *low
         }
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -805,14 +805,14 @@ int __env_openfiles(ENV *env, DB_LOGC *logc, void *txninfo, DBT *data, DB_LSN *o
         }
     }
 
-    return (ret);
+    return ret;
 }
 
 static int __db_log_corrupt(ENV *env, DB_LSN *lsnp)
 {
     __db_errx(env, DB_STR_A("1522", "Log file corrupt at LSN: [%lu][%lu]", "%lu %lu"),
               (u_long)lsnp->file, (u_long)lsnp->offset);
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -901,7 +901,7 @@ int __env_init_rec(ENV *env, uint32_t version)
 
 done:
 err:
-    return (ret);
+    return ret;
 }
 
 static int __env_init_rec_42(ENV *env)
@@ -932,7 +932,7 @@ static int __env_init_rec_42(ENV *env)
                                      DB___txn_ckp_42)) != 0)
         goto err;
 err:
-    return (ret);
+    return ret;
 }
 
 static int __env_init_rec_43(ENV *env)
@@ -949,7 +949,7 @@ static int __env_init_rec_43(ENV *env)
                                      DB___txn_regop_42)) != 0)
         goto err;
 err:
-    return (ret);
+    return ret;
 }
 
 static int __env_init_rec_46(ENV *env)
@@ -961,7 +961,7 @@ static int __env_init_rec_46(ENV *env)
         goto err;
 
 err:
-    return (ret);
+    return ret;
 }
 
 static int __env_init_rec_47(ENV *env)
@@ -988,7 +988,7 @@ static int __env_init_rec_47(ENV *env)
         goto err;
 
 err:
-    return (ret);
+    return ret;
 }
 
 static int __env_init_rec_48(ENV *env)
@@ -1015,5 +1015,5 @@ static int __env_init_rec_48(ENV *env)
         goto err;
 #endif
 err:
-    return (ret);
+    return ret;
 }

@@ -63,7 +63,7 @@ int __db_vrfy_overflow(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
 
     isbad = 0;
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-        return (ret);
+        return ret;
 
     if ((ret = __db_vrfy_datapage(dbp, vdp, h, pgno, flags)) != 0) {
         if (ret == DB_VERIFY_BAD)
@@ -114,14 +114,14 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
 
     /* This shouldn't happen, but just to be sure. */
     if (!IS_VALID_PGNO(pgno))
-        return (DB_VERIFY_BAD);
+        return DB_VERIFY_BAD;
 
     /*
 	 * Check the first prev_pgno;  it ought to be PGNO_INVALID,
 	 * since there's no prev page.
 	 */
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-        return (ret);
+        return ret;
 
     /* The refcount is stored on the first overflow page. */
     refcount = pip->refcount;
@@ -245,7 +245,7 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
 
         if ((ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 ||
             (ret = __db_vrfy_getpageinfo(vdp, next, &pip)) != 0)
-            return (ret);
+            return ret;
         if (pip->prev_pgno != pgno) {
             EPRINT((env,
                     DB_STR_A("0682", "Page %lu: bad prev_pgno %lu on overflow page (should be %lu)",
@@ -305,7 +305,7 @@ int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *bu
 	 */
     for (;;) {
         if ((ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &h)) != 0)
-            return (ret);
+            return ret;
 
         if (PREV_PGNO(h) == PGNO_INVALID || !IS_VALID_PGNO(PREV_PGNO(h)))
             break;
@@ -313,10 +313,10 @@ int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *bu
         pgno = PREV_PGNO(h);
 
         if ((ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0)
-            return (ret);
+            return ret;
     }
     if ((ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0)
-        return (ret);
+        return ret;
 
     h = NULL;
 
@@ -381,5 +381,5 @@ int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *bu
         ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }

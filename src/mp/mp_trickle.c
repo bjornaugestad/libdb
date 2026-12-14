@@ -33,7 +33,7 @@ int __memp_trickle_pp(DB_ENV *dbenv, int pct, int *nwrotep)
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__memp_trickle(env, pct, nwrotep)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -58,7 +58,7 @@ static int __memp_trickle(ENV *env, int pct, int *nwrotep)
             env,
             DB_STR_A("3007", "DB_ENV->memp_trickle: %d: percent must be between 1 and 100", "%d"),
             pct);
-        return (EINVAL);
+        return EINVAL;
     }
 
     /*
@@ -82,7 +82,7 @@ static int __memp_trickle(ENV *env, int pct, int *nwrotep)
 	 * buffers, we're done.
 	 */
     if (total == 0 || dirty == 0)
-        return (0);
+        return 0;
 
     /*
 	 * The total number of pages is an exact number, but the dirty page
@@ -93,7 +93,7 @@ static int __memp_trickle(ENV *env, int pct, int *nwrotep)
     clean = total > dirty ? total - dirty : 0;
     need_clean = (total * (u_int)pct) / 100;
     if (clean >= need_clean)
-        return (0);
+        return 0;
 
     need_clean -= clean;
     ret = __memp_sync_int(env, NULL, need_clean, DB_SYNC_TRICKLE | DB_SYNC_INTERRUPT_OK, &wrote,
@@ -102,5 +102,5 @@ static int __memp_trickle(ENV *env, int pct, int *nwrotep)
     if (nwrotep != NULL)
         *nwrotep = (int)wrote;
 
-    return (ret);
+    return ret;
 }

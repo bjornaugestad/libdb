@@ -95,10 +95,10 @@ int __partition_init( DB *dbp, uint32_t flags)
         if ((LF_ISSET(DBMETA_PART_RANGE) && F_ISSET(part, PART_CALLBACK)) ||
             (LF_ISSET(DBMETA_PART_CALLBACK) && F_ISSET(part, PART_RANGE))) {
             __db_errx(dbp->env, DB_STR("0645", "Cannot specify callback and range keys."));
-            return (EINVAL);
+            return EINVAL;
         }
     } else if ((ret = __os_calloc(dbp->env, 1, sizeof(*part), &part)) != 0)
-        return (ret);
+        return ret;
 
     if (LF_ISSET(DBMETA_PART_RANGE))
         F_SET(part, PART_RANGE);
@@ -108,7 +108,7 @@ int __partition_init( DB *dbp, uint32_t flags)
     /* Set up AM-specific methods that do not require an open. */
     dbp->db_am_rename = __part_rename;
     dbp->db_am_remove = __part_remove;
-    return (0);
+    return 0;
 }
 /*
  *	Set the partitioning keys or callback function.
@@ -126,21 +126,21 @@ int __partition_set(DB *dbp, uint32_t parts, DBT *keys, uint32_t (*callback)(DB 
 
     if (parts < 2) {
         __db_errx(env, DB_STR("0646", "Must specify at least 2 partitions."));
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (keys == NULL && callback == NULL) {
         __db_errx(env, DB_STR("0647", "Must specify either keys or a callback."));
-        return (EINVAL);
+        return EINVAL;
     }
     if (keys != NULL && callback != NULL) {
 bad:
         __db_errx(env, DB_STR("0648", "May not specify both keys and a callback."));
-        return (EINVAL);
+        return EINVAL;
     }
 
     if ((ret = __partition_init(dbp, keys != NULL ? DBMETA_PART_RANGE : DBMETA_PART_CALLBACK)) != 0)
-        return (ret);
+        return ret;
     part = dbp->p_internal;
 
     if ((part->keys != NULL && callback != NULL) || (part->callback != NULL && keys != NULL))
@@ -150,7 +150,7 @@ bad:
     part->keys = keys;
     part->callback = callback;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -181,7 +181,7 @@ int __partition_set_dirs(DB *dbp, const char **dirp)
 
     slen += sizeof(char *) * ndirs;
     if ((ret = __os_malloc(env, slen, &part_dirs)) != 0)
-        return (EINVAL);
+        return EINVAL;
     memset(part_dirs, 0, slen);
 
     cp = (char *)part_dirs + (sizeof(char *) * ndirs);
@@ -200,20 +200,20 @@ int __partition_set_dirs(DB *dbp, const char **dirp)
             __db_errx(dbp->env, DB_STR_A("0649", "Directory not in environment list %s", "%s"),
                       *dir);
             __os_free(env, part_dirs);
-            return (EINVAL);
+            return EINVAL;
         }
         *pd = dbenv->db_data_dir[i];
     }
 
     if ((part = dbp->p_internal) == NULL) {
         if ((ret = __partition_init(dbp, 0)) != 0)
-            return (ret);
+            return ret;
         part = dbp->p_internal;
     }
 
     part->dirs = (const char **)part_dirs;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -316,7 +316,7 @@ err:
     }
     if (name != NULL)
         __os_free(env, name);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -422,7 +422,7 @@ err: /* Put the metadata page back. */
         ret = t_ret;
 
     dbp->p_internal = part;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -594,7 +594,7 @@ err:
     dbp->p_internal = part;
     if (ks != NULL)
         __os_free(env, ks);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -613,7 +613,7 @@ int __partition_get_callback(DB *dbp, uint32_t *parts, uint32_t (**callback)(DB 
     if (callback != NULL)
         *callback = (part != NULL ? part->callback : NULL);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -632,7 +632,7 @@ int __partition_get_keys(DB *dbp, uint32_t *parts, DBT **keys)
     if (keys != NULL)
         *keys = (part != NULL ? &part->keys[1] : NULL);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -648,11 +648,11 @@ int __partition_get_dirs( DB *dbp, const char ***dirpp)
     env = dbp->env;
     if ((part = dbp->p_internal) == NULL) {
         *dirpp = NULL;
-        return (0);
+        return 0;
     }
     if (!F_ISSET(dbp, DB_AM_OPEN_CALLED)) {
         *dirpp = part->dirs;
-        return (0);
+        return 0;
     }
 
     /*
@@ -660,16 +660,16 @@ int __partition_get_dirs( DB *dbp, const char ***dirpp)
 	 * if any, was discarded at open time.
 	 */
     if ((*dirpp = part->dirs) != NULL)
-        return (0);
+        return 0;
 
     if ((ret = __os_calloc(env, sizeof(char *), part->nparts + 1, (void *)&part->dirs)) != 0)
-        return (ret);
+        return ret;
 
     for (i = 0; i < part->nparts; i++)
         part->dirs[i] = part->handles[i]->dirname;
 
     *dirpp = part->dirs;
-    return (0);
+    return 0;
 }
 
 /*
@@ -685,7 +685,7 @@ int __partc_init( DBC *dbc)
     /* Allocate/initialize the internal structure. */
     if (dbc->internal == NULL &&
         (ret = __os_calloc(env, 1, sizeof(PART_CURSOR), &dbc->internal)) != 0)
-        return (ret);
+        return ret;
 
     /* Initialize methods. */
     dbc->close = dbc->c_close = __dbc_close_pp;
@@ -707,7 +707,7 @@ int __partc_init( DBC *dbc)
     /* We avoid swapping partition cursors since we swap the sub cursors */
     F_SET(dbc, DBC_PARTITIONED);
 
-    return (0);
+    return 0;
 }
 /*
  *	cursor get opeartion on a partitioned database.
@@ -725,7 +725,7 @@ static int __partc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     ignore_lease = LF_ISSET(DB_IGNORE_LEASE) ? 1 : 0;
     LF_CLR(DB_IGNORE_LEASE);
     if ((ret = __dbc_get_arg(dbc, key, data, flags)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
 
@@ -741,7 +741,7 @@ static int __partc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 
     ENV_LEAVE(env, ip);
     __dbt_userfree(env, key, NULL, data);
-    return (ret);
+    return ret;
 }
 /*
  *	cursor get opeartion on a partitioned database.
@@ -869,12 +869,12 @@ int __partc_get( DBC *dbc, DBT *key, DBT *data, uint32_t flags)
         cp->part_id = part_id;
     }
 
-    return (0);
+    return 0;
 
 err:
     if (new_dbc != NULL && new_dbc != orig_dbc)
         (void)__dbc_close(new_dbc);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -935,12 +935,12 @@ static int __partc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
         cp->part_id = part_id;
     }
 
-    return (0);
+    return 0;
 
 err:
     if (new_dbc != NULL && cp->sub_cursor != new_dbc)
         (void)__dbc_close(new_dbc);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -984,10 +984,10 @@ static int __partc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
     cp = (PART_CURSOR *)dbc->internal;
 
     if (cp->sub_cursor == NULL)
-        return (0);
+        return 0;
     ret = __dbc_close(cp->sub_cursor);
     cp->sub_cursor = NULL;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1005,7 +1005,7 @@ static int __partc_destroy(DBC *dbc)
     /* Discard the structure. Don't recurse. */
     __os_free(env, cp);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1020,7 +1020,7 @@ int __partition_close( DB *dbp, DB_TXN *txn, uint32_t flags)
     int ret, t_ret;
 
     if ((part = dbp->p_internal) == NULL)
-        return (0);
+        return 0;
 
     env = dbp->env;
     ret = 0;
@@ -1038,7 +1038,7 @@ int __partition_close( DB *dbp, DB_TXN *txn, uint32_t flags)
     __os_free(env, part);
     dbp->p_internal = NULL;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1063,7 +1063,7 @@ int __partition_sync(DB *dbp)
     if ((t_ret = __memp_fsync(dbp->mpf)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1151,13 +1151,13 @@ int __partition_stat( DBC *dbc, void *spp, uint32_t flags)
         if ((ret = __dbc_close(new_dbc)) != 0)
             goto err;
     }
-    return (0);
+    return 0;
 
 err:
     if (fsp != NULL)
         __os_ufree(env, fsp);
     *(DB_BTREE_STAT **)spp = NULL;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1205,7 +1205,7 @@ int __part_truncate( DBC *dbc, uint32_t *countp)
             *countp += count;
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1235,7 +1235,7 @@ int __part_compact( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *start, DBT *s
             break;
         }
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1255,7 +1255,7 @@ int __part_lsn_reset( DB *dbp, DB_THREAD_INFO *ip)
     for (i = 0; ret == 0 && i < part->nparts; i++, pdbp++)
         ret = __db_lsn_reset((*pdbp)->mpf, ip);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1270,7 +1270,7 @@ int __part_fileid_reset( ENV *env, DB_THREAD_INFO *ip, const char *fname, uint32
 
     if ((ret = __os_malloc(env, strlen(fname) + PART_LEN + 1, &name)) != 0) {
         __db_errx(env, Alloc_err, strlen(fname) + PART_LEN + 1);
-        return (ret);
+        return ret;
     }
 
     sp = name;
@@ -1289,7 +1289,7 @@ int __part_fileid_reset( ENV *env, DB_THREAD_INFO *ip, const char *fname, uint32
     }
 
     __os_free(env, name);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1446,7 +1446,7 @@ c_err:
     }
 
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1484,7 +1484,7 @@ static int __part_rr( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name
     if (subdb != NULL && name != NULL) {
         __db_errx(env,
                   DB_STR("0663", "A partitioned database can not be in a multiple databases file"));
-        return (EINVAL);
+        return EINVAL;
     }
     ENV_GET_THREAD_INFO(env, ip);
 
@@ -1493,7 +1493,7 @@ static int __part_rr( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name
 	 * to do it here.
 	 */
     if ((ret = __db_create_internal(&tmpdbp, env, 0)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * We need to make sure we don't self-deadlock, so give
@@ -1544,7 +1544,7 @@ err: /*
         if ((t_ret = __db_close(tmpdbp, txn, DB_NOSYNC)) != 0 && ret == 0)
             ret = t_ret;
     }
-    return (ret);
+    return ret;
 }
 #ifdef HAVE_VERIFY
 /*
@@ -1642,7 +1642,7 @@ err:
         __os_free(env, lp);
     if (rp != NULL)
         __os_free(env, rp);
-    return (ret);
+    return ret;
 }
 #endif
 
@@ -1658,15 +1658,15 @@ int __part_testdocopy(DB *dbp, const char *name)
     int ret;
 
     if ((ret = __db_testdocopy(dbp->env, name)) != 0)
-        return (ret);
+        return ret;
 
     part = dbp->p_internal;
     pdbp = part->handles;
     for (i = 0; i < part->nparts; i++, pdbp++)
         if ((ret = __db_testdocopy(dbp->env, (*pdbp)->fname)) != 0)
-            return (ret);
+            return ret;
 
-    return (0);
+    return 0;
 }
 #endif
 #else
@@ -1677,7 +1677,7 @@ int __db_no_partition(ENV *env)
 {
     __db_errx(
         env, DB_STR("0664", "library build did not include support for the database partitioning"));
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 }
 
 /*

@@ -34,7 +34,7 @@ static DB_LSN draw_lsn(hegel_test_case *tc)
     DB_LSN l;
     l.file = (uint32_t)hegel_draw_int(tc, hegel_integers(0, 8));
     l.offset = (uint32_t)hegel_draw_int(tc, hegel_integers(0, 8));
-    return (l);
+    return l;
 }
 
 /* P1: result is always in {-1, 0, 1}. */

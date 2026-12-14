@@ -102,7 +102,7 @@ err:
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -144,7 +144,7 @@ err:
         ret = t_ret;
 
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 static const FN __db_seq_flags_fn[] = {{DB_SEQ_DEC, "decrement"},
@@ -161,7 +161,7 @@ static const FN __db_seq_flags_fn[] = {{DB_SEQ_DEC, "decrement"},
  */
 const FN *__db_get_seq_flags_fn()
 {
-    return (__db_seq_flags_fn);
+    return __db_seq_flags_fn;
 }
 
 /*
@@ -177,7 +177,7 @@ static int __seq_print_stats(DB_SEQUENCE *seq, uint32_t flags)
     env = seq->seq_dbp->env;
 
     if ((ret = __seq_stat(seq, &sp, flags)) != 0)
-        return (ret);
+        return ret;
     __db_dl_pct(env, "The number of sequence locks that required waiting", (u_long)sp->st_wait,
                 DB_PCT(sp->st_wait, sp->st_wait + sp->st_nowait), NULL);
     STAT_FMT("The current sequence value", "%" PRId64, db_seq_t, sp->st_current);
@@ -188,7 +188,7 @@ static int __seq_print_stats(DB_SEQUENCE *seq, uint32_t flags)
     STAT_ULONG("The cache size", sp->st_cache_size);
     __db_prflags(env, NULL, sp->st_flags, __db_seq_flags_fn, NULL, "\tSequence flags");
     __os_ufree(seq->seq_dbp->env, sp);
-    return (0);
+    return 0;
 }
 
 /*
@@ -198,7 +198,7 @@ static int __seq_print_stats(DB_SEQUENCE *seq, uint32_t flags)
  */
 static int __seq_print_all(DB_SEQUENCE *seq, uint32_t flags)
 {
-    return (0);
+    return 0;
 }
 
 #else  /* !HAVE_STATISTICS */
@@ -234,7 +234,7 @@ const FN *__db_get_seq_flags_fn()
 	 * !!!
 	 * The Tcl API uses this interface, stub it off.
 	 */
-    return (__db_seq_flags_fn);
+    return __db_seq_flags_fn;
 }
 #endif /* !HAVE_STATISTICS */
 #endif /* HAVE_64BIT_TYPES */

@@ -79,7 +79,7 @@ int RunChannelTests(CuString *output)
     CuSuiteDetails(suite, output);
     count = suite->failCount;
     CuSuiteDelete(suite);
-    return (count);
+    return count;
 }
 
 int RunDbHotBackupTests(CuString *output)
@@ -104,7 +104,7 @@ int RunDbHotBackupTests(CuString *output)
     CuSuiteDetails(suite, output);
     count = suite->failCount;
     CuSuiteDelete(suite);
-    return (count);
+    return count;
 }
 
 int RunDbTunerTests(CuString *output)
@@ -119,7 +119,7 @@ int RunDbTunerTests(CuString *output)
     CuSuiteDetails(suite, output);
     count = suite->failCount;
     CuSuiteDelete(suite);
-    return (count);
+    return count;
 }
 
 int RunEncryptionTests(CuString *output)
@@ -145,7 +145,7 @@ int RunEncryptionTests(CuString *output)
     CuSuiteDetails(suite, output);
     count = suite->failCount;
     CuSuiteDelete(suite);
-    return (count);
+    return count;
 }
 
 int RunEnvConfigTests(CuString *output)
@@ -173,7 +173,7 @@ int RunEnvConfigTests(CuString *output)
     CuSuiteDetails(suite, output);
     count = suite->failCount;
     CuSuiteDelete(suite);
-    return (count);
+    return count;
 }
 
 int RunEnvMethodTests(CuString *output)
@@ -188,7 +188,7 @@ int RunEnvMethodTests(CuString *output)
     CuSuiteDetails(suite, output);
     count = suite->failCount;
     CuSuiteDelete(suite);
-    return (count);
+    return count;
 }
 
 int RunKeyExistErrorReturnTests(CuString *output)
@@ -203,7 +203,7 @@ int RunKeyExistErrorReturnTests(CuString *output)
     CuSuiteDetails(suite, output);
     count = suite->failCount;
     CuSuiteDelete(suite);
-    return (count);
+    return count;
 }
 
 int RunPartialTests(CuString *output)
@@ -221,7 +221,7 @@ int RunPartialTests(CuString *output)
     CuSuiteDetails(suite, output);
     count = suite->failCount;
     CuSuiteDelete(suite);
-    return (count);
+    return count;
 }
 
 int RunQueueTests(CuString *output)
@@ -236,7 +236,7 @@ int RunQueueTests(CuString *output)
     CuSuiteDetails(suite, output);
     count = suite->failCount;
     CuSuiteDelete(suite);
-    return (count);
+    return count;
 }
 
 TestSuite g_suites[] = {

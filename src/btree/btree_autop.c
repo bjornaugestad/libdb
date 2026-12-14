@@ -157,24 +157,24 @@ int __bam_init_print(ENV *env, DB_DISTAB *dtabp)
     int ret;
 
     if ((ret = __db_add_recovery_int(env, dtabp, __bam_split_print, DB___bam_split)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_add_recovery_int(env, dtabp, __bam_rsplit_print, DB___bam_rsplit)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_add_recovery_int(env, dtabp, __bam_adj_print, DB___bam_adj)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_add_recovery_int(env, dtabp, __bam_cadjust_print, DB___bam_cadjust)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_add_recovery_int(env, dtabp, __bam_cdel_print, DB___bam_cdel)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_add_recovery_int(env, dtabp, __bam_repl_print, DB___bam_repl)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_add_recovery_int(env, dtabp, __bam_irep_print, DB___bam_irep)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_add_recovery_int(env, dtabp, __bam_root_print, DB___bam_root)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_add_recovery_int(env, dtabp, __bam_curadj_print, DB___bam_curadj)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_add_recovery_int(env, dtabp, __bam_rcuradj_print, DB___bam_rcuradj)) != 0)
-        return (ret);
-    return (0);
+        return ret;
+    return 0;
 }

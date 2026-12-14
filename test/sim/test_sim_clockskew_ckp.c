@@ -70,12 +70,12 @@ int create;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = db->open(db, NULL, DBFILE, NULL, DB_BTREE, (create ? DB_CREATE : 0) | DB_AUTO_COMMIT,
                         0664)) != 0)
-        return (ret);
+        return ret;
     *dbp = db;
-    return (0);
+    return 0;
 }
 
 static int populate(seed)
@@ -94,13 +94,13 @@ uint64_t seed;
     __db_sim_wb_enable(1);
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = env->open(env, HOME,
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN,
                          0664)) != 0)
-        return (ret);
+        return ret;
     if ((ret = open_db(env, &db, 1)) != 0)
-        return (ret);
+        return ret;
 
     memset(g_committed, 0, sizeof(g_committed));
 
@@ -147,7 +147,7 @@ uint64_t seed;
     (void)env->txn_checkpoint(env, 0, 0, DB_FORCE);
     __db_sim_clock_disable(); /* the truncation must not be skewed */
     SIM_CRASH_EXIT();
-    return (0);
+    return 0;
 }
 
 int main(argc, argv)
@@ -168,9 +168,9 @@ char *argv[];
     (void)alarm(WALL_LIMIT);
 
     if (sim_fresh_home(HOME) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if (sim_run_crash_child(g_seed, populate) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     memset(committed, 0, sizeof(committed));
     if ((fp = fopen(HOME "/committed.map", "rb")) != NULL) {
@@ -179,9 +179,9 @@ char *argv[];
     }
 
     if (sim_env_recover(HOME, &env) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if (open_db(env, &db, 0) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     __db_sim_activate(g_seed);
     for (i = 0; i < NTXN; i++) {
@@ -200,14 +200,14 @@ char *argv[];
     (void)db->close(db, 0);
 
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if ((ret = db->verify(db, DBFILE, NULL, NULL, 0)) != 0) {
         fprintf(stderr,
                 "test_sim_clockskew_ckp: verify FAILED: %s "
                 "(seed 0x%llx)\n",
                 db_strerror(ret), (unsigned long long)g_seed);
         (void)env->close(env, 0);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     (void)env->close(env, 0);
     (void)alarm(0);
@@ -218,11 +218,11 @@ char *argv[];
                 "committed txns lost across a forward-clock-jump checkpoint "
                 "(seed 0x%llx)\n",
                 missing, ncommitted, (unsigned long long)g_seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("test_sim_clockskew_ckp: PASS -- checkpoints made progress "
            "under a forward clock jump; all %d committed txns durable, tree "
            "clean after recovery (seed 0x%llx)\n",
            ncommitted, (unsigned long long)g_seed);
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

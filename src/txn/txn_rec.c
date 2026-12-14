@@ -62,7 +62,7 @@ int __txn_regop_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
 #endif
 
     if ((ret = __txn_regop_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     headp = info;
     /*
@@ -115,7 +115,7 @@ err:
     }
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -138,7 +138,7 @@ int __txn_prepare_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
 #endif
 
     if ((ret = __txn_prepare_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     if (argp->opcode != TXN_PREPARE && argp->opcode != TXN_ABORT) {
         ret = EINVAL;
@@ -221,7 +221,7 @@ txn_err:
 err:
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -237,14 +237,14 @@ int __txn_ckp_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
     __txn_ckp_print(env, dbtp, lsnp, op, info);
 #endif
     if ((ret = __txn_ckp_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     if (op == DB_TXN_BACKWARD_ROLL)
         __db_txnlist_ckp(env, info, lsnp);
 
     *lsnp = argp->last_ckp;
     __os_free(env, argp);
-    return (DB_TXN_CKP);
+    return DB_TXN_CKP;
 }
 
 /*
@@ -264,7 +264,7 @@ int __txn_child_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
     (void)__txn_child_print(env, dbtp, lsnp, op, info);
 #endif
     if ((ret = __txn_child_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * This is a record in a PARENT's log trail indicating that a
@@ -348,7 +348,7 @@ int __txn_child_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
 out:
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -371,7 +371,7 @@ int __txn_restore_txn(ENV *env, DB_LSN *lsnp, __txn_prepare_args *argp)
     int ret;
 
     if (argp->gid.size == 0)
-        return (0);
+        return 0;
 
     mgr = env->tx_handle;
     region = mgr->reginfo.primary;
@@ -380,7 +380,7 @@ int __txn_restore_txn(ENV *env, DB_LSN *lsnp, __txn_prepare_args *argp)
     /* Allocate a new transaction detail structure. */
     if ((ret = __env_alloc(&mgr->reginfo, sizeof(TXN_DETAIL), &td)) != 0) {
         TXN_SYSTEM_UNLOCK(env);
-        return (ret);
+        return ret;
     }
 
     /* Place transaction on active transaction list. */
@@ -413,7 +413,7 @@ int __txn_restore_txn(ENV *env, DB_LSN *lsnp, __txn_prepare_args *argp)
                  td->txnid);
 #endif
     TXN_SYSTEM_UNLOCK(env);
-    return (0);
+    return 0;
 }
 
 /*
@@ -432,15 +432,15 @@ int __txn_recycle_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp __attribute__((unuse
     (void)__txn_child_print(env, dbtp, lsnp, op, info);
 #endif
     if ((ret = __txn_recycle_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
 
     if ((ret = __db_txnlist_gen(env, info, DB_UNDO(op) ? -1 : 1, argp->min, argp->max)) != 0)
-        return (ret);
+        return ret;
 
     __os_free(env, argp);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -463,7 +463,7 @@ int __txn_regop_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
 #endif
 
     if ((ret = __txn_regop_42_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     headp = info;
     /*
@@ -516,7 +516,7 @@ err:
     }
     __os_free(env, argp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -532,12 +532,12 @@ int __txn_ckp_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     __txn_ckp_42_print(env, dbtp, lsnp, op, info);
 #endif
     if ((ret = __txn_ckp_42_read(env, dbtp->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     if (op == DB_TXN_BACKWARD_ROLL)
         __db_txnlist_ckp(env, info, lsnp);
 
     *lsnp = argp->last_ckp;
     __os_free(env, argp);
-    return (DB_TXN_CKP);
+    return DB_TXN_CKP;
 }

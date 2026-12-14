@@ -82,21 +82,21 @@ DB_AIO_CONTEXT *ctx;
     int ret;
 
     if ((ret = __os_calloc(env, 1, sizeof(*st), &st)) != 0)
-        return (ret);
+        return ret;
     st->depth = ctx->depth == 0 ? DB_AIO_DEFAULT_DEPTH : ctx->depth;
     if ((st->kq = kqueue()) < 0) {
         ret = __os_get_errno();
         __os_free(env, st);
-        return (ret);
+        return ret;
     }
     if ((ret = __os_calloc(env, st->depth, sizeof(AIO_KQ_OP), &st->ops)) != 0) {
         (void)close(st->kq);
         __os_free(env, st);
-        return (ret);
+        return ret;
     }
     ctx->priv = st;
     ctx->backend = &__aio_kq_backend;
-    return (0);
+    return 0;
 }
 
 /*
@@ -122,7 +122,7 @@ DB_AIO_OP *aio;
             break;
         }
     if (slot == NULL)
-        return (DB_OPNOTSUP);
+        return DB_OPNOTSUP;
 
     memset(&slot->cb, 0, sizeof(slot->cb));
     slot->cb.aio_fildes = aio->fhp->fd;
@@ -139,11 +139,11 @@ DB_AIO_OP *aio;
 
     r = aio->op == DB_IO_WRITE ? aio_write(&slot->cb) : aio_read(&slot->cb);
     if (r != 0)
-        return (DB_OPNOTSUP);
+        return DB_OPNOTSUP;
 
     slot->active = 1;
     ctx->inflight++;
-    return (0);
+    return 0;
 }
 
 /*
@@ -222,7 +222,7 @@ int max, wait;
             got++;
         }
     }
-    return (got);
+    return got;
 }
 
 /*
@@ -236,7 +236,7 @@ DB_AIO_CONTEXT *ctx;
     AIO_KQ_STATE *st;
 
     if ((st = ctx->priv) == NULL)
-        return (0);
+        return 0;
     while (ctx->inflight != 0)
         (void)__aio_kq_reap(env, ctx, -1, 1);
     if (st->kq >= 0)
@@ -244,7 +244,7 @@ DB_AIO_CONTEXT *ctx;
     __os_free(env, st->ops);
     __os_free(env, st);
     ctx->priv = NULL;
-    return (0);
+    return 0;
 }
 
 #else /* !HAVE_AIO_KQUEUE */
@@ -256,7 +256,7 @@ DB_AIO_CONTEXT *ctx;
  */
 int __os_aio_kqueue_init(ENV *env, DB_AIO_CONTEXT *ctx)
 {
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 }
 
 #endif /* HAVE_AIO_KQUEUE */

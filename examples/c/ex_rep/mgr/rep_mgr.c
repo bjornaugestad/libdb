@@ -172,7 +172,7 @@ err:
 			ret = t_ret;
 	}
 
-	return (ret);
+	return ret;
 }
 
 static void

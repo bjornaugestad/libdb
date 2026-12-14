@@ -60,7 +60,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
             F_SET(infop, REGION_CREATE);
         else
             F_CLR(infop, REGION_CREATE);
-        return (ret);
+        return ret;
     }
 
     if (F_ISSET(env, ENV_SYSTEM_MEM)) {
@@ -77,7 +77,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
 #if defined(HAVE_MUTEX_HPPA_MSEM_INIT)
         __db_errx(
             env, DB_STR("0114", "architecture does not support locks inside system shared memory"));
-        return (EINVAL);
+        return EINVAL;
 #endif
 #if defined(HAVE_SHMGET)
         {
@@ -102,7 +102,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
 			 */
                 if (dbenv->shm_key == INVALID_REGION_SEGID) {
                     __db_errx(env, DB_STR("0115", "no base system shared memory ID specified"));
-                    return (EINVAL);
+                    return EINVAL;
                 }
 
                 /*
@@ -130,7 +130,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
                                      "shmget: key: %ld: shared system memory region already exists",
                                      "%ld"),
                             (long)segid);
-                        return (EAGAIN);
+                        return EAGAIN;
                     }
                 }
 
@@ -183,7 +183,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
                 }
             }
 
-            return (0);
+            return 0;
         }
 #else
         return (__no_system_mem(env));
@@ -231,11 +231,11 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
             infop->fhp = NULL;
         }
 
-        return (ret);
+        return ret;
     }
 #else
     __db_errx(env, DB_STR("0120", "architecture lacks mmap(2), shared environments not possible"));
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 #endif
 }
 
@@ -291,7 +291,7 @@ int __os_detach(ENV *env, REGINFO *infop, int destroy)
             return (__os_posix_err(ret));
         }
 
-        return (0);
+        return 0;
 #else
         return (__no_system_mem(env));
 #endif
@@ -306,7 +306,7 @@ int __os_detach(ENV *env, REGINFO *infop, int destroy)
         ret = __os_closehandle(env, infop->fhp);
         infop->fhp = NULL;
         if (ret != 0)
-            return (ret);
+            return ret;
     }
 
     if (munmap(infop->addr, rp->max) != 0) {
@@ -316,11 +316,11 @@ int __os_detach(ENV *env, REGINFO *infop, int destroy)
     }
 
     if (destroy && (ret = __os_unlink(env, infop->name, 1)) != 0)
-        return (ret);
+        return ret;
 
-    return (0);
+    return 0;
 #else
-    return (EINVAL);
+    return EINVAL;
 #endif
 }
 
@@ -349,7 +349,7 @@ int __os_mapfile(ENV *env, char *path, DB_FH *fhp, size_t len, int is_rdonly, vo
 
     return (__os_map(env, path, fhp, len, 0, is_rdonly, addrp));
 #else
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 #endif
 }
 
@@ -393,7 +393,7 @@ int __os_unmapfile(ENV *env, void *addr, size_t len)
 #else
     ret = EINVAL;
 #endif
-    return (ret);
+    return ret;
 }
 
 #ifdef HAVE_MMAP
@@ -513,7 +513,7 @@ static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region,
     }
 
     *addrp = p;
-    return (0);
+    return 0;
 }
 #endif
 
@@ -536,7 +536,7 @@ static int __shm_mode(ENV *env)
 
     /* Default to r/w owner, r/w group. */
     if (env->db_mode == 0)
-        return (SHM_R | SHM_W | SHM_R >> 3 | SHM_W >> 3);
+        return SHM_R | SHM_W | SHM_R >> 3 | SHM_W >> 3;
 
     mode = 0;
     if (env->db_mode & S_IRUSR)
@@ -551,7 +551,7 @@ static int __shm_mode(ENV *env)
         mode |= SHM_R >> 6;
     if (env->db_mode & S_IWOTH)
         mode |= SHM_W >> 6;
-    return (mode);
+    return mode;
 }
 #else
 /*
@@ -562,6 +562,6 @@ static int __no_system_mem(env)
 ENV *env;
 {
     __db_errx(env, DB_STR("0128", "architecture doesn't support environments in system memory"));
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 }
 #endif /* HAVE_SHMGET */

@@ -169,7 +169,7 @@ int __dbreg_setup(DB *dbp, const char *fname, const char *dname, uint32_t create
 
     dbp->log_filename = fnp;
 
-    return (0);
+    return 0;
 
 err:
     LOG_SYSTEM_UNLOCK(env);
@@ -177,7 +177,7 @@ err:
         __db_errx(
             env, DB_STR("1501", "Logging region out of memory; you may need to increase its size"));
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -196,7 +196,7 @@ int __dbreg_teardown(DB *dbp)
 	 * error.
 	 */
     if (dbp->log_filename == NULL)
-        return (0);
+        return 0;
 
     ret = __dbreg_teardown_int(dbp->env, dbp->log_filename);
 
@@ -204,7 +204,7 @@ int __dbreg_teardown(DB *dbp)
     dbp->log_filename = NULL;
     dbp->mutex = MUTEX_INVALID;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -223,7 +223,7 @@ int __dbreg_teardown_int(ENV *env, FNAME *fnp)
     int ret;
 
     if (F_ISSET(fnp, DB_FNAME_NOTLOGGED))
-        return (0);
+        return 0;
     dblp = env->lg_handle;
     infop = &dblp->reginfo;
 #ifdef HAVE_STATISTICS
@@ -242,7 +242,7 @@ int __dbreg_teardown_int(ENV *env, FNAME *fnp)
     STAT(lp->stat.st_nfileid--);
     LOG_SYSTEM_UNLOCK(env);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -271,12 +271,12 @@ int __dbreg_new_id(DB *dbp, DB_TXN *txn)
     MUTEX_LOCK(env, lp->mtx_filelist);
     if (fnp->id != DB_LOGFILEID_INVALID) {
         MUTEX_UNLOCK(env, lp->mtx_filelist);
-        return (0);
+        return 0;
     }
     if ((ret = __dbreg_get_id(dbp, txn, &id)) == 0)
         fnp->id = id;
     MUTEX_UNLOCK(env, lp->mtx_filelist);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -353,7 +353,7 @@ err:
         id = DB_LOGFILEID_INVALID;
     }
     *idp = id;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -447,7 +447,7 @@ err:
     if (close_dbp != NULL)
         (void)__db_close(close_dbp, NULL, DB_NOSYNC);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -499,7 +499,7 @@ int __dbreg_revoke_id_int(ENV *env, FNAME *fnp, int have_lock, int push, int32_t
 
     /* If we lack an ID, this is a null-op. */
     if (fnp == NULL)
-        return (0);
+        return 0;
 
     /*
 	 * If we have a force_id, we had an error after allocating
@@ -510,7 +510,7 @@ int __dbreg_revoke_id_int(ENV *env, FNAME *fnp, int have_lock, int push, int32_t
         id = force_id;
     else if (fnp->id == DB_LOGFILEID_INVALID) {
         if (fnp->old_id == DB_LOGFILEID_INVALID)
-            return (0);
+            return 0;
         id = fnp->old_id;
     } else
         id = fnp->id;
@@ -534,7 +534,7 @@ int __dbreg_revoke_id_int(ENV *env, FNAME *fnp, int have_lock, int push, int32_t
 
     if (!have_lock)
         MUTEX_UNLOCK(env, lp->mtx_filelist);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -559,7 +559,7 @@ int __dbreg_close_id(DB *dbp, DB_TXN *txn, uint32_t op)
 
     /* If we lack an ID, this is a null-op. */
     if (fnp == NULL)
-        return (0);
+        return 0;
 
     if (fnp->id == DB_LOGFILEID_INVALID) {
         ret = __dbreg_revoke_id(dbp, 0, DB_LOGFILEID_INVALID);
@@ -608,7 +608,7 @@ done:
     if ((t_ret = __dbreg_teardown(dbp)) != 0 && ret == 0)
         ret = t_ret;
 no_log:
-    return (ret);
+    return ret;
 }
 /*
  * __dbreg_close_id_int --
@@ -649,7 +649,7 @@ err:
 
     if ((t_ret = __dbreg_teardown_int(env, fnp)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -672,7 +672,7 @@ int __dbreg_failchk(ENV *env)
     db_threadid_t unused;
 
     if ((dblp = env->lg_handle) == NULL)
-        return (0);
+        return 0;
 
     DB_THREADID_INIT(unused);
 
@@ -705,7 +705,7 @@ int __dbreg_failchk(ENV *env)
     }
 
     MUTEX_UNLOCK(env, lp->mtx_filelist);
-    return (ret);
+    return ret;
 }
 /*
  * __dbreg_log_close --
@@ -756,7 +756,7 @@ int __dbreg_log_close(ENV *env, FNAME *fnp, DB_TXN *txn, uint32_t op)
         F_SET(fnp, DB_FNAME_NOTLOGGED);
         (void)__dbreg_rem_dbentry(dblp, fnp->id);
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -783,7 +783,7 @@ static int __dbreg_push_id(ENV *env, int32_t id)
 
     if (id == lp->fid_max - 1) {
         lp->fid_max--;
-        return (0);
+        return 0;
     }
 
     /* Check if we have room on the stack. */
@@ -792,7 +792,7 @@ static int __dbreg_push_id(ENV *env, int32_t id)
         if ((ret = __env_alloc(infop, (lp->free_fids_alloced + 20) * sizeof(uint32_t),
                                &newstack)) != 0) {
             LOG_SYSTEM_UNLOCK(env);
-            return (ret);
+            return ret;
         }
 
         if (lp->free_fid_stack != INVALID_ROFF) {
@@ -807,7 +807,7 @@ static int __dbreg_push_id(ENV *env, int32_t id)
 
     stack = R_ADDR(infop, lp->free_fid_stack);
     stack[lp->free_fids++] = id;
-    return (0);
+    return 0;
 }
 
 static int __dbreg_pop_id(ENV *env, int32_t *id)
@@ -826,7 +826,7 @@ static int __dbreg_pop_id(ENV *env, int32_t *id)
     } else
         *id = DB_LOGFILEID_INVALID;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -849,7 +849,7 @@ static int __dbreg_pluck_id(ENV *env, int32_t id)
     lp = dblp->reginfo.primary;
 
     if (id >= lp->fid_max)
-        return (0);
+        return 0;
 
     /* Do we have anything to look at? */
     if (lp->free_fid_stack != INVALID_ROFF) {
@@ -863,11 +863,11 @@ static int __dbreg_pluck_id(ENV *env, int32_t id)
 				 */
                 stack[i] = stack[lp->free_fids - 1];
                 lp->free_fids--;
-                return (0);
+                return 0;
             }
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -942,5 +942,5 @@ int __dbreg_log_id(DB *dbp, DB_TXN *txn, int32_t id, int needlock)
     if (needlock)
         MUTEX_UNLOCK(env, lp->mtx_filelist);
 
-    return (ret);
+    return ret;
 }

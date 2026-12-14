@@ -75,15 +75,15 @@ int *out_committed;
     (void)system(cmd);
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = env->open(env, HOME,
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN,
                          0664)) != 0)
-        return (ret);
+        return ret;
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = db->open(db, NULL, DBFILE, NULL, DB_BTREE, DB_CREATE | DB_AUTO_COMMIT, 0664)) != 0)
-        return (ret);
+        return ret;
 
     __db_sim_activate(seed);
     if (latency_on)
@@ -128,7 +128,7 @@ int *out_committed;
 
     *out_hash = h;
     *out_committed = committed;
-    return (0);
+    return 0;
 }
 
 int main(argc, argv)
@@ -144,7 +144,7 @@ char *argv[];
     if (run_once(seed, 1, &h_slow, &c_slow) != 0) {
         fprintf(stderr, "test_sim_latency_load: slow run setup "
                         "error\n");
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     lat_fires = __db_sim_fault_count(DB_SIM_FC_LATENCY);
 
@@ -153,7 +153,7 @@ char *argv[];
     if (run_once(seed, 0, &h_fast, &c_fast) != 0) {
         fprintf(stderr, "test_sim_latency_load: fast run setup "
                         "error\n");
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     printf("test_sim_latency_load: slow committed=%d hash=%016llx, "
@@ -168,7 +168,7 @@ char *argv[];
                 "committed (slow %d, fast %d of %d) -- latency broke "
                 "progress\n",
                 c_slow, c_fast, NCOMMIT);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     if (h_slow != h_fast) {
         fprintf(stderr,
@@ -176,16 +176,16 @@ char *argv[];
                 "differs between slow and fast disk (latency changed the "
                 "DATA, not just timing) seed 0x%llx\n",
                 (unsigned long long)seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     if (lat_fires == 0) {
         fprintf(stderr, "test_sim_latency_load: FAIL -- the latency "
                         "knob never fired; the slow-disk path is not exercised\n");
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("test_sim_latency_load: PASS -- slow disk made forward "
            "progress, committed set identical to fast disk, latency "
            "exercised (%lu I/O delays)\n",
            lat_fires);
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

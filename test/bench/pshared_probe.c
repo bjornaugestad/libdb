@@ -64,5 +64,5 @@ int main(void)
     printf("  PROCESS_PRIVATE lock+unlock: %8.1f ns\n", priv);
     printf("  PROCESS_SHARED  lock+unlock: %8.1f ns\n", shar);
     printf("  ratio shared/private       : %8.1fx\n", priv > 0 ? shar / priv : 0.0);
-    return (0);
+    return 0;
 }

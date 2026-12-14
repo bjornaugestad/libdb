@@ -47,12 +47,12 @@ int __log_cursor_pp(DB_ENV *dbenv, DB_LOGC **logcp, uint32_t flags)
 
     /* Validate arguments. */
     if ((ret = __db_fchk(env, "DB_ENV->log_cursor", flags, 0)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__log_cursor(env, logcp)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -70,7 +70,7 @@ int __log_cursor(ENV *env, DB_LOGC **logcp)
 
     /* Allocate memory for the cursor. */
     if ((ret = __os_calloc(env, 1, sizeof(DB_LOGC), &logc)) != 0)
-        return (ret);
+        return ret;
 
     logc->bp_size = LG_CURSOR_BUF_SIZE;
     /*
@@ -79,7 +79,7 @@ int __log_cursor(ENV *env, DB_LOGC **logcp)
     logc->bp_maxrec = MEGABYTE;
     if ((ret = __os_malloc(env, logc->bp_size, &logc->bp)) != 0) {
         __os_free(env, logc);
-        return (ret);
+        return ret;
     }
 
     logc->env = env;
@@ -88,7 +88,7 @@ int __log_cursor(ENV *env, DB_LOGC **logcp)
     logc->version = __logc_version_pp;
 
     *logcp = logc;
-    return (0);
+    return 0;
 }
 
 /*
@@ -104,12 +104,12 @@ static int __logc_close_pp(DB_LOGC *logc, uint32_t flags)
     env = logc->env;
 
     if ((ret = __db_fchk(env, "DB_LOGC->close", flags, 0)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__logc_close(logc)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -135,7 +135,7 @@ int __logc_close(DB_LOGC *logc)
     __os_free(env, logc->bp);
     __os_free(env, logc);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -151,12 +151,12 @@ static int __logc_version_pp(DB_LOGC *logc, uint32_t *versionp, uint32_t flags)
     env = logc->env;
 
     if ((ret = __db_fchk(env, "DB_LOGC->version", flags, 0)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__logc_version(logc, versionp)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -177,7 +177,7 @@ int __logc_version(DB_LOGC *logc, uint32_t *versionp)
     env = logc->env;
     if (IS_ZERO_LSN(logc->lsn)) {
         __db_errx(env, DB_STR("2574", "DB_LOGC->get: unset cursor"));
-        return (EINVAL);
+        return EINVAL;
     }
     ret = 0;
     /*
@@ -192,7 +192,7 @@ int __logc_version(DB_LOGC *logc, uint32_t *versionp)
 	 */
     if (logc->lsn.file != logc->p_lsn.file) {
         if ((ret = __log_cursor(env, &plogc)) != 0)
-            return (ret);
+            return ret;
         plsn.file = logc->lsn.file;
         plsn.offset = 0;
         plogc->lsn = plsn;
@@ -210,7 +210,7 @@ int __logc_version(DB_LOGC *logc, uint32_t *versionp)
     /* Return the version. */
     if (ret == 0)
         *versionp = logc->p_version;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -237,7 +237,7 @@ static int __logc_get_pp(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
         if (IS_ZERO_LSN(*alsn)) {
             __db_errx(env, DB_STR_A("2575", "DB_LOGC->get: invalid LSN: %lu/%lu", "%lu %lu"),
                       (u_long)alsn->file, (u_long)alsn->offset);
-            return (EINVAL);
+            return EINVAL;
         }
         break;
     default:
@@ -247,7 +247,7 @@ static int __logc_get_pp(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__logc_get(logc, alsn, dbt, flags)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -287,14 +287,14 @@ int __logc_get(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
 	 */
     if ((ret = __logc_get_int(logc, alsn, dbt, flags)) != 0) {
         *alsn = saved_lsn;
-        return (ret);
+        return ret;
     }
     /*
 	 * The DBT was populated by the call to __logc_get_int, copy the data
 	 * out of DB_DBT_USERMEM space if it is there.
 	 */
     if ((ret = __dbt_usercopy(env, dbt)) != 0)
-        return (ret);
+        return ret;
 
     if (alsn->offset == 0 &&
         (flags == DB_FIRST || flags == DB_NEXT || flags == DB_LAST || flags == DB_PREV)) {
@@ -331,7 +331,7 @@ int __logc_get(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
 
 err:
     __dbt_userfree(env, dbt, NULL, NULL);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -735,7 +735,7 @@ err:
     if (rlock == L_ACQUIRED)
         LOG_SYSTEM_UNLOCK(env);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -762,11 +762,11 @@ static int __logc_incursor(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, uint8_t **pp)
 	 * buffer's end.
 	 */
     if (logc->bp_lsn.file != lsn->file)
-        return (0);
+        return 0;
     if (logc->bp_lsn.offset > lsn->offset)
-        return (0);
+        return 0;
     if (logc->bp_lsn.offset + logc->bp_rlen <= lsn->offset + hdr->size)
-        return (0);
+        return 0;
 
     /*
 	 * Read the record's header and check if the record is entirely held
@@ -783,13 +783,13 @@ static int __logc_incursor(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, uint8_t **pp)
     if (LOG_SWAPPED(env))
         __log_hdrswap(hdr, CRYPTO_ON(env));
     if (__logc_hdrchk(logc, lsn, hdr, &eof))
-        return (DB_NOTFOUND);
+        return DB_NOTFOUND;
     if (eof || logc->bp_lsn.offset + logc->bp_rlen < lsn->offset + hdr->len)
-        return (0);
+        return 0;
 
     *pp = p; /* Success. */
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -859,14 +859,14 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
 	 * start at a byte offset equal to or greater than the region's buffer.
 	 */
     if (IS_ZERO_LSN(lp->lsn))
-        return (0);
+        return 0;
     if (LOG_COMPARE(lsn, &lp->lsn) >= 0)
-        return (DB_NOTFOUND);
+        return DB_NOTFOUND;
     else if (lp->db_log_inmemory) {
         if ((ret = __log_inmem_lsnoff(dblp, lsn, &b_region)) != 0)
-            return (ret);
+            return ret;
     } else if (lp->b_off == 0 || LOG_COMPARE(lsn, &lp->f_lsn) < 0)
-        return (0);
+        return 0;
 
     /*
 	 * The current contents of the cursor's buffer will be useless for a
@@ -896,23 +896,23 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
         if (LOG_SWAPPED(env))
             __log_hdrswap(hdr, CRYPTO_ON(env));
         if (__logc_hdrchk(logc, lsn, hdr, &eof) != 0)
-            return (DB_NOTFOUND);
+            return DB_NOTFOUND;
         if (eof)
-            return (0);
+            return 0;
         if (lp->db_log_inmemory) {
             if (RINGBUF_LEN(lp, b_region, lp->b_off) < hdr->len)
-                return (DB_NOTFOUND);
+                return DB_NOTFOUND;
         } else if (lsn->offset + hdr->len > lp->w_off + lp->buffer_size)
-            return (DB_NOTFOUND);
+            return DB_NOTFOUND;
         if (logc->bp_size <= hdr->len) {
             len = (size_t)DB_ALIGN((uintmax_t)hdr->len * 2, 128);
             if ((ret = __os_realloc(logc->env, len, &logc->bp)) != 0)
-                return (ret);
+                return ret;
             logc->bp_size = (uint32_t)len;
         }
         __log_inmem_copyout(dblp, b_region, logc->bp, hdr->len);
         *pp = logc->bp;
-        return (0);
+        return 0;
     }
 
     DB_ASSERT(env, !lp->db_log_inmemory);
@@ -957,7 +957,7 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
     if (logc->bp_size <= b_region + b_disk) {
         len = (size_t)DB_ALIGN((uintmax_t)(b_region + b_disk) * 2, 128);
         if ((ret = __os_realloc(logc->env, len, &logc->bp)) != 0)
-            return (ret);
+            return ret;
         logc->bp_size = (uint32_t)len;
     }
 
@@ -979,7 +979,7 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
         p -= b_disk;
         nr = b_disk;
         if ((ret = __logc_io(logc, lsn->file, lsn->offset, p, &nr, NULL)) != 0)
-            return (ret);
+            return ret;
         if (nr < b_disk)
             return (__logc_shortread(logc, lsn, 0));
 
@@ -993,7 +993,7 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
         __log_hdrswap(hdr, CRYPTO_ON(env));
 
     *pp = p;
-    return (0);
+    return 0;
 }
 
 /*
@@ -1042,9 +1042,9 @@ static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t 
 
     nr = hdr->size;
     if ((ret = __logc_io(logc, lsn->file, lsn->offset, hdr, &nr, eofp)) != 0)
-        return (ret);
+        return ret;
     if (*eofp)
-        return (0);
+        return 0;
 
     if (LOG_SWAPPED(env))
         __log_hdrswap(hdr, CRYPTO_ON(env));
@@ -1058,14 +1058,14 @@ static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t 
 	 */
     if (nr < hdr->size) {
         *eofp = 1;
-        return (0);
+        return 0;
     }
 
     /* Check the HDR. */
     if ((ret = __logc_hdrchk(logc, lsn, hdr, eofp)) != 0)
-        return (ret);
+        return ret;
     if (*eofp)
-        return (0);
+        return 0;
 
     /*
 	 * Regardless of how we return, the previous contents of the cursor's
@@ -1081,7 +1081,7 @@ static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t 
     if (logc->bp_size <= hdr->len) {
         len = (size_t)DB_ALIGN((uintmax_t)hdr->len * 2, 128);
         if ((ret = __os_realloc(env, len, &logc->bp)) != 0)
-            return (ret);
+            return ret;
         logc->bp_size = (uint32_t)len;
     }
 
@@ -1108,7 +1108,7 @@ static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t 
         nr = last_lsn->offset - offset;
 
     if ((ret = __logc_io(logc, lsn->file, offset, logc->bp, &nr, eofp)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * We should have at least gotten the bytes up-to-and-including the
@@ -1128,7 +1128,7 @@ static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t 
 
     *pp = logc->bp + (lsn->offset - offset);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1164,7 +1164,7 @@ static int __logc_hdrchk(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, int *eofp)
     if (eofp != NULL) {
         if (hdr->prev == 0 && hdr->chksum[0] == 0 && hdr->len == 0) {
             *eofp = 1;
-            return (0);
+            return 0;
         }
         *eofp = 0;
     }
@@ -1188,12 +1188,12 @@ static int __logc_hdrchk(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, int *eofp)
 		 */
         if ((ret = __logc_set_maxrec(logc, NULL)) != 0) {
             __db_err(env, ret, "DB_LOGC->get");
-            return (ret);
+            return ret;
         }
         if (logc->bp_maxrec != 0 && hdr->len > logc->bp_maxrec)
             goto err;
     }
-    return (0);
+    return 0;
 
 err:
     if (!F_ISSET(logc, DB_LOG_SILENT_ERR))
@@ -1201,7 +1201,7 @@ err:
             env,
             DB_STR_A("2580", "DB_LOGC->get: LSN %lu/%lu: invalid log record header", "%lu %lu"),
             (u_long)lsn->file, (u_long)lsn->offset);
-    return (EIO);
+    return EIO;
 }
 
 /*
@@ -1230,7 +1230,7 @@ static int __logc_io(DB_LOGC *logc, uint32_t fnum, uint32_t offset, void *p, siz
         logc->bp_lsn.file = 0;
 
         if (ret != 0)
-            return (ret);
+            return ret;
     }
     if (logc->fhp == NULL) {
         if ((ret = __log_name(dblp, fnum, &np, &logc->fhp, DB_OSO_RDONLY | DB_OSO_SEQ)) != 0) {
@@ -1244,13 +1244,13 @@ static int __logc_io(DB_LOGC *logc, uint32_t fnum, uint32_t offset, void *p, siz
             } else if (!F_ISSET(logc, DB_LOG_SILENT_ERR))
                 __db_err(env, ret, "DB_LOGC->get: %s", np == NULL ? "__log_name failed" : np);
             __os_free(env, np);
-            return (ret);
+            return ret;
         }
 
         if ((ret = __logc_set_maxrec(logc, np)) != 0) {
             __db_err(env, ret, "DB_LOGC->get: %s", np);
             __os_free(env, np);
-            return (ret);
+            return ret;
         }
         __os_free(env, np);
 
@@ -1263,10 +1263,10 @@ static int __logc_io(DB_LOGC *logc, uint32_t fnum, uint32_t offset, void *p, siz
         if (!F_ISSET(logc, DB_LOG_SILENT_ERR))
             __db_err(env, ret, DB_STR_A("2581", "DB_LOGC->get: LSN: %lu/%lu: read", "%lu %lu"),
                      (u_long)fnum, (u_long)offset);
-        return (ret);
+        return ret;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1278,7 +1278,7 @@ static int __logc_shortread(DB_LOGC *logc, DB_LSN *lsn, int check_silent)
     if (!check_silent || !F_ISSET(logc, DB_LOG_SILENT_ERR))
         __db_errx(logc->env, DB_STR_A("2582", "DB_LOGC->get: LSN: %lu/%lu: short read", "%lu %lu"),
                   (u_long)lsn->file, (u_long)lsn->offset);
-    return (EIO);
+    return EIO;
 }
 
 /*
@@ -1307,7 +1307,7 @@ static int __logc_set_maxrec(DB_LOGC *logc, char *np)
 	 */
     if (logc->fhp != NULL) {
         if ((ret = __os_ioinfo(env, np, logc->fhp, &mbytes, &bytes, NULL)) != 0)
-            return (ret);
+            return ret;
         if (logc->bp_maxrec < (mbytes * MEGABYTE + bytes))
             logc->bp_maxrec = mbytes * MEGABYTE + bytes;
     }
@@ -1328,7 +1328,7 @@ static int __logc_set_maxrec(DB_LOGC *logc, char *np)
     if (logc->bp_maxrec < lp->buffer_size)
         logc->bp_maxrec = lp->buffer_size;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1355,7 +1355,7 @@ int __log_read_record_pp(DB_ENV *dbenv, DB **dbpp, void *td, void *recbuf, DB_LO
     }
 done:
     ENV_LEAVE(dbenv->env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1379,7 +1379,7 @@ int __log_read_record(ENV *env, DB **dbpp, void *td, void *recbuf, DB_LOG_RECSPE
 	 * structure which will imediately follow it.
 	 */
     if (ap == NULL && (ret = __os_malloc(env, size + sizeof(DB_TXN), &ap)) != 0)
-        return (ret);
+        return ret;
     txnp = (DB_TXN *)(ap + size);
     memset(txnp, 0, sizeof(DB_TXN));
     txnp->td = td;
@@ -1485,7 +1485,7 @@ int __log_read_record(ENV *env, DB **dbpp, void *td, void *recbuf, DB_LOG_RECSPE
                     (downrev ? LOG_SWAPPED(env) : F_ISSET(*dbpp, DB_AM_SWAP)) &&
                     (ret = __db_pageswap(env, *dbpp, hdrstart, hdrsize,
                                          has_data == 0 ? NULL : (DBT *)(ap + sp->offset), 1)) != 0)
-                    return (ret);
+                    return ret;
                 break;
             default:
                 DB_ASSERT(env, sp->type != sp->type);
@@ -1505,5 +1505,5 @@ int __log_read_record(ENV *env, DB **dbpp, void *td, void *recbuf, DB_LOG_RECSPE
     }
 
     *argpp = ap;
-    return (ret);
+    return ret;
 }

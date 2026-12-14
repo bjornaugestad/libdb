@@ -79,7 +79,7 @@ usage(progname)
 	(void)fprintf(stderr,
 	    "usage: %s [-c cachesize] [-h hits] [-n npages] [-p pagesize]\n",
 	    progname);
-	return (EXIT_FAILURE);
+	return EXIT_FAILURE;
 }
 
 int
@@ -91,13 +91,13 @@ run_mpool(pagesize, cachesize, hits, npages, progname)
 
 	/* Initialize the file. */
 	if ((ret = init(MPOOL, pagesize, npages, progname)) != 0)
-		return (ret);
+		return ret;
 
 	/* Get the pages. */
 	if ((ret = run(hits, cachesize, pagesize, npages, progname)) != 0)
-		return (ret);
+		return ret;
 
-	return (0);
+	return 0;
 }
 
 /*
@@ -121,11 +121,11 @@ init(file, pagesize, npages, progname)
 	if ((fp = fopen(file, "wb")) == NULL) {
 		fprintf(stderr,
 		    "%s: %s: %s\n", progname, file, strerror(errno));
-		return (1);
+		return 1;
 	}
 	if ((p = (char *)malloc(pagesize)) == NULL) {
 		fprintf(stderr, "%s: %s\n", progname, strerror(ENOMEM));
-		return (1);
+		return 1;
 	}
 
 	/*
@@ -139,13 +139,13 @@ init(file, pagesize, npages, progname)
 		if (fwrite(p, pagesize, 1, fp) != 1) {
 			fprintf(stderr,
 			    "%s: %s: %s\n", progname, file, strerror(errno));
-			return (1);
+			return 1;
 		}
 	}
 
 	(void)fclose(fp);
 	free(p);
-	return (0);
+	return 0;
 }
 
 /*
@@ -176,14 +176,14 @@ run(hits, cachesize, pagesize, npages, progname)
 	if ((ret = db_env_create(&dbenv, 0)) != 0) {
 		fprintf(stderr,
 		    "%s: db_env_create: %s\n", progname, db_strerror(ret));
-		return (1);
+		return 1;
 	}
 	dbenv->set_errfile(dbenv, stderr);
 	dbenv->set_errpfx(dbenv, progname);
 #ifdef HAVE_VXWORKS
 	if ((ret = dbenv->set_shm_key(dbenv, VXSHM_KEY)) != 0) {
 		dbenv->err(dbenv, ret, "set_shm_key");
-		return (1);
+		return 1;
 	}
 #endif
 
@@ -246,13 +246,13 @@ run(hits, cachesize, pagesize, npages, progname)
 	if ((ret = dbenv->close(dbenv, 0)) != 0) {
 		fprintf(stderr,
 		    "%s: db_env_create: %s\n", progname, db_strerror(ret));
-		return (1);
+		return 1;
 	}
-	return (0);
+	return 0;
 
 err:	if (mfp != NULL)
 		(void)mfp->close(mfp, 0);
 	if (dbenv != NULL)
 		(void)dbenv->close(dbenv, 0);
-	return (1);
+	return 1;
 }

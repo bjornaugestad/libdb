@@ -86,12 +86,12 @@ int __ham_30_hashmeta(DB *dbp, char *real_name, uint8_t * obuf)
 
     /* Replace the unique ID. */
     if ((ret = __os_fileid(env, real_name, 1, newmeta.dbmeta.uid)) != 0)
-        return (ret);
+        return ret;
 
     /* Overwrite the original. */
     memcpy(oldmeta, &newmeta, sizeof(newmeta));
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -123,7 +123,7 @@ int __ham_30_sizefix(DB *dbp, DB_FH * fhp, char *realname, uint8_t * metabuf)
 	 */
     dbp->pgsize = pagesize;
     if ((ret = __db_lastpgno(dbp, realname, fhp, &last_actual)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * The last bucket in the doubling is equal to high_mask;  calculate
@@ -137,12 +137,12 @@ int __ham_30_sizefix(DB *dbp, DB_FH * fhp, char *realname, uint8_t * metabuf)
 	 */
     if (last_desired > last_actual) {
         if ((ret = __os_seek(env, fhp, last_desired, pagesize, 0)) != 0)
-            return (ret);
+            return ret;
         if ((ret = __os_write(env, fhp, buf, pagesize, &nw)) != 0)
-            return (ret);
+            return ret;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -181,7 +181,7 @@ int __ham_31_hashmeta(DB *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAG
         F_SET(&newmeta->dbmeta, DB_HASH_DUPSORT);
 
     *dirtyp = 1;
-    return (0);
+    return 0;
 }
 
 /*
@@ -214,7 +214,7 @@ int __ham_31_hash(DB *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAGE * 
         }
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -234,7 +234,7 @@ int __ham_46_hashmeta(DB *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAG
     newmeta->dbmeta.version = 9;
     *dirtyp = 1;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -252,11 +252,11 @@ int __ham_46_hash(DB *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAGE * 
     int ret, t_ret;
 
     if ((ret = __db_cursor(dbp, NULL, NULL, &dbc, 0)) != 0)
-        return (ret);
+        return ret;
     *dirtyp = 1;
     ret = __ham_sort_page(dbc, NULL, h);
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }

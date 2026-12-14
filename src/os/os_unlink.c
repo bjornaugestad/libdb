@@ -69,5 +69,5 @@ int __os_unlink(ENV *env, const char *path, int overwrite_test)
         ret = t_ret;
     }
 
-    return (ret);
+    return ret;
 }

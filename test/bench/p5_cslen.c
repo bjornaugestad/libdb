@@ -148,7 +148,7 @@ static void *worker(void *a)
         (void)t0;
     }
     free(rec);
-    return (NULL);
+    return NULL;
 }
 
 int main(int argc, char **argv)
@@ -168,7 +168,7 @@ int main(int argc, char **argv)
     mode = argc > 5 ? atoi(argv[5]) : 0;
 
     if (nthreads > MAXT)
-        return (2);
+        return 2;
     memset(ta, 0, sizeof(ta));
     agg = calloc(HISTN, sizeof(*agg));
 
@@ -213,5 +213,5 @@ int main(int argc, char **argv)
                (unsigned long long)p50, (unsigned long long)p99);
     }
     free(agg);
-    return (0);
+    return 0;
 }

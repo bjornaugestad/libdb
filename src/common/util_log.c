@@ -34,9 +34,9 @@ int __db_util_logset(const char *progname, char *fname)
     if (fclose(fp) == EOF)
         goto err;
 
-    return (0);
+    return 0;
 
 err:
     fprintf(stderr, "%s: %s: %s\n", progname, fname, strerror(errno));
-    return (1);
+    return 1;
 }

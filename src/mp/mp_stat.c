@@ -44,12 +44,12 @@ int __memp_stat_pp(DB_ENV *dbenv, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, 
     ENV_REQUIRES_CONFIG(env, env->mp_handle, "DB_ENV->memp_stat", DB_INIT_MPOOL);
 
     if ((ret = __db_fchk(env, "DB_ENV->memp_stat", flags, DB_STAT_CLEAR)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__memp_stat(env, gspp, fspp, flags)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -75,7 +75,7 @@ static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, u
         *gspp = NULL;
 
         if ((ret = __os_umalloc(env, sizeof(**gspp), gspp)) != 0)
-            return (ret);
+            return ret;
         memset(*gspp, 0, sizeof(**gspp));
         sp = *gspp;
 
@@ -159,7 +159,7 @@ static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, u
 		 */
         if ((ret = __memp_walk_files(env, mp, __memp_file_stats, sp, NULL,
                                      fspp == NULL ? LF_ISSET(DB_STAT_CLEAR) : 0)) != 0)
-            return (ret);
+            return ret;
     }
 
     /* Per-file statistics. */
@@ -170,15 +170,15 @@ static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, u
         i = 0;
         len = 0;
         if ((ret = __memp_walk_files(env, mp, __memp_count_files, &len, &i, flags)) != 0)
-            return (ret);
+            return ret;
 
         if (i == 0)
-            return (0);
+            return 0;
         len += sizeof(DB_MPOOL_FSTAT *); /* Trailing NULL */
 
         /* Allocate space */
         if ((ret = __os_umalloc(env, len, fspp)) != 0)
-            return (ret);
+            return ret;
 
         tfsp = *fspp;
         *tfsp = NULL;
@@ -188,12 +188,12 @@ static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, u
 		 * off the end of the allocated space.
 		 */
         if ((ret = __memp_walk_files(env, mp, __memp_get_files, &tfsp, &i, flags)) != 0)
-            return (ret);
+            return ret;
 
         *++tfsp = NULL;
     }
 
-    return (0);
+    return 0;
 }
 
 static int __memp_file_stats(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *countp, uint32_t flags)
@@ -212,7 +212,7 @@ static int __memp_file_stats(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *cou
     if (LF_ISSET(DB_STAT_CLEAR))
         memset(&mfp->stat, 0, sizeof(mfp->stat));
 
-    return (0);
+    return 0;
 }
 
 static int __memp_count_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *countp,
@@ -228,7 +228,7 @@ static int __memp_count_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *co
     len += sizeof(DB_MPOOL_FSTAT *) + sizeof(DB_MPOOL_FSTAT) + strlen(__memp_fns(dbmp, mfp)) + 1;
 
     *(size_t *)argp = len;
-    return (0);
+    return 0;
 }
 
 /*
@@ -249,7 +249,7 @@ static int __memp_get_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
     size_t nlen;
 
     if (*countp == 0)
-        return (0);
+        return 0;
 
     dbmp = env->mp_handle;
     tfsp = *(DB_MPOOL_FSTAT ***)argp;
@@ -280,7 +280,7 @@ static int __memp_get_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
     if (LF_ISSET(DB_STAT_CLEAR))
         memset(&mfp->stat, 0, sizeof(mfp->stat));
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -301,12 +301,12 @@ int __memp_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
 #define DB_STAT_MEMP_FLAGS (DB_STAT_ALL | DB_STAT_ALLOC | DB_STAT_CLEAR | DB_STAT_MEMP_HASH)
     if ((ret = __db_fchk(env, "DB_ENV->memp_stat_print", flags, DB_STAT_MEMP_FLAGS)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__memp_stat_print(env, flags)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 #define FMAP_ENTRIES 200 /* Files we map. */
@@ -327,13 +327,13 @@ int __memp_stat_print(ENV *env, uint32_t flags)
     if (flags == 0 || LF_ISSET(DB_STAT_ALL)) {
         ret = __memp_print_stats(env, LF_ISSET(DB_STAT_ALL) ? flags : orig_flags);
         if (flags == 0 || ret != 0)
-            return (ret);
+            return ret;
     }
 
     if (LF_ISSET(DB_STAT_ALL | DB_STAT_MEMP_HASH) && (ret = __memp_print_all(env, orig_flags)) != 0)
-        return (ret);
+        return ret;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -347,7 +347,7 @@ static int __memp_print_stats(ENV *env, uint32_t flags)
     int ret;
 
     if ((ret = __memp_stat(env, &gsp, &fsp, flags)) != 0)
-        return (ret);
+        return ret;
 
     if (LF_ISSET(DB_STAT_ALL))
         __db_msg(env, "Default cache region information:");
@@ -427,7 +427,7 @@ static int __memp_print_stats(ENV *env, uint32_t flags)
 
     __os_ufree(env, fsp);
     __os_ufree(env, gsp);
-    return (0);
+    return 0;
 }
 
 /*
@@ -492,7 +492,7 @@ static int __memp_print_all(ENV *env, uint32_t flags)
     ret = __memp_walk_files(env, mp, __memp_print_files, fmap, &cnt, flags);
     MPOOL_SYSTEM_UNLOCK(env);
     if (ret != 0)
-        return (ret);
+        return ret;
 
     if (cnt < FMAP_ENTRIES)
         fmap[cnt] = INVALID_ROFF;
@@ -509,7 +509,7 @@ static int __memp_print_all(ENV *env, uint32_t flags)
             break;
     }
 
-    return (ret);
+    return ret;
 }
 
 static int __memp_print_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *countp,
@@ -565,7 +565,7 @@ static int __memp_print_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *co
         fmap[*countp] = R_OFFSET(dbmp->reginfo, mfp);
     (*countp)++;
     MUTEX_UNLOCK(env, mfp->mutex);
-    return (0);
+    return 0;
 }
 
 /*
@@ -617,7 +617,7 @@ static int __memp_print_hash(ENV *env, DB_MPOOL *dbmp, REGINFO *reginfo, roff_t 
         MUTEX_UNLOCK(env, hp->mtx_hash);
     }
 
-    return (0);
+    return 0;
 }
 
 /*

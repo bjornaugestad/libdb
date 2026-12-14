@@ -42,19 +42,19 @@ char *argv[];
 
     if (argc < 2) {
         fprintf(stderr, "usage: %s <home>\n", argv[0]);
-        return (2);
+        return 2;
     }
     home = argv[1];
 
     if ((ret = db_env_create(&env, 0)) != 0) {
         fprintf(stderr, "db_env_create: %s\n", db_strerror(ret));
-        return (2);
+        return 2;
     }
     env->set_errpfx(env, "uring_probe");
     env->set_errfile(env, stderr);
     if ((ret = env->set_flags(env, DB_MPOOL_AIO, 1)) != 0) {
         fprintf(stderr, "set_flags(DB_MPOOL_AIO): %s\n", db_strerror(ret));
-        return (2);
+        return 2;
     }
     /* Small cache so many dirty pages must be flushed by the checkpoint. */
     (void)env->set_cachesize(env, 0, 256 * 1024, 1);
@@ -62,13 +62,13 @@ char *argv[];
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN,
                          0664)) != 0) {
         fprintf(stderr, "env->open: %s\n", db_strerror(ret));
-        return (2);
+        return 2;
     }
     if ((ret = db_create(&db, env, 0)) != 0 ||
         (ret = db->open(db, NULL, "probe.db", NULL, DB_BTREE, DB_CREATE | DB_AUTO_COMMIT, 0664)) !=
             0) {
         fprintf(stderr, "db open: %s\n", db_strerror(ret));
-        return (2);
+        return 2;
     }
 
     memset(vbuf, 'z', sizeof(vbuf));
@@ -120,15 +120,15 @@ char *argv[];
     if (put_err == 0 && ckp_ret == 0) {
         fprintf(stderr, "INCONCLUSIVE: filesystem never filled "
                         "(no ENOSPC seen); cannot exercise the uring error path\n");
-        return (2);
+        return 2;
     }
     if (ckp_ret == 0) {
         fprintf(stderr, "BUG: checkpoint returned SUCCESS after the "
                         "filesystem filled -- an async uring write error was "
                         "swallowed\n");
-        return (1);
+        return 1;
     }
     fprintf(stderr, "OK: checkpoint surfaced the real ENOSPC write error "
                     "on the io_uring backend\n");
-    return (0);
+    return 0;
 }

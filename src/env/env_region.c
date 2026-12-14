@@ -53,7 +53,7 @@ loop:
 
     /* Set up the ENV's REG_INFO structure. */
     if ((ret = __os_calloc(env, 1, sizeof(REGINFO), &infop)) != 0)
-        return (ret);
+        return ret;
     infop->env = env;
     infop->type = REGION_TYPE_ENV;
     infop->id = REGION_ID_ENV;
@@ -335,7 +335,7 @@ user_map_functions:
 
     /* Everything looks good, we're done. */
     env->reginfo = infop;
-    return (0);
+    return 0;
 
 creation:
     /* Create the environment region. */
@@ -519,7 +519,7 @@ find_err:
 
     /* Everything looks good, we're done. */
     env->reginfo = infop;
-    return (0);
+    return 0;
 
 err:
 retry: /* Close any open file handle. */
@@ -572,7 +572,7 @@ retry: /* Close any open file handle. */
         }
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -591,7 +591,7 @@ int __env_turn_on(ENV *env)
 
     /* If we didn't create the region, there's no need for further work. */
     if (!F_ISSET(infop, REGION_CREATE))
-        return (0);
+        return 0;
 
     /*
 	 * Validate the file.  All other threads of control are waiting
@@ -599,7 +599,7 @@ int __env_turn_on(ENV *env)
 	 */
     renv->magic = DB_REGION_MAGIC;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -623,7 +623,7 @@ int __env_turn_off(ENV *env, uint32_t flags)
 	 * If the environment exists, attach and lock the environment.
 	 */
     if (__env_attach(env, NULL, 0, 1) != 0)
-        return (0);
+        return 0;
 
     infop = env->reginfo;
     renv = infop->primary;
@@ -656,7 +656,7 @@ int __env_turn_off(ENV *env, uint32_t flags)
     if ((t_ret = __env_detach(env, 0)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -689,7 +689,7 @@ int __env_ref_increment(ENV *env)
     /* If we're creating the primary region, allocate a mutex. */
     if (F_ISSET(infop, REGION_CREATE)) {
         if ((ret = __mutex_alloc(env, MTX_ENV_REGION, 0, &renv->mtx_regenv)) != 0)
-            return (ret);
+            return ret;
         renv->refcnt = 1;
     } else {
         /* Lock the environment, increment the reference, unlock. */
@@ -699,7 +699,7 @@ int __env_ref_increment(ENV *env)
     }
 
     F_SET(env, ENV_REF_COUNTED);
-    return (0);
+    return 0;
 }
 
 /*
@@ -715,7 +715,7 @@ int __env_ref_decrement(ENV *env)
 
     /* Be cautious -- we may not have an environment. */
     if ((infop = env->reginfo) == NULL)
-        return (0);
+        return 0;
 
     renv = infop->primary;
 
@@ -754,7 +754,7 @@ int __env_ref_get(DB_ENV *dbenv, uint32_t *countp)
     infop = env->reginfo;
     renv = infop->primary;
     *countp = renv->refcnt;
-    return (0);
+    return 0;
 }
 
 /*
@@ -819,7 +819,7 @@ int __env_detach(ENV *env, int destroy)
     /* Discard the ENV->reginfo field's memory. */
     __os_free(env, infop);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -918,7 +918,7 @@ remfiles:
     F_CLR(dbenv, DB_ENV_NOLOCKING | DB_ENV_NOPANIC);
     F_SET(dbenv, flags_orig);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1033,7 +1033,7 @@ int __env_region_attach(ENV *env, REGINFO *infop, size_t init, size_t max)
 	 */
     F_CLR(infop, REGION_CREATE);
     if ((ret = __env_des_get(env, env->reginfo, infop, &rp)) != 0)
-        return (ret);
+        return ret;
     infop->env = env;
     infop->rp = rp;
     infop->type = rp->type;
@@ -1073,7 +1073,7 @@ int __env_region_attach(ENV *env, REGINFO *infop, size_t init, size_t max)
     if (F_ISSET(infop, REGION_CREATE))
         __env_alloc_init(infop, rp->size);
 
-    return (0);
+    return 0;
 
 err: /* Discard the underlying region. */
     if (infop->addr != NULL)
@@ -1091,7 +1091,7 @@ err: /* Discard the underlying region. */
         F_CLR(infop, REGION_CREATE);
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1118,7 +1118,7 @@ int __env_region_share(ENV *env, REGINFO *infop)
     infop->type = rp->type;
     infop->id = rp->id;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1136,7 +1136,7 @@ int __env_region_detach(ENV *env, REGINFO *infop, int destroy)
     if (F_ISSET(env, ENV_PRIVATE))
         destroy = 1;
     else if (F_ISSET(infop, REGION_SHARED))
-        return (0);
+        return 0;
 
     rp = infop->rp;
 
@@ -1155,7 +1155,7 @@ int __env_region_detach(ENV *env, REGINFO *infop, int destroy)
     }
 
     if (F_ISSET(infop, REGION_SHARED))
-        return (0);
+        return 0;
 
     /* Detach from the underlying OS region. */
     ret = __env_sys_detach(env, infop, destroy);
@@ -1168,7 +1168,7 @@ int __env_region_detach(ENV *env, REGINFO *infop, int destroy)
     if (infop->name != NULL)
         __os_free(env, infop->name);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1201,12 +1201,12 @@ static int __env_sys_attach(ENV *env, REGINFO *infop, REGION *rp)
     if (rp->size > DB_REGIONSIZE_MAX) {
         __db_errx(env, DB_STR_A("1548", "region size %lu is too large; maximum is %lu", "%lu %lu"),
                   (u_long)rp->size, (u_long)DB_REGIONSIZE_MAX);
-        return (EINVAL);
+        return EINVAL;
     }
     if (rp->max > DB_REGIONSIZE_MAX) {
         __db_errx(env, DB_STR_A("1549", "region max %lu is too large; maximum is %lu", "%lu %lu"),
                   (u_long)rp->max, (u_long)DB_REGIONSIZE_MAX);
-        return (EINVAL);
+        return EINVAL;
     }
 #endif
 
@@ -1234,11 +1234,11 @@ static int __env_sys_attach(ENV *env, REGINFO *infop, REGION *rp)
                        "architecture does not support locks inside process-local (malloc) memory"));
             __db_errx(env,
                       DB_STR("1551", "application may not specify both DB_PRIVATE and DB_THREAD"));
-            return (EINVAL);
+            return EINVAL;
         }
 #endif
         if ((ret = __os_malloc(env, sizeof(REGENV), &infop->addr)) != 0)
-            return (ret);
+            return ret;
 
     } else {
 #if !defined(HAVE_MMAP_EXTEND)
@@ -1246,7 +1246,7 @@ static int __env_sys_attach(ENV *env, REGINFO *infop, REGION *rp)
         rp->size = rp->max;
 #endif
         if ((ret = __os_attach(env, infop, rp)) != 0)
-            return (ret);
+            return ret;
     }
 
     /* Set the start of the allocation region. */
@@ -1260,10 +1260,10 @@ static int __env_sys_attach(ENV *env, REGINFO *infop, REGION *rp)
     if (infop->addr != ALIGNP_INC(infop->addr, sizeof(uintmax_t))) {
         __db_errx(env, DB_STR("1552", "region memory was not correctly aligned"));
         (void)__env_sys_detach(env, infop, F_ISSET(infop, REGION_CREATE));
-        return (EINVAL);
+        return EINVAL;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1276,7 +1276,7 @@ static int __env_sys_detach(ENV *env, REGINFO *infop, int destroy)
     /* If a region is private, free the memory. */
     if (F_ISSET(env, ENV_PRIVATE)) {
         __os_free(env, infop->addr);
-        return (0);
+        return 0;
     }
 
     return (__os_detach(env, infop, destroy));
@@ -1334,7 +1334,7 @@ static int __env_des_get(ENV *env, REGINFO *env_infop, REGINFO *infop, REGION **
         rp = first_type;
     if (rp != NULL) {
         *rpp = rp;
-        return (0);
+        return 0;
     }
 
     /*
@@ -1342,7 +1342,7 @@ static int __env_des_get(ENV *env, REGINFO *env_infop, REGINFO *infop, REGION **
 	 * the region, fail.  The caller generates any error message.
 	 */
     if (!F_ISSET(infop, REGION_CREATE_OK))
-        return (ENOENT);
+        return ENOENT;
 
     /*
 	 * If we didn't find a region and don't have room to create the region
@@ -1350,7 +1350,7 @@ static int __env_des_get(ENV *env, REGINFO *env_infop, REGINFO *infop, REGION **
 	 */
     if (empty_slot == NULL) {
         __db_errx(env, DB_STR("1553", "no room remaining for additional REGIONs"));
-        return (ENOENT);
+        return ENOENT;
     }
 
     /*
@@ -1370,7 +1370,7 @@ static int __env_des_get(ENV *env, REGINFO *env_infop, REGINFO *infop, REGION **
     F_SET(infop, REGION_CREATE);
 
     *rpp = empty_slot;
-    return (0);
+    return 0;
 }
 
 /*
@@ -1391,7 +1391,7 @@ static int __env_faultmem( ENV *env, void *addr, size_t size, int created)
 
     /* Ignore heap regions. */
     if (F_ISSET(env, ENV_PRIVATE))
-        return (0);
+        return 0;
 
     /*
 	 * It's sometimes significantly faster to page-fault in all of the
@@ -1418,5 +1418,5 @@ static int __env_faultmem( ENV *env, void *addr, size_t size, int created)
                 ret |= p[0];
     }
 
-    return (ret);
+    return ret;
 }

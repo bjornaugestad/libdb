@@ -62,15 +62,15 @@ int create;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (ret);
+        return ret;
     (void)db->set_flags(db, DB_CHKSUM);
     (void)db->set_pagesize(db, PGSIZE);
     if ((ret = db->open(db, NULL, DBFILE, NULL, DB_BTREE, create ? DB_CREATE : 0, 0664)) != 0) {
         fprintf(stderr, "open failed: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
     *dbp = db;
-    return (0);
+    return 0;
 }
 
 int main(argc, argv)
@@ -146,7 +146,7 @@ char *argv[];
         __db_sim_deactivate();
         printf("test_sim_split_torn: PASS -- torn write caught, never "
                "silently-wrong data\n");
-        return (EXIT_SUCCESS);
+        return EXIT_SUCCESS;
     }
 
     __db_sim_activate(seed);
@@ -182,13 +182,13 @@ char *argv[];
                 "test_sim_split_torn: FAIL -- %d silently "
                 "corrupt split pages slipped past the checksum\n",
                 silent_bad);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("test_sim_split_torn: PASS -- no torn split page ever returned "
            "as silently-wrong data\n");
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 
 env_err:
     fprintf(stderr, "test_sim_split_torn: setup error: %s\n", db_strerror(ret));
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }

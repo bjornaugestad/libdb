@@ -25,7 +25,7 @@ int b_recover(int argc, char *argv[])
 	 * running the test.
 	 */
 #if DB_VERSION_MAJOR < 4
-    return (0);
+    return 0;
 #endif
     cachesize = MEGABYTE;
     count = 1000;
@@ -120,11 +120,11 @@ int b_recover(int argc, char *argv[])
 
     DB_BENCH_ASSERT(dbenv->close(dbenv, 0) == 0);
 
-    return (0);
+    return 0;
 }
 
 static int usage()
 {
     (void)fprintf(stderr, "usage: b_recover [-C cachesz] [-c count]\n");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }

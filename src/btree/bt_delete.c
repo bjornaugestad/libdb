@@ -81,7 +81,7 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
         case B_OVERFLOW:
             nbytes = BINTERNAL_SIZE(bi->len);
             if ((ret = __db_doff(dbc, ((BOVERFLOW *)bi->data)->pgno)) != 0)
-                return (ret);
+                return ret;
             break;
         default:
             return (__db_pgfmt(dbp->env, PGNO(h)));
@@ -128,7 +128,7 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
         case B_OVERFLOW:
             nbytes = BOVERFLOW_SIZE;
             if ((ret = __db_doff(dbc, (GET_BOVERFLOW(dbp, h, indx))->pgno)) != 0)
-                return (ret);
+                return ret;
             break;
         case B_KEYDATA:
             nbytes = BKEYDATA_SIZE(bk->len);
@@ -143,9 +143,9 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
 
     /* Delete the item and mark the page dirty. */
     if ((ret = __db_ditem(dbc, h, indx, nbytes)) != 0)
-        return (ret);
+        return ret;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -167,7 +167,7 @@ int __bam_adjindx(DBC *dbc, PAGE *h, uint32_t indx, uint32_t indx_copy, int is_i
     if (DBC_LOGGING(dbc)) {
         if ((ret = __bam_adj_log(dbp, dbc->txn, &LSN(h), 0, PGNO(h), &LSN(h), indx, indx_copy,
                                  (uint32_t)is_insert)) != 0)
-            return (ret);
+            return ret;
     } else
         LSN_NOT_LOGGED(LSN(h));
 
@@ -184,7 +184,7 @@ int __bam_adjindx(DBC *dbc, PAGE *h, uint32_t indx, uint32_t indx_copy, int is_i
             memmove(&inp[indx], &inp[indx + O_INDX], sizeof(db_indx_t) * (NUM_ENT(h) - indx));
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -340,7 +340,7 @@ err:
             (void)__TLPUT(dbc, epg->lock);
         }
         BT_STK_CLR(cp);
-        return (ret);
+        return ret;
     }
     BT_STK_CLR(cp);
 
@@ -353,10 +353,10 @@ err:
 	 * cannot change as we have it locked.
 	 */
     if (nitems != 1)
-        return (0);
+        return 0;
     root_pgno = BAM_ROOT_PGNO(dbc);
     if (pgno != root_pgno)
-        return (0);
+        return 0;
 
     for (done = 0; !done;) {
         /* Initialize. */
@@ -462,7 +462,7 @@ stop:
             ret = t_ret;
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -493,7 +493,7 @@ int __bam_pupdate(DBC *dbc, PAGE *lpg)
     for (epg = &cp->csp[-1]; epg >= cp->sp; epg--) {
         if ((ret = __memp_dirty(dbc->dbp->mpf, &epg->page, dbc->thread_info, dbc->txn,
                                 dbc->priority, 0)) != 0)
-            return (ret);
+            return ret;
         epg->indx--;
         if ((ret = __bam_pinsert(dbc, epg, 0, lpg, epg[1].page, BPI_NORECNUM | BPI_REPLACE)) != 0) {
             if (ret == DB_NEEDSPLIT) {
@@ -504,9 +504,9 @@ int __bam_pupdate(DBC *dbc, PAGE *lpg)
                 ret = __env_panic(env, EINVAL);
             }
             epg->indx++;
-            return (ret);
+            return ret;
         }
         epg->indx++;
     }
-    return (ret);
+    return ret;
 }

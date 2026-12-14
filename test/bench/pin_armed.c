@@ -48,5 +48,5 @@ int main(void)
     printf(" MPOOL_HOTFIELDS_ISOLATED=0");
 #endif
     printf("\n");
-    return (0);
+    return 0;
 }

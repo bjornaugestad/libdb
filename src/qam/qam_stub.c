@@ -30,7 +30,7 @@ ENV *env;
 {
     __db_errx(env,
               DB_STR("1145", "library build did not include support for the Queue access method"));
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 }
 
 int __db_prqueue(dbp, flags)
@@ -79,13 +79,13 @@ int __qam_db_close(dbp, flags)
 DB *dbp;
 uint32_t flags;
 {
-    return (0);
+    return 0;
 }
 
 int __qam_db_create(dbp)
 DB *dbp;
 {
-    return (0);
+    return 0;
 }
 
 int __qam_extent_names(env, name, namelistp)
@@ -108,14 +108,14 @@ int __qam_init_print(env, dtabp)
 ENV *env;
 DB_DISTAB *dtabp;
 {
-    return (0);
+    return 0;
 }
 
 int __qam_init_recover(env, dtabp)
 ENV *env;
 DB_DISTAB *dtabp;
 {
-    return (0);
+    return 0;
 }
 
 int __qam_metachk(dbp, name, qmeta)

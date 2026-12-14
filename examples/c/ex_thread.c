@@ -146,13 +146,13 @@ main(argc, argv)
 
 	/* Initialize the database environment. */
 	if ((ret = db_init(home)) != 0)
-		return (ret);
+		return ret;
 
 	/* Initialize the database. */
 	if ((ret = db_create(&dbp, dbenv, 0)) != 0) {
 		dbenv->err(dbenv, ret, "db_create");
 		(void)dbenv->close(dbenv, 0);
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
 	if ((ret = dbp->set_pagesize(dbp, 1024)) != 0) {
 		dbp->err(dbp, ret, "set_pagesize");
@@ -211,7 +211,7 @@ err:	if (txnp != NULL)
 	(void)dbp->close(dbp, 0);
 	(void)dbenv->close(dbenv, 0);
 
-	return (EXIT_SUCCESS);
+	return EXIT_SUCCESS;
 }
 
 int
@@ -262,7 +262,7 @@ reader(id)
 			fatal(buf, ret, 0);
 		}
 	}
-	return (0);
+	return 0;
 }
 
 int
@@ -395,7 +395,7 @@ commit:		/* The transaction finished, commit it. */
 		}
 		perf[id].aborted = 0;
 	}
-	return (0);
+	return 0;
 }
 
 /*
@@ -439,7 +439,7 @@ db_init(home)
 	if ((ret = db_env_create(&dbenv, 0)) != 0) {
 		fprintf(stderr,
 		    "%s: db_env_create: %s\n", progname, db_strerror(ret));
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
 	if (punish)
 		(void)dbenv->set_flags(dbenv, DB_YIELDCPU, 1);
@@ -454,10 +454,10 @@ db_init(home)
 	    DB_INIT_MPOOL | DB_INIT_TXN | DB_THREAD, 0)) != 0) {
 		dbenv->err(dbenv, ret, NULL);
 		(void)dbenv->close(dbenv, 0);
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
 
-	return (0);
+	return 0;
 }
 
 /*
@@ -486,7 +486,7 @@ tstart(arg)
 	}
 
 	/* NOTREACHED */
-	return (NULL);
+	return NULL;
 }
 
 /*
@@ -515,7 +515,7 @@ deadlock(arg)
 		(void)select(0, NULL, NULL, NULL, &t);
 	}
 
-	return (NULL);
+	return NULL;
 }
 
 /*
@@ -548,7 +548,7 @@ trickle(arg)
 		}
 	}
 
-	return (NULL);
+	return NULL;
 }
 
 /*
@@ -610,7 +610,7 @@ usage()
 	(void)fprintf(stderr,
     "usage: %s [-pv] [-h home] [-n words] [-r readers] [-w writers]\n",
 	    progname);
-	return (EXIT_FAILURE);
+	return EXIT_FAILURE;
 }
 
 /*

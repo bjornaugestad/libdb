@@ -151,8 +151,8 @@ main(void)
 	test_segment();
 	if (failures == 0) {
 		printf("\nALL TESTS PASSED\n");
-		return (0);
+		return 0;
 	}
 	printf("\n%d TEST(S) FAILED\n", failures);
-	return (1);
+	return 1;
 }

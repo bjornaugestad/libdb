@@ -63,15 +63,15 @@ DB_AIO_CONTEXT *ctx;
     int ret;
 
     if ((ret = __os_calloc(env, 1, sizeof(*st), &st)) != 0)
-        return (ret);
+        return ret;
     if (io_uring_queue_init((unsigned)ctx->depth, &st->ring, 0) < 0) {
         ret = __os_get_errno();
         __os_free(env, st);
-        return (ret);
+        return ret;
     }
     ctx->priv = st;
     ctx->backend = &__aio_uring_backend;
-    return (0);
+    return 0;
 }
 
 /*
@@ -87,7 +87,7 @@ AIO_URING_STATE *st;
         (void)io_uring_submit(&st->ring);
         sqe = io_uring_get_sqe(&st->ring);
     }
-    return (sqe);
+    return sqe;
 }
 
 static int __aio_uring_submit(env, ctx, aio)
@@ -103,7 +103,7 @@ DB_AIO_OP *aio;
 
     st = ctx->priv;
     if ((sqe = __aio_uring_get_sqe(st)) == NULL)
-        return (EAGAIN);
+        return EAGAIN;
 
     off = (off_t)aio->pgno * aio->pagesize;
     switch (aio->op) {
@@ -114,11 +114,11 @@ DB_AIO_OP *aio;
         io_uring_prep_write(sqe, aio->fhp->fd, aio->buf, aio->pagesize, (unsigned long long)off);
         break;
     default:
-        return (EINVAL);
+        return EINVAL;
     }
 
     if ((ret = __os_calloc(env, 1, sizeof(*rec), &rec)) != 0)
-        return (ret);
+        return ret;
     rec->cookie = aio->cookie;
     rec->done = aio->done;
     rec->len = aio->pagesize;
@@ -127,7 +127,7 @@ DB_AIO_OP *aio;
 
     (void)io_uring_submit(&st->ring);
     ctx->inflight++;
-    return (0);
+    return 0;
 }
 
 /*
@@ -151,9 +151,9 @@ int max, wait;
 
     if (wait && ctx->inflight != 0) {
         if (io_uring_wait_cqe(&st->ring, &cqe) < 0)
-            return (got);
+            return got;
     } else if (io_uring_peek_cqe(&st->ring, &cqe) != 0)
-        return (got);
+        return got;
 
     for (;;) {
         rec = io_uring_cqe_get_data(cqe);
@@ -180,7 +180,7 @@ int max, wait;
         if (io_uring_peek_cqe(&st->ring, &cqe) != 0)
             break;
     }
-    return (got);
+    return got;
 }
 
 static int __aio_uring_destroy(env, ctx)
@@ -196,7 +196,7 @@ DB_AIO_CONTEXT *ctx;
         __os_free(env, st);
         ctx->priv = NULL;
     }
-    return (0);
+    return 0;
 }
 
 #else /* !HAVE_IO_URING */
@@ -208,7 +208,7 @@ DB_AIO_CONTEXT *ctx;
  */
 int __os_aio_uring_init(ENV *env, DB_AIO_CONTEXT *ctx)
 {
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 }
 
 #endif /* HAVE_IO_URING */

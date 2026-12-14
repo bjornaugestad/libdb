@@ -58,7 +58,7 @@ main(argc, argv)
 
 	printf("Set up environment.\n");
 	if ((ret = open_env(home, stderr, progname, &dbenv)) != 0)
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 
 	printf("Create a directory in a transaction.\n");
 	/*
@@ -72,7 +72,7 @@ main(argc, argv)
 
 	if ((ret = dbenv->txn_begin(dbenv, NULL, &txn, 0)) != 0) {
 		dbenv->err(dbenv, ret, "txn_begin");
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
 
 	/*
@@ -89,11 +89,11 @@ main(argc, argv)
 	    ex_apprec_mkdir_log(dbenv,
 		txn, &lsn, DB_FLUSH, &dirnamedbt)) != 0) {
 		dbenv->err(dbenv, ret, "mkdir_log");
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
 	if (mkdir(dirname, 0755) != 0) {
 		dbenv->err(dbenv, errno, "mkdir");
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
 
 	printf("Verify the directory's presence: ");
@@ -104,7 +104,7 @@ main(argc, argv)
 	printf("Abort the transaction.\n");
 	if ((ret = txn->abort(txn)) != 0) {
 		dbenv->err(dbenv, ret, "txn_abort");
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
 
 	printf("Verify the directory's absence: ");
@@ -119,18 +119,18 @@ main(argc, argv)
 	dirnamedbt.size = strlen(dirname) + 1;
 	if ((ret = dbenv->txn_begin(dbenv, NULL, &txn, 0)) != 0) {
 		dbenv->err(dbenv, ret, "txn_begin");
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
 
 	memset(&lsn, 0, sizeof(lsn));
 	if ((ret =
 	    ex_apprec_mkdir_log(dbenv, txn, &lsn, 0, &dirnamedbt)) != 0) {
 		dbenv->err(dbenv, ret, "mkdir_log");
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
 	if (mkdir(dirname, 0755) != 0) {
 		dbenv->err(dbenv, errno, "mkdir");
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
 
 	printf("Verify the directory's presence: ");
@@ -141,7 +141,7 @@ main(argc, argv)
 	printf("Commit the transaction.\n");
 	if ((ret = txn->commit(txn, 0)) != 0) {
 		dbenv->err(dbenv, ret, "txn_commit");
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
 
 	printf("Verify the directory's presence: ");
@@ -151,7 +151,7 @@ main(argc, argv)
 	printf("Now remove the directory, then run recovery.\n");
 	if ((ret = dbenv->close(dbenv, 0)) != 0) {
 		fprintf(stderr, "DB_ENV->close: %s\n", db_strerror(ret));
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
 	if (rmdir(dirname) != 0) {
 		fprintf(stderr,
@@ -162,7 +162,7 @@ main(argc, argv)
 
 	/* Opening with DB_RECOVER runs recovery. */
 	if ((ret = open_env(home, stderr, progname, &dbenv)) != 0)
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 
 	printf("Verify the directory's presence: ");
 	verify_presence(dbenv, dirname);
@@ -171,10 +171,10 @@ main(argc, argv)
 	/* Close the handle. */
 	if ((ret = dbenv->close(dbenv, 0)) != 0) {
 		fprintf(stderr, "DB_ENV->close: %s\n", db_strerror(ret));
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
 
-	return (EXIT_SUCCESS);
+	return EXIT_SUCCESS;
 }
 
 int
@@ -192,7 +192,7 @@ open_env(home, errfp, progname, dbenvp)
 	 */
 	if ((ret = db_env_create(&dbenv, 0)) != 0) {
 		fprintf(errfp, "%s: %s\n", progname, db_strerror(ret));
-		return (ret);
+		return ret;
 	}
 	dbenv->set_errfile(dbenv, errfp);
 	dbenv->set_errpfx(dbenv, progname);
@@ -200,7 +200,7 @@ open_env(home, errfp, progname, dbenvp)
 	/* Set up our custom recovery dispatch function. */
 	if ((ret = dbenv->set_app_dispatch(dbenv, apprec_dispatch)) != 0) {
 		dbenv->err(dbenv, ret, "set_app_dispatch");
-		return (ret);
+		return ret;
 	}
 
 	/*
@@ -212,11 +212,11 @@ open_env(home, errfp, progname, dbenvp)
 	    DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN, 0)) != 0) {
 		dbenv->err(dbenv, ret, "environment open: %s", home);
 		dbenv->close(dbenv, 0);
-		return (ret);
+		return ret;
 	}
 
 	*dbenvp = dbenv;
-	return (0);
+	return 0;
 }
 
 /*
@@ -244,7 +244,7 @@ apprec_dispatch(dbenv, dbt, lsn, op)
 		 * type.
 		 */
 		dbenv->errx(dbenv, "Unexpected log record type encountered");
-		return (EINVAL);
+		return EINVAL;
 	}
 }
 
@@ -259,7 +259,7 @@ verify_absence(dbenv, dirname)
 		exit(EXIT_FAILURE);
 	}
 
-	return (0);
+	return 0;
 }
 
 int
@@ -273,5 +273,5 @@ verify_presence(dbenv, dirname)
 		exit(EXIT_FAILURE);
 	}
 
-	return (0);
+	return 0;
 }

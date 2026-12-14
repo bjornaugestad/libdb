@@ -25,7 +25,7 @@ int __heap_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT * cookie)
 
     pginfo = (DB_PGINFO *)cookie->data;
     if (!F_ISSET(pginfo, DB_AM_SWAP))
-        return (0);
+        return 0;
 
     h = pp;
     return (TYPE(h) == P_HEAPMETA ? __heap_mswap(pp)
@@ -43,7 +43,7 @@ int __heap_pgout(DB *dbp, db_pgno_t pg, void *pp, DBT * cookie)
 
     pginfo = (DB_PGINFO *)cookie->data;
     if (!F_ISSET(pginfo, DB_AM_SWAP))
-        return (0);
+        return 0;
 
     h = pp;
     return (TYPE(h) == P_HEAPMETA ? __heap_mswap(pp)
@@ -70,5 +70,5 @@ int __heap_mswap(PAGE * pg)
     p += 92 * sizeof(uint32_t); /* unused */
     SWAP32(p);                  /* crypto_magic */
 
-    return (0);
+    return 0;
 }

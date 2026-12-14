@@ -38,11 +38,11 @@ int __db_dbbackup_pp(DB_ENV *dbenv, const char *dbfile, const char *target, uint
     int ret;
 
     if ((ret = __db_fchk(dbenv->env, "DB_ENV->dbbackup", flags, DB_EXCL)) != 0)
-        return (ret);
+        return ret;
     ENV_ENTER(dbenv->env, ip);
     REPLICATION_WRAP(dbenv->env, (__db_dbbackup(dbenv, ip, dbfile, target, flags)), 0, ret);
     ENV_LEAVE(dbenv->env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -71,7 +71,7 @@ retry:
             (void)__db_close(dbp, NULL, DB_NOSYNC);
             dbp = NULL;
             if (++retry_count > 100)
-                return (ret);
+                return ret;
             __db_errx(dbenv->env, DB_STR_A("0702", "Deadlock while opening %s, retrying", "%s"),
                       dbfile);
             __os_yield(dbenv->env, 1, 0);
@@ -107,7 +107,7 @@ retry:
 
     if (ret != 0)
         __db_err(dbenv->env, ret, "Backup Failed");
-    return (ret);
+    return ret;
 }
 
 /*
@@ -129,7 +129,7 @@ static int backup_dir_clean(DB_ENV *dbenv, const char *backup_dir, const char *l
         if ((ret = __os_concat_path(buf, sizeof(buf), backup_dir, log_dir)) != 0) {
             buf[sizeof(buf) - 1] = '\0';
             __db_errx(env, DB_STR_A("0717", "%s: path too long", "%s"), buf);
-            return (EINVAL);
+            return EINVAL;
         }
         dir = buf;
     } else
@@ -138,9 +138,9 @@ static int backup_dir_clean(DB_ENV *dbenv, const char *backup_dir, const char *l
     /* Get a list of file names. */
     if ((ret = __os_dirlist(env, dir, 0, &names, &fcnt)) != 0) {
         if (log_dir != NULL && !LF_ISSET(DB_BACKUP_UPDATE))
-            return (0);
+            return 0;
         __db_err(env, ret, DB_STR_A("0718", "%s: directory read", "%s"), dir);
-        return (ret);
+        return ret;
     }
     for (cnt = fcnt; --cnt >= 0;) {
         /*
@@ -158,12 +158,12 @@ static int backup_dir_clean(DB_ENV *dbenv, const char *backup_dir, const char *l
         if ((ret = __os_concat_path(path, sizeof(path), dir, names[cnt])) != 0) {
             path[sizeof(path) - 1] = '\0';
             __db_errx(env, DB_STR_A("0714", "%s: path too long", "%s"), path);
-            return (EINVAL);
+            return EINVAL;
         }
         if (FLD_ISSET(dbenv->verbose, DB_VERB_BACKUP))
             __db_msg(env, DB_STR_A("0715", "removing %s", "%s"), path);
         if ((ret = __os_unlink(env, path, 0)) != 0)
-            return (ret);
+            return ret;
     }
 
     __os_dirfree(env, names, fcnt);
@@ -172,7 +172,7 @@ static int backup_dir_clean(DB_ENV *dbenv, const char *backup_dir, const char *l
         __db_msg(env, DB_STR_A("0719", "highest numbered log file removed: %d", "%d"),
                  *remove_maxp);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -213,7 +213,7 @@ static int backup_data_copy(DB_ENV *dbenv, const char *file, const char *from_di
 
     if ((ret = __os_malloc(env, MEGABYTE, &buf)) != 0) {
         __db_err(env, ret, DB_STR_A("0727", "%lu buffer allocation", "%lu"), (u_long)MEGABYTE);
-        return (ret);
+        return ret;
     }
 
     /* Open the input file. */
@@ -283,7 +283,7 @@ done:
     }
     if (wfhp != NULL && (t_ret = __os_closehandle(env, wfhp)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 static void save_error(const DB_ENV *dbenv, const char *prefix, const char *errstr)
@@ -322,7 +322,7 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
              LF_ISSET(DB_CREATE))) {
             bbuf[sizeof(bbuf) - 1] = '\0';
             __db_errx(env, DB_STR_A("0720", "%s: path too long", "%s"), bbuf);
-            return (1);
+            return 1;
         }
 
         /* Create the path. */
@@ -332,7 +332,7 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
 
             if ((ret = __db_mkpath(env, bbuf)) != 0) {
                 __db_err(env, ret, DB_STR_A("0721", "%s: cannot create", "%s"), bbuf);
-                return (ret);
+                return ret;
             }
             /* step on the trailing '/' */
             bbuf[cnt] = '\0';
@@ -344,14 +344,14 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
         if ((ret = __os_concat_path(buf, sizeof(buf), env->db_home, dir)) != 0) {
             buf[sizeof(buf) - 1] = '\0';
             __db_errx(env, DB_STR_A("0722", "%s: path too long", "%s"), buf);
-            return (EINVAL);
+            return EINVAL;
         }
         dir = buf;
     }
     /* Get a list of file names. */
     if ((ret = __os_dirlist(env, dir, 0, &names, &fcnt)) != 0) {
         __db_err(env, ret, DB_STR_A("0723", "%s: directory read", "%s"), dir);
-        return (ret);
+        return ret;
     }
     for (cnt = (size_t)fcnt; cnt-- > 0;) {
         /*
@@ -421,7 +421,7 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
 
     __os_dirfree(env, names, fcnt);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -578,7 +578,7 @@ err:
     if (begin != NULL)
         __os_ufree(env, begin);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -602,11 +602,11 @@ int __db_backup_pp(DB_ENV *dbenv, const char *target, uint32_t flags)
      DB_BACKUP_NO_LOGS | DB_BACKUP_CLEAN)
 
     if ((ret = __db_fchk(env, "DB_ENV->backup", flags, OKFLAGS)) != 0)
-        return (ret);
+        return ret;
 
     if (target == NULL) {
         __db_errx(env, DB_STR("0716", "Target directory may not be null."));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /*
@@ -621,15 +621,15 @@ int __db_backup_pp(DB_ENV *dbenv, const char *target, uint32_t flags)
     if (LF_ISSET(DB_BACKUP_CLEAN)) {
         if (!LF_ISSET(DB_BACKUP_SINGLE_DIR) && dbenv->db_log_dir != NULL &&
             (ret = backup_dir_clean(dbenv, target, dbenv->db_log_dir, &remove_max, flags)) != 0)
-            return (ret);
+            return ret;
         if ((ret = backup_dir_clean(dbenv, target, NULL, &remove_max, flags)) != 0)
-            return (ret);
+            return ret;
     }
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__db_backup(dbenv, target, ip, remove_max, flags)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -712,5 +712,5 @@ err:
     F_CLR(dbenv, DB_ENV_HOTBACKUP);
     (void)__env_set_backup(env, 0);
 end:
-    return (ret);
+    return ret;
 }

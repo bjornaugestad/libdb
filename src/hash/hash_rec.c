@@ -1418,11 +1418,11 @@ static int __ham_chgpg_recover_func(DBC *cp, DBC *my_dbc, uint32_t *countp, db_p
         ret = __dbc_close(lcp->opd);
         CQ_LOCK(cp->dbp->env, cqp);
         if (ret != 0)
-            return (ret);
+            return ret;
         lcp->opd = NULL;
         break;
     }
-    return (0);
+    return 0;
 }
 /*
  * __ham_chgpg_recover --
@@ -1743,8 +1743,8 @@ static int __ham_alloc_pages_42(DBC *dbc, __ham_groupalloc_42_args *argp, DB_LSN
         if (NUM_ENT(pagep) == 0 && IS_ZERO_LSN(pagep->lsn))
             goto reinit_page;
         if ((ret = __memp_fput(mpf, ip, pagep, dbc->priority)) != 0)
-            return (ret);
-        return (0);
+            return ret;
+        return 0;
     }
 
     /* Had to create the page. */
@@ -1757,7 +1757,7 @@ reinit_page:
     pagep->lsn = *lsnp;
 
     if ((ret = __memp_fput(mpf, ip, pagep, dbc->priority)) != 0)
-        return (ret);
+        return ret;
 
-    return (0);
+    return 0;
 }

@@ -204,7 +204,7 @@ err:	if (machtab != NULL)
 	/* Shut down the Windows sockets DLL. */
 	(void)WSACleanup();
 #endif
-	return (ret);
+	return ret;
 }
 
 static void

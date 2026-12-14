@@ -22,7 +22,7 @@ usage()
     fprintf(stderr,
 	"\tNote: Any path specified to the -h parameter must end\n");
     fprintf(stderr, " with your system's path delimiter (/ or \\)\n");
-    return (-1);
+    return -1;
 }
 
 /*
@@ -69,7 +69,7 @@ main(int argc, char *argv[])
     if (ret != 0) {
 	fprintf(stderr, "Error opening databases\n");
 	databases_close(&my_stock);
-	return (ret);
+	return ret;
     }
 
     if (itemname == NULL)
@@ -79,7 +79,7 @@ main(int argc, char *argv[])
 
     /* close our databases */
     databases_close(&my_stock);
-    return (ret);
+    return ret;
 }
 
 int show_all_records(STOCK_DBS *my_stock)
@@ -115,7 +115,7 @@ int show_all_records(STOCK_DBS *my_stock)
 
     /* Close the cursor */
     inventory_cursorp->close(inventory_cursorp);
-    return (exit_value);
+    return exit_value;
 }
 
 /*
@@ -178,7 +178,7 @@ show_records(STOCK_DBS *my_stock, char *itemname)
     /* Close the cursor */
     itemname_cursorp->close(itemname_cursorp);
 
-    return (exit_value);
+    return exit_value;
 }
 
 /*
@@ -221,7 +221,7 @@ show_inventory_item(void *vBuf)
     printf("\tQuantity: %i\n", quantity);
     printf("\tVendor:\n");
 
-    return (vendor_name);
+    return vendor_name;
 }
 
 /*
@@ -261,7 +261,7 @@ show_vendor_record(char *vendor_name, DB *vendor_dbp)
     if (ret != 0) {
 	vendor_dbp->err(vendor_dbp, ret, "Error searching for vendor: '%s'",
 	  vendor_name);
-	return (ret);
+	return ret;
     } else {
 	printf("\t\t%s\n", my_vendor.name);
 	printf("\t\t%s\n", my_vendor.street);
@@ -271,5 +271,5 @@ show_vendor_record(char *vendor_name, DB *vendor_dbp)
 	printf("\t\tContact: %s\n", my_vendor.sales_rep);
 	printf("\t\t%s\n", my_vendor.sales_rep_phone);
     }
-    return (0);
+    return 0;
 }

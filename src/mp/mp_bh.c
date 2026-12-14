@@ -68,7 +68,7 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
             /* We may not be allowed to create backing files. */
             if (mfp->no_backing_file) {
                 --dbmfp->ref;
-                return (EPERM);
+                return EPERM;
             }
 
             MUTEX_LOCK(env, dbmp->mutex);
@@ -81,7 +81,7 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
             if (ret != 0) {
                 __db_errx(env, DB_STR("3014", "unable to create temporary backing file"));
                 --dbmfp->ref;
-                return (ret);
+                return ret;
             }
         }
 
@@ -95,7 +95,7 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
 	 * It's the caller's choice if we're going to open extent files.
 	 */
     if (!open_extents && F_ISSET(mfp, MP_EXTENT))
-        return (EPERM);
+        return EPERM;
 
     /*
 	 * !!!
@@ -118,7 +118,7 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
 	 * be marked dead.
 	 */
     if (F_ISSET(mfp, MP_TEMP) || mfp->no_backing_file)
-        return (EPERM);
+        return EPERM;
 
     /*
 	 * It's not a page from a file we've opened.  If the file requires
@@ -133,7 +133,7 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
             break;
         MUTEX_UNLOCK(env, dbmp->mutex);
         if (mpreg == NULL)
-            return (EPERM);
+            return EPERM;
     }
 
     /*
@@ -144,7 +144,7 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
 	 * that we have previously tried (and failed) to open.
 	 */
     if ((ret = __memp_fcreate(env, &dbmfp)) != 0)
-        return (ret);
+        return ret;
     /*
 	 * The open will set MP_FLUSH and so we need to keep
 	 * a checkpoint from closing this before we finish with it.
@@ -161,7 +161,7 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
 		 * was removed from under us.
 		 */
         if (!mfp->deadfile)
-            return (ret);
+            return ret;
 
         dbmfp = NULL;
     }
@@ -170,7 +170,7 @@ pgwrite:
     MVCC_MPROTECT(bhp->buf, mfp->pagesize, PROT_READ | PROT_WRITE | PROT_EXEC);
     ret = __memp_pgwrite(env, dbmfp, hp, bhp);
     if (dbmfp == NULL)
-        return (ret);
+        return ret;
 
     /*
 	 * Discard our reference, and, if we're the last reference, make sure
@@ -199,7 +199,7 @@ pgwrite:
         --dbmfp->ref;
     MUTEX_UNLOCK(env, dbmp->mutex);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -285,7 +285,7 @@ int __memp_pgread(DB_MPOOLFILE *dbmfp, BH *bhp, int can_create)
     if (ret == 0)
         F_CLR(bhp, BH_TRASH);
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -310,7 +310,7 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
 
     /* Another thread could have already written this buffer. */
     if (!F_ISSET(bhp, BH_DIRTY))
-        return (0);
+        return 0;
 
     c->mfp = dbmfp == NULL ? NULL : dbmfp->mfp;
     ret = 0;
@@ -320,13 +320,13 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
 
     /* The underlying file may not exist; finish discards the dirty page. */
     if (c->mfp == NULL || c->mfp->deadfile)
-        return (0);
+        return 0;
 
     /* Ensure the page's log records are on disk (WAL). */
     if (LOGGING_ON(env) && c->mfp->lsn_off != DB_LSN_OFF_NOTSET && !IS_CLIENT_PGRECOVER(env)) {
         memcpy(&lsn, bhp->buf + c->mfp->lsn_off, sizeof(DB_LSN));
         if (!IS_NOT_LOGGED_LSN(lsn) && (ret = __log_flush(env, &lsn)) != 0)
-            return (ret);
+            return ret;
     }
 
 #ifdef DIAGNOSTIC
@@ -350,7 +350,7 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
         MUTEX_READLOCK(env, c->mfp->mtx_write);
         if (bhp->pgno >= c->mfp->low_pgno && bhp->pgno <= c->mfp->high_pgno) {
             MUTEX_UNLOCK(env, c->mfp->mtx_write);
-            return (EAGAIN);
+            return EAGAIN;
         }
         atomic_inc(env, &c->mfp->writers);
         c->writers_inced = 1;
@@ -372,16 +372,16 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
         else {
             if ((ret = __os_malloc(env, c->mfp->pagesize, &c->buf)) != 0) {
                 c->buf = NULL;
-                return (ret);
+                return ret;
             }
             memcpy(c->buf, bhp->buf, c->mfp->pagesize);
         }
         if ((ret = __memp_pg(dbmfp, bhp->pgno, c->buf, 0)) != 0)
-            return (ret);
+            return ret;
     }
 
     *do_iop = 1;
-    return (0);
+    return 0;
 }
 
 /*
@@ -444,7 +444,7 @@ static int __memp_pgwrite_finish(MEMP_PGW *c, int did_io, int io_ret)
         MUTEX_UNLOCK(env, hp->mtx_hash);
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -538,7 +538,7 @@ static int __memp_aio_writeback_finish(DB_MPOOL *dbmp, MEMP_AIO_W *w)
     } else
         --dbmfp->ref;
     MUTEX_UNLOCK(env, dbmp->mutex);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -593,7 +593,7 @@ int __memp_bhwrite_async(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *
         MUTEX_LOCK(env, dbmp->mutex);
         --dbmfp->ref;
         MUTEX_UNLOCK(env, dbmp->mutex);
-        return (ret);
+        return ret;
     }
 
     w->bhp = bhp;
@@ -617,10 +617,10 @@ int __memp_bhwrite_async(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *
         MUTEX_LOCK(env, dbmp->mutex);
         --dbmfp->ref;
         MUTEX_UNLOCK(env, dbmp->mutex);
-        return (ret);
+        return ret;
     }
     *deferredp = 1;
-    return (0);
+    return 0;
 }
 
 /*
@@ -685,7 +685,7 @@ int __memp_aio_drain(ENV *env, DB_MPOOL *dbmp, struct __db_aio_context *aioc, ME
         atomic_dec(env, &w[j].bhp->ref);
         MUTEX_UNLOCK(env, w[j].bhp->mtx_buf);
     }
-    return (n);
+    return n;
 }
 
 /*
@@ -717,7 +717,7 @@ int __memp_pg(DB_MPOOLFILE *dbmfp, db_pgno_t pgno, void *buf, int is_pgin)
         MUTEX_UNLOCK(env, dbmp->mutex);
     }
     if (mpreg == NULL)
-        return (0);
+        return 0;
 
     if (mfp->pgcookie_len == 0)
         dbtp = NULL;
@@ -732,12 +732,12 @@ int __memp_pg(DB_MPOOLFILE *dbmfp, db_pgno_t pgno, void *buf, int is_pgin)
     } else if (mpreg->pgout != NULL && (ret = mpreg->pgout(env->dbenv, pgno, buf, dbtp)) != 0)
         goto err;
 
-    return (0);
+    return 0;
 
 err:
     __db_errx(env, DB_STR_A("3016", "%s: %s failed for page %lu", "%s %s %lu"), __memp_fn(dbmfp),
               is_pgin ? DB_STR_P("pgin") : DB_STR_P("pgout"), (u_long)pgno);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -837,7 +837,7 @@ no_hp:
 	 * done.
 	 */
     if (LF_ISSET(BH_FREE_REUSE))
-        return (ret);
+        return ret;
 
     /*
 	 * If we're not reusing the buffer immediately, free the buffer for
@@ -847,7 +847,7 @@ no_hp:
         MUTEX_UNLOCK(env, bhp->mtx_buf);
     if (LF_ISSET(BH_FREE_FREEMEM)) {
         if ((ret = __mutex_free(env, &bhp->mtx_buf)) != 0)
-            return (ret);
+            return ret;
         MPOOL_REGION_LOCK(env, infop);
 
         MVCC_BHUNALIGN(bhp);
@@ -859,7 +859,7 @@ no_hp:
     }
 
     if (mfp == NULL)
-        return (ret);
+        return ret;
 
     /*
 	 * Decrement the reference count of the underlying MPOOLFILE.
@@ -872,5 +872,5 @@ no_hp:
     } else
         MUTEX_UNLOCK(env, mfp->mutex);
 
-    return (ret);
+    return ret;
 }

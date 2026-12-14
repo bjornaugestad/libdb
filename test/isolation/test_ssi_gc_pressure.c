@@ -163,16 +163,16 @@ static void die(const char *what, int ret)
 static const char *rc_name(int rc)
 {
     if (rc == 0)
-        return ("success");
+        return "success";
     switch (rc) {
     case DB_SNAPSHOT_CONFLICT:
-        return ("DB_SNAPSHOT_CONFLICT");
+        return "DB_SNAPSHOT_CONFLICT";
     case DB_SNAPSHOT_UNSAFE:
-        return ("DB_SNAPSHOT_UNSAFE");
+        return "DB_SNAPSHOT_UNSAFE";
     case DB_LOCK_DEADLOCK:
-        return ("DB_LOCK_DEADLOCK");
+        return "DB_LOCK_DEADLOCK";
     case DB_LOCK_NOTGRANTED:
-        return ("DB_LOCK_NOTGRANTED");
+        return "DB_LOCK_NOTGRANTED";
     default:
         return (db_strerror(rc));
     }
@@ -198,9 +198,9 @@ static int get_int(DB *db, DB_TXN *txn, const char *key, int *out)
     d.ulen = sizeof(val);
     d.flags = DB_DBT_USERMEM;
     if ((rc = db->get(db, txn, &k, &d, 0)) != 0)
-        return (rc);
+        return rc;
     *out = val;
-    return (0);
+    return 0;
 }
 
 static int put_int(DB *db, DB_TXN *txn, const char *key, int val)
@@ -445,7 +445,7 @@ static int run_iteration(int iter, unsigned int *cursor, int nfiller, int *t1_ok
         printf("    iter %3d: T1 %-22s T2 %-22s -> (A,B)=(%d,%d)\n", iter, rc_name(t1_rc),
                rc_name(t2_rc), a, b);
 
-    return (a == 0 && b == 0);
+    return a == 0 && b == 0;
 }
 
 int main(int argc, char *argv[])
@@ -469,7 +469,7 @@ int main(int argc, char *argv[])
         else {
             fprintf(stderr, "ISO_LEVEL must be snapshot or "
                             "serializable\n");
-            return (2);
+            return 2;
         }
     }
     if (getenv("SSI_GC_ITER") != NULL)
@@ -483,7 +483,7 @@ int main(int argc, char *argv[])
     if (argc > 1)
         iter = atoi(argv[1]);
     if (iter <= 0 || nfiller < 0)
-        return (2);
+        return 2;
 
     printf("=== SSI marker-GC correctness: write skew under GC pressure\n");
     printf("    level=%s iterations=%d filler-txns/iter=%d"
@@ -553,7 +553,7 @@ int main(int argc, char *argv[])
                    " marker was dropped while it was still needed,"
                    " so the rw-antidependency was MISSED\n",
                    nskew, iter);
-            return (1);
+            return 1;
         }
         /*
 		 * Liveness: under SSI exactly one of the pair must survive
@@ -565,12 +565,12 @@ int main(int argc, char *argv[])
             printf("FAIL: %d iterations had BOTH transactions"
                    " commit\n",
                    both);
-            return (1);
+            return 1;
         }
         if (neither == iter) {
             printf("FAIL: no iteration committed anything -- the"
                    " schedule is not exercising the engine\n");
-            return (1);
+            return 1;
         }
         /*
 		 * Anti-vacuity: the run must actually have applied pressure.
@@ -591,14 +591,14 @@ int main(int argc, char *argv[])
                    " raise SSI_GC_FILLER; the pressure trigger was"
                    " not exercised\n",
                    (u_long)hwm_locks, (u_long)gc_threshold);
-            return (1);
+            return 1;
         }
         printf("PASS: 0 write skews in %d iterations under heavy"
                " SIREAD-marker GC pressure (every skew pair had an"
                " abort; live-lock high-water mark %lu > sweep threshold"
                " %lu, so the txn_begin sweep did fire)\n",
                iter, (u_long)hwm_locks, (u_long)gc_threshold);
-        return (0);
+        return 0;
     }
 
     /*
@@ -612,11 +612,11 @@ int main(int argc, char *argv[])
                " %d iterations -- the schedule is not a write skew, so a"
                " clean serializable run would be vacuous\n",
                iter);
-        return (1);
+        return 1;
     }
     printf("PASS (control): plain DB_TXN_SNAPSHOT committed the write skew"
            " in %d of %d iterations, as snapshot isolation permits -- the"
            " schedule has teeth\n",
            nskew, iter);
-    return (0);
+    return 0;
 }

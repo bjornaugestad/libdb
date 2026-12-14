@@ -53,7 +53,7 @@ int __memp_fget_pp(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_TXN *txnp, uint3
 #define OKFLAGS (DB_MPOOL_CREATE | DB_MPOOL_DIRTY | DB_MPOOL_EDIT | DB_MPOOL_LAST | DB_MPOOL_NEW)
     if (flags != 0) {
         if ((ret = __db_fchk(env, "memp_fget", flags, OKFLAGS)) != 0)
-            return (ret);
+            return ret;
 
         switch (FLD_CLR(flags, DB_MPOOL_DIRTY | DB_MPOOL_EDIT)) {
         case DB_MPOOL_CREATE:
@@ -88,7 +88,7 @@ err:
     if (ret != 0)
         ENV_LEAVE(env, ip);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -112,9 +112,9 @@ static int __memp_si_rwconflict(ENV *env, DB_TXN *txn, BH *visible_bhp)
     int ret;
 
     if (txn == NULL || txn->td == NULL || !F_ISSET(txn, TXN_SNAPSHOT_SAFE))
-        return (0);
+        return 0;
     if (!SH_CHAIN_HASNEXT(visible_bhp, vc))
-        return (0);
+        return 0;
 
     rtd = (TXN_DETAIL *)txn->td;
     ret = 0;
@@ -167,7 +167,7 @@ static int __memp_si_rwconflict(ENV *env, DB_TXN *txn, BH *visible_bhp)
     }
     if (TXN_ON(env))
         TXN_SYSTEM_UNLOCK(env);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -219,10 +219,10 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
         if (F_ISSET(dbmfp, MP_READONLY)) {
             __db_errx(env, DB_STR_A("3021", "%s: dirty flag set for readonly file page", "%s"),
                       __memp_fn(dbmfp));
-            return (EINVAL);
+            return EINVAL;
         }
         if ((ret = __db_fcchk(env, "DB_MPOOLFILE->get", flags, DB_MPOOL_DIRTY, DB_MPOOL_EDIT)) != 0)
-            return (ret);
+            return ret;
     }
 
     dirty = LF_ISSET(DB_MPOOL_DIRTY | DB_MPOOL_EDIT | DB_MPOOL_FREE);
@@ -243,11 +243,11 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
             read_lsnp = &td->read_lsn;
             if (IS_MAX_LSN(*read_lsnp) &&
                 (ret = __log_current_lsn_int(env, read_lsnp, NULL, NULL)) != 0)
-                return (ret);
+                return ret;
         }
         if ((dirty || LF_ISSET(DB_MPOOL_CREATE | DB_MPOOL_NEW)) && td->mvcc_mtx == MUTEX_INVALID &&
             (ret = __mutex_alloc(env, MTX_TXN_MVCC, 0, &td->mvcc_mtx)) != 0)
-            return (ret);
+            return ret;
     }
 
     switch (flags) {
@@ -293,7 +293,7 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
     if (dbmfp->addr != NULL && F_ISSET(mfp, MP_CAN_MMAP) && *pgnoaddr <= mfp->orig_last_pgno) {
         *(void **)addrp = (uint8_t *)dbmfp->addr + (*pgnoaddr * mfp->pagesize);
         STAT_INC_VERB(env, mpool, map, mfp->stat.st_map, __memp_fn(dbmfp), *pgnoaddr);
-        return (0);
+        return 0;
     }
 
     /*
@@ -303,7 +303,7 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
 	 */
     MP_GET_BUCKET(env, mfp, *pgnoaddr, &infop, hp, bucket, ret);
     if (ret != 0)
-        return (ret);
+        return ret;
     c_mp = infop->primary;
 
     if (0) {
@@ -1204,7 +1204,7 @@ alloc: /* Allocate a new buffer header and data space. */
     DB_ASSERT(env, BH_REFCOUNT(bhp) > 0 && !F_ISSET(bhp, BH_FREED | BH_FROZEN | BH_TRASH));
 
     *(void **)addrp = bhp->buf;
-    return (0);
+    return 0;
 
 done:
 err: /*
@@ -1230,7 +1230,7 @@ err: /*
     if (alloc_bhp != NULL)
         (void)__memp_bhfree(dbmp, infop, NULL, NULL, alloc_bhp, BH_FREE_FREEMEM | BH_FREE_UNLOCKED);
 
-    return (ret);
+    return ret;
 }
 
 uint32_t __memp_opt_why[4];
@@ -1295,13 +1295,13 @@ int __memp_fget_opt(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip
         __memp_opt_why[0]++;
         __memp_opt_flags = (ip == NULL) | ((dbmfp->addr != NULL) << 1) |
                            ((atomic_read(&mfp->multiversion) != 0) << 2);
-        return (DB_MPOOL_RETRY);
+        return DB_MPOOL_RETRY;
     }
 
     mf_offset = R_OFFSET(dbmp->reginfo, mfp);
     MP_GET_BUCKET(env, mfp, *pgnoaddr, &infop, hp, bucket, ret);
     if (ret != 0)
-        return (ret);
+        return ret;
     c_mp = infop->primary;
 
     SH_TAILQ_FOREACH(bhp, &hp->hash_bucket, hq, __bh)
@@ -1383,13 +1383,13 @@ int __memp_fget_opt(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip
 		 * cacheline does it dirty, and who else wants it?
 		 */
         MUTEX_UNLOCK(env, hp->mtx_hash);
-        return (0);
+        return 0;
     }
 
     MUTEX_UNLOCK(env, hp->mtx_hash);
     if (bhp == NULL)
         __memp_opt_why[3]++;
-    return (DB_MPOOL_RETRY);
+    return DB_MPOOL_RETRY;
 }
 
 /*

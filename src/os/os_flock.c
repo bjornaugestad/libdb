@@ -39,13 +39,13 @@ int __os_fdlock(ENV *env, DB_FH *fhp, off_t offset, int acquire, int nowait)
     RETRY_CHK_EINTR_ONLY((fcntl(fhp->fd, nowait ? F_SETLK : F_SETLKW, &fl)), ret);
 
     if (ret == 0)
-        return (0);
+        return 0;
 
     if ((t_ret = __os_posix_err(ret)) != EACCES && t_ret != EAGAIN)
         __db_syserr(env, ret, DB_STR("0139", "fcntl"));
-    return (t_ret);
+    return t_ret;
 #else
     __db_syserr(env, DB_OPNOTSUP, DB_STR("0140", "advisory file locking unavailable"));
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 #endif
 }

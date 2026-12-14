@@ -228,10 +228,10 @@ static int flag_wait(const char *name, int secs)
 
     for (i = 0; i < secs * 100; i++) {
         if (flag_isset(name))
-            return (1);
+            return 1;
         usleep(10000);
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -271,11 +271,11 @@ static int riso_get(DB *db, DB_TXN *txn, const char *key, int *out)
     d.ulen = sizeof(buf);
     d.flags = DB_DBT_USERMEM;
     if ((rc = db->get(db, txn, &k, &d, 0)) != 0)
-        return (rc);
+        return rc;
     if (d.size < sizeof(int))
         die("short record", EINVAL);
     memcpy(out, buf, sizeof(int));
-    return (0);
+    return 0;
 }
 
 /*
@@ -342,7 +342,7 @@ static DB_ENV *env_open_common(const char *home, int is_master)
                             DB_INIT_REP | DB_RECOVER | DB_THREAD,
                         0600)) != 0)
         die("DB_ENV->open", rc);
-    return (env);
+    return env;
 }
 
 /*
@@ -438,7 +438,7 @@ static int run_master(const char *home, int port)
         (void)db->close(db, 0);
         (void)sdb->close(sdb, 0);
         (void)env->close(env, 0);
-        return (2);
+        return 2;
     }
 
     /*
@@ -464,7 +464,7 @@ static int run_master(const char *home, int port)
         (void)db->close(db, 0);
         (void)sdb->close(sdb, 0);
         (void)env->close(env, 0);
-        return (1);
+        return 1;
     }
 
     /*
@@ -497,7 +497,7 @@ static int run_master(const char *home, int port)
         (void)db->close(db, 0);
         (void)sdb->close(sdb, 0);
         (void)env->close(env, 0);
-        return (1);
+        return 1;
     }
     vlog("master: trigger committed (%s: %d -> %d, read %s = %d)", RISO_WKEY, RISO_INITVAL,
          RISO_NEWVAL, RISO_RKEY, v);
@@ -535,7 +535,7 @@ static int run_master(const char *home, int port)
     if ((rc = env->close(env, 0)) != 0)
         die("DB_ENV->close", rc);
     printf("MASTER: RESULT verdict=OK msgs_in=%lu\n", riso_msgs_in);
-    return (0);
+    return 0;
 }
 
 /*
@@ -574,13 +574,13 @@ static DB *open_when_replicated(DB_ENV *env, const char *file, int secs)
         if ((rc = db->open(db, otxn, file, NULL, DB_BTREE, DB_RDONLY | DB_THREAD, 0600)) == 0) {
             if ((rc = otxn->commit(otxn, 0)) != 0)
                 die("commit(open)", rc);
-            return (db);
+            return db;
         }
         (void)otxn->abort(otxn);
         (void)db->close(db, 0);
         usleep(100000);
     }
-    return (NULL);
+    return NULL;
 }
 
 static int run_client(const char *home, const char *host, int port)
@@ -770,13 +770,13 @@ static int run_client(const char *home, const char *host, int port)
     riso_stop_reader();
     if ((rc = env->close(env, 0)) != 0)
         die("DB_ENV->close", rc);
-    return (verdict_fail);
+    return verdict_fail;
 
 shut:
     flag_set(F_CLIENT_DONE);
     riso_stop_reader();
     (void)env->close(env, 0);
-    return (1);
+    return 1;
 }
 
 static void usage(void)
@@ -824,5 +824,5 @@ int main(int argc, char **argv)
     if (strcmp(role, "client") == 0)
         return (run_client(home, host, port));
     usage();
-    return (2);
+    return 2;
 }

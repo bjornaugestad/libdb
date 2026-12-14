@@ -238,11 +238,11 @@ int __env_alloc(REGINFO *infop, size_t len, void *retp)
 #endif
         /* Check if we're over the limit. */
         if (envinfop->max_alloc != 0 && envinfop->allocated + len > envinfop->max_alloc)
-            return (ENOMEM);
+            return ENOMEM;
 
         /* Allocate the space. */
         if ((ret = __os_malloc(env, len, &p)) != 0)
-            return (ret);
+            return ret;
         infop->allocated += len;
         if (infop != envinfop)
             envinfop->allocated += len;
@@ -258,7 +258,7 @@ int __env_alloc(REGINFO *infop, size_t len, void *retp)
             p += sizeof(mem);
         }
         *(void **)retp = p + sizeof(uintmax_t);
-        return (0);
+        return 0;
     }
 
     head = infop->head;
@@ -330,7 +330,7 @@ retry:
             goto retry;
 #endif
         STAT_INC_VERB(env, mpool, fail, head->failure, len, infop->id);
-        return (ret);
+        return ret;
     }
     STAT_INC_VERB(env, mpool, alloc, head->success, len, infop->id);
 
@@ -358,7 +358,7 @@ retry:
 #endif
     *(void **)retp = p;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -532,7 +532,7 @@ again:
 
     if ((ret = __env_region_extend(env, infop)) != 0) {
         if (ret != ENOMEM)
-            return (ret);
+            return ret;
         goto done;
     }
     goto again;
@@ -548,7 +548,7 @@ done:
     infop->allocated += *lenp;
     if (F_ISSET(infop, REGION_SHARED))
         env->reginfo->allocated += *lenp;
-    return (0);
+    return 0;
 }
 
 /*
@@ -591,7 +591,7 @@ int __env_region_extend(ENV *env, REGINFO *infop)
     ret = 0;
     rp = infop->rp;
     if (rp->size >= rp->max)
-        return (ENOMEM);
+        return ENOMEM;
     elp = (ALLOC_ELEMENT *)((uint8_t *)infop->addr + rp->size);
     if (rp->size + rp->alloc > rp->max)
         rp->alloc = rp->max - rp->size;
@@ -600,7 +600,7 @@ int __env_region_extend(ENV *env, REGINFO *infop)
     if (rp->max - rp->size <= SHALLOC_FRAGMENT)
         rp->size = rp->max;
     if (infop->fhp && (ret = __db_file_extend(env, infop->fhp, rp->size)) != 0)
-        return (ret);
+        return ret;
     elp->len = rp->alloc;
     elp->ulen = 0;
 #ifdef DIAGNOSTIC
@@ -613,7 +613,7 @@ int __env_region_extend(ENV *env, REGINFO *infop)
         rp->alloc += rp->size;
     if (rp->alloc > MEGABYTE)
         rp->alloc = MEGABYTE;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -633,7 +633,7 @@ uintmax_t __env_elem_size(ENV *env, void *p)
         elp = (ALLOC_ELEMENT *)((uint8_t *)p - sizeof(ALLOC_ELEMENT));
         size = elp->ulen;
     }
-    return (size);
+    return size;
 }
 
 /*
@@ -646,7 +646,7 @@ void *__env_get_chunk(REGINFO *infop, void **nextp, uintmax_t *sizep)
     REGION_MEM *mem;
 
     if (infop->mem == NULL)
-        return (NULL);
+        return NULL;
     if (*nextp == NULL)
         *nextp = infop->mem;
     mem = *(REGION_MEM **)nextp;

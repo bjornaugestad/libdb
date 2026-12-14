@@ -49,14 +49,14 @@ int create;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = db->open(db, NULL, DBFILE, NULL, DB_BTREE, (create ? DB_CREATE : 0) | DB_AUTO_COMMIT,
                         0664)) != 0) {
         fprintf(stderr, "open failed: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
     *dbp = db;
-    return (0);
+    return 0;
 }
 
 /* Records whose commit returned 0 (we saw them succeed): a bitmap the
@@ -78,13 +78,13 @@ uint64_t seed;
     __db_sim_wb_enable(1);
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = env->open(env, HOME,
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN,
                          0664)) != 0)
-        return (ret);
+        return ret;
     if ((ret = open_db(env, &db, 1)) != 0)
-        return (ret);
+        return ret;
 
     memset(g_committed, 0, sizeof(g_committed));
 
@@ -120,7 +120,7 @@ uint64_t seed;
 	 * is not subject to ENOSPC. */
     __db_sim_io_enospc_enable(0);
     SIM_CRASH_EXIT();
-    return (0);
+    return 0;
 }
 
 int main(argc, argv)
@@ -137,9 +137,9 @@ char *argv[];
     int i, ret, missing = 0, ncommitted = 0;
 
     if (sim_fresh_home(HOME) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if (sim_run_crash_child(seed, populate) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     memset(committed, 0, sizeof(committed));
     if ((fp = fopen(HOME "/committed.map", "rb")) != NULL) {
@@ -148,9 +148,9 @@ char *argv[];
     }
 
     if (sim_env_recover(HOME, &env) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if (open_db(env, &db, 0) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     __db_sim_activate(seed);
     for (i = 0; i < NTRY; i++) {
@@ -170,14 +170,14 @@ char *argv[];
 
     /* No corruption under ENOSPC: the tree must verify clean. */
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if ((ret = db->verify(db, DBFILE, NULL, NULL, 0)) != 0) {
         fprintf(stderr,
                 "test_sim_enospc: verify FAILED: %s "
                 "(seed 0x%llx)\n",
                 db_strerror(ret), (unsigned long long)seed);
         (void)env->close(env, 0);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     (void)env->close(env, 0);
 
@@ -186,10 +186,10 @@ char *argv[];
                 "test_sim_enospc: FAIL -- %d of %d observed-"
                 "committed txns lost under ENOSPC (seed 0x%llx)\n",
                 missing, ncommitted, (unsigned long long)seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("test_sim_enospc: PASS -- graceful ENOSPC: all %d observed-"
            "committed txns durable, tree clean, no corruption (seed 0x%llx)\n",
            ncommitted, (unsigned long long)seed);
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

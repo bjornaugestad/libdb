@@ -102,7 +102,7 @@ int __db_verify_internal(DB *dbp, const char *fname, const char *dname, void *ha
         ret = t_ret;
 
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -117,7 +117,7 @@ static int __db_verify_arg(DB *dbp, const char *dname, void *handle, uint32_t fl
     env = dbp->env;
 
     if ((ret = __db_fchk(env, "DB->verify", flags, VERIFY_FLAGS)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * DB_SALVAGE is mutually exclusive with the other flags except
@@ -132,7 +132,7 @@ static int __db_verify_arg(DB *dbp, const char *dname, void *handle, uint32_t fl
             return (__db_ferr(env, "DB->verify", 1));
         if (handle == NULL) {
             __db_errx(env, DB_STR("0518", "DB_SALVAGE requires a an output handle"));
-            return (EINVAL);
+            return EINVAL;
         }
     } else if (LF_ISSET(DB_AGGRESSIVE | DB_PRINTABLE))
         return (__db_ferr(env, "DB->verify", 1));
@@ -143,12 +143,12 @@ static int __db_verify_arg(DB *dbp, const char *dname, void *handle, uint32_t fl
 	 */
     if ((ret = __db_fcchk(env, "DB->verify", flags, DB_ORDERCHKONLY, DB_SALVAGE | DB_NOORDERCHK)) !=
         0)
-        return (ret);
+        return ret;
     if (LF_ISSET(DB_ORDERCHKONLY) && dname == NULL) {
         __db_errx(env, DB_STR("0519", "DB_ORDERCHKONLY requires a database name"));
-        return (EINVAL);
+        return EINVAL;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -393,7 +393,7 @@ err:
     if (ret != 0)
         __db_err(env, ret, "%s", name);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -424,7 +424,7 @@ static int __db_vrfy_getpagezero(DB *dbp, DB_FH *fhp, const char *name, uint8_t 
 		 * Open the in-memory db file and get the metadata page.
 		 */
         if ((ret = __memp_fcreate_pp(env->dbenv, &mpf, DB_VERIFY)) != 0)
-            return (ret);
+            return ret;
         if ((ret = __memp_set_flags(mpf, DB_MPOOL_NOFILE, 1)) != 0)
             goto mpf_err;
         if ((ret = __memp_fopen_pp(mpf, name, DB_ODDFILESIZE | DB_RDONLY, 0, 0)) != 0)
@@ -440,7 +440,7 @@ static int __db_vrfy_getpagezero(DB *dbp, DB_FH *fhp, const char *name, uint8_t 
         ret = __memp_fput_pp(mpf, h, DB_PRIORITY_UNCHANGED, 0);
 mpf_err:
         if ((t_ret = __memp_fclose_pp(mpf, 0)) != 0 || ret != 0) {
-            return (ret == 0 ? t_ret : ret);
+            return ret == 0 ? t_ret : ret;
         }
     } else {
         /*
@@ -454,17 +454,17 @@ mpf_err:
             (ret = __os_read(env, fhp, mbuf, DBMETASIZE, &nr)) != 0) {
             __db_err(env, ret, DB_STR_A("0520", "Metadata page %lu cannot be read", "%lu"),
                      (u_long)PGNO_BASE_MD);
-            return (ret);
+            return ret;
         }
 
         if (nr != DBMETASIZE) {
             EPRINT((env, DB_STR_A("0521", "Page %lu: Incomplete metadata page", "%lu"),
                     (u_long)PGNO_BASE_MD));
-            return (DB_VERIFY_FATAL);
+            return DB_VERIFY_FATAL;
         }
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -491,10 +491,10 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
     dbp->type = DB_UNKNOWN;
 
     if ((ret = __db_vrfy_getpagezero(dbp, fhp, name, mbuf, flags)) != 0)
-        return (ret);
+        return ret;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, PGNO_BASE_MD, &pip)) != 0)
-        return (ret);
+        return ret;
 
     if ((ret = __db_chk_meta(env, dbp, meta, 1)) != 0) {
         EPRINT((env, DB_STR_A("0522", "Page %lu: metadata page corrupted", "%lu"),
@@ -503,7 +503,7 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
         if (ret != DB_CHKSUM_FAIL) {
             EPRINT((env, DB_STR_A("0523", "Page %lu: could not check metadata page", "%lu"),
                     (u_long)PGNO_BASE_MD));
-            return (DB_VERIFY_FATAL);
+            return DB_VERIFY_FATAL;
         }
     }
 
@@ -610,7 +610,7 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
 
         if (FLD_ISSET(meta->metaflags, DBMETA_PART_RANGE | DBMETA_PART_CALLBACK) &&
             (ret = __partition_init(dbp, meta->metaflags)) != 0)
-            return (ret);
+            return ret;
     }
 
     /*
@@ -643,7 +643,7 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
     pip->free = freelist;
 
     if ((ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0)
-        return (ret);
+        return ret;
 
     /* Set up the dbp's fileid.  We don't use the regular open path. */
     memcpy(dbp->fileid, meta->uid, DB_FILE_ID_LEN);
@@ -652,7 +652,7 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
     if (swapped == 1)
         F_SET(dbp, DB_AM_SWAP);
 
-    return (isbad ? DB_VERIFY_BAD : 0);
+    return isbad ? DB_VERIFY_BAD : 0;
 }
 
 /*
@@ -711,7 +711,7 @@ static int __db_vrfy_walkpages(DB *dbp, VRFY_DBINFO *vdp, void *handle,
                          "%lu %lu"),
                      (u_long)i, (u_long)vdp->last_pgno));
                 if (ret == 0)
-                    return (t_ret);
+                    return t_ret;
             }
 
 err1:
@@ -719,7 +719,7 @@ err1:
                 ret = t_ret;
             if (LF_ISSET(DB_SALVAGE))
                 continue;
-            return (ret);
+            return ret;
         }
 
         if (LF_ISSET(DB_SALVAGE)) {
@@ -829,7 +829,7 @@ err1:
             if (ret == 0)
                 ret = t_ret;
             if (!LF_ISSET(DB_SALVAGE))
-                return (ret);
+                return ret;
         }
     }
 
@@ -844,13 +844,13 @@ err1:
         if (t_ret == DB_VERIFY_BAD)
             isbad = 1;
         else if (!LF_ISSET(DB_SALVAGE))
-            return (ret);
+            return ret;
     }
 
     if (0) {
 err:
         if (h != NULL && (t_ret = __memp_fput(mpf, vdp->thread_info, h, dbp->priority)) != 0)
-            return (ret == 0 ? t_ret : ret);
+            return ret == 0 ? t_ret : ret;
     }
 
     return ((isbad == 1 && ret == 0) ? DB_VERIFY_BAD : ret);
@@ -1037,21 +1037,21 @@ static int __db_is_valid_magicno(uint32_t magic, DBTYPE *typep)
     switch (magic) {
     case DB_BTREEMAGIC:
         *typep = DB_BTREE;
-        return (1);
+        return 1;
     case DB_HASHMAGIC:
         *typep = DB_HASH;
-        return (1);
+        return 1;
     case DB_HEAPMAGIC:
         *typep = DB_HEAP;
-        return (1);
+        return 1;
     case DB_QAMMAGIC:
         *typep = DB_QUEUE;
-        return (1);
+        return 1;
     default:
         break;
     }
     *typep = DB_UNKNOWN;
-    return (0);
+    return 0;
 }
 
 /*
@@ -1071,7 +1071,7 @@ int __db_vrfy_common(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_
     env = dbp->env;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-        return (ret);
+        return ret;
 
     pip->pgno = pgno;
     F_CLR(pip, VRFY_IS_ALLZEROES);
@@ -1137,7 +1137,7 @@ err:
     if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1154,7 +1154,7 @@ static int __db_vrfy_invalid(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno,
     env = dbp->env;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-        return (ret);
+        return ret;
     pip->next_pgno = pip->prev_pgno = 0;
 
     if (!IS_VALID_PGNO(NEXT_PGNO(h))) {
@@ -1166,7 +1166,7 @@ static int __db_vrfy_invalid(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno,
 
     if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1192,7 +1192,7 @@ int __db_vrfy_datapage(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
     env = dbp->env;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-        return (ret);
+        return ret;
     isbad = 0;
 
     /*
@@ -1332,7 +1332,7 @@ int __db_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, DBMETA *meta, db_pgno_t pgno, uint
     env = dbp->env;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-        return (ret);
+        return ret;
 
     /* type plausible for a meta page */
     switch (meta->type) {
@@ -1471,11 +1471,11 @@ static int __db_vrfy_freelist(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta, uint32_
     DB_ASSERT(env, pgset != NULL);
 
     if ((ret = __db_vrfy_getpageinfo(vdp, meta, &pip)) != 0)
-        return (ret);
+        return ret;
     for (next_pgno = pip->free; next_pgno != PGNO_INVALID; next_pgno = pip->next_pgno) {
         cur_pgno = pip->pgno;
         if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0)
-            return (t_ret);
+            return t_ret;
 
         /* This shouldn't happen, but just in case. */
         if (!IS_VALID_PGNO(next_pgno)) {
@@ -1483,7 +1483,7 @@ static int __db_vrfy_freelist(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta, uint32_
                 (env,
                  DB_STR_A("0553", "Page %lu: invalid next_pgno %lu on free list page", "%lu %lu"),
                  (u_long)cur_pgno, (u_long)next_pgno));
-            return (DB_VERIFY_BAD);
+            return DB_VERIFY_BAD;
         }
 
         if (next_pgno > vdp->last_pgno) {
@@ -1495,19 +1495,19 @@ static int __db_vrfy_freelist(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta, uint32_
         }
         /* Detect cycles. */
         if ((t_ret = __db_vrfy_pgset_get(pgset, vdp->thread_info, vdp->txn, next_pgno, &p)) != 0)
-            return (t_ret);
+            return t_ret;
         if (p != 0) {
             EPRINT((env,
                     DB_STR_A("0554", "Page %lu: page %lu encountered a second time on free list",
                              "%lu %lu"),
                     (u_long)cur_pgno, (u_long)next_pgno));
-            return (DB_VERIFY_BAD);
+            return DB_VERIFY_BAD;
         }
         if ((t_ret = __db_vrfy_pgset_inc(pgset, vdp->thread_info, vdp->txn, next_pgno)) != 0)
-            return (t_ret);
+            return t_ret;
 
         if ((t_ret = __db_vrfy_getpageinfo(vdp, next_pgno, &pip)) != 0)
-            return (t_ret);
+            return t_ret;
 
         if (pip->type != P_INVALID) {
             EPRINT((env, DB_STR_A("0555", "Page %lu: non-invalid page %lu on free list", "%lu %lu"),
@@ -1519,7 +1519,7 @@ static int __db_vrfy_freelist(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta, uint32_
 
     if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1543,7 +1543,7 @@ static int __db_vrfy_subdbs(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, uint3
     env = dbp->env;
 
     if ((ret = __db_master_open(dbp, vdp->thread_info, NULL, dbname, DB_RDONLY, 0, &mdbp)) != 0)
-        return (ret);
+        return ret;
 
     if ((ret = __db_cursor_int(mdbp, NULL, vdp->txn, DB_BTREE, PGNO_INVALID, 0, DB_LOCK_INVALIDID,
                                &dbc)) != 0)
@@ -1790,7 +1790,7 @@ err:
         ret = t_ret;
     if ((t_ret = __db_close(mdbp, NULL, 0)) != 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1822,7 +1822,7 @@ int __db_salvage_pg(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *ha
 
     /* If we got this page in the subdb pass, we can safely skip it. */
     if (__db_salvage_isdone(vdp, pgno))
-        return (0);
+        return 0;
 
     switch (TYPE(h)) {
     case P_BTREEMETA:
@@ -1899,10 +1899,10 @@ int __db_salvage_pg(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *ha
 		 * There's no need to display an error, the page type was
 		 * already checked and reported on.
 		 */
-        return (0);
+        return 0;
     }
     if (ret != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * We have to display the dump header if it's a metadata page.  It's
@@ -1912,12 +1912,12 @@ int __db_salvage_pg(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *ha
 	 * contains a list of subdatabases.
 	 */
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-        return (ret);
+        return ret;
     if (!F_ISSET(pip, VRFY_HAS_SUBDBS) && !LF_ISSET(DB_VERIFY_PARTITION))
         ret = __db_prheader(dbp, NULL, 0, keyflag, handle, callback, vdp, pgno);
     if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1938,7 +1938,7 @@ int __db_salvage_leaf(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *
 
     /* If we got this page in the subdb pass, we can safely skip it. */
     if (__db_salvage_isdone(vdp, pgno))
-        return (0);
+        return 0;
 
     switch (TYPE(h)) {
     case P_HASH_UNSORTED:
@@ -1956,7 +1956,7 @@ int __db_salvage_leaf(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *
 		 * There's no need to display an error, the page type was
 		 * already checked and reported on.
 		 */
-        return (0);
+        return 0;
     }
 }
 
@@ -1985,7 +1985,7 @@ static int __db_salvage_unknowns(DB *dbp, VRFY_DBINFO *vdp, void *handle,
     DB_INIT_DBT(unkdbt, "UNKNOWN", sizeof("UNKNOWN") - 1);
 
     if ((ret = __os_malloc(env, dbp->pgsize, &ovflbuf)) != 0)
-        return (ret);
+        return ret;
     ovfl_bufsz = dbp->pgsize;
 
     /*
@@ -2090,7 +2090,7 @@ static int __db_salvage_unknowns(DB *dbp, VRFY_DBINFO *vdp, void *handle,
 
     __os_free(env, ovflbuf);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2134,7 +2134,7 @@ int __db_vrfy_inpitem(DB *dbp, PAGE *h, db_pgno_t pgno, uint32_t i, int is_btree
         /* We've collided with the data.  We need to bail. */
         EPRINT((env, DB_STR_A("0563", "Page %lu: entries listing %lu overlaps data", "%lu %lu"),
                 (u_long)pgno, (u_long)i));
-        return (DB_VERIFY_FATAL);
+        return DB_VERIFY_FATAL;
     }
 
     offset = inp[i];
@@ -2146,7 +2146,7 @@ int __db_vrfy_inpitem(DB *dbp, PAGE *h, db_pgno_t pgno, uint32_t i, int is_btree
     if (offset <= INP_OFFSET(dbp, h, i) || offset >= dbp->pgsize) {
         EPRINT((env, DB_STR_A("0564", "Page %lu: bad offset %lu at page index %lu", "%lu %lu %lu"),
                 (u_long)pgno, (u_long)offset, (u_long)i));
-        return (DB_VERIFY_BAD);
+        return DB_VERIFY_BAD;
     }
 
     /* Update the high-water mark (what HOFFSET should be) */
@@ -2163,7 +2163,7 @@ int __db_vrfy_inpitem(DB *dbp, PAGE *h, db_pgno_t pgno, uint32_t i, int is_btree
                 env,
                 DB_STR_A("0565", "Page %lu: unaligned offset %lu at page index %lu", "%lu %lu %lu"),
                 (u_long)pgno, (u_long)offset, (u_long)i));
-            return (DB_VERIFY_BAD);
+            return DB_VERIFY_BAD;
         }
 
         /*
@@ -2189,20 +2189,20 @@ int __db_vrfy_inpitem(DB *dbp, PAGE *h, db_pgno_t pgno, uint32_t i, int is_btree
         default:
             EPRINT((env, DB_STR_A("0566", "Page %lu: item %lu of unrecognizable type", "%lu %lu"),
                     (u_long)pgno, (u_long)i));
-            return (DB_VERIFY_BAD);
+            return DB_VERIFY_BAD;
         }
 
         if ((size_t)(offset + len) > dbp->pgsize) {
             EPRINT((env,
                     DB_STR_A("0567", "Page %lu: item %lu extends past page boundary", "%lu %lu"),
                     (u_long)pgno, (u_long)i));
-            return (DB_VERIFY_BAD);
+            return DB_VERIFY_BAD;
         }
     }
 
     if (offsetp != NULL)
         *offsetp = offset;
-    return (0);
+    return 0;
 }
 
 /*
@@ -2224,7 +2224,7 @@ int __db_vrfy_duptype(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t flags)
     isbad = 0;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-        return (ret);
+        return ret;
 
     switch (pip->type) {
     case P_IBTREE:
@@ -2265,8 +2265,8 @@ int __db_vrfy_duptype(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t flags)
     }
 
     if ((ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0)
-        return (ret);
-    return (isbad == 1 ? DB_VERIFY_BAD : 0);
+        return ret;
+    return isbad == 1 ? DB_VERIFY_BAD : 0;
 }
 
 /*
@@ -2302,11 +2302,11 @@ int __db_salvage_duptree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *key, vo
     mpf = dbp->mpf;
 
     if (pgno == PGNO_INVALID || !IS_VALID_PGNO(pgno))
-        return (DB_VERIFY_BAD);
+        return DB_VERIFY_BAD;
 
     /* We have a plausible page.  Try it. */
     if ((ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &h)) != 0)
-        return (ret);
+        return ret;
 
     switch (TYPE(h)) {
     case P_IBTREE:
@@ -2335,7 +2335,7 @@ int __db_salvage_duptree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *key, vo
 err:
     if ((t_ret = __memp_fput(mpf, vdp->thread_info, h, dbp->priority)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2384,7 +2384,7 @@ static int __db_salvage_all(DB *dbp, VRFY_DBINFO *vdp, void *handle,
         h = NULL;
     }
     if (ret != 0)
-        return (ret);
+        return ret;
 
     /* Without subdatabases, we can just dump from the meta pgno. */
     if (*hassubsp == 0)
@@ -2428,7 +2428,7 @@ err:
     if (h != NULL && (t_ret = __memp_fput(mpf, vdp->thread_info, h, dbp->priority)) != 0 &&
         ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2583,7 +2583,7 @@ err:
         ret = t_ret;
 
     if ((t_ret = __db_salvage_markdone(vdp, PGNO(master))) != 0)
-        return (t_ret);
+        return t_ret;
 
     return ((err_ret != 0) ? err_ret : ret);
 }
@@ -2691,7 +2691,7 @@ static int __db_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t f
     mpf = dbp->mpf;
 
     if ((ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &h)) != 0)
-        return (ret);
+        return ret;
 
     switch (TYPE(h)) {
     case P_BTREEMETA:
@@ -2714,8 +2714,8 @@ static int __db_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t f
     }
 
     if ((t_ret = __memp_fput(mpf, vdp->thread_info, h, dbp->priority)) != 0)
-        return (t_ret);
-    return (ret);
+        return t_ret;
+    return ret;
 }
 
 /*
@@ -2749,7 +2749,7 @@ static u_int __db_guesspgsize(ENV *env, DB_FH *fhp)
             if (__os_read(env, fhp, &type, 1, &nr) != 0 || nr == 0)
                 break;
             if (type == P_INVALID || type >= P_PAGETYPE_MAX)
-                return (guess << 1);
+                return guess << 1;
         }
     }
 
@@ -2757,5 +2757,5 @@ static u_int __db_guesspgsize(ENV *env, DB_FH *fhp)
 	 * If we're just totally confused--the corruption takes up most of the
 	 * beginning pages of the database--go with the default size.
 	 */
-    return (DB_DEF_IOSIZE);
+    return DB_DEF_IOSIZE;
 }

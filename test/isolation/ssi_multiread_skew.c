@@ -89,10 +89,10 @@ static int rd(DB_TXN *txn, int key, int *out)
     d.ulen = sizeof(v);
     d.flags = DB_DBT_USERMEM;
     if ((rc = db->get(db, txn, &k, &d, 0)) != 0)
-        return (rc);
+        return rc;
     if (out)
         *out = v;
-    return (0);
+    return 0;
 }
 
 static int wr(DB_TXN *txn, int key, int val)
@@ -183,7 +183,7 @@ static void *t2_thread(void *arg)
     if (rc != 0 && rc != DB_LOCK_DEADLOCK && rc != DB_SNAPSHOT_CONFLICT &&
         rc != DB_SNAPSHOT_UNSAFE && rc != DB_LOCK_NOTGRANTED)
         die("t2 outcome", rc);
-    return (NULL);
+    return NULL;
 }
 
 /* Returns 1 if this attempt committed BOTH (a write skew). */
@@ -327,10 +327,10 @@ int main(void)
                "DB_TXN_SERIALIZABLE (SSI admitted a non-serializable "
                "history)\n",
                skews, attempts);
-        return (1);
+        return 1;
     }
     printf("PASS: 0/%d attempts -- SSI prevented the multi-read write "
            "skew in every attempt\n",
            attempts);
-    return (0);
+    return 0;
 }

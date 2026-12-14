@@ -56,7 +56,7 @@ static double now_sec(void)
 {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (ts.tv_sec + ts.tv_nsec / 1e9);
+    return ts.tv_sec + ts.tv_nsec / 1e9;
 }
 
 static uint64_t now_ns(void)
@@ -73,7 +73,7 @@ static int bucket_of(uint64_t ns)
         ns >>= 1;
         b++;
     }
-    return (b);
+    return b;
 }
 
 static void *worker(void *a)
@@ -105,7 +105,7 @@ static void *worker(void *a)
             if (ret != 0 && ret != DB_NOTFOUND) {
                 env->err(env, ret, "db_get_multiple");
                 t->ret = ret;
-                return (NULL);
+                return NULL;
             }
             for (i = 0; i < g_batchsz; i++)
                 if (rets[i] == DB_NOTFOUND)
@@ -120,7 +120,7 @@ static void *worker(void *a)
                 if (ret != 0) {
                     env->err(env, ret, "DB->get");
                     t->ret = ret;
-                    return (NULL);
+                    return NULL;
                 }
             }
         }
@@ -128,7 +128,7 @@ static void *worker(void *a)
         t->hist[bucket_of(t1 - t0)]++;
         t->keys += (uint64_t)g_batchsz;
     }
-    return (NULL);
+    return NULL;
 }
 
 static double pctile(uint64_t hist[NBUCK], double p)
@@ -139,13 +139,13 @@ static double pctile(uint64_t hist[NBUCK], double p)
     for (b = 0; b < NBUCK; b++)
         tot += hist[b];
     if (tot == 0)
-        return (0.0);
+        return 0.0;
     for (b = 0; b < NBUCK; b++) {
         acc += hist[b];
         if ((double)acc / (double)tot >= p)
             return (((double)(1ull << b)) / 1000.0); /* usec */
     }
-    return (0.0);
+    return 0.0;
 }
 
 static void run(int nthreads, double secs)
@@ -202,22 +202,22 @@ int main(int argc, char **argv)
                 "usage: %s <indiv|batch> <nkeys> <batchsz>"
                 " <secs> <t..>\n",
                 argv[0]);
-        return (1);
+        return 1;
     }
     g_batch_mode = strcmp(argv[1], "batch") == 0;
     g_nkeys = (uint32_t)atoi(argv[2]);
     g_batchsz = atoi(argv[3]);
     if (g_batchsz < 1 || g_batchsz > MAXB) {
         fprintf(stderr, "batchsz must be 1..%d\n", MAXB);
-        return (1);
+        return 1;
     }
     if ((home = getenv("BATCH_HOME")) == NULL) {
         fprintf(stderr, "set BATCH_HOME to an existing empty dir\n");
-        return (1);
+        return 1;
     }
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (1);
+        return 1;
     env->set_errfile(env, stderr);
     (void)env->set_cachesize(env, 0, 512 * 1024 * 1024, 1);
     if ((ret = env->open(env, home,
@@ -225,14 +225,14 @@ int main(int argc, char **argv)
                              DB_THREAD,
                          0)) != 0) {
         env->err(env, ret, "env open %s", home);
-        return (1);
+        return 1;
     }
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (1);
+        return 1;
     if ((ret = db->open(db, NULL, "bench.db", NULL, DB_BTREE,
                         DB_CREATE | DB_AUTO_COMMIT | DB_THREAD, 0)) != 0) {
         env->err(env, ret, "db open");
-        return (1);
+        return 1;
     }
     memset(vbuf, 'v', sizeof(vbuf));
     for (i = 0; i < g_nkeys; i++) {
@@ -245,7 +245,7 @@ int main(int argc, char **argv)
         data.size = sizeof(vbuf);
         if ((ret = db->put(db, NULL, &key, &data, 0)) != 0) {
             env->err(env, ret, "load");
-            return (1);
+            return 1;
         }
     }
     printf("# loaded %u keys mode=%s batch=%d\n", g_nkeys, argv[1], g_batchsz);
@@ -255,5 +255,5 @@ int main(int argc, char **argv)
 
     (void)db->close(db, 0);
     (void)env->close(env, 0);
-    return (0);
+    return 0;
 }

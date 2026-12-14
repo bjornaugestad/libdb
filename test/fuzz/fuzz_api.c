@@ -70,8 +70,8 @@ struct rd {
 static unsigned char rd_u8(struct rd *r)
 {
     if (r->i >= r->n)
-        return (0);
-    return (r->p[r->i++]);
+        return 0;
+    return r->p[r->i++];
 }
 
 /* Read a length-prefixed blob (len is one byte, capped at max). */
@@ -82,7 +82,7 @@ static unsigned int rd_blob(struct rd *r, unsigned char *out, unsigned int max)
     len = rd_u8(r) % (max + 1);
     for (j = 0; j < len; j++)
         out[j] = rd_u8(r);
-    return (len);
+    return len;
 }
 
 static void quiet_errcall(const DB_ENV *env, const char *pfx, const char *msg)
@@ -113,7 +113,7 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
     if (size > (1u << 16))
         size = (1u << 16);
     if (fuzz_scratch_make(dir, sizeof(dir)) != 0)
-        return (0);
+        return 0;
 
     r.p = data;
     r.n = size;
@@ -121,7 +121,7 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
 
     if (db_env_create(&env, 0) != 0) {
         fuzz_scratch_rm(dir);
-        return (0);
+        return 0;
     }
     env->set_errcall(env, quiet_errcall);
     if (env->open(env, dir,
@@ -129,7 +129,7 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
                   0600) != 0) {
         (void)env->close(env, 0);
         fuzz_scratch_rm(dir);
-        return (0);
+        return 0;
     }
 
     /* First byte picks the access method for the initial open. */
@@ -140,7 +140,7 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
             (void)db->close(db, 0);
         (void)env->close(env, 0);
         fuzz_scratch_rm(dir);
-        return (0);
+        return 0;
     }
 
     for (ops = 0; ops < MAX_OPS && r.i < r.n; ops++) {
@@ -250,5 +250,5 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
     (void)db->close(db, 0);
     (void)env->close(env, 0);
     fuzz_scratch_rm(dir);
-    return (0);
+    return 0;
 }

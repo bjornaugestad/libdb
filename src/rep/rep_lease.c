@@ -54,7 +54,7 @@ int __rep_update_grant(ENV *env, db_timespec *ts)
 	 */
     if (IN_ELECTION(rep)) {
         REP_SYSTEM_UNLOCK(env);
-        return (0);
+        return 0;
     }
     if (timespeccmp(&mytime, &rep->grant_expire, >))
         rep->grant_expire = mytime;
@@ -69,7 +69,7 @@ int __rep_update_grant(ENV *env, db_timespec *ts)
     gi.msg_nsec = (uint32_t)ts->tv_nsec;
 
     if ((ret = __rep_grant_info_marshal(env, &gi, buf, __REP_GRANT_INFO_SIZE, &len)) != 0)
-        return (ret);
+        return ret;
     DB_INIT_DBT(lease_dbt, buf, len);
     /*
 	 * Don't send to the master if this site has zero priority because
@@ -77,7 +77,7 @@ int __rep_update_grant(ENV *env, db_timespec *ts)
 	 */
     if ((master = rep->master_id) != DB_EID_INVALID && rep->priority > 0)
         (void)__rep_send_message(env, master, REP_LEASE_GRANT, &lp->max_perm_lsn, &lease_dbt, 0, 0);
-    return (0);
+    return 0;
 }
 
 /*
@@ -140,7 +140,7 @@ int __rep_lease_table_alloc(ENV *env, uint32_t nsites)
     ret = __env_alloc(infop, (size_t)nsites * sizeof(REP_LEASE_ENTRY), &lease);
     MUTEX_UNLOCK(env, renv->mtx_regenv);
     if (ret != 0)
-        return (ret);
+        return ret;
     else
         rep->lease_off = R_OFFSET(infop, lease);
     table = R_ADDR(infop, rep->lease_off);
@@ -151,7 +151,7 @@ int __rep_lease_table_alloc(ENV *env, uint32_t nsites)
         timespecclear(&le->end_time);
         ZERO_LSN(le->lease_lsn);
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -172,7 +172,7 @@ int __rep_lease_grant(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     db_rep = env->rep_handle;
     rep = db_rep->region;
     if ((ret = __rep_grant_info_unmarshal(env, &gi, rec->data, rec->size, NULL)) != 0)
-        return (ret);
+        return ret;
     timespecset(&msg_time, gi.msg_sec, gi.msg_nsec);
     le = NULL;
 
@@ -217,7 +217,7 @@ int __rep_lease_grant(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
                      (u_long)le->lease_lsn.file, (u_long)le->lease_lsn.offset));
     }
     REP_SYSTEM_UNLOCK(env);
-    return (0);
+    return 0;
 }
 
 /*
@@ -360,7 +360,7 @@ retry:
     if (ret == DB_REP_LEASE_EXPIRED)
         RPRINT(env, (env, DB_VERB_REP_LEASE, "lease_check: Expired.  Only %lu valid",
                      (u_long)valid_leases));
-    return (ret);
+    return ret;
 }
 
 /*
@@ -382,7 +382,7 @@ int __rep_lease_refresh(ENV *env)
     int ret, t_ret;
 
     if ((ret = __log_cursor(env, &logc)) != 0)
-        return (ret);
+        return ret;
 
     memset(&rec, 0, sizeof(rec));
     memset(&lsn, 0, sizeof(lsn));
@@ -406,7 +406,7 @@ int __rep_lease_refresh(ENV *env)
 err:
     if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -442,7 +442,7 @@ int __rep_lease_expire(ENV *env)
             le->end_time = le->start_time;
         }
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -492,5 +492,5 @@ db_timeout_t __rep_lease_waittime(ENV *env)
             DB_TIMESPEC_TO_TIMEOUT(to, &exptime, 1);
         }
     }
-    return (to);
+    return to;
 }

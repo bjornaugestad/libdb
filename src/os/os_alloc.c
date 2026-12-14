@@ -82,9 +82,9 @@ int __os_urealloc(ENV *env, size_t size, void *storep)
             __os_set_errno(ENOMEM);
         }
         __db_err(env, ret, DB_STR_A("0145", "realloc: %lu", "%lu"), (u_long)size);
-        return (ret);
+        return ret;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -117,12 +117,12 @@ int __os_strdup(ENV *env, const char *str, void *storep)
 
     size = strlen(str) + 1;
     if ((ret = __os_malloc(env, size, &p)) != 0)
-        return (ret);
+        return ret;
 
     memcpy(p, str, size);
 
     *(void **)storep = p;
-    return (0);
+    return 0;
 }
 
 /*
@@ -137,11 +137,11 @@ int __os_calloc(ENV *env, size_t num, size_t size, void *storep)
 
     size *= num;
     if ((ret = __os_malloc(env, size, storep)) != 0)
-        return (ret);
+        return ret;
 
     memset(*(void **)storep, 0, size);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -177,12 +177,12 @@ int __os_malloc(ENV *env, size_t size, void *storep)
             __os_set_errno(ENOMEM);
         }
         __db_err(env, ret, DB_STR_A("0147", "malloc: %lu", "%lu"), (u_long)size);
-        return (ret);
+        return ret;
     }
 
     *(void **)storep = p;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -226,12 +226,12 @@ int __os_realloc(ENV *env, size_t size, void *storep)
             __os_set_errno(ENOMEM);
         }
         __db_err(env, ret, DB_STR_A("0148", "realloc: %lu", "%lu"), (u_long)size);
-        return (ret);
+        return ret;
     }
 
     *(void **)storep = p;
 
-    return (0);
+    return 0;
 }
 
 /*

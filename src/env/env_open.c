@@ -86,16 +86,16 @@ int __env_open_pp(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
      DB_THREAD | DB_USE_ENVIRON | DB_USE_ENVIRON_ROOT)
 
     if ((ret = __db_fchk(env, "DB_ENV->open", flags, OKFLAGS)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_fcchk(env, "DB_ENV->open", flags, DB_INIT_CDB, ~OKFLAGS_CDB)) != 0)
-        return (ret);
+        return ret;
 
 #if defined(HAVE_MIXED_SIZE_ADDRESSING) && (SIZEOF_CHAR_P == 8)
     if (F_ISSET(env, DB_PRIVATE)) {
         __db_errx(env, DB_STR("1589", "DB_PRIVATE is not "
                                       "supported by 64-bit applications in "
                                       "mixed-size-addressing mode"));
-        return (EINVAL);
+        return EINVAL;
     }
 #endif
 
@@ -121,7 +121,7 @@ int __env_open(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
 
     /* Initial configuration. */
     if ((ret = __env_config(dbenv, db_home, &flags, mode)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Save the DB_ENV handle's configuration flags as set by user-called
@@ -134,7 +134,7 @@ int __env_open(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
 
     /* Check open flags. */
     if ((ret = __env_open_arg(dbenv, flags)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * If we're going to register with the environment, that's the first
@@ -235,7 +235,7 @@ err:
         goto retry;
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -255,14 +255,14 @@ static int __env_open_arg(DB_ENV *dbenv, uint32_t flags)
             __db_errx(
                 env,
                 DB_STR("1568", "Berkeley DB library does not support DB_REGISTER on this system"));
-            return (EINVAL);
+            return EINVAL;
         }
         if ((ret = __db_fcchk(env, "DB_ENV->open", flags, DB_PRIVATE,
                               DB_REGISTER | DB_SYSTEM_MEM)) != 0)
-            return (ret);
+            return ret;
         if (LF_ISSET(DB_CREATE) && !LF_ISSET(DB_INIT_TXN)) {
             __db_errx(env, DB_STR("1569", "registration requires transaction support"));
-            return (EINVAL);
+            return EINVAL;
         }
     }
     /*
@@ -274,40 +274,40 @@ static int __env_open_arg(DB_ENV *dbenv, uint32_t flags)
             __db_errx(
                 env,
                 DB_STR("1570", "Berkeley DB library does not support replication on this system"));
-            return (EINVAL);
+            return EINVAL;
         }
         if (!LF_ISSET(DB_INIT_LOCK)) {
             __db_errx(env, DB_STR("1571", "replication requires locking support"));
-            return (EINVAL);
+            return EINVAL;
         }
         if (!LF_ISSET(DB_INIT_TXN)) {
             __db_errx(env, DB_STR("1572", "replication requires transaction support"));
-            return (EINVAL);
+            return EINVAL;
         }
     }
     if (LF_ISSET(DB_RECOVER | DB_RECOVER_FATAL)) {
         if ((ret = __db_fcchk(env, "DB_ENV->open", flags, DB_RECOVER, DB_RECOVER_FATAL)) != 0)
-            return (ret);
+            return ret;
         if ((ret = __db_fcchk(env, "DB_ENV->open", flags, DB_REGISTER, DB_RECOVER_FATAL)) != 0)
-            return (ret);
+            return ret;
         if (!LF_ISSET(DB_CREATE)) {
             __db_errx(env, DB_STR("1573", "recovery requires the create flag"));
-            return (EINVAL);
+            return EINVAL;
         }
         if (!LF_ISSET(DB_INIT_TXN)) {
             __db_errx(env, DB_STR("1574", "recovery requires transaction support"));
-            return (EINVAL);
+            return EINVAL;
         }
     }
     if (LF_ISSET(DB_FAILCHK)) {
         if (!ALIVE_ON(env)) {
             __db_errx(env, DB_STR("1575", "DB_FAILCHK requires DB_ENV->is_alive be configured"));
-            return (EINVAL);
+            return EINVAL;
         }
         if (dbenv->thr_max == 0) {
             __db_errx(env,
                       DB_STR("1576", "DB_FAILCHK requires DB_ENV->set_thread_count be configured"));
-            return (EINVAL);
+            return EINVAL;
         }
     }
 
@@ -321,7 +321,7 @@ static int __env_open_arg(DB_ENV *dbenv, uint32_t flags)
         __db_errx(
             env,
             DB_STR("1577", "Berkeley DB library configured to support only private environments"));
-        return (EINVAL);
+        return EINVAL;
     }
 #endif
 
@@ -346,10 +346,10 @@ static int __env_open_arg(DB_ENV *dbenv, uint32_t flags)
     if (F_ISSET(env, ENV_THREAD)) {
         __db_errx(env, DB_STR("1578",
                               "architecture lacks fast mutexes: applications cannot be threaded"));
-        return (EINVAL);
+        return EINVAL;
     }
 #endif
-    return (ret);
+    return ret;
 }
 
 /*
@@ -370,12 +370,12 @@ int __env_remove(DB_ENV *dbenv, const char *db_home, uint32_t flags)
 
     /* Validate arguments. */
     if ((ret = __db_fchk(env, "DB_ENV->remove", flags, OKFLAGS)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->remove");
 
     if ((ret = __env_config(dbenv, db_home, &flags, 0)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Turn the environment off -- if the environment is corrupted, this
@@ -387,7 +387,7 @@ int __env_remove(DB_ENV *dbenv, const char *db_home, uint32_t flags)
     if ((t_ret = __env_close(dbenv, 0)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -419,7 +419,7 @@ int __env_config(DB_ENV *dbenv, const char *db_home, uint32_t *flagsp, int mode)
         (LF_ISSET(DB_USE_ENVIRON) || (LF_ISSET(DB_USE_ENVIRON_ROOT) && __os_isroot()))) {
         home = home_buf;
         if ((ret = __os_getenv(env, "DB_HOME", &home, sizeof(home_buf))) != 0)
-            return (ret);
+            return ret;
         /*
 		 * home set to NULL if __os_getenv failed to find DB_HOME.
 		 */
@@ -428,7 +428,7 @@ int __env_config(DB_ENV *dbenv, const char *db_home, uint32_t *flagsp, int mode)
         if (env->db_home != NULL)
             __os_free(env, env->db_home);
         if ((ret = __os_strdup(env, home, &env->db_home)) != 0)
-            return (ret);
+            return ret;
     }
 
     /* Save a copy of the DB_ENV->open method flags. */
@@ -439,7 +439,7 @@ int __env_config(DB_ENV *dbenv, const char *db_home, uint32_t *flagsp, int mode)
 
     /* Read the DB_CONFIG file. */
     if ((ret = __env_read_db_config(env)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Update the DB_ENV->open method flags. The copy of the flags might
@@ -452,10 +452,10 @@ int __env_config(DB_ENV *dbenv, const char *db_home, uint32_t *flagsp, int mode)
 	 * choose one.
 	 */
     if (dbenv->db_tmp_dir == NULL && (ret = __os_tmpdir(env, flags)) != 0)
-        return (ret);
+        return ret;
 
     *flagsp = flags;
-    return (0);
+    return 0;
 }
 
 /*
@@ -574,7 +574,7 @@ int __env_close_pp(DB_ENV *dbenv, uint32_t flags)
 	 */
 
     /* Don't ENV_LEAVE as we have already detached from the region. */
-    return (ret);
+    return ret;
 }
 
 /*
@@ -693,7 +693,7 @@ int __env_close(DB_ENV *dbenv, uint32_t flags)
     /* Discard the structure. */
     __db_env_destroy(dbenv);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -901,7 +901,7 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
 
     dbenv->flags = orig_flags;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -914,14 +914,14 @@ static int __file_handle_cleanup(ENV *env)
     DB_FH *fhp;
 
     if (TAILQ_FIRST(&env->fdlist) == NULL)
-        return (0);
+        return 0;
 
     __db_errx(env, DB_STR("1581", "File handles still open at environment close"));
     while ((fhp = TAILQ_FIRST(&env->fdlist)) != NULL) {
         __db_errx(env, DB_STR_A("1582", "Open file handle: %s", "%s"), fhp->name);
         (void)__os_closehandle(env, fhp);
     }
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -939,7 +939,7 @@ int __env_get_open_flags(DB_ENV *dbenv, uint32_t *flagsp)
     ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->get_open_flags");
 
     *flagsp = env->open_flags;
-    return (0);
+    return 0;
 }
 /*
  * __env_attach_regions --
@@ -1238,5 +1238,5 @@ err:
         F_CLR(env, ENV_OPEN_CALLED);
     }
 
-    return (ret);
+    return ret;
 }

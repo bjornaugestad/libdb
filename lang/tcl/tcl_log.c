@@ -86,7 +86,7 @@ tcl_LogArchive(interp, objc, objv, dbenv)
 	}
 	if (list != NULL)
 		__os_ufree(dbenv->env, list);
-	return (result);
+	return result;
 }
 
 /*
@@ -111,21 +111,21 @@ tcl_LogCompare(interp, objc, objv)
 	 */
 	if (objc != 4) {
 		Tcl_WrongNumArgs(interp, 2, objv, "lsn1 lsn2");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	result = _GetLsn(interp, objv[2], &lsn0);
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 	result = _GetLsn(interp, objv[3], &lsn1);
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 
 	_debug_check();
 	ret = log_compare(&lsn0, &lsn1);
 	res = Tcl_NewIntObj(ret);
 	Tcl_SetObjResult(interp, res);
-	return (result);
+	return result;
 }
 
 /*
@@ -153,12 +153,12 @@ tcl_LogFile(interp, objc, objv, dbenv)
 	 */
 	if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "lsn");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	result = _GetLsn(interp, objv[2], &lsn);
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 
 	len = MSG_SIZE;
 	ret = ENOMEM;
@@ -184,7 +184,7 @@ tcl_LogFile(interp, objc, objv, dbenv)
 	if (name != NULL)
 		__os_free(dbenv->env, name);
 
-	return (result);
+	return result;
 }
 
 /*
@@ -209,21 +209,21 @@ tcl_LogFlush(interp, objc, objv, dbenv)
 	 */
 	if (objc > 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?lsn?");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	if (objc == 3) {
 		lsnp = &lsn;
 		result = _GetLsn(interp, objv[2], &lsn);
 		if (result == TCL_ERROR)
-			return (result);
+			return result;
 	} else
 		lsnp = NULL;
 
 	_debug_check();
 	ret = dbenv->log_flush(dbenv, lsnp);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "log_flush");
-	return (result);
+	return result;
 }
 
 int tcl_LogGet(interp, objc, objv, dbenv)
@@ -234,7 +234,7 @@ int tcl_LogGet(interp, objc, objv, dbenv)
 {
 
 	Tcl_SetResult(interp, "FAIL: log_get deprecated\n", TCL_STATIC);
-	return (TCL_ERROR);
+	return TCL_ERROR;
 }
 
 /*
@@ -269,7 +269,7 @@ tcl_LogPut(interp, objc, objv, dbenv)
 	freedata = 0;
 	if (objc < 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?-args? record");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -281,7 +281,7 @@ tcl_LogPut(interp, objc, objv, dbenv)
 	if (ret != 0) {
 		result = _ReturnSetup(interp, ret,
 		    DB_RETOK_STD(ret), "log put");
-		return (result);
+		return result;
 	}
 	data.data = dtmp;
 
@@ -302,13 +302,13 @@ tcl_LogPut(interp, objc, objv, dbenv)
 	}
 
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 
 	_debug_check();
 	ret = dbenv->log_put(dbenv, &lsn, &data, flag);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "log_put");
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 	res = Tcl_NewListObj(0, NULL);
 	intobj = Tcl_NewWideIntObj((Tcl_WideInt)lsn.file);
 	result = Tcl_ListObjAppendElement(interp, res, intobj);
@@ -317,7 +317,7 @@ tcl_LogPut(interp, objc, objv, dbenv)
 	Tcl_SetObjResult(interp, res);
 	if (freedata)
 		__os_free(NULL, dtmp);
-	return (result);
+	return result;
 }
 /*
  * tcl_LogStat --
@@ -342,13 +342,13 @@ tcl_LogStat(interp, objc, objv, dbenv)
 	 */
 	if (objc != 2) {
 		Tcl_WrongNumArgs(interp, 2, objv, NULL);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	_debug_check();
 	ret = dbenv->log_stat(dbenv, &sp, 0);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "log stat");
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 
 	/*
 	 * Have our stats, now construct the name value
@@ -391,7 +391,7 @@ tcl_LogStat(interp, objc, objv, dbenv)
 	Tcl_SetObjResult(interp, res);
 error:
 	__os_ufree(dbenv->env, sp);
-	return (result);
+	return result;
 }
 
 /*
@@ -448,7 +448,7 @@ tcl_LogStatPrint(interp, objc, objv, dbenv)
 	result = _ReturnSetup(interp, 
 	    ret, DB_RETOK_STD(ret), "dbenv log_stat_print");
 error:
-	return (result);
+	return result;
 
 }
 
@@ -489,15 +489,15 @@ logc_Cmd(clientData, interp, objc, objv)
 
 	if (objc <= 1) {
 		Tcl_WrongNumArgs(interp, 1, objv, "command cmdargs");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (logc == NULL) {
 		Tcl_SetResult(interp, "NULL logc pointer", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (logcip == NULL) {
 		Tcl_SetResult(interp, "NULL logc info pointer", TCL_STATIC);
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -514,7 +514,7 @@ logc_Cmd(clientData, interp, objc, objv)
 		 */
 		if (objc > 2) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		ret = logc->close(logc, 0);
@@ -534,7 +534,7 @@ logc_Cmd(clientData, interp, objc, objv)
 		 */
 		if (objc > 2) {
 			Tcl_WrongNumArgs(interp, 2, objv, NULL);
-			return (TCL_ERROR);
+			return TCL_ERROR;
 		}
 		_debug_check();
 		ret = logc->version(logc, &version, 0);
@@ -546,7 +546,7 @@ logc_Cmd(clientData, interp, objc, objv)
 		break;
 	}
 
-	return (result);
+	return result;
 }
 
 static int
@@ -585,7 +585,7 @@ tcl_LogcGet(interp, objc, objv, logc)
 
 	if (objc < 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?-args? lsn");
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 
 	/*
@@ -633,7 +633,7 @@ tcl_LogcGet(interp, objc, objv, logc)
 	}
 
 	if (result == TCL_ERROR)
-		return (result);
+		return result;
 
 	memset(&data, 0, sizeof(data));
 
@@ -675,7 +675,7 @@ memerr:		if (res != NULL) {
 		Tcl_SetResult(interp, "allocation failed", TCL_STATIC);
 	}
 
-	return (result);
+	return result;
 }
 
 static const char *confwhich[] = {
@@ -741,7 +741,7 @@ tcl_LogConfig(interp, dbenv, which, onoff)
 		wh = DB_LOG_ZERO;
 		break;
 	default:
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	if (Tcl_GetIndexFromObj(interp,
 	    onoff, confonoff, "option", TCL_EXACT, &optindex) != TCL_OK)
@@ -754,7 +754,7 @@ tcl_LogConfig(interp, dbenv, which, onoff)
 		on = 1;
 		break;
 	default:
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	ret = dbenv->log_set_config(dbenv, wh, on);
 	return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -800,7 +800,7 @@ tcl_LogGetConfig(interp, dbenv, which)
 		wh = DB_LOG_ZERO;
 		break;
 	default:
-		return (TCL_ERROR);
+		return TCL_ERROR;
 	}
 	ret = dbenv->log_get_config(dbenv, wh, &on);
 	if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
@@ -808,6 +808,6 @@ tcl_LogGetConfig(interp, dbenv, which)
 		res = Tcl_NewIntObj(on);
 		Tcl_SetObjResult(interp, res);
 	}
-	return (result);
+	return result;
 }
 #endif

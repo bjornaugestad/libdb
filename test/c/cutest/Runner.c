@@ -89,9 +89,9 @@ int main(int argc, char **argv)
     while (num_tests != 0)
         free(tests[num_tests--]);
     if (failed > 0)
-        return (1);
+        return 1;
     else
-        return (0);
+        return 0;
 }
 
 int append_case(char **cases, int *pnum_cases, const char *this_case)
@@ -101,15 +101,15 @@ int append_case(char **cases, int *pnum_cases, const char *this_case)
     num_cases = *pnum_cases;
 
     if (num_cases >= MAX_CASES)
-        return (1);
+        return 1;
 
     cases[num_cases] = strdup(this_case);
 
     if (cases[num_cases] == NULL)
-        return (1);
+        return 1;
 
     ++(*pnum_cases);
-    return (0);
+    return 0;
 }
 
 void CuTestAssertForDb(const char *msg, const char *file, int line)
@@ -121,5 +121,5 @@ int usage()
 {
     (void)fprintf(stderr, "usage: %s %s\n", progname,
                   "[-s suite] [-t test] -v. Multiple test and suite args allowed.");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }

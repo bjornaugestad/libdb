@@ -38,6 +38,6 @@ ex_apprec_init_print(dbenv, dtabp)
 
 	if ((ret = __db_add_recovery(dbenv, dtabp,
 	    ex_apprec_mkdir_print, DB_ex_apprec_mkdir)) != 0)
-		return (ret);
-	return (0);
+		return ret;
+	return 0;
 }

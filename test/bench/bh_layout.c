@@ -52,5 +52,5 @@ int main()
     P(buf);
     printf("public: DB=%zu DBC=%zu DB_ENV=%zu DB_TXN=%zu\n", sizeof(DB), sizeof(DBC),
            sizeof(DB_ENV), sizeof(DB_TXN));
-    return (0);
+    return 0;
 }

@@ -59,7 +59,7 @@ int gettimeofday(struct timeval *tv, struct timezone *tz)
 	_ftime(&now);
 	tv->tv_sec = now.time;
 	tv->tv_usec = now.millitm * NS_PER_US;
-	return (0);
+	return 0;
 }
 #else
 #include <sys/time.h>
@@ -210,7 +210,7 @@ err:
 		ret = (ret == 0 ? ret_t : ret);
 	}
 
-	return (ret);
+	return ret;
 }
 
 int
@@ -336,7 +336,7 @@ err:
 	if (time_secs != NULL)
 		free(time_secs);
 
-	return (ret);
+	return ret;
 }
 
 /* Calculate the size of the given database. */ 
@@ -357,7 +357,7 @@ file_size(dbp, dbtype, fsize)
 
 	if ((ret = dbp->stat(dbp, NULL, &statp, DB_FAST_STAT)) != 0) {
 		dbenv->err(dbenv, ret, "DB->stat");
-		return (ret);
+		return ret;
 	}
 
 	pgcnt = (dbtype == DB_HEAP ? ((DB_HEAP_STAT *)statp)->heap_pagecnt :
@@ -368,7 +368,7 @@ file_size(dbp, dbtype, fsize)
 
 	free(statp);
 
-	return (ret);
+	return ret;
 }
 
 /*
@@ -409,7 +409,7 @@ insert_heap(dbp, dbenv, numrecs, start, test_var)
 		}
 	}
 
-	return (ret);
+	return ret;
 }
 
 /*
@@ -447,7 +447,7 @@ insert_btree(dbp, dbenv, numrecs, start, test_var)
 		}
 	}
 
-	return (ret);
+	return ret;
 }
 
 /* Generate the data for the specified record. */
@@ -468,7 +468,7 @@ generate_data(buf, rec_no, test_var)
 
 	(void)sprintf(buf, "%04d_%*s", rec_no, len, str); 
 
-	return (0);
+	return 0;
 }
 
 /* Delete an certain number of records. */
@@ -510,7 +510,7 @@ err:
 	if (dbcp != NULL && (ret = dbcp->close(dbcp)) != 0)
 		dbenv->err(dbenv, ret, "delete_recs:DBCursor->close");
 
-	return (ret);
+	return ret;
 }
 
 void
@@ -552,7 +552,7 @@ open_env(dbenvp, home, cachesize)
 	if ((ret = db_env_create(&dbenv, 0)) != 0) {
 		fprintf(stderr, "%s: db_env_create: %s\n",
 		    progname, db_strerror(ret));
-		return (ret);
+		return ret;
 	}
 
 	*dbenvp = dbenv;
@@ -563,13 +563,13 @@ open_env(dbenvp, home, cachesize)
 	if ((cachesize > 0) && (ret =
 	    dbenv->set_cachesize(dbenv, (uint32_t)0, cachesize, 1)) != 0) {
 		dbenv->err(dbenv, ret, "DB_ENV->set_cachesize");
-		return (ret);
+		return ret;
 	}
 
 	if ((ret = dbenv->open(dbenv, home, DB_CREATE | DB_INIT_MPOOL, 0)) != 0)
 		dbenv->err(dbenv, ret, "DB_ENV->open");
 
-	return (ret);
+	return ret;
 }
 
 int
@@ -604,12 +604,12 @@ open_db(dbpp, dbenv, dbtype, home, ghpsize, hpsize, pgsize)
 	if ((dbtype == DB_HEAP) && (ghpsize > 0 || hpsize > 0) &&
 	    (ret = dbp->set_heapsize(dbp, ghpsize, hpsize, 0)) != 0) {
 		dbenv->err(dbenv, ret, "DB->set_heapsize");
-		return (ret);
+		return ret;
 	}
 
 	if ((pgsize > 0) && (ret = dbp->set_pagesize(dbp, pgsize)) != 0) {
 		dbenv->err(dbenv, ret, "DB->set_pagesize");
-		return (ret);
+		return ret;
 	}
 
 	if ((ret =
@@ -617,7 +617,7 @@ open_db(dbpp, dbenv, dbtype, home, ghpsize, hpsize, pgsize)
 		dbenv->err(dbenv, ret, "DB->open");
 err:
 
-	return (ret);
+	return ret;
 }
 
 int
@@ -637,5 +637,5 @@ compare_int(dbp, a, b)
 	 */
 	memcpy(&ai, a->data, sizeof(int));
 	memcpy(&bi, b->data, sizeof(int));
-	return (ai - bi);
+	return ai - bi;
 }

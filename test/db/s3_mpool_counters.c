@@ -48,14 +48,14 @@ static uint32_t sum_put_counter(ENV *env)
     sum = 0;
     for (i = 0; i < mp->nreg; i++)
         sum += ((MPOOL *)dbmp->reginfo[i].primary)->put_counter;
-    return (sum);
+    return sum;
 }
 
 int main(int argc, char *argv[])
 {
 #ifndef HAVE_STATISTICS
     printf("VERDICT s3_mpool_counters SKIP built without statistics\n");
-    return (0);
+    return 0;
 #else
     DB *dbp;
     DB_ENV *dbenv;
@@ -72,14 +72,14 @@ int main(int argc, char *argv[])
         (ret = dbenv->set_cachesize(dbenv, 0, 256 * 1024, 1)) != 0 ||
         (ret = dbenv->open(dbenv, HOME, DB_CREATE | DB_INIT_MPOOL | DB_THREAD, 0600)) != 0) {
         printf("VERDICT s3_mpool_counters FAIL env open: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
     env = dbenv->env;
 
     if ((ret = db_create(&dbp, dbenv, 0)) != 0 ||
         (ret = dbp->open(dbp, NULL, "s3.db", NULL, DB_BTREE, DB_CREATE, 0600)) != 0) {
         printf("VERDICT s3_mpool_counters FAIL db open: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     memset(&key, 0, sizeof(key));
@@ -93,7 +93,7 @@ int main(int argc, char *argv[])
         data.size = (uint32_t)strlen(vbuf) + 1;
         if ((ret = dbp->put(dbp, NULL, &key, &data, 0)) != 0) {
             printf("VERDICT s3_mpool_counters FAIL put %u: %s\n", i, db_strerror(ret));
-            return (1);
+            return 1;
         }
     }
 
@@ -106,7 +106,7 @@ int main(int argc, char *argv[])
         key.size = sizeof(k);
         if ((ret = dbp->get(dbp, NULL, &key, &data, 0)) != 0) {
             printf("VERDICT s3_mpool_counters FAIL get %u: %s\n", i, db_strerror(ret));
-            return (1);
+            return 1;
         }
         free(data.data);
         data.data = NULL;
@@ -117,7 +117,7 @@ int main(int argc, char *argv[])
 
     if ((ret = dbenv->memp_stat(dbenv, &gsp, NULL, 0)) != 0) {
         printf("VERDICT s3_mpool_counters FAIL memp_stat: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     printf("  st_hash_searches=%lu st_hash_examined=%ju  "
@@ -147,14 +147,14 @@ int main(int argc, char *argv[])
     free(gsp);
     if ((ret = dbp->close(dbp, 0)) != 0 || (ret = dbenv->close(dbenv, 0)) != 0) {
         printf("VERDICT s3_mpool_counters FAIL close: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
     if (bad) {
         printf("VERDICT s3_mpool_counters FAIL\n");
-        return (1);
+        return 1;
     }
     printf("VERDICT s3_mpool_counters PASS st_hash_examined counts chain "
            "entries; put_counter signals buffer release\n");
-    return (0);
+    return 0;
 #endif
 }

@@ -54,7 +54,7 @@ static int rep_nsites_preopen(void)
 
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "db_env_create: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
     /* Quiet the expected BDB3672 diagnostic. */
     dbenv->set_errfile(dbenv, NULL);
@@ -68,7 +68,7 @@ static int rep_nsites_preopen(void)
                "case 1)\n",
                db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (0);
+        return 0;
     }
 
     nsites = 12345;
@@ -79,7 +79,7 @@ static int rep_nsites_preopen(void)
                     "know nsites yet");
 
     (void)dbenv->close(dbenv, 0);
-    return (0);
+    return 0;
 }
 
 /*
@@ -97,16 +97,16 @@ static int cds_method_slots(const char *home)
 
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "db_env_create: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
     dbenv->set_errfile(dbenv, NULL);
     if ((ret = dbenv->open(dbenv, home, DB_CREATE | DB_INIT_CDB | DB_INIT_MPOOL, 0600)) != 0) {
         fprintf(stderr, "env open %s: %s\n", home, db_strerror(ret));
-        return (1);
+        return 1;
     }
     if ((ret = dbenv->cdsgroup_begin(dbenv, &txn)) != 0) {
         fprintf(stderr, "cdsgroup_begin: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     /*
@@ -143,7 +143,7 @@ static int cds_method_slots(const char *home)
 
     (void)txn->commit(txn, 0);
     (void)dbenv->close(dbenv, 0);
-    return (0);
+    return 0;
 }
 
 int main(int argc, char *argv[])
@@ -154,11 +154,11 @@ int main(int argc, char *argv[])
     (void)argv;
 
     if (rep_nsites_preopen() != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if (cds_method_slots(home) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     printf("null_method_slots: %d checks, %d failures\n", checks, failures);
     printf("null_method_slots: %s\n", failures == 0 ? "PASS" : "FAIL");
-    return (failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }

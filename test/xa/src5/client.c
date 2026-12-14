@@ -43,7 +43,7 @@ char *progname; /* Client run-time name. */
 int usage()
 {
     fprintf(stderr, "usage: %s [-v] -t[0|1|2]\n", progname);
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }
 
 enum test_type { NO_MVCC, MVCC_DBCONFIG, MVCC_FLAG };
@@ -198,7 +198,7 @@ end:
     if (replyBuf != NULL)
         tpfree((char *)replyBuf);
 
-    return (result);
+    return result;
 }
 
 /*
@@ -275,7 +275,7 @@ err:
     for (i = 0; i < (NUM_TESTS * 2); i++)
         pthread_cond_destroy(&cond_vars[i]);
 
-    return (ret);
+    return ret;
 }
 
 static char *rdb1 = "read_db1";

@@ -48,15 +48,15 @@ int create;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (ret);
+        return ret;
     (void)db->set_flags(db, DB_DUPSORT);
     if ((ret = db->open(db, NULL, DBFILE, NULL, DB_BTREE, (create ? DB_CREATE : 0) | DB_AUTO_COMMIT,
                         0664)) != 0) {
         fprintf(stderr, "open failed: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
     *dbp = db;
-    return (0);
+    return 0;
 }
 
 static int populate(seed)
@@ -73,18 +73,18 @@ uint64_t seed;
     __db_sim_wb_enable(1);
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = env->open(env, HOME,
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN,
                          0664)) != 0)
-        return (ret);
+        return ret;
     if ((ret = open_db(env, &db, 1)) != 0)
-        return (ret);
+        return ret;
 
     /* Each key gets NDUP sorted dups, all in one durable txn per key. */
     for (i = 0; i < NKEY; i++) {
         if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
-            return (ret);
+            return ret;
         mkkey(i, kbuf);
         for (j = 0; j < NDUP; j++) {
             mkdup(i, j, vbuf);
@@ -96,16 +96,16 @@ uint64_t seed;
             data.size = (uint32_t)strlen(vbuf) + 1;
             if ((ret = db->put(db, txn, &key, &data, 0)) != 0) {
                 (void)txn->abort(txn);
-                return (ret);
+                return ret;
             }
         }
         if ((ret = txn->commit(txn, DB_TXN_SYNC)) != 0)
-            return (ret);
+            return ret;
     }
 
     /* Uncommitted extra dup on key 0, then crash. */
     if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
-        return (ret);
+        return ret;
     mkkey(0, kbuf);
     mkdup(0, NDUP, vbuf); /* a dup that was never committed */
     memset(&key, 0, sizeof(key));
@@ -117,7 +117,7 @@ uint64_t seed;
     (void)db->put(db, txn, &key, &data, 0);
 
     SIM_CRASH_EXIT();
-    return (0);
+    return 0;
 }
 
 int main(argc, argv)
@@ -134,14 +134,14 @@ char *argv[];
     db_recno_t cnt;
 
     if (sim_fresh_home(HOME) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if (sim_run_crash_child(seed, populate) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     if (sim_env_recover(HOME, &env) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if (open_db(env, &db, 0) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     /* Every committed (key,dup) present with exact multiplicity. */
     for (i = 0; i < NKEY; i++) {
@@ -181,11 +181,11 @@ char *argv[];
     (void)db->close(db, 0);
 
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if ((ret = db->verify(db, DBFILE, NULL, NULL, 0)) != 0) {
         fprintf(stderr, "test_sim_dup_crash: verify FAILED: %s\n", db_strerror(ret));
         (void)env->close(env, 0);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     (void)env->close(env, 0);
 
@@ -194,10 +194,10 @@ char *argv[];
                 "test_sim_dup_crash: FAIL -- %d bad dup "
                 "checks, uncommitted=%d (seed 0x%llx)\n",
                 bad, saw_uncommitted, (unsigned long long)seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("test_sim_dup_crash: PASS -- %d keys x %d sorted dups "
            "survived, uncommitted dup did not, tree clean (seed 0x%llx)\n",
            NKEY, NDUP, (unsigned long long)seed);
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

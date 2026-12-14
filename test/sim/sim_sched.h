@@ -50,7 +50,7 @@ extern "C" {
 static __inline uint64_t __db_sim_sched_killpoint(nsteps) uint64_t nsteps;
 {
     if (nsteps == 0)
-        return (0);
+        return 0;
     return (__db_sim_rng_range(DB_SIM_RNG_SCHED, nsteps));
 }
 

@@ -237,7 +237,7 @@ static int walk_check(DB *d, DB_TXN *t, const char *label, const char *want, siz
            (!bad && !strictkey && haskey && (newkeylen != wlen || strncmp(newkey, want, 3) != 0))
                ? "  (residual: old key bytes, valid set)"
                : "");
-    return (bad);
+    return bad;
 }
 
 /*
@@ -265,7 +265,7 @@ static int count_check(DB *d, DB_TXN *t, const char *newkeybytes, size_t nkl, in
     else
         bad = 1;
     chk(c->close(c), "cursor close (count)");
-    return (bad);
+    return bad;
 }
 
 /*
@@ -558,5 +558,5 @@ int main(int argc, char **argv)
         printf("VERDICT r2_dup_revive PASS\n");
     else
         printf("VERDICT r2_dup_revive FAIL %d case(s) wrong\n", nfail);
-    return (nfail == 0 ? 0 : 1);
+    return nfail == 0 ? 0 : 1;
 }

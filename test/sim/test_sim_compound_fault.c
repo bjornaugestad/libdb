@@ -59,16 +59,16 @@ int create;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (ret);
+        return ret;
     (void)db->set_flags(db, DB_CHKSUM);
     (void)db->set_pagesize(db, PGSIZE);
     if ((ret = db->open(db, NULL, DBFILE, NULL, DB_BTREE, (create ? DB_CREATE : 0) | DB_AUTO_COMMIT,
                         0664)) != 0) {
         fprintf(stderr, "open: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
     *dbp = db;
-    return (0);
+    return 0;
 }
 
 static int one(env, db, i, sync)
@@ -83,7 +83,7 @@ int i, sync;
 
     mkrec(i, kbuf, vbuf);
     if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
-        return (ret);
+        return ret;
     memset(&key, 0, sizeof(key));
     memset(&data, 0, sizeof(data));
     key.data = kbuf;
@@ -92,7 +92,7 @@ int i, sync;
     data.size = (uint32_t)strlen(vbuf) + 1;
     if ((ret = db->put(db, txn, &key, &data, 0)) != 0) {
         (void)txn->abort(txn);
-        return (ret);
+        return ret;
     }
     return (txn->commit(txn, sync ? DB_TXN_SYNC : DB_TXN_NOSYNC));
 }
@@ -110,19 +110,19 @@ uint64_t seed;
     __db_sim_io_faults_enable(1000, 30000, 0); /* 1-30us latency */
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = env->open(env, HOME,
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN,
                          0664)) != 0)
-        return (ret);
+        return ret;
     if ((ret = open_db(env, &db, 1)) != 0)
-        return (ret);
+        return ret;
 
     /* Durable prefix: fsync'd, NO torn/ENOSPC -- these must all survive
 	 * (only latency is active, which cannot cost durability). */
     for (i = 0; i < NDURABLE; i++)
         if ((ret = one(env, db, i, 1)) != 0)
-            return (ret);
+            return ret;
 
     /* Now arm the OTHER two faults on top of latency: torn writes AND
 	 * ENOSPC.  The tail commits (NOSYNC) run under all three at once. */
@@ -136,7 +136,7 @@ uint64_t seed;
     __db_sim_io_corrupt_disable();
     __db_sim_io_faults_disable();
     SIM_CRASH_EXIT();
-    return (0);
+    return 0;
 }
 
 int main(argc, argv)
@@ -152,9 +152,9 @@ char *argv[];
     unsigned long torn, enospc, latency;
 
     if (sim_fresh_home(HOME) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if (sim_run_crash_child(seed, populate) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     /* Recovery must be SAFE even after a compound-fault tail. */
     if ((ret = sim_env_recover(HOME, &env)) != 0) {
@@ -163,10 +163,10 @@ char *argv[];
                 "complete cleanly (%s) under latency+ENOSPC+torn "
                 "(seed 0x%llx)\n",
                 db_strerror(ret), (unsigned long long)seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     if (open_db(env, &db, 0) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     __db_sim_activate(seed);
     /* Durable prefix: every fsync'd, fault-free commit must be present
@@ -203,14 +203,14 @@ char *argv[];
 
     /* Tree must be structurally clean after a compound-fault recovery. */
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if ((ret = db->verify(db, DBFILE, NULL, NULL, 0)) != 0) {
         fprintf(stderr,
                 "test_sim_compound_fault: verify FAILED after "
                 "compound-fault recovery: %s (seed 0x%llx)\n",
                 db_strerror(ret), (unsigned long long)seed);
         (void)env->close(env, 0);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     (void)env->close(env, 0);
 
@@ -223,11 +223,11 @@ char *argv[];
                 "prefix lost (%d) or silently-wrong data (%d) under "
                 "latency+ENOSPC+torn (seed 0x%llx)\n",
                 missing, silent_bad, (unsigned long long)seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("test_sim_compound_fault: PASS -- durable prefix (%d) intact, "
            "no silent corruption, tree clean under 3 simultaneous faults "
            "(seed 0x%llx)\n",
            NDURABLE, (unsigned long long)seed);
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

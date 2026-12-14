@@ -135,7 +135,7 @@ err:
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -152,25 +152,25 @@ static int __db_associate_arg(DB *dbp, DB *sdbp,
 
     if (sdbp->type == DB_HEAP) {
         __db_errx(env, "Heap databases may not be used as secondary databases");
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (F_ISSET(sdbp, DB_AM_SECONDARY)) {
         __db_errx(env, DB_STR("0573", "Secondary index handles may not be re-associated"));
-        return (EINVAL);
+        return EINVAL;
     }
     if (F_ISSET(dbp, DB_AM_SECONDARY)) {
         __db_errx(env, DB_STR("0574", "Secondary indices may not be used as primary databases"));
-        return (EINVAL);
+        return EINVAL;
     }
     if (F_ISSET(dbp, DB_AM_DUP)) {
         __db_errx(env, DB_STR("0575", "Primary databases may not be configured with duplicates"));
-        return (EINVAL);
+        return EINVAL;
     }
     if (F_ISSET(dbp, DB_AM_RENUMBER)) {
         __db_errx(env, DB_STR("0576",
                               "Renumbering recno databases may not be used as primary databases"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /*
@@ -184,25 +184,25 @@ static int __db_associate_arg(DB *dbp, DB *sdbp,
         (!F_ISSET(dbp->env, ENV_DBLOCAL) || !F_ISSET(sdbp->env, ENV_DBLOCAL))) {
         __db_errx(env, DB_STR("0577",
                               "The primary and secondary must be opened in the same environment"));
-        return (EINVAL);
+        return EINVAL;
     }
     if ((DB_IS_THREADED(dbp) && !DB_IS_THREADED(sdbp)) ||
         (!DB_IS_THREADED(dbp) && DB_IS_THREADED(sdbp))) {
         __db_errx(env, DB_STR("0578",
                               "The DB_THREAD setting must be the same for primary and secondary"));
-        return (EINVAL);
+        return EINVAL;
     }
     if (callback == NULL && (!F_ISSET(dbp, DB_AM_RDONLY) || !F_ISSET(sdbp, DB_AM_RDONLY))) {
         __db_errx(env,
                   DB_STR("0579",
                          "Callback function may be NULL only when database handles are read-only"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     if ((ret = __db_fchk(env, "DB->associate", flags, DB_CREATE | DB_IMMUTABLE_KEY)) != 0)
-        return (ret);
+        return ret;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -248,7 +248,7 @@ int __db_close_pp(DB *dbp, uint32_t flags)
         ret = t_ret;
 
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -318,7 +318,7 @@ err: /* Release replication block on error. */
         (void)__op_rep_exit(env);
 
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -350,7 +350,7 @@ int __db_cursor(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBC **dbcp, uint32_t f
                 ? DB_TXN_SERIALIZABLE
                 : DB_TXN_SNAPSHOT;
         if ((ret = __txn_begin(env, ip, NULL, &txn, txnflags)) != 0)
-            return (ret);
+            return ret;
         F_SET(txn, TXN_PRIVATE);
     }
 
@@ -360,7 +360,7 @@ int __db_cursor(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBC **dbcp, uint32_t f
     if ((ret = __db_cursor_int(dbp, ip, txn, dbp->type, PGNO_INVALID,
                                LF_ISSET(DB_CURSOR_BULK | DB_CURSOR_TRANSIENT | DB_RECOVER), NULL,
                                &dbc)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * If this is CDB, do all the locking in the interface, which is
@@ -385,11 +385,11 @@ int __db_cursor(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBC **dbcp, uint32_t f
         F_SET(dbc, DBC_READ_COMMITTED);
 
     *dbcp = dbc;
-    return (0);
+    return 0;
 
 err:
     (void)__dbc_close(dbc);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -429,7 +429,7 @@ static int __db_cursor_arg(DB *dbp, uint32_t flags)
     if (flags != 0)
         return (__db_ferr(env, "DB->cursor", 0));
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -489,7 +489,7 @@ err:
         ret = t_ret;
     ENV_LEAVE(env, ip);
     __dbt_userfree(env, key, NULL, NULL);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -518,19 +518,19 @@ static int __db_del_arg(DB *dbp, DBT *key, uint32_t flags)
         if (!F_ISSET(key, DB_DBT_BULK)) {
             __db_errx(env, DB_STR("0581",
                                   "DB->del with DB_MULTIPLE(_KEY) requires multiple key records"));
-            return (EINVAL);
+            return EINVAL;
         }
         /* FALL THROUGH */
     case 0:
 copy:
         if ((ret = __dbt_usercopy(env, key)) != 0)
-            return (ret);
+            return ret;
         break;
     default:
         return (__db_ferr(env, "DB->del", 0));
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -553,7 +553,7 @@ int __db_exists(DB *dbp, DB_TXN *txn, DBT *key, uint32_t flags)
 
     if ((ret = __db_fchk(dbp->env, "DB->exists", flags,
                          DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Configure a data DBT that returns no bytes so there's no copy
@@ -615,7 +615,7 @@ int __db_fd_pp(DB *dbp, int *fdp)
 
 err:
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -643,7 +643,7 @@ int __db_get_pp(DB *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
 
     if ((ret = __db_get_arg(dbp, key, data, flags)) != 0) {
         __dbt_userfree(env, key, NULL, data);
-        return (ret);
+        return ret;
     }
 
     ENV_ENTER(env, ip);
@@ -690,7 +690,7 @@ err:
 
     ENV_LEAVE(env, ip);
     __dbt_userfree(env, key, NULL, data);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -725,7 +725,7 @@ int __db_get(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
         mode |= DB_WRITELOCK;
 
     if ((ret = __db_cursor(dbp, ip, txn, &dbc, mode)) != 0)
-        return (ret);
+        return ret;
 
     DEBUG_LREAD(dbc, txn, "DB->get", key, NULL, flags);
 
@@ -756,7 +756,7 @@ int __db_get(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
     if (dbc != NULL && (t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -783,7 +783,7 @@ static int __db_get_arg(const DB *dbp, DBT *key, DBT *data, uint32_t flags)
         if (!LOCKING_ON(env))
             return (__db_fnl(env, "DB->get"));
         if ((ret = __db_fcchk(env, "DB->get", flags, DB_READ_UNCOMMITTED, DB_READ_COMMITTED)) != 0)
-            return (ret);
+            return ret;
         if (LF_ISSET(DB_READ_COMMITTED | DB_READ_UNCOMMITTED))
             dirty = 1;
         LF_CLR(DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW);
@@ -801,19 +801,19 @@ static int __db_get_arg(const DB *dbp, DBT *key, DBT *data, uint32_t flags)
     switch (flags) {
     case DB_GET_BOTH:
         if ((ret = __dbt_usercopy(env, data)) != 0)
-            return (ret);
+            return ret;
         /* FALLTHROUGH */
     case 0:
         if ((ret = __dbt_usercopy(env, key)) != 0) {
             __dbt_userfree(env, key, NULL, data);
-            return (ret);
+            return ret;
         }
         break;
     case DB_SET_RECNO:
         if (!F_ISSET(dbp, DB_AM_RECNUM))
             goto err;
         if ((ret = __dbt_usercopy(env, key)) != 0)
-            return (ret);
+            return ret;
         break;
     case DB_CONSUME:
     case DB_CONSUME_WAIT:
@@ -822,7 +822,7 @@ static int __db_get_arg(const DB *dbp, DBT *key, DBT *data, uint32_t flags)
                 env,
                 DB_STR_A("0583", "%s is not supported with DB_CONSUME or DB_CONSUME_WAIT", "%s"),
                 LF_ISSET(DB_READ_UNCOMMITTED) ? "DB_READ_UNCOMMITTED" : "DB_READ_COMMITTED");
-            return (EINVAL);
+            return EINVAL;
         }
         if (multi)
 multi_err:
@@ -839,28 +839,28 @@ err:
 	 * Check for invalid key/data flags.
 	 */
     if ((ret = __dbt_ferr(dbp, "key", key, DB_RETURNS_A_KEY(dbp, flags))) != 0)
-        return (ret);
+        return ret;
 
     if (F_ISSET(data, DB_DBT_READONLY)) {
         __db_errx(env, DB_STR("0584", "DB_DBT_READONLY should not be set on data DBT."));
-        return (EINVAL);
+        return EINVAL;
     }
     if ((ret = __dbt_ferr(dbp, "data", data, 1)) != 0)
-        return (ret);
+        return ret;
 
     if (multi) {
         if (!F_ISSET(data, DB_DBT_USERMEM)) {
             __db_errx(env, DB_STR("0585", "DB_MULTIPLE requires DB_DBT_USERMEM be set"));
-            return (EINVAL);
+            return EINVAL;
         }
         if (F_ISSET(key, DB_DBT_PARTIAL) || F_ISSET(data, DB_DBT_PARTIAL)) {
             __db_errx(env, DB_STR("0586", "DB_MULTIPLE does not support DB_DBT_PARTIAL"));
-            return (EINVAL);
+            return EINVAL;
         }
         if (data->ulen < 1024 || data->ulen < dbp->pgsize || data->ulen % 1024 != 0) {
             __db_errx(env, DB_STR("0587", "DB_MULTIPLE buffers must be aligned, "
                                           "at least page size and multiples of 1KB"));
-            return (EINVAL);
+            return EINVAL;
         }
     }
 
@@ -868,10 +868,10 @@ err:
     if (F_ISSET(key, DB_DBT_PARTIAL) &&
         !(LF_ISSET(DB_CONSUME) && LF_ISSET(DB_CONSUME_WAIT) && LF_ISSET(DB_SET_RECNO))) {
         __db_errx(env, DB_STR("0708", "Invalid positioning flag combined with DB_DBT_PARTIAL"));
-        return (EINVAL);
+        return EINVAL;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -920,9 +920,9 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
     DB_ILLEGAL_BEFORE_OPEN(dbp, "db_get_multiple");
 
     if (keys == NULL || datas == NULL)
-        return (EINVAL);
+        return EINVAL;
     if (nkeys == 0)
-        return (0);
+        return 0;
 
     ignore_lease = LF_ISSET(DB_IGNORE_LEASE) ? 1 : 0;
     LF_CLR(DB_IGNORE_LEASE);
@@ -941,18 +941,18 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
         return (__db_fnl(env, "db_get_multiple"));
     if ((ret = __db_fcchk(env, "db_get_multiple", flags, DB_READ_UNCOMMITTED, DB_READ_COMMITTED)) !=
         0)
-        return (ret);
+        return ret;
 
     /* Per-key argument checks, before any state is entered. */
     for (i = 0; i < nkeys; i++) {
         if ((ret = __dbt_ferr(dbp, "key", &keys[i], DB_RETURNS_A_KEY(dbp, flags))) != 0)
-            return (ret);
+            return ret;
         if (F_ISSET(&datas[i], DB_DBT_READONLY)) {
             __db_errx(env, DB_STR("0750", "DB_DBT_READONLY should not be set on data DBT."));
-            return (EINVAL);
+            return EINVAL;
         }
         if ((ret = __dbt_ferr(dbp, "data", &datas[i], 1)) != 0)
-            return (ret);
+            return ret;
     }
 
     /*
@@ -1049,7 +1049,7 @@ err:
 ufree:
     for (i = 0; i < nkeys; i++)
         __dbt_userfree(env, &keys[i], NULL, &datas[i]);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1084,7 +1084,7 @@ int __db_join_pp(DB *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
 
 err:
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1110,17 +1110,17 @@ static int __db_join_arg(DB *primary, DBC **curslist, uint32_t flags)
     if (curslist == NULL || curslist[0] == NULL) {
         __db_errx(env,
                   DB_STR("0588", "At least one secondary cursor must be specified to DB->join"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     txn = curslist[0]->txn;
     for (i = 1; curslist[i] != NULL; i++)
         if (curslist[i]->txn != txn) {
             __db_errx(env, DB_STR("0589", "All secondary cursors must share the same transaction"));
-            return (EINVAL);
+            return EINVAL;
         }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1206,7 +1206,7 @@ err: /* Release replication block. */
         ret = t_ret;
 
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1332,7 +1332,7 @@ err: /* Release replication block. */
         ret = t_ret;
 
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1355,7 +1355,7 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
      DB_NO_AUTO_COMMIT | DB_RDONLY | DB_RDWRMASTER | DB_READ_UNCOMMITTED | DB_THREAD |             \
      DB_TRUNCATE)
     if ((ret = __db_fchk(env, "DB->open", flags, OKFLAGS)) != 0)
-        return (ret);
+        return ret;
     if (LF_ISSET(DB_EXCL) && !LF_ISSET(DB_CREATE))
         return (__db_ferr(env, "DB->open", 1));
     if (LF_ISSET(DB_RDONLY) && LF_ISSET(DB_CREATE))
@@ -1366,7 +1366,7 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
         if (LF_ISSET(DB_CREATE | DB_TRUNCATE)) {
             __db_errx(env,
                       DB_STR("0592", "DB_UNKNOWN type specified with DB_CREATE or DB_TRUNCATE"));
-            return (EINVAL);
+            return EINVAL;
         }
         ok_flags = 0;
         break;
@@ -1393,7 +1393,7 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
         break;
     default:
         __db_errx(env, DB_STR_A("0593", "unknown type: %lu", "%lu"), (u_long)type);
-        return (EINVAL);
+        return EINVAL;
     }
     if (ok_flags)
         DB_ILLEGAL_METHOD(dbp, ok_flags);
@@ -1401,7 +1401,7 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
     /* The environment may have been created, but never opened. */
     if (!F_ISSET(env, ENV_DBLOCAL | ENV_OPEN_CALLED)) {
         __db_errx(env, DB_STR("0594", "database environment not yet opened"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /*
@@ -1411,7 +1411,7 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
 	 */
     if (!F_ISSET(env, ENV_DBLOCAL) && !MPOOL_ON(env)) {
         __db_errx(env, DB_STR("0595", "environment did not include a memory pool"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /*
@@ -1420,20 +1420,20 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
 	 */
     if (LF_ISSET(DB_THREAD) && !F_ISSET(env, ENV_DBLOCAL | ENV_THREAD)) {
         __db_errx(env, DB_STR("0596", "environment not created using DB_THREAD"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* Exclusive database handles cannot be threaded.*/
     if (LF_ISSET(DB_THREAD) && F2_ISSET(dbp, DB2_AM_EXCL)) {
         __db_errx(env, DB_STR("0744", "Exclusive database handles cannot be threaded."));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* Exclusive database handles require transactional environments. */
     if (F2_ISSET(dbp, DB2_AM_EXCL) && !TXN_ON(env)) {
         __db_errx(env,
                   DB_STR("0745", "Exclusive database handles require transactional environments."));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* Replication clients cannot open exclusive database handles. */
@@ -1441,25 +1441,25 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
         __db_errx(
             env,
             DB_STR("0746", "Exclusive database handles cannot be opened on replication clients."));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* DB_MULTIVERSION requires a database configured for transactions. */
     if (LF_ISSET(DB_MULTIVERSION) && !IS_REAL_TXN(txn)) {
         __db_errx(env, DB_STR("0597", "DB_MULTIVERSION illegal without a transaction specified"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (LF_ISSET(DB_MULTIVERSION) && type == DB_QUEUE) {
         __db_errx(env, DB_STR("0598", "DB_MULTIVERSION illegal with queue databases"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* DB_TRUNCATE is neither transaction recoverable nor lockable. */
     if (LF_ISSET(DB_TRUNCATE) && (LOCKING_ON(env) || txn != NULL)) {
         __db_errx(env, DB_STR_A("0599", "DB_TRUNCATE illegal with %s specified", "%s"),
                   LOCKING_ON(env) ? "locking" : "transactions");
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* Subdatabase checks. */
@@ -1475,13 +1475,13 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
         if (LF_ISSET(DB_TRUNCATE) && fname != NULL) {
             __db_errx(env, DB_STR("5384", "DB_TRUNCATE illegal with a subdatabase name: it would "
                                           "truncate the whole file"));
-            return (EINVAL);
+            return EINVAL;
         }
 
         /* QAM can only be done on in-memory subdatabases. */
         if (type == DB_QUEUE && fname != NULL) {
             __db_errx(env, DB_STR("0600", "Queue databases must be one-per-file"));
-            return (EINVAL);
+            return EINVAL;
         }
 
         /*
@@ -1492,7 +1492,7 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
             F_CLR(dbp, DB_AM_CHKSUM | DB_AM_ENCRYPT);
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1518,7 +1518,7 @@ int __db_pget_pp(DB *dbp, DB_TXN *txn, DBT *skey, DBT *pkey, DBT *data, uint32_t
     if ((ret = __db_pget_arg(dbp, pkey, flags)) != 0 ||
         (ret = __db_get_arg(dbp, skey, data, flags)) != 0) {
         __dbt_userfree(env, skey, pkey, data);
-        return (ret);
+        return ret;
     }
 
     ENV_ENTER(env, ip);
@@ -1544,7 +1544,7 @@ err: /* Release replication block. */
 
     ENV_LEAVE(env, ip);
     __dbt_userfree(env, skey, pkey, data);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1571,7 +1571,7 @@ int __db_pget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *skey, DBT *pkey, DB
     }
 
     if ((ret = __db_cursor(dbp, ip, txn, &dbc, mode)) != 0)
-        return (ret);
+        return ret;
 
     SET_RET_MEM(dbc, dbp);
 
@@ -1606,7 +1606,7 @@ int __db_pget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *skey, DBT *pkey, DB
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1622,14 +1622,14 @@ static int __db_pget_arg(DB *dbp, DBT *pkey, uint32_t flags)
 
     if (!F_ISSET(dbp, DB_AM_SECONDARY)) {
         __db_errx(env, DB_STR("0601", "DB->pget may only be used on secondary indices"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (LF_ISSET(DB_MULTIPLE | DB_MULTIPLE_KEY)) {
         __db_errx(
             env,
             DB_STR("0602", "DB_MULTIPLE and DB_MULTIPLE_KEY may not be used on secondary indices"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* DB_CONSUME makes no sense on a secondary index. */
@@ -1648,12 +1648,12 @@ static int __db_pget_arg(DB *dbp, DBT *pkey, uint32_t flags)
 	 * two-DBT get calls into wrappers for the three-DBT ones.
 	 */
     if (pkey != NULL && (ret = __dbt_ferr(dbp, "primary key", pkey, 1)) != 0)
-        return (ret);
+        return ret;
 
     /* Check invalid partial pkey. */
     if (pkey != NULL && F_ISSET(pkey, DB_DBT_PARTIAL)) {
         __db_errx(env, DB_STR("0709", "The primary key returned by pget can't be partial"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (flags == DB_GET_BOTH) {
@@ -1661,13 +1661,13 @@ static int __db_pget_arg(DB *dbp, DBT *pkey, uint32_t flags)
         if (pkey == NULL) {
             __db_errx(env,
                       DB_STR("0603", "DB_GET_BOTH on a secondary index requires a primary key"));
-            return (EINVAL);
+            return EINVAL;
         }
         if ((ret = __dbt_usercopy(env, pkey)) != 0)
-            return (ret);
+            return ret;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1689,7 +1689,7 @@ int __db_put_pp(DB *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
     DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->put");
 
     if ((ret = __db_put_arg(dbp, key, data, flags)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
     XA_CHECK_TXN(ip, txn);
@@ -1724,7 +1724,7 @@ err:
 
     ENV_LEAVE(env, ip);
     __dbt_userfree(env, key, NULL, data);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1746,7 +1746,7 @@ static int __db_put_arg(DB *dbp, DBT *key, DBT *data, uint32_t flags)
     /* Check for puts on a secondary. */
     if (F_ISSET(dbp, DB_AM_SECONDARY)) {
         __db_errx(env, DB_STR("0604", "DB->put forbidden on secondary indices"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (LF_ISSET(DB_MULTIPLE_KEY | DB_MULTIPLE)) {
@@ -1762,19 +1762,19 @@ static int __db_put_arg(DB *dbp, DBT *key, DBT *data, uint32_t flags)
                 env,
                 DB_STR("0605",
                        "DB->put: DB_MULTIPLE(_KEY) can only be combined with DB_OVERWRITE_DUP"));
-            return (EINVAL);
+            return EINVAL;
         }
 
         if (!F_ISSET(key, DB_DBT_BULK)) {
             __db_errx(env,
                       DB_STR("0606", "DB->put with DB_MULTIPLE(_KEY) requires a bulk key buffer"));
-            return (EINVAL);
+            return EINVAL;
         }
     }
     if (LF_ISSET(DB_MULTIPLE)) {
         if (!F_ISSET(data, DB_DBT_BULK)) {
             __db_errx(env, DB_STR("0607", "DB->put with DB_MULTIPLE requires a bulk data buffer"));
-            return (EINVAL);
+            return EINVAL;
         }
     }
 
@@ -1805,9 +1805,9 @@ err:
 	 */
     if (((returnkey && key != NULL) || !returnkey) &&
         (ret = __dbt_ferr(dbp, "key", key, returnkey)) != 0)
-        return (ret);
+        return ret;
     if (!LF_ISSET(DB_MULTIPLE_KEY) && (ret = __dbt_ferr(dbp, "data", data, 0)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * The key parameter should not be NULL or have the "partial" flag set
@@ -1828,14 +1828,14 @@ err:
         __db_errx(
             env, DB_STR("0608",
                         "a partial put in the presence of duplicates requires a cursor operation"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     if ((flags != DB_APPEND && (ret = __dbt_usercopy(env, key)) != 0) ||
         (!LF_ISSET(DB_MULTIPLE_KEY) && (ret = __dbt_usercopy(env, data)) != 0))
-        return (ret);
+        return ret;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1850,8 +1850,8 @@ static int __db_compact_func(DBC *dbc, DBC *my_dbc, uint32_t *countp, db_pgno_t 
     txn = (DB_TXN *)args;
 
     if (txn == dbc->txn)
-        return (EEXIST);
-    return (0);
+        return EEXIST;
+    return 0;
 }
 /*
  * __db_compact_pp --
@@ -1879,17 +1879,17 @@ int __db_compact_pp(DB *dbp, DB_TXN *txn, DBT *start, DBT *stop, DB_COMPACT *c_d
 	 * the replication block.
 	 */
     if ((ret = __db_fchk(env, "DB->compact", flags, DB_FREELIST_ONLY | DB_FREE_SPACE)) != 0)
-        return (ret);
+        return ret;
 
     /* Check for changes to a read-only database. */
     if (DB_IS_READONLY(dbp))
         return (__db_rdonly(env, "DB->compact"));
 
     if (start != NULL && (ret = __dbt_usercopy(env, start)) != 0)
-        return (ret);
+        return ret;
     if (stop != NULL && (ret = __dbt_usercopy(env, stop)) != 0) {
         __dbt_userfree(env, start, NULL, NULL);
-        return (ret);
+        return ret;
     }
 
     ENV_ENTER(env, ip);
@@ -1946,7 +1946,7 @@ err:
 
     ENV_LEAVE(env, ip);
     __dbt_userfree(env, start, stop, NULL);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1988,7 +1988,7 @@ err: /* Release replication block. */
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2004,32 +2004,32 @@ static int __db_associate_foreign_arg(DB *fdbp, DB *dbp,
 
     if (F_ISSET(fdbp, DB_AM_SECONDARY)) {
         __db_errx(env, DB_STR("0610", "Secondary indices may not be used as foreign databases"));
-        return (EINVAL);
+        return EINVAL;
     }
     if (F_ISSET(fdbp, DB_AM_DUP)) {
         __db_errx(env, DB_STR("0611", "Foreign databases may not be configured with duplicates"));
-        return (EINVAL);
+        return EINVAL;
     }
     if (F_ISSET(fdbp, DB_AM_RENUMBER)) {
         __db_errx(env, DB_STR("0612",
                               "Renumbering recno databases may not be used as foreign databases"));
-        return (EINVAL);
+        return EINVAL;
     }
     if (!F_ISSET(dbp, DB_AM_SECONDARY)) {
         __db_errx(env, DB_STR("0613", "The associating database must be a secondary index."));
-        return (EINVAL);
+        return EINVAL;
     }
     if (LF_ISSET(DB_FOREIGN_NULLIFY) && callback == NULL) {
         __db_errx(env, DB_STR("0614", "When specifying a delete action of nullify, a callback "
                                       "function needs to be configured"));
-        return (EINVAL);
+        return EINVAL;
     } else if (!LF_ISSET(DB_FOREIGN_NULLIFY) && callback != NULL) {
         __db_errx(env, DB_STR("0615", "When not specifying a delete action of nullify, a "
                                       "callback function cannot be configured"));
-        return (EINVAL);
+        return EINVAL;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -2073,7 +2073,7 @@ int __db_sync_pp(DB *dbp, uint32_t flags)
 
 err:
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2101,7 +2101,7 @@ int __dbc_close_pp(DBC *dbc)
 	 */
     if (!F_ISSET(dbc, DBC_ACTIVE)) {
         __db_errx(env, DB_STR("0616", "Closing already-closed cursor"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     ENV_ENTER(env, ip);
@@ -2125,7 +2125,7 @@ int __dbc_close_pp(DBC *dbc)
         ret = t_ret;
 
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2150,19 +2150,19 @@ int __dbc_cmp_pp(DBC *dbc, DBC *other_cursor, int *result, uint32_t flags)
 
     if (other_cursor == NULL) {
         __db_errx(env, DB_STR("0617", "DBcursor->cmp dbc pointer must not be null"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (dbp != odbp) {
         __db_errx(env,
                   DB_STR("0618", "DBcursor->cmp both cursors must refer to the same database."));
-        return (EINVAL);
+        return EINVAL;
     }
 
     ENV_ENTER(env, ip);
     ret = __dbc_cmp(dbc, other_cursor, result);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2197,7 +2197,7 @@ int __dbc_count_pp(DBC *dbc, db_recno_t *recnop, uint32_t flags)
     ENV_ENTER(env, ip);
     ret = __dbc_count(dbc, recnop);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2217,7 +2217,7 @@ int __dbc_del_pp(DBC *dbc, uint32_t flags)
     env = dbp->env;
 
     if ((ret = __dbc_del_arg(dbc, flags)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
 
@@ -2230,7 +2230,7 @@ int __dbc_del_pp(DBC *dbc, uint32_t flags)
 
 err:
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2271,7 +2271,7 @@ static int __dbc_del_arg(DBC *dbc, uint32_t flags)
     if (!IS_INITIALIZED(dbc))
         return (__db_curinval(env));
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -2317,7 +2317,7 @@ err:
 
     ENV_LEAVE(env, ip);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2340,7 +2340,7 @@ int __dbc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     LF_CLR(DB_IGNORE_LEASE);
     if ((ret = __dbc_get_arg(dbc, key, data, flags)) != 0) {
         __dbt_userfree(env, key, NULL, data);
-        return (ret);
+        return ret;
     }
 
     ENV_ENTER(env, ip);
@@ -2357,7 +2357,7 @@ int __dbc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 
     ENV_LEAVE(env, ip);
     __dbt_userfree(env, key, NULL, data);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2415,7 +2415,7 @@ int __dbc_get_arg(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
                 env,
                 DB_STR("0619",
                        "DB_READ_UNCOMMITTED is not supported with DB_CONSUME or DB_CONSUME_WAIT"));
-            return (EINVAL);
+            return EINVAL;
         }
         if (dbp->type != DB_QUEUE)
             goto err;
@@ -2472,29 +2472,29 @@ err:
 
     /* Check for invalid key/data flags. */
     if ((ret = __dbt_ferr(dbp, "key", key, 0)) != 0)
-        return (ret);
+        return ret;
     if (F_ISSET(data, DB_DBT_READONLY)) {
         __db_errx(env, DB_STR("0620", "DB_DBT_READONLY should not be set on data DBT."));
-        return (EINVAL);
+        return EINVAL;
     }
     if ((ret = __dbt_ferr(dbp, "data", data, 0)) != 0)
-        return (ret);
+        return ret;
 
     if (multi) {
         if (!F_ISSET(data, DB_DBT_USERMEM)) {
             __db_errx(env,
                       DB_STR("0621", "DB_MULTIPLE/DB_MULTIPLE_KEY require DB_DBT_USERMEM be set"));
-            return (EINVAL);
+            return EINVAL;
         }
         if (F_ISSET(key, DB_DBT_PARTIAL) || F_ISSET(data, DB_DBT_PARTIAL)) {
             __db_errx(env,
                       DB_STR("0622", "DB_MULTIPLE/DB_MULTIPLE_KEY do not support DB_DBT_PARTIAL"));
-            return (EINVAL);
+            return EINVAL;
         }
         if (data->ulen < 1024 || data->ulen < dbp->pgsize || data->ulen % 1024 != 0) {
             __db_errx(env, DB_STR("0623", "DB_MULTIPLE/DB_MULTIPLE_KEY buffers must be "
                                           "aligned, at least page size and multiples of 1KB"));
-            return (EINVAL);
+            return EINVAL;
         }
     }
 
@@ -2502,7 +2502,7 @@ err:
     if (F_ISSET(key, DB_DBT_PARTIAL) &&
         (flags == DB_GET_BOTH || flags == DB_GET_BOTH_RANGE || flags == DB_SET)) {
         __db_errx(env, DB_STR("0710", "Invalid positioning flag combined with DB_DBT_PARTIAL"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /*
@@ -2516,9 +2516,9 @@ err:
 
     /* Check for consistent transaction usage. */
     if (LF_ISSET(DB_RMW) && (ret = __db_check_txn(dbp, dbc->txn, dbc->locker, 0)) != 0)
-        return (ret);
+        return ret;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -2564,7 +2564,7 @@ int __db_secondary_close_pp(DB *dbp, uint32_t flags)
         ret = t_ret;
 
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2588,7 +2588,7 @@ int __dbc_pget_pp(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
     if ((ret = __dbc_pget_arg(dbc, pkey, flags)) != 0 ||
         (ret = __dbc_get_arg(dbc, skey, data, flags)) != 0) {
         __dbt_userfree(env, skey, pkey, data);
-        return (ret);
+        return ret;
     }
 
     ENV_ENTER(env, ip);
@@ -2604,7 +2604,7 @@ int __dbc_pget_pp(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
     ENV_LEAVE(env, ip);
 
     __dbt_userfree(env, skey, pkey, data);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2622,14 +2622,14 @@ static int __dbc_pget_arg(DBC *dbc, DBT *pkey, uint32_t flags)
 
     if (!F_ISSET(dbp, DB_AM_SECONDARY)) {
         __db_errx(env, DB_STR("0624", "DBcursor->pget may only be used on secondary indices"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (LF_ISSET(DB_MULTIPLE | DB_MULTIPLE_KEY)) {
         __db_errx(
             env,
             DB_STR("0625", "DB_MULTIPLE and DB_MULTIPLE_KEY may not be used on secondary indices"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     switch (LF_ISSET(DB_OPFLAGS_MASK)) {
@@ -2643,10 +2643,10 @@ static int __dbc_pget_arg(DBC *dbc, DBT *pkey, uint32_t flags)
         if (pkey == NULL) {
             __db_errx(env, DB_STR_A("0626", "%s requires both a secondary and a primary key", "%s"),
                       LF_ISSET(DB_GET_BOTH) ? "DB_GET_BOTH" : "DB_GET_BOTH_RANGE");
-            return (EINVAL);
+            return EINVAL;
         }
         if ((ret = __dbt_usercopy(env, pkey)) != 0)
-            return (ret);
+            return ret;
         break;
     default:
         /* __dbc_get_arg will catch the rest. */
@@ -2658,21 +2658,21 @@ static int __dbc_pget_arg(DBC *dbc, DBT *pkey, uint32_t flags)
 	 * two-DBT get calls into wrappers for the three-DBT ones.
 	 */
     if (pkey != NULL && (ret = __dbt_ferr(dbp, "primary key", pkey, 0)) != 0)
-        return (ret);
+        return ret;
 
     /* Check invalid partial pkey. */
     if (pkey != NULL && F_ISSET(pkey, DB_DBT_PARTIAL)) {
         __db_errx(env, DB_STR("0711", "The primary key returned by pget can't be partial."));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* But the pkey field can't be NULL if we're doing a DB_GET_BOTH. */
     if (pkey == NULL && (flags & DB_OPFLAGS_MASK) == DB_GET_BOTH) {
         __db_errx(env, DB_STR("0627", "DB_GET_BOTH on a secondary index requires a primary key"));
-        return (EINVAL);
+        return EINVAL;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -2693,7 +2693,7 @@ int __dbc_put_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 
     if ((ret = __dbc_put_arg(dbc, key, data, flags)) != 0) {
         __dbt_userfree(env, key, NULL, data);
-        return (ret);
+        return ret;
     }
 
     ENV_ENTER(env, ip);
@@ -2713,7 +2713,7 @@ int __dbc_put_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 err:
     ENV_LEAVE(env, ip);
     __dbt_userfree(env, key, NULL, data);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2740,12 +2740,12 @@ static int __dbc_put_arg(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
             flags = 0;
         else {
             __db_errx(env, DB_STR("0628", "DBcursor->put forbidden on secondary indices"));
-            return (EINVAL);
+            return EINVAL;
         }
     }
 
     if ((ret = __dbt_usercopy(env, data)) != 0)
-        return (ret);
+        return ret;
 
     /* Check for invalid function flags. */
     switch (flags) {
@@ -2787,7 +2787,7 @@ static int __dbc_put_arg(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     case DB_OVERWRITE_DUP:
         key_flags = 1;
         if ((ret = __dbt_usercopy(env, key)) != 0)
-            return (ret);
+            return ret;
         break;
     default:
 err:
@@ -2800,9 +2800,9 @@ err:
 	 * about the returned key, or if the DB_CURRENT flag is set.
 	 */
     if (key_flags && (ret = __dbt_ferr(dbp, "key", key, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __dbt_ferr(dbp, "data", data, 0)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * The key parameter should not be NULL or have the "partial" flag set
@@ -2824,7 +2824,7 @@ err:
         flags != DB_NODUPDATA && flags != DB_OVERWRITE_DUP)
         return (__db_curinval(env));
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -2849,7 +2849,7 @@ static int __dbt_ferr(const DB *dbp, const char *name, const DBT *dbt, int check
                          DB_DBT_APPMALLOC | DB_DBT_BULK | DB_DBT_DUPOK | DB_DBT_MALLOC |
                              DB_DBT_REALLOC | DB_DBT_USERCOPY | DB_DBT_USERMEM | DB_DBT_PARTIAL |
                              DB_DBT_READONLY)) != 0)
-        return (ret);
+        return ret;
     switch (F_ISSET(dbt, DB_DBT_MALLOC | DB_DBT_REALLOC | DB_DBT_USERCOPY | DB_DBT_USERMEM)) {
     case 0:
     case DB_DBT_MALLOC:
@@ -2865,7 +2865,7 @@ static int __dbt_ferr(const DB *dbp, const char *name, const DBT *dbt, int check
         __db_errx(
             env, DB_STR_A("0629", "Bulk and partial operations cannot be combined on %s DBT", "%s"),
             name);
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (check_thread && DB_IS_THREADED(dbp) &&
@@ -2874,9 +2874,9 @@ static int __dbt_ferr(const DB *dbp, const char *name, const DBT *dbt, int check
         __db_errx(env,
                   DB_STR_A("0630", "DB_THREAD mandates memory allocation flag on %s DBT", "%s"),
                   name);
-        return (EINVAL);
+        return EINVAL;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -2886,7 +2886,7 @@ static int __dbt_ferr(const DB *dbp, const char *name, const DBT *dbt, int check
 static int __db_curinval(const ENV *env)
 {
     __db_errx(env, DB_STR("0631", "Cursor position must be set before performing this operation"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -2907,14 +2907,14 @@ int __db_txn_auto_init(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txnidp)
         __db_errx(
             env,
             DB_STR("0632", "DB_AUTO_COMMIT may not be specified along with a transaction handle"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (!TXN_ON(env)) {
         __db_errx(
             env,
             DB_STR("0633", "DB_AUTO_COMMIT may not be specified in non-transactional environment"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /*
@@ -2940,5 +2940,5 @@ int __db_txn_auto_resolve(ENV *env, DB_TXN *txn, int nosync, int ret)
     if ((t_ret = __txn_abort(txn)) != 0)
         return (__env_panic(env, t_ret));
 
-    return (ret);
+    return ret;
 }

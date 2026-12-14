@@ -104,7 +104,7 @@ main(argc, argv)
 	if ((ret = db_create(&dbp, NULL, 0)) != 0) {
 		fprintf(stderr,
 		    "%s: db_create: %s\n", progname, db_strerror(ret));
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
 	dbp->set_errfile(dbp, stderr);
 	dbp->set_errpfx(dbp, progname);
@@ -187,13 +187,13 @@ main(argc, argv)
 	if ((ret = dbp->close(dbp, 0)) != 0) {
 		fprintf(stderr,
 		    "%s: DB->close: %s\n", progname, db_strerror(ret));
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
-	return (EXIT_SUCCESS);
+	return EXIT_SUCCESS;
 
 err2:	(void)dbcp->close(dbcp);
 err1:	(void)dbp->close(dbp, 0);
-	return (EXIT_FAILURE);
+	return EXIT_FAILURE;
 }
 
 int
@@ -204,7 +204,7 @@ invarg(progname, arg, str)
 {
 	(void)fprintf(stderr,
 	    "%s: invalid argument for -%c: %s\n", progname, arg, str);
-	return (EXIT_FAILURE);
+	return EXIT_FAILURE;
 }
 
 int
@@ -218,5 +218,5 @@ usage()
 	(void)fprintf(stderr,
 	    "\t-t choose a database type btree (b), hash (h) or recno (r)\n");
 
-	return (EXIT_FAILURE);
+	return EXIT_FAILURE;
 }

@@ -96,8 +96,8 @@ static int check_page(const uint8_t *buf, int page)
 
     for (i = 0; i < PGSIZE; i++)
         if (buf[i] != (uint8_t)((page * 131 + i * 7) & 0xff))
-            return (1);
-    return (0);
+            return 1;
+    return 0;
 }
 
 /*
@@ -124,13 +124,13 @@ const char *label;
     (void)__os_unlink(env, AIO_FILE, 0);
     if (__os_openhandle(env, AIO_FILE, O_RDWR | O_CREAT, DB_MODE_600, &fhp) != 0) {
         fprintf(stderr, "FAIL: %s: openhandle\n", label);
-        return (1);
+        return 1;
     }
 
     /* One contiguous, page-aligned write buffer for all pages. */
     if (__os_calloc(env, NPAGES, PGSIZE, &pages) != 0) {
         (void)__os_closehandle(env, fhp);
-        return (1);
+        return 1;
     }
     for (i = 0; i < NPAGES; i++)
         fill_page(pages + (size_t)i * PGSIZE, i);
@@ -232,7 +232,7 @@ const char *label;
     __os_free(env, pages);
     (void)__os_closehandle(env, fhp);
     (void)__os_unlink(env, AIO_FILE, 0);
-    return (fails);
+    return fails;
 }
 
 /*
@@ -281,33 +281,33 @@ int (*initfn)(ENV *, DB_AIO_CONTEXT *);
  */
 static int stub_close(int fd)
 {
-    return (0);
+    return 0;
 }
 static void stub_dirfree(char **a, int b)
 {
 }
 static int stub_dirlist(const char *a, char ***b, int *c)
 {
-    return (0);
+    return 0;
 }
 static int stub_exists(const char *a, int *b)
 {
-    return (0);
+    return 0;
 }
 static void stub_free(void *p)
 {
 }
 static int stub_fsync(int fd)
 {
-    return (0);
+    return 0;
 }
 static int stub_ftruncate(int fd, off_t o)
 {
-    return (0);
+    return 0;
 }
 static int stub_ioinfo(const char *a, int b, uint32_t *c, uint32_t *d, uint32_t *e)
 {
-    return (0);
+    return 0;
 }
 static void *stub_malloc(size_t s)
 {
@@ -315,35 +315,35 @@ static void *stub_malloc(size_t s)
 }
 static int stub_file_map(DB_ENV *e, char *a, size_t s, int i, void **p)
 {
-    return (0);
+    return 0;
 }
 static int stub_file_unmap(DB_ENV *e, void *p)
 {
-    return (0);
+    return 0;
 }
 static int stub_region_map(DB_ENV *e, char *a, size_t s, int *i, void **p)
 {
-    return (0);
+    return 0;
 }
 static int stub_region_unmap(DB_ENV *e, void *p)
 {
-    return (0);
+    return 0;
 }
 static ssize_t stub_pread(int fd, void *b, size_t s, off_t o)
 {
-    return (0);
+    return 0;
 }
 static ssize_t stub_pwrite(int fd, const void *b, size_t s, off_t o)
 {
-    return (0);
+    return 0;
 }
 static int stub_open(const char *a, int f, ...)
 {
-    return (0);
+    return 0;
 }
 static ssize_t stub_read(int fd, void *b, size_t s)
 {
-    return (0);
+    return 0;
 }
 static void *stub_realloc(void *p, size_t s)
 {
@@ -351,23 +351,23 @@ static void *stub_realloc(void *p, size_t s)
 }
 static int stub_rename(const char *a, const char *b)
 {
-    return (0);
+    return 0;
 }
 static int stub_seek(int fd, off_t o, int w)
 {
-    return (0);
+    return 0;
 }
 static int stub_unlink(const char *a)
 {
-    return (0);
+    return 0;
 }
 static ssize_t stub_write(int fd, const void *b, size_t s)
 {
-    return (0);
+    return 0;
 }
 static int stub_yield(u_long a, u_long b)
 {
-    return (0);
+    return 0;
 }
 static void stub_assert(const char *a, const char *b, int c)
 {
@@ -527,14 +527,14 @@ char *argv[];
     /* Minimal environment: we only need a valid ENV * for __os_*. */
     if (db_env_create(&dbenv, 0) != 0) {
         fprintf(stderr, "FAIL: db_env_create\n");
-        return (1);
+        return 1;
     }
     dbenv->set_errpfx(dbenv, "os_aio_direct");
     (void)__os_mkdir(NULL, HOME, DB_MODE_700);
     if (dbenv->open(dbenv, HOME, DB_CREATE | DB_INIT_MPOOL | DB_PRIVATE, DB_MODE_600) != 0) {
         fprintf(stderr, "FAIL: dbenv->open\n");
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     env = dbenv->env;
 
@@ -580,8 +580,8 @@ char *argv[];
 
     if (fails == 0) {
         fprintf(stderr, "os_aio_direct: PASS\n");
-        return (0);
+        return 0;
     }
     fprintf(stderr, "os_aio_direct: FAIL (%d errors)\n", fails);
-    return (1);
+    return 1;
 }

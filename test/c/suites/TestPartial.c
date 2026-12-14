@@ -36,26 +36,26 @@ static void PopulateDb(CuTest *, DB *, uint32_t, uint32_t);
 
 int TestPartialSuiteSetup(CuSuite *ct __attribute__((unused)))
 {
-    return (0);
+    return 0;
 }
 
 int TestPartialSuiteTeardown(CuSuite *ct __attribute__((unused)))
 {
-    return (0);
+    return 0;
 }
 
 int TestPartialTestSetup(CuTest *ct __attribute__((unused)))
 {
     remove(dbName);
     remove(sdbName);
-    return (0);
+    return 0;
 }
 
 int TestPartialTestTeardown(CuTest *ct __attribute__((unused)))
 {
     remove(dbName);
     remove(sdbName);
-    return (0);
+    return 0;
 }
 
 /* Test cases */
@@ -88,7 +88,7 @@ int TestDbPartialGet(CuTest *ct)
     printf("TestDbPartialGet is not supported by the build.\n");
 #endif /* HAVE_QUEUE */
 
-    return (0);
+    return 0;
 }
 
 int TestDbPartialPGet(CuTest *ct)
@@ -116,7 +116,7 @@ int TestDbPartialPGet(CuTest *ct)
 
     /* DB_CONSUME makes no sense on a secondary index, so no test. */
 
-    return (0);
+    return 0;
 }
 
 int TestCursorPartialGet(CuTest *ct)
@@ -153,7 +153,7 @@ int TestCursorPartialGet(CuTest *ct)
     CuAssert(ct, "DB->close", CloseDb(pdb) == 0);
     CuAssert(ct, "remove()", remove(dbName) == 0);
 
-    return (0);
+    return 0;
 }
 
 int TestCursorPartialPGet(CuTest *ct)
@@ -181,7 +181,7 @@ int TestCursorPartialPGet(CuTest *ct)
     CuAssert(ct, "remove()", remove(dbName) == 0);
     CuAssert(ct, "remove()", remove(sdbName) == 0);
 
-    return (0);
+    return 0;
 }
 
 /* Test utilities */
@@ -340,7 +340,7 @@ static int Getkeystring(DB *secondary __attribute__((unused)), const DBT *pkey, 
     memset(skey, 0, sizeof(DBT));
     skey->data = pdata->data;
     skey->size = pkey->size;
-    return (0);
+    return 0;
 }
 
 static void PopulateDb(CuTest *ct, DB *db, uint32_t nkeys, uint32_t ndups)

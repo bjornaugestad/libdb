@@ -174,20 +174,20 @@ static void iso_die(const char *what, int rc)
 static const char *rc_name(int rc)
 {
     if (rc == 0)
-        return ("success");
+        return "success";
     switch (rc) {
     case DB_SNAPSHOT_CONFLICT:
-        return ("DB_SNAPSHOT_CONFLICT");
+        return "DB_SNAPSHOT_CONFLICT";
     case DB_SNAPSHOT_UNSAFE:
-        return ("DB_SNAPSHOT_UNSAFE");
+        return "DB_SNAPSHOT_UNSAFE";
     case DB_LOCK_DEADLOCK:
-        return ("DB_LOCK_DEADLOCK");
+        return "DB_LOCK_DEADLOCK";
     case DB_LOCK_NOTGRANTED:
-        return ("DB_LOCK_NOTGRANTED");
+        return "DB_LOCK_NOTGRANTED";
     case DB_NOTFOUND:
-        return ("DB_NOTFOUND");
+        return "DB_NOTFOUND";
     case DB_KEYEXIST:
-        return ("DB_KEYEXIST");
+        return "DB_KEYEXIST";
     default:
         return (db_strerror(rc));
     }
@@ -313,11 +313,11 @@ static int iso_get(DB *db, DB_TXN *txn, const char *key, int *out)
     d.ulen = sizeof(buf);
     d.flags = DB_DBT_USERMEM;
     if ((rc = db->get(db, txn, &k, &d, 0)) != 0)
-        return (rc);
+        return rc;
     if (d.size < sizeof(int))
         iso_die("short record", EINVAL);
     memcpy(out, buf, sizeof(int));
-    return (0);
+    return 0;
 }
 
 static int iso_put(DB *db, DB_TXN *txn, const char *key, int val)
@@ -393,16 +393,16 @@ static int iso_state_matches(const iso_scenario *sc, const iso_state *model,
 
     for (i = 0; i < sc->ndbkeys; i++)
         if (model->v[i] != actual->v[i])
-            return (0);
+            return 0;
     /* Only a committed transaction's observations are binding. */
     for (j = 0; j < sc->ntxn; j++) {
         if (!t[j].committed)
             continue;
         for (i = t[j].obs_lo; i < t[j].obs_hi; i++)
             if (model->v[i] != actual->v[i])
-                return (0);
+                return 0;
     }
-    return (1);
+    return 1;
 }
 
 /*
@@ -428,10 +428,10 @@ static int iso_try_orders(const iso_scenario *sc, const iso_state *cur, const is
         t[i].model(&next);
         order[depth] = i;
         if (iso_try_orders(sc, &next, actual, t, used, depth + 1, ncommitted, order))
-            return (1);
+            return 1;
         used[i] = 0;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -532,7 +532,7 @@ static void *sk_t2_thread(void *arg)
     iso_finish(t, txn, rc);
     if (sk_mode == SK_CONTROL)
         sk_sync(); /* T2 done before T1 commits */
-    return (NULL);
+    return NULL;
 }
 
 static int sk_run_common(iso_scenario *sc, iso_state *initial, iso_txn *t, int one_btree,
@@ -598,7 +598,7 @@ static int sk_run_common(iso_scenario *sc, iso_state *initial, iso_txn *t, int o
         if (f < 2) {
             fprintf(stderr, "    NOTE: tree did not split;"
                             " different-pages shape not exercised\n");
-            return (-1);
+            return -1;
         }
     }
 
@@ -628,7 +628,7 @@ static int sk_run_common(iso_scenario *sc, iso_state *initial, iso_txn *t, int o
     if ((rc = pthread_join(t2, NULL)) != 0)
         iso_die("pthread_join", rc);
     (void)pthread_barrier_destroy(&sk_barrier);
-    return (0);
+    return 0;
 }
 
 static int sk_read_back(iso_scenario *sc, iso_state *actual, int one_btree, uint32_t pagesize)
@@ -652,7 +652,7 @@ static int sk_read_back(iso_scenario *sc, iso_state *actual, int one_btree, uint
             iso_die("read back", rc);
     }
     iso_env_close();
-    return (0);
+    return 0;
 }
 
 static int sk_run(iso_scenario *sc, iso_state *st, iso_txn *t, enum sk_mode mode, int one_btree,
@@ -664,7 +664,7 @@ static int sk_run(iso_scenario *sc, iso_state *st, iso_txn *t, enum sk_mode mode
     memset(&initial, 0, sizeof(initial));
     sk_mode = mode;
     if ((rc = sk_run_common(sc, &initial, t, one_btree, pagesize, pad)) != 0)
-        return (rc);
+        return rc;
     st[0] = initial;
     return (sk_read_back(sc, &st[1], one_btree, pagesize));
 }
@@ -738,7 +738,7 @@ static int g2_count_markers(DB *db, DB_TXN *txn, int *out)
     int n, rc;
 
     if ((rc = db->cursor(db, txn, &dbc, 0)) != 0)
-        return (rc);
+        return rc;
     memset(&k, 0, sizeof(k));
     memset(&d, 0, sizeof(d));
     for (n = 0; (rc = dbc->get(dbc, &k, &d, DB_NEXT)) == 0;)
@@ -746,9 +746,9 @@ static int g2_count_markers(DB *db, DB_TXN *txn, int *out)
             n++;
     (void)dbc->close(dbc);
     if (rc != DB_NOTFOUND)
-        return (rc);
+        return rc;
     *out = n;
-    return (0);
+    return 0;
 }
 
 static int g2_antidep(iso_scenario *sc, iso_state *st, iso_txn *t)
@@ -805,7 +805,7 @@ static int g2_antidep(iso_scenario *sc, iso_state *st, iso_txn *t)
     if ((rc = g2_count_markers(dbs[0], NULL, &st[1].v[0])) != 0)
         iso_die("read back", rc);
     iso_env_close();
-    return (0);
+    return 0;
 }
 
 /*
@@ -869,7 +869,7 @@ static int ph_count_markers(DB *db, DB_TXN *txn, int *out)
     int n, rc;
 
     if ((rc = db->cursor(db, txn, &dbc, 0)) != 0)
-        return (rc);
+        return rc;
     memset(&k, 0, sizeof(k));
     memset(&d, 0, sizeof(d));
     for (n = 0; (rc = dbc->get(dbc, &k, &d, DB_NEXT)) == 0;)
@@ -877,9 +877,9 @@ static int ph_count_markers(DB *db, DB_TXN *txn, int *out)
             n++;
     (void)dbc->close(dbc);
     if (rc != DB_NOTFOUND)
-        return (rc);
+        return rc;
     *out = n;
-    return (0);
+    return 0;
 }
 
 static int phantom_pages(iso_scenario *sc, iso_state *st, iso_txn *t)
@@ -923,7 +923,7 @@ static int phantom_pages(iso_scenario *sc, iso_state *st, iso_txn *t)
     if (leaves < 2) {
         fprintf(stderr, "    NOTE: tree did not split; "
                         "different-pages phantom shape NOT exercised\n");
-        return (-1);
+        return -1;
     }
 
     memset(&st[0], 0, sizeof(st[0]));
@@ -950,7 +950,7 @@ static int phantom_pages(iso_scenario *sc, iso_state *st, iso_txn *t)
                     "predicate is broken, every verdict from this "
                     "scenario would be meaningless\n",
                     probe);
-            return (-1);
+            return -1;
         }
         memset(&pk, 0, sizeof(pk));
         pk.data = (void *)"a_mark_probe";
@@ -964,7 +964,7 @@ static int phantom_pages(iso_scenario *sc, iso_state *st, iso_txn *t)
                     "    FAIL predicate self-check: %d "
                     "markers after delete, expected 0\n",
                     probe);
-            return (-1);
+            return -1;
         }
     }
 
@@ -1000,7 +1000,7 @@ static int phantom_pages(iso_scenario *sc, iso_state *st, iso_txn *t)
     if ((rc = ph_count_markers(dbs[0], NULL, &st[1].v[0])) != 0)
         iso_die("read back", rc);
     iso_env_close();
-    return (0);
+    return 0;
 }
 
 /*
@@ -1103,7 +1103,7 @@ static int read_only_anomaly(iso_scenario *sc, iso_state *st, iso_txn *t)
         (rc = iso_get(dbs[1], NULL, "bal", &st[1].v[RO_Y])) != 0)
         iso_die("read back", rc);
     iso_env_close();
-    return (0);
+    return 0;
 }
 
 /*
@@ -1159,7 +1159,7 @@ static int lost_update(iso_scenario *sc, iso_state *st, iso_txn *t)
     if ((rc = iso_get(dbs[0], NULL, "n", &st[1].v[0])) != 0)
         iso_die("read back", rc);
     iso_env_close();
-    return (0);
+    return 0;
 }
 
 /*
@@ -1212,7 +1212,7 @@ static int read_your_writes(iso_scenario *sc, iso_state *st, iso_txn *t)
     if ((rc = iso_get(dbs[0], NULL, "k", &st[1].v[0])) != 0)
         iso_die("read back", rc);
     iso_env_close();
-    return (0);
+    return 0;
 }
 
 /*
@@ -1284,12 +1284,12 @@ static int run_one_attempt(iso_scenario *sc, int attempt, int report)
     memset(st, 0, sizeof(st));
 
     if ((skipped = sc->run(sc, st, txns)) != 0)
-        return (-1);
+        return -1;
 
     serializable = iso_serializable(sc, &st[0], &st[1], txns, order, &ncommitted);
 
     if (!report && serializable)
-        return (1);
+        return 1;
 
     if (sc->attempts > 1)
         printf("    attempt %d/%d:\n", attempt + 1, sc->attempts);
@@ -1305,7 +1305,7 @@ static int run_one_attempt(iso_scenario *sc, int attempt, int report)
         printf(")");
     }
     printf("\n");
-    return (serializable);
+    return serializable;
 }
 
 /*
@@ -1348,7 +1348,7 @@ static int run_scenario(iso_scenario *sc)
         if (r < 0) {
             printf("    SKIP: scenario shape could not be "
                    "established\n\n");
-            return (0);
+            return 0;
         }
         if (r == 0) {
             violations++;
@@ -1382,7 +1382,7 @@ static int run_scenario(iso_scenario *sc)
             printf("    FAIL: no serial order of the committed "
                    "transactions produces the observed state -- "
                    "this history is NOT serializable.\n\n");
-        return (1);
+        return 1;
     }
     if (expect_fail)
         printf("    XFAIL (%s%s): the committed history is not "
@@ -1392,7 +1392,7 @@ static int run_scenario(iso_scenario *sc)
                sc->issue ? sc->issue : "");
     else
         printf("    PASS\n\n");
-    return (0);
+    return 0;
 }
 
 int main(int argc, char **argv)
@@ -1410,14 +1410,14 @@ int main(int argc, char **argv)
         else if (lvl != NULL) {
             fprintf(stderr, "ISO_LEVEL must be snapshot or "
                             "serializable\n");
-            return (2);
+            return 2;
         }
     }
     if (argc == 2 && strcmp(argv[1], "--list") == 0) {
         for (i = 0; i < NSCENARIOS; i++)
             printf("%s%s\n", scenarios[i].name,
                    iso_expect_fail(&scenarios[i]) ? "\t(expect-fail)" : "");
-        return (0);
+        return 0;
     }
 
     setvbuf(stdout, NULL, _IOLBF, 0);
@@ -1444,7 +1444,7 @@ int main(int argc, char **argv)
                     break;
             if (i == NSCENARIOS) {
                 fprintf(stderr, "unknown scenario: %s\n", argv[j]);
-                return (2);
+                return 2;
             }
             failures += run_scenario(&scenarios[i]);
             ran++;
@@ -1452,5 +1452,5 @@ int main(int argc, char **argv)
     }
 
     printf("%d scenario(s) run, %d unexpected outcome(s)\n", ran, failures);
-    return (failures != 0);
+    return failures != 0;
 }

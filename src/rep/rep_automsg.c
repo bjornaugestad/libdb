@@ -17,7 +17,7 @@ int __rep_bulk_marshal(ENV *env, __rep_bulk_args *argp, uint8_t *bp, size_t max,
     uint8_t *start;
 
     if (max < __REP_BULK_SIZE + (size_t)argp->bulkdata.size)
-        return (ENOMEM);
+        return ENOMEM;
     start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->len);
@@ -30,7 +30,7 @@ int __rep_bulk_marshal(ENV *env, __rep_bulk_args *argp, uint8_t *bp, size_t max,
     }
 
     *lenp = (size_t)(bp - start);
-    return (0);
+    return 0;
 }
 
 /*
@@ -59,11 +59,11 @@ int __rep_bulk_unmarshal(ENV *env, __rep_bulk_args *argp, uint8_t *bp, size_t ma
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5200", "Not enough input bytes to fill a __rep_bulk message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -75,7 +75,7 @@ int __rep_control_marshal(ENV *env, __rep_control_args *argp, uint8_t *bp, size_
     uint8_t *start;
 
     if (max < __REP_CONTROL_SIZE)
-        return (ENOMEM);
+        return ENOMEM;
     start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->rep_version);
@@ -89,7 +89,7 @@ int __rep_control_marshal(ENV *env, __rep_control_args *argp, uint8_t *bp, size_
     DB_HTONL_COPYOUT(env, bp, argp->flags);
 
     *lenp = (size_t)(bp - start);
-    return (0);
+    return 0;
 }
 
 /*
@@ -113,11 +113,11 @@ int __rep_control_unmarshal(ENV *env, __rep_control_args *argp, uint8_t *bp, siz
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5201", "Not enough input bytes to fill a __rep_control message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -129,13 +129,13 @@ int __rep_egen_marshal(ENV *env, __rep_egen_args *argp, uint8_t *bp, size_t max,
     uint8_t *start;
 
     if (max < __REP_EGEN_SIZE)
-        return (ENOMEM);
+        return ENOMEM;
     start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->egen);
 
     *lenp = (size_t)(bp - start);
-    return (0);
+    return 0;
 }
 
 /*
@@ -150,11 +150,11 @@ int __rep_egen_unmarshal(ENV *env, __rep_egen_args *argp, uint8_t *bp, size_t ma
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5202", "Not enough input bytes to fill a __rep_egen message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -169,7 +169,7 @@ int __rep_fileinfo_marshal(ENV *env, uint32_t version, __rep_fileinfo_args *argp
 
     if (max < __REP_FILEINFO_SIZE + (size_t)argp->uid.size + (size_t)argp->info.size +
                   (size_t)argp->dir.size)
-        return (ENOMEM);
+        return ENOMEM;
     start = bp;
 
     copy_only = 0;
@@ -239,7 +239,7 @@ int __rep_fileinfo_marshal(ENV *env, uint32_t version, __rep_fileinfo_args *argp
     }
 
     *lenp = (size_t)(bp - start);
-    return (0);
+    return 0;
 }
 
 /*
@@ -258,7 +258,7 @@ int __rep_fileinfo_unmarshal(ENV *env, uint32_t version, __rep_fileinfo_args **a
     if (max < needed)
         goto too_few;
     if ((ret = __os_malloc(env, sizeof(*argp), &argp)) != 0)
-        return (ret);
+        return ret;
 
     copy_only = 0;
     if (version < DB_REPVERSION_47)
@@ -341,11 +341,11 @@ int __rep_fileinfo_unmarshal(ENV *env, uint32_t version, __rep_fileinfo_args **a
     if (nextp != NULL)
         *nextp = bp;
     *argpp = argp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5203", "Not enough input bytes to fill a __rep_fileinfo message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -359,7 +359,7 @@ int __rep_fileinfo_v6_marshal(ENV *env, uint32_t version, __rep_fileinfo_v6_args
     uint8_t *start;
 
     if (max < __REP_FILEINFO_V6_SIZE + (size_t)argp->uid.size + (size_t)argp->info.size)
-        return (ENOMEM);
+        return ENOMEM;
     start = bp;
 
     copy_only = 0;
@@ -420,7 +420,7 @@ int __rep_fileinfo_v6_marshal(ENV *env, uint32_t version, __rep_fileinfo_v6_args
     }
 
     *lenp = (size_t)(bp - start);
-    return (0);
+    return 0;
 }
 
 /*
@@ -439,7 +439,7 @@ int __rep_fileinfo_v6_unmarshal(ENV *env, uint32_t version, __rep_fileinfo_v6_ar
     if (max < needed)
         goto too_few;
     if ((ret = __os_malloc(env, sizeof(*argp), &argp)) != 0)
-        return (ret);
+        return ret;
 
     copy_only = 0;
     if (version < DB_REPVERSION_47)
@@ -509,11 +509,11 @@ int __rep_fileinfo_v6_unmarshal(ENV *env, uint32_t version, __rep_fileinfo_v6_ar
     if (nextp != NULL)
         *nextp = bp;
     *argpp = argp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5204", "Not enough input bytes to fill a __rep_fileinfo_v6 message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -526,14 +526,14 @@ int __rep_grant_info_marshal(ENV *env, __rep_grant_info_args *argp, uint8_t *bp,
     uint8_t *start;
 
     if (max < __REP_GRANT_INFO_SIZE)
-        return (ENOMEM);
+        return ENOMEM;
     start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->msg_sec);
     DB_HTONL_COPYOUT(env, bp, argp->msg_nsec);
 
     *lenp = (size_t)(bp - start);
-    return (0);
+    return 0;
 }
 
 /*
@@ -550,11 +550,11 @@ int __rep_grant_info_unmarshal(ENV *env, __rep_grant_info_args *argp, uint8_t *b
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5205", "Not enough input bytes to fill a __rep_grant_info message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -566,14 +566,14 @@ int __rep_logreq_marshal(ENV *env, __rep_logreq_args *argp, uint8_t *bp, size_t 
     uint8_t *start;
 
     if (max < __REP_LOGREQ_SIZE)
-        return (ENOMEM);
+        return ENOMEM;
     start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->endlsn.file);
     DB_HTONL_COPYOUT(env, bp, argp->endlsn.offset);
 
     *lenp = (size_t)(bp - start);
-    return (0);
+    return 0;
 }
 
 /*
@@ -590,11 +590,11 @@ int __rep_logreq_unmarshal(ENV *env, __rep_logreq_args *argp, uint8_t *bp, size_
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5206", "Not enough input bytes to fill a __rep_logreq message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -606,13 +606,13 @@ int __rep_newfile_marshal(ENV *env, __rep_newfile_args *argp, uint8_t *bp, size_
     uint8_t *start;
 
     if (max < __REP_NEWFILE_SIZE)
-        return (ENOMEM);
+        return ENOMEM;
     start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->version);
 
     *lenp = (size_t)(bp - start);
-    return (0);
+    return 0;
 }
 
 /*
@@ -628,11 +628,11 @@ int __rep_newfile_unmarshal(ENV *env, __rep_newfile_args *argp, uint8_t *bp, siz
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5207", "Not enough input bytes to fill a __rep_newfile message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -646,7 +646,7 @@ int __rep_update_marshal(ENV *env, uint32_t version, __rep_update_args *argp, ui
     uint8_t *start;
 
     if (max < __REP_UPDATE_SIZE)
-        return (ENOMEM);
+        return ENOMEM;
     start = bp;
 
     copy_only = 0;
@@ -673,7 +673,7 @@ int __rep_update_marshal(ENV *env, uint32_t version, __rep_update_args *argp, ui
         DB_HTONL_COPYOUT(env, bp, argp->num_files);
 
     *lenp = (size_t)(bp - start);
-    return (0);
+    return 0;
 }
 
 /*
@@ -690,7 +690,7 @@ int __rep_update_unmarshal(ENV *env, uint32_t version, __rep_update_args **argpp
     if (max < __REP_UPDATE_SIZE)
         goto too_few;
     if ((ret = __os_malloc(env, sizeof(*argp), &argp)) != 0)
-        return (ret);
+        return ret;
 
     copy_only = 0;
     if (version < DB_REPVERSION_47)
@@ -718,11 +718,11 @@ int __rep_update_unmarshal(ENV *env, uint32_t version, __rep_update_args **argpp
     if (nextp != NULL)
         *nextp = bp;
     *argpp = argp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5208", "Not enough input bytes to fill a __rep_update message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -735,7 +735,7 @@ int __rep_vote_info_marshal(ENV *env, __rep_vote_info_args *argp, uint8_t *bp, s
     uint8_t *start;
 
     if (max < __REP_VOTE_INFO_SIZE)
-        return (ENOMEM);
+        return ENOMEM;
     start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->egen);
@@ -747,7 +747,7 @@ int __rep_vote_info_marshal(ENV *env, __rep_vote_info_args *argp, uint8_t *bp, s
     DB_HTONL_COPYOUT(env, bp, argp->data_gen);
 
     *lenp = (size_t)(bp - start);
-    return (0);
+    return 0;
 }
 
 /*
@@ -769,11 +769,11 @@ int __rep_vote_info_unmarshal(ENV *env, __rep_vote_info_args *argp, uint8_t *bp,
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5209", "Not enough input bytes to fill a __rep_vote_info message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -786,7 +786,7 @@ int __rep_vote_info_v5_marshal(ENV *env, __rep_vote_info_v5_args *argp, uint8_t 
     uint8_t *start;
 
     if (max < __REP_VOTE_INFO_V5_SIZE)
-        return (ENOMEM);
+        return ENOMEM;
     start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->egen);
@@ -796,7 +796,7 @@ int __rep_vote_info_v5_marshal(ENV *env, __rep_vote_info_v5_args *argp, uint8_t 
     DB_HTONL_COPYOUT(env, bp, argp->tiebreaker);
 
     *lenp = (size_t)(bp - start);
-    return (0);
+    return 0;
 }
 
 /*
@@ -816,11 +816,11 @@ int __rep_vote_info_v5_unmarshal(ENV *env, __rep_vote_info_v5_args *argp, uint8_
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5210", "Not enough input bytes to fill a __rep_vote_info_v5 message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -847,11 +847,11 @@ int __rep_lsn_hist_key_unmarshal(ENV *env, __rep_lsn_hist_key_args *argp, uint8_
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5211", "Not enough input bytes to fill a __rep_lsn_hist_key message"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -884,9 +884,9 @@ int __rep_lsn_hist_data_unmarshal(ENV *env, __rep_lsn_hist_data_args *argp, uint
 
     if (nextp != NULL)
         *nextp = bp;
-    return (0);
+    return 0;
 
 too_few:
     __db_errx(env, DB_STR("5212", "Not enough input bytes to fill a __rep_lsn_hist_data message"));
-    return (EINVAL);
+    return EINVAL;
 }

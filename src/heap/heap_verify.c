@@ -33,7 +33,7 @@ int __heap_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HEAPMETA *meta, db_pgno_t pgno, 
     int isbad, ret;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
-        return (ret);
+        return ret;
 
     isbad = 0;
     /*
@@ -105,7 +105,7 @@ err:
     if (LF_ISSET(DB_SALVAGE))
         ret = __db_salvage_markdone(vdp, pgno);
 
-    return (ret == 0 && isbad == 1 ? DB_VERIFY_BAD : ret);
+    return ret == 0 && isbad == 1 ? DB_VERIFY_BAD : ret;
 }
 
 /*
@@ -135,7 +135,7 @@ int __heap_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t fla
 
     if (TYPE(h) == P_IHEAP)
         /* Nothing to verify on a region page. */
-        return (0);
+        return 0;
 
     offtbl = HEAP_OFFSETTBL(dbp, h);
 
@@ -220,7 +220,7 @@ int __heap_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t fla
 
 err:
     __os_free(dbp->env, offsets);
-    return (ret);
+    return ret;
 }
 
 static int __heap_verify_offset_cmp(const void *off1, const void *off2)
@@ -243,7 +243,7 @@ int __heap_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
     isbad = 0;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, PGNO_BASE_MD, &pip)) != 0)
-        return (ret);
+        return ret;
 
     if (pip->type != P_HEAPMETA) {
         EPRINT((dbp->env, DB_STR_A("1162", "Page %lu: heap database has no meta page", "%lu"),
@@ -269,7 +269,7 @@ int __heap_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
 
         if ((ret = __db_vrfy_putpageinfo(dbp->env, vdp, pip)) != 0 ||
             (ret = __db_vrfy_getpageinfo(vdp, i, &pip)) != 0)
-            return (ret);
+            return ret;
         if (i != next_region && pip->type != P_HEAP && pip->type != P_INVALID) {
             EPRINT(
                 (dbp->env,
@@ -303,8 +303,8 @@ int __heap_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
 
 err:
     if ((ret = __db_vrfy_putpageinfo(dbp->env, vdp, pip)) != 0)
-        return (ret);
-    return (isbad == 1 ? DB_VERIFY_BAD : 0);
+        return ret;
+    return isbad == 1 ? DB_VERIFY_BAD : 0;
 }
 
 /*
@@ -362,7 +362,7 @@ int __heap_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *han
 
 err:
     if ((t_ret = __db_salvage_markdone(vdp, pgno)) != 0)
-        return (t_ret);
+        return t_ret;
     return ((ret == 0 && err_ret != 0) ? err_ret : ret);
 }
 
@@ -403,7 +403,7 @@ static int __heap_safe_gsplit(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_indx_t i, D
         if (F_ISSET(&hdr->std_hdr, HEAP_RECLAST))
             break;
         if (gotpg && (ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0)
-            return (ret);
+            return ret;
         gotpg = 0;
         if ((ret = __memp_fget(mpf, &hdr->nextpg, vdp->thread_info, NULL, 0, &h)) != 0)
             goto err;
@@ -415,7 +415,7 @@ err:
     if (gotpg && (t_ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0 &&
         ret == 0)
         t_ret = ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -438,5 +438,5 @@ int __heap_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, HEAPMETA *heapmeta, DB *pgset)
     for (pgno = 1; pgno <= last; pgno++)
         if ((ret = __db_vrfy_pgset_inc(pgset, vdp->thread_info, vdp->txn, pgno)) != 0)
             break;
-    return (ret);
+    return ret;
 }

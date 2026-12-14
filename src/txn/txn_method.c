@@ -27,7 +27,7 @@ int __txn_env_create(DB_ENV *dbenv)
 	 */
     dbenv->tx_max = 0;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -56,7 +56,7 @@ int __txn_get_tx_max(DB_ENV *dbenv, uint32_t *tx_maxp)
         *tx_maxp = ((DB_TXNREGION *)env->tx_handle->reginfo.primary)->maxtxns;
     } else
         *tx_maxp = dbenv->tx_max;
-    return (0);
+    return 0;
 }
 
 /*
@@ -74,7 +74,7 @@ int __txn_set_tx_max(DB_ENV *dbenv, uint32_t tx_max)
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_tx_max");
 
     dbenv->tx_max = tx_max;
-    return (0);
+    return 0;
 }
 
 /*
@@ -83,7 +83,7 @@ int __txn_set_tx_max(DB_ENV *dbenv, uint32_t tx_max)
 int __txn_get_tx_timestamp(DB_ENV *dbenv, time_t *timestamp)
 {
     *timestamp = dbenv->tx_timestamp;
-    return (0);
+    return 0;
 }
 
 /*
@@ -101,5 +101,5 @@ int __txn_set_tx_timestamp(DB_ENV *dbenv, time_t *timestamp)
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_tx_timestamp");
 
     dbenv->tx_timestamp = *timestamp;
-    return (0);
+    return 0;
 }

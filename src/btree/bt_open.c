@@ -78,7 +78,7 @@ int __bam_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
         __db_errx(dbp->env,
                   DB_STR("1006",
                          "prefix comparison may not be specified for default comparison routine"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /*
@@ -91,7 +91,7 @@ int __bam_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
             dbp->env,
             DB_STR_A("1007", "bt_minkey value of %lu too high for page size of %lu", "%lu %lu"),
             (u_long)t->bt_minkey, (u_long)dbp->pgsize);
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* Start up the tree. */
@@ -124,26 +124,26 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
         __db_errx(env,
                   DB_STR_A("1008", "%s: btree version %lu requires a version upgrade", "%s %lu"),
                   name, (u_long)vers);
-        return (DB_OLD_VERSION);
+        return DB_OLD_VERSION;
     case 8:
     case 9:
         break;
     default:
         __db_errx(env, DB_STR_A("1009", "%s: unsupported btree version: %lu", "%s %lu"), name,
                   (u_long)vers);
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* Swap the page if we need to. */
     if (F_ISSET(dbp, DB_AM_SWAP) && (ret = __bam_mswap(env, (PAGE *)btm)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Check application info against metadata info, and set info, flags,
 	 * and type based on metadata info.
 	 */
     if ((ret = __db_fchk(env, "DB->open", btm->dbmeta.flags, BTM_MASK)) != 0)
-        return (ret);
+        return ret;
 
     if (F_ISSET(&btm->dbmeta, BTM_RECNO)) {
         if (dbp->type == DB_BTREE)
@@ -164,7 +164,7 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
             env,
             DB_STR_A("1010", "%s: DB_DUP specified to open method but not set in database", "%s"),
             name);
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (F_ISSET(&btm->dbmeta, BTM_RECNUM)) {
@@ -173,13 +173,13 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
         F_SET(dbp, DB_AM_RECNUM);
 
         if ((ret = __db_fcchk(env, "DB->open", dbp->flags, DB_AM_DUP, DB_AM_RECNUM)) != 0)
-            return (ret);
+            return ret;
     } else if (F_ISSET(dbp, DB_AM_RECNUM)) {
         __db_errx(env,
                   DB_STR_A("1011", "%s: DB_RECNUM specified to open method but not set in database",
                            "%s"),
                   name);
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (F_ISSET(&btm->dbmeta, BTM_FIXEDLEN)) {
@@ -192,7 +192,7 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
                            "%s: DB_FIXEDLEN specified to open method but not set in database",
                            "%s"),
                   name);
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (F_ISSET(&btm->dbmeta, BTM_RENUMBER)) {
@@ -205,7 +205,7 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
                            "%s: DB_RENUMBER specified to open method but not set in database",
                            "%s"),
                   name);
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (F_ISSET(&btm->dbmeta, BTM_SUBDB))
@@ -215,7 +215,7 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
             env,
             DB_STR_A("1014", "%s: multiple databases specified but not supported by file", "%s"),
             name);
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (F_ISSET(&btm->dbmeta, BTM_DUPSORT)) {
@@ -227,7 +227,7 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
             env,
             DB_STR_A("1015", "%s: duplicate sort specified but not supported in database", "%s"),
             name);
-        return (EINVAL);
+        return EINVAL;
     }
 
 #ifdef HAVE_COMPRESSION
@@ -235,7 +235,7 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
         F_SET(dbp, DB_AM_COMPRESS);
         if ((BTREE *)dbp->bt_internal != NULL && !DB_IS_COMPRESSED(dbp) &&
             (ret = __bam_set_bt_compress(dbp, NULL, NULL)) != 0)
-            return (ret);
+            return ret;
     } else {
         if ((BTREE *)dbp->bt_internal != NULL && DB_IS_COMPRESSED(dbp)) {
             __db_errx(env,
@@ -243,14 +243,14 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
                                "%s: compresssion specified to open method but not set in database",
                                "%s"),
                       name);
-            return (EINVAL);
+            return EINVAL;
         }
     }
 #else
     if (F_ISSET(&btm->dbmeta, BTM_COMPRESS)) {
         __db_errx(env, DB_STR_A("1017", "%s: compression support has not been compiled in", "%s"),
                   name);
-        return (EINVAL);
+        return EINVAL;
     }
 #endif
 
@@ -260,14 +260,14 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
     /* Copy the file's ID. */
     memcpy(dbp->fileid, btm->dbmeta.uid, DB_FILE_ID_LEN);
 
-    return (0);
+    return 0;
 
 wrong_type:
     if (dbp->type == DB_BTREE)
         __db_errx(env, DB_STR("1018", "open method type is Btree, database type is Recno"));
     else
         __db_errx(env, DB_STR("1019", "open method type is Recno, database type is Btree"));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -294,7 +294,7 @@ int __bam_read_root(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t base_pgn
 
     /* Get a cursor.  */
     if ((ret = __db_cursor(dbp, ip, txn, &dbc, F_ISSET(dbp, DB_AM_RECOVER) ? DB_RECOVER : 0)) != 0)
-        return (ret);
+        return ret;
 
     /* Get the metadata page. */
     if ((ret = __db_lget(dbc, 0, base_pgno, DB_LOCK_READ, 0, &metalock)) != 0)
@@ -361,7 +361,7 @@ err: /* Put the metadata page back. */
 
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -468,7 +468,7 @@ int __bam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         /* Build the meta-data page. */
         pgno = PGNO_BASE_MD;
         if ((ret = __memp_fget(mpf, &pgno, ip, txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &meta)) != 0)
-            return (ret);
+            return ret;
         LSN_NOT_LOGGED(lsn);
         __bam_init_meta(dbp, meta, PGNO_BASE_MD, &lsn);
         meta->root = 1;
@@ -503,7 +503,7 @@ int __bam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         pdbt.data = &pginfo;
         pdbt.size = sizeof(pginfo);
         if ((ret = __os_calloc(env, 1, dbp->pgsize, &buf)) != 0)
-            return (ret);
+            return ret;
         meta = (BTMETA *)buf;
         LSN_NOT_LOGGED(lsn);
         __bam_init_meta(dbp, meta, PGNO_BASE_MD, &lsn);
@@ -543,7 +543,7 @@ err:
         if (root != NULL && (t_ret = __memp_fput(mpf, ip, root, dbp->priority)) != 0 && ret == 0)
             ret = t_ret;
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -570,7 +570,7 @@ int __bam_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
     root = NULL;
 
     if ((ret = __db_cursor(mdbp, ip, txn, &dbc, CDB_LOCKING(env) ? DB_WRITECURSOR : 0)) != 0)
-        return (ret);
+        return ret;
 
     /* Get, and optionally create the metadata page. */
     if ((ret = __db_lget(dbc, 0, dbp->meta_pgno, DB_LOCK_WRITE, 0, &metalock)) != 0)
@@ -622,5 +622,5 @@ err:
     if (dbc != NULL)
         if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
             ret = t_ret;
-    return (ret);
+    return ret;
 }

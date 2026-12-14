@@ -91,7 +91,7 @@ int __db_lo_rank(int alloc_id)
     case MTX_MUTEX_TEST:
     case MTX_TXN_COMMIT:
     case MTX_REP_WAITER:
-        return (DB_LO_RANK_EXEMPT);
+        return DB_LO_RANK_EXEMPT;
 
     /*
 	 * A buffer's mtx_buf is a PAGE PIN, not an ordered latch, and this is
@@ -122,7 +122,7 @@ int __db_lo_rank(int alloc_id)
 	 * remaining work in the report rather than papered over here.
 	 */
     case MTX_MPOOL_BH:
-        return (DB_LO_RANK_EXEMPT);
+        return DB_LO_RANK_EXEMPT;
 
     /*
 	 * The env region latch -- and, because of the aliasing documented in
@@ -135,14 +135,14 @@ int __db_lo_rank(int alloc_id)
     case MTX_ENV_REGION:
     case MTX_TXN_REGION:
     case MTX_LOG_REGION:
-        return (DB_LO_RANK_UNRANKED);
+        return DB_LO_RANK_UNRANKED;
 
     /*
 	 * The mpool region latch is an ALLOCATOR latch, taken innermost, not a
 	 * peer of the env region.  See DB_LO_RANK_ALLOC in lock_order.h.
 	 */
     case MTX_MPOOL_REGION:
-        return (DB_LO_RANK_ALLOC);
+        return DB_LO_RANK_ALLOC;
 
     /*
 	 * PROCESS-LOCAL LATCHES -- a separate domain from the shared-region
@@ -187,7 +187,7 @@ int __db_lo_rank(int alloc_id)
     case MTX_TCL_EVENTS:
     case MTX_TXN_ACTIVE:
     case MTX_MPOOL_AIO:
-        return (DB_LO_RANK_UNRANKED);
+        return DB_LO_RANK_UNRANKED;
 
     /* Shared-region latches that sit above the lock/mpool internals. */
     case MTX_LOG_FILENAME:
@@ -200,7 +200,7 @@ int __db_lo_rank(int alloc_id)
     case MTX_REP_EVENT:
     case MTX_REP_START:
     case MTX_REPMGR:
-        return (DB_LO_RANK_HANDLE);
+        return DB_LO_RANK_HANDLE;
 
     /*
 	 * Lock partitions and locker stripes.  Both are MTX_LOCK_REGION (see
@@ -210,16 +210,16 @@ int __db_lo_rank(int alloc_id)
 	 * every LOCK_LOCKERS would report (dbinc/lock.h:381-390).
 	 */
     case MTX_LOCK_REGION:
-        return (DB_LO_RANK_LOCK_PART);
+        return DB_LO_RANK_LOCK_PART;
 
     case MTX_MPOOL_FILE_BUCKET:
-        return (DB_LO_RANK_MPOOL_FILE);
+        return DB_LO_RANK_MPOOL_FILE;
 
     case MTX_MPOOL_HASH_BUCKET:
-        return (DB_LO_RANK_MPOOL_HASH);
+        return DB_LO_RANK_MPOOL_HASH;
 
     case MTX_TXN_MVCC:
-        return (DB_LO_RANK_TXN_MVCC);
+        return DB_LO_RANK_TXN_MVCC;
 
     /*
 	 * MPOOLFILE's mutex, despite the "HANDLE" in its name, is a LEAF
@@ -234,14 +234,14 @@ int __db_lo_rank(int alloc_id)
 	 * while holding mfp->mutex or vice versa.
 	 */
     case MTX_MPOOLFILE_HANDLE:
-        return (DB_LO_RANK_MPOOL_FILECNT);
+        return DB_LO_RANK_MPOOL_FILECNT;
 
     case MTX_MUTEX_REGION:
-        return (DB_LO_RANK_MUTEX_REGION);
+        return DB_LO_RANK_MUTEX_REGION;
 
     default:
         /* Unknown id: do not check it rather than check it wrongly. */
-        return (DB_LO_RANK_EXEMPT);
+        return DB_LO_RANK_EXEMPT;
     }
 }
 
@@ -261,11 +261,11 @@ static int lo_alloc_id(ENV *env, db_mutex_t mutex)
     DB_MUTEX *mutexp;
 
     if (!MUTEX_ON(env))
-        return (0);
+        return 0;
     mutexp = MUTEXP_SET(env, mutex);
-    return (mutexp->alloc_id);
+    return mutexp->alloc_id;
 #else
-    return (0);
+    return 0;
 #endif
 }
 
@@ -273,85 +273,85 @@ static const char *lo_name(int alloc_id)
 {
     switch (alloc_id) {
     case MTX_APPLICATION:
-        return ("MTX_APPLICATION");
+        return "MTX_APPLICATION";
     case MTX_ATOMIC_EMULATION:
-        return ("MTX_ATOMIC_EMULATION");
+        return "MTX_ATOMIC_EMULATION";
     case MTX_DB_HANDLE:
-        return ("MTX_DB_HANDLE");
+        return "MTX_DB_HANDLE";
     case MTX_ENV_DBLIST:
-        return ("MTX_ENV_DBLIST");
+        return "MTX_ENV_DBLIST";
     case MTX_ENV_EXCLDBLIST:
-        return ("MTX_ENV_EXCLDBLIST");
+        return "MTX_ENV_EXCLDBLIST";
     case MTX_ENV_HANDLE:
-        return ("MTX_ENV_HANDLE");
+        return "MTX_ENV_HANDLE";
     case MTX_ENV_REGION:
-        return ("MTX_ENV_REGION");
+        return "MTX_ENV_REGION";
     case MTX_LOCK_REGION:
-        return ("MTX_LOCK_REGION");
+        return "MTX_LOCK_REGION";
     case MTX_LOGICAL_LOCK:
-        return ("MTX_LOGICAL_LOCK");
+        return "MTX_LOGICAL_LOCK";
     case MTX_LOG_FILENAME:
-        return ("MTX_LOG_FILENAME");
+        return "MTX_LOG_FILENAME";
     case MTX_LOG_FLUSH:
-        return ("MTX_LOG_FLUSH");
+        return "MTX_LOG_FLUSH";
     case MTX_LOG_HANDLE:
-        return ("MTX_LOG_HANDLE");
+        return "MTX_LOG_HANDLE";
     case MTX_LOG_REGION:
-        return ("MTX_LOG_REGION");
+        return "MTX_LOG_REGION";
     case MTX_MPOOLFILE_HANDLE:
-        return ("MTX_MPOOLFILE_HANDLE");
+        return "MTX_MPOOLFILE_HANDLE";
     case MTX_MPOOL_BH:
-        return ("MTX_MPOOL_BH");
+        return "MTX_MPOOL_BH";
     case MTX_MPOOL_FH:
-        return ("MTX_MPOOL_FH");
+        return "MTX_MPOOL_FH";
     case MTX_MPOOL_FILE_BUCKET:
-        return ("MTX_MPOOL_FILE_BUCKET");
+        return "MTX_MPOOL_FILE_BUCKET";
     case MTX_MPOOL_HANDLE:
-        return ("MTX_MPOOL_HANDLE");
+        return "MTX_MPOOL_HANDLE";
     case MTX_MPOOL_HASH_BUCKET:
-        return ("MTX_MPOOL_HASH_BUCKET");
+        return "MTX_MPOOL_HASH_BUCKET";
     case MTX_MPOOL_REGION:
-        return ("MTX_MPOOL_REGION");
+        return "MTX_MPOOL_REGION";
     case MTX_MUTEX_REGION:
-        return ("MTX_MUTEX_REGION");
+        return "MTX_MUTEX_REGION";
     case MTX_MUTEX_TEST:
-        return ("MTX_MUTEX_TEST");
+        return "MTX_MUTEX_TEST";
     case MTX_REP_CHKPT:
-        return ("MTX_REP_CHKPT");
+        return "MTX_REP_CHKPT";
     case MTX_REP_DATABASE:
-        return ("MTX_REP_DATABASE");
+        return "MTX_REP_DATABASE";
     case MTX_REP_DIAG:
-        return ("MTX_REP_DIAG");
+        return "MTX_REP_DIAG";
     case MTX_REP_EVENT:
-        return ("MTX_REP_EVENT");
+        return "MTX_REP_EVENT";
     case MTX_REP_REGION:
-        return ("MTX_REP_REGION");
+        return "MTX_REP_REGION";
     case MTX_REP_START:
-        return ("MTX_REP_START");
+        return "MTX_REP_START";
     case MTX_REP_WAITER:
-        return ("MTX_REP_WAITER");
+        return "MTX_REP_WAITER";
     case MTX_REPMGR:
-        return ("MTX_REPMGR");
+        return "MTX_REPMGR";
     case MTX_SEQUENCE:
-        return ("MTX_SEQUENCE");
+        return "MTX_SEQUENCE";
     case MTX_TWISTER:
-        return ("MTX_TWISTER");
+        return "MTX_TWISTER";
     case MTX_TCL_EVENTS:
-        return ("MTX_TCL_EVENTS");
+        return "MTX_TCL_EVENTS";
     case MTX_TXN_ACTIVE:
-        return ("MTX_TXN_ACTIVE");
+        return "MTX_TXN_ACTIVE";
     case MTX_TXN_CHKPT:
-        return ("MTX_TXN_CHKPT");
+        return "MTX_TXN_CHKPT";
     case MTX_TXN_COMMIT:
-        return ("MTX_TXN_COMMIT");
+        return "MTX_TXN_COMMIT";
     case MTX_TXN_MVCC:
-        return ("MTX_TXN_MVCC");
+        return "MTX_TXN_MVCC";
     case MTX_TXN_REGION:
-        return ("MTX_TXN_REGION");
+        return "MTX_TXN_REGION";
     case MTX_MPOOL_AIO:
-        return ("MTX_MPOOL_AIO");
+        return "MTX_MPOOL_AIO";
     default:
-        return ("unknown");
+        return "unknown";
     }
 }
 
@@ -603,7 +603,7 @@ void __db_lo_release(ENV *env, db_mutex_t mutex)
 int __db_lo_rank(alloc_id)
 int alloc_id;
 {
-    return (DB_LO_RANK_EXEMPT);
+    return DB_LO_RANK_EXEMPT;
 }
 
 void __db_lo_check(env, mutex, file, line) ENV *env;

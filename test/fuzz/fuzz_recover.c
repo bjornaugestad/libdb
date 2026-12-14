@@ -58,14 +58,14 @@ static int seed_env(const char *dir)
     int ret;
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (ret);
+        return ret;
     env->set_errcall(env, quiet_errcall);
     if ((ret = env->open(env, dir,
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN |
                              DB_PRIVATE,
                          0600)) != 0) {
         (void)env->close(env, 0);
-        return (ret);
+        return ret;
     }
     if ((ret = db_create(&db, env, 0)) == 0 &&
         db->open(db, NULL, DBNAME, NULL, DB_BTREE, DB_CREATE | DB_AUTO_COMMIT, 0600) == 0) {
@@ -80,7 +80,7 @@ static int seed_env(const char *dir)
     } else if (db != NULL)
         (void)db->close(db, 0);
     (void)env->close(env, 0);
-    return (0);
+    return 0;
 }
 
 int LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
@@ -92,7 +92,7 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
         size = (1u << 20);
 
     if (fuzz_scratch_make(dir, sizeof(dir)) != 0)
-        return (0);
+        return 0;
 
     /*
 	 * PRIVATE env avoids leaving a shared region behind; recovery on a
@@ -101,13 +101,13 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
 	 */
     if (seed_env(dir) != 0) {
         fuzz_scratch_rm(dir);
-        return (0);
+        return 0;
     }
 
     /* Overwrite the first log file with the fuzz bytes. */
     if (fuzz_write_file(dir, LOGNAME, data, size) != 0) {
         fuzz_scratch_rm(dir);
-        return (0);
+        return 0;
     }
 
     /* Now run recovery over the mutated log. */
@@ -121,5 +121,5 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
     }
 
     fuzz_scratch_rm(dir);
-    return (0);
+    return 0;
 }

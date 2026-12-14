@@ -159,7 +159,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
 				 */
                 if ((ret = __db_goff(dbc, &tdbt, ((BOVERFLOW *)bk)->tlen, ((BOVERFLOW *)bk)->pgno,
                                      NULL, NULL)) != 0)
-                    return (ret);
+                    return ret;
             }
 
             /*
@@ -181,7 +181,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
     if (!F_ISSET(data, DB_DBT_STREAMING) && (padrec || F_ISSET(data, DB_DBT_PARTIAL))) {
         tdbt = *data;
         if ((ret = __bam_build(dbc, op, &tdbt, h, indx, data_size)) != 0)
-            return (ret);
+            return ret;
         data = &tdbt;
     }
 
@@ -195,10 +195,10 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
     if (op == DB_CURRENT && dbp->dup_compare != NULL) {
         if ((ret = __bam_cmp(dbc, data, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0),
                              dbp->dup_compare, &cmp)) != 0)
-            return (ret);
+            return ret;
         if (cmp != 0) {
             __db_errx(env, DB_STR("1004", "Existing data sorts differently from put data"));
-            return (EINVAL);
+            return EINVAL;
         }
     }
 
@@ -262,7 +262,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
 		 * space from data that shrinks.
 		 */
         if (op == DB_CURRENT && (ret = __bam_revive_chk(dbc, h, indx, key, &revive)) != 0)
-            return (ret);
+            return ret;
         if (revive) {
             bigkey = key->size > cp->ovflsize;
             bk = GET_BKEYDATA(dbp, h, indx);
@@ -278,7 +278,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
 
     /* Split the page if there's not enough room. */
     if (P_FREESPACE(dbp, h) < needed)
-        return (DB_NEEDSPLIT);
+        return DB_NEEDSPLIT;
 
 #ifdef HAVE_DST
     /*
@@ -300,7 +300,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
 	 */
     if ((TYPE(h) == P_LBTREE || TYPE(h) == P_LDUP || TYPE(h) == P_LRECNO) && NUM_ENT(h) >= 4 &&
         P_FREESPACE(dbp, h) < dbp->pgsize / 4 && DB_BUGGIFY(BUGGIFY_BT_SPLIT_EARLY))
-        return (DB_NEEDSPLIT);
+        return DB_NEEDSPLIT;
 #endif
 
     /*
@@ -340,7 +340,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
     if (F_ISSET(dbc, DBC_OPD))
         LOCK_CHECK_ON(dbc->thread_info);
     if (ret != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * The code breaks it up into five cases:
@@ -355,21 +355,21 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
     case DB_KEYFIRST: /* 1. Insert a new key/data pair. */
         if (bigkey) {
             if ((ret = __bam_ovput(dbc, B_OVERFLOW, PGNO_INVALID, h, indx, key)) != 0)
-                return (ret);
+                return ret;
         } else if ((ret = __db_pitem(dbc, h, indx, BKEYDATA_SIZE(key->size), NULL, key)) != 0)
-            return (ret);
+            return ret;
 
         if ((ret = __bam_ca_di(dbc, PGNO(h), indx, 1)) != 0)
-            return (ret);
+            return ret;
         ++indx;
         break;
     case DB_AFTER: /* 2. Append a new data item. */
         if (TYPE(h) == P_LBTREE) {
             /* Copy the key for the duplicate and adjust cursors. */
             if ((ret = __bam_adjindx(dbc, h, indx + P_INDX, indx, 1)) != 0)
-                return (ret);
+                return ret;
             if ((ret = __bam_ca_di(dbc, PGNO(h), indx + P_INDX, 1)) != 0)
-                return (ret);
+                return ret;
 
             indx += 3;
 
@@ -383,9 +383,9 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
         if (TYPE(h) == P_LBTREE) {
             /* Copy the key for the duplicate and adjust cursors. */
             if ((ret = __bam_adjindx(dbc, h, indx, indx, 1)) != 0)
-                return (ret);
+                return ret;
             if ((ret = __bam_ca_di(dbc, PGNO(h), indx, 1)) != 0)
-                return (ret);
+                return ret;
 
             ++indx;
         }
@@ -399,7 +399,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
 		  * flag is set.
 		  */
         if ((ret = __bam_ca_delete(dbp, PGNO(h), indx, 0, NULL)) != 0)
-            return (ret);
+            return ret;
 
         /*
 		 * Replace the key of a revived pair (R1): delete and re-add
@@ -415,16 +415,16 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
                 memset(&bo, 0, sizeof(bo));
                 B_TSET(bo.type, B_OVERFLOW);
                 if ((ret = __db_poff(dbc, key, &bo.pgno)) != 0)
-                    return (ret);
+                    return ret;
                 bo.tlen = key->size;
                 bk_hdr.data = &bo;
                 bk_hdr.size = BOVERFLOW_SIZE;
             }
             if ((ret = __bam_ditem(dbc, h, indx)) != 0)
-                return (ret);
+                return ret;
             if ((ret = bigkey ? __db_pitem(dbc, h, indx, BOVERFLOW_SIZE, &bk_hdr, NULL)
                               : __db_pitem(dbc, h, indx, BKEYDATA_SIZE(key->size), NULL, key)) != 0)
-                return (ret);
+                return ret;
         }
 
         if (TYPE(h) == P_LBTREE)
@@ -461,9 +461,9 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
 			 */
             if (F_ISSET(data, DB_DBT_STREAMING)) {
                 if ((ret = __db_ditem(dbc, h, indx, BOVERFLOW_SIZE)) != 0)
-                    return (ret);
+                    return ret;
             } else if ((ret = __bam_ditem(dbc, h, indx)) != 0)
-                return (ret);
+                return ret;
             del = 1;
             break;
         }
@@ -500,7 +500,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
             __db_err(env, t_ret, DB_STR("1005", "cursor adjustment after delete failed"));
             return (__env_panic(env, t_ret));
         }
-        return (ret);
+        return ret;
     }
 
     /*
@@ -509,7 +509,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
 	 */
     if (op != DB_CURRENT) {
         if ((ret = __bam_ca_di(dbc, PGNO(h), indx, 1)) != 0)
-            return (ret);
+            return ret;
         cp->indx = TYPE(h) == P_LBTREE ? indx - O_INDX : indx;
     }
 
@@ -520,7 +520,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
 	 */
     if (F_ISSET(cp, C_RECNUM) && (op != DB_CURRENT || was_deleted))
         if ((ret = __bam_adjust(dbc, 1)) != 0)
-            return (ret);
+            return ret;
 
     /*
 	 * If a Btree leaf page is at least 50% full and we may have added or
@@ -529,13 +529,13 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
 	 * its own page.
 	 */
     if (dupadjust && (ret = __bam_dup_convert(dbc, h, indx - O_INDX, cnt)) != 0)
-        return (ret);
+        return ret;
 
     /* If we've modified a recno file, set the flag. */
     if (dbc->dbtype == DB_RECNO)
         t->re_modified = 1;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -565,28 +565,28 @@ static int __bam_revive_chk(DBC *dbc, PAGE *h, uint32_t indx, DBT *key, int *rev
     dbp = dbc->dbp;
     *revivep = 0;
     if (TYPE(h) != P_LBTREE || key == NULL || !B_DISSET(GET_BKEYDATA(dbp, h, indx + O_INDX)->type))
-        return (0);
+        return 0;
     inp = P_INP(dbp, h);
     if ((indx > 0 && inp[indx] == inp[indx - P_INDX]) ||
         (indx + P_INDX < NUM_ENT(h) && inp[indx] == inp[indx + P_INDX]))
-        return (0);
+        return 0;
 
     bk = GET_BKEYDATA(dbp, h, indx);
     if (B_TYPE(bk->type) == B_KEYDATA) {
         /* A zero-length DBT may have NULL data: no memcmp then. */
         *revivep =
             bk->len != key->size || (key->size != 0 && memcmp(bk->data, key->data, key->size) != 0);
-        return (0);
+        return 0;
     }
     bo = (BOVERFLOW *)bk;
     if (bo->tlen != key->size) {
         *revivep = 1;
-        return (0);
+        return 0;
     }
     if ((ret = __db_moff(dbc, key, bo->pgno, bo->tlen, NULL, &cmp)) != 0)
-        return (ret);
+        return ret;
     *revivep = cmp != 0;
-    return (0);
+    return 0;
 }
 
 /*
@@ -603,7 +603,7 @@ static uint32_t __bam_partsize(DB *dbp, uint32_t op, DBT *data, PAGE *h, uint32_
 	 * provided.
 	 */
     if (op != DB_CURRENT)
-        return (data->doff + data->size);
+        return data->doff + data->size;
 
     /*
 	 * Otherwise, it's the data provided plus any already existing data
@@ -639,7 +639,7 @@ static int __bam_build(DBC *dbc, uint32_t op, DBT *dbt, PAGE *h, uint32_t indx, 
         if ((ret = __os_realloc(dbp->env, nbytes, &rdata->data)) != 0) {
             rdata->ulen = 0;
             rdata->data = NULL;
-            return (ret);
+            return ret;
         }
         rdata->ulen = nbytes;
     }
@@ -681,7 +681,7 @@ static int __bam_build(DBC *dbc, uint32_t op, DBT *dbt, PAGE *h, uint32_t indx, 
 		 */
         memset(&copy, 0, sizeof(copy));
         if ((ret = __db_goff(dbc, &copy, bo->tlen, bo->pgno, &rdata->data, &rdata->ulen)) != 0)
-            return (ret);
+            return ret;
 
         /* Skip any leading data from the original record. */
         tlen = dbt->doff;
@@ -732,7 +732,7 @@ user_copy:
     rdata->doff = 0;
     rdata->flags = 0;
     *dbt = *rdata;
-    return (0);
+    return 0;
 }
 
 /*
@@ -787,7 +787,7 @@ int __bam_ritem(DBC *dbc, PAGE *h, uint32_t indx, DBT *data, uint32_t typeflag)
         repl.size = data->size - (prefix + suffix);
         if ((ret = __bam_repl_log(dbp, dbc->txn, &LSN(h), 0, PGNO(h), &LSN(h), (uint32_t)indx,
                                   typeflag, &orig, &repl, (uint32_t)prefix, (uint32_t)suffix)) != 0)
-            return (ret);
+            return ret;
     } else
         LSN_NOT_LOGGED(LSN(h));
 
@@ -875,7 +875,7 @@ int __bam_ritem_nolog(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data, uin
         memcpy(bk->data, data->data, bk->len);
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -898,14 +898,14 @@ int __bam_irep(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data)
 
     if (B_TYPE(bi->type) == B_OVERFLOW &&
         (ret = __db_doff(dbc, ((BOVERFLOW *)bi->data)->pgno)) != 0)
-        return (ret);
+        return ret;
 
     if (DBC_LOGGING(dbc)) {
         dbt.data = bi;
         dbt.size = BINTERNAL_SIZE(bi->len);
         if ((ret = __bam_irep_log(dbp, dbc->txn, &LSN(h), 0, PGNO(h), &LSN(h), (uint32_t)indx,
                                   TYPE(h), hdr, data, &dbt)) != 0)
-            return (ret);
+            return ret;
     } else
         LSN_NOT_LOGGED(LSN(h));
 
@@ -959,7 +959,7 @@ static int __bam_dup_check(DBC *dbc, uint32_t op, PAGE *h, uint32_t indx, uint32
 	 * this check when it wasn't a duplicate item after all.
 	 */
     if (cnt == 1)
-        return (0);
+        return 0;
 
     /*
 	 * If this set of duplicates is using more than 25% of the page, move
@@ -968,10 +968,10 @@ static int __bam_dup_check(DBC *dbc, uint32_t op, PAGE *h, uint32_t indx, uint32
 	 * on two different pages.
 	 */
     if (sz < dbp->pgsize / 4)
-        return (0);
+        return 0;
 
     *cntp = cnt;
-    return (1);
+    return 1;
 }
 
 /*
@@ -999,7 +999,7 @@ static int __bam_dup_convert(DBC *dbc, PAGE *h, uint32_t indx, uint32_t cnt)
 
     /* Get a new page. */
     if ((ret = __db_new(dbc, dbp->dup_compare == NULL ? P_LRECNO : P_LDUP, &lock, &dp)) != 0)
-        return (ret);
+        return ret;
     P_INIT(dp, dbp->pgsize, dp->pgno, PGNO_INVALID, PGNO_INVALID, LEAFLEVEL, TYPE(dp));
 
     /*
@@ -1067,7 +1067,7 @@ err:
         ret = t_ret;
 
     (void)__TLPUT(dbc, lock);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1092,7 +1092,7 @@ static int __bam_ovput(DBC *dbc, uint32_t type, db_pgno_t pgno, PAGE *h, uint32_
 	 */
     if (type == B_OVERFLOW) {
         if ((ret = __db_poff(dbc, item, &bo.pgno)) != 0)
-            return (ret);
+            return ret;
         bo.tlen = item->size;
     } else {
         bo.pgno = pgno;

@@ -76,13 +76,13 @@ int main(int argc, char *argv[])
 
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "db_env_create: %s\n", db_strerror(ret));
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     dbenv->set_errpfx(dbenv, "lock_stripe_exhaustion");
     (void)dbenv->set_lk_max_lockers(dbenv, MAXL);
     if ((ret = dbenv->open(dbenv, home, DB_CREATE | DB_INIT_LOCK | DB_INIT_MPOOL, 0600)) != 0) {
         fprintf(stderr, "env open %s: %s\n", home, db_strerror(ret));
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     /*
@@ -97,7 +97,7 @@ int main(int argc, char *argv[])
             if (ret == ENOMEM)
                 break;
             fprintf(stderr, "lock_id #%d: %s\n", n, db_strerror(ret));
-            return (EXIT_FAILURE);
+            return EXIT_FAILURE;
         }
         ids[n] = id;
         per_stripe[id & (STRIPES - 1)]++;
@@ -126,7 +126,7 @@ int main(int argc, char *argv[])
         if ((ids[i] & (STRIPES - 1)) != target) {
             if ((ret = dbenv->lock_id_free(dbenv, ids[i])) != 0) {
                 fprintf(stderr, "lock_id_free %u: %s\n", ids[i], db_strerror(ret));
-                return (EXIT_FAILURE);
+                return EXIT_FAILURE;
             }
             freed++;
         }
@@ -150,7 +150,7 @@ int main(int argc, char *argv[])
         }
         if (ret != 0) {
             fprintf(stderr, "lock_id (step 4) #%d: %s\n", i, db_strerror(ret));
-            return (EXIT_FAILURE);
+            return EXIT_FAILURE;
         }
         if ((id & (STRIPES - 1)) == target) {
             got_target = 1;
@@ -171,5 +171,5 @@ int main(int argc, char *argv[])
 
     printf("lock_stripe_exhaustion: %d checks, %d failures\n", checks, failures);
     printf("lock_stripe_exhaustion: %s\n", failures == 0 ? "PASS" : "FAIL");
-    return (failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }

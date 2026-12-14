@@ -20,7 +20,7 @@ usage()
 
     fprintf(stderr, "\tNote: Any path specified must end with your");
     fprintf(stderr, " system's path delimiter (/ or \\)\n");
-    return (-1);
+    return -1;
 }
 
 /*
@@ -79,27 +79,27 @@ main(int argc, char *argv[])
     if (ret) {
 	fprintf(stderr, "Error opening databases\n");
 	databases_close(&my_stock);
-	return (ret);
+	return ret;
     }
 
     ret = load_vendors_database(my_stock, vendor_file);
     if (ret) {
 	fprintf(stderr, "Error loading vendors database.\n");
 	databases_close(&my_stock);
-	return (ret);
+	return ret;
     }
     ret = load_inventory_database(my_stock, inventory_file);
     if (ret) {
 	fprintf(stderr, "Error loading inventory database.\n");
 	databases_close(&my_stock);
-	return (ret);
+	return ret;
     }
 
     /* close our environment and databases */
     databases_close(&my_stock);
 
     printf("Done loading databases.\n");
-    return (ret);
+    return ret;
 }
 
 /*
@@ -118,7 +118,7 @@ load_vendors_database(STOCK_DBS my_stock, char *vendor_file)
     ifp = fopen(vendor_file, "r");
     if (ifp == NULL) {
 	fprintf(stderr, "Error opening file '%s'\n", vendor_file);
-	return (-1);
+	return -1;
     }
 
     while (fgets(buf, MAXLINE, ifp) != NULL) {
@@ -165,7 +165,7 @@ load_vendors_database(STOCK_DBS my_stock, char *vendor_file)
     } /* end vendors database while loop */
 
     fclose(ifp);
-    return (0);
+    return 0;
 }
 
 /*
@@ -182,7 +182,7 @@ pack_string(char *buffer, char *string, size_t start_pos)
     string_size = strlen(string) + 1;
     memcpy(buffer+start_pos, string, string_size);
 
-    return (start_pos + string_size);
+    return start_pos + string_size;
 }
 
 /*
@@ -217,7 +217,7 @@ load_inventory_database(STOCK_DBS my_stock, char *inventory_file)
     ifp = fopen(inventory_file, "r");
     if (ifp == NULL) {
 	fprintf(stderr, "Error opening file '%s'\n", inventory_file);
-	    return (-1);
+	    return -1;
     }
 
     while (fgets(buf, MAXLINE, ifp) != NULL) {
@@ -270,5 +270,5 @@ load_inventory_database(STOCK_DBS my_stock, char *inventory_file)
     /* Cleanup */
     fclose(ifp);
 
-    return (0);
+    return 0;
 }

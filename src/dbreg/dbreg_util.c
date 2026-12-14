@@ -56,7 +56,7 @@ int __dbreg_add_dbentry(ENV *env, DB_LOG *dblp, DB *dbp, int32_t ndx)
 
 err:
     MUTEX_UNLOCK(env, dblp->mtx_dbreg);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -74,7 +74,7 @@ int __dbreg_rem_dbentry(DB_LOG *dblp, int32_t ndx)
     }
     MUTEX_UNLOCK(dblp->env, dblp->mtx_dbreg);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -136,7 +136,7 @@ int __dbreg_log_files(ENV *env, uint32_t opcode)
 
     MUTEX_UNLOCK(env, lp->mtx_filelist);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -173,7 +173,7 @@ int __dbreg_close_files(ENV *env, int do_restored)
 
     /* If we haven't initialized logging, we have nothing to do. */
     if (!LOGGING_ON(env))
-        return (0);
+        return 0;
 
     dblp = env->lg_handle;
     ret = 0;
@@ -220,7 +220,7 @@ int __dbreg_close_files(ENV *env, int do_restored)
         dblp->dbentry[i].dbp = NULL;
     }
     MUTEX_UNLOCK(env, dblp->mtx_dbreg);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -237,7 +237,7 @@ int __dbreg_close_file(ENV *env, FNAME *fnp)
 
     dbp = dblp->dbentry[fnp->id].dbp;
     if (dbp == NULL)
-        return (0);
+        return 0;
     DB_ASSERT(env, dbp->log_filename == fnp);
     DB_ASSERT(env, F_ISSET(dbp, DB_AM_RECOVER));
     return (__db_close(dbp, NULL, DB_NOSYNC));
@@ -259,7 +259,7 @@ int __dbreg_mark_restored(ENV *env)
 
     /* If we haven't initialized logging, we have nothing to do. */
     if (!LOGGING_ON(env))
-        return (0);
+        return 0;
 
     dblp = env->lg_handle;
     lp = dblp->reginfo.primary;
@@ -270,7 +270,7 @@ int __dbreg_mark_restored(ENV *env)
         F_SET(fnp, DB_FNAME_RESTORED);
 
     MUTEX_UNLOCK(env, lp->mtx_filelist);
-    return (0);
+    return 0;
 }
 
 /*
@@ -290,7 +290,7 @@ int __dbreg_invalidate_files(ENV *env, int do_restored)
 
     /* If we haven't initialized logging, we have nothing to do. */
     if (!LOGGING_ON(env))
-        return (0);
+        return 0;
 
     dblp = env->lg_handle;
     lp = dblp->reginfo.primary;
@@ -317,7 +317,7 @@ int __dbreg_invalidate_files(ENV *env, int do_restored)
     }
 err:
     MUTEX_UNLOCK(env, lp->mtx_filelist);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -374,7 +374,7 @@ int __dbreg_id_to_db(ENV *env, DB_TXN *txn, DB **dbpp, int32_t ndx, int tryopen)
 			 * case this will fail too.  Then it's up to the
 			 * caller to reopen the file.
 			 */
-            return (ENOENT);
+            return ENOENT;
 
         /*
 		 * Note that we're relying on fname not to change, even though
@@ -396,11 +396,11 @@ int __dbreg_id_to_db(ENV *env, DB_TXN *txn, DB **dbpp, int32_t ndx, int tryopen)
         if ((ret = __dbreg_do_open(
                  env, txn, dblp, fname->ufid, name, fname->s_type, ndx, fname->meta_pgno, NULL,
                  TXN_INVALID, F_ISSET(fname, DB_FNAME_INMEM) ? DBREG_REOPEN : DBREG_OPEN)) != 0)
-            return (ret);
+            return ret;
 
         *dbpp = dblp->dbentry[ndx].dbp;
         if (*dbpp == NULL)
-            return (DB_DELETED);
+            return DB_DELETED;
         /*
 		 * __dbreg_do_open() registers the handle with __dbreg_assign_id()
 		 * before the open is finished, so a failure after that point (an
@@ -414,9 +414,9 @@ int __dbreg_id_to_db(ENV *env, DB_TXN *txn, DB **dbpp, int32_t ndx, int tryopen)
 		 */
         if (!F_ISSET(*dbpp, DB_AM_OPEN_CALLED)) {
             *dbpp = NULL;
-            return (ENOENT);
+            return ENOENT;
         }
-        return (0);
+        return 0;
     }
 
     /*
@@ -449,7 +449,7 @@ int __dbreg_id_to_db(ENV *env, DB_TXN *txn, DB **dbpp, int32_t ndx, int tryopen)
 
 err:
     MUTEX_UNLOCK(env, dblp->mtx_dbreg);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -482,7 +482,7 @@ int __dbreg_id_to_fname(DB_LOG *dblp, int32_t id, int have_lock, FNAME **fnamep)
     if (!have_lock)
         MUTEX_UNLOCK(env, lp->mtx_filelist);
 
-    return (ret);
+    return ret;
 }
 /*
  * __dbreg_fid_to_fname --
@@ -514,7 +514,7 @@ int __dbreg_fid_to_fname(DB_LOG *dblp, uint8_t *fid, int have_lock, FNAME **fnam
     if (!have_lock)
         MUTEX_UNLOCK(env, lp->mtx_filelist);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -562,11 +562,11 @@ int __dbreg_get_name_locked(ENV *env, uint8_t *fid, char **fnamep, char **dnamep
     if (dblp != NULL && __dbreg_fid_to_fname(dblp, fid, have_lock, &fnp) == 0) {
         *fnamep = fnp->fname_off == INVALID_ROFF ? NULL : R_ADDR(&dblp->reginfo, fnp->fname_off);
         *dnamep = fnp->dname_off == INVALID_ROFF ? NULL : R_ADDR(&dblp->reginfo, fnp->dname_off);
-        return (0);
+        return 0;
     }
 
     *fnamep = *dnamep = NULL;
-    return (-1);
+    return -1;
 }
 
 /*
@@ -592,7 +592,7 @@ int __dbreg_do_open(ENV *env, DB_TXN *txn, DB_LOG *lp, uint8_t *uid, char *name,
 
 retry_inmem:
     if ((ret = __db_create_internal(&dbp, lp->env, 0)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * We can open files under a number of different scenarios.
@@ -670,7 +670,7 @@ skip_open:
 err:
         if (cstat == TXN_UNEXPECTED)
             goto not_right;
-        return (ret);
+        return ret;
     } else if (ret == ENOENT || ret == EINVAL) {
         /*
 		 * ENOENT: the file is missing.  EINVAL: the file exists but is
@@ -701,7 +701,7 @@ err:
         if (try_inmem == 0 && opcode != DBREG_PREOPEN && opcode != DBREG_REOPEN &&
             opcode != DBREG_XREOPEN) {
             if ((ret = __db_close(dbp, NULL, DB_NOSYNC)) != 0)
-                return (ret);
+                return ret;
             try_inmem = 1;
             goto retry_inmem;
         } else if (try_inmem != 0)
@@ -726,18 +726,18 @@ skip_inmem:
 		 * it as deleted.
 		 */
         if (dbp->log_filename == NULL && (ret = __dbreg_setup(dbp, name, NULL, id)) != 0)
-            return (ret);
+            return ret;
         ret = __dbreg_assign_id(dbp, ndx, 1);
-        return (ret);
+        return ret;
     }
 not_right:
     if ((t_ret = __db_close(dbp, NULL, DB_NOSYNC)) != 0)
-        return (ret == 0 ? t_ret : ret);
+        return ret == 0 ? t_ret : ret;
 
     /* Add this file as deleted. */
     if ((t_ret = __dbreg_add_dbentry(env, lp, NULL, ndx)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 static int __dbreg_check_master(ENV *env, uint8_t *uid, char *name)
@@ -746,7 +746,7 @@ static int __dbreg_check_master(ENV *env, uint8_t *uid, char *name)
     int ret;
 
     if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
-        return (ret);
+        return ret;
     F_SET(dbp, DB_AM_RECOVER);
     ret = __db_open(dbp, NULL, NULL, name, NULL, DB_BTREE, 0, DB_MODE_600, PGNO_BASE_MD);
 
@@ -754,7 +754,7 @@ static int __dbreg_check_master(ENV *env, uint8_t *uid, char *name)
         ret = EINVAL;
 
     (void)__db_close(dbp, NULL, 0);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -798,7 +798,7 @@ int __dbreg_lazy_id(DB *dbp)
     MUTEX_LOCK(env, lp->mtx_filelist);
     if (fnp->id != DB_LOGFILEID_INVALID) {
         MUTEX_UNLOCK(env, lp->mtx_filelist);
-        return (0);
+        return 0;
     }
     id = DB_LOGFILEID_INVALID;
     /*
@@ -835,5 +835,5 @@ err:
     if (ret != 0 && id != DB_LOGFILEID_INVALID)
         (void)__dbreg_revoke_id(dbp, 1, id);
     MUTEX_UNLOCK(env, lp->mtx_filelist);
-    return (ret);
+    return ret;
 }

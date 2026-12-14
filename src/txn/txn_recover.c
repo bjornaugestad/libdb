@@ -35,7 +35,7 @@ int __txn_recover_pp(DB_ENV *dbenv, DB_PREPLIST *preplist, long count, long *ret
 
     if (F_ISSET((DB_TXNREGION *)env->tx_handle->reginfo.primary, TXN_IN_RECOVERY)) {
         __db_errx(env, DB_STR("4505", "operation not permitted while in recovery"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (flags != DB_FIRST && flags != DB_NEXT)
@@ -44,7 +44,7 @@ int __txn_recover_pp(DB_ENV *dbenv, DB_PREPLIST *preplist, long count, long *ret
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__txn_recover(env, preplist, count, retp, flags)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -203,7 +203,7 @@ int __txn_get_prepared(
 err:
         TXN_SYSTEM_UNLOCK(env);
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -278,5 +278,5 @@ int __txn_openfiles(ENV *env, DB_THREAD_INFO *ip, DB_LSN *min, int force)
 err:
     if (logc != NULL && (t_ret = __logc_close(logc)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }

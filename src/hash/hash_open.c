@@ -83,7 +83,7 @@ int __ham_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
     if ((ret = __db_cursor(dbp, ip, txn, &dbc,
                            (LF_ISSET(DB_CREATE) && CDB_LOCKING(env) ? DB_WRITECURSOR : 0) |
                                (F_ISSET(dbp, DB_AM_RECOVER) ? DB_RECOVER : 0))) != 0)
-        return (ret);
+        return ret;
 
     hcp = (HASH_CURSOR *)dbc->internal;
     hashp = dbp->h_internal;
@@ -122,7 +122,7 @@ err:
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -152,7 +152,7 @@ int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
         __db_errx(env,
                   DB_STR_A("1125", "%s: hash version %lu requires a version upgrade", "%s %lu"),
                   name, (u_long)vers);
-        return (DB_OLD_VERSION);
+        return DB_OLD_VERSION;
     case 7:
     case 8:
     case 9:
@@ -160,16 +160,16 @@ int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
     default:
         __db_errx(env, DB_STR_A("1126", "%s: unsupported hash version: %lu", "%s %lu"), name,
                   (u_long)vers);
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* Swap the page if we need to. */
     if (F_ISSET(dbp, DB_AM_SWAP) && (ret = __ham_mswap(env, (PAGE *)hashm)) != 0)
-        return (ret);
+        return ret;
 
     /* Check the type. */
     if (dbp->type != DB_HASH && dbp->type != DB_UNKNOWN)
-        return (EINVAL);
+        return EINVAL;
     dbp->type = DB_HASH;
     DB_ILLEGAL_METHOD(dbp, DB_OK_HASH);
 
@@ -179,7 +179,7 @@ int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
 	 */
     if ((ret = __db_fchk(env, "DB->open", hashm->dbmeta.flags,
                          DB_HASH_DUP | DB_HASH_SUBDB | DB_HASH_DUPSORT)) != 0)
-        return (ret);
+        return ret;
 
     if (F_ISSET(&hashm->dbmeta, DB_HASH_DUP))
         F_SET(dbp, DB_AM_DUP);
@@ -188,7 +188,7 @@ int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
             env,
             DB_STR_A("1127", "%s: DB_DUP specified to open method but not set in database", "%s"),
             name);
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (F_ISSET(&hashm->dbmeta, DB_HASH_SUBDB))
@@ -198,7 +198,7 @@ int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
             env,
             DB_STR_A("1128", "%s: multiple databases specified but not supported in file", "%s"),
             name);
-        return (EINVAL);
+        return EINVAL;
     }
 
     if (F_ISSET(&hashm->dbmeta, DB_HASH_DUPSORT)) {
@@ -209,7 +209,7 @@ int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
             env,
             DB_STR_A("1129", "%s: duplicate sort function specified but not set in database", "%s"),
             name);
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* Set the page size. */
@@ -218,7 +218,7 @@ int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
     /* Copy the file's ID. */
     memcpy(dbp->fileid, hashm->dbmeta.uid, DB_FILE_ID_LEN);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -308,7 +308,7 @@ static db_pgno_t __ham_init_meta(DB *dbp, HMETA *meta, db_pgno_t pgno, DB_LSN *l
     for (; i < NCACHED; i++)
         meta->spares[i] = PGNO_INVALID;
 
-    return (nbuckets);
+    return nbuckets;
 }
 
 /*
@@ -351,7 +351,7 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         /* Build meta-data page. */
         lpgno = PGNO_BASE_MD;
         if ((ret = __memp_fget(mpf, &lpgno, ip, txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &meta)) != 0)
-            return (ret);
+            return ret;
         LSN_NOT_LOGGED(lsn);
         lpgno = __ham_init_meta(dbp, meta, PGNO_BASE_MD, &lsn);
         meta->dbmeta.last_pgno = lpgno;
@@ -383,7 +383,7 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         pdbt.data = &pginfo;
         pdbt.size = sizeof(pginfo);
         if ((ret = __os_calloc(dbp->env, 1, dbp->pgsize, &buf)) != 0)
-            return (ret);
+            return ret;
         meta = (HMETA *)buf;
         LSN_NOT_LOGGED(lsn);
         lpgno = __ham_init_meta(dbp, meta, PGNO_BASE_MD, &lsn);
@@ -421,7 +421,7 @@ err:
         if (page != NULL)
             (void)__memp_fput(mpf, ip, page, dbp->priority);
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -453,7 +453,7 @@ int __ham_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
     LOCK_INIT(mmlock);
 
     if ((ret = __db_cursor(mdbp, ip, txn, &dbc, CDB_LOCKING(env) ? DB_WRITECURSOR : 0)) != 0)
-        return (ret);
+        return ret;
 
     /* Get and lock the new meta data page. */
     if ((ret = __db_lget(dbc, 0, dbp->meta_pgno, DB_LOCK_WRITE, 0, &metalock)) != 0)
@@ -534,5 +534,5 @@ err: /* Now put the master-metadata page back. */
     if (dbc != NULL)
         if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
             ret = t_ret;
-    return (ret);
+    return ret;
 }

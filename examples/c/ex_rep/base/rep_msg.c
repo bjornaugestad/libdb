@@ -399,10 +399,10 @@ connect_site(dbenv, machtab, progname, site, is_open, hm_thrp)
 
 	if ((s = get_connected_socket(machtab, progname,
 	    site->host, site->port, is_open, &eid)) < 0)
-		return (DB_REP_UNAVAIL);
+		return DB_REP_UNAVAIL;
 
 	if (*is_open)
-		return (0);
+		return 0;
 
 	if ((ha = calloc(sizeof(hm_loop_args), 1)) == NULL) {
 		dbenv->errx(dbenv, "can't allocate memory");
@@ -422,11 +422,11 @@ connect_site(dbenv, machtab, progname, site, is_open, hm_thrp)
 		goto err1;
 	}
 
-	return (0);
+	return 0;
 
 err1:	free(ha);
 err:
-	return (ret);
+	return ret;
 }
 
 /*
@@ -462,5 +462,5 @@ elect_thread(args)
 			    "can't start as master in election thread");
 	}
 
-	return (NULL);
+	return NULL;
 }

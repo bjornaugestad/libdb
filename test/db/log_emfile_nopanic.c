@@ -73,13 +73,13 @@ static int my_open(const char *name, int flags, ...)
         if (++region_seen > inject_region) {
             injected++;
             errno = EMFILE;
-            return (-1);
+            return -1;
         }
     }
     if (inject && strncmp(base, "log.", 4) == 0) {
         injected++;
         errno = EMFILE;
-        return (-1);
+        return -1;
     }
     return (open(name, flags, mode));
 }
@@ -242,5 +242,5 @@ int main(int argc, char *argv[])
     total += fails;
 
     printf("log_emfile_nopanic: %d failure%s\n", total, total == 1 ? "" : "s");
-    return (total == 0 ? 0 : 1);
+    return total == 0 ? 0 : 1;
 }

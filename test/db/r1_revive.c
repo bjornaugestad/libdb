@@ -69,7 +69,7 @@ static size_t trimlen(const DBT *d)
 
     for (n = d->size; n > 0 && ((char *)d->data)[n - 1] == ' '; n--)
         ;
-    return (n);
+    return n;
 }
 
 static int ci(DB *d, const DBT *a, const DBT *b)
@@ -158,7 +158,7 @@ static int readback(DB *d, DB_TXN *t, const char *label, const char *want, size_
            : bad == 1 ? "WRONG KEY BYTES"
            : bad == 2 ? "WRONG DATA"
                       : "WRONG RECORD COUNT");
-    return (bad);
+    return bad;
 }
 
 /* The cursor left on the revived pair must see the new key and data. */
@@ -175,7 +175,7 @@ static int cursor_sees(DBC *c, const char *label, size_t wlen)
     bad = k.size != wlen || memcmp(k.data, "ABC", 3) != 0 || v.size != 3 ||
           memcmp(v.data, "new", 3) != 0;
     printf("  %-60s pinned cursor reads %-12s: %s\n", label, got, bad ? "WRONG" : "ok");
-    return (bad);
+    return bad;
 }
 
 static void verify_file(const char *home, const char *what)
@@ -418,5 +418,5 @@ int main(int argc, char **argv)
         printf("VERDICT r1_revive PASS\n");
     else
         printf("VERDICT r1_revive FAIL %d case(s) wrong\n", nfail);
-    return (nfail == 0 ? 0 : 1);
+    return nfail == 0 ? 0 : 1;
 }

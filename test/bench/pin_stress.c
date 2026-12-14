@@ -90,7 +90,7 @@ static void *reader(void *a)
         if (memcmp(got, want0, VALSZ) != 0 && memcmp(got, want1, VALSZ) != 0)
             (void)__sync_fetch_and_add(&n_mismatch, 1);
     }
-    return (NULL);
+    return NULL;
 }
 
 static void *writer(void *a)
@@ -125,7 +125,7 @@ static void *writer(void *a)
         else
             (void)__sync_fetch_and_add(&n_writes, 1);
     }
-    return (NULL);
+    return NULL;
 }
 
 int main(int argc, char **argv)
@@ -144,7 +144,7 @@ int main(int argc, char **argv)
                 "usage: %s <nkeys> <readers> <writers>"
                 " <secs>\n",
                 argv[0]);
-        return (1);
+        return 1;
     }
     g_nkeys = (unsigned)atoi(argv[1]);
     nr = atoi(argv[2]);
@@ -152,17 +152,17 @@ int main(int argc, char **argv)
     secs = atoi(argv[4]);
     if (g_nkeys < 100 || nr < 1 || nw < 0 || nr + nw > 256 || secs < 1) {
         fprintf(stderr, "bad args\n");
-        return (1);
+        return 1;
     }
     if ((home = getenv("PIN_HOME")) == NULL) {
         fprintf(stderr, "set PIN_HOME\n");
-        return (1);
+        return 1;
     }
   private
     = getenv("PIN_PRIVATE") != NULL;
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (1);
+        return 1;
     env->set_errfile(env, stderr);
     (void)env->set_cachesize(env, 0, 256 * 1024 * 1024, 1);
     (void)env->set_flags(env, DB_TXN_NOSYNC, 1);
@@ -174,14 +174,14 @@ int main(int argc, char **argv)
     }
     if ((ret = env->open(env, home, oflags, 0)) != 0) {
         env->err(env, ret, "env open %s", home);
-        return (1);
+        return 1;
     }
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (1);
+        return 1;
     if ((ret = db->open(db, NULL, "stress.db", NULL, DB_BTREE,
                         DB_CREATE | DB_AUTO_COMMIT | DB_THREAD, 0)) != 0) {
         env->err(env, ret, "db open");
-        return (1);
+        return 1;
     }
     for (i = 0; i < g_nkeys; i++) {
         fill(buf, i, 0);
@@ -194,13 +194,13 @@ int main(int argc, char **argv)
         data.size = VALSZ;
         if ((ret = db->put(db, NULL, &key, &data, 0)) != 0) {
             env->err(env, ret, "load");
-            return (1);
+            return 1;
         }
     }
     /* Clean the pool so R1's fast path (which refuses BH_DIRTY) can fire. */
     if ((ret = env->txn_checkpoint(env, 0, 0, DB_FORCE)) != 0) {
         env->err(env, ret, "checkpoint");
-        return (1);
+        return 1;
     }
     {
         int nwrote = 0;
@@ -229,7 +229,7 @@ int main(int argc, char **argv)
                "reads=%llu writes=%llu\n",
                private ? "private" : "shared", getenv("DB_NO_BHPIN") != NULL ? "off" : "on",
                n_reads, n_writes);
-        return (1);
+        return 1;
     }
     printf("VERDICT pin-stress env=%s bhpin=%s reads=%llu writes=%llu "
            "notfound=%llu errors=%llu value_mismatch=%llu -> %s\n",

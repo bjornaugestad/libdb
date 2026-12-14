@@ -68,16 +68,16 @@ int b_curwalk(int argc, char *argv[])
                 if (optarg[1] == 'E' || optarg[1] == 'e') {
 #if DB_VERSION_MAJOR > 5 || (DB_VERSION_MAJOR == 5 && DB_VERSION_MINOR >= 2)
                     if (b_util_have_heap())
-                        return (0);
+                        return 0;
                     ts = "Heap";
                     type = DB_HEAP;
 #else
                     fprintf(stderr, "b_curwalk: Heap is not supported! \n");
-                    return (EXIT_SUCCESS);
+                    return EXIT_SUCCESS;
 #endif
                 } else {
                     if (b_util_have_hash())
-                        return (0);
+                        return 0;
                     ts = "Hash";
                     type = DB_HASH;
                 }
@@ -85,7 +85,7 @@ int b_curwalk(int argc, char *argv[])
             case 'Q':
             case 'q':
                 if (b_util_have_queue())
-                    return (0);
+                    return 0;
                 ts = "Queue";
                 type = DB_QUEUE;
                 break;
@@ -133,7 +133,7 @@ int b_curwalk(int argc, char *argv[])
 	 * For some reason, testing sorted duplicates doesn't work either.
 	 * I don't really care about 3.0.55 any more, just ignore it.
 	 */
-    return (0);
+    return 0;
 #endif
     /* Create the database. */
     DB_BENCH_ASSERT(db_create(&dbp, NULL, 0) == 0);
@@ -219,12 +219,12 @@ int b_curwalk(int argc, char *argv[])
 
     DB_BENCH_ASSERT(dbp->close(dbp, 0) == 0);
 
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }
 
 static int usage()
 {
     (void)fprintf(stderr, "%s\n\t%s\n", "usage: b_curwalk [-pSs] [-C cachesz]",
                   "[-c cnt] [-d dupcnt] [-P pagesz] [-t type] [-w walkcnt]");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }

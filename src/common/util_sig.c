@@ -83,7 +83,7 @@ void __db_util_siginit()
  */
 int __db_util_interrupted()
 {
-    return (interrupt != 0);
+    return interrupt != 0;
 }
 
 /*

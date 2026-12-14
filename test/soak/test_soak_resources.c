@@ -161,7 +161,7 @@ static int soak_is_giveup(int rc)
  */
 static int soak_resource_rc(int rc)
 {
-    return (rc == ENOMEM || rc == DB_RUNRECOVERY);
+    return rc == ENOMEM || rc == DB_RUNRECOVERY;
 }
 
 static void soak_note_enomem(const char *call, long txn)
@@ -303,10 +303,10 @@ static int soak_get(DB_TXN *txn, long i, int *out)
     d.ulen = sizeof(v);
     d.flags = DB_DBT_USERMEM;
     if ((rc = db->get(db, txn, &k, &d, 0)) != 0)
-        return (rc);
+        return rc;
     if (out != NULL)
         *out = v;
-    return (0);
+    return 0;
 }
 
 static int soak_put(DB_TXN *txn, long i, int v)
@@ -340,9 +340,9 @@ static int wl_ro_snapshot(soak_workload *w, long i)
     if ((rc = env->txn_begin(env, NULL, &txn, DB_TXN_SERIALIZABLE)) != 0) {
         if (soak_resource_rc(rc)) {
             soak_note_enomem("txn_begin", i);
-            return (0);
+            return 0;
         }
-        return (rc);
+        return rc;
     }
     if ((rc = soak_get(txn, i, &v)) != 0 && rc != DB_NOTFOUND) {
         (void)txn->abort(txn);
@@ -350,7 +350,7 @@ static int wl_ro_snapshot(soak_workload *w, long i)
     }
     if ((rc = txn->commit(txn, 0)) != 0)
         return (soak_is_giveup(rc) ? 0 : rc);
-    return (0);
+    return 0;
 }
 
 /*
@@ -391,9 +391,9 @@ static int wl_mvcc_retained(soak_workload *w, long i)
     if ((rc = env->txn_begin(env, NULL, &txn, DB_TXN_SERIALIZABLE)) != 0) {
         if (soak_resource_rc(rc)) {
             soak_note_enomem("txn_begin", i);
-            return (0);
+            return 0;
         }
-        return (rc);
+        return rc;
     }
     /* Read a few keys: this is what leaves SIREAD markers behind. */
     for (j = 0; j < 4; j++)
@@ -405,13 +405,13 @@ static int wl_mvcc_retained(soak_workload *w, long i)
         (void)txn->abort(txn);
         if (soak_resource_rc(rc)) {
             soak_note_enomem("DB->put", i);
-            return (0);
+            return 0;
         }
         return (soak_is_giveup(rc) ? 0 : rc);
     }
     if ((rc = txn->commit(txn, 0)) != 0)
         return (soak_is_giveup(rc) ? 0 : rc);
-    return (0);
+    return 0;
 }
 
 /* rw_plain -- ordinary read-write transaction, no snapshot.  Control. */
@@ -424,9 +424,9 @@ static int wl_rw_plain(soak_workload *w, long i)
     if ((rc = env->txn_begin(env, NULL, &txn, 0)) != 0) {
         if (soak_resource_rc(rc)) {
             soak_note_enomem("txn_begin", i);
-            return (0);
+            return 0;
         }
-        return (rc);
+        return rc;
     }
     if ((rc = soak_get(txn, i, &v)) != 0 && rc != DB_NOTFOUND) {
         (void)txn->abort(txn);
@@ -438,7 +438,7 @@ static int wl_rw_plain(soak_workload *w, long i)
     }
     if ((rc = txn->commit(txn, 0)) != 0)
         return (soak_is_giveup(rc) ? 0 : rc);
-    return (0);
+    return 0;
 }
 
 /* aborted -- every transaction aborts; the undo path must free too. */
@@ -451,21 +451,21 @@ static int wl_aborted(soak_workload *w, long i)
     if ((rc = env->txn_begin(env, NULL, &txn, DB_TXN_SERIALIZABLE)) != 0) {
         if (soak_resource_rc(rc)) {
             soak_note_enomem("txn_begin", i);
-            return (0);
+            return 0;
         }
-        return (rc);
+        return rc;
     }
     if ((rc = soak_put(txn, i, (int)i)) != 0 && !soak_is_giveup(rc)) {
         (void)txn->abort(txn);
         if (soak_resource_rc(rc)) {
             soak_note_enomem("DB->put", i);
-            return (0);
+            return 0;
         }
-        return (rc);
+        return rc;
     }
     if ((rc = txn->abort(txn)) != 0)
-        return (rc);
-    return (0);
+        return rc;
+    return 0;
 }
 
 /*
@@ -487,17 +487,17 @@ static int wl_cursor_churn(soak_workload *w, long i)
     if ((rc = env->txn_begin(env, NULL, &txn, 0)) != 0) {
         if (soak_resource_rc(rc)) {
             soak_note_enomem("txn_begin", i);
-            return (0);
+            return 0;
         }
-        return (rc);
+        return rc;
     }
     if ((rc = db->cursor(db, txn, &dbc, 0)) != 0) {
         (void)txn->abort(txn);
         if (soak_resource_rc(rc)) {
             soak_note_enomem("DB->cursor", i);
-            return (0);
+            return 0;
         }
-        return (rc);
+        return rc;
     }
     memset(&k, 0, sizeof(k));
     memset(&d, 0, sizeof(d));
@@ -507,15 +507,15 @@ static int wl_cursor_churn(soak_workload *w, long i)
     if (rc != DB_NOTFOUND && !soak_is_giveup(rc)) {
         (void)dbc->close(dbc);
         (void)txn->abort(txn);
-        return (rc);
+        return rc;
     }
     if ((rc = dbc->close(dbc)) != 0) {
         (void)txn->abort(txn);
-        return (rc);
+        return rc;
     }
     if ((rc = txn->commit(txn, 0)) != 0)
         return (soak_is_giveup(rc) ? 0 : rc);
-    return (0);
+    return 0;
 }
 
 static soak_workload workloads[] = {
@@ -551,7 +551,7 @@ static int soak_peak_grew(const soak_sample *s, int lo, int hi, int c)
     int i, mid;
 
     if (hi - lo < 4) /* Too few samples to judge. */
-        return (1);
+        return 1;
     mid = lo + (hi - lo) / 2;
     first = second = 0.0;
     for (i = lo; i < mid; i++)
@@ -562,7 +562,7 @@ static int soak_peak_grew(const soak_sample *s, int lo, int hi, int c)
             second = v;
 
     /* Grew only if the later peak clears the earlier one by >10%. */
-    return (second > first * 1.10 + 1.0);
+    return second > first * 1.10 + 1.0;
 }
 
 static double soak_slope(const soak_sample *s, int lo, int hi, int c)
@@ -571,7 +571,7 @@ static double soak_slope(const soak_sample *s, int lo, int hi, int c)
     int i, n;
 
     if ((n = hi - lo) < 2)
-        return (0.0);
+        return 0.0;
     for (i = lo, mx = my = 0.0; i < hi; i++) {
         mx += (double)s[i].txns;
         my += s[i].v[c];
@@ -584,8 +584,8 @@ static double soak_slope(const soak_sample *s, int lo, int hi, int c)
         den += dx * dx;
     }
     if (den == 0.0)
-        return (0.0);
-    return (num / den * 1000.0);
+        return 0.0;
+    return num / den * 1000.0;
 }
 
 /*
@@ -723,7 +723,7 @@ static int run_workload(soak_workload *w)
                    "monotonically beyond tolerance over %ld "
                    "sequential transactions.\n\n",
                    n);
-        return (1);
+        return 1;
     }
     if (w->expect_leak)
         printf("    XFAIL (reproduces %s): resources grow with "
@@ -731,7 +731,7 @@ static int run_workload(soak_workload *w)
                w->issue);
     else
         printf("    PASS: resources stayed within tolerance.\n\n");
-    return (0);
+    return 0;
 }
 
 int main(int argc, char **argv)
@@ -755,14 +755,14 @@ int main(int argc, char **argv)
         soak_n = atol(argv[2]);
         if (soak_n < 10) {
             fprintf(stderr, "-n must be >= 10\n");
-            return (2);
+            return 2;
         }
         i = 3;
     }
     if (i < argc && strcmp(argv[i], "--list") == 0) {
         for (j = 0; j < NWORKLOADS; j++)
             printf("%s%s\n", workloads[j].name, workloads[j].expect_leak ? "\t(expect-leak)" : "");
-        return (0);
+        return 0;
     }
 
     printf("%s\n\n", db_version(NULL, NULL, NULL));
@@ -777,7 +777,7 @@ int main(int argc, char **argv)
                     break;
             if (j == NWORKLOADS) {
                 fprintf(stderr, "unknown workload: %s\n", argv[i]);
-                return (2);
+                return 2;
             }
             failures += run_workload(&workloads[j]);
             ran++;
@@ -785,5 +785,5 @@ int main(int argc, char **argv)
     }
 
     printf("%d workload(s) run, %d unexpected outcome(s)\n", ran, failures);
-    return (failures != 0);
+    return failures != 0;
 }

@@ -69,19 +69,19 @@ char *argv[];
     unsigned long fired;
 
     if (sim_fresh_home(HOME) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     __db_sim_activate(seed);
     __db_sim_wb_enable(1);
 
     if ((ret = db_env_create(&env, 0)) != 0) {
         fprintf(stderr, "db_env_create: %s\n", db_strerror(ret));
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     /* Turn ON async buffer-pool writeback (the whole point). */
     if ((ret = env->set_flags(env, DB_MPOOL_AIO, 1)) != 0) {
         fprintf(stderr, "set_flags(DB_MPOOL_AIO): %s\n", db_strerror(ret));
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     /* Small cache so the workload dirties many pages that must be
 	 * flushed by the checkpoint through the async window. */
@@ -90,12 +90,12 @@ char *argv[];
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN,
                          0664)) != 0) {
         fprintf(stderr, "env->open: %s\n", db_strerror(ret));
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     if ((ret = db_create(&db, env, 0)) != 0 ||
         (ret = db->open(db, NULL, DBFILE, NULL, DB_BTREE, DB_CREATE | DB_AUTO_COMMIT, 0664)) != 0) {
         fprintf(stderr, "db open: %s\n", db_strerror(ret));
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     /* Dirty a lot of pages (durability of the data itself is not the
@@ -103,7 +103,7 @@ char *argv[];
     for (i = 0; i < NCOMMIT; i++) {
         mkrec(i, kbuf, vbuf);
         if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
-            return (EXIT_FAILURE);
+            return EXIT_FAILURE;
         memset(&key, 0, sizeof(key));
         memset(&data, 0, sizeof(data));
         key.data = kbuf;
@@ -111,9 +111,9 @@ char *argv[];
         data.data = vbuf;
         data.size = (uint32_t)strlen(vbuf) + 1;
         if ((ret = db->put(db, txn, &key, &data, 0)) != 0)
-            return (EXIT_FAILURE);
+            return EXIT_FAILURE;
         if ((ret = txn->commit(txn, 0)) != 0)
-            return (EXIT_FAILURE);
+            return EXIT_FAILURE;
     }
 
     /* Arm ENOSPC (20% of writes fail), then force a checkpoint whose
@@ -144,7 +144,7 @@ char *argv[];
                "fault was injected, cannot exercise the swallow path here "
                "(seed 0x%llx)\n",
                (unsigned long long)seed);
-        return (EXIT_SUCCESS);
+        return EXIT_SUCCESS;
     }
 
     /*
@@ -160,11 +160,11 @@ char *argv[];
                 "swallowed; a false checkpoint would be logged) "
                 "(seed 0x%llx)\n",
                 fired, (unsigned long long)seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("test_sim_aio_ckp_enospc: PASS -- async checkpoint surfaced "
            "the ENOSPC page-write failure (%lu faults fired, ret %d: %s) "
            "(seed 0x%llx)\n",
            fired, ckp_ret, db_strerror(ckp_ret), (unsigned long long)seed);
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

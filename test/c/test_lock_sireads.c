@@ -61,7 +61,7 @@
 static int fail(const char *call, int ret)
 {
     fprintf(stderr, "FAIL: %s: %s (%d)\n", call, db_strerror(ret), ret);
-    return (ret == 0 ? EINVAL : ret);
+    return ret == 0 ? EINVAL : ret;
 }
 
 static int retryable(int ret)
@@ -84,7 +84,7 @@ static int send_message(DB_ENV *dbenv, const DBT *control, const DBT *rec, const
     (void)lsn;
     (void)flags;
 
-    return (eid == DB_EID_BROADCAST ? 0 : EIO);
+    return eid == DB_EID_BROADCAST ? 0 : EIO;
 }
 
 static void make_dbt(DBT *dbt, const char *s)
@@ -129,7 +129,7 @@ static int fill_database(DB *db)
         if (attempt == MAX_RETRIES)
             return (fail("DB->put (fill retries)", EBUSY));
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -161,7 +161,7 @@ static int run_transaction(DB_ENV *dbenv, DB *db, int with_read)
             return (fail("transaction operation", ret));
         }
         if ((ret = txn->commit(txn, 0)) == 0)
-            return (0);
+            return 0;
         if (!retryable(ret))
             return (fail("DB_TXN->commit", ret));
     }
@@ -222,5 +222,5 @@ out:
         ret = fail("DB->close", t_ret);
     if (dbenv != NULL && (t_ret = dbenv->close(dbenv, 0)) != 0 && ret == 0)
         ret = fail("DB_ENV->close", t_ret);
-    return (ret == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    return ret == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }

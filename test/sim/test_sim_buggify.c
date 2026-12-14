@@ -139,7 +139,7 @@ uint64_t seed;
     __db_sim_wb_enable(1);
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (ret);
+        return ret;
     /* A deliberately small cache (256KB) so the working set spills and
 	 * the eviction / write-back path (mp.alloc_aggressive, mp.evict_cold)
 	 * runs hard. */
@@ -157,21 +157,21 @@ uint64_t seed;
     if ((ret = env->open(env, HOME,
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN,
                          0664)) != 0)
-        return (ret);
+        return ret;
 
     if ((ret = db_create(&bt, env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = bt->open(bt, NULL, BTDB, NULL, DB_BTREE, DB_CREATE | DB_AUTO_COMMIT, 0664)) != 0)
-        return (ret);
+        return ret;
     if ((ret = db_create(&hash, env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = hash->open(hash, NULL, HASHDB, NULL, DB_HASH, DB_CREATE | DB_AUTO_COMMIT, 0664)) !=
         0)
-        return (ret);
+        return ret;
 
     for (t = 0; t < NCOMMIT; t++) {
         if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
-            return (ret);
+            return ret;
         for (i = 0; i < NPUT; i++) {
             uint64_t tok = tok_for(t, i);
             mkkv(t, i, kbuf, vbuf, tok);
@@ -182,12 +182,12 @@ uint64_t seed;
             data.data = vbuf;
             data.size = (uint32_t)strlen(vbuf) + 1;
             if ((ret = bt->put(bt, txn, &key, &data, 0)) != 0)
-                return (ret);
+                return ret;
             if ((ret = hash->put(hash, txn, &key, &data, 0)) != 0)
-                return (ret);
+                return ret;
         }
         if ((ret = txn->commit(txn, DB_TXN_SYNC)) != 0)
-            return (ret);
+            return ret;
         /* Periodic checkpoint: exercises txn.chkpt_force (and the
 		 * cache flush it drives).  A no-op if quiescent. */
         if ((t % 8) == 7)
@@ -196,7 +196,7 @@ uint64_t seed;
 
     /* An UNCOMMITTED txn, then crash inside it: must NOT survive. */
     if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
-        return (ret);
+        return ret;
     mkkv(NCOMMIT, 0, kbuf, vbuf, tok_for(NCOMMIT, 0));
     memset(&key, 0, sizeof(key));
     memset(&data, 0, sizeof(data));
@@ -213,7 +213,7 @@ uint64_t seed;
     fflush(NULL);
     _exit(42);
     /* NOTREACHED */
-    return (0);
+    return 0;
 }
 
 /*
@@ -235,26 +235,26 @@ int *saw_uncommitted, *missing_out;
     *missing_out = 0;
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = env->open(env, HOME,
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN |
                              DB_RECOVER,
                          0664)) != 0) {
         fprintf(stderr, "recover open failed: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
 
     if ((ret = db_create(&bt, env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = bt->open(bt, NULL, BTDB, NULL, DB_BTREE, DB_AUTO_COMMIT, 0664)) != 0) {
         fprintf(stderr, "reopen bt failed: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
     if ((ret = db_create(&hash, env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = hash->open(hash, NULL, HASHDB, NULL, DB_HASH, DB_AUTO_COMMIT, 0664)) != 0) {
         fprintf(stderr, "reopen hash failed: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
 
     /* Re-derive the expected set deterministically from the seed. */
@@ -303,27 +303,27 @@ int *saw_uncommitted, *missing_out;
 
     /* Verify both dbs clean (fresh handles). */
     if ((ret = db_create(&bt, env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = bt->verify(bt, BTDB, NULL, NULL, 0)) != 0) {
         fprintf(stderr, "bt verify FAILED: %s\n", db_strerror(ret));
         (void)env->close(env, 0);
-        return (ret);
+        return ret;
     }
     if ((ret = db_create(&hash, env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = hash->verify(hash, HASHDB, NULL, NULL, 0)) != 0) {
         fprintf(stderr, "hash verify FAILED: %s\n", db_strerror(ret));
         (void)env->close(env, 0);
-        return (ret);
+        return ret;
     }
     (void)env->close(env, 0);
 
     *missing_out = missing;
     if (missing != 0 || mismatch != 0) {
         fprintf(stderr, "%d missing, %d mismatched committed recs\n", missing, mismatch);
-        return (1);
+        return 1;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -342,7 +342,7 @@ unsigned long *reached;
     unsigned long rch;
 
     if ((f = fopen(ACTFILE, "r")) == NULL)
-        return (-1);
+        return -1;
     while (fscanf(f, "%63s %d %lu", name, &act, &rch) == 3)
         for (c = 0; db_buggify_catalog[c] != NULL; c++)
             if (strcmp(name, db_buggify_catalog[c]) == 0) {
@@ -351,7 +351,7 @@ unsigned long *reached;
                 break;
             }
     (void)fclose(f);
-    return (0);
+    return 0;
 }
 
 int main(argc, argv)
@@ -371,7 +371,7 @@ char *argv[];
     if ((act = calloc((size_t)ncat, sizeof(*act))) == NULL ||
         (rtot = calloc((size_t)ncat, sizeof(*rtot))) == NULL) {
         fprintf(stderr, "OOM\n");
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     if (n_seeds < 1)
         n_seeds = 1;
@@ -392,7 +392,7 @@ char *argv[];
             fprintf(stderr, "OOM\n");
             free(act);
             free(rtot);
-            return (EXIT_FAILURE);
+            return EXIT_FAILURE;
         }
 
         (void)snprintf(cmd, sizeof(cmd), "rm -rf %s && mkdir -p %s", HOME, HOME);
@@ -404,7 +404,7 @@ char *argv[];
             free(reached);
             free(act);
             free(rtot);
-            return (EXIT_FAILURE);
+            return EXIT_FAILURE;
         }
         if (pid == 0)
             exit(run_child(seed) == 0 ? 0 : 1);
@@ -414,7 +414,7 @@ char *argv[];
             free(reached);
             free(act);
             free(rtot);
-            return (EXIT_FAILURE);
+            return EXIT_FAILURE;
         }
         if (!(WIFEXITED(status) && WEXITSTATUS(status) == 42)) {
             fprintf(stderr,
@@ -473,7 +473,7 @@ char *argv[];
                failures);
         free(act);
         free(rtot);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     /*
@@ -514,7 +514,7 @@ char *argv[];
         if (hard_gap) {
             free(act);
             free(rtot);
-            return (EXIT_FAILURE);
+            return EXIT_FAILURE;
         }
     }
 
@@ -525,5 +525,5 @@ char *argv[];
            n_seeds);
     free(act);
     free(rtot);
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

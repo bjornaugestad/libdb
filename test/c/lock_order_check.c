@@ -71,7 +71,7 @@ static int ck(int ret, const char *what, int line)
         fprintf(stderr, "%s:%d: %s: %s\n", __FILE__, line, what, db_strerror(ret));
         exit(3);
     }
-    return (ret);
+    return ret;
 }
 #define CK(call) ck((call), #call, __LINE__)
 
@@ -181,7 +181,7 @@ static DB_ENV *two_env_open(const char *tag)
     CK(db_env_create(&dbenv, 0));
     CK(dbenv->open(dbenv, home,
                    DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN, 0));
-    return (dbenv);
+    return dbenv;
 }
 
 /* int, not void: MUTEX_LOCK returns DB_RUNRECOVERY from its caller on panic. */
@@ -206,7 +206,7 @@ static int two_env(void)
     MUTEX_UNLOCK(a->env, ma);
     CK(b->close(b, 0));
     CK(a->close(a, 0));
-    return (0);
+    return 0;
 }
 
 int main(int argc, char **argv)
@@ -221,11 +221,11 @@ int main(int argc, char **argv)
     if (argc == 3 && strcmp(argv[1], "--arm") == 0) {
         if (strcmp(argv[2], "2env") == 0) {
             if (two_env() != 0)
-                return (1);
+                return 1;
         } else
             workload((uint32_t)atoi(argv[2]));
         printf("ARM_COMPLETED\n");
-        return (0);
+        return 0;
     }
 
     fails = 0;
@@ -339,5 +339,5 @@ int main(int argc, char **argv)
     }
 
     printf("%s: lock_order_check\n", fails == 0 ? "PASS" : "FAIL");
-    return (fails == 0 ? 0 : 1);
+    return fails == 0 ? 0 : 1;
 }

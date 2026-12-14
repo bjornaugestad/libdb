@@ -245,11 +245,11 @@ err:
     if (verbose)
         printf("%s: tpterm() OK\n", progname);
 
-    return (ret);
+    return ret;
 }
 
 int usage()
 {
     fprintf(stderr, "usage: %s [-v] [-n txn]\n", progname);
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }

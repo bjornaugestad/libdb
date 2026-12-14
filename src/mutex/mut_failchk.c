@@ -28,7 +28,7 @@ int __mut_failchk(ENV *env)
     db_threadid_t unused;
 
     if (F_ISSET(env, ENV_PRIVATE))
-        return (0);
+        return 0;
 
     DB_THREADID_INIT(unused);
 
@@ -67,5 +67,5 @@ int __mut_failchk(ENV *env)
     }
     MUTEX_SYSTEM_UNLOCK(env);
 
-    return (ret);
+    return ret;
 }

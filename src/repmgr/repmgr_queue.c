@@ -37,7 +37,7 @@ int __repmgr_queue_destroy(ENV *env)
         }
         free(m);
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -99,7 +99,7 @@ int __repmgr_queue_get(ENV *env, REPMGR_MESSAGE **msgp, REPMGR_RUNNABLE *th)
     }
 
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -117,7 +117,7 @@ static REPMGR_MESSAGE *available_work(ENV *env)
 
     db_rep = env->rep_handle;
     if (STAILQ_EMPTY(&db_rep->input_queue.header))
-        return (NULL);
+        return NULL;
     /*
 	 * The "non_rep_th" field is the dynamically varying count of threads
 	 * currently processing non-replication messages (a.k.a. possibly
@@ -129,9 +129,9 @@ static REPMGR_MESSAGE *available_work(ENV *env)
     STAILQ_FOREACH(m, &db_rep->input_queue.header, entries)
     {
         if (!IS_DEFERRABLE(m->msg_hdr.type))
-            return (m);
+            return m;
     }
-    return (NULL);
+    return NULL;
 }
 
 /*
@@ -160,5 +160,5 @@ int __repmgr_queue_put(ENV *env, REPMGR_MESSAGE *msg)
  */
 int __repmgr_queue_size(ENV *env)
 {
-    return (env->rep_handle->input_queue.size);
+    return env->rep_handle->input_queue.size;
 }

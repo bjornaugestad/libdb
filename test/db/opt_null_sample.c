@@ -46,16 +46,16 @@ int main(int argc, char *argv[])
     if (__memp_fget_opt_valid(&s) != 0) {
         printf("VERDICT opt_null_sample FAIL __memp_fget_opt_valid "
                "returned TRUE for a sample with bhp == NULL\n");
-        return (1);
+        return 1;
     }
 
     /* Idempotent, and must also tolerate the NULL. */
     if (__memp_fget_opt_valid(&s) != 0) {
         printf("VERDICT opt_null_sample FAIL not idempotent\n");
-        return (1);
+        return 1;
     }
 
     printf("VERDICT opt_null_sample PASS __memp_fget_opt_valid(bhp=NULL) "
            "== 0 without faulting\n");
-    return (0);
+    return 0;
 }

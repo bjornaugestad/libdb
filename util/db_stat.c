@@ -44,7 +44,7 @@ char *argv[];
         ++progname;
 
     if ((ret = version_check()) != 0)
-        return (ret);
+        return ret;
 
     dbenv = NULL;
     dbp = NULL;
@@ -153,14 +153,14 @@ char *argv[];
             if (passwd != NULL) {
                 fprintf(stderr, DB_STR("5139", "Password may not be specified twice"));
                 free(passwd);
-                return (EXIT_FAILURE);
+                return EXIT_FAILURE;
             }
             passwd = strdup(optarg);
             memset(optarg, 0, strlen(optarg));
             if (passwd == NULL) {
                 fprintf(stderr, DB_STR_A("5005", "%s: strdup: %s\n", "%s %s\n"), progname,
                         strerror(errno));
-                return (EXIT_FAILURE);
+                return EXIT_FAILURE;
             }
             break;
         case 'R':
@@ -195,7 +195,7 @@ argcombo:
             break;
         case 'V':
             printf("%s\n", db_version(NULL, NULL, NULL));
-            return (EXIT_SUCCESS);
+            return EXIT_SUCCESS;
         case 'X':
         case 'x':
             if (ttype != T_NOTSET && ttype != T_MUTEX)
@@ -384,7 +384,7 @@ err:
     /* Resend any caught signal. */
     __db_util_sigresend();
 
-    return (exitval == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    return exitval == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 /*
@@ -413,13 +413,13 @@ int *is_private;
 	 */
     *is_private = 0;
     if ((ret = dbenv->open(dbenv, home, DB_USE_ENVIRON, 0)) == 0)
-        return (0);
+        return 0;
     if (ret == DB_VERSION_MISMATCH)
         goto err;
     if (ttype != T_DB && ttype != T_LOG) {
         dbenv->err(dbenv, ret, "DB_ENV->open%s%s", home == NULL ? "" : ": ",
                    home == NULL ? "" : home);
-        return (1);
+        return 1;
     }
 
     /*
@@ -434,7 +434,7 @@ int *is_private;
 	 */
     if ((ret = dbenv->set_cachesize(dbenv, 0, cache, 1)) != 0) {
         dbenv->err(dbenv, ret, "set_cachesize");
-        return (1);
+        return 1;
     }
     *is_private = 1;
     oflags = DB_CREATE | DB_PRIVATE | DB_USE_ENVIRON;
@@ -443,12 +443,12 @@ int *is_private;
     if (ttype == T_LOG)
         oflags |= DB_INIT_LOG;
     if ((ret = dbenv->open(dbenv, home, oflags, 0)) == 0)
-        return (0);
+        return 0;
 
     /* An environment is required. */
 err:
     dbenv->err(dbenv, ret, "DB_ENV->open");
-    return (1);
+    return 1;
 }
 
 int usage()
@@ -457,7 +457,7 @@ int usage()
             "-d file [-fN] [-h home] [-P password] [-s database]");
     fprintf(stderr, "usage: %s %s\n\t%s\n", progname, "[-cEelmrtVx] [-C Aclop]",
             "[-h home] [-L A] [-M A] [-P password] [-R A] [-X A] [-aNZ]");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }
 
 int version_check()
@@ -471,7 +471,7 @@ int version_check()
                 DB_STR_A("5009", "%s: version %d.%d doesn't match library version %d.%d\n",
                          "%s %d %d %d %d\n"),
                 progname, DB_VERSION_MAJOR, DB_VERSION_MINOR, v_major, v_minor);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
-    return (0);
+    return 0;
 }

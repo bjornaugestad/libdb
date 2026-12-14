@@ -102,7 +102,7 @@ static int __bam_opt_enabled()
 
     if (cached == -1)
         cached = (getenv("DB_NO_OPTREAD") == NULL && getenv("DB_OPTREAD") != NULL) ? 1 : 0;
-    return (cached);
+    return cached;
 }
 
 /*
@@ -175,7 +175,7 @@ static int __bam_opt_child(DBC *dbc, const DBT *key, PAGE *h, db_pgno_t *childp)
 
     /* The page must look like an internal Btree page above the leaves. */
     if (psize <= P_OVERHEAD(dbp) || TYPE(h) != P_IBTREE || LEVEL(h) <= LEAFLEVEL)
-        return (DB_MPOOL_RETRY);
+        return DB_MPOOL_RETRY;
 
     /*
 	 * The index array must fit between the page header and the start of the
@@ -185,7 +185,7 @@ static int __bam_opt_child(DBC *dbc, const DBT *key, PAGE *h, db_pgno_t *childp)
     nent = NUM_ENT(h);
     hoff = HOFFSET(h);
     if (nent == 0 || hoff > psize || (uint32_t)P_OVERHEAD(dbp) + nent * sizeof(db_indx_t) > hoff)
-        return (DB_MPOOL_RETRY);
+        return DB_MPOOL_RETRY;
     inp = P_INP(dbp, h);
 
 #undef OPT_BI
@@ -193,10 +193,10 @@ static int __bam_opt_child(DBC *dbc, const DBT *key, PAGE *h, db_pgno_t *childp)
     do {                                                                                           \
         off = inp[i];                                                                              \
         if (off < hoff || (uint32_t)off + SSZA(BINTERNAL, data) > psize)                           \
-            return (DB_MPOOL_RETRY);                                                               \
+            return DB_MPOOL_RETRY;                                                               \
         (bip) = (BINTERNAL *)((uint8_t *)(h) + off);                                              \
         if ((uint32_t)off + BINTERNAL_SIZE((bip)->len) > psize)                                    \
-            return (DB_MPOOL_RETRY);                                                               \
+            return DB_MPOOL_RETRY;                                                               \
     } while (0)
 
     indx = 0;
@@ -213,11 +213,11 @@ static int __bam_opt_child(DBC *dbc, const DBT *key, PAGE *h, db_pgno_t *childp)
             cmp = 1;
         else {
             if (indx >= nent)
-                return (DB_MPOOL_RETRY);
+                return DB_MPOOL_RETRY;
             OPT_BI(indx, bi);
             /* An overflow key would need another page.  Bail. */
             if (B_TYPE(bi->type) != B_KEYDATA)
-                return (DB_MPOOL_RETRY);
+                return DB_MPOOL_RETRY;
             pg_dbt.app_data = NULL;
             pg_dbt.data = bi->data;
             pg_dbt.size = bi->len;
@@ -231,10 +231,10 @@ static int __bam_opt_child(DBC *dbc, const DBT *key, PAGE *h, db_pgno_t *childp)
     if (cmp != 0)
         indx = base > 0 ? base - O_INDX : base;
     if (indx >= nent)
-        return (DB_MPOOL_RETRY);
+        return DB_MPOOL_RETRY;
     OPT_BI(indx, bi);
     *childp = bi->pgno;
-    return (0);
+    return 0;
 #undef OPT_BI
 }
 
@@ -351,13 +351,13 @@ static int __bam_opt_descend(DBC *dbc, const DBT *key, db_pgno_t pg, BH_SAMPLE *
 
     *leafp = pg;
     *lastp = parent; /* Caller validates + releases. */
-    return (0);
+    return 0;
 
 bail:
     if (parent.bhp != NULL)
         __memp_fget_opt_release(env, ip, &parent);
     __bam_opt_bailouts++;
-    return (ret == 0 ? DB_MPOOL_RETRY : ret);
+    return ret == 0 ? DB_MPOOL_RETRY : ret;
 }
 
 /*
@@ -372,7 +372,7 @@ static int __bam_rsnap_enabled()
 
     if (cached == -1)
         cached = getenv("DB_NO_RSNAP") != NULL ? 0 : 1;
-    return (cached);
+    return cached;
 }
 
 /*
@@ -403,10 +403,10 @@ static int __bam_rsnap_refresh(DBC *dbc)
     t = dbp->bt_internal;
     root_pgno = t->bt_root;
     if (root_pgno == PGNO_INVALID)
-        return (0);
+        return 0;
 
     if ((ret = __memp_fget(mpf, &root_pgno, dbc->thread_info, dbc->txn, 0, &h)) != 0)
-        return (ret);
+        return ret;
     /*
 	 * Wire the root so the cached buffer address stays resident: only then
 	 * may we keep a pointer to the frame for later lock-free LSN reads.  If
@@ -447,7 +447,7 @@ static int __bam_rsnap_refresh(DBC *dbc)
 
     if ((t_ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -473,16 +473,16 @@ static int __bam_rsnap_child(DBC *dbc, const DBT *key, db_pgno_t *childp, DB_LSN
     t = dbp->bt_internal;
     snap = t->bt_rsnap;
     if (snap == NULL || t->bt_rootpage == NULL)
-        return (DB_NOTFOUND);
+        return DB_NOTFOUND;
 
     /* Racy read of the live root LSN; a torn read just forces a refresh. */
     live = LSN((PAGE *)t->bt_rootpage);
     if (live.file != snap->lsn.file || live.offset != snap->lsn.offset)
-        return (DB_NOTFOUND);
+        return DB_NOTFOUND;
 
     cp = BAM_RSNAP_PAGE(snap);
     if (TYPE(cp) != P_IBTREE)
-        return (DB_NOTFOUND);
+        return DB_NOTFOUND;
 
     /*
 	 * Mirror the internal-page child selection in __bam_search exactly
@@ -496,7 +496,7 @@ static int __bam_rsnap_child(DBC *dbc, const DBT *key, db_pgno_t *childp, DB_LSN
     {
         DB_BINARY_SEARCH_INCR(indx, base, lim, O_INDX);
         if ((ret = __bam_cmp(dbc, key, cp, indx, func, &cmp)) != 0)
-            return (DB_NOTFOUND);
+            return DB_NOTFOUND;
         if (cmp == 0)
             break;
         if (cmp > 0)
@@ -506,7 +506,7 @@ static int __bam_rsnap_child(DBC *dbc, const DBT *key, db_pgno_t *childp, DB_LSN
         indx = base > 0 ? base - O_INDX : base;
     *childp = GET_BINTERNAL(dbp, cp, indx)->pgno;
     *snap_lsnp = snap->lsn;
-    return (0);
+    return 0;
 }
 
 /*
@@ -567,13 +567,13 @@ retry:
         DB_ASSERT(dbp->env, !LOCK_ISSET(lock));
         if ((ret = __db_lget(dbc, 0, root_pgno == PGNO_INVALID ? BAM_ROOT_PGNO(dbc) : root_pgno,
                              lock_mode, 0, &lock)) != 0)
-            return (ret);
+            return ret;
         goto retry;
     }
     if (ret != 0) {
         /* Did not read it, so we can release the lock */
         (void)__LPUT(dbc, lock);
-        return (ret);
+        return ret;
     }
     /*
 	 * When the descent started at a root-snapshot child (SR_SNAPSHOT), the
@@ -588,7 +588,7 @@ retry:
         TYPE(h) != P_LBTREE && TYPE(h) != P_LRECNO && TYPE(h) != P_LDUP) {
         (void)__memp_fput(mpf, dbc->thread_info, h, dbc->priority);
         (void)__LPUT(dbc, lock);
-        return (DB_NOTFOUND);
+        return DB_NOTFOUND;
     }
     DB_ASSERT(dbp->env, TYPE(h) == P_IBTREE || TYPE(h) == P_IRECNO || TYPE(h) == P_LBTREE ||
                             TYPE(h) == P_LRECNO || TYPE(h) == P_LDUP);
@@ -616,7 +616,7 @@ retry:
             if (lock_mode == DB_LOCK_WRITE)
                 goto done;
             if ((ret = __LPUT(dbc, lock)) != 0)
-                return (ret);
+                return ret;
         }
 
         /*
@@ -628,7 +628,7 @@ retry:
             lock_mode = DB_LOCK_WRITE;
             /* Drop the read lock if we got it above. */
             if ((ret = __LPUT(dbc, lock)) != 0)
-                return (ret);
+                return ret;
         } else if (LOCK_ISSET(lock))
             goto done;
         if (!STD_LOCKING(dbc)) {
@@ -637,7 +637,7 @@ retry:
             if ((ret = __memp_dirty(mpf, &h, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0) {
                 if (h != NULL)
                     (void)__memp_fput(mpf, dbc->thread_info, h, dbc->priority);
-                return (ret);
+                return ret;
             }
         } else {
             /* Try to lock the page without waiting first. */
@@ -647,7 +647,7 @@ retry:
                         0) {
                     if (h != NULL)
                         (void)__memp_fput(mpf, dbc->thread_info, h, dbc->priority);
-                    return (ret);
+                    return ret;
                 }
                 goto done;
             }
@@ -661,13 +661,13 @@ retry:
                 ret = t_ret;
 
             if (ret != 0)
-                return (ret);
+                return ret;
             get_mode = 0;
             if (lock_mode == DB_LOCK_WRITE)
                 get_mode = DB_MPOOL_DIRTY;
 
             if ((ret = __db_lget(dbc, 0, root_pgno, lock_mode, 0, &lock)) != 0)
-                return (ret);
+                return ret;
             if ((ret = __memp_fget(
                      mpf, &root_pgno, dbc->thread_info, dbc->txn,
                      (atomic_read(&mpf->mfp->multiversion) == 0 && lock_mode == DB_LOCK_WRITE)
@@ -676,7 +676,7 @@ retry:
                      &h)) != 0) {
                 /* Did not read it, release the lock */
                 (void)__LPUT(dbc, lock);
-                return (ret);
+                return ret;
             }
         }
         /*
@@ -691,7 +691,7 @@ retry:
             if ((t_ret = __LPUT(dbc, lock)) != 0 && ret == 0)
                 ret = t_ret;
             if (ret != 0)
-                return (ret);
+                return ret;
             goto try_again;
         } else if (atomic_read(&mpf->mfp->multiversion) != 0 && lock_mode == DB_LOCK_WRITE &&
                    (ret = __memp_dirty(mpf, &h, dbc->thread_info, dbc->txn, dbc->priority, 0)) !=
@@ -707,14 +707,14 @@ retry:
             if (h != NULL)
                 (void)__memp_fput(mpf, dbc->thread_info, h, dbc->priority);
             (void)__LPUT(dbc, lock);
-            return (ret);
+            return ret;
         }
     }
 
 done:
     BT_STK_ENTER(dbp->env, cp, h, 0, lock, lock_mode, ret);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1525,9 +1525,9 @@ done:
         LOCK_CHECK_ON(dbc->thread_info);
 
     if ((ret = __LPUT(dbc, saved_lock)) != 0)
-        return (ret);
+        return ret;
 
-    return (0);
+    return 0;
 
 err:
     if (ret == 0)
@@ -1557,7 +1557,7 @@ err:
     if (F_ISSET(dbc, DBC_OPD))
         LOCK_CHECK_ON(dbc->thread_info);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1615,7 +1615,7 @@ int __bam_stkrel(DBC *dbc, uint32_t flags)
     if (!LF_ISSET(STK_PGONLY))
         BT_STK_CLR(cp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1633,12 +1633,12 @@ int __bam_stkgrow(ENV *env, BTREE_CURSOR *cp)
     entries = cp->esp - cp->sp;
 
     if ((ret = __os_calloc(env, entries * 2, sizeof(EPG), &p)) != 0)
-        return (ret);
+        return ret;
     memcpy(p, cp->sp, entries * sizeof(EPG));
     if (cp->sp != cp->stack)
         free(cp->sp);
     cp->sp = p;
     cp->csp = p + entries;
     cp->esp = p + entries * 2;
-    return (0);
+    return 0;
 }

@@ -95,7 +95,7 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
     add_bytes = DUP_SIZE(add_bytes);
 
     if ((ret = __ham_check_move(dbc, add_bytes)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Check if resulting duplicate set is going to need to go
@@ -119,7 +119,7 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
                                         add_bytes > P_FREESPACE(dbp, hcp->page))) {
 
         if ((ret = __ham_dup_convert(dbc)) != 0)
-            return (ret);
+            return ret;
         return (hcp->opd->am_put(hcp->opd, NULL, nval, flags, NULL));
     }
 
@@ -132,7 +132,7 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
             if ((ret = __ham_make_dup(env, &pval, &tmp_val, &dbc->my_rdata.data,
                                       &dbc->my_rdata.ulen)) != 0 ||
                 (ret = __ham_replpair(dbc, &tmp_val, H_DUPLICATE)) != 0)
-                return (ret);
+                return ret;
             hk = H_PAIRDATA(dbp, hcp->page, hcp->indx);
             HPAGE_PTYPE(hk) = H_DUPLICATE;
 
@@ -149,7 +149,7 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
         /* Now make the new entry a duplicate. */
         if ((ret = __ham_make_dup(env, nval, &tmp_val, &dbc->my_rdata.data, &dbc->my_rdata.ulen)) !=
             0)
-            return (ret);
+            return ret;
 
         tmp_val.dlen = 0;
         switch (flags) { /* On page. */
@@ -194,7 +194,7 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
         if ((ret = __memp_dirty(mpf, &hcp->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) !=
                 0 ||
             (ret = __ham_replpair(dbc, &tmp_val, H_DUPLICATE)) != 0)
-            return (ret);
+            return ret;
 
         /* Now, update the cursor if necessary. */
         switch (flags) {
@@ -215,7 +215,7 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
             return (__db_unknown_path(env, "__ham_add_dup"));
         }
         ret = __hamc_update(dbc, tmp_val.size, DB_HAM_CURADJ_ADD, 1);
-        return (ret);
+        return ret;
     }
 
     /*
@@ -224,7 +224,7 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
 	 */
     memcpy(pgnop, HOFFDUP_PGNO(H_PAIRDATA(dbp, hcp->page, hcp->indx)), sizeof(db_pgno_t));
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -257,7 +257,7 @@ int __ham_dup_convert(DBC *dbc)
 	 * Create a new page for the duplicates.
 	 */
     if ((ret = __db_new(dbc, dbp->dup_compare == NULL ? P_LRECNO : P_LDUP, NULL, &dp)) != 0)
-        return (ret);
+        return ret;
     P_INIT(dp, dbp->pgsize, dp->pgno, PGNO_INVALID, PGNO_INVALID, LEAFLEVEL, TYPE(dp));
 
     /*
@@ -360,7 +360,7 @@ err:
     if (hcs != NULL)
         __os_free(env, hcs);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -385,7 +385,7 @@ int __ham_make_dup(ENV *env, const DBT *notdup, DBT *duplicate, void **bufp, uin
 
     tsize = DUP_SIZE(item_size);
     if ((ret = __ham_init_dbt(env, duplicate, tsize, bufp, sizep)) != 0)
-        return (ret);
+        return ret;
 
     duplicate->dlen = 0;
     duplicate->flags = notdup->flags;
@@ -405,7 +405,7 @@ int __ham_make_dup(ENV *env, const DBT *notdup, DBT *duplicate, void **bufp, uin
     duplicate->doff = 0;
     duplicate->dlen = notdup->size;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -440,7 +440,7 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
 	 * then we know we can do whatever we need to do in-place
 	 */
     if (HPAGE_PTYPE(hk) == H_OFFDUP || HPAGE_PTYPE(hk) == H_OFFPAGE)
-        return (0);
+        return 0;
 
     old_len = LEN_HITEM(dbp, hcp->page, dbp->pgsize, H_DATAINDEX(hcp->indx));
     new_datalen = (old_len - HKEYDATA_SIZE(0)) + add_len;
@@ -457,10 +457,10 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
 	 */
     if (ISBIG(hcp, new_datalen) &&
         (old_len > HOFFDUP_SIZE || HOFFDUP_SIZE - old_len <= P_FREESPACE(dbp, hcp->page)))
-        return (0);
+        return 0;
 
     if (!ISBIG(hcp, new_datalen) && (new_datalen - old_len) <= P_FREESPACE(dbp, hcp->page))
-        return (0);
+        return 0;
 
     /*
 	 * If we get here, then we need to move the item to a new page.
@@ -478,11 +478,11 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
          next_pgno = NEXT_PGNO(next_pagep)) {
         if (next_pagep != hcp->page &&
             (ret = __memp_fput(mpf, dbc->thread_info, next_pagep, dbc->priority)) != 0)
-            return (ret);
+            return ret;
 
         if ((ret = __memp_fget(mpf, &next_pgno, dbc->thread_info, dbc->txn, DB_MPOOL_CREATE,
                                &next_pagep)) != 0)
-            return (ret);
+            return ret;
 
         if (P_FREESPACE(dbp, next_pagep) >= new_datalen) {
             found = 1;
@@ -536,7 +536,7 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
 
         /* Resolve the insert index so it can be written to the log. */
         if ((ret = __ham_getindex(dbc, new_pagep, &k, key_type, &match, &new_indx)) != 0)
-            return (ret);
+            return ret;
 
         if ((data_type = HPAGE_PTYPE(hk)) == H_OFFPAGE) {
             d.data = hk;
@@ -554,7 +554,7 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
                                   (uint32_t)new_indx, &LSN(new_pagep), OP_SET(key_type, new_pagep),
                                   &k, OP_SET(data_type, new_pagep), &d)) != 0) {
             (void)__memp_fput(mpf, dbc->thread_info, new_pagep, dbc->priority);
-            return (ret);
+            return ret;
         }
     } else {
         LSN_NOT_LOGGED(new_lsn);
@@ -603,14 +603,14 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
     F_SET(hcp, H_EXPAND);
     F_CLR(hcp, H_DELETED);
 
-    return (ret);
+    return ret;
 
 err:
     if (new_pagep != NULL)
         (void)__memp_fput(mpf, dbc->thread_info, new_pagep, dbc->priority);
     if (next_pagep != NULL && next_pagep != hcp->page && next_pagep != new_pagep)
         (void)__memp_fput(mpf, dbc->thread_info, next_pagep, dbc->priority);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -657,7 +657,7 @@ static int __ham_move_offpage(DBC *dbc, PAGE *pagep, uint32_t ndx, db_pgno_t pgn
         if ((ret = __ham_replace_log(dbp, dbc->txn, &LSN(pagep), 0, PGNO(pagep), (uint32_t)ndx,
                                      &LSN(pagep), -1, OP_SET(hk->type, pagep), &old_dbt,
                                      OP_SET(H_OFFDUP, pagep), &new_dbt)) != 0)
-            return (ret);
+            return ret;
     } else
         LSN_NOT_LOGGED(LSN(pagep));
 
@@ -681,7 +681,7 @@ static int __ham_move_offpage(DBC *dbc, PAGE *pagep, uint32_t ndx, db_pgno_t pgn
 
     /* Now copy the offdup entry onto the page. */
     memcpy(P_ENTRY(dbp, pagep, ndx), &od, HOFFDUP_SIZE);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -755,7 +755,7 @@ static int __ham_dcursor(DBC *dbc, db_pgno_t pgno, uint32_t indx)
     hcp = (HASH_CURSOR *)dbc->internal;
 
     if ((ret = __dbc_newopd(dbc, pgno, hcp->opd, &hcp->opd)) != 0)
-        return (ret);
+        return ret;
 
     dcp = (BTREE_CURSOR *)hcp->opd->internal;
     dcp->pgno = pgno;
@@ -779,7 +779,7 @@ static int __ham_dcursor(DBC *dbc, db_pgno_t pgno, uint32_t indx)
         F_CLR(hcp, H_DELETED);
     }
 
-    return (0);
+    return 0;
 }
 
 struct __hamc_chgpg_args {
@@ -795,7 +795,7 @@ static int __hamc_chgpg_func(DBC *cp, DBC *my_dbc, uint32_t *foundp, db_pgno_t o
     struct __hamc_chgpg_args *args;
 
     if (cp == my_dbc || cp->dbtype != DB_HASH)
-        return (0);
+        return 0;
 
     hcp = (HASH_CURSOR *)cp->internal;
 
@@ -805,7 +805,7 @@ static int __hamc_chgpg_func(DBC *cp, DBC *my_dbc, uint32_t *foundp, db_pgno_t o
 	 * it points to a former neighbor.  Don't move it.
 	 */
     if (F_ISSET(hcp, H_DELETED))
-        return (0);
+        return 0;
 
     args = vargs;
 
@@ -815,7 +815,7 @@ static int __hamc_chgpg_func(DBC *cp, DBC *my_dbc, uint32_t *foundp, db_pgno_t o
         if (args->my_txn != NULL && cp->txn != args->my_txn)
             *foundp = 1;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -844,11 +844,11 @@ static int __hamc_chgpg(DBC *dbc, db_pgno_t old_pgno, uint32_t old_index, db_pgn
 
     if ((ret = __db_walk_cursors(dbp, dbc, __hamc_chgpg_func, &found, old_pgno, old_index,
                                  &args)) != 0)
-        return (ret);
+        return ret;
     if (found != 0 && DBC_LOGGING(dbc)) {
         if ((ret = __ham_chgpg_log(dbp, args.my_txn, &lsn, 0, DB_HAM_CHGPG, old_pgno, new_pgno,
                                    old_index, new_index)) != 0)
-            return (ret);
+            return ret;
     }
-    return (0);
+    return 0;
 }

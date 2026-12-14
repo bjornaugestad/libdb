@@ -30,7 +30,7 @@ ENV *env;
 {
     __db_errx(env,
               DB_STR("1133", "library build did not include support for the Hash access method"));
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 }
 
 int __ham_30_hashmeta(dbp, real_name, obuf)
@@ -123,27 +123,27 @@ DBC *dbc;
 int __ham_db_close(dbp)
 DB *dbp;
 {
-    return (0);
+    return 0;
 }
 
 int __ham_db_create(dbp)
 DB *dbp;
 {
-    return (0);
+    return 0;
 }
 
 int __ham_init_print(env, dtabp)
 ENV *env;
 DB_DISTAB *dtabp;
 {
-    return (0);
+    return 0;
 }
 
 int __ham_init_recover(env, dtabp)
 ENV *env;
 DB_DISTAB *dtabp;
 {
-    return (0);
+    return 0;
 }
 
 int __ham_meta2pgset(dbp, vdp, hmeta, flags, pgset)

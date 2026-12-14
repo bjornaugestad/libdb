@@ -56,14 +56,14 @@ int main(int argc, char *argv[])
 
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "db_env_create: %s\n", db_strerror(ret));
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     dbenv->set_errpfx(dbenv, "lock_priority_nullderef");
     if ((ret = dbenv->open(dbenv, home,
                            DB_CREATE | DB_INIT_LOCK | DB_INIT_MPOOL | DB_INIT_TXN | DB_INIT_LOG,
                            0600)) != 0) {
         fprintf(stderr, "env open %s: %s\n", home, db_strerror(ret));
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     /*
@@ -87,7 +87,7 @@ int main(int argc, char *argv[])
     /* 3: a live locker must still work. */
     if ((ret = dbenv->txn_begin(dbenv, NULL, &txn, 0)) != 0) {
         fprintf(stderr, "txn_begin: %s\n", db_strerror(ret));
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     id = txn->id(txn);
 
@@ -107,5 +107,5 @@ int main(int argc, char *argv[])
 
     printf("lock_priority_nullderef: %d checks, %d failures\n", checks, failures);
     printf("lock_priority_nullderef: %s\n", failures == 0 ? "PASS" : "FAIL");
-    return (failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }

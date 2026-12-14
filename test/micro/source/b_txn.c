@@ -80,11 +80,11 @@ int b_txn(int argc, char *argv[])
 
     DB_BENCH_ASSERT(dbenv->close(dbenv, 0) == 0);
 
-    return (0);
+    return 0;
 }
 
 static int usage()
 {
     (void)fprintf(stderr, "usage: b_txn [-a] [-c count]\n");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }

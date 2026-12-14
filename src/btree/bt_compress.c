@@ -90,10 +90,10 @@ static int __bam_compress_set_dbt(DB *dbp, DBT *dbt, const void *data, uint32_t 
 
     dbt->size = size;
     if (CMP_RESIZE_DBT(ret, dbp->env, dbt) != 0)
-        return (ret);
+        return ret;
 
     memcpy(dbt->data, data, size);
-    return (0);
+    return 0;
 }
 
 /******************************************************************************/
@@ -135,7 +135,7 @@ static int __bamc_compress_merge_delete_dups(DBC *, BTREE_COMPRESS_STREAM *, uin
 /* BTREE_COMPRESS_STREAM->next() for when the data has finished. */
 static int __bam_cs_next_done(BTREE_COMPRESS_STREAM *stream, DBT *key, DBT *data)
 {
-    return (0);
+    return 0;
 }
 
 /* BTREE_COMPRESS_STREAM->next() for a single key/data pair. */
@@ -146,7 +146,7 @@ static int __bam_cs_single_next( BTREE_COMPRESS_STREAM *stream, DBT *key, DBT *d
     data->data = stream->data->data;
     data->size = stream->data->size;
     stream->next = __bam_cs_next_done;
-    return (1);
+    return 1;
 }
 
 /* Create a BTREE_COMPRESS_STREAM for a single key/data pair */
@@ -167,7 +167,7 @@ static int __bam_cs_single_keyonly_next(BTREE_COMPRESS_STREAM *stream, DBT *key,
         data->size = 0;
     }
     stream->next = __bam_cs_next_done;
-    return (1);
+    return 1;
 }
 
 /* Create a BTREE_COMPRESS_STREAM for a single key/data pair */
@@ -186,9 +186,9 @@ static int __bam_cs_multiple_key_next(BTREE_COMPRESS_STREAM *stream, DBT *key, D
     DB_MULTIPLE_KEY_NEXT(stream->kptr, stream->key, key->data, key->size, data->data, data->size);
     if (key->data == NULL) {
         stream->next = __bam_cs_next_done;
-        return (0);
+        return 0;
     }
-    return (1);
+    return 1;
 }
 
 /*
@@ -209,9 +209,9 @@ static int __bam_cs_multiple_next(BTREE_COMPRESS_STREAM *stream, DBT *key, DBT *
     DB_MULTIPLE_NEXT(stream->dptr, stream->data, data->data, data->size);
     if (key->data == NULL || data->data == NULL) {
         stream->next = __bam_cs_next_done;
-        return (0);
+        return 0;
     }
-    return (1);
+    return 1;
 }
 
 /* Create a BTREE_COMPRESS_STREAM for two buffers in the DB_MULTIPLE format. */
@@ -233,13 +233,13 @@ static int __bam_cs_multiple_keyonly_next(BTREE_COMPRESS_STREAM *stream, DBT *ke
     DB_MULTIPLE_NEXT(stream->kptr, stream->key, key->data, key->size);
     if (key->data == NULL) {
         stream->next = __bam_cs_next_done;
-        return (0);
+        return 0;
     }
     if (data != NULL) {
         data->data = NULL;
         data->size = 0;
     }
-    return (1);
+    return 1;
 }
 
 /*
@@ -270,13 +270,13 @@ static int __bam_compress_marshal_data(DB *dbp, const DBT *data, DBT *destbuf)
     destbuf->size = __db_compress_count_int(data->size);
     destbuf->size += data->size;
     if (CMP_RESIZE_DBT(ret, dbp->env, destbuf) != 0)
-        return (ret);
+        return ret;
 
     ptr = (uint8_t *)destbuf->data;
     ptr += __db_compress_int(ptr, data->size);
     memcpy(ptr, data->data, data->size);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -351,7 +351,7 @@ int __bam_defcompress(DB *dbp, const DBT *prevKey, const DBT *prevData, const DB
         dest->size = (uint32_t)(1 + __db_compress_count_int(prefix) +
                                 __db_compress_count_int(suffix) + suffix);
         if (dest->size > dest->ulen)
-            return (DB_BUFFER_SMALL);
+            return DB_BUFFER_SMALL;
 
         /* Magic identifying byte */
         ptr = (uint8_t *)dest->data;
@@ -367,14 +367,14 @@ int __bam_defcompress(DB *dbp, const DBT *prevKey, const DBT *prevData, const DB
         /* suffix */
         memcpy(ptr, k, suffix);
 
-        return (0);
+        return 0;
     }
 
     /* Check that we have enough space in dest */
     dest->size = (uint32_t)(__db_compress_count_int(prefix) + __db_compress_count_int(suffix) +
                             __db_compress_count_int(data->size) + suffix + data->size);
     if (dest->size > dest->ulen)
-        return (DB_BUFFER_SMALL);
+        return DB_BUFFER_SMALL;
 
     /* prefix length */
     ptr = (uint8_t *)dest->data;
@@ -393,7 +393,7 @@ int __bam_defcompress(DB *dbp, const DBT *prevKey, const DBT *prevData, const DB
     /* data */
     memcpy(ptr, data->data, data->size);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -421,7 +421,7 @@ int __bam_defdecompress(DB *dbp, const DBT *prevKey, const DBT *prevData, DBT *c
 	 * its lookahead byte (and *s over-reads a zero-length item).
 	 */
     if (compressed->size < 1)
-        return (EINVAL);
+        return EINVAL;
     s = (uint8_t *)compressed->data;
     if (*s == CMP_INT_SPARE_VAL) {
         ++s;
@@ -429,17 +429,17 @@ int __bam_defdecompress(DB *dbp, const DBT *prevKey, const DBT *prevData, DBT *c
 
         /* Unmarshal prefix and suffix */
         if (size >= compressed->size)
-            return (EINVAL);
+            return EINVAL;
         size += __db_decompress_count_int(s);
         if (size > compressed->size)
-            return (EINVAL);
+            return EINVAL;
         s += __db_decompress_int32(s, &prefix);
 
         if (size >= compressed->size)
-            return (EINVAL);
+            return EINVAL;
         size += __db_decompress_count_int(s);
         if (size > compressed->size)
-            return (EINVAL);
+            return EINVAL;
         s += __db_decompress_int32(s, &suffix);
 
         /*
@@ -449,20 +449,20 @@ int __bam_defdecompress(DB *dbp, const DBT *prevKey, const DBT *prevData, DBT *c
 		 */
         if (prefix > prevData->size || suffix > compressed->size - size ||
             suffix > UINT32_MAX - prefix)
-            return (EINVAL);
+            return EINVAL;
 
         /* Check destination lengths */
         destKey->size = prevKey->size;
         destData->size = prefix + suffix;
         if (destKey->size > destKey->ulen || destData->size > destData->ulen)
-            return (DB_BUFFER_SMALL);
+            return DB_BUFFER_SMALL;
 
         /* Write the key */
         memcpy(destKey->data, prevKey->data, destKey->size);
 
         /* Write the prefix */
         if (prefix > prevData->size)
-            return (EINVAL);
+            return EINVAL;
         d = (uint8_t *)destData->data;
         memcpy(d, prevData->data, prefix);
         d += prefix;
@@ -470,49 +470,49 @@ int __bam_defdecompress(DB *dbp, const DBT *prevKey, const DBT *prevData, DBT *c
         /* Write the suffix */
         size += suffix;
         if (size > compressed->size)
-            return (EINVAL);
+            return EINVAL;
         memcpy(d, s, suffix);
         s += suffix;
 
         /* Return bytes read */
         compressed->size = (uint32_t)(s - (uint8_t *)compressed->data);
-        return (0);
+        return 0;
     }
 
     /* Unmarshal prefix, suffix and data length (s[0] is covered by the
 	 * compressed->size >= 1 check above). */
     size = __db_decompress_count_int(s);
     if (size > compressed->size)
-        return (EINVAL);
+        return EINVAL;
     s += __db_decompress_int32(s, &prefix);
 
     if (size >= compressed->size)
-        return (EINVAL);
+        return EINVAL;
     size += __db_decompress_count_int(s);
     if (size > compressed->size)
-        return (EINVAL);
+        return EINVAL;
     s += __db_decompress_int32(s, &suffix);
 
     if (size >= compressed->size)
-        return (EINVAL);
+        return EINVAL;
     size += __db_decompress_count_int(s);
     if (size > compressed->size)
-        return (EINVAL);
+        return EINVAL;
     s += __db_decompress_int32(s, &destData->size);
 
     /* As above: bound the on-disk lengths before any sum can wrap. */
     if (prefix > prevKey->size || suffix > compressed->size - size ||
         suffix > UINT32_MAX - prefix || destData->size > compressed->size - size - suffix)
-        return (EINVAL);
+        return EINVAL;
 
     /* Check destination lengths */
     destKey->size = prefix + suffix;
     if (destKey->size > destKey->ulen || destData->size > destData->ulen)
-        return (DB_BUFFER_SMALL);
+        return DB_BUFFER_SMALL;
 
     /* Write the prefix */
     if (prefix > prevKey->size)
-        return (EINVAL);
+        return EINVAL;
     d = (uint8_t *)destKey->data;
     memcpy(d, prevKey->data, prefix);
     d += prefix;
@@ -520,20 +520,20 @@ int __bam_defdecompress(DB *dbp, const DBT *prevKey, const DBT *prevData, DBT *c
     /* Write the suffix */
     size += suffix;
     if (size > compressed->size)
-        return (EINVAL);
+        return EINVAL;
     memcpy(d, s, suffix);
     s += suffix;
 
     /* Write the data */
     size += destData->size;
     if (size > compressed->size)
-        return (EINVAL);
+        return EINVAL;
     memcpy(destData->data, s, destData->size);
     s += destData->size;
 
     /* Return bytes read */
     compressed->size = (uint32_t)(s - (uint8_t *)compressed->data);
-    return (0);
+    return 0;
 }
 
 /******************************************************************************/
@@ -564,15 +564,15 @@ static int __bamc_start_decompress(DBC *dbc)
 	 * and the length it gives, as __bam_compress_salvage does.
 	 */
     if (cp->compressed.size == 0 || __db_decompress_count_int(cp->compcursor) > cp->compressed.size)
-        return (EINVAL);
+        return EINVAL;
     cp->compcursor += __db_decompress_int32(cp->compcursor, &datasize);
     if (datasize > (uint32_t)(cp->compend - cp->compcursor))
-        return (EINVAL);
+        return EINVAL;
     ret = __bam_compress_set_dbt(dbc->dbp, cp->currentData, cp->compcursor, datasize);
 
     if (ret == 0)
         cp->compcursor += datasize;
-    return (ret);
+    return ret;
 }
 
 /* Decompress the next key/data pair from dbc->compressed. */
@@ -588,7 +588,7 @@ static int __bamc_next_decompress(DBC *dbc)
     db = dbc->dbp;
 
     if (cp->compcursor >= cp->compend)
-        return (DB_NOTFOUND);
+        return DB_NOTFOUND;
 
     cp->prevKey = cp->currentKey;
     cp->prevData = cp->currentData;
@@ -619,7 +619,7 @@ static int __bamc_next_decompress(DBC *dbc)
 
     if (ret == 0)
         cp->compcursor += compressed.size;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -634,7 +634,7 @@ static int __bamc_compress_store(DBC *dbc, DBT *key, DBT *data, DBT **prevKey, D
 
     if (*prevKey == 0) {
         if ((ret = __bam_compress_set_dbt(dbc->dbp, destkey, key->data, key->size)) != 0)
-            return (ret);
+            return ret;
 
         /* Marshal data - resize if it won't fit */
         ret = __bam_compress_marshal_data(dbc->dbp, data, destbuf);
@@ -663,7 +663,7 @@ static int __bamc_compress_store(DBC *dbc, DBT *key, DBT *data, DBT **prevKey, D
         *prevData = data;
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -682,7 +682,7 @@ static int __bamc_compress_seek(DBC *dbc, const DBT *seek_key, const DBT *seek_d
     cp = (BTREE_CURSOR *)dbc->internal;
 
     if ((ret = __bam_compress_set_dbt(dbp, &cp->key1, seek_key->data, seek_key->size)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * We allow seek_data to be 0 for __bamc_compress_get_set() with
@@ -690,7 +690,7 @@ static int __bamc_compress_seek(DBC *dbc, const DBT *seek_key, const DBT *seek_d
 	 */
     if (F_ISSET(dbp, DB_AM_DUPSORT) && seek_data != NULL) {
         if ((ret = __bam_compress_marshal_data(dbp, seek_data, &cp->compressed)) != 0)
-            return (ret);
+            return ret;
 
         method = DB_GET_BOTH_LTE;
     } else
@@ -711,7 +711,7 @@ static int __bamc_compress_seek(DBC *dbc, const DBT *seek_key, const DBT *seek_d
         }
     }
 
-    return (ret);
+    return ret;
 }
 
 /* Reset the cursor to an uninitialized state */
@@ -745,7 +745,7 @@ static int __bamc_compress_del_and_get_next(DBC *dbc, DBT *nextk, DBT *nextc)
     DBC *dbc_n;
 
     if ((ret = __dbc_dup(dbc, &dbc_n, DB_POSITION | DB_SHALLOW_DUP)) != 0)
-        return (ret);
+        return ret;
     F_SET(dbc_n, DBC_TRANSIENT);
 
     if ((ret = __dbc_idel(dbc_n, 0)) != 0)
@@ -761,7 +761,7 @@ err:
     /* No need to relocate this cursor */
     F_CLR((BTREE_CURSOR *)dbc->internal, C_COMPRESS_MODIFIED);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -779,7 +779,7 @@ static int __bamc_compress_relocate(DBC *dbc)
     cp = (BTREE_CURSOR *)dbc->internal;
 
     if ((ret = __dbc_dup(dbc, &dbc_n, 0)) != 0)
-        return (ret);
+        return ret;
     F_SET(dbc_n, DBC_TRANSIENT);
 
     cp_n = (BTREE_CURSOR *)dbc_n->internal;
@@ -804,10 +804,10 @@ static int __bamc_compress_relocate(DBC *dbc)
             /* The current entry has been deleted */
             if ((ret = __bam_compress_set_dbt(dbc_n->dbp, &cp_n->del_key, cp->currentKey->data,
                                               cp->currentKey->size)) != 0)
-                return (ret);
+                return ret;
             if ((ret = __bam_compress_set_dbt(dbc_n->dbp, &cp_n->del_data, cp->currentData->data,
                                               cp->currentData->size)) != 0)
-                return (ret);
+                return ret;
             F_SET(cp_n, C_COMPRESS_DELETED);
             ret = 0;
         } else if (ret != 0)
@@ -820,7 +820,7 @@ err:
     if ((t_ret = __dbc_cleanup(dbc, dbc_n, ret)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /******************************************************************************/
@@ -1044,7 +1044,7 @@ end:
     CMP_FREE_DBT(env, &nextk);
     CMP_FREE_DBT(env, &nextc);
 
-    return (ret != 0 ? ret : bulk_ret);
+    return ret != 0 ? ret : bulk_ret;
 }
 
 /******************************************************************************/
@@ -1221,7 +1221,7 @@ end:
     CMP_FREE_DBT(env, &nextk);
     CMP_FREE_DBT(env, &nextc);
 
-    return (ret != 0 ? ret : bulk_ret);
+    return ret != 0 ? ret : bulk_ret;
 }
 
 /*
@@ -1434,7 +1434,7 @@ end:
     CMP_FREE_DBT(env, &pdestdata);
     CMP_FREE_DBT(env, &nextk);
 
-    return (ret != 0 ? ret : bulk_ret);
+    return ret != 0 ? ret : bulk_ret;
 }
 
 /******************************************************************************/
@@ -1484,7 +1484,7 @@ static int __bamc_compress_get_prev(DBC *dbc, uint32_t flags)
 
         CMP_IGET_RETRY(ret, dbc, &cp->key1, &cp->compressed, flags);
         if (ret != 0)
-            return (ret);
+            return ret;
 
         /* Decompress until we reach tofind */
         ret = __bamc_start_decompress(dbc);
@@ -1496,7 +1496,7 @@ static int __bamc_compress_get_prev(DBC *dbc, uint32_t flags)
             ret = 0;
     }
 
-    return (ret);
+    return ret;
 }
 
 /* Implements DB_PREV_DUP for __bamc_compress_get() */
@@ -1513,23 +1513,23 @@ static int __bamc_compress_get_prev_dup(DBC *dbc, uint32_t flags)
     t = (BTREE *)dbp->bt_internal;
 
     if (cp->currentKey == 0)
-        return (EINVAL);
+        return EINVAL;
 
     /* If this is a deleted entry, del_key is already set, otherwise we
 	   have to set it now */
     if (!F_ISSET(cp, C_COMPRESS_DELETED)) {
         if ((ret = __bam_compress_set_dbt(dbp, &cp->del_key, cp->currentKey->data,
                                           cp->currentKey->size)) != 0)
-            return (ret);
+            return ret;
     }
 
     if ((ret = __bamc_compress_get_prev(dbc, flags)) != 0)
-        return (ret);
+        return ret;
 
     if (t->bt_compare(dbp, cp->currentKey, &cp->del_key) != 0)
-        return (DB_NOTFOUND);
+        return DB_NOTFOUND;
 
-    return (0);
+    return 0;
 }
 
 /* Implements DB_PREV_NODUP for __bamc_compress_get() */
@@ -1554,7 +1554,7 @@ static int __bamc_compress_get_prev_nodup(DBC *dbc, uint32_t flags)
     if (!F_ISSET(cp, C_COMPRESS_DELETED))
         if ((ret = __bam_compress_set_dbt(dbp, &cp->del_key, cp->currentKey->data,
                                           cp->currentKey->size)) != 0)
-            return (ret);
+            return ret;
 
     /*
 	 * Linear search for the next non-duplicate key - this is
@@ -1565,10 +1565,10 @@ static int __bamc_compress_get_prev_nodup(DBC *dbc, uint32_t flags)
 	 */
     do
         if ((ret = __bamc_compress_get_prev(dbc, flags)) != 0)
-            return (ret);
+            return ret;
     while (t->bt_compare(dbp, cp->currentKey, &cp->del_key) == 0);
 
-    return (0);
+    return 0;
 }
 
 /* Implements DB_NEXT and DB_FIRST for __bamc_compress_get() */
@@ -1581,13 +1581,13 @@ static int __bamc_compress_get_next(DBC *dbc, uint32_t flags)
 
     if (F_ISSET(cp, C_COMPRESS_DELETED)) {
         if (cp->currentKey == 0)
-            return (DB_NOTFOUND);
+            return DB_NOTFOUND;
         F_CLR(cp, C_COMPRESS_DELETED);
-        return (0);
+        return 0;
     } else if (cp->currentKey) {
         ret = __bamc_next_decompress(dbc);
         if (ret != DB_NOTFOUND)
-            return (ret);
+            return ret;
 
         flags |= DB_NEXT;
     } else
@@ -1601,13 +1601,13 @@ static int __bamc_compress_get_next(DBC *dbc, uint32_t flags)
 		 * to the right place
 		 */
         __bamc_compress_reset(dbc);
-        return (DB_NOTFOUND);
+        return DB_NOTFOUND;
     } else if (ret != 0)
-        return (ret);
+        return ret;
 
     ret = __bamc_start_decompress(dbc);
 
-    return (ret);
+    return ret;
 }
 
 /* Implements DB_NEXT_DUP for __bamc_compress_get() */
@@ -1628,24 +1628,24 @@ static int __bamc_compress_get_next_dup(DBC *dbc, DBT *key, uint32_t flags)
 		 * deleted entry.
 		 */
         if (cp->currentKey == 0)
-            return (DB_NOTFOUND);
+            return DB_NOTFOUND;
         F_CLR(cp, C_COMPRESS_DELETED);
         return (t->bt_compare(dbp, cp->currentKey, &cp->del_key) == 0 ? 0 : DB_NOTFOUND);
     } else if (cp->currentKey == 0)
-        return (EINVAL);
+        return EINVAL;
 
     /* Check that the next entry has the same key as the previous entry */
     ret = __bamc_next_decompress(dbc);
     if (ret == 0 && t->bt_compare(dbp, cp->currentKey, cp->prevKey) != 0)
-        return (DB_NOTFOUND);
+        return DB_NOTFOUND;
     if (ret != DB_NOTFOUND)
-        return (ret);
+        return ret;
 
     if (key == NULL) {
         /* Copy the current key to del_key */
         if ((ret = __bam_compress_set_dbt(dbp, &cp->del_key, cp->currentKey->data,
                                           cp->currentKey->size)) != 0)
-            return (ret);
+            return ret;
         key = &cp->del_key;
     }
 
@@ -1657,18 +1657,18 @@ static int __bamc_compress_get_next_dup(DBC *dbc, DBT *key, uint32_t flags)
 		 * will end up pointing to the right place
 		 */
         __bamc_compress_reset(dbc);
-        return (DB_NOTFOUND);
+        return DB_NOTFOUND;
     } else if (ret != 0)
-        return (ret);
+        return ret;
 
     if ((ret = __bamc_start_decompress(dbc)) != 0)
-        return (ret);
+        return ret;
 
     /* Check the keys are the same */
     if (t->bt_compare(dbp, cp->currentKey, key) != 0)
-        return (DB_NOTFOUND);
+        return DB_NOTFOUND;
 
-    return (0);
+    return 0;
 }
 
 /* Implements DB_NEXT_NODUP for __bamc_compress_get() */
@@ -1693,15 +1693,15 @@ static int __bamc_compress_get_next_nodup(DBC *dbc, uint32_t flags)
     if (!F_ISSET(cp, C_COMPRESS_DELETED))
         if ((ret = __bam_compress_set_dbt(dbp, &cp->del_key, cp->currentKey->data,
                                           cp->currentKey->size)) != 0)
-            return (ret);
+            return ret;
 
     /* Linear search for the next non-duplicate key */
     do
         if ((ret = __bamc_compress_get_next(dbc, flags)) != 0)
-            return (ret);
+            return ret;
     while (t->bt_compare(dbp, cp->currentKey, &cp->del_key) == 0);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1726,7 +1726,7 @@ static int __bamc_compress_get_set(DBC *dbc, DBT *key, DBT *data, uint32_t metho
     if (ret == DB_NOTFOUND)
         CMP_IGET_RETRY(ret, dbc, &cp->key1, &cp->compressed, DB_FIRST | flags);
     if (ret != 0)
-        return (ret);
+        return ret;
 
     /* Decompress and perform a linear search for the key */
     cmp = 0;
@@ -1764,7 +1764,7 @@ static int __bamc_compress_get_set(DBC *dbc, DBT *key, DBT *data, uint32_t metho
         DB_ASSERT(dbp->env, method == 0 || method == DB_SET_RANGE);
     }
 
-    return (ret);
+    return ret;
 }
 
 /* Implements DB_GET_BOTHC for __bamc_compress_get() */
@@ -1780,7 +1780,7 @@ static int __bamc_compress_get_bothc(DBC *dbc, DBT *data, uint32_t flags)
     /* Check that the data we are looking for comes after the current
 	   position */
     if (__db_compare_both(dbp, cp->currentKey, cp->currentData, cp->currentKey, data) >= 0)
-        return (DB_NOTFOUND);
+        return DB_NOTFOUND;
 
     cmp = 0;
     /* Perform a linear search for the data in the current chunk */
@@ -1789,14 +1789,14 @@ static int __bamc_compress_get_bothc(DBC *dbc, DBT *data, uint32_t flags)
         continue;
 
     if (ret == 0)
-        return (cmp == 0 ? 0 : DB_NOTFOUND);
+        return cmp == 0 ? 0 : DB_NOTFOUND;
     if (ret != DB_NOTFOUND)
-        return (ret);
+        return ret;
 
     /* Copy the current key to del_key */
     if ((ret = __bam_compress_set_dbt(dbp, &cp->del_key, cp->currentKey->data,
                                       cp->currentKey->size)) != 0)
-        return (ret);
+        return ret;
 
     /* Search for the data using DB_GET_BOTH */
     return __bamc_compress_get_set(dbc, &cp->del_key, data, DB_GET_BOTH, flags);
@@ -1850,7 +1850,7 @@ static int __bamc_compress_get_multiple_key(DBC *dbc, DBT *data, uint32_t flags)
 		 */
         ret = __bamc_compress_get_prev(dbc, flags);
 
-    return (ret);
+    return ret;
 }
 
 /* Implements DB_MULTIPLE for __bamc_compress_get() */
@@ -1900,7 +1900,7 @@ static int __bamc_compress_get_multiple(DBC *dbc, DBT *key, DBT *data, uint32_t 
 		 */
         ret = __bamc_compress_get_prev(dbc, flags);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2011,7 +2011,7 @@ err:
     F_CLR(key, DB_DBT_ISSET);
     F_CLR(data, DB_DBT_ISSET);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2037,7 +2037,7 @@ int __bamc_compress_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     case DB_PREV_NODUP:
         if (F_ISSET((BTREE_CURSOR *)dbc->internal, C_COMPRESS_MODIFIED) &&
             (ret = __bamc_compress_relocate(dbc)) != 0)
-            return (ret);
+            return ret;
         tmp_flags = DB_POSITION;
         break;
     default:
@@ -2068,7 +2068,7 @@ err:
     /* Cleanup and cursor resolution. */
     if ((t_ret = __dbc_cleanup(dbc, dbc_n, ret)) != 0 && (ret == 0 || ret == DB_BUFFER_SMALL))
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2198,7 +2198,7 @@ static int __bamc_compress_iput(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 end:
     if (pdata.data != NULL)
         free(pdata.data);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2214,7 +2214,7 @@ int __bamc_compress_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 
     if (F_ISSET((BTREE_CURSOR *)dbc->internal, C_COMPRESS_MODIFIED)) {
         if ((flags & DB_OPFLAGS_MASK) == DB_CURRENT && (ret = __bamc_compress_relocate(dbc)) != 0)
-            return (ret);
+            return ret;
         F_CLR((BTREE_CURSOR *)dbc->internal, C_COMPRESS_MODIFIED);
     }
 
@@ -2239,7 +2239,7 @@ err:
     /* Cleanup and cursor resolution. */
     if ((t_ret = __dbc_cleanup(dbc, dbc_n, ret)) != 0 && (ret == 0 || ret == DB_BUFFER_SMALL))
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2284,7 +2284,7 @@ static int __bamc_compress_idel(DBC *dbc, uint32_t flags)
     F_SET(cp, C_COMPRESS_DELETED);
 
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2300,7 +2300,7 @@ int __bamc_compress_del(DBC *dbc, uint32_t flags)
 
     if (F_ISSET((BTREE_CURSOR *)dbc->internal, C_COMPRESS_MODIFIED) &&
         (ret = __bamc_compress_relocate(dbc)) != 0)
-        return (ret);
+        return ret;
 
     if (F_ISSET(dbc, DBC_TRANSIENT))
         dbc_n = dbc;
@@ -2324,7 +2324,7 @@ err:
     /* Cleanup and cursor resolution. */
     if ((t_ret = __dbc_cleanup(dbc, dbc_n, ret)) != 0 && (ret == 0 || ret == DB_BUFFER_SMALL))
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2342,12 +2342,12 @@ static int __bamc_compress_ibulk_del(DBC *dbc, DBT *key, uint32_t flags)
         return (__bamc_compress_merge_delete_dups(dbc, &stream, NULL));
     case DB_MULTIPLE:
         if ((ret = __bam_compress_check_sort_multiple_keyonly(dbc->dbp, key)) != 0)
-            return (ret);
+            return ret;
         __bam_cs_create_multiple_keyonly(&stream, key);
         return (__bamc_compress_merge_delete_dups(dbc, &stream, &key->doff));
     case DB_MULTIPLE_KEY:
         if ((ret = __bam_compress_check_sort_multiple_key(dbc->dbp, key)) != 0)
-            return (ret);
+            return ret;
         __bam_cs_create_multiple_key(&stream, key);
         return (__bamc_compress_merge_delete(dbc, &stream, &key->doff));
     default:
@@ -2390,7 +2390,7 @@ err:
     /* Cleanup and cursor resolution. */
     if ((t_ret = __dbc_cleanup(dbc, dbc_n, ret)) != 0 && (ret == 0 || ret == DB_BUFFER_SMALL))
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2420,7 +2420,7 @@ int __bamc_compress_count(DBC *dbc, db_recno_t *countp)
 
     /* Duplicate the cursor */
     if ((ret = __dbc_dup(dbc, &dbc_n, 0)) != 0)
-        return (ret);
+        return ret;
 
     /* We don't care about preserving the cursor's position on error */
     F_SET(dbc_n, DBC_TRANSIENT);
@@ -2445,7 +2445,7 @@ err:
     if ((t_ret = __dbc_close(dbc_n)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2502,12 +2502,12 @@ int __bamc_compress_cmp(DBC *dbc, DBC *other_dbc, int *result)
                           : 1;
         }
     }
-    return (0);
+    return 0;
 
 err:
     __db_errx(dbc->env,
               DB_STR("1033", "Both cursors must be initialized before calling DBC->cmp."));
-    return (EINVAL);
+    return EINVAL;
 }
 
 /*
@@ -2533,10 +2533,10 @@ int __bamc_compress_dup(DBC *orig_dbc, DBC *new_dbc, uint32_t flags)
 
         if ((ret = __bam_compress_set_dbt(dbp, new->currentKey, orig->currentKey->data,
                                           orig->currentKey->size)) != 0)
-            return (ret);
+            return ret;
         if ((ret = __bam_compress_set_dbt(dbp, new->currentData, orig->currentData->data,
                                           orig->currentData->size)) != 0)
-            return (ret);
+            return ret;
 
         if (orig->prevKey) {
             new->prevKey = &new->key2;
@@ -2544,15 +2544,15 @@ int __bamc_compress_dup(DBC *orig_dbc, DBC *new_dbc, uint32_t flags)
 
             if ((ret = __bam_compress_set_dbt(dbp, new->prevKey, orig->prevKey->data,
                                               orig->prevKey->size)) != 0)
-                return (ret);
+                return ret;
             if ((ret = __bam_compress_set_dbt(dbp, new->prevData, orig->prevData->data,
                                               orig->prevData->size)) != 0)
-                return (ret);
+                return ret;
         }
 
         if ((ret = __bam_compress_set_dbt(dbp, &new->compressed, orig->compressed.data,
                                           orig->compressed.size)) != 0)
-            return (ret);
+            return ret;
 
         new->compcursor = (uint8_t *)new->compressed.data +
                           (orig->compcursor - (uint8_t *)orig->compressed.data);
@@ -2570,14 +2570,14 @@ int __bamc_compress_dup(DBC *orig_dbc, DBC *new_dbc, uint32_t flags)
         if (F_ISSET(orig, C_COMPRESS_DELETED)) {
             if ((ret = __bam_compress_set_dbt(dbp, &new->del_key, orig->del_key.data,
                                               orig->del_key.size)) != 0)
-                return (ret);
+                return ret;
             if ((ret = __bam_compress_set_dbt(dbp, &new->del_data, orig->del_data.data,
                                               orig->del_data.size)) != 0)
-                return (ret);
+                return ret;
         }
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -2705,7 +2705,7 @@ err:
     free(key2.data);
     free(data1.data);
     free(data2.data);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2728,7 +2728,7 @@ int __bam_compress_count(DBC *dbc, uint32_t *nkeysp, uint32_t *ndatap)
 
     /* Duplicate the cursor */
     if ((ret = __dbc_dup(dbc, &dbc_n, 0)) != 0)
-        return (ret);
+        return ret;
 
     /* We don't care about preserving the cursor's position on error */
     F_SET(dbc_n, DBC_TRANSIENT);
@@ -2791,7 +2791,7 @@ err:
             *ndatap = ndata;
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2812,7 +2812,7 @@ static int __bam_compress_check_sort_multiple_key(DB *dbp, DBT *key)
     DB_MULTIPLE_KEY_NEXT(kptr, key, key2.data, key2.size, data2.data, data2.size);
     /* No key/data pair in the bulk buffer */
     if (kptr == NULL)
-        return (0);
+        return 0;
 
     for (;;) {
         DB_MULTIPLE_KEY_NEXT(kptr, key, key1.data, key1.size, data1.data, data1.size);
@@ -2820,7 +2820,7 @@ static int __bam_compress_check_sort_multiple_key(DB *dbp, DBT *key)
             break;
         if (__db_compare_both(dbp, &key1, &data1, &key2, &data2) < 0) {
             __db_errx(dbp->env, DB_STR("1170", "The key/data pairs in the buffer are not sorted."));
-            return (EINVAL);
+            return EINVAL;
         }
         key2.data = key1.data;
         key2.size = key1.size;
@@ -2829,7 +2829,7 @@ static int __bam_compress_check_sort_multiple_key(DB *dbp, DBT *key)
     }
 #else
 #endif
-    return (0);
+    return 0;
 }
 
 /*
@@ -2852,7 +2852,7 @@ static int __bam_compress_check_sort_multiple(DB *dbp, DBT *key, DBT *data)
     DB_MULTIPLE_NEXT(dptr, data, data2.data, data2.size);
     /* No key/data pair in the bulk buffer */
     if (kptr == NULL || dptr == NULL)
-        return (0);
+        return 0;
 
     for (;;) {
         DB_MULTIPLE_NEXT(kptr, key, key1.data, key1.size);
@@ -2861,7 +2861,7 @@ static int __bam_compress_check_sort_multiple(DB *dbp, DBT *key, DBT *data)
             break;
         if (__db_compare_both(dbp, &key1, &data1, &key2, &data2) < 0) {
             __db_errx(dbp->env, DB_STR("1171", "The key/data pairs in the buffer are not sorted."));
-            return (EINVAL);
+            return EINVAL;
         }
         key2.data = key1.data;
         key2.size = key1.size;
@@ -2870,7 +2870,7 @@ static int __bam_compress_check_sort_multiple(DB *dbp, DBT *key, DBT *data)
     }
 #else
 #endif
-    return (0);
+    return 0;
 }
 
 /*
@@ -2889,7 +2889,7 @@ static int __bam_compress_check_sort_multiple_keyonly(DB *dbp, DBT *key)
     DB_MULTIPLE_NEXT(kptr, key, key2.data, key2.size);
     /* No DBT item in the bulk buffer */
     if (kptr == NULL)
-        return (0);
+        return 0;
 
     for (;;) {
         DB_MULTIPLE_NEXT(kptr, key, key1.data, key1.size);
@@ -2897,14 +2897,14 @@ static int __bam_compress_check_sort_multiple_keyonly(DB *dbp, DBT *key)
             break;
         if (__db_compare_both(dbp, &key1, NULL, &key2, NULL) < 0) {
             __db_errx(dbp->env, DB_STR("1172", "The DBT items in the buffer are not sorted"));
-            return (EINVAL);
+            return EINVAL;
         }
         key2.data = key1.data;
         key2.size = key1.size;
     }
 #else
 #endif
-    return (0);
+    return 0;
 }
 
 #endif

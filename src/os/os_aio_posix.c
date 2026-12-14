@@ -77,15 +77,15 @@ int __os_aio_posix_init(ENV *env, DB_AIO_CONTEXT *ctx)
     int ret;
 
     if ((ret = __os_calloc(env, 1, sizeof(*st), &st)) != 0)
-        return (ret);
+        return ret;
     st->depth = ctx->depth == 0 ? DB_AIO_DEFAULT_DEPTH : ctx->depth;
     if ((ret = __os_calloc(env, st->depth, sizeof(AIO_POSIX_OP), &st->ops)) != 0) {
         __os_free(env, st);
-        return (ret);
+        return ret;
     }
     ctx->priv = st;
     ctx->backend = &__aio_posix_backend;
-    return (0);
+    return 0;
 }
 
 /*
@@ -107,7 +107,7 @@ static int __aio_posix_submit(ENV *env, DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
             break;
         }
     if (slot == NULL)
-        return (DB_OPNOTSUP); /* table full: caller does it inline. */
+        return DB_OPNOTSUP; /* table full: caller does it inline. */
 
     memset(&slot->cb, 0, sizeof(slot->cb));
     slot->cb.aio_fildes = aio->fhp->fd;
@@ -122,11 +122,11 @@ static int __aio_posix_submit(ENV *env, DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
 
     r = aio->op == DB_IO_WRITE ? aio_write(&slot->cb) : aio_read(&slot->cb);
     if (r != 0)
-        return (DB_OPNOTSUP); /* submit refused: caller does it. */
+        return DB_OPNOTSUP; /* submit refused: caller does it. */
 
     slot->active = 1;
     ctx->inflight++;
-    return (0);
+    return 0;
 }
 
 /*
@@ -186,7 +186,7 @@ static int __aio_posix_reap(ENV *env, DB_AIO_CONTEXT *ctx, int max, int wait)
                 continue;
             __aio_posix_finish_slot(env, ctx, &st->ops[i], err);
             if (++got >= max && max >= 0)
-                return (got);
+                return got;
         }
 
         if (got > 0 || !wait || ctx->inflight == 0)
@@ -210,7 +210,7 @@ static int __aio_posix_reap(ENV *env, DB_AIO_CONTEXT *ctx, int max, int wait)
             ;
         __os_free(env, list);
     }
-    return (got);
+    return got;
 }
 
 /*
@@ -222,13 +222,13 @@ static int __aio_posix_destroy(ENV *env, DB_AIO_CONTEXT *ctx)
     AIO_POSIX_STATE *st;
 
     if ((st = ctx->priv) == NULL)
-        return (0);
+        return 0;
     while (ctx->inflight != 0)
         (void)__aio_posix_reap(env, ctx, -1, 1);
     __os_free(env, st->ops);
     __os_free(env, st);
     ctx->priv = NULL;
-    return (0);
+    return 0;
 }
 
 #else /* !HAVE_AIO_POSIX */
@@ -242,7 +242,7 @@ int __os_aio_posix_init(env, ctx)
 ENV *env;
 DB_AIO_CONTEXT *ctx;
 {
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 }
 
 #endif /* HAVE_AIO_POSIX */

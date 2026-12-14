@@ -43,14 +43,14 @@ int create;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = db->open(db, NULL, DBFILE, NULL, DB_RECNO, (create ? DB_CREATE : 0) | DB_AUTO_COMMIT,
                         0664)) != 0) {
         fprintf(stderr, "recno open failed: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
     *dbp = db;
-    return (0);
+    return 0;
 }
 
 static int populate(seed)
@@ -68,18 +68,18 @@ uint64_t seed;
     __db_sim_wb_enable(1);
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = env->open(env, HOME,
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN,
                          0664)) != 0)
-        return (ret);
+        return ret;
     if ((ret = open_db(env, &db, 1)) != 0)
-        return (ret);
+        return ret;
 
     for (i = 0; i < NCOMMIT; i++) {
         mkval(i, vbuf);
         if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
-            return (ret);
+            return ret;
         memset(&key, 0, sizeof(key));
         memset(&data, 0, sizeof(data));
         key.data = &recno;
@@ -87,14 +87,14 @@ uint64_t seed;
         data.data = vbuf;
         data.size = (uint32_t)strlen(vbuf) + 1;
         if ((ret = db->put(db, txn, &key, &data, DB_APPEND)) != 0)
-            return (ret);
+            return ret;
         if ((ret = txn->commit(txn, DB_TXN_SYNC)) != 0)
-            return (ret);
+            return ret;
     }
 
     mkval(NCOMMIT, vbuf);
     if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
-        return (ret);
+        return ret;
     memset(&key, 0, sizeof(key));
     memset(&data, 0, sizeof(data));
     key.data = &recno;
@@ -104,7 +104,7 @@ uint64_t seed;
     (void)db->put(db, txn, &key, &data, DB_APPEND);
 
     SIM_CRASH_EXIT();
-    return (0);
+    return 0;
 }
 
 int main(argc, argv)
@@ -120,14 +120,14 @@ char *argv[];
     int i, ret, missing = 0, mismatch = 0, extra = 0;
 
     if (sim_fresh_home(HOME) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if (sim_run_crash_child(seed, populate) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     if (sim_env_recover(HOME, &env) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if (open_db(env, &db, 0) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     __db_sim_activate(seed);
     for (i = 0; i < NCOMMIT; i++) {
@@ -154,11 +154,11 @@ char *argv[];
     (void)db->close(db, 0);
 
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if ((ret = db->verify(db, DBFILE, NULL, NULL, 0)) != 0) {
         fprintf(stderr, "verify FAILED: %s\n", db_strerror(ret));
         (void)env->close(env, 0);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     (void)env->close(env, 0);
 
@@ -167,10 +167,10 @@ char *argv[];
                 "test_sim_recno_crash: FAIL -- %d missing, %d "
                 "mismatched, extra=%d (seed 0x%llx)\n",
                 missing, mismatch, extra, (unsigned long long)seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("test_sim_recno_crash: PASS -- %d appended records survived, "
            "uncommitted append did not, verifies clean (seed 0x%llx)\n",
            NCOMMIT, (unsigned long long)seed);
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

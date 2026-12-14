@@ -55,7 +55,7 @@ int __qam_fprobe(DBC *dbc, db_pgno_t pgno, void *addrp, qam_probe_mode mode,
             return (__memp_dirty(mpf, addrp, dbc->thread_info, dbc->txn, priority, flags));
         case QAM_PROBE_MPF:
             *(DB_MPOOLFILE **)addrp = mpf;
-            return (0);
+            return 0;
         }
     }
 
@@ -315,7 +315,7 @@ err:
         case QAM_PROBE_GET:
             ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, flags, addrp);
             if (ret == 0)
-                return (0);
+                return 0;
             break;
         case QAM_PROBE_PUT:
             ret = __memp_fput(mpf, dbc->thread_info, addrp, dbp->priority);
@@ -324,7 +324,7 @@ err:
             return (__memp_dirty(mpf, addrp, dbc->thread_info, dbc->txn, dbp->priority, flags));
         case QAM_PROBE_MPF:
             *(DB_MPOOLFILE **)addrp = mpf;
-            return (0);
+            return 0;
         }
 
         MUTEX_LOCK(env, dbp->mutex);
@@ -342,7 +342,7 @@ err:
         }
         MUTEX_UNLOCK(env, dbp->mutex);
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -387,10 +387,10 @@ int __qam_extent_maxpage(DB *dbp, db_pgno_t *maxpagep)
 
     /* No extents configured, or nothing to look at: nothing to bound. */
     if (qp->page_ext == 0 || qp->name == NULL || F_ISSET(dbp, DB_AM_INMEM))
-        return (0);
+        return 0;
 
     if ((ret = __db_appname(env, DB_APP_DATA, qp->dir, NULL, &dirbuf)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __os_dirlist(env, dirbuf, 0, &names, &cnt)) != 0)
         goto err;
 
@@ -430,7 +430,7 @@ err:
         __os_free(env, buf);
     if (dirbuf != NULL)
         __os_free(env, dirbuf);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -474,7 +474,7 @@ int __qam_fclose(DB *dbp, db_pgno_t pgnoaddr)
 
 done:
     MUTEX_UNLOCK(env, dbp->mutex);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -547,7 +547,7 @@ int __qam_fremove(DB *dbp, db_pgno_t pgnoaddr)
 err:
     MUTEX_UNLOCK(env, dbp->mutex);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -564,10 +564,10 @@ int __qam_sync(DB *dbp)
 	 * Queue file, so flush all Queue extent files.
 	 */
     if ((ret = __memp_fsync(dbp->mpf)) != 0)
-        return (ret);
+        return ret;
     if (((QUEUE *)dbp->q_internal)->page_ext != 0)
         return (__memp_sync_int(dbp->env, NULL, 0, DB_SYNC_QUEUE_EXTENT, NULL, NULL));
-    return (0);
+    return 0;
 }
 
 /*
@@ -596,22 +596,22 @@ int __qam_gen_filelist(DB *dbp, DB_THREAD_INFO *ip, QUEUE_FILELIST **filelistp)
     *filelistp = NULL;
 
     if (qp->page_ext == 0)
-        return (0);
+        return 0;
 
     /* This may happen during metapage recovery. */
     if (qp->name == NULL)
-        return (0);
+        return 0;
 
     /* Find out the first and last record numbers in the database. */
     i = PGNO_BASE_MD;
     if ((ret = __memp_fget(mpf, &i, ip, NULL, 0, &meta)) != 0)
-        return (ret);
+        return ret;
 
     current = meta->cur_recno;
     first = meta->first_recno;
 
     if ((ret = __memp_fput(mpf, ip, meta, dbp->priority)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Allocate the extent array.  Calculate the worst case number of
@@ -629,12 +629,12 @@ int __qam_gen_filelist(DB *dbp, DB_THREAD_INFO *ip, QUEUE_FILELIST **filelistp)
         extent_cnt = (current + (UINT32_MAX - first)) / rec_extent + 4;
 
     if (extent_cnt == 0)
-        return (0);
+        return 0;
     if ((ret = __os_calloc(env, extent_cnt, sizeof(QUEUE_FILELIST), filelistp)) != 0)
-        return (ret);
+        return ret;
     fp = *filelistp;
     if ((ret = __db_cursor(dbp, ip, NULL, &dbc, 0)) != 0)
-        return (ret);
+        return ret;
 
 again:
     if (current >= first)
@@ -670,7 +670,7 @@ again:
 
 err:
     (void)__dbc_close(dbc);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -692,7 +692,7 @@ int __qam_extent_names(ENV *env, char *name, char ***namelistp)
     filelist = NULL;
     ENV_GET_THREAD_INFO(env, ip);
     if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __db_open(dbp, ip, NULL, name, NULL, DB_QUEUE, DB_RDONLY, 0, PGNO_BASE_MD)) != 0)
         goto done;
     qp = dbp->q_internal;
@@ -732,7 +732,7 @@ done:
     if ((t_ret = __db_close(dbp, NULL, DB_NOSYNC)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -796,7 +796,7 @@ int __qam_nameop(DB *dbp, DB_TXN *txn, const char *newname, qam_name_op op)
 
     /* If this isn't a queue with extents, we're done. */
     if (qp->page_ext == 0)
-        return (0);
+        return 0;
 
     /*
 	 * Generate the list of all queue extents for this file (from the
@@ -813,7 +813,7 @@ int __qam_nameop(DB *dbp, DB_TXN *txn, const char *newname, qam_name_op op)
 	 */
     QAM_EXNAME(qp, 0, buf, sizeof(buf));
     if ((ret = __db_appname(env, DB_APP_DATA, buf, &dbp->dirname, &fullname)) != 0)
-        return (ret);
+        return ret;
 
     /* We should always have a path separator here. */
     if ((endpath = __db_rpath(fullname)) == NULL) {
@@ -922,7 +922,7 @@ err:
         __os_free(env, namep);
     if (names != NULL)
         __os_dirfree(env, names, cnt);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -938,20 +938,20 @@ int __qam_lsn_reset(DB *dbp, DB_THREAD_INFO *ip)
 
     qp = dbp->q_internal;
     if (qp->page_ext == 0)
-        return (0);
+        return 0;
 
     if ((ret = __qam_gen_filelist(dbp, ip, &filelist)) != 0)
-        return (ret);
+        return ret;
 
     if (filelist == NULL)
-        return (ret);
+        return ret;
 
     for (fp = filelist; fp->mpf != NULL; fp++)
         if ((ret = __db_lsn_reset(fp->mpf, ip)) != 0)
             break;
 
     __os_free(dbp->env, filelist);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -970,10 +970,10 @@ int __qam_backup_extents(DB *dbp, DB_THREAD_INFO *ip, const char *target, uint32
     void *handle;
 
     if ((ret = __qam_gen_filelist(dbp, ip, &filelist)) != 0)
-        return (ret);
+        return ret;
 
     if (filelist == NULL)
-        return (0);
+        return 0;
 
     qp = dbp->q_internal;
 
@@ -992,5 +992,5 @@ int __qam_backup_extents(DB *dbp, DB_THREAD_INFO *ip, const char *target, uint32
 
     __os_free(dbp->env, filelist);
 
-    return (ret);
+    return ret;
 }

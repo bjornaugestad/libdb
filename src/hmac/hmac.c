@@ -162,14 +162,14 @@ int __db_check_chksum(ENV *env, void *hdr, DB_CIPHER *db_cipher, uint8_t *chksum
     if (is_hmac == 0) {
         if (db_cipher != NULL) {
             __db_errx(env, DB_STR("0195", "Unencrypted checksum with a supplied encryption key"));
-            return (EINVAL);
+            return EINVAL;
         }
         sum_len = sizeof(uint32_t);
         mac_key = NULL;
     } else {
         if (db_cipher == NULL) {
             __db_errx(env, DB_STR("0196", "Encrypted checksum: no encryption key specified"));
-            return (EINVAL);
+            return EINVAL;
         }
         sum_len = DB_MAC_KEY;
         mac_key = db_cipher->mac_key;
@@ -214,5 +214,5 @@ int __db_check_chksum(ENV *env, void *hdr, DB_CIPHER *db_cipher, uint8_t *chksum
         ret = 0;
 #endif
 #endif
-    return (ret);
+    return ret;
 }

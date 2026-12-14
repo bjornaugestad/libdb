@@ -25,7 +25,7 @@ static int setup_envdir(const char *dir, uint32_t remove)
     int ret;
 
     if (remove && (ret = teardown_envdir(dir)) != 0)
-        return (ret);
+        return ret;
     return (__os_mkdir(NULL, dir, 0755));
 }
 
@@ -41,11 +41,11 @@ static int teardown_envdir(const char *dir)
 
     /* If the directory doesn't exist, we're done. */
     if (__os_exists(NULL, dir, &isdir) != 0)
-        return (0);
+        return 0;
 
     /* Get a list of the directory contents. */
     if ((ret = __os_dirlist(NULL, dir, 1, &names, &cnt)) != 0)
-        return (ret);
+        return ret;
 
     /* Go through the file name list, remove each file in the list */
     for (i = 0; i < cnt; ++i) {
@@ -69,5 +69,5 @@ file_err:
 	 */
     if (i == cnt && (ret = rmdir(dir)) != 0)
         fprintf(stderr, "%s: %s\n", dir, db_strerror(errno));
-    return (ret);
+    return ret;
 }

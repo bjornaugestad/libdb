@@ -24,7 +24,7 @@ db_mutex_t mutex;
 uint32_t flags;
 {
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -48,7 +48,7 @@ int wait;
     dbenv = env->dbenv;
 
     if (!MUTEX_ON(env) || F_ISSET(dbenv, DB_ENV_NOLOCKING))
-        return (0);
+        return 0;
 
     mutexp = MUTEXP_SET(env, mutex);
 
@@ -89,14 +89,14 @@ int wait;
                 dbenv->is_alive(dbenv, mutexp->pid, mutexp->tid, 0) == 0) {
                 ret = __env_set_state(env, &ip, THREAD_VERIFY);
                 if (ret != 0 || ip->dbth_state == THREAD_FAILCHK)
-                    return (DB_RUNRECOVERY);
+                    return DB_RUNRECOVERY;
             }
             if (!wait)
-                return (DB_LOCK_NOTGRANTED);
+                return DB_LOCK_NOTGRANTED;
             if (timeout != 0) {
                 timespecclear(&now);
                 if (__clock_expired(env, &now, &timespec))
-                    return (DB_TIMEOUT);
+                    return DB_TIMEOUT;
                 DB_TIMESPEC_TO_TIMEOUT(time_left, &now, 0);
                 time_left = timeout - time_left;
                 if (ms * US_PER_MS > time_left)
@@ -146,7 +146,7 @@ int wait;
     if (F_ISSET(dbenv, DB_ENV_YIELDCPU))
         __os_yield(env, 0, 0);
 #endif
-    return (0);
+    return 0;
 
 err:
     ret = __os_get_syserr();
@@ -197,7 +197,7 @@ db_mutex_t mutex;
     dbenv = env->dbenv;
 
     if (!MUTEX_ON(env) || F_ISSET(dbenv, DB_ENV_NOLOCKING))
-        return (0);
+        return 0;
 
     mutexp = MUTEXP_SET(env, mutex);
 
@@ -216,7 +216,7 @@ db_mutex_t mutex;
 	 */
     F_CLR(mutexp, DB_MUTEX_LOCKED);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -230,5 +230,5 @@ ENV *env;
 db_mutex_t mutex;
 {
 
-    return (0);
+    return 0;
 }

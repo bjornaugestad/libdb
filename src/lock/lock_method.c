@@ -39,7 +39,7 @@ int __lock_env_create(DB_ENV *dbenv)
     cpu = __os_cpu_count();
     dbenv->lk_partitions = cpu > 1 ? 10 * cpu : 1;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -89,7 +89,7 @@ int __lock_get_lk_conflicts(DB_ENV *dbenv, const uint8_t **lk_conflictsp, int *l
         if (lk_modesp != NULL)
             *lk_modesp = dbenv->lk_modes;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -112,11 +112,11 @@ int __lock_set_lk_conflicts(DB_ENV *dbenv, uint8_t *lk_conflicts, int lk_modes)
         dbenv->lk_conflicts = NULL;
     }
     if ((ret = __os_malloc(env, (size_t)(lk_modes * lk_modes), &dbenv->lk_conflicts)) != 0)
-        return (ret);
+        return ret;
     memcpy(dbenv->lk_conflicts, lk_conflicts, (size_t)(lk_modes * lk_modes));
     dbenv->lk_modes = lk_modes;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -141,7 +141,7 @@ int __lock_get_lk_detect(DB_ENV *dbenv, uint32_t *lk_detectp)
         ENV_LEAVE(env, ip);
     } else
         *lk_detectp = dbenv->lk_detect;
-    return (0);
+    return 0;
 }
 
 /*
@@ -176,7 +176,7 @@ int __lock_set_lk_detect(DB_ENV *dbenv, uint32_t lk_detect)
     default:
         __db_errx(env, DB_STR("2043",
                               "DB_ENV->set_lk_detect: unknown deadlock detection mode specified"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     ret = 0;
@@ -207,7 +207,7 @@ int __lock_set_lk_detect(DB_ENV *dbenv, uint32_t lk_detect)
     } else
         dbenv->lk_detect = lk_detect;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -226,7 +226,7 @@ int __lock_get_lk_max_locks(DB_ENV *dbenv, uint32_t *lk_maxp)
         *lk_maxp = ((DB_LOCKREGION *)env->lk_handle->reginfo.primary)->stat.st_maxlocks;
     } else
         *lk_maxp = dbenv->lk_max;
-    return (0);
+    return 0;
 }
 
 /*
@@ -244,7 +244,7 @@ int __lock_set_lk_max_locks(DB_ENV *dbenv, uint32_t lk_max)
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_lk_max_locks");
 
     dbenv->lk_max = lk_max;
-    return (0);
+    return 0;
 }
 
 /*
@@ -263,7 +263,7 @@ int __lock_get_lk_max_lockers(DB_ENV *dbenv, uint32_t *lk_maxp)
         *lk_maxp = ((DB_LOCKREGION *)env->lk_handle->reginfo.primary)->stat.st_maxlockers;
     } else
         *lk_maxp = dbenv->lk_max_lockers;
-    return (0);
+    return 0;
 }
 
 /*
@@ -281,7 +281,7 @@ int __lock_set_lk_max_lockers(DB_ENV *dbenv, uint32_t lk_max)
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_lk_max_lockers");
 
     dbenv->lk_max_lockers = lk_max;
-    return (0);
+    return 0;
 }
 
 /*
@@ -300,7 +300,7 @@ int __lock_get_lk_max_objects(DB_ENV *dbenv, uint32_t *lk_maxp)
         *lk_maxp = ((DB_LOCKREGION *)env->lk_handle->reginfo.primary)->stat.st_maxobjects;
     } else
         *lk_maxp = dbenv->lk_max_objects;
-    return (0);
+    return 0;
 }
 
 /*
@@ -318,7 +318,7 @@ int __lock_set_lk_max_objects(DB_ENV *dbenv, uint32_t lk_max)
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_lk_max_objects");
 
     dbenv->lk_max_objects = lk_max;
-    return (0);
+    return 0;
 }
 /*
  * PUBLIC: int __lock_get_lk_partitions (DB_ENV *, uint32_t *);
@@ -336,7 +336,7 @@ int __lock_get_lk_partitions(DB_ENV *dbenv, uint32_t *lk_partitionp)
         *lk_partitionp = ((DB_LOCKREGION *)env->lk_handle->reginfo.primary)->stat.st_partitions;
     } else
         *lk_partitionp = dbenv->lk_partitions;
-    return (0);
+    return 0;
 }
 
 /*
@@ -354,7 +354,7 @@ int __lock_set_lk_partitions(DB_ENV *dbenv, uint32_t lk_partitions)
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_lk_partitions");
 
     dbenv->lk_partitions = lk_partitions;
-    return (0);
+    return 0;
 }
 /*
  * PUBLIC: int __lock_get_lk_tablesize (DB_ENV *, uint32_t *);
@@ -372,7 +372,7 @@ int __lock_get_lk_tablesize(DB_ENV *dbenv, uint32_t *lk_tablesizep)
         *lk_tablesizep = ((DB_LOCKREGION *)env->lk_handle->reginfo.primary)->stat.st_tablesize;
     } else
         *lk_tablesizep = dbenv->object_t_size;
-    return (0);
+    return 0;
 }
 
 /*
@@ -390,7 +390,7 @@ int __lock_set_lk_tablesize(DB_ENV *dbenv, uint32_t lk_tablesize)
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_lk_tablesize");
 
     dbenv->object_t_size = lk_tablesize;
-    return (0);
+    return 0;
 }
 
 /*
@@ -408,7 +408,7 @@ int __lock_set_lk_priority(DB_ENV *dbenv, uint32_t lockid, uint32_t priority)
     env = dbenv->env;
 
     if (!LOCKING_ON(env))
-        return (EINVAL);
+        return EINVAL;
 
     if ((ret = __lock_getlocker(env->lk_handle, lockid, 0, &locker)) == 0) {
         /*
@@ -419,10 +419,10 @@ int __lock_set_lk_priority(DB_ENV *dbenv, uint32_t lockid, uint32_t priority)
 		 * holds no locks), so check here rather than changing it.
 		 */
         if (locker == NULL)
-            return (EINVAL);
+            return EINVAL;
         locker->priority = priority;
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -440,12 +440,12 @@ int __lock_get_lk_priority(DB_ENV *dbenv, uint32_t lockid, uint32_t *priorityp)
     env = dbenv->env;
 
     if (!LOCKING_ON(env))
-        return (EINVAL);
+        return EINVAL;
 
     if ((ret = __lock_getlocker(env->lk_handle, lockid, 0, &locker)) == 0) {
         /* See the comment in __lock_set_lk_priority(). */
         if (locker == NULL)
-            return (EINVAL);
+            return EINVAL;
         *priorityp = locker->priority;
     }
     return ret;
@@ -502,7 +502,7 @@ int __lock_get_env_timeout(DB_ENV *dbenv, db_timeout_t *timeoutp, uint32_t flag)
     if (ret)
         ret = __db_ferr(env, "DB_ENV->get_timeout", 0);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -558,5 +558,5 @@ int __lock_set_env_timeout(DB_ENV *dbenv, db_timeout_t timeout, uint32_t flags)
     if (ret)
         ret = __db_ferr(env, "DB_ENV->set_timeout", 0);
 
-    return (ret);
+    return ret;
 }

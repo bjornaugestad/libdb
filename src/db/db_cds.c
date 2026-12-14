@@ -35,7 +35,7 @@ static void __cdsgroup_set_txn_lsnp(DB_TXN *txn, DB_LSN **rlsnp, DB_LSN **lsnp);
 static int __cdsgroup_notsup(ENV *env, const char *meth)
 {
     __db_errx(env, DB_STR_A("0687", "CDS groups do not support %s", "%s"), meth);
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 }
 
 static int __cdsgroup_abort(DB_TXN *txn)
@@ -55,7 +55,7 @@ static int __cdsgroup_commit( DB_TXN *txn, uint32_t flags __attribute__((unused)
     /* Check for live cursors. */
     if (txn->cursors != 0) {
         __db_errx(env, DB_STR("0688", "CDS group has active cursors"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* We may be holding handle locks; release them. */
@@ -69,7 +69,7 @@ static int __cdsgroup_commit( DB_TXN *txn, uint32_t flags __attribute__((unused)
     __os_free(env, txn);
     if ((t_ret = __lock_id_free(env, locker)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 static int __cdsgroup_discard( DB_TXN *txn, uint32_t flags __attribute__((unused)))
@@ -79,7 +79,7 @@ static int __cdsgroup_discard( DB_TXN *txn, uint32_t flags __attribute__((unused
 
 static uint32_t __cdsgroup_id(DB_TXN *txn)
 {
-    return (txn->txnid);
+    return txn->txnid;
 }
 
 static int __cdsgroup_prepare( DB_TXN *txn, uint8_t *gid __attribute__((unused)))
@@ -185,7 +185,7 @@ err:
             __os_free(env, txn);
         }
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -209,5 +209,5 @@ int __cdsgroup_begin_pp(DB_ENV *dbenv, DB_TXN **txnpp)
     ENV_ENTER(env, ip);
     ret = __cdsgroup_begin(env, txnpp);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }

@@ -236,7 +236,7 @@ common_rep_setup(dbenv, argc, argv, setup_info)
 	 */
 
 err:
-	return (ret);
+	return ret;
 }
 
 static int
@@ -253,7 +253,7 @@ print_stocks(dbp)
 
 	if ((ret = dbp->cursor(dbp, NULL, &dbc, 0)) != 0) {
 		dbp->err(dbp, ret, "can't open cursor");
-		return (ret);
+		return ret;
 	}
 
 	memset(&key, 0, sizeof(key));
@@ -285,9 +285,9 @@ print_stocks(dbp)
 	case 0:
 	case DB_NOTFOUND:
 	case DB_LOCK_DEADLOCK:
-		return (0);
+		return 0;
 	default:
-		return (ret);
+		return ret;
 	}
 }
 
@@ -311,7 +311,7 @@ start_support_threads(dbenv, sup_args, ckp_thr, lga_thr)
 	    sup_args)) != 0)
 		dbenv->errx(dbenv, "can't create log archive thread");
 err:
-	return (ret);
+	return ret;
 
 }
 
@@ -334,7 +334,7 @@ finish_support_threads(ckp_thr, lga_thr)
 	    (uintptr_t)ctstatus != EXIT_SUCCESS)
 		ret = -1;
 err:
-	return (ret);
+	return ret;
 }
 
 #define	BUFSIZE 1024
@@ -390,7 +390,7 @@ doloop(dbenv, shared_data)
 
 		if (dbp == NULL) {
 			if ((ret = db_create(&dbp, dbenv, 0)) != 0)
-				return (ret);
+				return ret;
 
 			flags = DB_AUTO_COMMIT;
 			/*
@@ -475,7 +475,7 @@ doloop(dbenv, shared_data)
 
 err:	if (dbp != NULL)
 		(void)dbp->close(dbp, DB_NOSYNC);
-	return (ret);
+	return ret;
 }
 
 int
@@ -489,14 +489,14 @@ create_env(progname, dbenvp)
 	if ((ret = db_env_create(&dbenv, 0)) != 0) {
 		fprintf(stderr, "can't create env handle: %s\n",
 		    db_strerror(ret));
-		return (ret);
+		return ret;
 	}
 
 	dbenv->set_errfile(dbenv, stderr);
 	dbenv->set_errpfx(dbenv, progname);
 
 	*dbenvp = dbenv;
-	return (0);
+	return 0;
 }
 
 /* Open and configure an environment. */
@@ -515,7 +515,7 @@ env_init(dbenv, home)
 	    DB_INIT_REP | DB_INIT_TXN | DB_RECOVER | DB_THREAD;
 	if ((ret = dbenv->open(dbenv, home, flags, 0)) != 0)
 		dbenv->err(dbenv, ret, "can't open environment");
-	return (ret);
+	return ret;
 }
 
 /*

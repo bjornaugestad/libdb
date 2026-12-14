@@ -95,7 +95,7 @@ static void *worker(void *a)
         } else
             s->commits++;
     }
-    return (NULL);
+    return NULL;
 }
 
 int main(int argc, char **argv)
@@ -105,7 +105,7 @@ int main(int argc, char **argv)
 
     if (argc < 4) {
         fprintf(stderr, "usage: %s <home> <nthreads> <secs>\n", argv[0]);
-        return (1);
+        return 1;
     }
     nthreads = atoi(argv[2]);
     {
@@ -146,11 +146,11 @@ int main(int argc, char **argv)
         goto err;
 
     if ((ts = calloc((size_t)nthreads, sizeof(*ts))) == NULL)
-        return (1);
+        return 1;
     for (i = 0; i < nthreads; i++) {
         ts[i].id = i;
         if (pthread_create(&ts[i].th, NULL, worker, &ts[i]) != 0)
-            return (1);
+            return 1;
     }
     sleep((unsigned)atoi(argv[3]));
     stop = 1;
@@ -179,9 +179,9 @@ int main(int argc, char **argv)
         goto err;
     if ((ret = env->close(env, 0)) != 0)
         goto err;
-    return (0);
+    return 0;
 
 err:
     fprintf(stderr, "lsc_abort: %s\n", db_strerror(ret));
-    return (1);
+    return 1;
 }

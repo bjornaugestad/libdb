@@ -118,12 +118,12 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
     if (fname == NULL) {
         if (dbp->p_internal != NULL) {
             __db_errx(env, DB_STR("0634", "Partitioned databases may not be in memory."));
-            return (ENOENT);
+            return ENOENT;
         }
         if (dname == NULL) {
             if (!LF_ISSET(DB_CREATE)) {
                 __db_errx(env, DB_STR("0635", "DB_CREATE must be specified to create databases."));
-                return (ENOENT);
+                return ENOENT;
             }
 
             F_SET(dbp, DB_AM_INMEM);
@@ -131,7 +131,7 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
 
             if (dbp->type == DB_UNKNOWN) {
                 __db_errx(env, DB_STR("0636", "DBTYPE of unknown without existing file"));
-                return (EINVAL);
+                return EINVAL;
             }
 
             if (dbp->pgsize == 0)
@@ -158,7 +158,7 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
 			 * and it saves having two copies.
 			*/
             if (LOCKING_ON(env) && (ret = __lock_id(env, (uint32_t *)dbp->fileid, NULL)) != 0)
-                return (ret);
+                return ret;
         } else
             MAKE_INMEM(dbp);
 
@@ -170,7 +170,7 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
     } else if (dname == NULL && meta_pgno == PGNO_BASE_MD) {
         /* Open/create the underlying file.  Acquire locks. */
         if ((ret = __fop_file_setup(dbp, ip, txn, fname, mode, flags, &id)) != 0)
-            return (ret);
+            return ret;
         /*
 		 * If we are creating the first sub-db then this is the
 		 * call to create the master db and we tried to open it
@@ -184,16 +184,16 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
             __db_errx(env,
                       DB_STR("0637",
                              "Partitioned databases may not be included with multiple databases."));
-            return (ENOENT);
+            return ENOENT;
         }
         if ((ret = __fop_subdb_setup(dbp, ip, txn, fname, dname, mode, flags)) != 0)
-            return (ret);
+            return ret;
         meta_pgno = dbp->meta_pgno;
     }
 
     /* Set up the underlying environment. */
     if ((ret = __env_setup(dbp, txn, fname, dname, id, flags)) != 0)
-        return (ret);
+        return ret;
 
     /* For in-memory databases, we now need to open/create the database. */
     if (F_ISSET(dbp, DB_AM_INMEM)) {
@@ -264,7 +264,7 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
     DB_TEST_RECOVERY_LABEL
 err:
     PERFMON4(env, db, open, (char *)fname, (char *)dname, flags, &dbp->fileid[0]);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -278,7 +278,7 @@ int __db_get_open_flags(DB *dbp, uint32_t *flagsp)
     DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->get_open_flags");
 
     *flagsp = dbp->open_flags;
-    return (0);
+    return 0;
 }
 
 /*
@@ -332,7 +332,7 @@ int __db_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const ch
         LOCK_CHECK_ON(ip);
 
     DB_TEST_RECOVERY_LABEL
-    return (ret);
+    return ret;
 }
 
 /*
@@ -382,11 +382,11 @@ int __db_init_subdb(DB *mdbp, DB *dbp, const char *name, DB_THREAD_INFO *ip, DB_
     default:
         __db_errx(dbp->env, DB_STR_A("0639", "Invalid subdatabase type %d specified", "%d"),
                   dbp->type);
-        return (EINVAL);
+        return EINVAL;
     }
 
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -432,7 +432,7 @@ chk_retry:
             if ((ret = __db_check_chksum(env, NULL, env->crypto_handle, chksum, meta, DBMETASIZE,
                                          is_hmac)) != 0) {
                 if (is_hmac || swapped)
-                    return (DB_CHKSUM_FAIL);
+                    return DB_CHKSUM_FAIL;
 
                 M_32_SWAP(orig_chk);
                 swapped = 1;
@@ -474,7 +474,7 @@ lsn_retry:
                 break;
             default:
                 if (swapped)
-                    return (EINVAL);
+                    return EINVAL;
                 swapped = 1;
                 goto lsn_retry;
             }
@@ -482,7 +482,7 @@ lsn_retry:
                 /* Need to do check. */
                 ret = __log_check_page_lsn(env, dbp, &swap_lsn);
         }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -531,7 +531,7 @@ swap_retry:
         if (F_ISSET(dbp, DB_AM_SUBDB) &&
             ((IS_RECOVERING(env) && F_ISSET(env->lg_handle, DBLOG_FORCE_OPEN)) ||
              meta->pgno != PGNO_INVALID))
-            return (ENOENT);
+            return ENOENT;
 
         goto bad_format;
     default:
@@ -571,7 +571,7 @@ swap_retry:
         else
             dbp->type = DB_BTREE;
         if ((oflags & DB_TRUNCATE) == 0 && (ret = __bam_metachk(dbp, name, (BTMETA *)meta)) != 0)
-            return (ret);
+            return ret;
         break;
     case DB_HASHMAGIC:
         if (dbp->type != DB_UNKNOWN && dbp->type != DB_HASH)
@@ -579,7 +579,7 @@ swap_retry:
 
         dbp->type = DB_HASH;
         if ((oflags & DB_TRUNCATE) == 0 && (ret = __ham_metachk(dbp, name, (HMETA *)meta)) != 0)
-            return (ret);
+            return ret;
         break;
     case DB_HEAPMAGIC:
         if (dbp->type != DB_UNKNOWN && dbp->type != DB_HEAP)
@@ -587,14 +587,14 @@ swap_retry:
 
         dbp->type = DB_HEAP;
         if ((oflags & DB_TRUNCATE) == 0 && (ret = __heap_metachk(dbp, name, (HEAPMETA *)meta)) != 0)
-            return (ret);
+            return ret;
         break;
     case DB_QAMMAGIC:
         if (dbp->type != DB_UNKNOWN && dbp->type != DB_QUEUE)
             goto bad_format;
         dbp->type = DB_QUEUE;
         if ((oflags & DB_TRUNCATE) == 0 && (ret = __qam_metachk(dbp, name, (QMETA *)meta)) != 0)
-            return (ret);
+            return ret;
         break;
     case DB_RENAMEMAGIC:
         F_SET(dbp, DB_AM_IN_RENAME);
@@ -609,8 +609,8 @@ swap_retry:
 
     if (FLD_ISSET(meta->metaflags, DBMETA_PART_RANGE | DBMETA_PART_CALLBACK))
         if ((ret = __partition_init(dbp, meta->metaflags)) != 0)
-            return (ret);
-    return (0);
+            return ret;
+    return 0;
 
 bad_format:
     if (F_ISSET(dbp, DB_AM_RECOVER))
@@ -619,7 +619,7 @@ bad_format:
         __db_errx(env,
                   DB_STR_A("0641", "__db_meta_setup: %s: unexpected file type or format", "%s"),
                   name);
-    return (ret == 0 ? EINVAL : ret);
+    return ret == 0 ? EINVAL : ret;
 }
 
 /*
@@ -654,10 +654,10 @@ int __db_reopen(DBC *arg_dbc)
 
     if (TXN_ON(dbp->env) && (txn = dbc->txn) == NULL) {
         if ((ret = __txn_begin(dbp->env, dbc->thread_info, NULL, &txn, 0)) != 0)
-            return (ret);
+            return ret;
         if ((ret = __db_cursor(dbp, dbc->thread_info, txn, &dbc, 0)) != 0) {
             (void)__txn_abort(txn);
-            return (ret);
+            return ret;
         }
     }
 
@@ -741,7 +741,7 @@ err:
         if ((t_ret = __txn_commit(txn, 0)) != 0 && ret == 0)
             ret = t_ret;
     }
-    return (ret);
+    return ret;
 }
 
 static int __db_handle_lock(DB *dbp)
@@ -775,5 +775,5 @@ err: /* End exclusive handle lockout. */
     dbp->mpf->mfp->excl_lockout = 0;
     dbp->flags = old_flags;
 
-    return (ret);
+    return ret;
 }

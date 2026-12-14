@@ -34,17 +34,17 @@ int __os_getenv(ENV *env, const char *name, char **bpp, size_t buflen)
     if ((p = getenv(name)) != NULL) {
         if (strlen(p) < buflen) {
             (void)strcpy(*bpp, p);
-            return (0);
+            return 0;
         }
 
         *bpp = NULL;
         __db_errx(env,
                   DB_STR_A("0157", "%s: buffer too small to hold environment variable %s", "%s %s"),
                   name, p);
-        return (EINVAL);
+        return EINVAL;
     }
 #else
 #endif
     *bpp = NULL;
-    return (0);
+    return 0;
 }

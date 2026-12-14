@@ -88,7 +88,7 @@ int __log_print_record(ENV *env, DBT *recbuf, DB_LSN *lsnp, char *name, DB_LOG_R
         case LOGREC_DBOP:
             /* Special op for dbreg_register records. */
             if (dblp != NULL && (ret = __log_print_dbregister(env, recbuf, dblp)) != 0)
-                return (ret);
+                return ret;
             LOGCOPY_32(env, &uinttmp, bp);
             switch (FLD_ISSET(uinttmp, DBREG_OP_MASK)) {
             case DBREG_CHKPNT:
@@ -205,19 +205,19 @@ pr_data:
                     dbt.size = uinttmp;
                     if ((ret = __db_pageswap(env, dbp, hdrstart, hdrsize,
                                              has_data == 0 ? NULL : &dbt, 1)) != 0)
-                        return (ret);
+                        return ret;
                 }
                 if (downrev)
                     goto pr_data;
                 if (ALIGNP_INC(hdrstart, sizeof(uint32_t)) != hdrstart) {
                     if ((ret = __os_malloc(env, hdrsize, &hdrtmp)) != 0)
-                        return (ret);
+                        return ret;
                     memcpy(hdrtmp, hdrstart, hdrsize);
                 } else
                     hdrtmp = hdrstart;
                 if (has_data == 1 && ALIGNP_INC(bp, sizeof(uint32_t)) != bp) {
                     if ((ret = __os_malloc(env, uinttmp, &datatmp)) != 0)
-                        return (ret);
+                        return ret;
                     memcpy(datatmp, bp, uinttmp);
                 } else if (has_data == 1)
                     datatmp = bp;
@@ -225,7 +225,7 @@ pr_data:
                     datatmp = NULL;
                 if ((ret = __db_prpage_int(env, &msgbuf, dbp, "\t", hdrtmp, uinttmp, datatmp,
                                            DB_PR_PAGE)) != 0)
-                    return (ret);
+                    return ret;
                 has_data = 0;
                 if (hdrtmp != hdrstart)
                     __os_free(env, hdrtmp);
@@ -260,7 +260,7 @@ pr_data:
         DB_MSGBUF_FLUSH(env, &msgbuf);
     else
         __db_msg(env, "%s", "");
-    return (0);
+    return 0;
 }
 
 /*
@@ -281,7 +281,7 @@ static int __log_print_dbregister(ENV *env, DBT *recbuf, DB_LOG *dblp)
     int ret;
 
     if ((ret = __dbreg_register_read(env, recbuf->data, &argp)) != 0)
-        return (ret);
+        return ret;
 
     if (dblp->dbentry_cnt <= argp->fileid &&
         (ret = __dbreg_add_dbentry(env, dblp, NULL, argp->fileid)) != 0)
@@ -339,5 +339,5 @@ static int __log_print_dbregister(ENV *env, DBT *recbuf, DB_LOG *dblp)
 done:
 err:
     __os_free(env, argp);
-    return (ret);
+    return ret;
 }

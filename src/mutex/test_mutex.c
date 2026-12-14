@@ -167,7 +167,7 @@ char *argv[];
                 fprintf(stderr,
                         "%s: thread support not available or not compiled for this platform.\n",
                         progname);
-                return (EXIT_FAILURE);
+                return EXIT_FAILURE;
             }
 #endif
             break;
@@ -198,7 +198,7 @@ char *argv[];
 	 */
     if (nprocs == 1 && nthreads == 1) {
         fprintf(stderr, "%s: running in a single process requires multiple threads\n", progname);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     len = sizeof(TM) * (1 + nthreads * nprocs + maxlocks);
@@ -331,11 +331,11 @@ char *argv[];
     tm_env_close(); /* Detach from environment. */
 
     printf("%s: test succeeded\n", progname);
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 
 fail:
     printf("%s: FAILED!\n", progname);
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }
 
 int locker_start(id)
@@ -351,14 +351,14 @@ u_long id;
 	 */
     if ((kidsp = (os_thread_t *)calloc(sizeof(os_thread_t), nthreads)) == NULL) {
         fprintf(stderr, "%s: %s\n", progname, strerror(errno));
-        return (1);
+        return 1;
     }
     for (i = 0; i < nthreads; i++)
         if ((err = os_thread_create(&kidsp[i], NULL, run_lthread, (void *)(id + i))) != 0) {
             fprintf(stderr, "%s: failed spawning thread: %s\n", progname, db_strerror(err));
-            return (1);
+            return 1;
         }
-    return (0);
+    return 0;
 #else
     return (run_lthread((void *)id) == NULL ? 0 : 1);
 #endif
@@ -375,12 +375,12 @@ int locker_wait()
         (void)os_thread_join(kidsp[i], &retp);
         if (retp != NULL) {
             fprintf(stderr, "%s: thread exited with error\n", progname);
-            return (1);
+            return 1;
         }
     }
     free(kidsp);
 #endif
-    return (0);
+    return 0;
 }
 
 void *run_lthread(arg) void *arg;
@@ -488,7 +488,7 @@ void *run_lthread(arg) void *arg;
             printf("%03lu: %d\n", id, nl);
     }
 
-    return (NULL);
+    return NULL;
 }
 
 int wakeup_start(id)
@@ -502,9 +502,9 @@ u_long id;
 	 */
     if ((err = os_thread_create(&wakep, NULL, run_wthread, (void *)id)) != 0) {
         fprintf(stderr, "%s: failed spawning wakeup thread: %s\n", progname, db_strerror(err));
-        return (1);
+        return 1;
     }
-    return (0);
+    return 0;
 #else
     return (run_wthread((void *)id) == NULL ? 0 : 1);
 #endif
@@ -521,10 +521,10 @@ int wakeup_wait()
     (void)os_thread_join(wakep, &retp);
     if (retp != NULL) {
         fprintf(stderr, "%s: wakeup thread exited with error\n", progname);
-        return (1);
+        return 1;
     }
 #endif
-    return (0);
+    return 0;
 }
 
 /*
@@ -591,7 +591,7 @@ void *run_wthread(arg) void *arg;
 
         __os_yield(env, 0, (u_long)rand() % 3);
     }
-    return (NULL);
+    return NULL;
 }
 
 /*
@@ -610,7 +610,7 @@ int tm_env_init()
 	 */
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "%s: %s\n", progname, db_strerror(ret));
-        return (1);
+        return 1;
     }
     env = dbenv->env;
     dbenv->set_errfile(dbenv, stderr);
@@ -619,7 +619,7 @@ int tm_env_init()
     /* Allocate enough mutexes. */
     if ((ret = dbenv->mutex_set_increment(dbenv, 1 + nthreads * nprocs + maxlocks)) != 0) {
         dbenv->err(dbenv, ret, "dbenv->mutex_set_increment");
-        return (1);
+        return 1;
     }
 
     flags = DB_CREATE;
@@ -632,10 +632,10 @@ int tm_env_init()
         flags |= DB_THREAD;
     if ((ret = dbenv->open(dbenv, home, flags, 0)) != 0) {
         dbenv->err(dbenv, ret, "environment open: %s", home);
-        return (1);
+        return 1;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -848,7 +848,7 @@ int usage()
 {
     fprintf(stderr, "usage: %s %s\n\t%s\n", progname, "[-v] [-l maxlocks]",
             "[-n locks] [-p procs] [-T locker=ID|wakeup=ID] [-t threads]");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }
 
 /*
@@ -875,7 +875,7 @@ u_int n;
             return (__os_posix_err(__os_get_syserr()));
 
         if ((GetExitCodeProcess(procs[i], &ret) == 0) || (ret != 0))
-            return (ret);
+            return ret;
 
         /* remove the process handle from the list */
         while (++i < n)
@@ -894,7 +894,7 @@ u_int n;
     } while (--n);
 #endif
 
-    return (0);
+    return 0;
 }
 
 os_pid_t spawn_proc(id, tmpath, typearg)
@@ -948,8 +948,8 @@ char *const argv[];
 #else
     if ((pid = fork()) != 0) {
         if (pid == -1)
-            return (OS_BAD_PID);
-        return (pid);
+            return OS_BAD_PID;
+        return pid;
     } else {
         (void)execv(path, argv);
         exit(EXIT_FAILURE);

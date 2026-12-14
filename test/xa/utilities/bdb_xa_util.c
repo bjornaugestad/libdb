@@ -55,9 +55,9 @@ const void *str_arg;
     f = (FILE *)handle;
 
     if (fprintf(f, "%s", str) != (int)strlen(str))
-        return (-1);
+        return -1;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -81,7 +81,7 @@ int use_mvcc;
     /* Open resource managers. */
     if (tx_open() == TX_ERROR) {
         fprintf(stderr, "tx_open: TX_ERROR\n");
-        return (-1);
+        return -1;
     }
 
     /* Seed random number generator. */
@@ -111,7 +111,7 @@ int use_mvcc;
     if (verbose)
         printf("%s: tpsvrinit: initialization done\n", progname);
 
-    return (0);
+    return 0;
 
     /* Clean up on error. */
 err:
@@ -120,7 +120,7 @@ err:
             (void)dbs[i]->close(dbs[i], 0);
         dbs[i] = NULL;
     }
-    return (-1);
+    return -1;
 }
 
 /* 
@@ -235,5 +235,5 @@ err:
             printf("Data check failed.\n", progname);
     }
 
-    return (ret == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    return ret == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }

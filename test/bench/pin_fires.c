@@ -64,17 +64,17 @@ static void *worker(void *a)
         if (g_batch) {
             ret = db_get_multiple(db, NULL, keys, datas, rets, (uint32_t)g_batchsz, 0);
             if (ret != 0 && ret != DB_NOTFOUND)
-                return (NULL);
+                return NULL;
         } else
             for (i = 0; i < g_batchsz; i++) {
                 ret = db->get(db, NULL, &keys[i], &datas[i], 0);
                 if (ret != 0 && ret != DB_NOTFOUND)
-                    return (NULL);
+                    return NULL;
             }
         n += (unsigned long long)g_batchsz;
     }
     (void)__sync_fetch_and_add(&g_reads, n);
-    return (NULL);
+    return NULL;
 }
 
 int main(int argc, char **argv)
@@ -94,7 +94,7 @@ int main(int argc, char **argv)
                 "usage: %s <indiv|batch> <nkeys> <batchsz>"
                 " <threads> <secs>\n",
                 argv[0]);
-        return (1);
+        return 1;
     }
     g_batch = strcmp(argv[1], "batch") == 0;
     g_nkeys = (unsigned)atoi(argv[2]);
@@ -104,17 +104,17 @@ int main(int argc, char **argv)
     if (g_nkeys < 1000 || g_batchsz < 1 || g_batchsz > MAXB || nthreads < 1 || nthreads > 128 ||
         secs < 1) {
         fprintf(stderr, "bad args\n");
-        return (1);
+        return 1;
     }
     if ((home = getenv("PIN_HOME")) == NULL) {
         fprintf(stderr, "set PIN_HOME\n");
-        return (1);
+        return 1;
     }
   private
     = getenv("PIN_PRIVATE") != NULL;
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (1);
+        return 1;
     env->set_errfile(env, stderr);
     (void)env->set_cachesize(env, 0, 512 * 1024 * 1024, 1);
     (void)env->set_flags(env, DB_TXN_NOSYNC, 1);
@@ -125,14 +125,14 @@ int main(int argc, char **argv)
     }
     if ((ret = env->open(env, home, oflags, 0)) != 0) {
         env->err(env, ret, "env open %s", home);
-        return (1);
+        return 1;
     }
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (1);
+        return 1;
     if ((ret = db->open(db, NULL, "bench.db", NULL, DB_BTREE,
                         DB_CREATE | DB_AUTO_COMMIT | DB_THREAD, 0)) != 0) {
         env->err(env, ret, "db open");
-        return (1);
+        return 1;
     }
     memset(vbuf, 'v', sizeof(vbuf));
     for (i = 0; i < g_nkeys; i++) {
@@ -145,7 +145,7 @@ int main(int argc, char **argv)
         data.size = sizeof(vbuf);
         if ((ret = db->put(db, NULL, &key, &data, 0)) != 0) {
             env->err(env, ret, "load");
-            return (1);
+            return 1;
         }
     }
 
@@ -162,7 +162,7 @@ int main(int argc, char **argv)
 	 */
     if ((ret = env->txn_checkpoint(env, 0, 0, DB_FORCE)) != 0) {
         env->err(env, ret, "txn_checkpoint");
-        return (1);
+        return 1;
     }
     {
         int nwrote = 0;
@@ -191,12 +191,12 @@ int main(int argc, char **argv)
 
     if (g_reads == 0) {
         printf("FAIL mode=%s env=%s no reads performed\n", argv[1], private ? "private" : "shared");
-        return (1);
+        return 1;
     }
     printf("VERDICT bhpin-fires mode=%s env=%s reads=%llu attempts=%lu "
            "hits=%lu hit_rate=%.1f%% hits_per_read=%.3f\n",
            argv[1], private ? "private" : "shared", g_reads, a1 - a0, h1 - h0,
            (a1 - a0) == 0 ? 0.0 : 100.0 * (double)(h1 - h0) / (double)(a1 - a0),
            (double)(h1 - h0) / (double)g_reads);
-    return (0);
+    return 0;
 }

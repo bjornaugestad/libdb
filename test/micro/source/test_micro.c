@@ -70,16 +70,16 @@ char *argv[];
     /* Run in the target directory. */
     if (run_directory != NULL && chdir(run_directory) != 0) {
         fprintf(stderr, "%s: %s: %s\n", progname, run_directory, strerror(errno));
-        return (1);
+        return 1;
     }
 
     /* Clean up any left-over test directory. */
     if (b_util_dir_teardown())
-        return (1);
+        return 1;
 
     ret = run(ifile);
 
-    return (ret ? EXIT_FAILURE : EXIT_SUCCESS);
+    return ret ? EXIT_FAILURE : EXIT_SUCCESS;
 }
 
 /*
@@ -100,12 +100,12 @@ char *ifile;
 
     /* Identify the run. */
     if (b_uname() != 0)
-        return (1);
+        return 1;
 
     /* Open the list of tests. */
     if ((ifp = fopen(ifile, "r")) == NULL) {
         fprintf(stderr, "%s: %s: %s\n", progname, ifile, strerror(errno));
-        return (1);
+        return 1;
     }
 
     for (lineno = 1; fgets(cmd, sizeof(cmd), ifp) != NULL; ++lineno) {
@@ -116,7 +116,7 @@ char *ifile;
         if ((p = strchr(cmd, '\n')) == NULL) {
 format_err:
             fprintf(stderr, "%s: %s: line %d: illegal input\n", progname, ifile, lineno);
-            return (1);
+            return 1;
         }
         if (p > cmd && p[-1] == '\r')
             --p;
@@ -144,13 +144,13 @@ format_err:
 
         /* Build argc/argv. */
         if (__db_util_arg(cmd, p, &argc, &argv) != 0)
-            return (1);
+            return 1;
 
         /* Re-direct output into the test log file.  */
         (void)snprintf(path, sizeof(path), "%d", test_cur);
         if (freopen(path, "a", stdout) == NULL) {
             fprintf(stderr, "%s: %s: %s\n", progname, path, strerror(errno));
-            return (1);
+            return 1;
         }
 
         /*
@@ -164,13 +164,13 @@ format_err:
 
         /* Prepare the test directory. */
         if (b_util_dir_setup())
-            return (1);
+            return 1;
 
         ret = cmdlist[cmdindx].f(argc, argv);
 
         /* Clean up the test directory. */
         if (b_util_dir_teardown())
-            return (1);
+            return 1;
 
         (void)fflush(stdout);
 
@@ -180,14 +180,14 @@ format_err:
         __os_free(NULL, argv);
 #endif
         if (ret != 0)
-            return (ret);
+            return ret;
     }
 
-    return (0);
+    return 0;
 }
 
 static int usage()
 {
     (void)fprintf(stderr, "usage: %s [-d directory] [-e end] [-i input] [-s start]\n", progname);
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }

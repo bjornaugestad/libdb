@@ -271,7 +271,7 @@ done:
 out:
     if (argp != NULL)
         __os_free(env, argp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -305,7 +305,7 @@ static int __dbreg_open_file(ENV *env, DB_TXN *txn, __dbreg_register_args *argp,
     if (dbe != NULL) {
         if (dbe->deleted) {
             MUTEX_UNLOCK(env, dblp->mtx_dbreg);
-            return (ENOENT);
+            return ENOENT;
         }
 
         /*
@@ -345,8 +345,8 @@ static int __dbreg_open_file(ENV *env, DB_TXN *txn, __dbreg_register_args *argp,
             if (argp != NULL && argp->id != TXN_INVALID &&
                 (ret = __db_txnlist_update(env, info, argp->id, TXN_EXPECTED, NULL, &status, 1)) !=
                     0)
-                return (ret);
-            return (0);
+                return ret;
+            return 0;
         }
     }
 
@@ -362,7 +362,7 @@ reopen:
 	 */
     if (argp->name.size == 0) {
         (void)__dbreg_add_dbentry(env, dblp, NULL, argp->fileid);
-        return (ENOENT);
+        return ENOENT;
     }
 
     /*

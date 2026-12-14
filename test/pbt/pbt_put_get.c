@@ -33,12 +33,12 @@ static DB *open_inmem_btree(void)
 {
     DB *dbp = NULL;
     if (db_create(&dbp, NULL, 0) != 0)
-        return (NULL);
+        return NULL;
     if (dbp->open(dbp, NULL, NULL, NULL, DB_BTREE, DB_CREATE, 0600) != 0) {
         (void)dbp->close(dbp, 0);
-        return (NULL);
+        return NULL;
     }
-    return (dbp);
+    return dbp;
 }
 
 static void prop_put_get_roundtrip(hegel_test_case *tc, void *u)

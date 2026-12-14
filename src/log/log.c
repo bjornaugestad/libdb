@@ -38,7 +38,7 @@ int __log_open(ENV *env)
 
     /* Create/initialize the DB_LOG structure. */
     if ((ret = __os_calloc(env, 1, sizeof(DB_LOG), &dblp)) != 0)
-        return (ret);
+        return ret;
     dblp->env = env;
 
     /* Join/create the log region. */
@@ -143,11 +143,11 @@ int __log_open(ENV *env)
         region_locked = 0;
 
         if (dbenv->lg_flags != 0 && (ret = __log_set_config_int(dbenv, dbenv->lg_flags, 1, 0)) != 0)
-            return (ret);
+            return ret;
     }
     dblp->reginfo.mtx_alloc = lp->mtx_region;
 
-    return (0);
+    return 0;
 
 err:
     if (dblp->reginfo.addr != NULL) {
@@ -172,7 +172,7 @@ err:
     (void)__mutex_free(env, &dblp->mtx_dbreg);
     __os_free(env, dblp);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -194,7 +194,7 @@ static int __log_init(ENV *env, DB_LOG *dblp)
 	 * buffer size and the in-memory flag).
 	 */
     if ((ret = __log_check_sizes(env, dbenv->lg_size, dbenv->lg_bsize)) != 0)
-        return (ret);
+        return ret;
 
     if ((ret = __env_alloc(&dblp->reginfo, sizeof(*lp), &dblp->reginfo.primary)) != 0)
         goto mem_err;
@@ -231,15 +231,15 @@ static int __log_init(ENV *env, DB_LOG *dblp)
     ZERO_LSN(lp->cached_ckp_lsn);
 
     if ((ret = __mutex_alloc(env, MTX_LOG_FILENAME, 0, &lp->mtx_filelist)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __mutex_alloc(env, MTX_LOG_FLUSH, 0, &lp->mtx_flush)) != 0)
-        return (ret);
+        return ret;
 
     /* Initialize the buffer. */
     if ((ret = __env_alloc(&dblp->reginfo, dbenv->lg_bsize, &p)) != 0) {
 mem_err:
         __db_errx(env, DB_STR("2524", "unable to allocate log region memory"));
-        return (ret);
+        return ret;
     }
     lp->regionmax = dbenv->lg_regionmax;
     lp->buffer_off = R_OFFSET(&dblp->reginfo, p);
@@ -272,10 +272,10 @@ mem_err:
 
     /* Migrate persistent flags from the ENV into the region. */
     if (dbenv->lg_flags != 0 && (ret = __log_set_config_int(dbenv, dbenv->lg_flags, 1, 1)) != 0)
-        return (ret);
+        return ret;
 
     (void)time(&lp->timestamp);
-    return (0);
+    return 0;
 }
 
 /*
@@ -304,11 +304,11 @@ static int __log_recover(DB_LOG *dblp)
 	 * everything initialized to a new log.
 	 */
     if ((ret = __log_find(dblp, 0, &cnt, &status)) != 0)
-        return (ret);
+        return ret;
     if (cnt == 0) {
         if (FLD_ISSET(dbenv->verbose, DB_VERB_RECOVERY))
             __db_msg(env, DB_STR("2525", "No log files found"));
-        return (0);
+        return 0;
     }
 
     /*
@@ -340,7 +340,7 @@ static int __log_recover(DB_LOG *dblp)
 	 * fail, leave error messages on.
 	 */
     if ((ret = __log_cursor(env, &logc)) != 0)
-        return (ret);
+        return ret;
     F_SET(logc, DB_LOG_LOCKED);
     memset(&dbt, 0, sizeof(dbt));
     if ((ret = __logc_get(logc, &lsn, &dbt, DB_SET)) != 0)
@@ -391,7 +391,7 @@ err:
     if (logc != NULL)
         (void)__logc_close(logc);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -428,13 +428,13 @@ int __log_find(DB_LOG *dblp, int find_first, uint32_t *valp, logfile_validity *s
             logval_status = DB_LV_NORMAL;
         }
         *statusp = logval_status;
-        return (0);
+        return 0;
     }
 
     /* Find the directory name. */
     if ((ret = __log_name(dblp, 1, &p, NULL, 0)) != 0) {
         __os_free(env, p);
-        return (ret);
+        return ret;
     }
     if ((q = __db_rpath(p)) == NULL)
         dir = PATH_DOT;
@@ -448,7 +448,7 @@ retry:
     if ((ret = __os_dirlist(env, dir, 0, &names, &fcnt)) != 0) {
         __db_err(env, ret, "%s", dir);
         __os_free(env, p);
-        return (ret);
+        return ret;
     }
 
     /* Search for a valid log file name. */
@@ -558,7 +558,7 @@ err:
     __os_free(env, p);
     *statusp = logval_status;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -609,7 +609,7 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
     /* Try to open the log file. */
     if ((ret = __log_name(dblp, number, &fname, &fhp, flags)) != 0) {
         __os_free(env, fname);
-        return (ret);
+        return ret;
     }
 
     hdrsize = HDR_NORMAL_SZ;
@@ -838,7 +838,7 @@ err:
     if (statusp != NULL)
         *statusp = status;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -948,7 +948,7 @@ int __log_env_refresh(ENV *env)
     __os_free(env, dblp);
 
     env->lg_handle = NULL;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -969,7 +969,7 @@ int __log_get_cached_ckp_lsn(ENV *env, DB_LSN *ckp_lsnp)
     *ckp_lsnp = lp->cached_ckp_lsn;
     LOG_SYSTEM_UNLOCK(env);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -985,7 +985,7 @@ uint32_t __log_region_mutex_count(ENV *env)
 	 * on the group commit list.  We can't know how many that will be,
 	 * but it should be bounded by the maximum active transactions.
 	 */
-    return (env->dbenv->tx_init + 5);
+    return env->dbenv->tx_init + 5;
 }
 
 /*
@@ -1004,8 +1004,8 @@ uint32_t __log_region_mutex_max(ENV *env)
     if ((count = dbenv->tx_max) == 0)
         count = DEF_MAX_TXNS;
     if (count < dbenv->tx_init)
-        return (0);
-    return (count - dbenv->tx_init);
+        return 0;
+    return count - dbenv->tx_init;
 }
 
 /*
@@ -1033,7 +1033,7 @@ size_t __log_region_size(ENV *env)
     /* Allocate the initial fileid allocation, plus some path name space. */
     s += dbenv->lg_fileid_init * __env_alloc_size((sizeof(FNAME)) + 16);
 
-    return (s);
+    return s;
 }
 /*
  * __log_region_max --
@@ -1056,7 +1056,7 @@ size_t __log_region_max(ENV *env)
     else if (s != 0)
         s -= dbenv->lg_fileid_init * (__env_alloc_size(sizeof(FNAME)) + 16);
 
-    return (s);
+    return s;
 }
 
 /*
@@ -1081,14 +1081,14 @@ int __log_vtruncate(ENV *env, DB_LSN *lsn, DB_LSN *ckplsn, DB_LSN *trunclsn)
 
     /* Need to find out the length of this soon-to-be-last record. */
     if ((ret = __log_cursor(env, &logc)) != 0)
-        return (ret);
+        return ret;
     memset(&log_dbt, 0, sizeof(log_dbt));
     ret = __logc_get(logc, lsn, &log_dbt, DB_SET);
     len = logc->len;
     if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
         ret = t_ret;
     if (ret != 0)
-        return (ret);
+        return ret;
 
     /* Now do the truncate. */
     dblp = env->lg_handle;
@@ -1153,7 +1153,7 @@ int __log_vtruncate(ENV *env, DB_LSN *lsn, DB_LSN *ckplsn, DB_LSN *trunclsn)
 
 err:
     LOG_SYSTEM_UNLOCK(env);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1185,13 +1185,13 @@ int __log_is_outdated(ENV *env, uint32_t fnum, int *outdatedp)
         filestart = SH_TAILQ_FIRST(&lp->logfiles, __db_filestart);
         *outdatedp = filestart == NULL ? 0 : (fnum < filestart->file);
         LOG_SYSTEM_UNLOCK(env);
-        return (0);
+        return 0;
     }
 
     *outdatedp = 0;
     if ((ret = __log_name(dblp, fnum, &name, NULL, 0)) != 0) {
         __os_free(env, name);
-        return (ret);
+        return ret;
     }
 
     /* If the file exists, we're just fine. */
@@ -1212,7 +1212,7 @@ int __log_is_outdated(ENV *env, uint32_t fnum, int *outdatedp)
         *outdatedp = 1;
 out:
     __os_free(env, name);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1238,7 +1238,7 @@ int __log_zero(ENV *env, DB_LSN *from_lsn)
     DB_ASSERT(env, LOG_COMPARE(from_lsn, &lp->lsn) <= 0);
     if (LOG_COMPARE(from_lsn, &lp->lsn) > 0) {
         __db_errx(env, DB_STR("2534", "Warning: truncating to point beyond end of log"));
-        return (0);
+        return 0;
     }
 
     if (lp->db_log_inmemory) {
@@ -1254,7 +1254,7 @@ int __log_zero(ENV *env, DB_LSN *from_lsn)
             }
         }
 
-        return (0);
+        return 0;
     }
 
     /* Close any open file handles so unlinks don't fail. */
@@ -1274,13 +1274,13 @@ int __log_zero(ENV *env, DB_LSN *from_lsn)
         ret = __os_unlink(env, fname, 0);
         __os_free(env, fname);
         if (ret != 0)
-            return (ret);
+            return ret;
     }
 
     /* We removed some log files; have to 0 to end of file. */
     if ((ret = __log_name(dblp, from_lsn->file, &fname, &dblp->lfhp, 0)) != 0) {
         __os_free(env, fname);
-        return (ret);
+        return ret;
     }
     __os_free(env, fname);
     if ((ret = __os_ioinfo(env, NULL, dblp->lfhp, &mbytes, &bytes, NULL)) != 0)
@@ -1305,7 +1305,7 @@ err:
     (void)__os_closehandle(env, dblp->lfhp);
     dblp->lfhp = NULL;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1324,10 +1324,10 @@ int __log_inmem_lsnoff(DB_LOG *dblp, DB_LSN *lsnp, size_t *offsetp)
     SH_TAILQ_FOREACH(filestart, &lp->logfiles, links, __db_filestart)
     if (filestart->file == lsnp->file) {
         *offsetp = (uint32_t)(filestart->b_off + lsnp->offset) % lp->buffer_size;
-        return (0);
+        return 0;
     }
 
-    return (DB_NOTFOUND);
+    return DB_NOTFOUND;
 }
 
 /*
@@ -1357,7 +1357,7 @@ int __log_inmem_newfile(DB_LOG *dblp, uint32_t file)
         RINGBUF_LEN(lp, filestart->b_off, lp->b_off) <= sizeof(HDR) + sizeof(LOGP)) {
         filestart->file = file;
         filestart->b_off = lp->b_off;
-        return (0);
+        return 0;
     }
 
     /*
@@ -1374,7 +1374,7 @@ int __log_inmem_newfile(DB_LOG *dblp, uint32_t file)
     filestart = SH_TAILQ_FIRST(&lp->free_logfiles, __db_filestart);
     if (filestart == NULL) {
         if ((ret = __env_alloc(&dblp->reginfo, sizeof(struct __db_filestart), &filestart)) != 0)
-            return (ret);
+            return ret;
         memset(filestart, 0, sizeof(*filestart));
     } else
         SH_TAILQ_REMOVE(&lp->free_logfiles, filestart, links, __db_filestart);
@@ -1394,7 +1394,7 @@ int __log_inmem_newfile(DB_LOG *dblp, uint32_t file)
 #endif
 
     SH_TAILQ_INSERT_TAIL(&lp->logfiles, filestart, links);
-    return (0);
+    return 0;
 }
 
 /*
@@ -1443,7 +1443,7 @@ int __log_inmem_chkspace(DB_LOG *dblp, size_t len)
         ret = __txn_getactive(env, &active_lsn);
         LOG_SYSTEM_LOCK(env);
         if (ret != 0)
-            return (ret);
+            return ret;
         active_lsn.offset = 0;
 
         /* If we didn't make any progress, give up. */
@@ -1452,7 +1452,7 @@ int __log_inmem_chkspace(DB_LOG *dblp, size_t len)
                 env,
                 DB_STR("2535",
                        "In-memory log buffer is full (an active transaction spans the buffer)"));
-            return (DB_LOG_BUFFER_FULL);
+            return DB_LOG_BUFFER_FULL;
         }
 
         /* Make sure we're moving the region LSN forwards. */
@@ -1476,7 +1476,7 @@ int __log_inmem_chkspace(DB_LOG *dblp, size_t len)
         lp->f_lsn.file = filestart->file + 1;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -1572,7 +1572,7 @@ int __log_get_oldversion(ENV *env, uint32_t *ver)
 	 */
     if (lp->db_log_inmemory) {
         *ver = oldver;
-        return (0);
+        return 0;
     }
     memset(&rec, 0, sizeof(rec));
     if ((ret = __log_cursor(env, &logc)) != 0)
@@ -1625,5 +1625,5 @@ err:
         ret = t_ret;
     if (ret == 0 && ver != NULL)
         *ver = oldver;
-    return (ret);
+    return ret;
 }

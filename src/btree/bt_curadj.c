@@ -89,7 +89,7 @@ static int __bam_ca_delete_func(DBC *dbc, DBC *my_dbc, uint32_t *countp, db_pgno
 
         ++(*countp);
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -117,11 +117,11 @@ int __bam_ca_delete(DB *dbp, db_pgno_t pgno, uint32_t indx, int del, uint32_t *c
 	 * list of DBs and then the list of cursors in each DB.
 	 */
     if ((ret = __db_walk_cursors(dbp, NULL, __bam_ca_delete_func, &count, pgno, indx, &del)) != 0)
-        return (ret);
+        return ret;
 
     if (countp != NULL)
         *countp = count;
-    return (0);
+    return 0;
 }
 
 static int __ram_ca_delete_func(DBC *dbc, DBC *my_dbc, uint32_t *countp, db_pgno_t root_pgno,
@@ -129,9 +129,9 @@ static int __ram_ca_delete_func(DBC *dbc, DBC *my_dbc, uint32_t *countp, db_pgno
 {
     if (dbc->internal->root == root_pgno && !MVCC_SKIP_CURADJ(dbc, root_pgno)) {
         (*countp)++;
-        return (EEXIST);
+        return EEXIST;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -147,9 +147,9 @@ int __ram_ca_delete(DB *dbp, db_pgno_t root_pgno, uint32_t *foundp)
     if ((ret = __db_walk_cursors(dbp, NULL, __ram_ca_delete_func, foundp, root_pgno, 0, NULL)) !=
             0 &&
         ret != EEXIST)
-        return (ret);
+        return ret;
 
-    return (0);
+    return 0;
 }
 
 struct __bam_ca_di_args {
@@ -164,7 +164,7 @@ static int __bam_ca_di_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t p
     struct __bam_ca_di_args *args;
 
     if (dbc->dbtype == DB_RECNO)
-        return (0);
+        return 0;
 
     cp = dbc->internal;
     args = vargs;
@@ -179,7 +179,7 @@ static int __bam_ca_di_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t p
         if (args->my_txn != NULL && args->my_txn != dbc->txn)
             *foundp = 1;
     }
-    return (0);
+    return 0;
 }
 /*
  * __bam_ca_di --
@@ -203,15 +203,15 @@ int __bam_ca_di(DBC *my_dbc, db_pgno_t pgno, uint32_t indx, int adjust)
 	 * Adjust the cursors.  See the comment in __bam_ca_delete().
 	 */
     if ((ret = __db_walk_cursors(dbp, my_dbc, __bam_ca_di_func, &found, pgno, indx, &args)) != 0)
-        return (ret);
+        return ret;
 
     if (found != 0 && DBC_LOGGING(my_dbc)) {
         if ((ret = __bam_curadj_log(dbp, my_dbc->txn, &lsn, 0, DB_CA_DI, pgno, 0, 0,
                                     (uint32_t)adjust, indx, 0)) != 0)
-            return (ret);
+            return ret;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -237,7 +237,7 @@ static int __bam_opd_cursor(DB *dbp, DBC *dbc, uint32_t first, db_pgno_t tpgno, 
 	 */
     DB_ASSERT(dbp->env, orig_cp->opd == NULL);
     if ((ret = __dbc_newopd(dbc, tpgno, orig_cp->opd, &dbc_nopd)) != 0)
-        return (ret);
+        return ret;
 
     cp = (BTREE_CURSOR *)dbc_nopd->internal;
     cp->pgno = tpgno;
@@ -264,7 +264,7 @@ static int __bam_opd_cursor(DB *dbp, DBC *dbc, uint32_t first, db_pgno_t tpgno, 
     /* Stack the cursors and reset the initial cursor's index. */
     orig_cp->opd = dbc_nopd;
     orig_cp->indx = first;
-    return (0);
+    return 0;
 }
 
 struct __bam_ca_dup_args {
@@ -288,11 +288,11 @@ static int __bam_ca_dup_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t 
 	 */
     orig_cp = (BTREE_CURSOR *)dbc->internal;
     if (orig_cp->opd != NULL)
-        return (0);
+        return 0;
 
     /* Find cursors pointing to this record. */
     if (orig_cp->pgno != fpgno || orig_cp->indx != fi || MVCC_SKIP_CURADJ(dbc, fpgno))
-        return (0);
+        return 0;
 
     dbp = dbc->dbp;
     args = vargs;
@@ -309,12 +309,12 @@ static int __bam_ca_dup_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t 
 
     if ((ret = __bam_opd_cursor(dbp, dbc, args->first, args->tpgno, args->ti)) != 0) {
         CQ_LOCK(dbp->env, cqp);
-        return (ret);
+        return ret;
     }
     if (args->my_txn != NULL && args->my_txn != dbc->txn)
         *foundp = 1;
     /* We released the mutex to get a cursor, start over. */
-    return (DB_LOCK_NOTGRANTED);
+    return DB_LOCK_NOTGRANTED;
 }
 
 /*
@@ -342,7 +342,7 @@ int __bam_ca_dup(DBC *my_dbc, uint32_t first, db_pgno_t fpgno, uint32_t fi, db_p
     args.my_txn = IS_SUBTRANSACTION(my_dbc->txn) ? my_dbc->txn : NULL;
 
     if ((ret = __db_walk_cursors(dbp, my_dbc, __bam_ca_dup_func, &found, fpgno, fi, &args)) != 0)
-        return (ret);
+        return ret;
 
     if (found != 0 && DBC_LOGGING(my_dbc)) {
         if ((t_ret = __bam_curadj_log(dbp, my_dbc->txn, &lsn, 0, DB_CA_DUP, fpgno, tpgno, 0, first,
@@ -351,7 +351,7 @@ int __bam_ca_dup(DBC *my_dbc, uint32_t first, db_pgno_t fpgno, uint32_t fi, db_p
             ret = t_ret;
     }
 
-    return (ret);
+    return ret;
 }
 
 static int __bam_ca_undodup_func(DBC *dbc, DBC *my_dbc, uint32_t *countp, db_pgno_t fpgno,
@@ -375,7 +375,7 @@ static int __bam_ca_undodup_func(DBC *dbc, DBC *my_dbc, uint32_t *countp, db_pgn
 	 */
     if (orig_cp->pgno != fpgno || orig_cp->indx != args->first || orig_cp->opd == NULL ||
         ((BTREE_CURSOR *)orig_cp->opd->internal)->indx != args->ti || MVCC_SKIP_CURADJ(dbc, fpgno))
-        return (0);
+        return 0;
     /*
 	 * __dbc_close takes this handle's cursor-queue partition mutexes, so
 	 * drop the partition mutex the walk holds -- see __bam_ca_dup_func.
@@ -384,7 +384,7 @@ static int __bam_ca_undodup_func(DBC *dbc, DBC *my_dbc, uint32_t *countp, db_pgn
     CQ_UNLOCK(dbp->env, cqp);
     if ((ret = __dbc_close(orig_cp->opd)) != 0) {
         CQ_LOCK(dbp->env, cqp);
-        return (ret);
+        return ret;
     }
     orig_cp->opd = NULL;
     orig_cp->indx = fi;
@@ -392,7 +392,7 @@ static int __bam_ca_undodup_func(DBC *dbc, DBC *my_dbc, uint32_t *countp, db_pgn
 	 * We released the mutex to free a cursor,
 	 * start over.
 	 */
-    return (DB_LOCK_NOTGRANTED);
+    return DB_LOCK_NOTGRANTED;
 }
 
 /*
@@ -420,7 +420,7 @@ static int __bam_ca_rsplit_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno
     db_pgno_t tpgno;
 
     if (dbc->dbtype == DB_RECNO)
-        return (0);
+        return 0;
 
     tpgno = *(db_pgno_t *)args;
     if (dbc->internal->pgno == fpgno && !MVCC_SKIP_CURADJ(dbc, fpgno)) {
@@ -432,7 +432,7 @@ static int __bam_ca_rsplit_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno
         if (IS_SUBTRANSACTION(my_dbc->txn) && dbc->txn != my_dbc->txn)
             *foundp = 1;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -451,14 +451,14 @@ int __bam_ca_rsplit(DBC *my_dbc, db_pgno_t fpgno, db_pgno_t tpgno)
     dbp = my_dbc->dbp;
 
     if ((ret = __db_walk_cursors(dbp, my_dbc, __bam_ca_rsplit_func, &found, fpgno, 0, &tpgno)) != 0)
-        return (ret);
+        return ret;
 
     if (found != 0 && DBC_LOGGING(my_dbc)) {
         if ((ret = __bam_curadj_log(dbp, my_dbc->txn, &lsn, 0, DB_CA_RSPLIT, fpgno, tpgno, 0, 0, 0,
                                     0)) != 0)
-            return (ret);
+            return ret;
     }
-    return (0);
+    return 0;
 }
 
 struct __bam_ca_split_args {
@@ -474,7 +474,7 @@ static int __bam_ca_split_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_
     struct __bam_ca_split_args *args;
 
     if (dbc->dbtype == DB_RECNO)
-        return (0);
+        return 0;
     cp = dbc->internal;
     args = vargs;
     if (cp->pgno == ppgno && !MVCC_SKIP_CURADJ(dbc, ppgno)) {
@@ -492,7 +492,7 @@ static int __bam_ca_split_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_
             cp->indx -= split_indx;
         }
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -527,15 +527,15 @@ int __bam_ca_split(DBC *my_dbc, db_pgno_t ppgno, db_pgno_t lpgno, db_pgno_t rpgn
     args.my_txn = IS_SUBTRANSACTION(my_dbc->txn) ? my_dbc->txn : NULL;
     if ((ret = __db_walk_cursors(dbp, my_dbc, __bam_ca_split_func, &found, ppgno, split_indx,
                                  &args)) != 0)
-        return (ret);
+        return ret;
 
     if (found != 0 && DBC_LOGGING(my_dbc)) {
         if ((ret = __bam_curadj_log(dbp, my_dbc->txn, &lsn, 0, DB_CA_SPLIT, ppgno, rpgno,
                                     cleft ? lpgno : PGNO_INVALID, 0, split_indx, 0)) != 0)
-            return (ret);
+            return ret;
     }
 
-    return (0);
+    return 0;
 }
 
 static int __bam_ca_undosplit_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t frompgno,
@@ -545,7 +545,7 @@ static int __bam_ca_undosplit_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_p
     struct __bam_ca_split_args *args;
 
     if (dbc->dbtype == DB_RECNO)
-        return (0);
+        return 0;
     cp = dbc->internal;
     args = vargs;
     if (cp->pgno == args->rpgno && !MVCC_SKIP_CURADJ(dbc, args->rpgno)) {
@@ -554,7 +554,7 @@ static int __bam_ca_undosplit_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_p
     } else if (cp->pgno == args->lpgno && !MVCC_SKIP_CURADJ(dbc, args->lpgno))
         cp->pgno = frompgno;
 
-    return (0);
+    return 0;
 }
 
 /*

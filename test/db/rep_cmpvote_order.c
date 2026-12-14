@@ -285,7 +285,7 @@ static int tally(const struct vote *v, const int *order, int n, int stale_winner
         __rep_cmp_vote(NULL, &rep, p->eid, (DB_LSN *)&p->lsn, p->priority, p->gen, p->data_gen,
                        p->tiebreaker, p->flags);
     }
-    return (rep.winner);
+    return rep.winner;
 }
 
 static int electable(const struct vote *v)
@@ -298,8 +298,8 @@ static int idx_of_eid(const struct vote *v, int n, int eid)
     int i;
     for (i = 0; i < n; i++)
         if (v[i].eid == eid)
-            return (i);
-    return (-1);
+            return i;
+    return -1;
 }
 
 /* All permutations of {0..n-1} (n<=3). */
@@ -392,8 +392,8 @@ int main(void)
 
     if (fails == 0) {
         printf("rep_cmpvote_order: PASS\n");
-        return (0);
+        return 0;
     }
     printf("rep_cmpvote_order: FAIL (%d)\n", fails);
-    return (1);
+    return 1;
 }

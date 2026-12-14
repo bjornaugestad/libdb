@@ -110,7 +110,7 @@ static void *worker(void *arg)
         else
             die("txn", rc);
     }
-    return (NULL);
+    return NULL;
 }
 
 static long run(uint32_t lvl, int nthreads, int secs)
@@ -183,15 +183,15 @@ int main(int argc, char *argv[])
     if (si == 0) {
         printf("FAIL: plain SI committed nothing -- the harness is "
                "broken, nothing to compare\n");
-        return (1);
+        return 1;
     }
     if (ssi * 100 < si * floor) {
         printf("FAIL: SSI committed %ld = %ld%% of SI's %ld (< %d%%) -- "
                "SSI is livelocking\n",
                ssi, ssi * 100 / si, si, floor);
-        return (1);
+        return 1;
     }
     printf("PASS: SSI committed %ld = %ld%% of SI's %ld (>= %d%%)\n", ssi, ssi * 100 / si, si,
            floor);
-    return (0);
+    return 0;
 }

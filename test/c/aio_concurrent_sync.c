@@ -224,7 +224,7 @@ static void *writer_thread(void *arg)
         stats.commits++;
         (void)pthread_mutex_unlock(&stats_lk);
     }
-    return (NULL);
+    return NULL;
 }
 
 /* Checkpoint caller: DB_SYNC_CHECKPOINT through __memp_sync_int. */
@@ -249,7 +249,7 @@ static void *ckp_thread(void *arg)
             fail("txn_checkpoint (no fault injected)", ret);
         usleep(2000);
     }
-    return (NULL);
+    return NULL;
 }
 
 /* Trickle caller: DB_SYNC_TRICKLE through __memp_sync_int. */
@@ -269,7 +269,7 @@ static void *trickle_thread(void *arg)
             fail("memp_trickle", ret);
         usleep(1000);
     }
-    return (NULL);
+    return NULL;
 }
 
 /* memp_sync caller: DB_SYNC_CACHE through __memp_sync_int. */
@@ -289,7 +289,7 @@ static void *sync_thread(void *arg)
             fail("memp_sync", ret);
         usleep(3000);
     }
-    return (NULL);
+    return NULL;
 }
 
 /* DB->sync caller: DB_SYNC_FILE through __memp_sync_int. */
@@ -309,7 +309,7 @@ static void *dbsync_thread(void *arg)
             fail("DB->sync", ret);
         usleep(4000);
     }
-    return (NULL);
+    return NULL;
 }
 
 /*
@@ -344,7 +344,7 @@ static int audit(void)
                 continue;
             }
             fail("audit get", ret);
-            return (1);
+            return 1;
         }
         /*
 		 * The ledger is provisional -- a later aborted or deadlocked
@@ -359,9 +359,9 @@ static int audit(void)
     printf("audit: lost=%d stale-but-present=%d\n", lost, stale);
     if (lost != 0) {
         fail("committed records LOST (durability broken)", 0);
-        return (1);
+        return 1;
     }
-    return (0);
+    return 0;
 }
 
 int main(int argc, char *argv[])
@@ -383,7 +383,7 @@ int main(int argc, char *argv[])
 
     if ((committed = calloc(MAXTRACK, sizeof(*committed))) == NULL) {
         fprintf(stderr, "calloc failed\n");
-        return (1);
+        return 1;
     }
 
     /* Fresh environment directory. */
@@ -392,7 +392,7 @@ int main(int argc, char *argv[])
 
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "db_env_create: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
     dbenv->set_errfile(dbenv, stderr);
     dbenv->set_errpfx(dbenv, "aio_conc");
@@ -426,17 +426,17 @@ int main(int argc, char *argv[])
              DB_RECOVER;
     if ((ret = dbenv->open(dbenv, HOME, oflags, 0644)) != 0) {
         fprintf(stderr, "env open: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     if ((ret = db_create(&dbp, dbenv, 0)) != 0) {
         fail("db_create", ret);
-        return (1);
+        return 1;
     }
     if ((ret = dbp->open(dbp, NULL, DBFILE, NULL, DB_BTREE, DB_CREATE | DB_AUTO_COMMIT | DB_THREAD,
                          0644)) != 0) {
         fprintf(stderr, "db open: %s\n", db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     /* Launch every sync caller and the dirty-page load simultaneously. */
@@ -486,7 +486,7 @@ int main(int argc, char *argv[])
 
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fail("reopen db_env_create", ret);
-        return (1);
+        return 1;
     }
     dbenv->set_errfile(dbenv, stderr);
     if (use_aio)
@@ -496,12 +496,12 @@ int main(int argc, char *argv[])
                                DB_RECOVER,
                            0644)) != 0) {
         fail("reopen env", ret);
-        return (1);
+        return 1;
     }
     if ((ret = db_create(&dbp, dbenv, 0)) != 0 ||
         (ret = dbp->open(dbp, NULL, DBFILE, NULL, DB_BTREE, 0, 0644)) != 0) {
         fail("reopen db", ret);
-        return (1);
+        return 1;
     }
 
     (void)audit();
@@ -526,5 +526,5 @@ int main(int argc, char *argv[])
 
     printf("%s: %s (%d failure%s)\n", mode, failures == 0 ? "PASS" : "FAIL", failures,
            failures == 1 ? "" : "s");
-    return (failures == 0 ? 0 : 1);
+    return failures == 0 ? 0 : 1;
 }

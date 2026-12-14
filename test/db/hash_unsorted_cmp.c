@@ -115,7 +115,7 @@ static int byte_compare(DB *dbp, const DBT *a, const DBT *b)
         ret = a->size < b->size ? -1 : (a->size > b->size ? 1 : 0);
     if (ret == 0)
         cmp_equalities++;
-    return (ret);
+    return ret;
 }
 
 static void inline_key(char *buf, int n)
@@ -148,20 +148,20 @@ static int open_db(DB **dbpp, const char *path, int custom, uint32_t flags)
 
     if ((ret = db_create(&dbp, NULL, 0)) != 0) {
         fprintf(stderr, "db_create: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
     if (custom && (ret = dbp->set_h_compare(dbp, byte_compare)) != 0) {
         fprintf(stderr, "set_h_compare: %s\n", db_strerror(ret));
         (void)dbp->close(dbp, 0);
-        return (ret);
+        return ret;
     }
     if ((ret = dbp->open(dbp, NULL, path, NULL, DB_HASH, flags, 0644)) != 0) {
         fprintf(stderr, "open %s: %s\n", path, db_strerror(ret));
         (void)dbp->close(dbp, 0);
-        return (ret);
+        return ret;
     }
     *dbpp = dbp;
-    return (0);
+    return 0;
 }
 
 /*
@@ -177,7 +177,7 @@ static int produce(const char *path)
 
     (void)unlink(path);
     if (db_create(&dbp, NULL, 0) != 0)
-        return (1);
+        return 1;
     CHK0(dbp->set_pagesize(dbp, PAGESIZE));
     CHK0(dbp->open(dbp, NULL, path, NULL, DB_HASH, DB_CREATE | DB_EXCL, 0644));
     for (i = 0; i < NRECS; i++) {
@@ -192,7 +192,7 @@ static int produce(const char *path)
     set_dbt(&data, "offpage-value", 13);
     CHK0(dbp->put(dbp, NULL, &key, &data, 0));
     CHK0(dbp->close(dbp, 0));
-    return (fails);
+    return fails;
 }
 
 /*
@@ -211,31 +211,31 @@ static int make_legacy(const char *path)
 
     if ((fd = open(path, O_RDWR)) < 0) {
         perror("open fixture");
-        return (-1);
+        return -1;
     }
     if (fstat(fd, &sb) != 0) {
         perror("fstat fixture");
         (void)close(fd);
-        return (-1);
+        return -1;
     }
     if (pread(fd, &pagesize, sizeof(pagesize), 20) != (ssize_t)sizeof(pagesize) || pagesize == 0 ||
         sb.st_size % (off_t)pagesize != 0) {
         fprintf(stderr, "fixture is not page aligned\n");
         (void)close(fd);
-        return (-1);
+        return -1;
     }
     version = HASH_VERSION_45;
     if (pwrite(fd, &version, sizeof(version), META_VERSION_OFF) != (ssize_t)sizeof(version)) {
         perror("pwrite version");
         (void)close(fd);
-        return (-1);
+        return -1;
     }
     converted = 0;
     for (off = 0; off < sb.st_size; off += (off_t)pagesize) {
         if (pread(fd, &type, 1, off + PAGE_TYPE_OFF) != 1) {
             perror("pread page type");
             (void)close(fd);
-            return (-1);
+            return -1;
         }
         if (type != P_HASH_T)
             continue;
@@ -243,15 +243,15 @@ static int make_legacy(const char *path)
         if (pwrite(fd, &type, 1, off + PAGE_TYPE_OFF) != 1) {
             perror("pwrite page type");
             (void)close(fd);
-            return (-1);
+            return -1;
         }
         converted++;
     }
     if (close(fd) != 0) {
         perror("close fixture");
-        return (-1);
+        return -1;
     }
-    return (converted);
+    return converted;
 }
 
 /*
@@ -271,13 +271,13 @@ static int count_unsorted(const char *path)
         perror("inspect fixture");
         if (fd >= 0)
             (void)close(fd);
-        return (-1);
+        return -1;
     }
     for (count = 0, off = 0; off < sb.st_size; off += (off_t)pagesize)
         if (pread(fd, &type, 1, off + PAGE_TYPE_OFF) == 1 && type == P_HASH_UNSORTED_T)
             count++;
     (void)close(fd);
-    return (count);
+    return count;
 }
 
 static int copy_file(const char *src, const char *dst)
@@ -287,16 +287,16 @@ static int copy_file(const char *src, const char *dst)
     size_t n;
 
     if ((in = fopen(src, "rb")) == NULL)
-        return (1);
+        return 1;
     if ((out = fopen(dst, "wb")) == NULL) {
         (void)fclose(in);
-        return (1);
+        return 1;
     }
     while ((n = fread(buf, 1, sizeof(buf), in)) > 0)
         if (fwrite(buf, 1, n, out) != n) {
             (void)fclose(in);
             (void)fclose(out);
-            return (1);
+            return 1;
         }
     (void)fclose(in);
     return (fclose(out) != 0);
@@ -488,11 +488,11 @@ int main(int argc, char *argv[])
 
     if (produce(base) != 0) {
         fprintf(stderr, "FAIL: could not build the base database\n");
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     if ((converted = make_legacy(base)) < 1) {
         fprintf(stderr, "FAIL: no hash page converted to P_HASH_UNSORTED\n");
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("legacy fixture: %s (%d page(s) -> P_HASH_UNSORTED, "
            "hash version %d)\n",
@@ -514,8 +514,8 @@ int main(int argc, char *argv[])
 
     if (fails != 0) {
         fprintf(stderr, "hash_unsorted_cmp: %d check(s) FAILED\n", fails);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("hash_unsorted_cmp: PASS\n");
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

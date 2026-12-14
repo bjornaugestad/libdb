@@ -73,7 +73,7 @@ main(argc, argv)
 
 	/* Initialize the database environment. */
 	if ((ret = db_init(home, maxlocks, do_unlink)) != 0)
-		return (ret);
+		return ret;
 
 	locks = 0;
 	lockcount = 0;
@@ -84,7 +84,7 @@ main(argc, argv)
 	if ((ret = dbenv->lock_id(dbenv, &locker)) != 0) {
 		dbenv->err(dbenv, ret, "unable to get locker id");
 		(void)dbenv->close(dbenv, 0);
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
 	lockid = -1;
 
@@ -168,7 +168,7 @@ main(argc, argv)
 			dbenv->err(dbenv, ret,
 			    "lock_%s", did_get ? "get" : "put");
 			(void)dbenv->close(dbenv, 0);
-			return (EXIT_FAILURE);
+			return EXIT_FAILURE;
 		}
 	}
 
@@ -180,9 +180,9 @@ main(argc, argv)
 	if ((ret = dbenv->close(dbenv, 0)) != 0) {
 		fprintf(stderr,
 		    "%s: dbenv->close: %s\n", progname, db_strerror(ret));
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
-	return (EXIT_SUCCESS);
+	return EXIT_SUCCESS;
 }
 
 /*
@@ -200,19 +200,19 @@ db_init(home, maxlocks, do_unlink)
 	if ((ret = db_env_create(&dbenv, 0)) != 0) {
 		fprintf(stderr, "%s: db_env_create: %s\n",
 		    progname, db_strerror(ret));
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
 
 	if (do_unlink) {
 		if ((ret = dbenv->remove(dbenv, home, DB_FORCE)) != 0) {
 			fprintf(stderr, "%s: dbenv->remove: %s\n",
 			    progname, db_strerror(ret));
-			return (EXIT_FAILURE);
+			return EXIT_FAILURE;
 		}
 		if ((ret = db_env_create(&dbenv, 0)) != 0) {
 			fprintf(stderr, "%s: db_env_create: %s\n",
 			    progname, db_strerror(ret));
-			return (EXIT_FAILURE);
+			return EXIT_FAILURE;
 		}
 	}
 
@@ -225,9 +225,9 @@ db_init(home, maxlocks, do_unlink)
 	    dbenv->open(dbenv, home, DB_CREATE | DB_INIT_LOCK, 0)) != 0) {
 		dbenv->err(dbenv, ret, NULL);
 		(void)dbenv->close(dbenv, 0);
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 	}
-	return (0);
+	return 0;
 }
 
 int
@@ -235,5 +235,5 @@ usage()
 {
 	(void)fprintf(stderr,
 	    "usage: %s [-u] [-h home] [-m maxlocks]\n", progname);
-	return (EXIT_FAILURE);
+	return EXIT_FAILURE;
 }

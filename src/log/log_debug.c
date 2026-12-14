@@ -43,7 +43,7 @@ va_dcl
     ret = __log_printf_pp(dbenv, txnid, fmt, ap);
     va_end(ap);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -71,7 +71,7 @@ int __log_printf_pp(DB_ENV *dbenv, DB_TXN *txnid, const char *fmt, va_list ap)
     REPLICATION_WRAP(env, (__log_printf_int(env, txnid, fmt, ap)), 0, ret);
     va_end(ap);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -103,7 +103,7 @@ va_dcl
     ret = __log_printf_int(env, txnid, fmt, ap);
     va_end(ap);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -118,7 +118,7 @@ static int __log_printf_int(ENV *env, DB_TXN *txnid, const char *fmt, va_list ap
 
     if (!DBENV_LOGGING(env)) {
         __db_errx(env, DB_STR("2510", "Logging not currently permitted"));
-        return (EAGAIN);
+        return EAGAIN;
     }
 
     memset(&opdbt, 0, sizeof(opdbt));

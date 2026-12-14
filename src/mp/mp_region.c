@@ -42,7 +42,7 @@ int __memp_open(ENV *env, int create_ok)
 
     /* Create and initialize the DB_MPOOL structure. */
     if ((ret = __os_calloc(env, 1, sizeof(*dbmp), &dbmp)) != 0)
-        return (ret);
+        return ret;
     LIST_INIT(&dbmp->dbregq);
     TAILQ_INIT(&dbmp->dbmfq);
     dbmp->env = env;
@@ -157,7 +157,7 @@ int __memp_open(ENV *env, int create_ok)
 
     /* A process joining the region may reset the mpool configuration. */
     if ((ret = __memp_init_config(env, mp)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Best-effort per-process AIO context for asynchronous buffer-pool
@@ -178,7 +178,7 @@ int __memp_open(ENV *env, int create_ok)
     if (F_ISSET(env->dbenv, DB_ENV_MPOOL_AIO))
         (void)__os_aio_create(env, 0, &dbmp->aio_ctx);
 
-    return (0);
+    return 0;
 
 err:
     env->mp_handle = NULL;
@@ -191,7 +191,7 @@ err:
 
     (void)__mutex_free(env, &dbmp->mutex);
     __os_free(env, dbmp);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -224,7 +224,7 @@ int __memp_init(ENV *env, DB_MPOOL *dbmp, u_int reginfo_off, uint32_t htab_bucke
     memset(mp, 0, sizeof(*mp));
 
     if ((ret = __mutex_alloc(env, MTX_MPOOL_REGION, 0, &mp->mtx_region)) != 0)
-        return (ret);
+        return ret;
 
     if (reginfo_off == 0) {
         ZERO_LSN(mp->lsn);
@@ -242,7 +242,7 @@ int __memp_init(ENV *env, DB_MPOOL *dbmp, u_int reginfo_off, uint32_t htab_bucke
         mp->ftab = R_OFFSET(infop, htab);
         for (i = 0; i < MPOOL_FILE_BUCKETS; i++) {
             if ((ret = __mutex_alloc(env, MTX_MPOOL_FILE_BUCKET, 0, &htab[i].mtx_hash)) != 0)
-                return (ret);
+                return ret;
             SH_TAILQ_INIT(&htab[i].hash_bucket);
             atomic_init(&htab[i].hash_page_dirty, 0);
         }
@@ -258,7 +258,7 @@ int __memp_init(ENV *env, DB_MPOOL *dbmp, u_int reginfo_off, uint32_t htab_bucke
         for (i = 0; i < mp->max_nreg * dbenv->mp_mtxcount; i++) {
             if ((ret = __mutex_alloc(env, MTX_MPOOL_HASH_BUCKET, DB_MUTEX_SHARED, &mtx_discard)) !=
                 0)
-                return (ret);
+                return ret;
             if (i == 0)
                 mtx_base = mtx_discard;
             else
@@ -293,7 +293,7 @@ no_prealloc:
                 hp->mtx_hash = htab[i % dbenv->mp_mtxcount].mtx_hash;
             else if ((ret = __mutex_alloc(env, MTX_MPOOL_HASH_BUCKET, DB_MUTEX_SHARED,
                                           &hp->mtx_hash)) != 0)
-                return (ret);
+                return ret;
         } else
             hp->mtx_hash = mtx_base + (i % dbenv->mp_mtxcount);
         SH_TAILQ_INIT(&hp->hash_bucket);
@@ -332,11 +332,11 @@ no_prealloc:
     mp->gbytes = dbenv->mp_gbytes;
     mp->bytes = dbenv->mp_bytes;
     infop->mtx_alloc = mp->mtx_region;
-    return (0);
+    return 0;
 
 mem_err:
     __db_errx(env, DB_STR("3026", "Unable to allocate memory for mpool region"));
-    return (ret);
+    return ret;
 }
 
 /*
@@ -351,7 +351,7 @@ uint32_t __memp_max_regions(ENV *env)
     dbenv = env->dbenv;
 
     if (dbenv->mp_max_gbytes == 0 && dbenv->mp_max_bytes == 0)
-        return (dbenv->mp_ncache);
+        return dbenv->mp_ncache;
     __memp_region_size(env, &reg_size, NULL);
     max_size = (roff_t)dbenv->mp_max_gbytes * GIGABYTE + dbenv->mp_max_bytes;
     max_nreg = (max_size + reg_size / 2) / reg_size;
@@ -468,7 +468,7 @@ static int __memp_init_config(ENV *env, MPOOL *mp)
         mp->mp_maxwrite_sleep = dbenv->mp_maxwrite_sleep;
     MPOOL_SYSTEM_UNLOCK(env);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -590,5 +590,5 @@ not_priv:
     __os_free(env, dbmp);
 
     env->mp_handle = NULL;
-    return (ret);
+    return ret;
 }

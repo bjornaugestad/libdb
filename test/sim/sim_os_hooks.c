@@ -54,12 +54,12 @@ DB_FH *fhp;
     const unsigned char *p;
 
     if (fhp == NULL || fhp->name == NULL)
-        return (0);
+        return 0;
     for (p = (const unsigned char *)fhp->name; *p != '\0'; p++) {
         h ^= (uint64_t)*p;
         h *= 1099511628211ull; /* FNV-1a prime */
     }
-    return (h);
+    return h;
 }
 
 /*
@@ -136,12 +136,12 @@ uint32_t len;
     if (!__db_sim_active())
         return ((int)len);
     if (__db_sim_io_enospc())
-        return (-1);
+        return -1;
     /* Short-transfer / EIO: a seeded whole-write failure distinct from
 	 * ENOSPC (models a transient device error).  Returns -2 => the
 	 * caller reports EIO, nothing persists. */
     if (__db_sim_io_should_fault())
-        return (-2);
+        return -2;
     return (__db_sim_io_torn_prefix((int)len));
 }
 

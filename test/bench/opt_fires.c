@@ -118,7 +118,7 @@ static void *reader(void *a)
     (void)__sync_fetch_and_add(&g_hits, hit);
     (void)__sync_fetch_and_add(&g_mismatch, bad);
     (void)__sync_fetch_and_add(&g_readerr, err);
-    return (NULL);
+    return NULL;
 }
 
 /*
@@ -150,7 +150,7 @@ static void *writer(void *a)
             data.size = VALSZ;
             ret = db->put(db, NULL, &key, &data, 0);
             if (ret != 0 && ret != DB_LOCK_DEADLOCK && ret != DB_KEYEXIST)
-                return (NULL);
+                return NULL;
         }
         for (i = 0; i < 4096 && !stop; i++) {
             kb = base + i;
@@ -159,10 +159,10 @@ static void *writer(void *a)
             key.size = sizeof(kb);
             ret = db->del(db, NULL, &key, 0);
             if (ret != 0 && ret != DB_NOTFOUND && ret != DB_LOCK_DEADLOCK)
-                return (NULL);
+                return NULL;
         }
     }
-    return (NULL);
+    return NULL;
 }
 
 int main(argc, argv)
@@ -180,7 +180,7 @@ char **argv;
 
     if (argc != 5) {
         fprintf(stderr, "usage: %s <nkeys> <readers> <writers> <secs>\n", argv[0]);
-        return (1);
+        return 1;
     }
     g_nkeys = (unsigned)atoi(argv[1]);
     nread = atoi(argv[2]);
@@ -188,11 +188,11 @@ char **argv;
     secs = atoi(argv[4]);
     if (g_nkeys < 10000 || nread < 1 || nread > 256 || nwrite < 0 || nwrite > 64 || secs < 1) {
         fprintf(stderr, "bad args\n");
-        return (1);
+        return 1;
     }
     if ((home = getenv("OPT_HOME")) == NULL) {
         fprintf(stderr, "set OPT_HOME\n");
-        return (1);
+        return 1;
     }
     cache_mb = getenv("OPT_CACHE_MB") == NULL ? 64 : (unsigned)atoi(getenv("OPT_CACHE_MB"));
     /*
@@ -206,7 +206,7 @@ char **argv;
     optoff = getenv("DB_NO_OPTREAD") != NULL || getenv("DB_OPTREAD") == NULL;
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (1);
+        return 1;
     env->set_errfile(env, stderr);
     (void)env->set_cachesize(env, 0, cache_mb * 1024 * 1024, 1);
     (void)env->set_flags(env, DB_TXN_NOSYNC, 1);
@@ -227,14 +227,14 @@ char **argv;
                              DB_THREAD,
                          0)) != 0) {
         env->err(env, ret, "env open %s", home);
-        return (1);
+        return 1;
     }
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (1);
+        return 1;
     if ((ret = db->open(db, NULL, "opt.db", NULL, DB_BTREE, DB_CREATE | DB_AUTO_COMMIT | DB_THREAD,
                         0)) != 0) {
         env->err(env, ret, "db open");
-        return (1);
+        return 1;
     }
 
     for (i = 0; i < g_nkeys; i++) {
@@ -248,7 +248,7 @@ char **argv;
         data.size = VALSZ;
         if ((ret = db->put(db, NULL, &key, &data, 0)) != 0) {
             env->err(env, ret, "load");
-            return (1);
+            return 1;
         }
     }
     /*
@@ -259,7 +259,7 @@ char **argv;
 	 */
     if ((ret = env->txn_checkpoint(env, 0, 0, DB_FORCE)) != 0) {
         env->err(env, ret, "txn_checkpoint");
-        return (1);
+        return 1;
     }
     {
         int nwrote = 0;
@@ -296,7 +296,7 @@ char **argv;
 
     if (g_reads == 0) {
         printf("FAIL opt-fires no reads performed\n");
-        return (1);
+        return 1;
     }
     /*
 	 * Correctness first: a wrong-leaf descent shows up here, and no counter
@@ -305,7 +305,7 @@ char **argv;
     if (g_mismatch != 0 || g_readerr != 0) {
         printf("FAIL opt-fires reads=%llu mismatch=%llu readerr=%llu\n", g_reads, g_mismatch,
                g_readerr);
-        return (1);
+        return 1;
     }
 
     printf("VERDICT opt-fires optread=%s reads=%llu hits=%llu "
@@ -323,10 +323,10 @@ char **argv;
                    "pages=%u\n",
                    getenv("DB_NO_OPTREAD") == NULL ? "unset" : "set",
                    getenv("DB_OPTREAD") == NULL ? "unset" : "set", t1 - t0, p1 - p0);
-            return (1);
+            return 1;
         }
         printf("VERDICT opt-fires-control inert\n");
-        return (0);
+        return 0;
     }
 
     /* Teeth 1: the path ran. */
@@ -334,7 +334,7 @@ char **argv;
         printf("FAIL opt-fires optimistic descent NEVER READ A PAGE "
                "(tries=%u bailouts=%u) -- any perf result is vacuous\n",
                t1 - t0, b1 - b0);
-        return (1);
+        return 1;
     }
     /* Teeth 2: validation fired.  This is what a no-bump build fails. */
     if (v1 - v0 == 0) {
@@ -342,8 +342,8 @@ char **argv;
                "(pages=%u) -- the safety mechanism is untested; a build "
                "that never bumps BH.gen produces exactly this line\n",
                t1 - t0, p1 - p0);
-        return (1);
+        return 1;
     }
     printf("VERDICT opt-fires-teeth ran=%u fired=%u\n", p1 - p0, v1 - v0);
-    return (0);
+    return 0;
 }

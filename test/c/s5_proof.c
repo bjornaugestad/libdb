@@ -197,7 +197,7 @@ static int dump_lockers(ENV *env, const char *tag)
     printf("  [%s] %d dead locker(s) examined, %d in the non-progress "
            "shape\n",
            tag, nseen, nstuck);
-    return (nstuck);
+    return nstuck;
 }
 
 int main(int argc, char *argv[])
@@ -231,7 +231,7 @@ int main(int argc, char *argv[])
     printf("  lk_partitions=%d\n", nparts);
 
     if ((ret = db_create(&dbp, dbenv, 0)) != 0)
-        return (1);
+        return 1;
     if ((ret = dbp->open(dbp, NULL, DBFILE, NULL, DB_BTREE,
                          DB_CREATE | DB_AUTO_COMMIT | DB_MULTIVERSION | DB_THREAD, 0600)) != 0)
         return (fprintf(stderr, "db open: %s\n", db_strerror(ret)), 1);
@@ -302,7 +302,7 @@ int main(int argc, char *argv[])
                "in this build, so the S5 locker shape was never created\n",
                WIFEXITED(status) ? WEXITSTATUS(status) : -1);
         (void)dbenv->close(dbenv, 0);
-        return (0);
+        return 0;
     }
     printf("  child pid %ld died on signal %d (txn left open)\n", (long)kid, WTERMSIG(status));
 

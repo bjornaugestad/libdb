@@ -19,7 +19,7 @@
 int __os_fs_notzero()
 {
     /* Most filesystems zero out implicitly created pages. */
-    return (0);
+    return 0;
 }
 
 /*
@@ -40,7 +40,7 @@ int __os_support_direct_io()
 #if defined(HAVE_DIRECTIO) && defined(DIRECTIO_ON)
     ret = 1;
 #endif
-    return (ret);
+    return ret;
 }
 
 /*
@@ -51,7 +51,7 @@ int __os_support_direct_io()
  */
 int __os_support_db_register()
 {
-    return (1);
+    return 1;
 }
 
 /*
@@ -62,5 +62,5 @@ int __os_support_db_register()
  */
 int __os_support_replication()
 {
-    return (1);
+    return 1;
 }

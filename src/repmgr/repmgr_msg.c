@@ -57,7 +57,7 @@ void *__repmgr_msg_thread(void *argsp)
         __db_err(env, ret, "message thread failed");
         (void)__repmgr_thread_failure(env, ret);
     }
-    return (NULL);
+    return NULL;
 }
 
 static int message_loop(ENV *env, REPMGR_RUNNABLE *th)
@@ -156,7 +156,7 @@ static int message_loop(ENV *env, REPMGR_RUNNABLE *th)
         ret = 0;
 out:
     UNLOCK_MUTEX(db_rep->mutex);
-    return (ret);
+    return ret;
 }
 
 static int dispatch_app_message(ENV *env, REPMGR_MESSAGE *msg)
@@ -229,7 +229,7 @@ static int dispatch_app_message(ENV *env, REPMGR_MESSAGE *msg)
         if (F_ISSET(channel.meta, REPMGR_REQUEST_MSG_TYPE))
             return (__repmgr_send_err_resp(env, &channel, DB_NOSERVER));
         else
-            return (0);
+            return 0;
     }
 
     (*db_rep->msg_dispatch)(env->dbenv, &db_channel, &msg->v.appmsg.segments[0],
@@ -240,7 +240,7 @@ static int dispatch_app_message(ENV *env, REPMGR_MESSAGE *msg)
         return (__repmgr_send_err_resp(env, &channel, DB_KEYEMPTY));
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -273,7 +273,7 @@ int __repmgr_send_err_resp(ENV *env, CHANNEL *channel, int err)
     ret = __repmgr_send_many(env, conn, &iovecs, 0);
     UNLOCK_MUTEX(db_rep->mutex);
 
-    return (ret);
+    return ret;
 }
 
 static int process_message(ENV *env, DBT *control, DBT *rec, int eid)
@@ -375,7 +375,7 @@ static int process_message(ENV *env, DBT *control, DBT *rec, int eid)
             ret = t_ret;
     }
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -392,7 +392,7 @@ int __repmgr_handle_event(ENV *env, uint32_t event, void *info)
 
     if (db_rep->selector == NULL) {
         /* Repmgr is not in use, so all events go to application. */
-        return (DB_EVENT_NOT_HANDLED);
+        return DB_EVENT_NOT_HANDLED;
     }
 
     switch (event) {
@@ -419,7 +419,7 @@ int __repmgr_handle_event(ENV *env, uint32_t event, void *info)
     default:
         break;
     }
-    return (DB_EVENT_NOT_HANDLED);
+    return DB_EVENT_NOT_HANDLED;
 }
 
 static int send_permlsn(ENV *env, uint32_t generation, DB_LSN *lsn)
@@ -511,7 +511,7 @@ static int send_permlsn(ENV *env, uint32_t generation, DB_LSN *lsn)
 
 unlock:
     UNLOCK_MUTEX(db_rep->mutex);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -550,7 +550,7 @@ static int send_permlsn_conn(ENV *env, REPMGR_CONNECTION *conn, uint32_t generat
             DB_REP_UNAVAIL)
             ret = __repmgr_bust_connection(env, conn);
     }
-    return (ret);
+    return ret;
 }
 
 static int serve_repmgr_request(ENV *env, REPMGR_MESSAGE *msg)
@@ -591,7 +591,7 @@ static int serve_repmgr_request(ENV *env, REPMGR_MESSAGE *msg)
             ret = t_ret;
     }
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -623,9 +623,9 @@ static int serve_join_request(ENV *env, DB_THREAD_INFO *ip, REPMGR_MESSAGE *msg)
                  (u_int)site_info.port));
 
     if ((ret = __repmgr_hold_master_role(env, conn)) == DB_REP_UNAVAIL)
-        return (0);
+        return 0;
     if (ret != 0)
-        return (ret);
+        return ret;
 
     LOCK_MUTEX(db_rep->mutex);
     if ((ret = __repmgr_find_site(env, host, site_info.port, &eid)) == 0) {
@@ -670,7 +670,7 @@ err:
     if (ret == DB_REP_UNAVAIL)
         ret = __repmgr_send_sync_msg(env, conn, REPMGR_GM_FAILURE, NULL, 0);
 
-    return (ret);
+    return ret;
 }
 
 static int serve_remove_request(ENV *env, DB_THREAD_INFO *ip, REPMGR_MESSAGE *msg)
@@ -696,9 +696,9 @@ static int serve_remove_request(ENV *env, DB_THREAD_INFO *ip, REPMGR_MESSAGE *ms
                  (u_int)site_info.port));
 
     if ((ret = __repmgr_hold_master_role(env, conn)) == DB_REP_UNAVAIL)
-        return (0);
+        return 0;
     if (ret != 0)
-        return (ret);
+        return ret;
 
     LOCK_MUTEX(db_rep->mutex);
     if ((site = __repmgr_lookup_site(env, host, site_info.port)) == NULL)
@@ -744,7 +744,7 @@ err:
         type = REPMGR_GM_FAILURE;
         break;
     default:
-        return (ret);
+        return ret;
     }
     return (__repmgr_send_sync_msg(env, conn, type, NULL, 0));
 }
@@ -759,9 +759,9 @@ static int resolve_limbo_wrapper(ENV *env, DB_THREAD_INFO *ip)
     int do_close, ret, t_ret;
 
     if ((ret = __repmgr_hold_master_role(env, NULL)) == DB_REP_UNAVAIL)
-        return (0);
+        return 0;
     if (ret != 0)
-        return (ret);
+        return ret;
 retry:
     if ((ret = __repmgr_setup_gmdb_op(env, ip, NULL, 0)) != 0)
         goto rlse;
@@ -784,7 +784,7 @@ retry:
 rlse:
     if ((t_ret = __repmgr_rlse_master_role(env)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -901,7 +901,7 @@ static int resolve_limbo_int(ENV *env, DB_THREAD_INFO *ip)
 out:
     if (locked)
         UNLOCK_MUTEX(db_rep->mutex);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -940,7 +940,7 @@ retry:
     locked = FALSE;
     DB_ASSERT(env, db_rep->gmdb_busy);
     if ((ret = __repmgr_setup_gmdb_op(env, ip, NULL, 0)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Usually we'll keep the GMDB closed, to conserve resources, since
@@ -1076,7 +1076,7 @@ err:
         ret = t_ret;
     if (ret == DB_LOCK_DEADLOCK || ret == DB_LOCK_NOTGRANTED)
         goto retry;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1098,7 +1098,7 @@ static int rescind_pending(ENV *env, DB_THREAD_INFO *ip, int eid, uint32_t cur_s
 
 retry:
     if ((ret = __repmgr_setup_gmdb_op(env, ip, NULL, 0)) != 0)
-        return (ret);
+        return ret;
 
     LOCK_MUTEX(db_rep->mutex);
     DB_ASSERT(env, IS_KNOWN_REMOTE_SITE(eid));
@@ -1121,7 +1121,7 @@ err:
         ret = t_ret;
     if (ret == DB_LOCK_DEADLOCK || ret == DB_LOCK_NOTGRANTED)
         goto retry;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1138,7 +1138,7 @@ static int incr_gm_version(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn)
     version = db_rep->membership_version + 1;
     if ((ret = __repmgr_set_gm_version(env, ip, txn, version)) == 0)
         db_rep->membership_version = version;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1170,8 +1170,8 @@ int __repmgr_set_gm_version(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t 
     DB_INIT_DBT(key_dbt, key_buf, len);
 
     if ((ret = __db_put(db_rep->gmdb, ip, txn, &key_dbt, &data_dbt, 0)) != 0)
-        return (ret);
-    return (0);
+        return ret;
+    return 0;
 }
 
 /*
@@ -1193,7 +1193,7 @@ static int finish_gmdb_update(ENV *env, DB_THREAD_INFO *ip, DBT *key_dbt, uint32
 
     db_rep->active_gmdb_update = gmdb_secondary;
     if ((ret = __txn_begin(env, ip, NULL, &txn, DB_IGNORE_LEASE)) != 0)
-        return (ret);
+        return ret;
 
     if (status == 0)
         ret = __db_del(db_rep->gmdb, ip, txn, key_dbt, 0);
@@ -1215,7 +1215,7 @@ static int finish_gmdb_update(ENV *env, DB_THREAD_INFO *ip, DBT *key_dbt, uint32
 err:
     if ((t_ret = __db_txn_auto_resolve(env, txn, 0, ret)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1298,7 +1298,7 @@ int __repmgr_setup_gmdb_op(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txnp, uint32_t
 	 * In the successful case, a later call to cleanup_gmdb_op will
 	 * ENV_LEAVE.
 	 */
-    return (0);
+    return 0;
 
 err:
     DB_ASSERT(env, ret != 0);
@@ -1306,7 +1306,7 @@ err:
         (void)__db_close(dbp, txn, DB_NOSYNC);
     if (txn != NULL)
         (void)__txn_abort(txn);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1326,7 +1326,7 @@ int __repmgr_cleanup_gmdb_op(ENV *env, int do_close)
             ret = t_ret;
         db_rep->gmdb = NULL;
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1376,7 +1376,7 @@ int __repmgr_hold_master_role(ENV *env, REPMGR_CONNECTION *conn)
     UNLOCK_MUTEX(db_rep->mutex);
     if (conn != NULL && ret == DB_REP_UNAVAIL && (t_ret = reject_fwd(env, conn)) != 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1395,7 +1395,7 @@ int __repmgr_rlse_master_role(ENV *env)
     db_rep->gmdb_busy = FALSE;
     ret = __repmgr_signal(&db_rep->gmdb_idle);
     UNLOCK_MUTEX(db_rep->mutex);
-    return (ret);
+    return ret;
 }
 
 /*

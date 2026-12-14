@@ -34,12 +34,12 @@ int __log_stat_pp(DB_ENV *dbenv, DB_LOG_STAT **statp, uint32_t flags)
     ENV_REQUIRES_CONFIG(env, env->lg_handle, "DB_ENV->log_stat", DB_INIT_LOG);
 
     if ((ret = __db_fchk(env, "DB_ENV->log_stat", flags, DB_STAT_CLEAR)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__log_stat(env, statp, flags)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -59,7 +59,7 @@ static int __log_stat(ENV *env, DB_LOG_STAT **statp, uint32_t flags)
     lp = dblp->reginfo.primary;
 
     if ((ret = __os_umalloc(env, sizeof(DB_LOG_STAT), &stats)) != 0)
-        return (ret);
+        return ret;
 
     /* Copy out the global statistics. */
     LOG_SYSTEM_LOCK(env);
@@ -86,7 +86,7 @@ static int __log_stat(ENV *env, DB_LOG_STAT **statp, uint32_t flags)
     LOG_SYSTEM_UNLOCK(env);
 
     *statp = stats;
-    return (0);
+    return 0;
 }
 
 /*
@@ -107,12 +107,12 @@ int __log_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
     if ((ret = __db_fchk(env, "DB_ENV->log_stat_print", flags,
                          DB_STAT_ALL | DB_STAT_ALLOC | DB_STAT_CLEAR)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__log_stat_print(env, flags)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -131,13 +131,13 @@ int __log_stat_print(ENV *env, uint32_t flags)
     if (flags == 0 || LF_ISSET(DB_STAT_ALL)) {
         ret = __log_print_stats(env, orig_flags);
         if (flags == 0 || ret != 0)
-            return (ret);
+            return ret;
     }
 
     if (LF_ISSET(DB_STAT_ALL) && (ret = __log_print_all(env, orig_flags)) != 0)
-        return (ret);
+        return ret;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -151,7 +151,7 @@ static int __log_print_stats(ENV *env, uint32_t flags)
     char tagbuf[80];
 
     if ((ret = __log_stat(env, &sp, flags)) != 0)
-        return (ret);
+        return ret;
 
     if (LF_ISSET(DB_STAT_ALL))
         __db_msg(env, "Default logging region information:");
@@ -193,7 +193,7 @@ static int __log_print_stats(ENV *env, uint32_t flags)
 
     __os_ufree(env, sp);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -265,7 +265,7 @@ static int __log_print_all(ENV *env, uint32_t flags)
 
     LOG_SYSTEM_UNLOCK(env);
 
-    return (0);
+    return 0;
 }
 
 #else /* !HAVE_STATISTICS */

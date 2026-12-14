@@ -50,7 +50,7 @@ static uint8_t *draw_dbt(hegel_test_case *tc, DBT *d)
     memset(d, 0, sizeof(*d));
     d->data = p;
     d->size = (uint32_t)len;
-    return (p);
+    return p;
 }
 
 /* Independent oracle: lexicographic memcmp with shorter-is-less. */
@@ -59,10 +59,10 @@ static int oracle_cmp(const DBT *a, const DBT *b)
     size_t n = a->size < b->size ? a->size : b->size;
     int c = (n == 0) ? 0 : memcmp(a->data, b->data, n);
     if (c != 0)
-        return (c < 0 ? -1 : 1);
+        return c < 0 ? -1 : 1;
     if (a->size == b->size)
-        return (0);
-    return (a->size < b->size ? -1 : 1);
+        return 0;
+    return a->size < b->size ? -1 : 1;
 }
 
 /* P1: reflexive -- comparing a value with itself is 0. */

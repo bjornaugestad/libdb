@@ -97,7 +97,7 @@ static void *writer(void *arg)
             if (retryable(ret))
                 continue;
             fail("writer txn_begin", ret);
-            return (NULL);
+            return NULL;
         }
         ret = db->put(db, txn, &key, &data, 0);
         if (ret == 0)
@@ -106,10 +106,10 @@ static void *writer(void *arg)
             (void)txn->abort(txn);
         if (ret != 0 && !retryable(ret)) {
             fail("writer put/commit", ret);
-            return (NULL);
+            return NULL;
         }
     }
-    return (NULL);
+    return NULL;
 }
 
 static void *reader(void *arg)
@@ -125,7 +125,7 @@ static void *reader(void *arg)
             if (retryable(ret))
                 continue;
             fail("reader txn_begin", ret);
-            return (NULL);
+            return NULL;
         }
         base = (int)(seed = seed * 1103515245u + 12345u) % NKEYS;
 
@@ -147,7 +147,7 @@ static void *reader(void *arg)
             if (retryable(ret))
                 continue;
             fail("reader get1", ret);
-            return (NULL);
+            return NULL;
         }
 
         /* Let writers and the checkpointer (purge) run under us. */
@@ -176,7 +176,7 @@ static void *reader(void *arg)
                         base);
                 failed = 1;
                 (void)txn->abort(txn);
-                return (NULL);
+                return NULL;
             }
         } else if (ret == DB_NOTFOUND && got_first) {
             fprintf(stderr,
@@ -185,17 +185,17 @@ static void *reader(void *arg)
                     base);
             failed = 1;
             (void)txn->abort(txn);
-            return (NULL);
+            return NULL;
         } else if (ret != 0 && ret != DB_NOTFOUND) {
             (void)txn->abort(txn);
             if (retryable(ret))
                 continue;
             fail("reader get2", ret);
-            return (NULL);
+            return NULL;
         }
         (void)txn->commit(txn, 0);
     }
-    return (NULL);
+    return NULL;
 }
 
 static void *checkpointer(void *arg)
@@ -206,11 +206,11 @@ static void *checkpointer(void *arg)
     while (!stop && !failed) {
         if ((ret = env->txn_checkpoint(env, 0, 0, DB_FORCE)) != 0 && ret != DB_LOCK_DEADLOCK) {
             fail("checkpoint", ret);
-            return (NULL);
+            return NULL;
         }
         usleep(2000);
     }
-    return (NULL);
+    return NULL;
 }
 
 int main(void)
@@ -306,5 +306,5 @@ int main(void)
 
     printf("%s (writers=%d readers=%d checkpointer=1, %ds)\n", failed ? "FAIL" : "PASS", NWRITERS,
            NREADERS, RUN_SECS);
-    return (failed ? 1 : 0);
+    return failed ? 1 : 0;
 }

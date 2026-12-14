@@ -39,13 +39,13 @@ static int make_dbfile(const char *scratch, const char *outpath)
     (void)system(cmd);
 
     if (db_env_create(&env, 0) != 0)
-        return (1);
+        return 1;
     if (env->open(env, scratch, DB_CREATE | DB_INIT_MPOOL | DB_PRIVATE, 0600) != 0)
-        return (1);
+        return 1;
     if (db_create(&db, env, 0) != 0)
-        return (1);
+        return 1;
     if (db->open(db, NULL, "seed.db", NULL, DB_BTREE, DB_CREATE, 0600) != 0)
-        return (1);
+        return 1;
     for (i = 0; i < 2; i++) {
         char k[16], v[16];
         (void)snprintf(k, sizeof(k), "key%d", i);
@@ -77,7 +77,7 @@ static int make_logfile(const char *scratch, const char *outpath)
     (void)system(cmd);
 
     if (db_env_create(&env, 0) != 0)
-        return (1);
+        return 1;
     /* Small log file so the seed corpus stays compact (default is a
 	 * 10MB preallocated log; a fuzz seed only needs the header + a few
 	 * records). */
@@ -85,11 +85,11 @@ static int make_logfile(const char *scratch, const char *outpath)
     if (env->open(env, scratch,
                   DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN | DB_PRIVATE,
                   0600) != 0)
-        return (1);
+        return 1;
     if (db_create(&db, env, 0) != 0)
-        return (1);
+        return 1;
     if (db->open(db, NULL, "seed.db", NULL, DB_BTREE, DB_CREATE | DB_AUTO_COMMIT, 0600) != 0)
-        return (1);
+        return 1;
     memset(&key, 0, sizeof(key));
     memset(&val, 0, sizeof(val));
     key.data = (void *)"k";
@@ -166,10 +166,10 @@ static int make_ops(const char *outpath)
     };
     FILE *f = fopen(outpath, "wb");
     if (f == NULL)
-        return (1);
+        return 1;
     (void)fwrite(prog, 1, sizeof(prog), f);
     (void)fclose(f);
-    return (0);
+    return 0;
 }
 
 int main(int argc, char **argv)
@@ -203,5 +203,5 @@ int main(int argc, char **argv)
 
     (void)snprintf(p, sizeof(p), "rm -rf '%s'", scratch);
     (void)system(p);
-    return (rc);
+    return rc;
 }

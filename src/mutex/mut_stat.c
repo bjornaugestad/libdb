@@ -36,12 +36,12 @@ int __mutex_stat_pp(DB_ENV *dbenv, DB_MUTEX_STAT **statp, uint32_t flags)
     ENV_REQUIRES_CONFIG(env, env->mutex_handle, "DB_ENV->mutex_stat", DB_INIT_MUTEX);
 
     if ((ret = __db_fchk(env, "DB_ENV->mutex_stat", flags, DB_STAT_CLEAR)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__mutex_stat(env, statp, flags)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -60,7 +60,7 @@ static int __mutex_stat(ENV *env, DB_MUTEX_STAT **statp, uint32_t flags)
     mtxregion = mtxmgr->reginfo.primary;
 
     if ((ret = __os_umalloc(env, sizeof(DB_MUTEX_STAT), &stats)) != 0)
-        return (ret);
+        return ret;
 
     MUTEX_SYSTEM_LOCK(env);
 
@@ -79,7 +79,7 @@ static int __mutex_stat(ENV *env, DB_MUTEX_STAT **statp, uint32_t flags)
     MUTEX_SYSTEM_UNLOCK(env);
 
     *statp = stats;
-    return (0);
+    return 0;
 }
 
 /*
@@ -100,12 +100,12 @@ int __mutex_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
     if ((ret = __db_fchk(env, "DB_ENV->mutex_stat_print", flags,
                          DB_STAT_ALL | DB_STAT_ALLOC | DB_STAT_CLEAR)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__mutex_stat_print(env, flags)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -125,13 +125,13 @@ int __mutex_stat_print(ENV *env, uint32_t flags)
         ret = __mutex_print_stats(env, orig_flags);
         __mutex_print_summary(env);
         if (flags == 0 || ret != 0)
-            return (ret);
+            return ret;
     }
 
     if (LF_ISSET(DB_STAT_ALL))
         ret = __mutex_print_all(env, orig_flags);
 
-    return (0);
+    return 0;
 }
 
 static void __mutex_print_summary(ENV *env)
@@ -193,7 +193,7 @@ static int __mutex_print_stats(ENV *env, uint32_t flags)
     int ret;
 
     if ((ret = __mutex_stat(env, &sp, LF_ISSET(DB_STAT_CLEAR))) != 0)
-        return (ret);
+        return ret;
 
     if (LF_ISSET(DB_STAT_ALL))
         __db_msg(env, "Default mutex region information:");
@@ -226,7 +226,7 @@ static int __mutex_print_stats(ENV *env, uint32_t flags)
 
     __os_ufree(env, sp);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -300,7 +300,7 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
         mutexp = ALIGNP_INC(mutexp, mtxregion->stat.st_mutex_align);
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -412,85 +412,85 @@ static const char *__mutex_print_id(int alloc_id)
 {
     switch (alloc_id) {
     case MTX_APPLICATION:
-        return ("application allocated");
+        return "application allocated";
     case MTX_ATOMIC_EMULATION:
-        return ("atomic emulation");
+        return "atomic emulation";
     case MTX_DB_HANDLE:
-        return ("db handle");
+        return "db handle";
     case MTX_ENV_DBLIST:
-        return ("env dblist");
+        return "env dblist";
     case MTX_ENV_EXCLDBLIST:
-        return ("env exclusive dblist");
+        return "env exclusive dblist";
     case MTX_ENV_HANDLE:
-        return ("env handle");
+        return "env handle";
     case MTX_ENV_REGION:
-        return ("env region");
+        return "env region";
     case MTX_LOCK_REGION:
-        return ("lock region");
+        return "lock region";
     case MTX_LOGICAL_LOCK:
-        return ("logical lock");
+        return "logical lock";
     case MTX_LOG_FILENAME:
-        return ("log filename");
+        return "log filename";
     case MTX_LOG_FLUSH:
-        return ("log flush");
+        return "log flush";
     case MTX_LOG_HANDLE:
-        return ("log handle");
+        return "log handle";
     case MTX_LOG_REGION:
-        return ("log region");
+        return "log region";
     case MTX_MPOOLFILE_HANDLE:
-        return ("mpoolfile handle");
+        return "mpoolfile handle";
     case MTX_MPOOL_BH:
-        return ("mpool buffer");
+        return "mpool buffer";
     case MTX_MPOOL_FH:
-        return ("mpool filehandle");
+        return "mpool filehandle";
     case MTX_MPOOL_FILE_BUCKET:
-        return ("mpool file bucket");
+        return "mpool file bucket";
     case MTX_MPOOL_HANDLE:
-        return ("mpool handle");
+        return "mpool handle";
     case MTX_MPOOL_AIO:
-        return ("mpool aio writeback");
+        return "mpool aio writeback";
     case MTX_MPOOL_HASH_BUCKET:
-        return ("mpool hash bucket");
+        return "mpool hash bucket";
     case MTX_MPOOL_REGION:
-        return ("mpool region");
+        return "mpool region";
     case MTX_MUTEX_REGION:
-        return ("mutex region");
+        return "mutex region";
     case MTX_MUTEX_TEST:
-        return ("mutex test");
+        return "mutex test";
     case MTX_REPMGR:
-        return ("replication manager");
+        return "replication manager";
     case MTX_REP_CHKPT:
-        return ("replication checkpoint");
+        return "replication checkpoint";
     case MTX_REP_DATABASE:
-        return ("replication database");
+        return "replication database";
     case MTX_REP_DIAG:
-        return ("replication diagnostics");
+        return "replication diagnostics";
     case MTX_REP_EVENT:
-        return ("replication event");
+        return "replication event";
     case MTX_REP_REGION:
-        return ("replication region");
+        return "replication region";
     case MTX_REP_START:
-        return ("replication role config");
+        return "replication role config";
     case MTX_REP_WAITER:
-        return ("replication txn apply");
+        return "replication txn apply";
     case MTX_SEQUENCE:
-        return ("sequence");
+        return "sequence";
     case MTX_TWISTER:
-        return ("twister");
+        return "twister";
     case MTX_TCL_EVENTS:
-        return ("Tcl events");
+        return "Tcl events";
     case MTX_TXN_ACTIVE:
-        return ("txn active list");
+        return "txn active list";
     case MTX_TXN_CHKPT:
-        return ("transaction checkpoint");
+        return "transaction checkpoint";
     case MTX_TXN_COMMIT:
-        return ("txn commit");
+        return "txn commit";
     case MTX_TXN_MVCC:
-        return ("txn mvcc");
+        return "txn mvcc";
     case MTX_TXN_REGION:
-        return ("txn region");
+        return "txn region";
     default:
-        return ("unknown mutex type");
+        return "unknown mutex type";
         /* NOTREACHED */
     }
 }
@@ -612,10 +612,10 @@ int line;
     waited = 0;
     if ((ret = __mutex_trylock_ck(env, mutex)) != 0) {
         if (ret != DB_LOCK_NOTGRANTED)
-            return (ret);
+            return ret;
         waited = 1;
         if ((ret = __mutex_lock_ck(env, mutex)) != 0)
-            return (ret);
+            return ret;
     }
     /* We hold the latch: the table insert below is serialised by it. */
     if (!__rp_registered) {
@@ -635,6 +635,6 @@ int line;
             break;
         }
     }
-    return (0);
+    return 0;
 }
 #endif

@@ -115,7 +115,7 @@ static inline int __db_pthread_mutex_trylock(ENV *env, db_mutex_t mutex)
     int ret;
     DB_MUTEX *mutexp;
     if (!MUTEX_ON(env) || F_ISSET(env->dbenv, DB_ENV_NOLOCKING))
-        return (0);
+        return 0;
     mutexp = MUTEXP_SET(env, mutex);
 #ifdef HAVE_SHARED_LATCHES
     if (F_ISSET(mutexp, DB_MUTEX_SHARED))
@@ -130,7 +130,7 @@ static inline int __db_pthread_mutex_trylock(ENV *env, db_mutex_t mutex)
         env->dbenv->thread_id(env->dbenv, &mutexp->pid, &mutexp->tid);
         STAT_INC(env, mutex, set_nowait, mutexp->mutex_set_nowait, mutex);
     }
-    return (ret);
+    return ret;
 }
 #ifdef HAVE_SHARED_LATCHES
 #define __mutex_rdlock(a, b) __db_pthread_mutex_readlock(a, b)
@@ -140,19 +140,19 @@ static inline int __db_pthread_mutex_tryreadlock(ENV *env, db_mutex_t mutex)
     int ret;
     DB_MUTEX *mutexp;
     if (!MUTEX_ON(env) || F_ISSET(env->dbenv, DB_ENV_NOLOCKING))
-        return (0);
+        return 0;
     mutexp = MUTEXP_SET(env, mutex);
     if (F_ISSET(mutexp, DB_MUTEX_SHARED))
         ret = pthread_rwlock_tryrdlock(&mutexp->u.rwlock);
     else
-        return (EINVAL);
+        return EINVAL;
     if (ret == EBUSY || ret == EDEADLK)
         ret = DB_LOCK_NOTGRANTED;
 #ifdef HAVE_STATISTICS
     if (ret == 0)
         STAT_INC(env, mutex, set_rd_nowait, mutexp->mutex_set_nowait, mutex);
 #endif
-    return (ret);
+    return ret;
 }
 #endif
 #elif defined(HAVE_MUTEX_WIN32) || defined(HAVE_MUTEX_WIN32_GCC)
@@ -232,7 +232,7 @@ static inline int __db_lo_wrap_acq(ENV *env, db_mutex_t mutex, int ret, const ch
 {
     if (ret == 0)
         __db_lo_acquire(env, mutex, file, line);
-    return (ret);
+    return ret;
 }
 
 #define __mutex_lock_ck(env, m) DB_LO_LOCK(__mutex_lock, env, m)
@@ -272,13 +272,13 @@ int __db_regenv_prof_lock(ENV *, db_mutex_t, const char *, int);
     do {                                                                                           \
         if ((mutex) != MUTEX_INVALID &&                                                            \
             __db_regenv_prof_lock(env, mutex, __FILE__, __LINE__) != 0)                            \
-            return (DB_RUNRECOVERY);                                                               \
+            return DB_RUNRECOVERY;                                                               \
     } while (0)
 #else
 #define MUTEX_LOCK(env, mutex)                                                                     \
     do {                                                                                           \
         if ((mutex) != MUTEX_INVALID && __mutex_lock_ck(env, mutex) != 0)                          \
-            return (DB_RUNRECOVERY);                                                               \
+            return DB_RUNRECOVERY;                                                               \
     } while (0)
 #endif
 
@@ -294,7 +294,7 @@ int __db_regenv_prof_lock(ENV *, db_mutex_t, const char *, int);
 #define MUTEX_READLOCK(env, mutex)                                                                 \
     do {                                                                                           \
         if ((mutex) != MUTEX_INVALID && __mutex_rdlock_ck(env, mutex) != 0)                        \
-            return (DB_RUNRECOVERY);                                                               \
+            return DB_RUNRECOVERY;                                                               \
     } while (0)
 #define MUTEX_TRY_READLOCK(env, mutex)                                                             \
     ((mutex) != MUTEX_INVALID ? __mutex_tryrdlock_ck(env, mutex) : 0)
@@ -302,7 +302,7 @@ int __db_regenv_prof_lock(ENV *, db_mutex_t, const char *, int);
 #define MUTEX_UNLOCK(env, mutex)                                                                   \
     do {                                                                                           \
         if ((mutex) != MUTEX_INVALID && __mutex_unlock_ck(env, mutex) != 0)                        \
-            return (DB_RUNRECOVERY);                                                               \
+            return DB_RUNRECOVERY;                                                               \
     } while (0)
 
 #define MUTEX_WAIT(env, mutex, duration)                                                           \
@@ -310,7 +310,7 @@ int __db_regenv_prof_lock(ENV *, db_mutex_t, const char *, int);
         int __ret;                                                                                 \
         if ((mutex) != MUTEX_INVALID && (__ret = __mutex_timedlock(env, mutex, duration)) != 0 &&  \
             __ret != DB_TIMEOUT)                                                                   \
-            return (DB_RUNRECOVERY);                                                               \
+            return DB_RUNRECOVERY;                                                               \
     } while (0)
 #else
 /*

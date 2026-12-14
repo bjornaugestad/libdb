@@ -51,14 +51,14 @@ int create;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = db->open(db, NULL, DBFILE, NULL, DB_BTREE, (create ? DB_CREATE : 0) | DB_AUTO_COMMIT,
                         0664)) != 0) {
         fprintf(stderr, "open failed: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
     *dbp = db;
-    return (0);
+    return 0;
 }
 
 static int one(env, db, i, sync)
@@ -73,7 +73,7 @@ int i, sync;
 
     mkrec(i, kbuf, vbuf);
     if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
-        return (ret);
+        return ret;
     memset(&key, 0, sizeof(key));
     memset(&data, 0, sizeof(data));
     key.data = kbuf;
@@ -82,7 +82,7 @@ int i, sync;
     data.size = (uint32_t)strlen(vbuf) + 1;
     if ((ret = db->put(db, txn, &key, &data, 0)) != 0) {
         (void)txn->abort(txn);
-        return (ret);
+        return ret;
     }
     return (txn->commit(txn, sync ? DB_TXN_SYNC : DB_TXN_NOSYNC));
 }
@@ -98,18 +98,18 @@ uint64_t seed;
     __db_sim_wb_enable(1);
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = env->open(env, HOME,
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN,
                          0664)) != 0)
-        return (ret);
+        return ret;
     if ((ret = open_db(env, &db, 1)) != 0)
-        return (ret);
+        return ret;
 
     /* Durable prefix -- these fsync'd commits must all survive. */
     for (i = 0; i < NSYNC; i++)
         if ((ret = one(env, db, i, 1)) != 0)
-            return (ret);
+            return ret;
 
     /* Now arm torn writes and do NOSYNC commits: their log blocks may be
 	 * torn.  The write-back crash then drops un-fsync'd bytes AND a torn
@@ -119,7 +119,7 @@ uint64_t seed;
         (void)one(env, db, i, 0);
 
     SIM_CRASH_EXIT();
-    return (0);
+    return 0;
 }
 
 int main(argc, argv)
@@ -134,9 +134,9 @@ char *argv[];
     int i, ret, missing = 0;
 
     if (sim_fresh_home(HOME) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if (sim_run_crash_child(seed, populate) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     /* Recovery must be SAFE even with a torn log tail. */
     if ((ret = sim_env_recover(HOME, &env)) != 0) {
@@ -145,10 +145,10 @@ char *argv[];
                 "cleanly (%s) -- a torn log tail was misparsed "
                 "(seed 0x%llx)\n",
                 db_strerror(ret), (unsigned long long)seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     if (open_db(env, &db, 0) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     __db_sim_activate(seed);
     for (i = 0; i < NSYNC; i++) {
@@ -165,14 +165,14 @@ char *argv[];
 
     /* The tree must be structurally clean after recovering a torn log. */
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if ((ret = db->verify(db, DBFILE, NULL, NULL, 0)) != 0) {
         fprintf(stderr,
                 "test_sim_torn_log: verify FAILED after "
                 "torn-log recovery: %s (seed 0x%llx)\n",
                 db_strerror(ret), (unsigned long long)seed);
         (void)env->close(env, 0);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     (void)env->close(env, 0);
 
@@ -181,10 +181,10 @@ char *argv[];
                 "test_sim_torn_log: FAIL -- %d durable "
                 "(fsync'd) commits lost to a torn log (seed 0x%llx)\n",
                 missing, (unsigned long long)seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     printf("test_sim_torn_log: PASS -- recovery safe past a torn log "
            "tail; all %d durable commits present, tree clean (seed 0x%llx)\n",
            NSYNC, (unsigned long long)seed);
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

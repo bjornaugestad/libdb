@@ -18,5 +18,5 @@
  */
 int __os_abspath(const char *path)
 {
-    return (path[0] == '/');
+    return path[0] == '/';
 }

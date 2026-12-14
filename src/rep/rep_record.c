@@ -156,14 +156,14 @@ int __rep_process_message_pp(DB_ENV *dbenv, DBT *control, DBT *rec, int eid, DB_
         __db_errx(env,
                   DB_STR_A("3512", "%s cannot call from Replication Manager application", "%s"),
                   "DB_ENV->rep_process_message:");
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* Control argument must be non-Null. */
     if (control == NULL || control->size == 0) {
         __db_errx(
             env, DB_STR("3513", "DB_ENV->rep_process_message: control argument must be specified"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     /*
@@ -173,20 +173,20 @@ int __rep_process_message_pp(DB_ENV *dbenv, DBT *control, DBT *rec, int eid, DB_
     if (!IS_REP_MASTER(env) && !IS_REP_CLIENT(env)) {
         __db_errx(env,
                   DB_STR("3514", "Environment not configured as replication master or client"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     if ((ret = __dbt_usercopy(env, control)) != 0 || (ret = __dbt_usercopy(env, rec)) != 0) {
         __dbt_userfree(env, control, rec, NULL);
         __db_errx(env,
                   DB_STR("3515", "DB_ENV->rep_process_message: error retrieving DBT contents"));
-        return (ret);
+        return ret;
     }
 
     ret = __rep_process_message_int(env, control, rec, eid, ret_lsnp);
 
     __dbt_userfree(env, control, rec, NULL);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -267,7 +267,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
         tmprp.msg_nsec = (uint32_t)rp46->msg_time.tv_nsec;
     } else if ((ret = __rep_control_unmarshal(env, &tmprp, control->data, control->size, NULL)) !=
                0)
-        return (ret);
+        return ret;
     rp = &tmprp;
     if (ret_lsnp != NULL)
         ZERO_LSN(*ret_lsnp);
@@ -497,7 +497,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
         if (rp->rep_version < DB_REPVERSION_47)
             egen_arg.egen = *(uint32_t *)rec->data;
         else if ((ret = __rep_egen_unmarshal(env, &egen_arg, rec->data, rec->size, NULL)) != 0)
-            return (ret);
+            return ret;
         REP_SYSTEM_LOCK(env);
         if (egen_arg.egen > rep->egen) {
             /*
@@ -998,7 +998,7 @@ out:
     }
     __dbt_userfree(env, control, rec, NULL);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1406,7 +1406,7 @@ out:
         break;
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1467,19 +1467,19 @@ int __rep_process_txn(ENV *env, DBT *rec)
 		 */
         if (rep->version >= DB_REPVERSION_44) {
             if ((ret = __txn_regop_read(env, rec->data, &txn_args)) != 0)
-                return (ret);
+                return ret;
             if (txn_args->opcode != TXN_COMMIT) {
                 __os_free(env, txn_args);
-                return (0);
+                return 0;
             }
             prev_lsn = txn_args->prev_lsn;
             lock_dbt = &txn_args->locks;
         } else {
             if ((ret = __txn_regop_42_read(env, rec->data, &txn42_args)) != 0)
-                return (ret);
+                return ret;
             if (txn42_args->opcode != TXN_COMMIT) {
                 __os_free(env, txn42_args);
-                return (0);
+                return 0;
             }
             prev_lsn = txn42_args->prev_lsn;
             lock_dbt = &txn42_args->locks;
@@ -1489,7 +1489,7 @@ int __rep_process_txn(ENV *env, DBT *rec)
         DB_ASSERT(env, rectype == DB___txn_prepare);
 
         if ((ret = __txn_prepare_read(env, rec->data, &prep_args)) != 0)
-            return (ret);
+            return ret;
         prev_lsn = prep_args->prev_lsn;
         lock_dbt = &prep_args->locks;
     }
@@ -1570,7 +1570,7 @@ err1:
         rep->stat.st_txns_applied++;
 #endif
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1593,7 +1593,7 @@ static int __rep_collect_txn(ENV *env, DB_LSN *lsnp, LSN_COLLECTION *lc)
     F_SET(&data, DB_DBT_REALLOC);
 
     if ((ret = __log_cursor(env, &logc)) != 0)
-        return (ret);
+        return ret;
 
     while (!IS_ZERO_LSN(*lsnp) && (ret = __logc_get(logc, lsnp, &data, DB_SET)) == 0) {
         LOGCOPY_32(env, &rectype, data.data);
@@ -1635,7 +1635,7 @@ err:
         ret = t_ret;
     if (data.data != NULL)
         __os_ufree(env, data.data);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1673,7 +1673,7 @@ static int __rep_newfile(ENV *env, __rep_control_args *rp, DBT *rec)
 	 * If a newfile is already in progress, just ignore.
 	 */
     if (F_ISSET(rep, REP_F_NEWFILE))
-        return (0);
+        return 0;
     if (rp->lsn.file + 1 > lp->ready_lsn.file) {
         if (rec == NULL || rec->size == 0) {
             RPRINT(env, (env, DB_VERB_REP_MISC,
@@ -1683,7 +1683,7 @@ static int __rep_newfile(ENV *env, __rep_control_args *rp, DBT *rec)
         } else if (rp->rep_version < DB_REPVERSION_47)
             nf_args.version = *(uint32_t *)rec->data;
         else if ((ret = __rep_newfile_unmarshal(env, &nf_args, rec->data, rec->size, NULL)) != 0)
-            return (ret);
+            return ret;
         RPRINT(env, (env, DB_VERB_REP_MISC, "rep_newfile: File %lu vers %lu",
                      (u_long)rp->lsn.file + 1, (u_long)nf_args.version));
 
@@ -1709,10 +1709,10 @@ static int __rep_newfile(ENV *env, __rep_control_args *rp, DBT *rec)
         REP_SYSTEM_UNLOCK(env);
         if (ret == 0)
             lp->ready_lsn = tmplsn;
-        return (ret);
+        return ret;
     } else
         /* We've already applied this NEWFILE.  Just ignore it. */
-        return (0);
+        return 0;
 }
 
 /*
@@ -1733,7 +1733,7 @@ static int __rep_do_ckp(ENV *env, DBT *rec, __rep_control_args *rp)
 
     /* Crack the log record and extract the checkpoint LSN. */
     if ((ret = __txn_ckp_read(env, rec->data, &ckp_args)) != 0)
-        return (ret);
+        return ret;
     ckp_lsn = ckp_args->ckp_lsn;
     __os_free(env, ckp_args);
 
@@ -1769,7 +1769,7 @@ static int __rep_do_ckp(ENV *env, DBT *rec, __rep_control_args *rp)
     }
 
     MUTEX_LOCK(env, rep->mtx_clientdb);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1786,7 +1786,7 @@ static int __rep_remfirst(ENV *env, DB_THREAD_INFO *ip, DBT *cntrl, DBT *rec)
     db_rep = env->rep_handle;
     dbp = db_rep->rep_db;
     if ((ret = __db_cursor(dbp, ip, NULL, &dbc, 0)) != 0)
-        return (ret);
+        return ret;
 
     /* The DBTs need to persist through another call. */
     F_SET(cntrl, DB_DBT_REALLOC);
@@ -1796,7 +1796,7 @@ static int __rep_remfirst(ENV *env, DB_THREAD_INFO *ip, DBT *cntrl, DBT *rec)
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1821,7 +1821,7 @@ static int __rep_getnext(ENV *env, DB_THREAD_INFO *ip)
     dbp = db_rep->rep_db;
 
     if ((ret = __db_cursor(dbp, ip, NULL, &dbc, 0)) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Update waiting_lsn.  We need to move it
@@ -1858,7 +1858,7 @@ static int __rep_getnext(ENV *env, DB_THREAD_INFO *ip)
 err:
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1894,7 +1894,7 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
     memset(&rec_dbt, 0, sizeof(rec_dbt));
     if (rp->rectype == REP_NEWFILE) {
         if ((ret = __rep_newfile(env, rp, rec)) != 0)
-            return (ret);
+            return ret;
 
         /*
 		 * In SYNC_LOG, in case the end-of-log sync point happens to be
@@ -1904,13 +1904,13 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
 		 */
         if (rep->sync_state == SYNC_LOG) {
             if ((ret = __log_cursor(env, &logc)) != 0)
-                return (ret);
+                return ret;
             if ((ret = __logc_get(logc, &lsn, &rec_dbt, DB_LAST)) == 0)
                 *ret_lsnp = lsn;
             if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
                 ret = t_ret;
         }
-        return (ret);
+        return ret;
     }
 
     LOGCOPY_32(env, &rectype, rec->data);
@@ -1937,7 +1937,7 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
 	 */
     if (rectype != DB___txn_ckp || rep->sync_state == SYNC_LOG) {
         if ((ret = __log_rep_put(env, &rp->lsn, rec, 0)) != 0)
-            return (ret);
+            return ret;
         STAT(rep->stat.st_log_records++);
         if (rep->sync_state == SYNC_LOG) {
             *ret_lsnp = rp->lsn;
@@ -2078,7 +2078,7 @@ out:
     if (rec_dbt.data != NULL)
         __os_ufree(env, rec_dbt.data);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2115,7 +2115,7 @@ int __rep_resend_req(ENV *env, int rereq)
 	 * If we are delayed we do not rerequest anything.
 	 */
     if (FLD_ISSET(repflags, REP_F_DELAY))
-        return (ret);
+        return ret;
     gapflags = rereq ? REP_GAP_REREQUEST : 0;
 
     if (sync_state == SYNC_VERIFY) {
@@ -2150,7 +2150,7 @@ int __rep_resend_req(ENV *env, int rereq)
             (void)__rep_send_message(env, master, msgtype, lsnp, NULL, 0, sendflags);
     }
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2184,7 +2184,7 @@ int __rep_check_doreq(ENV *env, REP *rep)
             lp->wait_ts = rep->max_gap;
         __os_gettime(env, &lp->rcvd_ts, 1);
     }
-    return (req);
+    return req;
 }
 
 /*
@@ -2231,7 +2231,7 @@ static int __rep_skip_msg(ENV *env, REP *rep, int eid, uint32_t rectype)
         else if (F_ISSET(rep, REP_F_CLIENT)) /* Case 3. */
             (void)__rep_send_message(env, eid, REP_REREQUEST, NULL, NULL, 0, 0);
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -2336,7 +2336,7 @@ int __rep_check_missing(ENV *env, uint32_t gen, DB_LSN *master_perm_lsn)
 
 out:
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 static int __rep_fire_newmaster(ENV *env, uint32_t gen, int master)
@@ -2357,7 +2357,7 @@ static int __rep_fire_newmaster(ENV *env, uint32_t gen, int master)
         rep->newmaster_event_gen = gen;
     }
     REP_EVENT_UNLOCK(env);
-    return (0);
+    return 0;
 }
 
 static int __rep_fire_startupdone(ENV *env, uint32_t gen, int master)
@@ -2391,5 +2391,5 @@ static int __rep_fire_startupdone(ENV *env, uint32_t gen, int master)
     if (rep->newmaster_event_gen == gen)
         __rep_fire_event(env, DB_EVENT_REP_STARTUPDONE, NULL);
     REP_EVENT_UNLOCK(env);
-    return (0);
+    return 0;
 }

@@ -90,7 +90,7 @@ int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
             pg_dbt.data = bk->data;
             pg_dbt.size = bk->len;
             *cmpp = func(dbp, dbt, &pg_dbt);
-            return (0);
+            return 0;
         }
         break;
     case P_IBTREE:
@@ -113,7 +113,7 @@ int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
 		 */
         if (indx == 0) {
             *cmpp = 1;
-            return (0);
+            return 0;
         }
 
         bi = GET_BINTERNAL(dbp, h, indx);
@@ -125,7 +125,7 @@ int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
             pg_dbt.data = bi->data;
             pg_dbt.size = bi->len;
             *cmpp = func(dbp, dbt, &pg_dbt);
-            return (0);
+            return 0;
         }
         break;
     default:
@@ -183,15 +183,15 @@ size_t __bam_defpfx( DB *dbp __attribute__((unused)), const DBT *a, const DBT *b
     len = a->size > b->size ? b->size : a->size;
     for (p1 = a->data, p2 = b->data; len--; ++p1, ++p2, ++cnt)
         if (*p1 != *p2)
-            return (cnt);
+            return cnt;
 
     /*
 	 * They match up to the smaller of the two sizes.
 	 * Collate the longer after the shorter.
 	 */
     if (a->size < b->size)
-        return (a->size + 1);
+        return a->size + 1;
     if (b->size < a->size)
-        return (b->size + 1);
-    return (b->size);
+        return b->size + 1;
+    return b->size;
 }

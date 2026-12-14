@@ -122,5 +122,5 @@ int main(int argc, char **argv)
 out:
     (void)dbp->close(dbp, 0);
     (void)env->close(env, 0);
-    return (0);
+    return 0;
 }

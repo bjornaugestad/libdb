@@ -65,13 +65,13 @@ main(argc, argv)
 
 	printf("Setup env\n");
 	if (db_setup(home, data_dir, stderr, progname) != 0)
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 
 	printf("Teardown env\n");
 	if (db_teardown(home, data_dir, stderr, progname) != 0)
-		return (EXIT_FAILURE);
+		return EXIT_FAILURE;
 
-	return (EXIT_SUCCESS);
+	return EXIT_SUCCESS;
 }
 
 int
@@ -89,7 +89,7 @@ db_setup(home, data_dir, errfp, progname)
 	 */
 	if ((ret = db_env_create(&dbenv, 0)) != 0) {
 		fprintf(errfp, "%s: %s\n", progname, db_strerror(ret));
-		return (1);
+		return 1;
 	}
 	dbenv->set_errfile(dbenv, errfp);
 	dbenv->set_errpfx(dbenv, progname);
@@ -101,7 +101,7 @@ db_setup(home, data_dir, errfp, progname)
 	if ((ret = dbenv->set_cachesize(dbenv, 0, 64 * 1024, 0)) != 0) {
 		dbenv->err(dbenv, ret, "set_cachesize");
 		dbenv->close(dbenv, 0);
-		return (1);
+		return 1;
 	}
 
 	/* Databases are in a subdirectory. */
@@ -113,7 +113,7 @@ db_setup(home, data_dir, errfp, progname)
 	    DB_INIT_TXN, 0644)) != 0) {
 		dbenv->err(dbenv, ret, "environment open: %s", home);
 		dbenv->close(dbenv, 0);
-		return (1);
+		return 1;
 	}
 
 	/*
@@ -124,28 +124,28 @@ db_setup(home, data_dir, errfp, progname)
 	 */
 	if ((ret = db_create(&dbp, dbenv, 0)) != 0) {
 		fprintf(errfp, "%s: %s\n", progname, db_strerror(ret));
-		return (1);
+		return 1;
 	}
 
 	/* Open a database with DB_BTREE access method. */
 	if ((ret = dbp->open(dbp, NULL, "exenv_db1.db", NULL,
 	    DB_BTREE, DB_CREATE,0644)) != 0) {
 		fprintf(stderr, "database open: %s\n", db_strerror(ret));
-		return (1);
+		return 1;
 	}
 
 	/* Close the database handle. */
 	if ((ret = dbp->close(dbp, 0)) != 0) {
 		fprintf(stderr, "database close: %s\n", db_strerror(ret));
-		return (1);
+		return 1;
 	}
 
 	/* Close the environment handle. */
 	if ((ret = dbenv->close(dbenv, 0)) != 0) {
 		fprintf(stderr, "DB_ENV->close: %s\n", db_strerror(ret));
-		return (1);
+		return 1;
 	}
-	return (0);
+	return 0;
 }
 
 int
@@ -159,7 +159,7 @@ db_teardown(home, data_dir, errfp, progname)
 	/* Remove the shared database regions. */
 	if ((ret = db_env_create(&dbenv, 0)) != 0) {
 		fprintf(errfp, "%s: %s\n", progname, db_strerror(ret));
-		return (1);
+		return 1;
 	}
 	dbenv->set_errfile(dbenv, errfp);
 	dbenv->set_errpfx(dbenv, progname);
@@ -169,9 +169,9 @@ db_teardown(home, data_dir, errfp, progname)
 	/* Remove the environment. */
 	if ((ret = dbenv->remove(dbenv, home, 0)) != 0) {
 		fprintf(stderr, "DB_ENV->remove: %s\n", db_strerror(ret));
-		return (1);
+		return 1;
 	}
-	return (0);
+	return 0;
 }
 
 static int
@@ -179,5 +179,5 @@ usage()
 {
 	(void)fprintf(stderr,
 	    "usage: %s [-h home] [-d data_dir]\n", progname);
-	return (EXIT_FAILURE);
+	return EXIT_FAILURE;
 }

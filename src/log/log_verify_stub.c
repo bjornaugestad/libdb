@@ -25,7 +25,7 @@ static int __db_log_novrfy(env)
 ENV *env;
 {
     __db_errx(env, DB_STR("2523", "library build did not include support for log verification"));
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 }
 
 int __log_verify_pp(dbenv, lvconfig)

@@ -57,14 +57,14 @@ adc_roll_count(const adc_roll *r, uint64_t now)
 	for (i = 0; i < ADC_BUCKETS; i++)
 		if (r->count[i] != 0 && r->epoch[i] >= oldest && r->epoch[i] <= b)
 			total += r->count[i];
-	return (total);
+	return total;
 }
 
 int
 adc_cooldown_ok(uint64_t last, uint64_t now, uint64_t cooldown)
 {
 	if (last == 0)			/* never switched */
-		return (1);
+		return 1;
 	return (now >= last && (now - last) >= cooldown);
 }
 
@@ -104,7 +104,7 @@ adc_structure_eval(adc_structure *s, uint64_t now)
 	uint64_t w;
 
 	if (!adc_cooldown_ok(s->last_switch, now, s->cooldown))
-		return (s->mode);
+		return s->mode;
 
 	w = adc_roll_count(&s->writes, now);
 
@@ -132,7 +132,7 @@ adc_structure_eval(adc_structure *s, uint64_t now)
 		}
 		break;
 	}
-	return (s->mode);
+	return s->mode;
 }
 
 /* ------------------------------------------------------------------ */
@@ -168,7 +168,7 @@ adc_segment_eval(adc_segment *seg, uint64_t now)
 	uint64_t r, w;
 
 	if (!adc_cooldown_ok(seg->last_switch, now, seg->cooldown))
-		return (seg->policy);
+		return seg->policy;
 
 	r = adc_roll_count(&seg->reads, now);
 	w = adc_roll_count(&seg->writes, now);
@@ -189,5 +189,5 @@ adc_segment_eval(adc_segment *seg, uint64_t now)
 			seg->last_switch = now;
 		}
 	}
-	return (seg->policy);
+	return seg->policy;
 }

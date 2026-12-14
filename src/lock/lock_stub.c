@@ -25,13 +25,13 @@ static int __db_nolocking(env)
 ENV *env;
 {
     __db_errx(env, DB_STR("2054", "library build did not include support for locking"));
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 }
 
 int __lock_env_create(dbenv)
 DB_ENV *dbenv;
 {
-    return (0);
+    return 0;
 }
 
 void __lock_env_destroy(dbenv) DB_ENV *dbenv;
@@ -273,41 +273,41 @@ ENV *env;
 size_t __lock_region_max(env)
 ENV *env;
 {
-    return (0);
+    return 0;
 }
 
 size_t __lock_region_size(env, other_alloc)
 ENV *env;
 size_t other_alloc;
 {
-    return (0);
+    return 0;
 }
 
 int __lock_id_free(env, sh_locker)
 ENV *env;
 DB_LOCKER *sh_locker;
 {
-    return (0);
+    return 0;
 }
 
 int __lock_env_refresh(env)
 ENV *env;
 {
-    return (0);
+    return 0;
 }
 
 int __lock_stat_print(env, flags)
 ENV *env;
 uint32_t flags;
 {
-    return (0);
+    return 0;
 }
 
 int __lock_put(env, lock)
 ENV *env;
 DB_LOCK *lock;
 {
-    return (0);
+    return 0;
 }
 
 int __lock_vec(env, sh_locker, flags, list, nlist, elistp)
@@ -317,7 +317,7 @@ uint32_t flags;
 int nlist;
 DB_LOCKREQ *list, **elistp;
 {
-    return (0);
+    return 0;
 }
 
 int __lock_get(env, locker, flags, obj, lock_mode, lock)
@@ -328,7 +328,7 @@ const DBT *obj;
 db_lockmode_t lock_mode;
 DB_LOCK *lock;
 {
-    return (0);
+    return 0;
 }
 
 int __lock_id(env, idp, lkp)
@@ -336,14 +336,14 @@ ENV *env;
 uint32_t *idp;
 DB_LOCKER **lkp;
 {
-    return (0);
+    return 0;
 }
 
 int __lock_inherit_timeout(env, parent, locker)
 ENV *env;
 DB_LOCKER *parent, *locker;
 {
-    return (0);
+    return 0;
 }
 
 int __lock_set_timeout(env, locker, timeout, op)
@@ -352,26 +352,26 @@ DB_LOCKER *locker;
 db_timeout_t timeout;
 uint32_t op;
 {
-    return (0);
+    return 0;
 }
 
 int __lock_addfamilylocker(env, pid, id, is_family)
 ENV *env;
 uint32_t pid, id, is_family;
 {
-    return (0);
+    return 0;
 }
 
 int __lock_sireap_lockers(env)
 ENV *env;
 {
-    return (0);
+    return 0;
 }
 
 int __lock_sicleanup(env)
 ENV *env;
 {
-    return (0);
+    return 0;
 }
 
 int __lock_sicommit(env, sh_locker, is_commit)
@@ -379,21 +379,21 @@ ENV *env;
 DB_LOCKER *sh_locker;
 int is_commit;
 {
-    return (0);
+    return 0;
 }
 
 int __lock_freelocker(lt, sh_locker)
 DB_LOCKTAB *lt;
 DB_LOCKER *sh_locker;
 {
-    return (0);
+    return 0;
 }
 
 int __lock_familyremove(lt, sh_locker)
 DB_LOCKTAB *lt;
 DB_LOCKER *sh_locker;
 {
-    return (0);
+    return 0;
 }
 
 int __lock_downgrade(env, lock, new_mode, flags)
@@ -402,7 +402,7 @@ DB_LOCK *lock;
 db_lockmode_t new_mode;
 uint32_t flags;
 {
-    return (0);
+    return 0;
 }
 
 int __lock_locker_same_family(env, locker1, locker2, retp)
@@ -413,7 +413,7 @@ int *retp;
 {
 
     *retp = 1;
-    return (0);
+    return 0;
 }
 
 void __lock_set_thread_id(lref, pid, tid) void *lref;
@@ -425,7 +425,7 @@ db_threadid_t tid;
 int __lock_failchk(env)
 ENV *env;
 {
-    return (0);
+    return 0;
 }
 
 int __lock_get_list(env, locker, flags, lock_mode, list)
@@ -435,7 +435,7 @@ uint32_t flags;
 db_lockmode_t lock_mode;
 DBT *list;
 {
-    return (0);
+    return 0;
 }
 
 void __lock_list_print(env, mbp, list) ENV *env;
@@ -457,7 +457,7 @@ int __lock_id_set(env, cur_id, max_id)
 ENV *env;
 uint32_t cur_id, max_id;
 {
-    return (0);
+    return 0;
 }
 
 int __lock_wakeup(env, obj)

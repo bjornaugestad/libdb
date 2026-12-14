@@ -69,7 +69,7 @@ static ssize_t readn(int fd, void *vp, size_t n)
         if ((nr = read(fd, p, nleft)) < 0) {
             if (errno == EINTR)
                 continue;
-            return (-1);
+            return -1;
         }
         if (nr == 0)
             break; /* EOF */
@@ -91,12 +91,12 @@ static int writen(int fd, const void *vp, size_t n)
         if ((nw = write(fd, p, nleft)) <= 0) {
             if (nw < 0 && errno == EINTR)
                 continue;
-            return (-1);
+            return -1;
         }
         nleft -= (size_t)nw;
         p += nw;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -112,7 +112,7 @@ int riso_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LSN *l
 
 
     if ((fd = peer_fd) < 0)
-        return (DB_REP_UNAVAIL);
+        return DB_REP_UNAVAIL;
 
     rsize = rec == NULL ? 0 : rec->size;
     csize = control == NULL ? 0 : control->size;
@@ -132,9 +132,9 @@ int riso_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LSN *l
 		 * A dead peer must be reported, not swallowed: swallowing it
 		 * makes a master think a PERMANENT record was delivered.
 		 */
-        return (DB_REP_UNAVAIL);
+        return DB_REP_UNAVAIL;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -191,7 +191,7 @@ static void *riso_msg_loop(void *arg)
         free(rec.data);
     if (control.data != NULL)
         free(control.data);
-    return (NULL);
+    return NULL;
 }
 
 void riso_event(DB_ENV *dbenv, uint32_t which, void *info)
@@ -228,7 +228,7 @@ int riso_listen(int port)
 
     if ((ls = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)) < 0) {
         perror("socket");
-        return (-1);
+        return -1;
     }
     on = 1;
     (void)setsockopt(ls, SOL_SOCKET, SO_REUSEADDR, &on, sizeof(on));
@@ -240,23 +240,23 @@ int riso_listen(int port)
     if (bind(ls, (struct sockaddr *)&si, sizeof(si)) != 0) {
         perror("bind");
         (void)close(ls);
-        return (-1);
+        return -1;
     }
     if (listen(ls, 1) != 0) {
         perror("listen");
         (void)close(ls);
-        return (-1);
+        return -1;
     }
     silen = sizeof(si);
     if ((peer_fd = accept(ls, (struct sockaddr *)&si, &silen)) < 0) {
         perror("accept");
         (void)close(ls);
-        return (-1);
+        return -1;
     }
     (void)close(ls);
     on = 1;
     (void)setsockopt(peer_fd, IPPROTO_TCP, TCP_NODELAY, &on, sizeof(on));
-    return (0);
+    return 0;
 }
 
 /*
@@ -273,12 +273,12 @@ int riso_connect(const char *host, int port, int timeout_secs)
 
     if ((hp = gethostbyname(host)) == NULL) {
         fprintf(stderr, "host not found: %s\n", host);
-        return (-1);
+        return -1;
     }
     for (i = 0; i < timeout_secs * 10; i++) {
         if ((fd = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)) < 0) {
             perror("socket");
-            return (-1);
+            return -1;
         }
         memset(&si, 0, sizeof(si));
         si.sin_family = AF_INET;
@@ -288,13 +288,13 @@ int riso_connect(const char *host, int port, int timeout_secs)
             peer_fd = fd;
             on = 1;
             (void)setsockopt(peer_fd, IPPROTO_TCP, TCP_NODELAY, &on, sizeof(on));
-            return (0);
+            return 0;
         }
         (void)close(fd);
         usleep(100000);
     }
     fprintf(stderr, "could not connect to %s:%d in %ds\n", host, port, timeout_secs);
-    return (-1);
+    return -1;
 }
 
 int riso_start_reader(DB_ENV *dbenv)
@@ -305,10 +305,10 @@ int riso_start_reader(DB_ENV *dbenv)
     reader_stop = 0;
     if ((ret = pthread_create(&reader_thr, NULL, riso_msg_loop, NULL)) != 0) {
         fprintf(stderr, "pthread_create: %s\n", strerror(ret));
-        return (ret);
+        return ret;
     }
     reader_started = 1;
-    return (0);
+    return 0;
 }
 
 void riso_stop_reader(void)

@@ -20,11 +20,11 @@ static int __db_idcmp(const void *a, const void *b)
     j = *(uint32_t *)b;
 
     if (i < j)
-        return (-1);
+        return -1;
     else if (i > j)
-        return (1);
+        return 1;
     else
-        return (0);
+        return 0;
 }
 
 /*

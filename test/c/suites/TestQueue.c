@@ -94,7 +94,7 @@ static void *tq_alloc(size_t len)
     p = (uint8_t *)tq_pool + tq_pool_used;
     tq_pool_used += len;
     memset(p, 0, len);
-    return (p);
+    return p;
 }
 
 /*
@@ -172,7 +172,7 @@ struct sh_lq *sh_l_init(const char *items)
         }
         c++;
     }
-    return (l);
+    return l;
 }
 
 struct sh_lq *sh_l_remove_head(struct sh_lq *l)
@@ -183,7 +183,7 @@ struct sh_lq *sh_l_remove_head(struct sh_lq *l)
     if (ele != NULL)
         tq_free(ele);
 
-    return (l);
+    return l;
 }
 
 struct sh_lq *sh_l_remove_tail(struct sh_lq *l)
@@ -191,7 +191,7 @@ struct sh_lq *sh_l_remove_tail(struct sh_lq *l)
     struct sh_le *ele = SH_LIST_FIRST(l, sh_le);
 
     if (SH_LIST_EMPTY(l))
-        return (l);
+        return l;
 
     while (SH_LIST_NEXT(ele, sh_les, sh_le) != NULL)
         ele = SH_LIST_NEXT(ele, sh_les, sh_le);
@@ -200,7 +200,7 @@ struct sh_lq *sh_l_remove_tail(struct sh_lq *l)
         SH_LIST_REMOVE(ele, sh_les, sh_le);
         tq_free(ele);
     }
-    return (l);
+    return l;
 }
 
 struct sh_lq *sh_l_remove_item(struct sh_lq *l, const char *item)
@@ -214,7 +214,7 @@ struct sh_lq *sh_l_remove_item(struct sh_lq *l, const char *item)
     }
     if (ele)
         SH_LIST_REMOVE(ele, sh_les, sh_le);
-    return (l);
+    return l;
 }
 
 struct sh_lq *sh_l_insert_head(struct sh_lq *l, const char *item)
@@ -224,7 +224,7 @@ struct sh_lq *sh_l_insert_head(struct sh_lq *l, const char *item)
     ele->content = item[0];
     SH_LIST_INSERT_HEAD(l, ele, sh_les, sh_le);
 
-    return (l);
+    return l;
 }
 
 struct sh_lq *sh_l_insert_tail(struct sh_lq *l, const char *item)
@@ -246,7 +246,7 @@ struct sh_lq *sh_l_insert_tail(struct sh_lq *l, const char *item)
         SH_LIST_INSERT_AFTER(last_ele, ele, sh_les, sh_le);
     }
 
-    return (l);
+    return l;
 }
 
 struct sh_lq *sh_l_insert_before(struct sh_lq *l, const char *item, const char *before_item)
@@ -264,7 +264,7 @@ struct sh_lq *sh_l_insert_before(struct sh_lq *l, const char *item, const char *
         ele->content = item[0];
         SH_LIST_INSERT_BEFORE(l, before_ele, ele, sh_les, sh_le);
     }
-    return (l);
+    return l;
 }
 
 struct sh_lq *sh_l_insert_after(struct sh_lq *l, const char *item, const char *after_item)
@@ -282,7 +282,7 @@ struct sh_lq *sh_l_insert_after(struct sh_lq *l, const char *item, const char *a
         ele->content = item[0];
         SH_LIST_INSERT_AFTER(after_ele, ele, sh_les, sh_le);
     }
-    return (l);
+    return l;
 }
 
 void sh_l_discard(struct sh_lq *l)
@@ -315,12 +315,12 @@ int sh_l_verify(struct sh_lq *l, const char *items)
     SH_LIST_FOREACH(ele, l, sh_les, sh_le)
     {
         if (ele->content != c[0])
-            return (FOREACH_WALK_FAILED);
+            return FOREACH_WALK_FAILED;
         i++;
         c += 2;
     }
     if (i != nele)
-        return (FOREACH_WALK_FAILED);
+        return FOREACH_WALK_FAILED;
     i = 0;
     if (items[0] != '\0') {
         /* walk the list forward */
@@ -330,7 +330,7 @@ int sh_l_verify(struct sh_lq *l, const char *items)
             lele = ele;
             if (c[0] != ' ') {
                 if (ele->content != c[0])
-                    return (FORWARD_WALK_FAILED);
+                    return FORWARD_WALK_FAILED;
                 i++;
                 ele = SH_LIST_NEXT(ele, sh_les, sh_le);
             }
@@ -339,16 +339,16 @@ int sh_l_verify(struct sh_lq *l, const char *items)
         ele = lele;
 
         if (i != nele)
-            return (FOREACH_WALK_FAILED);
+            return FOREACH_WALK_FAILED;
 
         /* ele should be the last element in the list... */
         /* ... so sle_next should be -1 */
         if (ele->sh_les.sle_next != -1)
-            return (LIST_END_NOT_MARKED_FAILURE);
+            return LIST_END_NOT_MARKED_FAILURE;
 
         /* and NEXT needs to be NULL */
         if (SH_LIST_NEXT(ele, sh_les, sh_le) != NULL)
-            return (LIST_END_NOT_MARKED_FAILURE);
+            return LIST_END_NOT_MARKED_FAILURE;
 
         /*
 		 * walk the list backwards using PREV macro, first move c
@@ -360,7 +360,7 @@ int sh_l_verify(struct sh_lq *l, const char *items)
             if (c[0] != ' ') {
                 lele = ele;
                 if (ele->content != c[0])
-                    return (PREV_WALK_FAILED);
+                    return PREV_WALK_FAILED;
                 ele = SH_LIST_PREV(ele, sh_les, sh_le);
                 i++;
             }
@@ -369,12 +369,12 @@ int sh_l_verify(struct sh_lq *l, const char *items)
         ele = lele;
 
         if (i != nele)
-            return (PREV_WALK_FAILED);
+            return PREV_WALK_FAILED;
 
         if (ele != SH_LIST_FIRST(l, sh_le))
-            return (EXPECTED_HEAD_FAILED);
+            return EXPECTED_HEAD_FAILED;
     }
-    return (0);
+    return 0;
 }
 
 SH_TAILQ_HEAD(sh_tq);
@@ -403,7 +403,7 @@ char *sh_t_as_string(struct sh_tq *l)
         buf[i++] = '>';
     buf[i++] = '"';
     buf[i] = '\0';
-    return (buf);
+    return buf;
 }
 
 /* init a tail queue */
@@ -432,7 +432,7 @@ struct sh_tq *sh_t_init(const char *items)
         }
         c++;
     }
-    return (l);
+    return l;
 }
 
 struct sh_tq *sh_t_remove_head(struct sh_tq *l)
@@ -444,7 +444,7 @@ struct sh_tq *sh_t_remove_head(struct sh_tq *l)
 
     tq_free(ele);
 
-    return (l);
+    return l;
 }
 
 struct sh_tq *sh_t_remove_tail(struct sh_tq *l)
@@ -452,7 +452,7 @@ struct sh_tq *sh_t_remove_tail(struct sh_tq *l)
     struct sh_te *ele = SH_TAILQ_FIRST(l, sh_te);
 
     if (SH_TAILQ_EMPTY(l))
-        return (l);
+        return l;
 
     while (SH_TAILQ_NEXT(ele, sh_tes, sh_te) != NULL)
         ele = SH_TAILQ_NEXT(ele, sh_tes, sh_te);
@@ -462,7 +462,7 @@ struct sh_tq *sh_t_remove_tail(struct sh_tq *l)
         tq_free(ele);
     }
 
-    return (l);
+    return l;
 }
 
 struct sh_tq *sh_t_remove_item(struct sh_tq *l, const char *item)
@@ -477,7 +477,7 @@ struct sh_tq *sh_t_remove_item(struct sh_tq *l, const char *item)
     if (ele != NULL)
         SH_TAILQ_REMOVE(l, ele, sh_tes, sh_te);
 
-    return (l);
+    return l;
 }
 
 struct sh_tq *sh_t_insert_head(struct sh_tq *l, const char *item)
@@ -487,7 +487,7 @@ struct sh_tq *sh_t_insert_head(struct sh_tq *l, const char *item)
     ele->content = item[0];
     SH_TAILQ_INSERT_HEAD(l, ele, sh_tes, sh_te);
 
-    return (l);
+    return l;
 }
 
 struct sh_tq *sh_t_insert_tail(struct sh_tq *l, const char *item)
@@ -516,7 +516,7 @@ struct sh_tq *sh_t_insert_before(struct sh_tq *l, const char *item, const char *
         SH_TAILQ_INSERT_BEFORE(l, before_ele, ele, sh_tes, sh_te);
     }
 
-    return (l);
+    return l;
 }
 
 struct sh_tq *sh_t_insert_after(struct sh_tq *l, const char *item, const char *after_item)
@@ -536,7 +536,7 @@ struct sh_tq *sh_t_insert_after(struct sh_tq *l, const char *item, const char *a
         SH_TAILQ_INSERT_AFTER(l, after_ele, ele, sh_tes, sh_te);
     }
 
-    return (l);
+    return l;
 }
 
 void sh_t_discard(struct sh_tq *l)
@@ -568,12 +568,12 @@ int sh_t_verify(struct sh_tq *l, const char *items)
     SH_TAILQ_FOREACH(ele, l, sh_tes, sh_te)
     {
         if (ele->content != c[0])
-            return (FOREACH_WALK_FAILED);
+            return FOREACH_WALK_FAILED;
         i++;
         c += 2;
     }
     if (i != nele)
-        return (FOREACH_WALK_FAILED);
+        return FOREACH_WALK_FAILED;
     i = 0;
     if (items[0] != '\0') {
         /* walk the list forward */
@@ -583,7 +583,7 @@ int sh_t_verify(struct sh_tq *l, const char *items)
             lele = ele;
             if (c[0] != ' ') {
                 if (ele->content != c[0])
-                    return (FORWARD_WALK_FAILED);
+                    return FORWARD_WALK_FAILED;
                 i++;
                 ele = SH_TAILQ_NEXT(ele, sh_tes, sh_te);
             }
@@ -591,20 +591,20 @@ int sh_t_verify(struct sh_tq *l, const char *items)
         }
 
         if (i != nele)
-            return (FOREACH_WALK_FAILED);
+            return FOREACH_WALK_FAILED;
 
         if (lele != SH_TAILQ_LAST(l, sh_tes, sh_te))
-            return (LIST_END_NOT_MARKED_FAILURE);
+            return LIST_END_NOT_MARKED_FAILURE;
         ele = lele;
 
         /* ele should be the last element in the list... */
         /* ... so sle_next should be -1 */
         if (ele->sh_tes.stqe_next != -1)
-            return (LIST_END_NOT_MARKED_FAILURE);
+            return LIST_END_NOT_MARKED_FAILURE;
 
         /* and NEXT needs to be NULL */
         if (SH_TAILQ_NEXT(ele, sh_tes, sh_te) != NULL)
-            return (LIST_END_NOT_MARKED_FAILURE);
+            return LIST_END_NOT_MARKED_FAILURE;
 
         /* walk the list backwards using SH_LIST_PREV macro */
         c--;
@@ -614,7 +614,7 @@ int sh_t_verify(struct sh_tq *l, const char *items)
             if (c[0] != ' ') {
                 lele = ele;
                 if (ele->content != c[0])
-                    return (PREV_WALK_FAILED);
+                    return PREV_WALK_FAILED;
                 ele = SH_TAILQ_PREV(l, ele, sh_tes, sh_te);
                 i++;
             }
@@ -623,10 +623,10 @@ int sh_t_verify(struct sh_tq *l, const char *items)
         ele = lele;
 
         if (i != nele)
-            return (PREV_WALK_FAILED);
+            return PREV_WALK_FAILED;
 
         if (ele != SH_TAILQ_FIRST(l, sh_te))
-            return (-1);
+            return -1;
 
         /* c should be the last character in the array, walk backwards
 		from here using FOREACH_REVERSE and check the values again */
@@ -636,14 +636,14 @@ int sh_t_verify(struct sh_tq *l, const char *items)
         SH_TAILQ_FOREACH_REVERSE(ele, l, sh_tes, sh_te)
         {
             if (ele->content != c[0])
-                return (REVERSE_FOREACH_WALK_FAILED);
+                return REVERSE_FOREACH_WALK_FAILED;
             i++;
             c -= 2;
         }
         if (i != nele)
-            return (REVERSE_FOREACH_WALK_FAILED);
+            return REVERSE_FOREACH_WALK_FAILED;
     }
-    return (0);
+    return 0;
 }
 
 int sh_t_verify_TAILQ_LAST(struct sh_tq *l, const char *items)
@@ -658,14 +658,14 @@ int sh_t_verify_TAILQ_LAST(struct sh_tq *l, const char *items)
     if (c == items) {
         /* items is empty, so last should be NULL */
         if (SH_TAILQ_LAST(l, sh_tes, sh_te) != NULL)
-            return (-1);
+            return -1;
     } else {
         c--;
         ele = SH_TAILQ_LAST(l, sh_tes, sh_te);
         if (ele->content != c[0])
-            return (-1);
+            return -1;
     }
-    return (0);
+    return 0;
 }
 
 typedef void *qds_t;
@@ -844,5 +844,5 @@ int TestQueue(CuTest *ct)
 
         printf("\t%0.2f%% passed (%d/%d).\n", (((double)fc / tc) * 100), fc, tc);
     }
-    return (eval);
+    return eval;
 }

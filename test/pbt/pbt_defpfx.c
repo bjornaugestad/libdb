@@ -61,7 +61,7 @@ static uint8_t *draw_dbt(hegel_test_case *tc, DBT *d)
     memset(d, 0, sizeof(*d));
     d->data = p;
     d->size = (uint32_t)len;
-    return (p);
+    return p;
 }
 
 /*

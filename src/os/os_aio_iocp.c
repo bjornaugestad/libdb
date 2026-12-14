@@ -70,7 +70,7 @@ DB_AIO_CONTEXT *ctx;
     int ret;
 
     if ((ret = __os_calloc(env, 1, sizeof(*st), &st)) != 0)
-        return (ret);
+        return ret;
     st->iocp = CreateIoCompletionPort(INVALID_HANDLE_VALUE, NULL, 0, 0);
     if (st->iocp == NULL) {
         __os_free(env, st);
@@ -78,7 +78,7 @@ DB_AIO_CONTEXT *ctx;
     }
     ctx->priv = st;
     ctx->backend = &__aio_iocp_backend;
-    return (0);
+    return 0;
 }
 
 static int __aio_iocp_submit(env, ctx, aio)
@@ -96,20 +96,20 @@ DB_AIO_OP *aio;
 
     st = ctx->priv;
     if (aio->op != DB_IO_READ && aio->op != DB_IO_WRITE)
-        return (EINVAL);
+        return EINVAL;
     fh = aio->fhp->handle;
     if (fh == INVALID_HANDLE_VALUE)
-        return (EINVAL);
+        return EINVAL;
 
     /* Associate the file with the port once; ignore "already done". */
     if (CreateIoCompletionPort(fh, st->iocp, 0, 0) == NULL) {
         err = GetLastError();
         if (err != ERROR_INVALID_PARAMETER)
-            return (EAGAIN);
+            return EAGAIN;
     }
 
     if ((ret = __os_calloc(env, 1, sizeof(*ov), &ov)) != 0)
-        return (ret);
+        return ret;
     off = (__uint64_t)aio->pgno * aio->pagesize;
     ov->Offset = (DWORD)(off & 0xFFFFFFFFu);
     ov->OffsetHigh = (DWORD)(off >> 32);
@@ -120,7 +120,7 @@ DB_AIO_OP *aio;
         ok = WriteFile(fh, aio->buf, (DWORD)aio->pagesize, NULL, ov);
     if (!ok && (err = GetLastError()) != ERROR_IO_PENDING) {
         __os_free(env, ov);
-        return (EAGAIN);
+        return EAGAIN;
     }
 
     if (st->n >= st->cap) {
@@ -129,7 +129,7 @@ DB_AIO_OP *aio;
         if ((ret = __os_realloc(env, sizeof(*st->pend) * (size_t)nc, &p)) != 0) {
             (void)CancelIoEx(fh, ov);
             __os_free(env, ov);
-            return (ret);
+            return ret;
         }
         st->pend = p;
         st->cap = nc;
@@ -141,7 +141,7 @@ DB_AIO_OP *aio;
     st->pend[st->n].len = aio->pagesize;
     st->n++;
     ctx->inflight++;
-    return (0);
+    return 0;
 }
 
 static int __aio_iocp_reap(env, ctx, max, wait)
@@ -163,7 +163,7 @@ int max, wait;
         bmax = max;
 
     if (!GetQueuedCompletionStatusEx(st->iocp, batch, (ULONG)bmax, &n_done, tmo, FALSE))
-        return (got); /* WAIT_TIMEOUT or error. */
+        return got; /* WAIT_TIMEOUT or error. */
 
     for (j = 0; j < n_done; j++) {
         OVERLAPPED *ov = batch[j].lpOverlapped;
@@ -189,7 +189,7 @@ int max, wait;
             ctx->inflight--;
         got++;
     }
-    return (got);
+    return got;
 }
 
 static int __aio_iocp_destroy(env, ctx)
@@ -200,7 +200,7 @@ DB_AIO_CONTEXT *ctx;
     int i;
 
     if ((st = ctx->priv) == NULL)
-        return (0);
+        return 0;
     for (i = 0; i < st->n; i++) {
         (void)CancelIoEx(st->pend[i].fh, st->pend[i].ov);
         __os_free(env, st->pend[i].ov);
@@ -211,7 +211,7 @@ DB_AIO_CONTEXT *ctx;
         (void)CloseHandle(st->iocp);
     __os_free(env, st);
     ctx->priv = NULL;
-    return (0);
+    return 0;
 }
 
 #else /* !HAVE_IOCP */
@@ -223,7 +223,7 @@ DB_AIO_CONTEXT *ctx;
  */
 int __os_aio_iocp_init(ENV *env, DB_AIO_CONTEXT *ctx)
 {
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 }
 
 #endif /* HAVE_IOCP */

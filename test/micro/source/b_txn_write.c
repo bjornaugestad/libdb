@@ -24,7 +24,7 @@ const DB_LSN *lsn;
 int eid;
 uint32_t flags;
 {
-    return (0);
+    return 0;
 }
 #endif
 
@@ -146,11 +146,11 @@ int b_txn_write(int argc, char *argv[])
     DB_BENCH_ASSERT(dbp->close(dbp, 0) == 0);
     DB_BENCH_ASSERT(dbenv->close(dbenv, 0) == 0);
 
-    return (0);
+    return 0;
 }
 
 static int usage()
 {
     (void)fprintf(stderr, "usage: b_txn_write [-arw] [-c count]\n");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }

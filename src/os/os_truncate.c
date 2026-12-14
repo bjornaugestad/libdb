@@ -51,5 +51,5 @@ int __os_truncate(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize)
         ret = __os_posix_err(ret);
     }
 
-    return (ret);
+    return ret;
 }

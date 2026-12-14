@@ -64,15 +64,15 @@ int create;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
-        return (ret);
+        return ret;
     (void)db->set_pagesize(db, PGSIZE);
     if ((ret = db->open(db, NULL, DBFILE, NULL, DB_BTREE, (create ? DB_CREATE : 0) | DB_AUTO_COMMIT,
                         0664)) != 0) {
         fprintf(stderr, "open failed: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
     *dbp = db;
-    return (0);
+    return 0;
 }
 
 static int populate(seed)
@@ -89,18 +89,18 @@ uint64_t seed;
     __db_sim_wb_enable(1);
 
     if ((ret = db_env_create(&env, 0)) != 0)
-        return (ret);
+        return ret;
     if ((ret = env->open(env, HOME,
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN,
                          0664)) != 0)
-        return (ret);
+        return ret;
     if ((ret = open_db(env, &db, 1)) != 0)
-        return (ret);
+        return ret;
 
     for (i = 0; i < NCOMMIT; i++) {
         mkrec(i, kbuf, vbuf);
         if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
-            return (ret);
+            return ret;
         memset(&key, 0, sizeof(key));
         memset(&data, 0, sizeof(data));
         key.data = kbuf;
@@ -108,14 +108,14 @@ uint64_t seed;
         data.data = vbuf;
         data.size = (uint32_t)strlen(vbuf) + 1;
         if ((ret = db->put(db, txn, &key, &data, 0)) != 0)
-            return (ret);
+            return ret;
         if ((ret = txn->commit(txn, DB_TXN_SYNC)) != 0)
-            return (ret);
+            return ret;
     }
     /* Uncommitted tail: must be undone by recovery. */
     mkrec(NCOMMIT, kbuf, vbuf);
     if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
-        return (ret);
+        return ret;
     memset(&key, 0, sizeof(key));
     memset(&data, 0, sizeof(data));
     key.data = kbuf;
@@ -125,7 +125,7 @@ uint64_t seed;
     (void)db->put(db, txn, &key, &data, 0);
 
     SIM_CRASH_EXIT();
-    return (0);
+    return 0;
 }
 
 static int snap(save) const char *save;
@@ -154,10 +154,10 @@ int *seenp;
     int i, ret, present = 0, bad = 0;
 
     if (sim_env_recover(HOME, &env) != 0)
-        return (-1);
+        return -1;
     if (open_db(env, &db, 0) != 0) {
         (void)env->close(env, 0);
-        return (-1);
+        return -1;
     }
     for (i = 0; i < NCOMMIT; i++) {
         mkrec(i, kbuf, vbuf);
@@ -197,8 +197,8 @@ int *seenp;
     if (seenp != NULL)
         *seenp = present;
     if (bad != 0 || present != NCOMMIT || ret != DB_NOTFOUND)
-        return (1); /* invariant violation */
-    return (0);
+        return 1; /* invariant violation */
+    return 0;
 }
 
 int main(argc, argv)
@@ -211,11 +211,11 @@ char *argv[];
     int rc, i, seen, trials = 0, crashes = 0;
 
     if (sim_fresh_home(HOME) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if (sim_run_crash_child(seed, populate) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     if (snap(save) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     /* Learn full recovery I/O count. */
     rc = sim_recover_child(seed, HOME, 0, &full_ticks);
@@ -224,10 +224,10 @@ char *argv[];
                 "test_sim_recovery_redo_crash: probe recovery "
                 "failed (rc=%d, seed 0x%llx)\n",
                 rc, (unsigned long long)seed);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
     if (rest(save) != 0)
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
 
     printf("test_sim_recovery_redo_crash: full recovery %lu I/O ops "
            "(seed 0x%llx)\n",
@@ -241,12 +241,12 @@ char *argv[];
                     "test_sim_recovery_redo_crash: FAIL "
                     "-- plain recovery incorrect (seed 0x%llx)\n",
                     (unsigned long long)seed);
-            return (EXIT_FAILURE);
+            return EXIT_FAILURE;
         }
         (void)sim_fresh_home(save);
         printf("test_sim_recovery_redo_crash: PASS -- recovery correct "
                "(no interruptible I/O this seed)\n");
-        return (EXIT_SUCCESS);
+        return EXIT_SUCCESS;
     }
 
     /* Mid-redo crash points: 1/2, 2/3, and the last op (checkpoint). */
@@ -261,10 +261,10 @@ char *argv[];
         if (c > full_ticks)
             c = full_ticks;
         if (rest(save) != 0)
-            return (EXIT_FAILURE);
+            return EXIT_FAILURE;
         rc = sim_recover_child(seed, HOME, c, NULL);
         if (rc < 0)
-            return (EXIT_FAILURE);
+            return EXIT_FAILURE;
         if (rc == 1)
             crashes++;
         /* Finish recovery + check invariants. */
@@ -275,7 +275,7 @@ char *argv[];
                     "DB is WRONG (present=%d/%d, seed 0x%llx) -- redo "
                     "not idempotent OR committed txn lost\n",
                     c, seen, NCOMMIT, (unsigned long long)seed);
-            return (EXIT_FAILURE);
+            return EXIT_FAILURE;
         }
         trials++;
     }
@@ -285,5 +285,5 @@ char *argv[];
            "(%d hit the crash point), every committed txn present + exact, "
            "uncommitted undone, tree clean after re-recovery (seed 0x%llx)\n",
            trials, crashes, (unsigned long long)seed);
-    return (EXIT_SUCCESS);
+    return EXIT_SUCCESS;
 }

@@ -42,7 +42,7 @@ int __env_fileid_reset_pp(DB_ENV *dbenv, const char *name, uint32_t flags)
     REPLICATION_WRAP(env, (__env_fileid_reset(env, ip, name, LF_ISSET(DB_ENCRYPT) ? 1 : 0)), 1,
                      ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -74,7 +74,7 @@ int __env_fileid_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encry
 
     /* Get the real backing file name. */
     if ((ret = __db_appname(env, DB_APP_DATA, name, NULL, &real_name)) != 0)
-        return (ret);
+        return ret;
 
     /* Get a new file ID. */
     if ((ret = __os_fileid(env, real_name, 1, fileid)) != 0)
@@ -195,5 +195,5 @@ err:
     if (real_name != NULL)
         __os_free(env, real_name);
 
-    return (ret);
+    return ret;
 }

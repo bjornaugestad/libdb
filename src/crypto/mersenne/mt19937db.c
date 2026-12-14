@@ -70,7 +70,7 @@ int __db_generate_iv(ENV *env, uint32_t *iv)
     if (env->mt == NULL) {
         if ((ret = __os_calloc(env, 1, N * sizeof(unsigned long), &env->mt)) != 0) {
             MUTEX_UNLOCK(env, env->mtx_mt);
-            return (ret);
+            return ret;
         }
         /* mti==N+1 means mt[N] is not initialized */
         env->mti = N + 1;
@@ -85,7 +85,7 @@ int __db_generate_iv(ENV *env, uint32_t *iv)
     }
 
     MUTEX_UNLOCK(env, env->mtx_mt);
-    return (0);
+    return 0;
 }
 
 /* Initializing the array with a seed */

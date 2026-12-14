@@ -157,7 +157,7 @@ static int fdinfo_scan(const char *match, long *orp, long *andp, char *say, size
 
     if ((d = opendir("/proc/self/fd")) == NULL) {
         fprintf(stderr, "opendir /proc/self/fd: %s\n", strerror(errno));
-        return (-1);
+        return -1;
     }
     while ((e = readdir(d)) != NULL) {
         if (e->d_name[0] == '.')
@@ -193,7 +193,7 @@ static int fdinfo_scan(const char *match, long *orp, long *andp, char *say, size
     (void)closedir(d);
     *orp = oragg;
     *andp = andagg < 0 ? 0 : andagg;
-    return (cnt);
+    return cnt;
 }
 
 /*
@@ -214,7 +214,7 @@ static int open_log_min(void)
 
     lo = -1;
     if ((d = opendir("/proc/self/fd")) == NULL)
-        return (-1);
+        return -1;
     while ((e = readdir(d)) != NULL) {
         if (e->d_name[0] == '.')
             continue;
@@ -229,13 +229,13 @@ static int open_log_min(void)
             lo = v;
     }
     (void)closedir(d);
-    return (lo);
+    return lo;
 }
 
 static int die(const char *op, int ret)
 {
     fprintf(stderr, "ERROR %s: %s (%d)\n", op, db_strerror(ret), ret);
-    return (ret);
+    return ret;
 }
 
 /* Fill a value buffer deterministically so a short read is detectable. */
@@ -285,15 +285,15 @@ static int workload(DB_ENV *dbenv, DB *dbp, int do_sync)
         fillval(vbuf, i);
         if (data.size != VALBYTES) {
             fprintf(stderr, "ERROR read-back size %u != %d\n", data.size, VALBYTES);
-            return (EINVAL);
+            return EINVAL;
         }
         memcpy(got, data.data, VALBYTES);
         if (memcmp(got, vbuf, VALBYTES) != 0) {
             fprintf(stderr, "ERROR read-back mismatch key %d\n", i);
-            return (EINVAL);
+            return EINVAL;
         }
     }
-    return (0);
+    return 0;
 }
 
 static const uint32_t ENVFLAGS =
@@ -333,7 +333,7 @@ static int open_env(DB_ENV **dbenvp, uint32_t oflags, uint32_t env_flag, uint32_
         if (ret == EINVAL && (env_flag & DB_DIRECT_DB) != 0) {
             *unsupp = 1;
             (void)dbenv->close(dbenv, 0);
-            return (EINVAL);
+            return EINVAL;
         }
         return (die("set_flags", ret));
     }
@@ -351,12 +351,12 @@ static int open_env(DB_ENV **dbenvp, uint32_t oflags, uint32_t env_flag, uint32_
         if (ret == EINVAL && (log_flag & DB_LOG_DIRECT) != 0) {
             *unsupp = 1;
             (void)dbenv->close(dbenv, 0);
-            return (EINVAL);
+            return EINVAL;
         }
         return (die("log_set_config", ret));
     }
     *dbenvp = dbenv;
-    return (0);
+    return 0;
 }
 
 static int open_db_named(DB_ENV *dbenv, DB **dbpp, const char *fname, uint32_t dbflags)
@@ -371,10 +371,10 @@ static int open_db_named(DB_ENV *dbenv, DB **dbpp, const char *fname, uint32_t d
     if ((ret = dbp->open(dbp, NULL, fname, NULL, DB_BTREE, DB_CREATE | dbflags, 0600)) != 0) {
         /* Caller decides whether this is the P2 signature. */
         *dbpp = NULL;
-        return (ret);
+        return ret;
     }
     *dbpp = dbp;
-    return (0);
+    return 0;
 }
 
 static int open_db(DB_ENV *dbenv, DB **dbpp, uint32_t dbflags)
@@ -444,9 +444,9 @@ static int m_datafile(const char *name, uint32_t env_flag, long want)
             verdict(name, "SKIP",
                     "library has no O_DIRECT support "
                     "(built without --enable-o_direct)");
-            return (0);
+            return 0;
         }
-        return (1);
+        return 1;
     }
     if ((ret = open_db(dbenv, &dbp, DB_AUTO_COMMIT)) != 0) {
         /*
@@ -462,24 +462,24 @@ static int m_datafile(const char *name, uint32_t env_flag, long want)
                     "defect P2 (__fop_read_meta unaligned buffer), "
                     "see rfc/0011-test-coverage-gaps.md");
             (void)dbenv->close(dbenv, 0);
-            return (0);
+            return 0;
         }
         verdict(name, "FAIL", "DB->open: %s (%d)", db_strerror(ret), ret);
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     if ((ret = workload(dbenv, dbp, 1)) != 0) {
         verdict(name, "FAIL", "workload: %s (%d)", db_strerror(ret), ret);
         (void)dbp->close(dbp, 0);
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     probe_file(name, "/" DBFILE, want);
     if ((ret = dbp->close(dbp, 0)) != 0)
         (void)die("DB->close", ret);
     if ((ret = dbenv->close(dbenv, 0)) != 0)
         (void)die("DB_ENV->close", ret);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /*
@@ -504,9 +504,9 @@ static int m_logfile(const char *name, uint32_t log_flag, long want)
             verdict(name, "SKIP",
                     "library has no O_DIRECT support "
                     "(built without --enable-o_direct)");
-            return (0);
+            return 0;
         }
-        return (1);
+        return 1;
     }
     if ((ret = open_db(dbenv, &dbp, DB_AUTO_COMMIT)) != 0) {
         /*
@@ -521,7 +521,7 @@ static int m_logfile(const char *name, uint32_t log_flag, long want)
 		 */
         verdict(name, "FAIL", "DB->open: %s (%d)", db_strerror(ret), ret);
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
 
     /*
@@ -580,7 +580,7 @@ out:
     if (dbp != NULL)
         (void)dbp->close(dbp, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /*
@@ -600,30 +600,30 @@ static int m_direct_mpf(const char *name)
 
     dbenv = NULL;
     if ((ret = open_env(&dbenv, ENVFLAGS, 0, 0, &unsupp)) != 0)
-        return (1);
+        return 1;
     if ((ret = dbenv->set_flags(dbenv, DB_DIRECT_DB, 1)) == EINVAL) {
         verdict(name, "SKIP", "library has no O_DIRECT support");
         (void)dbenv->close(dbenv, 0);
-        return (0);
+        return 0;
     }
     (void)dbenv->set_flags(dbenv, DB_DIRECT_DB, 0);
 
     if ((ret = dbenv->memp_fcreate(dbenv, &mpf, 0)) != 0) {
         verdict(name, "FAIL", "memp_fcreate: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     if ((ret = mpf->open(mpf, "direct_mpf.pag", DB_CREATE | DB_DIRECT, 0600, PAGESIZE)) != 0) {
         verdict(name, "FAIL", "DB_MPOOLFILE->open(DB_DIRECT): %s (%d)", db_strerror(ret), ret);
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     /* Touch a page so the descriptor carries real I/O. */
     pgno = 0;
     if ((ret = mpf->get(mpf, &pgno, NULL, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &page)) != 0) {
         verdict(name, "FAIL", "DB_MPOOLFILE->get: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     memset(page, 0x5a, PAGESIZE);
     /*
@@ -635,7 +635,7 @@ static int m_direct_mpf(const char *name)
     if ((ret = mpf->put(mpf, page, DB_PRIORITY_UNCHANGED, 0)) != 0) {
         verdict(name, "FAIL", "DB_MPOOLFILE->put: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     if ((ret = mpf->sync(mpf)) != 0)
         (void)die("DB_MPOOLFILE->sync", ret);
@@ -644,7 +644,7 @@ static int m_direct_mpf(const char *name)
 
     (void)mpf->close(mpf, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /*
@@ -675,7 +675,7 @@ static int m_syncs(const char *name, const char *arm)
     wrnosync = strcmp(arm, "wrnosync") == 0;
     dbenv = NULL;
     if ((ret = open_env(&dbenv, ENVFLAGS, 0, 0, &unsupp)) != 0)
-        return (1);
+        return 1;
     /*
 	 * DB_TXN_WRITE_NOSYNC is the env flag whose commit path sets
 	 * DB_LOG_WRNOSYNC (see LOG_FLAGS() in src/txn/txn.c).  The default arm
@@ -685,12 +685,12 @@ static int m_syncs(const char *name, const char *arm)
     if (wrnosync && (ret = dbenv->set_flags(dbenv, DB_TXN_WRITE_NOSYNC, 1)) != 0) {
         verdict(name, "FAIL", "set_flags(DB_TXN_WRITE_NOSYNC): %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     if ((ret = open_db(dbenv, &dbp, DB_AUTO_COMMIT)) != 0) {
         verdict(name, "FAIL", "DB->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (1);
+        return 1;
     }
     for (i = 0; i < SYNC_TXNS; i++) {
         if ((ret = dbenv->txn_begin(dbenv, NULL, &txn, 0)) != 0) {
@@ -737,7 +737,7 @@ out:
     if (dbp != NULL)
         (void)dbp->close(dbp, 0);
     (void)dbenv->close(dbenv, 0);
-    return (fails != 0);
+    return fails != 0;
 }
 
 /*
@@ -764,19 +764,19 @@ static int m_closesync(const char *name, const char *arm)
     cflags = strcmp(arm, "nosync") == 0 ? DB_NOSYNC : 0;
     dbenv = NULL;
     if ((ret = open_env(&dbenv, ENVFLAGS_MPOOL_ONLY, 0, 0, &unsupp)) != 0)
-        return (1);
+        return 1;
     for (i = 0; i < CLOSE_DBS; i++) {
         (void)snprintf(fname, sizeof(fname), "closesync%d.db", i);
         if ((ret = open_db_named(dbenv, &dbs[i], fname, 0)) != 0) {
             verdict(name, "FAIL", "DB->open %s: %s", fname, db_strerror(ret));
             (void)dbenv->close(dbenv, 0);
-            return (1);
+            return 1;
         }
         /* Dirty pages, do NOT sync them: the close is measured. */
         if ((ret = workload(dbenv, dbs[i], 0)) != 0) {
             verdict(name, "FAIL", "workload: %s", db_strerror(ret));
             (void)dbenv->close(dbenv, 0);
-            return (1);
+            return 1;
         }
     }
     printf("CLOSESYNC arm=%s flags=0x%lx dbs=%d closing\n", arm, (unsigned long)cflags, CLOSE_DBS);
@@ -785,7 +785,7 @@ static int m_closesync(const char *name, const char *arm)
         if ((ret = dbs[i]->close(dbs[i], cflags)) != 0) {
             verdict(name, "FAIL", "DB->close(0x%lx): %s", (unsigned long)cflags, db_strerror(ret));
             (void)dbenv->close(dbenv, 0);
-            return (1);
+            return 1;
         }
     /*
 	 * DB_ENV->close with DB_FORCESYNC would re-add the syncs the flag just
@@ -798,7 +798,7 @@ static int m_closesync(const char *name, const char *arm)
             "arm=%s closed %d handles (fsync count is the "
             "runner's assertion)",
             arm, CLOSE_DBS);
-    return (fails != 0);
+    return fails != 0;
 }
 
 int main(int argc, char *argv[])
@@ -808,7 +808,7 @@ int main(int argc, char *argv[])
 
     if (argc < 2) {
         fprintf(stderr, "usage: %s <mode> [arm]\n", argv[0]);
-        return (2);
+        return 2;
     }
     mode = argv[1];
     arm = argc > 2 ? argv[2] : "";
@@ -822,7 +822,7 @@ int main(int argc, char *argv[])
         verdict(mode, "FAIL",
                 "O_DIRECT/O_DSYNC not defined by <fcntl.h> -- the probe "
                 "cannot distinguish set from unset on this platform");
-        return (1);
+        return 1;
     }
 
     if (strcmp(mode, "control") == 0)
@@ -843,7 +843,7 @@ int main(int argc, char *argv[])
         rc = m_closesync(mode, arm);
     else {
         fprintf(stderr, "unknown mode: %s\n", mode);
-        return (2);
+        return 2;
     }
-    return (rc != 0 || fails != 0 ? 1 : 0);
+    return rc != 0 || fails != 0 ? 1 : 0;
 }

@@ -58,7 +58,7 @@ static int __bam_csearch(DBC *dbc, DBT * start, uint32_t sflag, int level)
             if (start == NULL || start->size == 0)
                 cp->recno = 1;
             else if ((ret = __ram_getno(dbc, start, &cp->recno, 0)) != 0)
-                return (ret);
+                return ret;
             FLD_CLR(sflag, CS_GETRECNO);
         }
         switch (sflag) {
@@ -85,7 +85,7 @@ static int __bam_csearch(DBC *dbc, DBT * start, uint32_t sflag, int level)
             return (__env_panic(dbc->env, EINVAL));
         }
         if ((ret = __bam_rsearch(dbc, &cp->recno, sflag, level, &not_used)) != 0)
-            return (ret);
+            return ret;
         /* Reset the cursor's recno to the beginning of the page. */
         cp->recno -= cp->csp->indx;
     } else {
@@ -119,10 +119,10 @@ static int __bam_csearch(DBC *dbc, DBT * start, uint32_t sflag, int level)
             FLD_SET(sflag, SR_MIN);
 
         if ((ret = __bam_search(dbc, PGNO_INVALID, start, sflag, level, NULL, &not_used)) != 0)
-            return (ret);
+            return ret;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -947,7 +947,7 @@ out:
     if (F_ISSET(dbc, DBC_OPD))
         *spanp = pgs_done;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -979,9 +979,9 @@ static int __bam_merge(DBC *dbc, DBC *ndbc, uint32_t factor, DBT *stop, DB_COMPA
     /* Find if the stopping point is on this page. */
     if (stop != NULL && stop->size != 0) {
         if ((ret = __bam_compact_isdone(dbc, stop, npg, isdonep)) != 0)
-            return (ret);
+            return ret;
         if (*isdonep)
-            return (0);
+            return 0;
     }
 
     /*
@@ -1001,7 +1001,7 @@ free_page:
         (*pgs_donep)++;
     }
 
-    return (ret);
+    return ret;
 }
 
 static int __bam_merge_records( DBC *dbc,  DBC *ndbc, uint32_t factor, DB_COMPACT *c_data, int *pgs_donep)
@@ -1292,7 +1292,7 @@ done:
     ret = __bam_stkrel(ndbc, STK_CLRDBC);
 
 err:
-    return (ret);
+    return ret;
 }
 
 static int __bam_merge_pages( DBC *dbc, DBC *ndbc, DB_COMPACT *c_data)
@@ -1425,7 +1425,7 @@ free_page:
     }
 
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1603,7 +1603,7 @@ fits:
                 if (hdr.data != NULL)
                     free(hdr.data);
                 if (ret != 0)
-                    return (ret);
+                    return ret;
                 data.size = sizeof(bo);
                 data.data = &bo;
             } else {
@@ -1761,14 +1761,14 @@ fits:
     }
     cp->csp = save_csp;
 
-    return (ret);
+    return ret;
 
 done:
 err:
     cp->csp = save_csp;
     ncp->csp = nsave_csp;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1838,7 +1838,7 @@ static int __bam_compact_dups( DBC *dbc, PAGE **ppg, uint32_t factor, int have_l
     }
 
 err:
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1910,7 +1910,7 @@ err:
 done:
     LOCK_CHECK_ON(dbc->thread_info);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1975,7 +1975,7 @@ static int __bam_truncate_internal_overflow( DBC *dbc, PAGE *page, DB_COMPACT *c
         if ((ret = __db_truncate_overflow(dbc, bo->pgno, NULL, c_data, pgs_donep)) != 0)
             break;
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1997,16 +1997,16 @@ static int __bam_compact_isdone( DBC *dbc, DBT *stop, PAGE *pg, int *isdone)
 
     if (dbc->dbtype == DB_RECNO) {
         if ((ret = __ram_getno(dbc, stop, &recno, 0)) != 0)
-            return (ret);
+            return ret;
         *isdone = cp->recno > recno;
     } else {
         DB_ASSERT(dbc->dbp->env, TYPE(pg) == P_LBTREE);
         if ((ret = __bam_cmp(dbc, stop, pg, 0, t->bt_compare, &cmp)) != 0)
-            return (ret);
+            return ret;
 
         *isdone = cmp <= 0;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -2032,7 +2032,7 @@ static int __bam_lock_tree( DBC *dbc, EPG *sp, EPG *csp, uint32_t start, uint32_
 	 */
     if (start == 0 && sp + 1 != csp && pgno == PGNO(cpage) &&
         (ret = __bam_lock_tree(dbc, sp + 1, csp, 0, NUM_ENT(cpage))) != 0)
-        return (ret);
+        return ret;
 
     /*
 	 * Then recurse on the other records on the page if needed.
@@ -2043,7 +2043,7 @@ static int __bam_lock_tree( DBC *dbc, EPG *sp, EPG *csp, uint32_t start, uint32_
         start = 1;
 
     if (start == stop)
-        return (0);
+        return 0;
     return (__bam_lock_subtree(dbc, sp->page, start, stop));
 }
 
@@ -2068,21 +2068,21 @@ static int __bam_lock_subtree( DBC *dbc, PAGE *page, uint32_t indx, uint32_t sto
         if (LEVEL(page) - 1 == LEAFLEVEL) {
             if ((ret = __db_lget(dbc, 0, pgno, DB_LOCK_WRITE, DB_LOCK_NOWAIT, &lock)) != 0) {
                 if (ret == DB_LOCK_DEADLOCK)
-                    return (DB_LOCK_NOTGRANTED);
-                return (ret);
+                    return DB_LOCK_NOTGRANTED;
+                return ret;
             }
         } else {
             if ((ret = __memp_fget(dbp->mpf, &pgno, dbc->thread_info, dbc->txn, 0, &cpage)) != 0)
-                return (ret);
+                return ret;
             ret = __bam_lock_subtree(dbc, cpage, 0, NUM_ENT(cpage));
             if ((t_ret = __memp_fput(dbp->mpf, dbc->thread_info, cpage, dbc->priority)) != 0 &&
                 ret == 0)
                 ret = t_ret;
             if (ret != 0)
-                return (ret);
+                return ret;
         }
     }
-    return (0);
+    return 0;
 }
 
 #ifdef HAVE_FTRUNCATE
@@ -2187,10 +2187,10 @@ err:
     if (pg != NULL && pg != cp->csp->page &&
         (t_ret = __memp_fput(dbp->mpf, dbc->thread_info, pg, dbc->priority)) != 0 && ret == 0)
         ret = t_ret;
-    return (ret);
+    return ret;
 
 retry:
-    return (DB_LOCK_NOTGRANTED);
+    return DB_LOCK_NOTGRANTED;
 }
 
 /*
@@ -2473,7 +2473,7 @@ err:
         ret = t_ret;
     if (start.data != NULL)
         free(start.data);
-    return (ret);
+    return ret;
 }
 
 #endif

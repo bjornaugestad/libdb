@@ -36,5 +36,5 @@ int __os_mkdir(ENV *env, const char *name, int mode)
         if (ret != 0)
             ret = __os_posix_err(ret);
     }
-    return (ret);
+    return ret;
 }

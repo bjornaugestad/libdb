@@ -45,12 +45,12 @@ int __env_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
     if ((ret = __db_fchk(env, "DB_ENV->stat_print", flags,
                          DB_STAT_ALL | DB_STAT_ALLOC | DB_STAT_CLEAR | DB_STAT_SUBSYSTEM)) != 0)
-        return (ret);
+        return ret;
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__env_stat_print(env, flags)), 0, ret);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -67,56 +67,56 @@ static int __env_stat_print(ENV *env, uint32_t flags)
     __db_msg(env, "%.24s\tLocal time", __os_ctime(&now, time_buf));
 
     if ((ret = __env_print_stats(env, flags)) != 0)
-        return (ret);
+        return ret;
 
     if (LF_ISSET(DB_STAT_ALL) && (ret = __env_print_all(env, flags)) != 0)
-        return (ret);
+        return ret;
 
     if ((ret = __env_print_thread(env)) != 0)
-        return (ret);
+        return ret;
 
     if ((ret = __env_print_fh(env)) != 0)
-        return (ret);
+        return ret;
 
     if (!LF_ISSET(DB_STAT_SUBSYSTEM))
-        return (0);
+        return 0;
 
     if (LOGGING_ON(env)) {
         __db_msg(env, "%s", DB_GLOBAL(db_line));
         if ((ret = __log_stat_print(env, flags)) != 0)
-            return (ret);
+            return ret;
 
         __db_msg(env, "%s", DB_GLOBAL(db_line));
         if ((ret = __dbreg_stat_print(env, flags)) != 0)
-            return (ret);
+            return ret;
     }
 
     if (LOCKING_ON(env)) {
         __db_msg(env, "%s", DB_GLOBAL(db_line));
         if ((ret = __lock_stat_print(env, flags)) != 0)
-            return (ret);
+            return ret;
     }
 
     if (MPOOL_ON(env)) {
         __db_msg(env, "%s", DB_GLOBAL(db_line));
         if ((ret = __memp_stat_print(env, flags)) != 0)
-            return (ret);
+            return ret;
     }
 
     if (REP_ON(env)) {
         __db_msg(env, "%s", DB_GLOBAL(db_line));
         if ((ret = __rep_stat_print(env, flags)) != 0)
-            return (ret);
+            return ret;
 #ifdef HAVE_REPLICATION_THREADS
         if ((ret = __repmgr_stat_print(env, flags)) != 0)
-            return (ret);
+            return ret;
 #endif
     }
 
     if (TXN_ON(env)) {
         __db_msg(env, "%s", DB_GLOBAL(db_line));
         if ((ret = __txn_stat_print(env, flags)) != 0)
-            return (ret);
+            return ret;
     }
 
 #ifdef HAVE_MUTEX_SUPPORT
@@ -128,11 +128,11 @@ static int __env_stat_print(ENV *env, uint32_t flags)
     if (MUTEX_ON(env)) {
         __db_msg(env, "%s", DB_GLOBAL(db_line));
         if ((ret = __mutex_stat_print(env, flags)) != 0)
-            return (ret);
+            return ret;
     }
 #endif
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -174,7 +174,7 @@ static int __env_print_stats(ENV *env, uint32_t flags)
     __db_dlbytes(env, "Current region size", (u_long)0, (u_long)0, (u_long)infop->rp->size);
     __db_dlbytes(env, "Maximum region size", (u_long)0, (u_long)0, (u_long)infop->rp->max);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -192,7 +192,7 @@ static int __env_print_all(ENV *env, uint32_t flags)
     if ((t_ret = __env_print_env_all(env, flags)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -329,7 +329,7 @@ static int __env_print_dbenv_all(ENV *env, uint32_t flags)
 
     __db_prflags(env, NULL, dbenv->flags, db_env_fn, NULL, "\tPublic environment flags");
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -442,22 +442,22 @@ static int __env_print_env_all(ENV *env, uint32_t flags)
     __db_msg(env, "%.24s\tReplication timestamp",
              renv->rep_timestamp == 0 ? "!Set" : __os_ctime(&renv->rep_timestamp, time_buf));
 
-    return (0);
+    return 0;
 }
 
 static char *__env_thread_state_print(DB_THREAD_STATE state)
 {
     switch (state) {
     case THREAD_ACTIVE:
-        return ("active");
+        return "active";
     case THREAD_BLOCKED:
-        return ("blocked");
+        return "blocked";
     case THREAD_BLOCKED_DEAD:
-        return ("blocked and dead");
+        return "blocked and dead";
     case THREAD_OUT:
-        return ("out");
+        return "out";
     default:
-        return ("unknown");
+        return "unknown";
     }
     /* NOTREACHED */
 }
@@ -484,7 +484,7 @@ static int __env_print_thread(ENV *env)
 
     /* The thread table may not be configured. */
     if ((htab = env->thr_hashtab) == NULL)
-        return (0);
+        return 0;
 
     dbmp = env->mp_handle;
     __db_msg(env, "%s", DB_GLOBAL(db_line));
@@ -516,7 +516,7 @@ static int __env_print_thread(ENV *env)
                 __db_msg(env, "\t\tpins: %lu", (u_long)bhp->pgno);
             }
         }
-    return (0);
+    return 0;
 }
 
 /*
@@ -528,7 +528,7 @@ static int __env_print_fh(ENV *env)
     DB_FH *fhp;
 
     if (TAILQ_FIRST(&env->fdlist) == NULL)
-        return (0);
+        return 0;
 
     __db_msg(env, "%s", DB_GLOBAL(db_line));
     __db_msg(env, "Environment file handle information");
@@ -540,7 +540,7 @@ static int __env_print_fh(ENV *env)
 
     MUTEX_UNLOCK(env, env->mtx_env);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -684,7 +684,7 @@ const char *__env_regenv_tag(ENV *env, db_mutex_t mutex, char *buf, size_t len)
 
     if (env->reginfo == NULL || mutex == MUTEX_INVALID ||
         (regenv = ((REGENV *)env->reginfo->primary)->mtx_regenv) != mutex)
-        return (NULL);
+        return NULL;
     lk = env->lk_handle != NULL &&
          ((DB_LOCKREGION *)env->lk_handle->reginfo.primary)->mtx_region == regenv;
     tx = env->tx_handle != NULL &&
@@ -692,7 +692,7 @@ const char *__env_regenv_tag(ENV *env, db_mutex_t mutex, char *buf, size_t len)
     lg = env->lg_handle != NULL && ((LOG *)env->lg_handle->reginfo.primary)->mtx_region == regenv;
     (void)snprintf(buf, len, "env latch mtx_regenv, shared by%s%s%s", lk ? " lock" : "",
                    tx ? " txn" : "", lg ? " log" : "");
-    return (buf);
+    return buf;
 }
 
 /*
@@ -812,21 +812,21 @@ static const char *__reg_type(reg_type_t t)
 {
     switch (t) {
     case REGION_TYPE_ENV:
-        return ("Environment");
+        return "Environment";
     case REGION_TYPE_LOCK:
-        return ("Lock");
+        return "Lock";
     case REGION_TYPE_LOG:
-        return ("Log");
+        return "Log";
     case REGION_TYPE_MPOOL:
-        return ("Mpool");
+        return "Mpool";
     case REGION_TYPE_MUTEX:
-        return ("Mutex");
+        return "Mutex";
     case REGION_TYPE_TXN:
-        return ("Transaction");
+        return "Transaction";
     case INVALID_REGION_TYPE:
-        return ("Invalid");
+        return "Invalid";
     }
-    return ("Unknown");
+    return "Unknown";
 }
 
 #else /* !HAVE_STATISTICS */
@@ -837,7 +837,7 @@ static const char *__reg_type(reg_type_t t)
 int __db_stat_not_built(ENV *env)
 {
     __db_errx(env, DB_STR("1554", "Library build did not include statistics support"));
-    return (DB_OPNOTSUP);
+    return DB_OPNOTSUP;
 }
 
 int __env_stat_print_pp( DB_ENV *dbenv, uint32_t flags)

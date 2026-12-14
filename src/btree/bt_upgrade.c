@@ -48,11 +48,11 @@ int __bam_30_btreemeta(DB *dbp, char *real_name, uint8_t *buf)
     newmeta->dbmeta.version = 7;
     /* Replace the unique ID. */
     if ((ret = __os_fileid(env, real_name, 1, buf + 36)) != 0)
-        return (ret);
+        return ret;
 
     newmeta->root = 1;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -94,7 +94,7 @@ int __bam_31_btreemeta(DB *dbp, char *real_name, uint32_t flags, DB_FH *fhp, PAG
         F_SET(&newmeta->dbmeta, BTM_DUPSORT);
 
     *dirtyp = 1;
-    return (0);
+    return 0;
 }
 
 /*
@@ -126,5 +126,5 @@ int __bam_31_lbtree(DB *dbp, char *real_name, uint32_t flags, DB_FH *fhp, PAGE *
         }
     }
 
-    return (ret);
+    return ret;
 }

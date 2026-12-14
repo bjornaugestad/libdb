@@ -144,7 +144,7 @@ retry:
                 memset(&request, 0, sizeof(request));
                 request.op = DB_LOCK_PUT_READ;
                 if ((ret = __lock_vec(env, lip, 0, &request, 1, NULL)) != 0)
-                    return (ret);
+                    return ret;
             } else
                 UNLOCK_LOCKERS(env, lrp);
 
@@ -156,11 +156,11 @@ retry:
 			 * it.
 			 */
             if (lip->id < TXN_MINIMUM && (ret = __lock_freelocker(lt, lip)) != 0)
-                return (ret);
+                return ret;
             goto retry;
         }
 
     UNLOCK_LOCKERS(env, lrp);
 
-    return (ret);
+    return ret;
 }

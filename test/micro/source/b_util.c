@@ -13,30 +13,30 @@ static int testdir_remove(char *);
 int b_util_have_hash()
 {
 #if defined(HAVE_HASH) || DB_VERSION_MAJOR < 4 || DB_VERSION_MAJOR == 4 && DB_VERSION_MINOR < 2
-    return (0);
+    return 0;
 #else
     fprintf(stderr, "library build did not include support for the Hash access method\n");
-    return (1);
+    return 1;
 #endif
 }
 
 int b_util_have_heap()
 {
 #if defined(HAVE_HEAP) || DB_VERSION_MAJOR < 5 || DB_VERSION_MAJOR == 5 && DB_VERSION_MINOR < 2
-    return (0);
+    return 0;
 #else
     fprintf(stderr, "library build did not include support for the Heap access method\n");
-    return (1);
+    return 1;
 #endif
 }
 
 int b_util_have_queue()
 {
 #if defined(HAVE_QUEUE) || DB_VERSION_MAJOR < 4 || DB_VERSION_MAJOR == 4 && DB_VERSION_MINOR < 2
-    return (0);
+    return 0;
 #else
     fprintf(stderr, "library build did not include support for the Queue access method\n");
-    return (1);
+    return 1;
 #endif
 }
 
@@ -54,9 +54,9 @@ int b_util_dir_setup()
     if ((ret = mkdir(TESTDIR, 0755)) != 0) {
 #endif
         fprintf(stderr, "%s: %s: %s\n", progname, TESTDIR, db_strerror(ret));
-        return (1);
+        return 1;
     }
-    return (0);
+    return 0;
 }
 
 #if DB_VERSION_MAJOR > 4 || DB_VERSION_MAJOR == 4 && DB_VERSION_MINOR > 4
@@ -75,7 +75,7 @@ int b_util_dir_teardown()
 
     if (OS_EXISTS(NULL, TESTFILE, NULL) == 0 && (ret = b_util_unlink(TESTFILE)) != 0) {
         fprintf(stderr, "%s: %s: %s\n", progname, TESTFILE, db_strerror(ret));
-        return (1);
+        return 1;
     }
     return (testdir_remove(TESTDIR) ? 1 : 0);
 }
@@ -96,15 +96,15 @@ char *dir;
 
     /* If the directory doesn't exist, we're done. */
     if (OS_EXISTS(NULL, dir, &isdir) != 0)
-        return (0);
+        return 0;
 
     /* Get a list of the directory contents. */
 #if DB_VERSION_MAJOR > 4 || DB_VERSION_MAJOR == 4 && DB_VERSION_MINOR > 6
     if ((ret = __os_dirlist(NULL, dir, 0, &names, &cnt)) != 0)
-        return (ret);
+        return ret;
 #else
     if ((ret = __os_dirlist(NULL, dir, &names, &cnt)) != 0)
-        return (ret);
+        return ret;
 #endif
     /* Go through the file name list, remove each file in the list */
     for (i = 0; i < cnt; ++i) {
@@ -126,7 +126,7 @@ file_err:
 	 */
     if (i == cnt && (ret = rmdir(dir)) != 0)
         fprintf(stderr, "%s: %s: %s\n", progname, dir, db_strerror(errno));
-    return (ret);
+    return ret;
 }
 
 void b_util_abort()

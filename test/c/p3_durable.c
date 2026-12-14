@@ -92,7 +92,7 @@ static int open_env(DB_ENV **dbenvp, uint32_t extra, int want_direct, int *unsup
     *unsuppp = 0;
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "db_env_create: %s\n", db_strerror(ret));
-        return (ret);
+        return ret;
     }
     dbenv->set_errfile(dbenv, stderr);
     dbenv->set_errpfx(dbenv, "p3_durable");
@@ -108,7 +108,7 @@ static int open_env(DB_ENV **dbenvp, uint32_t extra, int want_direct, int *unsup
         /* EINVAL here means the library has no O_DIRECT support. */
         *unsuppp = 1;
         (void)dbenv->close(dbenv, 0);
-        return (ret);
+        return ret;
     }
 
     if ((ret = dbenv->open(dbenv, HOME,
@@ -117,10 +117,10 @@ static int open_env(DB_ENV **dbenvp, uint32_t extra, int want_direct, int *unsup
                            0600)) != 0) {
         fprintf(stderr, "DB_ENV->open: %s\n", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
-        return (ret);
+        return ret;
     }
     *dbenvp = dbenv;
-    return (0);
+    return 0;
 }
 
 static int open_db(DB_ENV *dbenv, DB **dbpp, uint32_t flags)
@@ -129,15 +129,15 @@ static int open_db(DB_ENV *dbenv, DB **dbpp, uint32_t flags)
     int ret;
 
     if ((ret = db_create(&dbp, dbenv, 0)) != 0)
-        return (ret);
+        return ret;
     (void)dbp->set_pagesize(dbp, PAGESIZE);
     if ((ret = dbp->open(dbp, NULL, DBFILE, NULL, DB_BTREE, DB_CREATE | DB_THREAD | flags, 0600)) !=
         0) {
         (void)dbp->close(dbp, 0);
-        return (ret);
+        return ret;
     }
     *dbpp = dbp;
-    return (0);
+    return 0;
 }
 
 /*
@@ -161,20 +161,20 @@ static int m_writer(const char *name, int n)
             verdict(name, "SKIP",
                     "no O_DIRECT support in this "
                     "library (built without --enable-o_direct)");
-            return (0);
+            return 0;
         }
         verdict(name, "FAIL", "env open under DB_LOG_DIRECT: %s", db_strerror(ret));
-        return (1);
+        return 1;
     }
     if ((ret = open_db(dbenv, &dbp, DB_AUTO_COMMIT)) != 0) {
         verdict(name, "FAIL", "DB->open under DB_LOG_DIRECT: %s (%d)", db_strerror(ret), ret);
-        return (1);
+        return 1;
     }
 
     for (i = 0; i < n; i++) {
         if ((ret = dbenv->txn_begin(dbenv, NULL, &txn, 0)) != 0) {
             verdict(name, "FAIL", "txn_begin %d: %s", i, db_strerror(ret));
-            return (1);
+            return 1;
         }
         fillval(vbuf, i);
         memset(&key, 0, sizeof(key));
@@ -186,7 +186,7 @@ static int m_writer(const char *name, int n)
         if ((ret = dbp->put(dbp, txn, &key, &data, 0)) != 0) {
             verdict(name, "FAIL", "put %d: %s", i, db_strerror(ret));
             (void)txn->abort(txn);
-            return (1);
+            return 1;
         }
         /*
 		 * DB_TXN_SYNC: this commit is acked durable.  If the record is
@@ -194,7 +194,7 @@ static int m_writer(const char *name, int n)
 		 */
         if ((ret = txn->commit(txn, DB_TXN_SYNC)) != 0) {
             verdict(name, "FAIL", "commit %d: %s", i, db_strerror(ret));
-            return (1);
+            return 1;
         }
         printf("DURABLE-ACK %d\n", i);
     }
@@ -232,14 +232,14 @@ static int m_verify(const char *name, int n)
     if ((ret = open_env(&dbenv, DB_RECOVER, 1, &unsupp)) != 0) {
         if (unsupp) {
             verdict(name, "SKIP", "no O_DIRECT support");
-            return (0);
+            return 0;
         }
         verdict(name, "FAIL", "DB_RECOVER open: %s", db_strerror(ret));
-        return (1);
+        return 1;
     }
     if ((ret = open_db(dbenv, &dbp, 0)) != 0) {
         verdict(name, "FAIL", "DB->open after recovery: %s", db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     missing = wrong = 0;
@@ -280,7 +280,7 @@ static int m_verify(const char *name, int n)
         verdict(name, "FAIL", "DB->close: %s", db_strerror(ret));
     if ((ret = dbenv->close(dbenv, 0)) != 0)
         verdict(name, "FAIL", "DB_ENV->close: %s", db_strerror(ret));
-    return (fails != 0);
+    return fails != 0;
 }
 
 /* ------------------------------------------------------------------------- */
@@ -320,10 +320,10 @@ static void *worker(void *a)
         if ((ret = txn->commit(txn, DB_TXN_SYNC)) != 0)
             goto err;
     }
-    return (NULL);
+    return NULL;
 err:
     w->ret = ret;
-    return (NULL);
+    return NULL;
 }
 
 /*
@@ -345,14 +345,14 @@ static int m_group(const char *name, int want_direct)
     if ((ret = open_env(&dbenv, 0, want_direct, &unsupp)) != 0) {
         if (unsupp) {
             verdict(name, "SKIP", "no O_DIRECT support");
-            return (0);
+            return 0;
         }
         verdict(name, "FAIL", "env open: %s", db_strerror(ret));
-        return (1);
+        return 1;
     }
     if ((ret = open_db(dbenv, &dbp, DB_AUTO_COMMIT)) != 0) {
         verdict(name, "FAIL", "DB->open: %s (%d)", db_strerror(ret), ret);
-        return (1);
+        return 1;
     }
 
     for (i = 0; i < NTHREADS; i++) {
@@ -362,7 +362,7 @@ static int m_group(const char *name, int want_direct)
         wa[i].ret = 0;
         if (pthread_create(&th[i], NULL, worker, &wa[i]) != 0) {
             verdict(name, "FAIL", "pthread_create %d", i);
-            return (1);
+            return 1;
         }
     }
     for (i = 0; i < NTHREADS; i++)
@@ -370,12 +370,12 @@ static int m_group(const char *name, int want_direct)
     for (i = 0; i < NTHREADS; i++)
         if (wa[i].ret != 0) {
             verdict(name, "FAIL", "thread %d: %s", i, db_strerror(wa[i].ret));
-            return (1);
+            return 1;
         }
 
     if ((ret = dbenv->log_stat(dbenv, &sp, 0)) != 0) {
         verdict(name, "FAIL", "log_stat: %s", db_strerror(ret));
-        return (1);
+        return 1;
     }
     ncommit = NTHREADS * PER_THREAD;
     /*
@@ -415,7 +415,7 @@ static int m_group(const char *name, int want_direct)
         verdict(name, "FAIL", "DB->close: %s", db_strerror(ret));
     if ((ret = dbenv->close(dbenv, 0)) != 0)
         verdict(name, "FAIL", "DB_ENV->close: %s", db_strerror(ret));
-    return (fails != 0);
+    return fails != 0;
 }
 
 int main(int argc, char *argv[])
@@ -426,7 +426,7 @@ int main(int argc, char *argv[])
     if (argc < 2) {
         fprintf(stderr, "usage: p3_durable "
                         "writer N | verify N | group {direct|buffered}\n");
-        return (2);
+        return 2;
     }
     mode = argv[1];
     n = argc > 2 ? atoi(argv[2]) : 0;
@@ -439,7 +439,7 @@ int main(int argc, char *argv[])
         rc = m_group(mode, argc > 2 && strcmp(argv[2], "buffered") == 0 ? 0 : 1);
     else {
         fprintf(stderr, "unknown mode: %s\n", mode);
-        return (2);
+        return 2;
     }
-    return (rc != 0 || fails != 0 ? 1 : 0);
+    return rc != 0 || fails != 0 ? 1 : 0;
 }

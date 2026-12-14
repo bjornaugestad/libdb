@@ -46,7 +46,7 @@ static int __db_fname_cache()
 
     if (cached == -1)
         cached = getenv("DB_NO_FNAME_CACHE") != NULL ? 0 : 1;
-    return (cached);
+    return cached;
 }
 
 /*
@@ -95,8 +95,8 @@ int __db_cq_active_any(DB *dbp)
 
     for (i = 0; i < DB_CURSOR_NPART; i++)
         if (TAILQ_FIRST(&dbp->cq_parts[i].active_queue) != NULL)
-            return (1);
-    return (0);
+            return 1;
+    return 0;
 }
 
 /*
@@ -152,7 +152,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
         ret = __txn_record_fname(env, txn, dbp->log_filename);
         MUTEX_UNLOCK(env, dbp->mutex);
         if (ret != 0)
-            return (ret);
+            return ret;
     }
 #endif
 
@@ -167,7 +167,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
 
     if (dbc == NULL) {
         if ((ret = __os_calloc(env, 1, sizeof(DBC), &dbc)) != 0)
-            return (ret);
+            return ret;
         allocated = 1;
         dbc->flags = 0;
         dbc->part = part;
@@ -476,12 +476,12 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
     CQ_UNLOCK(env, cqp);
 
     *dbcp = dbc;
-    return (0);
+    return 0;
 
 err:
     if (allocated)
         __os_free(env, dbc);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -520,7 +520,7 @@ int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
     else
         cursor_flags |= DB_CURSOR_TRANSIENT;
     if ((ret = __db_cursor(dbp, ip, txn, &dbc, cursor_flags)) != 0)
-        return (ret);
+        return ret;
 
     DEBUG_LWRITE(dbc, txn, "DB->put", key, data, flags);
     PERFMON6(env, db, put, dbp->fname, dbp->dname, txn == NULL ? 0 : txn->txnid, key, data, flags);
@@ -636,7 +636,7 @@ err: /* Close the cursor. */
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -657,7 +657,7 @@ int __db_del( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, uint32_t flags
     if (LF_ISSET(DB_MULTIPLE | DB_MULTIPLE_KEY))
         cursor_flags |= DB_CURSOR_BULK;
     if ((ret = __db_cursor(dbp, ip, txn, &dbc, cursor_flags)) != 0)
-        return (ret);
+        return ret;
 
     DEBUG_LWRITE(dbc, txn, "DB->del", key, NULL, flags);
     PERFMON5(env, db, del, dbp->fname, dbp->dname, txn == NULL ? 0 : txn->txnid, key, flags);
@@ -818,7 +818,7 @@ err: /* Discard the cursor. */
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -835,7 +835,7 @@ int __db_sync(DB *dbp)
 
     /* If the database was read-only, we're done. */
     if (F_ISSET(dbp, DB_AM_RDONLY))
-        return (0);
+        return 0;
 
     /* If it's a Recno tree, write the backing source text file. */
     if (dbp->type == DB_RECNO)
@@ -843,7 +843,7 @@ int __db_sync(DB *dbp)
 
     /* If the database was never backed by a database file, we're done. */
     if (F_ISSET(dbp, DB_AM_INMEM))
-        return (ret);
+        return ret;
 #ifdef HAVE_PARTITION
     if (DB_IS_PARTITIONED(dbp))
         ret = __partition_sync(dbp);
@@ -856,7 +856,7 @@ int __db_sync(DB *dbp)
         if ((t_ret = __memp_fsync(dbp->mpf)) != 0 && ret == 0)
             ret = t_ret;
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1020,7 +1020,7 @@ err:
         FREE_IF_NEEDED(env, tskeyp);
     FREE_IF_NEEDED(env, &skey);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -1108,7 +1108,7 @@ int __db_associate_foreign(DB *fdbp, DB *pdbp,
     ret = 0;
 
     if ((ret = __os_malloc(env, sizeof(DB_FOREIGN_INFO), &f_info)) != 0) {
-        return (ret);
+        return ret;
     }
     memset(f_info, 0, sizeof(DB_FOREIGN_INFO));
 
@@ -1137,16 +1137,16 @@ int __db_associate_foreign(DB *fdbp, DB *pdbp,
 	* of primaries.
 	*/
     if (pdbp->s_foreign != NULL)
-        return (EINVAL);
+        return EINVAL;
     pdbp->s_foreign = fdbp;
 
-    return (ret);
+    return ret;
 }
 
 static int __dbc_set_priority(DBC *dbc, DB_CACHE_PRIORITY priority)
 {
     dbc->priority = priority;
-    return (0);
+    return 0;
 }
 
 static int __dbc_get_priority(DBC *dbc, DB_CACHE_PRIORITY *priority)
@@ -1156,5 +1156,5 @@ static int __dbc_get_priority(DBC *dbc, DB_CACHE_PRIORITY *priority)
     else
         *priority = dbc->priority;
 
-    return (0);
+    return 0;
 }

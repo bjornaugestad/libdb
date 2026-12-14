@@ -113,8 +113,8 @@ int main()
     if (failures == 0) {
         printf("test_sim_rng: PASS (determinism, seed-sensitivity, "
                "stream-independence, guard)\n");
-        return (EXIT_SUCCESS);
+        return EXIT_SUCCESS;
     }
     fprintf(stderr, "test_sim_rng: FAIL (%d checks)\n", failures);
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }

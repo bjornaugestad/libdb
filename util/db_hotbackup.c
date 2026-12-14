@@ -67,7 +67,7 @@ char *argv[];
         ++progname;
 
     if ((ret = version_check()) != 0)
-        return (ret);
+        return ret;
 
     /* We default to the safe environment copy. */
     env_copy = 1;
@@ -120,7 +120,7 @@ char *argv[];
                 fprintf(stderr, "%s: %s", progname,
                         DB_STR("5133", "Password may not be specified twice\n"));
                 free(passwd);
-                return (EXIT_FAILURE);
+                return EXIT_FAILURE;
             }
             passwd = strdup(optarg);
             memset(optarg, 0, strlen(optarg));
@@ -336,7 +336,7 @@ clean:
     if (passwd != NULL)
         free(passwd);
 
-    return (exitval == 0 ? EXIT_SUCCESS : EXIT_FAILURE);
+    return exitval == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 /*
@@ -361,7 +361,7 @@ int verbose;
 	 */
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "%s: db_env_create: %s\n", progname, db_strerror(ret));
-        return (1);
+        return 1;
     }
 
     if (verbose) {
@@ -375,7 +375,7 @@ int verbose;
     /* Any created intermediate directories are created private. */
     if ((ret = dbenv->set_intermediate_dir_mode(dbenv, "rwx------")) != 0) {
         dbenv->err(dbenv, ret, "DB_ENV->set_intermediate_dir_mode");
-        return (1);
+        return 1;
     }
 
     /*
@@ -384,13 +384,13 @@ int verbose;
 	 */
     if (log_dirp != NULL && *log_dirp != NULL && (ret = dbenv->set_lg_dir(dbenv, *log_dirp)) != 0) {
         dbenv->err(dbenv, ret, "DB_ENV->set_lg_dir: %s", *log_dirp);
-        return (1);
+        return 1;
     }
 
     /* Optionally set the password. */
     if (passwd != NULL && (ret = dbenv->set_encrypt(dbenv, passwd, DB_ENCRYPT_AES)) != 0) {
         dbenv->err(dbenv, ret, "DB_ENV->set_encrypt");
-        return (1);
+        return 1;
     }
 
     switch (which) {
@@ -419,7 +419,7 @@ int verbose;
 
                 if ((ret = dbenv->add_data_dir(dbenv, *data_dir)) != 0) {
                     dbenv->err(dbenv, ret, "DB_ENV->add_data_dir: %s", *data_dir);
-                    return (1);
+                    return 1;
                 }
             }
         }
@@ -434,7 +434,7 @@ int verbose;
                                 DB_CREATE | DB_INIT_LOG | DB_INIT_TXN | DB_PRIVATE | DB_USE_ENVIRON,
                                 0)) != 0)) {
             dbenv->err(dbenv, ret, "DB_ENV->open: %s", home);
-            return (1);
+            return 1;
         }
         if (log_dirp != NULL) {
             (void)dbenv->get_lg_dir(dbenv, &log_dir);
@@ -472,7 +472,7 @@ int verbose;
 		 */
         if ((ret = dbenv->set_cachesize(dbenv, 0, 64 * 1024 * 10, 0)) != 0) {
             dbenv->err(dbenv, ret, "DB_ENV->set_cachesize: %s", home);
-            return (1);
+            return 1;
         }
         if (verbose == 1)
             (void)dbenv->set_verbose(dbenv, DB_VERB_RECOVERY, 1);
@@ -481,20 +481,20 @@ int verbose;
                                    DB_RECOVER_FATAL | DB_USE_ENVIRON,
                                0)) != 0) {
             dbenv->err(dbenv, ret, "DB_ENV->open: %s", home);
-            return (1);
+            return 1;
         }
         break;
     }
 
     *dbenvp = dbenv;
-    return (0);
+    return 0;
 }
 
 int usage()
 {
     (void)fprintf(stderr, "usage: %s [-cDuVv]\n\t%s\n", progname,
                   "[-d data_dir ...] [-h home] [-l log_dir] [-P password] -b backup_dir");
-    return (EXIT_FAILURE);
+    return EXIT_FAILURE;
 }
 
 int version_check()
@@ -509,7 +509,7 @@ int version_check()
                 DB_STR_A("5071", "version %d.%d doesn't match library version %d.%d\n",
                          "%d %d %d %d\n"),
                 DB_VERSION_MAJOR, DB_VERSION_MINOR, v_major, v_minor);
-        return (EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
-    return (0);
+    return 0;
 }

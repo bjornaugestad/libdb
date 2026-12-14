@@ -34,7 +34,7 @@ int __memp_env_create(DB_ENV *dbenv)
     dbenv->mp_bytes = 32 * ((8 * 1024) + sizeof(BH)) + 37 * sizeof(DB_MPOOL_HASH);
     dbenv->mp_ncache = 1;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -82,7 +82,7 @@ int __memp_get_cachesize(DB_ENV *dbenv, uint32_t *gbytesp, uint32_t *bytesp, int
             *ncachep = (int)dbenv->mp_ncache;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -127,11 +127,11 @@ int __memp_set_cachesize(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes, int arg
     if (!F_ISSET(env, ENV_OPEN_CALLED)) {
         if (sizeof(roff_t) <= 4 && gbytes / ncache >= 4) {
             __db_errx(env, DB_STR("3003", "individual cache size too large: maximum is 4GB"));
-            return (EINVAL);
+            return EINVAL;
         }
         if (gbytes / ncache > 10000) {
             __db_errx(env, DB_STR("3004", "individual cache size too large: maximum is 10TB"));
-            return (EINVAL);
+            return EINVAL;
         }
     }
 
@@ -164,7 +164,7 @@ int __memp_set_cachesize(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes, int arg
     dbenv->mp_bytes = bytes;
     dbenv->mp_ncache = ncache;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -196,9 +196,9 @@ int __memp_set_config(DB_ENV *dbenv, uint32_t which, int on)
         }
         break;
     default:
-        return (EINVAL);
+        return EINVAL;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -228,9 +228,9 @@ int __memp_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
             *onp = 0;
         break;
     default:
-        return (EINVAL);
+        return EINVAL;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -257,7 +257,7 @@ int __memp_get_mp_max_openfd(DB_ENV *dbenv, int *maxopenfdp)
         ENV_LEAVE(env, ip);
     } else
         *maxopenfdp = dbenv->mp_maxopenfd;
-    return (0);
+    return 0;
 }
 
 /*
@@ -286,7 +286,7 @@ int __memp_set_mp_max_openfd(DB_ENV *dbenv, int maxopenfd)
         ENV_LEAVE(env, ip);
     } else
         dbenv->mp_maxopenfd = maxopenfd;
-    return (0);
+    return 0;
 }
 
 /*
@@ -316,7 +316,7 @@ int __memp_get_mp_max_write(DB_ENV *dbenv, int *maxwritep, db_timeout_t *maxwrit
         *maxwritep = dbenv->mp_maxwrite;
         *maxwrite_sleepp = dbenv->mp_maxwrite_sleep;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -349,7 +349,7 @@ int __memp_set_mp_max_write(DB_ENV *dbenv, int maxwrite, db_timeout_t maxwrite_s
         dbenv->mp_maxwrite = maxwrite;
         dbenv->mp_maxwrite_sleep = maxwrite_sleep;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -376,7 +376,7 @@ int __memp_get_mp_mmapsize(DB_ENV *dbenv, size_t *mp_mmapsizep)
         ENV_LEAVE(env, ip);
     } else
         *mp_mmapsizep = dbenv->mp_mmapsize;
-    return (0);
+    return 0;
 }
 
 /*
@@ -412,7 +412,7 @@ int __memp_set_mp_mmapsize(DB_ENV *dbenv, size_t mp_mmapsize)
         ENV_LEAVE(env, ip);
     } else
         dbenv->mp_mmapsize = (db_size_t)mp_mmapsize;
-    return (0);
+    return 0;
 }
 
 /*
@@ -435,7 +435,7 @@ int __memp_get_mp_pagesize(DB_ENV *dbenv, uint32_t *mp_pagesizep)
     } else {
         *mp_pagesizep = dbenv->mp_pagesize;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -454,7 +454,7 @@ int __memp_set_mp_pagesize(DB_ENV *dbenv, uint32_t mp_pagesize)
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_mp_pagesize");
 
     dbenv->mp_pagesize = mp_pagesize;
-    return (0);
+    return 0;
 }
 
 /*
@@ -476,7 +476,7 @@ int __memp_get_mp_tablesize(DB_ENV *dbenv, uint32_t *mp_tablesizep)
         *mp_tablesizep = mp->htab_buckets;
     } else
         *mp_tablesizep = dbenv->mp_tablesize;
-    return (0);
+    return 0;
 }
 
 /*
@@ -495,7 +495,7 @@ int __memp_set_mp_tablesize(DB_ENV *dbenv, uint32_t mp_tablesize)
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_mp_tablesize");
 
     dbenv->mp_tablesize = mp_tablesize;
-    return (0);
+    return 0;
 }
 
 /*
@@ -517,7 +517,7 @@ int __memp_get_mp_mtxcount(DB_ENV *dbenv, uint32_t *mp_mtxcountp)
         *mp_mtxcountp = mp->htab_mutexes;
     } else
         *mp_mtxcountp = dbenv->mp_mtxcount;
-    return (0);
+    return 0;
 }
 
 /*
@@ -536,7 +536,7 @@ int __memp_set_mp_mtxcount(DB_ENV *dbenv, uint32_t mp_mtxcount)
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_mp_mtxcount");
 
     dbenv->mp_mtxcount = mp_mtxcount;
-    return (0);
+    return 0;
 }
 
 /*
@@ -582,7 +582,7 @@ int __memp_nameop(ENV *env, uint8_t *fileid, const char *newname, const char *fu
     if (!op_is_remove) {
         nlen = strlen(newname);
         if ((ret = __memp_alloc(dbmp, dbmp->reginfo, NULL, nlen + 1, &newname_off, &p)) != 0)
-            return (ret);
+            return ret;
         memcpy(p, newname, nlen + 1);
     }
 
@@ -721,7 +721,7 @@ err:
         if (nhp != NULL && nhp != hp)
             MUTEX_UNLOCK(env, nhp->mtx_hash);
     }
-    return (ret);
+    return ret;
 }
 
 /*
@@ -750,9 +750,9 @@ int __memp_ftruncate(DB_MPOOLFILE *dbmfp, DB_TXN *txn, DB_THREAD_INFO *ip, db_pg
 
     if (pgno > last_pgno) {
         if (LF_ISSET(MP_TRUNC_RECOVER))
-            return (0);
+            return 0;
         __db_errx(env, DB_STR("3005", "Truncate beyond the end of file"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     pg = pgno;
@@ -761,7 +761,7 @@ int __memp_ftruncate(DB_MPOOLFILE *dbmfp, DB_TXN *txn, DB_THREAD_INFO *ip, db_pg
             if (mfp->block_cnt == 0)
                 break;
             if ((ret = __memp_fget(dbmfp, &pg, ip, txn, DB_MPOOL_FREE, &pagep)) != 0)
-                return (ret);
+                return ret;
         } while (pg++ < last_pgno);
 
     /*
@@ -791,7 +791,7 @@ int __memp_ftruncate(DB_MPOOLFILE *dbmfp, DB_TXN *txn, DB_THREAD_INFO *ip, db_pg
     }
     MUTEX_UNLOCK(env, mfp->mutex);
 
-    return (ret);
+    return ret;
 }
 
 #ifdef HAVE_FTRUNCATE
@@ -827,7 +827,7 @@ int __memp_alloc_freelist(DB_MPOOLFILE *dbmfp, uint32_t nelems, db_pgno_t **list
 	 */
     mfp->free_ref++;
     if (mfp->free_size != 0)
-        return (EBUSY);
+        return EBUSY;
 
     /* Allocate at least a few slots. */
     mfp->free_cnt = nelems;
@@ -836,11 +836,11 @@ int __memp_alloc_freelist(DB_MPOOLFILE *dbmfp, uint32_t nelems, db_pgno_t **list
 
     if ((ret = __memp_alloc(dbmp, dbmp->reginfo, NULL, nelems * sizeof(db_pgno_t), &mfp->free_list,
                             &retp)) != 0)
-        return (ret);
+        return ret;
 
     mfp->free_size = nelems * sizeof(db_pgno_t);
     *listp = retp;
-    return (0);
+    return 0;
 }
 
 /*
@@ -861,7 +861,7 @@ int __memp_free_freelist(DB_MPOOLFILE *dbmfp)
 
     DB_ASSERT(env, mfp->free_ref > 0);
     if (--mfp->free_ref > 0)
-        return (0);
+        return 0;
 
     DB_ASSERT(env, mfp->free_size != 0);
 
@@ -872,7 +872,7 @@ int __memp_free_freelist(DB_MPOOLFILE *dbmfp)
     mfp->free_cnt = 0;
     mfp->free_list = 0;
     mfp->free_size = 0;
-    return (0);
+    return 0;
 }
 
 /*
@@ -900,7 +900,7 @@ int __memp_get_freelist(DB_MPOOLFILE *dbmfp, uint32_t *nelemp, db_pgno_t **listp
         *listp = R_ADDR(dbmp->reginfo, mfp->free_list);
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -924,7 +924,7 @@ int __memp_extend_freelist(DB_MPOOLFILE *dbmfp, uint32_t count, db_pgno_t **list
     mfp = dbmfp->mfp;
 
     if (mfp->free_size == 0)
-        return (EINVAL);
+        return EINVAL;
 
     if (count * sizeof(db_pgno_t) > mfp->free_size) {
         size = (size_t)DB_ALIGN(count * sizeof(db_pgno_t), 512);
@@ -937,7 +937,7 @@ int __memp_extend_freelist(DB_MPOOLFILE *dbmfp, uint32_t count, db_pgno_t **list
 #endif
         *listp = R_ADDR(dbmp->reginfo, mfp->free_list);
         if ((ret = __memp_alloc(dbmp, dbmp->reginfo, NULL, size, &mfp->free_list, &retp)) != 0)
-            return (ret);
+            return ret;
         mfp->free_size = (db_size_t)size;
 
         memcpy(retp, *listp, mfp->free_cnt * sizeof(db_pgno_t));
@@ -950,7 +950,7 @@ int __memp_extend_freelist(DB_MPOOLFILE *dbmfp, uint32_t count, db_pgno_t **list
     mfp->free_cnt = count;
     *listp = R_ADDR(dbmp->reginfo, mfp->free_list);
 
-    return (0);
+    return 0;
 }
 #endif
 
@@ -971,5 +971,5 @@ int __memp_set_last_pgno(DB_MPOOLFILE *dbmfp, db_pgno_t pgno)
             dbmfp->mfp->last_pgno = pgno;
         MUTEX_UNLOCK(dbmfp->env, mfp->mutex);
     }
-    return (0);
+    return 0;
 }

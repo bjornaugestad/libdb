@@ -173,7 +173,7 @@ err:
     if (page != NULL)
         __os_free(dbp->env, page);
 
-    return (ret);
+    return ret;
 }
 
 /*
@@ -194,7 +194,7 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
         child_bi = GET_BINTERNAL(dbp, page, 0);
         if (P_FREESPACE(dbp, ipage) < BINTERNAL_PSIZE(child_bi->len)) {
             *nomemp = 1;
-            return (0);
+            return 0;
         }
         inp[indx] = HOFFSET(ipage) -= BINTERNAL_SIZE(child_bi->len);
         p = P_ENTRY(dbp, ipage, indx);
@@ -210,7 +210,7 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
         /* Increment the overflow ref count. */
         if (B_TYPE(child_bi->type) == B_OVERFLOW)
             if ((ret = __db_up_ovref(dbp, fhp, ((BOVERFLOW *)(child_bi->data))->pgno)) != 0)
-                return (ret);
+                return ret;
         break;
     case P_LDUP:
         child_bk = GET_BKEYDATA(dbp, page, 0);
@@ -218,7 +218,7 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
         case B_KEYDATA:
             if (P_FREESPACE(dbp, ipage) < BINTERNAL_PSIZE(child_bk->len)) {
                 *nomemp = 1;
-                return (0);
+                return 0;
             }
             inp[indx] = HOFFSET(ipage) -= BINTERNAL_SIZE(child_bk->len);
             p = P_ENTRY(dbp, ipage, indx);
@@ -234,7 +234,7 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
         case B_OVERFLOW:
             if (P_FREESPACE(dbp, ipage) < BINTERNAL_PSIZE(BOVERFLOW_SIZE)) {
                 *nomemp = 1;
-                return (0);
+                return 0;
             }
             inp[indx] = HOFFSET(ipage) -= BINTERNAL_SIZE(BOVERFLOW_SIZE);
             p = P_ENTRY(dbp, ipage, indx);
@@ -249,7 +249,7 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
 
             /* Increment the overflow ref count. */
             if ((ret = __db_up_ovref(dbp, fhp, ((BOVERFLOW *)child_bk)->pgno)) != 0)
-                return (ret);
+                return ret;
             break;
         default:
             return (__db_pgfmt(dbp->env, PGNO(page)));
@@ -259,7 +259,7 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
         return (__db_pgfmt(dbp->env, PGNO(page)));
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -274,7 +274,7 @@ static int __db_build_ri(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
     inp = P_INP(dbp, ipage);
     if (P_FREESPACE(dbp, ipage) < RINTERNAL_PSIZE) {
         *nomemp = 1;
-        return (0);
+        return 0;
     }
 
     ri.pgno = PGNO(page);
@@ -282,7 +282,7 @@ static int __db_build_ri(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
     inp[indx] = HOFFSET(ipage) -= RINTERNAL_SIZE;
     memcpy(P_ENTRY(dbp, ipage, indx), &ri, RINTERNAL_SIZE);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -297,7 +297,7 @@ static int __db_up_ovref(DB *dbp, DB_FH *fhp, db_pgno_t pgno)
 
     /* Allocate room to hold a page. */
     if ((ret = __os_malloc(dbp->env, dbp->pgsize, &page)) != 0)
-        return (ret);
+        return ret;
 
     GET_PAGE(dbp, fhp, pgno, page);
     ++OV_REF(page);
@@ -306,5 +306,5 @@ static int __db_up_ovref(DB *dbp, DB_FH *fhp, db_pgno_t pgno)
 err:
     __os_free(dbp->env, page);
 
-    return (ret);
+    return ret;
 }

@@ -35,7 +35,7 @@ int __memp_fcreate_pp(DB_ENV *dbenv, DB_MPOOLFILE **retp, uint32_t flags)
 
     /* Validate arguments. */
     if ((ret = __db_fchk(env, "DB_ENV->memp_fcreate", flags, DB_VERIFY)) != 0)
-        return (ret);
+        return ret;
 
     /* We look the other way on mpool operations if we're verifying. */
     if (REP_ON(env) && !LF_ISSET(DB_VERIFY)) {
@@ -43,13 +43,13 @@ int __memp_fcreate_pp(DB_ENV *dbenv, DB_MPOOLFILE **retp, uint32_t flags)
             env,
             DB_STR("3029",
                    "DB_ENV->memp_fcreate: method not permitted when replication is configured"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     ENV_ENTER(env, ip);
     ret = __memp_fcreate(env, retp);
     ENV_LEAVE(env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
@@ -65,7 +65,7 @@ int __memp_fcreate(ENV *env, DB_MPOOLFILE **retp)
 
     /* Allocate and initialize the per-process structure. */
     if ((ret = __os_calloc(env, 1, sizeof(DB_MPOOLFILE), &dbmfp)) != 0)
-        return (ret);
+        return ret;
 
     dbmfp->ref = 1;
     dbmfp->lsn_offset = DB_LSN_OFF_NOTSET;
@@ -96,7 +96,7 @@ int __memp_fcreate(ENV *env, DB_MPOOLFILE **retp)
     dbmfp->sync = __memp_fsync_pp;
 
     *retp = dbmfp;
-    return (0);
+    return 0;
 }
 
 /*
@@ -106,7 +106,7 @@ int __memp_fcreate(ENV *env, DB_MPOOLFILE **retp)
 static int __memp_get_clear_len(DB_MPOOLFILE *dbmfp, uint32_t *clear_lenp)
 {
     *clear_lenp = dbmfp->clear_len;
-    return (0);
+    return 0;
 }
 
 /*
@@ -120,7 +120,7 @@ int __memp_set_clear_len(DB_MPOOLFILE *dbmfp, uint32_t clear_len)
     MPF_ILLEGAL_AFTER_OPEN(dbmfp, "DB_MPOOLFILE->set_clear_len");
 
     dbmfp->clear_len = clear_len;
-    return (0);
+    return 0;
 }
 
 /*
@@ -133,11 +133,11 @@ int __memp_get_fileid(DB_MPOOLFILE *dbmfp, uint8_t *fileid)
 {
     if (!F_ISSET(dbmfp, MP_FILEID_SET)) {
         __db_errx(dbmfp->env, DB_STR("3030", "get_fileid: file ID not set"));
-        return (EINVAL);
+        return EINVAL;
     }
 
     memcpy(fileid, dbmfp->fileid, DB_FILE_ID_LEN);
-    return (0);
+    return 0;
 }
 
 /*
@@ -153,7 +153,7 @@ int __memp_set_fileid(DB_MPOOLFILE *dbmfp, uint8_t *fileid)
     memcpy(dbmfp->fileid, fileid, DB_FILE_ID_LEN);
     F_SET(dbmfp, MP_FILEID_SET);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -178,7 +178,7 @@ int __memp_get_flags(DB_MPOOLFILE *dbmfp, uint32_t *flagsp)
         if (mfp->unlink_on_close)
             FLD_SET(*flagsp, DB_MPOOL_UNLINK);
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -218,10 +218,10 @@ int __memp_set_flags(DB_MPOOLFILE *dbmfp, uint32_t flags, int onoff)
     default:
         if ((ret = __db_fchk(env, "DB_MPOOLFILE->set_flags", flags,
                              DB_MPOOL_NOFILE | DB_MPOOL_UNLINK)) != 0)
-            return (ret);
+            return ret;
         break;
     }
-    return (0);
+    return 0;
 }
 
 /*
@@ -233,7 +233,7 @@ int __memp_set_flags(DB_MPOOLFILE *dbmfp, uint32_t flags, int onoff)
 int __memp_get_ftype(DB_MPOOLFILE *dbmfp, int *ftypep)
 {
     *ftypep = dbmfp->ftype;
-    return (0);
+    return 0;
 }
 
 /*
@@ -247,7 +247,7 @@ int __memp_set_ftype(DB_MPOOLFILE *dbmfp, int ftype)
     MPF_ILLEGAL_AFTER_OPEN(dbmfp, "DB_MPOOLFILE->set_ftype");
 
     dbmfp->ftype = ftype;
-    return (0);
+    return 0;
 }
 
 /*
@@ -257,7 +257,7 @@ int __memp_set_ftype(DB_MPOOLFILE *dbmfp, int ftype)
 static int __memp_get_lsn_offset(DB_MPOOLFILE *dbmfp, int32_t *lsn_offsetp)
 {
     *lsn_offsetp = dbmfp->lsn_offset;
-    return (0);
+    return 0;
 }
 
 /*
@@ -271,7 +271,7 @@ int __memp_set_lsn_offset(DB_MPOOLFILE *dbmfp, int32_t lsn_offset)
     MPF_ILLEGAL_AFTER_OPEN(dbmfp, "DB_MPOOLFILE->set_lsn_offset");
 
     dbmfp->lsn_offset = lsn_offset;
-    return (0);
+    return 0;
 }
 
 /*
@@ -299,7 +299,7 @@ static int __memp_get_maxsize(DB_MPOOLFILE *dbmfp, uint32_t *gbytesp, uint32_t *
         ENV_LEAVE(env, ip);
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -327,7 +327,7 @@ static int __memp_set_maxsize(DB_MPOOLFILE *dbmfp, uint32_t gbytes, uint32_t byt
         ENV_LEAVE(env, ip);
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -343,7 +343,7 @@ int __memp_get_pgcookie(DB_MPOOLFILE *dbmfp, DBT *pgcookie)
         pgcookie->data = "";
     } else
         memcpy(pgcookie, dbmfp->pgcookie, sizeof(DBT));
-    return (0);
+    return 0;
 }
 
 /*
@@ -362,17 +362,17 @@ int __memp_set_pgcookie(DB_MPOOLFILE *dbmfp, DBT *pgcookie)
     env = dbmfp->env;
 
     if ((ret = __os_calloc(env, 1, sizeof(*cookie), &cookie)) != 0)
-        return (ret);
+        return ret;
     if ((ret = __os_malloc(env, pgcookie->size, &cookie->data)) != 0) {
         __os_free(env, cookie);
-        return (ret);
+        return ret;
     }
 
     memcpy(cookie->data, pgcookie->data, pgcookie->size);
     cookie->size = pgcookie->size;
 
     dbmfp->pgcookie = cookie;
-    return (0);
+    return 0;
 }
 
 /*
@@ -403,10 +403,10 @@ int __memp_get_priority(DB_MPOOLFILE *dbmfp, DB_CACHE_PRIORITY *priorityp)
         __db_errx(dbmfp->env,
                   DB_STR_A("3031", "DB_MPOOLFILE->get_priority: unknown priority value: %d", "%d"),
                   dbmfp->priority);
-        return (EINVAL);
+        return EINVAL;
     }
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -435,14 +435,14 @@ static int __memp_set_priority(DB_MPOOLFILE *dbmfp, DB_CACHE_PRIORITY priority)
         __db_errx(dbmfp->env,
                   DB_STR_A("3032", "DB_MPOOLFILE->set_priority: unknown priority value: %d", "%d"),
                   priority);
-        return (EINVAL);
+        return EINVAL;
     }
 
     /* Update the underlying file if we've already opened it. */
     if (dbmfp->mfp != NULL)
         dbmfp->mfp->priority = dbmfp->priority;
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -467,7 +467,7 @@ int __memp_get_last_pgno(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr)
     *pgnoaddr = mfp->last_pgno;
     MUTEX_UNLOCK(env, mfp->mutex);
 
-    return (0);
+    return 0;
 }
 
 /*
@@ -486,7 +486,7 @@ static int __memp_get_last_pgno_pp(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr)
     ret = __memp_get_last_pgno(dbmfp, pgnoaddr);
 
     ENV_LEAVE(dbmfp->env, ip);
-    return (ret);
+    return ret;
 }
 
 /*
