@@ -87,8 +87,6 @@ err:
     __os_free(env, bp);
     return (ret);
 #else
-    COMPQUIET(env, NULL);
-    COMPQUIET(fhp, NULL);
     return (0);
 #endif /* HAVE_FILESYSTEM_NOTZERO */
 }

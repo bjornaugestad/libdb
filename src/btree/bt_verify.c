@@ -14,6 +14,7 @@
 #include "dbinc/btree.h"
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
+#include "../src/db.h"
 
 static int __bam_safe_getdata (DB *, DB_THREAD_INFO *, PAGE *, uint32_t, int, DBT *, int *);
 static int __bam_vrfy_inp (DB *, VRFY_DBINFO *, PAGE *, db_pgno_t, db_indx_t *, uint32_t);
@@ -21,13 +22,9 @@ static int __bam_vrfy_treeorder (DB *, DB_THREAD_INFO *, PAGE *, BINTERNAL *, BI
 static int __ram_vrfy_inp (DB *, VRFY_DBINFO *, PAGE *, db_pgno_t, db_indx_t *, uint32_t);
 
 /*
- * __bam_vrfy_meta --
  *	Verify the btree-specific part of a metadata page.
- *
- * PUBLIC: int __bam_vrfy_meta __P((DB *, VRFY_DBINFO *, BTMETA *,
- * PUBLIC:     db_pgno_t, uint32_t));
  */
-int __bam_vrfy_meta( DB *dbp; VRFY_DBINFO *vdp; BTMETA *meta; db_pgno_t pgno; uint32_t flags)
+int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, uint32_t flags)
 {
     ENV *env;
     VRFY_PAGEINFO *pip;

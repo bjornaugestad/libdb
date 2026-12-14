@@ -446,9 +446,6 @@ tcl_RepLease(interp, objc, objv, dbenv)
 	uint32_t clock_fast, clock_slow, timeout;
 	int result, ret;
 
-	COMPQUIET(clock_fast, 0);
-	COMPQUIET(clock_slow, 0);
-
 	if (objc != 3 && objc != 1) {
 		Tcl_WrongNumArgs(interp, 1, objv, "{timeout fast slow}");
 		return (TCL_ERROR);

@@ -137,20 +137,13 @@ static int __bamc_compress_merge_delete(DBC *, BTREE_COMPRESS_STREAM *, uint32_t
 static int __bamc_compress_merge_delete_dups(DBC *, BTREE_COMPRESS_STREAM *, uint32_t *);
 
 /* BTREE_COMPRESS_STREAM->next() for when the data has finished. */
-static int __bam_cs_next_done(stream, key, data)
-BTREE_COMPRESS_STREAM *stream;
-DBT *key, *data;
+static int __bam_cs_next_done(BTREE_COMPRESS_STREAM *stream; DBT *key, DBT *data)
 {
-    COMPQUIET(stream, NULL);
-    COMPQUIET(key, NULL);
-    COMPQUIET(data, NULL);
     return (0);
 }
 
 /* BTREE_COMPRESS_STREAM->next() for a single key/data pair. */
-static int __bam_cs_single_next(stream, key, data)
-BTREE_COMPRESS_STREAM *stream;
-DBT *key, *data;
+static int __bam_cs_single_next( BTREE_COMPRESS_STREAM *stream, DBT *key, DBT *data)
 {
     key->data = stream->key->data;
     key->size = stream->key->size;
@@ -161,8 +154,7 @@ DBT *key, *data;
 }
 
 /* Create a BTREE_COMPRESS_STREAM for a single key/data pair */
-static void __bam_cs_create_single(stream, key, data) BTREE_COMPRESS_STREAM *stream;
-DBT *key, *data;
+static void __bam_cs_create_single(BTREE_COMPRESS_STREAM *stream; DBT *key, DBT *data)
 {
     stream->next = __bam_cs_single_next;
     stream->key = key;
@@ -170,9 +162,7 @@ DBT *key, *data;
 }
 
 /* BTREE_COMPRESS_STREAM->next() for a single key. */
-static int __bam_cs_single_keyonly_next(stream, key, data)
-BTREE_COMPRESS_STREAM *stream;
-DBT *key, *data;
+static int __bam_cs_single_keyonly_next(BTREE_COMPRESS_STREAM *stream, DBT *key, DBT *data)
 {
     key->data = stream->key->data;
     key->size = stream->key->size;
@@ -185,8 +175,7 @@ DBT *key, *data;
 }
 
 /* Create a BTREE_COMPRESS_STREAM for a single key/data pair */
-static void __bam_cs_create_single_keyonly(stream, key) BTREE_COMPRESS_STREAM *stream;
-DBT *key;
+static void __bam_cs_create_single_keyonly(BTREE_COMPRESS_STREAM *stream, DBT *key)
 {
     stream->next = __bam_cs_single_keyonly_next;
     stream->key = key;
@@ -196,9 +185,7 @@ DBT *key;
  * BTREE_COMPRESS_STREAM->next() for a single buffer in the DB_MULTIPLE_KEY
  * format.
  */
-static int __bam_cs_multiple_key_next(stream, key, data)
-BTREE_COMPRESS_STREAM *stream;
-DBT *key, *data;
+static int __bam_cs_multiple_key_next(BTREE_COMPRESS_STREAM *stream; DBT *key, DBT *data)
 {
     DB_MULTIPLE_KEY_NEXT(stream->kptr, stream->key, key->data, key->size, data->data, data->size);
     if (key->data == NULL) {
@@ -351,17 +338,11 @@ const DBT *b;
     return ((BTREE *)db->bt_internal)->compress_dup_compare(db, &dcmp_a, &dcmp_b);
 }
 
-/*
- * __bam_defcompress --
- *	Default compression routine.
- *
-int __bam_defcompress(DB *dbp; const DBT *prevKey, *prevData, *key, *data; DBT *dest)
+int __bam_defcompress(DB *dbp; const DBT *prevKey, DPT *prevData, DPT *key, DPT *data, DBT *dest)
 {
     u_int8_t *ptr;
     const u_int8_t *k, *p;
     size_t len, prefix, suffix;
-
-    COMPQUIET(dbp, NULL);
 
     k = (const u_int8_t *)key->data;
     p = (const u_int8_t *)prevKey->data;
@@ -446,8 +427,6 @@ DBT *compressed, *destKey, *destData;
 {
     u_int8_t *s, *d;
     uint32_t prefix, suffix, size;
-
-    COMPQUIET(dbp, NULL);
 
     /*
 	 * Check for the magic identifying byte, that tells us that this is a
@@ -2348,8 +2327,6 @@ uint32_t flags;
     DB *dbp;
     BTREE_CURSOR *cp;
 
-    COMPQUIET(flags, 0);
-
     dbp = dbc->dbp;
     cp = (BTREE_CURSOR *)dbc->internal;
 
@@ -2947,8 +2924,6 @@ DBT *key;
         data2.size = data1.size;
     }
 #else
-    COMPQUIET(dbp, NULL);
-    COMPQUIET(key, NULL);
 #endif
     return (0);
 }
@@ -2992,9 +2967,6 @@ DBT *key, *data;
         data2.size = data1.size;
     }
 #else
-    COMPQUIET(dbp, NULL);
-    COMPQUIET(key, NULL);
-    COMPQUIET(data, NULL);
 #endif
     return (0);
 }
@@ -3031,8 +3003,6 @@ DBT *key;
         key2.size = key1.size;
     }
 #else
-    COMPQUIET(dbp, NULL);
-    COMPQUIET(key, NULL);
 #endif
     return (0);
 }

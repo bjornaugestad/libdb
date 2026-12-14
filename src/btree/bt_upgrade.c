@@ -76,10 +76,6 @@ int *dirtyp;
     BTMETA30 *oldmeta;
     BTMETA31 *newmeta;
 
-    COMPQUIET(dbp, NULL);
-    COMPQUIET(real_name, NULL);
-    COMPQUIET(fhp, NULL);
-
     newmeta = (BTMETA31 *)h;
     oldmeta = (BTMETA30 *)h;
 

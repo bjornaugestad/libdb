@@ -434,7 +434,6 @@ err:
 		 * stores its LSN on the child page.  When the child is copied
 		 * onto the parent, the correct LSN is copied into place.
 		 */
-        COMPQUIET(rcnt, 0);
         if (F_ISSET(cp, C_RECNUM) && LEVEL(child) > LEAFLEVEL)
             rcnt = RE_NREC(parent);
         memcpy(parent, child, dbp->pgsize);

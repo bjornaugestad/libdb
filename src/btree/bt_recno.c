@@ -112,7 +112,6 @@ uint32_t flags;
     DBC *dbc;
     int ret, t_ret;
 
-    COMPQUIET(name, NULL);
     t = dbp->bt_internal;
 
     /* Start up the tree. */
@@ -209,7 +208,6 @@ uint32_t flags;
     save_npgno = save_ppgno = PGNO_INVALID;
     LOCK_INIT(next_lock);
     LOCK_INIT(prev_lock);
-    COMPQUIET(flags, 0);
 
     /*
 	 * The semantics of cursors during delete are as follows: in
@@ -357,8 +355,6 @@ db_pgno_t *pgnop;
     BTREE_CURSOR *cp;
     DB *dbp;
     int cmp, exact, ret;
-
-    COMPQUIET(pgnop, NULL);
 
     dbp = dbc->dbp;
     cp = (BTREE_CURSOR *)dbc->internal;
@@ -605,8 +601,6 @@ db_pgno_t *pgnop;
     int exact, nc, ret, t_ret;
     void *arg;
 
-    COMPQUIET(pgnop, NULL);
-
     dbp = dbc->dbp;
     env = dbp->env;
     cp = (BTREE_CURSOR *)dbc->internal;
@@ -764,9 +758,6 @@ void *args;
 {
     BTREE_CURSOR *cp;
 
-    COMPQUIET(my_dbc, NULL);
-    COMPQUIET(args, NULL);
-
     cp = (BTREE_CURSOR *)dbc->internal;
     if (root_pgno == BAM_ROOT_PGNO(dbc) && recno == cp->recno && CD_ISSET(cp) &&
         *orderp <= cp->order && !MVCC_SKIP_CURADJ(dbc, BAM_ROOT_PGNO(dbc)))
@@ -785,8 +776,6 @@ void *args;
     int adjusted;
     ca_recno_arg op;
     db_recno_t recno;
-
-    COMPQUIET(pgno, 0);
 
     cp = (BTREE_CURSOR *)dbc->internal;
     cp_arg = (BTREE_CURSOR *)my_dbc->internal;

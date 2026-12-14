@@ -22,8 +22,6 @@ static void __dbj_error(const DB_ENV *dbenv,
 	jobject jdbenv = (jobject)DB_ENV_INTERNAL(dbenv);
 	jobject jmsg;
 
-	COMPQUIET(prefix, NULL);
-
 	if (jdbenv != NULL){
 		jmsg = (*jenv)->NewStringUTF(jenv, msg);
 		(*jenv)->CallNonvirtualVoidMethod(jenv, jdbenv, dbenv_class,
@@ -971,8 +969,6 @@ static int __dbj_backup_close(DB_ENV *dbenv, const char *dbname, void *handle) {
 	jobject jdbname;
 	int ret;
 
-	COMPQUIET(handle, NULL);
-
 	if (jdbenv == NULL) {
 		ret = EINVAL;
 		goto err;
@@ -997,8 +993,6 @@ static int __dbj_backup_open(DB_ENV *dbenv, const char *target, const char *dbna
 	jobject jdbenv = (jobject)DB_ENV_INTERNAL(dbenv);
 	jobject jtarget, jdbname;
 	int ret;
-
-	COMPQUIET(handle, NULL);
 
 	if (jdbenv == NULL) {
 		ret = EINVAL;
@@ -1025,8 +1019,6 @@ static int __dbj_backup_write(DB_ENV *dbenv, uint32_t file_pos_gbytes, uint32_t 
 	jobject jdbenv = (jobject)DB_ENV_INTERNAL(dbenv);
 	jbyteArray jarr;
 	int ret;
-
-	COMPQUIET(handle, NULL);
 
 	if (jdbenv == NULL) {
 		ret = EINVAL;

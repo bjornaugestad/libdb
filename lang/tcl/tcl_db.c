@@ -1024,8 +1024,6 @@ tcl_DbPut(interp, objc, objv, dbp)
 	freekey = freedata = skiprecno = 0;
 	memset(&key, 0, sizeof(key));
 	memset(&data, 0, sizeof(data));
-	COMPQUIET(recno, 0);
-	COMPQUIET(recdbp, NULL);
 
 	/*
 	 * If it is a QUEUE or RECNO database, the key is a record number
@@ -1596,7 +1594,6 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
 	dtmp = ktmp = NULL;
 	ptype = DB_UNKNOWN;
 #ifdef CONFIG_TEST
-	COMPQUIET(bufsize, 0);
 	data_buf_size = 0;
 #endif
 
@@ -2318,7 +2315,6 @@ tcl_DbDelete(interp, objc, objv, dbp)
 	uint32_t dflag, flag, multiflag;
 	char *arg, *pattern, *prefix, msg[MSG_SIZE];
 
-	COMPQUIET(recdbp, NULL);
 	result = TCL_OK;
 	freekey = freerkey = 0;
 	dflag = 0;
@@ -4301,33 +4297,22 @@ out:
 	return (result);
 }
 
-/*
- * tcl_DbCompactStat
- */
-static int
-tcl_DbCompactStat(interp, objc, objv, dbp)
-	Tcl_Interp *interp;		/* Interpreter */
-	int objc;			/* How many arguments? */
-	Tcl_Obj *CONST objv[];		/* The argument objects */
-	DB *dbp;			/* Database pointer */
+static int tcl_DbCompactStat(
+	Tcl_Interp *interp,		/* Interpreter */
+	int objc,			/* How many arguments? */
+	Tcl_Obj *CONST objv[],		/* The argument objects */
+	DB *dbp)			/* Database pointer */
 {
 	DBTCL_INFO *ip;
-
-	COMPQUIET(objc, 0);
-	COMPQUIET(objv, NULL);
 
 	ip = (DBTCL_INFO *)dbp->api_internal;
 
 	return (tcl_CompactStat(interp, ip));
 }
 
-/*
- * PUBLIC: int tcl_CompactStat (Tcl_Interp *, DBTCL_INFO *);
- */
-int
-tcl_CompactStat(interp, ip)
-	Tcl_Interp *interp;		/* Interpreter */
-	DBTCL_INFO *ip;
+int tcl_CompactStat(
+	Tcl_Interp *interp,		/* Interpreter */
+	DBTCL_INFO *ip)
 {
 	DB_COMPACT *rp;
 	Tcl_Obj *res;

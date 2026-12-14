@@ -96,7 +96,7 @@ HEAPMETA *hm;
     }
 
     /* Swap the page if needed. */
-    if (F_ISSET(dbp, DB_AM_SWAP) && (ret = __heap_mswap(env, (PAGE *)hm)) != 0)
+    if (F_ISSET(dbp, DB_AM_SWAP) && (ret = __heap_mswap((PAGE *)hm)) != 0)
         return (ret);
 
     /* Check application info against metadata info. */

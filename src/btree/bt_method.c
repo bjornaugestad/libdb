@@ -128,15 +128,10 @@ DB *dbp;
 }
 
 /*
- * __bam_map_flags --
  *	Map Btree specific flags from public to the internal values.
- *
- * PUBLIC: void __bam_map_flags (DB *, uint32_t *, uint32_t *);
  */
-void __bam_map_flags(dbp, inflagsp, outflagsp) DB *dbp;
-uint32_t *inflagsp, *outflagsp;
+void __bam_map_flags( DB *dbp, uint32_t *inflagsp, uint32_t *outflagsp)
 {
-    COMPQUIET(dbp, NULL);
 
     if (FLD_ISSET(*inflagsp, DB_DUP)) {
         FLD_SET(*outflagsp, DB_AM_DUP);
@@ -302,9 +297,6 @@ int(**decompressp) __P((DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *));
 
     return (0);
 #else
-    COMPQUIET(compressp, NULL);
-    COMPQUIET(decompressp, NULL);
-
     __db_errx(dbp->env, DB_STR("1026", "compression support has not been compiled in"));
     return (EINVAL);
 #endif
@@ -368,9 +360,6 @@ int(*decompress) __P((DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *));
 
     return (0);
 #else
-    COMPQUIET(compress, NULL);
-    COMPQUIET(decompress, NULL);
-
     __db_errx(dbp->env, DB_STR("1030", "compression support has not been compiled in"));
     return (EINVAL);
 #endif
@@ -466,8 +455,6 @@ uint32_t nparts;
 {
     BTREE *s, *d;
 
-    COMPQUIET(nparts, 0);
-
     s = src->bt_internal;
     d = dst->bt_internal;
     d->bt_compare = s->bt_compare;
@@ -490,8 +477,6 @@ uint32_t nparts;
 void __ram_map_flags(dbp, inflagsp, outflagsp) DB *dbp;
 uint32_t *inflagsp, *outflagsp;
 {
-    COMPQUIET(dbp, NULL);
-
     if (FLD_ISSET(*inflagsp, DB_RENUMBER)) {
         FLD_SET(*outflagsp, DB_AM_RENUMBER);
         FLD_CLR(*inflagsp, DB_RENUMBER);

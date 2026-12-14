@@ -20,8 +20,6 @@ DB_LSN *lsnp;
 db_recops notused2;
 void *info;
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
-
     return (__log_print_record(env, dbtp, lsnp, "__crdel_metasub", __crdel_metasub_desc, info));
 }
 
@@ -36,8 +34,6 @@ DB_LSN *lsnp;
 db_recops notused2;
 void *info;
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
-
     return (__log_print_record(env, dbtp, lsnp, "__crdel_inmem_create", __crdel_inmem_create_desc,
                                info));
 }
@@ -53,8 +49,6 @@ DB_LSN *lsnp;
 db_recops notused2;
 void *info;
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
-
     return (__log_print_record(env, dbtp, lsnp, "__crdel_inmem_rename", __crdel_inmem_rename_desc,
                                info));
 }
@@ -70,8 +64,6 @@ DB_LSN *lsnp;
 db_recops notused2;
 void *info;
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
-
     return (__log_print_record(env, dbtp, lsnp, "__crdel_inmem_remove", __crdel_inmem_remove_desc,
                                info));
 }

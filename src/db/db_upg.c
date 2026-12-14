@@ -95,8 +95,7 @@ static int (*const func_46_list[P_PAGETYPE_MAX])(DB *, char *, uint32_t, DB_FH *
     NULL,              /* P_IHEAP */
 };
 
-static int __db_page_pass(DB *, char *, uint32_t,
-                          int(*const[](DB *, char *, uint32_t, DB_FH *, PAGE *, int *), DB_FH *));
+static int __db_page_pass(DB *, char *, uint32_t, int(*const[])(DB *, char *, uint32_t, DB_FH *, PAGE *, int *), DB_FH *);
 static int __db_set_lastpgno(DB *, char *, DB_FH *);
 
 /*

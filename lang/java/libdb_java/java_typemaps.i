@@ -643,7 +643,6 @@ Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1lock_1vec(JNIEnv *jenv,
 	extern int __dbt_usercopy __P((ENV *, DBT *));
 	extern void __dbt_userfree __P((ENV *, DBT *, DBT *, DBT *));
 
-	COMPQUIET(jcls, NULL);
 	dbenv = *(DB_ENV **)(void *)&jdbenvp;
 	env = dbenv->env;
 	locked_dbts = NULL;

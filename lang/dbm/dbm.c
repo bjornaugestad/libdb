@@ -132,13 +132,9 @@ __db_dbm_firstkey()
 	return (dbm_firstkey(__cur_db));
 }
 
-datum
-__db_dbm_nextkey(key)
-	datum key;
+datum __db_dbm_nextkey(datum key)
 {
 	datum item;
-
-	COMPQUIET(key.dsize, 0);
 
 	if (__cur_db == NULL) {
 		__db_no_open();
@@ -149,9 +145,7 @@ __db_dbm_nextkey(key)
 	return (dbm_nextkey(__cur_db));
 }
 
-int
-__db_dbm_delete(key)
-	datum key;
+int __db_dbm_delete(datum key)
 {
 	if (__cur_db == NULL) {
 		__db_no_open();

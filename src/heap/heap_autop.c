@@ -10,53 +10,26 @@
 #include "dbinc/heap.h"
 #include "dbinc/txn.h"
 
-/*
- * PUBLIC: int __heap_addrem_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __heap_addrem_print(ENV *env; DBT * dbtp; DB_LSN * lsnp; db_recops notused2; void *info)
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
-
     return (__log_print_record(env, dbtp, lsnp, "__heap_addrem", __heap_addrem_desc, info));
 }
 
-/*
- * PUBLIC: int __heap_pg_alloc_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __heap_pg_alloc_print(ENV *env; DBT * dbtp; DB_LSN * lsnp; db_recops notused2; void *info)
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
-
     return (__log_print_record(env, dbtp, lsnp, "__heap_pg_alloc", __heap_pg_alloc_desc, info));
 }
 
-/*
- * PUBLIC: int __heap_trunc_meta_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __heap_trunc_meta_print(ENV *env; DBT * dbtp; DB_LSN * lsnp; db_recops notused2; void *info)
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
-
     return (__log_print_record(env, dbtp, lsnp, "__heap_trunc_meta", __heap_trunc_meta_desc, info));
 }
 
-/*
- * PUBLIC: int __heap_trunc_page_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __heap_trunc_page_print(ENV *env; DBT * dbtp; DB_LSN * lsnp; db_recops notused2; void *info)
 {
-    COMPQUIET(notused2, DB_TXN_PRINT);
-
     return (__log_print_record(env, dbtp, lsnp, "__heap_trunc_page", __heap_trunc_page_desc, info));
 }
 
-/*
- * PUBLIC: int __heap_init_print (ENV *, DB_DISTAB *);
- */
 int __heap_init_print(ENV *env; DB_DISTAB * dtabp)
 {
     int ret;

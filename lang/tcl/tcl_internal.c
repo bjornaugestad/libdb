@@ -558,8 +558,6 @@ _ErrorFunc(dbenv, pfx, msg)
 	size_t size;
 	char *err;
 
-	COMPQUIET(dbenv, NULL);
-
 	p = _NameToInfo(pfx);
 	if (p == NULL)
 		return;

@@ -51,10 +51,6 @@ typedef struct {
 #define	MAX_THREADS	25
 #define	SLEEPTIME	3
 
-#ifndef COMPQUIET
-#define	COMPQUIET(x,y)	x = (y)
-#endif
-
 /* Portability macros for basic threading and networking */
 #ifdef _WIN32
 

@@ -22,12 +22,8 @@
  * PUBLIC: int __crdel_metasub_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __crdel_metasub_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __crdel_metasub_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops op, void *info)
 {
     __crdel_metasub_args *argp;
     DB_THREAD_INFO *ip;
@@ -131,8 +127,6 @@ void *info;
     DB *dbp;
     int do_close, ret, t_ret;
 
-    COMPQUIET(info, NULL);
-
     dbp = NULL;
     do_close = 0;
     REC_PRINT(__crdel_inmem_create_print);
@@ -229,8 +223,6 @@ void *info;
     u_int8_t *fileid;
     int ret;
 
-    COMPQUIET(info, NULL);
-
     REC_PRINT(__crdel_inmem_rename_print);
     REC_NOOP_INTRO(__crdel_inmem_rename_read);
     fileid = argp->fid.data;
@@ -266,8 +258,6 @@ void *info;
 {
     __crdel_inmem_remove_args *argp;
     int ret;
-
-    COMPQUIET(info, NULL);
 
     REC_PRINT(__crdel_inmem_remove_print);
     REC_NOOP_INTRO(__crdel_inmem_remove_read);

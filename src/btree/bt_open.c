@@ -72,7 +72,6 @@ uint32_t flags;
 {
     BTREE *t;
 
-    COMPQUIET(name, NULL);
     t = dbp->bt_internal;
 
     /*
@@ -299,8 +298,6 @@ uint32_t flags;
     DB_LOCK metalock;
     DB_MPOOLFILE *mpf;
     int ret, t_ret;
-
-    COMPQUIET(flags, 0);
 
     meta = NULL;
     t = dbp->bt_internal;

@@ -230,9 +230,6 @@ tcl_DbcPut(interp, objc, objv, dbc)
 	uint32_t flag;
 	int elemc, freekey, freedata, i, optindex, result, ret;
 
-	COMPQUIET(dtmp, NULL);
-	COMPQUIET(ktmp, NULL);
-
 	result = TCL_OK;
 	flag = 0;
 	freekey = freedata = 0;
@@ -560,8 +557,6 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
 
 	data_buf_size = key_buf_size = 0;
 #endif
-	COMPQUIET(dtmp, NULL);
-	COMPQUIET(ktmp, NULL);
 	result = TCL_OK;
 	flag = heapflag = 0;
 	freekey = freedata = 0;

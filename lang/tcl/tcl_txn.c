@@ -190,8 +190,6 @@ tcl_Txn(interp, objc, objv, dbenv, envip)
 	call = "";
 	flag = 0;
 #ifdef CONFIG_TEST
-	COMPQUIET(tx_time, 0);
-	COMPQUIET(lk_time, 0);
 	lk_timeflag = tx_timeflag = 0;
 	use_token_buffer = 0;
 #endif
@@ -772,10 +770,6 @@ tcl_TxnCommit(interp, objc, objv, txnp, txnip)
 	void *p;
 	uint32_t flag;
 	int optindex, result, ret;
-
-#ifndef CONFIG_TEST
-	COMPQUIET(txnip, NULL);
-#endif
 
 	result = TCL_OK;
 	flag = 0;

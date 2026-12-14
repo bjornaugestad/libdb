@@ -16,10 +16,6 @@
 #include <sys/types.h>
 #include "db.h"
 
-#ifndef COMPQUIET
-#define COMPQUIET(x, y) ((void)(x))
-#endif
-
 /*
  * Environment IDs.  Fixed roles, two sites: whoever I am, the other one is
  * RISO_PEER_EID.  Base replication requires SELF and PEER to be distinct and

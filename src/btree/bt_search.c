@@ -540,7 +540,6 @@ int *stack;
     uint32_t get_mode;
     int ret, t_ret;
 
-    COMPQUIET(h, NULL);
     LOCK_INIT(lock);
     dbp = dbc->dbp;
     mpf = dbp->mpf;

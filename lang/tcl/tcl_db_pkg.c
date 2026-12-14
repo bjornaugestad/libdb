@@ -208,12 +208,6 @@ berkdb_Cmd(notused, interp, objc, objv)
 	int cmdindex, result;
 	char newname[MSG_SIZE];
 
-	COMPQUIET(notused, NULL);
-	COMPQUIET(hrdbp, NULL);
-	COMPQUIET(hrip, NULL);
-	COMPQUIET(hsdbp, NULL);
-	COMPQUIET(hsip, NULL);
-
 	Tcl_ResetResult(interp);
 	memset(newname, 0, MSG_SIZE);
 	result = TCL_OK;
@@ -2979,8 +2973,6 @@ bdb_SeqOpen(interp, objc, objv, ip, seqp)
 	int cache, endarg, i, optindex, result, ret, setrange, setvalue, v;
 	char *arg, *db, msg[MSG_SIZE];
 
-	COMPQUIET(ip, NULL);
-	COMPQUIET(value, 0);
 	*seqp = NULL;
 
 	if (objc < 2) {
@@ -5101,14 +5093,8 @@ tcl_set_partition_dirs(interp, dbp, obj)
 }
 #endif
 
-static int
-heap_callback(dbp, key, data, seckey)
-     DB *dbp;
-     const DBT *key, *data;
-     DBT *seckey;
+static int heap_callback( DB *dbp, const DBT *key, *data, DBT *seckey)
 {
-	COMPQUIET(dbp, NULL);
-	COMPQUIET(key, NULL);
 	memset(seckey, 0, sizeof(DBT));
 	seckey->data = data->data;
 	seckey->size = data->size;

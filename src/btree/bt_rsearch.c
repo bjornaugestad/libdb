@@ -428,7 +428,6 @@ db_recno_t *rep;
     db_pgno_t pgno;
     int ret, t_ret;
 
-    COMPQUIET(h, NULL);
     dbp = dbc->dbp;
     mpf = dbp->mpf;
     LOCK_INIT(lock);

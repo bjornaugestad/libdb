@@ -86,8 +86,6 @@ uint32_t op, flags;
     int cmp, bigkey, bigdata, del, dupadjust;
     int padrec, replace, ret, revive, t_ret, was_deleted;
 
-    COMPQUIET(cnt, 0);
-
     dbp = dbc->dbp;
     env = dbp->env;
     mpf = dbp->mpf;
@@ -647,8 +645,6 @@ PAGE *h;
     uint32_t len, tlen;
     u_int8_t *p;
     int ret;
-
-    COMPQUIET(bo, NULL);
 
     dbp = dbc->dbp;
     t = dbp->bt_internal;

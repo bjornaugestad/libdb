@@ -1329,7 +1329,6 @@ DB_COMPACT *c_data;
     int i, level, ret;
 
     LOCK_INIT(root_lock);
-    COMPQUIET(ppgno, PGNO_INVALID);
     dbp = dbc->dbp;
     dbmp = dbp->mpf;
     cp = (BTREE_CURSOR *)dbc->internal;
@@ -1480,8 +1479,6 @@ int *pgs_donep;
     uint32_t freespace, pfree;
     int ret;
 
-    COMPQUIET(bip, NULL);
-    COMPQUIET(ppgno, PGNO_INVALID);
     DB_ASSERT(NULL, dbc != NULL);
     DB_ASSERT(NULL, ndbc != NULL);
     LOCK_INIT(root_lock);
@@ -1975,8 +1972,6 @@ int *pgs_donep;
     db_pgno_t *pgnop;
     uint32_t tlen;
 
-    COMPQUIET(bo, NULL);
-    COMPQUIET(c_data, NULL);
     dbp = dbc->dbp;
     if (TYPE(pg) == P_IBTREE) {
         bi = GET_BINTERNAL(dbp, pg, indx);
@@ -2018,7 +2013,6 @@ int *pgs_donep;
     db_indx_t indx;
     int ret;
 
-    COMPQUIET(bo, NULL);
     ret = 0;
     for (indx = 0; indx < NUM_ENT(page); indx++) {
         bi = GET_BINTERNAL(dbc->dbp, page, indx);
@@ -2289,7 +2283,6 @@ int *pgs_donep;
     uint32_t sflag;
     int level, local_txn, ret, rlevel, t_ret;
 
-    COMPQUIET(pg, NULL);
     dbc = NULL;
     memset(&start, 0, sizeof(start));
     LOCK_INIT(root_lock);

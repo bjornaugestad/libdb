@@ -226,23 +226,12 @@ tcl_LogFlush(interp, objc, objv, dbenv)
 	return (result);
 }
 
-/*
- * tcl_LogGet --
- *
- * PUBLIC: int tcl_LogGet __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *));
- */
-int
-tcl_LogGet(interp, objc, objv, dbenv)
+int tcl_LogGet(interp, objc, objv, dbenv)
 	Tcl_Interp *interp;		/* Interpreter */
 	int objc;			/* How many arguments? */
 	Tcl_Obj *CONST objv[];		/* The argument objects */
-	DB_ENV *dbenv;			/* Environment pointer */
+	DB_ENV *dbenv)			/* Environment pointer */
 {
-
-	COMPQUIET(objv, NULL);
-	COMPQUIET(objc, 0);
-	COMPQUIET(dbenv, NULL);
 
 	Tcl_SetResult(interp, "FAIL: log_get deprecated\n", TCL_STATIC);
 	return (TCL_ERROR);

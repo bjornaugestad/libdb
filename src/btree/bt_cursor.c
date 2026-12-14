@@ -785,7 +785,6 @@ uint32_t flags;
     mpf = dbp->mpf;
     cp = (BTREE_CURSOR *)dbc->internal;
     ret = 0;
-    COMPQUIET(flags, 0);
 
     /* If the item was already deleted, return failure. */
     if (F_ISSET(cp, C_DELETED))
@@ -888,8 +887,6 @@ uint32_t flags;
     /* Copy the compression state */
     return (__bamc_compress_dup(orig_dbc, new_dbc, flags));
 #else
-    COMPQUIET(flags, 0);
-
     return (0);
 #endif
 }
@@ -2535,7 +2532,6 @@ int *exactp;
     uint32_t sflags;
     int bulk, cmp, ret, t_ret;
 
-    COMPQUIET(cmp, 0);
     dbp = dbc->dbp;
     cp = (BTREE_CURSOR *)dbc->internal;
     t = dbp->bt_internal;

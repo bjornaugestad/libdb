@@ -317,8 +317,6 @@ listen_socket_init(progname, port)
 	int sockopt;
 	struct sockaddr_in si;
 
-	COMPQUIET(progname, NULL);
-
 	if ((s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)) < 0) {
 		perror("can't create listen socket");
 		return (-1);
@@ -371,8 +369,6 @@ listen_socket_accept(machtab, progname, s, eidp)
 	int host, ret;
 	socket_t ns;
 	u_int16_t port;
-
-	COMPQUIET(progname, NULL);
 
 accept_wait:
 	memset(&si, 0, sizeof(si));
@@ -599,9 +595,7 @@ quote_send(dbenv, control, rec, lsnp, eid, flags)
 	machtab_t *machtab;
 	member_t *m;
 
-	COMPQUIET(lsnp, NULL);
-	machtab =
-	    (machtab_t *)((APP_DATA*)dbenv->app_private)->comm_infrastructure;
+	machtab = (machtab_t *)((APP_DATA*)dbenv->app_private)->comm_infrastructure;
 
 	if (eid == DB_EID_BROADCAST) {
 		/*
@@ -705,8 +699,6 @@ quote_send_one(rec, control, fd, flags)
 	int retry;
 	ssize_t bytes_left, nw;
 	u_int8_t *wp;
-
-	COMPQUIET(flags, 0);
 
 	/*
 	 * The protocol is simply: write rec->size, write rec->data,

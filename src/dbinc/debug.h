@@ -38,17 +38,6 @@ extern "C" {
 #define DB_ASSERT(env, e) NOP_STATEMENT
 #endif
 
-/*
- * "Shut that bloody compiler up!"
- *
- * Unused, or not-used-yet variable.  We need to write and then read the
- * variable, some compilers are too bloody clever by half.
- */
-#define COMPQUIET(n, v)                                                                            \
-    do {                                                                                           \
-        (n) = (v);                                                                                 \
-        (n) = (n);                                                                                 \
-    } while (0)
 
 /*
  * Purify and other run-time tools complain about uninitialized reads/writes

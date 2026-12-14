@@ -654,18 +654,9 @@ err: /* Close the cursor. */
 }
 
 /*
- * __db_del --
  *	Delete the items referenced by a key.
- *
- * PUBLIC: int __db_del __P((DB *,
- * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DBT *, uint32_t));
  */
-int __db_del(dbp, ip, txn, key, flags)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-DBT *key;
-uint32_t flags;
+int __db_del( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, uint32_t flags)
 {
     DB_HEAP_RID rid;
     DBC *dbc;
@@ -675,7 +666,6 @@ uint32_t flags;
     uint32_t cursor_flags, f_init, f_next;
     int ret, t_ret;
 
-    COMPQUIET(bulk_ptr, NULL);
     /* Allocate a cursor. */
     cursor_flags = DB_WRITELOCK;
     if (LF_ISSET(DB_MULTIPLE | DB_MULTIPLE_KEY))

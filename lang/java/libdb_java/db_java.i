@@ -801,8 +801,6 @@ Java_com_sleepycat_db_internal_db_1javaJNI_initDbEnvRef0(
     JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jobject jarg2) {
 	DB_ENV *self = *(DB_ENV **)(void *)&jarg1;
 	jlong ret;
-	COMPQUIET(jcls, NULL);
-	COMPQUIET(jarg1_, NULL);
 
 	DB_ENV_INTERNAL(self) = (void *)(*jenv)->NewGlobalRef(jenv, jarg2);
 	*(jobject *)(void *)&ret = (jobject)DB_ENV_INTERNAL(self);
@@ -814,8 +812,6 @@ Java_com_sleepycat_db_internal_db_1javaJNI_initDbRef0(
     JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jobject jarg2) {
 	DB *self = *(DB **)(void *)&jarg1;
 	jlong ret;
-	COMPQUIET(jcls, NULL);
-	COMPQUIET(jarg1_, NULL);
 
 	DB_INTERNAL(self) = (void *)(*jenv)->NewGlobalRef(jenv, jarg2);
 	*(jobject *)(void *)&ret = (jobject)DB_INTERNAL(self);
@@ -826,7 +822,6 @@ SWIGEXPORT void JNICALL
 Java_com_sleepycat_db_internal_db_1javaJNI_deleteRef0(
     JNIEnv *jenv, jclass jcls, jlong jarg1) {
 	jobject jref = *(jobject *)(void *)&jarg1;
-	COMPQUIET(jcls, NULL);
 
 	if (jref != 0L)
 		(*jenv)->DeleteGlobalRef(jenv, jref);
@@ -838,9 +833,6 @@ Java_com_sleepycat_db_internal_db_1javaJNI_getDbEnv0(
 	DB *self = *(DB **)(void *)&jarg1;
 	jlong ret;
 
-	COMPQUIET(jenv, NULL);
-	COMPQUIET(jcls, NULL);
-	COMPQUIET(jarg1_, NULL);
 
 	*(DB_ENV **)(void *)&ret = self->dbenv;
 	return (ret);
@@ -850,8 +842,6 @@ SWIGEXPORT jboolean JNICALL
 Java_com_sleepycat_db_internal_DbUtil_is_1big_1endian(
     JNIEnv *jenv, jclass clazz)
 {
-	COMPQUIET(jenv, NULL);
-	COMPQUIET(clazz, NULL);
 
 	return (__db_isbigendian() ? JNI_TRUE : JNI_FALSE);
 }

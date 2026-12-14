@@ -18,7 +18,7 @@
  *
  * PUBLIC: int __heap_pgin (DB *, db_pgno_t, void *, DBT *);
  */
-int __heap_pgin(DB *dbp; db_pgno_t pg; void *pp; DBT * cookie)
+int __heap_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT * cookie)
 {
     DB_PGINFO *pginfo;
     PAGE *h;
@@ -33,13 +33,10 @@ int __heap_pgin(DB *dbp; db_pgno_t pg; void *pp; DBT * cookie)
 }
 
 /*
- * __heap_pgout --
  *	Convert host-specific page layout from the host-independent format
  *	stored on disk.
- *
- * PUBLIC: int __heap_pgout (DB *, db_pgno_t, void *, DBT *);
  */
-int __heap_pgout(DB *dbp; db_pgno_t pg; void *pp; DBT * cookie)
+int __heap_pgout(DB *dbp, db_pgno_t pg, void *pp, DBT * cookie)
 {
     DB_PGINFO *pginfo;
     PAGE *h;
@@ -54,16 +51,13 @@ int __heap_pgout(DB *dbp; db_pgno_t pg; void *pp; DBT * cookie)
 }
 
 /*
- * __heap_mswap --
  *	Swap the bytes on the heap metadata page.
  *
  * PUBLIC: int __heap_mswap (ENV *, PAGE *);
  */
-int __heap_mswap(ENV *env; PAGE * pg)
+int __heap_mswap(PAGE * pg)
 {
     u_int8_t *p;
-
-    COMPQUIET(env, NULL);
 
     __db_metaswap(pg);
     p = (u_int8_t *)pg + sizeof(DBMETA);

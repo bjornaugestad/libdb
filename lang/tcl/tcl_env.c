@@ -3079,8 +3079,6 @@ env_GetTimeout(interp, objc, objv, dbenv)
 	int i, ret, result;
 	const char *arg;
 
-	COMPQUIET(timeout, 0);
-
 	if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 1, objv, NULL);
 		return (TCL_ERROR);
@@ -3145,8 +3143,6 @@ env_GetVerbose(interp, objc, objv, dbenv)
 	int i, onoff, ret, result;
 	const char *arg, *answer;
 
-	COMPQUIET(onoff, 0);
-
 	if (objc != 3) {
 		Tcl_WrongNumArgs(interp, 1, objv, NULL);
 		return (TCL_ERROR);
@@ -3174,20 +3170,14 @@ err:	if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 }
 
 /*
- * PUBLIC: void tcl_EnvSetErrfile __P((Tcl_Interp *, DB_ENV *, DBTCL_INFO *,
- * PUBLIC:    char *));
- *
- * tcl_EnvSetErrfile --
  *	Implements the ENV->set_errfile command.
  */
-void
-tcl_EnvSetErrfile(interp, dbenv, ip, errf)
-	Tcl_Interp *interp;		/* Interpreter */
-	DB_ENV *dbenv;			/* Database pointer */
-	DBTCL_INFO *ip;			/* Our internal info */
-	char *errf;
+void tcl_EnvSetErrfile(
+	Tcl_Interp *interp,		/* Interpreter */
+	DB_ENV *dbenv,			/* Database pointer */
+	DBTCL_INFO *ip,			/* Our internal info */
+	char *errf)
 {
-	COMPQUIET(interp, NULL);
 	/*
 	 * If the user already set one, free it.
 	 */
@@ -3210,21 +3200,19 @@ tcl_EnvSetErrfile(interp, dbenv, ip, errf)
  * tcl_EnvSetMsgfile --
  *	Implements the ENV->set_msgfile command.
  */
-void
-tcl_EnvSetMsgfile(
-	Tcl_Interp *interp;		/* Interpreter */
-	DB_ENV *dbenv;			/* Database pointer */
-	DBTCL_INFO *ip;			/* Our internal info */
-	char *msgf;
-)
+void tcl_EnvSetMsgfile(
+	Tcl_Interp *interp,		/* Interpreter */
+	DB_ENV *dbenv,			/* Database pointer */
+	DBTCL_INFO *ip,			/* Our internal info */
+	char *msgf)
 {
-	COMPQUIET(interp, NULL);
 	/*
 	 * If the user already set one, free it.
 	 */
 	if (ip->i_msg != NULL && ip->i_msg != stdout &&
 	    ip->i_msg != stderr)
 		(void)fclose(ip->i_msg);
+
 	if (strcmp(msgf, "/dev/stdout") == 0)
 		ip->i_msg = stdout;
 	else if (strcmp(msgf, "/dev/stderr") == 0)

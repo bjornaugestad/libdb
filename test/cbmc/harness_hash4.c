@@ -23,10 +23,6 @@
  * safety-relevant property is that a bounded buffer is never over-read and
  * the result is a pure function of the input bytes.
  *
- * What is stubbed:
- *   - COMPQUIET (no-op) and the DB typedef (only used via the unused dbp arg;
- *     we pass NULL so COMPQUIET is never taken).
- *
  * Bound: MAXLEN bytes.  The loop runs ceil(len/8) times; --unwind covers it.
  *        MAXLEN=8 exercises every case label of the Duff switch (len&7 for
  *        all residues 0..7) and one full loop iteration.
@@ -39,22 +35,12 @@ typedef uint8_t u_int8_t;
 typedef uint32_t uint32_t;
 typedef struct __db DB; /* opaque; only ever NULL here */
 
-#define COMPQUIET(n, v)                                                                            \
-    do {                                                                                           \
-        (n) = (v);                                                                                 \
-    } while (0)
-
 /* Extract just __ham_func4 (the surrounding file pulls in db_int.h). */
-uint32_t __ham_func4(dbp, key, len)
-DB *dbp;
-const void *key;
-uint32_t len;
+
+uint32_t __ham_func4( DB *dbp, const void *key, uint32_t len)
 {
     const u_int8_t *k;
     uint32_t h, loop;
-
-    if (dbp != NULL)
-        COMPQUIET(dbp, NULL);
 
     if (len == 0)
         return (0);

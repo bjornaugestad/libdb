@@ -1057,8 +1057,6 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_initialize(
 	jclass cl;
 	unsigned int i, j;
 
-	COMPQUIET(clazz, NULL);
-
 	if ((*jenv)->GetJavaVM(jenv, &javavm) != 0) {
 		__db_errx(NULL, "Cannot get Java VM");
 		return;

@@ -1518,8 +1518,6 @@ void *info;
     DB_MPOOLFILE *mpf;
     int ret;
 
-    COMPQUIET(mpf, NULL);
-
     ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__bam_curadj_print);
     REC_INTRO(__bam_curadj_read, ip, 1);
@@ -1579,8 +1577,6 @@ void *info;
     DBC *dbc, *rdbc;
     DB_MPOOLFILE *mpf;
     int ret, t_ret;
-
-    COMPQUIET(mpf, NULL);
 
     ip = ((DB_TXNHEAD *)info)->thread_info;
     rdbc = NULL;

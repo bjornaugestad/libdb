@@ -148,20 +148,12 @@ int __ham_30_sizefix(DB *dbp; DB_FH * fhp; char *realname; u_int8_t * metabuf)
 }
 
 /*
- * __ham_31_hashmeta --
  *	Upgrade the database from version 6 to version 7.
- *
- * PUBLIC: int __ham_31_hashmeta
- * PUBLIC:      (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
  */
-int __ham_31_hashmeta(DB *dbp; char *real_name; uint32_t flags; DB_FH * fhp; PAGE * h; int *dirtyp)
+int __ham_31_hashmeta(DB *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAGE * h, int *dirtyp)
 {
     HMETA30 *oldmeta;
     HMETA31 *newmeta;
-
-    COMPQUIET(dbp, NULL);
-    COMPQUIET(real_name, NULL);
-    COMPQUIET(fhp, NULL);
 
     newmeta = (HMETA31 *)h;
     oldmeta = (HMETA30 *)h;
@@ -208,8 +200,6 @@ int __ham_31_hash(DB *dbp; char *real_name; uint32_t flags; DB_FH * fhp; PAGE * 
     db_indx_t indx;
     int ret;
 
-    COMPQUIET(flags, 0);
-
     ret = 0;
     for (indx = 0; indx < NUM_ENT(h); indx += 2) {
         hk = (HKEYDATA *)H_PAIRDATA(dbp, h, indx);
@@ -240,10 +230,6 @@ int __ham_46_hashmeta(DB *dbp; char *real_name; uint32_t flags; DB_FH * fhp; PAG
 {
     HMETA33 *newmeta;
 
-    COMPQUIET(dbp, NULL);
-    COMPQUIET(real_name, NULL);
-    COMPQUIET(flags, 0);
-    COMPQUIET(fhp, NULL);
 
     newmeta = (HMETA33 *)h;
     /* Update the version. */
@@ -266,10 +252,6 @@ int __ham_46_hash(DB *dbp; char *real_name; uint32_t flags; DB_FH * fhp; PAGE * 
 {
     DBC *dbc;
     int ret, t_ret;
-
-    COMPQUIET(real_name, NULL);
-    COMPQUIET(flags, 0);
-    COMPQUIET(fhp, NULL);
 
     if ((ret = __db_cursor(dbp, NULL, NULL, &dbc, 0)) != 0)
         return (ret);

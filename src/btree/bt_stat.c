@@ -433,9 +433,6 @@ DBC *dbc;
 void *spp;
 uint32_t flags;
 {
-    COMPQUIET(spp, NULL);
-    COMPQUIET(flags, 0);
-
     return (__db_stat_not_built(dbc->env));
 }
 
@@ -443,8 +440,6 @@ int __bam_stat_print(dbc, flags)
 DBC *dbc;
 uint32_t flags;
 {
-    COMPQUIET(flags, 0);
-
     return (__db_stat_not_built(dbc->env));
 }
 #endif
@@ -466,8 +461,6 @@ uint32_t flags;
     EPG *sp;
     double factor;
     int exact, ret;
-
-    COMPQUIET(flags, 0);
 
     if ((ret = __bam_search(dbc, PGNO_INVALID, dbt, SR_STK_ONLY, 1, NULL, &exact)) != 0)
         return (ret);
@@ -548,7 +541,6 @@ void *cookie;
     already_put = 0;
     LOCK_INIT(lock);
 
-    COMPQUIET(h, NULL);
     BAM_GET_ROOT(dbc, root_pgno, h, 0, mode, lock, ret);
     if (ret != 0)
         goto err1;

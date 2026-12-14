@@ -157,12 +157,3 @@ extern void setString(char **, ...);
 extern void preparser(void *, int, Token, Parse *);
 extern void bdb_create_database(Token *, Parse *);
 
-/*
- * To avoid warnings on unused functionarguments and variables, we
- * write and then read the variable.
- */
-#define COMPQUIET(n, v)                                                                            \
-    do {                                                                                           \
-        (n) = (v);                                                                                 \
-        (n) = (n);                                                                                 \
-    } while (0)

@@ -22,7 +22,7 @@ int __heap_init_print(ENV *, DB_DISTAB *);
 int __heap_backup(DB_ENV *, DB *, DB_THREAD_INFO *, DB_FH *, void *, uint32_t);
 int __heap_pgin(DB *, db_pgno_t, void *, DBT *);
 int __heap_pgout(DB *, db_pgno_t, void *, DBT *);
-int __heap_mswap(ENV *, PAGE *);
+int __heap_mswap(PAGE *);
 int __heap_db_create(DB *);
 int __heap_db_close(DB *);
 int __heap_get_heapsize(DB *, uint32_t *, uint32_t *);

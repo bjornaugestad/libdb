@@ -48,7 +48,6 @@ void *args;
     BTREE_CURSOR *cp;
     uint32_t del;
 
-    COMPQUIET(my_dbc, NULL);
     del = *(uint32_t *)args;
 
     cp = (BTREE_CURSOR *)dbc->internal;
@@ -141,10 +140,6 @@ db_pgno_t root_pgno;
 uint32_t indx;
 void *args;
 {
-    COMPQUIET(indx, 0);
-    COMPQUIET(my_dbc, NULL);
-    COMPQUIET(args, NULL);
-
     if (dbc->internal->root == root_pgno && !MVCC_SKIP_CURADJ(dbc, root_pgno)) {
         (*countp)++;
         return (EEXIST);
@@ -320,8 +315,6 @@ void *vargs;
     struct __bam_ca_dup_args *args;
     struct __cq_part *cqp;
 
-    COMPQUIET(my_dbc, NULL);
-
     /*
 	 * Since we rescan the list see if this is already
 	 * converted.
@@ -410,9 +403,6 @@ void *vargs;
     struct __bam_ca_dup_args *args;
     struct __cq_part *cqp;
 
-    COMPQUIET(my_dbc, NULL);
-    COMPQUIET(countp, NULL);
-
     orig_cp = (BTREE_CURSOR *)dbc->internal;
     dbp = dbc->dbp;
     args = vargs;
@@ -477,8 +467,6 @@ void *args;
 {
     db_pgno_t tpgno;
 
-    COMPQUIET(indx, 0);
-
     if (dbc->dbtype == DB_RECNO)
         return (0);
 
@@ -539,8 +527,6 @@ void *vargs;
 {
     DBC_INTERNAL *cp;
     struct __bam_ca_split_args *args;
-
-    COMPQUIET(my_dbc, NULL);
 
     if (dbc->dbtype == DB_RECNO)
         return (0);
@@ -620,9 +606,6 @@ void *vargs;
 {
     DBC_INTERNAL *cp;
     struct __bam_ca_split_args *args;
-
-    COMPQUIET(my_dbc, NULL);
-    COMPQUIET(foundp, NULL);
 
     if (dbc->dbtype == DB_RECNO)
         return (0);
