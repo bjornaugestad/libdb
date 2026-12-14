@@ -10,27 +10,27 @@
 #include "dbinc/heap.h"
 #include "dbinc/txn.h"
 
-int __heap_addrem_print(ENV *env; DBT * dbtp; DB_LSN * lsnp; db_recops notused2; void *info)
+int __heap_addrem_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__heap_addrem", __heap_addrem_desc, info));
 }
 
-int __heap_pg_alloc_print(ENV *env; DBT * dbtp; DB_LSN * lsnp; db_recops notused2; void *info)
+int __heap_pg_alloc_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__heap_pg_alloc", __heap_pg_alloc_desc, info));
 }
 
-int __heap_trunc_meta_print(ENV *env; DBT * dbtp; DB_LSN * lsnp; db_recops notused2; void *info)
+int __heap_trunc_meta_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__heap_trunc_meta", __heap_trunc_meta_desc, info));
 }
 
-int __heap_trunc_page_print(ENV *env; DBT * dbtp; DB_LSN * lsnp; db_recops notused2; void *info)
+int __heap_trunc_page_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__heap_trunc_page", __heap_trunc_page_desc, info));
 }
 
-int __heap_init_print(ENV *env; DB_DISTAB * dtabp)
+int __heap_init_print(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
 

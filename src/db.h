@@ -1644,8 +1644,8 @@ struct __db {
 	int  (*exists) (DB *, DB_TXN *, DBT *, u_int32_t);
 	int  (*fd) (DB *, int *);
 	int  (*get) (DB *, DB_TXN *, DBT *, DBT *, u_int32_t);
-	int  (*get_alloc) (DB *, void *(**)(size_t,
-		void *(**)(void *, size_t), void (**)(void *)));
+	int  (*get_alloc) (DB *, void *(**)(size_t),
+		void *(**)(void *, size_t), void (**)(void *));
 	int  (*get_append_recno) (DB *, int (**)(DB *, DBT *, db_recno_t));
 	int  (*get_assoc_flags) (DB *, u_int32_t *);
 	int  (*get_bt_compare)
@@ -1702,8 +1702,8 @@ struct __db {
 	int  (*put) (DB *, DB_TXN *, DBT *, DBT *, u_int32_t);
 	int  (*remove) (DB *, const char *, const char *, u_int32_t);
 	int  (*rename) (DB *, const char *, const char *, const char *, u_int32_t);
-	int  (*set_alloc) (DB *, void *(*)(size_t,
-		void *(*)(void *, size_t), void (*)(void *)));
+	int  (*set_alloc) (DB *, void *(*)(size_t),
+		void *(*)(void *, size_t), void (*)(void *));
 	int  (*set_append_recno) (DB *, int (*)(DB *, DBT *, db_recno_t));
 	int  (*set_bt_compare)
 		(DB *, int (*)(DB *, const DBT *, const DBT *));
@@ -2457,8 +2457,8 @@ struct __db_env {
 	void (*errx) (const DB_ENV *, const char *, ...);
 	int  (*failchk) (DB_ENV *, u_int32_t);
 	int  (*fileid_reset) (DB_ENV *, const char *, u_int32_t);
-	int  (*get_alloc) (DB_ENV *, void *(**)(size_t,
-		void *(**)(void *, size_t), void (**)(void *)));
+	int  (*get_alloc) (DB_ENV *, void *(**)(size_t),
+		void *(**)(void *, size_t), void (**)(void *));
 	int  (*get_app_dispatch)
 		(DB_ENV *, int (**)(DB_ENV *, DBT *, DB_LSN *, db_recops));
 	int  (*get_cache_max) (DB_ENV *, u_int32_t *, u_int32_t *);
@@ -2537,7 +2537,8 @@ struct __db_env {
 	int  (*log_verify) (DB_ENV *, const DB_LOG_VERIFY_CONFIG *);
 	int  (*lsn_reset) (DB_ENV *, const char *, u_int32_t);
 	int  (*memp_fcreate) (DB_ENV *, DB_MPOOLFILE **, u_int32_t);
-	int  (*memp_register) (DB_ENV *, int, int *(DB_ENV *, db_pgno_t, void *, DBT *), int (*)(DB_ENV *, db_pgno_t, void *, DBT *));
+	int  (*memp_register) (DB_ENV *, int, int (*)(DB_ENV *, db_pgno_t, void *, DBT *),
+		int (*)(DB_ENV *, db_pgno_t, void *, DBT *));
 	int  (*memp_stat) (DB_ENV *, DB_MPOOL_STAT **, DB_MPOOL_FSTAT ***, u_int32_t);
 	int  (*memp_stat_print) (DB_ENV *, u_int32_t);
 	int  (*memp_sync) (DB_ENV *, DB_LSN *);
@@ -2577,7 +2578,8 @@ struct __db_env {
 	int  (*rep_set_priority) (DB_ENV *, u_int32_t);
 	int  (*rep_set_request) (DB_ENV *, u_int32_t, u_int32_t);
 	int  (*rep_set_timeout) (DB_ENV *, int, db_timeout_t);
-	int  (*rep_set_transport) (DB_ENV *, int, int (*(DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, u_int32_t)));
+	int  (*rep_set_transport) (DB_ENV *, int, int (*)(DB_ENV *,
+		const DBT *, const DBT *, const DB_LSN *, int, u_int32_t));
 	int  (*rep_start) (DB_ENV *, DBT *, u_int32_t);
 	int  (*rep_stat) (DB_ENV *, DB_REP_STAT **, u_int32_t);
 	int  (*rep_stat_print) (DB_ENV *, u_int32_t);
@@ -2593,7 +2595,8 @@ struct __db_env {
 	int  (*repmgr_start) (DB_ENV *, int, u_int32_t);
 	int  (*repmgr_stat) (DB_ENV *, DB_REPMGR_STAT **, u_int32_t);
 	int  (*repmgr_stat_print) (DB_ENV *, u_int32_t);
-	int  (*set_alloc) (DB_ENV *, void *(*)(size_t, void *(*)(void *, size_t), void (*)(void *)));
+	int  (*set_alloc) (DB_ENV *, void *(*)(size_t),
+		void *(*)(void *, size_t), void (*)(void *));
 	int  (*set_app_dispatch) (DB_ENV *, int (*)(DB_ENV *, DBT *, DB_LSN *, db_recops));
 	int  (*set_cache_max) (DB_ENV *, u_int32_t, u_int32_t);
 	int  (*set_cachesize) (DB_ENV *, u_int32_t, u_int32_t, int);

@@ -115,11 +115,7 @@ int __partition_init( DB *dbp, uint32_t flags)
  * This routine must be called prior to creating the database.
  */
 
-int __partition_set(dbp, parts, keys, callback)
-DB *dbp,
-uint32_t parts,
-DBT *keys;
-uint32_t (*callback)(DB *, DBT *key);
+int __partition_set(DB *dbp, uint32_t parts, DBT *keys, uint32_t (*callback)(DB *, DBT *key))
 {
     DB_PARTITION *part;
     ENV *env;
@@ -604,10 +600,7 @@ err:
 /*
  *	Get the partition callback function.
  */
-int __partition_get_callback(dbp, parts, callback)
-DB *dbp,
-uint32_t *parts;
-uint32_t (**callback)(DB *, DBT *key);
+int __partition_get_callback(DB *dbp, uint32_t *parts, uint32_t (**callback)(DB *, DBT *key))
 {
     DB_PARTITION *part;
 
@@ -719,7 +712,7 @@ int __partc_init( DBC *dbc)
 /*
  *	cursor get opeartion on a partitioned database.
  */
-static int __partc_get_pp( DBC *dbc, DBT *key, *data, uint32_t flags)
+static int __partc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
     DB *dbp;
     DB_THREAD_INFO *ip;
@@ -889,11 +882,7 @@ err:
  *	cursor put opeartion on a partitioned cursor.
  *
  */
-static int __partc_put(dbc, key, data, flags, pgnop)
-DBC *dbc;
-DBT *key, *data;
-uint32_t flags;
-db_pgno_t *pgnop;
+static int __partc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
 {
     DB *dbp;
     DB_PARTITION *part;
@@ -959,9 +948,7 @@ err:
  *	Delete interface to partitioned cursors.
  *
  */
-static int __partc_del(dbc, flags)
-DBC *dbc;
-uint32_t flags;
+static int __partc_del(DBC *dbc, uint32_t flags)
 {
     PART_CURSOR *cp;
     cp = (PART_CURSOR *)dbc->internal;
@@ -976,8 +963,7 @@ uint32_t flags;
  *	Writelock interface to partitioned cursors.
  *
  */
-static int __partc_writelock(dbc)
-DBC *dbc;
+static int __partc_writelock(DBC *dbc)
 {
     PART_CURSOR *cp;
     cp = (PART_CURSOR *)dbc->internal;
@@ -990,10 +976,7 @@ DBC *dbc;
  *	Close interface to partitioned cursors.
  *
  */
-static int __partc_close(dbc, root_pgno, rmroot)
-DBC *dbc;
-db_pgno_t root_pgno;
-int *rmroot;
+static int __partc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
 {
     PART_CURSOR *cp;
     int ret;
@@ -1011,8 +994,7 @@ int *rmroot;
  * __partc_destroy --
  *	Destroy a single cursor.
  */
-static int __partc_destroy(dbc)
-DBC *dbc;
+static int __partc_destroy(DBC *dbc)
 {
     PART_CURSOR *cp;
     ENV *env;
@@ -1470,7 +1452,8 @@ err:
 /*
  *	Remove method for a partitioned database.
  */
-int __part_remove( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char **subdb, uint32_t flags)
+int __part_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
+                  const char *subdb, uint32_t flags)
 {
     return (__part_rr(dbp, ip, txn, name, subdb, NULL, flags));
 }

@@ -28,7 +28,7 @@ int __heap_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT * cookie)
         return (0);
 
     h = pp;
-    return (TYPE(h) == P_HEAPMETA ? __heap_mswap(dbp->env, pp)
+    return (TYPE(h) == P_HEAPMETA ? __heap_mswap(pp)
                                   : __db_byteswap(dbp, pg, pp, pginfo->db_pagesize, 1));
 }
 
@@ -46,14 +46,14 @@ int __heap_pgout(DB *dbp, db_pgno_t pg, void *pp, DBT * cookie)
         return (0);
 
     h = pp;
-    return (TYPE(h) == P_HEAPMETA ? __heap_mswap(dbp->env, pp)
+    return (TYPE(h) == P_HEAPMETA ? __heap_mswap(pp)
                                   : __db_byteswap(dbp, pg, pp, pginfo->db_pagesize, 0));
 }
 
 /*
  *	Swap the bytes on the heap metadata page.
  *
- * PUBLIC: int __heap_mswap (ENV *, PAGE *);
+ * PUBLIC: int __heap_mswap (PAGE *);
  */
 int __heap_mswap(PAGE * pg)
 {

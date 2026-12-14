@@ -1591,7 +1591,8 @@ err:
     return (ret);
 }
 
-static int __fop_inmem_swap( DB *olddbp, DB *backdbp, DB_TXN *txn, const char *old, const char *new, const char *back; DB_LOCKER *locker)
+static int __fop_inmem_swap(DB *olddbp, DB *backdbp, DB_TXN *txn, const char *old,
+                            const char *new, const char *back, DB_LOCKER *locker)
 {
     DB *tmpdbp;
     DBT fid_dbt, n1_dbt, n2_dbt;

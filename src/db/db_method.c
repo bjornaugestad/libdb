@@ -28,8 +28,9 @@ static int __db_get_multiple(DB *);
 static int __db_get_transactional(DB *);
 static int __db_get_type(DB *, DBTYPE *dbtype);
 static int __db_init(DB *, uint32_t);
-static int __db_get_alloc(DB *, void *(**)(size_t, void *(**)(void *, size_t), void (**)(void *)));
-static int __db_set_alloc(DB *, void *(*)(size_t, void *(*)(void *, size_t), void (*)(void *)));
+static int __db_get_alloc(DB *, void *(**)(size_t), void *(**)(void *, size_t),
+                          void (**)(void *));
+static int __db_set_alloc(DB *, void *(*)(size_t), void *(*)(void *, size_t), void (*)(void *));
 static int __db_get_append_recno __P((DB *, int (**)(DB *, DBT *, db_recno_t)));
 static int __db_set_append_recno(DB *, int (*)(DB *, DBT *, db_recno_t));
 static int __db_get_cachesize(DB *, uint32_t *, uint32_t *, int *);

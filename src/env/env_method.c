@@ -42,7 +42,7 @@ static int __env_get_feedback(DB_ENV *, void (**)(DB_ENV *, int, int));
 static int __env_set_feedback(DB_ENV *, void (*)(DB_ENV *, int, int));
 static int __env_get_isalive __P((DB_ENV *, int (**)(DB_ENV *, pid_t, db_threadid_t, uint32_t)));
 static int __env_set_isalive __P((DB_ENV *, int (*)(DB_ENV *, pid_t, db_threadid_t, uint32_t)));
-static int __env_set_thread_id(DB_ENV *, void(*(DB_ENV *, pid_t *, db_threadid_t *)));
+static int __env_set_thread_id(DB_ENV *, void (*)(DB_ENV *, pid_t *, db_threadid_t *));
 static int __env_set_thread_id_string __P((DB_ENV *,
                                            char *(*)(DB_ENV *, pid_t, db_threadid_t, char *)));
 
