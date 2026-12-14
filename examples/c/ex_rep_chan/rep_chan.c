@@ -415,7 +415,7 @@ operation_dispatch(dbenv, chan, reqdbts, ndbt, flags)
 	DBT *d;
 	GLOBAL *global = dbenv->app_private;
 	int cmd, ret;
-	
+
 	d = &reqdbts[0];
 	cmd = *(int *)d->data;
 	if (cmd != REPCMD_PUT && cmd != REPCMD_PUTSYNC &&
@@ -534,7 +534,7 @@ err:
 			free(reply[i].data);
 	}
 	return;
-	
+
 }
 
 /*
@@ -600,7 +600,7 @@ put_op(dbenv, chan, cmd, global, reqdbts, ndbt)
 		reply_ndbt = 2;
 	} else
 		reply_ndbt = 1;
-		
+
 	send_reply(chan, &reply[0], reply_ndbt);
 	return;
 

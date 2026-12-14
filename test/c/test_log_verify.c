@@ -3,7 +3,7 @@
  *
  * Copyright (c) 2009, 2013 Oracle and/or its affiliates.  All rights reserved.
  *
- * $Id$ 
+ * $Id$
  */
 #include "db_config.h"
 #include "db_int.h"
@@ -17,7 +17,7 @@ static int put_get_cmp_freg __P((DB_LOG_VRFY_INFO *, VRFY_FILEREG_INFO *, const 
 static int put_get_cmp(DB_LOG_VRFY_INFO *, VRFY_TXN_INFO *, uint32_t);
 static int dbt_cmp(const DBT *, const DBT *);
 static int dbtarr_cmp(const DBT *, const DBT *, uint32_t);
-/* 
+/*
  * __rem_last_recycle_lsn , clear_fileups __put_filelife, __del_filelife
  * __get_filelife __get_filereg_by_dbregid __add_dbregid __get_last_ckp_info
  * __get_latest_timestamp_info _find_lsnrg_by_timerg __add_txnrange

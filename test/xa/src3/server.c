@@ -53,7 +53,7 @@ void tpsvrdone()
 {
     close_xa_server(NUMDB, progname);
 }
-/* 
+/*
  * Called by the client to insert data into the databases.  Also can kill this
  * thread if commanded to by the client.
  */

@@ -699,7 +699,7 @@ env_Cmd(clientData, interp, objc, objv)
 		break;
 	case ENVREPMGRGETLOCAL:
 		result = tcl_RepGetLocalSite(interp, objc, objv, dbenv);
-		break;	
+		break;
 	case ENVREPMGRSITELIST:
 		result = tcl_RepMgrSiteList(interp, objc, objv, dbenv);
 		break;
@@ -1962,7 +1962,7 @@ env_EventInfo(interp, objc, objv, dbenv, ip)
 	/*
 	 * Note that when this list grows to more than 32 event types, the code
 	 * below (the shift operation) will be broken.
-	 */ 
+	 */
 
 	if (objc > 3) {
 		Tcl_WrongNumArgs(interp, 2, objv, "?-clear?");
@@ -2003,7 +2003,7 @@ env_EventInfo(interp, objc, objv, dbenv, ip)
 			 * For this reason, set up the event info first
 			 * (myobjv[1]), and only when that is done set up the
 			 * event name (myobjv[0])
-			 */ 
+			 */
 			switch (event_names[i].flag) {
 			case DB_EVENT_PANIC:
 				myobjv[1] = Tcl_NewIntObj(ip->
@@ -2536,7 +2536,7 @@ env_DbRemove(interp, objc, objv, dbenv)
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 	    "env dbremove");
 
-	/* 
+	/*
 	 * If we are heap, we have auxiliary dbs.  However in order to tell if
 	 * we are heap we have to open the db to get its type.  So we will just
 	 * try the dbremove and ignore ENOENT.
@@ -2736,7 +2736,7 @@ env_DbRename(interp, objc, objv, dbenv)
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 	    "env dbrename");
 
-	/* 
+	/*
 	 * If we are heap, we have auxiliary dbs.  However in order to tell if
 	 * we are heap we have to open the db to get its type.  So we will just
 	 * try the dbrename and ignore ENOENT.
@@ -2768,7 +2768,7 @@ env_DbRename(interp, objc, objv, dbenv)
 			subdbr[subdblen+1] = '\0';
 		}
 
-		if ((ret = __os_malloc(dbenv->env, 
+		if ((ret = __os_malloc(dbenv->env,
 		    (size_t)newlen + 2, &newnamer)) != 0) {
 			Tcl_SetResult(interp, db_strerror(ret), TCL_STATIC);
 			return 0;
@@ -2780,7 +2780,7 @@ env_DbRename(interp, objc, objv, dbenv)
 		ret = dbenv->dbrename(dbenv, txn, dbr, subdbr, newnamer, flag);
 		if (ret == ENOENT)
 			ret = 0;
-		
+
 		result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 		    "db rename associated recno");
 		if (ret != 0)
@@ -3269,7 +3269,7 @@ int tcl_EnvStatPrint(
 	Tcl_Obj *CONST objv[];		/* The argument objects */
 	DB_ENV *dbenv;			/* Environment pointer */
 }
-{	
+{
 	static const char *envstatprtopts[] = {
 		"-all",
 		"-clear",
@@ -3289,7 +3289,7 @@ int tcl_EnvStatPrint(
 	i = 2;
 
 	while (i < objc) {
-		if (Tcl_GetIndexFromObj(interp, objv[i], envstatprtopts, 
+		if (Tcl_GetIndexFromObj(interp, objv[i], envstatprtopts,
 		    "option", TCL_EXACT, &optindex) != TCL_OK) {
 			result = IS_HELP(objv[i]);
 			goto error;
@@ -3314,7 +3314,7 @@ int tcl_EnvStatPrint(
 
 	_debug_check();
 	ret = dbenv->stat_print(dbenv, flag);
-	result = _ReturnSetup(interp, 
+	result = _ReturnSetup(interp,
 	    ret, DB_RETOK_STD(ret), "dbenv stat_print");
 error:
 	return result;

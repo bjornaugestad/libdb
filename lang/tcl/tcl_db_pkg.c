@@ -298,48 +298,48 @@ berkdb_Cmd(notused, interp, objc, objv)
 				/* Use ip->i_name - newname is overwritten */
 				res = NewStringObj(newname, strlen(newname));
 				_SetInfoData(ip, dbp);
-				/* 
+				/*
 				 * If we are a DB_HEAP, we need to finish
 				 * setting up the DB_RECNO db which was
 				 * started in bdb_DbOpen call.
 				 */
 				if (dbp->type == DB_HEAP) {
-					snprintf(newname, 
+					snprintf(newname,
 					    sizeof(newname), "db%d", db_id);
-					hrip = _NewInfo(interp, 
-					    NULL, newname, I_AUX);	
+					hrip = _NewInfo(interp,
+					    NULL, newname, I_AUX);
 					if (hrip != NULL) {
 						db_id++;
 						hrdbp = ip->hrdbp;
 						_SetInfoData(hrip, hrdbp);
 						hrdbp->api_internal = hrip;
 						hrip->hrdbp = dbp;
-						if (hrdbp->dbenv->db_errpfx 
+						if (hrdbp->dbenv->db_errpfx
 						    == NULL)
 							hrdbp->set_errpfx(
 							  hrdbp, hrip->i_name);
 					} else {
-						Tcl_SetResult(interp, 
+						Tcl_SetResult(interp,
 						    "Could not set up info",
 						    TCL_STATIC);
 						result = TCL_ERROR;
 					}
-					snprintf(newname, 
+					snprintf(newname,
 					    sizeof(newname), "db%d", db_id);
-					hsip = _NewInfo(interp, 
-					    NULL, newname, I_AUX);	
+					hsip = _NewInfo(interp,
+					    NULL, newname, I_AUX);
 					if (hsip != NULL) {
 						db_id++;
 						hsdbp = ip->hsdbp;
 						_SetInfoData(hsip, hsdbp);
 						hsdbp->api_internal = hsip;
 						hsip->hsdbp = dbp;
-						if (hsdbp->dbenv->db_errpfx 
+						if (hsdbp->dbenv->db_errpfx
 						    == NULL)
 							hsdbp->set_errpfx(
 							  hsdbp, hsip->i_name);
 					} else {
-						Tcl_SetResult(interp, 
+						Tcl_SetResult(interp,
 						    "Could not set up info",
 						    TCL_STATIC);
 						result = TCL_ERROR;
@@ -1368,7 +1368,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
 		case TCL_ENV_ZEROLOG:
 			if ((ret =
 			    dbenv->log_set_config(dbenv, DB_LOG_ZERO, 1)) != 0)
-				result = _ReturnSetup(interp, ret, 
+				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_STD(ret), "set_log_config");
 			break;
 #endif
@@ -1582,7 +1582,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
 			}
 			arg = Tcl_GetStringFromObj(objv[i++], NULL);
 			tcl_EnvSetMsgfile(interp, dbenv, ip, arg);
-			break;			
+			break;
 		case TCL_ENV_ERRPFX:
 			if (i >= objc) {
 				Tcl_WrongNumArgs(interp, 2, objv,
@@ -2627,7 +2627,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
 				(*dbp)->set_msgfile(*dbp, errip->i_msg);
 				set_msg = 1;
 			}
-			break;			
+			break;
 		case TCL_DB_ERRPFX:
 			if (i >= objc) {
 				Tcl_WrongNumArgs(interp, 2, objv,
@@ -2722,19 +2722,19 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
 	/* Open the database. */
 	ret = (*dbp)->open(*dbp, txn, db, subdb, type, open_flags, mode);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "db open");
-	/* 
+	/*
 	 * We may have been cleanly opened with DB_UNKNOWN, and we need to know
 	 * if we opened a heap.
 	 */
 	if (ret == 0)
 		(void)(*dbp)->get_type(*dbp, &type);
-	
-	/* 
+
+	/*
 	 * If we cleanly created a heap database, then we need to initiate the
 	 * db handle for the auxiliary recno db.   To have heap work like
 	 * the other record based am, we pass along record numbers.  The
 	 * recno db maps the record number to the actual record id used
-	 * by the heap am.   This is all done underneath the covers.  
+	 * by the heap am.   This is all done underneath the covers.
 	 */
 	if (ret == 0 && type == DB_HEAP) {
 		/* Setup recno db mapping recno to RID. */
@@ -2765,9 +2765,9 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
 			subdbr[nlen] = '1';
 			subdbr[nlen+1] = '\0';
 		}
-			
-		/* 
-		 * Use same flags as heap, note: heap does not use of 
+
+		/*
+		 * Use same flags as heap, note: heap does not use of
 		 * DB_AFTER/DB_BEFORE on cursor puts, but recno can.
 		 * Since we use the same set flags, use of DB_RENUMBER gets
 		 * caught above when heap db is created and heap create
@@ -2788,18 +2788,18 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
 		/* set up encryption if needed */
 		if (encenble && passwd != NULL) {
 			if (encenble == 1)
-				ret = hrdbp->set_encrypt(hrdbp, 
+				ret = hrdbp->set_encrypt(hrdbp,
 				    passwd, DB_ENCRYPT_AES);
 			else
 				ret = hrdbp->set_encrypt(hrdbp, passwd, 0);
 		}
 		(void)(*dbp)->get_lk_exclusive((*dbp), &excl, &nowait);
-		if (excl) 
+		if (excl)
 			(void)hrdbp->set_lk_exclusive(hrdbp, nowait);
-		ret = hrdbp->open(hrdbp, 
+		ret = hrdbp->open(hrdbp,
 		    txn, dbr, subdbr, DB_RECNO, open_flags, mode);
 		if (ret) {
-			result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), 
+			result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 		   	    "db open");
 			goto error;
 		}
@@ -2819,9 +2819,9 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
 			dbr[nlen] = '2';
 		if (subdbr != NULL)
 			subdbr[nlen] = '2';
-			
-		/* 
-		 * Use same flags as heap, note: heap does not use of 
+
+		/*
+		 * Use same flags as heap, note: heap does not use of
 		 * DB_AFTER/DB_BEFORE on cursor puts, but recno can.
 		 * Since we use the same set flags, use of DB_RENUMBER gets
 		 * caught above when heap db is created and heap create
@@ -2842,17 +2842,17 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
 		/* set up encryption if needed */
 		if (encenble) {
 			if (encenble == 1)
-				ret = hsdbp->set_encrypt(hsdbp, 
+				ret = hsdbp->set_encrypt(hsdbp,
 				    passwd, DB_ENCRYPT_AES);
 			else
 				ret = hsdbp->set_encrypt(hsdbp, passwd, 0);
 		}
-		if (excl) 
+		if (excl)
 			(void)hsdbp->set_lk_exclusive(hsdbp, nowait);
-		ret = hsdbp->open(hsdbp, 
+		ret = hsdbp->open(hsdbp,
 		    txn, dbr, subdbr, DB_BTREE, open_flags, mode);
 		if (ret) {
-			result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), 
+			result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 		   	    "db open");
 			goto error;
 		}
@@ -2916,7 +2916,7 @@ error:
 		    errip->i_msg != stdout && errip->i_msg != stderr) {
 			(void)fclose(errip->i_msg);
 			errip->i_msg = NULL;
-		}		
+		}
 		*dbp = NULL;
 	}
 	return result;
@@ -3384,7 +3384,7 @@ bdb_DbRemove(interp, objc, objv)
 
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "db remove");
 
-	/* 
+	/*
 	 * If the heap auxiliary databases exist, remove them too. If we have an
 	 * environment, just try the dbremove and ignore ENOENT, instead of
 	 * trying to create a path to the file.  Without an environment, we can
@@ -3423,34 +3423,34 @@ bdb_DbRemove(interp, objc, objv)
 		} else if (__os_exists(NULL, dbr, NULL) == 0) {
 			/* additional files not set up as subdbs */
 			subdb = NULL;
-			
+
 			ret = db_create(&dbp, dbenv, 0);
 			if (ret) {
-				result = _ReturnSetup(interp, ret, 
+				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_STD(ret), "db_create");
 				goto error;
 			}
 
 			/*
 			 * XXX
-			 * Remove restriction if error handling not tied to env. 
+			 * Remove restriction if error handling not tied to env.
 			 *
 			 * The DB->set_err* functions overwrite the
 			 * environment. So, if we are using an env, don't
 			 * overwrite it; if not using an env, then configure
-			 * error handling.  
+			 * error handling.
 			 */
 			dbp->set_errpfx(dbp, "DbRemove");
 			dbp->set_errcall(dbp, _ErrorFunc);
-			
+
 			if (passwd != NULL) {
 				ret = dbp->set_encrypt(dbp, passwd, enc_flag);
-				result = _ReturnSetup(interp, ret, 
+				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_STD(ret), "set_encrypt");
 			}
 			if (set_flags != 0) {
 				ret = dbp->set_flags(dbp, set_flags);
-				result = _ReturnSetup(interp, ret, 
+				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_STD(ret), "set_flags");
 			}
 
@@ -3458,8 +3458,8 @@ bdb_DbRemove(interp, objc, objv)
 			/* if file doesnt exist, ignore error */
 			if (ret == ENOENT)
 				ret = 0;
-		
-			result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), 
+
+			result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 			    "db remove associated recno");
 		}
 
@@ -3475,31 +3475,31 @@ bdb_DbRemove(interp, objc, objv)
 		} else if (__os_exists(NULL, dbr, NULL) == 0) {
 			ret = db_create(&dbp, dbenv, 0);
 			if (ret) {
-				result = _ReturnSetup(interp, ret, 
+				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_STD(ret), "db_create");
 				goto error;
 			}
 
 			/*
 			 * XXX
-			 * Remove restriction if error handling not tied to env. 
+			 * Remove restriction if error handling not tied to env.
 			 *
 			 * The DB->set_err* functions overwrite the
 			 * environment. So, if we are using an env, don't
 			 * overwrite it; if not using an env, then configure
-			 * error handling.  
+			 * error handling.
 			 */
 			dbp->set_errpfx(dbp, "DbRemove");
 			dbp->set_errcall(dbp, _ErrorFunc);
 
 			if (passwd != NULL) {
 				ret = dbp->set_encrypt(dbp, passwd, enc_flag);
-				result = _ReturnSetup(interp, ret, 
+				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_STD(ret), "set_encrypt");
 			}
 			if (set_flags != 0) {
 				ret = dbp->set_flags(dbp, set_flags);
-				result = _ReturnSetup(interp, ret, 
+				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_STD(ret), "set_flags");
 			}
 
@@ -3751,7 +3751,7 @@ bdb_DbRename(interp, objc, objv)
 	else
 		ret = dbp->rename(dbp, db, subdb, newname, 0);
 	result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "db rename");
-	/* 
+	/*
 	 * If the heap auxiliary databases exist, rename them too. If we have an
 	 * environment, just try the dbrename and ignore ENOENT, instead of
 	 * trying to create a path to the file.  Without an environment, we can
@@ -3783,7 +3783,7 @@ bdb_DbRename(interp, objc, objv)
 			subdbr[subdblen+1] = '\0';
 		}
 
-		if ((ret = __os_malloc(env, 
+		if ((ret = __os_malloc(env,
 		    (size_t)newlen + 2, &newnamer)) != 0) {
 			Tcl_SetResult(interp, db_strerror(ret), TCL_STATIC);
 			return 0;
@@ -3791,7 +3791,7 @@ bdb_DbRename(interp, objc, objv)
 		memcpy(newnamer, newname, (size_t)newlen);
 		newnamer[newlen] = '1';
 		newnamer[newlen+1] = '\0';
-	
+
 		if (dbenv != NULL) {
 			ret = dbenv->dbrename(dbenv,
 			    txn, dbr, subdbr, newnamer, iflags);
@@ -3800,34 +3800,34 @@ bdb_DbRename(interp, objc, objv)
 		} else if (__os_exists(NULL, dbr, NULL) == 0) {
 			/* additional files not set up as subdbs */
 			subdb = NULL;
-			
+
 			ret = db_create(&dbp, dbenv, 0);
 			if (ret) {
-				result = _ReturnSetup(interp, ret, 
+				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_STD(ret), "db_create");
 				goto error;
 			}
 
 			/*
 			 * XXX
-			 * Remove restriction if error handling not tied to env. 
+			 * Remove restriction if error handling not tied to env.
 			 *
 			 * The DB->set_err* functions overwrite the
 			 * environment. So, if we are using an env, don't
 			 * overwrite it; if not using an env, then configure
-			 * error handling.  
+			 * error handling.
 			 */
 			dbp->set_errpfx(dbp, "DbRename");
 			dbp->set_errcall(dbp, _ErrorFunc);
-			
+
 			if (passwd != NULL) {
 				ret = dbp->set_encrypt(dbp, passwd, enc_flag);
-				result = _ReturnSetup(interp, ret, 
+				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_STD(ret), "set_encrypt");
 			}
 			if (set_flags != 0) {
 				ret = dbp->set_flags(dbp, set_flags);
-				result = _ReturnSetup(interp, ret, 
+				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_STD(ret), "set_flags");
 			}
 
@@ -3835,8 +3835,8 @@ bdb_DbRename(interp, objc, objv)
 			/* if file doesnt exist, ignore error */
 			if (ret == ENOENT)
 				ret = 0;
-		
-			result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), 
+
+			result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 			    "db rename associated recno");
 		}
 
@@ -3854,31 +3854,31 @@ bdb_DbRename(interp, objc, objv)
 		} else if (__os_exists(NULL, dbr, NULL) == 0) {
 			ret = db_create(&dbp, dbenv, 0);
 			if (ret) {
-				result = _ReturnSetup(interp, ret, 
+				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_STD(ret), "db_create");
 				goto error;
 			}
 
 			/*
 			 * XXX
-			 * Remove restriction if error handling not tied to env. 
+			 * Remove restriction if error handling not tied to env.
 			 *
 			 * The DB->set_err* functions overwrite the
 			 * environment. So, if we are using an env, don't
 			 * overwrite it; if not using an env, then configure
-			 * error handling.  
+			 * error handling.
 			 */
 			dbp->set_errpfx(dbp, "DbRename");
 			dbp->set_errcall(dbp, _ErrorFunc);
 
 			if (passwd != NULL) {
 				ret = dbp->set_encrypt(dbp, passwd, enc_flag);
-				result = _ReturnSetup(interp, ret, 
+				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_STD(ret), "set_encrypt");
 			}
 			if (set_flags != 0) {
 				ret = dbp->set_flags(dbp, set_flags);
-				result = _ReturnSetup(interp, ret, 
+				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_STD(ret), "set_flags");
 			}
 

@@ -51,7 +51,7 @@ int usage()
 static int thread_error = 1;
 
 /*
- * This function is called by the client threads.  Threads 1 and 2 randomly 
+ * This function is called by the client threads.  Threads 1 and 2 randomly
  * call each of the servers.  If thread 3 is created it calls one of the
  * servers and orders it to exit.
  */
@@ -120,8 +120,8 @@ void *call_server_thread(void *server_name)
         } else {
             if (tpcall(name, NULL, 0L, (char **)&replyBuf, &replyLen, TPSIGRSTRT) == -1)
 
-                /* 
-				 * When one of the servers is killed TPNOENT or 
+                /*
+				 * When one of the servers is killed TPNOENT or
 				 * TPESVCERR is an expected error.
 				 */
                 if (expected_error &&
@@ -131,9 +131,9 @@ void *call_server_thread(void *server_name)
                     goto tuxedo_err;
         }
 
-        /* 
-		 * Commit or abort the transaction depending the what the 
-		 * server returns. 
+        /*
+		 * Commit or abort the transaction depending the what the
+		 * server returns.
 		 */
         commit = !tpurcode;
         if (commit) {

@@ -789,7 +789,7 @@ struct __db_rep {
     /*
 	 * Status of repmgr.  It is ready when repmgr is not yet started.  It
 	 * is running after repmgr is (re)started.  It is stopped if the env
-	 * of the running repmgr is closed, or the site is removed. 
+	 * of the running repmgr is closed, or the site is removed.
 	 */
     enum { ready, running, stopped } repmgr_status;
     int new_connection;   /* Since last master seek attempt. */

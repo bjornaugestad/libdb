@@ -250,7 +250,7 @@ int __txn_doevents(ENV *env, DB_TXN *txn, int opcode, int preprocess)
         for (e = TAILQ_FIRST(&txn->events); e != NULL; e = enext) {
             enext = TAILQ_NEXT(e, links);
             /*
-			 * Move all exclusive handle locks and 
+			 * Move all exclusive handle locks and
 			 * read handle locks to the handle locker.
 			 */
             if (!(opcode == TXN_COMMIT && e->op == TXN_XTRADE) &&

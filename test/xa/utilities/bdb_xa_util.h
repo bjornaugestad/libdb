@@ -37,14 +37,14 @@ int sync_thr(int *counter, int num_threads, pthread_cond_t *cond_var);
  */
 int pr_callback(void *handle, const void *str_arg);
 /*
- * Initialize an XA server and allocates and opens database handles.  
+ * Initialize an XA server and allocates and opens database handles.
  * The number of database handles it opens is the value of the argument
  *  num_db.
  */
 int init_xa_server(int num_db, const char *progname, int use_mvcc);
 
-/* 
- * Called when the servers are shutdown.  This closes all open 
+/*
+ * Called when the servers are shutdown.  This closes all open
  * database handles. num_db is the number of open database handles.
  */
 void close_xa_server(int num_db, const char *progname);

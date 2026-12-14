@@ -134,7 +134,7 @@ tcl_LockMutex(dbenv, mutex)
 	 * unwrapped and duplicated in line; but by the time you account for
 	 * HAVE_MUTEX_SUPPORT, checking for MUTEX_INVALID, etc., you've created
 	 * a maintenance burden, and it's just not worth it.
-	 */ 
+	 */
 	MUTEX_LOCK(dbenv->env, mutex);
 	return 0;
 }

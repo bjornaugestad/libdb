@@ -30,7 +30,7 @@
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
 
-/* 
+/*
  * For a pure 32bit/64bit environment, we check all structures and calculate a
  * signature. For compatible environment, we only check the structures in
  * shared memory.

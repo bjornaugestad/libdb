@@ -1,7 +1,7 @@
 /*-
  * See the file LICENSE for redistribution information.
  *
- * Copyright (c) 2001, 2013 Oracle and/or its affiliates.  All rights reserved. 
+ * Copyright (c) 2001, 2013 Oracle and/or its affiliates.  All rights reserved.
  *
  * $Id$
  */
@@ -10,7 +10,7 @@
  * ex_bulk - Demonstrate usage of all bulk APIs available in Berkeley DB.
  * NOTE: Though this example code generates timing information, it's important
  * to note that it is written as code to demonstrate functionality, and is not
- * optimized as a benchmark. 
+ * optimized as a benchmark.
  */
 #include <sys/types.h>
 #include <assert.h>
@@ -180,8 +180,8 @@ main(argc, argv)
 	}
 
 	if (sflag) {
-		/* 
-		 * Open secondary database. The keys in secondary database 
+		/*
+		 * Open secondary database. The keys in secondary database
 		 * are the first charactor in str of struct data in data
 		 * field of primary database.
 		 */
@@ -222,9 +222,9 @@ main(argc, argv)
 			goto err;
 		(void)gettimeofday(&end_time, NULL);
 		secs =
-		    (((double)end_time.tv_sec * 1000000 + 
+		    (((double)end_time.tv_sec * 1000000 +
 		    end_time.tv_usec) -
-		    ((double)start_time.tv_sec * 1000000 + 
+		    ((double)start_time.tv_sec * 1000000 +
 		    start_time.tv_usec)) / 1000000;
 		printf("[STAT] Read %d records read using %d batches",
 		    count, iter);
@@ -237,7 +237,7 @@ main(argc, argv)
 		    &biter, verbose)) != 0)
 			goto err;
 		(void)gettimeofday(&end_time, NULL);
-		secs = (((double)end_time.tv_sec * 1000000 + 
+		secs = (((double)end_time.tv_sec * 1000000 +
 		    end_time.tv_usec) -
 		    ((double)start_time.tv_sec * 1000000 +
 		    start_time.tv_usec)) / 1000000;
@@ -255,38 +255,38 @@ main(argc, argv)
 				    pair, &count, &iter, verbose)) != 0)
 					goto err;
 				(void)gettimeofday(&end_time, NULL);
-				secs = (((double)end_time.tv_sec * 1000000 + 
+				secs = (((double)end_time.tv_sec * 1000000 +
 				    end_time.tv_usec) -
-				    ((double)start_time.tv_sec * 1000000 + 
+				    ((double)start_time.tv_sec * 1000000 +
 				    start_time.tv_usec)) / 1000000;
 				printf("[STAT] Delete %d %s using %d batches",
 				    count, (pair) ? "records" : "keys", iter);
 				printf(" in %.2f seconds: ", secs);
-				printf("%.0f records/second\n", 
+				printf("%.0f records/second\n",
 				    (double)count / secs);
 			} else {
 				/* Time the delete loop in primary db */
 				(void)gettimeofday(&start_time, NULL);
-				if ((ret = bulk_delete(dbenv, dbp, num, dups, 
+				if ((ret = bulk_delete(dbenv, dbp, num, dups,
 				    &count, &iter, verbose)) != 0)
 					goto err;
 				(void)gettimeofday(&end_time, NULL);
-				secs = (((double)end_time.tv_sec * 1000000 + 
+				secs = (((double)end_time.tv_sec * 1000000 +
 				    end_time.tv_usec) -
-				    ((double)start_time.tv_sec * 1000000 + 
+				    ((double)start_time.tv_sec * 1000000 +
 				    start_time.tv_usec)) / 1000000;
 				printf(
 "[STAT] Delete %d records using %d batches",
 				    count, iter);
 				printf(" in %.2f seconds: ",  secs);
-				printf("%.0f records/second\n",  
+				printf("%.0f records/second\n",
 				    (double)count / secs);
 			}
-		} 
+		}
 	}
 
 	/* Close everything down. */
-	if (sflag) 
+	if (sflag)
 		if ((ret = sdbp->close(sdbp, rflag ? DB_NOSYNC : 0)) != 0) {
 			fprintf(stderr, "%s: DB->close: %s\n",
 			    progname, db_strerror(ret));
@@ -334,8 +334,8 @@ bulk_delete(dbenv, dbp, num, dups, countp, iterp, verbose)
 	j = rand() % num;
 
 	/*
-	 * Need to account for proper buffer size, the buffer must be at 
-	 * least as large as the page size of the underlying database, 
+	 * Need to account for proper buffer size, the buffer must be at
+	 * least as large as the page size of the underlying database,
 	 * aligned for unsigned integer access, and be a multiple of 1024
 	 * bytes in size.
 	 */
@@ -349,10 +349,10 @@ bulk_delete(dbenv, dbp, num, dups, countp, iterp, verbose)
 
 	/*
 	 * If DB_MULTIPLE, delete all records with a specified set of keys
-	 * in a DBT. The DBT is constructed by DB_MULTIPLE_WRITE_NEXT. If 
+	 * in a DBT. The DBT is constructed by DB_MULTIPLE_WRITE_NEXT. If
 	 * DB_MULTIPLE_KEY, delete a specific set of key/data pairs in the
-	 * DBT constructed by DB_MULTIPLE_KEY_WRITE_NEXT. Here, delete 
-	 * keys before the random key, if there are duplicate records, 
+	 * DBT constructed by DB_MULTIPLE_KEY_WRITE_NEXT. Here, delete
+	 * keys before the random key, if there are duplicate records,
 	 * delete duplicate pairs with DB_MULTIPLE_KEY, unless, delete keys
 	 * with DB_MULTIPLE.
 	 */
@@ -369,7 +369,7 @@ bulk_delete(dbenv, dbp, num, dups, countp, iterp, verbose)
 				dbenv->txn_begin(dbenv, NULL, &txnp, 0)) != 0)
 				goto err;
 		}
-		
+
 		if (dups) {
 			DB_MULTIPLE_WRITE_NEXT(ptrk, &key, &i, sizeof(i));
 			assert(ptrk != NULL);
@@ -386,7 +386,7 @@ bulk_delete(dbenv, dbp, num, dups, countp, iterp, verbose)
 				count++;
 				if (verbose)
 					printf(
-"Delete key: %d, \tdata: (id %d, str %s)\n", 
+"Delete key: %d, \tdata: (id %d, str %s)\n",
 					    i, data_val->id, data_val->str);
 			} while (++data_val->id < dups);
 		}
@@ -453,8 +453,8 @@ bulk_delete_sec(dbenv, dbp, num, pair, countp, iterp, verbose)
 
 	/*
 	 * Need to account for proper buffer size, the buffer must be at
-	 * least as large as the page size of the underlying database, 
-	 * aligned for unsigned integer access, and be a multiple of 
+	 * least as large as the page size of the underlying database,
+	 * aligned for unsigned integer access, and be a multiple of
 	 * 1024 bytes in size.
 	 */
 	key.ulen = (uint32_t)UPDATES_PER_BULK_PUT *
@@ -500,7 +500,7 @@ bulk_delete_sec(dbenv, dbp, num, pair, countp, iterp, verbose)
 				count++;
 				if (verbose)
 					printf(
-"Delete secondary key: %c, \tdata: %d\n", 
+"Delete secondary key: %c, \tdata: %d\n",
 					    ch, k);
 			} while (++j < (int)(num / (STRLEN - 1)));
 		}
@@ -534,7 +534,7 @@ bulk_delete_sec(dbenv, dbp, num, pair, countp, iterp, verbose)
 	}
 
 	*countp = count;
-	*iterp = iter;	
+	*iterp = iter;
 
 err:	if (txnp != NULL)
 		(void)txnp->abort(txnp);
@@ -545,7 +545,7 @@ err:	if (txnp != NULL)
 /*
  * bulk_fill - bulk_fill a db
  *	Since we open/created the db with transactions, we need to populate
- * it with transactions. We'll bundle the puts UPDATES_PER_BULK_PUT to a 
+ * it with transactions. We'll bundle the puts UPDATES_PER_BULK_PUT to a
  * transaction.
  */
 int
@@ -570,30 +570,30 @@ bulk_fill(dbenv, dbp, num, dups, countp, iterp, verbose)
 	memset(&key, 0, sizeof(DBT));
 	memset(&data, 0, sizeof(DBT));
 
-	/* 
+	/*
 	 * Need to account for proper buffer size,
 	 * The buffer must be at least as large as the page size of
 	 * the underlying database, aligned for unsigned integer
 	 * access, and be a multiple of 1024 bytes in size.
 	 */
-	key.ulen = (uint32_t) UPDATES_PER_BULK_PUT * 
+	key.ulen = (uint32_t) UPDATES_PER_BULK_PUT *
 	    (sizeof(uint32_t) + DATALEN) * 1024;
 	key.flags = DB_DBT_USERMEM | DB_DBT_BULK;
 	key.data = malloc(key.ulen);
 	memset(key.data, 0, key.ulen);
 
-	data.ulen = (uint32_t)UPDATES_PER_BULK_PUT * 
+	data.ulen = (uint32_t)UPDATES_PER_BULK_PUT *
 	    (uint32_t)DATALEN * 1024;
 	data.flags = DB_DBT_USERMEM | DB_DBT_BULK;
 	data.data = malloc(data.ulen);
 	memset(data.data, 0, data.ulen);
 
 	/*
-	 * We could bulk insert with either DB_MULTIPLE in two buffers or 
-	 * DB_MULTIPLE_KEY in one buffer. With DB_MULTIPLE, all keys are 
-	 * constructed in key DBT, all data is constructed in data DBT. 
-	 * With DB_MULTIPLE_KEY, all key/data pairs are constructed in 
-	 * the key DBT. Here, we use DB_MULTIPLE mode when there are 
+	 * We could bulk insert with either DB_MULTIPLE in two buffers or
+	 * DB_MULTIPLE_KEY in one buffer. With DB_MULTIPLE, all keys are
+	 * constructed in key DBT, all data is constructed in data DBT.
+	 * With DB_MULTIPLE_KEY, all key/data pairs are constructed in
+	 * the key DBT. Here, we use DB_MULTIPLE mode when there are
 	 * duplicate records.
 	 */
 	flag |= (dups) ? DB_MULTIPLE : DB_MULTIPLE_KEY;
@@ -607,7 +607,7 @@ bulk_fill(dbenv, dbp, num, dups, countp, iterp, verbose)
 					goto err;
 				txnp = NULL;
 			}
-			if ((ret = 
+			if ((ret =
 			    dbenv->txn_begin(dbenv, NULL, &txnp, 0)) != 0)
 				goto err;
 		}
@@ -615,20 +615,20 @@ bulk_fill(dbenv, dbp, num, dups, countp, iterp, verbose)
 		do {
 			get_string(tstring, data_val->str, i);
 			if (dups) {
-				DB_MULTIPLE_WRITE_NEXT(ptrk, &key, 
+				DB_MULTIPLE_WRITE_NEXT(ptrk, &key,
 				    &i, sizeof(i));
 				assert(ptrk != NULL);
-				DB_MULTIPLE_WRITE_NEXT(ptrd, &data, 
+				DB_MULTIPLE_WRITE_NEXT(ptrd, &data,
 				    data_val, DATALEN);
 				assert(ptrd != NULL);
 			} else {
-				DB_MULTIPLE_KEY_WRITE_NEXT(ptrk, 
+				DB_MULTIPLE_KEY_WRITE_NEXT(ptrk,
 				    &key, &i, sizeof(i), data_val, DATALEN);
 				assert(ptrk != NULL);
 			}
 			if (verbose)
 				printf(
-"Insert key: %d, \t data: (id %d, str %s)\n", 
+"Insert key: %d, \t data: (id %d, str %s)\n",
 				    i, data_val->id, data_val->str);
 			count++;
 		} while (++data_val->id < dups);
@@ -643,9 +643,9 @@ bulk_fill(dbenv, dbp, num, dups, countp, iterp, verbose)
 			default:
 				dbp->err(dbp, ret, "Bulk DB->put");
 				goto err;
-			} 
+			}
 		}
-	} 
+	}
 	if ((num % UPDATES_PER_BULK_PUT) != 0) {
 		switch (ret = dbp->put(dbp, txnp, &key, &data, flag)) {
 			case 0:
@@ -715,8 +715,8 @@ bulk_get(dbenv, dbp, num, dups, iter, countp, verbose)
 			goto err;
 
 		/*
-		 * Bulk retrieve from a random key. Use DB_MULTIPLE_INIT to 
-		 * initialize variables for bulk retrieval. If there are 
+		 * Bulk retrieve from a random key. Use DB_MULTIPLE_INIT to
+		 * initialize variables for bulk retrieval. If there are
 		 * duplicate records, use DB_MULTIPLE_NEXT to iterate them
 		 * in the buffer. Unless, use DB_MULTIPLE_KEY_NEXT to iterate
 		 * records after the random key.
@@ -733,7 +733,7 @@ bulk_get(dbenv, dbp, num, dups, iter, countp, verbose)
 					if (verbose)
 						printf(
 "Retrieve key: %d, \tdata: (id %d, str %s)\n",
-					j, ((struct data *)(dp))->id, 
+					j, ((struct data *)(dp))->id,
 					(char *)((struct data *)(dp))->str);
 				}
 			}
@@ -746,7 +746,7 @@ bulk_get(dbenv, dbp, num, dups, iter, countp, verbose)
 					if (verbose)
 						printf(
 "Retrieve key: %d, \tdata: (id %d, str %s)\n",
-					*((int *)kp), ((struct data *)(dp))->id, 
+					*((int *)kp), ((struct data *)(dp))->id,
 					(char *)((struct data *)(dp))->str);
 				}
 			}
@@ -759,7 +759,7 @@ bulk_get(dbenv, dbp, num, dups, iter, countp, verbose)
 
 	*countp = count;
 
-err:	
+err:
 	if (ret != 0)
 		dbp->err(dbp, ret, "get");
 	free(data.data);
@@ -840,7 +840,7 @@ get_string(src, des, off)
 {
 	int i;
 
-	for (i = 0; i < (int)(STRLEN - 1); i++) 
+	for (i = 0; i < (int)(STRLEN - 1); i++)
 		des[i] = src[(off + i) % (STRLEN - 1)];
 	des[STRLEN - 1] = '\0';
 	return 0;
@@ -849,7 +849,7 @@ get_string(src, des, off)
 void
 usage()
 {
-	(void)fprintf(stderr, 
+	(void)fprintf(stderr,
 "Usage: %s \n\
     -c	cachesize [1000 * pagesize] \n\
     -d	number of duplicates [none] \n\

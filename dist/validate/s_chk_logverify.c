@@ -3,7 +3,7 @@
  *
  * Copyright (c) 2009, 2013 Oracle and/or its affiliates.  All rights reserved.
  *
- * $Id$ 
+ * $Id$
  */
 #include "db_config.h"
 #include "db_int.h"
@@ -19,7 +19,7 @@ static int put_get_cmp_freg (DB_LOG_VRFY_INFO *, VRFY_FILEREG_INFO *, const DBT 
 static int put_get_cmp (DB_LOG_VRFY_INFO *, VRFY_TXN_INFO *, uint32_t);
 static int dbt_cmp (const DBT *, const DBT *);
 static int dbtarr_cmp (const DBT *, const DBT *, uint32_t);
-/* 
+/*
  * __rem_last_recycle_lsn , clear_fileups __put_filelife, __del_filelife
  * __get_filelife __get_filereg_by_dbregid __add_dbregid __get_last_ckp_info
  * __get_latest_timestamp_info _find_lsnrg_by_timerg __add_txnrange
@@ -61,7 +61,7 @@ main(argc, argv)
 	ENV_ENTER(dbenv->env, ip);
 	if (__create_log_vrfy_info(&cfg, &lvinfop, ip))
 		return -1;
-	
+
 
 	txninfo.txnid = 80000001;
 	rlsn.file = 1;
@@ -125,7 +125,7 @@ put_get_cmp_ckp(lvinfop, ckp, lsn)
 	if ((ret = __get_ckp_info(lvinfop, lsn, &ckppp)))
 		goto err;
 	if (memcmp(ckp, ckppp, sizeof(VRFY_CKP_INFO))) {
-		fprintf(stderr, 
+		fprintf(stderr,
 "\n__get_ckp_info got different ckp info than the one put by __put_ckp_info");
 		goto err;
 	}
@@ -153,7 +153,7 @@ put_get_cmp_ts(lvinfop, ts, lsn)
 	if ((ret = __get_timestamp_info(lvinfop, lsn, &tsp)))
 		goto err;
 	if (memcmp(ts, tsp, sizeof(VRFY_TIMESTAMP_INFO))) {
-		fprintf(stderr, 
+		fprintf(stderr,
 "\n__get_timestamp_info got different timestamp info than the one put by __put_timestamp_info");
 		goto err;
 	}
@@ -180,15 +180,15 @@ put_get_cmp_freg(lvinfop, freg, fid)
 
 	if ((ret = __get_filereg_info(lvinfop, fid, &freginfop)))
 		goto err;
-	if (memcmp(freg, freginfop, FILE_REG_INFO_FIXSIZE) || 
+	if (memcmp(freg, freginfop, FILE_REG_INFO_FIXSIZE) ||
 	    dbt_cmp(&(freg->fileid), &(freginfop->fileid)) ||
 	    strcmp(freg->fname, freginfop->fname)) {
-		fprintf(stderr, 
+		fprintf(stderr,
 "\n__get_filereg_info got different filereg info than the one put by __put_filereg_info");
 		goto err;
 	}
 err:
-	
+
 	if (freginfop)
 		__free_filereg_info(freginfop);
 	if (ret)
@@ -197,7 +197,7 @@ err:
 }
 
 
-static int 
+static int
 dbt_cmp(d1, d2)
 	const DBT *d1;
 	const DBT *d2;
@@ -213,7 +213,7 @@ dbt_cmp(d1, d2)
 	return 0;
 }
 
-static int 
+static int
 dbtarr_cmp(a1, a2, len)
 	const DBT *a1;
 	const DBT *a2;
@@ -247,11 +247,11 @@ put_get_cmp(lvinfop, txninfo, tid)
 	if ((ret = __get_txn_vrfy_info(lvinfop, tid, &txninfop)))
 		goto err;
 	if (memcmp(txninfo, txninfop, TXN_VERIFY_INFO_FIXSIZE) ||
-	    memcmp(txninfo->recycle_lsns, txninfop->recycle_lsns, 
-	    sizeof(DB_LSN) * txninfo->num_recycle) || 
-	    dbtarr_cmp(txninfo->fileups, txninfop->fileups, 
+	    memcmp(txninfo->recycle_lsns, txninfop->recycle_lsns,
+	    sizeof(DB_LSN) * txninfo->num_recycle) ||
+	    dbtarr_cmp(txninfo->fileups, txninfop->fileups,
 	    txninfop->filenum)) {
-		fprintf(stderr, 
+		fprintf(stderr,
 "\n__get_txn_vrfy_info got different txinfo than the one put by __put_txn_vrfy_info");
 		goto err;
 	}

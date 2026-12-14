@@ -5,7 +5,7 @@
  */
 
 /*
- * This server is only called by bdb1.  It takes the data sent by bdb1 and 
+ * This server is only called by bdb1.  It takes the data sent by bdb1 and
  * inserts it into db2.
  */
 
@@ -67,9 +67,9 @@ void tpsvrdone(void)
     close_xa_server(NUMDB, progname);
 }
 
-/* 
+/*
  * Get the data the calling server just inserted into db1 and insert it into
- * db2.  Fgets32 is used to get the key passed by the calling server. 
+ * db2.  Fgets32 is used to get the key passed by the calling server.
  */
 int WRITE2(rqst)
 TPSVCINFO *rqst;

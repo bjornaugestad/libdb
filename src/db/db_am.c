@@ -379,11 +379,11 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
     if (F2_ISSET(dbp, DB2_AM_EXCL)) {
         F_SET(dbc, DBC_DONTLOCK);
         if (IS_REAL_TXN(txn) && !LF_ISSET(DBC_OPD | DBC_DUPLICATE)) {
-            /* 
-			 * Exclusive databases can only have one active 
-			 * transaction at a time since there are no internal 
+            /*
+			 * Exclusive databases can only have one active
+			 * transaction at a time since there are no internal
 			 * locks to prevent one transaction from reading and
-			 * writing another's uncommitted changes. 
+			 * writing another's uncommitted changes.
 			 */
             if (dbp->cur_txn != NULL && dbp->cur_txn != txn) {
                 __db_errx(env, DB_STR("0749", "Exclusive database handles can only have one active "

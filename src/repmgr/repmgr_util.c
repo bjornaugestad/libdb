@@ -606,7 +606,7 @@ int __repmgr_become_master(ENV *env)
 
     /*
 	 * Make sure member_version_gen is current so that this master
-	 * can reject obsolete member lists from other sites. 
+	 * can reject obsolete member lists from other sites.
 	 */
     db_rep->member_version_gen = db_rep->region->gen;
 

@@ -1377,7 +1377,7 @@ static int __rep_remove_file(ENV *env, __rep_fileinfo_args *rfp, void *unused)
 			 * If fop_remove fails, it could be because
 			 * the client has a different data_dir
 			 * structure than the master.  Retry with the
-			 * local, default settings. 
+			 * local, default settings.
 			 */
         ret =
             __fop_remove(env, NULL, rfp->uid.data, name, NULL,
@@ -1673,7 +1673,7 @@ static int __rep_write_page(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_filein
 				 * If fop_create fails, it could be because
 				 * the client has a different data_dir
 				 * structure than the master.  Retry with the
-				 * local, default settings. 
+				 * local, default settings.
 				 */
                 RPRINT(env, (env, DB_VERB_REP_SYNC,
                              "rep_write_page: fop_create ret %d.  Retry for %s, master datadir %s",

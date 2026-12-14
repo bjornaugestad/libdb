@@ -481,7 +481,7 @@ tcl_TxnStatPrint(interp, objc, objv, dbenv)
 	int objc;			/* How many arguments? */
 	Tcl_Obj *CONST objv[];		/* The argument objects */
 	DB_ENV *dbenv;			/* Environment pointer */
-{	
+{
 	static const char *txnprtopts[] = {
 		"-all",
 		"-clear",
@@ -521,7 +521,7 @@ tcl_TxnStatPrint(interp, objc, objv, dbenv)
 
 	_debug_check();
 	ret = dbenv->txn_stat_print(dbenv, flag);
-	result = _ReturnSetup(interp, 
+	result = _ReturnSetup(interp,
 	    ret, DB_RETOK_STD(ret), "dbenv txn_stat_print");
 error:
 	return result;
@@ -710,7 +710,7 @@ txn_Cmd(clientData, interp, objc, objv)
 		ret = _GetUInt32(interp, objv[2], &timeout);
 		if (ret != TCL_OK)
 			return TCL_ERROR;
-		ret = txnp->set_timeout(txnp, (db_timeout_t)timeout, 
+		ret = txnp->set_timeout(txnp, (db_timeout_t)timeout,
 		    DB_SET_TXN_TIMEOUT);
 		result =
 		    _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "set_timeout");

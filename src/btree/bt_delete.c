@@ -468,7 +468,7 @@ stop:
 /*
  * __bam_pupdate --
  *	Update parent key pointers up the tree after putting a new key
- *	at the start of a leaf page. 
+ *	at the start of a leaf page.
  *
  *
  * PUBLIC: int __bam_pupdate (DBC *, PAGE *);

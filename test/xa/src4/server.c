@@ -61,12 +61,12 @@ void tpsvrdone()
     close_xa_server(NUMDB, progname);
 }
 
-/* 
+/*
  * This function is called by the client.  Here, on Server 1 data is
  * inserted into table 1 and it returns successfully.  On Server 2 data
  * is inserted into table 2, but then it sleeps for 30 seconds then
  * returns, in order to force a timeout and to make sure that the data
- * is rolled back in both databases. 
+ * is rolled back in both databases.
  */
 void TXN_FUNC(TPSVCINFO *msg)
 {

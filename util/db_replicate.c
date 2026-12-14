@@ -207,7 +207,7 @@ char *argv[];
 		 * in use.  An old version of this program could still be
 		 * running.  The application restarts with recovery, and that
 		 * should panic the old environment, but it may take a little
-		 * bit of time for the old program to notice the panic.  
+		 * bit of time for the old program to notice the panic.
 		 *
 		 * We wait the max_req time because at worst the rerequest
 		 * thread runs every max_req time and should notice a panic.  On
@@ -296,7 +296,7 @@ void *info;
         /*
 		 * If the app restarted with recovery, and we're an old
 		 * program running against the old regions, we'll discover
-		 * the panic and want to exit quickly to give a new 
+		 * the panic and want to exit quickly to give a new
 		 * instantiation of the program access to the port.
 		 */
         printf(DB_STR("5096", "received panic event\n"));

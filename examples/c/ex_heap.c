@@ -1,19 +1,19 @@
-/* 
+/*
  * See the file LICENSE for redistribution information.
- * 
+ *
  * Copyright (c) 2011, 2013 Oracle and/or its affiliates.  All rights reserved.
- * 
+ *
  * $Id$
- * 
+ *
  * This program demonstrates:
  *  1. Usage of heap access method.
  *  2. Differences between the heap and btree access methods.
- * 
+ *
  * The application initially populates a database, and then proceeds to
  * move into a process of adding and removing data. Keeping a fairly
  * constant amount of data in the database. The heap access method will
  * maintain a constant database size if the heap size is configured properly,
- * while the btree database will continue to grow. 
+ * while the btree database will continue to grow.
  */
 
 #include <stdio.h>
@@ -143,7 +143,7 @@ main(argc, argv)
 
 	srand((int)time(NULL));
 
-	/* 
+	/*
 	 * If heap size is not specified, then use our default configuration
 	 * as follows.
 	 */
@@ -187,7 +187,7 @@ main(argc, argv)
 			goto err;
 		}
 
-		/* 
+		/*
 		 * Perform requested rounds of insert/delete operations
 		 * using btree database.
 		 */
@@ -257,7 +257,7 @@ run_workload(dbp, repeats, recs_per_rep, test_var)
 		fprintf(stderr,
 		    "%s: Unable to allocate space for array time_secs.\n",
 		    progname);
-		goto err; 
+		goto err;
 	}
 	memset(time_secs, 0, (repeats + 1) * sizeof(double));
 
@@ -273,10 +273,10 @@ run_workload(dbp, repeats, recs_per_rep, test_var)
 	printf("\n\tNumber of repetitions: %d", repeats);
 	printf("\n\tNumber of inserts per repetition: %d\n", recs_per_rep);
 
-	/* 
+	/*
 	 * Insert records to the database and delete the same number from
 	 * the database, then check the change of the physical database file.
-	 * 
+	 *
 	 * Don't delete after the first insertion to leave some data
 	 * in the tables for subsequent iterations.
 	 */
@@ -310,9 +310,9 @@ run_workload(dbp, repeats, recs_per_rep, test_var)
 
 		(void)gettimeofday(&end_time, NULL);
 		time_secs[i] =
-		    (((double)end_time.tv_sec * NS_PER_MS + 
+		    (((double)end_time.tv_sec * NS_PER_MS +
 		    end_time.tv_usec) -
-		    ((double)start_time.tv_sec * NS_PER_MS + 
+		    ((double)start_time.tv_sec * NS_PER_MS +
 		    start_time.tv_usec)) / NS_PER_MS;
 
 		/* Calculate the physical file size for each repetition. */
@@ -339,7 +339,7 @@ err:
 	return ret;
 }
 
-/* Calculate the size of the given database. */ 
+/* Calculate the size of the given database. */
 int
 file_size(dbp, dbtype, fsize)
 	DB *dbp;
@@ -466,7 +466,7 @@ generate_data(buf, rec_no, test_var)
 	if (test_var == 1)
 		len = rand() % (len - 2) + 1;
 
-	(void)sprintf(buf, "%04d_%*s", rec_no, len, str); 
+	(void)sprintf(buf, "%04d_%*s", rec_no, len, str);
 
 	return 0;
 }

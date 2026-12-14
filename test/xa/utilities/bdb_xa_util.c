@@ -90,9 +90,9 @@ int use_mvcc;
     for (i = 0; i < MAX_NUMDB; i++)
         dbs[i] = NULL;
 
-    /* 
-	 * Open XA database handles.  Databases must be opened 
-	 * outside of a global transaction 
+    /*
+	 * Open XA database handles.  Databases must be opened
+	 * outside of a global transaction
 	 * because the open event is held in process local memory.
 	 */
     for (i = 0; i < num_db; i++) {
@@ -123,9 +123,9 @@ err:
     return -1;
 }
 
-/* 
- * Called when the servers are shutdown.  This closes all open 
- * database handles. 
+/*
+ * Called when the servers are shutdown.  This closes all open
+ * database handles.
  */
 void close_xa_server(num_db, progname) int num_db;
 const char *progname;

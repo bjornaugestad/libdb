@@ -7,11 +7,11 @@
  *
  * A c unit test program for encrypting a database. [#19539].
  *
- * There are two ways to encrypt a database: 
+ * There are two ways to encrypt a database:
  *    i) If the database is attached to an opened environment, use
  *        DB_ENV->set_encrypt() and DB->set_flags();
  *    ii) Otherwise, use DB->set_encrypt().
- * 
+ *
  * Note:
  * 1) DB->set_encrypt() cannot used in an opened environment,
  *    no matter whether this environment is encrypted or not.
@@ -306,9 +306,9 @@ int reOpen(CuTest *ct, DB **dbpp, char *dbname, CRYPT_CONFIG *crypt)
 	 * If call DB_ENV->set_encrypt and DB->set_flag with DB_ENCRYPT,
 	 * the database should be successfully encrypted, hence, re-open
 	 * should be fail.
-	 * 
+	 *
 	 * Or
-	 * 
+	 *
 	 * If call DB->set_encrypt without in an environment,
 	 * then the database can be successfully encrypted, hence,
 	 * re-open should fails and return error code EINVAL.

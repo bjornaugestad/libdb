@@ -752,7 +752,7 @@ int __ram_root(DBC *dbc, PAGE *rootp, PAGE *lp, PAGE *rp)
  *	rchild	- right child page. The source of the pgno of the new item.
  *	flags	- BPI_REPLACE | BPI_NORENCUM
  *		  BPI_NOLOGGING
- *		  
+ *
  *	The pgno of the item always comes from rchild, which often is the same
  *	as parent[1].page. The key for DB_BTREE comes from the next lower page
  *	in the stack under parent, not from either lchild or rchild parameter --

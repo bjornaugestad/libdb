@@ -1933,7 +1933,7 @@ pg_err:
         if (ret == DB_LOCK_NOTGRANTED)
             ret = 0;
         else if (ret != 0) {
-            /* 
+            /*
 			 * Free up the metadata lock.  If this was an error
 			 * other than a missing region page, bail.
 			 */

@@ -97,7 +97,7 @@ TPSVCINFO *rqst;
         }
     }
 
-    /* 
+    /*
 	 * Insert the key into a queue and call bdb2 where it will read
 	 * the key out of the queue.
 	 */

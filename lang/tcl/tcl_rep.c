@@ -221,7 +221,7 @@ tcl_RepGetTimeout(interp, dbenv, which)
 
 /*
  * tcl_RepGetAckPolicy
- *	Get Replication Manager acknowledgement policy 
+ *	Get Replication Manager acknowledgement policy
  *
  * PUBLIC: int tcl_RepGetAckPolicy
  * PUBLIC:     (Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *);
@@ -296,7 +296,7 @@ tcl_RepGetLocalSite(interp, objc, objv, dbenv)
 /*
  * tcl_RepNumberToName
  *	Map a #define'd int value to the corresponding name.
- */ 
+ */
 static int
 tcl_RepNumberToName(map, value, namep)
 	const NAMEMAP *map;
@@ -1029,7 +1029,7 @@ tcl_RepStat(interp, objc, objv, dbenv)
 	MAKE_STAT_LIST("Election winner", sp->st_election_cur_winner);
 	MAKE_STAT_LIST("Election winner generation number",
 	    sp->st_election_gen);
-	MAKE_STAT_LIST("Election data generation number", 
+	MAKE_STAT_LIST("Election data generation number",
 	    sp->st_election_datagen);
 	MAKE_STAT_LSN("Election max LSN", &sp->st_election_lsn);
 	MAKE_STAT_LIST("Election sites", sp->st_election_nsites);
@@ -1064,7 +1064,7 @@ tcl_RepStatPrint(interp, objc, objv, dbenv)
 	int objc;			/* How many arguments? */
 	Tcl_Obj *CONST objv[];		/* The argument objects */
 	DB_ENV *dbenv;			/* Environment pointer */
-{	
+{
 	static const char *repstatprtopts[] = {
 		"-all",
 		"-clear",
@@ -1082,7 +1082,7 @@ tcl_RepStatPrint(interp, objc, objv, dbenv)
 	i = 2;
 
 	while (i < objc) {
-		if (Tcl_GetIndexFromObj(interp, objv[i], repstatprtopts, 
+		if (Tcl_GetIndexFromObj(interp, objv[i], repstatprtopts,
 		    "option", TCL_EXACT, &optindex) != TCL_OK) {
 			result = IS_HELP(objv[i]);
 			goto error;
@@ -1104,7 +1104,7 @@ tcl_RepStatPrint(interp, objc, objv, dbenv)
 
 	_debug_check();
 	ret = dbenv->rep_stat_print(dbenv, flag);
-	result = _ReturnSetup(interp, 
+	result = _ReturnSetup(interp,
 	    ret, DB_RETOK_STD(ret), "dbenv rep_stat_print");
 error:
 	return result;
@@ -1574,7 +1574,7 @@ tcl_RepMgrStatPrint(interp, objc, objv, dbenv)
 	int objc;			/* How many arguments? */
 	Tcl_Obj *CONST objv[];		/* The argument objects */
 	DB_ENV *dbenv;			/* Environment pointer */
-{	
+{
 	static const char *repmgrstatprtopts[] = {
 		"-all",
 		"-clear",
@@ -1592,7 +1592,7 @@ tcl_RepMgrStatPrint(interp, objc, objv, dbenv)
 	i = 2;
 
 	while (i < objc) {
-		if (Tcl_GetIndexFromObj(interp, objv[i], repmgrstatprtopts, 
+		if (Tcl_GetIndexFromObj(interp, objv[i], repmgrstatprtopts,
 		    "option", TCL_EXACT, &optindex) != TCL_OK) {
 			result = IS_HELP(objv[i]);
 			goto error;
@@ -1614,7 +1614,7 @@ tcl_RepMgrStatPrint(interp, objc, objv, dbenv)
 
 	_debug_check();
 	ret = dbenv->repmgr_stat_print(dbenv, flag);
-	result = _ReturnSetup(interp, 
+	result = _ReturnSetup(interp,
 	    ret, DB_RETOK_STD(ret), "dbenv repmgr_stat_print");
 error:
 	return result;
@@ -1678,7 +1678,7 @@ tcl_RepApplied(interp, objc, objv, dbenv)
 		    (u_long)len, (u_long)DB_TXN_TOKEN_SIZE);
 		Tcl_SetResult(interp, msg, TCL_VOLATILE);
 		return TCL_ERROR;
-	}		
+	}
 
 	_debug_check();
 	ret = dbenv->txn_applied(dbenv, (DB_TXN_TOKEN*)arg, timeout, 0);

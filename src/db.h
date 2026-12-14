@@ -251,7 +251,7 @@ struct __db_dbt {
 /*******************************************************
  * Mutexes.
  *******************************************************/
-/* 
+/*
  * When mixed size addressing is supported mutexes need to be the same size
  * independent of the process address size is.
  */
@@ -1814,10 +1814,10 @@ struct __db {
 	u_int32_t orig_flags;		   /* Flags at  open, for refresh */
 	u_int32_t flags;
 
-#define DB2_AM_EXCL		0x00000001 /* Exclusively lock the handle */ 
+#define DB2_AM_EXCL		0x00000001 /* Exclusively lock the handle */
 #define DB2_AM_INTEXCL		0x00000002 /* Internal exclusive lock. */
-#define DB2_AM_NOWAIT		0x00000004 /* Do not wait for handle lock */ 
-	u_int32_t orig_flags2;		   /* Second flags word; for refresh */ 
+#define DB2_AM_NOWAIT		0x00000004 /* Do not wait for handle lock */
+	u_int32_t orig_flags2;		   /* Second flags word; for refresh */
 	u_int32_t flags2;		   /* Second flags word */
 };
 

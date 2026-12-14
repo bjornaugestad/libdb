@@ -108,7 +108,7 @@ int __fop_lock_handle(ENV *env, DB *dbp, DB_LOCKER *locker, db_lockmode_t mode, 
     /*
 	 * If we are in recovery, the only locking we should be
 	 * doing is on the global environment.  The one exception
-	 * is if we are opening an exclusive database on a client 
+	 * is if we are opening an exclusive database on a client
 	 * syncing with the master.
 	 */
     if (IS_RECOVERING(env) && !F2_ISSET(dbp, DB2_AM_INTEXCL))
@@ -373,14 +373,14 @@ reopen:
                 goto done;
             }
 
-            /* 
+            /*
 			 * Case 4: This is a valid file.  Now check the
-			 * checksum and decrypt the file so the file 
+			 * checksum and decrypt the file so the file
 			 * id can be obtained for the handle lock.  Note that
 			 * the checksum can fail if the database is being
 			 * written (possible because the handle lock has
 			 * not been obtained yet).  So on checksum fail retry
-			 * until the checksum succeeds or the number of 
+			 * until the checksum succeeds or the number of
 			 * retries is exhausted, then throw an error.
 			 */
             if (ret == 0 &&
@@ -389,7 +389,7 @@ reopen:
                     ret = t_ret;
                     goto err;
                 }
-                /* 
+                /*
 				 * Retry unless the number of retries is
 				 * exhausted.
 				 */
@@ -463,7 +463,7 @@ reopen:
             goto retry;
         }
 
-        /* 
+        /*
 		 * If we got here, then we have the handle lock, it is now
 		 * safe to check the rest of the meta data, since the file
 		 * will not be deleted out from under the handle.

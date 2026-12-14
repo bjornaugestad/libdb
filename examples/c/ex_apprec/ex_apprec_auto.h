@@ -23,10 +23,10 @@ ex_apprec_mkdir_log(DB_ENV *dbenv, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flag
 	    dirname));
 }
 
-static inline int ex_apprec_mkdir_read(DB_ENV *dbenv, 
+static inline int ex_apprec_mkdir_read(DB_ENV *dbenv,
     void *data, ex_apprec_mkdir_args **arg)
 {
-	return (dbenv->log_read_record(dbenv, 
+	return (dbenv->log_read_record(dbenv,
 	    NULL, NULL, data, ex_apprec_mkdir_desc, sizeof(ex_apprec_mkdir_args), (void**)arg));
 }
 #endif

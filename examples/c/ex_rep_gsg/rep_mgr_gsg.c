@@ -61,12 +61,12 @@ usage()
     fprintf(stderr, "\t-l identifies the host and port used by this ");
     fprintf(stderr, "site (required unless L is specified).\n");
     fprintf(stderr, "\t-L identifies the local site as group creator. \n");
-    fprintf(stderr, "\t-r identifies another site participating in "); 
+    fprintf(stderr, "\t-r identifies another site participating in ");
     fprintf(stderr, "this replication group\n");
     fprintf(stderr, "\t-p identifies the election priority used by ");
     fprintf(stderr, "this replica.\n");
     exit(EXIT_FAILURE);
-} 
+}
 
 int
 main(int argc, char *argv[])
@@ -213,7 +213,7 @@ env_init(DB_ENV *dbenv, const char *home)
     (void)dbenv->set_flags(dbenv, DB_TXN_NOSYNC, 1);
 
     flags = DB_CREATE |
-	DB_INIT_LOCK | 
+	DB_INIT_LOCK |
 	DB_INIT_LOG |
 	DB_INIT_MPOOL |
 	DB_INIT_REP |

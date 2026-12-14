@@ -19,7 +19,7 @@
  *		Solaris
  *		Linux (via SystemTap's dtrace wrappers)
  *		Darwin (Mac OS X)
- *		QNX(?)  
+ *		QNX(?)
  *
  ******************************************************/
 

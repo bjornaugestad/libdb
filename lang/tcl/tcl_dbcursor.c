@@ -153,7 +153,7 @@ tcl_DbcHeapDel(interp, dbc)
 	dbp = dbc->dbp;
 	hrdbp = ((DBTCL_INFO *)dbp->api_internal)->hrdbp;
 	hsdbp = ((DBTCL_INFO *)dbp->api_internal)->hsdbp;
-	
+
 	memset(&hkey, 0, sizeof(DBT));
 	hkey.data = &rid;
 	hkey.size = hkey.ulen = sizeof(DB_HEAP_RID);
@@ -178,7 +178,7 @@ tcl_DbcHeapDel(interp, dbc)
 	ret = dbc->del(dbc, 0);
 	if ((t_ret = hrdbp->del(hrdbp, dbc->txn, &key, 0)) != 0 && ret == 0)
 		ret = t_ret;
-	
+
 err:	result = _ReturnSetup(
 	    interp, ret, DB_RETOK_DBCDEL(ret), "dbc delete");
 	return result;
@@ -427,7 +427,7 @@ tcl_DbcPut(interp, objc, objv, dbc)
 			ret = dbc->get(dbc, &hkey, &tmpdata, DB_CURRENT);
 			result = _ReturnSetup(interp,
 			    ret, DB_RETOK_DBGET(ret), "dbc get");
-			
+
 			hsdbp = ((DBTCL_INFO *)thisdbp->api_internal)->hsdbp;
 			key.data = &recno;
 			key.ulen = sizeof(db_recno_t);
@@ -450,16 +450,16 @@ tcl_DbcPut(interp, objc, objv, dbc)
 		ret = hrdbp->put(hrdbp, dbc->txn, &key, &hkey, 0);
 		result = _ReturnSetup(interp,
 		    ret, DB_RETOK_DBCPUT(ret), "dbc put recno");
-		
-		/* 
-		 * To keep the consistency, if the put in recno db fails, 
+
+		/*
+		 * To keep the consistency, if the put in recno db fails,
 		 * the current key and data will be removed from the heap db.
 		 */
 		if (dbc->txn == NULL && ret != 0)
-			(void)thisdbp->del(thisdbp, NULL, &hkey, 0); 
+			(void)thisdbp->del(thisdbp, NULL, &hkey, 0);
 	}
 	if (ret == 0 &&
-	    (flag == DB_AFTER || flag == DB_BEFORE) && 
+	    (flag == DB_AFTER || flag == DB_BEFORE) &&
 	    (type == DB_RECNO || type == DB_HEAP)) {
 		res = Tcl_NewWideIntObj((Tcl_WideInt)*(db_recno_t *)key.data);
 		Tcl_SetObjResult(interp, res);
@@ -745,7 +745,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
 		if (result != TCL_OK)
 			break;
 	}
-  
+
 	if (result != TCL_OK)
 		goto out;
 	heapflag = flag & ~DB_OPFLAGS_MASK;
@@ -917,9 +917,9 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
 
 	_debug_check();
 
-	/* 
+	/*
 	 * Heap cannot be a secondary, so with type == DB_HEAP we know that
-	 * ispget is false. 
+	 * ispget is false.
 	 */
 	if (type == DB_HEAP && (op == DB_GET_BOTH ||
 	    op == DB_GET_BOTH_RANGE || op == DB_SET || op == DB_SET_RANGE)) {
@@ -936,9 +936,9 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
 		key.flags |= DB_DBT_USERMEM;
 
 		/*
-		 *  This is a noncursor get on recno db, use heapflag because 
+		 *  This is a noncursor get on recno db, use heapflag because
 		 *  the cursor op flags have been removed.
-		 */  
+		 */
 		ret = hrdbp->get(hrdbp, dbc->txn, &rkey, &key, heapflag);
 		if (ret != 0) {
 			result = _ReturnSetup(
@@ -954,7 +954,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
 	 * a recno primary key and we need to translate that to an RID.  (ptype
 	 * is only set if we're doing a pget.)
 	 */
-	if (ptype == DB_HEAP && 
+	if (ptype == DB_HEAP &&
 	    (op == DB_GET_BOTH || op == DB_GET_BOTH_RANGE)) {
 		rkey.data = &precno;
 		rkey.size = rkey.ulen = sizeof(db_recno_t);
@@ -987,7 +987,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
 			hkey.flags = DB_DBT_USERMEM;
 			ret = phsdbp->pget(phsdbp,
 			    dbc->txn, &hkey, &data, &tmpdata, 0);
-		} 
+		}
 
 	} else
 		ret = dbc->get(dbc, &key, &data, flag);
@@ -1030,14 +1030,14 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
 				rkey.size = rkey.ulen = sizeof(db_recno_t);
 				rkey.flags = DB_DBT_USERMEM;
 
-				ret = hsdbp->pget(hsdbp, dbc->txn, &key, 
+				ret = hsdbp->pget(hsdbp, dbc->txn, &key,
 				    &rkey, &rdata, heapflag);
 				result = _ReturnSetup(
 				    interp, ret, DB_RETOK_DBGET(ret), "db get");
 				if (result == TCL_ERROR)
 					goto out;
 				retlist = Tcl_NewListObj(0, NULL);
-				if (ret != 0) 
+				if (ret != 0)
 					goto out1;
 			}
 			result = _SetListRecnoElem(interp, retlist,
@@ -1046,7 +1046,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
 			if (ispget)
 				result = _Set3DBTList(interp, retlist, &key, 0,
 				    &data,
-				    (ptype == DB_HEAP || 
+				    (ptype == DB_HEAP ||
 					ptype == DB_RECNO || ptype == DB_QUEUE),
 				    &pdata);
 			else
@@ -1067,7 +1067,7 @@ out1:
 out:
 	if (key.data != NULL && F_ISSET(&key, DB_DBT_MALLOC))
 		__os_ufree(dbc->env, key.data);
-	if (key.data != NULL && F_ISSET(&key, DB_DBT_USERMEM) && 
+	if (key.data != NULL && F_ISSET(&key, DB_DBT_USERMEM) &&
 	    key.data != &rid)
 		__os_free(dbc->env, key.data);
 	if (data.data != NULL && F_ISSET(&data, DB_DBT_MALLOC))

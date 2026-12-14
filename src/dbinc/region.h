@@ -252,7 +252,7 @@ typedef struct __db_region { /* SHARED */
  */
 
 /*
- * Structure used for tracking allocations in DB_PRIVATE regions. 
+ * Structure used for tracking allocations in DB_PRIVATE regions.
  */
 struct __db_region_mem_t;
 typedef struct __db_region_mem_t REGION_MEM;

@@ -11,9 +11,9 @@
 #include "db_config.h"
 #include "db_int.h"
 
-/* 
- * Log verification handle, such a handle is shared among all verification 
- * functions during one verification process. 
+/*
+ * Log verification handle, such a handle is shared among all verification
+ * functions during one verification process.
  */
 struct __db_log_verify_info {
     DB_ENV *dbenv; /* The database environment. */
@@ -38,17 +38,17 @@ struct __db_log_verify_info {
     /* The number of active, abort, commit and prepared txns. */
     uint32_t ntxn_active, ntxn_abort, ntxn_commit, ntxn_prep;
     uint32_t nckp; /* The number of checkpoint log records. */
-    /* 
-	 * Target database file unique id. Set if only verify log records 
-	 * of a database. 
+    /*
+	 * Target database file unique id. Set if only verify log records
+	 * of a database.
 	 */
     uint8_t target_dbid[DB_FILE_ID_LEN];
     uint32_t non_txnup_cnt;       /* Number of non-txnal log records. */
     uint32_t unknown_logrec_cnt;  /* Number of unknown log record. */
     uint32_t external_logrec_cnt; /* Number of external log record. */
-    /* 
-	 * (Log type, number of record) map. typeids are continuous 
-	 * integers, 256 is a big enough number. 
+    /*
+	 * (Log type, number of record) map. typeids are continuous
+	 * integers, 256 is a big enough number.
 	 */
     uint32_t lrtypes[256];
     uint32_t aborted_txnid;   /* The last aborted txnid. */
@@ -126,43 +126,43 @@ struct __lv_ckp_info {
     DB_LSN lsn, ckplsn; /* Lsn member is the primary key. */
 };
 
-/* 
- * General information from log records which have timestamps. 
- * We use it to do time range verifications. Such information is 
- * acquired when backward-playing the logs before verification. 
+/*
+ * General information from log records which have timestamps.
+ * We use it to do time range verifications. Such information is
+ * acquired when backward-playing the logs before verification.
  */
 struct __lv_timestamp_info {
     DB_LSN lsn;        /* The primary key. */
     int32_t timestamp; /* The secondary key. */
 
-    /* 
+    /*
 	 * The log types containing a time stamp, so far only txn_ckp
 	 * and txn_regop types.
 	 */
     uint32_t logtype;
 };
 
-/* 
+/*
  * Transaction ranges. Such information is acquired when backward-playing the
  * logs before verification. Can be used to find aborted txns.
  */
 struct __lv_txnrange {
-    /* 
-	 * Transaction ID, the primary key. The db storing records of this 
-	 * type should allow dup since txnids maybe reused. 
+    /*
+	 * Transaction ID, the primary key. The db storing records of this
+	 * type should allow dup since txnids maybe reused.
 	 */
     uint32_t txnid;
 
-    /* 
-	 * The parent txn id, ptxnid is the parent of txnid 
-	 * during [begin, end]. 
+    /*
+	 * The parent txn id, ptxnid is the parent of txnid
+	 * during [begin, end].
 	 */
     uint32_t ptxnid;
 
-    /* 
+    /*
 	 * The first and last lsn, end is used to sort dup data because it's
-	 * seen prior to begin in a backward playback, and [begin, end] 
-	 * intervals won't overlap. 
+	 * seen prior to begin in a backward playback, and [begin, end]
+	 * intervals won't overlap.
 	 */
     DB_LSN begin, end;
 
@@ -190,9 +190,9 @@ struct __ckp_verify_params {
 
 #define INVAL_DBREGID -1
 
-/* 
+/*
  * During recovery, DBREG_CHKPNT and DBREG_XCHKPNT can be seen as open,
- * and it's followed by a DBREG_RCLOSE or DBREG_CLOSE. 
+ * and it's followed by a DBREG_RCLOSE or DBREG_CLOSE.
  */
 #define IS_DBREG_OPEN(opcode)                                                                      \
     (opcode == DBREG_OPEN || opcode == DBREG_PREOPEN || opcode == DBREG_REOPEN ||                  \

@@ -403,14 +403,14 @@ int TestChannelFeature(CuTest *ct)
 
     printf("use ports: {%u, %u, %u}\n", ports[0], ports[1], ports[2]);
 
-    /* 
+    /*
 	 * The ports[0] will be the local port for dbenv1, ports[1] for dbenv2,
 	 * and ports[2] for dbenv3.
 	 */
     CuAssertTrue(ct, (ret = setup(&dbenv1, &dbenv2, &dbenv3, g) == 0));
 
     /*
-	 * For this first section, we're sending to ENV2.  
+	 * For this first section, we're sending to ENV2.
 	 */
     CuAssertTrue(ct, (ret = dbenv1->repmgr_site(dbenv1, "localhost", ports[1], &dbsite, 0)) == 0);
     CuAssertTrue(ct, (ret = dbsite->get_eid(dbsite, &eid)) == 0);
@@ -1220,16 +1220,16 @@ static int get_avail_ports(u_int *ports, int count)
     base = 30100;
     upper = 65535;
 
-    /* 
+    /*
 	 * It is very convenient to have a very simple mapping between port
-	 * numbers and sites. So usually, we search a sequence of ports 
+	 * numbers and sites. So usually, we search a sequence of ports
 	 * starting from (10 * N + 1). To avoid redundant check on a port,
 	 * we set the incr to be times of 10 and just bigger or equal to count.
 	 */
     incr = 10 * ((count + 9) / 10);
 
-    /* 
-	 * The format for BDBPORTRANGE should be base:upper, 
+    /*
+	 * The format for BDBPORTRANGE should be base:upper,
 	 * either of base or upper can be empty, and if empty,
 	 * we will use the default value for it.
 	 * If no colon, the whole is considered to be base.

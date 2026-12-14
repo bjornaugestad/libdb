@@ -153,7 +153,7 @@ _DeleteInfo(p)
 	if (p->i_msg != NULL && p->i_msg != stderr && p->i_msg != stdout) {
 		(void)fclose(p->i_msg);
 		p->i_msg = NULL;
-	}	
+	}
 	if (p->i_errpfx != NULL)
 		__os_free(NULL, p->i_errpfx);
 	if (p->i_compare != NULL) {
@@ -413,7 +413,7 @@ _SetMultiList(interp, list, key, data, type, flag, dbc)
 		hsdbp = (dbcip != NULL) ? dbcip->i_parent->hsdbp : NULL;
 		txn = (dbc != NULL) ? dbc->txn : NULL;
 	}
-	
+
 	DB_MULTIPLE_INIT(pointer, data);
 	result = TCL_OK;
 
@@ -582,7 +582,7 @@ _ErrorFunc(dbenv, pfx, msg)
 
 #ifdef CONFIG_TEST
 /*
- * PUBLIC: #ifdef CONFIG_TEST 
+ * PUBLIC: #ifdef CONFIG_TEST
  * PUBLIC: void _EventFunc (DB_ENV *, uint32_t, void *);
  * PUBLIC: #endif
  */

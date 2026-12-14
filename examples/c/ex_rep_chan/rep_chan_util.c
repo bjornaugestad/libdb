@@ -573,11 +573,11 @@ int
 parse_cmd(cmd)
 	char *cmd;
 {
-	 /* 
+	 /*
 	  * Commands are:
 	  * <return> | print
-	  * exit | quit | q 
-	  * get 
+	  * exit | quit | q
+	  * get
 	  * put
 	  * put_sync
 	  */
@@ -633,7 +633,7 @@ open_dbp(dbenv, is_master, dbpp)
 	 * Open database with DB_CREATE only if this is
 	 * a master database.  A client database uses
 	 * polling to attempt to open the database without
-	 * DB_CREATE until it is successful. 
+	 * DB_CREATE until it is successful.
 	 *
 	 * This DB_CREATE polling logic can be simplified
 	 * under some circumstances.  For example, if the
@@ -643,7 +643,7 @@ open_dbp(dbenv, is_master, dbpp)
 	 */
 	if (is_master)
 		flags |= DB_CREATE;
-	
+
 	if ((ret = dbp->open(dbp,
 	    NULL, DATABASE, NULL, DB_BTREE, flags, 0)) != 0) {
 		if (ret == ENOENT) {

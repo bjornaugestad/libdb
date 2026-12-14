@@ -125,7 +125,7 @@ seq_Cmd(
 		break;
 	case SEQSTATPRT:
 		result = tcl_SeqStatPrint(interp, objc, objv, seq);
-		break;		
+		break;
 	case SEQGETCACHESIZE:
 		if (objc != 2) {
 			Tcl_WrongNumArgs(interp, 1, objv, NULL);
@@ -258,7 +258,7 @@ tcl_SeqStatPrint(interp, objc, objv, seq)
 	int objc;			/* How many arguments? */
 	Tcl_Obj *CONST objv[];		/* The argument objects */
 	DB_SEQUENCE *seq;		/* Environment pointer */
-{	
+{
 	static const char *seqstatprtopts[] = {
 		"-clear",
 		 NULL
@@ -274,7 +274,7 @@ tcl_SeqStatPrint(interp, objc, objv, seq)
 	i = 2;
 
 	while (i < objc) {
-		if (Tcl_GetIndexFromObj(interp, objv[i], seqstatprtopts, 
+		if (Tcl_GetIndexFromObj(interp, objv[i], seqstatprtopts,
 		    "option", TCL_EXACT, &optindex) != TCL_OK) {
 			result = IS_HELP(objv[i]);
 			goto error;
@@ -293,7 +293,7 @@ tcl_SeqStatPrint(interp, objc, objv, seq)
 
 	_debug_check();
 	ret = seq->stat_print(seq, flag);
-	result = _ReturnSetup(interp, 
+	result = _ReturnSetup(interp,
 	    ret, DB_RETOK_STD(ret), "seq stat_print");
 error:
 	return result;

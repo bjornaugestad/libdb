@@ -423,7 +423,7 @@ tcl_LogStatPrint(interp, objc, objv, dbenv)
 	i = 2;
 
 	while (i < objc) {
-		if (Tcl_GetIndexFromObj(interp, objv[i], logstatprtopts, 
+		if (Tcl_GetIndexFromObj(interp, objv[i], logstatprtopts,
 		    "option", TCL_EXACT, &optindex) != TCL_OK) {
 			result = IS_HELP(objv[i]);
 			goto error;
@@ -445,7 +445,7 @@ tcl_LogStatPrint(interp, objc, objv, dbenv)
 
 	_debug_check();
 	ret = dbenv->log_stat_print(dbenv, flag);
-	result = _ReturnSetup(interp, 
+	result = _ReturnSetup(interp,
 	    ret, DB_RETOK_STD(ret), "dbenv log_stat_print");
 error:
 	return result;
@@ -706,7 +706,7 @@ tcl_LogConfig(interp, dbenv, which, onoff)
 	Tcl_Interp *interp;		/* Interpreter */
 	DB_ENV *dbenv;			/* Environment pointer */
 	Tcl_Obj *which;			/* {which on|off} */
-	Tcl_Obj *onoff;		
+	Tcl_Obj *onoff;
 {
 	static const char *confonoff[] = {
 		"off",

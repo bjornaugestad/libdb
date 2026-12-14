@@ -3,7 +3,7 @@
  *
  * Copyright (c) 2005, 2013 Oracle and/or its affiliates.  All rights reserved.
  *
- * $Id$ 
+ * $Id$
  */
 
 /* File: txn_guide.c */

@@ -772,7 +772,7 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
         /*
 		 * We might have to declare a checksum failure here, if:
 		 * - the checksum verified only by ignoring the header, and
-		 * - the log version indicates that the header should have 
+		 * - the log version indicates that the header should have
 		 * been included.
 		 */
         if (!chksum_includes_hdr && logversion >= DB_LOGCHKSUM)

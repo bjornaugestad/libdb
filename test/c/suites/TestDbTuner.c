@@ -6,16 +6,16 @@
  * $Id$
  */
 
-/* 
+/*
  * A c unit test program for db_tuner [#18910].
- * 
+ *
  * There are total 8 * 3 * 4 * 2 = 192 test cases,
  * which are from:
  * 8 possible pagesize (8),
  * 3 types of dup (default, DB_DUP, DB_DUPSORT) (3),
  * whether key/data item is small or big (4),
  * whether the number of data per key is larger than 1 or not (2).
- * 
+ *
  * This test program test db_tuner on all above possible btree databases.
  */
 #include <assert.h>
@@ -48,7 +48,7 @@ int TestDbTuner(CuTest *ct)
 	 * Total 8 * 3 * 4 * 2 = 192 test cases, currently not test on
 	 * big key, because producing btree databases with too big key will
 	 * cost too much time. So here are 96 test cases.
-	 * 
+	 *
 	 * If you want test btree databases with big keys, please add follows:
 	 *     run_test(ct, pgsize, 50, 16367, 1, 1000, j);
 	 *     run_test(ct, pgsize, 50, 16367, 100, 1000, j);
@@ -73,7 +73,7 @@ int TestDbTuner(CuTest *ct)
     return EXIT_SUCCESS;
 }
 
-/* 
+/*
  * run_test:
  *	CuTest *ct:
  *	uint32_t pgsize: 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536

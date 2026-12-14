@@ -97,7 +97,7 @@ db_Cmd(clientData, interp, objc, objv)
 		"compact_stat",
 #endif
 		"associate",
-		"associate_foreign",		
+		"associate_foreign",
 		"close",
 		"count",
 		"cursor",
@@ -142,7 +142,7 @@ db_Cmd(clientData, interp, objc, objv)
 		DBCOMPACT_STAT,
 #endif
 		DBASSOCIATE,
-		DBASSOCFOREIGN,		
+		DBASSOCFOREIGN,
 		DBCLOSE,
 		DBCOUNT,
 		DBCURSOR,
@@ -415,9 +415,9 @@ db_Cmd(clientData, interp, objc, objv)
 		ret = dbp->get_dbname(dbp, &filename, &dbname);
 		if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 		    "db get_dbname")) == TCL_OK) {
-			myobjv[0] = filename == NULL ? NewStringObj("", 0) : 
+			myobjv[0] = filename == NULL ? NewStringObj("", 0) :
 			    NewStringObj(filename, strlen(filename));
-			myobjv[1] = dbname == NULL ? NewStringObj("", 0) : 
+			myobjv[1] = dbname == NULL ? NewStringObj("", 0) :
 			    NewStringObj(dbname, strlen(dbname));
 			res = Tcl_NewListObj(2, myobjv);
 		}
@@ -814,7 +814,7 @@ tcl_DbStatPrint(interp, objc, objv, dbp)
 	i = 2;
 
 	while (i < objc) {
-		if (Tcl_GetIndexFromObj(interp, objv[i], dbstatprtopts, 
+		if (Tcl_GetIndexFromObj(interp, objv[i], dbstatprtopts,
 		    "option", TCL_EXACT, &optindex) != TCL_OK) {
 			result = IS_HELP(objv[i]);
 			goto error;
@@ -907,11 +907,11 @@ tcl_DbClose(interp, objc, objv, dbp, dbip)
 			break;
 	}
 
-	/* 
+	/*
 	 * If it looks like there might be aux dbs, free the DBTCL_INFOs,
 	 * and try to close the dbs if we want.
 	 */
-	recdbp = dbip->hrdbp; 
+	recdbp = dbip->hrdbp;
 	secdbp = dbip->hsdbp;
 	if (recdbp != NULL && secdbp != NULL) {
 		rdbip = _PtrToInfo(recdbp);
@@ -922,13 +922,13 @@ tcl_DbClose(interp, objc, objv, dbp, dbip)
 		if (handle_only == 0) {
 			recdbp->api_internal = NULL;
 			ret = recdbp->close(recdbp, flag);
-			result = _ReturnSetup(interp, 
+			result = _ReturnSetup(interp,
 			    ret, DB_RETOK_STD(ret), "db close");
 
 			secdbp->api_internal = NULL;
 			ret = secdbp->close(secdbp, flag);
 			if (result == TCL_OK)
-				result = _ReturnSetup(interp, 
+				result = _ReturnSetup(interp,
 				    ret, DB_RETOK_STD(ret), "db close");
 		}
 	}
@@ -944,12 +944,12 @@ tcl_DbClose(interp, objc, objv, dbp, dbip)
 		dbp->api_internal = NULL;
 		ret = (dbp)->close(dbp, flag);
 
-		/* 
-		 * As long as the first two close(s) above were ok, 
-		 * then we check this one. 
+		/*
+		 * As long as the first two close(s) above were ok,
+		 * then we check this one.
 		 */
 		if (result == TCL_OK)
- 			result = _ReturnSetup(interp, 
+ 			result = _ReturnSetup(interp,
 			    ret, DB_RETOK_STD(ret), "db close");
 	}
 
@@ -1035,7 +1035,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 	/*
 	 * We need to determine where the end of required args are.  If we are
 	 * using a QUEUE/RECNO/HEAP db and -append,  or -multiple_key
-	 * is specified, then there is just one req arg (data).  Otherwise 
+	 * is specified, then there is just one req arg (data).  Otherwise
 	 * there are two (key data).
 	 *
 	 * We preparse the list to determine this since we need to know
@@ -1148,12 +1148,12 @@ tcl_DbPut(interp, objc, objv, dbp)
 	}
 
 	if (sort_multiple != 0 && multiflag == 0) {
-		Tcl_SetResult(interp, 
+		Tcl_SetResult(interp,
 	    "-sort_multiple must be used with -multiple and -multiple_key",
 		    TCL_STATIC);
 		result = TCL_ERROR;
 	} else if (sort_multiple != 0 && type != DB_BTREE) {
-		Tcl_SetResult(interp, 
+		Tcl_SetResult(interp,
 		    "-sort_multiple must be used on btree database",
 		    TCL_STATIC);
 		result = TCL_ERROR;
@@ -1216,7 +1216,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 				DB_ASSERT(dbp->env, ptr != NULL);
 			}
 		} else if (type == DB_HEAP) {
-			/* 
+			/*
 			 * For heap we need to translate each record number in
 			 * the passed in array into an RID.  Bulk put can only
 			 * be used to update existing heap records, so we don't
@@ -1234,7 +1234,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 			rkey.data = &recno;
 			rkey.ulen = rkey.size = sizeof(db_recno_t);
 			rkey.flags = DB_DBT_USERMEM;
-	
+
 			/* Set up the DB ptr for the recno db */
 			recdbp = ((DBTCL_INFO *)dbp->api_internal)->hrdbp;
 
@@ -1317,7 +1317,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 				DB_ASSERT(dbp->env, ptr != NULL);
 			}
 		} else if (type == DB_HEAP) {
-			/* 
+			/*
 			 * For heap we need to translate each record number in
 			 * the passed in array into an RID.  Bulk put can only
 			 * be used to update existing heap records, so we don't
@@ -1335,7 +1335,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 			rkey.data = &recno;
 			rkey.ulen = rkey.size = sizeof(db_recno_t);
 			rkey.flags = DB_DBT_USERMEM;
-	
+
 			/* Set up the DB ptr for the recno db */
 			recdbp = ((DBTCL_INFO *)dbp->api_internal)->hrdbp;
 
@@ -1395,10 +1395,10 @@ tcl_DbPut(interp, objc, objv, dbp)
 				return result;
 		}
 	} else if (type == DB_HEAP) {
-		/* 
+		/*
 		 * With heap we have 2 puts, one to the heap db and one
 		 * to the recno db.  Use the key passed in completely
-		 * for the recno, and hkey for heap.   The hkey will 
+		 * for the recno, and hkey for heap.   The hkey will
 		 * become the data for the recno db put.
 		 */
 		memset(&hkey, 0, sizeof(hkey));
@@ -1412,7 +1412,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 		key.data = &recno;
 		key.ulen = key.size = sizeof(db_recno_t);
 		key.flags = DB_DBT_USERMEM;
-	
+
 		/* Set up the DB ptr for the recno db */
 		recdbp = ((DBTCL_INFO *)dbp->api_internal)->hrdbp;
 
@@ -1420,7 +1420,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 		 * If DB_APPEND is set, we want to append to the heap.  If
 		 * there's no flag set and the recno exists, we want to update
 		 * the existing record (which means we need to find the heap rid
-		 * in the recno db and we can skip the recno put.)  If the 
+		 * in the recno db and we can skip the recno put.)  If the
 		 * recno does not exist, then we want to append to the heap.
 		 */
 		if (flag == DB_APPEND) {
@@ -1439,7 +1439,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 			else if (ret == DB_NOTFOUND || ret == DB_KEYEMPTY)
 				hflag = DB_APPEND;
 			else {
-				result = _ReturnSetup(interp, ret, 
+				result = _ReturnSetup(interp, ret,
 				    DB_RETOK_DBPUT(ret), "db put heap");
 				goto out;
 			}
@@ -1469,7 +1469,7 @@ tcl_DbPut(interp, objc, objv, dbp)
 	_debug_check();
 	if (type != DB_HEAP) {
 		ret = dbp->put(dbp, txn, &key, &data, flag | multiflag);
-		result = _ReturnSetup(interp, ret, DB_RETOK_DBPUT(ret), 
+		result = _ReturnSetup(interp, ret, DB_RETOK_DBPUT(ret),
 		    "db put");
 	} else {
 		/* Do put into heap db first, then recno db. */
@@ -1480,11 +1480,11 @@ tcl_DbPut(interp, objc, objv, dbp)
 		}
 		result = _ReturnSetup(interp, ret,
 		    DB_RETOK_DBPUT(ret), "db put heap");
-		if (ret) 
+		if (ret)
 			goto out;
 
-		/* set up data for recno put (the heaps key) and do put 
-		 * if we have not already gotten the recno record 
+		/* set up data for recno put (the heaps key) and do put
+		 * if we have not already gotten the recno record
 		 */
 		hkey.flags = DB_DBT_USERMEM;
 		if (!skiprecno) {
@@ -1493,25 +1493,25 @@ tcl_DbPut(interp, objc, objv, dbp)
 		    	    "db put");
 		}
 
-		/* 
-		 * If for some reason the recno put does not work and the 
+		/*
+		 * If for some reason the recno put does not work and the
 		 * heap one does, lets try and delete the heap record if
 		 * we are not in a txn -- just for consistency.  Ignore the
 		 * return value, because we want to preserve ret.
 		 */
-		if (!skiprecno && txn == NULL && ret != 0) 
+		if (!skiprecno && txn == NULL && ret != 0)
 			(void)dbp->del(dbp, txn, &hkey, 0);
 	}
 
 	/* We may have a returned record number. */
 	if (ret == 0 &&
-	    (type == DB_QUEUE || type == DB_RECNO || type == DB_HEAP) && 
+	    (type == DB_QUEUE || type == DB_RECNO || type == DB_HEAP) &&
 	    flag == DB_APPEND) {
 		res = Tcl_NewWideIntObj((Tcl_WideInt)recno);
 		Tcl_SetObjResult(interp, res);
 	}
 
-	
+
 out:	if (freedata && data.data != NULL)
 		__os_free(dbp->env, data.data);
 	if (freekey && key.data != NULL)
@@ -1704,7 +1704,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
 		case DBGET_RECNO:
 			end = objc - 1;
 			userecno = 1;
-			if (type != DB_RECNO && 
+			if (type != DB_RECNO &&
 			    type != DB_QUEUE && type != DB_HEAP) {
 				FLAG_CHECK(flag);
 				flag = DB_SET_RECNO;
@@ -1785,7 +1785,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
 	/* Find out whether the primary key should also be a recno. */
 	if (ispget && dbp->s_primary != NULL) {
 		(void)dbp->s_primary->get_type(dbp->s_primary, &ptype);
-		useprecno = ptype == DB_RECNO || 
+		useprecno = ptype == DB_RECNO ||
 			ptype == DB_QUEUE || ptype == DB_HEAP;
 	} else
 		useprecno = 0;
@@ -1834,9 +1834,9 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
 	retlist = Tcl_NewListObj(0, NULL);
 	save.flags |= DB_DBT_MALLOC;
 
-	/* 
+	/*
 	 *If we are using heap, either as a primary db or through a
-	 * secondary relationship, then set up rdata.  The data will 
+	 * secondary relationship, then set up rdata.  The data will
 	 * contain a key for heap.
 	 */
 	if (type == DB_HEAP || ptype == DB_HEAP) {
@@ -1984,7 +1984,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
 				pkey.size = save.size;
 				data.data = NULL;
 				data.size = 0;
-				/* 
+				/*
 				 * If the primary is heap, we need to translate
 				 * the given recno to the RID stored in the db.
 				 */
@@ -1996,7 +1996,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
 					ret = recdbp->get(recdbp, txn,
 					    &pkey, &rdata, hflag | rmw | mflag);
 					if (ret != 0) {
-						result = _ReturnSetup(interp, 
+						result = _ReturnSetup(interp,
 						    ret, DB_RETOK_DBGET(ret),
 						    "db get");
 						goto out;
@@ -2005,16 +2005,16 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
 			}
 			F_SET(&pkey, DB_DBT_MALLOC);
 			_debug_check();
-			/* 
-			 * In case data has DB_DBT_PARTIAL set, we want 
+			/*
+			 * In case data has DB_DBT_PARTIAL set, we want
 			 * to use rdata if we are heap.
 			 */
-			ret = dbp->pget(dbp, txn, &key, 
+			ret = dbp->pget(dbp, txn, &key,
 			    ptype == DB_HEAP ? &rdata : &pkey, &data, flag | rmw);
-			/* 
+			/*
 			 * If the primary database is a heap, we need to
 			 * translate the RID returned in rdata into a recno using
-			 * the auxiliary database.		       
+			 * the auxiliary database.
 			 */
 			if (ptype == DB_HEAP && flag != DB_GET_BOTH) {
 				rid.pgno = ((DB_HEAP_RID *)rdata.data)->pgno;
@@ -2027,23 +2027,23 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
 				ret = heapdbp->get(heapdbp,
 				    txn, &hkey, &pkey, hflag | rmw | mflag);
 			}
-	
+
 		} else if (type != DB_HEAP) {
 			_debug_check();
 			ret = dbp->get(dbp,
 			    txn, &key, &data, flag | rmw | mflag);
 		} else {
 			_debug_check();
-			/* 
+			/*
 			 * On the recno access we want to get the entire
 			 * data as this is the heap key.  Substitute
 			 * rdata to get this data,  and ignore DB_GET_BOTH
 			 * if set at this point by using hflag.   Other
 			 * incorrect flags will get flagged within get code.
 			 */
-			recdbp = ((DBTCL_INFO *)dbp->api_internal)->hrdbp; 
-			FLD_CLR(hflag, DB_GET_BOTH);			
-			ret = recdbp->get(recdbp, 
+			recdbp = ((DBTCL_INFO *)dbp->api_internal)->hrdbp;
+			FLD_CLR(hflag, DB_GET_BOTH);
+			ret = recdbp->get(recdbp,
 			    txn, &key, &rdata, hflag | rmw);
 			if (ret == 0) {
 				/* The rdata will be the key for the heap get. */
@@ -2077,7 +2077,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
 					    retlist, *(db_recno_t *)key.data,
 					    data.data, data.size);
 			else if (type == DB_HEAP)
-				/* We return the key from the recno, and 
+				/* We return the key from the recno, and
 				 * data from the heap.
 				 */
 				if (ispget)
@@ -2333,7 +2333,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 	memset(&hkey, 0, sizeof(hkey));
 	memset(&rkey, 0, sizeof(rkey));
 	memset(&rdata, 0, sizeof(rdata));
- 
+
 	/*
 	 * The first arg must be -glob, -txn or a list of keys.
 	 */
@@ -2410,12 +2410,12 @@ tcl_DbDelete(interp, objc, objv, dbp)
 	(void)dbp->get_type(dbp, &type);
 
 	if (sort_multiple != 0 && multiflag == 0) {
-		Tcl_SetResult(interp, 
+		Tcl_SetResult(interp,
 	    "-sort_multiple must be used with -multiple and -multiple_key",
 		    TCL_STATIC);
 		result = TCL_ERROR;
 	} else if (sort_multiple != 0 && type != DB_BTREE) {
-		Tcl_SetResult(interp, 
+		Tcl_SetResult(interp,
 		    "-sort_multiple must be used on btree database",
 		    TCL_STATIC);
 		result = TCL_ERROR;
@@ -2477,8 +2477,8 @@ tcl_DbDelete(interp, objc, objv, dbp)
 			memset(&key, 0, sizeof(key));
 			memset(&rkey, 0, sizeof(rkey));
 			if (type == DB_HEAP) {
-				key.ulen = DB_ALIGN((uint32_t)elemc * 
-				    (sizeof(DB_HEAP_RID) + 
+				key.ulen = DB_ALIGN((uint32_t)elemc *
+				    (sizeof(DB_HEAP_RID) +
 				    sizeof(uint32_t) * 2),
 				    1024UL);
 				rkey.ulen = DB_ALIGN((uint32_t)klen +
@@ -2512,12 +2512,12 @@ tcl_DbDelete(interp, objc, objv, dbp)
 					DB_ASSERT(dbp->env, ptr != NULL);
 				}
 			} else if (type == DB_HEAP) {
-				/* 
+				/*
 				 * For heap we need to translate each record
 				 * number in the passed in array into an RID.
 				 * Bulk put can only be used to update existing
 				 * heap records, so we don't need to worry about
-				 * writing to the aux recno db. 
+				 * writing to the aux recno db.
 				 */
 				memset(&hkey, 0, sizeof(hkey));
 				hkey.data = &rid;
@@ -2531,9 +2531,9 @@ tcl_DbDelete(interp, objc, objv, dbp)
 				data.data = &recno;
 				data.ulen = data.size = sizeof(db_recno_t);
 				data.flags = DB_DBT_USERMEM;
-	
+
 				/* Set up the DB ptr for the recno db */
-				recdbp = 
+				recdbp =
 				    ((DBTCL_INFO *)dbp->api_internal)->hrdbp;
 
 				DB_MULTIPLE_WRITE_INIT(ptr, &key);
@@ -2628,12 +2628,12 @@ tcl_DbDelete(interp, objc, objv, dbp)
 					DB_ASSERT(dbp->env, ptr != NULL);
 				}
 			} else if (type == DB_HEAP) {
-				/* 
+				/*
 				 * For heap we need to translate each record
 				 * number in the passed in array into an RID.
 				 * Bulk put can only be used to update existing
 				 * heap records, so we don't need to worry about
-				 * writing to the aux recno db. 
+				 * writing to the aux recno db.
 				 */
 				memset(&hkey, 0, sizeof(hkey));
 				hkey.data = &rid;
@@ -2647,9 +2647,9 @@ tcl_DbDelete(interp, objc, objv, dbp)
 				data.data = &recno;
 				data.ulen = data.size = sizeof(db_recno_t);
 				data.flags = DB_DBT_USERMEM;
-	
+
 				/* Set up the DB ptr for the recno db */
-				recdbp = 
+				recdbp =
 				    ((DBTCL_INFO *)dbp->api_internal)->hrdbp;
 
 				DB_MULTIPLE_WRITE_INIT(ptr, &key);
@@ -2726,7 +2726,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 		_debug_check();
 		if (type != DB_HEAP)
 			ret = dbp->del(dbp, txn, &key, dflag | multiflag);
-		else if (multiflag == DB_MULTIPLE || 
+		else if (multiflag == DB_MULTIPLE ||
 		    multiflag == DB_MULTIPLE_KEY) {
 			ret = recdbp->del(
 			    recdbp, txn, &rkey, dflag | DB_MULTIPLE);
@@ -2736,17 +2736,17 @@ tcl_DbDelete(interp, objc, objv, dbp)
 			rdata.ulen = sizeof(DB_HEAP_RID);
 			rdata.flags = DB_DBT_USERMEM;
 			if (rdata.data == NULL) {
-				ret = __os_malloc(dbp->env, 
+				ret = __os_malloc(dbp->env,
 				    rdata.ulen, &rdata.data);
 				if (ret != 0) {
-					Tcl_SetResult(interp, 
+					Tcl_SetResult(interp,
 				    	    db_strerror(ret), TCL_STATIC);
 					return TCL_ERROR;
 				}
 			}
-			/* 
-			 * 3 steps for delete, first get the key from the 
-			 * recno db and create heap key, second delete 
+			/*
+			 * 3 steps for delete, first get the key from the
+			 * recno db and create heap key, second delete
 			 * recno record, third delete heap record.
 			 */
 			recdbp = ((DBTCL_INFO *)dbp->api_internal)->hrdbp;
@@ -2793,9 +2793,9 @@ loopend:
 		if (ret != 0)
 			break;
 	}
-	
+
 	if (result == TCL_OK)
-		result = _ReturnSetup(interp, 
+		result = _ReturnSetup(interp,
 		    ret, DB_RETOK_DBDEL(ret), "db del");
 
 	/*
@@ -3076,7 +3076,7 @@ tcl_DbAssociate(interp, objc, objv, dbp)
 		/* Now call associate. */
 		_debug_check();
 
-		ret = dbp->associate(dbp, 
+		ret = dbp->associate(dbp,
 		    txn, sdbp, tcl_second_call, flag);
 	} else {
 		/*
@@ -3122,7 +3122,7 @@ tcl_DbAssociateForeign(interp, objc, objv, dbp)
 	result = TCL_OK;
 	flag = 0;
 	if (objc < 2) {
-		Tcl_WrongNumArgs(interp, 2, objv, 
+		Tcl_WrongNumArgs(interp, 2, objv,
 		    "?args? ?callback? secondary");
 		return TCL_ERROR;
 	}
@@ -3148,7 +3148,7 @@ tcl_DbAssociateForeign(interp, objc, objv, dbp)
 			break;
 		case DBAF_NULLIFY:
 			if (i > (objc - 1)) {
-				Tcl_WrongNumArgs(interp, 2, 
+				Tcl_WrongNumArgs(interp, 2,
 				    objv, "?-nullify ?callback?? secondary");
 				result = TCL_ERROR;
 				break;
@@ -3361,7 +3361,7 @@ static int tcl_foreign_call(sdbp, pkey, data, fkey, changed)
 
 	if (result != TCL_OK) {
 		__db_errx(sdbp->env,
-		    "Tcl foreign callback function failed with code %d", 
+		    "Tcl foreign callback function failed with code %d",
 		    result);
 		return EINVAL;
 	}
@@ -3808,7 +3808,7 @@ tcl_DbCount(interp, objc, objv, dbp)
 	 * If it's a heap, queue or recno database, we must make sure to
 	 * treat the key as a recno rather than as a byte string.
 	 */
-	if (dbp->type == DB_HEAP || 
+	if (dbp->type == DB_HEAP ||
 	    dbp->type == DB_RECNO || dbp->type == DB_QUEUE) {
 		result = _GetUInt32(interp, objv[2], &recno);
 		if (result == TCL_OK) {
@@ -3836,7 +3836,7 @@ tcl_DbCount(interp, objc, objv, dbp)
 		key.data = ktmp;
 	}
 	_debug_check();
-	
+
 	/* If it's a heap, translate recno to rid. */
 	if (dbp->type == DB_HEAP) {
 		recdbp = ((DBTCL_INFO *)dbp->api_internal)->hrdbp;
@@ -3846,7 +3846,7 @@ tcl_DbCount(interp, objc, objv, dbp)
 			count = 0;
 			goto out1;
 		} else if (ret != 0) {
-			result = _ReturnSetup(interp, ret, 
+			result = _ReturnSetup(interp, ret,
 			    DB_RETOK_DBGET(ret), "db get heap");
 			return result;
 		}

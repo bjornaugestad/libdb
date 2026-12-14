@@ -329,7 +329,7 @@ tcl_MutStatPrint(interp, objc, objv, dbenv)
 	i = 2;
 
 	while (i < objc) {
-		if (Tcl_GetIndexFromObj(interp, objv[i], mutstatprtopts, 
+		if (Tcl_GetIndexFromObj(interp, objv[i], mutstatprtopts,
 		    "option", TCL_EXACT, &optindex) != TCL_OK) {
 			result = IS_HELP(objv[i]);
 			goto error;
@@ -351,7 +351,7 @@ tcl_MutStatPrint(interp, objc, objv, dbenv)
 
 	_debug_check();
 	ret = dbenv->mutex_stat_print(dbenv, flag);
-	result = _ReturnSetup(interp, 
+	result = _ReturnSetup(interp,
 	    ret, DB_RETOK_STD(ret), "dbenv mutex_stat_print");
 error:
 	return result;

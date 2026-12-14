@@ -397,7 +397,7 @@ int verbose;
     case OPEN_ORIGINAL:
         if (data_dirp != NULL && *data_dirp != NULL) {
             /*
-			 * Backward compatibility: older versions 
+			 * Backward compatibility: older versions
 			 * did not have data dirs relative to home.
 			 * Check to see if there is a sub-directory with
 			 * the same name has the home directory.  If not
@@ -447,8 +447,8 @@ int verbose;
                         progname);
                 return (usage());
             } else {
-                /* 
-				 * Do we have -l and an existing DB_CONFIG? 
+                /*
+				 * Do we have -l and an existing DB_CONFIG?
 				 * That is a usage problem, but for backward
 				 * compatibility, keep going if log_dir happens
 				 * to be the same as the DB_CONFIG path.

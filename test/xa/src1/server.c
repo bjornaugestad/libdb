@@ -71,9 +71,9 @@ void tpsvrdone()
            cnt_forward);
 }
 
-/* 
+/*
  * This function is called by the client.  Here Server 1 and Server 2 insert
- * data into table 1 using XA transactions.  Server 1 can also forward its 
+ * data into table 1 using XA transactions.  Server 1 can also forward its
  * request to Server 2.
  */
 void TXN_FUNC(TPSVCINFO *msg)

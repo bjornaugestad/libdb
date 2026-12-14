@@ -106,7 +106,7 @@ int main(int argc, char *argv[])
     if (verbose)
         printf("%s: opened %s OK\n", progname, home);
 
-    /* 
+    /*
 	 * Open table #2 -- Data is inserted into table 1 using XA
 	 * transactions, and inserted into table 2 using regular transactions.
 	 */

@@ -1,19 +1,19 @@
-/* 
+/*
  * See the file LICENSE for redistribution information.
- * 
+ *
  * Copyright (c) 2011, 2013 Oracle and/or its affiliates.  All rights reserved.
- * 
+ *
  * $Id$
- * 
+ *
  * This utility choses a reasonable pagesize for a BTREE database.
- * 
+ *
  * Here we assume that:
  * 1) This set of records are already in a BTREE database, which may been
  *    configured with a unreasonable page size.
  * 2) Treat the database as if it were compacted.
  * 3) The goal is to optimize the database for the current content,
  *    rather than for ongoing insertions.
- * 
+ *
  * The page size of a BTREE can be 512, 1024, 2048, 4096, 8192, 16384,
  * 32768, 65536, totally 8 different cases. So we have 8 possible BTREE,
  * each with different pagesize to contain them. Without actually creating
@@ -21,20 +21,20 @@
  * for each pagesize, how many leaf pages, over flow pages and duplicate
  * pages are needed, and what's the distribution of each kind of pages
  * based on their fill factor.
- * 
+ *
  * db_tuner contains 2 parts:
- * 
+ *
  * I) Simulation of 8 different pagesized databases.
- * This includes, the number of leaf pages, overflow pages caused by 
+ * This includes, the number of leaf pages, overflow pages caused by
  * big key/data in leaf layers, and duplicate pages, the distribution
  * of each kind of pages in different fill factor ranges.
- * 
+ *
  * This is achieved by retrieving those records from existing btree and
  * inserting them into different kind of pages. Since the records from
  * the btree are sorted, they are inserted into the end of each page.
  * If this page become full, that is no enough space, only this new
  * record will be put into next new page.
- * 
+ *
  * II) Recommend the best page size.
  * From our simulation results, this utility choose a page size based on
  * the number of overflow pages and storage (on-disk space).
@@ -360,7 +360,7 @@ static int __tuner_leaf_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
     dbp = dbc->dbp;
     dbenv = dbp->dbenv;
     /*
-	 * Use some macros from db_page.h to retrieve information from the 
+	 * Use some macros from db_page.h to retrieve information from the
 	 * page. P_INP retrieves the offset to the start of page index array.
 	 * NUM_ENT retrieves the number of items on the page.
 	 */
@@ -447,13 +447,13 @@ static int __tuner_leaf_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
  * "Move" the on-page duplicate data set from the specific page to our
  * simulated databases (Indx range of this on-page duplicate set:
  * [findx, lindx)), it includes following steps:
- * 
+ *
  * First check where should this set go (on-page or off-page duplicate tree).
- * 
+ *
  * This is determined as "If total size of duplicate data set is more than 25%
  * of a specific page size, then this set go to off-page duplicate tree.
  * Otherwise, it goes to on-page duplicate. "
- * 
+ *
  * Then "move" this duplicate set to our simulated pages in each simulated
  * database.
  */
@@ -513,7 +513,7 @@ static int __tuner_leaf_dupdata_entries(DBC *dbc, PAGE *h, int findx, int lindx,
         key_sz = 0;
         in_key_type = INSERT_SLOT;
         /*
-		 * For on-page duplicate data, the key is inserted once, 
+		 * For on-page duplicate data, the key is inserted once,
 		 * then its corresponding data.
 		 */
         if (indx == findx) {
@@ -524,7 +524,7 @@ static int __tuner_leaf_dupdata_entries(DBC *dbc, PAGE *h, int findx, int lindx,
             key_sz = item_size(dbp, h, indx);
             in_key_type = INSERT_NORMAL;
 
-            /* 
+            /*
 			 * If is_opd, then insert a key + B_DUPLICATE pair for
 			 * this on-page duplicate to simulated leaf page.
 			 * INSERT_BDUPLICATE: B_DUPLICATE point.
@@ -708,7 +708,7 @@ static int __tuner_opd_data_entries(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd
 }
 
 /*
- * Try to insert a key and data pair into simulated leaf pages. 
+ * Try to insert a key and data pair into simulated leaf pages.
  * Key and data pairs are always stored (or referenced) on the same leaf page.
  */
 static int __tuner_insert_kvpair(DB *dbp, uint32_t key_sz, uint32_t data_sz, int indx_pgsz,
@@ -764,7 +764,7 @@ static int __tuner_insert_kvpair(DB *dbp, uint32_t key_sz, uint32_t data_sz, int
         /*
 		 * in_data = INSERT_BDUPLICATE indicates a B_DUPLICATE is
 		 * inserted, e.g., off-page duplicate case.
-		 * in_data = INSERT_NOTHING indicates nothing is inserted, 
+		 * in_data = INSERT_NOTHING indicates nothing is inserted,
 		 * happens when there is a key + B_DUPLICATE pair in
 		 * __tuner_leaf_page, in which case, only the key is inserted
 		 * but no data because the data will considered in
@@ -933,9 +933,9 @@ static int __tuner_record_last_opd(int indx_pgsz, TUNER_FF_STAT *stats)
  * When a new off-page duplicate set is coming, we first calculate its total
  * size, which will be used to determine whether this set should go to on-page
  * or off-page duplicate tree in our simulation part.
- * 
+ *
  * As a off-page duplicate set is in a linked pages, we simply traverse this
- * link and sum up all the size of each data in each page. 
+ * link and sum up all the size of each data in each page.
  */
 static int get_opd_size(DBC *dbc, PAGE *h, uint32_t *opd_sz)
 {

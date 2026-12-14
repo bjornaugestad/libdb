@@ -762,7 +762,7 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
             memsize = DB_ALIGN(memsize, MEM_ALIGN);
             rec_offset = memsize;
             memsize += rec_size;
-        } 
+        }
 
         if ((ret = __os_malloc(env, memsize, &membase)) != 0)
             return ret;

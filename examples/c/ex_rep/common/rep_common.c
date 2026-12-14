@@ -397,7 +397,7 @@ doloop(dbenv, shared_data)
 			 * Open database with DB_CREATE only if this is
 			 * a master database.  A client database uses
 			 * polling to attempt to open the database without
-			 * DB_CREATE until it is successful. 
+			 * DB_CREATE until it is successful.
 			 *
 			 * This DB_CREATE polling logic can be simplified
 			 * under some circumstances.  For example, if the
@@ -535,7 +535,7 @@ env_init(dbenv, home)
  * -C or -M start up as client or master (optional for repmgr, required
  *      for base example)
  * -h home directory (required)
- * -l host:port (required for base example; 
+ * -l host:port (required for base example;
  *      required for repmgr unless -L is specified; l stands for local)
  * -L host:port (optional; repmgr only, local site will be the group creator)
  * -n nsites (optional; base example only, number of sites in replication group;
