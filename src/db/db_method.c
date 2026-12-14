@@ -42,7 +42,7 @@ static int __db_get_feedback(DB *, void (**)(DB *, int, int));
 static int __db_set_feedback(DB *, void (*)(DB *, int, int));
 static int __db_get_lk_exclusive(DB *, int *, int *);
 static int __db_set_lk_exclusive(DB *, int);
-static void __db_map_flags(DB *, uint32_t *, uint32_t *);
+static void __db_map_flags(uint32_t *, uint32_t *);
 static int __db_get_pagesize(DB *, uint32_t *);
 static int __db_set_paniccall(DB *, void (*)(DB_ENV *, int));
 static int __db_set_priority(DB *, DB_CACHE_PRIORITY);
@@ -696,7 +696,7 @@ static int __db_set_lk_exclusive(DB *dbp, int nowait)
  *	Maps between public and internal flag values.
  *      This function doesn't check for validity, so it can't fail.
  */
-static void __db_map_flags(DB *dbp, uint32_t *inflagsp, uint32_t *outflagsp)
+static void __db_map_flags(uint32_t *inflagsp, uint32_t *outflagsp)
 {
     if (FLD_ISSET(*inflagsp, DB_CHKSUM)) {
         FLD_SET(*outflagsp, DB_AM_CHKSUM);
@@ -743,7 +743,7 @@ int __db_get_flags(DB *dbp, uint32_t *flagsp)
     flags = 0;
     for (i = 0; (f = db_flags[i]) != 0; i++) {
         mapped_flag = 0;
-        __db_map_flags(dbp, &f, &mapped_flag);
+        __db_map_flags(&f, &mapped_flag);
         __bam_map_flags(dbp, &f, &mapped_flag);
         __ram_map_flags(dbp, &f, &mapped_flag);
 #ifdef HAVE_QUEUE
@@ -778,7 +778,7 @@ int __db_set_flags(DB *dbp, uint32_t flags)
     if (LF_ISSET(DB_TXN_NOT_DURABLE))
         ENV_REQUIRES_CONFIG(env, env->tx_handle, "DB_NOT_DURABLE", DB_INIT_TXN);
 
-    __db_map_flags(dbp, &flags, &dbp->flags);
+    __db_map_flags(&flags, &dbp->flags);
 
     if ((ret = __bam_set_flags(dbp, &flags)) != 0)
         return ret;

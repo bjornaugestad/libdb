@@ -286,7 +286,8 @@ done:
     return ret;
 }
 
-static void save_error(const DB_ENV *dbenv, const char *prefix, const char *errstr)
+static void save_error(const DB_ENV *dbenv, const char *prefix __attribute__((unused)),
+    const char *errstr)
 {
     if (DB_GLOBAL(saved_errstr) != NULL)
         __os_free(dbenv->env, DB_GLOBAL(saved_errstr));

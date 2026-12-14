@@ -15,8 +15,8 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __fop_rename_recover_int(ENV *, DBT *, DB_LSN *, db_recops, void *, int);
-static int __fop_rename_42_recover_int(ENV *, DBT *, DB_LSN *, db_recops, void *, int);
+static int __fop_rename_recover_int(ENV *, DBT *, DB_LSN *, db_recops, int);
+static int __fop_rename_42_recover_int(ENV *, DBT *, DB_LSN *, db_recops, int);
 
 /*
  * The transactional guarantees Berkeley DB provides for file
@@ -249,17 +249,19 @@ int __fop_write_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
  * wrapping the two seems like the right solution.
  *
  */
-int __fop_rename_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __fop_rename_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops op, void *info __attribute__((unused)))
 {
-    return (__fop_rename_recover_int(env, dbtp, lsnp, op, info, 1));
+    return (__fop_rename_recover_int(env, dbtp, lsnp, op, 1));
 }
 
-int __fop_rename_noundo_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __fop_rename_noundo_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops op, void *info __attribute__((unused)))
 {
-    return (__fop_rename_recover_int(env, dbtp, lsnp, op, info, 0));
+    return (__fop_rename_recover_int(env, dbtp, lsnp, op, 0));
 }
 
-static int __fop_rename_recover_int( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info, int undo)
+static int __fop_rename_recover_int(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, int undo)
 {
     __fop_rename_args *argp;
     APPNAME appname;
@@ -361,17 +363,19 @@ out:
  * to retain old records for backward compatibility (online-upgrade)
  * wrapping the two seems like the right solution.
  */
-int __fop_rename_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __fop_rename_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops op, void *info __attribute__((unused)))
 {
-    return (__fop_rename_42_recover_int(env, dbtp, lsnp, op, info, 1));
+    return (__fop_rename_42_recover_int(env, dbtp, lsnp, op, 1));
 }
 
-int __fop_rename_noundo_46_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
+int __fop_rename_noundo_46_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp,
+    db_recops op, void *info __attribute__((unused)))
 {
-    return (__fop_rename_42_recover_int(env, dbtp, lsnp, op, info, 0));
+    return (__fop_rename_42_recover_int(env, dbtp, lsnp, op, 0));
 }
 
-static int __fop_rename_42_recover_int( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info, int undo)
+static int __fop_rename_42_recover_int(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, int undo)
 {
     __fop_rename_args *argp;
     DB_FH *fhp;

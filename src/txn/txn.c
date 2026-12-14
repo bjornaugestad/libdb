@@ -1338,7 +1338,7 @@ done:
  * __txn_discard --
  *	Interface routine to TXN->discard.
  */
-static int __txn_discard(DB_TXN *txn, uint32_t flags)
+static int __txn_discard(DB_TXN *txn, uint32_t flags __attribute__((unused)))
 {
     DB_THREAD_INFO *ip;
     ENV *env;

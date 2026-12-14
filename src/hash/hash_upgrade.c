@@ -148,7 +148,8 @@ int __ham_30_sizefix(DB *dbp, DB_FH * fhp, char *realname, uint8_t * metabuf)
 /*
  *	Upgrade the database from version 6 to version 7.
  */
-int __ham_31_hashmeta(DB *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAGE * h, int *dirtyp)
+int __ham_31_hashmeta(DB *dbp __attribute__((unused)), char *real_name __attribute__((unused)),
+    uint32_t flags, DB_FH * fhp __attribute__((unused)), PAGE * h, int *dirtyp)
 {
     HMETA30 *oldmeta;
     HMETA31 *newmeta;
@@ -224,7 +225,9 @@ int __ham_31_hash(DB *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAGE * 
  * PUBLIC: int __ham_46_hashmeta
  * PUBLIC:      (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
  */
-int __ham_46_hashmeta(DB *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAGE * h, int *dirtyp)
+int __ham_46_hashmeta(DB *dbp __attribute__((unused)), char *real_name __attribute__((unused)),
+    uint32_t flags __attribute__((unused)), DB_FH * fhp __attribute__((unused)), PAGE * h,
+    int *dirtyp)
 {
     HMETA33 *newmeta;
 
@@ -246,7 +249,9 @@ int __ham_46_hashmeta(DB *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAG
  * PUBLIC: int __ham_46_hash
  * PUBLIC:      (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
  */
-int __ham_46_hash(DB *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAGE * h, int *dirtyp)
+int __ham_46_hash(DB *dbp, char *real_name __attribute__((unused)),
+    uint32_t flags __attribute__((unused)), DB_FH * fhp __attribute__((unused)), PAGE * h,
+    int *dirtyp)
 {
     DBC *dbc;
     int ret, t_ret;

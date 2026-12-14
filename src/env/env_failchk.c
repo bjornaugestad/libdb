@@ -502,7 +502,8 @@ init:
 /*
  *	Convert a thread id to a string.
  */
-char *__env_thread_id_string(DB_ENV *dbenv, pid_t pid, db_threadid_t tid, char *buf)
+char *__env_thread_id_string(DB_ENV *dbenv __attribute__((unused)), pid_t pid, db_threadid_t tid,
+    char *buf)
 {
 #ifdef HAVE_SIMPLE_THREAD_TYPE
     snprintf(buf, DB_THREADID_STRLEN, "%" PRIu64 "/%" PRIu64,

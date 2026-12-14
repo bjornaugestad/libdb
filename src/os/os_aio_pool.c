@@ -92,7 +92,7 @@ static void __aio_q_push(AIO_WORK **head, AIO_WORK **tail, AIO_WORK *w)
     *tail = w;
 }
 
-static void *__aio_pool_worker(void *arg)
+static void *__aio_pool_worker(void *arg __attribute__((unused)))
 {
     AIO_WORK *w;
     size_t nio;

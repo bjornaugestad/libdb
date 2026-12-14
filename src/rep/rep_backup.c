@@ -1050,7 +1050,8 @@ err: /*
     return ret;
 }
 
-static int __rep_find_inmem(ENV *env, __rep_fileinfo_args *rfp, void *unused)
+static int __rep_find_inmem(ENV *env __attribute__((unused)), __rep_fileinfo_args *rfp,
+    void *unused __attribute__((unused)))
 {
 
     return (FLD_ISSET(rfp->db_flags, DB_AM_INMEM) ? DB_KEYEXIST : 0);
@@ -1310,7 +1311,8 @@ static int __rep_remove_logs(ENV *env)
  * Removes a file during internal init.  Assumes underlying subsystems are
  * active; therefore, this can't be used for internal init crash recovery.
  */
-static int __rep_remove_file(ENV *env, __rep_fileinfo_args *rfp, void *unused)
+static int __rep_remove_file(ENV *env, __rep_fileinfo_args *rfp,
+    void *unused __attribute__((unused)))
 {
     DB *dbp;
 #ifdef HAVE_QUEUE
@@ -2027,7 +2029,8 @@ int __rep_init_cleanup(ENV *env, REP *rep, int force)
  * abbreviated internal init, when the init gets interrupted.  At this point,
  * we know that any databases we have processed are listed in originfo.
  */
-static int __rep_cleanup_nimdbs(ENV *env, __rep_fileinfo_args *rfp, void *unused)
+static int __rep_cleanup_nimdbs(ENV *env, __rep_fileinfo_args *rfp,
+    void *unused __attribute__((unused)))
 {
     DB *dbp;
     char *namep;
@@ -3146,7 +3149,8 @@ out:
     return ret;
 }
 
-static int __rep_unlink_file(ENV *env, __rep_fileinfo_args *rfp, void *unused)
+static int __rep_unlink_file(ENV *env, __rep_fileinfo_args *rfp,
+    void *unused __attribute__((unused)))
 {
     char *namep;
     int ret;
@@ -3159,7 +3163,8 @@ static int __rep_unlink_file(ENV *env, __rep_fileinfo_args *rfp, void *unused)
     return ret;
 }
 
-static int __rep_remove_by_list(ENV *env, __rep_fileinfo_args *rfp, void *unused)
+static int __rep_remove_by_list(ENV *env, __rep_fileinfo_args *rfp,
+    void *unused __attribute__((unused)))
 {
     int ret;
 

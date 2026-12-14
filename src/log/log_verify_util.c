@@ -227,7 +227,8 @@ err:
 }
 
 /* Secondary index callback function for DB_LOG_VRFY_INFO->timelsn. */
-static int __lv_seccbk_fname(DB *secdb, const DBT *key, const DBT *data, DBT *result)
+static int __lv_seccbk_fname(DB *secdb, const DBT *key __attribute__((unused)), const DBT *data,
+    DBT *result)
 {
     int ret, tret;
     VRFY_FILEREG_INFO *freg;
@@ -256,7 +257,8 @@ out:
 }
 
 /* Secondary index callback function for DB_LOG_VRFY_INFO->txnpg. */
-static int __lv_seccbk_txnpg(DB *secdb, const DBT *key, const DBT *data, DBT *result)
+static int __lv_seccbk_txnpg(DB *secdb __attribute__((unused)),
+    const DBT *key __attribute__((unused)), const DBT *data, DBT *result)
 {
     /* Txnid is the secondary key, and it's all the data dbt has. */
     result->data = data->data;
@@ -266,7 +268,8 @@ static int __lv_seccbk_txnpg(DB *secdb, const DBT *key, const DBT *data, DBT *re
 }
 
 /* Secondary index callback function for DB_LOG_VRFY_INFO->timelsn. */
-static int __lv_seccbk_lsn(DB *secdb, const DBT *key, const DBT *data, DBT *result)
+static int __lv_seccbk_lsn(DB *secdb __attribute__((unused)),
+    const DBT *key __attribute__((unused)), const DBT *data, DBT *result)
 {
     VRFY_TIMESTAMP_INFO *lvti;
 
@@ -325,7 +328,7 @@ err:
 }
 
 /* Btree compare function for a [fileid, pgno] key. */
-static int __lv_fidpgno_cmp(DB *db, const DBT *dbt1, const DBT *dbt2)
+static int __lv_fidpgno_cmp(DB *db __attribute__((unused)), const DBT *dbt1, const DBT *dbt2)
 {
     db_pgno_t pgno1, pgno2;
     int ret;
@@ -343,7 +346,7 @@ static int __lv_fidpgno_cmp(DB *db, const DBT *dbt1, const DBT *dbt2)
 }
 
 /* Btree compare function for a int32_t type of key. */
-static int __lv_i32_cmp(DB *db, const DBT *dbt1, const DBT *dbt2)
+static int __lv_i32_cmp(DB *db __attribute__((unused)), const DBT *dbt1, const DBT *dbt2)
 {
     int32_t k1, k2;
 
@@ -354,7 +357,7 @@ static int __lv_i32_cmp(DB *db, const DBT *dbt1, const DBT *dbt2)
 }
 
 /* Btree compare function for a uint32_t type of key. */
-static int __lv_ui32_cmp(DB *db, const DBT *dbt1, const DBT *dbt2)
+static int __lv_ui32_cmp(DB *db __attribute__((unused)), const DBT *dbt1, const DBT *dbt2)
 {
     uint32_t k1, k2;
 

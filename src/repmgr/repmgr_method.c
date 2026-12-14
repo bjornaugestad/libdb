@@ -833,7 +833,7 @@ int __repmgr_stop_threads(ENV *env)
     return (__repmgr_wake_main_thread(env));
 }
 
-static int kick_blockers(ENV *env, REPMGR_CONNECTION *conn, void *unused)
+static int kick_blockers(ENV *env, REPMGR_CONNECTION *conn, void *unused __attribute__((unused)))
 {
     int ret, t_ret;
 
@@ -1595,7 +1595,7 @@ out:
     return ret;
 }
 
-static int response_complete(ENV *env, void *ctx)
+static int response_complete(ENV *env __attribute__((unused)), void *ctx)
 {
     REPMGR_CONNECTION *conn;
     struct response_wait *rw;
@@ -2029,8 +2029,11 @@ int __repmgr_channel_timeout(DB_CHANNEL *chan, db_timeout_t timeout)
  * PUBLIC: int __repmgr_send_request_inval __P((DB_CHANNEL *,
  * PUBLIC:     DBT *, uint32_t, DBT *, db_timeout_t, uint32_t));
  */
-int __repmgr_send_request_inval(DB_CHANNEL *dbchan, DBT *request, uint32_t nrequest, DBT *response,
-    db_timeout_t timeout, uint32_t flags)
+int __repmgr_send_request_inval(DB_CHANNEL *dbchan, DBT *request __attribute__((unused)),
+    uint32_t nrequest __attribute__((unused)),
+    DBT *response __attribute__((unused)),
+    db_timeout_t timeout __attribute__((unused)),
+    uint32_t flags __attribute__((unused)))
 {
     return (bad_callback_method(dbchan, "send_request"));
 }
@@ -2038,7 +2041,7 @@ int __repmgr_send_request_inval(DB_CHANNEL *dbchan, DBT *request, uint32_t nrequ
 /*
  * PUBLIC: int __repmgr_channel_close_inval (DB_CHANNEL *, uint32_t);
  */
-int __repmgr_channel_close_inval(DB_CHANNEL *dbchan, uint32_t flags)
+int __repmgr_channel_close_inval(DB_CHANNEL *dbchan, uint32_t flags __attribute__((unused)))
 {
     return (bad_callback_method(dbchan, "close"));
 }
@@ -2046,7 +2049,7 @@ int __repmgr_channel_close_inval(DB_CHANNEL *dbchan, uint32_t flags)
 /*
  * PUBLIC: int __repmgr_channel_timeout_inval (DB_CHANNEL *, db_timeout_t);
  */
-int __repmgr_channel_timeout_inval(DB_CHANNEL *dbchan, db_timeout_t timeout)
+int __repmgr_channel_timeout_inval(DB_CHANNEL *dbchan, db_timeout_t timeout __attribute__((unused)))
 {
     return (bad_callback_method(dbchan, "set_timeout"));
 }

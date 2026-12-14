@@ -322,7 +322,8 @@ int __bam_compress_dupcmp(DB *db, const DBT *a, const DBT *b)
     return ((BTREE *)db->bt_internal)->compress_dup_compare(db, &dcmp_a, &dcmp_b);
 }
 
-int __bam_defcompress(DB *dbp, const DBT *prevKey, const DBT *prevData, const DBT *key, const DBT *data, DBT *dest)
+int __bam_defcompress(DB *dbp __attribute__((unused)), const DBT *prevKey, const DBT *prevData,
+    const DBT *key, const DBT *data, DBT *dest)
 {
     uint8_t *ptr;
     const uint8_t *k, *p;
@@ -404,7 +405,8 @@ int __bam_defcompress(DB *dbp, const DBT *prevKey, const DBT *prevData, const DB
  * PUBLIC: int __bam_defdecompress __P((DB *, const DBT *, const DBT *, DBT *,
  * PUBLIC:     DBT *, DBT *));
  */
-int __bam_defdecompress(DB *dbp, const DBT *prevKey, const DBT *prevData, DBT *compressed,
+int __bam_defdecompress(DB *dbp __attribute__((unused)), const DBT *prevKey, const DBT *prevData,
+    DBT *compressed,
     DBT *destKey, DBT *destData)
 {
     uint8_t *s, *d;

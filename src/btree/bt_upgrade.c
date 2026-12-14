@@ -62,7 +62,8 @@ int __bam_30_btreemeta(DB *dbp, char *real_name, uint8_t *buf)
  * PUBLIC: int __bam_31_btreemeta
  * PUBLIC:      (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
  */
-int __bam_31_btreemeta(DB *dbp, char *real_name, uint32_t flags, DB_FH *fhp, PAGE *h, int *dirtyp)
+int __bam_31_btreemeta(DB *dbp __attribute__((unused)), char *real_name __attribute__((unused)),
+    uint32_t flags, DB_FH *fhp __attribute__((unused)), PAGE *h, int *dirtyp)
 {
     BTMETA30 *oldmeta;
     BTMETA31 *newmeta;

@@ -337,7 +337,8 @@ err:
  * PUBLIC: int __ramc_get
  * PUBLIC:     (DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
  */
-int __ramc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
+int __ramc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
+    db_pgno_t *pgnop __attribute__((unused)))
 {
     BTREE_CURSOR *cp;
     DB *dbp;
@@ -574,7 +575,8 @@ err:
  *
  * PUBLIC: int __ramc_put (DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
  */
-int __ramc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
+int __ramc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
+    db_pgno_t *pgnop __attribute__((unused)))
 {
     BTREE_CURSOR *cp;
     DB *dbp;
