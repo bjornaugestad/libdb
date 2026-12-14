@@ -762,9 +762,11 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
             memsize = DB_ALIGN(memsize, MEM_ALIGN);
             rec_offset = memsize;
             memsize += rec_size;
-        } else
+        } 
+
         if ((ret = __os_malloc(env, memsize, &membase)) != 0)
             return (ret);
+
         conn->input.rep_message = membase;
         conn->input.rep_message->msg_hdr = msg_hdr;
         conn->input.rep_message->v.repmsg.originating_eid = conn->eid;
