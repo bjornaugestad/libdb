@@ -39,6 +39,10 @@ versioned `lts/<base>` release branch.
 - Prefer simple, explicit C over macros, unnecessary typedefs, wrappers,
   callbacks and layers of indirection. Use one name per object/type where
   practical. Do not cast malloc's return value in C.
+- Before refactoring a function, verify that it has callers. Use cscope
+  (cscope -dL -3 function_name), git grep and the actual build manifest.
+  Check indirect references as well as direct calls. Prefer deleting dead
+  code to modernizing it.
 - Remove unused function arguments when the signature and all callers can
   be changed. Preserve required callback and function-pointer signatures;
   mark genuinely unused parameters with `__attribute__((unused))`.
@@ -55,12 +59,12 @@ versioned `lts/<base>` release branch.
   directly, including src/dbinc_auto/. Do not regenerate them from old
   PUBLIC/EXTERN comments or upstream scripts.
 
-## Working state (2026-12-14)
+## Working state (2026-12-14, end of session)
 
 Repository: bjornaugestad/libdb
 Branch: lts
-Last remotely verified commit: 9eed1c2821680f779a0cb0c30d129306f04a0293
-Commit subject: removed support for other obscure OS-es
+Last remotely verified commit: b427e10aa0b94bb629ecfefe233fda879bae07df
+Commit subject: Enable code by default
 
 Always resolve the current branch tip before examining code or producing a
 patch. Do not use the GitHub default branch as a substitute for `lts`.
@@ -84,48 +88,109 @@ Completed or in progress:
   P_OVERHEAD and to use offsetof in the old header template. Verify its
   presence in the current tree rather than applying an old patch blindly.
 
+### Progress since the initial manifest
+
+- Native atomics are a mandatory platform capability, not a feature switch.
+  Removed mutex emulation and non-atomic fallbacks (93b8f3b4), the legacy
+  GCC __sync backend (3aaed0f3), and all remaining alternative backends and
+  duplicate prototypes (907e8622).
+- The maintainer verified that __os_atomic_cas_ptr and __os_atomic_cas_64
+  had no callers in the checkout. Four historical coverage runs also
+  recorded zero calls. Both definitions and active prototypes are gone at
+  the current tip. Do not reintroduce or modernize these dead functions.
+- os_atomic.c has shrunk from 2,417 to 124 lines, with 11 remaining
+  functions. The active GCC/Clang __atomic implementation is unchanged
+  in substance. It still uses db_atomic_t's volatile int value member
+  and unnecessary ENV arguments. The actual C11 migration is pending.
+- db_config.h has shrunk from 699 to 93 lines (141 original active macro
+  definitions before the cleanup). Autoconf boilerplate and numerous
+  mandatory C/POSIX facility switches are gone. Some standard-library,
+  platform and mutex flags remain, as do the database feature flags.
+- Removing HAVE_EXECINFO_H exposed a missing include. The maintainer
+  added an explicit execinfo.h include and reported a successful build.
+  No fresh full test matrix or current warning count has been supplied.
+- Some HAVE_SYSTEM_INCLUDE_FILES and STDC_HEADERS cleanup was discussed
+  and performed locally. At the verified remote tip both definitions
+  remain in db_config.h, and Tcl sources still have guarded includes.
+  Check the current checkout before removing the definitions.
+
 ## Next steps
 
-1. Finish platform cleanup.
-   - Verify the latest unifdef changes and compile before proceeding.
-   - Inventory remaining preprocessor macros, platform-specific sources,
-     obsolete declarations, comments and build entries.
-   - Eliminate conditional support for mandatory C/POSIX facilities such as
-     memcpy, snprintf, standard headers, pread, pwrite and pthreads.
-   - Preserve optional Linux facilities (e.g. io_uring) and database feature
-     switches until a separate decision has been made.
-   - Treat db_config.h as a legacy Autoconf output. Gradually reduce it to
-     real configuration choices, moving appropriate choices to Makefile.
-   - Do not blindly define every HAVE_* macro or resolve every currently
-     undefined macro: some represent meaningful features or build modes.
+1. Establish the current build/test baseline.
+   - Resolve the current branch tip, inspect local changes and obtain the
+     latest GCC/Clang build and test results. Fix regressions before
+     behavioral changes. The full sanitizer matrix is not yet green or
+     verified at this revision.
 
-2. Replace the atomic abstraction with standard C atomics.
-   - At the reviewed pre-cleanup revision, __os_atomic_inc had nine
-     identical declarations and nine platform-dependent implementations.
-     os_atomic.c was about 2,417 lines. Only mutex emulation needed ENV.
-   - The goal is a minimal _Atomic int-based implementation (or other
-     explicitly chosen standard atomic types) using <stdatomic.h>.
-   - Require ATOMIC_INT_LOCK_FREE == 2 for the int-based shared atomics.
-     Verify alignment, lock freedom, object lifetime, initialization and
-     inter-process behavior on supported Linux targets. The C macro alone
-     does not establish process-sharing correctness.
-   - Audit all .value accesses, 64-bit and pointer atomics, compare/exchange
-     return conventions, signedness/overflow, initialization and every
-     memory-ordering contract. Retain the existing ordering guarantees
-     unless a change is separately justified. Do not implement signed
-     post-add arithmetic that can overflow outside the atomic operation.
-   - Remove obsolete assembler, compiler-version probes, duplicate
-     declarations, mutex emulation and unnecessary ENV arguments once
-     their replacements are validated. Avoid names that collide with
-     standard <stdatomic.h> macros.
+2. Complete the C11 atomic migration in three focused commits.
+   - Remove ENV from the six remaining modification functions (inc, dec,
+     cas, add, fetch_add, exchange), their prototypes, macro wrappers and
+     all callers. Check for argument evaluation side effects and newly
+     unused locals/parameters. Preserve return conventions.
+   - Replace db_atomic_t with _Atomic int and use <stdatomic.h>. Rename
+     conflicting legacy macros, notably atomic_init and
+     atomic_compare_exchange, before including the standard header.
+     Distinguish initial construction from subsequent atomic stores.
+     Audit direct .value accesses, aggregate copies/initialization and
+     all shared-region allocation and alignment assumptions.
+   - Preserve ordering: initialization/store-reset relaxed, read acquire,
+     read_relaxed relaxed, store release, inc/dec acq_rel, CAS/add/
+     fetch_add/exchange/fence seq_cst. CAS returns success and takes the
+     expected value by value. inc/dec/add return the new value; fetch_add
+     and exchange return the old value. Preserve signed wraparound without
+     introducing signed overflow outside the atomic operation.
+   - Require ATOMIC_INT_LOCK_FREE == 2; verify process-shared behavior,
+     alignment, lifetime and initialization on the supported Linux targets.
+     Lock freedom by itself does not prove process-sharing correctness.
+   - Replace obsolete wrappers with direct standard operations or minimal
+     static inline helpers that preserve the existing return semantics.
+     Delete os_atomic.c, its remaining prototypes and its build entry once
+     all callers have migrated. Search the tree for stale symbol aliases.
+   - Two draft local tools were supplied: atomic-env-cleanup.py and
+     atomic-c11-cleanup.py (stages 2 and 3). They are not verified against
+     the full current checkout. The stage 3 script explicitly expects
+     the two now-deleted CAS functions; it MUST be revised before use to
+     allow deleting os_atomic.c instead. Revalidate both scripts against
+     the latest sources before applying any generated patches.
 
-3. Simplify mutexes and shared-memory support.
+3. Audit memory pool synchronization after the atomic migration.
+   - src/dbinc/mp.h documents races as acceptable because mutexes are
+     costly. Review actual readers and writers, not merely the comments.
+     Candidates include nreg, nbuckets, pages, put_counter, deadfile,
+     priority, file_written, no_backing_file, unlink_on_close and stats.
+   - Use relaxed atomics for independent counters where appropriate.
+     Where fields form an invariant, use a suitable synchronization
+     protocol rather than merely making each field atomic.
+   - Review BH.wired, BH.gen, the optimistic-read protocol and the
+     asynchronous completion fields io_ret/done. Volatile and fences
+     alone do not make concurrent plain accesses race-free in C.
+     Widening the generation counter may reduce ABA risk but is not a
+     complete correctness fix. Audit the page-byte access protocol too.
+   - Replace function-like macros with typed functions where justified,
+     including MP_GET_BUCKET; prefer standard compile-time assertions.
+
+4. Finish platform and configuration cleanup.
+   - Resolve mandatory platform switches to their supported branches
+     before deleting their definitions. A grep restricted to the first
+     line of #if directives misses continuations, ordinary macro use,
+     build-system use and some templates. A successful build alone does
+     not prove that the correct branches were retained.
+   - Use explicit system includes where needed. Tcl's tcl.h is an external
+     dependency, not a standard system header. Preserve its inclusion in
+     any retained Tcl binding sources.
+   - Inventory obsolete templates (including src/dbinc/db_int.in and
+     src/dbinc_auto/int_def.in), source files, platform macros and build
+     entries. Verify that nothing still consumes them before removal.
+   - Preserve real database features and optional facilities such as
+     io_uring until separately decided. Reduce db_config.h to real choices.
+
+5. Simplify mutexes and shared-memory support.
    - Prefer POSIX pthreads. Preserve process-shared synchronization,
      recovery behavior and required mutex/latch semantics.
    - Review the currently enabled hybrid/assembly mutex implementation
      before replacing it. This is a separate behavioral change.
 
-4. Replace DB_ASSERT with standard assert().
+6. Replace DB_ASSERT with standard assert().
    - The old macro uses DIAGNOSTIC rather than NDEBUG and accepts ENV.
      Its custom global assertion callback can return after a failure.
    - Audit call sites for side effects, expression-context use and callback
@@ -133,11 +198,29 @@ Completed or in progress:
      db_env_set_func_assert and j_assert if no longer needed.
    - Keep __os_abort where it serves other legitimate purposes.
 
-5. Finish warnings and test failures.
+7. Finish warnings and test failures.
    - Repeat warning cleanup on all supported compiler/build combinations.
    - Make warnings errors once the build is clean.
    - Resolve outstanding runtime failures before declaring the library
      stable. Do not confuse successful compilation with successful tests.
+
+## Tcl and test infrastructure: decision pending
+
+The direct Makefile builds the C/CuTest suite, not the Tcl bindings or
+Tcl tests. The historical Tcl suite is substantial and worth preserving
+while synchronization and recovery code are changing. test/MANIFEST
+lists a five-test Tcl CI subset (lock001, txn001, test001, ssi001, ssi002)
+and mentions roughly 400 tests in the extended suite. test/tcl/test.tcl
+loads the Tcl extension via tcllib. Existing test/tcl/include.tcl still
+contains old build-system substitutions.
+
+Proposal: retain Tcl bindings as test infrastructure, regardless of
+whether Tcl is offered as a supported public language binding. Consider
+adding a separate check-tcl target to GNU Make with explicit dependencies
+and a generated test configuration appropriate for the new build system.
+The maintainer has deferred this decision. Do not remove the Tcl suite,
+claim it is covered by make check, or implement a new build target without
+agreement.
 
 ## Known test issues to recheck
 
@@ -197,9 +280,13 @@ compilers. Recheck the Makefile if targets have changed.
 For mechanical platform cleanup, use unifdef with explicitly selected
 macros, excluding src/db_config.h from the transformation. Inspect the diff,
 check for remaining references, and compile after each batch. Do not pass
-all legacy config definitions to unifdef indiscriminately.
+all legacy config definitions to unifdef indiscriminately. Multiline
+preprocessor conditions may require manual cleanup. When using numbered
+sed ranges, first verify the exact file revision. Write generated changes
+to a temporary file and replace the original only after success.
 
 When resuming in a new session, read AGENTS.md and this file, resolve the
 current `lts` tip, and obtain the latest build/test results. Start with the
-remaining mandatory C/POSIX compatibility branches, unless the maintainer
-has already completed that step.
+three-stage C11 atomic migration unless the maintainer has already applied
+it locally. The dead pointer/64-bit CAS functions have been removed; do
+not spend time implementing them. Leave the Tcl policy decision open.
