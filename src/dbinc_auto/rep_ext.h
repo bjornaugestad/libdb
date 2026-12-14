@@ -136,8 +136,10 @@ int __rep_lockout_msg(ENV *, REP *, uint32_t);
 int __rep_send_throttle(ENV *, int, REP_THROTTLE *, uint32_t, uint32_t);
 uint32_t __rep_msg_to_old(uint32_t, uint32_t);
 uint32_t __rep_msg_from_old(uint32_t, uint32_t);
-int __rep_print_system (ENV *, uint32_t, const char *, ...)) __attribute__ ((__format__ (__printf__, 3, 4));
-int __rep_print (ENV *, uint32_t, const char *, ...)) __attribute__ ((__format__ (__printf__, 3, 4));
+
+int __rep_print_system (ENV *, uint32_t, const char *, ...) __attribute__ ((__format__ (__printf__, 3, 4)));
+int __rep_print (ENV *, uint32_t, const char *, ...) __attribute__ ((__format__ (__printf__, 3, 4)));
+
 void __rep_print_message (ENV *, int, __rep_control_args *, char *, uint32_t);
 void __rep_fire_event (ENV *, uint32_t, void *);
 void __rep_msg (const ENV *, const char *);
