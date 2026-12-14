@@ -423,10 +423,8 @@ err:
  *	Given a known-good meta page, populate pgsetp with the db_pgno_t's
  *	corresponding to the pages in the heap.  This is just all pages in the
  *	database.
- *
- * PUBLIC: int __heap_meta2pgset (DB *, VRFY_DBINFO *, HEAPMETA *, DB *);
  */
-int __heap_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, HEAPMETA *heapmeta, DB *pgset)
+int __heap_meta2pgset(VRFY_DBINFO *vdp, HEAPMETA *heapmeta, DB *pgset)
 {
     db_pgno_t pgno, last;
     int ret;

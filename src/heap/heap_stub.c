@@ -104,8 +104,7 @@ DB_DISTAB *dtabp;
     return 0;
 }
 
-int __heap_meta2pgset(dbp, vdp, heapmeta, pgset)
-DB *dbp;
+int __heap_meta2pgset(vdp, heapmeta, pgset)
 VRFY_DBINFO *vdp;
 HEAPMETA *heapmeta;
 DB *pgset;

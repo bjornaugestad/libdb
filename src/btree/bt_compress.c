@@ -29,7 +29,7 @@ static int __bamc_compress_get_prev_dup(DBC *, uint32_t);
 static int __bamc_compress_get_prev_nodup(DBC *, uint32_t);
 static int __bamc_compress_get_set (DBC *, DBT *, DBT *, uint32_t, uint32_t);
 static int __bamc_compress_ibulk_del(DBC *, DBT *, uint32_t);
-static int __bamc_compress_idel(DBC *, uint32_t);
+static int __bamc_compress_idel(DBC *);
 static int __bamc_compress_iget(DBC *, DBT *, DBT *, uint32_t);
 static int __bamc_compress_iput(DBC *, DBT *, DBT *, uint32_t);
 static int __bamc_compress_relocate(DBC *);
@@ -2246,10 +2246,9 @@ err:
 }
 
 /*
- * __bamc_compress_idel --
  *	Del using a compressed cursor. (internal)
  */
-static int __bamc_compress_idel(DBC *dbc, uint32_t flags)
+static int __bamc_compress_idel(DBC *dbc)
 {
     int ret;
     BTREE_COMPRESS_STREAM stream;
@@ -2320,7 +2319,7 @@ int __bamc_compress_del(DBC *dbc, uint32_t flags)
         COPY_RET_MEM(dbc, dbc_n);
     }
 
-    if ((ret = __bamc_compress_idel(dbc_n, flags)) != 0)
+    if ((ret = __bamc_compress_idel(dbc_n)) != 0)
         goto err;
 
 err:

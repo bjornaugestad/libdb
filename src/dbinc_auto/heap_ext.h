@@ -49,9 +49,8 @@ int __db_no_heap_am(ENV *);
 int __heap_vrfy_meta(DB *, VRFY_DBINFO *, HEAPMETA *, db_pgno_t, uint32_t);
 int __heap_vrfy(DB *, VRFY_DBINFO *, PAGE *, db_pgno_t, uint32_t);
 int __heap_vrfy_structure(DB *, VRFY_DBINFO *, uint32_t);
-int __heap_salvage(DB *, VRFY_DBINFO *, db_pgno_t, PAGE *, void *, int (*)(void *, const void *),
-                   uint32_t);
-int __heap_meta2pgset(DB *, VRFY_DBINFO *, HEAPMETA *, DB *);
+int __heap_salvage(DB *, VRFY_DBINFO *, db_pgno_t, PAGE *, void *, int (*)(void *, const void *), uint32_t);
+int __heap_meta2pgset(VRFY_DBINFO *, HEAPMETA *, DB *);
 
 #if defined(__cplusplus)
 }

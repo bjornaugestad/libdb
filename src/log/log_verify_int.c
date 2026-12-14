@@ -47,7 +47,7 @@ static const char *__lv_dbtype_str(DBTYPE);
 static uint32_t __lv_first_offset(ENV *);
 static int __lv_new_logfile_vrfy(DB_LOG_VRFY_INFO *, const DB_LSN *);
 static int __lv_log_fwdscr_oncmt __P((DB_LOG_VRFY_INFO *, DB_LSN, uint32_t, uint32_t, int32_t));
-static int __lv_log_fwdscr_onrec __P((DB_LOG_VRFY_INFO *, uint32_t, uint32_t, DB_LSN, DB_LSN));
+static int __lv_log_fwdscr_onrec __P((DB_LOG_VRFY_INFO *, uint32_t, DB_LSN, DB_LSN));
 static int __lv_log_mismatch(DB_LOG_VRFY_INFO *, DB_LSN, DBTYPE, DBTYPE);
 static int __lv_on_bam_log(DB_LOG_VRFY_INFO *, DB_LSN, int32_t);
 static int __lv_on_ham_log(DB_LOG_VRFY_INFO *, DB_LSN, int32_t);
@@ -205,7 +205,7 @@ static int __log_vrfy_proc(
     if (F_ISSET(lvh, DB_LOG_VERIFY_FORWARD)) {
         /* Commits are not abort/beginnings. */
         if (NOTCOMMIT(type) &&
-            ((ret = __lv_log_fwdscr_onrec(lvh, txnp->txnid, type, prev_lsn, lsn)) != 0))
+            ((ret = __lv_log_fwdscr_onrec(lvh, txnp->txnid, prev_lsn, lsn)) != 0))
             goto err;
         if (SKIP_FORWARD_CHK(type))
             goto out;
@@ -326,8 +326,7 @@ err:
 }
 
 /* Catch aborts and txn beginnings and store into lvinfo->txnrngs database. */
-static int __lv_log_fwdscr_onrec(DB_LOG_VRFY_INFO *lvinfo, uint32_t txnid, uint32_t lrtype,
-    DB_LSN prevlsn, DB_LSN lsn)
+static int __lv_log_fwdscr_onrec(DB_LOG_VRFY_INFO *lvinfo, uint32_t txnid, DB_LSN prevlsn, DB_LSN lsn)
 {
     int doput, ret, ret2, tret;
     uint32_t putflag;
@@ -1285,8 +1284,7 @@ int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
      * snippet in __log_vrfy_proc here.
      */
     if (F_ISSET(lvh, DB_LOG_VERIFY_FORWARD)) {
-        if ((ret = __lv_log_fwdscr_onrec(lvh, argp->txnp->txnid, argp->type, argp->prev_lsn,
-                                         *lsnp)) != 0)
+        if ((ret = __lv_log_fwdscr_onrec(lvh, argp->txnp->txnid, argp->prev_lsn, *lsnp)) != 0)
             goto err;
         goto out;
     }
@@ -3095,8 +3093,7 @@ int __txn_child_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     if (F_ISSET(lvh, DB_LOG_VERIFY_FORWARD)) {
         if ((ret = __lv_log_fwdscr_oncmt(lvh, argp->c_lsn, argp->child, argp->txnp->txnid, 0)) != 0)
             goto err;
-        if ((ret = __lv_log_fwdscr_onrec(lvh, argp->txnp->txnid, argp->type, argp->prev_lsn,
-                                         *lsnp)) != 0)
+        if ((ret = __lv_log_fwdscr_onrec(lvh, argp->txnp->txnid, argp->prev_lsn, *lsnp)) != 0)
             goto err;
         goto out; /* We are done. */
     }
