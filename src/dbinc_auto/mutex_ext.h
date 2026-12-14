@@ -31,15 +31,6 @@ int __mutex_get_max(DB_ENV *, uint32_t *);
 int __mutex_set_max(DB_ENV *, uint32_t);
 int __mutex_get_tas_spins(DB_ENV *, uint32_t *);
 int __mutex_set_tas_spins(DB_ENV *, uint32_t);
-#if !defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_MUTEX_SUPPORT)
-atomic_value_t __atomic_inc(ENV *, db_atomic_t *);
-#endif
-#if !defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_MUTEX_SUPPORT)
-atomic_value_t __atomic_dec(ENV *, db_atomic_t *);
-#endif
-#if !defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_MUTEX_SUPPORT)
-int atomic_compare_exchange(ENV *, db_atomic_t *, atomic_value_t, atomic_value_t);
-#endif
 #ifdef DIAGNOSTIC
 int __db_lo_rank(int);
 #endif

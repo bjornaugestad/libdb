@@ -33,9 +33,6 @@ int __mutex_open(ENV *env, int create_ok)
     size_t size;
     uint32_t cpu_count;
     int ret;
-#ifndef HAVE_ATOMIC_SUPPORT
-    u_int i;
-#endif
 
     dbenv = env->dbenv;
     if (dbenv->mutex_max == 0 && dbenv->mutex_cnt == 0 && dbenv->mutex_inc == 0 &&
@@ -97,14 +94,6 @@ int __mutex_open(ENV *env, int create_ok)
 
     env->mutex_handle = mtxmgr;
 
-#ifndef HAVE_ATOMIC_SUPPORT
-    /* If necessary allocate the atomic emulation mutexes.  */
-    if (F_ISSET(&mtxmgr->reginfo, REGION_CREATE))
-        for (i = 0; i != MAX_ATOMIC_MUTEXES; i++)
-            if ((ret = __mutex_alloc_int(env, 0, MTX_ATOMIC_EMULATION, 0,
-                                         &mtxregion->mtx_atomic[i])) != 0)
-                return ret;
-#endif
 
     return 0;
 

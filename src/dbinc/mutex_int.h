@@ -713,9 +713,6 @@ typedef volatile unsigned char tsl_t;
  * It defaults to 8 to handle most small (1-4) cpu systems, if it hasn't
  * already been defined (e.g. in db_config.h)
  */
-#if !defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_MUTEX_SUPPORT) && !defined(MAX_ATOMIC_MUTEXES)
-#define MAX_ATOMIC_MUTEXES 1
-#endif
 
 /*
  * DB_MUTEXMGR --
@@ -751,10 +748,6 @@ typedef struct __db_mutexregion { /* SHARED */
     /* Protected using the region mutex. */
     db_mutex_t mutex_next; /* Next free mutex */
 
-#if !defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_MUTEX_SUPPORT)
-    /* Mutexes for emulating atomic operations. */
-    db_mutex_t mtx_atomic[MAX_ATOMIC_MUTEXES];
-#endif
 
     DB_MUTEX_STAT stat; /* Mutex statistics */
 } DB_MUTEXREGION;

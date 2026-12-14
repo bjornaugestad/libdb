@@ -127,33 +127,12 @@ typedef struct {
 #define atomic_read_relaxed(p) __os_atomic_read(p)
 #endif
 
-#ifdef HAVE_ATOMIC_SUPPORT
 
 #define atomic_inc(env, p) __os_atomic_inc((env), (p))
 #define atomic_dec(env, p) __os_atomic_dec((env), (p))
 #define atomic_compare_exchange(env, p, oldval, newval)                                            \
     __os_atomic_cas((env), (p), (oldval), (newval))
 
-#else
-/*
- * No native hardware support for atomic increment, decrement, and
- * compare-exchange.  Emulate them when mutexes are supported;
- * do them without concern for atomicity when no mutexes.
- */
-#ifndef HAVE_MUTEX_SUPPORT
-/*
- * These minimal versions are correct to use only for single-threaded,
- * single-process environments.
- */
-#define atomic_inc(env, p) (++(p)->value)
-#define atomic_dec(env, p) (--(p)->value)
-#define atomic_compare_exchange(env, p, oldval, newval)                                            \
-    (DB_ASSERT(env, atomic_read(p) == (oldval)), atomic_init(p, (newval)), 1)
-#else
-#define atomic_inc(env, p) __atomic_inc(env, p)
-#define atomic_dec(env, p) __atomic_dec(env, p)
-#endif
-#endif
 
 #if defined(__cplusplus)
 }
