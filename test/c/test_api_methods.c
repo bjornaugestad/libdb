@@ -83,16 +83,13 @@ int main(int argc, char *argv[])
     E(db_env_set_func_dirlist, dirlist, "dirlist");
     E(db_env_set_func_exists, exists, "exists");
     F(db_env_set_func_file_map, file_map, unmap, "file map");
-    E(db_env_set_func_free, free, "free");
     E(db_env_set_func_fsync, fsync, "fsync");
     E(db_env_set_func_ftruncate, ftruncate, "ftruncate");
     E(db_env_set_func_ioinfo, ioinfo, "ioinfo");
-    E(db_env_set_func_malloc, malloc, "malloc");
     E(db_env_set_func_open, open, "open");
     E(db_env_set_func_pread, pread, "pread");
     E(db_env_set_func_pwrite, pwrite, "pwrite");
     E(db_env_set_func_read, read, "read");
-    E(db_env_set_func_realloc, realloc, "realloc");
     F(db_env_set_func_region_map, region_map, unmap, "region map");
     E(db_env_set_func_rename, rename, "rename");
     E(db_env_set_func_seek, seek, "seek");

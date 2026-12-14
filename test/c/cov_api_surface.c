@@ -18,25 +18,25 @@
  *	cleanly-recoverable slice of them are neither hard nor exotic -- they
  *	are the getters and callback installers of the public API:
  *
- *	  db/db_method.c   (24 never called) __db_get_alloc, __db_get_mpf,
+ *	  db/db_method.c   (22 never called) __db_get_mpf,
  *	                   __db_get_transactional, __db_get_priority,
  *	                   __db_get_dup_compare, __db_get_encrypt_flags,
  *	                   __db_get_assoc_flags, __db_get_errfile/errcall,
  *	                   __db_get_msgfile/msgcall, __db_get_append_recno,
  *	                   __db_get_feedback, __db_get_create_dir,
- *	                   __db_set_alloc, __db_set_append_recno,
+ *	                   __db_set_append_recno,
  *	                   __db_set_create_dir, __db_set_feedback,
  *	                   __db_set_lk_exclusive, __db_set_msgcall,
  *	                   __db_set_paniccall, __db_set_priority,
  *	                   __dbh_err, __dbh_errx
- *	  env/env_method.c (21 never called) __env_get_alloc,
+ *	  env/env_method.c (19 never called)
  *	                   __env_get_app_dispatch, __env_get_data_len,
  *	                   __env_get_errcall/errfile, __env_get_feedback,
  *	                   __env_get_intermediate_dir_mode,
  *	                   __env_get_isalive, __env_get_memory_max,
  *	                   __env_get_msgcall/msgfile,
  *	                   __env_get_thread_id_fn,
- *	                   __env_get_thread_id_string_fn, __env_set_alloc,
+ *	                   __env_get_thread_id_string_fn,
  *	                   __env_set_data_len, __env_set_feedback,
  *	                   __env_set_memory_max, __env_set_paniccall,
  *	                   __env_set_thread_id, __env_set_thread_id_string
@@ -121,7 +121,6 @@ static void on_alarm(sig) int sig;
 
 static int feedback_calls = 0;
 static int panic_calls = 0;
-static int alloc_calls = 0;
 static int isalive_calls = 0;
 static int recno_calls = 0;
 
@@ -141,25 +140,6 @@ static void my_panic(dbenv, errval) DB_ENV *dbenv;
 int errval;
 {
     panic_calls++;
-}
-
-static void *my_malloc(sz)
-size_t sz;
-{
-    alloc_calls++;
-    return (malloc(sz));
-}
-
-static void *my_realloc(p, sz) void *p;
-size_t sz;
-{
-    alloc_calls++;
-    return (realloc(p, sz));
-}
-
-static void my_free(p) void *p;
-{
-    free(p);
 }
 
 static int my_isalive(dbenv, pid, tid, flags)
@@ -255,9 +235,6 @@ static void clean_home()
  */
 static void env_getters_pre_open(dbenv) DB_ENV *dbenv;
 {
-    void *(*mal)(size_t);
-    void *(*rea)(void *, size_t);
-    void (*fre)(void *);
     void (*fb)(DB_ENV *, int, int);
     int (*ia)(DB_ENV *, pid_t, db_threadid_t, uint32_t);
     void (*tid)(DB_ENV *, pid_t *, db_threadid_t *);
@@ -272,16 +249,6 @@ static void env_getters_pre_open(dbenv) DB_ENV *dbenv;
     int i;
     long l;
     time_t tv;
-
-    /* --- allocator: __env_set_alloc + __env_get_alloc (both cold). */
-    CHK_OK(dbenv->set_alloc(dbenv, my_malloc, my_realloc, my_free));
-    mal = NULL;
-    rea = NULL;
-    fre = NULL;
-    CHK_OK(dbenv->get_alloc(dbenv, &mal, &rea, &fre));
-    CHK_TRUE(mal == my_malloc, "get_alloc malloc");
-    CHK_TRUE(rea == my_realloc, "get_alloc realloc");
-    CHK_TRUE(fre == my_free, "get_alloc free");
 
     /* --- feedback: __env_set_feedback + __env_get_feedback. */
     CHK_OK(dbenv->set_feedback(dbenv, my_feedback));
@@ -712,7 +679,7 @@ static void env_getters_post_open(dbenv) DB_ENV *dbenv;
  *	The DB handle getter surface.  __db_get_mpf, __db_get_transactional,
  *	__db_get_priority, __db_get_dup_compare, __db_get_encrypt_flags,
  *	__db_get_assoc_flags, __db_get_append_recno, __db_get_feedback,
- *	__db_get_create_dir, __db_get_alloc and the DB-level err/msg getters
+ *	__db_get_create_dir and the DB-level err/msg getters
  *	are all never called by the Tcl suite.
  */
 static void db_getters(dbenv) DB_ENV *dbenv;
@@ -722,9 +689,6 @@ static void db_getters(dbenv) DB_ENV *dbenv;
     DB_MPOOLFILE *mpf;
     DBT key, data;
     DB_CACHE_PRIORITY prio;
-    void *(*mal)(size_t);
-    void *(*rea)(void *, size_t);
-    void (*fre)(void *);
     void (*fb)(DB *, int, int);
     int (*ar)(DB *, DBT *, db_recno_t);
     int (*dc)(DB *, const DBT *, const DBT *);
@@ -736,15 +700,6 @@ static void db_getters(dbenv) DB_ENV *dbenv;
 
     /* ---- 1. A recno DB: set_append_recno only applies to recno. */
     CHK_OK(db_create(&dbp, dbenv, 0));
-    /*
-	 * The DB-level allocator + cachesize setters are only legal on a
-	 * handle in a STANDALONE env (dbenv == NULL): with an env, the env's
-	 * allocator and cache govern and the DB-level setter returns EINVAL.
-	 * That rejection is the arm a misconfigured application hits, so it is
-	 * what we assert here; the accepting arm is driven in
-	 * db_getters_standalone() below.
-	 */
-    CHK_FAILS(dbp->set_alloc(dbp, my_malloc, my_realloc, my_free));
     /* __db_set_feedback + __db_get_feedback. */
     CHK_OK(dbp->set_feedback(dbp, my_db_feedback));
     fb = NULL;
@@ -920,10 +875,9 @@ static void db_getters(dbenv) DB_ENV *dbenv;
 /*
  * db_getters_standalone --
  *	The DB-handle getters that are only reachable on a STANDALONE handle
- *	(db_create(&dbp, NULL, 0) -- no environment).  __db_set_alloc /
- *	__db_get_alloc and the DB-level set_cachesize are rejected when the
- *	handle belongs to an env (the env's allocator and cache govern), so
- *	their ACCEPTING arms -- which is what makes them never-called -- need a
+ *	(db_create(&dbp, NULL, 0) -- no environment).  The DB-level
+ *	set_cachesize is rejected when the handle belongs to an env, so
+ *	its accepting arm needs a
  *	standalone handle.  This is the classic "embed a single db file with no
  *	env" shape, which the Tcl suite never uses because every Tcl test runs
  *	inside a test env.
@@ -932,25 +886,12 @@ static void db_getters_standalone()
 {
     DB *dbp;
     DBT key, data;
-    void *(*mal)(size_t);
-    void *(*rea)(void *, size_t);
-    void (*fre)(void *);
     uint32_t g, b;
     int nc, i;
     char kbuf[32];
 
     CHK_OK(db_create(&dbp, NULL, 0));
     dbp->set_errfile(dbp, NULL);
-
-    /* __db_set_alloc + __db_get_alloc: the accepting arm. */
-    CHK_OK(dbp->set_alloc(dbp, my_malloc, my_realloc, my_free));
-    mal = NULL;
-    rea = NULL;
-    fre = NULL;
-    CHK_OK(dbp->get_alloc(dbp, &mal, &rea, &fre));
-    CHK_TRUE(mal == my_malloc, "standalone DB get_alloc malloc");
-    CHK_TRUE(rea == my_realloc, "standalone DB get_alloc realloc");
-    CHK_TRUE(fre == my_free, "standalone DB get_alloc free");
 
     /* The DB-level cache: set + get, also only legal standalone. */
     CHK_OK(dbp->set_cachesize(dbp, 0, 262144, 1));
@@ -967,7 +908,7 @@ static void db_getters_standalone()
 	 */
     CHK_EQ(dbp->get_transactional(dbp), 0, "standalone get_transactional");
 
-    /* Put/get through the user allocator so my_malloc actually fires. */
+    /* Put/get with application-owned result memory. */
     memset(&key, 0, sizeof(key));
     memset(&data, 0, sizeof(data));
     for (i = 0; i < 20; i++) {
@@ -978,16 +919,17 @@ static void db_getters_standalone()
         data.size = (uint32_t)strlen(kbuf);
         CHK_OK(dbp->put(dbp, NULL, &key, &data, 0));
     }
-    /* DB_DBT_MALLOC makes the library call the installed allocator. */
+    /* DB_DBT_MALLOC returns memory owned by the application. */
     memset(&data, 0, sizeof(data));
     data.flags = DB_DBT_MALLOC;
     (void)snprintf(kbuf, sizeof(kbuf), "s%06d", 0);
     key.data = kbuf;
     key.size = (uint32_t)strlen(kbuf);
     CHK_OK(dbp->get(dbp, NULL, &key, &data, 0));
-    CHK_TRUE(alloc_calls > 0, "user allocator was called");
-    if (data.data != NULL)
-        my_free(data.data);
+    CHK_TRUE(data.data != NULL, "DB_DBT_MALLOC returned memory");
+    CHK_TRUE(data.size == key.size && data.data != NULL &&
+        memcmp(data.data, key.data, key.size) == 0, "DB_DBT_MALLOC value");
+    free(data.data);
 
     CHK_OK(dbp->sync(dbp, 0));
     CHK_OK(dbp->close(dbp, 0));

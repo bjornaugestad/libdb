@@ -37,8 +37,6 @@ int __db_file_extend(ENV *, DB_FH *, size_t);
 int __db_file_multi_write(ENV *, const char *);
 int __db_file_write(ENV *, DB_FH *, uint32_t, uint32_t, int);
 void __db_env_destroy(DB_ENV *);
-int __env_get_alloc(DB_ENV *, void *(**)(size_t), void *(**)(void *, size_t), void (**)(void *));
-int __env_set_alloc(DB_ENV *, void *(*)(size_t), void *(*)(void *, size_t), void (*)(void *));
 int __env_get_memory_init(DB_ENV *, DB_MEM_CONFIG, uint32_t *);
 int __env_set_memory_init(DB_ENV *, DB_MEM_CONFIG, uint32_t);
 int __env_get_memory_max(DB_ENV *, uint32_t *, uint32_t *);

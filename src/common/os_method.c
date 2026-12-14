@@ -58,15 +58,6 @@ int db_env_set_func_exists(int (*func_exists)(const char *, int *))
 }
 
 /*
- * EXTERN: int db_env_set_func_free (void (*)(void *));
- */
-int db_env_set_func_free(void (*func_free)(void *))
-{
-    DB_GLOBAL(j_free) = func_free;
-    return (0);
-}
-
-/*
  * EXTERN: int db_env_set_func_fsync (int (*)(int));
  */
 int db_env_set_func_fsync(int (*func_fsync)(int))
@@ -92,15 +83,6 @@ int db_env_set_func_ioinfo(
     int (*func_ioinfo)(const char *, int, uint32_t *, uint32_t *, uint32_t *))
 {
     DB_GLOBAL(j_ioinfo) = func_ioinfo;
-    return (0);
-}
-
-/*
- * EXTERN: int db_env_set_func_malloc (void *(*)(size_t));
- */
-int db_env_set_func_malloc(void *(*func_malloc)(size_t))
-{
-    DB_GLOBAL(j_malloc) = func_malloc;
     return (0);
 }
 
@@ -165,15 +147,6 @@ int db_env_set_func_open(int (*func_open)(const char *, int, ...))
 int db_env_set_func_read(ssize_t (*func_read)(int, void *, size_t))
 {
     DB_GLOBAL(j_read) = func_read;
-    return (0);
-}
-
-/*
- * EXTERN: int db_env_set_func_realloc (void *(*)(void *, size_t));
- */
-int db_env_set_func_realloc(void *(*func_realloc)(void *, size_t))
-{
-    DB_GLOBAL(j_realloc) = func_realloc;
     return (0);
 }
 

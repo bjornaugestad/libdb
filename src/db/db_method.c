@@ -28,9 +28,6 @@ static int __db_get_multiple(DB *);
 static int __db_get_transactional(DB *);
 static int __db_get_type(DB *, DBTYPE *dbtype);
 static int __db_init(DB *, uint32_t);
-static int __db_get_alloc(DB *, void *(**)(size_t), void *(**)(void *, size_t),
-                          void (**)(void *));
-static int __db_set_alloc(DB *, void *(*)(size_t), void *(*)(void *, size_t), void (*)(void *));
 static int __db_get_append_recno __P((DB *, int (**)(DB *, DBT *, db_recno_t)));
 static int __db_set_append_recno(DB *, int (*)(DB *, DBT *, db_recno_t));
 static int __db_get_cachesize(DB *, uint32_t *, uint32_t *, int *);
@@ -251,7 +248,6 @@ static int __db_init(DB *dbp, uint32_t flags)
     dbp->exists = __db_exists;
     dbp->fd = __db_fd_pp;
     dbp->get = __db_get_pp;
-    dbp->get_alloc = __db_get_alloc;
     dbp->get_append_recno = __db_get_append_recno;
     dbp->get_assoc_flags = __db_get_assoc_flags;
     dbp->get_byteswapped = __db_get_byteswapped;
@@ -288,7 +284,6 @@ static int __db_init(DB *dbp, uint32_t flags)
     dbp->put = __db_put_pp;
     dbp->remove = __db_remove_pp;
     dbp->rename = __db_rename_pp;
-    dbp->set_alloc = __db_set_alloc;
     dbp->set_append_recno = __db_set_append_recno;
     dbp->set_cachesize = __db_set_cachesize;
     dbp->set_create_dir = __db_set_create_dir;
@@ -848,23 +843,6 @@ int __db_set_lorder(DB *dbp, int db_lorder)
         /* NOTREACHED */
     }
     return (0);
-}
-
-static int __db_get_alloc(DB *dbp, void *(**mal_funcp)(size_t),
-    void *(**real_funcp)(void *, size_t), void (**free_funcp)(void *))
-{
-    DB_ILLEGAL_IN_ENV(dbp, "DB->get_alloc");
-
-    return (__env_get_alloc(dbp->dbenv, mal_funcp, real_funcp, free_funcp));
-}
-
-static int __db_set_alloc(DB *dbp, void *(*mal_func)(size_t), void *(*real_func)(void *, size_t),
-    void (*free_func)(void *))
-{
-    DB_ILLEGAL_IN_ENV(dbp, "DB->set_alloc");
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_alloc");
-
-    return (__env_set_alloc(dbp->dbenv, mal_func, real_func, free_func));
 }
 
 static void __db_get_msgcall(DB *dbp, void (**msgcallp)(const DB_ENV *, const char *))

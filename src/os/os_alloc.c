@@ -46,50 +46,11 @@
  * __os_umalloc --
  *	Allocate memory to be used by the application.
  *
- *	Use, in order of preference, the allocation function specified to the
- *	ENV handle, the allocation function specified as a replacement for
- *	the library malloc, or the library malloc().
- *
  * PUBLIC: int __os_umalloc (ENV *, size_t, void *);
  */
 int __os_umalloc(ENV *env, size_t size, void *storep)
 {
-    DB_ENV *dbenv;
-    int ret;
-
-    dbenv = env == NULL ? NULL : env->dbenv;
-
-    /* Never allocate 0 bytes -- some C libraries don't like it. */
-    if (size == 0)
-        ++size;
-
-    if (dbenv == NULL || dbenv->db_malloc == NULL) {
-        if (FI_FAIL())
-            *(void **)storep = NULL;
-        else if (DB_GLOBAL(j_malloc) != NULL)
-            *(void **)storep = DB_GLOBAL(j_malloc)(size);
-        else
-            *(void **)storep = malloc(size);
-        if (*(void **)storep == NULL) {
-            /*
-			 *  Correct error return, see __os_malloc.
-			 */
-            if ((ret = __os_get_errno_ret_zero()) == 0) {
-                ret = ENOMEM;
-                __os_set_errno(ENOMEM);
-            }
-            __db_err(env, ret, DB_STR_A("0143", "malloc: %lu", "%lu"), (u_long)size);
-            return (ret);
-        }
-        return (0);
-    }
-
-    if ((*(void **)storep = FI_FAIL() ? NULL : dbenv->db_malloc(size)) == NULL) {
-        __db_errx(env, DB_STR("0144", "user-specified malloc function returned NULL"));
-        return (ENOMEM);
-    }
-
-    return (0);
+    return (__os_malloc(env, size, storep));
 }
 
 /*
@@ -102,46 +63,27 @@ int __os_umalloc(ENV *env, size_t size, void *storep)
  */
 int __os_urealloc(ENV *env, size_t size, void *storep)
 {
-    DB_ENV *dbenv;
     int ret;
     void *ptr;
 
-    dbenv = env == NULL ? NULL : env->dbenv;
     ptr = *(void **)storep;
-
-    /* Never allocate 0 bytes -- some C libraries don't like it. */
     if (size == 0)
         ++size;
+    if (ptr == NULL)
+        return (__os_umalloc(env, size, storep));
 
-    if (dbenv == NULL || dbenv->db_realloc == NULL) {
-        if (ptr == NULL)
-            return (__os_umalloc(env, size, storep));
-
-        if (FI_FAIL())
-            *(void **)storep = NULL;
-        else if (DB_GLOBAL(j_realloc) != NULL)
-            *(void **)storep = DB_GLOBAL(j_realloc)(ptr, size);
-        else
-            *(void **)storep = realloc(ptr, size);
-        if (*(void **)storep == NULL) {
-            /*
-			 * Correct errno, see __os_realloc.
-			 */
-            if ((ret = __os_get_errno_ret_zero()) == 0) {
-                ret = ENOMEM;
-                __os_set_errno(ENOMEM);
-            }
-            __db_err(env, ret, DB_STR_A("0145", "realloc: %lu", "%lu"), (u_long)size);
-            return (ret);
+    if (FI_FAIL())
+        *(void **)storep = NULL;
+    else
+        *(void **)storep = realloc(ptr, size);
+    if (*(void **)storep == NULL) {
+        if ((ret = __os_get_errno_ret_zero()) == 0) {
+            ret = ENOMEM;
+            __os_set_errno(ENOMEM);
         }
-        return (0);
+        __db_err(env, ret, DB_STR_A("0145", "realloc: %lu", "%lu"), (u_long)size);
+        return (ret);
     }
-
-    if ((*(void **)storep = FI_FAIL() ? NULL : dbenv->db_realloc(ptr, size)) == NULL) {
-        __db_errx(env, DB_STR("0146", "User-specified realloc function returned NULL"));
-        return (ENOMEM);
-    }
-
     return (0);
 }
 
@@ -155,16 +97,8 @@ int __os_urealloc(ENV *env, size_t size, void *storep)
  */
 void __os_ufree(ENV *env, void *ptr)
 {
-    DB_ENV *dbenv;
-
-    dbenv = env == NULL ? NULL : env->dbenv;
-
-    if (dbenv != NULL && dbenv->db_free != NULL)
-        dbenv->db_free(ptr);
-    else if (DB_GLOBAL(j_free) != NULL)
-        DB_GLOBAL(j_free)(ptr);
-    else
-        free(ptr);
+    (void)env;
+    free(ptr);
 }
 
 /*
@@ -229,8 +163,6 @@ int __os_malloc(ENV *env, size_t size, void *storep)
 
     if (FI_FAIL())
         p = NULL;
-    else if (DB_GLOBAL(j_malloc) != NULL)
-        p = DB_GLOBAL(j_malloc)(size);
     else
         p = malloc(size);
     if (p == NULL) {
@@ -280,8 +212,6 @@ int __os_realloc(ENV *env, size_t size, void *storep)
 	 */
     if (FI_FAIL())
         p = NULL;
-    else if (DB_GLOBAL(j_realloc) != NULL)
-        p = DB_GLOBAL(j_realloc)(ptr, size);
     else
         p = realloc(ptr, size);
     if (p == NULL) {
@@ -314,17 +244,7 @@ void __os_free(ENV *env, void *ptr)
 {
     (void)env;
 
-    /*
-	 * ANSI C requires free(NULL) work.  Don't depend on the underlying
-	 * library.
-	 */
-    if (ptr == NULL)
-        return;
-
-    if (DB_GLOBAL(j_free) != NULL)
-        DB_GLOBAL(j_free)(ptr);
-    else
-        free(ptr);
+    free(ptr);
 }
 
 /*

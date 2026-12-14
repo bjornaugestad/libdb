@@ -255,10 +255,7 @@ static int __env_print_dbenv_all(ENV *env, uint32_t flags)
     STAT_ISSET("AppDispatch", dbenv->app_dispatch);
     STAT_ISSET("Event", dbenv->db_event_func);
     STAT_ISSET("Feedback", dbenv->db_feedback);
-    STAT_ISSET("Free", dbenv->db_free);
     STAT_ISSET("Panic", dbenv->db_paniccall);
-    STAT_ISSET("Malloc", dbenv->db_malloc);
-    STAT_ISSET("Realloc", dbenv->db_realloc);
     STAT_ISSET("IsAlive", dbenv->is_alive);
     STAT_ISSET("ThreadId", dbenv->thread_id);
     STAT_ISSET("ThreadIdString", dbenv->thread_id_string);

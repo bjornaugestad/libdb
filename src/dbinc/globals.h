@@ -64,18 +64,15 @@ typedef struct __db_globals {
     void (*j_dirfree)(char **, int);
     int (*j_dirlist)(const char *, char ***, int *);
     int (*j_exists)(const char *, int *);
-    void (*j_free)(void *);
     int (*j_fsync)(int);
     int (*j_ftruncate)(int, off_t);
     int(*j_ioinfo) __P((const char *, int, uint32_t *, uint32_t *, uint32_t *));
-    void *(*j_malloc)(size_t);
     int (*j_file_map)(DB_ENV *, char *, size_t, int, void **);
     int (*j_file_unmap)(DB_ENV *, void *);
     int (*j_open)(const char *, int, ...);
     ssize_t (*j_pread)(int, void *, size_t, off_t);
     ssize_t (*j_pwrite)(int, const void *, size_t, off_t);
     ssize_t (*j_read)(int, void *, size_t);
-    void *(*j_realloc)(void *, size_t);
     int (*j_region_map)(DB_ENV *, char *, size_t, int *, void **);
     int (*j_region_unmap)(DB_ENV *, void *);
     int (*j_rename)(const char *, const char *);

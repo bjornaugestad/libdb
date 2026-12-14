@@ -38,18 +38,15 @@ DB_GLOBALS __db_global_values = {
     NULL,                                                /* j_dirfree */
     NULL,                                                /* j_dirlist */
     NULL,                                                /* j_exists*/
-    NULL,                                                /* j_free */
     NULL,                                                /* j_fsync */
     NULL,                                                /* j_ftruncate */
     NULL,                                                /* j_ioinfo */
-    NULL,                                                /* j_malloc */
     NULL,                                                /* j_file_map */
     NULL,                                                /* j_file_unmap */
     NULL,                                                /* j_open */
     NULL,                                                /* j_pread */
     NULL,                                                /* j_pwrite */
     NULL,                                                /* j_read */
-    NULL,                                                /* j_realloc */
     NULL,                                                /* j_region_map */
     NULL,                                                /* j_region_unmap */
     NULL,                                                /* j_rename */

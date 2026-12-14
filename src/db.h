@@ -1644,8 +1644,6 @@ struct __db {
 	int  (*exists) (DB *, DB_TXN *, DBT *, u_int32_t);
 	int  (*fd) (DB *, int *);
 	int  (*get) (DB *, DB_TXN *, DBT *, DBT *, u_int32_t);
-	int  (*get_alloc) (DB *, void *(**)(size_t),
-		void *(**)(void *, size_t), void (**)(void *));
 	int  (*get_append_recno) (DB *, int (**)(DB *, DBT *, db_recno_t));
 	int  (*get_assoc_flags) (DB *, u_int32_t *);
 	int  (*get_bt_compare)
@@ -1702,8 +1700,6 @@ struct __db {
 	int  (*put) (DB *, DB_TXN *, DBT *, DBT *, u_int32_t);
 	int  (*remove) (DB *, const char *, const char *, u_int32_t);
 	int  (*rename) (DB *, const char *, const char *, const char *, u_int32_t);
-	int  (*set_alloc) (DB *, void *(*)(size_t),
-		void *(*)(void *, size_t), void (*)(void *));
 	int  (*set_append_recno) (DB *, int (*)(DB *, DBT *, db_recno_t));
 	int  (*set_bt_compare)
 		(DB *, int (*)(DB *, const DBT *, const DBT *));
@@ -2312,10 +2308,7 @@ struct __db_env {
 	int   (*app_dispatch) (DB_ENV *, DBT *, DB_LSN *, db_recops);
 	void  (*db_event_func) (DB_ENV *, u_int32_t, void *);
 	void  (*db_feedback) (DB_ENV *, int, int);
-	void  (*db_free) (void *);
 	void  (*db_paniccall) (DB_ENV *, int);
-	void *(*db_malloc) (size_t);
-	void *(*db_realloc) (void *, size_t);
 	int   (*is_alive) (DB_ENV *, pid_t, db_threadid_t, u_int32_t);
 	void  (*thread_id) (DB_ENV *, pid_t *, db_threadid_t *);
 	char *(*thread_id_string) (DB_ENV *, pid_t, db_threadid_t, char *);
@@ -2457,8 +2450,6 @@ struct __db_env {
 	void (*errx) (const DB_ENV *, const char *, ...);
 	int  (*failchk) (DB_ENV *, u_int32_t);
 	int  (*fileid_reset) (DB_ENV *, const char *, u_int32_t);
-	int  (*get_alloc) (DB_ENV *, void *(**)(size_t),
-		void *(**)(void *, size_t), void (**)(void *));
 	int  (*get_app_dispatch)
 		(DB_ENV *, int (**)(DB_ENV *, DBT *, DB_LSN *, db_recops));
 	int  (*get_cache_max) (DB_ENV *, u_int32_t *, u_int32_t *);
@@ -2595,8 +2586,6 @@ struct __db_env {
 	int  (*repmgr_start) (DB_ENV *, int, u_int32_t);
 	int  (*repmgr_stat) (DB_ENV *, DB_REPMGR_STAT **, u_int32_t);
 	int  (*repmgr_stat_print) (DB_ENV *, u_int32_t);
-	int  (*set_alloc) (DB_ENV *, void *(*)(size_t),
-		void *(*)(void *, size_t), void (*)(void *));
 	int  (*set_app_dispatch) (DB_ENV *, int (*)(DB_ENV *, DBT *, DB_LSN *, db_recops));
 	int  (*set_cache_max) (DB_ENV *, u_int32_t, u_int32_t);
 	int  (*set_cachesize) (DB_ENV *, u_int32_t, u_int32_t, int);
@@ -3051,18 +3040,15 @@ typedef struct entry {
 #define	db_env_set_func_dirfree db_env_set_func_dirfree
 #define	db_env_set_func_dirlist db_env_set_func_dirlist
 #define	db_env_set_func_exists db_env_set_func_exists
-#define	db_env_set_func_free db_env_set_func_free
 #define	db_env_set_func_fsync db_env_set_func_fsync
 #define	db_env_set_func_ftruncate db_env_set_func_ftruncate
 #define	db_env_set_func_ioinfo db_env_set_func_ioinfo
-#define	db_env_set_func_malloc db_env_set_func_malloc
 #define	db_env_set_func_file_map db_env_set_func_file_map
 #define	db_env_set_func_region_map db_env_set_func_region_map
 #define	db_env_set_func_pread db_env_set_func_pread
 #define	db_env_set_func_pwrite db_env_set_func_pwrite
 #define	db_env_set_func_open db_env_set_func_open
 #define	db_env_set_func_read db_env_set_func_read
-#define	db_env_set_func_realloc db_env_set_func_realloc
 #define	db_env_set_func_rename db_env_set_func_rename
 #define	db_env_set_func_seek db_env_set_func_seek
 #define	db_env_set_func_unlink db_env_set_func_unlink
@@ -3122,18 +3108,15 @@ int db_env_set_func_close (int (*)(int));
 int db_env_set_func_dirfree (void (*)(char **, int));
 int db_env_set_func_dirlist (int (*)(const char *, char ***, int *));
 int db_env_set_func_exists (int (*)(const char *, int *));
-int db_env_set_func_free (void (*)(void *));
 int db_env_set_func_fsync (int (*)(int));
 int db_env_set_func_ftruncate (int (*)(int, off_t));
 int db_env_set_func_ioinfo (int (*)(const char *, int, u_int32_t *, u_int32_t *, u_int32_t *));
-int db_env_set_func_malloc (void *(*)(size_t));
 int db_env_set_func_file_map (int (*)(DB_ENV *, char *, size_t, int, void **), int (*)(DB_ENV *, void *));
 int db_env_set_func_region_map (int (*)(DB_ENV *, char *, size_t, int *, void **), int (*)(DB_ENV *, void *));
 int db_env_set_func_pread (ssize_t (*)(int, void *, size_t, off_t));
 int db_env_set_func_pwrite (ssize_t (*)(int, const void *, size_t, off_t));
 int db_env_set_func_open (int (*)(const char *, int, ...));
 int db_env_set_func_read (ssize_t (*)(int, void *, size_t));
-int db_env_set_func_realloc (void *(*)(void *, size_t));
 int db_env_set_func_rename (int (*)(const char *, const char *));
 int db_env_set_func_seek (int (*)(int, off_t, int));
 int db_env_set_func_unlink (int (*)(const char *));

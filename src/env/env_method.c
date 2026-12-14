@@ -162,7 +162,6 @@ static int __db_env_init(DB_ENV *dbenv)
     dbenv->errx = __env_errx;
     dbenv->failchk = __env_failchk_pp;
     dbenv->fileid_reset = __env_fileid_reset_pp;
-    dbenv->get_alloc = __env_get_alloc;
     dbenv->get_app_dispatch = __env_get_app_dispatch;
     dbenv->get_cache_max = __memp_get_cache_max;
     dbenv->get_cachesize = __memp_get_cachesize;
@@ -294,7 +293,6 @@ static int __db_env_init(DB_ENV *dbenv)
     dbenv->repmgr_start = __repmgr_start;
     dbenv->repmgr_stat = __repmgr_stat_pp;
     dbenv->repmgr_stat_print = __repmgr_stat_print_pp;
-    dbenv->set_alloc = __env_set_alloc;
     dbenv->set_app_dispatch = __env_set_app_dispatch;
     dbenv->set_backup_callbacks = __env_set_backup_callbacks;
     dbenv->set_backup_config = __env_set_backup_config;
@@ -425,47 +423,6 @@ static int __env_get_home(DB_ENV *dbenv, const char **homep)
     return (0);
 }
 
-/*
- * __env_get_alloc --
- *	{DB_ENV,DB}->get_alloc.
- *
- * PUBLIC: int  __env_get_alloc (DB_ENV *, void *(**)(size_t,
- * PUBLIC:          void *(**)(void *, size_t), void (**)(void *)));
- */
-int __env_get_alloc(DB_ENV *dbenv, void *(**mal_funcp)(size_t),
-    void *(**real_funcp)(void *, size_t), void (**free_funcp)(void *))
-{
-
-    if (mal_funcp != NULL)
-        *mal_funcp = dbenv->db_malloc;
-    if (real_funcp != NULL)
-        *real_funcp = dbenv->db_realloc;
-    if (free_funcp != NULL)
-        *free_funcp = dbenv->db_free;
-    return (0);
-}
-
-/*
- * __env_set_alloc --
- *	{DB_ENV,DB}->set_alloc.
- *
- * PUBLIC: int  __env_set_alloc (DB_ENV *, void *(*)(size_t,
- * PUBLIC:          void *(*)(void *, size_t), void (*)(void *)));
- */
-int __env_set_alloc(DB_ENV *dbenv, void *(*mal_func)(size_t), void *(*real_func)(void *, size_t),
-    void (*free_func)(void *))
-{
-    ENV *env;
-
-    env = dbenv->env;
-
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_alloc");
-
-    dbenv->db_malloc = mal_func;
-    dbenv->db_realloc = real_func;
-    dbenv->db_free = free_func;
-    return (0);
-}
 /*
  * __env_get_memory_init --
  *	DB_ENV->get_memory_init.
