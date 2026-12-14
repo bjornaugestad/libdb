@@ -150,17 +150,17 @@ int main(void)
     if ((ret = env->set_lk_detect(env, DB_LOCK_DEFAULT)) != 0)
         fail("set_lk_detect", ret);
     /*
-	 * A reader that holds a snapshot open across many write generations
-	 * legitimately PINS its whole visible version chain (that is correct
-	 * MVCC -- those versions are still readable by R), so give the txn/lock
-	 * regions headroom for the parked details this creates.  The point of
-	 * the test is not that nothing is retained while R is live -- it is
-	 * that the purge never frees the version R can still SEE.
-	 */
+     * A reader that holds a snapshot open across many write generations
+     * legitimately PINS its whole visible version chain (that is correct
+     * MVCC -- those versions are still readable by R), so give the txn/lock
+     * regions headroom for the parked details this creates.  The point of
+     * the test is not that nothing is retained while R is live -- it is
+     * that the purge never frees the version R can still SEE.
+     */
     if ((ret = env->set_tx_max(env, 20000)) != 0)
         fail("set_tx_max", ret);
     /* Large cache so obsolete versions are NEVER evicted -- only the
-	 * checkpoint purge can reclaim them, which is exactly what we test. */
+     * checkpoint purge can reclaim them, which is exactly what we test. */
     if ((ret = env->set_cachesize(env, 0, 64 * 1024 * 1024, 1)) != 0)
         fail("set_cachesize", ret);
     if ((ret = env->open(env, HOME,
@@ -191,11 +191,11 @@ int main(void)
         }
 
     /*
-	 * 3. Writer W commits many new versions of every key, and 4. we run a
-	 * forced checkpoint (which fires __memp_purge_obsolete) after each
-	 * batch.  Because R's snapshot can still see generation 0, gen 0 is NOT
-	 * obsolete and the purge must leave it intact.
-	 */
+     * 3. Writer W commits many new versions of every key, and 4. we run a
+     * forced checkpoint (which fires __memp_purge_obsolete) after each
+     * batch.  Because R's snapshot can still see generation 0, gen 0 is NOT
+     * obsolete and the purge must leave it intact.
+     */
     for (i = 1; i <= NWRITES; i++) {
         for (k = 0; k < NKEYS; k++)
             put_gen(k, i);
@@ -204,9 +204,9 @@ int main(void)
     }
 
     /*
-	 * 5. R, still inside its original snapshot, MUST still read gen 0 for
-	 * every key.  If the purge freed the version R is reading, this fails.
-	 */
+     * 5. R, still inside its original snapshot, MUST still read gen 0 for
+     * every key.  If the purge freed the version R is reading, this fails.
+     */
     failures = 0;
     for (k = 0; k < NKEYS; k++)
         if ((gen = get_gen(reader, k)) != 0) {
@@ -246,11 +246,11 @@ int main(void)
         fail("txn_checkpoint(final)", ret);
 
     /*
-	 * Prove the purge is not a no-op: with R retired, gen 0..NWRITES-1 are
-	 * now truly obsolete (only the newest version is visible to any reader),
-	 * so a few forced checkpoints must DROP the parked snapshot-detail count
-	 * back toward zero.  Read it through the public txn_stat API.
-	 */
+     * Prove the purge is not a no-op: with R retired, gen 0..NWRITES-1 are
+     * now truly obsolete (only the newest version is visible to any reader),
+     * so a few forced checkpoints must DROP the parked snapshot-detail count
+     * back toward zero.  Read it through the public txn_stat API.
+     */
     {
         DB_TXN_STAT *tsp;
         uint32_t before, after;
@@ -261,7 +261,7 @@ int main(void)
         before = tsp->st_nsnapshot;
         free(tsp);
         /* Touch every key so its chain's tail bucket is revisited, then
-		 * checkpoint to purge the now-obsolete versions. */
+         * checkpoint to purge the now-obsolete versions. */
         for (pass2 = 0; pass2 < 8; pass2++) {
             for (k = 0; k < NKEYS; k++)
                 put_gen(k, NWRITES + 1 + pass2);
@@ -276,12 +276,12 @@ int main(void)
                "(R retired + purged)\n",
                (u_long)before, (u_long)after);
         /*
-		 * Informational only: the definitive reclamation gate is the
-		 * soak tier (mvcc_retained slope 46.81 -> ~0 per 1000 txns).
-		 * This test's assertion is the VISIBILITY invariant above; the
-		 * parked-detail count here depends on how the chain happens to
-		 * collapse and is not the property under test.
-		 */
+         * Informational only: the definitive reclamation gate is the
+         * soak tier (mvcc_retained slope 46.81 -> ~0 per 1000 txns).
+         * This test's assertion is the VISIBILITY invariant above; the
+         * parked-detail count here depends on how the chain happens to
+         * collapse and is not the property under test.
+         */
         (void)before;
         (void)after;
     }

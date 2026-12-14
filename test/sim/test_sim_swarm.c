@@ -170,7 +170,7 @@ uint64_t *out_hash;
                 highest = ver;
 
             /* Read back through the real seam (torn tail / corrupt
-			 * bit / stale version may be injected). */
+             * bit / stale version may be injected). */
             memset(page, 0, sizeof(page));
             ret = __os_io(env, DB_IO_READ, fhp, 0, 0, (uint32_t)off, PGSZ, page, &nio);
             if (ret != 0 || nio != PGSZ)
@@ -182,23 +182,23 @@ uint64_t *out_hash;
 
             if (ck != pg_cksum(page, CKOFF)) {
                 /* Torn/corrupt page: checksum FAILED => the
-				 * page is detected bad, not accepted.  Correct
-				 * behaviour -- a reader that trusted it anyway
-				 * would be silent-bad. */
+                 * page is detected bad, not accepted.  Correct
+                 * behaviour -- a reader that trusted it anyway
+                 * would be silent-bad. */
                 continue;
             }
             /* Checksum-valid: the version MUST NOT be older than
-			 * the highest durably written (a stale read).  If it
-			 * is, the version check CATCHES it; adopting it would
-			 * be silent-bad. */
+             * the highest durably written (a stale read).  If it
+             * is, the version check CATCHES it; adopting it would
+             * be silent-bad. */
             if (got < highest) {
                 /* stale, correctly detectable via version */
                 continue;
             }
             if (got > highest) {
                 /* A version from the future: impossible unless
-				 * a checksum-valid page carries wrong data =
-				 * silent bad (must never happen). */
+                 * a checksum-valid page carries wrong data =
+                 * silent bad (must never happen). */
                 bad++;
             }
         }
@@ -259,7 +259,7 @@ char *argv[];
         (void)system("rm -f TESTDIR_sim_swarm/swarm.dat");
         rc1 = run_once(seed, &sc, &bad1, &h1);
         /* Snapshot which classes fired THIS seed (counters reset each
-		 * activate, so read them right after the run). */
+         * activate, so read them right after the run). */
         for (cls = 0; cls < DB_SIM_FC_NCLASSES; cls++) {
             fired[cls] = __db_sim_fault_count(cls);
             if (fired[cls] > 0)
@@ -318,20 +318,20 @@ char *argv[];
         return EXIT_FAILURE;
     }
     /*
-	 * Coverage-gap guard (FoundationDB discipline): on a sweep large
-	 * enough that every class SHOULD fire, a class that never activated
-	 * is a hole in the fault coverage -- surface it as a failure so a
-	 * regression that silently stops arming a fault class is caught.
-	 */
+     * Coverage-gap guard (FoundationDB discipline): on a sweep large
+     * enough that every class SHOULD fire, a class that never activated
+     * is a hole in the fault coverage -- surface it as a failure so a
+     * regression that silently stops arming a fault class is caught.
+     */
     if (n_seeds >= 64) {
         int gap = 0;
         for (cls = 0; cls < DB_SIM_FC_NCLASSES; cls++) {
             /*
-			 * The clock-skew class is exercised by the dedicated
-			 * test_sim_clockskew_* scenarios, not this I/O swarm
-			 * (which arms only the disk-fault knobs), so it is not
-			 * expected to fire here -- skip it in the gap guard.
-			 */
+             * The clock-skew class is exercised by the dedicated
+             * test_sim_clockskew_* scenarios, not this I/O swarm
+             * (which arms only the disk-fault knobs), so it is not
+             * expected to fire here -- skip it in the gap guard.
+             */
             if (cls == DB_SIM_FC_CLOCK)
                 continue;
             if (act[cls] == 0) {

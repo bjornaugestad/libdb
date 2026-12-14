@@ -72,32 +72,32 @@ loop:
         goto err;
 
     /*
-	 * We have to single-thread the creation of the REGENV region.  Once
-	 * it exists, we can serialize using region mutexes, but until then
-	 * we have to be the only player in the game.
-	 *
-	 * If this is a private environment, we are only called once and there
-	 * are no possible race conditions.
-	 *
-	 * If this is a public environment, we use the filesystem to ensure
-	 * the creation of the environment file is single-threaded.
-	 *
-	 * If the application has specified their own mapping functions, try
-	 * and create the region.  The application will have to let us know if
-	 * it's actually a creation or not, and we'll have to fall-back to a
-	 * join if it's not a create.
-	 */
+     * We have to single-thread the creation of the REGENV region.  Once
+     * it exists, we can serialize using region mutexes, but until then
+     * we have to be the only player in the game.
+     *
+     * If this is a private environment, we are only called once and there
+     * are no possible race conditions.
+     *
+     * If this is a public environment, we use the filesystem to ensure
+     * the creation of the environment file is single-threaded.
+     *
+     * If the application has specified their own mapping functions, try
+     * and create the region.  The application will have to let us know if
+     * it's actually a creation or not, and we'll have to fall-back to a
+     * join if it's not a create.
+     */
     if (F_ISSET(env, ENV_PRIVATE) || DB_GLOBAL(j_region_map) != NULL)
         goto creation;
 
     /*
-	 * Try to create the file, if we have the authority.  We have to ensure
-	 * that multiple threads/processes attempting to simultaneously create
-	 * the file are properly ordered.  Open using the O_CREAT and O_EXCL
-	 * flags so that multiple attempts to create the region will return
-	 * failure in all but one.  POSIX 1003.1 requires that EEXIST be the
-	 * errno return value -- I sure hope they're right.
-	 */
+     * Try to create the file, if we have the authority.  We have to ensure
+     * that multiple threads/processes attempting to simultaneously create
+     * the file are properly ordered.  Open using the O_CREAT and O_EXCL
+     * flags so that multiple attempts to create the region will return
+     * failure in all but one.  POSIX 1003.1 requires that EEXIST be the
+     * errno return value -- I sure hope they're right.
+     */
     if (create_ok) {
         if ((ret = __os_open(env, infop->name, 0, DB_OSO_CREATE | DB_OSO_EXCL | DB_OSO_REGION,
                              env->db_mode, &env->lockfhp)) == 0)
@@ -112,67 +112,67 @@ loop:
     F_CLR(infop, REGION_CREATE_OK);
 
     /*
-	 * If we couldn't create the file, try and open it.  (If that fails,
-	 * we're done.)
-	 */
+     * If we couldn't create the file, try and open it.  (If that fails,
+     * we're done.)
+     */
     if ((ret = __os_open(env, infop->name, 0, DB_OSO_REGION, 0, &env->lockfhp)) != 0)
         goto err;
 
     /*
-	 * !!!
-	 * The region may be in system memory not backed by the filesystem
-	 * (more specifically, not backed by this file), and we're joining
-	 * it.  In that case, the process that created it will have written
-	 * out a REGENV_REF structure as its only contents.  We read that
-	 * structure before we do anything further, e.g., we can't just map
-	 * that file in and then figure out what's going on.
-	 *
-	 * All of this noise is because some systems don't have a coherent VM
-	 * and buffer cache, and what's worse, when you mix operations on the
-	 * VM and buffer cache, half the time you hang the system.
-	 *
-	 * If the file is the size of an REGENV_REF structure, then we know
-	 * the real region is in some other memory.  (The only way you get a
-	 * file that size is to deliberately write it, as it's smaller than
-	 * any possible disk sector created by writing a file or mapping the
-	 * file into memory.)  In which case, retrieve the structure from the
-	 * file and use it to acquire the referenced memory.
-	 *
-	 * If the structure is larger than a REGENV_REF structure, then this
-	 * file is backing the shared memory region, and we just map it into
-	 * memory.
-	 *
-	 * And yes, this makes me want to take somebody and kill them.  (I
-	 * digress -- but you have no freakin' idea.  This is unbelievably
-	 * stupid and gross, and I've probably spent six months of my life,
-	 * now, trying to make different versions of it work.)
-	 */
+     * !!!
+     * The region may be in system memory not backed by the filesystem
+     * (more specifically, not backed by this file), and we're joining
+     * it.  In that case, the process that created it will have written
+     * out a REGENV_REF structure as its only contents.  We read that
+     * structure before we do anything further, e.g., we can't just map
+     * that file in and then figure out what's going on.
+     *
+     * All of this noise is because some systems don't have a coherent VM
+     * and buffer cache, and what's worse, when you mix operations on the
+     * VM and buffer cache, half the time you hang the system.
+     *
+     * If the file is the size of an REGENV_REF structure, then we know
+     * the real region is in some other memory.  (The only way you get a
+     * file that size is to deliberately write it, as it's smaller than
+     * any possible disk sector created by writing a file or mapping the
+     * file into memory.)  In which case, retrieve the structure from the
+     * file and use it to acquire the referenced memory.
+     *
+     * If the structure is larger than a REGENV_REF structure, then this
+     * file is backing the shared memory region, and we just map it into
+     * memory.
+     *
+     * And yes, this makes me want to take somebody and kill them.  (I
+     * digress -- but you have no freakin' idea.  This is unbelievably
+     * stupid and gross, and I've probably spent six months of my life,
+     * now, trying to make different versions of it work.)
+     */
     if ((ret = __os_ioinfo(env, infop->name, env->lockfhp, &mbytes, &bytes, NULL)) != 0) {
         __db_err(env, ret, "%s", infop->name);
         goto err;
     }
 
     /*
-	 * !!!
-	 * A size_t is OK -- regions get mapped into memory, and so can't
-	 * be larger than a size_t.
-	 */
+     * !!!
+     * A size_t is OK -- regions get mapped into memory, and so can't
+     * be larger than a size_t.
+     */
     size = mbytes * MEGABYTE + bytes;
 
     /*
-	 * If the size is less than the size of a REGENV_REF structure, the
-	 * region (or, possibly, the REGENV_REF structure) has not yet been
-	 * completely written.  Shouldn't be possible, but there's no reason
-	 * not to wait awhile and try again.
-	 *
-	 * If the region is precisely the size of a ref, then we don't
-	 * have the region here, just the meta-data, which implies that
-	 * that we are using SYSTEM V shared memory (SYSTEM_MEM).  However,
-	 * if the flags say that we are using SYSTEM_MEM and the region is
-	 * bigger than the ref, something bad has happened -- we are storing
-	 * something in the region file other than meta-data and that
-	 * shouldn't happen.
-	 */
+     * If the size is less than the size of a REGENV_REF structure, the
+     * region (or, possibly, the REGENV_REF structure) has not yet been
+     * completely written.  Shouldn't be possible, but there's no reason
+     * not to wait awhile and try again.
+     *
+     * If the region is precisely the size of a ref, then we don't
+     * have the region here, just the meta-data, which implies that
+     * that we are using SYSTEM V shared memory (SYSTEM_MEM).  However,
+     * if the flags say that we are using SYSTEM_MEM and the region is
+     * bigger than the ref, something bad has happened -- we are storing
+     * something in the region file other than meta-data and that
+     * shouldn't happen.
+     */
     if (size < sizeof(ref))
         goto retry;
     else {
@@ -212,10 +212,10 @@ loop:
 
 #ifndef HAVE_MUTEX_FCNTL
     /*
-	 * If we're not doing fcntl locking, we can close the file handle.  We
-	 * no longer need it and the less contact between the buffer cache and
-	 * the VM, the better.
-	 */
+     * If we're not doing fcntl locking, we can close the file handle.  We
+     * no longer need it and the less contact between the buffer cache and
+     * the VM, the better.
+     */
     (void)__os_closehandle(env, env->lockfhp);
     env->lockfhp = NULL;
 #endif
@@ -230,18 +230,18 @@ loop:
 
 user_map_functions:
     /*
-	 * The environment's REGENV structure has to live at offset 0 instead
-	 * of the usual alloc information.  Set the primary reference and
-	 * correct the "head" value to reference the alloc region.
-	 */
+     * The environment's REGENV structure has to live at offset 0 instead
+     * of the usual alloc information.  Set the primary reference and
+     * correct the "head" value to reference the alloc region.
+     */
     infop->primary = infop->addr;
     infop->head = (uint8_t *)infop->addr + sizeof(REGENV);
     renv = infop->primary;
 
     /*
-	 * Make sure the region matches our build.  Special case a region
-	 * that's all nul bytes, just treat it like any other corruption.
-	 */
+     * Make sure the region matches our build.  Special case a region
+     * that's all nul bytes, just treat it like any other corruption.
+     */
     if (renv->majver != DB_VERSION_MAJOR || renv->minver != DB_VERSION_MINOR) {
         if (renv->majver != 0 || renv->minver != 0) {
             __db_errx(env,
@@ -261,19 +261,19 @@ user_map_functions:
     }
 
     /*
-	 * Check if the environment has had a catastrophic failure.
-	 *
-	 * Check the magic number to ensure the region is initialized.  If the
-	 * magic number isn't set, the lock may not have been initialized, and
-	 * an attempt to use it could lead to random behavior.
-	 *
-	 * The panic and magic values aren't protected by any lock, so we never
-	 * use them in any check that's more complex than set/not-set.
-	 *
-	 * !!!
-	 * I'd rather play permissions games using the underlying file, but I
-	 * can't because Windows/NT filesystems won't open files mode 0.
-	 */
+     * Check if the environment has had a catastrophic failure.
+     *
+     * Check the magic number to ensure the region is initialized.  If the
+     * magic number isn't set, the lock may not have been initialized, and
+     * an attempt to use it could lead to random behavior.
+     *
+     * The panic and magic values aren't protected by any lock, so we never
+     * use them in any check that's more complex than set/not-set.
+     *
+     * !!!
+     * I'd rather play permissions games using the underlying file, but I
+     * can't because Windows/NT filesystems won't open files mode 0.
+     */
     if (renv->panic && !F_ISSET(dbenv, DB_ENV_NOPANIC)) {
         ret = __env_panic_msg(env);
         goto err;
@@ -282,39 +282,39 @@ user_map_functions:
         goto retry;
 
     /*
-	 * Get a reference to the underlying REGION information for this
-	 * environment.
-	 */
+     * Get a reference to the underlying REGION information for this
+     * environment.
+     */
     if ((ret = __env_des_get(env, infop, infop, &rp)) != 0 || rp == NULL)
         goto find_err;
     infop->rp = rp;
 
     /*
-	 * There's still a possibility for inconsistent data.  When we acquired
-	 * the size of the region and attached to it, it might have still been
-	 * growing as part of its creation.  We can detect this by checking the
-	 * size we originally found against the region's current size.  (The
-	 * region's current size has to be final, the creator finished growing
-	 * it before setting the magic number in the region.)
-	 *
-	 * !!!
-	 * Skip this test when the application specified its own map functions.
-	 * The size of the region is essentially unknown in that case: some
-	 * other process asked the application's map function for some bytes,
-	 * but we were never told the final size of the region.  We could get
-	 * a size back from the map function, but for all we know, our process'
-	 * map function only knows how to join regions, it has no clue how big
-	 * those regions are.
-	 */
+     * There's still a possibility for inconsistent data.  When we acquired
+     * the size of the region and attached to it, it might have still been
+     * growing as part of its creation.  We can detect this by checking the
+     * size we originally found against the region's current size.  (The
+     * region's current size has to be final, the creator finished growing
+     * it before setting the magic number in the region.)
+     *
+     * !!!
+     * Skip this test when the application specified its own map functions.
+     * The size of the region is essentially unknown in that case: some
+     * other process asked the application's map function for some bytes,
+     * but we were never told the final size of the region.  We could get
+     * a size back from the map function, but for all we know, our process'
+     * map function only knows how to join regions, it has no clue how big
+     * those regions are.
+     */
     if (DB_GLOBAL(j_region_map) == NULL && rp->size != size)
         goto retry;
 
     /*
-	 * Check our callers configuration flags, it's an error to configure
-	 * incompatible or additional subsystems in an existing environment.
-	 * Return the total set of flags to the caller so they initialize the
-	 * correct set of subsystems.
-	 */
+     * Check our callers configuration flags, it's an error to configure
+     * incompatible or additional subsystems in an existing environment.
+     * Return the total set of flags to the caller so they initialize the
+     * correct set of subsystems.
+     */
     if (init_flagsp != NULL) {
         FLD_CLR(*init_flagsp, renv->init_flags);
         if (*init_flagsp != 0) {
@@ -328,9 +328,9 @@ user_map_functions:
     }
 
     /*
-	 * Fault the pages into memory.  Note, do this AFTER releasing the
-	 * lock, because we're only reading the pages, not writing them.
-	 */
+     * Fault the pages into memory.  Note, do this AFTER releasing the
+     * lock, because we're only reading the pages, not writing them.
+     */
     (void)__env_faultmem(env, infop->primary, rp->size, 0);
 
     /* Everything looks good, we're done. */
@@ -342,8 +342,8 @@ creation:
     F_SET(infop, REGION_CREATE);
 
     /*
-	 * Allocate room for REGION structures plus overhead.
-	 */
+     * Allocate room for REGION structures plus overhead.
+     */
     memset(&tregion, 0, sizeof(tregion));
     nregions = __memp_max_regions(env) + 5;
     size = nregions * sizeof(REGION);
@@ -384,43 +384,43 @@ creation:
         goto err;
 
     /*
-	 * If the application has specified its own mapping functions, we don't
-	 * know until we get here if we are creating the region or not.   The
-	 * way we find out is underlying functions clear the REGION_CREATE flag.
-	 */
+     * If the application has specified its own mapping functions, we don't
+     * know until we get here if we are creating the region or not.   The
+     * way we find out is underlying functions clear the REGION_CREATE flag.
+     */
     if (!F_ISSET(infop, REGION_CREATE))
         goto user_map_functions;
 
     /*
-	 * Fault the pages into memory.  Note, do this BEFORE we initialize
-	 * anything, because we're writing the pages, not just reading them.
-	 */
+     * Fault the pages into memory.  Note, do this BEFORE we initialize
+     * anything, because we're writing the pages, not just reading them.
+     */
     (void)__env_faultmem(env, infop->addr, tregion.size, 1);
 
     /*
-	 * The first object in the region is the REGENV structure.  This is
-	 * different from the other regions, and, from everything else in
-	 * this region, where all objects are allocated from the pool, i.e.,
-	 * there aren't any fixed locations.  The remaining space is made
-	 * available for later allocation.
-	 *
-	 * The allocation space must be size_t aligned, because that's what
-	 * the initialization routine is going to store there.  To make sure
-	 * that happens, the REGENV structure was padded with a final size_t.
-	 * No other region needs to worry about it because all of them treat
-	 * the entire region as allocation space.
-	 *
-	 * Set the primary reference and correct the "head" value to reference
-	 * the alloc region.
-	 */
+     * The first object in the region is the REGENV structure.  This is
+     * different from the other regions, and, from everything else in
+     * this region, where all objects are allocated from the pool, i.e.,
+     * there aren't any fixed locations.  The remaining space is made
+     * available for later allocation.
+     *
+     * The allocation space must be size_t aligned, because that's what
+     * the initialization routine is going to store there.  To make sure
+     * that happens, the REGENV structure was padded with a final size_t.
+     * No other region needs to worry about it because all of them treat
+     * the entire region as allocation space.
+     *
+     * Set the primary reference and correct the "head" value to reference
+     * the alloc region.
+     */
     infop->primary = infop->addr;
     infop->head = (uint8_t *)infop->addr + sizeof(REGENV);
     __env_alloc_init(infop, tregion.size - sizeof(REGENV));
 
     /*
-	 * Initialize the rest of the REGENV structure.  (Don't set the magic
-	 * number to the correct value, that would validate the environment).
-	 */
+     * Initialize the rest of the REGENV structure.  (Don't set the magic
+     * number to the correct value, that would validate the environment).
+     */
     renv = infop->primary;
     renv->magic = 0;
     renv->panic = 0;
@@ -435,17 +435,17 @@ creation:
     __os_unique_id(env, &renv->envid);
 
     /*
-	 * Initialize init_flags to store the flags that any other environment
-	 * handle that uses DB_JOINENV to join this environment will need.
-	 */
+     * Initialize init_flags to store the flags that any other environment
+     * handle that uses DB_JOINENV to join this environment will need.
+     */
     renv->init_flags = (init_flagsp == NULL) ? 0 : *init_flagsp;
 
     /*
-	 * Set up the region array.  We use an array rather than a linked list
-	 * as we have to traverse this list after failure in some cases, and
-	 * we don't want to infinitely loop should the application fail while
-	 * we're manipulating the list.
-	 */
+     * Set up the region array.  We use an array rather than a linked list
+     * as we have to traverse this list after failure in some cases, and
+     * we don't want to infinitely loop should the application fail while
+     * we're manipulating the list.
+     */
     renv->region_cnt = nregions;
     renv->region_off = INVALID_ROFF;
     if ((ret = __env_alloc(infop, nregions * sizeof(REGION), &rp)) != 0) {
@@ -463,11 +463,11 @@ creation:
     renv->reg_panic = 0;
 
     /*
-	 * Get the underlying REGION structure for this environment.  Note,
-	 * we created the underlying OS region before we acquired the REGION
-	 * structure, which is backwards from the normal procedure.  Update
-	 * the REGION structure.
-	 */
+     * Get the underlying REGION structure for this environment.  Note,
+     * we created the underlying OS region before we acquired the REGION
+     * structure, which is backwards from the normal procedure.  Update
+     * the REGION structure.
+     */
     if ((ret = __env_des_get(env, infop, infop, &rp)) != 0) {
 find_err:
         __db_errx(env, DB_STR_A("1544", "%s: unable to find environment", "%s"), infop->name);
@@ -481,18 +481,18 @@ find_err:
     rp->segid = tregion.segid;
 
     /*
-	 * !!!
-	 * If we create an environment where regions are public and in system
-	 * memory, we have to inform processes joining the environment how to
-	 * attach to the shared memory segment.  So, we write the shared memory
-	 * identifier into the file, to be read by those other processes.
-	 *
-	 * XXX
-	 * This is really OS-layer information, but I can't see any easy way
-	 * to move it down there without passing down information that it has
-	 * no right to know, e.g., that this is the one-and-only REGENV region
-	 * and not some other random region.
-	 */
+     * !!!
+     * If we create an environment where regions are public and in system
+     * memory, we have to inform processes joining the environment how to
+     * attach to the shared memory segment.  So, we write the shared memory
+     * identifier into the file, to be read by those other processes.
+     *
+     * XXX
+     * This is really OS-layer information, but I can't see any easy way
+     * to move it down there without passing down information that it has
+     * no right to know, e.g., that this is the one-and-only REGENV region
+     * and not some other random region.
+     */
     if (tregion.segid != INVALID_REGION_SEGID) {
         ref.size = tregion.size;
         ref.segid = tregion.segid;
@@ -507,10 +507,10 @@ find_err:
 
 #ifndef HAVE_MUTEX_FCNTL
     /*
-	 * If we're not doing fcntl locking, we can close the file handle.  We
-	 * no longer need it and the less contact between the buffer cache and
-	 * the VM, the better.
-	 */
+     * If we're not doing fcntl locking, we can close the file handle.  We
+     * no longer need it and the less contact between the buffer cache and
+     * the VM, the better.
+     */
     if (env->lockfhp != NULL) {
         (void)__os_closehandle(env, env->lockfhp);
         env->lockfhp = NULL;
@@ -529,26 +529,26 @@ retry: /* Close any open file handle. */
     }
 
     /*
-	 * If we joined or created the region, detach from it.  If we created
-	 * it, destroy it.  Note, there's a path in the above code where we're
-	 * using a temporary REGION structure because we haven't yet allocated
-	 * the real one.  In that case the region address (addr) will be filled
-	 * in, but the REGION pointer (rp) won't.  Fix it.
-	 */
+     * If we joined or created the region, detach from it.  If we created
+     * it, destroy it.  Note, there's a path in the above code where we're
+     * using a temporary REGION structure because we haven't yet allocated
+     * the real one.  In that case the region address (addr) will be filled
+     * in, but the REGION pointer (rp) won't.  Fix it.
+     */
     if (infop->addr != NULL) {
         if (infop->rp == NULL)
             infop->rp = &tregion;
 
         /*
-		 * For a private (heap-backed) region, each __env_alloc call is
-		 * a separate malloc, so freeing infop->addr (the REGENV block)
-		 * in __env_sys_detach does NOT free the region array allocated
-		 * out of the region.  Free it here, the same way __env_detach
-		 * does, BEFORE __env_sys_detach frees the REGENV block that
-		 * renv->region_off is relative to.  (rp is unusable here: it
-		 * may have been reassigned or NULLed by __env_des_get above, so
-		 * recover the array via renv->region_off instead.)
-		 */
+         * For a private (heap-backed) region, each __env_alloc call is
+         * a separate malloc, so freeing infop->addr (the REGENV block)
+         * in __env_sys_detach does NOT free the region array allocated
+         * out of the region.  Free it here, the same way __env_detach
+         * does, BEFORE __env_sys_detach frees the REGENV block that
+         * renv->region_off is relative to.  (rp is unusable here: it
+         * may have been reassigned or NULLed by __env_des_get above, so
+         * recover the array via renv->region_off instead.)
+         */
         if (F_ISSET(env, ENV_PRIVATE) && F_ISSET(infop, REGION_CREATE) && renv != NULL &&
             renv->region_off != INVALID_ROFF)
             __env_alloc_free(infop, R_ADDR(infop, renv->region_off));
@@ -594,9 +594,9 @@ int __env_turn_on(ENV *env)
         return 0;
 
     /*
-	 * Validate the file.  All other threads of control are waiting
-	 * on this value to be written -- "Let slip the hounds of war!"
-	 */
+     * Validate the file.  All other threads of control are waiting
+     * on this value to be written -- "Let slip the hounds of war!"
+     */
     renv->magic = DB_REGION_MAGIC;
 
     return 0;
@@ -617,11 +617,11 @@ int __env_turn_off(ENV *env, uint32_t flags)
     ret = 0;
 
     /*
-	 * Connect to the environment: If we can't join the environment, we
-	 * guess it's because it doesn't exist and we're done.
-	 *
-	 * If the environment exists, attach and lock the environment.
-	 */
+     * Connect to the environment: If we can't join the environment, we
+     * guess it's because it doesn't exist and we're done.
+     *
+     * If the environment exists, attach and lock the environment.
+     */
     if (__env_attach(env, NULL, 0, 1) != 0)
         return 0;
 
@@ -631,26 +631,26 @@ int __env_turn_off(ENV *env, uint32_t flags)
     MUTEX_LOCK(env, renv->mtx_regenv);
 
     /*
-	 * If the environment is in use, we're done unless we're forcing the
-	 * issue or the environment has panic'd.  (If the environment panic'd,
-	 * the thread holding the reference count may not have cleaned up, so
-	 * we clean up.  It's possible the application didn't plan on removing
-	 * the environment in this particular call, but panic'd environments
-	 * aren't useful to anyone.)
-	 *
-	 * Otherwise, panic the environment and overwrite the magic number so
-	 * any thread of control attempting to connect (or racing with us) will
-	 * back off and retry, or just die.
-	 */
+     * If the environment is in use, we're done unless we're forcing the
+     * issue or the environment has panic'd.  (If the environment panic'd,
+     * the thread holding the reference count may not have cleaned up, so
+     * we clean up.  It's possible the application didn't plan on removing
+     * the environment in this particular call, but panic'd environments
+     * aren't useful to anyone.)
+     *
+     * Otherwise, panic the environment and overwrite the magic number so
+     * any thread of control attempting to connect (or racing with us) will
+     * back off and retry, or just die.
+     */
     if (renv->refcnt > 0 && !LF_ISSET(DB_FORCE) && !renv->panic)
         ret = EBUSY;
     else
         renv->panic = 1;
 
     /*
-	 * Unlock the environment (nobody should need this lock because
-	 * we've poisoned the pool) and detach from the environment.
-	 */
+     * Unlock the environment (nobody should need this lock because
+     * we've poisoned the pool) and detach from the environment.
+     */
     MUTEX_UNLOCK(env, renv->mtx_regenv);
 
     if ((t_ret = __env_detach(env, 0)) != 0 && ret == 0)
@@ -782,19 +782,19 @@ int __env_detach(ENV *env, int destroy)
     }
 
     /*
-	 * If a private region, return the memory to the heap.  Not needed for
-	 * filesystem-backed or system shared memory regions, that memory isn't
-	 * owned by any particular process.
-	 */
+     * If a private region, return the memory to the heap.  Not needed for
+     * filesystem-backed or system shared memory regions, that memory isn't
+     * owned by any particular process.
+     */
     if (destroy) {
         /*
-		 * Free the REGION array.
-		 *
-		 * The actual underlying region structure is allocated from the
-		 * primary shared region, and we're about to free it.  Save a
-		 * copy on our stack for the REGINFO to reference when it calls
-		 * down into the OS layer to release the shared memory segment.
-		 */
+         * Free the REGION array.
+         *
+         * The actual underlying region structure is allocated from the
+         * primary shared region, and we're about to free it.  Save a
+         * copy on our stack for the REGINFO to reference when it calls
+         * down into the OS layer to release the shared memory segment.
+         */
         rp = *infop->rp;
         infop->rp = &rp;
 
@@ -803,11 +803,11 @@ int __env_detach(ENV *env, int destroy)
     }
 
     /*
-	 * Set the ENV->reginfo field to NULL.  BDB uses the ENV->reginfo
-	 * field to decide if the underlying region can be accessed or needs
-	 * cleanup.  We're about to destroy what it references, so it needs to
-	 * be cleared.
-	 */
+     * Set the ENV->reginfo field to NULL.  BDB uses the ENV->reginfo
+     * field to decide if the underlying region can be accessed or needs
+     * cleanup.  We're about to destroy what it references, so it needs to
+     * be cleared.
+     */
     env->reginfo = NULL;
     env->thr_hashtab = NULL;
 
@@ -839,21 +839,21 @@ int __env_remove_env(ENV *env)
     dbenv = env->dbenv;
 
     /*
-	 * We do not want to hang on a mutex request, nor do we care about
-	 * panics.
-	 */
+     * We do not want to hang on a mutex request, nor do we care about
+     * panics.
+     */
     flags_orig = F_ISSET(dbenv, DB_ENV_NOLOCKING | DB_ENV_NOPANIC);
     F_SET(dbenv, DB_ENV_NOLOCKING | DB_ENV_NOPANIC);
 
     /*
-	 * This routine has to walk a nasty line between not looking into the
-	 * environment (which may be corrupted after an app or system crash),
-	 * and removing everything that needs removing.
-	 *
-	 * Connect to the environment: If we can't join the environment, we
-	 * guess it's because it doesn't exist.  Remove the underlying files,
-	 * at least.
-	 */
+     * This routine has to walk a nasty line between not looking into the
+     * environment (which may be corrupted after an app or system crash),
+     * and removing everything that needs removing.
+     *
+     * Connect to the environment: If we can't join the environment, we
+     * guess it's because it doesn't exist.  Remove the underlying files,
+     * at least.
+     */
     if (__env_attach(env, NULL, 0, 0) != 0)
         goto remfiles;
 
@@ -861,44 +861,44 @@ int __env_remove_env(ENV *env)
     renv = infop->primary;
 
     /*
-	 * Kill the environment, if it's not already dead.
-	 */
+     * Kill the environment, if it's not already dead.
+     */
     renv->panic = 1;
 
     /*
-	 * Walk the array of regions.  Connect to each region and disconnect
-	 * with the destroy flag set.  This shouldn't cause any problems, even
-	 * if the region is corrupted, because we never look inside the region
-	 * (with the single exception of mutex regions on systems where we have
-	 * to return resources to the underlying system).
-	 */
+     * Walk the array of regions.  Connect to each region and disconnect
+     * with the destroy flag set.  This shouldn't cause any problems, even
+     * if the region is corrupted, because we never look inside the region
+     * (with the single exception of mutex regions on systems where we have
+     * to return resources to the underlying system).
+     */
     for (rp = R_ADDR(infop, renv->region_off), i = 0; i < renv->region_cnt; ++i, ++rp) {
         if (rp->id == INVALID_REGION_ID || rp->type == REGION_TYPE_ENV)
             continue;
         /*
-		 * !!!
-		 * The REGION_CREATE_OK flag is set for Windows/95 -- regions
-		 * are zero'd out when the last reference to the region goes
-		 * away, in which case the underlying OS region code requires
-		 * callers be prepared to create the region in order to join it.
-		 */
+         * !!!
+         * The REGION_CREATE_OK flag is set for Windows/95 -- regions
+         * are zero'd out when the last reference to the region goes
+         * away, in which case the underlying OS region code requires
+         * callers be prepared to create the region in order to join it.
+         */
         memset(&reginfo, 0, sizeof(reginfo));
         reginfo.id = rp->id;
         reginfo.flags = REGION_CREATE_OK;
 
         /*
-		 * If we get here and can't attach and/or detach to the
-		 * region, it's a mess.  Ignore errors, there's nothing
-		 * we can do about them.
-		 */
+         * If we get here and can't attach and/or detach to the
+         * region, it's a mess.  Ignore errors, there's nothing
+         * we can do about them.
+         */
         if (__env_region_attach(env, &reginfo, 0, 0) != 0)
             continue;
 
 #ifdef HAVE_MUTEX_SYSTEM_RESOURCES
         /*
-		 * If destroying the mutex region, return any system
-		 * resources to the system.
-		 */
+         * If destroying the mutex region, return any system
+         * resources to the system.
+         */
         if (reginfo.type == REGION_TYPE_MUTEX)
             __mutex_resource_return(env, &reginfo);
 #endif
@@ -910,9 +910,9 @@ int __env_remove_env(ENV *env)
 
 remfiles:
     /*
-	 * Walk the list of files in the directory, unlinking files in the
-	 * Berkeley DB name space.
-	 */
+     * Walk the list of files in the directory, unlinking files in the
+     * Berkeley DB name space.
+     */
     __env_remove_file(env);
 
     F_CLR(dbenv, DB_ENV_NOLOCKING | DB_ENV_NOPANIC);
@@ -961,8 +961,8 @@ static void __env_remove_file(ENV *env)
         return;
 
     /*
-	 * Remove files from the region directory.
-	 */
+     * Remove files from the region directory.
+     */
     for (lastrm = -1, cnt = fcnt; --cnt >= 0;) {
         /* Skip anything outside our name space. */
         if (!IS_DB_FILE(names[cnt]))
@@ -983,9 +983,9 @@ static void __env_remove_file(ENV *env)
             continue;
 
         /*
-		 * Remove the primary environment region last, because it's
-		 * the key to this whole mess.
-		 */
+         * Remove the primary environment region last, because it's
+         * the key to this whole mess.
+         */
         if (strcmp(names[cnt], DB_REGION_ENV) == 0) {
             lastrm = cnt;
             continue;
@@ -994,14 +994,14 @@ static void __env_remove_file(ENV *env)
         /* Remove the file. */
         if (__db_appname(env, DB_APP_NONE, names[cnt], NULL, &path) == 0) {
             /*
-			 * Overwrite region files.  Temporary files would have
-			 * been maintained in encrypted format, so there's no
-			 * reason to overwrite them.  This is not an exact
-			 * check on the file being a region file, but it's
-			 * not likely to be wrong, and the worst thing that can
-			 * happen is we overwrite a file that didn't need to be
-			 * overwritten.
-			 */
+             * Overwrite region files.  Temporary files would have
+             * been maintained in encrypted format, so there's no
+             * reason to overwrite them.  This is not an exact
+             * check on the file being a region file, but it's
+             * not likely to be wrong, and the worst thing that can
+             * happen is we overwrite a file that didn't need to be
+             * overwritten.
+             */
             (void)__os_unlink(env, path, 1);
             __os_free(env, path);
         }
@@ -1028,9 +1028,9 @@ int __env_region_attach(ENV *env, REGINFO *infop, size_t init, size_t max)
     char buf[sizeof(DB_REGION_FMT) + 20];
 
     /*
-	 * Find or create a REGION structure for this region.  If we create
-	 * it, the REGION_CREATE flag will be set in the infop structure.
-	 */
+     * Find or create a REGION structure for this region.  If we create
+     * it, the REGION_CREATE flag will be set in the infop structure.
+     */
     F_CLR(infop, REGION_CREATE);
     if ((ret = __env_des_get(env, env->reginfo, infop, &rp)) != 0)
         return ret;
@@ -1040,9 +1040,9 @@ int __env_region_attach(ENV *env, REGINFO *infop, size_t init, size_t max)
     infop->id = rp->id;
 
     /*
-	 * __env_des_get may have created the region and reset the create
-	 * flag.  If we're creating the region, set the desired size.
-	 */
+     * __env_des_get may have created the region and reset the create
+     * flag.  If we're creating the region, set the desired size.
+     */
     if (F_ISSET(infop, REGION_CREATE)) {
         rp->alloc = rp->size = (roff_t)init;
         rp->max = (roff_t)max;
@@ -1056,20 +1056,20 @@ int __env_region_attach(ENV *env, REGINFO *infop, size_t init, size_t max)
         goto err;
 
     /*
-	 * Fault the pages into memory.  Note, do this BEFORE we initialize
-	 * anything because we're writing pages in created regions, not just
-	 * reading them.
-	 */
+     * Fault the pages into memory.  Note, do this BEFORE we initialize
+     * anything because we're writing pages in created regions, not just
+     * reading them.
+     */
     (void)__env_faultmem(env, infop->addr, rp->size, F_ISSET(infop, REGION_CREATE));
 
     /*
-	 * !!!
-	 * The underlying layer may have just decided that we are going
-	 * to create the region.  There are various system issues that
-	 * can result in a useless region that requires re-initialization.
-	 *
-	 * If we created the region, initialize it for allocation.
-	 */
+     * !!!
+     * The underlying layer may have just decided that we are going
+     * to create the region.  There are various system issues that
+     * can result in a useless region that requires re-initialization.
+     *
+     * If we created the region, initialize it for allocation.
+     */
     if (F_ISSET(infop, REGION_CREATE))
         __env_alloc_init(infop, rp->size);
 
@@ -1141,11 +1141,11 @@ int __env_region_detach(ENV *env, REGINFO *infop, int destroy)
     rp = infop->rp;
 
     /*
-	 * When discarding the regions as we shut down a database environment,
-	 * discard any allocated shared memory segments.  This is the last time
-	 * we use them, and db_region_destroy is the last region-specific call
-	 * we make.
-	 */
+     * When discarding the regions as we shut down a database environment,
+     * discard any allocated shared memory segments.  This is the last time
+     * we use them, and db_region_destroy is the last region-specific call
+     * we make.
+     */
     if (F_ISSET(env, ENV_PRIVATE) && infop->primary != NULL) {
         for (mem = infop->mem; mem != NULL; mem = next) {
             next = mem->next;
@@ -1180,10 +1180,10 @@ static int __env_sys_attach(ENV *env, REGINFO *infop, REGION *rp)
     int ret;
 
     /*
-	 * All regions are created on 8K boundaries out of sheer paranoia,
-	 * so we don't make some underlying VM unhappy. Make sure we don't
-	 * overflow or underflow.
-	 */
+     * All regions are created on 8K boundaries out of sheer paranoia,
+     * so we don't make some underlying VM unhappy. Make sure we don't
+     * overflow or underflow.
+     */
 #define OS_VMPAGESIZE (8 * 1024)
 #define OS_VMROUNDOFF(i)                                                                           \
     {                                                                                              \
@@ -1211,22 +1211,22 @@ static int __env_sys_attach(ENV *env, REGINFO *infop, REGION *rp)
 #endif
 
     /*
-	 * If a region is private, malloc the memory.
-	 *
-	 * !!!
-	 * If this fails because the region is too large to malloc, mmap(2)
-	 * using the MAP_ANON or MAP_ANONYMOUS flags would be an alternative.
-	 * I don't know of any architectures (yet!) where malloc is a problem.
-	 */
+     * If a region is private, malloc the memory.
+     *
+     * !!!
+     * If this fails because the region is too large to malloc, mmap(2)
+     * using the MAP_ANON or MAP_ANONYMOUS flags would be an alternative.
+     * I don't know of any architectures (yet!) where malloc is a problem.
+     */
     if (F_ISSET(env, ENV_PRIVATE)) {
 #if defined(HAVE_MUTEX_HPPA_MSEM_INIT)
         /*
-		 * !!!
-		 * There exist spinlocks that don't work in malloc memory, e.g.,
-		 * the HP/UX msemaphore interface.  If we don't have locks that
-		 * will work in malloc memory, we better not be private or not
-		 * be threaded.
-		 */
+         * !!!
+         * There exist spinlocks that don't work in malloc memory, e.g.,
+         * the HP/UX msemaphore interface.  If we don't have locks that
+         * will work in malloc memory, we better not be private or not
+         * be threaded.
+         */
         if (F_ISSET(env, ENV_THREAD)) {
             __db_errx(
                 env,
@@ -1253,10 +1253,10 @@ static int __env_sys_attach(ENV *env, REGINFO *infop, REGION *rp)
     infop->head = infop->addr;
 
     /*
-	 * We require that the memory is aligned to fix the largest integral
-	 * type.  Otherwise, multiple processes mapping the same shared region
-	 * would have to memcpy every value before reading it.
-	 */
+     * We require that the memory is aligned to fix the largest integral
+     * type.  Otherwise, multiple processes mapping the same shared region
+     * would have to memcpy every value before reading it.
+     */
     if (infop->addr != ALIGNP_INC(infop->addr, sizeof(uintmax_t))) {
         __db_errx(env, DB_STR("1552", "region memory was not correctly aligned"));
         (void)__env_sys_detach(env, infop, F_ISSET(infop, REGION_CREATE));
@@ -1297,17 +1297,17 @@ static int __env_des_get(ENV *env, REGINFO *env_infop, REGINFO *infop, REGION **
     renv = env_infop->primary;
 
     /*
-	 * If the caller wants to join a region, walk through the existing
-	 * regions looking for a matching ID (if ID specified) or matching
-	 * type (if type specified).  If we return based on a matching type
-	 * return the "primary" region, that is, the first region that was
-	 * created of this type.
-	 *
-	 * Track the first empty slot and maximum region ID for new region
-	 * allocation.
-	 *
-	 * MaxID starts at REGION_ID_ENV, the ID of the primary environment.
-	 */
+     * If the caller wants to join a region, walk through the existing
+     * regions looking for a matching ID (if ID specified) or matching
+     * type (if type specified).  If we return based on a matching type
+     * return the "primary" region, that is, the first region that was
+     * created of this type.
+     *
+     * Track the first empty slot and maximum region ID for new region
+     * allocation.
+     *
+     * MaxID starts at REGION_ID_ENV, the ID of the primary environment.
+     */
     maxid = REGION_ID_ENV;
     empty_slot = first_type = NULL;
     for (rp = R_ADDR(env_infop, renv->region_off), i = 0; i < renv->region_cnt; ++i, ++rp) {
@@ -1338,32 +1338,32 @@ static int __env_des_get(ENV *env, REGINFO *env_infop, REGINFO *infop, REGION **
     }
 
     /*
-	 * If we didn't find a region and we don't have permission to create
-	 * the region, fail.  The caller generates any error message.
-	 */
+     * If we didn't find a region and we don't have permission to create
+     * the region, fail.  The caller generates any error message.
+     */
     if (!F_ISSET(infop, REGION_CREATE_OK))
         return ENOENT;
 
     /*
-	 * If we didn't find a region and don't have room to create the region
-	 * fail with an error message, there's a sizing problem.
-	 */
+     * If we didn't find a region and don't have room to create the region
+     * fail with an error message, there's a sizing problem.
+     */
     if (empty_slot == NULL) {
         __db_errx(env, DB_STR("1553", "no room remaining for additional REGIONs"));
         return ENOENT;
     }
 
     /*
-	 * Initialize a REGION structure for the caller.  If id was set, use
-	 * that value, otherwise we use the next available ID.
-	 */
+     * Initialize a REGION structure for the caller.  If id was set, use
+     * that value, otherwise we use the next available ID.
+     */
     memset(empty_slot, 0, sizeof(REGION));
     empty_slot->segid = INVALID_REGION_SEGID;
 
     /*
-	 * Set the type and ID; if no region ID was specified,
-	 * allocate one.
-	 */
+     * Set the type and ID; if no region ID was specified,
+     * allocate one.
+     */
     empty_slot->type = infop->type;
     empty_slot->id = infop->id == INVALID_REGION_ID ? maxid + 1 : infop->id;
 
@@ -1394,20 +1394,20 @@ static int __env_faultmem( ENV *env, void *addr, size_t size, int created)
         return 0;
 
     /*
-	 * It's sometimes significantly faster to page-fault in all of the
-	 * region's pages before we run the application, as we see nasty
-	 * side-effects when we page-fault while holding various locks, i.e.,
-	 * the lock takes a long time to acquire because of the underlying
-	 * page fault, and the other threads convoy behind the lock holder.
-	 *
-	 * If we created the region, we write a non-zero value so that the
-	 * system can't cheat.  If we're just joining the region, we can
-	 * only read the value and try to confuse the compiler sufficiently
-	 * that it doesn't figure out that we're never really using it.
-	 *
-	 * Touch every page (assuming pages are 512B, the smallest VM page
-	 * size used in any general purpose processor).
-	 */
+     * It's sometimes significantly faster to page-fault in all of the
+     * region's pages before we run the application, as we see nasty
+     * side-effects when we page-fault while holding various locks, i.e.,
+     * the lock takes a long time to acquire because of the underlying
+     * page fault, and the other threads convoy behind the lock holder.
+     *
+     * If we created the region, we write a non-zero value so that the
+     * system can't cheat.  If we're just joining the region, we can
+     * only read the value and try to confuse the compiler sufficiently
+     * that it doesn't figure out that we're never really using it.
+     *
+     * Touch every page (assuming pages are 512B, the smallest VM page
+     * size used in any general purpose processor).
+     */
     ret = 0;
     if (F_ISSET(env->dbenv, DB_ENV_REGION_INIT)) {
         if (created)

@@ -120,8 +120,8 @@ typedef struct _btmeta33 {
     uint8_t chksum[DB_MAC_KEY]; /* 496-511: Page chksum */
 
     /*
-	 * Minimum page size is 512.
-	 */
+     * Minimum page size is 512.
+     */
 } BTMETA33, BTMETA;
 
 /************************************************************************
@@ -149,8 +149,8 @@ typedef struct _hashmeta33 {
     uint8_t chksum[DB_MAC_KEY]; /* 496-511: Page chksum */
 
     /*
-	 * Minimum page size is 512.
-	 */
+     * Minimum page size is 512.
+     */
 } HMETA33, HMETA;
 
 /************************************************************************
@@ -175,8 +175,8 @@ typedef struct _heapmeta {
     uint8_t chksum[DB_MAC_KEY]; /* 496-511: Page chksum */
 
     /*
-	 * Minimum page size is 512.
-	 */
+     * Minimum page size is 512.
+     */
 } HEAPMETA;
 
 /************************************************************************
@@ -202,8 +202,8 @@ typedef struct _qmeta33 {
     uint8_t iv[DB_IV_BYTES];    /* 476-495: Crypto IV */
     uint8_t chksum[DB_MAC_KEY]; /* 496-511: Page chksum */
                                  /*
-	 * Minimum page size is 512.
-	 */
+     * Minimum page size is 512.
+     */
 } QMETA33, QMETA;
 
 /*
@@ -251,8 +251,8 @@ typedef struct __pg_crypto {
     uint8_t chksum[DB_MAC_KEY]; /* 28-47: Checksum */
     uint8_t iv[DB_IV_BYTES];    /* 48-63: IV */
                                  /* !!!
-	 * Must be 16-byte aligned for crypto
-	 */
+     * Must be 16-byte aligned for crypto
+     */
 } PG_CRYPTO;
 
 typedef struct _db_page {
@@ -264,13 +264,13 @@ typedef struct _db_page {
     db_indx_t hf_offset; /* 22-23: High free byte page offset. */
 
     /*
-	 * The btree levels are numbered from the leaf to the root, starting
-	 * with 1, so the leaf is level 1, its parent is level 2, and so on.
-	 * We maintain this level on all btree pages, but the only place that
-	 * we actually need it is on the root page.  It would not be difficult
-	 * to hide the byte on the root page once it becomes an internal page,
-	 * so we could get this byte back if we needed it for something else.
-	 */
+     * The btree levels are numbered from the leaf to the root, starting
+     * with 1, so the leaf is level 1, its parent is level 2, and so on.
+     * We maintain this level on all btree pages, but the only place that
+     * we actually need it is on the root page.  It would not be difficult
+     * to hide the byte on the root page once it becomes an internal page,
+     * so we could get this byte back if we needed it for something else.
+     */
 #define LEAFLEVEL 1
 #define MAXBTREELEVEL 255
     uint8_t level; /*    24: Btree tree level. */

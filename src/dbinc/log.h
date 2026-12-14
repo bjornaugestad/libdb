@@ -48,9 +48,9 @@ struct __fname {
     uint8_t ufid[DB_FILE_ID_LEN]; /* Unique file id. */
 
     uint32_t create_txnid; /*
-					 * Txn ID of the DB create, stored so
-					 * we can log it at register time.
-					 */
+                     * Txn ID of the DB create, stored so
+                     * we can log it at register time.
+                     */
     db_mutex_t mutex;      /* mutex from db handle. */
                            /* number of txn referencing + 1 for the db handle. */
     uint32_t txn_ref;
@@ -118,8 +118,8 @@ typedef struct __log_persist LOGP;
  */
 struct __db_log {
     /*
-	 * These fields need to be protected for multi-threaded support.
-	 */
+     * These fields need to be protected for multi-threaded support.
+     */
     db_mutex_t mtx_dbreg; /* Mutex for thread protection. */
 
     DB_ENTRY *dbentry; /* Recovery file-id mapping. */
@@ -127,9 +127,9 @@ struct __db_log {
     int32_t dbentry_cnt; /* Entries.  Grows by DB_GROW_SIZE. */
 
     /*
-	 * These fields are only accessed when the region lock is held, so
-	 * they do not have to be protected by the thread lock as well.
-	 */
+     * These fields are only accessed when the region lock is held, so
+     * they do not have to be protected by the thread lock as well.
+     */
     uint32_t lfname;     /* Log file "name". */
     DB_FH *lfhp;         /* Log file handle. */
     time_t lf_timestamp; /* Log file timestamp. */
@@ -145,7 +145,7 @@ struct __db_log {
 #define DBLOG_DSYNC 0x04      /* Set OS_DSYNC on the log. */
 #define DBLOG_FORCE_OPEN                                                                           \
     0x08                      /* Force the DB open even if it appears
-					 * to be deleted. */
+                     * to be deleted. */
 #define DBLOG_INMEMORY 0x10   /* Logging is in memory. */
 #define DBLOG_OPENFILES 0x20  /* Prepared files need to be open. */
 #define DBLOG_RECOVER 0x40    /* We are in recovery. */
@@ -237,17 +237,17 @@ struct __log {             /* SHARED */
     uint32_t free_fids_alloced; /* N free fid slots allocated. */
 
     /*
-	 * The lsn LSN is the file offset that we're about to write and which
-	 * we will return to the user.
-	 */
+     * The lsn LSN is the file offset that we're about to write and which
+     * we will return to the user.
+     */
     DB_LSN lsn; /* LSN at current file offset. */
 
     /*
-	 * The f_lsn LSN is the LSN (returned to the user) that "owns" the
-	 * first byte of the buffer.  If the record associated with the LSN
-	 * spans buffers, it may not reflect the physical file location of
-	 * the first byte of the buffer.
-	 */
+     * The f_lsn LSN is the LSN (returned to the user) that "owns" the
+     * first byte of the buffer.  If the record associated with the LSN
+     * spans buffers, it may not reflect the physical file location of
+     * the first byte of the buffer.
+     */
     DB_LSN f_lsn;    /* LSN of first byte in the buffer. */
     db_size_t b_off; /* Current offset in the buffer. */
     uint32_t w_off;  /* Current write offset in the file. */
@@ -255,13 +255,13 @@ struct __log {             /* SHARED */
 
     DB_LSN active_lsn; /* Oldest active LSN in the buffer. */
     db_size_t a_off;   /* Offset in the buffer of first active
-					   file. */
+                       file. */
 
     /*
-	 * The s_lsn LSN is the last LSN that we know is on disk, not just
-	 * written, but synced.  This field is protected by the flush mutex
-	 * rather than by the region mutex.
-	 */
+     * The s_lsn LSN is the last LSN that we know is on disk, not just
+     * written, but synced.  This field is protected by the flush mutex
+     * rather than by the region mutex.
+     */
     db_mutex_t mtx_flush; /* Mutex guarding flushing. */
     int32_t in_flush;     /* Log flush in progress. */
     DB_LSN s_lsn;         /* LSN of the last sync. */
@@ -269,36 +269,36 @@ struct __log {             /* SHARED */
     DB_LOG_STAT stat; /* Log statistics. */
 
     /*
-	 * This timestamp is updated anytime someone unlinks log
-	 * files.  This can happen when calling __log_vtruncate
-	 * or replication internal init when it unlinks log files.
-	 *
-	 * The timestamp is used so that other processes that might
-	 * have file handles to log files know to close/reopen them
-	 * so they're not potentially writing to now-removed files.
-	 */
+     * This timestamp is updated anytime someone unlinks log
+     * files.  This can happen when calling __log_vtruncate
+     * or replication internal init when it unlinks log files.
+     *
+     * The timestamp is used so that other processes that might
+     * have file handles to log files know to close/reopen them
+     * so they're not potentially writing to now-removed files.
+     */
     time_t timestamp; /* Log trunc timestamp. */
 
     /*
-	 * !!!
-	 * NOTE: the next group of fields are NOT protected by the log
-	 * region lock.  They are protected by REP->mtx_clientdb.  If you
-	 * need access to both, you must acquire REP->mtx_clientdb
-	 * before acquiring the log region lock.
-	 *
-	 * The waiting_lsn is used by the replication system.  It is the
-	 * first LSN that we are holding without putting in the log, because
-	 * we received one or more log records out of order.  Associated with
-	 * the waiting_lsn is the number of log records that we still have to
-	 * receive before we decide that we should request it again.
-	 *
-	 * The max_wait_lsn is used to control retransmission in the face
-	 * of dropped messages.  If we are requesting all records from the
-	 * current gap (i.e., chunk of the log that we are missing), then
-	 * the max_wait_lsn contains the first LSN that we are known to have
-	 * in the __db.rep.db.  If we requested only a single record, then
-	 * the max_wait_lsn has the LSN of that record we requested.
-	 */
+     * !!!
+     * NOTE: the next group of fields are NOT protected by the log
+     * region lock.  They are protected by REP->mtx_clientdb.  If you
+     * need access to both, you must acquire REP->mtx_clientdb
+     * before acquiring the log region lock.
+     *
+     * The waiting_lsn is used by the replication system.  It is the
+     * first LSN that we are holding without putting in the log, because
+     * we received one or more log records out of order.  Associated with
+     * the waiting_lsn is the number of log records that we still have to
+     * receive before we decide that we should request it again.
+     *
+     * The max_wait_lsn is used to control retransmission in the face
+     * of dropped messages.  If we are requesting all records from the
+     * current gap (i.e., chunk of the log that we are missing), then
+     * the max_wait_lsn contains the first LSN that we are known to have
+     * in the __db.rep.db.  If we requested only a single record, then
+     * the max_wait_lsn has the LSN of that record we requested.
+     */
     /* BEGIN fields protected by rep->mtx_clientdb. */
     DB_LSN waiting_lsn;       /* First log record after a gap. */
     DB_LSN verify_lsn;        /* LSN we are waiting to verify. */
@@ -310,19 +310,19 @@ struct __log {             /* SHARED */
     db_timespec rcvd_ts;      /* Initial received time to wait. */
     db_timespec last_ts;      /* Last time of insert in temp db. */
     /*
-	 * The ready_lsn is also used by the replication system.  It is the
-	 * next LSN we expect to receive.  It's normally equal to "lsn",
-	 * except at the beginning of a log file, at which point it's set
-	 * to the LSN of the first record of the new file (after the
-	 * header), rather than to 0.
-	 */
+     * The ready_lsn is also used by the replication system.  It is the
+     * next LSN we expect to receive.  It's normally equal to "lsn",
+     * except at the beginning of a log file, at which point it's set
+     * to the LSN of the first record of the new file (after the
+     * header), rather than to 0.
+     */
     DB_LSN ready_lsn;
     /*
-	 * The bulk_buf is used by replication for bulk transfer.  While this
-	 * is protected by REP->mtx_clientdb, this doesn't contend with the
-	 * above fields because the above are used by clients and the bulk
-	 * fields below are used by a master.
-	 */
+     * The bulk_buf is used by replication for bulk transfer.  While this
+     * is protected by REP->mtx_clientdb, this doesn't contend with the
+     * above fields because the above are used by clients and the bulk
+     * fields below are used by a master.
+     */
     roff_t bulk_buf;     /* Bulk transfer buffer in region. */
     roff_t bulk_off;     /* Current offset into bulk buffer. */
     uint32_t bulk_len;   /* Length of buffer. */
@@ -330,12 +330,12 @@ struct __log {             /* SHARED */
     /* END fields protected by rep->mtx_clientdb. */
 
     /*
-	 * During initialization, the log system walks forward through the
-	 * last log file to find its end.  If it runs into a checkpoint
-	 * while it's doing so, it caches it here so that the transaction
-	 * system doesn't need to walk through the file again on its
-	 * initialization.
-	 */
+     * During initialization, the log system walks forward through the
+     * last log file to find its end.  If it runs into a checkpoint
+     * while it's doing so, it caches it here so that the transaction
+     * system doesn't need to walk through the file again on its
+     * initialization.
+     */
     DB_LSN cached_ckp_lsn;
 
     uint32_t regionmax; /* Configured size of the region. */
@@ -349,9 +349,9 @@ struct __log {             /* SHARED */
     int filemode; /* Log file permissions mode. */
 
     /*
-	 * DB_LOG_AUTOREMOVE and DB_LOG_INMEMORY: not protected by a mutex,
-	 * all we care about is if they're zero or non-zero.
-	 */
+     * DB_LOG_AUTOREMOVE and DB_LOG_INMEMORY: not protected by a mutex,
+     * all we care about is if they're zero or non-zero.
+     */
     int32_t db_log_autoremove;
     int32_t db_log_inmemory;
 
@@ -362,22 +362,22 @@ struct __log {             /* SHARED */
 
 #ifdef HAVE_HANDOFF_TRACE
     /*
-	 * Monotonic flush-round counter, bumped under mtx_region by whichever
-	 * thread completes a flush and its wake pass.  A waiter reads it when
-	 * it enqueues and again when it has the region lock back, and the
-	 * difference is exactly how many rounds it sat through -- the fairness
-	 * metric.  Present only in an --enable-handoff-trace build, which
-	 * deliberately changes this region's env_sig signature so an
-	 * instrumented library cannot be mixed with a stock one.
-	 */
+     * Monotonic flush-round counter, bumped under mtx_region by whichever
+     * thread completes a flush and its wake pass.  A waiter reads it when
+     * it enqueues and again when it has the region lock back, and the
+     * difference is exactly how many rounds it sat through -- the fairness
+     * metric.  Present only in an --enable-handoff-trace build, which
+     * deliberately changes this region's env_sig signature so an
+     * instrumented library cannot be mixed with a stock one.
+     */
     u_int64_t hoff_round;
 #endif
 
     /*
-	 * In-memory logs maintain a list of the start positions of all log
-	 * files currently active in the in-memory buffer.  This is to make the
-	 * lookup from LSN to log buffer offset efficient.
-	 */
+     * In-memory logs maintain a list of the start positions of all log
+     * files currently active in the in-memory buffer.  This is to make the
+     * lookup from LSN to log buffer offset efficient.
+     */
     SH_TAILQ_HEAD(__logfile) logfiles;
     SH_TAILQ_HEAD(__free_logfile) free_logfiles;
 };

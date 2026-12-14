@@ -44,9 +44,9 @@ int __env_dbrename_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
     ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->dbrename");
 
     /*
-	 * The actual argument checking is simple, do it inline, outside of
-	 * the replication block.
-	 */
+     * The actual argument checking is simple, do it inline, outside of
+     * the replication block.
+     */
     if ((ret = __db_fchk(env, "DB->rename", flags, DB_AUTO_COMMIT | DB_NOSYNC)) != 0)
         return ret;
 
@@ -63,9 +63,9 @@ int __env_dbrename_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
     }
 
     /*
-	 * Create local transaction as necessary, check for consistent
-	 * transaction usage.
-	 */
+     * Create local transaction as necessary, check for consistent
+     * transaction usage.
+     */
     if (IS_ENV_AUTO_COMMIT(env, txn, flags)) {
         if ((ret = __db_txn_auto_init(env, ip, &txn)) != 0)
             goto err;
@@ -84,20 +84,20 @@ int __env_dbrename_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
 
     if (txn_local) {
         /*
-		 * We created the DBP here and when we commit/abort, we'll
-		 * release all the transactional locks, including the handle
-		 * lock; mark the handle cleared explicitly.
-		 */
+         * We created the DBP here and when we commit/abort, we'll
+         * release all the transactional locks, including the handle
+         * lock; mark the handle cleared explicitly.
+         */
         LOCK_INIT(dbp->handle_lock);
         dbp->locker = NULL;
     } else if (IS_REAL_TXN(txn)) {
         /*
-		 * We created this handle locally so we need to close it and
-		 * clean it up.  Unfortunately, it's holding transactional
-		 * or CDS group locks that need to persist until the end of
-		 * transaction.  If we invalidate the locker (dbp->locker),
-		 * then the close won't free these locks prematurely.
-		 */
+         * We created this handle locally so we need to close it and
+         * clean it up.  Unfortunately, it's holding transactional
+         * or CDS group locks that need to persist until the end of
+         * transaction.  If we invalidate the locker (dbp->locker),
+         * then the close won't free these locks prematurely.
+         */
         dbp->locker = NULL;
     }
 
@@ -106,14 +106,14 @@ err:
         ret = t_ret;
 
     /*
-	 * We never opened this dbp for real, so don't include a transaction
-	 * handle, and use NOSYNC to avoid calling into mpool.
-	 *
-	 * !!!
-	 * Note we're reversing the order of operations: we started the txn and
-	 * then opened the DB handle; we're resolving the txn and then closing
-	 * closing the DB handle -- it's safer.
-	 */
+     * We never opened this dbp for real, so don't include a transaction
+     * handle, and use NOSYNC to avoid calling into mpool.
+     *
+     * !!!
+     * Note we're reversing the order of operations: we started the txn and
+     * then opened the DB handle; we're resolving the txn and then closing
+     * closing the DB handle -- it's safer.
+     */
     if (dbp != NULL && (t_ret = __db_close(dbp, NULL, DB_NOSYNC)) != 0 && ret == 0)
         ret = t_ret;
 
@@ -142,15 +142,15 @@ int __db_rename_pp(DB *dbp, const char *name, const char *subdb, const char *new
     handle_check = 0;
 
     /*
-	 * Validate arguments, continuing to destroy the handle on failure.
-	 *
-	 * Cannot use DB_ILLEGAL_AFTER_OPEN directly because it returns.
-	 *
-	 * !!!
-	 * We have a serious problem if we're here with a handle used to open
-	 * a database -- we'll destroy the handle, and the application won't
-	 * ever be able to close the database.
-	 */
+     * Validate arguments, continuing to destroy the handle on failure.
+     *
+     * Cannot use DB_ILLEGAL_AFTER_OPEN directly because it returns.
+     *
+     * !!!
+     * We have a serious problem if we're here with a handle used to open
+     * a database -- we'll destroy the handle, and the application won't
+     * ever be able to close the database.
+     */
     if (F_ISSET(dbp, DB_AM_OPEN_CALLED))
         return (__db_mi_open(env, "DB->rename", 1));
 
@@ -232,10 +232,10 @@ int __db_rename_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
     }
 
     /*
-	 * From here on down, this pertains to files or in-memory databases.
-	 *
-	 * Find the real name of the file.
-	 */
+     * From here on down, this pertains to files or in-memory databases.
+     *
+     * Find the real name of the file.
+     */
     if (F_ISSET(dbp, DB_AM_INMEM)) {
         old = (char *)subdb;
         real_name = (char *)subdb;
@@ -254,13 +254,13 @@ int __db_rename_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
         goto err;
 
     /*
-	 * The transactional case and non-transactional case are
-	 * quite different.  In the non-transactional case, we simply
-	 * do the rename.  In the transactional case, since we need
-	 * the ability to back out and maintain locking, we have to
-	 * create a temporary object as a placeholder.  This is all
-	 * taken care of in the fop layer.
-	 */
+     * The transactional case and non-transactional case are
+     * quite different.  In the non-transactional case, we simply
+     * do the rename.  In the transactional case, since we need
+     * the ability to back out and maintain locking, we have to
+     * create a temporary object as a placeholder.  This is all
+     * taken care of in the fop layer.
+     */
     if (IS_REAL_TXN(txn)) {
         if ((ret = __fop_dummy(dbp, txn, old, newname)) != 0)
             goto err;
@@ -270,9 +270,9 @@ int __db_rename_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
     }
 
     /*
-	 * I am pretty sure that we haven't gotten a dbreg id, so calling
-	 * dbreg_filelist_update is not necessary.
-	 */
+     * I am pretty sure that we haven't gotten a dbreg id, so calling
+     * dbreg_filelist_update is not necessary.
+     */
     DB_ASSERT(env, dbp->log_filename == NULL || dbp->log_filename->id == DB_LOGFILEID_INVALID);
 
     DB_TEST_RECOVERY(dbp, DB_TEST_POSTDESTROY, ret, newname);
@@ -302,17 +302,17 @@ static int __db_subdb_rename(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const cha
     env = dbp->env;
 
     /*
-	 * We have not opened this dbp so it isn't marked as a subdb,
-	 * but it ought to be.
-	 */
+     * We have not opened this dbp so it isn't marked as a subdb,
+     * but it ought to be.
+     */
     F_SET(dbp, DB_AM_SUBDB);
 
     /*
-	 * Rename the entry in the main database.  We need to first
-	 * get the meta-data page number (via MU_OPEN) so that we can
-	 * read the meta-data page and obtain a handle lock.  Once we've
-	 * done that, we can proceed to do the rename in the master.
-	 */
+     * Rename the entry in the main database.  We need to first
+     * get the meta-data page number (via MU_OPEN) so that we can
+     * read the meta-data page and obtain a handle lock.  Once we've
+     * done that, we can proceed to do the rename in the master.
+     */
     if ((ret = __db_master_open(dbp, ip, txn, name, 0, 0, &mdbp)) != 0)
         goto err;
 

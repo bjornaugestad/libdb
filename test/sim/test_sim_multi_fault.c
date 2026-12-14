@@ -91,9 +91,9 @@ uint64_t seed;
     __db_sim_activate(seed);
     __db_sim_wb_enable(1);
     /* Latency on from the start (a slow disk, always graceful).  ENOSPC
-	 * is armed AFTER the DB is created + a durable prefix is written (so
-	 * the create/meta writes are not failed), modelling a disk that fills
-	 * mid-workload. */
+     * is armed AFTER the DB is created + a durable prefix is written (so
+     * the create/meta writes are not failed), modelling a disk that fills
+     * mid-workload. */
     __db_sim_io_faults_enable(1000, 30000, 0); /* 1-30us latency */
 
     if ((ret = db_env_create(&env, 0)) != 0)
@@ -146,7 +146,7 @@ uint64_t seed;
     }
 
     /* Disarm ENOSPC so the crash truncation is clean, then drop
-	 * un-fsync'd bytes and exit. */
+     * un-fsync'd bytes and exit. */
     __db_sim_io_enospc_enable(0);
     __db_sim_io_faults_disable();
     SIM_CRASH_EXIT();
@@ -231,7 +231,7 @@ char *argv[];
            (unsigned long long)seed);
 
     /* Hard invariants: no observed-committed txn lost, no silently-wrong
-	 * data, no uncommitted survivor, tree clean -- under latency+ENOSPC. */
+     * data, no uncommitted survivor, tree clean -- under latency+ENOSPC. */
     if (missing != 0 || silent_bad != 0 || saw_uncommitted != 0) {
         fprintf(stderr,
                 "test_sim_multi_fault: FAIL -- missing=%d "

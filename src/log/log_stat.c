@@ -250,9 +250,9 @@ static int __log_print_all(ENV *env, uint32_t flags)
     STAT_LSN("last sync LSN", &lp->s_lsn);
 
     /*
-	 * Don't display the replication fields here, they're displayed as part
-	 * of the replication statistics.
-	 */
+     * Don't display the replication fields here, they're displayed as part
+     * of the replication statistics.
+     */
 
     STAT_LSN("cached checkpoint LSN", &lp->cached_ckp_lsn);
 

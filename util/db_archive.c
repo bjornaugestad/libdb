@@ -81,11 +81,11 @@ char *argv[];
             return EXIT_SUCCESS;
         case 'v':
             /*
-			 * !!!
-			 * The verbose flag no longer actually does anything,
-			 * but it's left rather than adding it back at some
-			 * future date.
-			 */
+             * !!!
+             * The verbose flag no longer actually does anything,
+             * but it's left rather than adding it back at some
+             * future date.
+             */
             verbose = 1;
             break;
         case '?':
@@ -102,9 +102,9 @@ char *argv[];
     __db_util_siginit();
 
     /*
-	 * Create an environment object and initialize it for error
-	 * reporting.
-	 */
+     * Create an environment object and initialize it for error
+     * reporting.
+     */
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "%s: db_env_create: %s\n", progname, db_strerror(ret));
         goto err;
@@ -118,9 +118,9 @@ char *argv[];
         goto err;
     }
     /*
-	 * If attaching to a pre-existing environment fails, create a
-	 * private one and try again.
-	 */
+     * If attaching to a pre-existing environment fails, create a
+     * private one and try again.
+     */
     if ((ret = dbenv->open(dbenv, home, DB_USE_ENVIRON, 0)) != 0 &&
         (ret == DB_VERSION_MISMATCH || ret == DB_REP_LOCKOUT ||
          (ret = dbenv->open(dbenv, home, DB_CREATE | DB_INIT_LOG | DB_PRIVATE | DB_USE_ENVIRON,

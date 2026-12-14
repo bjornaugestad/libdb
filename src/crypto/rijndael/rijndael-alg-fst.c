@@ -762,9 +762,9 @@ void __db_rijndaelEncrypt(
 #endif /* ?FULL_UNROLL */
 
     /*
-	 * map byte array block to cipher state
-	 * and add initial round key:
-	 */
+     * map byte array block to cipher state
+     * and add initial round key:
+     */
     s0 = GETU32(pt) ^ rk[0];
     s1 = GETU32(pt + 4) ^ rk[1];
     s2 = GETU32(pt + 8) ^ rk[2];
@@ -858,8 +858,8 @@ void __db_rijndaelEncrypt(
     rk += Nr << 2;
 #else  /* !FULL_UNROLL */
     /*
-	 * Nr - 1 full rounds:
-	 */
+     * Nr - 1 full rounds:
+     */
     r = Nr >> 1;
     for (;;) {
         t0 = Te0[(s0 >> 24)] ^ Te1[(s1 >> 16) & 0xff] ^ Te2[(s2 >> 8) & 0xff] ^ Te3[(s3) & 0xff] ^
@@ -887,9 +887,9 @@ void __db_rijndaelEncrypt(
     }
 #endif /* ?FULL_UNROLL */
        /*
-	 * apply last round and
-	 * map cipher state to byte array block:
-	 */
+     * apply last round and
+     * map cipher state to byte array block:
+     */
     s0 = (Te4[(t0 >> 24)] & 0xff000000) ^ (Te4[(t1 >> 16) & 0xff] & 0x00ff0000) ^
          (Te4[(t2 >> 8) & 0xff] & 0x0000ff00) ^ (Te4[(t3) & 0xff] & 0x000000ff) ^ rk[0];
     PUTU32(ct, s0);
@@ -921,9 +921,9 @@ void __db_rijndaelDecrypt(
 #endif /* ?FULL_UNROLL */
 
     /*
-	 * map byte array block to cipher state
-	 * and add initial round key:
-	 */
+     * map byte array block to cipher state
+     * and add initial round key:
+     */
     s0 = GETU32(ct) ^ rk[0];
     s1 = GETU32(ct + 4) ^ rk[1];
     s2 = GETU32(ct + 8) ^ rk[2];
@@ -1046,9 +1046,9 @@ void __db_rijndaelDecrypt(
     }
 #endif /* ?FULL_UNROLL */
        /*
-	 * apply last round and
-	 * map cipher state to byte array block:
-	 */
+     * apply last round and
+     * map cipher state to byte array block:
+     */
     s0 = (Td4[(t0 >> 24)] & 0xff000000) ^ (Td4[(t3 >> 16) & 0xff] & 0x00ff0000) ^
          (Td4[(t2 >> 8) & 0xff] & 0x0000ff00) ^ (Td4[(t1) & 0xff] & 0x000000ff) ^ rk[0];
     PUTU32(pt, s0);
@@ -1079,9 +1079,9 @@ int rounds;
     u32 s0, s1, s2, s3, t0, t1, t2, t3;
 
     /*
-	 * map byte array block to cipher state
-	 * and add initial round key:
-	 */
+     * map byte array block to cipher state
+     * and add initial round key:
+     */
     s0 = GETU32(block) ^ rk[0];
     s1 = GETU32(block + 4) ^ rk[1];
     s2 = GETU32(block + 8) ^ rk[2];
@@ -1089,8 +1089,8 @@ int rounds;
     rk += 4;
 
     /*
-	 * Nr - 1 full rounds:
-	 */
+     * Nr - 1 full rounds:
+     */
     for (r = (rounds < Nr ? rounds : Nr - 1); r > 0; r--) {
         t0 = Te0[(s0 >> 24)] ^ Te1[(s1 >> 16) & 0xff] ^ Te2[(s2 >> 8) & 0xff] ^ Te3[(s3) & 0xff] ^
              rk[0];
@@ -1109,9 +1109,9 @@ int rounds;
     }
 
     /*
-	 * apply last round and
-	 * map cipher state to byte array block:
-	 */
+     * apply last round and
+     * map cipher state to byte array block:
+     */
     if (rounds == Nr) {
         t0 = (Te4[(s0 >> 24)] & 0xff000000) ^ (Te4[(s1 >> 16) & 0xff] & 0x00ff0000) ^
              (Te4[(s2 >> 8) & 0xff] & 0x0000ff00) ^ (Te4[(s3) & 0xff] & 0x000000ff) ^ rk[0];
@@ -1148,9 +1148,9 @@ int rounds;
     u32 s0, s1, s2, s3, t0, t1, t2, t3;
 
     /*
-	 * map byte array block to cipher state
-	 * and add initial round key:
-	 */
+     * map byte array block to cipher state
+     * and add initial round key:
+     */
     s0 = GETU32(block) ^ rk[0];
     s1 = GETU32(block + 4) ^ rk[1];
     s2 = GETU32(block + 8) ^ rk[2];
@@ -1158,8 +1158,8 @@ int rounds;
     rk += 4;
 
     /*
-	 * Nr - 1 full rounds:
-	 */
+     * Nr - 1 full rounds:
+     */
     for (r = (rounds < Nr ? rounds : Nr) - 1; r > 0; r--) {
         t0 = Td0[(s0 >> 24)] ^ Td1[(s3 >> 16) & 0xff] ^ Td2[(s2 >> 8) & 0xff] ^ Td3[(s1) & 0xff] ^
              rk[0];
@@ -1178,9 +1178,9 @@ int rounds;
     }
 
     /*
-	 * complete the last round and
-	 * map cipher state to byte array block:
-	 */
+     * complete the last round and
+     * map cipher state to byte array block:
+     */
     t0 = (Td4[(s0 >> 24)] & 0xff000000) ^ (Td4[(s3 >> 16) & 0xff] & 0x00ff0000) ^
          (Td4[(s2 >> 8) & 0xff] & 0x0000ff00) ^ (Td4[(s1) & 0xff] & 0x000000ff);
     t1 = (Td4[(s1 >> 24)] & 0xff000000) ^ (Td4[(s0 >> 16) & 0xff] & 0x00ff0000) ^

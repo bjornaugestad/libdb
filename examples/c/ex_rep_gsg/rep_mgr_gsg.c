@@ -88,7 +88,7 @@ main(int argc, char *argv[])
     my_app_data.is_master = 0;  /* Assume that we start as a replica */
 
     if ((ret = create_env(progname, &dbenv)) != 0)
-	goto err;
+    goto err;
 
     /* Make APP_DATA available through the environment handle. */
     dbenv->app_private = &my_app_data;
@@ -102,80 +102,80 @@ main(int argc, char *argv[])
 
     /* Collect the command line options. */
     while ((ch = getopt(argc, argv, "h:l:L:p:r:")) != EOF)
-	switch (ch) {
-	case 'h':
-	    home = optarg;
-	    break;
-	/* Set the host and port used by this environment. */
-	case 'L':
-	    is_group_creator = 1; /* FALLTHROUGH */
-	case 'l':
-	    host = strtok(optarg, ":");
-	    if ((portstr = strtok(NULL, ":")) == NULL) {
-		fprintf(stderr, "Bad host specification.\n");
-		goto err;
-	    }
-	    port = (unsigned short)atoi(portstr);
-	    if ((ret =
-	      dbenv->repmgr_site(dbenv, host, port, &dbsite, 0)) != 0){
-		fprintf(stderr, "Could not set local address %s:%d.\n",
-		  host, port);
-		goto err;
-	    }
-	    dbsite->set_config(dbsite, DB_LOCAL_SITE, 1);
-	    if (is_group_creator)
-		dbsite->set_config(dbsite, DB_GROUP_CREATOR, 1);
+    switch (ch) {
+    case 'h':
+        home = optarg;
+        break;
+    /* Set the host and port used by this environment. */
+    case 'L':
+        is_group_creator = 1; /* FALLTHROUGH */
+    case 'l':
+        host = strtok(optarg, ":");
+        if ((portstr = strtok(NULL, ":")) == NULL) {
+        fprintf(stderr, "Bad host specification.\n");
+        goto err;
+        }
+        port = (unsigned short)atoi(portstr);
+        if ((ret =
+          dbenv->repmgr_site(dbenv, host, port, &dbsite, 0)) != 0){
+        fprintf(stderr, "Could not set local address %s:%d.\n",
+          host, port);
+        goto err;
+        }
+        dbsite->set_config(dbsite, DB_LOCAL_SITE, 1);
+        if (is_group_creator)
+        dbsite->set_config(dbsite, DB_GROUP_CREATOR, 1);
 
-	    if ((ret = dbsite->close(dbsite)) != 0) {
-		dbenv->err(dbenv, ret, "DB_SITE->close");
-		goto err;
-	}
-	    local_is_set = 1;
-	    break;
-	/* Set this replica's election priority. */
-	case 'p':
-	    dbenv->rep_set_priority(dbenv, atoi(optarg));
-	    break;
-	/* Identify another site in the replication group. */
-	case 'r':
-	    host = strtok(optarg, ":");
-	    if ((portstr = strtok(NULL, ":")) == NULL) {
-		fprintf(stderr, "Bad host specification.\n");
-		goto err;
-	    }
-	    port = (unsigned short)atoi(portstr);
-	    if ((ret = dbenv->repmgr_site(dbenv, host, port, &dbsite, 0)) != 0) {
-		dbenv->err(dbenv, ret, "DB_ENV->repmgr_site");
-		goto err;
-	    }
-	    dbsite->set_config(dbsite, DB_BOOTSTRAP_HELPER, 1);
-	    if ((ret = dbsite->close(dbsite)) != 0) {
-		dbenv->err(dbenv, ret, "DB_SITE->close");
-		goto err;
-	    }
-	    break;
-	case '?':
-	default:
-	    usage();
-	}
+        if ((ret = dbsite->close(dbsite)) != 0) {
+        dbenv->err(dbenv, ret, "DB_SITE->close");
+        goto err;
+    }
+        local_is_set = 1;
+        break;
+    /* Set this replica's election priority. */
+    case 'p':
+        dbenv->rep_set_priority(dbenv, atoi(optarg));
+        break;
+    /* Identify another site in the replication group. */
+    case 'r':
+        host = strtok(optarg, ":");
+        if ((portstr = strtok(NULL, ":")) == NULL) {
+        fprintf(stderr, "Bad host specification.\n");
+        goto err;
+        }
+        port = (unsigned short)atoi(portstr);
+        if ((ret = dbenv->repmgr_site(dbenv, host, port, &dbsite, 0)) != 0) {
+        dbenv->err(dbenv, ret, "DB_ENV->repmgr_site");
+        goto err;
+        }
+        dbsite->set_config(dbsite, DB_BOOTSTRAP_HELPER, 1);
+        if ((ret = dbsite->close(dbsite)) != 0) {
+        dbenv->err(dbenv, ret, "DB_SITE->close");
+        goto err;
+        }
+        break;
+    case '?':
+    default:
+        usage();
+    }
 
     /* Error check command line. */
     if (home == NULL || !local_is_set)
-	usage();
+    usage();
 
     if ((ret = env_init(dbenv, home)) != 0)
-	goto err;
+    goto err;
 
     if ((ret = dbenv->repmgr_start(dbenv, 3, DB_REP_ELECTION)) != 0)
-	goto err;
+    goto err;
 
     if ((ret = doloop(dbenv)) != 0) {
-	dbenv->err(dbenv, ret, "Application failed");
-	goto err;
+    dbenv->err(dbenv, ret, "Application failed");
+    goto err;
     }
 
 err: if (dbenv != NULL)
-	(void)dbenv->close(dbenv, 0);
+    (void)dbenv->close(dbenv, 0);
 
     return ret;
 
@@ -189,9 +189,9 @@ create_env(const char *progname, DB_ENV **dbenvp)
     int ret;
 
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
-	fprintf(stderr, "can't create env handle: %s\n",
-	    db_strerror(ret));
-	return ret;
+    fprintf(stderr, "can't create env handle: %s\n",
+        db_strerror(ret));
+    return ret;
     }
 
     dbenv->set_errfile(dbenv, stderr);
@@ -213,15 +213,15 @@ env_init(DB_ENV *dbenv, const char *home)
     (void)dbenv->set_flags(dbenv, DB_TXN_NOSYNC, 1);
 
     flags = DB_CREATE |
-	DB_INIT_LOCK |
-	DB_INIT_LOG |
-	DB_INIT_MPOOL |
-	DB_INIT_REP |
-	DB_INIT_TXN |
-	DB_RECOVER |
-	DB_THREAD;
+    DB_INIT_LOCK |
+    DB_INIT_LOG |
+    DB_INIT_MPOOL |
+    DB_INIT_REP |
+    DB_INIT_TXN |
+    DB_RECOVER |
+    DB_THREAD;
     if ((ret = dbenv->open(dbenv, home, flags, 0)) != 0)
-	dbenv->err(dbenv, ret, "can't open environment");
+    dbenv->err(dbenv, ret, "can't open environment");
     return ret;
 }
 
@@ -239,20 +239,20 @@ event_callback(DB_ENV *dbenv, uint32_t which, void *info)
 
     switch (which) {
     case DB_EVENT_REP_MASTER:
-	app->is_master = 1;
-	break;
+    app->is_master = 1;
+    break;
 
     case DB_EVENT_REP_CLIENT:
-	app->is_master = 0;
-	break;
+    app->is_master = 0;
+    break;
 
     case DB_EVENT_REP_STARTUPDONE: /* FALLTHROUGH */
     case DB_EVENT_REP_NEWMASTER:
-	/* Ignore. */
-	break;
+    /* Ignore. */
+    break;
 
     default:
-	dbenv->errx(dbenv, "ignoring event %d", which);
+    dbenv->errx(dbenv, "ignoring event %d", which);
     }
 }
 
@@ -282,80 +282,80 @@ doloop(DB_ENV *dbenv)
     app_data = dbenv->app_private;
 
     for (;;) {
-	if (dbp == NULL) {
-	    if ((ret = db_create(&dbp, dbenv, 0)) != 0)
-		return ret;
+    if (dbp == NULL) {
+        if ((ret = db_create(&dbp, dbenv, 0)) != 0)
+        return ret;
 
-	    flags = DB_AUTO_COMMIT;
-	    if (app_data->is_master)
-		flags |= DB_CREATE;
-	    if ((ret = dbp->open(dbp,
-		NULL, DATABASE, NULL, DB_BTREE, flags, 0)) != 0) {
-		if (ret == ENOENT) {
-		    printf(
-		      "No stock database yet available.\n");
-		    if ((ret = dbp->close(dbp, 0)) != 0) {
-			dbenv->err(dbenv, ret, "DB->close");
-			goto err;
-		    }
-		    dbp = NULL;
-		    sleep(SLEEPTIME);
-		    continue;
-		}
-		dbenv->err(dbenv, ret, "DB->open");
-		goto err;
-	    }
-	}
+        flags = DB_AUTO_COMMIT;
+        if (app_data->is_master)
+        flags |= DB_CREATE;
+        if ((ret = dbp->open(dbp,
+        NULL, DATABASE, NULL, DB_BTREE, flags, 0)) != 0) {
+        if (ret == ENOENT) {
+            printf(
+              "No stock database yet available.\n");
+            if ((ret = dbp->close(dbp, 0)) != 0) {
+            dbenv->err(dbenv, ret, "DB->close");
+            goto err;
+            }
+            dbp = NULL;
+            sleep(SLEEPTIME);
+            continue;
+        }
+        dbenv->err(dbenv, ret, "DB->open");
+        goto err;
+        }
+    }
 
-	printf("QUOTESERVER%s> ",
-	    app_data->is_master ? "" : " (read-only)");
-	fflush(stdout);
+    printf("QUOTESERVER%s> ",
+        app_data->is_master ? "" : " (read-only)");
+    fflush(stdout);
 
-	if (fgets(buf, sizeof(buf), stdin) == NULL)
-	    break;
-	if (strtok(&buf[0], " \t\n") == NULL) {
-	    switch ((ret = print_stocks(dbp))) {
-	    case 0:
-		continue;
-	    case DB_REP_HANDLE_DEAD:
-		(void)dbp->close(dbp, DB_NOSYNC);
-		dbp = NULL;
+    if (fgets(buf, sizeof(buf), stdin) == NULL)
+        break;
+    if (strtok(&buf[0], " \t\n") == NULL) {
+        switch ((ret = print_stocks(dbp))) {
+        case 0:
+        continue;
+        case DB_REP_HANDLE_DEAD:
+        (void)dbp->close(dbp, DB_NOSYNC);
+        dbp = NULL;
                 dbenv->errx(dbenv, "Got a dead replication handle");
-		continue;
-	    default:
-		dbp->err(dbp, ret, "Error traversing data");
-		goto err;
-	    }
-	}
-	rbuf = strtok(NULL, " \t\n");
-	if (rbuf == NULL || rbuf[0] == '\0') {
-	    if (strncmp(buf, "exit", 4) == 0 ||
-		strncmp(buf, "quit", 4) == 0)
-		break;
-	    dbenv->errx(dbenv, "Format: TICKER VALUE");
-	    continue;
-	}
+        continue;
+        default:
+        dbp->err(dbp, ret, "Error traversing data");
+        goto err;
+        }
+    }
+    rbuf = strtok(NULL, " \t\n");
+    if (rbuf == NULL || rbuf[0] == '\0') {
+        if (strncmp(buf, "exit", 4) == 0 ||
+        strncmp(buf, "quit", 4) == 0)
+        break;
+        dbenv->errx(dbenv, "Format: TICKER VALUE");
+        continue;
+    }
 
-	if (!app_data->is_master) {
-	    dbenv->errx(dbenv, "Can't update at client");
-	    continue;
-	}
+    if (!app_data->is_master) {
+        dbenv->errx(dbenv, "Can't update at client");
+        continue;
+    }
 
-	key.data = buf;
-	key.size = (uint32_t)strlen(buf);
+    key.data = buf;
+    key.size = (uint32_t)strlen(buf);
 
-	data.data = rbuf;
-	data.size = (uint32_t)strlen(rbuf);
+    data.data = rbuf;
+    data.size = (uint32_t)strlen(rbuf);
 
-	if ((ret = dbp->put(dbp,
-	    NULL, &key, &data, 0)) != 0) {
-	    dbp->err(dbp, ret, "DB->put");
-	    goto err;
-	}
+    if ((ret = dbp->put(dbp,
+        NULL, &key, &data, 0)) != 0) {
+        dbp->err(dbp, ret, "DB->put");
+        goto err;
+    }
     }
 
 err: if (dbp != NULL)
-	(void)dbp->close(dbp, DB_NOSYNC);
+    (void)dbp->close(dbp, DB_NOSYNC);
 
     return ret;
 }
@@ -373,8 +373,8 @@ print_stocks(DB *dbp)
     uint32_t keysize, datasize;
 
     if ((ret = dbp->cursor(dbp, NULL, &dbc, 0)) != 0) {
-	dbp->err(dbp, ret, "can't open cursor");
-	return ret;
+    dbp->err(dbp, ret, "can't open cursor");
+    return ret;
     }
 
     memset(&key, 0, sizeof(key));
@@ -384,31 +384,31 @@ print_stocks(DB *dbp)
     printf("\t======\t=====\n");
 
     for (ret = dbc->c_get(dbc, &key, &data, DB_FIRST);
-	ret == 0;
-	ret = dbc->c_get(dbc, &key, &data, DB_NEXT)) {
-	keysize = key.size > MAXKEYSIZE ? MAXKEYSIZE : key.size;
-	memcpy(keybuf, key.data, keysize);
-	keybuf[keysize] = '\0';
+    ret == 0;
+    ret = dbc->c_get(dbc, &key, &data, DB_NEXT)) {
+    keysize = key.size > MAXKEYSIZE ? MAXKEYSIZE : key.size;
+    memcpy(keybuf, key.data, keysize);
+    keybuf[keysize] = '\0';
 
-	datasize = data.size >= MAXDATASIZE ? MAXDATASIZE : data.size;
-	memcpy(databuf, data.data, datasize);
-	databuf[datasize] = '\0';
+    datasize = data.size >= MAXDATASIZE ? MAXDATASIZE : data.size;
+    memcpy(databuf, data.data, datasize);
+    databuf[datasize] = '\0';
 
-	printf("\t%s\t%s\n", keybuf, databuf);
+    printf("\t%s\t%s\n", keybuf, databuf);
     }
     printf("\n");
     fflush(stdout);
 
     if ((t_ret = dbc->c_close(dbc)) != 0 && ret == 0)
-	ret = t_ret;
+    ret = t_ret;
 
     switch (ret) {
     case 0:
     case DB_NOTFOUND:
-	return 0;
+    return 0;
     case DB_LOCK_DEADLOCK:
-	return 0;
+    return 0;
     default:
-	return ret;
+    return ret;
     }
 }

@@ -52,8 +52,8 @@ int __os_get_errno()
 int
 __os_get_neterr()
 {
-	/* This routine must be able to return the same value repeatedly. */
-	return (__os_get_syserr());
+    /* This routine must be able to return the same value repeatedly. */
+    return (__os_get_syserr());
 }
 #endif
 
@@ -80,13 +80,13 @@ int __os_get_syserr()
 void __os_set_errno(int evalue)
 {
     /*
-	 * This routine is called by the compatibility interfaces (DB 1.85,
-	 * dbm and hsearch).  Force values > 0, that is, not one of DB 2.X
-	 * and later's public error returns.  If something bad has happened,
-	 * default to EFAULT -- a nasty return.  Otherwise, default to EINVAL.
-	 * As the compatibility APIs aren't included on Windows, the Windows
-	 * version of this routine doesn't need this behavior.
-	 */
+     * This routine is called by the compatibility interfaces (DB 1.85,
+     * dbm and hsearch).  Force values > 0, that is, not one of DB 2.X
+     * and later's public error returns.  If something bad has happened,
+     * default to EFAULT -- a nasty return.  Otherwise, default to EINVAL.
+     * As the compatibility APIs aren't included on Windows, the Windows
+     * version of this routine doesn't need this behavior.
+     */
     errno = evalue >= 0 ? evalue : (evalue == DB_RUNRECOVERY ? EFAULT : EINVAL);
 }
 

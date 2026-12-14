@@ -20,11 +20,11 @@
 int __log_env_create(DB_ENV *dbenv)
 {
     /*
-	 * !!!
-	 * Our caller has not yet had the opportunity to reset the panic
-	 * state or turn off mutex locking, and so we can neither check
-	 * the panic state or acquire a mutex in the DB_ENV create path.
-	 */
+     * !!!
+     * Our caller has not yet had the opportunity to reset the panic
+     * state or turn off mutex locking, and so we can neither check
+     * the panic state or acquire a mutex in the DB_ENV create path.
+     */
     dbenv->lg_bsize = 0;
     dbenv->lg_regionmax = 0;
 
@@ -409,10 +409,10 @@ int __log_set_config_int(DB_ENV *dbenv, uint32_t flags, int on, int in_open)
             F_CLR(dblp, mapped_flags);
     } else {
         /*
-		 * DB_LOG_IN_MEMORY, DB_TXN_NOSYNC and DB_TXN_WRITE_NOSYNC
-		 * are mutually incompatible.  If we're setting one of them,
-		 * clear all current settings.
-		 */
+         * DB_LOG_IN_MEMORY, DB_TXN_NOSYNC and DB_TXN_WRITE_NOSYNC
+         * are mutually incompatible.  If we're setting one of them,
+         * clear all current settings.
+         */
         if (on && LF_ISSET(DB_LOG_IN_MEMORY))
             F_CLR(dbenv, DB_ENV_TXN_NOSYNC | DB_ENV_TXN_WRITE_NOSYNC);
 

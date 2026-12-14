@@ -50,15 +50,15 @@ char *argv[];
     uint32_t flags;
 
     /*
-	 * Make sure all verbose message are output before any error messages
-	 * in the case where the output is being logged into a file.  This
-	 * call has to be done before any operation is performed on the stream.
-	 *
-	 * Use unbuffered I/O because line-buffered I/O requires a buffer, and
-	 * some operating systems have buffer alignment and size constraints we
-	 * don't want to care about.  There isn't enough output for the calls
-	 * to matter.
-	 */
+     * Make sure all verbose message are output before any error messages
+     * in the case where the output is being logged into a file.  This
+     * call has to be done before any operation is performed on the stream.
+     *
+     * Use unbuffered I/O because line-buffered I/O requires a buffer, and
+     * some operating systems have buffer alignment and size constraints we
+     * don't want to care about.  There isn't enough output for the calls
+     * to matter.
+     */
     setbuf(stdout, NULL);
 
     if ((progname = __db_rpath(argv[0])) == NULL)
@@ -89,9 +89,9 @@ char *argv[];
             break;
         case 'd':
             /*
-			 * User can specify a list of directories -- keep an
-			 * array, leaving room for the trailing NULL.
-			 */
+             * User can specify a list of directories -- keep an
+             * array, leaving room for the trailing NULL.
+             */
             if (data_dir == NULL || data_next >= data_cnt - 2) {
                 data_cnt = data_cnt == 0 ? 20 : data_cnt * 2;
                 if ((data_dir = realloc(data_dir, data_cnt * sizeof(*data_dir))) == NULL) {
@@ -158,9 +158,9 @@ char *argv[];
     if (data_dir != NULL) {
         data_dir[data_next] = NULL;
         /*
-		 * -d is relative to the current directory, to run a checkpoint
-		 * we must have directories relative to the environment.
-		 */
+         * -d is relative to the current directory, to run a checkpoint
+         * we must have directories relative to the environment.
+         */
         if (checkpoint == 1) {
             fprintf(stderr, "%s: %s", DB_STR("5027", "cannot specify -d and -c\n"), progname);
 
@@ -179,12 +179,12 @@ char *argv[];
     __db_util_siginit();
 
     /*
-	 * The home directory defaults to the environment variable DB_HOME.
-	 * The log directory defaults to the home directory.
-	 *
-	 * We require a source database environment directory and a target
-	 * backup directory.
-	 */
+     * The home directory defaults to the environment variable DB_HOME.
+     * The log directory defaults to the home directory.
+     *
+     * We require a source database environment directory and a target
+     * backup directory.
+     */
     if (home == NULL) {
         home = home_buf;
         if ((ret = __os_getenv(NULL, "DB_HOME", &home, sizeof(home_buf))) != 0) {
@@ -196,8 +196,8 @@ char *argv[];
             goto clean;
         }
         /*
-		 * home set to NULL if __os_getenv failed to find DB_HOME.
-		 */
+         * home set to NULL if __os_getenv failed to find DB_HOME.
+         */
     }
     if (home == NULL) {
         fprintf(stderr, "%s: %s", DB_STR("5030", "no source database environment specified\n"),
@@ -243,9 +243,9 @@ char *argv[];
     }
 
     /*
-	 * If the -c option is specified, checkpoint the source home
-	 * database environment, and remove any unnecessary log files.
-	 */
+     * If the -c option is specified, checkpoint the source home
+     * database environment, and remove any unnecessary log files.
+     */
     if (checkpoint) {
         if (verbose) {
             printf("%s: ", progname);
@@ -291,9 +291,9 @@ char *argv[];
         goto err;
 
     /*
-	 * Remove any unnecessary log files from the hot backup.
-	 * For debugging purposes, leave them around.
-	 */
+     * Remove any unnecessary log files from the hot backup.
+     * For debugging purposes, leave them around.
+     */
     if (debug == 0) {
         if (verbose) {
             printf("%s: ", progname);
@@ -357,8 +357,8 @@ int verbose;
     *dbenvp = NULL;
 
     /*
-	 * Create an environment object and initialize it for error reporting.
-	 */
+     * Create an environment object and initialize it for error reporting.
+     */
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "%s: db_env_create: %s\n", progname, db_strerror(ret));
         return 1;
@@ -379,9 +379,9 @@ int verbose;
     }
 
     /*
-	 * If a log directory has been specified, and it's not the same as the
-	 * home directory, set it for the environment.
-	 */
+     * If a log directory has been specified, and it's not the same as the
+     * home directory, set it for the environment.
+     */
     if (log_dirp != NULL && *log_dirp != NULL && (ret = dbenv->set_lg_dir(dbenv, *log_dirp)) != 0) {
         dbenv->err(dbenv, ret, "DB_ENV->set_lg_dir: %s", *log_dirp);
         return 1;
@@ -397,13 +397,13 @@ int verbose;
     case OPEN_ORIGINAL:
         if (data_dirp != NULL && *data_dirp != NULL) {
             /*
-			 * Backward compatibility: older versions
-			 * did not have data dirs relative to home.
-			 * Check to see if there is a sub-directory with
-			 * the same name has the home directory.  If not
-			 * trim the home directory from the data directory
-			 * passed in.
-			 */
+             * Backward compatibility: older versions
+             * did not have data dirs relative to home.
+             * Check to see if there is a sub-directory with
+             * the same name has the home directory.  If not
+             * trim the home directory from the data directory
+             * passed in.
+             */
             (void)snprintf(buf, sizeof(buf), "%s/%s", home, home);
             homehome = 0;
             (void)__os_exists(dbenv->env, buf, &homehome);
@@ -424,10 +424,10 @@ int verbose;
             }
         }
         /*
-		 * Opening the database environment we're trying to back up.
-		 * We try to attach to a pre-existing environment; if that
-		 * fails, we create a private environment and try again.
-		 */
+         * Opening the database environment we're trying to back up.
+         * We try to attach to a pre-existing environment; if that
+         * fails, we create a private environment and try again.
+         */
         if ((ret = dbenv->open(dbenv, home, DB_USE_ENVIRON, 0)) != 0 &&
             (ret == DB_VERSION_MISMATCH || ret == DB_REP_LOCKOUT ||
              (ret = dbenv->open(dbenv, home,
@@ -448,11 +448,11 @@ int verbose;
                 return (usage());
             } else {
                 /*
-				 * Do we have -l and an existing DB_CONFIG?
-				 * That is a usage problem, but for backward
-				 * compatibility, keep going if log_dir happens
-				 * to be the same as the DB_CONFIG path.
-				 */
+                 * Do we have -l and an existing DB_CONFIG?
+                 * That is a usage problem, but for backward
+                 * compatibility, keep going if log_dir happens
+                 * to be the same as the DB_CONFIG path.
+                 */
                 (void)snprintf(buf, sizeof(buf), "%s%c%s", home, PATH_SEPARATOR[0], "DB_CONFIG");
                 if (__os_exists(dbenv->env, buf, NULL) == 0)
                     fprintf(stderr, "%s: %s",
@@ -465,11 +465,11 @@ int verbose;
         break;
     case OPEN_HOT_BACKUP:
         /*
-		 * Opening the backup copy of the database environment.  We
-		 * better be the only user, we're running recovery.
-		 * Ensure that there at least minimal cache for worst
-		 * case page size.
-		 */
+         * Opening the backup copy of the database environment.  We
+         * better be the only user, we're running recovery.
+         * Ensure that there at least minimal cache for worst
+         * case page size.
+         */
         if ((ret = dbenv->set_cachesize(dbenv, 0, 64 * 1024 * 10, 0)) != 0) {
             dbenv->err(dbenv, ret, "DB_ENV->set_cachesize: %s", home);
             return 1;

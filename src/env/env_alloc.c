@@ -37,24 +37,24 @@ typedef struct __alloc_layout {
     SH_TAILQ_HEAD(__addrq) addrq; /* Sorted by address */
 
     /*
-	 * A perfect Berkeley DB application does little allocation because
-	 * most things are allocated on startup and never free'd.  This is
-	 * true even for the cache, because we don't free and re-allocate
-	 * the memory associated with a cache buffer when swapping a page
-	 * in memory for a page on disk -- unless the page is changing size.
-	 * The latter problem is why we have multiple size queues.  If the
-	 * application's working set fits in cache, it's not a problem.  If
-	 * the application's working set doesn't fit in cache, but all of
-	 * the databases have the same size pages, it's still not a problem.
-	 * If the application's working set doesn't fit in cache, and its
-	 * databases have different page sizes, we can end up walking a lot
-	 * of 512B chunk allocations looking for an available 64KB chunk.
-	 *
-	 * So, we keep a set of queues, where we expect to find a chunk of
-	 * roughly the right size at the front of the list.  The first queue
-	 * is chunks <= 1024, the second is <= 2048, and so on.  With 11
-	 * queues, we have separate queues for chunks up to 1MB.
-	 */
+     * A perfect Berkeley DB application does little allocation because
+     * most things are allocated on startup and never free'd.  This is
+     * true even for the cache, because we don't free and re-allocate
+     * the memory associated with a cache buffer when swapping a page
+     * in memory for a page on disk -- unless the page is changing size.
+     * The latter problem is why we have multiple size queues.  If the
+     * application's working set fits in cache, it's not a problem.  If
+     * the application's working set doesn't fit in cache, but all of
+     * the databases have the same size pages, it's still not a problem.
+     * If the application's working set doesn't fit in cache, and its
+     * databases have different page sizes, we can end up walking a lot
+     * of 512B chunk allocations looking for an available 64KB chunk.
+     *
+     * So, we keep a set of queues, where we expect to find a chunk of
+     * roughly the right size at the front of the list.  The first queue
+     * is chunks <= 1024, the second is <= 2048, and so on.  With 11
+     * queues, we have separate queues for chunks up to 1MB.
+     */
 #define DB_SIZE_Q_COUNT 11
     SIZEQ_HEAD sizeq[DB_SIZE_Q_COUNT]; /* Sorted by size */
 #ifdef HAVE_STATISTICS
@@ -75,17 +75,17 @@ typedef struct __alloc_element {
     SH_TAILQ_ENTRY sizeq; /* List by size */
 
     /*
-	 * The "len" field is the total length of the chunk, not the size
-	 * available to the caller.  Use a uintmax_t to guarantee that the
-	 * size of this struct will be aligned correctly.
-	 */
+     * The "len" field is the total length of the chunk, not the size
+     * available to the caller.  Use a uintmax_t to guarantee that the
+     * size of this struct will be aligned correctly.
+     */
     uintmax_t len; /* Chunk length */
 
     /*
-	 * The "ulen" field is the length returned to the caller.
-	 *
-	 * Set to 0 if the chunk is not currently in use.
-	 */
+     * The "ulen" field is the length returned to the caller.
+     *
+     * Set to 0 if the chunk is not currently in use.
+     */
     uintmax_t ulen; /* User's length */
 } ALLOC_ELEMENT;
 
@@ -128,8 +128,8 @@ void __env_alloc_init(REGINFO *infop, size_t size)
         return;
 
     /*
-	 * The first chunk of memory is the ALLOC_LAYOUT structure.
-	 */
+     * The first chunk of memory is the ALLOC_LAYOUT structure.
+     */
     head = infop->head;
     memset(head, 0, sizeof(*head));
     SH_TAILQ_INIT(&head->addrq);
@@ -137,8 +137,8 @@ void __env_alloc_init(REGINFO *infop, size_t size)
         SH_TAILQ_INIT(&head->sizeq[i]);
 
     /*
-	 * The rest of the memory is the first available chunk.
-	 */
+     * The rest of the memory is the first available chunk.
+     */
     elp = (ALLOC_ELEMENT *)((uint8_t *)head + sizeof(ALLOC_LAYOUT));
     elp->len = size - sizeof(ALLOC_LAYOUT);
     elp->ulen = 0;
@@ -208,26 +208,26 @@ int __env_alloc(REGINFO *infop, size_t len, void *retp)
 
     PERFMON3(env, mpool, env_alloc, len, infop->id, infop->type);
     /*
-	 * In a heap-backed environment, we call malloc for additional space.
-	 * (Malloc must return memory correctly aligned for our use.)
-	 *
-	 * In a heap-backed environment, memory is laid out as follows:
-	 *
-	 * { uintmax_t total-length } { user-memory } { guard-byte }
-	 */
+     * In a heap-backed environment, we call malloc for additional space.
+     * (Malloc must return memory correctly aligned for our use.)
+     *
+     * In a heap-backed environment, memory is laid out as follows:
+     *
+     * { uintmax_t total-length } { user-memory } { guard-byte }
+     */
     if (F_ISSET(env, ENV_PRIVATE)) {
         /*
-		 * If we are shared then we must track the allocation
-		 * in the main environment region.
-		 */
+         * If we are shared then we must track the allocation
+         * in the main environment region.
+         */
         if (F_ISSET(infop, REGION_SHARED))
             envinfop = env->reginfo;
         else
             envinfop = infop;
         /*
-		 * We need an additional uintmax_t to hold the length (and
-		 * keep the buffer aligned on 32-bit systems).
-		 */
+         * We need an additional uintmax_t to hold the length (and
+         * keep the buffer aligned on 32-bit systems).
+         */
         len += sizeof(uintmax_t);
         if (F_ISSET(infop, REGION_TRACKED))
             len += sizeof(REGION_MEM);
@@ -277,9 +277,9 @@ retry:
 #endif
 
     /*
-	 * Search this queue, and, if necessary, queues larger than this queue,
-	 * looking for a chunk we can use.
-	 */
+     * Search this queue, and, if necessary, queues larger than this queue,
+     * looking for a chunk we can use.
+     */
     STAT(st_search = 0);
     for (elp = NULL;; ++q) {
         SH_TAILQ_FOREACH(elp_tmp, q, sizeq, __alloc_element)
@@ -287,24 +287,24 @@ retry:
             STAT(++st_search);
 
             /*
-			 * Chunks are sorted from largest to smallest -- if
-			 * this chunk is less than what we need, no chunk
-			 * further down the list will be large enough.
-			 */
+             * Chunks are sorted from largest to smallest -- if
+             * this chunk is less than what we need, no chunk
+             * further down the list will be large enough.
+             */
             if (elp_tmp->len < total_len)
                 break;
 
             /*
-			 * This chunk will do... maybe there's a better one,
-			 * but this one will do.
-			 */
+             * This chunk will do... maybe there's a better one,
+             * but this one will do.
+             */
             elp = elp_tmp;
 
             /*
-			 * We might have many chunks of the same size.  Stop
-			 * looking if we won't fragment memory by picking the
-			 * current one.
-			 */
+             * We might have many chunks of the same size.  Stop
+             * looking if we won't fragment memory by picking the
+             * current one.
+             */
             if (elp_tmp->len - total_len <= SHALLOC_FRAGMENT)
                 break;
         }
@@ -320,9 +320,9 @@ retry:
 #endif
 
     /*
-	 * If we don't find an element of the right size, try to extend
-	 * the region, if not then we are done.
-	 */
+     * If we don't find an element of the right size, try to extend
+     * the region, if not then we are done.
+     */
     if (elp == NULL) {
         ret = ENOMEM;
 #ifdef HAVE_MMAP_EXTEND
@@ -422,16 +422,16 @@ void __env_alloc_free(REGINFO *infop, void *ptr)
     elp->ulen = 0;
 
     /*
-	 * Try and merge this chunk with chunks on either side of it.  Two
-	 * chunks can be merged if they're contiguous and not in use.
-	 */
+     * Try and merge this chunk with chunks on either side of it.  Two
+     * chunks can be merged if they're contiguous and not in use.
+     */
     if ((elp_tmp = SH_TAILQ_PREV(&head->addrq, elp, addrq, __alloc_element)) != NULL &&
         elp_tmp->ulen == 0 && (uint8_t *)elp_tmp + elp_tmp->len == (uint8_t *)elp) {
         /*
-		 * If we're merging the entry into a previous entry, remove the
-		 * current entry from the addr queue and the previous entry from
-		 * its size queue, and merge.
-		 */
+         * If we're merging the entry into a previous entry, remove the
+         * current entry from the addr queue and the previous entry from
+         * its size queue, and merge.
+         */
         SH_TAILQ_REMOVE(&head->addrq, elp, addrq, __alloc_element);
         SET_QUEUE_FOR_SIZE(head, q, i, elp_tmp->len);
         SH_TAILQ_REMOVE(q, elp_tmp, sizeq, __alloc_element);
@@ -442,10 +442,10 @@ void __env_alloc_free(REGINFO *infop, void *ptr)
     if ((elp_tmp = SH_TAILQ_NEXT(elp, addrq, __alloc_element)) != NULL && elp_tmp->ulen == 0 &&
         (uint8_t *)elp + elp->len == (uint8_t *)elp_tmp) {
         /*
-		 * If we're merging the current entry into a subsequent entry,
-		 * remove the subsequent entry from the addr and size queues
-		 * and merge.
-		 */
+         * If we're merging the current entry into a subsequent entry,
+         * remove the subsequent entry from the addr and size queues
+         * and merge.
+         */
         SH_TAILQ_REMOVE(&head->addrq, elp_tmp, addrq, __alloc_element);
         SET_QUEUE_FOR_SIZE(head, q, i, elp_tmp->len);
         SH_TAILQ_REMOVE(q, elp_tmp, sizeq, __alloc_element);
@@ -496,10 +496,10 @@ again:
     if ((elp_tmp = SH_TAILQ_NEXT(elp, addrq, __alloc_element)) != NULL && elp_tmp->ulen == 0 &&
         (uint8_t *)elp + elp->len == (uint8_t *)elp_tmp) {
         /*
-		 * If we're merging the current entry into a subsequent entry,
-		 * remove the subsequent entry from the addr and size queues
-		 * and merge.
-		 */
+         * If we're merging the current entry into a subsequent entry,
+         * remove the subsequent entry from the addr and size queues
+         * and merge.
+         */
         SH_TAILQ_REMOVE(&head->addrq, elp_tmp, addrq, __alloc_element);
         SET_QUEUE_FOR_SIZE(head, q, i, elp_tmp->len);
         SH_TAILQ_REMOVE(q, elp_tmp, sizeq, __alloc_element);
@@ -692,9 +692,9 @@ void __env_alloc_print(REGINFO *infop, uint32_t flags)
     if (!LF_ISSET(DB_STAT_ALLOC))
         return;
     /*
-	 * We don't normally display the list of address/chunk pairs, a few
-	 * thousand lines of output is too voluminous for even DB_STAT_ALL.
-	 */
+     * We don't normally display the list of address/chunk pairs, a few
+     * thousand lines of output is too voluminous for even DB_STAT_ALL.
+     */
     __db_msg(env, "Allocation list by address, offset: {chunk length, user length}");
     SH_TAILQ_FOREACH(elp, &head->addrq, addrq, __alloc_element)
     __db_msg(env, "\t%#lx, %lu {%lu, %lu}", P_TO_ULONG(elp), (u_long)R_OFFSET(infop, elp),

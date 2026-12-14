@@ -77,10 +77,10 @@ static void *reader(void *a)
         }
         (void)__sync_fetch_and_add(&n_reads, 1);
         /*
-		 * A concurrent writer may have advanced this key from gen 0 to
-		 * gen 1, so either is correct -- anything else is a torn or
-		 * bogus page.
-		 */
+         * A concurrent writer may have advanced this key from gen 0 to
+         * gen 1, so either is correct -- anything else is a torn or
+         * bogus page.
+         */
         if (data.size != VALSZ) {
             (void)__sync_fetch_and_add(&n_mismatch, 1);
             continue;

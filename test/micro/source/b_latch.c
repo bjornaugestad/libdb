@@ -160,8 +160,8 @@ char *argv[];
 #endif
 
     /* Start and acquire and release a mutex count times. If there's
-	 * posix support and a non-zero number of threads start them.
-	 */
+     * posix support and a non-zero number of threads start them.
+     */
     TIMER_START;
 #ifdef _POSIX_THREADS
     if (nthreads > 0) {

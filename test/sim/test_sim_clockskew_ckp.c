@@ -105,10 +105,10 @@ uint64_t seed;
     memset(g_committed, 0, sizeof(g_committed));
 
     /*
-	 * Arm a large forward jump: the clock leaps ahead by up to an hour on
-	 * 60% of reads.  __os_gettime readers (lock/txn deadlines, rep timers,
-	 * and the checkpoint LOG-region timestamps) all see the jumped clock.
-	 */
+     * Arm a large forward jump: the clock leaps ahead by up to an hour on
+     * 60% of reads.  __os_gettime readers (lock/txn deadlines, rep timers,
+     * and the checkpoint LOG-region timestamps) all see the jumped clock.
+     */
     __db_sim_clock_enable(
         /* offset */ 0,                           /* seeded steady skew */
         /* jitter */ 5LL * 1000 * 1000,           /* +/-5ms */

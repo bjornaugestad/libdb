@@ -84,7 +84,7 @@ char *argv[];
         return EXIT_FAILURE;
     }
     /* Small cache so the workload dirties many pages that must be
-	 * flushed by the checkpoint through the async window. */
+     * flushed by the checkpoint through the async window. */
     (void)env->set_cachesize(env, 0, 512 * 1024, 1);
     if ((ret = env->open(env, HOME,
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN,
@@ -99,7 +99,7 @@ char *argv[];
     }
 
     /* Dirty a lot of pages (durability of the data itself is not the
-	 * point here; the return-code contract is). */
+     * point here; the return-code contract is). */
     for (i = 0; i < NCOMMIT; i++) {
         mkrec(i, kbuf, vbuf);
         if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
@@ -117,7 +117,7 @@ char *argv[];
     }
 
     /* Arm ENOSPC (20% of writes fail), then force a checkpoint whose
-	 * page flush goes through the async window and hits ENOSPC. */
+     * page flush goes through the async window and hits ENOSPC. */
     __db_sim_fault_count_reset();
     __db_sim_io_enospc_enable(200);
     ckp_ret = env->txn_checkpoint(env, 0, 0, DB_FORCE);
@@ -129,15 +129,15 @@ char *argv[];
     (void)env->close(env, 0);
 
     /*
-	 * The DST ENOSPC fault fires inside __os_io.  The threadpool and
-	 * synchronous-fallback backends write via __os_io, so the fault
-	 * reaches the async write; the io_uring backend issues a raw
-	 * io_uring_prep_write on the fd and BYPASSES __os_io, so no fault
-	 * fires and this scenario cannot exercise its error path (the uring
-	 * error path is covered separately by the real-full-filesystem probe
-	 * in the audit).  If no fault fired, report inconclusive rather than
-	 * a false failure.
-	 */
+     * The DST ENOSPC fault fires inside __os_io.  The threadpool and
+     * synchronous-fallback backends write via __os_io, so the fault
+     * reaches the async write; the io_uring backend issues a raw
+     * io_uring_prep_write on the fd and BYPASSES __os_io, so no fault
+     * fires and this scenario cannot exercise its error path (the uring
+     * error path is covered separately by the real-full-filesystem probe
+     * in the audit).  If no fault fired, report inconclusive rather than
+     * a false failure.
+     */
     if (fired == 0) {
         printf("test_sim_aio_ckp_enospc: SKIP -- the active backend "
                "bypasses the __os_io fault hook (e.g. io_uring); no write "
@@ -148,10 +148,10 @@ char *argv[];
     }
 
     /*
-	 * The contract: a checkpoint whose data-page write failed under
-	 * ENOSPC must NOT report success.  The synchronous path returns the
-	 * error; the async path must match it.
-	 */
+     * The contract: a checkpoint whose data-page write failed under
+     * ENOSPC must NOT report success.  The synchronous path returns the
+     * error; the async path must match it.
+     */
     if (ckp_ret == 0) {
         fprintf(stderr,
                 "test_sim_aio_ckp_enospc: FAIL -- "

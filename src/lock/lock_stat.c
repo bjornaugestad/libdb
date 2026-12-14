@@ -138,11 +138,11 @@ static int __lock_stat(ENV *env, DB_LOCK_STAT **statp, uint32_t flags)
                           &stats->st_region_nowait);
     __mutex_set_wait_info(env, region->mtx_dd, &stats->st_objs_wait, &stats->st_objs_nowait);
     /*
-	 * RFC 0015 S7: st_lockers_* is the SUM over all LOCK_LOCKER_STRIPES
-	 * stripe latches.  After P12 it read stripe 0 alone, which is one
-	 * stripe of 64 plus the __lock_id counter, so it understated locker
-	 * contention by up to 64x and every P12 measurement inherited that.
-	 */
+     * RFC 0015 S7: st_lockers_* is the SUM over all LOCK_LOCKER_STRIPES
+     * stripe latches.  After P12 it read stripe 0 alone, which is one
+     * stripe of 64 plus the __lock_id counter, so it understated locker
+     * contention by up to 64x and every P12 measurement inherited that.
+     */
     stats->st_lockers_wait = stats->st_lockers_nowait = 0;
     for (i = 0; i < LOCK_LOCKER_STRIPES; i++) {
         __mutex_set_wait_info(env, region->mtx_locker_stripe[i], &tmp_wait, &tmp_nowait);
@@ -150,11 +150,11 @@ static int __lock_stat(ENV *env, DB_LOCK_STAT **statp, uint32_t flags)
         stats->st_lockers_nowait += tmp_nowait;
     }
     /*
-	 * st_maxnlockers is the sum of the per-stripe watermarks (P12 made the
-	 * counter per-stripe).  Computed here rather than tracked in
-	 * region->stat: the create path must not touch region-wide state, which
-	 * is the whole point of the sharding.
-	 */
+     * st_maxnlockers is the sum of the per-stripe watermarks (P12 made the
+     * counter per-stripe).  Computed here rather than tracked in
+     * region->stat: the create path must not touch region-wide state, which
+     * is the whole point of the sharding.
+     */
     stats->st_maxnlockers = __lock_maxnlockers(region);
     stats->st_regsize = lt->reginfo.rp->size;
     if (LF_ISSET(DB_STAT_CLEAR)) {
@@ -174,12 +174,12 @@ static int __lock_stat(ENV *env, DB_LOCK_STAT **statp, uint32_t flags)
         region->stat.st_maxobjects = tmp.st_maxobjects;
         region->stat.st_nlocks = region->stat.st_maxnlocks = tmp.st_nlocks;
         /*
-		 * DB_STAT_CLEAR resets each stripe's locker watermark to its
-		 * CURRENT in-use count, which is what the single region-wide
-		 * counter did (st_maxnlockers = nlockers): clearing a watermark
-		 * means "forget the peak, keep the level".  Done per stripe
-		 * because that is where both numbers now live.
-		 */
+         * DB_STAT_CLEAR resets each stripe's locker watermark to its
+         * CURRENT in-use count, which is what the single region-wide
+         * counter did (st_maxnlockers = nlockers): clearing a watermark
+         * means "forget the peak, keep the level".  Done per stripe
+         * because that is where both numbers now live.
+         */
         for (i = 0; i < LOCK_LOCKER_STRIPES; i++)
             region->locker_stripe[i].maxnlockers = region->locker_stripe[i].nlockers;
         region->stat.st_nobjects = region->stat.st_maxnobjects = tmp.st_nobjects;
@@ -361,36 +361,36 @@ static int __lock_print_stats(ENV *env, uint32_t flags)
     __db_dl(env, "Maximum hash bucket length", (u_long)sp->st_hash_len);
 
     /*
-	 * Deployment health: utilization of the statically-sized lock-region
-	 * resources, plus the SSI committed-reader marker population that
-	 * issues #137/#138 were about.  These are the numbers to alarm on --
-	 * the failure mode they predict is a hard ENOMEM on a later legitimate
-	 * operation, and every other line above tells you about it only in
-	 * hindsight.  All four are DERIVED here from counters already
-	 * maintained; no hot path does extra work and no struct grew.
-	 * See the "Deployment health" section of the Programmer's Reference.
-	 */
+     * Deployment health: utilization of the statically-sized lock-region
+     * resources, plus the SSI committed-reader marker population that
+     * issues #137/#138 were about.  These are the numbers to alarm on --
+     * the failure mode they predict is a hard ENOMEM on a later legitimate
+     * operation, and every other line above tells you about it only in
+     * hindsight.  All four are DERIVED here from counters already
+     * maintained; no hot path does extra work and no struct grew.
+     * See the "Deployment health" section of the Programmer's Reference.
+     */
     __db_msg(env, "%s", "Deployment health (alarm on these):");
     __db_util_pct(env, "Locker slots in use", (u_long)sp->st_nlockers, (u_long)sp->st_maxlockers);
     __db_util_pct(env, "Lock object slots in use", (u_long)sp->st_nobjects,
                   (u_long)sp->st_maxobjects);
     __db_util_pct(env, "Lock slots in use", (u_long)sp->st_nlocks, (u_long)sp->st_maxlocks);
     /*
-	 * Live SIREAD markers held by COMMITTED SSI readers: the leading
-	 * indicator for #137.  Read straight from the region rather than from a
-	 * new DB_LOCK_STAT field, because growing that struct would change
-	 * __env_struct_sig() and stop existing deployments attaching to their
-	 * own regions.  region->nsireaders is a db_atomic_t read exactly as the
-	 * lock-get hot path reads it (relaxed, no region lock), and it is a
-	 * deliberately approximate GC hint -- treat it as a trend, not an exact
-	 * population.  Its bound is not a configured maximum but the sweep
-	 * trigger (st_objects / SI_CLEANUP_TRIGGER_DIV), so report it against
-	 * that ceiling: near or over 100% means the sweep is not keeping up,
-	 * which is the actual #137 signature.  Programmatic equivalents for
-	 * this signal are st_nlockers (committed readers retain their locker
-	 * until their last marker is reclaimed) and DB_TXN_STAT.st_nsnapshot
-	 * (the details those markers pin).
-	 */
+     * Live SIREAD markers held by COMMITTED SSI readers: the leading
+     * indicator for #137.  Read straight from the region rather than from a
+     * new DB_LOCK_STAT field, because growing that struct would change
+     * __env_struct_sig() and stop existing deployments attaching to their
+     * own regions.  region->nsireaders is a db_atomic_t read exactly as the
+     * lock-get hot path reads it (relaxed, no region lock), and it is a
+     * deliberately approximate GC hint -- treat it as a trend, not an exact
+     * population.  Its bound is not a configured maximum but the sweep
+     * trigger (st_objects / SI_CLEANUP_TRIGGER_DIV), so report it against
+     * that ceiling: near or over 100% means the sweep is not keeping up,
+     * which is the actual #137 signature.  Programmatic equivalents for
+     * this signal are st_nlockers (committed readers retain their locker
+     * until their last marker is reclaimed) and DB_TXN_STAT.st_nsnapshot
+     * (the details those markers pin).
+     */
     __db_util_pct(
         env, "SSI committed-reader SIREAD markers live",
         (u_long)atomic_read_relaxed(
@@ -474,19 +474,19 @@ static int __lock_print_all(ENV *env, uint32_t flags)
         __db_msg(env, "Locks grouped by object:");
         __lock_print_header(env);
         /*
-		 * L1: mtx_filelist is taken HERE, outside the object walk.
-		 *
-		 * Resolving a page lock's file name needs mtx_filelist (rank
-		 * 20, DB_LO_RANK_HANDLE).  Doing that inside the walk took it
-		 * under an OBJECT_LOCK (rank 30, DB_LO_RANK_LOCK_PART) -- the
-		 * reverse of the declared order -- so the A3 checker reported
-		 * BDB2084 and panicked the environment, from `db_stat -l'.
-		 * Taking it first also means the whole dump sees ONE consistent
-		 * view of the file-name list rather than re-locking per lock.
-		 *
-		 * lg_handle is NULL when logging is not configured; there are no
-		 * names to resolve then, and fl_locked stays 0 so nothing tries.
-		 */
+         * L1: mtx_filelist is taken HERE, outside the object walk.
+         *
+         * Resolving a page lock's file name needs mtx_filelist (rank
+         * 20, DB_LO_RANK_HANDLE).  Doing that inside the walk took it
+         * under an OBJECT_LOCK (rank 30, DB_LO_RANK_LOCK_PART) -- the
+         * reverse of the declared order -- so the A3 checker reported
+         * BDB2084 and panicked the environment, from `db_stat -l'.
+         * Taking it first also means the whole dump sees ONE consistent
+         * view of the file-name list rather than re-locking per lock.
+         *
+         * lg_handle is NULL when logging is not configured; there are no
+         * names to resolve then, and fl_locked stays 0 so nothing tries.
+         */
         fl_locked = 0;
         if ((dblp = env->lg_handle) != NULL) {
             lg = dblp->reginfo.primary;
@@ -550,9 +550,9 @@ static int __lock_dump_locker(ENV *env, DB_MSGBUF *mbp, DB_LOCKTAB *lt, DB_LOCKE
     DB_MSGBUF_FLUSH(env, mbp);
 
     /*
-	 * We need some care here since the list may change while we
-	 * look.
-	 */
+     * We need some care here since the list may change while we
+     * look.
+     */
 retry:
     SH_LIST_FOREACH(lp, &lip->heldby, locker_links, __db_lock)
     {
@@ -584,10 +584,10 @@ static int __lock_dump_object(
     SH_TAILQ_FOREACH(lp, &op->waiters, links, __db_lock)
     __lock_printlock_fl(lt, mbp, lp, 1, fl_locked);
     /*
-	 * SSI SIREAD markers live on their own list, not on holders: a mode
-	 * enumeration that walks only holders/waiters reports the object as
-	 * having no locks while markers still pin it (and pin their lockers).
-	 */
+     * SSI SIREAD markers live on their own list, not on holders: a mode
+     * enumeration that walks only holders/waiters reports the object as
+     * having no locks while markers still pin it (and pin their lockers).
+     */
     SH_TAILQ_FOREACH(lp, &op->sireaders, links, __db_lock)
     __lock_printlock_fl(lt, mbp, lp, 1, fl_locked);
     return 0;

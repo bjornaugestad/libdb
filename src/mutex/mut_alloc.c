@@ -22,11 +22,11 @@ int __mutex_alloc(ENV *env, int alloc_id, uint32_t flags, db_mutex_t *indxp)
     *indxp = MUTEX_INVALID;
 
     /*
-	 * If this is not an application lock, and we've turned off locking,
-	 * or the ENV handle isn't thread-safe, and this is a thread lock
-	 * or the environment isn't multi-process by definition, there's no
-	 * need to mutex at all.
-	 */
+     * If this is not an application lock, and we've turned off locking,
+     * or the ENV handle isn't thread-safe, and this is a thread lock
+     * or the environment isn't multi-process by definition, there's no
+     * need to mutex at all.
+     */
     if (alloc_id != MTX_APPLICATION && alloc_id != MTX_MUTEX_TEST &&
         (F_ISSET(env->dbenv, DB_ENV_NOLOCKING) ||
          (!F_ISSET(env, ENV_THREAD) &&
@@ -38,9 +38,9 @@ int __mutex_alloc(ENV *env, int alloc_id, uint32_t flags, db_mutex_t *indxp)
         LF_SET(DB_MUTEX_PROCESS_ONLY);
 
     /*
-	 * If we have a region in which to allocate the mutexes, lock it and
-	 * do the allocation.
-	 */
+     * If we have a region in which to allocate the mutexes, lock it and
+     * do the allocation.
+     */
     if (!MUTEX_ON(env)) {
         __db_errx(env, DB_STR("2033", "Mutex allocated before mutex region."));
         return (__env_panic(env, EINVAL));
@@ -72,10 +72,10 @@ int __mutex_alloc_int(ENV *env, int locksys, int alloc_id, uint32_t flags, db_mu
     ret = 0;
 
     /*
-	 * If we're not initializing the mutex region, then lock the region to
-	 * allocate new mutexes.  Drop the lock before initializing the mutex,
-	 * mutex initialization may require a system call.
-	 */
+     * If we're not initializing the mutex region, then lock the region to
+     * allocate new mutexes.  Drop the lock before initializing the mutex,
+     * mutex initialization may require a system call.
+     */
     if (locksys)
         MUTEX_SYSTEM_LOCK(env);
 
@@ -147,10 +147,10 @@ nomem:
                       LF_ISSET(DB_MUTEX_LOGICAL_LOCK | DB_MUTEX_PROCESS_ONLY | DB_MUTEX_SHARED));
 
     /*
-	 * If the mutex is associated with a single process, set the process
-	 * ID.  If the application ever calls DbEnv::failchk, we'll need the
-	 * process ID to know if the mutex is still in use.
-	 */
+     * If the mutex is associated with a single process, set the process
+     * ID.  If the application ever calls DbEnv::failchk, we'll need the
+     * process ID to know if the mutex is still in use.
+     */
     if (LF_ISSET(DB_MUTEX_PROCESS_ONLY))
         dbenv->thread_id(dbenv, &mutexp->pid, NULL);
 
@@ -176,49 +176,49 @@ nomem:
 int __mutex_free(ENV *env, db_mutex_t *indxp)
 {
     /*
-	 * There is no explicit ordering in how the regions are cleaned up
-	 * up and/or discarded when an environment is destroyed (either a
-	 * private environment is closed or a public environment is removed).
-	 * The way we deal with mutexes is to clean up all remaining mutexes
-	 * when we close the mutex environment (because we have to be able to
-	 * do that anyway, after a crash), which means we don't have to deal
-	 * with region cleanup ordering on normal environment destruction.
-	 * All that said, what it really means is we can get here without a
-	 * mpool region.  It's OK, the mutex has been, or will be, destroyed.
-	 *
-	 * If the mutex has never been configured, we're done.
-	 */
+     * There is no explicit ordering in how the regions are cleaned up
+     * up and/or discarded when an environment is destroyed (either a
+     * private environment is closed or a public environment is removed).
+     * The way we deal with mutexes is to clean up all remaining mutexes
+     * when we close the mutex environment (because we have to be able to
+     * do that anyway, after a crash), which means we don't have to deal
+     * with region cleanup ordering on normal environment destruction.
+     * All that said, what it really means is we can get here without a
+     * mpool region.  It's OK, the mutex has been, or will be, destroyed.
+     *
+     * If the mutex has never been configured, we're done.
+     */
     if (!MUTEX_ON(env) || *indxp == MUTEX_INVALID)
         return 0;
 
     /*
-	 * F6: the slot may ALREADY have been reclaimed by __mutex_failchk.
-	 *
-	 * __mutex_failchk walks the mutex region by slot index and frees every
-	 * DB_MUTEX_PROCESS_ONLY mutex whose owning process has died
-	 * (mut_failchk.c:69).  It cannot clear the owner's db_mutex_t, because
-	 * it does not know who points at the slot -- so a structure that still
-	 * holds the id is left with a stale, non-INVALID reference.  Freeing it
-	 * again trips the DB_MUTEX_ALLOCATED assert in __mutex_free_int, and in
-	 * a production build (DB_ASSERT compiled out) silently corrupts the
-	 * mutex free list by linking the slot in twice.
-	 *
-	 * The reachable path: in a DB_PRIVATE environment every mutex is forced
-	 * PROCESS_ONLY (see the LF_SET above), so failchk reclaims a
-	 * TXN_DETAIL's mvcc_mtx, and __txn_env_refresh's snapshot sweep
-	 * (txn_region.c:517, same shape at :597) then frees it a second time on
-	 * env close.  Reproduced as: a child opens the env with DB_FAILCHK and
-	 * set_isalive, creates a locker and dies; the parent runs failchk and
-	 * closes the environment.
-	 *
-	 * Treating an already-free slot as "nothing to do" is the same contract
-	 * this function already applies to MUTEX_INVALID above.  The ALLOCATED
-	 * flag is the authoritative record of whether the slot is live, and it
-	 * is read under MUTEX_SYSTEM_LOCK by __mutex_free_int in the ordinary
-	 * case; here the race is with failchk, which holds that same latch
-	 * across its whole walk, so a slot that reads free has already been
-	 * fully returned to the free list rather than being mid-free.
-	 */
+     * F6: the slot may ALREADY have been reclaimed by __mutex_failchk.
+     *
+     * __mutex_failchk walks the mutex region by slot index and frees every
+     * DB_MUTEX_PROCESS_ONLY mutex whose owning process has died
+     * (mut_failchk.c:69).  It cannot clear the owner's db_mutex_t, because
+     * it does not know who points at the slot -- so a structure that still
+     * holds the id is left with a stale, non-INVALID reference.  Freeing it
+     * again trips the DB_MUTEX_ALLOCATED assert in __mutex_free_int, and in
+     * a production build (DB_ASSERT compiled out) silently corrupts the
+     * mutex free list by linking the slot in twice.
+     *
+     * The reachable path: in a DB_PRIVATE environment every mutex is forced
+     * PROCESS_ONLY (see the LF_SET above), so failchk reclaims a
+     * TXN_DETAIL's mvcc_mtx, and __txn_env_refresh's snapshot sweep
+     * (txn_region.c:517, same shape at :597) then frees it a second time on
+     * env close.  Reproduced as: a child opens the env with DB_FAILCHK and
+     * set_isalive, creates a locker and dies; the parent runs failchk and
+     * closes the environment.
+     *
+     * Treating an already-free slot as "nothing to do" is the same contract
+     * this function already applies to MUTEX_INVALID above.  The ALLOCATED
+     * flag is the authoritative record of whether the slot is live, and it
+     * is read under MUTEX_SYSTEM_LOCK by __mutex_free_int in the ordinary
+     * case; here the race is with failchk, which holds that same latch
+     * across its whole walk, so a slot that reads free has already been
+     * fully returned to the free list rather than being mid-free.
+     */
     if (!F_ISSET(MUTEXP_SET(env, *indxp), DB_MUTEX_ALLOCATED)) {
         *indxp = MUTEX_INVALID;
         return 0;

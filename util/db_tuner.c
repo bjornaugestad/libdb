@@ -190,9 +190,9 @@ int main(int argc, char *argv[])
     }
 
     /*
-	 * If attaching to a pre-existing environment fails, create a
-	 * private one and try again.
-	 */
+     * If attaching to a pre-existing environment fails, create a
+     * private one and try again.
+     */
     if ((ret = dbenv->open(dbenv, home, DB_USE_ENVIRON, 0)) != 0 &&
         (ret == DB_VERSION_MISMATCH || ret == DB_REP_LOCKOUT ||
          (ret = dbenv->open(dbenv, home, DB_CREATE | DB_INIT_MPOOL | DB_USE_ENVIRON | DB_PRIVATE,
@@ -269,9 +269,9 @@ static int __tuner_generate_fillfactor_stats(DB_ENV *dbenv, DB *dbp, TUNER_FF_ST
     }
 
     /*
-	 * Call the internal Berkeley DB function, that triggers a callback
-	 * for each page in a btree database.
-	 */
+     * Call the internal Berkeley DB function, that triggers a callback
+     * for each page in a btree database.
+     */
     if ((ret = __bam_traverse(dbc, DB_LOCK_READ, PGNO_INVALID, __tuner_ff_stat_callback,
                               (void *)stats)) != 0) {
         dbenv->err(dbenv, ret, "__bam_traverse:");
@@ -279,9 +279,9 @@ static int __tuner_generate_fillfactor_stats(DB_ENV *dbenv, DB *dbp, TUNER_FF_ST
     }
 
     /*
-	 * Record the last simulated page for leaf and dup page,
-	 * which ensure at least one page is used.
-	 */
+     * Record the last simulated page for leaf and dup page,
+     * which ensure at least one page is used.
+     */
     for (i = 0; i < NUM_PGSIZES; ++i) {
         if (stats->pg_leaf_offset[i] > 0 && (ret = __tuner_record_leaf_pg(i, stats)) != 0) {
             dbenv->err(dbenv, ret, "__tuner_record_leaf");
@@ -360,19 +360,19 @@ static int __tuner_leaf_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
     dbp = dbc->dbp;
     dbenv = dbp->dbenv;
     /*
-	 * Use some macros from db_page.h to retrieve information from the
-	 * page. P_INP retrieves the offset to the start of page index array.
-	 * NUM_ENT retrieves the number of items on the page.
-	 */
+     * Use some macros from db_page.h to retrieve information from the
+     * page. P_INP retrieves the offset to the start of page index array.
+     * NUM_ENT retrieves the number of items on the page.
+     */
     inp = P_INP(dbp, h);
     top = NUM_ENT(h);
     ret = 0;
 
     for (indx = 0; indx < top;) {
         /*
-		 * If on-page duplicate, first calculate the total size,
-		 * including one key and all data.
-		 */
+         * If on-page duplicate, first calculate the total size,
+         * including one key and all data.
+         */
         onpd_sz = 0;
         if ((indx + P_INDX) < top && inp[indx] == inp[indx + P_INDX]) {
 
@@ -418,11 +418,11 @@ static int __tuner_leaf_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
             /* next consider data.*/
             if (B_TYPE(GET_BKEYDATA(dbp, h, indx + O_INDX)->type) == B_DUPLICATE) {
                 /*
-				 * Off-page duplicate set is not handled here
-				 * but on the duplicate pages.
-				 * Here the key is inserted into "simulated"
-				 * leaf_page.
-				 */
+                 * Off-page duplicate set is not handled here
+                 * but on the duplicate pages.
+                 * Here the key is inserted into "simulated"
+                 * leaf_page.
+                 */
                 in_data_type = INSERT_NOTHING;
                 data_sz = 0;
             } else
@@ -479,10 +479,10 @@ static int __tuner_leaf_dupdata(DBC *dbc, PAGE *h, int findx, int lindx, uint32_
         }
 
         /*
-		 * Record the last simulated duplicate pages for a finished
-		 * off-page duplicate set then reset the offset to zero
-		 * for next opd set.
-		 */
+         * Record the last simulated duplicate pages for a finished
+         * off-page duplicate set then reset the offset to zero
+         * for next opd set.
+         */
         if (is_opd && (ret = __tuner_record_last_opd(i, cookie)) != 0) {
             dbenv->err(dbenv, ret, "__tuner_record_last_opd");
             return ret;
@@ -513,9 +513,9 @@ static int __tuner_leaf_dupdata_entries(DBC *dbc, PAGE *h, int findx, int lindx,
         key_sz = 0;
         in_key_type = INSERT_SLOT;
         /*
-		 * For on-page duplicate data, the key is inserted once,
-		 * then its corresponding data.
-		 */
+         * For on-page duplicate data, the key is inserted once,
+         * then its corresponding data.
+         */
         if (indx == findx) {
             /* Ignore deleted items. */
             if (B_DISSET(GET_BKEYDATA(dbp, h, indx)->type))
@@ -525,10 +525,10 @@ static int __tuner_leaf_dupdata_entries(DBC *dbc, PAGE *h, int findx, int lindx,
             in_key_type = INSERT_NORMAL;
 
             /*
-			 * If is_opd, then insert a key + B_DUPLICATE pair for
-			 * this on-page duplicate to simulated leaf page.
-			 * INSERT_BDUPLICATE: B_DUPLICATE point.
-			 */
+             * If is_opd, then insert a key + B_DUPLICATE pair for
+             * this on-page duplicate to simulated leaf page.
+             * INSERT_BDUPLICATE: B_DUPLICATE point.
+             */
             if (is_opd && (ret = __tuner_insert_kvpair(dbp, key_sz, 0, indx_pgsz, INSERT_NORMAL,
                                                        INSERT_BDUPLICATE, cookie)) != 0) {
                 dbenv->err(dbenv, ret, "__tuner_insert_kvpair");
@@ -612,10 +612,10 @@ static int __tuner_opd_data(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd, TUNER_
     pgsize = (1 << indx_pgsz) * DB_MIN_PGSIZE;
 
     /*
-	 * __tuner_leaf_page has inserted one key for each opd already,
-	 * so here only a B_DUPLICATE point is inserted into simulate
-	 * leaf page if this duplicate set goes to on-page.
-	 */
+     * __tuner_leaf_page has inserted one key for each opd already,
+     * so here only a B_DUPLICATE point is inserted into simulate
+     * leaf page if this duplicate set goes to on-page.
+     */
     if (is_opd) {
         ret =
             __tuner_insert_kvpair(dbp, 0, 0, indx_pgsz, INSERT_NOTHING, INSERT_BDUPLICATE, cookie);
@@ -691,10 +691,10 @@ static int __tuner_opd_data_entries(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd
             }
         } else {
             /*
-			 * __tuner_leaf_page has inserted one key for each
-			 * opd already (this will insert moment later),
-			 * so only data items and key slots are inserted.
-			 */
+             * __tuner_leaf_page has inserted one key for each
+             * opd already (this will insert moment later),
+             * so only data items and key slots are inserted.
+             */
             ret = __tuner_insert_kvpair(dbp, 0, data_sz, indx_pgsz, INSERT_SLOT, INSERT_NORMAL,
                                         cookie);
 
@@ -739,11 +739,11 @@ static int __tuner_insert_kvpair(DB *dbp, uint32_t key_sz, uint32_t data_sz, int
         }
     } else {
         /*
-		 * key_sz = INSERT_SLOT indicates no key is inserted
-		 * but a slot in the inp array, e.g., on-page duplicate.
-		 * key_sz = INSERT_NOTHING indicates no key no slot is
-		 * inserted.
-		 */
+         * key_sz = INSERT_SLOT indicates no key is inserted
+         * but a slot in the inp array, e.g., on-page duplicate.
+         * key_sz = INSERT_NOTHING indicates no key no slot is
+         * inserted.
+         */
         if (in_key == INSERT_NOTHING)
             needed += 0;
         else if (in_key == INSERT_SLOT)
@@ -762,15 +762,15 @@ static int __tuner_insert_kvpair(DB *dbp, uint32_t key_sz, uint32_t data_sz, int
         }
     } else {
         /*
-		 * in_data = INSERT_BDUPLICATE indicates a B_DUPLICATE is
-		 * inserted, e.g., off-page duplicate case.
-		 * in_data = INSERT_NOTHING indicates nothing is inserted,
-		 * happens when there is a key + B_DUPLICATE pair in
-		 * __tuner_leaf_page, in which case, only the key is inserted
-		 * but no data because the data will considered in
-		 * __tuner_opd_page when an off-page
-		 * duplicate set is coming.
-		 */
+         * in_data = INSERT_BDUPLICATE indicates a B_DUPLICATE is
+         * inserted, e.g., off-page duplicate case.
+         * in_data = INSERT_NOTHING indicates nothing is inserted,
+         * happens when there is a key + B_DUPLICATE pair in
+         * __tuner_leaf_page, in which case, only the key is inserted
+         * but no data because the data will considered in
+         * __tuner_opd_page when an off-page
+         * duplicate set is coming.
+         */
         if (in_data == INSERT_NOTHING)
             needed += 0;
         else if (in_data == INSERT_BDUPLICATE)
@@ -1118,10 +1118,10 @@ static int __tuner_print_btree_fillfactor(uint32_t verbose, TUNER_FF_STAT *stats
     }
 
     /*
-	 * Choose a page size based on the overflow calculation. If there
-	 * is no overflow consideration, then use the smallest on-disk
-	 * space as a recommended page size.
-	 */
+     * Choose a page size based on the overflow calculation. If there
+     * is no overflow consideration, then use the smallest on-disk
+     * space as a recommended page size.
+     */
     if (ovfl_cnt[0] == 0) {
         minispace = ttspace[0];
         for (i = 1; i < NUM_PGSIZES; ++i)

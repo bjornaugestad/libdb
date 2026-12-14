@@ -80,15 +80,15 @@ int __db_addrem_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
 #if defined(HAVE_DST)
 #if DB_DST_BUG(6)
         /*
-		 * PLANTED BUG REDONOSTAMP (DB_DST_INJECT_BUG=6): apply the
-		 * redo/undo but SKIP stamping the page LSN, so LSN(pagep)
-		 * never advances past this record.  The idempotency guard
-		 * (cmp_p == 0) therefore still holds on a SECOND recovery
-		 * pass, which re-applies the same redo -- recovery is no
-		 * longer idempotent.  test_sim_recover_idempotent's
-		 * "identical state hash across two recoveries" invariant
-		 * fires.  Compiled out of every normal build.
-		 */
+         * PLANTED BUG REDONOSTAMP (DB_DST_INJECT_BUG=6): apply the
+         * redo/undo but SKIP stamping the page LSN, so LSN(pagep)
+         * never advances past this record.  The idempotency guard
+         * (cmp_p == 0) therefore still holds on a SECOND recovery
+         * pass, which re-applies the same redo -- recovery is no
+         * longer idempotent.  test_sim_recover_idempotent's
+         * "identical state hash across two recoveries" invariant
+         * fires.  Compiled out of every normal build.
+         */
         ;
 #else
         if (DB_REDO(op))
@@ -212,11 +212,11 @@ int __db_big_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info
     modified = 0;
 
     /*
-	 * There are three pages we need to check.  The one on which we are
-	 * adding data, the previous one whose next_pointer may have
-	 * been updated, and the next one whose prev_pointer may have
-	 * been updated.
-	 */
+     * There are three pages we need to check.  The one on which we are
+     * adding data, the previous one whose next_pointer may have
+     * been updated, and the next one whose prev_pointer may have
+     * been updated.
+     */
     cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
     cmp_p = LOG_COMPARE(&LSN(pagep), &argp->pagelsn);
     CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->pagelsn);
@@ -235,10 +235,10 @@ int __db_big_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info
     } else if ((cmp_n == 0 && DB_UNDO(op) && opcode == DB_ADD_BIG) ||
                (cmp_p == 0 && DB_REDO(op) && opcode == DB_REM_BIG)) {
         /*
-		 * We are either undo-ing an add or redo-ing a delete.
-		 * The page is about to be reclaimed in either case, so
-		 * there really isn't anything to do here.
-		 */
+         * We are either undo-ing an add or redo-ing a delete.
+         * The page is about to be reclaimed in either case, so
+         * there really isn't anything to do here.
+         */
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
         modified = 1;
     } else if (cmp_p == 0 && DB_REDO(op) && opcode == DB_APPEND_BIG) {
@@ -264,10 +264,10 @@ int __db_big_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info
         goto out;
 
     /*
-	 * We only delete a whole chain of overflow items, and appends only
-	 * apply to a single page.  Adding a page is the only case that
-	 * needs to update the chain.
-	 */
+     * We only delete a whole chain of overflow items, and appends only
+     * apply to a single page.  Adding a page is the only case that
+     * needs to update the chain.
+     */
 ppage:
     if (opcode != DB_ADD_BIG)
         goto done;
@@ -363,11 +363,11 @@ int __db_big_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
     modified = 0;
 
     /*
-	 * There are three pages we need to check.  The one on which we are
-	 * adding data, the previous one whose next_pointer may have
-	 * been updated, and the next one whose prev_pointer may have
-	 * been updated.
-	 */
+     * There are three pages we need to check.  The one on which we are
+     * adding data, the previous one whose next_pointer may have
+     * been updated, and the next one whose prev_pointer may have
+     * been updated.
+     */
     cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
     cmp_p = LOG_COMPARE(&LSN(pagep), &argp->pagelsn);
     CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->pagelsn);
@@ -386,10 +386,10 @@ int __db_big_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
     } else if ((cmp_n == 0 && DB_UNDO(op) && argp->opcode == DB_ADD_BIG) ||
                (cmp_p == 0 && DB_REDO(op) && argp->opcode == DB_REM_BIG)) {
         /*
-		 * We are either undo-ing an add or redo-ing a delete.
-		 * The page is about to be reclaimed in either case, so
-		 * there really isn't anything to do here.
-		 */
+         * We are either undo-ing an add or redo-ing a delete.
+         * The page is about to be reclaimed in either case, so
+         * there really isn't anything to do here.
+         */
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
         modified = 1;
     } else if (cmp_p == 0 && DB_REDO(op) && argp->opcode == DB_APPEND_BIG) {
@@ -415,10 +415,10 @@ int __db_big_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
         goto out;
 
     /*
-	 * We only delete a whole chain of overflow items, and appends only
-	 * apply to a single page.  Adding a page is the only case that
-	 * needs to update the chain.
-	 */
+     * We only delete a whole chain of overflow items, and appends only
+     * apply to a single page.  Adding a page is the only case that
+     * needs to update the chain.
+     */
 ppage:
     if (argp->opcode != DB_ADD_BIG)
         goto done;
@@ -637,11 +637,11 @@ int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     REC_INTRO(__db_pg_alloc_read, ip, 0);
 
     /*
-	 * Fix up the metadata page.  If we're redoing the operation, we have
-	 * to get the metadata page and update its LSN and its free pointer.
-	 * If we're undoing the operation and the page was ever created, we put
-	 * it on the freelist.
-	 */
+     * Fix up the metadata page.  If we're redoing the operation, we have
+     * to get the metadata page and update its LSN and its free pointer.
+     * If we're undoing the operation and the page was ever created, we put
+     * it on the freelist.
+     */
     pgno = PGNO_BASE_MD;
     if ((ret = __memp_fget(mpf, &pgno, ip, NULL, 0, &meta)) != 0) {
         /* The metadata page must always exist on redo. */
@@ -661,22 +661,22 @@ int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
 #if defined(HAVE_DST)
 #if DB_DST_BUG(9)
         /*
-		 * PLANTED BUG RECINITNOSTAMP (DB_DST_INJECT_BUG=9): apply the
-		 * page-alloc redo (advance the meta free list / last_pgno) but
-		 * SKIP the `LSN(meta) = *lsnp` stamp, so the meta page LSN
-		 * never advances past this record.  The idempotency guard
-		 * (cmp_p == 0) still holds on a LATER recovery pass, so a
-		 * recovery that is CRASHED partway and re-run RE-APPLIES this
-		 * same allocation -- the free list is advanced twice, so
-		 * recovery is not idempotent UNDER INTERRUPTION.  Distinct
-		 * from bug 6 (a non-idempotent __db_addrem redo, caught by the
-		 * plain double-recover test): this one is caught only by the
-		 * crash-DURING-recovery loop (test_sim_crash_in_recovery /
-		 * test_sim_recovery_redo_crash), where a partial recovery is
-		 * interrupted then re-run -- the convergence invariant (final
-		 * state must equal the clean-recovery reference) fires.
-		 * Compiled out of every normal build.
-		 */
+         * PLANTED BUG RECINITNOSTAMP (DB_DST_INJECT_BUG=9): apply the
+         * page-alloc redo (advance the meta free list / last_pgno) but
+         * SKIP the `LSN(meta) = *lsnp` stamp, so the meta page LSN
+         * never advances past this record.  The idempotency guard
+         * (cmp_p == 0) still holds on a LATER recovery pass, so a
+         * recovery that is CRASHED partway and re-run RE-APPLIES this
+         * same allocation -- the free list is advanced twice, so
+         * recovery is not idempotent UNDER INTERRUPTION.  Distinct
+         * from bug 6 (a non-idempotent __db_addrem redo, caught by the
+         * plain double-recover test): this one is caught only by the
+         * crash-DURING-recovery loop (test_sim_crash_in_recovery /
+         * test_sim_recovery_redo_crash), where a partial recovery is
+         * interrupted then re-run -- the convergence invariant (final
+         * state must equal the clean-recovery reference) fires.
+         * Compiled out of every normal build.
+         */
         ;
 #else
         LSN(meta) = *lsnp;
@@ -692,9 +692,9 @@ int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         REC_DIRTY(mpf, ip, file_dbp->priority, &meta);
         LSN(meta) = argp->meta_lsn;
         /*
-		 * If the page has a zero LSN then its newly created and
-		 * will be truncated rather than go on the free list.
-		 */
+         * If the page has a zero LSN then its newly created and
+         * will be truncated rather than go on the free list.
+         */
         if (!IS_ZERO_LSN(argp->page_lsn))
             meta->free = argp->pgno;
         meta->last_pgno = argp->last_pgno;
@@ -702,9 +702,9 @@ int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
 
 #ifdef HAVE_FTRUNCATE
     /*
-	 * check to see if we are keeping a sorted freelist, if so put
-	 * this back in the in memory list.  It must be the first element.
-	 */
+     * check to see if we are keeping a sorted freelist, if so put
+     * this back in the in memory list.  It must be the first element.
+     */
     if (op == DB_TXN_ABORT && !IS_ZERO_LSN(argp->page_lsn)) {
         db_pgno_t *list;
         uint32_t nelem;
@@ -722,22 +722,22 @@ int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
 #endif
 
     /*
-	 * Fix up the allocated page. If the page does not exist
-	 * and we can truncate it then don't create it.
-	 * Otherwise if we're redoing the operation, we have
-	 * to get the page (creating it if it doesn't exist), and update its
-	 * LSN.  If we're undoing the operation, we have to reset the page's
-	 * LSN and put it on the free list.
-	 */
+     * Fix up the allocated page. If the page does not exist
+     * and we can truncate it then don't create it.
+     * Otherwise if we're redoing the operation, we have
+     * to get the page (creating it if it doesn't exist), and update its
+     * LSN.  If we're undoing the operation, we have to reset the page's
+     * LSN and put it on the free list.
+     */
     if ((ret = __memp_fget(mpf, &argp->pgno, ip, NULL, 0, &pagep)) != 0) {
         /*
-		 * We have to be able to identify if a page was newly
-		 * created so we can recover it properly.  We cannot simply
-		 * look for an empty header, because hash uses a pgin
-		 * function that will set the header.  Instead, we explicitly
-		 * try for the page without CREATE and if that fails, then
-		 * create it.
-		 */
+         * We have to be able to identify if a page was newly
+         * created so we can recover it properly.  We cannot simply
+         * look for an empty header, because hash uses a pgin
+         * function that will set the header.  Instead, we explicitly
+         * try for the page without CREATE and if that fails, then
+         * create it.
+         */
         if (DB_UNDO(op))
             goto do_truncate;
         if ((ret = __memp_fget(mpf, &argp->pgno, ip, NULL, DB_MPOOL_CREATE, &pagep)) != 0) {
@@ -754,20 +754,20 @@ int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     cmp_p = LOG_COMPARE(&LSN(pagep), &argp->page_lsn);
 
     /*
-	 * If an initial allocation is aborted and then reallocated during
-	 * an archival restore the log record will have an LSN for the page
-	 * but the page will be empty.
-	 */
+     * If an initial allocation is aborted and then reallocated during
+     * an archival restore the log record will have an LSN for the page
+     * but the page will be empty.
+     */
     if (IS_ZERO_LSN(LSN(pagep)))
         cmp_p = 0;
 
     CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->page_lsn);
     /*
-	 * Another special case we have to handle is if we ended up with a
-	 * page of all 0's which can happen if we abort between allocating a
-	 * page in mpool and initializing it.  In that case, even if we're
-	 * undoing, we need to re-initialize the page.
-	 */
+     * Another special case we have to handle is if we ended up with a
+     * page of all 0's which can happen if we abort between allocating a
+     * page in mpool and initializing it.  In that case, even if we're
+     * undoing, we need to re-initialize the page.
+     */
     if (DB_REDO(op) && cmp_p == 0) {
         /* Need to redo update described. */
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
@@ -786,11 +786,11 @@ int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         pagep->lsn = *lsnp;
     } else if (DB_UNDO(op) && (cmp_n == 0 || created)) {
         /*
-		 * This is where we handle the case of a 0'd page (pagep->pgno
-		 * is equal to PGNO_INVALID).
-		 * Undo the allocation, reinitialize the page and
-		 * link its next pointer to the free list.
-		 */
+         * This is where we handle the case of a 0'd page (pagep->pgno
+         * is equal to PGNO_INVALID).
+         * Undo the allocation, reinitialize the page and
+         * link its next pointer to the free list.
+         */
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
         P_INIT(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, argp->next, 0, P_INVALID);
 
@@ -799,8 +799,8 @@ int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
 
 do_truncate:
     /*
-	 * If the page was newly created, give it back.
-	 */
+     * If the page was newly created, give it back.
+     */
     if ((pagep == NULL || IS_ZERO_LSN(LSN(pagep))) && IS_ZERO_LSN(argp->page_lsn) && DB_UNDO(op)) {
         /* Discard the page. */
         if (pagep != NULL) {
@@ -853,11 +853,11 @@ static int __db_pg_free_recover_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freeda
     pagep = prevp = NULL;
 
     /*
-	 * Get the "metapage".  This will either be the metapage
-	 * or the previous page in the free list if we are doing
-	 * sorted allocations.  If its a previous page then
-	 * we will not be truncating.
-	 */
+     * Get the "metapage".  This will either be the metapage
+     * or the previous page in the free list if we are doing
+     * sorted allocations.  If its a previous page then
+     * we will not be truncating.
+     */
     is_meta = argp->meta_pgno == PGNO_BASE_MD;
 
     REC_FGET(mpf, ip, argp->meta_pgno, &meta, check_meta);
@@ -871,15 +871,15 @@ static int __db_pg_free_recover_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freeda
     CHECK_ABORT(env, op, cmp_n, &LSN(meta), lsnp);
 
     /*
-	 * Fix up the metadata page.  If we're redoing or undoing the operation
-	 * we get the page and update its LSN, last and free pointer.
-	 */
+     * Fix up the metadata page.  If we're redoing or undoing the operation
+     * we get the page and update its LSN, last and free pointer.
+     */
     if (cmp_p == 0 && DB_REDO(op)) {
         REC_DIRTY(mpf, ip, file_dbp->priority, &meta);
         /*
-		 * If we are at the end of the file truncate, otherwise
-		 * put on the free list.
-		 */
+         * If we are at the end of the file truncate, otherwise
+         * put on the free list.
+         */
 #ifdef HAVE_FTRUNCATE
         if (argp->pgno == argp->last_pgno)
             meta->last_pgno = argp->pgno - 1;
@@ -910,11 +910,11 @@ check_meta:
     }
 
     /*
-	 * Get the freed page.  Don't create the page if we are going to
-	 * free it.  If we're redoing the operation we get the page and
-	 * explicitly discard its contents, then update its LSN. If we're
-	 * undoing the operation, we get the page and restore its header.
-	 */
+     * Get the freed page.  Don't create the page if we are going to
+     * free it.  If we're redoing the operation we get the page and
+     * explicitly discard its contents, then update its LSN. If we're
+     * undoing the operation, we get the page and restore its header.
+     */
     if (DB_REDO(op) || (is_meta && meta->last_pgno < argp->pgno)) {
         if ((ret = __memp_fget(mpf, &argp->pgno, ip, NULL, 0, &pagep)) != 0) {
             if (ret != DB_PAGE_NOTFOUND)
@@ -933,27 +933,27 @@ check_meta:
     cmp_p = LOG_COMPARE(&LSN(pagep), &copy_lsn);
 
     /*
-	 * This page got extended by a later allocation,
-	 * but its allocation was not in the scope of this
-	 * recovery pass.
-	 */
+     * This page got extended by a later allocation,
+     * but its allocation was not in the scope of this
+     * recovery pass.
+     */
     if (IS_ZERO_LSN(LSN(pagep)))
         cmp_p = 0;
 
     CHECK_LSN(env, op, cmp_p, &LSN(pagep), &copy_lsn);
     /*
-	 * We need to check that the page could have the current LSN
-	 * which was copied before it was truncated in addition to
-	 * the usual of having the previous LSN.
-	 */
+     * We need to check that the page could have the current LSN
+     * which was copied before it was truncated in addition to
+     * the usual of having the previous LSN.
+     */
     if (DB_REDO(op) &&
         (cmp_p == 0 || cmp_n == 0 ||
          (IS_ZERO_LSN(copy_lsn) && LOG_COMPARE(&LSN(pagep), &argp->meta_lsn) <= 0))) {
         /* Need to redo the deallocation. */
         /*
-		 * The page can be truncated if it was truncated at runtime
-		 * and the current metapage reflects the truncation.
-		 */
+         * The page can be truncated if it was truncated at runtime
+         * and the current metapage reflects the truncation.
+         */
 #ifdef HAVE_FTRUNCATE
         if (is_meta && meta->last_pgno <= argp->pgno && argp->last_pgno <= argp->pgno) {
             if ((ret = __memp_fput(mpf, ip, pagep, DB_PRIORITY_VERY_LOW)) != 0)
@@ -987,9 +987,9 @@ trunc:
     pagep = NULL;
 #ifdef HAVE_FTRUNCATE
     /*
-	 * If we are keeping an in memory free list remove this
-	 * element from the list.
-	 */
+     * If we are keeping an in memory free list remove this
+     * element from the list.
+     */
     if (op == DB_TXN_ABORT && argp->pgno != argp->last_pgno) {
         db_pgno_t *lp;
         uint32_t nelem, pos;
@@ -1002,9 +1002,9 @@ trunc:
                 __db_freelist_pos(argp->pgno, lp, nelem, &pos);
 
                 /*
-				 * If we aborted after logging but before
-				 * updating the free list don't do anything.
-				 */
+                 * If we aborted after logging but before
+                 * updating the free list don't do anything.
+                 */
                 if (argp->pgno != lp[pos]) {
                     DB_ASSERT(env, argp->meta_pgno == lp[pos]);
                     goto done;
@@ -1114,9 +1114,9 @@ int __db_cksum_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp __attribute__((unused))
         return ret;
 
     /*
-	 * We had a checksum failure -- the only option is to run catastrophic
-	 * recovery.
-	 */
+     * We had a checksum failure -- the only option is to run catastrophic
+     * recovery.
+     */
     if (F_ISSET(env, ENV_RECOVER_FATAL))
         ret = 0;
     else {
@@ -1162,10 +1162,10 @@ int __db_pg_init_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
         }
 
         /*
-		 * This page was truncated and may simply not have
-		 * had an item written to it yet.  This should only
-		 * happen on hash databases, so confirm that.
-		 */
+         * This page was truncated and may simply not have
+         * had an item written to it yet.  This should only
+         * happen on hash databases, so confirm that.
+         */
         DB_ASSERT(env, file_dbp->type == DB_HASH);
         if ((ret = __memp_fget(mpf, &argp->pgno, ip, NULL, DB_MPOOL_CREATE, &pagep)) != 0) {
             ret = __db_pgerr(file_dbp, argp->pgno, ret);
@@ -1234,9 +1234,9 @@ int __db_pg_trunc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     nelem = argp->list.size / sizeof(db_pglist_t);
     if (DB_REDO(op)) {
         /*
-		 * First call __db_pg_truncate to find the truncation
-		 * point, truncate the file and return the new last_pgno.
-		 */
+         * First call __db_pg_truncate to find the truncation
+         * point, truncate the file and return the new last_pgno.
+         */
         last_pgno = argp->last_pgno;
         if ((ret = __db_pg_truncate(dbc, NULL, pglist, NULL, &nelem, argp->next_free, &last_pgno,
                                     lsnp, 1)) != 0)
@@ -1244,11 +1244,11 @@ int __db_pg_trunc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
 
         if (argp->last_free != PGNO_INVALID) {
             /*
-			 * Update the next pointer of the last page in
-			 * the freelist.  If the truncation point is
-			 * beyond next_free then this is still in the freelist
-			 * otherwise the last_free page is at the end.
-			 */
+             * Update the next pointer of the last page in
+             * the freelist.  If the truncation point is
+             * beyond next_free then this is still in the freelist
+             * otherwise the last_free page is at the end.
+             */
             if ((ret = __memp_fget(mpf, &argp->last_free, ip, NULL, 0, &meta)) == 0) {
                 if (LOG_COMPARE(&LSN(meta), &argp->last_lsn) == 0) {
                     REC_DIRTY(mpf, ip, dbc->priority, &meta);
@@ -1275,10 +1275,10 @@ int __db_pg_trunc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
                     meta->free = pglist->pgno;
             }
             /*
-			 * If this is part of a multi record truncate
-			 * this could be just the last page of this record
-			 * don't move the meta->last_pgno forward.
-			 */
+             * If this is part of a multi record truncate
+             * this could be just the last page of this record
+             * don't move the meta->last_pgno forward.
+             */
             if (meta->last_pgno > last_pgno)
                 meta->last_pgno = last_pgno;
             LSN(meta) = *lsnp;
@@ -1298,10 +1298,10 @@ int __db_pg_trunc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
                 goto out;
         }
         /*
-		 * Link the truncated part back into the free list.
-		 * Its either after the last_free page or directly
-		 * linked to the metadata page.
-		 */
+         * Link the truncated part back into the free list.
+         * Its either after the last_free page or directly
+         * linked to the metadata page.
+         */
         if (argp->last_free != PGNO_INVALID) {
             if ((ret = __memp_fget(mpf, &argp->last_free, ip, NULL, DB_MPOOL_EDIT, &meta)) == 0) {
                 if (LOG_COMPARE(&LSN(meta), lsnp) == 0) {
@@ -1319,9 +1319,9 @@ int __db_pg_trunc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         if (LOG_COMPARE(&LSN(meta), lsnp) == 0) {
             REC_DIRTY(mpf, ip, dbc->priority, &meta);
             /*
-			 * If we had to break up the list last_pgno
-			 * may only represent the end of the block.
-			 */
+             * If we had to break up the list last_pgno
+             * may only represent the end of the block.
+             */
             if (meta->last_pgno < argp->last_pgno)
                 meta->last_pgno = argp->last_pgno;
             if (argp->last_free == PGNO_INVALID)
@@ -1335,12 +1335,12 @@ int __db_pg_trunc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
 
     if (op == DB_TXN_ABORT) {
         /*
-		 * Put the pages back on the in memory free list.
-		 * If this is part of a multi-record truncate then
-		 * we need to find this batch, it may not be at the end.
-		 * If we aborted while writing one of the log records
-		 * then this set may still be in the list.
-		 */
+         * Put the pages back on the in memory free list.
+         * If this is part of a multi-record truncate then
+         * we need to find this batch, it may not be at the end.
+         * If we aborted while writing one of the log records
+         * then this set may still be in the list.
+         */
         if ((ret = __memp_get_freelist(mpf, &felem, &list)) != 0)
             goto out;
         if (list != NULL) {
@@ -1371,9 +1371,9 @@ out:
     REC_CLOSE;
 #else
     /*
-	 * If HAVE_FTRUNCATE is not defined, we'll never see pg_trunc records
-	 * to recover.
-	 */
+     * If HAVE_FTRUNCATE is not defined, we'll never see pg_trunc records
+     * to recover.
+     */
     return EINVAL;
 #endif
 }
@@ -1407,9 +1407,9 @@ int __db_realloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     mpf = file_dbp->mpf;
 
     /*
-	 * First, iterate over all the pages and make sure they are all in
-	 * their prior or new states (according to the op).
-	 */
+     * First, iterate over all the pages and make sure they are all in
+     * their prior or new states (according to the op).
+     */
     pglist = (db_pglist_t *)argp->list.data;
     nelem = argp->list.size / sizeof(db_pglist_t);
     for (lp = pglist; lp < &pglist[nelem]; lp++) {
@@ -1608,9 +1608,9 @@ out:
     REC_CLOSE;
 #else
     /*
-	 * If HAVE_FTRUNCATE is not defined, we'll never see pg_sort records
-	 * to recover.
-	 */
+     * If HAVE_FTRUNCATE is not defined, we'll never see pg_sort records
+     * to recover.
+     */
     return EINVAL;
 #endif
 }
@@ -1642,11 +1642,11 @@ int __db_pg_alloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     REC_INTRO(__db_pg_alloc_42_read, ip, 0);
 
     /*
-	 * Fix up the metadata page.  If we're redoing the operation, we have
-	 * to get the metadata page and update its LSN and its free pointer.
-	 * If we're undoing the operation and the page was ever created, we put
-	 * it on the freelist.
-	 */
+     * Fix up the metadata page.  If we're redoing the operation, we have
+     * to get the metadata page and update its LSN and its free pointer.
+     * If we're undoing the operation and the page was ever created, we put
+     * it on the freelist.
+     */
     pgno = PGNO_BASE_MD;
     if ((ret = __memp_fget(mpf, &pgno, ip, NULL, 0, &meta)) != 0) {
         /* The metadata page must always exist on redo. */
@@ -1671,22 +1671,22 @@ int __db_pg_alloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     }
 
     /*
-	 * Fix up the allocated page. If the page does not exist
-	 * and we can truncate it then don't create it.
-	 * Otherwise if we're redoing the operation, we have
-	 * to get the page (creating it if it doesn't exist), and update its
-	 * LSN.  If we're undoing the operation, we have to reset the page's
-	 * LSN and put it on the free list, or truncate it.
-	 */
+     * Fix up the allocated page. If the page does not exist
+     * and we can truncate it then don't create it.
+     * Otherwise if we're redoing the operation, we have
+     * to get the page (creating it if it doesn't exist), and update its
+     * LSN.  If we're undoing the operation, we have to reset the page's
+     * LSN and put it on the free list, or truncate it.
+     */
     if ((ret = __memp_fget(mpf, &argp->pgno, ip, NULL, 0, &pagep)) != 0) {
         /*
-		 * We have to be able to identify if a page was newly
-		 * created so we can recover it properly.  We cannot simply
-		 * look for an empty header, because hash uses a pgin
-		 * function that will set the header.  Instead, we explicitly
-		 * try for the page without CREATE and if that fails, then
-		 * create it.
-		 */
+         * We have to be able to identify if a page was newly
+         * created so we can recover it properly.  We cannot simply
+         * look for an empty header, because hash uses a pgin
+         * function that will set the header.  Instead, we explicitly
+         * try for the page without CREATE and if that fails, then
+         * create it.
+         */
         if ((ret = __memp_fget(mpf, &argp->pgno, ip, NULL, DB_MPOOL_CREATE, &pagep)) != 0) {
             if (DB_UNDO(op) && ret == ENOSPC)
                 goto do_truncate;
@@ -1701,20 +1701,20 @@ int __db_pg_alloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     cmp_p = LOG_COMPARE(&LSN(pagep), &argp->page_lsn);
 
     /*
-	 * If an initial allocation is aborted and then reallocated during
-	 * an archival restore the log record will have an LSN for the page
-	 * but the page will be empty.
-	 */
+     * If an initial allocation is aborted and then reallocated during
+     * an archival restore the log record will have an LSN for the page
+     * but the page will be empty.
+     */
     if (IS_ZERO_LSN(LSN(pagep)) || (IS_ZERO_LSN(argp->page_lsn) && IS_INIT_LSN(LSN(pagep))))
         cmp_p = 0;
 
     CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->page_lsn);
     /*
-	 * Another special case we have to handle is if we ended up with a
-	 * page of all 0's which can happen if we abort between allocating a
-	 * page in mpool and initializing it.  In that case, even if we're
-	 * undoing, we need to re-initialize the page.
-	 */
+     * Another special case we have to handle is if we ended up with a
+     * page of all 0's which can happen if we abort between allocating a
+     * page in mpool and initializing it.  In that case, even if we're
+     * undoing, we need to re-initialize the page.
+     */
     if (DB_REDO(op) && cmp_p == 0) {
         /* Need to redo update described. */
         switch (argp->ptype) {
@@ -1733,11 +1733,11 @@ int __db_pg_alloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
         pagep->lsn = *lsnp;
     } else if (DB_UNDO(op) && (cmp_n == 0 || created)) {
         /*
-		 * This is where we handle the case of a 0'd page (pagep->pgno
-		 * is equal to PGNO_INVALID).
-		 * Undo the allocation, reinitialize the page and
-		 * link its next pointer to the free list.
-		 */
+         * This is where we handle the case of a 0'd page (pagep->pgno
+         * is equal to PGNO_INVALID).
+         * Undo the allocation, reinitialize the page and
+         * link its next pointer to the free list.
+         */
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
         P_INIT(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, argp->next, 0, P_INVALID);
 
@@ -1746,9 +1746,9 @@ int __db_pg_alloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
 
 do_truncate:
     /*
-	 * We cannot undo things from 4.2 land, because we nolonger
-	 * have limbo processing.
-	 */
+     * We cannot undo things from 4.2 land, because we nolonger
+     * have limbo processing.
+     */
     if ((pagep == NULL || IS_ZERO_LSN(LSN(pagep))) && IS_ZERO_LSN(argp->page_lsn) && DB_UNDO(op)) {
 no_rollback:
         __db_errx(
@@ -1793,11 +1793,11 @@ static int __db_pg_free_recover_42_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_fre
     prevp = NULL;
 
     /*
-	 * Get the "metapage".  This will either be the metapage
-	 * or the previous page in the free list if we are doing
-	 * sorted allocations.  If its a previous page then
-	 * we will not be truncating.
-	 */
+     * Get the "metapage".  This will either be the metapage
+     * or the previous page in the free list if we are doing
+     * sorted allocations.  If its a previous page then
+     * we will not be truncating.
+     */
     is_meta = argp->meta_pgno == PGNO_BASE_MD;
 
     REC_FGET(mpf, ip, argp->meta_pgno, &meta, check_meta);
@@ -1810,9 +1810,9 @@ static int __db_pg_free_recover_42_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_fre
     CHECK_LSN(env, op, cmp_p, &LSN(meta), &argp->meta_lsn);
 
     /*
-	 * Fix up the metadata page.  If we're redoing or undoing the operation
-	 * we get the page and update its LSN, last and free pointer.
-	 */
+     * Fix up the metadata page.  If we're redoing or undoing the operation
+     * we get the page and update its LSN, last and free pointer.
+     */
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo the deallocation. */
         REC_DIRTY(mpf, ip, file_dbp->priority, &meta);
@@ -1821,10 +1821,10 @@ static int __db_pg_free_recover_42_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_fre
         else
             NEXT_PGNO(prevp) = argp->pgno;
         /*
-		 * If this was a compensating transaction and
-		 * we are a replica, then we never executed the
-		 * original allocation which incremented meta->free.
-		 */
+         * If this was a compensating transaction and
+         * we are a replica, then we never executed the
+         * original allocation which incremented meta->free.
+         */
         if (prevp == NULL && meta->last_pgno < meta->free)
             meta->last_pgno = meta->free;
         LSN(meta) = *lsnp;
@@ -1848,14 +1848,14 @@ check_meta:
     }
 
     /*
-	 * Get the freed page.  If we support truncate then don't
-	 * create the page if we are going to free it.  If we're
-	 * redoing the operation we get the page and explicitly discard
-	 * its contents, then update its LSN.  If we're undoing the
-	 * operation, we get the page and restore its header.
-	 * If we don't support truncate, then we must create the page
-	 * and roll it back.
-	 */
+     * Get the freed page.  If we support truncate then don't
+     * create the page if we are going to free it.  If we're
+     * redoing the operation we get the page and explicitly discard
+     * its contents, then update its LSN.  If we're undoing the
+     * operation, we get the page and restore its header.
+     * If we don't support truncate, then we must create the page
+     * and roll it back.
+     */
     if ((ret = __memp_fget(mpf, &argp->pgno, ip, NULL, DB_MPOOL_CREATE, &pagep)) != 0)
         goto out;
 
@@ -1976,11 +1976,11 @@ int __db_relink_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     REC_INTRO(__db_relink_42_read, ip, 0);
 
     /*
-	 * There are up to three pages we need to check -- the page, and the
-	 * previous and next pages, if they existed.  For a page add operation,
-	 * the current page is the result of a split and is being recovered
-	 * elsewhere, so all we need do is recover the next page.
-	 */
+     * There are up to three pages we need to check -- the page, and the
+     * previous and next pages, if they existed.  For a page add operation,
+     * the current page is the result of a split and is being recovered
+     * elsewhere, so all we need do is recover the next page.
+     */
     if ((ret = __memp_fget(mpf, &argp->pgno, ip, NULL, 0, &pagep)) != 0) {
         if (DB_REDO(op)) {
             ret = __db_pgerr(file_dbp, argp->pgno, ret);
@@ -2111,11 +2111,11 @@ int __db_relink_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
     REC_INTRO(__db_relink_read, ip, 0);
 
     /*
-	 * There are up to three pages we need to check -- the page, and the
-	 * previous and next pages, if they existed.  For a page add operation,
-	 * the current page is the result of a split and is being recovered
-	 * elsewhere, so all we need do is recover the next page.
-	 */
+     * There are up to three pages we need to check -- the page, and the
+     * previous and next pages, if they existed.  For a page add operation,
+     * the current page is the result of a split and is being recovered
+     * elsewhere, so all we need do is recover the next page.
+     */
     if (argp->next_pgno == PGNO_INVALID)
         goto prev;
     if ((ret = __memp_fget(mpf, &argp->next_pgno, ip, NULL, 0, &pagep)) != 0) {
@@ -2246,8 +2246,8 @@ int __db_merge_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
 
     if (cmp_p == 0 && DB_REDO(op)) {
         /*
-		 * When pg_copy is set, we are copying onto a new page.
-		 */
+         * When pg_copy is set, we are copying onto a new page.
+         */
         DB_ASSERT(env, !argp->pg_copy || NUM_ENT(pagep) == 0);
         REC_DIRTY(mpf, ip, dbc->priority, &pagep);
         if (argp->pg_copy) {
@@ -2281,12 +2281,12 @@ do_lsn:
         pagep->lsn = *lsnp;
         if (op == DB_TXN_APPLY) {
             /*
-			 * If applying to an active system we must bump
-			 * the revision number so that the db will get
-			 * reopened.  We also need to move the handle
-			 * locks.  Note that the dbp will not have a
-			 * locker in a replication client apply thread.
-			 */
+             * If applying to an active system we must bump
+             * the revision number so that the db will get
+             * reopened.  We also need to move the handle
+             * locks.  Note that the dbp will not have a
+             * locker in a replication client apply thread.
+             */
             if (file_dbp->type == DB_HASH) {
                 if (argp->npgno == file_dbp->meta_pgno)
                     file_dbp->mpf->mfp->revision++;
@@ -2337,10 +2337,10 @@ err:
         }
 
         /*
-		 * Since logging is logical at the page level we cannot just
-		 * truncate the data space.  Delete the proper number of items
-		 * from the logical end of the page.
-		 */
+         * Since logging is logical at the page level we cannot just
+         * truncate the data space.  Delete the proper number of items
+         * from the logical end of the page.
+         */
         for (i = 0; i < NUM_ENT(argp->hdr.data); i++) {
             indx = NUM_ENT(pagep) - 1;
             if (TYPE(pagep) == P_LBTREE && indx != 0 &&
@@ -2425,11 +2425,11 @@ next:
         pagep->lsn = argp->nlsn;
         if (op == DB_TXN_ABORT) {
             /*
-			 * If we are undoing a meta/root page move we must
-			 * bump the revision number. Put the handle
-			 * locks back to their original state if we
-			 * moved the metadata page.
-			 */
+             * If we are undoing a meta/root page move we must
+             * bump the revision number. Put the handle
+             * locks back to their original state if we
+             * moved the metadata page.
+             */
             i = 0;
             if (file_dbp->type == DB_HASH) {
                 ht = file_dbp->h_internal;
@@ -2453,9 +2453,9 @@ next:
                 file_dbp->meta_pgno = argp->npgno;
 
             /*
-			 * If we detected a metadata page above, move
-			 * the handle locks to the new page.
-			 */
+             * If we detected a metadata page above, move
+             * the handle locks to the new page.
+             */
             if (i == 1) {
                 handle_lock = file_dbp->handle_lock;
                 if ((ret = __fop_lock_handle(file_dbp->env, file_dbp, file_dbp->locker,
@@ -2513,10 +2513,10 @@ int __db_pgno_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
         switch (TYPE(pagep)) {
         case P_IBTREE:
             /*
-			 * An internal record can have both a overflow
-			 * and child pointer.  Fetch the page to see
-			 * which it is.
-			 */
+             * An internal record can have both a overflow
+             * and child pointer.  Fetch the page to see
+             * which it is.
+             */
             bi = GET_BINTERNAL(file_dbp, pagep, argp->indx);
             if (B_TYPE(bi->type) == B_OVERFLOW) {
                 REC_FGET(mpf, ip, argp->npgno, &npagep, out);

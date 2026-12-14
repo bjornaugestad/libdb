@@ -138,9 +138,9 @@ int __dbreg_setup(DB *dbp, const char *fname, const char *dname, uint32_t create
     LOG_SYSTEM_UNLOCK(env);
 
     /*
-	 * Fill in all the remaining info that we'll need later to register
-	 * the file, if we use it for logging.
-	 */
+     * Fill in all the remaining info that we'll need later to register
+     * the file, if we use it for logging.
+     */
     fnp->id = fnp->old_id = DB_LOGFILEID_INVALID;
     fnp->s_type = dbp->type;
     memcpy(fnp->ufid, dbp->fileid, DB_FILE_ID_LEN);
@@ -153,9 +153,9 @@ int __dbreg_setup(DB *dbp, const char *fname, const char *dname, uint32_t create
     if (F_ISSET(dbp, DB_AM_RECOVER))
         F_SET(fnp, DB_FNAME_RECOVER);
     /*
-	 * The DB is BIGENDed if its bytes are swapped XOR
-	 *	the machine is bigended
-	 */
+     * The DB is BIGENDed if its bytes are swapped XOR
+     *	the machine is bigended
+     */
     if ((F_ISSET(dbp, DB_AM_SWAP) != 0) ^ (F_ISSET(env, ENV_LITTLEENDIAN) == 0))
         F_SET(fnp, DBREG_BIGEND);
     if (F_ISSET(dbp, DB_AM_CHKSUM))
@@ -192,9 +192,9 @@ int __dbreg_teardown(DB *dbp)
     int ret;
 
     /*
-	 * We may not have an FNAME if we were never opened.  This is not an
-	 * error.
-	 */
+     * We may not have an FNAME if we were never opened.  This is not an
+     * error.
+     */
     if (dbp->log_filename == NULL)
         return 0;
 
@@ -302,10 +302,10 @@ int __dbreg_get_id(DB *dbp, DB_TXN *txn, int32_t *idp)
     fnp = dbp->log_filename;
 
     /*
-	 * It's possible that after deciding we needed to call this function,
-	 * someone else allocated an ID before we grabbed the lock.  Check
-	 * to make sure there was no race and we have something useful to do.
-	 */
+     * It's possible that after deciding we needed to call this function,
+     * someone else allocated an ID before we grabbed the lock.  Check
+     * to make sure there was no race and we have something useful to do.
+     */
     /* Get an unused ID from the free list. */
     if ((ret = __dbreg_pop_id(env, &id)) != 0)
         goto err;
@@ -322,19 +322,19 @@ int __dbreg_get_id(DB *dbp, DB_TXN *txn, int32_t *idp)
     SH_TAILQ_INSERT_HEAD(&lp->fq, fnp, q, __fname);
 
     /*
-	 * Log the registry.  We should only request a new ID in situations
-	 * where logging is reasonable.
-	 */
+     * Log the registry.  We should only request a new ID in situations
+     * where logging is reasonable.
+     */
     DB_ASSERT(env, !F_ISSET(dbp, DB_AM_RECOVER));
 
     if ((ret = __dbreg_log_id(dbp, txn, id, 0)) != 0)
         goto err;
 
     /*
-	 * Once we log the create_txnid, we need to make sure we never
-	 * log it again (as might happen if this is a replication client
-	 * that later upgrades to a master).
-	 */
+     * Once we log the create_txnid, we need to make sure we never
+     * log it again (as might happen if this is a replication client
+     * that later upgrades to a master).
+     */
     fnp->create_txnid = TXN_INVALID;
 
     DB_ASSERT(env, dbp->type == fnp->s_type);
@@ -343,10 +343,10 @@ int __dbreg_get_id(DB *dbp, DB_TXN *txn, int32_t *idp)
     if ((ret = __dbreg_add_dbentry(env, dblp, dbp, id)) != 0)
         goto err;
     /*
-	 * If we have a successful call, set the ID.  Otherwise
-	 * we have to revoke it and remove it from all the lists
-	 * it has been added to, and return an invalid id.
-	 */
+     * If we have a successful call, set the ID.  Otherwise
+     * we have to revoke it and remove it from all the lists
+     * it has been added to, and return an invalid id.
+     */
 err:
     if (ret != 0 && id != DB_LOGFILEID_INVALID) {
         (void)__dbreg_revoke_id(dbp, 1, id);
@@ -386,22 +386,22 @@ int __dbreg_assign_id(DB *dbp, int32_t id, int deleted)
     DB_ASSERT(env, fnp->id == DB_LOGFILEID_INVALID);
 
     /*
-	 * Make sure there isn't already a file open with this ID. There can
-	 * be in recovery, if we're recovering across a point where an ID got
-	 * reused.
-	 */
+     * Make sure there isn't already a file open with this ID. There can
+     * be in recovery, if we're recovering across a point where an ID got
+     * reused.
+     */
     if (__dbreg_id_to_fname(dblp, id, 1, &close_fnp) == 0) {
         /*
-		 * We want to save off any dbp we have open with this id.  We
-		 * can't safely close it now, because we hold the mtx_filelist,
-		 * but we should be able to rely on it being open in this
-		 * process, and we're running recovery, so no other thread
-		 * should muck with it if we just put off closing it until
-		 * we're ready to return.
-		 *
-		 * Once we have the dbp, revoke its id;  we're about to
-		 * reuse it.
-		 */
+         * We want to save off any dbp we have open with this id.  We
+         * can't safely close it now, because we hold the mtx_filelist,
+         * but we should be able to rely on it being open in this
+         * process, and we're running recovery, so no other thread
+         * should muck with it if we just put off closing it until
+         * we're ready to return.
+         *
+         * Once we have the dbp, revoke its id;  we're about to
+         * reuse it.
+         */
         ret = __dbreg_id_to_db(env, NULL, &close_dbp, id, 0);
         if (ret == ENOENT) {
             ret = 0;
@@ -414,9 +414,9 @@ int __dbreg_assign_id(DB *dbp, int32_t id, int deleted)
     }
 
     /*
-	 * Remove this ID from the free list, if it's there, and make sure
-	 * we don't allocate it anew.
-	 */
+     * Remove this ID from the free list, if it's there, and make sure
+     * we don't allocate it anew.
+     */
 cont:
     if ((ret = __dbreg_pluck_id(env, id)) != 0)
         goto err;
@@ -431,10 +431,10 @@ cont:
     SH_TAILQ_INSERT_HEAD(&lp->fq, fnp, q, __fname);
 
     /*
-	 * If we get an error adding the dbentry, revoke the id.
-	 * We void the return value since we want to retain and
-	 * return the original error in ret anyway.
-	 */
+     * If we get an error adding the dbentry, revoke the id.
+     * We void the return value since we want to retain and
+     * return the original error in ret anyway.
+     */
     if ((ret = __dbreg_add_dbentry(env, dblp, dbp, id)) != 0)
         (void)__dbreg_revoke_id(dbp, 1, id);
     else
@@ -466,12 +466,12 @@ int __dbreg_revoke_id(DB *dbp, int have_lock, int32_t force_id)
     env = dbp->env;
 
     /*
-	 * If we are not in recovery but the file was opened for a recovery
-	 * operation, then this process aborted a transaction for another
-	 * process and the id may still be in use, so don't reuse this id.
-	 * If our fid generation in replication has changed, this fid
-	 * should not be reused
-	 */
+     * If we are not in recovery but the file was opened for a recovery
+     * operation, then this process aborted a transaction for another
+     * process and the id may still be in use, so don't reuse this id.
+     * If our fid generation in replication has changed, this fid
+     * should not be reused
+     */
     db_rep = env->rep_handle;
     push = (!F_ISSET(dbp, DB_AM_RECOVER) || IS_RECOVERING(env)) &&
            (!REP_ON(env) || ((REP *)db_rep->region)->gen == dbp->fid_gen);
@@ -502,10 +502,10 @@ int __dbreg_revoke_id_int(ENV *env, FNAME *fnp, int have_lock, int push, int32_t
         return 0;
 
     /*
-	 * If we have a force_id, we had an error after allocating
-	 * the id, and putting it on the fq list, but before we
-	 * finished setting up fnp.  So, if we have a force_id use it.
-	 */
+     * If we have a force_id, we had an error after allocating
+     * the id, and putting it on the fq list, but before we
+     * finished setting up fnp.  So, if we have a force_id use it.
+     */
     if (force_id != DB_LOGFILEID_INVALID)
         id = force_id;
     else if (fnp->id == DB_LOGFILEID_INVALID) {
@@ -524,11 +524,11 @@ int __dbreg_revoke_id_int(ENV *env, FNAME *fnp, int have_lock, int push, int32_t
     SH_TAILQ_REMOVE(&lp->fq, fnp, q, __fname);
 
     /*
-	 * This FNAME may be for a DBP which is already closed.  Its ID may
-	 * still be in use by an aborting transaction.  If not,
-	 * remove this id from the dbentry table and push it onto the
-	 * free list.
-	 */
+     * This FNAME may be for a DBP which is already closed.  Its ID may
+     * still be in use by an aborting transaction.  If not,
+     * remove this id from the dbentry table and push it onto the
+     * free list.
+     */
     if ((ret = __dbreg_rem_dbentry(dblp, id)) == 0 && push)
         ret = __dbreg_push_id(env, id);
 
@@ -567,11 +567,11 @@ int __dbreg_close_id(DB *dbp, DB_TXN *txn, uint32_t op)
     }
 
     /*
-	 * If we are the last reference to this db then we need to log it
-	 * as closed.  Otherwise the last transaction will do the logging.
-	 * Remove the DBP from the db entry table since it can nolonger
-	 * be used.  If we abort it will have to be reopened.
-	 */
+     * If we are the last reference to this db then we need to log it
+     * as closed.  Otherwise the last transaction will do the logging.
+     * Remove the DBP from the db entry table since it can nolonger
+     * be used.  If we abort it will have to be reopened.
+     */
     ret = 0;
     DB_ASSERT(env, fnp->txn_ref > 0);
     if (fnp->txn_ref > 1) {
@@ -581,11 +581,11 @@ int __dbreg_close_id(DB *dbp, DB_TXN *txn, uint32_t op)
                 ret = t_ret;
 
             /*
-			 * The DB handle has been closed in the logging system.
-			 * Transactions may still have a ref to this name.
-			 * Mark it so that if recovery reopens the file id
-			 * the transaction will not close the wrong handle.
-			 */
+             * The DB handle has been closed in the logging system.
+             * Transactions may still have a ref to this name.
+             * Mark it so that if recovery reopens the file id
+             * the transaction will not close the wrong handle.
+             */
             F_SET(fnp, DB_FNAME_CLOSED);
             fnp->txn_ref--;
             MUTEX_UNLOCK(env, dbp->mutex);
@@ -633,9 +633,9 @@ int __dbreg_close_id_int(ENV *env, FNAME *fnp, uint32_t op, int locked)
     if (F_ISSET(fnp, DB_FNAME_RECOVER))
         return (__dbreg_close_file(env, fnp));
     /*
-	 * If log_close fails then it will mark the name DB_FNAME_NOTLOGGED
-	 * and the id must persist.
-	 */
+     * If log_close fails then it will mark the name DB_FNAME_NOTLOGGED
+     * and the id must persist.
+     */
     if (!locked)
         MUTEX_LOCK(env, lp->mtx_filelist);
     if ((ret = __dbreg_log_close(env, fnp, NULL, op)) != 0)
@@ -744,15 +744,15 @@ int __dbreg_log_close(ENV *env, FNAME *fnp, DB_TXN *txn, uint32_t op)
              env, txn, &r_unused, F_ISSET(fnp, DB_FNAME_DURABLE) ? 0 : DB_LOG_NOT_DURABLE, op, dbtp,
              &fid_dbt, fnp->id, fnp->s_type, fnp->meta_pgno, TXN_INVALID)) != 0) {
         /*
-		 * We are trying to close, but the log write failed.
-		 * Unfortunately, close needs to plow forward, because
-		 * the application can't do anything with the handle.
-		 * Make the entry in the shared memory region so that
-		 * when we close the environment, we know that this
-		 * happened.  Also, make sure we remove this from the
-		 * per-process table, so that we don't try to close it
-		 * later.
-		 */
+         * We are trying to close, but the log write failed.
+         * Unfortunately, close needs to plow forward, because
+         * the application can't do anything with the handle.
+         * Make the entry in the shared memory region so that
+         * when we close the environment, we know that this
+         * happened.  Also, make sure we remove this from the
+         * per-process table, so that we don't try to close it
+         * later.
+         */
         F_SET(fnp, DB_FNAME_NOTLOGGED);
         (void)__dbreg_rem_dbentry(dblp, fnp->id);
     }
@@ -857,10 +857,10 @@ static int __dbreg_pluck_id(ENV *env, int32_t id)
         for (i = 0; i < lp->free_fids; i++)
             if (id == stack[i]) {
                 /*
-				 * Found it.  Overwrite it with the top
-				 * id (which may harmlessly be itself),
-				 * and shorten the stack by one.
-				 */
+                 * Found it.  Overwrite it with the top
+                 * id (which may harmlessly be itself),
+                 * and shorten the stack by one.
+                 */
                 stack[i] = stack[lp->free_fids - 1];
                 lp->free_fids--;
                 return 0;
@@ -899,9 +899,9 @@ int __dbreg_log_id(DB *dbp, DB_TXN *txn, int32_t id, int needlock)
     fnp = dbp->log_filename;
 
     /*
-	 * Verify that the fnp has been initialized, by seeing if it
-	 * has any non-zero bytes in it.
-	 */
+     * Verify that the fnp has been initialized, by seeing if it
+     * has any non-zero bytes in it.
+     */
     for (i = 0; i < DB_FILE_ID_LEN; i++)
         if (fnp->ufid[i] != 0)
             break;
@@ -912,9 +912,9 @@ int __dbreg_log_id(DB *dbp, DB_TXN *txn, int32_t id, int needlock)
         fnp->s_type = dbp->type;
 
     /*
-	 * Log the registry.  We should only request a new ID in situations
-	 * where logging is reasonable.
-	 */
+     * Log the registry.  We should only request a new ID in situations
+     * where logging is reasonable.
+     */
     memset(&fid_dbt, 0, sizeof(fid_dbt));
     memset(&r_name, 0, sizeof(r_name));
 

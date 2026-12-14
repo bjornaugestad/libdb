@@ -92,7 +92,7 @@ void harness(void)
         buf[i] = (uint8_t)nondet_u32();
 
     /* Property 1 (no OOB) is checked implicitly by CBMC's bounds/pointer
-	 * checks while __ham_func4 reads buf[0..len-1]. */
+     * checks while __ham_func4 reads buf[0..len-1]. */
     h1 = __ham_func4(NULL, buf, len);
     h2 = __ham_func4(NULL, buf, len);
 

@@ -51,7 +51,7 @@ typedef struct __txn_logrec DB_TXNLOGREC;
  */
 DB_ALIGN8 struct __db_txn_stat_int { /* SHARED */
     uint32_t st_nrestores;           /* number of restored transactions
-					   after recovery. */
+                       after recovery. */
 #ifndef __TEST_DB_NO_STATISTICS
     DB_LSN st_last_ckp;         /* lsn of the last checkpoint */
     time_t st_time_ckp;         /* time of last checkpoint */
@@ -76,7 +76,7 @@ DB_ALIGN8 struct __db_txn_stat_int { /* SHARED */
  */
 typedef struct __txn_detail {
     uint32_t txnid;    /* current transaction id
-					   used to link free list also */
+                       used to link free list also */
     pid_t pid;         /* Process owning txn */
     db_threadid_t tid; /* Thread owning txn */
 
@@ -91,15 +91,15 @@ typedef struct __txn_detail {
 
     DB_LSN read_lsn;     /* Read LSN for MVCC. */
     DB_LSN visible_lsn;  /* LSN at which this transaction's
-					   changes are visible. */
+                       changes are visible. */
     db_mutex_t mvcc_mtx; /* Version mutex. */
     uint32_t mvcc_ref;   /* Number of buffers created by this
-					   transaction still in cache.  */
+                       transaction still in cache.  */
     db_atomic_t si_ref;  /* SSI: outstanding SIREAD markers that
-					   reference this detail (keeps it alive
-					   past commit, parallels mvcc_ref).
-					   Atomic: inc/dec occur under different
-					   lock-manager partition mutexes. */
+                       reference this detail (keeps it alive
+                       past commit, parallels mvcc_ref).
+                       Atomic: inc/dec occur under different
+                       lock-manager partition mutexes. */
 
     uint32_t priority; /* Deadlock resolution priority. */
 
@@ -122,7 +122,7 @@ typedef struct __txn_detail {
     SH_TAILQ_ENTRY links; /* active/free/snapshot list */
 
     uint32_t xa_ref; /* XA: reference count; number
-					   of DB_TXNs reffing this struct */
+                       of DB_TXNs reffing this struct */
     /* TXN_XA_{ACTIVE, DEADLOCKED, IDLE, PREPARED, ROLLEDBACK} */
     uint32_t xa_br_status;     /* status of XA branch */
     uint8_t gid[DB_GID_SIZE]; /* global transaction id */
@@ -167,11 +167,11 @@ typedef struct __txn_detail {
  */
 struct __db_txnmgr {
     /*
-	 * These fields need to be protected for multi-threaded support.
-	 *
-	 * Lock list of active transactions (including the content of each
-	 * TXN_DETAIL structure on the list).
-	 */
+     * These fields need to be protected for multi-threaded support.
+     *
+     * Lock list of active transactions (including the content of each
+     * TXN_DETAIL structure on the list).
+     */
     db_mutex_t mutex;
     /* List of active transactions. */
     TAILQ_HEAD(_chain, __db_txn) txn_chain;
@@ -250,28 +250,28 @@ struct __db_txnregion {    /* SHARED */
 #define TXN_IN_RECOVERY 0x01 /* environment is being recovered */
 #define TXN_REGION_FREELIST                                                                        \
     0x02 /* S5: recycle TXN_DETAILs via free_txn
-					 * instead of __env_alloc/_free on every
-					 * begin/end.  Latched by DB_TXN_FREELIST
-					 * at region create, recorded here so all
-					 * attaching processes agree. */
+                     * instead of __env_alloc/_free on every
+                     * begin/end.  Latched by DB_TXN_FREELIST
+                     * at region create, recorded here so all
+                     * attaching processes agree. */
 #define TXN_REGION_LATCHSPLIT                                                                      \
     0x04 /* M1: mtx_region is a dedicated txn
-					 * latch, NOT aliased to mtx_regenv.
-					 * Latched by DB_TXN_LATCH_SPLIT at
-					 * region create (see txn_region.c). */
+                     * latch, NOT aliased to mtx_regenv.
+                     * Latched by DB_TXN_LATCH_SPLIT at
+                     * region create (see txn_region.c). */
     uint32_t flags;
     /*
-	 * RFC 0015 S4: a bounded LIFO cache of initialised MTX_TXN_MVCC
-	 * mutexes retained from committed MVCC-writer details, so the next
-	 * writer reuses one instead of taking MUTEX_SYSTEM_LOCK for an
-	 * alloc + a free per writer txn (the P13 shape for the MVCC mutex).
-	 * free_mvcc_mtx points at an array of region->maxtxns db_mutex_t;
-	 * free_mvcc_n is how many are currently stashed.  A pure cache: a
-	 * full stack frees normally, an empty stack allocates normally, so
-	 * it never fails and never bounds concurrency.  It is NOT the S5
-	 * TXN_DETAIL free list (that is a separate change on another branch);
-	 * these fields are additive and independent.
-	 */
+     * RFC 0015 S4: a bounded LIFO cache of initialised MTX_TXN_MVCC
+     * mutexes retained from committed MVCC-writer details, so the next
+     * writer reuses one instead of taking MUTEX_SYSTEM_LOCK for an
+     * alloc + a free per writer txn (the P13 shape for the MVCC mutex).
+     * free_mvcc_mtx points at an array of region->maxtxns db_mutex_t;
+     * free_mvcc_n is how many are currently stashed.  A pure cache: a
+     * full stack frees normally, an empty stack allocates normally, so
+     * it never fails and never bounds concurrency.  It is NOT the S5
+     * TXN_DETAIL free list (that is a separate change on another branch);
+     * these fields are additive and independent.
+     */
     roff_t free_mvcc_mtx;   /* Array of retained MTX_TXN_MVCC. */
     uint32_t free_mvcc_n;   /* Count currently stashed. */
     uint32_t free_mvcc_max; /* Capacity of the array. */

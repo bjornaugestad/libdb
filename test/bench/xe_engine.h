@@ -111,17 +111,17 @@ struct xe_config {
     int init;
     int direct_io; /* O_DIRECT: broken on libdb here, no-op on WT */
     /*
-	 * aio: libdb DB_MPOOL_AIO (io_uring buffer-pool I/O).  Opt-in and
-	 * default-OFF upstream because of the S1 deadlock class (fixed this
-	 * cycle, 5.7% -> 0/384, still shipped default-off).
-	 *
-	 * BOTH settings are measured in this campaign, because with only the
-	 * io_uring arm a libdb-vs-WT difference is unattributable between "the
-	 * engine" and "the I/O path" -- WiredTiger has no io_uring backend at
-	 * all (verified: zero io_uring references in its source, does not link
-	 * liburing), so io_uring parity is impossible and the like-for-like
-	 * comparison is libdb-sync vs WT.
-	 */
+     * aio: libdb DB_MPOOL_AIO (io_uring buffer-pool I/O).  Opt-in and
+     * default-OFF upstream because of the S1 deadlock class (fixed this
+     * cycle, 5.7% -> 0/384, still shipped default-off).
+     *
+     * BOTH settings are measured in this campaign, because with only the
+     * io_uring arm a libdb-vs-WT difference is unattributable between "the
+     * engine" and "the I/O path" -- WiredTiger has no io_uring backend at
+     * all (verified: zero io_uring references in its source, does not link
+     * liburing), so io_uring parity is impossible and the like-for-like
+     * comparison is libdb-sync vs WT.
+     */
     int aio;
     int use_mvcc;
     unsigned seed;
@@ -413,53 +413,53 @@ static int xe_libdb_open(xe_env *env)
     (void)dbenv->set_cachesize(dbenv, (uint32_t)(c->cachebytes >> 32),
                                (uint32_t)(c->cachebytes & 0xffffffff),
                                /*
-	     * ncache: split the cache into regions.  A 139 GiB cache in one
-	     * region would be one hash table and one set of region locks for
-	     * 96 threads; BDB's own guidance is multiple caches for large
-	     * pools.  8 gives ~17 GiB per region.
-	     */
+         * ncache: split the cache into regions.  A 139 GiB cache in one
+         * region would be one hash table and one set of region locks for
+         * 96 threads; BDB's own guidance is multiple caches for large
+         * pools.  8 gives ~17 GiB per region.
+         */
                                8);
 
     /*
-	 * O_DIRECT on the database files.  DISABLED BY DEFAULT and not used in
-	 * this campaign, because it is BROKEN on this platform: libdb really
-	 * does pass O_DIRECT to open() (strace confirms it, unlike WiredTiger's
-	 * dead direct_io option), but the very first meta-page read then fails
-	 *
-	 *   BDB0134 read: 0x7f7ff9a148f0, 8192: Invalid argument
-	 *
-	 * and DB->open returns an error, so no database can be opened at all.
-	 * The address in that message is not 512-byte aligned, which is exactly
-	 * what O_DIRECT rejects: __fop_read_meta reads the meta page through
-	 * __os_read into an ordinary (unaligned) buffer, with no alignment
-	 * provision for the O_DIRECT case.  Reproduced on a fresh create AND on
-	 * reopening a file created without it, so it is not a create-path race.
-	 *
-	 * Consequence for this experiment: NEITHER engine can be given
-	 * O_DIRECT (WT's option is a no-op, libdb's is broken), so the OS page
-	 * cache is bounded for both from OUTSIDE, by a cgroup v2 memory.max --
-	 * which is symmetric, does not depend on either engine cooperating, and
-	 * is the honest way to get the property the experiment needs.
-	 */
+     * O_DIRECT on the database files.  DISABLED BY DEFAULT and not used in
+     * this campaign, because it is BROKEN on this platform: libdb really
+     * does pass O_DIRECT to open() (strace confirms it, unlike WiredTiger's
+     * dead direct_io option), but the very first meta-page read then fails
+     *
+     *   BDB0134 read: 0x7f7ff9a148f0, 8192: Invalid argument
+     *
+     * and DB->open returns an error, so no database can be opened at all.
+     * The address in that message is not 512-byte aligned, which is exactly
+     * what O_DIRECT rejects: __fop_read_meta reads the meta page through
+     * __os_read into an ordinary (unaligned) buffer, with no alignment
+     * provision for the O_DIRECT case.  Reproduced on a fresh create AND on
+     * reopening a file created without it, so it is not a create-path race.
+     *
+     * Consequence for this experiment: NEITHER engine can be given
+     * O_DIRECT (WT's option is a no-op, libdb's is broken), so the OS page
+     * cache is bounded for both from OUTSIDE, by a cgroup v2 memory.max --
+     * which is symmetric, does not depend on either engine cooperating, and
+     * is the honest way to get the property the experiment needs.
+     */
     if (c->direct_io)
         (void)dbenv->set_flags(dbenv, DB_DIRECT_DB, 1);
 
     /*
-	 * io_uring for buffer-pool I/O.  Opt-in and default-OFF upstream
-	 * because of the S1 deadlock class (fixed this cycle, 5.7% -> 0/384,
-	 * still default-off).  Enabling it is a deliberate condition of this
-	 * run; if it stalls, that is a finding.
-	 */
+     * io_uring for buffer-pool I/O.  Opt-in and default-OFF upstream
+     * because of the S1 deadlock class (fixed this cycle, 5.7% -> 0/384,
+     * still default-off).  Enabling it is a deliberate condition of this
+     * run; if it stalls, that is a finding.
+     */
     if (c->aio)
         (void)dbenv->set_flags(dbenv, DB_MPOOL_AIO, 1);
 
     /*
-	 * RFC 0007: the optimistic read path allocates its pin list in the
-	 * thread region, which exists only when thr_max != 0.  Without this
-	 * call the path correctly refuses to engage -- so a run that forgets it
-	 * measures the pessimistic path while believing otherwise.  We verify
-	 * engagement from the counters at the end rather than trusting this.
-	 */
+     * RFC 0007: the optimistic read path allocates its pin list in the
+     * thread region, which exists only when thr_max != 0.  Without this
+     * call the path correctly refuses to engage -- so a run that forgets it
+     * measures the pessimistic path while believing otherwise.  We verify
+     * engagement from the counters at the end rather than trusting this.
+     */
     (void)dbenv->set_thread_count(dbenv, (uint32_t)(c->threads * 2 + 16));
 
     (void)dbenv->set_lk_detect(dbenv, DB_LOCK_DEFAULT);
@@ -469,20 +469,20 @@ static int xe_libdb_open(xe_env *env)
     (void)dbenv->set_lg_bsize(dbenv, 256 * 1024 * 1024);
     (void)dbenv->set_lg_max(dbenv, 1024 * 1024 * 1024);
     /*
-	 * Reclaim log files once they are no longer needed for recovery.
-	 *
-	 * WITHOUT THIS the load of a ~107 GiB dataset left 205 log segments
-	 * totalling 205 GB -- nearly 2x the data itself -- and then every
-	 * measured run opening the environment with DB_RECOVER scanned all of
-	 * them before doing any work.  Observed directly: a 75-second run sat
-	 * burning CPU for 9+ minutes having produced no output, which is
-	 * indistinguishable from the S1 stall class we are separately trying to
-	 * measure on the io_uring arms.  That confusion is the real damage: it
-	 * would have been logged as a DB_MPOOL_AIO stall finding.
-	 *
-	 * The log is still enabled and commits are still logged -- durability is
-	 * unchanged; only the retention of already-checkpointed segments changes.
-	 */
+     * Reclaim log files once they are no longer needed for recovery.
+     *
+     * WITHOUT THIS the load of a ~107 GiB dataset left 205 log segments
+     * totalling 205 GB -- nearly 2x the data itself -- and then every
+     * measured run opening the environment with DB_RECOVER scanned all of
+     * them before doing any work.  Observed directly: a 75-second run sat
+     * burning CPU for 9+ minutes having produced no output, which is
+     * indistinguishable from the S1 stall class we are separately trying to
+     * measure on the io_uring arms.  That confusion is the real damage: it
+     * would have been logged as a DB_MPOOL_AIO stall finding.
+     *
+     * The log is still enabled and commits are still logged -- durability is
+     * unchanged; only the retention of already-checkpointed segments changes.
+     */
     (void)dbenv->log_set_config(dbenv, DB_LOG_AUTO_REMOVE, 1);
     /* Transaction slots for a 96-thread run with long analytic readers. */
     (void)dbenv->set_tx_max(dbenv, 200000);
@@ -493,10 +493,10 @@ static int xe_libdb_open(xe_env *env)
         (void)dbenv->set_flags(dbenv, DB_TXN_WRITE_NOSYNC, 1);
 
     /*
-	 * DB_RECOVER on open.  Correct for a fresh environment, but note it
-	 * SCANS THE LOG, so it is only cheap when the log is small -- see the
-	 * DB_LOG_AUTO_REMOVE note above for what happens when it is not.
-	 */
+     * DB_RECOVER on open.  Correct for a fresh environment, but note it
+     * SCANS THE LOG, so it is only cheap when the log is small -- see the
+     * DB_LOG_AUTO_REMOVE note above for what happens when it is not.
+     */
     flags = DB_CREATE | DB_INIT_MPOOL | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_TXN | DB_THREAD |
             DB_RECOVER;
     if ((ret = dbenv->open(dbenv, c->home, flags, 0)) != 0) {
@@ -538,54 +538,54 @@ static int xe_wt_open(xe_env *env)
         sync = "dsync";
         break;
     /*
-	 * NOSYNC.  WT's transaction_sync method choices are none/fsync/dsync --
-	 * "off" is NOT permitted and fails wiredtiger_open outright (caught in
-	 * smoke, which is why the smoke test exists).  "none" means the log is
-	 * written but not flushed at commit, which is what libdb's
-	 * DB_TXN_NOSYNC also means, so the two engines match here.
-	 */
+     * NOSYNC.  WT's transaction_sync method choices are none/fsync/dsync --
+     * "off" is NOT permitted and fails wiredtiger_open outright (caught in
+     * smoke, which is why the smoke test exists).  "none" means the log is
+     * written but not flushed at commit, which is what libdb's
+     * DB_TXN_NOSYNC also means, so the two engines match here.
+     */
     default:
         sync = "none";
         break;
     }
 
     /*
-	 * The EXACT wiredtiger_open configuration, recorded verbatim in the
-	 * report.  Notes on each choice, because every one of them is a
-	 * fairness decision, and three of the options I first reached for were
-	 * WRONG in ways that did not fail loudly (see xe_wt_probe.c):
-	 *
-	 *   cache_size          same byte budget as libdb's set_cachesize.
-	 *   log=(enabled)       WT's write-ahead log, matching DB_INIT_LOG.
-	 *                       NOTE: no path= -- setting path=journal fails
-	 *                       ENOENT unless the directory already exists.
-	 *   transaction_sync    matched to libdb's -d setting.
-	 *   eviction=(threads)  WT needs eviction workers to keep a large cache
-	 *                       from stalling; this is its own documented
-	 *                       guidance for this size.  libdb's equivalent is
-	 *                       its trickle/sync path, which is not a thread
-	 *                       count -- so this is NOT perfectly symmetric and
-	 *                       the report says so.
-	 *   statistics=(fast)   needed for the cache-hit / bytes-read evidence.
-	 *                       "fast" not "all": "all" adds per-op cost.
-	 *   checkpoint=(wait)   periodic checkpoint, matching libdb's.
-	 *   mmap=false          without this WT may map read-only files, which
-	 *                       would be a page-cache path outside the cgroup
-	 *                       accounting we rely on.
-	 *
-	 * DELIBERATELY NOT SET: direct_io.  It PARSES (so a run could set it,
-	 * get rc=0 and claim O_DIRECT) but dist/api_data.py marks it "no longer
-	 * supported, retained for backward compatibility", and an strace of a
-	 * real 80 MB write through a 64 MB cache shows ZERO O_DIRECT opens on
-	 * the data file with it set.  Setting a dead option and reporting it as
-	 * a control would be exactly the fabricated-parity error this campaign
-	 * exists to avoid.  The OS page cache is instead bounded for BOTH
-	 * engines from outside, by a cgroup v2 memory.max -- see xe_run.sh.
-	 *
-	 * ALSO NOT SET: type=lsm (rejected by this build -- LSM is REMOVED from
-	 * WiredTiger 12.0.0, so "B-tree only" is structural here, not a config
-	 * choice), and any block_compressor.  Neither engine compresses.
-	 */
+     * The EXACT wiredtiger_open configuration, recorded verbatim in the
+     * report.  Notes on each choice, because every one of them is a
+     * fairness decision, and three of the options I first reached for were
+     * WRONG in ways that did not fail loudly (see xe_wt_probe.c):
+     *
+     *   cache_size          same byte budget as libdb's set_cachesize.
+     *   log=(enabled)       WT's write-ahead log, matching DB_INIT_LOG.
+     *                       NOTE: no path= -- setting path=journal fails
+     *                       ENOENT unless the directory already exists.
+     *   transaction_sync    matched to libdb's -d setting.
+     *   eviction=(threads)  WT needs eviction workers to keep a large cache
+     *                       from stalling; this is its own documented
+     *                       guidance for this size.  libdb's equivalent is
+     *                       its trickle/sync path, which is not a thread
+     *                       count -- so this is NOT perfectly symmetric and
+     *                       the report says so.
+     *   statistics=(fast)   needed for the cache-hit / bytes-read evidence.
+     *                       "fast" not "all": "all" adds per-op cost.
+     *   checkpoint=(wait)   periodic checkpoint, matching libdb's.
+     *   mmap=false          without this WT may map read-only files, which
+     *                       would be a page-cache path outside the cgroup
+     *                       accounting we rely on.
+     *
+     * DELIBERATELY NOT SET: direct_io.  It PARSES (so a run could set it,
+     * get rc=0 and claim O_DIRECT) but dist/api_data.py marks it "no longer
+     * supported, retained for backward compatibility", and an strace of a
+     * real 80 MB write through a 64 MB cache shows ZERO O_DIRECT opens on
+     * the data file with it set.  Setting a dead option and reporting it as
+     * a control would be exactly the fabricated-parity error this campaign
+     * exists to avoid.  The OS page cache is instead bounded for BOTH
+     * engines from outside, by a cgroup v2 memory.max -- see xe_run.sh.
+     *
+     * ALSO NOT SET: type=lsm (rejected by this build -- LSM is REMOVED from
+     * WiredTiger 12.0.0, so "B-tree only" is structural here, not a config
+     * choice), and any block_compressor.  Neither engine compresses.
+     */
     (void)snprintf(env->wtconfig, sizeof(env->wtconfig),
                    "create,"
                    "cache_size=%lluM,"
@@ -742,12 +742,12 @@ static int xe_thread_init(xe_env *env, xe_thread *th, int tid)
     if (env->cfg.engine == XE_ENGINE_WT) {
         int ret;
         /*
-		 * One session per thread for the thread's whole life.  A
-		 * session per transaction would put session open/close in the
-		 * measured path -- that is WT's documented anti-pattern and
-		 * would understate WT, which is the kind of unfairness that
-		 * makes a cross-engine number worthless.
-		 */
+         * One session per thread for the thread's whole life.  A
+         * session per transaction would put session open/close in the
+         * measured path -- that is WT's documented anti-pattern and
+         * would understate WT, which is the kind of unfairness that
+         * makes a cross-engine number worthless.
+         */
         if ((ret = env->wtconn->open_session(env->wtconn, NULL, "isolation=snapshot",
                                              &th->session)) != 0)
             return xe_wt_err(ret, "open_session");
@@ -807,21 +807,21 @@ static int xe_table_open(xe_env *env, xe_table **tblp, const char *name, enum xe
             return xe_wt_err(ret, "open_session");
         }
         /*
-		 * A default `table:` IS a row-store B-tree in WiredTiger.
-		 *
-		 * NOTE: do NOT write type=row here.  WT's `type` selects a data
-		 * SOURCE (file / lsm / an extension), not a page format, and
-		 * `type=row` is REJECTED by this build with "unknown object
-		 * type".  An earlier draft used it, every create failed, and the
-		 * O_DIRECT probe built on it produced a vacuous result that
-		 * happened to agree with the truth.  `type=lsm` is likewise
-		 * rejected -- LSM is removed in 12.0.0 -- so the "B-tree only,
-		 * no LSM" condition is guaranteed by the build itself.
-		 *
-		 * key_format=u/value_format=u: raw bytes, so WT stores exactly
-		 * the same bytes libdb does and neither engine pays for a schema
-		 * layer the other does not.  Page sizes matched to libdb's.
-		 */
+         * A default `table:` IS a row-store B-tree in WiredTiger.
+         *
+         * NOTE: do NOT write type=row here.  WT's `type` selects a data
+         * SOURCE (file / lsm / an extension), not a page format, and
+         * `type=row` is REJECTED by this build with "unknown object
+         * type".  An earlier draft used it, every create failed, and the
+         * O_DIRECT probe built on it produced a vacuous result that
+         * happened to agree with the truth.  `type=lsm` is likewise
+         * rejected -- LSM is removed in 12.0.0 -- so the "B-tree only,
+         * no LSM" condition is guaranteed by the build itself.
+         *
+         * key_format=u/value_format=u: raw bytes, so WT stores exactly
+         * the same bytes libdb does and neither engine pays for a schema
+         * layer the other does not.  Page sizes matched to libdb's.
+         */
         (void)snprintf(cfg, sizeof(cfg),
                        "key_format=u,value_format=u,"
                        "internal_page_max=%dk,leaf_page_max=%dk,"
@@ -848,12 +848,12 @@ static int xe_table_open(xe_env *env, xe_table **tblp, const char *name, enum xe
         if (env->cfg.use_mvcc)
             f |= DB_MULTIVERSION;
         /*
-		 * For HASH, presize the table.  A hash DB that grows from
-		 * nothing spends the load doing incremental splits; h_nelem
-		 * lets it pick its initial bucket count once.  This is the
-		 * hash-specific tuning equivalent of nothing on the btree
-		 * side, and it is applied in the HASH and MIXED arms alike.
-		 */
+         * For HASH, presize the table.  A hash DB that grows from
+         * nothing spends the load doing incremental splits; h_nelem
+         * lets it pick its initial bucket count once.  This is the
+         * hash-specific tuning equivalent of nothing on the btree
+         * side, and it is applied in the HASH and MIXED arms alike.
+         */
         if (am == XE_AM_HASH)
             (void)db->set_h_nelem(
                 db, (uint32_t)(env->cfg.scale > 0 ? env->cfg.scale * 1000000u : 1000000u));
@@ -896,15 +896,15 @@ static int xe_txn_begin(xe_thread *th, xe_txn *txn, int rdonly)
 #ifdef XE_HAVE_WIREDTIGER
         txn->session = th->session;
         /*
-		 * WT is always snapshot-isolated.  NOTE: `read_only=true` is
-		 * NOT a begin_transaction option in this build (the valid set is
-		 * ignore_cache_size, ignore_prepare, isolation, name,
-		 * no_timestamp, operation_timeout_ms, priority, read_timestamp,
-		 * roundup_timestamps, prepared, read, sync, claim_prepared_id) --
-		 * an earlier draft passed it and would have failed every
-		 * read-only transaction.  The rdonly flag is therefore advisory
-		 * on the WT side and only steers libdb's DB_TXN_SNAPSHOT.
-		 */
+         * WT is always snapshot-isolated.  NOTE: `read_only=true` is
+         * NOT a begin_transaction option in this build (the valid set is
+         * ignore_cache_size, ignore_prepare, isolation, name,
+         * no_timestamp, operation_timeout_ms, priority, read_timestamp,
+         * roundup_timestamps, prepared, read, sync, claim_prepared_id) --
+         * an earlier draft passed it and would have failed every
+         * read-only transaction.  The rdonly flag is therefore advisory
+         * on the WT side and only steers libdb's DB_TXN_SNAPSHOT.
+         */
         if ((ret = txn->session->begin_transaction(txn->session, "isolation=snapshot")) != 0)
             return xe_wt_err(ret, "begin_transaction");
         txn->active = 1;
@@ -1026,10 +1026,10 @@ static int xe_get_fl(xe_table *t, xe_txn *txn, const xe_key *key, void *val, siz
         WT_ITEM ki, vi;
 
         /*
-		 * WT caches cursors per (session, uri) when they are closed
-		 * with the "cached" default, so open_cursor here is a cache
-		 * lookup, not a construction, after the first call.
-		 */
+         * WT caches cursors per (session, uri) when they are closed
+         * with the "cached" default, so open_cursor here is a cache
+         * lookup, not a construction, after the first call.
+         */
         if ((ret = txn->session->open_cursor(txn->session, t->uri, NULL, NULL, &c)) != 0)
             return xe_wt_err(ret, "open_cursor");
         ki.data = key->b;
@@ -1207,12 +1207,12 @@ static int xe_cursor_seek_ge(xe_cursor *cur, const xe_key *key, xe_key *gotkey, 
         if ((ret = cur->wtc->search_near(cur->wtc, &exact)) != 0)
             return xe_wt_err(ret, "search_near");
         /*
-		 * search_near can land BEFORE the sought key (exact < 0).
-		 * SET_RANGE semantics are "first key >= sought", so step
-		 * forward once in that case.  Getting this wrong would give WT
-		 * one extra row per scan -- small, but it is the kind of
-		 * asymmetry that turns into a percent.
-		 */
+         * search_near can land BEFORE the sought key (exact < 0).
+         * SET_RANGE semantics are "first key >= sought", so step
+         * forward once in that case.  Getting this wrong would give WT
+         * one extra row per scan -- small, but it is the kind of
+         * asymmetry that turns into a percent.
+         */
         if (exact < 0 && (ret = cur->wtc->next(cur->wtc)) != 0)
             return xe_wt_err(ret, "next");
         if ((ret = cur->wtc->get_key(cur->wtc, &ki)) != 0)
@@ -1233,10 +1233,10 @@ static int xe_cursor_seek_ge(xe_cursor *cur, const xe_key *key, xe_key *gotkey, 
         k.data = (void *)key->b;
         k.size = XE_KEYLEN;
         /*
-		 * DB_DBT_USERMEM on the key too: DB_SET_RANGE REPLACES the key
-		 * with the found key, and without USERMEM libdb would write
-		 * into our stack buffer's pointer.  gotkey is the destination.
-		 */
+         * DB_DBT_USERMEM on the key too: DB_SET_RANGE REPLACES the key
+         * with the found key, and without USERMEM libdb would write
+         * into our stack buffer's pointer.  gotkey is the destination.
+         */
         memcpy(gotkey->b, key->b, XE_KEYLEN);
         k.data = gotkey->b;
         k.ulen = XE_KEYLEN;
@@ -1406,17 +1406,17 @@ static void xe_stats_get(xe_env *env, struct xe_stats *st)
         if (env->wtconn->open_session(env->wtconn, NULL, NULL, &s) != 0)
             return;
         /*
-		 * WT_STAT_CONN_* ids from wiredtiger.h.  cache_pages_requested
-		 * counts logical page requests; cache_read counts pages read
-		 * from disk into cache, so hit = requested - read.
-		 *
-		 * These five ids are VERIFIED PRESENT in this build's
-		 * wiredtiger.h (1332, 1327, 1348, 1069, 1078).  Checked rather
-		 * than assumed: the first set of names I reached for
-		 * (WT_STAT_CONN_BLOCK_BYTE_READ aside) did not all exist, and a
-		 * missing id here would silently report 0 cache misses and make
-		 * an out-of-cache run look perfectly cached.
-		 */
+         * WT_STAT_CONN_* ids from wiredtiger.h.  cache_pages_requested
+         * counts logical page requests; cache_read counts pages read
+         * from disk into cache, so hit = requested - read.
+         *
+         * These five ids are VERIFIED PRESENT in this build's
+         * wiredtiger.h (1332, 1327, 1348, 1069, 1078).  Checked rather
+         * than assumed: the first set of names I reached for
+         * (WT_STAT_CONN_BLOCK_BYTE_READ aside) did not all exist, and a
+         * missing id here would silently report 0 cache misses and make
+         * an out-of-cache run look perfectly cached.
+         */
         if (xe_wt_stat(s, "statistics:", WT_STAT_CONN_CACHE_PAGES_REQUESTED, &v) == 0)
             st->cache_hit = v;
         if (xe_wt_stat(s, "statistics:", WT_STAT_CONN_CACHE_READ, &v) == 0)

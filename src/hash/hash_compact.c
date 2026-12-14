@@ -55,9 +55,9 @@ int __ham_compact_int(DBC *dbc, DBT *start, DBT *stop, uint32_t factor, DB_COMPA
 
     for (; hcp->bucket <= stop_bucket && ret == 0; hcp->bucket++) {
         /*
-		 * For each bucket first move records toward the head of
-		 * the bucket.
-		 */
+         * For each bucket first move records toward the head of
+         * the bucket.
+         */
         hcp->indx = NDX_INVALID;
         F_CLR(hcp, H_ISDUP);
         hcp->pgno = BUCKET_TO_PAGE(hcp, hcp->bucket);
@@ -65,10 +65,10 @@ int __ham_compact_int(DBC *dbc, DBT *start, DBT *stop, uint32_t factor, DB_COMPA
         ret = __ham_item_next(dbc, DB_LOCK_WRITE, &pgno);
 
         /*
-		 * If the bucket is empty, just note it, otherwise process it.
-		 * If there are any records there must be some in the head
-		 * of the bucket.
-		 */
+         * If the bucket is empty, just note it, otherwise process it.
+         * If there are any records there must be some in the head
+         * of the bucket.
+         */
         if (ret == DB_NOTFOUND) {
             empty_buckets++;
             c_data->compact_pages_examine++;
@@ -88,9 +88,9 @@ int __ham_compact_int(DBC *dbc, DBT *start, DBT *stop, uint32_t factor, DB_COMPA
         }
 
         /*
-		 * Loop through the items in this page in the bucket and process
-		 * overflow records and off page duplicate sets.
-		 */
+         * Loop through the items in this page in the bucket and process
+         * overflow records and off page duplicate sets.
+         */
         while (ret == 0) {
             /* Handle off page duplicate trees. */
             if (pgno == PGNO_INVALID)
@@ -98,11 +98,11 @@ int __ham_compact_int(DBC *dbc, DBT *start, DBT *stop, uint32_t factor, DB_COMPA
             if (check_trunc && pgno > c_data->compact_truncate) {
                 c_data->compact_pages_examine++;
                 /*
-				 * Truncate this page if possible.
-				 * We must update the parent here
-				 * because the page number is
-				 * not aligned.
-				 */
+                 * Truncate this page if possible.
+                 * We must update the parent here
+                 * because the page number is
+                 * not aligned.
+                 */
                 if ((ret = __memp_dirty(mpf, &hcp->page, dbc->thread_info, dbc->txn, dbc->priority,
                                         0)) != 0)
                     break;
@@ -118,8 +118,8 @@ int __ham_compact_int(DBC *dbc, DBT *start, DBT *stop, uint32_t factor, DB_COMPA
                 }
             }
             /*
-			 * Compact the off page duplicate tree.
-			 */
+             * Compact the off page duplicate tree.
+             */
             if ((ret = __bam_compact_opd(dbc, pgno, NULL, factor, c_data, &pgs_done)) != 0)
                 break;
 
@@ -152,13 +152,13 @@ err:
         hcp->page = NULL;
         hcp->pgno = pgno = PGNO_INVALID;
         /*
-		 * If we are in an auto-transaction and we updated something
-		 * return to the caller to commit this transaction to
-		 * avoid holding locks. Otherwise process the next bucket.
-		 * We can drop the lock if we did not do anything.
-		 * We always must commit the txn if we are in MVCC
-		 * as we have dirtied the hash buckets.
-		 */
+         * If we are in an auto-transaction and we updated something
+         * return to the caller to commit this transaction to
+         * avoid holding locks. Otherwise process the next bucket.
+         * We can drop the lock if we did not do anything.
+         * We always must commit the txn if we are in MVCC
+         * as we have dirtied the hash buckets.
+         */
         if (ret == 0 && atomic_read(&dbp->mpf->mfp->multiversion) == 0 &&
             (pgs_done == 0 || dbc->txn == NULL))
             ret = __LPUT(dbc, hcp->lock);
@@ -169,11 +169,11 @@ err:
         }
     }
     /*
-	 * If we saw any empty buckets and we are freeing space we
-	 * want to contract the table before dropping the metadata
-	 * page. Wait till we are done with everything else as we
-	 * need to get an exclusive lock on the metadata page.
-	 */
+     * If we saw any empty buckets and we are freeing space we
+     * want to contract the table before dropping the metadata
+     * page. Wait till we are done with everything else as we
+     * need to get an exclusive lock on the metadata page.
+     */
     if (ret == 0 && empty_buckets != 0 && LF_ISSET(DB_FREE_SPACE)) {
         for (i = 0; i < empty_buckets && hcp->hdr->max_bucket > 2; i++)
             if ((ret = __ham_contract_table(dbc, c_data)) != 0)
@@ -273,11 +273,11 @@ static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_done
     ncp->hdr = hcp->hdr;
 
     /*
-	 * Copy data to the front of the bucket. Loop until either we
-	 * have not replaced the next page or there is no next page.
-	 * If the next page was not removed then it still has data
-	 * on it.
-	 */
+     * Copy data to the front of the bucket. Loop until either we
+     * have not replaced the next page or there is no next page.
+     * If the next page was not removed then it still has data
+     * on it.
+     */
     origpgno = PGNO_INVALID;
     while (origpgno != NEXT_PGNO(pg) && (origpgno = NEXT_PGNO(pg)) != PGNO_INVALID) {
 
@@ -312,9 +312,9 @@ static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_done
             }
         }
         /*
-		 * If we moved all the records then __ham_del_pair will
-		 * have deleted the nextpage.
-		 */
+         * If we moved all the records then __ham_del_pair will
+         * have deleted the nextpage.
+         */
         if (records >= nument / 2) {
             c_data->compact_pages_examine++;
             c_data->compact_pages_free++;
@@ -328,9 +328,9 @@ static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_done
     }
 
     /*
-	 * If __ham_del_pair freed a page then we needed to dirty the metapage
-	 * and it could change so we need to copy it back to hcp.
-	 */
+     * If __ham_del_pair freed a page then we needed to dirty the metapage
+     * and it could change so we need to copy it back to hcp.
+     */
     hcp->hdr = ncp->hdr;
     ncp->hdr = NULL;
     if ((t_ret = __ham_release_meta(newdbc)) != 0 && ret == 0)
@@ -412,8 +412,8 @@ int __ham_compact_hash(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_d
     LOCK_CHECK_OFF(ip);
 
     /*
-	 * Find contiguous lower numbered pages for each hash table segment.
-	 */
+     * Find contiguous lower numbered pages for each hash table segment.
+     */
     for (i = 0; i < NCACHED && meta->spares[i] != PGNO_INVALID; i++) {
         if (i == 0) {
             bucket = 0;
@@ -437,12 +437,12 @@ int __ham_compact_hash(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_d
             LSN_NOT_LOGGED(LSN(meta));
         last_pgno = free_pgno + bucket;
         /*
-		 * March through the list swapping pages.  If the page is
-		 * empty we just need to free it.  If we are just sliding
-		 * things down don't free the pages that will be reused.
-		 * Note that __db_exchange_page returns the new page so
-		 * we must put it.
-		 */
+         * March through the list swapping pages.  If the page is
+         * empty we just need to free it.  If we are just sliding
+         * things down don't free the pages that will be reused.
+         * Note that __db_exchange_page returns the new page so
+         * we must put it.
+         */
         for (pgno = start_pgno; pgno < start_pgno + size; pgno++, free_pgno++) {
             if ((ret = __db_lget(dbc, LCK_COUPLE, pgno, DB_LOCK_WRITE, 0, &lock)) != 0)
                 goto err;

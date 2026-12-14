@@ -88,10 +88,10 @@ int __lock_inherit_timeout(ENV *env, DB_LOCKER *parent, DB_LOCKER *locker)
     LOCK_REGION_LOCK(env);
 
     /*
-	 * If the parent is not there yet, that's ok.  If it
-	 * does not have any timouts set, then avoid creating
-	 * the child locker at this point.
-	 */
+     * If the parent is not there yet, that's ok.  If it
+     * does not have any timouts set, then avoid creating
+     * the child locker at this point.
+     */
     if (parent == NULL ||
         (timespecisset(&parent->tx_expire) && !F_ISSET(parent, DB_LOCKER_TIMEOUT))) {
         ret = EINVAL;

@@ -98,12 +98,12 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
         return ret;
 
     /*
-	 * Check if resulting duplicate set is going to need to go
-	 * onto a separate duplicate page.  If so, convert the
-	 * duplicate set and add the new one.  After conversion,
-	 * hcp->dndx is the first free ndx or the index of the
-	 * current pointer into the duplicate set.
-	 */
+     * Check if resulting duplicate set is going to need to go
+     * onto a separate duplicate page.  If so, convert the
+     * duplicate set and add the new one.  After conversion,
+     * hcp->dndx is the first free ndx or the index of the
+     * current pointer into the duplicate set.
+     */
     hk = H_PAIRDATA(dbp, hcp->page, hcp->indx);
     /* Add the len bytes to the current singleton. */
     if (HPAGE_PTYPE(hk) != H_DUPLICATE)
@@ -111,10 +111,10 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
     new_size = LEN_HKEYDATA(dbp, hcp->page, dbp->pgsize, H_DATAINDEX(hcp->indx)) + add_bytes;
 
     /*
-	 * We convert to off-page duplicates if the item is a big item,
-	 * the addition of the new item will make the set large, or
-	 * if there isn't enough room on this page to add the next item.
-	 */
+     * We convert to off-page duplicates if the item is a big item,
+     * the addition of the new item will make the set large, or
+     * if there isn't enough room on this page to add the next item.
+     */
     if (HPAGE_PTYPE(hk) != H_OFFDUP && (HPAGE_PTYPE(hk) == H_OFFPAGE || ISBIG(hcp, new_size) ||
                                         add_bytes > P_FREESPACE(dbp, hcp->page))) {
 
@@ -137,9 +137,9 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
             HPAGE_PTYPE(hk) = H_DUPLICATE;
 
             /*
-			 * Update the cursor position since we now are in
-			 * duplicates.
-			 */
+             * Update the cursor position since we now are in
+             * duplicates.
+             */
             F_SET(hcp, H_ISDUP);
             hcp->dup_off = 0;
             hcp->dup_len = pval.size;
@@ -161,10 +161,10 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
                 __ham_dsearch(dbc, nval, &tmp_val.doff, &cmp, flags);
 
                 /*
-				 * Duplicate duplicates are not supported w/
-				 * sorted dups.  We can either overwrite or
-				 * return DB_KEYEXIST.
-				 */
+                 * Duplicate duplicates are not supported w/
+                 * sorted dups.  We can either overwrite or
+                 * return DB_KEYEXIST.
+                 */
                 if (cmp == 0) {
                     if (flags == DB_OVERWRITE_DUP)
                         return (__ham_overwrite(dbc, nval, flags));
@@ -219,9 +219,9 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
     }
 
     /*
-	 * If we get here, then we're on duplicate pages; set pgnop and
-	 * return so the common code can handle it.
-	 */
+     * If we get here, then we're on duplicate pages; set pgnop and
+     * return so the common code can handle it.
+     */
     memcpy(pgnop, HOFFDUP_PGNO(H_PAIRDATA(dbp, hcp->page, hcp->indx)), sizeof(db_pgno_t));
 
     return ret;
@@ -254,21 +254,21 @@ int __ham_dup_convert(DBC *dbc)
     hcp = (HASH_CURSOR *)dbc->internal;
 
     /*
-	 * Create a new page for the duplicates.
-	 */
+     * Create a new page for the duplicates.
+     */
     if ((ret = __db_new(dbc, dbp->dup_compare == NULL ? P_LRECNO : P_LDUP, NULL, &dp)) != 0)
         return ret;
     P_INIT(dp, dbp->pgsize, dp->pgno, PGNO_INVALID, PGNO_INVALID, LEAFLEVEL, TYPE(dp));
 
     /*
-	 * Get the list of cursors that may need to be updated.
-	 */
+     * Get the list of cursors that may need to be updated.
+     */
     if ((ret = __ham_get_clist(dbp, PGNO(hcp->page), (uint32_t)hcp->indx, &hcs)) != 0)
         goto err;
 
     /*
-	 * Now put the duplicates onto the new page.
-	 */
+     * Now put the duplicates onto the new page.
+     */
     dbt.flags = 0;
     switch (HPAGE_PTYPE(H_PAIRDATA(dbp, hcp->page, hcp->indx))) {
     case H_KEYDATA:
@@ -307,12 +307,12 @@ finish:
         pend = p + LEN_HDATA(dbp, hcp->page, dbp->pgsize, hcp->indx);
 
         /*
-		 * We need to maintain the duplicate cursor position.
-		 * Keep track of where we are in the duplicate set via
-		 * the offset, and when it matches the one in the cursor,
-		 * set the off-page duplicate cursor index to the current
-		 * index.
-		 */
+         * We need to maintain the duplicate cursor position.
+         * Keep track of where we are in the duplicate set via
+         * the offset, and when it matches the one in the cursor,
+         * set the off-page duplicate cursor index to the current
+         * index.
+         */
         for (off = 0, i = 0; p < pend; i++) {
             memcpy(&len, p, sizeof(db_indx_t));
             dbt.size = len;
@@ -341,9 +341,9 @@ finish:
     }
 
     /*
-	 * Now attach this to the source page in place of the old duplicate
-	 * item.
-	 */
+     * Now attach this to the source page in place of the old duplicate
+     * item.
+     */
     if (ret == 0)
         ret = __memp_dirty(mpf, &hcp->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
 
@@ -436,9 +436,9 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
     found = 0;
 
     /*
-	 * If the item is already off page duplicates or an offpage item,
-	 * then we know we can do whatever we need to do in-place
-	 */
+     * If the item is already off page duplicates or an offpage item,
+     * then we know we can do whatever we need to do in-place
+     */
     if (HPAGE_PTYPE(hk) == H_OFFDUP || HPAGE_PTYPE(hk) == H_OFFPAGE)
         return 0;
 
@@ -448,13 +448,13 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
         new_datalen += DUP_SIZE(0);
 
     /*
-	 * We need to add a new page under two conditions:
-	 * 1. The addition makes the total data length cross the BIG
-	 *    threshold and the OFFDUP structure won't fit on this page.
-	 * 2. The addition does not make the total data cross the
-	 *    threshold, but the new data won't fit on the page.
-	 * If neither of these is true, then we can return.
-	 */
+     * We need to add a new page under two conditions:
+     * 1. The addition makes the total data length cross the BIG
+     *    threshold and the OFFDUP structure won't fit on this page.
+     * 2. The addition does not make the total data cross the
+     *    threshold, but the new data won't fit on the page.
+     * If neither of these is true, then we can return.
+     */
     if (ISBIG(hcp, new_datalen) &&
         (old_len > HOFFDUP_SIZE || HOFFDUP_SIZE - old_len <= P_FREESPACE(dbp, hcp->page)))
         return 0;
@@ -463,11 +463,11 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
         return 0;
 
     /*
-	 * If we get here, then we need to move the item to a new page.
-	 * Check if there are more pages in the chain.  We now need to
-	 * update new_datalen to include the size of both the key and
-	 * the data that we need to move.
-	 */
+     * If we get here, then we need to move the item to a new page.
+     * Check if there are more pages in the chain.  We now need to
+     * update new_datalen to include the size of both the key and
+     * the data that we need to move.
+     */
 
     new_datalen = ISBIG(hcp, new_datalen) ? HOFFDUP_SIZE : HKEYDATA_SIZE(new_datalen);
     new_datalen += LEN_HITEM(dbp, hcp->page, dbp->pgsize, H_KEYINDEX(hcp->indx));
@@ -559,12 +559,12 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
     } else {
         LSN_NOT_LOGGED(new_lsn);
         /*
-		 * Ensure that an invalid index is passed to __ham_copypair, so
-		 * it knows to resolve the index. Resolving the insert index
-		 * here would require creating a temporary DBT with the key,
-		 * and calling __ham_getindex. Let __ham_copypair do the
-		 * resolution using the final key DBT.
-		 */
+         * Ensure that an invalid index is passed to __ham_copypair, so
+         * it knows to resolve the index. Resolving the insert index
+         * here would require creating a temporary DBT with the key,
+         * and calling __ham_getindex. Let __ham_copypair do the
+         * resolution using the final key DBT.
+         */
         new_indx = NDX_INVALID;
     }
 
@@ -584,15 +584,15 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
         goto err;
 
     /*
-	 * __ham_del_pair decremented nelem.  This is incorrect;  we
-	 * manually copied the element elsewhere, so the total number
-	 * of elements hasn't changed.  Increment it again.
-	 *
-	 * !!!
-	 * Note that we still have the metadata page pinned, and
-	 * __ham_del_pair dirtied it, so we don't need to set the dirty
-	 * flag again.
-	 */
+     * __ham_del_pair decremented nelem.  This is incorrect;  we
+     * manually copied the element elsewhere, so the total number
+     * of elements hasn't changed.  Increment it again.
+     *
+     * !!!
+     * Note that we still have the metadata page pinned, and
+     * __ham_del_pair dirtied it, so we don't need to set the dirty
+     * flag again.
+     */
     if (!STD_LOCKING(dbc))
         hcp->hdr->nelem++;
 
@@ -662,10 +662,10 @@ static int __ham_move_offpage(DBC *dbc, PAGE *pagep, uint32_t ndx, db_pgno_t pgn
         LSN_NOT_LOGGED(LSN(pagep));
 
     /*
-	 * difflen is the difference in the lengths, and so may be negative.
-	 * We know that the difference between two unsigned lengths from a
-	 * database page will fit into an int32_t.
-	 */
+     * difflen is the difference in the lengths, and so may be negative.
+     * We know that the difference between two unsigned lengths from a
+     * database page will fit into an int32_t.
+     */
     difflen = (int32_t)LEN_HITEM(dbp, pagep, dbp->pgsize, ndx) - (int32_t)HOFFDUP_SIZE;
     if (difflen != 0) {
         /* Copy data. */
@@ -715,11 +715,11 @@ void __ham_dsearch(DBC *dbc, DBT *dbt, uint32_t *offp, int *cmpp, uint32_t flags
         DB_SET_DBT(cur, data, len);
 
         /*
-		 * If we find an exact match, we're done.  If in a sorted
-		 * duplicate set and the item is larger than our test item,
-		 * we're done.  In the latter case, if permitting partial
-		 * matches, it's not a failure.
-		 */
+         * If we find an exact match, we're done.  If in a sorted
+         * duplicate set and the item is larger than our test item,
+         * we're done.  In the latter case, if permitting partial
+         * matches, it's not a failure.
+         */
         *cmpp = func(dbp, dbt, &cur);
         if (*cmpp == 0)
             break;
@@ -763,17 +763,17 @@ static int __ham_dcursor(DBC *dbc, db_pgno_t pgno, uint32_t indx)
 
     if (dbp->dup_compare == NULL) {
         /*
-		 * Converting to off-page Recno trees is tricky.  The
-		 * record number for the cursor is the index + 1 (to
-		 * convert to 1-based record numbers).
-		 */
+         * Converting to off-page Recno trees is tricky.  The
+         * record number for the cursor is the index + 1 (to
+         * convert to 1-based record numbers).
+         */
         dcp->recno = indx + 1;
     }
 
     /*
-	 * Transfer the deleted flag from the top-level cursor to the
-	 * created one.
-	 */
+     * Transfer the deleted flag from the top-level cursor to the
+     * created one.
+     */
     if (F_ISSET(hcp, H_DELETED)) {
         F_SET(dcp, C_DELETED);
         F_CLR(hcp, H_DELETED);
@@ -800,10 +800,10 @@ static int __hamc_chgpg_func(DBC *cp, DBC *my_dbc, uint32_t *foundp, db_pgno_t o
     hcp = (HASH_CURSOR *)cp->internal;
 
     /*
-	 * If a cursor is deleted, it doesn't refer to this
-	 * item--it just happens to have the same indx, but
-	 * it points to a former neighbor.  Don't move it.
-	 */
+     * If a cursor is deleted, it doesn't refer to this
+     * item--it just happens to have the same indx, but
+     * it points to a former neighbor.  Don't move it.
+     */
     if (F_ISSET(hcp, H_DELETED))
         return 0;
 

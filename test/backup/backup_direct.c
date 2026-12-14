@@ -204,10 +204,10 @@ int main(void)
     CHK0(db->close(db, 0));
 
     /*
-	 * DB_ENV->backup with the write callbacks installed: exercises the
-	 * backup->open/write/close branches in db_backup.c.  DB_CREATE makes
-	 * the target dir, DB_BACKUP_FILES copies db files.
-	 */
+     * DB_ENV->backup with the write callbacks installed: exercises the
+     * backup->open/write/close branches in db_backup.c.  DB_CREATE makes
+     * the target dir, DB_BACKUP_FILES copies db files.
+     */
     CHK0(dbenv->backup(dbenv, HOME_TGT, DB_CREATE | DB_BACKUP_FILES | DB_BACKUP_CLEAN));
 
     /* Single-database backup -> DB_ENV->dbbackup on one file. */

@@ -43,10 +43,10 @@ char *argv[];
         return ret;
 
     /*
-	 * !!!
-	 * Don't allow a fully unsigned 32-bit number, some compilers get
-	 * upset and require it to be specified in hexadecimal and so on.
-	 */
+     * !!!
+     * Don't allow a fully unsigned 32-bit number, some compilers get
+     * upset and require it to be specified in hexadecimal and so on.
+     */
 #define MAX_UINT32_T 2147483647
 
     dbenv = NULL;
@@ -122,9 +122,9 @@ char *argv[];
         goto err;
 
     /*
-	 * Create an environment object and initialize it for error
-	 * reporting.
-	 */
+     * Create an environment object and initialize it for error
+     * reporting.
+     */
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "%s: db_env_create: %s\n", progname, db_strerror(ret));
         goto err;
@@ -139,11 +139,11 @@ char *argv[];
     }
 
     /*
-	 * If attaching to a pre-existing environment fails, create a
-	 * private one and try again.  Turn on DB_THREAD in case a repmgr
-	 * application wants to do checkpointing using this utility: repmgr
-	 * requires DB_THREAD for all env handles.
-	 */
+     * If attaching to a pre-existing environment fails, create a
+     * private one and try again.  Turn on DB_THREAD in case a repmgr
+     * application wants to do checkpointing using this utility: repmgr
+     * requires DB_THREAD for all env handles.
+     */
 #ifdef HAVE_REPLICATION_THREADS
 #define ENV_FLAGS (DB_THREAD | DB_USE_ENVIRON)
 #else
@@ -158,10 +158,10 @@ char *argv[];
     }
 
     /*
-	 * If we have only a time delay, then we'll sleep the right amount
-	 * to wake up when a checkpoint is necessary.  If we have a "kbytes"
-	 * field set, then we'll check every 30 seconds.
-	 */
+     * If we have only a time delay, then we'll sleep the right amount
+     * to wake up when a checkpoint is necessary.  If we have a "kbytes"
+     * field set, then we'll check every 30 seconds.
+     */
     seconds = kbytes != 0 ? 30 : minutes * 60;
     while (!__db_util_interrupted()) {
         if (verbose) {

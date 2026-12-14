@@ -38,9 +38,9 @@ int __db_traverse_big(DBC *dbc, db_pgno_t pgno, int (*callback)(DBC *, PAGE *, v
         if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, 0, &p)) != 0)
             return ret;
         /*
-		 * If we are freeing pages only process the overflow
-		 * chain if the head of the chain has a refcount of 1.
-		 */
+         * If we are freeing pages only process the overflow
+         * chain if the head of the chain has a refcount of 1.
+         */
         pgno = NEXT_PGNO(p);
         if (callback == __db_truncate_callback && OV_REF(p) != 1)
             pgno = PGNO_INVALID;
@@ -70,10 +70,10 @@ int __db_reclaim_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
     dbp = dbc->dbp;
 
     /*
-	 * We don't want to log the free of the root with the subdb.
-	 * If we abort then the subdb may not be openable to undo
-	 * the free.
-	 */
+     * We don't want to log the free of the root with the subdb.
+     * If we abort then the subdb may not be openable to undo
+     * the free.
+     */
     if ((dbp->type == DB_BTREE || dbp->type == DB_RECNO) &&
         PGNO(p) == ((BTREE *)dbp->bt_internal)->bt_root)
         return 0;

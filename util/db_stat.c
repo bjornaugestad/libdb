@@ -245,9 +245,9 @@ argcombo:
     __db_util_siginit();
 
     /*
-	 * Create an environment object and initialize it for error
-	 * reporting.
-	 */
+     * Create an environment object and initialize it for error
+     * reporting.
+     */
 retry:
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "%s: db_env_create: %s\n", progname, db_strerror(ret));
@@ -286,14 +286,14 @@ retry:
         }
 
         /*
-		 * We open the database for writing so we can update the cached
-		 * statistics, but it's OK to fail, we can open read-only and
-		 * proceed.
-		 *
-		 * Turn off error messages for now -- we can't open lots of
-		 * databases read-write (for example, master databases and
-		 * hash databases for which we don't know the hash function).
-		 */
+         * We open the database for writing so we can update the cached
+         * statistics, but it's OK to fail, we can open read-only and
+         * proceed.
+         *
+         * Turn off error messages for now -- we can't open lots of
+         * databases read-write (for example, master databases and
+         * hash databases for which we don't know the hash function).
+         */
         dbenv->set_errfile(dbenv, NULL);
         ret = dbp->open(dbp, NULL, db, subdb, DB_UNKNOWN, 0, 0);
         dbenv->set_errfile(dbenv, stderr);
@@ -402,15 +402,15 @@ int *is_private;
     int ret;
 
     /*
-	 * If our environment open fails, and we're trying to look at a
-	 * shared region, it's a hard failure.
-	 *
-	 * We will probably just drop core if the environment we join does
-	 * not include a memory pool.  This is probably acceptable; trying
-	 * to use an existing environment that does not contain a memory
-	 * pool to look at a database can be safely construed as operator
-	 * error, I think.
-	 */
+     * If our environment open fails, and we're trying to look at a
+     * shared region, it's a hard failure.
+     *
+     * We will probably just drop core if the environment we join does
+     * not include a memory pool.  This is probably acceptable; trying
+     * to use an existing environment that does not contain a memory
+     * pool to look at a database can be safely construed as operator
+     * error, I think.
+     */
     *is_private = 0;
     if ((ret = dbenv->open(dbenv, home, DB_USE_ENVIRON, 0)) == 0)
         return 0;
@@ -423,15 +423,15 @@ int *is_private;
     }
 
     /*
-	 * We're looking at a database or set of log files and no environment
-	 * exists.  Create one, but make it private so no files are actually
-	 * created.  Declare a reasonably large cache so that we don't fail
-	 * when reporting statistics on large databases.
-	 *
-	 * An environment is required to look at databases because we may be
-	 * trying to look at databases in directories other than the current
-	 * one.
-	 */
+     * We're looking at a database or set of log files and no environment
+     * exists.  Create one, but make it private so no files are actually
+     * created.  Declare a reasonably large cache so that we don't fail
+     * when reporting statistics on large databases.
+     *
+     * An environment is required to look at databases because we may be
+     * trying to look at databases in directories other than the current
+     * one.
+     */
     if ((ret = dbenv->set_cachesize(dbenv, 0, cache, 1)) != 0) {
         dbenv->err(dbenv, ret, "set_cachesize");
         return 1;

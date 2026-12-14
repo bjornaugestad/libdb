@@ -37,18 +37,18 @@ int __heap_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HEAPMETA *meta, db_pgno_t pgno, 
 
     isbad = 0;
     /*
-	 * Heap can't be used in subdatabases, so if this isn't set
-	 * something very odd is going on.
-	 */
+     * Heap can't be used in subdatabases, so if this isn't set
+     * something very odd is going on.
+     */
     if (!F_ISSET(pip, VRFY_INCOMPLETE))
         EPRINT((dbp->env, DB_STR_A("1156", "Page %lu: Heap databases must be one-per-file", "%lu"),
                 (u_long)pgno));
 
     /*
-	 * We have already checked the common fields in __db_vrfy_pagezero.
-	 * However, we used the on-disk metadata page, it may have been stale.
-	 * We now have the page from mpool, so check that.
-	 */
+     * We have already checked the common fields in __db_vrfy_pagezero.
+     * However, we used the on-disk metadata page, it may have been stale.
+     * We now have the page from mpool, so check that.
+     */
     if ((ret = __db_vrfy_meta(dbp, vdp, &meta->dbmeta, pgno, flags)) != 0) {
         if (ret == DB_VERIFY_BAD)
             isbad = 1;
@@ -57,17 +57,17 @@ int __heap_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HEAPMETA *meta, db_pgno_t pgno, 
     }
 
     /*
-	 * Check that nregions is correct.  The last page in the database must
-	 * belong to the nregion-th page.
-	 */
+     * Check that nregions is correct.  The last page in the database must
+     * belong to the nregion-th page.
+     */
     h = (HEAP *)dbp->heap_internal;
     h->region_size = meta->region_size;
     last_pgno = meta->dbmeta.last_pgno;
     /*
-	 * region_size is used as a divisor (HEAP_REGION_SIZE(dbp)+1) below and
-	 * in the structure pass; a corrupt 0 or UINT32_MAX value would divide
-	 * by zero (the +1 wraps).  Reject it as bad rather than crash.
-	 */
+     * region_size is used as a divisor (HEAP_REGION_SIZE(dbp)+1) below and
+     * in the structure pass; a corrupt 0 or UINT32_MAX value would divide
+     * by zero (the +1 wraps).  Reject it as bad rather than crash.
+     */
     if (meta->region_size == 0 || meta->region_size > HEAP_REGION_COUNT(dbp, dbp->pgsize)) {
         EPRINT((dbp->env, DB_STR_A("1174", "Page %lu: invalid heap region size %lu", "%lu %lu"),
                 (u_long)pgno, (u_long)meta->region_size));
@@ -81,15 +81,15 @@ int __heap_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HEAPMETA *meta, db_pgno_t pgno, 
     }
 
     /*
-	 * Check that last_pgno doesn't surpass the end of a fixed size
-	 * database.
-	 */
+     * Check that last_pgno doesn't surpass the end of a fixed size
+     * database.
+     */
     if (meta->gbytes != 0 || meta->bytes != 0) {
         /*
-		 * We don't have to worry about rounding with gbytes, as pgsize
-		 * is always a multiple of 2, but we round down if bytes isn't
-		 * a multiple of the page size.
-		 */
+         * We don't have to worry about rounding with gbytes, as pgsize
+         * is always a multiple of 2, but we round down if bytes isn't
+         * a multiple of the page size.
+         */
         npgs = (db_pgno_t)(meta->gbytes * (GIGABYTE / dbp->pgsize));
         npgs += (db_pgno_t)(meta->bytes / dbp->pgsize);
         max_pgno = npgs - 1;
@@ -122,12 +122,12 @@ int __heap_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t fla
     db_indx_t *offsets, *offtbl, end;
 
     /*
-	 * offsets is freed unconditionally at the err label.  If
-	 * __db_vrfy_datapage below fails on a corrupt page we jump there
-	 * before offsets is assigned, so it must start NULL (a free of an
-	 * indeterminate pointer is otherwise undefined behavior / a wild
-	 * free on a hostile heap file).
-	 */
+     * offsets is freed unconditionally at the err label.  If
+     * __db_vrfy_datapage below fails on a corrupt page we jump there
+     * before offsets is assigned, so it must start NULL (a free of an
+     * indeterminate pointer is otherwise undefined behavior / a wild
+     * free on a hostile heap file).
+     */
     offsets = NULL;
 
     if ((ret = __db_vrfy_datapage(dbp, vdp, h, pgno, flags)) != 0)
@@ -143,10 +143,10 @@ int __heap_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t fla
         goto err;
 
     /*
-	 * Build a sorted list of all the offsets in the table.  Entries in the
-	 * offset table are not always sorted.  While we're here, check that
-	 * flags are sane.
-	 */
+     * Build a sorted list of all the offsets in the table.  Entries in the
+     * offset table are not always sorted.  While we're here, check that
+     * flags are sane.
+     */
     cnt = 0;
     for (i = 0; i <= HEAP_HIGHINDX(h); i++) {
         if (offtbl[i] == 0)
@@ -180,18 +180,18 @@ int __heap_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t fla
     qsort(offsets, cnt, sizeof(db_indx_t), __heap_verify_offset_cmp);
 
     /*
-	 * Now check that the record at each offset does not overlap the next
-	 * record.  We can't use the P_ENTRY macro because we've kept track of
-	 * the offsets, not the indexes.
-	 */
+     * Now check that the record at each offset does not overlap the next
+     * record.  We can't use the P_ENTRY macro because we've kept track of
+     * the offsets, not the indexes.
+     */
     for (i = 0; i < cnt - 1; i++) {
         hdr = (HEAPHDR *)((uint8_t *)h + offsets[i]);
         end = offsets[i] + HEAP_HDRSIZE(hdr) + hdr->size;
         if (end > offsets[i + 1]) {
             /*
-			 * Find the record number for this offset, for the error
-			 * msg.
-			 */
+             * Find the record number for this offset, for the error
+             * msg.
+             */
             for (j = 0; j < HEAP_HIGHINDX(h); j++)
                 if (offtbl[j] == offsets[i])
                     break;
@@ -256,10 +256,10 @@ int __heap_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
         goto err;
 
     /*
-	 * Not much structure to verify.  Just make sure region pages are where
-	 * they're supposed to be.  If we don't have FTRUNCATE, there could be
-	 * a zero'd out page where the region page is supposed to be.
-	 */
+     * Not much structure to verify.  Just make sure region pages are where
+     * they're supposed to be.  If we don't have FTRUNCATE, there could be
+     * a zero'd out page where the region page is supposed to be.
+     */
     next_region = FIRST_HEAP_RPAGE;
     high_pgno = 0;
     for (i = 1; i <= vdp->last_pgno; i++) {
@@ -329,9 +329,9 @@ int __heap_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *han
     err_ret = ret = t_ret = 0;
 
     /*
-	 * Walk the page, dumping non-split records and retrieving split records
-	 * when the first piece is encountered,
-	 */
+     * Walk the page, dumping non-split records and retrieving split records
+     * when the first piece is encountered,
+     */
     for (i = 0; i <= HEAP_HIGHINDX(h); i++) {
         if (offtbl[i] == 0)
             continue;
@@ -340,9 +340,9 @@ int __heap_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *han
             if (!F_ISSET(hdr, HEAP_RECFIRST))
                 continue;
             /*
-			 * We don't completely trust hdr->tsize if it's huge,
-			 * gsplit() is able to realloc as needed.
-			 */
+             * We don't completely trust hdr->tsize if it's huge,
+             * gsplit() is able to realloc as needed.
+             */
             dbt.size = ((HEAPSPLITHDR *)hdr)->tsize;
             if (dbt.size > dbp->pgsize * 4)
                 dbt.size = dbp->pgsize * 4;

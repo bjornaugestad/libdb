@@ -110,9 +110,9 @@ char *ifile;
 
     for (lineno = 1; fgets(cmd, sizeof(cmd), ifp) != NULL; ++lineno) {
         /*
-		 * Nul-terminate the command line; check for a trailing \r
-		 * on Windows.
-		 */
+         * Nul-terminate the command line; check for a trailing \r
+         * on Windows.
+         */
         if ((p = strchr(cmd, '\n')) == NULL) {
 format_err:
             fprintf(stderr, "%s: %s: line %d: illegal input\n", progname, ifile, lineno);
@@ -154,9 +154,9 @@ format_err:
         }
 
         /*
-		 * Each underlying "program" re-parses its arguments --
-		 * reset getopt.
-		 */
+         * Each underlying "program" re-parses its arguments --
+         * reset getopt.
+         */
 #ifdef HAVE_GETOPT_OPTRESET
         optreset = 1;
 #endif

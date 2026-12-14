@@ -44,18 +44,18 @@ int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint
         return ret;
 
     /*
-	 * Queue can't be used in subdatabases, so if this isn't set
-	 * something very odd is going on.
-	 */
+     * Queue can't be used in subdatabases, so if this isn't set
+     * something very odd is going on.
+     */
     if (!F_ISSET(pip, VRFY_INCOMPLETE))
         EPRINT((env, DB_STR_A("1146", "Page %lu: queue databases must be one-per-file", "%lu"),
                 (u_long)pgno));
 
     /*
-	 * We have already checked the common fields in __db_vrfy_pagezero.
-	 * However, we used the on-disk metadata page, it may have been stale.
-	 * We now have the page from mpool, so check that.
-	 */
+     * We have already checked the common fields in __db_vrfy_pagezero.
+     * However, we used the on-disk metadata page, it may have been stale.
+     * We now have the page from mpool, so check that.
+     */
     if ((ret = __db_vrfy_meta(dbp, vdp, &meta->dbmeta, pgno, flags)) != 0) {
         if (ret == DB_VERIFY_BAD)
             isbad = 1;
@@ -64,19 +64,19 @@ int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint
     }
 
     /*
-	 * Because the metapage pointers are rolled forward by
-	 * aborting transactions, the extent of the queue may
-	 * extend beyond the allocated pages, so we do
-	 * not check that meta_current is within the allocated
-	 * pages.
-	 */
+     * Because the metapage pointers are rolled forward by
+     * aborting transactions, the extent of the queue may
+     * extend beyond the allocated pages, so we do
+     * not check that meta_current is within the allocated
+     * pages.
+     */
 
     /*
-	 * re_len:  If this is bad, we can't safely verify queue data pages, so
-	 * return DB_VERIFY_FATAL.  rec_page (records per page) must be non-zero:
-	 * it is used as a divisor via QAM_RECNO_PAGE below and throughout the
-	 * queue AM, so a corrupt 0 would divide by zero (SIGFPE).
-	 */
+     * re_len:  If this is bad, we can't safely verify queue data pages, so
+     * return DB_VERIFY_FATAL.  rec_page (records per page) must be non-zero:
+     * it is used as a divisor via QAM_RECNO_PAGE below and throughout the
+     * queue AM, so a corrupt 0 would divide by zero (SIGFPE).
+     */
     if (meta->rec_page == 0 ||
         DB_ALIGN(meta->re_len + sizeof(QAMDATA) - 1, sizeof(uint32_t)) * meta->rec_page +
                 QPAGE_SZ(dbp) >
@@ -90,10 +90,10 @@ int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint
         goto err;
     } else {
         /*
-		 * We initialize the Queue internal pointer;  we may need
-		 * it when handling extents.  It would get set up in open,
-		 * if we called open normally, but we don't.
-		 */
+         * We initialize the Queue internal pointer;  we may need
+         * it when handling extents.  It would get set up in open,
+         * if we called open normally, but we don't.
+         */
         vdp->re_pad = meta->re_pad;
         qp->re_pad = (int)meta->re_pad;
         qp->re_len = vdp->re_len = meta->re_len;
@@ -102,17 +102,17 @@ int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint
     }
 
     /*
-	 * There's no formal maximum extentsize, and a 0 value represents
-	 * no extents, so there's nothing to verify.
-	 *
-	 * Note that since QUEUE databases can't have subdatabases, it's an
-	 * error to see more than one QUEUE metadata page in a single
-	 * verifier run.  Theoretically, this should really be a structure
-	 * rather than a per-page check, but since we're setting qp fields
-	 * here (and have only one qp to set) we raise the alarm now if
-	 * this assumption fails.  (We need the qp info to be reasonable
-	 * before we do per-page verification of queue extents.)
-	 */
+     * There's no formal maximum extentsize, and a 0 value represents
+     * no extents, so there's nothing to verify.
+     *
+     * Note that since QUEUE databases can't have subdatabases, it's an
+     * error to see more than one QUEUE metadata page in a single
+     * verifier run.  Theoretically, this should really be a structure
+     * rather than a per-page check, but since we're setting qp fields
+     * here (and have only one qp to set) we raise the alarm now if
+     * this assumption fails.  (We need the qp info to be reasonable
+     * before we do per-page verification of queue extents.)
+     */
     if (F_ISSET(vdp, VRFY_QMETA_SET)) {
         isbad = 1;
         EPRINT(
@@ -134,10 +134,10 @@ int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint
     }
 
     /*
-	 * Look in the data directory to see if there are any extents
-	 * around that are not in the range of the queue.  If so,
-	 * then report that and look there if we are salvaging.
-	 */
+     * Look in the data directory to see if there are any extents
+     * around that are not in the range of the queue.  If so,
+     * then report that and look there if we are salvaging.
+     */
 
     if ((ret = __db_appname(env, DB_APP_DATA, qp->dir, NULL, &buf)) != 0)
         goto err;
@@ -216,9 +216,9 @@ int __qam_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, DB *pgset)
     first = QAM_RECNO_PAGE(dbp, vdp->first_recno);
 
     /*
-	 * last_recno gives the next recno to be allocated, we want the last
-	 * allocated recno.
-	 */
+     * last_recno gives the next recno to be allocated, we want the last
+     * allocated recno.
+     */
     last = QAM_RECNO_PAGE(dbp, vdp->last_recno - 1);
 
     if (first == PGNO_INVALID || last == PGNO_INVALID)
@@ -231,9 +231,9 @@ int __qam_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, DB *pgset)
         stop = last;
 
     /*
-	 * If this db doesn't have extents, just add all page numbers from first
-	 * to last.
-	 */
+     * If this db doesn't have extents, just add all page numbers from first
+     * to last.
+     */
     if (pg_ext == 0) {
         for (pgno = first; pgno <= stop; pgno++)
             if ((ret = __db_vrfy_pgset_inc(pgset, vdp->thread_info, vdp->txn, pgno)) != 0)
@@ -249,11 +249,11 @@ int __qam_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, DB *pgset)
     if ((ret = __db_cursor(dbp, vdp->thread_info, NULL, &dbc, 0)) != 0)
         return ret;
     /*
-	 * Check if we can get the first page of each extent.  If we can, then
-	 * add all of that extent's pages to the pgset.  If we can't, assume the
-	 * extent doesn't exist and don't add any pages, if we're wrong we'll
-	 * find the pages in __db_vrfy_walkpages.
-	 */
+     * Check if we can get the first page of each extent.  If we can, then
+     * add all of that extent's pages to the pgset.  If we can't, assume the
+     * extent doesn't exist and don't add any pages, if we're wrong we'll
+     * find the pages in __db_vrfy_walkpages.
+     */
 begin:
     for (; pgno <= stop; pgno += pg_ext) {
         if ((ret = __qam_fget(dbc, &pgno, 0, &h)) != 0) {
@@ -271,9 +271,9 @@ begin:
                 goto err;
 
         /* The first recno won't always occur on the first page of the
-		 * extent.  Back up to the beginning of the extent before the
-		 * end of the loop so that the increment works correctly.
-		 */
+         * extent.  Back up to the beginning of the extent before the
+         * end of the loop so that the increment works correctly.
+         */
         if (pgno == first)
             pgno = pgno % pg_ext + 1;
     }
@@ -307,12 +307,12 @@ int __qam_vrfy_data(DB *dbp, VRFY_DBINFO *vdp, QPAGE *h, db_pgno_t pgno, uint32_
     db_recno_t i;
 
     /*
-	 * Not much to do here, except make sure that flags are reasonable.
-	 *
-	 * QAM_GET_RECORD assumes a properly initialized q_internal
-	 * structure, however, and we don't have one, so we play
-	 * some gross games to fake it out.
-	 */
+     * Not much to do here, except make sure that flags are reasonable.
+     *
+     * QAM_GET_RECORD assumes a properly initialized q_internal
+     * structure, however, and we don't have one, so we play
+     * some gross games to fake it out.
+     */
     fakedb.q_internal = &fakeq;
     fakedb.flags = dbp->flags;
     fakeq.re_len = vdp->re_len;
@@ -433,41 +433,41 @@ int __qam_vrfy_walkqueue(DB *dbp, VRFY_DBINFO *vdp, void *handle,
         stop = last;
 
     /*
-	 * A wrapped queue (first > last) sets `stop` to the page holding recno
-	 * UINT32_MAX -- for a small rec_page that is billions of pages, far
-	 * more than any queue can hold.  The loop below steps one page at a time
-	 * (it only skips ahead by an extent when a page is missing), so a
-	 * corrupt or hostile queue meta page turns verification into a
-	 * multi-billion-iteration scan: a denial of service.  It is a bounded
-	 * one -- the scan terminates and corrupts nothing -- but it can occupy
-	 * a verify for hours.
-	 *
-	 * Bound the scan by what the extent files on disk can actually hold.
-	 * Note this must NOT be bounded by vdp->last_pgno: that is the last page
-	 * of the main .db file, and a queue with extents keeps only its meta
-	 * page there (every data page lives in a separate __dbq.<name>.<id>
-	 * file), so last_pgno is 0 and clamping to it skips this loop entirely,
-	 * silently verifying nothing.  __qam_extent_maxpage() reads the data
-	 * directory instead and returns the last page of the highest-numbered
-	 * extent present.
-	 *
-	 * A legitimate queue cannot be truncated by this bound: its pages live
-	 * in extents that exist, so they are <= maxpage.  A missing extent stays
-	 * non-fatal -- consuming unlinks extents and leaves holes, and the
-	 * ENOENT path below still skips ahead rather than failing.  When no
-	 * extent file exists at all (maxpage == PGNO_INVALID) there is nothing
-	 * to walk, so the queue's own first/last remain the only bound.
-	 */
+     * A wrapped queue (first > last) sets `stop` to the page holding recno
+     * UINT32_MAX -- for a small rec_page that is billions of pages, far
+     * more than any queue can hold.  The loop below steps one page at a time
+     * (it only skips ahead by an extent when a page is missing), so a
+     * corrupt or hostile queue meta page turns verification into a
+     * multi-billion-iteration scan: a denial of service.  It is a bounded
+     * one -- the scan terminates and corrupts nothing -- but it can occupy
+     * a verify for hours.
+     *
+     * Bound the scan by what the extent files on disk can actually hold.
+     * Note this must NOT be bounded by vdp->last_pgno: that is the last page
+     * of the main .db file, and a queue with extents keeps only its meta
+     * page there (every data page lives in a separate __dbq.<name>.<id>
+     * file), so last_pgno is 0 and clamping to it skips this loop entirely,
+     * silently verifying nothing.  __qam_extent_maxpage() reads the data
+     * directory instead and returns the last page of the highest-numbered
+     * extent present.
+     *
+     * A legitimate queue cannot be truncated by this bound: its pages live
+     * in extents that exist, so they are <= maxpage.  A missing extent stays
+     * non-fatal -- consuming unlinks extents and leaves holes, and the
+     * ENOENT path below still skips ahead rather than failing.  When no
+     * extent file exists at all (maxpage == PGNO_INVALID) there is nothing
+     * to walk, so the queue's own first/last remain the only bound.
+     */
     if ((ret = __qam_extent_maxpage(dbp, &maxpage)) != 0)
         return ret;
     if (maxpage == PGNO_INVALID)
         /*
-		 * No extent file exists at all -- a newly created or fully
-		 * consumed queue.  There are no extent pages to walk, so
-		 * scanning to `stop` would probe every page the meta page
-		 * claims: billions for a wrapped queue, one stat(2) apiece.
-		 * #163 skipped the clamp here and so left this case unbounded.
-		 */
+         * No extent file exists at all -- a newly created or fully
+         * consumed queue.  There are no extent pages to walk, so
+         * scanning to `stop` would probe every page the meta page
+         * claims: billions for a wrapped queue, one stat(2) apiece.
+         * #163 skipped the clamp here and so left this case unbounded.
+         */
         stop = first;
     else if (stop > maxpage)
         stop = maxpage;
@@ -479,9 +479,9 @@ int __qam_vrfy_walkqueue(DB *dbp, VRFY_DBINFO *vdp, void *handle,
 begin:
     for (; i <= stop; i++) {
         /*
-		 * If DB_SALVAGE is set, we inspect our database of completed
-		 * pages, and skip any we've already printed in the subdb pass.
-		 */
+         * If DB_SALVAGE is set, we inspect our database of completed
+         * pages, and skip any we've already printed in the subdb pass.
+         */
         if (LF_ISSET(DB_SALVAGE) && (__db_salvage_isdone(vdp, i) != 0))
             continue;
         if ((t_ret = __qam_fget(dbc, &i, 0, &h)) != 0) {
@@ -491,9 +491,9 @@ begin:
             }
 
             /*
-			 * If an individual page get fails, keep going iff
-			 * we're salvaging.
-			 */
+             * If an individual page get fails, keep going iff
+             * we're salvaging.
+             */
             if (LF_ISSET(DB_SALVAGE)) {
                 if (ret == 0)
                     ret = t_ret;
@@ -506,10 +506,10 @@ begin:
 
         if (LF_ISSET(DB_SALVAGE)) {
             /*
-			 * We pretty much don't want to quit unless a
-			 * bomb hits.  May as well return that something
-			 * was screwy, however.
-			 */
+             * We pretty much don't want to quit unless a
+             * bomb hits.  May as well return that something
+             * was screwy, however.
+             */
             if ((t_ret = __db_salvage_pg(dbp, vdp, i, h, handle, callback, flags)) != 0) {
                 if (ret == 0)
                     ret = t_ret;
@@ -517,13 +517,13 @@ begin:
             }
         } else {
             /*
-			 * If we are not salvaging, and we get any error
-			 * other than DB_VERIFY_BAD, return immediately;
-			 * it may not be safe to proceed.  If we get
-			 * DB_VERIFY_BAD, keep going;  listing more errors
-			 * may make it easier to diagnose problems and
-			 * determine the magnitude of the corruption.
-			 */
+             * If we are not salvaging, and we get any error
+             * other than DB_VERIFY_BAD, return immediately;
+             * it may not be safe to proceed.  If we get
+             * DB_VERIFY_BAD, keep going;  listing more errors
+             * may make it easier to diagnose problems and
+             * determine the magnitude of the corruption.
+             */
             if ((ret = __db_vrfy_common(dbp, vdp, h, i, flags)) == DB_VERIFY_BAD)
                 isbad = 1;
             else if (ret != 0)
@@ -576,9 +576,9 @@ put:
     }
 
     /*
-	 * Now check to see if there were any lingering
-	 * extents and dump their data.
-	 */
+     * Now check to see if there were any lingering
+     * extents and dump their data.
+     */
     if (LF_ISSET(DB_SALVAGE) && nextents != 0) {
         nextents--;
         i = 1 + vdp->extents[nextents] * vdp->page_ext;

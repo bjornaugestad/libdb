@@ -63,11 +63,11 @@ static void pass(DB_ENV *dbenv, DB *dbp, const char *label, int notxn, uint32_t 
     u_int64_t pg0, pg1;
 
     /*
-	 * DB_STAT_CLEAR returns the accumulated values AND THEN zeroes them, so
-	 * the pre-pass baseline is by construction zero -- do not subtract the
-	 * returned (pre-clear) values, that underflows.  That bug produced
-	 * 2147483647-per-read nonsense on the first run of this probe.
-	 */
+     * DB_STAT_CLEAR returns the accumulated values AND THEN zeroes them, so
+     * the pre-pass baseline is by construction zero -- do not subtract the
+     * returned (pre-clear) values, that underflows.  That bug produced
+     * 2147483647-per-read nonsense on the first run of this probe.
+     */
     CK(dbenv->lock_stat(dbenv, &ls0, DB_STAT_CLEAR));
     CK(dbenv->memp_stat(dbenv, &ms0, NULL, DB_STAT_CLEAR));
     nreq0 = nrel0 = 0;

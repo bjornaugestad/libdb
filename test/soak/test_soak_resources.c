@@ -79,13 +79,13 @@ enum soak_counter {
 static const struct {
     const char *name;
     /*
-	 * Tolerated steady-state growth, in counter units per 1000
-	 * transactions.  Zero would be ideal but is too brittle: the mutex
-	 * and lock regions legitimately wobble by a slot or two as free
-	 * lists are recycled, and MVCC page retention is asynchronous.  A
-	 * genuine per-transaction leak grows by ~1000 units per 1000 txns,
-	 * three orders of magnitude above these tolerances.
-	 */
+     * Tolerated steady-state growth, in counter units per 1000
+     * transactions.  Zero would be ideal but is too brittle: the mutex
+     * and lock regions legitimately wobble by a slot or two as free
+     * lists are recycled, and MVCC page retention is asynchronous.  A
+     * genuine per-transaction leak grows by ~1000 units per 1000 txns,
+     * three orders of magnitude above these tolerances.
+     */
     double tolerance;
 } counters[C_NCOUNTER] = {
     {"mutex_inuse", 20.0}, {"lock_lockers", 20.0}, {"lock_locks", 20.0},  {"lock_objects", 20.0},
@@ -114,12 +114,12 @@ typedef struct soak_workload {
     /* Which counters this workload asserts on; 0 => all of them. */
     unsigned mask;
     /*
-	 * Minimum transactions needed for a meaningful verdict.  Some SSI
-	 * bookkeeping is a bounded sawtooth whose collect phase only fires
-	 * once the live count passes half the allocated lock objects; a window
-	 * shorter than one full period lands on a rising phase and reads as a
-	 * leak.  0 => the default is fine.
-	 */
+     * Minimum transactions needed for a meaningful verdict.  Some SSI
+     * bookkeeping is a bounded sawtooth whose collect phase only fires
+     * once the live count passes half the allocated lock objects; a window
+     * shorter than one full period lands on a rising phase and reads as a
+     * leak.  0 => the default is fine.
+     */
     long min_txns;
 } soak_workload;
 
@@ -601,9 +601,9 @@ static int run_workload(soak_workload *w)
     long n;
 
     /*
-	 * Honour the workload's minimum: a window shorter than one sawtooth
-	 * period lands on a rising phase and reads as a leak (see min_txns).
-	 */
+     * Honour the workload's minimum: a window shorter than one sawtooth
+     * period lands on a rising phase and reads as a leak (see min_txns).
+     */
     n = soak_n;
     if (w->min_txns != 0 && n < w->min_txns) {
         printf("    (raising %ld -> %ld transactions: this shape needs "
@@ -633,16 +633,16 @@ static int run_workload(soak_workload *w)
         if (rc != 0)
             soak_die("workload transaction", rc);
         /*
-		 * Checkpoint periodically, as any long-running deployment does
-		 * (a dedicated checkpoint thread, or DB_ENV->txn_checkpoint on
-		 * a timer).  Besides flushing the cache, a checkpoint is where
-		 * obsolete MVCC versions are proactively reclaimed
-		 * (__memp_purge_obsolete, the #138 fix): without a periodic
-		 * checkpoint the mvcc_retained shape retains version buffers --
-		 * and the committed-snapshot details + mvcc_mtx slots they pin
-		 * -- until cache-allocation pressure happens to revisit their
-		 * bucket, which a large cache with a wide keyspace never does.
-		 */
+         * Checkpoint periodically, as any long-running deployment does
+         * (a dedicated checkpoint thread, or DB_ENV->txn_checkpoint on
+         * a timer).  Besides flushing the cache, a checkpoint is where
+         * obsolete MVCC versions are proactively reclaimed
+         * (__memp_purge_obsolete, the #138 fix): without a periodic
+         * checkpoint the mvcc_retained shape retains version buffers --
+         * and the committed-snapshot details + mvcc_mtx slots they pin
+         * -- until cache-allocation pressure happens to revisit their
+         * bucket, which a large cache with a wide keyspace never does.
+         */
         if (i % 500 == 0)
             (void)env->txn_checkpoint(env, 0, 0, DB_FORCE);
         if (i % every == 0 && nsample < SOAK_MAX_SAMPLE)
@@ -652,9 +652,9 @@ static int run_workload(soak_workload *w)
         soak_sample_now(&s[nsample++], n);
 
     /*
-	 * Warmup: ignore the first quarter of the samples.  Lazy region
-	 * allocation and cache fill legitimately grow counters there.
-	 */
+     * Warmup: ignore the first quarter of the samples.  Lazy region
+     * allocation and cache fill legitimately grow counters there.
+     */
     warm = nsample / 4;
     if (warm < 1)
         warm = 1;
@@ -682,17 +682,17 @@ static int run_workload(soak_workload *w)
         if (slope[c] <= counters[c].tolerance)
             continue;
         /*
-		 * A positive slope alone does not prove a leak.  Some SSI
-		 * bookkeeping is a bounded SAWTOOTH: it accumulates until a GC
-		 * trigger fires (for markers, when the live count passes half
-		 * the allocated lock objects) and then collapses.  A sample
-		 * window that happens to land on a rising phase yields a large
-		 * least-squares slope even though the peak never grows -- and
-		 * "the peak stays bounded" is the honest property a fixed engine
-		 * guarantees here.  So only call it a leak if the second half
-		 * also peaks higher than the first: a real leak climbs, a
-		 * sawtooth returns.
-		 */
+         * A positive slope alone does not prove a leak.  Some SSI
+         * bookkeeping is a bounded SAWTOOTH: it accumulates until a GC
+         * trigger fires (for markers, when the live count passes half
+         * the allocated lock objects) and then collapses.  A sample
+         * window that happens to land on a rising phase yields a large
+         * least-squares slope even though the peak never grows -- and
+         * "the peak stays bounded" is the honest property a fixed engine
+         * guarantees here.  So only call it a leak if the second half
+         * also peaks higher than the first: a real leak climbs, a
+         * sawtooth returns.
+         */
         if (!soak_peak_grew(s, warm, nsample, c)) {
             printf("        %-14s bounded: peak does not grow "
                    "(sawtooth, not a leak)\n",
@@ -740,10 +740,10 @@ int main(int argc, char **argv)
 
 #ifdef _WIN32
     /*
-	 * MSVC's CRT rejects setvbuf(_IOLBF, NULL, 0) (it needs a real buffer
-	 * size for line buffering) and fail-fasts.  Unbuffered stdout gives the
-	 * same "every line visible immediately in the soak log" behaviour.
-	 */
+     * MSVC's CRT rejects setvbuf(_IOLBF, NULL, 0) (it needs a real buffer
+     * size for line buffering) and fail-fasts.  Unbuffered stdout gives the
+     * same "every line visible immediately in the soak log" behaviour.
+     */
     setvbuf(stdout, NULL, _IONBF, 0);
 #else
     setvbuf(stdout, NULL, _IOLBF, 0);

@@ -78,19 +78,19 @@ uint64_t seed;
 
     __db_sim_activate(seed);
     /* Arm the write-back model so a WRITTEN-but-not-fsync'd page (the
-	 * SYNCSKIP bug, #7) is dropped at the crash boundary -- otherwise the
-	 * page reached the file via pwrite and a skipped fsync is invisible.
-	 * In a correct build db->sync fsyncs, the frontier advances, and
-	 * wb_crash truncates nothing. */
+     * SYNCSKIP bug, #7) is dropped at the crash boundary -- otherwise the
+     * page reached the file via pwrite and a skipped fsync is invisible.
+     * In a correct build db->sync fsyncs, the frontier advances, and
+     * wb_crash truncates nothing. */
     __db_sim_wb_enable(1);
 
     if ((ret = db_env_create(&env, 0)) != 0)
         return ret;
     /* No txn/log subsystem: durability is ONLY via the page flush.
-	 * DB_PRIVATE: a process-local cache that dies with the crash, so
-	 * the parent must read pages from the DATA FILE, not a surviving
-	 * shared mpool region -- that is what makes a skipped page write
-	 * (LOSTUPDATE) observable. */
+     * DB_PRIVATE: a process-local cache that dies with the crash, so
+     * the parent must read pages from the DATA FILE, not a surviving
+     * shared mpool region -- that is what makes a skipped page write
+     * (LOSTUPDATE) observable. */
     if ((ret = env->open(env, HOME, DB_CREATE | DB_INIT_MPOOL | DB_PRIVATE, 0664)) != 0)
         return ret;
     if ((ret = open_db(env, &db, 1)) != 0)
@@ -109,12 +109,12 @@ uint64_t seed;
     }
 
     /* The checkpoint analogue: flush every dirty page to the data file.
-	 * A correct __memp_pgwrite lands them all AND a correct sync fsyncs. */
+     * A correct __memp_pgwrite lands them all AND a correct sync fsyncs. */
     if ((ret = db->sync(db, 0)) != 0)
         return ret;
 
     /* CRASH abruptly -- drop every byte written but not fsync'd (a power
-	 * loss), then _exit with no clean close (which would flush again). */
+     * loss), then _exit with no clean close (which would flush again). */
     __db_sim_wb_crash();
     fflush(NULL);
     _exit(42);
@@ -139,7 +139,7 @@ char *argv[];
         return EXIT_FAILURE;
 
     /* Reopen the (non-txn) env and DB; the flushed data must be there.
-	 * No recovery: there is no log -- the data file is the truth. */
+     * No recovery: there is no log -- the data file is the truth. */
     if ((ret = db_env_create(&env, 0)) != 0)
         return EXIT_FAILURE;
     if ((ret = env->open(env, HOME, DB_CREATE | DB_INIT_MPOOL | DB_PRIVATE, 0664)) != 0) {

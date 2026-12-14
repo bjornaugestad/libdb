@@ -69,13 +69,13 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
     uint8_t *chksum;
 
     /*
-	 * The pgin/pgout cookie carries the DB_PGINFO the swap needs.  If a
-	 * file was registered for page-in but its cookie was never set (e.g.
-	 * an allocation failed while opening the file), __memp_get_pgcookie
-	 * hands back an empty DBT.  A page swap cannot proceed without the
-	 * page size and flags, so treat a missing/short cookie as an error
-	 * rather than dereferencing past it.
-	 */
+     * The pgin/pgout cookie carries the DB_PGINFO the swap needs.  If a
+     * file was registered for page-in but its cookie was never set (e.g.
+     * an allocation failed while opening the file), __memp_get_pgcookie
+     * hands back an empty DBT.  A page swap cannot proceed without the
+     * page size and flags, so treat a missing/short cookie as an error
+     * rather than dereferencing past it.
+     */
     if (cookie == NULL || cookie->data == NULL || cookie->size < sizeof(DB_PGINFO))
         return EINVAL;
     pginfo = (DB_PGINFO *)cookie->data;
@@ -97,9 +97,9 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
     case P_BTREEMETA:
     case P_QAMMETA:
         /*
-		 * If checksumming is set on the meta-page, we must set
-		 * it in the dbp.
-		 */
+         * If checksumming is set on the meta-page, we must set
+         * it in the dbp.
+         */
         if (FLD_ISSET(((DBMETA *)pp)->metaflags, DBMETA_CHKSUM))
             F_SET(dbp, DB_AM_CHKSUM);
         else
@@ -107,20 +107,20 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
         if (((DBMETA *)pp)->encrypt_alg != 0 || F_ISSET(dbp, DB_AM_ENCRYPT))
             is_hmac = 1;
         /*
-		 * !!!
-		 * For all meta pages it is required that the chksum
-		 * be at the same location.  Use BTMETA to get to it
-		 * for any meta type.
-		 */
+         * !!!
+         * For all meta pages it is required that the chksum
+         * be at the same location.  Use BTMETA to get to it
+         * for any meta type.
+         */
         chksum = ((BTMETA *)pp)->chksum;
         sum_len = DBMETASIZE;
         break;
     case P_INVALID:
         /*
-		 * We assume that we've read a file hole if we have
-		 * a zero LSN, zero page number and P_INVALID.  Otherwise
-		 * we have an invalid page that might contain real data.
-		 */
+         * We assume that we've read a file hole if we have
+         * a zero LSN, zero page number and P_INVALID.  Otherwise
+         * we have an invalid page that might contain real data.
+         */
         if (IS_ZERO_LSN(LSN(pagep)) && pagep->pgno == PGNO_INVALID) {
             sum_len = 0;
             break;
@@ -130,18 +130,18 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
         chksum = P_CHKSUM(dbp, pagep);
         sum_len = pginfo->db_pagesize;
         /*
-		 * If we are reading in a non-meta page, then if we have
-		 * a db_cipher then we are using hmac.
-		 */
+         * If we are reading in a non-meta page, then if we have
+         * a db_cipher then we are using hmac.
+         */
         is_hmac = CRYPTO_ON(env) ? 1 : 0;
         break;
     }
 
     /*
-	 * We expect a checksum error if there was a configuration problem.
-	 * If there is no configuration problem and we don't get a match,
-	 * it's fatal: panic the system.
-	 */
+     * We expect a checksum error if there was a configuration problem.
+     * If there is no configuration problem and we don't get a match,
+     * it's fatal: panic the system.
+     */
     if (F_ISSET(dbp, DB_AM_CHKSUM) && sum_len != 0) {
         if (F_ISSET(dbp, DB_AM_SWAP) && is_hmac == 0)
             P_32_SWAP(chksum);
@@ -169,14 +169,14 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
         else if (pginfo->type == DB_HEAP)
             return (__heap_pgin(dbp, pg, pp, cookie));
         /*
-		 * This page is either newly allocated from the end of the
-		 * file, or from the free list, or it is an as-yet unwritten
-		 * hash bucket page. In this last case it needs to be
-		 * initialized, but never byte-swapped. Otherwise the header
-		 * may need swapping. It will not be a metadata page, so the
-		 * byte swapping code of __ham_pgin is adequate.  If hash
-		 * is not configured fall back to btree swapping.
-		 */
+         * This page is either newly allocated from the end of the
+         * file, or from the free list, or it is an as-yet unwritten
+         * hash bucket page. In this last case it needs to be
+         * initialized, but never byte-swapped. Otherwise the header
+         * may need swapping. It will not be a metadata page, so the
+         * byte swapping code of __ham_pgin is adequate.  If hash
+         * is not configured fall back to btree swapping.
+         */
 #ifdef HAVE_HASH
         return (__ham_pgin(dbp, pg, pp, cookie));
 #else
@@ -264,12 +264,12 @@ int __db_pgout(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
     case P_HASH:
     case P_HASH_UNSORTED:
         /*
-		 * Support pgout of unsorted hash pages - since online
-		 * replication upgrade can cause pages of this type to be
-		 * written out.
-		 *
-		 * FALLTHROUGH
-		 */
+         * Support pgout of unsorted hash pages - since online
+         * replication upgrade can cause pages of this type to be
+         * written out.
+         *
+         * FALLTHROUGH
+         */
     case P_HASHMETA:
         ret = __ham_pgout(dbp, pg, pp, cookie);
         break;
@@ -329,11 +329,11 @@ int __db_decrypt_pg(ENV *env, DB *dbp, PAGE *pagep)
         case P_BTREEMETA:
         case P_QAMMETA:
             /*
-			 * !!!
-			 * For all meta pages it is required that the iv
-			 * be at the same location.  Use BTMETA to get to it
-			 * for any meta type.
-			 */
+             * !!!
+             * For all meta pages it is required that the iv
+             * be at the same location.  Use BTMETA to get to it
+             * for any meta type.
+             */
             iv = ((BTMETA *)pagep)->iv;
             pg_len = DBMETASIZE;
             break;
@@ -387,11 +387,11 @@ int __db_encrypt_and_checksum_pg(ENV *env, DB *dbp, PAGE *pagep)
         case P_BTREEMETA:
         case P_QAMMETA:
             /*
-			 * !!!
-			 * For all meta pages it is required that the iv
-			 * be at the same location.  Use BTMETA to get to it
-			 * for any meta type.
-			 */
+             * !!!
+             * For all meta pages it is required that the iv
+             * be at the same location.  Use BTMETA to get to it
+             * for any meta type.
+             */
             iv = ((BTMETA *)pagep)->iv;
             pg_len = DBMETASIZE;
             break;
@@ -411,11 +411,11 @@ int __db_encrypt_and_checksum_pg(ENV *env, DB *dbp, PAGE *pagep)
         case P_BTREEMETA:
         case P_QAMMETA:
             /*
-			 * !!!
-			 * For all meta pages it is required that the chksum
-			 * be at the same location.  Use BTMETA to get to it
-			 * for any meta type.
-			 */
+             * !!!
+             * For all meta pages it is required that the chksum
+             * be at the same location.  Use BTMETA to get to it
+             * for any meta type.
+             */
             chksum = ((BTMETA *)pagep)->chksum;
             sum_len = DBMETASIZE;
             break;
@@ -543,11 +543,11 @@ int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
         }
 
         /*
-		 * The offsets in the inp array are used to determine
-		 * the size of entries on a page; therefore they
-		 * cannot be converted until we've done all the
-		 * entries.
-		 */
+         * The offsets in the inp array are used to determine
+         * the size of entries on a page; therefore they
+         * cannot be converted until we've done all the
+         * entries.
+         */
         if (!pgin)
             for (i = 0; i < NUM_ENT(h); i++)
                 M_16_SWAP(inp[i]);
@@ -560,9 +560,9 @@ int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
                 M_16_SWAP(inp[i]);
 
             /*
-			 * In the case of on-page duplicates, key information
-			 * should only be swapped once.
-			 */
+             * In the case of on-page duplicates, key information
+             * should only be swapped once.
+             */
             if (h->type == P_LBTREE && i > 1) {
                 if (pgin) {
                     if (inp[i] == inp[i - 2])
@@ -700,11 +700,11 @@ int __db_pageswap(ENV *env, DB *dbp, void *pp, size_t len, DBT *pdata, int pgin)
     case P_OVERFLOW:
     case P_QAMDATA:
         /*
-		 * We may have been passed an invalid page, or a queue data
-		 * page, or an overflow page where fields like hoffset have a
-		 * special meaning.  In that case, no swapping of the page data
-		 * is required, just the fields in the page header.
-		 */
+         * We may have been passed an invalid page, or a queue data
+         * page, or an overflow page where fields like hoffset have a
+         * special meaning.  In that case, no swapping of the page data
+         * is required, just the fields in the page header.
+         */
         pdata = NULL;
         break;
 
@@ -734,11 +734,11 @@ int __db_pageswap(ENV *env, DB *dbp, void *pp, size_t len, DBT *pdata, int pgin)
         memcpy(pp, pgcopy, len);
 
         /*
-		 * If we are swapping data to be written to the log, we can't
-		 * overwrite the buffer that was passed in: it may be a pointer
-		 * into a page in cache.  We set DB_DBT_APPMALLOC here so that
-		 * the calling code can free the memory we allocate here.
-		 */
+         * If we are swapping data to be written to the log, we can't
+         * overwrite the buffer that was passed in: it may be a pointer
+         * into a page in cache.  We set DB_DBT_APPMALLOC here so that
+         * the calling code can free the memory we allocate here.
+         */
         if (!pgin) {
             if ((ret = __os_malloc(env, pdata->size, &pdata->data)) != 0) {
                 __os_free(env, pgcopy);

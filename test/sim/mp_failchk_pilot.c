@@ -136,7 +136,7 @@ int i;
 char *vbuf;
 {
     /* Deterministic value derived from seed+index (no APP-stream draw so
-	 * setup/survivor agree without stepping the RNG in lockstep). */
+     * setup/survivor agree without stepping the RNG in lockstep). */
     (void)snprintf(vbuf, 32, "v-%016llx-%04d", (unsigned long long)seed, i);
 }
 
@@ -225,11 +225,11 @@ const char *sentinel;
     }
 
     /*
-	 * The seeded kill point: we stopped at operation boundary `killpt`
-	 * holding the write lock in an open txn.  (killpt is the seam phase 2
-	 * will use to interleave; phase 1 uses it only to record which
-	 * boundary the fault landed at, for the repro.)  Announce, then block.
-	 */
+     * The seeded kill point: we stopped at operation boundary `killpt`
+     * holding the write lock in an open txn.  (killpt is the seam phase 2
+     * will use to interleave; phase 1 uses it only to record which
+     * boundary the fault landed at, for the repro.)  Announce, then block.
+     */
     if ((fp = fopen(sentinel, "w")) != NULL) {
         (void)fprintf(fp, "pid=%ld killpoint=%llu seed=0x%llx\n", (long)getpid(),
                       (unsigned long long)killpt, (unsigned long long)seed);
@@ -242,7 +242,7 @@ const char *sentinel;
     (void)fflush(stderr);
 
     /* Block: the harness kill -9's us here.  Bounded so an un-killed
-	 * victim cannot wedge forever; the harness kills well before this. */
+     * victim cannot wedge forever; the harness kills well before this. */
     for (;;)
         sleep(1);
     /* NOTREACHED */
@@ -273,9 +273,9 @@ int *saw_uncommitted, *missing, *mismatch;
         return ret;
 
     /* (1)+(2): try to acquire the write lock the victim held and read
-	 * VKEY.  A held-forever lock would BLOCK here -- the harness timeout
-	 * catches that as the severe-bug signature.  Use a txn with a short
-	 * lock timeout so we FAIL rather than hang if the lock leaked. */
+     * VKEY.  A held-forever lock would BLOCK here -- the harness timeout
+     * catches that as the severe-bug signature.  Use a txn with a short
+     * lock timeout so we FAIL rather than hang if the lock leaked. */
     if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
         return ret;
     (void)env->set_timeout(env, 5000000, DB_SET_LOCK_TIMEOUT); /* 5s */
@@ -340,14 +340,14 @@ uint64_t seed;
             fcret == 0 ? "0 (recovered in place)" : db_strerror(fcret));
 
     /*
-	 * Contract (DST-V2-DESIGN.md sec.2.4): failchk should EITHER recover
-	 * the dead process's state in place (return 0) OR tell us to run
-	 * recovery (DB_RUNRECOVERY).  Any OTHER nonzero return -- e.g. EBUSY
-	 * from a mutex a dead process held that failchk could not destroy --
-	 * is the SEVERE-bug signature: failchk left the shared region in a
-	 * state with no defined recovery contract.  We still escalate to
-	 * DB_RECOVER (the only remaining option) and report the finding.
-	 */
+     * Contract (DST-V2-DESIGN.md sec.2.4): failchk should EITHER recover
+     * the dead process's state in place (return 0) OR tell us to run
+     * recovery (DB_RUNRECOVERY).  Any OTHER nonzero return -- e.g. EBUSY
+     * from a mutex a dead process held that failchk could not destroy --
+     * is the SEVERE-bug signature: failchk left the shared region in a
+     * state with no defined recovery contract.  We still escalate to
+     * DB_RECOVER (the only remaining option) and report the finding.
+     */
     if (fcret != 0) {
         if (fcret != DB_RUNRECOVERY)
             fprintf(stderr,

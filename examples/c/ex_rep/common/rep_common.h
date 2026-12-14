@@ -11,34 +11,34 @@ typedef enum { MASTER, CLIENT, UNKNOWN } ENV_ROLE;
 
 /* User-specified information about a replication site. */
 typedef struct {
-	char *host;		/* Host name. */
-	uint32_t port;		/* Port on which to connect to this site. */
-	int peer;		/* Whether remote site is repmgr peer. */
-	int creator;		/* Whether local site is group creator. */
+    char *host;		/* Host name. */
+    uint32_t port;		/* Port on which to connect to this site. */
+    int peer;		/* Whether remote site is repmgr peer. */
+    int creator;		/* Whether local site is group creator. */
 } repsite_t;
 
 /* Data used for common replication setup. */
 typedef struct {
-	const char *progname;
-	char *home;
-	int nsites;
-	int remotesites;
-	ENV_ROLE role;
-	repsite_t self;
-	repsite_t *site_list;
+    const char *progname;
+    char *home;
+    int nsites;
+    int remotesites;
+    ENV_ROLE role;
+    repsite_t self;
+    repsite_t *site_list;
 } SETUP_DATA;
 
 /* Data shared by both repmgr and base versions of this program. */
 typedef struct {
-	int is_master;
-	int app_finished;
-	int in_client_sync;
+    int is_master;
+    int app_finished;
+    int in_client_sync;
 } SHARED_DATA;
 
 /* Arguments for support threads. */
 typedef struct {
-	DB_ENV *dbenv;
-	SHARED_DATA *shared;
+    DB_ENV *dbenv;
+    SHARED_DATA *shared;
 } supthr_args;
 
 /* Portability macros for basic threading & timing */
@@ -54,7 +54,7 @@ extern int getopt(int, char * const *, const char *);
 typedef HANDLE thread_t;
 #define	thread_create(thrp, attr, func, arg)				   \
     (((*(thrp) = CreateThread(NULL, 0,					   \
-	(LPTHREAD_START_ROUTINE)(func), (arg), 0, NULL)) == NULL) ? -1 : 0)
+    (LPTHREAD_START_ROUTINE)(func), (arg), 0, NULL)) == NULL) ? -1 : 0)
 #define	thread_join(thr, statusp)					   \
     ((WaitForSingleObject((thr), INFINITE) == WAIT_OBJECT_0) &&		   \
     GetExitCodeThread((thr), (LPDWORD)(statusp)) ? 0 : -1)

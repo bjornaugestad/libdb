@@ -201,11 +201,11 @@ int main(int argc, char *argv[])
     env->set_errfile(env, stderr);
     env->set_errpfx(env, "health_stats");
     /*
-	 * Configure the maxima.  Without these the health lines correctly read
-	 * "unlimited" (the resources grow until the region itself is exhausted)
-	 * and no ratio exists to alarm on -- so setting them is step one of the
-	 * operator playbook, and this test exercises exactly that configuration.
-	 */
+     * Configure the maxima.  Without these the health lines correctly read
+     * "unlimited" (the resources grow until the region itself is exhausted)
+     * and no ratio exists to alarm on -- so setting them is step one of the
+     * operator playbook, and this test exercises exactly that configuration.
+     */
     if ((ret = env->set_lk_max_lockers(env, MAX_LOCKERS)) != 0)
         fail("DB_ENV->set_lk_max_lockers", ret);
     if ((ret = env->set_lk_max_objects(env, MAX_OBJECTS)) != 0)
@@ -225,9 +225,9 @@ int main(int argc, char *argv[])
         fail("db_create", ret);
     dbflags = DB_CREATE | DB_AUTO_COMMIT;
     /*
-	 * DB_MULTIVERSION is what makes writers create MVCC versions at all, so
-	 * the control deliberately omits it (see the header comment).
-	 */
+     * DB_MULTIVERSION is what makes writers create MVCC versions at all, so
+     * the control deliberately omits it (see the header comment).
+     */
     if (strcmp(mode, "control") != 0)
         dbflags |= DB_MULTIVERSION;
     if ((ret = db->open(db, NULL, "data.db", NULL, DB_BTREE, dbflags, 0600)) != 0)
@@ -265,13 +265,13 @@ int main(int argc, char *argv[])
     reader = NULL;
     for (i = 0; i < TXNS; i++) {
         /*
-		 * #138: hold a snapshot reader open across a window of writes.
-		 * While it is open the oldest-reader frontier cannot advance past
-		 * its snapshot, so the committed writers' versions are not yet
-		 * obsolete and their details stay parked (retaining mvcc_mtx).
-		 * Closing it lets the checkpoint purge reclaim them -- the down
-		 * stroke of the sawtooth.
-		 */
+         * #138: hold a snapshot reader open across a window of writes.
+         * While it is open the oldest-reader frontier cannot advance past
+         * its snapshot, so the committed writers' versions are not yet
+         * obsolete and their details stay parked (retaining mvcc_mtx).
+         * Closing it lets the checkpoint purge reclaim them -- the down
+         * stroke of the sawtooth.
+         */
         if (hold_reader && completed % READER_WINDOW == 0) {
             if (reader != NULL && (ret = reader->commit(reader, 0)) != 0)
                 fail("DB_TXN->commit(reader)", ret);
@@ -305,18 +305,18 @@ int main(int argc, char *argv[])
         key.size = (uint32_t)strlen(keybuf);
         if (do_write) {
             /*
-			 * #138 shape: a snapshot txn that WRITES creates MVCC
-			 * version buffers, so its committed detail is parked on
-			 * mvcc_txn with mvcc_ref > 0 and keeps its mvcc_mtx.
-			 */
+             * #138 shape: a snapshot txn that WRITES creates MVCC
+             * version buffers, so its committed detail is parked on
+             * mvcc_txn with mvcc_ref > 0 and keeps its mvcc_mtx.
+             */
             data.data = databuf;
             data.size = sizeof(databuf);
             ret = db->put(db, txn, &key, &data, 0);
         } else {
             /*
-			 * #137 shape: a read under SSI leaves a SIREAD marker
-			 * that outlives the commit and pins locker + detail.
-			 */
+             * #137 shape: a read under SSI leaves a SIREAD marker
+             * that outlives the commit and pins locker + detail.
+             */
             data.data = databuf;
             data.ulen = sizeof(databuf);
             data.flags = DB_DBT_USERMEM;
@@ -345,11 +345,11 @@ int main(int argc, char *argv[])
         completed++;
 
         /*
-		 * #138's reclaimer runs at checkpoint (__memp_purge_obsolete),
-		 * so a workload that never checkpoints is not the shape an
-		 * operator runs.  Checkpoint periodically so the sawtooth we
-		 * assert on is the real steady state.
-		 */
+         * #138's reclaimer runs at checkpoint (__memp_purge_obsolete),
+         * so a workload that never checkpoints is not the shape an
+         * operator runs.  Checkpoint periodically so the sawtooth we
+         * assert on is the real steady state.
+         */
         if (do_write && completed % 500 == 0 && (ret = env->txn_checkpoint(env, 0, 0, 0)) != 0)
             fail("DB_ENV->txn_checkpoint", ret);
 
@@ -368,9 +368,9 @@ int main(int argc, char *argv[])
         if (s.nlocks > peak.nlocks)
             peak.nlocks = s.nlocks;
         /*
-		 * Sawtooth evidence: at least once, a sample must be LOWER than
-		 * the running peak.  A monotone ramp (a real leak) never is.
-		 */
+         * Sawtooth evidence: at least once, a sample must be LOWER than
+         * the running peak.  A monotone ramp (a real leak) never is.
+         */
         if (s.nsnapshot < peak.nsnapshot || s.nlockers < peak.nlockers)
             sawtooth_down = 1;
 
@@ -446,9 +446,9 @@ int main(int argc, char *argv[])
     }
 
     /*
-	 * The maxima must have been reported.  If they read 0 the utilization
-	 * an operator computes is meaningless, so this is part of the signal.
-	 */
+     * The maxima must have been reported.  If they read 0 the utilization
+     * an operator computes is meaningless, so this is part of the signal.
+     */
     if (s.maxlockers == 0 || s.maxobjects == 0 || s.maxlocks == 0 || s.maxtxns == 0) {
         fprintf(stderr,
                 "FAIL: a configured maximum read back as 0 "
@@ -460,13 +460,13 @@ int main(int argc, char *argv[])
 
     if (strcmp(mode, "control") == 0) {
         /*
-		 * Control: no multiversion database and no snapshot isolation, so
-		 * no SIREAD marker and no MVCC version exists to retain.  The
-		 * retention counters must therefore be flat -- identical to the
-		 * baseline after 6000 transactions.  Any movement here would mean
-		 * the signal counts transaction traffic rather than retention,
-		 * i.e. that it is not the signal it claims to be.
-		 */
+         * Control: no multiversion database and no snapshot isolation, so
+         * no SIREAD marker and no MVCC version exists to retain.  The
+         * retention counters must therefore be flat -- identical to the
+         * baseline after 6000 transactions.  Any movement here would mean
+         * the signal counts transaction traffic rather than retention,
+         * i.e. that it is not the signal it claims to be.
+         */
         if (peak.nsnapshot != base.nsnapshot) {
             fprintf(stderr,
                     "FAIL: control moved the retained-detail "
@@ -498,9 +498,9 @@ int main(int argc, char *argv[])
         ret = 1;
     }
     /*
-	 * ...and it must be a plausible count, not a wrapped one.  Before the
-	 * __txn_end STAT_INC fix this counter underflowed and read ~4.29e9.
-	 */
+     * ...and it must be a plausible count, not a wrapped one.  Before the
+     * __txn_end STAT_INC fix this counter underflowed and read ~4.29e9.
+     */
     if (peak.nsnapshot > (uint32_t)TXNS) {
         fprintf(stderr,
                 "FAIL: retained-detail counter reads %lu, "
@@ -542,31 +542,31 @@ int main(int argc, char *argv[])
         ret = 1;
     }
     /*
-	 * Mutex slots: the population must be CONVERGING, i.e. it rises by less in
-	 * the last third than it did in the first two. A strict early-vs-late test
-	 * cannot tell P12's one-time warmup from a leak.
-	 *
-	 * Since P12 + P13 (v2026.10.5) each of the 64 locker stripes keeps its own
-	 * free list and a recycled locker keeps its mutex. So the sawtooth's first
-	 * reclaims send lockers back to THEIR stripes, and the next creates, which
-	 * hash to other stripes, each allocate a mutex there once. Measured:
-	 *   CI, si137:      287 for 2500 txns, one step to 306, then flat to 6000
-	 *   FreeBSD, si138: early->late +2/+3/+2/+0 at 6k/24k/60k/240k txns
-	 *                   (thirds at 6k: 1230 / 1230 / 1232)
-	 * With DB_NO_LOCKER_SHARD=1 or DB_NO_LOCKER_MUTEX_REUSE=1 it is exactly
-	 * flat. A real leak rises at a CONSTANT rate per transaction, so its last
-	 * third climbs as much as its middle third:
-	 *   injected 1 mutex/50 txns, si137: 470 / 490 / 510   (+20, +20)
-	 *   injected 1 mutex/50 txns, si138: 1249 / 1269 / 1291 (+20, +22)
-	 * The rule: late - mid must be less than half of mid - early, with a floor
-	 * of 2 slots of noise. A warmup's later step is a fraction of its earlier
-	 * one; a constant-rate leak's is not. No constant is tuned to a run length.
-	 *
-	 * Three earlier versions were wrong, each found by measurement:
-	 * a 64-slot allowance PASSED the injected leak (+42 over the run, and
-	 * mutex_max=0 here, so (2c) is blind too); an 8-slot allowance failed CI's
-	 * legitimate +19 step; strict late > mid failed FreeBSD's legitimate +2.
-	 */
+     * Mutex slots: the population must be CONVERGING, i.e. it rises by less in
+     * the last third than it did in the first two. A strict early-vs-late test
+     * cannot tell P12's one-time warmup from a leak.
+     *
+     * Since P12 + P13 (v2026.10.5) each of the 64 locker stripes keeps its own
+     * free list and a recycled locker keeps its mutex. So the sawtooth's first
+     * reclaims send lockers back to THEIR stripes, and the next creates, which
+     * hash to other stripes, each allocate a mutex there once. Measured:
+     *   CI, si137:      287 for 2500 txns, one step to 306, then flat to 6000
+     *   FreeBSD, si138: early->late +2/+3/+2/+0 at 6k/24k/60k/240k txns
+     *                   (thirds at 6k: 1230 / 1230 / 1232)
+     * With DB_NO_LOCKER_SHARD=1 or DB_NO_LOCKER_MUTEX_REUSE=1 it is exactly
+     * flat. A real leak rises at a CONSTANT rate per transaction, so its last
+     * third climbs as much as its middle third:
+     *   injected 1 mutex/50 txns, si137: 470 / 490 / 510   (+20, +20)
+     *   injected 1 mutex/50 txns, si138: 1249 / 1269 / 1291 (+20, +22)
+     * The rule: late - mid must be less than half of mid - early, with a floor
+     * of 2 slots of noise. A warmup's later step is a fraction of its earlier
+     * one; a constant-rate leak's is not. No constant is tuned to a run length.
+     *
+     * Three earlier versions were wrong, each found by measurement:
+     * a 64-slot allowance PASSED the injected leak (+42 over the run, and
+     * mutex_max=0 here, so (2c) is blind too); an 8-slot allowance failed CI's
+     * legitimate +19 step; strict late > mid failed FreeBSD's legitimate +2.
+     */
     {
         long d_early, d_late;
 
@@ -584,11 +584,11 @@ int main(int argc, char *argv[])
     }
 
     /*
-	 * (2c) Utilization stayed clear of the documented alarm threshold.
-	 * This is the assertion that makes the playbook's 0.8 meaningful: a
-	 * healthy bounded workload must sit well below it, so crossing it
-	 * really does mean something changed.
-	 */
+     * (2c) Utilization stayed clear of the documented alarm threshold.
+     * This is the assertion that makes the playbook's 0.8 meaningful: a
+     * healthy bounded workload must sit well below it, so crossing it
+     * really does mean something changed.
+     */
     if (util(peak.nlockers, s.maxlockers) >= UTIL_ALARM_PCT ||
         util(peak.nobjects, s.maxobjects) >= UTIL_ALARM_PCT ||
         util(peak.nlocks, s.maxlocks) >= UTIL_ALARM_PCT ||

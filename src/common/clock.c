@@ -20,9 +20,9 @@ void __clock_set_expires(ENV *env, db_timespec *timespecp, db_timeout_t timeout)
     db_timespec v;
 
     /*
-	 * If timespecp is set then it contains "now".  This avoids repeated
-	 * system calls to get the time.
-	 */
+     * If timespecp is set then it contains "now".  This avoids repeated
+     * system calls to get the time.
+     */
     if (!timespecisset(timespecp))
         __os_gettime(env, timespecp, 1);
 

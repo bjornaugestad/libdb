@@ -90,16 +90,16 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
     }
 
     /*
-	 * Check if the user wants the list of log files to remove and we're
-	 * at a bad time in replication initialization.
-	 */
+     * Check if the user wants the list of log files to remove and we're
+     * at a bad time in replication initialization.
+     */
     handle_check = 0;
     if (!LF_ISSET(DB_ARCH_DATA) && !LF_ISSET(DB_ARCH_LOG)) {
         /*
-		 * If we're locked out, just return success.  No files
-		 * can be archived right now.  Any other error pass back
-		 * to the caller.
-		 */
+         * If we're locked out, just return success.  No files
+         * can be archived right now.  Any other error pass back
+         * to the caller.
+         */
         handle_check = IS_ENV_REPLICATED(env);
         if (handle_check && (ret = __archive_rep_enter(env)) != 0) {
             if (ret == DB_REP_LOCKOUT)
@@ -109,19 +109,19 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
     }
 
     /*
-	 * Prepend the original absolute pathname if the user wants an
-	 * absolute path to the database environment directory.
-	 */
+     * Prepend the original absolute pathname if the user wants an
+     * absolute path to the database environment directory.
+     */
 #ifdef HAVE_GETCWD
     if (LF_ISSET(DB_ARCH_ABS)) {
         /*
-		 * XXX
-		 * Can't trust getcwd(3) to set a valid errno, so don't display
-		 * one unless we know it's good.  It's likely a permissions
-		 * problem: use something bland and useless in the default
-		 * return value, so we don't send somebody off in the wrong
-		 * direction.
-		 */
+         * XXX
+         * Can't trust getcwd(3) to set a valid errno, so don't display
+         * one unless we know it's good.  It's likely a permissions
+         * problem: use something bland and useless in the default
+         * return value, so we don't send somebody off in the wrong
+         * direction.
+         */
         __os_set_errno(0);
         if (getcwd(path, sizeof(path)) == NULL) {
             ret = __os_get_errno();
@@ -159,10 +159,10 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
 
         ret = __log_get_stable_lsn(env, &stable_lsn, 1);
         /*
-		 * A return of DB_NOTFOUND means the checkpoint LSN
-		 * is before the beginning of the log files we have.
-		 * This is not an error; it just means we're done.
-		 */
+         * A return of DB_NOTFOUND means the checkpoint LSN
+         * is before the beginning of the log files we have.
+         * This is not an error; it just means we're done.
+         */
         if (ret != 0) {
             if (ret == DB_NOTFOUND)
                 ret = 0;
@@ -270,17 +270,17 @@ int __log_get_stable_lsn(ENV *env, DB_LSN *stable_lsn, int group_wide)
         if ((ret = __log_get_cached_ckp_lsn(env, stable_lsn)) != 0)
             goto err;
         /*
-		 * No need to check for a return value of DB_NOTFOUND;
-		 * __txn_findlastckp returns 0 if no checkpoint record
-		 * is found.  Instead of checking the return value, we
-		 * check to see if the return LSN has been filled in.
-		 */
+         * No need to check for a return value of DB_NOTFOUND;
+         * __txn_findlastckp returns 0 if no checkpoint record
+         * is found.  Instead of checking the return value, we
+         * check to see if the return LSN has been filled in.
+         */
         if (IS_ZERO_LSN(*stable_lsn) && (ret = __txn_findlastckp(env, stable_lsn, NULL)) != 0)
             goto err;
         /*
-		 * If the LSN has not been filled in return DB_NOTFOUND
-		 * so that the caller knows it may be done.
-		 */
+         * If the LSN has not been filled in return DB_NOTFOUND
+         * so that the caller knows it may be done.
+         */
         if (IS_ZERO_LSN(*stable_lsn)) {
             ret = DB_NOTFOUND;
             goto err;
@@ -290,9 +290,9 @@ int __log_get_stable_lsn(ENV *env, DB_LSN *stable_lsn, int group_wide)
     if ((ret = __log_cursor(env, &logc)) != 0)
         goto err;
     /*
-	 * Read checkpoint records until we find one that is on disk,
-	 * then copy the ckp_lsn to the stable_lsn;
-	 */
+     * Read checkpoint records until we find one that is on disk,
+     * then copy the ckp_lsn to the stable_lsn;
+     */
     while ((ret = __logc_get(logc, stable_lsn, &rec, DB_SET)) == 0 &&
            (ret = __txn_ckp_read(env, rec.data, &ckp_args)) == 0) {
         if (stable_lsn->file < lp->s_lsn.file ||
@@ -308,8 +308,8 @@ int __log_get_stable_lsn(ENV *env, DB_LSN *stable_lsn, int group_wide)
         ret = t_ret;
 #ifdef HAVE_REPLICATION_THREADS
     /*
-	 * If we have RepMgr, get the minimum group-aware LSN.
-	 */
+     * If we have RepMgr, get the minimum group-aware LSN.
+     */
     if (group_wide && ret == 0 && REP_ON(env) && APP_IS_REPMGR(env) &&
         (t_ret = __repmgr_stable_lsn(env, stable_lsn)) != 0)
         ret = t_ret;
@@ -331,11 +331,11 @@ void __log_autoremove(ENV *env)
     char **begin, **list;
 
     /*
-	 * Complain if there's an error, but don't return the error to our
-	 * caller.  Auto-remove is done when writing a log record, and we
-	 * don't want to fail a write, which could fail the corresponding
-	 * committing transaction, for a permissions error.
-	 */
+     * Complain if there's an error, but don't return the error to our
+     * caller.  Auto-remove is done when writing a log record, and we
+     * don't want to fail a write, which could fail the corresponding
+     * committing transaction, for a permissions error.
+     */
     if ((ret = __log_archive(env, &list, DB_ARCH_ABS)) != 0) {
         if (ret != DB_NOTFOUND)
             __db_err(env, ret, DB_STR("2571", "log file auto-remove"));
@@ -440,15 +440,15 @@ free_continue:
     qsort(array, (size_t)n, sizeof(char *), __cmpfunc);
 
     /*
-	 * Build the real pathnames, discarding nonexistent files and
-	 * duplicates.
-	 */
+     * Build the real pathnames, discarding nonexistent files and
+     * duplicates.
+     */
     for (last = nxt = 0; nxt < n;) {
         /*
-		 * Discard duplicates.  Last is the next slot we're going
-		 * to return to the user, nxt is the next slot that we're
-		 * going to consider.
-		 */
+         * Discard duplicates.  Last is the next slot we're going
+         * to return to the user, nxt is the next slot that we're
+         * going to consider.
+         */
         if (last != nxt) {
             array[last] = array[nxt];
             array[nxt] = NULL;
@@ -499,10 +499,10 @@ free_continue:
     return 0;
 
 err2: /*
-	 * XXX
-	 * We've possibly inserted NULLs into the array list, so clean up a
-	 * bit so that the other error processing works.
-	 */
+     * XXX
+     * We've possibly inserted NULLs into the array list, so clean up a
+     * bit so that the other error processing works.
+     */
     if (array != NULL)
         for (; nxt < n; ++nxt)
             __os_free(env, array[nxt]);

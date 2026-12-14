@@ -178,10 +178,10 @@ static int __bam_opt_child(DBC *dbc, const DBT *key, PAGE *h, db_pgno_t *childp)
         return DB_MPOOL_RETRY;
 
     /*
-	 * The index array must fit between the page header and the start of the
-	 * data (HOFFSET), and HOFFSET must be inside the page.  These two bounds
-	 * are what make every inp[] access below safe.
-	 */
+     * The index array must fit between the page header and the start of the
+     * data (HOFFSET), and HOFFSET must be inside the page.  These two bounds
+     * are what make every inp[] access below safe.
+     */
     nent = NUM_ENT(h);
     hoff = HOFFSET(h);
     if (nent == 0 || hoff > psize || (uint32_t)P_OVERHEAD(dbp) + nent * sizeof(db_indx_t) > hoff)
@@ -205,10 +205,10 @@ static int __bam_opt_child(DBC *dbc, const DBT *key, PAGE *h, db_pgno_t *childp)
     {
         DB_BINARY_SEARCH_INCR(indx, base, lim, O_INDX);
         /*
-		 * Index 0 of an internal page sorts less than any key by
-		 * construction and carries no comparable key -- the same
-		 * special case __bam_cmp makes.
-		 */
+         * Index 0 of an internal page sorts less than any key by
+         * construction and carries no comparable key -- the same
+         * special case __bam_cmp makes.
+         */
         if (indx == 0)
             cmp = 1;
         else {
@@ -291,10 +291,10 @@ static int __bam_opt_descend(DBC *dbc, const DBT *key, db_pgno_t pg, BH_SAMPLE *
     levels = 0;
 
     /*
-	 * Hold at most two samples at a time (the coupling pair).  MAXBTREELEVEL
-	 * bounds the walk so a corrupt page whose child pointers form a cycle
-	 * cannot spin here.
-	 */
+     * Hold at most two samples at a time (the coupling pair).  MAXBTREELEVEL
+     * bounds the walk so a corrupt page whose child pointers form a cycle
+     * cannot spin here.
+     */
     parent.bhp = NULL;
     for (;;) {
         if (levels > MAXBTREELEVEL) {
@@ -311,17 +311,17 @@ static int __bam_opt_descend(DBC *dbc, const DBT *key, db_pgno_t pg, BH_SAMPLE *
             __bam_opt_why[1]++;
 
         /*
-		 * Validate the child's own frame first: everything read above,
-		 * including "next", came from it.
-		 */
+         * Validate the child's own frame first: everything read above,
+         * including "next", came from it.
+         */
         if (!__memp_fget_opt_valid(&child)) {
             __bam_opt_invalid++;
             ret = DB_MPOOL_RETRY;
         }
         /*
-		 * Then re-validate the parent, which has been held across this
-		 * whole hop.  See the coupling argument above.
-		 */
+         * Then re-validate the parent, which has been held across this
+         * whole hop.  See the coupling argument above.
+         */
         if (ret == 0 && parent.bhp != NULL && !__memp_fget_opt_valid(&parent)) {
             __bam_opt_invalid++;
             ret = DB_MPOOL_RETRY;
@@ -339,12 +339,12 @@ static int __bam_opt_descend(DBC *dbc, const DBT *key, db_pgno_t pg, BH_SAMPLE *
         pg = next;
 
         /*
-		 * LEVEL() was read from an unvalidated page, so it is only a
-		 * hint about where to stop -- but it was confirmed by the
-		 * validation above, and __bam_opt_child rejects anything that is
-		 * not an internal page above the leaves.  Stop when the child we
-		 * just selected is the leaf.
-		 */
+         * LEVEL() was read from an unvalidated page, so it is only a
+         * hint about where to stop -- but it was confirmed by the
+         * validation above, and __bam_opt_child rejects anything that is
+         * not an internal page above the leaves.  Stop when the child we
+         * just selected is the leaf.
+         */
         if (LEVEL(h) == LEAFLEVEL + 1)
             break;
     }
@@ -408,13 +408,13 @@ static int __bam_rsnap_refresh(DBC *dbc)
     if ((ret = __memp_fget(mpf, &root_pgno, dbc->thread_info, dbc->txn, 0, &h)) != 0)
         return ret;
     /*
-	 * Wire the root so the cached buffer address stays resident: only then
-	 * may we keep a pointer to the frame for later lock-free LSN reads.  If
-	 * wiring did not take (mmap'd page, or the per-region wired cap was
-	 * reached), we must not cache the frame -- it is evictable and the
-	 * pointer could dangle -- so we disarm the fast path for this handle
-	 * (bt_rootpage/bt_rsnap NULL) and fall back to the normal descent.
-	 */
+     * Wire the root so the cached buffer address stays resident: only then
+     * may we keep a pointer to the frame for later lock-free LSN reads.  If
+     * wiring did not take (mmap'd page, or the per-region wired cap was
+     * reached), we must not cache the frame -- it is evictable and the
+     * pointer could dangle -- so we disarm the fast path for this handle
+     * (bt_rootpage/bt_rsnap NULL) and fall back to the normal descent.
+     */
     wired = 0;
     (void)__memp_wire(mpf, h, &wired);
     lsn = LSN(h);
@@ -485,10 +485,10 @@ static int __bam_rsnap_child(DBC *dbc, const DBT *key, db_pgno_t *childp, DB_LSN
         return DB_NOTFOUND;
 
     /*
-	 * Mirror the internal-page child selection in __bam_search exactly
-	 * (same binary search, same __bam_cmp, same base->index rule), so the
-	 * child chosen is identical to a normal descent.
-	 */
+     * Mirror the internal-page child selection in __bam_search exactly
+     * (same binary search, same __bam_cmp, same base->index rule), so the
+     * child chosen is identical to a normal descent.
+     */
     func = t->bt_compare;
     indx = 0;
     cmp = 1;
@@ -532,14 +532,14 @@ int __bam_get_root(DBC *dbc, db_pgno_t root_pgno, int slevel, uint32_t flags, in
     mpf = dbp->mpf;
     cp = (BTREE_CURSOR *)dbc->internal;
     /*
-	 * If write-locking pages, we need to know whether or not to acquire a
-	 * write lock on a page before getting it.  This depends on how deep it
-	 * is in tree, which we don't know until we acquire the root page.  So,
-	 * if we need to lock the root page we may have to upgrade it later,
-	 * because we won't get the correct lock initially.
-	 *
-	 * Retrieve the root page.
-	 */
+     * If write-locking pages, we need to know whether or not to acquire a
+     * write lock on a page before getting it.  This depends on how deep it
+     * is in tree, which we don't know until we acquire the root page.  So,
+     * if we need to lock the root page we may have to upgrade it later,
+     * because we won't get the correct lock initially.
+     *
+     * Retrieve the root page.
+     */
 try_again:
     *stack = LF_ISSET(SR_STACK) && (dbc->dbtype == DB_RECNO || F_ISSET(cp, C_RECNUM));
     lock_mode = DB_LOCK_READ;
@@ -547,12 +547,12 @@ try_again:
         lock_mode = DB_LOCK_WRITE;
 
     /*
-	 * Get the root.  If the root happens to be a leaf page then
-	 * we are supposed to get a read lock on it before latching
-	 * it.  So if we have not locked it do a try get first.
-	 * If we can't get the root shared, then get a lock on it and
-	 * then wait for the latch.
-	 */
+     * Get the root.  If the root happens to be a leaf page then
+     * we are supposed to get a read lock on it before latching
+     * it.  So if we have not locked it do a try get first.
+     * If we can't get the root shared, then get a lock on it and
+     * then wait for the latch.
+     */
 retry:
     if (lock_mode == DB_LOCK_WRITE)
         get_mode = DB_MPOOL_DIRTY;
@@ -576,14 +576,14 @@ retry:
         return ret;
     }
     /*
-	 * When the descent started at a root-snapshot child (SR_SNAPSHOT), the
-	 * start page number came from a private snapshot of the root and may
-	 * since have been freed and reused as a non-btree page.  A bad page type
-	 * is therefore not corruption but a stale snapshot: release the page and
-	 * the lock and tell the caller to restart from the real root.  For a
-	 * normal (non-snapshot) descent the root type is invariant, so keep the
-	 * assertion.
-	 */
+     * When the descent started at a root-snapshot child (SR_SNAPSHOT), the
+     * start page number came from a private snapshot of the root and may
+     * since have been freed and reused as a non-btree page.  A bad page type
+     * is therefore not corruption but a stale snapshot: release the page and
+     * the lock and tell the caller to restart from the real root.  For a
+     * normal (non-snapshot) descent the root type is invariant, so keep the
+     * assertion.
+     */
     if (LF_ISSET(SR_SNAPSHOT) && TYPE(h) != P_IBTREE && TYPE(h) != P_IRECNO &&
         TYPE(h) != P_LBTREE && TYPE(h) != P_LRECNO && TYPE(h) != P_LDUP) {
         (void)__memp_fput(mpf, dbc->thread_info, h, dbc->priority);
@@ -594,20 +594,20 @@ retry:
                             TYPE(h) == P_LRECNO || TYPE(h) == P_LDUP);
 
     /*
-	 * Wire the one common tree root so it stays resident: it is fetched by
-	 * every operation, so keeping it non-evictable removes the read-in/
-	 * eviction churn on the hottest page and lets the root snapshot refresh
-	 * cheaply.  Only the main tree root (BAM_ROOT_PGNO) is wired -- subtree
-	 * (off-page duplicate) roots and all internal pages stay evictable.
-	 * Unwired when the page is freed (__db_free) or the file closes.
-	 */
+     * Wire the one common tree root so it stays resident: it is fetched by
+     * every operation, so keeping it non-evictable removes the read-in/
+     * eviction churn on the hottest page and lets the root snapshot refresh
+     * cheaply.  Only the main tree root (BAM_ROOT_PGNO) is wired -- subtree
+     * (off-page duplicate) roots and all internal pages stay evictable.
+     * Unwired when the page is freed (__db_free) or the file closes.
+     */
     if (h->pgno == BAM_ROOT_PGNO(dbc))
         (void)__memp_wire(mpf, h, NULL);
 
     /*
-	 * Decide if we need to dirty and/or lock this page.
-	 * We must not hold the latch while we get the lock.
-	 */
+     * Decide if we need to dirty and/or lock this page.
+     * We must not hold the latch while we get the lock.
+     */
     if (!*stack && ((LF_ISSET(SR_PARENT) && (uint8_t)(slevel + 1) >= LEVEL(h)) ||
                     LEVEL(h) == LEAFLEVEL || (LF_ISSET(SR_START) && slevel == LEVEL(h)))) {
         *stack = 1;
@@ -620,10 +620,10 @@ retry:
         }
 
         /*
-		 * Now that we know what level the root is at, do we need a
-		 * write lock?  If not or we got the lock before latching
-		 * we are done.
-		 */
+         * Now that we know what level the root is at, do we need a
+         * write lock?  If not or we got the lock before latching
+         * we are done.
+         */
         if (LEVEL(h) != LEAFLEVEL || LF_ISSET(SR_WRITE)) {
             lock_mode = DB_LOCK_WRITE;
             /* Drop the read lock if we got it above. */
@@ -680,9 +680,9 @@ retry:
             }
         }
         /*
-		 * While getting dirty or locked we need to drop the mutex
-		 * so someone else could get in and split the root.
-		 */
+         * While getting dirty or locked we need to drop the mutex
+         * so someone else could get in and split the root.
+         */
         if (!((LF_ISSET(SR_PARENT) && (uint8_t)(slevel + 1) >= LEVEL(h)) ||
               LEVEL(h) == LEAFLEVEL || (LF_ISSET(SR_START) && slevel == LEVEL(h)))) {
             /* Someone else split the root, start over. */
@@ -697,13 +697,13 @@ retry:
                    (ret = __memp_dirty(mpf, &h, dbc->thread_info, dbc->txn, dbc->priority, 0)) !=
                        0) {
             /*
-			 * __memp_dirty releases the read-only page and re-fetches
-			 * it dirty; on failure (e.g. DB_LOCK_DEADLOCK re-fetching
-			 * under MVCC write contention) it sets h to NULL.  Release
-			 * whatever we still hold and return the error -- do not
-			 * fall through to done: with a NULL page, which the caller
-			 * would dereference.
-			 */
+             * __memp_dirty releases the read-only page and re-fetches
+             * it dirty; on failure (e.g. DB_LOCK_DEADLOCK re-fetching
+             * under MVCC write contention) it sets h to NULL.  Release
+             * whatever we still hold and return the error -- do not
+             * fall through to done: with a NULL page, which the caller
+             * would dereference.
+             */
             if (h != NULL)
                 (void)__memp_fput(mpf, dbc->thread_info, h, dbc->priority);
             (void)__LPUT(dbc, lock);
@@ -769,26 +769,26 @@ int __bam_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t flags, 
     wait = DB_LOCK_NOWAIT;
 
     /*
-	 * There are several ways we search a btree tree.  The flags argument
-	 * specifies if we're acquiring read or write latches, if we position
-	 * to the first or last item in a set of duplicates, if we return
-	 * deleted items, and if we are latching pairs of pages.  In addition,
-	 * if we're modifying record numbers, we have to latch the entire tree
-	 * regardless.  See btree.h for more details.
-	 */
+     * There are several ways we search a btree tree.  The flags argument
+     * specifies if we're acquiring read or write latches, if we position
+     * to the first or last item in a set of duplicates, if we return
+     * deleted items, and if we are latching pairs of pages.  In addition,
+     * if we're modifying record numbers, we have to latch the entire tree
+     * regardless.  See btree.h for more details.
+     */
 
     start_pgno = saved_pg = root_pgno;
 
     /*
-	 * Root-snapshot fast path (option B): for a plain read lookup of the
-	 * main tree (not write/stack/parent/next/del/min/max, not OPD, not
-	 * recno/recnum, not multiversion), take the first child from this
-	 * handle's private root copy and begin the descent there, never
-	 * fetching (pinning/latching) the contended live root.  The copy's
-	 * validity is confirmed against the live root LSN here, and re-checked
-	 * after the child is fetched (below) to close the window where a
-	 * concurrent root change could make the child stale.
-	 */
+     * Root-snapshot fast path (option B): for a plain read lookup of the
+     * main tree (not write/stack/parent/next/del/min/max, not OPD, not
+     * recno/recnum, not multiversion), take the first child from this
+     * handle's private root copy and begin the descent there, never
+     * fetching (pinning/latching) the contended live root.  The copy's
+     * validity is confirmed against the live root LSN here, and re-checked
+     * after the child is fetched (below) to close the window where a
+     * concurrent root change could make the child stale.
+     */
     from_snap = 0;
     from_opt = 0;
     opt_tries = 0;
@@ -800,26 +800,26 @@ int __bam_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t flags, 
              atomic_read(&mpf->mfp->multiversion) == 0;
 
     /*
-	 * Optimistic interior descent (RFC 0007 phase 1), COMPOSED WITH the root
-	 * snapshot rather than replacing it.
-	 *
-	 * The first version of this preempted the snapshot: it walked from the
-	 * live root, so it paid a pin-free fetch (and that fetch's bucket-mutex
-	 * read) for the root that the snapshot path avoids touching altogether.
-	 * Measured on the 96-vCPU box that was a REGRESSION at t=8 and t=32 --
-	 * the comparison was "optimistic descent" against "root snapshot", not
-	 * against plain pinning, and the snapshot was winning.
-	 *
-	 * So: take the first child from the snapshot when it is current (no fetch
-	 * at all for the root), and walk the REMAINING interior levels pin-free.
-	 * On a 3-level tree that is snapshot for the root, optimistic for the one
-	 * interior level, and a single pinned+locked leaf.
-	 *
-	 * This is the ONE retry site (RFC 0007: no longjmp).  The budget is
-	 * BAM_OPT_RETRIES per descent; after that this descent uses the pinning
-	 * path permanently, so a page under sustained modification cannot make
-	 * a reader spin.
-	 */
+     * Optimistic interior descent (RFC 0007 phase 1), COMPOSED WITH the root
+     * snapshot rather than replacing it.
+     *
+     * The first version of this preempted the snapshot: it walked from the
+     * live root, so it paid a pin-free fetch (and that fetch's bucket-mutex
+     * read) for the root that the snapshot path avoids touching altogether.
+     * Measured on the 96-vCPU box that was a REGRESSION at t=8 and t=32 --
+     * the comparison was "optimistic descent" against "root snapshot", not
+     * against plain pinning, and the snapshot was winning.
+     *
+     * So: take the first child from the snapshot when it is current (no fetch
+     * at all for the root), and walk the REMAINING interior levels pin-free.
+     * On a 3-level tree that is snapshot for the root, optimistic for the one
+     * interior level, and a single pinned+locked leaf.
+     *
+     * This is the ONE retry site (RFC 0007: no longjmp).  The budget is
+     * BAM_OPT_RETRIES per descent; after that this descent uses the pinning
+     * path permanently, so a page under sustained modification cannot make
+     * a reader spin.
+     */
 opt_retry:
     from_snap = 0;
     from_opt = 0;
@@ -841,11 +841,11 @@ opt_retry:
             from_opt = 1;
         }
         /*
-		 * If the optimistic walk bailed we keep whatever the snapshot
-		 * gave us: start_pgno is still the snapshot child (or the real
-		 * root) and from_snap still says which, so the ordinary descent
-		 * proceeds exactly as it does on master.
-		 */
+         * If the optimistic walk bailed we keep whatever the snapshot
+         * gave us: start_pgno is still the snapshot child (or the real
+         * root) and from_snap still says which, so the ordinary descent
+         * proceeds exactly as it does on master.
+         */
     }
     saved_level = MAXBTREELEVEL;
 retry:
@@ -854,12 +854,12 @@ retry:
         0) {
         if (from_opt) {
             /*
-			 * The leaf we picked optimistically was freed or reused
-			 * (DB_NOTFOUND from the SR_SNAPSHOT page-type check) or
-			 * could not be fetched: the descent was stale.  Drop the
-			 * parent sample and retry -- from the real root once the
-			 * budget is spent.
-			 */
+             * The leaf we picked optimistically was freed or reused
+             * (DB_NOTFOUND from the SR_SNAPSHOT page-type check) or
+             * could not be fetched: the descent was stale.  Drop the
+             * parent sample and retry -- from the real root once the
+             * budget is spent.
+             */
             __memp_fget_opt_release(env, dbc->thread_info, &opt_parent);
             if (ret != DB_NOTFOUND && ret != DB_PAGE_NOTFOUND)
                 goto err;
@@ -871,10 +871,10 @@ retry:
         }
         if (from_snap && ret == DB_NOTFOUND) {
             /*
-			 * The snapshot child was a freed/reused non-btree page:
-			 * a stale snapshot.  Refresh and restart from the real
-			 * root (the page and lock were already released).
-			 */
+             * The snapshot child was a freed/reused non-btree page:
+             * a stale snapshot.  Refresh and restart from the real
+             * root (the page and lock were already released).
+             */
             from_snap = 0;
             start_pgno = PGNO_INVALID;
             (void)__bam_rsnap_refresh(dbc);
@@ -889,12 +889,12 @@ retry:
     lock = cp->csp->lock;
     set_stack = stack;
     /*
-	 * Determine if we need to lock interior nodes.
-	 * If we have record numbers we always lock.  Otherwise we only
-	 * need to do this if we are write locking and we are returning
-	 * a stack of nodes.  SR_NEXT will eventually get a stack and
-	 * release the locks above that level.
-	 */
+     * Determine if we need to lock interior nodes.
+     * If we have record numbers we always lock.  Otherwise we only
+     * need to do this if we are write locking and we are returning
+     * a stack of nodes.  SR_NEXT will eventually get a stack and
+     * release the locks above that level.
+     */
     if (F_ISSET(dbc, DBC_DOWNREV)) {
         getlock = 1;
         wait = 0;
@@ -903,33 +903,33 @@ retry:
                   (lock_mode == DB_LOCK_WRITE && (stack || LF_ISSET(SR_NEXT | SR_DEL)));
 
     /*
-	 * If we are asked a level that is above the root,
-	 * just return the root.  This can happen if the tree
-	 * collapses while we are trying to lock the root.
-	 */
+     * If we are asked a level that is above the root,
+     * just return the root.  This can happen if the tree
+     * collapses while we are trying to lock the root.
+     */
     if (!LF_ISSET(SR_START) && LEVEL(h) < slevel)
         goto done;
 
     BT_STK_CLR(cp);
 
     /*
-	 * Optimistic-descent re-check.  The leaf is now pinned and locked, so
-	 * from here on it is protected the ordinary way.  What still has to be
-	 * confirmed is the LAST hop: that the leaf's parent did not change
-	 * between the moment we read the child pointer out of it and the moment
-	 * the leaf was pinned.  If it did, the leaf may no longer be the one
-	 * that covers this key (a split could have moved the key range
-	 * elsewhere, or the page could have been freed and reused) -- so release
-	 * it and retry, falling back to the real root when the budget is out.
-	 *
-	 * This is where validation FIRES.  See the retry-rate numbers in
-	 * test/bench/OPTIMISTIC-READS-2026-09.md; a build that never bumps the
-	 * generation makes the counter zero and the teeth test fail.
-	 *
-	 * The leaf's level and type are confirmed here too: an optimistic
-	 * descent that landed above the leaves (a concurrent split adding a
-	 * level) would otherwise search an internal page as if it were a leaf.
-	 */
+     * Optimistic-descent re-check.  The leaf is now pinned and locked, so
+     * from here on it is protected the ordinary way.  What still has to be
+     * confirmed is the LAST hop: that the leaf's parent did not change
+     * between the moment we read the child pointer out of it and the moment
+     * the leaf was pinned.  If it did, the leaf may no longer be the one
+     * that covers this key (a split could have moved the key range
+     * elsewhere, or the page could have been freed and reused) -- so release
+     * it and retry, falling back to the real root when the budget is out.
+     *
+     * This is where validation FIRES.  See the retry-rate numbers in
+     * test/bench/OPTIMISTIC-READS-2026-09.md; a build that never bumps the
+     * generation makes the counter zero and the teeth test fail.
+     *
+     * The leaf's level and type are confirmed here too: an optimistic
+     * descent that landed above the leaves (a concurrent split adding a
+     * level) would otherwise search an internal page as if it were a leaf.
+     */
     if (from_opt) {
         int valid;
 
@@ -951,12 +951,12 @@ retry:
     }
 
     /*
-	 * Root-snapshot re-check: we began the descent at a child taken from
-	 * the root copy.  If the live root LSN no longer matches the snapshot,
-	 * the root changed (e.g. a split added a level, or a merge freed the
-	 * child) while we were fetching the child, so the child may be stale or
-	 * reused.  Release it and restart the descent from the real root.
-	 */
+     * Root-snapshot re-check: we began the descent at a child taken from
+     * the root copy.  If the live root LSN no longer matches the snapshot,
+     * the root changed (e.g. a split added a level, or a merge freed the
+     * child) while we were fetching the child, so the child may be stale or
+     * reused.  Release it and restart the descent from the real root.
+     */
     if (from_snap) {
         DB_LSN now;
 
@@ -983,11 +983,11 @@ retry:
             adjust = P_INDX;
         else {
             /*
-			 * It is possible to catch an internal page as a change
-			 * is being backed out.  Its leaf pages will be locked
-			 * but we must be sure we get to one.  If the page
-			 * is not populated enough lock it.
-			 */
+             * It is possible to catch an internal page as a change
+             * is being backed out.  Its leaf pages will be locked
+             * but we must be sure we get to one.  If the page
+             * is not populated enough lock it.
+             */
             if (TYPE(h) != P_LDUP && NUM_ENT(h) == 0) {
                 getlock = 1;
                 level = LEVEL(h) + 1;
@@ -1014,12 +1014,12 @@ retry:
             goto next;
         }
         /*
-		 * Do a binary search on the current page.  If we're searching
-		 * a Btree leaf page, we have to walk the indices in groups of
-		 * two.  If we're searching an internal page or a off-page dup
-		 * page, they're an index per page item.  If we find an exact
-		 * match on a leaf page, we're done.
-		 */
+         * Do a binary search on the current page.  If we're searching
+         * a Btree leaf page, we have to walk the indices in groups of
+         * two.  If we're searching an internal page or a off-page dup
+         * page, they're an index per page item.  If we find an exact
+         * match on a leaf page, we're done.
+         */
         DB_BINARY_SEARCH_FOR(base, lim, NUM_ENT(h), adjust)
         {
             DB_BINARY_SEARCH_INCR(indx, base, lim, adjust);
@@ -1038,13 +1038,13 @@ retry:
         }
 
         /*
-		 * No match found.  Base is the smallest index greater than
-		 * key and may be zero or a last + O_INDX index.
-		 *
-		 * If it's a leaf page or the stopping point,
-		 * return base as the "found" value.
-		 * Delete only deletes exact matches.
-		 */
+         * No match found.  Base is the smallest index greater than
+         * key and may be zero or a last + O_INDX index.
+         *
+         * If it's a leaf page or the stopping point,
+         * return base as the "found" value.
+         * Delete only deletes exact matches.
+         */
         if (LEVEL(h) == LEAFLEVEL || (!LF_ISSET(SR_START) && LEVEL(h) == slevel)) {
             *exactp = 0;
 
@@ -1066,9 +1066,9 @@ retry:
             }
             if (LF_ISSET(SR_NEXT)) {
 get_next: /*
-				 * The caller could have asked for a NEXT
-				 * at the root if the tree recently collapsed.
-				 */
+                 * The caller could have asked for a NEXT
+                 * at the root if the tree recently collapsed.
+                 */
                 if (PGNO(h) == root_pgno) {
                     ret = DB_NOTFOUND;
                     goto err;
@@ -1081,13 +1081,13 @@ get_next: /*
                     goto err;
                 }
                 /*
-				 * If we want both the key page and the next
-				 * page, push the key page on the stack
-				 * otherwise save the root of the subtree
-				 * and drop the rest of the subtree.
-				 * Search down again starting at the
-				 * next child of the root of this subtree.
-				 */
+                 * If we want both the key page and the next
+                 * page, push the key page on the stack
+                 * otherwise save the root of the subtree
+                 * and drop the rest of the subtree.
+                 * Search down again starting at the
+                 * next child of the root of this subtree.
+                 */
                 LF_SET(SR_MIN);
                 LF_CLR(SR_NEXT);
                 set_stack = stack = 1;
@@ -1118,13 +1118,13 @@ get_next: /*
             }
 
             /*
-			 * !!!
-			 * Possibly returning a deleted record -- DB_SET_RANGE,
-			 * DB_KEYFIRST and DB_KEYLAST don't require an exact
-			 * match, and we don't want to walk multiple pages here
-			 * to find an undeleted record.  This is handled by the
-			 * calling routine.
-			 */
+             * !!!
+             * Possibly returning a deleted record -- DB_SET_RANGE,
+             * DB_KEYFIRST and DB_KEYLAST don't require an exact
+             * match, and we don't want to walk multiple pages here
+             * to find an undeleted record.  This is handled by the
+             * calling routine.
+             */
             if (LF_ISSET(SR_DEL) && cp->csp == cp->sp)
                 cp->csp++;
             BT_STK_ENTER(env, cp, h, base, lock, lock_mode, ret);
@@ -1134,17 +1134,17 @@ get_next: /*
         }
 
         /*
-		 * If it's not a leaf page, record the internal page (which is
-		 * a parent page for the key).  Decrement the base by 1 if it's
-		 * non-zero so that if a split later occurs, the inserted page
-		 * will be to the right of the saved page.
-		 */
+         * If it's not a leaf page, record the internal page (which is
+         * a parent page for the key).  Decrement the base by 1 if it's
+         * non-zero so that if a split later occurs, the inserted page
+         * will be to the right of the saved page.
+         */
         indx = base > 0 ? base - O_INDX : base;
 
         /*
-		 * If we're trying to calculate the record number, sum up
-		 * all the record numbers on this page up to the indx point.
-		 */
+         * If we're trying to calculate the record number, sum up
+         * all the record numbers on this page up to the indx point.
+         */
 next:
         if (recnop != NULL)
             for (i = 0; i < indx; ++i)
@@ -1180,9 +1180,9 @@ next:
             }
             if (LF_ISSET(SR_DEL) && NUM_ENT(h) > 1) {
                 /*
-				 * There was a page with a singleton pointer
-				 * to a non-empty subtree.
-				 */
+                 * There was a page with a singleton pointer
+                 * to a non-empty subtree.
+                 */
                 cp->csp--;
                 if ((ret = __bam_stkrel(dbc, STK_NOLOCK)) != 0)
                     goto err;
@@ -1200,45 +1200,45 @@ next:
             goto lock_next;
         } else {
             /*
-			 * Decide if we want to return a reference to the next
-			 * page in the return stack.  If so, latch it and don't
-			 * unlatch it.  We will want to stack things on the
-			 * next iteration.  The stack variable cannot be
-			 * set until we leave this clause. If we are locking
-			 * then we must lock this level before getting the page.
-			 */
+             * Decide if we want to return a reference to the next
+             * page in the return stack.  If so, latch it and don't
+             * unlatch it.  We will want to stack things on the
+             * next iteration.  The stack variable cannot be
+             * set until we leave this clause. If we are locking
+             * then we must lock this level before getting the page.
+             */
             if ((LF_ISSET(SR_PARENT) && (uint8_t)(slevel + 1) >= (level - 1)) ||
                 (level - 1) == LEAFLEVEL)
                 set_stack = 1;
 
             /*
-			 * Check for a normal search.  If so, we need to
-			 * latch couple the parent/chid buffers.
-			 */
+             * Check for a normal search.  If so, we need to
+             * latch couple the parent/chid buffers.
+             */
             if (!LF_ISSET(SR_DEL | SR_NEXT)) {
                 parent_h = h;
                 goto lock_next;
             }
 
             /*
-			 * Returning a subtree.  See if we have hit the start
-			 * point if so save the parent and set stack.
-			 * Otherwise free the parent and temporarily
-			 * save this one.
-			 * For SR_DEL we need to find a page with 1 entry.
-			 * For SR_NEXT we want find the minimal subtree
-			 * that contains the key and the next page.
-			 * We save pages as long as we are at the right
-			 * edge of the subtree.  When we leave the right
-			 * edge, then drop the subtree.
-			 */
+             * Returning a subtree.  See if we have hit the start
+             * point if so save the parent and set stack.
+             * Otherwise free the parent and temporarily
+             * save this one.
+             * For SR_DEL we need to find a page with 1 entry.
+             * For SR_NEXT we want find the minimal subtree
+             * that contains the key and the next page.
+             * We save pages as long as we are at the right
+             * edge of the subtree.  When we leave the right
+             * edge, then drop the subtree.
+             */
 
             if ((LF_ISSET(SR_DEL) && NUM_ENT(h) == 1)) {
                 /*
-				 * We are pushing the things on the stack,
-				 * set the stack variable now to indicate this
-				 * has happened.
-				 */
+                 * We are pushing the things on the stack,
+                 * set the stack variable now to indicate this
+                 * has happened.
+                 */
                 stack = set_stack = 1;
                 LF_SET(SR_WRITE);
                 /* Push the parent. */
@@ -1250,14 +1250,14 @@ next:
                 LOCK_INIT(lock);
             } else {
                 /*
-			 * See if we want to save the tree so far.
-			 * If we are looking for the next key,
-			 * then we must save this node if we are
-			 * at the end of the page.  If not then
-			 * discard anything we have saved so far.
-			 * For delete only keep one node until
-			 * we find a singleton.
-			 */
+             * See if we want to save the tree so far.
+             * If we are looking for the next key,
+             * then we must save this node if we are
+             * at the end of the page.  If not then
+             * discard anything we have saved so far.
+             * For delete only keep one node until
+             * we find a singleton.
+             */
 do_del:
                 if (cp->csp->page != NULL) {
                     if (LF_ISSET(SR_NEXT) && indx == NUM_ENT(h) - 1)
@@ -1281,11 +1281,11 @@ lock_next:
                 getlock = 1;
             }
             /*
-			 * If we are retrying and we are back at the same
-			 * page then we already have it locked.  If we are
-			 * at a different page we want to lock couple and
-			 * release that lock.
-			 */
+             * If we are retrying and we are back at the same
+             * page then we already have it locked.  If we are
+             * at a different page we want to lock couple and
+             * release that lock.
+             */
             if (level - 1 == saved_level) {
                 if ((ret = __LPUT(dbc, lock)) != 0)
                     goto err;
@@ -1298,25 +1298,25 @@ lock_next:
             if ((getlock || level - 1 == LEAFLEVEL) &&
                 (ret = __db_lget(dbc, LCK_COUPLE_ALWAYS, pg, lock_mode, wait, &lock)) != 0) {
                 /*
-				 * If we are doing DEL or NEXT then we
-				 * have an extra level saved in the stack,
-				 * push it so it will get freed.
-				 */
+                 * If we are doing DEL or NEXT then we
+                 * have an extra level saved in the stack,
+                 * push it so it will get freed.
+                 */
                 if (LF_ISSET(SR_DEL | SR_NEXT) && !stack)
                     cp->csp++;
                 PERFMON6(env, race, bam_search, dbp->fname, dbp->dname, ret, h, parent_h, flags);
                 /*
-				 * If we fail, discard the lock we held.
-				 * This is ok because we will either search
-				 * again or exit without actually looking
-				 * at the data.
-				 */
+                 * If we fail, discard the lock we held.
+                 * This is ok because we will either search
+                 * again or exit without actually looking
+                 * at the data.
+                 */
                 if ((t_ret = __LPUT(dbc, lock)) != 0)
                     ret = t_ret;
                 /*
-				 * If we blocked at a different level release
-				 * the previous saved lock.
-				 */
+                 * If we blocked at a different level release
+                 * the previous saved lock.
+                 */
                 if ((t_ret = __LPUT(dbc, saved_lock)) != 0 && ret == 0)
                     ret = t_ret;
                 if (wait == 0 || (ret != DB_LOCK_NOTGRANTED && ret != DB_LOCK_DEADLOCK))
@@ -1334,48 +1334,48 @@ lock_next:
                 if ((ret = __db_lget(dbc, 0, pg, lock_mode, 0, &saved_lock)) != 0)
                     goto err;
                 /*
-				 * A very strange case: if this page was
-				 * freed while we wait then we cannot hold
-				 * the lock on it while we reget the root
-				 * latch because allocation is one place
-				 * we lock while holding a latch.
-				 * We want to hold the lock but must ensure
-				 * that the page is not free or cannot become
-				 * free.  If we are at the LEAF level we can
-				 * hold on to the lock if the page is still
-				 * of the right type.  Otherwise we need to
-				 * be sure this page cannot move to an off page
-				 * duplicate tree (which are not locked) and
-				 * masquerade as the page we want.
-				 */
+                 * A very strange case: if this page was
+                 * freed while we wait then we cannot hold
+                 * the lock on it while we reget the root
+                 * latch because allocation is one place
+                 * we lock while holding a latch.
+                 * We want to hold the lock but must ensure
+                 * that the page is not free or cannot become
+                 * free.  If we are at the LEAF level we can
+                 * hold on to the lock if the page is still
+                 * of the right type.  Otherwise we need to
+                 * be sure this page cannot move to an off page
+                 * duplicate tree (which are not locked) and
+                 * masquerade as the page we want.
+                 */
 
                 /*
-				 * If the page is not at leaf level
-				 * then see if OPD trees are around.
-				 * If the page could appear as an
-				 * interior offpage duplicate node
-				 * at the right level the it will
-				 * not be locked and subsequently be
-				 * freed. If there are multiple
-				 * databases in the file then they
-				 * could have OPDs.
-				 */
+                 * If the page is not at leaf level
+                 * then see if OPD trees are around.
+                 * If the page could appear as an
+                 * interior offpage duplicate node
+                 * at the right level the it will
+                 * not be locked and subsequently be
+                 * freed. If there are multiple
+                 * databases in the file then they
+                 * could have OPDs.
+                 */
                 if (level - 1 > LEAFLEVEL &&
                     (F_ISSET(dbp, DB_AM_SUBDB) ||
                      (dbp->type == DB_BTREE && F_ISSET(dbp, DB_AM_DUPSORT))))
                     goto drop_lock;
 
                 /*
-				 * Take a look at the page.  If it got
-				 * freed it could be very gone.
-				 */
+                 * Take a look at the page.  If it got
+                 * freed it could be very gone.
+                 */
                 if ((ret = __memp_fget(mpf, &pg, dbc->thread_info, dbc->txn, 0, &h)) != 0 &&
                     ret != DB_PAGE_NOTFOUND)
                     goto err;
 
                 /*
-				 * Check for right level and page type.
-				 */
+                 * Check for right level and page type.
+                 */
                 if (ret != 0 || LEVEL(h) != level - 1 ||
                     (LEVEL(h) == LEAFLEVEL
                          ? TYPE(h) != (dbc->dbtype == DB_BTREE ? P_LBTREE : P_LRECNO)
@@ -1396,12 +1396,12 @@ drop_lock:
                     LF_SET(SR_NEXT);
                 }
                 /*
-				 * We have the lock but we dropped the
-				 * latch so we need to search again. If
-				 * we get back to the same page then all
-				 * is good, otherwise we need to try to
-				 * lock the new page.
-				 */
+                 * We have the lock but we dropped the
+                 * latch so we need to search again. If
+                 * we get back to the same page then all
+                 * is good, otherwise we need to try to
+                 * lock the new page.
+                 */
                 saved_pg = pg;
                 saved_level = level - 1;
                 goto retry;
@@ -1413,16 +1413,16 @@ skip_lock:
         if ((ret = __memp_fget(mpf, &pg, dbc->thread_info, dbc->txn, get_mode, &h)) != 0)
             goto err;
         /*
-		 * On an untrusted/corrupt file a BINTERNAL child pointer can
-		 * point back up the tree (to itself, a sibling, or an ancestor)
-		 * at the same or a higher level.  The descent then never reaches
-		 * LEAFLEVEL and this loop spins forever (a denial of service).
-		 * A valid Btree always has strictly decreasing levels from root
-		 * to leaf, so a child whose level is not below its parent's is
-		 * corruption -- reject it as a clean page error rather than loop.
-		 * (The lock-retry path above already enforces LEVEL(h)==level-1;
-		 * this guards the common latch-coupling fast path.)
-		 */
+         * On an untrusted/corrupt file a BINTERNAL child pointer can
+         * point back up the tree (to itself, a sibling, or an ancestor)
+         * at the same or a higher level.  The descent then never reaches
+         * LEAFLEVEL and this loop spins forever (a denial of service).
+         * A valid Btree always has strictly decreasing levels from root
+         * to leaf, so a child whose level is not below its parent's is
+         * corruption -- reject it as a clean page error rather than loop.
+         * (The lock-retry path above already enforces LEVEL(h)==level-1;
+         * this guards the common latch-coupling fast path.)
+         */
         if (LEVEL(h) >= level) {
             (void)__memp_fput(mpf, dbc->thread_info, h, dbc->priority);
             h = NULL;
@@ -1441,15 +1441,15 @@ found:
     *exactp = 1;
 
     /*
-	 * If we got here, we know that we have a Btree leaf or off-page
-	 * duplicates page.  If it's a Btree leaf page, we have to handle
-	 * on-page duplicates.
-	 *
-	 * If there are duplicates, go to the first/last one.  This is
-	 * safe because we know that we're not going to leave the page,
-	 * all duplicate sets that are not on overflow pages exist on a
-	 * single leaf page.
-	 */
+     * If we got here, we know that we have a Btree leaf or off-page
+     * duplicates page.  If it's a Btree leaf page, we have to handle
+     * on-page duplicates.
+     *
+     * If there are duplicates, go to the first/last one.  This is
+     * safe because we know that we're not going to leave the page,
+     * all duplicate sets that are not on overflow pages exist on a
+     * single leaf page.
+     */
     if (TYPE(h) == P_LBTREE && NUM_ENT(h) > P_INDX) {
         if (LF_ISSET(SR_DUPLAST))
             while (indx < (db_indx_t)(NUM_ENT(h) - P_INDX) && inp[indx] == inp[indx + P_INDX])
@@ -1460,11 +1460,11 @@ found:
     }
 
     /*
-	 * Now check if we are allowed to return deleted items; if not, then
-	 * find the next (or previous) non-deleted duplicate entry.  (We do
-	 * not move from the original found key on the basis of the SR_DELNO
-	 * flag.)
-	 */
+     * Now check if we are allowed to return deleted items; if not, then
+     * find the next (or previous) non-deleted duplicate entry.  (We do
+     * not move from the original found key on the basis of the SR_DELNO
+     * flag.)
+     */
     DB_ASSERT(env, recnop == NULL || LF_ISSET(SR_DELNO));
     if (LF_ISSET(SR_DELNO)) {
         deloffset = TYPE(h) == P_LBTREE ? O_INDX : 0;
@@ -1478,20 +1478,20 @@ found:
                 indx += adjust;
 
         /*
-		 * If we weren't able to find a non-deleted duplicate, return
-		 * DB_NOTFOUND.
-		 */
+         * If we weren't able to find a non-deleted duplicate, return
+         * DB_NOTFOUND.
+         */
         if (B_DISSET(GET_BKEYDATA(dbp, h, indx + deloffset)->type)) {
             ret = DB_NOTFOUND;
             goto err;
         }
 
         /*
-		 * Increment the record counter to point to the found element.
-		 * Ignore any deleted key/data pairs.  There doesn't need to
-		 * be any correction for duplicates, as Btree doesn't support
-		 * duplicates and record numbers in the same tree.
-		 */
+         * Increment the record counter to point to the found element.
+         * Ignore any deleted key/data pairs.  There doesn't need to
+         * be any correction for duplicates, as Btree doesn't support
+         * duplicates and record numbers in the same tree.
+         */
         if (recnop != NULL) {
             DB_ASSERT(env, TYPE(h) == P_LBTREE);
 
@@ -1533,10 +1533,10 @@ err:
     if (ret == 0)
         ret = t_ret;
     /*
-	 * An optimistic parent sample may still be held on any error path out of
-	 * the descent; its pin record must be dropped or that frame is never
-	 * evictable again.  Idempotent when no sample is held.
-	 */
+     * An optimistic parent sample may still be held on any error path out of
+     * the descent; its pin record must be dropped or that frame is never
+     * evictable again.  Idempotent when no sample is held.
+     */
     __memp_fget_opt_release(env, dbc->thread_info, &opt_parent);
     if (h != NULL && (t_ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0 &&
         ret == 0)
@@ -1580,11 +1580,11 @@ int __bam_stkrel(DBC *dbc, uint32_t flags)
     cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
-	 * Release inner pages first.
-	 *
-	 * The caller must be sure that setting STK_NOLOCK will not effect
-	 * either serializability or recoverability.
-	 */
+     * Release inner pages first.
+     *
+     * The caller must be sure that setting STK_NOLOCK will not effect
+     * either serializability or recoverability.
+     */
     for (ret = 0, epg = cp->sp; epg <= cp->csp; ++epg) {
         if (epg->page != NULL) {
             if (LF_ISSET(STK_CLRDBC) && cp->page == epg->page) {
@@ -1597,10 +1597,10 @@ int __bam_stkrel(DBC *dbc, uint32_t flags)
             epg->page = NULL;
         }
         /*
-		 * We set this if we need to release our pins,
-		 * but are not logically ready to have the pages
-		 * visible.
-		 */
+         * We set this if we need to release our pins,
+         * but are not logically ready to have the pages
+         * visible.
+         */
         if (LF_ISSET(STK_PGONLY))
             continue;
         if (LF_ISSET(STK_NOLOCK) &&

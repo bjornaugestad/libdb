@@ -45,12 +45,12 @@ int __memp_get_bucket(ENV *env, MPOOLFILE *mfp, db_pgno_t pgno, REGINFO **infopp
         MP_BUCKET(mf_offset, pgno, nbuckets, bucket);
 
         /*
-		 * Once we work out which region we are looking in, we have to
-		 * check that we have that region mapped, and that the version
-		 * we have matches the ID in the main mpool region.  Otherwise
-		 * we have to go and map in any regions that don't match and
-		 * retry.
-		 */
+         * Once we work out which region we are looking in, we have to
+         * check that we have that region mapped, and that the version
+         * we have matches the ID in the main mpool region.  Otherwise
+         * we have to go and map in any regions that don't match and
+         * retry.
+         */
         region = NREGION(mp, bucket);
         regids = R_ADDR(dbmp->reginfo, mp->regids);
 
@@ -73,17 +73,17 @@ int __memp_get_bucket(ENV *env, MPOOLFILE *mfp, db_pgno_t pgno, REGINFO **infopp
             MUTEX_READLOCK(env, hp->mtx_hash);
 
             /*
-			 * Check that we still have the correct region mapped.
-			 */
+             * Check that we still have the correct region mapped.
+             */
             if (regids[region] != infop->id) {
                 MUTEX_UNLOCK(env, hp->mtx_hash);
                 continue;
             }
 
             /*
-			 * Now that the bucket is locked, we need to check that
-			 * the cache has not been resized while we waited.
-			 */
+             * Now that the bucket is locked, we need to check that
+             * the cache has not been resized while we waited.
+             */
             new_nbuckets = mp->nbuckets;
             if (nbuckets != new_nbuckets) {
                 MP_BUCKET(mf_offset, pgno, new_nbuckets, new_bucket);
@@ -138,9 +138,9 @@ static int __memp_merge_buckets(DB_MPOOL *dbmp, uint32_t new_nbuckets, uint32_t 
     new_hp = &new_hp[new_bucket - new_region * mp->htab_buckets];
 
     /*
-	 * Before merging, we need to check that there are no old buffers left
-	 * in the target hash bucket after a previous split.
-	 */
+     * Before merging, we need to check that there are no old buffers left
+     * in the target hash bucket after a previous split.
+     */
 free_old:
     MUTEX_LOCK(env, new_hp->mtx_hash);
     SH_TAILQ_FOREACH(bhp, &new_hp->hash_bucket, hq, __bh)
@@ -149,10 +149,10 @@ free_old:
 
         if (bucket != new_bucket) {
             /*
-			 * There is no way that an old buffer can be locked
-			 * after a split, since everyone will look for it in
-			 * the new hash bucket.
-			 */
+             * There is no way that an old buffer can be locked
+             * after a split, since everyone will look for it in
+             * the new hash bucket.
+             */
             DB_ASSERT(env, !F_ISSET(bhp, BH_DIRTY) && atomic_read(&bhp->ref) == 0);
             atomic_inc(env, &bhp->ref);
             mfp = R_ADDR(dbmp->reginfo, bhp->mf_offset);
@@ -162,19 +162,19 @@ free_old:
             }
 
             /*
-			 * The free has modified the list of buffers and
-			 * dropped the mutex.  We need to start again.
-			 */
+             * The free has modified the list of buffers and
+             * dropped the mutex.  We need to start again.
+             */
             goto free_old;
         }
     }
     MUTEX_UNLOCK(env, new_hp->mtx_hash);
 
     /*
-	 * Before we begin, make sure that all of the buffers we care about are
-	 * not in use and not frozen.  We do this because we can't drop the old
-	 * hash bucket mutex once we start moving buffers around.
-	 */
+     * Before we begin, make sure that all of the buffers we care about are
+     * not in use and not frozen.  We do this because we can't drop the old
+     * hash bucket mutex once we start moving buffers around.
+     */
 retry:
     MUTEX_LOCK(env, old_hp->mtx_hash);
     SH_TAILQ_FOREACH(bhp, &old_hp->hash_bucket, hq, __bh)
@@ -188,9 +188,9 @@ retry:
         } else if (bucket == new_bucket && F_ISSET(bhp, BH_FROZEN)) {
             atomic_inc(env, &bhp->ref);
             /*
-			 * We need to drop the hash bucket mutex to avoid
-			 * self-blocking when we allocate a new buffer.
-			 */
+             * We need to drop the hash bucket mutex to avoid
+             * self-blocking when we allocate a new buffer.
+             */
             MUTEX_UNLOCK(env, old_hp->mtx_hash);
             MUTEX_LOCK(env, bhp->mtx_buf);
             BH_SET_EXCLUSIVE(bhp);
@@ -202,10 +202,10 @@ retry:
                     goto err;
             }
             /*
-			 * But we need to lock the hash bucket again before
-			 * thawing the buffer.  The call to __memp_bh_thaw
-			 * will unlock the hash bucket mutex.
-			 */
+             * But we need to lock the hash bucket again before
+             * thawing the buffer.  The call to __memp_bh_thaw
+             * will unlock the hash bucket mutex.
+             */
             MUTEX_LOCK(env, old_hp->mtx_hash);
             if (F_ISSET(bhp, BH_THAWED)) {
                 ret = __memp_bhfree(dbmp, old_infop, NULL, NULL, alloc_bhp,
@@ -214,11 +214,11 @@ retry:
                 ret = __memp_bh_thaw(dbmp, old_infop, old_hp, bhp, alloc_bhp);
 
             /*
-			 * We've dropped the mutex in order to thaw, so we need
-			 * to go back to the beginning and check that all of
-			 * the buffers we care about are still unlocked and
-			 * unreferenced.
-			 */
+             * We've dropped the mutex in order to thaw, so we need
+             * to go back to the beginning and check that all of
+             * the buffers we care about are still unlocked and
+             * unreferenced.
+             */
 err:
             atomic_dec(env, &bhp->ref);
             BH_CLR_EXCLUSIVE(bhp);
@@ -230,19 +230,19 @@ err:
     }
 
     /*
-	 * We now know that all of the buffers we care about are unlocked and
-	 * unreferenced.  Go ahead and copy them.
-	 */
+     * We now know that all of the buffers we care about are unlocked and
+     * unreferenced.  Go ahead and copy them.
+     */
     SH_TAILQ_FOREACH(bhp, &old_hp->hash_bucket, hq, __bh)
     {
         MP_HASH_BUCKET(MP_HASH(bhp->mf_offset, bhp->pgno), new_nbuckets, high_mask, bucket);
         mfp = R_ADDR(dbmp->reginfo, bhp->mf_offset);
 
         /*
-		 * We ignore buffers that don't hash to the new bucket.  We
-		 * could also ignore clean buffers which are not part of a
-		 * multiversion chain as long as they have a backing file.
-		 */
+         * We ignore buffers that don't hash to the new bucket.  We
+         * could also ignore clean buffers which are not part of a
+         * multiversion chain as long as they have a backing file.
+         */
         if (bucket != new_bucket ||
             (!F_ISSET(bhp, BH_DIRTY) && SH_CHAIN_SINGLETON(bhp, vc) && !mfp->no_backing_file))
             continue;
@@ -261,11 +261,11 @@ err:
             alloc_bhp->td_off = current_bhp->td_off;
 
             /*
-			 * We've duplicated the buffer, so now we need to
-			 * update reference counts, including the counts in the
-			 * per-MPOOLFILE and the transaction detail (for MVCC
-			 * buffers).
-			 */
+             * We've duplicated the buffer, so now we need to
+             * update reference counts, including the counts in the
+             * per-MPOOLFILE and the transaction detail (for MVCC
+             * buffers).
+             */
             MUTEX_LOCK(env, mfp->mutex);
             ++mfp->block_cnt;
             MUTEX_UNLOCK(env, mfp->mutex);
@@ -278,9 +278,9 @@ err:
             memcpy(alloc_bhp->buf, bhp->buf, mfp->pagesize);
 
             /*
-			 * We build up the MVCC chain first, then insert the
-			 * head (stored in new_bhp) once.
-			 */
+             * We build up the MVCC chain first, then insert the
+             * head (stored in new_bhp) once.
+             */
             if (next_bhp == NULL) {
                 SH_CHAIN_INIT(alloc_bhp, vc);
                 new_bhp = alloc_bhp;
@@ -324,11 +324,11 @@ static int __memp_add_bucket(DB_MPOOL *dbmp)
     old_bucket = new_bucket & (high_mask >> 1);
 
     /*
-	 * With fixed-sized regions, the new region is always smaller than the
-	 * existing total cache size, so buffers always need to be copied.  If
-	 * we implement variable region sizes, it's possible that we will be
-	 * splitting a hash bucket in the new region.  Catch that here.
-	 */
+     * With fixed-sized regions, the new region is always smaller than the
+     * existing total cache size, so buffers always need to be copied.  If
+     * we implement variable region sizes, it's possible that we will be
+     * splitting a hash bucket in the new region.  Catch that here.
+     */
     DB_ASSERT(env, NREGION(mp, old_bucket) != NREGION(mp, new_bucket));
 
     return (__memp_merge_buckets(dbmp, mp->nbuckets + 1, old_bucket, new_bucket));
@@ -419,13 +419,13 @@ static int __memp_remove_region(DB_MPOOL *dbmp)
             return ret;
 
     /*
-	 * Detach from the region then destroy it.  Live cache regions occupy
-	 * reginfo[0 .. nreg-1], so the last one -- the region being removed --
-	 * is at index nreg-1.  (The add path uses reginfo[nreg] because it is
-	 * initializing the next, not-yet-counted slot before incrementing nreg;
-	 * removal is the mirror and must index the last LIVE region, else it
-	 * detaches/munmaps a stale slot one past the end -> SIGSEGV.)
-	 */
+     * Detach from the region then destroy it.  Live cache regions occupy
+     * reginfo[0 .. nreg-1], so the last one -- the region being removed --
+     * is at index nreg-1.  (The add path uses reginfo[nreg] because it is
+     * initializing the next, not-yet-counted slot before incrementing nreg;
+     * removal is the mirror and must index the last LIVE region, else it
+     * detaches/munmaps a stale slot one past the end -> SIGSEGV.)
+     */
     infop = &dbmp->reginfo[mp->nreg - 1];
     if (F_ISSET(env, ENV_PRIVATE)) {
         hp = R_ADDR(infop, ((MPOOL *)infop->primary)->htab);

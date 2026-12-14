@@ -58,11 +58,11 @@ int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *
         goto err;
 
     /*
-	 * Walk the chain of 3.0 off-page duplicates.  Each one is converted
-	 * in place to a 3.1 off-page duplicate page.  If the duplicates are
-	 * sorted, they are converted to a Btree leaf page, otherwise to a
-	 * Recno leaf page.
-	 */
+     * Walk the chain of 3.0 off-page duplicates.  Each one is converted
+     * in place to a 3.1 off-page duplicate page.  If the duplicates are
+     * sorted, they are converted to a Btree leaf page, otherwise to a
+     * Recno leaf page.
+     */
     for (nrecs = 0, cur_cnt = pgno_max = 0, pgno = *pgnop; pgno != PGNO_INVALID;) {
         if (pgno_max == cur_cnt) {
             pgno_max += 20;
@@ -76,9 +76,9 @@ int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *
         LEVEL(page) = LEAFLEVEL;
         TYPE(page) = sorted ? P_LDUP : P_LRECNO;
         /*
-		 * !!!
-		 * DB didn't zero the LSNs on off-page duplicates pages.
-		 */
+         * !!!
+         * DB didn't zero the LSNs on off-page duplicates pages.
+         */
         ZERO_LSN(LSN(page));
         PUT_PAGE(dbp, fhp, pgno, page);
 
@@ -90,10 +90,10 @@ int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *
         goto done;
 
     /*
-	 * pgno_cur is the list of pages we just converted.  We're
-	 * going to walk that list, but we'll need to create a new
-	 * list while we do so.
-	 */
+     * pgno_cur is the list of pages we just converted.  We're
+     * going to walk that list, but we'll need to create a new
+     * list while we do so.
+     */
     if ((ret = __os_malloc(dbp->env, cur_cnt * sizeof(db_pgno_t), &pgno_next)) != 0)
         goto err;
 
@@ -107,9 +107,9 @@ int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *
     PGNO(ipage) = PGNO_INVALID;
 
     /*
-	 * Repeatedly walk the list of pages, building internal pages, until
-	 * there's only one page at a level.
-	 */
+     * Repeatedly walk the list of pages, building internal pages, until
+     * there's only one page at a level.
+     */
     for (level = LEAFLEVEL + 1; cur_cnt > 1; ++level) {
         for (indx = 0, i = next_cnt = 0; i < cur_cnt;) {
             if (indx == 0) {
@@ -123,12 +123,12 @@ int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *
             GET_PAGE(dbp, fhp, pgno_cur[i], page);
 
             /*
-			 * If the duplicates are sorted, put the first item on
-			 * the lower-level page onto a Btree internal page. If
-			 * the duplicates are not sorted, create an internal
-			 * Recno structure on the page.  If either case doesn't
-			 * fit, push out the current page and start a new one.
-			 */
+             * If the duplicates are sorted, put the first item on
+             * the lower-level page onto a Btree internal page. If
+             * the duplicates are not sorted, create an internal
+             * Recno structure on the page.  If either case doesn't
+             * fit, push out the current page and start a new one.
+             */
             nomem = 0;
             if (sorted) {
                 if ((ret = __db_build_bi(dbp, fhp, ipage, page, indx, &nomem)) != 0)
@@ -146,9 +146,9 @@ int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *
         }
 
         /*
-		 * Push out the last internal page.  Set the top-level record
-		 * count if we've reached the top.
-		 */
+         * Push out the last internal page.  Set the top-level record
+         * count if we've reached the top.
+         */
         if (next_cnt == 1)
             RE_NREC_SET(ipage, nrecs);
         PUT_PAGE(dbp, fhp, PGNO(ipage), ipage);

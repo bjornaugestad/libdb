@@ -128,16 +128,16 @@ extern "C" {
         /* DB filehandle. */
 struct __fh_t {
     /*
-	 * Linked list of DB_FH's, linked from the DB_ENV, used to keep track
-	 * of all open file handles for resource cleanup.
-	 */
+     * Linked list of DB_FH's, linked from the DB_ENV, used to keep track
+     * of all open file handles for resource cleanup.
+     */
     TAILQ_ENTRY(__fh_t) q;
 
     /*
-	 * The file-handle mutex is only used to protect the handle/fd
-	 * across seek and read/write pairs, it does not protect the
-	 * the reference count, or any other fields in the structure.
-	 */
+     * The file-handle mutex is only used to protect the handle/fd
+     * across seek and read/write pairs, it does not protect the
+     * the reference count, or any other fields in the structure.
+     */
     db_mutex_t mtx_fh; /* Mutex to lock. */
 
     int ref; /* Reference count. */
@@ -151,9 +151,9 @@ struct __fh_t {
     char *name; /* File name at open. */
 
     /*
-	 * Last seek statistics, used for zero-filling on filesystems
-	 * that don't support it directly.
-	 */
+     * Last seek statistics, used for zero-filling on filesystems
+     * that don't support it directly.
+     */
     db_pgno_t pgno;
     uint32_t pgsize;
     off_t offset;

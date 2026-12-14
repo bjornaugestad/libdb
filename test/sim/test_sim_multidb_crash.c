@@ -91,7 +91,7 @@ uint64_t seed;
             return ret;
 
     /* Interleave commits across the three sub-dbs so the single log is
-	 * a genuine mix -- recovery must sort each record back to its file. */
+     * a genuine mix -- recovery must sort each record back to its file. */
     for (i = 0; i < NCOMMIT; i++) {
         for (s = 0; s < NSUB; s++) {
             mkrec(s, i, kbuf, vbuf);

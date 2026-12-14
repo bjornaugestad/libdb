@@ -97,51 +97,51 @@ int __db_join(DB *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
         ;
 
     /*
-	 * The number of cursor slots we allocate is one greater than
-	 * the number of cursors involved in the join, because the
-	 * list is NULL-terminated.
-	 */
+     * The number of cursor slots we allocate is one greater than
+     * the number of cursors involved in the join, because the
+     * list is NULL-terminated.
+     */
     ncurs = (size_t)(jc->j_curslist - curslist);
     nslots = ncurs + 1;
 
     /*
-	 * !!! -- A note on the various lists hanging off jc.
-	 *
-	 * j_curslist is the initial NULL-terminated list of cursors passed
-	 * into __db_join.  The original cursors are not modified; pristine
-	 * copies are required because, in databases with unsorted dups, we
-	 * must reset all of the secondary cursors after the first each
-	 * time the first one is incremented, or else we will lose data
-	 * which happen to be sorted differently in two different cursors.
-	 *
-	 * j_workcurs is where we put those copies that we're planning to
-	 * work with.  They're lazily c_dup'ed from j_curslist as we need
-	 * them, and closed when the join cursor is closed or when we need
-	 * to reset them to their original values (in which case we just
-	 * c_dup afresh).
-	 *
-	 * j_fdupcurs is an array of cursors which point to the first
-	 * duplicate in the duplicate set that contains the data value
-	 * we're currently interested in.  We need this to make
-	 * __db_join_get correctly return duplicate duplicates;  i.e., if a
-	 * given data value occurs twice in the set belonging to cursor #2,
-	 * and thrice in the set belonging to cursor #3, and once in all
-	 * the other cursors, successive calls to __db_join_get need to
-	 * return that data item six times.  To make this happen, each time
-	 * cursor N is allowed to advance to a new datum, all cursors M
-	 * such that M > N have to be reset to the first duplicate with
-	 * that datum, so __db_join_get will return all the dup-dups again.
-	 * We could just reset them to the original cursor from j_curslist,
-	 * but that would be a bit slower in the unsorted case and a LOT
-	 * slower in the sorted one.
-	 *
-	 * j_exhausted is a list of boolean values which represent
-	 * whether or not their corresponding cursors are "exhausted",
-	 * i.e. whether the datum under the corresponding cursor has
-	 * been found not to exist in any unreturned combinations of
-	 * later secondary cursors, in which case they are ready to be
-	 * incremented.
-	 */
+     * !!! -- A note on the various lists hanging off jc.
+     *
+     * j_curslist is the initial NULL-terminated list of cursors passed
+     * into __db_join.  The original cursors are not modified; pristine
+     * copies are required because, in databases with unsorted dups, we
+     * must reset all of the secondary cursors after the first each
+     * time the first one is incremented, or else we will lose data
+     * which happen to be sorted differently in two different cursors.
+     *
+     * j_workcurs is where we put those copies that we're planning to
+     * work with.  They're lazily c_dup'ed from j_curslist as we need
+     * them, and closed when the join cursor is closed or when we need
+     * to reset them to their original values (in which case we just
+     * c_dup afresh).
+     *
+     * j_fdupcurs is an array of cursors which point to the first
+     * duplicate in the duplicate set that contains the data value
+     * we're currently interested in.  We need this to make
+     * __db_join_get correctly return duplicate duplicates;  i.e., if a
+     * given data value occurs twice in the set belonging to cursor #2,
+     * and thrice in the set belonging to cursor #3, and once in all
+     * the other cursors, successive calls to __db_join_get need to
+     * return that data item six times.  To make this happen, each time
+     * cursor N is allowed to advance to a new datum, all cursors M
+     * such that M > N have to be reset to the first duplicate with
+     * that datum, so __db_join_get will return all the dup-dups again.
+     * We could just reset them to the original cursor from j_curslist,
+     * but that would be a bit slower in the unsorted case and a LOT
+     * slower in the sorted one.
+     *
+     * j_exhausted is a list of boolean values which represent
+     * whether or not their corresponding cursors are "exhausted",
+     * i.e. whether the datum under the corresponding cursor has
+     * been found not to exist in any unreturned combinations of
+     * later secondary cursors, in which case they are ready to be
+     * incremented.
+     */
 
     /* We don't want to free regions whose callocs have failed. */
     jc->j_curslist = NULL;
@@ -166,23 +166,23 @@ int __db_join(DB *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
     jc->j_ncurs = (uint32_t)ncurs;
 
     /*
-	 * If DB_JOIN_NOSORT is not set, optimize secondary cursors by
-	 * sorting in order of increasing cardinality.
-	 */
+     * If DB_JOIN_NOSORT is not set, optimize secondary cursors by
+     * sorting in order of increasing cardinality.
+     */
     if (!LF_ISSET(DB_JOIN_NOSORT))
         qsort(jc->j_curslist, ncurs, sizeof(DBC *), __db_join_cmp);
 
     /*
-	 * We never need to reset the 0th cursor, so there's no
-	 * solid reason to use workcurs[0] rather than curslist[0] in
-	 * join_get.  Nonetheless, it feels cleaner to do it for symmetry,
-	 * and this is the most logical place to copy it.
-	 *
-	 * !!!
-	 * There's no need to close the new cursor if we goto err only
-	 * because this is the last thing that can fail.  Modifier of this
-	 * function beware!
-	 */
+     * We never need to reset the 0th cursor, so there's no
+     * solid reason to use workcurs[0] rather than curslist[0] in
+     * join_get.  Nonetheless, it feels cleaner to do it for symmetry,
+     * and this is the most logical place to copy it.
+     *
+     * !!!
+     * There's no need to close the new cursor if we goto err only
+     * because this is the last thing that can fail.  Modifier of this
+     * function beware!
+     */
     if ((ret = __dbc_dup(jc->j_curslist[0], jc->j_workcurs, DB_POSITION)) != 0)
         goto err;
 
@@ -219,10 +219,10 @@ err:
         if (jc->j_exhausted != NULL)
             __os_free(env, jc->j_exhausted);
         /*
-		 * j_key.data (malloc'd above) and j_rdata.data (DB_DBT_REALLOC)
-		 * are freed on the normal close path; free them here too or an
-		 * allocation failure after j_key.data was set leaks them.
-		 */
+         * j_key.data (malloc'd above) and j_rdata.data (DB_DBT_REALLOC)
+         * are freed on the normal close path; free them here too or an
+         * allocation failure after j_key.data was set leaks them.
+         */
         if (jc->j_key.data != NULL)
             __os_free(env, jc->j_key.data);
         if (jc->j_rdata.data != NULL)
@@ -309,16 +309,16 @@ static int __db_join_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     }
 
     /*
-	 * A partial get of the key of a join cursor don't make much sense;
-	 * the entire key is necessary to query the primary database
-	 * and find the datum, and so regardless of the size of the key
-	 * it would not be a performance improvement.  Since it would require
-	 * special handling, we simply disallow it.
-	 *
-	 * A partial get of the data, however, potentially makes sense (if
-	 * all possible data are a predictable large structure, for instance)
-	 * and causes us no headaches, so we permit it.
-	 */
+     * A partial get of the key of a join cursor don't make much sense;
+     * the entire key is necessary to query the primary database
+     * and find the datum, and so regardless of the size of the key
+     * it would not be a performance improvement.  Since it would require
+     * special handling, we simply disallow it.
+     *
+     * A partial get of the data, however, potentially makes sense (if
+     * all possible data are a predictable large structure, for instance)
+     * and causes us no headaches, so we permit it.
+     */
     if (F_ISSET(key, DB_DBT_PARTIAL)) {
         __db_errx(env, DB_STR("0516", "DB_DBT_PARTIAL may not be set on key during join_get"));
         return EINVAL;
@@ -363,35 +363,35 @@ static int __db_join_get(DBC *dbc, DBT *key_arg, DBT *data_arg, uint32_t flags)
     operation = LF_ISSET(DB_OPFLAGS_MASK);
 
     /* !!!
-	 * If the set of flags here changes, check that __db_join_primget
-	 * is updated to handle them properly.
-	 */
+     * If the set of flags here changes, check that __db_join_primget
+     * is updated to handle them properly.
+     */
     opmods = LF_ISSET(DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW);
 
     /*
-	 * Since we are fetching the key as a datum in the secondary indices,
-	 * we must be careful of caller-specified DB_DBT_* memory
-	 * management flags.  If necessary, use a stack-allocated DBT;
-	 * we'll appropriately copy and/or allocate the data later.
-	 */
+     * Since we are fetching the key as a datum in the secondary indices,
+     * we must be careful of caller-specified DB_DBT_* memory
+     * management flags.  If necessary, use a stack-allocated DBT;
+     * we'll appropriately copy and/or allocate the data later.
+     */
     if (F_ISSET(key_arg, DB_DBT_MALLOC | DB_DBT_USERCOPY | DB_DBT_USERMEM)) {
         /* We just use the default buffer;  no need to go malloc. */
         key_n = &key_n_mem;
         memset(key_n, 0, sizeof(DBT));
     } else {
         /*
-		 * Either DB_DBT_REALLOC or the default buffer will work
-		 * fine if we have to reuse it, as we do.
-		 */
+         * Either DB_DBT_REALLOC or the default buffer will work
+         * fine if we have to reuse it, as we do.
+         */
         key_n = key_arg;
     }
     if (F_ISSET(key_arg, DB_DBT_USERCOPY))
         key_arg->data = NULL;
 
     /*
-	 * If our last attempt to do a get on the primary key failed,
-	 * short-circuit the join and try again with the same key.
-	 */
+     * If our last attempt to do a get on the primary key failed,
+     * short-circuit the join and try again with the same key.
+     */
     if (F_ISSET(jc, JOIN_RETRY))
         goto samekey;
     F_CLR(jc, JOIN_RETRY);
@@ -408,20 +408,20 @@ retry:
     }
 
     /*
-	 * If ret == DB_NOTFOUND, we're out of elements of the first
-	 * secondary cursor.  This is how we finally finish the join
-	 * if all goes well.
-	 */
+     * If ret == DB_NOTFOUND, we're out of elements of the first
+     * secondary cursor.  This is how we finally finish the join
+     * if all goes well.
+     */
     if (ret != 0)
         goto err;
 
     /*
-	 * If jc->j_exhausted[0] == 1, we've just advanced the first cursor,
-	 * and we're going to want to advance all the cursors that point to
-	 * the first member of a duplicate duplicate set (j_fdupcurs[1..N]).
-	 * Close all the cursors in j_fdupcurs;  we'll reopen them the
-	 * first time through the upcoming loop.
-	 */
+     * If jc->j_exhausted[0] == 1, we've just advanced the first cursor,
+     * and we're going to want to advance all the cursors that point to
+     * the first member of a duplicate duplicate set (j_fdupcurs[1..N]).
+     * Close all the cursors in j_fdupcurs;  we'll reopen them the
+     * first time through the upcoming loop.
+     */
     for (i = 1; i < jc->j_ncurs; i++) {
         if (jc->j_fdupcurs[i] != NULL && (ret = __dbc_close(jc->j_fdupcurs[i])) != 0)
             goto err;
@@ -429,14 +429,14 @@ retry:
     }
 
     /*
-	 * If jc->j_curslist[1] == NULL, we have only one cursor in the join.
-	 * Thus, we can safely increment that one cursor on each call
-	 * to __db_join_get, and we signal this by setting jc->j_exhausted[0]
-	 * right away.
-	 *
-	 * Otherwise, reset jc->j_exhausted[0] to 0, so that we don't
-	 * increment it until we know we're ready to.
-	 */
+     * If jc->j_curslist[1] == NULL, we have only one cursor in the join.
+     * Thus, we can safely increment that one cursor on each call
+     * to __db_join_get, and we signal this by setting jc->j_exhausted[0]
+     * right away.
+     *
+     * Otherwise, reset jc->j_exhausted[0] to 0, so that we don't
+     * increment it until we know we're ready to.
+     */
     if (jc->j_curslist[1] == NULL)
         jc->j_exhausted[0] = 1;
     else
@@ -456,56 +456,56 @@ retry2:
         if ((ret = __db_join_getnext(cp, &jc->j_key, key_n, jc->j_exhausted[i], opmods)) ==
             DB_NOTFOUND) {
             /*
-			 * jc->j_workcurs[i] has no more of the datum we're
-			 * interested in.  Go back one cursor and get
-			 * a new dup.  We can't just move to a new
-			 * element of the outer relation, because that way
-			 * we might miss duplicate duplicates in cursor i-1.
-			 *
-			 * If this takes us back to the first cursor,
-			 * -then- we can move to a new element of the outer
-			 * relation.
-			 */
+             * jc->j_workcurs[i] has no more of the datum we're
+             * interested in.  Go back one cursor and get
+             * a new dup.  We can't just move to a new
+             * element of the outer relation, because that way
+             * we might miss duplicate duplicates in cursor i-1.
+             *
+             * If this takes us back to the first cursor,
+             * -then- we can move to a new element of the outer
+             * relation.
+             */
             --i;
             jc->j_exhausted[i] = 1;
 
             if (i == 0) {
                 for (j = 1; jc->j_workcurs[j] != NULL; j++) {
                     /*
-					 * We're moving to a new element of
-					 * the first secondary cursor.  If
-					 * that cursor is sorted, then any
-					 * other sorted cursors can be safely
-					 * reset to the first duplicate
-					 * duplicate in the current set if we
-					 * have a pointer to it (we can't just
-					 * leave them be, or we'll miss
-					 * duplicate duplicates in the outer
-					 * relation).
-					 *
-					 * If the first cursor is unsorted, or
-					 * if cursor j is unsorted, we can
-					 * make no assumptions about what
-					 * we're looking for next or where it
-					 * will be, so we reset to the very
-					 * beginning (setting workcurs NULL
-					 * will achieve this next go-round).
-					 *
-					 * XXX: This is likely to break
-					 * horribly if any two cursors are
-					 * both sorted, but have different
-					 * specified sort functions.  For,
-					 * now, we dismiss this as pathology
-					 * and let strange things happen--we
-					 * can't make rope childproof.
-					 */
+                     * We're moving to a new element of
+                     * the first secondary cursor.  If
+                     * that cursor is sorted, then any
+                     * other sorted cursors can be safely
+                     * reset to the first duplicate
+                     * duplicate in the current set if we
+                     * have a pointer to it (we can't just
+                     * leave them be, or we'll miss
+                     * duplicate duplicates in the outer
+                     * relation).
+                     *
+                     * If the first cursor is unsorted, or
+                     * if cursor j is unsorted, we can
+                     * make no assumptions about what
+                     * we're looking for next or where it
+                     * will be, so we reset to the very
+                     * beginning (setting workcurs NULL
+                     * will achieve this next go-round).
+                     *
+                     * XXX: This is likely to break
+                     * horribly if any two cursors are
+                     * both sorted, but have different
+                     * specified sort functions.  For,
+                     * now, we dismiss this as pathology
+                     * and let strange things happen--we
+                     * can't make rope childproof.
+                     */
                     if ((ret = __dbc_close(jc->j_workcurs[j])) != 0)
                         goto err;
                     if (!SORTED_SET(jc, 0) || !SORTED_SET(jc, j) || jc->j_fdupcurs[j] == NULL)
                         /*
-						 * Unsafe conditions;
-						 * reset fully.
-						 */
+                         * Unsafe conditions;
+                         * reset fully.
+                         */
                         jc->j_workcurs[j] = NULL;
                     else
                         /* Partial reset suffices. */
@@ -518,10 +518,10 @@ retry2:
             }
 
             /*
-			 * We're about to advance the cursor and need to
-			 * reset all of the workcurs[j] where j>i, so that
-			 * we don't miss any duplicate duplicates.
-			 */
+             * We're about to advance the cursor and need to
+             * reset all of the workcurs[j] where j>i, so that
+             * we don't miss any duplicate duplicates.
+             */
             for (j = i + 1; jc->j_workcurs[j] != NULL; j++) {
                 if ((ret = __dbc_close(jc->j_workcurs[j])) != 0)
                     goto err;
@@ -550,27 +550,27 @@ mem_err:
             goto err;
 
         /*
-		 * If we made it this far, we've found a matching
-		 * datum in cursor i.  Mark the current cursor
-		 * unexhausted, so we don't miss any duplicate
-		 * duplicates the next go-round--unless this is the
-		 * very last cursor, in which case there are none to
-		 * miss, and we'll need that exhausted flag to finally
-		 * get a DB_NOTFOUND and move on to the next datum in
-		 * the outermost cursor.
-		 */
+         * If we made it this far, we've found a matching
+         * datum in cursor i.  Mark the current cursor
+         * unexhausted, so we don't miss any duplicate
+         * duplicates the next go-round--unless this is the
+         * very last cursor, in which case there are none to
+         * miss, and we'll need that exhausted flag to finally
+         * get a DB_NOTFOUND and move on to the next datum in
+         * the outermost cursor.
+         */
         if (i + 1 != jc->j_ncurs)
             jc->j_exhausted[i] = 0;
         else
             jc->j_exhausted[i] = 1;
 
         /*
-		 * If jc->j_fdupcurs[i] is NULL and the ith cursor's dups are
-		 * sorted, then we're here for the first time since advancing
-		 * cursor 0, and we have a new datum of interest.
-		 * jc->j_workcurs[i] points to the beginning of a set of
-		 * duplicate duplicates;  store this into jc->j_fdupcurs[i].
-		 */
+         * If jc->j_fdupcurs[i] is NULL and the ith cursor's dups are
+         * sorted, then we're here for the first time since advancing
+         * cursor 0, and we have a new datum of interest.
+         * jc->j_workcurs[i] points to the beginning of a set of
+         * duplicate duplicates;  store this into jc->j_fdupcurs[i].
+         */
         if (SORTED_SET(jc, i) && jc->j_fdupcurs[i] == NULL &&
             (ret = __dbc_dup(cp, &jc->j_fdupcurs[i], DB_POSITION)) != 0)
             goto err;
@@ -582,52 +582,52 @@ err:
 
     if (0) {
 samekey: /*
-		 * Get the key we tried and failed to return last time;
-		 * it should be the current datum of all the secondary cursors.
-		 */
+         * Get the key we tried and failed to return last time;
+         * it should be the current datum of all the secondary cursors.
+         */
         if ((ret = __dbc_get(jc->j_workcurs[0], &jc->j_key, key_n, DB_CURRENT | opmods)) != 0)
             return ret;
         F_CLR(jc, JOIN_RETRY);
     }
 
     /*
-	 * ret == 0;  we have a key to return.
-	 *
-	 * If DB_DBT_USERMEM or DB_DBT_MALLOC is set, we need to copy the key
-	 * back into the dbt we were given for the key; call __db_retcopy.
-	 * Otherwise, assert that we do not need to copy anything and proceed.
-	 */
+     * ret == 0;  we have a key to return.
+     *
+     * If DB_DBT_USERMEM or DB_DBT_MALLOC is set, we need to copy the key
+     * back into the dbt we were given for the key; call __db_retcopy.
+     * Otherwise, assert that we do not need to copy anything and proceed.
+     */
     DB_ASSERT(env, F_ISSET(key_arg, DB_DBT_USERMEM | DB_DBT_MALLOC | DB_DBT_USERCOPY) ||
                        key_n == key_arg);
 
     if ((F_ISSET(key_arg, DB_DBT_USERMEM | DB_DBT_MALLOC | DB_DBT_USERCOPY)) &&
         (ret = __db_retcopy(env, key_arg, key_n->data, key_n->size, NULL, NULL)) != 0) {
         /*
-		 * The retcopy failed, most commonly because we have a user
-		 * buffer for the key which is too small. Set things up to
-		 * retry next time, and return.
-		 */
+         * The retcopy failed, most commonly because we have a user
+         * buffer for the key which is too small. Set things up to
+         * retry next time, and return.
+         */
         F_SET(jc, JOIN_RETRY);
         return ret;
     }
 
     /*
-	 * If DB_JOIN_ITEM is set, we return it; otherwise we do the lookup
-	 * in the primary and then return.
-	 */
+     * If DB_JOIN_ITEM is set, we return it; otherwise we do the lookup
+     * in the primary and then return.
+     */
     if (operation == DB_JOIN_ITEM)
         return 0;
 
     /*
-	 * If data_arg->flags == 0--that is, if DB is managing the
-	 * data DBT's memory--it's not safe to just pass the DBT
-	 * through to the primary get call, since we don't want that
-	 * memory to belong to the primary DB handle (and if the primary
-	 * is free-threaded, it can't anyway).
-	 *
-	 * Instead, use memory that is managed by the join cursor, in
-	 * jc->j_rdata.
-	 */
+     * If data_arg->flags == 0--that is, if DB is managing the
+     * data DBT's memory--it's not safe to just pass the DBT
+     * through to the primary get call, since we don't want that
+     * memory to belong to the primary DB handle (and if the primary
+     * is free-threaded, it can't anyway).
+     *
+     * Instead, use memory that is managed by the join cursor, in
+     * jc->j_rdata.
+     */
     if (!F_ISSET(data_arg, DB_DBT_MALLOC | DB_DBT_REALLOC | DB_DBT_USERMEM | DB_DBT_USERCOPY))
         db_manage_data = 1;
     else
@@ -641,20 +641,20 @@ samekey: /*
                  F_ISSET(jc->j_curslist[0]->txn, TXN_READ_UNCOMMITTED)))
                 goto retry;
             /*
-			 * If ret == DB_NOTFOUND, the primary and secondary
-			 * are out of sync;  every item in each secondary
-			 * should correspond to something in the primary,
-			 * or we shouldn't have done the join this way.
-			 * Wail.
-			 */
+             * If ret == DB_NOTFOUND, the primary and secondary
+             * are out of sync;  every item in each secondary
+             * should correspond to something in the primary,
+             * or we shouldn't have done the join this way.
+             * Wail.
+             */
             ret = __db_secondary_corrupt(jc->j_primary);
         } else
             /*
-			 * The get on the primary failed for some other
-			 * reason, most commonly because we're using a user
-			 * buffer that's not big enough.  Flag our failure
-			 * so we can return the same key next time.
-			 */
+             * The get on the primary failed for some other
+             * reason, most commonly because we're using a user
+             * buffer that's not big enough.  Flag our failure
+             * so we can return the same key next time.
+             */
             F_SET(jc, JOIN_RETRY);
     }
     if (db_manage_data && ret == 0) {
@@ -685,25 +685,25 @@ int __db_join_close(DBC *dbc)
     ret = t_ret = 0;
 
     /*
-	 * Remove from active list of join cursors.  Note that this
-	 * must happen before any action that can fail and return, or else
-	 * __db_close may loop indefinitely.
-	 */
+     * Remove from active list of join cursors.  Note that this
+     * must happen before any action that can fail and return, or else
+     * __db_close may loop indefinitely.
+     */
     MUTEX_LOCK(env, dbp->mutex);
     TAILQ_REMOVE(&dbp->join_queue, dbc, links);
     MUTEX_UNLOCK(env, dbp->mutex);
 
     /*
-	 * Close any open scratch cursors.  In each case, there may
-	 * not be as many outstanding as there are cursors in
-	 * curslist, but we want to close whatever's there.
-	 *
-	 * If any close fails, there's no reason not to close everything else;
-	 * we'll just return the error code of the last one to fail.  There's
-	 * not much the caller can do anyway, since these cursors only exist
-	 * hanging off a db-internal data structure that they shouldn't be
-	 * mucking with.
-	 */
+     * Close any open scratch cursors.  In each case, there may
+     * not be as many outstanding as there are cursors in
+     * curslist, but we want to close whatever's there.
+     *
+     * If any close fails, there's no reason not to close everything else;
+     * we'll just return the error code of the last one to fail.  There's
+     * not much the caller can do anyway, since these cursors only exist
+     * hanging off a db-internal data structure that they shouldn't be
+     * mucking with.
+     */
     for (i = 0; i < jc->j_ncurs; i++) {
         if (jc->j_workcurs[i] != NULL && (t_ret = __dbc_close(jc->j_workcurs[i])) != 0)
             ret = t_ret;
@@ -752,9 +752,9 @@ static int __db_join_getnext(DBC *dbc, DBT *key, DBT *data, uint32_t exhausted, 
     switch (exhausted) {
     case 0:
         /*
-		 * We don't want to step on data->data;  use a new
-		 * DBT and malloc so we don't step on dbc's rdata memory.
-		 */
+         * We don't want to step on data->data;  use a new
+         * DBT and malloc so we don't step on dbc's rdata memory.
+         */
         memset(&ldata, 0, sizeof(DBT));
         F_SET(&ldata, DB_DBT_MALLOC);
         if ((ret = __dbc_get(dbc, key, &ldata, opmods | DB_CURRENT)) != 0)
@@ -762,10 +762,10 @@ static int __db_join_getnext(DBC *dbc, DBT *key, DBT *data, uint32_t exhausted, 
         cmp = func(dbp, data, &ldata);
         if (cmp == 0) {
             /*
-			 * We have to return the real data value.  Copy
-			 * it into data, then free the buffer we malloc'ed
-			 * above.
-			 */
+             * We have to return the real data value.  Copy
+             * it into data, then free the buffer we malloc'ed
+             * above.
+             */
             if ((ret = __db_retcopy(dbp->env, data, ldata.data, ldata.size, &data->data,
                                     &data->size)) != 0)
                 return ret;
@@ -774,10 +774,10 @@ static int __db_join_getnext(DBC *dbc, DBT *key, DBT *data, uint32_t exhausted, 
         }
 
         /*
-		 * Didn't match--we want to fall through and search future
-		 * dups.  We just forget about ldata and free
-		 * its buffer--data contains the value we're searching for.
-		 */
+         * Didn't match--we want to fall through and search future
+         * dups.  We just forget about ldata and free
+         * its buffer--data contains the value we're searching for.
+         */
         __os_ufree(dbp->env, ldata.data);
         /* FALLTHROUGH */
     case 1:
@@ -825,11 +825,11 @@ static int __db_join_primget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_LOCKER
         return ret;
 
     /*
-	 * The only allowable flags here are the two flags copied into "opmods"
-	 * in __db_join_get, DB_RMW and DB_READ_UNCOMMITTED.  The former is an
-	 * op on the c_get call, the latter on the cursor call.  It's a DB bug
-	 * if we allow any other flags down in here.
-	 */
+     * The only allowable flags here are the two flags copied into "opmods"
+     * in __db_join_get, DB_RMW and DB_READ_UNCOMMITTED.  The former is an
+     * op on the c_get call, the latter on the cursor call.  It's a DB bug
+     * if we allow any other flags down in here.
+     */
     rmw = LF_ISSET(DB_RMW);
     if (LF_ISSET(DB_READ_UNCOMMITTED) || (txn != NULL && F_ISSET(txn, TXN_READ_UNCOMMITTED)))
         F_SET(dbc, DBC_READ_UNCOMMITTED);
@@ -843,10 +843,10 @@ static int __db_join_primget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_LOCKER
     F_SET(dbc, DBC_TRANSIENT);
 
     /*
-	 * This shouldn't be necessary, thanks to the fact that join cursors
-	 * swap in their own DB_DBT_REALLOC'ed buffers, but just for form's
-	 * sake, we mirror what __db_get does.
-	 */
+     * This shouldn't be necessary, thanks to the fact that join cursors
+     * swap in their own DB_DBT_REALLOC'ed buffers, but just for form's
+     * sake, we mirror what __db_get does.
+     */
     SET_RET_MEM(dbc, dbp);
 
     ret = __dbc_get(dbc, key, data, DB_SET | rmw);

@@ -369,7 +369,7 @@ typedef unsigned char tsl_t;
         register tsl_t *__l = (tsl);                                                               \
         int __r;                                                                                   \
         __asm__ volatile("tas  %1; \n				\
-			  seq  %0"                                                         \
+              seq  %0"                                                         \
                          : "=dm"(__r), "=m"(*__l)                                                  \
                          : "1"(*__l));                                                             \
         __r & 1;                                                                                   \
@@ -984,19 +984,19 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
 #ifndef HAVE_MUTEX_FCNTL
 #if defined(HAVE_MUTEX_HYBRID) || (defined(HAVE_SHARED_LATCHES) && !defined(HAVE_MUTEX_PTHREADS))
         /*
-	 * For hybrid and test-and-set shared latches it is a counter:
-	 * 0 means it is free,
-	 * -1 is exclusively locked,
-	 * > 0 is the number of shared readers.
-	 * Pthreads shared latches use pthread_rwlock instead.
-	 */
+     * For hybrid and test-and-set shared latches it is a counter:
+     * 0 means it is free,
+     * -1 is exclusively locked,
+     * > 0 is the number of shared readers.
+     * Pthreads shared latches use pthread_rwlock instead.
+     */
         tsl_t tas;
     db_atomic_t sharecount;
 #elif !defined(MUTEX_FIELDS)
         /*
-	 * This is the Test and Set flag for exclusive latches (mutexes):
-	 * there is a free value (often 0, 1, or -1) and a set value.
-	 */
+     * This is the Test and Set flag for exclusive latches (mutexes):
+     * there is a free value (often 0, 1, or -1) and a set value.
+     */
         tsl_t tas;
 #endif
 #endif
@@ -1024,12 +1024,12 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
 #endif
 
     /*
-	 * A subset of the flag arguments for __mutex_alloc().
-	 *
-	 * Flags should be an unsigned integer even if it's not required by
-	 * the possible flags values, getting a single byte on some machines
-	 * is expensive, and the mutex structure is a MP hot spot.
-	 */
+     * A subset of the flag arguments for __mutex_alloc().
+     *
+     * Flags should be an unsigned integer even if it's not required by
+     * the possible flags values, getting a single byte on some machines
+     * is expensive, and the mutex structure is a MP hot spot.
+     */
     volatile uint32_t flags; /* MUTEX_XXX */
 };
 #endif

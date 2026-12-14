@@ -51,10 +51,10 @@ void __db_hoff_init()
         hoff.reacq_us == NULL || hoff.hold_us == NULL || hoff.fsync_us == NULL ||
         hoff.woke == NULL || hoff.baton == NULL) {
         /*
-		 * Do not silently degrade into a partial histogram: an
-		 * instrument that quietly measures less than it claims is
-		 * worse than one that is absent.
-		 */
+         * Do not silently degrade into a partial histogram: an
+         * instrument that quietly measures less than it claims is
+         * worse than one that is absent.
+         */
         fprintf(stderr, "handoff trace: out of memory, aborting\n");
         abort();
     }
@@ -74,13 +74,13 @@ void __db_hoff_wait(rounds, wait_us, block_us, reacq_us) uint32_t rounds, wait_u
     if (!hoff_ready)
         return;
     /*
-	 * Racy increment: the caller does NOT hold a lock we can rely on, and
-	 * taking one would perturb exactly the handoff being measured.  A lost
-	 * sample biases nothing in particular (it is not correlated with the
-	 * value being recorded) and the loss rate at these thread counts is
-	 * negligible next to the effect sizes involved.  It is recorded rather
-	 * than hidden: the total sample count is printed with the histogram.
-	 */
+     * Racy increment: the caller does NOT hold a lock we can rely on, and
+     * taking one would perturb exactly the handoff being measured.  A lost
+     * sample biases nothing in particular (it is not correlated with the
+     * value being recorded) and the loss rate at these thread counts is
+     * negligible next to the effect sizes involved.  It is recorded rather
+     * than hidden: the total sample count is printed with the histogram.
+     */
     i = hoff.nwait;
     if (i >= DB_HOFF_MAX) {
         hoff.wait_over++;
@@ -175,12 +175,12 @@ void __db_hoff_dump(path) const char *path;
             (u_long)hoff.round_over);
 
     /*
-	 * THE FAIRNESS NUMBER.  rounds_waited is how many flush rounds
-	 * completed between a waiter enqueueing and being released.  A FIFO
-	 * queue would put essentially every waiter at 1-2; a spread here is
-	 * starvation, and the p99 of this distribution is what the p99 of
-	 * commit latency is made of.
-	 */
+     * THE FAIRNESS NUMBER.  rounds_waited is how many flush rounds
+     * completed between a waiter enqueueing and being released.  A FIFO
+     * queue would put essentially every waiter at 1-2; a spread here is
+     * starvation, and the p99 of this distribution is what the p99 of
+     * commit latency is made of.
+     */
     hoff_pct("HOFF rounds_waited", hoff.rounds, hoff.nwait, out);
     hoff_pct("HOFF wait_us", hoff.wait_us, hoff.nwait, out);
     hoff_pct("HOFF block_us", hoff.block_us, hoff.nwait, out);
@@ -205,12 +205,12 @@ void __db_hoff_dump(path) const char *path;
     fprintf(out, "\n");
 
     /*
-	 * Software handoff cost per round, measured in the leader's own
-	 * thread: hold minus the fsync it contains.  This replaces subtracting
-	 * a separate benchmark's device fsync number, which measures a
-	 * different operation (appending to a growing file) and cannot be
-	 * differenced against this one.
-	 */
+     * Software handoff cost per round, measured in the leader's own
+     * thread: hold minus the fsync it contains.  This replaces subtracting
+     * a separate benchmark's device fsync number, which measures a
+     * different operation (appending to a growing file) and cannot be
+     * differenced against this one.
+     */
     for (sum_hold = sum_fsync = 0, i = 0; i < hoff.nround; i++) {
         sum_hold += hoff.hold_us[i];
         sum_fsync += hoff.fsync_us[i];

@@ -26,13 +26,13 @@ int __db_util_cache(DB *dbp, uint32_t *cachep, int *resizep)
         return ret;
 
     /*
-	 * The current cache size is in cachep.  If it's insufficient, set the
-	 * the memory referenced by resizep to 1 and set cachep to the minimum
-	 * size needed.
-	 *
-	 * Make sure our current cache is big enough.  We want at least
-	 * DB_MINPAGECACHE pages in the cache.
-	 */
+     * The current cache size is in cachep.  If it's insufficient, set the
+     * the memory referenced by resizep to 1 and set cachep to the minimum
+     * size needed.
+     *
+     * Make sure our current cache is big enough.  We want at least
+     * DB_MINPAGECACHE pages in the cache.
+     */
     if ((*cachep / pgsize) < DB_MINPAGECACHE) {
         *resizep = 1;
         *cachep = pgsize * DB_MINPAGECACHE;

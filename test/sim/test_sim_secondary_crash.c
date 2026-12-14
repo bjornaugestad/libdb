@@ -171,7 +171,7 @@ char *argv[];
         }
         pricount++;
         /* (b) secondary lookup by token (pget returns the primary
-		 * record); the primary key it returns must match ours. */
+         * record); the primary key it returns must match ours. */
         memset(&skey, 0, sizeof(skey));
         memset(&pkey, 0, sizeof(pkey));
         memset(&pdata, 0, sizeof(pdata));

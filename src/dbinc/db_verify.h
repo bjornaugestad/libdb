@@ -69,20 +69,20 @@ struct __vrfy_dbinfo {
     LIST_HEAD(__activepips, __vrfy_pageinfo) activepips;
 
     /*
-	 * DB we use to keep track of which pages are linked somehow
-	 * during verification.  0 is the default, "unseen";  1 is seen.
-	 */
+     * DB we use to keep track of which pages are linked somehow
+     * during verification.  0 is the default, "unseen";  1 is seen.
+     */
     DB *pgset;
 
     /*
-	 * This is a database we use during salvaging to keep track of which
-	 * overflow and dup pages we need to come back to at the end and print
-	 * with key "UNKNOWN".  Pages which print with a good key get set
-	 * to SALVAGE_IGNORE;  others get set, as appropriate, to SALVAGE_LDUP,
-	 * SALVAGE_LRECNODUP, SALVAGE_OVERFLOW for normal db overflow pages,
-	 * and SALVAGE_BTREE, SALVAGE_LRECNO, and SALVAGE_HASH for subdb
-	 * pages.
-	 */
+     * This is a database we use during salvaging to keep track of which
+     * overflow and dup pages we need to come back to at the end and print
+     * with key "UNKNOWN".  Pages which print with a good key get set
+     * to SALVAGE_IGNORE;  others get set, as appropriate, to SALVAGE_LDUP,
+     * SALVAGE_LRECNODUP, SALVAGE_OVERFLOW for normal db overflow pages,
+     * and SALVAGE_BTREE, SALVAGE_LRECNO, and SALVAGE_HASH for subdb
+     * pages.
+     */
 #define SALVAGE_INVALID 0
 #define SALVAGE_IGNORE 1
 #define SALVAGE_LDUP 2
@@ -99,11 +99,11 @@ struct __vrfy_dbinfo {
     db_pgno_t pgs_remaining; /* For dbp->db_feedback(). */
 
     /*
-	 * These are used during __bam_vrfy_subtree to keep track, while
-	 * walking up and down the Btree structure, of the prev- and next-page
-	 * chain of leaf pages and verify that it's intact.  Also, make sure
-	 * that this chain contains pages of only one type.
-	 */
+     * These are used during __bam_vrfy_subtree to keep track, while
+     * walking up and down the Btree structure, of the prev- and next-page
+     * chain of leaf pages and verify that it's intact.  Also, make sure
+     * that this chain contains pages of only one type.
+     */
     db_pgno_t prev_pgno;
     db_pgno_t next_pgno;
     uint8_t leaf_type;
@@ -125,7 +125,7 @@ struct __vrfy_dbinfo {
 #define VRFY_LEAFCHAIN_BROKEN 0x10 /* Lost one or more Btree leaf pgs. */
 #define VRFY_QMETA_SET                                                                             \
     0x20 /* We've seen a QUEUE meta page and
-					   set things up for it. */
+                       set things up for it. */
     uint32_t flags;
 }; /* VRFY_DBINFO */
 
@@ -161,9 +161,9 @@ struct __vrfy_pageinfo {
 
     /* overflow pages */
     /*
-	 * Note that refcount is the refcount for an overflow page; pi_refcount
-	 * is this structure's own refcount!
-	 */
+     * Note that refcount is the refcount for an overflow page; pi_refcount
+     * is this structure's own refcount!
+     */
     uint32_t refcount;
     uint32_t olen;
 

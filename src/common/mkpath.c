@@ -23,20 +23,20 @@ int __db_mkpath(ENV *env, const char *name)
     char *p, *t, savech;
 
     /*
-	 * Get a copy so we can modify the string.  It's a path and potentially
-	 * quite long, so don't allocate the space on the stack.
-	 */
+     * Get a copy so we can modify the string.  It's a path and potentially
+     * quite long, so don't allocate the space on the stack.
+     */
     len = strlen(name) + 1;
     if ((ret = __os_malloc(env, len, &t)) != 0)
         return ret;
     memcpy(t, name, len);
 
     /*
-	 * Cycle through the path, creating intermediate directories.
-	 *
-	 * Skip the first byte if it's a path separator, it's the start of an
-	 * absolute pathname.
-	 */
+     * Cycle through the path, creating intermediate directories.
+     *
+     * Skip the first byte if it's a path separator, it's the start of an
+     * absolute pathname.
+     */
     if (PATH_SEPARATOR[1] == '\0') {
         for (p = t + 1; p[0] != '\0'; ++p)
             if (p[0] == PATH_SEPARATOR[0]) {

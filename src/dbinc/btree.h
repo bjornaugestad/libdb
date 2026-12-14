@@ -130,10 +130,10 @@ typedef enum {
 #define SR_STACK 0x01000    /* Need a complete stack. */
 #define SR_PAST_EOF                                                                                \
     0x02000                 /* If doing insert search (or keyfirst
-					 * or keylast operations), or a split
-					 * on behalf of an insert, it's okay to
-					 * return an entry one past end-of-page.
-					 */
+                     * or keylast operations), or a split
+                     * on behalf of an insert, it's okay to
+                     * return an entry one past end-of-page.
+                     */
 #define SR_STK_ONLY 0x04000 /* Just return info in the stack */
 #define SR_MAX 0x08000      /* Get the right most key */
 #define SR_MIN 0x10000      /* Get the left most key */
@@ -143,10 +143,10 @@ typedef enum {
 #define SR_BOTH 0x100000    /* Get this and the NEXT page */
 #define SR_SNAPSHOT                                                                                \
     0x200000 /* Descent started at a root-snapshot
-					 * child (bt_rsnap): the start page may
-					 * be a freed/reused page, so treat a bad
-					 * page type as a stale snapshot (restart)
-					 * rather than an assertion failure. */
+                     * child (bt_rsnap): the start page may
+                     * be a freed/reused page, so treat a bad
+                     * page type as a stale snapshot (restart)
+                     * rather than an assertion failure. */
 
 #define SR_DELETE (SR_WRITE | SR_DUPFIRST | SR_DELNO | SR_EXACT | SR_STACK)
 #define SR_FIND (SR_READ | SR_DUPFIRST | SR_DELNO)
@@ -310,24 +310,24 @@ struct __cursor {
 
 #ifdef HAVE_COMPRESSION
     /*
-	 * Compression:
-	 *
-	 * We need to hold the current compressed chunk, as well as the previous
-	 * key/data, in order to decompress the next key/data. We do that by
-	 * swapping whether prevKey/Data and currentKey/Data point to
-	 * key1/data1, or key2/data2.
-	 *
-	 * We store prevcursor in order to be able to perform one level of
-	 * DB_PREV by returning prevKey/prevData. We need prev2cursor to more
-	 * efficiently do a subsequent DB_PREV with a linear search from the
-	 * beginning of the compressed chunk.
-	 *
-	 * When we delete entries, we set the cursor to point to the next entry
-	 * after the last deleted key, and set C_COMPRESS_DELETED. The del_key
-	 * DBT holds the key of the deleted entry supposedly pointed to by a
-	 * compressed cursor, and is used to implement DB_PREV_DUP,
-	 * DB_PREV_NODUP, DB_NEXT_DUP, and DB_NEXT_NODUP on a deleted entry.
-	 */
+     * Compression:
+     *
+     * We need to hold the current compressed chunk, as well as the previous
+     * key/data, in order to decompress the next key/data. We do that by
+     * swapping whether prevKey/Data and currentKey/Data point to
+     * key1/data1, or key2/data2.
+     *
+     * We store prevcursor in order to be able to perform one level of
+     * DB_PREV by returning prevKey/prevData. We need prev2cursor to more
+     * efficiently do a subsequent DB_PREV with a linear search from the
+     * beginning of the compressed chunk.
+     *
+     * When we delete entries, we set the cursor to point to the next entry
+     * after the last deleted key, and set C_COMPRESS_DELETED. The del_key
+     * DBT holds the key of the deleted entry supposedly pointed to by a
+     * compressed cursor, and is used to implement DB_PREV_DUP,
+     * DB_PREV_NODUP, DB_NEXT_DUP, and DB_NEXT_NODUP on a deleted entry.
+     */
     DBT compressed;        /* Current compressed chunk */
     DBT key1;              /* Holds prevKey or currentKey */
     DBT key2;              /* Holds prevKey or currentKey */
@@ -346,41 +346,41 @@ struct __cursor {
 #endif
 
     /*
-	 * Btree:
-	 * We set a flag in the cursor structure if the underlying object has
-	 * been deleted.  It's not strictly necessary, we could get the same
-	 * information by looking at the page itself, but this method doesn't
-	 * require us to retrieve the page on cursor delete.
-	 *
-	 * Recno:
-	 * When renumbering recno databases during deletes, cursors referencing
-	 * "deleted" records end up positioned between two records, and so must
-	 * be specially adjusted on the next operation.
-	 */
+     * Btree:
+     * We set a flag in the cursor structure if the underlying object has
+     * been deleted.  It's not strictly necessary, we could get the same
+     * information by looking at the page itself, but this method doesn't
+     * require us to retrieve the page on cursor delete.
+     *
+     * Recno:
+     * When renumbering recno databases during deletes, cursors referencing
+     * "deleted" records end up positioned between two records, and so must
+     * be specially adjusted on the next operation.
+     */
 #define C_DELETED 0x0001           /* Record was deleted. */
                                    /*
-	 * There are three tree types that require maintaining record numbers.
-	 * Recno AM trees, Btree AM trees for which the DB_RECNUM flag was set,
-	 * and Btree off-page duplicate trees.
-	 */
+     * There are three tree types that require maintaining record numbers.
+     * Recno AM trees, Btree AM trees for which the DB_RECNUM flag was set,
+     * and Btree off-page duplicate trees.
+     */
 #define C_RECNUM 0x0002            /* Tree requires record counts. */
                                    /*
-	 * Recno trees have immutable record numbers by default, but optionally
-	 * support mutable record numbers.  Off-page duplicate Recno trees have
-	 * mutable record numbers.  All Btrees with record numbers (including
-	 * off-page duplicate trees) are mutable by design, no flag is needed.
-	 */
+     * Recno trees have immutable record numbers by default, but optionally
+     * support mutable record numbers.  Off-page duplicate Recno trees have
+     * mutable record numbers.  All Btrees with record numbers (including
+     * off-page duplicate trees) are mutable by design, no flag is needed.
+     */
 #define C_RENUMBER 0x0004          /* Tree records are mutable. */
                                    /*
-	 * The current compressed key/data could be deleted, as well as the
-	 * key/data that the underlying BTree cursor points to.
-	 */
+     * The current compressed key/data could be deleted, as well as the
+     * key/data that the underlying BTree cursor points to.
+     */
 #define C_COMPRESS_DELETED 0x0008  /* Compressed record was deleted. */
                                    /*
-	 * The current compressed chunk has been modified by another DBC. A
-	 * compressed cursor will have to seek it's position again if necessary
-	 * when it is next accessed.
-	 */
+     * The current compressed chunk has been modified by another DBC. A
+     * compressed cursor will have to seek it's position again if necessary
+     * when it is next accessed.
+     */
 #define C_COMPRESS_MODIFIED 0x0010 /* Compressed record was modified. */
     uint32_t flags;
 };
@@ -476,9 +476,9 @@ struct __cursor {
  */
 struct __btree { /* Btree access method. */
     /*
-	 * These fields may change if this is a subdatabase and
-	 * it gets compacted.
-	 */
+     * These fields may change if this is a subdatabase and
+     * it gets compacted.
+     */
     db_pgno_t bt_meta; /* Database meta-data page. */
     db_pgno_t bt_root; /* Database root page. */
     uint32_t revision; /* Revision of root/meta. */
@@ -505,47 +505,47 @@ struct __btree { /* Btree access method. */
     char *re_source; /* Source file name. */
 
     /*
-	 * !!!
-	 * The bt_lpgno field is NOT protected by any mutex, and for this
-	 * reason must be advisory only, so, while it is read/written by
-	 * multiple threads, DB is completely indifferent to the quality
-	 * of its information.
-	 */
+     * !!!
+     * The bt_lpgno field is NOT protected by any mutex, and for this
+     * reason must be advisory only, so, while it is read/written by
+     * multiple threads, DB is completely indifferent to the quality
+     * of its information.
+     */
     db_pgno_t bt_lpgno; /* Last insert location. */
     DB_LSN bt_llsn;     /* Last insert LSN. */
 
     /*
-	 * Root snapshot (option B): a private, immutable copy of the B-tree
-	 * root used to find the descent's first child without fetching
-	 * (pinning/latching) the contended live root.  bt_rootpage caches the
-	 * wired live-root buffer so a reader can read the current root LSN with
-	 * a plain load; bt_rsnap is the current copy (NULL when the root is a
-	 * leaf); bt_rsnap_lsn is the LSN at the last refresh; bt_rsnap_free
-	 * chains superseded copies, freed when the handle closes (root changes
-	 * are rare, so few accumulate -- this avoids a reader/free race without
-	 * epoch reclamation).  Process-local; cross-process correctness comes
-	 * from validating against the shared live-root LSN.
-	 */
+     * Root snapshot (option B): a private, immutable copy of the B-tree
+     * root used to find the descent's first child without fetching
+     * (pinning/latching) the contended live root.  bt_rootpage caches the
+     * wired live-root buffer so a reader can read the current root LSN with
+     * a plain load; bt_rsnap is the current copy (NULL when the root is a
+     * leaf); bt_rsnap_lsn is the LSN at the last refresh; bt_rsnap_free
+     * chains superseded copies, freed when the handle closes (root changes
+     * are rare, so few accumulate -- this avoids a reader/free race without
+     * epoch reclamation).  Process-local; cross-process correctness comes
+     * from validating against the shared live-root LSN.
+     */
     void *bt_rootpage;   /* Cached wired live-root buffer. */
     void *bt_rsnap;      /* Current root copy (BAM_RSNAP *). */
     DB_LSN bt_rsnap_lsn; /* Root LSN at last snapshot refresh. */
     void *bt_rsnap_free; /* Superseded copies, freed at close. */
 
     /*
-	 * !!!
-	 * The re_modified field is NOT protected by any mutex, and for this
-	 * reason cannot be anything more complicated than a zero/non-zero
-	 * value.  The actual writing of the backing source file cannot be
-	 * threaded, so clearing the flag isn't a problem.
-	 */
+     * !!!
+     * The re_modified field is NOT protected by any mutex, and for this
+     * reason cannot be anything more complicated than a zero/non-zero
+     * value.  The actual writing of the backing source file cannot be
+     * threaded, so clearing the flag isn't a problem.
+     */
     int re_modified; /* If the tree was modified. */
 
     /*
-	 * !!!
-	 * These fields are ignored as far as multi-threading is concerned.
-	 * There are no transaction semantics associated with backing files,
-	 * nor is there any thread protection.
-	 */
+     * !!!
+     * These fields are ignored as far as multi-threading is concerned.
+     * There are no transaction semantics associated with backing files,
+     * nor is there any thread protection.
+     */
     FILE *re_fp;        /* Source file handle. */
     int re_eof;         /* Backing source file EOF reached. */
     db_recno_t re_last; /* Last record number read. */

@@ -122,10 +122,10 @@ static void phase1_values(uint32_t nkeys)
     n = 128;
     for (i = 0; i < n; i++) {
         /*
-		 * Mixed population: present keys, absent keys (>= nkeys),
-		 * the first and last key, and deliberate repeats so a
-		 * batch that caches a page across keys is exercised.
-		 */
+         * Mixed population: present keys, absent keys (>= nkeys),
+         * the first and last key, and deliberate repeats so a
+         * batch that caches a page across keys is exercised.
+         */
         switch (i % 8) {
         case 0:
             pick = 0;
@@ -185,9 +185,9 @@ static void phase1_values(uint32_t nkeys)
     phase_verdicts++;
 
     /*
-	 * DB_BUFFER_SMALL equivalence: an undersized DB_DBT_USERMEM buffer
-	 * must yield the same code AND the same required size, in both arms.
-	 */
+     * DB_BUFFER_SMALL equivalence: an undersized DB_DBT_USERMEM buffer
+     * must yield the same code AND the same required size, in both arms.
+     */
     {
         DBT k1, d1, k2, d2;
         uint32_t k1b, k2b;
@@ -311,20 +311,20 @@ static void phase2_readset(uint32_t nkeys)
     phase_verdicts++;
 
     /*
-	 * Anti-vacuity only.  The two numbers above are NOT a valid arm-vs-arm
-	 * comparison and this phase deliberately does not assert on their
-	 * relative size: the ranges sit at different depths and share leaves
-	 * differently, and lock objects created by the first range are still
-	 * present when the second is read, so the second range's delta is
-	 * systematically smaller REGARDLESS OF WHICH ARM READS IT.  That was
-	 * confirmed by swapping the arms (BATCH_DIFF_ARM=indiv vs =batch): the
-	 * 32/10 split followed the RANGE, not the arm.
-	 *
-	 * The real read-set comparison is the `readset` subcommand, run once per
-	 * (arm, range) in a fresh process against a fresh environment so each
-	 * run is a first-toucher; leak-run.sh drives it and compares arms
-	 * WITHIN a range.
-	 */
+     * Anti-vacuity only.  The two numbers above are NOT a valid arm-vs-arm
+     * comparison and this phase deliberately does not assert on their
+     * relative size: the ranges sit at different depths and share leaves
+     * differently, and lock objects created by the first range are still
+     * present when the second is read, so the second range's delta is
+     * systematically smaller REGARDLESS OF WHICH ARM READS IT.  That was
+     * confirmed by swapping the arms (BATCH_DIFF_ARM=indiv vs =batch): the
+     * 32/10 split followed the RANGE, not the arm.
+     *
+     * The real read-set comparison is the `readset` subcommand, run once per
+     * (arm, range) in a fresh process against a fresh environment so each
+     * run is a first-toucher; leak-run.sh drives it and compares arms
+     * WITHIN a range.
+     */
     CHECK(d_first_i > 0 || d_first_b > 0,
           "read-set probe measured nothing in either arm (vacuous)");
 }
@@ -441,35 +441,35 @@ static void phase3_isolation(uint32_t nkeys)
     int ssi_i, ssi_b, si_i, si_b, dl_i, dl_b, armed_i, armed_b;
 
     /*
-	 * BATCH_DIFF_ARM restricts phase 3 to one arm.  This is the control
-	 * knob: if "indiv" alone reproduces a hang or a wrong verdict, the
-	 * batched path is exonerated and the fault is in the schedule or in
-	 * shared engine code, not in db_get_multiple.
-	 */
+     * BATCH_DIFF_ARM restricts phase 3 to one arm.  This is the control
+     * knob: if "indiv" alone reproduces a hang or a wrong verdict, the
+     * batched path is exonerated and the fault is in the schedule or in
+     * shared engine code, not in db_get_multiple.
+     */
     only = getenv("BATCH_DIFF_ARM");
     do_indiv = (only == NULL || strcmp(only, "both") == 0 || strcmp(only, "indiv") == 0);
     do_batch = (only == NULL || strcmp(only, "both") == 0 || strcmp(only, "batch") == 0);
 
     /*
-	 * Spread so every key in a pivot pair lands on its own leaf page.
-	 * ssi_abort_bench measured that SP >= 8 is enough at ~3 records/leaf.
-	 *
-	 * The two arms must be measured on IDENTICAL key geometry, not merely
-	 * on distinct keys: the arms are compared to each other, so if one arm's
-	 * pairs are spread differently from the other's they can hit different
-	 * amounts of page sharing and the comparison measures the geometry
-	 * rather than the code.  Each iteration therefore uses the SAME pair
-	 * offsets for both arms, separated only by a per-arm base.
-	 *
-	 * Every key must also stay INSIDE the loaded range.  Four arm-blocks of
-	 * `iter` pairs must fit, so the stride is sized from nkeys/4 and each
-	 * arm's base is a quarter of the key space.  (An earlier version used
-	 * fixed bases of 0/1000/2000/3000 multiplied by the stride, which ran
-	 * far past the end of the database: both transactions then inserted
-	 * BRAND NEW adjacent keys into the same empty region, which is a
-	 * genuine ww page conflict -- a real lock cycle, and with the pair
-	 * committed in lockstep it deadlocked instead of testing isolation.)
-	 */
+     * Spread so every key in a pivot pair lands on its own leaf page.
+     * ssi_abort_bench measured that SP >= 8 is enough at ~3 records/leaf.
+     *
+     * The two arms must be measured on IDENTICAL key geometry, not merely
+     * on distinct keys: the arms are compared to each other, so if one arm's
+     * pairs are spread differently from the other's they can hit different
+     * amounts of page sharing and the comparison measures the geometry
+     * rather than the code.  Each iteration therefore uses the SAME pair
+     * offsets for both arms, separated only by a per-arm base.
+     *
+     * Every key must also stay INSIDE the loaded range.  Four arm-blocks of
+     * `iter` pairs must fit, so the stride is sized from nkeys/4 and each
+     * arm's base is a quarter of the key space.  (An earlier version used
+     * fixed bases of 0/1000/2000/3000 multiplied by the stride, which ran
+     * far past the end of the database: both transactions then inserted
+     * BRAND NEW adjacent keys into the same empty region, which is a
+     * genuine ww page conflict -- a real lock cycle, and with the pair
+     * committed in lockstep it deadlocked instead of testing isolation.)
+     */
     iter = 10;
     spread = nkeys / (4 * ((uint32_t)iter * 4 + 4));
     if (spread < 8)
@@ -508,11 +508,11 @@ static void phase3_isolation(uint32_t nkeys)
         }
 
         /*
-		 * Anti-vacuity control: the SAME schedule at plain snapshot
-		 * isolation must commit BOTH transactions (write skew allowed).
-		 * If this does not happen the schedule is not really arming and
-		 * the SERIALIZABLE comparison above proves nothing.
-		 */
+         * Anti-vacuity control: the SAME schedule at plain snapshot
+         * isolation must commit BOTH transactions (write skew allowed).
+         * If this does not happen the schedule is not really arming and
+         * the SERIALIZABLE comparison above proves nothing.
+         */
         if (do_indiv) {
             PAIR(2, i);
             pivot_pair(0, DB_TXN_SNAPSHOT, keyA, keyB, &rc1, &rc2);
@@ -537,10 +537,10 @@ static void phase3_isolation(uint32_t nkeys)
     phase_verdicts++;
 
     /*
-	 * Anti-vacuity: plain snapshot MUST allow the skew, or nothing armed.
-	 * A tolerance is allowed because the plain-SI arm can also lose an
-	 * iteration to the detector, but a majority must get through.
-	 */
+     * Anti-vacuity: plain snapshot MUST allow the skew, or nothing armed.
+     * A tolerance is allowed because the plain-SI arm can also lose an
+     * iteration to the detector, but a majority must get through.
+     */
     if (do_indiv)
         CHECK(si_i * 2 > iter,
               "control broken: at plain snapshot the individual path "
@@ -554,13 +554,13 @@ static void phase3_isolation(uint32_t nkeys)
               si_b, iter);
 
     /*
-	 * The teeth: of the iterations that actually reached the SSI pivot
-	 * (i.e. were not resolved by the deadlock detector first), EVERY one
-	 * must have been refused -- in both arms.  Iterations the detector took
-	 * are excluded from both numerator and denominator because they never
-	 * exercised SSI at all; excluding them is what makes this a statement
-	 * about isolation rather than about lock scheduling.
-	 */
+     * The teeth: of the iterations that actually reached the SSI pivot
+     * (i.e. were not resolved by the deadlock detector first), EVERY one
+     * must have been refused -- in both arms.  Iterations the detector took
+     * are excluded from both numerator and denominator because they never
+     * exercised SSI at all; excluding them is what makes this a statement
+     * about isolation rather than about lock scheduling.
+     */
     if (do_indiv) {
         CHECK(armed_i > 0,
               "no individual iteration reached the SSI pivot (all %d "
@@ -591,15 +591,15 @@ int main(int argc, char **argv)
     uint32_t rs_base;
 
     /*
-	 * "readset <indiv|batch> <base>" is the fresh-process read-set probe.
-	 * Phase 2 cannot compare the two arms inside ONE process, because lock
-	 * objects are shared: whichever arm touches a range first creates its
-	 * objects and the second arm then measures ~0.  So the harness runs this
-	 * subcommand once per (arm, range) in a SEPARATE process against a
-	 * SEPARATE environment, making each run a first-toucher, and compares
-	 * arms WITHIN a range -- which is the only comparison in which geometry
-	 * is held constant.
-	 */
+     * "readset <indiv|batch> <base>" is the fresh-process read-set probe.
+     * Phase 2 cannot compare the two arms inside ONE process, because lock
+     * objects are shared: whichever arm touches a range first creates its
+     * objects and the second arm then measures ~0.  So the harness runs this
+     * subcommand once per (arm, range) in a SEPARATE process against a
+     * SEPARATE environment, making each run a first-toucher, and compares
+     * arms WITHIN a range -- which is the only comparison in which geometry
+     * is held constant.
+     */
     rs_mode = (argc > 3 && strcmp(argv[1], "readset") == 0);
     rs_batch = rs_mode && strcmp(argv[2], "batch") == 0;
     rs_base = rs_mode ? (uint32_t)atoi(argv[3]) : 0;
@@ -619,22 +619,22 @@ int main(int argc, char **argv)
     env->set_errpfx(env, "batch_diff");
     (void)env->set_cachesize(env, 0, 128 * 1024 * 1024, 1);
     /*
-	 * A deadlock detector is MANDATORY here, not optional: phase 3's
-	 * crossed writes are a genuine lock cycle, and with no detector the
-	 * pair simply blocks forever.  (An earlier version of this test omitted
-	 * it and hung in BOTH arms -- the same trap that produced a 17-hour
-	 * hang elsewhere in this repo.)
-	 */
+     * A deadlock detector is MANDATORY here, not optional: phase 3's
+     * crossed writes are a genuine lock cycle, and with no detector the
+     * pair simply blocks forever.  (An earlier version of this test omitted
+     * it and hung in BOTH arms -- the same trap that produced a 17-hour
+     * hang elsewhere in this repo.)
+     */
     if ((ret = env->set_lk_detect(env, DB_LOCK_MINWRITE)) != 0) {
         fprintf(stderr, "set_lk_detect: %s\n", db_strerror(ret));
         return 2;
     }
     /*
-	 * Belt and braces: a lock timeout so that even a cycle the detector
-	 * somehow does not resolve becomes a reported DB_LOCK_NOTGRANTED rather
-	 * than a silent hang.  A hanging test produces no verdict at all, which
-	 * is the worst possible outcome for a correctness gate.
-	 */
+     * Belt and braces: a lock timeout so that even a cycle the detector
+     * somehow does not resolve becomes a reported DB_LOCK_NOTGRANTED rather
+     * than a silent hang.  A hanging test produces no verdict at all, which
+     * is the worst possible outcome for a correctness gate.
+     */
     (void)env->set_timeout(env, 10 * 1000000, DB_SET_LOCK_TIMEOUT);
     (void)env->set_timeout(env, 20 * 1000000, DB_SET_TXN_TIMEOUT);
     if ((ret = env->open(env, home,
@@ -662,10 +662,10 @@ int main(int argc, char **argv)
 
     if (rs_mode) {
         /*
-		 * Fresh-process read-set probe: 32 keys at the same stride,
-		 * starting at the requested base, read by the requested arm.
-		 * The stride matches phase 2's so the two agree.
-		 */
+         * Fresh-process read-set probe: 32 keys at the same stride,
+         * starting at the requested base, read by the requested arm.
+         * The stride matches phase 2's so the two agree.
+         */
         uint32_t spread = (nkeys / 2) / 34;
         if (spread < 8)
             spread = 8;

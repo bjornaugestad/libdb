@@ -63,14 +63,14 @@ void __os_gettime(ENV *env, db_timespec *tp, int monotonic)
 #endif
 #ifdef HAVE_DST
     /*
-	 * DST clock-skew / time-jump fault: when a sim armed the knob, apply
-	 * the seeded skew (fixed offset + jitter + occasional forward/BACKWARD
-	 * jump) to the reading BDB is about to return.  This is the single
-	 * seam every time-dependent decision (lock/txn timeout deadlines, the
-	 * deadlock detector's expiry scan, checkpoint scheduling, replication
-	 * lease/election timers) reads "now" through.  A no-op when no sim is
-	 * running; compiled out entirely without --enable-dst (zero overhead).
-	 */
+     * DST clock-skew / time-jump fault: when a sim armed the knob, apply
+     * the seeded skew (fixed offset + jitter + occasional forward/BACKWARD
+     * jump) to the reading BDB is about to return.  This is the single
+     * seam every time-dependent decision (lock/txn timeout deadlines, the
+     * deadlock detector's expiry scan, checkpoint scheduling, replication
+     * lease/election timers) reads "now" through.  A no-op when no sim is
+     * running; compiled out entirely without --enable-dst (zero overhead).
+     */
     __db_sim_clock_hook(tp, monotonic);
 #endif
     return;

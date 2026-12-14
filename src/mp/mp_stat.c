@@ -80,10 +80,10 @@ static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, u
         sp = *gspp;
 
         /*
-		 * Initialization and information that is not maintained on
-		 * a per-cache basis.  Note that configuration information
-		 * may be modified at any time, and so we have to lock.
-		 */
+         * Initialization and information that is not maintained on
+         * a per-cache basis.  Note that configuration information
+         * may be modified at any time, and so we have to lock.
+         */
         sp->st_gbytes = mp->gbytes;
         sp->st_bytes = mp->bytes;
         sp->st_pagesize = mp->pagesize;
@@ -115,9 +115,9 @@ static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, u
             sp->st_page_trickle += c_mp->stat.st_page_trickle;
             sp->st_pages += c_mp->pages;
             /*
-			 * st_page_dirty	calculated by __memp_stat_hash
-			 * st_page_clean	calculated here
-			 */
+             * st_page_dirty	calculated by __memp_stat_hash
+             * st_page_clean	calculated here
+             */
             __memp_stat_hash(&dbmp->reginfo[i], c_mp, &sp->st_page_dirty);
             sp->st_page_clean = sp->st_pages - sp->st_page_dirty;
             sp->st_hash_buckets += c_mp->htab_buckets;
@@ -126,9 +126,9 @@ static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, u
             sp->st_hash_longest += c_mp->stat.st_hash_longest;
             sp->st_hash_examined += c_mp->stat.st_hash_examined;
             /*
-			 * st_hash_nowait	calculated by __memp_stat_wait
-			 * st_hash_wait
-			 */
+             * st_hash_nowait	calculated by __memp_stat_wait
+             * st_hash_wait
+             */
             __memp_stat_wait(env, &dbmp->reginfo[i], c_mp, sp, flags);
             __mutex_set_wait_info(env, c_mp->mtx_region, &tmp_wait, &tmp_nowait);
             sp->st_region_nowait += tmp_nowait;
@@ -150,13 +150,13 @@ static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, u
         }
 
         /*
-		 * We have duplicate statistics fields in per-file structures
-		 * and the cache.  The counters are only incremented in the
-		 * per-file structures, except if a file is flushed from the
-		 * mpool, at which time we copy its information into the cache
-		 * statistics.  We added the cache information above, now we
-		 * add the per-file information.
-		 */
+         * We have duplicate statistics fields in per-file structures
+         * and the cache.  The counters are only incremented in the
+         * per-file structures, except if a file is flushed from the
+         * mpool, at which time we copy its information into the cache
+         * statistics.  We added the cache information above, now we
+         * add the per-file information.
+         */
         if ((ret = __memp_walk_files(env, mp, __memp_file_stats, sp, NULL,
                                      fspp == NULL ? LF_ISSET(DB_STAT_CLEAR) : 0)) != 0)
             return ret;
@@ -184,9 +184,9 @@ static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, u
         *tfsp = NULL;
 
         /*
-		 * Files may have been opened since we counted, don't walk
-		 * off the end of the allocated space.
-		 */
+         * Files may have been opened since we counted, don't walk
+         * off the end of the allocated space.
+         */
         if ((ret = __memp_walk_files(env, mp, __memp_get_files, &tfsp, &i, flags)) != 0)
             return ret;
 

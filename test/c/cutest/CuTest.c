@@ -245,16 +245,16 @@ static void CuFailInternal(CuTest *tc, const char *file, int line, CuString *str
 
     if (tc == NULL) {
         /*
-		 * Output the message now, it's come from overriding
-		 * __db_assert.
-		 * TODO: It'd be nice to somehow map this onto a CuTest, so the
-		 *       assert can be effectively trapped. Since Berkeley DB
-		 *       doesn't necessarily return error after an assert, so
-		 *       a test case can "pass" even after a __db_assert.
-		 *       Could trap this output, and map it back to the test
-		 *       case, but I want to be careful about allowing multi-
-		 *       threaded use at some stage.
-		 */
+         * Output the message now, it's come from overriding
+         * __db_assert.
+         * TODO: It'd be nice to somehow map this onto a CuTest, so the
+         *       assert can be effectively trapped. Since Berkeley DB
+         *       doesn't necessarily return error after an assert, so
+         *       a test case can "pass" even after a __db_assert.
+         *       Could trap this output, and map it back to the test
+         *       case, but I want to be careful about allowing multi-
+         *       threaded use at some stage.
+         */
         fprintf(stderr, "DB internal assert: %s\n", string->buffer);
     } else {
         tc->failed = 1;

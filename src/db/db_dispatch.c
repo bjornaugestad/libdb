@@ -86,9 +86,9 @@ int __db_dispatch(
     LOGCOPY_32(env, &txnid, (uint8_t *)db->data + sizeof(rectype));
 
     /*
-	 * Log verification passes a DB_LOG_VRFY_INFO structure, others
-	 * pass a DB_TXNHEAD structure.
-	 */
+     * Log verification passes a DB_LOG_VRFY_INFO structure, others
+     * pass a DB_TXNHEAD structure.
+     */
     if (redo != DB_TXN_LOG_VERIFY)
         info = (DB_TXNHEAD *)params;
     else
@@ -98,11 +98,11 @@ int __db_dispatch(
     DB_ASSERT(env, dtab != NULL);
 
     /*
-	 * If we find a record that is in the user's number space and they
-	 * have specified a recovery routine, let them handle it.  If they
-	 * didn't specify a recovery routine, then we expect that they've
-	 * followed all our rules and registered new recovery functions.
-	 */
+     * If we find a record that is in the user's number space and they
+     * have specified a recovery routine, let them handle it.  If they
+     * didn't specify a recovery routine, then we expect that they've
+     * followed all our rules and registered new recovery functions.
+     */
     switch (redo) {
     case DB_TXN_ABORT:
     case DB_TXN_APPLY:
@@ -112,12 +112,12 @@ int __db_dispatch(
         break;
     case DB_TXN_OPENFILES:
         /*
-		 * We collect all the transactions that have
-		 * "begin" records, those with no previous LSN,
-		 * so that we do not abort partial transactions.
-		 * These are known to be undone, otherwise the
-		 * log would not have been freeable.
-		 */
+         * We collect all the transactions that have
+         * "begin" records, those with no previous LSN,
+         * so that we do not abort partial transactions.
+         * These are known to be undone, otherwise the
+         * log would not have been freeable.
+         */
         LOGCOPY_TOLSN(env, &prev_lsn, (uint8_t *)db->data + sizeof(rectype) + sizeof(txnid));
         if (txnid != 0 && prev_lsn.file == 0 &&
             (ret = __db_txnlist_add(env, info, txnid, TXN_OK, NULL)) != 0)
@@ -131,42 +131,42 @@ int __db_dispatch(
         break;
     case DB_TXN_BACKWARD_ROLL:
         /*
-		 * Running full recovery in the backward pass. In general,
-		 * we only process records during this pass that belong
-		 * to aborted transactions.  Unfortunately, there are several
-		 * exceptions:
-		 * 1. If this is a meta-record, one not associated with
-		 *    a transaction, then we must always process it.
-		 * 2. If this is a transaction commit/abort, we must
-		 *    always process it, so that we know the status of
-		 *    every transaction.
-		 * 3. If this is a child commit, we need to process it
-		 *    because the outcome of the child transaction depends
-		 *    on the outcome of the parent.
-		 * 4. If this is a dbreg_register record, we must always
-		 *    process is because they contain non-transactional
-		 *    closes that must be properly handled.
-		 * 5. If this is a noop, we must always undo it so that we
-		 *    properly handle any aborts before a file was closed.
-		 * 6. If this a file remove, we need to process it to
-		 *    determine if the on-disk file is the same as the
-		 *    one being described.
-		 */
+         * Running full recovery in the backward pass. In general,
+         * we only process records during this pass that belong
+         * to aborted transactions.  Unfortunately, there are several
+         * exceptions:
+         * 1. If this is a meta-record, one not associated with
+         *    a transaction, then we must always process it.
+         * 2. If this is a transaction commit/abort, we must
+         *    always process it, so that we know the status of
+         *    every transaction.
+         * 3. If this is a child commit, we need to process it
+         *    because the outcome of the child transaction depends
+         *    on the outcome of the parent.
+         * 4. If this is a dbreg_register record, we must always
+         *    process is because they contain non-transactional
+         *    closes that must be properly handled.
+         * 5. If this is a noop, we must always undo it so that we
+         *    properly handle any aborts before a file was closed.
+         * 6. If this a file remove, we need to process it to
+         *    determine if the on-disk file is the same as the
+         *    one being described.
+         */
         switch (rectype) {
         /*
-		 * These either do not belong to a transaction or (regop)
-		 * must be processed regardless of the status of the
-		 * transaction.
-		 */
+         * These either do not belong to a transaction or (regop)
+         * must be processed regardless of the status of the
+         * transaction.
+         */
         case DB___txn_regop:
         case DB___txn_recycle:
         case DB___txn_ckp:
             make_call = 1;
             break;
         /*
-		 * These belong to a transaction whose status must be
-		 * checked.
-		 */
+         * These belong to a transaction whose status must be
+         * checked.
+         */
         case DB___txn_child:
         case DB___db_noop:
         case DB___fop_file_remove:
@@ -187,11 +187,11 @@ int __db_dispatch(
                 return ret;
 
             /*
-			 * If we ignore the transaction, ignore the operation
-			 * UNLESS this is a child commit in which case we need
-			 * to make sure that the child also gets marked as
-			 * ignore.
-			 */
+             * If we ignore the transaction, ignore the operation
+             * UNLESS this is a child commit in which case we need
+             * to make sure that the child also gets marked as
+             * ignore.
+             */
             if (status == TXN_IGNORE && rectype != DB___txn_child) {
                 make_call = 0;
                 break;
@@ -210,12 +210,12 @@ int __db_dispatch(
         break;
     case DB_TXN_FORWARD_ROLL:
         /*
-		 * In the forward pass, if we haven't seen the transaction,
-		 * do nothing, else recover it.
-		 *
-		 * We need to always redo DB___db_noop records, so that we
-		 * properly handle any commits after the file was closed.
-		 */
+         * In the forward pass, if we haven't seen the transaction,
+         * do nothing, else recover it.
+         *
+         * We need to always redo DB___db_noop records, so that we
+         * properly handle any commits after the file was closed.
+         */
         switch (rectype) {
         case DB___txn_recycle:
         case DB___txn_ckp:
@@ -248,13 +248,13 @@ int __db_dispatch(
 
     if (make_call) {
         /*
-		 * If the debug flag is set then we are logging
-		 * records for a non-durable update so that they
-		 * may be examined for diagnostic purposes.
-		 * So only make the call if we are printing,
-		 * otherwise we need to extract the previous
-		 * lsn so undo will work properly.
-		 */
+         * If the debug flag is set then we are logging
+         * records for a non-durable update so that they
+         * may be examined for diagnostic purposes.
+         * So only make the call if we are printing,
+         * otherwise we need to extract the previous
+         * lsn so undo will work properly.
+         */
         if (rectype & DB_debug_FLAG) {
             if (redo == DB_TXN_PRINT)
                 rectype &= ~DB_debug_FLAG;
@@ -265,9 +265,9 @@ int __db_dispatch(
         }
         if (rectype >= DB_user_BEGIN) {
             /*
-			 * Increment user log count, we can't pass any extra
-			 * args into app_dispatch, so this has to be done here.
-			 */
+             * Increment user log count, we can't pass any extra
+             * args into app_dispatch, so this has to be done here.
+             */
             if (redo == DB_TXN_LOG_VERIFY)
                 lvh->external_logrec_cnt++;
             if (dbenv->app_dispatch != NULL)
@@ -397,13 +397,13 @@ int __db_txnlist_init(ENV *env, DB_THREAD_INFO *ip, uint32_t low_txn, uint32_t h
     int ret;
 
     /*
-	 * Size a hash table.
-	 *	If low is zero then we are being called during rollback
-	 * and we need only one slot.
-	 *	Hi maybe lower than low if we have recycled txnid's.
-	 *	The numbers here are guesses about txn density, we can afford
-	 * to look at a few entries in each slot.
-	 */
+     * Size a hash table.
+     *	If low is zero then we are being called during rollback
+     * and we need only one slot.
+     *	Hi maybe lower than low if we have recycled txnid's.
+     *	The numbers here are guesses about txn density, we can afford
+     * to look at a few entries in each slot.
+     */
     if (low_txn == 0)
         size = 1;
     else {
@@ -552,9 +552,9 @@ void __db_txnlist_end(ENV *env, DB_TXNHEAD *hp)
             case TXNLIST_TXNID:
             default:
                 /*
-				 * Possibly an incomplete DB_TXNLIST; just
-				 * free it.
-				 */
+                 * Possibly an incomplete DB_TXNLIST; just
+                 * free it.
+                 */
                 break;
             }
             LIST_REMOVE(p, links);
@@ -701,17 +701,17 @@ int __db_txnlist_gen(ENV *env, DB_TXNHEAD *hp, int incr, uint32_t min, uint32_t 
     int ret;
 
     /*
-	 * During recovery generation numbers keep track of "restart"
-	 * checkpoints and recycle records.  Restart checkpoints occur
-	 * whenever we take a checkpoint and there are no outstanding
-	 * transactions.  When that happens, we can reset transaction IDs
-	 * back to TXNID_MINIMUM.  Currently we only do the reset
-	 * at then end of recovery.  Recycle records occur when txnids
-	 * are exhausted during runtime.  A free range of ids is identified
-	 * and logged.  This code maintains a stack of ranges.  A txnid
-	 * is given the generation number of the first range it falls into
-	 * in the stack.
-	 */
+     * During recovery generation numbers keep track of "restart"
+     * checkpoints and recycle records.  Restart checkpoints occur
+     * whenever we take a checkpoint and there are no outstanding
+     * transactions.  When that happens, we can reset transaction IDs
+     * back to TXNID_MINIMUM.  Currently we only do the reset
+     * at then end of recovery.  Recycle records occur when txnids
+     * are exhausted during runtime.  A free range of ids is identified
+     * and logged.  This code maintains a stack of ranges.  A txnid
+     * is given the generation number of the first range it falls into
+     * in the stack.
+     */
     if (incr < 0) {
         --hp->generation;
         memmove(hp->gen_array, &hp->gen_array[1], (hp->generation + 1) * sizeof(hp->gen_array[0]));

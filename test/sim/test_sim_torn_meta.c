@@ -107,8 +107,8 @@ uint64_t seed;
     }
 
     /* Arm torn writes, then checkpoint: the meta + dirty data pages are
-	 * flushed to the data file under the torn fault, so a page (possibly
-	 * the meta page) persists only a strict prefix. */
+     * flushed to the data file under the torn fault, so a page (possibly
+     * the meta page) persists only a strict prefix. */
     __db_sim_io_corrupt_enable(200);
     (void)env->txn_checkpoint(env, 0, 0, DB_FORCE);
     __db_sim_io_corrupt_disable();
@@ -134,8 +134,8 @@ char *argv[];
         return EXIT_FAILURE;
 
     /* Recover.  A torn meta page that the WAL cannot repair makes
-	 * recovery fail cleanly with a checksum/page error -- that IS the
-	 * checksum catching it (never silent).  A clean PASS. */
+     * recovery fail cleanly with a checksum/page error -- that IS the
+     * checksum catching it (never silent).  A clean PASS. */
     if ((ret = db_env_create(&env, 0)) != 0)
         return EXIT_FAILURE;
     if ((ret = env->open(env, HOME,

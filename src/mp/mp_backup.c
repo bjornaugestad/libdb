@@ -71,8 +71,8 @@ int __memp_backup_open(ENV *env, DB_MPOOLFILE *mpf, const char *dbfile, const ch
     mfp = mpf->mfp;
 
     /*
-	 * Need to register thread with fail check.
-	 */
+     * Need to register thread with fail check.
+     */
     MUTEX_LOCK(env, mfp->mtx_write);
     if (mfp->backup_in_progress) {
         __db_err(env, ret, DB_STR_A("0712", "%s is already in a backup", "%s"), dbfile);
@@ -192,9 +192,9 @@ int __memp_backup_mpf(ENV *env, DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip, db_pgno_t
         }
 
         /*
-		 * There may be pages not written to the file yet.  The
-		 * next read will probably see the end of file.
-		 */
+         * There may be pages not written to the file yet.  The
+         * next read will probably see the end of file.
+         */
         if (nr != len)
             high_pgno = pgno + (db_pgno_t)(nr / mfp->pagesize);
     }

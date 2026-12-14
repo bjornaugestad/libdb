@@ -330,10 +330,10 @@ static int __config_parse(ENV *env, char *s, int lc)
     dbenv = env->dbenv;
 
     /*
-	 * Split the input line in 's' into its argv-like components, returning
-	 * the number of fields. If the command is one of the "simple" ones in
-	 * config_descs, also return its command descriptor.
-	 */
+     * Split the input line in 's' into its argv-like components, returning
+     * the number of fields. If the command is one of the "simple" ones in
+     * config_descs, also return its command descriptor.
+     */
     if ((nf = __config_scan(s, argv, &desc)) < 2) {
 format:
         __db_errx(env, DB_STR_A("1584", "line %d: %s: incorrect name-value pair", "%d %s"), lc,
@@ -390,11 +390,11 @@ format:
     }
 
     /*
-	 * The commands not covered in config_descs are handled below, each
-	 * with their own command-specific block of code. Most of them are
-	 * fairly similar to each other, but not quite enough to warrant
-	 * that they all be table-driven too.
-	 */
+     * The commands not covered in config_descs are handled below, each
+     * with their own command-specific block of code. Most of them are
+     * fairly similar to each other, but not quite enough to warrant
+     * that they all be table-driven too.
+     */
 
     /* set_memory_init db_mem_XXX <unsigned> */
     if (strcasecmp(argv[0], "set_memory_init") == 0) {
@@ -442,11 +442,11 @@ format:
     }
 
     /*
-	 * Configure name/value pairs of config information for a site (local or
-	 * remote).
-	 *
-	 * repmgr_site host port [which value(on | off | unsigned)}] ...
-	 */
+     * Configure name/value pairs of config information for a site (local or
+     * remote).
+     *
+     * repmgr_site host port [which value(on | off | unsigned)}] ...
+     */
     if (strcasecmp(argv[0], "repmgr_site") == 0) {
         if (nf < 3 || (nf % 2) == 0)
             goto format;
@@ -657,11 +657,11 @@ static int __config_scan(char *input, char *argv[CFG_SLOTS], const CFG_DESC **de
         count++;
         ap++;
         /*
-		 * If that was the first token, look it up in the simple command
-		 * table. If it is there and takes a single string value, then
-		 * return the remainder of the line (after skipping over any
-		 * leading whitespaces) without splitting it further.
-		 */
+         * If that was the first token, look it up in the simple command
+         * table. If it is there and takes a single string value, then
+         * return the remainder of the line (after skipping over any
+         * leading whitespaces) without splitting it further.
+         */
         if (count == 1) {
             *descptr =
                 bsearch(argv[0], config_descs, tablecount, sizeof(config_descs[0]), cmp_cfg_name);

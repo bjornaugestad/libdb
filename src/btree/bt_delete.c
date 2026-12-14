@@ -92,28 +92,28 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
         break;
     case P_LBTREE:
         /*
-		 * If it's a duplicate key, discard the index and don't touch
-		 * the actual page item.
-		 *
-		 * !!!
-		 * This works because no data item can have an index matching
-		 * any other index so even if the data item is in a key "slot",
-		 * it won't match any other index.
-		 */
+         * If it's a duplicate key, discard the index and don't touch
+         * the actual page item.
+         *
+         * !!!
+         * This works because no data item can have an index matching
+         * any other index so even if the data item is in a key "slot",
+         * it won't match any other index.
+         */
         if ((indx % 2) == 0) {
             /*
-			 * Check for a duplicate after us on the page.  NOTE:
-			 * we have to delete the key item before deleting the
-			 * data item, otherwise the "indx + P_INDX" calculation
-			 * won't work!
-			 */
+             * Check for a duplicate after us on the page.  NOTE:
+             * we have to delete the key item before deleting the
+             * data item, otherwise the "indx + P_INDX" calculation
+             * won't work!
+             */
             if (indx + P_INDX < (uint32_t)NUM_ENT(h) && inp[indx] == inp[indx + P_INDX])
                 return (__bam_adjindx(dbc, h, indx, indx + O_INDX, 0));
             /*
-			 * Check for a duplicate before us on the page.  It
-			 * doesn't matter if we delete the key item before or
-			 * after the data item for the purposes of this one.
-			 */
+             * Check for a duplicate before us on the page.  It
+             * doesn't matter if we delete the key item before or
+             * after the data item for the purposes of this one.
+             */
             if (indx > 0 && inp[indx] == inp[indx - P_INDX])
                 return (__bam_adjindx(dbc, h, indx, indx - P_INDX, 0));
         }
@@ -215,15 +215,15 @@ int __bam_dpages(DBC *dbc, int use_top, int flags)
     pgno = PGNO_INVALID;
 
     /*
-	 * We have the entire stack of deletable pages locked.
-	 *
-	 * Btree calls us with the first page in the stack is to have a
-	 * single item deleted, and the rest of the pages are to be removed.
-	 *
-	 * Recno always has a stack to the root and __bam_merge operations
-	 * may have unneeded items in the stack.  We find the lowest page
-	 * in the stack that has more than one record in it and start there.
-	 */
+     * We have the entire stack of deletable pages locked.
+     *
+     * Btree calls us with the first page in the stack is to have a
+     * single item deleted, and the rest of the pages are to be removed.
+     *
+     * Recno always has a stack to the root and __bam_merge operations
+     * may have unneeded items in the stack.  We find the lowest page
+     * in the stack that has more than one record in it and start there.
+     */
     ret = 0;
     if (use_top)
         stack_epg = cp->sp;
@@ -233,26 +233,26 @@ int __bam_dpages(DBC *dbc, int use_top, int flags)
                 break;
     epg = stack_epg;
     /*
-	 * !!!
-	 * There is an interesting deadlock situation here.  We have to relink
-	 * the leaf page chain around the leaf page being deleted.  Consider
-	 * a cursor walking through the leaf pages, that has the previous page
-	 * read-locked and is waiting on a lock for the page we're deleting.
-	 * It will deadlock here.  Before we unlink the subtree, we relink the
-	 * leaf page chain.
-	 */
+     * !!!
+     * There is an interesting deadlock situation here.  We have to relink
+     * the leaf page chain around the leaf page being deleted.  Consider
+     * a cursor walking through the leaf pages, that has the previous page
+     * read-locked and is waiting on a lock for the page we're deleting.
+     * It will deadlock here.  Before we unlink the subtree, we relink the
+     * leaf page chain.
+     */
     if (LF_ISSET(BTD_RELINK) && LEVEL(cp->csp->page) == 1 &&
         (ret = __db_relink(dbc, cp->csp->page, NULL, PGNO_INVALID)) != 0)
         goto discard;
 
     /*
-	 * Delete the last item that references the underlying pages that are
-	 * to be deleted, and adjust cursors that reference that page.  Then,
-	 * save that page's page number and item count and release it.  If
-	 * the application isn't retaining locks because it's running without
-	 * transactions, this lets the rest of the tree get back to business
-	 * immediately.
-	 */
+     * Delete the last item that references the underlying pages that are
+     * to be deleted, and adjust cursors that reference that page.  Then,
+     * save that page's page number and item count and release it.  If
+     * the application isn't retaining locks because it's running without
+     * transactions, this lets the rest of the tree get back to business
+     * immediately.
+     */
     if ((ret = __memp_dirty(mpf, &epg->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0)
         goto discard;
     if ((ret = __bam_ditem(dbc, epg->page, epg->indx)) != 0)
@@ -297,23 +297,23 @@ discard:
             0)
             goto err;
         /*
-		 * Delete page entries so they will be restored as part of
-		 * recovery.  We don't need to do cursor adjustment here as
-		 * the pages are being emptied by definition and so cannot
-		 * be referenced by a cursor.
-		 */
+         * Delete page entries so they will be restored as part of
+         * recovery.  We don't need to do cursor adjustment here as
+         * the pages are being emptied by definition and so cannot
+         * be referenced by a cursor.
+         */
         if (NUM_ENT(epg->page) != 0) {
             DB_ASSERT(dbp->env, LEVEL(epg->page) != 1);
 
             if ((ret = __bam_ditem(dbc, epg->page, epg->indx)) != 0)
                 goto err;
             /*
-			 * Sheer paranoia: if we find any pages that aren't
-			 * emptied by the delete, someone else added an item
-			 * while we were walking the tree, and we discontinue
-			 * the delete.  Shouldn't be possible, but we check
-			 * regardless.
-			 */
+             * Sheer paranoia: if we find any pages that aren't
+             * emptied by the delete, someone else added an item
+             * while we were walking the tree, and we discontinue
+             * the delete.  Shouldn't be possible, but we check
+             * regardless.
+             */
             if (NUM_ENT(epg->page) != 0)
                 goto err;
         }
@@ -345,13 +345,13 @@ err:
     BT_STK_CLR(cp);
 
     /*
-	 * If we just deleted the next-to-last item from the root page, the
-	 * tree can collapse one or more levels.  While there remains only a
-	 * single item on the root page, write lock the last page referenced
-	 * by the root page and copy it over the root page.
-	 * Note that if pgno is the root of a btree database then the root
-	 * cannot change as we have it locked.
-	 */
+     * If we just deleted the next-to-last item from the root page, the
+     * tree can collapse one or more levels.  While there remains only a
+     * single item on the root page, write lock the last page referenced
+     * by the root page and copy it over the root page.
+     * Note that if pgno is the root of a btree database then the root
+     * cannot change as we have it locked.
+     */
     if (nitems != 1)
         return 0;
     root_pgno = BAM_ROOT_PGNO(dbc);
@@ -375,9 +375,9 @@ err:
         switch (TYPE(parent)) {
         case P_IBTREE:
             /*
-			 * If this is overflow, then try to delete it.
-			 * The child may or may not still point at it.
-			 */
+             * If this is overflow, then try to delete it.
+             * The child may or may not still point at it.
+             */
             bi = GET_BINTERNAL(dbp, parent, 0);
             if (B_TYPE(bi->type) == B_OVERFLOW)
                 if ((ret = __db_doff(dbc, ((BOVERFLOW *)bi->data)->pgno)) != 0)
@@ -414,16 +414,16 @@ err:
             LSN_NOT_LOGGED(child->lsn);
 
         /*
-		 * Make the switch.
-		 *
-		 * One fixup -- internal pages below the top level do not store
-		 * a record count, so we have to preserve it if we're not
-		 * converting to a leaf page.  Note also that we are about to
-		 * overwrite the parent page, including its LSN.  This is OK
-		 * because the log message we wrote describing this update
-		 * stores its LSN on the child page.  When the child is copied
-		 * onto the parent, the correct LSN is copied into place.
-		 */
+         * Make the switch.
+         *
+         * One fixup -- internal pages below the top level do not store
+         * a record count, so we have to preserve it if we're not
+         * converting to a leaf page.  Note also that we are about to
+         * overwrite the parent page, including its LSN.  This is OK
+         * because the log message we wrote describing this update
+         * stores its LSN on the child page.  When the child is copied
+         * onto the parent, the correct LSN is copied into place.
+         */
         if (F_ISSET(cp, C_RECNUM) && LEVEL(child) > LEAFLEVEL)
             rcnt = RE_NREC(parent);
         memcpy(parent, child, dbp->pgsize);
@@ -436,10 +436,10 @@ err:
             goto stop;
 
         /*
-		 * Free the page copied onto the root page and discard its
-		 * lock.  (The call to __db_free() discards our reference
-		 * to the page.)
-		 */
+         * Free the page copied onto the root page and discard its
+         * lock.  (The call to __db_free() discards our reference
+         * to the page.)
+         */
         if ((ret = __db_free(dbc, child, 0)) != 0) {
             child = NULL;
             goto stop;
@@ -485,11 +485,11 @@ int __bam_pupdate(DBC *dbc, PAGE *lpg)
     ret = 0;
 
     /*
-	 * Update the parents up the tree.  __bam_pinsert only looks at the
-	 * left child if is a leaf page, so we don't need to change it.  We
-	 * just do a delete and insert; a replace is possible but reusing
-	 * pinsert is better.
-	 */
+     * Update the parents up the tree.  __bam_pinsert only looks at the
+     * left child if is a leaf page, so we don't need to change it.  We
+     * just do a delete and insert; a replace is possible but reusing
+     * pinsert is better.
+     */
     for (epg = &cp->csp[-1]; epg >= cp->sp; epg--) {
         if ((ret = __memp_dirty(dbc->dbp->mpf, &epg->page, dbc->thread_info, dbc->txn,
                                 dbc->priority, 0)) != 0)

@@ -160,13 +160,13 @@ int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
 #endif
 #ifdef HAVE_MUTEX_SOLARIS_LWP
     /*
-	 * XXX
-	 * Gcc complains about missing braces in the static initializations of
-	 * lwp_cond_t and lwp_mutex_t structures because the structures contain
-	 * sub-structures/unions and the Solaris include file that defines the
-	 * initialization values doesn't have surrounding braces.  There's not
-	 * much we can do.
-	 */
+     * XXX
+     * Gcc complains about missing braces in the static initializations of
+     * lwp_cond_t and lwp_mutex_t structures because the structures contain
+     * sub-structures/unions and the Solaris include file that defines the
+     * initialization values doesn't have surrounding braces.  There's not
+     * much we can do.
+     */
     if (LF_ISSET(DB_MUTEX_PROCESS_ONLY)) {
         static lwp_mutex_t mi = DEFAULTMUTEX;
 
@@ -241,15 +241,15 @@ inline static int __db_pthread_mutex_prep(ENV *env, db_mutex_t mutex, DB_MUTEX *
                     ret = DB_RUNRECOVERY;
                 } else {
                     /*
-					 * Some thread other than the true
-					 * FAILCHK thread in this process is
-					 * asking for the mutex held by the
-					 * dead process/thread.  We will block
-					 * here until someone else does the
-					 * cleanup.  Same behavior as if we
-					 * hadn't gone down the 'if
-					 * DB_ENV_FAILCHK' path to start with.
-					 */
+                     * Some thread other than the true
+                     * FAILCHK thread in this process is
+                     * asking for the mutex held by the
+                     * dead process/thread.  We will block
+                     * here until someone else does the
+                     * cleanup.  Same behavior as if we
+                     * hadn't gone down the 'if
+                     * DB_ENV_FAILCHK' path to start with.
+                     */
                     RET_SET_PTHREAD_LOCK(mutexp, ret);
                     break;
                 }
@@ -302,13 +302,13 @@ inline static int __db_pthread_mutex_condwait(ENV *env, db_mutex_t mutex, DB_MUT
            MUTEXP_BUSY_FIELD(mutexp));
 #endif
     /*
-	 * !!!
-	 * Solaris bug workaround: pthread_cond_wait() sometimes returns ETIME
-	 * -- out  of sheer paranoia, check both ETIME and ETIMEDOUT.  We
-	 * believe this happens when the application uses SIGALRM for some
-	 * purpose, e.g., the C library sleep call, and Solaris delivers the
-	 * signal to the wrong  LWP.
-	 */
+     * !!!
+     * Solaris bug workaround: pthread_cond_wait() sometimes returns ETIME
+     * -- out  of sheer paranoia, check both ETIME and ETIMEDOUT.  We
+     * believe this happens when the application uses SIGALRM for some
+     * purpose, e.g., the C library sleep call, and Solaris delivers the
+     * signal to the wrong  LWP.
+     */
     if (ret != 0) {
         if (ret == ETIMEDOUT ||
 #ifdef ETIME
@@ -361,12 +361,12 @@ db_timeout_t timeout;
 
 #if defined(HAVE_STATISTICS)
     /*
-	 * We want to know which mutexes are contentious, but don't want to
-	 * do an interlocked test here -- that's slower when the underlying
-	 * system has adaptive mutexes and can perform optimizations like
-	 * spinning only if the thread holding the mutex is actually running
-	 * on a CPU.  Make a guess, using a normal load instruction.
-	 */
+     * We want to know which mutexes are contentious, but don't want to
+     * do an interlocked test here -- that's slower when the underlying
+     * system has adaptive mutexes and can perform optimizations like
+     * spinning only if the thread holding the mutex is actually running
+     * on a CPU.  Make a guess, using a normal load instruction.
+     */
     if (F_ISSET(mutexp, DB_MUTEX_LOCKED))
         STAT_INC(env, mutex, set_wait, mutexp->mutex_set_wait, mutex);
     else
@@ -422,9 +422,9 @@ out:
 
 #ifdef DIAGNOSTIC
     /*
-	 * We want to switch threads as often as possible.  Yield every time
-	 * we get a mutex to ensure contention.
-	 */
+     * We want to switch threads as often as possible.  Yield every time
+     * we get a mutex to ensure contention.
+     */
     if (F_ISSET(dbenv, DB_ENV_YIELDCPU))
         __os_yield(env, 0, 0);
 #endif
@@ -465,12 +465,12 @@ db_mutex_t mutex;
 
 #if defined(HAVE_STATISTICS)
     /*
-	 * We want to know which mutexes are contentious, but don't want to
-	 * do an interlocked test here -- that's slower when the underlying
-	 * system has adaptive mutexes and can perform optimizations like
-	 * spinning only if the thread holding the mutex is actually running
-	 * on a CPU.  Make a guess, using a normal load instruction.
-	 */
+     * We want to know which mutexes are contentious, but don't want to
+     * do an interlocked test here -- that's slower when the underlying
+     * system has adaptive mutexes and can perform optimizations like
+     * spinning only if the thread holding the mutex is actually running
+     * on a CPU.  Make a guess, using a normal load instruction.
+     */
     if (F_ISSET(mutexp, DB_MUTEX_LOCKED))
         STAT_INC(env, mutex, set_rd_wait, mutexp->mutex_set_rd_wait, mutex);
     else
@@ -486,9 +486,9 @@ db_mutex_t mutex;
 
 #ifdef DIAGNOSTIC
     /*
-	 * We want to switch threads as often as possible.  Yield every time
-	 * we get a mutex to ensure contention.
-	 */
+     * We want to switch threads as often as possible.  Yield every time
+     * we get a mutex to ensure contention.
+     */
     if (F_ISSET(dbenv, DB_ENV_YIELDCPU))
         __os_yield(env, 0, 0);
 #endif
@@ -530,12 +530,12 @@ int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, db_timespec *timespec,
         goto err;
 
     /*
-	 * Since this is only for hybrid mutexes the pthread mutex
-	 * is only used to wait after spinning on the TAS mutex.
-	 * Set the wait flag before checking to see if the mutex
-	 * is still locked.  The holder will clear DB_MUTEX_LOCKED
-	 * before checking the wait counter.
-	 */
+     * Since this is only for hybrid mutexes the pthread mutex
+     * is only used to wait after spinning on the TAS mutex.
+     * Set the wait flag before checking to see if the mutex
+     * is still locked.  The holder will clear DB_MUTEX_LOCKED
+     * before checking the wait counter.
+     */
     mutexp->wait++;
     MUTEX_MEMBAR(mutexp->wait);
     while (exclusive ? MUTEXP_IS_BUSY(mutexp)
@@ -561,9 +561,9 @@ int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, db_timespec *timespec,
 
 #ifdef DIAGNOSTIC
     /*
-	 * We want to switch threads as often as possible.  Yield every time
-	 * we get a mutex to ensure contention.
-	 */
+     * We want to switch threads as often as possible.  Yield every time
+     * we get a mutex to ensure contention.
+     */
     if (F_ISSET(env->dbenv, DB_ENV_YIELDCPU))
         __os_yield(env, 0, 0);
 #endif
@@ -684,11 +684,11 @@ int __db_pthread_mutex_destroy(ENV *env, db_mutex_t mutex)
     if (F_ISSET(mutexp, DB_MUTEX_SHARED)) {
 #if defined(HAVE_SHARED_LATCHES)
         /*
-		 * If there were dead processes waiting on the condition
-		 * we may not be able to destroy it.  Let failchk thread skip
-		 * this, unless destroy is required.
-		 * XXX What operating system resources might this leak?
-		 */
+         * If there were dead processes waiting on the condition
+         * we may not be able to destroy it.  Let failchk thread skip
+         * this, unless destroy is required.
+         * XXX What operating system resources might this leak?
+         */
 #ifdef HAVE_PTHREAD_RWLOCK_REINIT_OKAY
         if (!failchk_thread)
 #endif
@@ -700,10 +700,10 @@ int __db_pthread_mutex_destroy(ENV *env, db_mutex_t mutex)
 #endif
     if (F_ISSET(mutexp, DB_MUTEX_SELF_BLOCK)) {
         /*
-		 * If there were dead processes waiting on the condition
-		 * we may not be able to destroy it.  Let failchk thread
-		 * skip this, unless destroy is required.
-		 */
+         * If there were dead processes waiting on the condition
+         * we may not be able to destroy it.  Let failchk thread
+         * skip this, unless destroy is required.
+         */
 #ifdef HAVE_PTHREAD_COND_REINIT_OKAY
         if (!failchk_thread)
 #endif

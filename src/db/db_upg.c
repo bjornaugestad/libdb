@@ -31,9 +31,9 @@ int __db_upgrade_pp(DB *dbp, const char *fname, uint32_t flags)
     env = dbp->env;
 
     /*
-	 * !!!
-	 * The actual argument checking is simple, do it inline.
-	 */
+     * !!!
+     * The actual argument checking is simple, do it inline.
+     */
     if ((ret = __db_fchk(env, "DB->upgrade", flags, DB_DUPSORT)) != 0)
         return ret;
 
@@ -126,9 +126,9 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
         dbp->db_feedback(dbp, DB_UPGRADE, 0);
 
     /*
-	 * Read the metadata page.  We read 256 bytes, which is larger than
-	 * any access method's metadata page and smaller than any disk sector.
-	 */
+     * Read the metadata page.  We read 256 bytes, which is larger than
+     * any access method's metadata page and smaller than any disk sector.
+     */
     if ((ret = __os_read(env, fhp, mbuf, sizeof(mbuf), &n)) != 0)
         goto err;
 
@@ -137,9 +137,9 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
         switch (((DBMETA *)mbuf)->version) {
         case 6:
             /*
-			 * Before V7 not all pages had page types, so we do the
-			 * single meta-data page by hand.
-			 */
+             * Before V7 not all pages had page types, so we do the
+             * single meta-data page by hand.
+             */
             if ((ret = __bam_30_btreemeta(dbp, real_name, mbuf)) != 0)
                 goto err;
             if ((ret = __os_seek(env, fhp, 0, 0, 0)) != 0)
@@ -149,9 +149,9 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
             /* FALLTHROUGH */
         case 7:
             /*
-			 * We need the page size to do more.  Rip it out of
-			 * the meta-data page.
-			 */
+             * We need the page size to do more.  Rip it out of
+             * the meta-data page.
+             */
             memcpy(&dbp->pgsize, mbuf + 20, sizeof(uint32_t));
 
             if ((ret = __db_page_pass(dbp, real_name, flags, func_31_list, fhp)) != 0)
@@ -175,9 +175,9 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
         case 4:
         case 5:
             /*
-			 * Before V6 not all pages had page types, so we do the
-			 * single meta-data page by hand.
-			 */
+             * Before V6 not all pages had page types, so we do the
+             * single meta-data page by hand.
+             */
             if ((ret = __ham_30_hashmeta(dbp, real_name, mbuf)) != 0)
                 goto err;
             if ((ret = __os_seek(env, fhp, 0, 0, 0)) != 0)
@@ -186,28 +186,28 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
                 goto err;
 
             /*
-			 * Before V6, we created hash pages one by one as they
-			 * were needed, using hashhdr.ovfl_point to reserve
-			 * a block of page numbers for them.  A consequence
-			 * of this was that, if no overflow pages had been
-			 * created, the current doubling might extend past
-			 * the end of the database file.
-			 *
-			 * In DB 3.X, we now create all the hash pages
-			 * belonging to a doubling atomically; it's not
-			 * safe to just save them for later, because when
-			 * we create an overflow page we'll just create
-			 * a new last page (whatever that may be).  Grow
-			 * the database to the end of the current doubling.
-			 */
+             * Before V6, we created hash pages one by one as they
+             * were needed, using hashhdr.ovfl_point to reserve
+             * a block of page numbers for them.  A consequence
+             * of this was that, if no overflow pages had been
+             * created, the current doubling might extend past
+             * the end of the database file.
+             *
+             * In DB 3.X, we now create all the hash pages
+             * belonging to a doubling atomically; it's not
+             * safe to just save them for later, because when
+             * we create an overflow page we'll just create
+             * a new last page (whatever that may be).  Grow
+             * the database to the end of the current doubling.
+             */
             if ((ret = __ham_30_sizefix(dbp, fhp, real_name, mbuf)) != 0)
                 goto err;
             /* FALLTHROUGH */
         case 6:
             /*
-			 * We need the page size to do more.  Rip it out of
-			 * the meta-data page.
-			 */
+             * We need the page size to do more.  Rip it out of
+             * the meta-data page.
+             */
             memcpy(&dbp->pgsize, mbuf + 20, sizeof(uint32_t));
 
             if ((ret = __db_page_pass(dbp, real_name, flags, func_31_list, fhp)) != 0)
@@ -219,28 +219,28 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
             /* FALLTHROUGH */
         case 8:
             /*
-			 * Any upgrade that has proceeded this far has metadata
-			 * pages compatible with hash version 8 metadata pages,
-			 * so casting mbuf to a dbmeta is safe.
-			 * If a newer revision moves the pagesize, checksum or
-			 * encrypt_alg flags in the metadata, then the
-			 * extraction of the fields will need to use hard coded
-			 * offsets.
-			 */
+             * Any upgrade that has proceeded this far has metadata
+             * pages compatible with hash version 8 metadata pages,
+             * so casting mbuf to a dbmeta is safe.
+             * If a newer revision moves the pagesize, checksum or
+             * encrypt_alg flags in the metadata, then the
+             * extraction of the fields will need to use hard coded
+             * offsets.
+             */
             meta = (DBMETA *)mbuf;
             /*
-			 * We need the page size to do more.  Extract it from
-			 * the meta-data page.
-			 */
+             * We need the page size to do more.  Extract it from
+             * the meta-data page.
+             */
             memcpy(&dbp->pgsize, &meta->pagesize, sizeof(uint32_t));
             /*
-			 * Rip out metadata and encrypt_alg fields from the
-			 * metadata page. So the upgrade can know how big
-			 * the page metadata pre-amble is. Any upgrade that has
-			 * proceeded this far has metadata pages compatible
-			 * with hash version 8 metadata pages, so extracting
-			 * the fields is safe.
-			 */
+             * Rip out metadata and encrypt_alg fields from the
+             * metadata page. So the upgrade can know how big
+             * the page metadata pre-amble is. Any upgrade that has
+             * proceeded this far has metadata pages compatible
+             * with hash version 8 metadata pages, so extracting
+             * the fields is safe.
+             */
             memcpy(&tmpflags, &meta->metaflags, sizeof(uint8_t));
             if (FLD_ISSET(tmpflags, DBMETA_CHKSUM))
                 F_SET(dbp, DB_AM_CHKSUM);
@@ -256,16 +256,16 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
             }
 
             /*
-			 * This is ugly. It is necessary to have a usable
-			 * mpool in the dbp to upgrade from an unsorted
-			 * to a sorted hash database. The mpool file is used
-			 * to resolve offpage key items, which are needed to
-			 * determine sort order. Having mpool open and access
-			 * the file does not affect the page pass, since the
-			 * page pass only updates DB_HASH_UNSORTED pages
-			 * in-place, and the mpool file is only used to read
-			 * OFFPAGE items.
-			 */
+             * This is ugly. It is necessary to have a usable
+             * mpool in the dbp to upgrade from an unsorted
+             * to a sorted hash database. The mpool file is used
+             * to resolve offpage key items, which are needed to
+             * determine sort order. Having mpool open and access
+             * the file does not affect the page pass, since the
+             * page pass only updates DB_HASH_UNSORTED pages
+             * in-place, and the mpool file is only used to read
+             * OFFPAGE items.
+             */
             use_mp_open = 1;
             if ((ret = __os_closehandle(env, fhp)) != 0)
                 return ret;
@@ -290,17 +290,17 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
         break;
     case DB_HEAPMAGIC:
         /*
-		 * There's no upgrade needed for Heap yet.
-		 */
+         * There's no upgrade needed for Heap yet.
+         */
         break;
     case DB_QAMMAGIC:
         switch (((DBMETA *)mbuf)->version) {
         case 1:
             /*
-			 * If we're in a Queue database, the only page that
-			 * needs upgrading is the meta-database page, don't
-			 * bother with a full pass.
-			 */
+             * If we're in a Queue database, the only page that
+             * needs upgrading is the meta-database page, don't
+             * bother with a full pass.
+             */
             if ((ret = __qam_31_qammeta(dbp, real_name, mbuf)) != 0)
                 return ret;
             /* FALLTHROUGH */
@@ -345,9 +345,9 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
     ret = __os_fsync(env, fhp);
 
     /*
-	 * If mp_open was used, then rely on the database close to clean up
-	 * any file handles.
-	 */
+     * If mp_open was used, then rely on the database close to clean up
+     * any file handles.
+     */
 err:
     if (use_mp_open == 0 && fhp != NULL && (t_ret = __os_closehandle(env, fhp)) != 0 && ret == 0)
         ret = t_ret;
@@ -466,14 +466,14 @@ static int __db_set_lastpgno(DB *dbp, char *real_name, DB_FH *fhp)
         return ret;
     dbp->pgsize = meta.pagesize;
     /*
-	 * __db_lastpgno returns the page COUNT (file bytes / pagesize), but
-	 * meta.last_pgno is the last valid page NUMBER (0-indexed).  For an
-	 * N-page file the last page number is N-1, so convert; a page-count of
-	 * 0 (impossible for a real DB, which always has a meta page) would map
-	 * to PGNO_INVALID rather than underflowing.  Storing the raw count here
-	 * left last_pgno one too high, which db_verify rejects under
-	 * HAVE_FTRUNCATE ("last_pgno is not correct").
-	 */
+     * __db_lastpgno returns the page COUNT (file bytes / pagesize), but
+     * meta.last_pgno is the last valid page NUMBER (0-indexed).  For an
+     * N-page file the last page number is N-1, so convert; a page-count of
+     * 0 (impossible for a real DB, which always has a meta page) would map
+     * to PGNO_INVALID rather than underflowing.  Storing the raw count here
+     * left last_pgno one too high, which db_verify rejects under
+     * HAVE_FTRUNCATE ("last_pgno is not correct").
+     */
     if ((ret = __db_lastpgno(dbp, real_name, fhp, &last_pgno)) != 0)
         return ret;
     meta.last_pgno = last_pgno == 0 ? PGNO_INVALID : last_pgno - 1;

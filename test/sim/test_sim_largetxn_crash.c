@@ -103,7 +103,7 @@ uint64_t seed;
         return ret;
 
     /* ONE large UNCOMMITTED txn: NOPS puts, then crash mid-txn.  None
-	 * of these may survive. */
+     * of these may survive. */
     if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
         return ret;
     for (i = 0; i < NOPS; i++) {

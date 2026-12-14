@@ -54,10 +54,10 @@ int __ham_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, db_pgno_t pgno, uint32_
         hfunc = __ham_func5;
 
     /*
-	 * If we came through __db_vrfy_pagezero, we have already checked the
-	 * common fields.  However, we used the on-disk metadata page, it may
-	 * have been stale.  We now have the page from mpool, so check that.
-	 */
+     * If we came through __db_vrfy_pagezero, we have already checked the
+     * common fields.  However, we used the on-disk metadata page, it may
+     * have been stale.  We now have the page from mpool, so check that.
+     */
     if ((ret = __db_vrfy_meta(dbp, vdp, &m->dbmeta, pgno, flags)) != 0) {
         if (ret == DB_VERIFY_BAD)
             isbad = 1;
@@ -76,10 +76,10 @@ int __ham_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, db_pgno_t pgno, uint32_
                      "%lu"),
                  (u_long)pgno));
             /*
-			 * Return immediately;  this is probably a sign of user
-			 * error rather than database corruption, so we want to
-			 * avoid extraneous errors.
-			 */
+             * Return immediately;  this is probably a sign of user
+             * error rather than database corruption, so we want to
+             * avoid extraneous errors.
+             */
             isbad = 1;
             goto err;
         }
@@ -90,19 +90,19 @@ int __ham_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, db_pgno_t pgno, uint32_
                 DB_STR_A("1097", "Page %lu: Impossible max_bucket %lu on meta page", "%lu %lu"),
                 (u_long)pgno, (u_long)m->max_bucket));
         /*
-		 * Most other fields depend somehow on max_bucket, so
-		 * we just return--there will be lots of extraneous
-		 * errors.
-		 */
+         * Most other fields depend somehow on max_bucket, so
+         * we just return--there will be lots of extraneous
+         * errors.
+         */
         isbad = 1;
         goto err;
     }
 
     /*
-	 * max_bucket, high_mask and low_mask: high_mask must be one
-	 * less than the next power of two above max_bucket, and
-	 * low_mask must be one less than the power of two below it.
-	 */
+     * max_bucket, high_mask and low_mask: high_mask must be one
+     * less than the next power of two above max_bucket, and
+     * low_mask must be one less than the power of two below it.
+     */
     pwr = (m->max_bucket == 0) ? 1 : 1 << __db_log2(m->max_bucket + 1);
     if (m->high_mask != pwr - 1) {
         EPRINT((env,
@@ -122,10 +122,10 @@ int __ham_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, db_pgno_t pgno, uint32_
     pip->h_ffactor = m->ffactor;
 
     /*
-	 * nelem: just make sure it's not astronomical for now. This is the
-	 * same check that hash_upgrade does, since there was a bug in 2.X
-	 * which could make nelem go "negative".
-	 */
+     * nelem: just make sure it's not astronomical for now. This is the
+     * same check that hash_upgrade does, since there was a bug in 2.X
+     * which could make nelem go "negative".
+     */
     if (m->nelem > 0x80000000) {
         EPRINT((env, DB_STR_A("1100", "Page %lu: suspiciously high nelem of %lu", "%lu %lu"),
                 (u_long)pgno, (u_long)m->nelem));
@@ -144,10 +144,10 @@ int __ham_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, db_pgno_t pgno, uint32_
     /* spares array */
     for (i = 0; i < NCACHED && m->spares[i] != 0; i++) {
         /*
-		 * We set mbucket to the maximum bucket that would use a given
-		 * spares entry;  we want to ensure that it's always less
-		 * than last_pgno.
-		 */
+         * We set mbucket to the maximum bucket that would use a given
+         * spares entry;  we want to ensure that it's always less
+         * than last_pgno.
+         */
         mbucket = (1 << i) - 1;
         if (BS_TO_PAGE(mbucket, m->spares) > vdp->last_pgno) {
             EPRINT((env, DB_STR_A("1101", "Page %lu: spares array entry %d is invalid", "%lu %d"),
@@ -200,13 +200,13 @@ int __ham_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
     }
 
     /*
-	 * Verify inp[].  Each offset from 0 to NUM_ENT(h) must be lower
-	 * than the previous one, higher than the current end of the inp array,
-	 * and lower than the page size.
-	 *
-	 * In any case, we return immediately if things are bad, as it would
-	 * be unsafe to proceed.
-	 */
+     * Verify inp[].  Each offset from 0 to NUM_ENT(h) must be lower
+     * than the previous one, higher than the current end of the inp array,
+     * and lower than the page size.
+     *
+     * In any case, we return immediately if things are bad, as it would
+     * be unsafe to proceed.
+     */
     inp = P_INP(dbp, h);
     for (ent = 0, himark = dbp->pgsize, inpend = (uint32_t)((uint8_t *)inp - (uint8_t *)h);
          ent < NUM_ENT(h); ent++)
@@ -274,15 +274,15 @@ static int __ham_vrfy_item(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, u
                     (u_long)pip->pgno, (u_long)i));
         }
         /*
-		 * Dups are encoded as a series within a single HKEYDATA,
-		 * in which each dup is surrounded by a copy of its length
-		 * on either side (so that the series can be walked in either
-		 * direction.  We loop through this series and make sure
-		 * each dup is reasonable.
-		 *
-		 * Note that at this point, we've verified item i-1, so
-		 * it's safe to use LEN_HKEYDATA (which looks at inp[i-1]).
-		 */
+         * Dups are encoded as a series within a single HKEYDATA,
+         * in which each dup is surrounded by a copy of its length
+         * on either side (so that the series can be walked in either
+         * direction.  We loop through this series and make sure
+         * each dup is reasonable.
+         *
+         * Note that at this point, we've verified item i-1, so
+         * it's safe to use LEN_HKEYDATA (which looks at inp[i-1]).
+         */
         len = LEN_HKEYDATA(dbp, h, dbp->pgsize, i);
         databuf = HKEYDATA_DATA(P_ENTRY(dbp, h, i));
         for (offset = 0; offset < len; offset += DUP_SIZE(dlen)) {
@@ -298,9 +298,9 @@ static int __ham_vrfy_item(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, u
             }
 
             /*
-			 * Make sure the second copy of the length is the
-			 * same as the first.
-			 */
+             * Make sure the second copy of the length is the
+             * same as the first.
+             */
             memcpy(&elen, databuf + offset + dlen + sizeof(db_indx_t), sizeof(db_indx_t));
             if (elen != dlen) {
                 EPRINT((dbp->env,
@@ -409,18 +409,18 @@ int __ham_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, uint32_
         }
 
     /*
-	 * There may be unused hash pages corresponding to buckets
-	 * that have been allocated but not yet used.  These may be
-	 * part of the current doubling above max_bucket, or they may
-	 * correspond to buckets that were used in a transaction
-	 * that then aborted.
-	 *
-	 * Loop through them, as far as the spares array defines them,
-	 * and make sure they're all empty.
-	 *
-	 * Note that this should be safe, since we've already verified
-	 * that the spares array is sane.
-	 */
+     * There may be unused hash pages corresponding to buckets
+     * that have been allocated but not yet used.  These may be
+     * part of the current doubling above max_bucket, or they may
+     * correspond to buckets that were used in a transaction
+     * that then aborted.
+     *
+     * Loop through them, as far as the spares array defines them,
+     * and make sure they're all empty.
+     *
+     * Note that this should be safe, since we've already verified
+     * that the spares array is sane.
+     */
     for (bucket = m->max_bucket + 1; spares_entry = __db_log2(bucket + 1),
         spares_entry < NCACHED && m->spares[spares_entry] != 0;
          bucket++) {
@@ -514,11 +514,11 @@ static int __ham_vrfy_bucket(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, uint32_t bucke
         goto err;
 
     /*
-	 * Hash pages that nothing has ever hashed to may never have actually
-	 * come into existence, it is possible, and legal, for the first page in
-	 * a bucket to not exist.  This flag would have been set in
-	 * __db_vrfy_walkpages.
-	 */
+     * Hash pages that nothing has ever hashed to may never have actually
+     * come into existence, it is possible, and legal, for the first page in
+     * a bucket to not exist.  This flag would have been set in
+     * __db_vrfy_walkpages.
+     */
     if (F_ISSET(pip, VRFY_NONEXISTENT))
         goto err;
 
@@ -540,8 +540,8 @@ static int __ham_vrfy_bucket(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, uint32_t bucke
     }
 
     /*
-	 * Set flags for dups and sorted dups.
-	 */
+     * Set flags for dups and sorted dups.
+     */
     flags |= F_ISSET(mip, VRFY_HAS_DUPS) ? DB_ST_DUPOK : 0;
     flags |= F_ISSET(mip, VRFY_HAS_DUPSORT) ? DB_ST_DUPSORT : 0;
 
@@ -563,15 +563,15 @@ static int __ham_vrfy_bucket(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, uint32_t bucke
             goto err;
 
         /*
-		 * Hash pages that nothing has ever hashed to may never
-		 * have actually come into existence, and may appear to be
-		 * entirely zeroed.  This is acceptable, and since there's
-		 * no real way for us to know whether this has actually
-		 * occurred, we clear the "wholly zeroed" flag on every
-		 * hash page.  A wholly zeroed page, by nature, will appear
-		 * to have no flags set and zero entries, so should
-		 * otherwise verify correctly.
-		 */
+         * Hash pages that nothing has ever hashed to may never
+         * have actually come into existence, and may appear to be
+         * entirely zeroed.  This is acceptable, and since there's
+         * no real way for us to know whether this has actually
+         * occurred, we clear the "wholly zeroed" flag on every
+         * hash page.  A wholly zeroed page, by nature, will appear
+         * to have no flags set and zero entries, so should
+         * otherwise verify correctly.
+         */
         F_CLR(pip, VRFY_IS_ALLZEROES);
 
         /* If we have dups, our meta page had better know about it. */
@@ -584,9 +584,9 @@ static int __ham_vrfy_bucket(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, uint32_t bucke
         }
 
         /*
-		 * If the database has sorted dups, this page had better
-		 * not have unsorted ones.
-		 */
+         * If the database has sorted dups, this page had better
+         * not have unsorted ones.
+         */
         if (F_ISSET(mip, VRFY_HAS_DUPSORT) && F_ISSET(pip, VRFY_DUPS_UNSORTED)) {
             EPRINT((env, DB_STR_A("1118", "Page %lu: unsorted dups in sorted-dup database", "%lu"),
                     (u_long)pgno));
@@ -707,13 +707,13 @@ int __ham_vrfy_hashing(DBC *dbc, uint32_t nentries, HMETA *m, uint32_t thisbucke
 
     for (i = 0; i < nentries; i += 2) {
         /*
-		 * We've already verified the page integrity and that of any
-		 * overflow chains linked off it;  it is therefore safe to use
-		 * __db_ret.  It's also not all that much slower, since we have
-		 * to copy every hash item to deal with alignment anyway;  we
-		 * can tweak this a bit if this proves to be a bottleneck,
-		 * but for now, take the easy route.
-		 */
+         * We've already verified the page integrity and that of any
+         * overflow chains linked off it;  it is therefore safe to use
+         * __db_ret.  It's also not all that much slower, since we have
+         * to copy every hash item to deal with alignment anyway;  we
+         * can tweak this a bit if this proves to be a bottleneck,
+         * but for now, take the easy route.
+         */
         if ((ret = __db_ret(dbc, h, i, &dbt, NULL, NULL)) != 0)
             goto err;
         hval = hfunc(dbp, dbt.data, dbt.size);
@@ -765,9 +765,9 @@ int __ham_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *hand
     err_ret = 0;
 
     /*
-	 * Allocate a buffer for overflow items.  Start at one page;
-	 * __db_safe_goff will realloc as needed.
-	 */
+     * Allocate a buffer for overflow items.  Start at one page;
+     * __db_safe_goff will realloc as needed.
+     */
     if ((ret = __os_malloc(dbp->env, dbp->pgsize, &buf)) != 0)
         return ret;
     ovfl_bufsz = dbp->pgsize;
@@ -779,9 +779,9 @@ int __ham_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *hand
             break;
 
         /*
-		 * Verify the current item. If we're beyond NUM_ENT errors are
-		 * expected and ignored.
-		 */
+         * Verify the current item. If we're beyond NUM_ENT errors are
+         * expected and ignored.
+         */
         ret = __db_vrfy_inpitem(dbp, h, pgno, i, 0, flags, &himark, NULL);
         /* If this returned a fatality, it's time to break. */
         if (ret == DB_VERIFY_FATAL) {
@@ -841,18 +841,18 @@ keydata:
                 break;
             case H_DUPLICATE:
                 /*
-				 * This is an on-page duplicate item, iterate
-				 * over the duplicate set, printing out
-				 * key/data pairs.
-				 */
+                 * This is an on-page duplicate item, iterate
+                 * over the duplicate set, printing out
+                 * key/data pairs.
+                 */
                 len = LEN_HKEYDATA(dbp, h, dbp->pgsize, i);
                 /*
-				 * If this item is at an even index it must be
-				 * a key item and it should never be of type
-				 * H_DUPLICATE. If we are in aggressive mode,
-				 * print the item out as a normal key, and let
-				 * the user resolve the discrepancy.
-				 */
+                 * If this item is at an even index it must be
+                 * a key item and it should never be of type
+                 * H_DUPLICATE. If we are in aggressive mode,
+                 * print the item out as a normal key, and let
+                 * the user resolve the discrepancy.
+                 */
                 if (i % 2 == 0) {
                     err_ret = ret;
                     if (LF_ISSET(DB_AGGRESSIVE))
@@ -861,19 +861,19 @@ keydata:
                 }
 
                 /*
-				 * Check to ensure that the item size is
-				 * greater than the smallest possible on page
-				 * duplicate.
-				 */
+                 * Check to ensure that the item size is
+                 * greater than the smallest possible on page
+                 * duplicate.
+                 */
                 if (len < HKEYDATA_SIZE(2 * sizeof(db_indx_t))) {
                     err_ret = DB_VERIFY_BAD;
                     continue;
                 }
 
                 /*
-				 * Copy out the key from the dbt, it is still
-				 * present from the previous pass.
-				 */
+                 * Copy out the key from the dbt, it is still
+                 * present from the previous pass.
+                 */
                 memset(&key_dbt, 0, sizeof(key_dbt));
                 if ((ret = __os_malloc(dbp->env, dbt.size, &key_buf)) != 0)
                     return ret;
@@ -886,11 +886,11 @@ keydata:
                 for (tlen = 0; tlen + sizeof(db_indx_t) < len;
                      tlen += dlen + 2 * sizeof(db_indx_t)) {
                     /*
-					 * Print the key for every duplicate
-					 * item. Except the first dup, since
-					 * the key was already output once by
-					 * the previous iteration.
-					 */
+                     * Print the key for every duplicate
+                     * item. Except the first dup, since
+                     * the key was already output once by
+                     * the previous iteration.
+                     */
                     if (tlen != 0) {
                         if ((ret = __db_vrfy_prdbt(&key_dbt, 0, " ", handle, callback, 0, 0,
                                                    vdp)) != 0)
@@ -900,9 +900,9 @@ keydata:
                     memcpy(&dlen, p, sizeof(db_indx_t));
                     p += sizeof(db_indx_t);
                     /*
-					 * If dlen is too long, print all the
-					 * rest of the dup set in a chunk.
-					 */
+                     * If dlen is too long, print all the
+                     * rest of the dup set in a chunk.
+                     */
                     if (dlen + tlen + sizeof(db_indx_t) > len) {
                         dlen = len - (tlen + sizeof(db_indx_t));
                         err_ret = DB_VERIFY_BAD;
@@ -948,9 +948,9 @@ int __ham_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, HMETA *hmeta, uint32_t flags, DB
     int ret, val;
 
     /*
-	 * We don't really need flags, but leave them for consistency with
-	 * __bam_meta2pgset.
-	 */
+     * We don't really need flags, but leave them for consistency with
+     * __bam_meta2pgset.
+     */
     ip = vdp->thread_info;
 
     DB_ASSERT(dbp->env, pgset != NULL);
@@ -959,27 +959,27 @@ int __ham_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, HMETA *hmeta, uint32_t flags, DB
     totpgs = 0;
 
     /*
-	 * Loop through all the buckets, pushing onto pgset the corresponding
-	 * page(s) for each one.
-	 */
+     * Loop through all the buckets, pushing onto pgset the corresponding
+     * page(s) for each one.
+     */
     for (bucket = 0; bucket <= hmeta->max_bucket; bucket++) {
         pgno = BS_TO_PAGE(bucket, hmeta->spares);
 
         /*
-		 * We know the initial pgno is safe because the spares array has
-		 * been verified.
-		 *
-		 * Safely walk the list of pages in this bucket.
-		 */
+         * We know the initial pgno is safe because the spares array has
+         * been verified.
+         *
+         * Safely walk the list of pages in this bucket.
+         */
         for (;;) {
             if ((ret = __memp_fget(mpf, &pgno, ip, NULL, 0, &h)) != 0)
                 return ret;
             if (TYPE(h) == P_HASH || TYPE(h) == P_HASH_UNSORTED) {
 
                 /*
-				 * Make sure we don't go past the end of
-				 * pgset.
-				 */
+                 * Make sure we don't go past the end of
+                 * pgset.
+                 */
                 if (++totpgs > vdp->last_pgno) {
                     (void)__memp_fput(mpf, ip, h, dbp->priority);
                     return DB_VERIFY_BAD;
@@ -1001,9 +1001,9 @@ int __ham_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, HMETA *hmeta, uint32_t flags, DB
                 break;
 
             /*
-			 * If we've touched this page before, we have a cycle;
-			 * go on to the next bucket.
-			 */
+             * If we've touched this page before, we have a cycle;
+             * go on to the next bucket.
+             */
             if ((ret = __db_vrfy_pgset_get(pgset, vdp->thread_info, vdp->txn, pgno, &val)) != 0)
                 return ret;
             if (val != 0)
@@ -1031,10 +1031,10 @@ static int __ham_dups_unsorted(DB *dbp, uint8_t *buf, uint32_t len)
     func = (dbp->dup_compare == NULL) ? __bam_defcmp : dbp->dup_compare;
 
     /*
-	 * Loop through the dup set until we hit the end or we find
-	 * a pair of dups that's out of order.  b is always the current
-	 * dup, a the one before it.
-	 */
+     * Loop through the dup set until we hit the end or we find
+     * a pair of dups that's out of order.  b is always the current
+     * dup, a the one before it.
+     */
     for (offset = 0; offset < len; offset += DUP_SIZE(dlen)) {
         memcpy(&dlen, buf + offset, sizeof(db_indx_t));
         b.data = buf + offset + sizeof(db_indx_t);

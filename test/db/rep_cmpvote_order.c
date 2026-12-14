@@ -143,56 +143,56 @@ uint32_t data_gen, flags, gen, tiebreaker;
     cmp = LOG_COMPARE(lsnp, &rep->w_lsn);
 
     /*
-	 * Choose the election winner by a single TOTAL ORDER, so that every
-	 * site that tallies the same set of votes picks the same winner no
-	 * matter what order the votes arrived in.  The previous code (1) made
-	 * the first vote the winner outright and (2) let its last arm (equal
-	 * LSN => higher priority / tiebreaker) fire REGARDLESS of data_gen, so
-	 * a vote with an OLDER data_gen but an equal LSN and a higher priority
-	 * or tiebreaker could beat a vote with a NEWER data_gen.  Both make the
-	 * result order-dependent; (2) can elect a site with older data and roll
-	 * back a commit the newer site already had -- a durability bug, not
-	 * just a failure to settle.  The order below is the lexicographic one
-	 * the comment has always claimed, now applied uniformly:
-	 *
-	 *   1. electable beats not-electable;
-	 *   2. non-zero priority beats zero priority (mixed-version case: an
-	 *      old site sets priority 0 but ELECTABLE so it can still vote,
-	 *      yet a current-version non-zero-priority site should win);
-	 *   3. higher data_gen (more recent generation of data) wins;
-	 *   4. higher LSN wins;
-	 *   5. higher priority value wins;
-	 *   6. higher tiebreaker wins;
-	 *   7. higher eid wins -- the final discriminator, so the order is
-	 *      TOTAL on this site even if two votes tie on everything above.
-	 *      eids are local (repmgr numbers sites in the order it learns of
-	 *      them; base API eids are the application's), so this step makes
-	 *      each site independent of arrival order but does not make
-	 *      different sites agree.  The random 32-bit tiebreaker does that,
-	 *      except on an exact collision; a collision costs at most an
-	 *      extra election round, never a second master.
-	 *
-	 * A vote is electable iff it has non-zero priority OR carries the
-	 * ELECTABLE flag (the mixed-version semantics the comment describes).
-	 * rep->sites is the arrival position of this vote (__rep_tally does
-	 * (*countp)++ before calling us), so sites==1 is the first vote of this
-	 * election; it is compared against an empty winner the same way as the
-	 * rest, so there is no first-vote special case to make the choice
-	 * order-dependent.  (rep->winner is NOT reset between elections, so we
-	 * key the "empty winner" test off sites==1, not off rep->winner.)  A
-	 * non-electable vote never becomes the winner, so whenever there is a
-	 * running winner (sites>1) it is electable.
-	 */
+     * Choose the election winner by a single TOTAL ORDER, so that every
+     * site that tallies the same set of votes picks the same winner no
+     * matter what order the votes arrived in.  The previous code (1) made
+     * the first vote the winner outright and (2) let its last arm (equal
+     * LSN => higher priority / tiebreaker) fire REGARDLESS of data_gen, so
+     * a vote with an OLDER data_gen but an equal LSN and a higher priority
+     * or tiebreaker could beat a vote with a NEWER data_gen.  Both make the
+     * result order-dependent; (2) can elect a site with older data and roll
+     * back a commit the newer site already had -- a durability bug, not
+     * just a failure to settle.  The order below is the lexicographic one
+     * the comment has always claimed, now applied uniformly:
+     *
+     *   1. electable beats not-electable;
+     *   2. non-zero priority beats zero priority (mixed-version case: an
+     *      old site sets priority 0 but ELECTABLE so it can still vote,
+     *      yet a current-version non-zero-priority site should win);
+     *   3. higher data_gen (more recent generation of data) wins;
+     *   4. higher LSN wins;
+     *   5. higher priority value wins;
+     *   6. higher tiebreaker wins;
+     *   7. higher eid wins -- the final discriminator, so the order is
+     *      TOTAL on this site even if two votes tie on everything above.
+     *      eids are local (repmgr numbers sites in the order it learns of
+     *      them; base API eids are the application's), so this step makes
+     *      each site independent of arrival order but does not make
+     *      different sites agree.  The random 32-bit tiebreaker does that,
+     *      except on an exact collision; a collision costs at most an
+     *      extra election round, never a second master.
+     *
+     * A vote is electable iff it has non-zero priority OR carries the
+     * ELECTABLE flag (the mixed-version semantics the comment describes).
+     * rep->sites is the arrival position of this vote (__rep_tally does
+     * (*countp)++ before calling us), so sites==1 is the first vote of this
+     * election; it is compared against an empty winner the same way as the
+     * rest, so there is no first-vote special case to make the choice
+     * order-dependent.  (rep->winner is NOT reset between elections, so we
+     * key the "empty winner" test off sites==1, not off rep->winner.)  A
+     * non-electable vote never becomes the winner, so whenever there is a
+     * running winner (sites>1) it is electable.
+     */
     electable = (priority != 0 || LF_ISSET(REPCTL_ELECTABLE));
 
     if (rep->sites == 1) {
         /*
-		 * First vote: an electable vote becomes the winner; a
-		 * non-electable one leaves the winner empty.  We must set the
-		 * winner fields explicitly (they are stale from a prior
-		 * election), so handle this case directly rather than via the
-		 * "better" comparison below.
-		 */
+         * First vote: an electable vote becomes the winner; a
+         * non-electable one leaves the winner empty.  We must set the
+         * winner fields explicitly (they are stale from a prior
+         * election), so handle this case directly rather than via the
+         * "better" comparison below.
+         */
         if (electable) {
             rep->winner = eid;
             rep->w_priority = priority;
@@ -212,14 +212,14 @@ uint32_t data_gen, flags, gen, tiebreaker;
     }
 
     /*
-	 * sites>1: compare this vote against the running (electable) winner by
-	 * the total order.  A non-electable vote never displaces the winner.
-	 */
+     * sites>1: compare this vote against the running (electable) winner by
+     * the total order.  A non-electable vote never displaces the winner.
+     */
     if (!electable)
         better = 0;
     else if (rep->winner == DB_EID_INVALID)
         /* Winner slot is empty (every earlier vote was non-electable):
-		 * any electable vote takes it. */
+         * any electable vote takes it. */
         better = 1;
     else if ((priority != 0) != (rep->w_priority != 0))
         /* 2: non-zero priority beats zero priority. */
@@ -238,7 +238,7 @@ uint32_t data_gen, flags, gen, tiebreaker;
         better = (tiebreaker > rep->w_tiebreaker);
     else
         /* 7: higher eid wins -- local, so it fixes the order on this
-		 * site only (see step 7 above). */
+         * site only (see step 7 above). */
         better = (eid > rep->winner);
 
     if (better) {
@@ -358,11 +358,11 @@ static void check(const char *name, const struct vote *v, int n)
 int main(void)
 {
     /*
-	 * Vectors captured from real sites (test/rep/E1-FINDINGS.md): three
-	 * electable sites, EQUAL last-commit LSN 1/16402, data_gen A=2, B=C=3.
-	 * A (the stale site) carries a higher priority/tiebreaker; B,C are the
-	 * newer sites.  A correct total order must elect a data_gen-3 site.
-	 */
+     * Vectors captured from real sites (test/rep/E1-FINDINGS.md): three
+     * electable sites, EQUAL last-commit LSN 1/16402, data_gen A=2, B=C=3.
+     * A (the stale site) carries a higher priority/tiebreaker; B,C are the
+     * newer sites.  A correct total order must elect a data_gen-3 site.
+     */
     DB_LSN X = {1, 16402};
     struct vote three[3] = {
         /* A: stale (data_gen 2), high priority + high tiebreaker. */
@@ -378,7 +378,7 @@ int main(void)
         {3, {1, 16402}, 10, 3, 3, 0x10000000u, REPCTL_ELECTABLE},
     };
     /* Equal-everything-but-tiebreaker at the SAME data_gen (the clean
-	 * like-priority case the old code already handled; must stay stable). */
+     * like-priority case the old code already handled; must stay stable). */
     struct vote tie[3] = {
         {2, {1, 16402}, 50, 3, 3, 0x11111111u, REPCTL_ELECTABLE},
         {3, {1, 16402}, 50, 3, 3, 0x22222222u, REPCTL_ELECTABLE},

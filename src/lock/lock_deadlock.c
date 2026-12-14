@@ -119,9 +119,9 @@ int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
     int pri_set, ret, status;
 
     /*
-	 * If this environment is a replication client, then we must use the
-	 * MINWRITE detection discipline.
-	 */
+     * If this environment is a replication client, then we must use the
+     * MINWRITE detection discipline.
+     */
     if (IS_REP_CLIENT(env))
         atype = DB_LOCK_MINWRITE;
 
@@ -176,25 +176,25 @@ int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
         return ret;
 
     /*
-	 * We need the cur_maxid from the txn region as well.  This used to
-	 * take TXN_SYSTEM_LOCK just to read it.  That latch is
-	 * renv->mtx_regenv -- the log/txn latch -- and the detector runs on
-	 * EVERY blocking lock request, so the read cost 0.6-0.8 acquisitions
-	 * and 3-7% of all that latch's waits per TPROC-C commit at t >= 8
-	 * (RFC 0015 E1, measured with DB_REGENV_PROF).
-	 *
-	 * A latch buys nothing here.  cur_maxid is an aligned uint32_t,
-	 * written only under TXN_SYSTEM_LOCK (txn.c __txn_recycle_id,
-	 * txn_region.c __txn_id_set), so a relaxed atomic load cannot tear;
-	 * and the value is only a tie-breaker for "oldest"/"youngest" victim
-	 * selection (__dd_isolder), which the original code already accepted
-	 * could be stale ("we simply unlock the lock region and then lock the
-	 * txn region ... We're willing to return the wrong answer for
-	 * 'oldest' or 'youngest' in those rare circumstances").  The window
-	 * is the same; only the latch is gone.  A volatile load rather than
-	 * __atomic_load_n because this file is also built by MSVC
-	 * (build_windows); it is the same single aligned 32-bit load.
-	 */
+     * We need the cur_maxid from the txn region as well.  This used to
+     * take TXN_SYSTEM_LOCK just to read it.  That latch is
+     * renv->mtx_regenv -- the log/txn latch -- and the detector runs on
+     * EVERY blocking lock request, so the read cost 0.6-0.8 acquisitions
+     * and 3-7% of all that latch's waits per TPROC-C commit at t >= 8
+     * (RFC 0015 E1, measured with DB_REGENV_PROF).
+     *
+     * A latch buys nothing here.  cur_maxid is an aligned uint32_t,
+     * written only under TXN_SYSTEM_LOCK (txn.c __txn_recycle_id,
+     * txn_region.c __txn_id_set), so a relaxed atomic load cannot tear;
+     * and the value is only a tie-breaker for "oldest"/"youngest" victim
+     * selection (__dd_isolder), which the original code already accepted
+     * could be stale ("we simply unlock the lock region and then lock the
+     * txn region ... We're willing to return the wrong answer for
+     * 'oldest' or 'youngest' in those rare circumstances").  The window
+     * is the same; only the latch is gone.  A volatile load rather than
+     * __atomic_load_n because this file is also built by MSVC
+     * (build_windows); it is the same single aligned 32-bit load.
+     */
     if (TXN_ON(env))
         txn_max =
             *(volatile uint32_t *)&((DB_TXNREGION *)env->tx_handle->reginfo.primary)->cur_maxid;
@@ -209,19 +209,19 @@ int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
         limit = killid;
 
         /*
-		 * There are cases in which our general algorithm will
-		 * fail.  Returning 1 from verify indicates that the
-		 * particular locker is not only involved in a deadlock,
-		 * but that killing him will allow others to make forward
-		 * progress.  Unfortunately, there are cases where we need
-		 * to abort someone, but killing them will not necessarily
-		 * ensure forward progress (imagine N readers all trying to
-		 * acquire a write lock).
-		 * killid is only set to lockers that pass the db_verify test.
-		 * keeper will hold the best candidate even if it does
-		 * not pass db_verify.  Once we fill in killid then we do
-		 * not need a keeper, but we keep updating it anyway.
-		 */
+         * There are cases in which our general algorithm will
+         * fail.  Returning 1 from verify indicates that the
+         * particular locker is not only involved in a deadlock,
+         * but that killing him will allow others to make forward
+         * progress.  Unfortunately, there are cases where we need
+         * to abort someone, but killing them will not necessarily
+         * ensure forward progress (imagine N readers all trying to
+         * acquire a write lock).
+         * killid is only set to lockers that pass the db_verify test.
+         * keeper will hold the best candidate even if it does
+         * not pass db_verify.  Once we fill in killid then we do
+         * not need a keeper, but we keep updating it anyway.
+         */
 
         keeper = idmap[killid].in_abort == 0 ? killid : BAD_KILLID;
         if (keeper == BAD_KILLID ||
@@ -233,26 +233,26 @@ int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
             goto dokill;
 
         /*
-		 * Start with the id that we know is deadlocked, then examine
-		 * all other set bits and see if any are a better candidate
-		 * for abortion and they are genuinely part of the deadlock.
-		 * The definition of "best":
-		 *	MAXLOCKS: maximum count
-		 *	MAXWRITE: maximum write count
-		 *	MINLOCKS: minimum count
-		 *	MINWRITE: minimum write count
-		 *	OLDEST: smallest id
-		 *	YOUNGEST: largest id
-		 */
+         * Start with the id that we know is deadlocked, then examine
+         * all other set bits and see if any are a better candidate
+         * for abortion and they are genuinely part of the deadlock.
+         * The definition of "best":
+         *	MAXLOCKS: maximum count
+         *	MAXWRITE: maximum write count
+         *	MINLOCKS: minimum count
+         *	MINWRITE: minimum write count
+         *	OLDEST: smallest id
+         *	YOUNGEST: largest id
+         */
         for (i = (limit + 1) % nlockers; i != limit; i = (i + 1) % nlockers) {
             if (!ISSET_MAP(*deadp, i) || idmap[i].in_abort)
                 continue;
 
             /*
-			 * Determine if we have a verified candidate
-			 * in killid, if not then compare with the
-			 * non-verified candidate in keeper.
-			 */
+             * Determine if we have a verified candidate
+             * in killid, if not then compare with the
+             * non-verified candidate in keeper.
+             */
             if (killid == BAD_KILLID) {
                 if (keeper == BAD_KILLID)
                     goto use_next;
@@ -311,10 +311,10 @@ dokill:
                 continue;
             else {
                 /*
-				 * Removing a single locker will not
-				 * break the deadlock, signal to run
-				 * detection again.
-				 */
+                 * Removing a single locker will not
+                 * break the deadlock, signal to run
+                 * detection again.
+                 */
                 region->need_dd = 1;
                 killid = keeper;
             }
@@ -325,12 +325,12 @@ dokill:
             break;
 
         /*
-		 * It's possible that the lock was already aborted; this isn't
-		 * necessarily a problem, so do not treat it as an error. If
-		 * the txn was aborting and deadlocked trying to upgrade
-		 * a was_write lock, the detector should be run again or
-		 * the deadlock might persist.
-		 */
+         * It's possible that the lock was already aborted; this isn't
+         * necessarily a problem, so do not treat it as an error. If
+         * the txn was aborting and deadlocked trying to upgrade
+         * a was_write lock, the detector should be run again or
+         * the deadlock might persist.
+         */
         if (status != 0) {
             if (status != DB_ALREADY_ABORTED)
                 __db_errx(env, DB_STR_A("2049", "warning: unable to abort locker %lx", "%lx"),
@@ -392,13 +392,13 @@ static int __dd_build(ENV *env, uint32_t atype, uint32_t **bmp, uint32_t *nlocke
     timespecclear(&min_timeout);
 
     /*
-	 * While we always check for expired timeouts, if we are called with
-	 * DB_LOCK_EXPIRE, then we are only checking for timeouts (i.e., not
-	 * doing deadlock detection at all).  If we aren't doing real deadlock
-	 * detection, then we can skip a significant, amount of the processing.
-	 * In particular we do not build the conflict array and our caller
-	 * needs to expect this.
-	 */
+     * While we always check for expired timeouts, if we are called with
+     * DB_LOCK_EXPIRE, then we are only checking for timeouts (i.e., not
+     * doing deadlock detection at all).  If we aren't doing real deadlock
+     * detection, then we can skip a significant, amount of the processing.
+     * In particular we do not build the conflict array and our caller
+     * needs to expect this.
+     */
     LOCK_SYSTEM_LOCK(lt, region);
     if (atype == DB_LOCK_EXPIRE) {
 skip:
@@ -440,17 +440,17 @@ skip:
     }
 
     /*
-	 * Allocate after locking the region
-	 * to make sure the structures are large enough.
-	 */
+     * Allocate after locking the region
+     * to make sure the structures are large enough.
+     */
     LOCK_LOCKERS(env, region);
     /*
-	 * The in-use locker count is the sum of the per-stripe counts (P12).
-	 * It is exact here and STAYS exact for the walk below, because
-	 * LOCK_LOCKERS holds every stripe across both -- which matters: `count'
-	 * sizes the bitmap and id_array that the walk then indexes, and the
-	 * DB_ASSERT(id < count) in that walk is what would catch a skew.
-	 */
+     * The in-use locker count is the sum of the per-stripe counts (P12).
+     * It is exact here and STAYS exact for the walk below, because
+     * LOCK_LOCKERS holds every stripe across both -- which matters: `count'
+     * sizes the bitmap and id_array that the walk then indexes, and the
+     * DB_ASSERT(id < count) in that walk is what would catch a skew.
+     */
     count = __lock_nlockers(region);
     if (count == 0) {
         UNLOCK_LOCKERS(env, region);
@@ -487,8 +487,8 @@ skip:
     }
 
     /*
-	 * First we go through and assign each locker a deadlock detector id.
-	 */
+     * First we go through and assign each locker a deadlock detector id.
+     */
     id = 0;
     *pri_set = 0;
     /* Per-stripe in-use lists (P12): walk every one.  All are held. */
@@ -522,15 +522,15 @@ skip:
     }
 
     /*
-	 * We only need consider objects that have waiters, so we use
-	 * the list of objects with waiters (dd_objs) instead of traversing
-	 * the entire hash table.  For each object, we traverse the waiters
-	 * list and add an entry in the waitsfor matrix for each waiter/holder
-	 * combination. We don't want to lock from the DD mutex to the
-	 * hash mutex, so we drop deadlock mutex  and get the hash mutex.  Then
-	 * check to see if the object has changed.  Once we have the object
-	 * locked then locks cannot be remove and lockers cannot go away.
-	 */
+     * We only need consider objects that have waiters, so we use
+     * the list of objects with waiters (dd_objs) instead of traversing
+     * the entire hash table.  For each object, we traverse the waiters
+     * list and add an entry in the waitsfor matrix for each waiter/holder
+     * combination. We don't want to lock from the DD mutex to the
+     * hash mutex, so we drop deadlock mutex  and get the hash mutex.  Then
+     * check to see if the object has changed.  Once we have the object
+     * locked then locks cannot be remove and lockers cannot go away.
+     */
     if (0) {
         /* If an object has changed state, start over. */
 again:
@@ -550,9 +550,9 @@ again:
         }
 
         /*
-		 * First we go through and create a bit map that
-		 * represents all the holders of this object.
-		 */
+         * First we go through and create a bit map that
+         * represents all the holders of this object.
+         */
 
         CLEAR_MAP(tmpmap, nentries);
         SH_TAILQ_FOREACH(lp, &op->holders, links, __db_lock)
@@ -561,9 +561,9 @@ again:
 
             if (lockerp->dd_id == DD_INVALID_ID) {
                 /*
-				 * If the locker was not here when we started,
-				 * then it was not deadlocked at that time.
-				 */
+                 * If the locker was not here when we started,
+                 * then it was not deadlocked at that time.
+                 */
                 if (lockerp->master_locker == INVALID_ROFF)
                     continue;
                 dd = ((DB_LOCKER *)R_ADDR(&lt->reginfo, lockerp->master_locker))->dd_id;
@@ -588,17 +588,17 @@ again:
             id_array[dd].valid = 1;
 
             /*
-			 * If the holder has already been aborted, then
-			 * we should ignore it for now.
-			 */
+             * If the holder has already been aborted, then
+             * we should ignore it for now.
+             */
             if (lp->status == DB_LSTAT_HELD)
                 SET_MAP(tmpmap, dd);
         }
 
         /*
-		 * Next, for each waiter, we set its row in the matrix
-		 * equal to the map of holders we set up above.
-		 */
+         * Next, for each waiter, we set its row in the matrix
+         * equal to the map of holders we set up above.
+         */
         for (is_first = 1, lp = SH_TAILQ_FIRST(&op->waiters, __db_lock); lp != NULL;
              is_first = 0, lp = SH_TAILQ_NEXT(lp, links, __db_lock)) {
             lockerp = (DB_LOCKER *)R_ADDR(&lt->reginfo, lp->holder);
@@ -636,21 +636,21 @@ again:
             id_array[dd].valid = 1;
 
             /*
-			 * If the transaction is pending abortion, then
-			 * ignore it on this iteration.
-			 */
+             * If the transaction is pending abortion, then
+             * ignore it on this iteration.
+             */
             if (lp->status != DB_LSTAT_WAITING)
                 continue;
 
             entryp = bitmap + (nentries * dd);
             OR_MAP(entryp, tmpmap, nentries);
             /*
-			 * If this is the first waiter on the queue,
-			 * then we remove the waitsfor relationship
-			 * with oneself.  However, if it's anywhere
-			 * else on the queue, then we have to keep
-			 * it and we have an automatic deadlock.
-			 */
+             * If this is the first waiter on the queue,
+             * then we remove the waitsfor relationship
+             * with oneself.  However, if it's anywhere
+             * else on the queue, then we have to keep
+             * it and we have an automatic deadlock.
+             */
             if (is_first) {
                 if (ISSET_MAP(entryp, dd))
                     id_array[dd].self_wait = 1;
@@ -664,16 +664,16 @@ again:
     UNLOCK_DD(env, region);
 
     /*
-	 * Now for each locker, record its last lock and set abort status.
-	 * We need to look at the heldby list carefully.  We have the LOCKERS
-	 * locked so they cannot go away.  The lock at the head of the
-	 * list can be removed by locking the object it points at.
-	 * Since lock memory is not freed if we get a lock we can look
-	 * at it safely but SH_LIST_FIRST is not atomic, so we check that
-	 * the list has not gone empty during that macro. We check abort
-	 * status after building the bit maps so that we will not detect
-	 * a blocked transaction without noting that it is already aborting.
-	 */
+     * Now for each locker, record its last lock and set abort status.
+     * We need to look at the heldby list carefully.  We have the LOCKERS
+     * locked so they cannot go away.  The lock at the head of the
+     * list can be removed by locking the object it points at.
+     * Since lock memory is not freed if we get a lock we can look
+     * at it safely but SH_LIST_FIRST is not atomic, so we check that
+     * the list has not gone empty during that macro. We check abort
+     * status after building the bit maps so that we will not detect
+     * a blocked transaction without noting that it is already aborting.
+     */
     for (id = 0; id < count; id++) {
         if (!id_array[id].valid)
             continue;
@@ -681,10 +681,10 @@ again:
             continue;
 
         /*
-		 * If this is a master transaction, try to
-		 * find one of its children's locks first,
-		 * as they are probably more recent.
-		 */
+         * If this is a master transaction, try to
+         * find one of its children's locks first,
+         * as they are probably more recent.
+         */
         child = SH_LIST_FIRST(&lockerp->child_locker, __db_locker);
         if (child != NULL) {
             do {
@@ -742,9 +742,9 @@ get_lock:
     LOCK_SYSTEM_UNLOCK(lt, region);
 
     /*
-	 * Now we can release everything except the bitmap matrix that we
-	 * created.
-	 */
+     * Now we can release everything except the bitmap matrix that we
+     * created.
+     */
     *nlockers = id;
     *idmap = id_array;
     *bmp = bitmap;
@@ -772,9 +772,9 @@ static int __dd_find(ENV *env, uint32_t *bmp, locker_info *idmap, uint32_t nlock
         return ret;
 
     /*
-	 * For each locker, OR in the bits from the lockers on which that
-	 * locker is waiting.
-	 */
+     * For each locker, OR in the bits from the lockers on which that
+     * locker is waiting.
+     */
     for (mymap = bmp, i = 0; i < nlockers; i++, mymap += nalloc) {
         if (!idmap[i].valid)
             continue;
@@ -792,9 +792,9 @@ static int __dd_find(ENV *env, uint32_t *bmp, locker_info *idmap, uint32_t nlock
             if (ndead + 2 >= ndeadalloc) {
                 ndeadalloc <<= 1;
                 /*
-				 * If the alloc fails, then simply return the
-				 * deadlocks that we already have.
-				 */
+                 * If the alloc fails, then simply return the
+                 * deadlocks that we already have.
+                 */
                 if (__os_realloc(env, ndeadalloc * sizeof(uint32_t *), &retp) != 0) {
                     retp[ndead] = NULL;
                     *deadp = retp;
@@ -835,9 +835,9 @@ static int __dd_abort(ENV *env, locker_info *info, int *statusp)
     LOCK_LOCKERS(env, region);
 
     /*
-	 * Get the locker.  If it's gone or was aborted while we were
-	 * detecting, return that.
-	 */
+     * Get the locker.  If it's gone or was aborted while we were
+     * detecting, return that.
+     */
     if ((ret = __lock_getlocker_int(lt, info->last_locker_id, 0, &lockerp)) != 0)
         goto err;
     if (lockerp == NULL || F_ISSET(lockerp, DB_LOCKER_INABORT)) {
@@ -846,10 +846,10 @@ static int __dd_abort(ENV *env, locker_info *info, int *statusp)
     }
 
     /*
-	 * Find the locker's last lock.  It is possible for this lock to have
-	 * been freed, either though a timeout or another detector run.
-	 * First lock the lock object so it is stable.
-	 */
+     * Find the locker's last lock.  It is possible for this lock to have
+     * been freed, either though a timeout or another detector run.
+     * First lock the lock object so it is stable.
+     */
 
     OBJECT_LOCK_NDX(lt, region, info->last_ndx);
     if ((lockp = SH_LIST_FIRST(&lockerp->heldby, __db_lock)) == NULL) {
@@ -871,10 +871,10 @@ static int __dd_abort(ENV *env, locker_info *info, int *statusp)
     SH_TAILQ_REMOVE(&sh_obj->waiters, lockp, links, __db_lock);
 
     /*
-	 * Either the waiters list is now empty, in which case we remove
-	 * it from dd_objs, or it is not empty, in which case we need to
-	 * do promotion.
-	 */
+     * Either the waiters list is now empty, in which case we remove
+     * it from dd_objs, or it is not empty, in which case we need to
+     * do promotion.
+     */
     if (SH_TAILQ_FIRST(&sh_obj->waiters, __db_lock) == NULL) {
         LOCK_DD(env, region);
         SH_TAILQ_REMOVE(&region->dd_objs, sh_obj, dd_links, __db_lockobj);
@@ -937,14 +937,14 @@ static int __dd_verify(locker_info *idmap, uint32_t *deadmap, uint32_t *tmpmap, 
     memset(tmpmap, 0, sizeof(uint32_t) * nalloc);
 
     /*
-	 * In order for "which" to be actively involved in
-	 * the deadlock, removing him from the evaluation
-	 * must remove the deadlock.  So, we OR together everyone
-	 * except which; if all the participants still have their
-	 * bits set, then the deadlock persists and which does
-	 * not participate.  If the deadlock does not persist
-	 * then "which" does participate.
-	 */
+     * In order for "which" to be actively involved in
+     * the deadlock, removing him from the evaluation
+     * must remove the deadlock.  So, we OR together everyone
+     * except which; if all the participants still have their
+     * bits set, then the deadlock persists and which does
+     * not participate.  If the deadlock does not persist
+     * then "which" does participate.
+     */
     count = 0;
     for (j = 0; j < nlockers; j++) {
         if (!ISSET_MAP(deadmap, j) || j == which)
@@ -954,11 +954,11 @@ static int __dd_verify(locker_info *idmap, uint32_t *deadmap, uint32_t *tmpmap, 
         tmap = origmap + (nalloc * j);
 
         /*
-		 * We special case the first waiter who is also a holder, so
-		 * we don't automatically call that a deadlock.  However, if
-		 * it really is a deadlock, we need the bit set now so that
-		 * we treat the first waiter like other waiters.
-		 */
+         * We special case the first waiter who is also a holder, so
+         * we don't automatically call that a deadlock.  However, if
+         * it really is a deadlock, we need the bit set now so that
+         * we treat the first waiter like other waiters.
+         */
         if (idmap[j].self_wait)
             SET_MAP(tmap, j);
         OR_MAP(tmpmap, tmap, nalloc);
@@ -969,9 +969,9 @@ static int __dd_verify(locker_info *idmap, uint32_t *deadmap, uint32_t *tmpmap, 
         return 1;
 
     /*
-	 * Now check the resulting map and see whether
-	 * all participants still have their bit set.
-	 */
+     * Now check the resulting map and see whether
+     * all participants still have their bit set.
+     */
     for (j = 0; j < nlockers; j++) {
         if (!ISSET_MAP(deadmap, j) || j == which)
             continue;
@@ -1004,14 +1004,14 @@ static int __dd_isolder(uint32_t a, uint32_t b, uint32_t lock_max, uint32_t txn_
         max = lock_max;
 
     /*
-	 * We can't get a 100% correct ordering, because we don't know
-	 * where the current interval started and if there were older
-	 * lockers outside the interval.  We do the best we can.
-	 */
+     * We can't get a 100% correct ordering, because we don't know
+     * where the current interval started and if there were older
+     * lockers outside the interval.  We do the best we can.
+     */
 
     /*
-	 * Check for a wrapped case with ids above max.
-	 */
+     * Check for a wrapped case with ids above max.
+     */
     if (a > max && b < max)
         return 1;
     if (b > max && a < max)

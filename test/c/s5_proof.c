@@ -114,22 +114,22 @@ static int dump_lockers(ENV *env, const char *tag)
     nstuck = nseen = 0;
 
     /*
-	 * ENV_ENTER is REQUIRED, not hygiene.  This function takes
-	 * LOCK_LOCKERS, and the dead child still holds that mutex, so the
-	 * acquisition goes down __db_pthread_mutex_lock's failchk arm
-	 * (mut_pthread.c:386), which calls __env_set_state(THREAD_VERIFY).
-	 * That asserts `ip != NULL' -- and without ENV_ENTER this thread has no
-	 * entry in the thread table, so it aborts:
-	 *
-	 *   BDB0059 assert failure: env_failchk.c/458:
-	 *       "ip != NULL && ip->dbth_state != THREAD_OUT"
-	 *
-	 * This cost me a false PASS: the first build I validated against was
-	 * configured WITHOUT --enable-diagnostic, where DB_ASSERT compiles to
-	 * nothing, so the test passed while the misuse was still there.  A
-	 * pristine --enable-diagnostic build is what caught it.  Any test that
-	 * reaches into a region directly needs this.
-	 */
+     * ENV_ENTER is REQUIRED, not hygiene.  This function takes
+     * LOCK_LOCKERS, and the dead child still holds that mutex, so the
+     * acquisition goes down __db_pthread_mutex_lock's failchk arm
+     * (mut_pthread.c:386), which calls __env_set_state(THREAD_VERIFY).
+     * That asserts `ip != NULL' -- and without ENV_ENTER this thread has no
+     * entry in the thread table, so it aborts:
+     *
+     *   BDB0059 assert failure: env_failchk.c/458:
+     *       "ip != NULL && ip->dbth_state != THREAD_OUT"
+     *
+     * This cost me a false PASS: the first build I validated against was
+     * configured WITHOUT --enable-diagnostic, where DB_ASSERT compiles to
+     * nothing, so the test passed while the misuse was still there.  A
+     * pristine --enable-diagnostic build is what caught it.  Any test that
+     * reaches into a region directly needs this.
+     */
     ENV_ENTER(env, ip);
     LOCK_LOCKERS(env, lrp);
     for (i = 0; i < lrp->locker_t_size; i++)
@@ -152,11 +152,11 @@ static int dump_lockers(ENV *env, const char *tag)
 
             nseen++;
             /*
-			 * Does heldby contain anything the DB_LOCK_PUT_READ
-			 * pass would actually release?  That pass releases
-			 * only DB_LOCK_READ and DB_LOCK_READ_UNCOMMITTED
-			 * (lock.c:569-571, writes==0 for PUT_READ).
-			 */
+             * Does heldby contain anything the DB_LOCK_PUT_READ
+             * pass would actually release?  That pass releases
+             * only DB_LOCK_READ and DB_LOCK_READ_UNCOMMITTED
+             * (lock.c:569-571, writes==0 for PUT_READ).
+             */
             allnonread = 1;
             nheld = 0;
             SH_LIST_FOREACH(lp, &lip->heldby, locker_links, __db_lock)
@@ -175,12 +175,12 @@ static int dump_lockers(ENV *env, const char *tag)
             printf("%s ", modestr(lp->mode));
 
             /*
-			 * __lock_failchk frees the locker only when
-			 * id < TXN_MINIMUM.  A transactional one is left to
-			 * __txn_failchk -- but failchk still did `goto retry`
-			 * because heldby was non-empty, so if nothing was
-			 * released the walk restarts unchanged.
-			 */
+             * __lock_failchk frees the locker only when
+             * id < TXN_MINIMUM.  A transactional one is left to
+             * __txn_failchk -- but failchk still did `goto retry`
+             * because heldby was non-empty, so if nothing was
+             * released the walk restarts unchanged.
+             */
             printf("| would_free=%s\n", txnal ? "NO (txnal)" : "yes");
             if (txnal && allnonread && nheld > 0) {
                 nstuck++;
@@ -246,11 +246,11 @@ int main(int argc, char *argv[])
     (void)dbp->close(dbp, 0);
 
     /*
-	 * One child: take a SIREAD marker under a serializable txn (a pure
-	 * READ-ONLY snapshot-safe transaction, so heldby ends up holding
-	 * SIREAD and NOTHING a PUT_READ would release) and die on SIGKILL
-	 * with the transaction open.
-	 */
+     * One child: take a SIREAD marker under a serializable txn (a pure
+     * READ-ONLY snapshot-safe transaction, so heldby ends up holding
+     * SIREAD and NOTHING a PUT_READ would release) and die on SIGKILL
+     * with the transaction open.
+     */
     (void)fflush(NULL);
     if ((kid = fork()) == 0) {
         DB *cdbp;
@@ -286,16 +286,16 @@ int main(int argc, char *argv[])
     }
     (void)waitpid(kid, &status, 0);
     /*
-	 * The child must have died FROM THE SIGKILL it raised itself.  If it
-	 * exited normally instead, it bailed out of its own setup -- most
-	 * likely because txn_begin rejected DB_TXN_SERIALIZABLE on a build
-	 * without SSI ("BDB0055 illegal flag specified to txn_begin") -- and
-	 * there is no dead locker for failchk to trip over.  Continuing would
-	 * then assert inside __env_failchk, which is a HARNESS failure wearing
-	 * the costume of an engine bug: exactly what happened the first time
-	 * this ran against a non-diagnostic build dir.  SKIP with a reason
-	 * rather than report a defect that was never observed.
-	 */
+     * The child must have died FROM THE SIGKILL it raised itself.  If it
+     * exited normally instead, it bailed out of its own setup -- most
+     * likely because txn_begin rejected DB_TXN_SERIALIZABLE on a build
+     * without SSI ("BDB0055 illegal flag specified to txn_begin") -- and
+     * there is no dead locker for failchk to trip over.  Continuing would
+     * then assert inside __env_failchk, which is a HARNESS failure wearing
+     * the costume of an engine bug: exactly what happened the first time
+     * this ran against a non-diagnostic build dir.  SKIP with a reason
+     * rather than report a defect that was never observed.
+     */
     if (!WIFSIGNALED(status)) {
         printf("VERDICT s5_failchk_spin SKIP child exited %d without "
                "being killed; DB_TXN_SERIALIZABLE is probably unavailable "
@@ -312,13 +312,13 @@ int main(int argc, char *argv[])
     printf("  non_progress_shapes=%d\n", stuck);
 
     /*
-	 * CALL IT.  Whether failchk terminates is the whole question, so it
-	 * must be measured, not predicted from the table dump.  SIGALRM
-	 * bounds the spin: without the fix this alarm is what ends the run,
-	 * and the handler says so.  stdout is line-buffered and the BDB2053
-	 * flood goes to the error stream, so a spin is also visible as log
-	 * growth -- but the alarm is the verdict.
-	 */
+     * CALL IT.  Whether failchk terminates is the whole question, so it
+     * must be measured, not predicted from the table dump.  SIGALRM
+     * bounds the spin: without the fix this alarm is what ends the run,
+     * and the handler says so.  stdout is line-buffered and the BDB2053
+     * flood goes to the error stream, so a spin is also visible as log
+     * growth -- but the alarm is the verdict.
+     */
     printf("\n  calling DB_ENV->failchk (SIGALRM bound: %d s)\n", ALARM_SECS);
     (void)fflush(stdout);
     (void)signal(SIGALRM, on_alarm);
@@ -329,10 +329,10 @@ int main(int argc, char *argv[])
     (void)dump_lockers(env, "after");
 
     /*
-	 * Termination is the pass criterion.  DB_RUNRECOVERY is a legitimate
-	 * answer (a dead non-transactional locker with write locks); a HANG
-	 * is not an answer at all.
-	 */
+     * Termination is the pass criterion.  DB_RUNRECOVERY is a legitimate
+     * answer (a dead non-transactional locker with write locks); a HANG
+     * is not an answer at all.
+     */
     if (ret == 0 || ret == DB_RUNRECOVERY)
         printf("  VERDICT s5_failchk_spin PASS failchk TERMINATED "
                "(ret=%d) with %d non-progress-shaped locker(s) present, "

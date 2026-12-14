@@ -138,13 +138,13 @@ int main(int argc, char *argv[])
     free(data.data);
 
     /*
-	 * Mechanical proof that the ONE lock a read descent takes is on the
-	 * LEAF, not an interior page: walk the tree by hand with a cursor over
-	 * the same key and compare.  The lock dump below prints the page number
-	 * held; leaf_pg vs int_pg from bt_stat above bounds it, and the gdb
-	 * probe prints the pgno passed to __db_lget.  If that pgno were an
-	 * interior page there would be more than one LGET line.
-	 */
+     * Mechanical proof that the ONE lock a read descent takes is on the
+     * LEAF, not an interior page: walk the tree by hand with a cursor over
+     * the same key and compare.  The lock dump below prints the page number
+     * held; leaf_pg vs int_pg from bt_stat above bounds it, and the gdb
+     * probe prints the pgno passed to __db_lget.  If that pgno were an
+     * interior page there would be more than one LGET line.
+     */
 
     /* Dump held locks WITH page numbers, before commit releases them. */
     CK(dbenv->lock_stat_print(dbenv, DB_STAT_LOCK_LOCKERS));

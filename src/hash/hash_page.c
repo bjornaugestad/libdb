@@ -109,10 +109,10 @@ recheck:
     /* Check if we need to go on to the next page. */
     if (F_ISSET(hcp, H_ISDUP))
         /*
-		 * ISDUP is set, and offset is at the beginning of the datum.
-		 * We need to grab the length of the datum, then set the datum
-		 * pointer to be the beginning of the datum.
-		 */
+         * ISDUP is set, and offset is at the beginning of the datum.
+         * We need to grab the length of the datum, then set the datum
+         * pointer to be the beginning of the datum.
+         */
         memcpy(&hcp->dup_len, HKEYDATA_DATA(H_PAIRDATA(dbp, hcp->page, hcp->indx)) + hcp->dup_off,
                sizeof(db_indx_t));
 
@@ -170,16 +170,16 @@ int __ham_item_init(DBC *dbc)
     hcp = (HASH_CURSOR *)dbc->internal;
 
     /*
-	 * If this cursor still holds any locks, we must release them if
-	 * we are not running with transactions.
-	 */
+     * If this cursor still holds any locks, we must release them if
+     * we are not running with transactions.
+     */
     ret = __TLPUT(dbc, hcp->lock);
 
     /*
-	 * The following fields must *not* be initialized here because they
-	 * may have meaning across inits.
-	 *	hlock, hdr, split_buf, stats
-	 */
+     * The following fields must *not* be initialized here because they
+     * may have meaning across inits.
+     *	hlock, hdr, split_buf, stats
+     */
     hcp->bucket = BUCKET_INVALID;
     hcp->lbucket = BUCKET_INVALID;
     LOCK_INIT(hcp->lock);
@@ -256,24 +256,24 @@ int __ham_item_prev(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
     dbp = dbc->dbp;
 
     /*
-	 * There are 5 cases for backing up in a hash file.
-	 * Case 1: In the middle of a page, no duplicates, just dec the index.
-	 * Case 2: In the middle of a duplicate set, back up one.
-	 * Case 3: At the beginning of a duplicate set, get out of set and
-	 *	back up to next key.
-	 * Case 4: At the beginning of a page; go to previous page.
-	 * Case 5: At the beginning of a bucket; go to prev bucket.
-	 */
+     * There are 5 cases for backing up in a hash file.
+     * Case 1: In the middle of a page, no duplicates, just dec the index.
+     * Case 2: In the middle of a duplicate set, back up one.
+     * Case 3: At the beginning of a duplicate set, get out of set and
+     *	back up to next key.
+     * Case 4: At the beginning of a page; go to previous page.
+     * Case 5: At the beginning of a bucket; go to prev bucket.
+     */
     F_CLR(hcp, H_OK | H_NOMORE | H_DELETED);
 
     if ((ret = __ham_get_cpage(dbc, mode)) != 0)
         return ret;
 
     /*
-	 * First handle the duplicates.  Either you'll get the key here
-	 * or you'll exit the duplicate set and drop into the code below
-	 * to handle backing up through keys.
-	 */
+     * First handle the duplicates.  Either you'll get the key here
+     * or you'll exit the duplicate set and drop into the code below
+     * to handle backing up through keys.
+     */
     if (!F_ISSET(hcp, H_NEXT_NODUP) && F_ISSET(hcp, H_ISDUP)) {
         if (HPAGE_TYPE(dbp, hcp->page, H_DATAINDEX(hcp->indx)) == H_OFFDUP) {
             memcpy(pgnop, HOFFDUP_PGNO(H_PAIRDATA(dbp, hcp->page, hcp->indx)), sizeof(db_pgno_t));
@@ -293,10 +293,10 @@ int __ham_item_prev(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
     }
 
     /*
-	 * If we get here, we are not in a duplicate set, and just need
-	 * to back up the cursor.  There are still three cases:
-	 * midpage, beginning of page, beginning of bucket.
-	 */
+     * If we get here, we are not in a duplicate set, and just need
+     * to back up the cursor.  There are still three cases:
+     * midpage, beginning of page, beginning of bucket.
+     */
 
     if (F_ISSET(hcp, H_DUPONLY)) {
         F_CLR(hcp, H_OK);
@@ -304,9 +304,9 @@ int __ham_item_prev(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
         return 0;
     } else
         /*
-		 * We are no longer in a dup set;  flag this so the dup code
-		 * will reinitialize should we stumble upon another one.
-		 */
+         * We are no longer in a dup set;  flag this so the dup code
+         * will reinitialize should we stumble upon another one.
+         */
         F_CLR(hcp, H_ISDUP);
 
     if (hcp->indx == 0) { /* Beginning of page. */
@@ -322,9 +322,9 @@ int __ham_item_prev(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
     }
 
     /*
-	 * Either we've got the cursor set up to be decremented, or we
-	 * have to find the end of a bucket.
-	 */
+     * Either we've got the cursor set up to be decremented, or we
+     * have to find the end of a bucket.
+     */
     if (hcp->indx == NDX_INVALID) {
         DB_ASSERT(dbp->env, hcp->page != NULL);
 
@@ -364,10 +364,10 @@ int __ham_item_next(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
         return ret;
 
     /*
-	 * Deleted on-page duplicates are a weird case. If we delete the last
-	 * one, then our cursor is at the very end of a duplicate set and
-	 * we actually need to go on to the next key.
-	 */
+     * Deleted on-page duplicates are a weird case. If we delete the last
+     * one, then our cursor is at the very end of a duplicate set and
+     * we actually need to go on to the next key.
+     */
     if (F_ISSET(hcp, H_DELETED)) {
         if (hcp->indx != NDX_INVALID && F_ISSET(hcp, H_ISDUP) &&
             HPAGE_TYPE(dbc->dbp, hcp->page, H_DATAINDEX(hcp->indx)) == H_DUPLICATE &&
@@ -466,45 +466,45 @@ int __ham_insertpair(DBC *dbc, PAGE *p, db_indx_t *indxp, const DBT *key_dbt, co
         inp[indx + 1] = HOFFSET(p) - increase;
     } else {
         /*
-		 * Shuffle the data elements.
-		 *
-		 * For example, inserting an element that sorts between items
-		 * 2 and 3 on a page:
-		 * The copy starts from the beginning of the second item.
-		 *
-		 * ---------------------------
-		 * |pgheader..
-		 * |__________________________
-		 * ||1|2|3|4|...
-		 * |--------------------------
-		 * |
-		 * |__________________________
-		 * |              ...|4|3|2|1|
-		 * |--------------------------
-		 * ---------------------------
-		 *
-		 * Becomes:
-		 *
-		 * ---------------------------
-		 * |pgheader..
-		 * |__________________________
-		 * ||1|2|2a|3|4|...
-		 * |--------------------------
-		 * |
-		 * |__________________________
-		 * |           ...|4|3|2a|2|1|
-		 * |--------------------------
-		 * ---------------------------
-		 *
-		 * Index's 3,4 etc move down the page.
-		 * The data for 3,4,etc moves up the page by sizeof(2a)
-		 * The index pointers in 3,4 etc are updated to point at the
-		 * relocated data.
-		 * It is necessary to move the data (not just adjust the index)
-		 * since the hash format uses consecutive data items to
-		 * dynamically calculate the item size.
-		 * An item in this example is a key/data pair.
-		 */
+         * Shuffle the data elements.
+         *
+         * For example, inserting an element that sorts between items
+         * 2 and 3 on a page:
+         * The copy starts from the beginning of the second item.
+         *
+         * ---------------------------
+         * |pgheader..
+         * |__________________________
+         * ||1|2|3|4|...
+         * |--------------------------
+         * |
+         * |__________________________
+         * |              ...|4|3|2|1|
+         * |--------------------------
+         * ---------------------------
+         *
+         * Becomes:
+         *
+         * ---------------------------
+         * |pgheader..
+         * |__________________________
+         * ||1|2|2a|3|4|...
+         * |--------------------------
+         * |
+         * |__________________________
+         * |           ...|4|3|2a|2|1|
+         * |--------------------------
+         * ---------------------------
+         *
+         * Index's 3,4 etc move down the page.
+         * The data for 3,4,etc moves up the page by sizeof(2a)
+         * The index pointers in 3,4 etc are updated to point at the
+         * relocated data.
+         * It is necessary to move the data (not just adjust the index)
+         * since the hash format uses consecutive data items to
+         * dynamically calculate the item size.
+         * An item in this example is a key/data pair.
+         */
         offset = (uint8_t *)p + HOFFSET(p);
         if (indx == 0)
             distance = dbp->pgsize - HOFFSET(p);
@@ -537,11 +537,11 @@ int __ham_insertpair(DBC *dbc, PAGE *p, db_indx_t *indxp, const DBT *key_dbt, co
     NUM_ENT(p) += 2;
 
     /*
-	 * If debugging a sorted hash page problem, this is a good place to
-	 * insert a call to __ham_verify_sorted_page.
-	 * It used to be called when diagnostic mode was enabled, but that
-	 * causes problems in recovery if a custom comparator was used.
-	 */
+     * If debugging a sorted hash page problem, this is a good place to
+     * insert a call to __ham_verify_sorted_page.
+     * It used to be called when diagnostic mode was enabled, but that
+     * causes problems in recovery if a custom comparator was used.
+     */
     return 0;
 }
 
@@ -613,11 +613,11 @@ static int __ham_getindex_unsorted(DBC *dbc, PAGE *p, const DBT *key, int *match
         case H_KEYDATA:
             if (t->h_compare != NULL) {
                 /*
-				 * Compare against the stored key at its own
-				 * length -- as __ham_getindex_sorted does --
-				 * and record the result: a 0 return means the
-				 * keys are equal and the search is done.
-				 */
+                 * Compare against the stored key at its own
+                 * length -- as __ham_getindex_sorted does --
+                 * and record the result: a 0 return means the
+                 * keys are equal and the search is done.
+                 */
                 DB_INIT_DBT(pg_dbt, HKEYDATA_DATA(hk), LEN_HKEY(dbp, p, dbp->pgsize, i));
                 res = t->h_compare(dbp, key, &pg_dbt);
             } else if (key->size == LEN_HKEY(dbp, p, dbp->pgsize, i))
@@ -626,8 +626,8 @@ static int __ham_getindex_unsorted(DBC *dbc, PAGE *p, const DBT *key, int *match
         case H_DUPLICATE:
         case H_OFFDUP:
             /*
-			 * These are errors because keys are never duplicated.
-			 */
+             * These are errors because keys are never duplicated.
+             */
             /* FALLTHROUGH */
         default:
             return (__db_pgfmt(dbp->env, PGNO(p)));
@@ -673,26 +673,26 @@ static int __ham_getindex_sorted(DBC *dbc, PAGE *p, const DBT *key, uint32_t key
         DB_BINARY_SEARCH_INCR(indx, base, lim, 2);
         data = HKEYDATA_DATA(H_PAIRKEY(dbp, p, indx));
         /*
-		 * There are 4 cases here:
-		 *  1) Off page key, off page match
-		 *  2) Off page key, on page match
-		 *  3) On page key, off page match
-		 *  4) On page key, on page match
-		 */
+         * There are 4 cases here:
+         *  1) Off page key, off page match
+         *  2) Off page key, on page match
+         *  3) On page key, off page match
+         *  4) On page key, on page match
+         */
         entry = P_ENTRY(dbp, p, indx);
         if (*entry == H_OFFPAGE) {
             offp = (HOFFPAGE *)P_ENTRY(dbp, p, indx);
             (void)__ua_memcpy(&itemlen, HOFFPAGE_TLEN(offp), sizeof(uint32_t));
             if (key_type == H_OFFPAGE) {
                 /*
-				 * Case 1.
-				 *
-				 * If both key and cmp DBTs refer to different
-				 * offpage items, it is necessary to compare
-				 * the content of the entries, in order to be
-				 * able to maintain a valid lexicographic sort
-				 * order.
-				 */
+                 * Case 1.
+                 *
+                 * If both key and cmp DBTs refer to different
+                 * offpage items, it is necessary to compare
+                 * the content of the entries, in order to be
+                 * able to maintain a valid lexicographic sort
+                 * order.
+                 */
                 (void)__ua_memcpy(&koff_pgno, HOFFPAGE_PGNO(key->data), sizeof(db_pgno_t));
                 (void)__ua_memcpy(&off_pgno, HOFFPAGE_PGNO(offp), sizeof(db_pgno_t));
                 if (koff_pgno == off_pgno)
@@ -722,10 +722,10 @@ static int __ham_getindex_sorted(DBC *dbc, PAGE *p, const DBT *key, uint32_t key
                 if ((ret = __db_moff(dbc, &tmp_dbt, off_pgno, off_len, t->h_compare, &res)) != 0)
                     return ret;
                 /*
-				 * Since we switched the key/match parameters
-				 * in the __db_moff call, the result needs to
-				 * be inverted.
-				 */
+                 * Since we switched the key/match parameters
+                 * in the __db_moff call, the result needs to
+                 * be inverted.
+                 */
                 res = -res;
             } else if (t->h_compare != NULL) {
                 /* Case 4, with a user comparison func */
@@ -746,10 +746,10 @@ static int __ham_getindex_sorted(DBC *dbc, PAGE *p, const DBT *key, uint32_t key
             DB_BINARY_SEARCH_SHIFT_BASE(indx, base, lim, 2);
     }
     /*
-	 * If no match was found, and the comparison indicates that the
-	 * closest match was lexicographically less than the input key adjust
-	 * the insertion index to be after the index of the closest match.
-	 */
+     * If no match was found, and the comparison indicates that the
+     * closest match was lexicographically less than the input key adjust
+     * the insertion index to be after the index of the closest match.
+     */
     if (res > 0)
         indx += 2;
     *indxp = indx;
@@ -879,9 +879,9 @@ int __ham_sort_page_cursor(DBC *dbc, PAGE *page)
     LSN(page) = new_lsn; /* Structure assignment. */
 
     /*
-	 * Invalidate the saved index, it needs to be retrieved
-	 * again once the page is sorted.
-	 */
+     * Invalidate the saved index, it needs to be retrieved
+     * again once the page is sorted.
+     */
     hcp->seek_found_indx = NDX_INVALID;
     hcp->seek_found_page = PGNO_INVALID;
 
@@ -960,12 +960,12 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
     p = hcp->page;
 
     /*
-	 * We optimize for the normal case which is when neither the key nor
-	 * the data are large.  In this case, we write a single log record
-	 * and do the delete.  If either is large, we'll call __big_delete
-	 * to remove the big item and then update the page to remove the
-	 * entry referring to the big item.
-	 */
+     * We optimize for the normal case which is when neither the key nor
+     * the data are large.  In this case, we write a single log record
+     * and do the delete.  If either is large, we'll call __big_delete
+     * to remove the big item and then update the page to remove the
+     * entry referring to the big item.
+     */
     if (!LF_ISSET(HAM_DEL_IGNORE_OFFPAGE) && HPAGE_PTYPE(H_PAIRKEY(dbp, p, ndx)) == H_OFFPAGE) {
         memcpy(&pgno, HOFFPAGE_PGNO(P_ENTRY(dbp, p, H_KEYINDEX(ndx))), sizeof(db_pgno_t));
         ret = __db_doff(dbc, pgno);
@@ -981,10 +981,10 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
         case H_OFFDUP:
         case H_DUPLICATE:
             /*
-			 * If we delete a pair that is/was a duplicate, then
-			 * we had better clear the flag so that we update the
-			 * cursor appropriately.
-			 */
+             * If we delete a pair that is/was a duplicate, then
+             * we had better clear the flag so that we update the
+             * cursor appropriately.
+             */
             F_CLR(hcp, H_ISDUP);
             break;
         default:
@@ -1030,10 +1030,10 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
     __ham_dpair(dbp, p, ndx);
 
     /*
-	 * Mark item deleted so that we don't try to return it, and
-	 * so that we update the cursor correctly on the next call
-	 * to next.
-	 */
+     * Mark item deleted so that we don't try to return it, and
+     * so that we update the cursor correctly on the next call
+     * to next.
+     */
     F_SET(hcp, H_DELETED);
     F_CLR(hcp, H_OK);
 
@@ -1041,12 +1041,12 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
     hcp->stream_start_pgno = PGNO_INVALID;
 
     /*
-	 * If we are locking, we will not maintain this, because it is
-	 * a hot spot.
-	 *
-	 * XXX
-	 * Perhaps we can retain incremental numbers and apply them later.
-	 */
+     * If we are locking, we will not maintain this, because it is
+     * a hot spot.
+     *
+     * XXX
+     * Perhaps we can retain incremental numbers and apply them later.
+     */
     if (!STD_LOCKING(dbc)) {
         if ((ret = __ham_dirty_meta(dbc, 0)) != 0)
             return ret;
@@ -1057,19 +1057,19 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
     if (LF_ISSET(HAM_DEL_NO_CURSOR))
         return 0;
     /*
-	 * Update cursors that are on the page where the delete happened.
-	 */
+     * Update cursors that are on the page where the delete happened.
+     */
     if ((ret = __hamc_update(dbc, 0, DB_HAM_CURADJ_DEL, 0)) != 0)
         return ret;
 
     /*
-	 * If we need to reclaim the page, then check if the page is empty.
-	 * There are two cases.  If it's empty and it's not the first page
-	 * in the bucket (i.e., the bucket page) then we can simply remove
-	 * it. If it is the first chain in the bucket, then we need to copy
-	 * the second page into it and remove the second page.
-	 * If its the only page in the bucket we leave it alone.
-	 */
+     * If we need to reclaim the page, then check if the page is empty.
+     * There are two cases.  If it's empty and it's not the first page
+     * in the bucket (i.e., the bucket page) then we can simply remove
+     * it. If it is the first chain in the bucket, then we need to copy
+     * the second page into it and remove the second page.
+     * If its the only page in the bucket we leave it alone.
+     */
     if (LF_ISSET(HAM_DEL_NO_RECLAIM) || NUM_ENT(p) != 0 ||
         (PREV_PGNO(p) == PGNO_INVALID && NEXT_PGNO(p) == PGNO_INVALID)) {
         if (NUM_ENT(p) == 0)
@@ -1079,9 +1079,9 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
 
     if (PREV_PGNO(p) == PGNO_INVALID) {
         /*
-		 * First page in chain is empty and we know that there
-		 * are more pages in the chain.
-		 */
+         * First page in chain is empty and we know that there
+         * are more pages in the chain.
+         */
         if ((ret = __memp_fget(mpf, &NEXT_PGNO(p), dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
                                &n_pagep)) != 0)
             return ret;
@@ -1123,15 +1123,15 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
         PREV_PGNO(p) = PGNO_INVALID;
 
         /*
-		 * Update cursors to reflect the fact that records
-		 * on the second page have moved to the first page.
-		 */
+         * Update cursors to reflect the fact that records
+         * on the second page have moved to the first page.
+         */
         if ((ret = __hamc_delpg(dbc, PGNO(n_pagep), PGNO(p), 0, DB_HAM_DELFIRSTPG, &order)) != 0)
             goto err;
 
         /*
-		 * Update the cursor to reflect its new position.
-		 */
+         * Update the cursor to reflect its new position.
+         */
         hcp->indx = 0;
         hcp->pgno = PGNO(p);
         hcp->order += order;
@@ -1175,31 +1175,31 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
 
         if (NEXT_PGNO(p) == PGNO_INVALID) {
             /*
-			 * There is no next page; put the cursor on the
-			 * previous page as if we'd deleted the last item
-			 * on that page, with index after the last valid
-			 * entry.
-			 *
-			 * The deleted flag was set up above.
-			 */
+             * There is no next page; put the cursor on the
+             * previous page as if we'd deleted the last item
+             * on that page, with index after the last valid
+             * entry.
+             *
+             * The deleted flag was set up above.
+             */
             hcp->pgno = PGNO(p_pagep);
             hcp->indx = NUM_ENT(p_pagep);
             op = DB_HAM_DELLASTPG;
         } else {
             /*
-			 * There is a next page, so put the cursor at
-			 * the beginning of it.
-			 */
+             * There is a next page, so put the cursor at
+             * the beginning of it.
+             */
             hcp->pgno = NEXT_PGNO(p);
             hcp->indx = 0;
             op = DB_HAM_DELMIDPG;
         }
 
         /*
-		 * Since we are about to delete the cursor page and we have
-		 * just moved the cursor, we need to make sure that the
-		 * old page pointer isn't left hanging around in the cursor.
-		 */
+         * Since we are about to delete the cursor page and we have
+         * just moved the cursor, we need to make sure that the
+         * old page pointer isn't left hanging around in the cursor.
+         */
         hcp->page = NULL;
         chg_pgno = PGNO(p);
         ret = __db_free(dbc, p, 0);
@@ -1252,25 +1252,25 @@ int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
     void *memp;
 
     /*
-	 * Most items that were already offpage (ISBIG) were handled before
-	 * we get in here.  So, we need only handle cases where the old
-	 * key is on a regular page.  That leaves us 6 cases:
-	 * 1. Original data onpage; new data is smaller
-	 * 2. Original data onpage; new data is the same size
-	 * 3. Original data onpage; new data is bigger, but not ISBIG,
-	 *    fits on page
-	 * 4. Original data onpage; new data is bigger, but not ISBIG,
-	 *    does not fit on page
-	 * 5. Original data onpage; New data is an off-page item.
-	 * 6. Original data was offpage; new item is smaller.
-	 * 7. Original data was offpage; new item is supplied as a partial.
-	 *
-	 * Cases 1-3 are essentially the same (and should be the common case).
-	 * We handle 4-6 as delete and add. 7 is generally a delete and add,
-	 * unless it is an append, when we extend the offpage item, and
-	 * update the HOFFPAGE item on the current page to have the new size
-	 * via a delete/add.
-	 */
+     * Most items that were already offpage (ISBIG) were handled before
+     * we get in here.  So, we need only handle cases where the old
+     * key is on a regular page.  That leaves us 6 cases:
+     * 1. Original data onpage; new data is smaller
+     * 2. Original data onpage; new data is the same size
+     * 3. Original data onpage; new data is bigger, but not ISBIG,
+     *    fits on page
+     * 4. Original data onpage; new data is bigger, but not ISBIG,
+     *    does not fit on page
+     * 5. Original data onpage; New data is an off-page item.
+     * 6. Original data was offpage; new item is smaller.
+     * 7. Original data was offpage; new item is supplied as a partial.
+     *
+     * Cases 1-3 are essentially the same (and should be the common case).
+     * We handle 4-6 as delete and add. 7 is generally a delete and add,
+     * unless it is an append, when we extend the offpage item, and
+     * update the HOFFPAGE item on the current page to have the new size
+     * via a delete/add.
+     */
     dbp = dbc->dbp;
     env = dbp->env;
     hcp = (HASH_CURSOR *)dbc->internal;
@@ -1282,14 +1282,14 @@ int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
     type = 0;
 
     /*
-	 * We need to compute the number of bytes that we are adding or
-	 * removing from the entry.  Normally, we can simply subtract
-	 * the number of bytes we are replacing (dbt->dlen) from the
-	 * number of bytes we are inserting (dbt->size).  However, if
-	 * we are doing a partial put off the end of a record, then this
-	 * formula doesn't work, because we are essentially adding
-	 * new bytes.
-	 */
+     * We need to compute the number of bytes that we are adding or
+     * removing from the entry.  Normally, we can simply subtract
+     * the number of bytes we are replacing (dbt->dlen) from the
+     * number of bytes we are inserting (dbt->size).  However, if
+     * we are doing a partial put off the end of a record, then this
+     * formula doesn't work, because we are essentially adding
+     * new bytes.
+     */
     if (dbt->size > dbt->dlen) {
         change = dbt->size - dbt->dlen;
         is_plus = 1;
@@ -1311,12 +1311,12 @@ int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
     beyond_eor = dbt->doff + dbt->dlen > len;
     if (beyond_eor) {
         /*
-		 * The change is beyond the end of record.  If change
-		 * is a positive number, we can simply add the extension
-		 * to it.  However, if change is negative, then we need
-		 * to figure out if the extension is larger than the
-		 * negative change.
-		 */
+         * The change is beyond the end of record.  If change
+         * is a positive number, we can simply add the extension
+         * to it.  However, if change is negative, then we need
+         * to figure out if the extension is larger than the
+         * negative change.
+         */
         if (is_plus)
             change += dbt->doff + dbt->dlen - len;
         else if (dbt->doff + dbt->dlen - len > change) {
@@ -1331,24 +1331,24 @@ int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
     if (is_big || beyond_eor || ISBIG(hcp, newlen) ||
         (is_plus && change > P_FREESPACE(dbp, hcp->page))) {
         /*
-		 * If we are in cases 4 or 5 then is_plus will be true.
-		 * If we don't have a transaction then we cannot roll back,
-		 * make sure there is enough room for the new page.
-		 */
+         * If we are in cases 4 or 5 then is_plus will be true.
+         * If we don't have a transaction then we cannot roll back,
+         * make sure there is enough room for the new page.
+         */
         if (is_plus && dbc->txn == NULL && dbp->mpf->mfp->maxpgno != 0 &&
             dbp->mpf->mfp->maxpgno == dbp->mpf->mfp->last_pgno)
             return (__db_space_err(dbp));
         /*
-		 * Cases 4-6 -- two subcases.
-		 * A. This is not really a partial operation, but an overwrite.
-		 *    Simple del and add works.
-		 * B. This is a partial and we need to construct the data that
-		 *    we are really inserting (yuck).
-		 * In both cases, we need to grab the key off the page (in
-		 * some cases we could do this outside of this routine; for
-		 * cleanliness we do it here.  If you happen to be on a big
-		 * key, this could be a performance hit).
-		 */
+         * Cases 4-6 -- two subcases.
+         * A. This is not really a partial operation, but an overwrite.
+         *    Simple del and add works.
+         * B. This is a partial and we need to construct the data that
+         *    we are really inserting (yuck).
+         * In both cases, we need to grab the key off the page (in
+         * some cases we could do this outside of this routine; for
+         * cleanliness we do it here.  If you happen to be on a big
+         * key, this could be a performance hit).
+         */
         memset(&tmp, 0, sizeof(tmp));
         if ((ret = __db_ret(dbc, hcp->page, H_KEYINDEX(hcp->indx), &tmp, &dbc->my_rkey.data,
                             &dbc->my_rkey.ulen)) != 0)
@@ -1360,38 +1360,38 @@ int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
         if (is_big && !dup_flag && !DB_IS_PRIMARY(dbp) && F_ISSET(dbt, DB_DBT_PARTIAL) &&
             dbt->doff == len) {
             /*
-			 * If the cursor has not already cached the last page
-			 * in the offpage chain, we need to walk the chain to
-			 * be sure that the page has been read.
-			 */
+             * If the cursor has not already cached the last page
+             * in the offpage chain, we need to walk the chain to
+             * be sure that the page has been read.
+             */
             if (hcp->stream_start_pgno != off_pgno || hcp->stream_off > dbt->doff ||
                 dbt->doff > hcp->stream_off + P_MAXSPACE(dbp, dbp->pgsize)) {
                 memset(&tdata, 0, sizeof(DBT));
                 tdata.doff = dbt->doff - 1;
                 /*
-				 * Set the length to 1, to force __db_goff
-				 * to do the traversal.
-				 */
+                 * Set the length to 1, to force __db_goff
+                 * to do the traversal.
+                 */
                 tdata.dlen = tdata.ulen = 1;
                 tdata.data = &tmp_ch;
                 tdata.flags = DB_DBT_PARTIAL | DB_DBT_USERMEM;
 
                 /*
-				 * Read to the last page.  It will be cached
-				 * in the cursor.
-				 */
+                 * Read to the last page.  It will be cached
+                 * in the cursor.
+                 */
                 if ((ret = __db_goff(dbc, &tdata, len, off_pgno, NULL, NULL)) != 0)
                     return ret;
             }
             /*
-			 * Since this is an append, dlen is irrelevant (there
-			 * are no bytes to overwrite). We need the caller's
-			 * DBT size to end up with the total size of the item.
-			 * From now on, use dlen as the length of the user's
-			 * data that we are going to append.
-			 * Don't futz with the caller's DBT any more than we
-			 * have to in order to send back the size.
-			 */
+             * Since this is an append, dlen is irrelevant (there
+             * are no bytes to overwrite). We need the caller's
+             * DBT size to end up with the total size of the item.
+             * From now on, use dlen as the length of the user's
+             * data that we are going to append.
+             * Don't futz with the caller's DBT any more than we
+             * have to in order to send back the size.
+             */
             tdata = *dbt;
             tdata.dlen = dbt->size;
             tdata.size = newlen;
@@ -1401,10 +1401,10 @@ int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
         }
 
         /*
-		 * In cases 4-6, a delete and insert works, but we need to
-		 * track and update any cursors pointing to the item being
-		 * moved.
-		 */
+         * In cases 4-6, a delete and insert works, but we need to
+         * track and update any cursors pointing to the item being
+         * moved.
+         */
         orig_pgno = PGNO(hcp->page);
         orig_indx = hcp->indx;
         if ((ret = __ham_get_clist(dbp, orig_pgno, orig_indx, &carray)) != 0)
@@ -1453,11 +1453,11 @@ int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
                                   NULL)) != 0)
             goto err;
         /*
-		 * Save the state of the cursor after the delete, so that we
-		 * can adjust any cursors impacted by the delete. Don't just
-		 * update the cursors now, to avoid ambiguity in reversing the
-		 * adjustments during abort.
-		 */
+         * Save the state of the cursor after the delete, so that we
+         * can adjust any cursors impacted by the delete. Don't just
+         * update the cursors now, to avoid ambiguity in reversing the
+         * adjustments during abort.
+         */
         if ((ret = __dbc_dup(dbc, &dbc_n, DB_POSITION)) != 0)
             goto err;
         if ((ret = __ham_add_el(dbc, &tmp, new_dbt, type)) != 0)
@@ -1465,20 +1465,20 @@ int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
         F_SET(hcp, dup_flag);
 
         /*
-		 * If the delete/insert pair caused the item to be moved
-		 * to another location (which is possible for duplicate sets
-		 * that are moved onto another page in the bucket), then update
-		 * any impacted cursors.
-		 */
+         * If the delete/insert pair caused the item to be moved
+         * to another location (which is possible for duplicate sets
+         * that are moved onto another page in the bucket), then update
+         * any impacted cursors.
+         */
         if (((HASH_CURSOR *)dbc_n->internal)->pgno != hcp->pgno ||
             ((HASH_CURSOR *)dbc_n->internal)->indx != hcp->indx) {
             /*
-			 * Set any cursors pointing to items in the moved
-			 * duplicate set to the destination location and reset
-			 * the deleted flag. This can't be done earlier, since
-			 * the insert location is not computed until the actual
-			 * __ham_add_el call is made.
-			 */
+             * Set any cursors pointing to items in the moved
+             * duplicate set to the destination location and reset
+             * the deleted flag. This can't be done earlier, since
+             * the insert location is not computed until the actual
+             * __ham_add_el call is made.
+             */
             if (carray != NULL) {
                 for (i = 0; carray[i] != NULL; i++) {
                     cp = (HASH_CURSOR *)carray[i]->internal;
@@ -1488,10 +1488,10 @@ int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
                     found = 1;
                 }
                 /*
-				 * Only log the update once, since the recovery
-				 * code iterates through all open cursors and
-				 * applies the change to all matching cursors.
-				 */
+                 * Only log the update once, since the recovery
+                 * code iterates through all open cursors and
+                 * applies the change to all matching cursors.
+                 */
                 if (found && DBC_LOGGING(dbc) && IS_SUBTRANSACTION(dbc->txn)) {
                     if ((ret = __ham_chgpg_log(dbp, dbc->txn, &new_lsn, 0, DB_HAM_CHGPG, orig_pgno,
                                                hcp->pgno, orig_indx, hcp->indx)) != 0)
@@ -1499,10 +1499,10 @@ int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
                 }
             }
             /*
-			 * Update any cursors impacted by the delete. Do this
-			 * after chgpg log so that recovery does not re-bump
-			 * cursors pointing to the deleted item.
-			 */
+             * Update any cursors impacted by the delete. Do this
+             * after chgpg log so that recovery does not re-bump
+             * cursors pointing to the deleted item.
+             */
             ret = __hamc_update(dbc_n, 0, DB_HAM_CURADJ_DEL, 0);
         }
 
@@ -1517,17 +1517,17 @@ err:
     }
 
     /*
-	 * Set up pointer into existing data. Do it before the log
-	 * message so we can use it inside of the log setup.
-	 */
+     * Set up pointer into existing data. Do it before the log
+     * message so we can use it inside of the log setup.
+     */
     beg = HKEYDATA_DATA(H_PAIRDATA(dbp, hcp->page, hcp->indx));
     beg += dbt->doff;
 
     /*
-	 * If we are going to have to move bytes at all, figure out
-	 * all the parameters here.  Then log the call before moving
-	 * anything around.
-	 */
+     * If we are going to have to move bytes at all, figure out
+     * all the parameters here.  Then log the call before moving
+     * anything around.
+     */
     if (DBC_LOGGING(dbc)) {
         old_dbt.data = beg;
         old_dbt.size = dbt->dlen;
@@ -1662,9 +1662,9 @@ int __ham_merge_pages(DBC *dbc, uint32_t tobucket, uint32_t frombucket, DB_COMPA
         goto err;
 next_page:
     /*
-	 * from_pagep is the starting point in the bucket at which records
-	 * are moved to the new bucket.
-	 */
+     * from_pagep is the starting point in the bucket at which records
+     * are moved to the new bucket.
+     */
     if (from_pagep == NULL &&
         (ret = __memp_fget(mpf, &from_pgno, dbc->thread_info, dbc->txn,
                            DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &from_pagep)) != 0)
@@ -1678,18 +1678,18 @@ next_page:
     num_ent = NUM_ENT(from_pagep);
     for (n = 0; n < num_ent; n += 2) {
         /*
-		 * Figure out how many bytes we need on the from
-		 * page to store the key/data pair.
-		 */
+         * Figure out how many bytes we need on the from
+         * page to store the key/data pair.
+         */
         len = LEN_HITEM(dbp, from_pagep, dbp->pgsize, H_DATAINDEX(hcp->indx)) +
               LEN_HITEM(dbp, from_pagep, dbp->pgsize, H_KEYINDEX(hcp->indx)) +
               2 * sizeof(db_indx_t);
 
         /*
-		 * Find a page that will fit this data.  We don't go back
-		 * to a page, so we may leave some space if there is a big
-		 * variation in record size.
-		 */
+         * Find a page that will fit this data.  We don't go back
+         * to a page, so we may leave some space if there is a big
+         * variation in record size.
+         */
         while (P_FREESPACE(dbp, to_pagep) < len) {
             to_pgno = NEXT_PGNO(to_pagep);
             if (to_pgno == PGNO_INVALID) {
@@ -1712,9 +1712,9 @@ next_page:
                     goto err;
 
                 /*
-				 * Sort any unsorted pages before adding
-				 * to the page.
-				 */
+                 * Sort any unsorted pages before adding
+                 * to the page.
+                 */
                 if (to_pagep->type == P_HASH_UNSORTED)
                     if ((ret = __ham_sort_page_cursor(dbc, to_pagep)) != 0)
                         goto err;
@@ -1737,10 +1737,10 @@ next_page:
                 }
             }
             /*
-			 * Only log the update once, since the recovery
-			 * code iterates through all open cursors and
-			 * applies the change to all matching cursors.
-			 */
+             * Only log the update once, since the recovery
+             * code iterates through all open cursors and
+             * applies the change to all matching cursors.
+             */
             if (found && DBC_LOGGING(dbc) && IS_SUBTRANSACTION(dbc->txn)) {
                 if ((ret = __ham_chgpg_log(dbp, dbc->txn, &from_lsn, 0, DB_HAM_SPLIT, from_pgno,
                                            PGNO(to_pagep), n, dest_indx)) != 0)
@@ -1748,9 +1748,9 @@ next_page:
             }
         }
         /*
-		 * If this is the head of the bucket, delete the record.
-		 * Otherwise we will just free the page after the loop.
-		 */
+         * If this is the head of the bucket, delete the record.
+         * Otherwise we will just free the page after the loop.
+         */
         if (PREV_PGNO(from_pagep) == PGNO_INVALID) {
             if ((ret = __ham_del_pair(dbc, HAM_DEL_IGNORE_OFFPAGE | HAM_DEL_NO_CURSOR,
                                       from_pagep)) != 0)
@@ -1764,10 +1764,10 @@ next_page:
             hcp->indx += 2;
     }
     /*
-	 * If there are more pages in the bucket then we need to process them.
-	 * First we may remove a page that is empty.  If there is a next
-	 * page then save the previous one for relinking.
-	 */
+     * If there are more pages in the bucket then we need to process them.
+     * First we may remove a page that is empty.  If there is a next
+     * page then save the previous one for relinking.
+     */
     from_pgno = NEXT_PGNO(from_pagep);
     if (PREV_PGNO(from_pagep) != PGNO_INVALID) {
         if (DBC_LOGGING(dbc)) {
@@ -1801,22 +1801,22 @@ next_page:
     carray = NULL;
 
     /*
-	 * The head of the bucket has been copied.  Try to figure out
-	 * if we should just relink the following pages or try to merge
-	 * them into existing pages.  This is quick and dirty: if it
-	 * looks like the data will fit on the current "to" page then
-	 * merge it, otherwise just do the linking.
-	 * If this was called from DB->compact it will be better to copy
-	 * the data to lower numbered pages.
-	 */
+     * The head of the bucket has been copied.  Try to figure out
+     * if we should just relink the following pages or try to merge
+     * them into existing pages.  This is quick and dirty: if it
+     * looks like the data will fit on the current "to" page then
+     * merge it, otherwise just do the linking.
+     * If this was called from DB->compact it will be better to copy
+     * the data to lower numbered pages.
+     */
     if (check_trunc && from_pgno > c_data->compact_truncate)
         goto next_page;
 
     /*
-	 * first_pgno will be the first page of a list that gets
-	 * relinked to the new bucket. last_pagep will point at the
-	 * last page of the linked list.
-	 */
+     * first_pgno will be the first page of a list that gets
+     * relinked to the new bucket. last_pagep will point at the
+     * last page of the linked list.
+     */
     first_pgno = from_pgno;
     last_pagep = NULL;
     while (from_pgno != PGNO_INVALID) {
@@ -1851,13 +1851,13 @@ next_page:
             last_pagep = first_pagep;
         DB_ASSERT(dbp->env, last_pagep != NULL);
         /*
-		 * At the point we have:
-		 *	to_pagep -- the page that we are linking to.
-		 *	first_pagep -- the page that is first in the list.
-		 *	last_pagep -- the page that is the last in the list.
-		 *	prev_pagep -- the page that points at first_pagep.
-		 *	next_pagep -- the next page after the list.
-		 */
+         * At the point we have:
+         *	to_pagep -- the page that we are linking to.
+         *	first_pagep -- the page that is first in the list.
+         *	last_pagep -- the page that is the last in the list.
+         *	prev_pagep -- the page that points at first_pagep.
+         *	next_pagep -- the next page after the list.
+         */
         if (DBC_LOGGING(dbc)) {
             if ((ret = __db_relink_log(dbp, dbc->txn, &LSN(to_pagep), 0, NEXT_PGNO(to_pagep),
                                        first_pgno, to_pgno, &LSN(to_pagep), PGNO_INVALID, NULL)) !=
@@ -2031,9 +2031,9 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
                 pp = &new_pagep;
 
             /*
-			 * Figure out how many bytes we need on the new
-			 * page to store the key/data pair.
-			 */
+             * Figure out how many bytes we need on the new
+             * page to store the key/data pair.
+             */
             len = LEN_HITEM(dbp, temp_pagep, dbp->pgsize, H_DATAINDEX(n)) +
                   LEN_HITEM(dbp, temp_pagep, dbp->pgsize, H_KEYINDEX(n)) + 2 * sizeof(db_indx_t);
 
@@ -2060,26 +2060,26 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
                 goto err;
 
             /*
-			 * Update any cursors that were pointing to items
-			 * shuffled because of this insert.
-			 * Use __hamc_update, since the cursor adjustments are
-			 * the same as those required for an insert. The
-			 * overhead of creating a cursor is worthwhile to save
-			 * replicating the adjustment functionality.
-			 * Adjusting shuffled cursors needs to be done prior to
-			 * adjusting any cursors that were pointing to the
-			 * moved item.
-			 * All pages in a bucket are sorted, but the items are
-			 * not sorted across pages within a bucket. This means
-			 * that splitting the first page in a bucket into two
-			 * new buckets won't require any cursor shuffling,
-			 * since all inserts will be appends. Splitting of the
-			 * second etc page from the initial bucket could
-			 * cause an item to be inserted at any location on a
-			 * page (since items already inserted from page 1 of
-			 * the initial bucket may overlap), so only adjust
-			 * cursors for the second etc pages within a bucket.
-			 */
+             * Update any cursors that were pointing to items
+             * shuffled because of this insert.
+             * Use __hamc_update, since the cursor adjustments are
+             * the same as those required for an insert. The
+             * overhead of creating a cursor is worthwhile to save
+             * replicating the adjustment functionality.
+             * Adjusting shuffled cursors needs to be done prior to
+             * adjusting any cursors that were pointing to the
+             * moved item.
+             * All pages in a bucket are sorted, but the items are
+             * not sorted across pages within a bucket. This means
+             * that splitting the first page in a bucket into two
+             * new buckets won't require any cursor shuffling,
+             * since all inserts will be appends. Splitting of the
+             * second etc page from the initial bucket could
+             * cause an item to be inserted at any location on a
+             * page (since items already inserted from page 1 of
+             * the initial bucket may overlap), so only adjust
+             * cursors for the second etc pages within a bucket.
+             */
             if (PGNO(temp_pagep) != bucket_pgno) {
                 if ((ret = __db_cursor_int(dbp, dbc->thread_info, dbc->txn, dbp->type, PGNO_INVALID,
                                            0, DB_LOCK_INVALIDID, &tmp_dbc)) != 0)
@@ -2110,10 +2110,10 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
                     }
                 }
                 /*
-				 * Only log the update once, since the recovery
-				 * code iterates through all open cursors and
-				 * applies the change to all matching cursors.
-				 */
+                 * Only log the update once, since the recovery
+                 * code iterates through all open cursors and
+                 * applies the change to all matching cursors.
+                 */
                 if (found && DBC_LOGGING(dbc) && IS_SUBTRANSACTION(dbc->txn)) {
                     if ((ret = __ham_chgpg_log(dbp, dbc->txn, &new_lsn, 0, DB_HAM_SPLIT,
                                                PGNO(temp_pagep), PGNO(*pp), n, dest_indx)) != 0)
@@ -2155,10 +2155,10 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
         __os_free(env, big_buf);
 
     /*
-	 * If the original bucket spanned multiple pages, then we've got
-	 * a pointer to a page that used to be on the bucket chain.  It
-	 * should be deleted.
-	 */
+     * If the original bucket spanned multiple pages, then we've got
+     * a pointer to a page that used to be on the bucket chain.  It
+     * should be deleted.
+     */
     if (temp_pagep != NULL && PGNO(temp_pagep) != bucket_pgno &&
         (ret = __db_free(dbc, temp_pagep, 0)) != 0) {
         temp_pagep = NULL;
@@ -2166,8 +2166,8 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
     }
 
     /*
-	 * Write new buckets out.
-	 */
+     * Write new buckets out.
+     */
     if (DBC_LOGGING(dbc)) {
         page_dbt.size = dbp->pgsize;
         page_dbt.data = old_pagep;
@@ -2256,10 +2256,10 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
     /* Advance to first page in chain with room for item. */
     while (H_NUMPAIRS(hcp->page) && NEXT_PGNO(hcp->page) != PGNO_INVALID) {
         /*
-		 * This may not be the end of the chain, but the pair may fit
-		 * anyway.  Check if it's a bigpair that fits or a regular
-		 * pair that fits.
-		 */
+         * This may not be the end of the chain, but the pair may fit
+         * anyway.  Check if it's a bigpair that fits or a regular
+         * pair that fits.
+         */
         if (P_FREESPACE(dbp, hcp->page) >= pairsize)
             break;
         next_pgno = NEXT_PGNO(hcp->page);
@@ -2268,8 +2268,8 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
     }
 
     /*
-	 * Check if we need to allocate a new page.
-	 */
+     * Check if we need to allocate a new page.
+     */
     if (P_FREESPACE(dbp, hcp->page) < pairsize) {
         do_expand = 1;
         if ((ret = __memp_dirty(mpf, &hcp->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) !=
@@ -2287,9 +2287,9 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
     }
 
     /*
-	 * If we don't have a transaction then make sure we will not
-	 * run out of file space before updating the key or data.
-	 */
+     * If we don't have a transaction then make sure we will not
+     * run out of file space before updating the key or data.
+     */
     if (dbc->txn == NULL && dbp->mpf->mfp->maxpgno != 0 && (is_keybig || is_databig)) {
         pagespace = P_MAXSPACE(dbp, dbp->pgsize);
         pages = 0;
@@ -2306,8 +2306,8 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
         return ret;
 
     /*
-	 * Update cursor.
-	 */
+     * Update cursor.
+     */
     hcp->indx = hcp->seek_found_indx;
     F_CLR(hcp, H_DELETED);
     if (is_keybig) {
@@ -2350,12 +2350,12 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
             return ret;
 
     /*
-	 * If inserting on the page found initially, then use the saved index.
-	 * If inserting on a different page resolve the index now so it can be
-	 * logged.
-	 * The page might be different, if P_FREESPACE constraint failed (due
-	 * to a partial put that increases the data size).
-	 */
+     * If inserting on the page found initially, then use the saved index.
+     * If inserting on a different page resolve the index now so it can be
+     * logged.
+     * The page might be different, if P_FREESPACE constraint failed (due
+     * to a partial put that increases the data size).
+     */
     if (PGNO(hcp->page) != hcp->seek_found_page) {
         if ((ret = __ham_getindex(dbc, hcp->page, pkey, key_type, &match, &hcp->seek_found_indx)) !=
             0)
@@ -2382,34 +2382,34 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
         return ret;
 
     /*
-	 * Adjust any cursors that were pointing at items whose indices were
-	 * shuffled due to the insert.
-	 */
+     * Adjust any cursors that were pointing at items whose indices were
+     * shuffled due to the insert.
+     */
     if ((ret = __hamc_update(dbc, pairsize, DB_HAM_CURADJ_ADD, 0)) != 0)
         return ret;
 
     /*
-	 * For splits, we are going to update item_info's page number
-	 * field, so that we can easily return to the same page the
-	 * next time we come in here.  For other operations, this doesn't
-	 * matter, since this is the last thing that happens before we return
-	 * to the user program.
-	 */
+     * For splits, we are going to update item_info's page number
+     * field, so that we can easily return to the same page the
+     * next time we come in here.  For other operations, this doesn't
+     * matter, since this is the last thing that happens before we return
+     * to the user program.
+     */
     hcp->pgno = PGNO(hcp->page);
     /*
-	 * When moving an item from one page in a bucket to another, due to an
-	 * expanding on page duplicate set, or a partial put that increases the
-	 * size of an item. The destination index needs to be saved so that the
-	 * __ham_replpair code can update any cursors impacted by the move. For
-	 * other operations, this does not matter, since this is the last thing
-	 * that happens before we return to the user program.
-	 */
+     * When moving an item from one page in a bucket to another, due to an
+     * expanding on page duplicate set, or a partial put that increases the
+     * size of an item. The destination index needs to be saved so that the
+     * __ham_replpair code can update any cursors impacted by the move. For
+     * other operations, this does not matter, since this is the last thing
+     * that happens before we return to the user program.
+     */
     hcp->indx = hcp->seek_found_indx;
 
     /*
-	 * XXX
-	 * Maybe keep incremental numbers here.
-	 */
+     * XXX
+     * Maybe keep incremental numbers here.
+     */
     if (!STD_LOCKING(dbc)) {
         if ((ret = __ham_dirty_meta(dbc, 0)) != 0)
             return ret;
@@ -2421,14 +2421,14 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
         F_SET(hcp, H_EXPAND);
 #ifdef HAVE_DST
     /*
-	 * BUGGIFY hash.expand_early: expand the hash table (split a bucket)
-	 * sooner than the fill factor requires, to stress the bucket-split
-	 * path (which normally fires only when a bucket exceeds ffactor).
-	 * Legal-but-pessimal: __ham_expand_table is safe to run at any time
-	 * (it just adds a bucket and rehashes; it even ignores ENOSPC for a
-	 * non-txn cursor), so forcing it early changes only the table shape
-	 * and timing, never a lookup result.
-	 */
+     * BUGGIFY hash.expand_early: expand the hash table (split a bucket)
+     * sooner than the fill factor requires, to stress the bucket-split
+     * path (which normally fires only when a bucket exceeds ffactor).
+     * Legal-but-pessimal: __ham_expand_table is safe to run at any time
+     * (it just adds a bucket and rehashes; it even ignores ENOSPC for a
+     * non-txn cursor), so forcing it early changes only the table shape
+     * and timing, never a lookup result.
+     */
     if (DB_BUGGIFY(BUGGIFY_HASH_EXPAND_EARLY))
         F_SET(hcp, H_EXPAND);
 #endif
@@ -2576,16 +2576,16 @@ int __ham_get_cpage(DBC *dbc, db_lockmode_t mode)
     ret = 0;
 
     /*
-	 * There are four cases with respect to buckets and locks.
-	 * 1. If there is no lock held, then if we are locking, we should
-	 *    get the lock.
-	 * 2. If there is a lock held, it's for the current bucket, and it's
-	 *    for the right mode, we don't need to do anything.
-	 * 3. If there is a lock held for the current bucket but it's not
-	 *    strong enough, we need to upgrade.
-	 * 4. If there is a lock, but it's for a different bucket, then we need
-	 *    to release the existing lock and get a new lock.
-	 */
+     * There are four cases with respect to buckets and locks.
+     * 1. If there is no lock held, then if we are locking, we should
+     *    get the lock.
+     * 2. If there is a lock held, it's for the current bucket, and it's
+     *    for the right mode, we don't need to do anything.
+     * 3. If there is a lock held for the current bucket but it's not
+     *    strong enough, we need to upgrade.
+     * 4. If there is a lock, but it's for a different bucket, then we need
+     *    to release the existing lock and get a new lock.
+     */
     LOCK_INIT(tmp_lock);
     if (STD_LOCKING(dbc)) {
         if (hcp->lbucket != hcp->bucket) { /* Case 4 */
@@ -2596,9 +2596,9 @@ int __ham_get_cpage(DBC *dbc, db_lockmode_t mode)
         }
 
         /*
-		 * See if we have the right lock.  If we are doing
-		 * dirty reads we assume the write lock has been downgraded.
-		 */
+         * See if we have the right lock.  If we are doing
+         * dirty reads we assume the write lock has been downgraded.
+         */
         if ((LOCK_ISSET(hcp->lock) &&
              ((hcp->lock_mode == DB_LOCK_READ || F_ISSET(dbp, DB_AM_READ_UNCOMMITTED)) &&
               mode == DB_LOCK_WRITE))) {
@@ -2715,28 +2715,28 @@ void __ham_dpair(DB *dbp, PAGE *p, uint32_t indx)
 
     inp = P_INP(dbp, p);
     /*
-	 * Compute "delta", the amount we have to shift all of the
-	 * offsets.  To find the delta, we just need to calculate
-	 * the size of the pair of elements we are removing.
-	 */
+     * Compute "delta", the amount we have to shift all of the
+     * offsets.  To find the delta, we just need to calculate
+     * the size of the pair of elements we are removing.
+     */
     delta = H_PAIRSIZE(dbp, p, dbp->pgsize, indx);
 
     /*
-	 * The hard case: we want to remove something other than
-	 * the last item on the page.  We need to shift data and
-	 * offsets down.
-	 */
+     * The hard case: we want to remove something other than
+     * the last item on the page.  We need to shift data and
+     * offsets down.
+     */
     if ((db_indx_t)indx != NUM_ENT(p) - 2) {
         /*
-		 * Move the data: src is the first occupied byte on
-		 * the page. (Length is delta.)
-		 */
+         * Move the data: src is the first occupied byte on
+         * the page. (Length is delta.)
+         */
         src = (uint8_t *)p + HOFFSET(p);
 
         /*
-		 * Destination is delta bytes beyond src.  This might
-		 * be an overlapping copy, so we have to use memmove.
-		 */
+         * Destination is delta bytes beyond src.  This might
+         * be an overlapping copy, so we have to use memmove.
+         */
         dest = src + delta;
         memmove(dest, src, inp[H_DATAINDEX(indx)] - HOFFSET(p));
     }
@@ -2788,15 +2788,15 @@ static int __hamc_delpg_setorder(DBC *cp, DBC *my_dbc, uint32_t *foundp, db_pgno
         switch (args->op) {
         case DB_HAM_DELFIRSTPG:
             /*
-			 * We're moving all items,
-			 * regardless of index.
-			 */
+             * We're moving all items,
+             * regardless of index.
+             */
             hcp->pgno = args->new_pgno;
 
             /*
-			 * But we have to be careful of
-			 * the order values.
-			 */
+             * But we have to be careful of
+             * the order values.
+             */
             if (hcp->indx == indx)
                 hcp->order += args->order;
             break;
@@ -2866,9 +2866,9 @@ static int __hamc_delpg(DBC *dbc, db_pgno_t old_pgno, db_pgno_t new_pgno, uint32
     dbp = dbc->dbp;
 
     /*
-	 * Find the highest order of any cursor our movement
-	 * may collide with.
-	 */
+     * Find the highest order of any cursor our movement
+     * may collide with.
+     */
     if ((ret = __db_walk_cursors(dbp, dbc, __hamc_delpg_getorder, &args.order, new_pgno, indx,
                                  NULL)) != 0)
         return ret;

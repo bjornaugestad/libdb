@@ -240,9 +240,9 @@ int __repmgr_site_list(DB_ENV *dbenv, u_int *countp, DB_REPMGR_SITE **listp)
     *listp = NULL;
 
     /*
-	 * First, add up how much memory we need for the host names, excluding
-	 * the local site.
-	 */
+     * First, add up how much memory we need for the host names, excluding
+     * the local site.
+     */
     for (i = 0, count = 0, total_size = 0; i < db_rep->site_cnt; i++) {
         site = &db_rep->sites[i];
 
@@ -264,9 +264,9 @@ int __repmgr_site_list(DB_ENV *dbenv, u_int *countp, DB_REPMGR_SITE **listp)
         goto err;
 
     /*
-	 * Put the storage for the host names after the array of structs.  This
-	 * way, the caller can free the whole thing in one single operation.
-	 */
+     * Put the storage for the host names after the array of structs.  This
+     * way, the caller can free the whole thing in one single operation.
+     */
     name = (char *)((uint8_t *)status + array_size);
     for (eid = 0, i = 0; eid < (int)db_rep->site_cnt; eid++) {
         site = &db_rep->sites[eid];
@@ -288,14 +288,14 @@ int __repmgr_site_list(DB_ENV *dbenv, u_int *countp, DB_REPMGR_SITE **listp)
             F_SET(&status[i], DB_REPMGR_ISPEER);
 
         /*
-		 * If we haven't started a communications thread, connection
-		 * status is kind of meaningless.  This distinction is useful
-		 * for calls from the db_stat utility: it could be useful for
-		 * db_stat to display known sites with EID; but would be
-		 * confusing for it to display "disconnected" if another process
-		 * does indeed have a connection established (db_stat can't know
-		 * that).
-		 */
+         * If we haven't started a communications thread, connection
+         * status is kind of meaningless.  This distinction is useful
+         * for calls from the db_stat utility: it could be useful for
+         * db_stat to display known sites with EID; but would be
+         * confusing for it to display "disconnected" if another process
+         * does indeed have a connection established (db_stat can't know
+         * that).
+         */
         if (db_rep->selector == NULL)
             status[i].status = 0;
         else if (site->state != SITE_CONNECTED)

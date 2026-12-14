@@ -43,10 +43,10 @@ int __mutex_open(ENV *env, int create_ok)
         return 0;
 
     /*
-	 * Initialize the ENV handle information if not already initialized.
-	 *
-	 * Align mutexes on the byte boundaries specified by the application.
-	 */
+     * Initialize the ENV handle information if not already initialized.
+     *
+     * Align mutexes on the byte boundaries specified by the application.
+     */
     if (dbenv->mutex_align == 0)
         dbenv->mutex_align = MUTEX_ALIGN;
     if (dbenv->mutex_tas_spins == 0) {
@@ -57,12 +57,12 @@ int __mutex_open(ENV *env, int create_ok)
     }
 
     /*
-	 * If the user didn't set an absolute value on the number of mutexes
-	 * we'll need, figure it out.  We're conservative in our allocation,
-	 * we need mutexes for DB handles, group-commit queues and other things
-	 * applications allocate at run-time.  The application may have kicked
-	 * up our count to allocate its own mutexes, add that in.
-	 */
+     * If the user didn't set an absolute value on the number of mutexes
+     * we'll need, figure it out.  We're conservative in our allocation,
+     * we need mutexes for DB handles, group-commit queues and other things
+     * applications allocate at run-time.  The application may have kicked
+     * up our count to allocate its own mutexes, add that in.
+     */
     if (dbenv->mutex_cnt == 0 && F_ISSET(env, ENV_PRIVATE | ENV_THREAD) != ENV_PRIVATE)
         dbenv->mutex_cnt = __lock_region_mutex_count(env) + __log_region_mutex_count(env) +
                            __memp_region_mutex_count(env) + __txn_region_mutex_count(env);
@@ -154,18 +154,18 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
     mtxregion->stat.st_mutex_tas_spins = dbenv->mutex_tas_spins;
 
     /*
-	 * Get a chunk of memory to be used for the mutexes themselves.  Each
-	 * piece of the memory must be properly aligned, and that alignment
-	 * may be more restrictive than the memory alignment returned by the
-	 * underlying allocation code.  We already know how much memory each
-	 * mutex in the array will take up, but we need to offset the first
-	 * mutex in the array so the array begins properly aligned.
-	 *
-	 * The OOB mutex (MUTEX_INVALID) is 0.  To make this work, we ignore
-	 * the first allocated slot when we build the free list.  We have to
-	 * correct the count by 1 here, though, otherwise our counter will be
-	 * off by 1.
-	 */
+     * Get a chunk of memory to be used for the mutexes themselves.  Each
+     * piece of the memory must be properly aligned, and that alignment
+     * may be more restrictive than the memory alignment returned by the
+     * underlying allocation code.  We already know how much memory each
+     * mutex in the array will take up, but we need to offset the first
+     * mutex in the array so the array begins properly aligned.
+     *
+     * The OOB mutex (MUTEX_INVALID) is 0.  To make this work, we ignore
+     * the first allocated slot when we build the free list.  We have to
+     * correct the count by 1 here, though, otherwise our counter will be
+     * off by 1.
+     */
     if ((ret = __env_alloc(&mtxmgr->reginfo,
                            mtxregion->stat.st_mutex_align +
                                (mtxregion->stat.st_mutex_cnt + 1) * mtxregion->mutex_size,
@@ -180,13 +180,13 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
     mtxmgr->mutex_array = mutex_array;
 
     /*
-	 * Put the mutexes on a free list and clear the allocated flag.
-	 *
-	 * The OOB mutex (MUTEX_INVALID) is 0, skip it.
-	 *
-	 * The comparison is <, not <=, because we're looking ahead one
-	 * in each link.
-	 */
+     * Put the mutexes on a free list and clear the allocated flag.
+     *
+     * The OOB mutex (MUTEX_INVALID) is 0, skip it.
+     *
+     * The comparison is <, not <=, because we're looking ahead one
+     * in each link.
+     */
     env->mutex_handle = mtxmgr;
     if (F_ISSET(env, ENV_PRIVATE)) {
         mutexp = (DB_MUTEX *)mutex_array;
@@ -215,13 +215,13 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
     mtxmgr->reginfo.mtx_alloc = mtxregion->mtx_region = mutex;
 
     /*
-	 * This is the first place we can test mutexes and we need to
-	 * know if they're working.  (They CAN fail, for example on
-	 * SunOS, when using fcntl(2) for locking and using an
-	 * in-memory filesystem as the database environment directory.
-	 * But you knew that, I'm sure -- it probably wasn't worth
-	 * mentioning.)
-	 */
+     * This is the first place we can test mutexes and we need to
+     * know if they're working.  (They CAN fail, for example on
+     * SunOS, when using fcntl(2) for locking and using an
+     * in-memory filesystem as the database environment directory.
+     * But you knew that, I'm sure -- it probably wasn't worth
+     * mentioning.)
+     */
     mutex = MUTEX_INVALID;
     if ((ret = __mutex_alloc(env, MTX_MUTEX_TEST, 0, &mutex)) != 0 ||
         (ret = __mutex_lock(env, mutex)) != 0 || (ret = __mutex_unlock(env, mutex)) != 0 ||
@@ -264,18 +264,18 @@ int __mutex_env_refresh(ENV *env)
     mtxregion = mtxmgr->reginfo.primary;
 
     /*
-	 * If a private region, return the memory to the heap.  Not needed for
-	 * filesystem-backed or system shared memory regions, that memory isn't
-	 * owned by any particular process.
-	 */
+     * If a private region, return the memory to the heap.  Not needed for
+     * filesystem-backed or system shared memory regions, that memory isn't
+     * owned by any particular process.
+     */
     if (F_ISSET(env, ENV_PRIVATE)) {
         reginfo->mtx_alloc = MUTEX_INVALID;
 
 #ifdef HAVE_MUTEX_SYSTEM_RESOURCES
         /*
-		 * If destroying the mutex region, return any system resources
-		 * to the system.
-		 */
+         * If destroying the mutex region, return any system resources
+         * to the system.
+         */
         __mutex_resource_return(env, reginfo);
 #endif
         /* Discard the mutex array. */
@@ -368,21 +368,21 @@ REGINFO *infop;
     uintmax_t size;
 
     /*
-	 * This routine is called in two cases: when discarding the regions
-	 * from a previous Berkeley DB run, during recovery, and two, when
-	 * discarding regions as we shut down the database environment.
-	 *
-	 * Walk the list of mutexes and destroy any live ones.
-	 *
-	 * This is just like joining a region -- the REGINFO we're handed is
-	 * the same as the one returned by __env_region_attach(), all we have
-	 * to do is fill in the links.
-	 *
-	 * !!!
-	 * The region may be corrupted, of course.  We're safe because the
-	 * only things we look at are things that are initialized when the
-	 * region is created, and never modified after that.
-	 */
+     * This routine is called in two cases: when discarding the regions
+     * from a previous Berkeley DB run, during recovery, and two, when
+     * discarding regions as we shut down the database environment.
+     *
+     * Walk the list of mutexes and destroy any live ones.
+     *
+     * This is just like joining a region -- the REGINFO we're handed is
+     * the same as the one returned by __env_region_attach(), all we have
+     * to do is fill in the links.
+     *
+     * !!!
+     * The region may be corrupted, of course.  We're safe because the
+     * only things we look at are things that are initialized when the
+     * region is created, and never modified after that.
+     */
     memset(&mtxmgr_st, 0, sizeof(mtxmgr_st));
     mtxmgr = &mtxmgr_st;
     mtxmgr->reginfo = *infop;
@@ -390,13 +390,13 @@ REGINFO *infop;
     mtxmgr->mutex_array = R_ADDR(&mtxmgr->reginfo, mtxregion->mutex_off);
 
     /*
-	 * This is a little strange, but the mutex_handle is what all of the
-	 * underlying mutex routines will use to determine if they should do
-	 * any work and to find their information.  Save/restore the handle
-	 * around the work loop.
-	 *
-	 * The OOB mutex (MUTEX_INVALID) is 0, skip it.
-	 */
+     * This is a little strange, but the mutex_handle is what all of the
+     * underlying mutex routines will use to determine if they should do
+     * any work and to find their information.  Save/restore the handle
+     * around the work loop.
+     *
+     * The OOB mutex (MUTEX_INVALID) is 0, skip it.
+     */
     orig_handle = env->mutex_handle;
     env->mutex_handle = mtxmgr;
     if (F_ISSET(env, ENV_PRIVATE)) {

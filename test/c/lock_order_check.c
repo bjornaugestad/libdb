@@ -215,9 +215,9 @@ int main(int argc, char **argv)
     int status, fails, waited;
 
     /*
-	 * Child mode: run one arm and let it die however it dies.  argv[1] is
-	 * the partition count.
-	 */
+     * Child mode: run one arm and let it die however it dies.  argv[1] is
+     * the partition count.
+     */
     if (argc == 3 && strcmp(argv[1], "--arm") == 0) {
         if (strcmp(argv[2], "2env") == 0) {
             if (two_env() != 0)
@@ -231,17 +231,17 @@ int main(int argc, char **argv)
     fails = 0;
 
     /*
-	 * Is the checker present?  DIAGNOSTIC is a build-internal macro that is
-	 * NOT exported through db.h, so a test that keyed off #ifdef DIAGNOSTIC
-	 * would silently self-skip even in a diagnostic build -- which it did,
-	 * and which is exactly the vacuous green this tree keeps producing.
-	 *
-	 * Detect it by BEHAVIOUR instead: run the subject arm and classify how
-	 * it ends.  SIGABRT means the checker caught it.  A clean exit means
-	 * either no checker or a fixed bug.  A timeout/hang means a checker that
-	 * validates too late.  This cannot go vacuously green because the
-	 * "nothing happened" outcome is a FAIL, not a skip.
-	 */
+     * Is the checker present?  DIAGNOSTIC is a build-internal macro that is
+     * NOT exported through db.h, so a test that keyed off #ifdef DIAGNOSTIC
+     * would silently self-skip even in a diagnostic build -- which it did,
+     * and which is exactly the vacuous green this tree keeps producing.
+     *
+     * Detect it by BEHAVIOUR instead: run the subject arm and classify how
+     * it ends.  SIGABRT means the checker caught it.  A clean exit means
+     * either no checker or a fixed bug.  A timeout/hang means a checker that
+     * validates too late.  This cannot go vacuously green because the
+     * "nothing happened" outcome is a FAIL, not a skip.
+     */
 
     /* ---- CONTROL: lk_partitions=4 must complete with no report. ---- */
     if ((pid = fork()) == 0) {
@@ -266,10 +266,10 @@ int main(int argc, char **argv)
         _exit(127);
     }
     /*
-	 * Bound the wait.  Without the checker this arm blocks forever on a
-	 * latch it already holds, and a test that inherits that hang is useless
-	 * -- it reports nothing and burns the harness timeout instead.
-	 */
+     * Bound the wait.  Without the checker this arm blocks forever on a
+     * latch it already holds, and a test that inherits that hang is useless
+     * -- it reports nothing and burns the harness timeout instead.
+     */
     for (waited = 0; waited < SUBJECT_TIMEOUT; waited++) {
         if (waitpid(pid, &status, WNOHANG) == pid)
             break;
@@ -286,30 +286,30 @@ int main(int argc, char **argv)
         fails++;
     } else if (WIFEXITED(status) && WEXITSTATUS(status) == 0)
         /*
-		 * The expected outcome NOW.  lock.c:1119's nesting was the
-		 * subject of this test and it has since been FIXED: the SSI
-		 * branch no longer re-acquires the txn-region latch when it is
-		 * already held (one lock partition means LOCK_SYSTEM_LOCK and
-		 * TXN_SYSTEM_LOCK are the same physical mutex).  So a clean
-		 * completion at lk_partitions=1 is exactly what we want, and
-		 * this arm is now a REGRESSION GATE on that fix rather than a
-		 * demonstration of the checker.
-		 *
-		 * The checker's own teeth are demonstrated separately by
-		 * reverting src/lock/lock.c and observing SIGABRT naming
-		 * lock.c:801 -> lock.c:1119 (see the lock-order report); that
-		 * cannot be asserted from inside a normal test run because it
-		 * requires a differently-built library.
-		 */
+         * The expected outcome NOW.  lock.c:1119's nesting was the
+         * subject of this test and it has since been FIXED: the SSI
+         * branch no longer re-acquires the txn-region latch when it is
+         * already held (one lock partition means LOCK_SYSTEM_LOCK and
+         * TXN_SYSTEM_LOCK are the same physical mutex).  So a clean
+         * completion at lk_partitions=1 is exactly what we want, and
+         * this arm is now a REGRESSION GATE on that fix rather than a
+         * demonstration of the checker.
+         *
+         * The checker's own teeth are demonstrated separately by
+         * reverting src/lock/lock.c and observing SIGABRT naming
+         * lock.c:801 -> lock.c:1119 (see the lock-order report); that
+         * cannot be asserted from inside a normal test run because it
+         * requires a differently-built library.
+         */
         printf("PASS: lk_partitions=1 completed cleanly -- the SSI "
                "branch no longer nests TXN_SYSTEM_LOCK inside a held "
                "LOCK_SYSTEM_LOCK (regression gate on that fix)\n");
     else if (WIFSIGNALED(status) && (WTERMSIG(status) == SIGABRT || WTERMSIG(status) == SIGIOT)) {
         /*
-		 * The checker fired, which means the nesting is BACK: either
-		 * the lock.c fix was reverted/regressed, or a new site nests
-		 * two aliased region latches.  This is a real failure now.
-		 */
+         * The checker fired, which means the nesting is BACK: either
+         * the lock.c fix was reverted/regressed, or a new site nests
+         * two aliased region latches.  This is a real failure now.
+         */
         printf("FAIL: lk_partitions=1 aborted -- the lock-order "
                "checker fired, so an aliased-region-latch nesting has "
                "returned (lock.c:801 -> lock.c:1119 was the original).\n");

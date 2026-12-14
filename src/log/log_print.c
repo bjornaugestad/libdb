@@ -49,9 +49,9 @@ int __log_print_record(ENV *env, DBT *recbuf, DB_LSN *lsnp, char *name, DB_LOG_R
     DB_MSGBUF_INIT(&msgbuf);
 
     /*
-	 * The first three fields are always the same in every arg
-	 * struct so we know their offsets.
-	 */
+     * The first three fields are always the same in every arg
+     * struct so we know their offsets.
+     */
     /* type */
     LOGCOPY_32(env, &type, bp);
     bp += sizeof(uint32_t);
@@ -310,9 +310,9 @@ static int __log_print_dbregister(ENV *env, DBT *recbuf, DB_LOG *dblp)
         dbp->meta_pgno = argp->meta_pgno;
         F_SET(dbp, DB_AM_RECOVER);
         /*
-		 * We need to swap bytes if we are on a BIGEND machine XOR
-		 *	we have a BIGEND database.
-		 */
+         * We need to swap bytes if we are on a BIGEND machine XOR
+         *	we have a BIGEND database.
+         */
         if ((F_ISSET(env, ENV_LITTLEENDIAN) == 0) ^ (FLD_ISSET(argp->opcode, DBREG_BIGEND) != 0))
             F_SET(dbp, DB_AM_SWAP);
         if (FLD_ISSET(argp->opcode, DBREG_CHKSUM))

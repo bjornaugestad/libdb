@@ -29,11 +29,11 @@ uint32_t __db_openflags(int oflags)
         dbflags |= DB_TRUNCATE;
 
     /*
-	 * !!!
-	 * Convert POSIX 1003.1 open(2) mode flags to DB flags.  This isn't
-	 * an exact science as few POSIX implementations have a flag value
-	 * for O_RDONLY, it's simply the lack of a write flag.
-	 */
+     * !!!
+     * Convert POSIX 1003.1 open(2) mode flags to DB flags.  This isn't
+     * an exact science as few POSIX implementations have a flag value
+     * for O_RDONLY, it's simply the lack of a write flag.
+     */
 #ifndef O_ACCMODE
 #define O_ACCMODE (O_RDONLY | O_RDWR | O_WRONLY)
 #endif

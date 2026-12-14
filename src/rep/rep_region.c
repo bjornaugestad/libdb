@@ -44,19 +44,19 @@ int __rep_open(ENV *env)
         memset(rep, 0, sizeof(*rep));
 
         /*
-		 * We have the region; fill in the values.  Some values may
-		 * have been configured before we open the region, and those
-		 * are taken from the DB_REP structure.
-		 */
+         * We have the region; fill in the values.  Some values may
+         * have been configured before we open the region, and those
+         * are taken from the DB_REP structure.
+         */
         if ((ret = __mutex_alloc(env, MTX_REP_REGION, 0, &rep->mtx_region)) != 0)
             return ret;
         /*
-		 * Because we have no way to prevent deadlocks and cannot log
-		 * changes made to it, we single-thread access to the client
-		 * bookkeeping database.  This is suboptimal, but it only gets
-		 * accessed when messages arrive out-of-order, so it should
-		 * stay small and not be used in a high-performance app.
-		 */
+         * Because we have no way to prevent deadlocks and cannot log
+         * changes made to it, we single-thread access to the client
+         * bookkeeping database.  This is suboptimal, but it only gets
+         * accessed when messages arrive out-of-order, so it should
+         * stay small and not be used in a high-performance app.
+         */
         if ((ret = __mutex_alloc(env, MTX_REP_DATABASE, 0, &rep->mtx_clientdb)) != 0)
             return ret;
 
@@ -90,9 +90,9 @@ int __rep_open(ENV *env)
 
         rep->config = db_rep->config;
         /*
-		 * In-memory replication files must be set before we open
-		 * the env, so we know if it is in memory here.
-		 */
+         * In-memory replication files must be set before we open
+         * the env, so we know if it is in memory here.
+         */
         if (FLD_ISSET(rep->config, REP_C_INMEM))
             FLD_CLR(env->dbenv->verbose, DB_VERB_REP_SYSTEM);
 
@@ -137,9 +137,9 @@ int __rep_open(ENV *env)
     } else {
         rep = R_ADDR(infop, renv->rep_off);
         /*
-		 * Prevent an application type mismatch between a process
-		 * and the environment it is trying to join.
-		 */
+         * Prevent an application type mismatch between a process
+         * and the environment it is trying to join.
+         */
         if ((F_ISSET(db_rep, DBREP_APP_REPMGR) && F_ISSET(rep, REP_F_APP_BASEAPI)) ||
             (F_ISSET(db_rep, DBREP_APP_BASEAPI) && F_ISSET(rep, REP_F_APP_REPMGR))) {
             __db_errx(env, DB_STR("3535", "Application type mismatch for a replication "
@@ -154,9 +154,9 @@ int __rep_open(ENV *env)
 
     db_rep->region = rep;
     /*
-	 * Open the diagnostic message files for this env handle.  We do
-	 * this no matter if we created the environment or not.
-	 */
+     * Open the diagnostic message files for this env handle.  We do
+     * this no matter if we created the environment or not.
+     */
     if (FLD_ISSET(rep->config, REP_C_INMEM))
         goto out;
     for (i = 0; i < DBREP_DIAG_FILES; i++) {
@@ -223,10 +223,10 @@ int __rep_env_refresh(ENV *env)
     ret = 0;
 
     /*
-	 * If we are the last reference closing the env, clear our knowledge of
-	 * belonging to a group and that there is a valid handle where
-	 * rep_start had already been called.
-	 */
+     * If we are the last reference closing the env, clear our knowledge of
+     * belonging to a group and that there is a valid handle where
+     * rep_start had already been called.
+     */
     if (renv->refcnt == 1) {
         F_CLR(rep, REP_F_GROUP_ESTD);
         F_CLR(rep, REP_F_START_CALLED);
@@ -237,10 +237,10 @@ int __rep_env_refresh(ENV *env)
 #endif
 
     /*
-	 * If a private region, return the memory to the heap.  Not needed for
-	 * filesystem-backed or system shared memory regions, that memory isn't
-	 * owned by any particular process.
-	 */
+     * If a private region, return the memory to the heap.  Not needed for
+     * filesystem-backed or system shared memory regions, that memory isn't
+     * owned by any particular process.
+     */
     if (F_ISSET(env, ENV_PRIVATE)) {
         if (rep != NULL) {
             if ((t_ret = __mutex_free(env, &rep->mtx_region)) != 0 && ret == 0)
@@ -323,10 +323,10 @@ int __rep_preclose(ENV *env)
     dblp = env->lg_handle;
 
     /*
-	 * If we have a rep region, we can preclose.  Otherwise, return.
-	 * If we're on an error path from env open, we may not have
-	 * a region, even though we have a handle.
-	 */
+     * If we have a rep region, we can preclose.  Otherwise, return.
+     * If we're on an error path from env open, we may not have
+     * a region, even though we have a handle.
+     */
     if (db_rep == NULL || db_rep->region == NULL)
         return ret;
 
@@ -342,16 +342,16 @@ int __rep_preclose(ENV *env)
         db_rep->rep_db = NULL;
     }
     /*
-	 * We could be called early in an env_open error path, so
-	 * only do this if we have a log region set up.
-	 */
+     * We could be called early in an env_open error path, so
+     * only do this if we have a log region set up.
+     */
     if (dblp == NULL)
         goto out;
     lp = dblp->reginfo.primary;
     /*
-	 * If we have something in the bulk buffer, send anything in it
-	 * if we are able to.
-	 */
+     * If we have something in the bulk buffer, send anything in it
+     * if we are able to.
+     */
     if (lp->bulk_off != 0 && db_rep->send != NULL) {
         memset(&bulk, 0, sizeof(bulk));
         bulk.addr = R_ADDR(&dblp->reginfo, lp->bulk_buf);
@@ -361,9 +361,9 @@ int __rep_preclose(ENV *env)
         bulk.eid = DB_EID_BROADCAST;
         bulk.flagsp = &lp->bulk_flags;
         /*
-		 * Ignore send errors here.  This can be called on the
-		 * env->close path - make a best attempt to send.
-		 */
+         * Ignore send errors here.  This can be called on the
+         * env->close path - make a best attempt to send.
+         */
         (void)__rep_send_bulk(env, &bulk, 0);
     }
 out:
@@ -418,16 +418,16 @@ static int __rep_egen_init(ENV *env, REP *rep)
     if ((ret = __db_appname(env, DB_APP_META, REP_EGENNAME, NULL, &p)) != 0)
         return ret;
     /*
-	 * If the file doesn't exist, create it now and initialize with 1.
-	 */
+     * If the file doesn't exist, create it now and initialize with 1.
+     */
     if (__os_exists(env, p, NULL) != 0) {
         rep->egen = rep->gen + 1;
         if ((ret = __rep_write_egen(env, rep, rep->egen)) != 0)
             goto err;
     } else {
         /*
-		 * File exists, open it and read in our egen.
-		 */
+         * File exists, open it and read in our egen.
+         */
         if ((ret = __os_open(env, p, 0, DB_OSO_RDONLY, DB_MODE_600, &fhp)) != 0)
             goto err;
         if ((ret = __os_read(env, fhp, &rep->egen, sizeof(uint32_t), &cnt)) != 0 ||
@@ -458,9 +458,9 @@ int __rep_write_egen(ENV *env, REP *rep, uint32_t egen)
     char *p;
 
     /*
-	 * If running in-memory replication, return without any file
-	 * operations.
-	 */
+     * If running in-memory replication, return without any file
+     * operations.
+     */
     if (FLD_ISSET(rep->config, REP_C_INMEM)) {
         return 0;
     }
@@ -496,15 +496,15 @@ static int __rep_gen_init(ENV *env, REP *rep)
 
     if (__os_exists(env, p, NULL) != 0) {
         /*
-		 * File doesn't exist, create it now and initialize with 0.
-		 */
+         * File doesn't exist, create it now and initialize with 0.
+         */
         SET_GEN(0);
         if ((ret = __rep_write_gen(env, rep, rep->gen)) != 0)
             goto err;
     } else {
         /*
-		 * File exists, open it and read in our gen.
-		 */
+         * File exists, open it and read in our gen.
+         */
         if ((ret = __os_open(env, p, 0, DB_OSO_RDONLY, DB_MODE_600, &fhp)) != 0)
             goto err;
         if ((ret = __os_read(env, fhp, &rep->gen, sizeof(uint32_t), &cnt)) < 0 || cnt == 0)
@@ -532,9 +532,9 @@ int __rep_write_gen(ENV *env, REP *rep, uint32_t gen)
     char *p;
 
     /*
-	 * If running in-memory replication, return without any file
-	 * operations.
-	 */
+     * If running in-memory replication, return without any file
+     * operations.
+     */
     if (FLD_ISSET(rep->config, REP_C_INMEM)) {
         return 0;
     }

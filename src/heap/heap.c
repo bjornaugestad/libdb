@@ -147,9 +147,9 @@ static int __heap_bulk(DBC *dbc, DBT *data, uint32_t flags)
         lock_type = DB_LOCK_READ;
 
     /*
-	 * np is the next place to copy things into the buffer.
-	 * dbuf always stays at the beginning of the buffer.
-	 */
+     * np is the next place to copy things into the buffer.
+     * dbuf always stays at the beginning of the buffer.
+     */
     dbuf = data->data;
     np = dbuf;
 
@@ -162,9 +162,9 @@ static int __heap_bulk(DBC *dbc, DBT *data, uint32_t flags)
     offp--;
 
     /*
-	 * key_size and data_size hold the 32-bit aligned size of the key and
-	 * data values written to the buffer.
-	 */
+     * key_size and data_size hold the 32-bit aligned size of the key and
+     * data values written to the buffer.
+     */
     key_size = DB_ALIGN(DB_HEAP_RID_SZ, sizeof(uint32_t));
     data_size = 0;
 
@@ -177,26 +177,26 @@ next_pg:
     pg = cp->page;
 
     /*
-	 * Write records to the buffer, in the format needed by the DB_MULTIPLE
-	 * macros.  For a description of the data layout, see db.h.
-	 */
+     * Write records to the buffer, in the format needed by the DB_MULTIPLE
+     * macros.  For a description of the data layout, see db.h.
+     */
     do {
         if (HEAP_OFFSETTBL(dbp, pg)[rid.indx] == 0)
             continue;
         hdr = (HEAPHDR *)P_ENTRY(dbp, pg, rid.indx);
         /*
-		 * If this is a split record and not the first piece of the
-		 * record, skip it.
-		 */
+         * If this is a split record and not the first piece of the
+         * record, skip it.
+         */
         if (F_ISSET(hdr, HEAP_RECSPLIT) && !F_ISSET(hdr, HEAP_RECFIRST))
             continue;
 
         /*
-		 * Calculate how much space is needed to add this record.  If
-		 * there's not enough, we're done.  If we haven't written any
-		 * data to the buffer, or if we are doing a DBP->get, return
-		 * DB_BUFFER_SMALL.
-		 */
+         * Calculate how much space is needed to add this record.  If
+         * there's not enough, we're done.  If we haven't written any
+         * data to the buffer, or if we are doing a DBP->get, return
+         * DB_BUFFER_SMALL.
+         */
         needed = 0;
         if (is_key)
             needed = 2 * sizeof(*offp) + key_size;
@@ -224,11 +224,11 @@ next_pg:
 
         if (F_ISSET(hdr, HEAP_RECSPLIT)) {
             /*
-			 * Use __heapc_gsplit to write a split record to the
-			 * return buffer.  gsplit will return any fetched pages
-			 * to the cache, but will leave the cursor's current
-			 * page alone.
-			 */
+             * Use __heapc_gsplit to write a split record to the
+             * return buffer.  gsplit will return any fetched pages
+             * to the cache, but will leave the cursor's current
+             * page alone.
+             */
             memset(&sdata, 0, sizeof(DBT));
             sdata.data = np;
             sdata.size = sdata.ulen = shdr->tsize;
@@ -251,9 +251,9 @@ next_pg:
         prev_rid = rid;
 
         /*
-		 * The data and "metadata" ends of the buffer should never
-		 * overlap.
-		 */
+         * The data and "metadata" ends of the buffer should never
+         * overlap.
+         */
         DB_ASSERT(dbp->env, (void *)np <= (void *)offp);
     } while (++rid.indx < NUM_ENT(pg));
 
@@ -315,15 +315,15 @@ static int __heapc_del(DBC *dbc, uint32_t flags)
     rpage = NULL;
 
     /*
-	 * We need to be able to reset the cursor after deleting a record split
-	 * across multiple pages.
-	 */
+     * We need to be able to reset the cursor after deleting a record split
+     * across multiple pages.
+     */
     orig_rid.pgno = cp->pgno;
     orig_rid.indx = cp->indx;
 
     /*
-	 * This code is always called with a page lock but no page.
-	 */
+     * This code is always called with a page lock but no page.
+     */
     DB_ASSERT(dbp->env, cp->page == NULL);
 
     /* We have a read lock, but need a write lock. */
@@ -368,10 +368,10 @@ start:
         goto err;
 
     /*
-	 * If the deleted item lived in a region prior to our current, back up
-	 * the current region, giving us a chance to reuse the newly available
-	 * space on the next insert.
-	 */
+     * If the deleted item lived in a region prior to our current, back up
+     * the current region, giving us a chance to reuse the newly available
+     * space on the next insert.
+     */
     region_pgno = HEAP_REGION_PGNO(dbp, cp->pgno);
     if (region_pgno < h->curregion)
         h->curregion = region_pgno;
@@ -380,10 +380,10 @@ start:
 
     if (spacebits != oldspacebits) {
         /*
-		 * Get the region page.  We never lock the region page, the data
-		 * page lock locks the corresponding bits in the bitmap and
-		 * latching serializes access.
-		 */
+         * Get the region page.  We never lock the region page, the data
+         * page lock locks the corresponding bits in the bitmap and
+         * latching serializes access.
+         */
         if ((ret = __memp_fget(mpf, &region_pgno, dbc->thread_info, NULL, DB_MPOOL_DIRTY,
                                &rpage)) != 0)
             goto err;
@@ -436,11 +436,11 @@ int __heap_ditem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
     offtbl = (db_indx_t *)HEAP_OFFSETTBL(dbp, pagep);
     off = offtbl[indx];
     /*
-	 * Find the lowest offset on the page, and adjust offsets that are about
-	 * to be moved.  If the deleted item is the lowest offset on the page,
+     * Find the lowest offset on the page, and adjust offsets that are about
+     * to be moved.  If the deleted item is the lowest offset on the page,
 
-	 * everything will work, that is not a special case.
-	 */
+     * everything will work, that is not a special case.
+     */
     max = HEAP_HIGHINDX(pagep);
     first = HOFFSET(pagep);
     for (i = 0; i <= max; i++) {
@@ -450,9 +450,9 @@ int __heap_ditem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
     offtbl[indx] = 0;
 
     /*
-	 * Coalesce free space at the beginning of the page.  Shift all the data
-	 * preceding the deleted entry down, overwriting the deleted entry.
-	 */
+     * Coalesce free space at the beginning of the page.  Shift all the data
+     * preceding the deleted entry down, overwriting the deleted entry.
+     */
     src = (uint8_t *)(pagep) + first;
     dest = src + nbytes;
     span = off - first;
@@ -530,10 +530,10 @@ static int __heapc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
     case DB_CURRENT:
 
         /*
-		 * Acquire the current page with read lock unless user
-		 * has asked for a write lock.  Ensure page and record
-		 * exist still.
-		 */
+         * Acquire the current page with read lock unless user
+         * has asked for a write lock.  Ensure page and record
+         * exist still.
+         */
         ACQUIRE_CUR(dbc, lock_type, cp->pgno, 0, 0, ret);
         if (ret != 0) {
             if (ret == DB_PAGE_NOTFOUND)
@@ -555,12 +555,12 @@ static int __heapc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
         break;
     case DB_FIRST:
         /*
-		 * The region pages do not distinguish between an empty
-		 * page and page with a something on it.  So, we will
-		 * grab the first possible data page and look for the
-		 * lowest index with data.  If page is empty we go on to
-		 * the next page and look. If no page, then no records.
-		 */
+         * The region pages do not distinguish between an empty
+         * page and page with a something on it.  So, we will
+         * grab the first possible data page and look for the
+         * lowest index with data.  If page is empty we go on to
+         * the next page and look. If no page, then no records.
+         */
 first:
         pgno = FIRST_HEAP_DPAGE;
         while (!found) {
@@ -573,11 +573,11 @@ first:
             }
             dpage = (HEAPPG *)cp->page;
             /*
-			 * The page needs to be a data page with entries on
-			 * it.  If page is good, loop through the offset table
-			 * finding first non-split record or first piece of a
-			 * split record, then set up cursor.
-			 */
+             * The page needs to be a data page with entries on
+             * it.  If page is good, loop through the offset table
+             * finding first non-split record or first piece of a
+             * split record, then set up cursor.
+             */
             if (TYPE(dpage) == P_HEAP && NUM_ENT(dpage) != 0) {
                 for (indx = 0; indx <= HEAP_HIGHINDX(dpage); indx++) {
                     if (HEAP_OFFSETTBL(dbp, dpage)[indx] == 0)
@@ -598,10 +598,10 @@ first:
         break;
     case DB_LAST:
         /*
-		 * Grab the metadata page to find the last page, and start
-		 * there looking backwards for the record with the highest
-		 * index and return that one.
-		 */
+         * Grab the metadata page to find the last page, and start
+         * there looking backwards for the record with the highest
+         * index and return that one.
+         */
 last:
         pgno = PGNO_BASE_MD;
         ACQUIRE(dbc, DB_LOCK_READ, pgno, meta_lock, pgno, meta, 0, 0, ret);
@@ -611,10 +611,10 @@ last:
         pgno = meta->dbmeta.last_pgno;
 
         /*
-		 * It is possible to have another page added while we are
-		 * searching backwards for last record. No need to block
-		 * this case from occurring by keeping meta page lock.
-		 */
+         * It is possible to have another page added while we are
+         * searching backwards for last record. No need to block
+         * this case from occurring by keeping meta page lock.
+         */
         DISCARD(dbc, meta, meta_lock, 1, ret);
         if (ret != 0)
             goto err;
@@ -632,11 +632,11 @@ last:
                 goto err;
             dpage = (HEAPPG *)cp->page;
             /*
-			 * The page needs to be a data page with entries on
-			 * it.  If page is good, search backwards until the a
-			 * non-split record or the first piece of a split record
-			 * is found.
-			 */
+             * The page needs to be a data page with entries on
+             * it.  If page is good, search backwards until the a
+             * non-split record or the first piece of a split record
+             * is found.
+             */
             if (TYPE(dpage) == P_HEAP && NUM_ENT(dpage) != 0) {
                 for (indx = HEAP_HIGHINDX(dpage); indx >= 0; indx--) {
                     if (HEAP_OFFSETTBL(dbp, dpage)[indx] == 0)
@@ -662,9 +662,9 @@ last:
             goto first;
 
         /*
-		 * Acquire the current page with the lock we have already,
-		 * unless user has asked for a write lock.
-		 */
+         * Acquire the current page with the lock we have already,
+         * unless user has asked for a write lock.
+         */
         ACQUIRE_CUR(dbc, lock_type, cp->pgno, 0, 0, ret);
         if (ret != 0)
             goto err;
@@ -689,9 +689,9 @@ last:
                 dpage = (HEAPPG *)cp->page;
 
                 /*
-				 * If page is a spam page or its a data
-				 * page without entries, try again.
-				 */
+                 * If page is a spam page or its a data
+                 * page without entries, try again.
+                 */
                 if (TYPE(dpage) != P_HEAP || (TYPE(dpage) == P_HEAP && NUM_ENT(dpage) == 0))
                     continue;
 
@@ -701,12 +701,12 @@ last:
             }
 
             /*
-			 * Bump index and loop through the offset table finding
-			 * first nonzero entry.  If the offset is for a split
-			 * record, make sure it's the first piece of the split
-			 * record. HEAP_HIGHINDX always points to highest filled
-			 * entry on page.
-			 */
+             * Bump index and loop through the offset table finding
+             * first nonzero entry.  If the offset is for a split
+             * record, make sure it's the first piece of the split
+             * record. HEAP_HIGHINDX always points to highest filled
+             * entry on page.
+             */
             cp->indx++;
             for (indx = cp->indx; indx <= HEAP_HIGHINDX(dpage); indx++) {
                 if (HEAP_OFFSETTBL(dbp, dpage)[indx] == 0)
@@ -731,18 +731,18 @@ last:
             goto last;
 
         /*
-		 * Acquire the current page with the lock we have already,
-		 * unless user has asked for a write lock.
-		 */
+         * Acquire the current page with the lock we have already,
+         * unless user has asked for a write lock.
+         */
         ACQUIRE_CUR(dbc, lock_type, cp->pgno, 0, 0, ret);
         if (ret != 0)
             goto err;
         dpage = (HEAPPG *)cp->page;
 
         /*
-		 * Loop through indexes and find first used slot.  Check if
-		 * already at the first slot.
-		 */
+         * Loop through indexes and find first used slot.  Check if
+         * already at the first slot.
+         */
         for (f_indx = 0;
              (f_indx <= HEAP_HIGHINDX(dpage)) && (HEAP_OFFSETTBL(dbp, dpage)[f_indx] == 0);
              f_indx++)
@@ -773,9 +773,9 @@ last:
                 dpage = (HEAPPG *)cp->page;
 
                 /*
-				 * If page is a spam page or its a data
-				 * page without entries, try again.
-				 */
+                 * If page is a spam page or its a data
+                 * page without entries, try again.
+                 */
                 if (TYPE(dpage) != P_HEAP || (TYPE(dpage) == P_HEAP && NUM_ENT(dpage) == 0))
                     continue;
 
@@ -785,9 +785,9 @@ last:
             }
 
             /*
-			 * Decrement index and loop through the offset table
-			 * finding previous nonzero entry.
-			 */
+             * Decrement index and loop through the offset table
+             * finding previous nonzero entry.
+             */
             cp->indx--;
             for (indx = cp->indx; indx >= 0; indx--) {
                 if (HEAP_OFFSETTBL(dbp, dpage)[indx] == 0)
@@ -928,11 +928,11 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *key, DBT *data)
     DB_ASSERT(dbp->env, F_ISSET(data, DB_DBT_PARTIAL));
 
     /*
-	 * Start by calculating the data_size, total size of the new record, and
-	 * dlen, the number of bytes we will actually overwrite.  Keep a local
-	 * copy of doff, we'll adjust it as we see pieces of the record so that
-	 * it's always relative to the current piece of data.
-	 */
+     * Start by calculating the data_size, total size of the new record, and
+     * dlen, the number of bytes we will actually overwrite.  Keep a local
+     * copy of doff, we'll adjust it as we see pieces of the record so that
+     * it's always relative to the current piece of data.
+     */
     if (F_ISSET(old_hdr, HEAP_RECSPLIT))
         old_size = ((HEAPSPLITHDR *)old_hdr)->tsize;
     else
@@ -951,25 +951,25 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *key, DBT *data)
     }
 
     /*
-	 * We don't need a buffer large enough to hold the data_size
-	 * bytes, just one large enough to hold the bytes that will be
-	 * written to an individual page.  We'll realloc to the necessary size
-	 * as needed.
-	 */
+     * We don't need a buffer large enough to hold the data_size
+     * bytes, just one large enough to hold the bytes that will be
+     * written to an individual page.  We'll realloc to the necessary size
+     * as needed.
+     */
     buflen = 0;
     buf = NULL;
 
     /*
-	 * We are updating an existing record, which will grow into a split
-	 * record.  The strategy is to overwrite the existing record (or each
-	 * piece of the record if the record is already split.)  If the new
-	 * record is shorter than the old, delete any extra pieces.  If the new
-	 * record is longer than the old, use heapc_split() to write the extra
-	 * data.
-	 *
-	 * We start each loop with old_hdr pointed at the header for the old
-	 * record and the necessary page write locked in cp->page.
-	 */
+     * We are updating an existing record, which will grow into a split
+     * record.  The strategy is to overwrite the existing record (or each
+     * piece of the record if the record is already split.)  If the new
+     * record is shorter than the old, delete any extra pieces.  If the new
+     * record is longer than the old, use heapc_split() to write the extra
+     * data.
+     *
+     * We start each loop with old_hdr pointed at the header for the old
+     * record and the necessary page write locked in cp->page.
+     */
     last_rid.pgno = PGNO_INVALID;
     last_rid.indx = 0;
     add_bytes = 1;
@@ -987,10 +987,10 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *key, DBT *data)
         }
 
         /*
-		 * Before we delete the old data, use it to construct the new
-		 * data. First figure out the size of the new piece, including
-		 * any remaining data from the last piece.
-		 */
+         * Before we delete the old data, use it to construct the new
+         * data. First figure out the size of the new piece, including
+         * any remaining data from the last piece.
+         */
         if (doff >= old_hdr->size)
             if (F_ISSET(old_hdr, HEAP_RECLAST) || !F_ISSET(old_hdr, HEAP_RECSPLIT)) {
                 /* Post-pending. */
@@ -1001,10 +1001,10 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *key, DBT *data)
             }
         else if (doff + dlen > old_hdr->size)
             /*
-			 * Some of the to-be-overwritten bytes are on the next
-			 * piece, but we'll append all the new bytes to this
-			 * piece if we haven't already written them.
-			 */
+             * Some of the to-be-overwritten bytes are on the next
+             * piece, but we'll append all the new bytes to this
+             * piece if we haven't already written them.
+             */
             data_size = doff + (add_bytes ? data->size : 0);
         else
             data_size = old_hdr->size - dlen + (add_bytes ? data->size : 0);
@@ -1018,9 +1018,9 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *key, DBT *data)
         t_data.data = buf;
 
         /*
-		 * Adjust past any remaining bytes, they've already been moved
-		 * to the beginning of the buffer.
-		 */
+         * Adjust past any remaining bytes, they've already been moved
+         * to the beginning of the buffer.
+         */
         buf += remaining;
         remaining = 0;
 
@@ -1053,10 +1053,10 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *key, DBT *data)
                 dlen = 0;
             } else
                 /*
-				 * The data to be removed spills over onto the
-				 * following page(s).  Adjust dlen to account
-				 * for the bytes removed from this page.
-				 */
+                 * The data to be removed spills over onto the
+                 * following page(s).  Adjust dlen to account
+                 * for the bytes removed from this page.
+                 */
                 dlen = doff + dlen - old_hdr->size;
             doff = 0;
         }
@@ -1082,16 +1082,16 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *key, DBT *data)
 
         if (left == 0)
             /*
-			 * We've finished writing the new record, we're just
-			 * cleaning up the old record now.
-			 */
+             * We've finished writing the new record, we're just
+             * cleaning up the old record now.
+             */
             goto next_pg;
 
         if (data_size == 0 && !IS_FIRST) {
             /*
-			 * This piece is being completely removed.  We need to
-			 * adjust the header of the previous piece now.
-			 */
+             * This piece is being completely removed.  We need to
+             * adjust the header of the previous piece now.
+             */
             ACQUIRE_CUR(dbc, DB_LOCK_WRITE, last_rid.pgno, 0, DB_MPOOL_DIRTY, ret);
             if (ret != 0)
                 goto err;
@@ -1132,18 +1132,18 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *key, DBT *data)
         memset(&new_hdr, 0, sizeof(HEAPSPLITHDR));
         new_hdr.std_hdr.flags = HEAP_RECSPLIT;
         /*
-		 * If next_rid.pgno == PGNO_INVALID and there's still more data,
-		 * we'll come back and correct the header once we know where the
-		 * next piece lives.
-		 */
+         * If next_rid.pgno == PGNO_INVALID and there's still more data,
+         * we'll come back and correct the header once we know where the
+         * next piece lives.
+         */
         new_hdr.nextpg = next_rid.pgno;
         new_hdr.nextindx = next_rid.indx;
         /*
-		 * Figure out how much we can fit on the page, rounding down to
-		 * a multiple of 4.  If we will have to expand the offset table,
-		 * account for that. It needs to be enough to at least fit the
-		 * split header.
-		 */
+         * Figure out how much we can fit on the page, rounding down to
+         * a multiple of 4.  If we will have to expand the offset table,
+         * account for that. It needs to be enough to at least fit the
+         * split header.
+         */
         size = HEAP_FREESPACE(dbp, cp->page);
         if (NUM_ENT(cp->page) == 0 || cp->indx > HEAP_HIGHINDX(cp->page))
             size -= sizeof(db_indx_t);
@@ -1152,9 +1152,9 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *key, DBT *data)
         DB_ASSERT(dbp->env, size >= sizeof(HEAPSPLITHDR));
 
         /*
-		 * We try to fill the page, but cannot write more than
-		 * t_data.size bytes, that's all we have in-memory.
-		 */
+         * We try to fill the page, but cannot write more than
+         * t_data.size bytes, that's all we have in-memory.
+         */
         new_hdr.std_hdr.size = (u_int16_t)(size - sizeof(HEAPSPLITHDR));
         if (new_hdr.std_hdr.size > data_size)
             new_hdr.std_hdr.size = data_size;
@@ -1186,20 +1186,20 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *key, DBT *data)
 
         left -= new_hdr.std_hdr.size;
         /*
-		 * If any data couldn't fit on this page, it has to go onto the
-		 * next.  Copy it to the front of the buffer and it will be
-		 * preserved in the next loop.
-		 */
+         * If any data couldn't fit on this page, it has to go onto the
+         * next.  Copy it to the front of the buffer and it will be
+         * preserved in the next loop.
+         */
         if (new_hdr.std_hdr.size < data_size) {
             remaining = data_size - new_hdr.std_hdr.size;
             memmove(buf, buf + new_hdr.std_hdr.size, remaining);
         }
 
         /*
-		 * Remember this piece's RID, we may need to update the header
-		 * if the next data piece is removed, or if this is the final
-		 * piece and we add data to the end of the record.
-		 */
+         * Remember this piece's RID, we may need to update the header
+         * if the next data piece is removed, or if this is the final
+         * piece and we add data to the end of the record.
+         */
 next_pg:
         last_rid.pgno = cp->pgno;
         last_rid.indx = cp->indx;
@@ -1222,14 +1222,14 @@ next_pg:
     }
 
     /*
-	 * If there is more work to do, let heapc_split do it.  After
-	 * heapc_split returns we need to update nextpg and nextindx in the
-	 * header of the last piece we wrote above.
-	 *
-	 * For logging purposes, we "delete" the old record and then "add" the
-	 * record.  This makes redo/undo work as-is, but we won't actually
-	 * delete and re-add the record.
-	 */
+     * If there is more work to do, let heapc_split do it.  After
+     * heapc_split returns we need to update nextpg and nextindx in the
+     * header of the last piece we wrote above.
+     *
+     * For logging purposes, we "delete" the old record and then "add" the
+     * record.  This makes redo/undo work as-is, but we won't actually
+     * delete and re-add the record.
+     */
     if (left > 0) {
         memset(&t_key, 0, sizeof(DBT));
         t_key.size = t_key.ulen = sizeof(DB_HEAP_RID);
@@ -1303,17 +1303,17 @@ static int __heapc_reloc(DBC *dbc, DBT *key, DBT *data)
     memset(&log_dbt, 0, sizeof(DBT));
 
     /*
-	 * We are updating an existing record, which will grow into a split
-	 * record.  The strategy is to overwrite the existing record (or each
-	 * piece of the record if the record is already split.)  If the new
-	 * record is shorter than the old, delete any extra pieces.  If the new
-	 * record is longer than the old, use heapc_split() to write the extra
-	 * data.
-	 *
-	 * We start each loop with t_data.data positioned to the next byte to be
-	 * written, old_hdr pointed at the header for the old record and the
-	 * necessary page write locked in cp->page.
-	 */
+     * We are updating an existing record, which will grow into a split
+     * record.  The strategy is to overwrite the existing record (or each
+     * piece of the record if the record is already split.)  If the new
+     * record is shorter than the old, delete any extra pieces.  If the new
+     * record is longer than the old, use heapc_split() to write the extra
+     * data.
+     *
+     * We start each loop with t_data.data positioned to the next byte to be
+     * written, old_hdr pointed at the header for the old record and the
+     * necessary page write locked in cp->page.
+     */
     is_first = 1;
     left = data->size;
     memset(&t_data, 0, sizeof(DBT));
@@ -1348,9 +1348,9 @@ static int __heapc_reloc(DBC *dbc, DBT *key, DBT *data)
 
         if (left == 0)
             /*
-			 * We've finished writing the new record, we're just
-			 * cleaning up the old record now.
-			 */
+             * We've finished writing the new record, we're just
+             * cleaning up the old record now.
+             */
             goto next_pg;
 
         /* Set up the header for the new record. */
@@ -1360,11 +1360,11 @@ static int __heapc_reloc(DBC *dbc, DBT *key, DBT *data)
         new_hdr.nextpg = next_rid.pgno;
         new_hdr.nextindx = next_rid.indx;
         /*
-		 * Figure out how much we can fit on the page, rounding down to
-		 * a multiple of 4.  If we will have to expand the offset table,
-		 * account for that.It needs to be enough to at least fit the
-		 * split header.
-		 */
+         * Figure out how much we can fit on the page, rounding down to
+         * a multiple of 4.  If we will have to expand the offset table,
+         * account for that.It needs to be enough to at least fit the
+         * split header.
+         */
         size = HEAP_FREESPACE(dbp, cp->page);
         if (NUM_ENT(cp->page) == 0 || cp->indx > HEAP_HIGHINDX(cp->page))
             size -= sizeof(db_indx_t);
@@ -1412,9 +1412,9 @@ next_pg:
             old_hdr = (HEAPHDR *)(P_ENTRY(dbp, cp->page, cp->indx));
         } else {
             /*
-			 * Remember the final piece's RID, we may need to update
-			 * the header after writing the rest of the record.
-			 */
+             * Remember the final piece's RID, we may need to update
+             * the header after writing the rest of the record.
+             */
             last_rid.pgno = cp->pgno;
             last_rid.indx = cp->indx;
             /* Discard the page and drop the lock, txn-ally. */
@@ -1426,14 +1426,14 @@ next_pg:
     }
 
     /*
-	 * If there is more work to do, let heapc_split do it.  After
-	 * heapc_split returns we need to update nextpg and nextindx in the
-	 * header of the last piece we wrote above.
-	 *
-	 * For logging purposes, we "delete" the old record and then "add" the
-	 * record.  This makes redo/undo work as-is, but we won't actually
-	 * delete and re-add the record.
-	 */
+     * If there is more work to do, let heapc_split do it.  After
+     * heapc_split returns we need to update nextpg and nextindx in the
+     * header of the last piece we wrote above.
+     *
+     * For logging purposes, we "delete" the old record and then "add" the
+     * record.  This makes redo/undo work as-is, but we won't actually
+     * delete and re-add the record.
+     */
     if (left > 0) {
         memset(&t_key, 0, sizeof(DBT));
         t_key.size = t_key.ulen = sizeof(DB_HEAP_RID);
@@ -1537,14 +1537,14 @@ static int __heapc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
     HEAP_CALCSPACEBITS(dbp, HEAP_FREESPACE(dbp, cp->page), oldspace);
 
     /*
-	 * Figure out the spacing issue.  There is a very rare corner case where
-	 * we don't have enough space on the page to expand the data. Splitting
-	 * the record results in a larger header, if the page is jam packed
-	 * there might not be room for the larger header.
-	 *
-	 * hdr->size is the size of the stored data, it doesn't include any
-	 * padding.
-	 */
+     * Figure out the spacing issue.  There is a very rare corner case where
+     * we don't have enough space on the page to expand the data. Splitting
+     * the record results in a larger header, if the page is jam packed
+     * there might not be room for the larger header.
+     *
+     * hdr->size is the size of the stored data, it doesn't include any
+     * padding.
+     */
     old_hdr = (HEAPHDR *)(P_ENTRY(dbp, cp->page, cp->indx));
     /* Need data.size + header size, 4-byte aligned. */
     old_size = DB_ALIGN(old_hdr->size + HEAP_HDRSIZE(old_hdr), sizeof(uint32_t));
@@ -1576,10 +1576,10 @@ static int __heapc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
     if (F_ISSET(old_hdr, HEAP_RECSPLIT) ||
         (new_size > old_size && new_size - old_size > HEAP_FREESPACE(dbp, cp->page))) {
         /*
-		 * We've got to split the record, not enough room on the
-		 * page.  Splitting the record will remove old_size bytes and
-		 * introduce at least sizeof(HEAPSPLITHDR).
-		 */
+         * We've got to split the record, not enough room on the
+         * page.  Splitting the record will remove old_size bytes and
+         * introduce at least sizeof(HEAPSPLITHDR).
+         */
         if (F_ISSET(data, DB_DBT_PARTIAL))
             return (__heapc_reloc_partial(dbc, key, data));
         else
@@ -1590,17 +1590,17 @@ static int __heapc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
     new_data.size = data_size;
     if (F_ISSET(data, DB_DBT_PARTIAL)) {
         /*
-		 * Before replacing the old data, we need to use it to build the
-		 * new data.
-		 */
+         * Before replacing the old data, we need to use it to build the
+         * new data.
+         */
         if ((ret = __os_malloc(dbp->env, data_size, &buf)) != 0)
             goto err;
         new_data.data = buf;
 
         /*
-		 * Preserve data->doff bytes at the start, or all of the old
-		 * record plus padding, if post-pending.
-		 */
+         * Preserve data->doff bytes at the start, or all of the old
+         * record plus padding, if post-pending.
+         */
         olddata = (uint8_t *)old_hdr + sizeof(HEAPHDR);
         if (data->doff > old_hdr->size) {
             memcpy(buf, olddata, old_hdr->size);
@@ -1626,9 +1626,9 @@ static int __heapc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
     }
 
     /*
-	 * Do the update by deleting the old record and writing the new
-	 * record.  Start by logging the entire operation.
-	 */
+     * Do the update by deleting the old record and writing the new
+     * record.  Start by logging the entire operation.
+     */
     memset(&hdr, 0, sizeof(HEAPHDR));
     hdr.size = data_size;
     if (DBC_LOGGING(dbc)) {
@@ -1712,36 +1712,36 @@ static int __heap_getpage(DBC *dbc, uint32_t size, uint8_t *avail)
     i = ret = t_ret = 0;
 
     /*
-	 * The algorithm for finding a page:
-	 *
-	 * Look in the space bitmap of the current region page for a data page
-	 * with at least size bytes free.  Once we find a page, try to lock it
-	 * and if we get the lock we're done.
-	 *
-	 * Don't wait for a locked region page, just move on to the next region
-	 * page, creating it if it doesn't exist.  If the size of the heap
-	 * database is not constrained, just keep creating regions and extending
-	 * the database until we find a page with space.  If the database size
-	 * is constrained, loop back to the first region page from the final
-	 * region page.  If we wind up making it all the way back to where our
-	 * search began, we need to start waiting for locked region pages.  If
-	 * we finish another loop through the database waiting for every region
-	 * page, we know there's no room.
-	 */
+     * The algorithm for finding a page:
+     *
+     * Look in the space bitmap of the current region page for a data page
+     * with at least size bytes free.  Once we find a page, try to lock it
+     * and if we get the lock we're done.
+     *
+     * Don't wait for a locked region page, just move on to the next region
+     * page, creating it if it doesn't exist.  If the size of the heap
+     * database is not constrained, just keep creating regions and extending
+     * the database until we find a page with space.  If the database size
+     * is constrained, loop back to the first region page from the final
+     * region page.  If we wind up making it all the way back to where our
+     * search began, we need to start waiting for locked region pages.  If
+     * we finish another loop through the database waiting for every region
+     * page, we know there's no room.
+     */
 
     /*
-	 * Figure out the % of the page the data will occupy and translate that
-	 * to the relevant bit-map value we need to look for.
-	 */
+     * Figure out the % of the page the data will occupy and translate that
+     * to the relevant bit-map value we need to look for.
+     */
     HEAP_CALCSPACEBITS(dbp, size, space);
 
     /*
-	 * Get the current region page, with a shared latch.  On the first loop
-	 * through a fixed size database, we move on to the next region if the
-	 * page is locked.  On the second loop, we wait for locked region
-	 * pages.  If the database isn't fixed size, we never wait, we'll
-	 * eventually get to use one of the region pages we create.
-	 */
+     * Get the current region page, with a shared latch.  On the first loop
+     * through a fixed size database, we move on to the next region if the
+     * page is locked.  On the second loop, we wait for locked region
+     * pages.  If the database isn't fixed size, we never wait, we'll
+     * eventually get to use one of the region pages we create.
+     */
     lk_mode = DB_MPOOL_TRY;
 find:
     while ((ret = __memp_fget(mpf, &region_pgno, dbc->thread_info, NULL, lk_mode, &rpage)) != 0 ||
@@ -1751,10 +1751,10 @@ find:
         if (ret != 0 && ret != DB_PAGE_NOTFOUND)
             return ret;
         /*
-		 * The region page doesn't exist, or hasn't been initialized,
-		 * create it, then try again.  If the page exists, we have to
-		 * drop it before initializing the region.
-		 */
+         * The region page doesn't exist, or hasn't been initialized,
+         * create it, then try again.  If the page exists, we have to
+         * drop it before initializing the region.
+         */
         if (ret == 0 && (ret = __memp_fput(mpf, dbc->thread_info, rpage, dbc->priority)) != 0)
             return ret;
 
@@ -1764,18 +1764,18 @@ find:
 
     start = h->curpgindx;
     /*
-	 * If this is the last region page in a fixed size db, figure out the
-	 * maximum pgno in the bitmap.
-	 */
+     * If this is the last region page in a fixed size db, figure out the
+     * maximum pgno in the bitmap.
+     */
     if (region_pgno + max > h->maxpgno)
         max = h->maxpgno - region_pgno;
     /*
-	 * Look in the bitmap for a page with sufficient free space.  We use i
-	 * in a slightly strange way.  Because the 2-bits in the bitmap are only
-	 * an estimate, there is a chance the data won't fit on the page we
-	 * choose.  In that case, we re-start the process and want to be able to
-	 * resume this loop where we left off.
-	 */
+     * Look in the bitmap for a page with sufficient free space.  We use i
+     * in a slightly strange way.  Because the 2-bits in the bitmap are only
+     * an estimate, there is a chance the data won't fit on the page we
+     * choose.  In that case, we re-start the process and want to be able to
+     * resume this loop where we left off.
+     */
     for (; i < max; i++) {
         p = start + i;
         if (p >= max)
@@ -1785,10 +1785,10 @@ find:
         data_pgno = region_pgno + p + 1;
         ACQUIRE_CUR(dbc, DB_LOCK_WRITE, data_pgno, DB_LOCK_NOWAIT, 0, ret);
         /*
-		 * If we have the lock and the page or have the lock and need to
-		 * create the page, we're good.  If we don't have the lock, try
-		 * to find different page.
-		 */
+         * If we have the lock and the page or have the lock and need to
+         * create the page, we're good.  If we don't have the lock, try
+         * to find different page.
+         */
         if (ret == 0 || ret == DB_PAGE_NOTFOUND)
             break;
         else if (ret == DB_LOCK_NOTGRANTED || ret == DB_LOCK_DEADLOCK) {
@@ -1799,8 +1799,8 @@ find:
     }
 
     /*
-	 * Keep a worst case range of highest used page in the region.
-	 */
+     * Keep a worst case range of highest used page in the region.
+     */
     if (i < max && data_pgno > rpage->high_pgno) {
         if ((ret = __memp_dirty(mpf, &rpage, dbc->thread_info, NULL, dbc->priority, 0)) != 0)
             goto err;
@@ -1819,11 +1819,11 @@ find:
 
     if (i >= max) {
         /*
-		 * No free pages on this region page, advance to the next region
-		 * page.  If we're at the end of a fixed size heap db, loop
-		 * around to the first region page.  There is not currently a
-		 * data page locked.
-		 */
+         * No free pages on this region page, advance to the next region
+         * page.  If we're at the end of a fixed size heap db, loop
+         * around to the first region page.  There is not currently a
+         * data page locked.
+         */
 next_region:
         region_pgno += HEAP_REGION_SIZE(dbp) + 1;
 
@@ -1832,22 +1832,22 @@ next_region:
 
         if (region_pgno == start_region) {
             /*
-			 * We're in a fixed size db and we've looped through all
-			 * region pages.
-			 */
+             * We're in a fixed size db and we've looped through all
+             * region pages.
+             */
 
             if (lk_mode == DB_MPOOL_TRY) {
                 /*
-				 * We may have missed a region page with room,
-				 * because we didn't wait for locked pages.  Try
-				 * another loop, waiting for all pages.
-				 */
+                 * We may have missed a region page with room,
+                 * because we didn't wait for locked pages.  Try
+                 * another loop, waiting for all pages.
+                 */
                 lk_mode = 0;
             } else {
                 /*
-				 * We've seen every region page, because we
-				 * waited for all pages.  No room.
-				 */
+                 * We've seen every region page, because we
+                 * waited for all pages.  No room.
+                 */
                 ret = DB_HEAP_FULL;
                 goto err;
             }
@@ -1860,31 +1860,31 @@ next_region:
     }
 
     /*
-	 * At this point we have the page locked.  If we have the page, we need
-	 * to mark it dirty.  If we don't have the page (or if the page is
-	 * empty) we need to create and initialize it.
-	 */
+     * At this point we have the page locked.  If we have the page, we need
+     * to mark it dirty.  If we don't have the page (or if the page is
+     * empty) we need to create and initialize it.
+     */
     if (cp->pgno == PGNO_INVALID || PGNO(cp->page) == PGNO_INVALID) {
         /*
-		 * The data page needs to be created and the metadata page needs
-		 * to be updated.  Once we get the metadata page, we must not
-		 * jump to err, the metadata page and lock are put back here.
-		 *
-		 * It is possible that the page was created by an aborted txn,
-		 * in which case the page exists but is all zeros.  We still
-		 * need to "create" it and log the creation.
-		 *
-		 */
+         * The data page needs to be created and the metadata page needs
+         * to be updated.  Once we get the metadata page, we must not
+         * jump to err, the metadata page and lock are put back here.
+         *
+         * It is possible that the page was created by an aborted txn,
+         * in which case the page exists but is all zeros.  We still
+         * need to "create" it and log the creation.
+         *
+         */
 
         meta_pgno = PGNO_BASE_MD;
         if ((ret = __db_lget(dbc, LCK_ALWAYS, meta_pgno, DB_LOCK_WRITE, DB_LOCK_NOWAIT,
                              &meta_lock)) != 0) {
             /*
-			 * We don't want to block while having latched
-			 * a page off the end of file.  This could
-			 * get truncated by another thread and we
-			 * will deadlock.
-			 */
+             * We don't want to block while having latched
+             * a page off the end of file.  This could
+             * get truncated by another thread and we
+             * will deadlock.
+             */
             p = cp->page != NULL;
             DISCARD(dbc, cp->page, cp->lock, 0, t_ret);
             if (t_ret != 0 || (ret != DB_LOCK_NOTGRANTED && ret != DB_LOCK_DEADLOCK))
@@ -1893,13 +1893,13 @@ next_region:
                 goto pg_err;
             ACQUIRE_CUR(dbc, DB_LOCK_WRITE, data_pgno, 0, DB_MPOOL_CREATE, ret);
             /*
-			 * We can race, having read this page when it was
-			 * less than last_pgno but now an aborted
-			 * allocation can make this page beyond last_pgno
-			 * so we must free it. If we can't get the
-			 * lock on the page again, then some other
-			 * thread will handle the issue.
-			 */
+             * We can race, having read this page when it was
+             * less than last_pgno but now an aborted
+             * allocation can make this page beyond last_pgno
+             * so we must free it. If we can't get the
+             * lock on the page again, then some other
+             * thread will handle the issue.
+             */
             if (ret != 0) {
 pg_err:
                 if (p != 0) {
@@ -1923,29 +1923,29 @@ pg_err:
         }
 
         /*
-		 * Before creating a new page in this region, check that the
-		 * region page still exists.  By this point, the transaction
-		 * that created the region must have aborted or committed,
-		 * because we now hold the metadata lock.  If we can't get the
-		 * latch, the page must exist.
-		 */
+         * Before creating a new page in this region, check that the
+         * region page still exists.  By this point, the transaction
+         * that created the region must have aborted or committed,
+         * because we now hold the metadata lock.  If we can't get the
+         * latch, the page must exist.
+         */
         ret = __memp_fget(mpf, &region_pgno, dbc->thread_info, NULL, DB_MPOOL_TRY, &rpage);
         if (ret == DB_LOCK_NOTGRANTED)
             ret = 0;
         else if (ret != 0) {
             /*
-			 * Free up the metadata lock.  If this was an error
-			 * other than a missing region page, bail.
-			 */
+             * Free up the metadata lock.  If this was an error
+             * other than a missing region page, bail.
+             */
             if ((t_ret = __LPUT(dbc, meta_lock)) != 0)
                 ret = t_ret;
             if (ret != DB_PAGE_NOTFOUND)
                 goto err;
             /*
-			 * The region no longer exists.  Release the page's lock
-			 * (we haven't created the page yet) and find a new page
-			 * on a different region.
-			 */
+             * The region no longer exists.  Release the page's lock
+             * (we haven't created the page yet) and find a new page
+             * on a different region.
+             */
             DISCARD(dbc, cp->page, cp->lock, 0, t_ret);
             goto find;
         } else
@@ -1966,9 +1966,9 @@ pg_err:
             LSN_NOT_LOGGED(LSN(meta));
 
         /*
-		 * We may have created a page earlier with a larger page number
-		 * check before updating the metadata page.
-		 */
+         * We may have created a page earlier with a larger page number
+         * check before updating the metadata page.
+         */
         if (ret == 0 && data_pgno > meta->last_pgno)
             meta->last_pgno = data_pgno;
         meta_lsn = LSN(meta);
@@ -2161,11 +2161,11 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
     buflen = 0;
 
     /*
-	 * Write the record to multiple pages, in chunks starting from the end.
-	 * To reconstruct during a get we need the RID of the next chunk, so if
-	 * work our way from back to front during writing we always know the rid
-	 * of the "next" chunk, it's the chunk we just wrote.
-	 */
+     * Write the record to multiple pages, in chunks starting from the end.
+     * To reconstruct during a get we need the RID of the next chunk, so if
+     * work our way from back to front during writing we always know the rid
+     * of the "next" chunk, it's the chunk we just wrote.
+     */
     t_data.data = (uint8_t *)data->data + data->size;
     left = data->size;
     if (F_ISSET(data, DB_DBT_PARTIAL)) {
@@ -2179,9 +2179,9 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
 
         if (size > HEAP_MAXDATASIZE(dbp))
             /*
-			 * Data won't fit on a single page, find one at least
-			 * 33% free.
-			 */
+             * Data won't fit on a single page, find one at least
+             * 33% free.
+             */
             size = DB_ALIGN(dbp->pgsize / 3, sizeof(uint32_t));
         else
             hdrs.std_hdr.flags |= HEAP_RECFIRST;
@@ -2190,23 +2190,23 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
             return ret;
 
         /*
-		 * size is the total number of bytes being written to the page.
-		 * The header holds the size of the data being written.
-		 */
+         * size is the total number of bytes being written to the page.
+         * The header holds the size of the data being written.
+         */
         if (F_ISSET(&(hdrs.std_hdr), HEAP_RECFIRST)) {
             hdrs.std_hdr.size = left;
             /*
-			 * If we're called from heapc_reloc, we are only writing
-			 * a piece of the full record and shouldn't set
-			 * HEAP_RECFIRST.
-			 */
+             * If we're called from heapc_reloc, we are only writing
+             * a piece of the full record and shouldn't set
+             * HEAP_RECFIRST.
+             */
             if (!is_first)
                 F_CLR(&(hdrs.std_hdr), HEAP_RECFIRST);
         } else {
             /*
-			 * Figure out how much room is on the page.  If we will
-			 * have to expand the offset table, account for that.
-			 */
+             * Figure out how much room is on the page.  If we will
+             * have to expand the offset table, account for that.
+             */
             size = HEAP_FREESPACE(dbp, cp->page);
             if (NUM_ENT(cp->page) == 0 || HEAP_FREEINDX(cp->page) > HEAP_HIGHINDX(cp->page))
                 size -= sizeof(db_indx_t);
@@ -2217,17 +2217,17 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
         }
 
         /*
-		 * t_data.data points at the end of the data left to write.  Now
-		 * that we know how much we're going to write to this page, we
-		 * can adjust the pointer to point at the start of the data to
-		 * be written.
-		 *
-		 * If DB_DBT_PARTIAL is set, once data->data is exhausted, we
-		 * have to pad with data->doff bytes (or as much as can fit on
-		 * this page.)  left - doff gives the number of bytes to use
-		 * from data->data.  Once that can't fill t_data, we have to
-		 * start padding.
-		 */
+         * t_data.data points at the end of the data left to write.  Now
+         * that we know how much we're going to write to this page, we
+         * can adjust the pointer to point at the start of the data to
+         * be written.
+         *
+         * If DB_DBT_PARTIAL is set, once data->data is exhausted, we
+         * have to pad with data->doff bytes (or as much as can fit on
+         * this page.)  left - doff gives the number of bytes to use
+         * from data->data.  Once that can't fill t_data, we have to
+         * start padding.
+         */
         t_data.data = (uint8_t *)(t_data.data) - hdrs.std_hdr.size;
         DB_ASSERT(dbp->env, (F_ISSET(data, DB_DBT_PARTIAL) || t_data.data >= data->data));
         t_data.size = hdrs.std_hdr.size;
@@ -2238,12 +2238,12 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
                 buflen = t_data.size;
             }
             /*
-			 * We have to figure out how much data remains.  left
-			 * includes doff, so we need (left - doff) bytes from
-			 * data.  We also need the amount of padding that can
-			 * fit on the page.  That's the amount we can fit on the
-			 * page minus the bytes we're taking from data.
-			*/
+             * We have to figure out how much data remains.  left
+             * includes doff, so we need (left - doff) bytes from
+             * data.  We also need the amount of padding that can
+             * fit on the page.  That's the amount we can fit on the
+             * page minus the bytes we're taking from data.
+            */
             t_data.data = buf;
             memset(buf, '\0', t_data.size - left + doff);
             buf += t_data.size - left + doff;
@@ -2270,9 +2270,9 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
         left -= hdrs.std_hdr.size;
 
         /*
-		 * Save the rid where we just wrote, this is the "next"
-		 * chunk.
-		 */
+         * Save the rid where we just wrote, this is the "next"
+         * chunk.
+         */
         hdrs.nextpg = cp->pgno;
         hdrs.nextindx = indx;
 
@@ -2338,11 +2338,11 @@ int __heap_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr
     DB_ASSERT(dbp->env, nbytes >= hdr->size + data->size);
 
     /*
-	 * We're writing data either as a result of DB->put or as a result of
-	 * undo-ing a delete.	If we're undo-ing a delete we just need to write
-	 * the bytes from hdr to the page.  Otherwise, we need to construct a
-	 * heap header, etc.
-	 */
+     * We're writing data either as a result of DB->put or as a result of
+     * undo-ing a delete.	If we're undo-ing a delete we just need to write
+     * the bytes from hdr to the page.  Otherwise, we need to construct a
+     * heap header, etc.
+     */
     HEAP_OFFSETTBL(dbp, pagep)[indx] = HOFFSET(pagep) - nbytes;
     buf = P_ENTRY(dbp, pagep, indx);
     DB_ASSERT(dbp->env, buf > (uint8_t *)&HEAP_OFFSETTBL(dbp, pagep)[indx]);
@@ -2358,12 +2358,12 @@ int __heap_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr
     memcpy(buf, data->data, data->size);
 
     /*
-	 * Update data page header.  If DEBUG/DIAGNOSTIC is set, the page might
-	 * be filled with 0xdb, so we can't just look for a 0 in the offset
-	 * table.  We used the first available index, so start there and scan
-	 * forward.  If the table is full, the first available index is the
-	 * highest index plus one.
-	 */
+     * Update data page header.  If DEBUG/DIAGNOSTIC is set, the page might
+     * be filled with 0xdb, so we can't just look for a 0 in the offset
+     * table.  We used the first available index, so start there and scan
+     * forward.  If the table is full, the first available index is the
+     * highest index plus one.
+     */
     if (indx > HEAP_HIGHINDX(pagep)) {
         if (NUM_ENT(pagep) == 0)
             HEAP_FREEINDX(pagep) = 0;
@@ -2436,9 +2436,9 @@ int __heapc_gsplit(DBC *dbc, DBT *dbt, void **bpp, uint32_t *bpsz)
     ret = 0;
 
     /*
-	 * We should have first page, locked already in cursor.  Get the
-	 * record id out of the cursor and set up local variables.
-	 */
+     * We should have first page, locked already in cursor.  Get the
+     * record id out of the cursor and set up local variables.
+     */
     DB_ASSERT(env, cp->page != NULL);
     rid.pgno = cp->pgno;
     rid.indx = cp->indx;
@@ -2448,9 +2448,9 @@ int __heapc_gsplit(DBC *dbc, DBT *dbt, void **bpp, uint32_t *bpsz)
     tlen = hdr->tsize;
 
     /*
-	 * If we doing a partial retrieval, figure out how much we are
-	 * actually going to get.
-	 */
+     * If we doing a partial retrieval, figure out how much we are
+     * actually going to get.
+     */
     if (F_ISSET(dbt, DB_DBT_PARTIAL)) {
         start = dbt->doff;
         if (start > tlen)
@@ -2465,22 +2465,22 @@ int __heapc_gsplit(DBC *dbc, DBT *dbt, void **bpp, uint32_t *bpsz)
     }
 
     /*
-	 * If the caller has not requested any data, return success. This
-	 * "early-out" also avoids setting up the streaming optimization when
-	 * no page would be retrieved. If it were removed, the streaming code
-	 * should only initialize when needed is not 0.
-	 */
+     * If the caller has not requested any data, return success. This
+     * "early-out" also avoids setting up the streaming optimization when
+     * no page would be retrieved. If it were removed, the streaming code
+     * should only initialize when needed is not 0.
+     */
     if (needed == 0) {
         dbt->size = 0;
         return 0;
     }
 
     /*
-	 * Check if the buffer is big enough; if it is not and we are
-	 * allowed to malloc space, then we'll malloc it.  If we are
-	 * not (DB_DBT_USERMEM), then we'll set the dbt and return
-	 * appropriately.
-	 */
+     * Check if the buffer is big enough; if it is not and we are
+     * allowed to malloc space, then we'll malloc it.  If we are
+     * not (DB_DBT_USERMEM), then we'll set the dbt and return
+     * appropriately.
+     */
     if (F_ISSET(dbt, DB_DBT_USERCOPY))
         goto skip_alloc;
 
@@ -2511,11 +2511,11 @@ int __heapc_gsplit(DBC *dbc, DBT *dbt, void **bpp, uint32_t *bpsz)
 
 skip_alloc:
     /*
-	 * Go through each of the pieces, copying the data on each one
-	 * into the buffer.  Never copy more than the total data length.
-	 * We are starting off with the page that is currently pointed to by
-	 * the cursor,
-	 */
+     * Go through each of the pieces, copying the data on each one
+     * into the buffer.  Never copy more than the total data length.
+     * We are starting off with the page that is currently pointed to by
+     * the cursor,
+     */
     curoff = 0;
     dbt->size = needed;
     for (p = dbt->data; needed > 0;) {
@@ -2531,11 +2531,11 @@ skip_alloc:
                 bytes = needed;
             if (F_ISSET(dbt, DB_DBT_USERCOPY)) {
                 /*
-				 * The offset into the DBT is the total size
-				 * less the amount of data still needed.  Care
-				 * needs to be taken if doing a partial copy
-				 * beginning at an offset other than 0.
-				 */
+                 * The offset into the DBT is the total size
+                 * less the amount of data still needed.  Care
+                 * needs to be taken if doing a partial copy
+                 * beginning at an offset other than 0.
+                 */
                 if ((ret = env->dbt_usercopy(dbt, dbt->size - needed, src, bytes,
                                              DB_USERCOPY_SETDATA)) != 0) {
                     if (putpage)
@@ -2556,12 +2556,12 @@ skip_alloc:
             rid.indx = hdr->nextindx;
 
             /*
-			 * First pass through here, we are using the
-			 * page pointed to by the cursor, and this page
-			 * will get put when the cursor is is closed.
-			 * Only pages specifically gotten in this loop
-			 * need to be put back.
-			 */
+             * First pass through here, we are using the
+             * page pointed to by the cursor, and this page
+             * will get put when the cursor is is closed.
+             * Only pages specifically gotten in this loop
+             * need to be put back.
+             */
             if (putpage) {
                 if ((ret = __memp_fput(mpf, dbc->thread_info, dpage, dbp->priority)) != 0)
                     goto err;
@@ -2578,10 +2578,10 @@ skip_alloc:
             putpage = TRUE;
 
             /*
-			 * If we have the last piece of this record and we're
-			 * reading the entire record, then what we need should
-			 * equal what is remaining.
-			 */
+             * If we have the last piece of this record and we're
+             * reading the entire record, then what we need should
+             * equal what is remaining.
+             */
             if (F_ISSET((HEAPHDR *)hdr, HEAP_RECLAST) && !F_ISSET(dbt, DB_DBT_PARTIAL) &&
                 (hdr->std_hdr.size != needed)) {
                 __db_errx(env,

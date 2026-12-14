@@ -28,9 +28,9 @@ void __os_yield(
     u_long usecs) /* Seconds and microseconds. */
 {
     /*
-	 * Don't require the values be normalized (some operating systems
-	 * return an error if the usecs argument to select is too large).
-	 */
+     * Don't require the values be normalized (some operating systems
+     * return an error if the usecs argument to select is too large).
+     */
     for (; usecs >= US_PER_SEC; usecs -= US_PER_SEC)
         ++secs;
 
@@ -40,10 +40,10 @@ void __os_yield(
     }
 
     /*
-	 * Yield the processor so other processes or threads can run.  Use
-	 * the local yield call if not pausing, otherwise call the select
-	 * function.
-	 */
+     * Yield the processor so other processes or threads can run.  Use
+     * the local yield call if not pausing, otherwise call the select
+     * function.
+     */
     if (secs != 0 || usecs != 0)
         __os_sleep(env, secs, usecs);
     else {
@@ -74,19 +74,19 @@ static void __os_sleep(
     int ret;
 
     /*
-	 * Sheer raving paranoia -- don't select for 0 time, in case some
-	 * implementation doesn't yield the processor in that case.
-	 */
+     * Sheer raving paranoia -- don't select for 0 time, in case some
+     * implementation doesn't yield the processor in that case.
+     */
     t.tv_sec = (long)secs;
     t.tv_usec = (long)usecs + 1;
 
     /*
-	 * We don't catch interrupts and restart the system call here, unlike
-	 * other Berkeley DB system calls.  This may be a user attempting to
-	 * interrupt a sleeping DB utility (for example, db_checkpoint), and
-	 * we want the utility to see the signal and quit.  This assumes it's
-	 * always OK for DB to sleep for less time than originally scheduled.
-	 */
+     * We don't catch interrupts and restart the system call here, unlike
+     * other Berkeley DB system calls.  This may be a user attempting to
+     * interrupt a sleeping DB utility (for example, db_checkpoint), and
+     * we want the utility to see the signal and quit.  This assumes it's
+     * always OK for DB to sleep for less time than originally scheduled.
+     */
     if (select(0, NULL, NULL, NULL, &t) == -1) {
         ret = __os_get_syserr();
         if (__os_posix_err(ret) != EINTR)

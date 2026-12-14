@@ -167,11 +167,11 @@ int __os_malloc(ENV *env, size_t size, void *storep)
         p = malloc(size);
     if (p == NULL) {
         /*
-		 * Some C libraries don't correctly set errno when malloc(3)
-		 * fails.  We'd like to 0 out errno before calling malloc,
-		 * but it turns out that setting errno is quite expensive on
-		 * Windows/NT in an MT environment.
-		 */
+         * Some C libraries don't correctly set errno when malloc(3)
+         * fails.  We'd like to 0 out errno before calling malloc,
+         * but it turns out that setting errno is quite expensive on
+         * Windows/NT in an MT environment.
+         */
         if ((ret = __os_get_errno_ret_zero()) == 0) {
             ret = ENOMEM;
             __os_set_errno(ENOMEM);
@@ -207,20 +207,20 @@ int __os_realloc(ENV *env, size_t size, void *storep)
         return (__os_malloc(env, size, storep));
 
     /*
-	 * Don't overwrite the original pointer, there are places in DB we
-	 * try to continue after realloc fails.
-	 */
+     * Don't overwrite the original pointer, there are places in DB we
+     * try to continue after realloc fails.
+     */
     if (FI_FAIL())
         p = NULL;
     else
         p = realloc(ptr, size);
     if (p == NULL) {
         /*
-		 * Some C libraries don't correctly set errno when malloc(3)
-		 * fails.  We'd like to 0 out errno before calling malloc,
-		 * but it turns out that setting errno is quite expensive on
-		 * Windows/NT in an MT environment.
-		 */
+         * Some C libraries don't correctly set errno when malloc(3)
+         * fails.  We'd like to 0 out errno before calling malloc,
+         * but it turns out that setting errno is quite expensive on
+         * Windows/NT in an MT environment.
+         */
         if ((ret = __os_get_errno_ret_zero()) == 0) {
             ret = ENOMEM;
             __os_set_errno(ENOMEM);

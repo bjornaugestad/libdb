@@ -65,9 +65,9 @@ static int __mutex_stat(ENV *env, DB_MUTEX_STAT **statp, uint32_t flags)
     MUTEX_SYSTEM_LOCK(env);
 
     /*
-	 * Most fields are maintained in the underlying region structure.
-	 * Region size and region mutex are not.
-	 */
+     * Most fields are maintained in the underlying region structure.
+     * Region size and region mutex are not.
+     */
     *stats = mtxregion->stat;
     stats->st_regsize = mtxmgr->reginfo.rp->size;
     stats->st_regmax = mtxmgr->reginfo.rp->max;
@@ -174,10 +174,10 @@ static void __mutex_print_summary(ENV *env)
     __db_msg(env, "Mutex counts");
     __db_msg(env, "%d\tUnallocated", counts[0]);
     /*
-	 * Walk the whole ID space (was hardcoded to MTX_TXN_REGION + 1, which
-	 * silently omitted any ID added after it); counts[] is already sized
-	 * MTX_MAX_ENTRY + 2, the +1 slot being the out-of-range bucket.
-	 */
+     * Walk the whole ID space (was hardcoded to MTX_TXN_REGION + 1, which
+     * silently omitted any ID added after it); counts[] is already sized
+     * MTX_MAX_ENTRY + 2, the +1 slot being the out-of-range bucket.
+     */
     for (alloc_id = 1; alloc_id <= MTX_MAX_ENTRY + 1; alloc_id++)
         if (counts[alloc_id] != 0)
             __db_msg(env, "%lu\t%s", (u_long)counts[alloc_id], __mutex_print_id(alloc_id));
@@ -212,15 +212,15 @@ static int __mutex_print_stats(ENV *env, uint32_t flags)
     STAT_ULONG("Mutex maximum in-use count", sp->st_mutex_inuse_max);
 
     /*
-	 * Deployment health: mutex slots are the resource both #137 and #138
-	 * actually exhausted (every retained locker and every retained snapshot
-	 * TXN_DETAIL holds one), and mutex allocation failure is reported as a
-	 * bare ENOMEM from an unrelated later call.  Alarm on this.  Note the
-	 * denominator: st_mutex_max is the hard ceiling the region will grow to,
-	 * while st_mutex_cnt is what has been allocated so far -- utilization
-	 * against the former is what predicts exhaustion.  See the "Deployment
-	 * health" section of the Programmer's Reference.
-	 */
+     * Deployment health: mutex slots are the resource both #137 and #138
+     * actually exhausted (every retained locker and every retained snapshot
+     * TXN_DETAIL holds one), and mutex allocation failure is reported as a
+     * bare ENOMEM from an unrelated later call.  Alarm on this.  Note the
+     * denominator: st_mutex_max is the hard ceiling the region will grow to,
+     * while st_mutex_cnt is what has been allocated so far -- utilization
+     * against the former is what predicts exhaustion.  See the "Deployment
+     * health" section of the Programmer's Reference.
+     */
     __db_msg(env, "%s", "Deployment health (alarm on these):");
     __db_util_pct(env, "Mutex slots in use", (u_long)sp->st_mutex_inuse, (u_long)sp->st_mutex_max);
 
@@ -262,12 +262,12 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
     STAT_ULONG("Next free mutex", mtxregion->mutex_next);
 
     /*
-	 * The OOB mutex (MUTEX_INVALID) is 0, skip it.
-	 *
-	 * We're not holding the mutex region lock, so we're racing threads of
-	 * control allocating mutexes.  That's OK, it just means we display or
-	 * clear statistics while mutexes are moving.
-	 */
+     * The OOB mutex (MUTEX_INVALID) is 0, skip it.
+     *
+     * We're not holding the mutex region lock, so we're racing threads of
+     * control allocating mutexes.  That's OK, it just means we display or
+     * clear statistics while mutexes are moving.
+     */
     __db_msg(env, "%s", DB_GLOBAL(db_line));
     __db_msg(env, "mutex\twait/nowait, pct wait, holder, flags");
     size = 0;

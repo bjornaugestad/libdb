@@ -235,7 +235,7 @@ char *argv[];
 
     if (full_ticks == 0) {
         /* No interruptible recovery I/O this seed: still assert a
-		 * plain recovery is correct. */
+         * plain recovery is correct. */
         if (recover_and_check(seed, &seen) != 0) {
             fprintf(stderr,
                     "test_sim_recovery_redo_crash: FAIL "

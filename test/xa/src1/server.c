@@ -89,9 +89,9 @@ void TXN_FUNC(TPSVCINFO *msg)
 
 #ifdef SERVER1
     /*
-	 * Test that servers can forward to other servers.  Randomly forward
-	 * half of server #1's requests to server #2.
-	 */
+     * Test that servers can forward to other servers.  Randomly forward
+     * half of server #1's requests to server #2.
+     */
     if (rand() % 2 > 0) {
         ++cnt_forward;
 
@@ -145,11 +145,11 @@ fml_err:
     }
 
     /*
-	 * Decide if the client is going to commit the global transaction or
-	 * not, testing the return-value path back to the client; this is the
-	 * path we'd use to resolve deadlock, for example.  Commit 80% of the
-	 * time.  Returning 0 causes the client to commit, 1 to abort.
-	 */
+     * Decide if the client is going to commit the global transaction or
+     * not, testing the return-value path back to the client; this is the
+     * path we'd use to resolve deadlock, for example.  Commit 80% of the
+     * time.  Returning 0 causes the client to commit, 1 to abort.
+     */
     if (rand() % 10 > 7) {
         if (verbose)
             printf("%s: %s: commit\n", progname, TXN_STRING);

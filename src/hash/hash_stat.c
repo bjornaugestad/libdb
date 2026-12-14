@@ -53,10 +53,10 @@ int __ham_stat(DBC *dbc, void *spp, uint32_t flags)
     sp->hash_nkeys = hcp->hdr->dbmeta.key_count;
     sp->hash_ndata = hcp->hdr->dbmeta.record_count;
     /*
-	 * Don't take the page number from the meta-data page -- that value is
-	 * only maintained in the primary database, we may have been called on
-	 * a subdatabase.
-	 */
+     * Don't take the page number from the meta-data page -- that value is
+     * only maintained in the primary database, we may have been called on
+     * a subdatabase.
+     */
     if ((ret = __memp_get_last_pgno(dbp->mpf, &pgno)) != 0)
         goto err;
     sp->hash_pagecnt = pgno + 1;
@@ -89,10 +89,10 @@ int __ham_stat(DBC *dbc, void *spp, uint32_t flags)
 
     if (!F_ISSET(dbp, DB_AM_RDONLY)) {
         /*
-		 * A transaction is not required for DB->stat, so this update
-		 * can't safely make a copy of the meta page.  We have to
-		 * update in place.
-		 */
+         * A transaction is not required for DB->stat, so this update
+         * can't safely make a copy of the meta page.  We have to
+         * update in place.
+         */
         if ((ret = __ham_dirty_meta(dbc, (dbc->txn == NULL) ? DB_MPOOL_EDIT : 0)) != 0)
             goto err;
         hcp->hdr->dbmeta.key_count = sp->hash_nkeys;
@@ -205,18 +205,18 @@ static int __ham_stat_callback(DBC *dbc, PAGE *pagep, void *cookie, int *putp)
     switch (pagep->type) {
     case P_INVALID:
         /*
-		 * Hash pages may be wholly zeroed;  this is not a bug.
-		 * Obviously such pages have no data, so we can just proceed.
-		 */
+         * Hash pages may be wholly zeroed;  this is not a bug.
+         * Obviously such pages have no data, so we can just proceed.
+         */
         break;
     case P_HASH_UNSORTED:
     case P_HASH:
         /*
-		 * We count the buckets and the overflow pages
-		 * separately and tally their bytes separately
-		 * as well.  We need to figure out if this page
-		 * is a bucket.
-		 */
+         * We count the buckets and the overflow pages
+         * separately and tally their bytes separately
+         * as well.  We need to figure out if this page
+         * is a bucket.
+         */
         if (PREV_PGNO(pagep) == PGNO_INVALID)
             sp->hash_bfree += P_FREESPACE(dbp, pagep);
         else {
@@ -253,10 +253,10 @@ static int __ham_stat_callback(DBC *dbc, PAGE *pagep, void *cookie, int *putp)
     case P_LRECNO:
     case P_LDUP:
         /*
-		 * These are all btree pages; get a correct
-		 * cookie and call them.  Then add appropriate
-		 * fields into our stat structure.
-		 */
+         * These are all btree pages; get a correct
+         * cookie and call them.  Then add appropriate
+         * fields into our stat structure.
+         */
         memset(&bstat, 0, sizeof(bstat));
         if ((ret = __bam_stat_callback(dbc, pagep, &bstat, putp)) != 0)
             return ret;
@@ -338,29 +338,29 @@ int __ham_traverse(DBC *dbc, db_lockmode_t mode, int (*callback)(DBC *, PAGE *, 
     ret = 0;
 
     /*
-	 * In a perfect world, we could simply read each page in the file
-	 * and look at its page type to tally the information necessary.
-	 * Unfortunately, the bucket locking that hash tables do to make
-	 * locking easy, makes this a pain in the butt.  We have to traverse
-	 * duplicate, overflow and big pages from the bucket so that we
-	 * don't access anything that isn't properly locked.
-	 *
-	 */
+     * In a perfect world, we could simply read each page in the file
+     * and look at its page type to tally the information necessary.
+     * Unfortunately, the bucket locking that hash tables do to make
+     * locking easy, makes this a pain in the butt.  We have to traverse
+     * duplicate, overflow and big pages from the bucket so that we
+     * don't access anything that isn't properly locked.
+     *
+     */
     for (bucket = 0;; bucket++) {
         /*
-		 * We put the loop exit condition check here, because
-		 * it made for a really vile extended ?: that made SCO's
-		 * compiler drop core.
-		 *
-		 * If look_past_max is not set, we can stop at max_bucket;
-		 * if it is set, we need to include pages that are part of
-		 * the current doubling but beyond the highest bucket we've
-		 * split into, as well as pages from a "future" doubling
-		 * that may have been created within an aborted
-		 * transaction.  To do this, keep looping (and incrementing
-		 * bucket) until the corresponding spares array entries
-		 * cease to be defined.
-		 */
+         * We put the loop exit condition check here, because
+         * it made for a really vile extended ?: that made SCO's
+         * compiler drop core.
+         *
+         * If look_past_max is not set, we can stop at max_bucket;
+         * if it is set, we need to include pages that are part of
+         * the current doubling but beyond the highest bucket we've
+         * split into, as well as pages from a "future" doubling
+         * that may have been created within an aborted
+         * transaction.  To do this, keep looping (and incrementing
+         * bucket) until the corresponding spares array entries
+         * cease to be defined.
+         */
         if (look_past_max) {
             spares_entry = __db_log2(bucket + 1);
             if (spares_entry >= NCACHED || hcp->hdr->spares[spares_entry] == 0)
@@ -375,22 +375,22 @@ int __ham_traverse(DBC *dbc, db_lockmode_t mode, int (*callback)(DBC *, PAGE *, 
         for (ret = __ham_get_cpage(dbc, mode); ret == 0; ret = __ham_next_cpage(dbc, pgno)) {
 
             /*
-			 * If we are cleaning up pages past the max_bucket,
-			 * then they may be on the free list and have their
-			 * next pointers set, but they should be ignored.  In
-			 * fact, we really ought to just skip anybody who is
-			 * not a valid page.
-			 */
+             * If we are cleaning up pages past the max_bucket,
+             * then they may be on the free list and have their
+             * next pointers set, but they should be ignored.  In
+             * fact, we really ought to just skip anybody who is
+             * not a valid page.
+             */
             if (TYPE(hcp->page) == P_INVALID)
                 break;
             pgno = NEXT_PGNO(hcp->page);
 
             /*
-			 * Go through each item on the page checking for
-			 * duplicates (in which case we have to count the
-			 * duplicate pages) or big key/data items (in which
-			 * case we have to count those pages).
-			 */
+             * Go through each item on the page checking for
+             * duplicates (in which case we have to count the
+             * duplicate pages) or big key/data items (in which
+             * case we have to count those pages).
+             */
             for (i = 0; i < NUM_ENT(hcp->page); i++) {
                 hk = (HKEYDATA *)P_ENTRY(dbp, hcp->page, i);
                 switch (HPAGE_PTYPE(hk)) {
@@ -406,12 +406,12 @@ int __ham_traverse(DBC *dbc, db_lockmode_t mode, int (*callback)(DBC *, PAGE *, 
                     break;
                 case H_OFFPAGE:
                     /*
-					 * We are about to get a big page
-					 * which will use the same spot that
-					 * the current page uses, so we need
-					 * to restore the current page before
-					 * looking at it again.
-					 */
+                     * We are about to get a big page
+                     * which will use the same spot that
+                     * the current page uses, so we need
+                     * to restore the current page before
+                     * looking at it again.
+                     */
                     memcpy(&opgno, HOFFPAGE_PGNO(hk), sizeof(db_pgno_t));
                     if ((ret = __db_traverse_big(dbc, opgno, callback, cookie)) != 0)
                         goto err;

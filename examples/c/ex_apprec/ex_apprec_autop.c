@@ -14,14 +14,14 @@
  */
 int
 ex_apprec_mkdir_print(dbenv, dbtp, lsnp, notused2)
-	DB_ENV *dbenv;
-	DBT *dbtp;
-	DB_LSN *lsnp;
-	db_recops notused2;
+    DB_ENV *dbenv;
+    DBT *dbtp;
+    DB_LSN *lsnp;
+    db_recops notused2;
 {
-	notused2 = DB_TXN_PRINT;
+    notused2 = DB_TXN_PRINT;
 
-	return (__log_print_record(dbenv->env, dbtp, lsnp, "ex_apprec_mkdir", ex_apprec_mkdir_desc, NULL));
+    return (__log_print_record(dbenv->env, dbtp, lsnp, "ex_apprec_mkdir", ex_apprec_mkdir_desc, NULL));
 }
 
 /*
@@ -29,15 +29,15 @@ ex_apprec_mkdir_print(dbenv, dbtp, lsnp, notused2)
  */
 int
 ex_apprec_init_print(dbenv, dtabp)
-	DB_ENV *dbenv;
-	DB_DISTAB *dtabp;
+    DB_ENV *dbenv;
+    DB_DISTAB *dtabp;
 {
-	int __db_add_recovery __P((DB_ENV *, DB_DISTAB *,
-	    int (*)(DB_ENV *, DBT *, DB_LSN *, db_recops), uint32_t));
-	int ret;
+    int __db_add_recovery __P((DB_ENV *, DB_DISTAB *,
+        int (*)(DB_ENV *, DBT *, DB_LSN *, db_recops), uint32_t));
+    int ret;
 
-	if ((ret = __db_add_recovery(dbenv, dtabp,
-	    ex_apprec_mkdir_print, DB_ex_apprec_mkdir)) != 0)
-		return ret;
-	return 0;
+    if ((ret = __db_add_recovery(dbenv, dtabp,
+        ex_apprec_mkdir_print, DB_ex_apprec_mkdir)) != 0)
+        return ret;
+    return 0;
 }

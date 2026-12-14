@@ -99,7 +99,7 @@ static int decode_truncated(const uint8_t *bytes, uint32_t csize)
     }
 
     /* Place the csize-byte item so its last byte is the last readable byte
-	 * before the guard page; a read of item[csize] hits the guard. */
+     * before the guard page; a read of item[csize] hits the guard. */
     cbuf = guard - csize;
     if (csize != 0)
         memcpy(cbuf, bytes, csize);
@@ -148,7 +148,7 @@ static int run_case(const char *name, const uint8_t *bytes, uint32_t csize)
     if (pid == 0) {
         rc = decode_truncated(bytes, csize);
         /* The child signals the verdict via its exit code: 0 == EINVAL
-		 * (the fix's clean rejection), 2 == any other return. */
+         * (the fix's clean rejection), 2 == any other return. */
         _exit(rc == EINVAL ? 0 : 2);
     }
     if (waitpid(pid, &status, 0) != pid) {
@@ -270,30 +270,30 @@ int main(int argc, char *argv[])
     nfail = 0;
 
     /*
-	 * Case A: a zero-length compressed item.  The decoder reads *s with no
-	 * size check -- that byte is on the guard page.  The fix returns
-	 * EINVAL (compressed->size < 1) before the read.
-	 */
+     * Case A: a zero-length compressed item.  The decoder reads *s with no
+     * size check -- that byte is on the guard page.  The fix returns
+     * EINVAL (compressed->size < 1) before the read.
+     */
     caseA[0] = 0;
     nfail += run_case("case A (size 0)", caseA, 0);
 
     /*
-	 * Case B: a one-byte item holding a single 1-byte varint (0x05 < 0x80).
-	 * The non-dup path's first count_int=1, size=1 (== compressed->size, so
-	 * the "size > size" check passes), int32 reads data[0] and advances s;
-	 * then the SECOND count_int reads data[1] -- on the guard page.  The fix
-	 * rejects at "size >= compressed->size" before that read.
-	 */
+     * Case B: a one-byte item holding a single 1-byte varint (0x05 < 0x80).
+     * The non-dup path's first count_int=1, size=1 (== compressed->size, so
+     * the "size > size" check passes), int32 reads data[0] and advances s;
+     * then the SECOND count_int reads data[1] -- on the guard page.  The fix
+     * rejects at "size >= compressed->size" before that read.
+     */
     caseB[0] = 0x05;
     nfail += run_case("case B (size 1)", caseB, 1);
 
     /*
-	 * Cases C and D: every varint fits, but prefix + suffix wraps.  With
-	 * prefix 4 and suffix 0xFFFFFFFE the destination size computes to 2
-	 * and "size += suffix" wraps back under compressed->size, so the old
-	 * decoder passed every check and then copied ~4 GB.  C is the normal
-	 * path, D the duplicate (0xFC) path.
-	 */
+     * Cases C and D: every varint fits, but prefix + suffix wraps.  With
+     * prefix 4 and suffix 0xFFFFFFFE the destination size computes to 2
+     * and "size += suffix" wraps back under compressed->size, so the old
+     * decoder passed every check and then copied ~4 GB.  C is the normal
+     * path, D the duplicate (0xFC) path.
+     */
     n = 0;
     n += __db_compress_int(caseC + n, 4);
     n += __db_compress_int(caseC + n, 0xFFFFFFFEu);

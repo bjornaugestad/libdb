@@ -105,10 +105,10 @@ int main(int argc, char *argv[])
     if ((ret = db->set_pagesize(db, 512)) != 0)
         return (fail("set_pagesize", ret));
     /*
-	 * DB_THREAD is the point of this test: it is what allocates dbp->mutex
-	 * and every cq_parts[].mutex.  Without it the mutexes are
-	 * MUTEX_INVALID, CQ_LOCK is a no-op, and the bug cannot reproduce.
-	 */
+     * DB_THREAD is the point of this test: it is what allocates dbp->mutex
+     * and every cq_parts[].mutex.  Without it the mutexes are
+     * MUTEX_INVALID, CQ_LOCK is a no-op, and the bug cannot reproduce.
+     */
     if ((ret = db->open(db, NULL, "curadj_dup.db", NULL, DB_BTREE, DB_CREATE | DB_THREAD, 0644)) !=
         0)
         return (fail("db->open", ret));
@@ -127,10 +127,10 @@ int main(int argc, char *argv[])
         return (fail("put(seed)", ret));
 
     /*
-	 * Park a cursor exactly on (K, first duplicate).  This is the cursor
-	 * __bam_ca_dup_func must find, give an off-page-dup cursor to, and
-	 * rescan for.
-	 */
+     * Park a cursor exactly on (K, first duplicate).  This is the cursor
+     * __bam_ca_dup_func must find, give an off-page-dup cursor to, and
+     * rescan for.
+     */
     if ((ret = db->cursor(db, NULL, &parked, 0)) != 0)
         return (fail("db->cursor(parked)", ret));
     if ((ret = parked->get(parked, &key, &data, DB_SET)) != 0)
@@ -143,11 +143,11 @@ int main(int argc, char *argv[])
         return (fail("other DB_SET", ret));
 
     /*
-	 * Pile on duplicates until the on-page set is converted to an off-page
-	 * duplicate tree.  That conversion is __bam_dup_convert, which calls
-	 * __bam_ca_dup -> __db_walk_cursors -> __bam_ca_dup_func.  Against the
-	 * defect this loop never returns.
-	 */
+     * Pile on duplicates until the on-page set is converted to an off-page
+     * duplicate tree.  That conversion is __bam_dup_convert, which calls
+     * __bam_ca_dup -> __db_walk_cursors -> __bam_ca_dup_func.  Against the
+     * defect this loop never returns.
+     */
     for (i = 1; i < NDUPS; i++) {
         (void)snprintf(vbuf, sizeof(vbuf), "d%05d", i);
         data.data = vbuf;
@@ -157,10 +157,10 @@ int main(int argc, char *argv[])
     }
 
     /*
-	 * The adjustment must have kept the parked cursor on the same logical
-	 * record.  A silently mis-adjusted cursor does not crash; it reads the
-	 * wrong row, so check the key explicitly.
-	 */
+     * The adjustment must have kept the parked cursor on the same logical
+     * record.  A silently mis-adjusted cursor does not crash; it reads the
+     * wrong row, so check the key explicitly.
+     */
     memset(&key, 0, sizeof(key));
     memset(&data, 0, sizeof(data));
     if ((ret = parked->get(parked, &key, &data, DB_CURRENT)) != 0 && ret != DB_KEYEMPTY)

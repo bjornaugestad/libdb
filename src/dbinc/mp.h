@@ -65,10 +65,10 @@ struct __db_mpool {
     db_mutex_t mutex; /* Thread mutex. */
 
     /*
-	 * DB_MPREG structure for the DB pgin/pgout routines.
-	 *
-	 * Linked list of application-specified pgin/pgout routines.
-	 */
+     * DB_MPREG structure for the DB pgin/pgout routines.
+     *
+     * Linked list of application-specified pgin/pgout routines.
+     */
     DB_MPREG *pg_inout;
     LIST_HEAD(__db_mpregh, __db_mpreg) dbregq;
 
@@ -76,29 +76,29 @@ struct __db_mpool {
     TAILQ_HEAD(__db_mpoolfileh, __db_mpoolfile) dbmfq;
 
     /*
-	 * The env and reginfo fields are not thread protected, as they are
-	 * initialized during mpool creation, and not modified again.
-	 */
+     * The env and reginfo fields are not thread protected, as they are
+     * initialized during mpool creation, and not modified again.
+     */
     ENV *env;         /* Enclosing environment. */
     REGINFO *reginfo; /* Underlying cache regions. */
 
     /*
-	 * Per-process asynchronous-I/O context for buffer-pool writeback
-	 * (checkpoint/sync).  NULL if no async backend is available, in which
-	 * case writeback is synchronous.  Owned by this process.
-	 *
-	 * The exclusive-use latch that serializes concurrent __memp_sync_int
-	 * callers on this context is ctx->mtx_aio, INSIDE the context (see
-	 * dbinc/os_aio.h), deliberately not a field here.  DB_MPOOL is a
-	 * process-private handle, but env_sig.c hashes sizeof(struct
-	 * __db_mpool) unconditionally into the build signature, and
-	 * __env_region_attach refuses any environment whose stored signature
-	 * differs ("BDB1539 Build signature doesn't match environment",
-	 * DB_VERSION_MISMATCH).  Growing this struct would therefore break
-	 * upgrade-in-place against an existing environment -- a break that
-	 * libabigail does not see, because no public type changes.  Keep new
-	 * per-process mpool state in a struct env_sig.c does not hash.
-	 */
+     * Per-process asynchronous-I/O context for buffer-pool writeback
+     * (checkpoint/sync).  NULL if no async backend is available, in which
+     * case writeback is synchronous.  Owned by this process.
+     *
+     * The exclusive-use latch that serializes concurrent __memp_sync_int
+     * callers on this context is ctx->mtx_aio, INSIDE the context (see
+     * dbinc/os_aio.h), deliberately not a field here.  DB_MPOOL is a
+     * process-private handle, but env_sig.c hashes sizeof(struct
+     * __db_mpool) unconditionally into the build signature, and
+     * __env_region_attach refuses any environment whose stored signature
+     * differs ("BDB1539 Build signature doesn't match environment",
+     * DB_VERSION_MISMATCH).  Growing this struct would therefore break
+     * upgrade-in-place against an existing environment -- a break that
+     * libabigail does not see, because no public type changes.  Keep new
+     * per-process mpool state in a struct env_sig.c does not hash.
+     */
     struct __db_aio_context *aio_ctx;
 };
 
@@ -167,24 +167,24 @@ struct __db_mpreg {
  */
 struct __mpool { /* SHARED */
     /*
-	 * The memory pool can be broken up into individual pieces/files.
-	 * There are two reasons for this: firstly, on Solaris you can allocate
-	 * only a little more than 2GB of memory in a contiguous chunk,
-	 * and I expect to see more systems with similar issues.  Secondly,
-	 * applications can add / remove pieces to dynamically resize the
-	 * cache.
-	 *
-	 * While this structure is duplicated in each piece of the cache,
-	 * the first of these pieces/files describes the entire pool, the
-	 * second only describe a piece of the cache.
-	 */
+     * The memory pool can be broken up into individual pieces/files.
+     * There are two reasons for this: firstly, on Solaris you can allocate
+     * only a little more than 2GB of memory in a contiguous chunk,
+     * and I expect to see more systems with similar issues.  Secondly,
+     * applications can add / remove pieces to dynamically resize the
+     * cache.
+     *
+     * While this structure is duplicated in each piece of the cache,
+     * the first of these pieces/files describes the entire pool, the
+     * second only describe a piece of the cache.
+     */
     db_mutex_t mtx_region; /* Region mutex. */
     db_mutex_t mtx_resize; /* Resizing mutex. */
 
     /*
-	 * The lsn field and list of underlying MPOOLFILEs are thread protected
-	 * by the region lock.
-	 */
+     * The lsn field and list of underlying MPOOLFILEs are thread protected
+     * by the region lock.
+     */
     DB_LSN lsn; /* Maximum checkpoint LSN. */
 
     /* Configuration information: protected by the region lock. */
@@ -198,80 +198,80 @@ struct __mpool { /* SHARED */
     db_timeout_t mp_maxwrite_sleep; /* Sleep after writing max buffers. */
 
     /*
-	 * The number of regions and the total number of hash buckets across
-	 * all regions.
-	 * These fields are not protected by a mutex because we assume that we
-	 * can read a 32-bit value atomically.  They are only modified by cache
-	 * resizing which holds the mpool resizing mutex to ensure that
-	 * resizing is single-threaded.  See the comment in mp_resize.c for
-	 * more information.
-	 */
+     * The number of regions and the total number of hash buckets across
+     * all regions.
+     * These fields are not protected by a mutex because we assume that we
+     * can read a 32-bit value atomically.  They are only modified by cache
+     * resizing which holds the mpool resizing mutex to ensure that
+     * resizing is single-threaded.  See the comment in mp_resize.c for
+     * more information.
+     */
     uint32_t nreg;     /* Number of underlying REGIONS. */
     uint32_t nbuckets; /* Total number of hash buckets. */
 
     /*
-	 * The regid field is protected by the resize mutex.
-	 */
+     * The regid field is protected by the resize mutex.
+     */
     roff_t regids; /* Array of underlying REGION Ids. */
 
     roff_t ftab; /* Hash table of files. */
 
     /*
-	 * The following fields describe the per-cache portion of the region.
-	 *
-	 * The htab and htab_buckets fields are not thread protected as they
-	 * are initialized during mpool creation, and not modified again.
-	 *
-	 * The last_checked field (the CLOCK eviction hand) is thread protected
-	 * by the region lock.
-	 */
+     * The following fields describe the per-cache portion of the region.
+     *
+     * The htab and htab_buckets fields are not thread protected as they
+     * are initialized during mpool creation, and not modified again.
+     *
+     * The last_checked field (the CLOCK eviction hand) is thread protected
+     * by the region lock.
+     */
     roff_t htab;           /* Hash table offset. */
     uint32_t htab_buckets; /* Number of hash table entries. */
     uint32_t last_checked; /* Last bucket checked for free. */
     uint32_t htab_mutexes; /* Number of hash mutexes per region. */
 
     /*
-	  * The pages field keeps track of the number of pages in the cache
-	  * and is protected by the region lock.  It is accessed for reading
-	  * without the lock to return statistics.
-	  */
+      * The pages field keeps track of the number of pages in the cache
+      * and is protected by the region lock.  It is accessed for reading
+      * without the lock to return statistics.
+      */
     uint32_t pages; /* Number of pages in the cache. */
 
     /*
-	 * Count of buffers currently wired (non-evictable; B-tree internal
-	 * pages, Stage 1).  Atomic so __memp_wire/__memp_unwire need no region
-	 * lock.  Capped at MPOOL_WIRED_MAX_PCT of `pages` so wiring can never
-	 * starve the cache; over the cap, wiring is simply skipped (the descent
-	 * falls back to a normal pin).
-	 */
+     * Count of buffers currently wired (non-evictable; B-tree internal
+     * pages, Stage 1).  Atomic so __memp_wire/__memp_unwire need no region
+     * lock.  Capped at MPOOL_WIRED_MAX_PCT of `pages` so wiring can never
+     * starve the cache; over the cap, wiring is simply skipped (the descent
+     * falls back to a normal pin).
+     */
     db_atomic_t wired_pages;
 
     /*
-	 * The stat fields are not thread protected, and cannot be trusted.
-	 */
+     * The stat fields are not thread protected, and cannot be trusted.
+     */
     DB_MPOOL_STAT stat; /* Per-cache mpool statistics. */
 
     /*
-	 * We track page puts so that we can decide when allocation is never
-	 * going to succeed.  We don't lock the field, all we care about is
-	 * if it changes.
-	 */
+     * We track page puts so that we can decide when allocation is never
+     * going to succeed.  We don't lock the field, all we care about is
+     * if it changes.
+     */
     uint32_t put_counter; /* Count of page put calls. */
 
     /*
-	 * Cache flush operations take a long time...
-	 *
-	 * Some cache flush operations want to ignore the app's configured
-	 * max-write parameters (they are trying to quickly shut down an
-	 * environment, for example).  We can't specify that as an argument
-	 * to the cache region functions, because we may decide to ignore
-	 * the max-write configuration after the cache operation has begun.
-	 * If the variable suppress_maxwrite is set, ignore the application
-	 * max-write config.
-	 *
-	 * We may want to interrupt cache flush operations in high-availability
-	 * configurations.
-	 */
+     * Cache flush operations take a long time...
+     *
+     * Some cache flush operations want to ignore the app's configured
+     * max-write parameters (they are trying to quickly shut down an
+     * environment, for example).  We can't specify that as an argument
+     * to the cache region functions, because we may decide to ignore
+     * the max-write configuration after the cache operation has begun.
+     * If the variable suppress_maxwrite is set, ignore the application
+     * max-write config.
+     *
+     * We may want to interrupt cache flush operations in high-availability
+     * configurations.
+     */
 #define DB_MEMP_SUPPRESS_WRITE 0x01
 #define DB_MEMP_SYNC_INTERRUPT 0x02
     uint32_t config_flags;
@@ -495,9 +495,9 @@ struct __mpoolfile {  /* SHARED */
     uint32_t revision;           /* Bumped on any movement subdbs. */
     uint32_t mpf_cnt;            /* Ref count: DB_MPOOLFILEs. */
     uint32_t neutral_cnt;        /* Ref count: refs that don't care about
-					 * MVCC or DURABLE.  That is, read-only
-					 * or write behind references.
-					 */
+                     * MVCC or DURABLE.  That is, read-only
+                     * or write behind references.
+                     */
     uint32_t block_cnt;          /* Ref count: blocks in cache. */
     db_pgno_t last_pgno;         /* Last page in the file. */
     db_pgno_t last_flushed_pgno; /* Last page flushed to disk. */
@@ -511,76 +511,76 @@ struct __mpoolfile {  /* SHARED */
     SH_TAILQ_ENTRY q; /* List of MPOOLFILEs */
 
     /*
-	 * The following are used for file compaction processing.
-	 * They are only used when a thread is in the process
-	 * of trying to move free pages to the end of the file.
-	 * Other threads may look here when freeing a page.
-	 * Protected by a lock on the metapage.
-	 */
+     * The following are used for file compaction processing.
+     * They are only used when a thread is in the process
+     * of trying to move free pages to the end of the file.
+     * Other threads may look here when freeing a page.
+     * Protected by a lock on the metapage.
+     */
     uint32_t free_ref;   /* Refcount to freelist. */
     uint32_t free_cnt;   /* Count of free pages. */
     db_size_t free_size; /* Allocated size of free list. */
     roff_t free_list;    /* Offset to free list. */
 
     /*
-	 * We normally don't lock the deadfile field when we read it since we
-	 * only care if the field is zero or non-zero.  We do lock on read when
-	 * searching for a matching MPOOLFILE -- see that code for more detail.
-	 */
+     * We normally don't lock the deadfile field when we read it since we
+     * only care if the field is zero or non-zero.  We do lock on read when
+     * searching for a matching MPOOLFILE -- see that code for more detail.
+     */
     int32_t deadfile; /* Dirty pages can be discarded. */
 
     uint32_t bucket; /* hash bucket for this file. */
 
     /*
-	 * None of the following fields are thread protected.
-	 *
-	 * There are potential races with the ftype field because it's read
-	 * without holding a lock.  However, it has to be set before adding
-	 * any buffers to the cache that depend on it being set, so there
-	 * would need to be incorrect operation ordering to have a problem.
-	 */
+     * None of the following fields are thread protected.
+     *
+     * There are potential races with the ftype field because it's read
+     * without holding a lock.  However, it has to be set before adding
+     * any buffers to the cache that depend on it being set, so there
+     * would need to be incorrect operation ordering to have a problem.
+     */
     int32_t ftype; /* File type. */
 
     /*
-	 * There are potential races with the priority field because it's read
-	 * without holding a lock.  However, a collision is unlikely and if it
-	 * happens is of little consequence.
-	 */
+     * There are potential races with the priority field because it's read
+     * without holding a lock.  However, a collision is unlikely and if it
+     * happens is of little consequence.
+     */
     int32_t priority; /* Priority when unpinning buffer. */
 
     /*
-	 * There are potential races with the file_written field (many threads
-	 * may be writing blocks at the same time), and with no_backing_file
-	 * and unlink_on_close fields, as they may be set while other threads
-	 * are reading them.  However, we only care if the field value is zero
-	 * or non-zero, so don't lock the memory.
-	 *
-	 * !!!
-	 * Theoretically, a 64-bit architecture could put two of these fields
-	 * in a single memory operation and we could race.  I have never seen
-	 * an architecture where that's a problem, and I believe Java requires
-	 * that to never be the case.
-	 *
-	 * File_written is set whenever a buffer is marked dirty in the cache.
-	 * It can be cleared in some cases, after all dirty buffers have been
-	 * written AND the file has been flushed to disk.
-	 */
+     * There are potential races with the file_written field (many threads
+     * may be writing blocks at the same time), and with no_backing_file
+     * and unlink_on_close fields, as they may be set while other threads
+     * are reading them.  However, we only care if the field value is zero
+     * or non-zero, so don't lock the memory.
+     *
+     * !!!
+     * Theoretically, a 64-bit architecture could put two of these fields
+     * in a single memory operation and we could race.  I have never seen
+     * an architecture where that's a problem, and I believe Java requires
+     * that to never be the case.
+     *
+     * File_written is set whenever a buffer is marked dirty in the cache.
+     * It can be cleared in some cases, after all dirty buffers have been
+     * written AND the file has been flushed to disk.
+     */
     int32_t file_written;     /* File was written. */
     int32_t no_backing_file;  /* Never open a backing file. */
     int32_t unlink_on_close;  /* Unlink file on last close. */
     db_atomic_t multiversion; /* Number of DB_MULTIVERSION handles. */
 
     /*
-	 * We do not protect the statistics in "stat" because of the cost of
-	 * the mutex in the get/put routines.  There is a chance that a count
-	 * will get lost.
-	 */
+     * We do not protect the statistics in "stat" because of the cost of
+     * the mutex in the get/put routines.  There is a chance that a count
+     * will get lost.
+     */
     DB_MPOOL_FSTAT_INT stat; /* Per-file mpool statistics. */
 
     /*
-	 * The remaining fields are initialized at open and never subsequently
-	 * modified.
-	 */
+     * The remaining fields are initialized at open and never subsequently
+     * modified.
+     */
     int32_t lsn_off;    /* Page's LSN offset. */
     uint32_t clear_len; /* Bytes to clear on page create. */
 
@@ -591,8 +591,8 @@ struct __mpoolfile {  /* SHARED */
     roff_t pgcookie_off; /* Pgin/pgout cookie location. */
 
     /*
-	 * The flags are initialized at open and never subsequently modified.
-	 */
+     * The flags are initialized at open and never subsequently modified.
+     */
 #define MP_CAN_MMAP 0x001         /* If the file can be mmap'd. */
 #define MP_DATABASE_LOCKING 0x002 /* Lock in exclusive mode. */
 #define MP_DIRECT 0x004           /* No OS buffering. */
@@ -639,44 +639,44 @@ struct __bh {           /* SHARED */
     u_int16_t flags;
 
     /*
-	 * Stage 1: "wired" buffers are exempt from eviction (set for B-tree
-	 * internal/root pages so the optimistic descent can read them without
-	 * risk of the frame being reclaimed under it).  A dedicated byte, not a
-	 * flags bit: it is set with a plain monotonic store while the caller
-	 * holds only a shared buffer latch, so it must not share the non-atomic
-	 * RMW of the flags word (which __memp_pgwrite clears BH_DIRTY in under a
-	 * shared latch).  Reset to 0 wherever a buffer header is (re)initialized.
-	 */
+     * Stage 1: "wired" buffers are exempt from eviction (set for B-tree
+     * internal/root pages so the optimistic descent can read them without
+     * risk of the frame being reclaimed under it).  A dedicated byte, not a
+     * flags bit: it is set with a plain monotonic store while the caller
+     * holds only a shared buffer latch, so it must not share the non-atomic
+     * RMW of the flags word (which __memp_pgwrite clears BH_DIRTY in under a
+     * shared latch).  Reset to 0 wherever a buffer header is (re)initialized.
+     */
     uint8_t wired;
 
     /*
-	 * RFC 0007 phase 1: frame generation, bumped whenever this frame is
-	 * taken exclusively (a writer dirties it, it is read in, it is frozen/
-	 * thawed, or it is reused by eviction).  An optimistic reader samples
-	 * (gen, pgno, mf_offset) before reading the page and re-samples after;
-	 * any change means the frame moved under it and the read is discarded.
-	 *
-	 * Occupies the 1-byte hole that used to sit here between `wired` and
-	 * the 4-byte-aligned `priority`, so sizeof(BH) is unchanged (96 on
-	 * LP64) and __env_struct_sig() -- which hashes struct __bh, see
-	 * env_sig.c -- is byte-identical.  That matters more than it looks:
-	 * a signature change makes env_region.c refuse to attach EVERY
-	 * existing environment (BDB1539 / DB_VERSION_MISMATCH) while abidiff
-	 * stays green, because BH is not public ABI.
-	 *
-	 * WRAP / ABA.  8 bits wraps after 256 exclusive acquisitions, which is
-	 * far too weak alone, so validation compares the FULL tuple
-	 * (gen, pgno, mf_offset) -- see BH_GEN_SAMPLE/BH_GEN_VALID.  A frame
-	 * that is reused must be re-inserted for the same page of the same
-	 * file to defeat that, so the residual is: exactly 256 (mod 256)
-	 * exclusive acquisitions, ending with the same (pgno, mf_offset), all
-	 * inside one reader's pre-validation window.
-	 *
-	 * Like `wired` this is a dedicated byte rather than flag bits: it is
-	 * stored with a plain byte store under the exclusive latch and must
-	 * not share the non-atomic read-modify-write of the flags word (which
-	 * __memp_pgwrite clears BH_DIRTY in while holding only a shared latch).
-	 */
+     * RFC 0007 phase 1: frame generation, bumped whenever this frame is
+     * taken exclusively (a writer dirties it, it is read in, it is frozen/
+     * thawed, or it is reused by eviction).  An optimistic reader samples
+     * (gen, pgno, mf_offset) before reading the page and re-samples after;
+     * any change means the frame moved under it and the read is discarded.
+     *
+     * Occupies the 1-byte hole that used to sit here between `wired` and
+     * the 4-byte-aligned `priority`, so sizeof(BH) is unchanged (96 on
+     * LP64) and __env_struct_sig() -- which hashes struct __bh, see
+     * env_sig.c -- is byte-identical.  That matters more than it looks:
+     * a signature change makes env_region.c refuse to attach EVERY
+     * existing environment (BDB1539 / DB_VERSION_MISMATCH) while abidiff
+     * stays green, because BH is not public ABI.
+     *
+     * WRAP / ABA.  8 bits wraps after 256 exclusive acquisitions, which is
+     * far too weak alone, so validation compares the FULL tuple
+     * (gen, pgno, mf_offset) -- see BH_GEN_SAMPLE/BH_GEN_VALID.  A frame
+     * that is reused must be re-inserted for the same page of the same
+     * file to defeat that, so the residual is: exactly 256 (mod 256)
+     * exclusive acquisitions, ending with the same (pgno, mf_offset), all
+     * inside one reader's pre-validation window.
+     *
+     * Like `wired` this is a dedicated byte rather than flag bits: it is
+     * stored with a plain byte store under the exclusive latch and must
+     * not share the non-atomic read-modify-write of the flags word (which
+     * __memp_pgwrite clears BH_DIRTY in while holding only a shared latch).
+     */
     uint8_t gen;
 
     uint32_t priority; /* Priority. */
@@ -694,12 +694,12 @@ struct __bh {           /* SHARED */
 #endif
 
     /*
-	 * !!!
-	 * This array must be at least size_t aligned -- the DB access methods
-	 * put PAGE and other structures into it, and then access them directly.
-	 * (We guarantee size_t alignment to applications in the documentation,
-	 * too.)
-	 */
+     * !!!
+     * This array must be at least size_t aligned -- the DB access methods
+     * put PAGE and other structures into it, and then access them directly.
+     * (We guarantee size_t alignment to applications in the documentation,
+     * too.)
+     */
     DB_ALIGN8 uint8_t buf[1]; /* Variable length data. */
 };
 

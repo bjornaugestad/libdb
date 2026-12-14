@@ -33,11 +33,11 @@ int main(int argc, char *argv[])
 
 
     /*
-	 * A sample as __memp_fget_opt leaves it when the fetch fails: bhp NULL,
-	 * the other fields whatever they were.  They are set to non-zero values
-	 * deliberately -- if the implementation ever compares those first, the
-	 * mismatch must not be what saves it.
-	 */
+     * A sample as __memp_fget_opt leaves it when the fetch fails: bhp NULL,
+     * the other fields whatever they were.  They are set to non-zero values
+     * deliberately -- if the implementation ever compares those first, the
+     * mismatch must not be what saves it.
+     */
     s.bhp = NULL;
     s.pgno = 7;
     s.mf_offset = 3;

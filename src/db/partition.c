@@ -288,9 +288,9 @@ int __partition_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname
         (void)sprintf(sp, PART_NAME, np, part_id);
         if (do_open) {
             /*
-			 * Cycle through the directory names passed in,
-			 * if any.
-			 */
+             * Cycle through the directory names passed in,
+             * if any.
+             */
             if (dirp != NULL && (part_db->dirname = *dirp++) == NULL) {
                 part_db->dirname = *(dirp = part->dirs);
                 dirp++;
@@ -508,10 +508,10 @@ static int __partition_setup_keys(DBC *dbc, DB_PARTITION *part, DBMETA *meta, ui
         }
 
         /*
-		 * Insert the "0" pointer.  All records less than the first
-		 * given key go into this partition.  We must use the default
-		 * compare to insert this key, otherwise it might not be first.
-		 */
+         * Insert the "0" pointer.  All records less than the first
+         * given key go into this partition.  We must use the default
+         * compare to insert this key, otherwise it might not be first.
+         */
         t = dbc->dbp->bt_internal;
         compare = t->bt_compare;
         t->bt_compare = __bam_defcmp;
@@ -524,11 +524,11 @@ static int __partition_setup_keys(DBC *dbc, DB_PARTITION *part, DBMETA *meta, ui
 done:
     if (F_ISSET(part, PART_RANGE)) {
         /*
-		 * Allocate one page to hold the keys plus space at the
-		 * end of the buffer to put an array of DBTs.  If there
-		 * is not enough space __dbc_get will return how much
-		 * is needed and we realloc.
-		 */
+         * Allocate one page to hold the keys plus space at the
+         * end of the buffer to put an array of DBTs.  If there
+         * is not enough space __dbc_get will return how much
+         * is needed and we realloc.
+         */
         if ((ret = __os_malloc(env, meta->pagesize + (sizeof(DBT) * part->nparts), &part->data)) !=
             0) {
             __db_errx(env, Alloc_err, meta->pagesize);
@@ -550,8 +550,8 @@ again:
         }
         if (ret == 0) {
             /*
-			 * They passed in keys, they must match.
-			 */
+             * They passed in keys, they must match.
+             */
             keys = NULL;
             compare = NULL;
             if (have_keys == 1 && (keys = part->keys) != NULL) {
@@ -656,9 +656,9 @@ int __partition_get_dirs( DB *dbp, const char ***dirpp)
     }
 
     /*
-	 * We build a list once when asked.  The original directory list,
-	 * if any, was discarded at open time.
-	 */
+     * We build a list once when asked.  The original directory list,
+     * if any, was discarded at open time.
+     */
     if ((*dirpp = part->dirs) != NULL)
         return 0;
 
@@ -734,8 +734,8 @@ static int __partc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 
     ret = __partc_get(dbc, key, data, flags);
     /*
-	 * Check for master leases.
-	 */
+     * Check for master leases.
+     */
     if (ret == 0 && IS_REP_MASTER(env) && IS_USING_LEASES(env) && !ignore_lease)
         ret = __rep_lease_check(env, 1);
 
@@ -813,9 +813,9 @@ int __partc_get( DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     }
 
     /*
-	 * If we need to find the partition to start on, then
-	 * do a binary search of the in memory partition table.
-	 */
+     * If we need to find the partition to start on, then
+     * do a binary search of the in memory partition table.
+     */
     if (search == 1 && F_ISSET(part, PART_CALLBACK))
         part_id = part->callback(dbp, key) % part->nparts;
     else if (search == 1)
@@ -1311,9 +1311,9 @@ int __part_key_range( DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
     part = dbc->dbp->p_internal;
 
     /*
-	 * First we find the key range for the partition that contains the
-	 * key.  Then we scale based on estimates of the other partitions.
-	 */
+     * First we find the key range for the partition that contains the
+     * key.  Then we scale based on estimates of the other partitions.
+     */
     if (F_ISSET(part, PART_CALLBACK))
         part_id = part->callback(dbc->dbp, dbt) % part->nparts;
     else
@@ -1340,11 +1340,11 @@ int __part_key_range( DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
     if ((ret = __dbc_close(new_dbc)) != 0)
         goto err;
     /*
-	 * We have the range within one subtree.  Now estimate
-	 * what part of the whole range that subtree is.  Figure
-	 * out how many levels each part has and how many entries
-	 * in the level below the root.
-	 */
+     * We have the range within one subtree.  Now estimate
+     * what part of the whole range that subtree is.  Figure
+     * out how many levels each part has and how many entries
+     * in the level below the root.
+     */
     empty = less_elems = greater_elems = 0;
     for (id = 0; id < part->nparts; id++) {
         if (id == part_id) {
@@ -1375,9 +1375,9 @@ int __part_key_range( DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
         }
 
         /*
-		 * If a tree has fewer levels than the max just count
-		 * it as a single element in the higher level.
-		 */
+         * If a tree has fewer levels than the max just count
+         * it as a single element in the higher level.
+         */
         if (id < part_id) {
             if (levels > max_levels) {
                 max_levels = levels;
@@ -1399,12 +1399,12 @@ int __part_key_range( DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
 
     if (my_levels < max_levels) {
         /*
-		 * The subtree containing the key is not the tallest one.
-		 * Reduce its share by the number of records at the highest
-		 * level.  Scale the greater and lesser components up
-		 * by  the number of records on either side of this
-		 * subtree.
-		 */
+         * The subtree containing the key is not the tallest one.
+         * Reduce its share by the number of records at the highest
+         * level.  Scale the greater and lesser components up
+         * by  the number of records on either side of this
+         * subtree.
+         */
         total_elems = 1 + greater_elems + less_elems;
         kp->equal /= total_elems;
         kp->less /= total_elems;
@@ -1413,17 +1413,17 @@ int __part_key_range( DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
         kp->greater += greater_elems / total_elems;
     } else if (my_levels == max_levels) {
         /*
-		 * The key is in one of the tallest subtrees.  We will
-		 * scale the values by the ratio of the records at the
-		 * top of this stubtree to the number of records at the
-		 * highest level.
-		 */
+         * The key is in one of the tallest subtrees.  We will
+         * scale the values by the ratio of the records at the
+         * top of this stubtree to the number of records at the
+         * highest level.
+         */
         total_elems = greater_elems + less_elems;
         if (total_elems != 0) {
             /*
-			 * First scale down by the fraction of elements
-			 * in this subtree.
-			 */
+             * First scale down by the fraction of elements
+             * in this subtree.
+             */
             total_elems += my_elems;
             kp->equal *= my_elems;
             kp->equal /= total_elems;
@@ -1432,9 +1432,9 @@ int __part_key_range( DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
             kp->greater *= my_elems;
             kp->greater /= total_elems;
             /*
-			 * Proportionally add weight from the subtrees to the
-			 * left and right of this one.
-			 */
+             * Proportionally add weight from the subtrees to the
+             * left and right of this one.
+             */
             kp->less += less_elems / total_elems;
             kp->greater += greater_elems / total_elems;
         }
@@ -1489,16 +1489,16 @@ static int __part_rr( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name
     ENV_GET_THREAD_INFO(env, ip);
 
     /*
-	 * Since rename no longer opens the database, we have
-	 * to do it here.
-	 */
+     * Since rename no longer opens the database, we have
+     * to do it here.
+     */
     if ((ret = __db_create_internal(&tmpdbp, env, 0)) != 0)
         return ret;
 
     /*
-	 * We need to make sure we don't self-deadlock, so give
-	 * this dbp the same locker as the incoming one.
-	 */
+     * We need to make sure we don't self-deadlock, so give
+     * this dbp the same locker as the incoming one.
+     */
     tmpdbp->locker = dbp->locker;
     if ((ret = __db_open(tmpdbp, ip, txn, name, NULL, dbp->type, DB_RDWRMASTER | DB_RDONLY, 0,
                          PGNO_BASE_MD)) != 0)
@@ -1532,9 +1532,9 @@ static int __part_rr( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name
 
     if (!F_ISSET(dbp, DB_AM_OPEN_CALLED)) {
 err: /*
-		 * Since we copied the locker ID from the dbp, we'd better not
-		 * free it here.
-		 */
+         * Since we copied the locker ID from the dbp, we'd better not
+         * free it here.
+         */
         tmpdbp->locker = NULL;
 
         /* We need to remove the lock event we associated with this. */
@@ -1579,24 +1579,24 @@ int __part_verify( DB *dbp, VRFY_DBINFO *vdp, const char *fname, void *handle, i
 #endif
     else {
         /*
-		 * Only Btree/Recno and Hash databases can be partitioned.  A
-		 * corrupt/hostile file whose meta page claims another type (e.g.
-		 * Heap or Queue) while setting the partition flag must not be
-		 * opened with the Hash access method: __db_cursor would allocate
-		 * a cursor sized for dbp->type, which __ham_get_meta then casts
-		 * to HASH_CURSOR, writing its hlock field past the end of the
-		 * smaller allocation (a heap-buffer-overflow / type confusion).
-		 * Reject the unexpected type instead.
-		 */
+         * Only Btree/Recno and Hash databases can be partitioned.  A
+         * corrupt/hostile file whose meta page claims another type (e.g.
+         * Heap or Queue) while setting the partition flag must not be
+         * opened with the Hash access method: __db_cursor would allocate
+         * a cursor sized for dbp->type, which __ham_get_meta then casts
+         * to HASH_CURSOR, writing its hlock field past the end of the
+         * smaller allocation (a heap-buffer-overflow / type confusion).
+         * Reject the unexpected type instead.
+         */
         ret = __db_unknown_type(env, "__part_verify", dbp->type);
         goto err;
     }
 
     /*
-	 * Initalize partition db handles and get the names. Set DB_RDWRMASTER
-	 * because we may not have the partition callback, but we can still
-	 * look at the structure of the tree.
-	 */
+     * Initalize partition db handles and get the names. Set DB_RDWRMASTER
+     * because we may not have the partition callback, but we can still
+     * look at the structure of the tree.
+     */
     if ((ret = __partition_open(dbp, ip, NULL, fname, dbp->type, flags | DB_RDWRMASTER, 0, 0)) != 0)
         goto err;
     part = dbp->p_internal;

@@ -134,23 +134,23 @@ static void __aio_atfork_child()
     AIO_POOL_STATE *st;
 
     /*
-	 * The worker threads did not survive the fork.  Reset the pool to
-	 * unstarted (re-init the lock we held across the fork, drop inherited
-	 * submissions) so the child re-spawns lazily on its next submit and
-	 * never blocks on a pool mutex no live thread will release.
-	 *
-	 * The inherited submission/completion AIO_WORK nodes belonged to the
-	 * parent's in-flight writes; in the child those I/Os will never run
-	 * (no workers) and must NOT be completed here -- running a write
-	 * completion would clear BH_DIRTY and drop a buffer pin for I/O the
-	 * child never performed, corrupting the inherited (copy-on-write)
-	 * buffer state.  We therefore discard them and zero every live
-	 * context's in-flight accounting so a subsequent reap does not block
-	 * forever waiting on completions that can never arrive.  The pinned
-	 * buffers remain pinned in the child's address space, which is the
-	 * conservative, safe outcome (they are simply never written by the
-	 * child); the parent completes its own writes normally.
-	 */
+     * The worker threads did not survive the fork.  Reset the pool to
+     * unstarted (re-init the lock we held across the fork, drop inherited
+     * submissions) so the child re-spawns lazily on its next submit and
+     * never blocks on a pool mutex no live thread will release.
+     *
+     * The inherited submission/completion AIO_WORK nodes belonged to the
+     * parent's in-flight writes; in the child those I/Os will never run
+     * (no workers) and must NOT be completed here -- running a write
+     * completion would clear BH_DIRTY and drop a buffer pin for I/O the
+     * child never performed, corrupting the inherited (copy-on-write)
+     * buffer state.  We therefore discard them and zero every live
+     * context's in-flight accounting so a subsequent reap does not block
+     * forever waiting on completions that can never arrive.  The pinned
+     * buffers remain pinned in the child's address space, which is the
+     * conservative, safe outcome (they are simply never written by the
+     * child); the parent completes its own writes normally.
+     */
     (void)pthread_mutex_init(&g_lock, NULL);
     (void)pthread_cond_init(&g_work_cv, NULL);
     g_sub_head = g_sub_tail = NULL;

@@ -193,12 +193,12 @@ static int __lock_siclean_obj(ENV *env, DB_LOCKOBJ *obj, DB_LSN *old_lsnp)
     ret = 0;
 
     /*
-	 * Pass 1: elect the survivor among the interchangeable markers (see
-	 * __lock_si_coalescible).  Any one of them would do; keep the one with
-	 * the NEWEST read_lsn, which is the one the LSN gate below would have
-	 * retained longest, so the surviving marker is the same one the
-	 * uncoalesced sweep would eventually have been left with.
-	 */
+     * Pass 1: elect the survivor among the interchangeable markers (see
+     * __lock_si_coalescible).  Any one of them would do; keep the one with
+     * the NEWEST read_lsn, which is the one the LSN gate below would have
+     * retained longest, so the surviving marker is the same one the
+     * uncoalesced sweep would eventually have been left with.
+     */
     keep = NULL;
     SH_TAILQ_FOREACH(lp, &obj->sireaders, links, __db_lock)
     if (__lock_si_coalescible(env, lp) &&
@@ -213,46 +213,46 @@ static int __lock_siclean_obj(ENV *env, DB_LOCKOBJ *obj, DB_LSN *old_lsnp)
             continue;
 
         /*
-		 * Redundant duplicate: another marker on this object records
-		 * the identical edge for every possible acquirer, so dropping
-		 * this one cannot lose a conflict.  Reclaim it regardless of the
-		 * LSN gate below -- that gate is what a long-lived reader pins
-		 * open, and duplicates are precisely what it then holds.  The
-		 * survivor itself still goes through the gate, so a genuinely
-		 * obsolete population still collapses to nothing.
-		 */
+         * Redundant duplicate: another marker on this object records
+         * the identical edge for every possible acquirer, so dropping
+         * this one cannot lose a conflict.  Reclaim it regardless of the
+         * LSN gate below -- that gate is what a long-lived reader pins
+         * open, and duplicates are precisely what it then holds.  The
+         * survivor itself still goes through the gate, so a genuinely
+         * obsolete population still collapses to nothing.
+         */
         if (lp != keep && __lock_si_coalescible(env, lp))
             goto reclaim;
 
         /*
-		 * Keep the marker while its snapshot may still be part of a
-		 * dangerous structure -- i.e. while some active transaction's
-		 * snapshot is no newer than this reader's.  A committed reader
-		 * that made writes advertises its serialization point in
-		 * visible_lsn (COMMITLSN); a read-only reader never sets
-		 * visible_lsn (it stays MAX_LSN), so fall back to its read_lsn
-		 * (READLSN).  In both cases the marker is obsolete once the
-		 * oldest active read LSN has advanced past that point.
-		 *
-		 * The gate stays strict ("> 0"), NOT the ">= 0" of the edge test
-		 * in __lock_si_wconflict.  A writer that still needs this marker
-		 * finds it on its OWN grant scan, which runs before this GC pass
-		 * can (GC runs lock-free at commit, after the writer has already
-		 * locked the page and scanned).  Retaining markers one extra LSN
-		 * tick instead makes the writer-side scan re-evaluate them on
-		 * every page re-lock; on a dense leaf that manufactures a flood
-		 * of page-granularity edges (measured: SSI false-abort went to
-		 * ~100%).  So reclaim at equality -- the marker has done its job.
-		 */
+         * Keep the marker while its snapshot may still be part of a
+         * dangerous structure -- i.e. while some active transaction's
+         * snapshot is no newer than this reader's.  A committed reader
+         * that made writes advertises its serialization point in
+         * visible_lsn (COMMITLSN); a read-only reader never sets
+         * visible_lsn (it stays MAX_LSN), so fall back to its read_lsn
+         * (READLSN).  In both cases the marker is obsolete once the
+         * oldest active read LSN has advanced past that point.
+         *
+         * The gate stays strict ("> 0"), NOT the ">= 0" of the edge test
+         * in __lock_si_wconflict.  A writer that still needs this marker
+         * finds it on its OWN grant scan, which runs before this GC pass
+         * can (GC runs lock-free at commit, after the writer has already
+         * locked the page and scanned).  Retaining markers one extra LSN
+         * tick instead makes the writer-side scan re-evaluate them on
+         * every page re-lock; on a dense leaf that manufactures a flood
+         * of page-granularity edges (measured: SSI false-abort went to
+         * ~100%).  So reclaim at equality -- the marker has done its job.
+         */
         if (IS_MAX_LSN(LOCK_COMMITLSN(env, lp))) {
             /*
-			 * Read-only committed reader (never sets visible_lsn):
-			 * order by its read_lsn.  Keep only while its snapshot is
-			 * strictly newer than the oldest active snapshot; once the
-			 * oldest active reader has caught up to (or passed) this
-			 * committed reader's snapshot, no new concurrent writer can
-			 * form a dangerous edge through it.
-			 */
+             * Read-only committed reader (never sets visible_lsn):
+             * order by its read_lsn.  Keep only while its snapshot is
+             * strictly newer than the oldest active snapshot; once the
+             * oldest active reader has caught up to (or passed) this
+             * committed reader's snapshot, no new concurrent writer can
+             * form a dangerous edge through it.
+             */
             if (LOG_COMPARE(&LOCK_READLSN(env, lp), old_lsnp) > 0)
                 continue;
         } else if (LOG_COMPARE(&LOCK_COMMITLSN(env, lp), old_lsnp) > 0)
@@ -264,35 +264,35 @@ reclaim:
         if (atomic_read_relaxed(&((DB_LOCKREGION *)lt->reginfo.primary)->nsireaders) > 0)
             (void)atomic_dec(env, &((DB_LOCKREGION *)lt->reginfo.primary)->nsireaders);
         /*
-		 * Committed readers' markers were already detached from the
-		 * locker's heldby list by __lock_sicommit, so free WITHOUT
-		 * DB_LOCK_UNLINK and account for the marker by hand.  The owner
-		 * detail and the (DB_LOCKER_FREED) locker are reclaimed by
-		 * __lock_sicleanup once their last marker is gone.
-		 */
+         * Committed readers' markers were already detached from the
+         * locker's heldby list by __lock_sicommit, so free WITHOUT
+         * DB_LOCK_UNLINK and account for the marker by hand.  The owner
+         * detail and the (DB_LOCKER_FREED) locker are reclaimed by
+         * __lock_sicleanup once their last marker is gone.
+         */
         if (sh_locker->td_off != INVALID_ROFF &&
             atomic_dec(env, &LOCKER_TD(env, sh_locker)->si_ref) == 0 &&
             F_ISSET(sh_locker, DB_LOCKER_FREED))
             /*
-			 * We just removed the LAST marker of a locker whose
-			 * reclamation __lock_freelocker_int deferred (that
-			 * deferral is why DB_LOCKER_FREED is set, and it always
-			 * happened already: __txn_end frees the locker before it
-			 * publishes status != TXN_RUNNING, which is what let this
-			 * sweep consider the marker at all).  Nothing references
-			 * the locker any more, so mark it reclaimable by dropping
-			 * its detail link, and let __lock_sireap_lockers free it
-			 * after this partition mutex is released -- freeing a
-			 * locker needs LOCK_LOCKERS, and the established order is
-			 * LOCK_LOCKERS -> partition, never the reverse.
-			 *
-			 * Clearing td_off here (rather than re-reading si_ref
-			 * later) is what makes the reclaim UAF-free: mpool's
-			 * __txn_remove_buffer may free this detail the instant
-			 * si_ref reaches zero, so the reclaim pass must never
-			 * dereference it again.  atomic_dec's return value is the
-			 * last safe observation of the detail.
-			 */
+             * We just removed the LAST marker of a locker whose
+             * reclamation __lock_freelocker_int deferred (that
+             * deferral is why DB_LOCKER_FREED is set, and it always
+             * happened already: __txn_end frees the locker before it
+             * publishes status != TXN_RUNNING, which is what let this
+             * sweep consider the marker at all).  Nothing references
+             * the locker any more, so mark it reclaimable by dropping
+             * its detail link, and let __lock_sireap_lockers free it
+             * after this partition mutex is released -- freeing a
+             * locker needs LOCK_LOCKERS, and the established order is
+             * LOCK_LOCKERS -> partition, never the reverse.
+             *
+             * Clearing td_off here (rather than re-reading si_ref
+             * later) is what makes the reclaim UAF-free: mpool's
+             * __txn_remove_buffer may free this detail the instant
+             * si_ref reaches zero, so the reclaim pass must never
+             * dereference it again.  atomic_dec's return value is the
+             * last safe observation of the detail.
+             */
             sh_locker->td_off = INVALID_ROFF;
         if (sh_locker->nlocks > 0)
             sh_locker->nlocks--;
@@ -343,22 +343,22 @@ int __lock_sicleanup(ENV *env)
     }
 
     /*
-	 * Reclaim committed-reader lockers whose last marker was just removed
-	 * (marked by __lock_siclean_obj), then free the details those markers
-	 * were pinning.  Both are done here, with no object partition mutex
-	 * held: locker frees need LOCK_LOCKERS and detail frees need the txn
-	 * region lock, and the established order puts both outside a partition
-	 * mutex.  Lockers first, so no locker is left naming a freed detail.
-	 */
+     * Reclaim committed-reader lockers whose last marker was just removed
+     * (marked by __lock_siclean_obj), then free the details those markers
+     * were pinning.  Both are done here, with no object partition mutex
+     * held: locker frees need LOCK_LOCKERS and detail frees need the txn
+     * region lock, and the established order puts both outside a partition
+     * mutex.  Lockers first, so no locker is left naming a freed detail.
+     */
     (void)__lock_sireap_lockers(env);
 
     /*
-	 * Free committed-reader details whose last SIREAD marker was just
-	 * reclaimed above.  __txn_end parked them on the mvcc_txn list
-	 * (TXN_DTL_SNAPSHOT) because their si_ref was still nonzero; now that
-	 * the markers are gone, reclaim them.  Done here, with no object mutex
-	 * held, so it can take the txn region lock.
-	 */
+     * Free committed-reader details whose last SIREAD marker was just
+     * reclaimed above.  __txn_end parked them on the mvcc_txn list
+     * (TXN_DTL_SNAPSHOT) because their si_ref was still nonzero; now that
+     * the markers are gone, reclaim them.  Done here, with no object mutex
+     * held, so it can take the txn region lock.
+     */
     (void)__txn_reap_si_details(env);
 
     return 0;
@@ -391,18 +391,18 @@ int __lock_sicommit(ENV *env, DB_LOCKER *sh_locker, int is_commit)
     detached = ret = 0;
 
     /*
-	 * The locker's heldby list and flags (nlocks, DB_LOCKER_FREED, si_ref
-	 * on the detail) are protected by LOCK_LOCKERS -- the same latch the
-	 * deadlock detector holds when it reads locker flags -- while the
-	 * object's sireaders list needs the object partition mutex.
-	 * LOCK_SYSTEM_LOCK alone does NOT serialize either when the lock table
-	 * is partitioned (it is then a no-op), so touching these lists under
-	 * LOCK_SYSTEM_LOCK only, as before, raced the deadlock detector and
-	 * concurrent lock_get/put -- a use-after-free of SIREAD markers.
-	 * Hold LOCK_LOCKERS across the walk and nest OBJECT_LOCK inside it for
-	 * the sireaders op (LOCK_LOCKERS -> object is the order the deadlock
-	 * detector also uses).
-	 */
+     * The locker's heldby list and flags (nlocks, DB_LOCKER_FREED, si_ref
+     * on the detail) are protected by LOCK_LOCKERS -- the same latch the
+     * deadlock detector holds when it reads locker flags -- while the
+     * object's sireaders list needs the object partition mutex.
+     * LOCK_SYSTEM_LOCK alone does NOT serialize either when the lock table
+     * is partitioned (it is then a no-op), so touching these lists under
+     * LOCK_SYSTEM_LOCK only, as before, raced the deadlock detector and
+     * concurrent lock_get/put -- a use-after-free of SIREAD markers.
+     * Hold LOCK_LOCKERS across the walk and nest OBJECT_LOCK inside it for
+     * the sireaders op (LOCK_LOCKERS -> object is the order the deadlock
+     * detector also uses).
+     */
     LOCK_SYSTEM_LOCK(lt, region);
     LOCK_LOCKERS(env, region);
     for (lp = SH_LIST_FIRST(&sh_locker->heldby, __db_lock); lp != NULL; lp = next_lock) {
@@ -496,17 +496,17 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
         case DB_LOCK_UPGRADE_WRITE:
             /* Upgrade was_write and put read locks. */
             /*
-			 * Since the locker may hold no
-			 * locks (i.e., you could call abort before you've
-			 * done any work), it's perfectly reasonable for there
-			 * to be no locker; this is not an error.
-			 */
+             * Since the locker may hold no
+             * locks (i.e., you could call abort before you've
+             * done any work), it's perfectly reasonable for there
+             * to be no locker; this is not an error.
+             */
             if (sh_locker == NULL)
                 /*
-				 * If ret is set, then we'll generate an
-				 * error.  If it's not set, we have nothing
-				 * to do.
-				 */
+                 * If ret is set, then we'll generate an
+                 * error.  If it's not set, we have nothing
+                 * to do.
+                 */
                 break;
             upgrade = 0;
             writes = 1;
@@ -520,22 +520,22 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
             objlist = list[i].obj;
             if (objlist != NULL) {
                 /*
-				 * We know these should be ilocks,
-				 * but they could be something else,
-				 * so allocate room for the size too.
-				 *
-				 * Size from the SAME predicate the populate
-				 * branch below uses -- one slot per retained
-				 * write lock -- so sizing and population agree
-				 * by construction.  Do NOT size from
-				 * sh_locker->nwrites: that counter only counts
-				 * write locks whose status is DB_LSTAT_HELD,
-				 * and it says nothing about the non-write
-				 * modes this loop retains (DB_LOCK_SIREAD,
-				 * DB_LOCK_IREAD, DB_LOCK_WAIT, ...), which used
-				 * to fall through and consume uncounted
-				 * slots -- a heap overflow (issue #140).
-				 */
+                 * We know these should be ilocks,
+                 * but they could be something else,
+                 * so allocate room for the size too.
+                 *
+                 * Size from the SAME predicate the populate
+                 * branch below uses -- one slot per retained
+                 * write lock -- so sizing and population agree
+                 * by construction.  Do NOT size from
+                 * sh_locker->nwrites: that counter only counts
+                 * write locks whose status is DB_LSTAT_HELD,
+                 * and it says nothing about the non-write
+                 * modes this loop retains (DB_LOCK_SIREAD,
+                 * DB_LOCK_IREAD, DB_LOCK_WAIT, ...), which used
+                 * to fall through and consume uncounted
+                 * slots -- a heap overflow (issue #140).
+                 */
                 nobj = 0;
                 if (writes != 1)
                     SH_LIST_FOREACH(lp, &sh_locker->heldby, locker_links, __db_lock)
@@ -556,20 +556,20 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
                 if (writes == 1 || lp->mode == DB_LOCK_READ ||
                     lp->mode == DB_LOCK_READ_UNCOMMITTED) {
                     /*
-					 * It is safe to look at lp before
-					 * locking because any threads sharing
-					 * this locker must not be in the API
-					 * at the same time.
-					 */
+                     * It is safe to look at lp before
+                     * locking because any threads sharing
+                     * this locker must not be in the API
+                     * at the same time.
+                     */
                     sh_obj = SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ);
                     ndx = sh_obj->indx;
                     OBJECT_LOCK_NDX(lt, region, ndx);
                     SH_LIST_REMOVE(lp, locker_links, __db_lock);
                     /*
-					 * We are not letting lock_put_internal
-					 * unlink the lock, so we'll have to
-					 * update counts here.
-					 */
+                     * We are not letting lock_put_internal
+                     * unlink the lock, so we'll have to
+                     * update counts here.
+                     */
                     if (lp->status == DB_LSTAT_HELD) {
                         DB_ASSERT(env, sh_locker->nlocks != 0);
                         sh_locker->nlocks--;
@@ -583,42 +583,42 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
                     continue;
                 }
                 /*
-				 * MODE ENUMERATION (keep in sync with the
-				 * sizing pass above, and with IS_WRITELOCK in
-				 * dbinc/lock.h):
-				 *
-				 * The replication commit lock list is consumed
-				 * by __rep_process_txn, which reacquires every
-				 * listed object as DB_LOCK_WRITE before apply.
-				 * It must therefore contain EXACTLY the write
-				 * locks this transaction retains.  A retained
-				 * non-write mode (DB_LOCK_SIREAD -- an SSI read
-				 * marker, DB_LOCK_IREAD, DB_LOCK_WAIT, ...) is
-				 * not a write lock and must not enter the list:
-				 * before this test existed such a lock consumed
-				 * a descriptor slot that the sizing never
-				 * allocated (heap overflow) and, because newly
-				 * granted locks go to the head of heldby, could
-				 * displace a modified page's write-lock object
-				 * from the truncated list -- letting apply
-				 * change a page a client still read-locks
-				 * (issue #140).
-				 *
-				 * Non-write locks retained here are released
-				 * later by the DB_LOCK_PUT_ALL in __txn_end;
-				 * SIREAD markers are handled just before it by
-				 * __lock_sicommit, which is why they must be
-				 * RETAINED (not released) on this path.
-				 */
+                 * MODE ENUMERATION (keep in sync with the
+                 * sizing pass above, and with IS_WRITELOCK in
+                 * dbinc/lock.h):
+                 *
+                 * The replication commit lock list is consumed
+                 * by __rep_process_txn, which reacquires every
+                 * listed object as DB_LOCK_WRITE before apply.
+                 * It must therefore contain EXACTLY the write
+                 * locks this transaction retains.  A retained
+                 * non-write mode (DB_LOCK_SIREAD -- an SSI read
+                 * marker, DB_LOCK_IREAD, DB_LOCK_WAIT, ...) is
+                 * not a write lock and must not enter the list:
+                 * before this test existed such a lock consumed
+                 * a descriptor slot that the sizing never
+                 * allocated (heap overflow) and, because newly
+                 * granted locks go to the head of heldby, could
+                 * displace a modified page's write-lock object
+                 * from the truncated list -- letting apply
+                 * change a page a client still read-locks
+                 * (issue #140).
+                 *
+                 * Non-write locks retained here are released
+                 * later by the DB_LOCK_PUT_ALL in __txn_end;
+                 * SIREAD markers are handled just before it by
+                 * __lock_sicommit, which is why they must be
+                 * RETAINED (not released) on this path.
+                 */
                 if (objlist != NULL && IS_WRITELOCK(lp->mode)) {
                     /*
-					 * Runtime bounds check, not a
-					 * DB_ASSERT: DB_ASSERT compiles out of
-					 * every non-DIAGNOSTIC build, which is
-					 * precisely where a sizing/population
-					 * skew would corrupt the heap in
-					 * silence.  Fail loudly instead.
-					 */
+                     * Runtime bounds check, not a
+                     * DB_ASSERT: DB_ASSERT compiles out of
+                     * every non-DIAGNOSTIC build, which is
+                     * precisely where a sizing/population
+                     * skew would corrupt the heap in
+                     * silence.  Fail loudly instead.
+                     */
                     if ((uint8_t *)(np + 1) > (uint8_t *)objlist->data + objlist->size) {
                         __db_errx(env, DB_STR("2056", "Lock list overflow"));
                         ret = __env_panic(env, EINVAL);
@@ -633,11 +633,11 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
                 goto up_done;
 
             /*
-			 * Serialize exactly the descriptors populated above --
-			 * not sh_locker->nwrites, which is an independently
-			 * maintained counter and so could truncate the list or
-			 * read uninitialized slots.
-			 */
+             * Serialize exactly the descriptors populated above --
+             * not sh_locker->nwrites, which is an independently
+             * maintained counter and so could truncate the list or
+             * read uninitialized slots.
+             */
             if (objlist != NULL) {
                 nobj = (uint32_t)(np - (DBT *)objlist->data);
                 if ((ret = __lock_fix_list(env, objlist, nobj)) != 0)
@@ -646,10 +646,10 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
             switch (list[i].op) {
             case DB_LOCK_UPGRADE_WRITE:
                 /*
-				 * Upgrade all WWRITE locks to WRITE so
-				 * that we can abort a transaction which
-				 * was supporting dirty readers.
-				 */
+                 * Upgrade all WWRITE locks to WRITE so
+                 * that we can abort a transaction which
+                 * was supporting dirty readers.
+                 */
                 if (upgrade != 1)
                     goto up_done;
                 SH_LIST_FOREACH(lp, &sh_locker->heldby, locker_links, __db_lock)
@@ -683,21 +683,21 @@ up_done:
             }
 
             /*
-			 * Go through both waiters and holders.  Don't bother
-			 * to run promotion, because everyone is getting
-			 * released.  The processes waiting will still get
-			 * awakened as their waiters are released.
-			 */
+             * Go through both waiters and holders.  Don't bother
+             * to run promotion, because everyone is getting
+             * released.  The processes waiting will still get
+             * awakened as their waiters are released.
+             */
             for (lp = SH_TAILQ_FIRST(&sh_obj->waiters, __db_lock); ret == 0 && lp != NULL;
                  lp = SH_TAILQ_FIRST(&sh_obj->waiters, __db_lock))
                 ret = __lock_put_internal(lt, lp, ndx,
                                           DB_LOCK_UNLINK | DB_LOCK_NOPROMOTE | DB_LOCK_DOALL);
 
             /*
-			 * On the last time around, the object will get
-			 * reclaimed by __lock_put_internal, structure the
-			 * loop carefully so we do not get bitten.
-			 */
+             * On the last time around, the object will get
+             * reclaimed by __lock_put_internal, structure the
+             * loop carefully so we do not get bitten.
+             */
             for (lp = SH_TAILQ_FIRST(&sh_obj->holders, __db_lock); ret == 0 && lp != NULL;
                  lp = next_lock) {
                 next_lock = SH_TAILQ_NEXT(lp, links, __db_lock);
@@ -713,19 +713,19 @@ up_done:
 
         case DB_LOCK_TRADE:
             /*
-			 * INTERNAL USE ONLY.
-			 * Change the holder of the lock described in
-			 * list[i].lock to the locker-id specified by
-			 * the locker parameter.
-			 */
+             * INTERNAL USE ONLY.
+             * Change the holder of the lock described in
+             * list[i].lock to the locker-id specified by
+             * the locker parameter.
+             */
             /*
-			 * You had better know what you're doing here.
-			 * We are trading locker-id's on a lock to
-			 * facilitate file locking on open DB handles.
-			 * We do not do any conflict checking on this,
-			 * so heaven help you if you use this flag under
-			 * any other circumstances.
-			 */
+             * You had better know what you're doing here.
+             * We are trading locker-id's on a lock to
+             * facilitate file locking on open DB handles.
+             * We do not do any conflict checking on this,
+             * so heaven help you if you use this flag under
+             * any other circumstances.
+             */
             ret = __lock_trade(env, &list[i].lock, sh_locker);
             break;
 #if defined(DEBUG) && defined(HAVE_STATISTICS)
@@ -748,15 +748,15 @@ up_done:
         run_dd = 1;
 #ifdef HAVE_DST
     /*
-	 * BUGGIFY lock.dd_now: run the deadlock detector on this lock-vec
-	 * operation even though nothing flagged a possible deadlock
-	 * (need_dd clear, no timeout).  Legal-but-pessimal: the detector is
-	 * a read-only graph walk that aborts a txn ONLY on a real cycle, so
-	 * running it more often can never manufacture a false deadlock or
-	 * change a result -- it just exercises the detector (and the abort/
-	 * retry path when it does find a genuine cycle) far more than a lazy
-	 * need_dd policy would.  Only when detection is enabled at all.
-	 */
+     * BUGGIFY lock.dd_now: run the deadlock detector on this lock-vec
+     * operation even though nothing flagged a possible deadlock
+     * (need_dd clear, no timeout).  Legal-but-pessimal: the detector is
+     * a read-only graph walk that aborts a txn ONLY on a real cycle, so
+     * running it more often can never manufacture a false deadlock or
+     * change a result -- it just exercises the detector (and the abort/
+     * retry path when it does find a genuine cycle) far more than a lazy
+     * need_dd policy would.  Only when detection is enabled at all.
+     */
     if (ret == 0 && region->detect != DB_LOCK_NORUN && DB_BUGGIFY(BUGGIFY_LOCK_DD_NOW))
         run_dd = 1;
 #endif
@@ -902,41 +902,41 @@ static int __lock_si_wconflict(ENV *env, DB_LOCKTAB *lt, DB_LOCKER *sh_locker, D
         next_lock = SH_TAILQ_NEXT(sireadlp, links, __db_lock);
         if (sh_off == sireadlp->holder)
             /*
-			 * Our own SIREAD marker.  A txn never forms an
-			 * rw-antidependency with itself, so skip it -- but DO NOT
-			 * remove it: conflict detection is at PAGE granularity, so
-			 * write-locking this page does not mean we wrote the record
-			 * we read.  Dropping it erased "T read this page" and let a
-			 * later writer miss the edge (the cross-page miss).  The
-			 * marker is reclaimed by the normal GC (__lock_sicommit /
-			 * __lock_siclean_obj), which balances si_ref (#137).
-			 */
+             * Our own SIREAD marker.  A txn never forms an
+             * rw-antidependency with itself, so skip it -- but DO NOT
+             * remove it: conflict detection is at PAGE granularity, so
+             * write-locking this page does not mean we wrote the record
+             * we read.  Dropping it erased "T read this page" and let a
+             * later writer miss the edge (the cross-page miss).  The
+             * marker is reclaimed by the normal GC (__lock_sicommit /
+             * __lock_siclean_obj), which balances si_ref (#137).
+             */
             continue;
         if (LOCK_OWNER(env, sireadlp)->status == TXN_RUNNING ||
             TXN_SI_CONCURRENT(LOCK_OWNER(env, sireadlp), LOCKER_TD(env, sh_locker))) {
             /*
-			 * Record R --rw--> W under the txn-region mutex so the
-			 * two-flag reads and writes are atomic against a concurrent
-			 * recorder and the commit-time check.
-			 *
-			 * "Concurrent" is TXN_SI_CONCURRENT: R committed strictly
-			 * after W's snapshot.  Strict on purpose -- an inclusive
-			 * test livelocked SSI under retry pressure (aborting SSI txns
-			 * write no log record, so every retry's read_lsn ties with a
-			 * committed reader's commit LSN; #257).  The concurrent pair
-			 * that a strict test misses at equality (R read the page after
-			 * W had already write-locked and scanned it) is recorded from
-			 * the reader side by __lock_si_rconflict instead.  Mirrors
-			 * __memp_si_rwconflict.
-			 *
-			 * Both fate tests below ask "can R still resolve this edge
-			 * itself?", which is FALSE once R has committed AND while R
-			 * is inside DB_TXN->commit past its pivot check --
-			 * TXN_SI_PAST_CHECK covers both (TXN_DTL_SICHECKED is
-			 * published under this same mutex).  Testing R's status
-			 * alone deferred to a check that had already happened and
-			 * both committed a write skew (#136).
-			 */
+             * Record R --rw--> W under the txn-region mutex so the
+             * two-flag reads and writes are atomic against a concurrent
+             * recorder and the commit-time check.
+             *
+             * "Concurrent" is TXN_SI_CONCURRENT: R committed strictly
+             * after W's snapshot.  Strict on purpose -- an inclusive
+             * test livelocked SSI under retry pressure (aborting SSI txns
+             * write no log record, so every retry's read_lsn ties with a
+             * committed reader's commit LSN; #257).  The concurrent pair
+             * that a strict test misses at equality (R read the page after
+             * W had already write-locked and scanned it) is recorded from
+             * the reader side by __lock_si_rconflict instead.  Mirrors
+             * __memp_si_rwconflict.
+             *
+             * Both fate tests below ask "can R still resolve this edge
+             * itself?", which is FALSE once R has committed AND while R
+             * is inside DB_TXN->commit past its pivot check --
+             * TXN_SI_PAST_CHECK covers both (TXN_DTL_SICHECKED is
+             * published under this same mutex).  Testing R's status
+             * alone deferred to a check that had already happened and
+             * both committed a write skew (#136).
+             */
             if (si_txn_lock)
                 TXN_SYSTEM_LOCK(env);
             if (F_ISSET(LOCK_OWNER(env, sireadlp), TXN_DTL_WCONF) &&
@@ -945,10 +945,10 @@ static int __lock_si_wconflict(ENV *env, DB_LOCKTAB *lt, DB_LOCKER *sh_locker, D
             else {
                 *rwconfp = 1;
                 /*
-				 * Set our incoming-conflict flag unless the reader
-				 * will itself abort -- which it only will if it has a
-				 * pivot check left.
-				 */
+                 * Set our incoming-conflict flag unless the reader
+                 * will itself abort -- which it only will if it has a
+                 * pivot check left.
+                 */
                 if (TXN_SI_PAST_CHECK(LOCK_OWNER(env, sireadlp)) ||
                     !F_ISSET(LOCK_OWNER(env, sireadlp), TXN_DTL_WCONF)) {
                     if (F_ISSET(LOCKER_TD(env, sh_locker), TXN_DTL_RCONF))
@@ -1008,32 +1008,32 @@ static int __lock_si_rconflict(ENV *env, DB_LOCKER *sh_locker, DB_LOCKOBJ *sh_ob
             continue;
         wtd = LOCK_OWNER(env, lp); /* write end */
         /*
-		 * Only another snapshot-safe writer forms an SSI edge: a
-		 * non-SSI writer has no pivot machinery, and its write is
-		 * serialized by the normal write lock, not by SSI.  A running
-		 * writer that is not snapshot-safe has visible_lsn == MAX and
-		 * no RCONF/WCONF handling, so skip it.
-		 */
+         * Only another snapshot-safe writer forms an SSI edge: a
+         * non-SSI writer has no pivot machinery, and its write is
+         * serialized by the normal write lock, not by SSI.  A running
+         * writer that is not snapshot-safe has visible_lsn == MAX and
+         * no RCONF/WCONF handling, so skip it.
+         */
         if (wtd->status != TXN_RUNNING)
             continue;                    /* not a concurrent writer */
         rtd = LOCKER_TD(env, sh_locker); /* read end (us) */
         if (si_txn_lock)
             TXN_SYSTEM_LOCK(env);
         /*
-		 * Set R's incoming read-conflict flag; if R is already a write
-		 * end it becomes the pivot and must abort now (it is the txn
-		 * doing the acquire, so it is the natural one to resolve).
-		 */
+         * Set R's incoming read-conflict flag; if R is already a write
+         * end it becomes the pivot and must abort now (it is the txn
+         * doing the acquire, so it is the natural one to resolve).
+         */
         if (F_ISSET(rtd, TXN_DTL_WCONF))
             ret = DB_SNAPSHOT_UNSAFE;
         else {
             F_SET(rtd, TXN_DTL_RCONF);
             /*
-			 * Mark W as a write end.  If W already carries the read
-			 * end it is now a pivot, but W is RUNNING and will reach
-			 * its own commit pivot check, so leave the resolution to
-			 * W rather than aborting R for W's structure.
-			 */
+             * Mark W as a write end.  If W already carries the read
+             * end it is now a pivot, but W is RUNNING and will reach
+             * its own commit pivot check, so leave the resolution to
+             * W rather than aborting R for W's structure.
+             */
             F_SET(wtd, TXN_DTL_WCONF);
         }
         if (si_txn_lock)
@@ -1066,9 +1066,9 @@ int __lock_get_internal(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t flags, co
     roff_t holder, sh_off;
 
     /*
-	 * We decide what action to take based on what locks are already held
-	 * and what locks are in the wait queue.
-	 */
+     * We decide what action to take based on what locks are already held
+     * and what locks are in the wait queue.
+     */
     enum {
         GRANT,   /* Grant the lock. */
         UPGRADE, /* Upgrade the lock. */
@@ -1102,59 +1102,59 @@ int __lock_get_internal(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t flags, co
         DB_ASSERT(env, sh_locker->td_off != INVALID_ROFF);
 
     /*
-	 * Must the SSI branch below acquire the txn-region latch itself, or does
-	 * our caller already hold that very latch?
-	 *
-	 * The lock, txn and log "regions" are not separate regions: each lives
-	 * in the environment region and sets its own mtx_region to the SAME
-	 * mutex, ((REGENV *)env->reginfo->primary)->mtx_regenv -- see
-	 * __lock_region_init (lock_region.c), __txn_init (txn_region.c) and
-	 * __log_init (log.c).  TXN_SYSTEM_LOCK and LOCK_SYSTEM_LOCK therefore
-	 * name ONE physical mutex, and LOCK_SYSTEM_LOCK actually acquires it in
-	 * exactly one case: a single lock partition (lock.h -- with more than
-	 * one partition it is a no-op and the per-partition mutex serializes
-	 * instead).
-	 *
-	 * Every caller of this function holds LOCK_SYSTEM_LOCK across the call
-	 * (__lock_get, __lock_get_api, __lock_vec, __lock_get_list).  So with
-	 * one partition the txn-region latch is ALREADY held by this thread on
-	 * entry, and re-acquiring a non-recursive latch would hang this thread
-	 * against itself forever -- a real self-deadlock for the supported
-	 * DB_ENV->set_lk_partitions(1) configuration (and the default on a
-	 * single-CPU machine, __lock_env_create).  Skip the redundant
-	 * acquisition, and the matching release with it.
-	 *
-	 * Mutual exclusion is a property of the latch being HELD, not of who
-	 * called MUTEX_LOCK: in the skipped case the flag read-modify-write
-	 * below is covered by the caller's hold, whose interval strictly
-	 * CONTAINS the interval we would otherwise have carved out, so the
-	 * serialization against __txn_commit's pivot check + TXN_DTL_SICHECKED
-	 * publish, __txn_end's status store and __memp_si_rwconflict (issue
-	 * #136) is preserved -- indeed widened, never narrowed.
-	 *
-	 * This is the same idiom the surrounding code already uses for the very
-	 * same aliasing (see the region->part_t_size != 1 guards around
-	 * LOCK_REGION_LOCK in __lock_put_internal and __lock_getobj, and the
-	 * part_t_size == 1 "goto alloc" in lock_alloc.incl); the SSI branch was
-	 * the one site that omitted it.
-	 *
-	 * M1 (RFC 0015): when the txn region runs its own latch
-	 * (TXN_REGION_LATCHSPLIT), TXN_SYSTEM_LOCK is NO LONGER the mutex our
-	 * LOCK_SYSTEM_LOCK caller holds, so even at part_t_size == 1 the SSI
-	 * branch must take it itself -- nested inside LOCK_SYSTEM_LOCK, which is
-	 * the consistent lock order (lock outer, txn inner).
-	 */
+     * Must the SSI branch below acquire the txn-region latch itself, or does
+     * our caller already hold that very latch?
+     *
+     * The lock, txn and log "regions" are not separate regions: each lives
+     * in the environment region and sets its own mtx_region to the SAME
+     * mutex, ((REGENV *)env->reginfo->primary)->mtx_regenv -- see
+     * __lock_region_init (lock_region.c), __txn_init (txn_region.c) and
+     * __log_init (log.c).  TXN_SYSTEM_LOCK and LOCK_SYSTEM_LOCK therefore
+     * name ONE physical mutex, and LOCK_SYSTEM_LOCK actually acquires it in
+     * exactly one case: a single lock partition (lock.h -- with more than
+     * one partition it is a no-op and the per-partition mutex serializes
+     * instead).
+     *
+     * Every caller of this function holds LOCK_SYSTEM_LOCK across the call
+     * (__lock_get, __lock_get_api, __lock_vec, __lock_get_list).  So with
+     * one partition the txn-region latch is ALREADY held by this thread on
+     * entry, and re-acquiring a non-recursive latch would hang this thread
+     * against itself forever -- a real self-deadlock for the supported
+     * DB_ENV->set_lk_partitions(1) configuration (and the default on a
+     * single-CPU machine, __lock_env_create).  Skip the redundant
+     * acquisition, and the matching release with it.
+     *
+     * Mutual exclusion is a property of the latch being HELD, not of who
+     * called MUTEX_LOCK: in the skipped case the flag read-modify-write
+     * below is covered by the caller's hold, whose interval strictly
+     * CONTAINS the interval we would otherwise have carved out, so the
+     * serialization against __txn_commit's pivot check + TXN_DTL_SICHECKED
+     * publish, __txn_end's status store and __memp_si_rwconflict (issue
+     * #136) is preserved -- indeed widened, never narrowed.
+     *
+     * This is the same idiom the surrounding code already uses for the very
+     * same aliasing (see the region->part_t_size != 1 guards around
+     * LOCK_REGION_LOCK in __lock_put_internal and __lock_getobj, and the
+     * part_t_size == 1 "goto alloc" in lock_alloc.incl); the SSI branch was
+     * the one site that omitted it.
+     *
+     * M1 (RFC 0015): when the txn region runs its own latch
+     * (TXN_REGION_LATCHSPLIT), TXN_SYSTEM_LOCK is NO LONGER the mutex our
+     * LOCK_SYSTEM_LOCK caller holds, so even at part_t_size == 1 the SSI
+     * branch must take it itself -- nested inside LOCK_SYSTEM_LOCK, which is
+     * the consistent lock order (lock outer, txn inner).
+     */
     txn_split = TXN_ON(env) &&
                 F_ISSET((DB_TXNREGION *)env->tx_handle->reginfo.primary, TXN_REGION_LATCHSPLIT);
     si_txn_lock = TXN_ON(env) && (region->part_t_size != 1 || txn_split);
     if (safe_si && TXN_ON(env) && region->part_t_size == 1 && !txn_split) {
         /*
-		 * Teeth for the reasoning above, in DIAGNOSTIC builds only: the
-		 * two latches really are one mutex, and it really is held here.
-		 * If a future change stops aliasing them, or stops holding
-		 * LOCK_SYSTEM_LOCK across this call, this fires instead of
-		 * silently dropping the #136 serialization.
-		 */
+         * Teeth for the reasoning above, in DIAGNOSTIC builds only: the
+         * two latches really are one mutex, and it really is held here.
+         * If a future change stops aliasing them, or stops holding
+         * LOCK_SYSTEM_LOCK across this call, this fires instead of
+         * silently dropping the #136 serialization.
+         */
         DB_ASSERT(env, region->mtx_region ==
                            ((DB_TXNREGION *)env->tx_handle->reginfo.primary)->mtx_region);
         MUTEX_REQUIRED(env, region->mtx_region);
@@ -1204,28 +1204,28 @@ again:
 #endif
 
     /*
-	 * Figure out if we can grant this lock or if it should wait.
-	 * By default, we can grant the new lock if it does not conflict with
-	 * anyone on the holders list OR anyone on the waiters list.
-	 * The reason that we don't grant if there's a conflict is that
-	 * this can lead to starvation (a writer waiting on a popularly
-	 * read item will never be granted).  The downside of this is that
-	 * a waiting reader can prevent an upgrade from reader to writer,
-	 * which is not uncommon.
-	 *
-	 * There are two exceptions to the no-conflict rule.  First, if
-	 * a lock is held by the requesting locker AND the new lock does
-	 * not conflict with any other holders, then we grant the lock.
-	 * The most common place this happens is when the holder has a
-	 * WRITE lock and a READ lock request comes in for the same locker.
-	 * If we do not grant the read lock, then we guarantee deadlock.
-	 * Second, dirty readers are granted if at all possible while
-	 * avoiding starvation, see below.
-	 *
-	 * In case of conflict, we put the new lock on the end of the waiters
-	 * list, unless we are upgrading or this is a dirty reader in which
-	 * case the locker goes at or near the front of the list.
-	 */
+     * Figure out if we can grant this lock or if it should wait.
+     * By default, we can grant the new lock if it does not conflict with
+     * anyone on the holders list OR anyone on the waiters list.
+     * The reason that we don't grant if there's a conflict is that
+     * this can lead to starvation (a writer waiting on a popularly
+     * read item will never be granted).  The downside of this is that
+     * a waiting reader can prevent an upgrade from reader to writer,
+     * which is not uncommon.
+     *
+     * There are two exceptions to the no-conflict rule.  First, if
+     * a lock is held by the requesting locker AND the new lock does
+     * not conflict with any other holders, then we grant the lock.
+     * The most common place this happens is when the holder has a
+     * WRITE lock and a READ lock request comes in for the same locker.
+     * If we do not grant the read lock, then we guarantee deadlock.
+     * Second, dirty readers are granted if at all possible while
+     * avoiding starvation, see below.
+     *
+     * In case of conflict, we put the new lock on the end of the waiters
+     * list, unless we are upgrading or this is a dirty reader in which
+     * case the locker goes at or near the front of the list.
+     */
     ihold = 0;
     grant_dirty = 0;
     rwconf = 0;
@@ -1234,15 +1234,15 @@ again:
     holder = 0;
 
     /*
-	 * DB_LOCK_WAIT is is a special case used by the queue
-	 * access method when we want to get an entry which is past
-	 * the end of the queue.  With CDB we have a DB_READ_LOCK and
-	 * need to switch it to DB_LOCK_WAIT. Otherwise we insert a
-	 * DB_LOCK_WAIT and and then after releasing the metadata
-	 * page wait on it and join the waiters queue.  This must be
-	 * done as a single operation so that another locker cannot
-	 * get in and fail to wake us up.
-	 */
+     * DB_LOCK_WAIT is is a special case used by the queue
+     * access method when we want to get an entry which is past
+     * the end of the queue.  With CDB we have a DB_READ_LOCK and
+     * need to switch it to DB_LOCK_WAIT. Otherwise we insert a
+     * DB_LOCK_WAIT and and then after releasing the metadata
+     * page wait on it and join the waiters queue.  This must be
+     * done as a single operation so that another locker cannot
+     * get in and fail to wake us up.
+     */
     if (lock_mode == DB_LOCK_WAIT)
         lp = NULL;
     else
@@ -1261,28 +1261,28 @@ again:
 #endif
 
                 /*
-				 * SSI: a WRITE lock we ALREADY hold is being
-				 * re-granted for a second write to this page (another
-				 * key on the same leaf, or the B-tree write descent
-				 * re-locking it).  The rw-conflict scan runs only on a
-				 * fresh grant (lp == NULL below), so without this a
-				 * SIREAD marker another reader placed on this page
-				 * AFTER our first write-lock is never seen and the edge
-				 * R --rw--> us is lost (an SSI write-skew miss under
-				 * write-write contention).  Scan BEFORE bumping the
-				 * refcount so an abort leaves no dangling reference.
-				 */
+                 * SSI: a WRITE lock we ALREADY hold is being
+                 * re-granted for a second write to this page (another
+                 * key on the same leaf, or the B-tree write descent
+                 * re-locking it).  The rw-conflict scan runs only on a
+                 * fresh grant (lp == NULL below), so without this a
+                 * SIREAD marker another reader placed on this page
+                 * AFTER our first write-lock is never seen and the edge
+                 * R --rw--> us is lost (an SSI write-skew miss under
+                 * write-write contention).  Scan BEFORE bumping the
+                 * refcount so an abort leaves no dangling reference.
+                 */
                 if (safe_si && lp->mode == DB_LOCK_WRITE &&
                     (ret = __lock_si_wconflict(env, lt, sh_locker, sh_obj, sh_off, si_txn_lock,
                                                &rwconf)) != 0)
                     goto err;
                 /*
-				 * Lock is held, so we can increment the
-				 * reference count and return this lock
-				 * to the caller.  We do not count reference
-				 * increments towards the locks held by
-				 * the locker.
-				 */
+                 * Lock is held, so we can increment the
+                 * reference count and return this lock
+                 * to the caller.  We do not count reference
+                 * increments towards the locks held by
+                 * the locker.
+                 */
                 lp->refcount++;
                 lock->off = R_OFFSET(&lt->reginfo, lp);
                 lock->gen = lp->gen;
@@ -1290,10 +1290,10 @@ again:
                 goto done;
             } else if (safe_si && lp->mode == DB_LOCK_WRITE && lock_mode == DB_LOCK_SIREAD) {
                 /*
-				 * SSI: this locker already holds WRITE on the
-				 * object, so a snapshot-read marker is
-				 * redundant -- grant trivially.
-				 */
+                 * SSI: this locker already holds WRITE on the
+                 * object, so a snapshot-read marker is
+                 * redundant -- grant trivially.
+                 */
                 LOCK_INIT(*lock);
                 goto done;
             } else {
@@ -1310,33 +1310,33 @@ again:
     }
 
     /*
-	 * SSI: when a snapshot-safe writer (or reader) acquires a lock and the
-	 * object has snapshot readers, record rw-antidependencies.  A reader
-	 * R that read a version now being written by W creates an edge
-	 * R --rw--> W.  A transaction that is both the read end and the write
-	 * end of such edges (a "pivot") may produce a serializability anomaly
-	 * and is aborted with DB_SNAPSHOT_UNSAFE.
-	 */
+     * SSI: when a snapshot-safe writer (or reader) acquires a lock and the
+     * object has snapshot readers, record rw-antidependencies.  A reader
+     * R that read a version now being written by W creates an edge
+     * R --rw--> W.  A transaction that is both the read end and the write
+     * end of such edges (a "pivot") may produce a serializability anomaly
+     * and is aborted with DB_SNAPSHOT_UNSAFE.
+     */
     if (safe_si && lp == NULL && (lock_mode == DB_LOCK_WRITE || lock_mode == DB_LOCK_SIREAD)) {
         /*
-		 * SSI pivot flags (TXN_DTL_RCONF/TXN_DTL_WCONF) and the txn
-		 * status reads in this walk are shared with __txn_commit's
-		 * pivot check and __txn_end's status transition.  Under multiple
-		 * lock partitions the partition mutex held here does not exclude
-		 * a flag write from a writer in a different partition, nor the
-		 * lock-free commit-time read.  __lock_si_wconflict serializes
-		 * *only the flag read-modify-write* on the txn-region mutex; it is
-		 * taken and released tightly around the flag ops, never across a
-		 * list change (the partition mutex already protects that), so it
-		 * cannot nest with per-lock or region mutexes.  Ordering
-		 * partition -> txn-region is non-circular.
-		 *
-		 * With a SINGLE partition there is no partition mutex; the caller
-		 * already holds the lock-region mutex, which IS the txn-region
-		 * mutex (both are renv->mtx_regenv), so it is that hold which
-		 * serializes the flag ops and si_txn_lock is 0 -- see the long
-		 * comment where si_txn_lock is computed.
-		 */
+         * SSI pivot flags (TXN_DTL_RCONF/TXN_DTL_WCONF) and the txn
+         * status reads in this walk are shared with __txn_commit's
+         * pivot check and __txn_end's status transition.  Under multiple
+         * lock partitions the partition mutex held here does not exclude
+         * a flag write from a writer in a different partition, nor the
+         * lock-free commit-time read.  __lock_si_wconflict serializes
+         * *only the flag read-modify-write* on the txn-region mutex; it is
+         * taken and released tightly around the flag ops, never across a
+         * list change (the partition mutex already protects that), so it
+         * cannot nest with per-lock or region mutexes.  Ordering
+         * partition -> txn-region is non-circular.
+         *
+         * With a SINGLE partition there is no partition mutex; the caller
+         * already holds the lock-region mutex, which IS the txn-region
+         * mutex (both are renv->mtx_regenv), so it is that hold which
+         * serializes the flag ops and si_txn_lock is 0 -- see the long
+         * comment where si_txn_lock is computed.
+         */
         if (lock_mode == DB_LOCK_WRITE) {
             if ((ret = __lock_si_wconflict(env, lt, sh_locker, sh_obj, sh_off, si_txn_lock,
                                            &rwconf)) != 0)
@@ -1356,11 +1356,11 @@ again:
             }
         }
         /*
-		 * Note: obsolete SIREAD markers are reclaimed by
-		 * __lock_sicleanup (run without a partition mutex held), not
-		 * here -- computing the oldest reader needs the txn system
-		 * lock, which must not be taken under a partition mutex.
-		 */
+         * Note: obsolete SIREAD markers are reclaimed by
+         * __lock_sicleanup (run without a partition mutex held), not
+         * here -- computing the oldest reader needs the txn system
+         * lock, which must not be taken under a partition mutex.
+         */
     }
 
 #ifdef DIAGNOSTIC
@@ -1371,11 +1371,11 @@ again:
 #endif
 
     /*
-	 * If there are conflicting holders we will have to wait.  If we
-	 * already hold a lock on this object or are doing an upgrade or
-	 * this is a dirty reader it goes to the head of the queue, everyone
-	 * else to the back.
-	 */
+     * If there are conflicting holders we will have to wait.  If we
+     * already hold a lock on this object or are doing an upgrade or
+     * this is a dirty reader it goes to the head of the queue, everyone
+     * else to the back.
+     */
     if (lp != NULL) {
         if (ihold || LF_ISSET(DB_LOCK_UPGRADE) || lock_mode == DB_LOCK_READ_UNCOMMITTED)
             action = HEAD;
@@ -1390,48 +1390,48 @@ again:
             action = GRANT;
         else {
             /*
-			 * Look for conflicting waiters.
-			 */
+             * Look for conflicting waiters.
+             */
             SH_TAILQ_FOREACH(lp, &sh_obj->waiters, links, __db_lock)
             if (lp->holder != sh_off && CONFLICTS(lt, region, lp->mode, lock_mode))
                 break;
 
             /*
-			 * If there are no conflicting holders or waiters,
-			 * then we grant. Normally when we wait, we
-			 * wait at the end (TAIL).  However, the goal of
-			 * DIRTY_READ locks to allow forward progress in the
-			 * face of updating transactions, so we try to allow
-			 * all DIRTY_READ requests to proceed as rapidly
-			 * as possible, so long as we can prevent starvation.
-			 *
-			 * When determining how to queue a DIRTY_READ
-			 * request:
-			 *
-			 *	1. If there is a waiting upgrading writer,
-			 *	   then we enqueue the dirty reader BEHIND it
-			 *	   (second in the queue).
-			 *	2. Else, if the current holders are either
-			 *	   READ or WWRITE, we grant
-			 *	3. Else queue SECOND i.e., behind the first
-			 *	   waiter.
-			 *
-			 * The end result is that dirty_readers get to run
-			 * so long as other lockers are blocked.  Once
-			 * there is a locker which is only waiting on
-			 * dirty readers then they queue up behind that
-			 * locker so that it gets to run.  In general
-			 * this locker will be a WRITE which will shortly
-			 * get downgraded to a WWRITE, permitting the
-			 * DIRTY locks to be granted.
-			 */
+             * If there are no conflicting holders or waiters,
+             * then we grant. Normally when we wait, we
+             * wait at the end (TAIL).  However, the goal of
+             * DIRTY_READ locks to allow forward progress in the
+             * face of updating transactions, so we try to allow
+             * all DIRTY_READ requests to proceed as rapidly
+             * as possible, so long as we can prevent starvation.
+             *
+             * When determining how to queue a DIRTY_READ
+             * request:
+             *
+             *	1. If there is a waiting upgrading writer,
+             *	   then we enqueue the dirty reader BEHIND it
+             *	   (second in the queue).
+             *	2. Else, if the current holders are either
+             *	   READ or WWRITE, we grant
+             *	3. Else queue SECOND i.e., behind the first
+             *	   waiter.
+             *
+             * The end result is that dirty_readers get to run
+             * so long as other lockers are blocked.  Once
+             * there is a locker which is only waiting on
+             * dirty readers then they queue up behind that
+             * locker so that it gets to run.  In general
+             * this locker will be a WRITE which will shortly
+             * get downgraded to a WWRITE, permitting the
+             * DIRTY locks to be granted.
+             */
             if (lp == NULL)
                 action = GRANT;
             else if (grant_dirty && lock_mode == DB_LOCK_READ_UNCOMMITTED) {
                 /*
-				 * An upgrade will be at the head of the
-				 * queue.
-				 */
+                 * An upgrade will be at the head of the
+                 * queue.
+                 */
                 lp = SH_TAILQ_FIRST(&sh_obj->waiters, __db_lock);
                 if (lp->mode == DB_LOCK_WRITE && lp->holder == holder)
                     action = SECOND;
@@ -1470,10 +1470,10 @@ again:
 
 #ifdef HAVE_STATISTICS
         /*
-		 * Keep track of the maximum number of locks allocated
-		 * in each partition and the maximum number of locks
-		 * used by any one bucket.
-		 */
+         * Keep track of the maximum number of locks allocated
+         * in each partition and the maximum number of locks
+         * used by any one bucket.
+         */
         if (++lt->obj_stat[ndx].st_nlocks > lt->obj_stat[ndx].st_maxnlocks)
             lt->obj_stat[ndx].st_maxnlocks = lt->obj_stat[ndx].st_nlocks;
         if (++lt->part_array[part_id].part_stat.st_nlocks >
@@ -1489,11 +1489,11 @@ again:
         newl->indx = sh_obj->indx;
         newl->mtx_lock = MUTEX_INVALID;
         /*
-		 * Now, insert the lock onto its locker's list.
-		 * If the locker does not currently hold any locks,
-		 * there's no reason to run a deadlock
-		 * detector, save that information.
-		 */
+         * Now, insert the lock onto its locker's list.
+         * If the locker does not currently hold any locks,
+         * there's no reason to run a deadlock
+         * detector, save that information.
+         */
         no_dd = sh_locker->master_locker == INVALID_ROFF &&
                 SH_LIST_FIRST(&sh_locker->child_locker, __db_locker) == NULL &&
                 SH_LIST_FIRST(&sh_locker->heldby, __db_lock) == NULL;
@@ -1512,11 +1512,11 @@ upgrade:
         /* If we are upgrading to a WAIT we must wait. */
         if (lock_mode != DB_LOCK_WAIT) {
             /*
-			 * SSI: an in-place upgrade to WRITE (e.g. READ/WWRITE ->
-			 * WRITE) does not run the fresh-grant rw-conflict scan, so
-			 * a SIREAD marker on this page would be missed and the
-			 * edge R --rw--> us lost.  Scan on the upgrade too.
-			 */
+             * SSI: an in-place upgrade to WRITE (e.g. READ/WWRITE ->
+             * WRITE) does not run the fresh-grant rw-conflict scan, so
+             * a SIREAD marker on this page would be missed and the
+             * edge R --rw--> us lost.  Scan on the upgrade too.
+             */
             if (safe_si && lock_mode == DB_LOCK_WRITE &&
                 (ret = __lock_si_wconflict(env, lt, sh_locker, sh_obj, sh_off, si_txn_lock,
                                            &rwconf)) != 0)
@@ -1542,26 +1542,26 @@ upgrade:
         if (safe_si && lock_mode == DB_LOCK_SIREAD) {
             SH_TAILQ_INSERT_TAIL(&sh_obj->sireaders, newl, links);
             /*
-			 * Count the detail reference this marker holds, symmetric
-			 * with the decrements in __lock_sicommit/__lock_siclean_obj
-			 * (both guard td_off).  Without the same guard the increment
-			 * could land on a bogus detail (INVALID_ROFF) while the
-			 * decrement is skipped -- an si_ref undercount that frees a
-			 * live-marker detail (use-after-free).
-			 */
+             * Count the detail reference this marker holds, symmetric
+             * with the decrements in __lock_sicommit/__lock_siclean_obj
+             * (both guard td_off).  Without the same guard the increment
+             * could land on a bogus detail (INVALID_ROFF) while the
+             * decrement is skipped -- an si_ref undercount that frees a
+             * live-marker detail (use-after-free).
+             */
             if (sh_locker->td_off != INVALID_ROFF)
                 (void)atomic_inc(env, &LOCKER_TD(env, sh_locker)->si_ref);
             (void)atomic_inc(env, &region->nsireaders); /* SSI GC hint. */
             /*
-			 * SSI: close the SIREAD-after-WRITE-scan race.  A writer that
-			 * already holds this page scanned the sireaders list BEFORE
-			 * our marker existed, so it could not record R --rw--> W.
-			 * Defer the reader-side scan of the WRITE holders to after
-			 * out: has fully accounted this marker (same discipline as the
-			 * promote path): if it makes us the pivot we return
-			 * DB_SNAPSHOT_UNSAFE with the marker HELD and let the caller
-			 * abort, which detaches it through __lock_sicommit.
-			 */
+             * SSI: close the SIREAD-after-WRITE-scan race.  A writer that
+             * already holds this page scanned the sireaders list BEFORE
+             * our marker existed, so it could not record R --rw--> W.
+             * Defer the reader-side scan of the WRITE holders to after
+             * out: has fully accounted this marker (same discipline as the
+             * promote path): if it makes us the pivot we return
+             * DB_SNAPSHOT_UNSAFE with the marker HELD and let the caller
+             * abort, which detaches it through __lock_sicommit.
+             */
             sareader = 1;
         } else
             SH_TAILQ_INSERT_TAIL(&sh_obj->holders, newl, links);
@@ -1596,12 +1596,12 @@ upgrade:
         }
 
         /*
-		 * First check to see if this txn has expired.
-		 * If not then see if the lock timeout is past
-		 * the expiration of the txn, if it is, use
-		 * the txn expiration time.  lk_expire is passed
-		 * to avoid an extra call to get the time.
-		 */
+         * First check to see if this txn has expired.
+         * If not then see if the lock timeout is past
+         * the expiration of the txn, if it is, use
+         * the txn expiration time.  lk_expire is passed
+         * to avoid an extra call to get the time.
+         */
         timespecclear(&sh_locker->lk_expire);
         if (__clock_expired(env, &sh_locker->lk_expire, &sh_locker->tx_expire)) {
             newl->status = DB_LSTAT_EXPIRED;
@@ -1612,11 +1612,11 @@ upgrade:
         }
 
         /*
-		 * If a timeout was specified in this call then it
-		 * takes priority.  If a lock timeout has been specified
-		 * for this transaction then use that, otherwise use
-		 * the global timeout value.
-		 */
+         * If a timeout was specified in this call then it
+         * takes priority.  If a lock timeout has been specified
+         * for this transaction then use that, otherwise use
+         * the global timeout value.
+         */
         if (!LF_ISSET(DB_LOCK_SET_TIMEOUT)) {
             if (F_ISSET(sh_locker, DB_LOCKER_TIMEOUT))
                 timeout = sh_locker->lk_timeout;
@@ -1625,10 +1625,10 @@ upgrade:
         }
 
         /*
-		 * For queue we insert the WAIT lock and don't wait on it.
-		 * That way we can unpin the metadata page first and then
-		 * block.
-		 */
+         * For queue we insert the WAIT lock and don't wait on it.
+         * That way we can unpin the metadata page first and then
+         * block.
+         */
         if (lock_mode == DB_LOCK_WAIT && LF_ISSET(DB_LOCK_NOWAIT)) {
             newl->mtx_lock = sh_locker->mtx_locker;
             newl->status = DB_LSTAT_WAITING;
@@ -1667,21 +1667,21 @@ in_abort:
         LOCK_SYSTEM_UNLOCK(lt, region);
 
         /*
-		 * Before waiting, see if the deadlock detector should run.
-		 */
+         * Before waiting, see if the deadlock detector should run.
+         */
         if (region->detect != DB_LOCK_NORUN && !no_dd)
             (void)__lock_detect(env, region->detect, &did_abort);
 #ifdef HAVE_DST
         /*
-		 * BUGGIFY lock.dd_wait_now: run the deadlock detector before
-		 * this thread blocks even in the no_dd case (the locker holds
-		 * no locks yet, so it is in no cycle).  Legal-but-pessimal: the
-		 * detector is a read-only cycle finder that aborts only on a
-		 * genuine deadlock, so running it here finds nothing to abort
-		 * for this locker and cannot change a result -- it just drives
-		 * the detector on the blocking path far more often, surfacing
-		 * detector-vs-block races.  Only when detection is enabled.
-		 */
+         * BUGGIFY lock.dd_wait_now: run the deadlock detector before
+         * this thread blocks even in the no_dd case (the locker holds
+         * no locks yet, so it is in no cycle).  Legal-but-pessimal: the
+         * detector is a read-only cycle finder that aborts only on a
+         * genuine deadlock, so running it here finds nothing to abort
+         * for this locker and cannot change a result -- it just drives
+         * the detector on the blocking path far more often, surfacing
+         * detector-vs-block races.  Only when detection is enabled.
+         */
         else if (region->detect != DB_LOCK_NORUN && DB_BUGGIFY(BUGGIFY_LOCK_DD_WAIT_NOW))
             (void)__lock_detect(env, region->detect, &did_abort);
 #endif
@@ -1710,10 +1710,10 @@ in_abort:
         switch (newl->status) {
         case DB_LSTAT_ABORTED:
             /*
-			 * If we raced with the deadlock detector and it
-			 * mistakenly picked this transaction to abort again
-			 * ignore the abort and request the lock again.
-			 */
+             * If we raced with the deadlock detector and it
+             * mistakenly picked this transaction to abort again
+             * ignore the abort and request the lock again.
+             */
             if (F_ISSET(sh_locker, DB_LOCKER_INABORT))
                 goto in_abort;
             ret = DB_LOCK_DEADLOCK;
@@ -1736,16 +1736,16 @@ expired:
         case DB_LSTAT_PENDING:
             if (LF_ISSET(DB_LOCK_UPGRADE)) {
                 /*
-				 * The lock just granted got put on the holders
-				 * list.  Since we're upgrading some other lock,
-				 * we've got to remove it here.
-				 */
+                 * The lock just granted got put on the holders
+                 * list.  Since we're upgrading some other lock,
+                 * we've got to remove it here.
+                 */
                 SH_TAILQ_REMOVE(&sh_obj->holders, newl, links, __db_lock);
                 /*
-				 * Ensure the object is not believed to be on
-				 * the object's lists, if we're traversing by
-				 * locker.
-				 */
+                 * Ensure the object is not believed to be on
+                 * the object's lists, if we're traversing by
+                 * locker.
+                 */
                 newl->links.stqe_prev = -1;
                 if (newl->mode == DB_LOCK_WAIT)
                     goto done;
@@ -1753,21 +1753,21 @@ expired:
             } else {
                 newl->status = DB_LSTAT_HELD;
                 /*
-				 * SSI: this WRITE was granted AFTER WAITING on a
-				 * conflicting writer (promotion via __lock_promote).
-				 * The fresh-grant rw-conflict scan (lp == NULL, far
-				 * above) never ran for it, so any SIREAD marker placed
-				 * on this page while we waited -- or that we would have
-				 * seen had we not blocked -- was never checked, and the
-				 * edge R --rw--> us is silently lost.  Write-write waits
-				 * on one page are common at high thread counts, which is
-				 * why this miss surfaced only then.  Defer the scan to
-				 * after out: has fully accounted this lock; if it finds
-				 * us a pivot we return DB_SNAPSHOT_UNSAFE with the lock
-				 * HELD -- the caller aborts the txn, which releases it
-				 * through the normal path (no manual release here, which
-				 * is what mis-accounted nlocks before).
-				 */
+                 * SSI: this WRITE was granted AFTER WAITING on a
+                 * conflicting writer (promotion via __lock_promote).
+                 * The fresh-grant rw-conflict scan (lp == NULL, far
+                 * above) never ran for it, so any SIREAD marker placed
+                 * on this page while we waited -- or that we would have
+                 * seen had we not blocked -- was never checked, and the
+                 * edge R --rw--> us is silently lost.  Write-write waits
+                 * on one page are common at high thread counts, which is
+                 * why this miss surfaced only then.  Defer the scan to
+                 * after out: has fully accounted this lock; if it finds
+                 * us a pivot we return DB_SNAPSHOT_UNSAFE with the lock
+                 * HELD -- the caller aborts the txn, which releases it
+                 * through the normal path (no manual release here, which
+                 * is what mis-accounted nlocks before).
+                 */
                 if (safe_si && newl->mode == DB_LOCK_WRITE)
                     sapromote = 1;
             }
@@ -1794,12 +1794,12 @@ out:
     }
 
     /*
-	 * SSI: run the deferred rw-conflict scan for a WRITE granted after
-	 * WAITING (promotion).  The lock is now fully accounted and HELD; if the
-	 * scan makes us the pivot we return DB_SNAPSHOT_UNSAFE with the lock held
-	 * and let the caller abort the txn (which releases it the normal way).
-	 * The partition mutex is still held here.
-	 */
+     * SSI: run the deferred rw-conflict scan for a WRITE granted after
+     * WAITING (promotion).  The lock is now fully accounted and HELD; if the
+     * scan makes us the pivot we return DB_SNAPSHOT_UNSAFE with the lock held
+     * and let the caller abort the txn (which releases it the normal way).
+     * The partition mutex is still held here.
+     */
     if (sapromote) {
         int saret = __lock_si_wconflict(env, lt, sh_locker, sh_obj, sh_off, si_txn_lock, &rwconf);
         if (saret != 0) {
@@ -1809,11 +1809,11 @@ out:
     }
 
     /*
-	 * SSI: run the deferred reader-side rw-conflict scan for a freshly
-	 * granted SIREAD marker (see the GRANT case).  The marker is now fully
-	 * accounted and HELD; if it makes us the pivot we return
-	 * DB_SNAPSHOT_UNSAFE and let the caller abort.
-	 */
+     * SSI: run the deferred reader-side rw-conflict scan for a freshly
+     * granted SIREAD marker (see the GRANT case).  The marker is now fully
+     * accounted and HELD; if it makes us the pivot we return
+     * DB_SNAPSHOT_UNSAFE and let the caller abort.
+     */
     if (sareader) {
         int saret = __lock_si_rconflict(env, sh_locker, sh_obj, sh_off, si_txn_lock);
         if (saret != 0) {
@@ -1882,11 +1882,11 @@ int __lock_put(ENV *env, DB_LOCK *lock)
     LOCK_SYSTEM_UNLOCK(lt, (DB_LOCKREGION *)lt->reginfo.primary);
 
     /*
-	 * Only run the lock detector if put told us to AND we are running
-	 * in auto-detect mode.  If we are not running in auto-detect, then
-	 * a call to lock_detect here will 0 the need_dd bit, but will not
-	 * actually abort anything.
-	 */
+     * Only run the lock detector if put told us to AND we are running
+     * in auto-detect mode.  If we are not running in auto-detect, then
+     * a call to lock_detect here will 0 the need_dd bit, but will not
+     * actually abort anything.
+     */
     if (ret == 0 && run_dd)
         (void)__lock_detect(env, ((DB_LOCKREGION *)lt->reginfo.primary)->detect, NULL);
     return ret;
@@ -2006,11 +2006,11 @@ static int __lock_put_internal(DB_LOCKTAB *lt, struct __db_lock *lockp, uint32_t
 
     if (!OBJ_LINKS_VALID(lockp)) {
         /*
-		 * Someone removed this lock while we were doing a release
-		 * by locker id.  We are trying to free this lock, but it's
-		 * already been done; all we need to do is return it to the
-		 * free list.
-		 */
+         * Someone removed this lock while we were doing a release
+         * by locker id.  We are trying to free this lock, but it's
+         * already been done; all we need to do is return it to the
+         * free list.
+         */
         (void)__lock_freelock(lt, lockp, NULL, DB_LOCK_FREE);
         return 0;
     }
@@ -2037,11 +2037,11 @@ static int __lock_put_internal(DB_LOCKTAB *lt, struct __db_lock *lockp, uint32_t
 
     PERFMON2(env, lock, put, &sh_obj->lockobj, flags);
     /*
-	 * Remove this lock from its holders/waitlist.  Set its status
-	 * to ABORTED.  It may get freed below, but if not then the
-	 * waiter has been aborted (it will panic if the lock is
-	 * free).
-	 */
+     * Remove this lock from its holders/waitlist.  Set its status
+     * to ABORTED.  It may get freed below, but if not then the
+     * waiter has been aborted (it will panic if the lock is
+     * free).
+     */
     if (lockp->status != DB_LSTAT_HELD && lockp->status != DB_LSTAT_PENDING) {
         DB_ASSERT(env, lockp != SH_TAILQ_FIRST(&sh_obj->holders, __db_lock));
         if ((ret = __lock_remove_waiter(lt, sh_obj, lockp, DB_LSTAT_ABORTED)) != 0)
@@ -2049,12 +2049,12 @@ static int __lock_put_internal(DB_LOCKTAB *lt, struct __db_lock *lockp, uint32_t
     } else {
         DB_ASSERT(env, lockp != SH_TAILQ_FIRST(&sh_obj->waiters, __db_lock));
         /*
-		 * SSI SIREAD markers live on the object's sireaders list, not
-		 * the holders list.  Removing from the wrong list corrupts it
-		 * and leaves the freed marker linked in sireaders -- a
-		 * use-after-free for anyone walking it.  Remove from the list
-		 * the lock is actually on.
-		 */
+         * SSI SIREAD markers live on the object's sireaders list, not
+         * the holders list.  Removing from the wrong list corrupts it
+         * and leaves the freed marker linked in sireaders -- a
+         * use-after-free for anyone walking it.  Remove from the list
+         * the lock is actually on.
+         */
         if (lockp->mode == DB_LOCK_SIREAD)
             SH_TAILQ_REMOVE(&sh_obj->sireaders, lockp, links, __db_lock);
         else
@@ -2068,12 +2068,12 @@ static int __lock_put_internal(DB_LOCKTAB *lt, struct __db_lock *lockp, uint32_t
         return ret;
 
     /*
-	 * Check if object should be reclaimed.  It must have no holders, no
-	 * waiters, AND no SSI SIREAD markers -- persisted markers live on the
-	 * sireaders list and still reference this object; freeing it out from
-	 * under them corrupts the list and crashes any concurrent walker
-	 * (a WRITE acquirer scanning sireaders, or the marker GC).
-	 */
+     * Check if object should be reclaimed.  It must have no holders, no
+     * waiters, AND no SSI SIREAD markers -- persisted markers live on the
+     * sireaders list and still reference this object; freeing it out from
+     * under them corrupts the list and crashes any concurrent walker
+     * (a WRITE acquirer scanning sireaders, or the marker GC).
+     */
     if (SH_TAILQ_FIRST(&sh_obj->holders, __db_lock) == NULL &&
         SH_TAILQ_FIRST(&sh_obj->waiters, __db_lock) == NULL &&
         SH_TAILQ_FIRST(&sh_obj->sireaders, __db_lock) == NULL) {
@@ -2098,9 +2098,9 @@ static int __lock_put_internal(DB_LOCKTAB *lt, struct __db_lock *lockp, uint32_t
         ret = __lock_freelock(lt, lockp, R_ADDR(&lt->reginfo, lockp->holder), flags);
 
     /*
-	 * If we did not promote anyone; we need to run the deadlock
-	 * detector again.
-	 */
+     * If we did not promote anyone; we need to run the deadlock
+     * detector again.
+     */
     if (state_changed == 0)
         region->need_dd = 1;
 
@@ -2135,78 +2135,78 @@ static int __lock_freelock(DB_LOCKTAB *lt, struct __db_lock *lockp, DB_LOCKER *s
 
     if (LF_ISSET(DB_LOCK_FREE)) {
         /*
-		 * Re-arm the holder locker's blocking mutex, which this lock
-		 * ALIASES.  It must be left LOCKED exactly once, by us.
-		 *
-		 * lockp->mtx_lock is NOT a per-lock mutex.  Its only non-
-		 * MUTEX_INVALID assignments (lock.c:1591, :1613) copy
-		 * sh_locker->mtx_locker, whose only assignment is at locker
-		 * creation (lock_id.c:448).  So the pthread object underneath
-		 * belongs to the LOCKER, outlives this lock, and is shared with
-		 * every other queued lock of the same locker.
-		 *
-		 * LOCKED is that mutex's armed/idle state under
-		 * DB_MUTEX_SELF_BLOCK: lock_id.c:374 MUTEX_LOCKs it at creation,
-		 * a waiter blocks by MUTEX_LOCKing it again (:1661), and whoever
-		 * grants or aborts the wait MUTEX_UNLOCKs it to wake the waiter
-		 * (__lock_promote :2528, __lock_remove_waiter :2595,
-		 * lock_deadlock.c :437, :623, :918).  A freed lock must therefore
-		 * hand the mutex back LOCKED, ready for the locker's next wait.
-		 *
-		 * ENUMERATION of the non-HELD/non-EXPIRED states reachable here
-		 * with mtx_lock != MUTEX_INVALID (mtx_lock is set only on the two
-		 * queueing paths, so the lock was always a waiter):
-		 *
-		 *   WAITING  queued at :1591 and never blocked on, or demoted by
-		 *            __lock_remove_waiter(DB_LSTAT_FREE) at :1625;
-		 *   PENDING  granted by __lock_promote, which UNLOCKed us, and we
-		 *            returned from the :1661 MUTEX_LOCK holding it;
-		 *   ABORTED  aborted by the detector (lock_deadlock.c:903/:918) or
-		 *            by __lock_put_internal (:1994 -> remove_waiter, which
-		 *            UNLOCKs at :2595), then likewise re-acquired at :1661;
-		 *   FREE     __lock_remove_waiter(DB_LSTAT_FREE), DB_LOCK_SWITCH.
-		 *
-		 * In every case the thread reaching here HOLDS the mutex: either
-		 * it never released it, or it returned from the :1661 MUTEX_LOCK
-		 * with it.  A waiter that is still blocked has not reached this
-		 * function, and no other thread puts a queued lock on the free
-		 * list without first going through __lock_remove_waiter, which
-		 * UNLOCKs (waking the owner) before the lock gets here.  So
-		 * "locked by a waiter still blocked" is unreachable, and
-		 * "locked by a waiter that went away" is a dead-process concern
-		 * that failchk, not this path, is responsible for
-		 * (__db_pthread_mutex_prep mut_pthread.c:247, mut_tas.c:151/:391
-		 * test is_alive under DB_ENV_FAILCHK).
-		 *
-		 * The pre-existing code reached the same postcondition with
-		 * __mutex_refresh() + MUTEX_LOCK(): a destroy+memset+init that
-		 * forced the mutex UNLOCKED so the following blocking MUTEX_LOCK
-		 * could not self-deadlock.  That is an unlock spelled as an
-		 * annihilation -- locked -> unlocked -> locked -- and it is a
-		 * round trip to the state we were already in.  On FreeBSD it is
-		 * also ruinous: libthr's pshared_gc() walks the whole process
-		 * pshared hash on every pthread_{mutex,cond}_destroy of a
-		 * PROCESS_SHARED object, one _umtx_op(UMTX_SHM_ALIVE) syscall per
-		 * live entry, and libdb holds one DB_MUTEX per buffer header.  One
-		 * destroy measured 3.8 us at 0 live shared objects and 5,245 us at
-		 * 32,000.  Since this fires per contended lock free, it capped
-		 * FreeBSD at one thread (F5: 117,124 commits at t=1, 1,644 at
-		 * t=2).  Linux is flat, but the round trip is wasted there too.
-		 *
-		 * So assert the postcondition instead of manufacturing it: lock
-		 * the mutex only if it is not already held.  MUTEX_IS_OWNED
-		 * (mutex_int.h) tests DB_MUTEX_LOCKED, which both backends set on
-		 * acquire and clear on release (mut_pthread.c:426/:446/:671,
-		 * mut_tas.c:203/:551).  It does not say WHO holds it -- but per the
-		 * enumeration above the only possible holder on this path is this
-		 * thread, which is exactly the question being asked.  The DB_MUTEX
-		 * is never destroyed here, so no pshared object is destroyed and
-		 * no waiter's wake can be lost.
-		 *
-		 * DB_LOCK_REFRESH_LOCK_MUTEX restores the destroy+init form so the
-		 * A/B can be run on ONE binary with only a runtime switch varying,
-		 * following the DB_NO_OPTREAD (bt_search.c) precedent.
-		 */
+         * Re-arm the holder locker's blocking mutex, which this lock
+         * ALIASES.  It must be left LOCKED exactly once, by us.
+         *
+         * lockp->mtx_lock is NOT a per-lock mutex.  Its only non-
+         * MUTEX_INVALID assignments (lock.c:1591, :1613) copy
+         * sh_locker->mtx_locker, whose only assignment is at locker
+         * creation (lock_id.c:448).  So the pthread object underneath
+         * belongs to the LOCKER, outlives this lock, and is shared with
+         * every other queued lock of the same locker.
+         *
+         * LOCKED is that mutex's armed/idle state under
+         * DB_MUTEX_SELF_BLOCK: lock_id.c:374 MUTEX_LOCKs it at creation,
+         * a waiter blocks by MUTEX_LOCKing it again (:1661), and whoever
+         * grants or aborts the wait MUTEX_UNLOCKs it to wake the waiter
+         * (__lock_promote :2528, __lock_remove_waiter :2595,
+         * lock_deadlock.c :437, :623, :918).  A freed lock must therefore
+         * hand the mutex back LOCKED, ready for the locker's next wait.
+         *
+         * ENUMERATION of the non-HELD/non-EXPIRED states reachable here
+         * with mtx_lock != MUTEX_INVALID (mtx_lock is set only on the two
+         * queueing paths, so the lock was always a waiter):
+         *
+         *   WAITING  queued at :1591 and never blocked on, or demoted by
+         *            __lock_remove_waiter(DB_LSTAT_FREE) at :1625;
+         *   PENDING  granted by __lock_promote, which UNLOCKed us, and we
+         *            returned from the :1661 MUTEX_LOCK holding it;
+         *   ABORTED  aborted by the detector (lock_deadlock.c:903/:918) or
+         *            by __lock_put_internal (:1994 -> remove_waiter, which
+         *            UNLOCKs at :2595), then likewise re-acquired at :1661;
+         *   FREE     __lock_remove_waiter(DB_LSTAT_FREE), DB_LOCK_SWITCH.
+         *
+         * In every case the thread reaching here HOLDS the mutex: either
+         * it never released it, or it returned from the :1661 MUTEX_LOCK
+         * with it.  A waiter that is still blocked has not reached this
+         * function, and no other thread puts a queued lock on the free
+         * list without first going through __lock_remove_waiter, which
+         * UNLOCKs (waking the owner) before the lock gets here.  So
+         * "locked by a waiter still blocked" is unreachable, and
+         * "locked by a waiter that went away" is a dead-process concern
+         * that failchk, not this path, is responsible for
+         * (__db_pthread_mutex_prep mut_pthread.c:247, mut_tas.c:151/:391
+         * test is_alive under DB_ENV_FAILCHK).
+         *
+         * The pre-existing code reached the same postcondition with
+         * __mutex_refresh() + MUTEX_LOCK(): a destroy+memset+init that
+         * forced the mutex UNLOCKED so the following blocking MUTEX_LOCK
+         * could not self-deadlock.  That is an unlock spelled as an
+         * annihilation -- locked -> unlocked -> locked -- and it is a
+         * round trip to the state we were already in.  On FreeBSD it is
+         * also ruinous: libthr's pshared_gc() walks the whole process
+         * pshared hash on every pthread_{mutex,cond}_destroy of a
+         * PROCESS_SHARED object, one _umtx_op(UMTX_SHM_ALIVE) syscall per
+         * live entry, and libdb holds one DB_MUTEX per buffer header.  One
+         * destroy measured 3.8 us at 0 live shared objects and 5,245 us at
+         * 32,000.  Since this fires per contended lock free, it capped
+         * FreeBSD at one thread (F5: 117,124 commits at t=1, 1,644 at
+         * t=2).  Linux is flat, but the round trip is wasted there too.
+         *
+         * So assert the postcondition instead of manufacturing it: lock
+         * the mutex only if it is not already held.  MUTEX_IS_OWNED
+         * (mutex_int.h) tests DB_MUTEX_LOCKED, which both backends set on
+         * acquire and clear on release (mut_pthread.c:426/:446/:671,
+         * mut_tas.c:203/:551).  It does not say WHO holds it -- but per the
+         * enumeration above the only possible holder on this path is this
+         * thread, which is exactly the question being asked.  The DB_MUTEX
+         * is never destroyed here, so no pshared object is destroyed and
+         * no waiter's wake can be lost.
+         *
+         * DB_LOCK_REFRESH_LOCK_MUTEX restores the destroy+init form so the
+         * A/B can be run on ONE binary with only a runtime switch varying,
+         * following the DB_NO_OPTREAD (bt_search.c) precedent.
+         */
         part_id = LOCK_PART(region, lockp->indx);
         if (lockp->mtx_lock != MUTEX_INVALID && lockp->status != DB_LSTAT_HELD &&
             lockp->status != DB_LSTAT_EXPIRED) {
@@ -2287,9 +2287,9 @@ retry:
     }
 
     /*
-	 * If we found the object, then we can just return it.  If
-	 * we didn't find the object, then we need to create it.
-	 */
+     * If we found the object, then we can just return it.  If
+     * we didn't find the object, then we need to create it.
+     */
     if (sh_obj == NULL && create) {
         /* Create new object and then insert it into hash table. */
         part_id = LOCK_PART(region, ndx);
@@ -2300,15 +2300,15 @@ retry:
         }
 
         /*
-		 * If we can fit this object in the structure, do so instead
-		 * of alloc-ing space for it.
-		 */
+         * If we can fit this object in the structure, do so instead
+         * of alloc-ing space for it.
+         */
         if (obj->size <= sizeof(sh_obj->objdata))
             p = sh_obj->objdata;
         else {
             /*
-			 * If we have only one partition, the region is locked.
-			 */
+             * If we have only one partition, the region is locked.
+             */
             if (region->part_t_size != 1)
                 LOCK_REGION_LOCK(env);
             ret = __env_alloc(&lt->reginfo, obj->size, &p);
@@ -2325,10 +2325,10 @@ retry:
         SH_TAILQ_REMOVE(&FREE_OBJS(lt, part_id), sh_obj, links, __db_lockobj);
 #ifdef HAVE_STATISTICS
         /*
-		 * Keep track of both the max number of objects allocated
-		 * per partition and the max number of objects used by
-		 * this bucket.
-		 */
+         * Keep track of both the max number of objects allocated
+         * per partition and the max number of objects used by
+         * this bucket.
+         */
         len++;
         if (++lt->obj_stat[ndx].st_nobjects > lt->obj_stat[ndx].st_maxnobjects)
             lt->obj_stat[ndx].st_maxnobjects = lt->obj_stat[ndx].st_nobjects;
@@ -2383,9 +2383,9 @@ static int __lock_same_family(DB_LOCKTAB *lt, DB_LOCKER *sh_locker1, DB_LOCKER *
         return 0;
 
     /*
-	 * If checking for a family locker situation, compare the last ancestor
-	 * of each locker.
-	 */
+     * If checking for a family locker situation, compare the last ancestor
+     * of each locker.
+     */
     while (sh_locker1->parent_locker != INVALID_ROFF)
         sh_locker1 = R_ADDR(&lt->reginfo, sh_locker1->parent_locker);
 
@@ -2407,9 +2407,9 @@ int __lock_locker_same_family(ENV *env, DB_LOCKER *locker1, DB_LOCKER *locker2, 
     lt = env->lk_handle;
 
     /*
-	 * The locker may not exist for this transaction, if not then it has
-	 * no parents.
-	 */
+     * The locker may not exist for this transaction, if not then it has
+     * no parents.
+     */
     if (locker1 == NULL)
         *retp = 0;
     else
@@ -2435,13 +2435,13 @@ static int __lock_inherit_locks(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t f
     region = lt->reginfo.primary;
 
     /*
-	 * Get the committing locker and mark it as deleted.
-	 * This allows us to traverse the locker links without
-	 * worrying that someone else is deleting locks out
-	 * from under us.  However, if the locker doesn't
-	 * exist, that just means that the child holds no
-	 * locks, so inheritance is easy!
-	 */
+     * Get the committing locker and mark it as deleted.
+     * This allows us to traverse the locker links without
+     * worrying that someone else is deleting locks out
+     * from under us.  However, if the locker doesn't
+     * exist, that just means that the child holds no
+     * locks, so inheritance is easy!
+     */
     if (sh_locker == NULL) {
         __db_errx(env, __db_locker_invalid);
         return EINVAL;
@@ -2455,19 +2455,19 @@ static int __lock_inherit_locks(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t f
     sh_parent = R_ADDR(&lt->reginfo, sh_locker->parent_locker);
 
     /*
-	 * In order to make it possible for a parent to have
-	 * many, many children who lock the same objects, and
-	 * not require an inordinate number of locks, we try
-	 * to merge the child's locks with its parent's.
-	 */
+     * In order to make it possible for a parent to have
+     * many, many children who lock the same objects, and
+     * not require an inordinate number of locks, we try
+     * to merge the child's locks with its parent's.
+     */
     poff = R_OFFSET(&lt->reginfo, sh_parent);
     for (lp = SH_LIST_FIRST(&sh_locker->heldby, __db_lock); lp != NULL;
          lp = SH_LIST_FIRST(&sh_locker->heldby, __db_lock)) {
         /*
-		 * See if the parent already has a lock. It is safe to look at
-		 * lp before locking it because any threads sharing this locker
-		 * must not be in the API with the same time.
-		 */
+         * See if the parent already has a lock. It is safe to look at
+         * lp before locking it because any threads sharing this locker
+         * must not be in the API with the same time.
+         */
         obj = SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ);
         OBJECT_LOCK_NDX(lt, region, obj->indx);
         SH_LIST_REMOVE(lp, locker_links, __db_lock);
@@ -2494,11 +2494,11 @@ static int __lock_inherit_locks(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t f
         }
 
         /*
-		 * We may need to promote regardless of whether we simply
-		 * moved the lock to the parent or changed the parent's
-		 * reference count, because there might be a sibling waiting,
-		 * who will now be allowed to make forward progress.
-		 */
+         * We may need to promote regardless of whether we simply
+         * moved the lock to the parent or changed the parent's
+         * reference count, because there might be a sibling waiting,
+         * who will now be allowed to make forward progress.
+         */
         ret = __lock_promote(lt, obj, NULL, flags);
         OBJECT_UNLOCK(lt, region, obj->indx);
         if (ret != 0)
@@ -2556,17 +2556,17 @@ int __lock_promote(DB_LOCKTAB *lt, DB_LOCKOBJ *obj, int *state_changedp, uint32_
     had_waiters = 0;
 
     /*
-	 * We need to do lock promotion.  We also need to determine if we're
-	 * going to need to run the deadlock detector again.  If we release
-	 * locks, and there are waiters, but no one gets promoted, then we
-	 * haven't fundamentally changed the lockmgr state, so we may still
-	 * have a deadlock and we have to run again.  However, if there were
-	 * no waiters, or we actually promoted someone, then we are OK and we
-	 * don't have to run it immediately.
-	 *
-	 * During promotion, we look for state changes so we can return this
-	 * information to the caller.
-	 */
+     * We need to do lock promotion.  We also need to determine if we're
+     * going to need to run the deadlock detector again.  If we release
+     * locks, and there are waiters, but no one gets promoted, then we
+     * haven't fundamentally changed the lockmgr state, so we may still
+     * have a deadlock and we have to run again.  However, if there were
+     * no waiters, or we actually promoted someone, then we are OK and we
+     * don't have to run it immediately.
+     *
+     * During promotion, we look for state changes so we can return this
+     * information to the caller.
+     */
 
     for (lp_w = SH_TAILQ_FIRST(&obj->waiters, __db_lock), state_changed = lp_w == NULL;
          lp_w != NULL; lp_w = next_waiter) {
@@ -2601,15 +2601,15 @@ int __lock_promote(DB_LOCKTAB *lt, DB_LOCKOBJ *obj, int *state_changedp, uint32_
     }
 
     /*
-	 * If this object had waiters and doesn't any more, then we need
-	 * to remove it from the dd_obj list.
-	 */
+     * If this object had waiters and doesn't any more, then we need
+     * to remove it from the dd_obj list.
+     */
     if (had_waiters && SH_TAILQ_FIRST(&obj->waiters, __db_lock) == NULL) {
         LOCK_DD(lt->env, region);
         /*
-		 * Bump the generation when removing an object from the
-		 * queue so that the deadlock detector will retry.
-		 */
+         * Bump the generation when removing an object from the
+         * queue so that the deadlock detector will retry.
+         */
         obj->generation++;
         SH_TAILQ_REMOVE(&region->dd_objs, obj, dd_links, __db_lockobj);
         UNLOCK_DD(lt->env, region);
@@ -2652,8 +2652,8 @@ static int __lock_remove_waiter(DB_LOCKTAB *lt, DB_LOCKOBJ *sh_obj, struct __db_
     }
 
     /*
-	 * Wake whoever is waiting on this lock.
-	 */
+     * Wake whoever is waiting on this lock.
+     */
     if (do_wakeup)
         MUTEX_UNLOCK(lt->env, lockp->mtx_lock);
 

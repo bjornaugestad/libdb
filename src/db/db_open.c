@@ -60,9 +60,9 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
     id = TXN_INVALID;
 
     /*
-	 * We must flush any existing pages before truncating the file
-	 * since they could age out of mpool and overwrite new pages.
-	 */
+     * We must flush any existing pages before truncating the file
+     * since they could age out of mpool and overwrite new pages.
+     */
     if (LF_ISSET(DB_TRUNCATE)) {
         if ((ret = __db_create_internal(&tdbp, dbp->env, 0)) != 0)
             goto err;
@@ -79,13 +79,13 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
     DB_TEST_RECOVERY(dbp, DB_TEST_PREOPEN, ret, fname);
 
     /*
-	 * If the environment was configured with threads, the DB handle
-	 * must also be free-threaded, so we force the DB_THREAD flag on.
-	 * (See SR #2033 for why this is a requirement--recovery needs
-	 * to be able to grab a dbp using __db_fileid_to_dbp, and it has
-	 * no way of knowing which dbp goes with which thread, so whichever
-	 * one it finds has to be usable in any of them.)
-	 */
+     * If the environment was configured with threads, the DB handle
+     * must also be free-threaded, so we force the DB_THREAD flag on.
+     * (See SR #2033 for why this is a requirement--recovery needs
+     * to be able to grab a dbp using __db_fileid_to_dbp, and it has
+     * no way of knowing which dbp goes with which thread, so whichever
+     * one it finds has to be usable in any of them.)
+     */
     if (F_ISSET(env, ENV_THREAD))
         LF_SET(DB_THREAD);
 
@@ -108,13 +108,13 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
         goto err;
 
     /*
-	 * If both fname and subname are NULL, it's always a create, so make
-	 * sure that we have both DB_CREATE and a type specified.  It would
-	 * be nice if this checking were done in __db_open where most of the
-	 * interface checking is done, but this interface (__db_dbopen) is
-	 * used by the recovery and limbo system, so we need to safeguard
-	 * this interface as well.
-	 */
+     * If both fname and subname are NULL, it's always a create, so make
+     * sure that we have both DB_CREATE and a type specified.  It would
+     * be nice if this checking were done in __db_open where most of the
+     * interface checking is done, but this interface (__db_dbopen) is
+     * used by the recovery and limbo system, so we need to safeguard
+     * this interface as well.
+     */
     if (fname == NULL) {
         if (dbp->p_internal != NULL) {
             __db_errx(env, DB_STR("0634", "Partitioned databases may not be in memory."));
@@ -138,45 +138,45 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
                 dbp->pgsize = DB_DEF_IOSIZE;
 
             /*
-			 * If the file is a temporary file and we're
-			 * doing locking, then we have to create a
-			 * unique file ID.  We can't use our normal
-			 * dev/inode pair (or whatever this OS uses
-			 * in place of dev/inode pairs) because no
-			 * backing file will be created until the
-			 * mpool cache is filled forcing the buffers
-			 * to disk.  Grab a random locker ID to use
-			 * as a file ID.  The created ID must never
-			 * match a potential real file ID -- we know
-			 * it won't because real file IDs contain a
-			 * time stamp after the dev/inode pair, and
-			 * we're simply storing a 4-byte value.
+             * If the file is a temporary file and we're
+             * doing locking, then we have to create a
+             * unique file ID.  We can't use our normal
+             * dev/inode pair (or whatever this OS uses
+             * in place of dev/inode pairs) because no
+             * backing file will be created until the
+             * mpool cache is filled forcing the buffers
+             * to disk.  Grab a random locker ID to use
+             * as a file ID.  The created ID must never
+             * match a potential real file ID -- we know
+             * it won't because real file IDs contain a
+             * time stamp after the dev/inode pair, and
+             * we're simply storing a 4-byte value.
 
-			 * !!!
-			 * Store the locker in the file id structure
-			 * -- we can get it from there as necessary,
-			 * and it saves having two copies.
-			*/
+             * !!!
+             * Store the locker in the file id structure
+             * -- we can get it from there as necessary,
+             * and it saves having two copies.
+            */
             if (LOCKING_ON(env) && (ret = __lock_id(env, (uint32_t *)dbp->fileid, NULL)) != 0)
                 return ret;
         } else
             MAKE_INMEM(dbp);
 
         /*
-		 * Normally we would do handle locking here, however, with
-		 * in-memory files, we cannot do any database manipulation
-		 * until the mpool is open, so it happens later.
-		 */
+         * Normally we would do handle locking here, however, with
+         * in-memory files, we cannot do any database manipulation
+         * until the mpool is open, so it happens later.
+         */
     } else if (dname == NULL && meta_pgno == PGNO_BASE_MD) {
         /* Open/create the underlying file.  Acquire locks. */
         if ((ret = __fop_file_setup(dbp, ip, txn, fname, mode, flags, &id)) != 0)
             return ret;
         /*
-		 * If we are creating the first sub-db then this is the
-		 * call to create the master db and we tried to open it
-		 * read-only.  The create will force it to be read/write
-		 * So clear the RDONLY flag if we just created it.
-		 */
+         * If we are creating the first sub-db then this is the
+         * call to create the master db and we tried to open it
+         * read-only.  The create will force it to be read/write
+         * So clear the RDONLY flag if we just created it.
+         */
         if (!F_ISSET(dbp, DB_AM_RDONLY))
             LF_CLR(DB_RDONLY);
     } else {
@@ -208,11 +208,11 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
     }
 
     /*
-	 * Internal exclusive databases need to use the shared
-	 * memory pool to lock out existing database handles before
-	 * it gets its handle lock.  So getting the lock is delayed
-	 * until after the memory pool is allocated.
-	 */
+     * Internal exclusive databases need to use the shared
+     * memory pool to lock out existing database handles before
+     * it gets its handle lock.  So getting the lock is delayed
+     * until after the memory pool is allocated.
+     */
     if (F2_ISSET(dbp, DB2_AM_INTEXCL) && (ret = __db_handle_lock(dbp)) != 0)
         goto err;
 
@@ -246,19 +246,19 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
     DB_TEST_RECOVERY(dbp, DB_TEST_POSTOPEN, ret, fname);
 
     /*
-	 * Temporary files don't need handle locks, so we only have to check
-	 * for a handle lock downgrade or lockevent in the case of named
-	 * files.
-	 */
+     * Temporary files don't need handle locks, so we only have to check
+     * for a handle lock downgrade or lockevent in the case of named
+     * files.
+     */
     if (!F_ISSET(dbp, DB_AM_RECOVER) && (fname != NULL || dname != NULL) &&
         LOCK_ISSET(dbp->handle_lock)) {
         if (IS_REAL_TXN(txn))
             ret = __txn_lockevent(env, txn, dbp, &dbp->handle_lock, dbp->locker);
         else if (LOCKING_ON(env) && !F2_ISSET(dbp, DB2_AM_EXCL))
             /*
-			 * Trade write handle lock for read handle lock,
-			 * unless this is an exclusive database handle.
-			 */
+             * Trade write handle lock for read handle lock,
+             * unless this is an exclusive database handle.
+             */
             ret = __lock_downgrade(env, &dbp->handle_lock, DB_LOCK_READ, 0);
     }
     DB_TEST_RECOVERY_LABEL
@@ -293,9 +293,9 @@ int __db_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const ch
     int ret;
 
     /*
-	 * For in-memory database, it is created by mpool and doesn't
-	 * take any lock, so temporarily turn off the lock checking here.
-	 */
+     * For in-memory database, it is created by mpool and doesn't
+     * take any lock, so temporarily turn off the lock checking here.
+     */
     if (F_ISSET(dbp, DB_AM_INMEM))
         LOCK_CHECK_OFF(ip);
 
@@ -358,9 +358,9 @@ int __db_init_subdb(DB *mdbp, DB *dbp, const char *name, DB_THREAD_INFO *ip, DB_
         if ((t_ret = __memp_fput(mpf, ip, meta, dbp->priority)) != 0 && ret == 0)
             ret = t_ret;
         /*
-		 * If __db_meta_setup found that the meta-page hadn't
-		 * been written out during recovery, we can just return.
-		 */
+         * If __db_meta_setup found that the meta-page hadn't
+         * been written out during recovery, we can just return.
+         */
         if (ret == ENOENT)
             ret = 0;
         goto err;
@@ -416,16 +416,16 @@ int __db_chk_meta(ENV *env, DB *dbp, DBMETA *meta, uint32_t flags)
         chksum = ((BTMETA *)meta)->chksum;
 
         /*
-		 * If we need to swap, the checksum function overwrites the
-		 * original checksum with 0, so we need to save a copy of the
-		 * original for swapping later.
-		 */
+         * If we need to swap, the checksum function overwrites the
+         * original checksum with 0, so we need to save a copy of the
+         * original for swapping later.
+         */
         orig_chk = *(uint32_t *)chksum;
 
         /*
-		 * We cannot add this to __db_metaswap because that gets done
-		 * later after we've verified the checksum or decrypted.
-		 */
+         * We cannot add this to __db_metaswap because that gets done
+         * later after we've verified the checksum or decrypted.
+         */
         if (LF_ISSET(DB_CHK_META)) {
             swapped = 0;
 chk_retry:
@@ -452,10 +452,10 @@ chk_retry:
         /* Now that we're decrypted, we can check LSN. */
         if (LOGGING_ON(env) && !LF_ISSET(DB_CHK_NOLSN)) {
             /*
-		 * This gets called both before and after swapping, so we
-		 * need to check ourselves.  If we already swapped it above,
-		 * we'll know that here.
-		 */
+         * This gets called both before and after swapping, so we
+         * need to check ourselves.  If we already swapped it above,
+         * we'll know that here.
+         */
 
             swap_lsn = meta->lsn;
             magic = meta->magic;
@@ -503,13 +503,13 @@ int __db_meta_setup(ENV *env, DB *dbp, const char *name, DBMETA *meta, uint32_t 
     ret = 0;
 
     /*
-	 * Figure out what access method we're dealing with, and then
-	 * call access method specific code to check error conditions
-	 * based on conflicts between the found file and application
-	 * arguments.  A found file overrides some user information --
-	 * we don't consider it an error, for example, if the user set
-	 * an expected byte order and the found file doesn't match it.
-	 */
+     * Figure out what access method we're dealing with, and then
+     * call access method specific code to check error conditions
+     * based on conflicts between the found file and application
+     * arguments.  A found file overrides some user information --
+     * we don't consider it an error, for example, if the user set
+     * an expected byte order and the found file doesn't match it.
+     */
     F_CLR(dbp, DB_AM_SWAP | DB_AM_IN_RENAME);
     magic = meta->magic;
 
@@ -523,11 +523,11 @@ swap_retry:
         break;
     case 0:
         /*
-		 * The only time this should be 0 is if we're in the
-		 * midst of opening a subdb during recovery and that
-		 * subdatabase had its meta-data page allocated, but
-		 * not yet initialized.
-		 */
+         * The only time this should be 0 is if we're in the
+         * midst of opening a subdb during recovery and that
+         * subdatabase had its meta-data page allocated, but
+         * not yet initialized.
+         */
         if (F_ISSET(dbp, DB_AM_SUBDB) &&
             ((IS_RECOVERING(env) && F_ISSET(env->lg_handle, DBLOG_FORCE_OPEN)) ||
              meta->pgno != PGNO_INVALID))
@@ -544,14 +544,14 @@ swap_retry:
     }
 
     /*
-	 * We can only check the meta page if we are sure we have a meta page.
-	 * If it is random data, then this check can fail.  So only now can we
-	 * checksum and decrypt.  Don't distinguish between configuration and
-	 * checksum match errors here, because we haven't opened the database
-	 * and even a checksum error isn't a reason to panic the environment.
-	 * If DB_SKIP_CHK is set, it means the checksum was already checked
-	 * and the page was already decrypted.
-	 */
+     * We can only check the meta page if we are sure we have a meta page.
+     * If it is random data, then this check can fail.  So only now can we
+     * checksum and decrypt.  Don't distinguish between configuration and
+     * checksum match errors here, because we haven't opened the database
+     * and even a checksum error isn't a reason to panic the environment.
+     * If DB_SKIP_CHK is set, it means the checksum was already checked
+     * and the page was already decrypted.
+     */
     if (!LF_ISSET(DB_SKIP_CHK) && (ret = __db_chk_meta(env, dbp, meta, flags)) != 0) {
         if (ret == DB_CHKSUM_FAIL)
             __db_errx(env, DB_STR_A("0640", "%s: metadata page checksum error", "%s"), name);
@@ -648,9 +648,9 @@ int __db_reopen(DBC *arg_dbc)
     LOCK_INIT(old_lock);
 
     /*
-	 * This must be done in the context of a transaction.  If the
-	 * requester does not have a transaction, create one.
-	 */
+     * This must be done in the context of a transaction.  If the
+     * requester does not have a transaction, create one.
+     */
 
     if (TXN_ON(dbp->env) && (txn = dbc->txn) == NULL) {
         if ((ret = __txn_begin(dbp->env, dbc->thread_info, NULL, &txn, 0)) != 0)
@@ -662,11 +662,11 @@ int __db_reopen(DBC *arg_dbc)
     }
 
     /*
-	 * Lock and latch the old metadata page before re-opening the
-	 * database so that the information is stable.  Then lock
-	 * and latch the new page before getting the revision so that
-	 * it cannot change.
-	 */
+     * Lock and latch the old metadata page before re-opening the
+     * database so that the information is stable.  Then lock
+     * and latch the new page before getting the revision so that
+     * it cannot change.
+     */
 
     if (dbp->type == DB_HASH) {
         ht = (HASH *)dbp->h_internal;
@@ -755,10 +755,10 @@ static int __db_handle_lock(DB *dbp)
     old_flags = dbp->flags;
 
     /*
-	 * Internal exclusive database handles need to get and hold
-	 * their own handle locks so that the client cannot open any
-	 * external handles on that database.
-	 */
+     * Internal exclusive database handles need to get and hold
+     * their own handle locks so that the client cannot open any
+     * external handles on that database.
+     */
     F_CLR(dbp, DB_AM_RECOVER);
     F_SET(dbp, DB_AM_NOT_DURABLE);
 

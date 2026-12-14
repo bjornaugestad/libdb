@@ -59,15 +59,15 @@ int db_env_create(DB_ENV **dbenvpp, uint32_t flags)
     int ret;
 
     /*
-	 * !!!
-	 * Our caller has not yet had the opportunity to reset the panic
-	 * state or turn off mutex locking, and so we can neither check
-	 * the panic state or acquire a mutex in the DB_ENV create path.
-	 *
-	 * !!!
-	 * We can't call the flags-checking routines, we don't have an
-	 * environment yet.
-	 */
+     * !!!
+     * Our caller has not yet had the opportunity to reset the panic
+     * state or turn off mutex locking, and so we can neither check
+     * the panic state or acquire a mutex in the DB_ENV create path.
+     *
+     * !!!
+     * We can't call the flags-checking routines, we don't have an
+     * environment yet.
+     */
     if (flags != 0)
         return EINVAL;
 
@@ -104,11 +104,11 @@ err:
 void __db_env_destroy(DB_ENV *dbenv)
 {
     /*
-	 * The subsystem destructors and the ENV teardown below all dereference
-	 * dbenv->env.  On the early-failure path in __env_create (the ENV calloc
-	 * itself failed) dbenv->env is still NULL, so guard the whole ENV cleanup
-	 * -- there is nothing to tear down and dereferencing it would crash.
-	 */
+     * The subsystem destructors and the ENV teardown below all dereference
+     * dbenv->env.  On the early-failure path in __env_create (the ENV calloc
+     * itself failed) dbenv->env is still NULL, so guard the whole ENV cleanup
+     * -- there is nothing to tear down and dereferencing it would crash.
+     */
     if (dbenv->env != NULL) {
         __lock_env_destroy(dbenv);
         __log_env_destroy(dbenv);
@@ -119,14 +119,14 @@ void __db_env_destroy(DB_ENV *dbenv)
         __txn_env_destroy(dbenv);
 
         /*
-		 * Discard the underlying ENV structure.
-		 *
-		 * XXX
-		 * This is wrong, but can't be fixed until we finish the work of
-		 * splitting up the DB_ENV and ENV structures so that we don't
-		 * touch anything in the ENV as part of the above calls to subsystem
-		 * DB_ENV cleanup routines.
-		 */
+         * Discard the underlying ENV structure.
+         *
+         * XXX
+         * This is wrong, but can't be fixed until we finish the work of
+         * splitting up the DB_ENV and ENV structures so that we don't
+         * touch anything in the ENV as part of the above calls to subsystem
+         * DB_ENV cleanup routines.
+         */
         memset(dbenv->env, CLEAR_BYTE, sizeof(ENV));
         __os_free(NULL, dbenv->env);
     }
@@ -143,13 +143,13 @@ static int __db_env_init(DB_ENV *dbenv)
 {
     ENV *env;
     /*
-	 * !!!
-	 * Our caller has not yet had the opportunity to reset the panic
-	 * state or turn off mutex locking, and so we can neither check
-	 * the panic state or acquire a mutex in the DB_ENV create path.
-	 *
-	 * Initialize the method handles.
-	 */
+     * !!!
+     * Our caller has not yet had the opportunity to reset the panic
+     * state or turn off mutex locking, and so we can neither check
+     * the panic state or acquire a mutex in the DB_ENV create path.
+     *
+     * Initialize the method handles.
+     */
     /* DB_ENV PUBLIC HANDLE LIST BEGIN */
     dbenv->add_data_dir = __env_add_data_dir;
     dbenv->backup = __db_backup_pp;
@@ -555,17 +555,17 @@ int __env_set_memory_max(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes)
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_memory_max");
 
     /*
-	 * If they are asking for 4GB exactly on a 32 bit platform, they
-	 * really meant 4GB - 1. Give it to them.
-	 */
+     * If they are asking for 4GB exactly on a 32 bit platform, they
+     * really meant 4GB - 1. Give it to them.
+     */
     if (sizeof(roff_t) == 4 && gbytes == 4 && bytes == 0) {
         --gbytes;
         bytes = GIGABYTE - 1;
     }
     /*
-	 * Make sure they wouldn't overflow the memory_max field on a
-	 * 32 bit architecture.
-	 */
+     * Make sure they wouldn't overflow the memory_max field on a
+     * 32 bit architecture.
+     */
     if (sizeof(roff_t) == 4 && gbytes >= 4) {
         __db_errx(env, DB_STR("1588", "Maximum memory size too large: maximum is 4GB"));
         return EINVAL;
@@ -673,14 +673,14 @@ int __env_set_encrypt(DB_ENV *dbenv, const char *passwd, uint32_t flags)
         goto err;
     }
     /*
-	 * We're going to need this often enough to keep around
-	 */
+     * We're going to need this often enough to keep around
+     */
     dbenv->passwd_len = strlen(dbenv->passwd) + 1;
     /*
-	 * The MAC key is for checksumming, and is separate from
-	 * the algorithm.  So initialize it here, even if they
-	 * are using CIPHER_ANY.
-	 */
+     * The MAC key is for checksumming, and is separate from
+     * the algorithm.  So initialize it here, even if they
+     * are using CIPHER_ANY.
+     */
     __db_derive_mac((uint8_t *)dbenv->passwd, dbenv->passwd_len, db_cipher->mac_key);
     switch (flags) {
     case 0:
@@ -844,11 +844,11 @@ int __env_set_flags(DB_ENV *dbenv, uint32_t flags, int on)
         ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_flags: DB_REGION_INIT");
 
     /*
-	 * DB_LOG_IN_MEMORY, DB_TXN_NOSYNC and DB_TXN_WRITE_NOSYNC are
-	 * mutually incompatible.  If we're setting one of them, clear all
-	 * current settings.  If the environment is open, check to see that
-	 * logging is not in memory.
-	 */
+     * DB_LOG_IN_MEMORY, DB_TXN_NOSYNC and DB_TXN_WRITE_NOSYNC are
+     * mutually incompatible.  If we're setting one of them, clear all
+     * current settings.  If the environment is open, check to see that
+     * logging is not in memory.
+     */
     if (on && LF_ISSET(DB_TXN_NOSYNC | DB_TXN_WRITE_NOSYNC)) {
         F_CLR(dbenv, DB_ENV_TXN_NOSYNC | DB_ENV_TXN_WRITE_NOSYNC);
         if (!F_ISSET(env, ENV_OPEN_CALLED)) {
@@ -866,9 +866,9 @@ int __env_set_flags(DB_ENV *dbenv, uint32_t flags, int on)
     }
 
     /*
-	 * Settings of DB_HOTBACKUP_IN_PROGRESS are reference-counted
-	 * in REGENV.
-	 */
+     * Settings of DB_HOTBACKUP_IN_PROGRESS are reference-counted
+     * in REGENV.
+     */
     if (LF_ISSET(DB_HOTBACKUP_IN_PROGRESS)) {
         /* You can't take a hot backup without transactions. */
         ENV_REQUIRES_CONFIG(env, env->tx_handle, "DB_ENV->set_flags: DB_HOTBACKUP_IN_PROGRESS",
@@ -966,9 +966,9 @@ int __env_add_data_dir(DB_ENV *dbenv, const char *dir)
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->add_data_dir");
 
     /*
-	 * The array is NULL-terminated so it can be returned by get_data_dirs
-	 * without a length.
-	 */
+     * The array is NULL-terminated so it can be returned by get_data_dirs
+     * without a length.
+     */
 
 #define DATA_INIT_CNT 20 /* Start with 20 data slots. */
     if (dbenv->db_data_dir == NULL) {
@@ -1117,11 +1117,11 @@ int __env_set_intermediate_dir_mode(DB_ENV *dbenv, const char *mode)
     __SETMODE(8, 'x', S_IXOTH);
     if (mode[9] != '\0' || t == 0) {
         /*
-		 * We disallow modes of 0 -- we use 0 to decide the application
-		 * never configured intermediate directory permissions, and we
-		 * shouldn't create intermediate directories.  Besides, setting
-		 * the permissions to 0 makes no sense.
-		 */
+         * We disallow modes of 0 -- we use 0 to decide the application
+         * never configured intermediate directory permissions, and we
+         * shouldn't create intermediate directories.  Besides, setting
+         * the permissions to 0 makes no sense.
+         */
 format_err:
         __db_errx(env, "DB_ENV->set_intermediate_dir_mode: illegal mode \"%s\"", mode);
         return EINVAL;

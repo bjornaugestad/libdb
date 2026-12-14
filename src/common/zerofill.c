@@ -58,11 +58,11 @@ int __db_zero_fill(ENV *env, DB_FH *fhp)
         goto err;
 
     /*
-	 * Hash is the only access method that allocates groups of pages.  Hash
-	 * uses the existence of the last page in a group to signify the entire
-	 * group is OK; so, write all the pages but the last one in the group,
-	 * flush them to disk, then write the last one to disk and flush it.
-	 */
+     * Hash is the only access method that allocates groups of pages.  Hash
+     * uses the existence of the last page in a group to signify the entire
+     * group is OK; so, write all the pages but the last one in the group,
+     * flush them to disk, then write the last one to disk and flush it.
+     */
     for (group_sync = 0; stat_offset < write_offset; group_sync = 1) {
         if (write_offset - stat_offset <= (off_t)blen) {
             blen = (size_t)(write_offset - stat_offset);

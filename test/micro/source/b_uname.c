@@ -122,9 +122,9 @@ FILE *fp;
                 name.release, name.version);
     else {
         /*
-		 * We've seen random failures on some systems, complain and
-		 * skip the call if it fails.
-		 */
+         * We've seen random failures on some systems, complain and
+         * skip the call if it fails.
+         */
         fprintf(stderr, "%s: uname: %s\n", progname, strerror(errno));
 
         fprintf(fp, "<p>POSIX");

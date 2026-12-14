@@ -167,9 +167,9 @@ static int __seq_open_pp(DB_SEQUENCE *seq, DB_TXN *txn, DBT *keyp, uint32_t flag
         goto err;
 
     /*
-	 * We can let replication clients open sequences, but must
-	 * check later that they do not update them.
-	 */
+     * We can let replication clients open sequences, but must
+     * check later that they do not update them.
+     */
     if (F_ISSET(dbp, DB_AM_RDONLY)) {
         ret = __db_rdonly(dbp->env, "DB_SEQUENCE->open");
         goto err;
@@ -268,9 +268,9 @@ retry:
         seq->seq_rp = seq->seq_data.data;
 
     /*
-	 * The first release was stored in native mode.
-	 * Check the version number before swapping.
-	 */
+     * The first release was stored in native mode.
+     * Check the version number before swapping.
+     */
     rp = seq->seq_data.data;
     if (rp->seq_version == DB_SEQUENCE_OLDVER) {
 oldver:
@@ -298,14 +298,14 @@ oldver:
 
     if (rp->seq_version != DB_SEQUENCE_VERSION) {
         /*
-		 * The database may have moved from one type
-		 * of machine to another, check here.
-		 * If we moved from little-end to big-end then
-		 * the swap above will make the version correct.
-		 * If the move was from big to little
-		 * then we need to swap to see if this
-		 * is an old version.
-		 */
+         * The database may have moved from one type
+         * of machine to another, check here.
+         * If we moved from little-end to big-end then
+         * the swap above will make the version correct.
+         * If the move was from big to little
+         * then we need to swap to see if this
+         * is an old version.
+         */
         if (rp->seq_version == DB_SEQUENCE_OLDVER)
             goto oldver;
         M_32_SWAP(rp->seq_version);
@@ -325,8 +325,8 @@ oldver:
         seq->seq_last_value++;
 
     /*
-	 * It's an error to specify a cache larger than the range of sequences.
-	 */
+     * It's an error to specify a cache larger than the range of sequences.
+     */
     if (seq->seq_cache_size != 0 &&
         (ret = __seq_chk_cachesize(env, seq->seq_cache_size, rp->seq_max, rp->seq_min)) != 0)
         goto err;
@@ -378,8 +378,8 @@ static int __seq_set_cachesize(DB_SEQUENCE *seq, int32_t cachesize)
     }
 
     /*
-	 * It's an error to specify a cache larger than the range of sequences.
-	 */
+     * It's an error to specify a cache larger than the range of sequences.
+     */
     if (SEQ_IS_OPEN(seq) && (ret = __seq_chk_cachesize(env, cachesize, seq->seq_rp->seq_max,
                                                        seq->seq_rp->seq_min)) != 0)
         return ret;
@@ -511,10 +511,10 @@ static int __seq_update(DB_SEQUENCE *seq, DB_THREAD_INFO *ip, DB_TXN *txn, int32
     data = &seq->seq_data;
 
     /*
-	 * Create a local transaction as necessary, check for consistent
-	 * transaction usage, and, if we have no transaction but do have
-	 * locking on, acquire a locker id for the handle lock acquisition.
-	 */
+     * Create a local transaction as necessary, check for consistent
+     * transaction usage, and, if we have no transaction but do have
+     * locking on, acquire a locker id for the handle lock acquisition.
+     */
     if (IS_DB_AUTO_COMMIT(dbp, txn)) {
         if ((ret = __txn_begin(env, ip, NULL, &txn, flags)) != 0)
             return ret;
@@ -526,11 +526,11 @@ static int __seq_update(DB_SEQUENCE *seq, DB_THREAD_INFO *ip, DB_TXN *txn, int32
     if ((ret = __db_check_txn(dbp, txn, DB_LOCK_INVALIDID, 0)) != 0)
         goto err;
     /*
-	 * If we are in a global transaction avoid deadlocking on the mutex.
-	 * The write lock on the data will prevent two updaters getting in
-	 * at once.  Fetch the data then see if things are what we thought
-	 * they were.
-	 */
+     * If we are in a global transaction avoid deadlocking on the mutex.
+     * The write lock on the data will prevent two updaters getting in
+     * at once.  Fetch the data then see if things are what we thought
+     * they were.
+     */
     if (txn_local == 0 && txn != NULL) {
         MUTEX_UNLOCK(env, seq->mtx_seq);
         need_mutex = 1;
@@ -561,10 +561,10 @@ retry:
         need_mutex = 0;
         rp = seq->seq_rp;
         /*
-		 * Note that caching must be off if we have global
-		 * transaction so the value we fetch from the database
-		 * is the correct current value.
-		 */
+         * Note that caching must be off if we have global
+         * transaction so the value we fetch from the database
+         * is the correct current value.
+         */
         if (data->size <= seq->seq_data.size) {
             memcpy(seq->seq_data.data, data->data, data->size);
             __os_ufree(env, data->data);
@@ -584,14 +584,14 @@ retry:
     adjust = delta > seq->seq_cache_size ? delta : seq->seq_cache_size;
 
     /*
-	 * Check whether this operation will cause the sequence to wrap.
-	 *
-	 * The sequence minimum and maximum values can be INT64_MIN and
-	 * INT64_MAX, so we need to do the test carefully to cope with
-	 * arithmetic overflow.  The first part of the test below checks
-	 * whether we will hit the end of the 64-bit range.  The second part
-	 * checks whether we hit the end of the sequence.
-	 */
+     * Check whether this operation will cause the sequence to wrap.
+     *
+     * The sequence minimum and maximum values can be INT64_MIN and
+     * INT64_MAX, so we need to do the test carefully to cope with
+     * arithmetic overflow.  The first part of the test below checks
+     * whether we will hit the end of the 64-bit range.  The second part
+     * checks whether we hit the end of the sequence.
+     */
 again:
     if (F_ISSET(rp, DB_SEQ_INC)) {
         if (rp->seq_value + adjust - 1 < rp->seq_value ||
@@ -830,9 +830,9 @@ static int __seq_remove(DB_SEQUENCE *seq, DB_TXN *txn, uint32_t flags)
     SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->remove");
 
     /*
-	 * Flags can only be 0, unless the database has DB_AUTO_COMMIT enabled.
-	 * Then DB_TXN_NOSYNC is allowed.
-	 */
+     * Flags can only be 0, unless the database has DB_AUTO_COMMIT enabled.
+     * Then DB_TXN_NOSYNC is allowed.
+     */
     if (flags != 0 && (flags != DB_TXN_NOSYNC || !IS_DB_AUTO_COMMIT(dbp, txn)))
         return (__db_ferr(env, "DB_SEQUENCE->remove illegal flag", 0));
 
@@ -846,10 +846,10 @@ static int __seq_remove(DB_SEQUENCE *seq, DB_TXN *txn, uint32_t flags)
     }
 
     /*
-	 * Create a local transaction as necessary, check for consistent
-	 * transaction usage, and, if we have no transaction but do have
-	 * locking on, acquire a locker id for the handle lock acquisition.
-	 */
+     * Create a local transaction as necessary, check for consistent
+     * transaction usage, and, if we have no transaction but do have
+     * locking on, acquire a locker id for the handle lock acquisition.
+     */
     if (IS_DB_AUTO_COMMIT(dbp, txn)) {
         if ((ret = __txn_begin(env, ip, NULL, &txn, flags)) != 0)
             return ret;
@@ -883,12 +883,12 @@ err:
 static int __seq_chk_cachesize(ENV *env, int32_t cachesize, db_seq_t max, db_seq_t min)
 {
     /*
-	 * It's an error to specify caches larger than the sequence range.
-	 *
-	 * The min and max of the range can be either positive or negative,
-	 * the difference will fit in an unsigned variable of the same type.
-	 * Assume a 2's complement machine, and simply subtract.
-	 */
+     * It's an error to specify caches larger than the sequence range.
+     *
+     * The min and max of the range can be either positive or negative,
+     * the difference will fit in an unsigned variable of the same type.
+     * Assume a 2's complement machine, and simply subtract.
+     */
     if ((uint32_t)cachesize > (u_int64_t)max - (u_int64_t)min) {
         __db_errx(env,
                   DB_STR("4014", "Number of items to be cached is larger than the sequence range"));

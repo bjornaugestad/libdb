@@ -230,9 +230,9 @@ static int __db_prtree(DB *dbp, DB_TXN *txn, uint32_t flags, db_pgno_t first, db
         return (__db_prqueue(dbp, flags));
 
     /*
-	 * Find out the page number of the last page in the database, then
-	 * dump each page.
-	 */
+     * Find out the page number of the last page in the database, then
+     * dump each page.
+     */
     if (last == PGNO_INVALID && (ret = __memp_get_last_pgno(mpf, &last)) != 0)
         return ret;
     for (i = first; i <= last; ++i) {
@@ -282,11 +282,11 @@ int __db_prpage(DB *dbp, PAGE *h, uint32_t flags)
     DB_MSGBUF mb;
     uint32_t pagesize;
     /*
-	 * !!!
-	 * Find out the page size.  We don't want to do it the "right" way,
-	 * by reading the value from the meta-data page, that's going to be
-	 * slow.  Reach down into the mpool region.
-	 */
+     * !!!
+     * Find out the page size.  We don't want to do it the "right" way,
+     * by reading the value from the meta-data page, that's going to be
+     * slow.  Reach down into the mpool region.
+     */
     pagesize = (uint32_t)dbp->mpf->mfp->pagesize;
     DB_MSGBUF_INIT(&mb);
     return (__db_prpage_int(dbp->env, &mb, dbp, "", h, pagesize, NULL, flags));
@@ -354,9 +354,9 @@ db_pgno_t first, last;
 const FN *__db_get_flags_fn()
 {
     /*
-	 * !!!
-	 * The Tcl API uses this interface, stub it off.
-	 */
+     * !!!
+     * The Tcl API uses this interface, stub it off.
+     */
     return NULL;
 }
 #endif
@@ -388,9 +388,9 @@ static void __db_meta(ENV *env, DB *dbp, DBMETA *dbmeta, FN const *fn, uint32_t 
         __db_msg(env, "\tnparts: %lu", (u_long)dbmeta->nparts);
 
     /*
-	 * If we're doing recovery testing, don't display the free list,
-	 * it may have changed and that makes the dump diff not work.
-	 */
+     * If we're doing recovery testing, don't display the free list,
+     * it may have changed and that makes the dump diff not work.
+     */
     if (dbp != NULL && !LF_ISSET(DB_PR_RECOVERYTEST)) {
         mpf = dbp->mpf;
         __db_msgadd(env, &mb, "\tfree list: %lu", (u_long)dbmeta->free);
@@ -600,9 +600,9 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
     void *hdata, *sp;
 
     /*
-	 * If we're doing recovery testing and this page is P_INVALID,
-	 * assume it's a page that's on the free list, and don't display it.
-	 */
+     * If we're doing recovery testing and this page is P_INVALID,
+     * assume it's a page that's on the free list, and don't display it.
+     */
     if (LF_ISSET(DB_PR_RECOVERYTEST) && TYPE(h) == P_INVALID)
         return 0;
 
@@ -616,18 +616,18 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
     __db_msgadd(env, mbp, "%spage %lu: %s:", lead, (u_long)h->pgno, s);
 
     /*
-	 * LSNs on a metadata page will be different from the original after an
-	 * abort, in some cases.  Don't display them if we're testing recovery.
-	 */
+     * LSNs on a metadata page will be different from the original after an
+     * abort, in some cases.  Don't display them if we're testing recovery.
+     */
     if (!LF_ISSET(DB_PR_RECOVERYTEST) ||
         (TYPE(h) != P_BTREEMETA && TYPE(h) != P_HASHMETA && TYPE(h) != P_QAMMETA &&
          TYPE(h) != P_QAMDATA && TYPE(h) != P_HEAPMETA))
         __db_msgadd(env, mbp, " LSN [%lu][%lu]:", (u_long)LSN(h).file, (u_long)LSN(h).offset);
 
     /*
-	 * Page level (only applicable for Btree/Recno, but we always display
-	 * it, for no particular reason, except for Heap.
-	 */
+     * Page level (only applicable for Btree/Recno, but we always display
+     * it, for no particular reason, except for Heap.
+     */
     if (!HEAPTYPE(h))
         __db_msgadd(env, mbp, " level %lu", (u_long)h->level);
 
@@ -755,11 +755,11 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
                 break;
             case H_DUPLICATE:
                 /*
-				 * If this is the first item on a page, then
-				 * we cannot figure out how long it is, so
-				 * we only print the first one in the duplicate
-				 * set.
-				 */
+                 * If this is the first item on a page, then
+                 * we cannot figure out how long it is, so
+                 * we only print the first one in the duplicate
+                 * set.
+                 */
                 if (i != 0)
                     len = LEN_HKEYDATA(dbp, h, 0, i);
                 else
@@ -879,12 +879,12 @@ void __db_prbytes(ENV *env, DB_MSGBUF *mbp, uint8_t *bytes, uint32_t len)
         __db_msgadd(env, mbp, " data: ");
 
         /*
-		 * Print the first N bytes of the data.   If that
-		 * chunk is at least 3/4  printable characters, print
-		 * it as text, else print it in hex.  We have this
-		 * heuristic because we're displaying things like
-		 * lock objects that could be either text or data.
-		 */
+         * Print the first N bytes of the data.   If that
+         * chunk is at least 3/4  printable characters, print
+         * it as text, else print it in hex.  We have this
+         * heuristic because we're displaying things like
+         * lock objects that could be either text or data.
+         */
         if (len > env->data_len) {
             len = env->data_len;
             msg_truncated = 1;
@@ -958,10 +958,10 @@ void __db_prflags(ENV *env, DB_MSGBUF *mbp, uint32_t flags, FN const *fn, const 
         return;
 
     /*
-	 * If it's a standalone message, output the suffix (which will be the
-	 * label), regardless of whether we found anything or not, and flush
-	 * the line.
-	 */
+     * If it's a standalone message, output the suffix (which will be the
+     * label), regardless of whether we found anything or not, and flush
+     * the line.
+     */
     if (mbp == NULL) {
         standalone = 1;
         mbp = &mb;
@@ -1132,9 +1132,9 @@ int __db_dump(DB *dbp, const char *subname, int (*callback)(void *, const void *
         return ret;
 
     /*
-	 * Get a cursor and step through the database, printing out each
-	 * key/data pair.
-	 */
+     * Get a cursor and step through the database, printing out each
+     * key/data pair.
+     */
     if ((ret = __db_cursor(dbp, NULL, NULL, &dbcp, 0)) != 0)
         return ret;
 
@@ -1226,19 +1226,19 @@ int __db_prdbt(DBT *dbtp, int checkprint, const char *prefix, void *handle,
     char buf[DBTBUFLEN], hbuf[DBTBUFLEN];
 
     /*
-	 * !!!
-	 * This routine is the routine that dumps out items in the format
-	 * used by db_dump(1) and db_load(1).  This means that the format
-	 * cannot change.
-	 */
+     * !!!
+     * This routine is the routine that dumps out items in the format
+     * used by db_dump(1) and db_load(1).  This means that the format
+     * cannot change.
+     */
     if (prefix != NULL && (ret = callback(handle, prefix)) != 0)
         return ret;
     if (is_recno) {
         /*
-		 * We're printing a record number, and this has to be done
-		 * in a platform-independent way.  So we use the numeral in
-		 * straight ASCII.
-		 */
+         * We're printing a record number, and this has to be done
+         * in a platform-independent way.  So we use the numeral in
+         * straight ASCII.
+         */
         (void)__ua_memcpy(&recno, dbtp->data, sizeof(recno));
         snprintf(buf, DBTBUFLEN, "%lu", (u_long)recno);
 
@@ -1257,10 +1257,10 @@ int __db_prdbt(DBT *dbtp, int checkprint, const char *prefix, void *handle,
             return ret;
     } else if (is_heap) {
         /*
-		 * We're printing a heap record number, and this has to be
-		 * done in a platform-independent way.  So we use the numeral
-		 * in straight ASCII.
-		 */
+         * We're printing a heap record number, and this has to be
+         * done in a platform-independent way.  So we use the numeral
+         * in straight ASCII.
+         */
         (void)__ua_memcpy(&rid, dbtp->data, sizeof(rid));
         snprintf(buf, DBTBUFLEN, "%lu %hu", (u_long)rid.pgno, (u_short)rid.indx);
 
@@ -1326,13 +1326,13 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
     buf = NULL;
 
     /*
-	 * If dbp is NULL, then pip is guaranteed to be non-NULL; we only ever
-	 * call __db_prheader with a NULL dbp from one case inside __db_prdbt,
-	 * and this is a special subdatabase for "lost" items.  In this case
-	 * we have a vdp (from which we'll get a pip).  In all other cases, we
-	 * will have a non-NULL dbp (and vdp may or may not be NULL depending
-	 * on whether we're salvaging).
-	 */
+     * If dbp is NULL, then pip is guaranteed to be non-NULL; we only ever
+     * call __db_prheader with a NULL dbp from one case inside __db_prdbt,
+     * and this is a special subdatabase for "lost" items.  In this case
+     * we have a vdp (from which we'll get a pip).  In all other cases, we
+     * will have a non-NULL dbp (and vdp may or may not be NULL depending
+     * on whether we're salvaging).
+     */
     if (dbp == NULL)
         env = NULL;
     else
@@ -1340,12 +1340,12 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
     DB_ASSERT(env, dbp != NULL || vdp != NULL);
 
     /*
-	 * If we've been passed a verifier statistics object, use that;  we're
-	 * being called in a context where dbp->stat is unsafe.
-	 *
-	 * Also, the verifier may set the pflag on a per-salvage basis.  If so,
-	 * respect that.
-	 */
+     * If we've been passed a verifier statistics object, use that;  we're
+     * being called in a context where dbp->stat is unsafe.
+     *
+     * Also, the verifier may set the pflag on a per-salvage basis.  If so,
+     * respect that.
+     */
     if (vdp != NULL) {
         if ((ret = __db_vrfy_getpageinfo(vdp, meta_pgno, &pip)) != 0)
             return ret;
@@ -1359,9 +1359,9 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
     }
 
     /*
-	 * If dbp is NULL, make it a btree.  Otherwise, set dbtype to whatever
-	 * appropriate type for the specified meta page, or the type of the dbp.
-	 */
+     * If dbp is NULL, make it a btree.  Otherwise, set dbtype to whatever
+     * appropriate type for the specified meta page, or the type of the dbp.
+     */
     if (dbp == NULL)
         dbtype = DB_BTREE;
     else if (using_vdp)
@@ -1383,11 +1383,11 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
             break;
         default:
             /*
-			 * If the meta page is of a bogus type, it's because
-			 * we have a badly corrupt database.  (We must be in
-			 * the verifier for pip to be non-NULL.) Pretend we're
-			 * a Btree and salvage what we can.
-			 */
+             * If the meta page is of a bogus type, it's because
+             * we have a badly corrupt database.  (We must be in
+             * the verifier for pip to be non-NULL.) Pretend we're
+             * a Btree and salvage what we can.
+             */
             DB_ASSERT(env, F_ISSET(dbp, DB_AM_VERIFYING));
             dbtype = DB_BTREE;
             break;
@@ -1404,10 +1404,10 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
         goto err;
 
     /*
-	 * 64 bytes is long enough, as a minimum bound, for any of the
-	 * fields besides subname.  Subname uses __db_prdbt and therefore
-	 * does not need buffer space here.
-	 */
+     * 64 bytes is long enough, as a minimum bound, for any of the
+     * fields besides subname.  Subname uses __db_prdbt and therefore
+     * does not need buffer space here.
+     */
     buflen = 64;
     if ((ret = __os_malloc(env, buflen, &buf)) != 0)
         goto err;
@@ -1470,9 +1470,9 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
             goto err;
         }
         /*
-		 * Hash databases have an h_nelem field of 0 or 1, neither
-		 * of those values is interesting.
-		 */
+         * Hash databases have an h_nelem field of 0 or 1, neither
+         * of those values is interesting.
+         */
         if (tmp_u_int32 > 1) {
             snprintf(buf, buflen, "h_nelem=%lu\n", (u_long)tmp_u_int32);
             if ((ret = callback(handle, buf)) != 0)
@@ -1618,11 +1618,11 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
                 goto err;
 #endif
         /*
-		 * !!!
-		 * We don't know if the page size was the default if we're
-		 * salvaging.  It doesn't seem that interesting to have, so
-		 * we ignore it for now.
-		 */
+         * !!!
+         * We don't know if the page size was the default if we're
+         * salvaging.  It doesn't seem that interesting to have, so
+         * we ignore it for now.
+         */
     } else {
         if (F_ISSET(dbp, DB_AM_CHKSUM))
             if ((ret = callback(handle, "chksum=1\n")) != 0)

@@ -72,9 +72,9 @@ int __bam_split(DBC *dbc, void *arg, db_pgno_t *root_pgnop)
     next_pgno = PGNO_INVALID;
 
     /*
-	 * First get a lock on the metadata page, we will have to allocate
-	 * pages and cannot get a lock while we have the search tree pinned.
-	 */
+     * First get a lock on the metadata page, we will have to allocate
+     * pages and cannot get a lock while we have the search tree pinned.
+     */
 
     pgno = PGNO_BASE_MD;
     if ((ret = __db_lget(dbc, 0, pgno, DB_LOCK_WRITE, 0, &metalock)) != 0)
@@ -82,36 +82,36 @@ int __bam_split(DBC *dbc, void *arg, db_pgno_t *root_pgnop)
     root_pgno = BAM_ROOT_PGNO(dbc);
 
     /*
-	 * The locking protocol we use to avoid deadlock to acquire locks by
-	 * walking down the tree, but we do it as lazily as possible, locking
-	 * the root only as a last resort.  We expect all stack pages to have
-	 * been discarded before we're called; we discard all short-term locks.
-	 *
-	 * When __bam_split is first called, we know that a leaf page was too
-	 * full for an insert.  We don't know what leaf page it was, but we
-	 * have the key/recno that caused the problem.  We call XX_search to
-	 * reacquire the leaf page, but this time get both the leaf page and
-	 * its parent, locked.  We then split the leaf page and see if the new
-	 * internal key will fit into the parent page.  If it will, we're done.
-	 *
-	 * If it won't, we discard our current locks and repeat the process,
-	 * only this time acquiring the parent page and its parent, locked.
-	 * This process repeats until we succeed in the split, splitting the
-	 * root page as the final resort.  The entire process then repeats,
-	 * as necessary, until we split a leaf page.
-	 *
-	 * XXX
-	 * A traditional method of speeding this up is to maintain a stack of
-	 * the pages traversed in the original search.  You can detect if the
-	 * stack is correct by storing the page's LSN when it was searched and
-	 * comparing that LSN with the current one when it's locked during the
-	 * split.  This would be an easy change for this code, but I have no
-	 * numbers that indicate it's worthwhile.
-	 */
+     * The locking protocol we use to avoid deadlock to acquire locks by
+     * walking down the tree, but we do it as lazily as possible, locking
+     * the root only as a last resort.  We expect all stack pages to have
+     * been discarded before we're called; we discard all short-term locks.
+     *
+     * When __bam_split is first called, we know that a leaf page was too
+     * full for an insert.  We don't know what leaf page it was, but we
+     * have the key/recno that caused the problem.  We call XX_search to
+     * reacquire the leaf page, but this time get both the leaf page and
+     * its parent, locked.  We then split the leaf page and see if the new
+     * internal key will fit into the parent page.  If it will, we're done.
+     *
+     * If it won't, we discard our current locks and repeat the process,
+     * only this time acquiring the parent page and its parent, locked.
+     * This process repeats until we succeed in the split, splitting the
+     * root page as the final resort.  The entire process then repeats,
+     * as necessary, until we split a leaf page.
+     *
+     * XXX
+     * A traditional method of speeding this up is to maintain a stack of
+     * the pages traversed in the original search.  You can detect if the
+     * stack is correct by storing the page's LSN when it was searched and
+     * comparing that LSN with the current one when it's locked during the
+     * split.  This would be an easy change for this code, but I have no
+     * numbers that indicate it's worthwhile.
+     */
     for (dir = UP, level = LEAFLEVEL;; dir == UP ? ++level : --level) {
         /*
-		 * Acquire a page and its parent, locked.
-		 */
+         * Acquire a page and its parent, locked.
+         */
 retry:
         if ((ret = (dbc->dbtype == DB_BTREE
                         ? __bam_search(dbc, PGNO_INVALID, arg, SR_WRPAIR, level, NULL, &exact)
@@ -127,11 +127,11 @@ retry:
             *root_pgnop = cp->csp[-1].page->pgno;
 
         /*
-		 * Split the page if it still needs it (it's possible another
-		 * thread of control has already split the page).  If we are
-		 * guaranteed that two items will fit on the page, the split
-		 * is no longer necessary.
-		 */
+         * Split the page if it still needs it (it's possible another
+         * thread of control has already split the page).  If we are
+         * guaranteed that two items will fit on the page, the split
+         * is no longer necessary.
+         */
         if (2 * B_MAXSIZEONPAGE(cp->ovflsize) <=
             (db_indx_t)P_FREESPACE(dbc->dbp, cp->csp[0].page)) {
             if ((ret = __bam_stkrel(dbc, STK_NOLOCK)) != 0)
@@ -140,9 +140,9 @@ retry:
         }
 
         /*
-		 * We need to try to lock the next page so we can update
-		 * its PREV.
-		 */
+         * We need to try to lock the next page so we can update
+         * its PREV.
+         */
         if (ISLEAF(cp->csp->page) && (pgno = NEXT_PGNO(cp->csp->page)) != PGNO_INVALID) {
             TRY_LOCK(dbc, pgno, next_pgno, next_lock, DB_LOCK_WRITE, retry);
             if (ret != 0)
@@ -164,11 +164,11 @@ no_split: /* Once we've split the leaf page, we're done. */
             break;
         case DB_NEEDSPLIT:
             /*
-			 * It's possible to fail to split repeatedly, as other
-			 * threads may be modifying the tree, or the page usage
-			 * is sufficiently bad that we don't get enough space
-			 * the first time.
-			 */
+             * It's possible to fail to split repeatedly, as other
+             * threads may be modifying the tree, or the page usage
+             * is sufficiently bad that we don't get enough space
+             * the first time.
+             */
             if (dir == DOWN)
                 dir = UP;
             break;
@@ -296,9 +296,9 @@ err:
     cp->page = NULL;
 
     /*
-	 * We are done.  Put or downgrade all our locks and release
-	 * the pages.
-	 */
+     * We are done.  Put or downgrade all our locks and release
+     * the pages.
+     */
     if ((t_ret = __TLPUT(dbc, llock)) != 0 && ret == 0)
         ret = t_ret;
     if ((t_ret = __TLPUT(dbc, rlock)) != 0 && ret == 0)
@@ -340,25 +340,25 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
     ret = -1;
 
     /*
-	 * Create new left page for the split, and fill in everything
-	 * except its LSN and next-page page number.
-	 *
-	 * Create a new right page for the split, and fill in everything
-	 * except its LSN and page number.
-	 *
-	 * We malloc space for both the left and right pages, so we don't get
-	 * a new page from the underlying buffer pool until we know the split
-	 * is going to succeed.  The reason is that we can't release locks
-	 * acquired during the get-a-new-page process because metadata page
-	 * locks can't be discarded on failure since we may have modified the
-	 * free list.  So, if you assume that we're holding a write lock on the
-	 * leaf page which ran out of space and started this split (e.g., we
-	 * have already written records to the page, or we retrieved a record
-	 * from it with the DB_RMW flag set), failing in a split with both a
-	 * leaf page locked and the metadata page locked can potentially lock
-	 * up the tree badly, because we've violated the rule of always locking
-	 * down the tree, and never up.
-	 */
+     * Create new left page for the split, and fill in everything
+     * except its LSN and next-page page number.
+     *
+     * Create a new right page for the split, and fill in everything
+     * except its LSN and page number.
+     *
+     * We malloc space for both the left and right pages, so we don't get
+     * a new page from the underlying buffer pool until we know the split
+     * is going to succeed.  The reason is that we can't release locks
+     * acquired during the get-a-new-page process because metadata page
+     * locks can't be discarded on failure since we may have modified the
+     * free list.  So, if you assume that we're holding a write lock on the
+     * leaf page which ran out of space and started this split (e.g., we
+     * have already written records to the page, or we retrieved a record
+     * from it with the DB_RMW flag set), failing in a split with both a
+     * leaf page locked and the metadata page locked can potentially lock
+     * up the tree badly, because we've violated the rule of always locking
+     * down the tree, and never up.
+     */
     lp = malloc(dbp->pgsize * 2);
     ret = lp == NULL ? ENOMEM : 0;
     if (ret != 0)
@@ -373,39 +373,39 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
            TYPE(cp->page));
 
     /*
-	 * Split right.
-	 *
-	 * Only the indices are sorted on the page, i.e., the key/data pairs
-	 * aren't, so it's simpler to copy the data from the split page onto
-	 * two new pages instead of copying half the data to a new right page
-	 * and compacting the left page in place.  Since the left page can't
-	 * change, we swap the original and the allocated left page after the
-	 * split.
-	 */
+     * Split right.
+     *
+     * Only the indices are sorted on the page, i.e., the key/data pairs
+     * aren't, so it's simpler to copy the data from the split page onto
+     * two new pages instead of copying half the data to a new right page
+     * and compacting the left page in place.  Since the left page can't
+     * change, we swap the original and the allocated left page after the
+     * split.
+     */
     if ((ret = __bam_psplit(dbc, cp, lp, rp, &split)) != 0)
         goto err;
 
     /*
-	 * Test to see if we are going to be able to insert the new pages into
-	 * the parent page.  The interesting failure here is that the parent
-	 * page can't hold the new keys, and has to be split in turn, in which
-	 * case we want to release all the locks we can.
-	 */
+     * Test to see if we are going to be able to insert the new pages into
+     * the parent page.  The interesting failure here is that the parent
+     * page can't hold the new keys, and has to be split in turn, in which
+     * case we want to release all the locks we can.
+     */
     if ((ret = __bam_pinsert(dbc, pp, split, lp, rp, BPI_SPACEONLY)) != 0)
         goto err;
 
     /*
-	 * We've got everything locked down we need, and we know the split
-	 * is going to succeed.  Go and get the additional page we'll need.
-	 */
+     * We've got everything locked down we need, and we know the split
+     * is going to succeed.  Go and get the additional page we'll need.
+     */
     if ((ret = __db_new(dbc, TYPE(cp->page), &rplock, &alloc_rp)) != 0)
         goto err;
 
     /*
-	 * Prepare to fix up the previous pointer of any leaf page following
-	 * the split page.  Our caller has already write locked the page so
-	 * we can get it without deadlocking on the parent latch.
-	 */
+     * Prepare to fix up the previous pointer of any leaf page following
+     * the split page.  Our caller has already write locked the page so
+     * we can get it without deadlocking on the parent latch.
+     */
     if (ISLEAF(cp->page) && NEXT_PGNO(cp->page) != PGNO_INVALID &&
         (ret = __memp_fget(mpf, &NEXT_PGNO(cp->page), dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
                            &tp)) != 0)
@@ -415,10 +415,10 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
              cp->page->level);
 
     /*
-	 * Fix up the page numbers we didn't have before.  We have to do this
-	 * before calling __bam_pinsert because it may copy a page number onto
-	 * the parent page and it takes the page number from its page argument.
-	 */
+     * Fix up the page numbers we didn't have before.  We have to do this
+     * before calling __bam_pinsert because it may copy a page number onto
+     * the parent page and it takes the page number from its page argument.
+     */
     PGNO(rp) = NEXT_PGNO(lp) = PGNO(alloc_rp);
 
     DB_ASSERT(dbp->env, IS_DIRTY(cp->page));
@@ -452,12 +452,12 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
                                    tp == NULL ? &log_lsn : &LSN(tp), PGNO(pp->page), &LSN(pp->page),
                                    pp->indx, &log_dbt, NULL, &rentry)) != 0) {
             /*
-			 * If this is not RECNO then undo the update
-			 * to the parent page, which has not been
-			 * logged yet. This must succeed.  Renco
-			 * database trees are locked and therefore
-			 * the parent can be logged independently.
-			 */
+             * If this is not RECNO then undo the update
+             * to the parent page, which has not been
+             * logged yet. This must succeed.  Renco
+             * database trees are locked and therefore
+             * the parent can be logged independently.
+             */
             if (F_ISSET(bc, C_RECNUM) == 0) {
                 t_ret = __db_ditem_nolog(dbc, pp->page, pp->indx + 1, rentry.size);
                 DB_ASSERT(dbp->env, t_ret == 0);
@@ -481,15 +481,15 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
     }
 
     /*
-	 * Copy the left and right pages into place.  There are two paths
-	 * through here.  Either we are logging and we set the LSNs in the
-	 * logging path.  However, if we are not logging, then we do not
-	 * have valid LSNs on lp or rp.  The correct LSNs to use are the
-	 * ones on the page we got from __db_new or the one that was
-	 * originally on cp->page.  In both cases, we save the LSN from the
-	 * real database page (not a malloc'd one) and reapply it after we
-	 * do the copy.
-	 */
+     * Copy the left and right pages into place.  There are two paths
+     * through here.  Either we are logging and we set the LSNs in the
+     * logging path.  However, if we are not logging, then we do not
+     * have valid LSNs on lp or rp.  The correct LSNs to use are the
+     * ones on the page we got from __db_new or the one that was
+     * originally on cp->page.  In both cases, we save the LSN from the
+     * real database page (not a malloc'd one) and reapply it after we
+     * do the copy.
+     */
     save_lsn = alloc_rp->lsn;
     memcpy(alloc_rp, rp, LOFFSET(dbp, rp));
     memcpy((uint8_t *)alloc_rp + HOFFSET(rp), (uint8_t *)rp + HOFFSET(rp),
@@ -509,8 +509,8 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
     free(lp);
 
     /*
-	 * Success -- write the real pages back to the store.
-	 */
+     * Success -- write the real pages back to the store.
+     */
     if ((t_ret = __memp_fput(mpf, dbc->thread_info, alloc_rp, dbc->priority)) != 0 && ret == 0)
         ret = t_ret;
     if ((t_ret = __TLPUT(dbc, rplock)) != 0 && ret == 0)
@@ -542,11 +542,11 @@ err:
     (void)__memp_fput(mpf, dbc->thread_info, cp->page, dbc->priority);
 
     /*
-	 * We don't drop the left and right page locks.  If we doing dirty
-	 * reads then we need to hold the locks until we abort the transaction.
-	 * If we are not transactional, we are hosed anyway as the tree
-	 * is trashed.  It may be better not to leak the locks.
-	 */
+     * We don't drop the left and right page locks.  If we doing dirty
+     * reads then we need to hold the locks until we abort the transaction.
+     * If we are not transactional, we are hosed anyway as the tree
+     * is trashed.  It may be better not to leak the locks.
+     */
 
     if (dbc->txn == NULL)
         (void)__LPUT(dbc, rplock);
@@ -663,18 +663,18 @@ pgfmt:
         return (__db_pgfmt(dbp->env, rp->pgno));
     }
     /*
-	 * If the root page was a leaf page, change it into an internal page.
-	 * We copy the key we split on (but not the key's data, in the case of
-	 * a leaf page) to the new root page.
-	 */
+     * If the root page was a leaf page, change it into an internal page.
+     * We copy the key we split on (but not the key's data, in the case of
+     * a leaf page) to the new root page.
+     */
     root_pgno = BAM_ROOT_PGNO(dbc);
     P_INIT(rootp, dbp->pgsize, root_pgno, PGNO_INVALID, PGNO_INVALID, lp->level + 1, P_IBTREE);
 
     /*
-	 * The btree comparison code guarantees that the left-most key on any
-	 * internal btree page is never used, so it doesn't need to be filled
-	 * in.  Set the record count if necessary.
-	 */
+     * The btree comparison code guarantees that the left-most key on any
+     * internal btree page is never used, so it doesn't need to be filled
+     * in.  Set the record count if necessary.
+     */
     memset(&bi0, 0, sizeof(bi0));
     B_TSET(bi0.type, B_KEYDATA);
     bi0.pgno = lp->pgno;
@@ -790,18 +790,18 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
     nrecs = F_ISSET(cp, C_RECNUM) && !LF_ISSET(BPI_SPACEONLY) ? __bam_total(dbp, rchild) : 0;
 
     /*
-	 * Now we insert the new page's first key into the parent page, which
-	 * completes the split.  The parent points to a PAGE and a page index
-	 * offset, where the new key goes ONE AFTER the index, because we split
-	 * to the right.
-	 *
-	 * XXX
-	 * Some btree algorithms replace the key for the old page as well as
-	 * the new page.  We don't, as there's no reason to believe that the
-	 * first key on the old page is any better than the key we have, and,
-	 * in the case of a key being placed at index 0 causing the split, the
-	 * key is unavailable.
-	 */
+     * Now we insert the new page's first key into the parent page, which
+     * completes the split.  The parent points to a PAGE and a page index
+     * offset, where the new key goes ONE AFTER the index, because we split
+     * to the right.
+     *
+     * XXX
+     * Some btree algorithms replace the key for the old page as well as
+     * the new page.  We don't, as there's no reason to believe that the
+     * first key on the old page is any better than the key we have, and,
+     * in the case of a key being placed at index 0 causing the split, the
+     * key is unavailable.
+     */
     off = parent->indx + O_INDX;
     if (LF_ISSET(BPI_REPLACE))
         oldsize = TYPE(ppage) == P_IRECNO ? RINTERNAL_PSIZE
@@ -810,17 +810,17 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
         oldsize = 0;
 
     /*
-	 * Calculate the space needed on the parent page.
-	 *
-	 * Prefix trees: space hack used when inserting into BINTERNAL pages.
-	 * Retain only what's needed to distinguish between the new entry and
-	 * the LAST entry on the page to its left.  If the keys compare equal,
-	 * retain the entire key.  We ignore overflow keys, and the entire key
-	 * must be retained for the next-to-leftmost key on the leftmost page
-	 * of each level, or the search will fail.  Applicable ONLY to internal
-	 * pages that have leaf pages as children.  Further reduction of the
-	 * key between pairs of internal pages loses too much information.
-	 */
+     * Calculate the space needed on the parent page.
+     *
+     * Prefix trees: space hack used when inserting into BINTERNAL pages.
+     * Retain only what's needed to distinguish between the new entry and
+     * the LAST entry on the page to its left.  If the keys compare equal,
+     * retain the entire key.  We ignore overflow keys, and the entire key
+     * must be retained for the next-to-leftmost key on the leftmost page
+     * of each level, or the search will fail.  Applicable ONLY to internal
+     * pages that have leaf pages as children.  Further reduction of the
+     * key between pairs of internal pages loses too much information.
+     */
     switch (TYPE(child->page)) {
     case P_IBTREE:
         child_bi = GET_BINTERNAL(dbp, child->page, split);
@@ -851,9 +851,9 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
             bo.tlen = child_bo->tlen;
             if (LF_ISSET(BPI_REPLACE)) {
                 /*
-				 * Replace (compact or reverse split) needs to
-				 * copy in case the data item gets removed.
-				 */
+                 * Replace (compact or reverse split) needs to
+                 * copy in case the data item gets removed.
+                 */
                 memset(&hdr, 0, sizeof(hdr));
                 if ((ret = __db_goff(dbc, &hdr, child_bo->tlen, child_bo->pgno, &hdr.data,
                                      &hdr.size)) == 0)
@@ -886,27 +886,27 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
             nksize = child_bk->len;
 
             /*
-			 * Prefix compression:
-			 * We set t->bt_prefix to NULL if we have a comparison
-			 * callback but no prefix compression callback.  But,
-			 * if we're splitting in an off-page duplicates tree,
-			 * we still have to do some checking.  If using the
-			 * default off-page duplicates comparison routine we
-			 * can use the default prefix compression callback. If
-			 * not using the default off-page duplicates comparison
-			 * routine, we can't do any kind of prefix compression
-			 * as there's no way for an application to specify a
-			 * prefix compression callback that corresponds to its
-			 * comparison callback.
-			 *
-			 * No prefix compression if we don't have a compression
-			 * function, or the key we'd compress isn't a normal
-			 * key (for example, it references an overflow page).
-			 *
-			 * Generate a parent page key for the right child page
-			 * from a comparison of the last key on the left child
-			 * page and the first key on the right child page.
-			 */
+             * Prefix compression:
+             * We set t->bt_prefix to NULL if we have a comparison
+             * callback but no prefix compression callback.  But,
+             * if we're splitting in an off-page duplicates tree,
+             * we still have to do some checking.  If using the
+             * default off-page duplicates comparison routine we
+             * can use the default prefix compression callback. If
+             * not using the default off-page duplicates comparison
+             * routine, we can't do any kind of prefix compression
+             * as there's no way for an application to specify a
+             * prefix compression callback that corresponds to its
+             * comparison callback.
+             *
+             * No prefix compression if we don't have a compression
+             * function, or the key we'd compress isn't a normal
+             * key (for example, it references an overflow page).
+             *
+             * Generate a parent page key for the right child page
+             * from a comparison of the last key on the left child
+             * page and the first key on the right child page.
+             */
             if (F_ISSET(dbc, DBC_OPD)) {
                 if (dbp->dup_compare == __bam_defcmp)
                     func = __bam_defpfx;
@@ -996,9 +996,9 @@ noprefix:
         size = RINTERNAL_SIZE;
         data.size = 0;
         /*
-		 * For now, we are locking internal recno nodes so
-		 * use two steps.
-		 */
+         * For now, we are locking internal recno nodes so
+         * use two steps.
+         */
         if (LF_ISSET(BPI_REPLACE)) {
             if ((ret = __bam_ditem(dbc, ppage, off)) != 0)
                 return ret;
@@ -1025,9 +1025,9 @@ pgfmt:
     }
 
     /*
-	 * If a Recno or Btree with record numbers AM page, or an off-page
-	 * duplicates tree, adjust the parent page's left page record count.
-	 */
+     * If a Recno or Btree with record numbers AM page, or an off-page
+     * duplicates tree, adjust the parent page's left page record count.
+     */
     if (F_ISSET(cp, C_RECNUM) && !LF_ISSET(BPI_NORECNUM)) {
         /* Log the change. */
         if (DBC_LOGGING(dbc)) {
@@ -1064,38 +1064,38 @@ static int __bam_psplit(DBC *dbc, EPG *cp, PAGE *lp, PAGE *rp, db_indx_t *splitr
     adjust = TYPE(pp) == P_LBTREE ? P_INDX : O_INDX;
 
     /*
-	 * If we're splitting the first (last) page on a level because we're
-	 * inserting (appending) a key to it, it's likely that the data is
-	 * sorted.  Moving a single item to the new page is less work and can
-	 * push the fill factor higher than normal.  This is trivial when we
-	 * are splitting a new page before the beginning of the tree, all of
-	 * the interesting tests are against values of 0.
-	 *
-	 * Catching appends to the tree is harder.  In a simple append, we're
-	 * inserting an item that sorts past the end of the tree; the cursor
-	 * will point past the last element on the page.  But, in trees with
-	 * duplicates, the cursor may point to the last entry on the page --
-	 * in this case, the entry will also be the last element of a duplicate
-	 * set (the last because the search call specified the SR_DUPLAST flag).
-	 * The only way to differentiate between an insert immediately before
-	 * the last item in a tree or an append after a duplicate set which is
-	 * also the last item in the tree is to call the comparison function.
-	 * When splitting internal pages during an append, the search code
-	 * guarantees the cursor always points to the largest page item less
-	 * than the new internal entry.  To summarize, we want to catch three
-	 * possible index values:
-	 *
-	 *	NUM_ENT(page)		Btree/Recno leaf insert past end-of-tree
-	 *	NUM_ENT(page) - O_INDX	Btree or Recno internal insert past EOT
-	 *	NUM_ENT(page) - P_INDX	Btree leaf insert past EOT after a set
-	 *				    of duplicates
-	 *
-	 * two of which, (NUM_ENT(page) - O_INDX or P_INDX) might be an insert
-	 * near the end of the tree, and not after the end of the tree at all.
-	 * Do a simple test which might be wrong because calling the comparison
-	 * functions is expensive.  Regardless, it's not a big deal if we're
-	 * wrong, we'll do the split the right way next time.
-	 */
+     * If we're splitting the first (last) page on a level because we're
+     * inserting (appending) a key to it, it's likely that the data is
+     * sorted.  Moving a single item to the new page is less work and can
+     * push the fill factor higher than normal.  This is trivial when we
+     * are splitting a new page before the beginning of the tree, all of
+     * the interesting tests are against values of 0.
+     *
+     * Catching appends to the tree is harder.  In a simple append, we're
+     * inserting an item that sorts past the end of the tree; the cursor
+     * will point past the last element on the page.  But, in trees with
+     * duplicates, the cursor may point to the last entry on the page --
+     * in this case, the entry will also be the last element of a duplicate
+     * set (the last because the search call specified the SR_DUPLAST flag).
+     * The only way to differentiate between an insert immediately before
+     * the last item in a tree or an append after a duplicate set which is
+     * also the last item in the tree is to call the comparison function.
+     * When splitting internal pages during an append, the search code
+     * guarantees the cursor always points to the largest page item less
+     * than the new internal entry.  To summarize, we want to catch three
+     * possible index values:
+     *
+     *	NUM_ENT(page)		Btree/Recno leaf insert past end-of-tree
+     *	NUM_ENT(page) - O_INDX	Btree or Recno internal insert past EOT
+     *	NUM_ENT(page) - P_INDX	Btree leaf insert past EOT after a set
+     *				    of duplicates
+     *
+     * two of which, (NUM_ENT(page) - O_INDX or P_INDX) might be an insert
+     * near the end of the tree, and not after the end of the tree at all.
+     * Do a simple test which might be wrong because calling the comparison
+     * functions is expensive.  Regardless, it's not a big deal if we're
+     * wrong, we'll do the split the right way next time.
+     */
     off = 0;
     if (NEXT_PGNO(pp) == PGNO_INVALID && cp->indx >= NUM_ENT(pp) - adjust)
         off = NUM_ENT(pp) - adjust;
@@ -1105,26 +1105,26 @@ static int __bam_psplit(DBC *dbc, EPG *cp, PAGE *lp, PAGE *rp, db_indx_t *splitr
         goto sort;
 
     /*
-	 * Split the data to the left and right pages.  Try not to split on
-	 * an overflow key.  (Overflow keys on internal pages will slow down
-	 * searches.)  Refuse to split in the middle of a set of duplicates.
-	 *
-	 * First, find the optimum place to split.
-	 *
-	 * It's possible to try and split past the last record on the page if
-	 * there's a very large record at the end of the page.  Make sure this
-	 * doesn't happen by bounding the check at the next-to-last entry on
-	 * the page.
-	 *
-	 * Note, we try and split half the data present on the page.  This is
-	 * because another process may have already split the page and left
-	 * it half empty.  We don't try and skip the split -- we don't know
-	 * how much space we're going to need on the page, and we may need up
-	 * to half the page for a big item, so there's no easy test to decide
-	 * if we need to split or not.  Besides, if two threads are inserting
-	 * data into the same place in the database, we're probably going to
-	 * need more space soon anyway.
-	 */
+     * Split the data to the left and right pages.  Try not to split on
+     * an overflow key.  (Overflow keys on internal pages will slow down
+     * searches.)  Refuse to split in the middle of a set of duplicates.
+     *
+     * First, find the optimum place to split.
+     *
+     * It's possible to try and split past the last record on the page if
+     * there's a very large record at the end of the page.  Make sure this
+     * doesn't happen by bounding the check at the next-to-last entry on
+     * the page.
+     *
+     * Note, we try and split half the data present on the page.  This is
+     * because another process may have already split the page and left
+     * it half empty.  We don't try and skip the split -- we don't know
+     * how much space we're going to need on the page, and we may need up
+     * to half the page for a big item, so there's no easy test to decide
+     * if we need to split or not.  Besides, if two threads are inserting
+     * data into the same place in the database, we're probably going to
+     * need more space soon anyway.
+     */
     top = NUM_ENT(pp) - adjust;
     half = (dbp->pgsize - HOFFSET(pp)) / 2;
     for (nbytes = 0, off = 0; off < top && nbytes < half; ++off)
@@ -1160,11 +1160,11 @@ sort:
     splitp = off;
 
     /*
-	 * Splitp is either at or just past the optimum split point.  If the
-	 * tree type is such that we're going to promote a key to an internal
-	 * page, and our current choice is an overflow key, look for something
-	 * close by that's smaller.
-	 */
+     * Splitp is either at or just past the optimum split point.  If the
+     * tree type is such that we're going to promote a key to an internal
+     * page, and our current choice is an overflow key, look for something
+     * close by that's smaller.
+     */
     switch (TYPE(pp)) {
     case P_IBTREE:
         iflag = 1;
@@ -1198,11 +1198,11 @@ sort:
         }
 
     /*
-	 * We can't split in the middle a set of duplicates.  We know that
-	 * no duplicate set can take up more than about 25% of the page,
-	 * because that's the point where we push it off onto a duplicate
-	 * page set.  So, this loop can't be unbounded.
-	 */
+     * We can't split in the middle a set of duplicates.  We know that
+     * no duplicate set can take up more than about 25% of the page,
+     * because that's the point where we push it off onto a duplicate
+     * page set.  So, this loop can't be unbounded.
+     */
     if (TYPE(pp) == P_LBTREE && inp[splitp] == inp[splitp - adjust])
         for (cnt = 1;; ++cnt) {
             off = splitp + cnt * adjust;
@@ -1243,8 +1243,8 @@ int __bam_copy(DB *dbp, PAGE *pp, PAGE *cp, uint32_t nxt, uint32_t stop)
     cinp = P_INP(dbp, cp);
     pinp = P_INP(dbp, pp);
     /*
-	 * Nxt is the offset of the next record to be placed on the target page.
-	 */
+     * Nxt is the offset of the next record to be placed on the target page.
+     */
     for (off = 0; nxt < stop; ++nxt, ++NUM_ENT(cp), ++off) {
         switch (TYPE(pp)) {
         case P_IBTREE:
@@ -1257,9 +1257,9 @@ int __bam_copy(DB *dbp, PAGE *pp, PAGE *cp, uint32_t nxt, uint32_t stop)
             break;
         case P_LBTREE:
             /*
-			 * If we're on a key and it's a duplicate, just copy
-			 * the offset.
-			 */
+             * If we're on a key and it's a duplicate, just copy
+             * the offset.
+             */
             if (off != 0 && (nxt % P_INDX) == 0 && pinp[nxt] == pinp[nxt - P_INDX]) {
                 cinp[off] = cinp[off - P_INDX];
                 continue;

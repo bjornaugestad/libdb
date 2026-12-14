@@ -762,11 +762,11 @@ static void measure_fill(void)
     DB_BTREE_STAT *sp = NULL;
 
     /*
-	 * A FULL stat (flags 0), not DB_FAST_STAT: bt_ndata and bt_leaf_pg are
-	 * only filled by an actual tree traversal, and DB_FAST_STAT reports 0
-	 * for both.  The hot set is small, so the traversal is cheap and it runs
-	 * once, before the measured window.
-	 */
+     * A FULL stat (flags 0), not DB_FAST_STAT: bt_ndata and bt_leaf_pg are
+     * only filled by an actual tree traversal, and DB_FAST_STAT reports 0
+     * for both.  The hot set is small, so the traversal is cheap and it runs
+     * once, before the measured window.
+     */
     if (db->stat(db, NULL, &sp, 0) != 0 || sp == NULL)
         return;
     ndata = sp->bt_ndata;
@@ -804,13 +804,13 @@ int main(int argc, char **argv)
             return 1;
         }
         /*
-		 * Grow the hot set so the spread SP = hotkeys/threads stays
-		 * >= SSI_MIN_SPREAD for the LARGEST thread count -- otherwise
-		 * adjacent workers' write keys share a leaf page and deadlock.
-		 * SSI_SPREAD (the false-abort sweep) opts out deliberately: it
-		 * exists precisely to co-locate keys, so it sizes the hot set
-		 * to the ring instead.  rmw needs the whole key space as-is.
-		 */
+         * Grow the hot set so the spread SP = hotkeys/threads stays
+         * >= SSI_MIN_SPREAD for the LARGEST thread count -- otherwise
+         * adjacent workers' write keys share a leaf page and deadlock.
+         * SSI_SPREAD (the false-abort sweep) opts out deliberately: it
+         * exists precisely to co-locate keys, so it sizes the hot set
+         * to the ring instead.  rmw needs the whole key space as-is.
+         */
         for (j = 3; j < argc; j++)
             if (atoi(argv[j]) > maxthreads)
                 maxthreads = atoi(argv[j]);
@@ -835,20 +835,20 @@ int main(int argc, char **argv)
     env->set_lk_max_objects(env, 20000);
     env->set_lk_max_lockers(env, 20000);
     /*
-	 * DB_LOCK_MINWRITE deadlock detection stays on.  The write-skew
-	 * schedule is deliberately ww-conflict-free (concurrent txns write
-	 * DIFFERENT keys, each on its own leaf page), so the detector should
-	 * essentially never fire -- and the reported deadlock counter being
-	 * near zero under serializable is exactly the proof that the SSI pivot,
-	 * not the detector, is what aborts.  Keeping it on also makes the run
-	 * self-cleaning if the schedule is ever perturbed into a real cycle.
-	 */
+     * DB_LOCK_MINWRITE deadlock detection stays on.  The write-skew
+     * schedule is deliberately ww-conflict-free (concurrent txns write
+     * DIFFERENT keys, each on its own leaf page), so the detector should
+     * essentially never fire -- and the reported deadlock counter being
+     * near zero under serializable is exactly the proof that the SSI pivot,
+     * not the detector, is what aborts.  Keeping it on also makes the run
+     * self-cleaning if the schedule is ever perturbed into a real cycle.
+     */
     env->set_lk_detect(env, DB_LOCK_MINWRITE);
     /*
-	 * DB_RECOVER: a benchmark run may be killed (timeout) mid-transaction,
-	 * leaving a dirty region.  Always run recovery on open so a stale
-	 * environment is cleaned rather than hanging or crashing the next run.
-	 */
+     * DB_RECOVER: a benchmark run may be killed (timeout) mid-transaction,
+     * leaving a dirty region.  Always run recovery on open so a stale
+     * environment is cleaned rather than hanging or crashing the next run.
+     */
     if ((ret = env->open(env, env_home,
                          DB_CREATE | DB_RECOVER | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL |
                              DB_INIT_TXN | DB_THREAD | DB_MULTIVERSION,
@@ -864,9 +864,9 @@ int main(int argc, char **argv)
         goto err;
 
     /*
-	 * Seed the hot set with contiguous keys k00000000..k<hotkeys-1>, value 0,
-	 * padded.  --selfcheck seeds only slots 0..SC_B (A and B).
-	 */
+     * Seed the hot set with contiguous keys k00000000..k<hotkeys-1>, value 0,
+     * padded.  --selfcheck seeds only slots 0..SC_B (A and B).
+     */
     env->txn_begin(env, NULL, &txn, 0);
     if (do_selfcheck) {
         for (i = 0; i <= SC_B; i++)

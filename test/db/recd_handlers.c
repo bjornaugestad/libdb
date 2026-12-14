@@ -192,10 +192,10 @@ static void scenario_ovref(int do_abort)
     free(big);
 
     /*
-	 * DB->truncate must run under the txn we control so we can abort it.
-	 * truncate needs the db handle with no other refs; close+reopen with
-	 * the txn is the simplest.  Re-open the db inside the txn.
-	 */
+     * DB->truncate must run under the txn we control so we can abort it.
+     * truncate needs the db handle with no other refs; close+reopen with
+     * the txn is the simplest.  Re-open the db inside the txn.
+     */
     CHK(db->close(db, 0));
 
     CHK(dbenv->txn_begin(dbenv, NULL, &txn, 0));
@@ -327,12 +327,12 @@ static void scenario_irep(void)
     }
 
     /*
-	 * Delete a sparse pattern across the front 3/4 of the keyspace so
-	 * many leftmost pages end up mostly empty (compaction candidates)
-	 * while the smallest surviving key on each shifts.  Keep every 7th
-	 * record so pages stay partially populated and compaction merges.
-	 * Batch into committed sub-txns so we don't hold every lock at once.
-	 */
+     * Delete a sparse pattern across the front 3/4 of the keyspace so
+     * many leftmost pages end up mostly empty (compaction candidates)
+     * while the smallest surviving key on each shifts.  Keep every 7th
+     * record so pages stay partially populated and compaction merges.
+     * Batch into committed sub-txns so we don't hold every lock at once.
+     */
     txn = NULL;
     for (i = 0; i < (nrecs * 3) / 4; i++) {
         if (txn == NULL)
@@ -355,10 +355,10 @@ static void scenario_irep(void)
         CHK(txn->commit(txn, 0));
 
     /*
-	 * Compact -> merges pages, __bam_pupdate replaces separators.  Pass
-	 * NULL txn: compact runs its own bounded internal sub-transactions
-	 * (still logged) instead of holding all locks in one big txn.
-	 */
+     * Compact -> merges pages, __bam_pupdate replaces separators.  Pass
+     * NULL txn: compact runs its own bounded internal sub-transactions
+     * (still logged) instead of holding all locks in one big txn.
+     */
     memset(&c, 0, sizeof(c));
     ret = db->compact(db, NULL, NULL, NULL, &c, DB_FREE_SPACE, NULL);
     if (ret != 0) {

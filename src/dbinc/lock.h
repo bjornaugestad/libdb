@@ -145,22 +145,22 @@ typedef struct __db_lockerstripe {         /* SHARED */
     uint32_t nlockers;                     /* Lockers in use on this stripe. */
     uint32_t maxnlockers;                  /* Watermark of the above. */
     /*
-	 * Explicit tail padding rather than __attribute__((aligned)): this
-	 * struct lives in a shared region whose layout must be identical for
-	 * every attaching process and is hashed into the build signature, so
-	 * its size must be a plain function of the declaration, not of
-	 * compiler attribute support.
-	 *
-	 * The pad is COMPUTED from the fields, not hand-written. A first
-	 * version wrote pad[24] on the stated assumption that the fields are
-	 * "40 bytes on every supported platform". They are not: SH_TAILQ_HEAD
-	 * is two db_ssize_t, which is 4 bytes on ILP32, so the fields are 24
-	 * bytes there, the struct was 48, and the size check below broke the
-	 * 32-bit build (CI "ubuntu 32-bit", which is continue-on-error and so
-	 * did not fail the workflow). The assertion did its job; the pad was
-	 * wrong. DB_LOCKERSTRIPE_FIELDS is the field list, used once for the
-	 * real struct and once to measure it.
-	 */
+     * Explicit tail padding rather than __attribute__((aligned)): this
+     * struct lives in a shared region whose layout must be identical for
+     * every attaching process and is hashed into the build signature, so
+     * its size must be a plain function of the declaration, not of
+     * compiler attribute support.
+     *
+     * The pad is COMPUTED from the fields, not hand-written. A first
+     * version wrote pad[24] on the stated assumption that the fields are
+     * "40 bytes on every supported platform". They are not: SH_TAILQ_HEAD
+     * is two db_ssize_t, which is 4 bytes on ILP32, so the fields are 24
+     * bytes there, the struct was 48, and the size check below broke the
+     * 32-bit build (CI "ubuntu 32-bit", which is continue-on-error and so
+     * did not fail the workflow). The assertion did its job; the pad was
+     * wrong. DB_LOCKERSTRIPE_FIELDS is the field list, used once for the
+     * real struct and once to measure it.
+     */
     uint8_t pad[DB_CACHE_LINE_BYTES - sizeof(struct __db_lockerstripe_fields)];
 } DB_LOCKERSTRIPE;
 
@@ -198,19 +198,19 @@ typedef struct __db_lockregion { /* SHARED */
     db_timespec next_timeout; /* next time to expire a lock */
     db_mutex_t mtx_dd;        /* mutex for lock object dd list. */
     /*
-	 * Striped shared latches over the locker hash table.  The lock-get hot
-	 * path read-locks one stripe (chosen by the locker's BUCKET index) so
-	 * the per-operation reader-count atomics spread across
-	 * LOCK_LOCKER_STRIPES cache lines instead of contending on a single
-	 * rwlock counter.  A locker create or free takes its one bucket stripe
-	 * exclusive and nothing else -- that stripe owns both the bucket chain
-	 * and (since P12) the free list, ulinks list and counters the create
-	 * mutates, so there is no region-wide allocation latch on that path.
-	 * Stripe 0 remains the latch for the lock_id/cur_maxid counters and the
-	 * representative mutex for wait-time statistics.  Only the whole-table
-	 * walks (deadlock detector, failchk, stat, free-list exhaustion) still
-	 * lock all stripes exclusive.
-	 */
+     * Striped shared latches over the locker hash table.  The lock-get hot
+     * path read-locks one stripe (chosen by the locker's BUCKET index) so
+     * the per-operation reader-count atomics spread across
+     * LOCK_LOCKER_STRIPES cache lines instead of contending on a single
+     * rwlock counter.  A locker create or free takes its one bucket stripe
+     * exclusive and nothing else -- that stripe owns both the bucket chain
+     * and (since P12) the free list, ulinks list and counters the create
+     * mutates, so there is no region-wide allocation latch on that path.
+     * Stripe 0 remains the latch for the lock_id/cur_maxid counters and the
+     * representative mutex for wait-time statistics.  Only the whole-table
+     * walks (deadlock detector, failchk, stat, free-list exhaustion) still
+     * lock all stripes exclusive.
+     */
     db_mutex_t mtx_locker_stripe[LOCK_LOCKER_STRIPES];
     SH_TAILQ_HEAD(__dobj) dd_objs; /* objects with waiters */
                                    /* free locker header */
@@ -233,31 +233,31 @@ typedef struct __db_lockregion { /* SHARED */
     uint32_t lock_id;   /* Current lock(er) id to allocate. */
     uint32_t cur_maxid; /* Current max lock(er) id. */
     /*
-	 * P12 A/B SWITCH.  1 = per-stripe locker allocation (the fix); 0 = all
-	 * locker allocation state on locker_stripe[0], guarded by stripe 0,
-	 * which is the pre-P12 behaviour.  Read ONCE from the environment
-	 * (DB_NO_LOCKER_SHARD) when the region is created and stored here, not
-	 * consulted per call, for two reasons:
-	 *
-	 *  - Correctness.  Two processes sharing a region MUST agree: a locker
-	 *    created on stripe 7's free list and freed by a process that thinks
-	 *    every locker lives on stripe 0 would corrupt both lists.  Storing
-	 *    the creator's choice in the region makes every attacher inherit it.
-	 *  - Measurement.  ONE binary with a runtime switch is the only
-	 *    unconfounded way to A/B this subsystem -- see the DB_PRIVATE layout
-	 *    warning atop test/bench/run_bench.sh, where per-arm builds produced
-	 *    a 1.65x "win" that was memory layout, not code.  Both arms here run
-	 *    the same binary over the same region layout.
-	 */
+     * P12 A/B SWITCH.  1 = per-stripe locker allocation (the fix); 0 = all
+     * locker allocation state on locker_stripe[0], guarded by stripe 0,
+     * which is the pre-P12 behaviour.  Read ONCE from the environment
+     * (DB_NO_LOCKER_SHARD) when the region is created and stored here, not
+     * consulted per call, for two reasons:
+     *
+     *  - Correctness.  Two processes sharing a region MUST agree: a locker
+     *    created on stripe 7's free list and freed by a process that thinks
+     *    every locker lives on stripe 0 would corrupt both lists.  Storing
+     *    the creator's choice in the region makes every attacher inherit it.
+     *  - Measurement.  ONE binary with a runtime switch is the only
+     *    unconfounded way to A/B this subsystem -- see the DB_PRIVATE layout
+     *    warning atop test/bench/run_bench.sh, where per-arm builds produced
+     *    a 1.65x "win" that was memory layout, not code.  Both arms here run
+     *    the same binary over the same region layout.
+     */
     uint32_t locker_shard;
     db_atomic_t nsireaders; /* SSI: approximate count of live SIREAD
-					   markers held by committed readers,
-					   used only to trigger best-effort GC
-					   (__lock_sicleanup) before the count
-					   grows unbounded between checkpoints.
-					   Atomic: inc/dec happen under different
-					   partition mutexes.  Not required to be
-					   exact. */
+                       markers held by committed readers,
+                       used only to trigger best-effort GC
+                       (__lock_sicleanup) before the count
+                       grows unbounded between checkpoints.
+                       Atomic: inc/dec happen under different
+                       partition mutexes.  Not required to be
+                       exact. */
     int32_t nmodes;         /* Number of modes in conflict table. */
     DB_LOCK_STAT stat;      /* stats about locking. */
 } DB_LOCKREGION;
@@ -286,9 +286,9 @@ typedef struct __db_lockobj {       /* SHARED */
     SH_TAILQ_HEAD(__holdl) holders; /* List of held locks. */
     SH_TAILQ_HEAD(__sil) sireaders; /* List of SSI snapshot readers. */
     /* Declare room in the object to hold
-					 * typical DB lock structures so that
-					 * we do not have to allocate them from
-					 * shalloc at run-time. */
+                     * typical DB lock structures so that
+                     * we do not have to allocate them from
+                     * shalloc at run-time. */
     uint8_t objdata[sizeof(struct __db_ilock)];
 } DB_LOCKOBJ;
 
@@ -315,11 +315,11 @@ struct __db_locker { /* SHARED */
     roff_t parent_locker; /* Parent of this child. */
     SH_LIST_HEAD(_child)
     child_locker;               /* List of descendant txns;
-						   only used in a "master"
-						   txn. */
+                           only used in a "master"
+                           txn. */
     SH_LIST_ENTRY child_link;   /* Links transactions in the family;
-					   elements of the child_locker
-					   list. */
+                       elements of the child_locker
+                       list. */
     SH_TAILQ_ENTRY links;       /* Links for free and hash list. */
     SH_TAILQ_ENTRY ulinks;      /* Links in-use list. */
     SH_LIST_HEAD(_held) heldby; /* Locks held by this locker. */
@@ -388,9 +388,9 @@ struct __db_locktab {
 
 struct __db_lock { /* SHARED */
     /*
-	 * Wait on mutex to wait on lock.  You reference your own mutex with
-	 * ID 0 and others reference your mutex with ID 1.
-	 */
+     * Wait on mutex to wait on lock.  You reference your own mutex with
+     * ID 0 and others reference your mutex with ID 1.
+     */
     db_mutex_t mtx_lock;
 
     roff_t holder;              /* Who holds this lock. */

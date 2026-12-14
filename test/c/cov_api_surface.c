@@ -331,10 +331,10 @@ static void env_getters_pre_open(dbenv) DB_ENV *dbenv;
     CHK_OK(dbenv->set_event_notify(dbenv, my_event_notify));
 
     /*
-	 * --- the remaining scalar knobs: each set then get.  These getters
-	 * are mostly warm, but their pre-open arm (read from the handle, not
-	 * the region) is a distinct branch from the post-open arm.
-	 */
+     * --- the remaining scalar knobs: each set then get.  These getters
+     * are mostly warm, but their pre-open arm (read from the handle, not
+     * the region) is a distinct branch from the post-open arm.
+     */
     CHK_OK(dbenv->set_cachesize(dbenv, 0, 2 * 1024 * 1024, 1));
     CHK_OK(dbenv->get_cachesize(dbenv, &a, &b, &i));
     CHK_OK(dbenv->set_cache_max(dbenv, 0, 8 * 1024 * 1024));
@@ -397,12 +397,12 @@ static void env_getters_pre_open(dbenv) DB_ENV *dbenv;
     CHK_OK(dbenv->set_memory_init(dbenv, DB_MEM_LOGID, 20));
     CHK_OK(dbenv->get_memory_init(dbenv, DB_MEM_LOGID, &a));
     /*
-	 * NOTE: an out-of-range DB_MEM_CONFIG is NOT rejected -- the setter
-	 * switches on the enum and falls through, so a bogus value is a
-	 * silent no-op rather than EINVAL.  Driven here for the fall-through
-	 * branch, but deliberately NOT asserted as an error: that would be
-	 * asserting a behaviour the library does not promise.
-	 */
+     * NOTE: an out-of-range DB_MEM_CONFIG is NOT rejected -- the setter
+     * switches on the enum and falls through, so a bogus value is a
+     * silent no-op rather than EINVAL.  Driven here for the fall-through
+     * branch, but deliberately NOT asserted as an error: that would be
+     * asserting a behaviour the library does not promise.
+     */
     (void)dbenv->set_memory_init(dbenv, (DB_MEM_CONFIG)999, 1);
     (void)dbenv->get_memory_init(dbenv, (DB_MEM_CONFIG)999, &a);
     checks += 2;
@@ -458,27 +458,27 @@ static void env_getters_pre_open(dbenv) DB_ENV *dbenv;
     CHK_OK(dbenv->set_flags(dbenv, DB_TXN_NOWAIT, 1));
     CHK_OK(dbenv->set_flags(dbenv, DB_TXN_NOWAIT, 0));
     /*
-	 * DB_DIRECT_DB IS NOT COVERED HERE, AND MUST NOT BE COUNTED AS IF IT
-	 * WERE.  This block used to read
-	 *
-	 *	(void)dbenv->set_flags(dbenv, DB_DIRECT_DB, 1);
-	 *	(void)dbenv->set_flags(dbenv, DB_DIRECT_DB, 0);
-	 *	checks += 2;
-	 *
-	 * which drove the setter's two branches and then claimed credit for the
-	 * flag.  It could not fail while the flag was completely non-functional,
-	 * and the flag WAS: under DB_DIRECT_DB no database can be opened at all
-	 * (defect P2, rfc/0011-test-coverage-gaps.md).  Two `checks` went up and a
-	 * dead public flag shipped -- the vacuous-green pattern one layer out,
-	 * where a coverage test raises coverage without exercising behaviour.
-	 *
-	 * The setter branches are still driven, because they are real code in
-	 * this file's remit (argument validation), but `checks` is NOT
-	 * incremented and the flag's BEHAVIOUR is asserted where it belongs:
-	 * test/c/flag_behaviour.c opens a database under the flag and reads
-	 * O_DIRECT back out of /proc/self/fdinfo.  Do not re-add the counter
-	 * here; if you want DB_DIRECT_DB coverage, add it to that driver.
-	 */
+     * DB_DIRECT_DB IS NOT COVERED HERE, AND MUST NOT BE COUNTED AS IF IT
+     * WERE.  This block used to read
+     *
+     *	(void)dbenv->set_flags(dbenv, DB_DIRECT_DB, 1);
+     *	(void)dbenv->set_flags(dbenv, DB_DIRECT_DB, 0);
+     *	checks += 2;
+     *
+     * which drove the setter's two branches and then claimed credit for the
+     * flag.  It could not fail while the flag was completely non-functional,
+     * and the flag WAS: under DB_DIRECT_DB no database can be opened at all
+     * (defect P2, rfc/0011-test-coverage-gaps.md).  Two `checks` went up and a
+     * dead public flag shipped -- the vacuous-green pattern one layer out,
+     * where a coverage test raises coverage without exercising behaviour.
+     *
+     * The setter branches are still driven, because they are real code in
+     * this file's remit (argument validation), but `checks` is NOT
+     * incremented and the flag's BEHAVIOUR is asserted where it belongs:
+     * test/c/flag_behaviour.c opens a database under the flag and reads
+     * O_DIRECT back out of /proc/self/fdinfo.  Do not re-add the counter
+     * here; if you want DB_DIRECT_DB coverage, add it to that driver.
+     */
     (void)dbenv->set_flags(dbenv, DB_DIRECT_DB, 1);
     (void)dbenv->set_flags(dbenv, DB_DIRECT_DB, 0);
     CHK_OK(dbenv->set_flags(dbenv, DB_NOMMAP, 1));
@@ -491,11 +491,11 @@ static void env_getters_pre_open(dbenv) DB_ENV *dbenv;
     CHK_OK(dbenv->set_flags(dbenv, DB_YIELDCPU, 1));
     CHK_OK(dbenv->set_flags(dbenv, DB_YIELDCPU, 0));
     /*
-	 * An unknown env flag IS rejected: set_flags has an explicit OK_FLAGS
-	 * mask (env_method.c ~line 949), which for this release covers
-	 * 0x001fffff.  0x00200000 is the first bit outside it.  (Do NOT use a
-	 * low bit here -- 0x00000004 is DB_TXN_SNAPSHOT and legal.)
-	 */
+     * An unknown env flag IS rejected: set_flags has an explicit OK_FLAGS
+     * mask (env_method.c ~line 949), which for this release covers
+     * 0x001fffff.  0x00200000 is the first bit outside it.  (Do NOT use a
+     * low bit here -- 0x00000004 is DB_TXN_SNAPSHOT and legal.)
+     */
     CHK_FAILS(dbenv->set_flags(dbenv, 0x00200000, 1));
 
     /* --- verbose: each subsystem selector on and off. */
@@ -545,10 +545,10 @@ static void env_getters_pre_open(dbenv) DB_ENV *dbenv;
     CHK_OK(dbenv->get_backup_config(dbenv, DB_BACKUP_WRITE_DIRECT, &a));
     CHK_OK(dbenv->set_backup_config(dbenv, DB_BACKUP_WRITE_DIRECT, 0));
     /*
-	 * As with DB_MEM_CONFIG, an out-of-range DB_BACKUP_CONFIG falls
-	 * through the switch rather than returning EINVAL.  Drive the
-	 * fall-through; do not assert an error the API does not promise.
-	 */
+     * As with DB_MEM_CONFIG, an out-of-range DB_BACKUP_CONFIG falls
+     * through the switch rather than returning EINVAL.  Drive the
+     * fall-through; do not assert an error the API does not promise.
+     */
     (void)dbenv->set_backup_config(dbenv, (DB_BACKUP_CONFIG)999, 1);
     checks++;
 
@@ -611,21 +611,21 @@ static void env_getters_post_open(dbenv) DB_ENV *dbenv;
         CHK_TRUE(cf != NULL && nmodes > 0, "get_lk_conflicts");
     }
     /*
-	 * Per-locker lock priority: set + get.  These need a lockid that has a
-	 * LIVE locker, because __lock_set_lk_priority /
-	 * __lock_get_lk_priority call __lock_getlocker(..., create=0, ...)
-	 * and dereference the result WITHOUT a NULL check -- and
-	 * __lock_getlocker returns 0 with *retp == NULL when the id is not
-	 * found (src/lock/lock_id.c: `*retp = sh_locker;` is reached on the
-	 * not-found path when create == 0).  Passing an unused lockid here
-	 * SIGSEGVs the library at src/lock/lock_method.c:483.
-	 *
-	 * That is a real engine defect, reported in
-	 * test/coverage/FULL-COVERAGE-REPORT-4.md and NOT fixed here (src/lock
-	 * is owned by another change).  We therefore obtain a real locker id
-	 * from an open transaction so this driver covers the intended
-	 * getter/setter branches without tripping the crash.
-	 */
+     * Per-locker lock priority: set + get.  These need a lockid that has a
+     * LIVE locker, because __lock_set_lk_priority /
+     * __lock_get_lk_priority call __lock_getlocker(..., create=0, ...)
+     * and dereference the result WITHOUT a NULL check -- and
+     * __lock_getlocker returns 0 with *retp == NULL when the id is not
+     * found (src/lock/lock_id.c: `*retp = sh_locker;` is reached on the
+     * not-found path when create == 0).  Passing an unused lockid here
+     * SIGSEGVs the library at src/lock/lock_method.c:483.
+     *
+     * That is a real engine defect, reported in
+     * test/coverage/FULL-COVERAGE-REPORT-4.md and NOT fixed here (src/lock
+     * is owned by another change).  We therefore obtain a real locker id
+     * from an open transaction so this driver covers the intended
+     * getter/setter branches without tripping the crash.
+     */
     {
         DB_TXN *txn;
         uint32_t lockid;
@@ -641,14 +641,14 @@ static void env_getters_post_open(dbenv) DB_ENV *dbenv;
     }
 
     /*
-	 * --- ENV_ILLEGAL_AFTER_OPEN: these setters must refuse now.  This is
-	 * the branch every setter has and no Tcl test reaches.
-	 *
-	 * NOTE: not every setter is guarded.  set_cachesize and set_data_len
-	 * accept a post-open call (cachesize because the mpool can be resized,
-	 * data_len because it is only a print/debug bound), so they are driven
-	 * without an assertion.
-	 */
+     * --- ENV_ILLEGAL_AFTER_OPEN: these setters must refuse now.  This is
+     * the branch every setter has and no Tcl test reaches.
+     *
+     * NOTE: not every setter is guarded.  set_cachesize and set_data_len
+     * accept a post-open call (cachesize because the mpool can be resized,
+     * data_len because it is only a print/debug bound), so they are driven
+     * without an assertion.
+     */
     (void)dbenv->set_cachesize(dbenv, 0, 1048576, 1);
     (void)dbenv->set_data_len(dbenv, 128);
     checks += 2;
@@ -835,10 +835,10 @@ static void db_getters(dbenv) DB_ENV *dbenv;
     CHK_OK(dbp->get_open_flags(dbp, &a));
     CHK_TRUE((a & DB_CREATE) != 0, "DB get_open_flags");
     /*
-	 * __db_set_lk_exclusive: request (and then not require) an exclusive
-	 * database lock.  Never called; it is a handle-flag setter that must
-	 * be called before open, so the post-open call is its reject branch.
-	 */
+     * __db_set_lk_exclusive: request (and then not require) an exclusive
+     * database lock.  Never called; it is a handle-flag setter that must
+     * be called before open, so the post-open call is its reject branch.
+     */
     CHK_FAILS(dbp->set_lk_exclusive(dbp, 0));
     CHK_OK(dbp->close(dbp, 0));
 
@@ -855,9 +855,9 @@ static void db_getters(dbenv) DB_ENV *dbenv;
     CHK_OK(sdbp->set_flags(sdbp, DB_DUP));
     CHK_OK(sdbp->open(sdbp, NULL, "cov_sec.db", NULL, DB_BTREE, DB_CREATE, 0600));
     /*
-	 * associate with DB_IMMUTABLE_KEY so get_assoc_flags has a non-zero
-	 * answer.  The callback is only invoked on primary writes.
-	 */
+     * associate with DB_IMMUTABLE_KEY so get_assoc_flags has a non-zero
+     * answer.  The callback is only invoked on primary writes.
+     */
     if ((ret = dbp->associate(dbp, NULL, sdbp, NULL, DB_IMMUTABLE_KEY)) == 0) {
         a = 0;
         CHK_OK(sdbp->get_assoc_flags(sdbp, &a));
@@ -903,9 +903,9 @@ static void db_getters_standalone()
         dbp->open(dbp, NULL, "COVAPI_TESTDIR/cov_standalone.db", NULL, DB_BTREE, DB_CREATE, 0600));
 
     /*
-	 * A standalone handle is not transactional -- __db_get_transactional's
-	 * false arm.
-	 */
+     * A standalone handle is not transactional -- __db_get_transactional's
+     * false arm.
+     */
     CHK_EQ(dbp->get_transactional(dbp), 0, "standalone get_transactional");
 
     /* Put/get with application-owned result memory. */
@@ -1000,11 +1000,11 @@ static void txn_getters(dbenv) DB_ENV *dbenv;
     CHK_OK(dbp->put(dbp, txn, &key, &data, 0));
     CHK_OK(txn->commit(txn, 0));
     /*
-	 * __txn_applied_pp on a token from a NON-replication env.  In an env
-	 * with no DB_INIT_REP the token carries gen 0; txn_applied answers
-	 * immediately rather than rejecting, so drive it without asserting
-	 * the sign of the answer -- the branch is the point.
-	 */
+     * __txn_applied_pp on a token from a NON-replication env.  In an env
+     * with no DB_INIT_REP the token carries gen 0; txn_applied answers
+     * immediately rather than rejecting, so drive it without asserting
+     * the sign of the answer -- the branch is the point.
+     */
     (void)dbenv->txn_applied(dbenv, &token, 0, 0);
     checks++;
     CHK_OK(dbp->close(dbp, 0));
@@ -1037,16 +1037,16 @@ static void err_helpers(dbenv) DB_ENV *dbenv;
     checks += 2;
 
     /*
-	 * __db_unknown_flag / __db_unknown_type: reached by handing the API a
-	 * flag or type it does not know.  db_create + open with a bogus type
-	 * is the cleanest route to __db_unknown_type.
-	 */
+     * __db_unknown_flag / __db_unknown_type: reached by handing the API a
+     * flag or type it does not know.  db_create + open with a bogus type
+     * is the cleanest route to __db_unknown_type.
+     */
     CHK_OK(db_create(&dbp, dbenv, 0));
     CHK_FAILS(dbp->open(dbp, NULL, "cov_bogus.db", NULL, (DBTYPE)999, DB_CREATE, 0600));
     CHK_OK(dbp->close(dbp, 0));
 
     /* __db_not_txn_env: a txn operation in an env with no DB_INIT_TXN is
-	 * driven by the no-txn env in main(). */
+     * driven by the no-txn env in main(). */
 }
 
 /*
@@ -1141,22 +1141,22 @@ static void cds_group()
         /* __cdsgroup_id. */
         CHK_TRUE(cds->id(cds) != 0, "cdsgroup id");
         /*
-		 * __cdsgroup_notsup: a CDS group is not a real transaction, so
-		 * most DB_TXN methods must refuse.
-		 *
-		 * FINDING (reported, not fixed): __cdsgroup_begin
-		 * (src/db/db_cds.c ~line 155) installs only EIGHT of DB_TXN's
-		 * TWELVE methods -- abort, commit, discard, id, prepare,
-		 * get_name, set_name, set_timeout.  get_priority,
-		 * set_priority, set_commit_token and set_txn_lsnp are left as
-		 * NULL function pointers, so an application calling any of
-		 * those on a CDS group handle jumps to address 0 (verified:
-		 * SIGSEGV at 0x0 with cds_group() on the stack) instead of
-		 * getting the DB_OPNOTSUP that __cdsgroup_notsup exists to
-		 * return.  See test/coverage/FULL-COVERAGE-REPORT-4.md.
-		 *
-		 * Only the installed methods are called here.
-		 */
+         * __cdsgroup_notsup: a CDS group is not a real transaction, so
+         * most DB_TXN methods must refuse.
+         *
+         * FINDING (reported, not fixed): __cdsgroup_begin
+         * (src/db/db_cds.c ~line 155) installs only EIGHT of DB_TXN's
+         * TWELVE methods -- abort, commit, discard, id, prepare,
+         * get_name, set_name, set_timeout.  get_priority,
+         * set_priority, set_commit_token and set_txn_lsnp are left as
+         * NULL function pointers, so an application calling any of
+         * those on a CDS group handle jumps to address 0 (verified:
+         * SIGSEGV at 0x0 with cds_group() on the stack) instead of
+         * getting the DB_OPNOTSUP that __cdsgroup_notsup exists to
+         * return.  See test/coverage/FULL-COVERAGE-REPORT-4.md.
+         *
+         * Only the installed methods are called here.
+         */
         CHK_FAILS(cds->prepare(cds, (uint8_t *)"0123456789012345678901234567890123456789"));
         CHK_FAILS(cds->set_timeout(cds, 1000, DB_SET_TXN_TIMEOUT));
         /* get_name / set_name are installed but return DB_OPNOTSUP. */
@@ -1168,11 +1168,11 @@ static void cds_group()
         CHK_OK(cds->commit(cds, 0));
 
         /*
-		 * __cdsgroup_abort: also a notsup stub -- a CDS group cannot be
-		 * rolled back (there is no undo), so abort() returns
-		 * DB_OPNOTSUP and the group must still be released with
-		 * commit().  Both calls are driven here.
-		 */
+         * __cdsgroup_abort: also a notsup stub -- a CDS group cannot be
+         * rolled back (there is no undo), so abort() returns
+         * DB_OPNOTSUP and the group must still be released with
+         * commit().  Both calls are driven here.
+         */
         cds = NULL;
         if (dbenv->cdsgroup_begin(dbenv, &cds) == 0 && cds != NULL) {
             CHK_FAILS(cds->abort(cds));

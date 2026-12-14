@@ -231,9 +231,9 @@ const FN *__db_get_seq_flags_fn()
     static const FN __db_seq_flags_fn[] = {{0, NULL}};
 
     /*
-	 * !!!
-	 * The Tcl API uses this interface, stub it off.
-	 */
+     * !!!
+     * The Tcl API uses this interface, stub it off.
+     */
     return __db_seq_flags_fn;
 }
 #endif /* !HAVE_STATISTICS */

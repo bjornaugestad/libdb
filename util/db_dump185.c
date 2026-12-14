@@ -37,12 +37,12 @@ typedef struct hashhdr185 { /* Disk resident portion */
     int ssize;              /* Segment Size */
     int sshift;             /* Segment shift */
     int ovfl_point;         /* Where overflow pages are being
-					 * allocated */
+                     * allocated */
     int last_freed;         /* Last overflow page freed */
     int max_bucket;         /* ID of Maximum bucket in use */
     int high_mask;          /* Mask to modulo into entire table */
     int low_mask;           /* Mask to modulo into lower half of
-					 * table */
+                     * table */
     int ffactor;            /* Fill factor */
     int nkeys;              /* Number of keys in hash table */
 } HASHHDR185;
@@ -220,10 +220,10 @@ char *argv[];
         db_btree(dbp, pflag);
 
     /*
-	 * !!!
-	 * DB 1.85 DBTs are a subset of DB 2.0 DBTs, so we just use the
-	 * new dump/print routines.
-	 */
+     * !!!
+     * DB 1.85 DBTs are a subset of DB 2.0 DBTs, so we just use the
+     * new dump/print routines.
+     */
     if (pflag)
         while (!(rval = dbp->seq(dbp, &key, &data, R_NEXT))) {
             dbt_print(&key);

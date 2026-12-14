@@ -341,10 +341,10 @@ done:
         ret = 1;
     }
     /*
-	 * The leak signature: the counts track the cycle count.  A plateau or
-	 * sawtooth has equal peaks in both halves of the run; a per-transaction
-	 * leak makes the second half's peak strictly larger.
-	 */
+     * The leak signature: the counts track the cycle count.  A plateau or
+     * sawtooth has equal peaks in both halves of the run; a per-transaction
+     * leak makes the second half's peak strictly larger.
+     */
     if (first_mvcc != 0 && second_mvcc > first_mvcc) {
         fprintf(stderr,
                 "FAIL: peak \"txn mvcc\" mutexes rose from %lu "

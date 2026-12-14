@@ -41,10 +41,10 @@ extern "C" {
 /* Sliding-window event counter over the last `window` ticks, bucketed. */
 #define ADC_BUCKETS 16
 typedef struct {
-	uint64_t	window;			/* total window length in ticks */
-	uint64_t	bucket_span;		/* window / ADC_BUCKETS (>=1) */
-	uint64_t	epoch[ADC_BUCKETS];	/* bucket index currently stored */
-	uint64_t	count[ADC_BUCKETS];	/* events in that bucket */
+    uint64_t	window;			/* total window length in ticks */
+    uint64_t	bucket_span;		/* window / ADC_BUCKETS (>=1) */
+    uint64_t	epoch[ADC_BUCKETS];	/* bucket index currently stored */
+    uint64_t	count[ADC_BUCKETS];	/* events in that bucket */
 } adc_roll;
 
 void	 adc_roll_init(adc_roll *, uint64_t window);
@@ -57,22 +57,22 @@ int	 adc_cooldown_ok(uint64_t last, uint64_t now, uint64_t cooldown);
 
 /* ----- STRUCTURE axis ----- */
 typedef enum {
-	ADC_SINGLE = 0,		/* direct single index, no LSM overhead */
-	ADC_HYBRID = 1,		/* memtable + one persistent index */
-	ADC_MULTILEVEL = 2	/* full multi-level LSM */
+    ADC_SINGLE = 0,		/* direct single index, no LSM overhead */
+    ADC_HYBRID = 1,		/* memtable + one persistent index */
+    ADC_MULTILEVEL = 2	/* full multi-level LSM */
 } adc_mode;
 
 typedef struct {
-	adc_roll	writes;
-	adc_roll	reads;		/* reserved for read-aware tuning */
-	adc_mode	mode;
-	uint64_t	last_switch;
-	uint64_t	cooldown;
-	/* write-rate thresholds (events per window); spawn > collapse = hysteresis */
-	uint64_t	spawn_hybrid;	/* SINGLE   -> HYBRID     */
-	uint64_t	spawn_multi;	/* HYBRID   -> MULTILEVEL */
-	uint64_t	collapse_hybrid;/* MULTILEVEL -> HYBRID   */
-	uint64_t	collapse_single;/* HYBRID   -> SINGLE     */
+    adc_roll	writes;
+    adc_roll	reads;		/* reserved for read-aware tuning */
+    adc_mode	mode;
+    uint64_t	last_switch;
+    uint64_t	cooldown;
+    /* write-rate thresholds (events per window); spawn > collapse = hysteresis */
+    uint64_t	spawn_hybrid;	/* SINGLE   -> HYBRID     */
+    uint64_t	spawn_multi;	/* HYBRID   -> MULTILEVEL */
+    uint64_t	collapse_hybrid;/* MULTILEVEL -> HYBRID   */
+    uint64_t	collapse_single;/* HYBRID   -> SINGLE     */
 } adc_structure;
 
 void	 adc_structure_init(adc_structure *, uint64_t window, uint64_t cooldown);
@@ -83,22 +83,22 @@ adc_mode adc_structure_eval(adc_structure *, uint64_t now);
 
 /* ----- POLICY axis (per segment) ----- */
 typedef enum {
-	ADC_LEVELED = 0,	/* read-optimized: low read amplification */
-	ADC_TIERED = 1		/* write-optimized: low write amplification */
+    ADC_LEVELED = 0,	/* read-optimized: low read amplification */
+    ADC_TIERED = 1		/* write-optimized: low write amplification */
 } adc_policy;
 
 typedef struct {
-	adc_roll	reads;
-	adc_roll	writes;
-	adc_policy	policy;
-	uint64_t	last_switch;
-	uint64_t	cooldown;
-	/* switch when one side exceeds the other by this ratio (percent, e.g. 150). */
-	uint64_t	ratio_pct;
+    adc_roll	reads;
+    adc_roll	writes;
+    adc_policy	policy;
+    uint64_t	last_switch;
+    uint64_t	cooldown;
+    /* switch when one side exceeds the other by this ratio (percent, e.g. 150). */
+    uint64_t	ratio_pct;
 } adc_segment;
 
 void	 adc_segment_init(adc_segment *, uint64_t window, uint64_t cooldown,
-	    adc_policy initial);
+        adc_policy initial);
 void	 adc_segment_record_read(adc_segment *, uint64_t now);
 void	 adc_segment_record_write(adc_segment *, uint64_t now);
 adc_policy adc_segment_eval(adc_segment *, uint64_t now);

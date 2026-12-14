@@ -23,13 +23,13 @@ int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhp
     u_int nrepeat, retries;
     int fcntl_flags, ret;
     /*
-	 * Allocate the file handle and copy the file name.  We generally only
-	 * use the name for verbose or error messages, but on systems where we
-	 * can't unlink temporary files immediately, we use the name to unlink
-	 * the temporary file when the file handle is closed.
-	 *
-	 * Lock the ENV handle and insert the new file handle on the list.
-	 */
+     * Allocate the file handle and copy the file name.  We generally only
+     * use the name for verbose or error messages, but on systems where we
+     * can't unlink temporary files immediately, we use the name to unlink
+     * the temporary file when the file handle is closed.
+     *
+     * Lock the ENV handle and insert the new file handle on the list.
+     */
     if ((ret = __os_calloc(env, 1, sizeof(DB_FH), &fhp)) != 0)
         return ret;
     if ((ret = __os_strdup(env, name, &fhp->name)) != 0)
@@ -55,14 +55,14 @@ int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhp
         ret = 0;
 #ifdef __VMS
         /*
-		 * !!!
-		 * Open with full sharing on VMS.
-		 *
-		 * We use these flags because they are the ones set by the VMS
-		 * CRTL mmap() call when it opens a file, and we have to be
-		 * able to open files that mmap() has previously opened, e.g.,
-		 * when we're joining already existing DB regions.
-		 */
+         * !!!
+         * Open with full sharing on VMS.
+         *
+         * We use these flags because they are the ones set by the VMS
+         * CRTL mmap() call when it opens a file, and we have to be
+         * able to open files that mmap() has previously opened, e.g.,
+         * when we're joining already existing DB regions.
+         */
         fhp->fd = open(name, flags, mode, "shr=get,put,upd,del,upi");
 #else
         fhp->fd = open(name, flags, mode);
@@ -77,20 +77,20 @@ int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhp
         case ENFILE:
         case ENOSPC:
             /*
-			 * If it's a "temporary" error, we retry up to 3 times,
-			 * waiting up to 12 seconds.  While it's not a problem
-			 * if we can't open a database, an inability to open a
-			 * log file is cause for serious dismay.
-			 */
+             * If it's a "temporary" error, we retry up to 3 times,
+             * waiting up to 12 seconds.  While it's not a problem
+             * if we can't open a database, an inability to open a
+             * log file is cause for serious dismay.
+             */
             __os_yield(env, nrepeat * 2, 0);
             break;
         case EAGAIN:
         case EBUSY:
         case EINTR:
             /*
-			 * If an EAGAIN, EBUSY or EINTR, retry immediately for
-			 * DB_RETRY times.
-			 */
+             * If an EAGAIN, EBUSY or EINTR, retry immediately for
+             * DB_RETRY times.
+             */
             if (++retries < DB_RETRY)
                 --nrepeat;
             break;
@@ -138,9 +138,9 @@ int __os_closehandle(ENV *env, DB_FH *fhp)
     ret = 0;
 
     /*
-	 * If we linked the DB_FH handle into the ENV, it needs to be
-	 * unlinked.
-	 */
+     * If we linked the DB_FH handle into the ENV, it needs to be
+     * unlinked.
+     */
     DB_ASSERT(env, env != NULL || !F_ISSET(fhp, DB_FH_ENVLINK));
 
     if (env != NULL) {
@@ -150,9 +150,9 @@ int __os_closehandle(ENV *env, DB_FH *fhp)
 
         if (F_ISSET(fhp, DB_FH_ENVLINK)) {
             /*
-			 * Lock the ENV handle and remove this file
-			 * handle from the list.
-			 */
+             * Lock the ENV handle and remove this file
+             * handle from the list.
+             */
             MUTEX_LOCK(env, env->mtx_env);
             TAILQ_REMOVE(&env->fdlist, fhp, q);
             MUTEX_UNLOCK(env, env->mtx_env);

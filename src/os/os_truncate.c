@@ -25,9 +25,9 @@ int __os_truncate(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize)
     dbenv = env == NULL ? NULL : env->dbenv;
 
     /*
-	 * Truncate a file so that "pgno" is discarded from the end of the
-	 * file.
-	 */
+     * Truncate a file so that "pgno" is discarded from the end of the
+     * file.
+     */
     offset = (off_t)pgsize * pgno;
 
     if (dbenv != NULL && FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))

@@ -32,9 +32,9 @@ int __ham_30_hashmeta(DB *dbp, char *real_name, uint8_t * obuf)
     oldmeta = (HASHHDR *)obuf;
 
     /*
-	 * The first 32 bytes are similar.  The only change is the version
-	 * and that we removed the ovfl_point and have the page type now.
-	 */
+     * The first 32 bytes are similar.  The only change is the version
+     * and that we removed the ovfl_point and have the page type now.
+     */
 
     newmeta.dbmeta.lsn = oldmeta->lsn;
     newmeta.dbmeta.pgno = oldmeta->pgno;
@@ -58,11 +58,11 @@ int __ham_30_hashmeta(DB *dbp, char *real_name, uint8_t * obuf)
     newmeta.h_charkey = oldmeta->h_charkey;
 
     /*
-	 * There was a bug in 2.X versions where the nelem could go negative.
-	 * In general, this is considered "bad."  If it does go negative
-	 * (that is, very large and positive), we'll die trying to dump and
-	 * load this database.  So, let's see if we can fix it here.
-	 */
+     * There was a bug in 2.X versions where the nelem could go negative.
+     * In general, this is considered "bad."  If it does go negative
+     * (that is, very large and positive), we'll die trying to dump and
+     * load this database.  So, let's see if we can fix it here.
+     */
     nelem = newmeta.nelem;
     fillf = newmeta.ffactor;
     maxb = newmeta.max_bucket;
@@ -71,12 +71,12 @@ int __ham_30_hashmeta(DB *dbp, char *real_name, uint8_t * obuf)
         newmeta.nelem = 0;
 
     /*
-	 * We now have to convert the spares array.  The old spares array
-	 * contained the total number of extra pages allocated prior to
-	 * the bucket that begins the next doubling.  The new spares array
-	 * contains the page number of the first bucket in the next doubling
-	 * MINUS the bucket number of that bucket.
-	 */
+     * We now have to convert the spares array.  The old spares array
+     * contained the total number of extra pages allocated prior to
+     * the bucket that begins the next doubling.  The new spares array
+     * contains the page number of the first bucket in the next doubling
+     * MINUS the bucket number of that bucket.
+     */
     o_spares = oldmeta->spares;
     n_spares = newmeta.spares;
     max_entry = __db_log2(maxb + 1); /* highest spares entry in use */
@@ -118,23 +118,23 @@ int __ham_30_sizefix(DB *dbp, DB_FH * fhp, char *realname, uint8_t * metabuf)
     pagesize = meta->dbmeta.pagesize;
 
     /*
-	 * Get the last page number.  To do this, we'll need dbp->pgsize
-	 * to be set right, so slam it into place.
-	 */
+     * Get the last page number.  To do this, we'll need dbp->pgsize
+     * to be set right, so slam it into place.
+     */
     dbp->pgsize = pagesize;
     if ((ret = __db_lastpgno(dbp, realname, fhp, &last_actual)) != 0)
         return ret;
 
     /*
-	 * The last bucket in the doubling is equal to high_mask;  calculate
-	 * the page number that implies.
-	 */
+     * The last bucket in the doubling is equal to high_mask;  calculate
+     * the page number that implies.
+     */
     last_desired = BS_TO_PAGE(meta->high_mask, meta->spares);
 
     /*
-	 * If last_desired > last_actual, we need to grow the file.  Write
-	 * a zeroed page where last_desired would go.
-	 */
+     * If last_desired > last_actual, we need to grow the file.  Write
+     * a zeroed page where last_desired would go.
+     */
     if (last_desired > last_actual) {
         if ((ret = __os_seek(env, fhp, last_desired, pagesize, 0)) != 0)
             return ret;
@@ -157,9 +157,9 @@ int __ham_31_hashmeta(DB *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAG
     oldmeta = (HMETA30 *)h;
 
     /*
-	 * Copy the fields down the page.
-	 * The fields may overlap so start at the bottom and use memmove().
-	 */
+     * Copy the fields down the page.
+     * The fields may overlap so start at the bottom and use memmove().
+     */
     memmove(newmeta->spares, oldmeta->spares, sizeof(oldmeta->spares));
     newmeta->h_charkey = oldmeta->h_charkey;
     newmeta->nelem = oldmeta->nelem;

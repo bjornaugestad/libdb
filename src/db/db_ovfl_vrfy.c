@@ -117,9 +117,9 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
         return DB_VERIFY_BAD;
 
     /*
-	 * Check the first prev_pgno;  it ought to be PGNO_INVALID,
-	 * since there's no prev page.
-	 */
+     * Check the first prev_pgno;  it ought to be PGNO_INVALID,
+     * since there's no prev page.
+     */
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
         return ret;
 
@@ -144,14 +144,14 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
 
     for (;;) {
         /*
-		 * We may have seen this page elsewhere, if the overflow entry
-		 * has been promoted to an internal page;  we just want to
-		 * make sure that each overflow page is seen exactly as many
-		 * times as its refcount dictates.
-		 *
-		 * Note that this code also serves to keep us from looping
-		 * infinitely if there's a cycle in an overflow chain.
-		 */
+         * We may have seen this page elsewhere, if the overflow entry
+         * has been promoted to an internal page;  we just want to
+         * make sure that each overflow page is seen exactly as many
+         * times as its refcount dictates.
+         *
+         * Note that this code also serves to keep us from looping
+         * infinitely if there's a cycle in an overflow chain.
+         */
         if ((ret = __db_vrfy_pgset_get(pgset, vdp->thread_info, vdp->txn, pgno, &seen_cnt)) != 0)
             goto err;
         if ((uint32_t)seen_cnt > refcount) {
@@ -166,29 +166,29 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
             goto err;
 
         /*
-		 * Each overflow page can be referenced multiple times,
-		 * because it's possible for overflow Btree keys to get
-		 * promoted to internal pages.  We want to make sure that
-		 * each page is referenced from a Btree leaf (or Hash data
-		 * page, which we consider a "leaf" here) exactly once; if
-		 * the parent was a leaf, set a flag to indicate that we've
-		 * seen this page in a leaf context.
-		 *
-		 * If the parent is not a leaf--in which case it's a Btree
-		 * internal page--we don't need to bother doing any further
-		 * verification, as we'll do it when we hit the leaf (or
-		 * complain that we never saw the leaf).  Only the first
-		 * page in an overflow chain should ever have a refcount
-		 * greater than 1, and the combination of the LEAFSEEN check
-		 * and the fact that we bail after the first page for
-		 * non-leaves should ensure this.
-		 *
-		 * Note that each "child" of a page, such as an overflow page,
-		 * is stored and verified in a structure check exactly once,
-		 * so this code does not need to contend with the fact that
-		 * overflow chains used as Btree duplicate keys may be
-		 * referenced multiply from a single Btree leaf page.
-		 */
+         * Each overflow page can be referenced multiple times,
+         * because it's possible for overflow Btree keys to get
+         * promoted to internal pages.  We want to make sure that
+         * each page is referenced from a Btree leaf (or Hash data
+         * page, which we consider a "leaf" here) exactly once; if
+         * the parent was a leaf, set a flag to indicate that we've
+         * seen this page in a leaf context.
+         *
+         * If the parent is not a leaf--in which case it's a Btree
+         * internal page--we don't need to bother doing any further
+         * verification, as we'll do it when we hit the leaf (or
+         * complain that we never saw the leaf).  Only the first
+         * page in an overflow chain should ever have a refcount
+         * greater than 1, and the combination of the LEAFSEEN check
+         * and the fact that we bail after the first page for
+         * non-leaves should ensure this.
+         *
+         * Note that each "child" of a page, such as an overflow page,
+         * is stored and verified in a structure check exactly once,
+         * so this code does not need to contend with the fact that
+         * overflow chains used as Btree duplicate keys may be
+         * referenced multiply from a single Btree leaf page.
+         */
         if (LF_ISSET(DB_ST_OVFL_LEAF)) {
             if (F_ISSET(pip, VRFY_OVFL_LEAFSEEN)) {
                 EPRINT(
@@ -203,20 +203,20 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
         }
 
         /*
-		 * We want to verify each overflow chain only once, and
-		 * although no chain should be linked more than once from a
-		 * leaf page, we can't guarantee that it'll be linked that
-		 * once if it's linked from an internal page and the key
-		 * is gone.
-		 *
-		 * seen_cnt is the number of times we'd encountered this page
-		 * before calling this function.
-		 */
+         * We want to verify each overflow chain only once, and
+         * although no chain should be linked more than once from a
+         * leaf page, we can't guarantee that it'll be linked that
+         * once if it's linked from an internal page and the key
+         * is gone.
+         *
+         * seen_cnt is the number of times we'd encountered this page
+         * before calling this function.
+         */
         if (seen_cnt == 0) {
             /*
-			 * Keep a running tab on how much of the item we've
-			 * seen.
-			 */
+             * Keep a running tab on how much of the item we've
+             * seen.
+             */
             tlen -= pip->olen;
 
             /* Send the application feedback about our progress. */
@@ -232,9 +232,9 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
             break;
 
         /*
-		 * We've already checked this when we saved it, but just
-		 * to be sure...
-		 */
+         * We've already checked this when we saved it, but just
+         * to be sure...
+         */
         if (!IS_VALID_PGNO(next)) {
             EPRINT((env,
                     DB_STR_A("0681", "Page %lu: bad next_pgno %lu on overflow page", "%lu %lu"),
@@ -253,9 +253,9 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
                     (u_long)next, (u_long)pip->prev_pgno, (u_long)pgno));
             isbad = 1;
             /*
-			 * It's safe to continue because we have separate
-			 * cycle detection.
-			 */
+             * It's safe to continue because we have separate
+             * cycle detection.
+             */
         }
 
         pgno = next;
@@ -298,11 +298,11 @@ int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *bu
     DB_ASSERT(dbp->env, bufsz != NULL);
 
     /*
-	 * Back up to the start of the overflow chain (if necessary) via the
-	 * prev pointer of the overflow page.  This guarantees we transverse the
-	 * longest possible chains of overflow pages and won't be called again
-	 * with a pgno earlier in the chain, stepping on ourselves.
-	 */
+     * Back up to the start of the overflow chain (if necessary) via the
+     * prev pointer of the overflow page.  This guarantees we transverse the
+     * longest possible chains of overflow pages and won't be called again
+     * with a pgno earlier in the chain, stepping on ourselves.
+     */
     for (;;) {
         if ((ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &h)) != 0)
             return ret;
@@ -322,9 +322,9 @@ int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *bu
 
     while ((pgno != PGNO_INVALID) && (IS_VALID_PGNO(pgno))) {
         /*
-		 * Mark that we're looking at this page;  if we've seen it
-		 * already, quit.
-		 */
+         * Mark that we're looking at this page;  if we've seen it
+         * already, quit.
+         */
         if ((ret = __db_salvage_markdone(vdp, pgno)) != 0)
             break;
 
@@ -332,9 +332,9 @@ int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *bu
             break;
 
         /*
-		 * Make sure it's really an overflow page, unless we're
-		 * being aggressive, in which case we pretend it is.
-		 */
+         * Make sure it's really an overflow page, unless we're
+         * being aggressive, in which case we pretend it is.
+         */
         if (!LF_ISSET(DB_AGGRESSIVE) && TYPE(h) != P_OVERFLOW) {
             ret = DB_VERIFY_BAD;
             break;
@@ -347,8 +347,8 @@ int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *bu
             bytes = dbp->pgsize - P_OVERHEAD(dbp);
 
         /*
-		 * Realloc if buf is too small
-		 */
+         * Realloc if buf is too small
+         */
         if (bytesgot + bytes > *bufsz) {
             if ((ret = __os_realloc(dbp->env, bytesgot + bytes, buf)) != 0)
                 break;
@@ -368,9 +368,9 @@ int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *bu
     }
 
     /*
-	 * If we're being aggressive, salvage a partial datum if there
-	 * was an error somewhere along the way.
-	 */
+     * If we're being aggressive, salvage a partial datum if there
+     * was an error somewhere along the way.
+     */
     if (ret == 0 || LF_ISSET(DB_AGGRESSIVE)) {
         dbt->size = bytesgot;
         dbt->data = *(void **)buf;

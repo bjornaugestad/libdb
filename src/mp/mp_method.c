@@ -22,15 +22,15 @@
 int __memp_env_create(DB_ENV *dbenv)
 {
     /*
-	 * !!!
-	 * Our caller has not yet had the opportunity to reset the panic
-	 * state or turn off mutex locking, and so we can neither check
-	 * the panic state or acquire a mutex in the DB_ENV create path.
-	 *
-	 * We default to 32 8K pages.  We don't default to a flat 256K, because
-	 * we want to include the size of the buffer header which can vary
-	 * from system to system.
-	 */
+     * !!!
+     * Our caller has not yet had the opportunity to reset the panic
+     * state or turn off mutex locking, and so we can neither check
+     * the panic state or acquire a mutex in the DB_ENV create path.
+     *
+     * We default to 32 8K pages.  We don't default to a flat 256K, because
+     * we want to include the size of the buffer header which can vary
+     * from system to system.
+     */
     dbenv->mp_bytes = 32 * ((8 * 1024) + sizeof(BH)) + 37 * sizeof(DB_MPOOL_HASH);
     dbenv->mp_ncache = 1;
 
@@ -106,9 +106,9 @@ int __memp_set_cachesize(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes, int arg
     ncache = arg_ncache <= 0 ? 1 : (u_int)arg_ncache;
 
     /*
-	 * You can only store 4GB-1 in an unsigned 32-bit value, so correct for
-	 * applications that specify 4GB cache sizes -- we know what they meant.
-	 */
+     * You can only store 4GB-1 in an unsigned 32-bit value, so correct for
+     * applications that specify 4GB cache sizes -- we know what they meant.
+     */
     if (sizeof(roff_t) == 4 && gbytes / ncache == 4 && bytes == 0) {
         --gbytes;
         bytes = GIGABYTE - 1;
@@ -118,12 +118,12 @@ int __memp_set_cachesize(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes, int arg
     }
 
     /*
-	 * !!!
-	 * With 32-bit region offsets, individual cache regions must be smaller
-	 * than 4GB.  Also, cache sizes larger than 10TB would cause 32-bit
-	 * wrapping in the calculation of the number of hash buckets.  See
-	 * __memp_open for details.
-	 */
+     * !!!
+     * With 32-bit region offsets, individual cache regions must be smaller
+     * than 4GB.  Also, cache sizes larger than 10TB would cause 32-bit
+     * wrapping in the calculation of the number of hash buckets.  See
+     * __memp_open for details.
+     */
     if (!F_ISSET(env, ENV_OPEN_CALLED)) {
         if (sizeof(roff_t) <= 4 && gbytes / ncache >= 4) {
             __db_errx(env, DB_STR("3003", "individual cache size too large: maximum is 4GB"));
@@ -136,16 +136,16 @@ int __memp_set_cachesize(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes, int arg
     }
 
     /*
-	 * If the application requested less than 500Mb, increase the cachesize
-	 * by 25% and factor in the size of the hash buckets to account for our
-	 * overhead.  (I'm guessing caches over 500Mb are specifically sized,
-	 * that is, it's a large server and the application actually knows how
-	 * much memory is available.  We only document the 25% overhead number,
-	 * not the hash buckets, but I don't see a reason to confuse the issue,
-	 * it shouldn't matter to an application.)
-	 *
-	 * There is a minimum cache size, regardless.
-	 */
+     * If the application requested less than 500Mb, increase the cachesize
+     * by 25% and factor in the size of the hash buckets to account for our
+     * overhead.  (I'm guessing caches over 500Mb are specifically sized,
+     * that is, it's a large server and the application actually knows how
+     * much memory is available.  We only document the 25% overhead number,
+     * not the hash buckets, but I don't see a reason to confuse the issue,
+     * it shouldn't matter to an application.)
+     *
+     * There is a minimum cache size, regardless.
+     */
     if (gbytes == 0) {
         if (bytes < 500 * MEGABYTE)
             bytes += (bytes / 4) + 37 * sizeof(DB_MPOOL_HASH);
@@ -402,11 +402,11 @@ int __memp_set_mp_mmapsize(DB_ENV *dbenv, size_t mp_mmapsize)
         ENV_ENTER(env, ip);
         MPOOL_SYSTEM_LOCK(env);
         /*
-		 * We need to cast here because size_t and db_size_t can be
-		 * different on a 64 bit build, when building in 32 bit
-		 * compatibility mode. The cast is safe, because we check for
-		 * overflow when the fields are assigned.
-		 */
+         * We need to cast here because size_t and db_size_t can be
+         * different on a 64 bit build, when building in 32 bit
+         * compatibility mode. The cast is safe, because we check for
+         * overflow when the fields are assigned.
+         */
         mp->mp_mmapsize = (db_size_t)mp_mmapsize;
         MPOOL_SYSTEM_UNLOCK(env);
         ENV_LEAVE(env, ip);
@@ -587,17 +587,17 @@ int __memp_nameop(ENV *env, uint8_t *fileid, const char *newname, const char *fu
     }
 
     /*
-	 * Remove or rename a file that the mpool might know about.  We assume
-	 * that the fop layer has the file locked for exclusive access, so we
-	 * don't worry about locking except for the mpool mutexes.  Checkpoint
-	 * can happen at any time, independent of file locking, so we have to
-	 * do the actual unlink or rename system call while holding
-	 * all affected buckets locked.
-	 *
-	 * If this is a rename and this is a memory file then we need
-	 * to make sure that the new name does not exist.  Since we
-	 * are locking two buckets lock them in ascending order.
-	 */
+     * Remove or rename a file that the mpool might know about.  We assume
+     * that the fop layer has the file locked for exclusive access, so we
+     * don't worry about locking except for the mpool mutexes.  Checkpoint
+     * can happen at any time, independent of file locking, so we have to
+     * do the actual unlink or rename system call while holding
+     * all affected buckets locked.
+     *
+     * If this is a rename and this is a memory file then we need
+     * to make sure that the new name does not exist.  Since we
+     * are locking two buckets lock them in ascending order.
+     */
     if (inmem) {
         DB_ASSERT(env, fullold != NULL);
         hp += FNBUCKET(fullold, strlen(fullold));
@@ -628,9 +628,9 @@ int __memp_nameop(ENV *env, uint8_t *fileid, const char *newname, const char *fu
     }
 
     /*
-	 * Find the file -- if mpool doesn't know about this file, that may
-	 * not be an error.
-	 */
+     * Find the file -- if mpool doesn't know about this file, that may
+     * not be an error.
+     */
     SH_TAILQ_FOREACH(mfp, &hp->hash_bucket, q, __mpoolfile)
     {
         /* Ignore non-active files. */
@@ -655,20 +655,20 @@ int __memp_nameop(ENV *env, uint8_t *fileid, const char *newname, const char *fu
     if (op_is_remove) {
         MUTEX_LOCK(env, mfp->mutex);
         /*
-		 * In-memory dbs have an artificially incremented ref count so
-		 * they do not get reclaimed as long as they exist.  Since we
-		 * are now deleting the database, we need to dec that count.
-		 */
+         * In-memory dbs have an artificially incremented ref count so
+         * they do not get reclaimed as long as they exist.  Since we
+         * are now deleting the database, we need to dec that count.
+         */
         if (mfp->no_backing_file)
             mfp->mpf_cnt--;
         mfp->deadfile = 1;
         MUTEX_UNLOCK(env, mfp->mutex);
     } else {
         /*
-		 * Else, it's a rename.  We've allocated memory for the new
-		 * name.  Swap it with the old one.  If it's in memory we
-		 * need to move it the right bucket.
-		 */
+         * Else, it's a rename.  We've allocated memory for the new
+         * name.  Swap it with the old one.  If it's in memory we
+         * need to move it the right bucket.
+         */
         p = R_ADDR(dbmp->reginfo, mfp->path_off);
         mfp->path_off = newname_off;
 
@@ -681,23 +681,23 @@ int __memp_nameop(ENV *env, uint8_t *fileid, const char *newname, const char *fu
     }
 
 fsop: /*
-	 * If this is a real file, then mfp could be NULL, because
-	 * mpool isn't turned on, and we still need to do the file ops.
-	 */
+     * If this is a real file, then mfp could be NULL, because
+     * mpool isn't turned on, and we still need to do the file ops.
+     */
     if (mfp == NULL || !mfp->no_backing_file) {
         if (op_is_remove) {
             /*
-			 * !!!
-			 * Replication may ask us to unlink a file that's been
-			 * renamed.  Don't complain if it doesn't exist.
-			 */
+             * !!!
+             * Replication may ask us to unlink a file that's been
+             * renamed.  Don't complain if it doesn't exist.
+             */
             if ((ret = __os_unlink(env, fullold, 0)) == ENOENT)
                 ret = 0;
         } else {
             /*
-			 * Defensive only, fullnew should never be
-			 * NULL.
-			 */
+             * Defensive only, fullnew should never be
+             * NULL.
+             */
             DB_ASSERT(env, fullnew != NULL);
             if (fullnew == NULL) {
                 ret = EINVAL;
@@ -765,12 +765,12 @@ int __memp_ftruncate(DB_MPOOLFILE *dbmfp, DB_TXN *txn, DB_THREAD_INFO *ip, db_pg
         } while (pg++ < last_pgno);
 
     /*
-	 * If we are aborting an extend of a file, the call to __os_truncate
-	 * could extend the file if the new page(s) had not yet been
-	 * written to disk.  We do not want to extend the file to pages
-	 * whose log records are not yet flushed [#14031].  In addition if
-	 * we are out of disk space we can generate an error [#12743].
-	 */
+     * If we are aborting an extend of a file, the call to __os_truncate
+     * could extend the file if the new page(s) had not yet been
+     * written to disk.  We do not want to extend the file to pages
+     * whose log records are not yet flushed [#14031].  In addition if
+     * we are out of disk space we can generate an error [#12743].
+     */
     MUTEX_LOCK(env, mfp->mutex);
     if (!F_ISSET(mfp, MP_TEMP) && !mfp->no_backing_file && pgno <= mfp->last_flushed_pgno)
 #ifdef HAVE_FTRUNCATE
@@ -780,10 +780,10 @@ int __memp_ftruncate(DB_MPOOLFILE *dbmfp, DB_TXN *txn, DB_THREAD_INFO *ip, db_pg
 #endif
 
     /*
-	 * This set could race with another thread of control that extending
-	 * the file.  It's not a problem because we should have the page
-	 * locked at a higher level of the system.
-	 */
+     * This set could race with another thread of control that extending
+     * the file.  It's not a problem because we should have the page
+     * locked at a higher level of the system.
+     */
     if (ret == 0) {
         mfp->last_pgno = pgno - 1;
         if (mfp->last_flushed_pgno > mfp->last_pgno)
@@ -822,9 +822,9 @@ int __memp_alloc_freelist(DB_MPOOLFILE *dbmfp, uint32_t nelems, db_pgno_t **list
     *listp = NULL;
 
     /*
-	 * These fields are protected because the database layer
-	 * has the metapage locked while manipulating them.
-	 */
+     * These fields are protected because the database layer
+     * has the metapage locked while manipulating them.
+     */
     mfp->free_ref++;
     if (mfp->free_size != 0)
         return EBUSY;

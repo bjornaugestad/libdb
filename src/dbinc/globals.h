@@ -21,12 +21,12 @@ extern "C" {
 typedef struct __db_globals {
 #ifdef DB_WIN32
     /*
-	 * These fields are used by the Windows implementation of mutexes.
-	 * Usually they are initialized by the first DB API call to lock a
-	 * mutex. If that would result in the mutexes being inaccessible by
-	 * other threads (e.g., ones which have lesser privileges) the
-	 * application may first call db_env_set_win_security().
-	 */
+     * These fields are used by the Windows implementation of mutexes.
+     * Usually they are initialized by the first DB API call to lock a
+     * mutex. If that would result in the mutexes being inaccessible by
+     * other threads (e.g., ones which have lesser privileges) the
+     * application may first call db_env_set_win_security().
+     */
     SECURITY_DESCRIPTOR win_default_sec_desc;
     SECURITY_ATTRIBUTES win_default_sec_attr;
     SECURITY_ATTRIBUTES *win_sec_attr;

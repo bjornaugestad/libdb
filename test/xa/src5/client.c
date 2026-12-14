@@ -146,12 +146,12 @@ void *call_server_thread(void *arguments)
         }
 
         /*
-		 * Commit or abort the transaction depending the what the
-		 * server returns. Check that it matched expectation
-		 * (We abort on LOCK_NOTGRANTED and DEADLOCK errors, and
-		 * commit otherwise.  Other errors result in returning
-		 * without committing or aborting.
-		 */
+         * Commit or abort the transaction depending the what the
+         * server returns. Check that it matched expectation
+         * (We abort on LOCK_NOTGRANTED and DEADLOCK errors, and
+         * commit otherwise.  Other errors result in returning
+         * without committing or aborting.
+         */
         commit = !tpurcode;
         if (commit != success[j]) {
             fprintf(stderr, "%s:%s: Expected: %i Got: %i.\n", progname, thread_name, success[j],
@@ -182,9 +182,9 @@ tuxedo_err:
         fprintf(stderr, "%s:%s: TUXEDO ERROR: %s (code %d)\n", progname, thread_name,
                 tpstrerror(tperrno), tperrno);
         /*
-		 * Does not matter what result is, as long as it is not
-		 * NULL on error.
-		 */
+         * Does not matter what result is, as long as it is not
+         * NULL on error.
+         */
         result = (void *)&error;
     }
 end:

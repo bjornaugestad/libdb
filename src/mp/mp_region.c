@@ -71,15 +71,15 @@ int __memp_open(ENV *env, int create_ok)
         reginfo.max_alloc = reginfo.rp->max;
 
     /*
-	 * If we created the region, initialize it.  Create or join any
-	 * additional regions.
-	 */
+     * If we created the region, initialize it.  Create or join any
+     * additional regions.
+     */
     if (F_ISSET(&reginfo, REGION_CREATE)) {
         /*
-		 * We define how many regions there are going to be, allocate
-		 * the REGINFO structures and create them.  Make sure we don't
-		 * clear the wrong entries on error.
-		 */
+         * We define how many regions there are going to be, allocate
+         * the REGINFO structures and create them.  Make sure we don't
+         * clear the wrong entries on error.
+         */
         max_nreg = __memp_max_regions(env);
         if ((ret = __os_calloc(env, max_nreg, sizeof(REGINFO), &dbmp->reginfo)) != 0)
             goto err;
@@ -93,9 +93,9 @@ int __memp_open(ENV *env, int create_ok)
             goto err;
 
         /*
-		 * Create/initialize remaining regions and copy their IDs into
-		 * the first region.
-		 */
+         * Create/initialize remaining regions and copy their IDs into
+         * the first region.
+         */
         mp = R_ADDR(dbmp->reginfo, dbmp->reginfo[0].rp->primary);
         regids = R_ADDR(dbmp->reginfo, mp->regids);
         regids[0] = dbmp->reginfo[0].id;
@@ -118,10 +118,10 @@ int __memp_open(ENV *env, int create_ok)
         mp->bytes = (uint32_t)(cache_size % GIGABYTE);
     } else {
         /*
-		 * Determine how many regions there are going to be, allocate
-		 * the REGINFO structures and fill in local copies of that
-		 * information.
-		 */
+         * Determine how many regions there are going to be, allocate
+         * the REGINFO structures and fill in local copies of that
+         * information.
+         */
         mp = R_ADDR(&reginfo, reginfo.rp->primary);
         dbenv->mp_ncache = mp->nreg;
         if ((ret = __os_calloc(env, mp->max_nreg, sizeof(REGINFO), &dbmp->reginfo)) != 0)
@@ -160,21 +160,21 @@ int __memp_open(ENV *env, int create_ok)
         return ret;
 
     /*
-	 * Best-effort per-process AIO context for asynchronous buffer-pool
-	 * writeback, enabled only when the application requested it via
-	 * DB_ENV->set_flags(DB_MPOOL_AIO).  Default is synchronous writeback,
-	 * so there is no behavior change unless AIO is explicitly turned on
-	 * (and on platforms with no AIO backend, creation fails and writeback
-	 * stays synchronous regardless).  Failure is non-fatal.
-	 *
-	 * The exclusive-use latch that serializes concurrent __memp_sync_int
-	 * callers on the context lives inside the context itself
-	 * (ctx->mtx_aio; see dbinc/os_aio.h) and is allocated by
-	 * __os_aio_create, which fails rather than hand back an unserialized
-	 * context.  It is deliberately NOT a DB_MPOOL field: env_sig.c hashes
-	 * sizeof(struct __db_mpool) into the build signature, so growing
-	 * DB_MPOOL would make every existing environment unattachable.
-	 */
+     * Best-effort per-process AIO context for asynchronous buffer-pool
+     * writeback, enabled only when the application requested it via
+     * DB_ENV->set_flags(DB_MPOOL_AIO).  Default is synchronous writeback,
+     * so there is no behavior change unless AIO is explicitly turned on
+     * (and on platforms with no AIO backend, creation fails and writeback
+     * stays synchronous regardless).  Failure is non-fatal.
+     *
+     * The exclusive-use latch that serializes concurrent __memp_sync_int
+     * callers on the context lives inside the context itself
+     * (ctx->mtx_aio; see dbinc/os_aio.h) and is allocated by
+     * __os_aio_create, which fails rather than hand back an unserialized
+     * context.  It is deliberately NOT a DB_MPOOL field: env_sig.c hashes
+     * sizeof(struct __db_mpool) into the build signature, so growing
+     * DB_MPOOL would make every existing environment unattachable.
+     */
     if (F_ISSET(env->dbenv, DB_ENV_MPOOL_AIO))
         (void)__os_aio_create(env, 0, &dbmp->aio_ctx);
 
@@ -248,10 +248,10 @@ int __memp_init(ENV *env, DB_MPOOL *dbmp, u_int reginfo_off, uint32_t htab_bucke
         }
 
         /*
-		 * Allocate all of the hash bucket mutexes up front.  We do
-		 * this so that we don't need to free and reallocate mutexes as
-		 * the cache is resized.
-		 */
+         * Allocate all of the hash bucket mutexes up front.  We do
+         * this so that we don't need to free and reallocate mutexes as
+         * the cache is resized.
+         */
         mtx_base = mtx_prev = MUTEX_INVALID;
         if (!MUTEX_ON(env) || F_ISSET(env, ENV_PRIVATE))
             goto no_prealloc;
@@ -272,10 +272,10 @@ int __memp_init(ENV *env, DB_MPOOL *dbmp, u_int reginfo_off, uint32_t htab_bucke
     }
 
     /*
-	 * We preallocated all of the mutexes in a block, so for regions after
-	 * the first, we skip mutexes in use in earlier regions.  Each region
-	 * has the same number of buckets
-	 */
+     * We preallocated all of the mutexes in a block, so for regions after
+     * the first, we skip mutexes in use in earlier regions.  Each region
+     * has the same number of buckets
+     */
 no_prealloc:
     if (MUTEX_ON(env))
         mtx_base += reginfo_off * dbenv->mp_mtxcount;
@@ -314,10 +314,10 @@ no_prealloc:
     SH_TAILQ_INIT(&mp->alloc_frozen);
 
     /*
-	 * Pre-allocate one frozen buffer header.  This avoids situations where
-	 * the cache becomes full of pages and we don't even have the 28 bytes
-	 * (or so) available to allocate a frozen buffer header.
-	 */
+     * Pre-allocate one frozen buffer header.  This avoids situations where
+     * the cache becomes full of pages and we don't even have the 28 bytes
+     * (or so) available to allocate a frozen buffer header.
+     */
     if ((ret = __env_alloc(infop, sizeof(BH_FROZEN_ALLOC) + sizeof(BH_FROZEN_PAGE), &frozen)) != 0)
         goto mem_err;
     SH_TAILQ_INSERT_TAIL(&mp->alloc_frozen, frozen, links);
@@ -326,9 +326,9 @@ no_prealloc:
     SH_TAILQ_INSERT_TAIL(&mp->free_frozen, frozen_bhp, hq);
 
     /*
-	 * Only the environment creator knows the total cache size,
-	 * fill in those fields now.
-	 */
+     * Only the environment creator knows the total cache size,
+     * fill in those fields now.
+     */
     mp->gbytes = dbenv->mp_gbytes;
     mp->bytes = dbenv->mp_bytes;
     infop->mtx_alloc = mp->mtx_region;
@@ -377,28 +377,28 @@ static void __memp_region_size(ENV *env, roff_t *reg_sizep, uint32_t *htab_bucke
     dbenv = env->dbenv;
 
     /*
-	 * Figure out how big each cache region is.  Cast an operand to roff_t
-	 * so we do 64-bit arithmetic as appropriate.
-	 */
+     * Figure out how big each cache region is.  Cast an operand to roff_t
+     * so we do 64-bit arithmetic as appropriate.
+     */
     cache_size = (roff_t)dbenv->mp_gbytes * GIGABYTE + dbenv->mp_bytes;
     reg_size = cache_size / dbenv->mp_ncache;
     if (reg_sizep != NULL)
         *reg_sizep = reg_size;
 
     /*
-	 * Figure out how many hash buckets each region will have.  Assume we
-	 * want to keep the hash chains with under 3 pages on each chain.  We
-	 * don't know the pagesize in advance, and it may differ for different
-	 * files.  Use a pagesize of 4K for the calculation -- we walk these
-	 * chains a lot, they must be kept short.  We use 2.5 as this maintains
-	 * compatibility with previous releases.
-	 *
-	 * XXX
-	 * Cache sizes larger than 10TB would cause 32-bit wrapping in the
-	 * calculation of the number of hash buckets.  This probably isn't
-	 * something we need to worry about right now, but is checked when the
-	 * cache size is set.
-	 */
+     * Figure out how many hash buckets each region will have.  Assume we
+     * want to keep the hash chains with under 3 pages on each chain.  We
+     * don't know the pagesize in advance, and it may differ for different
+     * files.  Use a pagesize of 4K for the calculation -- we walk these
+     * chains a lot, they must be kept short.  We use 2.5 as this maintains
+     * compatibility with previous releases.
+     *
+     * XXX
+     * Cache sizes larger than 10TB would cause 32-bit wrapping in the
+     * calculation of the number of hash buckets.  This probably isn't
+     * something we need to worry about right now, but is checked when the
+     * cache size is set.
+     */
     if (htab_bucketsp != NULL) {
         if (dbenv->mp_tablesize != 0)
             *htab_bucketsp = __db_tablesize(dbenv->mp_tablesize);
@@ -433,12 +433,12 @@ uint32_t __memp_region_mutex_count(ENV *env)
     max_region = __memp_max_regions(env);
 
     /*
-	 * We need a couple of mutexes for the region itself, one for each
-	 * file handle (MPOOLFILE) the application allocates, one for each
-	 * of the MPOOL_FILE_BUCKETS, and each cache has one mutex per
-	 * hash bucket. We then need one mutex per page in the cache,
-	 * the worst case is really big if the pages are 512 bytes.
-	 */
+     * We need a couple of mutexes for the region itself, one for each
+     * file handle (MPOOLFILE) the application allocates, one for each
+     * of the MPOOL_FILE_BUCKETS, and each cache has one mutex per
+     * hash bucket. We then need one mutex per page in the cache,
+     * the worst case is really big if the pages are 512 bytes.
+     */
     if (dbenv->mp_mtxcount != 0)
         htab_buckets = dbenv->mp_mtxcount;
     else
@@ -503,10 +503,10 @@ int __memp_env_refresh(ENV *env)
     hp = R_ADDR(&dbmp->reginfo[0], mp->htab);
 
     /*
-	 * If a private region, return the memory to the heap.  Not needed for
-	 * filesystem-backed or system shared memory regions, that memory isn't
-	 * owned by any particular process.
-	 */
+     * If a private region, return the memory to the heap.  Not needed for
+     * filesystem-backed or system shared memory regions, that memory isn't
+     * owned by any particular process.
+     */
     if (!F_ISSET(env, ENV_PRIVATE))
         goto not_priv;
 

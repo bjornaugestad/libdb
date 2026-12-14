@@ -252,10 +252,10 @@ int __bamc_refresh(DBC *dbc)
     cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
-	 * If our caller set the root page number, it's because the root was
-	 * known.  This is always the case for off page dup cursors.  Else,
-	 * pull it out of our internal information, unless this is a subdb.
-	 */
+     * If our caller set the root page number, it's because the root was
+     * known.  This is always the case for off page dup cursors.  Else,
+     * pull it out of our internal information, unless this is a subdb.
+     */
     if (cp->root == PGNO_INVALID && t->bt_meta == PGNO_BASE_MD)
         cp->root = t->bt_root;
 
@@ -281,13 +281,13 @@ int __bamc_refresh(DBC *dbc)
 #endif
 
     /*
-	 * The btree leaf page data structures require that two key/data pairs
-	 * (or four items) fit on a page, but other than that there's no fixed
-	 * requirement.  The btree off-page duplicates only require two items,
-	 * to be exact, but requiring four for them as well seems reasonable.
-	 *
-	 * Recno uses the btree bt_ovflsize value -- it's close enough.
-	 */
+     * The btree leaf page data structures require that two key/data pairs
+     * (or four items) fit on a page, but other than that there's no fixed
+     * requirement.  The btree off-page duplicates only require two items,
+     * to be exact, but requiring four for them as well seems reasonable.
+     *
+     * Recno uses the btree bt_ovflsize value -- it's close enough.
+     */
     cp->ovflsize = B_MINKEY_TO_OVFLSIZE(dbp, F_ISSET(dbc, DBC_OPD) ? 2 : t->bt_minkey, dbp->pgsize);
 
     cp->recno = RECNO_OOB;
@@ -299,10 +299,10 @@ int __bamc_refresh(DBC *dbc)
         F_SET(cp, C_RECNUM);
 
         /*
-		 * All btrees that support record numbers, optionally standard
-		 * recno trees, and all off-page duplicate recno trees have
-		 * mutable record numbers.
-		 */
+         * All btrees that support record numbers, optionally standard
+         * recno trees, and all off-page duplicate recno trees have
+         * mutable record numbers.
+         */
         if ((F_ISSET(dbc, DBC_OPD) && dbc->dbtype == DB_RECNO) ||
             F_ISSET(dbp, DB_AM_RECNUM | DB_AM_RENUMBER))
             F_SET(cp, C_RENUMBER);
@@ -334,62 +334,62 @@ static int __bamc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
     cdb_lock = ret = 0;
 
     /*
-	 * There are 3 ways this function is called:
-	 *
-	 * 1. Closing a primary cursor: we get called with a pointer to a
-	 *    primary cursor that has a NULL opd field.  This happens when
-	 *    closing a btree/recno database cursor without an associated
-	 *    off-page duplicate tree.
-	 *
-	 * 2. Closing a primary and an off-page duplicate cursor stack: we
-	 *    get called with a pointer to the primary cursor which has a
-	 *    non-NULL opd field.  This happens when closing a btree cursor
-	 *    into database with an associated off-page btree/recno duplicate
-	 *    tree. (It can't be a primary recno database, recno databases
-	 *    don't support duplicates.)
-	 *
-	 * 3. Closing an off-page duplicate cursor stack: we get called with
-	 *    a pointer to the off-page duplicate cursor.  This happens when
-	 *    closing a non-btree database that has an associated off-page
-	 *    btree/recno duplicate tree or for a btree database when the
-	 *    opd tree is not empty (root_pgno == PGNO_INVALID).
-	 *
-	 * If either the primary or off-page duplicate cursor deleted a btree
-	 * key/data pair, check to see if the item is still referenced by a
-	 * different cursor.  If it is, confirm that cursor's delete flag is
-	 * set and leave it to that cursor to do the delete.
-	 *
-	 * NB: The test for == 0 below is correct.  Our caller already removed
-	 * our cursor argument from the active queue, we won't find it when we
-	 * search the queue in __bam_ca_delete().
-	 * NB: It can't be true that both the primary and off-page duplicate
-	 * cursors have deleted a btree key/data pair.  Either the primary
-	 * cursor may have deleted an item and there's no off-page duplicate
-	 * cursor, or there's an off-page duplicate cursor and it may have
-	 * deleted an item.
-	 *
-	 * Primary recno databases aren't an issue here.  Recno keys are either
-	 * deleted immediately or never deleted, and do not have to be handled
-	 * here.
-	 *
-	 * Off-page duplicate recno databases are an issue here, cases #2 and
-	 * #3 above can both be off-page recno databases.  The problem is the
-	 * same as the final problem for off-page duplicate btree databases.
-	 * If we no longer need the off-page duplicate tree, we want to remove
-	 * it.  For off-page duplicate btrees, we are done with the tree when
-	 * we delete the last item it contains, i.e., there can be no further
-	 * references to it when it's empty.  For off-page duplicate recnos,
-	 * we remove items from the tree as the application calls the remove
-	 * function, so we are done with the tree when we close the last cursor
-	 * that references it.
-	 *
-	 * We optionally take the root page number from our caller.  If the
-	 * primary database is a btree, we can get it ourselves because dbc
-	 * is the primary cursor.  If the primary database is not a btree,
-	 * the problem is that we may be dealing with a stack of pages.  The
-	 * cursor we're using to do the delete points at the bottom of that
-	 * stack and we need the top of the stack.
-	 */
+     * There are 3 ways this function is called:
+     *
+     * 1. Closing a primary cursor: we get called with a pointer to a
+     *    primary cursor that has a NULL opd field.  This happens when
+     *    closing a btree/recno database cursor without an associated
+     *    off-page duplicate tree.
+     *
+     * 2. Closing a primary and an off-page duplicate cursor stack: we
+     *    get called with a pointer to the primary cursor which has a
+     *    non-NULL opd field.  This happens when closing a btree cursor
+     *    into database with an associated off-page btree/recno duplicate
+     *    tree. (It can't be a primary recno database, recno databases
+     *    don't support duplicates.)
+     *
+     * 3. Closing an off-page duplicate cursor stack: we get called with
+     *    a pointer to the off-page duplicate cursor.  This happens when
+     *    closing a non-btree database that has an associated off-page
+     *    btree/recno duplicate tree or for a btree database when the
+     *    opd tree is not empty (root_pgno == PGNO_INVALID).
+     *
+     * If either the primary or off-page duplicate cursor deleted a btree
+     * key/data pair, check to see if the item is still referenced by a
+     * different cursor.  If it is, confirm that cursor's delete flag is
+     * set and leave it to that cursor to do the delete.
+     *
+     * NB: The test for == 0 below is correct.  Our caller already removed
+     * our cursor argument from the active queue, we won't find it when we
+     * search the queue in __bam_ca_delete().
+     * NB: It can't be true that both the primary and off-page duplicate
+     * cursors have deleted a btree key/data pair.  Either the primary
+     * cursor may have deleted an item and there's no off-page duplicate
+     * cursor, or there's an off-page duplicate cursor and it may have
+     * deleted an item.
+     *
+     * Primary recno databases aren't an issue here.  Recno keys are either
+     * deleted immediately or never deleted, and do not have to be handled
+     * here.
+     *
+     * Off-page duplicate recno databases are an issue here, cases #2 and
+     * #3 above can both be off-page recno databases.  The problem is the
+     * same as the final problem for off-page duplicate btree databases.
+     * If we no longer need the off-page duplicate tree, we want to remove
+     * it.  For off-page duplicate btrees, we are done with the tree when
+     * we delete the last item it contains, i.e., there can be no further
+     * references to it when it's empty.  For off-page duplicate recnos,
+     * we remove items from the tree as the application calls the remove
+     * function, so we are done with the tree when we close the last cursor
+     * that references it.
+     *
+     * We optionally take the root page number from our caller.  If the
+     * primary database is a btree, we can get it ourselves because dbc
+     * is the primary cursor.  If the primary database is not a btree,
+     * the problem is that we may be dealing with a stack of pages.  The
+     * cursor we're using to do the delete points at the bottom of that
+     * stack and we need the top of the stack.
+     */
     if (F_ISSET(cp, C_DELETED)) {
         dbc_c = dbc;
         switch (dbc->dbtype) {
@@ -422,9 +422,9 @@ static int __bamc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
 
     if (F_ISSET(cp_opd, C_DELETED)) { /* Case #2. */
         /*
-		 * We will not have been provided a root page number.  Acquire
-		 * one from the primary database.
-		 */
+         * We will not have been provided a root page number.  Acquire
+         * one from the primary database.
+         */
         if ((h = cp->page) == NULL &&
             (ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &h)) != 0)
             goto err;
@@ -461,11 +461,11 @@ lock:
     cp_c = (BTREE_CURSOR *)dbc_c->internal;
 
     /*
-	 * If this is CDB, upgrade the lock if necessary.  While we acquired
-	 * the write lock to logically delete the record, we released it when
-	 * we returned from that call, and so may not be holding a write lock
-	 * at the moment.
-	 */
+     * If this is CDB, upgrade the lock if necessary.  While we acquired
+     * the write lock to logically delete the record, we released it when
+     * we returned from that call, and so may not be holding a write lock
+     * at the moment.
+     */
     if (CDB_LOCKING(env)) {
         if (F_ISSET(dbc, DBC_WRITECURSOR)) {
             if ((ret = __lock_get(env, dbc->locker, DB_LOCK_UPGRADE, &dbc->lock_dbt, DB_LOCK_WRITE,
@@ -477,60 +477,60 @@ lock:
     }
 
     /*
-	 * The variable dbc_c has been initialized to reference the cursor in
-	 * which we're going to do the delete.  Initialize the cursor's lock
-	 * structures as necessary.
-	 *
-	 * First, we may not need to acquire any locks.  If we're in case #3,
-	 * that is, the primary database isn't a btree database, our caller
-	 * is responsible for acquiring any necessary locks before calling us.
-	 */
+     * The variable dbc_c has been initialized to reference the cursor in
+     * which we're going to do the delete.  Initialize the cursor's lock
+     * structures as necessary.
+     *
+     * First, we may not need to acquire any locks.  If we're in case #3,
+     * that is, the primary database isn't a btree database, our caller
+     * is responsible for acquiring any necessary locks before calling us.
+     */
     if (F_ISSET(dbc, DBC_OPD))
         goto do_del;
 
     /*
-	 * Otherwise, acquire a write lock on the primary database's page.
-	 *
-	 * Lock the primary database page, regardless of whether we're deleting
-	 * an item on a primary database page or an off-page duplicates page.
-	 *
-	 * If the cursor that did the initial logical deletion (and had a write
-	 * lock) is not the same cursor doing the physical deletion (which may
-	 * have only ever had a read lock on the item), we need to upgrade to a
-	 * write lock.  The confusion comes as follows:
-	 *
-	 *	C1	created, acquires item read lock
-	 *	C2	dup C1, create C2, also has item read lock.
-	 *	C1	acquire write lock, delete item
-	 *	C1	close
-	 *	C2	close, needs a write lock to physically delete item.
-	 *
-	 * If we're in a TXN, we know that C2 will be able to acquire the write
-	 * lock, because no locker other than the one shared by C1 and C2 can
-	 * acquire a write lock -- the original write lock C1 acquired was never
-	 * discarded.
-	 *
-	 * If we're not in a TXN, it's nastier.  Other cursors might acquire
-	 * read locks on the item after C1 closed, discarding its write lock,
-	 * and such locks would prevent C2 from acquiring a read lock.  That's
-	 * OK, though, we'll simply wait until we can acquire a write lock, or
-	 * we'll deadlock.  (Which better not happen, since we're not in a TXN.)
-	 *
-	 * There are similar scenarios with dirty reads, where the cursor may
-	 * have downgraded its write lock to a was-write lock.
-	 */
+     * Otherwise, acquire a write lock on the primary database's page.
+     *
+     * Lock the primary database page, regardless of whether we're deleting
+     * an item on a primary database page or an off-page duplicates page.
+     *
+     * If the cursor that did the initial logical deletion (and had a write
+     * lock) is not the same cursor doing the physical deletion (which may
+     * have only ever had a read lock on the item), we need to upgrade to a
+     * write lock.  The confusion comes as follows:
+     *
+     *	C1	created, acquires item read lock
+     *	C2	dup C1, create C2, also has item read lock.
+     *	C1	acquire write lock, delete item
+     *	C1	close
+     *	C2	close, needs a write lock to physically delete item.
+     *
+     * If we're in a TXN, we know that C2 will be able to acquire the write
+     * lock, because no locker other than the one shared by C1 and C2 can
+     * acquire a write lock -- the original write lock C1 acquired was never
+     * discarded.
+     *
+     * If we're not in a TXN, it's nastier.  Other cursors might acquire
+     * read locks on the item after C1 closed, discarding its write lock,
+     * and such locks would prevent C2 from acquiring a read lock.  That's
+     * OK, though, we'll simply wait until we can acquire a write lock, or
+     * we'll deadlock.  (Which better not happen, since we're not in a TXN.)
+     *
+     * There are similar scenarios with dirty reads, where the cursor may
+     * have downgraded its write lock to a was-write lock.
+     */
     if (STD_LOCKING(dbc))
         if ((ret = __db_lget(dbc, LCK_COUPLE, cp->pgno, DB_LOCK_WRITE, 0, &cp->lock)) != 0)
             goto err;
 
 do_del: /*
-	 * If the delete occurred in a Btree, we're going to look at the page
-	 * to see if the item has to be physically deleted.  Otherwise, we do
-	 * not need the actual page (and it may not even exist, it might have
-	 * been truncated from the file after an allocation aborted).
-	 *
-	 * Delete the on-page physical item referenced by the cursor.
-	 */
+     * If the delete occurred in a Btree, we're going to look at the page
+     * to see if the item has to be physically deleted.  Otherwise, we do
+     * not need the actual page (and it may not even exist, it might have
+     * been truncated from the file after an allocation aborted).
+     *
+     * Delete the on-page physical item referenced by the cursor.
+     */
     if (F_ISSET(dbc_c, DBC_OPD))
         LOCK_CHECK_OFF(dbc_c->thread_info);
     if (dbc_c->dbtype == DB_BTREE) {
@@ -542,21 +542,21 @@ do_del: /*
     }
 
     /*
-	 * If we're not working in an off-page duplicate tree, then we're
-	 * done.
-	 */
+     * If we're not working in an off-page duplicate tree, then we're
+     * done.
+     */
     if (!F_ISSET(dbc_c, DBC_OPD) || root_pgno == PGNO_INVALID)
         goto done;
 
     /*
-	 * We may have just deleted the last element in the off-page duplicate
-	 * tree, and closed the last cursor in the tree.  For an off-page btree
-	 * there are no other cursors in the tree by definition, if the tree is
-	 * empty.  For an off-page recno we know we have closed the last cursor
-	 * in the tree because the __ram_ca_delete call above returned 0 only
-	 * in that case.  So, if the off-page duplicate tree is empty at this
-	 * point, we want to remove it.
-	 */
+     * We may have just deleted the last element in the off-page duplicate
+     * tree, and closed the last cursor in the tree.  For an off-page btree
+     * there are no other cursors in the tree by definition, if the tree is
+     * empty.  For an off-page recno we know we have closed the last cursor
+     * in the tree because the __ram_ca_delete call above returned 0 only
+     * in that case.  So, if the off-page duplicate tree is empty at this
+     * point, we want to remove it.
+     */
     if (((h = dbc_c->internal->page) == NULL || h->pgno != root_pgno) &&
         (ret = __memp_fget(mpf, &root_pgno, dbc->thread_info, dbc->txn, 0, &h)) != 0)
         goto err_c;
@@ -580,17 +580,17 @@ err_c:
         goto done;
 
     /*
-	 * When removing the tree, we have to do one of two things.  If this is
-	 * case #2, that is, the primary tree is a btree, delete the key that's
-	 * associated with the tree from the btree leaf page.  We know we are
-	 * the only reference to it and we already have the correct lock.  We
-	 * detect this case because the cursor that was passed to us references
-	 * an off-page duplicate cursor.
-	 *
-	 * If this is case #3, that is, the primary tree isn't a btree, pass
-	 * the information back to our caller, it's their job to do cleanup on
-	 * the primary page.
-	 */
+     * When removing the tree, we have to do one of two things.  If this is
+     * case #2, that is, the primary tree is a btree, delete the key that's
+     * associated with the tree from the btree leaf page.  We know we are
+     * the only reference to it and we already have the correct lock.  We
+     * detect this case because the cursor that was passed to us references
+     * an off-page duplicate cursor.
+     *
+     * If this is case #3, that is, the primary tree isn't a btree, pass
+     * the information back to our caller, it's their job to do cleanup on
+     * the primary page.
+     */
     if (dbc_opd != NULL) {
         if ((ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
                                &cp->page)) != 0)
@@ -601,9 +601,9 @@ err_c:
         *rmroot = 1;
 err:
 done: /*
-	 * Discard the page references and locks, and confirm that the stack
-	 * has been emptied.
-	 */
+     * Discard the page references and locks, and confirm that the stack
+     * has been emptied.
+     */
     if (dbc_opd != NULL)
         DISCARD_CUR(dbc_opd, ret);
     DISCARD_CUR(dbc, ret);
@@ -692,22 +692,22 @@ int __bamc_count(DBC *dbc, db_recno_t *recnop)
     cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
-	 * Called with the top-level cursor that may reference an off-page
-	 * duplicates tree.  We don't have to acquire any new locks, we have
-	 * to have a read lock to even get here.
-	 */
+     * Called with the top-level cursor that may reference an off-page
+     * duplicates tree.  We don't have to acquire any new locks, we have
+     * to have a read lock to even get here.
+     */
     if (cp->opd == NULL) {
         /*
-		 * On-page duplicates, get the page and count.
-		 */
+         * On-page duplicates, get the page and count.
+         */
         DB_ASSERT(dbp->env, cp->page == NULL);
         if ((ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &cp->page)) != 0)
             return ret;
 
         /*
-		 * Move back to the beginning of the set of duplicates and
-		 * then count forward.
-		 */
+         * Move back to the beginning of the set of duplicates and
+         * then count forward.
+         */
         for (indx = cp->indx;; indx -= P_INDX)
             if (indx == 0 || !IS_DUPLICATE(dbc, indx, indx - P_INDX))
                 break;
@@ -719,22 +719,22 @@ int __bamc_count(DBC *dbc, db_recno_t *recnop)
         }
     } else {
         /*
-		 * Off-page duplicates tree, get the root page of the off-page
-		 * duplicate tree.
-		 */
+         * Off-page duplicates tree, get the root page of the off-page
+         * duplicate tree.
+         */
         if ((ret = __memp_fget(mpf, &cp->opd->internal->root, dbc->thread_info, dbc->txn, 0,
                                &cp->page)) != 0)
             return ret;
 
         /*
-		 * If the page is an internal page use the page's count as it's
-		 * up-to-date and reflects the status of cursors in the tree.
-		 * If the page is a leaf page for unsorted duplicates, use the
-		 * page's count as cursors don't mark items deleted on the page
-		 * and wait, cursor delete items immediately.
-		 * If the page is a leaf page for sorted duplicates, there may
-		 * be cursors on the page marking deleted items -- count.
-		 */
+         * If the page is an internal page use the page's count as it's
+         * up-to-date and reflects the status of cursors in the tree.
+         * If the page is a leaf page for unsorted duplicates, use the
+         * page's count as cursors don't mark items deleted on the page
+         * and wait, cursor delete items immediately.
+         * If the page is a leaf page for sorted duplicates, there may
+         * be cursors on the page marking deleted items -- count.
+         */
         if (TYPE(cp->page) == P_LDUP)
             for (recno = 0, indx = 0, top = NUM_ENT(cp->page) - O_INDX;; indx += O_INDX) {
                 if (!IS_DELETED(dbp, cp->page, indx))
@@ -776,22 +776,22 @@ static int __bamc_del(DBC *dbc, uint32_t flags)
         return DB_KEYEMPTY;
 
     /*
-	 * This code is always called with a page lock but no page.
-	 */
+     * This code is always called with a page lock but no page.
+     */
     DB_ASSERT(dbp->env, cp->page == NULL);
 
     if (F_ISSET(dbc, DBC_OPD))
         LOCK_CHECK_OFF(dbc->thread_info);
 
     /*
-	 * We don't physically delete the record until the cursor moves, so
-	 * we have to have a long-lived write lock on the page instead of a
-	 * a long-lived read lock.  Note, we have to have a read lock to even
-	 * get here.
-	 *
-	 * If we're maintaining record numbers, we lock the entire tree, else
-	 * we lock the single page.
-	 */
+     * We don't physically delete the record until the cursor moves, so
+     * we have to have a long-lived write lock on the page instead of a
+     * a long-lived read lock.  Note, we have to have a read lock to even
+     * get here.
+     *
+     * If we're maintaining record numbers, we lock the entire tree, else
+     * we lock the single page.
+     */
     if (F_ISSET(cp, C_RECNUM)) {
         if ((ret = __bamc_getstack(dbc)) != 0)
             goto err;
@@ -821,9 +821,9 @@ static int __bamc_del(DBC *dbc, uint32_t flags)
         B_DSET(GET_BKEYDATA(dbp, cp->page, cp->indx)->type);
 
 err: /*
-	 * If we've been successful so far and the tree has record numbers,
-	 * adjust the record counts.  Either way, release acquired page(s).
-	 */
+     * If we've been successful so far and the tree has record numbers,
+     * adjust the record counts.  Either way, release acquired page(s).
+     */
     if (F_ISSET(cp, C_RECNUM)) {
         cp->csp->page = cp->page;
         if (ret == 0)
@@ -837,9 +837,9 @@ err: /*
     cp->page = NULL;
 
     /*
-	 * Update the cursors last, after all chance of recoverable failure
-	 * is past.
-	 */
+     * Update the cursors last, after all chance of recoverable failure
+     * is past.
+     */
     if (ret == 0)
         ret = __bam_ca_delete(dbp, cp->pgno, cp->indx, 1, &count);
 
@@ -903,11 +903,11 @@ static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
         }
 
         /*
-		 * Acquire the current page.  We have at least a read-lock
-		 * already.  The caller may have set DB_RMW asking for a
-		 * write lock, but upgrading to a write lock has no better
-		 * chance of succeeding now instead of later, so don't try.
-		 */
+         * Acquire the current page.  We have at least a read-lock
+         * already.  The caller may have set DB_RMW asking for a
+         * write lock, but upgrading to a write lock has no better
+         * chance of succeeding now instead of later, so don't try.
+         */
         if ((ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &cp->page)) != 0)
             goto err;
         break;
@@ -919,18 +919,18 @@ static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
     case DB_GET_BOTH:
     case DB_GET_BOTH_RANGE:
         /*
-		 * There are two ways to get here based on DBcursor->get
-		 * with the DB_GET_BOTH/DB_GET_BOTH_RANGE flags set:
-		 *
-		 * 1. Searching a sorted off-page duplicate tree: do a tree
-		 * search.
-		 *
-		 * 2. Searching btree: do a tree search.  If it returns a
-		 * reference to off-page duplicate tree, return immediately
-		 * and let our caller deal with it.  If the search doesn't
-		 * return a reference to off-page duplicate tree, continue
-		 * with an on-page search.
-		 */
+         * There are two ways to get here based on DBcursor->get
+         * with the DB_GET_BOTH/DB_GET_BOTH_RANGE flags set:
+         *
+         * 1. Searching a sorted off-page duplicate tree: do a tree
+         * search.
+         *
+         * 2. Searching btree: do a tree search.  If it returns a
+         * reference to off-page duplicate tree, return immediately
+         * and let our caller deal with it.  If the search doesn't
+         * return a reference to off-page duplicate tree, continue
+         * with an on-page search.
+         */
         if (F_ISSET(dbc, DBC_OPD)) {
             if ((ret = __bamc_search(dbc, PGNO_INVALID, data, flags, &exact)) != 0)
                 goto err;
@@ -943,11 +943,11 @@ static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
             }
 
             /*
-			 * We didn't require an exact match, so the search may
-			 * may have returned an entry past the end of the page,
-			 * or we may be referencing a deleted record.  If so,
-			 * move to the next entry.
-			 */
+             * We didn't require an exact match, so the search may
+             * may have returned an entry past the end of the page,
+             * or we may be referencing a deleted record.  If so,
+             * move to the next entry.
+             */
             if ((cp->indx == NUM_ENT(cp->page) || IS_CUR_DELETED(dbc)) &&
                 (ret = __bamc_next(dbc, 1, 0)) != 0)
                 goto err;
@@ -1052,11 +1052,11 @@ static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
             goto err;
 
         /*
-		 * As we didn't require an exact match, the search function
-		 * may have returned an entry past the end of the page.  Or,
-		 * we may be referencing a deleted record.  If so, move to
-		 * the next entry.
-		 */
+         * As we didn't require an exact match, the search function
+         * may have returned an entry past the end of the page.  Or,
+         * we may be referencing a deleted record.  If so, move to
+         * the next entry.
+         */
         if (cp->indx == NUM_ENT(cp->page) || IS_CUR_DELETED(dbc))
             if ((ret = __bamc_next(dbc, 0, 0)) != 0)
                 goto err;
@@ -1067,17 +1067,17 @@ static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
     }
 
     /*
-	 * We may have moved to an off-page duplicate tree.  Return that
-	 * information to our caller.
-	 */
+     * We may have moved to an off-page duplicate tree.  Return that
+     * information to our caller.
+     */
     if (newopd && pgnop != NULL)
         (void)__bam_isopd(dbc, pgnop);
 
 err: /*
-	 * Regardless of whether we were successful or not, if the cursor
-	 * moved, clear the delete flag, DBcursor->get never references a
-	 * deleted key, if it moved at all.
-	 */
+     * Regardless of whether we were successful or not, if the cursor
+     * moved, clear the delete flag, DBcursor->get never references a
+     * deleted key, if it moved at all.
+     */
     if (F_ISSET(cp, C_DELETED) && (cp->pgno != orig_pgno || cp->indx != orig_indx))
         F_CLR(cp, C_DELETED);
 
@@ -1127,10 +1127,10 @@ static int __bam_bulk(DBC *dbc, DBT *data, uint32_t flags)
     cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
-	 * dp tracks the beginning of the page in the buffer.
-	 * np is the next place to copy things into the buffer.
-	 * dbuf always stays at the beginning of the buffer.
-	 */
+     * dp tracks the beginning of the page in the buffer.
+     * np is the next place to copy things into the buffer.
+     * dbuf always stays at the beginning of the buffer.
+     */
     dbuf = data->data;
     np = dp = dbuf;
 
@@ -1146,13 +1146,13 @@ static int __bam_bulk(DBC *dbc, DBT *data, uint32_t flags)
     key_size = 0;
 
     /*
-	 * Distinguish between BTREE and RECNO.
-	 * There are no keys in RECNO.  If MULTIPLE_KEY is specified
-	 * then we return the record numbers.
-	 * is_key indicates that multiple btree keys are returned.
-	 * rec_key is set if we are returning record numbers.
-	 * next_key is set if we are going after the next key rather than dup.
-	 */
+     * Distinguish between BTREE and RECNO.
+     * There are no keys in RECNO.  If MULTIPLE_KEY is specified
+     * then we return the record numbers.
+     * is_key indicates that multiple btree keys are returned.
+     * rec_key is set if we are returning record numbers.
+     * next_key is set if we are going after the next key rather than dup.
+     */
     if (dbc->dbtype == DB_BTREE) {
         is_key = LF_ISSET(DB_MULTIPLE_KEY) ? 1 : 0;
         rec_key = 0;
@@ -1175,10 +1175,10 @@ next_pg:
     need_pg = 1;
 
     /*
-	 * Keep track of the offset of the current key on the page.
-	 * If we are returning keys, set it to 0 first so we force
-	 * the copy of the key to the buffer.
-	 */
+     * Keep track of the offset of the current key on the page.
+     * If we are returning keys, set it to 0 first so we force
+     * the copy of the key to the buffer.
+     */
     pg_keyoff = 0;
     if (is_key == 0)
         pg_keyoff = inp[indx];
@@ -1190,10 +1190,10 @@ next_pg:
 
             cp->recno++;
             /*
-			 * If we are not returning recnos then we
-			 * need to fill in every slot so the user
-			 * can calculate the record numbers.
-			 */
+             * If we are not returning recnos then we
+             * need to fill in every slot so the user
+             * can calculate the record numbers.
+             */
             if (rec_key != 0)
                 continue;
 
@@ -1209,11 +1209,11 @@ next_pg:
         }
 
         /*
-		 * Check to see if we have a new key.
-		 * If so, then see if we need to put the
-		 * key on the page.  If its already there
-		 * then we just point to it.
-		 */
+         * Check to see if we have a new key.
+         * If so, then see if we need to put the
+         * key on the page.  If its already there
+         * then we just point to it.
+         */
         if (is_key && pg_keyoff != inp[indx]) {
             bk = GET_BKEYDATA(dbc->dbp, pg, indx);
             if (B_TYPE(bk->type) == B_OVERFLOW) {
@@ -1238,11 +1238,11 @@ get_key_space:
                             return DB_BUFFER_SMALL;
                         }
                         /*
-						 * We need to back up to the
-						 * last record put into the
-						 * buffer so that it is
-						 * CURRENT.
-						 */
+                         * We need to back up to the
+                         * last record put into the
+                         * buffer so that it is
+                         * CURRENT.
+                         */
                         if (indx != 0)
                             indx -= P_INDX;
                         else {
@@ -1254,9 +1254,9 @@ get_key_space:
                         break;
                     }
                     /*
-					 * Move the data part of the page
-					 * to the buffer.
-					 */
+                     * Move the data part of the page
+                     * to the buffer.
+                     */
                     memcpy(dp, (uint8_t *)pg + HOFFSET(pg), size);
                     need_pg = 0;
                     space -= size;
@@ -1269,9 +1269,9 @@ get_key_space:
         }
 
         /*
-		 * Reserve space for the pointers and sizes.
-		 * Either key/data pair or just for a data item.
-		 */
+         * Reserve space for the pointers and sizes.
+         * Either key/data pair or just for a data item.
+         */
         space -= (is_key ? 4 : 2) * sizeof(*offp);
         if (rec_key)
             space -= sizeof(*offp);
@@ -1281,11 +1281,11 @@ get_key_space:
             goto back_up;
 
         /*
-		 * Determine if the next record is in the
-		 * buffer already or if it needs to be copied in.
-		 * If we have an off page dup, then copy as many
-		 * as will fit into the buffer.
-		 */
+         * Determine if the next record is in the
+         * buffer already or if it needs to be copied in.
+         * If we have an off page dup, then copy as many
+         * as will fit into the buffer.
+         */
         bk = GET_BKEYDATA(dbc->dbp, pg, indx + adj - 1);
         if (B_TYPE(bk->type) == B_DUPLICATE) {
             bo = (BOVERFLOW *)bk;
@@ -1294,10 +1294,10 @@ get_key_space:
                 *offp-- = (int32_t)key_size;
             }
             /*
-			 * We pass the offset of the current key.
-			 * On return we check to see if offp has
-			 * moved to see if any data fit.
-			 */
+             * We pass the offset of the current key.
+             * On return we check to see if offp has
+             * moved to see if any data fit.
+             */
             saveoffp = offp;
             if ((ret = __bam_bulk_duplicates(dbc, bo->pgno, dbuf, is_key ? offp + P_INDX : NULL,
                                              &offp, &np, &space, no_dup)) != 0) {
@@ -1336,9 +1336,9 @@ get_key_space:
                 if (space < size) {
 back_up:
                     /*
-					 * Back up the index so that the
-					 * last record in the buffer is CURRENT
-					 */
+                     * Back up the index so that the
+                     * last record in the buffer is CURRENT
+                     */
                     if (indx >= adj)
                         indx -= adj;
                     else {
@@ -1351,10 +1351,10 @@ back_up:
                         cp->recno--;
 get_space:
                     /*
-					 * See if we put anything in the
-					 * buffer or if we are doing a DBP->get
-					 * did we get all of the data.
-					 */
+                     * See if we put anything in the
+                     * buffer or if we are doing a DBP->get
+                     * did we get all of the data.
+                     */
                     if (offp >= (is_key ? &endp[-1] : endp) || F_ISSET(dbc, DBC_FROM_DB_GET)) {
                         data->size = (uint32_t)DB_ALIGN(size + data->ulen - space, 1024);
                         return DB_BUFFER_SMALL;
@@ -1367,9 +1367,9 @@ get_space:
                 np += size;
             }
             /*
-			 * Add the offsets and sizes to the end of the buffer.
-			 * First add the key info then the data info.
-			 */
+             * Add the offsets and sizes to the end of the buffer.
+             * First add the key info then the data info.
+             */
             if (is_key) {
                 *offp-- = (int32_t)key_off;
                 *offp-- = (int32_t)key_size;
@@ -1386,9 +1386,9 @@ get_space:
                 indx += adj;
         }
         /*
-	 * Stop when we either run off the page or we move to the next key and
-	 * we are not returning multiple keys.
-	 */
+     * Stop when we either run off the page or we move to the next key and
+     * we are not returning multiple keys.
+     */
     } while ((indx += adj) < NUM_ENT(pg) && (next_key || pg_keyoff == inp[indx]));
 
     /* If we are off the page then try to the next page. */
@@ -1402,21 +1402,21 @@ get_space:
     }
 
     /*
-	 * If we did a DBP->get we must error if we did not return
-	 * all the data for the current key because there is
-	 * no way to know if we did not get it all, nor any
-	 * interface to fetch the balance.
-	 */
+     * If we did a DBP->get we must error if we did not return
+     * all the data for the current key because there is
+     * no way to know if we did not get it all, nor any
+     * interface to fetch the balance.
+     */
 
     if (ret == 0 && indx < pg->entries && F_ISSET(dbc, DBC_TRANSIENT) && pg_keyoff == inp[indx]) {
         data->size = (data->ulen - space) + size;
         return DB_BUFFER_SMALL;
     }
     /*
-	 * Must leave the index pointing at the last record fetched.
-	 * If we are not fetching keys, we may have stepped to the
-	 * next key.
-	 */
+     * Must leave the index pointing at the last record fetched.
+     * If we are not fetching keys, we may have stepped to the
+     * next key.
+     */
     if (ret == DB_BUFFER_SMALL || next_key || pg_keyoff == inp[indx])
         cp->indx = indx;
     else
@@ -1493,9 +1493,9 @@ int __bam_bulk_duplicates(DBC *dbc, db_pgno_t pgno, uint8_t *dbuf, int32_t *keyo
     offp = *offpp;
 
     /*
-	 * np is the next place to put data.
-	 * dp is the beginning of the current page in the buffer.
-	 */
+     * np is the next place to put data.
+     * dp is the beginning of the current page in the buffer.
+     */
     np = dp = *dpp;
     first = 1;
     indx = cp->indx;
@@ -1591,9 +1591,9 @@ contin:
     *dpp = np;
 
     /*
-	 * If we ran out of space back up the pointer.
-	 * If we did not return any dups or reached the end, close the opd.
-	 */
+     * If we ran out of space back up the pointer.
+     * If we did not return any dups or reached the end, close the opd.
+     */
     if (ret == DB_BUFFER_SMALL) {
         if (opd->dbtype == DB_RECNO) {
             if (--cp->recno == 0)
@@ -1641,24 +1641,24 @@ static int __bam_getbothc(DBC *dbc, DBT *data)
     cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
-	 * Acquire the current page.  We have at least a read-lock
-	 * already.  The caller may have set DB_RMW asking for a
-	 * write lock, but upgrading to a write lock has no better
-	 * chance of succeeding now instead of later, so don't try.
-	 */
+     * Acquire the current page.  We have at least a read-lock
+     * already.  The caller may have set DB_RMW asking for a
+     * write lock, but upgrading to a write lock has no better
+     * chance of succeeding now instead of later, so don't try.
+     */
     if ((ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &cp->page)) != 0)
         return ret;
 
     /*
-	 * An off-page duplicate cursor.  Search the remaining duplicates
-	 * for one which matches (do a normal btree search, then verify
-	 * that the retrieved record is greater than the original one).
-	 */
+     * An off-page duplicate cursor.  Search the remaining duplicates
+     * for one which matches (do a normal btree search, then verify
+     * that the retrieved record is greater than the original one).
+     */
     if (F_ISSET(dbc, DBC_OPD)) {
         /*
-		 * Check to make sure the desired item comes strictly after
-		 * the current position;  if it doesn't, return DB_NOTFOUND.
-		 */
+         * Check to make sure the desired item comes strictly after
+         * the current position;  if it doesn't, return DB_NOTFOUND.
+         */
         if ((ret = __bam_cmp(dbc, data, cp->page, cp->indx,
                              dbp->dup_compare == NULL ? __bam_defcmp : dbp->dup_compare, &cmp)) !=
             0)
@@ -1676,14 +1676,14 @@ static int __bam_getbothc(DBC *dbc, DBT *data)
     }
 
     /*
-	 * We're doing a DBC->get(DB_GET_BOTHC) and we're already searching
-	 * a set of on-page duplicates (either sorted or unsorted).  Continue
-	 * a linear search from after the current position.
-	 *
-	 * (Note that we could have just finished a "set" of one duplicate,
-	 * i.e. not a duplicate at all, but the following check will always
-	 * return DB_NOTFOUND in this case, which is the desired behavior.)
-	 */
+     * We're doing a DBC->get(DB_GET_BOTHC) and we're already searching
+     * a set of on-page duplicates (either sorted or unsorted).  Continue
+     * a linear search from after the current position.
+     *
+     * (Note that we could have just finished a "set" of one duplicate,
+     * i.e. not a duplicate at all, but the following check will always
+     * return DB_NOTFOUND in this case, which is the desired behavior.)
+     */
     if (cp->indx + P_INDX >= NUM_ENT(cp->page) || !IS_DUPLICATE(dbc, cp->indx, cp->indx + P_INDX))
         return DB_NOTFOUND;
     cp->indx += P_INDX;
@@ -1722,9 +1722,9 @@ static int __bam_getlte(DBC *dbc, DBT *key, DBT *data)
 
     if (cp->indx == NUM_ENT(cp->page) || IS_CUR_DELETED(dbc)) {
         /*
-		 * Move to the next entry if we're past the end of the
-		 * page or on a deleted entry.
-		 */
+         * Move to the next entry if we're past the end of the
+         * page or on a deleted entry.
+         */
         ret = __bamc_next(dbc, 0, 0);
         if (ret == DB_NOTFOUND)
             goto find_last;
@@ -1745,9 +1745,9 @@ static int __bam_getlte(DBC *dbc, DBT *key, DBT *data)
 
     if (__bam_isopd(dbc, &pgno)) {
         /*
-		 * We want to do unusual things with off-page duplicates, so
-		 * deal with them here rather than returning to handle them.
-		 */
+         * We want to do unusual things with off-page duplicates, so
+         * deal with them here rather than returning to handle them.
+         */
         if ((ret = __dbc_newopd(dbc, pgno, cp->opd, &cp->opd)) != 0)
             goto end;
 
@@ -1762,9 +1762,9 @@ static int __bam_getlte(DBC *dbc, DBT *key, DBT *data)
         ocp = (BTREE_CURSOR *)cp->opd->internal;
         if (ocp->indx == NUM_ENT(ocp->page) || IS_CUR_DELETED(cp->opd)) {
             /*
-			 * Move to the next entry if we're past the end of the
-			 * page or on a deleted entry.
-			 */
+             * Move to the next entry if we're past the end of the
+             * page or on a deleted entry.
+             */
             ret = __bamc_next(cp->opd, 0, 0);
             if (ret == DB_NOTFOUND)
                 goto find_last_dup;
@@ -1793,9 +1793,9 @@ static int __bam_getlte(DBC *dbc, DBT *key, DBT *data)
         }
     } else if (data != NULL) {
         /*
-		 * If we got an exact match with on-page duplicates, we need to
-		 * search in them.
-		 */
+         * If we got an exact match with on-page duplicates, we need to
+         * search in them.
+         */
         ret = __bam_getboth_finddatum(dbc, data, DB_GET_BOTH_RANGE);
         if (ret == DB_NOTFOUND)
             exact = 0;
@@ -1850,16 +1850,16 @@ static int __bam_getboth_finddatum(DBC *dbc, DBT *data, uint32_t flags)
     cmp = 0;
 
     /*
-	 * Called (sometimes indirectly) from DBC->get to search on-page data
-	 * item(s) for a matching value.  If the original flag was DB_GET_BOTH
-	 * or DB_GET_BOTH_RANGE, the cursor is set to the first undeleted data
-	 * item for the key.  If the original flag was DB_GET_BOTHC, the cursor
-	 * argument is set to the first data item we can potentially return.
-	 * In both cases, there may or may not be additional duplicate data
-	 * items to search.
-	 *
-	 * If the duplicates are not sorted, do a linear search.
-	 */
+     * Called (sometimes indirectly) from DBC->get to search on-page data
+     * item(s) for a matching value.  If the original flag was DB_GET_BOTH
+     * or DB_GET_BOTH_RANGE, the cursor is set to the first undeleted data
+     * item for the key.  If the original flag was DB_GET_BOTHC, the cursor
+     * argument is set to the first data item we can potentially return.
+     * In both cases, there may or may not be additional duplicate data
+     * items to search.
+     *
+     * If the duplicates are not sorted, do a linear search.
+     */
     if (dbp->dup_compare == NULL) {
         for (;; cp->indx += P_INDX) {
             if (!IS_CUR_DELETED(dbc)) {
@@ -1878,13 +1878,13 @@ static int __bam_getboth_finddatum(DBC *dbc, DBT *data, uint32_t flags)
     }
 
     /*
-	 * If the duplicates are sorted, do a binary search.  The reason for
-	 * this is that large pages and small key/data pairs result in large
-	 * numbers of on-page duplicates before they get pushed off-page.
-	 *
-	 * Find the top and bottom of the duplicate set.  Binary search
-	 * requires at least two items, don't loop if there's only one.
-	 */
+     * If the duplicates are sorted, do a binary search.  The reason for
+     * this is that large pages and small key/data pairs result in large
+     * numbers of on-page duplicates before they get pushed off-page.
+     *
+     * Find the top and bottom of the duplicate set.  Binary search
+     * requires at least two items, don't loop if there's only one.
+     */
     for (base = top = cp->indx; top < NUM_ENT(cp->page); top += P_INDX)
         if (!IS_DUPLICATE(dbc, cp->indx, top))
             break;
@@ -1903,10 +1903,10 @@ static int __bam_getboth_finddatum(DBC *dbc, DBT *data, uint32_t flags)
             return ret;
         if (cmp == 0) {
             /*
-			 * XXX
-			 * No duplicate duplicates in sorted duplicate sets,
-			 * so there can be only one.
-			 */
+             * XXX
+             * No duplicate duplicates in sorted duplicate sets,
+             * so there can be only one.
+             */
             if (!IS_CUR_DELETED(dbc))
                 return 0;
             break;
@@ -1922,10 +1922,10 @@ static int __bam_getboth_finddatum(DBC *dbc, DBT *data, uint32_t flags)
         return DB_NOTFOUND;
 
     /*
-	 * Base is the smallest index greater than the data item, may be zero
-	 * or a last + O_INDX index, and may be deleted.  Find an undeleted
-	 * item.
-	 */
+     * Base is the smallest index greater than the data item, may be zero
+     * or a last + O_INDX index, and may be deleted.  Find an undeleted
+     * item.
+     */
     cp->indx = base;
     while (cp->indx < top && IS_CUR_DELETED(dbc))
         cp->indx += P_INDX;
@@ -1980,12 +1980,12 @@ split:
     case DB_OVERWRITE_DUP:
         own = 0;
         /*
-		 * Searching off-page, sorted duplicate tree: do a tree search
-		 * for the correct item; __bamc_search returns the smallest
-		 * slot greater than the key, use it.
-		 *
-		 * See comment below regarding where we can start the search.
-		 */
+         * Searching off-page, sorted duplicate tree: do a tree search
+         * for the correct item; __bamc_search returns the smallest
+         * slot greater than the key, use it.
+         *
+         * See comment below regarding where we can start the search.
+         */
         if (F_ISSET(dbc, DBC_OPD)) {
             if ((ret = __bamc_search(dbc, F_ISSET(cp, C_RECNUM) ? cp->root : root_pgno, data, flags,
                                      &exact)) != 0)
@@ -2006,14 +2006,14 @@ split:
         }
 
         /*
-		 * Searching a btree.
-		 *
-		 * If we've done a split, we can start the search from the
-		 * parent of the split page, which __bam_split returned
-		 * for us in root_pgno, unless we're in a Btree with record
-		 * numbering.  In that case, we'll need the true root page
-		 * in order to adjust the record count.
-		 */
+         * Searching a btree.
+         *
+         * If we've done a split, we can start the search from the
+         * parent of the split page, which __bam_split returned
+         * for us in root_pgno, unless we're in a Btree with record
+         * numbering.  In that case, we'll need the true root page
+         * in order to adjust the record count.
+         */
         if ((ret = __bamc_search(dbc, F_ISSET(cp, C_RECNUM) ? cp->root : root_pgno, key,
                                  flags == DB_KEYFIRST || dbp->dup_compare != NULL ? DB_KEYFIRST
                                                                                   : DB_KEYLAST,
@@ -2022,17 +2022,17 @@ split:
         stack = 1;
 
         /*
-		 * If we don't have an exact match, __bamc_search returned
-		 * the smallest slot greater than the key, use it.
-		 */
+         * If we don't have an exact match, __bamc_search returned
+         * the smallest slot greater than the key, use it.
+         */
         if (!exact) {
             iiop = DB_KEYFIRST;
             break;
 
             /*
-		 * Check for NOOVERWRITE.  It is possible that there
-		 * is a key with an empty duplicate page attached.
-		 */
+         * Check for NOOVERWRITE.  It is possible that there
+         * is a key with an empty duplicate page attached.
+         */
         } else if (flags == DB_NOOVERWRITE && !IS_CUR_DELETED(dbc)) {
             if (pgnop != NULL && __bam_isopd(dbc, pgnop))
                 ret = __bam_opd_exists(dbc, *pgnop);
@@ -2043,40 +2043,40 @@ split:
         }
 
         /*
-		 * If duplicates aren't supported, replace the current item.
-		 */
+         * If duplicates aren't supported, replace the current item.
+         */
         if (!F_ISSET(dbp, DB_AM_DUP)) {
             iiop = DB_CURRENT;
             break;
         }
 
         /*
-		 * R2 (finishes R1): a put of a key the comparator calls equal
-		 * to an existing duplicate set whose members are ALL deleted --
-		 * the set is kept only because a cursor pins it -- must store the
-		 * caller's key bytes, not the dead set's, exactly as it does when
-		 * no cursor pins the set (the set is then reaped before the
-		 * search, so the put inserts fresh).  While any member is live the
-		 * set's key stays (the documented shared-key semantics).  R1
-		 * handles the non-dup slot in __bam_iitem.
-		 *
-		 * The members of a set share ONE physical key item (every slot's
-		 * inp[] points at it), so rewriting that one item in place changes
-		 * the key for the whole set at once; the new member then joins by
-		 * the ordinary duplicate path and the set stays a single set.
-		 * (The earlier redirect-to-fresh-insert approach made the new
-		 * member a SEPARATE key item next to the dead set, so a second
-		 * equal-key put found the dead set again and split off yet another
-		 * item -- two non-dup "equal" keys, which DB->verify rejects.)
-		 *
-		 * __bam_dup_rekey rewrites the shared/off-page key when the shape
-		 * permits a safe in-place rewrite; it is a no-op (leaving the old
-		 * bytes, the pre-R2 behaviour, which is still a valid single set)
-		 * for a shape that cannot be rewritten safely.  Either way we then
-		 * fall through to the normal duplicate path, so the result is one
-		 * set.  A key that grows past the page returns DB_NEEDSPLIT, which
-		 * the retry below catches exactly as it does for __bam_iitem.
-		 */
+         * R2 (finishes R1): a put of a key the comparator calls equal
+         * to an existing duplicate set whose members are ALL deleted --
+         * the set is kept only because a cursor pins it -- must store the
+         * caller's key bytes, not the dead set's, exactly as it does when
+         * no cursor pins the set (the set is then reaped before the
+         * search, so the put inserts fresh).  While any member is live the
+         * set's key stays (the documented shared-key semantics).  R1
+         * handles the non-dup slot in __bam_iitem.
+         *
+         * The members of a set share ONE physical key item (every slot's
+         * inp[] points at it), so rewriting that one item in place changes
+         * the key for the whole set at once; the new member then joins by
+         * the ordinary duplicate path and the set stays a single set.
+         * (The earlier redirect-to-fresh-insert approach made the new
+         * member a SEPARATE key item next to the dead set, so a second
+         * equal-key put found the dead set again and split off yet another
+         * item -- two non-dup "equal" keys, which DB->verify rejects.)
+         *
+         * __bam_dup_rekey rewrites the shared/off-page key when the shape
+         * permits a safe in-place rewrite; it is a no-op (leaving the old
+         * bytes, the pre-R2 behaviour, which is still a valid single set)
+         * for a shape that cannot be rewritten safely.  Either way we then
+         * fall through to the normal duplicate path, so the result is one
+         * set.  A key that grows past the page returns DB_NEEDSPLIT, which
+         * the retry below catches exactly as it does for __bam_iitem.
+         */
         if (key != NULL && (ret = __bam_dup_alldeleted(dbc, key, &gone)) != 0)
             goto err;
 #ifdef R2_REVIVE_SABOTAGE
@@ -2086,21 +2086,21 @@ split:
             if (ret != DB_NEEDSPLIT)
                 goto err;
             /*
-			 * The rekeyed (growing) key does not fit: split on the
-			 * caller's key and retry the whole put from the top, as
-			 * __bam_iitem's DB_NEEDSPLIT does.  We are on a
-			 * KEYFIRST/KEYLAST-class flag here, so the split key is
-			 * the caller's key.
-			 */
+             * The rekeyed (growing) key does not fit: split on the
+             * caller's key and retry the whole put from the top, as
+             * __bam_iitem's DB_NEEDSPLIT does.  We are on a
+             * KEYFIRST/KEYLAST-class flag here, so the split key is
+             * the caller's key.
+             */
             arg = F_ISSET(dbc, DBC_OPD) ? data : key;
             goto split_tree;
         }
 
         /*
-		 * If we find a matching entry, it may be an off-page duplicate
-		 * tree.  Return the page number to our caller, we need a new
-		 * cursor.
-		 */
+         * If we find a matching entry, it may be an off-page duplicate
+         * tree.  Return the page number to our caller, we need a new
+         * cursor.
+         */
         if (pgnop != NULL && __bam_isopd(dbc, pgnop))
             goto done;
 
@@ -2119,9 +2119,9 @@ split:
         }
 
         /*
-		 * We know that we're looking at the first of a set of sorted
-		 * on-page duplicates.  Walk the list to find the right slot.
-		 */
+         * We know that we're looking at the first of a set of sorted
+         * on-page duplicates.  Walk the list to find the right slot.
+         */
         for (;; cp->indx += P_INDX) {
             if ((ret = __bam_cmp(dbc, data, cp->page, cp->indx + O_INDX, dbp->dup_compare, &cmp)) !=
                 0)
@@ -2159,9 +2159,9 @@ split:
         break;
     case DB_NEEDSPLIT:
         /*
-		 * To split, we need a key for the page.  Either use the key
-		 * argument or get a copy of the key from the page.
-		 */
+         * To split, we need a key for the page.  Either use the key
+         * argument or get a copy of the key from the page.
+         */
         if (flags == DB_AFTER || flags == DB_BEFORE || flags == DB_CURRENT) {
             memset(&dbt, 0, sizeof(DBT));
             if ((ret = __db_ret(dbc, cp->page, 0, &dbt, &dbc->my_rkey.data, &dbc->my_rkey.ulen)) !=
@@ -2173,12 +2173,12 @@ split:
 
 split_tree:
         /*
-		 * Discard any locks and pinned pages (the locks are discarded
-		 * even if we're running with transactions, as they lock pages
-		 * that we're sorry we ever acquired).  If stack is set and the
-		 * cursor entries are valid, they point to the same entries as
-		 * the stack, don't free them twice.
-		 */
+         * Discard any locks and pinned pages (the locks are discarded
+         * even if we're running with transactions, as they lock pages
+         * that we're sorry we ever acquired).  If stack is set and the
+         * cursor entries are valid, they point to the same entries as
+         * the stack, don't free them twice.
+         */
         if (stack)
             ret = __bam_stkrel(dbc, STK_CLRDBC | STK_NOLOCK);
         else
@@ -2187,13 +2187,13 @@ split_tree:
             goto err;
 
         /*
-		 * SR [#6059]
-		 * If we do not own a lock on the page any more, then clear the
-		 * cursor so we don't point at it.  Even if we call __bam_stkrel
-		 * above we still may have entered the routine with the cursor
-		 * positioned to a particular record.  This is in the case
-		 * where C_RECNUM is set.
-		 */
+         * SR [#6059]
+         * If we do not own a lock on the page any more, then clear the
+         * cursor so we don't point at it.  Even if we call __bam_stkrel
+         * above we still may have entered the routine with the cursor
+         * positioned to a particular record.  This is in the case
+         * where C_RECNUM is set.
+         */
         if (own == 0) {
             cp->pgno = PGNO_INVALID;
             cp->indx = 0;
@@ -2210,17 +2210,17 @@ split_tree:
 
 err:
 done: /*
-	 * If we inserted a key into the first or last slot of the tree,
-	 * remember where it was so we can do it more quickly next time.
-	 * If the tree has record numbers, we need a complete stack so
-	 * that we can adjust the record counts, so skipping the tree search
-	 * isn't possible.  For subdatabases we need to be careful that the
-	 * page does not move from one db to another, so we track its LSN.
-	 *
-	 * If there are duplicates and we are inserting into the last slot,
-	 * the cursor will point _to_ the last item, not after it, which
-	 * is why we subtract P_INDX below.
-	 */
+     * If we inserted a key into the first or last slot of the tree,
+     * remember where it was so we can do it more quickly next time.
+     * If the tree has record numbers, we need a complete stack so
+     * that we can adjust the record counts, so skipping the tree search
+     * isn't possible.  For subdatabases we need to be careful that the
+     * page does not move from one db to another, so we track its LSN.
+     *
+     * If there are duplicates and we are inserting into the last slot,
+     * the cursor will point _to_ the last item, not after it, which
+     * is why we subtract P_INDX below.
+     */
 
     t = dbp->bt_internal;
     if (ret == 0 && TYPE(cp->page) == P_LBTREE && (flags == DB_KEYFIRST || flags == DB_KEYLAST) &&
@@ -2235,24 +2235,24 @@ done: /*
     } else
         t->bt_lpgno = PGNO_INVALID;
     /*
-	 * Discard any pages pinned in the tree and their locks, except for
-	 * the leaf page.  Note, the leaf page participated in any stack we
-	 * acquired, and so we have to adjust the stack as necessary.  If
-	 * there was only a single page on the stack, we don't have to free
-	 * further stack pages.
-	 */
+     * Discard any pages pinned in the tree and their locks, except for
+     * the leaf page.  Note, the leaf page participated in any stack we
+     * acquired, and so we have to adjust the stack as necessary.  If
+     * there was only a single page on the stack, we don't have to free
+     * further stack pages.
+     */
     if (stack && BT_STK_POP(cp) != NULL)
         (void)__bam_stkrel(dbc, 0);
 
     /*
-	 * Regardless of whether we were successful or not, clear the delete
-	 * flag.  If we're successful, we either moved the cursor or the item
-	 * is no longer deleted.  If we're not successful, then we're just a
-	 * copy, no need to have the flag set.
-	 *
-	 * We may have instantiated off-page duplicate cursors during the put,
-	 * so clear the deleted bit from the off-page duplicate cursor as well.
-	 */
+     * Regardless of whether we were successful or not, clear the delete
+     * flag.  If we're successful, we either moved the cursor or the item
+     * is no longer deleted.  If we're not successful, then we're just a
+     * copy, no need to have the flag set.
+     *
+     * We may have instantiated off-page duplicate cursors during the put,
+     * so clear the deleted bit from the off-page duplicate cursor as well.
+     */
     F_CLR(cp, C_DELETED);
     if (cp->opd != NULL) {
         cp = (BTREE_CURSOR *)cp->opd->internal;
@@ -2282,10 +2282,10 @@ int __bamc_rget(DBC *dbc, DBT *data)
     cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
-	 * Get the page with the current item on it.
-	 * Get a copy of the key.
-	 * Release the page, making sure we don't release it twice.
-	 */
+     * Get the page with the current item on it.
+     * Get a copy of the key.
+     * Release the page, making sure we don't release it twice.
+     */
     if ((ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &cp->page)) != 0)
         return ret;
     memset(&dbt, 0, sizeof(DBT));
@@ -2326,11 +2326,11 @@ static int __bamc_writelock(DBC *dbc)
         return 0;
 
     /*
-	 * When writing to an off-page duplicate tree, we need to have the
-	 * appropriate page in the primary tree locked.  The general DBC
-	 * code calls us first with the primary cursor so we can acquire the
-	 * appropriate lock.
-	 */
+     * When writing to an off-page duplicate tree, we need to have the
+     * appropriate page in the primary tree locked.  The general DBC
+     * code calls us first with the primary cursor so we can acquire the
+     * appropriate lock.
+     */
     ACQUIRE_WRITE_LOCK(dbc, ret);
     return ret;
 }
@@ -2351,12 +2351,12 @@ static int __bamc_next(DBC *dbc, int initial_move, int deleted_okay)
     ret = 0;
 
     /*
-	 * We're either moving through a page of duplicates or a btree leaf
-	 * page.
-	 *
-	 * !!!
-	 * This code handles empty pages and pages with only deleted entries.
-	 */
+     * We're either moving through a page of duplicates or a btree leaf
+     * page.
+     *
+     * !!!
+     * This code handles empty pages and pages with only deleted entries.
+     */
     if (F_ISSET(dbc, DBC_OPD)) {
         adjust = O_INDX;
         lock_mode = DB_LOCK_NG;
@@ -2375,12 +2375,12 @@ static int __bamc_next(DBC *dbc, int initial_move, int deleted_okay)
 
     for (;;) {
         /*
-		 * If at the end of the page, move to a subsequent page.
-		 *
-		 * !!!
-		 * Check for >= NUM_ENT.  If the original search landed us on
-		 * NUM_ENT, we may have incremented indx before the test.
-		 */
+         * If at the end of the page, move to a subsequent page.
+         *
+         * !!!
+         * Check for >= NUM_ENT.  If the original search landed us on
+         * NUM_ENT, we may have incremented indx before the test.
+         */
         if (cp->indx >= NUM_ENT(cp->page)) {
             if ((pgno = NEXT_PGNO(cp->page)) == PGNO_INVALID)
                 return DB_NOTFOUND;
@@ -2416,12 +2416,12 @@ static int __bamc_prev(DBC *dbc)
     ret = 0;
 
     /*
-	 * We're either moving through a page of duplicates or a btree leaf
-	 * page.
-	 *
-	 * !!!
-	 * This code handles empty pages and pages with only deleted entries.
-	 */
+     * We're either moving through a page of duplicates or a btree leaf
+     * page.
+     *
+     * !!!
+     * This code handles empty pages and pages with only deleted entries.
+     */
     if (F_ISSET(dbc, DBC_OPD)) {
         adjust = O_INDX;
         lock_mode = DB_LOCK_NG;
@@ -2482,9 +2482,9 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
     bulk = (F_ISSET(dbc, DBC_BULK) && cp->pgno != PGNO_INVALID);
 
     /*
-	 * Find an entry in the database.  Discard any lock we currently hold,
-	 * we're going to search the tree.
-	 */
+     * Find an entry in the database.  Discard any lock we currently hold,
+     * we're going to search the tree.
+     */
     DISCARD_CUR(dbc, ret);
     if (ret != 0)
         return ret;
@@ -2529,12 +2529,12 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
     }
 
     /*
-	 * If the application has a history of inserting into the first or last
-	 * pages of the database, we check those pages first to avoid doing a
-	 * full search.  Similarly, if the cursor is configured as a bulk
-	 * cursor, check whether this operation belongs on the same page as the
-	 * last one.
-	 */
+     * If the application has a history of inserting into the first or last
+     * pages of the database, we check those pages first to avoid doing a
+     * full search.  Similarly, if the cursor is configured as a bulk
+     * cursor, check whether this operation belongs on the same page as the
+     * last one.
+     */
     if (bulk)
         bt_lpgno = cp->pgno;
     else {
@@ -2542,31 +2542,31 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
             goto search;
 
         /*
-		 * !!!
-		 * We do not mutex protect the t->bt_lpgno field, which means
-		 * that it can only be used in an advisory manner.  If we find
-		 * page we can use, great.  If we don't, we don't care, we do
-		 * it the slow way instead.  Regardless, copy it into a local
-		 * variable, otherwise we might acquire a lock for a page and
-		 * then read a different page because it changed underfoot.
-		 */
+         * !!!
+         * We do not mutex protect the t->bt_lpgno field, which means
+         * that it can only be used in an advisory manner.  If we find
+         * page we can use, great.  If we don't, we don't care, we do
+         * it the slow way instead.  Regardless, copy it into a local
+         * variable, otherwise we might acquire a lock for a page and
+         * then read a different page because it changed underfoot.
+         */
         bt_lpgno = t->bt_lpgno;
     }
 
     /*
-	 * If the tree has no history of insertion, do it the slow way.
-	 */
+     * If the tree has no history of insertion, do it the slow way.
+     */
     if (bt_lpgno == PGNO_INVALID)
         goto search;
 
     /*
-	 * Lock and retrieve the page on which we last inserted.
-	 *
-	 * The page may not exist: if a transaction created the page
-	 * and then aborted, the page might have been truncated from
-	 * the end of the file.  We don't want to wait on the lock.
-	 * The page may not even be relevant to this search.
-	 */
+     * Lock and retrieve the page on which we last inserted.
+     *
+     * The page may not exist: if a transaction created the page
+     * and then aborted, the page might have been truncated from
+     * the end of the file.  We don't want to wait on the lock.
+     * The page may not even be relevant to this search.
+     */
     h = NULL;
     ACQUIRE_CUR(dbc, DB_LOCK_WRITE, bt_lpgno, DB_LOCK_NOWAIT, ret);
     if (ret != 0) {
@@ -2579,9 +2579,9 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
     inp = P_INP(dbp, h);
 
     /*
-	 * It's okay if the page type isn't right or it's empty, it
-	 * just means that the world changed.
-	 */
+     * It's okay if the page type isn't right or it's empty, it
+     * just means that the world changed.
+     */
     if (TYPE(h) != P_LBTREE || NUM_ENT(h) == 0)
         goto fast_miss;
 
@@ -2590,11 +2590,11 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
         goto fast_miss;
 
     /*
-	 * What we do here is test to see if we're at the beginning or
-	 * end of the tree and if the new item sorts before/after the
-	 * first/last page entry.  We only try to catch inserts into
-	 * the middle of the tree for bulk cursors.
-	 */
+     * What we do here is test to see if we're at the beginning or
+     * end of the tree and if the new item sorts before/after the
+     * first/last page entry.  We only try to catch inserts into
+     * the middle of the tree for bulk cursors.
+     */
     if (h->next_pgno == PGNO_INVALID) {
         indx = NUM_ENT(h) - P_INDX;
         if ((ret = __bam_cmp(dbc, key, h, indx, t->bt_compare, &cmp)) != 0)
@@ -2630,9 +2630,9 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
                 DB_BINARY_SEARCH_SHIFT_BASE(indx, base, lim, P_INDX);
         }
         /*
-		 * No match found: base is the smallest index greater than
-		 * the key and may be zero or NUM_ENT(h).
-		 */
+         * No match found: base is the smallest index greater than
+         * the key and may be zero or NUM_ENT(h).
+         */
         indx = base;
         if (indx > 0 && indx < NUM_ENT(h)) {
             if (FLD_ISSET(sflags, SR_EXACT))
@@ -2645,8 +2645,8 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
 fast_hit:
     if (cmp == 0) {
         /*
-		 * Found a duplicate.  Deal with DB_KEYFIRST / DB_KEYLAST.
-		 */
+         * Found a duplicate.  Deal with DB_KEYFIRST / DB_KEYLAST.
+         */
         if (FLD_ISSET(sflags, SR_DUPFIRST))
             while (indx > 0 && inp[indx - P_INDX] == inp[indx])
                 indx -= P_INDX;
@@ -2659,9 +2659,9 @@ fast_hit:
     *exactp = (cmp == 0);
 
     /*
-	 * Insert the entry in the stack.  (Our caller is likely to
-	 * call __bam_stkrel() after our return.)
-	 */
+     * Insert the entry in the stack.  (Our caller is likely to
+     * call __bam_stkrel() after our return.)
+     */
     BT_STK_CLR(cp);
     BT_STK_ENTER(dbp->env, cp, h, indx, cp->lock, cp->lock_mode, ret);
     if (ret != 0)
@@ -2670,11 +2670,11 @@ fast_hit:
 
 fast_miss:
     /*
-	 * This was not the right page, so we do not need to retain
-	 * the lock even in the presence of transactions.
-	 *
-	 * This is also an error path, so ret may have been set.
-	 */
+     * This was not the right page, so we do not need to retain
+     * the lock even in the presence of transactions.
+     *
+     * This is also an error path, so ret may have been set.
+     */
     DISCARD_CUR(dbc, ret);
     cp->pgno = PGNO_INVALID;
     if ((t_ret = __LPUT(dbc, cp->lock)) != 0 && ret == 0)
@@ -2728,52 +2728,52 @@ static int __bamc_physdel(DBC *dbc)
     delete_page = empty_page = NUM_ENT(cp->page) == (TYPE(cp->page) == P_LBTREE ? 2 : 1);
 
     /*
-	 * Check if the application turned off reverse splits.  Applications
-	 * can't turn off reverse splits in off-page duplicate trees, that
-	 * space will never be reused unless the exact same key is specified.
-	 */
+     * Check if the application turned off reverse splits.  Applications
+     * can't turn off reverse splits in off-page duplicate trees, that
+     * space will never be reused unless the exact same key is specified.
+     */
     if (delete_page && !F_ISSET(dbc, DBC_OPD) && F_ISSET(dbp, DB_AM_REVSPLITOFF))
         delete_page = 0;
 
     /*
-	 * We never delete the last leaf page.  (Not really true -- we delete
-	 * the last leaf page of off-page duplicate trees, but that's handled
-	 * by our caller, not down here.)
-	 */
+     * We never delete the last leaf page.  (Not really true -- we delete
+     * the last leaf page of off-page duplicate trees, but that's handled
+     * by our caller, not down here.)
+     */
     if (delete_page && cp->pgno == BAM_ROOT_PGNO(dbc))
         delete_page = 0;
 
     /*
-	 * To delete a leaf page other than an empty root page, we need a
-	 * copy of a key from the page.  Use the 0th page index since it's
-	 * the last key the page held.
-	 *
-	 * !!!
-	 * Note that because __bamc_physdel is always called from a cursor
-	 * close, it should be safe to use the cursor's own "my_rkey" memory
-	 * to temporarily hold this key.  We shouldn't own any returned-data
-	 * memory of interest--if we do, we're in trouble anyway.
-	 */
+     * To delete a leaf page other than an empty root page, we need a
+     * copy of a key from the page.  Use the 0th page index since it's
+     * the last key the page held.
+     *
+     * !!!
+     * Note that because __bamc_physdel is always called from a cursor
+     * close, it should be safe to use the cursor's own "my_rkey" memory
+     * to temporarily hold this key.  We shouldn't own any returned-data
+     * memory of interest--if we do, we're in trouble anyway.
+     */
     if (delete_page) {
         if ((ret = __db_ret(dbc, cp->page, 0, &key, &dbc->my_rkey.data, &dbc->my_rkey.ulen)) != 0)
             goto err;
     }
 
     /*
-	 * Delete the items.  If page isn't empty, we adjust the cursors.
-	 *
-	 * !!!
-	 * The following operations to delete a page may deadlock.  The easy
-	 * scenario is if we're deleting an item because we're closing cursors
-	 * because we've already deadlocked and want to call txn->abort.  If
-	 * we fail due to deadlock, we'll leave a locked, possibly empty page
-	 * in the tree, which won't be empty long because we'll undo the delete
-	 * when we undo the transaction's modifications.
-	 *
-	 * !!!
-	 * Delete the key item first, otherwise the on-page duplicate checks
-	 * in __bam_ditem() won't work!
-	 */
+     * Delete the items.  If page isn't empty, we adjust the cursors.
+     *
+     * !!!
+     * The following operations to delete a page may deadlock.  The easy
+     * scenario is if we're deleting an item because we're closing cursors
+     * because we've already deadlocked and want to call txn->abort.  If
+     * we fail due to deadlock, we'll leave a locked, possibly empty page
+     * in the tree, which won't be empty long because we'll undo the delete
+     * when we undo the transaction's modifications.
+     *
+     * !!!
+     * Delete the key item first, otherwise the on-page duplicate checks
+     * in __bam_ditem() won't work!
+     */
     if ((ret = __memp_dirty(dbp->mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) !=
         0)
         goto err;
@@ -2795,8 +2795,8 @@ static int __bamc_physdel(DBC *dbc)
             goto err;
 
     /*
-	 * Need to downgrade write locks here or non-txn locks will get stuck.
-	 */
+     * Need to downgrade write locks here or non-txn locks will get stuck.
+     */
     if (F_ISSET(dbc->dbp, DB_AM_READ_UNCOMMITTED)) {
         if ((ret = __TLPUT(dbc, cp->lock)) != 0)
             goto err;
@@ -2809,9 +2809,9 @@ static int __bamc_physdel(DBC *dbc)
         return 0;
 
     /*
-	 * Lock the previous and next pages before latching the parent
-	 * sub tree.
-	 */
+     * Lock the previous and next pages before latching the parent
+     * sub tree.
+     */
     if (STD_LOCKING(dbc)) {
         if ((pgno = PREV_PGNO(cp->page)) != PGNO_INVALID &&
             (ret = __db_lget(dbc, 0, pgno, DB_LOCK_WRITE, 0, &prev_lock)) != 0)
@@ -2828,9 +2828,9 @@ static int __bamc_physdel(DBC *dbc)
     ret = __bam_search(dbc, PGNO_INVALID, &key, SR_DEL, 0, NULL, &exact);
 
     /*
-	 * If everything worked, delete the stack, otherwise, release the
-	 * stack and page locks without further damage.
-	 */
+     * If everything worked, delete the stack, otherwise, release the
+     * stack and page locks without further damage.
+     */
     if (ret == 0)
         ret = __bam_dpages(dbc, 1, BTD_RELINK);
     else
@@ -2862,10 +2862,10 @@ static int __bamc_getstack(DBC *dbc)
     cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
-	 * Get the page with the current item on it.  The caller of this
-	 * routine has to already hold a read lock on the page, so there
-	 * is no additional lock to acquire.
-	 */
+     * Get the page with the current item on it.  The caller of this
+     * routine has to already hold a read lock on the page, so there
+     * is no additional lock to acquire.
+     */
     if ((ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &h)) != 0)
         return ret;
 
@@ -2986,11 +2986,11 @@ static int __bam_dup_alldeleted(DBC *dbc, DBT *key, int *gonep)
         return 0;
 
     /*
-	 * The stored key: byte-compare it against the caller's key.  If the
-	 * bytes are identical this is the ordinary equal-key case, nothing to
-	 * do.  memcmp a keydata item, __db_moff (NULL func = byte compare) an
-	 * overflow one.  A zero-length key may carry NULL data, so guard it.
-	 */
+     * The stored key: byte-compare it against the caller's key.  If the
+     * bytes are identical this is the ordinary equal-key case, nothing to
+     * do.  memcmp a keydata item, __db_moff (NULL func = byte compare) an
+     * overflow one.  A zero-length key may carry NULL data, so guard it.
+     */
     bk = GET_BKEYDATA(dbp, h, indx);
     if (B_TYPE(bk->type) == B_KEYDATA) {
         if (bk->len == key->size && (key->size == 0 || memcmp(bk->data, key->data, key->size) == 0))
@@ -3006,9 +3006,9 @@ static int __bam_dup_alldeleted(DBC *dbc, DBT *key, int *gonep)
     }
 
     /*
-	 * Off-page duplicates: the data slot is a B_DUPLICATE pointing at the
-	 * tree root.  The tree holds data only; the key is this parent slot.
-	 */
+     * Off-page duplicates: the data slot is a B_DUPLICATE pointing at the
+     * tree root.  The tree holds data only; the key is this parent slot.
+     */
     bo = GET_BOVERFLOW(dbp, h, indx + O_INDX);
     if (B_TYPE(bo->type) == B_DUPLICATE) {
         if ((ret = __bam_opd_alldel(dbc, bo->pgno, &all)) != 0)
@@ -3018,10 +3018,10 @@ static int __bam_dup_alldeleted(DBC *dbc, DBT *key, int *gonep)
     }
 
     /*
-	 * On-page set: the members all share this key item (equal inp[]).
-	 * Walk the run of slots sharing inp[indx] in both directions; the set
-	 * is gone only if every member's data item is deleted.
-	 */
+     * On-page set: the members all share this key item (equal inp[]).
+     * Walk the run of slots sharing inp[indx] in both directions; the set
+     * is gone only if every member's data item is deleted.
+     */
     inp = P_INP(dbp, h);
     for (; indx > 0 && inp[indx - P_INDX] == inp[cp->indx]; indx -= P_INDX)
         ;
@@ -3106,11 +3106,11 @@ static int __bam_dup_rekey(DBC *dbc, DBT *key)
     h = cp->page;
 
     /*
-	 * Rewrite the shared key in place.  __bam_ritem preserves the item's
-	 * B_DISSET state, but a key item is never deleted (only its data
-	 * slots are), so the set's deleted members stay deleted and the
-	 * pinning cursor still sees them as deleted.
-	 */
+     * Rewrite the shared key in place.  __bam_ritem preserves the item's
+     * B_DISSET state, but a key item is never deleted (only its data
+     * slots are), so the set's deleted members stay deleted and the
+     * pinning cursor still sees them as deleted.
+     */
     return (__bam_ritem(dbc, h, indx, key, 0));
 }
 
@@ -3157,12 +3157,12 @@ static int __bam_rekey_slot(DBC *dbc, DBT *key)
     h = cp->page;
 
     /*
-	 * Delete and re-add the key item in the same slot, as R1's DB_CURRENT
-	 * revive does: an overflow key's new chain is written first (the step
-	 * that can fail for want of a page), so a failure before the old key
-	 * is gone leaves the page whole.  No cursor adjustment is needed -- we
-	 * re-add into the same slot.
-	 */
+     * Delete and re-add the key item in the same slot, as R1's DB_CURRENT
+     * revive does: an overflow key's new chain is written first (the step
+     * that can fail for want of a page), so a failure before the old key
+     * is gone leaves the page whole.  No cursor adjustment is needed -- we
+     * re-add into the same slot.
+     */
     memset(&bk_hdr, 0, sizeof(bk_hdr));
     if (bigkey) {
         memset(&bo, 0, sizeof(bo));
@@ -3193,10 +3193,10 @@ int __bam_opd_exists(DBC *dbc, db_pgno_t pgno)
         return ret;
 
     /*
-	 * We always collapse OPD trees so we only need to check
-	 * the number of entries on the root.  If there is a non-empty
-	 * tree then there will be duplicates.
-	 */
+     * We always collapse OPD trees so we only need to check
+     * the number of entries on the root.  If there is a non-empty
+     * tree then there will be duplicates.
+     */
     if (NUM_ENT(h) == 0)
         ret = 0;
     else

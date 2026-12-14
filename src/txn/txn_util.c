@@ -240,19 +240,19 @@ int __txn_doevents(ENV *env, DB_TXN *txn, int opcode, int preprocess)
     ret = 0;
 
     /*
-	 * This phase only gets called if we have a phase where we
-	 * release read locks.  Since not all paths will call this
-	 * phase, we have to check for it below as well.  So, when
-	 * we do the trade, we update the opcode of the entry so that
-	 * we don't try the trade again.
-	 */
+     * This phase only gets called if we have a phase where we
+     * release read locks.  Since not all paths will call this
+     * phase, we have to check for it below as well.  So, when
+     * we do the trade, we update the opcode of the entry so that
+     * we don't try the trade again.
+     */
     if (preprocess) {
         for (e = TAILQ_FIRST(&txn->events); e != NULL; e = enext) {
             enext = TAILQ_NEXT(e, links);
             /*
-			 * Move all exclusive handle locks and
-			 * read handle locks to the handle locker.
-			 */
+             * Move all exclusive handle locks and
+             * read handle locks to the handle locker.
+             */
             if (!(opcode == TXN_COMMIT && e->op == TXN_XTRADE) &&
                 (e->op != TXN_TRADE || IS_WRITELOCK(e->u.t.lock.mode)))
                 continue;
@@ -266,19 +266,19 @@ int __txn_doevents(ENV *env, DB_TXN *txn, int opcode, int preprocess)
     }
 
     /*
-	 * Prepare should only cause a preprocess, since the transaction
-	 * isn't over.
-	 */
+     * Prepare should only cause a preprocess, since the transaction
+     * isn't over.
+     */
     DB_ASSERT(env, opcode != TXN_PREPARE);
     while ((e = TAILQ_FIRST(&txn->events)) != NULL) {
         TAILQ_REMOVE(&txn->events, e, links);
         /*
-		 * Most deferred events should only happen on
-		 * commits, not aborts or prepares.  The two exceptions are
-		 * close and xtrade which gets done on commit and abort, but
-		 * not prepare. If we're not doing operations, then we
-		 * can just go free resources.
-		 */
+         * Most deferred events should only happen on
+         * commits, not aborts or prepares.  The two exceptions are
+         * close and xtrade which gets done on commit and abort, but
+         * not prepare. If we're not doing operations, then we
+         * can just go free resources.
+         */
         if (opcode == TXN_ABORT && (e->op != TXN_CLOSE && e->op != TXN_XTRADE))
             goto dofree;
         switch (e->op) {
@@ -307,11 +307,11 @@ int __txn_doevents(ENV *env, DB_TXN *txn, int opcode, int preprocess)
             /* Fall through */
         case TXN_TRADED:
             /*
-			 * Downgrade the lock if it is not an exclusive
-			 * database handle lock.  An exclusive database
-			 * should not have any locks other than the
-			 * handle lock.
-			 */
+             * Downgrade the lock if it is not an exclusive
+             * database handle lock.  An exclusive database
+             * should not have any locks other than the
+             * handle lock.
+             */
             if (ret == 0 && !F2_ISSET(e->u.t.dbp, DB2_AM_EXCL)) {
                 if ((t_ret = __lock_downgrade(env, &e->u.t.lock, DB_LOCK_READ, 0)) != 0 && ret == 0)
                     ret = t_ret;
@@ -330,11 +330,11 @@ dofree:
         switch (e->op) {
         case TXN_REMOVE:
             /*
-			 * On commit a child's remove event was handed to its
-			 * parent above, and is freed when the parent ends.  On
-			 * abort the jump here skipped that hand-off: the event
-			 * is in no list, so it must be freed now.
-			 */
+             * On commit a child's remove event was handed to its
+             * parent above, and is freed when the parent ends.  On
+             * abort the jump here skipped that hand-off: the event
+             * is in no list, so it must be freed now.
+             */
             if (txn->parent != NULL && opcode != TXN_ABORT)
                 continue;
             if (e->u.r.fileid != NULL)
@@ -475,12 +475,12 @@ int __txn_dref_fname(ENV *env, DB_TXN *txn)
 
     np = R_ADDR(&mgr->reginfo, td->log_dbs);
     /*
-	 * The order in which FNAMEs are cleaned up matters.  Cleaning up
-	 * in the wrong order can result in database handles leaking.  If
-	 * we are passing the FNAMEs to the parent transaction make sure
-	 * they are passed in order.  If we are cleaning up the FNAMEs,
-	 * make sure that is done in reverse order.
-	 */
+     * The order in which FNAMEs are cleaned up matters.  Cleaning up
+     * in the wrong order can result in database handles leaking.  If
+     * we are passing the FNAMEs to the parent transaction make sure
+     * they are passed in order.  If we are cleaning up the FNAMEs,
+     * make sure that is done in reverse order.
+     */
     if (ptd != NULL) {
         for (i = 0; i < td->nlog_dbs; i++, np++) {
             fname = R_ADDR(&dblp->reginfo, *np);
@@ -663,9 +663,9 @@ int __txn_pg_above_fe_watermark(DB_TXN *txn, MPOOLFILE *mpf, db_pgno_t pgno)
         return 0;
 
     /*
-	 * If the watermark is a valid page number, then the extending
-	 * transaction should be the current outermost transaction.
-	 */
+     * If the watermark is a valid page number, then the extending
+     * transaction should be the current outermost transaction.
+     */
     DB_ASSERT(txn->mgrp->env, mpf->fe_txnid == txn->txnid);
 
     return mpf->fe_watermark <= pgno;

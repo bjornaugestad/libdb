@@ -77,8 +77,8 @@ int __db_generate_iv(ENV *env, uint32_t *iv)
     }
     for (i = 0; i < n; i++) {
         /*
-		 * We do not allow 0.  If we get one just try again.
-		 */
+         * We do not allow 0.  If we get one just try again.
+         */
         do {
             iv[i] = (uint32_t)__db_genrand(env);
         } while (iv[i] == 0);
@@ -142,14 +142,14 @@ static unsigned long __db_genrand(ENV *env)
 
         if (env->mti == N + 1) { /* if sgenrand() has not been called, */
             /*
-		 * Seed the generator from the OS entropy source.  This used to
-		 * hash the wall-clock seconds, which is low-entropy and
-		 * guessable -- an attacker who knows roughly when the
-		 * environment was created could narrow the IV stream.  Fall
-		 * back to the hashed clock only if the OS has no entropy
-		 * source at all, so encryption still functions on such a
-		 * platform (with the historical, weaker seeding).
-		 */
+         * Seed the generator from the OS entropy source.  This used to
+         * hash the wall-clock seconds, which is low-entropy and
+         * guessable -- an attacker who knows roughly when the
+         * environment was created could narrow the IV stream.  Fall
+         * back to the hashed clock only if the OS has no entropy
+         * source at all, so encryption still functions on such a
+         * platform (with the historical, weaker seeding).
+         */
             if (__os_csprng(env, &seed, sizeof(seed)) != 0 || seed == 0)
                 do {
                     __os_gettime(env, &ts, 1);

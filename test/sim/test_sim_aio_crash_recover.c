@@ -80,7 +80,7 @@ uint64_t seed;
     if ((ret = env->set_flags(env, DB_MPOOL_AIO, 1)) != 0)
         return ret;
     /* Small cache so many dirty pages get flushed by the checkpoints
-	 * through the async window (real submit/drain traffic). */
+     * through the async window (real submit/drain traffic). */
     (void)env->set_cachesize(env, 0, 512 * 1024, 1);
     if ((ret = env->open(env, HOME,
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN,
@@ -90,8 +90,8 @@ uint64_t seed;
         return ret;
 
     /* Durable commits (log-backed) + periodic checkpoints whose page
-	 * flush runs through os_aio, so at the crash there are async writes
-	 * both completed-and-fsync'd and possibly in flight. */
+     * flush runs through os_aio, so at the crash there are async writes
+     * both completed-and-fsync'd and possibly in flight. */
     for (i = 0; i < NCOMMIT; i++) {
         mkrec(i, kbuf, vbuf);
         if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
@@ -111,7 +111,7 @@ uint64_t seed;
     }
 
     /* Crash: drop un-fsync'd bytes, abrupt exit (async writes may be in
-	 * flight; the log has every committed txn). */
+     * flight; the log has every committed txn). */
     SIM_CRASH_EXIT();
     return 0;
 }

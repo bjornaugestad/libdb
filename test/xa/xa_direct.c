@@ -190,11 +190,11 @@ int main(int argc, char *argv[])
     CHK(xa->xa_commit_entry(&xid_1p, RMID, TMONEPHASE), XA_OK);
 
     /*
-	 * --- Branch 4: start -> put -> end -> prepare, then resolve via the
-	 * XA recovery scan (xa_recover), driving __txn_get_prepared with
-	 * DB_FIRST/DB_NEXT.  We stay in-process so no external orchestrator is
-	 * needed; the prepared txn is found and committed below.
-	 */
+     * --- Branch 4: start -> put -> end -> prepare, then resolve via the
+     * XA recovery scan (xa_recover), driving __txn_get_prepared with
+     * DB_FIRST/DB_NEXT.  We stay in-process so no external orchestrator is
+     * needed; the prepared txn is found and committed below.
+     */
     mkxid(&xid_prep, 4);
     CHK(xa->xa_start_entry(&xid_prep, RMID, TMNOFLAGS), XA_OK);
     CHK_OK(xa_put(dbp, "prepared-k1", "recovered"));
@@ -214,9 +214,9 @@ int main(int argc, char *argv[])
         CHK(xa->xa_commit_entry(&list[i], RMID, TMNOFLAGS), XA_OK);
 
     /*
-	 * Verify effect: branch1 (2 recs) + branch3 (1) + branch4 (1) = 4;
-	 * branch2 rolled back.
-	 */
+     * Verify effect: branch1 (2 recs) + branch3 (1) + branch4 (1) = 4;
+     * branch2 rolled back.
+     */
     n = count_records(dbp);
     fprintf(stderr, "record count = %d (expected 4)\n", n);
     if (n != 4) {

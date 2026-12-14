@@ -98,16 +98,16 @@ u_int64_t end_off;
     if (!__db_sim_active())
         return;
     /* Crash-during-recovery: if a recovery-crash point is armed, this
-	 * page write is a recovery-phase I/O op -- may crash here.  A no-op
-	 * unless __db_sim_reccrash_enable(N>0) armed it (i.e. only during a
-	 * recovery pass the harness is crashing). */
+     * page write is a recovery-phase I/O op -- may crash here.  A no-op
+     * unless __db_sim_reccrash_enable(N>0) armed it (i.e. only during a
+     * recovery pass the harness is crashing). */
     __db_sim_reccrash_tick();
     if (!__db_sim_wb_active())
         return;
     key = db_sim_fkey(fhp);
     /* Record the name FIRST so the frontier is seeded from the file's
-	 * current on-disk size (already-durable bytes) before this write
-	 * advances the written high-water. */
+     * current on-disk size (already-durable bytes) before this write
+     * advances the written high-water. */
     if (fhp != NULL && fhp->name != NULL)
         __db_sim_wb_note_name(key, fhp->name);
     __db_sim_wb_wrote(key, end_off);
@@ -138,8 +138,8 @@ uint32_t len;
     if (__db_sim_io_enospc())
         return -1;
     /* Short-transfer / EIO: a seeded whole-write failure distinct from
-	 * ENOSPC (models a transient device error).  Returns -2 => the
-	 * caller reports EIO, nothing persists. */
+     * ENOSPC (models a transient device error).  Returns -2 => the
+     * caller reports EIO, nothing persists. */
     if (__db_sim_io_should_fault())
         return -2;
     return (__db_sim_io_torn_prefix((int)len));
@@ -159,10 +159,10 @@ void __db_sim_io_sync_hook(fhp) DB_FH *fhp;
     if (!__db_sim_active())
         return;
     /* Crash-during-recovery: an fsync is a recovery-phase I/O op.  Tick
-	 * BEFORE promoting written->durable, so a crash armed at this op
-	 * drops the just-written (not-yet-durable) bytes -- e.g. crashing
-	 * ON the recovery-checkpoint fsync leaves the checkpoint un-durable,
-	 * exactly the ack-before-durable window.  A no-op unless armed. */
+     * BEFORE promoting written->durable, so a crash armed at this op
+     * drops the just-written (not-yet-durable) bytes -- e.g. crashing
+     * ON the recovery-checkpoint fsync leaves the checkpoint un-durable,
+     * exactly the ack-before-durable window.  A no-op unless armed. */
     __db_sim_reccrash_tick();
     if (!__db_sim_wb_active())
         return;
@@ -191,7 +191,7 @@ size_t len;
         return;
     ilen = (int)(len > 0x7fffffff ? 0x7fffffff : len);
     /* Stale read: return a prior (superseded) version of this exact
-	 * (file,offset) if one is in the ring and the seeded coin fires. */
+     * (file,offset) if one is in the ring and the seeded coin fires. */
     (void)__db_sim_io_stale_read(db_sim_fkey(fhp), off, buf, ilen);
     /* Corrupt read: silently flip a byte the checksum must catch. */
     fb = __db_sim_io_flip_byte(ilen);
@@ -221,20 +221,20 @@ uint32_t len;
     ssize_t nr;
 
     /*
-	 * Write-back frontier seed: BEFORE this process's first write to a
-	 * tracked file lands, seed its durable frontier from the file's
-	 * current on-disk size.  Bytes already on disk when this process
-	 * begins tracking are DURABLE (a prior fsync in another process --
-	 * e.g. the workload that ran before this recovery opened the file).
-	 * Doing it here (pre-pwrite) is correct where doing it at the
-	 * post-write hook would wrongly count this write's own bytes as
-	 * pre-existing.  A no-op unless the write-back model is armed.
-	 */
+     * Write-back frontier seed: BEFORE this process's first write to a
+     * tracked file lands, seed its durable frontier from the file's
+     * current on-disk size.  Bytes already on disk when this process
+     * begins tracking are DURABLE (a prior fsync in another process --
+     * e.g. the workload that ran before this recovery opened the file).
+     * Doing it here (pre-pwrite) is correct where doing it at the
+     * post-write hook would wrongly count this write's own bytes as
+     * pre-existing.  A no-op unless the write-back model is armed.
+     */
     if (__db_sim_active() && __db_sim_wb_active() && fhp != NULL && fhp->name != NULL)
         __db_sim_wb_note_name(db_sim_fkey(fhp), fhp->name);
 
     /* Only pay for the read-before-write when stale injection is armed
-	 * (the ring is otherwise inert), and only for a real named file. */
+     * (the ring is otherwise inert), and only for a real named file. */
     if (!__db_sim_active() || !__db_sim_io_stale_armed() || fhp == NULL || fhp->fd < 0 || len == 0)
         return;
     cp = len < sizeof(snap) ? (size_t)len : sizeof(snap);

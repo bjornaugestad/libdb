@@ -87,16 +87,16 @@ int b_open(int argc, char *argv[])
 
 #if DB_VERSION_MAJOR < 4
     /*
-	 * Don't run in-memory database tests on versions less than 3, it
-	 * takes forever and eats memory.
-	 */
+     * Don't run in-memory database tests on versions less than 3, it
+     * takes forever and eats memory.
+     */
     if (fname == NULL && dbname == NULL)
         return 0;
 #endif
 #if DB_VERSION_MAJOR < 4 || DB_VERSION_MAJOR == 4 && DB_VERSION_MINOR < 4
     /*
-	 * Named in-memory databases weren't available until 4.4.
-	 */
+     * Named in-memory databases weren't available until 4.4.
+     */
     if (fname == NULL && dbname != NULL)
         return 0;
 #endif

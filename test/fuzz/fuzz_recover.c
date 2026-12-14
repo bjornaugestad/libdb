@@ -95,10 +95,10 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
         return 0;
 
     /*
-	 * PRIVATE env avoids leaving a shared region behind; recovery on a
-	 * PRIVATE env still exercises __db_apprec / the log cursor.  If we
-	 * cannot even seed a valid env (e.g. no space), just bail cleanly.
-	 */
+     * PRIVATE env avoids leaving a shared region behind; recovery on a
+     * PRIVATE env still exercises __db_apprec / the log cursor.  If we
+     * cannot even seed a valid env (e.g. no space), just bail cleanly.
+     */
     if (seed_env(dir) != 0) {
         fuzz_scratch_rm(dir);
         return 0;

@@ -69,7 +69,7 @@ static void mkrec(i, kbuf, vbuf) int i;
 char *kbuf, *vbuf;
 {
     /* key is just the index (so the parent can look each one up);
-	 * value carries a seeded token so a wrong/torn value is visible. */
+     * value carries a seeded token so a wrong/torn value is visible. */
     uint64_t tok = __db_sim_rng(DB_SIM_RNG_APP);
     (void)snprintf(kbuf, 32, "key-%08d", i);
     (void)snprintf(vbuf, 32, "val-%016llx", (unsigned long long)tok);
@@ -86,9 +86,9 @@ uint64_t seed;
     int i, ret;
 
     /* Re-seed identically in the child so its APP-stream draws match the
-	 * parent's expectation.  Arm the write-back model so the log's
-	 * durable frontier is tracked and un-fsync'd bytes get dropped at
-	 * the crash boundary below. */
+     * parent's expectation.  Arm the write-back model so the log's
+     * durable frontier is tracked and un-fsync'd bytes get dropped at
+     * the crash boundary below. */
     __db_sim_activate(seed);
     __db_sim_wb_enable(1);
 
@@ -121,9 +121,9 @@ uint64_t seed;
     }
 
     /* An UNCOMMITTED txn, then crash inside it: its data must NOT
-	 * survive.  (With the NODURABLE planted bug, the DB_TXN_SYNC commits
-	 * above were never fsync'd, so the write-back crash below drops their
-	 * log too -- that is the bug the capstone catches.) */
+     * survive.  (With the NODURABLE planted bug, the DB_TXN_SYNC commits
+     * above were never fsync'd, so the write-back crash below drops their
+     * log too -- that is the bug the capstone catches.) */
     mkrec(NCOMMIT, kbuf, vbuf);
     if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
         return ret;
@@ -137,14 +137,14 @@ uint64_t seed;
     /* Deliberately DO NOT commit txn. */
 
     /*
-	 * CRASH (power loss): drop every byte written but not fsync'd.  The
-	 * write-back model truncates each tracked real file (the log) back
-	 * to its durable frontier.  A correct engine fsync'd each
-	 * DB_TXN_SYNC commit, so its durable frontier already covers all
-	 * NCOMMIT commits and only the uncommitted tail is dropped.  Then an
-	 * abrupt _exit (no clean close, no checkpoint) leaves the env dirty
-	 * exactly as kill -9 would.
-	 */
+     * CRASH (power loss): drop every byte written but not fsync'd.  The
+     * write-back model truncates each tracked real file (the log) back
+     * to its durable frontier.  A correct engine fsync'd each
+     * DB_TXN_SYNC commit, so its durable frontier already covers all
+     * NCOMMIT commits and only the uncommitted tail is dropped.  Then an
+     * abrupt _exit (no clean close, no checkpoint) leaves the env dirty
+     * exactly as kill -9 would.
+     */
     __db_sim_wb_crash();
     fflush(NULL);
     _exit(42);
@@ -167,7 +167,7 @@ int *saw_uncommitted, *missing_out;
     *missing_out = 0;
 
     /* ALWAYS recover before touching the tree (else a WAL-consistent
-	 * crashed tree falsely looks corrupt). */
+     * crashed tree falsely looks corrupt). */
     if ((ret = db_env_create(&env, 0)) != 0)
         return ret;
     if ((ret = env->open(env, HOME,
@@ -246,7 +246,7 @@ char *argv[];
     (void)system(cmd);
 
     /* Child does the durable work then crashes (dropping un-fsync'd
-	 * bytes via the write-back model). */
+     * bytes via the write-back model). */
     if ((pid = fork()) < 0) {
         perror("fork");
         return EXIT_FAILURE;
@@ -270,14 +270,14 @@ char *argv[];
 
 #if DB_DST_BUG(1)
     /*
-	 * NODURABLE invariant: with the fsync-skip bug, at least one
-	 * DB_TXN_SYNC-committed txn must be LOST after the crash (its log
-	 * was never made durable).  If everything survived, the bug went
-	 * UNDETECTED -- fail so the sweep records a coverage hole.  When the
-	 * bug IS caught (a committed txn missing => verify_after_recovery
-	 * returned nonzero), exit 0: DST caught the planted bug for this
-	 * seed, which is the success condition for the injected build.
-	 */
+     * NODURABLE invariant: with the fsync-skip bug, at least one
+     * DB_TXN_SYNC-committed txn must be LOST after the crash (its log
+     * was never made durable).  If everything survived, the bug went
+     * UNDETECTED -- fail so the sweep records a coverage hole.  When the
+     * bug IS caught (a committed txn missing => verify_after_recovery
+     * returned nonzero), exit 0: DST caught the planted bug for this
+     * seed, which is the success condition for the injected build.
+     */
     if (ret == 0 && missing == 0) {
         fprintf(stderr,
                 "test_sim_crash_recover: DST DID NOT CATCH "

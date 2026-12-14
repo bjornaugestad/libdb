@@ -145,9 +145,9 @@ int __cdsgroup_begin(ENV *env, DB_TXN **txnpp)
     if ((ret = __os_calloc(env, 1, sizeof(DB_TXN), &txn)) != 0)
         goto err;
     /*
-	 * We need a dummy DB_TXNMGR -- it's the only way to get from a
-	 * transaction handle to the environment handle.
-	 */
+     * We need a dummy DB_TXNMGR -- it's the only way to get from a
+     * transaction handle to the environment handle.
+     */
     if ((ret = __os_calloc(env, 1, sizeof(DB_TXNMGR), &txn->mgrp)) != 0)
         goto err;
     txn->mgrp->env = env;
@@ -165,11 +165,11 @@ int __cdsgroup_begin(ENV *env, DB_TXN **txnpp)
     txn->set_name = __cdsgroup_set_name;
     txn->set_timeout = __cdsgroup_set_timeout;
     /*
-	 * A DB_TXN handle has 12 methods; the eight above are the ones a CDS
-	 * group can implement.  The remaining four used to be left NULL, so an
-	 * application calling one of them made an indirect call through a NULL
-	 * function pointer and crashed instead of getting an error.
-	 */
+     * A DB_TXN handle has 12 methods; the eight above are the ones a CDS
+     * group can implement.  The remaining four used to be left NULL, so an
+     * application calling one of them made an indirect call through a NULL
+     * function pointer and crashed instead of getting an error.
+     */
     txn->get_priority = __cdsgroup_get_priority;
     txn->set_priority = __cdsgroup_set_priority;
     txn->set_commit_token = __cdsgroup_set_commit_token;

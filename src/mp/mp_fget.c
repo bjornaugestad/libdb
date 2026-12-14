@@ -37,18 +37,18 @@ int __memp_fget_pp(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_TXN *txnp, uint3
     MPF_ILLEGAL_BEFORE_OPEN(dbmfp, "DB_MPOOLFILE->get");
 
     /*
-	 * Validate arguments.
-	 *
-	 * !!!
-	 * Don't test for DB_MPOOL_CREATE and DB_MPOOL_NEW flags for readonly
-	 * files here, and create non-existent pages in readonly files if the
-	 * flags are set, later.  The reason is that the hash access method
-	 * wants to get empty pages that don't really exist in readonly files.
-	 * The only alternative is for hash to write the last "bucket" all the
-	 * time, which we don't want to do because one of our big goals in life
-	 * is to keep database files small.  It's sleazy as hell, but we catch
-	 * any attempt to actually write the file in memp_fput().
-	 */
+     * Validate arguments.
+     *
+     * !!!
+     * Don't test for DB_MPOOL_CREATE and DB_MPOOL_NEW flags for readonly
+     * files here, and create non-existent pages in readonly files if the
+     * flags are set, later.  The reason is that the hash access method
+     * wants to get empty pages that don't really exist in readonly files.
+     * The only alternative is for hash to write the last "bucket" all the
+     * time, which we don't want to do because one of our big goals in life
+     * is to keep database files small.  It's sleazy as hell, but we catch
+     * any attempt to actually write the file in memp_fput().
+     */
 #undef OKFLAGS
 #define OKFLAGS (DB_MPOOL_CREATE | DB_MPOOL_DIRTY | DB_MPOOL_EDIT | DB_MPOOL_LAST | DB_MPOOL_NEW)
     if (flags != 0) {
@@ -76,10 +76,10 @@ int __memp_fget_pp(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_TXN *txnp, uint3
     }
     ret = __memp_fget(dbmfp, pgnoaddr, ip, txnp, flags, addrp);
     /*
-	 * We only decrement the count in op_rep_exit if the operation fails.
-	 * Otherwise the count will be decremented when the page is no longer
-	 * pinned in memp_fput.
-	 */
+     * We only decrement the count in op_rep_exit if the operation fails.
+     * Otherwise the count will be decremented when the page is no longer
+     * pinned in memp_fput.
+     */
     if (ret != 0 && rep_blocked)
         (void)__op_rep_exit(env);
 
@@ -128,36 +128,36 @@ static int __memp_si_rwconflict(ENV *env, DB_TXN *txn, BH *visible_bhp)
         if (wtd == rtd) /* our own newer version */
             continue;
         /*
-		 * Only a writer still relevant to serializability: running,
-		 * or committed strictly after R's snapshot (TXN_SI_CONCURRENT).
-		 * A version whose owner committed at or before R's read_lsn is
-		 * part of R's consistent snapshot -- not a conflict.  Strict for
-		 * the same reason as the lock-table test: an inclusive boundary
-		 * livelocked SSI under retry pressure (#257).  Mirrors the
-		 * committed-reader test in __lock_get_internal (mechanism a).
-		 */
+         * Only a writer still relevant to serializability: running,
+         * or committed strictly after R's snapshot (TXN_SI_CONCURRENT).
+         * A version whose owner committed at or before R's read_lsn is
+         * part of R's consistent snapshot -- not a conflict.  Strict for
+         * the same reason as the lock-table test: an inclusive boundary
+         * livelocked SSI under retry pressure (#257).  Mirrors the
+         * committed-reader test in __lock_get_internal (mechanism a).
+         */
         if (wtd->status != TXN_RUNNING && !TXN_SI_CONCURRENT(wtd, rtd))
             continue;
 
         /*
-		 * Edge R --rw--> W.  W gets the write-end flag; R gets the
-		 * read-end flag.  If R already holds the write end it becomes
-		 * the pivot (both ends) and must abort now.
-		 */
+         * Edge R --rw--> W.  W gets the write-end flag; R gets the
+         * read-end flag.  If R already holds the write end it becomes
+         * the pivot (both ends) and must abort now.
+         */
         if (F_ISSET(rtd, TXN_DTL_WCONF)) {
             ret = DB_SNAPSHOT_CONFLICT;
             break;
         }
         /*
-		 * Set W's write-end flag unless W already reached the point
-		 * where it will not re-examine its own pivot flags -- it has
-		 * committed, or it is inside DB_TXN->commit past its pivot
-		 * check (TXN_DTL_SICHECKED, published under this same mutex).
-		 * If W is there and already carries the read end, W is a pivot
-		 * that nobody will stop, so the incoming edge makes R abort
-		 * instead.  Testing W's status alone missed the committing case
-		 * and let a write skew commit (issue #136).
-		 */
+         * Set W's write-end flag unless W already reached the point
+         * where it will not re-examine its own pivot flags -- it has
+         * committed, or it is inside DB_TXN->commit past its pivot
+         * check (TXN_DTL_SICHECKED, published under this same mutex).
+         * If W is there and already carries the read end, W is a pivot
+         * that nobody will stop, so the incoming edge makes R abort
+         * instead.  Testing W's status alone missed the committing case
+         * and let a write skew commit (issue #136).
+         */
         if (F_ISSET(wtd, TXN_DTL_RCONF) && TXN_SI_PAST_CHECK(wtd)) {
             ret = DB_SNAPSHOT_CONFLICT;
             break;
@@ -229,11 +229,11 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
     LF_CLR(DB_MPOOL_DIRTY | DB_MPOOL_EDIT);
 
     /*
-	 * If the transaction is being used to update a multiversion database
-	 * for the first time, set the read LSN.  In addition, if this is an
-	 * update, allocate a mutex.  If no transaction has been supplied, that
-	 * will be caught later, when we know whether one is required.
-	 */
+     * If the transaction is being used to update a multiversion database
+     * for the first time, set the read LSN.  In addition, if this is an
+     * update, allocate a mutex.  If no transaction has been supplied, that
+     * will be caught later, when we know whether one is required.
+     */
     if (mvcc && txn != NULL && txn->td != NULL) {
         /* We're only interested in the ultimate parent transaction. */
         while (txn->parent != NULL)
@@ -259,9 +259,9 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
         break;
     case DB_MPOOL_NEW:
         /*
-		 * If always creating a page, skip the first search
-		 * of the hash bucket.
-		 */
+         * If always creating a page, skip the first search
+         * of the hash bucket.
+         */
         goto newpg;
     case DB_MPOOL_CREATE:
     default:
@@ -269,27 +269,27 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
     }
 
     /*
-	 * If mmap'ing the file and the page is not past the end of the file,
-	 * just return a pointer.  We can't use R_ADDR here: this is an offset
-	 * into an mmap'd file, not a shared region, and doesn't change for
-	 * private environments.
-	 *
-	 * The page may be past the end of the file, so check the page number
-	 * argument against the original length of the file.  If we previously
-	 * returned pages past the original end of the file, last_pgno will
-	 * have been updated to match the "new" end of the file, and checking
-	 * against it would return pointers past the end of the mmap'd region.
-	 *
-	 * If another process has opened the file for writing since we mmap'd
-	 * it, we will start playing the game by their rules, i.e. everything
-	 * goes through the cache.  All pages previously returned will be safe,
-	 * as long as the correct locking protocol was observed.
-	 *
-	 * We don't discard the map because we don't know when all of the
-	 * pages will have been discarded from the process' address space.
-	 * It would be possible to do so by reference counting the open
-	 * pages from the mmap, but it's unclear to me that it's worth it.
-	 */
+     * If mmap'ing the file and the page is not past the end of the file,
+     * just return a pointer.  We can't use R_ADDR here: this is an offset
+     * into an mmap'd file, not a shared region, and doesn't change for
+     * private environments.
+     *
+     * The page may be past the end of the file, so check the page number
+     * argument against the original length of the file.  If we previously
+     * returned pages past the original end of the file, last_pgno will
+     * have been updated to match the "new" end of the file, and checking
+     * against it would return pointers past the end of the mmap'd region.
+     *
+     * If another process has opened the file for writing since we mmap'd
+     * it, we will start playing the game by their rules, i.e. everything
+     * goes through the cache.  All pages previously returned will be safe,
+     * as long as the correct locking protocol was observed.
+     *
+     * We don't discard the map because we don't know when all of the
+     * pages will have been discarded from the process' address space.
+     * It would be possible to do so by reference counting the open
+     * pages from the mmap, but it's unclear to me that it's worth it.
+     */
     if (dbmfp->addr != NULL && F_ISSET(mfp, MP_CAN_MMAP) && *pgnoaddr <= mfp->orig_last_pgno) {
         *(void **)addrp = (uint8_t *)dbmfp->addr + (*pgnoaddr * mfp->pagesize);
         STAT_INC_VERB(env, mpool, map, mfp->stat.st_map, __memp_fn(dbmfp), *pgnoaddr);
@@ -297,10 +297,10 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
     }
 
     /*
-	 * Determine the cache and hash bucket where this page lives and get
-	 * local pointers to them.  Reset on each pass through this code, the
-	 * page number can change.
-	 */
+     * Determine the cache and hash bucket where this page lives and get
+     * local pointers to them.  Reset on each pass through this code, the
+     * page number can change.
+     */
     MP_GET_BUCKET(env, mfp, *pgnoaddr, &infop, hp, bucket, ret);
     if (ret != 0)
         return ret;
@@ -328,22 +328,22 @@ retry:
                 bhp = SH_CHAIN_PREV(bhp, vc, __bh);
 
             /*
-			 * We can get a null bhp if we are looking for a
-			 * page that was created after the transaction was
-			 * started so its not visible  (i.e. page added to
-			 * the BTREE in a subsequent txn).
-			 */
+             * We can get a null bhp if we are looking for a
+             * page that was created after the transaction was
+             * started so its not visible  (i.e. page added to
+             * the BTREE in a subsequent txn).
+             */
             if (bhp == NULL) {
                 ret = DB_PAGE_NOTFOUND;
                 goto err;
             }
 
             /*
-			 * SSI mechanism (b): if this snapshot-safe reader
-			 * skipped newer versions created by concurrent
-			 * writers, record the rw-antidependency and abort if
-			 * it makes this reader a dangerous-structure pivot.
-			 */
+             * SSI mechanism (b): if this snapshot-safe reader
+             * skipped newer versions created by concurrent
+             * writers, record the rw-antidependency and abort if
+             * it makes this reader a dangerous-structure pivot.
+             */
             if ((ret = __memp_si_rwconflict(env, txn, bhp)) != 0)
                 goto err;
         }
@@ -351,10 +351,10 @@ retry:
         makecopy = mvcc && dirty && !BH_OWNED_BY(env, bhp, txn);
 
         /*
-		 * Increment the reference count.  This signals that the
-		 * buffer may not be discarded.  We must drop the hash
-		 * mutex before we lock the buffer mutex.
-		 */
+         * Increment the reference count.  This signals that the
+         * buffer may not be discarded.  We must drop the hash
+         * mutex before we lock the buffer mutex.
+         */
         if (BH_REFCOUNT(bhp) == UINT16_MAX) {
             __db_errx(env, DB_STR_A("3022", "%s: page %lu: reference count overflow", "%s %lu"),
                       __memp_fn(dbmfp), (u_long)bhp->pgno);
@@ -365,9 +365,9 @@ retry:
         b_incr = 1;
 
         /*
-		 * Lock the buffer. If the page is being read in or modified it
-		 * will be exclusively locked and we will block.
-		 */
+         * Lock the buffer. If the page is being read in or modified it
+         * will be exclusively locked and we will block.
+         */
         MUTEX_UNLOCK(env, hp->mtx_hash);
         h_locked = 0;
         if (dirty || extending || makecopy || F_ISSET(bhp, BH_FROZEN)) {
@@ -386,9 +386,9 @@ xlatch:
 
 #ifdef HAVE_SHARED_LATCHES
         /*
-		 * If buffer is still in transit once we have a shared latch,
-		 * upgrade to an exclusive latch.
-		 */
+         * If buffer is still in transit once we have a shared latch,
+         * upgrade to an exclusive latch.
+         */
         if (F_ISSET(bhp, BH_FREED | BH_TRASH) && !F_ISSET(bhp, BH_EXCLUSIVE)) {
             MUTEX_UNLOCK(env, bhp->mtx_buf);
             goto xlatch;
@@ -399,11 +399,11 @@ xlatch:
         b_lock = 1;
 
         /*
-		 * If the buffer was frozen before we waited for any I/O to
-		 * complete and is still frozen, we will need to thaw it.
-		 * Otherwise, it was thawed while we waited, and we need to
-		 * search again.
-		 */
+         * If the buffer was frozen before we waited for any I/O to
+         * complete and is still frozen, we will need to thaw it.
+         * Otherwise, it was thawed while we waited, and we need to
+         * search again.
+         */
         if (F_ISSET(bhp, BH_THAWED)) {
 thawed:
             need_free = (atomic_dec(env, &bhp->ref) == 0);
@@ -420,15 +420,15 @@ thawed:
         }
 
         /*
-		 * If the buffer we wanted was frozen or thawed while we
-		 * waited, we need to start again.  That is indicated by
-		 * a new buffer header in the version chain owned by the same
-		 * transaction as the one we pinned.
-		 *
-		 * Also, if we're doing an unversioned read on a multiversion
-		 * file, another thread may have dirtied this buffer while we
-		 * swapped from the hash bucket lock to the buffer lock.
-		 */
+         * If the buffer we wanted was frozen or thawed while we
+         * waited, we need to start again.  That is indicated by
+         * a new buffer header in the version chain owned by the same
+         * transaction as the one we pinned.
+         *
+         * Also, if we're doing an unversioned read on a multiversion
+         * file, another thread may have dirtied this buffer while we
+         * swapped from the hash bucket lock to the buffer lock.
+         */
         if (SH_CHAIN_HASNEXT(bhp, vc) && (SH_CHAIN_NEXTP(bhp, vc, __bh)->td_off == bhp->td_off ||
                                           (!dirty && read_lsnp == NULL))) {
             DB_ASSERT(env, b_incr && BH_REFCOUNT(bhp) != 0);
@@ -454,9 +454,9 @@ thawed:
 
 #ifdef HAVE_STATISTICS
     /*
-	 * Update the hash bucket search statistics -- do now because our next
-	 * search may be for a different bucket. Are these too frequent also?
-	 */
+     * Update the hash bucket search statistics -- do now because our next
+     * search may be for a different bucket. Are these too frequent also?
+     */
     STAT_INC_VERB(env, mpool, hash_search, c_mp->stat.st_hash_searches, __memp_fn(dbmfp),
                   *pgnoaddr);
     if (st_hsearch > c_mp->stat.st_hash_longest)
@@ -467,38 +467,38 @@ thawed:
 #endif
 
     /*
-	 * There are 4 possible paths to this location:
-	 *
-	 * FIRST_MISS:
-	 *	Didn't find the page in the hash bucket on our first pass:
-	 *	bhp == NULL, alloc_bhp == NULL
-	 *
-	 * FIRST_FOUND:
-	 *	Found the page in the hash bucket on our first pass:
-	 *	bhp != NULL, alloc_bhp == NULL
-	 *
-	 * SECOND_FOUND:
-	 *	Didn't find the page in the hash bucket on the first pass,
-	 *	allocated space, and found the page in the hash bucket on
-	 *	our second pass:
-	 *	bhp != NULL, alloc_bhp != NULL
-	 *
-	 * SECOND_MISS:
-	 *	Didn't find the page in the hash bucket on the first pass,
-	 *	allocated space, and didn't find the page in the hash bucket
-	 *	on our second pass:
-	 *	bhp == NULL, alloc_bhp != NULL
-	 */
+     * There are 4 possible paths to this location:
+     *
+     * FIRST_MISS:
+     *	Didn't find the page in the hash bucket on our first pass:
+     *	bhp == NULL, alloc_bhp == NULL
+     *
+     * FIRST_FOUND:
+     *	Found the page in the hash bucket on our first pass:
+     *	bhp != NULL, alloc_bhp == NULL
+     *
+     * SECOND_FOUND:
+     *	Didn't find the page in the hash bucket on the first pass,
+     *	allocated space, and found the page in the hash bucket on
+     *	our second pass:
+     *	bhp != NULL, alloc_bhp != NULL
+     *
+     * SECOND_MISS:
+     *	Didn't find the page in the hash bucket on the first pass,
+     *	allocated space, and didn't find the page in the hash bucket
+     *	on our second pass:
+     *	bhp == NULL, alloc_bhp != NULL
+     */
     state = bhp == NULL ? (alloc_bhp == NULL ? FIRST_MISS : SECOND_MISS)
                         : (alloc_bhp == NULL ? FIRST_FOUND : SECOND_FOUND);
 
     switch (state) {
     case FIRST_FOUND:
         /*
-		 * If we are to free the buffer, then this had better be the
-		 * only reference. If so, just free the buffer.  If not,
-		 * complain and get out.
-		 */
+         * If we are to free the buffer, then this had better be the
+         * only reference. If so, just free the buffer.  If not,
+         * complain and get out.
+         */
         if (flags == DB_MPOOL_FREE) {
 freebuf:
             MUTEX_LOCK(env, hp->mtx_hash);
@@ -510,29 +510,29 @@ freebuf:
             }
 
             /*
-			 * If the buffer we found is already freed, we're done.
-			 * If the ref count is not 1 then someone may be
-			 * peeking at the buffer.  We cannot free it until they
-			 * determine that it is not what they want.  Clear the
-			 * buffer so that waiting threads get an empty page.
-			 */
+             * If the buffer we found is already freed, we're done.
+             * If the ref count is not 1 then someone may be
+             * peeking at the buffer.  We cannot free it until they
+             * determine that it is not what they want.  Clear the
+             * buffer so that waiting threads get an empty page.
+             */
             if (F_ISSET(bhp, BH_FREED))
                 goto done;
             else if (BH_REFCOUNT(bhp) != 1 || !SH_CHAIN_SINGLETON(bhp, vc)) {
                 /*
-				 * Create an empty page in the chain for
-				 * subsequent gets.  Otherwise, a thread that
-				 * re-creates this page while it is still in
-				 * cache will see stale data.
-				 */
+                 * Create an empty page in the chain for
+                 * subsequent gets.  Otherwise, a thread that
+                 * re-creates this page while it is still in
+                 * cache will see stale data.
+                 */
                 F_SET(bhp, BH_FREED);
                 F_CLR(bhp, BH_TRASH);
             } else if (F_ISSET(bhp, BH_FROZEN)) {
                 /*
-				 * Freeing a singleton frozen buffer: just free
-				 * it.  This call will release the hash bucket
-				 * mutex.
-				 */
+                 * Freeing a singleton frozen buffer: just free
+                 * it.  This call will release the hash bucket
+                 * mutex.
+                 */
                 ret = __memp_bh_thaw(dbmp, infop, hp, bhp, NULL);
                 bhp = NULL;
                 b_incr = b_lock = h_locked = 0;
@@ -565,16 +565,16 @@ revive:
         }
         if (mvcc) {
             /*
-			 * With multiversion databases, we might need to
-			 * allocate a new buffer into which we can copy the one
-			 * that we found.  In that case, check the last buffer
-			 * in the chain to see whether we can reuse an obsolete
-			 * buffer.
-			 *
-			 * To provide snapshot isolation, we need to make sure
-			 * that we've seen a buffer older than the oldest
-			 * snapshot read LSN.
-			 */
+             * With multiversion databases, we might need to
+             * allocate a new buffer into which we can copy the one
+             * that we found.  In that case, check the last buffer
+             * in the chain to see whether we can reuse an obsolete
+             * buffer.
+             *
+             * To provide snapshot isolation, we need to make sure
+             * that we've seen a buffer older than the oldest
+             * snapshot read LSN.
+             */
 reuse:
             if ((makecopy || F_ISSET(bhp, BH_FROZEN)) && !h_locked) {
                 MUTEX_LOCK(env, hp->mtx_hash);
@@ -595,9 +595,9 @@ reuse:
                     atomic_inc(env, &oldest_bhp->ref);
                     if (F_ISSET(oldest_bhp, BH_FROZEN)) {
                         /*
-						 * This call will release the
-						 * hash bucket mutex.
-						 */
+                         * This call will release the
+                         * hash bucket mutex.
+                         */
                         ret = __memp_bh_thaw(dbmp, infop, hp, oldest_bhp, NULL);
                         h_locked = 0;
                         if (ret != 0)
@@ -621,17 +621,17 @@ reuse:
         /* FALLTHROUGH */
     case FIRST_MISS:
         /*
-		 * We didn't find the buffer in our first check.  Figure out
-		 * if the page exists, and allocate structures so we can add
-		 * the page to the buffer pool.
-		 */
+         * We didn't find the buffer in our first check.  Figure out
+         * if the page exists, and allocate structures so we can add
+         * the page to the buffer pool.
+         */
         if (h_locked)
             MUTEX_UNLOCK(env, hp->mtx_hash);
         h_locked = 0;
 
         /*
-		 * The buffer is not in the pool, so we don't need to free it.
-		 */
+         * The buffer is not in the pool, so we don't need to free it.
+         */
         if (LF_ISSET(DB_MPOOL_FREE) && (bhp == NULL || F_ISSET(bhp, BH_FREED) || !makecopy))
             goto done;
 
@@ -639,10 +639,10 @@ reuse:
             goto alloc;
 
 newpg: /*
-		 * If DB_MPOOL_NEW is set, we have to allocate a page number.
-		 * If neither DB_MPOOL_CREATE or DB_MPOOL_NEW is set, then
-		 * it's an error to try and get a page past the end of file.
-		 */
+         * If DB_MPOOL_NEW is set, we have to allocate a page number.
+         * If neither DB_MPOOL_CREATE or DB_MPOOL_NEW is set, then
+         * it's an error to try and get a page past the end of file.
+         */
         DB_ASSERT(env, !h_locked);
         MUTEX_LOCK(env, mfp->mutex);
         switch (flags) {
@@ -672,10 +672,10 @@ newpg: /*
             goto err;
 
         /*
-		 * !!!
-		 * In the DB_MPOOL_NEW code path, hp, infop and c_mp have
-		 * not yet been initialized.
-		 */
+         * !!!
+         * In the DB_MPOOL_NEW code path, hp, infop and c_mp have
+         * not yet been initialized.
+         */
         if (hp == NULL) {
             MP_GET_BUCKET(env, mfp, *pgnoaddr, &infop, hp, bucket, ret);
             if (ret != 0)
@@ -701,44 +701,44 @@ alloc: /* Allocate a new buffer header and data space. */
 #endif
 
         /*
-		 * If we're doing copy-on-write, we will already have the
-		 * buffer header.  In that case, we don't need to search again.
-		 */
+         * If we're doing copy-on-write, we will already have the
+         * buffer header.  In that case, we don't need to search again.
+         */
         if (bhp != NULL)
             break;
 
         /*
-		 * If we are extending the file, we'll need the mfp lock
-		 * again.
-		 */
+         * If we are extending the file, we'll need the mfp lock
+         * again.
+         */
         if (extending)
             MUTEX_LOCK(env, mfp->mutex);
 
         /*
-		 * DB_MPOOL_NEW does not guarantee you a page unreferenced by
-		 * any other thread of control.  (That guarantee is interesting
-		 * for DB_MPOOL_NEW, unlike DB_MPOOL_CREATE, because the caller
-		 * did not specify the page number, and so, may reasonably not
-		 * have any way to lock the page outside of mpool.) Regardless,
-		 * if we allocate the page, and some other thread of control
-		 * requests the page by number, we will not detect that and the
-		 * thread of control that allocated using DB_MPOOL_NEW may not
-		 * have a chance to initialize the page.  (Note: we *could*
-		 * detect this case if we set a flag in the buffer header which
-		 * guaranteed that no gets of the page would succeed until the
-		 * reference count went to 0, that is, until the creating page
-		 * put the page.)  What we do guarantee is that if two threads
-		 * of control are both doing DB_MPOOL_NEW calls, they won't
-		 * collide, that is, they won't both get the same page.
-		 *
-		 * There's a possibility that another thread allocated the page
-		 * we were planning to allocate while we were off doing buffer
-		 * allocation.  We can do that by making sure the page number
-		 * we were going to use is still available.  If it's not, then
-		 * we check to see if the next available page number hashes to
-		 * the same mpool region as the old one -- if it does, we can
-		 * continue, otherwise, we have to start over.
-		 */
+         * DB_MPOOL_NEW does not guarantee you a page unreferenced by
+         * any other thread of control.  (That guarantee is interesting
+         * for DB_MPOOL_NEW, unlike DB_MPOOL_CREATE, because the caller
+         * did not specify the page number, and so, may reasonably not
+         * have any way to lock the page outside of mpool.) Regardless,
+         * if we allocate the page, and some other thread of control
+         * requests the page by number, we will not detect that and the
+         * thread of control that allocated using DB_MPOOL_NEW may not
+         * have a chance to initialize the page.  (Note: we *could*
+         * detect this case if we set a flag in the buffer header which
+         * guaranteed that no gets of the page would succeed until the
+         * reference count went to 0, that is, until the creating page
+         * put the page.)  What we do guarantee is that if two threads
+         * of control are both doing DB_MPOOL_NEW calls, they won't
+         * collide, that is, they won't both get the same page.
+         *
+         * There's a possibility that another thread allocated the page
+         * we were planning to allocate while we were off doing buffer
+         * allocation.  We can do that by making sure the page number
+         * we were going to use is still available.  If it's not, then
+         * we check to see if the next available page number hashes to
+         * the same mpool region as the old one -- if it does, we can
+         * continue, otherwise, we have to start over.
+         */
         if (flags == DB_MPOOL_NEW && *pgnoaddr != mfp->last_pgno + 1) {
             *pgnoaddr = mfp->last_pgno + 1;
             MP_GET_REGION(dbmfp, *pgnoaddr, &t_infop, ret);
@@ -746,9 +746,9 @@ alloc: /* Allocate a new buffer header and data space. */
                 goto err;
             if (t_infop != infop) {
                 /*
-				 * flags == DB_MPOOL_NEW, so extending is set
-				 * and we're holding the mfp locked.
-				 */
+                 * flags == DB_MPOOL_NEW, so extending is set
+                 * and we're holding the mfp locked.
+                 */
                 MUTEX_UNLOCK(env, mfp->mutex);
                 hp = NULL;
                 goto newpg;
@@ -756,10 +756,10 @@ alloc: /* Allocate a new buffer header and data space. */
         }
 
         /*
-		 * We released the mfp lock, so another thread might have
-		 * extended the file.  Update the last_pgno and initialize
-		 * the file, as necessary, if we extended the file.
-		 */
+         * We released the mfp lock, so another thread might have
+         * extended the file.  Update the last_pgno and initialize
+         * the file, as necessary, if we extended the file.
+         */
         if (extending) {
             if (*pgnoaddr > mfp->last_pgno)
                 mfp->last_pgno = *pgnoaddr;
@@ -772,18 +772,18 @@ alloc: /* Allocate a new buffer header and data space. */
         goto retry;
     case SECOND_FOUND:
         /*
-		 * We allocated buffer space for the requested page, but then
-		 * found the page in the buffer cache on our second check.
-		 * That's OK -- we can use the page we found in the pool,
-		 * unless DB_MPOOL_NEW is set.  If we're about to copy-on-write,
-		 * this is exactly the situation we want.
-		 *
-		 * For multiversion files, we may have left some pages in cache
-		 * beyond the end of a file after truncating.  In that case, we
-		 * would get to here with extending set.  If so, we need to
-		 * insert the new page in the version chain similar to when
-		 * we copy on write.
-		 */
+         * We allocated buffer space for the requested page, but then
+         * found the page in the buffer cache on our second check.
+         * That's OK -- we can use the page we found in the pool,
+         * unless DB_MPOOL_NEW is set.  If we're about to copy-on-write,
+         * this is exactly the situation we want.
+         *
+         * For multiversion files, we may have left some pages in cache
+         * beyond the end of a file after truncating.  In that case, we
+         * would get to here with extending set.  If so, we need to
+         * insert the new page in the version chain similar to when
+         * we copy on write.
+         */
         if (F_ISSET(bhp, BH_FREED) && (flags == DB_MPOOL_NEW || flags == DB_MPOOL_CREATE))
             goto revive;
         else if (flags == DB_MPOOL_FREE)
@@ -792,13 +792,13 @@ alloc: /* Allocate a new buffer header and data space. */
             break;
 
         /*
-		 * We can't use the page we found in the pool if DB_MPOOL_NEW
-		 * was set.  (For details, see the above comment beginning
-		 * "DB_MPOOL_NEW does not guarantee you a page unreferenced by
-		 * any other thread of control".)  If DB_MPOOL_NEW is set, we
-		 * release our pin on this particular buffer, and try to get
-		 * another one.
-		 */
+         * We can't use the page we found in the pool if DB_MPOOL_NEW
+         * was set.  (For details, see the above comment beginning
+         * "DB_MPOOL_NEW does not guarantee you a page unreferenced by
+         * any other thread of control".)  If DB_MPOOL_NEW is set, we
+         * release our pin on this particular buffer, and try to get
+         * another one.
+         */
         if (flags == DB_MPOOL_NEW) {
             DB_ASSERT(env, b_incr && BH_REFCOUNT(bhp) != 0);
             atomic_dec(env, &bhp->ref);
@@ -815,20 +815,20 @@ alloc: /* Allocate a new buffer header and data space. */
         break;
     case SECOND_MISS:
         /*
-		 * We allocated buffer space for the requested page, and found
-		 * the page still missing on our second pass through the buffer
-		 * cache.  Instantiate the page.
-		 */
+         * We allocated buffer space for the requested page, and found
+         * the page still missing on our second pass through the buffer
+         * cache.  Instantiate the page.
+         */
         DB_ASSERT(env, alloc_bhp != NULL);
         bhp = alloc_bhp;
         alloc_bhp = NULL;
 
         /*
-		 * Initialize all the BH and hash bucket fields so we can call
-		 * __memp_bhfree if an error occurs.
-		 *
-		 * Append the buffer to the tail of the bucket list.
-		 */
+         * Initialize all the BH and hash bucket fields so we can call
+         * __memp_bhfree if an error occurs.
+         *
+         * Append the buffer to the tail of the bucket list.
+         */
         bhp->priority = MPOOL_CLOCK_ADMIT;
         bhp->pgno = *pgnoaddr;
         bhp->mf_offset = mf_offset;
@@ -840,10 +840,10 @@ alloc: /* Allocate a new buffer header and data space. */
         bhp->wired = 0;
 
         /*
-		 * Reference the buffer and lock exclusive.  We either
-		 * need to read the buffer or create it from scratch
-		 * and don't want anyone looking at it till we do.
-		 */
+         * Reference the buffer and lock exclusive.  We either
+         * need to read the buffer or create it from scratch
+         * and don't want anyone looking at it till we do.
+         */
         MUTEX_LOCK(env, bhp->mtx_buf);
         b_lock = 1;
         BH_SET_EXCLUSIVE(bhp);
@@ -861,23 +861,23 @@ alloc: /* Allocate a new buffer header and data space. */
         h_locked = 0;
 
         /*
-		 * If we created the page, zero it out.  If we didn't create
-		 * the page, read from the backing file.
-		 *
-		 * !!!
-		 * DB_MPOOL_NEW doesn't call the pgin function.
-		 *
-		 * If DB_MPOOL_CREATE is used, then the application's pgin
-		 * function has to be able to handle pages of 0's -- if it
-		 * uses DB_MPOOL_NEW, it can detect all of its page creates,
-		 * and not bother.
-		 *
-		 * If we're running in diagnostic mode, smash any bytes on the
-		 * page that are unknown quantities for the caller.
-		 *
-		 * Otherwise, read the page into memory, optionally creating it
-		 * if DB_MPOOL_CREATE is set.
-		 */
+         * If we created the page, zero it out.  If we didn't create
+         * the page, read from the backing file.
+         *
+         * !!!
+         * DB_MPOOL_NEW doesn't call the pgin function.
+         *
+         * If DB_MPOOL_CREATE is used, then the application's pgin
+         * function has to be able to handle pages of 0's -- if it
+         * uses DB_MPOOL_NEW, it can detect all of its page creates,
+         * and not bother.
+         *
+         * If we're running in diagnostic mode, smash any bytes on the
+         * page that are unknown quantities for the caller.
+         *
+         * Otherwise, read the page into memory, optionally creating it
+         * if DB_MPOOL_CREATE is set.
+         */
         if (extending) {
             MVCC_MPROTECT(bhp->buf, mfp->pagesize, PROT_READ | PROT_WRITE);
             memset(bhp->buf, 0,
@@ -915,17 +915,17 @@ alloc: /* Allocate a new buffer header and data space. */
             goto reuse;
 
         /*
-		 * To thaw the buffer, we must hold the hash bucket mutex,
-		 * and the call to __memp_bh_thaw will release it.
-		 */
+         * To thaw the buffer, we must hold the hash bucket mutex,
+         * and the call to __memp_bh_thaw will release it.
+         */
         if (h_locked == 0)
             MUTEX_LOCK(env, hp->mtx_hash);
         h_locked = 1;
 
         /*
-		 * If the empty buffer has been filled in the meantime, don't
-		 * overwrite it.
-		 */
+         * If the empty buffer has been filled in the meantime, don't
+         * overwrite it.
+         */
         if (F_ISSET(bhp, BH_THAWED)) {
             MUTEX_UNLOCK(env, hp->mtx_hash);
             h_locked = 0;
@@ -944,16 +944,16 @@ alloc: /* Allocate a new buffer header and data space. */
     }
 
     /*
-	 * BH_TRASH --
-	 * The buffer we found may need to be filled from the disk.
-	 *
-	 * It's possible for the read function to fail, which means we fail
-	 * as well.  Discard the buffer on failure unless another thread
-	 * is waiting on our I/O to complete.  It's OK to leave the buffer
-	 * around, as the waiting thread will see the BH_TRASH flag set,
-	 * and will also attempt to discard it.  If there's a waiter,
-	 * we need to decrement our reference count.
-	 */
+     * BH_TRASH --
+     * The buffer we found may need to be filled from the disk.
+     *
+     * It's possible for the read function to fail, which means we fail
+     * as well.  Discard the buffer on failure unless another thread
+     * is waiting on our I/O to complete.  It's OK to leave the buffer
+     * around, as the waiting thread will see the BH_TRASH flag set,
+     * and will also attempt to discard it.  If there's a waiter,
+     * we need to decrement our reference count.
+     */
     if (F_ISSET(bhp, BH_TRASH) && flags != DB_MPOOL_FREE && !F_ISSET(bhp, BH_FREED)) {
         MVCC_MPROTECT(bhp->buf, mfp->pagesize, PROT_READ | PROT_WRITE);
         if ((ret = __memp_pgread(dbmfp, bhp, LF_ISSET(DB_MPOOL_CREATE) ? 1 : 0)) != 0)
@@ -964,10 +964,10 @@ alloc: /* Allocate a new buffer header and data space. */
     /* Copy-on-write. */
     if (makecopy) {
         /*
-		 * If we read a page from disk that we want to modify, we now
-		 * need to make copy, so we now need to allocate another buffer
-		 * to hold the new copy.
-		 */
+         * If we read a page from disk that we want to modify, we now
+         * need to make copy, so we now need to allocate another buffer
+         * to hold the new copy.
+         */
         if (alloc_bhp == NULL)
             goto reuse;
 
@@ -1062,8 +1062,8 @@ alloc: /* Allocate a new buffer header and data space. */
     }
 
     /*
-	 * Free the allocated memory, we no longer need it.
-	 */
+     * Free the allocated memory, we no longer need it.
+     */
     if (alloc_bhp != NULL) {
         if ((ret = __memp_bhfree(dbmp, infop, NULL, NULL, alloc_bhp,
                                  BH_FREE_FREEMEM | BH_FREE_UNLOCKED)) != 0)
@@ -1099,9 +1099,9 @@ alloc: /* Allocate a new buffer header and data space. */
         MUTEX_UNLOCK(env, bhp->mtx_buf);
         MUTEX_READLOCK(env, bhp->mtx_buf);
         /*
-		 * If another thread has dirtied the page while we
-		 * switched locks, we have to go through it all again.
-		 */
+         * If another thread has dirtied the page while we
+         * switched locks, we have to go through it all again.
+         */
         if (SH_CHAIN_HASNEXT(bhp, vc) && read_lsnp == NULL) {
             atomic_dec(env, &bhp->ref);
             b_incr = 0;
@@ -1135,10 +1135,10 @@ alloc: /* Allocate a new buffer header and data space. */
 #endif
 
     /*
-	 * Record this pin for this thread.  Holding the page pinned
-	 * without recording the pin is ok since we do not recover from
-	 * a death from within the library itself.
-	 */
+     * Record this pin for this thread.  Holding the page pinned
+     * without recording the pin is ok since we do not recover from
+     * a death from within the library itself.
+     */
     if (ip != NULL) {
         reginfo = env->reginfo;
         if (ip->dbth_pincount == ip->dbth_pinmax) {
@@ -1178,10 +1178,10 @@ alloc: /* Allocate a new buffer header and data space. */
 #endif
     }
     /*
-	 * During recovery we can read past the end of the file.  Also
-	 * last_pgno is not versioned, so if this is an older version
-	 * that is ok as well.
-	 */
+     * During recovery we can read past the end of the file.  Also
+     * last_pgno is not versioned, so if this is an older version
+     * that is ok as well.
+     */
     DB_ASSERT(env,
               IS_RECOVERING(env) || bhp->pgno <= mfp->last_pgno || !SH_CHAIN_SINGLETON(bhp, vc));
 
@@ -1192,9 +1192,9 @@ alloc: /* Allocate a new buffer header and data space. */
     MPOOL_SYSTEM_UNLOCK(env);
 
     /*
-	 * We want to switch threads as often as possible, and at awkward
-	 * times.  Yield every time we get a new page to ensure contention.
-	 */
+     * We want to switch threads as often as possible, and at awkward
+     * times.  Yield every time we get a new page to ensure contention.
+     */
     if (F_ISSET(env->dbenv, DB_ENV_YIELDCPU))
         __os_yield(env, 0, 0);
 #endif
@@ -1208,9 +1208,9 @@ alloc: /* Allocate a new buffer header and data space. */
 
 done:
 err: /*
-	 * We should only get to here with ret == 0 if freeing a buffer.
-	 * In that case, check that it has in fact been freed.
-	 */
+     * We should only get to here with ret == 0 if freeing a buffer.
+     * In that case, check that it has in fact been freed.
+     */
     DB_ASSERT(env, ret != 0 || flags != DB_MPOOL_FREE || bhp == NULL ||
                        (F_ISSET(bhp, BH_FREED) && !SH_CHAIN_HASNEXT(bhp, vc)));
 
@@ -1287,10 +1287,10 @@ int __memp_fget_opt(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip
     mfp = dbmfp->mfp;
 
     /*
-	 * An optimistic reader has no pin to protect it, so it must not be
-	 * handed a page it could have to modify or wait for.  Everything
-	 * excluded here is handled by the ordinary path.
-	 */
+     * An optimistic reader has no pin to protect it, so it must not be
+     * handed a page it could have to modify or wait for.  Everything
+     * excluded here is handled by the ordinary path.
+     */
     if (ip == NULL || dbmfp->addr != NULL || atomic_read(&mfp->multiversion) != 0) {
         __memp_opt_why[0]++;
         __memp_opt_flags = (ip == NULL) | ((dbmfp->addr != NULL) << 1) |
@@ -1310,13 +1310,13 @@ int __memp_fget_opt(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip
             continue;
 
         /*
-		 * Sample the generation FIRST, then check the frame's state.
-		 * If the frame is in flux (odd generation) some thread holds it
-		 * exclusively and the page bytes may be mid-modification: give
-		 * up rather than read them.  A version chain, a dirty frame or
-		 * a freed/frozen/trash frame all mean the ordinary path has
-		 * work to do that a pin-free reader cannot do.
-		 */
+         * Sample the generation FIRST, then check the frame's state.
+         * If the frame is in flux (odd generation) some thread holds it
+         * exclusively and the page bytes may be mid-modification: give
+         * up rather than read them.  A version chain, a dirty frame or
+         * a freed/frozen/trash frame all mean the ordinary path has
+         * work to do that a pin-free reader cannot do.
+         */
         gen = bhp->gen;
         if ((gen & BH_GEN_INFLUX) != 0 ||
             F_ISSET(bhp, BH_DIRTY | BH_FREED | BH_FROZEN | BH_TRASH | BH_CALLPGIN | BH_EXCLUSIVE) ||
@@ -1338,13 +1338,13 @@ int __memp_fget_opt(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip
         }
 
         /*
-		 * Publish the pin BEFORE re-reading the generation, and fence
-		 * between: eviction bumps the generation under the exclusive
-		 * latch and then scans the pin lists, so either the evictor
-		 * sees this pin (and skips the frame) or this reader sees the
-		 * bumped generation at validation.  Store-load, so an ARM/PPC
-		 * build needs the explicit fence -- x86 TSO would not.
-		 */
+         * Publish the pin BEFORE re-reading the generation, and fence
+         * between: eviction bumps the generation under the exclusive
+         * latch and then scans the pin lists, so either the evictor
+         * sees this pin (and skips the frame) or this reader sees the
+         * bumped generation at validation.  Store-load, so an ARM/PPC
+         * build needs the explicit fence -- x86 TSO would not.
+         */
         lp->b_ref = R_OFFSET(infop, bhp);
         lp->region = (int)(infop - dbmp->reginfo);
         ip->dbth_pincount++;
@@ -1363,25 +1363,25 @@ int __memp_fget_opt(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip
         *(void **)addrp = bhp->buf;
 
         /*
-		 * NO SHARED WRITES BEYOND THIS THREAD'S OWN PIN SLOT.  Two were
-		 * here and both had to go, because the entire premise of this
-		 * path is that a reader dirties no cacheline another core wants:
-		 *
-		 *   ++c_mp->put_counter  -- one word per region, so EVERY reader
-		 *     on every core writes the same line.  It exists so
-		 *     __memp_alloc can tell whether the pool is making progress;
-		 *     an optimistic reader neither pins nor puts, so it has no
-		 *     progress to report.  ThreadSanitizer flagged this, and it is
-		 *     a genuine (if benign-looking) shared write.
-		 *
-		 *   STAT_INC_VERB(... st_cache_hit ...) -- same problem, one
-		 *     counter per MPOOLFILE.  Hits on this path are attributed by
-		 *     the opt_pages counter in bt_search.c, which is
-		 *     process-local.
-		 *
-		 * Anything added here later must answer the same question: which
-		 * cacheline does it dirty, and who else wants it?
-		 */
+         * NO SHARED WRITES BEYOND THIS THREAD'S OWN PIN SLOT.  Two were
+         * here and both had to go, because the entire premise of this
+         * path is that a reader dirties no cacheline another core wants:
+         *
+         *   ++c_mp->put_counter  -- one word per region, so EVERY reader
+         *     on every core writes the same line.  It exists so
+         *     __memp_alloc can tell whether the pool is making progress;
+         *     an optimistic reader neither pins nor puts, so it has no
+         *     progress to report.  ThreadSanitizer flagged this, and it is
+         *     a genuine (if benign-looking) shared write.
+         *
+         *   STAT_INC_VERB(... st_cache_hit ...) -- same problem, one
+         *     counter per MPOOLFILE.  Hits on this path are attributed by
+         *     the opt_pages counter in bt_search.c, which is
+         *     process-local.
+         *
+         * Anything added here later must answer the same question: which
+         * cacheline does it dirty, and who else wants it?
+         */
         MUTEX_UNLOCK(env, hp->mtx_hash);
         return 0;
     }

@@ -79,8 +79,8 @@ static int make_logfile(const char *scratch, const char *outpath)
     if (db_env_create(&env, 0) != 0)
         return 1;
     /* Small log file so the seed corpus stays compact (default is a
-	 * 10MB preallocated log; a fuzz seed only needs the header + a few
-	 * records). */
+     * 10MB preallocated log; a fuzz seed only needs the header + a few
+     * records). */
     (void)env->set_lg_max(env, 65536);
     if (env->open(env, scratch,
                   DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN | DB_PRIVATE,

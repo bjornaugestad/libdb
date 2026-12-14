@@ -39,17 +39,17 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
     opened = 0;
 
     /*
-	 * If the file has been removed or is a closed temporary file, we're
-	 * done -- the page-write function knows how to handle the fact that
-	 * we don't have (or need!) any real file descriptor information.
-	 */
+     * If the file has been removed or is a closed temporary file, we're
+     * done -- the page-write function knows how to handle the fact that
+     * we don't have (or need!) any real file descriptor information.
+     */
     if (mfp->deadfile)
         return (__memp_pgwrite(env, NULL, hp, bhp));
 
     /*
-	 * Walk the process' DB_MPOOLFILE list and find a file descriptor for
-	 * the file.  We also check that the descriptor is open for writing.
-	 */
+     * Walk the process' DB_MPOOLFILE list and find a file descriptor for
+     * the file.  We also check that the descriptor is open for writing.
+     */
     MUTEX_LOCK(env, dbmp->mutex);
     TAILQ_FOREACH(dbmfp, &dbmp->dbmfq, q)
     if (dbmfp->mfp == mfp && !F_ISSET(dbmfp, MP_READONLY)) {
@@ -60,10 +60,10 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
 
     if (dbmfp != NULL) {
         /*
-		 * Temporary files may not have been created.  We only handle
-		 * temporary files in this path, because only the process that
-		 * created a temporary file will ever flush buffers to it.
-		 */
+         * Temporary files may not have been created.  We only handle
+         * temporary files in this path, because only the process that
+         * created a temporary file will ever flush buffers to it.
+         */
         if (dbmfp->fhp == NULL) {
             /* We may not be allowed to create backing files. */
             if (mfp->no_backing_file) {
@@ -89,43 +89,43 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
     }
 
     /*
-	 * There's no file handle for this file in our process.
-	 *
-	 * !!!
-	 * It's the caller's choice if we're going to open extent files.
-	 */
+     * There's no file handle for this file in our process.
+     *
+     * !!!
+     * It's the caller's choice if we're going to open extent files.
+     */
     if (!open_extents && F_ISSET(mfp, MP_EXTENT))
         return EPERM;
 
     /*
-	 * !!!
-	 * Don't try to attach to temporary files.  There are two problems in
-	 * trying to do that.  First, if we have different privileges than the
-	 * process that "owns" the temporary file, we might create the backing
-	 * disk file such that the owning process couldn't read/write its own
-	 * buffers, e.g., memp_trickle running as root creating a file owned
-	 * as root, mode 600.  Second, if the temporary file has already been
-	 * created, we don't have any way of finding out what its real name is,
-	 * and, even if we did, it was already unlinked (so that it won't be
-	 * left if the process dies horribly).  This decision causes a problem,
-	 * however: if the temporary file consumes the entire buffer cache,
-	 * and the owner doesn't flush the buffers to disk, we could end up
-	 * with resource starvation, and the memp_trickle thread couldn't do
-	 * anything about it.  That's a pretty unlikely scenario, though.
-	 *
-	 * Note we should never get here when the temporary file in question
-	 * has already been closed in another process, in which case it should
-	 * be marked dead.
-	 */
+     * !!!
+     * Don't try to attach to temporary files.  There are two problems in
+     * trying to do that.  First, if we have different privileges than the
+     * process that "owns" the temporary file, we might create the backing
+     * disk file such that the owning process couldn't read/write its own
+     * buffers, e.g., memp_trickle running as root creating a file owned
+     * as root, mode 600.  Second, if the temporary file has already been
+     * created, we don't have any way of finding out what its real name is,
+     * and, even if we did, it was already unlinked (so that it won't be
+     * left if the process dies horribly).  This decision causes a problem,
+     * however: if the temporary file consumes the entire buffer cache,
+     * and the owner doesn't flush the buffers to disk, we could end up
+     * with resource starvation, and the memp_trickle thread couldn't do
+     * anything about it.  That's a pretty unlikely scenario, though.
+     *
+     * Note we should never get here when the temporary file in question
+     * has already been closed in another process, in which case it should
+     * be marked dead.
+     */
     if (F_ISSET(mfp, MP_TEMP) || mfp->no_backing_file)
         return EPERM;
 
     /*
-	 * It's not a page from a file we've opened.  If the file requires
-	 * application-specific input/output processing, see if this process
-	 * has ever registered information as to how to write this type of
-	 * file.  If not, there's nothing we can do.
-	 */
+     * It's not a page from a file we've opened.  If the file requires
+     * application-specific input/output processing, see if this process
+     * has ever registered information as to how to write this type of
+     * file.  If not, there's nothing we can do.
+     */
     if (mfp->ftype != 0 && mfp->ftype != DB_FTYPE_SET) {
         MUTEX_LOCK(env, dbmp->mutex);
         LIST_FOREACH(mpreg, &dbmp->dbregq, q)
@@ -137,18 +137,18 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
     }
 
     /*
-	 * Try and open the file, specifying the known underlying shared area.
-	 *
-	 * !!!
-	 * There's no negative cache, so we may repeatedly try and open files
-	 * that we have previously tried (and failed) to open.
-	 */
+     * Try and open the file, specifying the known underlying shared area.
+     *
+     * !!!
+     * There's no negative cache, so we may repeatedly try and open files
+     * that we have previously tried (and failed) to open.
+     */
     if ((ret = __memp_fcreate(env, &dbmfp)) != 0)
         return ret;
     /*
-	 * The open will set MP_FLUSH and so we need to keep
-	 * a checkpoint from closing this before we finish with it.
-	 */
+     * The open will set MP_FLUSH and so we need to keep
+     * a checkpoint from closing this before we finish with it.
+     */
     dbmfp->ref++;
     opened = 1;
     if ((ret = __memp_fopen(dbmfp, mfp, NULL, NULL, DB_FLUSH | DB_DURABLE_UNKNOWN, 0,
@@ -157,9 +157,9 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
         (void)__memp_fclose(dbmfp, 0);
 
         /*
-		 * Ignore any error if the file is marked dead, assume the file
-		 * was removed from under us.
-		 */
+         * Ignore any error if the file is marked dead, assume the file
+         * was removed from under us.
+         */
         if (!mfp->deadfile)
             return ret;
 
@@ -173,19 +173,19 @@ pgwrite:
         return ret;
 
     /*
-	 * Discard our reference, and, if we're the last reference, make sure
-	 * the file eventually gets closed.
-	 */
+     * Discard our reference, and, if we're the last reference, make sure
+     * the file eventually gets closed.
+     */
     MUTEX_LOCK(env, dbmp->mutex);
     if (!opened && dbmfp->ref == 1) {
         /*
-		 * If we are the last reference, then we need to mark
-		 * this as having been used to flush.  If this dbmf
-		 * has not been counted as a neutral reference do it.
-		 *
-		 * Getting the mfp mutex while holding the dbmp is
-		 * ok we never do it in the reverse order.
-		 */
+         * If we are the last reference, then we need to mark
+         * this as having been used to flush.  If this dbmf
+         * has not been counted as a neutral reference do it.
+         *
+         * Getting the mfp mutex while holding the dbmp is
+         * ok we never do it in the reverse order.
+         */
         if (!F_ISSET(dbmfp, MP_FLUSH)) {
             F_SET(dbmfp, MP_FLUSH);
             MUTEX_LOCK(env, dbmfp->mfp->mutex);
@@ -229,9 +229,9 @@ int __memp_pgread(DB_MPOOLFILE *dbmfp, BH *bhp, int can_create)
     F_SET(bhp, BH_TRASH);
 
     /*
-	 * Temporary files may not yet have been created.  We don't create
-	 * them now, we create them when the pages have to be flushed.
-	 */
+     * Temporary files may not yet have been created.  We don't create
+     * them now, we create them when the pages have to be flushed.
+     */
     nr = 0;
     if (dbmfp->fhp != NULL) {
         PERFMON3(env, mpool, read, __memp_fn(dbmfp), bhp->pgno, bhp);
@@ -241,18 +241,18 @@ int __memp_pgread(DB_MPOOLFILE *dbmfp, BH *bhp, int can_create)
     }
 
     /*
-	 * The page may not exist; if it doesn't, nr may well be 0, but we
-	 * expect the underlying OS calls not to return an error code in
-	 * this case.
-	 */
+     * The page may not exist; if it doesn't, nr may well be 0, but we
+     * expect the underlying OS calls not to return an error code in
+     * this case.
+     */
     if (nr < pagesize) {
         /*
-		 * Don't output error messages for short reads.  In particular,
-		 * DB recovery processing may request pages never written to
-		 * disk or for which only some part have been written to disk,
-		 * in which case we won't find the page.  The caller must know
-		 * how to handle the error.
-		 */
+         * Don't output error messages for short reads.  In particular,
+         * DB recovery processing may request pages never written to
+         * disk or for which only some part have been written to disk,
+         * in which case we won't find the page.  The caller must know
+         * how to handle the error.
+         */
         if (!can_create) {
             ret = DB_PAGE_NOTFOUND;
             goto err;
@@ -264,9 +264,9 @@ int __memp_pgread(DB_MPOOLFILE *dbmfp, BH *bhp, int can_create)
 
 #if defined(DIAGNOSTIC) || defined(UMRW)
         /*
-		 * If we're running in diagnostic mode, corrupt any bytes on
-		 * the page that are unknown quantities for the caller.
-		 */
+         * If we're running in diagnostic mode, corrupt any bytes on
+         * the page that are unknown quantities for the caller.
+         */
         if (len < pagesize)
             memset(bhp->buf + len, CLEAR_BYTE, pagesize - len);
 #endif
@@ -279,9 +279,9 @@ int __memp_pgread(DB_MPOOLFILE *dbmfp, BH *bhp, int can_create)
     ret = mfp->ftype == 0 ? 0 : __memp_pg(dbmfp, bhp->pgno, bhp->buf, 1);
 
     /*
-	 * If no errors occurred, the data is now valid, clear the BH_TRASH
-	 * flag.
-	 */
+     * If no errors occurred, the data is now valid, clear the BH_TRASH
+     * flag.
+     */
     if (ret == 0)
         F_CLR(bhp, BH_TRASH);
 err:
@@ -362,9 +362,9 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
 #endif
 
     /*
-	 * Call any pgout function.  With the page exclusive we reuse it;
-	 * otherwise copy it so others can read it while we write.
-	 */
+     * Call any pgout function.  With the page exclusive we reuse it;
+     * otherwise copy it so others can read it while we write.
+     */
     c->buf = bhp->buf;
     if (c->mfp->ftype != 0) {
         if (F_ISSET(bhp, BH_EXCLUSIVE))
@@ -423,10 +423,10 @@ static int __memp_pgwrite_finish(MEMP_PGW *c, int did_io, int io_ret)
         __os_free(env, c->buf);
 
     /*
-	 * Update the hash bucket statistics, reset the flags.  On success the
-	 * page is no longer dirty.  We latch the hash bucket because this is
-	 * the only place the flags are updated holding only a shared latch.
-	 */
+     * Update the hash bucket statistics, reset the flags.  On success the
+     * page is no longer dirty.  We latch the hash bucket because this is
+     * the only place the flags are updated holding only a shared latch.
+     */
     if (F_ISSET(bhp, BH_DIRTY | BH_TRASH)) {
         MUTEX_LOCK(env, hp->mtx_hash);
         DB_ASSERT(env, !SH_CHAIN_HASNEXT(bhp, vc));
@@ -465,14 +465,14 @@ static int __memp_pgwrite(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, BH *
 #if defined(HAVE_DST)
 #if DB_DST_BUG(3)
         /*
-		 * PLANTED BUG LOSTUPDATE (DB_DST_INJECT_BUG=3): skip the page
-		 * write but report success, so __memp_pgwrite_finish clears
-		 * BH_DIRTY as if the page reached disk.  A checkpoint then
-		 * believes this dirty page is durable when it is not; after a
-		 * crash, recovery trusts the checkpoint and the update is lost.
-		 * test_sim_ckp_crash's "post-checkpoint committed data survives"
-		 * invariant fires.  Compiled out of every normal build.
-		 */
+         * PLANTED BUG LOSTUPDATE (DB_DST_INJECT_BUG=3): skip the page
+         * write but report success, so __memp_pgwrite_finish clears
+         * BH_DIRTY as if the page reached disk.  A checkpoint then
+         * believes this dirty page is durable when it is not; after a
+         * crash, recovery trusts the checkpoint and the update is lost.
+         * test_sim_ckp_crash's "post-checkpoint committed data survives"
+         * invariant fires.  Compiled out of every normal build.
+         */
         nw = c.mfp->pagesize;
         ret = 0;
 #else
@@ -653,11 +653,11 @@ int __memp_aio_drain(ENV *env, DB_MPOOL *dbmp, struct __db_aio_context *aioc, ME
     int got, j, t_ret;
 
     /*
-	 * Reap until every one of our n ops has completed.  A reap that
-	 * returns 0 with nothing left in flight cannot make progress (a
-	 * completion was lost); stop rather than spin forever -- the
-	 * per-slot done check below turns it into an error.
-	 */
+     * Reap until every one of our n ops has completed.  A reap that
+     * returns 0 with nothing left in flight cannot make progress (a
+     * completion was lost); stop rather than spin forever -- the
+     * per-slot done check below turns it into an error.
+     */
     for (got = 0; got < n;) {
         if ((t_ret = __os_aio_reap(env, aioc, -1, 1)) == 0 && aioc->inflight == 0)
             break;
@@ -668,11 +668,11 @@ int __memp_aio_drain(ENV *env, DB_MPOOL *dbmp, struct __db_aio_context *aioc, ME
             t_ret = __memp_aio_writeback_finish(dbmp, &w[j]);
         else {
             /*
-			 * Never observed with the context's mtx_aio held; this
-			 * is the assertion that the exclusive-use discipline is
-			 * actually in force.  Report the write as failed so
-			 * the page stays dirty and the checkpoint fails.
-			 */
+             * Never observed with the context's mtx_aio held; this
+             * is the assertion that the exclusive-use discipline is
+             * actually in force.  Report the write as failed so
+             * the page stays dirty and the checkpoint fails.
+             */
             DB_ASSERT(env, w[j].done);
             w[j].io_ret = EIO;
             t_ret = __memp_aio_writeback_finish(dbmp, &w[j]);
@@ -764,8 +764,8 @@ int __memp_bhfree(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, DB_MPOOL_HASH 
     ret = 0;
 
     /*
-	 * Assumes the hash bucket is locked and the MPOOL is not.
-	 */
+     * Assumes the hash bucket is locked and the MPOOL is not.
+     */
     env = dbmp->env;
 #ifdef DIAG_MVCC
     if (mfp != NULL)
@@ -773,10 +773,10 @@ int __memp_bhfree(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, DB_MPOOL_HASH 
 #endif
 
     /*
-	 * If this buffer was wired and is being freed without going through
-	 * __db_free (e.g. file/env close discard), drop it from the region's
-	 * wired count.  The wired byte gates this so it is decremented once.
-	 */
+     * If this buffer was wired and is being freed without going through
+     * __db_free (e.g. file/env close discard), drop it from the region's
+     * wired count.  The wired byte gates this so it is decremented once.
+     */
     if (bhp->wired != 0) {
         bhp->wired = 0;
         (void)atomic_dec(env, &((MPOOL *)infop->primary)->wired_pages);
@@ -793,9 +793,9 @@ int __memp_bhfree(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, DB_MPOOL_HASH 
     PERFMON3(env, mpool, evict, __memp_fns(dbmp, mfp), bhp->pgno, bhp);
 
     /*
-	 * Delete the buffer header from the hash bucket queue or the
-	 * version chain.
-	 */
+     * Delete the buffer header from the hash bucket queue or the
+     * version chain.
+     */
     if (hp == NULL)
         goto no_hp;
     prev_bhp = SH_CHAIN_PREV(bhp, vc, __bh);
@@ -807,42 +807,42 @@ int __memp_bhfree(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, DB_MPOOL_HASH 
     SH_CHAIN_REMOVE(bhp, vc, __bh);
 
     /*
-	 * Remove the reference to this buffer from the transaction that
-	 * created it, if any.  When the BH_FREE_UNLOCKED flag is set, we're
-	 * discarding the environment, so the transaction region is already
-	 * gone.
-	 */
+     * Remove the reference to this buffer from the transaction that
+     * created it, if any.  When the BH_FREE_UNLOCKED flag is set, we're
+     * discarding the environment, so the transaction region is already
+     * gone.
+     */
     if (bhp->td_off != INVALID_ROFF && !LF_ISSET(BH_FREE_UNLOCKED)) {
         ret = __txn_remove_buffer(env, BH_OWNER(env, bhp), hp->mtx_hash);
         bhp->td_off = INVALID_ROFF;
     }
 
     /*
-	 * We're going to use the memory for something else -- it had better be
-	 * accessible.
-	 */
+     * We're going to use the memory for something else -- it had better be
+     * accessible.
+     */
 no_hp:
     if (mfp != NULL)
         MVCC_MPROTECT(bhp->buf, pagesize, PROT_READ | PROT_WRITE | PROT_EXEC);
 
     /*
-	 * Discard the hash bucket's mutex, it's no longer needed, and
-	 * we don't want to be holding it when acquiring other locks.
-	 */
+     * Discard the hash bucket's mutex, it's no longer needed, and
+     * we don't want to be holding it when acquiring other locks.
+     */
     if (!LF_ISSET(BH_FREE_UNLOCKED))
         MUTEX_UNLOCK(env, hp->mtx_hash);
 
     /*
-	 * If we're only removing this header from the chain for reuse, we're
-	 * done.
-	 */
+     * If we're only removing this header from the chain for reuse, we're
+     * done.
+     */
     if (LF_ISSET(BH_FREE_REUSE))
         return ret;
 
     /*
-	 * If we're not reusing the buffer immediately, free the buffer for
-	 * real.
-	 */
+     * If we're not reusing the buffer immediately, free the buffer for
+     * real.
+     */
     if (!LF_ISSET(BH_FREE_UNLOCKED))
         MUTEX_UNLOCK(env, bhp->mtx_buf);
     if (LF_ISSET(BH_FREE_FREEMEM)) {
@@ -862,9 +862,9 @@ no_hp:
         return ret;
 
     /*
-	 * Decrement the reference count of the underlying MPOOLFILE.
-	 * If this is its last reference, remove it.
-	 */
+     * Decrement the reference count of the underlying MPOOLFILE.
+     * If this is its last reference, remove it.
+     */
     MUTEX_LOCK(env, mfp->mutex);
     if (--mfp->block_cnt == 0 && mfp->mpf_cnt == 0) {
         if ((t_ret = __memp_mf_discard(dbmp, mfp, 0)) != 0 && ret == 0)

@@ -111,8 +111,8 @@ int b_curwalk(int argc, char *argv[])
         return (usage());
 
     /*
-	 * Queue and Recno don't support duplicates.
-	 */
+     * Queue and Recno don't support duplicates.
+     */
 #if DB_VERSION_MAJOR > 5 || (DB_VERSION_MAJOR == 5 && DB_VERSION_MINOR >= 2)
     if (dupcount != 0 && (type == DB_QUEUE || type == DB_RECNO || type == DB_HEAP)) {
         fprintf(stderr, "b_curwalk: Queue, Recno and Heap don't support duplicates\n");
@@ -128,11 +128,11 @@ int b_curwalk(int argc, char *argv[])
 #if DB_VERSION_MAJOR < 3 || DB_VERSION_MAJOR == 3 && DB_VERSION_MINOR == 0
 #define DB_PREV_NODUP 0
     /*
-	 * DB_PREV_NODUP wasn't available until after 3.0.55.
-	 *
-	 * For some reason, testing sorted duplicates doesn't work either.
-	 * I don't really care about 3.0.55 any more, just ignore it.
-	 */
+     * DB_PREV_NODUP wasn't available until after 3.0.55.
+     *
+     * For some reason, testing sorted duplicates doesn't work either.
+     * I don't really care about 3.0.55 any more, just ignore it.
+     */
     return 0;
 #endif
     /* Create the database. */
@@ -209,12 +209,12 @@ int b_curwalk(int argc, char *argv[])
     printf("\n");
 
     /*
-	 * An "operation" is traversal of a single key/data pair -- not a
-	 * return of the key/data pair, since some versions of this test
-	 * skip duplicate key/data pairs.
-	 *
-	 * Use a "double" so we don't overflow.
-	 */
+     * An "operation" is traversal of a single key/data pair -- not a
+     * return of the key/data pair, since some versions of this test
+     * skip duplicate key/data pairs.
+     *
+     * Use a "double" so we don't overflow.
+     */
     TIMER_DISPLAY((double)count * walkcount);
 
     DB_BENCH_ASSERT(dbp->close(dbp, 0) == 0);

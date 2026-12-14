@@ -32,13 +32,13 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
     int ret;
 
     /*
-	 * Check for illegal usage.
-	 *
-	 * This routine is used in one of two ways: reading bytes from an
-	 * absolute offset and reading a specific database page.  All of
-	 * our absolute offsets are known to fit into a uint32_t, while
-	 * our database pages might be at offsets larger than a uint32_t.
-	 */
+     * Check for illegal usage.
+     *
+     * This routine is used in one of two ways: reading bytes from an
+     * absolute offset and reading a specific database page.  All of
+     * our absolute offsets are known to fit into a uint32_t, while
+     * our database pages might be at offsets larger than a uint32_t.
+     */
     DB_ASSERT(env, F_ISSET(fhp, DB_FH_OPENED) && fhp->fd != -1);
     DB_ASSERT(env, (pgno == 0 && pgsize == 0) || relative == 0);
 
@@ -82,15 +82,15 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
 #ifdef HAVE_DST
         {
             /* DST write-side faults: ENOSPC (whole write fails,
-			 * nothing persists) or torn write (persist a strict
-			 * prefix but report full success -- a latent bad tail
-			 * a checksum must catch).  A no-op returning io_len
-			 * unless a sim armed the knobs. */
+             * nothing persists) or torn write (persist a strict
+             * prefix but report full success -- a latent bad tail
+             * a checksum must catch).  A no-op returning io_len
+             * unless a sim armed the knobs. */
             int persist = __db_sim_io_write_fault_hook(fhp, io_len);
             /* DST stale-read model: snapshot the CURRENT on-disk
-			 * bytes at this (file,offset) BEFORE we overwrite, so
-			 * a later seeded stale read can hand back this prior
-			 * version.  A no-op (no read) unless stale is armed. */
+             * bytes at this (file,offset) BEFORE we overwrite, so
+             * a later seeded stale read can hand back this prior
+             * version.  A no-op (no read) unless stale is armed. */
             __db_sim_io_presnapshot_hook(fhp, (u_int64_t)offset, io_len);
             if (persist < 0) {
                 *niop = 0;
@@ -115,15 +115,15 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
         *niop = io_len;
 #ifdef HAVE_DST
         /* DST: consume the seeded per-I/O latency knob (tiny capped
-		 * sleep when armed; a no-op otherwise). */
+         * sleep when armed; a no-op otherwise). */
         __db_sim_io_latency_hook();
         /* DST write-back model: record the written high-water for the
-		 * page-write fast path.  A no-op unless a sim armed it. */
+         * page-write fast path.  A no-op unless a sim armed it. */
         if (op == DB_IO_WRITE)
             __db_sim_io_write_off_hook(fhp, (u_int64_t)offset + io_len);
         /* DST corrupt/stale-read: silently flip a byte the checksum
-		 * must catch, or return a prior version.  A no-op unless a sim
-		 * armed the corrupt/stale knob. */
+         * must catch, or return a prior version.  A no-op unless a sim
+         * armed the corrupt/stale knob. */
         else if (op == DB_IO_READ)
             __db_sim_io_read_hook(fhp, (u_int64_t)offset, buf, io_len);
 #endif

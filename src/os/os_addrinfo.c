@@ -55,9 +55,9 @@ int __os_getaddrinfo(ENV *env, const char *nodename, u_int port, const char *ser
 #endif
 
     /*
-	 * Basic implementation of IPv4 component of getaddrinfo.
-	 * Limited to the functionality used by repmgr.
-	 */
+     * Basic implementation of IPv4 component of getaddrinfo.
+     * Limited to the functionality used by repmgr.
+     */
     memset(&sin, 0, sizeof(sin));
     sin.sin_family = AF_INET;
     if (nodename) {
@@ -75,16 +75,16 @@ int __os_getaddrinfo(ENV *env, const char *nodename, u_int port, const char *ser
                 return (__os_posix_err(ret));
 #else
                 /*
-				 * Historic UNIX systems used the h_errno
-				 * global variable to return gethostbyname
-				 * errors.  The only function we currently
-				 * use that needs h_errno is gethostbyname,
-				 * so we deal with it here.
-				 *
-				 * hstrerror is not available on Solaris 2.6
-				 * (it is in libresolv but is a private,
-				 * unexported symbol).
-				 */
+                 * Historic UNIX systems used the h_errno
+                 * global variable to return gethostbyname
+                 * errors.  The only function we currently
+                 * use that needs h_errno is gethostbyname,
+                 * so we deal with it here.
+                 *
+                 * hstrerror is not available on Solaris 2.6
+                 * (it is in libresolv but is a private,
+                 * unexported symbol).
+                 */
 #ifdef HAVE_HSTRERROR
                 __db_errx(env, DB_STR_A("0155", "%s(%u): host lookup failed: %s", "%s %u %s"),
                           nodename == NULL ? "" : nodename, port, hstrerror(h_errno));

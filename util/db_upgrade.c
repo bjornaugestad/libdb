@@ -90,9 +90,9 @@ char *argv[];
     __db_util_siginit();
 
     /*
-	 * Create an environment object and initialize it for error
-	 * reporting.
-	 */
+     * Create an environment object and initialize it for error
+     * reporting.
+     */
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "%s: db_env_create: %s\n", progname, db_strerror(ret));
         goto err;
@@ -118,9 +118,9 @@ char *argv[];
     }
 
     /*
-	 * If attaching to a pre-existing environment fails, create a
-	 * private one and try again.
-	 */
+     * If attaching to a pre-existing environment fails, create a
+     * private one and try again.
+     */
     if ((ret = dbenv->open(dbenv, home, DB_USE_ENVIRON, 0)) != 0 &&
         (ret == DB_VERSION_MISMATCH || ret == DB_REP_LOCKOUT ||
          (ret = dbenv->open(dbenv, home, DB_CREATE | DB_INIT_MPOOL | DB_PRIVATE | DB_USE_ENVIRON,
@@ -145,9 +145,9 @@ char *argv[];
         if (ret != 0)
             goto err;
         /*
-		 * People get concerned if they don't see a success message.
-		 * If verbose is set, give them one.
-		 */
+         * People get concerned if they don't see a success message.
+         * If verbose is set, give them one.
+         */
         if (verbose)
             printf(DB_STR_A("5019", "%s: %s upgraded successfully\n", "%s %s\n"), progname,
                    argv[0]);

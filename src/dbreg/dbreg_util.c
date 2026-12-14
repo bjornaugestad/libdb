@@ -33,10 +33,10 @@ int __dbreg_add_dbentry(ENV *env, DB_LOG *dblp, DB *dbp, int32_t ndx)
     MUTEX_LOCK(env, dblp->mtx_dbreg);
 
     /*
-	 * Check if we need to grow the table.  Note, ndx is 0-based (the
-	 * index into the DB entry table) an dbentry_cnt is 1-based, the
-	 * number of available slots.
-	 */
+     * Check if we need to grow the table.  Note, ndx is 0-based (the
+     * index into the DB entry table) an dbentry_cnt is 1-based, the
+     * number of available slots.
+     */
     if (dblp->dbentry_cnt <= ndx) {
         if ((ret = __os_realloc(env, (size_t)(ndx + DB_GROW_SIZE) * sizeof(DB_ENTRY),
                                 &dblp->dbentry)) != 0)
@@ -117,13 +117,13 @@ int __dbreg_log_files(ENV *env, uint32_t opcode)
         fid_dbt.data = fnp->ufid;
         fid_dbt.size = DB_FILE_ID_LEN;
         /*
-		 * Output DBREG_CHKPNT records which will be processed during
-		 * the OPENFILES pass of recovery.  At the end of recovery we
-		 * want to output the files that were open so a future recovery
-		 * run will have the correct files open during a backward pass.
-		 * For this we output DBREG_RCLOSE records so the files will be
-		 * closed on the forward pass.
-		 */
+         * Output DBREG_CHKPNT records which will be processed during
+         * the OPENFILES pass of recovery.  At the end of recovery we
+         * want to output the files that were open so a future recovery
+         * run will have the correct files open during a backward pass.
+         * For this we output DBREG_RCLOSE records so the files will be
+         * closed on the forward pass.
+         */
         lopcode = opcode;
         if (opcode == DBREG_CHKPNT && F_ISSET(fnp, DBREG_EXCL))
             lopcode = DBREG_XCHKPNT;
@@ -181,29 +181,29 @@ int __dbreg_close_files(ENV *env, int do_restored)
     MUTEX_LOCK(env, dblp->mtx_dbreg);
     for (i = 0; i < dblp->dbentry_cnt; i++) {
         /*
-		 * We only want to close dbps that recovery opened.  Any
-		 * dbps that weren't opened by recovery but show up here
-		 * are about to be unconditionally removed from the table.
-		 * Before doing so, we need to revoke their log fileids
-		 * so that we don't end up leaving around FNAME entries
-		 * for dbps that shouldn't have them.
-		 */
+         * We only want to close dbps that recovery opened.  Any
+         * dbps that weren't opened by recovery but show up here
+         * are about to be unconditionally removed from the table.
+         * Before doing so, we need to revoke their log fileids
+         * so that we don't end up leaving around FNAME entries
+         * for dbps that shouldn't have them.
+         */
         if ((dbp = dblp->dbentry[i].dbp) != NULL) {
             /*
-			 * It's unsafe to call DB->close or revoke_id
-			 * while holding the thread lock, because
-			 * we'll call __dbreg_rem_dbentry and grab it again.
-			 *
-			 * Just drop it.  Since dbreg ids go monotonically
-			 * upward, concurrent opens should be safe, and the
-			 * user should have no business closing files while
-			 * we're in this loop anyway--we're in the process of
-			 * making all outstanding dbps invalid.
-			 */
+             * It's unsafe to call DB->close or revoke_id
+             * while holding the thread lock, because
+             * we'll call __dbreg_rem_dbentry and grab it again.
+             *
+             * Just drop it.  Since dbreg ids go monotonically
+             * upward, concurrent opens should be safe, and the
+             * user should have no business closing files while
+             * we're in this loop anyway--we're in the process of
+             * making all outstanding dbps invalid.
+             */
             /*
-			 * If we only want to close those FNAMES marked
-			 * as restored, check now.
-			 */
+             * If we only want to close those FNAMES marked
+             * as restored, check now.
+             */
             if (do_restored && !F_ISSET(dbp->log_filename, DB_FNAME_RESTORED))
                 continue;
             MUTEX_UNLOCK(env, dblp->mtx_dbreg);
@@ -300,10 +300,10 @@ int __dbreg_invalidate_files(ENV *env, int do_restored)
     SH_TAILQ_FOREACH(fnp, &lp->fq, q, __fname)
     {
         /*
-		 * Normally, skip any file with DB_FNAME_RESTORED
-		 * set.  If do_restored is set, only invalidate
-		 * those files with the flag set and skip all others.
-		 */
+         * Normally, skip any file with DB_FNAME_RESTORED
+         * set.  If do_restored is set, only invalidate
+         * those files with the flag set and skip all others.
+         */
         if (F_ISSET(fnp, DB_FNAME_RESTORED) && !do_restored)
             continue;
         if (!F_ISSET(fnp, DB_FNAME_RESTORED) && do_restored)
@@ -339,19 +339,19 @@ int __dbreg_id_to_db(ENV *env, DB_TXN *txn, DB **dbpp, int32_t ndx, int tryopen)
     MUTEX_LOCK(env, dblp->mtx_dbreg);
 
     /*
-	 * We take a final parameter that indicates whether we should attempt
-	 * to open the file if no mapping is found.  During recovery, the
-	 * recovery routines all want to try to open the file (and this is
-	 * called from __dbreg_id_to_db), however, if we have a multi-process
-	 * environment where some processes may not have the files open,
-	 * then we also get called from __dbreg_assign_id and it's OK if
-	 * there is no mapping.
-	 *
-	 * Under failchk, a process different than the one issuing DB
-	 * operations may abort a transaction.  In this case, the "recovery"
-	 * routines are run by a process that does not necessarily have the
-	 * file open, so we we must open the file explicitly.
-	 */
+     * We take a final parameter that indicates whether we should attempt
+     * to open the file if no mapping is found.  During recovery, the
+     * recovery routines all want to try to open the file (and this is
+     * called from __dbreg_id_to_db), however, if we have a multi-process
+     * environment where some processes may not have the files open,
+     * then we also get called from __dbreg_assign_id and it's OK if
+     * there is no mapping.
+     *
+     * Under failchk, a process different than the one issuing DB
+     * operations may abort a transaction.  In this case, the "recovery"
+     * routines are run by a process that does not necessarily have the
+     * file open, so we we must open the file explicitly.
+     */
     if (ndx >= dblp->dbentry_cnt ||
         (!dblp->dbentry[ndx].deleted && dblp->dbentry[ndx].dbp == NULL)) {
         if (!tryopen || F_ISSET(dblp, DBLOG_RECOVER)) {
@@ -360,39 +360,39 @@ int __dbreg_id_to_db(ENV *env, DB_TXN *txn, DB **dbpp, int32_t ndx, int tryopen)
         }
 
         /*
-		 * __dbreg_id_to_fname acquires the mtx_filelist mutex, which
-		 * we can't safely acquire while we hold the thread lock.  We
-		 * no longer need it anyway--the dbentry table didn't have what
-		 * we needed.
-		 */
+         * __dbreg_id_to_fname acquires the mtx_filelist mutex, which
+         * we can't safely acquire while we hold the thread lock.  We
+         * no longer need it anyway--the dbentry table didn't have what
+         * we needed.
+         */
         MUTEX_UNLOCK(env, dblp->mtx_dbreg);
 
         if (__dbreg_id_to_fname(dblp, ndx, 0, &fname) != 0)
             /*
-			 * With transactional opens, we may actually have
-			 * closed this file in the transaction in which
-			 * case this will fail too.  Then it's up to the
-			 * caller to reopen the file.
-			 */
+             * With transactional opens, we may actually have
+             * closed this file in the transaction in which
+             * case this will fail too.  Then it's up to the
+             * caller to reopen the file.
+             */
             return ENOENT;
 
         /*
-		 * Note that we're relying on fname not to change, even though
-		 * we released the mutex that protects it (mtx_filelist) inside
-		 * __dbreg_id_to_fname.  This should be a safe assumption, the
-		 * other process that has the file open shouldn't be closing it
-		 * while we're trying to abort.
-		 */
+         * Note that we're relying on fname not to change, even though
+         * we released the mutex that protects it (mtx_filelist) inside
+         * __dbreg_id_to_fname.  This should be a safe assumption, the
+         * other process that has the file open shouldn't be closing it
+         * while we're trying to abort.
+         */
         name = fname->fname_off == INVALID_ROFF ? NULL : R_ADDR(&dblp->reginfo, fname->fname_off);
 
         /*
-		 * At this point, we are not holding the thread lock, so exit
-		 * directly instead of going through the exit code at the
-		 * bottom.  If the __dbreg_do_open succeeded, then we don't need
-		 * to do any of the remaining error checking at the end of this
-		 * routine.
-		 * If TXN_INVALID is passed then no txnlist is needed.
-		 */
+         * At this point, we are not holding the thread lock, so exit
+         * directly instead of going through the exit code at the
+         * bottom.  If the __dbreg_do_open succeeded, then we don't need
+         * to do any of the remaining error checking at the end of this
+         * routine.
+         * If TXN_INVALID is passed then no txnlist is needed.
+         */
         if ((ret = __dbreg_do_open(
                  env, txn, dblp, fname->ufid, name, fname->s_type, ndx, fname->meta_pgno, NULL,
                  TXN_INVALID, F_ISSET(fname, DB_FNAME_INMEM) ? DBREG_REOPEN : DBREG_OPEN)) != 0)
@@ -402,16 +402,16 @@ int __dbreg_id_to_db(ENV *env, DB_TXN *txn, DB **dbpp, int32_t ndx, int tryopen)
         if (*dbpp == NULL)
             return DB_DELETED;
         /*
-		 * __dbreg_do_open() registers the handle with __dbreg_assign_id()
-		 * before the open is finished, so a failure after that point (an
-		 * allocation failure, say) leaves a handle in the entry whose
-		 * __db_open() never completed: its mpf is set but names an mpool
-		 * file that was never validly attached.  Reporting success here
-		 * handed that half-built handle to the caller, and REC_INTRO's
-		 * __db_cursor()/MULTIVERSION() dereferenced it -- a SIGSEGV while
-		 * undoing a transaction at env close.  Treat it as not openable;
-		 * every REC_INTRO caller already propagates the error.
-		 */
+         * __dbreg_do_open() registers the handle with __dbreg_assign_id()
+         * before the open is finished, so a failure after that point (an
+         * allocation failure, say) leaves a handle in the entry whose
+         * __db_open() never completed: its mpf is set but names an mpool
+         * file that was never validly attached.  Reporting success here
+         * handed that half-built handle to the caller, and REC_INTRO's
+         * __db_cursor()/MULTIVERSION() dereferenced it -- a SIGSEGV while
+         * undoing a transaction at env close.  Treat it as not openable;
+         * every REC_INTRO caller already propagates the error.
+         */
         if (!F_ISSET(*dbpp, DB_AM_OPEN_CALLED)) {
             *dbpp = NULL;
             return ENOENT;
@@ -420,8 +420,8 @@ int __dbreg_id_to_db(ENV *env, DB_TXN *txn, DB **dbpp, int32_t ndx, int tryopen)
     }
 
     /*
-	 * Return DB_DELETED if the file has been deleted (it's not an error).
-	 */
+     * Return DB_DELETED if the file has been deleted (it's not an error).
+     */
     if (dblp->dbentry[ndx].deleted) {
         ret = DB_DELETED;
         goto err;
@@ -436,14 +436,14 @@ int __dbreg_id_to_db(ENV *env, DB_TXN *txn, DB **dbpp, int32_t ndx, int tryopen)
         ret = ENOENT;
     } else
         /*
-		 * If we are in recovery, then set that the file has
-		 * been written.  It is possible to run recovery,
-		 * find all the pages in their post update state
-		 * in the OS buffer pool, put a checkpoint in the log
-		 * and then crash the system without forcing the pages
-		 * to disk. If this is an in-memory file, we may not have
-		 * an mpf yet.
-		 */
+         * If we are in recovery, then set that the file has
+         * been written.  It is possible to run recovery,
+         * find all the pages in their post update state
+         * in the OS buffer pool, put a checkpoint in the log
+         * and then crash the system without forcing the pages
+         * to disk. If this is an in-memory file, we may not have
+         * an mpf yet.
+         */
         if ((*dbpp)->mpf != NULL && (*dbpp)->mpf->mfp != NULL)
             (*dbpp)->mpf->mfp->file_written = 1;
 
@@ -595,19 +595,19 @@ retry_inmem:
         return ret;
 
     /*
-	 * We can open files under a number of different scenarios.
-	 * First, we can open a file during a normal txn_abort, if that file
-	 * was opened and closed during the transaction (as is the master
-	 * database of a sub-database).
-	 * Second, we might be aborting a transaction in a process other than
-	 * the one that did it (failchk).
-	 * Third, we might be in recovery.
-	 * In case 3, there is no locking, so there is no issue.
-	 * In cases 1 and 2, we are guaranteed to already hold any locks
-	 * that we need, since we're still in the same transaction, so by
-	 * setting DB_AM_RECOVER, we guarantee that we don't log and that
-	 * we don't try to acquire locks on behalf of a different locker id.
-	 */
+     * We can open files under a number of different scenarios.
+     * First, we can open a file during a normal txn_abort, if that file
+     * was opened and closed during the transaction (as is the master
+     * database of a sub-database).
+     * Second, we might be aborting a transaction in a process other than
+     * the one that did it (failchk).
+     * Third, we might be in recovery.
+     * In case 3, there is no locking, so there is no issue.
+     * In cases 1 and 2, we are guaranteed to already hold any locks
+     * that we need, since we're still in the same transaction, so by
+     * setting DB_AM_RECOVER, we guarantee that we don't log and that
+     * we don't try to acquire locks on behalf of a different locker id.
+     */
     F_SET(dbp, DB_AM_RECOVER);
     if (meta_pgno != PGNO_BASE_MD) {
         memcpy(dbp->fileid, uid, DB_FILE_ID_LEN);
@@ -635,9 +635,9 @@ retry_inmem:
                          DB_MODE_600, meta_pgno)) == 0) {
 skip_open:
         /*
-		 * Verify that we are opening the same file that we were
-		 * referring to when we wrote this log record.
-		 */
+         * Verify that we are opening the same file that we were
+         * referring to when we wrote this log record.
+         */
         if ((meta_pgno != PGNO_BASE_MD && __dbreg_check_master(env, uid, name) != 0) ||
             memcmp(uid, dbp->fileid, DB_FILE_ID_LEN) != 0)
             cstat = TXN_UNEXPECTED;
@@ -649,21 +649,21 @@ skip_open:
             goto err;
 
         /*
-		 * Record the newly-opened file in the transaction so it closed
-		 * when the transaction ends.  Decrement the reference count
-		 * because there will be no explicit close for this handle and
-		 * we want it to be closed when the transaction ends.
-		 */
+         * Record the newly-opened file in the transaction so it closed
+         * when the transaction ends.  Decrement the reference count
+         * because there will be no explicit close for this handle and
+         * we want it to be closed when the transaction ends.
+         */
         if (txn != NULL && (ret = __txn_record_fname(env, txn, dbp->log_filename)) != 0)
             goto err;
         --dbp->log_filename->txn_ref;
 
         /*
-		 * If we successfully opened this file, then we need to
-		 * convey that information to the txnlist so that we
-		 * know how to handle the subtransaction that created
-		 * the file system object.
-		 */
+         * If we successfully opened this file, then we need to
+         * convey that information to the txnlist so that we
+         * know how to handle the subtransaction that created
+         * the file system object.
+         */
         if (id != TXN_INVALID)
             ret = __db_txnlist_update(env, info, id, cstat, NULL, &ret_stat, 1);
 
@@ -673,29 +673,29 @@ err:
         return ret;
     } else if (ret == ENOENT || ret == EINVAL) {
         /*
-		 * ENOENT: the file is missing.  EINVAL: the file exists but is
-		 * no longer a usable Berkeley DB file (empty, truncated, or
-		 * replaced by a foreign file -- __fop_read_meta reports
-		 * "unexpected file type or format").  Recovery cannot restore
-		 * logged state into either, and must not fail the whole
-		 * recovery (which the environment-open path turns into a panic
-		 * and, in diagnostic builds, a process abort) for a condition
-		 * an application can reach by leaving such a file behind.
-		 * Treat EINVAL exactly like ENOENT: record the open as failed
-		 * and mark the fileid deleted so later records for it are
-		 * skipped.
-		 *
-		 * If the open failed with ENOENT, retry it as a named in-mem
-		 * database.  Some record types do not distinguish between a
-		 * named in-memory database and one on-disk.  Therefore, an
-		 * internal init via replication that is trying to open and
-		 * access this as a named in-mem database will not find it
-		 * on-disk, and we need to try to open it in-memory too.
-		 *     But don't do this for [P]REOPEN, since we're already
-		 * handling those cases specially, above.  Only ENOENT (truly
-		 * absent) is worth an in-memory retry; a foreign on-disk file
-		 * is not an in-memory database.
-		 */
+         * ENOENT: the file is missing.  EINVAL: the file exists but is
+         * no longer a usable Berkeley DB file (empty, truncated, or
+         * replaced by a foreign file -- __fop_read_meta reports
+         * "unexpected file type or format").  Recovery cannot restore
+         * logged state into either, and must not fail the whole
+         * recovery (which the environment-open path turns into a panic
+         * and, in diagnostic builds, a process abort) for a condition
+         * an application can reach by leaving such a file behind.
+         * Treat EINVAL exactly like ENOENT: record the open as failed
+         * and mark the fileid deleted so later records for it are
+         * skipped.
+         *
+         * If the open failed with ENOENT, retry it as a named in-mem
+         * database.  Some record types do not distinguish between a
+         * named in-memory database and one on-disk.  Therefore, an
+         * internal init via replication that is trying to open and
+         * access this as a named in-mem database will not find it
+         * on-disk, and we need to try to open it in-memory too.
+         *     But don't do this for [P]REOPEN, since we're already
+         * handling those cases specially, above.  Only ENOENT (truly
+         * absent) is worth an in-memory retry; a foreign on-disk file
+         * is not an in-memory database.
+         */
         if (ret == EINVAL)
             goto skip_inmem;
         if (try_inmem == 0 && opcode != DBREG_PREOPEN && opcode != DBREG_REOPEN &&
@@ -709,22 +709,22 @@ err:
 
 skip_inmem:
         /*
-		 * If it exists neither on disk nor in memory, or exists as a
-		 * foreign file (EINVAL), record that the open failed in the
-		 * txnlist.
-		 */
+         * If it exists neither on disk nor in memory, or exists as a
+         * foreign file (EINVAL), record that the open failed in the
+         * txnlist.
+         */
         if (id != TXN_INVALID &&
             (ret = __db_txnlist_update(env, info, id, TXN_UNEXPECTED, NULL, &ret_stat, 1)) != 0)
             goto not_right;
 
         /*
-		 * If this is file is missing then we may have crashed
-		 * without writing the corresponding close, record
-		 * the open so recovery will write a close record
-		 * with its checkpoint. If this is a backward pass then
-		 * we are closing a non-existent file and need to mark
-		 * it as deleted.
-		 */
+         * If this is file is missing then we may have crashed
+         * without writing the corresponding close, record
+         * the open so recovery will write a close record
+         * with its checkpoint. If this is a backward pass then
+         * we are closing a non-existent file and need to mark
+         * it as deleted.
+         */
         if (dbp->log_filename == NULL && (ret = __dbreg_setup(dbp, name, NULL, id)) != 0)
             return ret;
         ret = __dbreg_assign_id(dbp, ndx, 1);
@@ -802,10 +802,10 @@ int __dbreg_lazy_id(DB *dbp)
     }
     id = DB_LOGFILEID_INVALID;
     /*
-	 * When we became master we moved the fnp->id to old_id in
-	 * every FNAME structure that was open.  If our id was changed,
-	 * we need to revoke and give back that id.
-	 */
+     * When we became master we moved the fnp->id to old_id in
+     * every FNAME structure that was open.  If our id was changed,
+     * we need to revoke and give back that id.
+     */
     if (fnp->old_id != DB_LOGFILEID_INVALID &&
         (ret = __dbreg_revoke_id(dbp, 1, DB_LOGFILEID_INVALID)) != 0)
         goto err;
@@ -821,15 +821,15 @@ int __dbreg_lazy_id(DB *dbp)
         goto err;
 
     /*
-	 * All DB related logging routines check the id value *without*
-	 * holding the mtx_filelist to know whether we need to call
-	 * dbreg_lazy_id to begin with.  We must set the ID after a
-	 * *successful* commit so that there is no possibility of a second
-	 * modification call finding a valid ID in the dbp before the
-	 * dbreg_register and commit records are in the log.
-	 * If there was an error, then we call __dbreg_revoke_id to
-	 * remove the entry from the lists.
-	 */
+     * All DB related logging routines check the id value *without*
+     * holding the mtx_filelist to know whether we need to call
+     * dbreg_lazy_id to begin with.  We must set the ID after a
+     * *successful* commit so that there is no possibility of a second
+     * modification call finding a valid ID in the dbp before the
+     * dbreg_register and commit records are in the log.
+     * If there was an error, then we call __dbreg_revoke_id to
+     * remove the entry from the lists.
+     */
     fnp->id = id;
 err:
     if (ret != 0 && id != DB_LOGFILEID_INVALID)

@@ -52,9 +52,9 @@ int __bam_db_create(DB *dbp)
     t->compress_dup_compare = NULL;
 
     /*
-	 * DB_AM_COMPRESS may have been set in __bam_metachk before the
-	 * bt_internal structure existed.
-	 */
+     * DB_AM_COMPRESS may have been set in __bam_metachk before the
+     * bt_internal structure existed.
+     */
     if (F_ISSET(dbp, DB_AM_COMPRESS) && (ret = __bam_set_bt_compress(dbp, NULL, NULL)) != 0)
         return ret;
 #endif
@@ -167,9 +167,9 @@ int __bam_set_flags(DB *dbp, uint32_t *flagsp)
         DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_flags");
 
     /*
-	 * The DB_DUP and DB_DUPSORT flags are shared by the Hash
-	 * and Btree access methods.
-	 */
+     * The DB_DUP and DB_DUPSORT flags are shared by the Hash
+     * and Btree access methods.
+     */
     if (LF_ISSET(DB_DUP | DB_DUPSORT))
         DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE | DB_OK_HASH);
 
@@ -256,9 +256,9 @@ int __bam_set_bt_compare(DB *dbp, int (*func)(DB *, const DBT *, const DBT *))
     t = dbp->bt_internal;
 
     /*
-	 * Can't default the prefix routine if the user supplies a comparison
-	 * routine; shortening the keys can break their comparison algorithm.
-	 */
+     * Can't default the prefix routine if the user supplies a comparison
+     * routine; shortening the keys can break their comparison algorithm.
+     */
     t->bt_compare = func;
     if (t->bt_prefix == __bam_defpfx)
         t->bt_prefix = NULL;
@@ -342,7 +342,7 @@ int __bam_set_bt_compress(DB *dbp,
     F_SET(dbp, DB_AM_COMPRESS);
 
     /* Copy dup_compare to compress_dup_compare, and use the compression
-	   duplicate compare */
+       duplicate compare */
     if (F_ISSET(dbp, DB_AM_DUPSORT)) {
         t->compress_dup_compare = dbp->dup_compare;
         dbp->dup_compare = __bam_compress_dupcmp;
@@ -534,12 +534,12 @@ int __ram_get_re_len(DB *dbp, uint32_t *re_lenp)
     DB_ILLEGAL_METHOD(dbp, DB_OK_QUEUE | DB_OK_RECNO);
 
     /*
-	 * This has to work for all access methods, before or after opening the
-	 * database.  When the record length is set with __ram_set_re_len, the
-	 * value in both the BTREE and QUEUE structs will be correct.
-	 * Otherwise, this only makes sense after the database in opened, in
-	 * which case we know the type.
-	 */
+     * This has to work for all access methods, before or after opening the
+     * database.  When the record length is set with __ram_set_re_len, the
+     * value in both the BTREE and QUEUE structs will be correct.
+     * Otherwise, this only makes sense after the database in opened, in
+     * which case we know the type.
+     */
     if (dbp->type == DB_QUEUE) {
         q = dbp->q_internal;
         *re_lenp = q->re_len;
@@ -592,12 +592,12 @@ int __ram_get_re_pad(DB *dbp, int *re_padp)
     DB_ILLEGAL_METHOD(dbp, DB_OK_QUEUE | DB_OK_RECNO);
 
     /*
-	 * This has to work for all access methods, before or after opening the
-	 * database.  When the record length is set with __ram_set_re_pad, the
-	 * value in both the BTREE and QUEUE structs will be correct.
-	 * Otherwise, this only makes sense after the database in opened, in
-	 * which case we know the type.
-	 */
+     * This has to work for all access methods, before or after opening the
+     * database.  When the record length is set with __ram_set_re_pad, the
+     * value in both the BTREE and QUEUE structs will be correct.
+     * Otherwise, this only makes sense after the database in opened, in
+     * which case we know the type.
+     */
     if (dbp->type == DB_QUEUE) {
         q = dbp->q_internal;
         *re_padp = q->re_pad;

@@ -350,21 +350,21 @@ int main(int argc, char **argv)
                              (uint32_t)(cache_mb % 1024) * 1024 * 1024,
                              cache_mb >= 1024 ? cache_mb / 1024 : 1);
     /*
-	 * DB_TXN_NOSYNC: the load is autocommit db->put, so without this every
-	 * put costs a log flush and loading is glacial.  Reads are unaffected.
-	 */
+     * DB_TXN_NOSYNC: the load is autocommit db->put, so without this every
+     * put costs a log flush and loading is glacial.  Reads are unaffected.
+     */
     (void)env->set_flags(env, DB_TXN_NOSYNC, 1);
     oflags = DB_CREATE | DB_INIT_MPOOL | DB_INIT_LOCK | DB_INIT_TXN | DB_INIT_LOG | DB_THREAD;
     /*
-	 * set_thread_count is now UNCONDITIONAL, not just for DB_PRIVATE.  The
-	 * per-thread pin list lives in the thread region, which is allocated
-	 * only when thr_max != 0 (env_failchk.c:__env_thread_init) -- and RFC
-	 * 0007's optimistic read path refuses to engage without it (ip == NULL).
-	 * Measured without this line the fast path bailed on 100% of descents,
-	 * so both arms would have been the SAME code and the A/B would have
-	 * reported "no win" for a path that never ran.  It is set identically
-	 * for both arms, so it cannot bias the comparison.
-	 */
+     * set_thread_count is now UNCONDITIONAL, not just for DB_PRIVATE.  The
+     * per-thread pin list lives in the thread region, which is allocated
+     * only when thr_max != 0 (env_failchk.c:__env_thread_init) -- and RFC
+     * 0007's optimistic read path refuses to engage without it (ip == NULL).
+     * Measured without this line the fast path bailed on 100% of descents,
+     * so both arms would have been the SAME code and the A/B would have
+     * reported "no win" for a path that never ran.  It is set identically
+     * for both arms, so it cannot bias the comparison.
+     */
     (void)env->set_thread_count(env, (uint32_t)maxt + 16);
     if (private)
         oflags |= DB_PRIVATE;
@@ -394,16 +394,16 @@ int main(int argc, char **argv)
         }
     }
     /*
-	 * Clean the pages before measuring.  The load dirties every page it
-	 * touches, and with DB_TXN_NOSYNC and no checkpoint they STAY dirty for
-	 * the whole run -- which silently disarms perf/bhpin-r1: its optimistic
-	 * fast path refuses any buffer with BH_DIRTY set, so its own DIAGNOSTIC
-	 * counters showed 0 hits in 5.6M attempts (bail reason: badflag,
-	 * flagbits 0x6 = BH_DIRTY|BH_DIRTY_CREATE) until this checkpoint was
-	 * added.  A read benchmark measured on a dirty buffer pool is not a
-	 * read benchmark, so this is a correctness property of the harness, not
-	 * a favour to one arm.
-	 */
+     * Clean the pages before measuring.  The load dirties every page it
+     * touches, and with DB_TXN_NOSYNC and no checkpoint they STAY dirty for
+     * the whole run -- which silently disarms perf/bhpin-r1: its optimistic
+     * fast path refuses any buffer with BH_DIRTY set, so its own DIAGNOSTIC
+     * counters showed 0 hits in 5.6M attempts (bail reason: badflag,
+     * flagbits 0x6 = BH_DIRTY|BH_DIRTY_CREATE) until this checkpoint was
+     * added.  A read benchmark measured on a dirty buffer pool is not a
+     * read benchmark, so this is a correctness property of the harness, not
+     * a favour to one arm.
+     */
     if ((ret = env->txn_checkpoint(env, 0, 0, DB_FORCE)) != 0) {
         env->err(env, ret, "txn_checkpoint");
         return 1;

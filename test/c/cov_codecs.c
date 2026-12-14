@@ -201,10 +201,10 @@ static void compint_boundaries()
     memset(last, 0, sizeof(last));
 
     /*
-	 * Map each bit-width power of two to its size class, and record the
-	 * first and last value of each class by bisecting on the class
-	 * boundary.  64 probes, no private constants needed.
-	 */
+     * Map each bit-width power of two to its size class, and record the
+     * first and last value of each class by bisecting on the class
+     * boundary.  64 probes, no private constants needed.
+     */
     for (bit = 0; bit < 64; bit++) {
         v = (u_int64_t)1 << bit;
         l = __db_compress_count_int(v);
@@ -214,11 +214,11 @@ static void compint_boundaries()
         }
     }
     /*
-	 * Refine: for each class, walk down from its recorded representative
-	 * to the true first value, and up to the true last value.  The classes
-	 * are contiguous ranges, so a bisection on "does this value still need
-	 * L bytes" finds both ends.
-	 */
+     * Refine: for each class, walk down from its recorded representative
+     * to the true first value, and up to the true last value.  The classes
+     * are contiguous ranges, so a bisection on "does this value still need
+     * L bytes" finds both ends.
+     */
     for (l = 1; l <= MAXLEN; l++) {
         u_int64_t lo, hi, mid;
 
@@ -255,11 +255,11 @@ static void compint_boundaries()
                    (unsigned long long)last[l]);
 
     /*
-	 * Now test, in ASCENDING value order, every interesting value: each
-	 * class's first and last, and the values immediately either side of
-	 * each boundary.  Ascending order lets us assert order preservation
-	 * as we go.
-	 */
+     * Now test, in ASCENDING value order, every interesting value: each
+     * class's first and last, and the values immediately either side of
+     * each boundary.  Ascending order lets us assert order preservation
+     * as we go.
+     */
     prevlen = 0;
     for (l = 1; l <= MAXLEN; l++) {
         u_int64_t probes[6];
@@ -283,16 +283,16 @@ static void compint_boundaries()
             if (len == 0)
                 continue;
             /*
-			 * NOTE: the compressed-int encoding is deliberately
-			 * NOT order-preserving across size classes, and it
-			 * does not need to be: its only in-tree users are
-			 * bt_compress.c's prefix/suffix lengths and data
-			 * sizes, which are decoded numerically and never
-			 * compared as encoded byte strings.  The contract this
-			 * driver asserts is round-trip fidelity plus the
-			 * predicted/actual length agreement in one_value(),
-			 * not byte-wise ordering.
-			 */
+             * NOTE: the compressed-int encoding is deliberately
+             * NOT order-preserving across size classes, and it
+             * does not need to be: its only in-tree users are
+             * bt_compress.c's prefix/suffix lengths and data
+             * sizes, which are decoded numerically and never
+             * compared as encoded byte strings.  The contract this
+             * driver asserts is round-trip fidelity plus the
+             * predicted/actual length agreement in one_value(),
+             * not byte-wise ordering.
+             */
             checks++;
             memcpy(prev, enc, len);
             prevlen = len;
@@ -308,9 +308,9 @@ static void compint_boundaries()
     one_value(0x100000000ULL, enc, &len); /* first > 32 bits */
 
     /*
-	 * --- a dense sweep of the low range, where the 1- and 2-byte classes
-	 * live and where btree prefix compression actually operates.
-	 */
+     * --- a dense sweep of the low range, where the 1- and 2-byte classes
+     * live and where btree prefix compression actually operates.
+     */
     for (v = 0; v < 4096; v++)
         one_value(v, enc, &len);
 
@@ -324,10 +324,10 @@ static void compint_boundaries()
     }
 
     /*
-	 * --- a deterministic pseudo-random sweep (fixed seed: reproducible).
-	 * A xorshift keeps this dependency-free; the point is to hit values
-	 * that are not near a boundary or a power of two.
-	 */
+     * --- a deterministic pseudo-random sweep (fixed seed: reproducible).
+     * A xorshift keeps this dependency-free; the point is to hit values
+     * that are not near a boundary or a power of two.
+     */
     {
         u_int64_t x = 0x243f6a8885a308d3ULL; /* fixed seed */
         int i;
@@ -362,7 +362,7 @@ static void getlong()
                  {"10", 1},
                  {"999999", 1},
                  /* __db_getlong uses strtol(p, &end, 10): base 10 ONLY, so hex is
-		 * correctly rejected.  "010" is plain decimal ten, not octal. */
+         * correctly rejected.  "010" is plain decimal ten, not octal. */
                  {"0x10", 0},
                  {"0X10", 0},
                  {"010", 1},
@@ -388,9 +388,9 @@ static void getlong()
 
     for (i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
         /*
-		 * NULL env + NULL name: the "no error message" arm, which is
-		 * how the utilities call it when they format their own usage.
-		 */
+         * NULL env + NULL name: the "no error message" arm, which is
+         * how the utilities call it when they format their own usage.
+         */
         lv = 0;
         ret = __db_getlong(NULL, NULL, (char *)cases[i].s, 0, LONG_MAX, &lv);
         checks++;
@@ -407,9 +407,9 @@ static void getlong()
         ret = __db_getulong(NULL, NULL, (char *)cases[i].s, 0, ULONG_MAX, &ulv);
         checks++;
         /*
-		 * The unsigned parser rejects a leading '-' that the signed
-		 * one may accept, so only the positive cases are compared.
-		 */
+         * The unsigned parser rejects a leading '-' that the signed
+         * one may accept, so only the positive cases are compared.
+         */
         if (cases[i].expect_ok && cases[i].s[0] != '-' && ret != 0)
             FAILF("__db_getulong(\"%s\") rejected (%d), "
                   "expected accept",

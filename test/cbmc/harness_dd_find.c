@@ -161,7 +161,7 @@ void harness(void)
     __CPROVER_assert(rc == 0, "__dd_find succeeds (alloc cannot fail here)");
     __CPROVER_assert(deadp != NULL, "__dd_find success sets the deadlist pointer");
     /* Each recorded entry points into the bitmap matrix (a row), and the
-	 * list is NULL terminated (walked under CBMC bounds/pointer checks). */
+     * list is NULL terminated (walked under CBMC bounds/pointer checks). */
     for (i = 0; i < NLOCKERS + 1 && deadp[i] != NULL; i++)
         __CPROVER_assert(deadp[i] >= bmp && deadp[i] < bmp + NLOCKERS * NALLOC,
                          "deadlist entry points into the bitmap matrix");

@@ -88,10 +88,10 @@ int __ham_insdel_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
         if (!IS_ZERO_LSN(argp->pagelsn))
             goto done;
         /*
-		 * This page was created by a group allocation and
-		 * the file may not have been extend yet.
-		 * Create the page if necessary.
-		 */
+         * This page was created by a group allocation and
+         * the file may not have been extend yet.
+         * Create the page if necessary.
+         */
         if ((ret = __memp_fget(mpf, &argp->pgno, ip, NULL, DB_MPOOL_CREATE, &pagep)) != 0) {
             ret = __db_pgerr(file_dbp, argp->pgno, ret);
             goto out;
@@ -103,20 +103,20 @@ int __ham_insdel_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->pagelsn);
 
     /*
-	 * Two possible things going on:
-	 * redo a delete/undo a put: delete the item from the page.
-	 * redo a put/undo a delete: add the item to the page.
-	 * If we are undoing a delete, then the information logged is the
-	 * entire entry off the page, not just the data of a dbt.  In
-	 * this case, we want to copy it back onto the page verbatim.
-	 * We do this by calling __insertpair with the type H_OFFPAGE instead
-	 * of H_KEYDATA.
-	 */
+     * Two possible things going on:
+     * redo a delete/undo a put: delete the item from the page.
+     * redo a put/undo a delete: add the item to the page.
+     * If we are undoing a delete, then the information logged is the
+     * entire entry off the page, not just the data of a dbt.  In
+     * this case, we want to copy it back onto the page verbatim.
+     * We do this by calling __insertpair with the type H_OFFPAGE instead
+     * of H_KEYDATA.
+     */
     if ((argp->opcode == DELPAIR && cmp_n == 0 && DB_UNDO(op)) ||
         (argp->opcode == PUTPAIR && cmp_p == 0 && DB_REDO(op))) {
         /*
-		 * Need to redo a PUT or undo a delete.
-		 */
+         * Need to redo a PUT or undo a delete.
+         */
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
         dindx = (db_indx_t)argp->ndx;
         if ((ret = __ham_insertpair(dbc, pagep, &dindx, &argp->key, &argp->data,
@@ -182,10 +182,10 @@ int __ham_insdel_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
         if (!IS_ZERO_LSN(argp->pagelsn))
             goto done;
         /*
-		 * This page was created by a group allocation and
-		 * the file may not have been extend yet.
-		 * Create the page if necessary.
-		 */
+         * This page was created by a group allocation and
+         * the file may not have been extend yet.
+         * Create the page if necessary.
+         */
         if ((ret = __memp_fget(mpf, &argp->pgno, ip, NULL, DB_MPOOL_CREATE, &pagep)) != 0) {
             ret = __db_pgerr(file_dbp, argp->pgno, ret);
             goto out;
@@ -197,21 +197,21 @@ int __ham_insdel_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
     CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->pagelsn);
 
     /*
-	 * Two possible things going on:
-	 * redo a delete/undo a put: delete the item from the page.
-	 * redo a put/undo a delete: add the item to the page.
-	 * If we are undoing a delete, then the information logged is the
-	 * entire entry off the page, not just the data of a dbt.  In
-	 * this case, we want to copy it back onto the page verbatim.
-	 * We do this by calling __insertpair with the type H_OFFPAGE instead
-	 * of H_KEYDATA.
-	 */
+     * Two possible things going on:
+     * redo a delete/undo a put: delete the item from the page.
+     * redo a put/undo a delete: add the item to the page.
+     * If we are undoing a delete, then the information logged is the
+     * entire entry off the page, not just the data of a dbt.  In
+     * this case, we want to copy it back onto the page verbatim.
+     * We do this by calling __insertpair with the type H_OFFPAGE instead
+     * of H_KEYDATA.
+     */
     opcode = OPCODE_OF(argp->opcode);
     if ((opcode == DELPAIR && cmp_n == 0 && DB_UNDO(op)) ||
         (opcode == PUTPAIR && cmp_p == 0 && DB_REDO(op))) {
         /*
-		 * Need to redo a PUT or undo a delete.
-		 */
+         * Need to redo a PUT or undo a delete.
+         */
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
         ktype = DB_UNDO(op) || PAIR_ISKEYBIG(argp->opcode) ? H_OFFPAGE : H_KEYDATA;
         if (PAIR_ISDATADUP(argp->opcode))
@@ -275,10 +275,10 @@ int __ham_newpage_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     change = 0;
 
     /*
-	 * There are potentially three pages we need to check: the one
-	 * that we created/deleted, the one before it and the one after
-	 * it.
-	 */
+     * There are potentially three pages we need to check: the one
+     * that we created/deleted, the one before it and the one after
+     * it.
+     */
 
     cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
     cmp_p = LOG_COMPARE(&LSN(pagep), &argp->pagelsn);
@@ -295,9 +295,9 @@ int __ham_newpage_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     } else if ((cmp_p == 0 && DB_REDO(op) && argp->opcode == DELOVFL) ||
                (cmp_n == 0 && DB_UNDO(op) && argp->opcode == PUTOVFL)) {
         /*
-		 * Redo a delete or undo a create new page.  All we
-		 * really need to do is change the LSN.
-		 */
+         * Redo a delete or undo a create new page.  All we
+         * really need to do is change the LSN.
+         */
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
         change = 1;
     }
@@ -422,10 +422,10 @@ int __ham_replace_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     modified = 0;
 
     /*
-	 * Before we know the direction of the transformation we will
-	 * determine the size differential; then once we know if we are
-	 * redoing or undoing, we'll adjust the sign (is_plus) appropriately.
-	 */
+     * Before we know the direction of the transformation we will
+     * determine the size differential; then once we know if we are
+     * redoing or undoing, we'll adjust the sign (is_plus) appropriately.
+     */
     if (argp->newitem.size > argp->olditem.size) {
         change = argp->newitem.size - argp->olditem.size;
         is_plus = 1;
@@ -434,13 +434,13 @@ int __ham_replace_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         is_plus = 0;
     }
     /*
-	 * When chaining from a "regular" record to an off page record
-	 * the old record does not contain a header while the new record
-	 * does and is at an offset of -1 relative to the data part of
-	 * the record. We add this to the amount of the change (which is
-	 * an absolute value).  If we are undoing then the offset is not
-	 * used in the placement of the data.
-	 */
+     * When chaining from a "regular" record to an off page record
+     * the old record does not contain a header while the new record
+     * does and is at an offset of -1 relative to the data part of
+     * the record. We add this to the amount of the change (which is
+     * an absolute value).  If we are undoing then the offset is not
+     * used in the placement of the data.
+     */
     off = argp->off;
     if (off < 0 &&
         (OP_MODE_GET(argp->oldtype) == H_DUPLICATE || OP_MODE_GET(argp->oldtype) == H_KEYDATA)) {
@@ -455,18 +455,18 @@ int __ham_replace_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
         LSN(pagep) = *lsnp;
         /*
-		 * The is_plus flag is set properly to reflect
-		 * newitem.size - olditem.size.
-		 */
+         * The is_plus flag is set properly to reflect
+         * newitem.size - olditem.size.
+         */
         modified = 1;
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Undo the already applied change. */
         dbt.data = argp->olditem.data;
         dbt.size = argp->olditem.size;
         /*
-		 * Invert is_plus to reflect sign of
-		 * olditem.size - newitem.size.
-		 */
+         * Invert is_plus to reflect sign of
+         * olditem.size - newitem.size.
+         */
         is_plus = !is_plus;
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
         LSN(pagep) = argp->pagelsn;
@@ -536,10 +536,10 @@ int __ham_replace_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     modified = 0;
 
     /*
-	 * Before we know the direction of the transformation we will
-	 * determine the size differential; then once we know if we are
-	 * redoing or undoing, we'll adjust the sign (is_plus) appropriately.
-	 */
+     * Before we know the direction of the transformation we will
+     * determine the size differential; then once we know if we are
+     * redoing or undoing, we'll adjust the sign (is_plus) appropriately.
+     */
     if (argp->newitem.size > argp->olditem.size) {
         change = argp->newitem.size - argp->olditem.size;
         is_plus = 1;
@@ -554,18 +554,18 @@ int __ham_replace_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
         LSN(pagep) = *lsnp;
         /*
-		 * The is_plus flag is set properly to reflect
-		 * newitem.size - olditem.size.
-		 */
+         * The is_plus flag is set properly to reflect
+         * newitem.size - olditem.size.
+         */
         modified = 1;
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Undo the already applied change. */
         dbt.data = argp->olditem.data;
         dbt.size = argp->olditem.size;
         /*
-		 * Invert is_plus to reflect sign of
-		 * olditem.size - newitem.size.
-		 */
+         * Invert is_plus to reflect sign of
+         * olditem.size - newitem.size.
+         */
         is_plus = !is_plus;
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
         LSN(pagep) = argp->pagelsn;
@@ -631,10 +631,10 @@ int __ham_splitdata_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
         if (!IS_ZERO_LSN(argp->pagelsn))
             goto done;
         /*
-		 * This page was created by a group allocation and
-		 * the file may not have been extend yet.
-		 * Create the page if necessary.
-		 */
+         * This page was created by a group allocation and
+         * the file may not have been extend yet.
+         * Create the page if necessary.
+         */
         if ((ret = __memp_fget(mpf, &argp->pgno, ip, NULL, DB_MPOOL_CREATE, &pagep)) != 0) {
             ret = __db_pgerr(file_dbp, argp->pgno, ret);
             goto out;
@@ -647,20 +647,20 @@ int __ham_splitdata_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
     CHECK_ABORT(env, op, cmp_n, &LSN(pagep), lsnp);
 
     /*
-	 * There are three types of log messages here. Two are related
-	 * to an actual page split operation, one for the old page
-	 * and one for the new pages created.  The original image in the
-	 * SPLITOLD record is used for undo.  The image in the SPLITNEW
-	 * is used for redo.  We should never have a case where there is
-	 * a redo operation and the SPLITOLD record is on disk, but not
-	 * the SPLITNEW record.  Therefore, we only have work to do when
-	 * redo NEW messages and undo OLD messages, but we have to update
-	 * LSNs in both cases.
-	 *
-	 * The third message is generated when a page is sorted (SORTPAGE). In
-	 * an undo the original image in the SORTPAGE is used. In a redo we
-	 * recreate the sort operation by calling __ham_sort_page.
-	 */
+     * There are three types of log messages here. Two are related
+     * to an actual page split operation, one for the old page
+     * and one for the new pages created.  The original image in the
+     * SPLITOLD record is used for undo.  The image in the SPLITNEW
+     * is used for redo.  We should never have a case where there is
+     * a redo operation and the SPLITOLD record is on disk, but not
+     * the SPLITNEW record.  Therefore, we only have work to do when
+     * redo NEW messages and undo OLD messages, but we have to update
+     * LSNs in both cases.
+     *
+     * The third message is generated when a page is sorted (SORTPAGE). In
+     * an undo the original image in the SORTPAGE is used. In a redo we
+     * recreate the sort operation by calling __ham_sort_page.
+     */
     if (cmp_p == 0 && DB_REDO(op)) {
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
         if (argp->opcode == SPLITNEW)
@@ -824,15 +824,15 @@ int __ham_metagroup_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
     REC_INTRO(__ham_metagroup_read, ip, 1);
 
     /*
-	 * This logs the virtual create of pages pgno to pgno + bucket.
-	 * The log record contains:
-	 * bucket: old maximum bucket
-	 * pgno: page number of the new bucket.
-	 * We round up on log calculations, so we can figure out if we are
-	 * about to double the hash table if argp->bucket+1 is a power of 2.
-	 * If it is, then we are allocating an entire doubling of pages,
-	 * otherwise, we are simply allocated one new page.
-	 */
+     * This logs the virtual create of pages pgno to pgno + bucket.
+     * The log record contains:
+     * bucket: old maximum bucket
+     * pgno: page number of the new bucket.
+     * We round up on log calculations, so we can figure out if we are
+     * about to double the hash table if argp->bucket+1 is a power of 2.
+     * If it is, then we are allocating an entire doubling of pages,
+     * otherwise, we are simply allocated one new page.
+     */
     groupgrow = (uint32_t)(1 << __db_log2(argp->bucket + 1)) == argp->bucket + 1;
     pgno = argp->pgno;
     if (argp->newalloc)
@@ -854,10 +854,10 @@ int __ham_metagroup_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
     }
 
     /*
-	 * When we get here then either we did not grow the file
-	 * (groupgrow == 0) or we did grow the file and the allocation
-	 * of those new pages succeeded.
-	 */
+     * When we get here then either we did not grow the file
+     * (groupgrow == 0) or we did grow the file and the allocation
+     * of those new pages succeeded.
+     */
     did_alloc = groupgrow;
 
     cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
@@ -877,9 +877,9 @@ int __ham_metagroup_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
                 goto out;
         } else {
             /*
-			 * Otherwise just roll the page back to its
-			 * previous state.
-			 */
+             * Otherwise just roll the page back to its
+             * previous state.
+             */
             REC_DIRTY(mpf, ip, dbc->priority, &pagep);
             pagep->lsn = argp->pagelsn;
         }
@@ -888,10 +888,10 @@ int __ham_metagroup_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
         goto out;
 
     /*
-	 * If a earlier aborted allocation used one of our pages it may
-	 * be in the wrong state, read all the pages in the group and init
-	 * them to be empty.
-	 */
+     * If a earlier aborted allocation used one of our pages it may
+     * be in the wrong state, read all the pages in the group and init
+     * them to be empty.
+     */
     if (DB_REDO(op) && argp->newalloc) {
         for (pgno = argp->pgno; pgno < argp->pgno + argp->bucket; pgno++) {
             if ((ret = __memp_fget(mpf, &pgno, ip, NULL, DB_MPOOL_CREATE, &pagep)) != 0)
@@ -937,10 +937,10 @@ do_meta:
     }
 
     /*
-	 * Now we need to fix up the spares array.  Each entry in the
-	 * spares array indicates the beginning page number for the
-	 * indicated doubling.
-	 */
+     * Now we need to fix up the spares array.  Each entry in the
+     * spares array indicates the beginning page number for the
+     * indicated doubling.
+     */
     if (cmp_p == 0 && did_alloc && !DB_UNDO(op)) {
         REC_DIRTY(mpf, ip, dbc->priority, &hcp->hdr);
         hcp->hdr->spares[__db_log2(argp->bucket + 1) + 1] = (argp->pgno - argp->bucket) - 1;
@@ -951,10 +951,10 @@ do_meta:
     }
 
     /*
-	 * Finally, we need to potentially fix up the last_pgno field
-	 * in the master meta-data page (which may or may not be the
-	 * same as the hash header page).
-	 */
+     * Finally, we need to potentially fix up the last_pgno field
+     * in the master meta-data page (which may or may not be the
+     * same as the hash header page).
+     */
     if (argp->mmpgno != argp->mpgno) {
         if ((ret = __memp_fget(mpf, &argp->mmpgno, ip, NULL, DB_MPOOL_EDIT, &mmeta)) != 0) {
             if (DB_UNDO(op) && ret == DB_PAGE_NOTFOUND)
@@ -1095,14 +1095,14 @@ int __ham_groupalloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     CHECK_ABORT(env, op, cmp_n, &LSN(mmeta), lsnp);
 
     /*
-	 * Basically, we used mpool to allocate a chunk of pages.
-	 * We need to either add those to a free list (in the undo
-	 * case) or initialize them (in the redo case).
-	 *
-	 * If we are redoing and this is a hash subdatabase, it's possible
-	 * that the pages were never allocated, so we'd better check for
-	 * that and handle it here.
-	 */
+     * Basically, we used mpool to allocate a chunk of pages.
+     * We need to either add those to a free list (in the undo
+     * case) or initialize them (in the redo case).
+     *
+     * If we are redoing and this is a hash subdatabase, it's possible
+     * that the pages were never allocated, so we'd better check for
+     * that and handle it here.
+     */
     pgno = argp->start_pgno + argp->num - 1;
     if (DB_REDO(op)) {
         if ((ret = __ham_alloc_pages(dbc, argp, lsnp)) != 0)
@@ -1113,9 +1113,9 @@ int __ham_groupalloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
         }
     } else if (DB_UNDO(op)) {
         /*
-		 * Fetch the last page and determine if it is in
-		 * the post allocation state.
-		 */
+         * Fetch the last page and determine if it is in
+         * the post allocation state.
+         */
         pagep = NULL;
         if ((ret = __memp_fget(mpf, &pgno, ip, NULL, DB_MPOOL_EDIT, &pagep)) == 0) {
             if (LOG_COMPARE(&pagep->lsn, lsnp) != 0) {
@@ -1126,9 +1126,9 @@ int __ham_groupalloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
         } else if (ret != DB_PAGE_NOTFOUND)
             goto out;
         /*
-		 * If the last page was allocated then truncate back
-		 * to the first page.
-		 */
+         * If the last page was allocated then truncate back
+         * to the first page.
+         */
         if (pagep != NULL) {
             if ((ret = __memp_fput(mpf, ip, pagep, DB_PRIORITY_VERY_LOW)) != 0)
                 goto out;
@@ -1137,9 +1137,9 @@ int __ham_groupalloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
         }
 
         /*
-		 * If we are rolling back the metapage, then make
-		 * sure it reflects the the correct last_pgno.
-		 */
+         * If we are rolling back the metapage, then make
+         * sure it reflects the the correct last_pgno.
+         */
         if (cmp_n == 0) {
             REC_DIRTY(mpf, ip, file_dbp->priority, &mmeta);
             mmeta->last_pgno = argp->last_pgno;
@@ -1152,8 +1152,8 @@ int __ham_groupalloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     }
 
     /*
-	 * Set the last page number to the current value.
-	 */
+     * Set the last page number to the current value.
+     */
     if (pgno > mmeta->last_pgno) {
         REC_DIRTY(mpf, ip, file_dbp->priority, &mmeta);
         mmeta->last_pgno = pgno;
@@ -1299,9 +1299,9 @@ int __ham_curadj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     mode = (db_ham_curadj)argp->add;
 
     /*
-	 * Reverse the logged operation, so that the consequences are reversed
-	 * by the __hamc_update code.
-	 */
+     * Reverse the logged operation, so that the consequences are reversed
+     * by the __hamc_update code.
+     */
     switch (mode) {
     case DB_HAM_CURADJ_DEL:
         hamc_mode = DB_HAM_CURADJ_ADD;
@@ -1322,10 +1322,10 @@ int __ham_curadj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     }
 
     /*
-	 * Undo the adjustment by reinitializing the the cursor to look like
-	 * the one that was used to do the adjustment, then we invert the
-	 * add so that undo the adjustment.
-	 */
+     * Undo the adjustment by reinitializing the the cursor to look like
+     * the one that was used to do the adjustment, then we invert the
+     * add so that undo the adjustment.
+     */
     hcp = (HASH_CURSOR *)dbc->internal;
     hcp->pgno = argp->pgno;
     hcp->indx = argp->indx;
@@ -1378,12 +1378,12 @@ static int __ham_chgpg_recover_func(DBC *cp, DBC *my_dbc, uint32_t *countp, db_p
         break;
     case DB_HAM_CHGPG:
         /*
-		 * If we're doing a CHGPG, we're undoing
-		 * the move of a non-deleted item to a
-		 * new page.  Any cursors with the deleted
-		 * flag set do not belong to this item;
-		 * don't touch them.
-		 */
+         * If we're doing a CHGPG, we're undoing
+         * the move of a non-deleted item to a
+         * new page.  Any cursors with the deleted
+         * flag set do not belong to this item;
+         * don't touch them.
+         */
         if (F_ISSET(lcp, H_DELETED))
             break;
         /* FALLTHROUGH */
@@ -1405,14 +1405,14 @@ static int __ham_chgpg_recover_func(DBC *cp, DBC *my_dbc, uint32_t *countp, db_p
         if (F_ISSET(opdcp, C_DELETED))
             F_SET(lcp, H_DELETED);
         /*
-		 * We can't close a cursor while we hold the cursor-queue
-		 * partition mutex, since __dbc_close reacquires it.  Drop the
-		 * partition mutex __db_walk_cursors holds -- the one this
-		 * cursor lives in -- and tell the caller to rescan.  It should
-		 * be safe to drop it here, since newly opened cursors are put
-		 * only at the end of the tailq and the cursor we're adjusting
-		 * can't be closed under us.
-		 */
+         * We can't close a cursor while we hold the cursor-queue
+         * partition mutex, since __dbc_close reacquires it.  Drop the
+         * partition mutex __db_walk_cursors holds -- the one this
+         * cursor lives in -- and tell the caller to rescan.  It should
+         * be safe to drop it here, since newly opened cursors are put
+         * only at the end of the tailq and the cursor we're adjusting
+         * can't be closed under us.
+         */
         cqp = DB_CURSOR_PART(cp);
         CQ_UNLOCK(cp->dbp->env, cqp);
         ret = __dbc_close(lcp->opd);
@@ -1485,22 +1485,22 @@ int __ham_metagroup_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, 
     REC_INTRO(__ham_metagroup_42_read, ip, 1);
 
     /*
-	 * This logs the virtual create of pages pgno to pgno + bucket
-	 * If HAVE_FTRUNCATE is not supported the mpool page-allocation is not
-	 * transaction protected, we can never undo it.  Even in an abort,
-	 * we have to allocate these pages to the hash table if they
-	 * were actually created.  In particular, during disaster
-	 * recovery the metapage may be before this point if we
-	 * are rolling backward.  If the file has not been extended
-	 * then the metapage could not have been updated.
-	 * The log record contains:
-	 * bucket: old maximum bucket
-	 * pgno: page number of the new bucket.
-	 * We round up on log calculations, so we can figure out if we are
-	 * about to double the hash table if argp->bucket+1 is a power of 2.
-	 * If it is, then we are allocating an entire doubling of pages,
-	 * otherwise, we are simply allocated one new page.
-	 */
+     * This logs the virtual create of pages pgno to pgno + bucket
+     * If HAVE_FTRUNCATE is not supported the mpool page-allocation is not
+     * transaction protected, we can never undo it.  Even in an abort,
+     * we have to allocate these pages to the hash table if they
+     * were actually created.  In particular, during disaster
+     * recovery the metapage may be before this point if we
+     * are rolling backward.  If the file has not been extended
+     * then the metapage could not have been updated.
+     * The log record contains:
+     * bucket: old maximum bucket
+     * pgno: page number of the new bucket.
+     * We round up on log calculations, so we can figure out if we are
+     * about to double the hash table if argp->bucket+1 is a power of 2.
+     * If it is, then we are allocating an entire doubling of pages,
+     * otherwise, we are simply allocated one new page.
+     */
     groupgrow = (uint32_t)(1 << __db_log2(argp->bucket + 1)) == argp->bucket + 1;
     pgno = argp->pgno;
     if (argp->newalloc)
@@ -1519,10 +1519,10 @@ int __ham_metagroup_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, 
     }
 
     /*
-	 * When we get here then either we did not grow the file
-	 * (groupgrow == 0) or we did grow the file and the allocation
-	 * of those new pages succeeded.
-	 */
+     * When we get here then either we did not grow the file
+     * (groupgrow == 0) or we did grow the file and the allocation
+     * of those new pages succeeded.
+     */
     did_alloc = groupgrow;
 
     cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
@@ -1534,9 +1534,9 @@ int __ham_metagroup_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, 
         pagep->lsn = *lsnp;
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /*
-		 * Otherwise just roll the page back to its
-		 * previous state.
-		 */
+         * Otherwise just roll the page back to its
+         * previous state.
+         */
         REC_DIRTY(mpf, ip, dbc->priority, &pagep);
         pagep->lsn = argp->pagelsn;
     }
@@ -1572,23 +1572,23 @@ do_meta:
     }
 
     /*
-	 * Now we need to fix up the spares array.  Each entry in the
-	 * spares array indicates the beginning page number for the
-	 * indicated doubling.  We need to fill this in whenever the
-	 * spares array is invalid, if we never reclaim pages then
-	 * we have to allocate the pages to the spares array in both
-	 * the redo and undo cases.
-	 */
+     * Now we need to fix up the spares array.  Each entry in the
+     * spares array indicates the beginning page number for the
+     * indicated doubling.  We need to fill this in whenever the
+     * spares array is invalid, if we never reclaim pages then
+     * we have to allocate the pages to the spares array in both
+     * the redo and undo cases.
+     */
     if (did_alloc && hcp->hdr->spares[__db_log2(argp->bucket + 1) + 1] == PGNO_INVALID) {
         REC_DIRTY(mpf, ip, dbc->priority, &hcp->hdr);
         hcp->hdr->spares[__db_log2(argp->bucket + 1) + 1] = (argp->pgno - argp->bucket) - 1;
     }
 
     /*
-	 * Finally, we need to potentially fix up the last_pgno field
-	 * in the master meta-data page (which may or may not be the
-	 * same as the hash header page).
-	 */
+     * Finally, we need to potentially fix up the last_pgno field
+     * in the master meta-data page (which may or may not be the
+     * same as the hash header page).
+     */
     if (argp->mmpgno != argp->mpgno) {
         if ((ret = __memp_fget(mpf, &argp->mmpgno, ip, NULL, DB_MPOOL_EDIT, &mmeta)) != 0) {
             if (DB_UNDO(op) && ret == DB_PAGE_NOTFOUND)
@@ -1665,14 +1665,14 @@ int __ham_groupalloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op,
     CHECK_LSN(env, op, cmp_p, &LSN(mmeta), &argp->meta_lsn);
 
     /*
-	 * Basically, we used mpool to allocate a chunk of pages.
-	 * We need to either add those to a free list (in the undo
-	 * case) or initialize them (in the redo case).
-	 *
-	 * If we are redoing and this is a hash subdatabase, it's possible
-	 * that the pages were never allocated, so we'd better check for
-	 * that and handle it here.
-	 */
+     * Basically, we used mpool to allocate a chunk of pages.
+     * We need to either add those to a free list (in the undo
+     * case) or initialize them (in the redo case).
+     *
+     * If we are redoing and this is a hash subdatabase, it's possible
+     * that the pages were never allocated, so we'd better check for
+     * that and handle it here.
+     */
     pgno = argp->start_pgno + argp->num - 1;
     if (DB_REDO(op)) {
         if ((ret = __ham_alloc_pages_42(dbc, argp, lsnp)) != 0)
@@ -1683,8 +1683,8 @@ int __ham_groupalloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op,
         }
     } else if (DB_UNDO(op)) {
         /*
-		 * We cannot roll back 4.2 style allocations.
-		 */
+         * We cannot roll back 4.2 style allocations.
+         */
         __db_errx(
             env, DB_STR("1123",
                         "Cannot replicate prepared transactions from master running release 4.2."));
@@ -1693,10 +1693,10 @@ int __ham_groupalloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op,
     }
 
     /*
-	 * In both REDO and UNDO, we have grown the file and need to make
-	 * sure that last_pgno is correct.  If we HAVE_FTRUNCATE pgno
-	 * will only be valid on REDO.
-	 */
+     * In both REDO and UNDO, we have grown the file and need to make
+     * sure that last_pgno is correct.  If we HAVE_FTRUNCATE pgno
+     * will only be valid on REDO.
+     */
     if (pgno > mmeta->last_pgno) {
         REC_DIRTY(mpf, ip, dbc->priority, &mmeta);
         mmeta->last_pgno = pgno;

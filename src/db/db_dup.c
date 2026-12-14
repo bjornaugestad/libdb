@@ -32,9 +32,9 @@ int __db_ditem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
     DB_ASSERT(dbp->env, indx < NUM_ENT(pagep));
 
     /*
-	 * If there's only a single item on the page, we don't have to
-	 * work hard.
-	 */
+     * If there's only a single item on the page, we don't have to
+     * work hard.
+     */
     if (NUM_ENT(pagep) == 1) {
         NUM_ENT(pagep) = 0;
         HOFFSET(pagep) = dbp->pgsize;
@@ -43,9 +43,9 @@ int __db_ditem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
 
     inp = P_INP(dbp, pagep);
     /*
-	 * Pack the remaining key/data items at the end of the page.  Use
-	 * memmove(3), the regions may overlap.
-	 */
+     * Pack the remaining key/data items at the end of the page.  Use
+     * memmove(3), the regions may overlap.
+     */
     from = (uint8_t *)pagep + HOFFSET(pagep);
     DB_ASSERT(dbp->env, inp[indx] >= HOFFSET(pagep));
     memmove(from + nbytes, from, inp[indx] - HOFFSET(pagep));
@@ -157,26 +157,26 @@ int __db_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr, 
     dbp = dbc->dbp;
     mpf = dbp->mpf->mfp;
     /*
-	 * Put a single item onto a page.  The logic figuring out where to
-	 * insert and whether it fits is handled in the caller.  All we do
-	 * here is manage the page shuffling.  We cheat a little bit in that
-	 * we don't want to copy the dbt on a normal put twice.  If hdr is
-	 * NULL, we create a BKEYDATA structure on the page, otherwise, just
-	 * copy the caller's information onto the page.
-	 *
-	 * This routine is also used to put entries onto the page where the
-	 * entry is pre-built, e.g., during recovery.  In this case, the hdr
-	 * will point to the entry, and the data argument will be NULL.
-	 *
-	 * If transactional bulk loading is enabled in this
-	 * transaction, and the page is above the file's extension
-	 * watermark, skip logging, but do not invoke LSN_NOT_LOGGED.
-	 *
-	 * !!!
-	 * There's a tremendous potential for off-by-one errors here, since
-	 * the passed in header sizes must be adjusted for the structure's
-	 * placeholder for the trailing variable-length data field.
-	 */
+     * Put a single item onto a page.  The logic figuring out where to
+     * insert and whether it fits is handled in the caller.  All we do
+     * here is manage the page shuffling.  We cheat a little bit in that
+     * we don't want to copy the dbt on a normal put twice.  If hdr is
+     * NULL, we create a BKEYDATA structure on the page, otherwise, just
+     * copy the caller's information onto the page.
+     *
+     * This routine is also used to put entries onto the page where the
+     * entry is pre-built, e.g., during recovery.  In this case, the hdr
+     * will point to the entry, and the data argument will be NULL.
+     *
+     * If transactional bulk loading is enabled in this
+     * transaction, and the page is above the file's extension
+     * watermark, skip logging, but do not invoke LSN_NOT_LOGGED.
+     *
+     * !!!
+     * There's a tremendous potential for off-by-one errors here, since
+     * the passed in header sizes must be adjusted for the structure's
+     * placeholder for the trailing variable-length data field.
+     */
     if (DBC_LOGGING(dbc)) {
         if (__txn_pg_above_fe_watermark(dbc->txn, mpf, PGNO(pagep))) {
             mpf->fe_nlws++; /* Note that logging was skipped. */

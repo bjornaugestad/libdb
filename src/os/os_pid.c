@@ -19,12 +19,12 @@
 void __os_id(DB_ENV *dbenv, pid_t *pidp, db_threadid_t *tidp)
 {
     /*
-	 * We can't depend on dbenv not being NULL, this routine is called
-	 * from places where there's no DB_ENV handle.
-	 *
-	 * We cache the pid in the ENV handle, getting the process ID is a
-	 * fairly slow call on lots of systems.
-	 */
+     * We can't depend on dbenv not being NULL, this routine is called
+     * from places where there's no DB_ENV handle.
+     *
+     * We cache the pid in the ENV handle, getting the process ID is a
+     * fairly slow call on lots of systems.
+     */
     if (pidp != NULL) {
         if (dbenv == NULL) {
             *pidp = getpid();
@@ -47,8 +47,8 @@ void __os_id(DB_ENV *dbenv, pid_t *pidp, db_threadid_t *tidp)
         *tidp = GetCurrentThreadId();
 #else
         /*
-		 * Default to just getpid.
-		 */
+         * Default to just getpid.
+         */
         DB_THREADID_INIT(*tidp);
 #endif
     }

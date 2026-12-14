@@ -120,13 +120,13 @@ int __lock_fix_list(ENV *env, DBT *list_dbt, uint32_t nlocks)
     obj = (DBT *)list_dbt->data;
 
     /*
-	 * If necessary sort the list of locks so that locks on the same fileid
-	 * are together.  We do not sort 1 or 2 locks because by definition if
-	 * there are locks on the same fileid they will be together.  The sort
-	 * will also move any locks that do not look like page locks to the end
-	 * of the list so we can stop looking for locks we can combine when we
-	 * hit one.
-	 */
+     * If necessary sort the list of locks so that locks on the same fileid
+     * are together.  We do not sort 1 or 2 locks because by definition if
+     * there are locks on the same fileid they will be together.  The sort
+     * will also move any locks that do not look like page locks to the end
+     * of the list so we can stop looking for locks we can combine when we
+     * hit one.
+     */
     switch (nlocks) {
     case 1:
         size = RET_SIZE(obj->size, 1);
@@ -234,10 +234,10 @@ int __lock_get_list(ENV *env, DB_LOCKER *locker, uint32_t flags, db_lockmode_t l
     dp = list->data;
 
     /*
-	 * There is no assurance log records will be aligned.  If not, then
-	 * copy the data to an aligned region so the rest of the code does
-	 * not have to worry about it.
-	 */
+     * There is no assurance log records will be aligned.  If not, then
+     * copy the data to an aligned region so the rest of the code does
+     * not have to worry about it.
+     */
     if ((uintptr_t)dp != DB_ALIGN((uintptr_t)dp, sizeof(uint32_t))) {
         if ((ret = __os_malloc(env, list->size, &data)) != 0)
             return ret;

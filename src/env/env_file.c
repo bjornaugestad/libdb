@@ -26,12 +26,12 @@ int __db_file_extend(ENV *env, DB_FH *fhp, size_t size)
 
     buf = '\0';
     /*
-	 * Extend the file by writing the last page.  If the region is >4Gb,
-	 * increment may be larger than the maximum possible seek "relative"
-	 * argument, as it's an unsigned 32-bit value.  Break the offset into
-	 * pages of 1MB each so we don't overflow -- (2^20 * 2^32 is bigger
-	 * than any memory I expect to see for awhile).
-	 */
+     * Extend the file by writing the last page.  If the region is >4Gb,
+     * increment may be larger than the maximum possible seek "relative"
+     * argument, as it's an unsigned 32-bit value.  Break the offset into
+     * pages of 1MB each so we don't overflow -- (2^20 * 2^32 is bigger
+     * than any memory I expect to see for awhile).
+     */
     pages = (db_pgno_t)((size - sizeof(buf)) / MEGABYTE);
     relative = (uint32_t)((size - sizeof(buf)) % MEGABYTE);
     if ((ret = __os_seek(env, fhp, pages, MEGABYTE, relative)) == 0)
@@ -55,11 +55,11 @@ int __db_file_multi_write(ENV *env, const char *path)
     if ((ret = __os_open(env, path, 0, DB_OSO_REGION, 0, &fhp)) == 0 &&
         (ret = __os_ioinfo(env, path, fhp, &mbytes, &bytes, NULL)) == 0) {
         /*
-		 * !!!
-		 * Overwrite a regular file with alternating 0xff, 0x00 and 0xff
-		 * byte patterns.  Implies a fixed-block filesystem, journaling
-		 * or logging filesystems will require operating system support.
-		 */
+         * !!!
+         * Overwrite a regular file with alternating 0xff, 0x00 and 0xff
+         * byte patterns.  Implies a fixed-block filesystem, journaling
+         * or logging filesystems will require operating system support.
+         */
         if ((ret = __db_file_write(env, fhp, mbytes, bytes, 255)) != 0)
             goto err;
         if ((ret = __db_file_write(env, fhp, mbytes, bytes, 0)) != 0)

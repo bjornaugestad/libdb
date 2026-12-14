@@ -91,8 +91,8 @@ void harness(void)
     __CPROVER_assert(read_bytes == wrote, "decompress reads exactly the bytes compress wrote");
 
     /* Property 4: big-endian order preservation for equal lengths.
-	 * The encoding is designed to sort in lexicographic byte order.
-	 * Check the length table is monotone: larger value => >= bytes. */
+     * The encoding is designed to sort in lexicographic byte order.
+     * Check the length table is monotone: larger value => >= bytes. */
     {
         u_int64_t y = nondet_u64();
         uint8_t enc2[9];
@@ -105,7 +105,7 @@ void harness(void)
     }
 
     /* decompress_int32: for values that fit in 32 bits, the 32-bit
-	 * decompressor must agree with the 64-bit one (same bytes). */
+     * decompressor must agree with the 64-bit one (same bytes). */
     {
         uint32_t v = nondet_u32();
         uint8_t e[9];

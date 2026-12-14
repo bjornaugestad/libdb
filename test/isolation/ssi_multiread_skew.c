@@ -233,11 +233,11 @@ static int one_attempt(void)
         rc = wr(txn, kx, 1);
     if (smr_sequential) {
         /*
-		 * Unambiguous "late" timing: T1 COMMITS before T2 writes, so no
-		 * commit-window race (#136) is possible.  A skew here is purely a
-		 * conflict-DETECTION gap: T2's write must still find T1's SIREAD
-		 * marker on key Y and abort.
-		 */
+         * Unambiguous "late" timing: T1 COMMITS before T2 writes, so no
+         * commit-window race (#136) is possible.  A skew here is purely a
+         * conflict-DETECTION gap: T2's write must still find T1's SIREAD
+         * marker on key Y and abort.
+         */
         if (rc == 0) {
             rc = txn->commit(txn, 0);
             if (rc == 0)
@@ -291,13 +291,13 @@ int main(void)
     iso_watchdog("ssi_multiread_skew", 240);
 
     /*
-	 * Keys: filler [0..smr_filler), then X and Y.  By default Y is at the far
-	 * end (different leaf).  SMR_KYOFF overrides Y's key so a caller can place
-	 * X and Y on the SAME leaf (small offset) to probe same-page behaviour:
-	 * under page-level MVCC a read of X and a write of a *different* key Y on
-	 * the same page is still a cross write-skew on {X,Y} if each txn reads one
-	 * and writes the other, and SSI must still prevent it.
-	 */
+     * Keys: filler [0..smr_filler), then X and Y.  By default Y is at the far
+     * end (different leaf).  SMR_KYOFF overrides Y's key so a caller can place
+     * X and Y on the SAME leaf (small offset) to probe same-page behaviour:
+     * under page-level MVCC a read of X and a write of a *different* key Y on
+     * the same page is still a cross write-skew on {X,Y} if each txn reads one
+     * and writes the other, and SSI must still prevent it.
+     */
     kx = 0;
     {
         const char *o = getenv("SMR_KYOFF");

@@ -58,20 +58,20 @@ int __qam_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
     dbp->db_am_rename = __qam_rename;
 
     /*
-	 * Get a cursor.  If DB_CREATE is specified, we may be creating
-	 * pages, and to do that safely in CDB we need a write cursor.
-	 * In STD_LOCKING mode, we'll synchronize using the meta page
-	 * lock instead.
-	 */
+     * Get a cursor.  If DB_CREATE is specified, we may be creating
+     * pages, and to do that safely in CDB we need a write cursor.
+     * In STD_LOCKING mode, we'll synchronize using the meta page
+     * lock instead.
+     */
     if ((ret = __db_cursor(dbp, ip, txn, &dbc,
                            LF_ISSET(DB_CREATE) && CDB_LOCKING(env) ? DB_WRITECURSOR : 0)) != 0)
         return ret;
 
     /*
-	 * Get the meta data page.  It must exist, because creates of
-	 * files/databases come in through the __qam_new_file interface
-	 * and queue doesn't support subdatabases.
-	 */
+     * Get the meta data page.  It must exist, because creates of
+     * files/databases come in through the __qam_new_file interface
+     * and queue doesn't support subdatabases.
+     */
     if ((ret = __memp_fget(mpf, &base_pgno, ip, txn, 0, &qmeta)) != 0)
         goto err;
 
@@ -97,11 +97,11 @@ int __qam_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
     t->rec_page = qmeta->rec_page;
 
     /*
-	 * rec_page (records per page) is trusted from the on-disk meta page
-	 * and used as a divisor throughout the queue access method via
-	 * QAM_RECNO_PAGE (records/page).  A corrupt 0 divides by zero (SIGFPE).
-	 * A valid queue always has at least one record per page.
-	 */
+     * rec_page (records per page) is trusted from the on-disk meta page
+     * and used as a divisor throughout the queue access method via
+     * QAM_RECNO_PAGE (records/page).  A corrupt 0 divides by zero (SIGFPE).
+     * A valid queue always has at least one record per page.
+     */
     if (t->rec_page == 0) {
         __db_errx(env, DB_STR_A("1176", "__qam_open: %s: unexpected file type or format", "%s"),
                   name);
@@ -167,9 +167,9 @@ int __qam_metachk(DB *dbp, const char *name, QMETA *qmeta)
     ret = 0;
 
     /*
-	 * At this point, all we know is that the magic number is for a Queue.
-	 * Check the version, the database may be out of date.
-	 */
+     * At this point, all we know is that the magic number is for a Queue.
+     * Check the version, the database may be out of date.
+     */
     vers = qmeta->dbmeta.version;
     if (F_ISSET(dbp, DB_AM_SWAP))
         M_32_SWAP(vers);
@@ -277,16 +277,16 @@ int __qam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
     int ret, t_ret;
 
     /*
-	 * Build meta-data page.
-	 *
-	 * This code appears more complex than it is because of the two cases
-	 * (named and unnamed).
-	 *
-	 * For each page being created, there are three parts: 1) a "get page"
-	 * chunk (which either uses malloc'd memory or calls __memp_fget), 2)
-	 * the initialization, and 3) the "put page" chunk which either does a
-	 * fop write or an __memp_fput.
-	 */
+     * Build meta-data page.
+     *
+     * This code appears more complex than it is because of the two cases
+     * (named and unnamed).
+     *
+     * For each page being created, there are three parts: 1) a "get page"
+     * chunk (which either uses malloc'd memory or calls __memp_fget), 2)
+     * the initialization, and 3) the "put page" chunk which either does a
+     * fop write or an __memp_fput.
+     */
     if (F_ISSET(dbp, DB_AM_INMEM)) {
         mpf = dbp->mpf;
         pgno = PGNO_BASE_MD;

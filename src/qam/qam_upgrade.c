@@ -29,9 +29,9 @@ int __qam_31_qammeta(DB *dbp, char *real_name, uint8_t *buf)
     oldmeta = (QMETA30 *)buf;
 
     /*
-	 * Copy the fields to their new locations.
-	 * They may overlap so start at the bottom and use memmove().
-	 */
+     * Copy the fields to their new locations.
+     * They may overlap so start at the bottom and use memmove().
+     */
     newmeta->rec_page = oldmeta->rec_page;
     newmeta->re_pad = oldmeta->re_pad;
     newmeta->re_len = oldmeta->re_len;
@@ -66,10 +66,10 @@ int __qam_32_qammeta(DB *dbp, char *real_name, uint8_t *buf)
     oldmeta = (QMETA31 *)buf;
 
     /*
-	 * Copy the fields to their new locations.
-	 * We are dropping the first field so move
-	 * from the top.
-	 */
+     * Copy the fields to their new locations.
+     * We are dropping the first field so move
+     * from the top.
+     */
     newmeta->first_recno = oldmeta->first_recno;
     newmeta->cur_recno = oldmeta->cur_recno;
     newmeta->re_len = oldmeta->re_len;

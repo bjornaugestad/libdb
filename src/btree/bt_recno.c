@@ -114,13 +114,13 @@ int __ram_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
         return ret;
 
     /*
-	 * If the user specified a source tree, open it and map it in.
-	 *
-	 * !!!
-	 * We don't complain if the user specified transactions or threads.
-	 * It's possible to make it work, but you'd better know what you're
-	 * doing!
-	 */
+     * If the user specified a source tree, open it and map it in.
+     *
+     * !!!
+     * We don't complain if the user specified transactions or threads.
+     * It's possible to make it work, but you'd better know what you're
+     * doing!
+     */
     if (t->re_source != NULL && (ret = __ram_source(dbp)) != 0)
         return ret;
 
@@ -156,10 +156,10 @@ int __ram_append(DBC *dbc, DBT *key, DBT *data)
     cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
-	 * Make sure we've read in all of the backing source file.  If
-	 * we found the record or it simply didn't exist, add the
-	 * user's record.
-	 */
+     * Make sure we've read in all of the backing source file.  If
+     * we found the record or it simply didn't exist, add the
+     * user's record.
+     */
     ret = __ram_update(dbc, DB_MAX_RECORDS, 0);
     if (ret == 0 || ret == DB_NOTFOUND)
         ret = __ram_add(dbc, &cp->recno, data, DB_APPEND, 0);
@@ -201,16 +201,16 @@ int __ramc_del(DBC *dbc, uint32_t flags)
     LOCK_INIT(prev_lock);
 
     /*
-	 * The semantics of cursors during delete are as follows: in
-	 * non-renumbering recnos, records are replaced with a marker
-	 * containing a delete flag.  If the record referenced by this cursor
-	 * has already been deleted, we will detect that as part of the delete
-	 * operation, and fail.
-	 *
-	 * In renumbering recnos, cursors which represent deleted items
-	 * are flagged with the C_DELETED flag, and it is an error to
-	 * call c_del a second time without an intervening cursor motion.
-	 */
+     * The semantics of cursors during delete are as follows: in
+     * non-renumbering recnos, records are replaced with a marker
+     * containing a delete flag.  If the record referenced by this cursor
+     * has already been deleted, we will detect that as part of the delete
+     * operation, and fail.
+     *
+     * In renumbering recnos, cursors which represent deleted items
+     * are flagged with the C_DELETED flag, and it is an error to
+     * call c_del a second time without an intervening cursor motion.
+     */
     if (CD_ISSET(cp))
         return DB_KEYEMPTY;
 
@@ -230,16 +230,16 @@ retry:
         goto err;
 
     /*
-	 * If re-numbering records, the on-page deleted flag can only mean
-	 * that this record was implicitly created.  Applications aren't
-	 * permitted to delete records they never created, return an error.
-	 *
-	 * If not re-numbering records, the on-page deleted flag means that
-	 * this record was implicitly created, or, was deleted at some time.
-	 * The former is an error because applications aren't permitted to
-	 * delete records they never created, the latter is an error because
-	 * if the record was "deleted", we could never have found it.
-	 */
+     * If re-numbering records, the on-page deleted flag can only mean
+     * that this record was implicitly created.  Applications aren't
+     * permitted to delete records they never created, return an error.
+     *
+     * If not re-numbering records, the on-page deleted flag means that
+     * this record was implicitly created, or, was deleted at some time.
+     * The former is an error because applications aren't permitted to
+     * delete records they never created, the latter is an error because
+     * if the record was "deleted", we could never have found it.
+     */
     if (B_DISSET(GET_BKEYDATA(dbp, cp->page, cp->indx)->type)) {
         ret = DB_KEYEMPTY;
         goto err;
@@ -270,23 +270,23 @@ retry:
             goto err;
 
         /*
-		 * If the page is empty, delete it.
-		 *
-		 * We never delete a root page.  First, root pages of primary
-		 * databases never go away, recno or otherwise.  However, if
-		 * it's the root page of an off-page duplicates database, then
-		 * it can be deleted.   We don't delete it here because we have
-		 * no way of telling the primary database page holder (e.g.,
-		 * the hash access method) that its page element should cleaned
-		 * up because the underlying tree is gone.  So, we keep the page
-		 * around until the last cursor referencing the empty tree is
-		 * are closed, and then clean it up.
-		 */
+         * If the page is empty, delete it.
+         *
+         * We never delete a root page.  First, root pages of primary
+         * databases never go away, recno or otherwise.  However, if
+         * it's the root page of an off-page duplicates database, then
+         * it can be deleted.   We don't delete it here because we have
+         * no way of telling the primary database page holder (e.g.,
+         * the hash access method) that its page element should cleaned
+         * up because the underlying tree is gone.  So, we keep the page
+         * around until the last cursor referencing the empty tree is
+         * are closed, and then clean it up.
+         */
         if (NUM_ENT(cp->page) == 0 && PGNO(cp->page) != BAM_ROOT_PGNO(dbc)) {
             /*
-			 * We want to delete a single item out of the last page
-			 * that we're not deleting.
-			 */
+             * We want to delete a single item out of the last page
+             * that we're not deleting.
+             */
             if (F_ISSET(dbc, DBC_OPD))
                 LOCK_CHECK_OFF(dbc->thread_info);
             ret = __bam_dpages(dbc, 0, BTD_RELINK);
@@ -294,9 +294,9 @@ retry:
                 LOCK_CHECK_ON(dbc->thread_info);
 
             /*
-			 * Regardless of the return from __bam_dpages, it will
-			 * discard our stack and pinned page.
-			 */
+             * Regardless of the return from __bam_dpages, it will
+             * discard our stack and pinned page.
+             */
             stack = 0;
             cp->page = NULL;
             LOCK_INIT(cp->lock);
@@ -351,40 +351,40 @@ retry:
     switch (flags) {
     case DB_CURRENT:
         /*
-		 * If we're using mutable records and the deleted flag is
-		 * set, the cursor is pointing at a nonexistent record;
-		 * return an error.
-		 */
+         * If we're using mutable records and the deleted flag is
+         * set, the cursor is pointing at a nonexistent record;
+         * return an error.
+         */
         if (CD_ISSET(cp))
             return DB_KEYEMPTY;
         break;
     case DB_NEXT_DUP:
         /*
-		 * If we're not in an off-page dup set, we know there's no
-		 * next duplicate since recnos don't have them.  If we
-		 * are in an off-page dup set, the next item assuredly is
-		 * a dup, so we set flags to DB_NEXT and keep going.
-		 */
+         * If we're not in an off-page dup set, we know there's no
+         * next duplicate since recnos don't have them.  If we
+         * are in an off-page dup set, the next item assuredly is
+         * a dup, so we set flags to DB_NEXT and keep going.
+         */
         if (!F_ISSET(dbc, DBC_OPD))
             return DB_NOTFOUND;
         /* FALLTHROUGH */
     case DB_NEXT_NODUP:
         /*
-		 * Recno databases don't have duplicates, set flags to DB_NEXT
-		 * and keep going.
-		 */
+         * Recno databases don't have duplicates, set flags to DB_NEXT
+         * and keep going.
+         */
         /* FALLTHROUGH */
     case DB_NEXT:
         flags = DB_NEXT;
         /*
-		 * If record numbers are mutable: if we just deleted a record,
-		 * we have to avoid incrementing the record number so that we
-		 * return the right record by virtue of renumbering the tree.
-		 */
+         * If record numbers are mutable: if we just deleted a record,
+         * we have to avoid incrementing the record number so that we
+         * return the right record by virtue of renumbering the tree.
+         */
         if (CD_ISSET(cp)) {
             /*
-			 * Clear the flag, we've moved off the deleted record.
-			 */
+             * Clear the flag, we've moved off the deleted record.
+             */
             CD_CLR(cp);
             break;
         }
@@ -400,19 +400,19 @@ retry:
         break;
     case DB_PREV_DUP:
         /*
-		 * If we're not in an off-page dup set, we know there's no
-		 * previous duplicate since recnos don't have them.  If we
-		 * are in an off-page dup set, the previous item assuredly
-		 * is a dup, so we set flags to DB_PREV and keep going.
-		 */
+         * If we're not in an off-page dup set, we know there's no
+         * previous duplicate since recnos don't have them.  If we
+         * are in an off-page dup set, the previous item assuredly
+         * is a dup, so we set flags to DB_PREV and keep going.
+         */
         if (!F_ISSET(dbc, DBC_OPD))
             return DB_NOTFOUND;
         /* FALLTHROUGH */
     case DB_PREV_NODUP:
         /*
-		 * Recno databases don't have duplicates, set flags to DB_PREV
-		 * and keep going.
-		 */
+         * Recno databases don't have duplicates, set flags to DB_PREV
+         * and keep going.
+         */
         /* FALLTHROUGH */
     case DB_PREV:
         flags = DB_PREV;
@@ -438,14 +438,14 @@ retry:
         break;
     case DB_GET_BOTHC:
         /*
-		 * If we're doing a join and these are offpage dups,
-		 * we want to keep searching forward from after the
-		 * current cursor position.  Increment the recno by 1,
-		 * then proceed as for a DB_SET.
-		 *
-		 * Otherwise, we know there are no additional matching
-		 * data, as recnos don't have dups.  return DB_NOTFOUND.
-		 */
+         * If we're doing a join and these are offpage dups,
+         * we want to keep searching forward from after the
+         * current cursor position.  Increment the recno by 1,
+         * then proceed as for a DB_SET.
+         *
+         * Otherwise, we know there are no additional matching
+         * data, as recnos don't have dups.  return DB_NOTFOUND.
+         */
         if (F_ISSET(dbc, DBC_OPD)) {
             cp->recno++;
             break;
@@ -456,11 +456,11 @@ retry:
     case DB_GET_BOTH:
     case DB_GET_BOTH_RANGE:
         /*
-		 * If we're searching a set of off-page dups, we start
-		 * a new linear search from the first record.  Otherwise,
-		 * we compare the single data item associated with the
-		 * requested record for a match.
-		 */
+         * If we're searching a set of off-page dups, we start
+         * a new linear search from the first record.  Otherwise,
+         * we compare the single data item associated with the
+         * requested record for a match.
+         */
         if (F_ISSET(dbc, DBC_OPD)) {
             cp->recno = 1;
             break;
@@ -477,14 +477,14 @@ retry:
     }
 
     /*
-	 * For DB_PREV, DB_LAST, DB_SET and DB_SET_RANGE, we have already
-	 * called __ram_update() to make sure sufficient records have been
-	 * read from the backing source file.  Do it now for DB_CURRENT (if
-	 * the current record was deleted we may need more records from the
-	 * backing file for a DB_CURRENT operation), DB_FIRST and DB_NEXT.
-	 * (We don't have to test for flags == DB_FIRST, because the switch
-	 * statement above re-set flags to DB_NEXT in that case.)
-	 */
+     * For DB_PREV, DB_LAST, DB_SET and DB_SET_RANGE, we have already
+     * called __ram_update() to make sure sufficient records have been
+     * read from the backing source file.  Do it now for DB_CURRENT (if
+     * the current record was deleted we may need more records from the
+     * backing file for a DB_CURRENT operation), DB_FIRST and DB_NEXT.
+     * (We don't have to test for flags == DB_FIRST, because the switch
+     * statement above re-set flags to DB_NEXT in that case.)
+     */
     if ((flags == DB_NEXT || flags == DB_CURRENT) &&
         ((ret = __ram_update(dbc, cp->recno, 0)) != 0) && ret != DB_NOTFOUND)
         goto err;
@@ -505,14 +505,14 @@ retry:
             goto err;
 
         /*
-		 * If re-numbering records, the on-page deleted flag means this
-		 * record was implicitly created.  If not re-numbering records,
-		 * the on-page deleted flag means this record was implicitly
-		 * created, or, it was deleted at some time.  Regardless, we
-		 * skip such records if doing cursor next/prev operations or
-		 * walking through off-page duplicates, and fail if they were
-		 * requested explicitly by the application.
-		 */
+         * If re-numbering records, the on-page deleted flag means this
+         * record was implicitly created.  If not re-numbering records,
+         * the on-page deleted flag means this record was implicitly
+         * created, or, it was deleted at some time.  Regardless, we
+         * skip such records if doing cursor next/prev operations or
+         * walking through off-page duplicates, and fail if they were
+         * requested explicitly by the application.
+         */
         if (B_DISSET(GET_BKEYDATA(dbp, cp->page, cp->indx)->type))
             switch (flags) {
             case DB_NEXT:
@@ -523,12 +523,12 @@ retry:
             case DB_GET_BOTH:
             case DB_GET_BOTH_RANGE:
                 /*
-				 * If we're an OPD tree, we don't care about
-				 * matching a record number on a DB_GET_BOTH
-				 * -- everything belongs to the same tree.  A
-				 * normal recno should give up and return
-				 * DB_NOTFOUND if the matching recno is deleted.
-				 */
+                 * If we're an OPD tree, we don't care about
+                 * matching a record number on a DB_GET_BOTH
+                 * -- everything belongs to the same tree.  A
+                 * normal recno should give up and return
+                 * DB_NOTFOUND if the matching recno is deleted.
+                 */
                 if (F_ISSET(dbc, DBC_OPD)) {
                     (void)__bam_stkrel(dbc, STK_CLRDBC);
                     continue;
@@ -589,12 +589,12 @@ int __ramc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
     cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
-	 * DB_KEYFIRST and DB_KEYLAST mean different things if they're
-	 * used in an off-page duplicate tree.  If we're an off-page
-	 * duplicate tree, they really mean "put at the beginning of the
-	 * tree" and "put at the end of the tree" respectively, so translate
-	 * them to something else.
-	 */
+     * DB_KEYFIRST and DB_KEYLAST mean different things if they're
+     * used in an off-page duplicate tree.  If we're an off-page
+     * duplicate tree, they really mean "put at the beginning of the
+     * tree" and "put at the end of the tree" respectively, so translate
+     * them to something else.
+     */
     if (F_ISSET(dbc, DBC_OPD))
         switch (flags) {
         case DB_KEYFIRST:
@@ -614,10 +614,10 @@ int __ramc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
         }
 
     /*
-	 * Handle normal DB_KEYFIRST/DB_KEYLAST;  for a recno, which has
-	 * no duplicates, these are identical and mean "put the given
-	 * datum at the given recno".
-	 */
+     * Handle normal DB_KEYFIRST/DB_KEYLAST;  for a recno, which has
+     * no duplicates, these are identical and mean "put the given
+     * datum at the given recno".
+     */
     if (flags == DB_KEYFIRST || flags == DB_KEYLAST || flags == DB_NOOVERWRITE ||
         flags == DB_OVERWRITE_DUP) {
         ret = __ram_getno(dbc, key, &cp->recno, 1);
@@ -627,13 +627,13 @@ int __ramc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
     }
 
     /*
-	 * If we're putting with a cursor that's marked C_DELETED, we need to
-	 * take special care;  the cursor doesn't "really" reference the item
-	 * corresponding to its current recno, but instead is "between" that
-	 * record and the current one.  Translate the actual insert into
-	 * DB_BEFORE, and let the __ram_ca work out the gory details of what
-	 * should wind up pointing where.
-	 */
+     * If we're putting with a cursor that's marked C_DELETED, we need to
+     * take special care;  the cursor doesn't "really" reference the item
+     * corresponding to its current recno, but instead is "between" that
+     * record and the current one.  Translate the actual insert into
+     * DB_BEFORE, and let the __ram_ca work out the gory details of what
+     * should wind up pointing where.
+     */
     if (CD_ISSET(cp))
         iiflags = DB_BEFORE;
     else
@@ -643,9 +643,9 @@ split:
     if ((ret = __bam_rsearch(dbc, &cp->recno, SR_INSERT, 1, &exact)) != 0)
         goto err;
     /*
-	 * An inexact match is okay;  it just means we're one record past the
-	 * end, which is reasonable if we're marked deleted.
-	 */
+     * An inexact match is okay;  it just means we're one record past the
+     * end, which is reasonable if we're marked deleted.
+     */
     DB_ASSERT(env, exact || CD_ISSET(cp));
 
     /* Copy the page into the cursor. */
@@ -673,10 +673,10 @@ split:
             goto err;
 
         /*
-		 * We only need to adjust this cursor forward if we truly added
-		 * the item after the current recno, rather than remapping it
-		 * to DB_BEFORE.
-		 */
+         * We only need to adjust this cursor forward if we truly added
+         * the item after the current recno, rather than remapping it
+         * to DB_BEFORE.
+         */
         if (iiflags == DB_AFTER)
             ++cp->recno;
 
@@ -699,10 +699,10 @@ split:
         break;
     case DB_CURRENT:
         /*
-		 * We only need to do an adjustment if we actually
-		 * added an item, which we only would have done if the
-		 * cursor was marked deleted.
-		 */
+         * We only need to do an adjustment if we actually
+         * added an item, which we only would have done if the
+         * cursor was marked deleted.
+         */
         if (!CD_ISSET(cp))
             break;
 
@@ -766,26 +766,26 @@ static int __ram_ca_setorder(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t 
         if (recno < cp->recno) {
             --cp->recno;
             /*
-			 * If the adjustment made them equal,
-			 * we have to merge the orders.
-			 */
+             * If the adjustment made them equal,
+             * we have to merge the orders.
+             */
             if (recno == cp->recno && CD_ISSET(cp))
                 cp->order += order;
         } else if (recno == cp->recno && !CD_ISSET(cp)) {
             CD_SET(cp);
             cp->order = order;
             /*
-			 * If we're deleting the item, we can't
-			 * keep a streaming offset cached.
-			 */
+             * If we're deleting the item, we can't
+             * keep a streaming offset cached.
+             */
             cp->stream_start_pgno = PGNO_INVALID;
         }
         break;
     case CA_IBEFORE:
         /*
-		 * IBEFORE is just like IAFTER, except that we
-		 * adjust cursors on the current record too.
-		 */
+         * IBEFORE is just like IAFTER, except that we
+         * adjust cursors on the current record too.
+         */
         if (C_EQUAL(cp_arg, cp)) {
             ++cp->recno;
             adjusted = 1;
@@ -794,15 +794,15 @@ static int __ram_ca_setorder(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t 
     case CA_ICURRENT:
 
         /*
-		 * If the original cursor wasn't deleted, we
-		 * just did a replacement and so there's no
-		 * need to adjust anything--we shouldn't have
-		 * gotten this far.  Otherwise, we behave
-		 * much like an IAFTER, except that all
-		 * cursors pointing to the current item get
-		 * marked undeleted and point to the new
-		 * item.
-		 */
+         * If the original cursor wasn't deleted, we
+         * just did a replacement and so there's no
+         * need to adjust anything--we shouldn't have
+         * gotten this far.  Otherwise, we behave
+         * much like an IAFTER, except that all
+         * cursors pointing to the current item get
+         * marked undeleted and point to the new
+         * item.
+         */
         DB_ASSERT(dbc->dbp->env, CD_ISSET(cp_arg));
         if (C_EQUAL(cp_arg, cp)) {
             CD_CLR(cp);
@@ -817,13 +817,13 @@ iafter:
         }
         if (recno == cp->recno && adjusted)
             /*
-			 * If we've moved this cursor's recno,
-			 * split its order number--i.e.,
-			 * decrement it by enough so that
-			 * the lowest cursor moved has order 1.
-			 * cp_arg->order is the split point,
-			 * so decrement by one less than that.
-			 */
+             * If we've moved this cursor's recno,
+             * split its order number--i.e.,
+             * decrement it by enough so that
+             * the lowest cursor moved has order 1.
+             * cp_arg->order is the split point,
+             * so decrement by one less than that.
+             */
             cp->order -= (cp_arg->order - 1);
         break;
     }
@@ -851,20 +851,20 @@ int __ram_ca(DBC *dbc_arg, ca_recno_arg op, int *foundp)
     recno = cp_arg->recno;
 
     /*
-	 * It only makes sense to adjust cursors if we're a renumbering
-	 * recno;  we should only be called if this is one.
-	 */
+     * It only makes sense to adjust cursors if we're a renumbering
+     * recno;  we should only be called if this is one.
+     */
     DB_ASSERT(env, F_ISSET(cp_arg, C_RENUMBER));
 
     /*
-	 * Adjust the cursors.  See the comment in __bam_ca_delete().
-	 *
-	 * If we're doing a delete, we need to find the highest
-	 * order of any cursor currently pointing at this item,
-	 * so we can assign a higher order to the newly deleted
-	 * cursor.  Unfortunately, this requires a second pass through
-	 * the cursor list.
-	 */
+     * Adjust the cursors.  See the comment in __bam_ca_delete().
+     *
+     * If we're doing a delete, we need to find the highest
+     * order of any cursor currently pointing at this item,
+     * so we can assign a higher order to the newly deleted
+     * cursor.  Unfortunately, this requires a second pass through
+     * the cursor list.
+     */
     if (op == CA_DELETE) {
         if ((ret = __db_walk_cursors(dbp, NULL, __ram_ca_getorder, &order, BAM_ROOT_PGNO(dbc_arg),
                                      recno, NULL)) != 0)
@@ -908,9 +908,9 @@ int __ram_getno(DBC *dbc, const DBT *key, db_recno_t *rep, int can_create)
         *rep = recno;
 
     /*
-	 * Btree can neither create records nor read them in.  Recno can
-	 * do both, see if we can find the record.
-	 */
+     * Btree can neither create records nor read them in.  Recno can
+     * do both, see if we can find the record.
+     */
     return (dbc->dbtype == DB_RECNO ? __ram_update(dbc, recno, can_create) : 0);
 }
 
@@ -930,16 +930,16 @@ static int __ram_update(DBC *dbc, db_recno_t recno, int can_create)
     t = dbp->bt_internal;
 
     /*
-	 * If we can't create records and we've read the entire backing input
-	 * file, we're done.
-	 */
+     * If we can't create records and we've read the entire backing input
+     * file, we're done.
+     */
     if (!can_create && t->re_eof)
         return 0;
 
     /*
-	 * If we haven't seen this record yet, try to get it from the original
-	 * file.
-	 */
+     * If we haven't seen this record yet, try to get it from the original
+     * file.
+     */
     if ((ret = __bam_nrecs(dbc, &nrecs)) != 0)
         return ret;
     if (!t->re_eof && recno > nrecs) {
@@ -950,9 +950,9 @@ static int __ram_update(DBC *dbc, db_recno_t recno, int can_create)
     }
 
     /*
-	 * If we can create records, create empty ones up to the requested
-	 * record.
-	 */
+     * If we can create records, create empty ones up to the requested
+     * record.
+     */
     if (!can_create || recno <= nrecs + 1)
         return 0;
 
@@ -987,11 +987,11 @@ static int __ram_source(DB *dbp)
     t->re_source = source;
 
     /*
-	 * !!!
-	 * It's possible that the backing source file is read-only.  We don't
-	 * much care other than we'll complain if there are any modifications
-	 * when it comes time to write the database back to the source.
-	 */
+     * !!!
+     * It's possible that the backing source file is read-only.  We don't
+     * much care other than we'll complain if there are any modifications
+     * when it comes time to write the database back to the source.
+     */
     if ((t->re_fp = fopen(t->re_source, "rb")) == NULL) {
         ret = __os_get_errno();
         __db_err(env, ret, "%s", t->re_source);
@@ -1036,11 +1036,11 @@ int __ram_writeback(DB *dbp)
     }
 
     /*
-	 * We step through the records, writing each one out.  Use the record
-	 * number and the dbp->get() function, instead of a cursor, so we find
-	 * and write out "deleted" or non-existent records.  The DB handle may
-	 * be threaded, so allocate memory as we go.
-	 */
+     * We step through the records, writing each one out.  Use the record
+     * number and the dbp->get() function, instead of a cursor, so we find
+     * and write out "deleted" or non-existent records.  The DB handle may
+     * be threaded, so allocate memory as we go.
+     */
     memset(&key, 0, sizeof(key));
     key.size = sizeof(db_recno_t);
     key.data = &keyno;
@@ -1053,32 +1053,32 @@ int __ram_writeback(DB *dbp)
         return ret;
 
     /*
-	 * Read any remaining records into the tree.
-	 *
-	 * !!!
-	 * This is why we can't support transactions when applications specify
-	 * backing (re_source) files.  At this point we have to read in the
-	 * rest of the records from the file so that we can write all of the
-	 * records back out again, which could modify a page for which we'd
-	 * have to log changes and which we don't have locked.  This could be
-	 * partially fixed by taking a snapshot of the entire file during the
-	 * DB->open as DB->open is transaction protected.  But, if a checkpoint
-	 * occurs then, the part of the log holding the copy of the file could
-	 * be discarded, and that would make it impossible to recover in the
-	 * face of disaster.  This could all probably be fixed, but it would
-	 * require transaction protecting the backing source file.
-	 *
-	 * XXX
-	 * This could be made to work now that we have transactions protecting
-	 * file operations.  Margo has specifically asked for the privilege of
-	 * doing this work.
-	 */
+     * Read any remaining records into the tree.
+     *
+     * !!!
+     * This is why we can't support transactions when applications specify
+     * backing (re_source) files.  At this point we have to read in the
+     * rest of the records from the file so that we can write all of the
+     * records back out again, which could modify a page for which we'd
+     * have to log changes and which we don't have locked.  This could be
+     * partially fixed by taking a snapshot of the entire file during the
+     * DB->open as DB->open is transaction protected.  But, if a checkpoint
+     * occurs then, the part of the log holding the copy of the file could
+     * be discarded, and that would make it impossible to recover in the
+     * face of disaster.  This could all probably be fixed, but it would
+     * require transaction protecting the backing source file.
+     *
+     * XXX
+     * This could be made to work now that we have transactions protecting
+     * file operations.  Margo has specifically asked for the privilege of
+     * doing this work.
+     */
     if ((ret = __ram_update(dbc, DB_MAX_RECORDS, 0)) != 0 && ret != DB_NOTFOUND)
         goto err;
 
     /*
-	 * Close any existing file handle and re-open the file, truncating it.
-	 */
+     * Close any existing file handle and re-open the file, truncating it.
+     */
     if (t->re_fp != NULL) {
         if (fclose(t->re_fp) != 0) {
             ret = __os_get_errno();
@@ -1094,9 +1094,9 @@ int __ram_writeback(DB *dbp)
     }
 
     /*
-	 * We'll need the delimiter if we're doing variable-length records,
-	 * and the pad character if we're doing fixed-length records.
-	 */
+     * We'll need the delimiter if we're doing variable-length records,
+     * and the pad character if we're doing fixed-length records.
+     */
     delim = t->re_delim;
     for (keyno = 1;; ++keyno) {
         switch (ret = __db_get(dbp, ip, NULL, &key, &data, 0)) {
@@ -1178,10 +1178,10 @@ static int __ram_sread(DBC *dbc, db_recno_t top)
         return ret;
 
     /*
-	 * Use the record key return memory, it's only a short-term use.
-	 * The record data return memory is used by __bam_iitem, which
-	 * we'll indirectly call, so use the key so as not to collide.
-	 */
+     * Use the record key return memory, it's only a short-term use.
+     * The record data return memory is used by __bam_iitem, which
+     * we'll indirectly call, so use the key so as not to collide.
+     */
     len = F_ISSET(dbp, DB_AM_FIXEDLEN) ? t->re_len : 256;
     rdata = &dbc->my_rkey;
     if (rdata->ulen < len) {
@@ -1228,12 +1228,12 @@ static int __ram_sread(DBC *dbc, db_recno_t top)
             }
 
         /*
-		 * Another process may have read this record from the input
-		 * file and stored it into the database already, in which
-		 * case we don't need to repeat that operation.  We detect
-		 * this by checking if the last record we've read is greater
-		 * or equal to the number of records in the database.
-		 */
+         * Another process may have read this record from the input
+         * file and stored it into the database already, in which
+         * case we don't need to repeat that operation.  We detect
+         * this by checking if the last record we've read is greater
+         * or equal to the number of records in the database.
+         */
         if (t->re_last >= recno) {
             ++recno;
             if ((ret = __ram_add(dbc, &recno, &data, 0, 0)) != 0)
@@ -1283,37 +1283,37 @@ retry: /* Find the slot for insertion. */
     }
 
     /*
-	 * The application may modify the data based on the selected record
-	 * number.
-	 */
+     * The application may modify the data based on the selected record
+     * number.
+     */
     if (flags == DB_APPEND && dbc->dbp->db_append_recno != NULL &&
         (ret = dbc->dbp->db_append_recno(dbc->dbp, data, *recnop)) != 0)
         goto err;
 
     /*
-	 * Select the arguments for __bam_iitem() and do the insert.  If the
-	 * key is an exact match, or we're replacing the data item with a
-	 * new data item, replace the current item.  If the key isn't an exact
-	 * match, we're inserting a new key/data pair, before the search
-	 * location.
-	 */
+     * Select the arguments for __bam_iitem() and do the insert.  If the
+     * key is an exact match, or we're replacing the data item with a
+     * new data item, replace the current item.  If the key isn't an exact
+     * match, we're inserting a new key/data pair, before the search
+     * location.
+     */
     switch (ret = __bam_iitem(dbc, NULL, data, exact ? DB_CURRENT : DB_BEFORE, bi_flags)) {
     case 0:
         /*
-		 * Don't adjust anything.
-		 *
-		 * If we inserted a record, no cursors need adjusting because
-		 * the only new record it's possible to insert is at the very
-		 * end of the tree.  The necessary adjustments to the internal
-		 * page counts were made by __bam_iitem().
-		 *
-		 * If we overwrote a record, no cursors need adjusting because
-		 * future DBcursor->get calls will simply return the underlying
-		 * record (there's no adjustment made for the DB_CURRENT flag
-		 * when a cursor get operation immediately follows a cursor
-		 * delete operation, and the normal adjustment for the DB_NEXT
-		 * flag is still correct).
-		 */
+         * Don't adjust anything.
+         *
+         * If we inserted a record, no cursors need adjusting because
+         * the only new record it's possible to insert is at the very
+         * end of the tree.  The necessary adjustments to the internal
+         * page counts were made by __bam_iitem().
+         *
+         * If we overwrote a record, no cursors need adjusting because
+         * future DBcursor->get calls will simply return the underlying
+         * record (there's no adjustment made for the DB_CURRENT flag
+         * when a cursor get operation immediately follows a cursor
+         * delete operation, and the normal adjustment for the DB_NEXT
+         * flag is still correct).
+         */
         break;
     case DB_NEEDSPLIT:
         /* Discard the stack of pages and split the page. */

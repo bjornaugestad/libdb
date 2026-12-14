@@ -66,18 +66,18 @@ int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
     dbp = dbc->dbp;
 
     /*
-	 * Returns:
-	 *	< 0 if dbt is < page record
-	 *	= 0 if dbt is = page record
-	 *	> 0 if dbt is > page record
-	 *
-	 * !!!
-	 * We do not clear the pg_dbt DBT even though it's likely to contain
-	 * random bits.  That should be okay, because the app's comparison
-	 * routine had better not be looking at fields other than data, size
-	 * and app_data.  We don't clear it because we go through this path a
-	 * lot and it's expensive.
-	 */
+     * Returns:
+     *	< 0 if dbt is < page record
+     *	= 0 if dbt is = page record
+     *	> 0 if dbt is > page record
+     *
+     * !!!
+     * We do not clear the pg_dbt DBT even though it's likely to contain
+     * random bits.  That should be okay, because the app's comparison
+     * routine had better not be looking at fields other than data, size
+     * and app_data.  We don't clear it because we go through this path a
+     * lot and it's expensive.
+     */
     switch (TYPE(h)) {
     case P_LBTREE:
     case P_LDUP:
@@ -95,22 +95,22 @@ int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
         break;
     case P_IBTREE:
         /*
-		 * The following code guarantees that the left-most key on an
-		 * internal page at any place in the tree sorts less than any
-		 * user-specified key.  The reason is that if we have reached
-		 * this internal page, we know the user key must sort greater
-		 * than the key we're storing for this page in any internal
-		 * pages at levels above us in the tree.  It then follows that
-		 * any user-specified key cannot sort less than the first page
-		 * which we reference, and so there's no reason to call the
-		 * comparison routine.  While this may save us a comparison
-		 * routine call or two, the real reason for this is because
-		 * we don't maintain a copy of the smallest key in the tree,
-		 * so that we don't have to update all the levels of the tree
-		 * should the application store a new smallest key.  And, so,
-		 * we may not have a key to compare, which makes doing the
-		 * comparison difficult and error prone.
-		 */
+         * The following code guarantees that the left-most key on an
+         * internal page at any place in the tree sorts less than any
+         * user-specified key.  The reason is that if we have reached
+         * this internal page, we know the user key must sort greater
+         * than the key we're storing for this page in any internal
+         * pages at levels above us in the tree.  It then follows that
+         * any user-specified key cannot sort less than the first page
+         * which we reference, and so there's no reason to call the
+         * comparison routine.  While this may save us a comparison
+         * routine call or two, the real reason for this is because
+         * we don't maintain a copy of the smallest key in the tree,
+         * so that we don't have to update all the levels of the tree
+         * should the application store a new smallest key.  And, so,
+         * we may not have a key to compare, which makes doing the
+         * comparison difficult and error prone.
+         */
         if (indx == 0) {
             *cmpp = 1;
             return 0;
@@ -133,8 +133,8 @@ int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
     }
 
     /*
-	 * Overflow.
-	 */
+     * Overflow.
+     */
     return (__db_moff(dbc, dbt, bo->pgno, bo->tlen, func == __bam_defcmp ? NULL : func, cmpp));
 }
 
@@ -150,17 +150,17 @@ int __bam_defcmp(DB *dbp __attribute__((unused)), const DBT *a, const DBT *b)
     uint8_t *p1, *p2;
 
     /*
-	 * Returns:
-	 *	< 0 if a is < b
-	 *	= 0 if a is = b
-	 *	> 0 if a is > b
-	 *
-	 * XXX
-	 * If a size_t doesn't fit into a long, or if the difference between
-	 * any two characters doesn't fit into an int, this routine can lose.
-	 * What we need is a signed integral type that's guaranteed to be at
-	 * least as large as a size_t, and there is no such thing.
-	 */
+     * Returns:
+     *	< 0 if a is < b
+     *	= 0 if a is = b
+     *	> 0 if a is > b
+     *
+     * XXX
+     * If a size_t doesn't fit into a long, or if the difference between
+     * any two characters doesn't fit into an int, this routine can lose.
+     * What we need is a signed integral type that's guaranteed to be at
+     * least as large as a size_t, and there is no such thing.
+     */
     len = a->size > b->size ? b->size : a->size;
     for (p1 = a->data, p2 = b->data; len--; ++p1, ++p2)
         if (*p1 != *p2)
@@ -186,9 +186,9 @@ size_t __bam_defpfx( DB *dbp __attribute__((unused)), const DBT *a, const DBT *b
             return cnt;
 
     /*
-	 * They match up to the smaller of the two sizes.
-	 * Collate the longer after the shorter.
-	 */
+     * They match up to the smaller of the two sizes.
+     * Collate the longer after the shorter.
+     */
     if (a->size < b->size)
         return a->size + 1;
     if (b->size < a->size)

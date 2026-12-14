@@ -249,9 +249,9 @@ int openDb(CuTest *ct, DB **dbpp, DB_ENV *dbenv, char *dbname, CRYPT_CONFIG *cry
     dbp->set_errcall(dbp, NULL);
 
     /*
-	 * DB->set_flag() with DB_ENCRYPT should only be used in
-	 * an encrypted environment.
-	 */
+     * DB->set_flag() with DB_ENCRYPT should only be used in
+     * an encrypted environment.
+     */
     if (crypt->is_db_flags_encrypt) {
         ret = dbp->set_flags(dbp, DB_ENCRYPT);
 
@@ -303,16 +303,16 @@ int reOpen(CuTest *ct, DB **dbpp, char *dbname, CRYPT_CONFIG *crypt)
     ret = dbp->open(dbp, NULL, dbname, NULL, DB_UNKNOWN, 0, 0);
 
     /*
-	 * If call DB_ENV->set_encrypt and DB->set_flag with DB_ENCRYPT,
-	 * the database should be successfully encrypted, hence, re-open
-	 * should be fail.
-	 *
-	 * Or
-	 *
-	 * If call DB->set_encrypt without in an environment,
-	 * then the database can be successfully encrypted, hence,
-	 * re-open should fails and return error code EINVAL.
-	 */
+     * If call DB_ENV->set_encrypt and DB->set_flag with DB_ENCRYPT,
+     * the database should be successfully encrypted, hence, re-open
+     * should be fail.
+     *
+     * Or
+     *
+     * If call DB->set_encrypt without in an environment,
+     * then the database can be successfully encrypted, hence,
+     * re-open should fails and return error code EINVAL.
+     */
     if ((crypt->in_env && crypt->is_env_encrypt && crypt->is_db_flags_encrypt) ||
         (crypt->is_db_encrypt && !crypt->in_env))
         expected_value = EINVAL;

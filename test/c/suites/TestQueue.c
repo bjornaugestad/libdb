@@ -121,17 +121,17 @@ char *sh_l_as_string(struct sh_lq *l)
     int i = 1;
 
     /*
-	 * Bound every write.  This is only ever called from the FAILURE
-	 * reporting path, so by construction the list it is handed may be the
-	 * corrupt one the test just caught -- including a self-referential
-	 * link, which made this loop run off the end of buf and segfault
-	 * (defect T4: SIGSEGV at TestQueue.c:64, reported as a cutest crash).
-	 * A diagnostic printer must survive the bad input it exists to
-	 * describe, so truncate and say so rather than overrun.
-	 *
-	 * sizeof(buf) - 3 leaves room for the closing quote, a truncation
-	 * marker and the NUL.
-	 */
+     * Bound every write.  This is only ever called from the FAILURE
+     * reporting path, so by construction the list it is handed may be the
+     * corrupt one the test just caught -- including a self-referential
+     * link, which made this loop run off the end of buf and segfault
+     * (defect T4: SIGSEGV at TestQueue.c:64, reported as a cutest crash).
+     * A diagnostic printer must survive the bad input it exists to
+     * describe, so truncate and say so rather than overrun.
+     *
+     * sizeof(buf) - 3 leaves room for the closing quote, a truncation
+     * marker and the NUL.
+     */
     buf[0] = '"';
     while (ele != NULL && i < (int)sizeof(buf) - 3) {
         buf[i] = ele->content;
@@ -351,9 +351,9 @@ int sh_l_verify(struct sh_lq *l, const char *items)
             return LIST_END_NOT_MARKED_FAILURE;
 
         /*
-		 * walk the list backwards using PREV macro, first move c
-		 * back a bit
-		 */
+         * walk the list backwards using PREV macro, first move c
+         * back a bit
+         */
         c--;
         i = 0;
         while (c >= items) {
@@ -629,7 +629,7 @@ int sh_t_verify(struct sh_tq *l, const char *items)
             return -1;
 
         /* c should be the last character in the array, walk backwards
-		from here using FOREACH_REVERSE and check the values again */
+        from here using FOREACH_REVERSE and check the values again */
         c = b;
         i = 0;
         ele = SH_TAILQ_LAST(l, sh_tes, sh_te);

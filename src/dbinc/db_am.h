@@ -65,12 +65,12 @@ struct __db_foreign_info {
     int (*callback)(DB *, const DBT *, DBT *, const DBT *, int *);
 
     /*
-	 * List entries for foreign key.
-	 *
-	 * !!!
-	 * Explicit representations of structures from queue.h.
-	 * LIST_ENTRY(__db) s_links;
-	 */
+     * List entries for foreign key.
+     *
+     * !!!
+     * Explicit representations of structures from queue.h.
+     * LIST_ENTRY(__db) s_links;
+     */
     struct {
         struct __db_foreign_info *le_next;
         struct __db_foreign_info **le_prev;

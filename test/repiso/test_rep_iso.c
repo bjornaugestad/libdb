@@ -294,43 +294,43 @@ static DB_ENV *env_open_common(const char *home, int is_master)
     (void)env->set_event_notify(env, riso_event);
 
     /*
-	 * Plenty of MVCC room: too small a cache makes a snapshot transaction
-	 * fail for cache reasons, which would mask the property under test.
-	 */
+     * Plenty of MVCC room: too small a cache makes a snapshot transaction
+     * fail for cache reasons, which would mask the property under test.
+     */
     if ((rc = env->set_cachesize(env, 0, 16 * 1024 * 1024, 1)) != 0)
         die("set_cachesize", rc);
 
     /*
-	 * A lock timeout, and deliberately NO deadlock detector.
-	 *
-	 * Apply on the client reacquires the committed transaction's write
-	 * locks and WAITS.  If the modified page is in that list, apply
-	 * correctly blocks on the reader's read lock -- and with no timeout it
-	 * would block forever, turning "the engine held the line" into a hang.
-	 * With a timeout, apply gets DB_LOCK_NOTGRANTED and __rep_process_rec
-	 * retries it (its do/while loop retries exactly NOTGRANTED and
-	 * DEADLOCK), so the correct outcome is self-bounding.
-	 *
-	 * The detector is left OFF on purpose: apply runs at
-	 * DB_LOCK_MAXPRIORITY, so a detector would resolve the conflict by
-	 * killing the READER -- a legitimate engine behaviour, but one that
-	 * destroys the observation instead of making it.
-	 *
-	 * 500ms: long enough that apply is not spinning, short enough that a
-	 * blocked apply resumes promptly once the reader commits.
-	 */
+     * A lock timeout, and deliberately NO deadlock detector.
+     *
+     * Apply on the client reacquires the committed transaction's write
+     * locks and WAITS.  If the modified page is in that list, apply
+     * correctly blocks on the reader's read lock -- and with no timeout it
+     * would block forever, turning "the engine held the line" into a hang.
+     * With a timeout, apply gets DB_LOCK_NOTGRANTED and __rep_process_rec
+     * retries it (its do/while loop retries exactly NOTGRANTED and
+     * DEADLOCK), so the correct outcome is self-bounding.
+     *
+     * The detector is left OFF on purpose: apply runs at
+     * DB_LOCK_MAXPRIORITY, so a detector would resolve the conflict by
+     * killing the READER -- a legitimate engine behaviour, but one that
+     * destroys the observation instead of making it.
+     *
+     * 500ms: long enough that apply is not spinning, short enough that a
+     * blocked apply resumes promptly once the reader commits.
+     */
     if ((rc = env->set_timeout(env, 500000, DB_SET_LOCK_TIMEOUT)) != 0)
         die("set_timeout", rc);
 
     /*
-	 * DB_TXN_NOSYNC, as examples/c/ex_rep does (rep_common.c:512) and for
-	 * the same reason the Reference Guide gives: a replication group's
-	 * durability comes from the data existing at another site, so fsync per
-	 * commit buys nothing here.  It matters a lot to this harness: the
-	 * master writes 66 setup records, and with per-commit fsync that setup
-	 * took ~30s of the run against ~1s without.  Both sites flush the log
-	 * explicitly before shutdown so nothing is actually lost.
-	 */
+     * DB_TXN_NOSYNC, as examples/c/ex_rep does (rep_common.c:512) and for
+     * the same reason the Reference Guide gives: a replication group's
+     * durability comes from the data existing at another site, so fsync per
+     * commit buys nothing here.  It matters a lot to this harness: the
+     * master writes 66 setup records, and with per-commit fsync that setup
+     * took ~30s of the run against ~1s without.  Both sites flush the log
+     * explicitly before shutdown so nothing is actually lost.
+     */
     if ((rc = env->set_flags(env, DB_TXN_NOSYNC, 1)) != 0)
         die("set_flags(DB_TXN_NOSYNC)", rc);
 
@@ -361,17 +361,17 @@ static int run_master(const char *home, int port)
 
     env = env_open_common(home, 1);
     /*
-	 * Clear stale rendezvous flags BEFORE accepting, so the client cannot
-	 * observe a flag from a previous run in a reused directory.
-	 */
+     * Clear stale rendezvous flags BEFORE accepting, so the client cannot
+     * observe a flag from a previous run in a reused directory.
+     */
     flag_clear_all();
     /*
-	 * Accept the connection BEFORE rep_start: rep_start(MASTER) broadcasts,
-	 * and with no socket yet riso_send can only answer DB_REP_UNAVAIL.
-	 * Nothing is lost -- the client's sync-up drives the transfer anyway --
-	 * but a harness whose first replication call fails is a harness whose
-	 * later failures are hard to attribute.
-	 */
+     * Accept the connection BEFORE rep_start: rep_start(MASTER) broadcasts,
+     * and with no socket yet riso_send can only answer DB_REP_UNAVAIL.
+     * Nothing is lost -- the client's sync-up drives the transfer anyway --
+     * but a harness whose first replication call fails is a harness whose
+     * later failures are hard to attribute.
+     */
     vlog("master: listening on %d", port);
     if (riso_listen(port) != 0)
         die("riso_listen", -EIO);
@@ -382,11 +382,11 @@ static int run_master(const char *home, int port)
         die("riso_start_reader", rc);
 
     /*
-	 * The replicated database.  DB_MULTIVERSION is required for the
-	 * trigger: it is what makes a DB_TXN_SERIALIZABLE read take a
-	 * DB_LOCK_SIREAD marker (src/db/db_meta.c:__db_lget) instead of no
-	 * lock at all, and the SIREAD marker is what truncated the list.
-	 */
+     * The replicated database.  DB_MULTIVERSION is required for the
+     * trigger: it is what makes a DB_TXN_SERIALIZABLE read take a
+     * DB_LOCK_SIREAD marker (src/db/db_meta.c:__db_lget) instead of no
+     * lock at all, and the SIREAD marker is what truncated the list.
+     */
     if ((rc = db_create(&db, env, 0)) != 0)
         die("db_create", rc);
     if ((rc = db->set_pagesize(db, RISO_PAGESIZE)) != 0)
@@ -402,11 +402,11 @@ static int run_master(const char *home, int port)
         die("DB->open(sentinel)", rc);
 
     /*
-	 * The shape: RISO_WKEY and RISO_RKEY must land on DIFFERENT leaf
-	 * pages, so filler keys sorting strictly between them split the leaf.
-	 * The payload stays under the B-tree overflow threshold (pagesize/4)
-	 * or records move off-page and the leaf never splits.
-	 */
+     * The shape: RISO_WKEY and RISO_RKEY must land on DIFFERENT leaf
+     * pages, so filler keys sorting strictly between them split the leaf.
+     * The payload stays under the B-tree overflow threshold (pagesize/4)
+     * or records move off-page and the leaf never splits.
+     */
     if ((rc = riso_put(db, NULL, RISO_WKEY, RISO_INITVAL)) != 0)
         die("put wkey", rc);
     if ((rc = riso_put(db, NULL, RISO_RKEY, RISO_INITVAL)) != 0)
@@ -427,9 +427,9 @@ static int run_master(const char *home, int port)
     vlog("master: setup writes done");
     if (leafpg < 2) {
         /*
-		 * Not a pass and not a failure of the engine: the harness did
-		 * not build the shape it claims to test.  Say so loudly.
-		 */
+         * Not a pass and not a failure of the engine: the harness did
+         * not build the shape it claims to test.  Say so loudly.
+         */
         printf("MASTER: RESULT verdict=SHAPE_NOT_ESTABLISHED "
                "leafpg=%d\n",
                leafpg);
@@ -442,17 +442,17 @@ static int run_master(const char *home, int port)
     }
 
     /*
-	 * Push the setup records out so the trigger transaction's records are
-	 * the last thing in the log.
-	 *
-	 * NO CHECKPOINT.  A checkpoint on a replication master sleeps for
-	 * DB_REP_CHECKPOINT_DELAY (default 30s, src/rep/rep_method.c:54) after
-	 * flushing the cache, deliberately, to let clients catch up -- so a
-	 * checkpoint here cost 30.0s of every run (measured: 30.046s, and 0.024s
-	 * once removed) and bought nothing the log_flush does not.  Setting the
-	 * delay to 0 would work too, but not needing a checkpoint at all is
-	 * simpler than configuring one away.
-	 */
+     * Push the setup records out so the trigger transaction's records are
+     * the last thing in the log.
+     *
+     * NO CHECKPOINT.  A checkpoint on a replication master sleeps for
+     * DB_REP_CHECKPOINT_DELAY (default 30s, src/rep/rep_method.c:54) after
+     * flushing the cache, deliberately, to let clients catch up -- so a
+     * checkpoint here cost 30.0s of every run (measured: 30.046s, and 0.024s
+     * once removed) and bought nothing the log_flush does not.  Setting the
+     * delay to 0 would work too, but not needing a checkpoint at all is
+     * simpler than configuring one away.
+     */
     if ((rc = env->log_flush(env, NULL)) != 0)
         die("log_flush(setup)", rc);
     vlog("master: setup log flushed");
@@ -468,19 +468,19 @@ static int run_master(const char *home, int port)
     }
 
     /*
-	 * THE TRIGGER TRANSACTION.
-	 *
-	 * A logged, top-level DB_TXN_SERIALIZABLE transaction on a
-	 * DB_MULTIVERSION database that WRITES one key and then READS another
-	 * on a different page.  At commit it retains WRITE(wkey page) and
-	 * SIREAD(rkey page); the SIREAD, granted last, sits at the head of
-	 * heldby.
-	 *
-	 * Write-then-read, not read-then-write: the truncation keeps the HEAD
-	 * of heldby, so the SIREAD must be the newer lock for it to displace
-	 * the write lock.  Reading first would put the write lock at the head
-	 * and the list would (accidentally) still be correct.
-	 */
+     * THE TRIGGER TRANSACTION.
+     *
+     * A logged, top-level DB_TXN_SERIALIZABLE transaction on a
+     * DB_MULTIVERSION database that WRITES one key and then READS another
+     * on a different page.  At commit it retains WRITE(wkey page) and
+     * SIREAD(rkey page); the SIREAD, granted last, sits at the head of
+     * heldby.
+     *
+     * Write-then-read, not read-then-write: the truncation keeps the HEAD
+     * of heldby, so the SIREAD must be the newer lock for it to displace
+     * the write lock.  Reading first would put the write lock at the head
+     * and the list would (accidentally) still be correct.
+     */
     vlog("master: running trigger txn (put %s, get %s)", RISO_WKEY, RISO_RKEY);
     if ((rc = env->txn_begin(env, NULL, &txn, DB_TXN_SERIALIZABLE)) != 0)
         die("txn_begin(SERIALIZABLE)", rc);
@@ -503,12 +503,12 @@ static int run_master(const char *home, int port)
          RISO_NEWVAL, RISO_RKEY, v);
 
     /*
-	 * The sentinel, in a SEPARATE database so its own apply cannot
-	 * conflict with the reader's lock (different fileid => different lock
-	 * objects).  Apply is sequential in the client's single message
-	 * thread, so the client seeing this sentinel proves the trigger
-	 * transaction was already applied.
-	 */
+     * The sentinel, in a SEPARATE database so its own apply cannot
+     * conflict with the reader's lock (different fileid => different lock
+     * objects).  Apply is sequential in the client's single message
+     * thread, so the client seeing this sentinel proves the trigger
+     * transaction was already applied.
+     */
     if ((rc = riso_put(sdb, NULL, RISO_SENTINEL_KEY, 1)) != 0)
         die("put sentinel go", rc);
     if ((rc = env->log_flush(env, NULL)) != 0)
@@ -521,9 +521,9 @@ static int run_master(const char *home, int port)
         vlog("master: client verdict never arrived (continuing)");
 
     /*
-	 * Push the log out before shutting down, so the client's copy is
-	 * complete for the post-hoc log check in run.sh.
-	 */
+     * Push the log out before shutting down, so the client's copy is
+     * complete for the post-hoc log check in run.sh.
+     */
     if ((rc = env->log_flush(env, NULL)) != 0)
         die("log_flush", rc);
     sleep(1); /* let the last messages drain */
@@ -596,11 +596,11 @@ static int run_client(const char *home, const char *host, int port)
     if (riso_connect(host, port, 30) != 0)
         die("riso_connect", -EIO);
     /*
-	 * rep_start BEFORE the reader thread: rep_process_message returns
-	 * EINVAL ("not configured as replication master or client") until the
-	 * role is set, and the messages it would have rejected are the sync-up
-	 * messages the client needs.
-	 */
+     * rep_start BEFORE the reader thread: rep_process_message returns
+     * EINVAL ("not configured as replication master or client") until the
+     * role is set, and the messages it would have rejected are the sync-up
+     * messages the client needs.
+     */
     if ((rc = env->rep_start(env, NULL, DB_REP_CLIENT)) != 0)
         die("rep_start(CLIENT)", rc);
     if ((rc = riso_start_reader(env)) != 0)
@@ -640,14 +640,14 @@ static int run_client(const char *home, const char *host, int port)
     vlog("client: %s initially = %d", RISO_WKEY, v1);
 
     /*
-	 * THE READER.
-	 *
-	 * Default isolation -- no DB_READ_COMMITTED, no DB_READ_UNCOMMITTED,
-	 * and DB_TXN_SNAPSHOT is rejected outright on a replication client
-	 * (src/txn/txn.c:236).  So this is ordinary two-phase locking: the
-	 * read lock taken by the first get is held until commit, and the
-	 * second get MUST return the same value.
-	 */
+     * THE READER.
+     *
+     * Default isolation -- no DB_READ_COMMITTED, no DB_READ_UNCOMMITTED,
+     * and DB_TXN_SNAPSHOT is rejected outright on a replication client
+     * (src/txn/txn.c:236).  So this is ordinary two-phase locking: the
+     * read lock taken by the first get is held until commit, and the
+     * second get MUST return the same value.
+     */
     if ((rc = env->txn_begin(env, NULL, &txn, 0)) != 0)
         die("txn_begin(reader)", rc);
 
@@ -662,28 +662,28 @@ static int run_client(const char *home, const char *host, int port)
     flag_set(F_READER_HOLDS);
 
     /*
-	 * Wait for the master to say it committed, then give apply a chance.
-	 *
-	 * Both waits are bounded, and a timeout is NOT a pass: the verdict
-	 * logic below requires the new value to become visible eventually.
-	 */
+     * Wait for the master to say it committed, then give apply a chance.
+     *
+     * Both waits are bounded, and a timeout is NOT a pass: the verdict
+     * logic below requires the new value to become visible eventually.
+     */
     if (!flag_wait(F_TRIGGER_DONE, wait_secs))
         vlog("client: master never signalled trigger_done");
 
     /*
-	 * Poll for the sentinel WHILE STILL HOLDING the read lock.  Apply is
-	 * sequential, so the sentinel becoming visible here proves the trigger
-	 * transaction was applied -- i.e. apply was NOT blocked by our lock.
-	 *
-	 * With the fix present this poll is EXPECTED to time out.  That is the
-	 * correct behaviour, and the timeout is therefore part of the normal
-	 * run cost, not a failure.
-	 *
-	 * apply_ms is measured from trigger_done, NOT from read #1: read #1
-	 * happens before the master has even finished replicating the filler
-	 * records, so timing from there would measure setup, not apply.  This
-	 * is the number RISO_SENTINEL_POLL_SECS must cover.
-	 */
+     * Poll for the sentinel WHILE STILL HOLDING the read lock.  Apply is
+     * sequential, so the sentinel becoming visible here proves the trigger
+     * transaction was applied -- i.e. apply was NOT blocked by our lock.
+     *
+     * With the fix present this poll is EXPECTED to time out.  That is the
+     * correct behaviour, and the timeout is therefore part of the normal
+     * run cost, not a failure.
+     *
+     * apply_ms is measured from trigger_done, NOT from read #1: read #1
+     * happens before the master has even finished replicating the filler
+     * records, so timing from there would measure setup, not apply.  This
+     * is the number RISO_SENTINEL_POLL_SECS must cover.
+     */
     t_apply_ms = now_ms();
     sentinel_while_holding = 0;
     for (i = 0; i < RISO_SENTINEL_POLL_SECS * 100; i++) {
@@ -708,10 +708,10 @@ static int run_client(const char *home, const char *host, int port)
     vlog("client: reader committed, read lock released");
 
     /*
-	 * ANTI-VACUOUS CHECK.  Now that the lock is gone, apply must get
-	 * through and the new value must appear.  If it never does, this run
-	 * observed nothing and is INCONCLUSIVE -- not a pass.
-	 */
+     * ANTI-VACUOUS CHECK.  Now that the lock is gone, apply must get
+     * through and the new value must appear.  If it never does, this run
+     * observed nothing and is INCONCLUSIVE -- not a pass.
+     */
     v3 = v2;
     for (i = 0; i < wait_secs * 10; i++) {
         if (riso_get(db, NULL, RISO_WKEY, &v3) == 0 && v3 == RISO_NEWVAL)
@@ -721,16 +721,16 @@ static int run_client(const char *home, const char *host, int port)
     vlog("client: after release %s = %d", RISO_WKEY, v3);
 
     /*
-	 * VERDICT.
-	 *
-	 * ANOMALY	 second read changed under a held read lock: apply
-	 *		 modified a page it did not lock (issue #140's client
-	 *		 consequence).
-	 * INCONCLUSIVE	 the update never became visible at all, so the decisive
-	 *		 code path was not reached.  Never a pass.
-	 * PASS		 the reads agreed AND the update landed once the lock
-	 *		 was released -- apply respected the lock.
-	 */
+     * VERDICT.
+     *
+     * ANOMALY	 second read changed under a held read lock: apply
+     *		 modified a page it did not lock (issue #140's client
+     *		 consequence).
+     * INCONCLUSIVE	 the update never became visible at all, so the decisive
+     *		 code path was not reached.  Never a pass.
+     * PASS		 the reads agreed AND the update landed once the lock
+     *		 was released -- apply respected the lock.
+     */
     verdict_fail = 0;
     if (v2 != v1) {
         printf("CLIENT: RESULT verdict=ANOMALY v1=%d v2=%d v3=%d "

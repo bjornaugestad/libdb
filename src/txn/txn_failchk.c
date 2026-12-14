@@ -39,15 +39,15 @@ retry:
     SH_TAILQ_FOREACH(td, &region->active_txn, links, __txn_detail)
     {
         /*
-		 * If this is a child transaction, skip it.
-		 * The parent will take care of it.
-		 */
+         * If this is a child transaction, skip it.
+         * The parent will take care of it.
+         */
         if (td->parent != INVALID_ROFF)
             continue;
         /*
-		 * If the txn is prepared, then it does not matter
-		 * what the state of the thread is.
-		 */
+         * If the txn is prepared, then it does not matter
+         * what the state of the thread is.
+         */
         if (td->status == TXN_PREPARED)
             continue;
 

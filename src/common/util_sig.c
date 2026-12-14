@@ -35,8 +35,8 @@ static void signal_handler(int signo)
 static void set_signal(int s, int is_dflt)
 {
     /*
-	 * Use sigaction if it's available, otherwise use signal().
-	 */
+     * Use sigaction if it's available, otherwise use signal().
+     */
 #ifdef HAVE_SIGACTION
     struct sigaction sa, osa;
 
@@ -57,10 +57,10 @@ static void set_signal(int s, int is_dflt)
 void __db_util_siginit()
 {
     /*
-	 * Initialize the set of signals for which we want to clean up.
-	 * Generally, we try not to leave the shared regions locked if
-	 * we can.
-	 */
+     * Initialize the set of signals for which we want to clean up.
+     * Generally, we try not to leave the shared regions locked if
+     * we can.
+     */
 #ifdef SIGHUP
     set_signal(SIGHUP, 0);
 #endif

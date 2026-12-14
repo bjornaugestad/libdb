@@ -24,7 +24,7 @@ extern char *optarg;
 typedef HANDLE thread_t;
 #define	thread_create(thrp, attr, func, arg)                               \
     (((*(thrp) = CreateThread(NULL, 0,                                     \
-	(LPTHREAD_START_ROUTINE)(func), (arg), 0, NULL)) == NULL) ? -1 : 0)
+    (LPTHREAD_START_ROUTINE)(func), (arg), 0, NULL)) == NULL) ? -1 : 0)
 #define	thread_join(thr, statusp)                                          \
     ((WaitForSingleObject((thr), INFINITE) == WAIT_OBJECT_0) &&            \
     ((statusp == NULL) ? 0 :						   \
@@ -99,21 +99,21 @@ main(int argc, char *argv[])
     db_home_dir = "./";
 #endif
     while ((ch = getopt(argc, argv, "h:")) != EOF)
-	switch (ch) {
-	case 'h':
-	    db_home_dir = optarg;
-	    break;
-	case '?':
-	default:
-	    return (usage());
-	}
+    switch (ch) {
+    case 'h':
+        db_home_dir = optarg;
+        break;
+    case '?':
+    default:
+        return (usage());
+    }
 
     /* Create the environment */
     ret = db_env_create(&envp, 0);
     if (ret != 0) {
-	fprintf(stderr, "Error creating environment handle: %s\n",
-	    db_strerror(ret));
-	goto err;
+    fprintf(stderr, "Error creating environment handle: %s\n",
+        db_strerror(ret));
+    goto err;
     }
 
      /*
@@ -124,9 +124,9 @@ main(int argc, char *argv[])
      */
     ret = envp->set_lk_detect(envp, DB_LOCK_MINWRITE);
     if (ret != 0) {
-	fprintf(stderr, "Error setting lock detect: %s\n",
-	    db_strerror(ret));
-	goto err;
+    fprintf(stderr, "Error setting lock detect: %s\n",
+        db_strerror(ret));
+    goto err;
     }
 
     env_flags =
@@ -135,16 +135,16 @@ main(int argc, char *argv[])
       DB_INIT_LOCK  |  /* Initialize the locking subsystem */
       DB_INIT_LOG   |  /* Initialize the logging subsystem */
       DB_INIT_TXN   |  /* Initialize the transactional subsystem. This
-			* also turns on logging. */
+            * also turns on logging. */
       DB_INIT_MPOOL |  /* Initialize the memory pool (in-memory cache) */
       DB_THREAD;       /* Cause the environment to be free-threaded */
 
     /* Now actually open the environment */
     ret = envp->open(envp, db_home_dir, env_flags, 0);
     if (ret != 0) {
-	fprintf(stderr, "Error opening environment: %s\n",
-	    db_strerror(ret));
-	goto err;
+    fprintf(stderr, "Error opening environment: %s\n",
+        db_strerror(ret));
+    goto err;
     }
 
     /*
@@ -158,39 +158,39 @@ main(int argc, char *argv[])
     ret = open_db(&dbp, prog_name, file_name,
       envp, DB_DUPSORT);
     if (ret != 0)
-	goto err;
+    goto err;
 
     /* Initialize a mutex. Used to help provide thread ids. */
     (void)mutex_init(&thread_num_lock, NULL);
 
     /* Start the writer threads. */
     for (i = 0; i < NUMWRITERS; i++)
-	(void)thread_create(
-	   &writer_threads[i], NULL, writer_thread, (void *)dbp);
+    (void)thread_create(
+       &writer_threads[i], NULL, writer_thread, (void *)dbp);
 
     /* Join the writers */
     for (i = 0; i < NUMWRITERS; i++)
-	(void)thread_join(writer_threads[i], NULL);
+    (void)thread_join(writer_threads[i], NULL);
 
 err:
     /* Close our database handle, if it was opened. */
     if (dbp != NULL) {
-	ret_t = dbp->close(dbp, 0);
-	if (ret_t != 0) {
-	    fprintf(stderr, "%s database close failed: %s\n",
-		file_name, db_strerror(ret_t));
-	    ret = ret_t;
-	}
+    ret_t = dbp->close(dbp, 0);
+    if (ret_t != 0) {
+        fprintf(stderr, "%s database close failed: %s\n",
+        file_name, db_strerror(ret_t));
+        ret = ret_t;
+    }
     }
 
     /* Close our environment, if it was opened. */
     if (envp != NULL) {
-	ret_t = envp->close(envp, 0);
-	if (ret_t != 0) {
-	    fprintf(stderr, "environment close failed: %s\n",
-		db_strerror(ret_t));
-		ret = ret_t;
-	}
+    ret_t = envp->close(envp, 0);
+    if (ret_t != 0) {
+        fprintf(stderr, "environment close failed: %s\n",
+        db_strerror(ret_t));
+        ret = ret_t;
+    }
     }
 
     /* Final status message and return. */
@@ -209,8 +209,8 @@ void *
 writer_thread(void *args)
 {
     static char *key_strings[] = {
-	"key 1", "key 2", "key 3", "key 4", "key 5",
-	"key 6", "key 7", "key 8", "key 9", "key 10"
+    "key 1", "key 2", "key 3", "key 4", "key 5",
+    "key 6", "key 7", "key 8", "key 9", "key 10"
     };
     DB *dbp;
     DB_ENV *envp;
@@ -233,121 +233,121 @@ writer_thread(void *args)
 
     /* Write 50 times and then quit */
     for (i = 0; i < 50; i++) {
-	retry_count = 0; /* Used for deadlock retries */
+    retry_count = 0; /* Used for deadlock retries */
 
-	/*
-	 * Some think it is bad form to loop with a goto statement, but
-	 * we do it anyway because it is the simplest and clearest way
-	 * to achieve our abort/retry operation.
-	 */
+    /*
+     * Some think it is bad form to loop with a goto statement, but
+     * we do it anyway because it is the simplest and clearest way
+     * to achieve our abort/retry operation.
+     */
 retry:
-	/* Begin our transaction. We group multiple writes in
-	 * this thread under a single transaction so as to
-	 * (1) show that you can atomically perform multiple writes
-	 * at a time, and (2) to increase the chances of a
-	 * deadlock occurring so that we can observe our
-	 * deadlock detection at work.
-	 *
-	 * Normally we would want to avoid the potential for deadlocks,
-	 * so for this workload the correct thing would be to perform our
-	 * puts with autocommit. But that would excessively simplify our
-	 * example, so we do the "wrong" thing here instead.
-	 */
-	ret = envp->txn_begin(envp, NULL, &txn, 0);
-	if (ret != 0) {
-	    envp->err(envp, ret, "txn_begin failed");
-	    return ((void *)EXIT_FAILURE);
-	}
-	for (j = 0; j < 10; j++) {
-	    /* Set up our key and values DBTs */
-	    memset(&key, 0, sizeof(DBT));
-	    key.data = key_strings[j];
-	    key.size = (uint32_t)strlen(key_strings[j]) + 1;
+    /* Begin our transaction. We group multiple writes in
+     * this thread under a single transaction so as to
+     * (1) show that you can atomically perform multiple writes
+     * at a time, and (2) to increase the chances of a
+     * deadlock occurring so that we can observe our
+     * deadlock detection at work.
+     *
+     * Normally we would want to avoid the potential for deadlocks,
+     * so for this workload the correct thing would be to perform our
+     * puts with autocommit. But that would excessively simplify our
+     * example, so we do the "wrong" thing here instead.
+     */
+    ret = envp->txn_begin(envp, NULL, &txn, 0);
+    if (ret != 0) {
+        envp->err(envp, ret, "txn_begin failed");
+        return ((void *)EXIT_FAILURE);
+    }
+    for (j = 0; j < 10; j++) {
+        /* Set up our key and values DBTs */
+        memset(&key, 0, sizeof(DBT));
+        key.data = key_strings[j];
+        key.size = (uint32_t)strlen(key_strings[j]) + 1;
 
-	    memset(&value, 0, sizeof(DBT));
-	    payload = rand() + i;
-	    value.data = &payload;
-	    value.size = sizeof(int);
+        memset(&value, 0, sizeof(DBT));
+        payload = rand() + i;
+        value.data = &payload;
+        value.size = sizeof(int);
 
-	    /* Perform the database put. */
-	    switch (ret = dbp->put(dbp, txn, &key, &value, 0)) {
-		case 0:
-		    break;
-		/*
-		 * Our database is configured for sorted duplicates,
-		 * so there is a potential for a KEYEXIST error return.
-		 * If we get one, simply ignore it and continue on.
-		 *
-		 * Note that you will see KEYEXIST errors only after you
-		 * have run this program at least once.
-		 */
-		case DB_KEYEXIST:
-		    printf("Got keyexists.\n");
-		    break;
-		/*
-		 * Here's where we perform deadlock detection. If
-		 * DB_LOCK_DEADLOCK is returned by the put operation,
-		 * then this thread has been chosen to break a deadlock.
-		 * It must abort its operation, and optionally retry the
-		 * put.
-		 */
-		case DB_LOCK_DEADLOCK:
-		    /*
-		     * First thing that we MUST do is abort the
-		     * transaction.
-		     */
-		    (void)txn->abort(txn);
-		    /*
-		     * Now we decide if we want to retry the operation.
-		     * If we have retried less than max_retries,
-		     * increment the retry count and goto retry.
-		     */
-		    if (retry_count < max_retries) {
-			printf("Writer %i: Got DB_LOCK_DEADLOCK.\n",
-			    thread_num);
-			printf("Writer %i: Retrying write operation.\n",
-			    thread_num);
-			retry_count++;
-			goto retry;
-		    }
-		    /*
-		     * Otherwise, just give up.
-		     */
-		    printf("Writer %i: ", thread_num);
-		    printf("Got DB_LOCK_DEADLOCK and out of retries.\n");
-		    printf("Writer %i: Giving up.\n", thread_num);
-		    return ((void *)EXIT_FAILURE);
-		/*
-		 * If a generic error occurs, we simply abort the
-		 * transaction and exit the thread completely.
-		 */
-		default:
-		    envp->err(envp, ret, "db put failed");
-		    ret = txn->abort(txn);
-		    if (ret != 0)
-			envp->err(envp, ret,
-			    "txn abort failed");
-		    return ((void *)EXIT_FAILURE);
-	     } /** End case statement **/
+        /* Perform the database put. */
+        switch (ret = dbp->put(dbp, txn, &key, &value, 0)) {
+        case 0:
+            break;
+        /*
+         * Our database is configured for sorted duplicates,
+         * so there is a potential for a KEYEXIST error return.
+         * If we get one, simply ignore it and continue on.
+         *
+         * Note that you will see KEYEXIST errors only after you
+         * have run this program at least once.
+         */
+        case DB_KEYEXIST:
+            printf("Got keyexists.\n");
+            break;
+        /*
+         * Here's where we perform deadlock detection. If
+         * DB_LOCK_DEADLOCK is returned by the put operation,
+         * then this thread has been chosen to break a deadlock.
+         * It must abort its operation, and optionally retry the
+         * put.
+         */
+        case DB_LOCK_DEADLOCK:
+            /*
+             * First thing that we MUST do is abort the
+             * transaction.
+             */
+            (void)txn->abort(txn);
+            /*
+             * Now we decide if we want to retry the operation.
+             * If we have retried less than max_retries,
+             * increment the retry count and goto retry.
+             */
+            if (retry_count < max_retries) {
+            printf("Writer %i: Got DB_LOCK_DEADLOCK.\n",
+                thread_num);
+            printf("Writer %i: Retrying write operation.\n",
+                thread_num);
+            retry_count++;
+            goto retry;
+            }
+            /*
+             * Otherwise, just give up.
+             */
+            printf("Writer %i: ", thread_num);
+            printf("Got DB_LOCK_DEADLOCK and out of retries.\n");
+            printf("Writer %i: Giving up.\n", thread_num);
+            return ((void *)EXIT_FAILURE);
+        /*
+         * If a generic error occurs, we simply abort the
+         * transaction and exit the thread completely.
+         */
+        default:
+            envp->err(envp, ret, "db put failed");
+            ret = txn->abort(txn);
+            if (ret != 0)
+            envp->err(envp, ret,
+                "txn abort failed");
+            return ((void *)EXIT_FAILURE);
+         } /** End case statement **/
 
-	}   /** End for loop **/
+    }   /** End for loop **/
 
-	/*
-	 * print the number of records found in the database.
-	 * See count_records() for usage information.
-	 */
-	printf("Thread %i. Record count: %i\n", thread_num,
-	    count_records(dbp, NULL));
+    /*
+     * print the number of records found in the database.
+     * See count_records() for usage information.
+     */
+    printf("Thread %i. Record count: %i\n", thread_num,
+        count_records(dbp, NULL));
 
-	/*
-	 * If all goes well, we can commit the transaction and
-	 * exit the thread.
-	 */
-	ret = txn->commit(txn, 0);
-	if (ret != 0) {
-	    envp->err(envp, ret, "txn commit failed");
-	    return ((void *)EXIT_FAILURE);
-	}
+    /*
+     * If all goes well, we can commit the transaction and
+     * exit the thread.
+     */
+    ret = txn->commit(txn, 0);
+    if (ret != 0) {
+        envp->err(envp, ret, "txn commit failed");
+        return ((void *)EXIT_FAILURE);
+    }
     }
     return ((void *)EXIT_SUCCESS);
 }
@@ -384,38 +384,38 @@ count_records(DB *dbp, DB_TXN *txn)
 
     /* Get the cursor */
     ret = dbp->cursor(dbp, txn, &cursorp,
-	DB_READ_UNCOMMITTED);
+    DB_READ_UNCOMMITTED);
     if (ret != 0) {
-	dbp->err(dbp, ret,
-	  "count_records: cursor open failed.");
-	goto cursor_err;
+    dbp->err(dbp, ret,
+      "count_records: cursor open failed.");
+    goto cursor_err;
     }
 
     /* Get the key DBT used for the database read */
     memset(&key, 0, sizeof(DBT));
     memset(&value, 0, sizeof(DBT));
     do {
-	ret = cursorp->get(cursorp, &key, &value, DB_NEXT);
-	switch (ret) {
-	    case 0:
-		count++;
-		break;
-	    case DB_NOTFOUND:
-		break;
-	    default:
-		dbp->err(dbp, ret,
-		    "Count records unspecified error");
-		goto cursor_err;
-	}
+    ret = cursorp->get(cursorp, &key, &value, DB_NEXT);
+    switch (ret) {
+        case 0:
+        count++;
+        break;
+        case DB_NOTFOUND:
+        break;
+        default:
+        dbp->err(dbp, ret,
+            "Count records unspecified error");
+        goto cursor_err;
+    }
     } while (ret == 0);
 
 cursor_err:
     if (cursorp != NULL) {
-	ret = cursorp->close(cursorp);
-	if (ret != 0) {
-	    dbp->err(dbp, ret,
-		"count_records: cursor close failed.");
-	}
+    ret = cursorp->close(cursorp);
+    if (ret != 0) {
+        dbp->err(dbp, ret,
+        "count_records: cursor close failed.");
+    }
     }
 
     return count;
@@ -433,40 +433,40 @@ open_db(DB **dbpp, const char *progname, const char *file_name,
     /* Initialize the DB handle */
     ret = db_create(&dbp, envp, 0);
     if (ret != 0) {
-	fprintf(stderr, "%s: %s\n", progname,
-		db_strerror(ret));
-	return EXIT_FAILURE;
+    fprintf(stderr, "%s: %s\n", progname,
+        db_strerror(ret));
+    return EXIT_FAILURE;
     }
 
     /* Point to the memory malloc'd by db_create() */
     *dbpp = dbp;
 
     if (extra_flags != 0) {
-	ret = dbp->set_flags(dbp, extra_flags);
-	if (ret != 0) {
-	    dbp->err(dbp, ret,
-		"open_db: Attempt to set extra flags failed.");
-	    return EXIT_FAILURE;
-	}
+    ret = dbp->set_flags(dbp, extra_flags);
+    if (ret != 0) {
+        dbp->err(dbp, ret,
+        "open_db: Attempt to set extra flags failed.");
+        return EXIT_FAILURE;
+    }
     }
 
     /* Now open the database */
     open_flags = DB_CREATE              | /* Allow database creation */
-		 DB_READ_UNCOMMITTED    | /* Allow dirty reads */
-		 DB_AUTO_COMMIT         | /* Allow autocommit */
- 		 DB_THREAD;   /* Cause the database to be free-threaded */
+         DB_READ_UNCOMMITTED    | /* Allow dirty reads */
+         DB_AUTO_COMMIT         | /* Allow autocommit */
+          DB_THREAD;   /* Cause the database to be free-threaded */
 
     ret = dbp->open(dbp,        /* Pointer to the database */
-		    NULL,       /* Txn pointer */
-		    file_name,  /* File name */
-		    NULL,       /* Logical db name */
-		    DB_BTREE,   /* Database type (using btree) */
-		    open_flags, /* Open flags */
-		    0);         /* File mode. Using defaults */
+            NULL,       /* Txn pointer */
+            file_name,  /* File name */
+            NULL,       /* Logical db name */
+            DB_BTREE,   /* Database type (using btree) */
+            open_flags, /* Open flags */
+            0);         /* File mode. Using defaults */
     if (ret != 0) {
-	dbp->err(dbp, ret, "Database '%s' open failed",
-	    file_name);
-	return EXIT_FAILURE;
+    dbp->err(dbp, ret, "Database '%s' open failed",
+        file_name);
+    return EXIT_FAILURE;
     }
     return EXIT_SUCCESS;
 }

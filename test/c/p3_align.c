@@ -94,14 +94,14 @@ static void stage_write(unsigned int w_off, const unsigned char *addr, unsigned 
     unsigned int base, head, n, off, total;
 
     /*
-	 * The real function's stack contents at this address are indeterminate,
-	 * so the model must represent "arbitrary", not "whatever the previous
-	 * call left".  Without this poison, dropping the read-back below still
-	 * passed every check -- stagebuf lands at the same stack address each
-	 * call and happened to still hold the block we wanted.  That mutant is
-	 * the one that would corrupt already-durable log bytes, so the test must
-	 * be able to see it.
-	 */
+     * The real function's stack contents at this address are indeterminate,
+     * so the model must represent "arbitrary", not "whatever the previous
+     * call left".  Without this poison, dropping the read-back below still
+     * passed every check -- stagebuf lands at the same stack address each
+     * call and happened to still hold the block we wanted.  That mutant is
+     * the one that would corrupt already-durable log bytes, so the test must
+     * be able to see it.
+     */
     memset(stagebuf, 0xA5, sizeof(stagebuf));
 
     base = w_off & ~(unsigned int)(BLOCK - 1);

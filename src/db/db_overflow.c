@@ -86,11 +86,11 @@ int __db_goff(DBC *dbc, DBT *dbt, uint32_t tlen, db_pgno_t pgno, void **bpp, uin
     txn = dbc->txn;
 
     /*
-	 * Check if the buffer is big enough; if it is not and we are
-	 * allowed to malloc space, then we'll malloc it.  If we are
-	 * not (DB_DBT_USERMEM), then we'll set the dbt and return
-	 * appropriately.
-	 */
+     * Check if the buffer is big enough; if it is not and we are
+     * allowed to malloc space, then we'll malloc it.  If we are
+     * not (DB_DBT_USERMEM), then we'll set the dbt and return
+     * appropriately.
+     */
     if (F_ISSET(dbt, DB_DBT_PARTIAL)) {
         start = dbt->doff;
         if (start > tlen)
@@ -105,11 +105,11 @@ int __db_goff(DBC *dbc, DBT *dbt, uint32_t tlen, db_pgno_t pgno, void **bpp, uin
     }
 
     /*
-	 * If the caller has not requested any data, return success. This
-	 * "early-out" also avoids setting up the streaming optimization when
-	 * no page would be retrieved. If it were removed, the streaming code
-	 * should only initialize when needed is not 0.
-	 */
+     * If the caller has not requested any data, return success. This
+     * "early-out" also avoids setting up the streaming optimization when
+     * no page would be retrieved. If it were removed, the streaming code
+     * should only initialize when needed is not 0.
+     */
     if (needed == 0) {
         dbt->size = 0;
         return 0;
@@ -155,9 +155,9 @@ skip_alloc:
     }
 
     /*
-	 * Step through the linked list of pages, copying the data on each
-	 * one into the buffer.  Never copy more than the total data length.
-	 */
+     * Step through the linked list of pages, copying the data on each
+     * one into the buffer.  Never copy more than the total data length.
+     */
     dbt->size = needed;
     for (p = dbt->data; pgno != PGNO_INVALID && needed > 0;) {
         if ((ret = __memp_fget(mpf, &pgno, ip, txn, 0, &h)) != 0)
@@ -165,10 +165,10 @@ skip_alloc:
         DB_ASSERT(env, TYPE(h) == P_OVERFLOW);
 
         /*
-		 * The page and its data length come from an untrusted file:
-		 * a non-overflow page or an OV_LEN that runs past the page's
-		 * data area would make the memcpy below read off the page.
-		 */
+         * The page and its data length come from an untrusted file:
+         * a non-overflow page or an OV_LEN that runs past the page's
+         * data area would make the memcpy below read off the page.
+         */
         if (TYPE(h) != P_OVERFLOW || OV_LEN(h) > P_MAXSPACE(dbp, dbp->pgsize)) {
             (void)__memp_fput(mpf, ip, h, dbp->priority);
             return DB_PAGE_NOTFOUND;
@@ -186,11 +186,11 @@ skip_alloc:
                 bytes = needed;
             if (F_ISSET(dbt, DB_DBT_USERCOPY)) {
                 /*
-				 * The offset into the DBT is the total size
-				 * less the amount of data still needed.  Care
-				 * needs to be taken if doing a partial copy
-				 * beginning at an offset other than 0.
-				 */
+                 * The offset into the DBT is the total size
+                 * less the amount of data still needed.  Care
+                 * needs to be taken if doing a partial copy
+                 * beginning at an offset other than 0.
+                 */
                 if ((ret = env->dbt_usercopy(dbt, dbt->size - needed, src, bytes,
                                              DB_USERCOPY_SETDATA)) != 0) {
                     (void)__memp_fput(mpf, ip, h, dbp->priority);
@@ -231,10 +231,10 @@ int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
     int ret, t_ret;
 
     /*
-	 * Allocate pages and copy the key/data item into them.  Calculate the
-	 * number of bytes we get for pages we fill completely with a single
-	 * item.
-	 */
+     * Allocate pages and copy the key/data item into them.  Calculate the
+     * number of bytes we get for pages we fill completely with a single
+     * item.
+     */
     dbp = dbc->dbp;
     lastp = NULL;
     mpf = dbp->mpf;
@@ -243,9 +243,9 @@ int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
     sz = dbt->size;
 
     /*
-	 * Check whether we are streaming at the end of the overflow item.
-	 * If so, the last pgno and offset will be cached in the cursor.
-	 */
+     * Check whether we are streaming at the end of the overflow item.
+     * If so, the last pgno and offset will be cached in the cursor.
+     */
     if (F_ISSET(dbt, DB_DBT_STREAMING)) {
         tlen = dbt->size - dbt->dlen;
         pgno = dbc->internal->stream_curr_pgno;
@@ -254,9 +254,9 @@ int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
             return ret;
 
         /*
-		 * Calculate how much we can write on the last page of the
-		 * overflow item.
-		 */
+         * Calculate how much we can write on the last page of the
+         * overflow item.
+         */
         DB_ASSERT(dbp->env, OV_LEN(lastp) == (tlen - dbc->internal->stream_off));
         space = pagespace - OV_LEN(lastp);
 
@@ -285,17 +285,17 @@ int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
     ret = 0;
     for (; sz > 0; p += pagespace, sz -= pagespace) {
         /*
-		 * Reduce pagespace so we terminate the loop correctly and
-		 * don't copy too much data.
-		 */
+         * Reduce pagespace so we terminate the loop correctly and
+         * don't copy too much data.
+         */
         if (sz < pagespace)
             pagespace = sz;
 
         /*
-		 * Allocate and initialize a new page and copy all or part of
-		 * the item onto the page.  If sz is less than pagespace, we
-		 * have a partial record.
-		 */
+         * Allocate and initialize a new page and copy all or part of
+         * the item onto the page.  If sz is less than pagespace, we
+         * have a partial record.
+         */
         if ((ret = __db_new(dbc, P_OVERFLOW, NULL, &pagep)) != 0)
             break;
         if (DBC_LOGGING(dbc)) {
@@ -321,11 +321,11 @@ int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
         memcpy((uint8_t *)pagep + P_OVERHEAD(dbp), p, pagespace);
 
         /*
-		 * If this is the first entry, update the user's info and
-		 * initialize the cursor to allow for streaming of subsequent
-		 * updates.  Otherwise, update the entry on the last page
-		 * filled in and release that page.
-		 */
+         * If this is the first entry, update the user's info and
+         * initialize the cursor to allow for streaming of subsequent
+         * updates.  Otherwise, update the entry on the last page
+         * filled in and release that page.
+         */
         if (lastp == NULL) {
             *pgnop = PGNO(pagep);
             dbc->internal->stream_start_pgno = dbc->internal->stream_curr_pgno = *pgnop;
@@ -381,14 +381,14 @@ int __db_ovref(DBC *dbc, db_pgno_t pgno)
         LSN_NOT_LOGGED(LSN(h));
 
     /*
-	 * In BDB releases before 4.5, the overflow reference counts were
-	 * incremented when an overflow item was split onto an internal
-	 * page.  There was a lock race in that code, and rather than fix
-	 * the race, we changed BDB to copy overflow items when splitting
-	 * them onto internal pages.  The code to decrement reference
-	 * counts remains so databases already in the field continue to
-	 * work.
-	 */
+     * In BDB releases before 4.5, the overflow reference counts were
+     * incremented when an overflow item was split onto an internal
+     * page.  There was a lock race in that code, and rather than fix
+     * the race, we changed BDB to copy overflow items when splitting
+     * them onto internal pages.  The code to decrement reference
+     * counts remains so databases already in the field continue to
+     * work.
+     */
     --OV_REF(h);
 
     return (__memp_fput(mpf, dbc->thread_info, h, dbc->priority));
@@ -418,9 +418,9 @@ int __db_doff(DBC *dbc, db_pgno_t pgno)
 
         DB_ASSERT(dbp->env, TYPE(pagep) == P_OVERFLOW);
         /*
-		 * If it's referenced by more than one key/data item,
-		 * decrement the reference count and return.
-		 */
+         * If it's referenced by more than one key/data item,
+         * decrement the reference count and return.
+         */
         if (OV_REF(pagep) > 1) {
             (void)__memp_fput(mpf, dbc->thread_info, pagep, dbc->priority);
             return (__db_ovref(dbc, pgno));
@@ -488,9 +488,9 @@ int __db_moff(DBC *dbc, const DBT *dbt, db_pgno_t pgno, uint32_t tlen,
     mpf = dbp->mpf;
 
     /*
-	 * If there is a user-specified comparison function, build a
-	 * contiguous copy of the key, and call it.
-	 */
+     * If there is a user-specified comparison function, build a
+     * contiguous copy of the key, and call it.
+     */
     if (cmpfunc != NULL) {
         memset(&local_dbt, 0, sizeof(local_dbt));
         buf = NULL;
@@ -586,9 +586,9 @@ int __db_coff(DBC *dbc, const DBT *dbt, const DBT *match,
     max_data = (dbt_len < match_len ? dbt_len : match_len);
 
     /*
-	 * If there is a custom comparator, fully resolve both DBTs.
-	 * Then call the users comparator.
-	 */
+     * If there is a custom comparator, fully resolve both DBTs.
+     * Then call the users comparator.
+     */
     if (cmpfunc != NULL) {
         memset(&local_key, 0, sizeof(local_key));
         memset(&local_match, 0, sizeof(local_match));
@@ -644,9 +644,9 @@ err1:
     }
 
     /* If a lexicographic mismatch was found, then the result has already
-	 * been returned. If the DBTs matched, consider the lengths of the
-	 * items, and return appropriately.
-	 */
+     * been returned. If the DBTs matched, consider the lengths of the
+     * items, and return appropriately.
+     */
     if (dbt_len > match_len) /* DBT is longer than the match key. */
         *cmpp = 1;
     else if (match_len > dbt_len) /* DBT is shorter than the match key. */

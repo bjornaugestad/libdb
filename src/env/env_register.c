@@ -138,21 +138,21 @@ int __envreg_register(ENV *env, int *need_recoveryp, uint32_t flags)
         goto err;
 
     /*
-	 * Wait for an exclusive lock on the file.
-	 *
-	 * !!!
-	 * We're locking bytes that don't yet exist, but that's OK as far as
-	 * I know.
-	 */
+     * Wait for an exclusive lock on the file.
+     *
+     * !!!
+     * We're locking bytes that don't yet exist, but that's OK as far as
+     * I know.
+     */
     if ((ret = REGISTRY_EXCL_LOCK(env, 0)) != 0)
         goto err;
 
     /*
-	 * If the file size is 0, initialize the file.
-	 *
-	 * Run recovery if we create the file, that means we can clean up the
-	 * system by removing the registry file and restarting the application.
-	 */
+     * If the file size is 0, initialize the file.
+     *
+     * Run recovery if we create the file, that means we can clean up the
+     * system by removing the registry file and restarting the application.
+     */
     if ((ret = __os_ioinfo(env, pp, dbenv->registry, &mbytes, &bytes, NULL)) != 0)
         goto err;
     if (mbytes == 0 && bytes == 0) {
@@ -166,10 +166,10 @@ int __envreg_register(ENV *env, int *need_recoveryp, uint32_t flags)
         goto err;
 
     /*
-	 * Release our exclusive lock if we don't need to run recovery.  If
-	 * we need to run recovery, ENV->open will call back into register
-	 * code once recovery has completed.
-	 */
+     * Release our exclusive lock if we don't need to run recovery.  If
+     * we need to run recovery, ENV->open will call back into register
+     * code once recovery has completed.
+     */
     if (*need_recoveryp == 0 && (ret = REGISTRY_EXCL_UNLOCK(env)) != 0)
         goto err;
 
@@ -178,9 +178,9 @@ err:
         *need_recoveryp = 0;
 
         /*
-		 * !!!
-		 * Closing the file handle must release all of our locks.
-		 */
+         * !!!
+         * Closing the file handle must release all of our locks.
+         */
         if (dbenv->registry != NULL)
             (void)__os_closehandle(env, dbenv->registry);
         dbenv->registry = NULL;
@@ -224,20 +224,20 @@ static int __envreg_add(ENV *env, int *need_recoveryp, uint32_t flags)
 #if DB_ENVREG_KILL_ALL
     if (0) {
 kill_all: /*
-		 * A second pass through the file, this time killing any
-		 * processes still running.
-		 */
+         * A second pass through the file, this time killing any
+         * processes still running.
+         */
         if ((ret = __os_seek(env, dbenv->registry, 0, 0, 0)) != 0)
             return ret;
     }
 #endif
 
     /*
-	 * Read the file.  Skip empty slots, and check that a lock is held
-	 * for any allocated slots.  An allocated slot which we can lock
-	 * indicates a process died holding a handle and recovery needs to
-	 * be run.
-	 */
+     * Read the file.  Skip empty slots, and check that a lock is held
+     * for any allocated slots.  An allocated slot which we can lock
+     * indicates a process died holding a handle and recovery needs to
+     * be run.
+     */
     for (lcnt = 0;; ++lcnt) {
         if ((ret = __os_read(env, dbenv->registry, buf, PID_LEN, &nr)) != 0)
             return ret;
@@ -245,10 +245,10 @@ kill_all: /*
             break;
 
         /*
-		 * A partial record at the end of the file is possible if a
-		 * previously un-registered process was interrupted while
-		 * registering.
-		 */
+         * A partial record at the end of the file is possible if a
+         * previously un-registered process was interrupted while
+         * registering.
+         */
         if (nr != PID_LEN) {
             need_recovery = 1;
             break;
@@ -261,11 +261,11 @@ kill_all: /*
         }
 
         /*
-		 * !!!
-		 * DB_REGISTER is implemented using per-process locking, only
-		 * a single ENV handle may be open per process.  Enforce
-		 * that restriction.
-		 */
+         * !!!
+         * DB_REGISTER is implemented using per-process locking, only
+         * a single ENV handle may be open per process.  Enforce
+         * that restriction.
+         */
         if (memcmp(buf, pid_buf, PID_LEN) == 0) {
             __db_errx(
                 env,
@@ -310,12 +310,12 @@ kill_all: /*
     }
 
     /*
-	 * If we have to perform recovery...
-	 *
-	 * Mark all slots empty.  Registry ignores empty slots we can't lock,
-	 * so it doesn't matter if any of the processes are in the middle of
-	 * exiting Berkeley DB -- they'll discard their lock when they exit.
-	 */
+     * If we have to perform recovery...
+     *
+     * Mark all slots empty.  Registry ignores empty slots we can't lock,
+     * so it doesn't matter if any of the processes are in the middle of
+     * exiting Berkeley DB -- they'll discard their lock when they exit.
+     */
     if (need_recovery) {
         if (FLD_ISSET(dbenv->verbose, DB_VERB_REGISTER))
             __db_msg(env, "%lu: recovery required", (u_long)pid);
@@ -329,13 +329,13 @@ kill_all: /*
                     goto sig_proc;
 
             /* The environment will already exist, so we do not
-			 * want DB_CREATE set, nor do we want any recovery at
-			 * this point.  No need to put values back as flags is
-			 * passed in by value.  Save original dbenv flags in
-			 * case we need to recover/remove existing environment.
-			 * Set DB_ENV_FAILCHK before attach to help ensure we
-			 * dont block on a mutex held by the dead process.
-			 */
+             * want DB_CREATE set, nor do we want any recovery at
+             * this point.  No need to put values back as flags is
+             * passed in by value.  Save original dbenv flags in
+             * case we need to recover/remove existing environment.
+             * Set DB_ENV_FAILCHK before attach to help ensure we
+             * dont block on a mutex held by the dead process.
+             */
             LF_CLR(DB_CREATE | DB_RECOVER | DB_RECOVER_FATAL);
             orig_flags = dbenv->flags;
             F_SET(dbenv, DB_ENV_FAILCHK);
@@ -371,9 +371,9 @@ sig_proc:
             infop = env->reginfo;
             renv = infop->primary;
             /* Indicate DB_REGSITER panic.  Also, set environment
-			 * panic as this is the panic trigger mechanism in
-			 * the code that everything looks for.
-			 */
+             * panic as this is the panic trigger mechanism in
+             * the code that everything looks for.
+             */
             renv->reg_panic = 1;
             renv->panic = 1;
             (void)__env_detach(env, 0);
@@ -388,13 +388,13 @@ sig_proc:
         end = (off_t)mbytes * MEGABYTE + bytes;
 
         /*
-		 * Seek to the beginning of the file and overwrite slots to
-		 * the end of the file.
-		 *
-		 * It's possible for there to be a partial entry at the end of
-		 * the file if a process died when trying to register.  If so,
-		 * correct for it and overwrite it as well.
-		 */
+         * Seek to the beginning of the file and overwrite slots to
+         * the end of the file.
+         *
+         * It's possible for there to be a partial entry at the end of
+         * the file if a process died when trying to register.  If so,
+         * correct for it and overwrite it as well.
+         */
         if ((ret = __os_seek(env, dbenv->registry, 0, 0, 0)) != 0)
             return ret;
         for (lcnt = 0; lcnt < ((u_int)end / PID_LEN + ((u_int)end % PID_LEN == 0 ? 0 : 1));
@@ -419,9 +419,9 @@ sig_proc:
     }
 
     /*
-	 * Seek to the first process slot and add ourselves to the first empty
-	 * slot we can lock.
-	 */
+     * Seek to the first process slot and add ourselves to the first empty
+     * slot we can lock.
+     */
 add:
     if ((ret = __os_seek(env, dbenv->registry, 0, 0, 0)) != 0)
         return ret;
@@ -467,38 +467,38 @@ int __envreg_unregister(ENV *env, int recovery_failed)
     ret = 0;
 
     /*
-	 * If recovery failed, we want to drop our locks and return, but still
-	 * make sure any subsequent process doesn't decide everything is just
-	 * fine and try to get into the database environment.  In the case of
-	 * an error, discard our locks, but leave our slot filled-in.
-	 */
+     * If recovery failed, we want to drop our locks and return, but still
+     * make sure any subsequent process doesn't decide everything is just
+     * fine and try to get into the database environment.  In the case of
+     * an error, discard our locks, but leave our slot filled-in.
+     */
     if (recovery_failed)
         goto err;
 
     /*
-	 * Why isn't an exclusive lock necessary to discard a ENV handle?
-	 *
-	 * We mark our process ID slot empty before we discard the process slot
-	 * lock, and threads of control reviewing the register file ignore any
-	 * slots which they can't lock.
-	 */
+     * Why isn't an exclusive lock necessary to discard a ENV handle?
+     *
+     * We mark our process ID slot empty before we discard the process slot
+     * lock, and threads of control reviewing the register file ignore any
+     * slots which they can't lock.
+     */
     if ((ret = __os_seek(env, dbenv->registry, 0, 0, dbenv->registry_off)) != 0 ||
         (ret = __os_write(env, dbenv->registry, PID_EMPTY, PID_LEN, &nw)) != 0)
         goto err;
 
     /*
-	 * !!!
-	 * This code assumes that closing the file descriptor discards all
-	 * held locks.
-	 *
-	 * !!!
-	 * There is an ordering problem here -- in the case of a process that
-	 * failed in recovery, we're unlocking both the exclusive lock and our
-	 * slot lock.  If the OS unlocked the exclusive lock and then allowed
-	 * another thread of control to acquire the exclusive lock before also
-	 * also releasing our slot lock, we could race.  That can't happen, I
-	 * don't think.
-	 */
+     * !!!
+     * This code assumes that closing the file descriptor discards all
+     * held locks.
+     *
+     * !!!
+     * There is an ordering problem here -- in the case of a process that
+     * failed in recovery, we're unlocking both the exclusive lock and our
+     * slot lock.  If the OS unlocked the exclusive lock and then allowed
+     * another thread of control to acquire the exclusive lock before also
+     * also releasing our slot lock, we could race.  That can't happen, I
+     * don't think.
+     */
 err:
     if ((t_ret = __os_closehandle(env, dbenv->registry)) != 0 && ret == 0)
         ret = t_ret;
@@ -563,10 +563,10 @@ int __envreg_isalive(DB_ENV *dbenv, pid_t pid,
     if (DB_GLOBAL(active_pids) == NULL || DB_GLOBAL(num_active_pids) == 0 || dbenv == NULL)
         return 0;
     /*
-	 * bsearch returns a pointer to an entry in active_pids if a match
-	 * is found on pid, else no match found it returns NULL.   This
-	 * routine will return a 1 if a match is found, else a 0.
-	 */
+     * bsearch returns a pointer to an entry in active_pids if a match
+     * is found on pid, else no match found it returns NULL.   This
+     * routine will return a 1 if a match is found, else a 0.
+     */
     if (bsearch(&pid, DB_GLOBAL(active_pids), DB_GLOBAL(num_active_pids), sizeof(pid_t),
                 __envreg_pid_compare))
         return 1;
@@ -594,10 +594,10 @@ static int __envreg_create_active_pid(ENV *env, char *my_pid)
     ret = 0;
 
     /*
-	 * Walk through DB_REGISTER file, we grab pid entries that are locked
-	 * as those represent processes that are still alive.   Ignore empty
-	 * slots, or those that are unlocked.
-	 */
+     * Walk through DB_REGISTER file, we grab pid entries that are locked
+     * as those represent processes that are still alive.   Ignore empty
+     * slots, or those that are unlocked.
+     */
     if ((ret = __os_seek(env, dbenv->registry, 0, 0, 0)) != 0)
         return ret;
     for (lcnt = 0;; ++lcnt) {
@@ -636,10 +636,10 @@ static int __envreg_create_active_pid(ENV *env, char *my_pid)
                 DB_GLOBAL(size_active_pids) = tmpsize;
 
                 /*
-				 * The process getting here has not been added
-				 * to the DB_REGISTER file yet, so include it
-				 * as the first item in array
-				 */
+                 * The process getting here has not been added
+                 * to the DB_REGISTER file yet, so include it
+                 * as the first item in array
+                 */
                 if (DB_GLOBAL(num_active_pids) == 0) {
                     pid = (pid_t)strtoul(my_pid, NULL, 10);
                     DB_GLOBAL(active_pids)

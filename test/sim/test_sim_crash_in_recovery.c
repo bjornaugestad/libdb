@@ -252,10 +252,10 @@ char *argv[];
     }
 
     /*
-	 * Learn how many recovery I/O ops a FULL recovery does (uncrashed),
-	 * so we can sweep crash points across the whole pass.  This mutates
-	 * HOME, so restore afterward.
-	 */
+     * Learn how many recovery I/O ops a FULL recovery does (uncrashed),
+     * so we can sweep crash points across the whole pass.  This mutates
+     * HOME, so restore afterward.
+     */
     rc = sim_recover_child(seed, HOME, 0, &full_ticks);
     if (rc != 0) {
         fprintf(stderr,
@@ -282,8 +282,8 @@ char *argv[];
 
     if (full_ticks == 0) {
         /* Nothing to interrupt -- still a pass (recovery was trivial),
-		 * but note it so a regression that stops doing recovery I/O
-		 * during a real workload is visible. */
+         * but note it so a regression that stops doing recovery I/O
+         * during a real workload is visible. */
         printf("test_sim_crash_in_recovery: PASS -- recovery did no "
                "interruptible I/O this seed (nothing to crash)\n");
         (void)sim_fresh_home(save);
@@ -291,10 +291,10 @@ char *argv[];
     }
 
     /*
-	 * Sweep crash points across the recovery pass.  For each, restore
-	 * the dirty env, crash recovery at op c, then finish recovery, then
-	 * fingerprint -- must equal the reference.
-	 */
+     * Sweep crash points across the recovery pass.  For each, restore
+     * the dirty env, crash recovery at op c, then finish recovery, then
+     * fingerprint -- must equal the reference.
+     */
     for (c = 1; c <= full_ticks; c++) {
         if (restore_home(save) != 0)
             return EXIT_FAILURE;
@@ -332,10 +332,10 @@ char *argv[];
     }
 
     /*
-	 * Stacked reboot loop: crash recovery twice in a row (at two
-	 * different points), THEN finish -- convergence must survive
-	 * multiple interruptions, not just one.
-	 */
+     * Stacked reboot loop: crash recovery twice in a row (at two
+     * different points), THEN finish -- convergence must survive
+     * multiple interruptions, not just one.
+     */
     if (full_ticks >= 2) {
         unsigned long c1 = 1 + (full_ticks / 3);
         unsigned long c2 = 1 + (full_ticks / 2);

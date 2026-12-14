@@ -64,11 +64,11 @@ static int __db_vrfy_walkpages __P((DB *, VRFY_DBINFO *, void *, int (*)(void *,
 int __db_verify_pp(DB *dbp, const char *file, const char *database, FILE *outfile, uint32_t flags)
 {
     /*
-	 * __db_verify_pp is a wrapper to __db_verify_internal, which lets
-	 * us pass appropriate equivalents to FILE * in from the non-C APIs.
-	 * That's why the usual ENV_ENTER macros are in __db_verify_internal,
-	 * not here.
-	 */
+     * __db_verify_pp is a wrapper to __db_verify_internal, which lets
+     * us pass appropriate equivalents to FILE * in from the non-C APIs.
+     * That's why the usual ENV_ENTER macros are in __db_verify_internal,
+     * not here.
+     */
     return (__db_verify_internal(dbp, file, database, outfile, __db_pr_callback, flags));
 }
 
@@ -120,13 +120,13 @@ static int __db_verify_arg(DB *dbp, const char *dname, void *handle, uint32_t fl
         return ret;
 
     /*
-	 * DB_SALVAGE is mutually exclusive with the other flags except
-	 * DB_AGGRESSIVE, DB_PRINTABLE.
-	 *
-	 * DB_AGGRESSIVE and DB_PRINTABLE are only meaningful when salvaging.
-	 *
-	 * DB_SALVAGE requires an output stream.
-	 */
+     * DB_SALVAGE is mutually exclusive with the other flags except
+     * DB_AGGRESSIVE, DB_PRINTABLE.
+     *
+     * DB_AGGRESSIVE and DB_PRINTABLE are only meaningful when salvaging.
+     *
+     * DB_SALVAGE requires an output stream.
+     */
     if (LF_ISSET(DB_SALVAGE)) {
         if (LF_ISSET(~(DB_AGGRESSIVE | DB_PRINTABLE | DB_SALVAGE)))
             return (__db_ferr(env, "DB->verify", 1));
@@ -138,9 +138,9 @@ static int __db_verify_arg(DB *dbp, const char *dname, void *handle, uint32_t fl
         return (__db_ferr(env, "DB->verify", 1));
 
     /*
-	 * DB_ORDERCHKONLY is mutually exclusive with DB_SALVAGE and
-	 * DB_NOORDERCHK, and requires a database name.
-	 */
+     * DB_ORDERCHKONLY is mutually exclusive with DB_SALVAGE and
+     * DB_NOORDERCHK, and requires a database name.
+     */
     if ((ret = __db_fcchk(env, "DB->verify", flags, DB_ORDERCHKONLY, DB_SALVAGE | DB_NOORDERCHK)) !=
         0)
         return ret;
@@ -191,22 +191,22 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
         dbp->db_feedback(dbp, DB_VERIFY, 0);
 
     /*
-	 * We don't know how large the cache is, and if the database
-	 * in question uses a small page size--which we don't know
-	 * yet!--it may be uncomfortably small for the default page
-	 * size [#2143].  However, the things we need temporary
-	 * databases for in dbinfo are largely tiny, so using a
-	 * 1024-byte pagesize is probably not going to be a big hit,
-	 * and will make us fit better into small spaces.
-	 */
+     * We don't know how large the cache is, and if the database
+     * in question uses a small page size--which we don't know
+     * yet!--it may be uncomfortably small for the default page
+     * size [#2143].  However, the things we need temporary
+     * databases for in dbinfo are largely tiny, so using a
+     * 1024-byte pagesize is probably not going to be a big hit,
+     * and will make us fit better into small spaces.
+     */
     if ((ret = __db_vrfy_dbinfo_create(env, ip, 1024, &vdp)) != 0)
         goto err;
 
     /*
-	 * Note whether the user has requested that we use printable
-	 * chars where possible.  We won't get here with this flag if
-	 * we're not salvaging.
-	 */
+     * Note whether the user has requested that we use printable
+     * chars where possible.  We won't get here with this flag if
+     * we're not salvaging.
+     */
     if (LF_ISSET(DB_PRINTABLE))
         F_SET(vdp, SALVAGE_PRINTABLE);
 
@@ -216,16 +216,16 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
             goto err;
 
         /*
-		 * Our first order of business is to verify page 0, which is the
-		 * metadata page for the master database of subdatabases or of
-		 * the only database in the file.  We want to do this by hand
-		 * rather than just calling __db_open in case it's
-		 * corrupt--various things in __db_open might act funny.
-		 *
-		 * Once we know the metadata page is healthy, I believe that
-		 * it's safe to open the database normally and then use the page
-		 * swapping code, which makes life easier.
-		 */
+         * Our first order of business is to verify page 0, which is the
+         * metadata page for the master database of subdatabases or of
+         * the only database in the file.  We want to do this by hand
+         * rather than just calling __db_open in case it's
+         * corrupt--various things in __db_open might act funny.
+         *
+         * Once we know the metadata page is healthy, I believe that
+         * it's safe to open the database normally and then use the page
+         * swapping code, which makes life easier.
+         */
         if ((ret = __os_open(env, real_name, 0, DB_OSO_RDONLY, 0, &fhp)) != 0)
             goto err;
     } else {
@@ -241,25 +241,25 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
     }
 
     /*
-	 * We can assume at this point that dbp->pagesize and dbp->type are
-	 * set correctly, or at least as well as they can be, and that
-	 * locking, logging, and txns are not in use.  Thus we can trust
-	 * the memp code not to look at the page, and thus to be safe
-	 * enough to use.
-	 *
-	 * The dbp is not open, but the file is open in the fhp, and we
-	 * cannot assume that __db_open is safe.  Call __env_setup,
-	 * the [safe] part of __db_open that initializes the environment--
-	 * and the mpool--manually.
-	 */
+     * We can assume at this point that dbp->pagesize and dbp->type are
+     * set correctly, or at least as well as they can be, and that
+     * locking, logging, and txns are not in use.  Thus we can trust
+     * the memp code not to look at the page, and thus to be safe
+     * enough to use.
+     *
+     * The dbp is not open, but the file is open in the fhp, and we
+     * cannot assume that __db_open is safe.  Call __env_setup,
+     * the [safe] part of __db_open that initializes the environment--
+     * and the mpool--manually.
+     */
     if ((ret = __env_setup(dbp, NULL, name, subdb, TXN_INVALID, DB_ODDFILESIZE | DB_RDONLY)) != 0)
         goto err;
 
     /*
-	 * Set our name in the Queue subsystem;  we may need it later
-	 * to deal with extents.  In-memory databases are not allowed to have
-	 * extents.
-	 */
+     * Set our name in the Queue subsystem;  we may need it later
+     * to deal with extents.  In-memory databases are not allowed to have
+     * extents.
+     */
     if (dbp->type == DB_QUEUE && name != NULL && (ret = __qam_set_ext_data(dbp, name)) != 0)
         goto err;
 
@@ -267,21 +267,21 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
     F_SET(dbp, DB_AM_OPEN_CALLED);
 
     /*
-	 * Find out the page number of the last page in the database.  We'll
-	 * use this later to verify the metadata page.  We don't verify now
-	 * because the data from __db_vrfy_pagezero could be stale.
-	 */
+     * Find out the page number of the last page in the database.  We'll
+     * use this later to verify the metadata page.  We don't verify now
+     * because the data from __db_vrfy_pagezero could be stale.
+     */
     if ((ret = __memp_get_last_pgno(dbp->mpf, &vdp->last_pgno)) != 0)
         goto err;
     /*
-	 * DB_ORDERCHKONLY is a special case;  our file consists of
-	 * several subdatabases, which use different hash, bt_compare,
-	 * and/or dup_compare functions.  Consequently, we couldn't verify
-	 * sorting and hashing simply by calling DB->verify() on the file.
-	 * DB_ORDERCHKONLY allows us to come back and check those things;  it
-	 * requires a subdatabase, and assumes that everything but that
-	 * database's sorting/hashing is correct.
-	 */
+     * DB_ORDERCHKONLY is a special case;  our file consists of
+     * several subdatabases, which use different hash, bt_compare,
+     * and/or dup_compare functions.  Consequently, we couldn't verify
+     * sorting and hashing simply by calling DB->verify() on the file.
+     * DB_ORDERCHKONLY allows us to come back and check those things;  it
+     * requires a subdatabase, and assumes that everything but that
+     * database's sorting/hashing is correct.
+     */
     if (LF_ISSET(DB_ORDERCHKONLY)) {
         ret = __db_vrfy_orderchkonly(dbp, vdp, name, subdb, flags);
         goto done;
@@ -292,29 +292,29 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
         LF_CLR(DB_SALVAGE);
 
     /*
-	 * When salvaging, we use a db to keep track of whether we've seen a
-	 * given overflow or dup page in the course of traversing normal data.
-	 * If in the end we have not, we assume its key got lost and print it
-	 * with key "UNKNOWN".
-	 */
+     * When salvaging, we use a db to keep track of whether we've seen a
+     * given overflow or dup page in the course of traversing normal data.
+     * If in the end we have not, we assume its key got lost and print it
+     * with key "UNKNOWN".
+     */
     if (LF_ISSET(DB_SALVAGE)) {
         if ((ret = __db_salvage_init(vdp)) != 0)
             goto err;
 
         /*
-		 * If we're not being aggressive, salvage by walking the tree
-		 * and only printing the leaves we find.  "has_subdbs" will
-		 * indicate whether we found subdatabases.
-		 */
+         * If we're not being aggressive, salvage by walking the tree
+         * and only printing the leaves we find.  "has_subdbs" will
+         * indicate whether we found subdatabases.
+         */
         if (!LF_ISSET(DB_AGGRESSIVE) &&
             __db_salvage_all(dbp, vdp, handle, callback, flags, &has_subdbs) != 0)
             isbad = 1;
 
         /*
-		 * If we have subdatabases, flag if any keys are found that
-		 * don't belong to a subdatabase -- they'll need to have an
-		 * "__OTHER__" subdatabase header printed first.
-		 */
+         * If we have subdatabases, flag if any keys are found that
+         * don't belong to a subdatabase -- they'll need to have an
+         * "__OTHER__" subdatabase header printed first.
+         */
         if (has_subdbs) {
             F_SET(vdp, SALVAGE_PRINTHEADER);
             F_SET(vdp, SALVAGE_HASSUBDBS);
@@ -339,10 +339,10 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
         }
 
     /*
-	 * If we're salvaging, output with key UNKNOWN any overflow or dup pages
-	 * we haven't been able to put in context.  Then destroy the salvager's
-	 * state-saving database.
-	 */
+     * If we're salvaging, output with key UNKNOWN any overflow or dup pages
+     * we haven't been able to put in context.  Then destroy the salvager's
+     * state-saving database.
+     */
     if (LF_ISSET(DB_SALVAGE)) {
         if ((ret = __db_salvage_unknowns(dbp, vdp, handle, callback, flags)) != 0)
             isbad = 1;
@@ -379,13 +379,13 @@ err:
         __os_free(env, real_name);
 
     /*
-	 * DB_VERIFY_FATAL is a private error, translate to a public one.
-	 *
-	 * If we didn't find a page, it's probably a page number was corrupted.
-	 * Return the standard corruption error.
-	 *
-	 * Otherwise, if we found corruption along the way, set the return.
-	 */
+     * DB_VERIFY_FATAL is a private error, translate to a public one.
+     *
+     * If we didn't find a page, it's probably a page number was corrupted.
+     * Return the standard corruption error.
+     *
+     * Otherwise, if we found corruption along the way, set the return.
+     */
     if (ret == DB_VERIFY_FATAL || ret == DB_PAGE_NOTFOUND || (ret == 0 && isbad == 1))
         ret = DB_VERIFY_BAD;
 
@@ -416,13 +416,13 @@ static int __db_vrfy_getpagezero(DB *dbp, DB_FH *fhp, const char *name, uint8_t 
 
     if (F_ISSET(dbp, DB_AM_INMEM)) {
         /*
-		 * Now get the metadata page from the cache, if possible.  If
-		 * we're verifying an in-memory db, this is the only metadata
-		 * page we have.
-		 *
-		 *
-		 * Open the in-memory db file and get the metadata page.
-		 */
+         * Now get the metadata page from the cache, if possible.  If
+         * we're verifying an in-memory db, this is the only metadata
+         * page we have.
+         *
+         *
+         * Open the in-memory db file and get the metadata page.
+         */
         if ((ret = __memp_fcreate_pp(env->dbenv, &mpf, DB_VERIFY)) != 0)
             return ret;
         if ((ret = __memp_set_flags(mpf, DB_MPOOL_NOFILE, 1)) != 0)
@@ -444,12 +444,12 @@ mpf_err:
         }
     } else {
         /*
-		 * Seek to the metadata page.
-		 *
-		 * Note that if we're just starting a verification, dbp->pgsize
-		 * may be zero;  this is okay, as we want page zero anyway and
-		 * 0*0 == 0.
-		 */
+         * Seek to the metadata page.
+         *
+         * Note that if we're just starting a verification, dbp->pgsize
+         * may be zero;  this is okay, as we want page zero anyway and
+         * 0*0 == 0.
+         */
         if ((ret = __os_seek(env, fhp, 0, 0, 0)) != 0 ||
             (ret = __os_read(env, fhp, mbuf, DBMETASIZE, &nr)) != 0) {
             __db_err(env, ret, DB_STR_A("0520", "Metadata page %lu cannot be read", "%lu"),
@@ -508,11 +508,11 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
     }
 
     /*
-	 * Check all of the fields that we can.
-	 *
-	 * 08-11: Current page number.  Must == pgno.
-	 * Note that endianness doesn't matter--it's zero.
-	 */
+     * Check all of the fields that we can.
+     *
+     * 08-11: Current page number.  Must == pgno.
+     * Note that endianness doesn't matter--it's zero.
+     */
     if (meta->pgno != PGNO_BASE_MD) {
         isbad = 1;
         EPRINT((env, DB_STR_A("0524", "Page %lu: pgno incorrectly set to %lu", "%lu %lu"),
@@ -534,9 +534,9 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
     }
 
     /*
-	 * 16-19: Version.  Must be current;  for now, we
-	 * don't support verification of old versions.
-	 */
+     * 16-19: Version.  Must be current;  for now, we
+     * don't support verification of old versions.
+     */
     if (swapped)
         M_32_SWAP(meta->version);
     if ((dbp->type == DB_BTREE &&
@@ -556,9 +556,9 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
     }
 
     /*
-	 * 20-23: Pagesize.  Must be power of two,
-	 * greater than 512, and less than 64K.
-	 */
+     * 20-23: Pagesize.  Must be power of two,
+     * greater than 512, and less than 64K.
+     */
     if (swapped)
         M_32_SWAP(meta->pagesize);
     if (IS_VALID_PAGESIZE(meta->pagesize))
@@ -569,18 +569,18 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
                 (u_long)PGNO_BASE_MD, (u_long)meta->pagesize));
 
         /*
-		 * Now try to settle on a pagesize to use.
-		 * If the user-supplied one is reasonable,
-		 * use it;  else, guess.
-		 */
+         * Now try to settle on a pagesize to use.
+         * If the user-supplied one is reasonable,
+         * use it;  else, guess.
+         */
         if (!IS_VALID_PAGESIZE(dbp->pgsize))
             dbp->pgsize = __db_guesspgsize(env, fhp);
     }
 
     /*
-	 * 25: Page type.  Must be correct for dbp->type,
-	 * which is by now set as well as it can be.
-	 */
+     * 25: Page type.  Must be correct for dbp->type,
+     * which is by now set as well as it can be.
+     */
     /* Needs no swapping--only one byte! */
     if ((dbp->type == DB_BTREE && meta->type != P_BTREEMETA) ||
         (dbp->type == DB_HASH && meta->type != P_HASHMETA) ||
@@ -592,8 +592,8 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
     }
 
     /*
-	 * 26: Meta-flags.
-	 */
+     * 26: Meta-flags.
+     */
     if (meta->metaflags != 0) {
         if (FLD_ISSET(meta->metaflags,
                       ~(DBMETA_CHKSUM | DBMETA_PART_RANGE | DBMETA_PART_CALLBACK))) {
@@ -614,11 +614,11 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
     }
 
     /*
-	 * 28-31: Free list page number.
-	 * 32-35: Last page in database file.
-	 * We'll verify last_pgno once we open the db in the mpool;
-	 * for now, just store it.
-	 */
+     * 28-31: Free list page number.
+     * 32-35: Last page in database file.
+     * We'll verify last_pgno once we open the db in the mpool;
+     * for now, just store it.
+     */
     if (swapped)
         M_32_SWAP(meta->free);
     freelist = meta->free;
@@ -627,17 +627,17 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
     vdp->meta_last_pgno = meta->last_pgno;
 
     /*
-	 * Initialize vdp->pages to fit a single pageinfo structure for
-	 * this one page.  We'll realloc later when we know how many
-	 * pages there are.
-	 */
+     * Initialize vdp->pages to fit a single pageinfo structure for
+     * this one page.  We'll realloc later when we know how many
+     * pages there are.
+     */
     pip->pgno = PGNO_BASE_MD;
     pip->type = meta->type;
 
     /*
-	 * Signal that we still have to check the info specific to
-	 * a given type of meta page.
-	 */
+     * Signal that we still have to check the info specific to
+     * a given type of meta page.
+     */
     F_SET(pip, VRFY_INCOMPLETE);
 
     pip->free = freelist;
@@ -677,19 +677,19 @@ static int __db_vrfy_walkpages(DB *dbp, VRFY_DBINFO *vdp, void *handle,
 
     for (i = 0; i <= vdp->last_pgno; i++) {
         /*
-		 * If DB_SALVAGE is set, we inspect our database of completed
-		 * pages, and skip any we've already printed in the subdb pass.
-		 */
+         * If DB_SALVAGE is set, we inspect our database of completed
+         * pages, and skip any we've already printed in the subdb pass.
+         */
         if (LF_ISSET(DB_SALVAGE) && (__db_salvage_isdone(vdp, i) != 0))
             continue;
 
         /*
-		 * An individual page get can fail if:
-		 *  * This is a hash database, it is expected to find
-		 *    empty buckets, which don't have allocated pages. Create
-		 *    a dummy page so the verification can proceed.
-		 *  * We are salvaging, flag the error and continue.
-		 */
+         * An individual page get can fail if:
+         *  * This is a hash database, it is expected to find
+         *    empty buckets, which don't have allocated pages. Create
+         *    a dummy page so the verification can proceed.
+         *  * We are salvaging, flag the error and continue.
+         */
         if ((t_ret = __memp_fget(mpf, &i, vdp->thread_info, NULL, 0, &h)) != 0) {
             if (dbp->type == DB_HASH || (dbp->type == DB_QUEUE && F_ISSET(dbp, DB_AM_INMEM))) {
                 if ((t_ret = __db_vrfy_getpageinfo(vdp, i, &pip)) != 0)
@@ -724,10 +724,10 @@ err1:
 
         if (LF_ISSET(DB_SALVAGE)) {
             /*
-			 * We pretty much don't want to quit unless a
-			 * bomb hits.  May as well return that something
-			 * was screwy, however.
-			 */
+             * We pretty much don't want to quit unless a
+             * bomb hits.  May as well return that something
+             * was screwy, however.
+             */
             if ((t_ret = __db_salvage_pg(dbp, vdp, i, h, handle, callback, flags)) != 0) {
                 if (ret == 0)
                     ret = t_ret;
@@ -735,15 +735,15 @@ err1:
             }
         } else {
             /*
-			 * If we are not salvaging, and we get any error
-			 * other than DB_VERIFY_BAD, return immediately;
-			 * it may not be safe to proceed.  If we get
-			 * DB_VERIFY_BAD, keep going;  listing more errors
-			 * may make it easier to diagnose problems and
-			 * determine the magnitude of the corruption.
-			 *
-			 * Verify info common to all page types.
-			 */
+             * If we are not salvaging, and we get any error
+             * other than DB_VERIFY_BAD, return immediately;
+             * it may not be safe to proceed.  If we get
+             * DB_VERIFY_BAD, keep going;  listing more errors
+             * may make it easier to diagnose problems and
+             * determine the magnitude of the corruption.
+             *
+             * Verify info common to all page types.
+             */
             if (i != PGNO_BASE_MD) {
                 ret = __db_vrfy_common(dbp, vdp, h, i, flags);
                 if (ret == DB_VERIFY_BAD)
@@ -804,27 +804,27 @@ err1:
             }
 
             /*
-			 * Set up error return.
-			 */
+             * Set up error return.
+             */
             if (ret == DB_VERIFY_BAD)
                 isbad = 1;
             else if (ret != 0)
                 goto err;
 
             /*
-			 * Provide feedback to the application about our
-			 * progress.  The range 0-50% comes from the fact
-			 * that this is the first of two passes through the
-			 * database (front-to-back, then top-to-bottom).
-			 */
+             * Provide feedback to the application about our
+             * progress.  The range 0-50% comes from the fact
+             * that this is the first of two passes through the
+             * database (front-to-back, then top-to-bottom).
+             */
             if (dbp->db_feedback != NULL)
                 dbp->db_feedback(dbp, DB_VERIFY, (int)((i + 1) * 50 / (vdp->last_pgno + 1)));
         }
 
         /*
-		 * Just as with the page get, bail if and only if we're
-		 * not salvaging.
-		 */
+         * Just as with the page get, bail if and only if we're
+         * not salvaging.
+         */
         if ((t_ret = __memp_fput(mpf, vdp->thread_info, h, dbp->priority)) != 0) {
             if (ret == 0)
                 ret = t_ret;
@@ -834,9 +834,9 @@ err1:
     }
 
     /*
-	 * If we've seen a Queue metadata page, we may need to walk Queue
-	 * extent pages that won't show up between 0 and vdp->last_pgno.
-	 */
+     * If we've seen a Queue metadata page, we may need to walk Queue
+     * extent pages that won't show up between 0 and vdp->last_pgno.
+     */
     if (F_ISSET(vdp, VRFY_QMETA_SET) &&
         (t_ret = __qam_vrfy_walkqueue(dbp, vdp, handle, callback, flags)) != 0) {
         if (ret == 0)
@@ -880,25 +880,25 @@ static int __db_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, db
     pgset = vdp->pgset;
 
     /*
-	 * Providing feedback here is tricky;  in most situations,
-	 * we fetch each page one more time, but we do so in a top-down
-	 * order that depends on the access method.  Worse, we do this
-	 * recursively in btree, such that on any call where we're traversing
-	 * a subtree we don't know where that subtree is in the whole database;
-	 * worse still, any given database may be one of several subdbs.
-	 *
-	 * The solution is to decrement a counter vdp->pgs_remaining each time
-	 * we verify (and call feedback on) a page.  We may over- or
-	 * under-count, but the structure feedback function will ensure that we
-	 * never give a percentage under 50 or over 100.  (The first pass
-	 * covered the range 0-50%.)
-	 */
+     * Providing feedback here is tricky;  in most situations,
+     * we fetch each page one more time, but we do so in a top-down
+     * order that depends on the access method.  Worse, we do this
+     * recursively in btree, such that on any call where we're traversing
+     * a subtree we don't know where that subtree is in the whole database;
+     * worse still, any given database may be one of several subdbs.
+     *
+     * The solution is to decrement a counter vdp->pgs_remaining each time
+     * we verify (and call feedback on) a page.  We may over- or
+     * under-count, but the structure feedback function will ensure that we
+     * never give a percentage under 50 or over 100.  (The first pass
+     * covered the range 0-50%.)
+     */
     if (dbp->db_feedback != NULL)
         vdp->pgs_remaining = vdp->last_pgno + 1;
 
     /*
-	 * Call the appropriate function to downwards-traverse the db type.
-	 */
+     * Call the appropriate function to downwards-traverse the db type.
+     */
     switch (dbp->type) {
     case DB_BTREE:
     case DB_RECNO:
@@ -910,10 +910,10 @@ static int __db_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, db
         }
 
         /*
-		 * If we have subdatabases and we know that the database is,
-		 * thus far, sound, it's safe to walk the tree of subdatabases.
-		 * Do so, and verify the structure of the databases within.
-		 */
+         * If we have subdatabases and we know that the database is,
+         * thus far, sound, it's safe to walk the tree of subdatabases.
+         * Do so, and verify the structure of the databases within.
+         */
         if ((ret = __db_vrfy_getpageinfo(vdp, 0, &pip)) != 0)
             goto err;
         hassubs = F_ISSET(pip, VRFY_HAS_SUBDBS) ? 1 : 0;
@@ -951,11 +951,11 @@ static int __db_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, db
         }
 
         /*
-		 * Queue pages may be unreferenced and totally zeroed, if
-		 * they're empty;  queue doesn't have much structure, so
-		 * this is unlikely to be wrong in any troublesome sense.
-		 * Skip to "err".
-		 */
+         * Queue pages may be unreferenced and totally zeroed, if
+         * they're empty;  queue doesn't have much structure, so
+         * this is unlikely to be wrong in any troublesome sense.
+         * Skip to "err".
+         */
         goto err;
     case DB_UNKNOWN:
     default:
@@ -968,20 +968,20 @@ static int __db_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, db
         isbad = 1;
 
     /*
-	 * If structure checks up until now have failed, it's likely that
-	 * checking what pages have been missed will result in oodles of
-	 * extraneous error messages being EPRINTed.  Skip to the end
-	 * if this is the case;  we're going to be printing at least one
-	 * error anyway, and probably all the more salient ones.
-	 */
+     * If structure checks up until now have failed, it's likely that
+     * checking what pages have been missed will result in oodles of
+     * extraneous error messages being EPRINTed.  Skip to the end
+     * if this is the case;  we're going to be printing at least one
+     * error anyway, and probably all the more salient ones.
+     */
     if (ret != 0 || isbad == 1)
         goto err;
 
     /*
-	 * Make sure no page has been missed and that no page is still marked
-	 * "all zeroes" unless we are looking at unused hash bucket pages or
-	 * pagesoff the end of database.
-	 */
+     * Make sure no page has been missed and that no page is still marked
+     * "all zeroes" unless we are looking at unused hash bucket pages or
+     * pagesoff the end of database.
+     */
     for (i = 0; i < vdp->last_pgno + 1; i++) {
         if ((ret = __db_vrfy_getpageinfo(vdp, i, &pip)) != 0)
             goto err;
@@ -1002,9 +1002,9 @@ static int __db_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, db
 #endif
                    !(dbp->type == DB_HASH && (pip->type == P_HASH || pip->type == P_INVALID))) {
             /*
-			 * It is OK for unreferenced hash buckets to be
-			 * marked invalid and unreferenced.
-			 */
+             * It is OK for unreferenced hash buckets to be
+             * marked invalid and unreferenced.
+             */
             EPRINT((env, DB_STR_A("0534", "Page %lu: unreferenced page", "%lu"), (u_long)i));
             isbad = 1;
         }
@@ -1077,12 +1077,12 @@ int __db_vrfy_common(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_
     F_CLR(pip, VRFY_IS_ALLZEROES);
 
     /*
-	 * Hash expands the table by leaving some pages between the
-	 * old last and the new last totally zeroed.  These pages may
-	 * not be all zero if they were used, freed and then reallocated.
-	 *
-	 * Queue will create sparse files if sparse record numbers are used.
-	 */
+     * Hash expands the table by leaving some pages between the
+     * old last and the new last totally zeroed.  These pages may
+     * not be all zero if they were used, freed and then reallocated.
+     *
+     * Queue will create sparse files if sparse record numbers are used.
+     */
     if (pgno != 0 && PGNO(h) == 0) {
         F_SET(pip, VRFY_IS_ALLZEROES);
         for (p = (uint8_t *)h; p < (uint8_t *)h + dbp->pgsize; p++)
@@ -1091,11 +1091,11 @@ int __db_vrfy_common(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_
                 break;
             }
         /*
-		 * Mark it as a hash, and we'll
-		 * check that that makes sense structurally later.
-		 * (The queue verification doesn't care, since queues
-		 * don't really have much in the way of structure.)
-		 */
+         * Mark it as a hash, and we'll
+         * check that that makes sense structurally later.
+         * (The queue verification doesn't care, since queues
+         * don't really have much in the way of structure.)
+         */
         if (dbp->type != DB_HEAP)
             pip->type = P_HASH;
         ret = 0;
@@ -1196,13 +1196,13 @@ int __db_vrfy_datapage(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
     isbad = 0;
 
     /*
-	 * prev_pgno and next_pgno:  store for inter-page checks,
-	 * verify that they point to actual pages and not to self.
-	 *
-	 * !!!
-	 * Internal btree pages, as well as heap pages, do not maintain these
-	 * fields (indeed, they overload them).  Skip.
-	 */
+     * prev_pgno and next_pgno:  store for inter-page checks,
+     * verify that they point to actual pages and not to self.
+     *
+     * !!!
+     * Internal btree pages, as well as heap pages, do not maintain these
+     * fields (indeed, they overload them).  Skip.
+     */
     if (TYPE(h) != P_IBTREE && TYPE(h) != P_IRECNO && TYPE(h) != P_HEAP && TYPE(h) != P_IHEAP) {
         if (!IS_VALID_PGNO(PREV_PGNO(h)) || PREV_PGNO(h) == pip->pgno) {
             isbad = 1;
@@ -1219,12 +1219,12 @@ int __db_vrfy_datapage(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
     }
 
     /*
-	 * Verify the number of entries on the page: there's no good way to
-	 * determine if this is accurate.  The best we can do is verify that
-	 * it's not more than can, in theory, fit on the page.  Then, we make
-	 * sure there are at least this many valid elements in inp[], and
-	 * hope the test catches most cases.
-	 */
+     * Verify the number of entries on the page: there's no good way to
+     * determine if this is accurate.  The best we can do is verify that
+     * it's not more than can, in theory, fit on the page.  Then, we make
+     * sure there are at least this many valid elements in inp[], and
+     * hope the test catches most cases.
+     */
     switch (TYPE(h)) {
     case P_HASH_UNSORTED:
     case P_HASH:
@@ -1263,10 +1263,10 @@ int __db_vrfy_datapage(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
         pip->entries = NUM_ENT(h);
 
     /*
-	 * btree level.  Should be zero unless we're a btree;
-	 * if we are a btree, should be between LEAFLEVEL and MAXBTREELEVEL,
-	 * and we need to save it off.
-	 */
+     * btree level.  Should be zero unless we're a btree;
+     * if we are a btree, should be between LEAFLEVEL and MAXBTREELEVEL,
+     * and we need to save it off.
+     */
     switch (TYPE(h)) {
     case P_IBTREE:
     case P_IRECNO:
@@ -1300,13 +1300,13 @@ int __db_vrfy_datapage(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
     }
 
     /*
-	 * Even though inp[] occurs in all PAGEs, we look at it in the
-	 * access-method-specific code, since btree and hash treat
-	 * item lengths very differently, and one of the most important
-	 * things we want to verify is that the data--as specified
-	 * by offset and length--cover the right part of the page
-	 * without overlaps, gaps, or violations of the page boundary.
-	 */
+     * Even though inp[] occurs in all PAGEs, we look at it in the
+     * access-method-specific code, since btree and hash treat
+     * item lengths very differently, and one of the most important
+     * things we want to verify is that the data--as specified
+     * by offset and length--cover the right part of the page
+     * without overlaps, gaps, or violations of the page boundary.
+     */
     if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
         ret = t_ret;
 
@@ -1402,11 +1402,11 @@ int __db_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, DBMETA *meta, db_pgno_t pgno, uint
     }
 
     /*
-	 * Free list.
-	 *
-	 * If this is not the main, master-database meta page, it
-	 * should not have a free list.
-	 */
+     * Free list.
+     *
+     * If this is not the main, master-database meta page, it
+     * should not have a free list.
+     */
     if (pgno != PGNO_BASE_MD && meta->free != PGNO_INVALID) {
         isbad = 1;
         EPRINT(
@@ -1425,11 +1425,11 @@ int __db_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, DBMETA *meta, db_pgno_t pgno, uint
     }
 
     /*
-	 * Check that the meta page agrees with what we got from mpool.
-	 * If we don't have FTRUNCATE then mpool could include some
-	 * zeroed pages at the end of the file, we assume the meta page
-	 * is correct.  Queue does not update the meta page's last_pgno.
-	 */
+     * Check that the meta page agrees with what we got from mpool.
+     * If we don't have FTRUNCATE then mpool could include some
+     * zeroed pages at the end of the file, we assume the meta page
+     * is correct.  Queue does not update the meta page's last_pgno.
+     */
     if (pgno == PGNO_BASE_MD && dbtype != DB_QUEUE && meta->last_pgno != vdp->last_pgno) {
 #ifdef HAVE_FTRUNCATE
         isbad = 1;
@@ -1441,9 +1441,9 @@ int __db_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, DBMETA *meta, db_pgno_t pgno, uint
     }
 
     /*
-	 * We have now verified the common fields of the metadata page.
-	 * Clear the flag that told us they had been incompletely checked.
-	 */
+     * We have now verified the common fields of the metadata page.
+     * Clear the flag that told us they had been incompletely checked.
+     */
     F_CLR(pip, VRFY_INCOMPLETE);
 
 err:
@@ -1559,9 +1559,9 @@ static int __db_vrfy_subdbs(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, uint3
         }
         memcpy(&meta_pgno, data.data, data.size);
         /*
-		 * Subdatabase meta pgnos are stored in network byte
-		 * order for cross-endian compatibility.  Swap if appropriate.
-		 */
+         * Subdatabase meta pgnos are stored in network byte
+         * order for cross-endian compatibility.  Swap if appropriate.
+         */
         DB_NTOHL_SWAP(env, &meta_pgno);
         if (meta_pgno == PGNO_INVALID || meta_pgno > vdp->last_pgno) {
             EPRINT((env, DB_STR_A("0557", "Subdatabase entry references invalid page %lu", "%lu"),
@@ -1686,9 +1686,9 @@ static int __db_vrfy_orderchkonly(DB *dbp, VRFY_DBINFO *vdp, const char *name, c
     memcpy(&meta_pgno, data.data, data.size);
 
     /*
-	 * Subdatabase meta pgnos are stored in network byte
-	 * order for cross-endian compatibility.  Swap if appropriate.
-	 */
+     * Subdatabase meta pgnos are stored in network byte
+     * order for cross-endian compatibility.  Swap if appropriate.
+     */
     DB_NTOHL_SWAP(env, &meta_pgno);
 
     if ((ret = __memp_fget(mpf, &meta_pgno, vdp->thread_info, NULL, 0, &h)) != 0)
@@ -1722,10 +1722,10 @@ static int __db_vrfy_orderchkonly(DB *dbp, VRFY_DBINFO *vdp, const char *name, c
         }
 
         /*
-		 * The normal exit condition for the loop above is DB_NOTFOUND.
-		 * If we see that, zero it and continue on to cleanup.
-		 * Otherwise, it's a real error and will be returned.
-		 */
+         * The normal exit condition for the loop above is DB_NOTFOUND.
+         * If we see that, zero it and continue on to cleanup.
+         * Otherwise, it's a real error and will be returned.
+         */
         if (ret == DB_NOTFOUND)
             ret = 0;
         break;
@@ -1733,8 +1733,8 @@ static int __db_vrfy_orderchkonly(DB *dbp, VRFY_DBINFO *vdp, const char *name, c
         hmeta = (HMETA *)h;
         h_internal = (HASH *)dbp->h_internal;
         /*
-		 * Make sure h_charkey is right.
-		 */
+         * Make sure h_charkey is right.
+         */
         if (h_internal == NULL) {
             EPRINT((env, DB_STR_A("0560", "Page %lu: DB->h_internal field is NULL", "%lu"),
                     (u_long)meta_pgno));
@@ -1751,9 +1751,9 @@ static int __db_vrfy_orderchkonly(DB *dbp, VRFY_DBINFO *vdp, const char *name, c
         }
 
         /*
-		 * Foreach bucket, verify hashing on each page in the
-		 * corresponding chain of pages.
-		 */
+         * Foreach bucket, verify hashing on each page in the
+         * corresponding chain of pages.
+         */
         if ((ret = __db_cursor_int(dbp, NULL, vdp->txn, dbp->type, PGNO_INVALID, 0,
                                    DB_LOCK_INVALIDID, &pgsc)) != 0)
             goto err;
@@ -1812,12 +1812,12 @@ int __db_salvage_pg(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *ha
     DB_ASSERT(env, LF_ISSET(DB_SALVAGE));
 
     /*
-	 * !!!
-	 * We dump record numbers when salvaging Queue databases, but not for
-	 * immutable Recno databases.  The problem is we can't figure out the
-	 * record number from the database page in the Recno case, while the
-	 * offset in the file is sufficient for Queue.
-	 */
+     * !!!
+     * We dump record numbers when salvaging Queue databases, but not for
+     * immutable Recno databases.  The problem is we can't figure out the
+     * record number from the database page in the Recno case, while the
+     * offset in the file is sufficient for Queue.
+     */
     keyflag = 0;
 
     /* If we got this page in the subdb pass, we can safely skip it. */
@@ -1842,46 +1842,46 @@ int __db_salvage_pg(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *ha
         break;
     case P_IBTREE:
         /*
-		 * We need to mark any overflow keys on internal pages as seen,
-		 * so we don't print them out in __db_salvage_unknowns.  But if
-		 * we're an upgraded database, a P_LBTREE page may very well
-		 * have a reference to the same overflow pages (this practice
-		 * stopped somewhere around db4.5).  To give P_LBTREEs a chance
-		 * to print out any keys on shared pages, mark the page now and
-		 * deal with it at the end.
-		 */
+         * We need to mark any overflow keys on internal pages as seen,
+         * so we don't print them out in __db_salvage_unknowns.  But if
+         * we're an upgraded database, a P_LBTREE page may very well
+         * have a reference to the same overflow pages (this practice
+         * stopped somewhere around db4.5).  To give P_LBTREEs a chance
+         * to print out any keys on shared pages, mark the page now and
+         * deal with it at the end.
+         */
         return (__db_salvage_markneeded(vdp, pgno, SALVAGE_IBTREE));
     case P_IHEAP:
         /*
-		 * There's nothing to salvage from heap region pages.  Just mark
-		 * that we've seen the page.
-		 */
+         * There's nothing to salvage from heap region pages.  Just mark
+         * that we've seen the page.
+         */
         return (__db_salvage_markdone(vdp, pgno));
     case P_LDUP:
         return (__db_salvage_markneeded(vdp, pgno, SALVAGE_LDUP));
     case P_LRECNO:
         /*
-		 * Recno leaves are tough, because the leaf could be (1) a dup
-		 * page, or it could be (2) a regular database leaf page.
-		 * Fortunately, RECNO databases are not allowed to have
-		 * duplicates.
-		 *
-		 * If there are no subdatabases, dump the page immediately if
-		 * it's a leaf in a RECNO database, otherwise wait and hopefully
-		 * it will be dumped by the leaf page that refers to it,
-		 * otherwise we'll get it with the unknowns.
-		 *
-		 * If there are subdatabases, there might be mixed types and
-		 * dbp->type can't be trusted.  We'll only get here after
-		 * salvaging each database, though, so salvaging this page
-		 * immediately isn't important.  If this page is a dup, it might
-		 * get salvaged later on, otherwise the unknowns pass will pick
-		 * it up.  Note that SALVAGE_HASSUBDBS won't get set if we're
-		 * salvaging aggressively.
-		 *
-		 * If we're salvaging aggressively, we don't know whether or not
-		 * there's subdatabases, so we wait on all recno pages.
-		 */
+         * Recno leaves are tough, because the leaf could be (1) a dup
+         * page, or it could be (2) a regular database leaf page.
+         * Fortunately, RECNO databases are not allowed to have
+         * duplicates.
+         *
+         * If there are no subdatabases, dump the page immediately if
+         * it's a leaf in a RECNO database, otherwise wait and hopefully
+         * it will be dumped by the leaf page that refers to it,
+         * otherwise we'll get it with the unknowns.
+         *
+         * If there are subdatabases, there might be mixed types and
+         * dbp->type can't be trusted.  We'll only get here after
+         * salvaging each database, though, so salvaging this page
+         * immediately isn't important.  If this page is a dup, it might
+         * get salvaged later on, otherwise the unknowns pass will pick
+         * it up.  Note that SALVAGE_HASSUBDBS won't get set if we're
+         * salvaging aggressively.
+         *
+         * If we're salvaging aggressively, we don't know whether or not
+         * there's subdatabases, so we wait on all recno pages.
+         */
         if (!LF_ISSET(DB_AGGRESSIVE) && !F_ISSET(vdp, SALVAGE_HASSUBDBS) && dbp->type == DB_RECNO)
             return (__db_salvage_leaf(dbp, vdp, pgno, h, handle, callback, flags));
         return (__db_salvage_markneeded(vdp, pgno, SALVAGE_LRECNODUP));
@@ -1896,21 +1896,21 @@ int __db_salvage_pg(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *ha
     case __P_DUPLICATE:
     default:
         /*
-		 * There's no need to display an error, the page type was
-		 * already checked and reported on.
-		 */
+         * There's no need to display an error, the page type was
+         * already checked and reported on.
+         */
         return 0;
     }
     if (ret != 0)
         return ret;
 
     /*
-	 * We have to display the dump header if it's a metadata page.  It's
-	 * our last chance as the page was marked "seen" in the vrfy routine,
-	 * and  we won't see the page again.  We don't display headers for
-	 * the first database in a multi-database file, that database simply
-	 * contains a list of subdatabases.
-	 */
+     * We have to display the dump header if it's a metadata page.  It's
+     * our last chance as the page was marked "seen" in the vrfy routine,
+     * and  we won't see the page again.  We don't display headers for
+     * the first database in a multi-database file, that database simply
+     * contains a list of subdatabases.
+     */
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
         return ret;
     if (!F_ISSET(pip, VRFY_HAS_SUBDBS) && !LF_ISSET(DB_VERIFY_PARTITION))
@@ -1953,9 +1953,9 @@ int __db_salvage_leaf(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *
         return (__qam_salvage(dbp, vdp, pgno, h, handle, callback, flags));
     default:
         /*
-		 * There's no need to display an error, the page type was
-		 * already checked and reported on.
-		 */
+         * There's no need to display an error, the page type was
+         * already checked and reported on.
+         */
         return 0;
     }
 }
@@ -1989,10 +1989,10 @@ static int __db_salvage_unknowns(DB *dbp, VRFY_DBINFO *vdp, void *handle,
     ovfl_bufsz = dbp->pgsize;
 
     /*
-	 * We make two passes -- in the first pass, skip SALVAGE_OVERFLOW
-	 * pages, because they may be referenced by the standard database
-	 * pages that we're resolving.
-	 */
+     * We make two passes -- in the first pass, skip SALVAGE_OVERFLOW
+     * pages, because they may be referenced by the standard database
+     * pages that we're resolving.
+     */
     while ((t_ret = __db_salvage_getnext(vdp, &dbc, &pgno, &pgtype, 1)) == 0) {
         if ((t_ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &h)) != 0) {
             if (ret == 0)
@@ -2028,9 +2028,9 @@ static int __db_salvage_unknowns(DB *dbp, VRFY_DBINFO *vdp, void *handle,
         case SALVAGE_IGNORE:
         default:
             /*
-			 * Shouldn't happen, but if it does, just do what the
-			 * nice man says.
-			 */
+             * Shouldn't happen, but if it does, just do what the
+             * nice man says.
+             */
             DB_ASSERT(env, 0);
             break;
         }
@@ -2060,10 +2060,10 @@ static int __db_salvage_unknowns(DB *dbp, VRFY_DBINFO *vdp, void *handle,
         switch (pgtype) {
         case SALVAGE_OVERFLOW:
             /*
-			 * XXX:
-			 * This may generate multiple "UNKNOWN" keys in
-			 * a database with no dups.  What to do?
-			 */
+             * XXX:
+             * This may generate multiple "UNKNOWN" keys in
+             * a database with no dups.  What to do?
+             */
             if ((t_ret = __db_safe_goff(dbp, vdp, pgno, &key, &ovflbuf, &ovfl_bufsz, flags)) != 0 ||
                 ((vdp->type == DB_BTREE || vdp->type == DB_HASH) &&
                  (t_ret = __db_vrfy_prdbt(&unkdbt, 0, " ", handle, callback, 0, 0, vdp)) != 0) ||
@@ -2126,10 +2126,10 @@ int __db_vrfy_inpitem(DB *dbp, PAGE *h, db_pgno_t pgno, uint32_t i, int is_btree
     inp = P_INP(dbp, h);
 
     /*
-	 * Check that the inp array, which grows from the beginning of the
-	 * page forward, has not collided with the data, which grow from the
-	 * end of the page backward.
-	 */
+     * Check that the inp array, which grows from the beginning of the
+     * page forward, has not collided with the data, which grow from the
+     * end of the page backward.
+     */
     if (inp + i >= (db_indx_t *)((uint8_t *)h + *himarkp)) {
         /* We've collided with the data.  We need to bail. */
         EPRINT((env, DB_STR_A("0563", "Page %lu: entries listing %lu overlaps data", "%lu %lu"),
@@ -2140,9 +2140,9 @@ int __db_vrfy_inpitem(DB *dbp, PAGE *h, db_pgno_t pgno, uint32_t i, int is_btree
     offset = inp[i];
 
     /*
-	 * Check that the item offset is reasonable:  it points somewhere
-	 * after the inp array and before the end of the page.
-	 */
+     * Check that the item offset is reasonable:  it points somewhere
+     * after the inp array and before the end of the page.
+     */
     if (offset <= INP_OFFSET(dbp, h, i) || offset >= dbp->pgsize) {
         EPRINT((env, DB_STR_A("0564", "Page %lu: bad offset %lu at page index %lu", "%lu %lu %lu"),
                 (u_long)pgno, (u_long)offset, (u_long)i));
@@ -2155,9 +2155,9 @@ int __db_vrfy_inpitem(DB *dbp, PAGE *h, db_pgno_t pgno, uint32_t i, int is_btree
 
     if (is_btree) {
         /*
-		 * Check alignment;  if it's unaligned, it's unsafe to
-		 * manipulate this item.
-		 */
+         * Check alignment;  if it's unaligned, it's unsafe to
+         * manipulate this item.
+         */
         if (offset != DB_ALIGN(offset, sizeof(uint32_t))) {
             EPRINT((
                 env,
@@ -2167,17 +2167,17 @@ int __db_vrfy_inpitem(DB *dbp, PAGE *h, db_pgno_t pgno, uint32_t i, int is_btree
         }
 
         /*
-		 * Check that the item length remains on-page.
-		 */
+         * Check that the item length remains on-page.
+         */
         bk = GET_BKEYDATA(dbp, h, i);
 
         /*
-		 * We need to verify the type of the item here;
-		 * we can't simply assume that it will be one of the
-		 * expected three.  If it's not a recognizable type,
-		 * it can't be considered to have a verifiable
-		 * length, so it's not possible to certify it as safe.
-		 */
+         * We need to verify the type of the item here;
+         * we can't simply assume that it will be one of the
+         * expected three.  If it's not a recognizable type,
+         * it can't be considered to have a verifiable
+         * length, so it's not possible to certify it as safe.
+         */
         switch (B_TYPE(bk->type)) {
         case B_KEYDATA:
             len = bk->len;
@@ -2249,10 +2249,10 @@ int __db_vrfy_duptype(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t flags)
         break;
     default:
         /*
-		 * If the page is entirely zeroed, its pip->type will be a lie
-		 * (we assumed it was a hash page, as they're allowed to be
-		 * zeroed);  handle this case specially.
-		 */
+         * If the page is entirely zeroed, its pip->type will be a lie
+         * (we assumed it was a hash page, as they're allowed to be
+         * zeroed);  handle this case specially.
+         */
         if (F_ISSET(pip, VRFY_IS_ALLZEROES))
             ZEROPG_ERR_PRINT(env, pgno, DB_STR_P("duplicate page"));
         else
@@ -2317,8 +2317,8 @@ int __db_salvage_duptree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *key, vo
             (ret = __db_salvage_markdone(vdp, pgno)) != 0)
             goto err;
         /*
-		 * We have a known-healthy internal page.  Walk it.
-		 */
+         * We have a known-healthy internal page.  Walk it.
+         */
         if ((ret = __bam_salvage_walkdupint(dbp, vdp, h, key, handle, callback, flags)) != 0)
             goto err;
         break;
@@ -2366,9 +2366,9 @@ static int __db_salvage_all(DB *dbp, VRFY_DBINFO *vdp, void *handle,
     ret = 0;
 
     /*
-	 * Check to make sure the page is OK and find out if it contains
-	 * subdatabases.
-	 */
+     * Check to make sure the page is OK and find out if it contains
+     * subdatabases.
+     */
     meta_pgno = PGNO_BASE_MD;
     if ((t_ret = __memp_fget(mpf, &meta_pgno, vdp->thread_info, NULL, 0, &h)) == 0 &&
         (t_ret = __db_vrfy_common(dbp, vdp, h, PGNO_BASE_MD, flags)) == 0 &&
@@ -2391,12 +2391,12 @@ static int __db_salvage_all(DB *dbp, VRFY_DBINFO *vdp, void *handle,
         return (__db_salvage(dbp, vdp, PGNO_BASE_MD, handle, callback, flags));
 
     /*
-	 * We have subdbs.  Try to crack them.
-	 *
-	 * To do so, get a set of leaf pages in the master database, and then
-	 * walk each of the valid ones, salvaging subdbs as we go.  If any
-	 * prove invalid, just drop them;  we'll pick them up on a later pass.
-	 */
+     * We have subdbs.  Try to crack them.
+     *
+     * To do so, get a set of leaf pages in the master database, and then
+     * walk each of the valid ones, salvaging subdbs as we go.  If any
+     * prove invalid, just drop them;  we'll pick them up on a later pass.
+     */
     if ((ret = __db_vrfy_pgset(env, vdp->thread_info, dbp->pgsize, &pgset)) != 0)
         goto err;
     if ((ret = __db_meta2pgset(dbp, vdp, PGNO_BASE_MD, flags, pgset)) != 0)
@@ -2462,9 +2462,9 @@ static int __db_salvage_subdbpg(DB *dbp, VRFY_DBINFO *vdp, PAGE *master, void *h
     ovfl_bufsz = 0;
 
     /*
-	 * For each entry, get and salvage the set of pages
-	 * corresponding to that entry.
-	 */
+     * For each entry, get and salvage the set of pages
+     * corresponding to that entry.
+     */
     for (i = 0; i < NUM_ENT(master); i += P_INDX) {
         bkkey = GET_BKEYDATA(dbp, master, i);
         bkdata = GET_BKEYDATA(dbp, master, i + O_INDX);
@@ -2472,9 +2472,9 @@ static int __db_salvage_subdbpg(DB *dbp, VRFY_DBINFO *vdp, PAGE *master, void *h
         /* Get the subdatabase name. */
         if (B_TYPE(bkkey->type) == B_OVERFLOW) {
             /*
-			 * We can, in principle anyway, have a subdb
-			 * name so long it overflows.  Ick.
-			 */
+             * We can, in principle anyway, have a subdb
+             * name so long it overflows.  Ick.
+             */
             bo = (BOVERFLOW *)bkkey;
             if ((ret = __db_safe_goff(dbp, vdp, bo->pgno, &key, &subdbname, &ovfl_bufsz, flags)) !=
                 0) {
@@ -2508,9 +2508,9 @@ static int __db_salvage_subdbpg(DB *dbp, VRFY_DBINFO *vdp, PAGE *master, void *h
         memcpy(&meta_pgno, (db_pgno_t *)bkdata->data, sizeof(db_pgno_t));
 
         /*
-		 * Subdatabase meta pgnos are stored in network byte
-		 * order for cross-endian compatibility.  Swap if appropriate.
-		 */
+         * Subdatabase meta pgnos are stored in network byte
+         * order for cross-endian compatibility.  Swap if appropriate.
+         */
         DB_NTOHL_SWAP(env, &meta_pgno);
 
         /* If we can't get the subdb meta page, just skip the subdb. */
@@ -2521,13 +2521,13 @@ static int __db_salvage_subdbpg(DB *dbp, VRFY_DBINFO *vdp, PAGE *master, void *h
         }
 
         /*
-		 * Verify the subdatabase meta page.  This has two functions.
-		 * First, if it's bad, we have no choice but to skip the subdb
-		 * and let the pages just get printed on a later pass.  Second,
-		 * the access-method-specific meta verification routines record
-		 * the various state info (such as the presence of dups)
-		 * that we need for __db_prheader().
-		 */
+         * Verify the subdatabase meta page.  This has two functions.
+         * First, if it's bad, we have no choice but to skip the subdb
+         * and let the pages just get printed on a later pass.  Second,
+         * the access-method-specific meta verification routines record
+         * the various state info (such as the presence of dups)
+         * that we need for __db_prheader().
+         */
         if ((ret = __db_vrfy_common(dbp, vdp, subpg, meta_pgno, flags)) != 0) {
             err_ret = ret;
             (void)__memp_fput(mpf, vdp->thread_info, subpg, dbp->priority);
@@ -2635,9 +2635,9 @@ static int __db_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *ha
             ret = __db_no_queue_am(env);
 #endif
             /* Don't report an error for pages not found in a queue.
-			 * The pgset is a best guess, it doesn't know about
-			 * deleted extents which leads to this error.
-			 */
+             * The pgset is a best guess, it doesn't know about
+             * deleted extents which leads to this error.
+             */
             if (ret == ENOENT || ret == DB_PAGE_NOTFOUND)
                 continue;
         } else
@@ -2732,17 +2732,17 @@ static u_int __db_guesspgsize(ENV *env, DB_FH *fhp)
 
     for (guess = DB_MAX_PGSIZE; guess >= DB_MIN_PGSIZE; guess >>= 1) {
         /*
-		 * We try to read three pages ahead after the first one
-		 * and make sure we have plausible types for all of them.
-		 * If the seeks fail, continue with a smaller size;
-		 * we're probably just looking past the end of the database.
-		 * If they succeed and the types are reasonable, also continue
-		 * with a size smaller;  we may be looking at pages N,
-		 * 2N, and 3N for some N > 1.
-		 *
-		 * As soon as we hit an invalid type, we stop and return
-		 * our previous guess; that last one was probably the page size.
-		 */
+         * We try to read three pages ahead after the first one
+         * and make sure we have plausible types for all of them.
+         * If the seeks fail, continue with a smaller size;
+         * we're probably just looking past the end of the database.
+         * If they succeed and the types are reasonable, also continue
+         * with a size smaller;  we may be looking at pages N,
+         * 2N, and 3N for some N > 1.
+         *
+         * As soon as we hit an invalid type, we stop and return
+         * our previous guess; that last one was probably the page size.
+         */
         for (i = 1; i <= 3; i++) {
             if (__os_seek(env, fhp, i, guess, SSZ(DBMETA, type)) != 0)
                 break;
@@ -2754,8 +2754,8 @@ static u_int __db_guesspgsize(ENV *env, DB_FH *fhp)
     }
 
     /*
-	 * If we're just totally confused--the corruption takes up most of the
-	 * beginning pages of the database--go with the default size.
-	 */
+     * If we're just totally confused--the corruption takes up most of the
+     * beginning pages of the database--go with the default size.
+     */
     return DB_DEF_IOSIZE;
 }

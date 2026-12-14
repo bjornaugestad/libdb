@@ -57,10 +57,10 @@ int __repmgr_schedule_connection_attempt(ENV *env, int eid, int immediate)
     else {
         TIMESPEC_ADD_DB_TIMEOUT(&t, rep->connection_retry_wait);
         /*
-		 * Insert the new "retry" on the (time-ordered) list in its
-		 * proper position.  To do so, find the list entry ("target")
-		 * with a later time; insert the new entry just before that.
-		 */
+         * Insert the new "retry" on the (time-ordered) list in its
+         * proper position.  To do so, find the list entry ("target")
+         * with a later time; insert the new entry just before that.
+         */
         TAILQ_FOREACH(target, &db_rep->retries, entries)
         {
             if (timespeccmp(&target->time, &t, >))
@@ -98,12 +98,12 @@ int __repmgr_is_server(ENV *env, REPMGR_SITE *site)
     DB_ASSERT(env, cmp != 0);
 
     /*
-	 * The mnemonic here is that a server conventionally has a
-	 * small well-known port number, while clients typically use a port
-	 * number from the higher ephemeral range.  So, for the remote site to
-	 * be considered a server, its address should have compared as lower
-	 * than ours.
-	 */
+     * The mnemonic here is that a server conventionally has a
+     * small well-known port number, while clients typically use a port
+     * number from the higher ephemeral range.  So, for the remote site to
+     * be considered a server, its address should have compared as lower
+     * than ours.
+     */
     return cmp == -1;
 }
 
@@ -222,14 +222,14 @@ int __repmgr_new_site(ENV *env, REPMGR_SITE **sitep, const char *host, u_int por
             return ret;
         if (db_rep->site_max > 0) {
             /*
-			 * For each site in the array, copy the old struct to
-			 * the space allocated for the new struct.  But the
-			 * sub_conns list header (and one of the conn structs on
-			 * the list, if any) contain pointers to the address of
-			 * the old list header; so we have to move them
-			 * explicitly.  If not for that, we could use a simple
-			 * __os_realloc() call.
-			 */
+             * For each site in the array, copy the old struct to
+             * the space allocated for the new struct.  But the
+             * sub_conns list header (and one of the conn structs on
+             * the list, if any) contain pointers to the address of
+             * the old list header; so we have to move them
+             * explicitly.  If not for that, we could use a simple
+             * __os_realloc() call.
+             */
             for (i = 0; i < db_rep->site_cnt; i++) {
                 sites[i] = db_rep->sites[i];
                 TAILQ_INIT(&sites[i].sub_conns);
@@ -370,35 +370,35 @@ int __repmgr_update_consumed(REPMGR_IOVECS *v, size_t byte_count)
         iov = &v->vectors[i];
         if (byte_count > iov->iov_len) {
             /*
-			 * We've consumed (more than) this vector's worth.
-			 * Adjust count and continue.
-			 */
+             * We've consumed (more than) this vector's worth.
+             * Adjust count and continue.
+             */
             byte_count -= iov->iov_len;
         } else {
             /*
-			 * Adjust length of remaining portion of vector.
-			 * byte_count can never be greater than iov_len, or we
-			 * would not be in this section of the if clause.
-			 */
+             * Adjust length of remaining portion of vector.
+             * byte_count can never be greater than iov_len, or we
+             * would not be in this section of the if clause.
+             */
             iov->iov_len -= (uint32_t)byte_count;
             if (iov->iov_len > 0) {
                 /*
-				 * Still some left in this vector.  Adjust base
-				 * address too, and leave offset pointing here.
-				 */
+                 * Still some left in this vector.  Adjust base
+                 * address too, and leave offset pointing here.
+                 */
                 iov->iov_base = (void *)((uint8_t *)iov->iov_base + byte_count);
                 v->offset = i;
             } else {
                 /*
-				 * Consumed exactly to a vector boundary.
-				 * Advance to next vector for next time.
-				 */
+                 * Consumed exactly to a vector boundary.
+                 * Advance to next vector for next time.
+                 */
                 v->offset = i + 1;
             }
             /*
-			 * If offset has reached count, the entire thing is
-			 * consumed.
-			 */
+             * If offset has reached count, the entire thing is
+             * consumed.
+             */
             return v->offset >= v->count;
         }
     }
@@ -426,9 +426,9 @@ int __repmgr_prepare_my_addr(ENV *env, DBT *dbt)
     addr = SITE_FROM_EID(db_rep->self_eid)->net_addr;
     UNLOCK_MUTEX(db_rep->mutex);
     /*
-	 * The cdata message consists of the 2-byte port number, in network byte
-	 * order, followed by the null-terminated host name string.
-	 */
+     * The cdata message consists of the 2-byte port number, in network byte
+     * order, followed by the null-terminated host name string.
+     */
     port_buffer = htons(addr.port);
     size = sizeof(port_buffer) + (hlen = strlen(addr.host) + 1);
     ptr = malloc(size);
@@ -462,11 +462,11 @@ int __repmgr_get_nsites(ENV *env, uint32_t *nsitesp)
     db_rep = env->rep_handle;
 
     /*
-	 * db_rep->region is only attached once the environment is opened, but
-	 * ENV_NOT_CONFIGURED() (the caller's guard) only tests anything after
-	 * ENV_OPEN_CALLED is set, so a pre-open call reached this dereference
-	 * and crashed.  Report the same error as an unstarted repmgr instead.
-	 */
+     * db_rep->region is only attached once the environment is opened, but
+     * ENV_NOT_CONFIGURED() (the caller's guard) only tests anything after
+     * ENV_OPEN_CALLED is set, so a pre-open call reached this dereference
+     * and crashed.  Report the same error as an unstarted repmgr instead.
+     */
     if (db_rep->region == NULL) {
         __db_errx(env, DB_STR("3672", "Nsites unknown before repmgr_start()"));
         return EINVAL;
@@ -591,10 +591,10 @@ int __repmgr_become_master(ENV *env)
             db_rep->limbo_resolution_needed = TRUE;
 
             /*
-			 * Since there can never be more than one limbo victim,
-			 * when we find one we don't have to continue looking
-			 * for others.
-			 */
+             * Since there can never be more than one limbo victim,
+             * when we find one we don't have to continue looking
+             * for others.
+             */
             break;
         }
     }
@@ -605,9 +605,9 @@ int __repmgr_become_master(ENV *env)
         return ret;
 
     /*
-	 * Make sure member_version_gen is current so that this master
-	 * can reject obsolete member lists from other sites.
-	 */
+     * Make sure member_version_gen is current so that this master
+     * can reject obsolete member lists from other sites.
+     */
     db_rep->member_version_gen = db_rep->region->gen;
 
     /* If there is already a gmdb, we are finished. */
@@ -697,9 +697,9 @@ int __repmgr_each_connection(ENV *env, CONNECTION_ACTION callback, void *info, i
     ret = 0;
 
     /*
-	 * We might have used TAILQ_FOREACH here, except that in some cases we
-	 * need to unlink an element along the way.
-	 */
+     * We might have used TAILQ_FOREACH here, except that in some cases we
+     * need to unlink an element along the way.
+     */
     for (conn = TAILQ_FIRST(&db_rep->connections); conn != NULL; conn = next) {
         next = TAILQ_NEXT(conn, entries);
 
@@ -797,13 +797,13 @@ int __repmgr_join(ENV *env, void *rep_)
     MUTEX_LOCK(env, rep->mtx_repmgr);
 
     /*
-	 * Merge local and shared lists of remote sites.  Note that the
-	 * placement of entries in the shared array must not change.  To
-	 * accomplish the merge, pull in entries from the shared list, into the
-	 * proper position, shuffling not-yet-resolved local entries if
-	 * necessary.  Then add any remaining locally known entries to the
-	 * shared list.
-	 */
+     * Merge local and shared lists of remote sites.  Note that the
+     * placement of entries in the shared array must not change.  To
+     * accomplish the merge, pull in entries from the shared list, into the
+     * proper position, shuffling not-yet-resolved local entries if
+     * necessary.  Then add any remaining locally known entries to the
+     * shared list.
+     */
     i = 0;
     if (rep->siteinfo_off != INVALID_ROFF) {
         p = R_ADDR(infop, rep->siteinfo_off);
@@ -815,14 +815,14 @@ int __repmgr_join(ENV *env, void *rep_)
             RPRINT(env, (env, DB_VERB_REPMGR_MISC, "Site %s:%lu found at EID %u", host,
                          (u_long)p[i].addr.port, i));
             /*
-			 * Find it in the local list.  Everything before 'i'
-			 * already matches the shared list, and is therefore in
-			 * the right place.  So we only need to search starting
-			 * from 'i'.  When found, local config values will be
-			 * used because they are assumed to be "fresher".  But
-			 * membership status is not, since this process hasn't
-			 * been active (running) yet.
-			 */
+             * Find it in the local list.  Everything before 'i'
+             * already matches the shared list, and is therefore in
+             * the right place.  So we only need to search starting
+             * from 'i'.  When found, local config values will be
+             * used because they are assumed to be "fresher".  But
+             * membership status is not, since this process hasn't
+             * been active (running) yet.
+             */
             for (j = i; j < db_rep->site_cnt; j++) {
                 site = &db_rep->sites[j];
                 addrp = &site->net_addr;
@@ -834,9 +834,9 @@ int __repmgr_join(ENV *env, void *rep_)
             }
 
             /*
-			 * When not found in local list, copy peer values
-			 * from shared list.
-			 */
+             * When not found in local list, copy peer values
+             * from shared list.
+             */
             if (j == db_rep->site_cnt) {
                 if ((ret = __repmgr_new_site(env, &site, host, p[i].addr.port)) != 0)
                     goto unlock;
@@ -851,12 +851,12 @@ int __repmgr_join(ENV *env, void *rep_)
                 db_rep->sites[j] = db_rep->sites[i];
                 db_rep->sites[i] = temp;
                 /*
-				 * If we're moving the entry that self_eid
-				 * points to, then adjust self_eid to match.
-				 * For now this is still merely our original,
-				 * in-process pointer; we have yet to make sure
-				 * it matches the one from shared memory.
-				 */
+                 * If we're moving the entry that self_eid
+                 * points to, then adjust self_eid to match.
+                 * For now this is still merely our original,
+                 * in-process pointer; we have yet to make sure
+                 * it matches the one from shared memory.
+                 */
                 if (db_rep->self_eid == (int)j)
                     db_rep->self_eid = (int)i;
             }
@@ -1039,11 +1039,11 @@ int __repmgr_copy_in_added_sites(ENV *env)
 
 out:
     /*
-	 * We always make sure our local list has been brought up to date with
-	 * the shared list before adding to the local list (except before env
-	 * open of course).  So here there should be nothing on our local list
-	 * not yet in shared memory.
-	 */
+     * We always make sure our local list has been brought up to date with
+     * the shared list before adding to the local list (except before env
+     * open of course).  So here there should be nothing on our local list
+     * not yet in shared memory.
+     */
     DB_ASSERT(env, db_rep->site_cnt == rep->site_cnt);
     db_rep->siteinfo_seq = rep->siteinfo_seq;
     return 0;
@@ -1098,11 +1098,11 @@ int __repmgr_failchk(ENV *env)
     MUTEX_LOCK(env, rep->mtx_repmgr);
 
     /*
-	 * Check to see if the main (listener) replication process may have died
-	 * without cleaning up the flag.  If so, we only have to clear it, and
-	 * another process should then be able to come along and become the
-	 * listener.  So in either case we can return success.
-	 */
+     * Check to see if the main (listener) replication process may have died
+     * without cleaning up the flag.  If so, we only have to clear it, and
+     * another process should then be able to come along and become the
+     * listener.  So in either case we can return success.
+     */
     if (rep->listener != 0 && !dbenv->is_alive(dbenv, rep->listener, unused, DB_MUTEX_PROCESS_ONLY))
         rep->listener = 0;
     MUTEX_UNLOCK(env, rep->mtx_repmgr);
@@ -1122,9 +1122,9 @@ int __repmgr_master_is_known(ENV *env)
     db_rep = env->rep_handle;
 
     /*
-	 * We are the master, or we know of a master and have a healthy
-	 * connection to it.
-	 */
+     * We are the master, or we know of a master and have a healthy
+     * connection to it.
+     */
     if (db_rep->region->master_id == db_rep->self_eid)
         return TRUE;
     if ((master = __repmgr_connected_master(env)) == NULL)
@@ -1154,10 +1154,10 @@ int __repmgr_stable_lsn(ENV *env, DB_LSN *stable_lsn)
 
     if (rep->min_log_file != 0 && rep->min_log_file < stable_lsn->file) {
         /*
-		 * Returning an LSN to be consistent with the rest of the
-		 * log archiving processing.  Construct LSN of format
-		 * [filenum][0].
-		 */
+         * Returning an LSN to be consistent with the rest of the
+         * log archiving processing.  Construct LSN of format
+         * [filenum][0].
+         */
         stable_lsn->file = rep->min_log_file;
         stable_lsn->offset = 0;
     }
@@ -1387,9 +1387,9 @@ int __repmgr_refresh_membership(ENV *env, uint8_t *buf, size_t len)
     db_rep = env->rep_handle;
 
     /*
-	 * Membership list consists of membr_vers followed by a number of
-	 * site_info structs.
-	 */
+     * Membership list consists of membr_vers followed by a number of
+     * site_info structs.
+     */
     ret = __repmgr_membr_vers_unmarshal(env, &membr_vers, buf, len, &p);
     DB_ASSERT(env, ret == 0);
 
@@ -1535,12 +1535,12 @@ int __repmgr_defer_op(ENV *env, uint32_t op)
     int ret;
 
     /*
-	 * Overload REPMGR_MESSAGE to convey the type of operation being
-	 * requested.  For now "op" is all we need; plenty of room for expansion
-	 * if needed in the future.
-	 *
-	 * Leave msg->v.gmdb_msg.conn NULL to show no conn to be cleaned up.
-	 */
+     * Overload REPMGR_MESSAGE to convey the type of operation being
+     * requested.  For now "op" is all we need; plenty of room for expansion
+     * if needed in the future.
+     *
+     * Leave msg->v.gmdb_msg.conn NULL to show no conn to be cleaned up.
+     */
     if ((ret = __os_calloc(env, 1, sizeof(*msg), &msg)) != 0)
         return ret;
     msg->msg_hdr.type = REPMGR_OWN_MSG;
@@ -1679,8 +1679,8 @@ static int get_eid(ENV *env, const char *host, u_int port, int *eidp)
         return ret;
     if ((site = __repmgr_lookup_site(env, host, port)) == NULL) {
         /*
-		 * Store both locally and in shared region.
-		 */
+         * Store both locally and in shared region.
+         */
         if ((ret = __repmgr_new_site(env, &site, host, port)) != 0)
             return ret;
 
@@ -1691,9 +1691,9 @@ static int get_eid(ENV *env, const char *host, u_int port, int *eidp)
             db_rep->siteinfo_seq = ++rep->siteinfo_seq;
         } else {
             /*
-			 * Rescind the local slot we just added, so that we at
-			 * least keep the two lists in sync.
-			 */
+             * Rescind the local slot we just added, so that we at
+             * least keep the two lists in sync.
+             */
             db_rep->site_cnt--;
             __repmgr_cleanup_netaddr(env, &site->net_addr);
         }
@@ -1741,18 +1741,18 @@ int __repmgr_set_membership(ENV *env, const char *host, u_int port, uint32_t sta
                      (u_long)port, (u_long)status, (u_long)orig));
         if (status != sites[eid].status) {
             /*
-			 * Show that a change is occurring.
-			 *
-			 * The call to get_eid() might have also bumped the
-			 * sequence number, and since this is all happening
-			 * within a single critical section it would be possible
-			 * to avoid "wasting" a sequence number.  But it's
-			 * hardly worth the trouble and mental complexity: the
-			 * sequence number counts changes that occur within an
-			 * env region lifetime, so there should be plenty.
-			 * We'll run out of membership DB version numbers long
-			 * before this becomes a problem.
-			 */
+             * Show that a change is occurring.
+             *
+             * The call to get_eid() might have also bumped the
+             * sequence number, and since this is all happening
+             * within a single critical section it would be possible
+             * to avoid "wasting" a sequence number.  But it's
+             * hardly worth the trouble and mental complexity: the
+             * sequence number counts changes that occur within an
+             * env region lifetime, so there should be plenty.
+             * We'll run out of membership DB version numbers long
+             * before this becomes a problem.
+             */
             db_rep->siteinfo_seq = ++rep->siteinfo_seq;
         }
 
@@ -1763,27 +1763,27 @@ int __repmgr_set_membership(ENV *env, const char *host, u_int port, uint32_t sta
     MUTEX_UNLOCK(env, rep->mtx_repmgr);
 
     /*
-	 * If our notion of the site's membership changed, we may need to create
-	 * or kill a connection.
-	 */
+     * If our notion of the site's membership changed, we may need to create
+     * or kill a connection.
+     */
     if (ret == 0 && db_rep->repmgr_status == running && SELECTOR_RUNNING(db_rep)) {
 
         if (eid == db_rep->self_eid && status != SITE_PRESENT)
             ret = DB_DELETED;
         else if (orig != SITE_PRESENT && status == SITE_PRESENT && site->state == SITE_IDLE) {
             /*
-			 * Here we might have just joined a group, or we might
-			 * be an existing site and we've just learned of another
-			 * site joining the group.  In the former case, we
-			 * certainly want to connect right away; in the later
-			 * case it might be better to wait, because the new site
-			 * probably isn't quite ready to accept our connection.
-			 * But deciding which case we're in here would be messy,
-			 * so for now we just keep it simple and always try
-			 * connecting immediately.  The resulting connection
-			 * failure shouldn't hurt anything, because we'll just
-			 * naturally try again later.
-			 */
+             * Here we might have just joined a group, or we might
+             * be an existing site and we've just learned of another
+             * site joining the group.  In the former case, we
+             * certainly want to connect right away; in the later
+             * case it might be better to wait, because the new site
+             * probably isn't quite ready to accept our connection.
+             * But deciding which case we're in here would be messy,
+             * so for now we just keep it simple and always try
+             * connecting immediately.  The resulting connection
+             * failure shouldn't hurt anything, because we'll just
+             * naturally try again later.
+             */
             ret = __repmgr_schedule_connection_attempt(env, eid, TRUE);
             if (eid != db_rep->self_eid)
                 DB_EVENT(env, DB_EVENT_REP_SITE_ADDED, &eid);
@@ -1791,13 +1791,13 @@ int __repmgr_set_membership(ENV *env, const char *host, u_int port, uint32_t sta
             DB_EVENT(env, DB_EVENT_REP_SITE_REMOVED, &eid);
 
         /*
-		 * Callers are responsible for adjusting nsites, even though in
-		 * a way it would make sense to do it here.  It's awkward to do
-		 * it here at start-up/join time, when we load up starting from
-		 * an empty array.  Then we would get rep_set_nsites()
-		 * repeatedly, and when leases were in use that would thrash the
-		 * lease table adjustment.
-		 */
+         * Callers are responsible for adjusting nsites, even though in
+         * a way it would make sense to do it here.  It's awkward to do
+         * it here at start-up/join time, when we load up starting from
+         * an empty array.  Then we would get rep_set_nsites()
+         * repeatedly, and when leases were in use that would thrash the
+         * lease table adjustment.
+         */
     }
     return ret;
 }

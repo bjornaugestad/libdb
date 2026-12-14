@@ -127,9 +127,9 @@ int __create_log_vrfy_info(const DB_LOG_VERIFY_CONFIG *cfg, DB_LOG_VRFY_INFO **l
     lvinfop->valid_lsn.file = lvinfop->valid_lsn.offset = (uint32_t)-1;
 
     /*
-	 * The envhome parameter determines if we will use an in-memory
-	 * environment and databases.
-	 */
+     * The envhome parameter determines if we will use an in-memory
+     * environment and databases.
+     */
     if (envhome == NULL) {
         envflags = DB_PRIVATE;
         inmem = 1;
@@ -142,9 +142,9 @@ int __create_log_vrfy_info(const DB_LOG_VERIFY_CONFIG *cfg, DB_LOG_VRFY_INFO **l
     BDBOP(db_env_create(&lvinfop->dbenv, 0));
     BDBOP(__memp_set_cachesize(lvinfop->dbenv, 0, cachesz, 1));
     /*
-	 * Log verification internal db environment should be accessed
-	 * single-threaded. No transaction semantics needed.
-	 */
+     * Log verification internal db environment should be accessed
+     * single-threaded. No transaction semantics needed.
+     */
     BDBOP(__env_open(lvinfop->dbenv, envhome, envflags | DB_CREATE | DB_INIT_MPOOL, 0666));
 
     BDBOP(__lv_open_db(lvinfop->dbenv, &lvinfop->txninfo, ip, dbf1, inmem, __lv_ui32_cmp, 0, NULL));
@@ -588,9 +588,9 @@ int __add_recycle_lsn_range(DB_LOG_VRFY_INFO *lvinfo, const DB_LSN *lsn, uint32_
         goto err;
 
     /*
-	 * Save updated txninfo structures. We can't do so in the above
-	 * iteration, so we have to save them here.
-	 */
+     * Save updated txninfo structures. We can't do so in the above
+     * iteration, so we have to save them here.
+     */
     BDBOP(__db_cursor(lvinfo->txninfo, lvinfo->ip, NULL, &csr, DBC_BULK));
 
     for (i = 0; i < param.ti2ui; i++) {
@@ -598,9 +598,9 @@ int __add_recycle_lsn_range(DB_LOG_VRFY_INFO *lvinfo, const DB_LSN *lsn, uint32_
         DB_ASSERT(lvinfo->dbenv->env, ret == 0);
         BDBOP(__dbc_put(csr, &key2, &data2, DB_KEYLAST));
         /*
-		 * key2.data refers to param.ti2u[i]'s memory, data2.data is
-		 * freed by DB since we set DB_DBT_MALLOC.
-		 */
+         * key2.data refers to param.ti2u[i]'s memory, data2.data is
+         * freed by DB since we set DB_DBT_MALLOC.
+         */
         if ((ret = __free_txninfo(param.ti2u[i])) != 0)
             goto err;
     }
@@ -664,8 +664,8 @@ int __iterate_txninfo(DB_LOG_VRFY_INFO *lvinfo, uint32_t min, uint32_t max, TXNI
     BDBOP(__db_cursor(lvinfo->txninfo, lvinfo->ip, NULL, &csr, DBC_BULK));
 
     /*
-	 * Use bulk retrieval to scan the database as fast as possible.
-	 */
+     * Use bulk retrieval to scan the database as fast as possible.
+     */
     data.data = btbuf;
     data.ulen = bufsz;
     data.flags |= DB_DBT_USERMEM;
@@ -690,14 +690,14 @@ int __iterate_txninfo(DB_LOG_VRFY_INFO *lvinfo, uint32_t min, uint32_t max, TXNI
         }
 
         /*
-		 * Do bulk get. Some txninfo objects may be updated by the
-		 * handler, but we can't store them immediately in the same
-		 * loop because we wouldn't be able to continue the bulk get
-		 * using the same cursor; and we can't use another cursor
-		 * otherwise we may self-block. In the handler we need to
-		 * store the updated objects and store them to db when we get
-		 * out of this loop.
-		 */
+         * Do bulk get. Some txninfo objects may be updated by the
+         * handler, but we can't store them immediately in the same
+         * loop because we wouldn't be able to continue the bulk get
+         * using the same cursor; and we can't use another cursor
+         * otherwise we may self-block. In the handler we need to
+         * store the updated objects and store them to db when we get
+         * out of this loop.
+         */
         DB_MULTIPLE_INIT(p, &data);
         while (1) {
             DB_MULTIPLE_KEY_NEXT(p, &data, retk, retkl, retd, retdl);
@@ -706,9 +706,9 @@ int __iterate_txninfo(DB_LOG_VRFY_INFO *lvinfo, uint32_t min, uint32_t max, TXNI
             DB_ASSERT(env, retkl == sizeof(txnid) && retk != NULL);
             memcpy(&txnid, retk, retkl);
             /*
-			 * Process it if txnid in range or no range specified.
-			 * The range must be a closed one.
-			 */
+             * Process it if txnid in range or no range specified.
+             * The range must be a closed one.
+             */
             if ((min != 0 && txnid >= min && max != 0 && txnid <= max) || (min == 0 && max == 0)) {
                 data2.data = retd;
                 data2.size = (uint32_t)retdl;
@@ -741,9 +741,9 @@ static int __lv_add_recycle_handler(DB_LOG_VRFY_INFO *lvinfo, VRFY_TXN_INFO *txn
     param = (struct __add_recycle_params *)params;
 
     /*
-	 * If the txnid is reused, update its recycle info and note it for
-	 * later update, otherwise free the txninfop structure.
-	 */
+     * If the txnid is reused, update its recycle info and note it for
+     * later update, otherwise free the txninfop structure.
+     */
     if (txninfop->txnid < param->min && txninfop->txnid > param->max) {
         ret = __free_txninfo(txninfop);
         return ret;
@@ -754,16 +754,16 @@ static int __lv_add_recycle_handler(DB_LOG_VRFY_INFO *lvinfo, VRFY_TXN_INFO *txn
     if (ret != 0)
         goto err;
     /*
-	 * Below is one way to tell if a txn is aborted without doing another
-	 * backward pass of the log. However if the txn id is not in the
-	 * chosen recycled txn id range, we can't tell, until all the log
-	 * records are passed --- the remaining active txns are the aborted
-	 * txns.
-	 * No longer needed since we did another backward pass of the log
-	 * and have all the txn lifetimes.
-	if (txninfop->status == TXN_STAT_ACTIVE)
-		__on_txn_abort(lvinfo, txninfop);
-	 */
+     * Below is one way to tell if a txn is aborted without doing another
+     * backward pass of the log. However if the txn id is not in the
+     * chosen recycled txn id range, we can't tell, until all the log
+     * records are passed --- the remaining active txns are the aborted
+     * txns.
+     * No longer needed since we did another backward pass of the log
+     * and have all the txn lifetimes.
+    if (txninfop->status == TXN_STAT_ACTIVE)
+        __on_txn_abort(lvinfo, txninfop);
+     */
     if (txninfop->status == TXN_STAT_PREPARE) {
         __db_errx(lvinfo->dbenv->env,
                   "[ERROR] Transaction with ID %u is prepared and not "
@@ -861,9 +861,9 @@ int __del_file_updated(VRFY_TXN_INFO *txninfop, const DBT *fileid)
         return 0;
 
     /*
-	 * If the array has an element identical to fileid, remove it. fileid
-	 * itself is intact after this function call.
-	 */
+     * If the array has an element identical to fileid, remove it. fileid
+     * itself is intact after this function call.
+     */
     for (found = 0, i = 0, pdbtdata = NULL; i < txninfop->filenum; i++) {
         p = &(txninfop->fileups[i]);
         if (p->size == fileid->size && memcmp(p->data, fileid->data, p->size) == 0) {
@@ -999,16 +999,16 @@ int __put_filereg_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_FILEREG_INFO *
         goto err;
 
     /*
-	 * We store dbregid-filereg map into dbregids.db, but we can't make
-	 * dbregids.db the sec db of fileregs.db, because dbregid is only
-	 * valid when a db file is open, we want to delete data with same
-	 * key in dbregids.db, but we want to keep all filereg_info data in
-	 * fileregs.db to track all db file lifetime and status.
-	 *
-	 * Consequently we will store dbregid-file_uid in dbregs.db, so that we
-	 * can delete dbregid when the db handle is closed, and we can
-	 * use the dbregid to get the currently open db file's uid.
-	 */
+     * We store dbregid-filereg map into dbregids.db, but we can't make
+     * dbregids.db the sec db of fileregs.db, because dbregid is only
+     * valid when a db file is open, we want to delete data with same
+     * key in dbregids.db, but we want to keep all filereg_info data in
+     * fileregs.db to track all db file lifetime and status.
+     *
+     * Consequently we will store dbregid-file_uid in dbregs.db, so that we
+     * can delete dbregid when the db handle is closed, and we can
+     * use the dbregid to get the currently open db file's uid.
+     */
 
     BDBOP2(lvinfo->dbenv,
            __db_put(lvinfo->fileregs, lvinfo->ip, NULL, (DBT *)&(freginfo->fileid), &data, 0),
@@ -1163,9 +1163,9 @@ int __add_dbregid(DB_LOG_VRFY_INFO *lvh, VRFY_FILEREG_INFO *freg, int32_t dbregi
         tret = 1; /* dbregid not in the array, gonna add 1. */
 
     /*
-	 * Remove closed dbregid. dbregid can be recycled, not unique to a db
-	 * file, it's dynamically allocated for each db handle.
-	 */
+     * Remove closed dbregid. dbregid can be recycled, not unique to a db
+     * file, it's dynamically allocated for each db handle.
+     */
     if (tret == -1) {
         for (j = i; j < freg->regcnt - 1; j++)
             freg->dbregids[j] = freg->dbregids[j + 1];
@@ -1484,9 +1484,9 @@ int __find_lsnrg_by_timerg(DB_LOG_VRFY_INFO *lvinfo, time_t begin, time_t end, D
     BDBOP(__db_cursor(lvinfo->timelsn, lvinfo->ip, NULL, &csr, 0));
 
     /*
-	 * We want a lsn range that completely contains [begin, end], so
-	 * try move 1 record prev when getting the startlsn.
-	 */
+     * We want a lsn range that completely contains [begin, end], so
+     * try move 1 record prev when getting the startlsn.
+     */
     key.data = &begin;
     key.size = sizeof(begin);
     BDBOP(__dbc_get(csr, &key, &data, DB_SET_RANGE));
@@ -1500,9 +1500,9 @@ int __find_lsnrg_by_timerg(DB_LOG_VRFY_INFO *lvinfo, time_t begin, time_t end, D
     }
 
     /*
-	 * Move to the last key/data pair of the duplicate set to get the
-	 * biggest lsn having end as timestamp.
-	 */
+     * Move to the last key/data pair of the duplicate set to get the
+     * biggest lsn having end as timestamp.
+     */
     key.data = &end;
     key.size = sizeof(end);
     if ((ret = __dbc_get(csr, &key, &data, DB_SET_RANGE)) != 0 && ret != DB_NOTFOUND)
@@ -1514,9 +1514,9 @@ int __find_lsnrg_by_timerg(DB_LOG_VRFY_INFO *lvinfo, time_t begin, time_t end, D
     }
 
     /*
-	 * Go to the biggest lsn of the dup set, if the key is the last one,
-	 * go to the last one.
-	 */
+     * Go to the biggest lsn of the dup set, if the key is the last one,
+     * go to the last one.
+     */
     if ((ret = __dbc_get(csr, &key, &data, DB_NEXT_NODUP)) != 0 && ret != DB_NOTFOUND)
         goto err;
 
@@ -1563,8 +1563,8 @@ int __add_txnrange(
     tr.txnid = txnid;
     BDBOP(__db_cursor(lvinfo->txnrngs, lvinfo->ip, NULL, &csr, 0));
     /*
-	 * Note that we will backward play the logs to gather such information.
-	 */
+     * Note that we will backward play the logs to gather such information.
+     */
     if (!ishead) {
         tr.end = lsn;
         tr.when_commit = when;
@@ -1573,9 +1573,9 @@ int __add_txnrange(
         BDBOP(__dbc_put(csr, &key, &data, DB_KEYFIRST));
     } else {
         /*
-		 * Dup data sorted by lsn, and we are backward playing logs,
-		 * so the 1st record should be the one we want.
-		 */
+         * Dup data sorted by lsn, and we are backward playing logs,
+         * so the 1st record should be the one we want.
+         */
         BDBOP(__dbc_get(csr, &key, &data, DB_SET));
         ptr = (struct __lv_txnrange *)data.data;
         DB_ASSERT(lvinfo->dbenv->env, IS_ZERO_LSN(ptr->begin));
@@ -1615,9 +1615,9 @@ int __get_aborttxn(DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn)
     BDBOP(__dbc_get(csr, &key, &data, DB_SET));
     memcpy(&txnid, data.data, data.size);
     /*
-	 * The lsn is the last op of an aborted txn, call __on_txnabort
-	 * before processing next log record.
-	 */
+     * The lsn is the last op of an aborted txn, call __on_txnabort
+     * before processing next log record.
+     */
     lvinfo->aborted_txnid = txnid;
     lvinfo->aborted_txnlsn = lsn;
 
@@ -1729,11 +1729,11 @@ int __add_page_to_txn(DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid, db_pgno_t pgno,
     memset(&data, 0, sizeof(DBT));
 
     /*
-	 * We use the file uid as key because a single db file can have
-	 * multiple dbregid at the same time, and we may neglect the fact
-	 * that the same db file is being updated by multiple txns if we use
-	 * dbregid as key.
-	 */
+     * We use the file uid as key because a single db file can have
+     * multiple dbregid at the same time, and we may neglect the fact
+     * that the same db file is being updated by multiple txns if we use
+     * dbregid as key.
+     */
     key.data = &dbregid;
     key.size = sizeof(dbregid);
     if ((ret = __db_get(lvinfo->dbregids, lvinfo->ip, NULL, &key, &data, 0)) != 0) {

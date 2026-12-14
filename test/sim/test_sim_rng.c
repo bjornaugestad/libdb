@@ -68,15 +68,15 @@ int main()
     CHECK(memcmp(a, b, sizeof(a)) != 0, "different seeds must give different draws");
 
     /* 3. Stream independence: IO and FAULT streams under the SAME seed
-	 *    are independent sequences -- so adding a draw at one site never
-	 *    shifts another site's sequence (stable replay under change). */
+     *    are independent sequences -- so adding a draw at one site never
+     *    shifts another site's sequence (stable replay under change). */
     collect(0xABCD1234ull, DB_SIM_RNG_IO, io);
     collect(0xABCD1234ull, DB_SIM_RNG_FAULT, fault);
     CHECK(memcmp(io, fault, sizeof(io)) != 0,
           "distinct streams must be independent under one seed");
 
     /* 3b. Interleaving IO+FAULT draws must NOT change what the IO stream
-	 *     produces vs drawing IO alone -- the isolation guarantee. */
+     *     produces vs drawing IO alone -- the isolation guarantee. */
     __db_sim_activate(0xABCD1234ull);
     same = 1;
     for (i = 0; i < NDRAW; i++) {
@@ -101,7 +101,7 @@ int main()
     CHECK(__db_sim_rng(DB_SIM_RNG_APP) == 0, "inactive sim must draw 0");
 
     /* 6. Determinism guard: outside a run it is a no-op (count stays 0);
-	 *    inside a run, in non-strict mode, it counts violations. */
+     *    inside a run, in non-strict mode, it counts violations. */
     __db_sim_nondeterminism("outside-run"); /* no-op */
     __db_sim_activate(7);
     __db_sim_strict(0); /* count, do not abort */

@@ -85,7 +85,7 @@ int *out_stale, *out_regress, *out_reads;
 
     __db_sim_activate(seed);
     /* Seeded latency + stale reads at 40% so a prior version is
-	 * frequently returned; no ENOSPC/torn (those are other scenarios). */
+     * frequently returned; no ENOSPC/torn (those are other scenarios). */
     __db_sim_io_faults_enable(0, 20000, 0);
     __db_sim_io_stale_enable(400);
 
@@ -113,7 +113,7 @@ int *out_stale, *out_regress, *out_reads;
                 highest = ver;
 
             /* Read it back through the real seam; stale injection
-			 * may return a prior version. */
+             * may return a prior version. */
             memset(page, 0, sizeof(page));
             if ((ret = __os_io(env, DB_IO_READ, fhp, 0, 0, (uint32_t)off, PGSZ, page, &nio)) != 0 ||
                 nio != PGSZ)
@@ -122,14 +122,14 @@ int *out_stale, *out_regress, *out_reads;
             memcpy(&got, page + VOFF, sizeof(got));
             if (got < highest) {
                 /* Stale read: the disk handed back a version
-				 * OLDER than what we durably wrote.  The
-				 * version check CATCHES it -- we detect and do
-				 * NOT adopt it as current.  A reader that
-				 * skipped this check would silently regress. */
+                 * OLDER than what we durably wrote.  The
+                 * version check CATCHES it -- we detect and do
+                 * NOT adopt it as current.  A reader that
+                 * skipped this check would silently regress. */
                 stale++;
             } else if (got > highest) {
                 /* A version from the FUTURE: real corruption
-				 * or a model bug (must be 0). */
+                 * or a model bug (must be 0). */
                 regress++;
             }
         }
@@ -177,7 +177,7 @@ char *argv[];
             (void)system("rm -f TESTDIR_sim_stale/stale.dat");
             rc2 = run_once(seed, &s2, &r2, &rd2);
             /* Replay: same seed => identical stale/regress/reads
-			 * counts (the fault schedule is seeded). */
+             * counts (the fault schedule is seeded). */
             if (rc2 != rc1 || s2 != s1 || r2 != r1 || rd2 != rd1)
                 pass = 0;
         }

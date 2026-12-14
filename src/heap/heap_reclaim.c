@@ -73,13 +73,13 @@ int __heap_truncate(DBC *dbc, uint32_t *countp)
             next_region += region_size + 1;
         } else {
             /*
-			 * We can't use pg->entries to calculate the record
-			 * count, because it can include split records.  So we
-			 * check the header for each entry and only count
-			 * non-split records and the first piece of split
-			 * records. But if the page is empty, there's no work to
-			 * do.
-			 */
+             * We can't use pg->entries to calculate the record
+             * count, because it can include split records.  So we
+             * check the header for each entry and only count
+             * non-split records and the first piece of split
+             * records. But if the page is empty, there's no work to
+             * do.
+             */
             if (NUM_ENT(pg) != 0)
                 for (i = 0; i <= HEAP_HIGHINDX(pg); i++) {
                     if (HEAP_OFFSETTBL(dbp, pg)[i] == 0)

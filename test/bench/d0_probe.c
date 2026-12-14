@@ -89,11 +89,11 @@ static void *worker(void *arg)
             data.size = empty_data ? 0 : (uint32_t)valsz;
             if ((ret = dbp->put(dbp, txn, &key, &data, 0)) != 0) {
                 /*
-				 * DB_LOCK_DEADLOCK is expected here and is not
-				 * a failure: abort and try a fresh transaction.
-				 * Counting it as a completed txn would inflate
-				 * the rate with work that never committed.
-				 */
+                 * DB_LOCK_DEADLOCK is expected here and is not
+                 * a failure: abort and try a fresh transaction.
+                 * Counting it as a completed txn would inflate
+                 * the rate with work that never committed.
+                 */
                 (void)txn->abort(txn);
                 goto next;
             }
@@ -144,11 +144,11 @@ int main(int argc, char **argv)
     env->set_errfile(env, stderr);
     (void)env->set_cachesize(env, 0, 512 * 1024 * 1024, 1);
     /*
-	 * A transaction touching more than one key can deadlock against its
-	 * peers, and with no detector running the whole process simply stops --
-	 * which it did, silently, on the first multi-row arm.  Pick the youngest
-	 * victim so the retry loop below converges.
-	 */
+     * A transaction touching more than one key can deadlock against its
+     * peers, and with no detector running the whole process simply stops --
+     * which it did, silently, on the first multi-row arm.  Pick the youngest
+     * victim so the retry loop below converges.
+     */
     (void)env->set_lk_detect(env, DB_LOCK_YOUNGEST);
     if ((ret = env->open(env, home,
                          DB_CREATE | DB_INIT_MPOOL | DB_INIT_TXN | DB_INIT_LOG | DB_INIT_LOCK |

@@ -107,9 +107,9 @@ int main(int argc, char *argv[])
         printf("%s: opened %s OK\n", progname, home);
 
     /*
-	 * Open table #2 -- Data is inserted into table 1 using XA
-	 * transactions, and inserted into table 2 using regular transactions.
-	 */
+     * Open table #2 -- Data is inserted into table 1 using XA
+     * transactions, and inserted into table 2 using regular transactions.
+     */
     if ((ret = db_create(&dbp2, dbenv2, 0)) != 0 ||
         (ret = dbp2->open(dbp2, NULL, TABLE2, NULL, DB_BTREE, dbflags, 0660)) != 0) {
         fprintf(stderr, "%s: %s %s\n", progname, TABLE2, db_strerror(ret));
@@ -175,10 +175,10 @@ int main(int argc, char *argv[])
                 printf("%s: tpcommit() OK\n", progname);
 
             /*
-			 * Store a copy of the key/data pair into table #2
-			 * on success, we'll compare table #1 and table #2
-			 * after the run finishes.
-			 */
+             * Store a copy of the key/data pair into table #2
+             * on success, we'll compare table #1 and table #2
+             * after the run finishes.
+             */
             seqNo = rec.SeqNo;
             key.data = &seqNo;
             key.size = sizeof(seqNo);

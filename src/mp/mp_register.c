@@ -62,12 +62,12 @@ int __memp_register(ENV *env, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *
     dbmp = env->mp_handle;
 
     /*
-	 * We keep the DB pgin/pgout functions outside of the linked list
-	 * to avoid locking/unlocking the linked list on every page I/O.
-	 *
-	 * The Berkeley DB I/O conversion functions are registered when the
-	 * environment is first created, so there's no need for locking here.
-	 */
+     * We keep the DB pgin/pgout functions outside of the linked list
+     * to avoid locking/unlocking the linked list on every page I/O.
+     *
+     * The Berkeley DB I/O conversion functions are registered when the
+     * environment is first created, so there's no need for locking here.
+     */
     if (ftype == DB_FTYPE_SET) {
         if (dbmp->pg_inout != NULL)
             return 0;
@@ -80,9 +80,9 @@ int __memp_register(ENV *env, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *
     }
 
     /*
-	 * The item may already have been registered.  If already registered,
-	 * just update the entry, although it's probably unchanged.
-	 */
+     * The item may already have been registered.  If already registered,
+     * just update the entry, although it's probably unchanged.
+     */
     MUTEX_LOCK(env, dbmp->mutex);
     LIST_FOREACH(mpreg, &dbmp->dbregq, q)
     if (mpreg->ftype == ftype) {

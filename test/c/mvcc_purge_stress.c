@@ -157,7 +157,7 @@ static void *reader(void *arg)
         sched_yield();
 
         /* Second pass: the SAME key MUST read the SAME value -- the
-		 * purge must not have freed the version this snapshot sees. */
+         * purge must not have freed the version this snapshot sees. */
         mkkey(kb, base);
         memset(&key, 0, sizeof(key));
         memset(&data, 0, sizeof(data));
@@ -231,7 +231,7 @@ int main(void)
     if ((ret = env->set_tx_max(env, 40000)) != 0)
         fail("set_tx_max", ret), exit(1);
     /* Modest cache: exercises BOTH eviction reclaim and checkpoint purge,
-	 * and the race between them. */
+     * and the race between them. */
     if ((ret = env->set_cachesize(env, 0, 16 * 1024 * 1024, 1)) != 0)
         fail("set_cachesize", ret), exit(1);
     if ((ret = env->open(env, HOME,

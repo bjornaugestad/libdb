@@ -15,9 +15,9 @@
 
 /* Globals */
 typedef struct {
-	SHARED_DATA shared_data;
-	int elected;
-	void *comm_infrastructure;
+    SHARED_DATA shared_data;
+    int elected;
+    void *comm_infrastructure;
 } APP_DATA;
 
 extern int master_eid;
@@ -29,21 +29,21 @@ struct __machtab;	typedef struct __machtab machtab_t;
 
 /* Arguments for the connect_all thread. */
 typedef struct {
-	DB_ENV *dbenv;
-	const char *progname;
-	const char *home;
-	machtab_t *machtab;
-	repsite_t *sites;
-	int nsites;
+    DB_ENV *dbenv;
+    const char *progname;
+    const char *home;
+    machtab_t *machtab;
+    repsite_t *sites;
+    int nsites;
 } all_args;
 
 /* Arguments for the connect_loop thread. */
 typedef struct {
-	DB_ENV *dbenv;
-	const char * home;
-	const char * progname;
-	machtab_t *machtab;
-	int port;
+    DB_ENV *dbenv;
+    const char * home;
+    const char * progname;
+    machtab_t *machtab;
+    int port;
 } connect_args;
 
 #define	CACHESIZE	(10 * 1024 * 1024)
@@ -98,11 +98,11 @@ int   doclient (DB_ENV *, const char *, machtab_t *);
 int   domaster (DB_ENV *, const char *);
 socket_t   get_accepted_socket (const char *, int);
 socket_t   get_connected_socket
-	(machtab_t *, const char *, const char *, int, int *, int *);
+    (machtab_t *, const char *, const char *, int, int *, int *);
 int   get_next_message (socket_t, DBT *, DBT *);
 socket_t   listen_socket_init (const char *, int);
 socket_t   listen_socket_accept
-	(machtab_t *, const char *, socket_t, int *);
+    (machtab_t *, const char *, socket_t, int *);
 int   machtab_getinfo (machtab_t *, int, uint32_t *, int *);
 int   machtab_init (machtab_t **, int);
 void  machtab_parm (machtab_t *, int *, uint32_t *);

@@ -133,9 +133,9 @@ int main(void)
     CHK0(txn->commit(txn, 0));
 
     /*
-	 * Compact with DB_FREE_SPACE -> logs __db_merge / __db_pgno /
-	 * __db_pg_trunc records that recovery will replay.
-	 */
+     * Compact with DB_FREE_SPACE -> logs __db_merge / __db_pgno /
+     * __db_pg_trunc records that recovery will replay.
+     */
     memset(&c, 0, sizeof(c));
     CHK0(dbenv->txn_begin(dbenv, NULL, &txn, 0));
     ret = db->compact(db, txn, NULL, NULL, &c, DB_FREE_SPACE, NULL);
@@ -151,9 +151,9 @@ int main(void)
     CHK0(dbenv->close(dbenv, 0));
 
     /*
-	 * Phase 2: catastrophic recovery replays the whole log from the
-	 * start -> forward-roll redo of merge/pgno/pg_trunc handlers.
-	 */
+     * Phase 2: catastrophic recovery replays the whole log from the
+     * start -> forward-roll redo of merge/pgno/pg_trunc handlers.
+     */
     if (open_env(&dbenv, DB_RECOVER_FATAL) != 0)
         return EXIT_FAILURE;
 

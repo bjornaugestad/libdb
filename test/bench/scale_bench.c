@@ -258,7 +258,7 @@ int main(int argc, char **argv)
         }
         if (g_workload == W_SNAP) {
             /* Reopen multiversion for snapshot reads (bulk load above
-			 * used a plain handle to avoid MVCC version retention). */
+             * used a plain handle to avoid MVCC version retention). */
             db->close(db, 0);
             db = NULL;
             if ((ret = db_create(&db, env, 0)) != 0) {

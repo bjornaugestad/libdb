@@ -68,8 +68,8 @@ typedef struct {
     int use_mvcc;    /* DB_MULTIVERSION + DB_TXN_SNAPSHOT readers */
     int use_cdb;     /* DB_INIT_CDB (concurrent data store) */
     int dd_periodic; /* deadlock detect: 0=on every conflict (default),
-				 * else run a background detector every N ms and
-				 * set_lk_detect(NONE) on the hot path */
+                 * else run a background detector every N ms and
+                 * set_lk_detect(NONE) on the hot path */
     enum bb_durability durability;
 } bb_config;
 
@@ -165,10 +165,10 @@ static int bb_getopt(int argc, char **argv, bb_config *c)
         }
 
     /*
-	 * Consistency: MVCC and CDB both require transactions; CDB and full
-	 * txns are mutually exclusive.  Resolve quietly toward the safe option
-	 * so a partial flag set still runs.
-	 */
+     * Consistency: MVCC and CDB both require transactions; CDB and full
+     * txns are mutually exclusive.  Resolve quietly toward the safe option
+     * so a partial flag set still runs.
+     */
     if ((c->use_mvcc || c->use_cdb) && !c->use_txn && !c->use_cdb)
         c->use_txn = 1;
     if (c->use_cdb)
@@ -210,28 +210,28 @@ static int bb_env_open(bb_config *c, DB_ENV **envp)
                              (uint32_t)(c->cachebytes & 0xffffffff), 1);
 
     /*
-	 * With locking on, enable automatic deadlock detection so a genuine
-	 * deadlock between concurrent transactions is broken (one is chosen as
-	 * victim and returns DB_LOCK_DEADLOCK) instead of blocking forever --
-	 * the workloads here intentionally contend on shared rows.
-	 */
+     * With locking on, enable automatic deadlock detection so a genuine
+     * deadlock between concurrent transactions is broken (one is chosen as
+     * victim and returns DB_LOCK_DEADLOCK) instead of blocking forever --
+     * the workloads here intentionally contend on shared rows.
+     */
     /*
-	 * Deadlock detection.  By default BDB can run the detector on every
-	 * lock conflict (set_lk_detect) -- correct, but every blocked acquire
-	 * pays the detector's cost inline.  With -D N we instead leave the hot
-	 * path free of detection and run a background detector every N ms
-	 * (started by bb_start_dd after open); a victim is chosen at the next
-	 * sweep rather than immediately.  This A/B isolates the detector cost.
-	 */
+     * Deadlock detection.  By default BDB can run the detector on every
+     * lock conflict (set_lk_detect) -- correct, but every blocked acquire
+     * pays the detector's cost inline.  With -D N we instead leave the hot
+     * path free of detection and run a background detector every N ms
+     * (started by bb_start_dd after open); a victim is chosen at the next
+     * sweep rather than immediately.  This A/B isolates the detector cost.
+     */
     if ((c->use_lock || c->use_txn) && c->dd_periodic == 0)
         (void)env->set_lk_detect(env, DB_LOCK_DEFAULT);
 
     /*
-	 * Size the lock subsystem generously.  The default region holds only
-	 * ~1000 locks/lockers/objects; a batched bulk load or a many-thread
-	 * run needs far more (each held lock and each active transaction
-	 * consumes entries), and exhausting them returns ENOMEM mid-run.
-	 */
+     * Size the lock subsystem generously.  The default region holds only
+     * ~1000 locks/lockers/objects; a batched bulk load or a many-thread
+     * run needs far more (each held lock and each active transaction
+     * consumes entries), and exhausting them returns ENOMEM mid-run.
+     */
     if (c->use_lock || c->use_txn) {
         (void)env->set_lk_max_locks(env, 200000);
         (void)env->set_lk_max_objects(env, 200000);
@@ -239,10 +239,10 @@ static int bb_env_open(bb_config *c, DB_ENV **envp)
     }
 
     /*
-	 * Size the in-memory log buffer so a write-heavy run does not stall
-	 * rolling tiny (default) log segments.  Durability is governed
-	 * separately by the -d toggle below.
-	 */
+     * Size the in-memory log buffer so a write-heavy run does not stall
+     * rolling tiny (default) log segments.  Durability is governed
+     * separately by the -d toggle below.
+     */
     if (c->use_log || c->use_txn)
         (void)env->set_lg_bsize(env, 16 * 1024 * 1024);
 

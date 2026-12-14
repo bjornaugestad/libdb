@@ -144,8 +144,8 @@ char *argv[];
         return (usage());
 
     /*
-	 * Validate the input parameters if specified.
-	 */
+     * Validate the input parameters if specified.
+     */
     if (conf.pagesz != 0)
         DB_BENCH_ASSERT(conf.pagesz >= 512 && conf.pagesz <= 65536 &&
                         ((conf.pagesz & (conf.pagesz - 1)) == 0));
@@ -208,10 +208,10 @@ char *argv[];
     DB_BENCH_ASSERT(dbenv->close(dbenv, 0) == 0);
 
     /*
-	 * Construct a string for benchmark output.
-	 *
-	 * Insert HTML in-line to make the output prettier -- ugly, but easy.
-	 */
+     * Construct a string for benchmark output.
+     *
+     * Insert HTML in-line to make the output prettier -- ugly, but easy.
+     */
     printf("# workload test: %s: %s<br>%lu ops", conf.ts, workload_str(conf.workload),
            (u_long)conf.pcount);
     if (conf.ksize != 0)
@@ -276,10 +276,10 @@ CONFIG *config;
     DB_BENCH_ASSERT((data.data = malloc(data.size = config->dsize)) != NULL);
 
     /*
-	 * Add an initial sample set of data to the DB.
-	 * This should add some stability, and reduce the likelihood
-	 * of deleting all of the entries in the DB.
-	 */
+     * Add an initial sample set of data to the DB.
+     * This should add some stability, and reduce the likelihood
+     * of deleting all of the entries in the DB.
+     */
     inscount = 2 * config->pcount;
     if (inscount > 100000)
         inscount = 100000;
@@ -369,9 +369,9 @@ CONFIG *config;
 
                 ret = dbp->del(dbp, NULL, &key, 0);
                 /*
-				 * Random key generation can cause dups,
-				 * so NOTFOUND result is OK.
-				 */
+                 * Random key generation can cause dups,
+                 * so NOTFOUND result is OK.
+                 */
                 if (config->ksize == 0)
                     DB_BENCH_ASSERT(ret == 0 || ret == DB_NOTFOUND);
                 else
@@ -467,9 +467,9 @@ CONFIG *config;
     DB_BENCH_ASSERT(dbp->stat(dbp, NULL, &hstat, 0) == 0);
 #endif
         /*
-		 * Hash fill factor is a bit tricky. Want to include
-		 * both bucket and overflow buckets (not offpage).
-		 */
+         * Hash fill factor is a bit tricky. Want to include
+         * both bucket and overflow buckets (not offpage).
+         */
         free_prop = hstat->hash_pagesize * hstat->hash_buckets;
         free_prop += hstat->hash_pagesize * hstat->hash_overflows;
         free_prop = (free_prop - hstat->hash_bfree - hstat->hash_ovfl_free) / free_prop;

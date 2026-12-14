@@ -39,17 +39,17 @@ struct __db_log_verify_info {
     uint32_t ntxn_active, ntxn_abort, ntxn_commit, ntxn_prep;
     uint32_t nckp; /* The number of checkpoint log records. */
     /*
-	 * Target database file unique id. Set if only verify log records
-	 * of a database.
-	 */
+     * Target database file unique id. Set if only verify log records
+     * of a database.
+     */
     uint8_t target_dbid[DB_FILE_ID_LEN];
     uint32_t non_txnup_cnt;       /* Number of non-txnal log records. */
     uint32_t unknown_logrec_cnt;  /* Number of unknown log record. */
     uint32_t external_logrec_cnt; /* Number of external log record. */
     /*
-	 * (Log type, number of record) map. typeids are continuous
-	 * integers, 256 is a big enough number.
-	 */
+     * (Log type, number of record) map. typeids are continuous
+     * integers, 256 is a big enough number.
+     */
     uint32_t lrtypes[256];
     uint32_t aborted_txnid;   /* The last aborted txnid. */
     DB_LSN aborted_txnlsn;    /* Last aborted txn's last log. */
@@ -136,9 +136,9 @@ struct __lv_timestamp_info {
     int32_t timestamp; /* The secondary key. */
 
     /*
-	 * The log types containing a time stamp, so far only txn_ckp
-	 * and txn_regop types.
-	 */
+     * The log types containing a time stamp, so far only txn_ckp
+     * and txn_regop types.
+     */
     uint32_t logtype;
 };
 
@@ -148,22 +148,22 @@ struct __lv_timestamp_info {
  */
 struct __lv_txnrange {
     /*
-	 * Transaction ID, the primary key. The db storing records of this
-	 * type should allow dup since txnids maybe reused.
-	 */
+     * Transaction ID, the primary key. The db storing records of this
+     * type should allow dup since txnids maybe reused.
+     */
     uint32_t txnid;
 
     /*
-	 * The parent txn id, ptxnid is the parent of txnid
-	 * during [begin, end].
-	 */
+     * The parent txn id, ptxnid is the parent of txnid
+     * during [begin, end].
+     */
     uint32_t ptxnid;
 
     /*
-	 * The first and last lsn, end is used to sort dup data because it's
-	 * seen prior to begin in a backward playback, and [begin, end]
-	 * intervals won't overlap.
-	 */
+     * The first and last lsn, end is used to sort dup data because it's
+     * seen prior to begin in a backward playback, and [begin, end]
+     * intervals won't overlap.
+     */
     DB_LSN begin, end;
 
     int32_t when_commit; /* The time of the commit, 0 if aborted. */

@@ -57,10 +57,10 @@ int __txn_recover_pp(DB_ENV *dbenv, DB_PREPLIST *preplist, long count, long *ret
 int __txn_recover(ENV *env, DB_PREPLIST *txns, long count, long *retp, uint32_t flags)
 {
     /*
-	 * Public API to retrieve the list of prepared, but not yet committed
-	 * transactions.  See __txn_get_prepared for details.  This function
-	 * and __db_xa_recover both wrap that one.
-	 */
+     * Public API to retrieve the list of prepared, but not yet committed
+     * transactions.  See __txn_get_prepared for details.  This function
+     * and __db_xa_recover both wrap that one.
+     */
     return (__txn_get_prepared(env, NULL, txns, count, retp, flags));
 }
 
@@ -102,23 +102,23 @@ int __txn_get_prepared(
     restored = ret = 0;
 
     /*
-	 * If we are starting a scan, then we traverse the active transaction
-	 * list once making sure that all transactions are marked as not having
-	 * been collected.  Then on each pass, we mark the ones we collected
-	 * so that if we cannot collect them all at once, we can finish up
-	 * next time with a continue.
-	 */
+     * If we are starting a scan, then we traverse the active transaction
+     * list once making sure that all transactions are marked as not having
+     * been collected.  Then on each pass, we mark the ones we collected
+     * so that if we cannot collect them all at once, we can finish up
+     * next time with a continue.
+     */
 
     mgr = env->tx_handle;
     region = mgr->reginfo.primary;
 
     /*
-	 * During this pass we need to figure out if we are going to need
-	 * to open files.  We need to open files if we've never collected
-	 * before (in which case, none of the COLLECTED bits will be set)
-	 * and the ones that we are collecting are restored (if they aren't
-	 * restored, then we never crashed; just the main server did).
-	 */
+     * During this pass we need to figure out if we are going to need
+     * to open files.  We need to open files if we've never collected
+     * before (in which case, none of the COLLECTED bits will be set)
+     * and the ones that we are collecting are restored (if they aren't
+     * restored, then we never crashed; just the main server did).
+     */
     TXN_SYSTEM_LOCK(env);
     ENV_GET_THREAD_INFO(env, ip);
 
@@ -134,10 +134,10 @@ int __txn_get_prepared(
         if (xids != NULL) {
             xidp->formatID = td->format;
             /*
-			 * XID structure uses longs; use use uint32_t's as we
-			 * log them to disk. Cast them to make the conversion
-			 * explicit.
-			 */
+             * XID structure uses longs; use use uint32_t's as we
+             * log them to disk. Cast them to make the conversion
+             * explicit.
+             */
             xidp->gtrid_length = (long)td->gtrid;
             xidp->bqual_length = (long)td->bqual;
             memcpy(xidp->data, td->gid, sizeof(td->gid));
@@ -166,8 +166,8 @@ int __txn_get_prepared(
     TXN_SYSTEM_UNLOCK(env);
 
     /*
-	 * Now link all the transactions into the transaction manager's list.
-	 */
+     * Now link all the transactions into the transaction manager's list.
+     */
     if (txns != NULL && *retp != 0) {
         MUTEX_LOCK(env, mgr->mutex);
         for (i = 0; i < *retp; i++) {
@@ -185,9 +185,9 @@ int __txn_get_prepared(
         MUTEX_UNLOCK(env, mgr->mutex);
 
         /*
-		 * If we are restoring, update our count of outstanding
-		 * transactions.
-		 */
+         * If we are restoring, update our count of outstanding
+         * transactions.
+         */
         if (REP_ON(env)) {
             REP_SYSTEM_LOCK(env);
             env->rep_handle->region->op_cnt += (u_long)*retp;
@@ -222,9 +222,9 @@ int __txn_openfiles(ENV *env, DB_THREAD_INFO *ip, DB_LSN *min, int force)
     int ret, t_ret;
 
     /*
-	 * Figure out the last checkpoint before the smallest
-	 * start_lsn in the region.
-	 */
+     * Figure out the last checkpoint before the smallest
+     * start_lsn in the region.
+     */
     logc = NULL;
     if ((ret = __log_cursor(env, &logc)) != 0)
         goto err;
@@ -241,10 +241,10 @@ int __txn_openfiles(ENV *env, DB_THREAD_INFO *ip, DB_LSN *min, int force)
                 goto err;
             }
             /*
-			 * If force is set, then we're forcing ourselves
-			 * to go back far enough to open files.
-			 * Use ckp_lsn and then break out of the loop.
-			 */
+             * If force is set, then we're forcing ourselves
+             * to go back far enough to open files.
+             * Use ckp_lsn and then break out of the loop.
+             */
             open_lsn = force ? ckp_args->ckp_lsn : ckp_args->last_ckp;
             __os_free(env, ckp_args);
             if (force) {
@@ -255,14 +255,14 @@ int __txn_openfiles(ENV *env, DB_THREAD_INFO *ip, DB_LSN *min, int force)
         }
 
     /*
-	 * There are several ways by which we may have gotten here.
-	 * - We got a DB_NOTFOUND -- we need to read the first
-	 *	log record.
-	 * - We found a checkpoint before min.  We're done.
-	 * - We found a checkpoint after min who's last_ckp is 0.  We
-	 *	need to start at the beginning of the log.
-	 * - We are forcing an openfiles and we have our ckp_lsn.
-	 */
+     * There are several ways by which we may have gotten here.
+     * - We got a DB_NOTFOUND -- we need to read the first
+     *	log record.
+     * - We found a checkpoint before min.  We're done.
+     * - We found a checkpoint after min who's last_ckp is 0.  We
+     *	need to start at the beginning of the log.
+     * - We are forcing an openfiles and we have our ckp_lsn.
+     */
     if ((ret == DB_NOTFOUND || IS_ZERO_LSN(open_lsn)) &&
         (ret = __logc_get(logc, &open_lsn, &data, DB_FIRST)) != 0) {
         __db_errx(env, DB_STR("4507", "No log records"));

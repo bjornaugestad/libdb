@@ -177,11 +177,11 @@ int main(int argc, char *argv[])
     }
 
     /*
-	 * f.db is now the empty foreign file.  Recovery left it alone; what
-	 * matters is that the environment survived.  (Opening it with
-	 * DB_CREATE would simply make a fresh empty database, which is fine
-	 * and not part of what we are testing, so we do not open it here.)
-	 */
+     * f.db is now the empty foreign file.  Recovery left it alone; what
+     * matters is that the environment survived.  (Opening it with
+     * DB_CREATE would simply make a fresh empty database, which is fine
+     * and not part of what we are testing, so we do not open it here.)
+     */
 
     (void)e->close(e, 0);
 

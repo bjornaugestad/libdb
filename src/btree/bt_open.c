@@ -70,10 +70,10 @@ int __bam_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
     t = dbp->bt_internal;
 
     /*
-	 * We don't permit the user to specify a prefix routine if they didn't
-	 * also specify a comparison routine, they can't know enough about our
-	 * comparison routine to get it right.
-	 */
+     * We don't permit the user to specify a prefix routine if they didn't
+     * also specify a comparison routine, they can't know enough about our
+     * comparison routine to get it right.
+     */
     if (t->bt_compare == __bam_defcmp && t->bt_prefix != __bam_defpfx) {
         __db_errx(dbp->env,
                   DB_STR("1006",
@@ -82,9 +82,9 @@ int __bam_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
     }
 
     /*
-	 * Verify that the bt_minkey value specified won't cause the
-	 * calculation of ovflsize to underflow [#2406] for this pagesize.
-	 */
+     * Verify that the bt_minkey value specified won't cause the
+     * calculation of ovflsize to underflow [#2406] for this pagesize.
+     */
     if (B_MINKEY_TO_OVFLSIZE(dbp, t->bt_minkey, dbp->pgsize) >
         B_MINKEY_TO_OVFLSIZE(dbp, DEFMINKEYPAGE, dbp->pgsize)) {
         __db_errx(
@@ -112,9 +112,9 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
     env = dbp->env;
 
     /*
-	 * At this point, all we know is that the magic number is for a Btree.
-	 * Check the version, the database may be out of date.
-	 */
+     * At this point, all we know is that the magic number is for a Btree.
+     * Check the version, the database may be out of date.
+     */
     vers = btm->dbmeta.version;
     if (F_ISSET(dbp, DB_AM_SWAP))
         M_32_SWAP(vers);
@@ -139,9 +139,9 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
         return ret;
 
     /*
-	 * Check application info against metadata info, and set info, flags,
-	 * and type based on metadata info.
-	 */
+     * Check application info against metadata info, and set info, flags,
+     * and type based on metadata info.
+     */
     if ((ret = __db_fchk(env, "DB->open", btm->dbmeta.flags, BTM_MASK)) != 0)
         return ret;
 
@@ -303,26 +303,26 @@ int __bam_read_root(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t base_pgn
         goto err;
 
     /*
-	 * If the magic number is set, the tree has been created.  Correct
-	 * any fields that may not be right.  Note, all of the local flags
-	 * were set by DB->open.
-	 *
-	 * Otherwise, we'd better be in recovery or abort, in which case the
-	 * metadata page will be created/initialized elsewhere.
-	 *
-	 * Ignore the last_pgno on the metadata page for snapshot transactions:
-	 * we may be reading an old version of the page, and we've already
-	 * set last_pgno from the file size.  The only time this would matter
-	 * is if we don't have ftruncate and there are some free pages at the
-	 * end of the file: we could end up with holes.
-	 */
+     * If the magic number is set, the tree has been created.  Correct
+     * any fields that may not be right.  Note, all of the local flags
+     * were set by DB->open.
+     *
+     * Otherwise, we'd better be in recovery or abort, in which case the
+     * metadata page will be created/initialized elsewhere.
+     *
+     * Ignore the last_pgno on the metadata page for snapshot transactions:
+     * we may be reading an old version of the page, and we've already
+     * set last_pgno from the file size.  The only time this would matter
+     * is if we don't have ftruncate and there are some free pages at the
+     * end of the file: we could end up with holes.
+     */
     if (meta->dbmeta.magic == DB_BTREEMAGIC) {
         t->bt_minkey = meta->minkey;
         /*
-		 * minkey comes from a possibly corrupt meta page and is used
-		 * as a divisor by B_MINKEY_TO_OVFLSIZE; a zero value there is
-		 * a divide-by-zero (SIGFPE).  Reject an impossible minkey now.
-		 */
+         * minkey comes from a possibly corrupt meta page and is used
+         * as a divisor by B_MINKEY_TO_OVFLSIZE; a zero value there is
+         * a divide-by-zero (SIGFPE).  Reject an impossible minkey now.
+         */
         if (t->bt_minkey < 2) {
             __db_errx(dbp->env, DB_STR("1175", "minimum bt_minkey value is 2"));
             ret = EINVAL;
@@ -343,14 +343,14 @@ int __bam_read_root(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t base_pgn
     }
 
     /*
-	 * !!!
-	 * If creating a subdatabase, we've already done an insert when
-	 * we put the subdatabase's entry into the master database, so
-	 * our last-page-inserted value is wrongly initialized for the
-	 * master database, not the subdatabase we're creating.  I'm not
-	 * sure where the *right* place to clear this value is, it's not
-	 * intuitively obvious that it belongs here.
-	 */
+     * !!!
+     * If creating a subdatabase, we've already done an insert when
+     * we put the subdatabase's entry into the master database, so
+     * our last-page-inserted value is wrongly initialized for the
+     * master database, not the subdatabase we're creating.  I'm not
+     * sure where the *right* place to clear this value is, it's not
+     * intuitively obvious that it belongs here.
+     */
     t->bt_lpgno = PGNO_INVALID;
 
 err: /* Put the metadata page back. */

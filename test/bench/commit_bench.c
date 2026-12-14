@@ -186,12 +186,12 @@ static void *worker(void *arg)
         for (nb = 0; nb < batch; nb++) {
             if (nb != 0) {
                 /*
-				 * CONSECUTIVE keys inside a batch.  Random keys
-				 * inside one txn give cross-leaf lock cycles
-				 * and the run deadlocks; consecutive keys are
-				 * both what a bulk load actually does and
-				 * mostly one leaf per batch.
-				 */
+                 * CONSECUTIVE keys inside a batch.  Random keys
+                 * inside one txn give cross-leaf lock cycles
+                 * and the run deadlocks; consecutive keys are
+                 * both what a bulk load actually does and
+                 * mostly one leaf per batch.
+                 */
                 (void)snprintf(kbuf, sizeof(kbuf), "%010u", (unsigned)((kbase + nb) % keyrange));
                 memset(&key, 0, sizeof(key));
                 memset(&data, 0, sizeof(data));
@@ -306,11 +306,11 @@ int main(int argc, char **argv)
     (void)env->set_lk_max_locks(env, 200000);
     (void)env->set_lk_max_objects(env, 200000);
     /*
-	 * BATCH>1 makes cross-leaf lock cycles reachable.  With no detector the
-	 * run does not report a deadlock, it HANGS -- observed, BATCH=5 emitted
-	 * nothing and had to be killed.  Aborts are counted and printed so a
-	 * batched row cannot hide a workload that is mostly rolling back.
-	 */
+     * BATCH>1 makes cross-leaf lock cycles reachable.  With no detector the
+     * run does not report a deadlock, it HANGS -- observed, BATCH=5 emitted
+     * nothing and had to be killed.  Aborts are counted and printed so a
+     * batched row cannot hide a workload that is mostly rolling back.
+     */
     (void)env->set_lk_detect(env, DB_LOCK_DEFAULT);
     (void)env->set_lg_bsize(env, 8 * 1024 * 1024);
     env->set_errfile(env, stderr);
@@ -398,10 +398,10 @@ int main(int argc, char **argv)
     free(lsp);
 
     /*
-	 * Per-phase percentiles.  The whole-transaction number above cannot say
-	 * whether a large p99 was spent making the commit durable or waiting
-	 * for a page lock another thread holds across ITS commit; these can.
-	 */
+     * Per-phase percentiles.  The whole-transaction number above cannot say
+     * whether a large p99 was spent making the commit durable or waiting
+     * for a page lock another thread holds across ITS commit; these can.
+     */
     phase("PHASE begin", offsetof(struct tstate, lat_begin), nall);
     phase("PHASE put", offsetof(struct tstate, lat_put), nall);
     phase("PHASE commit", offsetof(struct tstate, lat_commit), nall);

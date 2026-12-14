@@ -67,10 +67,10 @@ int main(int argc, char *argv[])
     }
 
     /*
-	 * 1 + 2: an id with no live locker.  Before the fix these dereferenced
-	 * NULL and raised SIGSEGV; the process died here rather than failing a
-	 * check, so simply reaching the end of this test is part of the result.
-	 */
+     * 1 + 2: an id with no live locker.  Before the fix these dereferenced
+     * NULL and raised SIGSEGV; the process died here rather than failing a
+     * check, so simply reaching the end of this test is part of the result.
+     */
     ret = dbenv->set_lk_priority(dbenv, 0, 100);
     printf("  set_lk_priority(unused id): ret=%d (%s)\n", ret,
            ret == 0 ? "success" : db_strerror(ret));

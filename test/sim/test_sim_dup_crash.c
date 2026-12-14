@@ -158,7 +158,7 @@ char *argv[];
                 bad++;
         }
         /* Multiplicity: key i must have exactly NDUP dups (key 0 must
-		 * NOT have the uncommitted extra). */
+         * NOT have the uncommitted extra). */
         if ((ret = db->cursor(db, NULL, &dbc, 0)) == 0) {
             mkkey(i, kbuf);
             memset(&key, 0, sizeof(key));

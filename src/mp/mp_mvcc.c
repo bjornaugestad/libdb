@@ -77,10 +77,10 @@ int __memp_skip_curadj(DBC *dbc, db_pgno_t pgno)
         ;
 
     /*
-	 * Determine the cache and hash bucket where this page lives and get
-	 * local pointers to them.  Reset on each pass through this code, the
-	 * page number can change.
-	 */
+     * Determine the cache and hash bucket where this page lives and get
+     * local pointers to them.  Reset on each pass through this code, the
+     * page number can change.
+     */
     MP_GET_BUCKET(env, mfp, pgno, &infop, hp, bucket, ret);
     if (ret != 0) {
         /* Panic: there is no way to return the error. */
@@ -159,20 +159,20 @@ int __memp_bh_freeze(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *bhp,
     MPOOL_REGION_UNLOCK(env, infop);
 
     /*
-	 * If we can't get a frozen buffer header, return ENOMEM immediately:
-	 * we don't want to call __memp_alloc recursively.  __memp_alloc will
-	 * turn the next free page it finds into frozen buffer headers.
-	 */
+     * If we can't get a frozen buffer header, return ENOMEM immediately:
+     * we don't want to call __memp_alloc recursively.  __memp_alloc will
+     * turn the next free page it finds into frozen buffer headers.
+     */
     if (frozen_bhp == NULL) {
         ret = ENOMEM;
         goto err;
     }
 
     /*
-	 * For now, keep things simple and have one file per page size per
-	 * hash bucket.  This improves concurrency but can mean lots of files
-	 * if there is lots of freezing.
-	 */
+     * For now, keep things simple and have one file per page size per
+     * hash bucket.  This improves concurrency but can mean lots of files
+     * if there is lots of freezing.
+     */
     ncache = (uint32_t)(infop - dbmp->reginfo);
     nbucket = (uint32_t)(hp - (DB_MPOOL_HASH *)R_ADDR(infop, c_mp->htab));
     snprintf(filename, sizeof(filename), "__db.freezer.%lu.%lu.%luK", (u_long)ncache,
@@ -237,10 +237,10 @@ int __memp_bh_freeze(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *bhp,
         goto err;
 
     /*
-	 * Set up the frozen_bhp with the freezer page number.  The original
-	 * buffer header is about to be freed, so transfer resources to the
-	 * frozen header here.
-	 */
+     * Set up the frozen_bhp with the freezer page number.  The original
+     * buffer header is about to be freed, so transfer resources to the
+     * frozen header here.
+     */
     mutex = frozen_bhp->mtx_buf;
 #ifdef DIAG_MVCC
     memcpy(frozen_bhp, bhp, SSZ(BH, align_off));
@@ -257,10 +257,10 @@ int __memp_bh_freeze(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *bhp,
     ((BH_FROZEN_PAGE *)frozen_bhp)->spgno = newpgno;
 
     /*
-	 * We're about to add the frozen buffer header to the version chain, so
-	 * we have temporarily created another buffer for the owning
-	 * transaction.
-	 */
+     * We're about to add the frozen buffer header to the version chain, so
+     * we have temporarily created another buffer for the owning
+     * transaction.
+     */
     if (frozen_bhp->td_off != INVALID_ROFF &&
         (ret = __txn_add_buffer(env, BH_OWNER(env, frozen_bhp))) != 0) {
         (void)__env_panic(env, ret);
@@ -270,11 +270,11 @@ int __memp_bh_freeze(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *bhp,
     STAT_INC(env, mpool, freeze, hp->hash_frozen, bhp->pgno);
 
     /*
-	 * Add the frozen buffer to the version chain and update the hash
-	 * bucket if this is the head revision.  The original buffer will be
-	 * freed by __memp_alloc calling __memp_bhfree (assuming no other
-	 * thread has blocked waiting for it while we were freezing).
-	 */
+     * Add the frozen buffer to the version chain and update the hash
+     * bucket if this is the head revision.  The original buffer will be
+     * freed by __memp_alloc calling __memp_bhfree (assuming no other
+     * thread has blocked waiting for it while we were freezing).
+     */
     SH_CHAIN_INSERT_AFTER(bhp, frozen_bhp, vc, __bh);
     if (!SH_CHAIN_HASNEXT(frozen_bhp, vc)) {
         SH_TAILQ_INSERT_BEFORE(&hp->hash_bucket, bhp, frozen_bhp, hq, __bh);
@@ -284,9 +284,9 @@ int __memp_bh_freeze(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *bhp,
     h_locked = 0;
 
     /*
-	 * Increment the file's block count -- freeing the original buffer will
-	 * decrement it.
-	 */
+     * Increment the file's block count -- freeing the original buffer will
+     * decrement it.
+     */
     MUTEX_LOCK(env, mfp->mutex);
     ++mfp->block_cnt;
     MUTEX_UNLOCK(env, mfp->mutex);
@@ -391,10 +391,10 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
     }
 
     /*
-	 * For now, keep things simple and have one file per page size per
-	 * hash bucket.  This improves concurrency but can mean lots of files
-	 * if there is lots of freezing.
-	 */
+     * For now, keep things simple and have one file per page size per
+     * hash bucket.  This improves concurrency but can mean lots of files
+     * if there is lots of freezing.
+     */
     ncache = (uint32_t)(infop - dbmp->reginfo);
     nbucket = (uint32_t)(hp - (DB_MPOOL_HASH *)R_ADDR(infop, c_mp->htab));
     snprintf(filename, sizeof(filename), "__db.freezer.%lu.%lu.%luK", (u_long)ncache,
@@ -406,9 +406,9 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
         goto err;
 
     /*
-	 * Read the first free page number -- we're about to free the page
-	 * after we we read it.
-	 */
+     * Read the first free page number -- we're about to free the page
+     * after we we read it.
+     */
     if ((ret = __os_read(env, fhp, &magic, sizeof(uint32_t), &nio)) != 0 ||
         (ret = __os_read(env, fhp, &freepgno, sizeof(db_pgno_t), &nio)) != 0 ||
         (ret = __os_read(env, fhp, &maxpgno, sizeof(db_pgno_t), &nio)) != 0)
@@ -428,9 +428,9 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
     }
 
     /*
-	 * Free the page from the file.  If it's the last page, truncate.
-	 * Otherwise, update free page linked list.
-	 */
+     * Free the page from the file.  If it's the last page, truncate.
+     * Otherwise, update free page linked list.
+     */
     needfree = 1;
     if (spgno == maxpgno) {
         listsize = 100;
@@ -496,13 +496,13 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
     }
 
     /*
-	 * Add the thawed buffer (if any) to the version chain.  We can't
-	 * do this any earlier, because we can't guarantee that another thread
-	 * won't be waiting for it, which means we can't clean up if there are
-	 * errors reading from the freezer.  We can't do it any later, because
-	 * we're about to free frozen_bhp, and without it we would need to do
-	 * another cache lookup to find out where the new page should live.
-	 */
+     * Add the thawed buffer (if any) to the version chain.  We can't
+     * do this any earlier, because we can't guarantee that another thread
+     * won't be waiting for it, which means we can't clean up if there are
+     * errors reading from the freezer.  We can't do it any later, because
+     * we're about to free frozen_bhp, and without it we would need to do
+     * another cache lookup to find out where the new page should live.
+     */
     MUTEX_REQUIRED(env, hp->mtx_hash);
     if (alloc_bhp != NULL) {
         alloc_bhp->priority = MPOOL_CLOCK_DEFAULT;
@@ -528,10 +528,10 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
     frozen_bhp->td_off = INVALID_ROFF;
 
     /*
-	 * If other threads are waiting for this buffer as well, they will have
-	 * incremented the reference count and will be waiting on the mutex.
-	 * For that reason, we can't unconditionally free the memory here.
-	 */
+     * If other threads are waiting for this buffer as well, they will have
+     * incremented the reference count and will be waiting on the mutex.
+     * For that reason, we can't unconditionally free the memory here.
+     */
     needfree = (atomic_dec(env, &frozen_bhp->ref) == 0);
     if (!needfree)
         F_SET(frozen_bhp, BH_THAWED);

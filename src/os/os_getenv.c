@@ -19,15 +19,15 @@
 int __os_getenv(ENV *env, const char *name, char **bpp, size_t buflen)
 {
     /*
-	 * If we have getenv, there's a value and the buffer is large enough:
-	 *	copy value into the pointer, return 0
-	 * If we have getenv, there's a value  and the buffer is too short:
-	 *	set pointer to NULL, return EINVAL
-	 * If we have getenv and there's no value:
-	 *	set pointer to NULL, return 0
-	 * If we don't have getenv:
-	 *	set pointer to NULL, return 0
-	 */
+     * If we have getenv, there's a value and the buffer is large enough:
+     *	copy value into the pointer, return 0
+     * If we have getenv, there's a value  and the buffer is too short:
+     *	set pointer to NULL, return EINVAL
+     * If we have getenv and there's no value:
+     *	set pointer to NULL, return 0
+     * If we don't have getenv:
+     *	set pointer to NULL, return 0
+     */
 #ifdef HAVE_GETENV
     char *p;
 

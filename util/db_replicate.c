@@ -80,17 +80,17 @@ char *argv[];
         goto err;
 
     /*
-	 * !!!
-	 * Don't allow a fully unsigned 32-bit number, some compilers get
-	 * upset and require it to be specified in hexadecimal and so on.
-	 */
+     * !!!
+     * Don't allow a fully unsigned 32-bit number, some compilers get
+     * upset and require it to be specified in hexadecimal and so on.
+     */
 #define MAX_UINT32_T 2147483647
 
     /*
-	 * Create an environment object and initialize it for error
-	 * reporting.  Create it before parsing args so that we can
-	 * call methods to set the values directly.
-	 */
+     * Create an environment object and initialize it for error
+     * reporting.  Create it before parsing args so that we can
+     * call methods to set the values directly.
+     */
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "%s: db_env_create: %s\n", progname, db_strerror(ret));
         goto err;
@@ -162,10 +162,10 @@ char *argv[];
     __db_util_siginit();
 
     /*
-	 * Log our process ID.  This is a specialized case of
-	 * __db_util_logset because we retain the logfp and keep
-	 * the file open for additional logging.
-	 */
+     * Log our process ID.  This is a specialized case of
+     * __db_util_logset because we retain the logfp and keep
+     * the file open for additional logging.
+     */
     if (logfile != NULL) {
         if ((logfp = fopen(logfile, "w")) == NULL)
             goto err;
@@ -174,8 +174,8 @@ char *argv[];
     }
 
     /*
-	 * If attaching to a pre-existing environment fails, error.
-	 */
+     * If attaching to a pre-existing environment fails, error.
+     */
 #define ENV_FLAGS (DB_THREAD | DB_USE_ENVIRON)
     if ((ret = dbenv->open(dbenv, home, ENV_FLAGS, 0)) != 0) {
         dbenv->err(dbenv, ret, "DB_ENV->open");
@@ -183,19 +183,19 @@ char *argv[];
     }
 
     /*
-	 * Confirm that replication is configured in the underlying
-	 * environment.  We need the max request value anyway and
-	 * the method to get the value returns an error if replication
-	 * is not configured.
-	 */
+     * Confirm that replication is configured in the underlying
+     * environment.  We need the max request value anyway and
+     * the method to get the value returns an error if replication
+     * is not configured.
+     */
     if ((ret = dbenv->rep_get_request(dbenv, NULL, &max_req)) != 0) {
         dbenv->err(dbenv, ret, "rep_get_request");
         goto err;
     }
 
     /*
-	 * Start replication.
-	 */
+     * Start replication.
+     */
     if (verbose && ((ret = dbenv->set_verbose(dbenv, DB_VERB_REPLICATION, 1)) != 0)) {
         dbenv->err(dbenv, ret, "set_verbose");
         goto err;
@@ -203,19 +203,19 @@ char *argv[];
     count = done = 0;
     while (!done && count < MAX_RETRY) {
         /*
-		 * Retry if we get an error that indicates that the port is
-		 * in use.  An old version of this program could still be
-		 * running.  The application restarts with recovery, and that
-		 * should panic the old environment, but it may take a little
-		 * bit of time for the old program to notice the panic.
-		 *
-		 * We wait the max_req time because at worst the rerequest
-		 * thread runs every max_req time and should notice a panic.  On
-		 * the other hand, if we're joining the replication group for
-		 * the first time and the master is not available
-		 * (DB_REP_UNAVAIL), it makes sense to pause a bit longer before
-		 * retrying.
-		 */
+         * Retry if we get an error that indicates that the port is
+         * in use.  An old version of this program could still be
+         * running.  The application restarts with recovery, and that
+         * should panic the old environment, but it may take a little
+         * bit of time for the old program to notice the panic.
+         *
+         * We wait the max_req time because at worst the rerequest
+         * thread runs every max_req time and should notice a panic.  On
+         * the other hand, if we're joining the replication group for
+         * the first time and the master is not available
+         * (DB_REP_UNAVAIL), it makes sense to pause a bit longer before
+         * retrying.
+         */
         if ((ret = dbenv->repmgr_start(dbenv, repmgr_th, start_state)) == DB_REP_UNAVAIL) {
             count++;
             __os_yield(dbenv->env, 5, 0);
@@ -233,12 +233,12 @@ char *argv[];
     /* Main loop of the program. */
     while (!__db_util_interrupted() && !panic_exit) {
         /*
-		 * The program itself does not have much to do.  All the
-		 * interesting replication stuff is happening underneath.
-		 * Each period, we'll wake up and call rep_flush just to
-		 * force a log record and cause any gaps to fill as well as
-		 * check program status to see if it was interrupted.
-		 */
+         * The program itself does not have much to do.  All the
+         * interesting replication stuff is happening underneath.
+         * Each period, we'll wake up and call rep_flush just to
+         * force a log record and cause any gaps to fill as well as
+         * check program status to see if it was interrupted.
+         */
         __os_yield(dbenv->env, seconds, 0);
         if (verbose) {
             (void)time(&now);
@@ -247,11 +247,11 @@ char *argv[];
         }
 
         /*
-		 * Hmm, do we really want to exit on error here?  This is
-		 * a non-essential piece of the program, so if it gets
-		 * an error, we may just want to ignore it.  Note we call
-		 * rep_flush without checking if we're a master or client.
-		 */
+         * Hmm, do we really want to exit on error here?  This is
+         * a non-essential piece of the program, so if it gets
+         * an error, we may just want to ignore it.  Note we call
+         * rep_flush without checking if we're a master or client.
+         */
         if ((ret = dbenv->rep_flush(dbenv)) != 0) {
             dbenv->err(dbenv, ret, "rep_flush");
             goto err;
@@ -294,11 +294,11 @@ void *info;
     switch (which) {
     case DB_EVENT_PANIC:
         /*
-		 * If the app restarted with recovery, and we're an old
-		 * program running against the old regions, we'll discover
-		 * the panic and want to exit quickly to give a new
-		 * instantiation of the program access to the port.
-		 */
+         * If the app restarted with recovery, and we're an old
+         * program running against the old regions, we'll discover
+         * the panic and want to exit quickly to give a new
+         * instantiation of the program access to the port.
+         */
         printf(DB_STR("5096", "received panic event\n"));
         db_replicate_logmsg(dbenv, "PANIC");
         panic_exit = 1;

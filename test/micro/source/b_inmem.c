@@ -120,9 +120,9 @@ static void op_ds_bulk(u_int ops, u_int *totalp)
     }
 
 #if 0
-	fp = fopen("before", "w");
-	dbp->set_msgfile(dbp, fp);
-	DB_BENCH_ASSERT (dbp->stat_print(dbp, DB_STAT_ALL) == 0);
+    fp = fopen("before", "w");
+    dbp->set_msgfile(dbp, fp);
+    DB_BENCH_ASSERT (dbp->stat_print(dbp, DB_STAT_ALL) == 0);
 #endif
 
     DB_BENCH_ASSERT(dbp->cursor(dbp, NULL, &dbc, 0) == 0);
@@ -149,9 +149,9 @@ static void op_ds_bulk(u_int ops, u_int *totalp)
         DB_BENCH_ASSERT(gsp->st_cache_miss == 0);
 
 #if 0
-	fp = fopen("before", "w");
-	dbp->set_msgfile(dbp, fp);
-	DB_BENCH_ASSERT (dbp->stat_print(dbp, DB_STAT_ALL) == 0);
+    fp = fopen("before", "w");
+    dbp->set_msgfile(dbp, fp);
+    DB_BENCH_ASSERT (dbp->stat_print(dbp, DB_STAT_ALL) == 0);
 #endif
 
     DB_BENCH_ASSERT(dbp->close(dbp, 0) == 0);
@@ -308,11 +308,11 @@ int b_inmem(int argc, char *argv[])
             return EXIT_FAILURE;
         }
         /*
-		 * The ops value is the number of bulk operations, not key get
-		 * operations.  Reduce the value so the test doesn't take so
-		 * long, and use the returned number of retrievals as the ops
-		 * value for timing purposes.
-		 */
+         * The ops value is the number of bulk operations, not key get
+         * operations.  Reduce the value so the test doesn't take so
+         * long, and use the returned number of retrievals as the ops
+         * value for timing purposes.
+         */
         if (ops == 0)
             ops = 100000;
         op_ds_bulk(ops, &total);
@@ -363,9 +363,9 @@ int b_inmem(int argc, char *argv[])
 #endif
     } else if (strcasecmp(argv[0], "txn-sync") == 0) {
         /*
-		 * Flushing to disk takes a long time, reduce the number of
-		 * default ops.
-		 */
+         * Flushing to disk takes a long time, reduce the number of
+         * default ops.
+         */
         if (ops == 0)
             ops = 100000;
         op_tds(ops, 1, 0, 0);

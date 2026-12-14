@@ -282,37 +282,37 @@ void harness(void)
     db.flags = 0;
 
     /* Fill the entire page with nondeterministic bytes: models ANY
-	 * (possibly corrupt) on-disk page content. */
+     * (possibly corrupt) on-disk page content. */
     for (i = 0; i < PGSIZE; i++)
         page[i] = (uint8_t)nondet_u32();
 
     /* Constrain the page type to one of the leaf types okitem handles
-	 * (the __db_ret caller only invokes okitem for these). */
+     * (the __db_ret caller only invokes okitem for these). */
     __CPROVER_assume(TYPE(h) == P_HASH_UNSORTED || TYPE(h) == P_HASH || TYPE(h) == P_HEAP ||
                      TYPE(h) == P_LBTREE || TYPE(h) == P_LDUP || TYPE(h) == P_LRECNO);
 
     /* A real page never claims more entries than could fit; bound NUM_ENT so
-	 * okitem's end-pointer arithmetic (inp + NUM_ENT(h)) stays within the
-	 * page object (avoids CBMC flagging out-of-object POINTER FORMATION,
-	 * which is a modelling artifact, not the OOB-read safety property). */
+     * okitem's end-pointer arithmetic (inp + NUM_ENT(h)) stays within the
+     * page object (avoids CBMC flagging out-of-object POINTER FORMATION,
+     * which is a modelling artifact, not the OOB-read safety property). */
     __CPROVER_assume(NUM_ENT(h) <= PGSIZE);
 
     /* Index is bounded; the caller passes a page index. */
     __CPROVER_assume(indx < PGSIZE);
 
     /*
-	 * PRECONDITION (the function's implicit contract): the offset-table
-	 * slot inp[indx] being consulted is itself on-page.  For btree/hash
-	 * okitem enforces this internally via the
-	 *   (uint8_t*)(inp+indx+1) - h > pgsize
-	 * check; for the P_HEAP path it does NOT -- it trusts the on-page
-	 * (corrupt-influenced) HEAP_HIGHINDX and reads inp[indx] before any
-	 * on-page bound on that slot.  We therefore constrain the slot to be
-	 * on-page here so the harness verifies the SAFETY GUARANTEE (extent
-	 * within page) rather than tripping on the offset-table read itself.
-	 * The unconstrained heap over-read is reported separately in README.md
-	 * as an engine observation (same bug CLASS as #67).
-	 */
+     * PRECONDITION (the function's implicit contract): the offset-table
+     * slot inp[indx] being consulted is itself on-page.  For btree/hash
+     * okitem enforces this internally via the
+     *   (uint8_t*)(inp+indx+1) - h > pgsize
+     * check; for the P_HEAP path it does NOT -- it trusts the on-page
+     * (corrupt-influenced) HEAP_HIGHINDX and reads inp[indx] before any
+     * on-page bound on that slot.  We therefore constrain the slot to be
+     * on-page here so the harness verifies the SAFETY GUARANTEE (extent
+     * within page) rather than tripping on the offset-table read itself.
+     * The unconstrained heap over-read is reported separately in README.md
+     * as an engine observation (same bug CLASS as #67).
+     */
     inp = P_INP(&db, h);
     __CPROVER_assume((size_t)((uint8_t *)(inp + indx + 1) - (uint8_t *)h) <= PGSIZE);
 
@@ -320,14 +320,14 @@ void harness(void)
 
     if (rc == 0) {
         /*
-		 * okitem said "safe to read".  Prove the EXACT downstream read
-		 * that __db_ret / __db_retcopy would then perform stays within
-		 * the page.  We reproduce __db_ret's (data-pointer, length)
-		 * derivation per leaf type and assert the whole [data, data+len)
-		 * region is on-page via __CPROVER_r_ok -- reading each page byte
-		 * through ONE consistent access (avoids byte-vs-struct aliasing
-		 * artifacts and directly checks the OOB-read that bug #67 was).
-		 */
+         * okitem said "safe to read".  Prove the EXACT downstream read
+         * that __db_ret / __db_retcopy would then perform stays within
+         * the page.  We reproduce __db_ret's (data-pointer, length)
+         * derivation per leaf type and assert the whole [data, data+len)
+         * region is on-page via __CPROVER_r_ok -- reading each page byte
+         * through ONE consistent access (avoids byte-vs-struct aliasing
+         * artifacts and directly checks the OOB-read that bug #67 was).
+         */
         void *data;
         size_t len;
         off = inp[indx];
@@ -335,7 +335,7 @@ void harness(void)
         if (TYPE(h) == P_HEAP) {
             HEAPHDR *hdr = (HEAPHDR *)((uint8_t *)h + off);
             /* Split records are copied out elsewhere; okitem skips
-			 * their size check, so we do too. */
+             * their size check, so we do too. */
             if (F_ISSET(hdr, (HEAP_RECSPLIT | HEAP_RECFIRST)))
                 return;
             len = hdr->size;
@@ -346,13 +346,13 @@ void harness(void)
             uint8_t *hk = (uint8_t *)h + off;
             if (HPAGE_PTYPE(hk) == H_OFFPAGE) {
                 /* __db_ret copies out sizeof(HOFFPAGE) then
-				 * fetches the overflow page; the on-page read
-				 * is the HOFFPAGE header. */
+                 * fetches the overflow page; the on-page read
+                 * is the HOFFPAGE header. */
                 __CPROVER_assert(__CPROVER_r_ok(hk, HOFFPAGE_SIZE),
                                  "okitem-safe HASH: HOFFPAGE header on-page");
             } else {
                 /* len = LEN_HKEYDATA = (prev-off) - HKEYDATA_SIZE(0),
-				 * data = hk + 1 (HKEYDATA_DATA). */
+                 * data = hk + 1 (HKEYDATA_DATA). */
                 db_indx_t prev = indx == 0 ? (db_indx_t)PGSIZE : inp[indx - 1];
                 len = (size_t)(prev - off) - HKEYDATA_SIZE(0);
                 data = hk + SSZA(HKEYDATA, data);

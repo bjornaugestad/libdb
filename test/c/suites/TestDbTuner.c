@@ -45,16 +45,16 @@ int TestDbTuner(CuTest *ct)
 
     printf("Test db_tuner on various different kinds of btree, %s\n", "so it takes some time.");
     /*
-	 * Total 8 * 3 * 4 * 2 = 192 test cases, currently not test on
-	 * big key, because producing btree databases with too big key will
-	 * cost too much time. So here are 96 test cases.
-	 *
-	 * If you want test btree databases with big keys, please add follows:
-	 *     run_test(ct, pgsize, 50, 16367, 1, 1000, j);
-	 *     run_test(ct, pgsize, 50, 16367, 100, 1000, j);
-	 *     run_test(ct, pgsize, 16367, 16367, 1, 1000, j);
-	 *     run_test(ct, pgsize, 16367, 16367, 100, 1000, j);
-	 */
+     * Total 8 * 3 * 4 * 2 = 192 test cases, currently not test on
+     * big key, because producing btree databases with too big key will
+     * cost too much time. So here are 96 test cases.
+     *
+     * If you want test btree databases with big keys, please add follows:
+     *     run_test(ct, pgsize, 50, 16367, 1, 1000, j);
+     *     run_test(ct, pgsize, 50, 16367, 100, 1000, j);
+     *     run_test(ct, pgsize, 16367, 16367, 1, 1000, j);
+     *     run_test(ct, pgsize, 16367, 16367, 100, 1000, j);
+     */
     for (i = 0; i < 8; i++) {
         pgsize = (1 << i) * 512;
         for (j = 0; j < 3; j++) {

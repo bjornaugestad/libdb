@@ -85,15 +85,15 @@ void __db_chksum(void *hdr, uint8_t *data, size_t data_len, uint8_t *mac_key, ui
     uint32_t hash4;
 
     /*
-	 * Since the checksum might be on a page of data we are checksumming
-	 * we might be overwriting after checksumming, we zero-out the
-	 * checksum value so that we can have a known value there when
-	 * we verify the checksum.
-	 * If we are passed a log header XOR in prev and len so we have
-	 * some redundancy on these fields.  Mostly we need to be sure that
-	 * we detect a race when doing hot backups and reading a live log
-	 * file.
-	 */
+     * Since the checksum might be on a page of data we are checksumming
+     * we might be overwriting after checksumming, we zero-out the
+     * checksum value so that we can have a known value there when
+     * we verify the checksum.
+     * If we are passed a log header XOR in prev and len so we have
+     * some redundancy on these fields.  Mostly we need to be sure that
+     * we detect a race when doing hot backups and reading a live log
+     * file.
+     */
     if (mac_key == NULL)
         sumlen = sizeof(uint32_t);
     else
@@ -155,10 +155,10 @@ int __db_check_chksum(ENV *env, void *hdr, DB_CIPHER *db_cipher, uint8_t *chksum
     uint8_t *mac_key, old[DB_MAC_KEY], new[DB_MAC_KEY];
 
     /*
-	 * If we are just doing checksumming and not encryption, then checksum
-	 * is 4 bytes.  Otherwise, it is DB_MAC_KEY size.  Check for illegal
-	 * combinations of crypto/non-crypto checksums.
-	 */
+     * If we are just doing checksumming and not encryption, then checksum
+     * is 4 bytes.  Otherwise, it is DB_MAC_KEY size.  Check for illegal
+     * combinations of crypto/non-crypto checksums.
+     */
     if (is_hmac == 0) {
         if (db_cipher != NULL) {
             __db_errx(env, DB_STR("0195", "Unencrypted checksum with a supplied encryption key"));
@@ -176,12 +176,12 @@ int __db_check_chksum(ENV *env, void *hdr, DB_CIPHER *db_cipher, uint8_t *chksum
     }
 
     /*
-	 * !!!
-	 * Since the checksum might be on the page, we need to have known data
-	 * there so that we can generate the same original checksum.  We zero
-	 * it out, just like we do in __db_chksum above.
-	 * If there is a log header, XOR the prev and len fields.
-	 */
+     * !!!
+     * Since the checksum might be on the page, we need to have known data
+     * there so that we can generate the same original checksum.  We zero
+     * it out, just like we do in __db_chksum above.
+     * If there is a log header, XOR the prev and len fields.
+     */
     if (hdr == NULL) {
         memcpy(old, chksum, sum_len);
         memset(chksum, 0, sum_len);
@@ -204,12 +204,12 @@ int __db_check_chksum(ENV *env, void *hdr, DB_CIPHER *db_cipher, uint8_t *chksum
 #if defined(HAVE_DST)
 #if DB_DST_BUG(2)
     /*
-	 * PLANTED BUG NOCKSUM (DB_DST_INJECT_BUG=2): ignore a checksum
-	 * mismatch and accept the page as valid.  A torn/corrupt page then
-	 * flows silently into the tree; test_sim_torn's "never silently
-	 * wrong" invariant fires (a get returns bytes that do not match what
-	 * was stored, with no error).  Compiled out of every normal build.
-	 */
+     * PLANTED BUG NOCKSUM (DB_DST_INJECT_BUG=2): ignore a checksum
+     * mismatch and accept the page as valid.  A torn/corrupt page then
+     * flows silently into the tree; test_sim_torn's "never silently
+     * wrong" invariant fires (a get returns bytes that do not match what
+     * was stored, with no error).  Compiled out of every normal build.
+     */
     if (ret == -1)
         ret = 0;
 #endif

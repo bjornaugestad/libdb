@@ -68,14 +68,14 @@ int __txn_checkpoint_pp(DB_ENV *dbenv, uint32_t kbytes, uint32_t minutes, uint32
     ENV_REQUIRES_CONFIG(env, env->tx_handle, "txn_checkpoint", DB_INIT_TXN);
 
     /*
-	 * On a replication client, all transactions are read-only; therefore,
-	 * a checkpoint is a null-op.
-	 *
-	 * We permit txn_checkpoint, instead of just rendering it illegal,
-	 * so that an application can just let a checkpoint thread continue
-	 * to operate as it gets promoted or demoted between being a
-	 * master and a client.
-	 */
+     * On a replication client, all transactions are read-only; therefore,
+     * a checkpoint is a null-op.
+     *
+     * We permit txn_checkpoint, instead of just rendering it illegal,
+     * so that an application can just let a checkpoint thread continue
+     * to operate as it gets promoted or demoted between being a
+     * master and a client.
+     */
     if (IS_REP_CLIENT(env))
         return 0;
 
@@ -113,12 +113,12 @@ int __txn_checkpoint(ENV *env, uint32_t kbytes, uint32_t minutes, uint32_t flags
     ret = 0;
 
     /*
-	 * A client will only call through here during recovery,
-	 * so just sync the Mpool and go home.  We want to be sure
-	 * that since queue meta pages are not rolled back that they
-	 * are clean in the cache prior to any transaction log
-	 * truncation due to syncup.
-	 */
+     * A client will only call through here during recovery,
+     * so just sync the Mpool and go home.  We want to be sure
+     * that since queue meta pages are not rolled back that they
+     * are clean in the cache prior to any transaction log
+     * truncation due to syncup.
+     */
     if (IS_REP_CLIENT(env)) {
         if (MPOOL_ON(env) && (ret = __memp_sync(env, DB_SYNC_CHECKPOINT, NULL)) != 0) {
             __db_err(env, ret, DB_STR("4518", "txn_checkpoint: failed to flush the buffer cache"));
@@ -134,30 +134,30 @@ int __txn_checkpoint(ENV *env, uint32_t kbytes, uint32_t minutes, uint32_t flags
     infop = env->reginfo;
     renv = infop->primary;
     /*
-	 * No mutex is needed as envid is read-only once it is set.
-	 */
+     * No mutex is needed as envid is read-only once it is set.
+     */
     id = renv->envid;
 
     /*
-	 * SSI: a checkpoint is a convenient, infrequent point at which to
-	 * reclaim SIREAD markers left by committed snapshot-safe readers whose
-	 * snapshots are no longer visible to any active reader.  Best effort.
-	 */
+     * SSI: a checkpoint is a convenient, infrequent point at which to
+     * reclaim SIREAD markers left by committed snapshot-safe readers whose
+     * snapshots are no longer visible to any active reader.  Best effort.
+     */
     if (LOCKING_ON(env))
         (void)__lock_sicleanup(env);
 
     MUTEX_LOCK(env, region->mtx_ckp);
     /*
-	 * The checkpoint LSN is an LSN such that all transactions begun before
-	 * it are complete.  Our first guess (corrected below based on the list
-	 * of active transactions) is the last-written LSN.
-	 */
+     * The checkpoint LSN is an LSN such that all transactions begun before
+     * it are complete.  Our first guess (corrected below based on the list
+     * of active transactions) is the last-written LSN.
+     */
     if ((ret = __log_current_lsn_int(env, &ckp_lsn, &mbytes, &bytes)) != 0)
         goto err;
 
     /*
-	 * Save for possible use in START_SYNC message.
-	 */
+     * Save for possible use in START_SYNC message.
+     */
     msg_lsn = ckp_lsn;
     if (!LF_ISSET(DB_FORCE)) {
         /* Don't checkpoint a quiescent database. */
@@ -166,26 +166,26 @@ int __txn_checkpoint(ENV *env, uint32_t kbytes, uint32_t minutes, uint32_t flags
 
 #ifdef HAVE_DST
         /*
-		 * BUGGIFY txn.chkpt_force: take the checkpoint NOW even though
-		 * the kbytes/minutes threshold has not been reached (there IS
-		 * log activity -- the quiescent guard above already bailed if
-		 * not).  Legal-but-pessimal: a more frequent checkpoint is
-		 * always correct (it only advances the recovery start point and
-		 * flushes the cache sooner); it just makes the checkpoint /
-		 * cache-flush / ckp-LSN machinery run far more often than a
-		 * time-or-bytes policy would, stressing checkpoint-vs-workload
-		 * interleavings.
-		 */
+         * BUGGIFY txn.chkpt_force: take the checkpoint NOW even though
+         * the kbytes/minutes threshold has not been reached (there IS
+         * log activity -- the quiescent guard above already bailed if
+         * not).  Legal-but-pessimal: a more frequent checkpoint is
+         * always correct (it only advances the recovery start point and
+         * flushes the cache sooner); it just makes the checkpoint /
+         * cache-flush / ckp-LSN machinery run far more often than a
+         * time-or-bytes policy would, stressing checkpoint-vs-workload
+         * interleavings.
+         */
         if (DB_BUGGIFY(BUGGIFY_TXN_CHKPT_FORCE))
             goto do_ckp;
 #endif
 
         /*
-		 * If either kbytes or minutes is non-zero, then only take the
-		 * checkpoint if more than "minutes" minutes have passed or if
-		 * more than "kbytes" of log data have been written since the
-		 * last checkpoint.
-		 */
+         * If either kbytes or minutes is non-zero, then only take the
+         * checkpoint if more than "minutes" minutes have passed or if
+         * more than "kbytes" of log data have been written since the
+         * last checkpoint.
+         */
         if (kbytes != 0 && mbytes * 1024 + bytes / 1024 >= (uint32_t)kbytes)
             goto do_ckp;
 
@@ -201,61 +201,61 @@ int __txn_checkpoint(ENV *env, uint32_t kbytes, uint32_t minutes, uint32_t flags
         }
 
         /*
-		 * If we checked time and data and didn't go to checkpoint,
-		 * we're done.
-		 */
+         * If we checked time and data and didn't go to checkpoint,
+         * we're done.
+         */
         if (minutes != 0 || kbytes != 0)
             goto err;
     }
 
     /*
-	 * We must single thread checkpoints otherwise the chk_lsn may get out
-	 * of order.  We need to capture the start of the earliest currently
-	 * active transaction (chk_lsn) and then flush all buffers.  While
-	 * doing this we we could then be overtaken by another checkpoint that
-	 * sees a later chk_lsn but competes first.  An archive process could
-	 * then remove a log this checkpoint depends on.
-	 */
+     * We must single thread checkpoints otherwise the chk_lsn may get out
+     * of order.  We need to capture the start of the earliest currently
+     * active transaction (chk_lsn) and then flush all buffers.  While
+     * doing this we we could then be overtaken by another checkpoint that
+     * sees a later chk_lsn but competes first.  An archive process could
+     * then remove a log this checkpoint depends on.
+     */
 do_ckp:
     if ((ret = __txn_getactive(env, &ckp_lsn)) != 0)
         goto err;
 
     /*
-	 * Checkpoints in replication groups can cause performance problems.
-	 *
-	 * As on the master, checkpoint on the replica requires the cache be
-	 * flushed.  The problem occurs when a client has dirty cache pages
-	 * to write when the checkpoint record arrives, and the client's PERM
-	 * response is necessary in order to meet the system's durability
-	 * guarantees.  In this case, the master will have to wait until the
-	 * client completes its cache flush and writes the checkpoint record
-	 * before subsequent transactions can be committed.  The delay may
-	 * cause transactions to timeout waiting on client response, which
-	 * can cause nasty ripple effects in the system's overall throughput.
-	 * [#15338]
-	 *
-	 * First, we send a start-sync record when the checkpoint starts so
-	 * clients can start flushing their cache in preparation for the
-	 * arrival of the checkpoint record.
-	 */
+     * Checkpoints in replication groups can cause performance problems.
+     *
+     * As on the master, checkpoint on the replica requires the cache be
+     * flushed.  The problem occurs when a client has dirty cache pages
+     * to write when the checkpoint record arrives, and the client's PERM
+     * response is necessary in order to meet the system's durability
+     * guarantees.  In this case, the master will have to wait until the
+     * client completes its cache flush and writes the checkpoint record
+     * before subsequent transactions can be committed.  The delay may
+     * cause transactions to timeout waiting on client response, which
+     * can cause nasty ripple effects in the system's overall throughput.
+     * [#15338]
+     *
+     * First, we send a start-sync record when the checkpoint starts so
+     * clients can start flushing their cache in preparation for the
+     * arrival of the checkpoint record.
+     */
     if (LOGGING_ON(env) && IS_REP_MASTER(env)) {
 #ifdef HAVE_REPLICATION_THREADS
         /*
-		 * If repmgr is configured in the shared environment, but no
-		 * send() function configured for this process, assume we have a
-		 * replication-unaware process that wants to automatically
-		 * participate in replication (i.e., sending replication
-		 * messages to clients).
-		 */
+         * If repmgr is configured in the shared environment, but no
+         * send() function configured for this process, assume we have a
+         * replication-unaware process that wants to automatically
+         * participate in replication (i.e., sending replication
+         * messages to clients).
+         */
         if (env->rep_handle->send == NULL && F_ISSET(env, ENV_THREAD) && APP_IS_REPMGR(env) &&
             (ret = __repmgr_autostart(env)) != 0)
             goto err;
 #endif
         /*
-		 * Send the LSN (saved in msg_lsn) where the sync starts
-		 * on the master.  Clients must have this LSN to assure that
-		 * they have applied all txns up to this point.
-		 */
+         * Send the LSN (saved in msg_lsn) where the sync starts
+         * on the master.  Clients must have this LSN to assure that
+         * they have applied all txns up to this point.
+         */
         if (env->rep_handle->send != NULL)
             (void)__rep_send_message(env, DB_EID_BROADCAST, REP_START_SYNC, &msg_lsn, NULL, 0, 0);
     }
@@ -268,33 +268,33 @@ do_ckp:
     }
 
     /*
-	 * #138: proactively reclaim obsolete MVCC version buffers now that the
-	 * cache is flushed.  Without this, an obsolete version is freed only
-	 * when __memp_alloc happens to hunt an eviction victim in its bucket;
-	 * a large cache with a wide keyspace never revisits it, so the
-	 * committed snapshot TXN_DETAIL its version pins (and that detail's
-	 * mvcc_mtx slot) is retained without bound.  __memp_purge_obsolete
-	 * frees exactly the versions eviction would free as obsolete, using
-	 * the same visibility frontier, the same BH_OBSOLETE test, and the
-	 * same __txn_remove_buffer free path -- so it can never free a version
-	 * any live reader's snapshot can still see.  Best effort.
-	 */
+     * #138: proactively reclaim obsolete MVCC version buffers now that the
+     * cache is flushed.  Without this, an obsolete version is freed only
+     * when __memp_alloc happens to hunt an eviction victim in its bucket;
+     * a large cache with a wide keyspace never revisits it, so the
+     * committed snapshot TXN_DETAIL its version pins (and that detail's
+     * mvcc_mtx slot) is retained without bound.  __memp_purge_obsolete
+     * frees exactly the versions eviction would free as obsolete, using
+     * the same visibility frontier, the same BH_OBSOLETE test, and the
+     * same __txn_remove_buffer free path -- so it can never free a version
+     * any live reader's snapshot can still see.  Best effort.
+     */
     if (MPOOL_ON(env))
         (void)__memp_purge_obsolete(env);
 
     /*
-	 * The client won't have more dirty pages to flush from its cache than
-	 * the master did, but there may be differences between the hardware,
-	 * I/O configuration and workload on the master and the client that
-	 * can result in the client being unable to finish its cache flush as
-	 * fast as the master.  A way to avoid the problem is to pause after
-	 * the master completes its checkpoint and before the actual checkpoint
-	 * record is logged, giving the replicas additional time to finish.
-	 *
-	 * !!!
-	 * Currently turned off when testing, because it makes the test suite
-	 * take a long time to run.
-	 */
+     * The client won't have more dirty pages to flush from its cache than
+     * the master did, but there may be differences between the hardware,
+     * I/O configuration and workload on the master and the client that
+     * can result in the client being unable to finish its cache flush as
+     * fast as the master.  A way to avoid the problem is to pause after
+     * the master completes its checkpoint and before the actual checkpoint
+     * record is logged, giving the replicas additional time to finish.
+     *
+     * !!!
+     * Currently turned off when testing, because it makes the test suite
+     * take a long time to run.
+     */
 #ifndef CONFIG_TEST
     if (LOGGING_ON(env) && IS_REP_MASTER(env) && env->rep_handle->send != NULL &&
         !LF_ISSET(DB_CKP_INTERNAL) && env->rep_handle->region->chkpt_delay != 0)
@@ -302,29 +302,29 @@ do_ckp:
 #endif
 
     /*
-	 * Because we can't be a replication client here, and because
-	 * recovery (somewhat unusually) calls txn_checkpoint and expects
-	 * it to write a log message, LOGGING_ON is the correct macro here.
-	 */
+     * Because we can't be a replication client here, and because
+     * recovery (somewhat unusually) calls txn_checkpoint and expects
+     * it to write a log message, LOGGING_ON is the correct macro here.
+     */
     if (LOGGING_ON(env)) {
         TXN_SYSTEM_LOCK(env);
         last_ckp = region->last_ckp;
         TXN_SYSTEM_UNLOCK(env);
         /*
-		 * Put out records for the open files before we log
-		 * the checkpoint.  The records are certain to be at
-		 * or after ckp_lsn, but before the checkpoint record
-		 * itself, so they're sure to be included if we start
-		 * recovery from the ckp_lsn contained in this
-		 * checkpoint.
-		 */
+         * Put out records for the open files before we log
+         * the checkpoint.  The records are certain to be at
+         * or after ckp_lsn, but before the checkpoint record
+         * itself, so they're sure to be included if we start
+         * recovery from the ckp_lsn contained in this
+         * checkpoint.
+         */
         logflags = DB_LOG_CHKPNT;
         /*
-		 * If this is a normal checkpoint, log files as checkpoints.
-		 * If we are recovering, only log as DBREG_RCLOSE if
-		 * there are no prepared txns.  Otherwise, it should
-		 * stay as DBREG_CHKPNT.
-		 */
+         * If this is a normal checkpoint, log files as checkpoints.
+         * If we are recovering, only log as DBREG_RCLOSE if
+         * there are no prepared txns.  Otherwise, it should
+         * stay as DBREG_CHKPNT.
+         */
         op = DBREG_CHKPNT;
         if (!IS_RECOVERING(env))
             logflags |= DB_FLUSH;
@@ -334,15 +334,15 @@ do_ckp:
 #if defined(HAVE_DST)
 #if DB_DST_BUG(5)
             /*
-		 * PLANTED BUG CKPBADLSN (DB_DST_INJECT_BUG=5): write a
-		 * checkpoint record whose recorded ckp_lsn is advanced far
-		 * past the true one.  Recovery reads this record and starts
-		 * its forward pass from the bogus LSN, skipping committed log
-		 * records written after the real checkpoint -- so after a
-		 * crash those committed txns are lost.  test_sim_ckp_lsn's
-		 * "post-checkpoint committed data survives" invariant fires.
-		 * Compiled out of every normal build.
-		 */
+         * PLANTED BUG CKPBADLSN (DB_DST_INJECT_BUG=5): write a
+         * checkpoint record whose recorded ckp_lsn is advanced far
+         * past the true one.  Recovery reads this record and starts
+         * its forward pass from the bogus LSN, skipping committed log
+         * records written after the real checkpoint -- so after a
+         * crash those committed txns are lost.  test_sim_ckp_lsn's
+         * "post-checkpoint committed data survives" invariant fires.
+         * Compiled out of every normal build.
+         */
             (bad_ckp = ckp_lsn, bad_ckp.offset += 100000000,
              ret = __txn_ckp_log(env, NULL, &ckp_lsn, logflags, &bad_ckp, &last_ckp,
                                  (int32_t)time(NULL), id, 0)) != 0) {
@@ -395,19 +395,19 @@ int __txn_getactive(ENV *env, DB_LSN *lsnp)
     region = mgr->reginfo.primary;
 
     /*
-	 * M1 (RFC 0015): begin_lsn is written inside __log_put under
-	 * LOG_SYSTEM_LOCK (DB_SET_TXN_LSNP; the two 32-bit stores at
-	 * log_put.c:189-190) and read here under TXN_SYSTEM_LOCK.  When the two
-	 * are one latch (default) that is atomic.  After the split they are
-	 * not, and this walk could read a torn non-zero (file set, offset not
-	 * yet).  The file==0||offset==0 guard below only makes a torn ZERO
-	 * safe.  So when split, hold the LOG latch across the walk too.  The
-	 * order is TXN-then-LOG, consistent with every other site (log.c drops
-	 * LOG before calling __txn_getactive, so nothing takes LOG-then-TXN).
-	 * This path is rare (checkpoint / MVCC eviction), so the extra latch is
-	 * cheap -- the RFC's recommended fix over widening begin_lsn to a
-	 * 64-bit atomic, which would touch DB_LSN handling everywhere.
-	 */
+     * M1 (RFC 0015): begin_lsn is written inside __log_put under
+     * LOG_SYSTEM_LOCK (DB_SET_TXN_LSNP; the two 32-bit stores at
+     * log_put.c:189-190) and read here under TXN_SYSTEM_LOCK.  When the two
+     * are one latch (default) that is atomic.  After the split they are
+     * not, and this walk could read a torn non-zero (file set, offset not
+     * yet).  The file==0||offset==0 guard below only makes a torn ZERO
+     * safe.  So when split, hold the LOG latch across the walk too.  The
+     * order is TXN-then-LOG, consistent with every other site (log.c drops
+     * LOG before calling __txn_getactive, so nothing takes LOG-then-TXN).
+     * This path is rare (checkpoint / MVCC eviction), so the extra latch is
+     * cheap -- the RFC's recommended fix over widening begin_lsn to a
+     * 64-bit atomic, which would touch DB_LSN handling everywhere.
+     */
     TXN_SYSTEM_LOCK(env);
     if (F_ISSET(region, TXN_REGION_LATCHSPLIT) && LOGGING_ON(env))
         LOG_SYSTEM_LOCK(env);
@@ -465,11 +465,11 @@ int __txn_updateckp(ENV *env, DB_LSN *lsnp)
     region = mgr->reginfo.primary;
 
     /*
-	 * We want to make sure last_ckp only moves forward;  since we drop
-	 * locks above and in log_put, it's possible for two calls to
-	 * __txn_ckp_log to finish in a different order from how they were
-	 * called.
-	 */
+     * We want to make sure last_ckp only moves forward;  since we drop
+     * locks above and in log_put, it's possible for two calls to
+     * __txn_ckp_log to finish in a different order from how they were
+     * called.
+     */
     TXN_SYSTEM_LOCK(env);
     if (LOG_COMPARE(&region->last_ckp, lsnp) < 0) {
         region->last_ckp = *lsnp;

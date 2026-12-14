@@ -86,11 +86,11 @@ int main(int argc, char *argv[])
     }
 
     /*
-	 * 2: allocate until the pool is exhausted, recording each id's stripe.
-	 * The library seeds its own initial free list and may hold a handful of
-	 * internal lockers, so we simply allocate until lock_id returns ENOMEM
-	 * rather than assuming an exact count.
-	 */
+     * 2: allocate until the pool is exhausted, recording each id's stripe.
+     * The library seeds its own initial free list and may hold a handful of
+     * internal lockers, so we simply allocate until lock_id returns ENOMEM
+     * rather than assuming an exact count.
+     */
     memset(per_stripe, 0, sizeof(per_stripe));
     for (n = 0; n < MAXL; n++) {
         if ((ret = dbenv->lock_id(dbenv, &id)) != 0) {
@@ -117,10 +117,10 @@ int main(int argc, char *argv[])
     CHECK(per_stripe[target] >= 1, "no allocated locker landed on the target stripe");
 
     /*
-	 * 3: free every allocated id NOT on the target stripe.  Those lockers
-	 * go back to their own stripes' free lists; the target stripe keeps its
-	 * lockers in use and its free list empty.  st_lockers stays at the max.
-	 */
+     * 3: free every allocated id NOT on the target stripe.  Those lockers
+     * go back to their own stripes' free lists; the target stripe keeps its
+     * lockers in use and its free list empty.  st_lockers stays at the max.
+     */
     freed = 0;
     for (i = 0; i < n; i++)
         if ((ids[i] & (STRIPES - 1)) != target) {
@@ -134,10 +134,10 @@ int main(int argc, char *argv[])
     CHECK(freed > 0, "freed nothing; cannot create the dry-stripe case");
 
     /*
-	 * 4: allocate until one id lands on the dry target stripe.  That is the
-	 * create that panicked recd015.  With the fix it steals a free locker
-	 * from one of the stripes we emptied in step 3 and succeeds.
-	 */
+     * 4: allocate until one id lands on the dry target stripe.  That is the
+     * create that panicked recd015.  With the fix it steals a free locker
+     * from one of the stripes we emptied in step 3 and succeeds.
+     */
     got_target = 0;
     newid = 0;
     for (i = 0; i < 4 * STRIPES; i++) {

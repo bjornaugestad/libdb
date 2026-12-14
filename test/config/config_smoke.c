@@ -163,10 +163,10 @@ static void am_roundtrip(DB_ENV *dbenv, const char *name, DBTYPE type)
     }
     if ((ret = dbp->open(dbp, NULL, fname, NULL, type, DB_CREATE | DB_AUTO_COMMIT, 0600)) != 0) {
         /*
-		 * The access method is not in this build.  SKIP, with the error
-		 * printed -- a silent skip here is how a --disable- option
-		 * would look identical to a working one.
-		 */
+         * The access method is not in this build.  SKIP, with the error
+         * printed -- a silent skip here is how a --disable- option
+         * would look identical to a working one.
+         */
         report(name, "SKIP",
                "DB->open(%s) refused: %s (%d) -- access "
                "method not in this build",
@@ -282,10 +282,10 @@ static void am_roundtrip(DB_ENV *dbenv, const char *name, DBTYPE type)
     memset(&data, 0, sizeof(data));
     ret = dbp->get(dbp, NULL, &key, &data, 0);
     /*
-	 * "Gone" has three legitimate spellings.  DB_NOTFOUND is BTREE/HASH;
-	 * RECNO and HEAP report the hole as DB_KEYEMPTY; QUEUE reuses the slot,
-	 * so a successful read there is also correct.
-	 */
+     * "Gone" has three legitimate spellings.  DB_NOTFOUND is BTREE/HASH;
+     * RECNO and HEAP report the hole as DB_KEYEMPTY; QUEUE reuses the slot,
+     * so a successful read there is also correct.
+     */
     if (ret != DB_NOTFOUND && ret != DB_KEYEMPTY && !(type == DB_QUEUE && ret == 0)) {
         report(name, "FAIL", "deleted record still readable (get returned %s)", db_strerror(ret));
         (void)dbp->close(dbp, 0);
@@ -436,10 +436,10 @@ static void t_stat(DB_ENV *dbenv)
         return;
     }
     /*
-	 * btree round-trip wrote NRECS and deleted one.  A stat that reports 0
-	 * on a populated database is the interesting failure -- a
-	 * --disable-statistics build must REFUSE, not lie.
-	 */
+     * btree round-trip wrote NRECS and deleted one.  A stat that reports 0
+     * on a populated database is the interesting failure -- a
+     * --disable-statistics build must REFUSE, not lie.
+     */
     if (sp->bt_nkeys == 0)
         report("stat", "FAIL",
                "DB->stat reported bt_nkeys=0 on a populated database -- "

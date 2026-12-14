@@ -151,13 +151,13 @@ int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
         }
     }
     /*
-	 * Fix up the allocated page.
-	 * If we're undoing and the page doesn't exist, there's nothing to do,
-	 * if the page does exist we simply zero it out.
-	 * Otherwise if we're redoing the operation, we have
-	 * to get the page (creating it if it doesn't exist), and update its
-	 * LSN.
-	 */
+     * Fix up the allocated page.
+     * If we're undoing and the page doesn't exist, there's nothing to do,
+     * if the page does exist we simply zero it out.
+     * Otherwise if we're redoing the operation, we have
+     * to get the page (creating it if it doesn't exist), and update its
+     * LSN.
+     */
     if ((ret = __memp_fget(mpf, &argp->pgno, ip, NULL, 0, &pagep)) != 0) {
         if (DB_UNDO(op)) {
             ret = 0;
@@ -191,21 +191,21 @@ int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
             goto out;
         if (trunc == 0 && argp->pgno <= mpf->mfp->last_flushed_pgno) {
             /*
-			 * If this page is on disk we need to zero it.
-			 * This is safe since we never free pages other
-			 * than backing out an allocation, so there can
-			 * not be a previous allocate and free of this
-			 * page that is reflected on disk.
-			 */
+             * If this page is on disk we need to zero it.
+             * This is safe since we never free pages other
+             * than backing out an allocation, so there can
+             * not be a previous allocate and free of this
+             * page that is reflected on disk.
+             */
             if ((ret = __db_zero_extend(env, mpf->fhp, argp->pgno, argp->pgno, file_dbp->pgsize)) !=
                 0)
                 goto out;
         }
     }
     /*
-	 * Keep the region high_pgno up to date	This not logged so we
-	 * always need to check it.
-	 */
+     * Keep the region high_pgno up to date	This not logged so we
+     * always need to check it.
+     */
     if (DB_REDO(op)) {
         if ((ret = __memp_fput(mpf, ip, pagep, file_dbp->priority)) != 0)
             goto out;

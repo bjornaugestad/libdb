@@ -150,14 +150,14 @@ void __os_atomic_init(db_atomic_t *p, atomic_value_t val)
 atomic_value_t __os_atomic_read(const db_atomic_t *p)
 {
     /*
-	 * ACQUIRE, not SEQ_CST: a reader only needs to observe a fully
-	 * published value (and any writes the publisher released before it).
-	 * SEQ_CST here forced a full barrier on every read -- the hottest
-	 * atomic op in the engine (~113 call sites) -- which is a real penalty
-	 * on ARM/POWER and unnecessary; no BDB caller relies on a single total
-	 * order across independent atomics.  Stats-only readers that do not even
-	 * need ACQUIRE use __os_atomic_read_relaxed().
-	 */
+     * ACQUIRE, not SEQ_CST: a reader only needs to observe a fully
+     * published value (and any writes the publisher released before it).
+     * SEQ_CST here forced a full barrier on every read -- the hottest
+     * atomic op in the engine (~113 call sites) -- which is a real penalty
+     * on ARM/POWER and unnecessary; no BDB caller relies on a single total
+     * order across independent atomics.  Stats-only readers that do not even
+     * need ACQUIRE use __os_atomic_read_relaxed().
+     */
     return (__atomic_load_n((volatile atomic_value_t *)&p->value, __ATOMIC_ACQUIRE));
 }
 
@@ -190,7 +190,7 @@ atomic_value_t __os_atomic_read_relaxed(const db_atomic_t *p)
 void __os_atomic_store(db_atomic_t *p, atomic_value_t val)
 {
     /* RELEASE, not SEQ_CST: publish this store and everything before it to
-	 * an ACQUIRE reader; no need for a global total order. */
+     * an ACQUIRE reader; no need for a global total order. */
     __atomic_store_n(&p->value, val, __ATOMIC_RELEASE);
 }
 
@@ -383,9 +383,9 @@ atomic_value_t val;
 atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
 {
     /*
-	 * __sync_* doesn't have a dedicated load; use add-0 for an
-	 * atomic read with barrier.
-	 */
+     * __sync_* doesn't have a dedicated load; use add-0 for an
+     * atomic read with barrier.
+     */
     return (__sync_add_and_fetch((volatile atomic_value_t *)&p->value, 0));
 }
 
@@ -403,9 +403,9 @@ void __os_atomic_store(p, val) db_atomic_t *p;
 atomic_value_t val;
 {
     /*
-	 * Use a CAS loop to atomically store.  The __sync_* API does
-	 * not provide a direct atomic store primitive.
-	 */
+     * Use a CAS loop to atomically store.  The __sync_* API does
+     * not provide a direct atomic store primitive.
+     */
     for (;;) {
         atomic_value_t cur;
         cur = p->value;
@@ -634,9 +634,9 @@ atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
     atomic_value_t val;
 
     /*
-	 * On x86/x86_64, aligned 32-bit loads are atomic.  Use a
-	 * compiler barrier to prevent reordering.
-	 */
+     * On x86/x86_64, aligned 32-bit loads are atomic.  Use a
+     * compiler barrier to prevent reordering.
+     */
     val = p->value;
     __asm__ __volatile__("" ::: "memory");
     return val;
@@ -659,9 +659,9 @@ void __os_atomic_store(p, val) db_atomic_t *p;
 atomic_value_t val;
 {
     /*
-	 * On x86/x86_64, aligned 32-bit stores are atomic.  Use a
-	 * compiler barrier to ensure ordering with surrounding code.
-	 */
+     * On x86/x86_64, aligned 32-bit stores are atomic.  Use a
+     * compiler barrier to ensure ordering with surrounding code.
+     */
     __asm__ __volatile__("" ::: "memory");
     p->value = val;
     __asm__ __volatile__("" ::: "memory");
@@ -688,9 +688,9 @@ db_atomic_t *p;
 
     temp = 1;
     /*
-	 * Use "m" constraint for the memory operand to let the compiler
-	 * generate correct addressing, and explicit "l" size suffix.
-	 */
+     * Use "m" constraint for the memory operand to let the compiler
+     * generate correct addressing, and explicit "l" size suffix.
+     */
     __asm__ __volatile__("lock; xaddl %0, %1" : "+r"(temp), "+m"(p->value) : : "memory", "cc");
     return temp + 1;
 }
@@ -741,17 +741,17 @@ atomic_value_t newval;
     atomic_value_t was;
 
     /*
-	 * Fast check without locking the cache line.  This is safe
-	 * because a false positive just falls through to the real CAS.
-	 */
+     * Fast check without locking the cache line.  This is safe
+     * because a false positive just falls through to the real CAS.
+     */
     if (p->value != oldval)
         return 0;
     /*
-	 * Use "m" constraint for the memory operand, and mark it as
-	 * both input and output ("+m") so GCC knows the memory is
-	 * modified.  The "0" constraint ties 'was' to the same register
-	 * as the "a" input.
-	 */
+     * Use "m" constraint for the memory operand, and mark it as
+     * both input and output ("+m") so GCC knows the memory is
+     * modified.  The "0" constraint ties 'was' to the same register
+     * as the "a" input.
+     */
     __asm__ __volatile__("lock; cmpxchgl %2, %1"
                          : "=a"(was), "+m"(p->value)
                          : "r"(newval), "0"(oldval)
@@ -852,9 +852,9 @@ void __os_atomic_thread_fence()
     __asm__ __volatile__("mfence" ::: "memory");
 #else
     /*
-	 * On 32-bit x86, mfence may not be available (requires SSE2).
-	 * Use a locked add to the stack as a full barrier.
-	 */
+     * On 32-bit x86, mfence may not be available (requires SSE2).
+     * Use a locked add to the stack as a full barrier.
+     */
     __asm__ __volatile__("lock; addl $0, (%%esp)" ::: "memory", "cc");
 #endif
 }
@@ -909,9 +909,9 @@ atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
     atomic_value_t val;
 
     /*
-	 * Use ldar (load-acquire) for acquire semantics.
-	 * For full sequential consistency, use dmb after load.
-	 */
+     * Use ldar (load-acquire) for acquire semantics.
+     * For full sequential consistency, use dmb after load.
+     */
     __asm__ __volatile__("ldr %w0, %1\n\t"
                          "dmb ish"
                          : "=r"(val)
@@ -936,9 +936,9 @@ void __os_atomic_store(p, val) db_atomic_t *p;
 atomic_value_t val;
 {
     /*
-	 * Use dmb before store, then stlr (store-release) for
-	 * sequential consistency.
-	 */
+     * Use dmb before store, then stlr (store-release) for
+     * sequential consistency.
+     */
     __asm__ __volatile__("dmb ish\n\t"
                          "str %w1, %0"
                          : "=Q"(p->value)
@@ -1213,8 +1213,8 @@ atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
     atomic_value_t val;
 
     /*
-	 * Use dmb for full barrier on ARM32.
-	 */
+     * Use dmb for full barrier on ARM32.
+     */
     __asm__ __volatile__("ldr %0, %1\n\t"
                          "dmb"
                          : "=r"(val)
@@ -1638,9 +1638,9 @@ atomic_value_t val;
     atomic_value_t old;
 
     /*
-	 * Solaris has no fetch-and-add; use the add_nv variant and
-	 * subtract to recover the old value.
-	 */
+     * Solaris has no fetch-and-add; use the add_nv variant and
+     * subtract to recover the old value.
+     */
     old = (atomic_value_t)atomic_add_int_nv((volatile unsigned int *)&p->value, val);
     return old - val;
 }
@@ -1730,9 +1730,9 @@ atomic_value_t val;
 atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
 {
     /*
-	 * On Windows x86/x64, aligned 32-bit reads are atomic.
-	 * Use a compiler barrier to prevent reordering.
-	 */
+     * On Windows x86/x64, aligned 32-bit reads are atomic.
+     * Use a compiler barrier to prevent reordering.
+     */
     MemoryBarrier();
     return p->value;
 }
@@ -2387,9 +2387,9 @@ void *newval;
                                (int64_t)(intptr_t)newval));
 #elif defined(HAVE_ATOMIC_SUPPORT) && SIZEOF_CHAR_P == 4
     /*
-	 * 32-bit pointers via the native 32-bit CAS.  db_atomic_t's only
-	 * member `value` is at offset 0, so the head word aliases it safely.
-	 */
+     * 32-bit pointers via the native 32-bit CAS.  db_atomic_t's only
+     * member `value` is at offset 0, so the head word aliases it safely.
+     */
     return (__os_atomic_cas(env, (db_atomic_t *)(void *)p, (atomic_value_t)(intptr_t)oldval,
                             (atomic_value_t)(intptr_t)newval));
 #elif defined(HAVE_MUTEX_SUPPORT)

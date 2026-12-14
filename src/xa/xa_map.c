@@ -32,10 +32,10 @@ int __db_rmid_to_env(int rmid, ENV **envp)
         TAILQ_INIT(&DB_GLOBAL(envq));
 
     /*
-	 * When we map an rmid, move that environment to be the first one in
-	 * the list of environments, so we acquire the correct environment
-	 * in DB->open.
-	 */
+     * When we map an rmid, move that environment to be the first one in
+     * the list of environments, so we acquire the correct environment
+     * in DB->open.
+     */
     for (env = TAILQ_FIRST(&DB_GLOBAL(envq)); env != NULL; env = TAILQ_NEXT(env, links)) {
         if (env->xa_rmid == rmid) {
             *envp = env;
@@ -65,10 +65,10 @@ int __db_xid_to_txn(ENV *env, XID *xid, TXN_DETAIL **tdp)
     region = mgr->reginfo.primary;
 
     /*
-	 * Search the internal active transaction table to find the
-	 * matching xid.  If this is a performance hit, then we
-	 * can create a hash table, but I doubt it's worth it.
-	 */
+     * Search the internal active transaction table to find the
+     * matching xid.  If this is a performance hit, then we
+     * can create a hash table, but I doubt it's worth it.
+     */
     TXN_SYSTEM_LOCK(env);
     gid = (uint8_t *)(xid->data);
     SH_TAILQ_FOREACH(*tdp, &region->active_txn, links, __txn_detail)
@@ -77,9 +77,9 @@ int __db_xid_to_txn(ENV *env, XID *xid, TXN_DETAIL **tdp)
     TXN_SYSTEM_UNLOCK(env);
 
     /*
-	 * This returns an error, because TXN_SYSTEM_{UN}LOCK may return
-	 * an error.
-	 */
+     * This returns an error, because TXN_SYSTEM_{UN}LOCK may return
+     * an error.
+     */
     return 0;
 }
 

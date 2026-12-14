@@ -141,10 +141,10 @@ int main(int argc, char *argv[])
            lsp->st_region_nowait, tsp->st_region_wait, tsp->st_region_nowait, gsp->st_region_wait,
            gsp->st_region_nowait);
     /*
-	 * Not compared for equality: each *_stat call takes mtx_regenv itself,
-	 * so the three reads differ by exactly those acquisitions.  The labels
-	 * below are what assert the aliasing, and they test it by mutex id.
-	 */
+     * Not compared for equality: each *_stat call takes mtx_regenv itself,
+     * so the three reads differ by exactly those acquisitions.  The labels
+     * below are what assert the aliasing, and they test it by mutex id.
+     */
 
     for (i = 0; i < 3; i++) {
         if ((fp = fopen(files[i], "w")) == NULL) {

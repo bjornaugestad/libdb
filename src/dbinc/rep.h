@@ -61,11 +61,11 @@ extern "C" {
 #define REP_NEWMASTER 17   /* Announces who the master is. */
 #define REP_NEWSITE                                                                                \
     18                     /* Announces that a site has heard from a new
-				 * site; like NEWCLIENT, but indirect.  A
-				 * NEWCLIENT message comes directly from the new
-				 * client while a NEWSITE comes indirectly from
-				 * someone who heard about a NEWSITE.
-				 */
+                 * site; like NEWCLIENT, but indirect.  A
+                 * NEWCLIENT message comes directly from the new
+                 * client while a NEWSITE comes indirectly from
+                 * someone who heard about a NEWSITE.
+                 */
 #define REP_PAGE 19        /* Database page. */
 #define REP_PAGE_FAIL 20   /* Requested page does not exist. */
 #define REP_PAGE_MORE 21   /* There are more pages to request. */
@@ -297,9 +297,9 @@ typedef struct __rep {       /* SHARED */
 #define DB_REP_REQUEST_GAP 40000             /* 40 msecs */
 #define DB_REP_MAX_GAP 1280000               /* 1.28 seconds */
     db_timespec request_gap;                 /* Minimum time to wait before we
-					 * request a missing log record. */
+                     * request a missing log record. */
     db_timespec max_gap;                     /* Maximum time to wait before
-					 * requesting a missing log record. */
+                     * requesting a missing log record. */
     /* Status change information */
     uint32_t apply_th;   /* Number of callers in rep_apply. */
     uint32_t arch_th;    /* Number of callers in log_archive. */
@@ -311,25 +311,25 @@ typedef struct __rep {       /* SHARED */
     DB_LSN max_prep_lsn; /* Max LSN of txn_prepare record. */
 
     /*
-	 * Event notification synchronization: the mtx_event and associate
-	 * fields which it protects govern event notification to the
-	 * application.  They form a guarantee that no matter how crazy the
-	 * thread scheduling gets, the application sees a sensible, orderly
-	 * progression of events.
-	 */
+     * Event notification synchronization: the mtx_event and associate
+     * fields which it protects govern event notification to the
+     * application.  They form a guarantee that no matter how crazy the
+     * thread scheduling gets, the application sees a sensible, orderly
+     * progression of events.
+     */
     db_mutex_t mtx_event; /* Serializes event notification. */
     /*
-	 * Latest generation whose NEWMASTER event the application has been
-	 * notified of.  Also serves to force STARTUPDONE to occur after
-	 * NEWMASTER.
-	 */
+     * Latest generation whose NEWMASTER event the application has been
+     * notified of.  Also serves to force STARTUPDONE to occur after
+     * NEWMASTER.
+     */
     uint32_t newmaster_event_gen;
     /*
-	 * Latest local victory of an election that the application has been
-	 * notified of, expressed as the election generation number.  This
-	 * ensures we notify the application exactly once when it wins an
-	 * election.
-	 */
+     * Latest local victory of an election that the application has been
+     * notified of, expressed as the election generation number.  This
+     * ensures we notify the application exactly once when it wins an
+     * election.
+     */
     uint32_t notified_egen;
 
     /* Internal init information. */
@@ -382,8 +382,8 @@ typedef struct __rep {       /* SHARED */
 
 #ifdef HAVE_REPLICATION_THREADS
     /*
-	 * Replication Framework (repmgr) shared config information.
-	 */
+     * Replication Framework (repmgr) shared config information.
+     */
     db_mutex_t mtx_repmgr; /* Region mutex. */
     roff_t siteinfo_off;   /* Offset of site array region. */
     u_int site_cnt;        /* Array slots in use. */
@@ -409,9 +409,9 @@ typedef struct __rep {       /* SHARED */
 #endif
 
     /*
-	 * Please change __rep_print_all (rep_stat.c) to track any changes made
-	 * to all these flag families below.
-	 */
+     * Please change __rep_print_all (rep_stat.c) to track any changes made
+     * to all these flag families below.
+     */
     /* Configuration. */
 #define REP_C_2SITE_STRICT 0x00001 /* Don't cheat on elections. */
 #define REP_C_AUTOINIT 0x00002     /* Auto initialization. */
@@ -443,9 +443,9 @@ typedef struct __rep {       /* SHARED */
     repsync_t sync_state; /* Recovery/synchronization flags. */
 
     /*
-	 * When adding a new flag value, consider whether it should be
-	 * cleared in rep_start() when starting as a master or a client.
-	 */
+     * When adding a new flag value, consider whether it should be
+     * cleared in rep_start() when starting as a master or a client.
+     */
 #define REP_F_ABBREVIATED 0x00000001   /* Recover NIMDB pages only. */
 #define REP_F_APP_BASEAPI 0x00000002   /* Base API application. */
 #define REP_F_APP_REPMGR 0x00000004    /* repmgr application. */
@@ -680,18 +680,18 @@ struct __rep_waiter {
  */
 struct __db_rep {
     /*
-	 * Shared configuration information -- copied to and maintained in the
-	 * shared region as soon as the shared region is created.
-	 */
+     * Shared configuration information -- copied to and maintained in the
+     * shared region as soon as the shared region is created.
+     */
     int eid; /* Environment ID. */
 
     uint32_t gbytes; /* Limit on data sent in single... */
     uint32_t bytes;  /* __rep_process_message call. */
 
     db_timespec request_gap; /* Minimum time to wait before we
-					 * request a missing log record. */
+                     * request a missing log record. */
     db_timespec max_gap;     /* Maximum time to wait before
-					 * requesting a missing log record. */
+                     * requesting a missing log record. */
 
     uint32_t clock_skew; /* Clock skew factor. */
     uint32_t clock_base; /* Clock skew base. */
@@ -706,8 +706,8 @@ struct __db_rep {
     uint32_t my_priority;
     db_timeout_t lease_timeout; /* Master leases. */
     /*
-	 * End of shared configuration information.
-	 */
+     * End of shared configuration information.
+     */
     int(*send) /* Send function. */
         __P((DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint32_t));
 
@@ -727,9 +727,9 @@ struct __db_rep {
     DBC *queue_dbc;         /* Dbc for a queue file. */
 
     /*
-	 * Please change __rep_print_all (rep_stat.c) to track any changes made
-	 * to these flags.
-	 */
+     * Please change __rep_print_all (rep_stat.c) to track any changes made
+     * to these flags.
+     */
 #define DBREP_APP_BASEAPI 0x0001 /* Base API application. */
 #define DBREP_APP_REPMGR 0x0002  /* repmgr application. */
 #define DBREP_OPENFILES 0x0004   /* This handle has opened files. */
@@ -737,8 +737,8 @@ struct __db_rep {
 
 #ifdef HAVE_REPLICATION_THREADS
     /*
-	 * Replication Framework (repmgr) per-process information.
-	 */
+     * Replication Framework (repmgr) per-process information.
+     */
     u_int nthreads;       /* Msg processing threads. */
     u_int athreads;       /* Space allocated for msg threads. */
     u_int non_rep_th;     /* Threads in GMDB or channel msgs. */
@@ -773,9 +773,9 @@ struct __db_rep {
     u_int siteinfo_seq; /* Last known update to this list. */
 
     /*
-	 * The connections list contains only those connections not actively
-	 * associated with a known site (see repmgr.h).
-	 */
+     * The connections list contains only those connections not actively
+     * associated with a known site (see repmgr.h).
+     */
     CONNECTION_LIST connections;
     RETRY_Q_HEADER retries; /* Sites needing connection retry. */
     struct {
@@ -787,10 +787,10 @@ struct __db_rep {
     db_timespec last_bcast; /* Time of last broadcast msg. */
 
     /*
-	 * Status of repmgr.  It is ready when repmgr is not yet started.  It
-	 * is running after repmgr is (re)started.  It is stopped if the env
-	 * of the running repmgr is closed, or the site is removed.
-	 */
+     * Status of repmgr.  It is ready when repmgr is not yet started.  It
+     * is running after repmgr is (re)started.  It is stopped if the env
+     * of the running repmgr is closed, or the site is removed.
+     */
     enum { ready, running, stopped } repmgr_status;
     int new_connection;   /* Since last master seek attempt. */
     int takeover_pending; /* We've been elected master. */
@@ -801,23 +801,23 @@ struct __db_rep {
     int seen_repmsg;
 
     /*
-	 * Flag to show what kind of transaction is currently in progress.
-	 * Primary means we're doing the first (critical) phase of a membership
-	 * DB update, where we care about perm failures.  In the secondary phase
-	 * we don't care.  Usually the value is "none", when normal user
-	 * transactions are happening.  We need to use this global flag because
-	 * we don't have a more proper direct channel to communicate information
-	 * between the originator of a transaction and the replication send()
-	 * function that has to wait for acks and decide what to do about them.
-	 */
+     * Flag to show what kind of transaction is currently in progress.
+     * Primary means we're doing the first (critical) phase of a membership
+     * DB update, where we care about perm failures.  In the secondary phase
+     * we don't care.  Usually the value is "none", when normal user
+     * transactions are happening.  We need to use this global flag because
+     * we don't have a more proper direct channel to communicate information
+     * between the originator of a transaction and the replication send()
+     * function that has to wait for acks and decide what to do about them.
+     */
     enum { none, gmdb_primary, gmdb_secondary } active_gmdb_update;
     int limbo_resolution_needed;
 
     /*
-	 * GMDB update sequence count.  On creation we write version 1; so, once
-	 * repmgr has started and tried to read, a 0 here can be taken to mean
-	 * that the DB doesn't exist yet.
-	 */
+     * GMDB update sequence count.  On creation we write version 1; so, once
+     * repmgr has started and tried to read, a 0 here can be taken to mean
+     * that the DB doesn't exist yet.
+     */
     uint32_t membership_version;
     uint32_t member_version_gen;
 
@@ -829,8 +829,8 @@ struct __db_rep {
     DB_LSN durable_lsn;
     DB *gmdb; /* Membership database handle. */
     /*
-	 * Membership list restored from init file after crash during internal init.
-	 */
+     * Membership list restored from init file after crash during internal init.
+     */
     uint8_t *restored_list;
     size_t restored_list_length;
 
@@ -932,9 +932,9 @@ struct __db_rep {
 #define REPCTL_INIT 0x08       /* Internal init message. */
 #define REPCTL_LEASE 0x10      /* Lease related message.. */
                                /*
-			 * Skip over reserved values 0x20
-			 * and 0x40, as explained above.
-			 */
+             * Skip over reserved values 0x20
+             * and 0x40, as explained above.
+             */
 #define REPCTL_LOG_END 0x80    /* Approximate end of group-wide log. */
 #define REPCTL_PERM DB_LOG_PERM_42_44
 #define REPCTL_RESEND DB_LOG_RESEND_42_44
@@ -1001,7 +1001,7 @@ typedef struct __rep_lease_entry {
 typedef struct {
     uint32_t egen;       /* Election generation. */
     int nsites;          /* Number of sites I've been in
-					 * communication with. */
+                     * communication with. */
     int nvotes;          /* Number of votes needed to win. */
     int priority;        /* My site's priority. */
     uint32_t tiebreaker; /* Tie-breaking quasi-random value. */

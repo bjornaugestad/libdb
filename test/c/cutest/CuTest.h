@@ -61,9 +61,9 @@ struct CuTest {
     int failed;
     int ran;
     /*
-	 * TODO: Change message from a const char * to a CuString, so that
-	 *       test cases can add content.
-	 */
+     * TODO: Change message from a const char * to a CuString, so that
+     *       test cases can add content.
+     */
     const char *message;
     CuSuite *suite;
     jmp_buf *jumpBuf;

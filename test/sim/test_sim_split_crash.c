@@ -34,7 +34,7 @@ static void mkrec(i, kbuf, vbuf) int i;
 char *kbuf, *vbuf;
 {
     /* Keys drawn so inserts scatter across the keyspace (forces splits
-	 * at many points, not just append-at-end). */
+     * at many points, not just append-at-end). */
     (void)snprintf(kbuf, 32, "sk-%08d", (i * 2654435761u) % 1000000u);
     (void)snprintf(vbuf, 40, "sv-%08d-padded-value-xx", i);
 }

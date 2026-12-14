@@ -149,7 +149,7 @@ char *argv[];
     lat_fires = __db_sim_fault_count(DB_SIM_FC_LATENCY);
 
     /* Fast run (no latency) -- same seed, must produce the SAME
-	 * committed set. */
+     * committed set. */
     if (run_once(seed, 0, &h_fast, &c_fast) != 0) {
         fprintf(stderr, "test_sim_latency_load: fast run setup "
                         "error\n");

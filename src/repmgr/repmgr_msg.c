@@ -78,11 +78,11 @@ static int message_loop(ENV *env, REPMGR_RUNNABLE *th)
         incremented = FALSE;
         if (IS_DEFERRABLE(msg->msg_hdr.type)) {
             /*
-			 * Count threads currently processing channel requests
-			 * or GMDB operations, so that we can limit the number
-			 * of them, in order to avoid starving more important
-			 * rep messages.
-			 */
+             * Count threads currently processing channel requests
+             * or GMDB operations, so that we can limit the number
+             * of them, in order to avoid starving more important
+             * rep messages.
+             */
             db_rep->non_rep_th++;
             incremented = TRUE;
         }
@@ -121,18 +121,18 @@ static int message_loop(ENV *env, REPMGR_RUNNABLE *th)
                 ret = DB_REP_UNAVAIL;
             else if (rep->master_id == db_rep->self_eid) {
                 /*
-				 * If a master receives a heartbeat, there
-				 * may be a dupmaster.  Resend latest log
-				 * message to prompt base replication to
-				 * detect it without the need for application
-				 * activity.
-				 */
+                 * If a master receives a heartbeat, there
+                 * may be a dupmaster.  Resend latest log
+                 * message to prompt base replication to
+                 * detect it without the need for application
+                 * activity.
+                 */
                 ret = __rep_flush(env->dbenv);
             } else {
                 /*
-				 * Use heartbeat message to initiate rerequest
-				 * processing.
-				 */
+                 * Use heartbeat message to initiate rerequest
+                 * processing.
+                 */
                 ret = __rep_check_missing(env, permlsn.generation, &permlsn.lsn);
             }
             break;
@@ -149,9 +149,9 @@ static int message_loop(ENV *env, REPMGR_RUNNABLE *th)
             goto out;
     }
     /*
-	 * A return of DB_REP_UNAVAIL from __repmgr_queue_get() merely means we
-	 * should finish gracefully.
-	 */
+     * A return of DB_REP_UNAVAIL from __repmgr_queue_get() merely means we
+     * should finish gracefully.
+     */
     if (ret == DB_REP_UNAVAIL)
         ret = 0;
 out:
@@ -189,19 +189,19 @@ static int dispatch_app_message(ENV *env, REPMGR_MESSAGE *msg)
     channel.meta = &meta;
 
     /*
-	 * The user data is in a form similar to that of a bulk buffer.
-	 * However, there's also our meta-data tacked on to the end of it.
-	 * Fortunately, the meta-data is fixed length, so it's easy to peel it
-	 * off.
-	 *
-	 * The user data "bulk buffer" lacks the usual "-1" end-marker.  But
-	 * that's OK, because we already know how many segments there are (from
-	 * the message header).  Convert this information into the DBT array
-	 * that we will pass to the user's function.
-	 *
-	 * (See the definition of DB_MULTIPLE_INIT for a reminder of the format
-	 * of a bulk buffer.)
-	 */
+     * The user data is in a form similar to that of a bulk buffer.
+     * However, there's also our meta-data tacked on to the end of it.
+     * Fortunately, the meta-data is fixed length, so it's easy to peel it
+     * off.
+     *
+     * The user data "bulk buffer" lacks the usual "-1" end-marker.  But
+     * that's OK, because we already know how many segments there are (from
+     * the message header).  Convert this information into the DBT array
+     * that we will pass to the user's function.
+     *
+     * (See the definition of DB_MULTIPLE_INIT for a reminder of the format
+     * of a bulk buffer.)
+     */
     dbt = &msg->v.appmsg.buf;
     data = dbt->data;
     dbt->size -= __REPMGR_MSG_METADATA_SIZE;
@@ -288,9 +288,9 @@ static int process_message(ENV *env, DBT *control, DBT *rec, int eid)
     rep = db_rep->region;
 
     /*
-	 * Save initial generation number, in case it changes in a close race
-	 * with a NEWMASTER.
-	 */
+     * Save initial generation number, in case it changes in a close race
+     * with a NEWMASTER.
+     */
     generation = rep->gen;
 
     ret = 0;
@@ -308,12 +308,12 @@ static int process_message(ENV *env, DBT *control, DBT *rec, int eid)
 
     case DB_REP_DUPMASTER:
         /*
-		 * Initiate an election if we're configured to be using
-		 * elections, but only if we're *NOT* using leases.  When using
-		 * leases, there is never any uncertainty over which site is the
-		 * rightful master, and only the loser gets the DUPMASTER return
-		 * code.
-		 */
+         * Initiate an election if we're configured to be using
+         * elections, but only if we're *NOT* using leases.  When using
+         * leases, there is never any uncertainty over which site is the
+         * rightful master, and only the loser gets the DUPMASTER return
+         * code.
+         */
         if ((ret = __repmgr_become_client(env)) == 0 &&
             FLD_ISSET(rep->config, REP_C_LEASE | REP_C_ELECTIONS) == REP_C_ELECTIONS) {
             LOCK_MUTEX(db_rep->mutex);
@@ -401,12 +401,12 @@ int __repmgr_handle_event(ENV *env, uint32_t event, void *info)
         db_rep->takeover_pending = TRUE;
 
         /*
-		 * The application doesn't really need to see this, because the
-		 * purpose of this event is to tell the winning site that it
-		 * should call rep_start(MASTER), and in repmgr we do that
-		 * automatically.  Still, they could conceivably be curious, and
-		 * it doesn't hurt anything to let them know.
-		 */
+         * The application doesn't really need to see this, because the
+         * purpose of this event is to tell the winning site that it
+         * should call rep_start(MASTER), and in repmgr we do that
+         * automatically.  Still, they could conceivably be curious, and
+         * it doesn't hurt anything to let them know.
+         */
         break;
     case DB_EVENT_REP_INIT_DONE:
         db_rep->gmdb_dirty = TRUE;
@@ -437,10 +437,10 @@ static int send_permlsn(ENV *env, uint32_t generation, DB_LSN *lsn)
     LOCK_MUTEX(db_rep->mutex);
 
     /*
-	 * If the file number has changed, send it to everyone, regardless of
-	 * anything else.  Otherwise, send it to the master if we know a master,
-	 * and that master's ack policy requires it.
-	 */
+     * If the file number has changed, send it to everyone, regardless of
+     * anything else.  Otherwise, send it to the master if we know a master,
+     * and that master's ack policy requires it.
+     */
     bcast = FALSE;
     if (LOG_COMPARE(lsn, &db_rep->perm_lsn) > 0) {
         if (lsn->file > db_rep->perm_lsn.file) {
@@ -453,9 +453,9 @@ static int send_permlsn(ENV *env, uint32_t generation, DB_LSN *lsn)
     if (IS_KNOWN_REMOTE_SITE(master)) {
         site = SITE_FROM_EID(master);
         /*
-		 * Use master's ack policy if we know it; use our own if the
-		 * master is too old (down-rev) to have told us its policy.
-		 */
+         * Use master's ack policy if we know it; use our own if the
+         * master is too old (down-rev) to have told us its policy.
+         */
         policy = site->ack_policy > 0 ? site->ack_policy : rep->perm_policy;
         if (policy == DB_REPMGR_ACKS_NONE || (IS_PEER_POLICY(policy) && rep->priority == 0))
             ack = FALSE;
@@ -468,8 +468,8 @@ static int send_permlsn(ENV *env, uint32_t generation, DB_LSN *lsn)
     }
 
     /*
-	 * Send to master first, since we need to send to all its connections.
-	 */
+     * Send to master first, since we need to send to all its connections.
+     */
     if (site != NULL && (bcast || ack)) {
         if (site->state == SITE_CONNECTED) {
             if ((conn = site->ref.conn.in) != NULL && conn->state == CONN_READY &&
@@ -487,17 +487,17 @@ static int send_permlsn(ENV *env, uint32_t generation, DB_LSN *lsn)
     }
     if (bcast) {
         /*
-		 * Send to everyone except the master (since we've already done
-		 * that, above).
-		 */
+         * Send to everyone except the master (since we've already done
+         * that, above).
+         */
         FOR_EACH_REMOTE_SITE_INDEX(eid)
         {
             if (eid == master)
                 continue;
             site = SITE_FROM_EID(eid);
             /*
-			 * Send the ack out on primary connections only.
-			 */
+             * Send the ack out on primary connections only.
+             */
             if (site->state == SITE_CONNECTED) {
                 if ((conn = site->ref.conn.in) != NULL && conn->state == CONN_READY &&
                     (ret = send_permlsn_conn(env, conn, generation, lsn)) != 0)
@@ -542,10 +542,10 @@ static int send_permlsn_conn(ENV *env, REPMGR_CONNECTION *conn, uint32_t generat
         }
         rec2.size = 0;
         /*
-		 * It's hard to imagine anyone would care about a lost ack if
-		 * the path to the master is so congested as to need blocking;
-		 * so pass "maxblock" argument as 0.
-		 */
+         * It's hard to imagine anyone would care about a lost ack if
+         * the path to the master is so congested as to need blocking;
+         * so pass "maxblock" argument as 0.
+         */
         if ((ret = __repmgr_send_one(env, conn, REPMGR_PERMLSN, &control2, &rec2, 0)) ==
             DB_REP_UNAVAIL)
             ret = __repmgr_bust_connection(env, conn);
@@ -767,10 +767,10 @@ retry:
         goto rlse;
 
     /*
-	 * A limbo resolution request is merely a "best effort" attempt to
-	 * shorten the duration of a pending change.  So if it fails for lack of
-	 * acks again, no one really cares.
-	 */
+     * A limbo resolution request is merely a "best effort" attempt to
+     * shorten the duration of a pending change.  So if it fails for lack of
+     * acks again, no one really cares.
+     */
     if ((ret = resolve_limbo_int(env, ip)) == DB_REP_UNAVAIL) {
         do_close = FALSE;
         ret = 0;
@@ -814,9 +814,9 @@ static int resolve_limbo_int(ENV *env, DB_THREAD_INFO *ip)
     locked = TRUE;
 
     /*
-	 * Is there a previous GMDB update failure currently pending?  If not,
-	 * there's nothing for us to do.
-	 */
+     * Is there a previous GMDB update failure currently pending?  If not,
+     * there's nothing for us to do.
+     */
     eid = db_rep->limbo_victim;
     if (!IS_VALID_EID(eid))
         goto out;
@@ -831,23 +831,23 @@ static int resolve_limbo_int(ENV *env, DB_THREAD_INFO *ip)
         goto out;
 
     /*
-	 * There are potentially two parts: the self-update of the existing
-	 * limbo record, and then the finishing-off if the first is successful.
-	 * We might only have to do the finishing-off, if some arbitrary random
-	 * txn triggered a limbo resolution request on a msg processing thread.
-	 */
+     * There are potentially two parts: the self-update of the existing
+     * limbo record, and then the finishing-off if the first is successful.
+     * We might only have to do the finishing-off, if some arbitrary random
+     * txn triggered a limbo resolution request on a msg processing thread.
+     */
     if (LOG_COMPARE(&db_rep->durable_lsn, &db_rep->limbo_failure) > 0) {
         /*
-		 * Nice!  Limbo has been resolved by an arbitrary other txn
-		 * succeeding subsequently.  So we don't have to do the
-		 * "self-update" part.
-		 */
+         * Nice!  Limbo has been resolved by an arbitrary other txn
+         * succeeding subsequently.  So we don't have to do the
+         * "self-update" part.
+         */
     } else {
         /*
-		 * Do a self-update, to try to trigger a "durable".  Since
-		 * nothing in the database is changing, we need neither an ASL
-		 * hint nor a bump in the version sequence.
-		 */
+         * Do a self-update, to try to trigger a "durable".  Since
+         * nothing in the database is changing, we need neither an ASL
+         * hint nor a bump in the version sequence.
+         */
         orig_lsn = db_rep->limbo_failure;
         db_rep->active_gmdb_update = gmdb_primary;
         UNLOCK_MUTEX(db_rep->mutex);
@@ -865,11 +865,11 @@ static int resolve_limbo_int(ENV *env, DB_THREAD_INFO *ip)
             goto out;
 
         /*
-		 * Check to see whether we got another PERM failure.  This is
-		 * quite possible in the case where a GMDB request is being
-		 * retried by a requestor, but unlikely if we had a resolution
-		 * via an "arbitrary" txn.
-		 */
+         * Check to see whether we got another PERM failure.  This is
+         * quite possible in the case where a GMDB request is being
+         * retried by a requestor, but unlikely if we had a resolution
+         * via an "arbitrary" txn.
+         */
         LOCK_MUTEX(db_rep->mutex);
         locked = TRUE;
         if (LOG_COMPARE(&db_rep->limbo_failure, &orig_lsn) > 0) {
@@ -881,9 +881,9 @@ static int resolve_limbo_int(ENV *env, DB_THREAD_INFO *ip)
     DB_ASSERT(env, locked);
 
     /*
-	 * Here, either we didn't need to do the self-update, or we did it and
-	 * it succeeded.  So now we're ready to do the second phase update.
-	 */
+     * Here, either we didn't need to do the self-update, or we did it and
+     * it succeeded.  So now we're ready to do the second phase update.
+     */
     db_rep->limbo_victim = DB_EID_INVALID;
     UNLOCK_MUTEX(db_rep->mutex);
     locked = FALSE;
@@ -943,22 +943,22 @@ retry:
         return ret;
 
     /*
-	 * Usually we'll keep the GMDB closed, to conserve resources, since
-	 * changes should be rare.  However, if a PERM FAIL puts us in limbo, we
-	 * expect to clean that up as soon as we can; so leave it open for now
-	 * in that case.
-	 */
+     * Usually we'll keep the GMDB closed, to conserve resources, since
+     * changes should be rare.  However, if a PERM FAIL puts us in limbo, we
+     * expect to clean that up as soon as we can; so leave it open for now
+     * in that case.
+     */
     do_close = TRUE;
 
     /*
-	 * Before attempting any fresh updates, resolve any lingering incomplete
-	 * updates from the past (i.e., those that resulted in PERM_FAIL).  If
-	 * we can't, then we mustn't proceed with any more updates.  Getting an
-	 * additional perm failure would increase the dissonance between the
-	 * effective group size and the number of sites from which we can safely
-	 * accept acks.  Besides, if we can't clear the previous failure,
-	 * there's practically no hope that a new update would fare any better.
-	 */
+     * Before attempting any fresh updates, resolve any lingering incomplete
+     * updates from the past (i.e., those that resulted in PERM_FAIL).  If
+     * we can't, then we mustn't proceed with any more updates.  Getting an
+     * additional perm failure would increase the dissonance between the
+     * effective group size and the number of sites from which we can safely
+     * accept acks.  Besides, if we can't clear the previous failure,
+     * there's practically no hope that a new update would fare any better.
+     */
     if ((ret = resolve_limbo_int(env, ip)) != 0) {
         if (ret == DB_REP_UNAVAIL)
             do_close = FALSE;
@@ -966,14 +966,14 @@ retry:
     }
 
     /*
-	 * If there was a successful limbo resolution, it could have either been
-	 * for some unrelated change, or it could have been the same change our
-	 * caller is now (re-)trying to perform.  In the latter case, we have
-	 * nothing more to do -- resolve_limbo() has done it all for us!  To
-	 * find out, compare the site's current status with the ultimate goal
-	 * status associated with the provisional status that was passed to us
-	 * as input.
-	 */
+     * If there was a successful limbo resolution, it could have either been
+     * for some unrelated change, or it could have been the same change our
+     * caller is now (re-)trying to perform.  In the latter case, we have
+     * nothing more to do -- resolve_limbo() has done it all for us!  To
+     * find out, compare the site's current status with the ultimate goal
+     * status associated with the provisional status that was passed to us
+     * as input.
+     */
     LOCK_MUTEX(db_rep->mutex);
     locked = TRUE;
     DB_ASSERT(env, IS_KNOWN_REMOTE_SITE(eid));
@@ -983,24 +983,24 @@ retry:
     addr = site->net_addr;
 
     /*
-	 * Anticipate modified membership status in our in-memory sites array.
-	 * This forces us into an awkward rescission, below, if our transaction
-	 * suffers a hard failure and must be aborted.  But it's necessary
-	 * because of the requirement that, on additions, the quorum computation
-	 * must be based on the incremented nsites value.  An alternative might
-	 * possibly be to increment nsites separately from adding the new site
-	 * to the array, or even having a special epicycle at the point where
-	 * send() counts acks (we'd have to make active_gmdb_update richer), but
-	 * those seem even more confusing.
-	 */
+     * Anticipate modified membership status in our in-memory sites array.
+     * This forces us into an awkward rescission, below, if our transaction
+     * suffers a hard failure and must be aborted.  But it's necessary
+     * because of the requirement that, on additions, the quorum computation
+     * must be based on the incremented nsites value.  An alternative might
+     * possibly be to increment nsites separately from adding the new site
+     * to the array, or even having a special epicycle at the point where
+     * send() counts acks (we'd have to make active_gmdb_update richer), but
+     * those seem even more confusing.
+     */
     if ((ret = __repmgr_set_membership(env, addr.host, addr.port, pstatus)) != 0)
         goto err;
     __repmgr_set_sites(env);
 
     /*
-	 * Hint to our send() function that we want to know the result of ack
-	 * counting.
-	 */
+     * Hint to our send() function that we want to know the result of ack
+     * counting.
+     */
     orig_lsn = db_rep->limbo_failure;
     db_rep->active_gmdb_update = gmdb_primary;
     UNLOCK_MUTEX(db_rep->mutex);
@@ -1016,11 +1016,11 @@ retry:
         goto err;
 
     /*
-	 * Add some information to the log for this txn.  This is an annotation,
-	 * for the sole purpose of enabling the client to notice whenever a
-	 * change has occurred in this database.  It has nothing to do with
-	 * local recovery.
-	 */
+     * Add some information to the log for this txn.  This is an annotation,
+     * for the sole purpose of enabling the client to notice whenever a
+     * change has occurred in this database.  It has nothing to do with
+     * local recovery.
+     */
     ZERO_LSN(lsn);
     if ((ret = __repmgr_member_log(env, txn, &lsn, 0, db_rep->membership_version, orig_status,
                                    pstatus, &logrec.host, logrec.port)) != 0)
@@ -1035,9 +1035,9 @@ retry:
 
     if (LOG_COMPARE(&db_rep->limbo_failure, &orig_lsn) > 0) {
         /*
-		 * Failure LSN advanced, meaning this update wasn't acked by
-		 * enough clients.
-		 */
+         * Failure LSN advanced, meaning this update wasn't acked by
+         * enough clients.
+         */
         db_rep->limbo_resolution_needed = TRUE;
         db_rep->limbo_victim = eid;
         ret = DB_REP_UNAVAIL;
@@ -1066,10 +1066,10 @@ err:
         DB_ASSERT(env, ret != 0);
         (void)__txn_abort(txn);
         /*
-		 * We've just aborted the txn which moved the site info from
-		 * orig_status to something else, so restore that value now so
-		 * that we keep in sync.
-		 */
+         * We've just aborted the txn which moved the site info from
+         * orig_status to something else, so restore that value now so
+         * that we keep in sync.
+         */
         (void)__repmgr_set_membership(env, addr.host, addr.port, orig_status);
     }
     if ((t_ret = __repmgr_cleanup_gmdb_op(env, do_close)) != 0 && ret == 0)
@@ -1240,12 +1240,12 @@ int __repmgr_setup_gmdb_op(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txnp, uint32_t
     txn = NULL;
 
     /*
-	 * If the caller provided a place to return a txn handle, create it and
-	 * perform any open operation as part of that txn.  The caller is
-	 * responsible for disposing of the txn.  Otherwise, only begin a txn if
-	 * we need to do the open and in that case commit it right after the
-	 * open.
-	 */
+     * If the caller provided a place to return a txn handle, create it and
+     * perform any open operation as part of that txn.  The caller is
+     * responsible for disposing of the txn.  Otherwise, only begin a txn if
+     * we need to do the open and in that case commit it right after the
+     * open.
+     */
     DB_ASSERT(env, db_rep->gmdb_busy);
     was_open = db_rep->gmdb != NULL;
     if ((txnp != NULL || !was_open) &&
@@ -1255,11 +1255,11 @@ int __repmgr_setup_gmdb_op(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txnp, uint32_t
     if (!was_open) {
         DB_ASSERT(env, txn != NULL);
         /*
-		 * Opening the membership database is like a secondary GMDB
-		 * operation, in the sense that we don't care how many clients
-		 * ack it, yet we don't want the application to see any perm
-		 * failure events.
-		 */
+         * Opening the membership database is like a secondary GMDB
+         * operation, in the sense that we don't care how many clients
+         * ack it, yet we don't want the application to see any perm
+         * failure events.
+         */
         DB_ASSERT(env, db_rep->active_gmdb_update == none);
         db_rep->active_gmdb_update = gmdb_secondary;
         ret = __rep_open_sysdb(env, ip, txn, REPMEMBERSHIP, flags, &dbp);
@@ -1274,18 +1274,18 @@ int __repmgr_setup_gmdb_op(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txnp, uint32_t
     }
 
     /*
-	 * Lock out normal API operations.  Again because we need to know that
-	 * if a PERM_FAIL occurs, it was associated with our txn.  Also, so that
-	 * we avoid confusing the application with a PERM_FAIL event for our own
-	 * txn.
-	 */
+     * Lock out normal API operations.  Again because we need to know that
+     * if a PERM_FAIL occurs, it was associated with our txn.  Also, so that
+     * we avoid confusing the application with a PERM_FAIL event for our own
+     * txn.
+     */
     if ((ret = __rep_take_apilockout(env)) != 0)
         goto err;
 
     /*
-	 * Here, all steps have succeeded.  Stash and/or pass back the fruits of
-	 * our labor.
-	 */
+     * Here, all steps have succeeded.  Stash and/or pass back the fruits of
+     * our labor.
+     */
     if (!was_open) {
         DB_ASSERT(env, dbp != NULL);
         db_rep->gmdb = dbp;
@@ -1295,9 +1295,9 @@ int __repmgr_setup_gmdb_op(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txnp, uint32_t
         *txnp = txn;
     }
     /*
-	 * In the successful case, a later call to cleanup_gmdb_op will
-	 * ENV_LEAVE.
-	 */
+     * In the successful case, a later call to cleanup_gmdb_op will
+     * ENV_LEAVE.
+     */
     return 0;
 
 err:
@@ -1363,11 +1363,11 @@ int __repmgr_hold_master_role(ENV *env, REPMGR_CONNECTION *conn)
     LOCK_MUTEX(db_rep->mutex);
     if ((ret = __repmgr_await_gmdbop(env)) == 0) {
         /*
-		 * If we're currently master, but client_intent is set, it means
-		 * that another thread is on the way to becoming master, so we
-		 * can't promise to hold the master role for the caller: we've
-		 * lost a close race.
-		 */
+         * If we're currently master, but client_intent is set, it means
+         * that another thread is on the way to becoming master, so we
+         * can't promise to hold the master role for the caller: we've
+         * lost a close race.
+         */
         if (rep->master_id != db_rep->self_eid || db_rep->client_intent)
             ret = DB_REP_UNAVAIL;
         else

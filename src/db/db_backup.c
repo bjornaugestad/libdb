@@ -95,9 +95,9 @@ retry:
 
 #ifdef HAVE_QUEUE
     /*
-	 * For compatibility with the 5.2 and patch versions of db_copy
-	 * dump the queue extents here.
-	 */
+     * For compatibility with the 5.2 and patch versions of db_copy
+     * dump the queue extents here.
+     */
     if (ret == 0 && dbp->type == DB_QUEUE)
         ret = __qam_backup_extents(dbp, ip, target, flags);
 #endif
@@ -144,8 +144,8 @@ static int backup_dir_clean(DB_ENV *dbenv, const char *backup_dir, const char *l
     }
     for (cnt = fcnt; --cnt >= 0;) {
         /*
-		 * Skip non-log files (if update was specified).
-		 */
+         * Skip non-log files (if update was specified).
+         */
         if (!IS_LOG_FILE(names[cnt])) {
             if (LF_ISSET(DB_BACKUP_UPDATE))
                 continue;
@@ -355,8 +355,8 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
     }
     for (cnt = (size_t)fcnt; cnt-- > 0;) {
         /*
-		 * Skip files in DB's name space, except replication dbs.
-		 */
+         * Skip files in DB's name space, except replication dbs.
+         */
         if (IS_LOG_FILE(names[cnt]))
             continue;
         if (IS_DB_FILE(names[cnt]) && !IS_REP_FILE(names[cnt])
@@ -367,15 +367,15 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
             continue;
 
         /*
-		 * Skip DB_CONFIG.
-		 */
+         * Skip DB_CONFIG.
+         */
         if (LF_ISSET(DB_BACKUP_SINGLE_DIR) &&
             !strncmp(names[cnt], "DB_CONFIG", sizeof("DB_CONFIG")))
             continue;
 
         /*
-		 * Copy the database.
-		 */
+         * Copy the database.
+         */
 
         DB_MSGBUF_INIT(&mb);
         if (FLD_ISSET(dbenv->verbose, DB_VERB_BACKUP))
@@ -384,8 +384,8 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
                         PATH_SEPARATOR[0], names[cnt], bd, PATH_SEPARATOR[0], names[cnt]);
 
         /*
-		 * Suppress errors on non-db files.
-		 */
+         * Suppress errors on non-db files.
+         */
         savecall = dbenv->db_errcall;
         dbenv->db_errcall = save_error;
         savefile = dbenv->db_errfile;
@@ -445,9 +445,9 @@ static int backup_read_log_dir(DB_ENV *dbenv, const char *backup_dir, int *copy_
     memset(to, 0, sizeof(to));
 
     /*
-	 * Figure out where the log files are and create the log
-	 * destination directory if necessary.
-	 */
+     * Figure out where the log files are and create the log
+     * destination directory if necessary.
+     */
     backupd = backup_dir;
     if ((logd = dbenv->db_log_dir) == NULL)
         logd = env->db_home;
@@ -491,9 +491,9 @@ again:
     aflag = DB_ARCH_LOG;
 
     /*
-	 * If this is an update and we are deleting files, first process
-	 * those files that can be removed, then repeat with the rest.
-	 */
+     * If this is an update and we are deleting files, first process
+     * those files that can be removed, then repeat with the rest.
+     */
     if (update)
         aflag = 0;
 
@@ -524,13 +524,13 @@ again:
         }
 
         /*
-		 * If we're going to remove the file, attempt to rename it
-		 * instead of copying and then removing.  The likely failure
-		 * is EXDEV (source and destination are on different volumes).
-		 * Fall back to a copy, regardless of the error.  We don't
-		 * worry about partial contents, the copy truncates the file
-		 * on open.
-		 */
+         * If we're going to remove the file, attempt to rename it
+         * instead of copying and then removing.  The likely failure
+         * is EXDEV (source and destination are on different volumes).
+         * Fall back to a copy, regardless of the error.  We don't
+         * worry about partial contents, the copy truncates the file
+         * on open.
+         */
         if (update) {
             if ((ret = __os_concat_path(to, sizeof(to), backupd, *names)) != 0) {
                 to[sizeof(to) - 1] = '\0';
@@ -610,11 +610,11 @@ int __db_backup_pp(DB_ENV *dbenv, const char *target, uint32_t flags)
     }
 
     /*
-	 * If the target directory for the backup does not exist, create it
-	 * with mode read-write-execute for the owner.  Ignore errors here,
-	 * it's simpler and more portable to just always try the create.  If
-	 * there's a problem, we'll fail with reasonable errors later.
-	 */
+     * If the target directory for the backup does not exist, create it
+     * with mode read-write-execute for the owner.  Ignore errors here,
+     * it's simpler and more portable to just always try the create.  If
+     * there's a problem, we'll fail with reasonable errors later.
+     */
     if (LF_ISSET(DB_CREATE))
         (void)__os_mkdir(NULL, target, DB_MODE_700);
 
@@ -647,10 +647,10 @@ static int __db_backup(DB_ENV *dbenv, const char *target, DB_THREAD_INFO *ip, in
     copy_min = 0;
 
     /*
-	 * If the UPDATE option was not specified, copy all database
-	 * files found in the database environment home directory and
-	 * data directories..
-	 */
+     * If the UPDATE option was not specified, copy all database
+     * files found in the database environment home directory and
+     * data directories..
+     */
     if ((ret = __env_set_backup(env, 1)) != 0)
         goto end;
     F_SET(dbenv, DB_ENV_HOTBACKUP);
@@ -659,10 +659,10 @@ static int __db_backup(DB_ENV *dbenv, const char *target, DB_THREAD_INFO *ip, in
             goto err;
         for (dir = dbenv->db_data_dir; dir != NULL && *dir != NULL; ++dir) {
             /*
-			 * Don't allow absolute path names taken from the
-			 * enviroment  -- running recovery with them would
-			 * corrupt the source files.
-			 */
+             * Don't allow absolute path names taken from the
+             * enviroment  -- running recovery with them would
+             * corrupt the source files.
+             */
             if (!LF_ISSET(DB_BACKUP_SINGLE_DIR) && __os_abspath(*dir)) {
                 __db_errx(env,
                           DB_STR_A("0725",
@@ -679,24 +679,24 @@ static int __db_backup(DB_ENV *dbenv, const char *target, DB_THREAD_INFO *ip, in
     }
 
     /*
-	 * Copy all log files found in the log directory, unless the caller
-	 * asked us not to.  DB_BACKUP_NO_LOGS is documented as "back up only
-	 * the *.db files, do not backup the log files" (docs_src/api/c/
-	 * envbackup.md), but the flag was only ever validated in the accepted
-	 * mask below -- it was never read, so it silently did nothing and a
-	 * backup taken with it copied every log file anyway (defect P6).
-	 *
-	 * The log directory defaults to the home directory.
-	 */
+     * Copy all log files found in the log directory, unless the caller
+     * asked us not to.  DB_BACKUP_NO_LOGS is documented as "back up only
+     * the *.db files, do not backup the log files" (docs_src/api/c/
+     * envbackup.md), but the flag was only ever validated in the accepted
+     * mask below -- it was never read, so it silently did nothing and a
+     * backup taken with it copied every log file anyway (defect P6).
+     *
+     * The log directory defaults to the home directory.
+     */
     if (!LF_ISSET(DB_BACKUP_NO_LOGS) &&
         (ret = backup_read_log_dir(dbenv, target, &copy_min, flags)) != 0)
         goto err;
     /*
-	 * If we're updating a snapshot, the lowest-numbered log file copied
-	 * into the backup directory should be less than, or equal to, the
-	 * highest-numbered log file removed from the backup directory during
-	 * cleanup.
-	 */
+     * If we're updating a snapshot, the lowest-numbered log file copied
+     * into the backup directory should be less than, or equal to, the
+     * highest-numbered log file removed from the backup directory during
+     * cleanup.
+     */
     if (LF_ISSET(DB_BACKUP_UPDATE) && remove_max < copy_min &&
         !(remove_max == 0 && copy_min == 1)) {
         __db_errx(env,

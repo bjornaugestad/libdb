@@ -106,11 +106,11 @@ int __fop_lock_handle(ENV *env, DB *dbp, DB_LOCKER *locker, db_lockmode_t mode, 
         return 0;
 
     /*
-	 * If we are in recovery, the only locking we should be
-	 * doing is on the global environment.  The one exception
-	 * is if we are opening an exclusive database on a client
-	 * syncing with the master.
-	 */
+     * If we are in recovery, the only locking we should be
+     * doing is on the global environment.  The one exception
+     * is if we are opening an exclusive database on a client
+     * syncing with the master.
+     */
     if (IS_RECOVERING(env) && !F2_ISSET(dbp, DB2_AM_INTEXCL))
         return (elockp == NULL ? 0 : __ENV_LPUT(env, *elockp));
 
@@ -232,10 +232,10 @@ int __fop_file_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
         lockmode = DB_LOCK_READ;
 
     /*
-	 * Get a lockerid for this handle.  There are paths through queue
-	 * rename and remove where this dbp already has a locker, so make
-	 * sure we don't clobber it and conflict.
-	 */
+     * Get a lockerid for this handle.  There are paths through queue
+     * rename and remove where this dbp already has a locker, so make
+     * sure we don't clobber it and conflict.
+     */
     if (LOCKING_ON(env) && !F_ISSET(dbp, DB_AM_COMPENSATE) && !F_ISSET(dbp, DB_AM_RECOVER) &&
         dbp->locker == DB_LOCK_INVALIDID) {
         if ((ret = __lock_id(env, NULL, &dbp->locker)) != 0)
@@ -276,12 +276,12 @@ int __fop_file_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
 
 retry:
     /*
-	 * If we cannot create the file, only retry a few times.  We
-	 * think we might be in a race with another create, but it could
-	 * be that the backup filename exists (that is, is left over from
-	 * a previous crash).  It is also possible to read the metadata
-	 * page while it is being written and fail the checksum.
-	 */
+     * If we cannot create the file, only retry a few times.  We
+     * think we might be in a race with another create, but it could
+     * be that the backup filename exists (that is, is left over from
+     * a previous crash).  It is also possible to read the metadata
+     * page while it is being written and fail the checksum.
+     */
     if (++retries > DB_RETRY) {
         __db_errx(env, DB_STR_A("0002", "__fop_file_setup:  Retry limit (%d) exceeded", "%d"),
                   DB_RETRY);
@@ -294,14 +294,14 @@ retry:
     else if (F_ISSET(dbp, DB_AM_INMEM)) {
         ret = __env_mpool(dbp, name, flags);
         /*
-		 * We are using __env_open as a check for existence.
-		 * However, __env_mpool does an actual open and there
-		 * are scenarios where the object exists, but cannot be
-		 * opened, because our settings don't match those internally.
-		 * We need to check for that explicitly.  We'll need the
-		 * mpool open to read the meta-data page, so we're going to
-		 * have to temporarily turn this dbp into an UNKNOWN one.
-		 */
+         * We are using __env_open as a check for existence.
+         * However, __env_mpool does an actual open and there
+         * are scenarios where the object exists, but cannot be
+         * opened, because our settings don't match those internally.
+         * We need to check for that explicitly.  We'll need the
+         * mpool open to read the meta-data page, so we're going to
+         * have to temporarily turn this dbp into an UNKNOWN one.
+         */
         if (ret == EINVAL) {
             was_inval = 1;
             save_type = dbp->type;
@@ -314,20 +314,20 @@ retry:
 
     if (ret == 0) {
         /*
-		 * If the file exists, there are 5 possible cases:
-		 * 1. DB_EXCL was specified so this is an error, unless
-		 *	this is a file left around after a rename and we
-		 *	are in the same transaction.  This gets decomposed
-		 *	into several subcases, because we check for various
-		 *	errors before we know we're in rename.
-		 * 2. We are truncating, and it doesn't matter what kind
-		 *	of file it is, we should open/create it.
-		 * 3. It is 0-length, we are not doing transactions (i.e.,
-		 *      we are sendmail), we should open/create into it.
-		 *	-- on-disk files only!
-		 * 4. Is it a Berkeley DB file and we should simply open it.
-		 * 5. It is not a BDB file and we should return an error.
-		 */
+         * If the file exists, there are 5 possible cases:
+         * 1. DB_EXCL was specified so this is an error, unless
+         *	this is a file left around after a rename and we
+         *	are in the same transaction.  This gets decomposed
+         *	into several subcases, because we check for various
+         *	errors before we know we're in rename.
+         * 2. We are truncating, and it doesn't matter what kind
+         *	of file it is, we should open/create it.
+         * 3. It is 0-length, we are not doing transactions (i.e.,
+         *      we are sendmail), we should open/create into it.
+         *	-- on-disk files only!
+         * 4. Is it a Berkeley DB file and we should simply open it.
+         * 5. It is not a BDB file and we should return an error.
+         */
 
         /* Open file (if there is one). */
 reopen:
@@ -361,9 +361,9 @@ reopen:
             if (ret != 0 && len == 0 && txn == NULL) {
                 if (LF_ISSET(DB_EXCL)) {
                     /*
-					 * Case 1b: DB_EXCL and
-					 * 0-length file exists.
-					 */
+                     * Case 1b: DB_EXCL and
+                     * 0-length file exists.
+                     */
                     ret = EEXIST;
                     goto err;
                 }
@@ -374,15 +374,15 @@ reopen:
             }
 
             /*
-			 * Case 4: This is a valid file.  Now check the
-			 * checksum and decrypt the file so the file
-			 * id can be obtained for the handle lock.  Note that
-			 * the checksum can fail if the database is being
-			 * written (possible because the handle lock has
-			 * not been obtained yet).  So on checksum fail retry
-			 * until the checksum succeeds or the number of
-			 * retries is exhausted, then throw an error.
-			 */
+             * Case 4: This is a valid file.  Now check the
+             * checksum and decrypt the file so the file
+             * id can be obtained for the handle lock.  Note that
+             * the checksum can fail if the database is being
+             * written (possible because the handle lock has
+             * not been obtained yet).  So on checksum fail retry
+             * until the checksum succeeds or the number of
+             * retries is exhausted, then throw an error.
+             */
             if (ret == 0 &&
                 (ret = __db_chk_meta(env, dbp, (DBMETA *)mbuf, DB_CHK_META)) == DB_CHKSUM_FAIL) {
                 if ((t_ret = __ENV_LPUT(env, elock)) != 0) {
@@ -390,9 +390,9 @@ reopen:
                     goto err;
                 }
                 /*
-				 * Retry unless the number of retries is
-				 * exhausted.
-				 */
+                 * Retry unless the number of retries is
+                 * exhausted.
+                 */
                 if (!(retries < DB_RETRY)) {
                     __db_errx(env, DB_STR_A("0210", "%s: metadata page checksum error", "%s"),
                               real_name);
@@ -424,19 +424,19 @@ reopen:
         else {
             PERFMON3(env, race, fop_file_setup, (char *)name, ret, flags);
             /*
-			 * We were unable to acquire the handle lock without
-			 * blocking.  The fact that we are blocking might mean
-			 * that someone else is trying to delete the file.
-			 * Since some platforms cannot delete files while they
-			 * are open (Windows), we are going to have to close
-			 * the file.  This would be a problem if we were doing
-			 * FCNTL locking, because our closing the handle would
-			 * release the FCNTL locks.  Fortunately, if we are
-			 * doing FCNTL locking, then we should never fail to
-			 * acquire our handle lock, so we should never get here.
-			 * We assert it here to make sure we aren't destroying
-			 * any application level FCNTL semantics.
-			 */
+             * We were unable to acquire the handle lock without
+             * blocking.  The fact that we are blocking might mean
+             * that someone else is trying to delete the file.
+             * Since some platforms cannot delete files while they
+             * are open (Windows), we are going to have to close
+             * the file.  This would be a problem if we were doing
+             * FCNTL locking, because our closing the handle would
+             * release the FCNTL locks.  Fortunately, if we are
+             * doing FCNTL locking, then we should never fail to
+             * acquire our handle lock, so we should never get here.
+             * We assert it here to make sure we aren't destroying
+             * any application level FCNTL semantics.
+             */
             DB_ASSERT(env, !LF_ISSET(DB_FCNTL_LOCKING));
             if (!F_ISSET(dbp, DB_AM_INMEM))
                 CLOSE_HANDLE(dbp, fhp);
@@ -447,11 +447,11 @@ reopen:
             }
 
             /*
-			 * If we had to wait, we might be waiting on a
-			 * dummy file used in create/destroy of a database.
-			 * To be sure we have the correct information we
-			 * try again.
-			 */
+             * If we had to wait, we might be waiting on a
+             * dummy file used in create/destroy of a database.
+             * To be sure we have the correct information we
+             * try again.
+             */
             if (F_ISSET(dbp, DB_AM_INMEM)) {
                 RESET_MPF(dbp, 0);
                 MAKE_INMEM(dbp);
@@ -464,10 +464,10 @@ reopen:
         }
 
         /*
-		 * If we got here, then we have the handle lock, it is now
-		 * safe to check the rest of the meta data, since the file
-		 * will not be deleted out from under the handle.
-		 */
+         * If we got here, then we have the handle lock, it is now
+         * safe to check the rest of the meta data, since the file
+         * will not be deleted out from under the handle.
+         */
         if (F_ISSET(dbp, DB_AM_INMEM)) {
             if ((ret = __fop_inmem_read_meta(dbp, txn, name, flags, DB_SKIP_CHK)) != 0)
                 goto err;
@@ -478,14 +478,14 @@ reopen:
         }
 
         /*
-		 * Check for a file in the midst of a rename.  If we find that
-		 * the file is in the midst of a rename, it must be the case
-		 * that it is in our current transaction (else we would still
-		 * be blocking), so we can continue along and create a new file
-		 * with the same name.  In that case, we have to close the file
-		 * handle because we reuse it below.  This is a case where
-		 * a 'was_inval' above is OK.
-		 */
+         * Check for a file in the midst of a rename.  If we find that
+         * the file is in the midst of a rename, it must be the case
+         * that it is in our current transaction (else we would still
+         * be blocking), so we can continue along and create a new file
+         * with the same name.  In that case, we have to close the file
+         * handle because we reuse it below.  This is a case where
+         * a 'was_inval' above is OK.
+         */
         if (F_ISSET(dbp, DB_AM_IN_RENAME)) {
             was_inval = 0;
             if (create_ok) {
@@ -508,12 +508,12 @@ reopen:
         }
 
         /*
-		 * Now, case 1: check for DB_EXCL, because the file that exists
-		 * is not in the middle of a rename, so we have an error.  This
-		 * is a weird case, but we need to make sure that we don't
-		 * continue to hold the handle lock, since technically, we
-		 * should not have been allowed to open it.
-		 */
+         * Now, case 1: check for DB_EXCL, because the file that exists
+         * is not in the middle of a rename, so we have an error.  This
+         * is a weird case, but we need to make sure that we don't
+         * continue to hold the handle lock, since technically, we
+         * should not have been allowed to open it.
+         */
         if (LF_ISSET(DB_EXCL)) {
             ret = __ENV_LPUT(env, dbp->handle_lock);
             LOCK_INIT(dbp->handle_lock);
@@ -529,20 +529,20 @@ reopen:
         goto err;
     LF_SET(DB_CREATE);
     /*
-	 * If we were trying to open a non-existent master database
-	 * readonly clear that here.
-	 */
+     * If we were trying to open a non-existent master database
+     * readonly clear that here.
+     */
     LF_CLR(DB_RDONLY);
     F_CLR(dbp, DB_AM_RDONLY);
     ret = 0;
 
     /*
-	 * We need to create file, which means that we need to set up the file,
-	 * the fileid and the locks.  Then we need to call the appropriate
-	 * routines to create meta-data pages.  For in-memory files, we retain
-	 * the environment lock, while for on-disk files, we drop the env lock
-	 * and create into a temporary.
-	 */
+     * We need to create file, which means that we need to set up the file,
+     * the fileid and the locks.  Then we need to call the appropriate
+     * routines to create meta-data pages.  For in-memory files, we retain
+     * the environment lock, while for on-disk files, we drop the env lock
+     * and create into a temporary.
+     */
     if (!F_ISSET(dbp, DB_AM_INMEM) && (ret = __ENV_LPUT(env, elock)) != 0)
         goto err;
 
@@ -566,11 +566,11 @@ create:
         if ((ret = __fop_create(env, stxn, &fhp, tmpname, &dbp->dirname, aflags, mode, dflags)) !=
             0) {
             /*
-			 * If no transactions, there is a race on creating the
-			 * backup file, as the backup file name is the same for
-			 * all processes.  Wait for the other process to finish
-			 * with the name.
-			 */
+             * If no transactions, there is a race on creating the
+             * backup file, as the backup file name is the same for
+             * all processes.  Wait for the other process to finish
+             * with the name.
+             */
             if (!TXN_ON(env) && ret == EEXIST) {
                 PERFMON3(env, race, fop_file_setup, tmpname, ret, flags);
                 __os_free(env, tmpname);
@@ -606,17 +606,17 @@ creat2:
         return ret;
 
     /*
-	 * We need to close the handle here on platforms where remove and
-	 * rename fail if a handle is open (including Windows).
-	 */
+     * We need to close the handle here on platforms where remove and
+     * rename fail if a handle is open (including Windows).
+     */
     CLOSE_HANDLE(dbp, fhp);
 
     /*
-	 * Now move the file into place unless we are creating in place (because
-	 * we created a database in a file that started out 0-length).  If
-	 * this is an in-memory file, we may or may not hold the environment
-	 * lock depending on how we got here.
-	 */
+     * Now move the file into place unless we are creating in place (because
+     * we created a database in a file that started out 0-length).  If
+     * this is an in-memory file, we may or may not hold the environment
+     * lock depending on how we got here.
+     */
     if (!F_ISSET(dbp, DB_AM_COMPENSATE) && !F_ISSET(dbp, DB_AM_RECOVER) && !LOCK_ISSET(elock))
         GET_ENVLOCK(env, locker, &elock);
 
@@ -627,9 +627,9 @@ creat2:
         /* We created it in place. */
     } else if (!F_ISSET(dbp, DB_AM_INMEM) && __os_exists(env, real_name, NULL) == 0) {
         /*
-		 * Someone managed to create the file; remove our temp
-		 * and try to open the file that now exists.
-		 */
+         * Someone managed to create the file; remove our temp
+         * and try to open the file that now exists.
+         */
         (void)__fop_remove(env, NULL, dbp->fileid, tmpname, &dbp->dirname, aflags, dflags);
         (void)__ENV_LPUT(env, dbp->handle_lock);
         LOCK_INIT(dbp->handle_lock);
@@ -687,10 +687,10 @@ err:
     }
 
 done: /*
-	 * There are cases where real_name and tmpname take on the
-	 * exact same string, so we need to make sure that we do not
-	 * free twice.
-	 */
+     * There are cases where real_name and tmpname take on the
+     * exact same string, so we need to make sure that we do not
+     * free twice.
+     */
     if (!truncating && tmpname != NULL && tmpname != name)
         __os_free(env, tmpname);
     if (real_name != name && real_name != NULL)
@@ -715,11 +715,11 @@ static int __fop_set_pgsize(DB *dbp, DB_FH *fhp, const char *name)
     env = dbp->env;
 
     /*
-	 * Use the filesystem's optimum I/O size as the pagesize if a pagesize
-	 * not specified.  Some filesystems have 64K as their optimum I/O size,
-	 * but as that results in fairly large default caches, we limit the
-	 * default pagesize to 16K.
-	 */
+     * Use the filesystem's optimum I/O size as the pagesize if a pagesize
+     * not specified.  Some filesystems have 64K as their optimum I/O size,
+     * but as that results in fairly large default caches, we limit the
+     * default pagesize to 16K.
+     */
     if ((ret = __os_ioinfo(env, name, fhp, NULL, NULL, &iopsize)) != 0) {
         __db_err(env, ret, "%s", name);
         return ret;
@@ -730,11 +730,11 @@ static int __fop_set_pgsize(DB *dbp, DB_FH *fhp, const char *name)
         iopsize = 16 * 1024;
 
     /*
-	 * Sheer paranoia, but we don't want anything that's not a power-of-2
-	 * (we rely on that for alignment of various types on the pages), and
-	 * we want a multiple of the sector size as well.  If the value
-	 * we got out of __os_ioinfo looks bad, use a default instead.
-	 */
+     * Sheer paranoia, but we don't want anything that's not a power-of-2
+     * (we rely on that for alignment of various types on the pages), and
+     * we want a multiple of the sector size as well.  If the value
+     * we got out of __os_ioinfo looks bad, use a default instead.
+     */
     if (!IS_VALID_PAGESIZE(iopsize))
         iopsize = DB_DEF_IOSIZE;
 
@@ -776,17 +776,17 @@ retry:
     if ((ret = __db_master_open(dbp, ip, txn, mname, mflags, mode, &mdbp)) != 0)
         return ret;
     /*
-	 * If we created this file, then we need to set the DISCARD flag so
-	 * that if we fail in the middle of this routine, we discard from the
-	 * mpool any pages that we just created.
-	 */
+     * If we created this file, then we need to set the DISCARD flag so
+     * that if we fail in the middle of this routine, we discard from the
+     * mpool any pages that we just created.
+     */
     if (F_ISSET(mdbp, DB_AM_CREATED))
         F_SET(mdbp, DB_AM_DISCARD);
 
     /*
-	 * We are going to close this instance of the master, so we can
-	 * steal its handle instead of reopening a handle on the database.
-	 */
+     * We are going to close this instance of the master, so we can
+     * steal its handle instead of reopening a handle on the database.
+     */
     if (LF_ISSET(DB_FCNTL_LOCKING)) {
         dbp->saved_open_fhp = mdbp->saved_open_fhp;
         mdbp->saved_open_fhp = NULL;
@@ -809,22 +809,22 @@ retry:
     }
 
     /*
-	 * Hijack the master's locker ID as well, so that our locks don't
-	 * conflict with the master's.  Since we're closing the master,
-	 * that locker would just have been freed anyway.  Once we've gotten
-	 * the locker id, we need to acquire the handle lock for this
-	 * subdatabase.
-	 */
+     * Hijack the master's locker ID as well, so that our locks don't
+     * conflict with the master's.  Since we're closing the master,
+     * that locker would just have been freed anyway.  Once we've gotten
+     * the locker id, we need to acquire the handle lock for this
+     * subdatabase.
+     */
     dbp->locker = mdbp->locker;
     mdbp->locker = NULL;
 
     DB_TEST_RECOVERY(dbp, DB_TEST_POSTLOG, ret, mname);
 
     /*
-	 * We copy our fileid from our master so that we all open
-	 * the same file in mpool.  We'll use the meta-pgno to lock
-	 * so that we end up with different handle locks.
-	 */
+     * We copy our fileid from our master so that we all open
+     * the same file in mpool.  We'll use the meta-pgno to lock
+     * so that we end up with different handle locks.
+     */
 
     memcpy(dbp->fileid, mdbp->fileid, DB_FILE_ID_LEN);
     lkmode = F_ISSET(dbp, DB_AM_CREATED) || LF_ISSET(DB_WRITEOPEN) || F2_ISSET(dbp, DB2_AM_EXCL)
@@ -837,9 +837,9 @@ retry:
 
     if ((ret = __db_init_subdb(mdbp, dbp, name, ip, txn)) != 0) {
         /*
-		 * If there was no transaction and we created this database,
-		 * then we need to undo the update of the master database.
-		 */
+         * If there was no transaction and we created this database,
+         * then we need to undo the update of the master database.
+         */
         if (F_ISSET(dbp, DB_AM_CREATED) && txn == NULL)
             (void)__db_master_update(mdbp, dbp, ip, txn, name, dbp->type, MU_REMOVE, NULL, 0);
         F_CLR(dbp, DB_AM_CREATED);
@@ -847,29 +847,29 @@ retry:
     }
 
     /*
-	 * XXX
-	 * This should have been done at the top of this routine.  The problem
-	 * is that __db_init_subdb() uses "standard" routines to process the
-	 * meta-data page and set information in the DB handle based on it.
-	 * Those routines have to deal with swapped pages and will normally set
-	 * the DB_AM_SWAP flag.  However, we use the master's metadata page and
-	 * that has already been swapped, so they get the is-swapped test wrong.
-	 */
+     * XXX
+     * This should have been done at the top of this routine.  The problem
+     * is that __db_init_subdb() uses "standard" routines to process the
+     * meta-data page and set information in the DB handle based on it.
+     * Those routines have to deal with swapped pages and will normally set
+     * the DB_AM_SWAP flag.  However, we use the master's metadata page and
+     * that has already been swapped, so they get the is-swapped test wrong.
+     */
     F_CLR(dbp, DB_AM_SWAP);
     F_SET(dbp, F_ISSET(mdbp, DB_AM_SWAP));
 
     /*
-	 * In the file create case, these happen in separate places so we have
-	 * two different tests.  They end up in the same place for subdbs, but
-	 * for compatibility with file testing, we put them both here anyway.
-	 */
+     * In the file create case, these happen in separate places so we have
+     * two different tests.  They end up in the same place for subdbs, but
+     * for compatibility with file testing, we put them both here anyway.
+     */
     DB_TEST_RECOVERY(dbp, DB_TEST_POSTLOGMETA, ret, mname);
     DB_TEST_RECOVERY(dbp, DB_TEST_POSTSYNC, ret, mname);
 
     /*
-	 * File exists and we have the appropriate locks; we should now
-	 * process a normal open.
-	 */
+     * File exists and we have the appropriate locks; we should now
+     * process a normal open.
+     */
     if (F_ISSET(mdbp, DB_AM_CREATED)) {
         F_SET(dbp, DB_AM_CREATED_MSTR);
         F_CLR(mdbp, DB_AM_DISCARD);
@@ -883,15 +883,15 @@ err:
     }
 
     /*
-	 * The master's handle lock is under the control of the
-	 * subdb (it acquired the master's locker).  We want to
-	 * keep the master's handle lock so that no one can remove
-	 * the file while the subdb is open.  If we register the
-	 * trade event and then invalidate the copy of the lock
-	 * in the master's handle, that will accomplish this.  However,
-	 * before we register this event, we'd better remove any
-	 * events that we've already registered for the master.
-	 */
+     * The master's handle lock is under the control of the
+     * subdb (it acquired the master's locker).  We want to
+     * keep the master's handle lock so that no one can remove
+     * the file while the subdb is open.  If we register the
+     * trade event and then invalidate the copy of the lock
+     * in the master's handle, that will accomplish this.  However,
+     * before we register this event, we'd better remove any
+     * events that we've already registered for the master.
+     */
     if (!F_ISSET(dbp, DB_AM_RECOVER) && IS_REAL_TXN(txn)) {
         /* Unregister old master events. */
         __txn_remlock(env, txn, &mdbp->handle_lock, DB_LOCK_INVALIDID);
@@ -905,11 +905,11 @@ err:
     LOCK_INIT(mdbp->handle_lock);
 
     /*
-	 * If the master was created, we need to sync so that the metadata
-	 * page is correct on disk for recovery, since it isn't read through
-	 * mpool.  If we're opening a subdb in an existing file, we can skip
-	 * the sync.
-	 */
+     * If the master was created, we need to sync so that the metadata
+     * page is correct on disk for recovery, since it isn't read through
+     * mpool.  If we're opening a subdb in an existing file, we can skip
+     * the sync.
+     */
     if ((t_ret = __db_close(mdbp, txn, F_ISSET(dbp, DB_AM_CREATED_MSTR) ? 0 : DB_NOSYNC)) != 0 &&
         ret == 0)
         ret = t_ret;
@@ -953,23 +953,23 @@ retry:
     }
 
     /*
-	 * We are about to open a file handle and then possibly close it.
-	 * We cannot close handles if we are doing FCNTL locking.  However,
-	 * there is no way to pass the FCNTL flag into this routine via the
-	 * user API.  The only way we can get in here and be doing FCNTL
-	 * locking is if we are trying to clean up an open that was called
-	 * with FCNTL locking.  In that case, the save_fhp should already be
-	 * set.  So, we use that field to tell us if we need to make sure
-	 * that we shouldn't close the handle.
-	 */
+     * We are about to open a file handle and then possibly close it.
+     * We cannot close handles if we are doing FCNTL locking.  However,
+     * there is no way to pass the FCNTL flag into this routine via the
+     * user API.  The only way we can get in here and be doing FCNTL
+     * locking is if we are trying to clean up an open that was called
+     * with FCNTL locking.  In that case, the save_fhp should already be
+     * set.  So, we use that field to tell us if we need to make sure
+     * that we shouldn't close the handle.
+     */
     fhp = dbp->saved_open_fhp;
     DB_ASSERT(env, LF_ISSET(DB_FCNTL_LOCKING) || fhp == NULL);
 
     /*
-	 * Lock environment to protect file open.  That will enable us to
-	 * read the meta-data page and get the fileid so that we can lock
-	 * the handle.
-	 */
+     * Lock environment to protect file open.  That will enable us to
+     * read the meta-data page and get the fileid so that we can lock
+     * the handle.
+     */
     GET_ENVLOCK(env, dbp->locker, &elock);
 
     /* Open database. */
@@ -990,17 +990,17 @@ retry:
         goto err;
 
     /*
-	 * Now, get the handle lock.  We first try with NOWAIT, because if
-	 * we have to wait, we're going to have to close the file and reopen
-	 * it, so that if there is someone else removing it, our open doesn't
-	 * prevent that.
-	 */
+     * Now, get the handle lock.  We first try with NOWAIT, because if
+     * we have to wait, we're going to have to close the file and reopen
+     * it, so that if there is someone else removing it, our open doesn't
+     * prevent that.
+     */
     if ((ret = __fop_lock_handle(env, dbp, dbp->locker, DB_LOCK_WRITE, NULL, DB_LOCK_NOWAIT)) !=
         0) {
         /*
-		 * Close the file, block on the lock, clean up the dbp, and
-		 * then start all over again.
-		 */
+         * Close the file, block on the lock, clean up the dbp, and
+         * then start all over again.
+         */
         if (!F_ISSET(dbp, DB_AM_INMEM) && !LF_ISSET(DB_FCNTL_LOCKING)) {
             (void)__os_closehandle(env, fhp);
             fhp = NULL;
@@ -1031,13 +1031,13 @@ err:
     if (fhp != NULL && !LF_ISSET(DB_FCNTL_LOCKING))
         (void)__os_closehandle(env, fhp);
     /*
-	 * If this is a real file and we are going to proceed with the removal,
-	 * then we need to make sure that we don't leave any pages around in the
-	 * mpool since the file is closed and will be reopened again before
-	 * access.  However, this might be an in-memory file, in which case
-	 * we will handle the discard from the mpool later as it's the "real"
-	 * removal of the database.
-	 */
+     * If this is a real file and we are going to proceed with the removal,
+     * then we need to make sure that we don't leave any pages around in the
+     * mpool since the file is closed and will be reopened again before
+     * access.  However, this might be an in-memory file, in which case
+     * we will handle the discard from the mpool later as it's the "real"
+     * removal of the database.
+     */
     if (ret == 0 && !F_ISSET(dbp, DB_AM_INMEM))
         F_SET(dbp, DB_AM_DISCARD);
     return ret;
@@ -1052,42 +1052,42 @@ int __fop_read_meta( ENV *env, const char *name, uint8_t *buf, size_t size, DB_F
     int ret;
     uint8_t *rbuf;
     /*
-	 * Bounce storage for the O_DIRECT case below.  DB_FOP_DIRECT_ALIGN is
-	 * the largest logical block size we align for; 4096 covers every device
-	 * in common use (512e and 4Kn both), and over-aligning is harmless.
-	 * The extra DB_FOP_DIRECT_ALIGN bytes are the slack ALIGNP_INC needs to
-	 * round the base address up.
-	 */
+     * Bounce storage for the O_DIRECT case below.  DB_FOP_DIRECT_ALIGN is
+     * the largest logical block size we align for; 4096 covers every device
+     * in common use (512e and 4Kn both), and over-aligning is harmless.
+     * The extra DB_FOP_DIRECT_ALIGN bytes are the slack ALIGNP_INC needs to
+     * round the base address up.
+     */
 #define DB_FOP_DIRECT_ALIGN 4096
     uint8_t alignbuf[DBMETASIZE + DB_FOP_DIRECT_ALIGN];
 
     /*
-	 * Our caller wants to know the number of bytes read, even if we
-	 * return an error.
-	 */
+     * Our caller wants to know the number of bytes read, even if we
+     * return an error.
+     */
     if (nbytesp != NULL)
         *nbytesp = 0;
 
     /*
-	 * O_DIRECT requires a block-aligned transfer buffer, but every caller
-	 * hands us a plain stack array (uint8_t mbuf[DBMETASIZE]) carrying only
-	 * the platform's scalar alignment.  Under DB_DIRECT_DB that made the very
-	 * first metadata read fail EINVAL, so no database could be opened at all
-	 * -- and because it depends on whether the kernel tolerates an unaligned
-	 * buffer for the particular call, it reproduced on some systems and not
-	 * others, which is the worst kind of latent bug: green on the developer's
-	 * machine, broken on the deployment's storage.
-	 *
-	 * This function is the single choke point for metadata reads, so aligning
-	 * here covers all eight call sites and any future one without touching
-	 * their signatures.  We use an over-sized stack buffer plus ALIGNP_INC
-	 * rather than an aligned allocation: nothing to free, so no error path can
-	 * leak, which matters on the database-open path.  The copy is one
-	 * DBMETASIZE block per open, on a path that already performs a read.
-	 *
-	 * Only taken when DB_DIRECT_DB is set, so the default path is byte for
-	 * byte what it was.
-	 */
+     * O_DIRECT requires a block-aligned transfer buffer, but every caller
+     * hands us a plain stack array (uint8_t mbuf[DBMETASIZE]) carrying only
+     * the platform's scalar alignment.  Under DB_DIRECT_DB that made the very
+     * first metadata read fail EINVAL, so no database could be opened at all
+     * -- and because it depends on whether the kernel tolerates an unaligned
+     * buffer for the particular call, it reproduced on some systems and not
+     * others, which is the worst kind of latent bug: green on the developer's
+     * machine, broken on the deployment's storage.
+     *
+     * This function is the single choke point for metadata reads, so aligning
+     * here covers all eight call sites and any future one without touching
+     * their signatures.  We use an over-sized stack buffer plus ALIGNP_INC
+     * rather than an aligned allocation: nothing to free, so no error path can
+     * leak, which matters on the database-open path.  The copy is one
+     * DBMETASIZE block per open, on a path that already performs a read.
+     *
+     * Only taken when DB_DIRECT_DB is set, so the default path is byte for
+     * byte what it was.
+     */
     nr = 0;
     rbuf = buf;
     if (size <= DBMETASIZE && F_ISSET(env->dbenv, DB_ENV_DIRECT_DB))
@@ -1140,10 +1140,10 @@ int __fop_dummy( DB *dbp, DB_TXN *txn, const char *old, const char *new)
     DB_ASSERT(env, txn != NULL);
 
     /*
-	 * Begin sub transaction to encapsulate the rename.  Note that we
-	 * expect the inmem_swap calls to complete the sub-transaction,
-	 * aborting on error and committing on success.
-	 */
+     * Begin sub transaction to encapsulate the rename.  Note that we
+     * expect the inmem_swap calls to complete the sub-transaction,
+     * aborting on error and committing on success.
+     */
     if (TXN_ON(env) && (ret = __txn_begin(env, NULL, txn, &stxn, 0)) != 0)
         goto err;
 
@@ -1210,10 +1210,10 @@ int __fop_dbrename(DB *dbp, const char *old, const char *new)
     }
 
     /*
-	 * It is an error to rename a file over one that already exists,
-	 * as that wouldn't be transaction-safe.  We check explicitly
-	 * for ondisk files, but it's done memp_nameop for in-memory ones.
-	 */
+     * It is an error to rename a file over one that already exists,
+     * as that wouldn't be transaction-safe.  We check explicitly
+     * for ondisk files, but it's done memp_nameop for in-memory ones.
+     */
     GET_ENVLOCK(env, dbp->locker, &elock);
     ret = F_ISSET(dbp, DB_AM_INMEM) ? ENOENT : __os_exists(env, real_new, NULL);
 
@@ -1254,16 +1254,16 @@ static int __fop_inmem_create( DB *dbp, const char *name, DB_TXN *txn, uint32_t 
         dbp->pgsize = DB_DEF_IOSIZE;
 
     /*
-	 * Construct a file_id.
-	 *
-	 * If this file has no name, then we only need a fileid for locking.
-	 * If this file has a name, we need the fileid both for locking and
-	 * matching in the memory pool.  So, with unnamed in-memory databases,
-	 * use a lock_id.  For named in-memory files, we need to find a value
-	 * that we can use to uniquely identify a name/fid pair.  We use a
-	 * combination of a unique id (__os_unique_id) and a hash of the
-	 * original name.
-	 */
+     * Construct a file_id.
+     *
+     * If this file has no name, then we only need a fileid for locking.
+     * If this file has a name, we need the fileid both for locking and
+     * matching in the memory pool.  So, with unnamed in-memory databases,
+     * use a lock_id.  For named in-memory files, we need to find a value
+     * that we can use to uniquely identify a name/fid pair.  We use a
+     * combination of a unique id (__os_unique_id) and a hash of the
+     * original name.
+     */
     if (name == NULL) {
         if (LOCKING_ON(env) && (ret = __lock_id(env, (uint32_t *)dbp->fileid, NULL)) != 0)
             goto err;
@@ -1442,11 +1442,11 @@ retry:
     GET_ENVLOCK(env, locker, &elock);
     if (__os_exists(env, realnew, NULL) == 0) {
         /*
-		 * It is possible that the only reason this file exists is
-		 * because we've done a previous rename of it and we have
-		 * left a placeholder here.  We need to check for that case
-		 * and allow this rename to succeed if that's the case.
-		 */
+         * It is possible that the only reason this file exists is
+         * because we've done a previous rename of it and we have
+         * left a placeholder here.  We need to check for that case
+         * and allow this rename to succeed if that's the case.
+         */
         if ((ret = __os_open(env, realnew, 0, 0, 0, &fhp)) != 0)
             goto err;
         if ((ret = __fop_read_meta(env, realnew, mbuf, sizeof(mbuf), fhp, 0, NULL)) != 0 ||
@@ -1460,37 +1460,37 @@ retry:
             goto err;
 
         /*
-		 * Now, try to acquire the handle lock.  If the handle is locked
-		 * by our current, transaction, then we'll get it and life is
-		 * good.
-		 *
-		 * Alternately, it's not locked at all, we'll get the lock, but
-		 * we will realize it exists and consider this an error.
-		 *
-		 * However, if it's held by another transaction, then there
-		 * could be two different scenarios: 1) the file is in the
-		 * midst of being created or deleted and when that transaction
-		 * is over, we might be able to proceed. 2) the file is open
-		 * and exists and we should report an error. In order to
-		 * distinguish these two cases, we do the following. First, we
-		 * try to acquire a READLOCK.  If the handle is in the midst of
-		 * being created, then we'll block because a writelock is held.
-		 * In that case, we should request a blocking write, and when we
-		 * get the lock, we should then go back and check to see if the
-		 * object exists and start all over again.
-		 *
-		 * If we got the READLOCK, then either no one is holding the
-		 * lock or someone has an open handle and the fact that the file
-		 * exists is problematic.  So, in this case, we request the
-		 * WRITELOCK non-blocking -- if it succeeds, we're golden.  If
-		 * it fails, then the file exists and we return EEXIST.
-		 */
+         * Now, try to acquire the handle lock.  If the handle is locked
+         * by our current, transaction, then we'll get it and life is
+         * good.
+         *
+         * Alternately, it's not locked at all, we'll get the lock, but
+         * we will realize it exists and consider this an error.
+         *
+         * However, if it's held by another transaction, then there
+         * could be two different scenarios: 1) the file is in the
+         * midst of being created or deleted and when that transaction
+         * is over, we might be able to proceed. 2) the file is open
+         * and exists and we should report an error. In order to
+         * distinguish these two cases, we do the following. First, we
+         * try to acquire a READLOCK.  If the handle is in the midst of
+         * being created, then we'll block because a writelock is held.
+         * In that case, we should request a blocking write, and when we
+         * get the lock, we should then go back and check to see if the
+         * object exists and start all over again.
+         *
+         * If we got the READLOCK, then either no one is holding the
+         * lock or someone has an open handle and the fact that the file
+         * exists is problematic.  So, in this case, we request the
+         * WRITELOCK non-blocking -- if it succeeds, we're golden.  If
+         * it fails, then the file exists and we return EEXIST.
+         */
         if ((ret = __fop_lock_handle(env, tmpdbp, locker, DB_LOCK_READ, NULL, DB_LOCK_NOWAIT)) !=
             0) {
             /*
-			 * Someone holds a write-lock.  Wait for the write-lock
-			 * and after we get it, release it and start over.
-			 */
+             * Someone holds a write-lock.  Wait for the write-lock
+             * and after we get it, release it and start over.
+             */
             if ((ret = __fop_lock_handle(env, tmpdbp, locker, DB_LOCK_WRITE, &elock, 0)) != 0)
                 goto err;
             if ((ret = __lock_put(env, &tmpdbp->handle_lock)) != 0)
@@ -1505,9 +1505,9 @@ retry:
                                 DB_LOCK_UPGRADE | DB_LOCK_NOWAIT);
         if (ret != 0) {
             /*
-			 * We did not get the writelock, so someone
-			 * has the handle open.  This is an error.
-			 */
+             * We did not get the writelock, so someone
+             * has the handle open.  This is an error.
+             */
             (void)__lock_put(env, &tmpdbp->handle_lock);
             ret = EEXIST;
         } else if (F_ISSET(tmpdbp, DB_AM_IN_RENAME))
@@ -1522,9 +1522,9 @@ retry:
     }
 
     /*
-	 * While we have the namespace locked, do the renames and then
-	 * swap for the handle lock.
-	 */
+     * While we have the namespace locked, do the renames and then
+     * swap for the handle lock.
+     */
     if ((ret = __fop_rename(env, txn, old, new, &dbp->dirname, dbp->fileid, DB_APP_DATA, 1,
                             dflags)) != 0)
         goto err;
@@ -1536,10 +1536,10 @@ retry:
         goto err;
 
     /*
-	 * We just acquired a transactional lock on the tmp handle.
-	 * We need to null out the tmp handle's lock so that it
-	 * doesn't create problems for us in the close path.
-	 */
+     * We just acquired a transactional lock on the tmp handle.
+     * We need to null out the tmp handle's lock so that it
+     * doesn't create problems for us in the close path.
+     */
     LOCK_INIT(tmpdbp->handle_lock);
 
     /* Commit the child. */
@@ -1549,9 +1549,9 @@ retry:
     txn = NULL;
 
     /*
-	 * If the new name is available because it was previously renamed
-	 * remove it from the remove list.
-	 */
+     * If the new name is available because it was previously renamed
+     * remove it from the remove list.
+     */
     if (F_ISSET(tmpdbp, DB_AM_IN_RENAME))
         __txn_remrem(env, parent, realnew);
 
@@ -1613,11 +1613,11 @@ retry:
     GET_ENVLOCK(env, locker, &elock);
     if ((ret = __env_mpool(tmpdbp, new, 0)) == 0) {
         /*
-		 * It is possible that the only reason this database exists is
-		 * because we've done a previous rename of it and we have
-		 * left a placeholder here.  We need to check for that case
-		 * and allow this rename to succeed if that's the case.
-		 */
+         * It is possible that the only reason this database exists is
+         * because we've done a previous rename of it and we have
+         * left a placeholder here.  We need to check for that case
+         * and allow this rename to succeed if that's the case.
+         */
 
         if ((ret = __fop_inmem_read_meta(tmpdbp, txn, new, 0, DB_CHK_META)) != 0) {
             ret = EEXIST;
@@ -1625,17 +1625,17 @@ retry:
         }
 
         /*
-		 * Now, try to acquire the handle lock.  If it's from our txn,
-		 * then we'll get the lock.  If it's not, then someone else has
-		 * it locked.  See the comments in __fop_ondisk_swap for
-		 * details.
-		 */
+         * Now, try to acquire the handle lock.  If it's from our txn,
+         * then we'll get the lock.  If it's not, then someone else has
+         * it locked.  See the comments in __fop_ondisk_swap for
+         * details.
+         */
         if ((ret = __fop_lock_handle(env, tmpdbp, locker, DB_LOCK_READ, NULL, DB_LOCK_NOWAIT)) !=
             0) {
             /*
-			 * Someone holds a writelock.  Try for the WRITELOCK
-			 * and after we get it, retry.
-			 */
+             * Someone holds a writelock.  Try for the WRITELOCK
+             * and after we get it, retry.
+             */
             if ((ret = __fop_lock_handle(env, tmpdbp, locker, DB_LOCK_WRITE, &elock, 0)) != 0)
                 goto err;
 
@@ -1674,11 +1674,11 @@ retry:
     }
 
     /*
-	 * While we have the namespace locked, do the renames and then
-	 * swap for the handle lock.   If we ran into a file in the midst
-	 * of rename, then we need to delete it first, else nameop is
-	 * going to consider it an error.
-	 */
+     * While we have the namespace locked, do the renames and then
+     * swap for the handle lock.   If we ran into a file in the midst
+     * of rename, then we need to delete it first, else nameop is
+     * going to consider it an error.
+     */
     if (F_ISSET(tmpdbp, DB_AM_IN_RENAME)) {
         if ((ret = __memp_nameop(env, tmpdbp->fileid, NULL, new, NULL, 1)) != 0)
             goto err;
@@ -1694,10 +1694,10 @@ retry:
         goto err;
 
     /*
-	 * We just acquired a transactional lock on the tmp handle.
-	 * We need to null out the tmp handle's lock so that it
-	 * doesn't create problems for us in the close path.
-	 */
+     * We just acquired a transactional lock on the tmp handle.
+     * We need to null out the tmp handle's lock so that it
+     * doesn't create problems for us in the close path.
+     */
     LOCK_INIT(tmpdbp->handle_lock);
 
     DB_ASSERT(env, txn != NULL);

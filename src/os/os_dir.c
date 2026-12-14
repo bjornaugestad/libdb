@@ -70,12 +70,12 @@ int __os_dirlist(ENV *env, const char *dir, int returndir, char ***namesp, int *
         }
 
         /*
-		 * We return regular files, and optionally return directories
-		 * (except for dot and dot-dot).
-		 *
-		 * Shared memory files are of a different type on QNX, and we
-		 * return those as well.
-		 */
+         * We return regular files, and optionally return directories
+         * (except for dot and dot-dot).
+         *
+         * Shared memory files are of a different type on QNX, and we
+         * return those as well.
+         */
 #ifdef HAVE_QNX
         if (!S_ISREG(sb.st_mode) && !S_TYPEISSHM(&sb)) {
 #else

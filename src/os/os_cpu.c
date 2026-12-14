@@ -26,16 +26,16 @@ uint32_t __os_cpu_count()
 {
 #if defined(HAVE_PSTAT_GETDYNAMIC)
     /*
-	 * HP/UX.
-	 */
+     * HP/UX.
+     */
     struct pst_dynamic psd;
 
     return ((uint32_t)pstat_getdynamic(&psd, sizeof(psd), (size_t)1, 0) == -1 ? 1
                                                                               : psd.psd_proc_cnt);
 #elif defined(HAVE_SYSCONF) && defined(_SC_NPROCESSORS_ONLN)
     /*
-	 * Solaris, Linux.
-	 */
+     * Solaris, Linux.
+     */
     long nproc;
 
     nproc = sysconf(_SC_NPROCESSORS_ONLN);

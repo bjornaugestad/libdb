@@ -66,26 +66,26 @@ int __txn_regop_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
 
     headp = info;
     /*
-	 * We are only ever called during FORWARD_ROLL or BACKWARD_ROLL.
-	 * We check for the former explicitly and the last two clauses
-	 * apply to the BACKWARD_ROLL case.
-	 */
+     * We are only ever called during FORWARD_ROLL or BACKWARD_ROLL.
+     * We check for the former explicitly and the last two clauses
+     * apply to the BACKWARD_ROLL case.
+     */
 
     if (op == DB_TXN_FORWARD_ROLL) {
         /*
-		 * If this was a 2-phase-commit transaction, then it
-		 * might already have been removed from the list, and
-		 * that's OK.  Ignore the return code from remove.
-		 */
+         * If this was a 2-phase-commit transaction, then it
+         * might already have been removed from the list, and
+         * that's OK.  Ignore the return code from remove.
+         */
         if ((ret = __db_txnlist_remove(env, info, argp->txnp->txnid)) != DB_NOTFOUND && ret != 0)
             goto err;
     } else if ((env->dbenv->tx_timestamp != 0 &&
                 argp->timestamp > (int32_t)env->dbenv->tx_timestamp) ||
                (!IS_ZERO_LSN(headp->trunc_lsn) && LOG_COMPARE(&headp->trunc_lsn, lsnp) < 0)) {
         /*
-		 * We failed either the timestamp check or the trunc_lsn check,
-		 * so we treat this as an abort even if it was a commit record.
-		 */
+         * We failed either the timestamp check or the trunc_lsn check,
+         * so we treat this as an abort even if it was a commit record.
+         */
         if ((ret = __db_txnlist_update(env, info, argp->txnp->txnid, TXN_ABORT, NULL, &status,
                                        1)) != 0)
             goto err;
@@ -147,35 +147,35 @@ int __txn_prepare_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     headp = info;
 
     /*
-	 * The return value here is either a DB_NOTFOUND or it is
-	 * the transaction status from the list.  It is not a normal
-	 * error return, so we must make sure that in each of the
-	 * cases below, we overwrite the ret value so we return
-	 * appropriately.
-	 */
+     * The return value here is either a DB_NOTFOUND or it is
+     * the transaction status from the list.  It is not a normal
+     * error return, so we must make sure that in each of the
+     * cases below, we overwrite the ret value so we return
+     * appropriately.
+     */
     ret = __db_txnlist_find(env, info, argp->txnp->txnid, &status);
 
     /*
-	 * If we are rolling forward, then an aborted prepare
-	 * indicates that this may be the last record we'll see for
-	 * this transaction ID, so we should remove it from the list.
-	 */
+     * If we are rolling forward, then an aborted prepare
+     * indicates that this may be the last record we'll see for
+     * this transaction ID, so we should remove it from the list.
+     */
 
     if (op == DB_TXN_FORWARD_ROLL) {
         if ((ret = __db_txnlist_remove(env, info, argp->txnp->txnid)) != 0)
             goto txn_err;
     } else if (op == DB_TXN_BACKWARD_ROLL && status == TXN_PREPARE) {
         /*
-		 * On the backward pass, we have four possibilities:
-		 * 1. The transaction is already committed, no-op.
-		 * 2. The transaction is already aborted, no-op.
-		 * 3. The prepare failed and was aborted, mark as abort.
-		 * 4. The transaction is neither committed nor aborted.
-		 *	 Treat this like a commit and roll forward so that
-		 *	 the transaction can be resurrected in the region.
-		 * We handle cases 3 and 4 here; cases 1 and 2
-		 * are the final clause below.
-		 */
+         * On the backward pass, we have four possibilities:
+         * 1. The transaction is already committed, no-op.
+         * 2. The transaction is already aborted, no-op.
+         * 3. The prepare failed and was aborted, mark as abort.
+         * 4. The transaction is neither committed nor aborted.
+         *	 Treat this like a commit and roll forward so that
+         *	 the transaction can be resurrected in the region.
+         * We handle cases 3 and 4 here; cases 1 and 2
+         * are the final clause below.
+         */
         if (argp->opcode == TXN_ABORT) {
             if ((ret = __db_txnlist_update(env, info, argp->txnp->txnid, TXN_ABORT, NULL, &status,
                                            0)) != 0 &&
@@ -184,12 +184,12 @@ int __txn_prepare_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
             ret = 0;
         }
         /*
-		 * This is prepared, but not yet committed transaction.  We
-		 * need to add it to the transaction list, so that it gets
-		 * rolled forward. We also have to add it to the region's
-		 * internal state so it can be properly aborted or committed
-		 * after recovery (see txn_recover).
-		 */
+         * This is prepared, but not yet committed transaction.  We
+         * need to add it to the transaction list, so that it gets
+         * rolled forward. We also have to add it to the region's
+         * internal state so it can be properly aborted or committed
+         * after recovery (see txn_recover).
+         */
         else if ((ret = __db_txnlist_remove(env, info, argp->txnp->txnid)) != 0) {
 txn_err:
             __db_errx(env, DB_STR_A("4515", "transaction not in list %lx", "%lx"),
@@ -267,12 +267,12 @@ int __txn_child_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
         return ret;
 
     /*
-	 * This is a record in a PARENT's log trail indicating that a
-	 * child committed.  If we are aborting, return the childs last
-	 * record's LSN.  If we are in recovery, then if the
-	 * parent is committing, we set ourselves up to commit, else
-	 * we do nothing.
-	 */
+     * This is a record in a PARENT's log trail indicating that a
+     * child committed.  If we are aborting, return the childs last
+     * record's LSN.  If we are in recovery, then if the
+     * parent is committing, we set ourselves up to commit, else
+     * we do nothing.
+     */
     if (op == DB_TXN_ABORT) {
         *lsnp = argp->c_lsn;
         ret = __db_txnlist_lsnadd(env, info, &argp->prev_lsn);
@@ -288,9 +288,9 @@ int __txn_child_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
             goto out;
         }
         /*
-		 * If the parent is in state COMMIT or IGNORE, then we apply
-		 * that to the child, else we need to abort the child.
-		 */
+         * If the parent is in state COMMIT or IGNORE, then we apply
+         * that to the child, else we need to abort the child.
+         */
 
         if (ret == DB_NOTFOUND || c_stat == TXN_OK || c_stat == TXN_COMMIT) {
             if (t_ret == DB_NOTFOUND || (p_stat != TXN_COMMIT && p_stat != TXN_IGNORE))
@@ -304,10 +304,10 @@ int __txn_child_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
                 ret = __db_txnlist_update(env, info, argp->child, c_stat, NULL, &tmpstat, 0);
         } else if (c_stat == TXN_EXPECTED) {
             /*
-			 * The open after this create succeeded.  If the
-			 * parent succeeded, we don't want to redo; if the
-			 * parent aborted, we do want to undo.
-			 */
+             * The open after this create succeeded.  If the
+             * parent succeeded, we don't want to redo; if the
+             * parent aborted, we do want to undo.
+             */
             switch (p_stat) {
             case TXN_COMMIT:
             case TXN_IGNORE:
@@ -319,21 +319,21 @@ int __txn_child_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
             ret = __db_txnlist_update(env, info, argp->child, c_stat, NULL, &tmpstat, 0);
         } else if (c_stat == TXN_UNEXPECTED) {
             /*
-			 * The open after this create failed.  If the parent
-			 * is rolling forward, we need to roll forward.  If
-			 * the parent failed, then we do not want to abort
-			 * (because the file may not be the one in which we
-			 * are interested).
-			 */
+             * The open after this create failed.  If the parent
+             * is rolling forward, we need to roll forward.  If
+             * the parent failed, then we do not want to abort
+             * (because the file may not be the one in which we
+             * are interested).
+             */
             ret = __db_txnlist_update(env, info, argp->child,
                                       p_stat == TXN_COMMIT ? TXN_COMMIT : TXN_IGNORE, NULL,
                                       &tmpstat, 0);
         }
     } else if (op == DB_TXN_OPENFILES) {
         /*
-		 * If we have a partial subtransaction, then the whole
-		 * transaction should be ignored.
-		 */
+         * If we have a partial subtransaction, then the whole
+         * transaction should be ignored.
+         */
         if ((ret = __db_txnlist_find(env, info, argp->child, &c_stat)) == DB_NOTFOUND)
             ret = __db_txnlist_update(env, info, argp->txnp->txnid, TXN_IGNORE, NULL, &p_stat, 1);
     } else if (DB_REDO(op)) {
@@ -467,26 +467,26 @@ int __txn_regop_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
 
     headp = info;
     /*
-	 * We are only ever called during FORWARD_ROLL or BACKWARD_ROLL.
-	 * We check for the former explicitly and the last two clauses
-	 * apply to the BACKWARD_ROLL case.
-	 */
+     * We are only ever called during FORWARD_ROLL or BACKWARD_ROLL.
+     * We check for the former explicitly and the last two clauses
+     * apply to the BACKWARD_ROLL case.
+     */
 
     if (op == DB_TXN_FORWARD_ROLL) {
         /*
-		 * If this was a 2-phase-commit transaction, then it
-		 * might already have been removed from the list, and
-		 * that's OK.  Ignore the return code from remove.
-		 */
+         * If this was a 2-phase-commit transaction, then it
+         * might already have been removed from the list, and
+         * that's OK.  Ignore the return code from remove.
+         */
         if ((ret = __db_txnlist_remove(env, info, argp->txnp->txnid)) != DB_NOTFOUND && ret != 0)
             goto err;
     } else if ((env->dbenv->tx_timestamp != 0 &&
                 argp->timestamp > (int32_t)env->dbenv->tx_timestamp) ||
                (!IS_ZERO_LSN(headp->trunc_lsn) && LOG_COMPARE(&headp->trunc_lsn, lsnp) < 0)) {
         /*
-		 * We failed either the timestamp check or the trunc_lsn check,
-		 * so we treat this as an abort even if it was a commit record.
-		 */
+         * We failed either the timestamp check or the trunc_lsn check,
+         * so we treat this as an abort even if it was a commit record.
+         */
         if ((ret = __db_txnlist_update(env, info, argp->txnp->txnid, TXN_ABORT, NULL, &status,
                                        1)) != 0)
             goto err;

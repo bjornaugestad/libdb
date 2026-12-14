@@ -77,10 +77,10 @@ uint32_t extra;
     (void)dbenv->set_thread_count(dbenv, 16);
     (void)dbenv->set_isalive(dbenv, my_isalive);
     /*
-	 * DB_PRIVATE is what makes every mutex PROCESS_ONLY and so reachable by
-	 * failchk; without it this defect does not reproduce.  DB_MULTIVERSION
-	 * on the database is what allocates mvcc_mtx.
-	 */
+     * DB_PRIVATE is what makes every mutex PROCESS_ONLY and so reachable by
+     * failchk; without it this defect does not reproduce.  DB_MULTIVERSION
+     * on the database is what allocates mvcc_mtx.
+     */
     if ((ret = dbenv->open(dbenv, HOME,
                            DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN |
                                DB_PRIVATE | DB_THREAD | DB_FAILCHK | extra,
@@ -123,9 +123,9 @@ int main(int argc, char *argv[])
     (void)dbp->close(dbp, 0);
 
     /*
-	 * The child must DIE with an MVCC snapshot transaction open, so its
-	 * TXN_DETAIL keeps a live mvcc_mtx for failchk to reclaim.
-	 */
+     * The child must DIE with an MVCC snapshot transaction open, so its
+     * TXN_DETAIL keeps a live mvcc_mtx for failchk to reclaim.
+     */
     (void)fflush(NULL);
     if ((kid = fork()) == 0) {
         DB_ENV *cenv;
@@ -147,14 +147,14 @@ int main(int argc, char *argv[])
         data.data = (void *)"child";
         data.size = 6;
         /*
-		 * It must be a WRITE.  mvcc_mtx is allocated lazily in
-		 * __memp_fget (mp_fget.c:267) only when the fetch is dirty or
-		 * creating -- a read-only get under a snapshot allocates
-		 * nothing, so an earlier version of this test left no mvcc_mtx
-		 * behind and PASSED EVEN WITH THE GUARD REMOVED.  Verified by
-		 * counting BDB2017 lines from failchk: 0 with a get, non-zero
-		 * with a put.
-		 */
+         * It must be a WRITE.  mvcc_mtx is allocated lazily in
+         * __memp_fget (mp_fget.c:267) only when the fetch is dirty or
+         * creating -- a read-only get under a snapshot allocates
+         * nothing, so an earlier version of this test left no mvcc_mtx
+         * behind and PASSED EVEN WITH THE GUARD REMOVED.  Verified by
+         * counting BDB2017 lines from failchk: 0 with a get, non-zero
+         * with a put.
+         */
         (void)cdbp->put(cdbp, txn, &key, &data, 0);
         (void)fflush(NULL);
         (void)raise(SIGKILL);
@@ -178,11 +178,11 @@ int main(int argc, char *argv[])
     }
 
     /*
-	 * THE DEFECT IS HERE.  __env_refresh -> __txn_env_refresh sweeps the
-	 * snapshot list and frees mvcc_mtx a second time.  Without the guard in
-	 * __mutex_free this aborts; the runner reports a signal death as the F6
-	 * reproduction.
-	 */
+     * THE DEFECT IS HERE.  __env_refresh -> __txn_env_refresh sweeps the
+     * snapshot list and frees mvcc_mtx a second time.  Without the guard in
+     * __mutex_free this aborts; the runner reports a signal death as the F6
+     * reproduction.
+     */
     if ((ret = dbenv->close(dbenv, 0)) != 0) {
         printf("VERDICT f6_mvcc_doublefree FAIL env close: %s\n", db_strerror(ret));
         return 1;

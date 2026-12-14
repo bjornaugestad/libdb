@@ -240,10 +240,10 @@ int *heldp;
         goto done;
 
     /*
-	 * --- Secondary index: associate a secondary DB with the btree,
-	 * then read back through it (get-by-secondary + pget).  This
-	 * reaches the associate/callback/secondary-cursor alloc sites.
-	 */
+     * --- Secondary index: associate a secondary DB with the btree,
+     * then read back through it (get-by-secondary + pget).  This
+     * reaches the associate/callback/secondary-cursor alloc sites.
+     */
     if ((ret = db_create(&sec, env, 0)) != 0)
         goto done;
     /* Secondary keys are the 4-byte value prefix -> duplicates. */
@@ -278,10 +278,10 @@ int *heldp;
         goto done;
 
     /*
-	 * --- Join cursor: build two btree cursors positioned on the same
-	 * secondary key and join them (a single-DB self-join is enough to
-	 * reach the join-cursor alloc sites).
-	 */
+     * --- Join cursor: build two btree cursors positioned on the same
+     * secondary key and join them (a single-DB self-join is enough to
+     * reach the join-cursor alloc sites).
+     */
     if ((ret = sec->cursor(sec, NULL, &jc[0], 0)) != 0)
         goto done;
     *heldp = 1;
@@ -310,10 +310,10 @@ int *heldp;
         goto done;
 
     /*
-	 * --- Bulk put + bulk get: DB_MULTIPLE_KEY put into the btree and
-	 * a DB_MULTIPLE_KEY cursor read back.  Reaches the bulk-buffer /
-	 * DB_MULTIPLE alloc sites.
-	 */
+     * --- Bulk put + bulk get: DB_MULTIPLE_KEY put into the btree and
+     * a DB_MULTIPLE_KEY cursor read back.  Reaches the bulk-buffer /
+     * DB_MULTIPLE alloc sites.
+     */
     if ((bulk = malloc(64 * 1024)) == NULL) {
         ret = ENOMEM;
         goto done;
@@ -364,9 +364,9 @@ int *heldp;
         goto done;
 
     /*
-	 * --- In-memory DB (NULL filename): reaches the in-memory-named-DB
-	 * open + mpool-backing alloc sites distinct from on-disk opens.
-	 */
+     * --- In-memory DB (NULL filename): reaches the in-memory-named-DB
+     * open + mpool-backing alloc sites distinct from on-disk opens.
+     */
     if ((ret = db_create(&mem, env, 0)) != 0)
         goto done;
     if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
@@ -393,9 +393,9 @@ int *heldp;
         goto done;
 
     /*
-	 * --- Subdatabase open: a named DB inside a container file reaches
-	 * the multi-DB / master-DB open alloc sites.
-	 */
+     * --- Subdatabase open: a named DB inside a container file reaches
+     * the multi-DB / master-DB open alloc sites.
+     */
     if ((ret = db_create(&sub, env, 0)) != 0)
         goto done;
     if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
@@ -422,30 +422,30 @@ int *heldp;
         goto done;
 
     /*
-	 * --- Compaction: DB->compact on the btree exercises the compact
-	 * alloc sites (compaction working buffers, page fetches).
-	 */
+     * --- Compaction: DB->compact on the btree exercises the compact
+     * alloc sites (compaction working buffers, page fetches).
+     */
     memset(&c_data, 0, sizeof(c_data));
     if ((ret = bt->compact(bt, NULL, NULL, NULL, &c_data, DB_FREE_SPACE, NULL)) != 0)
         goto done;
 
     /*
-	 * --- DB->stat: gather btree statistics (allocates the stat
-	 * struct + walks metadata).
-	 */
+     * --- DB->stat: gather btree statistics (allocates the stat
+     * struct + walks metadata).
+     */
     if ((ret = bt->stat(bt, NULL, &bstat, 0)) != 0)
         goto done;
     free(bstat);
     bstat = NULL;
 
     /*
-	 * --- 2PC: prepare a transaction, then resolve it.  prepare()
-	 * reaches the log-flush / gid-write / prepare alloc sites that the
-	 * plain commit/abort paths do not.  (txn_recover is a
-	 * separate-process recovery operation; calling it on a still-live
-	 * prepared txn in the same process double-resolves it, so we just
-	 * commit through our own handle here.)
-	 */
+     * --- 2PC: prepare a transaction, then resolve it.  prepare()
+     * reaches the log-flush / gid-write / prepare alloc sites that the
+     * plain commit/abort paths do not.  (txn_recover is a
+     * separate-process recovery operation; calling it on a still-live
+     * prepared txn in the same process double-resolves it, so we just
+     * commit through our own handle here.)
+     */
     if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
         goto done;
     *heldp = 1;
@@ -468,12 +468,12 @@ int *heldp;
         goto done;
 done:
     /*
-	 * Teardown IS part of the test.  Release anything still held, in
-	 * the right order, and remember the FIRST real error -- but keep
-	 * going so a leaked handle can't wedge the process.  If teardown
-	 * itself fails (e.g. a close hits a still-held mutex), the caller
-	 * treats that as a dirty error path.
-	 */
+     * Teardown IS part of the test.  Release anything still held, in
+     * the right order, and remember the FIRST real error -- but keep
+     * going so a leaked handle can't wedge the process.  If teardown
+     * itself fails (e.g. a close hits a still-held mutex), the caller
+     * treats that as a dirty error path.
+     */
     if (dbc != NULL)
         (void)dbc->close(dbc);
     if (jcur != NULL)
@@ -528,8 +528,8 @@ static int reopen_ok()
     if ((ret = db_env_create(&env, 0)) != 0)
         return ret;
     /* DB_RECOVER: a crashed/half-written env is expected to need it;
-	 * requiring recovery to succeed is the real "still consistent"
-	 * bar, not "opens with no recovery". */
+     * requiring recovery to succeed is the real "still consistent"
+     * bar, not "opens with no recovery". */
     if ((ret = env->open(env, HOME,
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN |
                              DB_RECOVER | DB_PRIVATE,
@@ -582,13 +582,13 @@ long k;
         return EX_OK; /* OOM tolerated / not reached. */
 
     /*
-	 * The workload reported an error (from the injected OOM or its
-	 * teardown).  Confirm the failure left a re-openable environment:
-	 * with injection now DISARMED, a fresh env open+close on the same
-	 * home must succeed.  If it can't (a stuck region, a leaked lock
-	 * that blocks reopen, on-disk corruption), that is a dirty error
-	 * path -- exactly what this sweep exists to catch.
-	 */
+     * The workload reported an error (from the injected OOM or its
+     * teardown).  Confirm the failure left a re-openable environment:
+     * with injection now DISARMED, a fresh env open+close on the same
+     * home must succeed.  If it can't (a stuck region, a leaked lock
+     * that blocks reopen, on-disk corruption), that is a dirty error
+     * path -- exactly what this sweep exists to catch.
+     */
     __db_fi_disarm();
     recheck = reopen_ok();
     return recheck == 0 ? EX_ERR : EX_DIRTY;
@@ -614,10 +614,10 @@ char *argv[];
         timeout_sec = 20;
 
     /*
-	 * One-shot mode: honor DB_FI_FAIL_AT from the environment (armed
-	 * lazily inside the library) and run a single workload in-process
-	 * so it's easy to run under a debugger / ASan for a specific K.
-	 */
+     * One-shot mode: honor DB_FI_FAIL_AT from the environment (armed
+     * lazily inside the library) and run a single workload in-process
+     * so it's easy to run under a debugger / ASan for a specific K.
+     */
     if (one_shot) {
         cleanup();
         ret = workload(&held);
@@ -669,7 +669,7 @@ char *argv[];
         }
 
         /* Parent: wait for the child; the child's own alarm() turns
-		 * a hang into SIGALRM, which we see as a signal exit. */
+         * a hang into SIGALRM, which we see as a signal exit. */
         if (waitpid(pid, &status, 0) < 0) {
             perror("waitpid");
             return 2;

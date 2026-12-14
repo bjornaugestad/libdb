@@ -38,10 +38,10 @@ int __heap_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_p
 
     if (h->gbytes != 0 || h->bytes != 0) {
         /*
-		 * We don't have to worry about rounding with gbytes, as pgsize
-		 * is always a multiple of 2, but we round up if bytes isn't
-		 * a multiple of the page size.
-		 */
+         * We don't have to worry about rounding with gbytes, as pgsize
+         * is always a multiple of 2, but we round up if bytes isn't
+         * a multiple of the page size.
+         */
         npgs = (db_pgno_t)(h->gbytes * (GIGABYTE / dbp->pgsize));
         npgs += (db_pgno_t)((h->bytes + dbp->pgsize - 1) / dbp->pgsize);
         h->maxpgno = npgs - 1;
@@ -72,9 +72,9 @@ int __heap_metachk(DB *dbp, const char *name, HEAPMETA *hm)
     h = (HEAP *)dbp->heap_internal;
 
     /*
-	 * At this point, all we know is that the magic number is for a Heap.
-	 * Check the version, the database may be out of date.
-	 */
+     * At this point, all we know is that the magic number is for a Heap.
+     * Check the version, the database may be out of date.
+     */
     vers = hm->dbmeta.version;
     if (F_ISSET(dbp, DB_AM_SWAP))
         M_32_SWAP(vers);
@@ -143,23 +143,23 @@ int __heap_read_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t meta_pg
         goto err;
 
     /*
-	 * If the magic number is set, the heap has been created.  Correct
-	 * any fields that may not be right.  Note, all of the local flags
-	 * were set by DB->open.
-	 *
-	 * Otherwise, we'd better be in recovery or abort, in which case the
-	 * metadata page will be created/initialized elsewhere.
-	 */
+     * If the magic number is set, the heap has been created.  Correct
+     * any fields that may not be right.  Note, all of the local flags
+     * were set by DB->open.
+     *
+     * Otherwise, we'd better be in recovery or abort, in which case the
+     * metadata page will be created/initialized elsewhere.
+     */
     if (meta->dbmeta.magic == DB_HEAPMAGIC) {
         /*
-		 * region_size comes from the (possibly corrupt) on-disk meta
-		 * page and is used as a divisor via HEAP_REGION_SIZE(dbp)+1 in
-		 * HEAP_REGION_PGNO / HEAP_REGION_NUM.  A region_size of 0 or of
-		 * UINT32_MAX (so the +1 wraps to 0) would divide by zero; any
-		 * value larger than the per-page region count is impossible for
-		 * this page size.  Reject it before it is trusted, mirroring the
-		 * bound __heap_new_file already enforces on creation.
-		 */
+         * region_size comes from the (possibly corrupt) on-disk meta
+         * page and is used as a divisor via HEAP_REGION_SIZE(dbp)+1 in
+         * HEAP_REGION_PGNO / HEAP_REGION_NUM.  A region_size of 0 or of
+         * UINT32_MAX (so the +1 wraps to 0) would divide by zero; any
+         * value larger than the per-page region count is impossible for
+         * this page size.  Reject it before it is trusted, mirroring the
+         * bound __heap_new_file already enforces on creation.
+         */
         if (meta->region_size == 0 || meta->region_size > HEAP_REGION_COUNT(dbp, dbp->pgsize)) {
             __db_errx(dbp->env, DB_STR_A("1169", "region size may not be larger than %lu", "%lu"),
                       (u_long)HEAP_REGION_COUNT(dbp, dbp->pgsize));
@@ -332,9 +332,9 @@ int __heap_create_region(DBC *dbc, db_pgno_t pgno)
 
     if (ret != 0 || region->pgno != 0)
         /*
-		 * There's been an error or someone got here before us and
-		 * created the page. Either way, our work here is done.
-		 */
+         * There's been an error or someone got here before us and
+         * created the page. Either way, our work here is done.
+         */
         goto done;
 
     /* Log the page creation. */
@@ -350,9 +350,9 @@ int __heap_create_region(DBC *dbc, db_pgno_t pgno)
     LSN(region) = LSN(&meta->dbmeta);
 
     /*
-	 * We may have created a page earlier with a larger page number
-	 * check before updating the metadata page.
-	 */
+     * We may have created a page earlier with a larger page number
+     * check before updating the metadata page.
+     */
     if (pgno > meta->dbmeta.last_pgno)
         meta->dbmeta.last_pgno = pgno;
     if (HEAP_REGION_NUM(dbp, pgno) > meta->nregions)

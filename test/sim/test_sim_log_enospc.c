@@ -99,9 +99,9 @@ uint64_t seed;
 
     for (i = 0; i < NREC; i++) {
         /* Arm ENOSPC on the WRITE fast path only AFTER the env/db are
-		 * created and a durable prefix is written, modelling a log
-		 * device that fills mid-workload (so the create/meta writes
-		 * are never failed and setup always reaches the crash). */
+         * created and a durable prefix is written, modelling a log
+         * device that fills mid-workload (so the create/meta writes
+         * are never failed and setup always reaches the crash). */
         if (i == NREC / 4)
             __db_sim_io_enospc_enable(120);
         mkrec(i, kbuf, vbuf);
@@ -115,21 +115,21 @@ uint64_t seed;
         data.size = (uint32_t)strlen(vbuf) + 1;
         if (db->put(db, txn, &key, &data, 0) != 0) {
             /* put failed (ENOSPC on a data write): abort, not
-			 * acked; the record is legitimately allowed absent. */
+             * acked; the record is legitimately allowed absent. */
             (void)txn->abort(txn);
             continue;
         }
         /* DB_TXN_SYNC: a return of 0 is a DURABLE ACK -- the engine
-		 * promises this record is on stable storage. */
+         * promises this record is on stable storage. */
         if (txn->commit(txn, DB_TXN_SYNC) == 0)
             acked[i] = 1;
         /* commit != 0 => not acked; record may be absent, fine. */
     }
 
     /* Persist the acked bitmap so the parent knows exactly which records
-	 * the engine promised were durable.  Write + fsync it OUTSIDE the
-	 * write-back tracking window is unnecessary: the ack file is not a
-	 * tracked WAL/db file, so wb_crash never truncates it. */
+     * the engine promised were durable.  Write + fsync it OUTSIDE the
+     * write-back tracking window is unnecessary: the ack file is not a
+     * tracked WAL/db file, so wb_crash never truncates it. */
     __db_sim_io_enospc_enable(0); /* don't fail the ack-file write */
     if ((af = fopen(ACKFILE, "wb")) != NULL) {
         (void)fwrite(acked, 1, sizeof(acked), af);
@@ -203,9 +203,9 @@ char *argv[];
 
 #if DB_DST_BUG(8)
     /* With LOGWRITEIGNORE the engine acks commits whose log write hit
-	 * ENOSPC, so at least one acked record must be LOST after the crash.
-	 * If none was lost, the bug went undetected -- fail so the sweep
-	 * records a coverage hole. */
+     * ENOSPC, so at least one acked record must be LOST after the crash.
+     * If none was lost, the bug went undetected -- fail so the sweep
+     * records a coverage hole. */
     if (lost == 0 && mismatch == 0) {
         fprintf(stderr,
                 "test_sim_log_enospc: DST DID NOT CATCH "

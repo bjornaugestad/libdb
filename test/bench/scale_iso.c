@@ -202,13 +202,13 @@ int main(int argc, char **argv)
     env->set_errfile(env, stderr);
     env->set_cachesize(env, 0, 512 * 1024 * 1024, 1);
     /*
-	 * Size the lock and transaction regions for the widest sweep.  The
-	 * snap workload holds one long-lived DB_TXN_SNAPSHOT transaction per
-	 * thread for the whole run; with the default ~1000-entry regions that
-	 * exhausts txn detail and lock entries at as few as 8 threads, and the
-	 * driver then reports the throughput of a failing workload (measured:
-	 * 1075 ops/sec at 8 threads instead of 2.25M) rather than an error.
-	 */
+     * Size the lock and transaction regions for the widest sweep.  The
+     * snap workload holds one long-lived DB_TXN_SNAPSHOT transaction per
+     * thread for the whole run; with the default ~1000-entry regions that
+     * exhausts txn detail and lock entries at as few as 8 threads, and the
+     * driver then reports the throughput of a failing workload (measured:
+     * 1075 ops/sec at 8 threads instead of 2.25M) rather than an error.
+     */
     env->set_lk_max_locks(env, 500000);
     env->set_lk_max_objects(env, 500000);
     env->set_lk_max_lockers(env, 500000);

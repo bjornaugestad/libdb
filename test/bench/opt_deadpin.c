@@ -172,18 +172,18 @@ char **argv;
     (void)dbenv->txn_checkpoint(dbenv, 0, 0, DB_FORCE);
 
     /*
-	 * Get a real frame: fetch a page, remember its BH, put it back.  After
-	 * the put the frame holds no ref and no pin record, which is the state
-	 * an optimistic reader operates on.
-	 */
+     * Get a real frame: fetch a page, remember its BH, put it back.  After
+     * the put the frame holds no ref and no pin record, which is the state
+     * an optimistic reader operates on.
+     */
     mpf = db->get_mpf(db);
     pgno = 1;
     /*
-	 * Calling mpool internals directly requires being registered as a
-	 * thread of control (env_failchk.c asserts on it), which the public API
-	 * does via ENV_ENTER.  Register once here and stay registered: the pin
-	 * list we manipulate below IS this registration's state.
-	 */
+     * Calling mpool internals directly requires being registered as a
+     * thread of control (env_failchk.c asserts on it), which the public API
+     * does via ENV_ENTER.  Register once here and stay registered: the pin
+     * list we manipulate below IS this registration's state.
+     */
     if ((ret = __env_set_state(env, &ip, THREAD_ACTIVE)) != 0) {
         dbenv->err(dbenv, ret, "set_state");
         return 2;
@@ -233,11 +233,11 @@ char **argv;
     check("pin record, owner ALIVE -> pinned", __memp_bh_pinned(env, infop, bhp), 1);
 
     /*
-	 * 3. THE LIVENESS RULE.  Same pin record, same frame; only the owner's
-	 * pid changes to one that is definitely dead.  Eviction must be allowed
-	 * to reuse the frame, or a single SIGKILLed reader wedges it until
-	 * failchk runs.  A build that drops the is_alive check fails here.
-	 */
+     * 3. THE LIVENESS RULE.  Same pin record, same frame; only the owner's
+     * pid changes to one that is definitely dead.  Eviction must be allowed
+     * to reuse the frame, or a single SIGKILLed reader wedges it until
+     * failchk runs.  A build that drops the is_alive check fails here.
+     */
     save_pid = ip->dbth_pid;
     ip->dbth_pid = dead;
     check("pin record, owner DEAD -> NOT pinned", __memp_bh_pinned(env, infop, bhp), 0);

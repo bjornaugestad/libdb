@@ -149,10 +149,10 @@ const char *label;
         op.done = aio_done;
         CHK_OK(__os_aio_submit(env, ctx, &op));
         /*
-		 * The sync fallback completed the op inline at submit; only a
-		 * real async backend leaves work to reap.  Mirror mp_sync,
-		 * which drains the window ONLY when use_aio is set.
-		 */
+         * The sync fallback completed the op inline at submit; only a
+         * real async backend leaves work to reap.  Mirror mp_sync,
+         * which drains the window ONLY when use_aio is set.
+         */
         if (!async)
             continue;
         inflight++;
@@ -250,7 +250,7 @@ int (*initfn)(ENV *, DB_AIO_CONTEXT *);
     int r;
 
     /* __os_aio_create with no backend probing: start on the sync fallback,
-	 * then override with the requested backend. */
+     * then override with the requested backend. */
     if (__os_calloc(env, 1, sizeof(DB_AIO_CONTEXT), &ctx) != 0) {
         fails++;
         return;
@@ -400,7 +400,7 @@ static void exercise_os_methods()
     CHK_OK(db_env_set_func_yield(stub_yield));
 
     /* Reset every function to the library default (NULL) so the rest of
-	 * the program does real I/O through the native calls. */
+     * the program does real I/O through the native calls. */
     (void)db_env_set_func_assert(NULL);
     (void)db_env_set_func_close(NULL);
     (void)db_env_set_func_dirfree(NULL);
@@ -487,10 +487,10 @@ static void exercise_mpool_aio()
     data.size = sizeof(vbuf);
 
     /*
-	 * Write enough distinct large records to overflow the cache many
-	 * times, then checkpoint so mp_sync flushes the dirty pages through
-	 * the async window.  Repeat so multiple checkpoints run.
-	 */
+     * Write enough distinct large records to overflow the cache many
+     * times, then checkpoint so mp_sync flushes the dirty pages through
+     * the async window.  Repeat so multiple checkpoints run.
+     */
     for (i = 0; i < 4000; i++) {
         key.size = 1 + (uint32_t)snprintf(kbuf, sizeof(kbuf), "k%08d", i);
         if ((ret = dbp->put(dbp, NULL, &key, &data, 0)) != 0) {
@@ -542,20 +542,20 @@ char *argv[];
     exercise_mpool_aio();
 
     /*
-	 * Drive each backend directly (portable ones always available here;
-	 * posix needs librt/HAVE_AIO_POSIX, uring needs a working io_uring).
-	 * Forcing each *_init covers all backends in one run even though
-	 * __os_aio_create would only pick io_uring.
-	 */
+     * Drive each backend directly (portable ones always available here;
+     * posix needs librt/HAVE_AIO_POSIX, uring needs a working io_uring).
+     * Forcing each *_init covers all backends in one run even though
+     * __os_aio_create would only pick io_uring.
+     */
     drive_one_init(env, "threadpool", __os_aio_pool_init);
     drive_one_init(env, "posixaio", __os_aio_posix_init);
     drive_one_init(env, "io_uring", __os_aio_uring_init);
 
     /*
-	 * Drive the generic layer's automatic selection (__os_aio_create):
-	 * on Linux this attaches io_uring; the run also exercises the
-	 * create/destroy lifecycle and __os_aio_ctx_available.
-	 */
+     * Drive the generic layer's automatic selection (__os_aio_create):
+     * on Linux this attaches io_uring; the run also exercises the
+     * create/destroy lifecycle and __os_aio_ctx_available.
+     */
     CHK_OK(__os_aio_create(env, 0, &ctx));
     if (ctx != NULL) {
         (void)run_backend(env, ctx, __os_aio_ctx_available(ctx) ? "auto(async)" : "auto(sync)");
@@ -563,10 +563,10 @@ char *argv[];
     }
 
     /*
-	 * Drive the synchronous fallback explicitly: a context with a NULL
-	 * backend performs each op inline and completes it immediately
-	 * (os_aio.c __os_aio_submit / __os_aio_reap sync branches).
-	 */
+     * Drive the synchronous fallback explicitly: a context with a NULL
+     * backend performs each op inline and completes it immediately
+     * (os_aio.c __os_aio_submit / __os_aio_reap sync branches).
+     */
     if (__os_calloc(env, 1, sizeof(DB_AIO_CONTEXT), &ctx) == 0) {
         ctx->depth = DB_AIO_DEFAULT_DEPTH;
         ctx->backend = NULL;

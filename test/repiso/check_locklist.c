@@ -104,16 +104,16 @@ static int has_page(const pageref *set, int n, unsigned long pgno)
     int i;
 
     /*
-	 * Compare on pgno only.  The page records print `fileid: N' (the
-	 * dbreg id) while the lock list prints the 5-byte raw fileid, so the
-	 * two never spell the same file the same way.  The harness replicates
-	 * ONE multiversion database, so pgno alone is unambiguous; a
-	 * multi-database checker would have to join the two through the
-	 * __dbreg_register records.
-	 *
-	 * ponytail: pgno-only match, because the harness has one interesting
-	 * file.  Join through dbreg if this ever checks a multi-file txn.
-	 */
+     * Compare on pgno only.  The page records print `fileid: N' (the
+     * dbreg id) while the lock list prints the 5-byte raw fileid, so the
+     * two never spell the same file the same way.  The harness replicates
+     * ONE multiversion database, so pgno alone is unambiguous; a
+     * multi-database checker would have to join the two through the
+     * __dbreg_register records.
+     *
+     * ponytail: pgno-only match, because the harness has one interesting
+     * file.  Join through dbreg if this ever checks a multi-file txn.
+     */
     for (i = 0; i < n; i++)
         if (set[i].pgno == pgno)
             return 1;
@@ -333,9 +333,9 @@ int main(int argc, char **argv)
             continue;
 
         /*
-		 * `fileid: N' then `pgno: N'.  Several records carry more than
-		 * one pgno (split, relink); take every one.
-		 */
+         * `fileid: N' then `pgno: N'.  Several records carry more than
+         * one pgno (split, relink); take every one.
+         */
         if (strstr(line, "fileid:") != NULL) {
             (void)snprintf(cur_fid, sizeof(cur_fid), "%s", strstr(line, "fileid:") + 8);
             for (i = 0; cur_fid[i] != '\0'; i++)
@@ -351,12 +351,12 @@ int main(int argc, char **argv)
     for (i = 0; i < ntxns; i++) {
         t = &txns[i];
         /*
-		 * Only a committed transaction that both modified pages AND
-		 * shipped a lock list is evidence.  A commit with an EMPTY
-		 * list is skipped: an empty list is what a non-master or a
-		 * read-only commit produces, and the harness's own trigger
-		 * always ships a non-empty one.
-		 */
+         * Only a committed transaction that both modified pages AND
+         * shipped a lock list is evidence.  A commit with an EMPTY
+         * list is skipped: an empty list is what a non-master or a
+         * read-only commit produces, and the harness's own trigger
+         * always ships a non-empty one.
+         */
         if (!t->committed || t->nmodified == 0 || t->nlocked == 0)
             continue;
         ntx_checked++;
@@ -365,11 +365,11 @@ int main(int argc, char **argv)
                 continue;
             omissions++;
             /*
-			 * Name BOTH sides.  A future regression should be
-			 * self-diagnosing from the log line alone: which txn,
-			 * which page was modified, and exactly what the lock
-			 * list did contain instead.
-			 */
+             * Name BOTH sides.  A future regression should be
+             * self-diagnosing from the log line alone: which txn,
+             * which page was modified, and exactly what the lock
+             * list did contain instead.
+             */
             if (reported++ < 20) {
                 printf("OMISSION txn %s modified pgno %lu "
                        "(fileid %s) but its commit lock list "

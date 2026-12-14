@@ -203,27 +203,27 @@ int __bam_compact_int( DBC *dbc, DBT *start, DBT *stop, uint32_t factor, int *sp
     }
 
     /*
-	 * Get the first leaf page. The loop below will change pg so
-	 * we clear the stack reference so we don't put a a page twice.
-	 */
+     * Get the first leaf page. The loop below will change pg so
+     * we clear the stack reference so we don't put a a page twice.
+     */
     pg = cp->csp->page;
     cp->csp->page = NULL;
     next_recno = cp->recno;
 next: /*
-	 * This is the start of the main compaction loop.  There are 3
-	 * parts to the process:
-	 * 1) Walk the leaf pages of the tree looking for a page to
-	 *	process.  We do this with read locks.  Save the
-	 *	key from the page and release it.
-	 * 2) Set up a cursor stack which will write lock the page
-	 *	and enough of its ancestors to get the job done.
-	 *	This could go to the root if we might delete a subtree
-	 *	or we have record numbers to update.
-	 * 3) Loop fetching pages after the above page and move enough
-	 *	data to fill it.
-	 * We exit the loop if we are at the end of the leaf pages, are
-	 * about to lock a new subtree (we span) or on error.
-	 */
+     * This is the start of the main compaction loop.  There are 3
+     * parts to the process:
+     * 1) Walk the leaf pages of the tree looking for a page to
+     *	process.  We do this with read locks.  Save the
+     *	key from the page and release it.
+     * 2) Set up a cursor stack which will write lock the page
+     *	and enough of its ancestors to get the job done.
+     *	This could go to the root if we might delete a subtree
+     *	or we have record numbers to update.
+     * 3) Loop fetching pages after the above page and move enough
+     *	data to fill it.
+     * We exit the loop if we are at the end of the leaf pages, are
+     * about to lock a new subtree (we span) or on error.
+     */
 
     /* Walk the pages looking for something to fill up. */
     while ((npgno = NEXT_PGNO(pg)) != PGNO_INVALID) {
@@ -246,10 +246,10 @@ next: /*
         }
 
         /*
-		 * The page does not need more data or to be swapped,
-		 * check to see if we want to look at possible duplicate
-		 * trees or overflow records and the move on to the next page.
-		 */
+         * The page does not need more data or to be swapped,
+         * check to see if we want to look at possible duplicate
+         * trees or overflow records and the move on to the next page.
+         */
         cp->recno += NUM_ENT(pg);
         next_p = 1;
         tdone = pgs_done;
@@ -261,9 +261,9 @@ next: /*
             goto err;
         pg = NULL;
         /*
-		 * If we don't do anything we don't need to hold
-		 * the lock on the previous page, so couple always.
-		 */
+         * If we don't do anything we don't need to hold
+         * the lock on the previous page, so couple always.
+         */
         if ((ret = __db_lget(dbc, tdone == pgs_done ? LCK_COUPLE_ALWAYS : LCK_COUPLE, npgno,
                              DB_LOCK_READ, 0, &cp->csp->lock)) != 0)
             goto err;
@@ -272,15 +272,15 @@ next: /*
     }
 
     /*
-	 * When we get here we have 3 cases:
-	 * 1) We've reached the end of the leaf linked list and are done.
-	 * 2) A page whose freespace exceeds our target and therefore needs
-	 *	to have data added to it.
-	 * 3) A page that doesn't have too much free space but needs to be
-	 *	checked for truncation.
-	 * In both cases 2 and 3, we need that page's first key or record
-	 * number.  We may already have it, if not get it here.
-	 */
+     * When we get here we have 3 cases:
+     * 1) We've reached the end of the leaf linked list and are done.
+     * 2) A page whose freespace exceeds our target and therefore needs
+     *	to have data added to it.
+     * 3) A page that doesn't have too much free space but needs to be
+     *	checked for truncation.
+     * In both cases 2 and 3, we need that page's first key or record
+     * number.  We may already have it, if not get it here.
+     */
     if ((nentry = NUM_ENT(pg)) != 0) {
         /* Get a copy of the first recno on the page. */
         if (dbc->dbtype == DB_RECNO) {
@@ -293,10 +293,10 @@ next: /*
 
         next_p = 0;
         /*
-		 * If there is no next page we can stop unless there is
-		 * a possibility of moving this data to a lower numbered
-		 * page.
-		 */
+         * If there is no next page we can stop unless there is
+         * a possibility of moving this data to a lower numbered
+         * page.
+         */
         if (npgno == PGNO_INVALID && (!check_trunc || PGNO(pg) <= c_data->compact_truncate ||
                                       PGNO(pg) == BAM_ROOT_PGNO(dbc))) {
             /* End of the tree, check its duplicates and exit. */
@@ -322,37 +322,37 @@ next: /*
     nnext_pgno = PGNO_INVALID;
 
     /*
-	 * We must lock the metadata page first because we cannot block
-	 * while holding interior nodes of the tree pinned.
-	 */
+     * We must lock the metadata page first because we cannot block
+     * while holding interior nodes of the tree pinned.
+     */
 
     if (!LOCK_ISSET(metalock) && pgs_free == c_data->compact_pages_free &&
         (ret = __db_lget(dbc, LCK_ALWAYS, metapgno, DB_LOCK_WRITE, 0, &metalock)) != 0)
         goto err;
 
     /*
-	 * Setup the cursor stack. There are 3 cases:
-	 * 1) the page is empty and will be deleted: nentry == 0.
-	 * 2) the next page has the same parent: *spanp == 0.
-	 * 3) the next page has a different parent: *spanp == 1.
-	 *
-	 * We now need to search the tree again, getting a write lock
-	 * on the page we are going to merge or delete.  We do this by
-	 * searching down the tree and locking as much of the subtree
-	 * above the page as needed.  In the case of a delete we will
-	 * find the maximal subtree that can be deleted. In the case
-	 * of merge if the current page and the next page are siblings
-	 * with the same parent then we only need to lock the parent.
-	 * Otherwise *span will be set and we need to search to find the
-	 * lowest common ancestor.  Dbc will be set to contain the subtree
-	 * containing the page to be merged or deleted. Ndbc will contain
-	 * the minimal subtree containing that page and its next sibling.
-	 * In all cases for DB_RECNO we simplify things and get the whole
-	 * tree if we need more than a single parent.
-	 * The tree can collapse while we don't have it locked, so the
-	 * page we are looking for may be gone.  If so we are at
-	 * the right most end of the leaf pages and are done.
-	 */
+     * Setup the cursor stack. There are 3 cases:
+     * 1) the page is empty and will be deleted: nentry == 0.
+     * 2) the next page has the same parent: *spanp == 0.
+     * 3) the next page has a different parent: *spanp == 1.
+     *
+     * We now need to search the tree again, getting a write lock
+     * on the page we are going to merge or delete.  We do this by
+     * searching down the tree and locking as much of the subtree
+     * above the page as needed.  In the case of a delete we will
+     * find the maximal subtree that can be deleted. In the case
+     * of merge if the current page and the next page are siblings
+     * with the same parent then we only need to lock the parent.
+     * Otherwise *span will be set and we need to search to find the
+     * lowest common ancestor.  Dbc will be set to contain the subtree
+     * containing the page to be merged or deleted. Ndbc will contain
+     * the minimal subtree containing that page and its next sibling.
+     * In all cases for DB_RECNO we simplify things and get the whole
+     * tree if we need more than a single parent.
+     * The tree can collapse while we don't have it locked, so the
+     * page we are looking for may be gone.  If so we are at
+     * the right most end of the leaf pages and are done.
+     */
 
 retry:
     pg = NULL;
@@ -423,14 +423,14 @@ retry:
     if (*spanp) {
         CTRACE(dbc, "Span", "", start, 0);
         /*
-		 * Search the tree looking for the page containing and
-		 * the next page after the current key.
-		 * The stack will be rooted at the page that spans
-		 * the current and next pages. The two subtrees
-		 * are returned below that.  For BTREE the current
-		 * page subtree will be first while for RECNO the
-		 * next page subtree will be first
-		 */
+         * Search the tree looking for the page containing and
+         * the next page after the current key.
+         * The stack will be rooted at the page that spans
+         * the current and next pages. The two subtrees
+         * are returned below that.  For BTREE the current
+         * page subtree will be first while for RECNO the
+         * next page subtree will be first
+         */
         if (ndbc == NULL && (ret = __dbc_dup(dbc, &ndbc, 0)) != 0)
             goto err;
         DB_ASSERT(env, ndbc != NULL);
@@ -448,17 +448,17 @@ retry:
         }
 
         /*
-		 * Find the top of the stack for the second subtree.
-		 */
+         * Find the top of the stack for the second subtree.
+         */
         for (epg = cp->csp - 1; epg > cp->sp; epg--)
             if (LEVEL(epg->page) == LEAFLEVEL)
                 break;
         DB_ASSERT(env, epg != cp->sp);
 
         /*
-		 * Copy the root. We will have two instances of the
-		 * same page, be careful not to free both.
-		 */
+         * Copy the root. We will have two instances of the
+         * same page, be careful not to free both.
+         */
         BT_STK_PUSH(env, ncp, cp->sp->page, cp->sp->indx, cp->sp->lock, cp->sp->lock_mode, ret);
         if (ret != 0)
             goto err;
@@ -475,8 +475,8 @@ retry:
         cp->csp -= ncp->csp - ncp->sp;
 
         /*
-		 * If this is RECNO then we want to swap the stacks.
-		 */
+         * If this is RECNO then we want to swap the stacks.
+         */
         if (dbc->dbtype == DB_RECNO) {
             ndbc->internal = (DBC_INTERNAL *)cp;
             dbc->internal = (DBC_INTERNAL *)ncp;
@@ -490,12 +490,12 @@ retry:
         pg = cp->csp->page;
 
         /*
-		 * The page may have emptied while we waited for the
-		 * lock or the record we are looking for may have
-		 * moved.
-		 * Reset npgno so we re-get this page when we go back
-		 * to the top.
-		 */
+         * The page may have emptied while we waited for the
+         * lock or the record we are looking for may have
+         * moved.
+         * Reset npgno so we re-get this page when we go back
+         * to the top.
+         */
         if (NUM_ENT(pg) == 0 ||
             (dbc->dbtype == DB_RECNO && NEXT_PGNO(cp->csp->page) != PGNO(ncp->csp->page))) {
             npgno = PGNO(pg);
@@ -538,17 +538,17 @@ retry:
             goto err1;
 
         /*
-		 * We may have dropped our locks, check again
-		 * to see if we still need to fill this page and
-		 * we are in a spanning situation.
-		 */
+         * We may have dropped our locks, check again
+         * to see if we still need to fill this page and
+         * we are in a spanning situation.
+         */
 
         if (P_FREESPACE(dbp, pg) <= factor || cp->csp[-1].indx != NUM_ENT(cp->csp[-1].page) - 1)
             goto next_page;
 
         /*
-		 * Try to move things into a single parent.
-		 */
+         * Try to move things into a single parent.
+         */
         merged = 0;
         for (epg = cp->sp; epg != cp->csp; epg++) {
             PTRACE(dbc, "PMerge", PGNO(epg->page), start, 0);
@@ -562,12 +562,12 @@ retry:
         if (ret != 0 && ret != DB_LOCK_NOTGRANTED)
             goto err1;
         /*
-		 * If we merged the parent, then we nolonger span.
-		 * Otherwise if we tried to merge the parent but would
-		 * block on one of the other leaf pages try again.
-		 * If we did not merge any records of the parent,
-		 * exit to commit any local transactions and try again.
-		 */
+         * If we merged the parent, then we nolonger span.
+         * Otherwise if we tried to merge the parent but would
+         * block on one of the other leaf pages try again.
+         * If we did not merge any records of the parent,
+         * exit to commit any local transactions and try again.
+         */
         if (merged || (pgs_done > 0 && ret == DB_LOCK_NOTGRANTED)) {
             if (merged)
                 pgs_done++;
@@ -592,9 +592,9 @@ retry:
         if ((ret = __bam_merge(dbc, ndbc, factor, stop, c_data, &isdone, &pgs_done)) != 0)
             goto err1;
         /*
-		 * __bam_merge could have freed our stack if it
-		 * deleted a page possibly collapsing the tree.
-		 */
+         * __bam_merge could have freed our stack if it
+         * deleted a page possibly collapsing the tree.
+         */
         if (cp->csp->page == NULL)
             goto deleted;
         cp->recno += NUM_ENT(pg);
@@ -679,9 +679,9 @@ retry:
                 pgno = PGNO(pg);
             }
             /*
-			 * If we are going to leave this parent commit
-			 * the current transaction before continuing.
-			 */
+             * If we are going to leave this parent commit
+             * the current transaction before continuing.
+             */
             epg = &cp->csp[-1];
             if ((ppgno != PGNO(epg->page) && ppgno != PGNO_INVALID) ||
                 epg->indx == NUM_ENT(epg->page) - 1)
@@ -698,9 +698,9 @@ retry:
         ncp = (BTREE_CURSOR *)ndbc->internal;
 
         /*
-		 * ncp->recno needs to have the recno of the next page.
-		 * Bump it by the number of records on the current page.
-		 */
+         * ncp->recno needs to have the recno of the next page.
+         * Bump it by the number of records on the current page.
+         */
         ncp->recno += NUM_ENT(pg);
     }
 
@@ -710,9 +710,9 @@ retry:
     while (!isdone && npgno != PGNO_INVALID && P_FREESPACE(dbp, pg) > factor &&
            c_data->compact_pages != 0) {
         /*
-		 * merging may have to free the parent page, if it does,
-		 * refetch it but do it descending the tree.
-		 */
+         * merging may have to free the parent page, if it does,
+         * refetch it but do it descending the tree.
+         */
         epg = &cp->csp[-1];
         if ((ppg = epg->page) == NULL) {
             if ((ret = __memp_fput(dbmp, dbc->thread_info, cp->csp->page, dbc->priority)) != 0)
@@ -735,13 +735,13 @@ retry:
         }
 
         /*
-		 * If our current position is the last one on a parent
-		 * page, then we are about to merge across different
-		 * internal nodes.  Thus, we need to lock higher up
-		 * in the tree.  We will exit the routine and commit
-		 * what we have done so far.  Set spanp so we know
-		 * we are in this case when we come back.
-		 */
+         * If our current position is the last one on a parent
+         * page, then we are about to merge across different
+         * internal nodes.  Thus, we need to lock higher up
+         * in the tree.  We will exit the routine and commit
+         * what we have done so far.  Set spanp so we know
+         * we are in this case when we come back.
+         */
         if (epg->indx == NUM_ENT(ppg) - 1) {
             *spanp = 1;
             do_commit = 1;
@@ -808,9 +808,9 @@ retry:
         npg = NULL;
 
         /*
-		 * Merge the pages.  This will either free the next
-		 * page or just update its parent pointer.
-		 */
+         * Merge the pages.  This will either free the next
+         * page or just update its parent pointer.
+         */
         PTRACE(dbc, "Merge", PGNO(cp->csp->page), start, 0);
         if ((ret = __bam_merge(dbc, ndbc, factor, stop, c_data, &isdone, &pgs_done)) != 0)
             goto err1;
@@ -821,9 +821,9 @@ retry:
         nnext_pgno = PGNO_INVALID;
 
         /*
-		 * __bam_merge could have freed our stack if it
-		 * deleted a page possibly collapsing the tree.
-		 */
+         * __bam_merge could have freed our stack if it
+         * deleted a page possibly collapsing the tree.
+         */
         if (cp->csp->page == NULL)
             goto deleted;
         /* If we did not bump to the next page something did not fit. */
@@ -847,10 +847,10 @@ next_page:
             goto err;
     }
     /*
-	 * Unlatch the tree before trying to lock the next page.  We must
-	 * unlatch to avoid a latch deadlock but we want to hold the
-	 * lock on the parent node so this leaf cannot be unlinked.
-	 */
+     * Unlatch the tree before trying to lock the next page.  We must
+     * unlatch to avoid a latch deadlock but we want to hold the
+     * lock on the parent node so this leaf cannot be unlinked.
+     */
     pg = NULL;
     if ((ret = __bam_stkrel(dbc, STK_PGONLY)) != 0)
         goto err;
@@ -870,9 +870,9 @@ next_no_release:
         isdone = 1;
     if (!isdone) {
         /*
-		 * If we are at the end of this parent commit the
-		 * transaction so we don't tie things up.
-		 */
+         * If we are at the end of this parent commit the
+         * transaction so we don't tie things up.
+         */
         if (do_commit && !F_ISSET(dbc, DBC_OPD) &&
             (atomic_read(&dbp->mpf->mfp->multiversion) != 0 || pgs_done != 0)) {
 deleted:
@@ -899,16 +899,16 @@ deleted:
 done:
     if (0) {
         /*
-		 * We come here if pg came from cp->csp->page and could
-		 * have already been fput.
-		 */
+         * We come here if pg came from cp->csp->page and could
+         * have already been fput.
+         */
 err1:
         pg = NULL;
     }
 err: /*
-	 * Don't release locks (STK_PGONLY)if we had an error, we could reveal
-	 * a bad tree to a dirty reader.  Wait till the abort to free the locks.
-	 */
+     * Don't release locks (STK_PGONLY)if we had an error, we could reveal
+     * a bad tree to a dirty reader.  Wait till the abort to free the locks.
+     */
     sflag = STK_CLRDBC;
     if (dbc->txn != NULL && ret != 0)
         sflag |= STK_PGONLY;
@@ -985,11 +985,11 @@ static int __bam_merge(DBC *dbc, DBC *ndbc, uint32_t factor, DBT *stop, DB_COMPA
     }
 
     /*
-	 * If there is too much data then just move records one at a time.
-	 * Otherwise copy the data space over and fix up the index table.
-	 * If we are on the left most child we will effect our parent's
-	 * index entry so we call merge_records to figure out key sizes.
-	 */
+     * If there is too much data then just move records one at a time.
+     * Otherwise copy the data space over and fix up the index table.
+     * If we are on the left most child we will effect our parent's
+     * index entry so we call merge_records to figure out key sizes.
+     */
     if ((dbc->dbtype == DB_BTREE && ncp->csp[-1].indx == 0 && ncp->csp[-1].entries != 1) ||
         (int)(P_FREESPACE(dbp, pg) - ((dbp->pgsize - P_OVERHEAD(dbp)) - P_FREESPACE(dbp, npg))) <
             (int)factor) {
@@ -1050,15 +1050,15 @@ static int __bam_merge_records( DBC *dbc,  DBC *ndbc, uint32_t factor, DB_COMPAC
     ninp = P_INP(dbp, npg);
 
     /*
-	 * pg is the page that is being filled, it is in the stack in cp.
-	 * npg is the next page, it is in the stack in ncp.
-	 */
+     * pg is the page that is being filled, it is in the stack in cp.
+     * npg is the next page, it is in the stack in ncp.
+     */
     freespace = P_FREESPACE(dbp, pg);
 
     adj = TYPE(npg) == P_LBTREE ? P_INDX : O_INDX;
     /*
-	 * Loop through the records and find the stopping point.
-	 */
+     * Loop through the records and find the stopping point.
+     */
     for (indx = 0; indx < nent; indx += adj) {
         bk = GET_BKEYDATA(dbp, npg, indx);
 
@@ -1069,9 +1069,9 @@ static int __bam_merge_records( DBC *dbc,  DBC *ndbc, uint32_t factor, DB_COMPAC
         if (TYPE(pg) == P_LBTREE)
             size += BITEM_PSIZE(GET_BKEYDATA(dbp, npg, indx + 1));
         /*
-		 * If we are at a duplicate set, skip ahead to see and
-		 * get the total size for the group.
-		 */
+         * If we are at a duplicate set, skip ahead to see and
+         * get the total size for the group.
+         */
         n_ok = adj;
         if (TYPE(pg) == P_LBTREE && indx < nent - adj && ninp[indx] == ninp[indx + adj]) {
             do {
@@ -1088,10 +1088,10 @@ static int __bam_merge_records( DBC *dbc,  DBC *ndbc, uint32_t factor, DB_COMPAC
             break;
 
         /*
-		 * Otherwise figure out if we are past the goal and if
-		 * adding this set will put us closer to the goal than
-		 * we are now.
-		 */
+         * Otherwise figure out if we are past the goal and if
+         * adding this set will put us closer to the goal than
+         * we are now.
+         */
         if ((freespace - size) < factor) {
             if (freespace - factor > factor - (freespace - size))
                 indx += n_ok;
@@ -1111,15 +1111,15 @@ static int __bam_merge_records( DBC *dbc,  DBC *ndbc, uint32_t factor, DB_COMPAC
         goto no_check;
     }
     /*
-	 * We need to update npg's parent key.  Avoid creating a new key
-	 * that will be too big. Get what space will be available on the
-	 * parents. Then if there will not be room for this key, see if
-	 * prefix compression will make it work, if not backup till we
-	 * find something that will.  (Needless to say, this is a very
-	 * unlikely event.)  If we are deleting this page then we will
-	 * need to propagate the next key to our grand parents, so we
-	 * see if that will fit.
-	 */
+     * We need to update npg's parent key.  Avoid creating a new key
+     * that will be too big. Get what space will be available on the
+     * parents. Then if there will not be room for this key, see if
+     * prefix compression will make it work, if not backup till we
+     * find something that will.  (Needless to say, this is a very
+     * unlikely event.)  If we are deleting this page then we will
+     * need to propagate the next key to our grand parents, so we
+     * see if that will fit.
+     */
     pfree = dbp->pgsize;
     for (epg = &ncp->csp[-1]; epg >= ncp->sp; epg--)
         if ((freespace = P_FREESPACE(dbp, epg->page)) < pfree) {
@@ -1133,10 +1133,10 @@ static int __bam_merge_records( DBC *dbc,  DBC *ndbc, uint32_t factor, DB_COMPAC
         }
 
     /*
-	 * If we are at the end, we will delete this page.  We need to
-	 * check the next parent key only if we are the leftmost page and
-	 * will therefore have to propagate the key up the tree.
-	 */
+     * If we are at the end, we will delete this page.  We need to
+     * check the next parent key only if we are the leftmost page and
+     * will therefore have to propagate the key up the tree.
+     */
     if (indx == nent) {
         if (ncp->csp[-1].indx != 0 || ncp->csp[-1].entries == 1 ||
             BINTERNAL_PSIZE(GET_BINTERNAL(dbp, ncp->csp[-1].page, 1)->len) <= pfree)
@@ -1164,9 +1164,9 @@ static int __bam_merge_records( DBC *dbc,  DBC *ndbc, uint32_t factor, DB_COMPAC
         if (B_TYPE(bk->type) != B_KEYDATA)
             goto noprefix;
         /*
-		 * Figure out if we can truncate this key.
-		 * Code borrowed from bt_split.c
-		 */
+         * Figure out if we can truncate this key.
+         * Code borrowed from bt_split.c
+         */
         if (func == NULL)
             goto noprefix;
         tmp_bk = GET_BKEYDATA(dbp, npg, indx - adj);
@@ -1192,10 +1192,10 @@ noprefix:
     }
 
     /*
-	 * indx references the first record that will not move to the previous
-	 * page.  If it is 0 then we could not find a key that would fit in
-	 * the parent that would permit us to move any records.
-	 */
+     * indx references the first record that will not move to the previous
+     * page.  If it is 0 then we could not find a key that would fit in
+     * the parent that would permit us to move any records.
+     */
     if (indx == 0)
         goto done;
     DB_ASSERT(env, indx <= nent);
@@ -1360,12 +1360,12 @@ static int __bam_merge_pages( DBC *dbc, DBC *ndbc, DB_COMPACT *c_data)
 
     if (F_ISSET(cp, C_RECNUM) || F_ISSET(dbc, DBC_OPD)) {
         /*
-		 * There are two cases here regarding the stack.
-		 * Either we have two two level stacks but only ndbc
-		 * references the parent page or we have a multilevel
-		 * stack and only ndbc has an entry for the spanning
-		 * page.
-		 */
+         * There are two cases here regarding the stack.
+         * Either we have two two level stacks but only ndbc
+         * references the parent page or we have a multilevel
+         * stack and only ndbc has an entry for the spanning
+         * page.
+         */
         if (TYPE(pg) == P_LBTREE)
             i /= P_INDX;
         if ((ret = __bam_adjust(ndbc, -i)) != 0)
@@ -1377,14 +1377,14 @@ static int __bam_merge_pages( DBC *dbc, DBC *ndbc, DB_COMPACT *c_data)
 
 free_page:
     /*
-	 * __bam_dpages may decide to collapse the tree.
-	 * This can happen if we have the root and there
-	 * are exactly 2 pointers left in it.
-	 * If it can collapse the tree we must free the other
-	 * stack since it will nolonger be valid.  This
-	 * must be done before hand because we cannot
-	 * hold a page pinned if it might be truncated.
-	 */
+     * __bam_dpages may decide to collapse the tree.
+     * This can happen if we have the root and there
+     * are exactly 2 pointers left in it.
+     * If it can collapse the tree we must free the other
+     * stack since it will nolonger be valid.  This
+     * must be done before hand because we cannot
+     * hold a page pinned if it might be truncated.
+     */
     if ((ret = __db_relink(dbc, ncp->csp->page, cp->csp->page, PGNO_INVALID)) != 0)
         goto err;
     /* Drop the duplicate reference to the sub tree root. */
@@ -1458,12 +1458,12 @@ static int __bam_merge_internal( DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_d
     LOCK_INIT(root_lock);
 
     /*
-	 * ndbc will contain the the dominating parent of the subtree.
-	 * dbc will have the tree containing the left child.
-	 *
-	 * The stacks descend to the leaf level.
-	 * If this is a recno tree then both stacks will start at the root.
-	 */
+     * ndbc will contain the the dominating parent of the subtree.
+     * dbc will have the tree containing the left child.
+     *
+     * The stacks descend to the leaf level.
+     * If this is a recno tree then both stacks will start at the root.
+     */
     dbp = dbc->dbp;
     dbmp = dbp->mpf;
     cp = (BTREE_CURSOR *)dbc->internal;
@@ -1471,9 +1471,9 @@ static int __bam_merge_internal( DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_d
     ret = 0;
 
     /*
-	 * Set the stacks to the level requested.
-	 * Save the old value to restore when we exit.
-	 */
+     * Set the stacks to the level requested.
+     * Save the old value to restore when we exit.
+     */
     save_csp = cp->csp;
     cp->csp = &cp->csp[-level + 1];
     pg = cp->csp->page;
@@ -1485,17 +1485,17 @@ static int __bam_merge_internal( DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_d
     indx = NUM_ENT(npg);
 
     /*
-	 * The caller may have two stacks that include common ancestors, we
-	 * check here for convenience.
-	 */
+     * The caller may have two stacks that include common ancestors, we
+     * check here for convenience.
+     */
     if (npg == pg)
         goto done;
 
     if (TYPE(pg) == P_IBTREE) {
         /*
-		 * Check for overflow keys on both pages while we have
-		 * them locked.
-		 */
+         * Check for overflow keys on both pages while we have
+         * them locked.
+         */
         if ((ret = __bam_truncate_internal_overflow(dbc, pg, c_data, pgs_donep)) != 0)
             goto err;
         if ((ret = __bam_truncate_internal_overflow(dbc, npg, c_data, pgs_donep)) != 0)
@@ -1503,24 +1503,24 @@ static int __bam_merge_internal( DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_d
     }
 
     /*
-	 * If we are about to move data off the left most page of an
-	 * internal node we will need to update its parents, make sure there
-	 * will be room for the new key on all the parents in the stack.
-	 * If not, move less data.
-	 */
+     * If we are about to move data off the left most page of an
+     * internal node we will need to update its parents, make sure there
+     * will be room for the new key on all the parents in the stack.
+     * If not, move less data.
+     */
     fip = NULL;
     if (TYPE(pg) == P_IBTREE) {
         /* See where we run out of space. This does not yet include
-		 * whatever extra pages are needed if an overflow key is
-		 * going to be added to one or more parent pages. It would be
-		 * better to use as little of the key that as necessary, though
-		 * the effort of determining that might not be worthwhile.
-		 */
+         * whatever extra pages are needed if an overflow key is
+         * going to be added to one or more parent pages. It would be
+         * better to use as little of the key that as necessary, though
+         * the effort of determining that might not be worthwhile.
+         */
         freespace = P_FREESPACE(dbp, pg);
         /*
-		 * The leftmost key of an internal page is not accurate.
-		 * Go up the tree to find a non-leftmost parent.
-		 */
+         * The leftmost key of an internal page is not accurate.
+         * Go up the tree to find a non-leftmost parent.
+         */
         epg = ncp->csp;
         while (--epg >= ncp->sp && epg->indx == 0)
             continue;
@@ -1578,9 +1578,9 @@ fits:
     trecs = 0;
 
     /*
-	 * Copy data between internal nodes till one is full
-	 * or the other is empty.
-	 */
+     * Copy data between internal nodes till one is full
+     * or the other is empty.
+     */
     first = 0;
     nrecs = 0;
     do {
@@ -1612,9 +1612,9 @@ fits:
             }
             bi.len = data.size;
             /*
-			 * Set bi.type according to the data's type, to ensure
-			 * that it is B_OVERLOW iff the data is BOVERFLOW.
-			 */
+             * Set bi.type according to the data's type, to ensure
+             * that it is B_OVERLOW iff the data is BOVERFLOW.
+             */
             B_TSET(bi.type, fip == NULL ? bip->type : fip->type);
             bi.pgno = bip->pgno;
             bi.nrecs = bip->nrecs;
@@ -1633,18 +1633,18 @@ fits:
             nrecs = (int32_t)rk->nrecs;
         }
         /*
-		 * Try to lock the subtree leaf records without waiting.
-		 * We must lock the subtree below the record we are merging
-		 * and the one after it since that is were a search will wind
-		 * up if it has already looked at our parent.  After the first
-		 * move we have the current subtree already locked.
-		 * If we merged any records then we will revisit this
-		 * node when we merge its leaves.  If not we will return
-		 * NOTGRANTED and our caller will do a retry.  We only
-		 * need to do this if we are in a transaction. If not then
-		 * we cannot abort and things will be hosed up on error
-		 * anyway.
-		 */
+         * Try to lock the subtree leaf records without waiting.
+         * We must lock the subtree below the record we are merging
+         * and the one after it since that is were a search will wind
+         * up if it has already looked at our parent.  After the first
+         * move we have the current subtree already locked.
+         * If we merged any records then we will revisit this
+         * node when we merge its leaves.  If not we will return
+         * NOTGRANTED and our caller will do a retry.  We only
+         * need to do this if we are in a transaction. If not then
+         * we cannot abort and things will be hosed up on error
+         * anyway.
+         */
         if (dbc->txn != NULL &&
             (ret = __bam_lock_tree(ndbc, ncp->csp, nsave_csp, first,
                                    NUM_ENT(ncp->csp->page) == 1 ? 1 : 2)) != 0) {
@@ -1686,12 +1686,12 @@ fits:
     }
 
     /*
-	 * Either we emptied the page or we need to update its
-	 * parent to reflect the first page we now point to.
-	 * First get rid of the bottom of the stack,
-	 * bam_dpages will clear the stack.  Maintain transactional
-	 * locks on the leaf pages to protect changes at this level.
-	 */
+     * Either we emptied the page or we need to update its
+     * parent to reflect the first page we now point to.
+     * First get rid of the bottom of the stack,
+     * bam_dpages will clear the stack.  Maintain transactional
+     * locks on the leaf pages to protect changes at this level.
+     */
     do {
         if ((ret = __memp_fput(dbmp, dbc->thread_info, nsave_csp->page, dbc->priority)) != 0)
             goto err;
@@ -1704,11 +1704,11 @@ fits:
 
     if (NUM_ENT(npg) == 0) {
         /*
-		 * __bam_dpages may decide to collapse the tree
-		 * so we need to free our other stack.  The tree
-		 * will change in height and our stack will nolonger
-		 * be valid.
-		 */
+         * __bam_dpages may decide to collapse the tree
+         * so we need to free our other stack.  The tree
+         * will change in height and our stack will nolonger
+         * be valid.
+         */
         cp->csp = save_csp;
         cp->sp->page = NULL;
         LOCK_INIT(cp->sp->lock);
@@ -1791,8 +1791,8 @@ static int __bam_compact_dups( DBC *dbc, PAGE **ppg, uint32_t factor, int have_l
     dbp = dbc->dbp;
     dbmp = dbp->mpf;
     /* XXX Don't reserve any free bytes (Force 100% fillfactor) in OPD trees
-	 * to ensure forward progress.
-	 */
+     * to ensure forward progress.
+     */
     factor = 0;
     cp = (BTREE_CURSOR *)dbc->internal;
 
@@ -1804,10 +1804,10 @@ static int __bam_compact_dups( DBC *dbc, PAGE **ppg, uint32_t factor, int have_l
         if (bo->pgno > c_data->compact_truncate) {
             if (!have_lock) {
                 /*
-				 * The caller should have the page at
-				 * least read locked.  Drop the buffer
-				 * and get the write lock.
-				 */
+                 * The caller should have the page at
+                 * least read locked.  Drop the buffer
+                 * and get the write lock.
+                 */
                 pgno = PGNO(*ppg);
                 if ((ret = __memp_fput(dbmp, dbc->thread_info, *ppg, dbc->priority)) != 0)
                     goto err;
@@ -1864,9 +1864,9 @@ int __bam_compact_opd( DBC *dbc, db_pgno_t root_pgno, PAGE **ppg, uint32_t facto
     cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
-	 * Take a peek at the root.  If it's a leaf then
-	 * there is no tree here, avoid all the trouble.
-	 */
+     * Take a peek at the root.  If it's a leaf then
+     * there is no tree here, avoid all the trouble.
+     */
     if ((ret = __memp_fget(dbmp, &root_pgno, dbc->thread_info, dbc->txn, 0, &dpg)) != 0)
         goto err;
 
@@ -1879,10 +1879,10 @@ int __bam_compact_opd( DBC *dbc, db_pgno_t root_pgno, PAGE **ppg, uint32_t facto
         goto err;
     if (ppg != NULL) {
         /*
-		 * The caller should have the page at
-		 * least read locked.  Drop the buffer
-		 * and get the write lock.
-		 */
+         * The caller should have the page at
+         * least read locked.  Drop the buffer
+         * and get the write lock.
+         */
         pgno = PGNO(*ppg);
         if ((ret = __memp_fput(dbmp, dbc->thread_info, *ppg, dbc->priority)) != 0)
             goto err;
@@ -2026,19 +2026,19 @@ static int __bam_lock_tree( DBC *dbc, EPG *sp, EPG *csp, uint32_t start, uint32_
         pgno = GET_BINTERNAL(dbc->dbp, sp->page, 0)->pgno;
     cpage = (sp + 1)->page;
     /*
-	 * First recurse down the left most sub tree if it is in the cursor
-	 * stack.  We already have these pages latched and locked if its a
-	 * leaf.
-	 */
+     * First recurse down the left most sub tree if it is in the cursor
+     * stack.  We already have these pages latched and locked if its a
+     * leaf.
+     */
     if (start == 0 && sp + 1 != csp && pgno == PGNO(cpage) &&
         (ret = __bam_lock_tree(dbc, sp + 1, csp, 0, NUM_ENT(cpage))) != 0)
         return ret;
 
     /*
-	 * Then recurse on the other records on the page if needed.
-	 * If the page is in the stack then its already locked or
-	 * was processed above.
-	 */
+     * Then recurse on the other records on the page if needed.
+     * If the page is in the stack then its already locked or
+     * was processed above.
+     */
     if (start == 0 && pgno == PGNO(cpage))
         start = 1;
 
@@ -2135,9 +2135,9 @@ static int __bam_savekey(DBC *dbc, int next, DBT *start)
     /* If there is single record on the page it may have an empty key. */
     while (len == 0) {
         /*
-		 * We should not have an empty data page, since we just
-		 * compacted things, check anyway and punt.
-		 */
+         * We should not have an empty data page, since we just
+         * compacted things, check anyway and punt.
+         */
         if (NUM_ENT(pg) == 0)
             goto no_key;
         pgno = bi->pgno;
@@ -2157,10 +2157,10 @@ static int __bam_savekey(DBC *dbc, int next, DBT *start)
             goto err;
 
         /*
-		 * At the data level use the last key to try and avoid the
-		 * possibility that the user has a zero length key, if they
-		 * do, we punt.
-		 */
+         * At the data level use the last key to try and avoid the
+         * possibility that the user has a zero length key, if they
+         * do, we punt.
+         */
         if (pg->level == LEAFLEVEL) {
             bk = GET_BKEYDATA(dbp, pg, NUM_ENT(pg) - 2);
             data = bk->data;
@@ -2243,9 +2243,9 @@ new_txn:
     cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
-	 * If the the root is a leaf we have nothing to do.
-	 * Searching an empty RECNO tree will return NOTFOUND below and loop.
-	 */
+     * If the the root is a leaf we have nothing to do.
+     * Searching an empty RECNO tree will return NOTFOUND below and loop.
+     */
     pgno = PGNO_INVALID;
     BAM_GET_ROOT(dbc, pgno, root, 0, DB_LOCK_READ, root_lock, ret);
     if (ret != 0)
@@ -2317,9 +2317,9 @@ new_txn:
         }
 
         /*
-		 * For RECNO we need to bump the saved key to the next
-		 * page since CS_NEXT will not do that.
-		 */
+         * For RECNO we need to bump the saved key to the next
+         * page since CS_NEXT will not do that.
+         */
         if (dbc->dbtype == DB_RECNO && (ret = __bam_savekey(dbc, 1, &start)) != 0)
             goto err;
 
@@ -2348,10 +2348,10 @@ new_txn:
         goto new_txn;
 
     /*
-	 * Attempt to move the subdatabase metadata and/or root pages.
-	 * Grab the metadata page and verify the revision, if its out
-	 * of date reopen and try again.
-	 */
+     * Attempt to move the subdatabase metadata and/or root pages.
+     * Grab the metadata page and verify the revision, if its out
+     * of date reopen and try again.
+     */
 again:
     if (F_ISSET(dbp, DB_AM_SUBDB) &&
         (bt->bt_root > c_data->compact_truncate || bt->bt_meta > c_data->compact_truncate)) {
@@ -2399,12 +2399,12 @@ again:
                 goto err;
             c_data->compact_pages_examine++;
             /*
-			 * Bump the revision first since any reader will be
-			 * blocked on the latch on the old page.  That latch
-			 * will get dropped when we free the page and the
-			 * reader will do a __db_reopen and wait till the meta
-			 * page latch is released.
-			 */
+             * Bump the revision first since any reader will be
+             * blocked on the latch on the old page.  That latch
+             * will get dropped when we free the page and the
+             * reader will do a __db_reopen and wait till the meta
+             * page latch is released.
+             */
             ++dbp->mpf->mfp->revision;
             if ((ret = __db_exchange_page(dbc, &root, NULL, PGNO_INVALID, DB_EXCH_FREE,
                                           pgs_donep)) != 0)
@@ -2420,13 +2420,13 @@ again:
             bt->bt_root = meta->root = PGNO(root);
             bt->revision = dbp->mpf->mfp->revision;
             /*
-			 * The tree root moved to a new page.  Any cached
-			 * root-snapshot for this handle now points at the old
-			 * (soon-to-be-freed) root frame, so disarm it under the
-			 * handle mutex; the next read descent rebuilds it.
-			 * Clearing bt_rootpage is sufficient: __bam_rsnap_child
-			 * bails when it is NULL, before touching bt_rsnap.
-			 */
+             * The tree root moved to a new page.  Any cached
+             * root-snapshot for this handle now points at the old
+             * (soon-to-be-freed) root frame, so disarm it under the
+             * handle mutex; the next read descent rebuilds it.
+             * Clearing bt_rootpage is sufficient: __bam_rsnap_child
+             * bails when it is NULL, before touching bt_rsnap.
+             */
             MUTEX_LOCK(dbp->env, dbp->mutex);
             bt->bt_rootpage = NULL;
             MUTEX_UNLOCK(dbp->env, dbp->mutex);

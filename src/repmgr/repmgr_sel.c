@@ -92,11 +92,11 @@ int __repmgr_accept(ENV *env)
     addrlen = sizeof(siaddr);
     if ((s = accept(db_rep->listen_fd, (struct sockaddr *)&siaddr, &addrlen)) == -1) {
         /*
-		 * Some errors are innocuous and so should be ignored.  MSDN
-		 * Library documents the Windows ones; the Unix ones are
-		 * advocated in Stevens' UNPv1, section 16.6; and Linux
-		 * Application Development, p. 416.
-		 */
+         * Some errors are innocuous and so should be ignored.  MSDN
+         * Library documents the Windows ones; the Unix ones are
+         * advocated in Stevens' UNPv1, section 16.6; and Linux
+         * Application Development, p. 416.
+         */
         switch (ret = net_errno) {
 #ifdef DB_WIN32
         case WSAECONNRESET:
@@ -142,11 +142,11 @@ int __repmgr_accept(ENV *env)
     }
 
     /*
-	 * We don't yet know which site this connection is coming from.  So for
-	 * now, put it on the "orphans" list; we'll move it to the appropriate
-	 * site struct later when we discover who we're talking with, and what
-	 * type of connection it is.
-	 */
+     * We don't yet know which site this connection is coming from.  So for
+     * now, put it on the "orphans" list; we'll move it to the appropriate
+     * site struct later when we discover who we're talking with, and what
+     * type of connection it is.
+     */
     conn->eid = -1;
     TAILQ_INSERT_TAIL(&db_rep->connections, conn, entries);
     conn->ref_count++;
@@ -173,9 +173,9 @@ int __repmgr_compute_timeout(ENV *env, db_timespec *timeout)
     db_rep = env->rep_handle;
 
     /*
-	 * There are two factors to consider: are heartbeats in use?  and, do we
-	 * have any sites with broken connections that we ought to retry?
-	 */
+     * There are two factors to consider: are heartbeats in use?  and, do we
+     * have any sites with broken connections that we ought to retry?
+     */
     have_timeout = __repmgr_next_timeout(env, &t, NULL);
 
     /* List items are in order, so we only have to examine the first one. */
@@ -236,10 +236,10 @@ static int __repmgr_next_timeout(ENV *env, db_timespec *deadline, HEARTBEAT_ACTI
             version = conn->version;
         if (version >= HEARTBEAT_MIN_VERSION) {
             /*
-			 * If we have a working connection to a heartbeat-aware
-			 * master, let's monitor it.  Otherwise there's really
-			 * nothing we can do.
-			 */
+             * If we have a working connection to a heartbeat-aware
+             * master, let's monitor it.  Otherwise there's really
+             * nothing we can do.
+             */
             t = master->last_rcvd_timestamp;
             TIMESPEC_ADD_DB_TIMEOUT(&t, rep->heartbeat_monitor_timeout);
             my_action = __repmgr_call_election;
@@ -340,9 +340,9 @@ int __repmgr_check_timeouts(ENV *env)
     int ret;
 
     /*
-	 * Figure out the next heartbeat-related thing to be done.  Then, if
-	 * it's time to do it, do so.
-	 */
+     * Figure out the next heartbeat-related thing to be done.  Then, if
+     * it's time to do it, do so.
+     */
     if (__repmgr_next_timeout(env, &when, &action)) {
         __os_gettime(env, &now, 1);
         if (timespeccmp(&when, &now, <=) && (ret = (*action)(env)) != 0)
@@ -406,13 +406,13 @@ int __repmgr_first_try_connections(ENV *env)
     {
         site = SITE_FROM_EID(eid);
         /*
-		 * Normally all sites would be IDLE here.  But if a user thread
-		 * triggered an auto-start in a subordinate process, our send()
-		 * function may have found new sites when it sync'ed site
-		 * addresses, and that action causes connection attempts to be
-		 * scheduled (resulting in PAUSING state here, or conceivably
-		 * even CONNECTING or CONNECTED).
-		 */
+         * Normally all sites would be IDLE here.  But if a user thread
+         * triggered an auto-start in a subordinate process, our send()
+         * function may have found new sites when it sync'ed site
+         * addresses, and that action causes connection attempts to be
+         * scheduled (resulting in PAUSING state here, or conceivably
+         * even CONNECTING or CONNECTED).
+         */
         if (site->state == SITE_IDLE && site->membership == SITE_PRESENT &&
             (ret = __repmgr_try_one(env, eid)) != 0)
             return ret;
@@ -498,15 +498,15 @@ static int __repmgr_connector_main(ENV *env, REPMGR_RUNNABLE *th)
         goto unlock;
 
     /*
-	 * Drop the mutex during operations that could block.  During those
-	 * times, the site struct could move (if we had to grow the sites
-	 * array), but host wouldn't.
-	 *
-	 * Also, during those times we might receive an incoming connection from
-	 * the site, which would change its state.  So, check state each time we
-	 * reacquire the mutex, and quit if the state of the world changed while
-	 * we were away.
-	 */
+     * Drop the mutex during operations that could block.  During those
+     * times, the site struct could move (if we had to grow the sites
+     * array), but host wouldn't.
+     *
+     * Also, during those times we might receive an incoming connection from
+     * the site, which would change its state.  So, check state each time we
+     * reacquire the mutex, and quit if the state of the world changed while
+     * we were away.
+     */
     netaddr = site->net_addr;
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "connecting to %s",
                  __repmgr_format_site_loc(site, site_string)));
@@ -576,10 +576,10 @@ int __repmgr_send_v1_handshake(ENV *env, REPMGR_CONNECTION *conn, void *buf, siz
     my_addr = &SITE_FROM_EID(db_rep->self_eid)->net_addr;
 
     /*
-	 * We're about to send from a structure that has padding holes in it.
-	 * Initializing it keeps Valgrind happy, plus we really shouldn't be
-	 * sending out random garbage anyway (pro forma privacy issue).
-	 */
+     * We're about to send from a structure that has padding holes in it.
+     * Initializing it keeps Valgrind happy, plus we really shouldn't be
+     * sending out random garbage anyway (pro forma privacy issue).
+     */
     memset(&buffer, 0, sizeof(buffer));
     buffer.version = 1;
     buffer.priority = htonl(rep->priority);
@@ -591,12 +591,12 @@ int __repmgr_send_v1_handshake(ENV *env, REPMGR_CONNECTION *conn, void *buf, siz
     rec.size = (uint32_t)len;
 
     /*
-	 * It would of course be disastrous to block the select() thread, so
-	 * pass the "maxblock" argument as 0.  Fortunately blocking should
-	 * never be necessary here, because the hand-shake is always the first
-	 * thing we send.  Which is a good thing, because it would be almost as
-	 * disastrous if we allowed ourselves to drop a handshake.
-	 */
+     * It would of course be disastrous to block the select() thread, so
+     * pass the "maxblock" argument as 0.  Fortunately blocking should
+     * never be necessary here, because the hand-shake is always the first
+     * thing we send.  Which is a good thing, because it would be almost as
+     * disastrous if we allowed ourselves to drop a handshake.
+     */
     return (__repmgr_send_one(env, conn, REPMGR_HANDSHAKE, &cntrl, &rec, 0));
 }
 
@@ -615,9 +615,9 @@ int __repmgr_read_from_site(ENV *env, REPMGR_CONNECTION *conn)
     db_rep = env->rep_handle;
 
     /*
-	 * Loop, just in case we get EINTR and need to restart the I/O.  (All
-	 * other branches return.)
-	 */
+     * Loop, just in case we get EINTR and need to restart the I/O.  (All
+     * other branches return.)
+     */
     for (;;) {
         switch ((ret = __repmgr_read_conn(conn))) {
 #ifndef DB_WIN32
@@ -673,9 +673,9 @@ int __repmgr_read_conn(REPMGR_CONNECTION *conn)
     int ret;
 
     /*
-	 * Keep reading pieces as long as we're making some progress, or until
-	 * we complete the current read phase as defined in iovecs.
-	 */
+     * Keep reading pieces as long as we're making some progress, or until
+     * we complete the current read phase as defined in iovecs.
+     */
     for (;;) {
         if ((ret = __repmgr_readv(conn->fd, &conn->iovecs.vectors[conn->iovecs.offset],
                                   conn->iovecs.count - conn->iovecs.offset, &nr)) != 0)
@@ -714,9 +714,9 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
     DB_ASSERT(env, conn->reading_phase == SIZES_PHASE);
 
     /*
-	 * We can only get here after having read the full 9 bytes that we
-	 * expect, so this can't fail.
-	 */
+     * We can only get here after having read the full 9 bytes that we
+     * expect, so this can't fail.
+     */
     ret = __repmgr_msg_hdr_unmarshal(env, &msg_hdr, conn->msg_hdr_buf, __REPMGR_MSG_HDR_SIZE, NULL);
     DB_ASSERT(env, ret == 0);
 
@@ -726,12 +726,12 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
     switch ((conn->msg_type = msg_hdr.type)) {
     case REPMGR_HEARTBEAT:
         /*
-		 * The underlying byte-receiving mechanism will already have
-		 * noted the fact that we got some traffic on this connection,
-		 * which is all that is needed to monitor the heartbeat.  But
-		 * we also put the heartbeat message on the message queue so
-		 * that it will perform rerequest processing.
-		 */
+         * The underlying byte-receiving mechanism will already have
+         * noted the fact that we got some traffic on this connection,
+         * which is all that is needed to monitor the heartbeat.  But
+         * we also put the heartbeat message on the message queue so
+         * that it will perform rerequest processing.
+         */
     case REPMGR_REP_MESSAGE:
         env->rep_handle->seen_repmsg = TRUE;
         control_size = REP_MSG_CONTROL_SIZE(msg_hdr);
@@ -739,9 +739,9 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
         if (control_size == 0) {
             if (conn->msg_type == REPMGR_HEARTBEAT) {
                 /*
-				 * Got an old-style heartbeat without payload,
-				 * nothing to do.
-				 */
+                 * Got an old-style heartbeat without payload,
+                 * nothing to do.
+                 */
                 skip = TRUE;
                 break;
             } else {
@@ -750,11 +750,11 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
             }
         }
         /*
-		 * Allocate a block of memory large enough to hold a
-		 * DB_REPMGR_MESSAGE wrapper, plus the (one or) two DBT
-		 * data areas that it points to.  Start by calculating
-		 * the total memory needed.
-		 */
+         * Allocate a block of memory large enough to hold a
+         * DB_REPMGR_MESSAGE wrapper, plus the (one or) two DBT
+         * data areas that it points to.  Start by calculating
+         * the total memory needed.
+         */
         memsize = DB_ALIGN(sizeof(REPMGR_MESSAGE), MEM_ALIGN);
         control_offset = memsize;
         memsize += control_size;
@@ -785,11 +785,11 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
 
     case REPMGR_APP_MESSAGE:
         /*
-		 * We need a buffer big enough to hold the REPMGR_MESSAGE struct
-		 * and the data that we expect to receive on the wire.  We must
-		 * extend the struct size for the variable-length DBT array at
-		 * the end.
-		 */
+         * We need a buffer big enough to hold the REPMGR_MESSAGE struct
+         * and the data that we expect to receive on the wire.  We must
+         * extend the struct size for the variable-length DBT array at
+         * the end.
+         */
         size = DB_ALIGN(
             (size_t)(sizeof(REPMGR_MESSAGE) + APP_MSG_SEGMENT_COUNT(msg_hdr) * sizeof(DBT)),
             MEM_ALIGN);
@@ -813,14 +813,14 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
         conn->input.rep_message->msg_hdr = msg_hdr;
 
         /*
-		 * Save "conn" pointer in case this turns out to be a one-shot
-		 * request.  If it isn't, it won't matter.
-		 */
+         * Save "conn" pointer in case this turns out to be a one-shot
+         * request.  If it isn't, it won't matter.
+         */
         /*
-		 * An OWN msg that arrives in PARAMETERS state has bypassed the
-		 * final handshake, implying that this connection is to be used
-		 * for a one-shot GMDB request.
-		 */
+         * An OWN msg that arrives in PARAMETERS state has bypassed the
+         * final handshake, implying that this connection is to be used
+         * for a one-shot GMDB request.
+         */
         if (REPMGR_OWN_BUF_SIZE(msg_hdr) == 0) {
             __db_errx(env, DB_STR_A("3680", "invalid own buf size %lu in prepare_input", "%lu"),
                       (u_long)REPMGR_OWN_BUF_SIZE(msg_hdr));
@@ -845,9 +845,9 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
         dbt = &resp->dbt;
 
         /*
-		 * Prepare to read message body into either the user-supplied
-		 * buffer, or one we allocate here.
-		 */
+         * Prepare to read message body into either the user-supplied
+         * buffer, or one we allocate here.
+         */
         ret = 0;
         if (!F_ISSET(resp, RESP_THREAD_WAITING)) {
             /* Caller already timed out; allocate dummy buffer. */
@@ -891,9 +891,9 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
             F_SET(resp, RESP_COMPLETE);
 
             /*
-			 * DB errors are always negative, but we only send
-			 * unsigned values on the wire.
-			 */
+             * DB errors are always negative, but we only send
+             * unsigned values on the wire.
+             */
             resp->ret = -((int)RESP_ERROR_CODE(msg_hdr));
             if ((ret = __repmgr_wake_waiters(env, &conn->response_waiters)) != 0)
                 return ret;
@@ -916,9 +916,9 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
 
     if (skip) {
         /*
-		 * We can skip the DATA_PHASE, because the current message type
-		 * only has a header, no following data.
-		 */
+         * We can skip the DATA_PHASE, because the current message type
+         * only has a header, no following data.
+         */
         __repmgr_reset_for_reading(conn);
     } else
         conn->reading_phase = DATA_PHASE;
@@ -980,18 +980,18 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
     switch (conn->state) {
     case CONN_CONNECTED:
         /*
-		 * In this state, we know we're working with an outgoing
-		 * connection.  We've sent a version proposal, and now expect
-		 * the response (which could be a dumb old V1 handshake).
-		 */
+         * In this state, we know we're working with an outgoing
+         * connection.  We've sent a version proposal, and now expect
+         * the response (which could be a dumb old V1 handshake).
+         */
         ONLY_HANDSHAKE(env, conn);
 
         /*
-		 * Here is a good opportunity to clean up this site's connector
-		 * thread, because we generally come through here after making
-		 * an outgoing connection, yet we're out of the main loop, so we
-		 * don't hit this often.
-		 */
+         * Here is a good opportunity to clean up this site's connector
+         * thread, because we generally come through here after making
+         * an outgoing connection, yet we're out of the main loop, so we
+         * don't hit this often.
+         */
         eid = conn->eid;
         DB_ASSERT(env, IS_KNOWN_REMOTE_SITE(conn->eid));
         site = SITE_FROM_EID(eid);
@@ -1009,11 +1009,11 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
 
     case CONN_NEGOTIATE:
         /*
-		 * Since we're in this state, we know we're working with an
-		 * incoming connection, and this is the first message we've
-		 * received.  So it must be a version negotiation proposal (or a
-		 * legacy V1 handshake).  (We'll verify this of course.)
-		 */
+         * Since we're in this state, we know we're working with an
+         * incoming connection, and this is the first message we've
+         * received.  So it must be a version negotiation proposal (or a
+         * legacy V1 handshake).  (We'll verify this of course.)
+         */
         ONLY_HANDSHAKE(env, conn);
         if ((ret = send_version_response(env, conn)) != 0)
             return ret;
@@ -1021,10 +1021,10 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
 
     case CONN_PARAMETERS:
         /*
-		 * We've previously agreed on a (>1) version, so we expect
-		 * either the other side's parameters handshake, or possibly a
-		 * GMDB request on a one-shot, dedicated connection.
-		 */
+         * We've previously agreed on a (>1) version, so we expect
+         * either the other side's parameters handshake, or possibly a
+         * GMDB request on a one-shot, dedicated connection.
+         */
         switch (conn->msg_type) {
         case REPMGR_HANDSHAKE:
             dbt = &conn->input.repmgr_msg.rec;
@@ -1036,18 +1036,18 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
             break;
         case REPMGR_OWN_MSG:
             /*
-			 * GM change requests arrive in their own dedicated
-			 * connections, and when they're served the entire
-			 * connection isn't needed any more.  So the message
-			 * processing thread will do the entire job of serving
-			 * the request and finishing off the connection; so we
-			 * don't have to read it any more.  Note that normally
-			 * whenever we remove a connection from our list we
-			 * decrement the reference count; but we also increment
-			 * it whenever we pass a reference over to the message
-			 * processing threads' queue.  So in this case it's a
-			 * wash.
-			 */
+             * GM change requests arrive in their own dedicated
+             * connections, and when they're served the entire
+             * connection isn't needed any more.  So the message
+             * processing thread will do the entire job of serving
+             * the request and finishing off the connection; so we
+             * don't have to read it any more.  Note that normally
+             * whenever we remove a connection from our list we
+             * decrement the reference count; but we also increment
+             * it whenever we pass a reference over to the message
+             * processing threads' queue.  So in this case it's a
+             * wash.
+             */
             conn->input.rep_message->v.gmdb_msg.conn = conn;
             TAILQ_REMOVE(&db_rep->connections, conn, entries);
             if ((ret = __repmgr_queue_put(env, conn->input.rep_message)) != 0)
@@ -1065,11 +1065,11 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
     case CONN_READY:
     case CONN_CONGESTED:
         /*
-		 * We have a complete message, so process it.  Acks and
-		 * handshakes get processed here, in line.  Regular rep messages
-		 * get posted to a queue, to be handled by a thread from the
-		 * message thread pool.
-		 */
+         * We have a complete message, so process it.  Acks and
+         * handshakes get processed here, in line.  Regular rep messages
+         * get posted to a queue, to be handled by a thread from the
+         * message thread pool.
+         */
         switch (conn->msg_type) {
         case REPMGR_PERMLSN:
             if ((ret = record_permlsn(env, conn)) != 0)
@@ -1082,23 +1082,23 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
             if ((ret = __repmgr_queue_put(env, conn->input.rep_message)) != 0)
                 return ret;
             /*
-			 * The queue has taken over responsibility for the
-			 * rep_message buffer, and will free it later.
-			 */
+             * The queue has taken over responsibility for the
+             * rep_message buffer, and will free it later.
+             */
             if (conn->msg_type == REPMGR_APP_MESSAGE)
                 conn->ref_count++;
             break;
 
         case REPMGR_OWN_MSG:
             /*
-			 * Since we're in one of the "ready" states we know this
-			 * isn't a one-shot request, so we are not giving
-			 * ownership of this connection over to the message
-			 * thread queue; we're going to keep reading on it
-			 * ourselves.  The message thread that processes this
-			 * request has no need for a connection anyway, since
-			 * there is no response that needs to be returned.
-			 */
+             * Since we're in one of the "ready" states we know this
+             * isn't a one-shot request, so we are not giving
+             * ownership of this connection over to the message
+             * thread queue; we're going to keep reading on it
+             * ourselves.  The message thread that processes this
+             * request has no need for a connection anyway, since
+             * there is no response that needs to be returned.
+             */
             conn->input.rep_message->v.gmdb_msg.conn = NULL;
             if ((ret = process_own_msg(env, conn)) != 0)
                 return ret;
@@ -1115,10 +1115,10 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
                     return ret;
             } else {
                 /*
-				 * If the calling thread is no longer with us,
-				 * yet we're reading, it can only mean we're
-				 * reading into a dummy buffer, so free it now.
-				 */
+                 * If the calling thread is no longer with us,
+                 * yet we're reading, it can only mean we're
+                 * reading into a dummy buffer, so free it now.
+                 */
                 DB_ASSERT(env, F_ISSET(resp, RESP_DUMMY_BUF));
                 free(resp->dbt.data);
                 F_CLR(resp, RESP_IN_USE);
@@ -1152,8 +1152,8 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
         break;
     default:
         /*
-		 * Some messages in REPMGR_OWN_MSG format are also handled
-		 */
+         * Some messages in REPMGR_OWN_MSG format are also handled
+         */
         break;
     }
     __repmgr_reset_for_reading(conn);
@@ -1176,12 +1176,12 @@ static int process_own_msg(ENV *env, REPMGR_CONNECTION *conn)
 
     ret = 0;
     /*
-	 * Set "msg" to point to the message struct.  If we do all necessary
-	 * processing here now, leave it set so that it can be freed.  On the
-	 * other hand, if we pass it off to the message queue for later
-	 * processing by a message thread, we want to avoid freeing the memory
-	 * here, so clear the pointer in such a case.
-	 */
+     * Set "msg" to point to the message struct.  If we do all necessary
+     * processing here now, leave it set so that it can be freed.  On the
+     * other hand, if we pass it off to the message queue for later
+     * processing by a message thread, we want to avoid freeing the memory
+     * here, so clear the pointer in such a case.
+     */
     switch (REPMGR_OWN_MSG_TYPE((msg = conn->input.rep_message)->msg_hdr)) {
     case REPMGR_CONNECT_REJECT:
         dbt = &msg->v.gmdb_msg.request;
@@ -1190,12 +1190,12 @@ static int process_own_msg(ENV *env, REPMGR_CONNECTION *conn)
             return DB_REP_UNAVAIL;
 
         /*
-		 * If we're being rejected by someone who has more up-to-date
-		 * membership information than we do, it means we have been
-		 * removed from the group.  If we've just gotten started, we can
-		 * make one attempt at automatically rejoining; otherwise we bow
-		 * out gracefully.
-		 */
+         * If we're being rejected by someone who has more up-to-date
+         * membership information than we do, it means we have been
+         * removed from the group.  If we've just gotten started, we can
+         * make one attempt at automatically rejoining; otherwise we bow
+         * out gracefully.
+         */
         RPRINT(env, (env, DB_VERB_REPMGR_MISC, "got rejection msg citing version %lu/%lu",
                      (u_long)reject.gen, (u_long)reject.version));
 
@@ -1243,9 +1243,9 @@ static int process_own_msg(ENV *env, REPMGR_CONNECTION *conn)
         return DB_REP_UNAVAIL;
     }
     /*
-	 * If we haven't given ownership of the msg buffer to another thread,
-	 * free it now.
-	 */
+     * If we haven't given ownership of the msg buffer to another thread,
+     * free it now.
+     */
     if (msg != NULL)
         free(msg);
     return ret;
@@ -1291,9 +1291,9 @@ static int send_version_response(ENV *env, REPMGR_CONNECTION *conn)
             conf.version = versions.max;
         else {
             /*
-			 * User must have wired up a combination of versions
-			 * exceeding what we said we'd support.
-			 */
+             * User must have wired up a combination of versions
+             * exceeding what we said we'd support.
+             */
             __db_errx(env, DB_STR_A("3622", "No available version between %lu and %lu", "%lu %lu"),
                       (u_long)versions.min, (u_long)versions.max);
             return DB_REP_UNAVAIL;
@@ -1340,13 +1340,13 @@ int __repmgr_send_handshake(ENV *env, REPMGR_CONNECTION *conn, void *opt, size_t
     my_addr = &SITE_FROM_EID(db_rep->self_eid)->net_addr;
 
     /*
-	 * The cntrl part has various parameters (varies by version).  The rec
-	 * part has the host name, followed by whatever optional extra data was
-	 * passed to us.
-	 *
-	 * Version awareness was introduced with protocol version 2 (so version
-	 * 1 is handled elsewhere).
-	 */
+     * The cntrl part has various parameters (varies by version).  The rec
+     * part has the host name, followed by whatever optional extra data was
+     * passed to us.
+     *
+     * Version awareness was introduced with protocol version 2 (so version
+     * 1 is handled elsewhere).
+     */
     switch (conn->version) {
     case 2:
         cntrl_len = __REPMGR_V2HANDSHAKE_SIZE;
@@ -1438,9 +1438,9 @@ static int read_version_response(ENV *env, REPMGR_CONNECTION *conn)
             conn->version = conf.version;
         else {
             /*
-			 * Remote site "confirmed" a version outside of the
-			 * range we proposed.  It should never do that.
-			 */
+             * Remote site "confirmed" a version outside of the
+             * range we proposed.  It should never do that.
+             */
             __db_errx(env, DB_STR_A("3623", "Can't support confirmed version %lu", "%lu"),
                       (u_long)conf.version);
             return DB_REP_UNAVAIL;
@@ -1481,18 +1481,18 @@ int __repmgr_find_version_info(ENV *env, REPMGR_CONNECTION *conn, DBT *vi)
     hostname_len = (uint32_t)strlen(hostname);
     if (hostname_len + 1 == dbt->size) {
         /*
-		 * The rec DBT held only the host name.  This is a simple legacy
-		 * V1 handshake; it contains no version information.
-		 */
+         * The rec DBT held only the host name.  This is a simple legacy
+         * V1 handshake; it contains no version information.
+         */
         vi->size = 0;
     } else {
         /*
-		 * There's more data than just the host name.  The remainder is
-		 * available to be treated as a normal byte buffer (and read in
-		 * by one of the unmarshal functions).  Note that the remaining
-		 * length should not include the padding byte that we have
-		 * already clobbered.
-		 */
+         * There's more data than just the host name.  The remainder is
+         * available to be treated as a normal byte buffer (and read in
+         * by one of the unmarshal functions).  Note that the remaining
+         * length should not include the padding byte that we have
+         * already clobbered.
+         */
         vi->data = &((uint8_t *)dbt->data)[hostname_len + 1];
         vi->size = (dbt->size - (hostname_len + 1)) - 1;
     }
@@ -1578,11 +1578,11 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, u_i
     /* Connection state can be used to discern incoming versus outgoing. */
     if (conn->state == CONN_CONNECTED) {
         /*
-		 * Since we initiated this as an outgoing connection, we
-		 * obviously already know the host, port and site.  We just need
-		 * the other site's electability flag (which we'll grab below,
-		 * after the big "else" clause).
-		 */
+         * Since we initiated this as an outgoing connection, we
+         * obviously already know the host, port and site.  We just need
+         * the other site's electability flag (which we'll grab below,
+         * after the big "else" clause).
+         */
         DB_ASSERT(env, IS_KNOWN_REMOTE_SITE(conn->eid));
         site = SITE_FROM_EID(conn->eid);
         RPRINT(env, (env, DB_VERB_REPMGR_MISC, "handshake from connection to %s:%lu EID %u",
@@ -1590,12 +1590,12 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, u_i
     } else {
         DB_ASSERT(env, conn->state == CONN_NEGOTIATE || conn->state == CONN_PARAMETERS);
         /*
-		 * Incoming connection: until now we haven't known what kind of
-		 * connection we're dealing with (and in the case of a
-		 * REP_CONNECTION, what its EID is); so it must be on the
-		 * "orphans" list.  But now that we've received the parameters
-		 * we'll be able to figure all that out.
-		 */
+         * Incoming connection: until now we haven't known what kind of
+         * connection we're dealing with (and in the case of a
+         * REP_CONNECTION, what its EID is); so it must be on the
+         * "orphans" list.  But now that we've received the parameters
+         * we'll be able to figure all that out.
+         */
         if (LF_ISSET(APP_CHANNEL_CONNECTION)) {
             conn->type = APP_CONNECTION;
             return 0;
@@ -1603,9 +1603,9 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, u_i
             conn->type = REP_CONNECTION;
 
         /*
-		 * Now that we've been given the host and port, use them to find
-		 * the site.
-		 */
+         * Now that we've been given the host and port, use them to find
+         * the site.
+         */
         if ((site = __repmgr_lookup_site(env, host, port)) != NULL &&
             site->membership == SITE_PRESENT) {
             TAILQ_REMOVE(&db_rep->connections, conn, entries);
@@ -1614,9 +1614,9 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, u_i
             eid = EID_FROM_SITE(site);
             if (LF_ISSET(REPMGR_SUBORDINATE)) {
                 /*
-				 * Accept it, as a supplementary source of
-				 * input, but nothing else.
-				 */
+                 * Accept it, as a supplementary source of
+                 * input, but nothing else.
+                 */
                 TAILQ_INSERT_TAIL(&site->sub_conns, conn, entries);
                 conn->eid = eid;
             } else {
@@ -1631,10 +1631,10 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, u_i
                     break;
                 case SITE_CONNECTED:
                     /*
-					 * We got an incoming connection for a
-					 * site we were already connected to; at
-					 * least we thought we were.
-					 */
+                     * We got an incoming connection for a
+                     * site we were already connected to; at
+                     * least we thought we were.
+                     */
                     RPRINT(env, (env, DB_VERB_REPMGR_MISC,
                                  "connection from %s:%u EID %u while already connected", host, port,
                                  eid));
@@ -1645,10 +1645,10 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, u_i
                     RPRINT(env, (env, DB_VERB_REPMGR_MISC,
                                  "handshake from connecting site %s:%u EID %u", host, port, eid));
                     /*
-					 * Connector thread will give up when it
-					 * sees this site's state change, so we
-					 * don't have to do anything else here.
-					 */
+                     * Connector thread will give up when it
+                     * sees this site's state change, so we
+                     * don't have to do anything else here.
+                     */
                     break;
                 default:
                     DB_ASSERT(env, FALSE);
@@ -1671,10 +1671,10 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, u_i
                 return ret;
 
             /*
-			 * Since we haven't set conn->eid, bust_connection will
-			 * not schedule a retry for this "failure", which is
-			 * exactly what we want.
-			 */
+             * Since we haven't set conn->eid, bust_connection will
+             * not schedule a retry for this "failure", which is
+             * exactly what we want.
+             */
             return DB_REP_UNAVAIL;
         }
     }
@@ -1687,10 +1687,10 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, u_i
     site->ack_policy = (int)ack;
 
     /*
-	 * If we're moping around wishing we knew who the master was, then
-	 * getting in touch with another site might finally provide sufficient
-	 * connectivity to find out.
-	 */
+     * If we're moping around wishing we knew who the master was, then
+     * getting in touch with another site might finally provide sufficient
+     * connectivity to find out.
+     */
     if (!IS_SUBORDINATE(db_rep) &&                                         /* us */
         !__repmgr_master_is_known(env) && !LF_ISSET(REPMGR_SUBORDINATE)) { /* the remote site */
         RPRINT(env, (env, DB_VERB_REPMGR_MISC,
@@ -1708,17 +1708,17 @@ static int resolve_collision(ENV *env, REPMGR_SITE *site, REPMGR_CONNECTION *con
     int ret;
 
     /*
-	 * No need for site-oriented recovery, since we now have a replacement
-	 * connection; so skip bust_connection() and call disable_conn()
-	 * directly.
-	 *
-	 * If we already had an incoming connection, this new one always
-	 * replaces it.  Whether it also/alternatively replaces an outgoing
-	 * connection depends on whether we're client or server (so as to avoid
-	 * connection collisions resulting in no remaining connections).  (If
-	 * it's an older version that doesn't know about our collision
-	 * resolution protocol, it will behave like a client.)
-	 */
+     * No need for site-oriented recovery, since we now have a replacement
+     * connection; so skip bust_connection() and call disable_conn()
+     * directly.
+     *
+     * If we already had an incoming connection, this new one always
+     * replaces it.  Whether it also/alternatively replaces an outgoing
+     * connection depends on whether we're client or server (so as to avoid
+     * connection collisions resulting in no remaining connections).  (If
+     * it's an older version that doesn't know about our collision
+     * resolution protocol, it will behave like a client.)
+     */
     if (site->ref.conn.in != NULL) {
         ret = __repmgr_disable_connection(env, site->ref.conn.in);
         site->ref.conn.in = NULL;
@@ -1755,9 +1755,9 @@ static int record_permlsn(ENV *env, REPMGR_CONNECTION *conn)
     site = SITE_FROM_EID(conn->eid);
 
     /*
-	 * Extract the LSN.  Save it only if it is an improvement over what the
-	 * site has already ack'ed.
-	 */
+     * Extract the LSN.  Save it only if it is an improvement over what the
+     * site has already ack'ed.
+     */
     if (conn->version == 1) {
         ackp = conn->input.repmgr_msg.cntrl.data;
         if (conn->input.repmgr_msg.cntrl.size != sizeof(ack) ||
@@ -1786,9 +1786,9 @@ static int record_permlsn(ENV *env, REPMGR_CONNECTION *conn)
 
     if (ackp->generation == gen && LOG_COMPARE(&ackp->lsn, &site->max_ack) == 1) {
         /*
-		 * If file number for this site changed, check lowest log
-		 * file needed after recording new permlsn for this site.
-		 */
+         * If file number for this site changed, check lowest log
+         * file needed after recording new permlsn for this site.
+         */
         if (ackp->lsn.file > site->max_ack.file)
             do_log_check = 1;
         memcpy(&site->max_ack, &ackp->lsn, sizeof(DB_LSN));
@@ -1820,12 +1820,12 @@ static void check_min_log_file(ENV *env)
     min_log = 0;
 
     /*
-	 * Record the lowest log file number from all connected sites.  If this
-	 * is a client, ignore the master because the master does not maintain
-	 * nor send out its repmgr perm LSN in this way.  Consider connections
-	 * so that we don't allow a site that has been down a long time to
-	 * indefinitely prevent log archiving.
-	 */
+     * Record the lowest log file number from all connected sites.  If this
+     * is a client, ignore the master because the master does not maintain
+     * nor send out its repmgr perm LSN in this way.  Consider connections
+     * so that we don't allow a site that has been down a long time to
+     * indefinitely prevent log archiving.
+     */
     FOR_EACH_REMOTE_SITE_INDEX(eid)
     {
         if (eid == rep->master_id)
@@ -1838,10 +1838,10 @@ static void check_min_log_file(ENV *env)
             min_log = site->max_ack.file;
     }
     /*
-	 * During normal operation min_log should increase over time, but it
-	 * is possible if a site returns after being disconnected for a while
-	 * that min_log could decrease.
-	 */
+     * During normal operation min_log should increase over time, but it
+     * is possible if a site returns after being disconnected for a while
+     * that min_log could decrease.
+     */
     if (min_log != 0 && min_log != rep->min_log_file)
         rep->min_log_file = min_log;
 }
@@ -1881,13 +1881,13 @@ int __repmgr_write_some(ENV *env, REPMGR_CONNECTION *conn)
                 free(msg);
 
             /*
-			 * We've achieved enough movement to free up at least
-			 * one space in the outgoing queue.  Wake any message
-			 * threads that may be waiting for space.  Leave
-			 * CONGESTED state so that when the queue reaches the
-			 * high-water mark again, the filling thread will be
-			 * allowed to try waiting again.
-			 */
+             * We've achieved enough movement to free up at least
+             * one space in the outgoing queue.  Wake any message
+             * threads that may be waiting for space.  Leave
+             * CONGESTED state so that when the queue reaches the
+             * high-water mark again, the filling thread will be
+             * allowed to try waiting again.
+             */
             conn->state = CONN_READY;
             if ((ret = __repmgr_signal(&conn->drained)) != 0)
                 return ret;

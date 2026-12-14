@@ -30,9 +30,9 @@ int __heap_backup(DB_ENV *dbenv, DB * dbp, DB_THREAD_INFO * ip, DB_FH * fp, void
 
     for (;;) {
         /*
-		 * Get the chunk page and the chunk's highest used page.
-		 * Immediately return the page, it makes error handling easier.
-		 */
+         * Get the chunk page and the chunk's highest used page.
+         * Immediately return the page, it makes error handling easier.
+         */
         if ((ret = __memp_fget(dbp->mpf, &chunk_pgno, ip, NULL, 0, &p)) != 0)
             break;
         high_pgno = p->high_pgno;
@@ -40,10 +40,10 @@ int __heap_backup(DB_ENV *dbenv, DB * dbp, DB_THREAD_INFO * ip, DB_FH * fp, void
             break;
 
         /*
-		 * Backup all the used pages in this chunk, starting at the
-		 * chunk page.  If this is the very first chunk, be sure to
-		 * backup the db meta page, too.
-		*/
+         * Backup all the used pages in this chunk, starting at the
+         * chunk page.  If this is the very first chunk, be sure to
+         * backup the db meta page, too.
+        */
         if ((ret = __memp_backup_mpf(dbenv->env, dbp->mpf, ip,
                                      chunk_pgno == FIRST_HEAP_RPAGE ? 0 : chunk_pgno, high_pgno, fp,
                                      handle, flags)) != 0)

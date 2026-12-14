@@ -74,8 +74,8 @@ int __log_cursor(ENV *env, DB_LOGC **logcp)
 
     logc->bp_size = LG_CURSOR_BUF_SIZE;
     /*
-	 * Set this to something positive.
-	 */
+     * Set this to something positive.
+     */
     logc->bp_maxrec = MEGABYTE;
     if ((ret = __os_malloc(env, logc->bp_size, &logc->bp)) != 0) {
         __os_free(env, logc);
@@ -181,15 +181,15 @@ int __logc_version(DB_LOGC *logc, uint32_t *versionp)
     }
     ret = 0;
     /*
-	 * Check if the persist info we have is for the same file
-	 * as the current cursor position.  If we already have the
-	 * information, then we're done.  If not, we open a new
-	 * log cursor and get the header.
-	 *
-	 * Since most users walk forward through the log when
-	 * using this feature (i.e. printlog) we're likely to
-	 * have the information we need.
-	 */
+     * Check if the persist info we have is for the same file
+     * as the current cursor position.  If we already have the
+     * information, then we're done.  If not, we open a new
+     * log cursor and get the header.
+     *
+     * Since most users walk forward through the log when
+     * using this feature (i.e. printlog) we're likely to
+     * have the information we need.
+     */
     if (logc->lsn.file != logc->p_lsn.file) {
         if ((ret = __log_cursor(env, &plogc)) != 0)
             return ret;
@@ -266,33 +266,33 @@ int __logc_get(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
     env = logc->env;
 
     /*
-	 * On error, we take care not to overwrite the caller's LSN.  This
-	 * is because callers looking for the end of the log loop using the
-	 * DB_NEXT flag, and expect to take the last successful lsn out of
-	 * the passed-in structure after DB_LOGC->get fails with DB_NOTFOUND.
-	 *
-	 * !!!
-	 * This line is often flagged an uninitialized memory read during a
-	 * Purify or similar tool run, as the application didn't initialize
-	 * *alsn.  If the application isn't setting the DB_SET flag, there is
-	 * no reason it should have initialized *alsn, but we can't know that
-	 * and we want to make sure we never overwrite whatever the application
-	 * put in there.
-	 */
+     * On error, we take care not to overwrite the caller's LSN.  This
+     * is because callers looking for the end of the log loop using the
+     * DB_NEXT flag, and expect to take the last successful lsn out of
+     * the passed-in structure after DB_LOGC->get fails with DB_NOTFOUND.
+     *
+     * !!!
+     * This line is often flagged an uninitialized memory read during a
+     * Purify or similar tool run, as the application didn't initialize
+     * *alsn.  If the application isn't setting the DB_SET flag, there is
+     * no reason it should have initialized *alsn, but we can't know that
+     * and we want to make sure we never overwrite whatever the application
+     * put in there.
+     */
     saved_lsn = *alsn;
     /*
-	 * If we get one of the log's header records as a result of doing a
-	 * DB_FIRST, DB_NEXT, DB_LAST or DB_PREV, repeat the operation, log
-	 * file header records aren't useful to applications.
-	 */
+     * If we get one of the log's header records as a result of doing a
+     * DB_FIRST, DB_NEXT, DB_LAST or DB_PREV, repeat the operation, log
+     * file header records aren't useful to applications.
+     */
     if ((ret = __logc_get_int(logc, alsn, dbt, flags)) != 0) {
         *alsn = saved_lsn;
         return ret;
     }
     /*
-	 * The DBT was populated by the call to __logc_get_int, copy the data
-	 * out of DB_DBT_USERMEM space if it is there.
-	 */
+     * The DBT was populated by the call to __logc_get_int, copy the data
+     * out of DB_DBT_USERMEM space if it is there.
+     */
     if ((ret = __dbt_usercopy(env, dbt)) != 0)
         return ret;
 
@@ -311,9 +311,9 @@ int __logc_get(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
             break;
         }
         /*
-		 * If we're walking the log and we find a persist header
-		 * then store so that we may use it later if needed.
-		 */
+         * If we're walking the log and we find a persist header
+         * then store so that we may use it later if needed.
+         */
         persist = (LOGP *)dbt->data;
         if (LOG_SWAPPED(env))
             __log_persistswap(persist);
@@ -368,9 +368,9 @@ static int __logc_get_int(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
     logfsz = lp->persist.log_size;
 
     /*
-	 * We don't acquire the log region lock until we need it, and we
-	 * release it as soon as we're done.
-	 */
+     * We don't acquire the log region lock until we need it, and we
+     * release it as soon as we're done.
+     */
     rlock = F_ISSET(logc, DB_LOG_LOCKED) ? L_ALREADY : L_NONE;
 
 #ifdef HAVE_LOG_CHECKSUM
@@ -392,21 +392,21 @@ nextrec:
             goto err;
 
         /*
-		 * DB_LV_INCOMPLETE:
-		 *	Theoretically, the log file we want could be created
-		 *	but not yet written, the "first" log record must be
-		 *	in the log buffer.
-		 * DB_LV_NORMAL:
-		 * DB_LV_OLD_READABLE:
-		 *	We found a log file we can read.
-		 * DB_LV_NONEXISTENT:
-		 *	No log files exist, the "first" log record must be in
-		 *	the log buffer.
-		 * DB_LV_OLD_UNREADABLE:
-		 *	No readable log files exist, we're at the cross-over
-		 *	point between two versions.  The "first" log record
-		 *	must be in the log buffer.
-		 */
+         * DB_LV_INCOMPLETE:
+         *	Theoretically, the log file we want could be created
+         *	but not yet written, the "first" log record must be
+         *	in the log buffer.
+         * DB_LV_NORMAL:
+         * DB_LV_OLD_READABLE:
+         *	We found a log file we can read.
+         * DB_LV_NONEXISTENT:
+         *	No log files exist, the "first" log record must be in
+         *	the log buffer.
+         * DB_LV_OLD_UNREADABLE:
+         *	No readable log files exist, we're at the cross-over
+         *	point between two versions.  The "first" log record
+         *	must be in the log buffer.
+         */
         switch (status) {
         case DB_LV_INCOMPLETE:
             DB_ASSERT(env, lp->lsn.file == cnt);
@@ -472,9 +472,9 @@ next_file:
     }
 
     /*
-	 * The above switch statement should have set nlsn to the lsn of
-	 * the requested record.
-	 */
+     * The above switch statement should have set nlsn to the lsn of
+     * the requested record.
+     */
 
     if (CRYPTO_ON(env)) {
         hdr.size = HDR_CRYPTO_SZ;
@@ -485,29 +485,29 @@ next_file:
     }
 
     /*
-	 * Check to see if the record is in the cursor's buffer -- if so,
-	 * we'll need to checksum it.
-	 */
+     * Check to see if the record is in the cursor's buffer -- if so,
+     * we'll need to checksum it.
+     */
     if ((ret = __logc_incursor(logc, &nlsn, &hdr, &rp)) != 0)
         goto err;
     if (rp != NULL)
         goto cksum;
 
     /*
-	 * Look to see if we're moving backward in the log with the last record
-	 * coming from the disk -- it means the record can't be in the region's
-	 * buffer.  Else, check the region's buffer.
-	 *
-	 * If the record isn't in the region's buffer, then either logs are
-	 * in-memory, and we're done, or we're going to have to read the
-	 * record from disk.  We want to make a point of not reading past the
-	 * end of the logical log (after recovery, there may be data after the
-	 * end of the logical log, not to mention the log file may have been
-	 * pre-allocated).  So, zero out last_lsn, and initialize it inside
-	 * __logc_inregion -- if it's still zero when we check it in
-	 * __logc_ondisk, that's OK, it just means the logical end of the log
-	 * isn't an issue for this request.
-	 */
+     * Look to see if we're moving backward in the log with the last record
+     * coming from the disk -- it means the record can't be in the region's
+     * buffer.  Else, check the region's buffer.
+     *
+     * If the record isn't in the region's buffer, then either logs are
+     * in-memory, and we're done, or we're going to have to read the
+     * record from disk.  We want to make a point of not reading past the
+     * end of the logical log (after recovery, there may be data after the
+     * end of the logical log, not to mention the log file may have been
+     * pre-allocated).  So, zero out last_lsn, and initialize it inside
+     * __logc_inregion -- if it's still zero when we check it in
+     * __logc_ondisk, that's OK, it just means the logical end of the log
+     * isn't an issue for this request.
+     */
     ZERO_LSN(last_lsn);
     if (!F_ISSET(logc, DB_LOG_DISK) || LOG_COMPARE(&nlsn, &logc->lsn) > 0) {
         F_CLR(logc, DB_LOG_DISK);
@@ -516,10 +516,10 @@ next_file:
             goto err;
         if (rp != NULL) {
             /*
-			 * If we read the entire record from the in-memory log
-			 * buffer, we don't need to checksum it, nor do we need
-			 * to worry about vtruncate issues.
-			 */
+             * If we read the entire record from the in-memory log
+             * buffer, we don't need to checksum it, nor do we need
+             * to worry about vtruncate issues.
+             */
             if (need_cksum)
                 goto cksum;
             goto from_memory;
@@ -529,13 +529,13 @@ next_file:
     }
 
     /*
-	 * We have to read from an on-disk file to retrieve the record.
-	 * If we ever can't retrieve the record at offset 0, we're done,
-	 * return EOF/DB_NOTFOUND.
-	 *
-	 * Discard the region lock if we're still holding it, the on-disk
-	 * reading routines don't need it.
-	 */
+     * We have to read from an on-disk file to retrieve the record.
+     * If we ever can't retrieve the record at offset 0, we're done,
+     * return EOF/DB_NOTFOUND.
+     *
+     * Discard the region lock if we're still holding it, the on-disk
+     * reading routines don't need it.
+     */
     if (rlock == L_ACQUIRED) {
         rlock = L_NONE;
         LOG_SYSTEM_UNLOCK(env);
@@ -544,24 +544,24 @@ next_file:
         goto err;
 
     /*
-	 * If we got a 0-length record, that means we're in the midst of some
-	 * bytes that got 0'd as the result of a vtruncate.  In that case or at
-	 * the end of a file, with DB_NEXT we're going to have to retry.
-	 */
+     * If we got a 0-length record, that means we're in the midst of some
+     * bytes that got 0'd as the result of a vtruncate.  In that case or at
+     * the end of a file, with DB_NEXT we're going to have to retry.
+     */
     if (eof || hdr.len == 0) {
 nohdr:
         switch (flags) {
         case DB_LAST:
         case DB_PREV:
             /*
-			 * We should never get here.  If we recover a log
-			 * file with 0's at the end, we'll treat the 0'd
-			 * headers as the end of log and ignore them.  If
-			 * we're reading backwards from another file, then
-			 * the first record in that new file should have its
-			 * prev field set correctly.
-			 * First check that the file exists.
-			 */
+             * We should never get here.  If we recover a log
+             * file with 0's at the end, we'll treat the 0'd
+             * headers as the end of log and ignore them.  If
+             * we're reading backwards from another file, then
+             * the first record in that new file should have its
+             * prev field set correctly.
+             * First check that the file exists.
+             */
             if (eof && logc->bp_lsn.file != nlsn.file)
                 __db_errx(env,
                           DB_STR_A("2583",
@@ -577,9 +577,9 @@ nohdr:
         case DB_FIRST:
         case DB_NEXT:
             /*
-			 * Zero'd records always indicate the end of a file,
-			 * but only go to the next file once.
-			 */
+             * Zero'd records always indicate the end of a file,
+             * but only go to the next file once.
+             */
             if (nlsn.offset != 0)
                 goto next_file;
             /* FALLTHROUGH */
@@ -593,33 +593,33 @@ nohdr:
     F_SET(logc, DB_LOG_DISK);
 
 cksum: /*
-	 * Discard the region lock if we're still holding it.  (The path to
-	 * get here is we acquired the region lock because of the caller's
-	 * flag argument, but we found the record in the in-memory or cursor
-	 * buffers.  Improbable, but it's easy to avoid.)
-	 */
+     * Discard the region lock if we're still holding it.  (The path to
+     * get here is we acquired the region lock because of the caller's
+     * flag argument, but we found the record in the in-memory or cursor
+     * buffers.  Improbable, but it's easy to avoid.)
+     */
     if (rlock == L_ACQUIRED) {
         rlock = L_NONE;
         LOG_SYSTEM_UNLOCK(env);
     }
 #ifdef HAVE_LOG_CHECKSUM
     /*
-	 * Checksum: there are two types of errors -- a configuration error
-	 * or a checksum mismatch.  The former is always bad.  The latter is
-	 * OK if we're searching for the end of the log, and very, very bad
-	 * if we're reading random log records.
-	 */
+     * Checksum: there are two types of errors -- a configuration error
+     * or a checksum mismatch.  The former is always bad.  The latter is
+     * OK if we're searching for the end of the log, and very, very bad
+     * if we're reading random log records.
+     */
     if ((ret = __db_check_chksum(env, &hdr, db_cipher, hdr.chksum, rp + hdr.size,
                                  hdr.len - hdr.size, is_hmac)) != 0) {
         /*
-		 * This might be a log whose checksum does not include the hdr.
-		 * Try again without the header, either for logs whose version
-		 * is pre-DB_LOGCHKSUM, or for the persist record which contains
-		 * the log version. Check for the zero offset first to avoid
-		 * unwanted recursion in __logc_version().
-		 *
-		 * Set the cursor to the LSN we are trying to look at.
-		 */
+         * This might be a log whose checksum does not include the hdr.
+         * Try again without the header, either for logs whose version
+         * is pre-DB_LOGCHKSUM, or for the persist record which contains
+         * the log version. Check for the zero offset first to avoid
+         * unwanted recursion in __logc_version().
+         *
+         * Set the cursor to the LSN we are trying to look at.
+         */
         last_lsn = logc->lsn;
         logc->lsn = nlsn;
         if ((logc->lsn.offset == 0 ||
@@ -631,10 +631,10 @@ cksum: /*
         }
 
         /*
-		 * If we are iterating logs during log verification and basic
-		 * header info is correct, we can skip the failed log record
-		 * and goto next one.
-		 */
+         * If we are iterating logs during log verification and basic
+         * header info is correct, we can skip the failed log record
+         * and goto next one.
+         */
         if (F_ISSET(logc->env->lg_handle, DBLOG_VERIFYING) &&
             (orig_flags == DB_FIRST || orig_flags == DB_LAST || orig_flags == DB_PREV ||
              orig_flags == DB_NEXT) &&
@@ -694,11 +694,11 @@ cksum: /*
 
 from_memory:
     /*
-	 * Discard the region lock if we're still holding it.  (The path to
-	 * get here is we acquired the region lock because of the caller's
-	 * flag argument, but we found the record in the in-memory or cursor
-	 * buffers.  Improbable, but it's easy to avoid.)
-	 */
+     * Discard the region lock if we're still holding it.  (The path to
+     * get here is we acquired the region lock because of the caller's
+     * flag argument, but we found the record in the in-memory or cursor
+     * buffers.  Improbable, but it's easy to avoid.)
+     */
     if (rlock == L_ACQUIRED) {
         rlock = L_NONE;
         LOG_SYSTEM_UNLOCK(env);
@@ -716,12 +716,12 @@ from_memory:
             goto err;
         }
         /*
-		 * Return the original log record size to the user,
-		 * even though we've allocated more than that, possibly.
-		 * The log record is decrypted in the user dbt, not in
-		 * the buffer, so we must do this here after decryption,
-		 * not adjust the len passed to the __db_retcopy call.
-		 */
+         * Return the original log record size to the user,
+         * even though we've allocated more than that, possibly.
+         * The log record is decrypted in the user dbt, not in
+         * the buffer, so we must do this here after decryption,
+         * not adjust the len passed to the __db_retcopy call.
+         */
         dbt->size = hdr.orig_size;
     }
 
@@ -752,15 +752,15 @@ static int __logc_incursor(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, uint8_t **pp)
     *pp = NULL;
 
     /*
-	 * Test to see if the requested LSN could be part of the cursor's
-	 * buffer.
-	 *
-	 * The record must be part of the same file as the cursor's buffer.
-	 * The record must start at a byte offset equal to or greater than
-	 * the cursor buffer.
-	 * The record must not start at a byte offset after the cursor
-	 * buffer's end.
-	 */
+     * Test to see if the requested LSN could be part of the cursor's
+     * buffer.
+     *
+     * The record must be part of the same file as the cursor's buffer.
+     * The record must start at a byte offset equal to or greater than
+     * the cursor buffer.
+     * The record must not start at a byte offset after the cursor
+     * buffer's end.
+     */
     if (logc->bp_lsn.file != lsn->file)
         return 0;
     if (logc->bp_lsn.offset > lsn->offset)
@@ -769,15 +769,15 @@ static int __logc_incursor(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, uint8_t **pp)
         return 0;
 
     /*
-	 * Read the record's header and check if the record is entirely held
-	 * in the buffer.  If the record is not entirely held, get it again.
-	 * (The only advantage in having part of the record locally is that
-	 * we might avoid a system call because we already have the HDR in
-	 * memory.)
-	 *
-	 * If the header check fails for any reason, it must be because the
-	 * LSN is bogus.  Fail hard.
-	 */
+     * Read the record's header and check if the record is entirely held
+     * in the buffer.  If the record is not entirely held, get it again.
+     * (The only advantage in having part of the record locally is that
+     * we might avoid a system call because we already have the HDR in
+     * memory.)
+     *
+     * If the header check fails for any reason, it must be because the
+     * LSN is bogus.  Fail hard.
+     */
     p = logc->bp + (lsn->offset - logc->bp_lsn.offset);
     memcpy(hdr, p, hdr->size);
     if (LOG_SWAPPED(env))
@@ -823,41 +823,41 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
     }
 
     /*
-	 * The routines to read from disk must avoid reading past the logical
-	 * end of the log, so pass that information back to it.
-	 *
-	 * Since they're reading directly from the disk, they must also avoid
-	 * reading past the offset we've written out.  If the log was
-	 * truncated, it's possible that there are zeroes or garbage on
-	 * disk after this offset, and the logical end of the log can
-	 * come later than this point if the log buffer isn't empty.
-	 */
+     * The routines to read from disk must avoid reading past the logical
+     * end of the log, so pass that information back to it.
+     *
+     * Since they're reading directly from the disk, they must also avoid
+     * reading past the offset we've written out.  If the log was
+     * truncated, it's possible that there are zeroes or garbage on
+     * disk after this offset, and the logical end of the log can
+     * come later than this point if the log buffer isn't empty.
+     */
     *last_lsn = lp->lsn;
     if (!lp->db_log_inmemory && last_lsn->offset > lp->w_off)
         last_lsn->offset = lp->w_off;
 
     /*
-	 * Test to see if the requested LSN could be part of the region's
-	 * buffer.
-	 *
-	 * During recovery, we read the log files getting the information to
-	 * initialize the region.  In that case, the region's lsn field will
-	 * not yet have been filled in, use only the disk.
-	 *
-	 * The record must not start at a byte offset after the region buffer's
-	 * end, since that means the request is for a record after the end of
-	 * the log.  Do this test even if the region's buffer is empty -- after
-	 * recovery, the log files may continue past the declared end-of-log,
-	 * and the disk reading routine will incorrectly attempt to read the
-	 * remainder of the log.
-	 *
-	 * Otherwise, test to see if the region's buffer actually has what we
-	 * want:
-	 *
-	 * The buffer must have some useful content.
-	 * The record must be in the same file as the region's buffer and must
-	 * start at a byte offset equal to or greater than the region's buffer.
-	 */
+     * Test to see if the requested LSN could be part of the region's
+     * buffer.
+     *
+     * During recovery, we read the log files getting the information to
+     * initialize the region.  In that case, the region's lsn field will
+     * not yet have been filled in, use only the disk.
+     *
+     * The record must not start at a byte offset after the region buffer's
+     * end, since that means the request is for a record after the end of
+     * the log.  Do this test even if the region's buffer is empty -- after
+     * recovery, the log files may continue past the declared end-of-log,
+     * and the disk reading routine will incorrectly attempt to read the
+     * remainder of the log.
+     *
+     * Otherwise, test to see if the region's buffer actually has what we
+     * want:
+     *
+     * The buffer must have some useful content.
+     * The record must be in the same file as the region's buffer and must
+     * start at a byte offset equal to or greater than the region's buffer.
+     */
     if (IS_ZERO_LSN(lp->lsn))
         return 0;
     if (LOG_COMPARE(lsn, &lp->lsn) >= 0)
@@ -869,26 +869,26 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
         return 0;
 
     /*
-	 * The current contents of the cursor's buffer will be useless for a
-	 * future call, we're about to overwrite it -- trash it rather than
-	 * try and make it look correct.
-	 */
+     * The current contents of the cursor's buffer will be useless for a
+     * future call, we're about to overwrite it -- trash it rather than
+     * try and make it look correct.
+     */
     logc->bp_rlen = 0;
 
     /*
-	 * If the requested LSN is greater than the region buffer's first
-	 * byte, we know the entire record is in the buffer on a good LSN.
-	 *
-	 * If we're given a bad LSN, the "entire" record might not be in
-	 * our buffer in order to fail at the chksum.  __logc_hdrchk made
-	 * sure our dest buffer fits, via bp_maxrec, but we also need to
-	 * make sure we don't run off the end of this buffer, the src.
-	 *
-	 * There is one case where the header check can fail: on a scan through
-	 * in-memory logs, when we reach the end of a file we can read an empty
-	 * header.  In that case, it's safe to return zero, here: it will be
-	 * caught in our caller.  Otherwise, the LSN is bogus.  Fail hard.
-	 */
+     * If the requested LSN is greater than the region buffer's first
+     * byte, we know the entire record is in the buffer on a good LSN.
+     *
+     * If we're given a bad LSN, the "entire" record might not be in
+     * our buffer in order to fail at the chksum.  __logc_hdrchk made
+     * sure our dest buffer fits, via bp_maxrec, but we also need to
+     * make sure we don't run off the end of this buffer, the src.
+     *
+     * There is one case where the header check can fail: on a scan through
+     * in-memory logs, when we reach the end of a file we can read an empty
+     * header.  In that case, it's safe to return zero, here: it will be
+     * caught in our caller.  Otherwise, the LSN is bogus.  Fail hard.
+     */
     if (lp->db_log_inmemory || LOG_COMPARE(lsn, &lp->f_lsn) > 0) {
         if (!lp->db_log_inmemory)
             b_region = lsn->offset - lp->w_off;
@@ -918,20 +918,20 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
     DB_ASSERT(env, !lp->db_log_inmemory);
 
     /*
-	 * There's a partial record, that is, the requested record starts
-	 * in a log file and finishes in the region buffer.  We have to
-	 * find out how many bytes of the record are in the region buffer
-	 * so we can copy them out into the cursor buffer.  First, check
-	 * to see if the requested record is the only record in the region
-	 * buffer, in which case we should copy the entire region buffer.
-	 *
-	 * Else, walk back through the region's buffer to find the first LSN
-	 * after the record that crosses the buffer boundary -- we can detect
-	 * that LSN, because its "prev" field will reference the record we
-	 * want.  The bytes we need to copy from the region buffer are the
-	 * bytes up to the record we find.  The bytes we'll need to allocate
-	 * to hold the log record are the bytes between the two offsets.
-	 */
+     * There's a partial record, that is, the requested record starts
+     * in a log file and finishes in the region buffer.  We have to
+     * find out how many bytes of the record are in the region buffer
+     * so we can copy them out into the cursor buffer.  First, check
+     * to see if the requested record is the only record in the region
+     * buffer, in which case we should copy the entire region buffer.
+     *
+     * Else, walk back through the region's buffer to find the first LSN
+     * after the record that crosses the buffer boundary -- we can detect
+     * that LSN, because its "prev" field will reference the record we
+     * want.  The bytes we need to copy from the region buffer are the
+     * bytes up to the record we find.  The bytes we'll need to allocate
+     * to hold the log record are the bytes between the two offsets.
+     */
     b_disk = lp->w_off - lsn->offset;
     if (lp->b_off <= lp->len)
         b_region = (uint32_t)lp->b_off;
@@ -948,12 +948,12 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
         }
 
     /*
-	 * If we don't have enough room for the record, we have to allocate
-	 * space.  We have to do it while holding the region lock, which is
-	 * truly annoying, but there's no way around it.  This call is why
-	 * we allocate cursor buffer space when allocating the cursor instead
-	 * of waiting.
-	 */
+     * If we don't have enough room for the record, we have to allocate
+     * space.  We have to do it while holding the region lock, which is
+     * truly annoying, but there's no way around it.  This call is why
+     * we allocate cursor buffer space when allocating the cursor instead
+     * of waiting.
+     */
     if (logc->bp_size <= b_region + b_disk) {
         len = (size_t)DB_ALIGN((uintmax_t)(b_region + b_disk) * 2, 128);
         if ((ret = __os_realloc(logc->env, len, &logc->bp)) != 0)
@@ -972,9 +972,9 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
     }
 
     /*
-	 * Read the rest of the information from disk.  Neither short reads
-	 * or EOF are acceptable, the bytes we want had better be there.
-	 */
+     * Read the rest of the information from disk.  Neither short reads
+     * or EOF are acceptable, the bytes we want had better be there.
+     */
     if (b_disk != 0) {
         p -= b_disk;
         nr = b_disk;
@@ -1050,12 +1050,12 @@ static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t 
         __log_hdrswap(hdr, CRYPTO_ON(env));
 
     /*
-	 * If the read was successful, but we can't read a full header, assume
-	 * we've hit EOF.  We can't check that the header has been partially
-	 * zeroed out, but it's unlikely that this is caused by a write failure
-	 * since the header is written as a single write call and it's less
-	 * than sector.
-	 */
+     * If the read was successful, but we can't read a full header, assume
+     * we've hit EOF.  We can't check that the header has been partially
+     * zeroed out, but it's unlikely that this is caused by a write failure
+     * since the header is written as a single write call and it's less
+     * than sector.
+     */
     if (nr < hdr->size) {
         *eofp = 1;
         return 0;
@@ -1068,16 +1068,16 @@ static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t 
         return 0;
 
     /*
-	 * Regardless of how we return, the previous contents of the cursor's
-	 * buffer are useless -- trash it.
-	 */
+     * Regardless of how we return, the previous contents of the cursor's
+     * buffer are useless -- trash it.
+     */
     logc->bp_rlen = 0;
 
     /*
-	 * Otherwise, we now (finally!) know how big the record is.  (Maybe
-	 * we should have just stuck the length of the record into the LSN!?)
-	 * Make sure we have enough space.
-	 */
+     * Otherwise, we now (finally!) know how big the record is.  (Maybe
+     * we should have just stuck the length of the record into the LSN!?)
+     * Make sure we have enough space.
+     */
     if (logc->bp_size <= hdr->len) {
         len = (size_t)DB_ALIGN((uintmax_t)hdr->len * 2, 128);
         if ((ret = __os_realloc(env, len, &logc->bp)) != 0)
@@ -1086,16 +1086,16 @@ static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t 
     }
 
     /*
-	 * If we're moving forward in the log file, read this record in at the
-	 * beginning of the buffer.  Otherwise, read this record in at the end
-	 * of the buffer, making sure we don't try and read before the start
-	 * of the file.  (We prefer positioning at the end because transaction
-	 * aborts use DB_SET to move backward through the log and we might get
-	 * lucky.)
-	 *
-	 * Read a buffer's worth, without reading past the logical EOF.  The
-	 * last_lsn may be a zero LSN, but that's OK, the test works anyway.
-	 */
+     * If we're moving forward in the log file, read this record in at the
+     * beginning of the buffer.  Otherwise, read this record in at the end
+     * of the buffer, making sure we don't try and read before the start
+     * of the file.  (We prefer positioning at the end because transaction
+     * aborts use DB_SET to move backward through the log and we might get
+     * lucky.)
+     *
+     * Read a buffer's worth, without reading past the logical EOF.  The
+     * last_lsn may be a zero LSN, but that's OK, the test works anyway.
+     */
     if (flags == DB_FIRST || flags == DB_NEXT)
         offset = lsn->offset;
     else if (lsn->offset + hdr->len < logc->bp_size)
@@ -1111,18 +1111,18 @@ static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t 
         return ret;
 
     /*
-	 * We should have at least gotten the bytes up-to-and-including the
-	 * record we're reading.
-	 */
+     * We should have at least gotten the bytes up-to-and-including the
+     * record we're reading.
+     */
     if (nr < (lsn->offset + hdr->len) - offset)
         return (__logc_shortread(logc, lsn, 1));
 
     /*
-	 * Set up the return information.
-	 *
-	 * !!!
-	 * No need to set the bp_lsn.file field, __logc_io set it for us.
-	 */
+     * Set up the return information.
+     *
+     * !!!
+     * No need to set the bp_lsn.file field, __logc_io set it for us.
+     */
     logc->bp_rlen = (uint32_t)nr;
     logc->bp_lsn.offset = offset;
 
@@ -1159,8 +1159,8 @@ static int __logc_hdrchk(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, int *eofp)
     env = logc->env;
 
     /*
-	 * Check EOF before we do any other processing.
-	 */
+     * Check EOF before we do any other processing.
+     */
     if (eofp != NULL) {
         if (hdr->prev == 0 && hdr->chksum[0] == 0 && hdr->len == 0) {
             *eofp = 1;
@@ -1170,22 +1170,22 @@ static int __logc_hdrchk(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, int *eofp)
     }
 
     /*
-	 * Sanity check the log record's size.
-	 * We must check it after "virtual" EOF above.
-	 */
+     * Sanity check the log record's size.
+     * We must check it after "virtual" EOF above.
+     */
     if (hdr->len <= hdr->size)
         goto err;
 
     /*
-	 * If the cursor's max-record value isn't yet set, it means we aren't
-	 * reading these records from a log file and no check is necessary.
-	 */
+     * If the cursor's max-record value isn't yet set, it means we aren't
+     * reading these records from a log file and no check is necessary.
+     */
     if (logc->bp_maxrec != 0 && hdr->len > logc->bp_maxrec) {
         /*
-		 * If we fail the check, there's the pathological case that
-		 * we're reading the last file, it's growing, and our initial
-		 * check information was wrong.  Get it again, to be sure.
-		 */
+         * If we fail the check, there's the pathological case that
+         * we're reading the last file, it's growing, and our initial
+         * check information was wrong.  Get it again, to be sure.
+         */
         if ((ret = __logc_set_maxrec(logc, NULL)) != 0) {
             __db_err(env, ret, "DB_LOGC->get");
             return ret;
@@ -1221,9 +1221,9 @@ static int __logc_io(DB_LOGC *logc, uint32_t fnum, uint32_t offset, void *p, siz
     lp = dblp->reginfo.primary;
 
     /*
-	 * If we've switched files, discard the current file handle and acquire
-	 * a new one.
-	 */
+     * If we've switched files, discard the current file handle and acquire
+     * a new one.
+     */
     if (logc->fhp != NULL && logc->bp_lsn.file != fnum) {
         ret = __os_closehandle(env, logc->fhp);
         logc->fhp = NULL;
@@ -1235,9 +1235,9 @@ static int __logc_io(DB_LOGC *logc, uint32_t fnum, uint32_t offset, void *p, siz
     if (logc->fhp == NULL) {
         if ((ret = __log_name(dblp, fnum, &np, &logc->fhp, DB_OSO_RDONLY | DB_OSO_SEQ)) != 0) {
             /*
-			 * If we're allowed to return EOF, assume that's the
-			 * problem, set the EOF status flag and return 0.
-			 */
+             * If we're allowed to return EOF, assume that's the
+             * problem, set the EOF status flag and return 0.
+             */
             if (eofp != NULL) {
                 *eofp = 1;
                 ret = 0;
@@ -1297,14 +1297,14 @@ static int __logc_set_maxrec(DB_LOGC *logc, char *np)
     dblp = env->lg_handle;
 
     /*
-	 * We don't want to try and allocate huge chunks of memory because
-	 * applications with error-checking malloc's often consider that a
-	 * hard failure.  If we're about to look at a corrupted record with
-	 * a bizarre size, we need to know before trying to allocate space
-	 * to hold it.  We could read the persistent data at the beginning
-	 * of the file but that's hard -- we may have to decrypt it, checksum
-	 * it and so on.  Stat the file instead.
-	 */
+     * We don't want to try and allocate huge chunks of memory because
+     * applications with error-checking malloc's often consider that a
+     * hard failure.  If we're about to look at a corrupted record with
+     * a bizarre size, we need to know before trying to allocate space
+     * to hold it.  We could read the persistent data at the beginning
+     * of the file but that's hard -- we may have to decrypt it, checksum
+     * it and so on.  Stat the file instead.
+     */
     if (logc->fhp != NULL) {
         if ((ret = __os_ioinfo(env, np, logc->fhp, &mbytes, &bytes, NULL)) != 0)
             return ret;
@@ -1313,17 +1313,17 @@ static int __logc_set_maxrec(DB_LOGC *logc, char *np)
     }
 
     /*
-	 * If reading from the log file currently being written, we could get
-	 * an incorrect size, that is, if the cursor was opened on the file
-	 * when it had only a few hundred bytes, and then the cursor used to
-	 * move forward in the file, after more log records were written, the
-	 * original stat value would be wrong.  Use the maximum of the current
-	 * log file size and the size of the buffer -- that should represent
-	 * the max of any log record currently in the file.
-	 *
-	 * The log buffer size is set when the environment is opened and never
-	 * changed, we don't need a lock on it.
-	 */
+     * If reading from the log file currently being written, we could get
+     * an incorrect size, that is, if the cursor was opened on the file
+     * when it had only a few hundred bytes, and then the cursor used to
+     * move forward in the file, after more log records were written, the
+     * original stat value would be wrong.  Use the maximum of the current
+     * log file size and the size of the buffer -- that should represent
+     * the max of any log record currently in the file.
+     *
+     * The log buffer size is set when the environment is opened and never
+     * changed, we don't need a lock on it.
+     */
     lp = dblp->reginfo.primary;
     if (logc->bp_maxrec < lp->buffer_size)
         logc->bp_maxrec = lp->buffer_size;
@@ -1375,9 +1375,9 @@ int __log_read_record(ENV *env, DB **dbpp, void *td, void *recbuf, DB_LOG_RECSPE
 
     ap = *argpp;
     /*
-	 * Allocate space for the arg structure and a transaction
-	 * structure which will imediately follow it.
-	 */
+     * Allocate space for the arg structure and a transaction
+     * structure which will imediately follow it.
+     */
     if (ap == NULL && (ret = __os_malloc(env, size + sizeof(DB_TXN), &ap)) != 0)
         return ret;
     txnp = (DB_TXN *)(ap + size);
@@ -1389,9 +1389,9 @@ int __log_read_record(ENV *env, DB **dbpp, void *td, void *recbuf, DB_LOG_RECSPE
     bp = recbuf;
 
     /*
-	 * The first three fields are always the same in every arg
-	 * struct so we know their offsets.
-	 */
+     * The first three fields are always the same in every arg
+     * struct so we know their offsets.
+     */
     /* type */
     LOGCOPY_32(env, ap + SSZ(LOG_REC_HEADER, type), bp);
     bp += sizeof(uint32_t);

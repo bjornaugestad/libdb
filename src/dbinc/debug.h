@@ -75,12 +75,12 @@ typedef enum { DB_ERROR_NOT_SET = 0, DB_ERROR_SET = 1, DB_ERROR_SYSTEM = 2 } db_
         va_end(__ap);                                                                              \
                                                                                                    \
         /*								\
-	 * If the application specified a file descriptor, write to it.	\
-	 * If we wrote to neither the application's callback routine or	\
-	 * its file descriptor, and it's an application error message	\
-	 * using {DbEnv,Db}.{err,errx} or the application has never	\
-	 * configured an output channel, default by writing to stderr.	\
-	 */                                                                                \
+     * If the application specified a file descriptor, write to it.	\
+     * If we wrote to neither the application's callback routine or	\
+     * its file descriptor, and it's an application error message	\
+     * using {DbEnv,Db}.{err,errx} or the application has never	\
+     * configured an output channel, default by writing to stderr.	\
+     */                                                                                \
         va_start(__ap, fmt);                                                                       \
         if ((dbenv) == NULL || (dbenv)->db_errfile != NULL ||                                      \
             ((dbenv)->db_errcall == NULL &&                                                        \
@@ -100,12 +100,12 @@ typedef enum { DB_ERROR_NOT_SET = 0, DB_ERROR_SET = 1, DB_ERROR_SYSTEM = 2 } db_
         va_end(__ap);                                                                              \
                                                                                                    \
         /*								\
-	 * If the application specified a file descriptor, write to it.	\
-	 * If we wrote to neither the application's callback routine or	\
-	 * its file descriptor, and it's an application error message	\
-	 * using {DbEnv,Db}.{err,errx} or the application has never	\
-	 * configured an output channel, default by writing to stderr.	\
-	 */                                                                                \
+     * If the application specified a file descriptor, write to it.	\
+     * If we wrote to neither the application's callback routine or	\
+     * its file descriptor, and it's an application error message	\
+     * using {DbEnv,Db}.{err,errx} or the application has never	\
+     * configured an output channel, default by writing to stderr.	\
+     */                                                                                \
         va_start(__ap);                                                                            \
         if ((dbenv) == NULL || (dbenv)->db_errfile != NULL ||                                      \
             ((dbenv)->db_errcall == NULL &&                                                        \
@@ -126,10 +126,10 @@ typedef enum { DB_ERROR_NOT_SET = 0, DB_ERROR_SET = 1, DB_ERROR_SYSTEM = 2 } db_
         va_end(__ap);                                                                              \
                                                                                                    \
         /*								\
-	 * If the application specified a file descriptor, write to it.	\
-	 * If we wrote to neither the application's callback routine or	\
-	 * its file descriptor, write to stdout.			\
-	 */                                                                                \
+     * If the application specified a file descriptor, write to it.	\
+     * If we wrote to neither the application's callback routine or	\
+     * its file descriptor, write to stdout.			\
+     */                                                                                \
         va_start(__ap, fmt);                                                                       \
         if ((dbenv) == NULL || (dbenv)->db_msgfile != NULL || (dbenv)->db_msgcall == NULL) {       \
             __db_msgfile(dbenv, fmt, __ap);                                                        \
@@ -148,10 +148,10 @@ typedef enum { DB_ERROR_NOT_SET = 0, DB_ERROR_SET = 1, DB_ERROR_SYSTEM = 2 } db_
         va_end(__ap);                                                                              \
                                                                                                    \
         /*								\
-	 * If the application specified a file descriptor, write to it.	\
-	 * If we wrote to neither the application's callback routine or	\
-	 * its file descriptor, write to stdout.			\
-	 */                                                                                \
+     * If the application specified a file descriptor, write to it.	\
+     * If we wrote to neither the application's callback routine or	\
+     * its file descriptor, write to stdout.			\
+     */                                                                                \
         va_start(__ap);                                                                            \
         if ((dbenv) == NULL || (dbenv)->db_msgfile != NULL || (dbenv)->db_msgcall == NULL) {       \
             __db_msgfile(dbenv, fmt, __ap);                                                        \

@@ -28,10 +28,10 @@ void __os_stack(ENV *env)
     char **strings;
 
     /*
-	 * Solaris and the GNU C library support this interface.  Solaris
-	 * has additional interfaces (printstack and walkcontext), I don't
-	 * know if they offer any additional value or not.
-	 */
+     * Solaris and the GNU C library support this interface.  Solaris
+     * has additional interfaces (printstack and walkcontext), I don't
+     * know if they offer any additional value or not.
+     */
     size = backtrace(array, sizeof(array) / sizeof(array[0]));
     strings = backtrace_symbols(array, size);
 

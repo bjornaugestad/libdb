@@ -97,10 +97,10 @@ static int open_env(DB_ENV **dbenvp, uint32_t extra, int want_direct, int *unsup
     dbenv->set_errfile(dbenv, stderr);
     dbenv->set_errpfx(dbenv, "p3_durable");
     /*
-	 * A small log buffer forces MANY __log_write calls at arbitrary
-	 * offsets, which is the code path under test.  A large buffer would let
-	 * most records accumulate and hide the partial-block cases.
-	 */
+     * A small log buffer forces MANY __log_write calls at arbitrary
+     * offsets, which is the code path under test.  A large buffer would let
+     * most records accumulate and hide the partial-block cases.
+     */
     (void)dbenv->set_lg_bsize(dbenv, 32 * 1024);
     (void)dbenv->set_cachesize(dbenv, 0, 4 * 1024 * 1024, 1);
 
@@ -189,9 +189,9 @@ static int m_writer(const char *name, int n)
             return 1;
         }
         /*
-		 * DB_TXN_SYNC: this commit is acked durable.  If the record is
-		 * not there after the crash, the library lied.
-		 */
+         * DB_TXN_SYNC: this commit is acked durable.  If the record is
+         * not there after the crash, the library lied.
+         */
         if ((ret = txn->commit(txn, DB_TXN_SYNC)) != 0) {
             verdict(name, "FAIL", "commit %d: %s", i, db_strerror(ret));
             return 1;
@@ -205,9 +205,9 @@ static int m_writer(const char *name, int n)
             "DB_LOG_DIRECT; exiting without close or checkpoint",
             n);
     /*
-	 * _exit, not exit: no atexit handler, no flush of library state.  The
-	 * process dies exactly as a crash would leave it.
-	 */
+     * _exit, not exit: no atexit handler, no flush of library state.  The
+     * process dies exactly as a crash would leave it.
+     */
     _exit(0);
 }
 
@@ -226,9 +226,9 @@ static int m_verify(const char *name, int n)
     dbenv = NULL;
     dbp = NULL;
     /*
-	 * Recover with the flag ON: the recovery READ path must also cope with
-	 * the log this fix produced (padding past the frontier included).
-	 */
+     * Recover with the flag ON: the recovery READ path must also cope with
+     * the log this fix produced (padding past the frontier included).
+     */
     if ((ret = open_env(&dbenv, DB_RECOVER, 1, &unsupp)) != 0) {
         if (unsupp) {
             verdict(name, "SKIP", "no O_DIRECT support");
@@ -379,10 +379,10 @@ static int m_group(const char *name, int want_direct)
     }
     ncommit = NTHREADS * PER_THREAD;
     /*
-	 * Machine-readable for the runner's cross-arm comparison.  scount is
-	 * the fsync count; maxcommitperflush is how many commits one fsync
-	 * satisfied at best.
-	 */
+     * Machine-readable for the runner's cross-arm comparison.  scount is
+     * the fsync count; maxcommitperflush is how many commits one fsync
+     * satisfied at best.
+     */
     printf("GROUP commits=%d st_scount=%lu st_wcount=%lu "
            "st_maxcommitperflush=%lu st_mincommitperflush=%lu\n",
            ncommit, (u_long)sp->st_scount, (u_long)sp->st_wcount, (u_long)sp->st_maxcommitperflush,

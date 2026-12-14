@@ -125,12 +125,12 @@ static void *worker(void *a)
             ret = 0;
         if (ret != 0 && ret != DB_NOTFOUND) {
             /*
-			 * Count, do not abort the run: an SSI reader can legally
-			 * get DB_SNAPSHOT_UNSAFE / DEADLOCK.  A nonzero errs
-			 * column is the anti-vacuity signal for this benchmark
-			 * (a run that errors on every op would otherwise post a
-			 * flattering ops/sec).
-			 */
+             * Count, do not abort the run: an SSI reader can legally
+             * get DB_SNAPSHOT_UNSAFE / DEADLOCK.  A nonzero errs
+             * column is the anti-vacuity signal for this benchmark
+             * (a run that errors on every op would otherwise post a
+             * flattering ops/sec).
+             */
             t->errs++;
             if (t->errs < 4)
                 env->err(env, ret, "get k=%u", kb);
@@ -156,14 +156,14 @@ static int open_handle(uint32_t extra, DB **dbp)
     if ((ret = db_create(dbp, env, 0)) != 0)
         return ret;
     /*
-	 * DB_AUTO_COMMIT is required here even though the handle only reads: the
-	 * open itself must be transactional or the handle is non-transactional,
-	 * and then every txn-bearing get returns EINVAL ("Transaction specified
-	 * for a non-transactional database") and DB_MULTIVERSION is refused
-	 * outright.  Without it four of six arms posted ops/sec=0 with errs=500k
-	 * -- which is exactly what the errs column and the total==0 abort exist
-	 * to catch.
-	 */
+     * DB_AUTO_COMMIT is required here even though the handle only reads: the
+     * open itself must be transactional or the handle is non-transactional,
+     * and then every txn-bearing get returns EINVAL ("Transaction specified
+     * for a non-transactional database") and DB_MULTIVERSION is refused
+     * outright.  Without it four of six arms posted ops/sec=0 with errs=500k
+     * -- which is exactly what the errs column and the total==0 abort exist
+     * to catch.
+     */
     return (
         (*dbp)->open(*dbp, NULL, "rdl.db", NULL, DB_BTREE, DB_THREAD | DB_AUTO_COMMIT | extra, 0));
 }
@@ -219,9 +219,9 @@ static void run(int nthreads, double secs)
     dur = now_sec() - t0;
 
     /*
-	 * Anti-vacuity: an arm where every op errored would post ops/sec=0 with a
-	 * clean-looking counter row.  Refuse to report it.
-	 */
+     * Anti-vacuity: an arm where every op errored would post ops/sec=0 with a
+     * clean-looking counter row.  Refuse to report it.
+     */
     if (total == 0) {
         fprintf(stderr, "FAIL arm measured nothing: 0 ops, %llu errs\n", (unsigned long long)errs);
         exit(1);
@@ -303,7 +303,7 @@ int main(int argc, char **argv)
     }
 
     /* Bulk load on a plain handle: a DB_MULTIVERSION load would retain
-	 * versions of every page and measure version-chain walking instead. */
+     * versions of every page and measure version-chain walking instead. */
     if ((ret = db_create(&db, env, 0)) != 0) {
         env->err(env, ret, "db_create");
         return 1;

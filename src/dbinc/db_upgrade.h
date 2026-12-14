@@ -47,8 +47,8 @@ typedef struct _btmeta31 {
     uint32_t root;   /* 88-92: Root page. */
 
     /*
-	 * Minimum page size is 128.
-	 */
+     * Minimum page size is 128.
+     */
 } BTMETA31;
 
 /************************************************************************
@@ -68,8 +68,8 @@ typedef struct _hashmeta31 {
     uint32_t spares[NCACHED];
 
     /*
-	 * Minimum page size is 256.
-	 */
+     * Minimum page size is 256.
+     */
 } HMETA31;
 
 /*
@@ -87,8 +87,8 @@ typedef struct _qmeta31 {
     uint32_t rec_page;    /* 92-95: Records Per Page. */
 
     /*
-	 * Minimum page size is 128.
-	 */
+     * Minimum page size is 128.
+     */
 } QMETA31;
 /* Structures from the 3.2 release */
 typedef struct _qmeta32 {
@@ -102,8 +102,8 @@ typedef struct _qmeta32 {
     uint32_t page_ext;    /* 92-95: Pages per extent */
 
     /*
-	 * Minimum page size is 128.
-	 */
+     * Minimum page size is 128.
+     */
 } QMETA32;
 
 /* Structures from the 3.0 release */
@@ -136,8 +136,8 @@ typedef struct _btmeta30 {
     uint32_t root;   /* 72-75: Root page. */
 
     /*
-	 * Minimum page size is 128.
-	 */
+     * Minimum page size is 128.
+     */
 } BTMETA30;
 
 /************************************************************************
@@ -157,8 +157,8 @@ typedef struct _hashmeta30 {
     uint32_t spares[NCACHED30];
 
     /*
-	 * Minimum page size is 256.
-	 */
+     * Minimum page size is 256.
+     */
 } HMETA30;
 
 /************************************************************************
@@ -179,8 +179,8 @@ typedef struct _qmeta30 {
     uint32_t rec_page;    /* 76-79: Records Per Page. */
 
     /*
-	 * Minimum page size is 128.
-	 */
+     * Minimum page size is 128.
+     */
 } QMETA30;
 
 /* Structures from Release 2.x */
@@ -238,8 +238,8 @@ typedef struct hashhdr { /* Disk resident portion */
     uint8_t uid[DB_FILE_ID_LEN];
 
     /*
-	 * Minimum page size is 256.
-	 */
+     * Minimum page size is 256.
+     */
 } HASHHDR;
 
 #if defined(__cplusplus)

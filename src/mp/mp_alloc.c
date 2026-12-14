@@ -64,28 +64,28 @@ int __memp_alloc(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, size_t len, rof
 
 #ifdef HAVE_DST
     /*
-	 * BUGGIFY mp.alloc_aggressive: start the buffer-pool scan in
-	 * AGGRESSIVE mode instead of ramping into it only after a full
-	 * sweep frees nothing.  Aggressive means "consider buffers of any
-	 * warmth, one per bucket" -- a strict SUPERSET of the normal
-	 * second-chance scan, so it still only ever evicts a legally
-	 * evictable buffer; it just picks victims more eagerly, stressing
-	 * the write-back / re-read path that a lazy cache rarely exercises.
-	 * aggressive==1 is the mildest level (its switch arm is a plain
-	 * break), so no sync/yield is forced here -- purely a scan-policy
-	 * change, never a correctness change.
-	 */
+     * BUGGIFY mp.alloc_aggressive: start the buffer-pool scan in
+     * AGGRESSIVE mode instead of ramping into it only after a full
+     * sweep frees nothing.  Aggressive means "consider buffers of any
+     * warmth, one per bucket" -- a strict SUPERSET of the normal
+     * second-chance scan, so it still only ever evicts a legally
+     * evictable buffer; it just picks victims more eagerly, stressing
+     * the write-back / re-read path that a lazy cache rarely exercises.
+     * aggressive==1 is the mildest level (its switch arm is a plain
+     * break), so no sync/yield is forced here -- purely a scan-policy
+     * change, never a correctness change.
+     */
     if (DB_BUGGIFY(BUGGIFY_MP_ALLOC_AGGRESSIVE))
         aggressive = 1;
 #endif
 
     /*
-	 * If we're allocating a buffer, and the one we're discarding is the
-	 * same size, we don't want to waste the time to re-integrate it into
-	 * the shared memory free list.  If the DB_MPOOLFILE argument isn't
-	 * NULL, we'll compare the underlying page sizes of the two buffers
-	 * before free-ing and re-allocating buffers.
-	 */
+     * If we're allocating a buffer, and the one we're discarding is the
+     * same size, we don't want to waste the time to re-integrate it into
+     * the shared memory free list.  If the DB_MPOOLFILE argument isn't
+     * NULL, we'll compare the underlying page sizes of the two buffers
+     * before free-ing and re-allocating buffers.
+     */
     if (mfp != NULL) {
         len = SSZA(BH, buf) + mfp->pagesize;
         /* Add space for alignment padding for MVCC diagnostics. */
@@ -97,21 +97,21 @@ int __memp_alloc(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, size_t len, rof
     MPOOL_REGION_LOCK(env, infop);
 
     /*
-	 * First we try to allocate from free memory.  If that fails, scan the
-	 * buffer pool to find buffers with low priorities.  We consider small
-	 * sets of hash buckets each time to limit the amount of work needing
-	 * to be done.  This approximates LRU, but not very well.  We either
-	 * find a buffer of the same size to use, or we will free 3 times what
-	 * we need in the hopes it will coalesce into a contiguous chunk of the
-	 * right size.  In the latter case we branch back here and try again.
-	 */
+     * First we try to allocate from free memory.  If that fails, scan the
+     * buffer pool to find buffers with low priorities.  We consider small
+     * sets of hash buckets each time to limit the amount of work needing
+     * to be done.  This approximates LRU, but not very well.  We either
+     * find a buffer of the same size to use, or we will free 3 times what
+     * we need in the hopes it will coalesce into a contiguous chunk of the
+     * right size.  In the latter case we branch back here and try again.
+     */
 alloc:
     if ((ret = __env_alloc(infop, len, &p)) == 0) {
         if (mfp != NULL) {
             /*
-			 * For MVCC diagnostics, align the pointer so that the
-			 * buffer starts on a page boundary.
-			 */
+             * For MVCC diagnostics, align the pointer so that the
+             * buffer starts on a page boundary.
+             */
             MVCC_BHALIGN(p);
             bhp = (BH *)p;
 
@@ -129,11 +129,11 @@ found:
         *(void **)retp = p;
 
         /*
-		 * Update the search statistics.
-		 *
-		 * We're not holding the region locked here, these statistics
-		 * can't be trusted.
-		 */
+         * Update the search statistics.
+         *
+         * We're not holding the region locked here, these statistics
+         * can't be trusted.
+         */
 #ifdef HAVE_STATISTICS
         total_buckets += buckets;
         if (total_buckets != 0) {
@@ -160,29 +160,29 @@ found:
 
 search:
     /*
-	 * CLOCK replacement: consider buffers of any warmth.  The hash-bucket
-	 * scan below ages (decrements) each unreferenced singleton it passes and
-	 * frees one whose warmth has reached 0 (second chance); when aggressive,
-	 * it frees the coldest buffer it can find regardless of warmth.
-	 */
+     * CLOCK replacement: consider buffers of any warmth.  The hash-bucket
+     * scan below ages (decrements) each unreferenced singleton it passes and
+     * frees one whose warmth has reached 0 (second chance); when aggressive,
+     * it frees the coldest buffer it can find regardless of warmth.
+     */
     high_priority = MPOOL_CLOCK_MAX + 1;
 
     ret = 0;
     MAX_LSN(oldest_reader);
 
     /*
-	 * We re-attempt the allocation every time we've freed 3 times what
-	 * we need.  Reset our free-space counter.
-	 */
+     * We re-attempt the allocation every time we've freed 3 times what
+     * we need.  Reset our free-space counter.
+     */
     freed_space = 0;
     total_buckets += buckets;
     buckets = 0;
 
     /*
-	 * Walk the hash buckets and find the next two with potentially useful
-	 * buffers.  Free the buffer with the lowest priority from the buckets'
-	 * chains.
-	 */
+     * Walk the hash buckets and find the next two with potentially useful
+     * buffers.  Free the buffer with the lowest priority from the buckets'
+     * chains.
+     */
     for (;;) {
         /* All pages have been freed, make one last try */
         if (c_mp->pages == 0)
@@ -196,37 +196,37 @@ search:
         }
 
         /*
-		 * The failure mode is when there are too many buffers we can't
-		 * write or there's not enough memory in the system to support
-		 * the number of pinned buffers.
-		 *
-		 * Get aggressive if we've reviewed the entire cache without
-		 * freeing the needed space.  (The code resets "aggressive"
-		 * when we free any space.)  Aggressive means:
-		 *
-		 * a: set a flag to attempt to flush high priority buffers as
-		 *    well as other buffers.
-		 * b: look at a buffer in every hash bucket rather than choose
-		 *    the more preferable of two.
-		 * c: start to think about giving up.
-		 *
-		 * If we get here three or more times, sync the mpool to force
-		 * out queue extent pages.  While we might not have enough
-		 * space for what we want and flushing is expensive, why not?
-		 * Then sleep for a second, hopefully someone else will run and
-		 * free up some memory.
-		 *
-		 * Always try to allocate memory too, in case some other thread
-		 * returns its memory to the region.
-		 *
-		 * We don't have any way to know an allocation has no way to
-		 * succeed.  Fail if no pages are returned to the cache after
-		 * we've been trying for a relatively long time.
-		 *
-		 * !!!
-		 * This test ignores pathological cases like no buffers in the
-		 * system -- we check for that early on, so it isn't possible.
-		 */
+         * The failure mode is when there are too many buffers we can't
+         * write or there's not enough memory in the system to support
+         * the number of pinned buffers.
+         *
+         * Get aggressive if we've reviewed the entire cache without
+         * freeing the needed space.  (The code resets "aggressive"
+         * when we free any space.)  Aggressive means:
+         *
+         * a: set a flag to attempt to flush high priority buffers as
+         *    well as other buffers.
+         * b: look at a buffer in every hash bucket rather than choose
+         *    the more preferable of two.
+         * c: start to think about giving up.
+         *
+         * If we get here three or more times, sync the mpool to force
+         * out queue extent pages.  While we might not have enough
+         * space for what we want and flushing is expensive, why not?
+         * Then sleep for a second, hopefully someone else will run and
+         * free up some memory.
+         *
+         * Always try to allocate memory too, in case some other thread
+         * returns its memory to the region.
+         *
+         * We don't have any way to know an allocation has no way to
+         * succeed.  Fail if no pages are returned to the cache after
+         * we've been trying for a relatively long time.
+         *
+         * !!!
+         * This test ignores pathological cases like no buffers in the
+         * system -- we check for that early on, so it isn't possible.
+         */
         if (buckets++ == c_mp->htab_buckets) {
             if (freed_space > 0)
                 goto alloc;
@@ -234,10 +234,10 @@ search:
 
             aggressive++;
             /*
-			 * Once aggressive, we consider all buffers. Setting the
-			 * ceiling above MPOOL_CLOCK_MAX lets us still select a
-			 * victim even if every buffer is at maximum warmth.
-			 */
+             * Once aggressive, we consider all buffers. Setting the
+             * ceiling above MPOOL_CLOCK_MAX lets us still select a
+             * victim even if every buffer is at maximum warmth.
+             */
             high_priority = MPOOL_CLOCK_MAX + 1;
             PERFMON4(env, mpool, alloc_wrap, len, infop->id, aggressive, c_mp->put_counter);
             switch (aggressive) {
@@ -266,11 +266,11 @@ search:
         }
 
         /*
-		 * Skip empty buckets.
-		 *
-		 * We can check for empty buckets before locking the hash
-		 * bucket as we only care if the pointer is zero or non-zero.
-		 */
+         * Skip empty buckets.
+         *
+         * We can check for empty buckets before locking the hash
+         * bucket as we only care if the pointer is zero or non-zero.
+         */
         if (SH_TAILQ_FIRST(&hp->hash_bucket, __bh) == NULL)
             continue;
 
@@ -288,26 +288,26 @@ search:
         b_lock = 0;
 
         /*
-		 * Find a buffer we can use.
-		 *
-		 * We use the lowest-LRU singleton buffer if we find one and
-		 * it's better than the result of another hash bucket we've
-		 * reviewed.  We do not use a buffer which has a priority
-		 * greater than high_priority unless we are being aggressive.
-		 *
-		 * With MVCC buffers, the situation is more complicated: we
-		 * don't want to free a buffer out of the middle of an MVCC
-		 * chain, since that requires I/O.  So, walk the buffers,
-		 * looking for an obsolete buffer at the end of an MVCC chain.
-		 * Once a buffer becomes obsolete, its warmth is
-		 * irrelevant because that version can never be accessed again.
-		 *
-		 * If we don't find any obsolete MVCC buffers, we will get
-		 * aggressive, and in that case consider the lowest priority
-		 * buffer within a chain.
-		 *
-		 * Ignore referenced buffers, we can't get rid of them.
-		 */
+         * Find a buffer we can use.
+         *
+         * We use the lowest-LRU singleton buffer if we find one and
+         * it's better than the result of another hash bucket we've
+         * reviewed.  We do not use a buffer which has a priority
+         * greater than high_priority unless we are being aggressive.
+         *
+         * With MVCC buffers, the situation is more complicated: we
+         * don't want to free a buffer out of the middle of an MVCC
+         * chain, since that requires I/O.  So, walk the buffers,
+         * looking for an obsolete buffer at the end of an MVCC chain.
+         * Once a buffer becomes obsolete, its warmth is
+         * irrelevant because that version can never be accessed again.
+         *
+         * If we don't find any obsolete MVCC buffers, we will get
+         * aggressive, and in that case consider the lowest priority
+         * buffer within a chain.
+         *
+         * Ignore referenced buffers, we can't get rid of them.
+         */
 retry_search:
         bhp = NULL;
         bucket_priority = high_priority;
@@ -315,12 +315,12 @@ retry_search:
         SH_TAILQ_FOREACH(current_bhp, &hp->hash_bucket, hq, __bh)
         {
             /*
-			 * First, do the standard LRU check for singletons.
-			 * We can use the buffer if it is unreferenced, has a
-			 * priority that isn't too high (unless we are
-			 * aggressive), and is better than the best candidate
-			 * we have found so far in this bucket.
-			 */
+             * First, do the standard LRU check for singletons.
+             * We can use the buffer if it is unreferenced, has a
+             * priority that isn't too high (unless we are
+             * aggressive), and is better than the best candidate
+             * we have found so far in this bucket.
+             */
             if (SH_CHAIN_SINGLETON(current_bhp, vc)) {
                 uint32_t warmth;
 
@@ -329,19 +329,19 @@ retry_search:
                 buffers++;
                 warmth = current_bhp->priority;
                 /*
-				 * COOL-first, scan-resistant selection.  In the
-				 * normal (non-aggressive) sweep we only touch the
-				 * COOL band: a HOT-band buffer is protected (not
-				 * aged, not selected), a COOL buffer above 0 is
-				 * aged one step (second chance), and a buffer at
-				 * warmth 0 is the victim.  A scan keeps supplying
-				 * warmth-0 COOL pages, so the hot working set is
-				 * never aged out from under it.  When aggressive
-				 * (a full sweep found no COOL victim) we consider
-				 * and age every buffer, cooling the hot band too.
-				 * The warmth store races benignly with concurrent
-				 * puts, the same tolerance the old LRU had.
-				 */
+                 * COOL-first, scan-resistant selection.  In the
+                 * normal (non-aggressive) sweep we only touch the
+                 * COOL band: a HOT-band buffer is protected (not
+                 * aged, not selected), a COOL buffer above 0 is
+                 * aged one step (second chance), and a buffer at
+                 * warmth 0 is the victim.  A scan keeps supplying
+                 * warmth-0 COOL pages, so the hot working set is
+                 * never aged out from under it.  When aggressive
+                 * (a full sweep found no COOL victim) we consider
+                 * and age every buffer, cooling the hot band too.
+                 * The warmth store races benignly with concurrent
+                 * puts, the same tolerance the old LRU had.
+                 */
                 if (!aggressive) {
                     if (warmth >= MPOOL_CLOCK_HOT)
                         continue;
@@ -363,10 +363,10 @@ retry_search:
             }
 
             /*
-			 * For MVCC buffers, walk through the chain.  If we are
-			 * aggressive, choose the best candidate from within
-			 * the chain for freezing.
-			 */
+             * For MVCC buffers, walk through the chain.  If we are
+             * aggressive, choose the best candidate from within
+             * the chain for freezing.
+             */
             for (mvcc_bhp = oldest_bhp = current_bhp; mvcc_bhp != NULL;
                  oldest_bhp = mvcc_bhp, mvcc_bhp = SH_CHAIN_PREV(mvcc_bhp, vc, __bh)) {
                 DB_ASSERT(env, mvcc_bhp != SH_CHAIN_PREV(mvcc_bhp, vc, __bh));
@@ -383,12 +383,12 @@ retry_search:
             }
 
             /*
-			 * oldest_bhp is the last buffer on the MVCC chain, and
-			 * an obsolete buffer at the end of the MVCC chain gets
-			 * used without further search. Before checking for
-			 * obsolescence, update the cached oldest reader LSN in
-			 * the bucket if it is older than call's oldest_reader.
-			 */
+             * oldest_bhp is the last buffer on the MVCC chain, and
+             * an obsolete buffer at the end of the MVCC chain gets
+             * used without further search. Before checking for
+             * obsolescence, update the cached oldest reader LSN in
+             * the bucket if it is older than call's oldest_reader.
+             */
             if (BH_REFCOUNT(oldest_bhp) != 0)
                 continue;
 
@@ -417,20 +417,20 @@ retry_search:
         }
 
         /*
-		 * bhp is either NULL or the best candidate buffer.
-		 * We'll use the chosen buffer only if we have compared its
-		 * priority against one chosen from another hash bucket.
-		 */
+         * bhp is either NULL or the best candidate buffer.
+         * We'll use the chosen buffer only if we have compared its
+         * priority against one chosen from another hash bucket.
+         */
         if (bhp == NULL)
             goto next_hb;
 
         priority = bhp->priority;
 
         /*
-		 * Compare two hash buckets and select the one with the lower
-		 * priority. Performance testing showed looking at two improves
-		 * the LRU-ness and looking at more only does a little better.
-		 */
+         * Compare two hash buckets and select the one with the lower
+         * priority. Performance testing showed looking at two improves
+         * the LRU-ness and looking at more only does a little better.
+         */
         if (hp_saved == NULL) {
             hp_saved = hp;
             priority_saved = priority;
@@ -438,30 +438,30 @@ retry_search:
         }
 
         /*
-		 * If the buffer we just found is a better choice than our
-		 * previous choice, use it.
-		 *
-		 * If the previous choice was better, pretend we're moving
-		 * from this hash bucket to the previous one and re-do the
-		 * search.
-		 *
-		 * We don't worry about simply swapping between two buckets
-		 * because that could only happen if a buffer was removed
-		 * from the chain, or its priority updated.   If a buffer
-		 * is removed from the chain, some other thread has managed
-		 * to discard a buffer, so we're moving forward.  Updating
-		 * a buffer's priority will make it a high-priority buffer,
-		 * so we'll ignore it when we search again, and so we will
-		 * eventually zero in on a buffer to use, or we'll decide
-		 * there are no buffers we can use.
-		 *
-		 * If there's only a single hash bucket with buffers, we'll
-		 * search the bucket once, choose a buffer, walk the entire
-		 * list of buckets and search it again.   In the case of a
-		 * system that's busy, it's possible to imagine a case where
-		 * we'd loop for a long while.  For that reason, and because
-		 * the test is easy, we special case and test for it.
-		 */
+         * If the buffer we just found is a better choice than our
+         * previous choice, use it.
+         *
+         * If the previous choice was better, pretend we're moving
+         * from this hash bucket to the previous one and re-do the
+         * search.
+         *
+         * We don't worry about simply swapping between two buckets
+         * because that could only happen if a buffer was removed
+         * from the chain, or its priority updated.   If a buffer
+         * is removed from the chain, some other thread has managed
+         * to discard a buffer, so we're moving forward.  Updating
+         * a buffer's priority will make it a high-priority buffer,
+         * so we'll ignore it when we search again, and so we will
+         * eventually zero in on a buffer to use, or we'll decide
+         * there are no buffers we can use.
+         *
+         * If there's only a single hash bucket with buffers, we'll
+         * search the bucket once, choose a buffer, walk the entire
+         * list of buckets and search it again.   In the case of a
+         * system that's busy, it's possible to imagine a case where
+         * we'd loop for a long while.  For that reason, and because
+         * the test is easy, we special case and test for it.
+         */
         if (priority > priority_saved && hp != hp_saved) {
             MUTEX_UNLOCK(env, hp->mtx_hash);
             hp_tmp = hp_saved;
@@ -476,13 +476,13 @@ retry_search:
         }
 
         /*
-		 * Discard any previously remembered hash bucket, we've got
-		 * a winner.
-		 */
+         * Discard any previously remembered hash bucket, we've got
+         * a winner.
+         */
 this_buffer: /*
-		 * Discard any previously remembered hash bucket, we've got
-		 * a winner.
-		 */
+         * Discard any previously remembered hash bucket, we've got
+         * a winner.
+         */
         hp_saved = NULL;
 
         /* Drop the hash mutex and lock the buffer exclusively. */
@@ -507,18 +507,18 @@ this_buffer: /*
             goto next_hb;
 
         /*
-		 * RFC 0007 phase 1: an optimistic reader holds no ref, so
-		 * BH_REFCOUNT above does not see it.  Its per-thread pin record
-		 * does.  BH_SET_EXCLUSIVE above already bumped the generation
-		 * and marked the frame in flux, and it did so with a fence, so
-		 * the order is: bump, then scan.  A reader that publishes its
-		 * pin before the bump is seen here; one that publishes after
-		 * the bump fails validation.  Neither can slip through.
-		 *
-		 * O(threads) and off the hot path, but eviction is not rare
-		 * under memory pressure -- see the measurement in
-		 * test/bench/OPTIMISTIC-READS-2026-09.md.
-		 */
+         * RFC 0007 phase 1: an optimistic reader holds no ref, so
+         * BH_REFCOUNT above does not see it.  Its per-thread pin record
+         * does.  BH_SET_EXCLUSIVE above already bumped the generation
+         * and marked the frame in flux, and it did so with a fence, so
+         * the order is: bump, then scan.  A reader that publishes its
+         * pin before the bump is seen here; one that publishes after
+         * the bump fails validation.  Neither can slip through.
+         *
+         * O(threads) and off the hot path, but eviction is not rare
+         * under memory pressure -- see the measurement in
+         * test/bench/OPTIMISTIC-READS-2026-09.md.
+         */
         if (__memp_bh_pinned(env, infop, bhp))
             goto next_hb;
 
@@ -534,12 +534,12 @@ this_buffer: /*
             DB_ASSERT(env, atomic_read(&bhp->ref) > 0);
 
             /*
-			 * If a write fails for any reason, we can't proceed.
-			 *
-			 * If there's a write error and we're having problems
-			 * finding something to allocate, avoid selecting this
-			 * buffer again by maximizing its priority.
-			 */
+             * If a write fails for any reason, we can't proceed.
+             *
+             * If there's a write error and we're having problems
+             * finding something to allocate, avoid selecting this
+             * buffer again by maximizing its priority.
+             */
             if (ret != 0) {
                 if (ret != EPERM && ret != EAGAIN) {
                     write_error++;
@@ -559,9 +559,9 @@ this_buffer: /*
         }
 
         /*
-		 * Freeze this buffer, if necessary.  That is, if the buffer is
-		 * part of an MVCC chain and could be required by a reader.
-		 */
+         * Freeze this buffer, if necessary.  That is, if the buffer is
+         * part of an MVCC chain and could be required by a reader.
+         */
         if (SH_CHAIN_HASPREV(bhp, vc) || (SH_CHAIN_HASNEXT(bhp, vc) && !obsolete)) {
             if (!aggressive || F_ISSET(bhp, BH_DIRTY | BH_FROZEN))
                 goto next_hb;
@@ -586,30 +586,30 @@ this_buffer: /*
         h_locked = 1;
 
         /*
-		 * We released the hash bucket lock while doing I/O, so another
-		 * thread may have acquired this buffer and incremented the ref
-		 * count or dirtied the buffer or installed a new version after
-		 * we wrote it, in which case we can't have it.
-		 */
+         * We released the hash bucket lock while doing I/O, so another
+         * thread may have acquired this buffer and incremented the ref
+         * count or dirtied the buffer or installed a new version after
+         * we wrote it, in which case we can't have it.
+         */
         if (BH_REFCOUNT(bhp) != 1 || F_ISSET(bhp, BH_DIRTY) ||
             (SH_CHAIN_HASNEXT(bhp, vc) && SH_CHAIN_NEXTP(bhp, vc, __bh)->td_off != bhp->td_off &&
              !BH_OBSOLETE(bhp, hp->old_reader, vlsn)))
             goto next_hb;
 
         /*
-		 * If the buffer is frozen, thaw it and look for another one
-		 * we can use. (Calling __memp_bh_freeze above will not
-		 * mark bhp BH_FROZEN.)
-		 */
+         * If the buffer is frozen, thaw it and look for another one
+         * we can use. (Calling __memp_bh_freeze above will not
+         * mark bhp BH_FROZEN.)
+         */
         if (F_ISSET(bhp, BH_FROZEN)) {
             DB_ASSERT(env, obsolete || SH_CHAIN_SINGLETON(bhp, vc));
             DB_ASSERT(env, BH_REFCOUNT(bhp) > 0);
             if (!F_ISSET(bhp, BH_THAWED)) {
                 /*
-				 * This call releases the hash bucket mutex.
-				 * We're going to retry the search, so we need
-				 * to re-lock it.
-				 */
+                 * This call releases the hash bucket mutex.
+                 * We're going to retry the search, so we need
+                 * to re-lock it.
+                 */
                 if ((ret = __memp_bh_thaw(dbmp, infop, hp, bhp, NULL)) != 0)
                     return ret;
                 MUTEX_READLOCK(env, hp->mtx_hash);
@@ -634,11 +634,11 @@ this_buffer: /*
         else
             STAT_INC(env, mpool, clean_eviction, c_mp->stat.st_ro_evict, infop->id);
         /*
-		 * If we need some empty buffer headers for freezing, turn the
-		 * buffer we've found into frozen headers and put them on the
-		 * free list.  Only reset alloc_freeze if we've actually
-		 * allocated some frozen buffer headers.
-		 */
+         * If we need some empty buffer headers for freezing, turn the
+         * buffer we've found into frozen headers and put them on the
+         * free list.  Only reset alloc_freeze if we've actually
+         * allocated some frozen buffer headers.
+         */
         if (alloc_freeze) {
             if ((ret = __memp_bhfree(dbmp, infop, bh_mfp, hp, bhp, 0)) != 0)
                 return ret;
@@ -665,10 +665,10 @@ this_buffer: /*
         }
 
         /*
-		 * Check to see if the buffer is the size we're looking for.
-		 * If so, we can simply reuse it.  Otherwise, free the buffer
-		 * and its space and keep looking.
-		 */
+         * Check to see if the buffer is the size we're looking for.
+         * If so, we can simply reuse it.  Otherwise, free the buffer
+         * and its space and keep looking.
+         */
         if (mfp != NULL && mfp->pagesize == bh_mfp->pagesize) {
             if ((ret = __memp_bhfree(dbmp, infop, bh_mfp, hp, bhp, 0)) != 0)
                 return ret;
@@ -686,10 +686,10 @@ this_buffer: /*
         write_error = 0;
 
         /*
-		 * Unlock this buffer and re-acquire the region lock. If
-		 * we're reaching here as a result of calling memp_bhfree, the
-		 * buffer lock has already been discarded.
-		 */
+         * Unlock this buffer and re-acquire the region lock. If
+         * we're reaching here as a result of calling memp_bhfree, the
+         * buffer lock has already been discarded.
+         */
         if (0) {
 next_hb:
             if (bhp != NULL) {
@@ -707,11 +707,11 @@ next_hb:
         MPOOL_REGION_LOCK(env, infop);
 
         /*
-		 * Retry the allocation as soon as we've freed up sufficient
-		 * space.  We're likely to have to coalesce of memory to
-		 * satisfy the request, don't try until it's likely (possible?)
-		 * we'll succeed.
-		 */
+         * Retry the allocation as soon as we've freed up sufficient
+         * space.  We're likely to have to coalesce of memory to
+         * satisfy the request, don't try until it's likely (possible?)
+         * we'll succeed.
+         */
         if (freed_space >= 3 * len)
             goto alloc;
     }
@@ -784,12 +784,12 @@ int __memp_purge_obsolete(ENV *env)
     ZERO_LSN(vlsn);
 
     /*
-	 * The visibility frontier.  A version is reclaimable only if the
-	 * next-newer version is already visible to this LSN -- i.e. no active
-	 * reader could ever see the older version.  Computed once; each bucket
-	 * advances its cached hp->old_reader toward it under mtx_hash, mirroring
-	 * __memp_alloc.
-	 */
+     * The visibility frontier.  A version is reclaimable only if the
+     * next-newer version is already visible to this LSN -- i.e. no active
+     * reader could ever see the older version.  Computed once; each bucket
+     * advances its cached hp->old_reader toward it under mtx_hash, mirroring
+     * __memp_alloc.
+     */
     if ((ret = __txn_oldest_reader(env, &oldest_reader)) != 0)
         return ret;
 
@@ -806,19 +806,19 @@ retry_bucket:
             MUTEX_LOCK(env, hp->mtx_hash);
 
             /*
-			 * Advance this bucket's cached oldest-reader LSN toward
-			 * the frontier -- never past it.  Same guarded advance
-			 * __memp_alloc performs.
-			 */
+             * Advance this bucket's cached oldest-reader LSN toward
+             * the frontier -- never past it.  Same guarded advance
+             * __memp_alloc performs.
+             */
             if (LOG_COMPARE(&oldest_reader, &hp->old_reader) > 0)
                 hp->old_reader = oldest_reader;
 
             /*
-			 * Find an obsolete buffer at the END of an MVCC chain --
-			 * the only kind __memp_alloc frees as obsolete.  We free
-			 * at most one per lock acquisition, then re-lock, because
-			 * __memp_bhfree drops mtx_hash while freeing.
-			 */
+             * Find an obsolete buffer at the END of an MVCC chain --
+             * the only kind __memp_alloc frees as obsolete.  We free
+             * at most one per lock acquisition, then re-lock, because
+             * __memp_bhfree drops mtx_hash while freeing.
+             */
             bhp = NULL;
             SH_TAILQ_FOREACH(current_bhp, &hp->hash_bucket, hq, __bh)
             {
@@ -844,12 +844,12 @@ retry_bucket:
             }
 
             /*
-			 * Claim the buffer exclusively, mirroring __memp_alloc:
-			 * take a reference, drop mtx_hash, trylock mtx_buf (never
-			 * block -- a caller may hold locks), re-lock mtx_hash, and
-			 * re-verify the buffer is still the free-able obsolete
-			 * oldest version before calling __memp_bhfree.
-			 */
+             * Claim the buffer exclusively, mirroring __memp_alloc:
+             * take a reference, drop mtx_hash, trylock mtx_buf (never
+             * block -- a caller may hold locks), re-lock mtx_hash, and
+             * re-verify the buffer is still the free-able obsolete
+             * oldest version before calling __memp_bhfree.
+             */
             atomic_inc(env, &bhp->ref);
             MUTEX_UNLOCK(env, hp->mtx_hash);
 
@@ -864,12 +864,12 @@ retry_bucket:
             MUTEX_LOCK(env, hp->mtx_hash);
 
             /*
-			 * Re-verify under both latches: another thread may have
-			 * referenced, dirtied, frozen, extended, or already freed
-			 * (making it a singleton) this buffer, or a new reader may
-			 * have made it no longer obsolete.  Any of those and we
-			 * release and move on -- exactly __memp_alloc's re-checks.
-			 */
+             * Re-verify under both latches: another thread may have
+             * referenced, dirtied, frozen, extended, or already freed
+             * (making it a singleton) this buffer, or a new reader may
+             * have made it no longer obsolete.  Any of those and we
+             * release and move on -- exactly __memp_alloc's re-checks.
+             */
             if (BH_REFCOUNT(bhp) != 1 || F_ISSET(bhp, BH_DIRTY | BH_FROZEN) ||
                 SH_CHAIN_HASPREV(bhp, vc) || !SH_CHAIN_HASNEXT(bhp, vc) ||
                 !BH_OBSOLETE(bhp, hp->old_reader, vlsn)) {
@@ -883,12 +883,12 @@ retry_bucket:
             bh_mfp = R_ADDR(dbmp->reginfo, bhp->mf_offset);
 
             /*
-			 * Free the buffer for real.  __memp_bhfree unlinks it from
-			 * the version chain, calls __txn_remove_buffer (which drops
-			 * the owning detail's mvcc_ref and frees the detail + its
-			 * mvcc_mtx when it reaches 0 -- the reclamation we want),
-			 * releases mtx_hash and mtx_buf, and returns the memory.
-			 */
+             * Free the buffer for real.  __memp_bhfree unlinks it from
+             * the version chain, calls __txn_remove_buffer (which drops
+             * the owning detail's mvcc_ref and frees the detail + its
+             * mvcc_mtx when it reaches 0 -- the reclamation we want),
+             * releases mtx_hash and mtx_buf, and returns the memory.
+             */
             if ((ret = __memp_bhfree(dbmp, infop, bh_mfp, hp, bhp, BH_FREE_FREEMEM)) != 0)
                 return ret;
 
@@ -944,19 +944,19 @@ int __memp_bh_pinned(ENV *env, REGINFO *infop, BH *bhp)
         SH_TAILQ_FOREACH(ip, &htab[i], dbth_links, __db_thread_info)
         {
             /*
-			 * A slot not in use, or one whose thread has left the
-			 * library, cannot be mid-descent.  THREAD_OUT is the
-			 * normal idle state and its pin list must be empty; if
-			 * it is not, the owner died holding pins.
-			 */
+             * A slot not in use, or one whose thread has left the
+             * library, cannot be mid-descent.  THREAD_OUT is the
+             * normal idle state and its pin list must be empty; if
+             * it is not, the owner died holding pins.
+             */
             if (ip->dbth_state == THREAD_SLOT_NOT_IN_USE || ip->dbth_state == THREAD_BLOCKED_DEAD)
                 continue;
             if (ip->dbth_pincount == 0)
                 continue;
             /*
-			 * Dead owner: its pins are garbage that failchk will
-			 * reclaim.  Do not let them block eviction.
-			 */
+             * Dead owner: its pins are garbage that failchk will
+             * reclaim.  Do not let them block eviction.
+             */
             if (ALIVE_ON(env) && !dbenv->is_alive(dbenv, ip->dbth_pid, ip->dbth_tid, 0))
                 continue;
 

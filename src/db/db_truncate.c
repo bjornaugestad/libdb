@@ -50,9 +50,9 @@ int __db_truncate_pp(DB *dbp, DB_TXN *txn, uint32_t *countp, uint32_t flags)
     XA_CHECK_TXN(ip, txn);
 
     /*
-	 * Make sure there are no active cursors on this db.  Since we drop
-	 * pages we cannot really adjust cursors.
-	 */
+     * Make sure there are no active cursors on this db.  Since we drop
+     * pages we cannot really adjust cursors.
+     */
     if ((ret = __db_cursor_check(dbp)) != 0) {
         __db_errx(env, DB_STR("0686", "DB->truncate not permitted with active cursors"));
         goto err;
@@ -70,18 +70,18 @@ int __db_truncate_pp(DB *dbp, DB_TXN *txn, uint32_t *countp, uint32_t flags)
     }
 
     /*
-	 * Check for changes to a read-only database.  This must be after the
-	 * replication block so that we cannot race master/client state changes.
-	 */
+     * Check for changes to a read-only database.  This must be after the
+     * replication block so that we cannot race master/client state changes.
+     */
     if (DB_IS_READONLY(dbp)) {
         ret = __db_rdonly(env, "DB->truncate");
         goto err;
     }
 
     /*
-	 * Create local transaction as necessary, check for consistent
-	 * transaction usage.
-	 */
+     * Create local transaction as necessary, check for consistent
+     * transaction usage.
+     */
     if (IS_DB_AUTO_COMMIT(dbp, txn)) {
         if ((ret = __txn_begin(env, ip, NULL, &txn, 0)) != 0)
             goto err;
@@ -126,10 +126,10 @@ int __db_truncate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t *countp)
     ret = 0;
 
     /*
-	 * Run through all secondaries and truncate them first.  The count
-	 * returned is the count of the primary only.  QUEUE uses normal
-	 * processing to truncate so it will update the secondaries normally.
-	 */
+     * Run through all secondaries and truncate them first.  The count
+     * returned is the count of the primary only.  QUEUE uses normal
+     * processing to truncate so it will update the secondaries normally.
+     */
     if (dbp->type != DB_QUEUE && DB_IS_PRIMARY(dbp)) {
         if ((ret = __db_s_first(dbp, &sdbp)) != 0)
             return ret;

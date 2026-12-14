@@ -102,12 +102,12 @@ char *argv[];
     }
 
     /*
-	 * There are two modes for db_load: -r and everything else.  The -r
-	 * option zeroes out the database LSN's or resets the file ID, it
-	 * doesn't really "load" a new database.  The functionality is in
-	 * db_load because we don't have a better place to put it, and we
-	 * don't want to create a new utility for just that functionality.
-	 */
+     * There are two modes for db_load: -r and everything else.  The -r
+     * option zeroes out the database LSN's or resets the file ID, it
+     * doesn't really "load" a new database.  The functionality is in
+     * db_load because we don't have a better place to put it, and we
+     * don't want to create a new utility for just that functionality.
+     */
     while ((ch = getopt(argc, argv, "c:f:h:nP:r:Tt:V")) != EOF)
         switch (ch) {
         case 'c':
@@ -225,9 +225,9 @@ char *argv[];
     __db_util_siginit();
 
     /*
-	 * Create an environment object initialized for error reporting, and
-	 * then open it.
-	 */
+     * Create an environment object initialized for error reporting, and
+     * then open it.
+     */
     if (env_create(&dbenv, &ldg) != 0)
         goto err;
 
@@ -266,12 +266,12 @@ done:
         free(ldg.passwd);
 
     /*
-	 * Return 0 on success, 1 if keys existed already, and 2 on failure.
-	 *
-	 * Technically, this is wrong, because exit of anything other than
-	 * 0 is implementation-defined by the ANSI C standard.  I don't see
-	 * any good solutions that don't involve API changes.
-	 */
+     * Return 0 on success, 1 if keys existed already, and 2 on failure.
+     *
+     * Technically, this is wrong, because exit of anything other than
+     * 0 is implementation-defined by the ANSI C standard.  I don't see
+     * any good solutions that don't involve API changes.
+     */
     return (exitval == 0 ? (existed == 0 ? 0 : 1) : 2);
 }
 
@@ -333,10 +333,10 @@ retry_db:
     }
 
     /*
-	 * Apply command-line configuration changes.  (We apply command-line
-	 * configuration changes to all databases that are loaded, e.g., all
-	 * subdatabases.)
-	 */
+     * Apply command-line configuration changes.  (We apply command-line
+     * configuration changes to all databases that are loaded, e.g., all
+     * subdatabases.)
+     */
     if (configure(dbenv, dbp, clist, &subdb, &keyflag))
         goto err;
 
@@ -389,13 +389,13 @@ retry_db:
         keyflag = 0;
 
     /*
-	 * Recno keys have only been printed in hexadecimal starting
-	 * with db_dump format version 3 (DB 3.2).
-	 *
-	 * !!!
-	 * Note that version is set in rheader(), which must be called before
-	 * this assignment.
-	 */
+     * Recno keys have only been printed in hexadecimal starting
+     * with db_dump format version 3 (DB 3.2).
+     *
+     * !!!
+     * Note that version is set in rheader(), which must be called before
+     * this assignment.
+     */
     hexkeys = (G(version) >= 3 && keyflag == 1 && checkprint == 0);
 
     if (keyflag == 1 && (dbtype == DB_RECNO || dbtype == DB_QUEUE))
@@ -410,22 +410,22 @@ retry_db:
     }
 
 #if 0
-	Set application-specific btree comparison, compression, or hash
-	functions here. For example:
+    Set application-specific btree comparison, compression, or hash
+    functions here. For example:
 
-	if ((ret = dbp->set_bt_compare(dbp, local_comparison_func)) != 0) {
-		dbp->err(dbp, ret, "DB->set_bt_compare");
-		goto err;
-	}
-	if ((ret = dbp->set_bt_compress(dbp, local_compress_func,
-	    local_decompress_func)) != 0) {
-		dbp->err(dbp, ret, "DB->set_bt_compress");
-		goto err;
-	}
-	if ((ret = dbp->set_h_hash(dbp, local_hash_func)) != 0) {
-		dbp->err(dbp, ret, "DB->set_h_hash");
-		goto err;
-	}
+    if ((ret = dbp->set_bt_compare(dbp, local_comparison_func)) != 0) {
+        dbp->err(dbp, ret, "DB->set_bt_compare");
+        goto err;
+    }
+    if ((ret = dbp->set_bt_compress(dbp, local_compress_func,
+        local_decompress_func)) != 0) {
+        dbp->err(dbp, ret, "DB->set_bt_compress");
+        goto err;
+    }
+    if ((ret = dbp->set_h_hash(dbp, local_hash_func)) != 0) {
+        dbp->err(dbp, ret, "DB->set_h_hash");
+        goto err;
+    }
 #endif
 
     /* Open the DB file. */
@@ -654,17 +654,17 @@ int *is_private;
         goto err;
 
     /*
-	 * We're trying to load a database.
-	 *
-	 * An environment is required because we may be trying to look at
-	 * databases in directories other than the current one.  We could
-	 * avoid using an environment iff the -h option wasn't specified,
-	 * but that seems like more work than it's worth.
-	 *
-	 * No environment exists (or, at least no environment that includes
-	 * an mpool region exists).  Create one, but make it private so that
-	 * no files are actually created.
-	 */
+     * We're trying to load a database.
+     *
+     * An environment is required because we may be trying to look at
+     * databases in directories other than the current one.  We could
+     * avoid using an environment iff the -h option wasn't specified,
+     * but that seems like more work than it's worth.
+     *
+     * No environment exists (or, at least no environment that includes
+     * an mpool region exists).  Create one, but make it private so that
+     * no files are actually created.
+     */
     LF_CLR(DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_TXN);
     LF_SET(DB_CREATE | DB_PRIVATE);
     *is_private = 1;
@@ -854,9 +854,9 @@ DBT **part_keyp;
     heap_bytes = heap_gbytes = 0;
 
     /*
-	 * We start with a smallish buffer;  most headers are small.
-	 * We may need to realloc it for a large subdatabase name.
-	 */
+     * We start with a smallish buffer;  most headers are small.
+     * We may need to realloc it for a large subdatabase name.
+     */
     buflen = 4096;
     if (G(hdrbuf) == NULL) {
         hdr = 0;
@@ -887,8 +887,8 @@ DBT **part_keyp;
                 }
 
                 /*
-				 * If the buffer is too small, double it.
-				 */
+                 * If the buffer is too small, double it.
+                 */
                 if (linelen + start == buflen) {
                     G(hdrbuf) = realloc(G(hdrbuf), buflen *= 2);
                     if (G(hdrbuf) == NULL)
@@ -925,12 +925,12 @@ DBT **part_keyp;
             goto badfmt;
 
         /*
-		 * The only values that may be zero-length are database names.
-		 * In the original Berkeley DB code it was possible to create
-		 * zero-length database names, and the db_load code was then
-		 * changed to allow such databases to be be dumped and loaded.
-		 * [#8204]
-		 */
+         * The only values that may be zero-length are database names.
+         * In the original Berkeley DB code it was possible to create
+         * zero-length database names, and the db_load code was then
+         * changed to allow such databases to be be dumped and loaded.
+         * [#8204]
+         */
         if (strcmp(name, "database") == 0 || strcmp(name, "subdatabase") == 0) {
             if ((ret = convprintable(dbenv, value, subdbp)) != 0) {
                 dbp->err(dbp, ret, DB_STR("5083", "error reading db name"));
@@ -947,9 +947,9 @@ DBT **part_keyp;
             break;
         if (strcmp(name, "VERSION") == 0) {
             /*
-			 * Version 1 didn't have a "VERSION" header line.  We
-			 * only support versions 1, 2, and 3 of the dump format.
-			 */
+             * Version 1 didn't have a "VERSION" header line.  We
+             * only support versions 1, 2, and 3 of the dump format.
+             */
             G(version) = atoi(value);
 
             if (G(version) > 3) {
@@ -1212,12 +1212,12 @@ char *instr, **outstrp;
     char *outstr;
 
     /*
-	 * Just malloc a string big enough for the whole input string;
-	 * the output string will be smaller (or of equal length).
-	 *
-	 * Note that we may be passed a zero-length string and need to
-	 * be able to duplicate it.
-	 */
+     * Just malloc a string big enough for the whole input string;
+     * the output string will be smaller (or of equal length).
+     *
+     * Note that we may be passed a zero-length string and need to
+     * be able to duplicate it.
+     */
     if ((outstr = malloc(strlen(instr) + 1)) == NULL)
         return ENOMEM;
 
@@ -1388,18 +1388,18 @@ int ishex;
         goto err;
 
     /*
-	 * If we're expecting a hex key, do an in-place conversion
-	 * of hex to straight ASCII before calling __db_getulong().
-	 */
+     * If we're expecting a hex key, do an in-place conversion
+     * of hex to straight ASCII before calling __db_getulong().
+     */
     if (ishex) {
         for (p = q = buf + 1; *q != '\0' && *q != '\n';) {
             /*
-			 * 0-9 in hex are 0x30-0x39, so this is easy.
-			 * We should alternate between 3's and [0-9], and
-			 * if the [0-9] are something unexpected,
-			 * __db_getulong will fail, so we only need to catch
-			 * end-of-string conditions.
-			 */
+             * 0-9 in hex are 0x30-0x39, so this is easy.
+             * We should alternate between 3's and [0-9], and
+             * if the [0-9] are something unexpected,
+             * __db_getulong will fail, so we only need to catch
+             * end-of-string conditions.
+             */
             if (*q++ != '3')
                 goto err;
             if (*q == '\n' || *q == '\0')

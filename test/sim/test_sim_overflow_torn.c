@@ -81,7 +81,7 @@ char *argv[];
     (void)env->close(env, 0);
 
     /* ---- reopen COLD (DB_PRIVATE, small cache), arm corrupt reads,
-	 *      fetch every big value from disk ---- */
+     *      fetch every big value from disk ---- */
     if ((ret = db_env_create(&env, 0)) != 0)
         goto err;
     (void)env->set_cachesize(env, 0, 128 * 1024, 1);

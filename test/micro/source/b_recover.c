@@ -21,9 +21,9 @@ int b_recover(int argc, char *argv[])
     int ch, i, count;
 
     /*
-	 * Recover was too slow before release 4.0 that it's not worth
-	 * running the test.
-	 */
+     * Recover was too slow before release 4.0 that it's not worth
+     * running the test.
+     */
 #if DB_VERSION_MAJOR < 4
     return 0;
 #endif
@@ -112,9 +112,9 @@ int b_recover(int argc, char *argv[])
     TIMER_STOP;
 
     /*
-	 * We divide the time by the number of transactions, so an "operation"
-	 * is the recovery of a single transaction.
-	 */
+     * We divide the time by the number of transactions, so an "operation"
+     * is the recovery of a single transaction.
+     */
     printf("# recovery after %d transactions\n", count);
     TIMER_DISPLAY(count);
 

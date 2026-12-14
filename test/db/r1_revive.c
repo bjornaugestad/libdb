@@ -247,9 +247,9 @@ static void run(const char *base, int id, int pin, int txn_env, size_t oldlen, s
     chk(d->open(d, t, txn_env ? "r1.db" : NULL, NULL, DB_BTREE, DB_CREATE, 0644), "db open");
 
     /*
-	 * Fillers sort after "abc" and fill the leaf, so a revive whose key
-	 * grows must split first (DB_NEEDSPLIT, then the retry).
-	 */
+     * Fillers sort after "abc" and fill the leaf, so a revive whose key
+     * grows must split first (DB_NEEDSPLIT, then the retry).
+     */
     memset(fill, 'x', sizeof(fill));
     for (i = 0; i < nfill; i++) {
         snprintf(fill, 5, "f%03d", i);
@@ -262,10 +262,10 @@ static void run(const char *base, int id, int pin, int txn_env, size_t oldlen, s
     setdbt(&v, "old", 3);
     chk(d->put(d, t, &k, &v, 0), "put old");
     /*
-	 * A big deleted key must really be an overflow item, or the case
-	 * tests nothing.  (A big NEW key is checked by its stored length:
-	 * BIG bytes cannot be on-page with 4KB pages.)
-	 */
+     * A big deleted key must really be an overflow item, or the case
+     * tests nothing.  (A big NEW key is checked by its stored length:
+     * BIG bytes cannot be on-page with 4KB pages.)
+     */
     if (oldlen > 3) {
         chk(d->stat(d, t, &st, 0), "stat");
         if (st->bt_over_pg == 0) {

@@ -10,21 +10,21 @@ typedef enum { MASTER, CLIENT, UNKNOWN } ENV_ROLE;
 
 /* User-specified information about a replication site. */
 typedef struct {
-	char *host;		/* Host name. */
-	uint32_t port;		/* Port on which to connect to this site. */
-	int peer;		/* Whether remote site is repmgr peer. */
-	int creator;		/* Whether local site is group creator. */
+    char *host;		/* Host name. */
+    uint32_t port;		/* Port on which to connect to this site. */
+    int peer;		/* Whether remote site is repmgr peer. */
+    int creator;		/* Whether local site is group creator. */
 } repsite_t;
 
 /* Data used for common replication setup. */
 typedef struct {
-	const char *progname;
-	char *home;
-	int nsites;
-	int remotesites;
-	ENV_ROLE role;
-	repsite_t self;
-	repsite_t *site_list;
+    const char *progname;
+    char *home;
+    int nsites;
+    int remotesites;
+    ENV_ROLE role;
+    repsite_t self;
+    repsite_t *site_list;
 } SETUP_DATA;
 
 /* Operational commands for the program. */
@@ -35,7 +35,7 @@ typedef struct {
 #define	REPCMD_PRINT	4
 #define	REPCMD_PUT	5	/* Put on master and return. */
 #define	REPCMD_PUTSYNC	6	/* Put on master and wait for it
-				   to be applied locally. */
+                   to be applied locally. */
 
 /*
  * Max args for a command.  Although the API itself does not have
@@ -74,7 +74,7 @@ extern int getopt(int, char * const *, const char *);
 typedef HANDLE thread_t;
 #define	thread_create(thrp, attr, func, arg)				   \
     (((*(thrp) = CreateThread(NULL, 0,					   \
-	(LPTHREAD_START_ROUTINE)(func), (arg), 0, NULL)) == NULL) ? -1 : 0)
+    (LPTHREAD_START_ROUTINE)(func), (arg), 0, NULL)) == NULL) ? -1 : 0)
 #define	thread_join(thr, statusp)					   \
     ((WaitForSingleObject((thr), INFINITE) == WAIT_OBJECT_0) &&		   \
     GetExitCodeThread((thr), (LPDWORD)(statusp)) ? 0 : -1)
@@ -104,13 +104,13 @@ typedef pthread_mutex_t mutex_t;
 
 /* Global data. */
 typedef struct {
-	DB_ENV *dbenv;
-	mutex_t mutex;
-	int is_master;
-	int app_finished;
-	int in_client_sync;
-	DB_CHANNEL *channel;
-	DB *dbp;
+    DB_ENV *dbenv;
+    mutex_t mutex;
+    int is_master;
+    int app_finished;
+    int in_client_sync;
+    DB_CHANNEL *channel;
+    DB *dbp;
 } GLOBAL;
 
 void *checkpoint_thread (void *);

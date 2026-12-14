@@ -82,10 +82,10 @@ int __db_fnl(const ENV *env, const char *name)
 int __db_pgerr(DB *dbp, db_pgno_t pgno, int errval)
 {
     /*
-	 * Three things are certain:
-	 * Death, taxes, and lost data.
-	 * Guess which has occurred.
-	 */
+     * Three things are certain:
+     * Death, taxes, and lost data.
+     * Guess which has occurred.
+     */
     __db_errx(dbp->env, DB_STR_A("0057", "unable to create/retrieve page %lu", "%lu"),
               (u_long)pgno);
     return (__env_panic(dbp->env, errval));
@@ -147,9 +147,9 @@ int __env_panic_msg(ENV *env)
         dbenv->db_paniccall(dbenv, ret);
 
     /* Must check for DB_EVENT_REG_PANIC panic first because it is never
-	 * set by itself.  If set, it means panic came from DB_REGISTER code
-	 * only, otherwise it could be from many possible places in the code.
-	 */
+     * set by itself.  If set, it means panic came from DB_REGISTER code
+     * only, otherwise it could be from many possible places in the code.
+     */
     if ((env->reginfo != NULL) && (((REGENV *)env->reginfo->primary)->reg_panic))
         DB_EVENT(env, DB_EVENT_REG_PANIC, &ret);
     else
@@ -179,10 +179,10 @@ int __env_panic(ENV *env, int errval)
             dbenv->db_paniccall(dbenv, errval);
 
         /* Must check for DB_EVENT_REG_PANIC first because it is never
-		 * set by itself.  If set, it means panic came from DB_REGISTER
-		 * code only, otherwise it could be from many possible places
-		 * in the code.
-		 */
+         * set by itself.  If set, it means panic came from DB_REGISTER
+         * code only, otherwise it could be from many possible places
+         * in the code.
+         */
         if ((env->reginfo != NULL) && (((REGENV *)env->reginfo->primary)->reg_panic))
             DB_EVENT(env, DB_EVENT_REG_PANIC, &errval);
         else
@@ -191,21 +191,21 @@ int __env_panic(ENV *env, int errval)
 
 #if defined(DIAGNOSTIC) && !defined(CONFIG_TEST)
     /*
-	 * We want a stack trace of how this could possibly happen.
-	 *
-	 * Don't drop core if it's the test suite -- it's reasonable for the
-	 * test suite to check to make sure that DB_RUNRECOVERY is returned
-	 * under certain conditions.
-	 */
+     * We want a stack trace of how this could possibly happen.
+     *
+     * Don't drop core if it's the test suite -- it's reasonable for the
+     * test suite to check to make sure that DB_RUNRECOVERY is returned
+     * under certain conditions.
+     */
     __os_abort(env);
     /* NOTREACHED */
 #endif
 
     /*
-	 * Chaos reigns within.
-	 * Reflect, repent, and reboot.
-	 * Order shall return.
-	 */
+     * Chaos reigns within.
+     * Reflect, repent, and reboot.
+     * Order shall return.
+     */
     return DB_RUNRECOVERY;
 }
 
@@ -228,12 +228,12 @@ char *db_strerror(int error)
     }
 
     /*
-	 * !!!
-	 * The Tcl API requires that some of these return strings be compared
-	 * against strings stored in application scripts.  So, any of these
-	 * errors that do not invariably result in a Tcl exception may not be
-	 * altered.
-	 */
+     * !!!
+     * The Tcl API requires that some of these return strings be compared
+     * against strings stored in application scripts.  So, any of these
+     * errors that do not invariably result in a Tcl exception may not be
+     * altered.
+     */
     switch (error) {
     case DB_BUFFER_SMALL:
         return (DB_STR("0063", "DB_BUFFER_SMALL: User memory too small for return value"));
@@ -319,16 +319,16 @@ char *db_strerror(int error)
 char *__db_unknown_error(int error)
 {
     /*
-	 * !!!
-	 * Room for a 64-bit number + slop.  This buffer is only used
-	 * if we're given an unknown error number, which should never
-	 * happen.
-	 *
-	 * We're no longer thread-safe if it does happen, but the worst
-	 * result is a corrupted error string because there will always
-	 * be a trailing nul byte since the error buffer is nul filled
-	 * and longer than any error message.
-	 */
+     * !!!
+     * Room for a 64-bit number + slop.  This buffer is only used
+     * if we're given an unknown error number, which should never
+     * happen.
+     *
+     * We're no longer thread-safe if it does happen, but the worst
+     * result is a corrupted error string because there will always
+     * be a trailing nul byte since the error buffer is nul filled
+     * and longer than any error message.
+     */
     (void)snprintf(DB_GLOBAL(error_buf), sizeof(DB_GLOBAL(error_buf)),
                    DB_STR_A("0092", "Unknown error: %d", "%d"), error);
     return (DB_GLOBAL(error_buf));
@@ -356,10 +356,10 @@ va_dcl
     dbenv = env == NULL ? NULL : env->dbenv;
 
     /*
-	 * The same as DB->err, except we don't default to writing to stderr
-	 * after any output channel has been configured, and we use a system-
-	 * specific function to translate errors to strings.
-	 */
+     * The same as DB->err, except we don't default to writing to stderr
+     * after any output channel has been configured, and we use a system-
+     * specific function to translate errors to strings.
+     */
     DB_REAL_ERR(dbenv, error, DB_ERROR_SYSTEM, 0, fmt);
 }
 
@@ -385,9 +385,9 @@ va_dcl
     dbenv = env == NULL ? NULL : env->dbenv;
 
     /*
-	 * The same as DB->err, except we don't default to writing to stderr
-	 * once an output channel has been configured.
-	 */
+     * The same as DB->err, except we don't default to writing to stderr
+     * once an output channel has been configured.
+     */
     DB_REAL_ERR(dbenv, error, DB_ERROR_SET, 0, fmt);
 }
 
@@ -412,9 +412,9 @@ va_dcl
     dbenv = env == NULL ? NULL : env->dbenv;
 
     /*
-	 * The same as DB->errx, except we don't default to writing to stderr
-	 * once an output channel has been configured.
-	 */
+     * The same as DB->errx, except we don't default to writing to stderr
+     * once an output channel has been configured.
+     */
     DB_REAL_ERR(dbenv, 0, DB_ERROR_NOT_SET, 0, fmt);
 }
 
@@ -521,10 +521,10 @@ void __db_msgadd_ap(ENV *env, DB_MSGBUF *mbp, const char *fmt, va_list ap)
     len = (size_t)vsnprintf(buf, sizeof(buf), fmt, ap);
 
     /*
-	 * There's a heap buffer in the ENV handle we use to aggregate the
-	 * message chunks.  We maintain a pointer to the buffer, the next slot
-	 * to be filled in in the buffer, and a total buffer length.
-	 */
+     * There's a heap buffer in the ENV handle we use to aggregate the
+     * message chunks.  We maintain a pointer to the buffer, the next slot
+     * to be filled in in the buffer, and a total buffer length.
+     */
     olen = (size_t)(mbp->cur - mbp->buf);
     if (olen + len >= mbp->len) {
         if (__os_realloc(env, mbp->len + len + 256, &mbp->buf))
@@ -680,22 +680,22 @@ int __db_check_txn(DB *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
     env = dbp->env;
 
     /*
-	 * If we are in recovery or aborting a transaction, then we
-	 * don't need to enforce the rules about dbp's not allowing
-	 * transactional operations in non-transactional dbps and
-	 * vica-versa.  This happens all the time as the dbp during
-	 * an abort may be transactional, but we undo operations
-	 * outside a transaction since we're aborting.
-	 */
+     * If we are in recovery or aborting a transaction, then we
+     * don't need to enforce the rules about dbp's not allowing
+     * transactional operations in non-transactional dbps and
+     * vica-versa.  This happens all the time as the dbp during
+     * an abort may be transactional, but we undo operations
+     * outside a transaction since we're aborting.
+     */
     if (IS_RECOVERING(env) || F_ISSET(dbp, DB_AM_RECOVER))
         return 0;
 
     /*
-	 * Check for common transaction errors:
-	 *	an operation on a handle whose open commit hasn't completed.
-	 *	a transaction handle in a non-transactional environment
-	 *	a transaction handle for a non-transactional database
-	 */
+     * Check for common transaction errors:
+     *	an operation on a handle whose open commit hasn't completed.
+     *	a transaction handle in a non-transactional environment
+     *	a transaction handle for a non-transactional database
+     */
     if (!read_op && txn != NULL && F_ISSET(txn, TXN_READONLY)) {
         __db_errx(env, DB_STR("0096", "Read-only transaction cannot be used for an update"));
         return EINVAL;
@@ -710,9 +710,9 @@ int __db_check_txn(DB *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
         }
     } else if (F_ISSET(txn, TXN_FAMILY)) {
         /*
-		 * Family transaction handles can be passed to any method,
-		 * since they only determine locker IDs.
-		 */
+         * Family transaction handles can be passed to any method,
+         * since they only determine locker IDs.
+         */
         return 0;
     } else {
         if (!TXN_ON(env))
@@ -737,20 +737,20 @@ int __db_check_txn(DB *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
     }
 
     /*
-	 * If dbp->associate_locker is not NULL, that means we're in
-	 * the middle of a DB->associate with DB_CREATE (i.e., a secondary index
-	 * creation).
-	 *
-	 * In addition to the usual transaction rules, we need to lock out
-	 * non-transactional updates that aren't part of the associate (and
-	 * thus are using some other locker ID).
-	 *
-	 * Transactional updates should simply block;  from the time we
-	 * decide to build the secondary until commit, we'll hold a write
-	 * lock on all of its pages, so it should be safe to attempt to update
-	 * the secondary in another transaction (presumably by updating the
-	 * primary).
-	 */
+     * If dbp->associate_locker is not NULL, that means we're in
+     * the middle of a DB->associate with DB_CREATE (i.e., a secondary index
+     * creation).
+     *
+     * In addition to the usual transaction rules, we need to lock out
+     * non-transactional updates that aren't part of the associate (and
+     * thus are using some other locker ID).
+     *
+     * Transactional updates should simply block;  from the time we
+     * decide to build the secondary until commit, we'll hold a write
+     * lock on all of its pages, so it should be safe to attempt to update
+     * the secondary in another transaction (presumably by updating the
+     * primary).
+     */
     if (!read_op && dbp->associate_locker != NULL && txn != NULL &&
         dbp->associate_locker != assoc_locker) {
         __db_errx(env,
@@ -759,8 +759,8 @@ int __db_check_txn(DB *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
     }
 
     /*
-	 * Check the txn and dbp are from the same env.
-	 */
+     * Check the txn and dbp are from the same env.
+     */
     if (txn != NULL && env != txn->mgrp->env) {
         __db_errx(env, DB_STR("0100", "Transaction and database from different environments"));
         return EINVAL;
@@ -860,25 +860,25 @@ int __dbc_logging(DBC *dbc)
     ret = LOGGING_ON(env) && !F_ISSET(dbc, DBC_RECOVER) && !IS_REP_CLIENT(env);
 
     /*
-	 * If we're not using replication or running recovery, return.
-	 */
+     * If we're not using replication or running recovery, return.
+     */
     if (db_rep == NULL || F_ISSET(dbc, DBC_RECOVER))
         return ret;
 
 #ifndef DEBUG_ROP
     /*
-	 *  Only check when DEBUG_ROP is not configured.  People often do
-	 * non-transactional reads, and debug_rop is going to write
-	 * a log record.
-	 */
+     *  Only check when DEBUG_ROP is not configured.  People often do
+     * non-transactional reads, and debug_rop is going to write
+     * a log record.
+     */
     {
         REP *rep;
 
         rep = db_rep->region;
 
         /*
-	 * If we're a client and not running recovery or non durably, error.
-	 */
+     * If we're a client and not running recovery or non durably, error.
+     */
         if (IS_REP_CLIENT(env) && !F_ISSET(dbc->dbp, DB_AM_NOT_DURABLE)) {
             __db_errx(env, DB_STR("0106", "dbc_logging: Client update"));
             goto err;
@@ -886,9 +886,9 @@ int __dbc_logging(DBC *dbc)
 
 #ifndef DEBUG_WOP
         /*
-	 * If DEBUG_WOP is enabled, then we'll generate debugging log records
-	 * that are non-transactional.  This is OK.
-	 */
+     * If DEBUG_WOP is enabled, then we'll generate debugging log records
+     * that are non-transactional.  This is OK.
+     */
         if (IS_REP_MASTER(env) && dbc->txn == NULL && !F_ISSET(dbc->dbp, DB_AM_NOT_DURABLE)) {
             __db_errx(env, DB_STR("0107", "Dbc_logging: Master non-txn update"));
             goto err;

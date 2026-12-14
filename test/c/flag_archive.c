@@ -242,10 +242,10 @@ static int setup(DB_ENV **dbenvp, DB **dbpp)
     if ((ret = dbp2->close(dbp2, 0)) != 0)
         return (die("DB->close 2", ret));
     /*
-	 * Checkpoint so earlier log files become archivable; DB_FORCE because
-	 * a checkpoint that decides nothing changed writes no record and leaves
-	 * every log file live.
-	 */
+     * Checkpoint so earlier log files become archivable; DB_FORCE because
+     * a checkpoint that decides nothing changed writes no record and leaves
+     * every log file live.
+     */
     if ((ret = dbenv->txn_checkpoint(dbenv, 0, 0, DB_FORCE)) != 0)
         return (die("txn_checkpoint", ret));
 
@@ -537,11 +537,11 @@ static int m_arch_remove(const char *name)
         goto out;
 
     /*
-	 * flags == 0 is the REMOVABLE set: "log files that are no longer in
-	 * use", i.e. everything before the last checkpoint.  DB_ARCH_LOG would
-	 * be the wrong list here -- it includes the live log file, which
-	 * DB_ARCH_REMOVE must NOT delete.
-	 */
+     * flags == 0 is the REMOVABLE set: "log files that are no longer in
+     * use", i.e. everything before the last checkpoint.  DB_ARCH_LOG would
+     * be the wrong list here -- it includes the live log file, which
+     * DB_ARCH_REMOVE must NOT delete.
+     */
     if ((ret = dbenv->log_archive(dbenv, &list, 0)) != 0) {
         verdict(name, "FAIL", "log_archive(0): %s", db_strerror(ret));
         goto out;
@@ -727,13 +727,13 @@ static int m_backup_nologs(const char *name)
                 fdbs, ndbs);
     else if (nlogs > 0)
         /*
-		 * P6 is FIXED (the guard is at db_backup.c's
-		 * backup_read_log_dir call), so copying logs under the flag is
-		 * a real regression rather than a recorded expectation.  This
-		 * was an XFAIL while the flag was accepted-and-ignored; making
-		 * it a FAIL is what lets test/c/flagapi-sabotage.sh use this
-		 * mode as the tier's teeth.
-		 */
+         * P6 is FIXED (the guard is at db_backup.c's
+         * backup_read_log_dir call), so copying logs under the flag is
+         * a real regression rather than a recorded expectation.  This
+         * was an XFAIL while the flag was accepted-and-ignored; making
+         * it a FAIL is what lets test/c/flagapi-sabotage.sh use this
+         * mode as the tier's teeth.
+         */
         verdict(name, "FAIL",
                 "DB_BACKUP_NO_LOGS copied %d log file(s) anyway (control "
                 "arm: %d) -- the flag is being accepted and ignored, which "

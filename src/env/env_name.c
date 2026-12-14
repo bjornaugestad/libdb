@@ -15,9 +15,9 @@ static int __db_fullpath(ENV *, const char *, const char *, int, int, char **);
 #define DB_ADDSTR(add)                                                                             \
     {                                                                                              \
         /*								\
-	 * The string might be NULL or zero-length, and the p[-1]	\
-	 * might indirect to before the beginning of our buffer.	\
-	 */                                                                                \
+     * The string might be NULL or zero-length, and the p[-1]	\
+     * might indirect to before the beginning of our buffer.	\
+     */                                                                                \
         if ((add) != NULL && (add)[0] != '\0') {                                                   \
             /* If leading slash, start over. */                                                    \
             if (__os_abspath(add)) {                                                               \
@@ -69,9 +69,9 @@ static int __db_fullpath(ENV *env, const char *dir, const char *file, int check_
     *p = '\0';
 
     /*
-	 * If we're opening a data file, see if it exists.  If not, keep
-	 * trying.
-	 */
+     * If we're opening a data file, see if it exists.  If not, keep
+     * trying.
+     */
     if (check_file && __os_exists(env, str, NULL) != 0) {
         __os_free(env, str);
         return ENOENT;
@@ -118,31 +118,31 @@ int __db_appname(ENV *env, APPNAME appname, const char *file, const char **dirp,
         *namep = NULL;
 
     /*
-	 * Absolute path names are never modified.  If the file is an absolute
-	 * path, we're done.
-	 */
+     * Absolute path names are never modified.  If the file is an absolute
+     * path, we're done.
+     */
     if (file != NULL && __os_abspath(file))
         return (__os_strdup(env, file, namep));
 
     /*
-	 * DB_APP_NONE:
-	 *      DB_HOME/file
-	 * DB_APP_DATA:
-	 *      DB_HOME/DB_DATA_DIR/file
-	 * DB_APP_LOG:
-	 *      DB_HOME/DB_LOG_DIR/file
-	 * DB_APP_TMP:
-	 *      DB_HOME/DB_TMP_DIR/<create>
-	 */
+     * DB_APP_NONE:
+     *      DB_HOME/file
+     * DB_APP_DATA:
+     *      DB_HOME/DB_DATA_DIR/file
+     * DB_APP_LOG:
+     *      DB_HOME/DB_LOG_DIR/file
+     * DB_APP_TMP:
+     *      DB_HOME/DB_TMP_DIR/<create>
+     */
     switch (appname) {
     case DB_APP_NONE:
         break;
     case DB_APP_RECOVER:
     case DB_APP_DATA:
         /*
-		 * First, step through the data_dir entries, if any, looking
-		 * for the file.
-		 */
+         * First, step through the data_dir entries, if any, looking
+         * for the file.
+         */
         if (dbenv != NULL && dbenv->db_data_dir != NULL)
             for (ddp = dbenv->db_data_dir; *ddp != NULL; ddp++)
                 DB_CHECKFILE(file, *ddp, 1, 0, namep, dirp);
@@ -151,9 +151,9 @@ int __db_appname(ENV *env, APPNAME appname, const char *file, const char **dirp,
         DB_CHECKFILE(file, NULL, 1, 0, namep, dirp);
 
         /*
-		 * Otherwise, we're going to create.  Use the specified
-		 * directory unless we're in recovery and it doesn't exist.
-		 */
+         * Otherwise, we're going to create.  Use the specified
+         * directory unless we're in recovery and it doesn't exist.
+         */
         if (dirp != NULL && *dirp != NULL)
             DB_CHECKFILE(file, *dirp, 0, appname == DB_APP_RECOVER, namep, dirp);
 
@@ -176,10 +176,10 @@ int __db_appname(ENV *env, APPNAME appname, const char *file, const char **dirp,
     }
 
     /*
-	 * Construct the full path.  For temporary files, it is an error if the
-	 * directory does not exist: if it doesn't, checking whether millions
-	 * of temporary files exist inside it takes a *very* long time.
-	 */
+     * Construct the full path.  For temporary files, it is an error if the
+     * directory does not exist: if it doesn't, checking whether millions
+     * of temporary files exist inside it takes a *very* long time.
+     */
     DB_CHECKFILE(file, dir, 0, appname == DB_APP_TMP, namep, dirp);
 
     return ret;
@@ -223,32 +223,32 @@ int __db_tmp_open(ENV *env, uint32_t oflags, DB_FH **fhpp)
         }
 
         /*
-		 * !!!:
-		 * If we don't get an EEXIST error, then there's something
-		 * seriously wrong.  Unfortunately, if the implementation
-		 * doesn't return EEXIST for O_CREAT and O_EXCL regardless
-		 * of other possible errors, we've lost.
-		 */
+         * !!!:
+         * If we don't get an EEXIST error, then there's something
+         * seriously wrong.  Unfortunately, if the implementation
+         * doesn't return EEXIST for O_CREAT and O_EXCL regardless
+         * of other possible errors, we've lost.
+         */
         if (ret != EEXIST) {
             __db_err(env, ret, DB_STR_A("1586", "temporary open: %s", "%s"), path);
             goto done;
         }
 
         /*
-		 * Generate temporary file names in a backwards-compatible way.
-		 * If pid == 12345, the result is:
-		 *   <path>/DB12345 (tried above, the first time through).
-		 *   <path>/DBa2345 ...  <path>/DBz2345
-		 *   <path>/DBaa345 ...  <path>/DBaz345
-		 *   <path>/DBba345, and so on.
-		 *
-		 * XXX
-		 * This algorithm is O(n**2) -- that is, creating 100 temporary
-		 * files requires 5,000 opens, creating 1000 files requires
-		 * 500,000.  If applications open a lot of temporary files, we
-		 * could improve performance by switching to timestamp-based
-		 * file names.
-		 */
+         * Generate temporary file names in a backwards-compatible way.
+         * If pid == 12345, the result is:
+         *   <path>/DB12345 (tried above, the first time through).
+         *   <path>/DBa2345 ...  <path>/DBz2345
+         *   <path>/DBaa345 ...  <path>/DBaz345
+         *   <path>/DBba345, and so on.
+         *
+         * XXX
+         * This algorithm is O(n**2) -- that is, creating 100 temporary
+         * files requires 5,000 opens, creating 1000 files requires
+         * 500,000.  If applications open a lot of temporary files, we
+         * could improve performance by switching to timestamp-based
+         * file names.
+         */
         for (i = filenum, trv = firstx; i > 0; i = (i - 1) / 26)
             if (*trv++ == '\0') {
                 ret = EINVAL;

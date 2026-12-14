@@ -102,7 +102,7 @@ static void *helper(arg) void *arg;
     memset(&lock, 0, sizeof(lock));
 
     /* This blocks inside __lock_get_internal until the expiry scan wakes
-	 * it; the return code tells us how it resolved. */
+     * it; the return code tells us how it resolved. */
     ret = g_env->lock_vec(g_env, g_waiter_id, 0, &req, 1, NULL);
     if (ret == 0) /* granted (should not happen: main holds it) */
         (void)g_env->lock_put(g_env, &req.lock);
@@ -154,12 +154,12 @@ char *argv[];
         goto envfail;
 
     /*
-	 * Arm the clock-skew fault: a seeded fixed offset, per-read jitter,
-	 * and frequent forward+BACKWARD jumps of up to 5s -- an aggressively
-	 * non-monotonic clock.  Drawn from the CLOCK stream, so arming it does
-	 * not perturb anything else.  This is the exact condition that could
-	 * defeat `deadline = now + timeout; ... now2 >= deadline`.
-	 */
+     * Arm the clock-skew fault: a seeded fixed offset, per-read jitter,
+     * and frequent forward+BACKWARD jumps of up to 5s -- an aggressively
+     * non-monotonic clock.  Drawn from the CLOCK stream, so arming it does
+     * not perturb anything else.  This is the exact condition that could
+     * defeat `deadline = now + timeout; ... now2 >= deadline`.
+     */
     __db_sim_activate(g_seed);
     __db_sim_clock_enable(
         /* offset */ 250LL * 1000 * 1000,      /* +250ms steady skew */
@@ -174,16 +174,16 @@ char *argv[];
     }
 
     /*
-	 * Drive the expiry scan.  Each __lock_detect(DB_LOCK_EXPIRE) reads
-	 * the (skewed) clock via __clock_expired.  On a monotonic-enough
-	 * reading the deadline passes and the waiter is expired + woken; a
-	 * backward jump can push "now" back before the deadline, delaying it.
-	 * We loop with a real nap between scans; the wall-clock alarm bounds
-	 * the total.  A robust engine resolves within a bounded number of
-	 * scans DESPITE the skew (the offset+jitter+jumps average out and the
-	 * true wall clock keeps advancing between naps, so some scan reads a
-	 * value past the deadline).
-	 */
+     * Drive the expiry scan.  Each __lock_detect(DB_LOCK_EXPIRE) reads
+     * the (skewed) clock via __clock_expired.  On a monotonic-enough
+     * reading the deadline passes and the waiter is expired + woken; a
+     * backward jump can push "now" back before the deadline, delaying it.
+     * We loop with a real nap between scans; the wall-clock alarm bounds
+     * the total.  A robust engine resolves within a bounded number of
+     * scans DESPITE the skew (the offset+jitter+jumps average out and the
+     * true wall clock keeps advancing between naps, so some scan reads a
+     * value past the deadline).
+     */
     nap.tv_sec = 0;
     nap.tv_nsec = 5 * 1000 * 1000; /* 5 ms between scans */
     for (i = 0; i < 4000 && !g_helper_done; i++) {
@@ -202,12 +202,12 @@ char *argv[];
     (void)g_env->close(g_env, 0);
 
     /*
-	 * Verdict.  The waiter MUST have resolved (not still blocked) and the
-	 * resolution must be a clean timeout (DB_LOCK_NOTGRANTED) or a
-	 * deadlock verdict (DB_LOCK_DEADLOCK) -- never granted (main held it),
-	 * never a crash.  The point: under an aggressively non-monotonic clock
-	 * the timeout still EVENTUALLY fires; no hang, no corruption.
-	 */
+     * Verdict.  The waiter MUST have resolved (not still blocked) and the
+     * resolution must be a clean timeout (DB_LOCK_NOTGRANTED) or a
+     * deadlock verdict (DB_LOCK_DEADLOCK) -- never granted (main held it),
+     * never a crash.  The point: under an aggressively non-monotonic clock
+     * the timeout still EVENTUALLY fires; no hang, no corruption.
+     */
     if (!g_helper_done) {
         fprintf(stderr,
                 "test_sim_clockskew_timeout: FAIL -- waiter "

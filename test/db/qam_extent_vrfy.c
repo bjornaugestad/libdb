@@ -120,10 +120,10 @@ static int count_extents(char *firstp, size_t firstlen)
     n = 0;
     *firstp = '\0';
     /*
-	 * The extent files sit alongside the database in the current
-	 * directory; listing them with the shell keeps this test free of
-	 * platform directory-reading differences.
-	 */
+     * The extent files sit alongside the database in the current
+     * directory; listing them with the shell keeps this test free of
+     * platform directory-reading differences.
+     */
     if ((fp = popen("ls __dbq." DBNAME ".* 2>/dev/null", "r")) == NULL)
         return 0;
     while (fgets(line, (int)sizeof(line), fp) != NULL) {
@@ -192,12 +192,12 @@ int main(int argc, char *argv[])
     (void)argv;
 
     /*
-	 * Start from a clean slate.  This test writes the database and its
-	 * extent files into the current directory, and a previous run leaves a
-	 * deliberately corrupted extent behind -- reusing it would make case 1
-	 * fail for the wrong reason.  The runner only clears $HOME_DIR/*.db, so
-	 * do the extents here.
-	 */
+     * Start from a clean slate.  This test writes the database and its
+     * extent files into the current directory, and a previous run leaves a
+     * deliberately corrupted extent behind -- reusing it would make case 1
+     * fail for the wrong reason.  The runner only clears $HOME_DIR/*.db, so
+     * do the extents here.
+     */
     (void)system("rm -f " DBNAME " __dbq." DBNAME ".* 2>/dev/null");
 
     if (build_queue(DBNAME) != 0)

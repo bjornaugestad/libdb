@@ -108,13 +108,13 @@ uint64_t seed;
     }
 
     /*
-	 * Crash abruptly WITHOUT the write-back truncation: this scenario
-	 * isolates corrupt reads DURING recovery, so the on-disk files must
-	 * be whole (a torn DB page would be a different fault -- that is
-	 * test_sim_split_torn/test_sim_torn_log).  The committed txns are
-	 * durable in the fsync'd log; recovery replays them, and we inject
-	 * corrupt reads into THAT replay.
-	 */
+     * Crash abruptly WITHOUT the write-back truncation: this scenario
+     * isolates corrupt reads DURING recovery, so the on-disk files must
+     * be whole (a torn DB page would be a different fault -- that is
+     * test_sim_split_torn/test_sim_torn_log).  The committed txns are
+     * durable in the fsync'd log; recovery replays them, and we inject
+     * corrupt reads into THAT replay.
+     */
     fflush(NULL);
     _exit(42);
     /* NOTREACHED */
@@ -138,7 +138,7 @@ char *argv[];
         return EXIT_FAILURE;
 
     /* Recover with corrupt reads armed: pages read during replay can be
-	 * bit-flipped.  A checksum-failed recovery is a CLEAN failure. */
+     * bit-flipped.  A checksum-failed recovery is a CLEAN failure. */
     if ((ret = db_env_create(&env, 0)) != 0)
         return EXIT_FAILURE;
     __db_sim_activate(seed);
@@ -160,7 +160,7 @@ char *argv[];
 
     if (open_db(env, &db, 0) != 0) {
         /* A clean open failure after a corrupt recovery is acceptable
-		 * too -- what matters is no silent bad data. */
+         * too -- what matters is no silent bad data. */
         (void)env->close(env, 0);
         printf("test_sim_recover_corrupt: DB open cleanly refused "
                "after corrupt recovery (seed 0x%llx)\n",

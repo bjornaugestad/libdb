@@ -114,26 +114,26 @@ typedef struct iso_scenario {
     int ntxn;
     int expect_fail;   /* Known-broken on master. */
     int si_anomaly;    /*
-					 * A snapshot-isolation anomaly: this
-					 * schedule is NON-serializable under plain
-					 * DB_TXN_SNAPSHOT and MUST be prevented
-					 * (serializable) under DB_TXN_SERIALIZABLE.
-					 * The runner turns this into the per-level
-					 * expect_fail: fail-expected under SI,
-					 * pass-required under SSI.
-					 */
+                     * A snapshot-isolation anomaly: this
+                     * schedule is NON-serializable under plain
+                     * DB_TXN_SNAPSHOT and MUST be prevented
+                     * (serializable) under DB_TXN_SERIALIZABLE.
+                     * The runner turns this into the per-level
+                     * expect_fail: fail-expected under SI,
+                     * pass-required under SSI.
+                     */
     const char *issue; /* Issue it reproduces, if any. */
     /*
-	 * How many times to run the schedule.  Single-threaded schedules are
-	 * deterministic and need one attempt.  The two-thread schedules whose
-	 * whole point is a narrow window (T2's write must land while T1 is
-	 * inside commit) do NOT hit that window every time -- T1's commit can
-	 * finish before T2's put reaches the conflict check, degenerating into
-	 * the benign "late" schedule.  Those get several attempts: the tier's
-	 * job is to FIND a non-serializable history if one exists, so a
-	 * violation in any attempt is a reproduction, and a clean sweep of
-	 * every attempt is the pass.
-	 */
+     * How many times to run the schedule.  Single-threaded schedules are
+     * deterministic and need one attempt.  The two-thread schedules whose
+     * whole point is a narrow window (T2's write must land while T1 is
+     * inside commit) do NOT hit that window every time -- T1's commit can
+     * finish before T2's put reaches the conflict check, degenerating into
+     * the benign "late" schedule.  Those get several attempts: the tier's
+     * job is to FIND a non-serializable history if one exists, so a
+     * violation in any attempt is a reproduction, and a clean sweep of
+     * every attempt is the pass.
+     */
     int attempts;
     iso_run_fn run;
 } iso_scenario;
@@ -233,31 +233,31 @@ static void iso_env_open(uint32_t create, int n, const char *const *names, uint3
     if ((rc = db_env_create(&env, 0)) != 0)
         iso_die("db_env_create", rc);
     /*
-	 * Optional lock-partition override (ISO_LK_PARTITIONS).  At 1 the lock
-	 * and txn region latches are ONE non-recursive mutex, which is the only
-	 * configuration in which a nested acquisition self-deadlocks; see
-	 * iso_knobs.h.  Every SSI schedule here drives the nesting site, so
-	 * this makes the whole tier a gate on it.
-	 */
+     * Optional lock-partition override (ISO_LK_PARTITIONS).  At 1 the lock
+     * and txn region latches are ONE non-recursive mutex, which is the only
+     * configuration in which a nested acquisition self-deadlocks; see
+     * iso_knobs.h.  Every SSI schedule here drives the nesting site, so
+     * this makes the whole tier a gate on it.
+     */
     if ((rc = iso_set_partitions(env)) != 0)
         iso_die("set_lk_partitions", rc);
     if ((rc = env->set_lk_detect(env, DB_LOCK_DEFAULT)) != 0)
         iso_die("set_lk_detect", rc);
     /*
-	 * A lock timeout keeps the tier self-bounding: a schedule where two
-	 * transactions hold conflicting write locks and neither is waiting on
-	 * the other is not a deadlock, so the detector will not break it and
-	 * a blocked put would hang forever.  With a timeout it returns
-	 * DB_LOCK_NOTGRANTED, which the checker treats as "this transaction
-	 * had to give up" -- a legitimate serializable outcome.
-	 */
+     * A lock timeout keeps the tier self-bounding: a schedule where two
+     * transactions hold conflicting write locks and neither is waiting on
+     * the other is not a deadlock, so the detector will not break it and
+     * a blocked put would hang forever.  With a timeout it returns
+     * DB_LOCK_NOTGRANTED, which the checker treats as "this transaction
+     * had to give up" -- a legitimate serializable outcome.
+     */
     if ((rc = env->set_timeout(env, 2000000, DB_SET_LOCK_TIMEOUT)) != 0)
         iso_die("set_timeout", rc);
     /*
-	 * A modest cache with plenty of MVCC room: too small a cache makes
-	 * snapshot transactions fail with DB_SNAPSHOT_UNSAFE for cache
-	 * reasons, which would mask the isolation property under test.
-	 */
+     * A modest cache with plenty of MVCC room: too small a cache makes
+     * snapshot transactions fail with DB_SNAPSHOT_UNSAFE for cache
+     * reasons, which would mask the isolation property under test.
+     */
     if ((rc = env->set_cachesize(env, 0, 4 * 1024 * 1024, 1)) != 0)
         iso_die("set_cachesize", rc);
     if ((rc = env->open(env, iso_home,
@@ -515,11 +515,11 @@ static void *sk_t2_thread(void *arg)
     sk_sync(); /* T1's write done */
 
     /*
-	 * The whole point of the tier: land T2's write while T1 is INSIDE
-	 * DB_TXN->commit.  Barriers cannot express "inside a call", so T1
-	 * publishes an atomic flag immediately before entering commit and we
-	 * spin on it -- application-side only, exactly as issue #136 does.
-	 */
+     * The whole point of the tier: land T2's write while T1 is INSIDE
+     * DB_TXN->commit.  Barriers cannot express "inside a call", so T1
+     * publishes an atomic flag immediately before entering commit and we
+     * spin on it -- application-side only, exactly as issue #136 does.
+     */
     if (sk_mode == SK_TRIGGER)
         while (!atomic_load(&sk_t1_in_commit))
             sched_yield();
@@ -570,14 +570,14 @@ static int sk_run_common(iso_scenario *sc, iso_state *initial, iso_txn *t, int o
 
     if (one_btree) {
         /*
-		 * The interesting shape is "two records on DIFFERENT pages of
-		 * ONE B-tree".  Keys sort as alice < b* < bob, so filling the
-		 * middle with records splits the leaf and pushes alice (the
-		 * minimum key) and bob (the maximum key) onto different
-		 * leaves.  The payload must stay under the B-tree overflow
-		 * threshold (pagesize/4) or records move off-page and the leaf
-		 * never splits.
-		 */
+         * The interesting shape is "two records on DIFFERENT pages of
+         * ONE B-tree".  Keys sort as alice < b* < bob, so filling the
+         * middle with records splits the leaf and pushes alice (the
+         * minimum key) and bob (the maximum key) onto different
+         * leaves.  The payload must stay under the B-tree overflow
+         * threshold (pagesize/4) or records move off-page and the leaf
+         * never splits.
+         */
         DB_BTREE_STAT *bst;
         char fill[16];
         int f;
@@ -784,13 +784,13 @@ static int g2_antidep(iso_scenario *sc, iso_state *st, iso_txn *t)
     iso_note(&t[1], "scan saw %d markers", n2);
 
     /*
-	 * T1 writes and commits, then T2 writes from its stale snapshot.  The
-	 * anti-dependency (T2's predicate read did not see T1's insert) is
-	 * what SSI must catch; T2 must not be allowed to commit its own
-	 * insert.  Writes are serialised this way on purpose: two overlapping
-	 * uncommitted writes to the same page would simply block on the page
-	 * lock, which tests the lock manager rather than isolation.
-	 */
+     * T1 writes and commits, then T2 writes from its stale snapshot.  The
+     * anti-dependency (T2's predicate read did not see T1's insert) is
+     * what SSI must catch; T2 must not be allowed to commit its own
+     * insert.  Writes are serialised this way on purpose: two overlapping
+     * uncommitted writes to the same page would simply block on the page
+     * lock, which tests the lock manager rather than isolation.
+     */
     rc1 = n1 == 0 ? iso_put(dbs[0], txn1, "marker.t1", 1) : 0;
     iso_note(&t[0], "insert marker.t1 -> %s", rc_name(rc1));
     iso_finish(&t[0], txn1, rc1);
@@ -901,12 +901,12 @@ static int phantom_pages(iso_scenario *sc, iso_state *st, iso_txn *t)
     iso_env_open(DB_CREATE, 1, names, 512);
 
     /*
-	 * Fill the middle of the key space so the leaf splits.  Keys sort as
-	 * mark_aaa < f* < mark_zzz is NOT true, so use an explicit ordering:
-	 * "a_t1" (minimum) ... fillers "m*" ... "z_t2" (maximum).  T1 inserts
-	 * the minimum key, T2 the maximum, so after the split they land on
-	 * different leaves and cannot block each other on a page write lock.
-	 */
+     * Fill the middle of the key space so the leaf splits.  Keys sort as
+     * mark_aaa < f* < mark_zzz is NOT true, so use an explicit ordering:
+     * "a_t1" (minimum) ... fillers "m*" ... "z_t2" (maximum).  T1 inserts
+     * the minimum key, T2 the maximum, so after the split they land on
+     * different leaves and cannot block each other on a page write lock.
+     */
     for (f = 0; f < 200; f++) {
         (void)snprintf(fill, sizeof(fill), "m%05d", f);
         if ((rc = iso_put(dbs[0], NULL, fill, f)) != 0)
@@ -930,11 +930,11 @@ static int phantom_pages(iso_scenario *sc, iso_state *st, iso_txn *t)
     st[0].v[0] = 0; /* no markers */
 
     /*
-	 * Self-check the predicate before relying on it: a scan that cannot see
-	 * a marker it just inserted would report "0 markers" forever and make
-	 * every outcome look like a phantom.  This exact bug (prefix vs suffix
-	 * match) produced one false FAIL here.  Insert, count, delete, recount.
-	 */
+     * Self-check the predicate before relying on it: a scan that cannot see
+     * a marker it just inserted would report "0 markers" forever and make
+     * every outcome look like a phantom.  This exact bug (prefix vs suffix
+     * match) produced one false FAIL here.  Insert, count, delete, recount.
+     */
     {
         DBT pk;
         int probe;
@@ -981,11 +981,11 @@ static int phantom_pages(iso_scenario *sc, iso_state *st, iso_txn *t)
     iso_note(&t[1], "scan saw %d markers", n2);
 
     /*
-	 * T1 inserts the MINIMUM key, commits; T2 then inserts the MAXIMUM key
-	 * from its stale snapshot.  Disjoint pages: no write-write lock
-	 * conflict is possible, so only the SIREAD marker T1's scan left on
-	 * T2's target page (and vice versa) can prevent both from committing.
-	 */
+     * T1 inserts the MINIMUM key, commits; T2 then inserts the MAXIMUM key
+     * from its stale snapshot.  Disjoint pages: no write-write lock
+     * conflict is possible, so only the SIREAD marker T1's scan left on
+     * T2's target page (and vice versa) can prevent both from committing.
+     */
     rc1 = n1 == 0 ? iso_put(dbs[0], txn1, "a_mark_t1", 1) : 0;
     iso_note(&t[0], "insert a_mark_t1 (min key) -> %s", rc_name(rc1));
     iso_finish(&t[0], txn1, rc1);
@@ -1353,10 +1353,10 @@ static int run_scenario(iso_scenario *sc)
         if (r == 0) {
             violations++;
             /*
-			 * One counterexample is enough for an expect_fail
-			 * scenario; keep going otherwise so the report shows
-			 * how reproducible a surprise violation is.
-			 */
+             * One counterexample is enough for an expect_fail
+             * scenario; keep going otherwise so the report shows
+             * how reproducible a surprise violation is.
+             */
             if (expect_fail) {
                 a++;
                 break;
@@ -1422,11 +1422,11 @@ int main(int argc, char **argv)
 
     setvbuf(stdout, NULL, _IOLBF, 0);
     /*
-	 * A self-deadlock HANGS instead of failing, and a hung driver is
-	 * indistinguishable from a slow one -- CI would report a job timeout
-	 * naming no test.  Turn it into a named failure well inside the tier's
-	 * own timeout.  Generous: the whole scenario list, every attempt.
-	 */
+     * A self-deadlock HANGS instead of failing, and a hung driver is
+     * indistinguishable from a slow one -- CI would report a job timeout
+     * naming no test.  Turn it into a named failure well inside the tier's
+     * own timeout.  Generous: the whole scenario list, every attempt.
+     */
     iso_watchdog("test_iso_anomaly", 240);
     printf("%s\n", db_version(NULL, NULL, NULL));
     printf("isolation level: %s\n\n", iso_level == DB_TXN_SERIALIZABLE

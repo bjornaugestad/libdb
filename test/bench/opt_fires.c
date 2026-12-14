@@ -103,13 +103,13 @@ static void *reader(void *a)
                 bad++;
         } else if (ret == DB_NOTFOUND)
             /*
-			 * Keys in [0, nkeys) are loaded before the run and no
-			 * writer ever touches them, so DB_NOTFOUND is a WRONG
-			 * ANSWER, not a race: it means the descent landed on a
-			 * leaf that does not cover this key.  Counted as a
-			 * mismatch.  (Observed exactly once in the sabotaged
-			 * no-gen-bump build -- which is the point.)
-			 */
+             * Keys in [0, nkeys) are loaded before the run and no
+             * writer ever touches them, so DB_NOTFOUND is a WRONG
+             * ANSWER, not a race: it means the descent landed on a
+             * leaf that does not cover this key.  Counted as a
+             * mismatch.  (Observed exactly once in the sabotaged
+             * no-gen-bump build -- which is the point.)
+             */
             bad++;
         else if (ret != DB_LOCK_DEADLOCK)
             err++;
@@ -196,13 +196,13 @@ char **argv;
     }
     cache_mb = getenv("OPT_CACHE_MB") == NULL ? 64 : (unsigned)atoi(getenv("OPT_CACHE_MB"));
     /*
-	 * "Expected off" is now the DEFAULT, not just DB_NO_OPTREAD: the
-	 * optimistic descent is opt-in via DB_OPTREAD (it calls the
-	 * application's bt_compare on unvalidated page bytes -- see
-	 * __bam_opt_enabled in src/btree/bt_search.c).  This must mirror that
-	 * predicate exactly, including the precedence, or the probe will judge
-	 * an inert run by the firing criteria and report a spurious FAIL.
-	 */
+     * "Expected off" is now the DEFAULT, not just DB_NO_OPTREAD: the
+     * optimistic descent is opt-in via DB_OPTREAD (it calls the
+     * application's bt_compare on unvalidated page bytes -- see
+     * __bam_opt_enabled in src/btree/bt_search.c).  This must mirror that
+     * predicate exactly, including the precedence, or the probe will judge
+     * an inert run by the firing criteria and report a spurious FAIL.
+     */
     optoff = getenv("DB_NO_OPTREAD") != NULL || getenv("DB_OPTREAD") == NULL;
 
     if ((ret = db_env_create(&env, 0)) != 0)
@@ -212,15 +212,15 @@ char **argv;
     (void)env->set_flags(env, DB_TXN_NOSYNC, 1);
     (void)env->set_lk_detect(env, DB_LOCK_MINWRITE);
     /*
-	 * REQUIRED for the optimistic path.  The per-thread pin list -- which
-	 * is what makes a frame ineligible for eviction while a pin-free reader
-	 * is on it -- lives in the thread region, and that region is only
-	 * allocated when thr_max != 0 (env_failchk.c:__env_thread_init).  With
-	 * no thread region __memp_fget records no pins at all today, so
-	 * __memp_fget_opt refuses to engage (ip == NULL) and every descent falls
-	 * back.  Discovered the hard way: without this line the fast path
-	 * bailed 20000/20000 times with "guard".
-	 */
+     * REQUIRED for the optimistic path.  The per-thread pin list -- which
+     * is what makes a frame ineligible for eviction while a pin-free reader
+     * is on it -- lives in the thread region, and that region is only
+     * allocated when thr_max != 0 (env_failchk.c:__env_thread_init).  With
+     * no thread region __memp_fget records no pins at all today, so
+     * __memp_fget_opt refuses to engage (ip == NULL) and every descent falls
+     * back.  Discovered the hard way: without this line the fast path
+     * bailed 20000/20000 times with "guard".
+     */
     (void)env->set_thread_count(env, (uint32_t)(nread + nwrite + 16));
     if ((ret = env->open(env, home,
                          DB_CREATE | DB_INIT_MPOOL | DB_INIT_LOCK | DB_INIT_TXN | DB_INIT_LOG |
@@ -252,11 +252,11 @@ char **argv;
         }
     }
     /*
-	 * Clean the pool before measuring: the optimistic path refuses a dirty
-	 * frame, and a read benchmark run against an all-dirty pool silently
-	 * disarms the very path under test (this exact mistake disarmed
-	 * perf/bhpin-r1's measurement -- see test/bench/pin_fires.c).
-	 */
+     * Clean the pool before measuring: the optimistic path refuses a dirty
+     * frame, and a read benchmark run against an all-dirty pool silently
+     * disarms the very path under test (this exact mistake disarmed
+     * perf/bhpin-r1's measurement -- see test/bench/pin_fires.c).
+     */
     if ((ret = env->txn_checkpoint(env, 0, 0, DB_FORCE)) != 0) {
         env->err(env, ret, "txn_checkpoint");
         return 1;
@@ -299,9 +299,9 @@ char **argv;
         return 1;
     }
     /*
-	 * Correctness first: a wrong-leaf descent shows up here, and no counter
-	 * value excuses it.
-	 */
+     * Correctness first: a wrong-leaf descent shows up here, and no counter
+     * value excuses it.
+     */
     if (g_mismatch != 0 || g_readerr != 0) {
         printf("FAIL opt-fires reads=%llu mismatch=%llu readerr=%llu\n", g_reads, g_mismatch,
                g_readerr);

@@ -75,11 +75,11 @@ int __ham_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
     dbc = NULL;
 
     /*
-	 * Get a cursor.  If DB_CREATE is specified, we may be creating
-	 * pages, and to do that safely in CDB we need a write cursor.
-	 * In STD_LOCKING mode, we'll synchronize using the meta page
-	 * lock instead.
-	 */
+     * Get a cursor.  If DB_CREATE is specified, we may be creating
+     * pages, and to do that safely in CDB we need a write cursor.
+     * In STD_LOCKING mode, we'll synchronize using the meta page
+     * lock instead.
+     */
     if ((ret = __db_cursor(dbp, ip, txn, &dbc,
                            (LF_ISSET(DB_CREATE) && CDB_LOCKING(env) ? DB_WRITECURSOR : 0) |
                                (F_ISSET(dbp, DB_AM_RECOVER) ? DB_RECOVER : 0))) != 0)
@@ -139,9 +139,9 @@ int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
     env = dbp->env;
 
     /*
-	 * At this point, all we know is that the magic number is for a Hash.
-	 * Check the version, the database may be out of date.
-	 */
+     * At this point, all we know is that the magic number is for a Hash.
+     * Check the version, the database may be out of date.
+     */
     vers = hashm->dbmeta.version;
     if (F_ISSET(dbp, DB_AM_SWAP))
         M_32_SWAP(vers);
@@ -174,9 +174,9 @@ int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
     DB_ILLEGAL_METHOD(dbp, DB_OK_HASH);
 
     /*
-	 * Check application info against metadata info, and set info, flags,
-	 * and type based on metadata info.
-	 */
+     * Check application info against metadata info, and set info, flags,
+     * and type based on metadata info.
+     */
     if ((ret = __db_fchk(env, "DB->open", hashm->dbmeta.flags,
                          DB_HASH_DUP | DB_HASH_SUBDB | DB_HASH_DUPSORT)) != 0)
         return ret;
@@ -296,10 +296,10 @@ static db_pgno_t __ham_init_meta(DB *dbp, HMETA *meta, db_pgno_t pgno, DB_LSN *l
 #endif
 
     /*
-	 * Create the first and second buckets pages so that we have the
-	 * page numbers for them and we can store that page number in the
-	 * meta-data header (spares[0]).
-	 */
+     * Create the first and second buckets pages so that we have the
+     * page numbers for them and we can store that page number in the
+     * meta-data header (spares[0]).
+     */
     meta->spares[0] = pgno + 1;
 
     /* Fill in the last fields of the meta data page. */
@@ -467,11 +467,11 @@ int __ham_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
     lpgno = __ham_init_meta(dbp, meta, dbp->meta_pgno, &lsn);
 
     /*
-	 * We are about to allocate a set of contiguous buckets (lpgno
-	 * worth).  We need to get the master meta-data page to figure
-	 * out where these pages are and to allocate them.  So, lock and
-	 * get the master meta data page.
-	 */
+     * We are about to allocate a set of contiguous buckets (lpgno
+     * worth).  We need to get the master meta-data page to figure
+     * out where these pages are and to allocate them.  So, lock and
+     * get the master meta data page.
+     */
     mpgno = PGNO_BASE_MD;
     if ((ret = __db_lget(dbc, 0, mpgno, DB_LOCK_WRITE, 0, &mmlock)) != 0)
         goto err;
@@ -480,9 +480,9 @@ int __ham_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
         goto err;
 
     /*
-	 * Now update the hash meta-data page to reflect where the first
-	 * set of buckets are actually located.
-	 */
+     * Now update the hash meta-data page to reflect where the first
+     * set of buckets are actually located.
+     */
     meta->spares[0] = mmeta->last_pgno + 1;
     for (i = 0; i < NCACHED && meta->spares[i] != PGNO_INVALID; i++)
         meta->spares[i] = meta->spares[0];

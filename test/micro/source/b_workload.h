@@ -34,11 +34,11 @@
             key.data = &tmp_int;                                                                   \
         } else if (config->ksize == 0) {                                                           \
             /*						\
-		 * This will produce duplicate keys.		\
-		 * That is not such a big deal, since we are	\
-		 * using the same seed to srand each time,	\
-		 * the scenario is reproducible.		\
-		 */                                                                              \
+         * This will produce duplicate keys.		\
+         * That is not such a big deal, since we are	\
+         * using the same seed to srand each time,	\
+         * the scenario is reproducible.		\
+         */                                                                              \
             (void)snprintf(kbuf, sizeof(kbuf), "%10d", rand());                                    \
         } else {                                                                                   \
             /* TODO: Not sure of the best approach here. */                                        \

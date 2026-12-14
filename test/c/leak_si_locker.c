@@ -164,11 +164,11 @@ int main(int argc, char *argv[])
     early_lk = early_mtx = late_lk = late_mtx = 0;
 
     /*
-	 * The sawtooth ceiling is ~nobj / SAWTOOTH_DIVISOR; allow CEILING_SLACK
-	 * times that (plus the mutex baseline) before we call it a leak.  A
-	 * per-txn leak sails past this and eventually ENOMEMs; the bounded
-	 * sawtooth never comes close.
-	 */
+     * The sawtooth ceiling is ~nobj / SAWTOOTH_DIVISOR; allow CEILING_SLACK
+     * times that (plus the mutex baseline) before we call it a leak.  A
+     * per-txn leak sails past this and eventually ENOMEMs; the bounded
+     * sawtooth never comes close.
+     */
     ceiling = (nobj / SAWTOOTH_DIVISOR) * CEILING_SLACK;
     if (ceiling < 256) /* tiny regions: floor the bound */
         ceiling = 256;
@@ -220,13 +220,13 @@ int main(int argc, char *argv[])
             if (mtx > high_mtx)
                 high_mtx = mtx;
             /*
-			 * Track the peak of an early window (first third) and a
-			 * late window (last third).  Each window spans many
-			 * sawtooth periods, so each reliably reaches the ceiling;
-			 * comparing their peaks is therefore phase-independent.
-			 * A bounded sawtooth: late peak == early peak.  A per-txn
-			 * leak: late peak strictly (and unboundedly) larger.
-			 */
+             * Track the peak of an early window (first third) and a
+             * late window (last third).  Each window spans many
+             * sawtooth periods, so each reliably reaches the ceiling;
+             * comparing their peaks is therefore phase-independent.
+             * A bounded sawtooth: late peak == early peak.  A per-txn
+             * leak: late peak strictly (and unboundedly) larger.
+             */
             if (completed <= ATTEMPTS / 3) {
                 if (lk > early_lk)
                     early_lk = lk;
@@ -270,10 +270,10 @@ int main(int argc, char *argv[])
         ret = 1;
     }
     /*
-	 * Hard bound: the peak must stay within the sawtooth ceiling (a
-	 * function of the region size).  A per-transaction locker leak grows
-	 * past this toward region exhaustion.
-	 */
+     * Hard bound: the peak must stay within the sawtooth ceiling (a
+     * function of the region size).  A per-transaction locker leak grows
+     * past this toward region exhaustion.
+     */
     if (high_lk > ceiling) {
         fprintf(stderr,
                 "FAIL: peak lockers %lu exceeded the sawtooth "
@@ -290,12 +290,12 @@ int main(int argc, char *argv[])
         ret = 1;
     }
     /*
-	 * The leak signature: a peak that grows with the transaction count.
-	 * With windows that each span many sawtooth periods, a bounded sawtooth
-	 * gives equal peaks; a per-transaction leak makes the late window's
-	 * peak strictly larger.  (control mode leaves early/late at 0 -- no
-	 * markers ever accumulate -- and this check is trivially satisfied.)
-	 */
+     * The leak signature: a peak that grows with the transaction count.
+     * With windows that each span many sawtooth periods, a bounded sawtooth
+     * gives equal peaks; a per-transaction leak makes the late window's
+     * peak strictly larger.  (control mode leaves early/late at 0 -- no
+     * markers ever accumulate -- and this check is trivially satisfied.)
+     */
     if (early_lk != 0 && late_lk > early_lk) {
         fprintf(stderr,
                 "FAIL: peak lockers rose from %lu (early "

@@ -83,10 +83,10 @@ int __db_compact_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *start, DBT *
 #endif
 
     /*
-	 * We pass "current" to the internal routine, indicating where that
-	 * routine should begin its work and expecting that it will return to
-	 * us the last key that it processed.
-	 */
+     * We pass "current" to the internal routine, indicating where that
+     * routine should begin its work and expecting that it will return to
+     * us the last key that it processed.
+     */
     if (start != NULL && (ret = __db_retcopy(env, &current, start->data, start->size, &current.data,
                                              &current.ulen)) != 0)
         return ret;
@@ -144,12 +144,12 @@ terr:
 #endif
 
     /*
-	 * We want factor to be the target number of free bytes on each page,
-	 * so we know when to stop adding items to a page.   Make sure to
-	 * subtract the page overhead when computing this target.  This can
-	 * result in a 1-2% error on the smallest page.
-	 * First figure out how many bytes we should use:
-	 */
+     * We want factor to be the target number of free bytes on each page,
+     * so we know when to stop adding items to a page.   Make sure to
+     * subtract the page overhead when computing this target.  This can
+     * result in a 1-2% error on the smallest page.
+     * First figure out how many bytes we should use:
+     */
 no_free:
     factor = dbp->pgsize - SIZEOF_PAGE;
     if (c_data->compact_fillpercent != 0) {
@@ -189,19 +189,19 @@ no_free:
             ret = __bam_compact_int(dbc, &current, stop, factor, &span, c_data, &isdone);
         if (ret == DB_LOCK_DEADLOCK && txn_local) {
             /*
-			 * We retry on deadlock.  Cancel the statistics
-			 * and reset the start point to before this
-			 * iteration.
-			 */
+             * We retry on deadlock.  Cancel the statistics
+             * and reset the start point to before this
+             * iteration.
+             */
             deadlock = 1;
             c_data->compact_deadlock++;
             RESTORE_START;
         }
         /*
-		 * If we could not get a lock while holding an internal
-		 * node latched, commit the current local transaction otherwise
-		 * report a deadlock.
-		 */
+         * If we could not get a lock while holding an internal
+         * node latched, commit the current local transaction otherwise
+         * report a deadlock.
+         */
         if (ret == DB_LOCK_NOTGRANTED) {
             if (txn_local || retry++ < 5)
                 ret = 0;
@@ -233,16 +233,16 @@ err:
 
 #ifdef HAVE_FTRUNCATE
     /*
-	 * Finish up truncation work.  If there are pages left in the free
-	 * list we can try to move the internal structures around so that we
-	 * can remove more pages from the file.
-	 * For BTREE search the internal nodes of the tree as we may have
-	 * missed some while walking the leaf nodes.
-	 * For HASH we will compact the hash table itself, moving segments
-	 * to lower number pages where possible.
-	 * Then calculate how many pages we have truncated and release
-	 * the in-memory free list.
-	 */
+     * Finish up truncation work.  If there are pages left in the free
+     * list we can try to move the internal structures around so that we
+     * can remove more pages from the file.
+     * For BTREE search the internal nodes of the tree as we may have
+     * missed some while walking the leaf nodes.
+     * For HASH we will compact the hash table itself, moving segments
+     * to lower number pages where possible.
+     * Then calculate how many pages we have truncated and release
+     * the in-memory free list.
+     */
 done:
     if (LF_ISSET(DB_FREE_SPACE)) {
         DBMETA *meta;
@@ -316,19 +316,19 @@ static int __db_free_freelist(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
     auto_commit = ret = 0;
 
     /*
-	 * If we are not in a transaction then we need to get
-	 * a lock on the meta page, otherwise we should already
-	 * have the lock.
-	 */
+     * If we are not in a transaction then we need to get
+     * a lock on the meta page, otherwise we should already
+     * have the lock.
+     */
 
     dbc = NULL;
     if (IS_DB_AUTO_COMMIT(dbp, txn)) {
         /*
-		 * We must not timeout the lock or we will not free the list.
-		 * We ignore errors from txn_begin as there is little that
-		 * the application can do with the error and we want to
-		 * get the lock and free the list if at all possible.
-		 */
+         * We must not timeout the lock or we will not free the list.
+         * We ignore errors from txn_begin as there is little that
+         * the application can do with the error and we want to
+         * get the lock and free the list if at all possible.
+         */
         if (__txn_begin(dbp->env, ip, txn, &txn, 0) == 0) {
             (void)__lock_set_timeout(dbp->env, txn->locker, 0, DB_SET_TXN_TIMEOUT);
             (void)__lock_set_timeout(dbp->env, txn->locker, 0, DB_SET_LOCK_TIMEOUT);
@@ -390,15 +390,15 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
     LOCK_INIT(lock);
 
     /*
-	 * We want to free a page that lives in the part of the file that
-	 * can be truncated, so we're going to move it onto a free page
-	 * that is in the part of the file that need not be truncated.
-	 * In the case of compacting hash table segments the caller already
-	 * identified a contiguous set of pages to use.  Otherwise
-	 * since the freelist is ordered now, we can simply call __db_new
-	 * which will grab the first element off the freelist; we know this
-	 * is the lowest numbered free page.
-	 */
+     * We want to free a page that lives in the part of the file that
+     * can be truncated, so we're going to move it onto a free page
+     * that is in the part of the file that need not be truncated.
+     * In the case of compacting hash table segments the caller already
+     * identified a contiguous set of pages to use.  Otherwise
+     * since the freelist is ordered now, we can simply call __db_new
+     * which will grab the first element off the freelist; we know this
+     * is the lowest numbered free page.
+     */
     if (newpgno != PGNO_INVALID) {
         if ((ret = __memp_fget(dbp->mpf, &newpgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
                                &newpage)) != 0)
@@ -409,17 +409,17 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
         return ret;
 
     /*
-	 * If newpage is null then __db_new would have had to allocate
-	 * a new page from the filesystem, so there is no reason
-	 * to continue this action.
-	 */
+     * If newpage is null then __db_new would have had to allocate
+     * a new page from the filesystem, so there is no reason
+     * to continue this action.
+     */
     if (newpage == NULL)
         return 0;
 
     /*
-	 * It is possible that a higher page is allocated if other threads
-	 * are allocating at the same time, if so, just put it back.
-	 */
+     * It is possible that a higher page is allocated if other threads
+     * are allocating at the same time, if so, just put it back.
+     */
     if (PGNO(newpage) > PGNO(*pgp)) {
         /* It is unfortunate but you can't just free a new overflow. */
         if (TYPE(newpage) == P_OVERFLOW)
@@ -495,9 +495,9 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
     }
 
     /*
-	 * For HASH we may reuse the old page for an even higher numbered
-	 * page.  Otherwise we free the old page.
-	 */
+     * For HASH we may reuse the old page for an even higher numbered
+     * page.  Otherwise we free the old page.
+     */
     if (!LF_ISSET(DB_EXCH_FREE)) {
         NEXT_PGNO(*pgp) = PREV_PGNO(*pgp) = PGNO_INVALID;
         ret = __memp_fput(dbp->mpf, dbc->thread_info, *pgp, dbc->priority);
@@ -632,10 +632,10 @@ int __db_truncate_root(DBC *dbc, PAGE *ppg, uint32_t indx, db_pgno_t *pgnop, uin
         goto err;
 
     /*
-	 * If this is a multiply reference overflow key, then we will just
-	 * copy it and decrement the reference count.  This is part of a
-	 * fix to get rid of multiple references.
-	 */
+     * If this is a multiply reference overflow key, then we will just
+     * copy it and decrement the reference count.  This is part of a
+     * fix to get rid of multiple references.
+     */
     if (TYPE(page) == P_OVERFLOW && OV_REF(page) > 1) {
         if ((ret = __db_ovref(dbc, *pgnop)) != 0)
             goto err;
@@ -747,13 +747,13 @@ int __db_find_free(DBC *dbc, uint32_t type, uint32_t size, db_pgno_t bstart, db_
         if (i - start == size - 1)
             goto found;
         /*
-		 * If the last set of contiguous free pages we found
-		 * are contiguous to the chunk we are trying to move,
-		 * then we can slide the allocated chunk back some number
-		 * of pages -- figure out how many by calculating the
-		 * number of pages before the allocated ones that we have
-		 * found in the free list.
-		 */
+         * If the last set of contiguous free pages we found
+         * are contiguous to the chunk we are trying to move,
+         * then we can slide the allocated chunk back some number
+         * of pages -- figure out how many by calculating the
+         * number of pages before the allocated ones that we have
+         * found in the free list.
+         */
         if (list[i] == bstart - 1) {
             size = (i - start) + 1;
             goto found;
@@ -861,11 +861,11 @@ int __db_relink(DBC *dbc, PAGE *pagep, PAGE *otherp, db_pgno_t new_pgno)
     ret = 0;
 
     /*
-	 * Retrieve the one/two pages.  The caller must have them locked
-	 * because the parent is latched. For a remove, we may need
-	 * two pages (the before and after).  For an add, we only need one
-	 * because, the split took care of the prev.
-	 */
+     * Retrieve the one/two pages.  The caller must have them locked
+     * because the parent is latched. For a remove, we may need
+     * two pages (the before and after).  For an add, we only need one
+     * because, the split took care of the prev.
+     */
     if (pagep->next_pgno != PGNO_INVALID) {
         if (((np = otherp) == NULL || PGNO(otherp) != pagep->next_pgno) &&
             (ret = __memp_fget(mpf, &pagep->next_pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
@@ -898,8 +898,8 @@ int __db_relink(DBC *dbc, PAGE *pagep, PAGE *otherp, db_pgno_t new_pgno)
         pp->lsn = ret_lsn;
 
     /*
-	 * Modify and release the two pages.
-	 */
+     * Modify and release the two pages.
+     */
     if (np != NULL) {
         if (new_pgno == PGNO_INVALID)
             np->prev_pgno = pagep->prev_pgno;
@@ -973,30 +973,30 @@ int __db_move_metadata(DBC *dbc, DBMETA **metap, DB_COMPACT *c_data, int *pgs_do
         goto err;
 
     /*
-	 * The handle lock for subdb's depends on the metadata page number:
-	 * swap the old one for the new one.  Acquire the handle lock keyed on
-	 * the new metadata page under the right locker.  Three cases:
-	 *
-	 *   1. The dbp is still in an opening transaction (cur_txn): the lock
-	 *	is already recorded as an event on that txn, so remove the
-	 *	stale event, re-get WRITE under the txn locker and re-register
-	 *	the event (below).
-	 *
-	 *   2. The compact itself runs in a transaction (dbc->txn), but the
-	 *	dbp was opened earlier (cur_txn == NULL): get the lock under
-	 *	the *transaction* locker, WRITE, and register an event so it is
-	 *	traded to the handle locker at txn end.  Using the dbp's own
-	 *	handle locker here self-deadlocks when the new page's
-	 *	handle-lock object is already held by this same transaction --
-	 *	e.g. the page was freed by a dbremove of a sibling
-	 *	sub-database earlier in the txn, whose WRITE handle lock the
-	 *	txn still holds until commit.  The get would then block a
-	 *	thread against a lock it already owns under a different locker
-	 *	id, which no DB_TXN_NOWAIT or deadlock detection can break (it
-	 *	is not a cycle).
-	 *
-	 *   3. No transaction at all: get READ under the handle locker.
-	 */
+     * The handle lock for subdb's depends on the metadata page number:
+     * swap the old one for the new one.  Acquire the handle lock keyed on
+     * the new metadata page under the right locker.  Three cases:
+     *
+     *   1. The dbp is still in an opening transaction (cur_txn): the lock
+     *	is already recorded as an event on that txn, so remove the
+     *	stale event, re-get WRITE under the txn locker and re-register
+     *	the event (below).
+     *
+     *   2. The compact itself runs in a transaction (dbc->txn), but the
+     *	dbp was opened earlier (cur_txn == NULL): get the lock under
+     *	the *transaction* locker, WRITE, and register an event so it is
+     *	traded to the handle locker at txn end.  Using the dbp's own
+     *	handle locker here self-deadlocks when the new page's
+     *	handle-lock object is already held by this same transaction --
+     *	e.g. the page was freed by a dbremove of a sibling
+     *	sub-database earlier in the txn, whose WRITE handle lock the
+     *	txn still holds until commit.  The get would then block a
+     *	thread against a lock it already owns under a different locker
+     *	id, which no DB_TXN_NOWAIT or deadlock detection can break (it
+     *	is not a cycle).
+     *
+     *   3. No transaction at all: get READ under the handle locker.
+     */
     if (STD_LOCKING(dbc)) {
         lock_txn = dbp->cur_txn != NULL ? dbp->cur_txn : dbc->txn;
         if (dbp->cur_txn != NULL) {

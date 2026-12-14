@@ -136,11 +136,11 @@ static int __lv_on_page_update(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid
         goto out;
     }
     /*
-	 * It's OK for a child txn to update its parent's page, but not OK
-	 * for a parent txn to update its active child's pages. We can't
-	 * detect the child's abort, so we may false alarm that a parent txn
-	 * is updating its child's pages.
-	 */
+     * It's OK for a child txn to update its parent's page, but not OK
+     * for a parent txn to update its active child's pages. We can't
+     * detect the child's abort, so we may false alarm that a parent txn
+     * is updating its child's pages.
+     */
     if ((ret = __is_ancestor_txn(lvh, otxn, txnid, lsn, &res)) != 0)
         ON_ERROR(lvh, DB_LOG_VERIFY_INTERR);
     if (res) { /* The txnid is updating its parent otxn's pages. */
@@ -160,9 +160,9 @@ static int __lv_on_page_update(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid
         goto out;
     }
     /*
-	 * It's likely that the two txns are parent-child and the child
-	 * aborted, but from the log we can't figure out this fact.
-	 */
+     * It's likely that the two txns are parent-child and the child
+     * aborted, but from the log we can't figure out this fact.
+     */
     __db_errx(lvh->dbenv->env,
               DB_STR_A("2538", "[%lu][%lu] [WARNING] Txn %lx is updating txn %lx's pages.",
                        "%lu %lu %lx %lx"),
@@ -196,10 +196,10 @@ static int __log_vrfy_proc(
     dovrfy = 1;
     ret = 0;
     /*
-	 * step is used to tell if go on with the rest of the caller, or
-	 * goto err/out.
-	 * 0: go on after this function; 1: goto out; -1: goto err.
-	 */
+     * step is used to tell if go on with the rest of the caller, or
+     * goto err/out.
+     * 0: go on after this function; 1: goto out; -1: goto err.
+     */
     *step = 0;
 
     if (F_ISSET(lvh, DB_LOG_VERIFY_FORWARD)) {
@@ -215,9 +215,9 @@ static int __log_vrfy_proc(
                       DB_STR_A("2539", "[%lu][%lu] Verifying log record of type %s", "%lu %lu %s"),
                       (u_long)lsn.file, (u_long)lsn.offset, LOGTYPE_NAME(lvh, type));
         /*
-		 * If verifying a log range and we've passed the initial part
-		 * which may have partial txns, remove the PARTIAL bit.
-		 */
+         * If verifying a log range and we've passed the initial part
+         * which may have partial txns, remove the PARTIAL bit.
+         */
         if (F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL) && LOG_COMPARE(&lsn, &(lvh->valid_lsn)) >= 0) {
             lvh->valid_lsn.offset = lvh->valid_lsn.file = 0;
             F_CLR(lvh, DB_LOG_VERIFY_PARTIAL);
@@ -356,11 +356,11 @@ static int __lv_log_fwdscr_onrec(DB_LOG_VRFY_INFO *lvinfo, uint32_t txnid, uint3
     if ((ret = __db_cursor(lvinfo->txnrngs, lvinfo->ip, NULL, &csr, 0)) != 0)
         goto err;
     /*
-	 * If the txnid is first seen here or reused later, it's aborted
-	 * after this log record; if this log record is the 1st one of a txn,
-	 * we have the beginning of the txn; otherwise the log record is one
-	 * of the actions taken within the txn, and we don't do anything.
-	 */
+     * If the txnid is first seen here or reused later, it's aborted
+     * after this log record; if this log record is the 1st one of a txn,
+     * we have the beginning of the txn; otherwise the log record is one
+     * of the actions taken within the txn, and we don't do anything.
+     */
     if ((ret = __dbc_get(csr, &key, &data, DB_SET)) != 0 && ret != DB_NOTFOUND)
         goto err;
 
@@ -419,9 +419,9 @@ static int __lv_vrfy_for_dbfile(DB_LOG_VRFY_INFO *lvh, int32_t fileid, int *dovr
     ret = __get_filereg_info(lvh, &tgtkey, &fregp);
 
     /*
-	 * If the target db file is not seen yet, we don't verify any file,
-	 * and it does not mean anything wrong.
-	 */
+     * If the target db file is not seen yet, we don't verify any file,
+     * and it does not mean anything wrong.
+     */
     if (ret == DB_NOTFOUND) {
         ret = 0;
         goto out;
@@ -1210,9 +1210,9 @@ static int __lv_dbt_str(const DBT *dbt, char **str)
 
     memset(p, 0, bufsz);
     /*
-	 * Each unprintable character takes up several bytes, so be ware of
-	 * memory access violation.
-	 */
+     * Each unprintable character takes up several bytes, so be ware of
+     * memory access violation.
+     */
     for (i = 0; i < dbt->size && buflen < bufsz; i++) {
         buflen = (uint32_t)strlen(p);
         snprintf(p + buflen, bufsz - (buflen + 1), isprint(q[i]) || q[i] == 0x0a ? "%c" : "%x",
@@ -1281,9 +1281,9 @@ int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     opcode = FLD_ISSET(argp->opcode, DBREG_OP_MASK);
     dbfname = argp->name.size == 0 ? "(null)" : (char *)(argp->name.data);
     /*
-	 * We don't call LOG_VRFY_PROC macro here, so we have to copy the code
-	 * snippet in __log_vrfy_proc here.
-	 */
+     * We don't call LOG_VRFY_PROC macro here, so we have to copy the code
+     * snippet in __log_vrfy_proc here.
+     */
     if (F_ISSET(lvh, DB_LOG_VERIFY_FORWARD)) {
         if ((ret = __lv_log_fwdscr_onrec(lvh, argp->txnp->txnid, argp->type, argp->prev_lsn,
                                          *lsnp)) != 0)
@@ -1297,21 +1297,21 @@ int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
         goto err;
 
     /*
-	 * When DBREG_CLOSE, we should remove the fileuid-filename mapping
-	 * from filereg because the file can be opened again with a different
-	 * fileuid after closed.
-	 */
+     * When DBREG_CLOSE, we should remove the fileuid-filename mapping
+     * from filereg because the file can be opened again with a different
+     * fileuid after closed.
+     */
     if (ret == 0 && IS_DBREG_CLOSE(opcode)) {
         if ((ret = __db_del(lvh->fileregs, lvh->ip, NULL, &(argp->uid), 0)) != 0)
             goto err;
     }
 
     /*
-	 * If this db file is seen for the 1st time, store filereg and
-	 * filelife info. Since we will do a end-to-begin scan before the
-	 * verification, we will be able to get the record but it's regcnt
-	 * is 0 since we didn't know any dbregid yet.
-	 */
+     * If this db file is seen for the 1st time, store filereg and
+     * filelife info. Since we will do a end-to-begin scan before the
+     * verification, we will be able to get the record but it's regcnt
+     * is 0 since we didn't know any dbregid yet.
+     */
     if (ret == DB_NOTFOUND || fregp->regcnt == 0) {
         /* Store filereg info unless it's a CLOSE. */
         freg.fileid = argp->uid;
@@ -1324,11 +1324,11 @@ int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
         }
         if (ret == DB_NOTFOUND) {
             /*
-		 * If the db file is an in-memory db file, we can arrive
-		 * here because there is no __fop_rename log for it;
-		 * if the __fop_rename log record is out of the log range we
-		 * verify, we will also arrive here.
-		 */
+         * If the db file is an in-memory db file, we can arrive
+         * here because there is no __fop_rename log for it;
+         * if the __fop_rename log record is out of the log range we
+         * verify, we will also arrive here.
+         */
             if ((ret = __os_malloc(env, argp->name.size + 1, &(freg.fname))) != 0)
                 goto err;
             memset(freg.fname, 0, sizeof(char) * (argp->name.size + 1));
@@ -1349,15 +1349,15 @@ int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
         }
 
         /*
-		 * PREOPEN is only generated when opening an in-memory db.
-		 * Because we need to log the fileid we're allocating, but we
-		 * don't have all the details yet, we are preopening the
-		 * database and will actually complete the open later. So
-		 * PREOPEN is not a real open, and the log should be ignored
-		 * in log_verify.
-		 * If fileuid is in a CLOSE operation there is no need to
-		 * record it.
-		 */
+         * PREOPEN is only generated when opening an in-memory db.
+         * Because we need to log the fileid we're allocating, but we
+         * don't have all the details yet, we are preopening the
+         * database and will actually complete the open later. So
+         * PREOPEN is not a real open, and the log should be ignored
+         * in log_verify.
+         * If fileuid is in a CLOSE operation there is no need to
+         * record it.
+         */
         if ((opcode != DBREG_PREOPEN) && !IS_DBREG_CLOSE(opcode) &&
             (ret = __put_filereg_info(lvh, &freg)) != 0)
             goto err;
@@ -1379,9 +1379,9 @@ int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     }
 
     /*
-	 * Add dbregid if it's new, and store the file register info; or
-	 * remove dbregid from fregp if we are closing the file.
-	 */
+     * Add dbregid if it's new, and store the file register info; or
+     * remove dbregid from fregp if we are closing the file.
+     */
     if ((ret = __add_dbregid(lvh, fregp, argp->fileid, opcode, *lsnp, argp->ftype, argp->meta_pgno,
                              &ret2)) != 0)
         goto err;
@@ -1415,11 +1415,11 @@ int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
         goto out;
 
     /*
-	 * Verify the database type does not change, and the lifetime of a
-	 * db file follow an open/chkpnt->[chkpnt]->close order.
-	 * A VRFY_FILELIFE record is removed from db on DBREG_CLOSE,
-	 * and inserted into db on DBREG_OPEN.
-	 */
+     * Verify the database type does not change, and the lifetime of a
+     * db file follow an open/chkpnt->[chkpnt]->close order.
+     * A VRFY_FILELIFE record is removed from db on DBREG_CLOSE,
+     * and inserted into db on DBREG_OPEN.
+     */
     if (!IS_DBREG_OPEN(opcode) && (ret = __get_filelife(lvh, argp->fileid, &pflife)) != 0) {
         if (ret == DB_NOTFOUND) {
             if (!F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL)) {
@@ -2045,15 +2045,15 @@ int __fop_rename_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID);
     if (F_ISSET(lvh, DB_LOG_VERIFY_FORWARD)) {
         /*
-		 * Since we get the fname-fuid map when iterating from end to
-		 * beginning, we only store the latest file name, that's the
-		 * name supposed to be used currently. So if the fileid is
-		 * already stored, and we see it again here, it means the db
-		 * file was renamed and we already have its latest name.
-		 *
-		 * Store the dbfile path (dir/fname) in case there are db
-		 * files with same name in different data directories.
-		 */
+         * Since we get the fname-fuid map when iterating from end to
+         * beginning, we only store the latest file name, that's the
+         * name supposed to be used currently. So if the fileid is
+         * already stored, and we see it again here, it means the db
+         * file was renamed and we already have its latest name.
+         *
+         * Store the dbfile path (dir/fname) in case there are db
+         * files with same name in different data directories.
+         */
         if (__get_filereg_info(lvh, &(argp->fileid), &fregp) == 0) {
             if (fregp != NULL && (ret = __free_filereg_info(fregp)) != 0)
                 goto err;
@@ -2358,10 +2358,10 @@ int __ham_groupalloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     ON_PAGE_UPDATE4 /* No pages are locked by txns. */
 
         /*
-	 * The __ham_groupalloc record is only generated when creating the
-	 * hash sub database so it will always be on the master database's
-	 * fileid.
-	 */
+     * The __ham_groupalloc record is only generated when creating the
+     * hash sub database so it will always be on the master database's
+     * fileid.
+     */
 
         if ((ret = __get_filelife(lvh, argp->fileid, &pflife)) != 0) goto err;
 
@@ -2808,9 +2808,9 @@ int __txn_regop_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
         return ret;
 
     /*
-	 * The __lv_log_fwdscr_oncmt call must precede LOG_VRFY_PROC otherwise
-	 * this txn will be taken as an aborted txn.
-	 */
+     * The __lv_log_fwdscr_oncmt call must precede LOG_VRFY_PROC otherwise
+     * this txn will be taken as an aborted txn.
+     */
     if (F_ISSET(lvh, DB_LOG_VERIFY_FORWARD)) {
         if ((ret = __lv_log_fwdscr_oncmt(lvh, *lsnp, argp->txnp->txnid, 0, argp->timestamp)) != 0)
             goto err;
@@ -2857,9 +2857,9 @@ int __txn_regop_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     DB_ASSERT(env, ptvi->ptxnid == 0);
 
     /*
-	 * This log record is only logged when committing a outermost txn,
-	 * child txn commits are logged in __txn_child_log.
-	 */
+     * This log record is only logged when committing a outermost txn,
+     * child txn commits are logged in __txn_child_log.
+     */
     if (ptvi->ptxnid == 0) {
         if (ptvi->status == TXN_STAT_PREPARE)
             lvh->ntxn_prep--;
@@ -2950,10 +2950,10 @@ int __txn_ckp_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
         tsinfo.timestamp = argp->timestamp;
         tsinfo.logtype = argp->type;
         /*
-		 * Store the first ckp_lsn, or the least one greater than the
-		 * starting point. There will be no partial txns after
-		 * valid_lsn.
-		 */
+         * Store the first ckp_lsn, or the least one greater than the
+         * starting point. There will be no partial txns after
+         * valid_lsn.
+         */
         if (!(!IS_ZERO_LSN(lvh->lv_config->start_lsn) &&
               LOG_COMPARE(&(lvh->lv_config->start_lsn), &(argp->ckp_lsn)) > 0))
             lvh->valid_lsn = argp->ckp_lsn;
@@ -2993,9 +2993,9 @@ int __txn_ckp_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     }
 
     /*
-	 * Checkpoint are generally not performed quite often, so we see this
-	 * as an error, but in txn commits we see it as a warning.
-	 */
+     * Checkpoint are generally not performed quite often, so we see this
+     * as an error, but in txn commits we see it as a warning.
+     */
     lastckp_time = (time_t)lastckp->timestamp;
     if (argp->timestamp < lastckp->timestamp) {
         __db_errx(env,
@@ -3016,9 +3016,9 @@ cont:
     cvp.ckp_lsn = argp->ckp_lsn;
 
     /*
-	 * Verify that all active txn's first lsn is greater than
-	 * argp->ckp_lsn.
-	 */
+     * Verify that all active txn's first lsn is greater than
+     * argp->ckp_lsn.
+     */
     if ((ret = __iterate_txninfo(lvh, 0, 0, __lv_ckp_vrfy_handler, &cvp)) != 0)
         ON_ERROR(lvh, DB_LOG_VERIFY_ERR);
     ckpinfo.timestamp = argp->timestamp;
@@ -3076,11 +3076,11 @@ int __txn_child_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     int ret, ret2, started;
 
     /*
-	 * This function is called when a txn T0's child txn T1 commits. Before
-	 * this log record we don't know T0 and T1's relationship. This means
-	 * we never know the T0 has an active child txn T1, all child txns
-	 * we know are committed.
-	 */
+     * This function is called when a txn T0's child txn T1 commits. Before
+     * this log record we don't know T0 and T1's relationship. This means
+     * we never know the T0 has an active child txn T1, all child txns
+     * we know are committed.
+     */
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
     ptvi = ptvi2 = NULL;
     ret = ret2 = started = 0;
@@ -3089,9 +3089,9 @@ int __txn_child_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
         return ret;
 
     /*
-	 * The __lv_log_fwdscr_oncmt call must precede LOG_VRFY_PROC otherwise
-	 * this txn will be taken as an aborted txn.
-	 */
+     * The __lv_log_fwdscr_oncmt call must precede LOG_VRFY_PROC otherwise
+     * this txn will be taken as an aborted txn.
+     */
     if (F_ISSET(lvh, DB_LOG_VERIFY_FORWARD)) {
         if ((ret = __lv_log_fwdscr_oncmt(lvh, argp->c_lsn, argp->child, argp->txnp->txnid, 0)) != 0)
             goto err;
@@ -3132,9 +3132,9 @@ int __txn_child_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     }
     ptvi->nchild_commit++;
     /*
-	 * The start of this child txn caused lvh->ntxn_active to be
-	 * incremented unnecessarily, so decrement it.
-	 */
+     * The start of this child txn caused lvh->ntxn_active to be
+     * incremented unnecessarily, so decrement it.
+     */
     lvh->ntxn_active--;
     if (ptvi->status != TXN_STAT_ACTIVE) {
         __db_errx(lvh->dbenv->env,
@@ -3379,9 +3379,9 @@ static int __lv_on_txn_logrec(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, const D
     if ((ret = __get_filereg_by_dbregid(lvh, dbregid, &fregp)) != 0) {
         if (ret == DB_NOTFOUND) {
             /*
-			 * It's likely that we are verifying a subset of logs
-			 * and the DBREG_OPEN is outside the range.
-			 */
+             * It's likely that we are verifying a subset of logs
+             * and the DBREG_OPEN is outside the range.
+             */
             if (!F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL))
                 __db_msg(lvh->dbenv->env,
                          DB_STR_A("2560",
@@ -3406,9 +3406,9 @@ cont:
     /* If can't find the txn, there is an internal error. */
     if (ret == DB_NOTFOUND && !F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL)) {
         /*
-		 * If verifying from middle, it's expected that txns begun
-		 * before start are not found.
-		 */
+         * If verifying from middle, it's expected that txns begun
+         * before start are not found.
+         */
         if (!IS_ZERO_LSN(lvh->lv_config->start_lsn) &&
             ((ret2 = __txn_started(lvh, lvh->lv_config->start_lsn, txnid, &started)) == 0) &&
             started != 0) {
@@ -3449,9 +3449,9 @@ cont:
     }
 
     /*
-	 * After the txn is prepared, the only valid log record for this txn
-	 * is the commit record.
-	 */
+     * After the txn is prepared, the only valid log record for this txn
+     * is the commit record.
+     */
     if (pvti->status == TXN_STAT_PREPARE && type != DB___txn_regop) {
         __db_errx(lvh->dbenv->env,
                   DB_STR_A("2563",
@@ -3498,10 +3498,10 @@ static int __lv_on_new_txn(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, const DB_T
     /* Log record type, may be used later. Pass lint checks. */
 
     /*
-	 * It's possible that the new txn is a child txn, we will decrement
-	 * this value in __txn_child_verify when we realize this, because
-	 * this value only records the number of outermost active txns.
-	 */
+     * It's possible that the new txn is a child txn, we will decrement
+     * this value in __txn_child_verify when we realize this, because
+     * this value only records the number of outermost active txns.
+     */
     lvh->ntxn_active++;
 
     if ((ret = __get_txn_vrfy_info(lvh, txnid, &pvti)) != 0 && ret != DB_NOTFOUND)
@@ -3511,12 +3511,12 @@ static int __lv_on_new_txn(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, const DB_T
     else { /* The txnid is reused, may be illegal. */
         vtip = pvti;
         /*
-		 * If this txn id was recycled, this use is legal. A legal
-		 * recyclable txnid is immediately not recyclable after
-		 * it's recycled here. And it's impossible for vtip->status
-		 * to be TXN_STAT_ACTIVE, since we have made it TXN_STAT_ABORT
-		 * when we detected this txn id recycle just now.
-		 */
+         * If this txn id was recycled, this use is legal. A legal
+         * recyclable txnid is immediately not recyclable after
+         * it's recycled here. And it's impossible for vtip->status
+         * to be TXN_STAT_ACTIVE, since we have made it TXN_STAT_ABORT
+         * when we detected this txn id recycle just now.
+         */
         if (vtip->num_recycle > 0 &&
             LOG_COMPARE(&(vtip->recycle_lsns[vtip->num_recycle - 1]), lsnp) < 0) {
             DB_ASSERT(env, vtip->status != TXN_STAT_ACTIVE);
@@ -3533,10 +3533,10 @@ static int __lv_on_new_txn(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, const DB_T
             vtip->nchild_commit = 0;
             vtip->nchild_abort = 0;
             /*
-		 * We may goto the else branch if this txn has child txns
-		 * before any updates done on its behalf. So we should
-		 * exclude this possibility to conclude a failed verification.
-		 */
+         * We may goto the else branch if this txn has child txns
+         * before any updates done on its behalf. So we should
+         * exclude this possibility to conclude a failed verification.
+         */
         } else if (vtip->nchild_active + vtip->nchild_commit + vtip->nchild_abort == 0) {
             __db_errx(lvh->dbenv->env,
                       DB_STR_A("2564",
@@ -3554,9 +3554,9 @@ static int __lv_on_new_txn(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, const DB_T
     vtip->flags = txnp->flags;
 
     /*
-	 * It's possible that the first log rec does not update any file,
-	 * like the __txn_child type of record.
-	 */
+     * It's possible that the first log rec does not update any file,
+     * like the __txn_child type of record.
+     */
     if (fid->size > 0 && (ret = __add_file_updated(vtip, fid, dbregid)) != 0)
         goto err;
     if ((ret = __put_txn_vrfy_info(lvh, vtip)) != 0)
@@ -3583,9 +3583,9 @@ static int __lv_new_logfile_vrfy(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp)
     }
 
     /*
-	 * If file number changed, it must have been incremented,
-	 * and the offset is 0.
-	 * */
+     * If file number changed, it must have been incremented,
+     * and the offset is 0.
+     * */
     if (lsnp->file - lvh->last_lsn.file != 1 ||
         lsnp->offset != __lv_first_offset(lvh->dbenv->env)) {
         __db_errx(lvh->dbenv->env,
@@ -3652,9 +3652,9 @@ static int __lv_on_txn_aborted(DB_LOG_VRFY_INFO *lvinfo)
     ret = __get_txn_vrfy_info(lvinfo, lvinfo->aborted_txnid, &ptvi);
     if (ret == DB_NOTFOUND && !F_ISSET(lvinfo, DB_LOG_VERIFY_PARTIAL)) {
         /*
-		 * If verifying from slsn and the txn abtid started before
-		 * slsn, it's expected that we can't find the txn.
-		 */
+         * If verifying from slsn and the txn abtid started before
+         * slsn, it's expected that we can't find the txn.
+         */
         if (!IS_ZERO_LSN(slsn) && (ret2 = __txn_started(lvinfo, slsn, abtid, &sres)) == 0 &&
             sres != 0) {
             ret = 0;

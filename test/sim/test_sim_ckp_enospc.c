@@ -84,7 +84,7 @@ uint64_t seed;
         return ret;
 
     /* N durable commits -- the LOG makes them recoverable regardless of
-	 * whether a later checkpoint's page flush completes. */
+     * whether a later checkpoint's page flush completes. */
     for (i = 0; i < NCOMMIT; i++) {
         mkrec(i, kbuf, vbuf);
         if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
@@ -102,19 +102,19 @@ uint64_t seed;
     }
 
     /* Arm ENOSPC, then force a checkpoint: its page flush may fail on a
-	 * full disk.  We IGNORE the checkpoint's return -- a failed
-	 * checkpoint must not lose committed data (the log has it). */
+     * full disk.  We IGNORE the checkpoint's return -- a failed
+     * checkpoint must not lose committed data (the log has it). */
     __db_sim_io_enospc_enable(200); /* 20% of writes ENOSPC */
     (void)env->txn_checkpoint(env, 0, 0, DB_FORCE);
     __db_sim_io_enospc_enable(0);
 
     /*
-	 * ENOSPC is transient: space is freed and a subsequent checkpoint
-	 * completes.  Run one CLEAN checkpoint so the data files reach a
-	 * consistent on-disk state (the failed checkpoint above left some
-	 * pages unflushed, but committed data is safe in the LOG regardless).
-	 * Then crash: recovery must still bring back every committed txn.
-	 */
+     * ENOSPC is transient: space is freed and a subsequent checkpoint
+     * completes.  Run one CLEAN checkpoint so the data files reach a
+     * consistent on-disk state (the failed checkpoint above left some
+     * pages unflushed, but committed data is safe in the LOG regardless).
+     * Then crash: recovery must still bring back every committed txn.
+     */
     (void)env->txn_checkpoint(env, 0, 0, DB_FORCE);
 
     /* Crash: drop un-fsync'd bytes, then abrupt exit. */

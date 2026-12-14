@@ -96,14 +96,14 @@ int __lock_open(ENV *env)
 
     if (dbenv->lk_detect != DB_LOCK_NORUN) {
         /*
-		 * Check for incompatible automatic deadlock detection requests.
-		 * There are scenarios where changing the detector configuration
-		 * is reasonable, but we disallow them guessing it is likely to
-		 * be an application error.
-		 *
-		 * We allow applications to turn on the lock detector, and we
-		 * ignore attempts to set it to the default or current value.
-		 */
+         * Check for incompatible automatic deadlock detection requests.
+         * There are scenarios where changing the detector configuration
+         * is reasonable, but we disallow them guessing it is likely to
+         * be an application error.
+         *
+         * We allow applications to turn on the lock detector, and we
+         * ignore attempts to set it to the default or current value.
+         */
         if (region->detect != DB_LOCK_NORUN && dbenv->lk_detect != DB_LOCK_DEFAULT &&
             region->detect != dbenv->lk_detect) {
             __db_errx(env, DB_STR("2041", "lock_open: incompatible deadlock detector mode"));
@@ -115,9 +115,9 @@ int __lock_open(ENV *env)
     }
 
     /*
-	 * A process joining the region may have reset the lock and transaction
-	 * timeouts.
-	 */
+     * A process joining the region may have reset the lock and transaction
+     * timeouts.
+     */
     if (dbenv->lk_timeout != 0)
         region->lk_timeout = dbenv->lk_timeout;
     if (dbenv->tx_timeout != 0)
@@ -157,11 +157,11 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
     uint8_t *addr;
     int lk_modes, ret;
     /*
-	 * The DB_LOCKERSTRIPE size assertion (dbinc/lock.h) instantiated: the
-	 * negative-width bitfield only fires where the type is USED, and this
-	 * is the function that lays the stripe array out, so it is the right
-	 * place for "a stripe is still exactly one cache line" to be checked.
-	 */
+     * The DB_LOCKERSTRIPE size assertion (dbinc/lock.h) instantiated: the
+     * negative-width bitfield only fires where the type is USED, and this
+     * is the function that lays the stripe array out, so it is the right
+     * place for "a stripe is still exactly one cache line" to be checked.
+     */
     DB_LOCKERSTRIPE_SIZE_CHECK szchk;
 
     dbenv = env->dbenv;
@@ -202,14 +202,14 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
     region->lock_id = 0;
     region->cur_maxid = DB_LOCK_MAXID;
     /*
-	 * P12: per-stripe locker allocation, on unless DB_NO_LOCKER_SHARD is
-	 * set.  Read ONCE here, at region creation, and stored in the region --
-	 * see the locker_shard comment in dbinc/lock.h for why every attacher
-	 * must inherit the creator's choice rather than reading the environment
-	 * itself.  Sense is "off switch" so the benchmark arm that sets it keeps
-	 * meaning "off" rather than quietly inverting, the same convention as
-	 * DB_NO_OPTREAD (bt_search.c) and DB_NO_GROUP_COMMIT (log_put.c).
-	 */
+     * P12: per-stripe locker allocation, on unless DB_NO_LOCKER_SHARD is
+     * set.  Read ONCE here, at region creation, and stored in the region --
+     * see the locker_shard comment in dbinc/lock.h for why every attacher
+     * must inherit the creator's choice rather than reading the environment
+     * itself.  Sense is "off switch" so the benchmark arm that sets it keeps
+     * meaning "off" rather than quietly inverting, the same convention as
+     * DB_NO_OPTREAD (bt_search.c) and DB_NO_GROUP_COMMIT (log_put.c).
+     */
     region->locker_shard = getenv("DB_NO_LOCKER_SHARD") != NULL ? 0 : 1;
     region->nmodes = lk_modes;
     memset(&region->stat, 0, sizeof(region->stat));
@@ -256,17 +256,17 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
         return ret;
 
     /*
-	 * The locker hash table is guarded by a set of striped SHARED latches.
-	 * The hot lock-get path looks up an existing locker (a read-only hash
-	 * walk) and takes one stripe shared, so many cores resolve their
-	 * locker concurrently without contending on a single rwlock reader
-	 * count; locker create and free take one stripe EXCLUSIVE (the stripe
-	 * owns both the bucket chains and, since P12, the free list, in-use
-	 * list and counters they mutate), and the deadlock detector's
-	 * locker-list walk, failchk and stat take all stripes exclusive.  This
-	 * removes the per-operation global serialization on lock_get/lock_put
-	 * and, with P12, on txn_begin/txn_end.
-	 */
+     * The locker hash table is guarded by a set of striped SHARED latches.
+     * The hot lock-get path looks up an existing locker (a read-only hash
+     * walk) and takes one stripe shared, so many cores resolve their
+     * locker concurrently without contending on a single rwlock reader
+     * count; locker create and free take one stripe EXCLUSIVE (the stripe
+     * owns both the bucket chains and, since P12, the free list, in-use
+     * list and counters they mutate), and the deadlock detector's
+     * locker-list walk, failchk and stat take all stripes exclusive.  This
+     * removes the per-operation global serialization on lock_get/lock_put
+     * and, with P12, on txn_begin/txn_end.
+     */
     for (i = 0; i < LOCK_LOCKER_STRIPES; i++)
         if ((ret = __mutex_alloc(env, MTX_LOCK_REGION, DB_MUTEX_SHARED,
                                  &region->mtx_locker_stripe[i])) != 0)
@@ -281,8 +281,8 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
     SH_TAILQ_INIT(&region->dd_objs);
 
     /*
-	 * If the locks and objects don't divide evenly, spread them around.
-	 */
+     * If the locks and objects don't divide evenly, spread them around.
+     */
     extra_locks = region->stat.st_locks -
                   ((region->stat.st_locks / region->part_t_size) * region->part_t_size);
     extra_objects = region->stat.st_objects -
@@ -325,17 +325,17 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
     }
 
     /*
-	 * Initialize lockers onto per-stripe free lists (P12).
-	 *
-	 * Round-robin rather than contiguous chunks: st_lockers can be smaller
-	 * than LOCK_LOCKER_STRIPES (lk_init_lockers defaults to 0, and the
-	 * region sizing only guarantees 5 locks/objects per partition, nothing
-	 * about lockers), so a chunked split would give some stripes zero and
-	 * every create on those stripes would take the all-stripes refill path
-	 * from the first transaction onwards.  Round-robin spreads whatever
-	 * there is as widely as it goes.  With the switch off, every locker
-	 * lands on stripe 0, which is the single pre-P12 free list.
-	 */
+     * Initialize lockers onto per-stripe free lists (P12).
+     *
+     * Round-robin rather than contiguous chunks: st_lockers can be smaller
+     * than LOCK_LOCKER_STRIPES (lk_init_lockers defaults to 0, and the
+     * region sizing only guarantees 5 locks/objects per partition, nothing
+     * about lockers), so a chunked split would give some stripes zero and
+     * every create on those stripes would take the all-stripes refill path
+     * from the first transaction onwards.  Round-robin spreads whatever
+     * there is as widely as it goes.  With the switch off, every locker
+     * lands on stripe 0, which is the single pre-P12 free list.
+     */
     for (i = 0; i < LOCK_LOCKER_STRIPES; i++) {
         SH_TAILQ_INIT(&region->locker_stripe[i].lockers);
         SH_TAILQ_INIT(&region->locker_stripe[i].free_lockers);
@@ -348,13 +348,13 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
     region->locker_mem_off = R_OFFSET(&lt->reginfo, lidp);
     for (i = 0; i < region->stat.st_lockers; ++i) {
         /*
-		 * P13: __env_alloc memory is not zeroed (it is CLEAR_BYTE-
-		 * filled only under DIAGNOSTIC), and __lock_getlocker_int now
-		 * reads mtx_locker on a never-used locker to decide whether a
-		 * mutex must be allocated.  Mark it explicitly.  The object and
-		 * lock free lists above already memset their entries for the
-		 * same reason.
-		 */
+         * P13: __env_alloc memory is not zeroed (it is CLEAR_BYTE-
+         * filled only under DIAGNOSTIC), and __lock_getlocker_int now
+         * reads mtx_locker on a never-used locker to decide whether a
+         * mutex must be allocated.  Mark it explicitly.  The object and
+         * lock free lists above already memset their entries for the
+         * same reason.
+         */
         lidp->mtx_locker = MUTEX_INVALID;
         SH_TAILQ_INSERT_HEAD(
             &region->locker_stripe[LOCK_LOCKER_ALLOC_STRIPE(region, LOCK_LOCKER_STRIPE(i))]
@@ -388,10 +388,10 @@ int __lock_env_refresh(ENV *env)
     lr = reginfo->primary;
 
     /*
-	 * If a private region, return the memory to the heap.  Not needed for
-	 * filesystem-backed or system shared memory regions, that memory isn't
-	 * owned by any particular process.
-	 */
+     * If a private region, return the memory to the heap.  Not needed for
+     * filesystem-backed or system shared memory regions, that memory isn't
+     * owned by any particular process.
+     */
     if (F_ISSET(env, ENV_PRIVATE)) {
         reginfo->mtx_alloc = MUTEX_INVALID;
         /* Discard the conflict matrix. */
@@ -415,21 +415,21 @@ int __lock_env_refresh(ENV *env)
         /* Discard the object partition array. */
         __env_alloc_free(reginfo, R_ADDR(reginfo, lr->part_off));
         /*
-		 * P13: lockers on the free lists retain the mtx_locker they were
-		 * last used with (see __lock_freelocker_int), so release those
-		 * before the locker array itself goes away -- otherwise each one
-		 * orphans a slot in the mutex region, which is a BOUNDED pool
-		 * (mut_region.c:78 enforces dbenv->mutex_max).  Done before the
-		 * SH_TAILQ_INIT, which is what makes each list walkable.
-		 *
-		 * Only the ENV_PRIVATE arm needs this.  A shared region outlives
-		 * this process: its free lockers and their retained mutexes both
-		 * stay in the region for the next attacher, which is the same
-		 * pairing this process left, so there is nothing to reclaim and
-		 * freeing them here would corrupt a live region.
-		 *
-		 * With P12 the free list is per stripe, so walk every stripe.
-		 */
+         * P13: lockers on the free lists retain the mtx_locker they were
+         * last used with (see __lock_freelocker_int), so release those
+         * before the locker array itself goes away -- otherwise each one
+         * orphans a slot in the mutex region, which is a BOUNDED pool
+         * (mut_region.c:78 enforces dbenv->mutex_max).  Done before the
+         * SH_TAILQ_INIT, which is what makes each list walkable.
+         *
+         * Only the ENV_PRIVATE arm needs this.  A shared region outlives
+         * this process: its free lockers and their retained mutexes both
+         * stay in the region for the next attacher, which is the same
+         * pairing this process left, so there is nothing to reclaim and
+         * freeing them here would corrupt a live region.
+         *
+         * With P12 the free list is per stripe, so walk every stripe.
+         */
         for (j = 0; j < LOCK_LOCKER_STRIPES; j++) {
             SH_TAILQ_FOREACH(lidp, &lr->locker_stripe[j].free_lockers, links, __db_locker)
             if (lidp->mtx_locker != MUTEX_INVALID)
@@ -462,8 +462,8 @@ uint32_t __lock_region_mutex_count(ENV *env)
     dbenv = env->dbenv;
 
     /*
-	 * We need one mutex per locker for it to block on.
-	 */
+     * We need one mutex per locker for it to block on.
+     */
     return dbenv->lk_init_lockers + dbenv->lk_partitions + 3;
 }
 /*
@@ -480,9 +480,9 @@ uint32_t __lock_region_mutex_max(ENV *env)
     dbenv = env->dbenv;
 
     /*
-	 * For backward compatibility, ensure enough mutexes.
-	 * These might actually get used by other things.
-	 */
+     * For backward compatibility, ensure enough mutexes.
+     * These might actually get used by other things.
+     */
     if ((count = dbenv->lk_max_lockers) == 0)
         count = DB_LOCK_DEFAULT_N;
     if (count > dbenv->lk_init_lockers)
@@ -543,15 +543,15 @@ size_t __lock_region_size(ENV *env, size_t other_alloc)
     if (dbenv->lk_init < dbenv->lk_partitions * 5)
         dbenv->lk_init = dbenv->lk_partitions * 5;
     /*
-	 * Figure out how much space we're going to need.  This list should
-	 * map one-to-one with the __env_alloc calls in __lock_region_init.
-	 */
+     * Figure out how much space we're going to need.  This list should
+     * map one-to-one with the __env_alloc calls in __lock_region_init.
+     */
     retval = 0;
     retval += __env_alloc_size(sizeof(DB_LOCKREGION));
     retval += __env_alloc_size((size_t)(dbenv->lk_modes * dbenv->lk_modes));
     /*
-	 * Try to figure out the size of the locker hash table.
-	 */
+     * Try to figure out the size of the locker hash table.
+     */
     if (dbenv->lk_max_lockers != 0)
         dbenv->locker_t_size = __db_tablesize(dbenv->lk_max_lockers);
     else if (dbenv->tx_max != 0)
@@ -570,14 +570,14 @@ size_t __lock_region_size(ENV *env, size_t other_alloc)
     retval += __env_alloc_size(sizeof(struct __db_lock) * dbenv->lk_init);
     other_alloc += retval;
     /*
-	 * We want to allocate a object hash table that is big enough to
-	 * avoid many collisions, but not too big for starters.  Arbitrarily
-	 * pick the point 2/3s of the way to the max size.  If the max
-	 * is not stated then guess that objects will fill 1/2 the memory.
-	 * Failing to know how much memory there might we just wind up
-	 * using the default value.  If this winds up being less than
-	 * the init value then we just make the table fit the init value.
-	 */
+     * We want to allocate a object hash table that is big enough to
+     * avoid many collisions, but not too big for starters.  Arbitrarily
+     * pick the point 2/3s of the way to the max size.  If the max
+     * is not stated then guess that objects will fill 1/2 the memory.
+     * Failing to know how much memory there might we just wind up
+     * using the default value.  If this winds up being less than
+     * the init value then we just make the table fit the init value.
+     */
     if ((count = dbenv->lk_max_objects) == 0) {
         if (dbenv->memory_max != 0)
             count = (uint32_t)(((dbenv->memory_max - other_alloc) / 2) / sizeof(DB_LOCKOBJ));

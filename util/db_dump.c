@@ -134,9 +134,9 @@ char *argv[];
     argv += optind;
 
     /*
-	 * A file name must be specified, unless we're looking for an in-memory
-	 * db,  in which case it must not.
-	 */
+     * A file name must be specified, unless we're looking for an in-memory
+     * db,  in which case it must not.
+     */
     if (argc == 0 && mflag)
         filename = NULL;
     else if (argc == 1 && !mflag)
@@ -182,9 +182,9 @@ char *argv[];
     __db_util_siginit();
 
     /*
-	 * Create an environment object and initialize it for error
-	 * reporting.
-	 */
+     * Create an environment object and initialize it for error
+     * reporting.
+     */
 retry:
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "%s: db_env_create: %s\n", progname, db_strerror(ret));
@@ -222,18 +222,18 @@ retry:
     }
 
 #if 0
-	Set application-specific btree compression functions here. For example:
-	if ((ret = dbp->set_bt_compress(
-	    dbp, local_compress_func, local_decompress_func)) != 0) {
-		dbp->err(dbp, ret, "DB->set_bt_compress");
-		goto err;
-	}
+    Set application-specific btree compression functions here. For example:
+    if ((ret = dbp->set_bt_compress(
+        dbp, local_compress_func, local_decompress_func)) != 0) {
+        dbp->err(dbp, ret, "DB->set_bt_compress");
+        goto err;
+    }
 #endif
 
     /*
-	 * If we're salvaging, don't do an open;  it might not be safe.
-	 * Dispatch now into the salvager.
-	 */
+     * If we're salvaging, don't do an open;  it might not be safe.
+     * Dispatch now into the salvager.
+     */
     if (rflag) {
         /* The verify method is a destructor. */
         ret = dbp->verify(dbp, filename, dbname, stdout,
@@ -322,23 +322,23 @@ int *is_privatep;
     int ret;
 
     /*
-	 * Try and use the underlying environment when opening a database.
-	 * We wish to use the buffer pool so our information is as up-to-date
-	 * as possible, even if the mpool cache hasn't been flushed.
-	 *
-	 * If we are not doing a salvage, we want to join the environment;
-	 * if a locking system is present, this will let us use it and be
-	 * safe to run concurrently with other threads of control.  (We never
-	 * need to use transactions explicitly, as we're read-only.)  Note
-	 * that in CDB, too, this will configure our environment
-	 * appropriately, and our cursors will (correctly) do locking as CDB
-	 * read cursors.
-	 *
-	 * If we are doing a salvage, the verification code will protest
-	 * if we initialize transactions, logging, or locking;  do an
-	 * explicit DB_INIT_MPOOL to try to join any existing environment
-	 * before we create our own.
-	 */
+     * Try and use the underlying environment when opening a database.
+     * We wish to use the buffer pool so our information is as up-to-date
+     * as possible, even if the mpool cache hasn't been flushed.
+     *
+     * If we are not doing a salvage, we want to join the environment;
+     * if a locking system is present, this will let us use it and be
+     * safe to run concurrently with other threads of control.  (We never
+     * need to use transactions explicitly, as we're read-only.)  Note
+     * that in CDB, too, this will configure our environment
+     * appropriately, and our cursors will (correctly) do locking as CDB
+     * read cursors.
+     *
+     * If we are doing a salvage, the verification code will protest
+     * if we initialize transactions, logging, or locking;  do an
+     * explicit DB_INIT_MPOOL to try to join any existing environment
+     * before we create our own.
+     */
     *is_privatep = 0;
     if ((ret = dbenv->open(dbenv, home, DB_USE_ENVIRON | (is_salvage ? DB_INIT_MPOOL : 0), 0)) == 0)
         return 0;
@@ -346,15 +346,15 @@ int *is_privatep;
         goto err;
 
     /*
-	 * An environment is required because we may be trying to look at
-	 * databases in directories other than the current one.  We could
-	 * avoid using an environment iff the -h option wasn't specified,
-	 * but that seems like more work than it's worth.
-	 *
-	 * No environment exists (or, at least no environment that includes
-	 * an mpool region exists).  Create one, but make it private so that
-	 * no files are actually created.
-	 */
+     * An environment is required because we may be trying to look at
+     * databases in directories other than the current one.  We could
+     * avoid using an environment iff the -h option wasn't specified,
+     * but that seems like more work than it's worth.
+     *
+     * No environment exists (or, at least no environment that includes
+     * an mpool region exists).  Create one, but make it private so that
+     * no files are actually created.
+     */
     *is_privatep = 1;
     if ((ret = dbenv->set_cachesize(dbenv, 0, cache, 1)) == 0 &&
         (ret = dbenv->open(dbenv, home, DB_CREATE | DB_INIT_MPOOL | DB_PRIVATE | DB_USE_ENVIRON,
@@ -384,9 +384,9 @@ int pflag, keyflag;
     char *subdb;
 
     /*
-	 * Get a cursor and step through the database, dumping out each
-	 * subdatabase.
-	 */
+     * Get a cursor and step through the database, dumping out each
+     * subdatabase.
+     */
     if ((ret = parent_dbp->cursor(parent_dbp, NULL, &dbcp, 0)) != 0) {
         dbenv->err(dbenv, ret, "DB->cursor");
         return 1;
@@ -411,14 +411,14 @@ int pflag, keyflag;
         }
 
 #if 0
-		Set application-specific btree compression functions here.
-		For example:
+        Set application-specific btree compression functions here.
+        For example:
 
-		if ((ret = dbp->set_bt_compress(
-		    dbp, local_compress_func, local_decompress_func)) != 0) {
-			dbp->err(dbp, ret, "DB->set_bt_compress");
-			goto err;
-		}
+        if ((ret = dbp->set_bt_compress(
+            dbp, local_compress_func, local_decompress_func)) != 0) {
+            dbp->err(dbp, ret, "DB->set_bt_compress");
+            goto err;
+        }
 #endif
 
         if ((ret = dbp->open(dbp, NULL, parent_name, subdb, DB_UNKNOWN, DB_RDONLY, 0)) != 0)
@@ -455,9 +455,9 @@ DB *dbp;
     int ret;
 
     /*
-	 * Get a cursor and step through the database, printing out the key
-	 * of each key/data pair.
-	 */
+     * Get a cursor and step through the database, printing out the key
+     * of each key/data pair.
+     */
     if ((ret = dbp->cursor(dbp, NULL, &dbcp, 0)) != 0) {
         dbp->err(dbp, ret, "DB->cursor");
         return 1;

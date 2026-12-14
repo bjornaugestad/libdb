@@ -228,9 +228,9 @@ int main(int argc, char *argv[])
     (void)dbp->close(dbp, 0);
 
     /*
-	 * --- Case 3: the hostile meta page.  Walking must terminate quickly
-	 * instead of probing the filesystem across the recno space.
-	 */
+     * --- Case 3: the hostile meta page.  Walking must terminate quickly
+     * instead of probing the filesystem across the recno space.
+     */
     if (corrupt_meta_wrapped(DBNAME) != 0) {
         printf("qam_readpath_bound: FAIL (could not rewrite meta)\n");
         return EXIT_FAILURE;

@@ -94,9 +94,9 @@ static void iso_watchdog_fired(int sig)
 
     (void)sig;
     /*
-	 * Async-signal-safe: no printf, no exit (no atexit handlers, no stdio
-	 * flush that could itself block on a lock held by the wedged thread).
-	 */
+     * Async-signal-safe: no printf, no exit (no atexit handlers, no stdio
+     * flush that could itself block on a lock held by the wedged thread).
+     */
     n = snprintf(buf, sizeof(buf),
                  "\nFAIL: %s made no progress before the watchdog fired -- a hang, "
                  "not a slow run.\n    A self-deadlock in the engine looks exactly "

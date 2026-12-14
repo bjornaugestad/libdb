@@ -55,7 +55,7 @@ typedef enum { FORMAT_EXCEL, FORMAT_NL } input_fmt;
  *	An offset that's illegal, used to detect unavailable fields.
  */
 #define	OFFSET_LEN(offset, indx)					\
-	(((offset)[(indx) + 1] - (offset)[(indx)]) - 1)
+    (((offset)[(indx) + 1] - (offset)[(indx)]) - 1)
 
 #define	OFFSET_OOB	0
 
@@ -73,15 +73,15 @@ typedef enum { NOTSET=1, DOUBLE, STRING, UNSIGNED_LONG } datatype;
  * C structure that describes the csv fields.
  */
 typedef struct {
-	char	 *name;				/* Field name */
-	uint32_t fieldno;			/* Field index */
-	datatype  type;				/* Data type */
+    char	 *name;				/* Field name */
+    uint32_t fieldno;			/* Field index */
+    datatype  type;				/* Data type */
 
-	int	  indx;				/* Indexed */
-	DB	 *secondary;			/* Secondary index handle */
+    int	  indx;				/* Indexed */
+    DB	 *secondary;			/* Secondary index handle */
 
 #define	FIELD_OFFSET(field)	((size_t)(&(((DbRecord *)0)->field)))
-	size_t	  offset;			/* DbRecord field offset */
+    size_t	  offset;			/* DbRecord field offset */
 } DbField;
 
 /*

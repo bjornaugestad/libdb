@@ -98,9 +98,9 @@ char *argv[];
     __db_util_siginit();
 
     /*
-	 * Create an environment object and initialize it for error
-	 * reporting.
-	 */
+     * Create an environment object and initialize it for error
+     * reporting.
+     */
 retry:
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "%s: db_env_create: %s\n", progname, db_strerror(ret));
@@ -128,10 +128,10 @@ retry:
         goto err;
     }
     /*
-	 * Attach to an mpool if it exists, but if that fails, attach to a
-	 * private region.  In the latter case, declare a reasonably large
-	 * cache so that we don't fail when verifying large databases.
-	 */
+     * Attach to an mpool if it exists, but if that fails, attach to a
+     * private region.  In the latter case, declare a reasonably large
+     * cache so that we don't fail when verifying large databases.
+     */
   private
     = 0;
     if ((ret = dbenv->open(dbenv, home, DB_INIT_MPOOL | DB_USE_ENVIRON, 0)) != 0) {
@@ -152,19 +152,19 @@ retry:
     }
 
     /*
-	 * Find out if we have a transactional environment so that we can
-	 * make sure that we don't open the verify database with logging
-	 * enabled.
-	 */
+     * Find out if we have a transactional environment so that we can
+     * make sure that we don't open the verify database with logging
+     * enabled.
+     */
     for (; !__db_util_interrupted() && argv[0] != NULL; ++argv) {
         /*
-		 * Resolve the name for THIS iteration.  These used to be set
-		 * once before the loop, so every file after the first was
-		 * verified as a repeat of the first while the message at the
-		 * bottom of the loop printed the current argv[0] -- the output
-		 * looked right while the work was wrong, and a corrupt second
-		 * file was reported as clean.
-		 */
+         * Resolve the name for THIS iteration.  These used to be set
+         * once before the loop, so every file after the first was
+         * verified as a repeat of the first while the message at the
+         * bottom of the loop printed the current argv[0] -- the output
+         * looked right while the work was wrong, and a corrupt second
+         * file was reported as clean.
+         */
         if (mflag) {
             dname = argv[0];
             fname = NULL;
@@ -183,13 +183,13 @@ retry:
         }
 
         /*
-		 * We create a 2nd dbp to this database to get its pagesize
-		 * because the dbp we're using for verify cannot be opened.
-		 *
-		 * If the database is corrupted, we may not be able to open
-		 * it, of course.  In that case, just continue, using the
-		 * cache size we have.
-		 */
+         * We create a 2nd dbp to this database to get its pagesize
+         * because the dbp we're using for verify cannot be opened.
+         *
+         * If the database is corrupted, we may not be able to open
+         * it, of course.  In that case, just continue, using the
+         * cache size we have.
+         */
         if (private) {
             if ((ret = db_create(&dbp1, dbenv, 0)) != 0) {
                 dbenv->err(dbenv, ret, "%s: db_create", progname);
@@ -204,13 +204,13 @@ retry:
             ret = dbp1->open(dbp1, NULL, fname, dname, DB_UNKNOWN, DB_RDONLY, 0);
 
             /*
-			 * If we get here, we can check the cache/page.
-			 * !!!
-			 * If we have to retry with an env with a larger
-			 * cache, we jump out of this loop.  However, we
-			 * will still be working on the same argv when we
-			 * get back into the for-loop.
-			 */
+             * If we get here, we can check the cache/page.
+             * !!!
+             * If we have to retry with an env with a larger
+             * cache, we jump out of this loop.  However, we
+             * will still be working on the same argv when we
+             * get back into the for-loop.
+             */
             if (ret == 0) {
                 if (__db_util_cache(dbp1, &cache, &resize) == 0 && resize) {
                     (void)dbp1->close(dbp1, 0);

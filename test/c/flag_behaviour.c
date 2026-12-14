@@ -324,12 +324,12 @@ static int open_env(DB_ENV **dbenvp, uint32_t oflags, uint32_t env_flag, uint32_
 
     if (env_flag != 0 && (ret = dbenv->set_flags(dbenv, env_flag, 1)) != 0) {
         /*
-		 * EINVAL from set_flags(DB_DIRECT_DB) means the library was
-		 * built without O_DIRECT support (__os_support_direct_io() == 0,
-		 * i.e. no --enable-o_direct).  That is a legitimate SKIP, but
-		 * only when it is REPORTED: silently treating it as success is
-		 * how this flag went untested in the first place.
-		 */
+         * EINVAL from set_flags(DB_DIRECT_DB) means the library was
+         * built without O_DIRECT support (__os_support_direct_io() == 0,
+         * i.e. no --enable-o_direct).  That is a legitimate SKIP, but
+         * only when it is REPORTED: silently treating it as success is
+         * how this flag went untested in the first place.
+         */
         if (ret == EINVAL && (env_flag & DB_DIRECT_DB) != 0) {
             *unsupp = 1;
             (void)dbenv->close(dbenv, 0);
@@ -341,12 +341,12 @@ static int open_env(DB_ENV **dbenvp, uint32_t oflags, uint32_t env_flag, uint32_
         return (die("DB_ENV->open", ret));
 
     /*
-	 * log_set_config must come AFTER the env open for DB_LOG_DIRECT /
-	 * DB_LOG_DSYNC to reach a live log region, and the log file is reopened
-	 * with the new flags on the next log file switch -- so the callers that
-	 * use this force a switch (DB_ENV->log_archive/log_flush + a big write)
-	 * before probing.
-	 */
+     * log_set_config must come AFTER the env open for DB_LOG_DIRECT /
+     * DB_LOG_DSYNC to reach a live log region, and the log file is reopened
+     * with the new flags on the next log file switch -- so the callers that
+     * use this force a switch (DB_ENV->log_archive/log_flush + a big write)
+     * before probing.
+     */
     if (log_flag != 0 && (ret = dbenv->log_set_config(dbenv, log_flag, 1)) != 0) {
         if (ret == EINVAL && (log_flag & DB_LOG_DIRECT) != 0) {
             *unsupp = 1;
@@ -400,10 +400,10 @@ static void probe_file(const char *name, const char *match, long want)
     }
     if (cnt == 0) {
         /*
-		 * No descriptor on the file means the probe measured NOTHING.
-		 * That must never read as a pass -- it is exactly the shape of
-		 * a test that runs against a build with the property destroyed.
-		 */
+         * No descriptor on the file means the probe measured NOTHING.
+         * That must never read as a pass -- it is exactly the shape of
+         * a test that runs against a build with the property destroyed.
+         */
         verdict(name, "FAIL", "no open fd matching %s -- probe measured nothing", match);
         return;
     }
@@ -450,12 +450,12 @@ static int m_datafile(const char *name, uint32_t env_flag, long want)
     }
     if ((ret = open_db(dbenv, &dbp, DB_AUTO_COMMIT)) != 0) {
         /*
-		 * P2: under DB_DIRECT_DB the first metadata read fails EINVAL
-		 * because __fop_read_meta's buffer is a bare stack array and
-		 * O_DIRECT requires block alignment.  Recorded as XFAIL with
-		 * the reference, so the suite states the defect rather than
-		 * hiding it -- and reports PASS once P2 is fixed.
-		 */
+         * P2: under DB_DIRECT_DB the first metadata read fails EINVAL
+         * because __fop_read_meta's buffer is a bare stack array and
+         * O_DIRECT requires block alignment.  Recorded as XFAIL with
+         * the reference, so the suite states the defect rather than
+         * hiding it -- and reports PASS once P2 is fixed.
+         */
         if ((env_flag & DB_DIRECT_DB) != 0 && ret == EINVAL) {
             verdict(name, "XFAIL",
                     "DB->open under DB_DIRECT_DB failed EINVAL -- "
@@ -510,26 +510,26 @@ static int m_logfile(const char *name, uint32_t log_flag, long want)
     }
     if ((ret = open_db(dbenv, &dbp, DB_AUTO_COMMIT)) != 0) {
         /*
-		 * This used to allow XFAIL here for want == O_DIRECT: defect P3,
-		 * the DB_LOG_DIRECT sibling of P2, made the log write path hand
-		 * __os_io unaligned buffers of arbitrary length at arbitrary
-		 * offsets, so the first transactional open failed EINVAL.  P3 is
-		 * fixed (__log_write_direct restages each write into aligned
-		 * whole blocks; see test/c/P3-LOG-ODIRECT.md), so the
-		 * allowance is GONE and a failed open here is a hard FAIL -- a
-		 * regression, not a recorded expectation.
-		 */
+         * This used to allow XFAIL here for want == O_DIRECT: defect P3,
+         * the DB_LOG_DIRECT sibling of P2, made the log write path hand
+         * __os_io unaligned buffers of arbitrary length at arbitrary
+         * offsets, so the first transactional open failed EINVAL.  P3 is
+         * fixed (__log_write_direct restages each write into aligned
+         * whole blocks; see test/c/P3-LOG-ODIRECT.md), so the
+         * allowance is GONE and a failed open here is a hard FAIL -- a
+         * regression, not a recorded expectation.
+         */
         verdict(name, "FAIL", "DB->open: %s (%d)", db_strerror(ret), ret);
         (void)dbenv->close(dbenv, 0);
         return 1;
     }
 
     /*
-	 * Roll the log.  set_lg_max works after the env open (the LOGGING_ON
-	 * branch of __log_set_lg_max writes lp->log_nsize), so shrink the log
-	 * file and then write past it.  Only log files opened AFTER
-	 * log_set_config can carry the flag, which open_log_min() checks below.
-	 */
+     * Roll the log.  set_lg_max works after the env open (the LOGGING_ON
+     * branch of __log_set_lg_max writes lp->log_nsize), so shrink the log
+     * file and then write past it.  Only log files opened AFTER
+     * log_set_config can carry the flag, which open_log_min() checks below.
+     */
     if ((ret = dbenv->set_lg_max(dbenv, 1024 * 1024)) != 0) {
         verdict(name, "FAIL", "set_lg_max: %s", db_strerror(ret));
         goto out;
@@ -559,11 +559,11 @@ static int m_logfile(const char *name, uint32_t log_flag, long want)
     }
 
     /*
-	 * If the log never rolled, the only open log descriptor is the one
-	 * created before log_set_config and there is nothing the flag could
-	 * have affected.  That must be a FAIL of the probe, not a pass: a
-	 * silently un-rolled log is exactly how this check would go vacuous.
-	 */
+     * If the log never rolled, the only open log descriptor is the one
+     * created before log_set_config and there is nothing the flag could
+     * have affected.  That must be a FAIL of the probe, not a pass: a
+     * silently un-rolled log is exactly how this check would go vacuous.
+     */
     lo = open_log_min();
     if (lo < 2) {
         verdict(name, "FAIL",
@@ -627,11 +627,11 @@ static int m_direct_mpf(const char *name)
     }
     memset(page, 0x5a, PAGESIZE);
     /*
-	 * DB_MPOOLFILE->put takes flags == 0 only (__memp_fput_pp rejects
-	 * anything else); the dirty bit is set on the GET above.  Leaving the
-	 * page pinned makes __memp_fclose PANIC the environment, so the put must
-	 * succeed before the close path runs.
-	 */
+     * DB_MPOOLFILE->put takes flags == 0 only (__memp_fput_pp rejects
+     * anything else); the dirty bit is set on the GET above.  Leaving the
+     * page pinned makes __memp_fclose PANIC the environment, so the put must
+     * succeed before the close path runs.
+     */
     if ((ret = mpf->put(mpf, page, DB_PRIORITY_UNCHANGED, 0)) != 0) {
         verdict(name, "FAIL", "DB_MPOOLFILE->put: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
@@ -677,11 +677,11 @@ static int m_syncs(const char *name, const char *arm)
     if ((ret = open_env(&dbenv, ENVFLAGS, 0, 0, &unsupp)) != 0)
         return 1;
     /*
-	 * DB_TXN_WRITE_NOSYNC is the env flag whose commit path sets
-	 * DB_LOG_WRNOSYNC (see LOG_FLAGS() in src/txn/txn.c).  The default arm
-	 * sets DB_TXN_SYNC behaviour by leaving both off, so each commit
-	 * flushes.
-	 */
+     * DB_TXN_WRITE_NOSYNC is the env flag whose commit path sets
+     * DB_LOG_WRNOSYNC (see LOG_FLAGS() in src/txn/txn.c).  The default arm
+     * sets DB_TXN_SYNC behaviour by leaving both off, so each commit
+     * flushes.
+     */
     if (wrnosync && (ret = dbenv->set_flags(dbenv, DB_TXN_WRITE_NOSYNC, 1)) != 0) {
         verdict(name, "FAIL", "set_flags(DB_TXN_WRITE_NOSYNC): %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
@@ -788,10 +788,10 @@ static int m_closesync(const char *name, const char *arm)
             return 1;
         }
     /*
-	 * DB_ENV->close with DB_FORCESYNC would re-add the syncs the flag just
-	 * avoided, which would erase the very difference being measured.  Close
-	 * the env with 0.
-	 */
+     * DB_ENV->close with DB_FORCESYNC would re-add the syncs the flag just
+     * avoided, which would erase the very difference being measured.  Close
+     * the env with 0.
+     */
     if ((ret = dbenv->close(dbenv, 0)) != 0)
         (void)die("DB_ENV->close", ret);
     verdict(name, "PASS",
@@ -814,10 +814,10 @@ int main(int argc, char *argv[])
     arm = argc > 2 ? argv[2] : "";
 
     /*
-	 * A platform with no O_DIRECT macro would make every "bit absent"
-	 * assertion trivially true.  Refuse to run rather than report a pass
-	 * that proves nothing.
-	 */
+     * A platform with no O_DIRECT macro would make every "bit absent"
+     * assertion trivially true.  Refuse to run rather than report a pass
+     * that proves nothing.
+     */
     if (O_DIRECT == 0 || O_DSYNC == 0) {
         verdict(mode, "FAIL",
                 "O_DIRECT/O_DSYNC not defined by <fcntl.h> -- the probe "

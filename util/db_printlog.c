@@ -136,9 +136,9 @@ char *argv[];
     __db_util_siginit();
 
     /*
-	 * Create an environment object and initialize it for error
-	 * reporting.
-	 */
+     * Create an environment object and initialize it for error
+     * reporting.
+     */
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "%s: db_env_create: %s\n", progname, db_strerror(ret));
         goto err;
@@ -168,21 +168,21 @@ char *argv[];
     }
 
     /*
-	 * Set up an app-specific dispatch function so that we can gracefully
-	 * handle app-specific log records.
-	 */
+     * Set up an app-specific dispatch function so that we can gracefully
+     * handle app-specific log records.
+     */
     if ((ret = dbenv->set_app_dispatch(dbenv, db_printlog_print_app_record)) != 0) {
         dbenv->err(dbenv, ret, "app_dispatch");
         goto err;
     }
 
     /*
-	 * An environment is required, but as all we're doing is reading log
-	 * files, we create one if it doesn't already exist.  If we create
-	 * it, create it private so it automatically goes away when we're done.
-	 * If we are reading the replication database, do not open the env
-	 * with logging, because we don't want to log the opens.
-	 */
+     * An environment is required, but as all we're doing is reading log
+     * files, we create one if it doesn't already exist.  If we create
+     * it, create it private so it automatically goes away when we're done.
+     * If we are reading the replication database, do not open the env
+     * with logging, because we don't want to log the opens.
+     */
     if (repflag) {
         if ((ret = dbenv->open(dbenv, home, DB_INIT_MPOOL | DB_USE_ENVIRON, 0)) != 0 &&
             (ret == DB_VERSION_MISMATCH || ret == DB_REP_LOCKOUT ||
@@ -220,11 +220,11 @@ char *argv[];
     memset(&data, 0, sizeof(data));
 
     /*
-	 * If we're using the repflag, we're immediately initializing
-	 * the print table.  Use the current version.  If we're printing
-	 * the log then initialize version to 0 so that we get the
-	 * correct version right away.
-	 */
+     * If we're using the repflag, we're immediately initializing
+     * the print table.  Use the current version.  If we're printing
+     * the log then initialize version to 0 so that we get the
+     * correct version right away.
+     */
     if (repflag)
         version = DB_LOGVERSION;
     else
@@ -251,8 +251,8 @@ char *argv[];
         }
 
         /*
-		 * We may have reached the end of the range we're displaying.
-		 */
+         * We may have reached the end of the range we're displaying.
+         */
         if (!IS_ZERO_LSN(stop)) {
             cmp = LOG_COMPARE(&key, &stop);
             if ((rflag && cmp < 0) || (!rflag && cmp > 0))
@@ -260,10 +260,10 @@ char *argv[];
         }
         if (!repflag && key.file != verslsn.file) {
             /*
-			 * If our log file changed, we need to see if the
-			 * version of the log file changed as well.
-			 * If it changed, reset the print table.
-			 */
+             * If our log file changed, we need to see if the
+             * version of the log file changed as well.
+             * If it changed, reset the print table.
+             */
             if ((ret = logc->version(logc, &newversion, 0)) != 0) {
                 dbenv->err(dbenv, ret, "DB_LOGC->version");
                 goto err;
@@ -280,9 +280,9 @@ char *argv[];
         ret = __db_dispatch(env, &dtab, &data, &key, DB_TXN_PRINT, (void *)&dblog);
 
         /*
-		 * XXX
-		 * Just in case the underlying routines don't flush.
-		 */
+         * XXX
+         * Just in case the underlying routines don't flush.
+         */
         (void)fflush(stdout);
 
         if (ret != 0) {
@@ -301,9 +301,9 @@ err:
     if (dtab.ext_dispatch != NULL)
         __os_free(env, dtab.ext_dispatch);
     /*
-	 * Call __db_close to free the dummy DB handles that were used
-	 * by the print routines.
-	 */
+     * Call __db_close to free the dummy DB handles that were used
+     * by the print routines.
+     */
     for (i = 0; i < dblog.dbentry_cnt; i++)
         if (dblog.dbentry[i].dbp != NULL)
             (void)__db_close(dblog.dbentry[i].dbp, NULL, DB_NOSYNC);
@@ -343,10 +343,10 @@ DB_DISTAB *dtabp;
     int ret;
 
     /*
-	 * We need to prime the print table with the current print
-	 * functions.  Then we overwrite only specific entries based on
-	 * each previous version we support.
-	 */
+     * We need to prime the print table with the current print
+     * functions.  Then we overwrite only specific entries based on
+     * each previous version we support.
+     */
     if ((ret = __bam_init_print(env, dtabp)) != 0)
         goto err;
     if ((ret = __crdel_init_print(env, dtabp)) != 0)
@@ -377,11 +377,11 @@ DB_DISTAB *dtabp;
         goto err;
 
     /*
-	 * There are no log differences between 5.0 and 5.2, but 5.2
-	 * is a superset of 5.0.  Patch 2 of 4.8 added __db_pg_trunc
-	 * but didn't alter any log records so we want the same
-	 * override as 4.8
-	 */
+     * There are no log differences between 5.0 and 5.2, but 5.2
+     * is a superset of 5.0.  Patch 2 of 4.8 added __db_pg_trunc
+     * but didn't alter any log records so we want the same
+     * override as 4.8
+     */
     if (version > DB_LOGVERSION_48p2)
         goto done;
     if ((ret = env_init_print_48(env, dtabp)) != 0)
@@ -393,11 +393,11 @@ DB_DISTAB *dtabp;
     if (version == DB_LOGVERSION_47)
         goto done;
     /*
-	 * There are no log record/recovery differences between 4.4 and 4.5.
-	 * The log version changed due to checksum.  There are no log recovery
-	 * differences between 4.5 and 4.6.  The name of the rep_gen in
-	 * txn_checkpoint changed (to spare, since we don't use it anymore).
-	 */
+     * There are no log record/recovery differences between 4.4 and 4.5.
+     * The log version changed due to checksum.  There are no log recovery
+     * differences between 4.5 and 4.6.  The name of the rep_gen in
+     * txn_checkpoint changed (to spare, since we don't use it anymore).
+     */
     if (version >= DB_LOGVERSION_44)
         goto done;
     if ((ret = env_init_print_43(env, dtabp)) != 0)
@@ -453,8 +453,8 @@ DB_DISTAB *dtabp;
     if ((ret = __db_add_recovery_int(env, dtabp, __bam_relink_43_print, DB___bam_relink_43)) != 0)
         goto err;
     /*
-	 * We want to use the 4.2-based txn_regop record.
-	 */
+     * We want to use the 4.2-based txn_regop record.
+     */
     if ((ret = __db_add_recovery_int(env, dtabp, __txn_regop_42_print, DB___txn_regop_42)) != 0)
         goto err;
 
@@ -556,16 +556,16 @@ db_recops op;
 
 
     /*
-	 * Fetch the rectype, which always must be at the beginning of the
-	 * record (if dispatching is to work at all).
-	 */
+     * Fetch the rectype, which always must be at the beginning of the
+     * record (if dispatching is to work at all).
+     */
     memcpy(&rectype, dbt->data, sizeof(rectype));
 
     /*
-	 * Applications may wish to customize the output here based on the
-	 * rectype.  We just print the entire log record in the generic
-	 * mixed-hex-and-printable format we use for binary data.
-	 */
+     * Applications may wish to customize the output here based on the
+     * rectype.  We just print the entire log record in the generic
+     * mixed-hex-and-printable format we use for binary data.
+     */
     printf(DB_STR_A("5016", "[%lu][%lu]application specific record: rec: %lu\n", "%lu %lu %lu"),
            (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)rectype);
     printf(DB_STR("5017", "\tdata: "));
@@ -625,8 +625,8 @@ DB_LSN *lsnp;
     char *p;
 
     /*
-	 * Expected format is: lsn.file/lsn.offset.
-	 */
+     * Expected format is: lsn.file/lsn.offset.
+     */
     if ((p = strchr(arg, '/')) == NULL)
         return 1;
     *p = '\0';

@@ -78,9 +78,9 @@ int __fop_create_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
 
     if (DB_UNDO(op)) {
         /*
-		 * If the file was opened in mpool, we must mark it as
-		 * dead via nameop which will also unlink the file.
-		 */
+         * If the file was opened in mpool, we must mark it as
+         * dead via nameop which will also unlink the file.
+         */
         if (__os_open(env, real_name, 0, 0, 0, &fhp) == 0) {
             if (__fop_read_meta(env, real_name, mbuf, DBMETASIZE, fhp, 1, NULL) == 0 &&
                 __db_chk_meta(env, NULL, meta, 1) == 0) {
@@ -133,9 +133,9 @@ int __fop_create_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
 
     if (DB_UNDO(op)) {
         /*
-		 * If the file was opened in mpool, we must mark it as
-		 * dead via nameop which will also unlink the file.
-		 */
+         * If the file was opened in mpool, we must mark it as
+         * dead via nameop which will also unlink the file.
+         */
         if (__os_open(env, real_name, 0, 0, 0, &fhp) == 0) {
             if (__fop_read_meta(env, real_name, mbuf, DBMETASIZE, fhp, 1, NULL) == 0 &&
                 __db_chk_meta(env, NULL, meta, 1) == 0) {
@@ -297,18 +297,18 @@ static int __fop_rename_recover_int( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recop
         goto out;
 
     /*
-	 * Verify that we are manipulating the correct file.  We should always
-	 * be OK on an ABORT or an APPLY, but during recovery, we have to
-	 * check.
-	 */
+     * Verify that we are manipulating the correct file.  We should always
+     * be OK on an ABORT or an APPLY, but during recovery, we have to
+     * check.
+     */
     if (op != DB_TXN_ABORT && op != DB_TXN_APPLY) {
         src = DB_UNDO(op) ? real_new : real_old;
         /*
-		 * Interpret any error as meaning that the file either doesn't
-		 * exist, doesn't have a meta-data page, or is in some other
-		 * way, shape or form, incorrect, so that we should not restore
-		 * it.
-		 */
+         * Interpret any error as meaning that the file either doesn't
+         * exist, doesn't have a meta-data page, or is in some other
+         * way, shape or form, incorrect, so that we should not restore
+         * it.
+         */
         if (__os_open(env, src, 0, 0, 0, &fhp) != 0)
             goto done;
         if (__fop_read_meta(env, src, mbuf, DBMETASIZE, fhp, 1, NULL) != 0)
@@ -321,12 +321,12 @@ static int __fop_rename_recover_int( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recop
         fhp = NULL;
         if (DB_REDO(op)) {
             /*
-			 * Check to see if the target file exists.  If it
-			 * does and it does not have the proper id then
-			 * it is a later version.  We just remove the source
-			 * file since the state of the world is beyond this
-			 * point.
-			 */
+             * Check to see if the target file exists.  If it
+             * does and it does not have the proper id then
+             * it is a later version.  We just remove the source
+             * file since the state of the world is beyond this
+             * point.
+             */
             if (__os_open(env, real_new, 0, 0, 0, &fhp) == 0 &&
                 __fop_read_meta(env, src, mbuf, DBMETASIZE, fhp, 1, NULL) == 0 &&
                 __db_chk_meta(env, NULL, meta, 1) == 0 &&
@@ -397,18 +397,18 @@ static int __fop_rename_42_recover_int( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_re
         goto out;
 
     /*
-	 * Verify that we are manipulating the correct file.  We should always
-	 * be OK on an ABORT or an APPLY, but during recovery, we have to
-	 * check.
-	 */
+     * Verify that we are manipulating the correct file.  We should always
+     * be OK on an ABORT or an APPLY, but during recovery, we have to
+     * check.
+     */
     if (op != DB_TXN_ABORT && op != DB_TXN_APPLY) {
         src = DB_UNDO(op) ? real_new : real_old;
         /*
-		 * Interpret any error as meaning that the file either doesn't
-		 * exist, doesn't have a meta-data page, or is in some other
-		 * way, shape or form, incorrect, so that we should not restore
-		 * it.
-		 */
+         * Interpret any error as meaning that the file either doesn't
+         * exist, doesn't have a meta-data page, or is in some other
+         * way, shape or form, incorrect, so that we should not restore
+         * it.
+         */
         if (__os_open(env, src, 0, 0, 0, &fhp) != 0)
             goto done;
         if (__fop_read_meta(env, src, mbuf, DBMETASIZE, fhp, 1, NULL) != 0)
@@ -421,12 +421,12 @@ static int __fop_rename_42_recover_int( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_re
         fhp = NULL;
         if (DB_REDO(op)) {
             /*
-			 * Check to see if the target file exists.  If it
-			 * does and it does not have the proper id then
-			 * it is a later version.  We just remove the source
-			 * file since the state of the world is beyond this
-			 * point.
-			 */
+             * Check to see if the target file exists.  If it
+             * does and it does not have the proper id then
+             * it is a later version.  We just remove the source
+             * file since the state of the world is beyond this
+             * point.
+             */
             if (__os_open(env, real_new, 0, 0, 0, &fhp) == 0 &&
                 __fop_read_meta(env, src, mbuf, DBMETASIZE, fhp, 1, NULL) == 0 &&
                 __db_chk_meta(env, NULL, meta, 1) == 0 &&
@@ -481,9 +481,9 @@ int __fop_file_remove_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, 
     REC_NOOP_INTRO(__fop_file_remove_read);
 
     /*
-	 * This record is only interesting on the backward, forward, and
-	 * apply phases.
-	 */
+     * This record is only interesting on the backward, forward, and
+     * apply phases.
+     */
     if (op != DB_TXN_BACKWARD_ROLL && op != DB_TXN_FORWARD_ROLL && op != DB_TXN_APPLY)
         goto done;
 
@@ -495,10 +495,10 @@ int __fop_file_remove_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, 
     if (__os_open(env, real_name, 0, 0, 0, &fhp) != 0 ||
         (ret = __fop_read_meta(env, real_name, mbuf, DBMETASIZE, fhp, 1, &len)) != 0) {
         /*
-		 * If len is non-zero, then the file exists and has something
-		 * in it, but that something isn't a full meta-data page, so
-		 * this is very bad.  Bail out!
-		 */
+         * If len is non-zero, then the file exists and has something
+         * in it, but that something isn't a full meta-data page, so
+         * this is very bad.  Bail out!
+         */
         if (len != 0)
             goto out;
 
@@ -506,9 +506,9 @@ int __fop_file_remove_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, 
         cstat = TXN_EXPECTED;
     } else {
         /*
-		 * We can ignore errors here since we'll simply fail the
-		 * checks below and assume this is the wrong file.
-		 */
+         * We can ignore errors here since we'll simply fail the
+         * checks below and assume this is the wrong file.
+         */
         (void)__db_chk_meta(env, NULL, meta, 1);
         is_real = memcmp(argp->real_fid.data, meta->uid, DB_FILE_ID_LEN) == 0;
         is_tmp = memcmp(argp->tmp_fid.data, meta->uid, DB_FILE_ID_LEN) == 0;
@@ -531,9 +531,9 @@ int __fop_file_remove_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, 
             goto out;
     } else if (DB_REDO(op)) {
         /*
-		 * On the forward pass, check if someone recreated the
-		 * file while we weren't looking.
-		 */
+         * On the forward pass, check if someone recreated the
+         * file while we weren't looking.
+         */
         if (cstat == TXN_COMMIT)
             (void)__memp_nameop(env, is_real ? argp->real_fid.data : argp->tmp_fid.data, NULL,
                                 real_name, NULL, 0);

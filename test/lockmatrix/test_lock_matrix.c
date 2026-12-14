@@ -135,9 +135,9 @@ static void lm_env_open(void)
     if ((rc = db_env_create(&env, 0)) != 0)
         lm_die("db_env_create", rc);
     /*
-	 * Room for the widest shape the list section builds, and a lock
-	 * timeout so a NOWAIT-less request can never hang the tier.
-	 */
+     * Room for the widest shape the list section builds, and a lock
+     * timeout so a NOWAIT-less request can never hang the tier.
+     */
     if ((rc = env->set_lk_max_locks(env, 5000)) != 0 ||
         (rc = env->set_lk_max_lockers(env, 500)) != 0 ||
         (rc = env->set_lk_max_objects(env, 5000)) != 0)
@@ -382,10 +382,10 @@ static int list_shape(db_lockop_t op, const char *opname, int nwrite, int nsirea
     }
 
     /*
-	 * Announce BEFORE the call: an ASan heap-buffer-overflow aborts the
-	 * process inside lock_vec, so this line is the evidence of which
-	 * shape did it.
-	 */
+     * Announce BEFORE the call: an ASan heap-buffer-overflow aborts the
+     * process inside lock_vec, so this line is the evidence of which
+     * shape did it.
+     */
     printf("    %-14s nwrite=%2d nsiread=%2d nread=%2d ...", opname, nwrite, nsiread, nread);
     fflush(stdout);
 
@@ -402,25 +402,25 @@ static int list_shape(db_lockop_t op, const char *opname, int nwrite, int nsirea
         lm_fail("%s with nwrite=%d nsiread=%d nread=%d -> %s", opname, nwrite, nsiread, nread,
                 rc_name(rc));
     /*
-	 * Free with __os_free, NOT free().
-	 *
-	 * lock_vec allocates objlist->data with __os_malloc (src/lock/lock.c,
-	 * the DB_LOCK_PUT_ALL / PUT_READ / UPGRADE_WRITE arm), and __os_malloc
-	 * prepends a db_allocinfo_t header and hands back an OFFSET pointer
-	 * (src/os/os_alloc.c) -- optionally from DB_GLOBAL(j_malloc) if the
-	 * application installed its own allocator.  So the address the caller
-	 * sees was never returned by libc malloc, and free()ing it is invalid:
-	 * ASan reported exactly that (defect T2),
-	 *
-	 *   attempting free on address which was not malloc()-ed
-	 *     #1 list_shape test_lock_matrix.c:423
-	 *
-	 * Not freeing at all is equally wrong -- this tier runs under ASan with
-	 * leak detection on, and LeakSanitizer fails the build.  __os_free is
-	 * the matching deallocator and is reachable because this file includes
-	 * db_int.h, which is the same thing test/c/test_log_verify.c does for
-	 * the identical reason.
-	 */
+     * Free with __os_free, NOT free().
+     *
+     * lock_vec allocates objlist->data with __os_malloc (src/lock/lock.c,
+     * the DB_LOCK_PUT_ALL / PUT_READ / UPGRADE_WRITE arm), and __os_malloc
+     * prepends a db_allocinfo_t header and hands back an OFFSET pointer
+     * (src/os/os_alloc.c) -- optionally from DB_GLOBAL(j_malloc) if the
+     * application installed its own allocator.  So the address the caller
+     * sees was never returned by libc malloc, and free()ing it is invalid:
+     * ASan reported exactly that (defect T2),
+     *
+     *   attempting free on address which was not malloc()-ed
+     *     #1 list_shape test_lock_matrix.c:423
+     *
+     * Not freeing at all is equally wrong -- this tier runs under ASan with
+     * leak detection on, and LeakSanitizer fails the build.  __os_free is
+     * the matching deallocator and is reachable because this file includes
+     * db_int.h, which is the same thing test/c/test_log_verify.c does for
+     * the identical reason.
+     */
     if (objlist.data != NULL)
         __os_free(NULL, objlist.data);
 
@@ -456,9 +456,9 @@ static void section_list(void)
         base += LIST_MAXLOCK;
     }
     /*
-	 * The #140 sweep: a MIX of write locks and SIREAD locks.  The
-	 * overflow is (nsiread - nwrite) DBTs, so walk nsiread past nwrite.
-	 */
+     * The #140 sweep: a MIX of write locks and SIREAD locks.  The
+     * overflow is (nsiread - nwrite) DBTs, so walk nsiread past nwrite.
+     */
     for (nwrite = 0; nwrite <= 3; nwrite++)
         for (nsiread = 0; nsiread <= 6; nsiread++) {
             list_shape(DB_LOCK_PUT_READ, "PUT_READ", nwrite, nsiread, 0, base);

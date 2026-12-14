@@ -136,17 +136,17 @@ int __log_verify(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig, DB_THREAD_
 vrfyscroll:
 
     /*
-	 * Initialize version to 0 so that we get the
-	 * correct version right away.
-	 */
+     * Initialize version to 0 so that we get the
+     * correct version right away.
+     */
     version = 0;
     ZERO_LSN(verslsn);
 
     /*
-	 * In the log verification config struct, start_lsn and end_lsn have
-	 * higher priority than start_time and end_time, and you can specify
-	 * either lsn or time to start/stop verification.
-	 */
+     * In the log verification config struct, start_lsn and end_lsn have
+     * higher priority than start_time and end_time, and you can specify
+     * either lsn or time to start/stop verification.
+     */
     if (starttime != 0 || endtime != 0) {
         if ((ret = __find_lsnrg_by_timerg(logvrfy_hdl, starttime, endtime, &start2, &stop2)) != 0)
             goto err;
@@ -165,10 +165,10 @@ vrfyscroll:
     goprev = 0;
 
     /*
-	 * So far we only support verifying a specific db file. The config's
-	 * dbfile must be prefixed with the data directory if it's not in
-	 * environment home directory.
-	 */
+     * So far we only support verifying a specific db file. The config's
+     * dbfile must be prefixed with the data directory if it's not in
+     * environment home directory.
+     */
     if (lvconfig->dbfile != NULL) {
         F_SET(logvrfy_hdl, DB_LOG_VERIFY_DBFILE | DB_LOG_VERIFY_PARTIAL);
         if ((ret = __set_logvrfy_dbfuid(logvrfy_hdl)) != 0)
@@ -182,8 +182,8 @@ startscroll:
     for (;;) {
 
         /*
-		 * We may have reached beyond the range we're verifying.
-		 */
+         * We may have reached beyond the range we're verifying.
+         */
         if (!fwdscroll && !IS_ZERO_LSN(stop)) {
             cmp = LOG_COMPARE(&key, &stop);
             if (cmp > 0)
@@ -205,9 +205,9 @@ startscroll:
             }
             __db_err(dbenv->env, ret, "DB_LOGC->get");
             /*
-			 * When go beyond valid lsn range, we may get other
-			 * error values than DB_NOTFOUND.
-			 */
+             * When go beyond valid lsn range, we may get other
+             * error values than DB_NOTFOUND.
+             */
             goto out;
         }
 
@@ -224,10 +224,10 @@ startscroll:
 
         if (key.file != verslsn.file) {
             /*
-			 * If our log file changed, we need to see if the
-			 * version of the log file changed as well.
-			 * If it changed, reset the print table.
-			 */
+             * If our log file changed, we need to see if the
+             * version of the log file changed as well.
+             * If it changed, reset the print table.
+             */
             if ((ret = __logc_version(logc, &newversion)) != 0) {
                 __db_err(dbenv->env, ret, "DB_LOGC->version");
                 goto err;
@@ -248,9 +248,9 @@ startscroll:
                         if (key.file > max_fileno)
                             break;
                         /*
-				 * Txns don't span log versions, no need to
-				 * set DB_LOG_VERIFY_PARTIAL here.
-				 */
+                 * Txns don't span log versions, no need to
+                 * set DB_LOG_VERIFY_PARTIAL here.
+                 */
                     } else {
                         goprev = 1;
                         key.file -= 1;
@@ -288,18 +288,18 @@ startscroll:
     }
 out:
     /*
-	 * When we arrive here ret can be 0 or errors returned by DB_LOGC->get,
-	 * all which we have already handled. So we clear ret.
-	 */
+     * When we arrive here ret can be 0 or errors returned by DB_LOGC->get,
+     * all which we have already handled. So we clear ret.
+     */
     ret = 0;
 
     /* If continuing after fail, we can complete the entire log. */
     if (F_ISSET(logvrfy_hdl, DB_LOG_VERIFY_ERR) || F_ISSET(logvrfy_hdl, DB_LOG_VERIFY_INTERR))
         ret = DB_LOG_VERIFY_BAD;
     /*
-	 * This function can be called when the environment is alive, so
-	 * there can be active transactions.
-	 */
+     * This function can be called when the environment is alive, so
+     * there can be active transactions.
+     */
     __db_log_verify_global_report(logvrfy_hdl);
     if (ret == DB_LOG_VERIFY_BAD)
         okmsg = DB_STR_P("FAILED");
@@ -331,10 +331,10 @@ static int __env_init_verify(ENV *env, uint32_t version, DB_DISTAB *dtabp)
     int ret;
 
     /*
-	 * We need to prime the print table with the current print
-	 * functions.  Then we overwrite only specific entries based on
-	 * each previous version we support.
-	 */
+     * We need to prime the print table with the current print
+     * functions.  Then we overwrite only specific entries based on
+     * each previous version we support.
+     */
     if ((ret = __bam_init_verify(env, dtabp)) != 0)
         goto err;
     if ((ret = __crdel_init_verify(env, dtabp)) != 0)

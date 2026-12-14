@@ -44,9 +44,9 @@ int __env_dbremove_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
     ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->dbremove");
 
     /*
-	 * The actual argument checking is simple, do it inline, outside of
-	 * the replication block.
-	 */
+     * The actual argument checking is simple, do it inline, outside of
+     * the replication block.
+     */
     if ((ret = __db_fchk(env, "DB->remove", flags,
                          DB_AUTO_COMMIT | DB_LOG_NO_DATA | DB_NOSYNC | DB_TXN_NOT_DURABLE)) != 0)
         return ret;
@@ -64,9 +64,9 @@ int __env_dbremove_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
     }
 
     /*
-	 * Create local transaction as necessary, check for consistent
-	 * transaction usage.
-	 */
+     * Create local transaction as necessary, check for consistent
+     * transaction usage.
+     */
     if (IS_ENV_AUTO_COMMIT(env, txn, flags)) {
         if ((ret = __db_txn_auto_init(env, ip, &txn)) != 0)
             goto err;
@@ -91,20 +91,20 @@ int __env_dbremove_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
 
     if (txn_local) {
         /*
-		 * We created the DBP here and when we commit/abort, we'll
-		 * release all the transactional locks, including the handle
-		 * lock; mark the handle cleared explicitly.
-		 */
+         * We created the DBP here and when we commit/abort, we'll
+         * release all the transactional locks, including the handle
+         * lock; mark the handle cleared explicitly.
+         */
         LOCK_INIT(dbp->handle_lock);
         dbp->locker = NULL;
     } else if (IS_REAL_TXN(txn)) {
         /*
-		 * We created this handle locally so we need to close it
-		 * and clean it up.  Unfortunately, it's holding transactional
-		 * locks that need to persist until the end of transaction.
-		 * If we invalidate the locker id (dbp->locker), then the close
-		 * won't free these locks prematurely.
-		 */
+         * We created this handle locally so we need to close it
+         * and clean it up.  Unfortunately, it's holding transactional
+         * locks that need to persist until the end of transaction.
+         * If we invalidate the locker id (dbp->locker), then the close
+         * won't free these locks prematurely.
+         */
         dbp->locker = NULL;
     }
 
@@ -113,15 +113,15 @@ err:
         ret = t_ret;
 
     /*
-	 * We never opened this dbp for real, so don't include a transaction
-	 * handle, and use NOSYNC to avoid calling into mpool.
-	 *
-	 * !!!
-	 * Note we're reversing the order of operations: we started the txn and
-	 * then opened the DB handle; we're resolving the txn and then closing
-	 * closing the DB handle -- a DB handle cannot be closed before
-	 * resolving the txn.
-	 */
+     * We never opened this dbp for real, so don't include a transaction
+     * handle, and use NOSYNC to avoid calling into mpool.
+     *
+     * !!!
+     * Note we're reversing the order of operations: we started the txn and
+     * then opened the DB handle; we're resolving the txn and then closing
+     * closing the DB handle -- a DB handle cannot be closed before
+     * resolving the txn.
+     */
     if (dbp != NULL && (t_ret = __db_close(dbp, NULL, DB_NOSYNC)) != 0 && ret == 0)
         ret = t_ret;
 
@@ -148,15 +148,15 @@ int __db_remove_pp(DB *dbp, const char *name, const char *subdb, uint32_t flags)
     env = dbp->env;
 
     /*
-	 * Validate arguments, continuing to destroy the handle on failure.
-	 *
-	 * Cannot use DB_ILLEGAL_AFTER_OPEN directly because it returns.
-	 *
-	 * !!!
-	 * We have a serious problem if we're here with a handle used to open
-	 * a database -- we'll destroy the handle, and the application won't
-	 * ever be able to close the database.
-	 */
+     * Validate arguments, continuing to destroy the handle on failure.
+     *
+     * Cannot use DB_ILLEGAL_AFTER_OPEN directly because it returns.
+     *
+     * !!!
+     * We have a serious problem if we're here with a handle used to open
+     * a database -- we'll destroy the handle, and the application won't
+     * ever be able to close the database.
+     */
     if (F_ISSET(dbp, DB_AM_OPEN_CALLED))
         return (__db_mi_open(env, "DB->remove", 1));
 
@@ -245,19 +245,19 @@ int __db_remove_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
     }
 
     /*
-	 * The remaining case is a non-transactional file remove.
-	 *
-	 * Find the real name of the file.
-	 */
+     * The remaining case is a non-transactional file remove.
+     *
+     * Find the real name of the file.
+     */
     if (!F_ISSET(dbp, DB_AM_INMEM) &&
         (ret = __db_appname(env, DB_APP_DATA, name, &dbp->dirname, &real_name)) != 0)
         goto err;
 
     /*
-	 * If this is a file and force is set, remove the temporary file, which
-	 * may have been left around.  Ignore errors because the temporary file
-	 * might not exist.
-	 */
+     * If this is a file and force is set, remove the temporary file, which
+     * may have been left around.  Ignore errors because the temporary file
+     * might not exist.
+     */
     if (!F_ISSET(dbp, DB_AM_INMEM) && LF_ISSET(DB_FORCE) &&
         (ret = __db_backup_name(env, real_name, NULL, &tmpname)) == 0)
         (void)__os_unlink(env, tmpname, 0);
@@ -322,12 +322,12 @@ int __db_inmem_remove(DB *dbp, DB_TXN *txn, const char *name)
     }
 
     /*
-	 * In a transactional environment, we'll play the same game we play
-	 * for databases in the file system -- create a temporary database
-	 * and put it in with the current name and then rename this one to
-	 * another name.  We'll then use a commit-time event to remove the
-	 * entry.
-	 */
+     * In a transactional environment, we'll play the same game we play
+     * for databases in the file system -- create a temporary database
+     * and put it in with the current name and then rename this one to
+     * another name.  We'll then use a commit-time event to remove the
+     * entry.
+     */
     if ((ret = __fop_lock_handle(env, dbp, locker, DB_LOCK_WRITE, NULL, 0)) != 0)
         return ret;
 
@@ -390,9 +390,9 @@ static int __db_subdb_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const cha
     }
 
     /*
-	 * Remove the entry from the main database and free the subdatabase
-	 * metadata page.
-	 */
+     * Remove the entry from the main database and free the subdatabase
+     * metadata page.
+     */
     if ((ret = __db_master_open(sdbp, ip, txn, name, 0, 0, &mdbp)) != 0)
         goto err;
 
@@ -428,13 +428,13 @@ static int __db_dbtxn_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const cha
     tmpname = NULL;
 
     /*
-	 * This is a transactional remove, so we have to keep the name
-	 * of the file locked until the transaction commits.  As a result,
-	 * we implement remove by renaming the file to some other name
-	 * (which creates a dummy named file as a placeholder for the
-	 * file being rename/dremoved) and then deleting that file as
-	 * a delayed remove at commit.
-	 */
+     * This is a transactional remove, so we have to keep the name
+     * of the file locked until the transaction commits.  As a result,
+     * we implement remove by renaming the file to some other name
+     * (which creates a dummy named file as a placeholder for the
+     * file being rename/dremoved) and then deleting that file as
+     * a delayed remove at commit.
+     */
     if ((ret = __db_backup_name(env, F_ISSET(dbp, DB_AM_INMEM) ? subdb : name, txn, &tmpname)) != 0)
         return ret;
 
@@ -444,8 +444,8 @@ static int __db_dbtxn_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const cha
         goto err;
 
     /*
-	 * The internal removes will also translate into delayed removes.
-	 */
+     * The internal removes will also translate into delayed removes.
+     */
     if (dbp->db_am_remove != NULL && (ret = dbp->db_am_remove(dbp, ip, txn, tmpname, NULL, 0)) != 0)
         goto err;
 

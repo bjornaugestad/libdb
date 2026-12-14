@@ -209,8 +209,8 @@ COND_WAITERS_TABLE *table;
     if (table->first_free == -1) {
         if (table->next_avail >= table->size) {
             /*
-			 * Grow the array.
-			 */
+             * Grow the array.
+             */
             table->size *= 2;
             w = table->array;
             if ((ret = __os_realloc(env, table->size * sizeof(*w), &w)) != 0)
@@ -223,9 +223,9 @@ COND_WAITERS_TABLE *table;
         }
 
         /*
-		 * Here if, one way or another, we're good to go for using the
-		 * next slot (for the first time).
-		 */
+         * Here if, one way or another, we're good to go for using the
+         * next slot (for the first time).
+         */
         i = table->next_avail++;
         w = &table->array[i];
         w->event = event;
@@ -235,12 +235,12 @@ COND_WAITERS_TABLE *table;
         table->first_free = w->next_free;
     }
     /*
-	 * Make sure this event state is nonsignaled. It is possible that
-	 * late processing could have signaled this event after the end of
-	 * the previous wait but before reacquiring the mutex, and this
-	 * extra signal would incorrectly cause the next wait to return
-	 * immediately.
-	 */
+     * Make sure this event state is nonsignaled. It is possible that
+     * late processing could have signaled this event after the end of
+     * the previous wait but before reacquiring the mutex, and this
+     * extra signal would incorrectly cause the next wait to return
+     * immediately.
+     */
     (void)WaitForSingleObject(w->event, 0);
     *resultp = i;
     return 0;
@@ -640,10 +640,10 @@ ENV *env;
         LOCK_MUTEX(db_rep->mutex);
 
         /*
-		 * !!!
-		 * Note that `ret' remains set as the return code from
-		 * WSAWaitForMultipleEvents, above.
-		 */
+         * !!!
+         * Note that `ret' remains set as the return code from
+         * WSAWaitForMultipleEvents, above.
+         */
         if (ret >= WSA_WAIT_EVENT_0 && ret < WSA_WAIT_EVENT_0 + io_info.nevents) {
             if ((i = ret - WSA_WAIT_EVENT_0) == SIGNALER_INDEX) {
                 /* Another thread woke us. */
@@ -698,22 +698,22 @@ void *info_;
         return (__repmgr_cleanup_defunct(env, conn));
 
     /*
-	 * Note that even if we're suffering flow control, we
-	 * nevertheless still read if we haven't even yet gotten
-	 * a handshake.  Why?  (1) Handshakes are important; and
-	 * (2) they don't hurt anything flow-control-wise.
-	 */
+     * Note that even if we're suffering flow control, we
+     * nevertheless still read if we haven't even yet gotten
+     * a handshake.  Why?  (1) Handshakes are important; and
+     * (2) they don't hurt anything flow-control-wise.
+     */
     info = info_;
 
     /*
-	 * If we ever implemented flow control, we would have some conditions to
-	 * examine here.  But as it is, we always are willing to accept I/O on
-	 * every connection.
-	 *
-	 * We can only handle as many connections as the number of events the
-	 * WSAWaitForMultipleEvents function allows (minus 2, for our overhead:
-	 * the listener and the signaler).
-	 */
+     * If we ever implemented flow control, we would have some conditions to
+     * examine here.  But as it is, we always are willing to accept I/O on
+     * every connection.
+     *
+     * We can only handle as many connections as the number of events the
+     * WSAWaitForMultipleEvents function allows (minus 2, for our overhead:
+     * the listener and the signaler).
+     */
     DB_ASSERT(env, info->nevents < WSA_MAXIMUM_WAIT_EVENTS);
     info->events[info->nevents] = conn->event_object;
     info->connections[info->nevents++] = conn;

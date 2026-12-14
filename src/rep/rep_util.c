@@ -71,17 +71,17 @@ int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *ls
     ret = 0;
 
     /*
-	 * Figure out the total number of bytes needed for this record.
-	 * !!! The marshalling code includes the given len, but also
-	 * puts its own copy of the dbt->size with the DBT portion of
-	 * the record.  Account for that here.
-	 */
+     * Figure out the total number of bytes needed for this record.
+     * !!! The marshalling code includes the given len, but also
+     * puts its own copy of the dbt->size with the DBT portion of
+     * the record.  Account for that here.
+     */
     recsize = sizeof(len) + dbt->size + sizeof(DB_LSN) + sizeof(dbt->size);
 
     /*
-	 * If *this* buffer is actively being transmitted, don't wait,
-	 * just return so that it can be sent as a singleton.
-	 */
+     * If *this* buffer is actively being transmitted, don't wait,
+     * just return so that it can be sent as a singleton.
+     */
     MUTEX_LOCK(env, rep->mtx_clientdb);
     if (FLD_ISSET(*(bulk->flagsp), BULK_XMIT)) {
         MUTEX_UNLOCK(env, rep->mtx_clientdb);
@@ -89,11 +89,11 @@ int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *ls
     }
 
     /*
-	 * If the record is bigger than the buffer entirely, send the
-	 * current buffer and then return DB_REP_BULKOVF so that this
-	 * record is sent as a singleton.  Do we have enough info to
-	 * do that here?  XXX
-	 */
+     * If the record is bigger than the buffer entirely, send the
+     * current buffer and then return DB_REP_BULKOVF so that this
+     * record is sent as a singleton.  Do we have enough info to
+     * do that here?  XXX
+     */
     if (recsize > bulk->len) {
         RPRINT(env,
                (env, DB_VERB_REP_MSGS, "bulk_msg: Record %d (0x%x) larger than entire buffer 0x%x",
@@ -101,17 +101,17 @@ int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *ls
         STAT(rep->stat.st_bulk_overflows++);
         (void)__rep_send_bulk(env, bulk, flags);
         /*
-		 * XXX __rep_send_message...
-		 */
+         * XXX __rep_send_message...
+         */
         MUTEX_UNLOCK(env, rep->mtx_clientdb);
         return DB_REP_BULKOVF;
     }
     /*
-	 * If this record doesn't fit, send the current buffer.
-	 * Sending the buffer will reset the offset, but we will
-	 * drop the mutex while sending so we need to keep checking
-	 * if we're racing.
-	 */
+     * If this record doesn't fit, send the current buffer.
+     * Sending the buffer will reset the offset, but we will
+     * drop the mutex while sending so we need to keep checking
+     * if we're racing.
+     */
     while (recsize + *(bulk->offp) > bulk->len) {
         RPRINT(env, (env, DB_VERB_REP_MSGS,
                      "bulk_msg: Record %lu (%#lx) doesn't fit.  Send %lu (%#lx) now.",
@@ -124,12 +124,12 @@ int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *ls
     }
 
     /*
-	 * If we're using throttling, see if we are at the throttling
-	 * limit before we do any more work here, by checking if the
-	 * call to rep_send_throttle changed the repth->type to the
-	 * *_MORE message type.  If the throttling code hits the limit
-	 * then we're done here.
-	 */
+     * If we're using throttling, see if we are at the throttling
+     * limit before we do any more work here, by checking if the
+     * call to rep_send_throttle changed the repth->type to the
+     * *_MORE message type.  If the throttling code hits the limit
+     * then we're done here.
+     */
     if (bulk->type == REP_BULK_LOG)
         typemore = REP_LOG_MORE;
     else
@@ -148,19 +148,19 @@ int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *ls
     }
 
     /*
-	 * Now we own the buffer, and we know our record fits into it.
-	 * The buffer is structured with the len, LSN and then the record.
-	 * Copy the record into the buffer.  Then if we need to,
-	 * send the buffer.
-	 */
+     * Now we own the buffer, and we know our record fits into it.
+     * The buffer is structured with the len, LSN and then the record.
+     * Copy the record into the buffer.  Then if we need to,
+     * send the buffer.
+     */
     p = bulk->addr + *(bulk->offp);
     b_args.len = dbt->size;
     b_args.lsn = *lsn;
     b_args.bulkdata = *dbt;
     /*
-	 * If we're the first record, we need to save the first
-	 * LSN in the bulk structure.
-	 */
+     * If we're the first record, we need to save the first
+     * LSN in the bulk structure.
+     */
     if (*(bulk->offp) == 0)
         bulk->lsn = *lsn;
     if (rep->version < DB_REPVERSION_47) {
@@ -176,8 +176,8 @@ int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *ls
     *(bulk->offp) = (roff_t)(p + len - bulk->addr);
     STAT(rep->stat.st_bulk_records++);
     /*
-	 * Send the buffer if it is a perm record or a force.
-	 */
+     * Send the buffer if it is a perm record or a force.
+     */
     if (LF_ISSET(REPCTL_PERM)) {
         VPRINT(env, (env, DB_VERB_REP_MSGS, "bulk_msg: Send buffer after copy due to PERM"));
         ret = __rep_send_bulk(env, bulk, flags);
@@ -203,8 +203,8 @@ int __rep_send_bulk(ENV *env, REP_BULK *bulkp, uint32_t ctlflags)
     int ret;
 
     /*
-	 * If the offset is 0, we're done.  There is nothing to send.
-	 */
+     * If the offset is 0, we're done.  There is nothing to send.
+     */
     if (*(bulkp->offp) == 0)
         return 0;
 
@@ -212,8 +212,8 @@ int __rep_send_bulk(ENV *env, REP_BULK *bulkp, uint32_t ctlflags)
     rep = db_rep->region;
 
     /*
-	 * Set that this buffer is being actively transmitted.
-	 */
+     * Set that this buffer is being actively transmitted.
+     */
     FLD_SET(*(bulkp->flagsp), BULK_XMIT);
     DB_INIT_DBT(dbt, bulkp->addr, *(bulkp->offp));
     MUTEX_UNLOCK(env, rep->mtx_clientdb);
@@ -221,8 +221,8 @@ int __rep_send_bulk(ENV *env, REP_BULK *bulkp, uint32_t ctlflags)
                  dbt.size));
 
     /*
-	 * Unlocked the mutex and now send the message.
-	 */
+     * Unlocked the mutex and now send the message.
+     */
     STAT(rep->stat.st_bulk_transfers++);
     if ((ret = __rep_send_message(env, bulkp->eid, bulkp->type, &bulkp->lsn, &dbt, ctlflags, 0)) !=
         0)
@@ -230,8 +230,8 @@ int __rep_send_bulk(ENV *env, REP_BULK *bulkp, uint32_t ctlflags)
 
     MUTEX_LOCK(env, rep->mtx_clientdb);
     /*
-	 * Ready the buffer for further records.
-	 */
+     * Ready the buffer for further records.
+     */
     *(bulkp->offp) = 0;
     FLD_CLR(*(bulkp->flagsp), BULK_XMIT);
     return ret;
@@ -258,9 +258,9 @@ int __rep_bulk_alloc(ENV *env, REP_BULK *bulkp, int eid, uintptr_t *offp, uint32
         return ret;
 
     /*
-	 * The cast is safe because offp is an "out" parameter. The value
-	 * of offp is meaningless when calling __rep_bulk_alloc.
-	 */
+     * The cast is safe because offp is an "out" parameter. The value
+     * of offp is meaningless when calling __rep_bulk_alloc.
+     */
     bulkp->offp = (roff_t *)offp;
     bulkp->type = type;
     bulkp->eid = eid;
@@ -335,8 +335,8 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
     else
         cntrl.lsn = *lsnp;
     /*
-	 * Set the rectype based on the version we need to speak.
-	 */
+     * Set the rectype based on the version we need to speak.
+     */
     if (rep->version == DB_REPVERSION)
         cntrl.rectype = rtype;
     else if (rep->version < DB_REPVERSION) {
@@ -364,42 +364,42 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
     }
 
     /*
-	 * There are several types of records: commit and checkpoint records
-	 * that affect database durability, regular log records that might
-	 * be buffered on the master before being transmitted, and control
-	 * messages which don't require the guarantees of permanency, but
-	 * should not be buffered.
-	 *
-	 * There are request records that can be sent anywhere, and there
-	 * are rerequest records that the app might want to send to the master.
-	 */
+     * There are several types of records: commit and checkpoint records
+     * that affect database durability, regular log records that might
+     * be buffered on the master before being transmitted, and control
+     * messages which don't require the guarantees of permanency, but
+     * should not be buffered.
+     *
+     * There are request records that can be sent anywhere, and there
+     * are rerequest records that the app might want to send to the master.
+     */
     myflags = repflags;
     if (FLD_ISSET(ctlflags, REPCTL_PERM)) {
         /*
-		 * When writing to a system database, skip setting the PERMANENT
-		 * flag.  We don't care; we don't want to wait; and the
-		 * application shouldn't be distracted/confused in case there is
-		 * a failure.
-		 */
+         * When writing to a system database, skip setting the PERMANENT
+         * flag.  We don't care; we don't want to wait; and the
+         * application shouldn't be distracted/confused in case there is
+         * a failure.
+         */
         if (!F_ISSET(rep, REP_F_SYS_DB_OP))
             myflags |= DB_REP_PERMANENT;
     } else if (rtype != REP_LOG || FLD_ISSET(ctlflags, REPCTL_RESEND))
         myflags |= DB_REP_NOBUFFER;
 
     /*
-	 * Let everyone know if we've been in an established group.
-	 */
+     * Let everyone know if we've been in an established group.
+     */
     if (F_ISSET(rep, REP_F_GROUP_ESTD))
         F_SET(&cntrl, REPCTL_GROUP_ESTD);
 
     /*
-	 * If we are a master sending a perm record, then set the
-	 * REPCTL_LEASE flag to have the client reply.  Also set
-	 * the start time that the client will echo back to us.
-	 *
-	 * !!! If we are a master, using leases, we had better not be
-	 * sending to an older version.
-	 */
+     * If we are a master sending a perm record, then set the
+     * REPCTL_LEASE flag to have the client reply.  Also set
+     * the start time that the client will echo back to us.
+     *
+     * !!! If we are a master, using leases, we had better not be
+     * sending to an older version.
+     */
     if (IS_REP_MASTER(env) && IS_USING_LEASES(env) &&
         FLD_ISSET(ctlflags, REPCTL_LEASE | REPCTL_PERM)) {
         F_SET(&cntrl, REPCTL_LEASE);
@@ -416,13 +416,13 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
 #endif
 
     /*
-	 * If DB_REP_PERMANENT is set, the LSN better be non-zero.
-	 */
+     * If DB_REP_PERMANENT is set, the LSN better be non-zero.
+     */
     DB_ASSERT(env, !FLD_ISSET(myflags, DB_REP_PERMANENT) || !IS_ZERO_LSN(cntrl.lsn));
 
     /*
-	 * If we're talking to an old version, send an old control structure.
-	 */
+     * If we're talking to an old version, send an old control structure.
+     */
     memset(&cdbt, 0, sizeof(cdbt));
     if (rep->version <= DB_REPVERSION_45) {
         if (rep->version == DB_REPVERSION_45 && F_ISSET(&cntrl, REPCTL_INIT)) {
@@ -454,20 +454,20 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
     }
 
     /*
-	 * We set the LSN above to something valid.  Give the master the
-	 * actual LSN so that they can coordinate with permanent records from
-	 * the client if they want to.
-	 *
-	 * !!! Even though we marshalled the control message for transmission,
-	 * give the transport function the real LSN.
-	 */
+     * We set the LSN above to something valid.  Give the master the
+     * actual LSN so that they can coordinate with permanent records from
+     * the client if they want to.
+     *
+     * !!! Even though we marshalled the control message for transmission,
+     * give the transport function the real LSN.
+     */
     ret = db_rep->send(dbenv, &cdbt, dbt, &cntrl.lsn, eid, myflags);
 
     /*
-	 * We don't hold the rep lock, so this could miscount if we race.
-	 * I don't think it's worth grabbing the mutex for that bit of
-	 * extra accuracy.
-	 */
+     * We don't hold the rep lock, so this could miscount if we race.
+     * I don't think it's worth grabbing the mutex for that bit of
+     * extra accuracy.
+     */
     if (ret != 0) {
         RPRINT(env, (env, DB_VERB_REP_MSGS, "rep_send_function returned: %d", ret));
 #ifdef HAVE_STATISTICS
@@ -549,29 +549,29 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
     REP_SYSTEM_LOCK(env);
     change = rep->gen != cntrl->gen || rep->master_id != eid;
     /*
-	 * If we're hearing from a current or new master, then we
-	 * want to clear EPHASE0 in case this site is waiting to
-	 * hear from the master.
-	 */
+     * If we're hearing from a current or new master, then we
+     * want to clear EPHASE0 in case this site is waiting to
+     * hear from the master.
+     */
     FLD_CLR(rep->elect_flags, REP_E_PHASE0);
     if (change) {
         /*
-		 * If we are already locking out others, we're either
-		 * in the middle of sync-up recovery or internal init
-		 * when this newmaster comes in (we also lockout in
-		 * rep_start, but we cannot be racing that because we
-		 * don't allow rep_proc_msg when rep_start is going on).
-		 *
-		 * We're about to become the client of a new master.  Since we
-		 * want to be able to sync with the new master as quickly as
-		 * possible, interrupt any STARTSYNC from the old master.  The
-		 * new master may need to rely on acks from us and the old
-		 * STARTSYNC is now irrelevant.
-		 *
-		 * Note that, conveniently, the "lockout_msg" flag defines the
-		 * section of this code path during which both "message lockout"
-		 * and "memp sync interrupt" are in effect.
-		 */
+         * If we are already locking out others, we're either
+         * in the middle of sync-up recovery or internal init
+         * when this newmaster comes in (we also lockout in
+         * rep_start, but we cannot be racing that because we
+         * don't allow rep_proc_msg when rep_start is going on).
+         *
+         * We're about to become the client of a new master.  Since we
+         * want to be able to sync with the new master as quickly as
+         * possible, interrupt any STARTSYNC from the old master.  The
+         * new master may need to rely on acks from us and the old
+         * STARTSYNC is now irrelevant.
+         *
+         * Note that, conveniently, the "lockout_msg" flag defines the
+         * section of this code path during which both "message lockout"
+         * and "memp sync interrupt" are in effect.
+         */
         if (FLD_ISSET(rep->lockout_flags, REP_LOCKOUT_MSG))
             goto lckout;
 
@@ -581,11 +581,11 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
         (void)__memp_set_config(env->dbenv, DB_MEMP_SYNC_INTERRUPT, 1);
         lockout_msg = 1;
         /*
-		 * We must wait any remaining lease time before accepting
-		 * this new master.  This must be after the lockout above
-		 * so that no new message can be processed and re-grant
-		 * the lease out from under us.
-		 */
+         * We must wait any remaining lease time before accepting
+         * this new master.  This must be after the lockout above
+         * so that no new message can be processed and re-grant
+         * the lease out from under us.
+         */
         if (IS_USING_LEASES(env) && ((lease_to = __rep_lease_waittime(env)) != 0)) {
             REP_SYSTEM_UNLOCK(env);
             __os_yield(env, 0, (u_long)lease_to);
@@ -596,11 +596,11 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
         vers = lp->persist.version;
         if (cntrl->log_version != vers) {
             /*
-			 * Set everything up to the lower version.  If we're
-			 * going to be upgrading to the latest version that
-			 * can happen automatically as we process later log
-			 * records.  We likely want to sync to earlier version.
-			 */
+             * Set everything up to the lower version.  If we're
+             * going to be upgrading to the latest version that
+             * can happen automatically as we process later log
+             * records.  We likely want to sync to earlier version.
+             */
             DB_ASSERT(env, vers != 0);
             if (cntrl->log_version < vers)
                 vers = cntrl->log_version;
@@ -620,30 +620,30 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
         ZERO_LSN(lp->waiting_lsn);
         ZERO_LSN(lp->max_wait_lsn);
         /*
-		 * Open if we need to, in preparation for the truncate
-		 * we'll do in a moment.
-		 */
+         * Open if we need to, in preparation for the truncate
+         * we'll do in a moment.
+         */
         if (db_rep->rep_db == NULL && (ret = __rep_client_dbinit(env, 0, REP_DB)) != 0) {
             MUTEX_UNLOCK(env, rep->mtx_clientdb);
             goto err;
         }
 
         /*
-		 * If we were in the middle of an internal initialization
-		 * and we've discovered a new master instead, clean up
-		 * our old internal init information.  We need to clean
-		 * up any flags and unlock our lockout.
-		 */
+         * If we were in the middle of an internal initialization
+         * and we've discovered a new master instead, clean up
+         * our old internal init information.  We need to clean
+         * up any flags and unlock our lockout.
+         */
         REP_SYSTEM_LOCK(env);
         if (ISSET_LOCKOUT_BDB(rep)) {
             ret = __rep_init_cleanup(env, rep, DB_FORCE);
             /*
-			 * Note that if an in-progress internal init was indeed
-			 * "cleaned up", clearing these flags now will allow the
-			 * application to see a completely empty database
-			 * environment for a moment (until the master responds
-			 * to our ALL_REQ).
-			 */
+             * Note that if an in-progress internal init was indeed
+             * "cleaned up", clearing these flags now will allow the
+             * application to see a completely empty database
+             * environment for a moment (until the master responds
+             * to our ALL_REQ).
+             */
             F_CLR(rep, REP_F_ABBREVIATED);
             CLR_RECOVERY_SETTINGS(rep);
         }
@@ -658,9 +658,9 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
         STAT(rep->stat.st_log_queued = 0);
 
         /*
-		 * This needs to be performed under message lockout
-		 * if we're actually changing master.
-		 */
+         * This needs to be performed under message lockout
+         * if we're actually changing master.
+         */
         __rep_elect_done(env, rep);
         RPRINT(env, (env, DB_VERB_REP_MISC, "Updating gen from %lu to %lu from master %d",
                      (u_long)rep->gen, (u_long)cntrl->gen, eid));
@@ -679,10 +679,10 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
                      (u_long)rep->version));
 
         /*
-		 * If we're delaying client sync-up, we know we have a
-		 * new/changed master now, set flag indicating we are
-		 * actively delaying.
-		 */
+         * If we're delaying client sync-up, we know we have a
+         * new/changed master now, set flag indicating we are
+         * actively delaying.
+         */
         if (FLD_ISSET(rep->config, REP_C_DELAYCLIENT))
             F_SET(rep, REP_F_DELAY);
         if ((ret = __rep_lockout_archive(env, rep)) != 0)
@@ -703,20 +703,20 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
         do_req = __rep_check_doreq(env, rep);
         MUTEX_UNLOCK(env, rep->mtx_clientdb);
         /*
-		 * If there wasn't a change, we might still have some
-		 * catching up or verification to do.
-		 */
+         * If there wasn't a change, we might still have some
+         * catching up or verification to do.
+         */
         if (do_req && (rep->sync_state != SYNC_OFF || LOG_COMPARE(&lsn, &cntrl->lsn) < 0)) {
             ret = __rep_resend_req(env, 0);
             if (ret != 0)
                 RPRINT(env, (env, DB_VERB_REP_MISC, "resend_req ret is %lu", (u_long)ret));
         }
         /*
-		 * If we're not in one of the recovery modes, we need to
-		 * clear the ARCHIVE flag.  Elections set ARCHIVE
-		 * and if we called an election and found the same
-		 * master, we need to clear ARCHIVE here.
-		 */
+         * If we're not in one of the recovery modes, we need to
+         * clear the ARCHIVE flag.  Elections set ARCHIVE
+         * and if we called an election and found the same
+         * master, we need to clear ARCHIVE here.
+         */
         if (rep->sync_state == SYNC_OFF) {
             REP_SYSTEM_LOCK(env);
             FLD_CLR(rep->lockout_flags, REP_LOCKOUT_ARCHIVE);
@@ -727,13 +727,13 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
     MUTEX_UNLOCK(env, rep->mtx_clientdb);
 
     /*
-	 * If the master changed, we need to start the process of
-	 * figuring out what our last valid log record is.  However,
-	 * if both the master and we agree that the max LSN is 0,0,
-	 * then there is no recovery to be done.  If we are at 0 and
-	 * the master is not, then we just need to request all the log
-	 * records from the master.
-	 */
+     * If the master changed, we need to start the process of
+     * figuring out what our last valid log record is.  However,
+     * if both the master and we agree that the max LSN is 0,0,
+     * then there is no recovery to be done.  If we are at 0 and
+     * the master is not, then we just need to request all the log
+     * records from the master.
+     */
     if (IS_INIT_LSN(lsn) || IS_ZERO_LSN(lsn)) {
         if ((ret = __rep_newmaster_empty(env, eid)) != 0)
             goto err;
@@ -742,10 +742,10 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
 
     memset(&dbt, 0, sizeof(dbt));
     /*
-	 * If this client is farther ahead on the log file than the master, see
-	 * if there is any overlap in the logs.  If not, the client is too
-	 * far ahead of the master and the client will start over.
-	 */
+     * If this client is farther ahead on the log file than the master, see
+     * if there is any overlap in the logs.  If not, the client is too
+     * far ahead of the master and the client will start over.
+     */
     if (cntrl->lsn.file < lsn.file) {
         if ((ret = __log_cursor(env, &logc)) != 0)
             goto err;
@@ -770,8 +770,8 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
         goto err;
 
     /*
-	 * Finally, we have a record to ask for.
-	 */
+     * Finally, we have a record to ask for.
+     */
     MUTEX_LOCK(env, rep->mtx_clientdb);
     lp->verify_lsn = lsn;
     __os_gettime(env, &lp->rcvd_ts, 1);
@@ -782,9 +782,9 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
     goto newmaster_complete;
 
 err: /*
-	 * If we failed, we need to clear the flags we may have set above
-	 * because we're not going to be setting the verify_lsn.
-	 */
+     * If we failed, we need to clear the flags we may have set above
+     * because we're not going to be setting the verify_lsn.
+     */
     REP_SYSTEM_LOCK(env);
 errlck:
     if (lockout_msg) {
@@ -799,13 +799,13 @@ lckout:
 
 notfound:
     /*
-	 * If we don't have an identification record, we still
-	 * might have some log records but we're discarding them
-	 * to sync up with the master from the start.
-	 * Therefore, truncate our log and treat it as if it
-	 * were empty.  In-memory logs can't be completely
-	 * zeroed using __log_vtruncate, so just zero them out.
-	 */
+     * If we don't have an identification record, we still
+     * might have some log records but we're discarding them
+     * to sync up with the master from the start.
+     * Therefore, truncate our log and treat it as if it
+     * were empty.  In-memory logs can't be completely
+     * zeroed using __log_vtruncate, so just zero them out.
+     */
     RPRINT(env, (env, DB_VERB_REP_MISC, "No commit or ckp found.  Truncate log."));
     if (lp->db_log_inmemory) {
         ZERO_LSN(lsn);
@@ -855,9 +855,9 @@ static int __rep_newmaster_empty(ENV *env, int eid)
 
     if (F_ISSET(rep, REP_F_DELAY)) {
         /*
-		 * Having properly set up wait_ts for later, nothing more to
-		 * do now.
-		 */
+         * Having properly set up wait_ts for later, nothing more to
+         * do now.
+         */
     } else if (!FLD_ISSET(rep->config, REP_C_AUTOINIT)) {
         FLD_CLR(rep->lockout_flags, REP_LOCKOUT_ARCHIVE);
         CLR_RECOVERY_SETTINGS(rep);
@@ -940,9 +940,9 @@ int __env_rep_enter(ENV *env, int checklock)
         (void)time(&timestamp);
         TIMESTAMP_CHECK(env, timestamp, renv);
         /*
-		 * Check if we're still locked out after checking
-		 * the timestamp.
-		 */
+         * Check if we're still locked out after checking
+         * the timestamp.
+         */
         if (F_ISSET(renv, DB_REGENV_REPLOCKED))
             return EINVAL;
     }
@@ -951,9 +951,9 @@ int __env_rep_enter(ENV *env, int checklock)
     for (cnt = 0; FLD_ISSET(rep->lockout_flags, REP_LOCKOUT_API);) {
         REP_SYSTEM_UNLOCK(env);
         /*
-		 * We're spinning - environment may be hung. Check if
-		 * recovery has been initiated.
-		 */
+         * We're spinning - environment may be hung. Check if
+         * recovery has been initiated.
+         */
         PANIC_CHECK(env);
         if (FLD_ISSET(rep->config, REP_C_NOWAIT)) {
             __db_errx(env,
@@ -1100,17 +1100,17 @@ int __db_rep_enter(DB *dbp, int checkgen, int checklock, int return_now)
         (void)time(&timestamp);
         TIMESTAMP_CHECK(env, timestamp, renv);
         /*
-		 * Check if we're still locked out after checking
-		 * the timestamp.
-		 */
+         * Check if we're still locked out after checking
+         * the timestamp.
+         */
         if (F_ISSET(renv, DB_REGENV_REPLOCKED))
             return EINVAL;
     }
 
     /*
-	 * Return a dead handle if an internal handle is trying to
-	 * get an exclusive lock on this database.
-	 */
+     * Return a dead handle if an internal handle is trying to
+     * get an exclusive lock on this database.
+     */
     if (checkgen && dbp->mpf->mfp && IS_REP_CLIENT(env)) {
         if (dbp->mpf->mfp->excl_lockout)
             return DB_REP_HANDLE_DEAD;
@@ -1118,16 +1118,16 @@ int __db_rep_enter(DB *dbp, int checkgen, int checklock, int return_now)
 
     REP_SYSTEM_LOCK(env);
     /*
-	 * !!!
-	 * Note, we are checking REP_LOCKOUT_OP, but we are
-	 * incrementing rep->handle_cnt.  That seems like a mismatch,
-	 * but the intention is to return DEADLOCK to the application
-	 * which will cause them to abort the txn quickly and allow
-	 * the lockout to proceed.
-	 *
-	 * The correctness of doing this depends on the fact that
-	 * lockout of the API always sets REP_LOCKOUT_OP first.
-	 */
+     * !!!
+     * Note, we are checking REP_LOCKOUT_OP, but we are
+     * incrementing rep->handle_cnt.  That seems like a mismatch,
+     * but the intention is to return DEADLOCK to the application
+     * which will cause them to abort the txn quickly and allow
+     * the lockout to proceed.
+     *
+     * The correctness of doing this depends on the fact that
+     * lockout of the API always sets REP_LOCKOUT_OP first.
+     */
     if (FLD_ISSET(rep->lockout_flags, REP_LOCKOUT_OP)) {
         REP_SYSTEM_UNLOCK(env);
         if (!return_now)
@@ -1197,9 +1197,9 @@ int __op_rep_enter(ENV *env, int local_nowait, int obey_user)
     for (cnt = 0; FLD_ISSET(rep->lockout_flags, REP_LOCKOUT_OP);) {
         REP_SYSTEM_UNLOCK(env);
         /*
-		 * We're spinning - environment may be hung.  Check if
-		 * recovery has been initiated.
-		 */
+         * We're spinning - environment may be hung.  Check if
+         * recovery has been initiated.
+         */
         PANIC_CHECK(env);
         if (local_nowait)
             return DB_REP_LOCKOUT;
@@ -1270,17 +1270,17 @@ int __archive_rep_enter(ENV *env)
     renv = infop->primary;
 
     /*
-	 * This is tested before REP_ON below because we always need
-	 * to obey if any replication process has disabled archiving.
-	 * Everything is in the environment region that we need here.
-	 */
+     * This is tested before REP_ON below because we always need
+     * to obey if any replication process has disabled archiving.
+     * Everything is in the environment region that we need here.
+     */
     if (F_ISSET(renv, DB_REGENV_REPLOCKED)) {
         (void)time(&timestamp);
         TIMESTAMP_CHECK(env, timestamp, renv);
         /*
-		 * Check if we're still locked out after checking
-		 * the timestamp.
-		 */
+         * Check if we're still locked out after checking
+         * the timestamp.
+         */
         if (F_ISSET(renv, DB_REGENV_REPLOCKED))
             return DB_REP_LOCKOUT;
     }
@@ -1348,11 +1348,11 @@ int __rep_lockout_api(ENV *env, REP *rep)
     int ret;
 
     /*
-	 * We must drain long-running operations first.  We check
-	 * REP_LOCKOUT_OP in __db_rep_enter in order to allow them
-	 * to abort existing txns quickly.  Therefore, we must
-	 * always lockout REP_LOCKOUT_OP first, then REP_LOCKOUT_API.
-	 */
+     * We must drain long-running operations first.  We check
+     * REP_LOCKOUT_OP in __db_rep_enter in order to allow them
+     * to abort existing txns quickly.  Therefore, we must
+     * always lockout REP_LOCKOUT_OP first, then REP_LOCKOUT_API.
+     */
     if ((ret = __rep_lockout_int(env, rep, &rep->op_cnt, 0, "op_cnt", REP_LOCKOUT_OP)) != 0)
         return ret;
     if ((ret = __rep_lockout_int(env, rep, &rep->handle_cnt, 0, "handle_cnt", REP_LOCKOUT_API)) !=
@@ -1445,8 +1445,8 @@ static int __rep_lockout_int(ENV *env, REP *rep, uint32_t *fieldp, uint32_t fiel
             return ret;
         REP_SYSTEM_UNLOCK(env);
         /* We're spinning - environment may be hung.  Check if
-		 * recovery has been initiated.
-		 */
+         * recovery has been initiated.
+         */
         PANIC_CHECK(env);
         __os_yield(env, 1, 0);
 #ifdef DIAGNOSTIC
@@ -1496,9 +1496,9 @@ int __rep_send_throttle(ENV *env, int eid, REP_THROTTLE *repth, uint32_t flags, 
 
     check_limit = repth->gbytes != 0 || repth->bytes != 0;
     /*
-	 * If we only want to do throttle processing and we don't have it
-	 * turned on, return immediately.
-	 */
+     * If we only want to do throttle processing and we don't have it
+     * turned on, return immediately.
+     */
     if (!check_limit && LF_ISSET(REP_THROTTLE_ONLY))
         return 0;
 
@@ -1512,12 +1512,12 @@ int __rep_send_throttle(ENV *env, int eid, REP_THROTTLE *repth, uint32_t flags, 
     DB_ASSERT(env, typemore != 0);
 
     /*
-	 * data_dbt.size is only the size of the log
-	 * record;  it doesn't count the size of the
-	 * control structure. Factor that in as well
-	 * so we're not off by a lot if our log records
-	 * are small.
-	 */
+     * data_dbt.size is only the size of the log
+     * record;  it doesn't count the size of the
+     * control structure. Factor that in as well
+     * so we're not off by a lot if our log records
+     * are small.
+     */
     size = repth->data_dbt->size + sizeof(__rep_control_args);
     if (check_limit) {
         while (repth->bytes <= size) {
@@ -1527,9 +1527,9 @@ int __rep_send_throttle(ENV *env, int eid, REP_THROTTLE *repth, uint32_t flags, 
                 continue;
             }
             /*
-			 * We don't hold the rep mutex,
-			 * and may miscount.
-			 */
+             * We don't hold the rep mutex,
+             * and may miscount.
+             */
             STAT(rep->stat.st_nthrottles++);
             repth->type = typemore;
             goto snd;
@@ -1537,12 +1537,12 @@ int __rep_send_throttle(ENV *env, int eid, REP_THROTTLE *repth, uint32_t flags, 
         repth->bytes -= size;
     }
     /*
-	 * Always send if it is typemore, otherwise send only if
-	 * REP_THROTTLE_ONLY is not set.
-	 *
-	 * NOTE:  It is the responsibility of the caller to marshal, if
-	 * needed, the data_dbt.  This function just sends what it is given.
-	 */
+     * Always send if it is typemore, otherwise send only if
+     * REP_THROTTLE_ONLY is not set.
+     *
+     * NOTE:  It is the responsibility of the caller to marshal, if
+     * needed, the data_dbt.  This function just sends what it is given.
+     */
 snd:
     if ((repth->type == typemore || !LF_ISSET(REP_THROTTLE_ONLY)) &&
         (__rep_send_message(env, eid, repth->type, &repth->lsn, repth->data_dbt,
@@ -1560,13 +1560,13 @@ snd:
 uint32_t __rep_msg_to_old(uint32_t version, uint32_t rectype)
 {
     /*
-	 * We need to convert from current message numbers to old numbers and
-	 * we need to convert from old numbers to current numbers.  Offset by
-	 * one for more readable code.
-	 */
+     * We need to convert from current message numbers to old numbers and
+     * we need to convert from old numbers to current numbers.  Offset by
+     * one for more readable code.
+     */
     /*
-	 * Everything for version 0 is invalid, there is no version 0.
-	 */
+     * Everything for version 0 is invalid, there is no version 0.
+     */
     static const uint32_t table[DB_REPVERSION][REP_MAX_MSG + 1] = {
         /* There is no DB_REPVERSION 0. */
         {REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID,
@@ -1575,24 +1575,24 @@ uint32_t __rep_msg_to_old(uint32_t version, uint32_t rectype)
          REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID,
          REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID},
         /*
-	 * 4.2/DB_REPVERSION 1 no longer supported.
-	 */
+     * 4.2/DB_REPVERSION 1 no longer supported.
+     */
         {REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID,
          REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID,
          REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID,
          REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID,
          REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID},
         /*
-	 * 4.3/DB_REPVERSION 2 no longer supported.
-	 */
+     * 4.3/DB_REPVERSION 2 no longer supported.
+     */
         {REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID,
          REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID,
          REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID,
          REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID,
          REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID},
         /*
-	 * From 4.7 message number To 4.4/4.5 message number
-	 */
+     * From 4.7 message number To 4.4/4.5 message number
+     */
         {
             REP_INVALID, /* NO message 0 */
             1,           /* REP_ALIVE */
@@ -1628,10 +1628,10 @@ uint32_t __rep_msg_to_old(uint32_t version, uint32_t rectype)
             29           /* REP_VOTE2 */
         },
         /*
-	 * From 4.7 message number To 4.6 message number.  There are
-	 * NO message differences between 4.6 and 4.7.  The
-	 * control structure changed.
-	 */
+     * From 4.7 message number To 4.6 message number.  There are
+     * NO message differences between 4.6 and 4.7.  The
+     * control structure changed.
+     */
         {
             REP_INVALID, /* NO message 0 */
             1,           /* REP_ALIVE */
@@ -1667,10 +1667,10 @@ uint32_t __rep_msg_to_old(uint32_t version, uint32_t rectype)
             31           /* REP_VOTE2 */
         },
         /*
-	 * From 5.2 message number To 4.7 message number.  There are
-	 * NO message differences between 4.7 and 5.2.  The
-	 * content of vote1 changed.
-	 */
+     * From 5.2 message number To 4.7 message number.  There are
+     * NO message differences between 4.7 and 5.2.  The
+     * content of vote1 changed.
+     */
         {
             REP_INVALID, /* NO message 0 */
             1,           /* REP_ALIVE */
@@ -1706,10 +1706,10 @@ uint32_t __rep_msg_to_old(uint32_t version, uint32_t rectype)
             31           /* REP_VOTE2 */
         },
         /*
-	 * From 5.3 message number To 4.7 message number.  There are
-	 * NO message differences between 4.7 and 5.3.  The
-	 * content of fileinfo changed.
-	 */
+     * From 5.3 message number To 4.7 message number.  There are
+     * NO message differences between 4.7 and 5.3.  The
+     * content of fileinfo changed.
+     */
         {
             REP_INVALID, /* NO message 0 */
             1,           /* REP_ALIVE */
@@ -1756,13 +1756,13 @@ uint32_t __rep_msg_to_old(uint32_t version, uint32_t rectype)
 uint32_t __rep_msg_from_old(uint32_t version, uint32_t rectype)
 {
     /*
-	 * We need to convert from current message numbers to old numbers and
-	 * we need to convert from old numbers to current numbers.  Offset by
-	 * one for more readable code.
-	 */
+     * We need to convert from current message numbers to old numbers and
+     * we need to convert from old numbers to current numbers.  Offset by
+     * one for more readable code.
+     */
     /*
-	 * Everything for version 0 is invalid, there is no version 0.
-	 */
+     * Everything for version 0 is invalid, there is no version 0.
+     */
     static const uint32_t table[DB_REPVERSION][REP_MAX_MSG + 1] = {
         /* There is no DB_REPVERSION 0. */
         {REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID,
@@ -1771,24 +1771,24 @@ uint32_t __rep_msg_from_old(uint32_t version, uint32_t rectype)
          REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID,
          REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID},
         /*
-	 * 4.2/DB_REPVERSION 1 no longer supported.
-	 */
+     * 4.2/DB_REPVERSION 1 no longer supported.
+     */
         {REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID,
          REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID,
          REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID,
          REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID,
          REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID},
         /*
-	 * 4.3/DB_REPVERSION 2 no longer supported.
-	 */
+     * 4.3/DB_REPVERSION 2 no longer supported.
+     */
         {REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID,
          REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID,
          REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID,
          REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID,
          REP_INVALID, REP_INVALID, REP_INVALID, REP_INVALID},
         /*
-	 * From 4.4/4.5 message number To 4.7 message number
-	 */
+     * From 4.4/4.5 message number To 4.7 message number
+     */
         {
             REP_INVALID, /* NO message 0 */
             1,           /* 1, REP_ALIVE */
@@ -1826,10 +1826,10 @@ uint32_t __rep_msg_from_old(uint32_t version, uint32_t rectype)
             REP_INVALID  /* 31, 4.4/4.5 no message */
         },
         /*
-	 * From 4.6 message number To 4.7 message number.  There are
-	 * NO message differences between 4.6 and 4.7.  The
-	 * control structure changed.
-	 */
+     * From 4.6 message number To 4.7 message number.  There are
+     * NO message differences between 4.6 and 4.7.  The
+     * control structure changed.
+     */
         {
             REP_INVALID, /* NO message 0 */
             1,           /* 1, REP_ALIVE */
@@ -1865,10 +1865,10 @@ uint32_t __rep_msg_from_old(uint32_t version, uint32_t rectype)
             31           /* 31, REP_VOTE2 */
         },
         /*
-	 * From 4.7 message number To 5.2 message number.  There are
-	 * NO message differences between them.  The vote1 contents
-	 * changed.
-	 */
+     * From 4.7 message number To 5.2 message number.  There are
+     * NO message differences between them.  The vote1 contents
+     * changed.
+     */
         {
             REP_INVALID, /* NO message 0 */
             1,           /* 1, REP_ALIVE */
@@ -1904,10 +1904,10 @@ uint32_t __rep_msg_from_old(uint32_t version, uint32_t rectype)
             31           /* 31, REP_VOTE2 */
         },
         /*
-	 * From 4.7 message number To 5.3 message number.  There are
-	 * NO message differences between them.  The fileinfo contents
-	 * changed.
-	 */
+     * From 4.7 message number To 5.3 message number.  There are
+     * NO message differences between them.  The fileinfo contents
+     * changed.
+     */
         {
             REP_INVALID, /* NO message 0 */
             1,           /* 1, REP_ALIVE */
@@ -2037,26 +2037,26 @@ static int __rep_print_int(ENV *env, uint32_t verbose, const char *fmt, va_list 
     if (REP_ON(env)) {
         rep = env->rep_handle->region;
         /*
-		 * If system diag messages are configured and this message's
-		 * verbose level includes DB_VERB_REP_SYSTEM, this is a diag
-		 * message.  This means it will be written to the diagnostic
-		 * message files.
-		 */
+         * If system diag messages are configured and this message's
+         * verbose level includes DB_VERB_REP_SYSTEM, this is a diag
+         * message.  This means it will be written to the diagnostic
+         * message files.
+         */
         diag_msg = FLD_ISSET(tmp_verbose, DB_VERB_REP_SYSTEM) &&
                    FLD_ISSET(verbose, DB_VERB_REP_SYSTEM) && !FLD_ISSET(rep->config, REP_C_INMEM);
     } else
         rep = NULL;
     /*
-	 * We need to know if this message should be printed out
-	 * via the regular, user mechanism.
-	 */
+     * We need to know if this message should be printed out
+     * via the regular, user mechanism.
+     */
     FLD_CLR(tmp_verbose, DB_VERB_REP_SYSTEM);
     regular_msg = FLD_ISSET(tmp_verbose, verbose | DB_VERB_REPLICATION);
 
     /*
-	 * It is possible we could be called before the env is finished
-	 * getting set up and we want to skip that.
-	 */
+     * It is possible we could be called before the env is finished
+     * getting set up and we want to skip that.
+     */
     if (diag_msg == 0 && regular_msg == 0)
         return 0;
     s = NULL;
@@ -2223,20 +2223,20 @@ void __rep_print_message(ENV *env, int eid, __rep_control_args *rp, char *str, u
     }
 
     /*
-	 * !!!
-	 * If adding new flags to print out make sure the aggregate
-	 * length cannot overflow the buffer.
-	 */
+     * !!!
+     * If adding new flags to print out make sure the aggregate
+     * length cannot overflow the buffer.
+     */
     ftype[0] = '\0';
     if (LF_ISSET(DB_REP_ANYWHERE))
         (void)strcat(ftype, " any"); /* 4 */
     if (FLD_ISSET(ctlflags, REPCTL_FLUSH))
         (void)strcat(ftype, " flush"); /* 10 */
     /*
-	 * We expect most of the time the messages will indicate
-	 * group membership.  Only print if we're not already
-	 * part of a group.
-	 */
+     * We expect most of the time the messages will indicate
+     * group membership.  Only print if we're not already
+     * part of a group.
+     */
     if (!FLD_ISSET(ctlflags, REPCTL_GROUP_ESTD))
         (void)strcat(ftype, " nogroup"); /* 18 */
     if (FLD_ISSET(ctlflags, REPCTL_LEASE))
@@ -2253,13 +2253,13 @@ void __rep_print_message(ENV *env, int eid, __rep_control_args *rp, char *str, u
         (void)strcat(ftype, " logend"); /* 55 */
 
     /*
-	 * !!!
-	 * We selectively turned on bits using different verbose settings
-	 * that relate to each message type.  Therefore, since the
-	 * DB_VERB_REP_SYSTEM flag is explicitly set above when wanted,
-	 * we *must* use the VPRINT macro here.  It will correctly
-	 * handle the messages whether or not the SYSTEM flag is set.
-	 */
+     * !!!
+     * We selectively turned on bits using different verbose settings
+     * that relate to each message type.  Therefore, since the
+     * DB_VERB_REP_SYSTEM flag is explicitly set above when wanted,
+     * we *must* use the VPRINT macro here.  It will correctly
+     * handle the messages whether or not the SYSTEM flag is set.
+     */
     if ((home = env->db_home) == NULL)
         home = "NULL";
     VPRINT(env, (env, verbflag,
@@ -2267,9 +2267,9 @@ void __rep_print_message(ENV *env, int eid, __rep_control_args *rp, char *str, u
                  str, (u_long)rp->rep_version, (u_long)rp->log_version, (u_long)rp->gen, eid, type,
                  (u_long)rp->lsn.file, (u_long)rp->lsn.offset, ftype));
     /*
-	 * Make sure the version is close, and not swapped
-	 * here.  Check for current version,  +/- a little bit.
-	 */
+     * Make sure the version is close, and not swapped
+     * here.  Check for current version,  +/- a little bit.
+     */
     DB_ASSERT(env, rp->rep_version <= DB_REPVERSION + 10);
     DB_ASSERT(env, rp->log_version <= DB_LOGVERSION + 10);
 }
@@ -2282,10 +2282,10 @@ void __rep_fire_event(ENV *env, uint32_t event, void *info)
     int ret;
 
     /*
-	 * Give repmgr first crack at handling all replication-related events.
-	 * If it can't (or chooses not to) handle the event fully, then pass it
-	 * along to the application.
-	 */
+     * Give repmgr first crack at handling all replication-related events.
+     * If it can't (or chooses not to) handle the event fully, then pass it
+     * along to the application.
+     */
     ret = __repmgr_handle_event(env, event, info);
     DB_ASSERT(env, ret == 0 || ret == DB_EVENT_NOT_HANDLED);
 
@@ -2316,9 +2316,9 @@ void __rep_msg(const ENV *env, const char *msg)
     rep = db_rep->region;
     DB_ASSERT((ENV *)env, !FLD_ISSET(rep->config, REP_C_INMEM));
     /*
-	 * We know the only way we get here is with the mutex locked.  So
-	 * we can read, modify and change all the diag related fields.
-	 */
+     * We know the only way we get here is with the mutex locked.  So
+     * we can read, modify and change all the diag related fields.
+     */
     i = rep->diag_index;
     fhp = db_rep->diagfile[i];
 
@@ -2330,10 +2330,10 @@ void __rep_msg(const ENV *env, const char *msg)
         return;
     db_rep->diag_off = rep->diag_off += (cnt + nlcnt);
     /*
-	 * If writing this message put us over the file size threshold,
-	 * then we reset to the next file.  We don't care if it is
-	 * exactly at the size, some amount over the file size is fine.
-	 */
+     * If writing this message put us over the file size threshold,
+     * then we reset to the next file.  We don't care if it is
+     * exactly at the size, some amount over the file size is fine.
+     */
     if (rep->diag_off >= REP_DIAGSIZE) {
         rep->diag_index = (++i % DBREP_DIAG_FILES);
         rep->diag_off = 0;
@@ -2367,12 +2367,12 @@ int __rep_notify_threads(ENV *env, rep_waitreason_t wake_reason)
         } else if (wake_reason == goal->why ||
                    (goal->why == AWAIT_HISTORY && wake_reason == AWAIT_LSN)) {
             /*
-			 * It's important that we only call __rep_check_goal
-			 * with "goals" that match the wake_reason passed to us
-			 * (modulo the LSN-to-HISTORY equivalence), because the
-			 * caller has ensured that it is holding the appropriate
-			 * mutexes depending on the wake_reason.
-			 */
+             * It's important that we only call __rep_check_goal
+             * with "goals" that match the wake_reason passed to us
+             * (modulo the LSN-to-HISTORY equivalence), because the
+             * caller has ensured that it is holding the appropriate
+             * mutexes depending on the wake_reason.
+             */
             if ((ret = __rep_check_goal(env, goal)) == 0)
                 wake = 1;
             else if (ret == DB_TIMEOUT)
@@ -2412,20 +2412,20 @@ int __rep_check_goal(ENV *env, struct rep_waitgoal *goal)
     ret = DB_TIMEOUT; /* Pessimistic, to start. */
 
     /*
-	 * Note that while AWAIT_LSN and AWAIT_HISTORY look similar, they are
-	 * actually quite different.  With AWAIT_LSN, the u.lsn is the LSN of
-	 * the commit of the transaction the caller is waiting for.  So we need
-	 * to make sure we have gotten at least that far, thus ">=".
-	 *
-	 * For AWAIT_HISTORY, the u.lsn is simply a copy of whatever the current
-	 * max_perm_lsn was at the time we last checked.  So anything if we have
-	 * anything *beyond* that then we should wake up again and check to see
-	 * if we now have the desired history (thus ">").  Thus when we're
-	 * waiting for HISTORY we're going to get woken *at every commit we
-	 * receive*!  Fortunately it should be coming as the first transaction
-	 * after the gen change, and waiting for HISTORY should be extremely
-	 * rare anyway.
-	 */
+     * Note that while AWAIT_LSN and AWAIT_HISTORY look similar, they are
+     * actually quite different.  With AWAIT_LSN, the u.lsn is the LSN of
+     * the commit of the transaction the caller is waiting for.  So we need
+     * to make sure we have gotten at least that far, thus ">=".
+     *
+     * For AWAIT_HISTORY, the u.lsn is simply a copy of whatever the current
+     * max_perm_lsn was at the time we last checked.  So anything if we have
+     * anything *beyond* that then we should wake up again and check to see
+     * if we now have the desired history (thus ">").  Thus when we're
+     * waiting for HISTORY we're going to get woken *at every commit we
+     * receive*!  Fortunately it should be coming as the first transaction
+     * after the gen change, and waiting for HISTORY should be extremely
+     * rare anyway.
+     */
     switch (goal->why) {
     case AWAIT_LSN:
         /* Have we reached our goal LSN? */
@@ -2434,15 +2434,15 @@ int __rep_check_goal(ENV *env, struct rep_waitgoal *goal)
         break;
     case AWAIT_HISTORY:
         /*
-		 * Have we made any progress whatsoever, beyond where we were at
-		 * the time the waiting thread noted the current LSN?
-		 *     When we have to wait for replication of the LSN history
-		 * database, we don't know what LSN it's going to occur at.  So
-		 * we have to wake up every time we get a new transaction.
-		 * Fortunately, this should be exceedingly rare, and the number
-		 * of transactions we have to plow through should almost never
-		 * be more than 1.
-		 */
+         * Have we made any progress whatsoever, beyond where we were at
+         * the time the waiting thread noted the current LSN?
+         *     When we have to wait for replication of the LSN history
+         * database, we don't know what LSN it's going to occur at.  So
+         * we have to wake up every time we get a new transaction.
+         * Fortunately, this should be exceedingly rare, and the number
+         * of transactions we have to plow through should almost never
+         * be more than 1.
+         */
         if (LOG_COMPARE(&lp->max_perm_lsn, &goal->u.lsn) > 0)
             ret = 0;
         break;
@@ -2478,8 +2478,8 @@ int __rep_log_backup(ENV *env, DB_LOGC *logc, DB_LSN *lsn, uint32_t match)
     while ((ret = __logc_get(logc, lsn, &mylog, DB_PREV)) == 0) {
         LOGCOPY_32(env, &rectype, mylog.data);
         /*
-		 * Check the record type against the desired match type(s).
-		 */
+         * Check the record type against the desired match type(s).
+         */
         if ((match == REP_REC_COMMIT && rectype == DB___txn_regop) ||
             (match == REP_REC_PERM && (rectype == DB___txn_ckp || rectype == DB___txn_regop)))
             break;
@@ -2559,12 +2559,12 @@ retry:
     if ((dbp = db_rep->lsn_db) == NULL) {
         if ((ret = __rep_open_sysdb(env, NULL, txn, REPLSNHIST, 0, &dbp)) != 0) {
             /*
-			 * If the database isn't there, it could be because it's
-			 * memory-resident, and we haven't yet sync'ed with the
-			 * master to materialize it.  It could be that this is
-			 * a brand new environment.  We have a 0 datagen.
-			 * That is not an error.
-			 */
+             * If the database isn't there, it could be because it's
+             * memory-resident, and we haven't yet sync'ed with the
+             * master to materialize it.  It could be that this is
+             * a brand new environment.  We have a 0 datagen.
+             * That is not an error.
+             */
             ret = 0;
             goto out;
         }
@@ -2591,9 +2591,9 @@ retry:
         if ((t_ret = __txn_abort(txn)) != 0 && ret == 0)
             ret = t_ret;
         /*
-		 * If we have any kind of error at this point, bail.
-		 * Otherwise pause and try again.
-		 */
+         * If we have any kind of error at this point, bail.
+         * Otherwise pause and try again.
+         */
         if (ret != 0)
             goto err;
         __os_yield(env, 0, 10000); /* Arbitrary duration. */

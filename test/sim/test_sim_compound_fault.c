@@ -119,13 +119,13 @@ uint64_t seed;
         return ret;
 
     /* Durable prefix: fsync'd, NO torn/ENOSPC -- these must all survive
-	 * (only latency is active, which cannot cost durability). */
+     * (only latency is active, which cannot cost durability). */
     for (i = 0; i < NDURABLE; i++)
         if ((ret = one(env, db, i, 1)) != 0)
             return ret;
 
     /* Now arm the OTHER two faults on top of latency: torn writes AND
-	 * ENOSPC.  The tail commits (NOSYNC) run under all three at once. */
+     * ENOSPC.  The tail commits (NOSYNC) run under all three at once. */
     __db_sim_io_corrupt_enable(150); /* torn writes */
     __db_sim_io_enospc_enable(100);  /* disk-full coin */
     for (i = NDURABLE; i < NDURABLE + NTAIL; i++)
@@ -170,7 +170,7 @@ char *argv[];
 
     __db_sim_activate(seed);
     /* Durable prefix: every fsync'd, fault-free commit must be present
-	 * and correct (never silently wrong). */
+     * and correct (never silently wrong). */
     for (i = 0; i < NDURABLE; i++) {
         mkrec(i, kbuf, vbuf);
         memset(&key, 0, sizeof(key));
@@ -184,7 +184,7 @@ char *argv[];
             silent_bad++;
     }
     /* Tail (gray zone): whatever is present must be CORRECT (a torn page
-	 * must be a clean error, never silently wrong).  Absence is fine. */
+     * must be a clean error, never silently wrong).  Absence is fine. */
     for (i = NDURABLE; i < NDURABLE + NTAIL; i++) {
         mkrec(i, kbuf, vbuf);
         memset(&key, 0, sizeof(key));

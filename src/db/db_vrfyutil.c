@@ -107,9 +107,9 @@ int __db_vrfy_dbinfo_destroy(ENV *env, VRFY_DBINFO *vdp)
     ret = 0;
 
     /*
-	 * Discard active page structures.  Ideally there wouldn't be any,
-	 * but in some error cases we may not have cleared them all out.
-	 */
+     * Discard active page structures.  Ideally there wouldn't be any,
+     * but in some error cases we may not have cleared them all out.
+     */
     while (LIST_FIRST(&vdp->activepips) != NULL)
         if ((t_ret = __db_vrfy_putpageinfo(env, vdp, LIST_FIRST(&vdp->activepips))) != 0) {
             if (ret == 0)
@@ -157,22 +157,22 @@ int __db_vrfy_getpageinfo(VRFY_DBINFO *vdp, db_pgno_t pgno, VRFY_PAGEINFO **pipp
     int ret;
 
     /*
-	 * We want a page info struct.  There are three places to get it from,
-	 * in decreasing order of preference:
-	 *
-	 * 1. vdp->activepips.  If it's already "checked out", we're
-	 *	already using it, we return the same exact structure with a
-	 *	bumped refcount.  This is necessary because this code is
-	 *	replacing array accesses, and it's common for f() to make some
-	 *	changes to a pip, and then call g() and h() which each make
-	 *	changes to the same pip.  vdps are never shared between threads
-	 *	(they're never returned to the application), so this is safe.
-	 * 2. The pgdbp.  It's not in memory, but it's in the database, so
-	 *	get it, give it a refcount of 1, and stick it on activepips.
-	 * 3. malloc.  It doesn't exist yet;  create it, then stick it on
-	 *	activepips.  We'll put it in the database when we putpageinfo
-	 *	later.
-	 */
+     * We want a page info struct.  There are three places to get it from,
+     * in decreasing order of preference:
+     *
+     * 1. vdp->activepips.  If it's already "checked out", we're
+     *	already using it, we return the same exact structure with a
+     *	bumped refcount.  This is necessary because this code is
+     *	replacing array accesses, and it's common for f() to make some
+     *	changes to a pip, and then call g() and h() which each make
+     *	changes to the same pip.  vdps are never shared between threads
+     *	(they're never returned to the application), so this is safe.
+     * 2. The pgdbp.  It's not in memory, but it's in the database, so
+     *	get it, give it a refcount of 1, and stick it on activepips.
+     * 3. malloc.  It doesn't exist yet;  create it, then stick it on
+     *	activepips.  We'll put it in the database when we putpageinfo
+     *	later.
+     */
 
     /* Case 1. */
     LIST_FOREACH(pip, &vdp->activepips, links)
@@ -421,28 +421,28 @@ int __db_vrfy_childput(VRFY_DBINFO *vdp, db_pgno_t pgno, VRFY_CHILDINFO *cip)
     key.size = sizeof(db_pgno_t);
 
     /*
-	 * We want to avoid adding multiple entries for a single child page;
-	 * we only need to verify each child once, even if a child (such
-	 * as an overflow key) is multiply referenced.
-	 *
-	 * However, we also need to make sure that when walking the list
-	 * of children, we encounter them in the order they're referenced
-	 * on a page.  (This permits us, for example, to verify the
-	 * prev_pgno/next_pgno chain of Btree leaf pages.)
-	 *
-	 * Check the child database to make sure that this page isn't
-	 * already a child of the specified page number.  If it's not,
-	 * put it at the end of the duplicate set.
-	 */
+     * We want to avoid adding multiple entries for a single child page;
+     * we only need to verify each child once, even if a child (such
+     * as an overflow key) is multiply referenced.
+     *
+     * However, we also need to make sure that when walking the list
+     * of children, we encounter them in the order they're referenced
+     * on a page.  (This permits us, for example, to verify the
+     * prev_pgno/next_pgno chain of Btree leaf pages.)
+     *
+     * Check the child database to make sure that this page isn't
+     * already a child of the specified page number.  If it's not,
+     * put it at the end of the duplicate set.
+     */
     if ((ret = __db_vrfy_childcursor(vdp, &cc)) != 0)
         return ret;
     for (ret = __db_vrfy_ccset(cc, pgno, &oldcip); ret == 0; ret = __db_vrfy_ccnext(cc, &oldcip))
         if (oldcip->pgno == cip->pgno) {
             /*
-			 * Found a matching child.  Increment its reference
-			 * count--we've run into it again--but don't put it
-			 * again.
-			 */
+             * Found a matching child.  Increment its reference
+             * count--we've run into it again--but don't put it
+             * again.
+             */
             if ((ret = __db_vrfy_childinc(cc, oldcip)) != 0 || (ret = __db_vrfy_ccclose(cc)) != 0)
                 return ret;
             return 0;
@@ -560,12 +560,12 @@ static int __db_vrfy_pageinfo_create(ENV *env, VRFY_PAGEINFO **pipp)
     int ret;
 
     /*
-	 * pageinfo structs are sometimes allocated here and sometimes
-	 * allocated by fetching them from a database with DB_DBT_MALLOC.
-	 * There's no easy way for the destructor to tell which was
-	 * used, and so we always allocate with __os_umalloc so we can free
-	 * with __os_ufree.
-	 */
+     * pageinfo structs are sometimes allocated here and sometimes
+     * allocated by fetching them from a database with DB_DBT_MALLOC.
+     * There's no easy way for the destructor to tell which was
+     * used, and so we always allocate with __os_umalloc so we can free
+     * with __os_ufree.
+     */
     if ((ret = __os_umalloc(env, sizeof(VRFY_PAGEINFO), &pip)) != 0)
         return ret;
     memset(pip, 0, sizeof(VRFY_PAGEINFO));
@@ -691,17 +691,17 @@ int __db_salvage_isdone(VRFY_DBINFO *vdp, db_pgno_t pgno)
     key.size = sizeof(db_pgno_t);
 
     /*
-	 * Put an entry for this page, with pgno as key and type as data,
-	 * unless it's already there and is marked done.
-	 * If it's there and is marked anything else, that's fine--we
-	 * want to mark it done.
-	 */
+     * Put an entry for this page, with pgno as key and type as data,
+     * unless it's already there and is marked done.
+     * If it's there and is marked anything else, that's fine--we
+     * want to mark it done.
+     */
     if ((ret = __db_get(dbp, vdp->thread_info, vdp->txn, &key, &data, 0)) == 0) {
         /*
-		 * The key's already here.  Check and see if it's already
-		 * marked done.  If it is, return DB_KEYEXIST.  If it's not,
-		 * return 0.
-		 */
+         * The key's already here.  Check and see if it's already
+         * marked done.  If it is, return DB_KEYEXIST.  If it's not,
+         * return 0.
+         */
         if (currtype == SALVAGE_IGNORE)
             return DB_KEYEXIST;
         else
@@ -741,18 +741,18 @@ int __db_salvage_markdone(VRFY_DBINFO *vdp, db_pgno_t pgno)
     key.size = sizeof(db_pgno_t);
 
     /*
-	 * Put an entry for this page, with pgno as key and type as data,
-	 * unless it's already there and is marked done.
-	 * If it's there and is marked anything else, that's fine--we
-	 * want to mark it done, but db_salvage_isdone only lets
-	 * us know if it's marked IGNORE.
-	 *
-	 * We don't want to return DB_KEYEXIST, though;  this will
-	 * likely get passed up all the way and make no sense to the
-	 * application.  Instead, use DB_VERIFY_BAD to indicate that
-	 * we've seen this page already--it probably indicates a
-	 * multiply-linked page.
-	 */
+     * Put an entry for this page, with pgno as key and type as data,
+     * unless it's already there and is marked done.
+     * If it's there and is marked anything else, that's fine--we
+     * want to mark it done, but db_salvage_isdone only lets
+     * us know if it's marked IGNORE.
+     *
+     * We don't want to return DB_KEYEXIST, though;  this will
+     * likely get passed up all the way and make no sense to the
+     * application.  Instead, use DB_VERIFY_BAD to indicate that
+     * we've seen this page already--it probably indicates a
+     * multiply-linked page.
+     */
     if ((ret = __db_salvage_isdone(vdp, pgno)) != 0)
         return ret == DB_KEYEXIST ? DB_VERIFY_BAD : ret;
 
@@ -788,10 +788,10 @@ int __db_salvage_markneeded(VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype)
     data.size = sizeof(uint32_t);
 
     /*
-	 * Put an entry for this page, with pgno as key and type as data,
-	 * unless it's already there, in which case it's presumably
-	 * already been marked done.
-	 */
+     * Put an entry for this page, with pgno as key and type as data,
+     * unless it's already there, in which case it's presumably
+     * already been marked done.
+     */
     ret = __db_put(dbp, vdp->thread_info, vdp->txn, &key, &data, DB_NOOVERWRITE);
     return ret == DB_KEYEXIST ? 0 : ret;
 }
@@ -808,13 +808,13 @@ int __db_vrfy_prdbt(DBT *dbtp, int checkprint, const char *prefix, void *handle,
 {
     if (vdp != NULL) {
         /*
-		 * If vdp is non-NULL, we might be the first key in the
-		 * "fake" subdatabase used for key/data pairs we can't
-		 * associate with a known subdb.
-		 *
-		 * Check and clear the SALVAGE_PRINTHEADER flag;  if
-		 * it was set, print a subdatabase header.
-		 */
+         * If vdp is non-NULL, we might be the first key in the
+         * "fake" subdatabase used for key/data pairs we can't
+         * associate with a known subdb.
+         *
+         * Check and clear the SALVAGE_PRINTHEADER flag;  if
+         * it was set, print a subdatabase header.
+         */
         if (F_ISSET(vdp, SALVAGE_PRINTHEADER)) {
             (void)__db_prheader(NULL, "__OTHER__", 0, 0, handle, callback, vdp, 0);
             F_CLR(vdp, SALVAGE_PRINTHEADER);
@@ -822,9 +822,9 @@ int __db_vrfy_prdbt(DBT *dbtp, int checkprint, const char *prefix, void *handle,
         }
 
         /*
-		 * Even if the printable flag wasn't set by our immediate
-		 * caller, it may be set on a salvage-wide basis.
-		 */
+         * Even if the printable flag wasn't set by our immediate
+         * caller, it may be set on a salvage-wide basis.
+         */
         if (F_ISSET(vdp, SALVAGE_PRINTABLE))
             checkprint = 1;
     }

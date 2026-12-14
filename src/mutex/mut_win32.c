@@ -117,19 +117,19 @@ int wait;
     ret = 0;
 
     /*
-	 * Only check the thread state once, by initializing the thread
-	 * control block pointer to null.  If it is not the failchk
-	 * thread, then ip will have a valid value subsequent times
-	 * in the loop.
-	 */
+     * Only check the thread state once, by initializing the thread
+     * control block pointer to null.  If it is not the failchk
+     * thread, then ip will have a valid value subsequent times
+     * in the loop.
+     */
     ip = NULL;
 
 loop: /* Attempt to acquire the mutex mutex_tas_spins times, if waiting. */
     for (nspins = mtxregion->stat.st_mutex_tas_spins; nspins > 0; --nspins) {
         /*
-		 * We can avoid the (expensive) interlocked instructions if
-		 * the mutex is already busy.
-		 */
+         * We can avoid the (expensive) interlocked instructions if
+         * the mutex is already busy.
+         */
         if (MUTEXP_IS_BUSY(mutexp) || !MUTEXP_ACQUIRE(mutexp)) {
             if (F_ISSET(dbenv, DB_ENV_FAILCHK) && ip == NULL &&
                 dbenv->is_alive(dbenv, mutexp->pid, mutexp->tid, 0) == 0) {
@@ -140,9 +140,9 @@ loop: /* Attempt to acquire the mutex mutex_tas_spins times, if waiting. */
             if (!wait)
                 return DB_LOCK_NOTGRANTED;
             /*
-			 * Some systems (notably those with newer Intel CPUs)
-			 * need a small pause before retrying. [#6975]
-			 */
+             * Some systems (notably those with newer Intel CPUs)
+             * need a small pause before retrying. [#6975]
+             */
             MUTEX_PAUSE
             continue;
         }
@@ -181,9 +181,9 @@ loop: /* Attempt to acquire the mutex mutex_tas_spins times, if waiting. */
 
 #ifdef DIAGNOSTIC
         /*
-		 * We want to switch threads as often as possible.  Yield
-		 * every time we get a mutex to ensure contention.
-		 */
+         * We want to switch threads as often as possible.  Yield
+         * every time we get a mutex to ensure contention.
+         */
         if (F_ISSET(dbenv, DB_ENV_YIELDCPU))
             __os_yield(env, 0, 0);
 #endif
@@ -192,11 +192,11 @@ loop: /* Attempt to acquire the mutex mutex_tas_spins times, if waiting. */
     }
 
     /*
-	 * Yield the processor; wait 50 ms initially, up to 1 second.  This
-	 * loop is needed to work around a race where the signal from the
-	 * unlocking thread gets lost.  We start at 50 ms because it's unlikely
-	 * to happen often and we want to avoid wasting CPU.
-	 */
+     * Yield the processor; wait 50 ms initially, up to 1 second.  This
+     * loop is needed to work around a race where the signal from the
+     * unlocking thread gets lost.  We start at 50 ms because it's unlikely
+     * to happen often and we want to avoid wasting CPU.
+     */
     if (timeout != 0) {
         timespecclear(&now);
         if (__clock_expired(env, &now, &timeoutspec)) {
@@ -322,17 +322,17 @@ int nowait;
     ms = 50;
     ret = 0;
     /*
-	 * This needs to be initialized, since if mutexp->tas
-	 * is write locked on the first pass, it needs a value.
-	 */
+     * This needs to be initialized, since if mutexp->tas
+     * is write locked on the first pass, it needs a value.
+     */
     exch_ret = 0;
 
 loop: /* Attempt to acquire the resource for N spins. */
     for (nspins = mtxregion->stat.st_mutex_tas_spins; nspins > 0; --nspins) {
         /*
-		 * We can avoid the (expensive) interlocked instructions if
-		 * the mutex is already "set".
-		 */
+         * We can avoid the (expensive) interlocked instructions if
+         * the mutex is already "set".
+         */
 retry:
         mtx_val = atomic_read(&mutexp->sharecount);
         if (mtx_val == MUTEX_SHARE_ISEXCLUSIVE) {
@@ -342,9 +342,9 @@ retry:
             continue;
         } else if (!atomic_compare_exchange(env, &mutexp->sharecount, mtx_val, mtx_val + 1)) {
             /*
-			 * Some systems (notably those with newer Intel CPUs)
-			 * need a small pause here. [#6975]
-			 */
+             * Some systems (notably those with newer Intel CPUs)
+             * need a small pause here. [#6975]
+             */
             MUTEX_PAUSE
             goto retry;
         }
@@ -372,9 +372,9 @@ retry:
 
 #ifdef DIAGNOSTIC
         /*
-		 * We want to switch threads as often as possible.  Yield
-		 * every time we get a mutex to ensure contention.
-		 */
+         * We want to switch threads as often as possible.  Yield
+         * every time we get a mutex to ensure contention.
+         */
         if (F_ISSET(dbenv, DB_ENV_YIELDCPU))
             __os_yield(env, 0, 0);
 #endif
@@ -383,11 +383,11 @@ retry:
     }
 
     /*
-	 * Yield the processor; wait 50 ms initially, up to 1 second.  This
-	 * loop is needed to work around a race where the signal from the
-	 * unlocking thread gets lost.  We start at 50 ms because it's unlikely
-	 * to happen often and we want to avoid wasting CPU.
-	 */
+     * Yield the processor; wait 50 ms initially, up to 1 second.  This
+     * loop is needed to work around a race where the signal from the
+     * unlocking thread gets lost.  We start at 50 ms because it's unlikely
+     * to happen often and we want to avoid wasting CPU.
+     */
     if (event == NULL) {
 #ifdef MUTEX_DIAG
         QueryPerformanceCounter(&diag_now);
@@ -479,11 +479,11 @@ db_mutex_t mutex;
     }
 #endif
     /*
-	 * If we have a shared latch, and a read lock (DB_MUTEX_LOCKED is only
-	 * set for write locks), then decrement the latch. If the readlock is
-	 * still held by other threads, just return. Otherwise go ahead and
-	 * notify any waiting threads.
-	 */
+     * If we have a shared latch, and a read lock (DB_MUTEX_LOCKED is only
+     * set for write locks), then decrement the latch. If the readlock is
+     * still held by other threads, just return. Otherwise go ahead and
+     * notify any waiting threads.
+     */
 #ifdef HAVE_SHARED_LATCHES
     if (F_ISSET(mutexp, DB_MUTEX_SHARED)) {
         if (F_ISSET(mutexp, DB_MUTEX_LOCKED)) {

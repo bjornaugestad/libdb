@@ -49,31 +49,31 @@
 
 #define SH_TAILQ_HEAD(name)						\
 struct name {								\
-	db_ssize_t stqh_first;						\
-	db_ssize_t stqh_last;						\
+    db_ssize_t stqh_first;						\
+    db_ssize_t stqh_last;						\
 }
 
 #define SH_TAILQ_ENTRY							\
 struct {								\
-	db_ssize_t stqe_next;						\
-	db_ssize_t stqe_prev;						\
+    db_ssize_t stqe_next;						\
+    db_ssize_t stqe_prev;						\
 }
 
 #define SH_LIST_HEAD(name)						\
 struct name {								\
-	db_ssize_t slh_first;						\
+    db_ssize_t slh_first;						\
 }
 
 #define SH_LIST_ENTRY							\
 struct {								\
-	db_ssize_t sle_next;						\
-	db_ssize_t sle_prev;						\
+    db_ssize_t sle_next;						\
+    db_ssize_t sle_prev;						\
 }
 
 #define SH_CHAIN_ENTRY							\
 struct {								\
-	db_ssize_t sce_next;						\
-	db_ssize_t sce_prev;						\
+    db_ssize_t sce_next;						\
+    db_ssize_t sce_prev;						\
 }
 
 /* --- BSD sys/queue.h declarators (src/dbinc/queue.h) ---------------------- */
@@ -86,37 +86,37 @@ struct {								\
 
 #define LIST_HEAD(name, type)						\
 struct name {								\
-	struct type *lh_first;						\
+    struct type *lh_first;						\
 }
 
 #define LIST_ENTRY(type)						\
 struct {								\
-	struct type *le_next;						\
-	struct type **le_prev;						\
+    struct type *le_next;						\
+    struct type **le_prev;						\
 }
 
 #define TAILQ_HEAD(name, type)						\
 struct name {								\
-	struct type *tqh_first;						\
-	struct type **tqh_last;						\
-	TRACEBUF							\
+    struct type *tqh_first;						\
+    struct type **tqh_last;						\
+    TRACEBUF							\
 }
 
 #define TAILQ_ENTRY(type)						\
 struct {								\
-	struct type *tqe_next;						\
-	struct type **tqe_prev;						\
-	TRACEBUF							\
+    struct type *tqe_next;						\
+    struct type **tqe_prev;						\
+    TRACEBUF							\
 }
 
 #define CIRCLEQ_HEAD(name, type)					\
 struct name {								\
-	struct type *cqh_first;						\
-	struct type *cqh_last;						\
+    struct type *cqh_first;						\
+    struct type *cqh_last;						\
 }
 
 #define CIRCLEQ_ENTRY(type)						\
 struct {								\
-	struct type *cqe_next;						\
-	struct type *cqe_prev;						\
+    struct type *cqe_next;						\
+    struct type *cqe_prev;						\
 }

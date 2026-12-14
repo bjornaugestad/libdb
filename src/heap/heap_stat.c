@@ -173,9 +173,9 @@ int __heap_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
     switch (TYPE(h)) {
     case P_HEAP:
         /*
-		 * We can't just use NUM_ENT, otherwise we'd mis-count split
-		 * records.
-		 */
+         * We can't just use NUM_ENT, otherwise we'd mis-count split
+         * records.
+         */
         for (i = 0; i < NUM_ENT(h); i++) {
             hdr = (HEAPHDR *)P_ENTRY(dbp, h, i);
             if (!F_ISSET(hdr, HEAP_RECSPLIT) || F_ISSET(hdr, HEAP_RECFIRST))

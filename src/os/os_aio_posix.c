@@ -139,10 +139,10 @@ static void __aio_posix_finish_slot(ENV *env, DB_AIO_CONTEXT *ctx, AIO_POSIX_OP 
     int io_ret;
 
     /*
-	 * aio_error returns 0 on success, an errno on failure.  On success
-	 * aio_return yields the byte count and must be called exactly once to
-	 * release the kernel/library resources; treat a short transfer as EIO.
-	 */
+     * aio_error returns 0 on success, an errno on failure.  On success
+     * aio_return yields the byte count and must be called exactly once to
+     * release the kernel/library resources; treat a short transfer as EIO.
+     */
     if (aio_err == 0) {
         n = aio_return(&slot->cb);
         io_ret = (n == (ssize_t)slot->len) ? 0 : EIO;
@@ -193,10 +193,10 @@ static int __aio_posix_reap(ENV *env, DB_AIO_CONTEXT *ctx, int max, int wait)
             break;
 
         /*
-		 * Nothing was ready but the caller asked to wait and ops are
-		 * outstanding: build the in-flight aiocb list and block until
-		 * at least one finishes, then loop to harvest it.
-		 */
+         * Nothing was ready but the caller asked to wait and ops are
+         * outstanding: build the in-flight aiocb list and block until
+         * at least one finishes, then loop to harvest it.
+         */
         if ((__os_malloc(env, st->depth * sizeof(*list), &list)) != 0)
             break;
         for (nlist = 0, i = 0; i < st->depth; i++)

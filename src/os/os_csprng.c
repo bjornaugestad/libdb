@@ -45,11 +45,11 @@ int __os_csprng(ENV *env, void *buf, size_t len)
 
 #ifdef HAVE_GETRANDOM
     /*
-	 * Linux (glibc 2.25+) / others: getrandom(2).  It can return a short
-	 * read, and can be interrupted, so loop.  GRND_NONBLOCK is NOT used:
-	 * we would rather block briefly at first use than fail or fall back to
-	 * a weak source.
-	 */
+     * Linux (glibc 2.25+) / others: getrandom(2).  It can return a short
+     * read, and can be interrupted, so loop.  GRND_NONBLOCK is NOT used:
+     * we would rather block briefly at first use than fail or fall back to
+     * a weak source.
+     */
     while (need > 0) {
         n = getrandom(p, need, 0);
         if (n < 0) {
@@ -69,15 +69,15 @@ int __os_csprng(ENV *env, void *buf, size_t len)
 
 #ifdef HAVE_ARC4RANDOM_BUF
     /*
-	 * The BSDs and macOS: arc4random_buf() cannot fail and needs no fd.
-	 */
+     * The BSDs and macOS: arc4random_buf() cannot fail and needs no fd.
+     */
     arc4random_buf(p, need);
     return 0;
 #else
     /*
-	 * Portable fallback: read /dev/urandom.  Use the OS layer so the file
-	 * handling matches the rest of the library (DB_FH handle, not a raw fd).
-	 */
+     * Portable fallback: read /dev/urandom.  Use the OS layer so the file
+     * handling matches the rest of the library (DB_FH handle, not a raw fd).
+     */
     if ((ret = __os_open(env, "/dev/urandom", 0, DB_OSO_RDONLY, DB_MODE_600, &fhp)) != 0)
         return ret;
 

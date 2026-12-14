@@ -307,11 +307,11 @@ int main(int argc, char **argv)
     printf("  workers on OLD path: %d (progress %llu)\n", nold, (unsigned long long)oldp);
 
     /*
-	 * Three ways this test can be vacuous, each reported as FAIL rather
-	 * than quietly passing: no aborts (the F5 branch never ran), all
-	 * workers on one path (not actually mixed), or a worker that never
-	 * made any progress at all (never attached).
-	 */
+     * Three ways this test can be vacuous, each reported as FAIL rather
+     * than quietly passing: no aborts (the F5 branch never ran), all
+     * workers on one path (not actually mixed), or a worker that never
+     * made any progress at all (never attached).
+     */
     if (tota == 0)
         printf("  VERDICT f5_mpmix FAIL VACUOUS 0 aborts, so the "
                "non-HELD lock-free path never ran (progress=%llu)\n",

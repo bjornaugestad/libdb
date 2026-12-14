@@ -202,9 +202,9 @@ int max, wait;
             batch = max - got;
 
         /*
-		 * Block only when asked to wait, nothing has been reaped yet,
-		 * and ops are still outstanding; otherwise poll (zero timeout).
-		 */
+         * Block only when asked to wait, nothing has been reaped yet,
+         * and ops are still outstanding; otherwise poll (zero timeout).
+         */
         n = kevent(st->kq, NULL, 0, evs, batch,
                    (wait && got == 0 && ctx->inflight != 0) ? NULL : &zero);
         if (n < 0) {

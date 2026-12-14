@@ -166,7 +166,7 @@ void __db_sim_activate(seed) uint64_t seed;
 
     g_sim_seed = s;
     /* Derive each stream's state from the root seed so the streams are
-	 * independent yet fully determined by the seed. */
+     * independent yet fully determined by the seed. */
     for (i = 0; i < DB_SIM_RNG_NSTREAMS; i++) {
         uint64_t t = s + (uint64_t)(i + 1) * 0x9E3779B97F4A7C15ull;
         g_sim_stream[i] = splitmix64(&t);
@@ -180,7 +180,7 @@ void __db_sim_deactivate()
 {
     atomic_store_explicit(&g_sim_active, 0, memory_order_release);
     /* Reset io fault knobs so one run's config never leaks into the
-	 * next in-process run. */
+     * next in-process run. */
     atomic_store_explicit(&g_io_faults_on, 0, memory_order_release);
     atomic_store_explicit(&g_io_fault_pct, 0, memory_order_release);
     atomic_store_explicit(&g_io_enospc_pct, 0, memory_order_release);
@@ -209,7 +209,7 @@ uint64_t bound;
     if (bound == 0)
         return 0;
     /* Modulo bias over a 64-bit draw with a small bound is negligible
-	 * and -- crucially -- deterministic. */
+     * and -- crucially -- deterministic. */
     return (__db_sim_rng(s) % bound);
 }
 
@@ -476,7 +476,7 @@ int full_len;
         return full_len;
     fc_hit(DB_SIM_FC_TORN);
     /* Persist a strict prefix in [1, full_len-1] -- a torn write always
-	 * loses at least the last byte -- but report full success. */
+     * loses at least the last byte -- but report full success. */
     return (1 + (int)__db_sim_rng_range(DB_SIM_RNG_IO, (uint64_t)(full_len - 1)));
 }
 
@@ -587,16 +587,16 @@ const char *name;
         (void)strncpy(e->name, name, DB_SIM_WB_NAMELEN - 1);
         e->name[DB_SIM_WB_NAMELEN - 1] = '\0';
         /*
-		 * Seed the durable frontier from the file's CURRENT on-disk
-		 * size ONLY when explicitly requested (a recovery process that
-		 * inherited durable files from a crashed workload).  Bytes
-		 * already on disk when this process began tracking are then
-		 * durable; without this a crash-during-recovery would drop
-		 * bytes that were ALREADY durable before recovery started,
-		 * which no real power loss does.  OFF for a self-creating
-		 * process (a pre-extended-but-unsynced log must NOT be counted
-		 * durable -- that is the ack-before-fsync bug we catch).
-		 */
+         * Seed the durable frontier from the file's CURRENT on-disk
+         * size ONLY when explicitly requested (a recovery process that
+         * inherited durable files from a crashed workload).  Bytes
+         * already on disk when this process began tracking are then
+         * durable; without this a crash-during-recovery would drop
+         * bytes that were ALREADY durable before recovery started,
+         * which no real power loss does.  OFF for a self-creating
+         * process (a pre-extended-but-unsynced log must NOT be counted
+         * durable -- that is the ack-before-fsync bug we catch).
+         */
         if (atomic_load_explicit(&g_wb_seed_ondisk, memory_order_acquire) && e->durable_end == 0 &&
             e->written_end == 0 && stat(name, &sb) == 0 && sb.st_size > 0) {
             e->durable_end = (uint64_t)sb.st_size;
@@ -672,7 +672,7 @@ int __db_sim_wb_crash()
         if (!g_wb[k].used || g_wb[k].name[0] == '\0')
             continue;
         /* Only shrink: durable_end <= written_end always, and we
-		 * never grow a file (that would fabricate bytes). */
+         * never grow a file (that would fabricate bytes). */
         if (truncate(g_wb[k].name, (off_t)g_wb[k].durable_end) == 0)
             n++;
         /* After the crash the volatile cache is gone: written == durable. */
@@ -725,10 +725,10 @@ void __db_sim_reccrash_tick()
     if (tgt == 0 || n < tgt)
         return;
     /* Reached the seeded crash point: drop every byte written but not
-	 * yet fsync'd (recovery's own un-durable work AND any workload tail),
-	 * then die abruptly like a power loss.  Disarm first so wb_crash's
-	 * own I/O (it uses truncate, not the hooks, but be safe) cannot
-	 * re-enter. */
+     * yet fsync'd (recovery's own un-durable work AND any workload tail),
+     * then die abruptly like a power loss.  Disarm first so wb_crash's
+     * own I/O (it uses truncate, not the hooks, but be safe) cannot
+     * re-enter. */
     atomic_store_explicit(&g_reccrash_target, 0, memory_order_release);
     (void)__db_sim_wb_crash();
     fflush(NULL);
@@ -882,7 +882,7 @@ unsigned jump_pct;
     int64_t off = offset_ns;
 
     /* If no fixed offset requested, draw a seeded one in [-1s, +1s] so a
-	 * bare enable still models a clock that is off by a constant. */
+     * bare enable still models a clock that is off by a constant. */
     if (off == 0)
         off =
             (int64_t)__db_sim_rng_range(DB_SIM_RNG_CLOCK, (uint64_t)(2 * NS_PER_S + 1)) - NS_PER_S;
@@ -934,7 +934,7 @@ int monotonic;
         return;
 
     /* Transient-jump budget: after `settle` skewed reads the clock
-	 * returns to true time (a bounded disturbance that recovers). */
+     * returns to true time (a bounded disturbance that recovers). */
     left = atomic_load_explicit(&g_clk_settle, memory_order_relaxed);
     if (left == 0)
         return; /* settled: real clock */

@@ -100,8 +100,8 @@ int b_put(int argc, char *argv[])
 
 #if DB_VERSION_MAJOR < 3 || DB_VERSION_MAJOR == 3 && DB_VERSION_MINOR < 3
     /*
-	 * Secondaries were added after DB 3.2.9.
-	 */
+     * Secondaries were added after DB 3.2.9.
+     */
     if (secondaries)
         return 0;
 #endif
@@ -118,9 +118,9 @@ int b_put(int argc, char *argv[])
 #endif
 
     /*
-	 * Create the database.
-	 * Optionally set the record length for Queue.
-	 */
+     * Create the database.
+     * Optionally set the record length for Queue.
+     */
     DB_BENCH_ASSERT(db_create(&dbp, dbenv, 0) == 0);
     if (type == DB_QUEUE)
         DB_BENCH_ASSERT(dbp->set_re_len(dbp, dsize) == 0);
@@ -144,9 +144,9 @@ int b_put(int argc, char *argv[])
 #endif
 #if DB_VERSION_MAJOR > 4 || (DB_VERSION_MAJOR == 4 && DB_VERSION_MINOR >= 1)
             /*
-			 * The DB_TXN argument to Db.associate was added in
-			 * 4.1.25.
-			 */
+             * The DB_TXN argument to Db.associate was added in
+             * 4.1.25.
+             */
             DB_BENCH_ASSERT(dbp->associate(dbp, NULL, second[i], b_put_secondary, 0) == 0);
 #else
             DB_BENCH_ASSERT(dbp->associate(dbp, second[i], b_put_secondary, 0) == 0);

@@ -64,9 +64,9 @@ file_err:
     __os_dirfree(NULL, names, cnt);
 
     /*
-	 * If we removed the contents of the directory, remove the directory
-	 * itself.
-	 */
+     * If we removed the contents of the directory, remove the directory
+     * itself.
+     */
     if (i == cnt && (ret = rmdir(dir)) != 0)
         fprintf(stderr, "%s: %s\n", dir, db_strerror(errno));
     return ret;

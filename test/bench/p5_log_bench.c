@@ -134,7 +134,7 @@ static void *worker(void *arg)
             die(ret, "commit");
         }
         /* Count user-level rows, so arms with different batch sizes
-		 * are compared on the same unit of work. */
+         * are compared on the same unit of work. */
         n += batch;
     }
     pthread_mutex_lock(&tally);
@@ -172,31 +172,31 @@ int main(int argc, char **argv)
     (void)env->set_cachesize(env, 0, 512 * 1024 * 1024, 1);
     (void)env->set_thread_count(env, nthreads + 8);
     /*
-	 * Deadlock detection.  Without it, a genuine deadlock blocks forever
-	 * instead of one party being chosen as a victim -- and a batch > 1 puts
-	 * several keys in one transaction, which really can deadlock against a
-	 * concurrent transaction on a growing tree.  The other benches in this
-	 * directory set this (see test/bench/bdb_bench.h); its absence here
-	 * cost one debugging detour that looked like a library hang and was
-	 * this probe's own missing configuration.
-	 */
+     * Deadlock detection.  Without it, a genuine deadlock blocks forever
+     * instead of one party being chosen as a victim -- and a batch > 1 puts
+     * several keys in one transaction, which really can deadlock against a
+     * concurrent transaction on a growing tree.  The other benches in this
+     * directory set this (see test/bench/bdb_bench.h); its absence here
+     * cost one debugging detour that looked like a library hang and was
+     * this probe's own missing configuration.
+     */
     (void)env->set_lk_detect(env, DB_LOCK_DEFAULT);
     /* The default region holds ~1000 locks/lockers/objects; a 96-thread
-	 * run with batching needs more, and exhausting them returns ENOMEM. */
+     * run with batching needs more, and exhausting them returns ENOMEM. */
     (void)env->set_lk_max_locks(env, 200000);
     (void)env->set_lk_max_lockers(env, 200000);
     (void)env->set_lk_max_objects(env, 200000);
     if (bsize != 0)
         (void)env->set_lg_bsize(env, bsize);
     /*
-	 * Spin count per mutex acquisition attempt.  The default is
-	 * cpu_count * MUTEX_SPINS_PER_PROCESSOR (50), i.e. 4800 on a 96-vCPU
-	 * box -- so a contended log latch has every waiter burning up to 4800
-	 * test-and-set attempts on one shared cacheline before yielding.  This
-	 * knob exists to separate "the critical section is long" from "the
-	 * handoff is expensive", which are different defects with different
-	 * fixes.
-	 */
+     * Spin count per mutex acquisition attempt.  The default is
+     * cpu_count * MUTEX_SPINS_PER_PROCESSOR (50), i.e. 4800 on a 96-vCPU
+     * box -- so a contended log latch has every waiter burning up to 4800
+     * test-and-set attempts on one shared cacheline before yielding.  This
+     * knob exists to separate "the critical section is long" from "the
+     * handoff is expensive", which are different defects with different
+     * fixes.
+     */
     if (spins != 0)
         (void)env->mutex_set_tas_spins(env, spins);
     if (strcmp(mode, "nolog") == 0)
@@ -276,11 +276,11 @@ int main(int argc, char **argv)
            (u_long)ls->st_region_wait, (u_long)ls->st_region_nowait,
            (u_long)ls->st_mincommitperflush, (u_long)ls->st_maxcommitperflush);
     /*
-	 * Bytes actually pushed at the device, and the implied write size.  The
-	 * device ceiling on the reference box is 494k IOPS / 1930 MiB/s (fio 4k
-	 * random write, io_uring, iodepth 64, 4 jobs), so this is the number to
-	 * compare against when asking "is the log anywhere near the device?".
-	 */
+     * Bytes actually pushed at the device, and the implied write size.  The
+     * device ceiling on the reference box is 494k IOPS / 1930 MiB/s (fio 4k
+     * random write, io_uring, iodepth 64, 4 jobs), so this is the number to
+     * compare against when asking "is the log anywhere near the device?".
+     */
     printf("  MB_per_sec=%.1f writes_per_sec=%.0f avg_write_bytes=%.0f\n",
            (ls->st_w_mbytes + ls->st_w_bytes / 1048576.0) / el, ls->st_wcount / el,
            ls->st_wcount == 0 ? 0.0

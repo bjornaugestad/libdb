@@ -147,38 +147,38 @@ int *verdict;
 
     __db_sim_activate(seed);
     /*
-	 * Set the txn's deadline FIRST, on the TRUE clock: tx_expire =
-	 * true_now + 60ms (a legitimate, correctly-computed deadline).
-	 */
+     * Set the txn's deadline FIRST, on the TRUE clock: tx_expire =
+     * true_now + 60ms (a legitimate, correctly-computed deadline).
+     */
     if ((ret = g_waiter_txn->set_timeout(g_waiter_txn, TXN_TMOUT, DB_SET_TXN_TIMEOUT)) != 0)
         return ret;
 
     /*
-	 * NOW knock the clock backward (the TRANSIENT FoundationDB model): a
-	 * big negative offset plus large backward-leaning jumps, for a BOUNDED
-	 * number of reads, after which the clock settles back to true time.
-	 * The deadline is a fixed, already-set target; the backward jump pushes
-	 * every fresh `now2` reading below it for a while.  A correct engine
-	 * must fire the timeout once the recovered clock crosses the deadline;
-	 * a broken engine that trusts a monotonic assumption, or re-arms the
-	 * deadline off the jumped-back clock, would lose the timeout FOREVER --
-	 * and the wall-clock alarm catches that as a REAL BUG.
-	 *
-	 * (A PERSISTENT adversary clock that never advances past the deadline
-	 * could never fire ANY deadline-based timeout -- physics, not a bug --
-	 * so the jump is bounded and recovering.)
-	 */
+     * NOW knock the clock backward (the TRANSIENT FoundationDB model): a
+     * big negative offset plus large backward-leaning jumps, for a BOUNDED
+     * number of reads, after which the clock settles back to true time.
+     * The deadline is a fixed, already-set target; the backward jump pushes
+     * every fresh `now2` reading below it for a while.  A correct engine
+     * must fire the timeout once the recovered clock crosses the deadline;
+     * a broken engine that trusts a monotonic assumption, or re-arms the
+     * deadline off the jumped-back clock, would lose the timeout FOREVER --
+     * and the wall-clock alarm catches that as a REAL BUG.
+     *
+     * (A PERSISTENT adversary clock that never advances past the deadline
+     * could never fire ANY deadline-based timeout -- physics, not a bug --
+     * so the jump is bounded and recovering.)
+     */
     __db_sim_clock_enable(
         /* offset */ -3LL * 1000 * 1000 * 1000, /* -3s steady */
         /* jitter */ 20LL * 1000 * 1000,        /* +/-20ms */
         /* jump   */ 10LL * 1000 * 1000 * 1000, /* up to 10s jumps */
         /* jump%  */ 700);                      /* 70% of reads jump */
     /* Disturbance lasts ~60 clock reads, then the clock returns to true
-	 * and the fixed deadline MUST be crossed. */
+     * and the fixed deadline MUST be crossed. */
     __db_sim_clock_settle_after(60);
 
     /* The txn must own the tx_expire deadline: touch a lock under it so
-	 * the locker exists, then start the waiter which contends. */
+     * the locker exists, then start the waiter which contends. */
     if ((ret = pthread_create(&tid, NULL, helper, NULL)) != 0)
         return ret;
 

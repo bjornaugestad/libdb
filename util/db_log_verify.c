@@ -124,9 +124,9 @@ char *argv[];
 
 create_again:
     /*
-	 * Create an environment object and initialize it for error
-	 * reporting.
-	 */
+     * Create an environment object and initialize it for error
+     * reporting.
+     */
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "%s: db_env_create: %s\n", progname, db_strerror(ret));
         goto err;
@@ -152,21 +152,21 @@ create_again:
     }
 
     /*
-	 * Set up an app-specific dispatch function so that we can gracefully
-	 * handle app-specific log records.
-	 */
+     * Set up an app-specific dispatch function so that we can gracefully
+     * handle app-specific log records.
+     */
     if ((ret = dbenv->set_app_dispatch(dbenv, db_log_verify_app_record)) != 0) {
         dbenv->err(dbenv, ret, "app_dispatch");
         goto err;
     }
 
     /*
-	 * An environment is required, but as all we're doing is reading log
-	 * files, we create one if it doesn't already exist.  If we create
-	 * it, create it private so it automatically goes away when we're done.
-	 * If we are reading the replication database, do not open the env
-	 * with logging, because we don't want to log the opens.
-	 */
+     * An environment is required, but as all we're doing is reading log
+     * files, we create one if it doesn't already exist.  If we create
+     * it, create it private so it automatically goes away when we're done.
+     * If we are reading the replication database, do not open the env
+     * with logging, because we don't want to log the opens.
+     */
     if (!vsn_mismtch && (ret = dbenv->open(dbenv, home, DB_USE_ENVIRON, 0)) != 0) {
         if (dbenv->close(dbenv, 0) != 0) {
             dbenv = NULL;
@@ -258,16 +258,16 @@ db_recops op;
     buf = p = NULL;
 
     /*
-	 * Fetch the rectype, which always must be at the beginning of the
-	 * record (if dispatching is to work at all).
-	 */
+     * Fetch the rectype, which always must be at the beginning of the
+     * record (if dispatching is to work at all).
+     */
     memcpy(&rectype, dbt->data, sizeof(rectype));
 
     /*
-	 * Applications may wish to customize the output here based on the
-	 * rectype.  We just print the entire log record in the generic
-	 * mixed-hex-and-printable format we use for binary data.
-	 */
+     * Applications may wish to customize the output here based on the
+     * rectype.  We just print the entire log record in the generic
+     * mixed-hex-and-printable format we use for binary data.
+     */
     if ((ret = __os_malloc(dbenv->env, len = 256 + 2 * dbt->size, &buf)) != 0)
         goto err;
     memset(buf, 0, len);
@@ -276,9 +276,9 @@ db_recops op;
              (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)rectype);
 
     /*
-	 * Each unprintable character takes up several bytes, so be aware of
-	 * memory violation.
-	 */
+     * Each unprintable character takes up several bytes, so be aware of
+     * memory violation.
+     */
     for (i = 0; i < dbt->size && len2 < len; i++) {
         ch = ((uint8_t *)dbt->data)[i];
         len2 = (uint32_t)strlen(buf);
@@ -308,8 +308,8 @@ DB_LSN *lsnp;
     char *p;
 
     /*
-	 * Expected format is: lsn.file/lsn.offset.
-	 */
+     * Expected format is: lsn.file/lsn.offset.
+     */
     if ((p = strchr(arg, '/')) == NULL)
         return 1;
     *p = '\0';

@@ -279,9 +279,9 @@ static int __qam_rr(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
     }
 
     /*
-	 * Since regular rename no longer opens the database, we may have
-	 * to do it here.
-	 */
+     * Since regular rename no longer opens the database, we may have
+     * to do it here.
+     */
     if (F_ISSET(dbp, DB_AM_OPEN_CALLED))
         tmpdbp = dbp;
     else {
@@ -289,9 +289,9 @@ static int __qam_rr(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
             return ret;
 
         /*
-		 * We need to make sure we don't self-deadlock, so give
-		 * this dbp the same locker as the incoming one.
-		 */
+         * We need to make sure we don't self-deadlock, so give
+         * this dbp the same locker as the incoming one.
+         */
         tmpdbp->locker = dbp->locker;
         if ((ret = __db_open(tmpdbp, ip, txn, name, NULL, DB_QUEUE, DB_RDONLY, 0, PGNO_BASE_MD)) !=
             0)
@@ -304,9 +304,9 @@ static int __qam_rr(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
 
     if (!F_ISSET(dbp, DB_AM_OPEN_CALLED)) {
 err: /*
-		 * Since we copied the locker ID from the dbp, we'd better not
-		 * free it here.
-		 */
+         * Since we copied the locker ID from the dbp, we'd better not
+         * free it here.
+         */
         tmpdbp->locker = NULL;
 
         /* We need to remove the lock event we associated with this. */

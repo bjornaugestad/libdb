@@ -76,9 +76,9 @@ int main(int argc, char **argv)
                 continue;
             }
             /*
-			 * Replace the ':' with NULL, to split the current
-			 * value into two strings.
-			 */
+             * Replace the ':' with NULL, to split the current
+             * value into two strings.
+             */
             *test = '\0';
             ++test;
             failed += RunTest(tests[i], test);

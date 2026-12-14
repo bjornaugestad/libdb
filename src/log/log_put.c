@@ -107,11 +107,11 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
     hdr.len = hdr.prev = 0;
 
     /*
-	 * In general, if we are not a rep application, but are sharing a master
-	 * rep env, we should not be writing log records.  However, we can allow
-	 * a non-replication-aware process to join a pre-existing repmgr
-	 * environment, if env handle meets repmgr's DB_THREAD requirement.
-	 */
+     * In general, if we are not a rep application, but are sharing a master
+     * rep env, we should not be writing log records.  However, we can allow
+     * a non-replication-aware process to join a pre-existing repmgr
+     * environment, if env handle meets repmgr's DB_THREAD requirement.
+     */
 
     if (IS_REP_MASTER(env) && db_rep->send == NULL) {
 #ifdef HAVE_REPLICATION_THREADS
@@ -131,15 +131,15 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
     DB_ASSERT(env, !IS_REP_CLIENT(env));
 
     /*
-	 * If we are coming from the logging code, we use an internal flag,
-	 * DB_LOG_NOCOPY, because we know we can overwrite/encrypt the log
-	 * record in place.  Otherwise, if a user called log_put then we
-	 * must copy it to new memory so that we know we can write it.
-	 *
-	 * We also must copy it to new memory if we are a replication master
-	 * so that we retain an unencrypted copy of the log record to send
-	 * to clients.
-	 */
+     * If we are coming from the logging code, we use an internal flag,
+     * DB_LOG_NOCOPY, because we know we can overwrite/encrypt the log
+     * record in place.  Otherwise, if a user called log_put then we
+     * must copy it to new memory so that we know we can write it.
+     *
+     * We also must copy it to new memory if we are a replication master
+     * so that we retain an unencrypted copy of the log record to send
+     * to clients.
+     */
     if (!LF_ISSET(DB_LOG_NOCOPY) || IS_REP_MASTER(env)) {
         if (CRYPTO_ON(env))
             t.size += db_cipher->adj_size(udbt->size);
@@ -165,12 +165,12 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
         goto panic_check;
 
     /*
-	 * Assign the return LSN before dropping the region lock.  Necessary
-	 * in case the lsn is a begin_lsn from a TXN_DETAIL structure passed in
-	 * by the logging routines.  We use atomic 32-bit operations because
-	 * during commit this will be a TXN_DETAIL visible_lsn field, and MVCC
-	 * relies on reading the fields atomically.
-	 */
+     * Assign the return LSN before dropping the region lock.  Necessary
+     * in case the lsn is a begin_lsn from a TXN_DETAIL structure passed in
+     * by the logging routines.  We use atomic 32-bit operations because
+     * during commit this will be a TXN_DETAIL visible_lsn field, and MVCC
+     * relies on reading the fields atomically.
+     */
     lsnp->file = lsn.file;
     lsnp->offset = lsn.offset;
 
@@ -184,9 +184,9 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
         uint8_t buf[__REP_NEWFILE_SIZE];
 
         /*
-		 * Replication masters need to drop the lock to send messages,
-		 * but want to drop and reacquire it a minimal number of times.
-		 */
+         * Replication masters need to drop the lock to send messages,
+         * but want to drop and reacquire it a minimal number of times.
+         */
         ctlflags = LF_ISSET(DB_LOG_COMMIT | DB_LOG_CHKPNT) ? REPCTL_PERM : 0;
         LOG_SYSTEM_UNLOCK(env);
         lock_held = 0;
@@ -194,15 +194,15 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
             ctlflags |= REPCTL_FLUSH;
 
         /*
-		 * If we changed files and we're in a replicated environment,
-		 * we need to inform our clients now that we've dropped the
-		 * region lock.
-		 *
-		 * Note that a failed NEWFILE send is a dropped message that
-		 * our client can handle, so we can ignore it.  It's possible
-		 * that the record we already put is a commit, so we don't just
-		 * want to return failure.
-		 */
+         * If we changed files and we're in a replicated environment,
+         * we need to inform our clients now that we've dropped the
+         * region lock.
+         *
+         * Note that a failed NEWFILE send is a dropped message that
+         * our client can handle, so we can ignore it.  It's possible
+         * that the record we already put is a commit, so we don't just
+         * want to return failure.
+         */
         if (!IS_ZERO_LSN(old_lsn)) {
             memset(&newfiledbt, 0, sizeof(newfiledbt));
             nf_args.version = lp->persist.version;
@@ -213,14 +213,14 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
         }
 
         /*
-		 * If we're doing bulk processing put it in the bulk buffer.
-		 */
+         * If we're doing bulk processing put it in the bulk buffer.
+         */
         ret = 0;
         if (FLD_ISSET(rep->config, REP_C_BULK)) {
             /*
-			 * Bulk could have been turned on by another process.
-			 * If so, set the address into the bulk region now.
-			 */
+             * Bulk could have been turned on by another process.
+             * If so, set the address into the bulk region now.
+             */
             if (db_rep->bulk == NULL)
                 db_rep->bulk = R_ADDR(&dblp->reginfo, lp->bulk_buf);
             memset(&bulk, 0, sizeof(bulk));
@@ -235,14 +235,14 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
         }
         if (!FLD_ISSET(rep->config, REP_C_BULK) || ret == DB_REP_BULKOVF) {
             /*
-			 * Then send the log record itself on to our clients.
-			 */
+             * Then send the log record itself on to our clients.
+             */
             /*
-			 * !!!
-			 * In the crypto case, we MUST send the udbt, not the
-			 * now-encrypted dbt.  Clients have no way to decrypt
-			 * without the header.
-			 */
+             * !!!
+             * In the crypto case, we MUST send the udbt, not the
+             * now-encrypted dbt.  Clients have no way to decrypt
+             * without the header.
+             */
             ret = __rep_send_message(env, DB_EID_BROADCAST, REP_LOG, &lsn, udbt, ctlflags, 0);
         }
         if (FLD_ISSET(ctlflags, REPCTL_PERM)) {
@@ -252,53 +252,53 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
                 rep->stat.st_lease_sends++;
 #endif
             /*
-			 * Keep track of our last PERM lsn.  Set this on a
-			 * master under the log lock.  When using leases, if
-			 * we set max_perm_lsn too early (before the send)
-			 * then we hit a lot of false invalid lease checks
-			 * which all try to refresh and hurt performance.
-			 */
+             * Keep track of our last PERM lsn.  Set this on a
+             * master under the log lock.  When using leases, if
+             * we set max_perm_lsn too early (before the send)
+             * then we hit a lot of false invalid lease checks
+             * which all try to refresh and hurt performance.
+             */
             if (LOG_COMPARE(&lp->max_perm_lsn, &lsn) < 0)
                 lp->max_perm_lsn = lsn;
             LOG_SYSTEM_UNLOCK(env);
         }
         /*
-		 * If the send fails and we're a commit or checkpoint,
-		 * there's nothing we can do;  the record's in the log.
-		 * Flush it, even if we're running with TXN_NOSYNC,
-		 * on the grounds that it should be in durable
-		 * form somewhere.
-		 */
+         * If the send fails and we're a commit or checkpoint,
+         * there's nothing we can do;  the record's in the log.
+         * Flush it, even if we're running with TXN_NOSYNC,
+         * on the grounds that it should be in durable
+         * form somewhere.
+         */
         if (ret != 0 && FLD_ISSET(ctlflags, REPCTL_PERM))
             LF_SET(DB_FLUSH);
         /*
-		 * We ignore send failures so reset 'ret' to 0 here.
-		 * We needed to check special return values from
-		 * bulk transfer and errors from either bulk or normal
-		 * message sending need flushing on perm records.  But
-		 * otherwise we need to ignore it and reset it now.
-		 */
+         * We ignore send failures so reset 'ret' to 0 here.
+         * We needed to check special return values from
+         * bulk transfer and errors from either bulk or normal
+         * message sending need flushing on perm records.  But
+         * otherwise we need to ignore it and reset it now.
+         */
         ret = 0;
     }
 #endif
 
     /*
-	 * If needed, do a flush.  Note that failures at this point
-	 * are only permissible if we know we haven't written a commit
-	 * record;  __log_flush_commit is responsible for enforcing this.
-	 *
-	 * If a flush is not needed, see if WRITE_NOSYNC was set and we
-	 * need to write out the log buffer.
-	 */
+     * If needed, do a flush.  Note that failures at this point
+     * are only permissible if we know we haven't written a commit
+     * record;  __log_flush_commit is responsible for enforcing this.
+     *
+     * If a flush is not needed, see if WRITE_NOSYNC was set and we
+     * need to write out the log buffer.
+     */
 #ifdef HAVE_DST
     /*
-	 * BUGGIFY log.flush_now: force a synchronous log flush on a put
-	 * that would otherwise buffer.  Legal-but-pessimal: an EXTRA fsync
-	 * only makes more of the log durable sooner -- it can never lose or
-	 * reorder a record -- so correctness (and crash recovery) is
-	 * unchanged; it just exercises the flush path far more often than a
-	 * lazy WRNOSYNC workload would.
-	 */
+     * BUGGIFY log.flush_now: force a synchronous log flush on a put
+     * that would otherwise buffer.  Legal-but-pessimal: an EXTRA fsync
+     * only makes more of the log durable sooner -- it can never lose or
+     * reorder a record -- so correctness (and crash recovery) is
+     * unchanged; it just exercises the flush path far more often than a
+     * lazy WRNOSYNC workload would.
+     */
     if (DB_BUGGIFY(BUGGIFY_LOG_FLUSH_NOW))
         LF_SET(DB_FLUSH);
 #endif
@@ -312,9 +312,9 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
     }
 
     /*
-	 * If flushed a checkpoint record, reset the "bytes since the last
-	 * checkpoint" counters.
-	 */
+     * If flushed a checkpoint record, reset the "bytes since the last
+     * checkpoint" counters.
+     */
     if (LF_ISSET(DB_LOG_CHKPNT))
         lp->stat.st_wc_bytes = lp->stat.st_wc_mbytes = 0;
 
@@ -323,12 +323,12 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
 
     if (0) {
 panic_check: /*
-		 * Writing log records cannot fail if we're a replication
-		 * master.  The reason is that once we send the record to
-		 * replication clients, the transaction can no longer
-		 * abort, otherwise the master would be out of sync with
-		 * the rest of the replication group.  Panic the system.
-		 */
+         * Writing log records cannot fail if we're a replication
+         * master.  The reason is that once we send the record to
+         * replication clients, the transaction can no longer
+         * abort, otherwise the master would be out of sync with
+         * the rest of the replication group.  Panic the system.
+         */
         if (ret != 0 && IS_REP_MASTER(env))
             ret = __env_panic(env, ret);
     }
@@ -340,9 +340,9 @@ err:
         __os_free(env, dbt->data);
 
     /*
-	 * If auto-remove is set and we switched files, remove unnecessary
-	 * log files.
-	 */
+     * If auto-remove is set and we switched files, remove unnecessary
+     * log files.
+     */
     if (ret == 0 && !IS_ZERO_LSN(old_lsn) && lp->db_log_autoremove)
         __log_autoremove(env);
 
@@ -367,25 +367,25 @@ int __log_current_lsn_int(ENV *env, DB_LSN *lsnp, uint32_t *mbytesp, uint32_t *b
     LOG_SYSTEM_LOCK(env);
 
     /*
-	 * We need the LSN of the last entry in the log.
-	 *
-	 * Typically, it's easy to get the last written LSN, you simply look
-	 * at the current log pointer and back up the number of bytes of the
-	 * last log record.  However, if the last thing we did was write the
-	 * log header of a new log file, then, this doesn't work, so we return
-	 * the first log record that will be written in this new file.
-	 */
+     * We need the LSN of the last entry in the log.
+     *
+     * Typically, it's easy to get the last written LSN, you simply look
+     * at the current log pointer and back up the number of bytes of the
+     * last log record.  However, if the last thing we did was write the
+     * log header of a new log file, then, this doesn't work, so we return
+     * the first log record that will be written in this new file.
+     */
     *lsnp = lp->lsn;
     if (lp->lsn.offset > lp->len)
         lsnp->offset -= lp->len;
 
     /*
-	 * Since we're holding the log region lock, return the bytes put into
-	 * the log since the last checkpoint, transaction checkpoint needs it.
-	 *
-	 * We add the current buffer offset so as to count bytes that have not
-	 * yet been written, but are sitting in the log buffer.
-	 */
+     * Since we're holding the log region lock, return the bytes put into
+     * the log since the last checkpoint, transaction checkpoint needs it.
+     *
+     * We add the current buffer offset so as to count bytes that have not
+     * yet been written, but are sitting in the log buffer.
+     */
     if (mbytesp != NULL) {
         *mbytesp = lp->stat.st_wc_mbytes;
         *bytesp = (uint32_t)(lp->stat.st_wc_bytes + lp->b_off);
@@ -432,20 +432,20 @@ static int __log_put_next(ENV *env, DB_LSN *lsn, const DBT *dbt, HDR *hdr, DB_LS
     lp = dblp->reginfo.primary;
 
     /*
-	 * Save a copy of lp->lsn before we might decide to switch log
-	 * files and change it.  If we do switch log files, and we're
-	 * doing replication, we'll need to tell our clients about the
-	 * switch, and they need to receive a NEWFILE message
-	 * with this "would-be" LSN in order to know they're not
-	 * missing any log records.
-	 */
+     * Save a copy of lp->lsn before we might decide to switch log
+     * files and change it.  If we do switch log files, and we're
+     * doing replication, we'll need to tell our clients about the
+     * switch, and they need to receive a NEWFILE message
+     * with this "would-be" LSN in order to know they're not
+     * missing any log records.
+     */
     old_lsn = lp->lsn;
     newfile = 0;
     adv_file = 0;
     /*
-	 * If our current log is at an older version and we want to write
-	 * a record then we need to advance the log.
-	 */
+     * If our current log is at an older version and we want to write
+     * a record then we need to advance the log.
+     */
     if (lp->persist.version != DB_LOGVERSION) {
         __log_set_version(env, DB_LOGVERSION);
         adv_file = 1;
@@ -453,17 +453,17 @@ static int __log_put_next(ENV *env, DB_LSN *lsn, const DBT *dbt, HDR *hdr, DB_LS
 
 #ifdef HAVE_DST
     /*
-	 * BUGGIFY log.newfile_early: roll over to a fresh log file before
-	 * the current one is actually full, to stress log-file switching
-	 * and the archive/rollover path (which a steady workload hits only
-	 * every few MB).  Legal-but-pessimal: a rollover is exactly what
-	 * the engine does when a file fills; forcing it early just yields
-	 * more, smaller files -- recovery and archiving handle any number
-	 * of files, so the result is unchanged.  Gated on the file already
-	 * being at least half full (offset*2 > log_size) so files stay a
-	 * bounded size (no one-record-per-file explosion that would swamp
-	 * the write-back crash model's fixed file table).
-	 */
+     * BUGGIFY log.newfile_early: roll over to a fresh log file before
+     * the current one is actually full, to stress log-file switching
+     * and the archive/rollover path (which a steady workload hits only
+     * every few MB).  Legal-but-pessimal: a rollover is exactly what
+     * the engine does when a file fills; forcing it early just yields
+     * more, smaller files -- recovery and archiving handle any number
+     * of files, so the result is unchanged.  Gated on the file already
+     * being at least half full (offset*2 > log_size) so files stay a
+     * bounded size (no one-record-per-file explosion that would swamp
+     * the write-back crash model's fixed file table).
+     */
     if (!adv_file && lp->lsn.offset != 0 && (uint32_t)lp->lsn.offset * 2 > lp->log_size &&
         hdr->size + sizeof(LOGP) + dbt->size <= lp->log_nsize &&
         DB_BUGGIFY(BUGGIFY_LOG_NEWFILE_EARLY))
@@ -471,10 +471,10 @@ static int __log_put_next(ENV *env, DB_LSN *lsn, const DBT *dbt, HDR *hdr, DB_LS
 #endif
 
     /*
-	 * If this information won't fit in the file, or if we're a
-	 * replication client environment and have been told to do so,
-	 * swap files.
-	 */
+     * If this information won't fit in the file, or if we're a
+     * replication client environment and have been told to do so,
+     * swap files.
+     */
     if (adv_file || lp->lsn.offset == 0 || lp->lsn.offset + hdr->size + dbt->size > lp->log_size) {
         if (hdr->size + sizeof(LOGP) + dbt->size > lp->log_nsize) {
             __db_errx(env,
@@ -489,12 +489,12 @@ static int __log_put_next(ENV *env, DB_LSN *lsn, const DBT *dbt, HDR *hdr, DB_LS
             return ret;
 
         /*
-		 * Flag that we switched files, in case we're a master
-		 * and need to send this information to our clients.
-		 * We postpone doing the actual send until we can
-		 * safely release the log region lock and are doing so
-		 * anyway.
-		 */
+         * Flag that we switched files, in case we're a master
+         * and need to send this information to our clients.
+         * We postpone doing the actual send until we can
+         * safely release the log region lock and are doing so
+         * anyway.
+         */
         newfile = 1;
     }
 
@@ -527,12 +527,12 @@ static int __log_flush_commit(ENV *env, const DB_LSN *lsnp, uint32_t flags)
     ret = 0;
 
     /*
-	 * DB_FLUSH:
-	 *	Flush a record for which the DB_FLUSH flag to log_put was set.
-	 *
-	 * DB_LOG_WRNOSYNC:
-	 *	If there's anything in the current log buffer, write it out.
-	 */
+     * DB_FLUSH:
+     *	Flush a record for which the DB_FLUSH flag to log_put was set.
+     *
+     * DB_LOG_WRNOSYNC:
+     *	If there's anything in the current log buffer, write it out.
+     */
     if (LF_ISSET(DB_FLUSH))
         ret = __log_flush_int(dblp, &flush_lsn, 1);
     else if (!lp->db_log_inmemory && lp->b_off != 0)
@@ -540,11 +540,11 @@ static int __log_flush_commit(ENV *env, const DB_LSN *lsnp, uint32_t flags)
             lp->b_off = 0;
 
     /*
-	 * If a flush supporting a transaction commit fails, we must abort the
-	 * transaction.  (If we aren't doing a commit, return the failure; if
-	 * if the commit we care about made it to disk successfully, we just
-	 * ignore the failure, because there's no way to undo the commit.)
-	 */
+     * If a flush supporting a transaction commit fails, we must abort the
+     * transaction.  (If we aren't doing a commit, return the failure; if
+     * if the commit we care about made it to disk successfully, we just
+     * ignore the failure, because there's no way to undo the commit.)
+     */
     if (ret == 0 || !LF_ISSET(DB_LOG_COMMIT))
         return ret;
 
@@ -558,26 +558,26 @@ static int __log_flush_commit(ENV *env, const DB_LSN *lsnp, uint32_t flags)
     }
 
     /*
-	 * Else, make sure that the commit record does not get out after we
-	 * abort the transaction.  Do this by overwriting the commit record
-	 * in the buffer.  (Note that other commits in this buffer will wait
-	 * until a successful write happens, we do not wake them.)  We point
-	 * at the right part of the buffer and write an abort record over the
-	 * commit.  We must then try and flush the buffer again, since the
-	 * interesting part of the buffer may have actually made it out to
-	 * disk before there was a failure, we can't know for sure.
-	 */
+     * Else, make sure that the commit record does not get out after we
+     * abort the transaction.  Do this by overwriting the commit record
+     * in the buffer.  (Note that other commits in this buffer will wait
+     * until a successful write happens, we do not wake them.)  We point
+     * at the right part of the buffer and write an abort record over the
+     * commit.  We must then try and flush the buffer again, since the
+     * interesting part of the buffer may have actually made it out to
+     * disk before there was a failure, we can't know for sure.
+     */
     if (flush_lsn.offset > lp->w_off) {
         if ((t_ret = __txn_force_abort(env, dblp->bufp + flush_lsn.offset - lp->w_off)) != 0)
             return (__env_panic(env, t_ret));
     } else {
         /*
-		 * The buffer was written, but its not on disk, we
-		 * must read it back and force things from a commit
-		 * state to an abort state.  Lots of things could fail
-		 * here and we will be left with a commit record but
-		 * a panic return.
-		 */
+         * The buffer was written, but its not on disk, we
+         * must read it back and force things from a commit
+         * state to an abort state.  Lots of things could fail
+         * here and we will be left with a commit record but
+         * a panic return.
+         */
         if ((t_ret = __os_seek(env, dblp->lfhp, 0, 0, flush_lsn.offset)) != 0 ||
             (t_ret = __os_read(env, dblp->lfhp, &hdr, HDR_NORMAL_SZ, &nr)) != 0 ||
             nr != HDR_NORMAL_SZ)
@@ -594,10 +594,10 @@ static int __log_flush_commit(ENV *env, const DB_LSN *lsnp, uint32_t flags)
         __os_free(env, buffer);
     }
     /*
-	 * Try to flush the log again, if the disk just bounced then we
-	 * want to be sure it does not go away again before we write the
-	 * abort record.
-	 */
+     * Try to flush the log again, if the disk just bounced then we
+     * want to be sure it does not go away again before we write the
+     * abort record.
+     */
     (void)__log_flush_int(dblp, &flush_lsn, 0);
 
     return ret;
@@ -627,30 +627,30 @@ int __log_newfile(DB_LOG *dblp, DB_LSN *lsnp, uint32_t logfile, uint32_t version
     lp = dblp->reginfo.primary;
 
     /*
-	 * If we're not specifying a specific log file number and we're
-	 * not at the beginning of a file already, start a new one.
-	 */
+     * If we're not specifying a specific log file number and we're
+     * not at the beginning of a file already, start a new one.
+     */
     if (logfile == 0 && lp->lsn.offset != 0) {
         /*
-		 * Flush the log so this file is out and can be closed.  We
-		 * cannot release the region lock here because we need to
-		 * protect the end of the file while we switch.  In
-		 * particular, a thread with a smaller record than ours
-		 * could detect that there is space in the log. Even
-		 * blocking that event by declaring the file full would
-		 * require all threads to wait here so that the lsn.file
-		 * can be moved ahead after the flush completes.  This
-		 * probably can be changed if we had an lsn for the
-		 * previous file and one for the current, but it does not
-		 * seem like this would get much more throughput, if any.
-		 */
+         * Flush the log so this file is out and can be closed.  We
+         * cannot release the region lock here because we need to
+         * protect the end of the file while we switch.  In
+         * particular, a thread with a smaller record than ours
+         * could detect that there is space in the log. Even
+         * blocking that event by declaring the file full would
+         * require all threads to wait here so that the lsn.file
+         * can be moved ahead after the flush completes.  This
+         * probably can be changed if we had an lsn for the
+         * previous file and one for the current, but it does not
+         * seem like this would get much more throughput, if any.
+         */
         if ((ret = __log_flush_int(dblp, NULL, 0)) != 0)
             return ret;
 
         /*
-		 * Save the last known offset from the previous file, we'll
-		 * need it to initialize the persistent header information.
-		 */
+         * Save the last known offset from the previous file, we'll
+         * need it to initialize the persistent header information.
+         */
         lastoff = lp->lsn.offset;
 
         /* Point the current LSN to the new file. */
@@ -663,10 +663,10 @@ int __log_newfile(DB_LOG *dblp, DB_LSN *lsnp, uint32_t logfile, uint32_t version
         lastoff = 0;
 
     /*
-	 * Replication may require we reset the log file name space entirely.
-	 * In that case we also force a file switch so that replication can
-	 * clean up old files.
-	 */
+     * Replication may require we reset the log file name space entirely.
+     * In that case we also force a file switch so that replication can
+     * clean up old files.
+     */
     if (logfile != 0) {
         lp->lsn.file = logfile;
         lp->lsn.offset = 0;
@@ -686,10 +686,10 @@ int __log_newfile(DB_LOG *dblp, DB_LSN *lsnp, uint32_t logfile, uint32_t version
         return ret;
 
     /*
-	 * Insert persistent information as the first record in every file.
-	 * Note that the previous length is wrong for the very first record
-	 * of the log, but that's okay, we check for it during retrieval.
-	 */
+     * Insert persistent information as the first record in every file.
+     * Note that the previous length is wrong for the very first record
+     * of the log, but that's okay, we check for it during retrieval.
+     */
     memset(&t, 0, sizeof(t));
     memset(&hdr, 0, sizeof(HDR));
 
@@ -702,9 +702,9 @@ int __log_newfile(DB_LOG *dblp, DB_LSN *lsnp, uint32_t logfile, uint32_t version
         return ret;
     need_free = 1;
     /*
-	 * If we're told what version to make this file, then we
-	 * need to be at that version.  Update here.
-	 */
+     * If we're told what version to make this file, then we
+     * need to be at that version.  Update here.
+     */
     if (version != 0) {
         __log_set_version(env, version);
         if ((ret = __env_init_rec(env, version)) != 0)
@@ -752,8 +752,8 @@ static int __log_putr(DB_LOG *dblp, DB_LSN *lsn, const DBT *dbt, uint32_t prev, 
     lp = dblp->reginfo.primary;
 
     /*
-	 * If we weren't given a header, use a local one.
-	 */
+     * If we weren't given a header, use a local one.
+     */
     db_cipher = env->crypto_handle;
     if (h == NULL) {
         hdr = &tmp;
@@ -771,22 +771,22 @@ static int __log_putr(DB_LOG *dblp, DB_LSN *lsn, const DBT *dbt, uint32_t prev, 
     f_lsn = lp->f_lsn;
 
     /*
-	 * Initialize the header.  If we just switched files, lsn.offset will
-	 * be 0, and what we really want is the offset of the previous record
-	 * in the previous file.  Fortunately, prev holds the value we want.
-	 */
+     * Initialize the header.  If we just switched files, lsn.offset will
+     * be 0, and what we really want is the offset of the previous record
+     * in the previous file.  Fortunately, prev holds the value we want.
+     */
     hdr->prev = prev;
     hdr->len = (uint32_t)hdr->size + dbt->size;
 
 #ifdef HAVE_LOG_CHECKSUM
     /*
-	 * If we were passed in a nonzero checksum, our caller calculated
-	 * the checksum before acquiring the log mutex, as an optimization.
-	 *
-	 * If our caller calculated a real checksum of 0, we'll needlessly
-	 * recalculate it.  C'est la vie;  there's no out-of-bounds value
-	 * here.
-	 */
+     * If we were passed in a nonzero checksum, our caller calculated
+     * the checksum before acquiring the log mutex, as an optimization.
+     *
+     * If our caller calculated a real checksum of 0, we'll needlessly
+     * recalculate it.  C'est la vie;  there's no out-of-bounds value
+     * here.
+     */
     if (hdr->chksum[0] == 0) {
         if (lp->persist.version < DB_LOGCHKSUM)
             __db_chksum(NULL, dbt->data, dbt->size, (CRYPTO_ON(env)) ? db_cipher->mac_key : NULL,
@@ -796,9 +796,9 @@ static int __log_putr(DB_LOG *dblp, DB_LSN *lsn, const DBT *dbt, uint32_t prev, 
                         hdr->chksum);
     } else if (lp->persist.version >= DB_LOGCHKSUM)
         /*
-		 * We need to include hdr->prev and len here, since they were
-		 * still zero at the time of the caller's __db_chksum() call.
-		 */
+         * We need to include hdr->prev and len here, since they were
+         * still zero at the time of the caller's __db_chksum() call.
+         */
         LOG_HDR_SUM(CRYPTO_ON(env), hdr, hdr->chksum);
 #endif
 
@@ -807,9 +807,9 @@ static int __log_putr(DB_LOG *dblp, DB_LSN *lsn, const DBT *dbt, uint32_t prev, 
         goto err;
 
     /*
-	 * The offset into the log file at this point is the LSN where
-	 * we're about to put this record, and is the LSN the caller wants.
-	 */
+     * The offset into the log file at this point is the LSN where
+     * we're about to put this record, and is the LSN the caller wants.
+     */
     *lsn = lp->lsn;
 
     nr = hdr->size;
@@ -833,10 +833,10 @@ static int __log_putr(DB_LOG *dblp, DB_LSN *lsn, const DBT *dbt, uint32_t prev, 
     return 0;
 err:
     /*
-	 * If we wrote more than one buffer before failing, get the
-	 * first one back.  The extra buffers will fail the checksums
-	 * and be ignored.
-	 */
+     * If we wrote more than one buffer before failing, get the
+     * first one back.  The extra buffers will fail the checksums
+     * and be ignored.
+     */
     if (w_off + lp->buffer_size < lp->w_off) {
         DB_ASSERT(env, !lp->db_log_inmemory);
         if ((t_ret = __os_seek(env, dblp->lfhp, 0, 0, w_off)) != 0 ||
@@ -971,10 +971,10 @@ int __log_flush_int(DB_LOG *dblp, const DB_LSN *lsnp, int release)
     }
 
     /*
-	 * If no LSN specified, flush the entire log by setting the flush LSN
-	 * to the last LSN written in the log.  Otherwise, check that the LSN
-	 * isn't a non-existent record for the log.
-	 */
+     * If no LSN specified, flush the entire log by setting the flush LSN
+     * to the last LSN written in the log.  Otherwise, check that the LSN
+     * isn't a non-existent record for the log.
+     */
     if (lsnp == NULL) {
         flush_lsn.file = lp->lsn.file;
         flush_lsn.offset = lp->lsn.offset - lp->len;
@@ -996,17 +996,17 @@ int __log_flush_int(DB_LOG *dblp, const DB_LSN *lsnp, int release)
     }
 
     /*
-	 * If a flush is in progress and we're allowed to do so, drop
-	 * the region lock and block waiting for the next flush.
-	 *
-	 * This is group commit: the thread that is already flushing acts as
-	 * the leader and, when its fsync completes, wakes every queued waiter
-	 * whose commit LSN that fsync made durable (the LOG_COMPARE against
-	 * lp->s_lsn in the wake pass below).  A waiter therefore only returns
-	 * success after the durable watermark has been observed to cover its
-	 * own LSN -- it never infers coverage from the mere fact that a flush
-	 * happened.
-	 */
+     * If a flush is in progress and we're allowed to do so, drop
+     * the region lock and block waiting for the next flush.
+     *
+     * This is group commit: the thread that is already flushing acts as
+     * the leader and, when its fsync completes, wakes every queued waiter
+     * whose commit LSN that fsync made durable (the LOG_COMPARE against
+     * lp->s_lsn in the wake pass below).  A waiter therefore only returns
+     * success after the durable watermark has been observed to cover its
+     * own LSN -- it never infers coverage from the mere fact that a flush
+     * happened.
+     */
     if (release && lp->in_flush != 0 && __log_group_commit_enabled()) {
         if ((commit = SH_TAILQ_FIRST(&lp->free_commits, __db_commit)) == NULL) {
             if ((ret = __env_alloc(&dblp->reginfo, sizeof(struct __db_commit), &commit)) != 0)
@@ -1024,9 +1024,9 @@ int __log_flush_int(DB_LOG *dblp, const DB_LSN *lsnp, int release)
         lp->ncommit++;
 
         /*
-		 * Flushes may be requested out of LSN order;  be
-		 * sure we only move lp->t_lsn forward.
-		 */
+         * Flushes may be requested out of LSN order;  be
+         * sure we only move lp->t_lsn forward.
+         */
         if (LOG_COMPARE(&lp->t_lsn, &flush_lsn) < 0)
             lp->t_lsn = flush_lsn;
 
@@ -1042,10 +1042,10 @@ int __log_flush_int(DB_LOG *dblp, const DB_LSN *lsnp, int release)
 
         lp->ncommit--;
         /*
-		 * Grab the flag before freeing the struct to see if
-		 * we need to flush the log to commit.  If so,
-		 * use the maximal lsn for any committing thread.
-		 */
+         * Grab the flag before freeing the struct to see if
+         * we need to flush the log to commit.  If so,
+         * use the maximal lsn for any committing thread.
+         */
         do_flush = F_ISSET(commit, DB_COMMIT_FLUSH);
         F_CLR(commit, DB_COMMIT_FLUSH);
         SH_TAILQ_INSERT_HEAD(&lp->free_commits, commit, links, __db_commit);
@@ -1054,54 +1054,54 @@ int __log_flush_int(DB_LOG *dblp, const DB_LSN *lsnp, int release)
             flush_lsn = lp->t_lsn;
         } else if (ALREADY_FLUSHED(lp, &flush_lsn))
             /*
-			 * We were woken as a follower of somebody else's
-			 * flush, and the durable watermark lp->s_lsn now
-			 * covers our own commit LSN, so our record is on
-			 * stable storage and we may report success.
-			 *
-			 * The waker only unlocks a waiter's mtx_txnwait after
-			 * testing that same coverage (the LOG_COMPARE against
-			 * lp->s_lsn in the wake pass at the end of this
-			 * function), and it does so holding the region lock,
-			 * which we have just reacquired.  s_lsn only ever
-			 * moves forward, so coverage once established cannot
-			 * be lost, and this test is expected to pass.
-			 *
-			 * We verify it rather than assume it.  This return is
-			 * the single place where a transaction whose commit
-			 * record might not be durable could be reported
-			 * committed, so a bug anywhere in the wake path would
-			 * become silent data loss instead of a detectable
-			 * failure.  Testing the watermark here makes the
-			 * durability of the return value depend only on
-			 * lp->s_lsn, never on having been woken correctly.
-			 */
+             * We were woken as a follower of somebody else's
+             * flush, and the durable watermark lp->s_lsn now
+             * covers our own commit LSN, so our record is on
+             * stable storage and we may report success.
+             *
+             * The waker only unlocks a waiter's mtx_txnwait after
+             * testing that same coverage (the LOG_COMPARE against
+             * lp->s_lsn in the wake pass at the end of this
+             * function), and it does so holding the region lock,
+             * which we have just reacquired.  s_lsn only ever
+             * moves forward, so coverage once established cannot
+             * be lost, and this test is expected to pass.
+             *
+             * We verify it rather than assume it.  This return is
+             * the single place where a transaction whose commit
+             * record might not be durable could be reported
+             * committed, so a bug anywhere in the wake path would
+             * become silent data loss instead of a detectable
+             * failure.  Testing the watermark here makes the
+             * durability of the return value depend only on
+             * lp->s_lsn, never on having been woken correctly.
+             */
             return 0;
         else {
             /*
-			 * Unreachable by the argument above: we were woken
-			 * without the baton and without coverage.  Rather than
-			 * return a commit we cannot prove is durable, fall
-			 * through and flush for ourselves.  Loud in a
-			 * DIAGNOSTIC build, correct in any build.
-			 */
+             * Unreachable by the argument above: we were woken
+             * without the baton and without coverage.  Rather than
+             * return a commit we cannot prove is durable, fall
+             * through and flush for ourselves.  Loud in a
+             * DIAGNOSTIC build, correct in any build.
+             */
             DB_ASSERT(env, ALREADY_FLUSHED(lp, &flush_lsn));
         }
     }
 
     /*
-	 * Protect flushing with its own mutex so we can release
-	 * the region lock except during file switches.
-	 */
+     * Protect flushing with its own mutex so we can release
+     * the region lock except during file switches.
+     */
 flush:
     MUTEX_LOCK(env, lp->mtx_flush);
 
     /*
-	 * If the LSN is less than or equal to the last-sync'd LSN, we're done.
-	 * Note, the last-sync LSN saved in s_lsn is the LSN of the first byte
-	 * after the byte we absolutely know was written to disk, so the test
-	 * is <, not <=.
-	 */
+     * If the LSN is less than or equal to the last-sync'd LSN, we're done.
+     * Note, the last-sync LSN saved in s_lsn is the LSN of the first byte
+     * after the byte we absolutely know was written to disk, so the test
+     * is <, not <=.
+     */
     if (flush_lsn.file < lp->s_lsn.file ||
         (flush_lsn.file == lp->s_lsn.file && flush_lsn.offset < lp->s_lsn.offset)) {
         MUTEX_UNLOCK(env, lp->mtx_flush);
@@ -1109,14 +1109,14 @@ flush:
     }
 
     /*
-	 * We may need to write the current buffer.  We have to write the
-	 * current buffer if the flush LSN is greater than or equal to the
-	 * buffer's starting LSN.
-	 *
-	 * Otherwise, it's still possible that this thread may never have
-	 * written to this log file.  Acquire a file descriptor if we don't
-	 * already have one.
-	 */
+     * We may need to write the current buffer.  We have to write the
+     * current buffer if the flush LSN is greater than or equal to the
+     * buffer's starting LSN.
+     *
+     * Otherwise, it's still possible that this thread may never have
+     * written to this log file.  Acquire a file descriptor if we don't
+     * already have one.
+     */
     if (lp->b_off != 0 && LOG_COMPARE(&flush_lsn, &lp->f_lsn) >= 0) {
         if ((ret = __log_write(dblp, dblp->bufp, (uint32_t)lp->b_off)) != 0) {
             MUTEX_UNLOCK(env, lp->mtx_flush);
@@ -1131,10 +1131,10 @@ flush:
         }
 
     /*
-	 * We are going to flush, release the region.
-	 * First get the current state of the buffer since
-	 * another write may come in, but we may not flush it.
-	 */
+     * We are going to flush, release the region.
+     * First get the current state of the buffer since
+     * another write may come in, but we may not flush it.
+     */
     b_off = lp->b_off;
     w_off = lp->w_off;
     f_lsn = lp->f_lsn;
@@ -1148,13 +1148,13 @@ flush:
 #if defined(HAVE_DST)
 #if DB_DST_BUG(1)
     /*
-	 * PLANTED BUG NODURABLE (DB_DST_INJECT_BUG=1): skip the log fsync
-	 * but still ack the commit as durable.  The write-back model's
-	 * durable frontier never advances past this record, so a crash
-	 * drops it -- and a commit the caller believes is durable is lost.
-	 * test_sim_crash_recover's "every committed txn survives" invariant
-	 * fires.  Compiled out of every normal build.
-	 */
+     * PLANTED BUG NODURABLE (DB_DST_INJECT_BUG=1): skip the log fsync
+     * but still ack the commit as durable.  The write-back model's
+     * durable frontier never advances past this record, so a crash
+     * drops it -- and a commit the caller believes is durable is lost.
+     * test_sim_crash_recover's "every committed txn survives" invariant
+     * fires.  Compiled out of every normal build.
+     */
     ret = 0;
 #else
     if ((ret = __os_fsync(env, dblp->lfhp)) != 0) {
@@ -1176,13 +1176,13 @@ flush:
 #endif
 
     /*
-	 * Set the last-synced LSN.
-	 * This value must be set to the LSN past the last complete
-	 * record that has been flushed.  This is at least the first
-	 * lsn, f_lsn.  If the buffer is empty, b_off == 0, then
-	 * we can move up to write point since the first lsn is not
-	 * set for the new buffer.
-	 */
+     * Set the last-synced LSN.
+     * This value must be set to the LSN past the last complete
+     * record that has been flushed.  This is at least the first
+     * lsn, f_lsn.  If the buffer is empty, b_off == 0, then
+     * we can move up to write point since the first lsn is not
+     * set for the new buffer.
+     */
     DB_HOFF_FSYNC_END(env);
     lp->s_lsn = f_lsn;
     if (b_off == 0)
@@ -1196,9 +1196,9 @@ flush:
     STAT(++lp->stat.st_scount);
 
     /*
-	 * How many flush calls (usually commits) did this call actually sync?
-	 * At least one, if it got here.
-	 */
+     * How many flush calls (usually commits) did this call actually sync?
+     * At least one, if it got here.
+     */
     ncommit = 1;
 done:
     if (lp->ncommit != 0) {
@@ -1214,11 +1214,11 @@ done:
             MUTEX_UNLOCK(env, commit->mtx_txnwait);
             SH_TAILQ_REMOVE(&lp->commits, commit, links, __db_commit);
             /*
-				 * This thread will wake and flush.
-				 * If another thread commits and flushes
-				 * first we will waste a trip trough the
-				 * mutex.
-				 */
+                 * This thread will wake and flush.
+                 * If another thread commits and flushes
+                 * first we will waste a trip trough the
+                 * mutex.
+                 */
             lp->in_flush++;
             first = 0;
             DB_HOFF_BATON_ONE;
@@ -1257,18 +1257,18 @@ static int __log_fill(DB_LOG *dblp, DB_LSN *lsn, void *addr, uint32_t len)
 
     while (len > 0) { /* Copy out the data. */
         /*
-		 * If we're beginning a new buffer, note the user LSN to which
-		 * the first byte of the buffer belongs.  We have to know this
-		 * when flushing the buffer so that we know if the in-memory
-		 * buffer needs to be flushed.
-		 */
+         * If we're beginning a new buffer, note the user LSN to which
+         * the first byte of the buffer belongs.  We have to know this
+         * when flushing the buffer so that we know if the in-memory
+         * buffer needs to be flushed.
+         */
         if (lp->b_off == 0)
             lp->f_lsn = *lsn;
 
         /*
-		 * If we're on a buffer boundary and the data is big enough,
-		 * copy as many records as we can directly from the data.
-		 */
+         * If we're on a buffer boundary and the data is big enough,
+         * copy as many records as we can directly from the data.
+         */
         if (lp->b_off == 0 && len >= bsize) {
             nrec = len / bsize;
             if ((ret = __log_write(dblp, addr, nrec * bsize)) != 0)
@@ -1360,12 +1360,12 @@ static int __log_write_direct(DB_LOG *dblp, uint8_t *addr, uint32_t len)
     total = head + len;
 
     /*
-	 * Recover the bytes of the leading block that precede our data.  An
-	 * earlier write put them there, so the file is at least w_off long; a
-	 * read that cannot reach w_off means the log was truncated under us,
-	 * and rewriting the block from stack garbage would destroy a durable
-	 * record.  Fail instead.
-	 */
+     * Recover the bytes of the leading block that precede our data.  An
+     * earlier write put them there, so the file is at least w_off long; a
+     * read that cannot reach w_off means the log was truncated under us,
+     * and rewriting the block from stack garbage would destroy a durable
+     * record.  Fail instead.
+     */
     if (head != 0) {
         if ((ret = __os_io(env, DB_IO_READ, dblp->lfhp, 0, 0, base, DB_LG_DIRECT_ALIGN, stage,
                            &nio)) != 0)
@@ -1381,9 +1381,9 @@ static int __log_write_direct(DB_LOG *dblp, uint8_t *addr, uint32_t len)
         if (n > DB_LG_DIRECT_ALIGN)
             n = DB_LG_DIRECT_ALIGN;
         /*
-		 * stage[0, head) already holds the recovered head bytes; every
-		 * later block starts on a boundary, so it is all payload.
-		 */
+         * stage[0, head) already holds the recovered head bytes; every
+         * later block starts on a boundary, so it is all payload.
+         */
         if (off == 0)
             memcpy(stage + head, addr, n - head);
         else
@@ -1416,30 +1416,30 @@ static int __log_write(DB_LOG *dblp, void *addr, uint32_t len)
     DB_ASSERT(env, !lp->db_log_inmemory);
 
     /*
-	 * If we haven't opened the log file yet or the current one has
-	 * changed, acquire a new log file.  We are creating the file if we're
-	 * about to write to the start of it, in other words, if the write
-	 * offset is zero.
-	 */
+     * If we haven't opened the log file yet or the current one has
+     * changed, acquire a new log file.  We are creating the file if we're
+     * about to write to the start of it, in other words, if the write
+     * offset is zero.
+     */
     if (dblp->lfhp == NULL || dblp->lfname != lp->lsn.file || dblp->lf_timestamp != lp->timestamp)
         if ((ret = __log_newfh(dblp, lp->w_off == 0)) != 0)
             return ret;
 
     /*
-	 * If we're writing the first block in a log file on a filesystem that
-	 * guarantees unwritten blocks are zero-filled, we set the size of the
-	 * file in advance.  This increases sync performance on some systems,
-	 * because they don't need to update metadata on every sync.
-	 *
-	 * Ignore any error -- we may have run out of disk space, but that's no
-	 * reason to quit.
-	 *
-	 * Skipped under DBLOG_DIRECT: both helpers do byte- and buffer_size-
-	 * granular I/O that O_DIRECT rejects (the 1-byte __db_file_extend write
-	 * is the first EINVAL P3 reported).  The errors are already ignored, so
-	 * the only thing lost is the optimization -- but the syserr each failed
-	 * call logged named the wrong culprit on every log file creation.
-	 */
+     * If we're writing the first block in a log file on a filesystem that
+     * guarantees unwritten blocks are zero-filled, we set the size of the
+     * file in advance.  This increases sync performance on some systems,
+     * because they don't need to update metadata on every sync.
+     *
+     * Ignore any error -- we may have run out of disk space, but that's no
+     * reason to quit.
+     *
+     * Skipped under DBLOG_DIRECT: both helpers do byte- and buffer_size-
+     * granular I/O that O_DIRECT rejects (the 1-byte __db_file_extend write
+     * is the first EINVAL P3 reported).  The errors are already ignored, so
+     * the only thing lost is the optimization -- but the syserr each failed
+     * call logged named the wrong culprit on every log file creation.
+     */
 #ifdef HAVE_FILESYSTEM_NOTZERO
     if (lp->w_off == 0 && !F_ISSET(dblp, DBLOG_DIRECT) && !__os_fs_notzero()) {
 #else
@@ -1452,24 +1452,24 @@ static int __log_write(DB_LOG *dblp, void *addr, uint32_t len)
     }
 
     /*
-	 * Seek to the offset in the file (someone may have written it
-	 * since we last did).
-	 */
+     * Seek to the offset in the file (someone may have written it
+     * since we last did).
+     */
     if ((ret = F_ISSET(dblp, DBLOG_DIRECT)
                    ? __log_write_direct(dblp, addr, len)
                    : __os_io(env, DB_IO_WRITE, dblp->lfhp, 0, 0, lp->w_off, len, addr, &nw)) != 0) {
 #if defined(HAVE_DST)
 #if DB_DST_BUG(8)
         /*
-		 * PLANTED BUG LOGWRITEIGNORE (DB_DST_INJECT_BUG=8): swallow
-		 * the log write error (e.g. ENOSPC / EIO) and fall through as
-		 * if the record reached the file, advancing lp->w_off.  A
-		 * commit is then acked whose log bytes never persisted; after
-		 * a crash the record is gone.  test_sim_log_enospc's "an
-		 * acked commit whose log write failed must not silently
-		 * vanish" invariant fires.  Compiled out of every normal
-		 * build.
-		 */
+         * PLANTED BUG LOGWRITEIGNORE (DB_DST_INJECT_BUG=8): swallow
+         * the log write error (e.g. ENOSPC / EIO) and fall through as
+         * if the record reached the file, advancing lp->w_off.  A
+         * commit is then acked whose log bytes never persisted; after
+         * a crash the record is gone.  test_sim_log_enospc's "an
+         * acked commit whose log write failed must not silently
+         * vanish" invariant fires.  Compiled out of every normal
+         * build.
+         */
         ret = 0;
 #else
         return ret;
@@ -1612,23 +1612,23 @@ int __log_name(DB_LOG *dblp, uint32_t filenumber, char **namep, DB_FH **fhpp, ui
     DB_ASSERT(env, !lp->db_log_inmemory);
 
     /*
-	 * !!!
-	 * The semantics of this routine are bizarre.
-	 *
-	 * The reason for all of this is that we need a place where we can
-	 * intercept requests for log files, and, if appropriate, check for
-	 * both the old-style and new-style log file names.  The trick is
-	 * that all callers of this routine that are opening the log file
-	 * read-only want to use an old-style file name if they can't find
-	 * a match using a new-style name.  The only down-side is that some
-	 * callers may check for the old-style when they really don't need
-	 * to, but that shouldn't mess up anything, and we only check for
-	 * the old-style name when we've already failed to find a new-style
-	 * one.
-	 *
-	 * Create a new-style file name, and if we're not going to open the
-	 * file, return regardless.
-	 */
+     * !!!
+     * The semantics of this routine are bizarre.
+     *
+     * The reason for all of this is that we need a place where we can
+     * intercept requests for log files, and, if appropriate, check for
+     * both the old-style and new-style log file names.  The trick is
+     * that all callers of this routine that are opening the log file
+     * read-only want to use an old-style file name if they can't find
+     * a match using a new-style name.  The only down-side is that some
+     * callers may check for the old-style when they really don't need
+     * to, but that shouldn't mess up anything, and we only check for
+     * the old-style name when we've already failed to find a new-style
+     * one.
+     *
+     * Create a new-style file name, and if we're not going to open the
+     * file, return regardless.
+     */
     (void)snprintf(new, sizeof(new), LFNAME, filenumber);
     if ((ret = __db_appname(env, DB_APP_LOG, new, NULL, namep)) != 0 || fhpp == NULL)
         return ret;
@@ -1647,17 +1647,17 @@ int __log_name(DB_LOG *dblp, uint32_t filenumber, char **namep, DB_FH **fhpp, ui
         return 0;
 
     /*
-	 * If the open failed for reason other than the file
-	 * not being there, complain loudly, the wrong user
-	 * probably started up the application.
-	 *
-	 * Transient, process-local resource limits (out of file descriptors)
-	 * are not corruption and must not panic the whole environment: return
-	 * the error so the caller can close handles and retry.  Panicking here
-	 * on EMFILE/ENFILE would take down every thread and process sharing
-	 * the environment for a condition local to this process and this
-	 * moment.
-	 */
+     * If the open failed for reason other than the file
+     * not being there, complain loudly, the wrong user
+     * probably started up the application.
+     *
+     * Transient, process-local resource limits (out of file descriptors)
+     * are not corruption and must not panic the whole environment: return
+     * the error so the caller can close handles and retry.  Panicking here
+     * on EMFILE/ENFILE would take down every thread and process sharing
+     * the environment for a condition local to this process and this
+     * moment.
+     */
     if (ret == EMFILE || ret == ENFILE) {
         __db_err(env, ret, DB_STR_A("5316", "%s: log file open ran out of file descriptors", "%s"),
                  *namep);
@@ -1669,9 +1669,9 @@ int __log_name(DB_LOG *dblp, uint32_t filenumber, char **namep, DB_FH **fhpp, ui
     }
 
     /*
-	 * The open failed... if the DB_RDONLY flag isn't set, we're done,
-	 * the caller isn't interested in old-style files.
-	 */
+     * The open failed... if the DB_RDONLY flag isn't set, we're done,
+     * the caller isn't interested in old-style files.
+     */
     if (!LF_ISSET(DB_OSO_RDONLY)) {
         __db_err(env, ret, DB_STR_A("2521", "%s: log file open failed", "%s"), *namep);
         return (__env_panic(env, ret));
@@ -1683,10 +1683,10 @@ int __log_name(DB_LOG *dblp, uint32_t filenumber, char **namep, DB_FH **fhpp, ui
         goto err;
 
     /*
-	 * Open the old-style file -- if we succeed, we're done.  Free the
-	 * space allocated for the new-style name and return the old-style
-	 * name to the caller.
-	 */
+     * Open the old-style file -- if we succeed, we're done.  Free the
+     * space allocated for the new-style name and return the old-style
+     * name to the caller.
+     */
     if ((ret = __os_open(env, oname, 0, flags, mode, fhpp)) == 0) {
         __os_free(env, *namep);
         *namep = oname;
@@ -1694,13 +1694,13 @@ int __log_name(DB_LOG *dblp, uint32_t filenumber, char **namep, DB_FH **fhpp, ui
     }
 
     /*
-	 * Couldn't find either style of name -- return the new-style name
-	 * for the caller's error message.  If it's an old-style name that's
-	 * actually missing we're going to confuse the user with the error
-	 * message, but that implies that not only were we looking for an
-	 * old-style name, but we expected it to exist and we weren't just
-	 * looking for any log file.  That's not a likely error.
-	 */
+     * Couldn't find either style of name -- return the new-style name
+     * for the caller's error message.  If it's an old-style name that's
+     * actually missing we're going to confuse the user with the error
+     * message, but that implies that not only were we looking for an
+     * old-style name, but we expected it to exist and we weren't just
+     * looking for any log file.  That's not a likely error.
+     */
 err:
     __os_free(env, oname);
     return ret;
@@ -1751,8 +1751,8 @@ int __log_rep_put(ENV *env, DB_LSN *lsnp, const DBT *rec, uint32_t flags)
     ret = __log_putr(dblp, lsnp, dbt, lp->lsn.offset - lp->len, &hdr);
 err:
     /*
-	 * !!! Assume caller holds REP->mtx_clientdb to modify ready_lsn.
-	 */
+     * !!! Assume caller holds REP->mtx_clientdb to modify ready_lsn.
+     */
     lp->ready_lsn = lp->lsn;
 
     if (LF_ISSET(DB_LOG_CHKPNT))
@@ -1908,12 +1908,12 @@ va_list argp;
 
 
     /*
-	 * rlsnp will be stored into while holding the log system lock.
-	 * If this is a commit record then ret_lsnp will be the address of
-	 * the transaction detail visible_lsn field.  If not then this
-	 * may be the lsn of a page and we do not want to set it if
-	 * the log_put fails after writing the record (due to an I/O error).
-	 */
+     * rlsnp will be stored into while holding the log system lock.
+     * If this is a commit record then ret_lsnp will be the address of
+     * the transaction detail visible_lsn field.  If not then this
+     * may be the lsn of a page and we do not want to set it if
+     * the log_put fails after writing the record (due to an I/O error).
+     */
     if (LF_ISSET(DB_LOG_COMMIT))
         rlsnp = ret_lsnp;
     else
@@ -1937,11 +1937,11 @@ va_list argp;
         if (TAILQ_FIRST(&txnp->kids) != NULL && (ret = __txn_activekids(env, rectype, txnp)) != 0)
             return ret;
         /*
-		 * We need to assign begin_lsn while holding region mutex.
-		 * That assignment is done inside the DbEnv->log_put call,
-		 * so pass in the appropriate memory location to be filled
-		 * in by the log_put code.
-		 */
+         * We need to assign begin_lsn while holding region mutex.
+         * That assignment is done inside the DbEnv->log_put call,
+         * so pass in the appropriate memory location to be filled
+         * in by the log_put code.
+         */
         DB_SET_TXN_LSNP(txnp, &rlsnp, &lsnp);
         txn_num = txnp->txnid;
     }
@@ -2024,16 +2024,16 @@ va_list argp;
                 LOGCOPY_32(env, bp, &dbt->size);
                 bp += sizeof(dbt->size);
                 /*
-				 * A DBT may be non-NULL and still carry a NULL
-				 * data pointer when its size is 0 -- a caller
-				 * logging an empty record.  memcpy's arguments
-				 * are declared non-null regardless of the
-				 * length, so passing (NULL, 0) is undefined
-				 * behaviour even though no bytes move, and UBSan
-				 * reports it: "null pointer passed as argument
-				 * 2, which is declared to never be null".
-				 * Defect T5.
-				 */
+                 * A DBT may be non-NULL and still carry a NULL
+                 * data pointer when its size is 0 -- a caller
+                 * logging an empty record.  memcpy's arguments
+                 * are declared non-null regardless of the
+                 * length, so passing (NULL, 0) is undefined
+                 * behaviour even though no bytes move, and UBSan
+                 * reports it: "null pointer passed as argument
+                 * 2, which is declared to never be null".
+                 * Defect T5.
+                 */
                 if (dbt->size != 0)
                     memcpy(bp, dbt->data, dbt->size);
             }
@@ -2054,10 +2054,10 @@ va_list argp;
 
             break;
         /*
-		 * Page header and data -- we assume that the header
-		 * is listed first and the data follows sometime later.
-		 * There should be only one header/data pair per record.
-		 */
+         * Page header and data -- we assume that the header
+         * is listed first and the data follows sometime later.
+         * There should be only one header/data pair per record.
+         */
         case LOGREC_PGDBT:
             header = va_arg(argp, DBT *);
             if (header == NULL) {
@@ -2127,9 +2127,9 @@ va_list argp;
         ret = 0;
 #ifdef DIAGNOSTIC
         /*
-		 * Set the debug bit if we are going to log non-durable
-		 * transactions so they will be ignored by recovery.
-		 */
+         * Set the debug bit if we are going to log non-durable
+         * transactions so they will be ignored by recovery.
+         */
         memcpy(lr->data, logrec.data, logrec.size);
         rectype |= DB_debug_FLAG;
         LOGCOPY_32(env, logrec.data, &rectype);

@@ -29,10 +29,10 @@ int __ham_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
     pginfo = (DB_PGINFO *)cookie->data;
 
     /*
-	 * The hash access method does blind reads of pages, causing them
-	 * to be created.  If the type field isn't set it's one of them,
-	 * initialize the rest of the page and return.
-	 */
+     * The hash access method does blind reads of pages, causing them
+     * to be created.  If the type field isn't set it's one of them,
+     * initialize the rest of the page and return.
+     */
     if (h->type != P_HASHMETA && h->pgno == PGNO_INVALID) {
         P_INIT(pp, (db_indx_t)pginfo->db_pagesize, pg, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
         return 0;

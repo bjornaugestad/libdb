@@ -323,10 +323,10 @@ static int child_run(int point, unsigned int seed)
         fprintf(stderr, "[child] T2 write A -> %s\n", rc_name(t2_rc));
 
     /*
-	 * 4. T1 writes B.  T2 is running and already holds a write end, so the
-	 * engine defers to T2's own commit check: T2 gains the READ end and is
-	 * now the pivot; T1 gains nothing.
-	 */
+     * 4. T1 writes B.  T2 is running and already holds a write end, so the
+     * engine defers to T2's own commit check: T2 gains the READ end and is
+     * now the pivot; T1 gains nothing.
+     */
     t1_rc = a ? put_int(dbb, t1, "on_call", 0) : 0;
     if (t1_rc != 0 && !is_abort_rc(t1_rc))
         die("T1 write B", t1_rc);
@@ -334,10 +334,10 @@ static int child_run(int point, unsigned int seed)
         fprintf(stderr, "[child] T1 write B -> %s\n", rc_name(t1_rc));
 
     /*
-	 * 5. T1 commits: it holds only the read end, so this is legal.  B := 0
-	 * becomes DURABLE, which is what makes a surviving pivot show up as
-	 * (0,0) in the recovered state.
-	 */
+     * 5. T1 commits: it holds only the read end, so this is legal.  B := 0
+     * becomes DURABLE, which is what makes a surviving pivot show up as
+     * (0,0) in the recovered state.
+     */
     if (t1_rc != 0) {
         if ((rc = t1->abort(t1)) != 0)
             die("T1 abort", rc);
@@ -347,12 +347,12 @@ static int child_run(int point, unsigned int seed)
         fprintf(stderr, "[child] T1 end -> %s\n", rc_name(t1_rc));
 
     /*
-	 * 6. T2 ends.  If point != 0 the crash hook kills us INSIDE this call.
-	 * Reaching the other side of it means the kill point was not reached
-	 * (e.g. T2 was already refused at step 4, so commit is never entered
-	 * with the pivot flags set) -- the parent still checks the recovered
-	 * state, and the control (point 0) is what proves the pivot exists.
-	 */
+     * 6. T2 ends.  If point != 0 the crash hook kills us INSIDE this call.
+     * Reaching the other side of it means the kill point was not reached
+     * (e.g. T2 was already refused at step 4, so commit is never entered
+     * with the pivot flags set) -- the parent still checks the recovered
+     * state, and the control (point 0) is what proves the pivot exists.
+     */
     if (t2_rc != 0) {
         if ((rc = t2->abort(t2)) != 0)
             die("T2 abort", rc);
@@ -365,9 +365,9 @@ static int child_run(int point, unsigned int seed)
                 rc_name(t2_rc), point);
 
     /*
-	 * Close cleanly: no crash happened, so this run is the live-behaviour
-	 * control and the parent's recovery must find the same answer.
-	 */
+     * Close cleanly: no crash happened, so this run is the live-behaviour
+     * control and the parent's recovery must find the same answer.
+     */
     if ((rc = dbb->close(dbb, 0)) != 0 || (rc = dba->close(dba, 0)) != 0)
         die("child DB->close", rc);
     if ((rc = env->close(env, 0)) != 0)
@@ -421,11 +421,11 @@ static int parent_verify(int *state)
         die("parent DB_ENV->close", rc);
 
     /*
-	 * From (1,1): serial T1;T2 gives (0,1), serial T2;T1 gives (1,0),
-	 * neither running gives (1,1).  Step 5 made B=0 durable before the
-	 * crash, so the expected recovered state is (1,0).  (0,0) needs BOTH
-	 * transactions to have taken effect -- only a COMMITTED pivot does that.
-	 */
+     * From (1,1): serial T1;T2 gives (0,1), serial T2;T1 gives (1,0),
+     * neither running gives (1,1).  Step 5 made B=0 durable before the
+     * crash, so the expected recovered state is (1,0).  (0,0) needs BOTH
+     * transactions to have taken effect -- only a COMMITTED pivot does that.
+     */
     bad = (a == 0 && b == 0);
     return bad;
 }
@@ -465,22 +465,22 @@ int main(int argc, char *argv[])
            " crash\n");
     printf("    kill points=%s seeds/point=%d\n", pointspec, nseeds);
     /*
-	 * A hang must fail with a name.  alarm() is cleared across fork(), so
-	 * this covers only the parent's sweep loop -- the children are killed
-	 * deliberately and reaped with waitpid.  See iso_knobs.h.
-	 */
+     * A hang must fail with a name.  alarm() is cleared across fork(), so
+     * this covers only the parent's sweep loop -- the children are killed
+     * deliberately and reaped with waitpid.  See iso_knobs.h.
+     */
     iso_watchdog("test_ssi_crash_pivot", 600);
 
     for (i = 0; i < npoints; i++) {
         p = points[i];
         for (v = 0; v < 2; v++) {
             /*
-		 * v == VICTIM_PIVOT: arm the pivot -- THE assertion.
-		 * v == VICTIM_LEGAL: arm the legal non-pivot txn -- proves the
-		 * hook reaches the later points at all (a pivot correctly never
-		 * does, and "never fired" must be distinguishable from "hook
-		 * broken").  Point 0 injects no crash, so only run it once.
-		 */
+         * v == VICTIM_PIVOT: arm the pivot -- THE assertion.
+         * v == VICTIM_LEGAL: arm the legal non-pivot txn -- proves the
+         * hook reaches the later points at all (a pivot correctly never
+         * does, and "never fired" must be distinguishable from "hook
+         * broken").  Point 0 injects no crash, so only run it once.
+         */
             if (p == 0 && v != VICTIM_PIVOT)
                 continue;
             victim = v;
@@ -560,22 +560,22 @@ int main(int argc, char *argv[])
     if (fail)
         return 1;
     /*
-	 * Anti-vacuity: at least one run must have shown the engine refusing
-	 * T2 as a pivot.  Without that, every "serializable" verdict above
-	 * could be a schedule that simply never built a dangerous structure.
-	 */
+     * Anti-vacuity: at least one run must have shown the engine refusing
+     * T2 as a pivot.  Without that, every "serializable" verdict above
+     * could be a schedule that simply never built a dangerous structure.
+     */
     if (sawpivot == 0) {
         printf("FAIL: no run refused T2 -- the schedule never made a"
                " pivot, so the sweep proves nothing\n");
         return 1;
     }
     /*
-	 * Anti-vacuity #2: the hook must have reached the LATE points at all.
-	 * The pivot never gets there (it returns DB_SNAPSHOT_CONFLICT upstream
-	 * of the log write -- the correct answer), so if the legal transaction
-	 * never crashed either, the hook is broken and every clean verdict
-	 * above is meaningless.
-	 */
+     * Anti-vacuity #2: the hook must have reached the LATE points at all.
+     * The pivot never gets there (it returns DB_SNAPSHOT_CONFLICT upstream
+     * of the log write -- the correct answer), so if the legal transaction
+     * never crashed either, the hook is broken and every clean verdict
+     * above is meaningless.
+     */
     if (nlegal_crashed == 0 && npoints > 1) {
         printf("FAIL: no crash was reached with the legal transaction"
                " armed -- the crash hook is not firing, so the sweep"

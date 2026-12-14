@@ -89,10 +89,10 @@ int main(int argc, char **argv)
     fflush(stdout);
 
     /*
-	 * Drain. Under the defect this never returns, so the caller's timeout
-	 * is what ends the process -- and the absence of the VERDICT below is
-	 * the signal.
-	 */
+     * Drain. Under the defect this never returns, so the caller's timeout
+     * is what ends the process -- and the absence of the VERDICT below is
+     * the signal.
+     */
     consumed = 0;
     for (;;) {
         memset(&key, 0, sizeof(key));

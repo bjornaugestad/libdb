@@ -121,9 +121,9 @@ void *call_server_thread(void *server_name)
             if (tpcall(name, NULL, 0L, (char **)&replyBuf, &replyLen, TPSIGRSTRT) == -1)
 
                 /*
-				 * When one of the servers is killed TPNOENT or
-				 * TPESVCERR is an expected error.
-				 */
+                 * When one of the servers is killed TPNOENT or
+                 * TPESVCERR is an expected error.
+                 */
                 if (expected_error &&
                     (tperrno == TPESVCERR || tperrno == TPENOENT || tperrno == TPETIME))
                     goto abort;
@@ -132,9 +132,9 @@ void *call_server_thread(void *server_name)
         }
 
         /*
-		 * Commit or abort the transaction depending the what the
-		 * server returns.
-		 */
+         * Commit or abort the transaction depending the what the
+         * server returns.
+         */
         commit = !tpurcode;
         if (commit) {
 commit:

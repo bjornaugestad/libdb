@@ -91,10 +91,10 @@ int __db_associate_pp(DB *dbp, DB_TXN *txn, DB *sdbp,
     }
 
     /*
-	 * Secondary cursors may have the primary's lock file ID, so we need
-	 * to make sure that no older cursors are lying around when we make
-	 * the transition.
-	 */
+     * Secondary cursors may have the primary's lock file ID, so we need
+     * to make sure that no older cursors are lying around when we make
+     * the transition.
+     */
     if (__db_cq_active_any(sdbp) || TAILQ_FIRST(&sdbp->join_queue) != NULL) {
         __db_errx(env, DB_STR("0572",
                               "Databases may not become secondary indices while cursors are open"));
@@ -106,10 +106,10 @@ int __db_associate_pp(DB *dbp, DB_TXN *txn, DB *sdbp,
         goto err;
 
     /*
-	 * Create a local transaction as necessary, check for consistent
-	 * transaction usage, and, if we have no transaction but do have
-	 * locking on, acquire a locker id for the handle lock acquisition.
-	 */
+     * Create a local transaction as necessary, check for consistent
+     * transaction usage, and, if we have no transaction but do have
+     * locking on, acquire a locker id for the handle lock acquisition.
+     */
     if (IS_DB_AUTO_COMMIT(dbp, txn)) {
         if ((ret = __txn_begin(env, ip, NULL, &txn, 0)) != 0)
             goto err;
@@ -174,12 +174,12 @@ static int __db_associate_arg(DB *dbp, DB *sdbp,
     }
 
     /*
-	 * It's OK for the primary and secondary to not share an environment IFF
-	 * the environments are local to the DB handle.  (Specifically, cursor
-	 * adjustment will work correctly in this case.)  The environment being
-	 * local implies the environment is not configured for either locking or
-	 * transactions, as neither of those could work correctly.
-	 */
+     * It's OK for the primary and secondary to not share an environment IFF
+     * the environments are local to the DB handle.  (Specifically, cursor
+     * adjustment will work correctly in this case.)  The environment being
+     * local implies the environment is not configured for either locking or
+     * transactions, as neither of those could work correctly.
+     */
     if (dbp->env != sdbp->env &&
         (!F_ISSET(dbp->env, ENV_DBLOCAL) || !F_ISSET(sdbp->env, ENV_DBLOCAL))) {
         __db_errx(env, DB_STR("0577",
@@ -221,12 +221,12 @@ int __db_close_pp(DB *dbp, uint32_t flags)
     ret = 0;
 
     /*
-	 * Close a DB handle -- as a handle destructor, we can't fail.
-	 *
-	 * !!!
-	 * The actual argument checking is simple, do it inline, outside of
-	 * the replication block.
-	 */
+     * Close a DB handle -- as a handle destructor, we can't fail.
+     *
+     * !!!
+     * The actual argument checking is simple, do it inline, outside of
+     * the replication block.
+     */
     if (flags != 0 && flags != DB_NOSYNC)
         ret = __db_ferr(env, "DB->close", 0);
 
@@ -292,22 +292,22 @@ int __db_cursor_pp(DB *dbp, DB_TXN *txn, DBC **dbcp, uint32_t flags)
         goto err;
 
     /*
-	 * Check for consistent transaction usage.  For now, assume this
-	 * cursor might be used for read operations only (in which case
-	 * it may not require a txn).  We'll check more stringently in
-	 * c_del and c_put.  (Note this means the read-op txn tests have
-	 * to be a subset of the write-op ones.)
-	 */
+     * Check for consistent transaction usage.  For now, assume this
+     * cursor might be used for read operations only (in which case
+     * it may not require a txn).  We'll check more stringently in
+     * c_del and c_put.  (Note this means the read-op txn tests have
+     * to be a subset of the write-op ones.)
+     */
     if ((ret = __db_check_txn(dbp, txn, DB_LOCK_INVALIDID, 1)) != 0)
         goto err;
 
     ret = __db_cursor(dbp, ip, txn, dbcp, flags);
 
     /*
-	 * Register externally created cursors into the valid transaction.
-	 * If a family transaction was passed in, the transaction handle in
-	 * the cursor may not match.
-	 */
+     * Register externally created cursors into the valid transaction.
+     * If a family transaction was passed in, the transaction handle in
+     * the cursor may not match.
+     */
     if ((*dbcp) != NULL)
         txn = (*dbcp)->txn;
     if (txn != NULL && ret == 0)
@@ -341,10 +341,10 @@ int __db_cursor(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBC **dbcp, uint32_t f
         (LF_ISSET(DB_TXN_SNAPSHOT | DB_TXN_SERIALIZABLE) ||
          F_ISSET(env->dbenv, DB_ENV_TXN_SNAPSHOT | DB_ENV_TXN_SERIALIZABLE))) {
         /*
-		 * Auto-create a snapshot txn for the cursor at the isolation
-		 * level requested: SERIALIZABLE (SSI) if asked for explicitly or
-		 * defaulted by the env, otherwise plain snapshot isolation.
-		 */
+         * Auto-create a snapshot txn for the cursor at the isolation
+         * level requested: SERIALIZABLE (SSI) if asked for explicitly or
+         * defaulted by the env, otherwise plain snapshot isolation.
+         */
         uint32_t txnflags =
             (LF_ISSET(DB_TXN_SERIALIZABLE) || F_ISSET(env->dbenv, DB_ENV_TXN_SERIALIZABLE))
                 ? DB_TXN_SERIALIZABLE
@@ -363,9 +363,9 @@ int __db_cursor(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBC **dbcp, uint32_t f
         return ret;
 
     /*
-	 * If this is CDB, do all the locking in the interface, which is
-	 * right here.
-	 */
+     * If this is CDB, do all the locking in the interface, which is
+     * right here.
+     */
     if (CDB_LOCKING(env)) {
         mode = (LF_ISSET(DB_WRITELOCK))
                    ? DB_LOCK_WRITE
@@ -403,8 +403,8 @@ static int __db_cursor_arg(DB *dbp, uint32_t flags)
     env = dbp->env;
 
     /*
-	 * DB_READ_COMMITTED and DB_READ_UNCOMMITTED require locking.
-	 */
+     * DB_READ_COMMITTED and DB_READ_UNCOMMITTED require locking.
+     */
     if (LF_ISSET(DB_READ_COMMITTED | DB_READ_UNCOMMITTED)) {
         if (!LOCKING_ON(env))
             return (__db_fnl(env, "DB->cursor"));
@@ -545,10 +545,10 @@ int __db_exists(DB *dbp, DB_TXN *txn, DBT *key, uint32_t flags)
     int ret;
 
     /*
-	 * Most flag checking is done in the DB->get call, we only check for
-	 * specific incompatibilities here.  This saves making __get_arg
-	 * aware of the exist method's API constraints.
-	 */
+     * Most flag checking is done in the DB->get call, we only check for
+     * specific incompatibilities here.  This saves making __get_arg
+     * aware of the exist method's API constraints.
+     */
     STRIP_AUTO_COMMIT(flags);
 
     if ((ret = __db_fchk(dbp->env, "DB->exists", flags,
@@ -556,9 +556,9 @@ int __db_exists(DB *dbp, DB_TXN *txn, DBT *key, uint32_t flags)
         return ret;
 
     /*
-	 * Configure a data DBT that returns no bytes so there's no copy
-	 * of the data.
-	 */
+     * Configure a data DBT that returns no bytes so there's no copy
+     * of the data.
+     */
     memset(&data, 0, sizeof(data));
     data.dlen = 0;
     data.flags = DB_DBT_PARTIAL | DB_DBT_USERMEM;
@@ -591,15 +591,15 @@ int __db_fd_pp(DB *dbp, int *fdp)
         goto err;
 
     /*
-	 * !!!
-	 * There's no argument checking to be done.
-	 *
-	 * !!!
-	 * The actual method call is simple, do it inline.
-	 *
-	 * XXX
-	 * Truly spectacular layering violation.
-	 */
+     * !!!
+     * There's no argument checking to be done.
+     *
+     * !!!
+     * The actual method call is simple, do it inline.
+     *
+     * XXX
+     * Truly spectacular layering violation.
+     */
     if ((ret = __mp_xxx_fh(dbp->mpf, &fhp)) == 0) {
         if (fhp == NULL) {
             *fdp = -1;
@@ -675,8 +675,8 @@ int __db_get_pp(DB *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
 
     ret = __db_get(dbp, ip, txn, key, data, flags);
     /*
-	 * Check for master leases.
-	 */
+     * Check for master leases.
+     */
     if (ret == 0 && IS_REP_MASTER(env) && IS_USING_LEASES(env) && !ignore_lease)
         ret = __rep_lease_check(env, 1);
 
@@ -707,12 +707,12 @@ int __db_get(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
     int ret, t_ret;
 
     /*
-	 * The DB_CURSOR_TRANSIENT flag indicates that we're just doing a single
-	 * operation with this cursor, and that in case of error we don't need
-	 * to restore it to its old position.  Thus, we can perform the get
-	 * without duplicating the cursor, saving some cycles in this common
-	 * case.
-	 */
+     * The DB_CURSOR_TRANSIENT flag indicates that we're just doing a single
+     * operation with this cursor, and that in case of error we don't need
+     * to restore it to its old position.  Thus, we can perform the get
+     * without duplicating the cursor, saving some cycles in this common
+     * case.
+     */
     mode = DB_CURSOR_TRANSIENT;
     if (LF_ISSET(DB_READ_UNCOMMITTED)) {
         mode |= DB_READ_UNCOMMITTED;
@@ -730,17 +730,17 @@ int __db_get(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
     DEBUG_LREAD(dbc, txn, "DB->get", key, NULL, flags);
 
     /*
-	 * The semantics of bulk gets are different for DB->get vs DBC->get.
-	 * Mark the cursor so the low-level bulk get routines know which
-	 * behavior we want.
-	 */
+     * The semantics of bulk gets are different for DB->get vs DBC->get.
+     * Mark the cursor so the low-level bulk get routines know which
+     * behavior we want.
+     */
     F_SET(dbc, DBC_FROM_DB_GET);
 
     /*
-	 * SET_RET_MEM indicates that if key and/or data have no DBT
-	 * flags set and DB manages the returned-data memory, that memory
-	 * will belong to this handle, not to the underlying cursor.
-	 */
+     * SET_RET_MEM indicates that if key and/or data have no DBT
+     * flags set and DB manages the returned-data memory, that memory
+     * will belong to this handle, not to the underlying cursor.
+     */
     SET_RET_MEM(dbc, dbp);
 
     if (LF_ISSET(~(DB_RMW | DB_MULTIPLE)) == 0)
@@ -771,13 +771,13 @@ static int __db_get_arg(const DB *dbp, DBT *key, DBT *data, uint32_t flags)
     env = dbp->env;
 
     /*
-	 * Check for read-modify-write validity.  DB_RMW doesn't make sense
-	 * with CDB cursors since if you're going to write the cursor, you
-	 * had to create it with DB_WRITECURSOR.  Regardless, we check for
-	 * LOCKING_ON and not STD_LOCKING, as we don't want to disallow it.
-	 * If this changes, confirm that DB does not itself set the DB_RMW
-	 * flag in a path where CDB may have been configured.
-	 */
+     * Check for read-modify-write validity.  DB_RMW doesn't make sense
+     * with CDB cursors since if you're going to write the cursor, you
+     * had to create it with DB_WRITECURSOR.  Regardless, we check for
+     * LOCKING_ON and not STD_LOCKING, as we don't want to disallow it.
+     * If this changes, confirm that DB does not itself set the DB_RMW
+     * flag in a path where CDB may have been configured.
+     */
     dirty = 0;
     if (LF_ISSET(DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW)) {
         if (!LOCKING_ON(env))
@@ -836,8 +836,8 @@ err:
     }
 
     /*
-	 * Check for invalid key/data flags.
-	 */
+     * Check for invalid key/data flags.
+     */
     if ((ret = __dbt_ferr(dbp, "key", key, DB_RETURNS_A_KEY(dbp, flags))) != 0)
         return ret;
 
@@ -928,13 +928,13 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
     LF_CLR(DB_IGNORE_LEASE);
 
     /*
-	 * Only the read flags that are meaningful per-key and cheap to hold
-	 * constant across the batch are accepted.  DB_MULTIPLE, DB_CONSUME*,
-	 * DB_SET_RECNO and the positioning flags are deliberately rejected:
-	 * they either change the cursor's position semantics (which the batch
-	 * resets between keys) or return bulk buffers, and supporting them here
-	 * would not be equivalent to the per-key path.
-	 */
+     * Only the read flags that are meaningful per-key and cheap to hold
+     * constant across the batch are accepted.  DB_MULTIPLE, DB_CONSUME*,
+     * DB_SET_RECNO and the positioning flags are deliberately rejected:
+     * they either change the cursor's position semantics (which the batch
+     * resets between keys) or return bulk buffers, and supporting them here
+     * would not be equivalent to the per-key path.
+     */
     if (LF_ISSET(~(DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW | DB_GET_BOTH)) != 0)
         return (__db_ferr(env, "db_get_multiple", 0));
     if (LF_ISSET(DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW) && !LOCKING_ON(env))
@@ -956,11 +956,11 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
     }
 
     /*
-	 * Realize any DB_DBT_USERCOPY key/data up front, as DB->get's argument
-	 * checking does, and free them all on exit.  Doing this before
-	 * ENV_ENTER matches DB->get, whose __db_get_arg runs outside the
-	 * environment.
-	 */
+     * Realize any DB_DBT_USERCOPY key/data up front, as DB->get's argument
+     * checking does, and free them all on exit.  Doing this before
+     * ENV_ENTER matches DB->get, whose __db_get_arg runs outside the
+     * environment.
+     */
     for (i = 0; i < nkeys; i++) {
         if (LF_ISSET(DB_GET_BOTH) && (ret = __dbt_usercopy(env, &datas[i])) != 0)
             goto ufree;
@@ -983,14 +983,14 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
         goto err;
 
     /*
-	 * Open one cursor for the whole batch.  DB_CURSOR_TRANSIENT is what
-	 * DB->get uses: it says this cursor does no position restoration on
-	 * error, which is what lets __dbc_iget operate on the cursor itself
-	 * rather than a duplicate.  Every key is a fresh DB_SET search, and
-	 * __bamc_search's DISCARD_CUR drops the previous key's page and (per
-	 * __TLPUT) its read lock when there is no transaction -- identical to
-	 * what closing and reopening the cursor did.
-	 */
+     * Open one cursor for the whole batch.  DB_CURSOR_TRANSIENT is what
+     * DB->get uses: it says this cursor does no position restoration on
+     * error, which is what lets __dbc_iget operate on the cursor itself
+     * rather than a duplicate.  Every key is a fresh DB_SET search, and
+     * __bamc_search's DISCARD_CUR drops the previous key's page and (per
+     * __TLPUT) its read lock when there is no transaction -- identical to
+     * what closing and reopening the cursor did.
+     */
     mode = DB_CURSOR_TRANSIENT;
     if (LF_ISSET(DB_READ_UNCOMMITTED))
         mode |= DB_READ_UNCOMMITTED;
@@ -1019,21 +1019,21 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
             rets[i] = t_ret;
         if (t_ret != 0 && t_ret != DB_NOTFOUND) {
             /*
-			 * Stop where a caller looping over DB->get() and
-			 * breaking on error would stop.  Any remaining rets[]
-			 * entries are left as the caller supplied them.
-			 */
+             * Stop where a caller looping over DB->get() and
+             * breaking on error would stop.  Any remaining rets[]
+             * entries are left as the caller supplied them.
+             */
             ret = t_ret;
             break;
         }
     }
 
     /*
-	 * Master-lease check: one per call, as DB->get does.  A lease covers
-	 * the reads performed under it, so checking once after the batch is the
-	 * same guarantee N calls would give -- with the batch, a lease that
-	 * expires mid-batch fails the whole batch.
-	 */
+     * Master-lease check: one per call, as DB->get does.  A lease covers
+     * the reads performed under it, so checking once after the batch is the
+     * same guarantee N calls would give -- with the batch, a lease that
+     * expires mid-batch fails the whole batch.
+     */
     if (ret == 0 && IS_REP_MASTER(env) && IS_USING_LEASES(env) && !ignore_lease)
         ret = __rep_lease_check(env, 1);
 
@@ -1142,10 +1142,10 @@ int __db_key_range_pp(DB *dbp, DB_TXN *txn, DBT *key, DB_KEY_RANGE *kr, uint32_t
     DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->key_range");
 
     /*
-	 * !!!
-	 * The actual argument checking is simple, do it inline, outside of
-	 * the replication block.
-	 */
+     * !!!
+     * The actual argument checking is simple, do it inline, outside of
+     * the replication block.
+     */
     if (flags != 0)
         return (__db_ferr(env, "DB->key_range", 0));
 
@@ -1164,9 +1164,9 @@ int __db_key_range_pp(DB *dbp, DB_TXN *txn, DBT *key, DB_KEY_RANGE *kr, uint32_t
         goto err;
 
     /*
-	 * !!!
-	 * The actual method call is simple, do it inline.
-	 */
+     * !!!
+     * The actual method call is simple, do it inline.
+     */
     switch (dbp->type) {
     case DB_BTREE:
         if ((ret = __dbt_usercopy(env, key)) != 0)
@@ -1230,10 +1230,10 @@ int __db_open_pp(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, DBT
     ENV_ENTER(env, ip);
 
     /*
-	 * Save the flags.  We do this here because we don't pass all of the
-	 * flags down into the actual DB->open method call, we strip
-	 * DB_AUTO_COMMIT at this layer.
-	 */
+     * Save the flags.  We do this here because we don't pass all of the
+     * flags down into the actual DB->open method call, we strip
+     * DB_AUTO_COMMIT at this layer.
+     */
     dbp->open_flags = flags;
 
     /* Save the current DB handle flags for refresh. */
@@ -1247,20 +1247,20 @@ int __db_open_pp(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, DBT
     }
 
     /*
-	 * A replication client can't create a database, but it's convenient to
-	 * allow a repmgr application to specify DB_CREATE anyway.  Thus for
-	 * such an application the meaning of DB_CREATE becomes "create it if
-	 * I'm a master, and otherwise ignore the flag".  A repmgr application
-	 * running as master can't be sure that it won't spontaneously become a
-	 * client, so there's a race condition.
-	 */
+     * A replication client can't create a database, but it's convenient to
+     * allow a repmgr application to specify DB_CREATE anyway.  Thus for
+     * such an application the meaning of DB_CREATE becomes "create it if
+     * I'm a master, and otherwise ignore the flag".  A repmgr application
+     * running as master can't be sure that it won't spontaneously become a
+     * client, so there's a race condition.
+     */
     if (IS_REP_CLIENT(env) && !F_ISSET(dbp, DB_AM_NOT_DURABLE))
         LF_CLR(DB_CREATE);
 
     /*
-	 * Create local transaction as necessary, check for consistent
-	 * transaction usage.
-	 */
+     * Create local transaction as necessary, check for consistent
+     * transaction usage.
+     */
     if (IS_ENV_AUTO_COMMIT(env, txn, flags)) {
         if ((ret = __db_txn_auto_init(env, ip, &txn)) != 0)
             goto err;
@@ -1272,24 +1272,24 @@ int __db_open_pp(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, DBT
     LF_CLR(DB_AUTO_COMMIT);
 
     /*
-	 * We check arguments after possibly creating a local transaction,
-	 * which is unusual -- the reason is some flags are illegal if any
-	 * kind of transaction is in effect.
-	 */
+     * We check arguments after possibly creating a local transaction,
+     * which is unusual -- the reason is some flags are illegal if any
+     * kind of transaction is in effect.
+     */
     if ((ret = __db_open_arg(dbp, txn, fname, dname, type, flags)) == 0)
         if ((ret = __db_open(dbp, ip, txn, fname, dname, type, flags, mode, PGNO_BASE_MD)) != 0)
             goto txnerr;
 
     /*
-	 * You can open the database that describes the subdatabases in the
-	 * rest of the file read-only.  The content of each key's data is
-	 * unspecified and applications should never be adding new records
-	 * or updating existing records.  However, during recovery, we need
-	 * to open these databases R/W so we can redo/undo changes in them.
-	 * Likewise, we need to open master databases read/write during
-	 * rename and remove so we can be sure they're fully sync'ed, so
-	 * we provide an override flag for the purpose.
-	 */
+     * You can open the database that describes the subdatabases in the
+     * rest of the file read-only.  The content of each key's data is
+     * unspecified and applications should never be adding new records
+     * or updating existing records.  However, during recovery, we need
+     * to open these databases R/W so we can redo/undo changes in them.
+     * Likewise, we need to open master databases read/write during
+     * rename and remove so we can be sure they're fully sync'ed, so
+     * we provide an override flag for the purpose.
+     */
     if (dname == NULL && !IS_RECOVERING(env) && !LF_ISSET(DB_RDONLY) && !LF_ISSET(DB_RDWRMASTER) &&
         F_ISSET(dbp, DB_AM_SUBDB)) {
         __db_errx(env, DB_STR("0590",
@@ -1299,9 +1299,9 @@ int __db_open_pp(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, DBT
     }
 
     /*
-	 * Success: file creations have to be synchronous, otherwise we don't
-	 * care.
-	 */
+     * Success: file creations have to be synchronous, otherwise we don't
+     * care.
+     */
     if (F_ISSET(dbp, DB_AM_CREATED | DB_AM_CREATED_MSTR))
         nosync = 0;
 
@@ -1309,10 +1309,10 @@ int __db_open_pp(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, DBT
     F_CLR(dbp, DB_AM_DISCARD | DB_AM_CREATED | DB_AM_CREATED_MSTR);
 
     /*
-	 * If not transactional, remove the databases/subdatabases if it is
-	 * persistent.  If we're transactional, the child transaction abort
-	 * cleans up.
-	 */
+     * If not transactional, remove the databases/subdatabases if it is
+     * persistent.  If we're transactional, the child transaction abort
+     * cleans up.
+     */
 txnerr:
     if (ret != 0 && !IS_REAL_TXN(txn)) {
         remove_me = (F_ISSET(dbp, DB_AM_CREATED) && (fname != NULL || dname != NULL)) ? 1 : 0;
@@ -1405,19 +1405,19 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
     }
 
     /*
-	 * Historically, you could pass in an environment that didn't have a
-	 * mpool, and DB would create a private one behind the scenes.  This
-	 * no longer works.
-	 */
+     * Historically, you could pass in an environment that didn't have a
+     * mpool, and DB would create a private one behind the scenes.  This
+     * no longer works.
+     */
     if (!F_ISSET(env, ENV_DBLOCAL) && !MPOOL_ON(env)) {
         __db_errx(env, DB_STR("0595", "environment did not include a memory pool"));
         return EINVAL;
     }
 
     /*
-	 * You can't specify threads during DB->open if subsystems in the
-	 * environment weren't configured with them.
-	 */
+     * You can't specify threads during DB->open if subsystems in the
+     * environment weren't configured with them.
+     */
     if (LF_ISSET(DB_THREAD) && !F_ISSET(env, ENV_DBLOCAL | ENV_THREAD)) {
         __db_errx(env, DB_STR("0596", "environment not created using DB_THREAD"));
         return EINVAL;
@@ -1465,13 +1465,13 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
     /* Subdatabase checks. */
     if (dname != NULL) {
         /*
-		 * DB_TRUNCATE truncates the FILE, and a subdatabase is only part
-		 * of one.  Unchecked, the pre-open in __db_open truncates the
-		 * whole file to zero bytes, destroying every other subdatabase
-		 * in it, and the open then fails anyway.  Refuse before any file
-		 * is touched.  A named in-memory database (fname == NULL) has no
-		 * file, so it is left as it was.
-		 */
+         * DB_TRUNCATE truncates the FILE, and a subdatabase is only part
+         * of one.  Unchecked, the pre-open in __db_open truncates the
+         * whole file to zero bytes, destroying every other subdatabase
+         * in it, and the open then fails anyway.  Refuse before any file
+         * is touched.  A named in-memory database (fname == NULL) has no
+         * file, so it is left as it was.
+         */
         if (LF_ISSET(DB_TRUNCATE) && fname != NULL) {
             __db_errx(env, DB_STR("5384", "DB_TRUNCATE illegal with a subdatabase name: it would "
                                           "truncate the whole file"));
@@ -1485,9 +1485,9 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
         }
 
         /*
-		 * Named in-memory databases can't support certain flags,
-		 * so check here.
-		 */
+         * Named in-memory databases can't support certain flags,
+         * so check here.
+         */
         if (fname == NULL)
             F_CLR(dbp, DB_AM_CHKSUM | DB_AM_ENCRYPT);
     }
@@ -1533,8 +1533,8 @@ int __db_pget_pp(DB *dbp, DB_TXN *txn, DBT *skey, DBT *pkey, DBT *data, uint32_t
 
     ret = __db_pget(dbp, ip, txn, skey, pkey, data, flags);
     /*
-	 * Check for master leases.
-	 */
+     * Check for master leases.
+     */
     if (ret == 0 && IS_REP_MASTER(env) && IS_USING_LEASES(env) && !ignore_lease)
         ret = __rep_lease_check(env, 1);
 
@@ -1578,26 +1578,26 @@ int __db_pget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *skey, DBT *pkey, DB
     DEBUG_LREAD(dbc, txn, "__db_pget", skey, NULL, flags);
 
     /*
-	 * !!!
-	 * The actual method call is simple, do it inline.
-	 *
-	 * The underlying cursor pget will fill in a default DBT for null
-	 * pkeys, and use the cursor's returned-key memory internally to
-	 * store any intermediate primary keys.  However, we've just set
-	 * the returned-key memory to the DB handle's key memory, which
-	 * is unsafe to use if the DB handle is threaded.  If the pkey
-	 * argument is NULL, use the DBC-owned returned-key memory
-	 * instead;  it'll go away when we close the cursor before we
-	 * return, but in this case that's just fine, as we're not
-	 * returning the primary key.
-	 */
+     * !!!
+     * The actual method call is simple, do it inline.
+     *
+     * The underlying cursor pget will fill in a default DBT for null
+     * pkeys, and use the cursor's returned-key memory internally to
+     * store any intermediate primary keys.  However, we've just set
+     * the returned-key memory to the DB handle's key memory, which
+     * is unsafe to use if the DB handle is threaded.  If the pkey
+     * argument is NULL, use the DBC-owned returned-key memory
+     * instead;  it'll go away when we close the cursor before we
+     * return, but in this case that's just fine, as we're not
+     * returning the primary key.
+     */
     if (pkey == NULL)
         dbc->rkey = &dbc->my_rkey;
 
     /*
-	 * The cursor is just a perfectly ordinary secondary database cursor.
-	 * Call its c_pget() method to do the dirty work.
-	 */
+     * The cursor is just a perfectly ordinary secondary database cursor.
+     * Call its c_pget() method to do the dirty work.
+     */
     if (flags == 0 || flags == DB_RMW)
         flags |= DB_SET;
 
@@ -1644,9 +1644,9 @@ static int __db_pget_arg(DB *dbp, DBT *pkey, uint32_t flags)
     }
 
     /*
-	 * We allow the pkey field to be NULL, so that we can make the
-	 * two-DBT get calls into wrappers for the three-DBT ones.
-	 */
+     * We allow the pkey field to be NULL, so that we can make the
+     * two-DBT get calls into wrappers for the three-DBT ones.
+     */
     if (pkey != NULL && (ret = __dbt_ferr(dbp, "primary key", pkey, 1)) != 0)
         return ret;
 
@@ -1799,10 +1799,10 @@ err:
     }
 
     /*
-	 * Check for invalid key/data flags.  The key may reasonably be NULL
-	 * if DB_APPEND is set and the application doesn't care about the
-	 * returned key.
-	 */
+     * Check for invalid key/data flags.  The key may reasonably be NULL
+     * if DB_APPEND is set and the application doesn't care about the
+     * returned key.
+     */
     if (((returnkey && key != NULL) || !returnkey) &&
         (ret = __dbt_ferr(dbp, "key", key, returnkey)) != 0)
         return ret;
@@ -1810,14 +1810,14 @@ err:
         return ret;
 
     /*
-	 * The key parameter should not be NULL or have the "partial" flag set
-	 * in a put call unless the user doesn't care about a key value we'd
-	 * return.  The user tells us they don't care about the returned key by
-	 * setting the key parameter to NULL or configuring the key DBT to not
-	 * return any information.  (Returned keys from a put are always record
-	 * numbers, and returning part of a record number  doesn't make sense:
-	 * only accept a partial return if the length returned is 0.)
-	 */
+     * The key parameter should not be NULL or have the "partial" flag set
+     * in a put call unless the user doesn't care about a key value we'd
+     * return.  The user tells us they don't care about the returned key by
+     * setting the key parameter to NULL or configuring the key DBT to not
+     * return any information.  (Returned keys from a put are always record
+     * numbers, and returning part of a record number  doesn't make sense:
+     * only accept a partial return if the length returned is 0.)
+     */
     if ((returnkey && key != NULL && F_ISSET(key, DB_DBT_PARTIAL) && key->dlen != 0) ||
         (!returnkey && F_ISSET(key, DB_DBT_PARTIAL)))
         return (__db_ferr(env, "key DBT", 0));
@@ -1874,10 +1874,10 @@ int __db_compact_pp(DB *dbp, DB_TXN *txn, DBT *start, DBT *stop, DB_COMPACT *c_d
     DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->compact");
 
     /*
-	 * !!!
-	 * The actual argument checking is simple, do it inline, outside of
-	 * the replication block.
-	 */
+     * !!!
+     * The actual argument checking is simple, do it inline, outside of
+     * the replication block.
+     */
     if ((ret = __db_fchk(env, "DB->compact", flags, DB_FREELIST_ONLY | DB_FREE_SPACE)) != 0)
         return ret;
 
@@ -2049,10 +2049,10 @@ int __db_sync_pp(DB *dbp, uint32_t flags)
     DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->sync");
 
     /*
-	 * !!!
-	 * The actual argument checking is simple, do it inline, outside of
-	 * the replication block.
-	 */
+     * !!!
+     * The actual argument checking is simple, do it inline, outside of
+     * the replication block.
+     */
     if (flags != 0)
         return (__db_ferr(env, "DB->sync", 0));
 
@@ -2095,10 +2095,10 @@ int __dbc_close_pp(DBC *dbc)
     txn = dbc->txn;
 
     /*
-	 * If the cursor is already closed we have a serious problem, and we
-	 * assume that the cursor isn't on the active queue.  Don't do any of
-	 * the remaining cursor close processing.
-	 */
+     * If the cursor is already closed we have a serious problem, and we
+     * assume that the cursor isn't on the active queue.  Don't do any of
+     * the remaining cursor close processing.
+     */
     if (!F_ISSET(dbc, DBC_ACTIVE)) {
         __db_errx(env, DB_STR("0616", "Closing already-closed cursor"));
         return EINVAL;
@@ -2182,12 +2182,12 @@ int __dbc_count_pp(DBC *dbc, db_recno_t *recnop, uint32_t flags)
     env = dbp->env;
 
     /*
-	 * !!!
-	 * The actual argument checking is simple, do it inline, outside of
-	 * the replication block.
-	 *
-	 * The cursor must be initialized, return EINVAL for an invalid cursor.
-	 */
+     * !!!
+     * The actual argument checking is simple, do it inline, outside of
+     * the replication block.
+     *
+     * The cursor must be initialized, return EINVAL for an invalid cursor.
+     */
     if (flags != 0)
         return (__db_ferr(env, "DBcursor->count", 0));
 
@@ -2265,9 +2265,9 @@ static int __dbc_del_arg(DBC *dbc, uint32_t flags)
     }
 
     /*
-	 * The cursor must be initialized, return EINVAL for an invalid cursor,
-	 * otherwise 0.
-	 */
+     * The cursor must be initialized, return EINVAL for an invalid cursor,
+     * otherwise 0.
+     */
     if (!IS_INITIALIZED(dbc))
         return (__db_curinval(env));
 
@@ -2291,10 +2291,10 @@ int __dbc_dup_pp(DBC *dbc, DBC **dbcp, uint32_t flags)
     env = dbp->env;
 
     /*
-	 * !!!
-	 * The actual argument checking is simple, do it inline, outside of
-	 * the replication block.
-	 */
+     * !!!
+     * The actual argument checking is simple, do it inline, outside of
+     * the replication block.
+     */
     if (flags != 0 && flags != DB_POSITION)
         return (__db_ferr(env, "DBcursor->dup", 0));
 
@@ -2350,8 +2350,8 @@ int __dbc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     ret = __dbc_get(dbc, key, data, flags);
 
     /*
-	 * Check for master leases.
-	 */
+     * Check for master leases.
+     */
     if (ret == 0 && IS_REP_MASTER(env) && IS_USING_LEASES(env) && !ignore_lease)
         ret = __rep_lease_check(env, 1);
 
@@ -2375,20 +2375,20 @@ int __dbc_get_arg(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     env = dbp->env;
 
     /*
-	 * Typically in checking routines that modify the flags, we have
-	 * to save them and restore them, because the checking routine
-	 * calls the work routine.  However, this is a pure-checking
-	 * routine which returns to a function that calls the work routine,
-	 * so it's OK that we do not save and restore the flags, even though
-	 * we modify them.
-	 *
-	 * Check for read-modify-write validity.  DB_RMW doesn't make sense
-	 * with CDB cursors since if you're going to write the cursor, you
-	 * had to create it with DB_WRITECURSOR.  Regardless, we check for
-	 * LOCKING_ON and not STD_LOCKING, as we don't want to disallow it.
-	 * If this changes, confirm that DB does not itself set the DB_RMW
-	 * flag in a path where CDB may have been configured.
-	 */
+     * Typically in checking routines that modify the flags, we have
+     * to save them and restore them, because the checking routine
+     * calls the work routine.  However, this is a pure-checking
+     * routine which returns to a function that calls the work routine,
+     * so it's OK that we do not save and restore the flags, even though
+     * we modify them.
+     *
+     * Check for read-modify-write validity.  DB_RMW doesn't make sense
+     * with CDB cursors since if you're going to write the cursor, you
+     * had to create it with DB_WRITECURSOR.  Regardless, we check for
+     * LOCKING_ON and not STD_LOCKING, as we don't want to disallow it.
+     * If this changes, confirm that DB does not itself set the DB_RMW
+     * flag in a path where CDB may have been configured.
+     */
     dirty = 0;
     if (LF_ISSET(DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW)) {
         if (!LOCKING_ON(env))
@@ -2450,10 +2450,10 @@ multi_err:
         break;
     case DB_GET_RECNO:
         /*
-		 * The one situation in which this might be legal with a
-		 * non-RECNUM dbp is if dbp is a secondary and its primary is
-		 * DB_AM_RECNUM.
-		 */
+         * The one situation in which this might be legal with a
+         * non-RECNUM dbp is if dbp is a secondary and its primary is
+         * DB_AM_RECNUM.
+         */
         if (!F_ISSET(dbp, DB_AM_RECNUM) &&
             (!F_ISSET(dbp, DB_AM_SECONDARY) || !F_ISSET(dbp->s_primary, DB_AM_RECNUM)))
             goto err;
@@ -2506,10 +2506,10 @@ err:
     }
 
     /*
-	 * The cursor must be initialized for DB_CURRENT, DB_GET_RECNO,
-	 * DB_PREV_DUP and DB_NEXT_DUP.  Return EINVAL for an invalid
-	 * cursor, otherwise 0.
-	 */
+     * The cursor must be initialized for DB_CURRENT, DB_GET_RECNO,
+     * DB_PREV_DUP and DB_NEXT_DUP.  Return EINVAL for an invalid
+     * cursor, otherwise 0.
+     */
     if (!IS_INITIALIZED(dbc) && (flags == DB_CURRENT || flags == DB_GET_RECNO ||
                                  flags == DB_NEXT_DUP || flags == DB_PREV_DUP))
         return (__db_curinval(env));
@@ -2537,12 +2537,12 @@ int __db_secondary_close_pp(DB *dbp, uint32_t flags)
     ret = 0;
 
     /*
-	 * As a DB handle destructor, we can't fail.
-	 *
-	 * !!!
-	 * The actual argument checking is simple, do it inline, outside of
-	 * the replication block.
-	 */
+     * As a DB handle destructor, we can't fail.
+     *
+     * !!!
+     * The actual argument checking is simple, do it inline, outside of
+     * the replication block.
+     */
     if (flags != 0 && flags != DB_NOSYNC)
         ret = __db_ferr(env, "DB->close", 0);
 
@@ -2596,8 +2596,8 @@ int __dbc_pget_pp(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
                 flags == DB_SET || flags == DB_SET_RANGE ? skey : NULL, NULL, flags);
     ret = __dbc_pget(dbc, skey, pkey, data, flags);
     /*
-	 * Check for master leases.
-	 */
+     * Check for master leases.
+     */
     if (ret == 0 && IS_REP_MASTER(env) && IS_USING_LEASES(env) && !ignore_lease)
         ret = __rep_lease_check(env, 1);
 
@@ -2654,9 +2654,9 @@ static int __dbc_pget_arg(DBC *dbc, DBT *pkey, uint32_t flags)
     }
 
     /*
-	 * We allow the pkey field to be NULL, so that we can make the
-	 * two-DBT get calls into wrappers for the three-DBT ones.
-	 */
+     * We allow the pkey field to be NULL, so that we can make the
+     * two-DBT get calls into wrappers for the three-DBT ones.
+     */
     if (pkey != NULL && (ret = __dbt_ferr(dbp, "primary key", pkey, 0)) != 0)
         return ret;
 
@@ -2773,10 +2773,10 @@ static int __dbc_put_arg(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
         break;
     case DB_CURRENT:
         /*
-		 * If there is a comparison function, doing a DB_CURRENT
-		 * must not change the part of the data item that is used
-		 * for the comparison.
-		 */
+         * If there is a comparison function, doing a DB_CURRENT
+         * must not change the part of the data item that is used
+         * for the comparison.
+         */
         break;
     case DB_NODUPDATA:
         if (!F_ISSET(dbp, DB_AM_DUPSORT))
@@ -2795,31 +2795,31 @@ err:
     }
 
     /*
-	 * Check for invalid key/data flags.  The key may reasonably be NULL
-	 * if DB_AFTER or DB_BEFORE is set and the application doesn't care
-	 * about the returned key, or if the DB_CURRENT flag is set.
-	 */
+     * Check for invalid key/data flags.  The key may reasonably be NULL
+     * if DB_AFTER or DB_BEFORE is set and the application doesn't care
+     * about the returned key, or if the DB_CURRENT flag is set.
+     */
     if (key_flags && (ret = __dbt_ferr(dbp, "key", key, 0)) != 0)
         return ret;
     if ((ret = __dbt_ferr(dbp, "data", data, 0)) != 0)
         return ret;
 
     /*
-	 * The key parameter should not be NULL or have the "partial" flag set
-	 * in a put call unless the user doesn't care about a key value we'd
-	 * return.  The user tells us they don't care about the returned key by
-	 * setting the key parameter to NULL or configuring the key DBT to not
-	 * return any information.  (Returned keys from a put are always record
-	 * numbers, and returning part of a record number  doesn't make sense:
-	 * only accept a partial return if the length returned is 0.)
-	 */
+     * The key parameter should not be NULL or have the "partial" flag set
+     * in a put call unless the user doesn't care about a key value we'd
+     * return.  The user tells us they don't care about the returned key by
+     * setting the key parameter to NULL or configuring the key DBT to not
+     * return any information.  (Returned keys from a put are always record
+     * numbers, and returning part of a record number  doesn't make sense:
+     * only accept a partial return if the length returned is 0.)
+     */
     if (key_flags && F_ISSET(key, DB_DBT_PARTIAL) && key->dlen != 0)
         return (__db_ferr(env, "key DBT", 0));
 
     /*
-	 * The cursor must be initialized for anything other than DB_KEYFIRST,
-	 * DB_KEYLAST or zero: return EINVAL for an invalid cursor, otherwise 0.
-	 */
+     * The cursor must be initialized for anything other than DB_KEYFIRST,
+     * DB_KEYLAST or zero: return EINVAL for an invalid cursor, otherwise 0.
+     */
     if (!IS_INITIALIZED(dbc) && flags != 0 && flags != DB_KEYFIRST && flags != DB_KEYLAST &&
         flags != DB_NODUPDATA && flags != DB_OVERWRITE_DUP)
         return (__db_curinval(env));
@@ -2839,12 +2839,12 @@ static int __dbt_ferr(const DB *dbp, const char *name, const DBT *dbt, int check
     env = dbp->env;
 
     /*
-	 * Check for invalid DBT flags.  We allow any of the flags to be
-	 * specified to any DB or DBcursor call so that applications can
-	 * set DB_DBT_MALLOC when retrieving a data item from a secondary
-	 * database and then specify that same DBT as a key to a primary
-	 * database, without having to clear flags.
-	 */
+     * Check for invalid DBT flags.  We allow any of the flags to be
+     * specified to any DB or DBcursor call so that applications can
+     * set DB_DBT_MALLOC when retrieving a data item from a secondary
+     * database and then specify that same DBT as a key to a primary
+     * database, without having to clear flags.
+     */
     if ((ret = __db_fchk(env, name, dbt->flags,
                          DB_DBT_APPMALLOC | DB_DBT_BULK | DB_DBT_DUPOK | DB_DBT_MALLOC |
                              DB_DBT_REALLOC | DB_DBT_USERCOPY | DB_DBT_USERMEM | DB_DBT_PARTIAL |
@@ -2898,11 +2898,11 @@ static int __db_curinval(const ENV *env)
 int __db_txn_auto_init(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txnidp)
 {
     /*
-	 * Method calls where applications explicitly specify DB_AUTO_COMMIT
-	 * require additional validation: the DB_AUTO_COMMIT flag cannot be
-	 * specified if a transaction cookie is also specified, nor can the
-	 * flag be specified in a non-transactional environment.
-	 */
+     * Method calls where applications explicitly specify DB_AUTO_COMMIT
+     * require additional validation: the DB_AUTO_COMMIT flag cannot be
+     * specified if a transaction cookie is also specified, nor can the
+     * flag be specified in a non-transactional environment.
+     */
     if (*txnidp != NULL && !F_ISSET(*txnidp, TXN_FAMILY)) {
         __db_errx(
             env,
@@ -2918,9 +2918,9 @@ int __db_txn_auto_init(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txnidp)
     }
 
     /*
-	 * Our caller checked to see if replication is making a state change.
-	 * Don't call the user-level API (which would repeat that check).
-	 */
+     * Our caller checked to see if replication is making a state change.
+     * Don't call the user-level API (which would repeat that check).
+     */
     return (__txn_begin(env, ip, *txnidp, txnidp, 0));
 }
 

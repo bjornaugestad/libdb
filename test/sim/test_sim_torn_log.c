@@ -112,8 +112,8 @@ uint64_t seed;
             return ret;
 
     /* Now arm torn writes and do NOSYNC commits: their log blocks may be
-	 * torn.  The write-back crash then drops un-fsync'd bytes AND a torn
-	 * write already left a partial tail on the last flushed block. */
+     * torn.  The write-back crash then drops un-fsync'd bytes AND a torn
+     * write already left a partial tail on the last flushed block. */
     __db_sim_io_corrupt_enable(200); /* 20% of writes torn */
     for (i = NSYNC; i < NSYNC + NNOSYNC; i++)
         (void)one(env, db, i, 0);

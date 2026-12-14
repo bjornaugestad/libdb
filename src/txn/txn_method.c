@@ -20,11 +20,11 @@
 int __txn_env_create(DB_ENV *dbenv)
 {
     /*
-	 * !!!
-	 * Our caller has not yet had the opportunity to reset the panic
-	 * state or turn off mutex locking, and so we can neither check
-	 * the panic state or acquire a mutex in the DB_ENV create path.
-	 */
+     * !!!
+     * Our caller has not yet had the opportunity to reset the panic
+     * state or turn off mutex locking, and so we can neither check
+     * the panic state or acquire a mutex in the DB_ENV create path.
+     */
     dbenv->tx_max = 0;
 
     return 0;

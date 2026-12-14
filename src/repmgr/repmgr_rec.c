@@ -30,12 +30,12 @@ int __repmgr_member_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op __at
     REC_NOOP_INTRO(__repmgr_member_read);
 
     /*
-	 * The annotation log record describes the update in enough detail for
-	 * us to be able to optimize our tracking of it at clients sites.
-	 * However, for now we just simply reread the whole (small) database
-	 * each time, since changes happen so seldom (and we need to have the
-	 * code for reading the whole thing anyway, for other cases).
-	 */
+     * The annotation log record describes the update in enough detail for
+     * us to be able to optimize our tracking of it at clients sites.
+     * However, for now we just simply reread the whole (small) database
+     * each time, since changes happen so seldom (and we need to have the
+     * code for reading the whole thing anyway, for other cases).
+     */
     env->rep_handle->gmdb_dirty = TRUE;
 
     *lsnp = argp->prev_lsn;

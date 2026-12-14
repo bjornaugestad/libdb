@@ -105,11 +105,11 @@ int __db_getulong(DB_ENV *dbenv, const char *progname, char *p, u_long min, u_lo
     }
 
     /*
-	 * We allow a 0 to substitute as a max value for ULONG_MAX because
-	 * 1) accepting only a 0 value is unlikely to be necessary, and 2)
-	 * we don't want callers to have to use ULONG_MAX explicitly, as it
-	 * may not exist on all platforms.
-	 */
+     * We allow a 0 to substitute as a max value for ULONG_MAX because
+     * 1) accepting only a 0 value is unlikely to be necessary, and 2)
+     * we don't want callers to have to use ULONG_MAX explicitly, as it
+     * may not exist on all platforms.
+     */
     if (max != 0 && val > max) {
         if (dbenv == NULL)
             fprintf(stderr,

@@ -45,11 +45,11 @@ void __db_idspace(uint32_t *inuse, int n, uint32_t *minp, uint32_t *maxp)
     /* A single locker ID is a special case. */
     if (n == 1) {
         /*
-		 * If the single item in use is the last one in the range,
-		 * then we've got to perform wrap which means that we set
-		 * the min to the minimum ID, which is what we came in with,
-		 * so we don't do anything.
-		 */
+         * If the single item in use is the last one in the range,
+         * then we've got to perform wrap which means that we set
+         * the min to the minimum ID, which is what we came in with,
+         * so we don't do anything.
+         */
         if (inuse[0] != *maxp)
             *minp = inuse[0];
         *maxp = inuse[0] - 1;

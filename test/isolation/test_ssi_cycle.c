@@ -243,21 +243,21 @@ static int cyc_write(DB_TXN *txn, int key, uint64_t stamp)
     DBT k, d;
     char kb[16];
     /*
-	 * The value is the 8-byte stamp followed by padding.  The padding
-	 * exists only to control records-per-leaf: SSI tracks rw-conflicts at
-	 * PAGE granularity, so for the workload to generate a write skew that
-	 * COMMITS under plain SI (the anti-vacuity requirement), the read key
-	 * and the write key of two conflicting txns must sit on DIFFERENT leaf
-	 * pages -- otherwise they collide on the page write lock and the
-	 * deadlock detector serialises them (ordinary 2PL, not an SI anomaly).
-	 * A ~1 KB value at a 4 KB page gives ~3 records/leaf, so numerically
-	 * spread keys land on different leaves.  Smaller values => more
-	 * records/leaf => more false page sharing (see SSI-FALSE-ABORT).
-	 *
-	 * THREAD-LOCAL: the buffer backs the DBT passed to db->put, so a shared
-	 * static would be raced by concurrent writers and corrupt the stored
-	 * stamp (a reader would then see a value no txn wrote -- an orphan tag).
-	 */
+     * The value is the 8-byte stamp followed by padding.  The padding
+     * exists only to control records-per-leaf: SSI tracks rw-conflicts at
+     * PAGE granularity, so for the workload to generate a write skew that
+     * COMMITS under plain SI (the anti-vacuity requirement), the read key
+     * and the write key of two conflicting txns must sit on DIFFERENT leaf
+     * pages -- otherwise they collide on the page write lock and the
+     * deadlock detector serialises them (ordinary 2PL, not an SI anomaly).
+     * A ~1 KB value at a 4 KB page gives ~3 records/leaf, so numerically
+     * spread keys land on different leaves.  Smaller values => more
+     * records/leaf => more false page sharing (see SSI-FALSE-ABORT).
+     *
+     * THREAD-LOCAL: the buffer backs the DBT passed to db->put, so a shared
+     * static would be raced by concurrent writers and corrupt the stored
+     * stamp (a reader would then see a value no txn wrote -- an orphan tag).
+     */
     static __thread char buf[8192];
     int vlen;
 
@@ -328,16 +328,16 @@ static void *cyc_worker(void *vp)
         tag = cyc_make_tag(wa->id, ++local);
 
         /*
-		 * Pick the write keys first, then read keys DISJOINT from them.
-		 * Write skew -- the canonical SI anomaly SSI must prevent -- is
-		 * exactly "T writes only what other txns merely READ": if a txn's
-		 * read set and write set overlapped, a reader-then-writer of the
-		 * same key would collide on the page WRITE lock and the deadlock
-		 * detector would serialise it (an ordinary 2PL outcome, not an SI
-		 * anomaly), and no rw-rw cycle would form.  Keeping R and W
-		 * disjoint is what lets plain SI admit the cycle the anti-vacuity
-		 * run needs -- and what makes the SSI run a real test.
-		 */
+         * Pick the write keys first, then read keys DISJOINT from them.
+         * Write skew -- the canonical SI anomaly SSI must prevent -- is
+         * exactly "T writes only what other txns merely READ": if a txn's
+         * read set and write set overlapped, a reader-then-writer of the
+         * same key would collide on the page WRITE lock and the deadlock
+         * detector would serialise it (an ordinary 2PL outcome, not an SI
+         * anomaly), and no rw-rw cycle would form.  Keeping R and W
+         * disjoint is what lets plain SI admit the cycle the anti-vacuity
+         * run needs -- and what makes the SSI run a real test.
+         */
         for (i = 0; i < nw; i++) {
             do {
                 wkeys[i] = (int)(rand_r(&seed) % (unsigned)cyc_keys);
@@ -372,9 +372,9 @@ static void *cyc_worker(void *vp)
             iso_die("txn_begin", rc);
         }
         /* Snapshot order: a monotonic counter read right after begin.
-		 * Lets the checker confirm two txns in a reported cycle actually
-		 * overlapped ([begin,commit] intervals intersect) -- a real
-		 * concurrent anomaly, not sequential txns mislabelled. */
+         * Lets the checker confirm two txns in a reported cycle actually
+         * overlapped ([begin,commit] intervals intersect) -- a real
+         * concurrent anomaly, not sequential txns mislabelled. */
         rec.begin_seq = atomic_fetch_add(&g_log->begin_seq, 1);
         op_rc = 0;
         /* Reads first (SSI's rw edges come from read-before-write). */
@@ -408,20 +408,20 @@ static void *cyc_worker(void *vp)
             continue;
         }
         /*
-		 * Commit UNDER the log lock and assign the commit-seq in the same
-		 * critical section.  This is essential for the oracle's
-		 * correctness: the per-key version order the checker uses is
-		 * commit_seq order, so commit_seq MUST be a faithful witness of
-		 * the order in which writes became durable/visible.  If the seq
-		 * were assigned after commit() returned (outside the lock), two
-		 * threads could commit in one order yet grab seqs in the other,
-		 * inverting a key's version order and manufacturing a FALSE cycle.
-		 * Holding the lock across commit()+fetch_add makes the two orders
-		 * identical.  It serialises only the brief commit-record write;
-		 * begins, reads, writes and SSI conflict detection all still run
-		 * concurrently, so the schedule under test stays genuinely
-		 * concurrent.
-		 */
+         * Commit UNDER the log lock and assign the commit-seq in the same
+         * critical section.  This is essential for the oracle's
+         * correctness: the per-key version order the checker uses is
+         * commit_seq order, so commit_seq MUST be a faithful witness of
+         * the order in which writes became durable/visible.  If the seq
+         * were assigned after commit() returned (outside the lock), two
+         * threads could commit in one order yet grab seqs in the other,
+         * inverting a key's version order and manufacturing a FALSE cycle.
+         * Holding the lock across commit()+fetch_add makes the two orders
+         * identical.  It serialises only the brief commit-record write;
+         * begins, reads, writes and SSI conflict detection all still run
+         * concurrently, so the schedule under test stays genuinely
+         * concurrent.
+         */
         pthread_mutex_lock(&g_log->lock);
         rc = txn->commit(txn, 0);
         if (rc == 0) {
@@ -596,9 +596,9 @@ static int cyc_check(long n, const char *label)
     }
 
     /*
-	 * 2. Per-key writer lists in commit_seq order.  Build (key -> list of
-	 * (commit_seq, txn)).  cyc_keys is small; use an array of dynamic lists.
-	 */
+     * 2. Per-key writer lists in commit_seq order.  Build (key -> list of
+     * (commit_seq, txn)).  cyc_keys is small; use an array of dynamic lists.
+     */
     {
         typedef struct {
             uint64_t seq;
@@ -668,12 +668,12 @@ static int cyc_check(long n, const char *label)
                     ADD_EDGE(producer, (int)i, EK_WR, key);
                 }
                 /*
-				 * rw edge: reader -> every writer of this key
-				 * whose version is NEWER than the one read.
-				 * "Newer" = larger commit_seq than the
-				 * producer's (or any writer at all, if the read
-				 * saw the initial load).
-				 */
+                 * rw edge: reader -> every writer of this key
+                 * whose version is NEWER than the one read.
+                 * "Newer" = larger commit_seq than the
+                 * producer's (or any writer at all, if the read
+                 * saw the initial load).
+                 */
                 for (w = 0; w < wn[key]; w++) {
                     if (wl[key][w].txn == (int)i)
                         continue;
@@ -737,7 +737,7 @@ static int cyc_check(long n, const char *label)
                                t->reads[q].key, (unsigned long long)t->reads[q].stamp, pr,
                                pr >= 0 ? (unsigned long long)g_log->txns[pr].commit_seq : 0ULL);
                         /* Orphan diagnostic: a real
-						 * tag that tm_get missed. */
+                         * tag that tm_get missed. */
                         if (pr < 0 && t->reads[q].stamp != 0) {
                             long z;
                             int found = -1;
@@ -835,10 +835,10 @@ static void cyc_load(void)
         if ((rc = cyc_write(NULL, k, 0)) != 0) /* stamp 0 = load */
             iso_die("initial load", rc);
     /*
-	 * Print the tree layout once, so the reader can see that the default
-	 * (CYC_VALPAD=200) really is several records across several leaves --
-	 * not the single-overflow-leaf layout the old 1500 default produced.
-	 */
+     * Print the tree layout once, so the reader can see that the default
+     * (CYC_VALPAD=200) really is several records across several leaves --
+     * not the single-overflow-leaf layout the old 1500 default produced.
+     */
     if (cyc_am == DB_BTREE) {
         static int reported = 0;
         DB_BTREE_STAT *bst;
@@ -979,11 +979,11 @@ static int cyc_selfcheck(void)
     int rc, rc1 = 0, rc2 = 0, serializable, ka, kb, i;
 
     /*
-	 * Two keys far enough apart to be on different leaf pages (SSI tracks
-	 * at page granularity; same-page keys would collide on the write lock
-	 * and deadlock instead of committing a skew).  Load the whole key space
-	 * so there are intervening leaves.
-	 */
+     * Two keys far enough apart to be on different leaf pages (SSI tracks
+     * at page granularity; same-page keys would collide on the write lock
+     * and deadlock instead of committing a skew).  Load the whole key space
+     * so there are intervening leaves.
+     */
     ka = 0;
     kb = cyc_keys > 2 ? cyc_keys / 2 : 1;
 
@@ -1008,12 +1008,12 @@ static int cyc_selfcheck(void)
         iso_die("t2 read A", rc);
 
     /*
-	 * BOTH write before EITHER commits (disjoint keys/pages, so no
-	 * ww-conflict), then both commit.  This is the true write-skew
-	 * interleaving: committing T1 fully before T2 even writes would leave
-	 * T2 with a snapshot now older than a committed version and BDB's MVCC
-	 * write path can refuse it -- not the anomaly we are demonstrating.
-	 */
+     * BOTH write before EITHER commits (disjoint keys/pages, so no
+     * ww-conflict), then both commit.  This is the true write-skew
+     * interleaving: committing T1 fully before T2 even writes would leave
+     * T2 with a snapshot now older than a committed version and BDB's MVCC
+     * write path can refuse it -- not the anomaly we are demonstrating.
+     */
     rc1 = cyc_write(t1, ka, tag1);
     rc2 = (rc1 == 0) ? cyc_write(t2, kb, tag2) : DB_LOCK_DEADLOCK;
     if (rc1 == 0)
@@ -1134,9 +1134,9 @@ int main(void)
     printf("%s\n", db_version(NULL, NULL, NULL));
 
     /*
-	 * Self-check mode: prove the oracle has teeth on a deterministic planted
-	 * skew before (or instead of) trusting the random workload's anti-vacuity.
-	 */
+     * Self-check mode: prove the oracle has teeth on a deterministic planted
+     * skew before (or instead of) trusting the random workload's anti-vacuity.
+     */
     if (geti("CYC_SELFCHECK", 0)) {
         int rc = cyc_selfcheck();
         (void)munmap(g_log, cyc_log_bytes(cap));
@@ -1177,15 +1177,15 @@ int main(void)
         return 0;
     } else {
         /*
-		 * SI mode is a diagnostic companion, NOT a hard gate.  At the
-		 * sound default (~1 record/leaf, see the page-MVCC note) a random
-		 * disjoint-key workload rarely commits an SI write skew — the
-		 * writes serialise on the page lock before a crossing pair can
-		 * both commit — so "no cycle" here is not a failure.  The
-		 * authoritative teeth (SI admits the anomaly, SSI prevents it)
-		 * live in the deterministic ssi_multiread_skew gate, which forces
-		 * the exact interleaving.  Report what SI did and succeed.
-		 */
+         * SI mode is a diagnostic companion, NOT a hard gate.  At the
+         * sound default (~1 record/leaf, see the page-MVCC note) a random
+         * disjoint-key workload rarely commits an SI write skew — the
+         * writes serialise on the page lock before a crossing pair can
+         * both commit — so "no cycle" here is not a failure.  The
+         * authoritative teeth (SI admits the anomaly, SSI prevents it)
+         * live in the deterministic ssi_multiread_skew gate, which forces
+         * the exact interleaving.  Report what SI did and succeed.
+         */
         if (any_cycle)
             printf("note (SI): plain snapshot isolation admitted a "
                    "cycle, as expected when the workload creates one.\n");

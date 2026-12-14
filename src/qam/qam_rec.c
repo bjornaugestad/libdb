@@ -109,10 +109,10 @@ int __qam_incfirst_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     }
 
     /*
-	 * Only move first_recno backwards so we pick up the aborted delete.
-	 * When going forward we need to be careful since
-	 * we may have bumped over a locked record.
-	 */
+     * Only move first_recno backwards so we pick up the aborted delete.
+     * When going forward we need to be careful since
+     * we may have bumped over a locked record.
+     */
     if (DB_UNDO(op)) {
         if (QAM_BEFORE_FIRST(meta, argp->recno)) {
             REC_DIRTY(mpf, ip, dbc->priority, &meta);
@@ -199,15 +199,15 @@ int __qam_mvptr_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
     cmp_p = LOG_COMPARE(&LSN(meta), &argp->metalsn);
 
     /*
-	 * Under normal circumstances, we never undo a movement of one of
-	 * the pointers.  Just move them along regardless of abort/commit.
-	 * When going forward we need to verify that this is really where
-	 * the pointer belongs.  A transaction may roll back and reinsert
-	 * a record that was missing at the time of this action.
-	 *
-	 * If we're undoing a truncate, we need to reset the pointers to
-	 * their state before the truncate.
-	 */
+     * Under normal circumstances, we never undo a movement of one of
+     * the pointers.  Just move them along regardless of abort/commit.
+     * When going forward we need to verify that this is really where
+     * the pointer belongs.  A transaction may roll back and reinsert
+     * a record that was missing at the time of this action.
+     *
+     * If we're undoing a truncate, we need to reset the pointers to
+     * their state before the truncate.
+     */
     if (DB_UNDO(op)) {
         if ((argp->opcode & QAM_TRUNCATE) && cmp_n <= 0) {
             REC_DIRTY(mpf, ip, dbc->priority, &meta);
@@ -336,12 +336,12 @@ int __qam_del_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
         F_SET(qp, QAM_VALID);
 
         /*
-		 * Move the LSN back to this point;  do not move it forward.
-		 * If we're in an abort, because we don't hold a page lock,
-		 * we could foul up a concurrent put.  Having too late an
-		 * LSN * is harmless in queue except when we're determining
-		 * what we need to roll forward during recovery.  [#2588]
-		 */
+         * Move the LSN back to this point;  do not move it forward.
+         * If we're in an abort, because we don't hold a page lock,
+         * we could foul up a concurrent put.  Having too late an
+         * LSN * is harmless in queue except when we're determining
+         * what we need to roll forward during recovery.  [#2588]
+         */
         if (cmp_n <= 0 && op == DB_TXN_BACKWARD_ROLL)
             LSN(pagep) = argp->lsn;
 
@@ -355,11 +355,11 @@ int __qam_del_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
         F_CLR(qp, QAM_VALID);
 
         /*
-		 * We only move the LSN forward during replication.
-		 * During recovery we could obscure an update from
-		 * a partially completed transaction while processing
-		 * a hot backup.  [#13823]
-		 */
+         * We only move the LSN forward during replication.
+         * During recovery we could obscure an update from
+         * a partially completed transaction while processing
+         * a hot backup.  [#13823]
+         */
         if (op == DB_TXN_APPLY)
             LSN(pagep) = *lsnp;
         if ((ret = __qam_fput(dbc, argp->pgno, pagep, dbc->priority)) != 0)
@@ -421,9 +421,9 @@ int __qam_delext_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
 
     if ((ret = __qam_fget(dbc, &argp->pgno, DB_REDO(op) ? 0 : DB_MPOOL_CREATE, &pagep)) != 0) {
         /*
-		 * If we are redoing a delete and the page is not there
-		 * we are done.
-		 */
+         * If we are redoing a delete and the page is not there
+         * we are done.
+         */
         if (DB_REDO(op) && (ret == DB_PAGE_NOTFOUND || ret == ENOENT))
             goto done;
         goto out;
@@ -451,12 +451,12 @@ int __qam_delext_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
             goto err;
 
         /*
-		 * Move the LSN back to this point;  do not move it forward.
-		 * If we're in an abort, because we don't hold a page lock,
-		 * we could foul up a concurrent put.  Having too late an
-		 * LSN is harmless in queue except when we're determining
-		 * what we need to roll forward during recovery.  [#2588]
-		 */
+         * Move the LSN back to this point;  do not move it forward.
+         * If we're in an abort, because we don't hold a page lock,
+         * we could foul up a concurrent put.  Having too late an
+         * LSN is harmless in queue except when we're determining
+         * what we need to roll forward during recovery.  [#2588]
+         */
         if (cmp_n <= 0 && op == DB_TXN_BACKWARD_ROLL)
             LSN(pagep) = argp->lsn;
 
@@ -469,11 +469,11 @@ int __qam_delext_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
         qp = QAM_GET_RECORD(file_dbp, pagep, argp->indx);
         F_CLR(qp, QAM_VALID);
         /*
-		 * We only move the LSN forward during replication.
-		 * During recovery we could obscure an update from
-		 * a partially completed transaction while processing
-		 * a hot backup.  [#13823]
-		 */
+         * We only move the LSN forward during replication.
+         * During recovery we could obscure an update from
+         * a partially completed transaction while processing
+         * a hot backup.  [#13823]
+         */
         if (op == DB_TXN_APPLY)
             LSN(pagep) = *lsnp;
         if ((ret = __qam_fput(dbc, argp->pgno, pagep, dbc->priority)) != 0)
@@ -525,9 +525,9 @@ int __qam_add_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
 
     if ((ret = __qam_fget(dbc, &argp->pgno, DB_UNDO(op) ? 0 : DB_MPOOL_CREATE, &pagep)) != 0) {
         /*
-		 * If we are undoing an append and the page is not there
-		 * we are done.
-		 */
+         * If we are undoing an append and the page is not there
+         * we are done.
+         */
         if (DB_UNDO(op) && (ret == DB_PAGE_NOTFOUND || ret == ENOENT))
             goto done;
         goto out;
@@ -564,11 +564,11 @@ int __qam_add_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
             if ((ret = __qam_pitem(dbc, pagep, argp->indx, argp->recno, &argp->data)) != 0)
                 goto err;
             /*
-			 * We only move the LSN forward during replication.
-			 * During recovery we could obscure an update from
-			 * a partially completed transaction while processing
-			 * a hot backup.  [#13823]
-			 */
+             * We only move the LSN forward during replication.
+             * During recovery we could obscure an update from
+             * a partially completed transaction while processing
+             * a hot backup.  [#13823]
+             */
             if (op == DB_TXN_APPLY) {
                 LSN(pagep) = *lsnp;
                 QAM_WAKEUP(dbc, ret);
@@ -576,10 +576,10 @@ int __qam_add_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
         }
     } else if (DB_UNDO(op)) {
         /*
-		 * Need to undo add
-		 *	If this was an overwrite, put old record back.
-		 *	Otherwise just clear the valid bit
-		 */
+         * Need to undo add
+         *	If this was an overwrite, put old record back.
+         *	Otherwise just clear the valid bit
+         */
         if (argp->olddata.size != 0) {
             QAM_DIRTY(dbc, pagep->pgno, &pagep);
             if ((ret = __qam_pitem(dbc, pagep, argp->indx, argp->recno, &argp->olddata)) != 0)
@@ -596,12 +596,12 @@ int __qam_add_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
         }
 
         /*
-		 * Move the LSN back to this point;  do not move it forward.
-		 * If we're in an abort, because we don't hold a page lock,
-		 * we could foul up a concurrent put.  Having too late an
-		 * LSN is harmless in queue except when we're determining
-		 * what we need to roll forward during recovery.  [#2588]
-		 */
+         * Move the LSN back to this point;  do not move it forward.
+         * If we're in an abort, because we don't hold a page lock,
+         * we could foul up a concurrent put.  Having too late an
+         * LSN is harmless in queue except when we're determining
+         * what we need to roll forward during recovery.  [#2588]
+         */
         if (cmp_n <= 0 && op == DB_TXN_BACKWARD_ROLL)
             LSN(pagep) = argp->lsn;
     }

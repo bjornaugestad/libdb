@@ -77,21 +77,21 @@ static int __txn_init(ENV *env, DB_TXNMGR *mgr)
     dbenv = env->dbenv;
 
     /*
-	 * Find the last checkpoint in the log.
-	 */
+     * Find the last checkpoint in the log.
+     */
     ZERO_LSN(last_ckp);
     if (LOGGING_ON(env)) {
         /*
-		 * The log system has already walked through the last
-		 * file.  Get the LSN of a checkpoint it may have found.
-		 */
+         * The log system has already walked through the last
+         * file.  Get the LSN of a checkpoint it may have found.
+         */
         if ((ret = __log_get_cached_ckp_lsn(env, &last_ckp)) != 0)
             return ret;
 
         /*
-		 * If that didn't work, look backwards from the beginning of
-		 * the last log file until we find the last checkpoint.
-		 */
+         * If that didn't work, look backwards from the beginning of
+         * the last log file until we find the last checkpoint.
+         */
         if (IS_ZERO_LSN(last_ckp) && (ret = __txn_findlastckp(env, &last_ckp, NULL)) != 0)
             return ret;
     }
@@ -105,16 +105,16 @@ static int __txn_init(ENV *env, DB_TXNMGR *mgr)
     memset(region, 0, sizeof(*region));
 
     /*
-	 * RFC 0015 S4: allocate the retained-MVCC-mutex cache while the region
-	 * allocator latch (mgr->reginfo.mtx_alloc) is still MUTEX_INVALID --
-	 * i.e. before we point it at mtx_regenv just below -- so __env_alloc's
-	 * MUTEX_REQUIRED check is satisfied exactly as it is for the primary
-	 * region allocation above.  Size it to the same transaction bound
-	 * __txn_region_size uses (tx_max, or DEF_MAX_TXNS when unset), which
-	 * bounds the live details and hence the live mvcc mutexes.
-	 * Best-effort: on failure the cache stays empty (free_mvcc_max 0) and
-	 * every writer allocs/frees its own mutex as before.
-	 */
+     * RFC 0015 S4: allocate the retained-MVCC-mutex cache while the region
+     * allocator latch (mgr->reginfo.mtx_alloc) is still MUTEX_INVALID --
+     * i.e. before we point it at mtx_regenv just below -- so __env_alloc's
+     * MUTEX_REQUIRED check is satisfied exactly as it is for the primary
+     * region allocation above.  Size it to the same transaction bound
+     * __txn_region_size uses (tx_max, or DEF_MAX_TXNS when unset), which
+     * bounds the live details and hence the live mvcc mutexes.
+     * Best-effort: on failure the cache stays empty (free_mvcc_max 0) and
+     * every writer allocs/frees its own mutex as before.
+     */
     region->free_mvcc_n = 0;
     region->free_mvcc_max = 0;
     region->free_mvcc_mtx = INVALID_ROFF;
@@ -130,27 +130,27 @@ static int __txn_init(ENV *env, DB_TXNMGR *mgr)
     }
 
     /*
-	 * mtx_region is normally aliased to the single env latch (mtx_regenv):
-	 * TXN_SYSTEM_LOCK, LOG_SYSTEM_LOCK and LOCK_SYSTEM_LOCK are then one
-	 * physical mutex (RFC 0015 §2).  M1 (DB_TXN_LATCH_SPLIT) was an
-	 * experiment to give the txn region its own mutex so txn_begin/txn_end
-	 * no longer serialise against __log_put.
-	 *
-	 * DISABLED: a metal A/B (test/bench/METAL-AB-2026-10.md) proved the
-	 * split both (a) LOSES ~31% throughput at high thread counts -- the
-	 * extra handoff costs more than the saved serialisation, the P12
-	 * admission-control lesson -- and worse (b) SIGSEGVs under concurrency
-	 * at t>=32.  The split moves txn_begin off mtx_regenv, but the hot path
-	 * __txn_begin_pp -> __env_set_state -> __env_alloc still mutates the
-	 * shared region free list (env_alloc.c:354 SH_TAILQ_REMOVE) that
-	 * mtx_regenv protected; a split-latch holder and an mtx_regenv holder
-	 * then corrupt it.  __env_alloc on the txn path is NOT rare (every
-	 * txn_begin reaches it via THREAD_ACTIVE tracking), so the nested-under-
-	 * mtx_region allocator-latch argument above does not hold.  The switch
-	 * is kept inert so a future, correct split (one that keeps __env_alloc
-	 * serialised, or moves THREAD_ACTIVE off the region heap) can reuse the
-	 * plumbing; turning it on now would enable a known crash.
-	 */
+     * mtx_region is normally aliased to the single env latch (mtx_regenv):
+     * TXN_SYSTEM_LOCK, LOG_SYSTEM_LOCK and LOCK_SYSTEM_LOCK are then one
+     * physical mutex (RFC 0015 §2).  M1 (DB_TXN_LATCH_SPLIT) was an
+     * experiment to give the txn region its own mutex so txn_begin/txn_end
+     * no longer serialise against __log_put.
+     *
+     * DISABLED: a metal A/B (test/bench/METAL-AB-2026-10.md) proved the
+     * split both (a) LOSES ~31% throughput at high thread counts -- the
+     * extra handoff costs more than the saved serialisation, the P12
+     * admission-control lesson -- and worse (b) SIGSEGVs under concurrency
+     * at t>=32.  The split moves txn_begin off mtx_regenv, but the hot path
+     * __txn_begin_pp -> __env_set_state -> __env_alloc still mutates the
+     * shared region free list (env_alloc.c:354 SH_TAILQ_REMOVE) that
+     * mtx_regenv protected; a split-latch holder and an mtx_regenv holder
+     * then corrupt it.  __env_alloc on the txn path is NOT rare (every
+     * txn_begin reaches it via THREAD_ACTIVE tracking), so the nested-under-
+     * mtx_region allocator-latch argument above does not hold.  The switch
+     * is kept inert so a future, correct split (one that keeps __env_alloc
+     * serialised, or moves THREAD_ACTIVE off the region heap) can reuse the
+     * plumbing; turning it on now would enable a known crash.
+     */
     if (getenv("DB_TXN_LATCH_SPLIT") != NULL) {
         __db_errx(env,
                   DB_STR("5317", "DB_TXN_LATCH_SPLIT is disabled: the latch split corrupts the "
@@ -217,10 +217,10 @@ int __txn_findlastckp(ENV *env, DB_LSN *lsnp, DB_LSN *max_lsn)
         if ((ret = __logc_get(logc, &lsn, &dbt, DB_LAST)) != 0)
             goto err;
         /*
-		 * Twiddle the last LSN so it points to the beginning of the
-		 * last file; we know there's no checkpoint after that, since
-		 * the log system already looked there.
-		 */
+         * Twiddle the last LSN so it points to the beginning of the
+         * last file; we know there's no checkpoint after that, since
+         * the log system already looked there.
+         */
         lsn.offset = 0;
     }
 
@@ -240,9 +240,9 @@ err:
         ret = t_ret;
 
     /*
-	 * Not finding a checkpoint is not an error;  there may not exist
-	 * one in the log.
-	 */
+     * Not finding a checkpoint is not an error;  there may not exist
+     * one in the log.
+     */
     return ((ret == 0 || ret == DB_NOTFOUND) ? 0 : ret);
 }
 
@@ -265,16 +265,16 @@ int __txn_env_refresh(ENV *env)
     reginfo = &mgr->reginfo;
 
     /*
-	 * This function can only be called once per process (i.e., not
-	 * once per thread), so no synchronization is required.
-	 *
-	 * The caller is probably doing something wrong if close is called with
-	 * active transactions.  Try and abort any active transactions that are
-	 * not prepared, but it's quite likely the aborts will fail because
-	 * recovery won't find open files.  If we can't abort any of the
-	 * unprepared transaction, panic, we have to run recovery to get back
-	 * to a known state.
-	 */
+     * This function can only be called once per process (i.e., not
+     * once per thread), so no synchronization is required.
+     *
+     * The caller is probably doing something wrong if close is called with
+     * active transactions.  Try and abort any active transactions that are
+     * not prepared, but it's quite likely the aborts will fail because
+     * recovery won't find open files.  If we can't abort any of the
+     * unprepared transaction, panic, we have to run recovery to get back
+     * to a known state.
+     */
     aborted = 0;
     if (TAILQ_FIRST(&mgr->txn_chain) != NULL) {
         while ((txn = TAILQ_FIRST(&mgr->txn_chain)) != NULL) {
@@ -313,18 +313,18 @@ int __txn_env_refresh(ENV *env)
     if (F_ISSET(env, ENV_PRIVATE)) {
         reginfo->mtx_alloc = MUTEX_INVALID;
         /*
-		 * RFC 0015 S4: MVCC-writer mutexes retained in the region cache
-		 * (see __txn_mvcc_mtx_free) are not attached to any detail, so
-		 * release them before the region goes away -- otherwise each one
-		 * orphans a slot in the mutex region, a BOUNDED pool
-		 * (mut_region.c:78 enforces dbenv->mutex_max).  Only the
-		 * ENV_PRIVATE arm does this, for the same reason
-		 * __lock_env_refresh gives: a shared region outlives this
-		 * process, so its cached mutexes stay for the next attacher and
-		 * freeing them here would corrupt a live region.  Done after
-		 * clearing mtx_alloc, as __lock_env_refresh does, so
-		 * __env_alloc_free's MUTEX_REQUIRED check is a no-op.
-		 */
+         * RFC 0015 S4: MVCC-writer mutexes retained in the region cache
+         * (see __txn_mvcc_mtx_free) are not attached to any detail, so
+         * release them before the region goes away -- otherwise each one
+         * orphans a slot in the mutex region, a BOUNDED pool
+         * (mut_region.c:78 enforces dbenv->mutex_max).  Only the
+         * ENV_PRIVATE arm does this, for the same reason
+         * __lock_env_refresh gives: a shared region outlives this
+         * process, so its cached mutexes stay for the next attacher and
+         * freeing them here would corrupt a live region.  Done after
+         * clearing mtx_alloc, as __lock_env_refresh does, so
+         * __env_alloc_free's MUTEX_REQUIRED check is a no-op.
+         */
         {
             DB_TXNREGION *fregion;
             db_mutex_t *mv;
@@ -359,9 +359,9 @@ int __txn_env_refresh(ENV *env)
 uint32_t __txn_region_mutex_count(ENV *env)
 {
     /*
-	 * We need  a mutex for DB_TXNMGR structure, two mutexes for
-	 * the DB_TXNREGION structure.
-	 */
+     * We need  a mutex for DB_TXNMGR structure, two mutexes for
+     * the DB_TXNREGION structure.
+     */
     return 1 + 2;
 }
 /*
@@ -396,12 +396,12 @@ size_t __txn_region_size(ENV *env)
     dbenv = env->dbenv;
 
     /*
-	 * Make the region large enough to hold the primary transaction region
-	 * structure, txn_init transaction detail structures, txn_init chunks of
-	 * overhead required by the underlying shared region allocator for each
-	 * chunk of memory, txn_max transaction names, at an average of 20
-	 * bytes each, and 10KB for safety.
-	 */
+     * Make the region large enough to hold the primary transaction region
+     * structure, txn_init transaction detail structures, txn_init chunks of
+     * overhead required by the underlying shared region allocator for each
+     * chunk of memory, txn_max transaction names, at an average of 20
+     * bytes each, and 10KB for safety.
+     */
     s = sizeof(DB_TXNREGION) + dbenv->tx_init * (sizeof(TXN_DETAIL) + __env_alloc_overhead() + 20) +
         10 * 1024;
     return s;
@@ -532,13 +532,13 @@ int __txn_reap_si_details(ENV *env)
         if (!F_ISSET(td, TXN_DTL_SNAPSHOT))
             continue;
         /*
-		 * Re-test and claim under mvcc_mtx: mvcc_ref is only stable
-		 * under it, and the claim has to exclude __txn_remove_buffer,
-		 * which holds only that mutex.  A read-only committed reader
-		 * never allocated one (MUTEX_INVALID); then MUTEX_LOCK is a
-		 * no-op and TXN_SYSTEM_LOCK alone is the serializer, which is
-		 * all __txn_end holds for that case too.
-		 */
+         * Re-test and claim under mvcc_mtx: mvcc_ref is only stable
+         * under it, and the claim has to exclude __txn_remove_buffer,
+         * which holds only that mutex.  A read-only committed reader
+         * never allocated one (MUTEX_INVALID); then MUTEX_LOCK is a
+         * no-op and TXN_SYSTEM_LOCK alone is the serializer, which is
+         * all __txn_end holds for that case too.
+         */
         mvcc_mtx = td->mvcc_mtx;
         MUTEX_LOCK(env, mvcc_mtx);
         free_it =
@@ -552,15 +552,15 @@ int __txn_reap_si_details(ENV *env)
         SH_TAILQ_REMOVE(&region->mvcc_txn, td, links, __txn_detail);
         STAT_DEC(env, txn, nsnapshot, region->stat.st_nsnapshot, td->txnid);
         /*
-		 * Release the detail's MVCC mutex before freeing the detail --
-		 * otherwise the slot is leaked for the life of the environment
-		 * and repetition exhausts the mutex region (a later valid
-		 * operation then gets ENOMEM).  RFC 0015 S4 retains it in the
-		 * region cache (__txn_mvcc_mtx_free) instead of freeing, under
-		 * the TXN_SYSTEM_LOCK we already hold -- matching __txn_end.
-		 * Safe to release now: we hold the claim, mvcc_ref is 0, and
-		 * the detail is off every list.
-		 */
+         * Release the detail's MVCC mutex before freeing the detail --
+         * otherwise the slot is leaked for the life of the environment
+         * and repetition exhausts the mutex region (a later valid
+         * operation then gets ENOMEM).  RFC 0015 S4 retains it in the
+         * region cache (__txn_mvcc_mtx_free) instead of freeing, under
+         * the TXN_SYSTEM_LOCK we already hold -- matching __txn_end.
+         * Safe to release now: we hold the claim, mvcc_ref is 0, and
+         * the detail is off every list.
+         */
         if ((t_ret = __txn_mvcc_mtx_free(env, region, &td->mvcc_mtx)) != 0 && ret == 0)
             ret = t_ret;
         __env_alloc_free(&mgr->reginfo, td);
@@ -654,17 +654,17 @@ int __txn_remove_buffer(ENV *env, TXN_DETAIL *td, db_mutex_t hash_mtx)
     DB_ASSERT(env, td->mvcc_ref > 0);
 
     /*
-	 * We free the transaction detail here only if this is the last
-	 * reference and td is on the list of committed snapshot transactions
-	 * with active pages.
-	 *
-	 * Claim the free by clearing TXN_DTL_SNAPSHOT here, while mvcc_mtx is
-	 * still held: __txn_reap_si_details tests the same predicate and takes
-	 * the same claim under this mutex, so exactly one of us frees the
-	 * detail.  Claiming later (under TXN_SYSTEM_LOCK, which we cannot hold
-	 * yet -- hash_mtx must be dropped first) would leave a window in which
-	 * the reaper frees td and we then touch freed region memory.
-	 */
+     * We free the transaction detail here only if this is the last
+     * reference and td is on the list of committed snapshot transactions
+     * with active pages.
+     *
+     * Claim the free by clearing TXN_DTL_SNAPSHOT here, while mvcc_mtx is
+     * still held: __txn_reap_si_details tests the same predicate and takes
+     * the same claim under this mutex, so exactly one of us frees the
+     * detail.  Claiming later (under TXN_SYSTEM_LOCK, which we cannot hold
+     * yet -- hash_mtx must be dropped first) would leave a window in which
+     * the reaper frees td and we then touch freed region memory.
+     */
     need_free =
         (--td->mvcc_ref == 0) && F_ISSET(td, TXN_DTL_SNAPSHOT) && atomic_read(&td->si_ref) == 0;
     if (need_free)

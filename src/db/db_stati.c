@@ -156,9 +156,9 @@ int __db_stat_print_pp(DB *dbp, uint32_t flags)
     DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->stat_print");
 
     /*
-	 * !!!
-	 * The actual argument checking is simple, do it inline.
-	 */
+     * !!!
+     * The actual argument checking is simple, do it inline.
+     */
     if ((ret = __db_fchk(env, "DB->stat_print", flags, DB_FAST_STAT | DB_STAT_ALL)) != 0)
         return ret;
 

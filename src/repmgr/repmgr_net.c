@@ -105,10 +105,10 @@ int __repmgr_connect(ENV *env, repmgr_netaddr_t *netaddr, REPMGR_CONNECTION **co
         return ret;
 
     /*
-	 * Try each address on the list, until success.  Note that if several
-	 * addresses on the list produce retryable error, we can only pass back
-	 * to our caller the last one.
-	 */
+     * Try each address on the list, until success.  Note that if several
+     * addresses on the list produce retryable error, we can only pass back
+     * to our caller the last one.
+     */
     for (ai = ai0; ai != NULL; ai = ai->ai_next) {
         switch ((ret = __repmgr_start_connect(env, &sock, ai, &err))) {
         case 0:
@@ -184,25 +184,25 @@ static int __repmgr_propose_version(ENV *env, REPMGR_CONNECTION *conn)
     my_addr = &SITE_FROM_EID(db_rep->self_eid)->net_addr;
 
     /*
-	 * In repmgr wire protocol version 1, a handshake message had a rec part
-	 * that looked like this:
-	 *
-	 *  +-----------------+----+
-	 *  |  host name ...  | \0 |
-	 *  +-----------------+----+
-	 *
-	 * To ensure its own sanity, the old repmgr would write a NUL into the
-	 * last byte of a received message, and then use normal C library string
-	 * operations (e.g., strlen, strcpy).
-	 *
-	 * Now, a version proposal has a rec part that looks like this:
-	 *
-	 *  +-----------------+----+------------------+------+
-	 *  |  host name ...  | \0 |  extra info ...  |  \0  |
-	 *  +-----------------+----+------------------+------+
-	 *
-	 * The "extra info" contains the version parameters, in marshaled form.
-	 */
+     * In repmgr wire protocol version 1, a handshake message had a rec part
+     * that looked like this:
+     *
+     *  +-----------------+----+
+     *  |  host name ...  | \0 |
+     *  +-----------------+----+
+     *
+     * To ensure its own sanity, the old repmgr would write a NUL into the
+     * last byte of a received message, and then use normal C library string
+     * operations (e.g., strlen, strcpy).
+     *
+     * Now, a version proposal has a rec part that looks like this:
+     *
+     *  +-----------------+----+------------------+------+
+     *  |  host name ...  | \0 |  extra info ...  |  \0  |
+     *  +-----------------+----+------------------+------+
+     *
+     * The "extra info" contains the version parameters, in marshaled form.
+     */
 
     hostname_len = strlen(my_addr->host);
     rec_length = hostname_len + 1 + __REPMGR_VERSION_PROPOSAL_SIZE + 1;
@@ -252,19 +252,19 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
     LOCK_MUTEX(db_rep->mutex);
 
     /*
-	 * If we're already "stopped", we can't send anything.  This covers the
-	 * case where a bulk buffer is flushed at env close, or perhaps an
-	 * unexpected __repmgr_thread_failure.
-	 */
+     * If we're already "stopped", we can't send anything.  This covers the
+     * case where a bulk buffer is flushed at env close, or perhaps an
+     * unexpected __repmgr_thread_failure.
+     */
     if (db_rep->repmgr_status == stopped) {
         ret = DB_REP_UNAVAIL;
         goto out;
     }
 
     /*
-	 * Check whether we need to refresh our site address information with
-	 * more recent updates from shared memory.
-	 */
+     * Check whether we need to refresh our site address information with
+     * more recent updates from shared memory.
+     */
     if (rep->siteinfo_seq > db_rep->siteinfo_seq && (ret = __repmgr_sync_siteaddr(env)) != 0)
         goto out;
 
@@ -276,19 +276,19 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
         DB_ASSERT(env, IS_KNOWN_REMOTE_SITE(eid));
 
         /*
-		 * Since repmgr's simple c2c implementation doesn't truly manage
-		 * staged synchronization it doesn't work well with master
-		 * leases.  So, disable it during the time when a new master may
-		 * be trying to establish its first set of lease grants.
-		 */
+         * Since repmgr's simple c2c implementation doesn't truly manage
+         * staged synchronization it doesn't work well with master
+         * leases.  So, disable it during the time when a new master may
+         * be trying to establish its first set of lease grants.
+         */
         if (IS_USING_LEASES(env) && !rep->stat.st_startup_complete)
             LF_CLR(DB_REP_ANYWHERE);
         /*
-		 * If this is a request that can be sent anywhere, then see if
-		 * we can send it to our peer (to save load on the master), but
-		 * not if it's a rerequest, 'cuz that likely means we tried this
-		 * already and failed.
-		 */
+         * If this is a request that can be sent anywhere, then see if
+         * we can send it to our peer (to save load on the master), but
+         * not if it's a rerequest, 'cuz that likely means we tried this
+         * already and failed.
+         */
         if ((flags & (DB_REP_ANYWHERE | DB_REP_REREQUEST)) == DB_REP_ANYWHERE &&
             (site = __repmgr_find_available_peer(env)) != NULL) {
             VPRINT(env, (env, DB_VERB_REPMGR_MISC, "sending request to peer"));
@@ -299,30 +299,30 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
         }
 
         /*
-		 * In case the connection is clogged up and we have to wait for
-		 * space on the output queue, how long shall we wait?  We could
-		 * of course create a new timeout configuration type, so that
-		 * the application could set it directly.  But that would start
-		 * to overwhelm the user with too many choices to think about.
-		 * We already have an ACK timeout, which is the user's estimate
-		 * of how long it should take to send a message to the client,
-		 * have it be processed, and return a message back to us.  We
-		 * multiply that by the queue size, because that's how many
-		 * messages have to be swallowed up by the client before we're
-		 * able to start sending again (at least to a rough
-		 * approximation).
-		 */
+         * In case the connection is clogged up and we have to wait for
+         * space on the output queue, how long shall we wait?  We could
+         * of course create a new timeout configuration type, so that
+         * the application could set it directly.  But that would start
+         * to overwhelm the user with too many choices to think about.
+         * We already have an ACK timeout, which is the user's estimate
+         * of how long it should take to send a message to the client,
+         * have it be processed, and return a message back to us.  We
+         * multiply that by the queue size, because that's how many
+         * messages have to be swallowed up by the client before we're
+         * able to start sending again (at least to a rough
+         * approximation).
+         */
         maxblock = OUT_QUEUE_LIMIT *
                    (rep->ack_timeout == 0 ? DB_REPMGR_DEFAULT_ACK_TIMEOUT : rep->ack_timeout);
 
         /*
-		 * Assign the conn struct pointer to a local variable ("conn"),
-		 * because the pointer in the site struct (ref.conn.in or
-		 * ref.conn.out) could get clobbered if the connection gets
-		 * busted in another thread during our send_one() call.  That
-		 * could happen if the outgoing half of the connection is
-		 * clogged and we decide to await_drain().
-		 */
+         * Assign the conn struct pointer to a local variable ("conn"),
+         * because the pointer in the site struct (ref.conn.in or
+         * ref.conn.out) could get clobbered if the connection gets
+         * busted in another thread during our send_one() call.  That
+         * could happen if the outgoing half of the connection is
+         * clogged and we decide to await_drain().
+         */
 #undef SEND_ONE_CONNECTION
 #define SEND_ONE_CONNECTION(c)                                                                     \
     do {                                                                                           \
@@ -347,29 +347,29 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
     }
 
     /*
-	 * Traditionally, each ack policy determines how many acks are needed to
-	 * constitute successful durability.  We would simply wait until we
-	 * collected that many acks, and if we got them it was success, or if we
-	 * timed out it was failure.  And if we knew from the start that we
-	 * hadn't even sent the message to enough sites to meet the "needed"
-	 * threshold, then there was no point in waiting.
-	 *     It's a different story for the ALL_AVAILABLE policy.  There the
-	 * decision to continue awaiting more acks is decoupled from the
-	 * durability question: we want to wait until we get acks from all sites
-	 * we sent to (though still within the timeout limit).
-	 *     So now we have to think of "needed" in a slightly more general
-	 * way: it's the threshold that controls how many acks we keep waiting
-	 * for.  It's usually still also controls the determination of the
-	 * durability result; except not for ALL_AVAILABLE.
-	 */
+     * Traditionally, each ack policy determines how many acks are needed to
+     * constitute successful durability.  We would simply wait until we
+     * collected that many acks, and if we got them it was success, or if we
+     * timed out it was failure.  And if we knew from the start that we
+     * hadn't even sent the message to enough sites to meet the "needed"
+     * threshold, then there was no point in waiting.
+     *     It's a different story for the ALL_AVAILABLE policy.  There the
+     * decision to continue awaiting more acks is decoupled from the
+     * durability question: we want to wait until we get acks from all sites
+     * we sent to (though still within the timeout limit).
+     *     So now we have to think of "needed" in a slightly more general
+     * way: it's the threshold that controls how many acks we keep waiting
+     * for.  It's usually still also controls the determination of the
+     * durability result; except not for ALL_AVAILABLE.
+     */
     if (LF_ISSET(DB_REP_PERMANENT)) {
         /* Adjust so as not to count the local site, which is master. */
         nclients = db_rep->region->config_nsites - 1;
 
         /*
-		 * When doing membership DB changes, avoid some impossible
-		 * situations.
-		 */
+         * When doing membership DB changes, avoid some impossible
+         * situations.
+         */
         policy = rep->perm_policy;
         switch (db_rep->active_gmdb_update) {
         case gmdb_primary:
@@ -413,10 +413,10 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
 
         case DB_REPMGR_ACKS_ALL_PEERS:
             /*
-			 * Too hard to figure out "needed", since we're not
-			 * keeping track of how many peers we have; so just skip
-			 * the optimization in this case.
-			 */
+             * Too hard to figure out "needed", since we're not
+             * keeping track of how many peers we have; so just skip
+             * the optimization in this case.
+             */
             needed = 1;
             available = npeers_sent;
             break;
@@ -424,36 +424,36 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
         case DB_REPMGR_ACKS_QUORUM:
         case DB_REPMGR_ACKS_ALL_AVAILABLE:
             /*
-			 * The minimum number of acks necessary to ensure that
-			 * the transaction is durable if an election is held.
-			 *
-			 * Unless instructed otherwise, our special handling for
-			 * 2-site groups means that a client that loses contact
-			 * with the master elects itself master (even though
-			 * that doesn't constitute a majority).  In order to
-			 * provide the expected guarantee implied by the
-			 * definition of "quorum" we have to fudge the ack
-			 * calculation in this case: specifically, we need to
-			 * make sure that the client has received it in order
-			 * for us to consider it "perm".  Thus, if nclients is
-			 * 1, needed should be 1.
-			 *
-			 * While we're at it, if nclients is 0 (a nascent
-			 * "group" consisting of nothing but a master), surely
-			 * the number of acks we need should be 0.
-			 *
-			 * Note that turning the usual strict behavior back on
-			 * in a 2-site group results in "0" as the number of
-			 * clients needed to ack a txn in order for it to have
-			 * arrived at a quorum.  This is the correct result,
-			 * strange as it may seem!  This may well mean that in a
-			 * 2-site group the QUORUM policy is rarely the right
-			 * choice.
-			 *
-			 * When a GMDB update adds the second site, force
-			 * "strict" behavior: in that case nsites is 2, but the
-			 * new site is not yet allowed to contribute an ack.
-			 */
+             * The minimum number of acks necessary to ensure that
+             * the transaction is durable if an election is held.
+             *
+             * Unless instructed otherwise, our special handling for
+             * 2-site groups means that a client that loses contact
+             * with the master elects itself master (even though
+             * that doesn't constitute a majority).  In order to
+             * provide the expected guarantee implied by the
+             * definition of "quorum" we have to fudge the ack
+             * calculation in this case: specifically, we need to
+             * make sure that the client has received it in order
+             * for us to consider it "perm".  Thus, if nclients is
+             * 1, needed should be 1.
+             *
+             * While we're at it, if nclients is 0 (a nascent
+             * "group" consisting of nothing but a master), surely
+             * the number of acks we need should be 0.
+             *
+             * Note that turning the usual strict behavior back on
+             * in a 2-site group results in "0" as the number of
+             * clients needed to ack a txn in order for it to have
+             * arrived at a quorum.  This is the correct result,
+             * strange as it may seem!  This may well mean that in a
+             * 2-site group the QUORUM policy is rarely the right
+             * choice.
+             *
+             * When a GMDB update adds the second site, force
+             * "strict" behavior: in that case nsites is 2, but the
+             * new site is not yet allowed to contribute an ack.
+             */
             if (nclients > 1 || FLD_ISSET(db_rep->region->config, REP_C_2SITE_STRICT) ||
                 db_rep->active_gmdb_update == gmdb_primary)
                 quorum = nclients / 2;
@@ -473,16 +473,16 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
                 available = npeers_sent;
                 if (npeers_sent < quorum && !missed_peer) {
                     /*
-					 * If we sent to all peers, it doesn't
-					 * matter how few there were.  This
-					 * derives from the definition of the
-					 * QUORUM policy: no possible subsequent
-					 * election can fail to include the
-					 * transaction.  If all electable sites
-					 * have the transaction, then it can't
-					 * be lost in an election, no matter how
-					 * few there are.
-					 */
+                     * If we sent to all peers, it doesn't
+                     * matter how few there were.  This
+                     * derives from the definition of the
+                     * QUORUM policy: no possible subsequent
+                     * election can fail to include the
+                     * transaction.  If all electable sites
+                     * have the transaction, then it can't
+                     * be lost in an election, no matter how
+                     * few there are.
+                     */
                     needed = npeers_sent;
                 }
             }
@@ -494,18 +494,18 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
         }
         if (policy != DB_REPMGR_ACKS_ALL_AVAILABLE) {
             /*
-			 * Skip the waiting if it is unnecessary, or if it would
-			 * be futile.  For most ack policies, these decisions
-			 * are straightforward, and can be computed in the
-			 * following generic way.  For ALL_AVAILABLE, skipping
-			 * is also possible, but it is decided earlier (above,
-			 * inside the "switch" statement).
-			 *
-			 * Note that for ALL, there is a surprising side-effect
-			 * if even one client is down.  It will not wait for
-			 * any acks and the running clients can fall further
-			 * and further behind the master.
-			 */
+             * Skip the waiting if it is unnecessary, or if it would
+             * be futile.  For most ack policies, these decisions
+             * are straightforward, and can be computed in the
+             * following generic way.  For ALL_AVAILABLE, skipping
+             * is also possible, but it is decided earlier (above,
+             * inside the "switch" statement).
+             *
+             * Note that for ALL, there is a surprising side-effect
+             * if even one client is down.  It will not wait for
+             * any acks and the running clients can fall further
+             * and further behind the master.
+             */
             if (needed == 0)
                 goto out;
             if (available < needed) {
@@ -533,20 +533,20 @@ out:
             switch (db_rep->active_gmdb_update) {
             case none:
                 /*
-				 * Fire perm-failed event to the application as
-				 * usual; no other bookkeeping needed here.
-				 */
+                 * Fire perm-failed event to the application as
+                 * usual; no other bookkeeping needed here.
+                 */
                 STAT(db_rep->region->mstat.st_perm_failed++);
                 DB_EVENT(env, DB_EVENT_REP_PERM_FAILED, NULL);
                 break;
             case gmdb_primary:
                 /*
-				 * Since this is a membership DB operation,
-				 * refrain from bothering the application about
-				 * it (with an event that it wouldn't be
-				 * expecting), and make a note of the failure so
-				 * we can resolve it later.
-				 */
+                 * Since this is a membership DB operation,
+                 * refrain from bothering the application about
+                 * it (with an event that it wouldn't be
+                 * expecting), and make a note of the failure so
+                 * we can resolve it later.
+                 */
                 db_rep->limbo_failure = *lsnp;
                 /* FALLTHROUGH */
             case gmdb_secondary:
@@ -558,15 +558,15 @@ out:
             }
         } else if (db_rep->limbo_resolution_needed) {
             /*
-			 * A previous membership DB operation failed, leaving us
-			 * "in limbo", but now some perm operation has completed
-			 * successfully.  Since the ack of any txn implies ack
-			 * of all txns that occur before it (in LSN order), we
-			 * now know that the previous failure can be resolved.
-			 * We can't do it here in this thread, so put a request
-			 * on the message processing queue to have it handled
-			 * later.
-			 */
+             * A previous membership DB operation failed, leaving us
+             * "in limbo", but now some perm operation has completed
+             * successfully.  Since the ack of any txn implies ack
+             * of all txns that occur before it (in LSN order), we
+             * now know that the previous failure can be resolved.
+             * We can't do it here in this thread, so put a request
+             * on the message processing queue to have it handled
+             * later.
+             */
             db_rep->durable_lsn = *lsnp;
             RPRINT(env, (env, DB_VERB_REPMGR_MISC,
                          "perm success [%lu][%lu] with limbo resolution needed", (u_long)lsnp->file,
@@ -654,12 +654,12 @@ int __repmgr_send_broadcast(ENV *env, u_int type, const DBT *control, const DBT 
     rep = db_rep->region;
 
     /*
-	 * Sending a broadcast is quick, because we allow no blocking.  So it
-	 * shouldn't much matter.  But just in case, take the timestamp before
-	 * sending, so that if anything we err on the side of keeping clients
-	 * placated (i.e., possibly sending a heartbeat slightly more frequently
-	 * than necessary).
-	 */
+     * Sending a broadcast is quick, because we allow no blocking.  So it
+     * shouldn't much matter.  But just in case, take the timestamp before
+     * sending, so that if anything we err on the side of keeping clients
+     * placated (i.e., possibly sending a heartbeat slightly more frequently
+     * than necessary).
+     */
     __os_gettime(env, &db_rep->last_bcast, 1);
 
     msg.iovecs = &iovecs;
@@ -674,11 +674,11 @@ int __repmgr_send_broadcast(ENV *env, u_int type, const DBT *control, const DBT 
         site = SITE_FROM_EID(eid);
 
         /*
-		 * Exclude non-member sites, unless we're the master, since it's
-		 * useful to keep letting a removed site see updates so that it
-		 * learns of its own removal, and will know to rejoin at its
-		 * next reboot.
-		 */
+         * Exclude non-member sites, unless we're the master, since it's
+         * useful to keep letting a removed site see updates so that it
+         * learns of its own removal, and will know to rejoin at its
+         * next reboot.
+         */
         if (site->membership == SITE_PRESENT)
             full_member = TRUE;
         else {
@@ -688,21 +688,21 @@ int __repmgr_send_broadcast(ENV *env, u_int type, const DBT *control, const DBT 
         }
 
         /*
-		 * Send message on either or both main connections, as
-		 * available.
-		 */
+         * Send message on either or both main connections, as
+         * available.
+         */
         if ((ret = send_connection(env, type, site->ref.conn.in, &msg, &sent1)) != 0)
             return ret;
         if ((ret = send_connection(env, type, site->ref.conn.out, &msg, &sent2)) != 0)
             return ret;
 next:
         /*
-		 * Count how many full-fledged member sites we sent to, and how
-		 * many of those were electable peers.  These values will be
-		 * used by the caller to manage waiting for acks.  Ignore
-		 * non-full-fledged member sites because we don't accept acks
-		 * from them.
-		 */
+         * Count how many full-fledged member sites we sent to, and how
+         * many of those were electable peers.  These values will be
+         * used by the caller to manage waiting for acks.  Ignore
+         * non-full-fledged member sites because we don't accept acks
+         * from them.
+         */
         if (full_member) {
             if (sent1 || sent2) {
                 nsites++;
@@ -710,11 +710,11 @@ next:
                     npeers++;
             } else {
                 /*
-				 * Keep track of whether any of the sites we
-				 * failed to send to was an electable peer.  If
-				 * we don't know a site's electability yet, we
-				 * assume the worst in order to be safe.
-				 */
+                 * Keep track of whether any of the sites we
+                 * failed to send to was an electable peer.  If
+                 * we don't know a site's electability yet, we
+                 * assume the worst in order to be safe.
+                 */
                 if (!F_ISSET(site, SITE_HAS_PRIO) || F_ISSET(site, SITE_ELECTABLE))
                     has_missing_peer = TRUE;
             }
@@ -745,37 +745,37 @@ static int send_connection(ENV *env, u_int type, REPMGR_CONNECTION *conn, struct
                        conn->version <= DB_REPMGR_VERSION);
 
     /*
-	 * Skip if the type of message we're sending is beyond the range
-	 * of known message types for this connection's version.
-	 *
-	 * !!!
-	 * Don't be misled by the apparent generality of this simple
-	 * test.  It works currently, because the only kinds of messages
-	 * that we broadcast are REP_MESSAGE and HEARTBEAT.  But in the
-	 * future other kinds of messages might require more intricate
-	 * per-connection-version customization (for example,
-	 * per-version message format conversion, addition of new
-	 * fields, etc.).
-	 */
+     * Skip if the type of message we're sending is beyond the range
+     * of known message types for this connection's version.
+     *
+     * !!!
+     * Don't be misled by the apparent generality of this simple
+     * test.  It works currently, because the only kinds of messages
+     * that we broadcast are REP_MESSAGE and HEARTBEAT.  But in the
+     * future other kinds of messages might require more intricate
+     * per-connection-version customization (for example,
+     * per-version message format conversion, addition of new
+     * fields, etc.).
+     */
     if (type > version_max_msg_type[conn->version])
         return 0;
 
     /*
-	 * Broadcast messages are either application threads committing
-	 * transactions, or replication status message that we can
-	 * afford to lose.  So don't allow blocking for them (pass
-	 * maxblock argument as 0).
-	 */
+     * Broadcast messages are either application threads committing
+     * transactions, or replication status message that we can
+     * afford to lose.  So don't allow blocking for them (pass
+     * maxblock argument as 0).
+     */
     if ((ret = __repmgr_send_internal(env, conn, msg, 0)) == 0)
         *sent = TRUE;
     else if (ret == DB_TIMEOUT) {
         /*
-		 * Couldn't send because of a full output queue.
-		 * Indicating that we sent it would be wrong, but it's
-		 * otherwise OK in the sense that the connection isn't
-		 * definitively known to be broken, and rep protocol
-		 * always allows us to drop a message if we have to.
-		 */
+         * Couldn't send because of a full output queue.
+         * Indicating that we sent it would be wrong, but it's
+         * otherwise OK in the sense that the connection isn't
+         * definitively known to be broken, and rep protocol
+         * always allows us to drop a message if we have to.
+         */
         ret = 0;
     } else if (ret == DB_REP_UNAVAIL)
         ret = __repmgr_bust_connection(env, conn);
@@ -885,10 +885,10 @@ static int __repmgr_send_internal(ENV *env, REPMGR_CONNECTION *conn, struct send
     DB_ASSERT(env, conn->state != CONN_DEFUNCT);
     if (!STAILQ_EMPTY(&conn->outbound_queue)) {
         /*
-		 * Output to this site is currently owned by the select()
-		 * thread, so we can't try sending in-line here.  We can only
-		 * queue the msg for later.
-		 */
+         * Output to this site is currently owned by the select()
+         * thread, so we can't try sending in-line here.  We can only
+         * queue the msg for later.
+         */
         VPRINT(env, (env, DB_VERB_REPMGR_MISC, "msg to %s to be queued",
                      __repmgr_format_eid_loc(db_rep, conn, buffer)));
         if (conn->out_queue_length >= OUT_QUEUE_LIMIT && maxblock > 0 &&
@@ -935,22 +935,22 @@ empty:
     VPRINT(env, (env, DB_VERB_REPMGR_MISC, "wrote only %lu bytes to %s", (u_long)total_written,
                  __repmgr_format_eid_loc(db_rep, conn, buffer)));
     /*
-	 * We can't send any more without blocking: queue (a pointer to) a
-	 * "flattened" copy of the message, so that the select() thread will
-	 * finish sending it later.
-	 */
+     * We can't send any more without blocking: queue (a pointer to) a
+     * "flattened" copy of the message, so that the select() thread will
+     * finish sending it later.
+     */
     if ((ret = enqueue_msg(env, conn, msg, total_written)) != 0)
         return ret;
 
     STAT(env->rep_handle->region->mstat.st_msgs_queued++);
 
     /*
-	 * Wake the main select thread so that it can discover that it has
-	 * received ownership of this connection.  Note that we didn't have to
-	 * do this in the previous case (above), because the non-empty queue
-	 * implies that the select() thread is already managing ownership of
-	 * this connection.
-	 */
+     * Wake the main select thread so that it can discover that it has
+     * received ownership of this connection.  Note that we didn't have to
+     * do this in the previous case (above), because the non-empty queue
+     * implies that the select() thread is already managing ownership of
+     * this connection.
+     */
     return (__repmgr_wake_main_thread(env));
 }
 
@@ -966,15 +966,15 @@ int __repmgr_write_iovecs(ENV *env, REPMGR_CONNECTION *conn, REPMGR_IOVECS *iove
     int ret;
 
     /*
-	 * Send as much data to the site as we can, without blocking.  Keep
-	 * writing as long as we're making some progress.
-	 *
-	 * Make a scratch copy of iovecs for our use, since we destroy it in the
-	 * process of adjusting pointers after each partial I/O.  The minimal
-	 * REPMGR_IOVECS struct template is usually enough.  But for app
-	 * messages that need more than 3 segments we allocate a separate
-	 * buffer.
-	 */
+     * Send as much data to the site as we can, without blocking.  Keep
+     * writing as long as we're making some progress.
+     *
+     * Make a scratch copy of iovecs for our use, since we destroy it in the
+     * process of adjusting pointers after each partial I/O.  The minimal
+     * REPMGR_IOVECS struct template is usually enough.  But for app
+     * messages that need more than 3 segments we allocate a separate
+     * buffer.
+     */
     if (iovecs->count <= MIN_IOVEC) {
         v = &iovec_buf;
         sz = sizeof(iovec_buf);
@@ -1034,9 +1034,9 @@ static int got_acks(ENV *env, void *context)
             continue;
         if (!F_ISSET(site, SITE_HAS_PRIO)) {
             /*
-			 * Never connected to this site: since we can't know
-			 * whether it's a peer, assume the worst.
-			 */
+             * Never connected to this site: since we can't know
+             * whether it's a peer, assume the worst.
+             */
             has_unacked_peer = TRUE;
             continue;
         }
@@ -1113,35 +1113,35 @@ int __repmgr_bust_connection(ENV *env, REPMGR_CONNECTION *conn)
         return ret;
 
     /*
-	 * When we have lost the connection to another site, take any/all
-	 * appropriate recovery steps.  But what does it mean to lose "the"
-	 * connection, now that we actually have various different kinds of
-	 * connection?
-	 *
-	 * 1. We're only talking about "rep" connections.  Connections backing
-	 *    user channels aren't of concern here.
-	 * 2. Subordinate connections are also not of concern here.
-	 * 3. If we have two "main" connections with a given remote site (one
-	 *    incoming and the other outgoing), then if we lose one we still
-	 *    have the other.  So, we still "have a connection" with the remote
-	 *    site.
-	 *
-	 * Finally, the appropriate recovery steps also depend on the current
-	 * replication role (master/client) of both the local site and the
-	 * remote site.
-	 */
+     * When we have lost the connection to another site, take any/all
+     * appropriate recovery steps.  But what does it mean to lose "the"
+     * connection, now that we actually have various different kinds of
+     * connection?
+     *
+     * 1. We're only talking about "rep" connections.  Connections backing
+     *    user channels aren't of concern here.
+     * 2. Subordinate connections are also not of concern here.
+     * 3. If we have two "main" connections with a given remote site (one
+     *    incoming and the other outgoing), then if we lose one we still
+     *    have the other.  So, we still "have a connection" with the remote
+     *    site.
+     *
+     * Finally, the appropriate recovery steps also depend on the current
+     * replication role (master/client) of both the local site and the
+     * remote site.
+     */
     if (conn->type != REP_CONNECTION || !IS_KNOWN_REMOTE_SITE(eid))
         goto out;
 
     site = SITE_FROM_EID(eid);
     /*
-	 * When closing one of our main connections ("in" or "out"), if we still
-	 * have the other one present, then we still consider ourselves to be
-	 * connected, so there's nothing more to do.  But if we have now become
-	 * "not connected", we have some recovery steps to do.  (Note that we
-	 * don't care at all about subordinate connections, for the purposes of
-	 * recovery steps.)
-	 */
+     * When closing one of our main connections ("in" or "out"), if we still
+     * have the other one present, then we still consider ourselves to be
+     * connected, so there's nothing more to do.  But if we have now become
+     * "not connected", we have some recovery steps to do.  (Note that we
+     * don't care at all about subordinate connections, for the purposes of
+     * recovery steps.)
+     */
     if (conn == site->ref.conn.in) {
         site->ref.conn.in = NULL;
         if (site->ref.conn.out != NULL) /* We're still connected. */
@@ -1157,21 +1157,21 @@ int __repmgr_bust_connection(ENV *env, REPMGR_CONNECTION *conn)
         goto out;
 
     /*
-	 * If the failed connection was the one between us and the
-	 * master, assume that the master may have failed, and call for
-	 * an election.  But only do this for the connection to the main
-	 * master process, not a subordinate one.  And only do it if
-	 * we're our site's main process, not a subordinate one.  And
-	 * skip it if the application has configured us not to do
-	 * elections.
-	 */
+     * If the failed connection was the one between us and the
+     * master, assume that the master may have failed, and call for
+     * an election.  But only do this for the connection to the main
+     * master process, not a subordinate one.  And only do it if
+     * we're our site's main process, not a subordinate one.  And
+     * skip it if the application has configured us not to do
+     * elections.
+     */
     if (!IS_SUBORDINATE(db_rep) && eid == rep->master_id) {
         /*
-		 * Even if we're not doing elections, defer the event
-		 * notification to later execution in the election
-		 * thread.  We don't want to fire an event in the select
-		 * thread, and certainly not while holding the mutex.
-		 */
+         * Even if we're not doing elections, defer the event
+         * notification to later execution in the election
+         * thread.  We don't want to fire an event in the select
+         * thread, and certainly not while holding the mutex.
+         */
         flags = ELECT_F_EVENT_NOTIFY;
         if (FLD_ISSET(db_rep->region->config, REP_C_ELECTIONS))
             LF_SET(ELECT_F_IMMED | ELECT_F_FAST);
@@ -1183,17 +1183,17 @@ int __repmgr_bust_connection(ENV *env, REPMGR_CONNECTION *conn)
     }
 
     /*
-	 * If we're the master site, and we lose a main connection to a
-	 * client (whether we're the main replication process or a
-	 * subordinate process), then the client is going to have
-	 * trouble receiving live log records from us.  So, set the
-	 * temporary log archive block timer, to give the client a
-	 * fighting chance to restart/recover/reconnect.  (We don't care
-	 * about the client's subordinate connections to us -- i.e.,
-	 * connections with a subordinate process at the client site --
-	 * because those sites can only be reading, not applying updates
-	 * from us.)
-	 */
+     * If we're the master site, and we lose a main connection to a
+     * client (whether we're the main replication process or a
+     * subordinate process), then the client is going to have
+     * trouble receiving live log records from us.  So, set the
+     * temporary log archive block timer, to give the client a
+     * fighting chance to restart/recover/reconnect.  (We don't care
+     * about the client's subordinate connections to us -- i.e.,
+     * connections with a subordinate process at the client site --
+     * because those sites can only be reading, not applying updates
+     * from us.)
+     */
     if (rep->master_id == db_rep->self_eid) {
         RPRINT(env, (env, DB_VERB_REPMGR_MISC, "Repmgr: bust connection.  Block archive"));
         MASTER_UPDATE(env, (REGENV *)env->reginfo->primary);
@@ -1352,8 +1352,8 @@ int __repmgr_destroy_conn(ENV *env, REPMGR_CONNECTION *conn)
 
     DB_ASSERT(env, conn->ref_count == 0);
     /*
-	 * Deallocate any input and output buffers we may have.
-	 */
+     * Deallocate any input and output buffers we may have.
+     */
     if (conn->reading_phase == DATA_PHASE) {
         switch (conn->msg_type) {
         case REPMGR_OWN_MSG:
@@ -1368,10 +1368,10 @@ int __repmgr_destroy_conn(ENV *env, REPMGR_CONNECTION *conn)
 
         case REPMGR_APP_RESPONSE:
             /*
-			 * DATA_PHASE of an APP_RESPONSE is another way of
-			 * saying there must be a cur_resp, and it must be
-			 * READING.
-			 */
+             * DATA_PHASE of an APP_RESPONSE is another way of
+             * saying there must be a cur_resp, and it must be
+             * READING.
+             */
             DB_ASSERT(env, conn->cur_resp < conn->aresp && conn->responses != NULL);
             resp = &conn->responses[conn->cur_resp];
             DB_ASSERT(env, F_ISSET(resp, RESP_READING));
@@ -1391,9 +1391,9 @@ int __repmgr_destroy_conn(ENV *env, REPMGR_CONNECTION *conn)
 
         case REPMGR_RESP_ERROR:
             /*
-			 * This type doesn't use a DATA_PHASE, so this should be
-			 * impossible.
-			 */
+             * This type doesn't use a DATA_PHASE, so this should be
+             * impossible.
+             */
         default:
             ret = __db_unknown_path(env, "destroy_conn");
         }
@@ -1451,10 +1451,10 @@ static void setup_sending_msg(ENV *env, struct sending_msg *msg, uint8_t *hdr_bu
     __repmgr_msg_hdr_args msg_hdr;
 
     /*
-	 * Since we know that the msg hdr is a fixed size, we can add its buffer
-	 * to the iovecs before actually marshaling the content.  But the
-	 * add_buffer and add_dbt calls have to be in the right order.
-	 */
+     * Since we know that the msg hdr is a fixed size, we can add its buffer
+     * to the iovecs before actually marshaling the content.  But the
+     * add_buffer and add_dbt calls have to be in the right order.
+     */
     __repmgr_iovec_init(msg->iovecs);
     __repmgr_add_buffer(msg->iovecs, hdr_buf, __REPMGR_MSG_HDR_SIZE);
 
@@ -1561,9 +1561,9 @@ int __repmgr_getaddr(
     char buffer[10]; /* 2**16 fits in 5 digits. */
 
     /*
-	 * Ports are really 16-bit unsigned values, but it's too painful to
-	 * push that type through the API.
-	 */
+     * Ports are really 16-bit unsigned values, but it's too painful to
+     * push that type through the API.
+     */
 
     memset(&hints, 0, sizeof(hints));
     hints.ai_family = AF_UNSPEC;
@@ -1572,12 +1572,12 @@ int __repmgr_getaddr(
     (void)snprintf(buffer, sizeof(buffer), "%u", port);
 
     /*
-	 * Although it's generally bad to discard error information, the return
-	 * code from __os_getaddrinfo is undependable.  Our callers at least
-	 * would like to be able to distinguish errors in getaddrinfo (which we
-	 * want to consider to be re-tryable), from other failure (e.g., EINVAL,
-	 * above).
-	 */
+     * Although it's generally bad to discard error information, the return
+     * code from __os_getaddrinfo is undependable.  Our callers at least
+     * would like to be able to distinguish errors in getaddrinfo (which we
+     * want to consider to be re-tryable), from other failure (e.g., EINVAL,
+     * above).
+     */
     if (__os_getaddrinfo(env, host, port, buffer, &hints, &answer) != 0)
         return DB_REP_UNAVAIL;
     *result = answer;
@@ -1610,10 +1610,10 @@ int __repmgr_listen(ENV *env)
         return ret;
 
     /*
-	 * Given the assert is correct, we execute the loop at least once, which
-	 * means 'why' will have been set by the time it's needed.  But of
-	 * course lint doesn't know about DB_ASSERT.
-	 */
+     * Given the assert is correct, we execute the loop at least once, which
+     * means 'why' will have been set by the time it's needed.  But of
+     * course lint doesn't know about DB_ASSERT.
+     */
     DB_ASSERT(env, ai != NULL);
     for (; ai != NULL; ai = ai->ai_next) {
 
@@ -1623,10 +1623,10 @@ int __repmgr_listen(ENV *env)
         }
 
         /*
-		 * When testing, it's common to kill and restart regularly.  On
-		 * some systems, this causes bind to fail with "address in use"
-		 * errors unless this option is set.
-		 */
+         * When testing, it's common to kill and restart regularly.  On
+         * some systems, this causes bind to fail with "address in use"
+         * errors unless this option is set.
+         */
         sockopt = 1;
         if (setsockopt(s, SOL_SOCKET, SO_REUSEADDR, (sockopt_t)&sockopt, sizeof(sockopt)) != 0) {
             why = DB_STR("3585", "can't set REUSEADDR socket option");
@@ -1784,9 +1784,9 @@ u_int port;
     arbiter_port = (u_int)result;
 
     /*
-	 * Send a message of the form "{config,Port}" onto a connection to
-	 * arbiter_port.
-	 */
+     * Send a message of the form "{config,Port}" onto a connection to
+     * arbiter_port.
+     */
     if ((ret = __repmgr_getaddr(env, "localhost", arbiter_port, 0, &ai0)) != 0) {
         __db_err(env, ret, "fake_port:getaddr");
         return port;
@@ -1800,11 +1800,11 @@ u_int port;
             goto err;
         }
         /*
-		 * Note that port substitution is used in only a small number of
-		 * tests.  When there is no "port arbiter" running, it's not an
-		 * error; it just means we should use the normal configured port
-		 * as is.
-		 */
+         * Note that port substitution is used in only a small number of
+         * tests.  When there is no "port arbiter" running, it's not an
+         * error; it just means we should use the normal configured port
+         * as is.
+         */
         if (connect(s, ai->ai_addr, (socklen_t)ai->ai_addrlen) != 0) {
             ret = net_errno;
             (void)closesocket(s);
@@ -1855,10 +1855,10 @@ u_int port;
 
 err:
     /*
-	 * Note that we always return some port value, even if an error happens.
-	 * Since this is just test code: if an error prevented proper fake port
-	 * substitution, it should result in a test failure.
-	 */
+     * Note that we always return some port value, even if an error happens.
+     * Since this is just test code: if an error prevented proper fake port
+     * substitution, it should result in a test failure.
+     */
     if (s != INVALID_SOCKET)
         (void)closesocket(s);
     __os_freeaddrinfo(env, ai0);

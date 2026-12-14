@@ -50,9 +50,9 @@ static int check(void)
         return 1;
     }
     /*
-	 * If the bare buffer happened to be aligned the fix is a no-op on this
-	 * run -- report it rather than claiming a difference we did not see.
-	 */
+     * If the bare buffer happened to be aligned the fix is a no-op on this
+     * run -- report it rather than claiming a difference we did not see.
+     */
     printf("VERDICT p2_align PASS aligned=%p bare_was_aligned=%s\n", (void *)aligned,
            bare_ok ? "yes(fix is a no-op this run)" : "no");
     return 0;

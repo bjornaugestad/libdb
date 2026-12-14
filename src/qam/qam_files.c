@@ -62,10 +62,10 @@ int __qam_fprobe(DBC *dbc, db_pgno_t pgno, void *addrp, qam_probe_mode mode,
     mpf = NULL;
 
     /*
-	 * Need to lock long enough to find the mpf or create the file.
-	 * The file cannot go away because we must have a record locked
-	 * in that file.
-	 */
+     * Need to lock long enough to find the mpf or create the file.
+     * The file cannot go away because we must have a record locked
+     * in that file.
+     */
     MUTEX_LOCK(env, dbp->mutex);
     extid = QAM_PAGE_EXTENT(dbp, pgno);
 
@@ -102,19 +102,19 @@ retry:
     }
 
     /*
-	 * Check to see if the requested extent is outside the range of
-	 * extents in the array.  This is true by default if there are
-	 * no extents here yet.
-	 */
+     * Check to see if the requested extent is outside the range of
+     * extents in the array.  This is true by default if there are
+     * no extents here yet.
+     */
     if (less == 1 || offset >= array->n_extent) {
         oldext = array->n_extent;
         numext = (array->hi_extent - array->low_extent) + 1;
         if (less == 1 && offset + numext <= array->n_extent) {
             /*
-			 * If we can fit this one into the existing array by
-			 * shifting the existing entries then we do not have
-			 * to allocate.
-			 */
+             * If we can fit this one into the existing array by
+             * shifting the existing entries then we do not have
+             * to allocate.
+             */
             memmove(&array->mpfarray[offset], array->mpfarray, numext * sizeof(array->mpfarray[0]));
             memset(array->mpfarray, 0, offset * sizeof(array->mpfarray[0]));
             offset = 0;
@@ -122,10 +122,10 @@ retry:
                    (mode == QAM_PROBE_GET || mode == QAM_PROBE_PUT) &&
                    array->mpfarray[0].pinref == 0) {
             /*
-			 * If this is at the end of the array and the file at
-			 * the beginning has a zero pin count we can close
-			 * the bottom extent and put this one at the end.
-			 */
+             * If this is at the end of the array and the file at
+             * the beginning has a zero pin count we can close
+             * the bottom extent and put this one at the end.
+             */
             mpf = array->mpfarray[0].mpf;
             if (mpf != NULL && (ret = __memp_fclose(mpf, 0)) != 0)
                 goto err;
@@ -138,10 +138,10 @@ retry:
             array->mpfarray[offset].pinref = 0;
         } else {
             /*
-			 * See if we have wrapped around the queue.
-			 * If it has then allocate the second array.
-			 * Otherwise just expand the one we are using.
-			 */
+             * See if we have wrapped around the queue.
+             * If it has then allocate the second array.
+             * Otherwise just expand the one we are using.
+             */
             maxext = (uint32_t)UINT32_MAX / (qp->page_ext * qp->rec_page);
             if (offset >= maxext / 2) {
                 array = &qp->array2;
@@ -153,10 +153,10 @@ retry:
                 numext = 0;
             } else if (array->mpfarray[0].pinref == 0) {
                 /*
-				 * Check to see if there are extents marked
-				 * for deletion at the beginning of the cache.
-				 * If so close them so they will go away.
-				 */
+                 * Check to see if there are extents marked
+                 * for deletion at the beginning of the cache.
+                 * If so close them so they will go away.
+                 */
                 for (i = 0; i < array->n_extent; i++) {
                     if (array->mpfarray[i].pinref != 0)
                         break;
@@ -181,9 +181,9 @@ retry:
                 goto retry;
             } else {
                 /*
-				 * Increase the size to at least include
-				 * the new one and double it.
-				 */
+                 * Increase the size to at least include
+                 * the new one and double it.
+                 */
 increase:
                 array->n_extent += offset;
                 array->n_extent <<= 2;
@@ -195,9 +195,9 @@ alloc:
 
             if (less == 1) {
                 /*
-				 * Move the array up and put the new one
-				 * in the first slot.
-				 */
+                 * Move the array up and put the new one
+                 * in the first slot.
+                 */
                 memmove(&array->mpfarray[offset], array->mpfarray,
                         numext * sizeof(array->mpfarray[0]));
                 memset(array->mpfarray, 0, offset * sizeof(array->mpfarray[0]));
@@ -220,37 +220,37 @@ alloc:
     /* If the extent file is not yet open, open it. */
     if (array->mpfarray[offset].mpf == NULL) {
         /*
-		 * Stop a runaway walk before it touches the filesystem.
-		 *
-		 * first_recno/cur_recno come from the meta page, and a corrupt or
-		 * hostile one can describe a range spanning most of the recno
-		 * space (QAM_OUTSIDE_QUEUE treats cur < first as a wrapped queue,
-		 * so nearly every recno reads as "inside").  A walk over that
-		 * range asks for one page per record, and each miss costs a
-		 * filename construction plus a stat(2) -- billions of them.
-		 * Issue #159.
-		 *
-		 * The extent files actually present are the only independent
-		 * evidence of how far the queue really goes, so bound by them.
-		 *
-		 * Three things about the placement, each learned the hard way:
-		 *
-		 * - This must come AFTER the extent-array management above, which
-		 *   closes idle extent files when their pinref drops to zero.
-		 *   Returning before it leaks extents until __memp_alloc() spins
-		 *   waiting for buffer-cache space -- a hang, not a fix.
-		 * - Only when not creating: a writer legitimately extends past
-		 *   every existing extent.
-		 * - From the CACHED bound only.  __qam_extent_maxpage() reads the
-		 *   directory, so consulting it per probe would replace one
-		 *   stat(2) with a whole readdir and make the DoS worse.  The
-		 *   cache is dropped below when an extent is created, which is the
-		 *   only way a legitimately higher page can appear.
-		 *
-		 * PGNO_INVALID means no extent exists at all, so no page can be
-		 * found; treating that as "in range" is how the scan stayed
-		 * unbounded.
-		 */
+         * Stop a runaway walk before it touches the filesystem.
+         *
+         * first_recno/cur_recno come from the meta page, and a corrupt or
+         * hostile one can describe a range spanning most of the recno
+         * space (QAM_OUTSIDE_QUEUE treats cur < first as a wrapped queue,
+         * so nearly every recno reads as "inside").  A walk over that
+         * range asks for one page per record, and each miss costs a
+         * filename construction plus a stat(2) -- billions of them.
+         * Issue #159.
+         *
+         * The extent files actually present are the only independent
+         * evidence of how far the queue really goes, so bound by them.
+         *
+         * Three things about the placement, each learned the hard way:
+         *
+         * - This must come AFTER the extent-array management above, which
+         *   closes idle extent files when their pinref drops to zero.
+         *   Returning before it leaks extents until __memp_alloc() spins
+         *   waiting for buffer-cache space -- a hang, not a fix.
+         * - Only when not creating: a writer legitimately extends past
+         *   every existing extent.
+         * - From the CACHED bound only.  __qam_extent_maxpage() reads the
+         *   directory, so consulting it per probe would replace one
+         *   stat(2) with a whole readdir and make the DoS worse.  The
+         *   cache is dropped below when an extent is created, which is the
+         *   only way a legitimately higher page can appear.
+         *
+         * PGNO_INVALID means no extent exists at all, so no page can be
+         * found; treating that as "in range" is how the scan stayed
+         * unbounded.
+         */
         if (!LF_ISSET(DB_MPOOL_CREATE)) {
             if (!qp->q_maxpage_valid && __qam_extent_maxpage(dbp, &qp->q_maxpage) == 0)
                 qp->q_maxpage_valid = 1;
@@ -290,18 +290,18 @@ alloc:
     }
 
     /*
-	 * We have found the right file.  Update its ref count
-	 * before dropping the dbp mutex so it does not go away.
-	 */
+     * We have found the right file.  Update its ref count
+     * before dropping the dbp mutex so it does not go away.
+     */
     mpf = array->mpfarray[offset].mpf;
     if (mode == QAM_PROBE_GET)
         array->mpfarray[offset].pinref++;
 
     /*
-	 * If we may create the page, then we are writing,
-	 * the file may nolonger be empty after this operation
-	 * so we clear the UNLINK flag.
-	 */
+     * If we may create the page, then we are writing,
+     * the file may nolonger be empty after this operation
+     * so we clear the UNLINK flag.
+     */
     if (LF_ISSET(DB_MPOOL_CREATE))
         (void)__memp_set_flags(mpf, DB_MPOOL_UNLINK, 0);
 
@@ -411,11 +411,11 @@ int __qam_extent_maxpage(DB *dbp, db_pgno_t *maxpagep)
     }
 
     /*
-	 * Pages in extent e are e*page_ext+1 .. (e+1)*page_ext, since
-	 * QAM_PAGE_EXTENT() is (pgno - 1) / page_ext.  Saturate rather than
-	 * wrap: a bogus extent file name can be any 32-bit value, and a bound
-	 * that overflowed to a small number would reject real pages.
-	 */
+     * Pages in extent e are e*page_ext+1 .. (e+1)*page_ext, since
+     * QAM_PAGE_EXTENT() is (pgno - 1) / page_ext.  Saturate rather than
+     * wrap: a bogus extent file name can be any 32-bit value, and a bound
+     * that overflowed to a small number would reject real pages.
+     */
     if (found) {
         if (maxextid >= (u_long)(PGNO_INVALID - 1) / qp->page_ext)
             *maxpagep = (db_pgno_t)PGNO_INVALID - 1;
@@ -515,9 +515,9 @@ int __qam_fremove(DB *dbp, db_pgno_t pgnoaddr)
         goto err;
 
     /*
-	 * The log must be flushed before the file is deleted.  We depend on
-	 * the log record of the last delete to recreate the file if we crash.
-	 */
+     * The log must be flushed before the file is deleted.  We depend on
+     * the log record of the last delete to recreate the file if we crash.
+     */
     if (LOGGING_ON(env) && (ret = __log_flush(env, NULL)) != 0)
         goto err;
 
@@ -530,9 +530,9 @@ int __qam_fremove(DB *dbp, db_pgno_t pgnoaddr)
         goto err;
 
     /*
-	 * If the file is at the bottom of the array
-	 * shift things down and adjust the end points.
-	 */
+     * If the file is at the bottom of the array
+     * shift things down and adjust the end points.
+     */
     if (offset == 0) {
         memmove(array->mpfarray, &array->mpfarray[1],
                 (array->hi_extent - array->low_extent) * sizeof(array->mpfarray[0]));
@@ -560,9 +560,9 @@ int __qam_sync(DB *dbp)
 {
     int ret;
     /*
-	 * We can't easily identify the extent files associated with a specific
-	 * Queue file, so flush all Queue extent files.
-	 */
+     * We can't easily identify the extent files associated with a specific
+     * Queue file, so flush all Queue extent files.
+     */
     if ((ret = __memp_fsync(dbp->mpf)) != 0)
         return ret;
     if (((QUEUE *)dbp->q_internal)->page_ext != 0)
@@ -614,14 +614,14 @@ int __qam_gen_filelist(DB *dbp, DB_THREAD_INFO *ip, QUEUE_FILELIST **filelistp)
         return ret;
 
     /*
-	 * Allocate the extent array.  Calculate the worst case number of
-	 * pages and convert that to a count of extents.   The count of
-	 * extents has 3 or 4 extra slots:
-	 *   roundoff at first (e.g., current record in extent);
-	 *   roundoff at current (e.g., first record in extent);
-	 *   NULL termination; and
-	 *   UINT32_MAX wraparound (the last extent can be small).
-	 */
+     * Allocate the extent array.  Calculate the worst case number of
+     * pages and convert that to a count of extents.   The count of
+     * extents has 3 or 4 extra slots:
+     *   roundoff at first (e.g., current record in extent);
+     *   roundoff at current (e.g., first record in extent);
+     *   NULL termination; and
+     *   UINT32_MAX wraparound (the last extent can be small).
+     */
     rec_extent = qp->rec_page * qp->page_ext;
     if (current >= first)
         extent_cnt = (current - first) / rec_extent + 3;
@@ -643,11 +643,11 @@ again:
         stop = UINT32_MAX;
 
     /*
-	 * Make sure that first is at the same offset in the extent as stop.
-	 * This guarantees that the stop will be reached in the loop below,
-	 * even if it is the only record in its extent.  This calculation is
-	 * safe because first won't move out of its extent.
-	 */
+     * Make sure that first is at the same offset in the extent as stop.
+     * This guarantees that the stop will be reached in the loop below,
+     * even if it is the only record in its extent.  This calculation is
+     * safe because first won't move out of its extent.
+     */
     first -= first % rec_extent;
     first += stop % rec_extent;
 
@@ -799,18 +799,18 @@ int __qam_nameop(DB *dbp, DB_TXN *txn, const char *newname, qam_name_op op)
         return 0;
 
     /*
-	 * Generate the list of all queue extents for this file (from the
-	 * file system) and then cycle through removing them and evicting
-	 * from mpool.  We have two modes of operation here.  If we are
-	 * undoing log operations, then do not write log records and try
-	 * to keep going even if we encounter failures in nameop.  If we
-	 * are in mainline code, then return as soon as we have a problem.
-	 * Memory allocation errors (__db_appname, __os_malloc) are always
-	 * considered failure.
-	 *
-	 * Set buf to : dir/__dbq.NAME.0 and fullname to HOME/dir/__dbq.NAME.0
-	 * or, in the case of an absolute path: /dir/__dbq.NAME.0
-	 */
+     * Generate the list of all queue extents for this file (from the
+     * file system) and then cycle through removing them and evicting
+     * from mpool.  We have two modes of operation here.  If we are
+     * undoing log operations, then do not write log records and try
+     * to keep going even if we encounter failures in nameop.  If we
+     * are in mainline code, then return as soon as we have a problem.
+     * Memory allocation errors (__db_appname, __os_malloc) are always
+     * considered failure.
+     *
+     * Set buf to : dir/__dbq.NAME.0 and fullname to HOME/dir/__dbq.NAME.0
+     * or, in the case of an absolute path: /dir/__dbq.NAME.0
+     */
     QAM_EXNAME(qp, 0, buf, sizeof(buf));
     if ((ret = __db_appname(env, DB_APP_DATA, buf, &dbp->dirname, &fullname)) != 0)
         return ret;
@@ -824,9 +824,9 @@ int __qam_nameop(DB *dbp, DB_TXN *txn, const char *newname, qam_name_op op)
     *endpath = '\0';
 
     /*
-	 * Get the list of all names in the directory and restore the
-	 * path separator.
-	 */
+     * Get the list of all names in the directory and restore the
+     * path separator.
+     */
     if ((ret = __os_dirlist(env, fullname, 0, &names, &cnt)) != 0)
         goto err;
     *endpath = sepsave;
@@ -836,11 +836,11 @@ int __qam_nameop(DB *dbp, DB_TXN *txn, const char *newname, qam_name_op op)
         goto err;
 
     /*
-	 * Now, make endpath reference the queue extent names upon which
-	 * we can match.  Then we set the end of the path to be the
-	 * beginning of the extent number, and we can compare the bytes
-	 * between endpath and endname (__dbq.NAME.).
-	 */
+     * Now, make endpath reference the queue extent names upon which
+     * we can match.  Then we set the end of the path to be the
+     * beginning of the extent number, and we can compare the bytes
+     * between endpath and endname (__dbq.NAME.).
+     */
     endpath++;
     endname = strrchr(endpath, '.');
     if (endname == NULL) {
@@ -881,9 +881,9 @@ int __qam_nameop(DB *dbp, DB_TXN *txn, const char *newname, qam_name_op op)
             continue;
 
         /*
-		 * We have a queue extent file.  We need to generate its
-		 * name and its fileid.
-		 */
+         * We have a queue extent file.  We need to generate its
+         * name and its fileid.
+         */
         exid = (uint32_t)strtoul(names[i] + len, NULL, 10);
         __qam_exid(dbp, fid, exid);
 

@@ -118,9 +118,9 @@ int main(int argc, char *argv[])
     }
 
     /*
-	 * Per-run self-check: NOCACHE must take about one lock per cursor
-	 * (so the comparison is meaningful); CACHE must take far fewer.
-	 */
+     * Per-run self-check: NOCACHE must take about one lock per cursor
+     * (so the comparison is meaningful); CACHE must take far fewer.
+     */
     if (nocache) {
         if (acq < (uintmax_t)(NCURSOR / 2)) {
             printf("VERDICT m5_fname_cache FAIL (NOCACHE): only %ju "

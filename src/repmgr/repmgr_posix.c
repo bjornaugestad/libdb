@@ -175,22 +175,22 @@ int __repmgr_await_gmdbop(ENV *env)
 void __repmgr_compute_wait_deadline(ENV *env, struct timespec *result, db_timeout_t wait)
 {
     /*
-	 * The result is suitable for the pthread_cond_timewait call.  (That
-	 * call uses nano-second resolution; elsewhere we use microseconds.)
-	 *
-	 * Start with "now"; then add the "wait" offset.
-	 *
-	 * A db_timespec is the same as a "struct timespec" so we can pass
-	 * result directly to the underlying Berkeley DB OS routine.
-	 *
-	 * !!!
-	 * We use the system clock for the pthread_cond_timedwait call, but
-	 * that's not optimal on systems with monotonic timers.   Instead,
-	 * we should call pthread_condattr_setclock on systems where it and
-	 * monotonic timers are available, and then configure both this call
-	 * and the subsequent pthread_cond_timewait call to use a monotonic
-	 * timer.
-	 */
+     * The result is suitable for the pthread_cond_timewait call.  (That
+     * call uses nano-second resolution; elsewhere we use microseconds.)
+     *
+     * Start with "now"; then add the "wait" offset.
+     *
+     * A db_timespec is the same as a "struct timespec" so we can pass
+     * result directly to the underlying Berkeley DB OS routine.
+     *
+     * !!!
+     * We use the system clock for the pthread_cond_timedwait call, but
+     * that's not optimal on systems with monotonic timers.   Instead,
+     * we should call pthread_condattr_setclock on systems where it and
+     * monotonic timers are available, and then configure both this call
+     * and the subsequent pthread_cond_timewait call to use a monotonic
+     * timer.
+     */
     __os_gettime(env, (db_timespec *)result, 0);
     TIMESPEC_ADD_DB_TIMEOUT(result, wait);
 }
@@ -233,9 +233,9 @@ int __repmgr_await_drain(ENV *env, REPMGR_CONNECTION *conn, db_timeout_t timeout
             if (db_rep->repmgr_status == stopped)
                 goto out; /* #4. */
             /*
-			 * Another thread could have stumbled into an error on
-			 * the socket while we were waiting.
-			 */
+             * Another thread could have stumbled into an error on
+             * the socket while we were waiting.
+             */
             if (conn->state == CONN_DEFUNCT) {
                 ret = DB_REP_UNAVAIL; /* #3. */
                 goto out;
@@ -314,12 +314,12 @@ int __repmgr_init(ENV *env)
     db_rep = env->rep_handle;
 
     /*
-	 * Make sure we're not ignoring SIGPIPE, 'cuz otherwise we'd be killed
-	 * just for trying to write onto a socket that had been reset.  Note
-	 * that we don't undo this in case of a later error, since we document
-	 * that we leave the signal handling state like this, even after env
-	 * close.
-	 */
+     * Make sure we're not ignoring SIGPIPE, 'cuz otherwise we'd be killed
+     * just for trying to write onto a socket that had been reset.  Note
+     * that we don't undo this in case of a later error, since we document
+     * that we leave the signal handling state like this, even after env
+     * close.
+     */
     if (sigaction(SIGPIPE, NULL, &sigact) == -1) {
         ret = errno;
         __db_err(env, ret, DB_STR("3632", "can't access signal handler"));
@@ -483,10 +483,10 @@ int __repmgr_wake_main_thread(ENV *env)
     db_rep = env->rep_handle;
 
     /*
-	 * It doesn't matter what byte value we write.  Just the appearance of a
-	 * byte in the stream is enough to wake up the select() thread reading
-	 * the pipe.
-	 */
+     * It doesn't matter what byte value we write.  Just the appearance of a
+     * byte in the stream is enough to wake up the select() thread reading
+     * the pipe.
+     */
     if (write(db_rep->write_pipe, VOID_STAR_CAST & any_value, 1) == -1)
         return errno;
     return 0;
@@ -519,12 +519,12 @@ int __repmgr_readv(socket_t fd, db_iovec_t *iovec, int buf_count, size_t *byte_c
 
     if ((nw = readv(fd, iovec, buf_count)) == -1) {
         /*
-		 * Why bother to assert this obvious "truth"?  On some systems
-		 * when the library is loaded into a single-threaded Tcl
-		 * configuration the differing errno mechanisms apparently
-		 * conflict, and we occasionally "see" a 0 value here!  And that
-		 * turns out to be painful to debug.
-		 */
+         * Why bother to assert this obvious "truth"?  On some systems
+         * when the library is loaded into a single-threaded Tcl
+         * configuration the differing errno mechanisms apparently
+         * conflict, and we occasionally "see" a 0 value here!  And that
+         * turns out to be painful to debug.
+         */
         result = errno;
         DB_ASSERT(NULL, result != 0);
         return result;
@@ -548,10 +548,10 @@ int __repmgr_select_loop(ENV *env)
 
     db_rep = env->rep_handle;
     /*
-	 * Almost this entire thread operates while holding the mutex.  But note
-	 * that it never blocks, except in the call to select() (which is the
-	 * one place we relinquish the mutex).
-	 */
+     * Almost this entire thread operates while holding the mutex.  But note
+     * that it never blocks, except in the call to select() (which is the
+     * one place we relinquish the mutex).
+     */
     LOCK_MUTEX(db_rep->mutex);
     if ((ret = __repmgr_first_try_connections(env)) != 0)
         goto out;
@@ -560,10 +560,10 @@ int __repmgr_select_loop(ENV *env)
         FD_ZERO(&writes);
 
         /*
-		 * Figure out which sockets to ask for input and output.  It's
-		 * simple for the signalling pipe and listen socket; but depends
-		 * on backlog states for the connections to other sites.
-		 */
+         * Figure out which sockets to ask for input and output.  It's
+         * simple for the signalling pipe and listen socket; but depends
+         * on backlog states for the connections to other sites.
+         */
         FD_SET((u_int)db_rep->read_pipe, &reads);
         io_info.maxfd = db_rep->read_pipe;
 
@@ -608,9 +608,9 @@ int __repmgr_select_loop(ENV *env)
         }
 
         /*
-		 * Timer expiration events include retrying of lost connections.
-		 * Obviously elements can be added to the connection list there.
-		 */
+         * Timer expiration events include retrying of lost connections.
+         * Obviously elements can be added to the connection list there.
+         */
         if ((ret = __repmgr_check_timeouts(env)) != 0)
             goto out;
 
@@ -618,18 +618,18 @@ int __repmgr_select_loop(ENV *env)
             goto out;
 
         /*
-		 * Read any bytes in the signalling pipe.  Note that we don't
-		 * actually need to do anything with them; they're just there to
-		 * wake us up when necessary.
-		 */
+         * Read any bytes in the signalling pipe.  Note that we don't
+         * actually need to do anything with them; they're just there to
+         * wake us up when necessary.
+         */
         if (FD_ISSET((u_int)db_rep->read_pipe, &reads) &&
             read(db_rep->read_pipe, VOID_STAR_CAST buf, sizeof(buf)) <= 0) {
             ret = errno;
             goto out;
         }
         /*
-		 * Obviously elements can be added to the connection list here.
-		 */
+         * Obviously elements can be added to the connection list here.
+         */
         if (!IS_SUBORDINATE(db_rep) && FD_ISSET((u_int)db_rep->listen_fd, &reads) &&
             (ret = __repmgr_accept(env)) != 0)
             goto out;
@@ -663,11 +663,11 @@ static int prepare_io(ENV *env, REPMGR_CONNECTION *conn, void *info_)
             info->maxfd = conn->fd;
     }
     /*
-	 * For now we always accept incoming data.  If we ever implement some
-	 * kind of flow control, we should override it for fledgling connections
-	 * (!IS_VALID_EID(conn->eid)) -- in other words, allow reading such a
-	 * connection even during flow control duress.
-	 */
+     * For now we always accept incoming data.  If we ever implement some
+     * kind of flow control, we should override it for fledgling connections
+     * (!IS_VALID_EID(conn->eid)) -- in other words, allow reading such a
+     * connection even during flow control duress.
+     */
     FD_SET((u_int)conn->fd, info->reads);
     if (conn->fd > info->maxfd)
         info->maxfd = conn->fd;

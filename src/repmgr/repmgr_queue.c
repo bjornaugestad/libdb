@@ -66,10 +66,10 @@ int __repmgr_queue_get(ENV *env, REPMGR_MESSAGE **msgp, REPMGR_RUNNABLE *th)
            !th->quit_requested) {
 #ifdef DB_WIN32
         /*
-		 * On Windows, msg_avail means either there's something in the
-		 * queue, or we're all finished.  So, reset the event if that is
-		 * not true.
-		 */
+         * On Windows, msg_avail means either there's something in the
+         * queue, or we're all finished.  So, reset the event if that is
+         * not true.
+         */
         if (STAILQ_EMPTY(&db_rep->input_queue.header) && db_rep->repmgr_status == running &&
             !ResetEvent(db_rep->msg_avail)) {
             ret = GetLastError();
@@ -119,11 +119,11 @@ static REPMGR_MESSAGE *available_work(ENV *env)
     if (STAILQ_EMPTY(&db_rep->input_queue.header))
         return NULL;
     /*
-	 * The "non_rep_th" field is the dynamically varying count of threads
-	 * currently processing non-replication messages (a.k.a. possibly
-	 * long-running messages, a.k.a. "deferrable").  We always ensure that
-	 * db_rep->nthreads > reserved.
-	 */
+     * The "non_rep_th" field is the dynamically varying count of threads
+     * currently processing non-replication messages (a.k.a. possibly
+     * long-running messages, a.k.a. "deferrable").  We always ensure that
+     * db_rep->nthreads > reserved.
+     */
     if (db_rep->nthreads > db_rep->non_rep_th + RESERVED_MSG_TH(env))
         return (STAILQ_FIRST(&db_rep->input_queue.header));
     STAILQ_FOREACH(m, &db_rep->input_queue.header, entries)

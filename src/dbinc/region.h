@@ -138,10 +138,10 @@ typedef enum {
 
 #define INVALID_REGION_SEGID                                                                       \
     -1 /* Segment IDs are either shmget(2) or
-					 * Win16 segment identifiers.  They are
-					 * both stored in a "long", and we need
-					 * an out-of-band value.
-					 */
+                     * Win16 segment identifiers.  They are
+                     * both stored in a "long", and we need
+                     * an out-of-band value.
+                     */
 /*
  * Nothing can live at region offset 0, because, in all cases, that's where
  * we store *something*.  Lots of code needs an out-of-band value for region
@@ -159,16 +159,16 @@ typedef struct __db_reg_env_ref {
 /* Per-environment region information. */
 typedef struct __db_reg_env { /* SHARED */
     /*
-	 * !!!
-	 * The magic, panic, version, envid and signature fields of the region
-	 * are fixed in size, the timestamp field is the first field which is
-	 * variable length.  These fields must never change in order, to
-	 * guarantee we can always read them, no matter what release we have.
-	 *
-	 * !!!
-	 * The magic and panic fields are NOT protected by any mutex, and for
-	 * this reason cannot be anything more complicated than zero/non-zero.
-	 */
+     * !!!
+     * The magic, panic, version, envid and signature fields of the region
+     * are fixed in size, the timestamp field is the first field which is
+     * variable length.  These fields must never change in order, to
+     * guarantee we can always read them, no matter what release we have.
+     *
+     * !!!
+     * The magic and panic fields are NOT protected by any mutex, and for
+     * this reason cannot be anything more complicated than zero/non-zero.
+     */
     uint32_t magic; /* Valid region magic number. */
     uint32_t panic; /* Environment is dead. */
 
@@ -183,9 +183,9 @@ typedef struct __db_reg_env { /* SHARED */
     time_t timestamp; /* Creation time. */
 
     /*
-	 * Flags saved in the init_flags field of the environment, representing
-	 * flags to DB_ENV->set_flags and DB_ENV->open that need to be set.
-	 */
+     * Flags saved in the init_flags field of the environment, representing
+     * flags to DB_ENV->set_flags and DB_ENV->open that need to be set.
+     */
     uint32_t init_flags;
 #define DB_INITENV_CDB 0x0001       /* DB_INIT_CDB */
 #define DB_INITENV_CDB_ALLDB 0x0002 /* DB_INIT_CDB_ALLDB */
@@ -196,17 +196,17 @@ typedef struct __db_reg_env { /* SHARED */
 #define DB_INITENV_TXN 0x0040       /* DB_INIT_TXN */
 
     /*
-	 * The mtx_regenv mutex protects the environment reference count and
-	 * memory allocation from the primary shared region (the crypto, thread
-	 * control block and replication implementations allocate memory from
-	 * the primary shared region).
-	 *
-	 * The rest of the fields are initialized at creation time, and don't
-	 * need mutex protection.  The flags, op_timestamp and rep_timestamp
-	 * fields are used by replication only and are protected by the
-	 * replication mutex.  The rep_timestamp is is not protected when it
-	 * is used in recovery as that is already single threaded.
-	 */
+     * The mtx_regenv mutex protects the environment reference count and
+     * memory allocation from the primary shared region (the crypto, thread
+     * control block and replication implementations allocate memory from
+     * the primary shared region).
+     *
+     * The rest of the fields are initialized at creation time, and don't
+     * need mutex protection.  The flags, op_timestamp and rep_timestamp
+     * fields are used by replication only and are protected by the
+     * replication mutex.  The rep_timestamp is is not protected when it
+     * is used in recovery as that is already single threaded.
+     */
     db_mutex_t mtx_regenv; /* Refcnt, region allocation mutex. */
     uint32_t refcnt;       /* References to the environment. */
 
@@ -228,10 +228,10 @@ typedef struct __db_reg_env { /* SHARED */
     time_t rep_timestamp;          /* Timestamp for rep db handles. */
     uint32_t reg_panic;            /* DB_REGISTER triggered panic */
     uintmax_t unused;              /* The ALLOC_LAYOUT structure follows
-					 * the REGENV structure in memory and
-					 * contains uintmax_t fields.  Force
-					 * proper alignment of that structure.
-					 */
+                     * the REGENV structure in memory and
+                     * contains uintmax_t fields.  Force
+                     * proper alignment of that structure.
+                     */
 } REGENV;
 
 /* Per-region shared region information. */

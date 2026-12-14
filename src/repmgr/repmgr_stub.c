@@ -169,10 +169,10 @@ void *info;
 {
 
     /*
-	 * It's not an error for this function to be called.  Replication calls
-	 * this to let repmgr handle events.  If repmgr isn't part of the build,
-	 * all replication events should be forwarded to the application.
-	 */
+     * It's not an error for this function to be called.  Replication calls
+     * this to let repmgr handle events.  If repmgr isn't part of the build,
+     * all replication events should be forwarded to the application.
+     */
     return DB_EVENT_NOT_HANDLED;
 }
 

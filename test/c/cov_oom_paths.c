@@ -74,12 +74,12 @@ static void (*__gcov_dump)(void) = NULL;
 static void clean_home()
 {
     /*
-	 * Every artifact, not just *.db: queue extent files (__dbq.<db>.<n>)
-	 * are not matched by *.db, and a leftover extent whose page LSNs are
-	 * ahead of the fresh log makes the next open fail with DB_RUNRECOVERY
-	 * (BDB2506).  That matters doubly here: this function runs before
-	 * EVERY swept K, so a stale extent would poison the rest of the sweep.
-	 */
+     * Every artifact, not just *.db: queue extent files (__dbq.<db>.<n>)
+     * are not matched by *.db, and a leftover extent whose page LSNs are
+     * ahead of the fresh log makes the next open fail with DB_RUNRECOVERY
+     * (BDB2506).  That matters doubly here: this function runs before
+     * EVERY swept K, so a stale extent would poison the rest of the sweep.
+     */
     (void)system("rm -f " HOME "/__db.* " HOME "/__dbq.* " HOME "/log.* " HOME "/*.db " HOME
                  "/*.pag " HOME "/*.bak "
                  "2>/dev/null");
@@ -514,10 +514,10 @@ static int workload()
 static void on_child_alarm(sig) int sig;
 {
     /*
-	 * The child hung (a lock held on the OOM return path).  Flush what
-	 * this child DID cover before dying, so a hang still contributes its
-	 * partial coverage; then die by the signal the parent classifies.
-	 */
+     * The child hung (a lock held on the OOM return path).  Flush what
+     * this child DID cover before dying, so a hang still contributes its
+     * partial coverage; then die by the signal the parent classifies.
+     */
     if (__gcov_dump != NULL)
         __gcov_dump();
     _exit(90);
@@ -565,10 +565,10 @@ char *argv[];
         maxk = atol(p) < maxk ? atol(p) : maxk;
 
     /*
-	 * A stride lets the sweep be bounded on a slow (-O0 --coverage) build
-	 * while still spreading failure points across the whole workload.
-	 * COV_OOM_STRIDE=1 is the exhaustive sweep.
-	 */
+     * A stride lets the sweep be bounded on a slow (-O0 --coverage) build
+     * while still spreading failure points across the whole workload.
+     * COV_OOM_STRIDE=1 is the exhaustive sweep.
+     */
     step = 1;
     if ((p = getenv("COV_OOM_STRIDE")) != NULL && atol(p) > 0)
         step = atol(p);
@@ -600,10 +600,10 @@ char *argv[];
             __db_fi_arm(k);
             ret = workload();
             /*
-			 * THE POINT: flush this child's arc counts into the
-			 * .gcda before _exit, which fi_sweep.c cannot do
-			 * without changing its classification contract.
-			 */
+             * THE POINT: flush this child's arc counts into the
+             * .gcda before _exit, which fi_sweep.c cannot do
+             * without changing its classification contract.
+             */
             if (__gcov_dump != NULL)
                 __gcov_dump();
             _exit(ret == 0 ? 0 : 1);

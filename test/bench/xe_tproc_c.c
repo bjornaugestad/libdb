@@ -309,14 +309,14 @@ static int populate(void)
         return ret;
 
     /*
-	 * Planned row count.  Note the 3/2 on ORDERS_PER_DIST: every order gets
-	 * one orders row, but only the upper HALF of them get a neworder row
-	 * (the rest start delivered), so it is 1.5 rows per order and not 2.  An
-	 * earlier version used 2 and the progress line reported 86.5% at
-	 * completion -- harmless to the measurement, but a progress meter that
-	 * stops at 86% is indistinguishable from a load that died early, which
-	 * is exactly the ambiguity that wastes a debugging cycle later.
-	 */
+     * Planned row count.  Note the 3/2 on ORDERS_PER_DIST: every order gets
+     * one orders row, but only the upper HALF of them get a neworder row
+     * (the rest start delivered), so it is 1.5 rows per order and not 2.  An
+     * earlier version used 2 and the progress line reported 86.5% at
+     * completion -- harmless to the measurement, but a progress meter that
+     * stops at 86% is indistinguishable from a load that died early, which
+     * is exactly the ambiguity that wastes a debugging cycle later.
+     */
     total = (uint64_t)ITEMS +
             (uint64_t)g_cfg.scale *
                 (1 + ITEMS_PER_WH +
@@ -674,9 +674,9 @@ again:
         (void)xe_cursor_close(&cur);
     } else {
         /*
-		 * HASH arm: bounded upward probe from the watermark.  Each
-		 * probe is a point lookup, which a hash table CAN do.
-		 */
+         * HASH arm: bounded upward probe from the watermark.  Each
+         * probe is a point lookup, which a hash table CAN do.
+         */
         uint32_t base = w->deliv_wm[did], i;
 
         for (i = 0; i < DELIV_PROBE_MAX; i++) {
@@ -698,9 +698,9 @@ again:
         }
         if (!have) {
             /*
-			 * Probe window exhausted.  Recorded, not hidden: the
-			 * BTREE arm would have found a row here by seeking.
-			 */
+             * Probe window exhausted.  Recorded, not hidden: the
+             * BTREE arm would have found a row here by seeking.
+             */
             w->deliv_probe_exhausted++;
             w->deliv_wm[did] = base + DELIV_PROBE_MAX;
             /* Reset the watermark if we have run off the end. */
@@ -964,10 +964,10 @@ int main(int argc, char **argv)
     compute_sizes();
 
     /*
-	 * Prove which libraries we linked BEFORE anything else.  A version
-	 * mismatch aborts the run: measuring the wrong library is worse than
-	 * not measuring.
-	 */
+     * Prove which libraries we linked BEFORE anything else.  A version
+     * mismatch aborts the run: measuring the wrong library is worse than
+     * not measuring.
+     */
     if (xe_version_banner() != 0)
         return 1;
 
@@ -1048,20 +1048,20 @@ int main(int argc, char **argv)
         }
 
     /*
-	 * ---- WARM TO STEADY STATE -------------------------------------
-	 * An unwarmed tree measures a LOAD RAMP, not the workload: the cache
-	 * starts empty, every read is a miss, and throughput climbs for as long
-	 * as the cache is filling.  That error produced a retracted 272 ms p99
-	 * claim in this project.
-	 *
-	 * Steady state is DECLARED, not assumed, by a stated criterion: sample
-	 * throughput in 10-second windows and require the last two windows to
-	 * agree within 10%, with at least 3 windows seen.  Every window is
-	 * printed, so a reader can check the criterion against the data instead
-	 * of taking the word "warm" on trust.  If the criterion is not met by
-	 * the warmup budget, the run SAYS SO in the verdict line rather than
-	 * quietly reporting a ramp.
-	 */
+     * ---- WARM TO STEADY STATE -------------------------------------
+     * An unwarmed tree measures a LOAD RAMP, not the workload: the cache
+     * starts empty, every read is a miss, and throughput climbs for as long
+     * as the cache is filling.  That error produced a retracted 272 ms p99
+     * claim in this project.
+     *
+     * Steady state is DECLARED, not assumed, by a stated criterion: sample
+     * throughput in 10-second windows and require the last two windows to
+     * agree within 10%, with at least 3 windows seen.  Every window is
+     * printed, so a reader can check the criterion against the data instead
+     * of taking the word "warm" on trust.  If the criterion is not met by
+     * the warmup budget, the run SAYS SO in the verdict line rather than
+     * quietly reporting a ramp.
+     */
     {
         double prev = -1, cur, wt0;
         uint64_t pops = 0, nops;
@@ -1158,11 +1158,11 @@ int main(int argc, char **argv)
     dbbytes = (double)tproc_c_data_bytes();
 
     /*
-	 * THE VERDICT LINE.  A run that prints no throughput number is a FAILED
-	 * run, not a pass -- this project has nine recorded vacuous-green
-	 * instances, one of them in a perf measurement.  So: never trust rc=0,
-	 * assert a real number here, and fail loudly when there isn't one.
-	 */
+     * THE VERDICT LINE.  A run that prints no throughput number is a FAILED
+     * run, not a pass -- this project has nine recorded vacuous-green
+     * instances, one of them in a perf measurement.  So: never trust rc=0,
+     * assert a real number here, and fail loudly when there isn't one.
+     */
     if (grand == 0) {
         printf("FAIL arm=%s threads=%d committed ZERO transactions in "
                "%.1fs -- vacuous run, no throughput to report\n",

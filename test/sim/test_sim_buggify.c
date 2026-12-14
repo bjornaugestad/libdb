@@ -73,7 +73,7 @@ static uint64_t tok_for(t, i)
 int t, i;
 {
     /* fold a per-record draw so a torn/wrong value is visible AND the
-	 * exact committed set is a function of the seed (replayable). */
+     * exact committed set is a function of the seed (replayable). */
     return (__db_sim_rng(DB_SIM_RNG_APP) ^ ((uint64_t)t << 32) ^ (uint64_t)i);
 }
 
@@ -141,18 +141,18 @@ uint64_t seed;
     if ((ret = db_env_create(&env, 0)) != 0)
         return ret;
     /* A deliberately small cache (256KB) so the working set spills and
-	 * the eviction / write-back path (mp.alloc_aggressive, mp.evict_cold)
-	 * runs hard. */
+     * the eviction / write-back path (mp.alloc_aggressive, mp.evict_cold)
+     * runs hard. */
     (void)env->set_cachesize(env, 0, 256 * 1024, 1);
     /* Enable automatic deadlock detection so the lock.dd_now buggify site
-	 * (which forces the detector to run on a lock-vec op) is actually
-	 * reached; without this the region's detect policy is NORUN and the
-	 * site is never hit. */
+     * (which forces the detector to run on a lock-vec op) is actually
+     * reached; without this the region's detect policy is NORUN and the
+     * site is never hit. */
     (void)env->set_lk_detect(env, DB_LOCK_DEFAULT);
     /* A small max log-file size (256KB) so the workload actually rolls
-	 * over log files -- this both exercises real rollover and lets the
-	 * log.newfile_early buggify site (which only fires once a file is
-	 * more than half full) be reached. */
+     * over log files -- this both exercises real rollover and lets the
+     * log.newfile_early buggify site (which only fires once a file is
+     * more than half full) be reached. */
     (void)env->set_lg_max(env, 256 * 1024);
     if ((ret = env->open(env, HOME,
                          DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN,
@@ -189,7 +189,7 @@ uint64_t seed;
         if ((ret = txn->commit(txn, DB_TXN_SYNC)) != 0)
             return ret;
         /* Periodic checkpoint: exercises txn.chkpt_force (and the
-		 * cache flush it drives).  A no-op if quiescent. */
+         * cache flush it drives).  A no-op if quiescent. */
         if ((t % 8) == 7)
             (void)env->txn_checkpoint(env, 0, 0, 0);
     }
@@ -477,18 +477,18 @@ char *argv[];
     }
 
     /*
-	 * Coverage-gap guard (FoundationDB discipline), split by KIND:
-	 *
-	 *   - REACHED but NEVER ACTIVATED across the sweep = a real buggify
-	 *     hole (the coin is stuck at 0, or the point was neutered): a
-	 *     HARD FAILURE, because the pessimal path exists in the workload
-	 *     but never ran.
-	 *   - NEVER REACHED = the workload does not exercise that code site
-	 *     (e.g. lock.dd_wait_now needs lock CONTENTION, which this single
-	 *     sequential-writer crash workload does not create): reported as
-	 *     a WARNING, not a failure -- the point is valid, the workload
-	 *     just does not drive it here.
-	 */
+     * Coverage-gap guard (FoundationDB discipline), split by KIND:
+     *
+     *   - REACHED but NEVER ACTIVATED across the sweep = a real buggify
+     *     hole (the coin is stuck at 0, or the point was neutered): a
+     *     HARD FAILURE, because the pessimal path exists in the workload
+     *     but never ran.
+     *   - NEVER REACHED = the workload does not exercise that code site
+     *     (e.g. lock.dd_wait_now needs lock CONTENTION, which this single
+     *     sequential-writer crash workload does not create): reported as
+     *     a WARNING, not a failure -- the point is valid, the workload
+     *     just does not drive it here.
+     */
     if (n_seeds >= 12) {
         int hard_gap = 0;
         for (c = 0; c < ncat; c++) {

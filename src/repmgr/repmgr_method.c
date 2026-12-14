@@ -107,11 +107,11 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
     if (!REPMGR_INITED(db_rep) && (ret = __repmgr_init(env)) != 0)
         return ret;
     /*
-	 * As a prerequisite to starting replication, get our list of remote
-	 * sites properly set up.  Mainly this involves reading the group
-	 * membership database; but alternatively, deciding what to do when it's
-	 * not present (which depends on various conditions).
-	 */
+     * As a prerequisite to starting replication, get our list of remote
+     * sites properly set up.  Mainly this involves reading the group
+     * membership database; but alternatively, deciding what to do when it's
+     * not present (which depends on various conditions).
+     */
     start_master = (flags == DB_REP_MASTER);
 
     if (db_rep->restored_list != NULL) {
@@ -124,25 +124,25 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
         if (ret == 0) {
             if (me->membership != SITE_PRESENT)
                 /*
-				 * We have a database but the local site is not
-				 * shown as "present" in the group.  We must
-				 * have been removed from the group, or perhaps
-				 * we're being created via hot backup.  In
-				 * either case the thing to do is to try to
-				 * join.
-				 */
+                 * We have a database but the local site is not
+                 * shown as "present" in the group.  We must
+                 * have been removed from the group, or perhaps
+                 * we're being created via hot backup.  In
+                 * either case the thing to do is to try to
+                 * join.
+                 */
                 ret = __repmgr_join_group(env);
         } else if (ret == ENOENT) {
             ENV_ENTER(env, ip);
             if (FLD_ISSET(me->config, DB_GROUP_CREATOR))
                 start_master = TRUE;
             /*
-			 * LEGACY is inconsistent with CREATOR, but start_master
-			 * could still be true due to "flags" being passed as
-			 * DB_REP_MASTER.  In that case, being started as master
-			 * is irrelevant to establishing initial membership
-			 * list: LEGACY always takes precedence if set.
-			 */
+             * LEGACY is inconsistent with CREATOR, but start_master
+             * could still be true due to "flags" being passed as
+             * DB_REP_MASTER.  In that case, being started as master
+             * is irrelevant to establishing initial membership
+             * list: LEGACY always takes precedence if set.
+             */
             if (FLD_ISSET(me->config, DB_LEGACY)) {
                 LOCK_MUTEX(db_rep->mutex);
                 db_rep->membership_version = 1;
@@ -181,9 +181,9 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
     DB_ASSERT(env, start_master || SITE_FROM_EID(db_rep->self_eid)->membership == SITE_PRESENT);
 
     /*
-	 * If we're the first repmgr_start() call, we will have to start threads.
-	 * Therefore, we require a flags value (to tell us how).
-	 */
+     * If we're the first repmgr_start() call, we will have to start threads.
+     * Therefore, we require a flags value (to tell us how).
+     */
     if (db_rep->repmgr_status != running && flags == 0) {
         __db_errx(
             env,
@@ -192,19 +192,19 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
     }
 
     /*
-	 * Figure out the current situation.  The current invocation of
-	 * repmgr_start() is either the first one (on the given env handle), or
-	 * a subsequent one.
-	 *
-	 * Then, in case there could be multiple processes, we're either the
-	 * main listener process or a subordinate process.  On a "subsequent"
-	 * repmgr_start() call we already have enough information to know which
-	 * it is.  Otherwise, negotiate with information in the shared region to
-	 * claim the listener role if possible.
-	 *
-	 * To avoid a race, once we decide we're in the first call, mark the
-	 * handle as started, so that no other thread thinks the same thing.
-	 */
+     * Figure out the current situation.  The current invocation of
+     * repmgr_start() is either the first one (on the given env handle), or
+     * a subsequent one.
+     *
+     * Then, in case there could be multiple processes, we're either the
+     * main listener process or a subordinate process.  On a "subsequent"
+     * repmgr_start() call we already have enough information to know which
+     * it is.  Otherwise, negotiate with information in the shared region to
+     * claim the listener role if possible.
+     *
+     * To avoid a race, once we decide we're in the first call, mark the
+     * handle as started, so that no other thread thinks the same thing.
+     */
     LOCK_MUTEX(db_rep->mutex);
     locked = TRUE;
     if (db_rep->repmgr_status == running) {
@@ -231,13 +231,13 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
 
     if (!first) {
         /*
-		 * Subsequent call is allowed when ELECTIONS are turned off, so
-		 * that the application can make its own dynamic role changes.
-		 * It's also allowed in any case, if not trying to change roles
-		 * (flags == 0), in order to change number of message processing
-		 * threads.  The __repmgr_restart() function will take care of
-		 * these cases entirely.
-		 */
+         * Subsequent call is allowed when ELECTIONS are turned off, so
+         * that the application can make its own dynamic role changes.
+         * It's also allowed in any case, if not trying to change roles
+         * (flags == 0), in order to change number of message processing
+         * threads.  The __repmgr_restart() function will take care of
+         * these cases entirely.
+         */
         if (!is_listener || (flags != 0 && FLD_ISSET(db_rep->region->config, REP_C_ELECTIONS))) {
             __db_errx(env, DB_STR("3640", "repmgr is already started"));
             ret = EINVAL;
@@ -247,9 +247,9 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
     }
 
     /*
-	 * The minimum legal number of threads is either 1 or 0, depending upon
-	 * whether we're the main process or a subordinate.
-	 */
+     * The minimum legal number of threads is either 1 or 0, depending upon
+     * whether we're the main process or a subordinate.
+     */
     min = is_listener ? 1 : 0;
     if (nthreads < min) {
         __db_errx(env, DB_STR_A("3641", "repmgr_start: nthreads parameter must be >= %d", "%d"),
@@ -259,15 +259,15 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
     }
 
     /*
-	 * Ensure at least one more thread (for channel messages and GMDB
-	 * requests) beyond those set aside to avoid starvation of rep
-	 * messages.
-	 *
-	 * Note that it's OK to silently fudge the number here, because the
-	 * documentation says that "[i]n addition to these message processing
-	 * threads, the Replication Manager creates and manages a few of its own
-	 * threads of control."
-	 */
+     * Ensure at least one more thread (for channel messages and GMDB
+     * requests) beyond those set aside to avoid starvation of rep
+     * messages.
+     *
+     * Note that it's OK to silently fudge the number here, because the
+     * documentation says that "[i]n addition to these message processing
+     * threads, the Replication Manager creates and manages a few of its own
+     * threads of control."
+     */
     min = RESERVED_MSG_TH(env) + 1;
     if (nthreads < min && is_listener)
         nthreads = min;
@@ -276,13 +276,13 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
         if ((ret = __repmgr_listen(env)) != 0)
             goto err;
         /*
-		 * Make some sort of call to rep_start before starting message
-		 * processing threads, to ensure that incoming messages being
-		 * processed always have a rep context properly configured.
-		 * Note that even if we're starting without recovery, we need a
-		 * rep_start call in case we're using leases.  Leases keep track
-		 * of rep_start calls even within an env region lifetime.
-		 */
+         * Make some sort of call to rep_start before starting message
+         * processing threads, to ensure that incoming messages being
+         * processed always have a rep context properly configured.
+         * Note that even if we're starting without recovery, we need a
+         * rep_start call in case we're using leases.  Leases keep track
+         * of rep_start calls even within an env region lifetime.
+         */
         if (start_master) {
             ret = __repmgr_become_master(env);
             /* No other repmgr threads running yet. */
@@ -294,12 +294,12 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
             if ((ret = __repmgr_repstart(env, DB_REP_CLIENT)) != 0)
                 goto err;
             /*
-			 * The repmgr election code starts elections only if
-			 * the DB_REP_ELECTION start flag was specified, but
-			 * it performs other actions to help find a master for
-			 * DB_REP_CLIENT, which is why we need_masterseek for
-			 * both cases.
-			 */
+             * The repmgr election code starts elections only if
+             * the DB_REP_ELECTION start flag was specified, but
+             * it performs other actions to help find a master for
+             * DB_REP_CLIENT, which is why we need_masterseek for
+             * both cases.
+             */
             need_masterseek = TRUE;
         }
 
@@ -307,15 +307,15 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
         locked = TRUE;
 
         /*
-		 * Since these allocated memory blocks are used by other
-		 * threads, we have to be a bit careful about freeing them in
-		 * case of any errors.  __repmgr_await_threads (which we call in
-		 * the err: coda below) takes care of that.
-		 *
-		 * Start by allocating enough space for 2 election threads.  We
-		 * occasionally need that many; more are possible, but would be
-		 * extremely rare.
-		 */
+         * Since these allocated memory blocks are used by other
+         * threads, we have to be a bit careful about freeing them in
+         * case of any errors.  __repmgr_await_threads (which we call in
+         * the err: coda below) takes care of that.
+         *
+         * Start by allocating enough space for 2 election threads.  We
+         * occasionally need that many; more are possible, but would be
+         * extremely rare.
+         */
 #define ELECT_THREADS_ALLOC 2
 
         if ((ret = __os_calloc(env, ELECT_THREADS_ALLOC, sizeof(REPMGR_RUNNABLE *),
@@ -335,17 +335,17 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
 
         if (need_masterseek) {
             /*
-			 * The repstart_time field records that time when we
-			 * last issued a rep_start(CLIENT) that sent out a
-			 * NEWCLIENT message.  We use it to avoid doing so
-			 * twice in quick succession (to give the master a
-			 * reasonable chance to respond).  The rep_start()
-			 * that we just issued above doesn't count, because we
-			 * haven't established any connections yet, and so no
-			 * message could have been sent out.  The instant we
-			 * get our first connection set up we want to send out
-			 * our first real NEWCLIENT.
-			 */
+             * The repstart_time field records that time when we
+             * last issued a rep_start(CLIENT) that sent out a
+             * NEWCLIENT message.  We use it to avoid doing so
+             * twice in quick succession (to give the master a
+             * reasonable chance to respond).  The rep_start()
+             * that we just issued above doesn't count, because we
+             * haven't established any connections yet, and so no
+             * message could have been sent out.  The instant we
+             * get our first connection set up we want to send out
+             * our first real NEWCLIENT.
+             */
             timespecclear(&db_rep->repstart_time);
 
             if ((ret = __repmgr_init_election(env, ELECT_F_STARTUP)) != 0)
@@ -480,9 +480,9 @@ static int __repmgr_restart(ENV *env, int nthreads, uint32_t flags)
 
     if (nth > db_rep->nthreads) {
         /*
-		 * To increase the number of threads, first allocate more space,
-		 * unless we already have enough unused space available.
-		 */
+         * To increase the number of threads, first allocate more space,
+         * unless we already have enough unused space available.
+         */
         if (db_rep->athreads < nth) {
             if ((ret = __os_realloc(env, sizeof(REPMGR_RUNNABLE *) * nth, &db_rep->messengers)) !=
                 0)
@@ -492,26 +492,26 @@ static int __repmgr_restart(ENV *env, int nthreads, uint32_t flags)
         ret = __repmgr_start_msg_threads(env, nth);
     } else if (nth < db_rep->nthreads) {
         /*
-		 * Remove losers from array, and then wait for each of them.  We
-		 * have to make an array copy, because we have to drop the mutex
-		 * to wait for the threads to complete, and if we left the real
-		 * array in the handle in the pending state while waiting,
-		 * another thread could come along wanting to make another
-		 * change, and would make a mess.
-		 *     The alternative is about as inelegant: we could do these
-		 * one at a time here if we added another field to the handle,
-		 * to keep track of both the actual number of threads and the
-		 * user's desired number of threads.
-		 */
+         * Remove losers from array, and then wait for each of them.  We
+         * have to make an array copy, because we have to drop the mutex
+         * to wait for the threads to complete, and if we left the real
+         * array in the handle in the pending state while waiting,
+         * another thread could come along wanting to make another
+         * change, and would make a mess.
+         *     The alternative is about as inelegant: we could do these
+         * one at a time here if we added another field to the handle,
+         * to keep track of both the actual number of threads and the
+         * user's desired number of threads.
+         */
         /*
-		 * Make sure signalling the condition variable works, before
-		 * making a mess of the data structures.  Although it may seem a
-		 * little backwards, it doesn't really matter since we're
-		 * holding the mutex.  Once we allocate the temp array and grab
-		 * ownership of the loser thread structs, we must continue
-		 * trying (even if errors) so that we definitely free the
-		 * memory.
-		 */
+         * Make sure signalling the condition variable works, before
+         * making a mess of the data structures.  Although it may seem a
+         * little backwards, it doesn't really matter since we're
+         * holding the mutex.  Once we allocate the temp array and grab
+         * ownership of the loser thread structs, we must continue
+         * trying (even if errors) so that we definitely free the
+         * memory.
+         */
         if ((ret = __repmgr_wake_msngers(env, nth)) != 0)
             goto out;
         delta = db_rep->nthreads - nth;
@@ -568,13 +568,13 @@ int __repmgr_autostart(ENV *env)
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "Automatically joining existing repmgr env"));
 
     /*
-	 * We're only called if we're a master, which means we've had a
-	 * rep_start() call, which means we must have had a previous
-	 * rep_set_transport() call (in the region, in a separate env handle).
-	 * We could therefore get away with simply poking in a pointer to our
-	 * send function; but we need to dig up our EID value anyway, so we
-	 * might as well set it properly.
-	 */
+     * We're only called if we're a master, which means we've had a
+     * rep_start() call, which means we must have had a previous
+     * rep_set_transport() call (in the region, in a separate env handle).
+     * We could therefore get away with simply poking in a pointer to our
+     * send function; but we need to dig up our EID value anyway, so we
+     * might as well set it properly.
+     */
     db_rep->self_eid = rep->eid;
     if ((ret = __rep_set_transport_int(env, db_rep->self_eid, __repmgr_send)) != 0)
         goto out;
@@ -602,10 +602,10 @@ int __repmgr_start_selector(ENV *env)
     selector->run = __repmgr_select_thread;
 
     /*
-	 * In case the select thread ever examines db_rep->selector, set it
-	 * before starting the thread (since once we create it we could be
-	 * racing with it).
-	 */
+     * In case the select thread ever examines db_rep->selector, set it
+     * before starting the thread (since once we create it we could be
+     * racing with it).
+     */
     db_rep->selector = selector;
     if ((ret = __repmgr_thread_start(env, selector)) != 0) {
         __db_err(env, ret, DB_STR("3645", "can't start selector thread"));
@@ -684,9 +684,9 @@ int __repmgr_stop(ENV *env)
         db_rep->restored_list = NULL;
     }
     /*
-	 * Clean up current site membership and state, so that the obsolete
-	 * membership won't mislead us for the next repmgr start.
-	 */
+     * Clean up current site membership and state, so that the obsolete
+     * membership won't mislead us for the next repmgr start.
+     */
     for (i = 0; i < db_rep->site_cnt; i++) {
         site = &db_rep->sites[i];
         site->state = SITE_IDLE;
@@ -733,9 +733,9 @@ int __repmgr_set_ack_policy(DB_ENV *dbenv, int policy)
         } else
             db_rep->perm_policy = policy;
         /*
-		 * Setting an ack policy makes this a replication manager
-		 * application.
-		 */
+         * Setting an ack policy makes this a replication manager
+         * application.
+         */
         APP_SET_REPMGR(env);
         return 0;
     default:
@@ -820,10 +820,10 @@ int __repmgr_stop_threads(ENV *env)
         return ret;
 
     /*
-	 * Because we've set "finished", it's enough to wake msg_avail, even on
-	 * Windows.  (We don't need to wake per-thread Event Objects here, as we
-	 * did in the case of only wanting to stop a subset of msg threads.)
-	 */
+     * Because we've set "finished", it's enough to wake msg_avail, even on
+     * Windows.  (We don't need to wake per-thread Event Objects here, as we
+     * did in the case of only wanting to stop a subset of msg threads.)
+     */
     if ((ret = __repmgr_signal(&db_rep->msg_avail)) != 0)
         return ret;
 
@@ -859,12 +859,12 @@ static int __repmgr_await_threads(ENV *env)
     ret = 0;
 
     /*
-	 * First wait for the threads we started explicitly.  Then wait for
-	 * those "remote descendent" threads that these first threads may have
-	 * started.  This order is important, because, for example, the select
-	 * thread, in its last gasp, may have started yet another new instance
-	 * of a connector thread.
-	 */
+     * First wait for the threads we started explicitly.  Then wait for
+     * those "remote descendent" threads that these first threads may have
+     * started.  This order is important, because, for example, the select
+     * thread, in its last gasp, may have started yet another new instance
+     * of a connector thread.
+     */
 
     /* Message processing threads. */
     for (i = 0; i < db_rep->nthreads && db_rep->messengers[i] != NULL; i++) {
@@ -973,9 +973,9 @@ int __repmgr_channel(DB_ENV *dbenv, int eid, DB_CHANNEL **dbchannelp, uint32_t f
         return EINVAL;
     }
     /*
-	 * Note that repmgr_start() checks DB_INIT_REP, ENV_THREAD and
-	 * APP_IS_BASEAPI.
-	 */
+     * Note that repmgr_start() checks DB_INIT_REP, ENV_THREAD and
+     * APP_IS_BASEAPI.
+     */
     if (db_rep->repmgr_status == stopped) {
         __db_errx(env, DB_STR("3651", "repmgr is stopped"));
         return EINVAL;
@@ -1017,18 +1017,18 @@ int __repmgr_channel(DB_ENV *dbenv, int eid, DB_CHANNEL **dbchannelp, uint32_t f
         channel->c.conn = conn;
     } else {
         /*
-		 * If the configured EID is one of the special ones (MASTER or
-		 * BROADCAST) we need a mutex for dynamic messing with
-		 * connections that could happen later.
-		 */
+         * If the configured EID is one of the special ones (MASTER or
+         * BROADCAST) we need a mutex for dynamic messing with
+         * connections that could happen later.
+         */
         if ((ret = __repmgr_create_mutex(env, &channel->c.conns.mutex)) != 0)
             goto err;
 
         if (conn != NULL) {
             /*
-			 * Allocate enough array elements to use cur_eid as an
-			 * index; save the number of slots allocated as "cnt."
-			 */
+             * Allocate enough array elements to use cur_eid as an
+             * index; save the number of slots allocated as "cnt."
+             */
             if ((ret = __os_calloc(env, (u_int)cur_eid + 1, sizeof(REPMGR_CONNECTION *),
                                    &channel->c.conns.array)) != 0)
                 goto err;
@@ -1116,9 +1116,9 @@ static int establish_connection(ENV *env, int eid, REPMGR_CONNECTION **connp)
     if ((ret = __repmgr_read_conn(conn)) != 0)
         goto out;
     /*
-	 * We can only get here after having read the full 9 bytes that we
-	 * expect, so this can't fail.
-	 */
+     * We can only get here after having read the full 9 bytes that we
+     * expect, so this can't fail.
+     */
     DB_ASSERT(env, conn->reading_phase == SIZES_PHASE);
     ret = __repmgr_msg_hdr_unmarshal(env, &msg_hdr, conn->msg_hdr_buf, __REPMGR_MSG_HDR_SIZE, NULL);
     DB_ASSERT(env, ret == 0);
@@ -1133,8 +1133,8 @@ static int establish_connection(ENV *env, int eid, REPMGR_CONNECTION **connp)
         goto out;
 
     /*
-	 * Analyze the handshake msg, and stash relevant info.
-	 */
+     * Analyze the handshake msg, and stash relevant info.
+     */
     if ((ret = __repmgr_find_version_info(env, conn, &vi)) != 0)
         goto out;
     DB_ASSERT(env, vi.size > 0);
@@ -1158,22 +1158,22 @@ static int establish_connection(ENV *env, int eid, REPMGR_CONNECTION **connp)
     }
 
     /*
-	 * Turn over the responsibility for reading on this connection to the
-	 * select() thread.
-	 */
+     * Turn over the responsibility for reading on this connection to the
+     * select() thread.
+     */
     LOCK_MUTEX(db_rep->mutex);
     locked = TRUE;
     if ((ret = __repmgr_wake_main_thread(env)) != 0)
         goto out;
 
     /*
-	 * Share this new connection with the select thread, which will
-	 * hereafter own the exclusive right to read input from it.  Once we get
-	 * past this point, we can't unilaterally close and destroy the
-	 * connection if a retryable connection error happens.  Fortunately,
-	 * we're now at the point where everything has succeeded; so there will
-	 * be no more errors.
-	 */
+     * Share this new connection with the select thread, which will
+     * hereafter own the exclusive right to read input from it.  Once we get
+     * past this point, we can't unilaterally close and destroy the
+     * connection if a retryable connection error happens.  Fortunately,
+     * we're now at the point where everything has succeeded; so there will
+     * be no more errors.
+     */
     TAILQ_INSERT_TAIL(&db_rep->connections, conn, entries);
     conn->ref_count++;
     *connp = conn;
@@ -1184,9 +1184,9 @@ out:
 
     if (ret != 0) {
         /*
-		 * Since we can't have given the connection to the select()
-		 * thread yet, clean-up is as simple as this:
-		 */
+         * Since we can't have given the connection to the select()
+         * thread yet, clean-up is as simple as this:
+         */
         (void)__repmgr_close_connection(env, conn);
         (void)__repmgr_destroy_conn(env, conn);
     }
@@ -1307,9 +1307,9 @@ static int send_msg_self(ENV *env, REPMGR_IOVECS *iovecs, uint32_t nmsg)
     membase += structsize;
 
     /*
-	 * Build a msg struct that looks like what would be received in the
-	 * usual case.
-	 */
+     * Build a msg struct that looks like what would be received in the
+     * usual case.
+     */
     msg->msg_hdr.type = REPMGR_APP_MESSAGE;
     APP_MSG_BUFFER_SIZE(msg->msg_hdr) = (uint32_t)bodysize;
     APP_MSG_SEGMENT_COUNT(msg->msg_hdr) = nmsg;
@@ -1317,10 +1317,10 @@ static int send_msg_self(ENV *env, REPMGR_IOVECS *iovecs, uint32_t nmsg)
     msg->v.appmsg.conn = NULL;
 
     /*
-	 * The "buf" is the message body (as [if] transmitted); i.e., it
-	 * excludes the header (which we've just constructed separately).  So,
-	 * skip over slot 0 in the iovecs, which had been reserved for the hdr.
-	 */
+     * The "buf" is the message body (as [if] transmitted); i.e., it
+     * excludes the header (which we've just constructed separately).  So,
+     * skip over slot 0 in the iovecs, which had been reserved for the hdr.
+     */
     DB_INIT_DBT(msg->v.appmsg.buf, membase, bodysize);
     copy_body(membase, iovecs);
 
@@ -1371,20 +1371,20 @@ static int get_channel_connection(CHANNEL *channel, REPMGR_CONNECTION **connp)
     db_channel = channel->db_channel;
 
     /*
-	 * On a specific-EID channel it's very simple, because there is only
-	 * ever one connection, which was established when the channel was
-	 * created.
-	 */
+     * On a specific-EID channel it's very simple, because there is only
+     * ever one connection, which was established when the channel was
+     * created.
+     */
     if (db_channel->eid >= 0) {
         *connp = channel->c.conn;
         return 0;
     }
 
     /*
-	 * For now we only support one connection at a time.  When we support
-	 * DB_EID_BROADCAST channels in the future, we will have to loop through
-	 * all connected sites.
-	 */
+     * For now we only support one connection at a time.  When we support
+     * DB_EID_BROADCAST channels in the future, we will have to loop through
+     * all connected sites.
+     */
     DB_ASSERT(env, db_channel->eid == DB_EID_MASTER);
     eid = rep->master_id;
     if (eid == db_rep->self_eid) {
@@ -1397,9 +1397,9 @@ static int get_channel_connection(CHANNEL *channel, REPMGR_CONNECTION **connp)
     LOCK_MUTEX(channel->c.conns.mutex);
     if ((u_int)eid >= channel->c.conns.cnt) {
         /*
-		 * Allocate an array big enough such that `eid' is a valid
-		 * index; initialize the newly allocated (tail) portion.
-		 */
+         * Allocate an array big enough such that `eid' is a valid
+         * index; initialize the newly allocated (tail) portion.
+         */
         RPRINT(env,
                (env, DB_VERB_REPMGR_MISC, "Grow master-channel array to accommodate EID %d", eid));
         if ((ret = __os_realloc(env, sizeof(REPMGR_CONNECTION *) * ((u_int)eid + 1),
@@ -1416,11 +1416,11 @@ static int get_channel_connection(CHANNEL *channel, REPMGR_CONNECTION **connp)
             goto out;
 
         /*
-		 * Even though `conn' is a newly created object, by the time we
-		 * get here it has already been given out to the select()
-		 * thread, so we should hold the mutex while incrementing the
-		 * ref count.
-		 */
+         * Even though `conn' is a newly created object, by the time we
+         * get here it has already been given out to the select()
+         * thread, so we should hold the mutex while incrementing the
+         * ref count.
+         */
         LOCK_MUTEX(db_rep->mutex);
         channel->c.conns.array[eid] = conn;
         conn->ref_count++;
@@ -1496,11 +1496,11 @@ int __repmgr_send_request(DB_CHANNEL *db_channel, DBT *request, uint32_t nreques
     UNLOCK_MUTEX(db_rep->mutex);
 
     /*
-	 * The index "i" is stable, but the address in the "resp" pointer could
-	 * change while we drop the mutex, if another thread has to grow the
-	 * allocated array.  So we can't use "resp" again until after we set it
-	 * again, from "i", under mutex protection.
-	 */
+     * The index "i" is stable, but the address in the "resp" pointer could
+     * change while we drop the mutex, if another thread has to grow the
+     * allocated array.  So we can't use "resp" again until after we set it
+     * again, from "i", under mutex protection.
+     */
 
     meta.tag = i;
     meta.flags = REPMGR_REQUEST_MSG_TYPE | (LF_ISSET(DB_MULTIPLE) ? REPMGR_MULTI_RESP : 0) |
@@ -1508,15 +1508,15 @@ int __repmgr_send_request(DB_CHANNEL *db_channel, DBT *request, uint32_t nreques
     meta.limit = response->ulen;
 
     /*
-	 * Build an iovecs structure describing the request message, and then
-	 * send it.
-	 */
+     * Build an iovecs structure describing the request message, and then
+     * send it.
+     */
     if ((ret = __repmgr_build_msg_out(env, request, nrequest, &meta, &iovecs)) != 0) {
         /*
-		 * Since we haven't sent the message yet, there's no chance the
-		 * select thread has started relying on the REPMGR_RESPONSE, so
-		 * it's easy to deallocate it.
-		 */
+         * Since we haven't sent the message yet, there's no chance the
+         * select thread has started relying on the REPMGR_RESPONSE, so
+         * it's easy to deallocate it.
+         */
         LOCK_MUTEX(db_rep->mutex);
         F_CLR(&conn->responses[i], RESP_IN_USE | RESP_THREAD_WAITING);
         UNLOCK_MUTEX(db_rep->mutex);
@@ -1532,20 +1532,20 @@ int __repmgr_send_request(DB_CHANNEL *db_channel, DBT *request, uint32_t nreques
     free(iovecs);
     if (ret != 0) {
         /*
-		 * An error while writing will force the connection to be
-		 * closed, busted, abandoned.  Since there could be a few app
-		 * threads waiting, *any* abandoning of a connection will have
-		 * to wake up those threads, with a COMPLETE indication and an
-		 * error code.  That's more than we want to tackle here.
-		 */
+         * An error while writing will force the connection to be
+         * closed, busted, abandoned.  Since there could be a few app
+         * threads waiting, *any* abandoning of a connection will have
+         * to wake up those threads, with a COMPLETE indication and an
+         * error code.  That's more than we want to tackle here.
+         */
         return ret;
     }
 
     /*
-	 * Here, we've successfully sent the request.  Once we've gotten this
-	 * far, the select thread owns the REPMGR_RESPONSE slot until it marks
-	 * it complete.
-	 */
+     * Here, we've successfully sent the request.  Once we've gotten this
+     * far, the select thread owns the REPMGR_RESPONSE slot until it marks
+     * it complete.
+     */
     ctx.conn = conn;
     ctx.index = i;
     LOCK_MUTEX(db_rep->mutex);
@@ -1563,19 +1563,19 @@ int __repmgr_send_request(DB_CHANNEL *db_channel, DBT *request, uint32_t nreques
         F_CLR(resp, RESP_THREAD_WAITING);
         if (ret == DB_TIMEOUT && F_ISSET(resp, RESP_READING)) {
             /*
-			 * The select thread is in the midst of reading the
-			 * response, but we're about to yank the buffer out from
-			 * under it.  So, replace it with a dummy buffer.
-			 * (There's no way to abort the reading of a message
-			 * part-way through.)
-			 *
-			 * Notice that whatever buffer the user is getting back,
-			 * including her own in the case of USERMEM, may already
-			 * have some partial data written into it.
-			 *
-			 * We always read responses in just one single chunk, so
-			 * figuring out the needed buffer size is fairly simple.
-			 */
+             * The select thread is in the midst of reading the
+             * response, but we're about to yank the buffer out from
+             * under it.  So, replace it with a dummy buffer.
+             * (There's no way to abort the reading of a message
+             * part-way through.)
+             *
+             * Notice that whatever buffer the user is getting back,
+             * including her own in the case of USERMEM, may already
+             * have some partial data written into it.
+             *
+             * We always read responses in just one single chunk, so
+             * figuring out the needed buffer size is fairly simple.
+             */
             DB_ASSERT(env, conn->iovecs.offset == 0 && conn->iovecs.count == 1);
             sz = conn->iovecs.vectors[0].iov_len;
 
@@ -1665,12 +1665,12 @@ static void adjust_bulk_response(ENV *env, DBT *response)
 #endif
 
     /*
-	 * Convert bulk-buffer segment info to host byte-order, and count
-	 * segments.  See the definition of DB_MULTIPLE_INIT for a reminder of
-	 * the structure of a bulk buffer.  Each segment has both an offset and
-	 * a length, so "n" ends up as the number of uint32_t words we (might)
-	 * need to shuffle, below.
-	 */
+     * Convert bulk-buffer segment info to host byte-order, and count
+     * segments.  See the definition of DB_MULTIPLE_INIT for a reminder of
+     * the structure of a bulk buffer.  Each segment has both an offset and
+     * a length, so "n" ends up as the number of uint32_t words we (might)
+     * need to shuffle, below.
+     */
     p = (uint32_t *)((uint8_t *)response->data + response->size - sizeof(uint32_t));
     for (n = 1; *p != (uint32_t)-1; p -= 2) {
         DB_ASSERT(env, p > (uint32_t *)response->data);
@@ -1679,10 +1679,10 @@ static void adjust_bulk_response(ENV *env, DBT *response)
         n += 2;
     }
     /*
-	 * The bulk pointers appear at the end of the transmitted response, so
-	 * unless the buffer happened to be exactly the right size we need to
-	 * shuffle them to the end of the buffer.
-	 */
+     * The bulk pointers appear at the end of the transmitted response, so
+     * unless the buffer happened to be exactly the right size we need to
+     * shuffle them to the end of the buffer.
+     */
     if (F_ISSET(response, DB_DBT_USERMEM))
         memmove((uint8_t *)response->data + response->ulen - n * sizeof(uint32_t), p,
                 n * sizeof(uint32_t));
@@ -1730,17 +1730,17 @@ int __repmgr_send_response(DB_CHANNEL *db_channel, DBT *msg, uint32_t nmsg, uint
     alloc = FALSE;
     if (F_ISSET(channel->meta, REPMGR_MULTI_RESP)) {
         /*
-		 * Originator accepts bulk format: response can be any number of
-		 * segments.
-		 */
+         * Originator accepts bulk format: response can be any number of
+         * segments.
+         */
         if ((ret = __repmgr_build_data_out(env, msg, nmsg, NULL, &iovecsp)) != 0)
             goto out;
         alloc = TRUE;
 
         /*
-		 * Set buffer pointer to space we "know" build_data_out reserved
-		 * for us.
-		 */
+         * Set buffer pointer to space we "know" build_data_out reserved
+         * for us.
+         */
         msg_hdr_buf_p = (uint8_t *)iovecsp->vectors[0].iov_base;
         msg_hdr.type = REPMGR_APP_RESPONSE;
         APP_RESP_TAG(msg_hdr) = channel->meta->tag;
@@ -1799,10 +1799,10 @@ out:
         free(iovecsp);
 
     /*
-	 * Once we've handed the tag back to the originator it becomes
-	 * meaningless, so we can't use it again.  Note the fact that we've
-	 * responded, so that we don't try.
-	 */
+     * Once we've handed the tag back to the originator it becomes
+     * meaningless, so we can't use it again.  Note the fact that we've
+     * responded, so that we don't try.
+     */
     channel->responded = TRUE;
 
     return ret;
@@ -1820,11 +1820,11 @@ static int __repmgr_build_msg_out(ENV *env, DBT *msg, uint32_t nmsg,
         return ret;
 
     /*
-	 * The IOVECS holds the entire message to be transmitted, including the
-	 * 9-byte header.  The header contains the length of the remaining part
-	 * of the message.  The header buffer area is of course pointed to by
-	 * the first of the io vectors.
-	 */
+     * The IOVECS holds the entire message to be transmitted, including the
+     * 9-byte header.  The header contains the length of the remaining part
+     * of the message.  The header buffer area is of course pointed to by
+     * the first of the io vectors.
+     */
     msg_hdr_buf = (uint8_t *)iovecs->vectors[0].iov_base;
     msg_hdr.type = REPMGR_APP_MESSAGE;
     APP_MSG_BUFFER_SIZE(msg_hdr) = (uint32_t)(iovecs->total_bytes - __REPMGR_MSG_HDR_SIZE);
@@ -1851,19 +1851,19 @@ static int __repmgr_build_data_out(ENV *env, DBT *msg, uint32_t nmsg,
 
 
     /*
-	 * The actual message as it will be sent on the wire is composed of the
-	 * following parts:
-	 *
-	 * (a) the 9-byte header
-	 * (b) for each msg DBT ('nmsg' of them):
-	 *     (b.1) the data itself, and
-	 *     (b.2) an alignment pad, if necessary
-	 * (c) trailing section for bulk-style pointers (2 words per segment,
-	 *     plus a -1 end-marker)
-	 * (d) message meta-data (optionally)
-	 *
-	 * Note that nmsg could be 0.
-	 */
+     * The actual message as it will be sent on the wire is composed of the
+     * following parts:
+     *
+     * (a) the 9-byte header
+     * (b) for each msg DBT ('nmsg' of them):
+     *     (b.1) the data itself, and
+     *     (b.2) an alignment pad, if necessary
+     * (c) trailing section for bulk-style pointers (2 words per segment,
+     *     plus a -1 end-marker)
+     * (d) message meta-data (optionally)
+     *
+     * Note that nmsg could be 0.
+     */
 
     /* First, count how many segments need padding. */
     n = 0;
@@ -1877,16 +1877,16 @@ static int __repmgr_build_data_out(ENV *env, DBT *msg, uint32_t nmsg,
     }
 
     /*
-	 * Here we allocate memory to hold the actual pieces of the message we
-	 * will send, plus the iovecs structure that points to those pieces.  We
-	 * don't include the memory for the user's data (item (b.1) from the
-	 * above explanation), since the user is supplying them directly.  Also
-	 * note that we can reuse just one padding buffer even if we need to
-	 * send it (i.e., point to it from an iovec) more than once.
-	 *
-	 * According to the list of message segments explained above, the total
-	 * number of iovec elements we need is (1 + nmsg + n + 1 + f(meta)).
-	 */
+     * Here we allocate memory to hold the actual pieces of the message we
+     * will send, plus the iovecs structure that points to those pieces.  We
+     * don't include the memory for the user's data (item (b.1) from the
+     * above explanation), since the user is supplying them directly.  Also
+     * note that we can reuse just one padding buffer even if we need to
+     * send it (i.e., point to it from an iovec) more than once.
+     *
+     * According to the list of message segments explained above, the total
+     * number of iovec elements we need is (1 + nmsg + n + 1 + f(meta)).
+     */
     segments = nmsg + n + (meta == NULL ? 2 : 3);
     sz = segments > MIN_IOVEC ? REPMGR_IOVECS_ALLOC_SZ(segments) : sizeof(REPMGR_IOVECS);
 
@@ -1913,11 +1913,11 @@ static int __repmgr_build_data_out(ENV *env, DBT *msg, uint32_t nmsg,
     meta_buf = p;
 
     /*
-	 * The message header appears first (on the wire), so we have to add its
-	 * buffer address to the iovec list first.  But we don't actually
-	 * compose the content; that's the responsibility of the caller, after
-	 * we return.
-	 */
+     * The message header appears first (on the wire), so we have to add its
+     * buffer address to the iovec list first.  But we don't actually
+     * compose the content; that's the responsibility of the caller, after
+     * we return.
+     */
     __repmgr_iovec_init(iovecs);
     __repmgr_add_buffer(iovecs, msg_hdr_buf, __REPMGR_MSG_HDR_SIZE);
 
@@ -1928,11 +1928,11 @@ static int __repmgr_build_data_out(ENV *env, DBT *msg, uint32_t nmsg,
         sz = (size_t)msg[i].size;
 
         /*
-		 * Format of bulk pointers is similar to the usage of
-		 * DB_MULTIPLE_NEXT, but note that the lengths we pass are of
-		 * course for the actual data itself, not including any
-		 * padding.
-		 */
+         * Format of bulk pointers is similar to the usage of
+         * DB_MULTIPLE_NEXT, but note that the lengths we pass are of
+         * course for the actual data itself, not including any
+         * padding.
+         */
         *--bulk_ptr = htonl((u_long)offset);
         *--bulk_ptr = htonl((u_long)sz);
 
@@ -1979,9 +1979,9 @@ int __repmgr_channel_close(DB_CHANNEL *dbchan, uint32_t flags)
     db_rep = env->rep_handle;
 
     /*
-	 * Disable connection(s) (if not already done due to an error having
-	 * occurred previously); release our reference to conn struct(s).
-	 */
+     * Disable connection(s) (if not already done due to an error having
+     * occurred previously); release our reference to conn struct(s).
+     */
     LOCK_MUTEX(db_rep->mutex);
     if (dbchan->eid >= 0) {
         conn = channel->c.conn;
@@ -2084,20 +2084,20 @@ int __repmgr_join_group(ENV *env)
     db_rep = env->rep_handle;
 
     /*
-	 * Make two passes through the site list.  On the first pass, try
-	 * joining via an existing, fully "present" site whom we've found in the
-	 * membership database.  If that is fruitless, on the second pass try
-	 * any site marked as a bootstrap helper.
-	 *
-	 * On the first attempt to join, when we have found no database, the
-	 * first pass will produce nothing.  On a later attempt to rejoin after
-	 * having been removed, it's better to give priority to existing
-	 * remaining sites from the database, and only rely on bootstrap helpers
-	 * as a last resort.
-	 *
-	 * pass 0 => present members
-	 * pass 1 => helpers
-	 */
+     * Make two passes through the site list.  On the first pass, try
+     * joining via an existing, fully "present" site whom we've found in the
+     * membership database.  If that is fruitless, on the second pass try
+     * any site marked as a bootstrap helper.
+     *
+     * On the first attempt to join, when we have found no database, the
+     * first pass will produce nothing.  On a later attempt to rejoin after
+     * having been removed, it's better to give priority to existing
+     * remaining sites from the database, and only rely on bootstrap helpers
+     * as a last resort.
+     *
+     * pass 0 => present members
+     * pass 1 => helpers
+     */
     LOCK_MUTEX(db_rep->mutex);
     for (pass = 0; pass <= 1; pass++) {
         FOR_EACH_REMOTE_SITE_INDEX(i)
@@ -2174,11 +2174,11 @@ retry:
     }
     if (type == REPMGR_GM_FORWARD) {
         /*
-		 * The remote site we thought was master is telling us that some
-		 * other site has become master.  Retry with the new master.
-		 * However, in order to avoid an endless cycle, only continue
-		 * retrying as long as the master gen is advancing.
-		 */
+         * The remote site we thought was master is telling us that some
+         * other site has become master.  Retry with the new master.
+         * However, in order to avoid an endless cycle, only continue
+         * retrying as long as the master gen is advancing.
+         */
         ret = __repmgr_close_connection(env, conn);
         if ((t_ret = __repmgr_destroy_conn(env, conn)) != 0 && ret == 0)
             ret = t_ret;
@@ -2294,9 +2294,9 @@ static int make_request_conn(ENV *env, repmgr_netaddr_t *addr, REPMGR_CONNECTION
     if ((ret = __repmgr_read_conn(conn)) != 0)
         goto err;
     /*
-	 * We can only get here after having read the full 9 bytes that we
-	 * expect, so this can't fail.
-	 */
+     * We can only get here after having read the full 9 bytes that we
+     * expect, so this can't fail.
+     */
     DB_ASSERT(env, conn->reading_phase == SIZES_PHASE);
     ret = __repmgr_msg_hdr_unmarshal(env, &msg_hdr, conn->msg_hdr_buf, __REPMGR_MSG_HDR_SIZE, NULL);
     DB_ASSERT(env, ret == 0);
@@ -2311,8 +2311,8 @@ static int make_request_conn(ENV *env, repmgr_netaddr_t *addr, REPMGR_CONNECTION
         goto err;
 
     /*
-	 * Analyze the handshake msg, and stash relevant info.
-	 */
+     * Analyze the handshake msg, and stash relevant info.
+     */
     if ((ret = __repmgr_find_version_info(env, conn, &vi)) != 0)
         goto err;
     DB_ASSERT(env, vi.size > 0);
@@ -2382,9 +2382,9 @@ static int site_by_addr(ENV *env, const char *host, u_int port, DB_SITE **sitep)
     DB_ASSERT(env, IS_VALID_EID(eid));
     site = SITE_FROM_EID(eid);
     /*
-	 * Point to the stable, permanent copy of the host name.  That's the one
-	 * we want the DB_SITE handle to point to; just like site_by_eid() does.
-	 */
+     * Point to the stable, permanent copy of the host name.  That's the one
+     * we want the DB_SITE handle to point to; just like site_by_eid() does.
+     */
     host = site->net_addr.host;
     if (locked) {
         ENV_LEAVE(env, ip);
@@ -2552,18 +2552,18 @@ int __repmgr_site_config(DB_SITE *dbsite, uint32_t which, uint32_t value)
         break;
     case DB_GROUP_CREATOR:
         /*
-		 * Ignore if this is set on remote site.  Users will often
-		 * copy and edit a DB_CONFIG for all sites.
-		 */
+         * Ignore if this is set on remote site.  Users will often
+         * copy and edit a DB_CONFIG for all sites.
+         */
         break;
     case DB_LEGACY:
         /* Applicable to either local or remote site. */
         break;
     case DB_LOCAL_SITE:
         /*
-		 * This special case needs extra processing, to set the
-		 * "self_eid" index in addition to the flag bit.
-		 */
+         * This special case needs extra processing, to set the
+         * "self_eid" index in addition to the flag bit.
+         */
         if ((ret = set_local_site(dbsite, value)) != 0)
             return ret;
         break;
@@ -2584,11 +2584,11 @@ int __repmgr_site_config(DB_SITE *dbsite, uint32_t which, uint32_t value)
         site = SITE_FROM_EID(dbsite->eid);
 
         /*
-		 * Make sure we're up to date with shared memory version.  After
-		 * env open, we never set private without also updating shared.
-		 * But another process could have set the shared one, so shared
-		 * is always "best."
-		 */
+         * Make sure we're up to date with shared memory version.  After
+         * env open, we never set private without also updating shared.
+         * But another process could have set the shared one, so shared
+         * is always "best."
+         */
         site->config = sites[dbsite->eid].config;
         if (value)
             FLD_SET(site->config, which);
@@ -2694,10 +2694,10 @@ static int __repmgr_remove_site_pp(DB_SITE *dbsite)
 
     ret = __repmgr_remove_site(dbsite);
     /*
-	 * The remove() method is documented as a destructor, which means that
-	 * absolutely all calls must deallocate the handle, including error
-	 * cases, even mutex failures.
-	 */
+     * The remove() method is documented as a destructor, which means that
+     * absolutely all calls must deallocate the handle, including error
+     * cases, even mutex failures.
+     */
     if ((t_ret = __repmgr_site_close(dbsite)) != 0 && ret == 0)
         ret = t_ret;
     return ret;

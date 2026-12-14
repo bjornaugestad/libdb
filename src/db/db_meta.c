@@ -139,22 +139,22 @@ int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
     } else {
         pgno = meta->free;
         /*
-		 * Lock the new page.  Do this here because we must do it
-		 * before getting the page and the caller may need the lock
-		 * to keep readers from seeing the page before the transaction
-		 * commits.  We can do this because no one will hold a free
-		 * page locked.
-		 */
+         * Lock the new page.  Do this here because we must do it
+         * before getting the page and the caller may need the lock
+         * to keep readers from seeing the page before the transaction
+         * commits.  We can do this because no one will hold a free
+         * page locked.
+         */
         if (lockp != NULL && (ret = __db_lget(dbc, 0, pgno, DB_LOCK_WRITE, 0, lockp)) != 0)
             goto err;
         if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, &h)) != 0)
             goto err;
 
         /*
-		 * We want to take the first page off the free list and
-		 * then set meta->free to the that page's next_pgno, but
-		 * we need to log the change first.
-		 */
+         * We want to take the first page off the free list and
+         * then set meta->free to the that page's next_pgno, but
+         * we need to log the change first.
+         */
         newnext = h->next_pgno;
         lsn = h->lsn;
         extend = 0;
@@ -171,10 +171,10 @@ int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
     FLD_CLR(type, P_DONTEXTEND);
 
     /*
-	 * Log the allocation before fetching the new page.  If we
-	 * don't have room in the log then we don't want to tell
-	 * mpool to extend the file.
-	 */
+     * Log the allocation before fetching the new page.  If we
+     * don't have room in the log then we don't want to tell
+     * mpool to extend the file.
+     */
     if (DBC_LOGGING(dbc)) {
         if ((ret = __db_pg_alloc_log(dbp, dbc->txn, &LSN(meta), 0, &LSN(meta), PGNO_BASE_MD, &lsn,
                                      pgno, (uint32_t)type, newnext, meta->last_pgno)) != 0)
@@ -195,10 +195,10 @@ int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
         h->pgno = pgno;
 
         /*
-		 * If the file was extended for the first time in this
-		 * transaction, set the MPOOLFILE's file extension
-		 * watermark.
-		 */
+         * If the file was extended for the first time in this
+         * transaction, set the MPOOLFILE's file extension
+         * watermark.
+         */
         __txn_add_fe_watermark(dbc->txn, dbp, h->pgno);
     }
     LSN(h) = LSN(meta);
@@ -286,9 +286,9 @@ int __db_free(DBC *dbc, PAGE *h, uint32_t flags)
     LOCK_INIT(metalock);
 
     /*
-	 * The page is being freed back to the file; if it was wired
-	 * (a B-tree internal page) clear that so the frame can be reused.
-	 */
+     * The page is being freed back to the file; if it was wired
+     * (a B-tree internal page) clear that so the frame can be reused.
+     */
     (void)__memp_unwire(mpf, h);
 #ifdef HAVE_FTRUNCATE
     lp = NULL;
@@ -297,15 +297,15 @@ int __db_free(DBC *dbc, PAGE *h, uint32_t flags)
 #endif
 
     /*
-	 * Retrieve the metadata page.  If we are not keeping a sorted
-	 * free list put the page at the head of the the free list.
-	 * If we are keeping a sorted free list, for truncation,
-	 * then figure out where this page belongs and either
-	 * link it in or truncate the file as much as possible.
-	 * If either the lock get or page get routines
-	 * fail, then we need to put the page with which we were called
-	 * back because our caller assumes we take care of it.
-	 */
+     * Retrieve the metadata page.  If we are not keeping a sorted
+     * free list put the page at the head of the the free list.
+     * If we are keeping a sorted free list, for truncation,
+     * then figure out where this page belongs and either
+     * link it in or truncate the file as much as possible.
+     * If either the lock get or page get routines
+     * fail, then we need to put the page with which we were called
+     * back because our caller assumes we take care of it.
+     */
     hash = 0;
 
     pgno = PGNO_BASE_MD;
@@ -341,20 +341,20 @@ int __db_free(DBC *dbc, PAGE *h, uint32_t flags)
     last_pgno = meta->last_pgno;
     next_pgno = meta->free;
     /*
-	 * Assign lsnp here so it always initialized when
-	 * HAVE_FTRUNCATE is not defined.
-	 */
+     * Assign lsnp here so it always initialized when
+     * HAVE_FTRUNCATE is not defined.
+     */
     lsnp = &LSN(meta);
 
     DB_ASSERT(dbp->env, h->pgno != next_pgno);
 
 #ifdef HAVE_FTRUNCATE
     /*
-	 * If we are maintaining a sorted free list see if we either have a
-	 * new truncation point or the page goes somewhere in the middle of
-	 * the list.  If it goes in the middle of the list, we will drop the
-	 * meta page and get the previous page.
-	 */
+     * If we are maintaining a sorted free list see if we either have a
+     * new truncation point or the page goes somewhere in the middle of
+     * the list.  If it goes in the middle of the list, we will drop the
+     * meta page and get the previous page.
+     */
     if ((ret = __memp_get_freelist(mpf, &nelem, &list)) != 0)
         goto err1;
     if (list == NULL)
@@ -362,11 +362,11 @@ int __db_free(DBC *dbc, PAGE *h, uint32_t flags)
 
     if (h->pgno != last_pgno) {
         /*
-		 * Put the page number in the sorted list.  Find its
-		 * position and the previous page.  After logging we
-		 * will extend the list, make room and insert the page in
-		 * the list.
-		 */
+         * Put the page number in the sorted list.  Find its
+         * position and the previous page.  After logging we
+         * will extend the list, make room and insert the page in
+         * the list.
+         */
         position = 0;
         if (nelem != 0) {
             __db_freelist_pos(h->pgno, list, nelem, &position);
@@ -409,20 +409,20 @@ no_sort:
 #endif
 
     /*
-	 * Log the change.
-	 *	We are either logging an update to the metapage or to the
-	 * previous page in the sorted list.
-	 */
+     * Log the change.
+     *	We are either logging an update to the metapage or to the
+     * previous page in the sorted list.
+     */
     if (DBC_LOGGING(dbc)) {
         memset(&ldbt, 0, sizeof(ldbt));
         ldbt.data = h;
         ldbt.size = P_OVERHEAD(dbp);
         /*
-		 * If we are removing pages from the file, we need to make
-		 * sure the logging happens before the truncation.  If we
-		 * are truncating multiple pages we don't need to flush the
-		 * log here as it will be flushed by __db_truncate_freelist.
-		 */
+         * If we are removing pages from the file, we need to make
+         * sure the logging happens before the truncation.  If we
+         * are truncating multiple pages we don't need to flush the
+         * log here as it will be flushed by __db_truncate_freelist.
+         */
         lflag = 0;
 
 #ifdef HAVE_FTRUNCATE
@@ -474,10 +474,10 @@ logged:
         h = NULL;
     } else if (h->pgno == last_pgno) {
         /*
-		 * We are going to throw this page away, but if we are
-		 * using MVCC then this version may stick around and we
-		 * might have to make a copy.
-		 */
+         * We are going to throw this page away, but if we are
+         * using MVCC then this version may stick around and we
+         * might have to make a copy.
+         */
         if (atomic_read(&mpf->mfp->multiversion) &&
             (ret = __memp_dirty(mpf, &h, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0)
             goto err1;
@@ -508,10 +508,10 @@ logged:
 {
 #endif
         /*
-		 * If we are not truncating the page then we
-		 * reinitialize it and put it at the head of
-		 * the free list.
-		 */
+         * If we are not truncating the page then we
+         * reinitialize it and put it at the head of
+         * the free list.
+         */
         if ((ret = __memp_dirty(mpf, &h, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0)
             goto err1;
         LSN(h) = *lsnp;
@@ -544,9 +544,9 @@ err:
 
     PERFMON4(dbp->env, alloc, free, dbp->fname, dbp->dname, pgno, ret);
     /*
-	 * XXX
-	 * We have to unlock the caller's page in the caller!
-	 */
+     * XXX
+     * We have to unlock the caller's page in the caller!
+     */
     return ret;
 }
 
@@ -631,11 +631,11 @@ int __db_pg_truncate(DBC *dbc, DB_TXN *txn, db_pglist_t *list, DB_COMPACT *c_dat
     elems = tpoint = *nelemp;
 
     /*
-	 * Figure out what (if any) pages can be truncated immediately and
-	 * record the place from which we can truncate, so we can do the
-	 * memp_ftruncate below.  We also use this to avoid ever putting
-	 * these pages on the freelist, which we are about to relink.
-	 */
+     * Figure out what (if any) pages can be truncated immediately and
+     * record the place from which we can truncate, so we can do the
+     * memp_ftruncate below.  We also use this to avoid ever putting
+     * these pages on the freelist, which we are about to relink.
+     */
     pgno = *last_pgno;
     lp = &list[elems - 1];
     last = 1;
@@ -650,9 +650,9 @@ int __db_pg_truncate(DBC *dbc, DB_TXN *txn, db_pglist_t *list, DB_COMPACT *c_dat
     lp = list;
     slp = &list[elems];
     /*
-	 * Log the sorted list. We log the whole list so it can be rebuilt.
-	 * Don't overflow the log file.
-	 */
+     * Log the sorted list. We log the whole list so it can be rebuilt.
+     * Don't overflow the log file.
+     */
 again:
     if (DBC_LOGGING(dbc)) {
         last = 1;
@@ -665,17 +665,17 @@ again:
             ddbt.size = elems * sizeof(*lp);
             last = 0;
             /*
-			 * If we stopped after the truncation point
-			 * then we need to truncate from here.
-			 */
+             * If we stopped after the truncation point
+             * then we need to truncate from here.
+             */
             if (lp + elems >= &list[tpoint])
                 lpgno = lp[elems - 1].pgno;
         }
         /*
-		 * If this is not the beginning of the list fetch the end
-		 * of the previous segment.  This page becomes the last_free
-		 * page and will link to this segment if it is not truncated.
-		 */
+         * If this is not the beginning of the list fetch the end
+         * of the previous segment.  This page becomes the last_free
+         * page and will link to this segment if it is not truncated.
+         */
         if (lp != list) {
             if ((ret = __memp_fget(mpf, &lp[-1].pgno, dbc->thread_info, txn, 0, &h)) != 0)
                 goto err;
@@ -732,9 +732,9 @@ skip:
     }
 
     /*
-	 * If we did not log everything try again.  We start from slp and
-	 * try to go to the end of the list.
-	 */
+     * If we did not log everything try again.  We start from slp and
+     * try to go to the end of the list.
+     */
     if (last == 0) {
         elems = (uint32_t)(&list[*nelemp] - slp);
         lp = slp;
@@ -742,9 +742,9 @@ skip:
     }
 
     /*
-	 * Truncate the file.  Its possible that the last page is the
-	 * only one that got truncated and that's done in the caller.
-	 */
+     * Truncate the file.  Its possible that the last page is the
+     * only one that got truncated and that's done in the caller.
+     */
     if (pgno != *last_pgno) {
         if (tpoint != *nelemp && (ret = __memp_ftruncate(mpf, dbc->txn, dbc->thread_info, pgno + 1,
                                                          in_recovery ? MP_TRUNC_RECOVER : 0)) != 0)
@@ -860,15 +860,15 @@ done:
         *last_pgnop = meta->last_pgno;
 
     /*
-	 * Set the truncation point which determines which pages may be
-	 * relocated. Pages above are candidates to be swapped with a lower one
-	 * from the freelist by __db_exchange_page(); pages before the truncate
-	 * point are not relocated.
-	 * The truncation point starts as N pages less than the last_pgno, where
-	 * N is the size of the free list. This is reduced by 1/4 in the hope
-	 * that partially full pages will be coalesced together, creating
-	 * additional free pages during the compact.
-	 */
+     * Set the truncation point which determines which pages may be
+     * relocated. Pages above are candidates to be swapped with a lower one
+     * from the freelist by __db_exchange_page(); pages before the truncate
+     * point are not relocated.
+     * The truncation point starts as N pages less than the last_pgno, where
+     * N is the size of the free list. This is reduced by 1/4 in the hope
+     * that partially full pages will be coalesced together, creating
+     * additional free pages during the compact.
+     */
     if (c_data) {
         c_data->compact_truncate = (uint32_t)meta->last_pgno - nelems;
         if (c_data->compact_truncate > nelems >> 2)
@@ -952,9 +952,9 @@ again:
         } else
             last = 1;
         /*
-		 * Get the page which will link to this section if we abort.
-		 * If this is the first segment then its last_free.
-		 */
+         * Get the page which will link to this section if we abort.
+         * If this is the first segment then its last_free.
+         */
         if (spp == plist)
             pg = last_free;
         else if ((ret = __memp_fget(mpf, &spp[-1].pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
@@ -1058,9 +1058,9 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
     txn = dbc->txn;
 
     /*
-	 * We do not always check if we're configured for locking before
-	 * calling __db_lget to acquire the lock.
-	 */
+     * We do not always check if we're configured for locking before
+     * calling __db_lget to acquire the lock.
+     */
     if (CDB_LOCKING(env) || !LOCKING_ON(env) || F_ISSET(dbc, DBC_DONTLOCK) ||
         (F_ISSET(dbc, DBC_RECOVER) && (action != LCK_ROLLBACK || IS_REP_CLIENT(env))) ||
         (action != LCK_ALWAYS && F_ISSET(dbc, DBC_OPD))) {
@@ -1069,11 +1069,11 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
     }
 
     /*
-	 * SSI: under multiversion (snapshot) isolation a plain snapshot read
-	 * takes no lock (unchanged behavior).  A snapshot-safe (SSI) read
-	 * instead acquires a SIREAD marker, and SSI writes are flagged so the
-	 * lock manager can track read/write antidependencies.
-	 */
+     * SSI: under multiversion (snapshot) isolation a plain snapshot read
+     * takes no lock (unchanged behavior).  A snapshot-safe (SSI) read
+     * instead acquires a SIREAD marker, and SSI writes are flagged so the
+     * lock manager can track read/write antidependencies.
+     */
     if (MULTIVERSION(dbp) && mode == DB_LOCK_READ && txn != NULL && F_ISSET(txn, TXN_SNAPSHOT)) {
         if (!F_ISSET(txn, TXN_SNAPSHOT_SAFE)) {
             LOCK_INIT(*lockp);
@@ -1085,20 +1085,20 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
         lkflags |= DB_LOCK_SNAPSHOT_SAFE;
 
     /*
-	 * If the transaction enclosing this cursor has DB_LOCK_NOWAIT set,
-	 * pass that along to the lock call.
-	 */
+     * If the transaction enclosing this cursor has DB_LOCK_NOWAIT set,
+     * pass that along to the lock call.
+     */
     if (DB_NONBLOCK(dbc))
         lkflags |= DB_LOCK_NOWAIT;
 
     /*
-	 * If we're trying to run in exclusive mode, attempt to get an
-	 * exclusive database lock.  If it is not available then wait
-	 * for the lock on the database and clear the exclusive bit.
-	 *
-	 * If we get an exclusive lock on the database, mark the cursor
-	 * with DBC_DONTLOCK to avoid any further locking.
-	 */
+     * If we're trying to run in exclusive mode, attempt to get an
+     * exclusive database lock.  If it is not available then wait
+     * for the lock on the database and clear the exclusive bit.
+     *
+     * If we get an exclusive lock on the database, mark the cursor
+     * with DBC_DONTLOCK to avoid any further locking.
+     */
     if (F_ISSET(dbp->mpf->mfp, MP_DATABASE_LOCKING)) {
         dbc->lock.type = DB_DATABASE_LOCK;
         dbc->lock.pgno = PGNO_BASE_MD;
@@ -1136,13 +1136,13 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
     has_timeout = F_ISSET(dbc, DBC_RECOVER) || (txn != NULL && F_ISSET(txn, TXN_LOCKTIMEOUT));
 
     /*
-	 * Transactional locking.
-	 * Hold on to the previous read lock only if we are in full isolation.
-	 * COUPLE_ALWAYS indicates we are holding an interior node which need
-	 *	not be isolated.
-	 * Downgrade write locks if we are supporting dirty readers and the
-	 * update did not have an error.
-	 */
+     * Transactional locking.
+     * Hold on to the previous read lock only if we are in full isolation.
+     * COUPLE_ALWAYS indicates we are holding an interior node which need
+     *	not be isolated.
+     * Downgrade write locks if we are supporting dirty readers and the
+     * update did not have an error.
+     */
     if ((action != LCK_COUPLE && action != LCK_COUPLE_ALWAYS) || !LOCK_ISSET(*lockp))
         action = 0;
     else if (dbc->txn == NULL || action == LCK_COUPLE_ALWAYS)
@@ -1278,11 +1278,11 @@ int __db_lput(DBC *dbc, DB_LOCK *lockp)
     int action, ret;
 
     /*
-	 * Transactional locking.
-	 * Hold on to the read locks only if we are in full isolation.
-	 * Downgrade write locks if we are supporting dirty readers unless
-	 * there was an error.
-	 */
+     * Transactional locking.
+     * Hold on to the read locks only if we are in full isolation.
+     * Downgrade write locks if we are supporting dirty readers unless
+     * there was an error.
+     */
     if (F_ISSET(dbc->dbp, DB_AM_READ_UNCOMMITTED) && !F_ISSET(dbc, DBC_ERROR) &&
         lockp->mode == DB_LOCK_WRITE)
         action = LCK_DOWNGRADE;

@@ -170,11 +170,11 @@ int main(int argc, char **argv)
     fflush(stdout);
 
     /*
-	 * Close cleanly.  A corruption that only appears because the
-	 * environment was killed mid-write would not be evidence about the
-	 * lock rule, so the run must shut down properly and let db_verify
-	 * judge a quiescent file.
-	 */
+     * Close cleanly.  A corruption that only appears because the
+     * environment was killed mid-write would not be evidence about the
+     * lock rule, so the run must shut down properly and let db_verify
+     * judge a quiescent file.
+     */
     if ((ret = db->close(db, 0)) != 0)
         goto err;
     if ((ret = env->close(env, 0)) != 0)

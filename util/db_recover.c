@@ -99,9 +99,9 @@ char *argv[];
     __db_util_siginit();
 
     /*
-	 * Create an environment object and initialize it for error
-	 * reporting.
-	 */
+     * Create an environment object and initialize it for error
+     * reporting.
+     */
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "%s: db_env_create: %s\n", progname, db_strerror(ret));
         return EXIT_FAILURE;
@@ -123,17 +123,17 @@ char *argv[];
     }
 
     /*
-	 * Initialize the environment -- we don't actually do anything
-	 * else, that all that's needed to run recovery.
-	 *
-	 * Note that unless the caller specified the -e option, we use a
-	 * private environment, as we're about to create a region, and we
-	 * don't want to to leave it around.  If we leave the region around,
-	 * the application that should create it will simply join it instead,
-	 * and will then be running with incorrectly sized (and probably
-	 * terribly small) caches.  Applications that use -e should almost
-	 * certainly use DB_CONFIG files in the directory.
-	 */
+     * Initialize the environment -- we don't actually do anything
+     * else, that all that's needed to run recovery.
+     *
+     * Note that unless the caller specified the -e option, we use a
+     * private environment, as we're about to create a region, and we
+     * don't want to to leave it around.  If we leave the region around,
+     * the application that should create it will simply join it instead,
+     * and will then be running with incorrectly sized (and probably
+     * terribly small) caches.  Applications that use -e should almost
+     * certainly use DB_CONFIG files in the directory.
+     */
     flags = 0;
     LF_SET(DB_CREATE | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN | DB_USE_ENVIRON);
     LF_SET(fatal_recover ? DB_RECOVER_FATAL : DB_RECOVER);

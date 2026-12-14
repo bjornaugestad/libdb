@@ -47,15 +47,15 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
         return ret;
     memset(&data_dbt, 0, sizeof(data_dbt));
     /*
-	 * If we're doing bulk transfer, allocate a bulk buffer to put our
-	 * log records in.  We still need to initialize the throttle info
-	 * because if we encounter a log record larger than our entire bulk
-	 * buffer, we need to send it as a singleton and also we want to
-	 * support throttling with bulk.
-	 *
-	 * Use a local var so we don't need to worry if someone else turns
-	 * on/off bulk in the middle of our call.
-	 */
+     * If we're doing bulk transfer, allocate a bulk buffer to put our
+     * log records in.  We still need to initialize the throttle info
+     * because if we encounter a log record larger than our entire bulk
+     * buffer, we need to send it as a singleton and also we want to
+     * support throttling with bulk.
+     *
+     * Use a local var so we don't need to worry if someone else turns
+     * on/off bulk in the middle of our call.
+     */
     use_bulk = FLD_ISSET(rep->config, REP_C_BULK);
     bulk.addr = NULL;
     if (use_bulk &&
@@ -76,10 +76,10 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
     REP_SYSTEM_UNLOCK(env);
 
     /*
-	 * Get the LSN of the end of the log, so that in our reading loop
-	 * (below), we can recognize when we get there, and set the
-	 * REPCTL_LOG_END flag.
-	 */
+     * Get the LSN of the end of the log, so that in our reading loop
+     * (below), we can recognize when we get there, and set the
+     * REPCTL_LOG_END flag.
+     */
     if ((ret = __logc_get(logc, &log_end, &data_dbt, DB_LAST)) != 0) {
         if (ret == DB_NOTFOUND && F_ISSET(rep, REP_F_MASTER))
             ret = 0;
@@ -88,20 +88,20 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
 
     flags = IS_ZERO_LSN(rp->lsn) || IS_INIT_LSN(rp->lsn) ? DB_FIRST : DB_SET;
     /*
-	 * We get the first item so that a client servicing requests
-	 * can distinguish between not having the records and reaching
-	 * the end of its log.  Return the DB_NOTFOUND if the client
-	 * cannot get the record.  Return 0 if we finish the loop and
-	 * sent all that we have.
-	 */
+     * We get the first item so that a client servicing requests
+     * can distinguish between not having the records and reaching
+     * the end of its log.  Return the DB_NOTFOUND if the client
+     * cannot get the record.  Return 0 if we finish the loop and
+     * sent all that we have.
+     */
     ret = __logc_get(logc, &repth.lsn, &data_dbt, flags);
     /*
-	 * If the client is asking for all records
-	 * because it doesn't have any, and our first
-	 * record is not in the first log file, then
-	 * the client is outdated and needs to get a
-	 * VERIFY_FAIL.
-	 */
+     * If the client is asking for all records
+     * because it doesn't have any, and our first
+     * record is not in the first log file, then
+     * the client is outdated and needs to get a
+     * VERIFY_FAIL.
+     */
     if (ret == 0 && repth.lsn.file != 1 && flags == DB_FIRST) {
         if (F_ISSET(rep, REP_F_CLIENT))
             ret = DB_NOTFOUND;
@@ -110,17 +110,17 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
         goto err;
     }
     /*
-	 * If we got DB_NOTFOUND it could be because the LSN we were
-	 * given is at the end of the log file and we need to switch
-	 * log files.  Reinitialize and get the current record when we return.
-	 */
+     * If we got DB_NOTFOUND it could be because the LSN we were
+     * given is at the end of the log file and we need to switch
+     * log files.  Reinitialize and get the current record when we return.
+     */
     if (ret == DB_NOTFOUND) {
         ret = __rep_chk_newfile(env, logc, rep, rp, eid);
         /*
-		 * If we still get DB_NOTFOUND the client gave us a
-		 * bad or unknown LSN.  Ignore it if we're the master.
-		 * Any other error is returned.
-		 */
+         * If we still get DB_NOTFOUND the client gave us a
+         * bad or unknown LSN.  Ignore it if we're the master.
+         * Any other error is returned.
+         */
         if (ret == 0)
             ret = __logc_get(logc, &repth.lsn, &data_dbt, DB_CURRENT);
         if (ret == DB_NOTFOUND && F_ISSET(rep, REP_F_MASTER)) {
@@ -132,16 +132,16 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
     }
 
     /*
-	 * For singleton log records, we break when we get a REP_LOG_MORE.
-	 * Or if we're not using throttling, or we are using bulk, we stop
-	 * when we reach the end (i.e. ret != 0).
-	 */
+     * For singleton log records, we break when we get a REP_LOG_MORE.
+     * Or if we're not using throttling, or we are using bulk, we stop
+     * when we reach the end (i.e. ret != 0).
+     */
     for (end_flag = 0; ret == 0 && repth.type != REP_LOG_MORE && end_flag == 0;
          ret = __logc_get(logc, &repth.lsn, &data_dbt, DB_NEXT)) {
         /*
-		 * If we just changed log files, we need to send the
-		 * version of this log file to the client.
-		 */
+         * If we just changed log files, we need to send the
+         * version of this log file to the client.
+         */
         if (repth.lsn.file != oldfilelsn.file) {
             if ((ret = __logc_version(logc, &nf_args.version)) != 0)
                 break;
@@ -159,21 +159,21 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
         }
 
         /*
-		 * Mark the end of the ALL_REQ response to show that the
-		 * receiving client should now be "caught up" with the
-		 * replication group.  If we're the master, then our log end is
-		 * certainly authoritative.  If we're another client, only if we
-		 * ourselves have reached STARTUPDONE.
-		 */
+         * Mark the end of the ALL_REQ response to show that the
+         * receiving client should now be "caught up" with the
+         * replication group.  If we're the master, then our log end is
+         * certainly authoritative.  If we're another client, only if we
+         * ourselves have reached STARTUPDONE.
+         */
         end_flag = (LOG_COMPARE(&repth.lsn, &log_end) >= 0 &&
                     (F_ISSET(rep, REP_F_MASTER) || rep->stat.st_startup_complete))
                        ? REPCTL_LOG_END
                        : 0;
         /*
-		 * If we are configured for bulk, try to send this as a bulk
-		 * request.  If not configured, or it is too big for bulk
-		 * then just send normally.
-		 */
+         * If we are configured for bulk, try to send this as a bulk
+         * request.  If not configured, or it is too big for bulk
+         * then just send normally.
+         */
         if (use_bulk)
             ret = __rep_bulk_message(env, &bulk, &repth, &repth.lsn, &data_dbt,
                                      (REPCTL_RESEND | end_flag));
@@ -182,9 +182,9 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
         if (ret != 0)
             break;
         /*
-		 * If we are about to change files, then we'll need the
-		 * last LSN in the previous file.  Save it here.
-		 */
+         * If we are about to change files, then we'll need the
+         * last LSN in the previous file.  Save it here.
+         */
         oldfilelsn = repth.lsn;
         oldfilelsn.offset += logc->len;
     }
@@ -192,16 +192,16 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
     if (ret == DB_NOTFOUND || ret == DB_REP_UNAVAIL)
         ret = 0;
     /*
-	 * We're done, force out whatever remains in the bulk buffer and
-	 * free it.
-	 */
+     * We're done, force out whatever remains in the bulk buffer and
+     * free it.
+     */
 err:
     /*
-	 * We could have raced an unlink from an earlier log_archive
-	 * and the user is removing the files themselves, now.  If
-	 * we get an error indicating the log file might no longer
-	 * exist, ignore it.
-	 */
+     * We could have raced an unlink from an earlier log_archive
+     * and the user is removing the files themselves, now.  If
+     * we get an error indicating the log file might no longer
+     * exist, ignore it.
+     */
     if (ret == ENOENT)
         ret = 0;
     if (bulk.addr != NULL &&
@@ -245,21 +245,21 @@ int __rep_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, in
     ret = __rep_apply(env, ip, rp, rec, ret_lsnp, &is_dup, &last_lsn);
     switch (ret) {
     /*
-	 * We're in an internal backup and we've gotten
-	 * all the log we need to run recovery.  Do so now.
-	 */
+     * We're in an internal backup and we've gotten
+     * all the log we need to run recovery.  Do so now.
+     */
     case DB_REP_LOGREADY:
         if ((ret = __rep_logready(env, rep, savetime, &last_lsn)) != 0)
             goto out;
         break;
     /*
-	 * If we get any of the "normal" returns, we only process
-	 * LOG_MORE if this is not a duplicate record.  If the
-	 * record is a duplicate we don't want to handle LOG_MORE
-	 * and request a multiple data stream (or trigger internal
-	 * initialization) since this could be a very old record
-	 * that no longer exists on the master.
-	 */
+     * If we get any of the "normal" returns, we only process
+     * LOG_MORE if this is not a duplicate record.  If the
+     * record is a duplicate we don't want to handle LOG_MORE
+     * and request a multiple data stream (or trigger internal
+     * initialization) since this could be a very old record
+     * that no longer exists on the master.
+     */
     case DB_REP_ISPERM:
     case DB_REP_NOTPERM:
     case 0:
@@ -268,8 +268,8 @@ int __rep_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, in
         else
             break;
     /*
-	 * Any other return (errors), we're done.
-	 */
+     * Any other return (errors), we're done.
+     */
     default:
         goto out;
     }
@@ -277,47 +277,47 @@ int __rep_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, in
         master = rep->master_id;
 
         /*
-		 * Keep the cycle from stalling: In case we got the LOG_MORE out
-		 * of order, before some preceding log records, we want to make
-		 * sure our follow-up request resumes from where the LOG_MORE
-		 * said it should.  (If the preceding log records never arrive,
-		 * normal gap processing should take care of asking for them.)
-		 * But if we already have this record and/or more, we need to
-		 * ask to resume from what we need.  The upshot is we need the
-		 * max of lp->lsn and the lsn from the message.
-		 */
+         * Keep the cycle from stalling: In case we got the LOG_MORE out
+         * of order, before some preceding log records, we want to make
+         * sure our follow-up request resumes from where the LOG_MORE
+         * said it should.  (If the preceding log records never arrive,
+         * normal gap processing should take care of asking for them.)
+         * But if we already have this record and/or more, we need to
+         * ask to resume from what we need.  The upshot is we need the
+         * max of lp->lsn and the lsn from the message.
+         */
         MUTEX_LOCK(env, rep->mtx_clientdb);
         lsn = lp->ready_lsn;
         if (LOG_COMPARE(&rp->lsn, &lsn) > 0)
             lsn = rp->lsn;
 
         /*
-		 * If the master_id is invalid, this means that since
-		 * the last record was sent, somebody declared an
-		 * election and we may not have a master to request
-		 * things of.
-		 *
-		 * This is not an error;  when we find a new master,
-		 * we'll re-negotiate where the end of the log is and
-		 * try to bring ourselves up to date again anyway.
-		 */
+         * If the master_id is invalid, this means that since
+         * the last record was sent, somebody declared an
+         * election and we may not have a master to request
+         * things of.
+         *
+         * This is not an error;  when we find a new master,
+         * we'll re-negotiate where the end of the log is and
+         * try to bring ourselves up to date again anyway.
+         */
         if (master == DB_EID_INVALID) {
             ret = 0;
             MUTEX_UNLOCK(env, rep->mtx_clientdb);
             goto out;
         }
         /*
-		 * If we're waiting for records, set the wait_ts
-		 * high so that we avoid re-requesting too soon and
-		 * end up with multiple data streams.
-		 */
+         * If we're waiting for records, set the wait_ts
+         * high so that we avoid re-requesting too soon and
+         * end up with multiple data streams.
+         */
         if (IS_ZERO_LSN(lp->waiting_lsn))
             lp->wait_ts = rep->max_gap;
         /*
-		 * If preceding log records were from the master, send the
-		 * request for further log records to the master instead of
-		 * allowing it to default to ANYWHERE.
-		 */
+         * If preceding log records were from the master, send the
+         * request for further log records to the master instead of
+         * allowing it to default to ANYWHERE.
+         */
         gapflags = REP_GAP_FORCE;
         if (master == eid)
             gapflags = gapflags | REP_GAP_REREQUEST;
@@ -349,15 +349,15 @@ int __rep_bulk_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *re
     ret = __rep_log_split(env, ip, rp, rec, ret_lsnp, &last_lsn);
     switch (ret) {
     /*
-	 * We're in an internal backup and we've gotten
-	 * all the log we need to run recovery.  Do so now.
-	 */
+     * We're in an internal backup and we've gotten
+     * all the log we need to run recovery.  Do so now.
+     */
     case DB_REP_LOGREADY:
         ret = __rep_logready(env, rep, savetime, &last_lsn);
         break;
     /*
-	 * Any other return (errors), we're done.
-	 */
+     * Any other return (errors), we're done.
+     */
     default:
         break;
     }
@@ -387,26 +387,26 @@ static int __rep_log_split(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp,
     ZERO_LSN(save_lsn);
     ZERO_LSN(tmp_lsn);
     /*
-	 * We're going to be modifying the rp LSN contents so make
-	 * our own private copy to play with.
-	 */
+     * We're going to be modifying the rp LSN contents so make
+     * our own private copy to play with.
+     */
     memcpy(&tmprp, rp, sizeof(tmprp));
     /*
-	 * We send the bulk buffer on a PERM record, so often we will have
-	 * DB_LOG_PERM set.  However, we only want to mark the last LSN
-	 * we have as a PERM record.  So clear it here, and when we're on
-	 * the last record below, set it.  The same applies if the sender
-	 * set REPCTL_LOG_END on this message.  We want the end of the
-	 * bulk buffer to be marked as the end.
-	 */
+     * We send the bulk buffer on a PERM record, so often we will have
+     * DB_LOG_PERM set.  However, we only want to mark the last LSN
+     * we have as a PERM record.  So clear it here, and when we're on
+     * the last record below, set it.  The same applies if the sender
+     * set REPCTL_LOG_END on this message.  We want the end of the
+     * bulk buffer to be marked as the end.
+     */
     save_flags = F_ISSET(rp, REPCTL_LOG_END | REPCTL_PERM);
     F_CLR(&tmprp, REPCTL_LOG_END | REPCTL_PERM);
     is_dup = ret = save_ret = 0;
     for (ep = (uint8_t *)rec->data + rec->size, p = (uint8_t *)rec->data; p < ep;) {
         /*
-		 * First thing in the buffer is the length.  Then the LSN
-		 * of this record, then the record itself.
-		 */
+         * First thing in the buffer is the length.  Then the LSN
+         * of this record, then the record itself.
+         */
         if (rp->rep_version < DB_REPVERSION_47) {
             memcpy(&b_args.len, p, sizeof(b_args.len));
             p += sizeof(b_args.len);
@@ -431,10 +431,10 @@ static int __rep_log_split(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp,
         if (p >= ep && save_flags)
             F_SET(&tmprp, save_flags);
         /*
-		 * A previous call to __rep_apply indicated an earlier
-		 * record is a dup and the next_new_lsn we are waiting for.
-		 * Skip log records until we catch up with next_new_lsn.
-		 */
+         * A previous call to __rep_apply indicated an earlier
+         * record is a dup and the next_new_lsn we are waiting for.
+         * Skip log records until we catch up with next_new_lsn.
+         */
         if (is_dup && LOG_COMPARE(&tmprp.lsn, &next_new_lsn) < 0) {
             VPRINT(env, (env, DB_VERB_REP_MISC, "log_split: Skip dup LSN [%lu][%lu]",
                          (u_long)tmprp.lsn.file, (u_long)tmprp.lsn.offset));
@@ -449,15 +449,15 @@ static int __rep_log_split(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp,
             next_new_lsn = tmp_lsn;
         switch (ret) {
         /*
-		 * If we received the pieces we need for running recovery,
-		 * short-circuit because recovery will truncate the log to
-		 * the LSN we want anyway.
-		 */
+         * If we received the pieces we need for running recovery,
+         * short-circuit because recovery will truncate the log to
+         * the LSN we want anyway.
+         */
         case DB_REP_LOGREADY:
             goto out;
         /*
-		 * If we just handled a special record, retain that information.
-		 */
+         * If we just handled a special record, retain that information.
+         */
         case DB_REP_ISPERM:
         case DB_REP_NOTPERM:
             save_ret = ret;
@@ -465,22 +465,22 @@ static int __rep_log_split(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp,
             ret = 0;
             break;
         /*
-		 * Normal processing, do nothing, just continue.
-		 */
+         * Normal processing, do nothing, just continue.
+         */
         case 0:
             break;
         /*
-		 * If we get an error, then stop immediately.
-		 */
+         * If we get an error, then stop immediately.
+         */
         default:
             goto out;
         }
     }
 out:
     /*
-	 * If we finish processing successfully, set our return values
-	 * based on what we saw.
-	 */
+     * If we finish processing successfully, set our return values
+     * based on what we saw.
+     */
     if (ret == 0) {
         ret = save_ret;
         *ret_lsnp = save_lsn;
@@ -527,20 +527,20 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
                      (u_long)lr_args.endlsn.offset));
     }
     /*
-	 * There are several different cases here.
-	 * 1. We asked logc_get for a particular LSN and got it.
-	 * 2. We asked logc_get for an LSN and it's not found because it is
-	 *	beyond the end of a log file and we need a NEWFILE msg.
-	 *	and then the record that was requested.
-	 * 3. We asked logc_get for an LSN and it is already archived.
-	 * 4. We asked logc_get for an LSN and it simply doesn't exist, but
-	 *    doesn't meet any of those other criteria, in which case
-	 *    it's an error (that should never happen on a master).
-	 *
-	 * If we have a valid LSN and the request has a data_dbt with
-	 * it, the sender is asking for a chunk of log records.
-	 * Then we need to send all records up to the LSN in the data dbt.
-	 */
+     * There are several different cases here.
+     * 1. We asked logc_get for a particular LSN and got it.
+     * 2. We asked logc_get for an LSN and it's not found because it is
+     *	beyond the end of a log file and we need a NEWFILE msg.
+     *	and then the record that was requested.
+     * 3. We asked logc_get for an LSN and it is already archived.
+     * 4. We asked logc_get for an LSN and it simply doesn't exist, but
+     *    doesn't meet any of those other criteria, in which case
+     *    it's an error (that should never happen on a master).
+     *
+     * If we have a valid LSN and the request has a data_dbt with
+     * it, the sender is asking for a chunk of log records.
+     * Then we need to send all records up to the LSN in the data dbt.
+     */
     memset(&data_dbt, 0, sizeof(data_dbt));
     oldfilelsn = lsn = rp->lsn;
     if ((ret = __log_cursor(env, &logc)) != 0)
@@ -557,32 +557,32 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
         oldfilelsn.offset += logc->len;
     } else if (ret == DB_NOTFOUND) {
         /*
-		 * If logc_get races with log_archive or the user removing
-		 * files from an earlier call to log_archive, it might return
-		 * DB_NOTFOUND.  We expect there to be some log record
-		 * that is the first one.  Loop until we either get
-		 * a log record or some error.  Since we only expect
-		 * to get this racing log file removal, bound it to a few
-		 * tries.
-		 */
+         * If logc_get races with log_archive or the user removing
+         * files from an earlier call to log_archive, it might return
+         * DB_NOTFOUND.  We expect there to be some log record
+         * that is the first one.  Loop until we either get
+         * a log record or some error.  Since we only expect
+         * to get this racing log file removal, bound it to a few
+         * tries.
+         */
         count = 0;
         do {
             ret = __logc_get(logc, &firstlsn, &data_dbt, DB_FIRST);
             /*
-			 * If we've raced this many tries and we're still
-			 * getting DB_NOTFOUND, then pause a bit to disrupt
-			 * the timing cycle that we appear to be in.
-			 */
+             * If we've raced this many tries and we're still
+             * getting DB_NOTFOUND, then pause a bit to disrupt
+             * the timing cycle that we appear to be in.
+             */
             if (count > 5)
                 __os_yield(env, 0, 50000);
             count++;
         } while (ret == DB_NOTFOUND && count < 10);
         if (ret != 0) {
             /*
-			 * If we're master we don't want to return DB_NOTFOUND.
-			 * We'll just ignore the error and this message.
-			 * It will get rerequested if needed.
-			 */
+             * If we're master we don't want to return DB_NOTFOUND.
+             * We'll just ignore the error and this message.
+             * It will get rerequested if needed.
+             */
             if (ret == DB_NOTFOUND && F_ISSET(rep, REP_F_MASTER))
                 ret = 0;
             goto err;
@@ -601,11 +601,11 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
         if (ret == DB_NOTFOUND) {
             /* Case 4 */
             /*
-			 * If we still get DB_NOTFOUND the client gave us an
-			 * unknown LSN, perhaps at the end of the log.  Ignore
-			 * it if we're the master.  Return DB_NOTFOUND if
-			 * we are the client.
-			 */
+             * If we still get DB_NOTFOUND the client gave us an
+             * unknown LSN, perhaps at the end of the log.  Ignore
+             * it if we're the master.  Return DB_NOTFOUND if
+             * we are the client.
+             */
             if (F_ISSET(rep, REP_F_MASTER)) {
                 __db_errx(env, DB_STR_A("3501", "Request for LSN [%lu][%lu] not found", "%lu %lu"),
                           (u_long)rp->lsn.file, (u_long)rp->lsn.offset);
@@ -620,17 +620,17 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
         goto err;
 
     /*
-	 * If the user requested a gap, send the whole thing, while observing
-	 * the limits from rep_set_limit.
-	 *
-	 * If we're doing bulk transfer, allocate a bulk buffer to put our
-	 * log records in.  We still need to initialize the throttle info
-	 * because if we encounter a log record larger than our entire bulk
-	 * buffer, we need to send it as a singleton.
-	 *
-	 * Use a local var so we don't need to worry if someone else turns
-	 * on/off bulk in the middle of our call.
-	 */
+     * If the user requested a gap, send the whole thing, while observing
+     * the limits from rep_set_limit.
+     *
+     * If we're doing bulk transfer, allocate a bulk buffer to put our
+     * log records in.  We still need to initialize the throttle info
+     * because if we encounter a log record larger than our entire bulk
+     * buffer, we need to send it as a singleton.
+     *
+     * Use a local var so we don't need to worry if someone else turns
+     * on/off bulk in the middle of our call.
+     */
     use_bulk = FLD_ISSET(rep->config, REP_C_BULK);
     if (use_bulk &&
         (ret = __rep_bulk_alloc(env, &bulk, eid, &bulkoff, &bulkflags, REP_BULK_LOG)) != 0)
@@ -645,10 +645,10 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     while (ret == 0 && rec != NULL && rec->size != 0 && repth.type == REP_LOG) {
         if ((ret = __logc_get(logc, &repth.lsn, &data_dbt, DB_NEXT)) != 0) {
             /*
-			 * If we're a client and we only have part of the gap,
-			 * return DB_NOTFOUND so that we send a REREQUEST
-			 * back to the requester and it can ask for more.
-			 */
+             * If we're a client and we only have part of the gap,
+             * return DB_NOTFOUND so that we send a REREQUEST
+             * back to the requester and it can ask for more.
+             */
             if (ret == DB_NOTFOUND && F_ISSET(rep, REP_F_MASTER))
                 ret = 0;
             break;
@@ -671,10 +671,10 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
                                      0);
         }
         /*
-		 * If we are configured for bulk, try to send this as a bulk
-		 * request.  If not configured, or it is too big for bulk
-		 * then just send normally.
-		 */
+         * If we are configured for bulk, try to send this as a bulk
+         * request.  If not configured, or it is too big for bulk
+         * then just send normally.
+         */
         if (use_bulk)
             ret = __rep_bulk_message(env, &bulk, &repth, &repth.lsn, &data_dbt, REPCTL_RESEND);
         if (!use_bulk || ret == DB_REP_BULKOVF)
@@ -686,27 +686,27 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
             break;
         }
         /*
-		 * If we are about to change files, then we'll need the
-		 * last LSN in the previous file.  Save it here.
-		 */
+         * If we are about to change files, then we'll need the
+         * last LSN in the previous file.  Save it here.
+         */
         oldfilelsn = repth.lsn;
         oldfilelsn.offset += logc->len;
     }
 
     /*
-	 * We're done, force out whatever remains in the bulk buffer and
-	 * free it.
-	 */
+     * We're done, force out whatever remains in the bulk buffer and
+     * free it.
+     */
     if (use_bulk && (t_ret = __rep_bulk_free(env, &bulk, REPCTL_RESEND)) != 0 && ret == 0 &&
         t_ret != DB_REP_UNAVAIL)
         ret = t_ret;
 err:
     /*
-	 * We could have raced an unlink from an earlier log_archive
-	 * and the user is removing the files themselves, now.  If
-	 * we get an error indicating the log file might no longer
-	 * exist, ignore it.
-	 */
+     * We could have raced an unlink from an earlier log_archive
+     * and the user is removing the files themselves, now.  If
+     * we get an error indicating the log file might no longer
+     * exist, ignore it.
+     */
     if (ret == ENOENT)
         ret = 0;
     REP_SYSTEM_LOCK(env);
@@ -751,33 +751,33 @@ int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
     ret = 0;
 
     /*
-	 * Check if we need to ask for the gap.
-	 * We ask for the gap if:
-	 *	We are forced to with gapflags.
-	 *	If max_wait_lsn is ZERO_LSN - we've never asked for
-	 *	  records before.
-	 *	If we asked for a single record and received it.
-	 *
-	 * If we want a gap, but don't have an ending LSN (waiting_lsn)
-	 * send an ALL_REQ.  This is primarily used by REP_REREQUEST when
-	 * an ALL_REQ was not able to be fulfilled by another client.
-	 */
+     * Check if we need to ask for the gap.
+     * We ask for the gap if:
+     *	We are forced to with gapflags.
+     *	If max_wait_lsn is ZERO_LSN - we've never asked for
+     *	  records before.
+     *	If we asked for a single record and received it.
+     *
+     * If we want a gap, but don't have an ending LSN (waiting_lsn)
+     * send an ALL_REQ.  This is primarily used by REP_REREQUEST when
+     * an ALL_REQ was not able to be fulfilled by another client.
+     */
     if (FLD_ISSET(gapflags, (REP_GAP_FORCE | REP_GAP_REREQUEST)) || IS_ZERO_LSN(lp->max_wait_lsn) ||
         (lsnp != NULL && LOG_COMPARE(lsnp, &lp->max_wait_lsn) == 0)) {
         lp->max_wait_lsn = lp->waiting_lsn;
         /*
-		 * In SYNC_LOG, make sure max_wait_lsn is set to avoid sending
-		 * an ALL_REQ that could create an unnecessary dual data stream.
-		 */
+         * In SYNC_LOG, make sure max_wait_lsn is set to avoid sending
+         * an ALL_REQ that could create an unnecessary dual data stream.
+         */
         if (rep->sync_state == SYNC_LOG && IS_ZERO_LSN(lp->max_wait_lsn))
             lp->max_wait_lsn = rep->last_lsn;
         /*
-		 * If we are forcing a gap, we need to send a max_wait_lsn
-		 * that may be beyond the current gap/waiting_lsn (but
-		 * it may not be).  If we cannot determine any future
-		 * waiting LSN, then it should be zero.  If we're in
-		 * internal init, it should be our ending LSN.
-		 */
+         * If we are forcing a gap, we need to send a max_wait_lsn
+         * that may be beyond the current gap/waiting_lsn (but
+         * it may not be).  If we cannot determine any future
+         * waiting LSN, then it should be zero.  If we're in
+         * internal init, it should be our ending LSN.
+         */
         if (FLD_ISSET(gapflags, REP_GAP_FORCE)) {
             if (LOG_COMPARE(&lp->max_wait_lsn, lsnp) <= 0) {
                 if (rep->sync_state == SYNC_LOG) {
@@ -800,9 +800,9 @@ int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
         }
         max_lsn_dbtp = &max_lsn_dbt;
         /*
-		 * Gap requests are "new" and can go anywhere, unless
-		 * this is already a re-request.
-		 */
+         * Gap requests are "new" and can go anywhere, unless
+         * this is already a re-request.
+         */
         if (FLD_ISSET(gapflags, REP_GAP_REREQUEST))
             flags = DB_REP_REREQUEST;
         else
@@ -811,8 +811,8 @@ int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
         max_lsn_dbtp = NULL;
         lp->max_wait_lsn = next_lsn;
         /*
-		 * If we're dropping to singletons, this is a re-request.
-		 */
+         * If we're dropping to singletons, this is a re-request.
+         */
         flags = DB_REP_REREQUEST;
     }
     if ((master = rep->master_id) != DB_EID_INVALID) {
@@ -910,13 +910,13 @@ static int __rep_chk_newfile(ENV *env, DB_LOGC *logc, REP *rep, __rep_control_ar
     LOG_SYSTEM_UNLOCK(env);
     if (endlsn.file > rp->lsn.file) {
         /*
-		 * Case 2:
-		 * Need to find the LSN of the last record in
-		 * file lsn.file so that we can send it with
-		 * the NEWFILE call.  In order to do that, we
-		 * need to try to get {lsn.file + 1, 0} and
-		 * then backup.
-		 */
+         * Case 2:
+         * Need to find the LSN of the last record in
+         * file lsn.file so that we can send it with
+         * the NEWFILE call.  In order to do that, we
+         * need to try to get {lsn.file + 1, 0} and
+         * then backup.
+         */
         endlsn.file = rp->lsn.file + 1;
         endlsn.offset = 0;
         if ((ret = __logc_get(logc, &endlsn, &data_dbt, DB_SET)) != 0 ||
@@ -924,22 +924,22 @@ static int __rep_chk_newfile(ENV *env, DB_LOGC *logc, REP *rep, __rep_control_ar
             RPRINT(env, (env, DB_VERB_REP_MISC, "Unable to get prev of [%lu][%lu]",
                          (u_long)rp->lsn.file, (u_long)rp->lsn.offset));
             /*
-			 * We want to push the error back
-			 * to the client so that the client
-			 * does an internal backup.  The
-			 * client asked for a log record
-			 * we no longer have and it is
-			 * outdated.
-			 * XXX - This could be optimized by
-			 * having the master perform and
-			 * send a REP_UPDATE message.  We
-			 * currently want the client to set
-			 * up its 'update' state prior to
-			 * requesting REP_UPDATE_REQ.
-			 *
-			 * If we're a client servicing a request
-			 * just return DB_NOTFOUND.
-			 */
+             * We want to push the error back
+             * to the client so that the client
+             * does an internal backup.  The
+             * client asked for a log record
+             * we no longer have and it is
+             * outdated.
+             * XXX - This could be optimized by
+             * having the master perform and
+             * send a REP_UPDATE message.  We
+             * currently want the client to set
+             * up its 'update' state prior to
+             * requesting REP_UPDATE_REQ.
+             *
+             * If we're a client servicing a request
+             * just return DB_NOTFOUND.
+             */
             if (F_ISSET(rep, REP_F_MASTER)) {
                 ret = 0;
                 (void)__rep_send_message(env, eid, REP_VERIFY_FAIL, &rp->lsn, NULL, 0, 0);

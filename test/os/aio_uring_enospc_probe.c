@@ -73,12 +73,12 @@ char *argv[];
 
     memset(vbuf, 'z', sizeof(vbuf));
     /*
-	 * Insert until the small filesystem fills (put itself may start
-	 * failing with ENOSPC as the log/db grow).  Non-durable commits so
-	 * the checkpoint's page flush is what actually pushes bytes to the
-	 * data file.  We do NOT checkpoint in this loop -- we want dirty
-	 * pages accumulated, then a single big checkpoint that hits ENOSPC.
-	 */
+     * Insert until the small filesystem fills (put itself may start
+     * failing with ENOSPC as the log/db grow).  Non-durable commits so
+     * the checkpoint's page flush is what actually pushes bytes to the
+     * data file.  We do NOT checkpoint in this loop -- we want dirty
+     * pages accumulated, then a single big checkpoint that hits ENOSPC.
+     */
     put_err = 0;
     for (i = 0; i < 200000; i++) {
         (void)snprintf(kbuf, sizeof(kbuf), "u-%08d", i);
@@ -113,10 +113,10 @@ char *argv[];
     (void)env->close(env, 0);
 
     /*
-	 * If the filesystem really filled (put_err == ENOSPC or the
-	 * checkpoint hit it), the checkpoint MUST surface a non-zero error.
-	 * If puts never hit ENOSPC the fs did not fill -- inconclusive.
-	 */
+     * If the filesystem really filled (put_err == ENOSPC or the
+     * checkpoint hit it), the checkpoint MUST surface a non-zero error.
+     * If puts never hit ENOSPC the fs did not fill -- inconclusive.
+     */
     if (put_err == 0 && ckp_ret == 0) {
         fprintf(stderr, "INCONCLUSIVE: filesystem never filled "
                         "(no ENOSPC seen); cannot exercise the uring error path\n");

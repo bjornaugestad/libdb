@@ -131,7 +131,7 @@ char *argv[];
         return EXIT_FAILURE;
 
     /* Replay the SAME seed draws in the SAME order to reconstruct each
-	 * txn's commit/abort decision and value. */
+     * txn's commit/abort decision and value. */
     __db_sim_activate(seed);
     for (i = 0; i < NTXN; i++) {
         int commit = should_commit();

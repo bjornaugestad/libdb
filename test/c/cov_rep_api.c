@@ -180,10 +180,10 @@ int opened;
     CHK_FAILS(dbenv->rep_get_config(dbenv, 0x80000000, &on));
 
     /*
-	 * DB_REP_CONF_INMEM must be settable BEFORE open and rejected AFTER
-	 * open (the "in-memory replication must be configured before
-	 * DB_ENV->open" branch).
-	 */
+     * DB_REP_CONF_INMEM must be settable BEFORE open and rejected AFTER
+     * open (the "in-memory replication must be configured before
+     * DB_ENV->open" branch).
+     */
     if (opened)
         CHK_FAILS(dbenv->rep_set_config(dbenv, DB_REP_CONF_INMEM, 1));
     else {
@@ -192,9 +192,9 @@ int opened;
     }
 
     /*
-	 * Leases can never be turned OFF once on, and (post-rep_start) cannot
-	 * be turned on at all.  Reading it back is always legal.
-	 */
+     * Leases can never be turned OFF once on, and (post-rep_start) cannot
+     * be turned on at all.  Reading it back is always legal.
+     */
     on = -1;
     CHK_OK(dbenv->rep_get_config(dbenv, DB_REP_CONF_LEASE, &on));
 }
@@ -211,12 +211,12 @@ static void rep_scalar_knobs(dbenv) DB_ENV *dbenv;
     static const int timeouts[] = {DB_REP_CHECKPOINT_DELAY, DB_REP_ELECTION_TIMEOUT,
                                    DB_REP_FULL_ELECTION_TIMEOUT, DB_REP_LEASE_TIMEOUT};
     /*
-	 * The REPMGR-only timeout kinds.  On a base-API env (this function's
-	 * caller called rep_set_transport) __rep_set_timeout refuses them --
-	 * the APP_IS_BASEAPI(env) && repmgr_timeout branch, which is the
-	 * cross-API rejection no Tcl test reaches because each Tcl rep test
-	 * picks one API and stays with it.  The getter is still legal.
-	 */
+     * The REPMGR-only timeout kinds.  On a base-API env (this function's
+     * caller called rep_set_transport) __rep_set_timeout refuses them --
+     * the APP_IS_BASEAPI(env) && repmgr_timeout branch, which is the
+     * cross-API rejection no Tcl test reaches because each Tcl rep test
+     * picks one API and stays with it.  The getter is still legal.
+     */
     static const int repmgr_timeouts[] = {DB_REP_ACK_TIMEOUT, DB_REP_CONNECTION_RETRY,
                                           DB_REP_ELECTION_RETRY, DB_REP_HEARTBEAT_MONITOR,
                                           DB_REP_HEARTBEAT_SEND};
@@ -268,16 +268,16 @@ static void rep_scalar_knobs(dbenv) DB_ENV *dbenv;
     CHK_FAILS(dbenv->rep_set_clockskew(dbenv, 100, 0));
 
     /*
-	 * --- every timeout kind through set_timeout + get_timeout.
-	 * __rep_get_timeout is never called by the Tcl suite; it has a
-	 * per-kind switch whose arms are all separate branches.
-	 */
+     * --- every timeout kind through set_timeout + get_timeout.
+     * __rep_get_timeout is never called by the Tcl suite; it has a
+     * per-kind switch whose arms are all separate branches.
+     */
     for (i = 0; i < (int)(sizeof(timeouts) / sizeof(timeouts[0])); i++) {
         /*
-		 * Lease timeout can only be set before rep_start and only
-		 * when leases are configured; tolerate a refusal but still
-		 * drive the getter, which is the never-called one.
-		 */
+         * Lease timeout can only be set before rep_start and only
+         * when leases are configured; tolerate a refusal but still
+         * drive the getter, which is the never-called one.
+         */
         if (timeouts[i] == DB_REP_LEASE_TIMEOUT)
             (void)dbenv->rep_set_timeout(dbenv, timeouts[i], 1000000);
         else
@@ -286,9 +286,9 @@ static void rep_scalar_knobs(dbenv) DB_ENV *dbenv;
         CHK_OK(dbenv->rep_get_timeout(dbenv, timeouts[i], &to));
     }
     /*
-	 * The repmgr-only kinds: SET must be refused on a base-API env, GET
-	 * must still work.  Both halves are cold branches.
-	 */
+     * The repmgr-only kinds: SET must be refused on a base-API env, GET
+     * must still work.  Both halves are cold branches.
+     */
     for (i = 0; i < (int)(sizeof(repmgr_timeouts) / sizeof(repmgr_timeouts[0])); i++) {
         CHK_FAILS(dbenv->rep_set_timeout(dbenv, repmgr_timeouts[i], 1000000));
         to = 0;
@@ -338,10 +338,10 @@ static void repmgr_knobs(dbenv) DB_ENV *dbenv;
     CHK_OK(dbenv->rep_set_config(dbenv, DB_REPMGR_CONF_ELECTIONS, 0));
 
     /*
-	 * --- the local site.  repmgr_site() creates/looks up a site handle;
-	 * DB_SITE has its own method table (get_address / get_config /
-	 * get_eid / set_config), and every getter is in the never-called set.
-	 */
+     * --- the local site.  repmgr_site() creates/looks up a site handle;
+     * DB_SITE has its own method table (get_address / get_config /
+     * get_eid / set_config), and every getter is in the never-called set.
+     */
     site = NULL;
     CHK_OK(dbenv->repmgr_site(dbenv, "127.0.0.1", 30999, &site, 0));
     if (site != NULL) {
@@ -362,9 +362,9 @@ static void repmgr_knobs(dbenv) DB_ENV *dbenv;
         checks++;
 
         /*
-		 * __repmgr_local_site + __repmgr_site_by_eid: both look the
-		 * site back up through the env, both never called.
-		 */
+         * __repmgr_local_site + __repmgr_site_by_eid: both look the
+         * site back up through the env, both never called.
+         */
         site2 = NULL;
         CHK_OK(dbenv->repmgr_local_site(dbenv, &site2));
         if (site2 != NULL)
@@ -378,10 +378,10 @@ static void repmgr_knobs(dbenv) DB_ENV *dbenv;
         CHK_FAILS(dbenv->repmgr_site_by_eid(dbenv, 4242, &site2));
 
         /*
-		 * Each remaining DB_SITE config flag, set + read back.
-		 * DB_REPMGR_PEER is NOT legal on the LOCAL site (a site cannot
-		 * be its own peer) -- that rejection is itself a cold branch.
-		 */
+         * Each remaining DB_SITE config flag, set + read back.
+         * DB_REPMGR_PEER is NOT legal on the LOCAL site (a site cannot
+         * be its own peer) -- that rejection is itself a cold branch.
+         */
         CHK_OK(site->set_config(site, DB_GROUP_CREATOR, 1));
         CHK_OK(site->get_config(site, DB_GROUP_CREATOR, &cfg));
         CHK_OK(site->set_config(site, DB_LEGACY, 1));
@@ -390,10 +390,10 @@ static void repmgr_knobs(dbenv) DB_ENV *dbenv;
         CHK_FAILS(site->set_config(site, DB_REPMGR_PEER, 1));
         CHK_OK(site->get_config(site, DB_REPMGR_PEER, &cfg));
         /*
-		 * An unknown DB_SITE config flag: get_config switches on the
-		 * flag and returns 0 with an untouched value rather than
-		 * EINVAL, so drive the fall-through without asserting an error.
-		 */
+         * An unknown DB_SITE config flag: get_config switches on the
+         * flag and returns 0 with an untouched value rather than
+         * EINVAL, so drive the fall-through without asserting an error.
+         */
         (void)site->get_config(site, 0x40000000, &cfg);
         checks++;
 
@@ -428,10 +428,10 @@ static void repmgr_before_start(dbenv) DB_ENV *dbenv;
     u_int count;
 
     /*
-	 * A channel to a site in an env whose repmgr threads were never
-	 * started: repmgr_channel must refuse (or hand back a channel whose
-	 * every operation refuses, via the _inval stubs).
-	 */
+     * A channel to a site in an env whose repmgr threads were never
+     * started: repmgr_channel must refuse (or hand back a channel whose
+     * every operation refuses, via the _inval stubs).
+     */
     chan = NULL;
     if (dbenv->repmgr_channel(dbenv, DB_EID_MASTER, &chan, 0) == 0 && chan != NULL) {
         /* The _inval method table: each call must fail, not crash. */
@@ -507,10 +507,10 @@ static void txn_applied_paths(dbenv) DB_ENV *dbenv;
     if ((ret = dbp->open(dbp, NULL, "applied.db", NULL, DB_BTREE, DB_CREATE | DB_AUTO_COMMIT,
                          0600)) != 0) {
         /*
-		 * Opening a DB in a replication env that has not synced can
-		 * legitimately fail; the token paths below still get driven
-		 * with a synthetic token, which is the point.
-		 */
+         * Opening a DB in a replication env that has not synced can
+         * legitimately fail; the token paths below still get driven
+         * with a synthetic token, which is the point.
+         */
         fprintf(stderr, "note: open in rep env: %s\n", db_strerror(ret));
         (void)dbp->close(dbp, 0);
         dbp = NULL;
@@ -532,10 +532,10 @@ static void txn_applied_paths(dbenv) DB_ENV *dbenv;
         CHK_OK(txn->commit(txn, 0));
 
         /*
-		 * The real token from a committed master txn: already
-		 * applied, so this is the "success now" arm of
-		 * __rep_check_applied.
-		 */
+         * The real token from a committed master txn: already
+         * applied, so this is the "success now" arm of
+         * __rep_check_applied.
+         */
         (void)dbenv->txn_applied(dbenv, &token, 0, 0);
         checks++;
         /* Same query with a timeout: the timed arm. */
@@ -545,7 +545,7 @@ static void txn_applied_paths(dbenv) DB_ENV *dbenv;
     }
 
     /* A zeroed token has gen == 0: the "non-replication commit token"
-	 * EINVAL branch at the top of __rep_txn_applied. */
+     * EINVAL branch at the top of __rep_txn_applied. */
     memset(&token, 0, sizeof(token));
     CHK_FAILS(dbenv->txn_applied(dbenv, &token, 0, 0));
 }
@@ -626,10 +626,10 @@ static void unconfigured_env_rejects()
     CHK_FAILS(dbenv->repmgr_local_site(dbenv, &site));
     CHK_FAILS(dbenv->repmgr_site_by_eid(dbenv, 1, &site));
     /*
-	 * repmgr_get_ack_policy answers from the handle, not the region, so it
-	 * succeeds even with no DB_INIT_REP -- drive it, do not assert an
-	 * error the API does not promise.
-	 */
+     * repmgr_get_ack_policy answers from the handle, not the region, so it
+     * succeeds even with no DB_INIT_REP -- drive it, do not assert an
+     * error the API does not promise.
+     */
     (void)dbenv->repmgr_get_ack_policy(dbenv, &i);
     checks++;
 
@@ -656,24 +656,24 @@ static void pre_open_knobs()
     dbenv->set_errfile(dbenv, NULL);
 
     /*
-	 * ORDERING MATTERS in this function.  Several rep knobs silently make
-	 * the handle a REPMGR application (APP_SET_REPMGR): rep_set_config
-	 * with a DB_REPMGR_CONF_* flag, repmgr_set_ack_policy, and
-	 * rep_set_timeout with any repmgr timeout kind (DB_REP_ACK_TIMEOUT,
-	 * CONNECTION_RETRY, ELECTION_RETRY, HEARTBEAT_*).  Once that happens,
-	 * the BASE-API nsites calls are refused -- and worse,
-	 * __rep_get_nsites then delegates to __repmgr_get_nsites
-	 * (src/repmgr/repmgr_util.c:520), which dereferences
-	 * `db_rep->region->config_nsites` with no guard while db_rep->region
-	 * is still NULL pre-open, i.e. it SIGSEGVs.  ENV_NOT_CONFIGURED does
-	 * not catch it because src/dbinc/db_int.in:604 makes that macro a
-	 * no-op unless ENV_OPEN_CALLED is set.
-	 *
-	 * So: base-API nsites FIRST, repmgr-flavoured knobs LAST.  The crash
-	 * is a real defect, reported in
-	 * test/coverage/FULL-COVERAGE-REPORT-4.md and NOT fixed here (12-line
-	 * public-API repro in that report).
-	 */
+     * ORDERING MATTERS in this function.  Several rep knobs silently make
+     * the handle a REPMGR application (APP_SET_REPMGR): rep_set_config
+     * with a DB_REPMGR_CONF_* flag, repmgr_set_ack_policy, and
+     * rep_set_timeout with any repmgr timeout kind (DB_REP_ACK_TIMEOUT,
+     * CONNECTION_RETRY, ELECTION_RETRY, HEARTBEAT_*).  Once that happens,
+     * the BASE-API nsites calls are refused -- and worse,
+     * __rep_get_nsites then delegates to __repmgr_get_nsites
+     * (src/repmgr/repmgr_util.c:520), which dereferences
+     * `db_rep->region->config_nsites` with no guard while db_rep->region
+     * is still NULL pre-open, i.e. it SIGSEGVs.  ENV_NOT_CONFIGURED does
+     * not catch it because src/dbinc/db_int.in:604 makes that macro a
+     * no-op unless ENV_OPEN_CALLED is set.
+     *
+     * So: base-API nsites FIRST, repmgr-flavoured knobs LAST.  The crash
+     * is a real defect, reported in
+     * test/coverage/FULL-COVERAGE-REPORT-4.md and NOT fixed here (12-line
+     * public-API repro in that report).
+     */
 
     /* --- 1. base-API-only knobs, while the handle is still neutral. */
     /* nsites pre-open goes through __rep_set_nsites_pp's other arm. */
@@ -702,11 +702,11 @@ static void pre_open_knobs()
     CHK_EQ(a, 500000, "pre-open rep_get_timeout");
 
     /* --- 2. repmgr-flavoured knobs need a FRESH, still-neutral handle:
-	 * the base-API knobs above have already set APP_IS_BASEAPI (any
-	 * rep_set_* on a non-repmgr path does), and a base-API handle refuses
-	 * every repmgr entry point.  That refusal is itself covered in
-	 * base_api_rejects_repmgr(); here we want the ACCEPTING arms.
-	 */
+     * the base-API knobs above have already set APP_IS_BASEAPI (any
+     * rep_set_* on a non-repmgr path does), and a base-API handle refuses
+     * every repmgr entry point.  That refusal is itself covered in
+     * base_api_rejects_repmgr(); here we want the ACCEPTING arms.
+     */
     CHK_FAILS(dbenv->rep_set_timeout(dbenv, DB_REP_ACK_TIMEOUT, 500000));
     CHK_FAILS(dbenv->repmgr_set_ack_policy(dbenv, DB_REPMGR_ACKS_QUORUM));
     /* Never opened: close must still tear the rep handle down. */
@@ -737,10 +737,10 @@ static void pre_open_knobs()
     CHK_EQ(on, 1, "pre-open 2SITE_STRICT");
     CHK_OK(dbenv->rep_set_config(dbenv, DB_REPMGR_CONF_ELECTIONS, 1));
     /*
-	 * On a repmgr handle the base-API nsites SETTER must be refused (the
-	 * "cannot call from Replication Manager application" branch).  Do NOT
-	 * call rep_get_nsites here -- see the crash note above.
-	 */
+     * On a repmgr handle the base-API nsites SETTER must be refused (the
+     * "cannot call from Replication Manager application" branch).  Do NOT
+     * call rep_get_nsites here -- see the crash note above.
+     */
     CHK_FAILS(dbenv->rep_set_nsites(dbenv, 7));
 
     CHK_OK(dbenv->close(dbenv, 0));

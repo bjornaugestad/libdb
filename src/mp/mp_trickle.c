@@ -62,14 +62,14 @@ static int __memp_trickle(ENV *env, int pct, int *nwrotep)
     }
 
     /*
-	 * Loop through the caches counting total/dirty buffers.
-	 *
-	 * XXX
-	 * Using hash_page_dirty is our only choice at the moment, but it's not
-	 * as correct as we might like in the presence of pools having more
-	 * than one page size, as a free 512B buffer may not be equivalent to
-	 * having a free 8KB buffer.
-	 */
+     * Loop through the caches counting total/dirty buffers.
+     *
+     * XXX
+     * Using hash_page_dirty is our only choice at the moment, but it's not
+     * as correct as we might like in the presence of pools having more
+     * than one page size, as a free 512B buffer may not be equivalent to
+     * having a free 8KB buffer.
+     */
     for (ret = 0, i = dirty = total = 0; i < mp->nreg; ++i) {
         c_mp = dbmp->reginfo[i].primary;
         total += c_mp->pages;
@@ -78,18 +78,18 @@ static int __memp_trickle(ENV *env, int pct, int *nwrotep)
     }
 
     /*
-	 * If there are sufficient clean buffers, no buffers or no dirty
-	 * buffers, we're done.
-	 */
+     * If there are sufficient clean buffers, no buffers or no dirty
+     * buffers, we're done.
+     */
     if (total == 0 || dirty == 0)
         return 0;
 
     /*
-	 * The total number of pages is an exact number, but the dirty page
-	 * count can change while we're walking the hash buckets, and it's
-	 * even possible the dirty page count ends up larger than the total
-	 * number of pages.
-	 */
+     * The total number of pages is an exact number, but the dirty page
+     * count can change while we're walking the hash buckets, and it's
+     * even possible the dirty page count ends up larger than the total
+     * number of pages.
+     */
     clean = total > dirty ? total - dirty : 0;
     need_clean = (total * (u_int)pct) / 100;
     if (clean >= need_clean)

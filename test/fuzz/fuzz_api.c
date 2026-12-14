@@ -103,8 +103,8 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
     DBT key, val, out;
     unsigned char kbuf[MAX_KEYLEN], vbuf[MAX_VALLEN];
     /* USERMEM output buffers so libdb never malloc's return data the
-	 * harness would leak; keeps the harness leak-clean under LSan so
-	 * only genuine engine leaks surface. */
+     * harness would leak; keeps the harness leak-clean under LSan so
+     * only genuine engine leaks surface. */
     static unsigned char okey[1 << 16], oval[1 << 16];
     unsigned int klen, vlen;
     DBTYPE type;
@@ -220,7 +220,7 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
             break;
         case OP_TXN_BEGIN:
             /* A cursor must be closed before its txn ends; keep
-			 * the model simple: no nested txns. */
+             * the model simple: no nested txns. */
             if (txn == NULL && dbc == NULL)
                 (void)env->txn_begin(env, NULL, &txn, 0);
             break;

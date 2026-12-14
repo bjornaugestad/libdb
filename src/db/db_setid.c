@@ -31,10 +31,10 @@ int __env_fileid_reset_pp(DB_ENV *dbenv, const char *name, uint32_t flags)
     ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->fileid_reset");
 
     /*
-	 * !!!
-	 * The actual argument checking is simple, do it inline, outside of
-	 * the replication block.
-	 */
+     * !!!
+     * The actual argument checking is simple, do it inline, outside of
+     * the replication block.
+     */
     if (flags != 0 && flags != DB_ENCRYPT)
         return (__db_ferr(env, "DB_ENV->fileid_reset", 0));
 
@@ -81,11 +81,11 @@ int __env_fileid_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encry
         goto err;
 
     /*
-	 * The user may have physically copied a file currently open in the
-	 * cache, which means if we open this file through the cache before
-	 * updating the file ID on page 0, we might connect to the file from
-	 * which the copy was made.
-	 */
+     * The user may have physically copied a file currently open in the
+     * cache, which means if we open this file through the cache before
+     * updating the file ID on page 0, we might connect to the file from
+     * which the copy was made.
+     */
     if ((ret = __os_open(env, real_name, 0, 0, 0, &fhp)) != 0) {
         __db_err(env, ret, "%s", real_name);
         goto err;
@@ -102,8 +102,8 @@ int __env_fileid_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encry
     }
 
     /*
-	 * Create the DB object.
-	 */
+     * Create the DB object.
+     */
     if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
         goto err;
 
@@ -137,27 +137,27 @@ int __env_fileid_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encry
         goto err;
 
     /*
-	 * Page 0 of the file has an updated file ID, and we can open it in
-	 * the cache without connecting to a different, existing file.  Open
-	 * the file in the cache, and update the file IDs for subdatabases.
-	 */
+     * Page 0 of the file has an updated file ID, and we can open it in
+     * the cache without connecting to a different, existing file.  Open
+     * the file in the cache, and update the file IDs for subdatabases.
+     */
 
     /*
-	 * If the database file doesn't support subdatabases, we only have
-	 * to update a single metadata page.  Otherwise, we have to open a
-	 * cursor and step through the master database, and update all of
-	 * the subdatabases' metadata pages.
-	 */
+     * If the database file doesn't support subdatabases, we only have
+     * to update a single metadata page.  Otherwise, we have to open a
+     * cursor and step through the master database, and update all of
+     * the subdatabases' metadata pages.
+     */
     if (!subdb)
         goto err;
 
     /*
-	 * Open the DB file.
-	 *
-	 * !!!
-	 * Note DB_RDWRMASTER flag, we need to open the master database file
-	 * for writing in this case.
-	 */
+     * Open the DB file.
+     *
+     * !!!
+     * Note DB_RDWRMASTER flag, we need to open the master database file
+     * for writing in this case.
+     */
     if ((ret = __db_open(dbp, ip, NULL, name, NULL, DB_UNKNOWN, DB_RDWRMASTER, 0, PGNO_BASE_MD)) !=
         0)
         goto err;
@@ -169,11 +169,11 @@ int __env_fileid_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encry
         goto err;
     while ((ret = __dbc_get(dbcp, &key, &data, DB_NEXT)) == 0) {
         /*
-		 * XXX
-		 * We're handling actual data, not on-page meta-data, so it
-		 * hasn't been converted to/from opposite endian architectures.
-		 * Do it explicitly, now.
-		 */
+         * XXX
+         * We're handling actual data, not on-page meta-data, so it
+         * hasn't been converted to/from opposite endian architectures.
+         * Do it explicitly, now.
+         */
         memcpy(&pgno, data.data, sizeof(db_pgno_t));
         DB_NTOHL_SWAP(env, &pgno);
         if ((ret = __memp_fget(mpf, &pgno, ip, NULL, DB_MPOOL_DIRTY, &pagep)) != 0)

@@ -111,7 +111,7 @@ uint64_t seed;
     }
 
     /* Cursor-delete a seeded subset: position via c_get(SET) then
-	 * c_del, in one durable txn (a cursor-heavy delete pass). */
+     * c_del, in one durable txn (a cursor-heavy delete pass). */
     if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
         return ret;
     if ((ret = db->cursor(db, txn, &dbc, 0)) != 0)

@@ -404,14 +404,14 @@ int TestChannelFeature(CuTest *ct)
     printf("use ports: {%u, %u, %u}\n", ports[0], ports[1], ports[2]);
 
     /*
-	 * The ports[0] will be the local port for dbenv1, ports[1] for dbenv2,
-	 * and ports[2] for dbenv3.
-	 */
+     * The ports[0] will be the local port for dbenv1, ports[1] for dbenv2,
+     * and ports[2] for dbenv3.
+     */
     CuAssertTrue(ct, (ret = setup(&dbenv1, &dbenv2, &dbenv3, g) == 0));
 
     /*
-	 * For this first section, we're sending to ENV2.
-	 */
+     * For this first section, we're sending to ENV2.
+     */
     CuAssertTrue(ct, (ret = dbenv1->repmgr_site(dbenv1, "localhost", ports[1], &dbsite, 0)) == 0);
     CuAssertTrue(ct, (ret = dbsite->get_eid(dbsite, &eid)) == 0);
     CuAssertTrue(ct, (ret = dbsite->close(dbsite)) == 0);
@@ -563,12 +563,12 @@ int TestChannelFeature(CuTest *ct)
     sleep(1); /* workaround for 19329 */
     for (done = 0;;) {
         /*
-		 * Become master, and then make sure it really happened.
-		 * Occasionally a race develops, where we're still holding on to
-		 * the msg lockout at env3 at this point, in which case the
-		 * rep_start() call (underlying our repmgr_start() call here) is
-		 * simply dropped on the floor.
-		 */
+         * Become master, and then make sure it really happened.
+         * Occasionally a race develops, where we're still holding on to
+         * the msg lockout at env3 at this point, in which case the
+         * rep_start() call (underlying our repmgr_start() call here) is
+         * simply dropped on the floor.
+         */
         CuAssertTrue(ct, (ret = dbenv3->repmgr_start(dbenv3, 0, DB_REP_MASTER)) == 0);
         CuAssertTrue(ct, (ret = dbenv3->rep_stat(dbenv3, &stats, 0)) == 0);
         done = stats->st_status == DB_REP_MASTER;
@@ -579,13 +579,13 @@ int TestChannelFeature(CuTest *ct)
     };
 
     /*
-	 * !!!
-	 * Workaround for 19297: wait until verify dance is complete at env2,
-	 * because (just a little bit) later we're going to switch master again,
-	 * to env2.  If rep_start(MASTER) at env2 happens while processing
-	 * VERIFY match record, core rep ignores the rep_start() (even though it
-	 * returns 0).
-	 */
+     * !!!
+     * Workaround for 19297: wait until verify dance is complete at env2,
+     * because (just a little bit) later we're going to switch master again,
+     * to env2.  If rep_start(MASTER) at env2 happens while processing
+     * VERIFY match record, core rep ignores the rep_start() (even though it
+     * returns 0).
+     */
     LOCK_MUTEX(&g->mtx);
     while (!((struct env_info *)dbenv2->app_private)->startupdone) {
         cond_wait(&g->cond, &g->mtx);
@@ -643,9 +643,9 @@ int TestChannelFeature(CuTest *ct)
     CuAssertTrue(ct, pointer == NULL);
 
     /*
-	 * re-test the 0-length cases, in the send-to-self context (the
-	 * implementation has a bunch of separate code)
-	 */
+     * re-test the 0-length cases, in the send-to-self context (the
+     * implementation has a bunch of separate code)
+     */
     test_zeroes(ch, dbenv2, ct);
 
     ch->close(ch, 0);
@@ -699,9 +699,9 @@ int TestChannelFeature(CuTest *ct)
     ch->close(ch, 0);
 
     /*
-	 * Send an async message from env2 to env3, at which point env3 will
-	 * reply by returning two async messages back to env2.
-	 */
+     * Send an async message from env2 to env3, at which point env3 will
+     * reply by returning two async messages back to env2.
+     */
     printf("18. test async replies to (async) messages\n");
     CuAssertTrue(ct, (ret = dbenv3->repmgr_msg_dispatch(dbenv3, msg_disp3, 0)) == 0);
     CuAssertTrue(ct, (ret = dbenv2->repmgr_msg_dispatch(dbenv2, msg_disp4, 0)) == 0);
@@ -1221,19 +1221,19 @@ static int get_avail_ports(u_int *ports, int count)
     upper = 65535;
 
     /*
-	 * It is very convenient to have a very simple mapping between port
-	 * numbers and sites. So usually, we search a sequence of ports
-	 * starting from (10 * N + 1). To avoid redundant check on a port,
-	 * we set the incr to be times of 10 and just bigger or equal to count.
-	 */
+     * It is very convenient to have a very simple mapping between port
+     * numbers and sites. So usually, we search a sequence of ports
+     * starting from (10 * N + 1). To avoid redundant check on a port,
+     * we set the incr to be times of 10 and just bigger or equal to count.
+     */
     incr = 10 * ((count + 9) / 10);
 
     /*
-	 * The format for BDBPORTRANGE should be base:upper,
-	 * either of base or upper can be empty, and if empty,
-	 * we will use the default value for it.
-	 * If no colon, the whole is considered to be base.
-	 */
+     * The format for BDBPORTRANGE should be base:upper,
+     * either of base or upper can be empty, and if empty,
+     * we will use the default value for it.
+     * If no colon, the whole is considered to be base.
+     */
     rbuf = buf;
     if ((ret = __os_getenv(NULL, "BDBPORTRANGE", &rbuf, sizeof(buf))) != 0)
         goto end;

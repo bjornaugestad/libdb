@@ -43,8 +43,8 @@ int __os_tmpdir(ENV *env, uint32_t flags)
             goto found;
 
         /*
-		 * Windows: TEMP, TMP
-		 */
+         * Windows: TEMP, TMP
+         */
         tdir = tdir_buf;
         if ((ret = __os_getenv(env, "TEMP", &tdir, sizeof(tdir_buf))) != 0)
             return ret;
@@ -101,11 +101,11 @@ found:
 #endif
 
     /*
-	 * Step through the static list looking for a possibility.
-	 *
-	 * We don't use the obvious data structure because some C compilers
-	 * (and I use the phrase loosely) don't like static data arrays.
-	 */
+     * Step through the static list looking for a possibility.
+     *
+     * We don't use the obvious data structure because some C compilers
+     * (and I use the phrase loosely) don't like static data arrays.
+     */
 #define DB_TEMP_DIRECTORY(n)                                                                       \
     {                                                                                              \
         char *__p = n;                                                                             \
@@ -126,8 +126,8 @@ found:
 #endif
 
     /*
-	 * If we don't have any other place to store temporary files, store
-	 * them in the current directory.
-	 */
+     * If we don't have any other place to store temporary files, store
+     * them in the current directory.
+     */
     return (__os_strdup(env, "", &dbenv->db_tmp_dir));
 }

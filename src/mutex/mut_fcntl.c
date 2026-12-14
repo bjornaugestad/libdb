@@ -72,18 +72,18 @@ int wait;
     }
 
     /*
-	 * Only check the thread state once, by initializing the thread
-	 * control block pointer to null.  If it is not the failchk
-	 * thread, then ip will have a valid value subsequent times
-	 * in the loop.
-	 */
+     * Only check the thread state once, by initializing the thread
+     * control block pointer to null.  If it is not the failchk
+     * thread, then ip will have a valid value subsequent times
+     * in the loop.
+     */
     ip = NULL;
 
     for (locked = 0;;) {
         /*
-		 * Wait for the lock to become available; wait 1ms initially,
-		 * up to 1 second.
-		 */
+         * Wait for the lock to become available; wait 1ms initially,
+         * up to 1 second.
+         */
         for (ms = 1; F_ISSET(mutexp, DB_MUTEX_LOCKED);) {
             if (F_ISSET(dbenv, DB_ENV_FAILCHK) && ip == NULL &&
                 dbenv->is_alive(dbenv, mutexp->pid, mutexp->tid, 0) == 0) {
@@ -126,23 +126,23 @@ int wait;
             goto err;
 
         /*
-		 * If we got the resource lock we're done.
-		 *
-		 * !!!
-		 * We can't check to see if the lock is ours, because we may
-		 * be trying to block ourselves in the lock manager, and so
-		 * the holder of the lock that's preventing us from getting
-		 * the lock may be us!  (Seriously.)
-		 */
+         * If we got the resource lock we're done.
+         *
+         * !!!
+         * We can't check to see if the lock is ours, because we may
+         * be trying to block ourselves in the lock manager, and so
+         * the holder of the lock that's preventing us from getting
+         * the lock may be us!  (Seriously.)
+         */
         if (locked)
             break;
     }
 
 #ifdef DIAGNOSTIC
     /*
-	 * We want to switch threads as often as possible.  Yield every time
-	 * we get a mutex to ensure contention.
-	 */
+     * We want to switch threads as often as possible.  Yield every time
+     * we get a mutex to ensure contention.
+     */
     if (F_ISSET(dbenv, DB_ENV_YIELDCPU))
         __os_yield(env, 0, 0);
 #endif
@@ -209,11 +209,11 @@ db_mutex_t mutex;
 #endif
 
     /*
-	 * Release the resource.  We don't have to acquire any locks because
-	 * processes trying to acquire the lock are waiting for the flag to
-	 * go to 0.  Once that happens the waiters will serialize acquiring
-	 * an exclusive kernel lock before locking the mutex.
-	 */
+     * Release the resource.  We don't have to acquire any locks because
+     * processes trying to acquire the lock are waiting for the flag to
+     * go to 0.  Once that happens the waiters will serialize acquiring
+     * an exclusive kernel lock before locking the mutex.
+     */
     F_CLR(mutexp, DB_MUTEX_LOCKED);
 
     return 0;

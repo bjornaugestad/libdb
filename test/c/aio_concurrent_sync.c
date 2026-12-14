@@ -161,11 +161,11 @@ static void *writer_thread(void *arg)
     unsigned long tok;
     int i, id, k, nped, ret;
     /*
-	 * Pending writes of the CURRENT txn.  They are published to the
-	 * ledger only after commit succeeds: a txn that aborts (deadlock)
-	 * wrote nothing, and recording it would make the audit report a
-	 * phantom "lost" record and mask a real one.
-	 */
+     * Pending writes of the CURRENT txn.  They are published to the
+     * ledger only after commit succeeds: a txn that aborts (deadlock)
+     * wrote nothing, and recording it would make the audit report a
+     * phantom "lost" record and mask a real one.
+     */
     struct {
         int k;
         unsigned long tok;
@@ -213,11 +213,11 @@ static void *writer_thread(void *arg)
             continue; /* wrote nothing: publish nothing */
         }
         /*
-		 * Committed with DB_TXN_SYNC, so the log is durable.  Publish
-		 * now; from here on, a missing record is a data-page
-		 * writeback failure, not an un-flushed log.  In txn order, so
-		 * a key rewritten within the txn ends at its last value.
-		 */
+         * Committed with DB_TXN_SYNC, so the log is durable.  Publish
+         * now; from here on, a missing record is a data-page
+         * writeback failure, not an un-flushed log.  In txn order, so
+         * a key rewritten within the txn ends at its last value.
+         */
         for (i = 0; i < nped; i++)
             committed[ped[i].k] = ped[i].tok;
         (void)pthread_mutex_lock(&stats_lk);
@@ -241,10 +241,10 @@ static void *ckp_thread(void *arg)
             stats.ckp_err++;
         (void)pthread_mutex_unlock(&stats_lk);
         /*
-		 * A checkpoint MAY legitimately fail here only for reasons
-		 * unrelated to writeback; there is no fault injected in this
-		 * run, so any failure is a real problem worth reporting.
-		 */
+         * A checkpoint MAY legitimately fail here only for reasons
+         * unrelated to writeback; there is no fault injected in this
+         * run, so any failure is a real problem worth reporting.
+         */
         if (ret != 0)
             fail("txn_checkpoint (no fault injected)", ret);
         usleep(2000);
@@ -347,12 +347,12 @@ static int audit(void)
             return 1;
         }
         /*
-		 * The ledger is provisional -- a later aborted or deadlocked
-		 * txn may have superseded the value -- so a MISMATCH is only
-		 * reported, not failed; a MISSING key is the hard failure,
-		 * since the key was written at least once by a committed txn
-		 * and can never legitimately vanish.
-		 */
+         * The ledger is provisional -- a later aborted or deadlocked
+         * txn may have superseded the value -- so a MISMATCH is only
+         * reported, not failed; a MISSING key is the hard failure,
+         * since the key was written at least once by a committed txn
+         * and can never legitimately vanish.
+         */
         if (strcmp(got, vbuf) != 0)
             stale++;
     }
@@ -398,24 +398,24 @@ int main(int argc, char *argv[])
     dbenv->set_errpfx(dbenv, "aio_conc");
 
     /*
-	 * Small cache + big keyspace: the allocator runs out of buffers and
-	 * reaches its aggressive DB_SYNC_ALLOC __memp_sync_int call, which is
-	 * the fourth concurrent sync caller and the one an application cannot
-	 * invoke directly.
-	 */
+     * Small cache + big keyspace: the allocator runs out of buffers and
+     * reaches its aggressive DB_SYNC_ALLOC __memp_sync_int call, which is
+     * the fourth concurrent sync caller and the one an application cannot
+     * invoke directly.
+     */
     if ((ret = dbenv->set_cachesize(dbenv, 0, CACHE_BYTES, 1)) != 0)
         fail("set_cachesize", ret);
 
     /*
-	 * Break lock cycles automatically.  The writers' key ranges are
-	 * disjoint by VALUE (stride NWRITER) but NOT by PAGE -- adjacent keys
-	 * share a btree leaf, so writers genuinely conflict at page
-	 * granularity and deadlock.  Without a detector every writer blocks
-	 * forever and the test hangs (in BOTH writeback modes; this is not an
-	 * aio property).  The writer loop already treats DB_LOCK_DEADLOCK as
-	 * a retry, and a deadlock abort is not a durability event, so this
-	 * does not weaken any invariant being checked.
-	 */
+     * Break lock cycles automatically.  The writers' key ranges are
+     * disjoint by VALUE (stride NWRITER) but NOT by PAGE -- adjacent keys
+     * share a btree leaf, so writers genuinely conflict at page
+     * granularity and deadlock.  Without a detector every writer blocks
+     * forever and the test hangs (in BOTH writeback modes; this is not an
+     * aio property).  The writer loop already treats DB_LOCK_DEADLOCK as
+     * a retry, and a deadlock abort is not a durability event, so this
+     * does not weaken any invariant being checked.
+     */
     if ((ret = dbenv->set_lk_detect(dbenv, DB_LOCK_DEFAULT)) != 0)
         fail("set_lk_detect", ret);
 
@@ -470,10 +470,10 @@ int main(int argc, char *argv[])
            stats.sync_err, stats.dbsync, stats.dbsync_err);
 
     /*
-	 * A run that never overlapped the callers would prove nothing, so
-	 * require that each concurrent sync caller actually ran many times
-	 * alongside a meaningful commit load.
-	 */
+     * A run that never overlapped the callers would prove nothing, so
+     * require that each concurrent sync caller actually ran many times
+     * alongside a meaningful commit load.
+     */
     if (stats.commits < 50 || stats.ckp < 5 || stats.trickle < 5 || stats.sync < 5 ||
         stats.dbsync < 5)
         fail("workload too light to prove concurrency", 0);
@@ -507,9 +507,9 @@ int main(int argc, char *argv[])
     (void)audit();
 
     /*
-	 * DB->verify is not permitted on an opened handle, so close the audit
-	 * handle and verify through a fresh one (verify closes it itself).
-	 */
+     * DB->verify is not permitted on an opened handle, so close the audit
+     * handle and verify through a fresh one (verify closes it itself).
+     */
     if ((ret = dbp->close(dbp, 0)) != 0)
         fail("audit db close", ret);
     dbp = NULL;

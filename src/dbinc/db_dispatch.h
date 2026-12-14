@@ -56,7 +56,7 @@ struct __db_txnhead {
     DB_LSN maxlsn;               /* Maximum commit lsn. */
     DB_LSN ckplsn;               /* LSN of last retained checkpoint. */
     DB_LSN trunc_lsn;            /* Lsn to which we are going to truncate;
-				 * make sure we abort anyone after this. */
+                 * make sure we abort anyone after this. */
     uint32_t generation;         /* Current generation number. */
     uint32_t gen_alloc;          /* Number of generations allocated. */
     struct {

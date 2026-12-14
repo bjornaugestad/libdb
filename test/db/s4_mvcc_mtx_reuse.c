@@ -128,13 +128,13 @@ int main(int argc, char *argv[])
             return 1;
         }
         /*
-		 * Reclaim obsolete versions periodically so the committed
-		 * writers' details leave mvcc_txn and their mutexes are
-		 * released (__txn_remove_buffer / purge) -- which is the churn
-		 * S4 removes.  A checkpoint flushes dirty MVCC buffers and lets
-		 * obsolete versions be purged; without it the details pile up
-		 * on mvcc_txn and no mutex is freed until env close.
-		 */
+         * Reclaim obsolete versions periodically so the committed
+         * writers' details leave mvcc_txn and their mutexes are
+         * released (__txn_remove_buffer / purge) -- which is the churn
+         * S4 removes.  A checkpoint flushes dirty MVCC buffers and lets
+         * obsolete versions be purged; without it the details pile up
+         * on mvcc_txn and no mutex is freed until env close.
+         */
         if ((i % PURGE_EVERY) == PURGE_EVERY - 1 &&
             (ret = dbenv->txn_checkpoint(dbenv, 0, 0, DB_FORCE)) != 0) {
             printf("VERDICT s4_mvcc_mtx_reuse FAIL checkpoint %u: "
@@ -172,10 +172,10 @@ int main(int argc, char *argv[])
     }
 
     /*
-	 * Single-run self-checks.  The cross-run comparison (REUSE acq <
-	 * NOREUSE acq) is the runner's job; here each run asserts its own
-	 * invariant so a sabotage shows up on the matching run.
-	 */
+     * Single-run self-checks.  The cross-run comparison (REUSE acq <
+     * NOREUSE acq) is the runner's job; here each run asserts its own
+     * invariant so a sabotage shows up on the matching run.
+     */
     if (reuse_off) {
         if (cache_n != 0) {
             printf("VERDICT s4_mvcc_mtx_reuse FAIL (NOREUSE): cache "

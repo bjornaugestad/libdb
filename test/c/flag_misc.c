@@ -137,12 +137,12 @@ static void hang_handler(int sig)
     if (g_hang_verdict != NULL)
         (void)write(STDOUT_FILENO, g_hang_verdict, strlen(g_hang_verdict));
     /*
-	 * _exit(0): the verdict line IS the result, and it is an XFAIL the
-	 * runner grades.  Exiting non-zero here would make the runner report a
-	 * crashed run instead of the recorded expectation, and exiting via
-	 * exit() could deadlock in atexit handlers holding the very mutex the
-	 * spin is holding.
-	 */
+     * _exit(0): the verdict line IS the result, and it is an XFAIL the
+     * runner grades.  Exiting non-zero here would make the runner report a
+     * crashed run instead of the recorded expectation, and exiting via
+     * exit() could deadlock in atexit handlers holding the very mutex the
+     * spin is holding.
+     */
     _exit(0);
 }
 
@@ -689,10 +689,10 @@ static int m_txn_wait(const char *name, const char *arm)
 
     bflags = strcmp(arm, "wait") == 0 ? DB_TXN_WAIT : 0;
     /*
-	 * 2 s timeout: long enough that it cannot be confused with an
-	 * immediate return, short enough to keep the tier fast.  Swept by the
-	 * detector thread started below.
-	 */
+     * 2 s timeout: long enough that it cannot be confused with an
+     * immediate return, short enough to keep the tier fast.  Swept by the
+     * detector thread started below.
+     */
     g_lk_timeout = 2000000;
     if ((ret = env_open(&dbenv, ENVFLAGS, DB_TXN_NOWAIT)) != 0)
         return 1;
@@ -735,10 +735,10 @@ static int m_txn_wait(const char *name, const char *arm)
         goto out;
     }
     /*
-	 * A hard watchdog regardless of arm: if the expiry sweep fails to
-	 * release the waiter this call never returns, and a hang must report a
-	 * verdict rather than be killed without one.
-	 */
+     * A hard watchdog regardless of arm: if the expiry sweep fails to
+     * release the waiter this call never returns, and a hang must report a
+     * verdict rather than be killed without one.
+     */
     arm_watchdog_txnwait();
     (void)clock_gettime(CLOCK_MONOTONIC, &ts0);
     getret = dbp->get(dbp, t2, &key, &data, 0);
@@ -961,10 +961,10 @@ static int m_inorder(const char *name, const char *arm)
     consumed = outoforder = 0;
     prev = 0;
     /*
-	 * Arm the watchdog around the DRAIN only: everything above completed
-	 * normally in both arms when this was measured, so a hang here is
-	 * attributable to the consume path, which is what the verdict claims.
-	 */
+     * Arm the watchdog around the DRAIN only: everything above completed
+     * normally in both arms when this was measured, so a hang here is
+     * attributable to the consume path, which is what the verdict claims.
+     */
     if (isinorder)
         arm_watchdog(20, "VERDICT inorder FAIL DB_CONSUME under DB_INORDER did not "
                          "return within 20s across a deleted record -- that is defect "
@@ -1147,19 +1147,19 @@ static int m_nolocking(const char *name, const char *arm)
 
     eflag = strcmp(arm, "nolocking") == 0 ? DB_NOLOCKING : 0;
     /*
-	 * DB_INIT_LOCK but no DB_INIT_TXN, and no DB_AUTO_COMMIT below.
-	 *
-	 * Lock requests are still made and counted in this shape (st_nrequests
-	 * rises for the control arm, which is the whole measurement), but the
-	 * TRANSACTIONAL handle lock is not.  That matters: under DB_NOLOCKING
-	 * an auto-commit open cannot release its handle lock, every operation
-	 * then fails "Transaction that opened the DB handle is still active",
-	 * and the arm reports zero lock requests because it did no work --
-	 * indistinguishable from the flag working.  Measured: 400 of 400
-	 * records missing.  That was this test using the wrong environment for
-	 * the flag, not a defect; DB_NOLOCKING means "no concurrency at all",
-	 * which excludes transactions.
-	 */
+     * DB_INIT_LOCK but no DB_INIT_TXN, and no DB_AUTO_COMMIT below.
+     *
+     * Lock requests are still made and counted in this shape (st_nrequests
+     * rises for the control arm, which is the whole measurement), but the
+     * TRANSACTIONAL handle lock is not.  That matters: under DB_NOLOCKING
+     * an auto-commit open cannot release its handle lock, every operation
+     * then fails "Transaction that opened the DB handle is still active",
+     * and the arm reports zero lock requests because it did no work --
+     * indistinguishable from the flag working.  Measured: 400 of 400
+     * records missing.  That was this test using the wrong environment for
+     * the flag, not a defect; DB_NOLOCKING means "no concurrency at all",
+     * which excludes transactions.
+     */
     if ((ret = env_open(&dbenv, DB_CREATE | DB_INIT_MPOOL | DB_INIT_LOCK, eflag)) != 0)
         return 1;
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, 0, 0)) != 0) {
@@ -1301,9 +1301,9 @@ static int m_overwrite(const char *name, const char *arm)
     eflag = strcmp(arm, "overwrite") == 0 ? DB_OVERWRITE : 0;
 
     /*
-	 * Watch the FIRST region file, __db.001.  It is created non-zero and
-	 * removed by __env_remove_env through the overwrite_test == 1 path.
-	 */
+     * Watch the FIRST region file, __db.001.  It is created non-zero and
+     * removed by __env_remove_env through the overwrite_test == 1 path.
+     */
     (void)snprintf(ovw_target, sizeof(ovw_target), "%s/__db.001", HOME);
     ovw_probe_seen = 0;
     ovw_probe_len = 0;
@@ -1341,9 +1341,9 @@ static int m_overwrite(const char *name, const char *arm)
         (void)die("DB_ENV->close", ret);
 
     /*
-	 * DB_ENV->remove on a FRESH handle, with the flag set again: the flag
-	 * lives on the handle, and the handle that set it has been closed.
-	 */
+     * DB_ENV->remove on a FRESH handle, with the flag set again: the flag
+     * lives on the handle, and the handle that set it has been closed.
+     */
     if ((ret = db_env_create(&dbenv, 0)) != 0)
         return (die("db_env_create", ret));
     dbenv->set_errfile(dbenv, stderr);
@@ -1391,10 +1391,10 @@ static int m_overwrite(const char *name, const char *arm)
                     ovw_target, ovw_all(0xff) ? "0xff" : "0x00", ovw_probe_len);
     } else {
         /*
-		 * The control arm.  It must show the file was NOT overwritten,
-		 * or "DB_OVERWRITE overwrote it" is not attributable to the
-		 * flag -- something else would be zeroing region files.
-		 */
+         * The control arm.  It must show the file was NOT overwritten,
+         * or "DB_OVERWRITE overwrote it" is not attributable to the
+         * flag -- something else would be zeroing region files.
+         */
         if (!wasdata)
             verdict(name, "FAIL",
                     "the CONTROL arm found %s already a uniform "
@@ -1584,11 +1584,11 @@ static int m_stat_sections(const char *name)
         return 1;
     }
     /*
-	 * Hold real locks while the stats are printed: DB_STAT_LOCK_OBJECTS
-	 * dumps the lock-object table, which is empty in an idle environment,
-	 * so an idle run could not tell "the section is missing" from "the
-	 * section is empty".
-	 */
+     * Hold real locks while the stats are printed: DB_STAT_LOCK_OBJECTS
+     * dumps the lock-object table, which is empty in an idle environment,
+     * so an idle run could not tell "the section is missing" from "the
+     * section is empty".
+     */
     if ((ret = dbenv->txn_begin(dbenv, NULL, &txn, 0)) != 0) {
         verdict(name, "FAIL", "txn_begin: %s", db_strerror(ret));
         goto out;
@@ -1629,19 +1629,19 @@ static int m_stat_sections(const char *name)
     (void)txn->abort(txn);
 
     /*
-	 * Each flag's own heading, verbatim from src/lock/lock_stat.c:
-	 *	DB_STAT_LOCK_PARAMS  -> "Lock region parameters:"	(:495)
-	 *	DB_STAT_LOCK_CONF    -> "Lock conflict matrix:"		(:521)
-	 *	DB_STAT_LOCK_OBJECTS -> "Locks grouped by object:"	(:545)
-	 *
-	 * Graded on PRESENCE-with-flag and ABSENCE-without, per section.  NOT
-	 * on output size: a section flag SUPPRESSES the default counter block
-	 * (__lock_stat_print only calls __lock_print_stats when flags == 0 or
-	 * DB_STAT_ALL, lock_stat.c:250), so each flagged arm is SMALLER than
-	 * the plain arm even when the flag works perfectly.  The first version
-	 * of this check asserted "the flag enlarges the output" and failed for
-	 * that reason -- it was testing the wrong property, not finding a bug.
-	 */
+     * Each flag's own heading, verbatim from src/lock/lock_stat.c:
+     *	DB_STAT_LOCK_PARAMS  -> "Lock region parameters:"	(:495)
+     *	DB_STAT_LOCK_CONF    -> "Lock conflict matrix:"		(:521)
+     *	DB_STAT_LOCK_OBJECTS -> "Locks grouped by object:"	(:545)
+     *
+     * Graded on PRESENCE-with-flag and ABSENCE-without, per section.  NOT
+     * on output size: a section flag SUPPRESSES the default counter block
+     * (__lock_stat_print only calls __lock_print_stats when flags == 0 or
+     * DB_STAT_ALL, lock_stat.c:250), so each flagged arm is SMALLER than
+     * the plain arm even when the flag works perfectly.  The first version
+     * of this check asserted "the flag enlarges the output" and failed for
+     * that reason -- it was testing the wrong property, not finding a bug.
+     */
     plain_conf = file_has("stat_plain.txt", "Lock conflict matrix");
     plain_obj = file_has("stat_plain.txt", "Locks grouped by object");
     plain_par = file_has("stat_plain.txt", "Lock region parameters");
@@ -1786,9 +1786,9 @@ static int m_verify_flags(const char *name)
     if ((ret = env_open(&dbenv, ENVFLAGS, 0)) != 0)
         return 1;
     /*
-	 * A NAMED SUBDATABASE, because DB_ORDERCHKONLY requires one.  The same
-	 * file is used by every arm, so all four grade the same bytes.
-	 */
+     * A NAMED SUBDATABASE, because DB_ORDERCHKONLY requires one.  The same
+     * file is used by every arm, so all four grade the same bytes.
+     */
     if ((ret = db_create(&dbp, dbenv, 0)) != 0) {
         verdict(name, "FAIL", "db_create: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
@@ -2047,10 +2047,10 @@ static int m_noflush(const char *name, const char *arm)
     noflush = strcmp(arm, "noflush") == 0;
 
     /*
-	 * Fresh subdirectories per arm: all four arms create an environment in
-	 * HOME, and a region file left behind by a crashed arm would make the
-	 * next one measure the wrong thing.
-	 */
+     * Fresh subdirectories per arm: all four arms create an environment in
+     * HOME, and a region file left behind by a crashed arm would make the
+     * next one measure the wrong thing.
+     */
     drc = run_noflush_arm(noflush, 0, &dsig);
     (void)unlink(HOME "/__db.001");
     (void)unlink(HOME "/__db.002");
@@ -2065,10 +2065,10 @@ static int m_noflush(const char *name, const char *arm)
 
     if (!noflush) {
         /*
-		 * The control arm.  Both shapes MUST work: if a plain
-		 * environment cannot be created and filled here, the
-		 * DB_NOFLUSH arm's failure proves nothing about the flag.
-		 */
+         * The control arm.  Both shapes MUST work: if a plain
+         * environment cannot be created and filled here, the
+         * DB_NOFLUSH arm's failure proves nothing about the flag.
+         */
         if (drc != 0 || prc != 0)
             verdict(name, "FAIL",
                     "the CONTROL arm (no DB_NOFLUSH) failed: "
@@ -2090,12 +2090,12 @@ static int m_noflush(const char *name, const char *arm)
                 "created, filled and read back -- defect P8 is fixed");
     else if (dsig != 0 || drc == 4 || prc == 5)
         /*
-		 * P8 is FIXED: the panic-teardown I/O suppression now keys on
-		 * the internal DB_ENV_NOIO rather than the public
-		 * DB_ENV_NOFLUSH (src/dbinc/os.h, src/dbinc/db.in), so a
-		 * DB_NOFLUSH environment does real I/O again.  Seeing the old
-		 * signature is therefore a regression, not an expectation.
-		 */
+         * P8 is FIXED: the panic-teardown I/O suppression now keys on
+         * the internal DB_ENV_NOIO rather than the public
+         * DB_ENV_NOFLUSH (src/dbinc/os.h, src/dbinc/db.in), so a
+         * DB_NOFLUSH environment does real I/O again.  Seeing the old
+         * signature is therefore a regression, not an expectation.
+         */
         verdict(name, "FAIL",
                 "DB_NOFLUSH breaks environment creation again: shared arm "
                 "rc=%d sig=%d (SIGBUS=%d: the region file is left "

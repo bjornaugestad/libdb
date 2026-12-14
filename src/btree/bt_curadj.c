@@ -49,41 +49,41 @@ static int __bam_ca_delete_func(DBC *dbc, DBC *my_dbc, uint32_t *countp, db_pgno
     cp = (BTREE_CURSOR *)dbc->internal;
     if (cp->pgno == pgno && cp->indx == indx && !MVCC_SKIP_CURADJ(dbc, pgno)) {
         /*
-		 * [#8032] This assert is checking for possible race
-		 * conditions where we hold a cursor position without
-		 * a lock.  Unfortunately, there are paths in the
-		 * Btree code that do not satisfy these conditions.
-		 * None of them are known to be a problem, but this
-		 * assert should be re-activated when the Btree stack
-		 * code is re-written.
-		DB_ASSERT(env, !STD_LOCKING(dbc) ||
-		    cp->lock_mode != DB_LOCK_NG);
-		 */
+         * [#8032] This assert is checking for possible race
+         * conditions where we hold a cursor position without
+         * a lock.  Unfortunately, there are paths in the
+         * Btree code that do not satisfy these conditions.
+         * None of them are known to be a problem, but this
+         * assert should be re-activated when the Btree stack
+         * code is re-written.
+        DB_ASSERT(env, !STD_LOCKING(dbc) ||
+            cp->lock_mode != DB_LOCK_NG);
+         */
         if (del) {
             F_SET(cp, C_DELETED);
             /*
-			 * If we're deleting the item, we can't
-			 * keep a streaming offset cached.
-			 */
+             * If we're deleting the item, we can't
+             * keep a streaming offset cached.
+             */
             cp->stream_start_pgno = PGNO_INVALID;
         } else
             F_CLR(cp, C_DELETED);
 
 #ifdef HAVE_COMPRESSION
         /*
-		 * We also set the C_COMPRESS_MODIFIED flag, which
-		 * prompts the compression code to look for it's
-		 * current entry again if it needs to.
-		 *
-		 * The flag isn't cleared, because the compression
-		 * code still needs to do that even for an entry that
-		 * becomes undeleted.
-		 *
-		 * This flag also needs to be set if an entry is
-		 * updated, but since the compression code always
-		 * deletes before an update, setting it here is
-		 * sufficient.
-		 */
+         * We also set the C_COMPRESS_MODIFIED flag, which
+         * prompts the compression code to look for it's
+         * current entry again if it needs to.
+         *
+         * The flag isn't cleared, because the compression
+         * code still needs to do that even for an entry that
+         * becomes undeleted.
+         *
+         * This flag also needs to be set if an entry is
+         * updated, but since the compression code always
+         * deletes before an update, setting it here is
+         * sufficient.
+         */
         F_SET(cp, C_COMPRESS_MODIFIED);
 #endif
 
@@ -106,16 +106,16 @@ int __bam_ca_delete(DB *dbp, db_pgno_t pgno, uint32_t indx, int del, uint32_t *c
     uint32_t count;
 
     /*
-	 * Adjust the cursors.  We have the page write locked, so the
-	 * only other cursors that can be pointing at a page are
-	 * those in the same thread of control.  Unfortunately, we don't
-	 * know that they're using the same DB handle, so traverse
-	 * all matching DB handles in the same ENV, then all cursors
-	 * on each matching DB handle.
-	 *
-	 * Each cursor is single-threaded, so we only need to lock the
-	 * list of DBs and then the list of cursors in each DB.
-	 */
+     * Adjust the cursors.  We have the page write locked, so the
+     * only other cursors that can be pointing at a page are
+     * those in the same thread of control.  Unfortunately, we don't
+     * know that they're using the same DB handle, so traverse
+     * all matching DB handles in the same ENV, then all cursors
+     * on each matching DB handle.
+     *
+     * Each cursor is single-threaded, so we only need to lock the
+     * list of DBs and then the list of cursors in each DB.
+     */
     if ((ret = __db_walk_cursors(dbp, NULL, __bam_ca_delete_func, &count, pgno, indx, &del)) != 0)
         return ret;
 
@@ -172,9 +172,9 @@ static int __bam_ca_di_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t p
         /* Cursor indices should never be negative. */
         DB_ASSERT(dbc->dbp->env, cp->indx != 0 || args->adjust > 0);
         /* [#8032]
-		DB_ASSERT(env, !STD_LOCKING(dbc) ||
-		    cp->lock_mode != DB_LOCK_NG);
-		*/
+        DB_ASSERT(env, !STD_LOCKING(dbc) ||
+            cp->lock_mode != DB_LOCK_NG);
+        */
         cp->indx += args->adjust;
         if (args->my_txn != NULL && args->my_txn != dbc->txn)
             *foundp = 1;
@@ -200,8 +200,8 @@ int __bam_ca_di(DBC *my_dbc, db_pgno_t pgno, uint32_t indx, int adjust)
     args.my_txn = IS_SUBTRANSACTION(my_dbc->txn) ? my_dbc->txn : NULL;
 
     /*
-	 * Adjust the cursors.  See the comment in __bam_ca_delete().
-	 */
+     * Adjust the cursors.  See the comment in __bam_ca_delete().
+     */
     if ((ret = __db_walk_cursors(dbp, my_dbc, __bam_ca_di_func, &found, pgno, indx, &args)) != 0)
         return ret;
 
@@ -227,14 +227,14 @@ static int __bam_opd_cursor(DB *dbp, DBC *dbc, uint32_t first, db_pgno_t tpgno, 
     dbc_nopd = NULL;
 
     /*
-	 * Allocate a new cursor and create the stack.  If duplicates
-	 * are sorted, we've just created an off-page duplicate Btree.
-	 * If duplicates aren't sorted, we've just created a Recno tree.
-	 *
-	 * Note that in order to get here at all, there shouldn't be
-	 * an old off-page dup cursor--to augment the checking dbc_newopd
-	 * will do, assert this.
-	 */
+     * Allocate a new cursor and create the stack.  If duplicates
+     * are sorted, we've just created an off-page duplicate Btree.
+     * If duplicates aren't sorted, we've just created a Recno tree.
+     *
+     * Note that in order to get here at all, there shouldn't be
+     * an old off-page dup cursor--to augment the checking dbc_newopd
+     * will do, assert this.
+     */
     DB_ASSERT(dbp->env, orig_cp->opd == NULL);
     if ((ret = __dbc_newopd(dbc, tpgno, orig_cp->opd, &dbc_nopd)) != 0)
         return ret;
@@ -245,17 +245,17 @@ static int __bam_opd_cursor(DB *dbp, DBC *dbc, uint32_t first, db_pgno_t tpgno, 
 
     if (dbp->dup_compare == NULL) {
         /*
-		 * Converting to off-page Recno trees is tricky.  The
-		 * record number for the cursor is the index + 1 (to
-		 * convert to 1-based record numbers).
-		 */
+         * Converting to off-page Recno trees is tricky.  The
+         * record number for the cursor is the index + 1 (to
+         * convert to 1-based record numbers).
+         */
         cp->recno = ti + 1;
     }
 
     /*
-	 * Transfer the deleted flag from the top-level cursor to the
-	 * created one.
-	 */
+     * Transfer the deleted flag from the top-level cursor to the
+     * created one.
+     */
     if (F_ISSET(orig_cp, C_DELETED)) {
         F_SET(cp, C_DELETED);
         F_CLR(orig_cp, C_DELETED);
@@ -283,9 +283,9 @@ static int __bam_ca_dup_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t 
     struct __cq_part *cqp;
 
     /*
-	 * Since we rescan the list see if this is already
-	 * converted.
-	 */
+     * Since we rescan the list see if this is already
+     * converted.
+     */
     orig_cp = (BTREE_CURSOR *)dbc->internal;
     if (orig_cp->opd != NULL)
         return 0;
@@ -298,12 +298,12 @@ static int __bam_ca_dup_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t 
     args = vargs;
 
     /*
-	 * __bam_opd_cursor -> __db_cursor_int takes the cursor-queue partition
-	 * mutex of this same handle, so we must drop the partition mutex our
-	 * caller (__db_walk_cursors) holds -- the one THIS cursor lives in,
-	 * which is the one being walked.  Returning DB_LOCK_NOTGRANTED tells the
-	 * caller we released it and it must rescan without unlocking again.
-	 */
+     * __bam_opd_cursor -> __db_cursor_int takes the cursor-queue partition
+     * mutex of this same handle, so we must drop the partition mutex our
+     * caller (__db_walk_cursors) holds -- the one THIS cursor lives in,
+     * which is the one being walked.  Returning DB_LOCK_NOTGRANTED tells the
+     * caller we released it and it must rescan without unlocking again.
+     */
     cqp = DB_CURSOR_PART(dbc);
     CQ_UNLOCK(dbp->env, cqp);
 
@@ -367,19 +367,19 @@ static int __bam_ca_undodup_func(DBC *dbc, DBC *my_dbc, uint32_t *countp, db_pgn
     dbp = dbc->dbp;
     args = vargs;
     /*
-	 * A note on the orig_cp->opd != NULL requirement here:
-	 * it's possible that there's a cursor that refers to
-	 * the same duplicate set, but which has no opd cursor,
-	 * because it refers to a different item and we took
-	 * care of it while processing a previous record.
-	 */
+     * A note on the orig_cp->opd != NULL requirement here:
+     * it's possible that there's a cursor that refers to
+     * the same duplicate set, but which has no opd cursor,
+     * because it refers to a different item and we took
+     * care of it while processing a previous record.
+     */
     if (orig_cp->pgno != fpgno || orig_cp->indx != args->first || orig_cp->opd == NULL ||
         ((BTREE_CURSOR *)orig_cp->opd->internal)->indx != args->ti || MVCC_SKIP_CURADJ(dbc, fpgno))
         return 0;
     /*
-	 * __dbc_close takes this handle's cursor-queue partition mutexes, so
-	 * drop the partition mutex the walk holds -- see __bam_ca_dup_func.
-	 */
+     * __dbc_close takes this handle's cursor-queue partition mutexes, so
+     * drop the partition mutex the walk holds -- see __bam_ca_dup_func.
+     */
     cqp = DB_CURSOR_PART(dbc);
     CQ_UNLOCK(dbp->env, cqp);
     if ((ret = __dbc_close(orig_cp->opd)) != 0) {
@@ -389,9 +389,9 @@ static int __bam_ca_undodup_func(DBC *dbc, DBC *my_dbc, uint32_t *countp, db_pgn
     orig_cp->opd = NULL;
     orig_cp->indx = fi;
     /*
-	 * We released the mutex to free a cursor,
-	 * start over.
-	 */
+     * We released the mutex to free a cursor,
+     * start over.
+     */
     return DB_LOCK_NOTGRANTED;
 }
 
@@ -426,9 +426,9 @@ static int __bam_ca_rsplit_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno
     if (dbc->internal->pgno == fpgno && !MVCC_SKIP_CURADJ(dbc, fpgno)) {
         dbc->internal->pgno = tpgno;
         /* [#8032]
-		DB_ASSERT(env, !STD_LOCKING(dbc) ||
-		    dbc->internal->lock_mode != DB_LOCK_NG);
-		*/
+        DB_ASSERT(env, !STD_LOCKING(dbc) ||
+            dbc->internal->lock_mode != DB_LOCK_NG);
+        */
         if (IS_SUBTRANSACTION(my_dbc->txn) && dbc->txn != my_dbc->txn)
             *foundp = 1;
     }
@@ -479,9 +479,9 @@ static int __bam_ca_split_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_
     args = vargs;
     if (cp->pgno == ppgno && !MVCC_SKIP_CURADJ(dbc, ppgno)) {
         /* [#8032]
-		DB_ASSERT(env, !STD_LOCKING(dbc) ||
-		    cp->lock_mode != DB_LOCK_NG);
-		*/
+        DB_ASSERT(env, !STD_LOCKING(dbc) ||
+            cp->lock_mode != DB_LOCK_NG);
+        */
         if (args->my_txn != NULL && args->my_txn != dbc->txn)
             *foundp = 1;
         if (cp->indx < split_indx) {
@@ -514,13 +514,13 @@ int __bam_ca_split(DBC *my_dbc, db_pgno_t ppgno, db_pgno_t lpgno, db_pgno_t rpgn
     dbp = my_dbc->dbp;
 
     /*
-	 * If splitting the page that a cursor was on, the cursor has to be
-	 * adjusted to point to the same record as before the split.  Most
-	 * of the time we don't adjust pointers to the left page, because
-	 * we're going to copy its contents back over the original page.  If
-	 * the cursor is on the right page, it is decremented by the number of
-	 * records split to the left page.
-	 */
+     * If splitting the page that a cursor was on, the cursor has to be
+     * adjusted to point to the same record as before the split.  Most
+     * of the time we don't adjust pointers to the left page, because
+     * we're going to copy its contents back over the original page.  If
+     * the cursor is on the right page, it is decremented by the number of
+     * records split to the left page.
+     */
     args.lpgno = lpgno;
     args.rpgno = rpgno;
     args.cleft = cleft;
@@ -574,9 +574,9 @@ int __bam_ca_undosplit(DB *dbp, db_pgno_t frompgno, db_pgno_t topgno, db_pgno_t 
     struct __bam_ca_split_args args;
 
     /*
-	 * When backing out a split, we move the cursor back
-	 * to the original offset and bump it by the split_indx.
-	 */
+     * When backing out a split, we move the cursor back
+     * to the original offset and bump it by the split_indx.
+     */
     args.lpgno = lpgno;
     args.rpgno = topgno;
     return (

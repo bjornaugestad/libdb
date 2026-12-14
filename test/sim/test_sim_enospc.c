@@ -89,7 +89,7 @@ uint64_t seed;
     memset(g_committed, 0, sizeof(g_committed));
 
     /* Warm up a durable prefix, THEN arm ENOSPC so the disk "fills"
-	 * mid-workload. */
+     * mid-workload. */
     for (i = 0; i < NTRY; i++) {
         if (i == NTRY / 4)
             __db_sim_io_enospc_enable(150); /* 15% of writes ENOSPC */
@@ -117,7 +117,7 @@ uint64_t seed;
     }
 
     /* Disarm before the crash so the durable-frontier truncation itself
-	 * is not subject to ENOSPC. */
+     * is not subject to ENOSPC. */
     __db_sim_io_enospc_enable(0);
     SIM_CRASH_EXIT();
     return 0;

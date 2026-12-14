@@ -137,22 +137,22 @@ static DB *db_a, *db_b, *db_f;
 static int verbose;
 static uint32_t iso_level = DB_TXN_SERIALIZABLE;
 static uint32_t nobjects = 200; /*
-					 * Requested lock-object table size.
-					 * __lock_region_size floors this at
-					 * lk_partitions * 5, so the effective
-					 * st_objects (and hence the sweep
-					 * threshold) is usually larger; the run
-					 * prints both and checks the threshold
-					 * was actually crossed.
-					 */
+                     * Requested lock-object table size.
+                     * __lock_region_size floors this at
+                     * lk_partitions * 5, so the effective
+                     * st_objects (and hence the sweep
+                     * threshold) is usually larger; the run
+                     * prints both and checks the threshold
+                     * was actually crossed.
+                     */
 static uint32_t peak_locks;     /* harness-sampled live lock/marker count */
 static uint32_t hwm_locks;      /*
-					 * Engine-maintained high-water mark
-					 * (st_maxnlocks): every marker grant
-					 * updates it, so unlike peak_locks it
-					 * cannot miss a peak that GC has already
-					 * collapsed between two harness samples.
-					 */
+                     * Engine-maintained high-water mark
+                     * (st_maxnlocks): every marker grant
+                     * updates it, so unlike peak_locks it
+                     * cannot miss a peak that GC has already
+                     * collapsed between two harness samples.
+                     */
 
 static void die(const char *what, int ret)
 {
@@ -245,12 +245,12 @@ static void env_open(void)
     if ((rc = iso_set_partitions(env)) != 0)
         die("set_lk_partitions", rc);
     /*
-	 * Small lock-object table (GC pressure (a) above): the txn_begin sweep
-	 * fires at st_objects / SI_CLEANUP_TRIGGER_DIV live markers, so a small
-	 * table means a modest filler batch crosses the threshold repeatedly
-	 * inside the decisive window.  The table still grows on demand
-	 * (__lock_allocobj), so this cannot starve the run.
-	 */
+     * Small lock-object table (GC pressure (a) above): the txn_begin sweep
+     * fires at st_objects / SI_CLEANUP_TRIGGER_DIV live markers, so a small
+     * table means a modest filler batch crosses the threshold repeatedly
+     * inside the decisive window.  The table still grows on demand
+     * (__lock_allocobj), so this cannot starve the run.
+     */
     if ((rc = env->set_memory_init(env, DB_MEM_LOCKOBJECT, nobjects)) != 0)
         die("set_memory_init(DB_MEM_LOCKOBJECT)", rc);
     if ((rc = env->set_lk_detect(env, DB_LOCK_DEFAULT)) != 0)
@@ -357,11 +357,11 @@ static int run_iteration(int iter, unsigned int *cursor, int nfiller, int *t1_ok
         die("reset", rc);
 
     /*
-	 * GC pressure (c): a long-lived concurrent read-only snapshot reader,
-	 * open across the entire window below, holding the oldest-reader
-	 * frontier back so the sweep has to make a real decision about T1's
-	 * marker rather than the degenerate "nothing is visible any more" one.
-	 */
+     * GC pressure (c): a long-lived concurrent read-only snapshot reader,
+     * open across the entire window below, holding the oldest-reader
+     * frontier back so the sweep has to make a real decision about T1's
+     * marker rather than the degenerate "nothing is visible any more" one.
+     */
     if ((rc = env->txn_begin(env, NULL, &holder, DB_TXN_SNAPSHOT)) != 0)
         die("holder txn_begin", rc);
     if ((rc = get_int(db_f, holder, "f000000", &a)) != 0 && rc != DB_NOTFOUND)
@@ -384,10 +384,10 @@ static int run_iteration(int iter, unsigned int *cursor, int nfiller, int *t1_ok
         die("T1 read A", rc);
 
     /*
-	 * GC pressure (b): a forced checkpoint BETWEEN the reads and the
-	 * writes.  __txn_checkpoint calls __lock_sicleanup directly, so the
-	 * sweep sees both live readers' markers here.
-	 */
+     * GC pressure (b): a forced checkpoint BETWEEN the reads and the
+     * writes.  __txn_checkpoint calls __lock_sicleanup directly, so the
+     * sweep sees both live readers' markers here.
+     */
     if ((rc = env->txn_checkpoint(env, 0, 0, DB_FORCE)) != 0)
         die("checkpoint (pre-write)", rc);
 
@@ -405,12 +405,12 @@ static int run_iteration(int iter, unsigned int *cursor, int nfiller, int *t1_ok
     *t1_ok = (t1_rc == 0);
 
     /*
-	 * 5. *** THE WINDOW ***  T1 has committed.  Its SIREAD marker on A is
-	 * now the ONLY record of the edge that must abort T2 when T2 writes A,
-	 * and T1's serialization point is newer than T2's snapshot, so GC MUST
-	 * keep it.  Hit it with everything: the pressure sweep at txn_begin,
-	 * and one or more forced checkpoints.
-	 */
+     * 5. *** THE WINDOW ***  T1 has committed.  Its SIREAD marker on A is
+     * now the ONLY record of the edge that must abort T2 when T2 writes A,
+     * and T1's serialization point is newer than T2's snapshot, so GC MUST
+     * keep it.  Hit it with everything: the pressure sweep at txn_begin,
+     * and one or more forced checkpoints.
+     */
     filler_reads(nfiller, cursor);
     sample_locks();
     if ((rc = env->txn_checkpoint(env, 0, 0, DB_FORCE)) != 0)
@@ -541,12 +541,12 @@ int main(int argc, char *argv[])
 
     if (iso_level == DB_TXN_SERIALIZABLE) {
         /*
-		 * THE assertion.  Reported first and unconditionally: a
-		 * committed skew is the real finding, and it must never be
-		 * masked by the secondary pressure check below (a neutered GC
-		 * reaps markers so eagerly that the live population also drops,
-		 * which would otherwise report the wrong reason).
-		 */
+         * THE assertion.  Reported first and unconditionally: a
+         * committed skew is the real finding, and it must never be
+         * masked by the secondary pressure check below (a neutered GC
+         * reaps markers so eagerly that the live population also drops,
+         * which would otherwise report the wrong reason).
+         */
         if (nskew != 0) {
             printf("FAIL: %d of %d iterations committed a write"
                    " skew under DB_TXN_SERIALIZABLE -- a SIREAD"
@@ -556,11 +556,11 @@ int main(int argc, char *argv[])
             return 1;
         }
         /*
-		 * Liveness: under SSI exactly one of the pair must survive
-		 * every iteration.  "neither committed" would also be
-		 * serializable but would mean the schedule stopped exercising
-		 * the marker path, so require the real shape.
-		 */
+         * Liveness: under SSI exactly one of the pair must survive
+         * every iteration.  "neither committed" would also be
+         * serializable but would mean the schedule stopped exercising
+         * the marker path, so require the real shape.
+         */
         if (both != 0) {
             printf("FAIL: %d iterations had BOTH transactions"
                    " commit\n",
@@ -573,18 +573,18 @@ int main(int argc, char *argv[])
             return 1;
         }
         /*
-		 * Anti-vacuity: the run must actually have applied pressure.
-		 * If the live-marker high-water mark never reached the txn_begin
-		 * sweep threshold, only the checkpoint path swept and this is a
-		 * weaker test than it claims to be -- say so rather than pass
-		 * quietly.  Checked AFTER the skew assertion above.
-		 *
-		 * st_maxnlocks, not a harness-sampled peak: the engine bumps it
-		 * on every grant, so it records a peak even when the sweep
-		 * collapses the population before the next sample.  A sampled
-		 * peak falls as GC improves, which turned this check into a
-		 * demand that GC be SLOW (issue T1).
-		 */
+         * Anti-vacuity: the run must actually have applied pressure.
+         * If the live-marker high-water mark never reached the txn_begin
+         * sweep threshold, only the checkpoint path swept and this is a
+         * weaker test than it claims to be -- say so rather than pass
+         * quietly.  Checked AFTER the skew assertion above.
+         *
+         * st_maxnlocks, not a harness-sampled peak: the engine bumps it
+         * on every grant, so it records a peak even when the sweep
+         * collapses the population before the next sample.  A sampled
+         * peak falls as GC improves, which turned this check into a
+         * demand that GC be SLOW (issue T1).
+         */
         if (hwm_locks <= gc_threshold) {
             printf("FAIL: live-lock high-water mark %lu never"
                    " reached the txn_begin sweep threshold %lu --"
@@ -602,11 +602,11 @@ int main(int argc, char *argv[])
     }
 
     /*
-	 * ISO_LEVEL=snapshot is the anti-vacuity control: plain snapshot
-	 * isolation takes no SIREAD markers, so this schedule IS a legal
-	 * write skew and MUST show up.  If it does not, the harness is not
-	 * driving the engine and the serializable run proves nothing.
-	 */
+     * ISO_LEVEL=snapshot is the anti-vacuity control: plain snapshot
+     * isolation takes no SIREAD markers, so this schedule IS a legal
+     * write skew and MUST show up.  If it does not, the harness is not
+     * driving the engine and the serializable run proves nothing.
+     */
     if (nskew == 0) {
         printf("FAIL: plain DB_TXN_SNAPSHOT committed no write skew in"
                " %d iterations -- the schedule is not a write skew, so a"

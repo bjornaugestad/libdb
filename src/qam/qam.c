@@ -63,10 +63,10 @@ int __qam_position(
 
     if (PGNO(cp->page) == 0) {
         /*
-		 * We have read an uninitialized page: set the page number if
-		 * we're creating the page.  Otherwise, we know that the record
-		 * doesn't exist yet.
-		 */
+         * We have read an uninitialized page: set the page number if
+         * we're creating the page.  Otherwise, we know that the record
+         * doesn't exist yet.
+         */
         if (!FLD_ISSET(get_mode, DB_MPOOL_CREATE)) {
             *exactp = 0;
             return 0;
@@ -133,16 +133,16 @@ int __qam_pitem(DBC *dbc, QPAGE *pagep, uint32_t indx, db_recno_t recno, DBT *da
             goto no_partial;
 
         /*
-		 * If we are logging, then we have to build the record
-		 * first, otherwise, we can simply drop the change
-		 * directly on the page.  After this clause, make
-		 * sure that datap and p are set up correctly so that
-		 * copying datap into p does the right thing.
-		 *
-		 * Note, I am changing this so that if the existing
-		 * record is not valid, we create a complete record
-		 * to log so that both this and the recovery code is simpler.
-		 */
+         * If we are logging, then we have to build the record
+         * first, otherwise, we can simply drop the change
+         * directly on the page.  After this clause, make
+         * sure that datap and p are set up correctly so that
+         * copying datap into p does the right thing.
+         *
+         * Note, I am changing this so that if the existing
+         * record is not valid, we create a complete record
+         * to log so that both this and the recovery code is simpler.
+         */
 
         if (DBC_LOGGING(dbc) || !F_ISSET(qp, QAM_VALID)) {
             datap = &pdata;
@@ -154,9 +154,9 @@ int __qam_pitem(DBC *dbc, QPAGE *pagep, uint32_t indx, db_recno_t recno, DBT *da
             datap->size = t->re_len;
 
             /*
-			 * Construct the record if it's valid, otherwise set it
-			 * all to the pad character.
-			 */
+             * Construct the record if it's valid, otherwise set it
+             * all to the pad character.
+             */
             dest = datap->data;
             if (F_ISSET(qp, QAM_VALID))
                 memcpy(dest, p, t->re_len);
@@ -275,12 +275,12 @@ static int __qamc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
     new_cur = new_first = 0;
 
     /*
-	 * If the put address is outside the queue, adjust the head and
-	 * tail of the queue.  If the order is inverted we move
-	 * the one which is closer.  The first case is when the
-	 * queue is empty, move first and current to where the new
-	 * insert is.
-	 */
+     * If the put address is outside the queue, adjust the head and
+     * tail of the queue.  If the order is inverted we move
+     * the one which is closer.  The first case is when the
+     * queue is empty, move first and current to where the new
+     * insert is.
+     */
 
 recheck:
     if (meta->first_recno == meta->cur_recno) {
@@ -390,18 +390,18 @@ again:
     }
 
     /*
-	 * The application may modify the data based on the selected record
-	 * number.  We always want to call this even if we ultimately end
-	 * up aborting, because we are allocating a record number, regardless.
-	 */
+     * The application may modify the data based on the selected record
+     * number.  We always want to call this even if we ultimately end
+     * up aborting, because we are allocating a record number, regardless.
+     */
     if (dbc->dbp->db_append_recno != NULL &&
         (t_ret = dbc->dbp->db_append_recno(dbc->dbp, data, recno)) != 0 && ret == 0)
         ret = t_ret;
 
     /*
-	 * Capture errors from either the lock couple or the call to
-	 * dbp->db_append_recno.
-	 */
+     * Capture errors from either the lock couple or the call to
+     * dbp->db_append_recno.
+     */
     if (ret != 0)
         goto err;
 
@@ -542,12 +542,12 @@ static int __qamc_del(DBC *dbc, uint32_t flags)
     cp->page = NULL;
 
     /*
-	 * Other threads cannot move first_recno past
-	 * our position while we have the record locked.
-	 * If it's pointing at the deleted record then get
-	 * the metapage and check again as lower numbered
-	 * record may have been inserted.
-	 */
+     * Other threads cannot move first_recno past
+     * our position while we have the record locked.
+     * If it's pointing at the deleted record then get
+     * the metapage and check again as lower numbered
+     * record may have been inserted.
+     */
     if (LF_ISSET(DB_CONSUME) || cp->recno == first) {
         if ((ret = __memp_fget(mpf, &metapg, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, &meta)) !=
             0)
@@ -633,8 +633,8 @@ static int __qamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
     metapno = t->q_meta;
 
     /*
-	 * Get the meta page first
-	 */
+     * Get the meta page first
+     */
     if ((ret = __memp_fget(mpf, &metapno, dbc->thread_info, dbc->txn, meta_mode, &meta)) != 0)
         return ret;
 
@@ -660,8 +660,8 @@ retry: /* Update the record number. */
             else
                 QAM_INC_RECNO(cp->recno);
             /*
-			 * Check to see if we are out of data.
-			 */
+             * Check to see if we are out of data.
+             */
             if (QAM_AFTER_CURRENT(meta, cp->recno)) {
                 pg = NULL;
                 if (!wait) {
@@ -669,10 +669,10 @@ retry: /* Update the record number. */
                     goto err;
                 }
                 /*
-				 * If we skipped a locked record, go back and
-				 * find it.  If we find a locked record again
-				 * wait for it.
-				 */
+                 * If we skipped a locked record, go back and
+                 * find it.  If we find a locked record again
+                 * wait for it.
+                 */
                 if (skip == 1 && !QAM_AFTER_CURRENT(meta, first)) {
                     retrying = 1;
                     cp->recno = first;
@@ -700,9 +700,9 @@ retry: /* Update the record number. */
                 }
 
                 /*
-				 * Put us in the wait queue, when someone
-				 * adds something they will unlock it.
-				 */
+                 * Put us in the wait queue, when someone
+                 * adds something they will unlock it.
+                 */
                 if ((ret = __db_lget(dbc, 0, PGNO_INVALID, DB_LOCK_WAIT, DB_LOCK_NOWAIT,
                                      &metalock)) != 0)
                     goto err;
@@ -795,13 +795,13 @@ dolock:
         goto err;
 
     /*
-	 * In the DB_FIRST or DB_LAST cases we must wait and then start over
-	 * since the first/last may have moved while we slept.  If we are
-	 * reading in order and the first record was not there, we can skip it
-	 * as it must have been aborted was was skipped by a non-queue insert
-	 * or we could not have gotten its lock.  If we have the wrong
-	 * record we release our locks and try again.
-	 */
+     * In the DB_FIRST or DB_LAST cases we must wait and then start over
+     * since the first/last may have moved while we slept.  If we are
+     * reading in order and the first record was not there, we can skip it
+     * as it must have been aborted was was skipped by a non-queue insert
+     * or we could not have gotten its lock.  If we have the wrong
+     * record we release our locks and try again.
+     */
     switch (flags) {
     default:
         if (inorder) {
@@ -818,20 +818,20 @@ dolock:
         if ((ret = __memp_fget(mpf, &metapno, dbc->thread_info, dbc->txn, meta_mode, &meta)) != 0)
             goto lerr;
         /*
-		 * If we asked for the first record, restart when the head moved
-		 * while we were acquiring the record lock.
-		 *
-		 * `first' is the local head, which advances past records that
-		 * have been confirmed gone (see the DB_NEXT case below), while
-		 * meta->first_recno can only advance when a consume actually
-		 * SUCCEEDS.  So after skipping a deleted record the two
-		 * legitimately disagree, and comparing against the persistent
-		 * value alone would send us back to DB_FIRST, which resets
-		 * cp->recno to the hole we just skipped -- an unkillable
-		 * oscillation with no concurrency required (P7).  Accept either
-		 * notion of the head: when no record has been skipped the two
-		 * are equal and this is exactly the original test.
-		 */
+         * If we asked for the first record, restart when the head moved
+         * while we were acquiring the record lock.
+         *
+         * `first' is the local head, which advances past records that
+         * have been confirmed gone (see the DB_NEXT case below), while
+         * meta->first_recno can only advance when a consume actually
+         * SUCCEEDS.  So after skipping a deleted record the two
+         * legitimately disagree, and comparing against the persistent
+         * value alone would send us back to DB_FIRST, which resets
+         * cp->recno to the hole we just skipped -- an unkillable
+         * oscillation with no concurrency required (P7).  Accept either
+         * notion of the head: when no record has been skipped the two
+         * are equal and this is exactly the original test.
+         */
         if ((is_first && cp->recno != first && cp->recno != meta->first_recno) ||
             (flags == DB_LAST && cp->recno != meta->cur_recno - 1)) {
             if ((ret = __LPUT(dbc, lock)) != 0)
@@ -892,11 +892,11 @@ release_retry: /* Release locks and retry, if possible. */
             (ret = __memp_fget(mpf, &metapno, dbc->thread_info, dbc->txn, meta_mode, &meta)) != 0)
             goto err1;
         /*
-		 * If we don't need locks and we are out of range
-		 * then we can just skip to the FIRST/LAST record
-		 * otherwise we must iterate to lock the records
-		 * and get serializability.
-		 */
+         * If we don't need locks and we are out of range
+         * then we can just skip to the FIRST/LAST record
+         * otherwise we must iterate to lock the records
+         * and get serializability.
+         */
         switch (flags) {
         case DB_NEXT:
         case DB_NEXT_NODUP:
@@ -971,8 +971,8 @@ release_retry: /* Release locks and retry, if possible. */
     /* Return the data item. */
     if (flags == DB_GET_BOTH || flags == DB_GET_BOTH_RANGE) {
         /*
-		 * Need to compare
-		 */
+         * Need to compare
+         */
         tmp.data = qp->data;
         tmp.size = t->re_len;
         if ((ret = __bam_defcmp(dbp, data, &tmp)) != 0) {
@@ -1002,21 +1002,21 @@ release_retry: /* Release locks and retry, if possible. */
     /* Finally, if we are doing DB_CONSUME mark the record. */
     if (with_delete) {
         /*
-		 * Assert that we're not a secondary index.  Doing a DB_CONSUME
-		 * on a secondary makes very little sense, since one can't
-		 * DB_APPEND there;  attempting one should be forbidden by
-		 * the interface.
-		 */
+         * Assert that we're not a secondary index.  Doing a DB_CONSUME
+         * on a secondary makes very little sense, since one can't
+         * DB_APPEND there;  attempting one should be forbidden by
+         * the interface.
+         */
         DB_ASSERT(env, !F_ISSET(dbp, DB_AM_SECONDARY));
 
         /*
-		 * If we have any secondary indices, call __dbc_del_primary to
-		 * delete the references to the item we're about to delete.
-		 *
-		 * Note that we work on a duplicated cursor, since the
-		 * __db_ret work has already been done, so it's not safe
-		 * to perform any additional ops on this cursor.
-		 */
+         * If we have any secondary indices, call __dbc_del_primary to
+         * delete the references to the item we're about to delete.
+         *
+         * Note that we work on a duplicated cursor, since the
+         * __db_ret work has already been done, so it's not safe
+         * to perform any additional ops on this cursor.
+         */
         if (DB_IS_PRIMARY(dbp)) {
             if ((ret = __dbc_idup(dbc, &dbcdup, DB_POSITION)) != 0)
                 goto err1;
@@ -1030,9 +1030,9 @@ release_retry: /* Release locks and retry, if possible. */
             meta = NULL;
             if ((ret = __dbc_del_primary(dbcdup)) != 0) {
                 /*
-				 * The __dbc_del_primary return is more
-				 * interesting.
-				 */
+                 * The __dbc_del_primary return is more
+                 * interesting.
+                 */
                 (void)__dbc_close(dbcdup);
                 goto err1;
             }
@@ -1067,12 +1067,12 @@ release_retry: /* Release locks and retry, if possible. */
         cp->page = NULL;
 
         /*
-		 * Clean up the first pointer, need to check two things:
-		 * Are we leaving an page or an extent?
-		 * Is  the first pointer is beyond the first one we looked at?
-		 * If we deleted the first record we checked then we moved
-		 * the first pointer  properly.
-		 */
+         * Clean up the first pointer, need to check two things:
+         * Are we leaving an page or an extent?
+         * Is  the first pointer is beyond the first one we looked at?
+         * If we deleted the first record we checked then we moved
+         * the first pointer  properly.
+         */
 
         if (first == cp->recno && (skip = (first % t->rec_page)) != 0)
             goto done;
@@ -1144,22 +1144,22 @@ static int __qam_consume(DBC *dbc, QMETA *meta, db_recno_t first)
     save_first = first;
 
     /*
-	 * We call this routine for two reasons:
-	 *  1) to toss pages and extents as we leave them.
-	 *  2) update meta->first_recno.
-	 * We do not need to update first_recno if we deleted
-	 * the first record we tried since we updated it then.
-	 * If we are not going to update meta->first_recno we
-	 * do not need an exclusive latch.
-	 */
+     * We call this routine for two reasons:
+     *  1) to toss pages and extents as we leave them.
+     *  2) update meta->first_recno.
+     * We do not need to update first_recno if we deleted
+     * the first record we tried since we updated it then.
+     * If we are not going to update meta->first_recno we
+     * do not need an exclusive latch.
+     */
     if (first != cp->recno &&
         (ret = __memp_dirty(mpf, &meta, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0)
         goto err;
     /*
-	 * If we skipped some deleted records, we need to
-	 * reposition on the first one.  Get a lock
-	 * in case someone is trying to put it back.
-	 */
+     * If we skipped some deleted records, we need to
+     * reposition on the first one.  Get a lock
+     * in case someone is trying to put it back.
+     */
     if (first == RECNO_OOB || !QAM_BEFORE_FIRST(meta, first))
         first = meta->first_recno;
 
@@ -1193,11 +1193,11 @@ static int __qam_consume(DBC *dbc, QMETA *meta, db_recno_t first)
     /* Loop until we find a record or hit current */
     for (;;) {
         /*
-		 * Check to see if we are moving off the extent
-		 * and remove the extent.
-		 * If we are moving off a page we need to
-		 * get rid of the buffer.
-		 */
+         * Check to see if we are moving off the extent
+         * and remove the extent.
+         * If we are moving off a page we need to
+         * get rid of the buffer.
+         */
         if (rec_extent != 0 && ((exact = (first % rec_extent == 0)) ||
                                 (first % meta->rec_page == 0) || first == UINT32_MAX)) {
 #ifdef QDEBUG
@@ -1224,9 +1224,9 @@ static int __qam_consume(DBC *dbc, QMETA *meta, db_recno_t first)
         }
 
         /*
-		 * LOOP EXIT when we come move to the current
-		 * pointer.
-		 */
+         * LOOP EXIT when we come move to the current
+         * pointer.
+         */
         if (!wrapped && first >= current)
             break;
 
@@ -1257,9 +1257,9 @@ static int __qam_consume(DBC *dbc, QMETA *meta, db_recno_t first)
 
 done:
     /*
-	 * We have advanced as far as we can.
-	 * Advance first_recno to this point.
-	 */
+     * We have advanced as far as we can.
+     * Advance first_recno to this point.
+     */
     if (ret == 0 && meta->first_recno != first && save_first != cp->recno) {
         if (DBC_LOGGING(dbc)) {
 #ifdef QDEBUG
@@ -1342,11 +1342,11 @@ next_pg:
 
     do {
         /*
-		 * If this page is a nonexistent page at the end of an
-		 * extent, pg may be NULL.  A NULL page has no valid records,
-		 * so just keep looping as though qp exists and isn't QAM_VALID;
-		 * calling QAM_GET_RECORD is unsafe.
-		 */
+         * If this page is a nonexistent page at the end of an
+         * extent, pg may be NULL.  A NULL page has no valid records,
+         * so just keep looping as though qp exists and isn't QAM_VALID;
+         * calling QAM_GET_RECORD is unsafe.
+         */
         valid = 0;
 
         if (pg != NULL) {
@@ -1419,10 +1419,10 @@ get_space:
         goto next_pg;
 
     /*
-	 * Correct recno in two cases:
-	 * 1) If we just wrapped fetch must start at record 1 not a FIRST.
-	 * 2) We ran out of space exactly at the end of a page.
-	 */
+     * Correct recno in two cases:
+     * 1) If we just wrapped fetch must start at record 1 not a FIRST.
+     * 2) We ran out of space exactly at the end of a page.
+     */
     if (cp->recno == RECNO_OOB || (space == 0 && indx == recs))
         cp->recno--;
 

@@ -91,10 +91,10 @@ int use_mvcc;
         dbs[i] = NULL;
 
     /*
-	 * Open XA database handles.  Databases must be opened
-	 * outside of a global transaction
-	 * because the open event is held in process local memory.
-	 */
+     * Open XA database handles.  Databases must be opened
+     * outside of a global transaction
+     * because the open event is held in process local memory.
+     */
     for (i = 0; i < num_db; i++) {
         if ((ret = db_create(&dbs[i], NULL, DB_XA_CREATE)) != 0) {
             fprintf(stderr, "db_create: %s\n", db_strerror(ret));

@@ -125,10 +125,10 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
         return ret;
 
     /*
-	 * Read without holding the lock.  If we are in client recovery, we
-	 * copy just the stats struct so we won't block.  We only copy out
-	 * those stats that don't require acquiring any mutex.
-	 */
+     * Read without holding the lock.  If we are in client recovery, we
+     * copy just the stats struct so we won't block.  We only copy out
+     * those stats that don't require acquiring any mutex.
+     */
     dolock = IS_REP_RECOVERING(rep) ? 0 : 1;
     memcpy(stats, &rep->stat, sizeof(*stats));
 
@@ -173,9 +173,9 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
     }
 
     /*
-	 * Log-related replication info is stored in the log system and
-	 * protected by the log region lock.
-	 */
+     * Log-related replication info is stored in the log system and
+     * protected by the log region lock.
+     */
     if (dolock)
         MUTEX_LOCK(env, rep->mtx_clientdb);
     if (F_ISSET(rep, REP_F_CLIENT)) {
@@ -552,10 +552,10 @@ static int __rep_stat_summary_print(ENV *env)
             PRINT_STARTUPCOMPLETE(sp);
         PRINT_MAXPERMLSN(sp);
         /*
-		 * Use the number of sites that is kept up-to-date most
-		 * frequently.  The rep_stat st_nsites is only current
-		 * as of the last election.
-		 */
+         * Use the number of sites that is kept up-to-date most
+         * frequently.  The rep_stat st_nsites is only current
+         * as of the last election.
+         */
         __db_dl(env, "Number of environments in the replication group", (u_long)rep->config_nsites);
         PRINT_MSGSSENDFAILURES(sp);
         PRINT_MSGSRECOVER(sp);

@@ -193,9 +193,9 @@ char *argv[];
     argv += optind;
 
     /*
-	 * If we're not running a multi-process test, we should be running
-	 * a multi-thread test.
-	 */
+     * If we're not running a multi-process test, we should be running
+     * a multi-thread test.
+     */
     if (nprocs == 1 && nthreads == 1) {
         fprintf(stderr, "%s: running in a single process requires multiple threads\n", progname);
         return EXIT_FAILURE;
@@ -204,10 +204,10 @@ char *argv[];
     len = sizeof(TM) * (1 + nthreads * nprocs + maxlocks);
 
     /*
-	 * In the multi-process test, the parent spawns processes that exec
-	 * the original binary, ending up here.  Each process joins the DB
-	 * environment separately and then calls the supporting function.
-	 */
+     * In the multi-process test, the parent spawns processes that exec
+     * the original binary, ending up here.  Each process joins the DB
+     * environment separately and then calls the supporting function.
+     */
     if (rtype == LOCKER || rtype == WAKEUP) {
         __os_yield(env, 3, 0); /* Let everyone catch up. */
         /* Initialize random numbers. */
@@ -234,10 +234,10 @@ char *argv[];
     }
 
     /*
-	 * The following code is only executed by the original parent process.
-	 *
-	 * Clean up from any previous runs.
-	 */
+     * The following code is only executed by the original parent process.
+     *
+     * Clean up from any previous runs.
+     */
     snprintf(cmd, sizeof(cmd), "rm -rf %s", TESTDIR);
     (void)system(cmd);
     snprintf(cmd, sizeof(cmd), "mkdir %s", TESTDIR);
@@ -346,9 +346,9 @@ u_long id;
     int err;
 
     /*
-	 * Spawn off threads.  We have nthreads all locking and going to
-	 * sleep, and one other thread cycling through and waking them up.
-	 */
+     * Spawn off threads.  We have nthreads all locking and going to
+     * sleep, and one other thread cycling through and waking them up.
+     */
     if ((kidsp = (os_thread_t *)calloc(sizeof(os_thread_t), nthreads)) == NULL) {
         fprintf(stderr, "%s: %s\n", progname, strerror(errno));
         return 1;
@@ -421,9 +421,9 @@ void *run_lthread(arg) void *arg;
         mp->id = id;
 
         /*
-		 * Pretend to do some work, periodically checking to see if
-		 * we still hold the mutex.
-		 */
+         * Pretend to do some work, periodically checking to see if
+         * we still hold the mutex.
+         */
         for (i = 0; i < 3; ++i) {
             __os_yield(env, 0, (u_long)rand() % 3);
             if (mp->id != id) {
@@ -434,15 +434,15 @@ void *run_lthread(arg) void *arg;
         }
 
         /*
-		 * Test self-blocking and unlocking by other threads/processes:
-		 *
-		 *	acquire the global lock
-		 *	set our wakeup flag
-		 *	release the global lock
-		 *	acquire our per-thread lock
-		 *
-		 * The wakeup thread will wake us up.
-		 */
+         * Test self-blocking and unlocking by other threads/processes:
+         *
+         *	acquire the global lock
+         *	set our wakeup flag
+         *	release the global lock
+         *	acquire our per-thread lock
+         *
+         * The wakeup thread will wake us up.
+         */
         if ((err = dbenv->mutex_lock(dbenv, gp->mutex)) != 0) {
             fprintf(stderr, "%s: %03lu: global lock: %s\n", progname, id, db_strerror(err));
             return ((void *)1);
@@ -498,8 +498,8 @@ u_long id;
     int err;
 
     /*
-	 * Spawn off wakeup thread.
-	 */
+     * Spawn off wakeup thread.
+     */
     if ((err = os_thread_create(&wakep, NULL, run_wthread, (void *)id)) != 0) {
         fprintf(stderr, "%s: failed spawning wakeup thread: %s\n", progname, db_strerror(err));
         return 1;
@@ -516,8 +516,8 @@ int wakeup_wait()
     void *retp;
 
     /*
-	 * A file is created when the wakeup thread is no longer needed.
-	 */
+     * A file is created when the wakeup thread is no longer needed.
+     */
     (void)os_thread_join(wakep, &retp);
     if (retp != NULL) {
         fprintf(stderr, "%s: wakeup thread exited with error\n", progname);
@@ -605,9 +605,9 @@ int tm_env_init()
     char *home;
 
     /*
-	 * Create an environment object and initialize it for error
-	 * reporting.
-	 */
+     * Create an environment object and initialize it for error
+     * reporting.
+     */
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "%s: %s\n", progname, db_strerror(ret));
         return 1;
@@ -780,8 +780,8 @@ int init;
     fhp = NULL;
 
     /*
-	 * In a single process, use heap memory.
-	 */
+     * In a single process, use heap memory.
+     */
     if (nprocs == 1) {
         if (init) {
             if ((err = __os_calloc(env, (size_t)len, 1, &addr)) != 0)
@@ -935,13 +935,13 @@ char *const argv[];
 
 #if defined(HAVE_QNX)
     /*
-	 * For QNX, we cannot fork if we've ever used threads.  So
-	 * we'll use their spawn function.  We use 'spawnl' which
-	 * is NOT a POSIX function.
-	 *
-	 * The return value of spawnl is just what we want depending
-	 * on the value of the 'wait' arg.
-	 */
+     * For QNX, we cannot fork if we've ever used threads.  So
+     * we'll use their spawn function.  We use 'spawnl' which
+     * is NOT a POSIX function.
+     *
+     * The return value of spawnl is just what we want depending
+     * on the value of the 'wait' arg.
+     */
     return (spawnv(P_NOWAIT, path, argv));
 #elif defined(DB_WIN32)
     return (os_pid_t)(_spawnv(P_NOWAIT, path, argv));

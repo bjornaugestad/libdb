@@ -121,10 +121,10 @@ static int __env_stat_print(ENV *env, uint32_t flags)
 
 #ifdef HAVE_MUTEX_SUPPORT
     /*
-	 * Dump the mutexes last.  If DB_STAT_CLEAR is set this will
-	 * clear out the mutex counters and we want to see them in
-	 * the context of the other subsystems first.
-	 */
+     * Dump the mutexes last.  If DB_STAT_CLEAR is set this will
+     * clear out the mutex counters and we want to see them in
+     * the context of the other subsystems first.
+     */
     if (MUTEX_ON(env)) {
         __db_msg(env, "%s", DB_GLOBAL(db_line));
         if ((ret = __mutex_stat_print(env, flags)) != 0)
@@ -186,8 +186,8 @@ static int __env_print_all(ENV *env, uint32_t flags)
     int ret, t_ret;
 
     /*
-	 * There are two structures -- DB_ENV and ENV.
-	 */
+     * There are two structures -- DB_ENV and ENV.
+     */
     ret = __env_print_dbenv_all(env, flags);
     if ((t_ret = __env_print_env_all(env, flags)) != 0 && ret == 0)
         ret = t_ret;
@@ -635,11 +635,11 @@ void __db_util_pct(ENV *env, const char *msg, u_long inuse, u_long max)
         return;
     }
     /*
-	 * Print in-use/max alongside the percentage: the ratio is what an
-	 * operator alarms on, but the raw pair is what makes the alarm
-	 * actionable (it names the value to raise).  Integer math on u_long,
-	 * so no rounding surprises and no floating point in a stat path.
-	 */
+     * Print in-use/max alongside the percentage: the ratio is what an
+     * operator alarms on, but the raw pair is what makes the alarm
+     * actionable (it names the value to raise).  Integer math on u_long,
+     * so no rounding surprises and no floating point in a stat path.
+     */
     __db_msg(env, "%lu/%lu\t%s (%lu%% utilized)", inuse, max, msg, (inuse * 100) / max);
 }
 
@@ -652,9 +652,9 @@ void __db_util_pct(ENV *env, const char *msg, u_long inuse, u_long max)
 void __db_dl(ENV *env, const char *msg, u_long value)
 {
     /*
-	 * Two formats: if less than 10 million, display as the number, if
-	 * greater than 10 million display as ###M.
-	 */
+     * Two formats: if less than 10 million, display as the number, if
+     * greater than 10 million display as ###M.
+     */
     if (value < 10000000)
         __db_msg(env, "%lu\t%s", value, msg);
     else
@@ -709,9 +709,9 @@ void __db_dl_pct(ENV *env, const char *msg, u_long value, int pct, const char *t
     DB_MSGBUF_INIT(&mb);
 
     /*
-	 * Two formats: if less than 10 million, display as the number, if
-	 * greater than 10 million, round it off and display as ###M.
-	 */
+     * Two formats: if less than 10 million, display as the number, if
+     * greater than 10 million, round it off and display as ###M.
+     */
     if (value < 10000000)
         __db_msgadd(env, &mb, "%lu\t%s", value, msg);
     else

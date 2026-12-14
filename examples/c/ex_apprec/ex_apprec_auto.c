@@ -8,6 +8,6 @@
 #include "dbinc/db_swap.h"
 #include "ex_apprec.h"
 DB_LOG_RECSPEC ex_apprec_mkdir_desc[] = {
-	{LOGREC_DBT, SSZ(ex_apprec_mkdir_args, dirname), "dirname", ""},
-	{LOGREC_Done, 0, "", ""}
+    {LOGREC_DBT, SSZ(ex_apprec_mkdir_args, dirname), "dirname", ""},
+    {LOGREC_Done, 0, "", ""}
 };

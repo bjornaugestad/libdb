@@ -32,10 +32,10 @@ int __bam_30_btreemeta(DB *dbp, char *real_name, uint8_t *buf)
     oldmeta = (BTMETA2X *)buf;
 
     /*
-	 * Move things from the end up, so we do not overwrite things.
-	 * We are going to create a new uid, so we can move the stuff
-	 * at the end of the structure first, overwriting the uid.
-	 */
+     * Move things from the end up, so we do not overwrite things.
+     * We are going to create a new uid, so we can move the stuff
+     * at the end of the structure first, overwriting the uid.
+     */
 
     newmeta->re_pad = oldmeta->re_pad;
     newmeta->re_len = oldmeta->re_len;
@@ -71,10 +71,10 @@ int __bam_31_btreemeta(DB *dbp, char *real_name, uint32_t flags, DB_FH *fhp, PAG
     oldmeta = (BTMETA30 *)h;
 
     /*
-	 * Copy the effected fields down the page.
-	 * The fields may overlap each other so we
-	 * start at the bottom and use memmove.
-	 */
+     * Copy the effected fields down the page.
+     * The fields may overlap each other so we
+     * start at the bottom and use memmove.
+     */
     newmeta->root = oldmeta->root;
     newmeta->re_pad = oldmeta->re_pad;
     newmeta->re_len = oldmeta->re_len;

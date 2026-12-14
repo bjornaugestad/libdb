@@ -65,11 +65,11 @@ static int my_open(const char *name, int flags, ...)
     base = base ? base + 1 : name;
     if (inject_region > 0 && strncmp(base, "__db.", 5) == 0) {
         /*
-		 * Fail a region-file open during env create, after the first
-		 * REGION_CREATE region exists -- the point where
-		 * __env_attach_regions used to panic (abort, in diagnostic
-		 * builds) on a transient EMFILE instead of returning it.
-		 */
+         * Fail a region-file open during env create, after the first
+         * REGION_CREATE region exists -- the point where
+         * __env_attach_regions used to panic (abort, in diagnostic
+         * builds) on a transient EMFILE instead of returning it.
+         */
         if (++region_seen > inject_region) {
             injected++;
             errno = EMFILE;
@@ -188,10 +188,10 @@ static void region_run(const char *home)
                 0644);
     inject_region = 0;
     /*
-	 * If injection never fired (fewer region opens than expected on this
-	 * platform) the arm is inconclusive, not a failure -- but it must
-	 * never have aborted, which reaching this line proves.
-	 */
+     * If injection never fired (fewer region opens than expected on this
+     * platform) the arm is inconclusive, not a failure -- but it must
+     * never have aborted, which reaching this line proves.
+     */
     if (injected > 0)
         CHECK(r == EMFILE || r == ENFILE,
               "env open under region EMFILE returned %d (%s), want EMFILE", r, db_strerror(r));
@@ -229,10 +229,10 @@ int main(int argc, char *argv[])
     total += fails;
 
     /*
-	 * The sibling site: EMFILE on a region-file open during env create
-	 * must not panic/abort either -- the half-created env is removed and
-	 * the error is returned.
-	 */
+     * The sibling site: EMFILE on a region-file open during env create
+     * must not panic/abort either -- the half-created env is removed and
+     * the error is returned.
+     */
     fails = 0;
     strcpy(home, "/tmp/LOG_EMFILE_NOPANIC.XXXXXX");
     if (mkdtemp(home) == NULL)

@@ -98,7 +98,7 @@ char *argv[];
 
     __db_sim_activate(seed);
     /* Build the tree CLEAN (so all keys are present), forcing many splits
-	 * via scatter inserts. */
+     * via scatter inserts. */
     for (i = 0; i < NKEYS; i++) {
         mkrec(i, kbuf, vbuf);
         memset(&key, 0, sizeof(key));
@@ -111,9 +111,9 @@ char *argv[];
     }
 
     /* Now arm torn writes and FLUSH: every dirty split-produced page is
-	 * written to disk under the torn fault, so some persist only a strict
-	 * prefix (a latent bad tail).  Shares the IO stream but only writes
-	 * are in flight here, so this exercises __db_sim_io_torn_prefix. */
+     * written to disk under the torn fault, so some persist only a strict
+     * prefix (a latent bad tail).  Shares the IO stream but only writes
+     * are in flight here, so this exercises __db_sim_io_torn_prefix. */
     __db_sim_io_corrupt_enable(150);
     (void)db->sync(db, 0);
     torn_phase1 = __db_sim_fault_count(DB_SIM_FC_TORN);
@@ -124,8 +124,8 @@ char *argv[];
     __db_sim_deactivate();
 
     /* ---- phase 2: reopen COLD (no new faults) and scan every key so
-	 *      every leaf/internal page is re-read from disk; a torn tail
-	 *      from phase 1 must be caught by the checksum, never silent. ---- */
+     *      every leaf/internal page is re-read from disk; a torn tail
+     *      from phase 1 must be caught by the checksum, never silent. ---- */
     if ((ret = db_env_create(&env, 0)) != 0)
         goto env_err;
     (void)env->set_cachesize(env, 0, 64 * 1024, 1);
@@ -137,8 +137,8 @@ char *argv[];
     (void)db->set_pagesize(db, PGSIZE);
     if ((ret = db->open(db, NULL, DBFILE, NULL, DB_BTREE, 0, 0664)) != 0) {
         /* A torn META/root page makes the open itself fail with a
-		 * checksum error -- that IS the checksum catching the torn
-		 * write cleanly (not silent-bad).  A clean, PASSing outcome. */
+         * checksum error -- that IS the checksum catching the torn
+         * write cleanly (not silent-bad).  A clean, PASSing outcome. */
         printf("test_sim_split_torn: torn meta/root page caught at open "
                "(clean checksum error: %s); torn(writes)=%lu (seed 0x%llx)\n",
                db_strerror(ret), torn_phase1, (unsigned long long)seed);

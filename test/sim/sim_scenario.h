@@ -155,18 +155,18 @@ unsigned long *ticksp;
         (void)close(fds[0]);
         __db_sim_activate(seed);
         /* Seed durable frontiers from the inherited on-disk files:
-		 * this recovery process opens files a crashed workload already
-		 * truncated to its durable frontier, so those bytes ARE
-		 * durable.  A crash mid-recovery then drops only what THIS
-		 * recovery wrote-but-did-not-fsync. */
+         * this recovery process opens files a crashed workload already
+         * truncated to its durable frontier, so those bytes ARE
+         * durable.  A crash mid-recovery then drops only what THIS
+         * recovery wrote-but-did-not-fsync. */
         __db_sim_wb_enable(DB_SIM_WB_SEED_ONDISK);
         __db_sim_reccrash_enable(crash_at);
         ret = db_env_create(&env, 0);
         /* A small cache makes recovery EVICT + write dirty pages
-		 * DURING the redo pass (not just flush at close), so an
-		 * armed crash point can land on a genuine redo page write,
-		 * not only the recovery checkpoint.  Best-effort: ignore a
-		 * set failure (env still recovers, just with more cache). */
+         * DURING the redo pass (not just flush at close), so an
+         * armed crash point can land on a genuine redo page write,
+         * not only the recovery checkpoint.  Best-effort: ignore a
+         * set failure (env still recovers, just with more cache). */
         if (ret == 0 && SIM_RECOVER_CACHE != 0)
             (void)env->set_cachesize(env, 0, SIM_RECOVER_CACHE, 1);
         if (ret == 0)
@@ -175,7 +175,7 @@ unsigned long *ticksp;
                                 DB_RECOVER,
                             0664);
         /* Recovery completed without hitting the crash point.  Read
-		 * the tick count BEFORE disarming (enable resets it). */
+         * the tick count BEFORE disarming (enable resets it). */
         t = __db_sim_reccrash_ticks();
         __db_sim_reccrash_enable(0);
         if (ret == 0)

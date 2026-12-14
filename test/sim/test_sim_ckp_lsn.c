@@ -120,19 +120,19 @@ uint64_t seed;
         return ret;
 
     /* Checkpoint: records the LSN recovery will start from.  DB_FORCE
-	 * flushes dirty pages to disk too. */
+     * flushes dirty pages to disk too. */
     if ((ret = env->txn_checkpoint(env, 0, 0, DB_FORCE)) != 0)
         return ret;
 
     /* Post-checkpoint commits: durable in the fsync'd LOG, but their
-	 * data pages are NOT flushed (no further checkpoint).  Recovery must
-	 * replay them from the checkpoint LSN forward. */
+     * data pages are NOT flushed (no further checkpoint).  Recovery must
+     * replay them from the checkpoint LSN forward. */
     if ((ret = commit_batch(env, db, 1, NPOST)) != 0)
         return ret;
 
     /* Crash: drop un-fsync'd bytes (the log's synced prefix -- covering
-	 * every DB_TXN_SYNC commit -- survives; unflushed data pages are
-	 * rebuilt by recovery from the log). */
+     * every DB_TXN_SYNC commit -- survives; unflushed data pages are
+     * rebuilt by recovery from the log). */
     SIM_CRASH_EXIT();
     return 0;
 }
@@ -156,7 +156,7 @@ char *argv[];
     if (sim_env_recover(HOME, &env) != 0) {
 #if DB_DST_BUG(5)
         /* Recovery from a bogus (too-far-forward) checkpoint LSN may
-		 * fail outright -- that is also a detection of the bug. */
+         * fail outright -- that is also a detection of the bug. */
         printf("test_sim_ckp_lsn: DST CAUGHT CKPBADLSN -- recovery "
                "from the wrong checkpoint LSN failed (seed 0x%llx)\n",
                (unsigned long long)seed);
@@ -193,11 +193,11 @@ char *argv[];
 
 #if DB_DST_BUG(5)
     /*
-	 * CKPBADLSN invariant: with the wrong checkpoint LSN, recovery must
-	 * have LOST at least one post-checkpoint committed txn.  If all
-	 * survived, the bug went undetected -- fail so the sweep records the
-	 * hole.  When caught (a post-ckp txn missing), exit 0.
-	 */
+     * CKPBADLSN invariant: with the wrong checkpoint LSN, recovery must
+     * have LOST at least one post-checkpoint committed txn.  If all
+     * survived, the bug went undetected -- fail so the sweep records the
+     * hole.  When caught (a post-ckp txn missing), exit 0.
+     */
     if (missing_post == 0 && missing_pre == 0) {
         fprintf(stderr,
                 "test_sim_ckp_lsn: DID NOT CATCH CKPBADLSN -- "

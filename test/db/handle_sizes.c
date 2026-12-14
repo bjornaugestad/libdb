@@ -58,10 +58,10 @@ int main(int argc, char **argv)
     (void)argv;
 
     /*
-	 * The recorded numbers are LP64.  Do not pretend to check an ABI whose
-	 * values were never measured -- that is how a gate ends up asserting a
-	 * wrong constant and then being "fixed" by loosening it.
-	 */
+     * The recorded numbers are LP64.  Do not pretend to check an ABI whose
+     * values were never measured -- that is how a gate ends up asserting a
+     * wrong constant and then being "fixed" by loosening it.
+     */
     if (sizeof(void *) != 8 || sizeof(long) != 8) {
         printf("VERDICT handle_sizes SKIP not LP64 "
                "(sizeof(void*)=%zu sizeof(long)=%zu); sizes are "

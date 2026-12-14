@@ -95,20 +95,20 @@ static int __xa_get_txn(ENV *env, XID *xid, TXN_DETAIL *td, DB_TXN **txnp, u_lon
         DB_ASSERT(env, ip->dbth_xa_status != TXN_XA_THREAD_ASSOCIATED);
 
     /*
-	 * Two cases: the transaction should already exist in this
-	 * environment or it should not.  If it should exist, then
-	 * we should have found its detail and the JOIN or RESUME
-	 * flags should have been set.
-	 */
+     * Two cases: the transaction should already exist in this
+     * environment or it should not.  If it should exist, then
+     * we should have found its detail and the JOIN or RESUME
+     * flags should have been set.
+     */
     if (td == NULL) {
         DB_ASSERT(env, ending == 0);
         if (LF_ISSET(TMJOIN | TMRESUME))
             ret = XAER_NOTA;
         /*
-		 * The snapshot flag is ignored if the database is not
-		 * enabled for MVCC.  This allows MVCC to be used
-		 * with XA transactions.
-		 */
+         * The snapshot flag is ignored if the database is not
+         * enabled for MVCC.  This allows MVCC to be used
+         * with XA transactions.
+         */
         else if ((ret = __txn_begin(env, ip, NULL, txnp, DB_TXN_NOWAIT | DB_TXN_SNAPSHOT)) != 0) {
             dbenv->err(dbenv, ret, DB_STR("4540", "xa_get_txn: transaction begin failed"));
             ret = XAER_RMERR;
@@ -306,9 +306,9 @@ static int __db_xa_open(char *xa_info, int rmid, long arg_flags)
     }
 
     /*
-	 * Make sure that the environment is not configured for in-memory
-	 * logging.
-	 */
+     * Make sure that the environment is not configured for in-memory
+     * logging.
+     */
     if ((ret = dbenv->log_get_config(dbenv, DB_LOG_IN_MEMORY, &inmem)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4548", "xa_open: Failure getting log configuration"));
         goto err;
@@ -333,11 +333,11 @@ static int __db_xa_open(char *xa_info, int rmid, long arg_flags)
 err:
     (void)dbenv->close(dbenv, 0);
     /*
-	 * If the environment is corrupt, then we need to get all threads
-	 * and processes out of it and run recovery.  There is no particularly
-	 * clean way to do that, so we'll use a really big hammer and
-	 * crash the server.
-	 */
+     * If the environment is corrupt, then we need to get all threads
+     * and processes out of it and run recovery.  There is no particularly
+     * clean way to do that, so we'll use a really big hammer and
+     * crash the server.
+     */
     if (ret == DB_RUNRECOVERY)
         exit(1);
 
@@ -375,30 +375,30 @@ static int __db_xa_close(char *xa_info, int rmid, long arg_flags)
     /* Check if there are any pending transactions. */
     ENV_ENTER_RET(env, ip, ret);
     /*
-	 * If the environment is corrupt, then we need to get all threads
-	 * and processes out of it and run recovery.  There is no particularly
-	 * clean way to do that, so we'll use a really big hammer and
-	 * crash the server.
-	 */
+     * If the environment is corrupt, then we need to get all threads
+     * and processes out of it and run recovery.  There is no particularly
+     * clean way to do that, so we'll use a really big hammer and
+     * crash the server.
+     */
     if (ret == DB_RUNRECOVERY)
         exit(1);
     else if (ret != 0)
         return XAER_RMFAIL;
 
     /*
-	 * If we are calling close without ever having called open, then we
-	 * don't want to do anything, because if we do, our ref counts would
-	 * be all wrong.
-	 */
+     * If we are calling close without ever having called open, then we
+     * don't want to do anything, because if we do, our ref counts would
+     * be all wrong.
+     */
     if (ip->dbth_xa_status == TXN_XA_THREAD_NOTA) {
         ret = XAER_PROTO;
         goto err;
     }
 
     /*
-	 * It is an error for a transaction manager to call xa_close from
-	 * a thread of control that is associated with a transaction branch.
-	 */
+     * It is an error for a transaction manager to call xa_close from
+     * a thread of control that is associated with a transaction branch.
+     */
     if (SH_TAILQ_FIRST(&ip->dbth_xatxn, __db_txn) != NULL) {
         ret = XAER_PROTO;
         goto err;
@@ -462,19 +462,19 @@ static int __db_xa_start(XID *xid, int rmid, long arg_flags)
         exit(1);
 
     /*
-	 * If td comes back NULL, then we know that we don't have a
-	 * transaction yet.
-	 */
+     * If td comes back NULL, then we know that we don't have a
+     * transaction yet.
+     */
     if ((ret = __db_xid_to_txn(env, xid, &td)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4550", "xa_start: failure mapping xid"));
         return XAER_RMFAIL;
     }
 
     /*
-	 * This can't block, so we can ignore TMNOWAIT.
-	 *
-	 * Other error conditions: RMERR, OUTSIDE, PROTO, RB*
-	 */
+     * This can't block, so we can ignore TMNOWAIT.
+     *
+     * Other error conditions: RMERR, OUTSIDE, PROTO, RB*
+     */
     if (td != NULL) {
         if (td->xa_br_status == TXN_XA_DEADLOCKED)
             return XA_RBDEADLOCK;
@@ -533,11 +533,11 @@ static int __db_xa_end(XID *xid, int rmid, long arg_flags)
         return XA_RBDEADLOCK;
 
     /*
-	 * This happens if this process timed out,
-	 * and the TMS called __db_xa_rollback
-	 * while this process was holding the txn.
-	 * Need to handle the txn in this process.
-	 */
+     * This happens if this process timed out,
+     * and the TMS called __db_xa_rollback
+     * while this process was holding the txn.
+     * Need to handle the txn in this process.
+     */
     if (td->status == TXN_NEED_ABORT) {
         if (txn->abort(txn) != 0)
             return XAER_RMERR;
@@ -551,10 +551,10 @@ static int __db_xa_end(XID *xid, int rmid, long arg_flags)
     }
 
     /*
-	 * If we are deadlocked or prepared, don't change this, but
-	 * if we are active and the only handle, then make this transaction
-	 * idle.
-	 */
+     * If we are deadlocked or prepared, don't change this, but
+     * if we are active and the only handle, then make this transaction
+     * idle.
+     */
     if (td->xa_ref == 1 && td->xa_br_status == TXN_XA_ACTIVE)
         td->xa_br_status = TXN_XA_IDLE;
     if (LF_ISSET(TMSUSPEND)) {
@@ -590,13 +590,13 @@ static void corrupted_env(ENV *env, int rmid)
     if (path != NULL && (__os_strdup(NULL, path, &home) != 0))
         goto err;
     /*
-	 * Check that no one else came in and cleaned
-	 * up the environment before we could.  If they
-	 * did then just call __db_xa_open to get the
-	 * new environment.  If they have not then
-	 * unmap the old handle so no one else can get
-	 * it.
-	 */
+     * Check that no one else came in and cleaned
+     * up the environment before we could.  If they
+     * did then just call __db_xa_open to get the
+     * new environment.  If they have not then
+     * unmap the old handle so no one else can get
+     * it.
+     */
     if (__db_rmid_to_env(rmid, &env2) == 0) {
         PANIC_CHECK_RET(env2, ret);
         if (ret != 0)
@@ -604,11 +604,11 @@ static void corrupted_env(ENV *env, int rmid)
     }
 
     /*
-	 * If we cannot get the environment then it is
-	 * corrupted and are currently unable to run recovery.
-	 * In that case all we can do is crash and restart,
-	 * and recovery will clean up the lost transaction.
-	 */
+     * If we cannot get the environment then it is
+     * corrupted and are currently unable to run recovery.
+     * In that case all we can do is crash and restart,
+     * and recovery will clean up the lost transaction.
+     */
     if (__db_xa_open(home, rmid, 0) != XA_OK)
         goto err;
 
@@ -641,19 +641,19 @@ static int __db_xa_prepare(XID *xid, int rmid, long arg_flags)
         return XAER_INVAL;
 
     /*
-	 * We need to know if we've ever called prepare on this.
-	 * As part of the prepare, we set the xa_status field to
-	 * reflect that fact that prepare has been called, and if
-	 * it's ever called again, it's an error.
-	 */
+     * We need to know if we've ever called prepare on this.
+     * As part of the prepare, we set the xa_status field to
+     * reflect that fact that prepare has been called, and if
+     * it's ever called again, it's an error.
+     */
     if (__db_rmid_to_env(rmid, &env) != 0)
         return XAER_PROTO;
     dbenv = env->dbenv;
 
     /*
-	 * If the environment is corrupted, reopen it or die if that
-	 * is not possible.
-	 */
+     * If the environment is corrupted, reopen it or die if that
+     * is not possible.
+     */
     PANIC_CHECK_RET(env, ret);
     if (ret == DB_RUNRECOVERY) {
         corrupted_env(env, rmid);
@@ -721,17 +721,17 @@ static int __db_xa_commit(XID *xid, int rmid, long arg_flags)
         return XAER_INVAL;
 
     /*
-	 * We need to know if we've ever called prepare on this.
-	 * We can verify this by examining the xa_status field.
-	 */
+     * We need to know if we've ever called prepare on this.
+     * We can verify this by examining the xa_status field.
+     */
     if (__db_rmid_to_env(rmid, &env) != 0)
         return XAER_PROTO;
     dbenv = env->dbenv;
 
     /*
-	 * If the environment is corrupted, reopen it or die if that
-	 * is not possible.
-	 */
+     * If the environment is corrupted, reopen it or die if that
+     * is not possible.
+     */
     PANIC_CHECK_RET(env, ret);
     if (ret == DB_RUNRECOVERY) {
         corrupted_env(env, rmid);
@@ -772,10 +772,10 @@ static int __db_xa_commit(XID *xid, int rmid, long arg_flags)
         return ret;
 
     /*
-	 * Because this transaction is currently associated, commit will not free
-	 * the transaction structure, which is good, because we need to do that
-	 * in xa_put_txn below.
-	 */
+     * Because this transaction is currently associated, commit will not free
+     * the transaction structure, which is good, because we need to do that
+     * in xa_put_txn below.
+     */
     if ((ret = txnp->commit(txnp, 0)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4563", "xa_commit: txnp->commit failed"));
         return XAER_RMERR;
@@ -846,9 +846,9 @@ static int __db_xa_rollback(XID *xid, int rmid, long arg_flags)
     dbenv = env->dbenv;
 
     /*
-	 * If the environment is corrupted, reopen it or die if that
-	 * is not possible.
-	 */
+     * If the environment is corrupted, reopen it or die if that
+     * is not possible.
+     */
     PANIC_CHECK_RET(env, ret);
     if (ret == DB_RUNRECOVERY) {
         corrupted_env(env, rmid);
@@ -884,9 +884,9 @@ static int __db_xa_rollback(XID *xid, int rmid, long arg_flags)
     if ((ret = __xa_get_txn(env, xid, td, &txnp, TMJOIN, 0)) != 0)
         return ret;
     /*
-	 * Normally abort frees the txnp, but if this is an associated XA
-	 * transaction, then abort will not free it; we do that below.
-	 */
+     * Normally abort frees the txnp, but if this is an associated XA
+     * transaction, then abort will not free it; we do that below.
+     */
     if ((ret = txnp->abort(txnp)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4568", "xa_rollback: failure aborting transaction"));
         return XAER_RMERR;
@@ -925,8 +925,8 @@ static int __db_xa_forget(XID *xid, int rmid, long arg_flags)
     dbenv = env->dbenv;
 
     /*
-	 * If mapping is gone, then we're done.
-	 */
+     * If mapping is gone, then we're done.
+     */
     if ((ret = __db_xid_to_txn(env, xid, &td)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4569", "xa_forget: failure mapping xid"));
         return XAER_RMFAIL;

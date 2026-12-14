@@ -21,21 +21,21 @@ int __lock_env_create(DB_ENV *dbenv)
 {
     uint32_t cpu;
     /*
-	 * !!!
-	 * Our caller has not yet had the opportunity to reset the panic
-	 * state or turn off mutex locking, and so we can neither check
-	 * the panic state or acquire a mutex in the DB_ENV create path.
-	 */
+     * !!!
+     * Our caller has not yet had the opportunity to reset the panic
+     * state or turn off mutex locking, and so we can neither check
+     * the panic state or acquire a mutex in the DB_ENV create path.
+     */
     dbenv->lk_init = 0;
     dbenv->lk_init_lockers = 0;
     dbenv->lk_init_objects = 0;
 
     /*
-	 * Default to 10 partitions per cpu.  This seems to be near
-	 * the point of diminishing returns on Xeon type processors.
-	 * Cpu count often returns the number of hyper threads and if
-	 * there is only one CPU you probably do not want to run partitions.
-	 */
+     * Default to 10 partitions per cpu.  This seems to be near
+     * the point of diminishing returns on Xeon type processors.
+     * Cpu count often returns the number of hyper threads and if
+     * there is only one CPU you probably do not want to run partitions.
+     */
     cpu = __os_cpu_count();
     dbenv->lk_partitions = cpu > 1 ? 10 * cpu : 1;
 
@@ -187,14 +187,14 @@ int __lock_set_lk_detect(DB_ENV *dbenv, uint32_t lk_detect)
         region = lt->reginfo.primary;
         LOCK_REGION_LOCK(env);
         /*
-		 * Check for incompatible automatic deadlock detection requests.
-		 * There are scenarios where changing the detector configuration
-		 * is reasonable, but we disallow them guessing it is likely to
-		 * be an application error.
-		 *
-		 * We allow applications to turn on the lock detector, and we
-		 * ignore attempts to set it to the default or current value.
-		 */
+         * Check for incompatible automatic deadlock detection requests.
+         * There are scenarios where changing the detector configuration
+         * is reasonable, but we disallow them guessing it is likely to
+         * be an application error.
+         *
+         * We allow applications to turn on the lock detector, and we
+         * ignore attempts to set it to the default or current value.
+         */
         if (region->detect != DB_LOCK_NORUN && lk_detect != DB_LOCK_DEFAULT &&
             region->detect != lk_detect) {
             __db_errx(env,
@@ -412,12 +412,12 @@ int __lock_set_lk_priority(DB_ENV *dbenv, uint32_t lockid, uint32_t priority)
 
     if ((ret = __lock_getlocker(env->lk_handle, lockid, 0, &locker)) == 0) {
         /*
-		 * __lock_getlocker() with create == 0 reports a missing locker
-		 * by returning 0 with a NULL locker, not by returning an error,
-		 * so ret == 0 alone does not mean we have one.  Callers such as
-		 * __lock_vec_pp() rely on that contract (a locker legitimately
-		 * holds no locks), so check here rather than changing it.
-		 */
+         * __lock_getlocker() with create == 0 reports a missing locker
+         * by returning 0 with a NULL locker, not by returning an error,
+         * so ret == 0 alone does not mean we have one.  Callers such as
+         * __lock_vec_pp() rely on that contract (a locker legitimately
+         * holds no locks), so check here rather than changing it.
+         */
         if (locker == NULL)
             return EINVAL;
         locker->priority = priority;

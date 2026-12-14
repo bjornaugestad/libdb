@@ -51,7 +51,7 @@ char *kbuf, *vbuf;
 
     (void)snprintf(kbuf, 32, "key-%08d", i);
     /* A fixed, verifiable value pattern so a silent corruption that
-	 * slipped past detection would be visible as a byte mismatch. */
+     * slipped past detection would be visible as a byte mismatch. */
     for (j = 0; j < 24; j++)
         vbuf[j] = (char)('A' + ((i + j) % 26));
     vbuf[24] = '\0';
@@ -100,13 +100,13 @@ char *argv[];
     (void)env->close(env, 0);
 
     /* ---- phase 2: reopen COLD (DB_PRIVATE, small cache), arm corrupt
-	 *      reads, scan every key so every leaf page is read from disk ---- */
+     *      reads, scan every key so every leaf page is read from disk ---- */
     if ((ret = db_env_create(&env, 0)) != 0)
         goto env_err;
     /* DB_PRIVATE: a process-local, initially-empty cache, so every page
-	 * fetch is a real __os_io read from disk (no shared region carrying
-	 * pages over from phase 1) -- that is where the corrupt-read hook
-	 * fires and the DB_CHKSUM verify must catch it. */
+     * fetch is a real __os_io read from disk (no shared region carrying
+     * pages over from phase 1) -- that is where the corrupt-read hook
+     * fires and the DB_CHKSUM verify must catch it. */
     (void)env->set_cachesize(env, 0, 64 * 1024, 1);
     if ((ret = env->open(env, HOME, DB_CREATE | DB_INIT_MPOOL | DB_PRIVATE, 0664)) != 0)
         goto env_err;
@@ -134,8 +134,8 @@ char *argv[];
                 silent_bad++; /* wrong data, no error: BAD */
         } else {
             /* Any error (checksum / verify / page) is a clean
-			 * detection -- the engine refused to hand back data it
-			 * could not trust. */
+             * detection -- the engine refused to hand back data it
+             * could not trust. */
             detected++;
         }
     }
@@ -157,8 +157,8 @@ char *argv[];
         return EXIT_FAILURE;
     }
     /* Sanity: with 30% corruption over NKEYS reads we expect the engine
-	 * to have DETECTED at least some corruption (else the fault never
-	 * fired / the hook is not wired). */
+     * to have DETECTED at least some corruption (else the fault never
+     * fired / the hook is not wired). */
     if (detected == 0)
         fprintf(stderr, "test_sim_torn: WARNING -- no corruption "
                         "detected; the fault may not have hit a checksummed page "

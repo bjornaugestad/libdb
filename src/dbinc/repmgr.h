@@ -185,9 +185,9 @@ struct __repmgr_runnable {
         int eid; /* For Connector thread. */
 
         /*
-		 * Args for other thread types can be added here in the future
-		 * as needed.
-		 */
+         * Args for other thread types can be added here in the future
+         * as needed.
+         */
     } args;
 };
 
@@ -223,25 +223,25 @@ struct __repmgr_retry {
 #define REPMGR_IOVECS_ALLOC_SZ(n) (sizeof(REPMGR_IOVECS) + ((n) - MIN_IOVEC) * sizeof(db_iovec_t))
 typedef struct {
     /*
-	 * Index of the first iovec to be used.  Initially of course this is
-	 * zero.  But as we progress through partial I/O transfers, it ends up
-	 * pointing to the first iovec to be used on the next operation.
-	 */
+     * Index of the first iovec to be used.  Initially of course this is
+     * zero.  But as we progress through partial I/O transfers, it ends up
+     * pointing to the first iovec to be used on the next operation.
+     */
     int offset;
 
     /*
-	 * Total number of pieces defined for this message; equal to the number
-	 * of times add_buffer and/or add_dbt were called to populate it.  We do
-	 * *NOT* revise this as we go along.  So subsequent I/O operations must
-	 * use count-offset to get the number of active vector pieces still
-	 * remaining.
-	 */
+     * Total number of pieces defined for this message; equal to the number
+     * of times add_buffer and/or add_dbt were called to populate it.  We do
+     * *NOT* revise this as we go along.  So subsequent I/O operations must
+     * use count-offset to get the number of active vector pieces still
+     * remaining.
+     */
     int count;
 
     /*
-	 * Total number of bytes accounted for in all the pieces of this
-	 * message.  We do *NOT* revise this as we go along.
-	 */
+     * Total number of bytes accounted for in all the pieces of this
+     * message.  We do *NOT* revise this as we go along.
+     */
     size_t total_bytes;
 
 #define MIN_IOVEC 3
@@ -281,9 +281,9 @@ typedef struct __repmgr_message {
         } gmdb_msg;
         struct {
             /*
-			 * Connection from which the message arrived; NULL if
-			 * generated on the local site.
-			 */
+             * Connection from which the message arrived; NULL if
+             * generated on the local site.
+             */
             REPMGR_CONNECTION *conn;
 
             DBT buf;         /* for reading */
@@ -305,19 +305,19 @@ struct __repmgr_connection {
 #endif
 
     /*
-	 * Number of other structures referring to this conn struct.  This
-	 * ref_count must be reduced to zero before this conn struct can be
-	 * destroyed.  Referents include:
-	 *
-	 * - the select() loop, which owns the right to do all reading, as well
-	 *   as the exclusive right to eventually close the socket
-	 *
-	 * - a "channel" that owns this APP_CONNECTION (on the originating side)
-	 *
-	 * - a message received on this APP_CONNECTION, queued for processing
-	 *
-	 * - any writer blocked on waiting for the outbound queue to drain
-	 */
+     * Number of other structures referring to this conn struct.  This
+     * ref_count must be reduced to zero before this conn struct can be
+     * destroyed.  Referents include:
+     *
+     * - the select() loop, which owns the right to do all reading, as well
+     *   as the exclusive right to eventually close the socket
+     *
+     * - a "channel" that owns this APP_CONNECTION (on the originating side)
+     *
+     * - a message received on this APP_CONNECTION, queued for processing
+     *
+     * - any writer blocked on waiting for the outbound queue to drain
+     */
     uint32_t ref_count;
 
     conn_type_t type;
@@ -342,16 +342,16 @@ struct __repmgr_connection {
     int state;
 
     /*
-	 * Input: while we're reading a message, we keep track of what phase
-	 * we're in.  In both phases, we use a REPMGR_IOVECS to keep track of
-	 * our progress within the phase.  Depending upon the message type, we
-	 * end up with either a rep_message (which is a wrapper for the control
-	 * and rec DBTs), or a single generic DBT.
-	 *     Any time we're in DATA_PHASE, it means we have already received
-	 * the message header (consisting of msg_type and 2 sizes), and
-	 * therefore we have allocated buffer space to read the data.  (This is
-	 * important for resource clean-up.)
-	 */
+     * Input: while we're reading a message, we keep track of what phase
+     * we're in.  In both phases, we use a REPMGR_IOVECS to keep track of
+     * our progress within the phase.  Depending upon the message type, we
+     * end up with either a rep_message (which is a wrapper for the control
+     * and rec DBTs), or a single generic DBT.
+     *     Any time we're in DATA_PHASE, it means we have already received
+     * the message header (consisting of msg_type and 2 sizes), and
+     * therefore we have allocated buffer space to read the data.  (This is
+     * important for resource clean-up.)
+     */
     phase_t reading_phase;
     REPMGR_IOVECS iovecs;
 
@@ -366,16 +366,16 @@ struct __repmgr_connection {
     } input;
 
     /*
-	 * Output: usually we just simply write messages right in line, in the
-	 * send() function's thread.  But if TCP doesn't have enough network
-	 * buffer space for us when we first try it, we instead allocate some
-	 * memory, and copy the message, and then send it as space becomes
-	 * available in our main select() thread.  In some cases, if the queue
-	 * gets too long we wait until it's drained, and then append to it.
-	 * This condition variable's associated mutex is the normal per-repmgr
-	 * db_rep->mutex, because that mutex is always held anyway whenever the
-	 * output queue is consulted.
-	 */
+     * Output: usually we just simply write messages right in line, in the
+     * send() function's thread.  But if TCP doesn't have enough network
+     * buffer space for us when we first try it, we instead allocate some
+     * memory, and copy the message, and then send it as space becomes
+     * available in our main select() thread.  In some cases, if the queue
+     * gets too long we wait until it's drained, and then append to it.
+     * This condition variable's associated mutex is the normal per-repmgr
+     * db_rep->mutex, because that mutex is always held anyway whenever the
+     * output queue is consulted.
+     */
     OUT_Q_HEADER outbound_queue;
     int out_queue_length;
     cond_var_t drained;
@@ -384,32 +384,32 @@ struct __repmgr_connection {
     waiter_t response_waiters;
 
     /*
-	 * Array of info about pending responses to requests.  This info is here
-	 * (rather than on the stack of the thread calling send_request())
-	 * because it provides an easy way to allocate available numbers for
-	 * message tags, and also so that we can easily find the right info when
-	 * we get the tag back in the msg header of the response.
-	 */
+     * Array of info about pending responses to requests.  This info is here
+     * (rather than on the stack of the thread calling send_request())
+     * because it provides an easy way to allocate available numbers for
+     * message tags, and also so that we can easily find the right info when
+     * we get the tag back in the msg header of the response.
+     */
     REPMGR_RESPONSE *responses;
     uint32_t aresp;    /* Array size. */
     uint32_t cur_resp; /* Index of response currently reading. */
 
     /* =-=-=-=-= for normal repmgr connections =-=-=-=-= */
     /*
-	 * Generally on a REP_CONNECTION type, we have an associated EID (which
-	 * is an index into the sites array, by the way).  When we initiate the
-	 * connection ("outgoing"), we know from the start what the EID is; the
-	 * connection struct is linked from the site struct.  On the other hand,
-	 * when we receive an incoming connection, we don't know at first what
-	 * site it may be associated with (or even whether it's an
-	 * APP_CONNECTION or REP_CONNECTION, for that matter).  During that
-	 * initial uncertain time, the eid is -1.  Also, when a connection
-	 * becomes defunct, but the conn struct hasn't yet been destroyed, the
-	 * eid also becomes -1.
-	 *
-	 * The eid should be -1 if and only if the connection is on the orphans
-	 * list.
-	 */
+     * Generally on a REP_CONNECTION type, we have an associated EID (which
+     * is an index into the sites array, by the way).  When we initiate the
+     * connection ("outgoing"), we know from the start what the EID is; the
+     * connection struct is linked from the site struct.  On the other hand,
+     * when we receive an incoming connection, we don't know at first what
+     * site it may be associated with (or even whether it's an
+     * APP_CONNECTION or REP_CONNECTION, for that matter).  During that
+     * initial uncertain time, the eid is -1.  Also, when a connection
+     * becomes defunct, but the conn struct hasn't yet been destroyed, the
+     * eid also becomes -1.
+     *
+     * The eid should be -1 if and only if the connection is on the orphans
+     * list.
+     */
     int eid;
 };
 
@@ -488,18 +488,18 @@ struct __repmgr_site {
     repmgr_netaddr_t net_addr;
 
     /*
-	 * Group membership status: a copy of the status from the membership
-	 * database, or the out-of-band value 0, meaning that it doesn't exist.
-	 * We keep track of a "non-existent" site because the associated
-	 * host/port network address is promised to be associated with the
-	 * locally known EID for the life of the environment.
-	 */
+     * Group membership status: a copy of the status from the membership
+     * database, or the out-of-band value 0, meaning that it doesn't exist.
+     * We keep track of a "non-existent" site because the associated
+     * host/port network address is promised to be associated with the
+     * locally known EID for the life of the environment.
+     */
     uint32_t membership; /* Status flags from GMDB. */
     uint32_t config;     /* Flags from site->set_config() */
 
     /*
-	 * Everything below here is applicable only to remote sites.
-	 */
+     * Everything below here is applicable only to remote sites.
+     */
     DB_LSN max_ack;      /* Best ack we've heard from this site. */
     int ack_policy;      /* Or 0 if unknown. */
     u_int16_t alignment; /* Requirements for app channel msgs. */
@@ -509,14 +509,14 @@ struct __repmgr_site {
     struct {
         struct { /* when CONNECTED */
             /*
-			 * The only time we ever have two connections is in case
-			 * of a "collision" on the "server" side.  In that case,
-			 * the incoming connection either will be closed
-			 * promptly by the remote "client", or it is a half-open
-			 * connection due to the remote client system having
-			 * crashed and rebooted, in which case KEEPALIVE will
-			 * eventually clear it.
-			 */
+             * The only time we ever have two connections is in case
+             * of a "collision" on the "server" side.  In that case,
+             * the incoming connection either will be closed
+             * promptly by the remote "client", or it is a half-open
+             * connection due to the remote client system having
+             * crashed and rebooted, in which case KEEPALIVE will
+             * eventually clear it.
+             */
             REPMGR_CONNECTION *in;  /* incoming connection */
             REPMGR_CONNECTION *out; /* outgoing connection */
         } conn;
@@ -525,13 +525,13 @@ struct __repmgr_site {
     } ref;
 
     /*
-	 * Subordinate connections (connections from subordinate processes at a
-	 * multi-process site).  Note that the SITE_CONNECTED state, and all the
-	 * ref.retry stuff above is irrelevant to subordinate connections.  If a
-	 * connection is on this list, it exists; and we never bother trying to
-	 * reconnect lost connections (indeed we can't, for these are always
-	 * incoming-only).
-	 */
+     * Subordinate connections (connections from subordinate processes at a
+     * multi-process site).  Note that the SITE_CONNECTED state, and all the
+     * ref.retry stuff above is irrelevant to subordinate connections.  If a
+     * connection is on this list, it exists; and we never bother trying to
+     * reconnect lost connections (indeed we can't, for these are always
+     * incoming-only).
+     */
     CONNECTION_LIST sub_conns;
     REPMGR_RUNNABLE *connector; /* Thread to open a connection. */
 

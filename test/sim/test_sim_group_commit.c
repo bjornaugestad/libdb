@@ -134,9 +134,9 @@ int id;
     if (slot < MAXACK) {
         acks->key[slot] = id;
         /*
-		 * Publish the key before any later reader (the parent, after
-		 * the crash) can conclude from n that the slot is valid.
-		 */
+         * Publish the key before any later reader (the parent, after
+         * the crash) can conclude from n that the slot is valid.
+         */
         __sync_synchronize();
     }
     return slot + 1;
@@ -157,10 +157,10 @@ static void *committer(arg) void *arg;
     int i, id, ret;
 
     /*
-	 * Each thread owns a disjoint slice of the id space (id = i*NTHREAD +
-	 * tid), so two threads never write the same key and the test measures
-	 * durability rather than lock contention.
-	 */
+     * Each thread owns a disjoint slice of the id space (id = i*NTHREAD +
+     * tid), so two threads never write the same key and the test measures
+     * durability rather than lock contention.
+     */
     for (i = 0; !stop; i++) {
         id = i * NTHREAD + t->id;
         mkrec(id, kbuf, vbuf);
@@ -180,10 +180,10 @@ static void *committer(arg) void *arg;
             break;
         }
         /*
-		 * THE contract: after this returns 0, this record must be on
-		 * stable storage.  Everything after this point may be lost by
-		 * the crash except this record.
-		 */
+         * THE contract: after this returns 0, this record must be on
+         * stable storage.  Everything after this point may be lost by
+         * the crash except this record.
+         */
         if ((ret = txn->commit(txn, 0)) != 0) {
             if (ret == DB_LOCK_DEADLOCK)
                 continue;
@@ -193,13 +193,13 @@ static void *committer(arg) void *arg;
         nacked = ack(id);
 
         /*
-		 * CRASH (power loss) once enough commits have been
-		 * acknowledged: drop every byte written but not fsync'd, then
-		 * die abruptly -- no clean close, no checkpoint, other
-		 * committers still mid-flight (some of them parked on
-		 * lp->commits as followers, which is the state this test
-		 * exists to crash in).
-		 */
+         * CRASH (power loss) once enough commits have been
+         * acknowledged: drop every byte written but not fsync'd, then
+         * die abruptly -- no clean close, no checkpoint, other
+         * committers still mid-flight (some of them parked on
+         * lp->commits as followers, which is the state this test
+         * exists to crash in).
+         */
         if (nacked >= acks->crash_after) {
             __db_sim_wb_crash();
             fflush(NULL);
@@ -241,10 +241,10 @@ unsigned int crash_after;
             return ret;
     }
     /*
-	 * A committer thread crashes the process; this join only returns if
-	 * the workload gave up early (a setup error), which the parent
-	 * reports as a failed run rather than a pass.
-	 */
+     * A committer thread crashes the process; this join only returns if
+     * the workload gave up early (a setup error), which the parent
+     * reports as a failed run rather than a pass.
+     */
     for (i = 0; i < NTHREAD; i++)
         (void)pthread_join(t[i].th, NULL);
     return 1;
@@ -357,10 +357,10 @@ char *argv[];
         crash_after = MAXACK;
 
     /*
-	 * Fresh env dir each run.  find -delete rather than a recursive
-	 * remove: same effect, and it cannot be pointed at the wrong tree by
-	 * an empty variable.
-	 */
+     * Fresh env dir each run.  find -delete rather than a recursive
+     * remove: same effect, and it cannot be pointed at the wrong tree by
+     * an empty variable.
+     */
     (void)snprintf(cmd, sizeof(cmd), "mkdir -p %s && find %s -mindepth 1 -delete", HOME, HOME);
     (void)system(cmd);
 
@@ -395,11 +395,11 @@ char *argv[];
 
 #if DB_DST_BUG(1)
     /*
-	 * NODURABLE invariant: with the fsync skipped, at least one
-	 * acknowledged commit MUST be lost.  If everything survived, this
-	 * test is not watching the flush protocol at all -- report the
-	 * coverage hole rather than a pass.
-	 */
+     * NODURABLE invariant: with the fsync skipped, at least one
+     * acknowledged commit MUST be lost.  If everything survived, this
+     * test is not watching the flush protocol at all -- report the
+     * coverage hole rather than a pass.
+     */
     if (ret == 0 && missing == 0) {
         fprintf(stderr,
                 "test_sim_group_commit: DID NOT CATCH "

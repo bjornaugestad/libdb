@@ -93,7 +93,7 @@ uint64_t seed;
         return ret;
 
     /* NOSYNC commits: fast, log buffered, NOT fsync'd at commit time.
-	 * Durability for these depends entirely on the checkpoint below. */
+     * Durability for these depends entirely on the checkpoint below. */
     for (i = 0; i < NCOMMIT; i++) {
         mkrec(i, kbuf, vbuf);
         if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
@@ -111,15 +111,15 @@ uint64_t seed;
     }
 
     /* The checkpoint: flush dirty data pages AND make the log durable.
-	 * A correct checkpoint fsyncs the log (DB_FLUSH) so the NOSYNC
-	 * commits above are now genuinely on stable storage. */
+     * A correct checkpoint fsyncs the log (DB_FLUSH) so the NOSYNC
+     * commits above are now genuinely on stable storage. */
     if ((ret = env->txn_checkpoint(env, 0, 0, DB_FORCE)) != 0)
         return ret;
 
     /* Close the DB handle so its pages are flushed to the data file
-	 * (belt-and-braces: the committed data lives in the data file after
-	 * the checkpoint; recovery + the log are still the source of truth).
-	 * We do NOT clean-close the env -- the crash is abrupt. */
+     * (belt-and-braces: the committed data lives in the data file after
+     * the checkpoint; recovery + the log are still the source of truth).
+     * We do NOT clean-close the env -- the crash is abrupt. */
     (void)db->close(db, 0);
 
     SIM_CRASH_EXIT();

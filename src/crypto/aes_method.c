@@ -46,10 +46,10 @@ int __aes_setup(ENV *env, DB_CIPHER *db_cipher)
         return ret;
 #ifdef HAVE_CRYPTO_IPP
     /*
-	 * IPP AES encryption context size can only be obtained through this
-	 * function call, cannot directly declare IppsRijndael128Spec within
-	 * AES_CIPHER struct.
-	 */
+     * IPP AES encryption context size can only be obtained through this
+     * function call, cannot directly declare IppsRijndael128Spec within
+     * AES_CIPHER struct.
+     */
     if ((ipp_ret = ippsRijndael128GetSize(&ctx_size)) != ippStsNoErr) {
         __aes_err(env, (int)ipp_ret);
         return EAGAIN;
@@ -125,8 +125,8 @@ int __aes_decrypt(ENV *env, void *aes_data, void *iv, uint8_t *cipher, size_t ci
     }
 #else
     /*
-	 * Initialize the cipher
-	 */
+     * Initialize the cipher
+     */
     if ((ret = __db_cipherInit(&c, MODE_CBC, iv)) < 0) {
         __aes_err(env, ret);
         return EAGAIN;
@@ -165,14 +165,14 @@ int __aes_encrypt(ENV *env, void *aes_data, void *iv, uint8_t *data, size_t data
     if ((data_len % DB_AES_CHUNK) != 0)
         return EINVAL;
     /*
-	 * Generate the IV here.  We store it in a tmp IV because
-	 * the IV might be stored within the data we are encrypting
-	 * and so we will copy it over to the given location after
-	 * encryption is done.
-	 * We don't do this outside of there because some encryption
-	 * algorithms someone might add may not use IV's and we always
-	 * want on here.
-	 */
+     * Generate the IV here.  We store it in a tmp IV because
+     * the IV might be stored within the data we are encrypting
+     * and so we will copy it over to the given location after
+     * encryption is done.
+     * We don't do this outside of there because some encryption
+     * algorithms someone might add may not use IV's and we always
+     * want on here.
+     */
     if ((ret = __db_generate_iv(env, tmp_iv)) != 0)
         return ret;
 
@@ -185,8 +185,8 @@ int __aes_encrypt(ENV *env, void *aes_data, void *iv, uint8_t *data, size_t data
     }
 #else
     /*
-	 * Initialize the cipher
-	 */
+     * Initialize the cipher
+     */
     if ((ret = __db_cipherInit(&c, MODE_CBC, (char *)tmp_iv)) < 0) {
         __aes_err(env, ret);
         return EAGAIN;

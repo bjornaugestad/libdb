@@ -60,9 +60,9 @@ static int rep_nsites_preopen(void)
     dbenv->set_errfile(dbenv, NULL);
 
     /*
-	 * Touching any repmgr setting allocates the DB_REP handle without
-	 * attaching its shared region -- the pre-open state that crashed.
-	 */
+     * Touching any repmgr setting allocates the DB_REP handle without
+     * attaching its shared region -- the pre-open state that crashed.
+     */
     if ((ret = dbenv->repmgr_set_ack_policy(dbenv, DB_REPMGR_ACKS_ALL)) != 0) {
         printf("  (repmgr unavailable in this build: %s -- skipping "
                "case 1)\n",
@@ -110,9 +110,9 @@ static int cds_method_slots(const char *home)
     }
 
     /*
-	 * A CDS group cannot honor any of these, so an error is the correct
-	 * answer -- the point is that the call returns at all.
-	 */
+     * A CDS group cannot honor any of these, so an error is the correct
+     * answer -- the point is that the call returns at all.
+     */
     CHECK(txn->get_priority != NULL, "get_priority slot is NULL");
     CHECK(txn->set_priority != NULL, "set_priority slot is NULL");
     CHECK(txn->set_commit_token != NULL, "set_commit_token slot is NULL");

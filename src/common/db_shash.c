@@ -19,23 +19,23 @@
 uint32_t __db_tablesize(uint32_t n_buckets)
 {
     /*
-	 * We try to be clever about how big we make the hash tables.  Use a
-	 * prime number close to the "suggested" number of elements that will
-	 * be in the hash table.  Use 32 as the minimum hash table size.
-	 *
-	 * Ref: Sedgewick, Algorithms in C, "Hash Functions"
-	 *
-	 * Up to ~250,000 buckets, we use powers of 2.  After that, we slow
-	 * the rate of increase by half.  For each choice, we then use a
-	 * nearby prime number as the hash value.
-	 *
-	 * If a terabyte is the maximum cache we'll see, and we assume there
-	 * are 10 1K buckets on each hash chain, then 107374182 is the maximum
-	 * number of buckets we'll ever need.
-	 *
-	 * We don't use the obvious static data structure because some C
-	 * compilers (and I use the term loosely), can't handle them.
-	 */
+     * We try to be clever about how big we make the hash tables.  Use a
+     * prime number close to the "suggested" number of elements that will
+     * be in the hash table.  Use 32 as the minimum hash table size.
+     *
+     * Ref: Sedgewick, Algorithms in C, "Hash Functions"
+     *
+     * Up to ~250,000 buckets, we use powers of 2.  After that, we slow
+     * the rate of increase by half.  For each choice, we then use a
+     * nearby prime number as the hash value.
+     *
+     * If a terabyte is the maximum cache we'll see, and we assume there
+     * are 10 1K buckets on each hash chain, then 107374182 is the maximum
+     * number of buckets we'll ever need.
+     *
+     * We don't use the obvious static data structure because some C
+     * compilers (and I use the term loosely), can't handle them.
+     */
 #define HASH_SIZE(power, prime)                                                                    \
     {                                                                                              \
         if ((power) >= n_buckets)                                                                  \

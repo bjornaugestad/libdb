@@ -91,14 +91,14 @@ static void on_alarm(sig) int sig;
 static void clean_home()
 {
     /*
-	 * Remove EVERY artifact, not just *.db.  Queue extent files are named
-	 * __dbq.<db>.<n> and are NOT matched by *.db -- leaving them behind
-	 * makes the next run open an extent whose page LSNs are ahead of the
-	 * fresh log, which the engine correctly treats as a corrupt
-	 * environment (BDB2506 "file has LSN past end of log" ->
-	 * DB_RUNRECOVERY).  Same for the __db.reg / freezer files.
-	 * No rm -rf: an explicit list of the patterns this driver creates.
-	 */
+     * Remove EVERY artifact, not just *.db.  Queue extent files are named
+     * __dbq.<db>.<n> and are NOT matched by *.db -- leaving them behind
+     * makes the next run open an extent whose page LSNs are ahead of the
+     * fresh log, which the engine correctly treats as a corrupt
+     * environment (BDB2506 "file has LSN past end of log" ->
+     * DB_RUNRECOVERY).  Same for the __db.reg / freezer files.
+     * No rm -rf: an explicit list of the patterns this driver creates.
+     */
     (void)system("rm -f " HOME "/__db.* " HOME "/__dbq.* " HOME "/log.* " HOME "/*.db " HOME
                  "/DB_CONFIG 2>/dev/null");
     (void)system("mkdir -p " HOME);
@@ -185,10 +185,10 @@ static void btree_workload(dbenv) DB_ENV *dbenv;
     CHK_OK(txn->commit(txn, 0));
 
     /*
-	 * --- reverse splits: delete most of the keyspace under a txn so
-	 * pages merge and the tree collapses (__bam_rsplit, __bam_relink,
-	 * __db_pg_free).
-	 */
+     * --- reverse splits: delete most of the keyspace under a txn so
+     * pages merge and the tree collapses (__bam_rsplit, __bam_relink,
+     * __db_pg_free).
+     */
     CHK_OK(dbenv->txn_begin(dbenv, NULL, &txn, 0));
     for (i = 0; i < NRECS - 20; i++) {
         mkkey(kbuf, i);
@@ -203,9 +203,9 @@ static void btree_workload(dbenv) DB_ENV *dbenv;
     CHK_OK(txn->commit(txn, 0));
 
     /*
-	 * --- compaction with DB_FREE_SPACE: __db_merge, __db_pgno,
-	 * __db_pg_trunc, __db_realloc, __bam_irep.
-	 */
+     * --- compaction with DB_FREE_SPACE: __db_merge, __db_pgno,
+     * __db_pg_trunc, __db_realloc, __bam_irep.
+     */
     memset(&cdata, 0, sizeof(cdata));
     CHK_OK(dbenv->txn_begin(dbenv, NULL, &txn, 0));
     TRY(dbp->compact(dbp, txn, NULL, NULL, &cdata, DB_FREE_SPACE, NULL));
@@ -213,9 +213,9 @@ static void btree_workload(dbenv) DB_ENV *dbenv;
     CHK_OK(dbp->close(dbp, 0));
 
     /*
-	 * --- a DB_RENUMBER recno with a cursor parked on a shifting record,
-	 * under a CHILD txn: __bam_rcuradj (CURADJ_LOG requires a parent).
-	 */
+     * --- a DB_RENUMBER recno with a cursor parked on a shifting record,
+     * under a CHILD txn: __bam_rcuradj (CURADJ_LOG requires a parent).
+     */
     CHK_OK(db_create(&dbp, dbenv, 0));
     CHK_OK(dbp->set_flags(dbp, DB_RENUMBER));
     CHK_OK(dbp->set_pagesize(dbp, 512));
@@ -260,10 +260,10 @@ static void btree_workload(dbenv) DB_ENV *dbenv;
     CHK_OK(dbp->close(dbp, 0));
 
     /*
-	 * --- sub-databases inside one file: __bam_root + __crdel_metasub
-	 * (a named DB inside a container sets the tree root on the file meta
-	 * page).  Two subdbs so the second exercises the reuse arm.
-	 */
+     * --- sub-databases inside one file: __bam_root + __crdel_metasub
+     * (a named DB inside a container sets the tree root on the file meta
+     * page).  Two subdbs so the second exercises the reuse arm.
+     */
     CHK_OK(dbenv->txn_begin(dbenv, NULL, &txn, 0));
     CHK_OK(db_create(&sub1, dbenv, 0));
     CHK_OK(sub1->open(sub1, txn, "cov_subs.db", "sub1", DB_BTREE, DB_CREATE, 0600));
@@ -285,10 +285,10 @@ static void btree_workload(dbenv) DB_ENV *dbenv;
     CHK_OK(txn->commit(txn, 0));
 
     /*
-	 * --- off-page duplicates: a DUPSORT btree with many dups per key
-	 * grows an off-page dup tree (__bam_split on the dup tree,
-	 * __db_relink, and the __ham_chgpg analogue for btree).
-	 */
+     * --- off-page duplicates: a DUPSORT btree with many dups per key
+     * grows an off-page dup tree (__bam_split on the dup tree,
+     * __db_relink, and the __ham_chgpg analogue for btree).
+     */
     CHK_OK(db_create(&dbp, dbenv, 0));
     CHK_OK(dbp->set_flags(dbp, DB_DUP | DB_DUPSORT));
     CHK_OK(dbp->set_pagesize(dbp, 512));
@@ -407,9 +407,9 @@ static void hash_workload(dbenv) DB_ENV *dbenv;
     CHK_OK(dbp->close(dbp, 0));
 
     /*
-	 * --- a hash db with off-page duplicates, cursor-deleted under a
-	 * CHILD txn: __ham_curadj + __ham_chgpg.
-	 */
+     * --- a hash db with off-page duplicates, cursor-deleted under a
+     * CHILD txn: __ham_curadj + __ham_chgpg.
+     */
     CHK_OK(db_create(&dbp, dbenv, 0));
     CHK_OK(dbp->set_flags(dbp, DB_DUP | DB_DUPSORT));
     CHK_OK(dbp->set_pagesize(dbp, 512));
@@ -731,11 +731,11 @@ static int print_whole_log()
         return 0;
     }
     /*
-	 * Plain invocation prints every record in the log.  (Upstream BDB's
-	 * db_printlog has a -a "print all" flag; this fork's does not -- its
-	 * options are [-NrV] [-b file/offset] [-e file/offset] [-h home]
-	 * [-P password] -- and the default already prints everything.)
-	 */
+     * Plain invocation prints every record in the log.  (Upstream BDB's
+     * db_printlog has a -a "print all" flag; this fork's does not -- its
+     * options are [-NrV] [-b file/offset] [-e file/offset] [-h home]
+     * [-P password] -- and the default already prints everything.)
+     */
     (void)snprintf(cmd, sizeof(cmd), "%s -h %s > /dev/null 2>&1", util, HOME);
     rc = system(cmd);
     if (rc == 0) {
@@ -860,14 +860,14 @@ char *argv[];
     CHK_OK(dbenv->set_lg_max(dbenv, 10 * 1024 * 1024));
     CHK_OK(dbenv->set_cachesize(dbenv, 0, 16 * 1024 * 1024, 1));
     /*
-	 * This driver deliberately runs several thousand operations inside
-	 * single transactions (bulk inserts, a mass delete, compaction) to
-	 * force splits/merges/truncation, so the default lock and transaction
-	 * region sizing is not enough -- an under-sized lock region shows up
-	 * as ENOMEM from DB->open or DB->put partway through, which is a
-	 * harness sizing problem, not an engine one.  Size the regions for the
-	 * workload.
-	 */
+     * This driver deliberately runs several thousand operations inside
+     * single transactions (bulk inserts, a mass delete, compaction) to
+     * force splits/merges/truncation, so the default lock and transaction
+     * region sizing is not enough -- an under-sized lock region shows up
+     * as ENOMEM from DB->open or DB->put partway through, which is a
+     * harness sizing problem, not an engine one.  Size the regions for the
+     * workload.
+     */
     CHK_OK(dbenv->set_lk_max_locks(dbenv, 20000));
     CHK_OK(dbenv->set_lk_max_lockers(dbenv, 20000));
     CHK_OK(dbenv->set_lk_max_objects(dbenv, 20000));

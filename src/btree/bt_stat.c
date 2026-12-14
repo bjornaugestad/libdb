@@ -113,9 +113,9 @@ int __bam_stat(DBC *dbc, void *spp, uint32_t flags)
 #endif
 
     /*
-	 * Get the subdatabase metadata page if it's not the same as the
-	 * one we already have.
-	 */
+     * Get the subdatabase metadata page if it's not the same as the
+     * one we already have.
+     */
     write_meta = !F_ISSET(dbp, DB_AM_RDONLY) && (!MULTIVERSION(dbp) || dbc->txn != NULL);
 meta_only:
     if (meta == NULL || t->bt_meta != PGNO_BASE_MD || write_meta) {
@@ -154,12 +154,12 @@ meta_only:
     sp->bt_re_len = meta->re_len;
     sp->bt_re_pad = meta->re_pad;
     /*
-	 * Don't take the page number from the meta-data page -- that value is
-	 * only maintained in the primary database, we may have been called on
-	 * a subdatabase.  (Yes, I read the primary database meta-data page
-	 * earlier in this function, but I'm asking the underlying cache so the
-	 * code for the Hash and Btree methods is the same.)
-	 */
+     * Don't take the page number from the meta-data page -- that value is
+     * only maintained in the primary database, we may have been called on
+     * a subdatabase.  (Yes, I read the primary database meta-data page
+     * earlier in this function, but I'm asking the underlying cache so the
+     * code for the Hash and Btree methods is the same.)
+     */
     if ((ret = __memp_get_last_pgno(dbp->mpf, &pgno)) != 0)
         goto err;
     sp->bt_pagecnt = pgno + 1;
@@ -345,14 +345,14 @@ int __bam_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
             ++sp->bt_empty_pg;
 
         /*
-		 * If walking a recno tree, then each of these items is a key.
-		 * Otherwise, we're walking an off-page duplicate set.
-		 */
+         * If walking a recno tree, then each of these items is a key.
+         * Otherwise, we're walking an off-page duplicate set.
+         */
         if (dbp->type == DB_RECNO) {
             /*
-			 * Correct for deleted items in non-renumbering Recno
-			 * databases.
-			 */
+             * Correct for deleted items in non-renumbering Recno
+             * databases.
+             */
             if (F_ISSET(dbp, DB_AM_RENUMBER)) {
                 sp->bt_nkeys += top;
                 sp->bt_ndata += top;
@@ -464,13 +464,13 @@ int __bam_key_range(DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
     cp->csp->indx /= 2;
     for (sp = cp->sp; sp <= cp->csp; ++sp) {
         /*
-		 * At each level we know that pages greater than indx contain
-		 * keys greater than what we are looking for and those less
-		 * than indx are less than.  The one pointed to by indx may
-		 * have some less, some greater or even equal.  If indx is
-		 * equal to the number of entries, then the key is out of range
-		 * and everything is less.
-		 */
+         * At each level we know that pages greater than indx contain
+         * keys greater than what we are looking for and those less
+         * than indx are less than.  The one pointed to by indx may
+         * have some less, some greater or even equal.  If indx is
+         * equal to the number of entries, then the key is out of range
+         * and everything is less.
+         */
         if (sp->indx == 0)
             kp->greater += factor * (sp->entries - 1) / sp->entries;
         else if (sp->indx == sp->entries)
@@ -483,10 +483,10 @@ int __bam_key_range(DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
     }
 
     /*
-	 * If there was an exact match then assign 1 n'th to the key itself.
-	 * Otherwise that factor belongs to those greater than the key, unless
-	 * the key was out of range.
-	 */
+     * If there was an exact match then assign 1 n'th to the key itself.
+     * Otherwise that factor belongs to those greater than the key, unless
+     * the key was out of range.
+     */
     if (exact)
         kp->equal = factor;
     else {

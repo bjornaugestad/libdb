@@ -42,16 +42,16 @@ int __rep_update_grant(ENV *env, db_timespec *ts)
     timespecclear(&mytime);
 
     /*
-	 * Get current time, and add in the (skewed) lease duration
-	 * time to send the grant to the master.
-	 */
+     * Get current time, and add in the (skewed) lease duration
+     * time to send the grant to the master.
+     */
     __os_gettime(env, &mytime, 1);
     timespecadd(&mytime, &rep->lease_duration);
     REP_SYSTEM_LOCK(env);
     /*
-	 * If we are in an election, we cannot grant the lease.
-	 * We need to check under the region mutex.
-	 */
+     * If we are in an election, we cannot grant the lease.
+     * We need to check under the region mutex.
+     */
     if (IN_ELECTION(rep)) {
         REP_SYSTEM_UNLOCK(env);
         return 0;
@@ -62,9 +62,9 @@ int __rep_update_grant(ENV *env, db_timespec *ts)
     REP_SYSTEM_UNLOCK(env);
 
     /*
-	 * Send the LEASE_GRANT message with the current lease grant
-	 * no matter if we've actually extended the lease or not.
-	 */
+     * Send the LEASE_GRANT message with the current lease grant
+     * no matter if we've actually extended the lease or not.
+     */
     gi.msg_sec = (uint32_t)ts->tv_sec;
     gi.msg_nsec = (uint32_t)ts->tv_nsec;
 
@@ -72,9 +72,9 @@ int __rep_update_grant(ENV *env, db_timespec *ts)
         return ret;
     DB_INIT_DBT(lease_dbt, buf, len);
     /*
-	 * Don't send to the master if this site has zero priority because
-	 * our site cannot count toward the data being safe.
-	 */
+     * Don't send to the master if this site has zero priority because
+     * our site cannot count toward the data being safe.
+     */
     if ((master = rep->master_id) != DB_EID_INVALID && rep->priority > 0)
         (void)__rep_send_message(env, master, REP_LEASE_GRANT, &lp->max_perm_lsn, &lease_dbt, 0, 0);
     return 0;
@@ -98,8 +98,8 @@ int __rep_islease_granted(ENV *env)
     db_rep = env->rep_handle;
     rep = db_rep->region;
     /*
-	 * Get current time and compare against our granted lease.
-	 */
+     * Get current time and compare against our granted lease.
+     */
     timespecclear(&mytime);
     __os_gettime(env, &mytime, 1);
 
@@ -129,10 +129,10 @@ int __rep_lease_table_alloc(ENV *env, uint32_t nsites)
     renv = infop->primary;
     MUTEX_LOCK(env, renv->mtx_regenv);
     /*
-	 * If we have an old table from some other time, free it and
-	 * allocate ourselves a new one that is known to be for
-	 * the right number of sites.
-	 */
+     * If we have an old table from some other time, free it and
+     * allocate ourselves a new one that is known to be for
+     * the right number of sites.
+     */
     if (rep->lease_off != INVALID_ROFF) {
         __env_alloc_free(infop, R_ADDR(infop, rep->lease_off));
         rep->lease_off = INVALID_ROFF;
@@ -177,20 +177,20 @@ int __rep_lease_grant(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     le = NULL;
 
     /*
-	 * Get current time, and add in the (skewed) lease duration
-	 * time to send the grant to the master.
-	 */
+     * Get current time, and add in the (skewed) lease duration
+     * time to send the grant to the master.
+     */
     REP_SYSTEM_LOCK(env);
     __rep_find_entry(env, rep, eid, &le);
     /*
-	 * We either get back this site's entry, or an empty entry
-	 * that we need to initialize.
-	 */
+     * We either get back this site's entry, or an empty entry
+     * that we need to initialize.
+     */
     DB_ASSERT(env, le != NULL);
     /*
-	 * Update the entry if it is an empty entry or if the new
-	 * lease grant is a later start time than the current one.
-	 */
+     * Update the entry if it is an empty entry or if the new
+     * lease grant is a later start time than the current one.
+     */
     VPRINT(env, (env, DB_VERB_REP_LEASE, "lease_grant: grant msg time %lu %lu",
                  (u_long)msg_time.tv_sec, (u_long)msg_time.tv_nsec));
     if (le->eid == DB_EID_INVALID || timespeccmp(&msg_time, &le->start_time, >)) {
@@ -205,12 +205,12 @@ int __rep_lease_grant(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
                      (u_long)rep->lease_duration.tv_sec, (u_long)rep->lease_duration.tv_nsec));
     }
     /*
-	 * Only update the lease table with a larger LSN value
-	 * than the previous entry. This handles the case of a
-	 * lagging record with a later start time, which is
-	 * sometimes possible when a failed lease check resends
-	 * the last permanent record.
-	 */
+     * Only update the lease table with a larger LSN value
+     * than the previous entry. This handles the case of a
+     * lagging record with a later start time, which is
+     * sometimes possible when a failed lease check resends
+     * the last permanent record.
+     */
     if (LOG_COMPARE(&rp->lsn, &le->lease_lsn) > 0) {
         le->lease_lsn = rp->lsn;
         VPRINT(env, (env, DB_VERB_REP_LEASE, "lease_grant: eid %d, lease_lsn [%lu][%lu]", le->eid,
@@ -235,9 +235,9 @@ static void __rep_find_entry(ENV *env, REP *rep, int eid, REP_LEASE_ENTRY **lep)
     for (i = 0; i < rep->config_nsites; i++) {
         le = &table[i];
         /*
-		 * Find either the one that matches the client's
-		 * EID or the first empty one.
-		 */
+         * Find either the one that matches the client's
+         * EID or the first empty one.
+         */
         if (le->eid == eid || le->eid == DB_EID_INVALID) {
             *lep = le;
             return;
@@ -281,9 +281,9 @@ int __rep_lease_check(ENV *env, int refresh)
     rep->stat.st_lease_chk++;
 #endif
     /*
-	 * Set the maximum number of retries to be 2x the lease timeout
-	 * so that if a site is waiting to sync, it has a chance to do so.
-	 */
+     * Set the maximum number of retries to be 2x the lease timeout
+     * so that if a site is waiting to sync, it has a chance to do so.
+     */
     max_tries = (int)(rep->lease_timeout / (LEASE_REFRESH_USEC / 2));
     if (max_tries < LEASE_REFRESH_MIN)
         max_tries = LEASE_REFRESH_MIN;
@@ -301,11 +301,11 @@ retry:
     for (i = 0, valid_leases = 0; i < rep->config_nsites && valid_leases < min_leases; i++) {
         le = &table[i];
         /*
-		 * Count this lease as valid if:
-		 * - It is a valid entry (has an EID).
-		 * - The lease has not expired.
-		 * - The LSN is up to date.
-		 */
+         * Count this lease as valid if:
+         * - It is a valid entry (has an EID).
+         * - The lease has not expired.
+         * - The LSN is up to date.
+         */
         if (le->eid != DB_EID_INVALID) {
             VPRINT(env,
                    (env, DB_VERB_REP_LEASE, "lease_check: valid %lu eid %d, lease_lsn [%lu][%lu]",
@@ -321,8 +321,8 @@ retry:
     REP_SYSTEM_UNLOCK(env);
 
     /*
-	 * Now see if we have enough.
-	 */
+     * Now see if we have enough.
+     */
     VPRINT(env, (env, DB_VERB_REP_LEASE, "valid %lu, min %lu", (u_long)valid_leases,
                  (u_long)min_leases));
     if (valid_leases < min_leases) {
@@ -333,19 +333,19 @@ retry:
             ret = DB_REP_LEASE_EXPIRED;
         else {
             /*
-			 * If we are successful, we need to recheck the leases
-			 * because the lease grant messages may have raced with
-			 * the PERM acknowledgement.  Give the grant messages
-			 * a chance to arrive and be processed.
-			 */
+             * If we are successful, we need to recheck the leases
+             * because the lease grant messages may have raced with
+             * the PERM acknowledgement.  Give the grant messages
+             * a chance to arrive and be processed.
+             */
             if (((tries % 10) == 5 && (ret = __rep_lease_refresh(env)) == 0) || (tries % 10) != 5) {
                 /*
-				 * If we were successful sending, but
-				 * not in racing the message threads,
-				 * then yield the processor so that
-				 * the message threads get a chance
-				 * to run.
-				 */
+                 * If we were successful sending, but
+                 * not in racing the message threads,
+                 * then yield the processor so that
+                 * the message threads get a chance
+                 * to run.
+                 */
                 if (tries > 0)
                     __os_yield(env, 0, LEASE_REFRESH_USEC);
                 tries++;
@@ -387,12 +387,12 @@ int __rep_lease_refresh(ENV *env)
     memset(&rec, 0, sizeof(rec));
     memset(&lsn, 0, sizeof(lsn));
     /*
-	 * Use __rep_log_backup to find the last PERM record.
-	 */
+     * Use __rep_log_backup to find the last PERM record.
+     */
     if ((ret = __rep_log_backup(env, logc, &lsn, REP_REC_PERM)) != 0) {
         /*
-		 * If there is no PERM record, then we get DB_NOTFOUND.
-		 */
+         * If there is no PERM record, then we get DB_NOTFOUND.
+         */
         if (ret == DB_NOTFOUND)
             ret = 0;
         goto err;
@@ -433,10 +433,10 @@ int __rep_lease_expire(ENV *env)
     if (rep->lease_off != INVALID_ROFF) {
         table = R_ADDR(infop, rep->lease_off);
         /*
-		 * Expire all leases forcibly.  We are guaranteed that the
-		 * start_time for all leases are not in the future.  Therefore,
-		 * set the end_time to the start_time.
-		 */
+         * Expire all leases forcibly.  We are guaranteed that the
+         * start_time for all leases are not in the future.  Therefore,
+         * set the end_time to the start_time.
+         */
         for (i = 0; i < rep->config_nsites; i++) {
             le = &table[i];
             le->end_time = le->start_time;
@@ -464,14 +464,14 @@ db_timeout_t __rep_lease_waittime(ENV *env)
     exptime = rep->grant_expire;
     to = 0;
     /*
-	 * If the lease has never been granted, we must wait a full
-	 * lease timeout because we could be freshly rebooted after
-	 * a crash and a lease could be granted from a previous
-	 * incarnation of this client.  However, if the lease has never
-	 * been granted, and this client has already waited a full
-	 * lease timeout, we know our lease cannot be granted and there
-	 * is no need to wait again.
-	 */
+     * If the lease has never been granted, we must wait a full
+     * lease timeout because we could be freshly rebooted after
+     * a crash and a lease could be granted from a previous
+     * incarnation of this client.  However, if the lease has never
+     * been granted, and this client has already waited a full
+     * lease timeout, we know our lease cannot be granted and there
+     * is no need to wait again.
+     */
     RPRINT(env, (env, DB_VERB_REP_LEASE, "wait_time: grant_expire %lu %lu lease_to %lu",
                  (u_long)exptime.tv_sec, (u_long)exptime.tv_nsec, (u_long)rep->lease_timeout));
     if (!timespecisset(&exptime)) {
@@ -484,10 +484,10 @@ db_timeout_t __rep_lease_waittime(ENV *env)
                      (u_long)exptime.tv_nsec));
         if (timespeccmp(&mytime, &exptime, <=)) {
             /*
-			 * If the current time is before the grant expiration
-			 * compute the difference and return remaining grant
-			 * time.
-			 */
+             * If the current time is before the grant expiration
+             * compute the difference and return remaining grant
+             * time.
+             */
             timespecsub(&exptime, &mytime);
             DB_TIMESPEC_TO_TIMEOUT(to, &exptime, 1);
         }

@@ -38,9 +38,9 @@ int __env_failchk_pp(DB_ENV *dbenv, uint32_t flags)
     ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->failchk");
 
     /*
-	 * ENV->failchk requires self and is-alive functions.  We
-	 * have a default self function, but no is-alive function.
-	 */
+     * ENV->failchk requires self and is-alive functions.  We
+     * have a default self function, but no is-alive function.
+     */
     if (!ALIVE_ON(env)) {
         __db_errx(env, DB_STR("1503", "DB_ENV->failchk requires DB_ENV->is_alive be configured"));
         return EINVAL;
@@ -53,12 +53,12 @@ int __env_failchk_pp(DB_ENV *dbenv, uint32_t flags)
     FAILCHK_THREAD(env, ip); /* mark as failchk thread */
     ret = __env_failchk_int(dbenv);
     /*
-	 * Clear the failchk marker so ENV_LEAVE retires the slot normally.
-	 * ENV_ENTER/ENV_LEAVE preserve THREAD_FAILCHK across the nested
-	 * enters that the cleanup path (e.g. __dbreg_log_close -> __log_put)
-	 * performs, so this thread is still marked THREAD_FAILCHK here; undo
-	 * it explicitly since this is the frame that owns the marker.
-	 */
+     * Clear the failchk marker so ENV_LEAVE retires the slot normally.
+     * ENV_ENTER/ENV_LEAVE preserve THREAD_FAILCHK across the nested
+     * enters that the cleanup path (e.g. __dbreg_log_close -> __log_put)
+     * performs, so this thread is still marked THREAD_FAILCHK here; undo
+     * it explicitly since this is the frame that owns the marker.
+     */
     if (ip != NULL && ip->dbth_state == THREAD_FAILCHK)
         ip->dbth_state = THREAD_ACTIVE;
     ENV_LEAVE(env, ip);
@@ -79,9 +79,9 @@ int __env_failchk_int(DB_ENV *dbenv)
     F_SET(dbenv, DB_ENV_FAILCHK);
 
     /*
-	 * We check for dead threads in the API first as this would be likely
-	 * to hang other things we try later, like locks and transactions.
-	 */
+     * We check for dead threads in the API first as this would be likely
+     * to hang other things we try later, like locks and transactions.
+     */
     if ((ret = __env_in_api(env)) != 0)
         goto err;
 
@@ -133,11 +133,11 @@ size_t __env_thread_size(ENV *env, size_t other_alloc)
     } else if (max == 0 && ALIVE_ON(env)) {
         if ((max = dbenv->tx_init) == 0) {
             /*
-			 * They want thread tracking, but don't say how much.
-			 * Arbitrarily assume 1/10 of the remaining memory
-			 * or at least 100.  We just use this to size
-			 * the hash table.
-			 */
+             * They want thread tracking, but don't say how much.
+             * Arbitrarily assume 1/10 of the remaining memory
+             * or at least 100.  We just use this to size
+             * the hash table.
+             */
             if (dbenv->memory_max != 0)
                 max = (uint32_t)(((dbenv->memory_max - other_alloc) / 10) / sizeof(DB_THREAD_INFO));
             if (max < 100)
@@ -145,9 +145,9 @@ size_t __env_thread_size(ENV *env, size_t other_alloc)
         }
     }
     /*
-	 * Set the number of buckets to be 1/8th the number of
-	 * thread control blocks.  This is rather arbitrary.
-	 */
+     * Set the number of buckets to be 1/8th the number of
+     * thread control blocks.  This is rather arbitrary.
+     */
     dbenv->thr_max = max;
     if (max != 0)
         size += __env_alloc_size(sizeof(DB_HASHTAB) * __db_tablesize(max / 8));
@@ -167,9 +167,9 @@ size_t __env_thread_max(ENV *env)
     dbenv = env->dbenv;
 
     /*
-	 * Allocate space for thread info blocks.  Max is only advisory,
-	 * so we allocate 25% more.
-	 */
+     * Allocate space for thread info blocks.  Max is only advisory,
+     * so we allocate 25% more.
+     */
     if (dbenv->thr_max > dbenv->thr_init) {
         size = dbenv->thr_max - dbenv->thr_init;
         size += size / 4;
@@ -386,14 +386,14 @@ int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
     dbenv->thread_id(dbenv, &id.pid, &id.tid);
 
     /*
-	 * Hashing of thread ids.  This is simple but could be replaced with
-	 * something more expensive if needed.
-	 */
+     * Hashing of thread ids.  This is simple but could be replaced with
+     * something more expensive if needed.
+     */
 #ifdef HAVE_SIMPLE_THREAD_TYPE
     /*
-	 * A thread ID may be a pointer, so explicitly cast to a pointer of
-	 * the appropriate size before doing the bitwise XOR.
-	 */
+     * A thread ID may be a pointer, so explicitly cast to a pointer of
+     * the appropriate size before doing the bitwise XOR.
+     */
     indx = (uint32_t)((uintptr_t)id.pid ^ (uintptr_t)id.tid);
 #else
     indx = __ham_func5(NULL, &id.tid, sizeof(id.tid));
@@ -418,9 +418,9 @@ int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
     }
 
     /*
-	 * If ipp is not null,  return the thread control block if found.
-	 * Check to ensure the thread of control has been registered.
-	 */
+     * If ipp is not null,  return the thread control block if found.
+     * Check to ensure the thread of control has been registered.
+     */
     if (state == THREAD_VERIFY) {
         DB_ASSERT(env, ip != NULL && ip->dbth_state != THREAD_OUT);
         if (ipp != NULL) {
@@ -440,11 +440,11 @@ int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
         MUTEX_LOCK(env, renv->mtx_regenv);
 
         /*
-		 * If we are passed the specified max, try to reclaim one from
-		 * our queue.  If failcheck has marked the slot not in use, we
-		 * can take it, otherwise we must call is_alive before freeing
-		 * it.
-		 */
+         * If we are passed the specified max, try to reclaim one from
+         * our queue.  If failcheck has marked the slot not in use, we
+         * can take it, otherwise we must call is_alive before freeing
+         * it.
+         */
         if (thread->thr_count >= thread->thr_max) {
             SH_TAILQ_FOREACH(ip, &htab[indx], dbth_links, __db_thread_info)
             if (ip->dbth_state == THREAD_SLOT_NOT_IN_USE ||
@@ -462,11 +462,11 @@ int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
         if ((ret = __env_alloc(infop, sizeof(DB_THREAD_INFO), &ip)) == 0) {
             memset(ip, 0, sizeof(*ip));
             /*
-			 * This assumes we can link atomically since we do
-			 * no locking here.  We never use the backpointer
-			 * so we only need to be able to write an offset
-			 * atomically.
-			 */
+             * This assumes we can link atomically since we do
+             * no locking here.  We never use the backpointer
+             * so we only need to be able to write an offset
+             * atomically.
+             */
             SH_TAILQ_INSERT_HEAD(&htab[indx], ip, dbth_links, __db_thread_info);
             ip->dbth_pincount = 0;
             ip->dbth_pinmax = PINMAX;
@@ -481,13 +481,13 @@ init:
         MUTEX_UNLOCK(env, renv->mtx_regenv);
     } else if (state == THREAD_ACTIVE && ip->dbth_state == THREAD_FAILCHK)
         /*
-		 * A nested ENV_ENTER by the failchk thread (e.g. the failchk
-		 * cleanup path logging through __log_put) must not downgrade
-		 * the THREAD_FAILCHK marker to THREAD_ACTIVE: the mutex-destroy
-		 * code relies on it to recover a dead process's mutex in place
-		 * instead of returning a hard EBUSY.  No-op for normal threads,
-		 * whose state is never THREAD_FAILCHK.
-		 */
+         * A nested ENV_ENTER by the failchk thread (e.g. the failchk
+         * cleanup path logging through __log_put) must not downgrade
+         * the THREAD_FAILCHK marker to THREAD_ACTIVE: the mutex-destroy
+         * code relies on it to recover a dead process's mutex in place
+         * instead of returning a hard EBUSY.  No-op for normal threads,
+         * whose state is never THREAD_FAILCHK.
+         */
         ; /* preserve THREAD_FAILCHK */
     else
         ip->dbth_state = state;

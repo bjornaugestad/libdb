@@ -106,9 +106,9 @@ int b_load(int argc, char *argv[])
 
 #if DB_VERSION_MAJOR < 3 || DB_VERSION_MAJOR == 3 && DB_VERSION_MINOR < 1
     /*
-	 * DB versions prior to 3.1.17 didn't have off-page duplicates, so
-	 * this test can run forever.
-	 */
+     * DB versions prior to 3.1.17 didn't have off-page duplicates, so
+     * this test can run forever.
+     */
     if (duplicate)
         return 0;
 #endif

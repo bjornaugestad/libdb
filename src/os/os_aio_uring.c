@@ -159,9 +159,9 @@ int max, wait;
         rec = io_uring_cqe_get_data(cqe);
         if (rec != NULL) {
             /*
-			 * cqe->res is the byte count (>= 0) or a negative
-			 * errno; a short transfer is treated as an I/O error.
-			 */
+             * cqe->res is the byte count (>= 0) or a negative
+             * errno; a short transfer is treated as an I/O error.
+             */
             if (cqe->res < 0)
                 ret = -cqe->res;
             else

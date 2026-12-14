@@ -82,20 +82,20 @@ int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *e
     BT_STK_CLR(cp);
 
     /*
-	 * There are several ways we search a btree tree.  The flags argument
-	 * specifies if we're acquiring read or write locks and if we are
-	 * locking pairs of pages.  In addition, if we're adding or deleting
-	 * an item, we have to lock the entire tree, regardless.  See btree.h
-	 * for more details.
-	 *
-	 * If write-locking pages, we need to know whether or not to acquire a
-	 * write lock on a page before getting it.  This depends on how deep it
-	 * is in tree, which we don't know until we acquire the root page.  So,
-	 * if we need to lock the root page we may have to upgrade it later,
-	 * because we won't get the correct lock initially.
-	 *
-	 * Retrieve the root page.
-	 */
+     * There are several ways we search a btree tree.  The flags argument
+     * specifies if we're acquiring read or write locks and if we are
+     * locking pairs of pages.  In addition, if we're adding or deleting
+     * an item, we have to lock the entire tree, regardless.  See btree.h
+     * for more details.
+     *
+     * If write-locking pages, we need to know whether or not to acquire a
+     * write lock on a page before getting it.  This depends on how deep it
+     * is in tree, which we don't know until we acquire the root page.  So,
+     * if we need to lock the root page we may have to upgrade it later,
+     * because we won't get the correct lock initially.
+     *
+     * Retrieve the root page.
+     */
 
     if ((ret = __bam_get_root(dbc, PGNO_INVALID, stop, flags, &stack)) != 0)
         goto done;
@@ -106,17 +106,17 @@ int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *e
 
     BT_STK_CLR(cp);
     /*
-	 * If appending to the tree, set the record number now -- we have the
-	 * root page locked.
-	 *
-	 * Delete only deletes exact matches, read only returns exact matches.
-	 * Note, this is different from __bam_search(), which returns non-exact
-	 * matches for read.
-	 *
-	 * The record may not exist.  We can only return the correct location
-	 * for the record immediately after the last record in the tree, so do
-	 * a fast check now.
-	 */
+     * If appending to the tree, set the record number now -- we have the
+     * root page locked.
+     *
+     * Delete only deletes exact matches, read only returns exact matches.
+     * Note, this is different from __bam_search(), which returns non-exact
+     * matches for read.
+     *
+     * The record may not exist.  We can only return the correct location
+     * for the record immediately after the last record in the tree, so do
+     * a fast check now.
+     */
     total = RE_NREC(h);
     if (LF_ISSET(SR_APPEND)) {
         *exactp = 0;
@@ -129,13 +129,13 @@ int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *e
             *exactp = 0;
             if (!LF_ISSET(SR_PAST_EOF) || recno > total + 1) {
                 /*
-				 * Keep the page locked for serializability.
-				 *
-				 * XXX
-				 * This leaves the root page locked, which will
-				 * eliminate any concurrency.  A possible fix
-				 * would be to lock the last leaf page instead.
-				 */
+                 * Keep the page locked for serializability.
+                 *
+                 * XXX
+                 * This leaves the root page locked, which will
+                 * eliminate any concurrency.  A possible fix
+                 * would be to lock the last leaf page instead.
+                 */
                 ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
                 if ((t_ret = __TLPUT(dbc, lock)) != 0 && ret == 0)
                     ret = t_ret;
@@ -147,11 +147,11 @@ int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *e
     }
 
     /*
-	 * !!!
-	 * Record numbers in the tree are 0-based, but the recno is
-	 * 1-based.  All of the calculations below have to take this
-	 * into account.
-	 */
+     * !!!
+     * Record numbers in the tree are 0-based, but the recno is
+     * 1-based.  All of the calculations below have to take this
+     * into account.
+     */
     for (total = 0;;) {
         switch (TYPE(h)) {
         case P_LBTREE:
@@ -167,9 +167,9 @@ int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *e
             }
             recno -= total;
             /*
-			 * There may be logically deleted records on the page.
-			 * If there are enough, the record may not exist.
-			 */
+             * There may be logically deleted records on the page.
+             * If there are enough, the record may not exist.
+             */
             if (TYPE(h) == P_LBTREE) {
                 adjust = P_INDX;
                 deloffset = O_INDX;
@@ -229,9 +229,9 @@ enter:
 get_prev:
                 DB_ASSERT(env, LF_ISSET(SR_NEXT));
                 /*
-				 * We have a NEXT tree, now add the sub tree
-				 * that points gets to the previous page.
-				 */
+                 * We have a NEXT tree, now add the sub tree
+                 * that points gets to the previous page.
+                 */
                 cp->csp++;
                 indx = cp->sp->indx - 1;
                 h = cp->sp->page;
@@ -288,14 +288,14 @@ get_prev:
                 goto err;
         } else if (LF_ISSET(SR_NEXT)) {
             /*
-			 * For RECNO if we are doing a NEXT search the
-			 * search recno is the one we are looking for
-			 * but we want to keep the stack from the spanning
-			 * node on down.  We only know we have the spanning
-			 * node when its child's index is 0, so save
-			 * each node and discard the tree when we find out
-			 * its not needed.
-			 */
+             * For RECNO if we are doing a NEXT search the
+             * search recno is the one we are looking for
+             * but we want to keep the stack from the spanning
+             * node on down.  We only know we have the spanning
+             * node when its child's index is 0, so save
+             * each node and discard the tree when we find out
+             * its not needed.
+             */
             if (indx != 0 && cp->sp->page != NULL) {
                 BT_STK_POP(cp);
                 if ((ret = __bam_stkrel(dbc, STK_NOLOCK)) != 0)
@@ -311,10 +311,10 @@ lock_next:
                 goto err;
         } else {
             /*
-			 * Decide if we want to return a pointer to the next
-			 * page in the stack.  If we do, write lock it and
-			 * never unlock it.
-			 */
+             * Decide if we want to return a pointer to the next
+             * page in the stack.  If we do, write lock it and
+             * never unlock it.
+             */
             if ((LF_ISSET(SR_PARENT) && (uint8_t)(stop + 1) >= (uint8_t)(LEVEL(h) - 1)) ||
                 (LEVEL(h) - 1) == LEAFLEVEL)
                 stack = 1;
@@ -328,10 +328,10 @@ lock_next:
                 get_mode = DB_MPOOL_DIRTY;
             if ((ret = __db_lget(dbc, LCK_COUPLE_ALWAYS, pg, lock_mode, 0, &lock)) != 0) {
                 /*
-				 * If we fail, discard the lock we held.  This
-				 * is OK because this only happens when we are
-				 * descending the tree holding read-locks.
-				 */
+                 * If we fail, discard the lock we held.  This
+                 * is OK because this only happens when we are
+                 * descending the tree holding read-locks.
+                 */
                 (void)__LPUT(dbc, lock);
                 goto err;
             }

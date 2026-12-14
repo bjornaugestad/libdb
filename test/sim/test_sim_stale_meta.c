@@ -96,7 +96,7 @@ int *out_reopen_ok;
 
     __db_sim_activate(seed);
     /* Arm stale reads so the presnapshot hook records prior meta bytes
-	 * on every overwrite.  No corrupt/torn/enospc (other scenarios). */
+     * on every overwrite.  No corrupt/torn/enospc (other scenarios). */
     __db_sim_io_stale_enable(350);
 
     for (i = 0; i < NKEYS; i++) {
@@ -109,7 +109,7 @@ int *out_reopen_ok;
         data.size = (uint32_t)strlen(vbuf) + 1;
         (void)db->put(db, NULL, &key, &data, 0);
         /* Periodic sync rewrites the meta page (last-pgno moves as the
-		 * file grows), snapshotting its prior version each time. */
+         * file grows), snapshotting its prior version each time. */
         if ((i % 50) == 49)
             (void)db->sync(db, 0);
     }
@@ -149,7 +149,7 @@ char *argv[];
     }
 
     /* Reopen COLD with stale reads armed so cold reads (incl. the meta
-	 * page) can return a prior version from the ring. */
+     * page) can return a prior version from the ring. */
     if ((ret = db_env_create(&env, 0)) != 0)
         return EXIT_FAILURE;
     (void)env->set_cachesize(env, 0, 48 * 1024, 1);
@@ -165,7 +165,7 @@ char *argv[];
     (void)db->set_pagesize(db, PGSIZE);
     if ((ret = db->open(db, NULL, DBFILE, NULL, DB_BTREE, 0, 0664)) != 0) {
         /* A stale meta page fails the checksum/LSN at open -- caught
-		 * cleanly, never silent.  A clean PASS. */
+         * cleanly, never silent.  A clean PASS. */
         stale_fired = __db_sim_fault_count(DB_SIM_FC_STALE);
         printf("test_sim_stale_meta: stale meta page caught at open "
                "(clean error: %s); stale reads fired=%lu (seed 0x%llx)\n",

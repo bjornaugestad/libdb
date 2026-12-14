@@ -68,15 +68,15 @@ uint32_t __db_cursor_part(DB *dbp)
 
 #ifdef HAVE_SIMPLE_THREAD_TYPE
     /*
-	 * A db_threadid_t is a scalar (typically pthread_t, i.e. an address):
-	 * hash it directly.
-	 */
+     * A db_threadid_t is a scalar (typically pthread_t, i.e. an address):
+     * hash it directly.
+     */
     return (DB_CURSOR_PART_HASH(tid));
 #else
     /*
-	 * A db_threadid_t is a struct: fold its bytes first.  __ham_func5 is
-	 * the same hash the thread-info table itself uses for this case.
-	 */
+     * A db_threadid_t is a struct: fold its bytes first.  __ham_func5 is
+     * the same hash the thread-info table itself uses for this case.
+     */
     return (DB_CURSOR_PART_HASH(__ham_func5(NULL, &tid, sizeof(tid))));
 #endif
 }
@@ -127,24 +127,24 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
     cqp = &dbp->cq_parts[part];
 
     /*
-	 * If dbcp is non-NULL it is assumed to point to an area to initialize
-	 * as a cursor.
-	 *
-	 * Take one from the free list if it's available.  Take only the
-	 * right type.  With off page dups we may have different kinds
-	 * of cursors on the queue for a single database.
-	 */
+     * If dbcp is non-NULL it is assumed to point to an area to initialize
+     * as a cursor.
+     *
+     * Take one from the free list if it's available.  Take only the
+     * right type.  With off page dups we may have different kinds
+     * of cursors on the queue for a single database.
+     */
 #ifndef HAVE_NO_DB_REFCOUNT
     /*
-	 * If this DBP is being logged then refcount the log filename
-	 * relative to this transaction. We do this here under dbp->mutex,
-	 * which protects the refcount (the cursor queues have their own
-	 * per-partition mutexes).  We want to avoid calling the function if
-	 * the transaction handle has a shared parent locker or we are
-	 * duplicating a cursor.  This includes the case of creating an off
-	 * page duplicate cursor.  If we knew this cursor will not be used in
-	 * an update, we could avoid this, but we don't have that information.
-	 */
+     * If this DBP is being logged then refcount the log filename
+     * relative to this transaction. We do this here under dbp->mutex,
+     * which protects the refcount (the cursor queues have their own
+     * per-partition mutexes).  We want to avoid calling the function if
+     * the transaction handle has a shared parent locker or we are
+     * duplicating a cursor.  This includes the case of creating an off
+     * page duplicate cursor.  If we knew this cursor will not be used in
+     * an update, we could avoid this, but we don't have that information.
+     */
     if (IS_REAL_TXN(txn) && !LF_ISSET(DBC_OPD | DBC_DUPLICATE) && !F_ISSET(dbp, DB_AM_RECOVER) &&
         dbp->log_filename != NULL && !IS_REP_CLIENT(env) &&
         !(__db_fname_cache() && __txn_fname_recorded(env, txn, dbp->log_filename))) {
@@ -179,15 +179,15 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
         /* Set up locking information. */
         if (LOCKING_ON(env)) {
             /*
-			 * If we are not threaded, we share a locker ID among
-			 * all cursors opened in the environment handle,
-			 * allocating one if this is the first cursor.
-			 *
-			 * This relies on the fact that non-threaded DB handles
-			 * always have non-threaded environment handles, since
-			 * we set DB_THREAD on DB handles created with threaded
-			 * environment handles.
-			 */
+             * If we are not threaded, we share a locker ID among
+             * all cursors opened in the environment handle,
+             * allocating one if this is the first cursor.
+             *
+             * This relies on the fact that non-threaded DB handles
+             * always have non-threaded environment handles, since
+             * we set DB_THREAD on DB handles created with threaded
+             * environment handles.
+             */
             if (!DB_IS_THREADED(dbp)) {
                 if (env->env_lref == NULL) {
                     if ((ret = __lock_id(env, NULL, &env->env_lref)) != 0)
@@ -198,18 +198,18 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
             }
 
             /*
-			 * In CDB, secondary indices should share a lock file
-			 * ID with the primary;  otherwise we're susceptible
-			 * to deadlocks.  We also use __db_cursor_int rather
-			 * than __db_cursor to create secondary update cursors
-			 * in c_put and c_del; these won't acquire a new lock.
-			 *
-			 * !!!
-			 * Since this is in the one-time cursor allocation
-			 * code, we need to be sure to destroy, not just
-			 * close, all cursors in the secondary when we
-			 * associate.
-			 */
+             * In CDB, secondary indices should share a lock file
+             * ID with the primary;  otherwise we're susceptible
+             * to deadlocks.  We also use __db_cursor_int rather
+             * than __db_cursor to create secondary update cursors
+             * in c_put and c_del; these won't acquire a new lock.
+             *
+             * !!!
+             * Since this is in the one-time cursor allocation
+             * code, we need to be sure to destroy, not just
+             * close, all cursors in the secondary when we
+             * associate.
+             */
             if (CDB_LOCKING(env) && F_ISSET(dbp, DB_AM_SECONDARY))
                 memcpy(dbc->lock.fileid, dbp->s_primary->fileid, DB_FILE_ID_LEN);
             else
@@ -218,11 +218,11 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
             if (CDB_LOCKING(env)) {
                 if (F_ISSET(env->dbenv, DB_ENV_CDB_ALLDB)) {
                     /*
-					 * If we are doing a single lock per
-					 * environment, set up the global
-					 * lock object just like we do to
-					 * single thread creates.
-					 */
+                     * If we are doing a single lock per
+                     * environment, set up the global
+                     * lock object just like we do to
+                     * single thread creates.
+                     */
                     DB_ASSERT(env, sizeof(db_pgno_t) == sizeof(uint32_t));
                     dbc->lock_dbt.size = sizeof(uint32_t);
                     dbc->lock_dbt.data = &dbc->lock.pgno;
@@ -281,11 +281,11 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
     dbc->txn_cursors.tqe_prev = NULL;
 
     /*
-	 * If the DB handle is not threaded, there is one locker ID for the
-	 * whole environment.  There should only one family transaction active
-	 * as well.  This doesn't apply to CDS group transactions, where the
-	 * cursor can simply use the transaction's locker directly.
-	 */
+     * If the DB handle is not threaded, there is one locker ID for the
+     * whole environment.  There should only one family transaction active
+     * as well.  This doesn't apply to CDS group transactions, where the
+     * cursor can simply use the transaction's locker directly.
+     */
     if (!CDB_LOCKING(env) && txn != NULL && F_ISSET(txn, TXN_FAMILY) &&
         (F_ISSET(dbc, DBC_OWN_LID) || dbc->lref == NULL || envlid)) {
         if (LOCKING_ON(env)) {
@@ -305,26 +305,26 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
         dbc->locker = txn->locker;
     else if (LOCKING_ON(env)) {
         /*
-		 * There are certain cases in which we want to create a
-		 * new cursor with a particular locker ID that is known
-		 * to be the same as (and thus not conflict with) an
-		 * open cursor.
-		 *
-		 * The most obvious case is cursor duplication;  when we
-		 * call DBC->dup or __dbc_idup, we want to use the original
-		 * cursor's locker ID.
-		 *
-		 * Another case is when updating secondary indices.  Standard
-		 * CDB locking would mean that we might block ourself:  we need
-		 * to open an update cursor in the secondary while an update
-		 * cursor in the primary is open, and when the secondary and
-		 * primary are subdatabases or we're using env-wide locking,
-		 * this is disastrous.
-		 *
-		 * In these cases, our caller will pass a nonzero locker
-		 * ID into this function.  Use this locker ID instead of
-		 * the default as the locker ID for our new cursor.
-		 */
+         * There are certain cases in which we want to create a
+         * new cursor with a particular locker ID that is known
+         * to be the same as (and thus not conflict with) an
+         * open cursor.
+         *
+         * The most obvious case is cursor duplication;  when we
+         * call DBC->dup or __dbc_idup, we want to use the original
+         * cursor's locker ID.
+         *
+         * Another case is when updating secondary indices.  Standard
+         * CDB locking would mean that we might block ourself:  we need
+         * to open an update cursor in the secondary while an update
+         * cursor in the primary is open, and when the secondary and
+         * primary are subdatabases or we're using env-wide locking,
+         * this is disastrous.
+         *
+         * In these cases, our caller will pass a nonzero locker
+         * ID into this function.  Use this locker ID instead of
+         * the default as the locker ID for our new cursor.
+         */
         if (locker != NULL)
             dbc->locker = locker;
         else if (LF_ISSET(DB_RECOVER))
@@ -336,9 +336,9 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
                 F_SET(dbc, DBC_OWN_LID);
             }
             /*
-			 * If we are threaded then we need to set the
-			 * proper thread id into the locker.
-			 */
+             * If we are threaded then we need to set the
+             * proper thread id into the locker.
+             */
             if (DB_IS_THREADED(dbp)) {
                 env->dbenv->thread_id(env->dbenv, &pid, &tid);
                 __lock_set_thread_id(dbc->lref, pid, tid);
@@ -348,20 +348,20 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
     }
 
     /*
-	 * These fields change when we are used as a secondary index, so
-	 * if the DB is a secondary, make sure they're set properly just
-	 * in case we opened some cursors before we were associated.
-	 *
-	 * __dbc_get is used by all access methods, so this should be safe.
-	 */
+     * These fields change when we are used as a secondary index, so
+     * if the DB is a secondary, make sure they're set properly just
+     * in case we opened some cursors before we were associated.
+     *
+     * __dbc_get is used by all access methods, so this should be safe.
+     */
     if (F_ISSET(dbp, DB_AM_SECONDARY))
         dbc->get = dbc->c_get = __dbc_secondary_get_pp;
 
     /*
-	 * Don't enable bulk for btrees with record numbering, since avoiding
-	 * a full search avoids taking write locks necessary to maintain
-	 * consistent numbering.
-	 */
+     * Don't enable bulk for btrees with record numbering, since avoiding
+     * a full search avoids taking write locks necessary to maintain
+     * consistent numbering.
+     */
     if (LF_ISSET(DB_CURSOR_BULK) && dbtype == DB_BTREE && !F_ISSET(dbp, DB_AM_RECNUM))
         F_SET(dbc, DBC_BULK);
     if (LF_ISSET(DB_CURSOR_TRANSIENT))
@@ -373,18 +373,18 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
     if (F_ISSET(dbp, DB_AM_COMPENSATE))
         F_SET(dbc, DBC_DONTLOCK);
     /*
-	* If this database is exclusive then the cursor
-	* does not need to get locks.
-	*/
+    * If this database is exclusive then the cursor
+    * does not need to get locks.
+    */
     if (F2_ISSET(dbp, DB2_AM_EXCL)) {
         F_SET(dbc, DBC_DONTLOCK);
         if (IS_REAL_TXN(txn) && !LF_ISSET(DBC_OPD | DBC_DUPLICATE)) {
             /*
-			 * Exclusive databases can only have one active
-			 * transaction at a time since there are no internal
-			 * locks to prevent one transaction from reading and
-			 * writing another's uncommitted changes.
-			 */
+             * Exclusive databases can only have one active
+             * transaction at a time since there are no internal
+             * locks to prevent one transaction from reading and
+             * writing another's uncommitted changes.
+             */
             if (dbp->cur_txn != NULL && dbp->cur_txn != txn) {
                 __db_errx(env, DB_STR("0749", "Exclusive database handles can only have one active "
                                               "transaction at a time."));
@@ -408,9 +408,9 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
     }
 #ifdef HAVE_REPLICATION
     /*
-	 * If we are replicating from a down rev version then we must
-	 * use old locking protocols.
-	 */
+     * If we are replicating from a down rev version then we must
+     * use old locking protocols.
+     */
     if (LOGGING_ON(env) &&
         ((LOG *)env->lg_handle->reginfo.primary)->persist.version < DB_LOGVERSION_LATCHING)
         F_SET(dbc, DBC_DOWNREV);
@@ -451,10 +451,10 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
         }
 
     /*
-	 * The transaction keeps track of how many cursors were opened within
-	 * it to catch application errors where the cursor isn't closed when
-	 * the transaction is resolved.
-	 */
+     * The transaction keeps track of how many cursors were opened within
+     * it to catch application errors where the cursor isn't closed when
+     * the transaction is resolved.
+     */
     if (txn != NULL)
         ++txn->cursors;
     if (ip != NULL) {
@@ -505,15 +505,15 @@ int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
     env = dbp->env;
 
     /*
-	 * See the comment in __db_get() regarding DB_CURSOR_TRANSIENT.
-	 *
-	 * Note that the get in the DB_NOOVERWRITE case is safe to do with this
-	 * flag set;  if it errors in any way other than DB_NOTFOUND, we're
-	 * going to close the cursor without doing anything else, and if it
-	 * returns DB_NOTFOUND then it's safe to do a c_put(DB_KEYLAST) even if
-	 * an access method moved the cursor, since that's not
-	 * position-dependent.
-	 */
+     * See the comment in __db_get() regarding DB_CURSOR_TRANSIENT.
+     *
+     * Note that the get in the DB_NOOVERWRITE case is safe to do with this
+     * flag set;  if it errors in any way other than DB_NOTFOUND, we're
+     * going to close the cursor without doing anything else, and if it
+     * returns DB_NOTFOUND then it's safe to do a c_put(DB_KEYLAST) even if
+     * an access method moved the cursor, since that's not
+     * position-dependent.
+     */
     cursor_flags = DB_WRITELOCK;
     if (LF_ISSET(DB_MULTIPLE | DB_MULTIPLE_KEY))
         cursor_flags |= DB_CURSOR_BULK;
@@ -529,17 +529,17 @@ int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
 
     if (flags == DB_APPEND && !DB_IS_PRIMARY(dbp)) {
         /*
-		 * If there is an append callback, the value stored in
-		 * data->data may be replaced and then freed.  To avoid
-		 * passing a freed pointer back to the user, just operate
-		 * on a copy of the data DBT.
-		 */
+         * If there is an append callback, the value stored in
+         * data->data may be replaced and then freed.  To avoid
+         * passing a freed pointer back to the user, just operate
+         * on a copy of the data DBT.
+         */
         tdata = *data;
 
         /*
-		 * Append isn't a normal put operation;  call the appropriate
-		 * access method's append function.
-		 */
+         * Append isn't a normal put operation;  call the appropriate
+         * access method's append function.
+         */
         switch (dbp->type) {
         case DB_HEAP:
             if ((ret = __heap_append(dbc, key, &tdata)) != 0)
@@ -565,9 +565,9 @@ int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
         }
 
         /*
-		 * The append callback, if one exists, may have allocated
-		 * a new tdata.data buffer.  If so, free it.
-		 */
+         * The append callback, if one exists, may have allocated
+         * a new tdata.data buffer.  If so, free it.
+         */
         FREE_IF_NEEDED(env, &tdata);
 
         /* No need for a cursor put;  we're done. */
@@ -672,12 +672,12 @@ int __db_del( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, uint32_t flags
 #endif
 
     /*
-	 * Walk a cursor through the key/data pairs, deleting as we go.  Set
-	 * the DB_DBT_USERMEM flag, as this might be a threaded application
-	 * and the flags checking will catch us.  We don't actually want the
-	 * keys or data, set DB_DBT_ISSET.  We rely on __dbc_get to clear
-	 * this.
-	 */
+     * Walk a cursor through the key/data pairs, deleting as we go.  Set
+     * the DB_DBT_USERMEM flag, as this might be a threaded application
+     * and the flags checking will catch us.  We don't actually want the
+     * keys or data, set DB_DBT_ISSET.  We rely on __dbc_get to clear
+     * this.
+     */
     memset(&data, 0, sizeof(data));
     F_SET(&data, DB_DBT_USERMEM);
     tkey = *key;
@@ -686,9 +686,9 @@ int __db_del( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, uint32_t flags
     f_next = DB_NEXT_DUP;
 
     /*
-	 * If locking (and we haven't already acquired CDB locks), set the
-	 * read-modify-write flag.
-	 */
+     * If locking (and we haven't already acquired CDB locks), set the
+     * read-modify-write flag.
+     */
     if (STD_LOCKING(dbc)) {
         f_init |= DB_RMW;
         f_next |= DB_RMW;
@@ -723,30 +723,30 @@ bulk_next:
     F_SET(&data, DB_DBT_ISSET);
 
     /*
-	 * Optimize the simple cases.  For all AMs if we don't have secondaries
-	 * and are not a secondary and we aren't a foreign database and there
-	 * are no dups then we can avoid a bunch of overhead.  For queue we
-	 * don't need to fetch the record since we delete by direct calculation
-	 * from the record number.
-	 *
-	 * Hash permits an optimization in DB->del: since on-page duplicates are
-	 * stored in a single HKEYDATA structure, it's possible to delete an
-	 * entire set of them at once, and as the HKEYDATA has to be rebuilt
-	 * and re-put each time it changes, this is much faster than deleting
-	 * the duplicates one by one.  Thus, if not pointing at an off-page
-	 * duplicate set, and we're not using secondary indices (in which case
-	 * we'd have to examine the items one by one anyway), let hash do this
-	 * "quick delete".
-	 *
-	 * !!!
-	 * Note that this is the only application-executed delete call in
-	 * Berkeley DB that does not go through the __dbc_del function.
-	 * If anything other than the delete itself (like a secondary index
-	 * update) has to happen there in a particular situation, the
-	 * conditions here should be modified not to use these optimizations.
-	 * The ordinary AM-independent alternative will work just fine;
-	 * it'll just be slower.
-	 */
+     * Optimize the simple cases.  For all AMs if we don't have secondaries
+     * and are not a secondary and we aren't a foreign database and there
+     * are no dups then we can avoid a bunch of overhead.  For queue we
+     * don't need to fetch the record since we delete by direct calculation
+     * from the record number.
+     *
+     * Hash permits an optimization in DB->del: since on-page duplicates are
+     * stored in a single HKEYDATA structure, it's possible to delete an
+     * entire set of them at once, and as the HKEYDATA has to be rebuilt
+     * and re-put each time it changes, this is much faster than deleting
+     * the duplicates one by one.  Thus, if not pointing at an off-page
+     * duplicate set, and we're not using secondary indices (in which case
+     * we'd have to examine the items one by one anyway), let hash do this
+     * "quick delete".
+     *
+     * !!!
+     * Note that this is the only application-executed delete call in
+     * Berkeley DB that does not go through the __dbc_del function.
+     * If anything other than the delete itself (like a secondary index
+     * update) has to happen there in a particular situation, the
+     * conditions here should be modified not to use these optimizations.
+     * The ordinary AM-independent alternative will work just fine;
+     * it'll just be slower.
+     */
     if (!F_ISSET(dbp, DB_AM_SECONDARY) && !DB_IS_PRIMARY(dbp) &&
         LIST_FIRST(&dbp->f_primaries) == NULL) {
 #ifdef HAVE_QUEUE
@@ -762,9 +762,9 @@ bulk_next:
 
 #ifdef HAVE_HASH
         /*
-		 * Hash "quick delete" removes all on-page duplicates.  We
-		 * can't do that if deleting specific key/data pairs.
-		 */
+         * Hash "quick delete" removes all on-page duplicates.  We
+         * can't do that if deleting specific key/data pairs.
+         */
         if (dbp->type == DB_HASH && !LF_ISSET(DB_MULTIPLE_KEY)) {
             DBC *sdbc;
             sdbc = dbc;
@@ -791,10 +791,10 @@ bulk_next:
         if ((ret = __dbc_del(dbc, flags)) != 0)
             break;
         /*
-		 * With DB_MULTIPLE_KEY, the application has specified the
-		 * exact records they want deleted.  We don't need to walk
-		 * through a set of duplicates.
-		 */
+         * With DB_MULTIPLE_KEY, the application has specified the
+         * exact records they want deleted.  We don't need to walk
+         * through a set of duplicates.
+         */
         if (LF_ISSET(DB_MULTIPLE_KEY))
             break;
 
@@ -884,11 +884,11 @@ int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
     tskeyp = NULL;
 
     /*
-	 * Check to see if the secondary is empty -- and thus if we should
-	 * build it -- before we link it in and risk making it show up in other
-	 * threads.  Do this first so that the databases remain unassociated on
-	 * error.
-	 */
+     * Check to see if the secondary is empty -- and thus if we should
+     * build it -- before we link it in and risk making it show up in other
+     * threads.  Do this first so that the databases remain unassociated on
+     * error.
+     */
     build = 0;
     if (LF_ISSET(DB_CREATE)) {
         FLD_SET(sdbp->s_assoc_flags, DB_ASSOC_CREATE);
@@ -897,9 +897,9 @@ int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
             goto err;
 
         /*
-		 * We don't care about key or data;  we're just doing
-		 * an existence check.
-		 */
+         * We don't care about key or data;  we're just doing
+         * an existence check.
+         */
         memset(&key, 0, sizeof(DBT));
         memset(&data, 0, sizeof(DBT));
         F_SET(&key, DB_DBT_PARTIAL | DB_DBT_USERMEM);
@@ -923,8 +923,8 @@ int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
     }
 
     /*
-	 * Set up the database handle as a secondary.
-	 */
+     * Set up the database handle as a secondary.
+     */
     sdbp->s_callback = callback;
     sdbp->s_primary = dbp;
 
@@ -940,10 +940,10 @@ int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
         FLD_SET(sdbp->s_assoc_flags, DB_ASSOC_IMMUTABLE_KEY);
 
     /*
-	 * Add the secondary to the list on the primary.  Do it here
-	 * so that we see any updates that occur while we're walking
-	 * the primary.
-	 */
+     * Add the secondary to the list on the primary.  Do it here
+     * so that we see any updates that occur while we're walking
+     * the primary.
+     */
     MUTEX_LOCK(env, dbp->mutex);
 
     /* See __db_s_next for an explanation of secondary refcounting. */
@@ -954,18 +954,18 @@ int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
 
     if (build) {
         /*
-		 * We loop through the primary, putting each item we
-		 * find into the new secondary.
-		 *
-		 * If we're using CDB, opening these two cursors puts us
-		 * in a bit of a locking tangle:  CDB locks are done on the
-		 * primary, so that we stay deadlock-free, but that means
-		 * that updating the secondary while we have a read cursor
-		 * open on the primary will self-block.  To get around this,
-		 * we force the primary cursor to use the same locker ID
-		 * as the secondary, so they won't conflict.  This should
-		 * be harmless even if we're not using CDB.
-		 */
+         * We loop through the primary, putting each item we
+         * find into the new secondary.
+         *
+         * If we're using CDB, opening these two cursors puts us
+         * in a bit of a locking tangle:  CDB locks are done on the
+         * primary, so that we stay deadlock-free, but that means
+         * that updating the secondary while we have a read cursor
+         * open on the primary will self-block.  To get around this,
+         * we force the primary cursor to use the same locker ID
+         * as the secondary, so they won't conflict.  This should
+         * be harmless even if we're not using CDB.
+         */
         if ((ret = __db_cursor(sdbp, ip, txn, &sdbc,
                                CDB_LOCKING(sdbp->env) ? DB_WRITECURSOR : 0)) != 0)
             goto err;
@@ -1049,10 +1049,10 @@ int __db_secondary_close(DB *sdbp, uint32_t flags)
     int doclose;
 
     /*
-	 * If the opening transaction is rolled back then the db handle
-	 * will have already been refreshed, we just need to call
-	 * __db_close to free the data.
-	 */
+     * If the opening transaction is rolled back then the db handle
+     * will have already been refreshed, we just need to call
+     * __db_close to free the data.
+     */
     if (!F_ISSET(sdbp, DB_AM_OPEN_CALLED)) {
         doclose = 1;
         goto done;
@@ -1063,14 +1063,14 @@ int __db_secondary_close(DB *sdbp, uint32_t flags)
 
     MUTEX_LOCK(env, primary->mutex);
     /*
-	 * Check the refcount--if it was at 1 when we were called, no
-	 * thread is currently updating this secondary through the primary,
-	 * so it's safe to close it for real.
-	 *
-	 * If it's not safe to do the close now, we do nothing;  the
-	 * database will actually be closed when the refcount is decremented,
-	 * which can happen in either __db_s_next or __db_s_done.
-	 */
+     * Check the refcount--if it was at 1 when we were called, no
+     * thread is currently updating this secondary through the primary,
+     * so it's safe to close it for real.
+     *
+     * If it's not safe to do the close now, we do nothing;  the
+     * database will actually be closed when the refcount is decremented,
+     * which can happen in either __db_s_next or __db_s_done.
+     */
     DB_ASSERT(env, sdbp->s_refcnt != 0);
     if (--sdbp->s_refcnt == 0) {
         LIST_REMOVE(sdbp, s_links);
@@ -1080,9 +1080,9 @@ int __db_secondary_close(DB *sdbp, uint32_t flags)
     MUTEX_UNLOCK(env, primary->mutex);
 
     /*
-	 * sdbp->close is this function;  call the real one explicitly if
-	 * need be.
-	 */
+     * sdbp->close is this function;  call the real one explicitly if
+     * need be.
+     */
 done:
     return (doclose ? __db_close(sdbp, NULL, flags) : 0);
 }
@@ -1116,26 +1116,26 @@ int __db_associate_foreign(DB *fdbp, DB *pdbp,
     f_info->callback = callback;
 
     /*
-	 * It might be wise to filter this, but for now the flags only
-	 * set the delete action type.
-	 */
+     * It might be wise to filter this, but for now the flags only
+     * set the delete action type.
+     */
     FLD_SET(f_info->flags, flags);
 
     /*
-	 * Add f_info to the foreign database's list of primaries.  That is to
-	 * say, fdbp->f_primaries lists all databases for which fdbp is a
-	 * foreign constraint.
-	 */
+     * Add f_info to the foreign database's list of primaries.  That is to
+     * say, fdbp->f_primaries lists all databases for which fdbp is a
+     * foreign constraint.
+     */
     MUTEX_LOCK(env, fdbp->mutex);
     LIST_INSERT_HEAD(&fdbp->f_primaries, f_info, f_links);
     MUTEX_UNLOCK(env, fdbp->mutex);
 
     /*
-	* Associate fdbp as pdbp's foreign db, for referential integrity
-	* checks.  We don't allow the foreign db to be changed, because we
-	* currently have no way of removing pdbp from the old foreign db's list
-	* of primaries.
-	*/
+    * Associate fdbp as pdbp's foreign db, for referential integrity
+    * checks.  We don't allow the foreign db to be changed, because we
+    * currently have no way of removing pdbp from the old foreign db's list
+    * of primaries.
+    */
     if (pdbp->s_foreign != NULL)
         return EINVAL;
     pdbp->s_foreign = fdbp;

@@ -38,10 +38,10 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
         return ret;
 
     /*
-	 * If we came through __db_vrfy_pagezero, we have already checked the
-	 * common fields.  However, we used the on-disk metadata page, it may
-	 * have been stale.  We now have the page from mpool, so check that.
-	 */
+     * If we came through __db_vrfy_pagezero, we have already checked the
+     * common fields.  However, we used the on-disk metadata page, it may
+     * have been stale.  We now have the page from mpool, so check that.
+     */
     if ((ret = __db_vrfy_meta(dbp, vdp, &meta->dbmeta, pgno, flags)) != 0) {
         if (ret == DB_VERIFY_BAD)
             isbad = 1;
@@ -69,10 +69,10 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
     pip->re_len = meta->re_len;
 
     /*
-	 * The root must not be current page or 0 and it must be within
-	 * database.  If this metadata page is the master meta data page
-	 * of the file, then the root page had better be page 1.
-	 */
+     * The root must not be current page or 0 and it must be within
+     * database.  If this metadata page is the master meta data page
+     * of the file, then the root page had better be page 1.
+     */
     pip->root = 0;
     if (meta->root == PGNO_INVALID || meta->root == pgno || !IS_VALID_PGNO(meta->root) ||
         (pgno == PGNO_BASE_MD && meta->root != 1)) {
@@ -89,9 +89,9 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
 
     if (F_ISSET(&meta->dbmeta, BTM_SUBDB)) {
         /*
-		 * If this is a master db meta page, it had better not have
-		 * duplicates.
-		 */
+         * If this is a master db meta page, it had better not have
+         * duplicates.
+         */
         if (F_ISSET(&meta->dbmeta, BTM_DUP) && pgno == PGNO_BASE_MD) {
             isbad = 1;
             EPRINT((
@@ -138,9 +138,9 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
             ((BTREE *)dbp->bt_internal)->bt_decompress = __bam_defdecompress;
         }
         /*
-		 * Copy dup_compare to compress_dup_compare, and use the
-		 * compression duplicate compare.
-		 */
+         * Copy dup_compare to compress_dup_compare, and use the
+         * compression duplicate compare.
+         */
         if (F_ISSET(pip, VRFY_HAS_DUPSORT)) {
             if (dbp->dup_compare == NULL)
                 dbp->dup_compare = __bam_defcmp;
@@ -181,9 +181,9 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
         F_SET(pip, VRFY_IS_FIXEDLEN);
     else if (pip->re_len > 0) {
         /*
-		 * It's wrong to have an re_len if it's not a fixed-length
-		 * database
-		 */
+         * It's wrong to have an re_len if it's not a fixed-length
+         * database
+         */
         isbad = 1;
         EPRINT((env,
                 DB_STR_A("1042", "Page %lu: re_len of %lu in non-fixed-length database", "%lu %lu"),
@@ -191,9 +191,9 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
     }
 
     /*
-	 * We do not check that the rest of the page is 0, because it may
-	 * not be and may still be correct.
-	 */
+     * We do not check that the rest of the page is 0, because it may
+     * not be and may still be correct.
+     */
 
 err:
     if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
@@ -231,9 +231,9 @@ int __ram_vrfy_leaf(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t
     }
 
     /*
-	 * Verify (and, if relevant, save off) page fields common to
-	 * all PAGEs.
-	 */
+     * Verify (and, if relevant, save off) page fields common to
+     * all PAGEs.
+     */
     if ((ret = __db_vrfy_datapage(dbp, vdp, h, pgno, flags)) != 0) {
         if (ret == DB_VERIFY_BAD)
             isbad = 1;
@@ -242,9 +242,9 @@ int __ram_vrfy_leaf(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t
     }
 
     /*
-	 * Verify inp[].  Return immediately if it returns DB_VERIFY_BAD;
-	 * further checks are dangerous.
-	 */
+     * Verify inp[].  Return immediately if it returns DB_VERIFY_BAD;
+     * further checks are dangerous.
+     */
     if ((ret = __bam_vrfy_inp(dbp, vdp, h, pgno, &pip->entries, flags)) != 0)
         goto err;
 
@@ -255,11 +255,11 @@ int __ram_vrfy_leaf(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t
     }
 
     /*
-	 * Walk through inp and see if the lengths of all the records are the
-	 * same--if so, this may be a fixed-length database, and we want to
-	 * save off this value.  We know inp to be safe if we've gotten this
-	 * far.
-	 */
+     * Walk through inp and see if the lengths of all the records are the
+     * same--if so, this may be a fixed-length database, and we want to
+     * save off this value.  We know inp to be safe if we've gotten this
+     * far.
+     */
     re_len_guess = 0;
     for (i = 0; i < NUM_ENT(h); i++) {
         bk = GET_BKEYDATA(dbp, h, i);
@@ -280,10 +280,10 @@ int __ram_vrfy_leaf(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t
             re_len_guess = len;
 
         /*
-		 * Is this item's len the same as the last one's?  If not,
-		 * reset to 0 and break--we don't have a single re_len.
-		 * Otherwise, go on to the next item.
-		 */
+         * Is this item's len the same as the last one's?  If not,
+         * reset to 0 and break--we don't have a single re_len.
+         * Otherwise, go on to the next item.
+         */
         if (re_len_guess != len) {
             re_len_guess = 0;
             break;
@@ -331,9 +331,9 @@ int __bam_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
     }
 
     /*
-	 * Verify (and, if relevant, save off) page fields common to
-	 * all PAGEs.
-	 */
+     * Verify (and, if relevant, save off) page fields common to
+     * all PAGEs.
+     */
     if ((ret = __db_vrfy_datapage(dbp, vdp, h, pgno, flags)) != 0) {
         if (ret == DB_VERIFY_BAD)
             isbad = 1;
@@ -342,17 +342,17 @@ int __bam_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
     }
 
     /*
-	 * The record count is, on internal pages, stored in an overloaded
-	 * next_pgno field.  Save it off;  we'll verify it when we check
-	 * overall database structure.  We could overload the field
-	 * in VRFY_PAGEINFO, too, but this seems gross, and space
-	 * is not at such a premium.
-	 */
+     * The record count is, on internal pages, stored in an overloaded
+     * next_pgno field.  Save it off;  we'll verify it when we check
+     * overall database structure.  We could overload the field
+     * in VRFY_PAGEINFO, too, but this seems gross, and space
+     * is not at such a premium.
+     */
     pip->rec_cnt = RE_NREC(h);
 
     /*
-	 * Verify inp[].
-	 */
+     * Verify inp[].
+     */
     if (TYPE(h) == P_IRECNO) {
         if ((ret = __ram_vrfy_inp(dbp, vdp, h, pgno, &pip->entries, flags)) != 0)
             goto err;
@@ -367,10 +367,10 @@ int __bam_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
                (ret = __bam_vrfy_itemorder(dbp, vdp, vdp->thread_info, h, pgno, 0, 0, 0, flags)) !=
                    0) {
         /*
-		 * We know that the elements of inp are reasonable.
-		 *
-		 * Check that elements fall in the proper order.
-		 */
+         * We know that the elements of inp are reasonable.
+         *
+         * Check that elements fall in the proper order.
+         */
         if (ret == DB_VERIFY_BAD)
             isbad = 1;
         else
@@ -432,10 +432,10 @@ static int __ram_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
         }
         offset = inp[i];
         /*
-		 * Check that the item offset is reasonable:  it points
-		 * somewhere after the inp array and before the end of the
-		 * page.
-		 */
+         * Check that the item offset is reasonable:  it points
+         * somewhere after the inp array and before the end of the
+         * page.
+         */
         if (offset <= (uint32_t)((uint8_t *)inp + i - (uint8_t *)h) ||
             offset > (uint32_t)(dbp->pgsize - RINTERNAL_SIZE)) {
             isbad = 1;
@@ -509,9 +509,9 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
     VRFY_ITEM *pagelayout;
     VRFY_PAGEINFO *pip;
     uint32_t himark, offset; /*
-						 * These would be db_indx_ts
-						 * but for alignment.
-						 */
+                         * These would be db_indx_ts
+                         * but for alignment.
+                         */
     uint32_t i, endoff, nentries;
     int isbad, initem, isdupitem, ret, t_ret;
 
@@ -530,10 +530,10 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
         break;
     default:
         /*
-		 * In the salvager, we might call this from a page which
-		 * we merely suspect is a btree page.  Otherwise, it
-		 * shouldn't get called--if it is, that's a verifier bug.
-		 */
+         * In the salvager, we might call this from a page which
+         * we merely suspect is a btree page.  Otherwise, it
+         * shouldn't get called--if it is, that's a verifier bug.
+         */
         if (LF_ISSET(DB_SALVAGE))
             break;
         ret = __db_unknown_path(env, "__bam_vrfy_inp");
@@ -541,16 +541,16 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
     }
 
     /*
-	 * Loop through inp[], the array of items, until we either
-	 * run out of entries or collide with the data.  Keep track
-	 * of h_offset in himark.
-	 *
-	 * For each element in inp[i], make sure it references a region
-	 * that starts after the end of the inp array (as defined by
-	 * NUM_ENT(h)), ends before the beginning of the page, doesn't
-	 * overlap any other regions, and doesn't have a gap between
-	 * it and the region immediately after it.
-	 */
+     * Loop through inp[], the array of items, until we either
+     * run out of entries or collide with the data.  Keep track
+     * of h_offset in himark.
+     *
+     * For each element in inp[i], make sure it references a region
+     * that starts after the end of the inp array (as defined by
+     * NUM_ENT(h)), ends before the beginning of the page, doesn't
+     * overlap any other regions, and doesn't have a gap between
+     * it and the region immediately after it.
+     */
     himark = dbp->pgsize;
     if ((ret = __os_calloc(env, dbp->pgsize, sizeof(pagelayout[0]), &pagelayout)) != 0)
         goto err;
@@ -570,22 +570,22 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
         }
 
         /*
-		 * We now have a plausible beginning for the item, and we know
-		 * its length is safe.
-		 *
-		 * Mark the beginning and end in pagelayout so we can make sure
-		 * items have no overlaps or gaps.
-		 */
+         * We now have a plausible beginning for the item, and we know
+         * its length is safe.
+         *
+         * Mark the beginning and end in pagelayout so we can make sure
+         * items have no overlaps or gaps.
+         */
         bk = GET_BKEYDATA(dbp, h, i);
         if (pagelayout[offset] == VRFY_ITEM_NOTSET)
             pagelayout[offset] = VRFY_ITEM_BEGIN;
         else if (pagelayout[offset] == VRFY_ITEM_BEGIN) {
             /*
-			 * Having two inp entries that point at the same patch
-			 * of page is legal if and only if the page is
-			 * a btree leaf and they're onpage duplicate keys--
-			 * that is, if (i % P_INDX) == 0.
-			 */
+             * Having two inp entries that point at the same patch
+             * of page is legal if and only if the page is
+             * a btree leaf and they're onpage duplicate keys--
+             * that is, if (i % P_INDX) == 0.
+             */
             if ((i % P_INDX == 0) && (TYPE(h) == P_LBTREE)) {
                 /* Flag for later. */
                 F_SET(pip, VRFY_HAS_DUPS);
@@ -594,9 +594,9 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
                 nentries++;
 
                 /*
-				 * We'll check to make sure the end is
-				 * equal, too.
-				 */
+                 * We'll check to make sure the end is
+                 * equal, too.
+                 */
                 isdupitem = 1;
             } else {
                 isbad = 1;
@@ -606,12 +606,12 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
         }
 
         /*
-		 * Mark the end.  Its location varies with the page type
-		 * and the item type.
-		 *
-		 * If the end already has a sign other than 0, do nothing--
-		 * it's an overlap that we'll catch later.
-		 */
+         * Mark the end.  Its location varies with the page type
+         * and the item type.
+         *
+         * If the end already has a sign other than 0, do nothing--
+         * it's an overlap that we'll catch later.
+         */
         switch (B_TYPE(bk->type)) {
         case B_KEYDATA:
             if (TYPE(h) == P_IBTREE)
@@ -622,33 +622,33 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
             break;
         case B_DUPLICATE:
             /*
-			 * Flag that we have dups; we'll check whether
-			 * that's okay during the structure check.
-			 */
+             * Flag that we have dups; we'll check whether
+             * that's okay during the structure check.
+             */
             F_SET(pip, VRFY_HAS_DUPS);
             /* FALLTHROUGH */
         case B_OVERFLOW:
             /*
-			 * Overflow entries on internal pages are stored
-			 * as the _data_ of a BINTERNAL;  overflow entries
-			 * on leaf pages are stored as the entire entry.
-			 */
+             * Overflow entries on internal pages are stored
+             * as the _data_ of a BINTERNAL;  overflow entries
+             * on leaf pages are stored as the entire entry.
+             */
             endoff = offset +
                      ((TYPE(h) == P_IBTREE) ? BINTERNAL_SIZE(BOVERFLOW_SIZE) : BOVERFLOW_SIZE) - 1;
             break;
         default:
             /*
-			 * We'll complain later;  for now, just mark
-			 * a minimum.
-			 */
+             * We'll complain later;  for now, just mark
+             * a minimum.
+             */
             endoff = offset + BKEYDATA_SIZE(0) - 1;
             break;
         }
 
         /*
-		 * If this is an onpage duplicate key we've seen before,
-		 * the end had better coincide too.
-		 */
+         * If this is an onpage duplicate key we've seen before,
+         * the end had better coincide too.
+         */
         if (isdupitem && pagelayout[endoff] != VRFY_ITEM_END) {
             EPRINT((env, DB_STR_A("1052", "Page %lu: duplicated item %lu", "%lu %lu"), (u_long)pgno,
                     (u_long)i));
@@ -658,9 +658,9 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
         isdupitem = 0;
 
         /*
-		 * There should be no deleted items in a quiescent tree,
-		 * except in recno.
-		 */
+         * There should be no deleted items in a quiescent tree,
+         * except in recno.
+         */
         if (B_DISSET(bk->type) && TYPE(h) != P_LRECNO) {
             isbad = 1;
             EPRINT((env, DB_STR_A("1053", "Page %lu: item %lu marked deleted", "%lu %lu"),
@@ -668,16 +668,16 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
         }
 
         /*
-		 * Check the type and such of bk--make sure it's reasonable
-		 * for the pagetype.
-		 */
+         * Check the type and such of bk--make sure it's reasonable
+         * for the pagetype.
+         */
         switch (B_TYPE(bk->type)) {
         case B_KEYDATA:
             /*
-			 * This is a normal, non-overflow BKEYDATA or BINTERNAL.
-			 * The only thing to check is the len, and that's
-			 * already been done.
-			 */
+             * This is a normal, non-overflow BKEYDATA or BINTERNAL.
+             * The only thing to check is the len, and that's
+             * already been done.
+             */
             break;
         case B_DUPLICATE:
             if (TYPE(h) == P_IBTREE) {
@@ -748,9 +748,9 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
     }
 
     /*
-	 * Now, loop through and make sure the items are contiguous and
-	 * non-overlapping.
-	 */
+     * Now, loop through and make sure the items are contiguous and
+     * non-overlapping.
+     */
     initem = 0;
     for (i = himark; i < dbp->pgsize; i++)
         if (initem == 0)
@@ -780,10 +780,10 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
                 break;
             case VRFY_ITEM_END:
                 /*
-				 * We've hit the end of an item even though
-				 * we don't think we're in one;  must
-				 * be an overlap.
-				 */
+                 * We've hit the end of an item even though
+                 * we don't think we're in one;  must
+                 * be an overlap.
+                 */
                 isbad = 1;
                 EPRINT((env,
                         DB_STR_A("1061", "Page %lu: overlapping items at offset %lu", "%lu %lu"),
@@ -801,9 +801,9 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
                 break;
             case VRFY_ITEM_BEGIN:
                 /*
-				 * Hit a second item beginning without an
-				 * end.  Overlap.
-				 */
+                 * Hit a second item beginning without an
+                 * end.  Overlap.
+                 */
                 isbad = 1;
                 EPRINT((env,
                         DB_STR_A("1062", "Page %lu: overlapping items at offset %lu", "%lu %lu"),
@@ -868,10 +868,10 @@ int __bam_vrfy_itemorder(DB *dbp, VRFY_DBINFO *vdp, DB_THREAD_INFO *ip, PAGE *h,
     void *buf1, *buf2, *tmpbuf;
 
     /*
-	 * We need to work in the ORDERCHKONLY environment where we might
-	 * not have a pip, but we also may need to work in contexts where
-	 * NUM_ENT isn't safe.
-	 */
+     * We need to work in the ORDERCHKONLY environment where we might
+     * not have a pip, but we also may need to work in contexts where
+     * NUM_ENT isn't safe.
+     */
     if (vdp != NULL) {
         if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
             return ret;
@@ -902,12 +902,12 @@ int __bam_vrfy_itemorder(DB *dbp, VRFY_DBINFO *vdp, DB_THREAD_INFO *ip, PAGE *h,
             bt = (BTREE *)dbp->bt_internal;
             if (TYPE(h) == P_IBTREE && (bt->bt_compare != NULL || dupfunc != __bam_defcmp)) {
                 /*
-				 * The problem here is that we cannot
-				 * tell the difference between an off
-				 * page duplicate internal page and
-				 * a main database internal page.
-				 * Walk down the tree to figure it out.
-				 */
+                 * The problem here is that we cannot
+                 * tell the difference between an off
+                 * page duplicate internal page and
+                 * a main database internal page.
+                 * Walk down the tree to figure it out.
+                 */
                 mpf = dbp->mpf;
                 child = h;
                 while (TYPE(child) == P_IBTREE) {
@@ -931,11 +931,11 @@ int __bam_vrfy_itemorder(DB *dbp, VRFY_DBINFO *vdp, DB_THREAD_INFO *ip, PAGE *h,
     }
 
     /*
-	 * We alternate our use of dbta and dbtb so that we can walk
-	 * through the page key-by-key without copying a dbt twice.
-	 * p1 is always the dbt for index i - 1, and p2 for index i.
-	 * Reset the data pointers in case we are retrying.
-	 */
+     * We alternate our use of dbta and dbtb so that we can walk
+     * through the page key-by-key without copying a dbt twice.
+     * p1 is always the dbt for index i - 1, and p2 for index i.
+     * Reset the data pointers in case we are retrying.
+     */
 retry:
     p1 = &dbta;
     p1->data = NULL;
@@ -943,22 +943,22 @@ retry:
     p2->data = NULL;
 
     /*
-	 * Loop through the entries.  nentries ought to contain the
-	 * actual count, and so is a safe way to terminate the loop;  whether
-	 * we inc. by one or two depends on whether we're a leaf page--
-	 * on a leaf page, we care only about keys.  On internal pages
-	 * and LDUP pages, we want to check the order of all entries.
-	 *
-	 * Note that on IBTREE pages or the index page of a partitioned
-	 * database, we start with item 1, since item 0 doesn't get looked
-	 * at by __bam_cmp.
-	 */
+     * Loop through the entries.  nentries ought to contain the
+     * actual count, and so is a safe way to terminate the loop;  whether
+     * we inc. by one or two depends on whether we're a leaf page--
+     * on a leaf page, we care only about keys.  On internal pages
+     * and LDUP pages, we want to check the order of all entries.
+     *
+     * Note that on IBTREE pages or the index page of a partitioned
+     * database, we start with item 1, since item 0 doesn't get looked
+     * at by __bam_cmp.
+     */
     inp = P_INP(dbp, h);
     adj = (TYPE(h) == P_LBTREE) ? P_INDX : O_INDX;
     for (i = (TYPE(h) == P_IBTREE || dbp->p_internal != NULL) ? adj : 0; i < nentries; i += adj) {
         /*
-		 * Put key i-1, now in p2, into p1, by swapping DBTs and bufs.
-		 */
+         * Put key i-1, now in p2, into p1, by swapping DBTs and bufs.
+         */
         tmp = p1;
         p1 = p2;
         p2 = tmp;
@@ -967,8 +967,8 @@ retry:
         buf2 = tmpbuf;
 
         /*
-		 * Get key i into p2.
-		 */
+         * Get key i into p2.
+         */
         switch (TYPE(h)) {
         case P_IBTREE:
             bi = GET_BINTERNAL(dbp, h, i);
@@ -981,22 +981,22 @@ retry:
             }
 
             /*
-			 * The leftmost key on an internal page must be
-			 * len 0, since it's just a placeholder and
-			 * automatically sorts less than all keys.
-			 *
-			 * XXX
-			 * This criterion does not currently hold!
-			 * See todo list item #1686.  Meanwhile, it's harmless
-			 * to just not check for it.
-			 */
+             * The leftmost key on an internal page must be
+             * len 0, since it's just a placeholder and
+             * automatically sorts less than all keys.
+             *
+             * XXX
+             * This criterion does not currently hold!
+             * See todo list item #1686.  Meanwhile, it's harmless
+             * to just not check for it.
+             */
 #if 0
-			if (i == 0 && bi->len != 0) {
-				isbad = 1;
-				EPRINT((env, DB_STR_A("1064",
-		"Page %lu: lowest key on internal page of nonzero length",
-				    "%lu"), (u_long)pgno));
-			}
+            if (i == 0 && bi->len != 0) {
+                isbad = 1;
+                EPRINT((env, DB_STR_A("1064",
+        "Page %lu: lowest key on internal page of nonzero length",
+                    "%lu"), (u_long)pgno));
+            }
 #endif
             break;
         case P_LBTREE:
@@ -1012,24 +1012,24 @@ retry:
             break;
         default:
             /*
-			 * This means our caller screwed up and sent us
-			 * an inappropriate page.
-			 */
+             * This means our caller screwed up and sent us
+             * an inappropriate page.
+             */
             ret = __db_unknown_path(env, "__bam_vrfy_itemorder");
             goto err;
         }
 
         if (0) {
             /*
-			 * If ovflok != 1, we can't safely go chasing
-			 * overflow pages with the normal routines now;
-			 * they might be unsafe or nonexistent.  Mark this
-			 * page as incomplete and return.
-			 *
-			 * Note that we don't need to worry about freeing
-			 * buffers, since they can't have been allocated
-			 * if overflow items are unsafe.
-			 */
+             * If ovflok != 1, we can't safely go chasing
+             * overflow pages with the normal routines now;
+             * they might be unsafe or nonexistent.  Mark this
+             * page as incomplete and return.
+             *
+             * Note that we don't need to worry about freeing
+             * buffers, since they can't have been allocated
+             * if overflow items are unsafe.
+             */
 overflow:
             if (!ovflok) {
                 if (pip != NULL)
@@ -1038,14 +1038,14 @@ overflow:
             }
 
             /*
-			 * Overflow items are safe to chase.  Do so.
-			 * Fetch the overflow item into p2->data,
-			 * NULLing it or reallocing it as appropriate.
-			 *
-			 * (We set p2->data to buf2 before the call
-			 * so we're sure to realloc if we can and if p2
-			 * was just pointing at a non-overflow item.)
-			 */
+             * Overflow items are safe to chase.  Do so.
+             * Fetch the overflow item into p2->data,
+             * NULLing it or reallocing it as appropriate.
+             *
+             * (We set p2->data to buf2 before the call
+             * so we're sure to realloc if we can and if p2
+             * was just pointing at a non-overflow item.)
+             */
             p2->data = buf2;
             if ((ret = __db_cursor_int(dbp, ip, NULL, DB_BTREE, PGNO_INVALID, 0, DB_LOCK_INVALIDID,
                                        &dbc)) != 0)
@@ -1068,12 +1068,12 @@ overflow:
             /* comparison succeeded */
             if (cmp > 0) {
                 /*
-				 * If we are looking at an internal page, we
-				 * don't know whether it is part of the main
-				 * database or in an off-page-duplicate tree.
-				 * If the main comparator fails, retry with
-				 * the duplicate comparator.
-				 */
+                 * If we are looking at an internal page, we
+                 * don't know whether it is part of the main
+                 * database or in an off-page-duplicate tree.
+                 * If the main comparator fails, retry with
+                 * the duplicate comparator.
+                 */
                 if (TYPE(h) == P_IBTREE && func != dupfunc) {
                     func = dupfunc;
                     goto retry;
@@ -1096,11 +1096,11 @@ overflow:
                             (u_long)pgno, (u_long)i));
                 }
                 /*
-				 * If they compared equally, this
-				 * had better be a (sub)database with dups.
-				 * Mark it so we can check during the
-				 * structure check.
-				 */
+                 * If they compared equally, this
+                 * had better be a (sub)database with dups.
+                 * Mark it so we can check during the
+                 * structure check.
+                 */
                 if (pip != NULL)
                     F_SET(pip, VRFY_HAS_DUPS);
                 else if (hasdups == 0) {
@@ -1118,32 +1118,32 @@ overflow:
                 }
 
                 /*
-				 * If we're a btree leaf, check to see
-				 * if the data items of these on-page dups are
-				 * in sorted order.  If not, flag this, so
-				 * that we can make sure during the
-				 * structure checks that the DUPSORT flag
-				 * is unset.
-				 *
-				 * At this point i points to a duplicate key.
-				 * Compare the datum before it (same key)
-				 * to the datum after it, i.e. i-1 to i+1.
-				 */
+                 * If we're a btree leaf, check to see
+                 * if the data items of these on-page dups are
+                 * in sorted order.  If not, flag this, so
+                 * that we can make sure during the
+                 * structure checks that the DUPSORT flag
+                 * is unset.
+                 *
+                 * At this point i points to a duplicate key.
+                 * Compare the datum before it (same key)
+                 * to the datum after it, i.e. i-1 to i+1.
+                 */
                 if (TYPE(h) == P_LBTREE) {
                     /*
-					 * Unsafe;  continue and we'll pick
-					 * up the bogus nentries later.
-					 */
+                     * Unsafe;  continue and we'll pick
+                     * up the bogus nentries later.
+                     */
                     if (i + 1 >= (db_indx_t)nentries)
                         continue;
 
                     /*
-					 * We don't bother with clever memory
-					 * management with on-page dups,
-					 * as it's only really a big win
-					 * in the overflow case, and overflow
-					 * dups are probably (?) rare.
-					 */
+                     * We don't bother with clever memory
+                     * management with on-page dups,
+                     * as it's only really a big win
+                     * in the overflow case, and overflow
+                     * dups are probably (?) rare.
+                     */
                     if (((ret = __bam_safe_getdata(dbp, ip, h, i - 1, ovflok, &dup_1,
                                                    &freedup_1)) != 0) ||
                         ((ret = __bam_safe_getdata(dbp, ip, h, i + 1, ovflok, &dup_2,
@@ -1151,11 +1151,11 @@ overflow:
                         goto err;
 
                     /*
-					 * If either of the data are NULL,
-					 * it's because they're overflows and
-					 * it's not safe to chase them now.
-					 * Mark an incomplete and return.
-					 */
+                     * If either of the data are NULL,
+                     * it's because they're overflows and
+                     * it's not safe to chase them now.
+                     * Mark an incomplete and return.
+                     */
                     if (dup_1.data == NULL || dup_2.data == NULL) {
                         DB_ASSERT(env, !ovflok);
                         if (pip != NULL)
@@ -1164,11 +1164,11 @@ overflow:
                     }
 
                     /*
-					 * If the dups are out of order,
-					 * flag this.  It's not an error
-					 * until we do the structure check
-					 * and see whether DUPSORT is set.
-					 */
+                     * If the dups are out of order,
+                     * flag this.  It's not an error
+                     * until we do the structure check
+                     * and see whether DUPSORT is set.
+                     */
                     if (dupfunc(dbp, &dup_1, &dup_2) > 0 && pip != NULL)
                         F_SET(pip, VRFY_DUPS_UNSORTED);
 
@@ -1262,11 +1262,11 @@ int __bam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *l
                                       &relen)) != 0)
             goto err;
         /*
-		 * Even if mip->re_len > 0, re_len may come back zero if the
-		 * tree is empty.  It should be okay to just skip the check in
-		 * this case, as if there are any non-deleted keys at all,
-		 * that should never happen.
-		 */
+         * Even if mip->re_len > 0, re_len may come back zero if the
+         * tree is empty.  It should be okay to just skip the check in
+         * this case, as if there are any non-deleted keys at all,
+         * that should never happen.
+         */
         if (mip->re_len > 0 && relen > 0 && mip->re_len != relen) {
             EPRINT((env, DB_STR_A("1071", "Page %lu: recno database has bad re_len %lu", "%lu %lu"),
                     (u_long)meta_pgno, (u_long)relen));
@@ -1355,21 +1355,21 @@ int __bam_vrfy_subtree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, void *l, void 
     LF_CLR(DB_ST_TOPLEVEL);
 
     /*
-	 * If this is the root, initialize the vdp's prev- and next-pgno
-	 * accounting.
-	 *
-	 * For each leaf page we hit, we'll want to make sure that
-	 * vdp->prev_pgno is the same as pip->prev_pgno and vdp->next_pgno is
-	 * our page number.  Then, we'll set vdp->next_pgno to pip->next_pgno
-	 * and vdp->prev_pgno to our page number, and the next leaf page in
-	 * line should be able to do the same verification.
-	 */
+     * If this is the root, initialize the vdp's prev- and next-pgno
+     * accounting.
+     *
+     * For each leaf page we hit, we'll want to make sure that
+     * vdp->prev_pgno is the same as pip->prev_pgno and vdp->next_pgno is
+     * our page number.  Then, we'll set vdp->next_pgno to pip->next_pgno
+     * and vdp->prev_pgno to our page number, and the next leaf page in
+     * line should be able to do the same verification.
+     */
     if (toplevel) {
         /*
-		 * Cache the values stored in the vdp so that if we're an
-		 * auxiliary tree such as an off-page duplicate set, our
-		 * caller's leaf page chain doesn't get lost.
-		 */
+         * Cache the values stored in the vdp so that if we're an
+         * auxiliary tree such as an off-page duplicate set, our
+         * caller's leaf page chain doesn't get lost.
+         */
         prev_pgno = vdp->prev_pgno;
         next_pgno = vdp->next_pgno;
         leaf_type = vdp->leaf_type;
@@ -1378,54 +1378,54 @@ int __bam_vrfy_subtree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, void *l, void 
     }
 
     /*
-	 * We are recursively descending a btree, starting from the root
-	 * and working our way out to the leaves.
-	 *
-	 * There are four cases we need to deal with:
-	 *	1. pgno is a recno leaf page.  Any children are overflows.
-	 *	2. pgno is a duplicate leaf page.  Any children
-	 *	   are overflow pages;  traverse them, and then return
-	 *	   level and nrecs.
-	 *	3. pgno is an ordinary leaf page.  Check whether dups are
-	 *	   allowed, and if so, traverse any off-page dups or
-	 *	   overflows.  Then return nrecs and level.
-	 *	4. pgno is a recno internal page.  Recursively check any
-	 *	   child pages, making sure their levels are one lower
-	 *	   and their nrecs sum to ours.
-	 *	5. pgno is a btree internal page.  Same as #4, plus we
-	 *	   must verify that for each pair of BINTERNAL entries
-	 *	   N and N+1, the leftmost item on N's child sorts
-	 *	   greater than N, and the rightmost item on N's child
-	 *	   sorts less than N+1.
-	 *
-	 * Furthermore, in any sorted page type (P_LDUP, P_LBTREE, P_IBTREE),
-	 * we need to verify the internal sort order is correct if,
-	 * due to overflow items, we were not able to do so earlier.
-	 */
+     * We are recursively descending a btree, starting from the root
+     * and working our way out to the leaves.
+     *
+     * There are four cases we need to deal with:
+     *	1. pgno is a recno leaf page.  Any children are overflows.
+     *	2. pgno is a duplicate leaf page.  Any children
+     *	   are overflow pages;  traverse them, and then return
+     *	   level and nrecs.
+     *	3. pgno is an ordinary leaf page.  Check whether dups are
+     *	   allowed, and if so, traverse any off-page dups or
+     *	   overflows.  Then return nrecs and level.
+     *	4. pgno is a recno internal page.  Recursively check any
+     *	   child pages, making sure their levels are one lower
+     *	   and their nrecs sum to ours.
+     *	5. pgno is a btree internal page.  Same as #4, plus we
+     *	   must verify that for each pair of BINTERNAL entries
+     *	   N and N+1, the leftmost item on N's child sorts
+     *	   greater than N, and the rightmost item on N's child
+     *	   sorts less than N+1.
+     *
+     * Furthermore, in any sorted page type (P_LDUP, P_LBTREE, P_IBTREE),
+     * we need to verify the internal sort order is correct if,
+     * due to overflow items, we were not able to do so earlier.
+     */
     switch (pip->type) {
     case P_LRECNO:
     case P_LDUP:
     case P_LBTREE:
         /*
-		 * Cases 1, 2 and 3.
-		 *
-		 * We're some sort of leaf page;  verify
-		 * that our linked list of leaves is consistent.
-		 */
+         * Cases 1, 2 and 3.
+         *
+         * We're some sort of leaf page;  verify
+         * that our linked list of leaves is consistent.
+         */
         if (vdp->leaf_type == P_INVALID) {
             /*
-			 * First leaf page.  Set the type that all its
-			 * successors should be, and verify that our prev_pgno
-			 * is PGNO_INVALID.
-			 */
+             * First leaf page.  Set the type that all its
+             * successors should be, and verify that our prev_pgno
+             * is PGNO_INVALID.
+             */
             vdp->leaf_type = pip->type;
             if (pip->prev_pgno != PGNO_INVALID)
                 goto bad_prev;
         } else {
             /*
-			 * Successor leaf page. Check our type, the previous
-			 * page's next_pgno, and our prev_pgno.
-			 */
+             * Successor leaf page. Check our type, the previous
+             * page's next_pgno, and our prev_pgno.
+             */
             if (pip->type != vdp->leaf_type) {
                 isbad = 1;
                 EPRINT((env,
@@ -1437,9 +1437,9 @@ int __bam_vrfy_subtree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, void *l, void 
             }
 
             /*
-			 * Don't do the prev/next_pgno checks if we've lost
-			 * leaf pages due to another corruption.
-			 */
+             * Don't do the prev/next_pgno checks if we've lost
+             * leaf pages due to another corruption.
+             */
             if (!F_ISSET(vdp, VRFY_LEAFCHAIN_BROKEN)) {
                 if (pip->pgno != vdp->next_pgno) {
                     isbad = 1;
@@ -1469,9 +1469,9 @@ bad_prev:
         F_CLR(vdp, VRFY_LEAFCHAIN_BROKEN);
 
         /*
-		 * Overflow pages are common to all three leaf types;
-		 * traverse the child list, looking for overflows.
-		 */
+         * Overflow pages are common to all three leaf types;
+         * traverse the child list, looking for overflows.
+         */
         if ((ret = __db_vrfy_childcursor(vdp, &cc)) != 0)
             goto err;
         for (ret = __db_vrfy_ccset(cc, pgno, &child); ret == 0; ret = __db_vrfy_ccnext(cc, &child))
@@ -1499,9 +1499,9 @@ bad_prev:
             goto leaf;
         } else if (LF_ISSET(DB_ST_IS_RECNO)) {
             /*
-			 * It's a non-recno leaf.  Had better not be a recno
-			 * subtree.
-			 */
+             * It's a non-recno leaf.  Had better not be a recno
+             * subtree.
+             */
             isbad = 1;
             EPRINT((env, DB_STR_A("1078", "Page %lu: non-recno leaf page in recno tree", "%lu"),
                     (u_long)pgno));
@@ -1523,9 +1523,9 @@ bad_prev:
                         (u_long)pgno));
             } else {
                 /*
-				 * We correctly have dups.  If any are off-page,
-				 * traverse those btrees recursively.
-				 */
+                 * We correctly have dups.  If any are off-page,
+                 * traverse those btrees recursively.
+                 */
                 if ((ret = __db_vrfy_childcursor(vdp, &cc)) != 0)
                     goto err;
                 for (ret = __db_vrfy_ccset(cc, pgno, &child); ret == 0;
@@ -1554,9 +1554,9 @@ bad_prev:
                 cc = NULL;
 
                 /*
-				 * If VRFY_DUPS_UNSORTED is set,
-				 * DB_ST_DUPSORT had better not be.
-				 */
+                 * If VRFY_DUPS_UNSORTED is set,
+                 * DB_ST_DUPSORT had better not be.
+                 */
                 if (F_ISSET(pip, VRFY_DUPS_UNSORTED) && LF_ISSET(DB_ST_DUPSORT)) {
                     isbad = 1;
                     EPRINT(
@@ -1574,16 +1574,16 @@ bad_prev:
         break;
     default:
         /*
-		 * If a P_IBTREE or P_IRECNO contains a reference to an
-		 * invalid page, we'll wind up here;  handle it gracefully.
-		 * Note that the code at the "done" label assumes that the
-		 * current page is a btree/recno one of some sort;  this
-		 * is not the case here, so we goto err.
-		 *
-		 * If the page is entirely zeroed, its pip->type will be a lie
-		 * (we assumed it was a hash page, as they're allowed to be
-		 * zeroed);  handle this case specially.
-		 */
+         * If a P_IBTREE or P_IRECNO contains a reference to an
+         * invalid page, we'll wind up here;  handle it gracefully.
+         * Note that the code at the "done" label assumes that the
+         * current page is a btree/recno one of some sort;  this
+         * is not the case here, so we goto err.
+         *
+         * If the page is entirely zeroed, its pip->type will be a lie
+         * (we assumed it was a hash page, as they're allowed to be
+         * zeroed);  handle this case specially.
+         */
         if (F_ISSET(pip, VRFY_IS_ALLZEROES))
             ZEROPG_ERR_PRINT(env, pgno, DB_STR_P("btree or recno page"));
         else
@@ -1593,12 +1593,12 @@ bad_prev:
                     (u_long)pgno, (u_long)pip->type));
 
         /*
-		 * We probably lost a leaf page (or more if this was an
-		 * internal page) from our prev/next_pgno chain.  Flag
-		 * that this is expected;  we don't want or need to
-		 * spew error messages about erroneous prev/next_pgnos,
-		 * since that's probably not the real problem.
-		 */
+         * We probably lost a leaf page (or more if this was an
+         * internal page) from our prev/next_pgno chain.  Flag
+         * that this is expected;  we don't want or need to
+         * spew error messages about erroneous prev/next_pgnos,
+         * since that's probably not the real problem.
+         */
         F_SET(vdp, VRFY_LEAFCHAIN_BROKEN);
 
         ret = DB_VERIFY_BAD;
@@ -1606,10 +1606,10 @@ bad_prev:
     }
 
     /*
-	 * Cases 4 & 5: This is a btree or recno internal page.  For each child,
-	 * recurse, keeping a running count of nrecs and making sure the level
-	 * is always reasonable.
-	 */
+     * Cases 4 & 5: This is a btree or recno internal page.  For each child,
+     * recurse, keeping a running count of nrecs and making sure the level
+     * is always reasonable.
+     */
     if ((ret = __db_vrfy_childcursor(vdp, &cc)) != 0)
         goto err;
     for (ret = __db_vrfy_ccset(cc, pgno, &child); ret == 0; ret = __db_vrfy_ccnext(cc, &child))
@@ -1630,9 +1630,9 @@ bad_prev:
                 if (relen == 0)
                     relen = child_relen;
                 /*
-				 * child_relen may be zero if the child subtree
-				 * is empty.
-				 */
+                 * child_relen may be zero if the child subtree
+                 * is empty.
+                 */
                 else if (child_relen > 0 && relen != child_relen) {
                     isbad = 1;
                     EPRINT((
@@ -1663,30 +1663,30 @@ bad_prev:
             }
         } else if (child->type == V_OVERFLOW) {
             /*
-			 * It is possible for one internal page to reference
-			 * a single overflow page twice, if all the items
-			 * in the subtree referenced by slot 0 are deleted,
-			 * then a similar number of items are put back
-			 * before the key that formerly had been in slot 1.
-			 *
-			 * (Btree doesn't look at the key in slot 0, so the
-			 * fact that the key formerly at slot 1 is the "wrong"
-			 * parent of the stuff in the slot 0 subtree isn't
-			 * really incorrect.)
-			 *
-			 * __db_vrfy_ovfl_structure is designed to be
-			 * efficiently called multiple times for multiple
-			 * references;  call it here as many times as is
-			 * appropriate.
-			 */
+             * It is possible for one internal page to reference
+             * a single overflow page twice, if all the items
+             * in the subtree referenced by slot 0 are deleted,
+             * then a similar number of items are put back
+             * before the key that formerly had been in slot 1.
+             *
+             * (Btree doesn't look at the key in slot 0, so the
+             * fact that the key formerly at slot 1 is the "wrong"
+             * parent of the stuff in the slot 0 subtree isn't
+             * really incorrect.)
+             *
+             * __db_vrfy_ovfl_structure is designed to be
+             * efficiently called multiple times for multiple
+             * references;  call it here as many times as is
+             * appropriate.
+             */
 
             /* Otherwise, __db_vrfy_childput would be broken. */
             DB_ASSERT(env, child->refcnt >= 1);
 
             /*
-			 * An overflow referenced more than twice here
-			 * shouldn't happen.
-			 */
+             * An overflow referenced more than twice here
+             * shouldn't happen.
+             */
             if (child->refcnt > 2) {
                 isbad = 1;
                 EPRINT((
@@ -1716,15 +1716,15 @@ bad_prev:
         goto done;
 
     /*
-	 * Case 5.  Btree internal pages.
-	 * As described above, we need to iterate through all the
-	 * items on the page and make sure that our children sort appropriately
-	 * with respect to them.
-	 *
-	 * For each entry, li will be the "left-hand" key for the entry
-	 * itself, which must sort lower than all entries on its child;
-	 * ri will be the key to its right, which must sort greater.
-	 */
+     * Case 5.  Btree internal pages.
+     * As described above, we need to iterate through all the
+     * items on the page and make sure that our children sort appropriately
+     * with respect to them.
+     *
+     * For each entry, li will be the "left-hand" key for the entry
+     * itself, which must sort lower than all entries on its child;
+     * ri will be the key to its right, which must sort greater.
+     */
     if (h == NULL && (ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &h)) != 0)
         goto err;
     for (i = 0; i < pip->entries; i += O_INDX) {
@@ -1732,9 +1732,9 @@ bad_prev:
         ri = (i + O_INDX < pip->entries) ? GET_BINTERNAL(dbp, h, i + O_INDX) : r;
 
         /*
-		 * The leftmost key is forcibly sorted less than all entries,
-		 * so don't bother passing it.
-		 */
+         * The leftmost key is forcibly sorted less than all entries,
+         * so don't bother passing it.
+         */
         if ((ret = __bam_vrfy_subtree(dbp, vdp, li->pgno, i == 0 ? NULL : li, ri, flags,
                                       &child_level, &child_nrecs, NULL)) != 0) {
             if (ret == DB_VERIFY_BAD)
@@ -1745,16 +1745,16 @@ bad_prev:
 
         if (LF_ISSET(DB_ST_RECNUM)) {
             /*
-			 * Keep a running tally on the actual record count so
-			 * we can return it to our parent (if we have one) or
-			 * compare it to the NRECS field if we're a root page.
-			 */
+             * Keep a running tally on the actual record count so
+             * we can return it to our parent (if we have one) or
+             * compare it to the NRECS field if we're a root page.
+             */
             nrecs += child_nrecs;
 
             /*
-			 * Make sure the actual record count of the child
-			 * is equal to the value in the BINTERNAL structure.
-			 */
+             * Make sure the actual record count of the child
+             * is equal to the value in the BINTERNAL structure.
+             */
             if (li->nrecs != child_nrecs) {
                 isbad = 1;
                 EPRINT(
@@ -1782,12 +1782,12 @@ leaf:
             nrecs = pip->rec_cnt;
 
         /* XXX
-		 * We should verify that the record count on a leaf page
-		 * is the sum of the number of keys and the number of
-		 * records in its off-page dups.  This requires looking
-		 * at the page again, however, and it may all be changing
-		 * soon, so for now we don't bother.
-		 */
+         * We should verify that the record count on a leaf page
+         * is the sum of the number of keys and the number of
+         * records in its off-page dups.  This requires looking
+         * at the page again, however, and it may all be changing
+         * soon, so for now we don't bother.
+         */
 
         if (LF_ISSET(DB_ST_RELEN) && relenp)
             *relenp = pip->re_len;
@@ -1795,11 +1795,11 @@ leaf:
 done:
     if (F_ISSET(pip, VRFY_INCOMPLETE) && isbad == 0 && ret == 0) {
         /*
-		 * During the page-by-page pass, item order verification was
-		 * not finished due to the presence of overflow items.  If
-		 * isbad == 0, though, it's now safe to do so, as we've
-		 * traversed any child overflow pages.  Do it.
-		 */
+         * During the page-by-page pass, item order verification was
+         * not finished due to the presence of overflow items.  If
+         * isbad == 0, though, it's now safe to do so, as we've
+         * traversed any child overflow pages.  Do it.
+         */
         if (h == NULL && (ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &h)) != 0)
             goto err;
         if ((ret = __bam_vrfy_itemorder(dbp, vdp, vdp->thread_info, h, pgno, 0, 1, 0, flags)) != 0)
@@ -1808,15 +1808,15 @@ done:
     }
 
     /*
-	 * It's possible to get to this point with a page that has no
-	 * items, but without having detected any sort of failure yet.
-	 * Having zero items is legal if it's a leaf--it may be the
-	 * root page in an empty tree, or the tree may have been
-	 * modified with the DB_REVSPLITOFF flag set (there's no way
-	 * to tell from what's on disk).  For an internal page,
-	 * though, having no items is a problem (all internal pages
-	 * must have children).
-	 */
+     * It's possible to get to this point with a page that has no
+     * items, but without having detected any sort of failure yet.
+     * Having zero items is legal if it's a leaf--it may be the
+     * root page in an empty tree, or the tree may have been
+     * modified with the DB_REVSPLITOFF flag set (there's no way
+     * to tell from what's on disk).  For an internal page,
+     * though, having no items is a problem (all internal pages
+     * must have children).
+     */
     if (isbad == 0 && ret == 0) {
         if (h == NULL && (ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &h)) != 0)
             goto err;
@@ -1831,21 +1831,21 @@ done:
     }
 
     /*
-	 * Our parent has sent us BINTERNAL pointers to parent records
-	 * so that we can verify our place with respect to them.  If it's
-	 * appropriate--we have a default sort function--verify this.
-	 */
+     * Our parent has sent us BINTERNAL pointers to parent records
+     * so that we can verify our place with respect to them.  If it's
+     * appropriate--we have a default sort function--verify this.
+     */
     if (isbad == 0 && ret == 0 && !LF_ISSET(DB_NOORDERCHK) && pip->type != P_IRECNO &&
         pip->type != P_LRECNO) {
         if (h == NULL && (ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &h)) != 0)
             goto err;
 
         /*
-		 * __bam_vrfy_treeorder needs to know what comparison function
-		 * to use.  If DB_ST_DUPSET is set, we're in a duplicate tree
-		 * and we use the duplicate comparison function;  otherwise,
-		 * use the btree one.  If unset, use the default, of course.
-		 */
+         * __bam_vrfy_treeorder needs to know what comparison function
+         * to use.  If DB_ST_DUPSET is set, we're in a duplicate tree
+         * and we use the duplicate comparison function;  otherwise,
+         * use the btree one.  If unset, use the default, of course.
+         */
         func = LF_ISSET(DB_ST_DUPSET) ? dbp->dup_compare : ((BTREE *)dbp->bt_internal)->bt_compare;
         if (func == NULL)
             func = __bam_defcmp;
@@ -1859,11 +1859,11 @@ done:
     }
 
     /*
-	 * This is guaranteed to succeed for leaf pages, but no harm done.
-	 *
-	 * Internal pages below the top level do not store their own
-	 * record numbers, so we skip them.
-	 */
+     * This is guaranteed to succeed for leaf pages, but no harm done.
+     *
+     * Internal pages below the top level do not store their own
+     * record numbers, so we skip them.
+     */
     if (LF_ISSET(DB_ST_RECNUM) && nrecs != pip->rec_cnt && toplevel) {
         isbad = 1;
         EPRINT((env,
@@ -1888,9 +1888,9 @@ done:
 
     if (toplevel)
         /*
-		 * The last page's next_pgno in the leaf chain should have been
-		 * PGNO_INVALID.
-		 */
+         * The last page's next_pgno in the leaf chain should have been
+         * PGNO_INVALID.
+         */
         if (vdp->next_pgno != PGNO_INVALID) {
             isbad = 1;
             EPRINT((env, DB_STR_A("1091", "Page %lu: unterminated leaf chain", "%lu"),
@@ -1944,10 +1944,10 @@ static int __bam_vrfy_treeorder(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, BINTERNAL 
     ret = 0;
 
     /*
-	 * Empty pages are sorted correctly by definition.  We check
-	 * to see whether they ought to be empty elsewhere;  leaf
-	 * pages legally may be.
-	 */
+     * Empty pages are sorted correctly by definition.  We check
+     * to see whether they ought to be empty elsewhere;  leaf
+     * pages legally may be.
+     */
     if (NUM_ENT(h) == 0)
         return 0;
 
@@ -1967,18 +1967,18 @@ static int __bam_vrfy_treeorder(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, BINTERNAL 
                                &dbc)) != 0)
         return ret;
     /*
-	 * The key on page h, the child page, is more likely to be
-	 * an overflow page, so we pass its offset, rather than lp/rp's,
-	 * into __bam_cmp.  This will take advantage of __db_moff.
-	 */
+     * The key on page h, the child page, is more likely to be
+     * an overflow page, so we pass its offset, rather than lp/rp's,
+     * into __bam_cmp.  This will take advantage of __db_moff.
+     */
 
     /*
-	 * Skip first-item check if we're an internal page--the first
-	 * entry on an internal page is treated specially by __bam_cmp,
-	 * so what's on the page shouldn't matter.  (Plus, since we're passing
-	 * our page and item 0 as to __bam_cmp, we'll sort before our
-	 * parent and falsely report a failure.)
-	 */
+     * Skip first-item check if we're an internal page--the first
+     * entry on an internal page is treated specially by __bam_cmp,
+     * so what's on the page shouldn't matter.  (Plus, since we're passing
+     * our page and item 0 as to __bam_cmp, we'll sort before our
+     * parent and falsely report a failure.)
+     */
     if (lp != NULL && TYPE(h) != P_IBTREE) {
         if (lp->type == B_KEYDATA) {
             dbt.data = lp->data;
@@ -2096,9 +2096,9 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
     DB_INIT_DBT(unknown_data, "UNKNOWN_DATA", sizeof("UNKNOWN_DATA") - 1);
 
     /*
-	 * Allocate a buffer for overflow items.  Start at one page;
-	 * __db_safe_goff will realloc as needed.
-	 */
+     * Allocate a buffer for overflow items.  Start at one page;
+     * __db_safe_goff will realloc as needed.
+     */
     ovflbuf = malloc(dbp->pgsize);
     ret = ovflbuf == NULL ? ENOMEM : 0;
     if (ret != 0)
@@ -2110,18 +2110,18 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
         goto err;
 
     /*
-	 * Loop through the inp array, spitting out key/data pairs.
-	 *
-	 * If we're salvaging normally, loop from 0 through NUM_ENT(h).  If
-	 * we're being aggressive, loop until we hit the end of the page --
-	 * NUM_ENT() may be bogus.
-	 */
+     * Loop through the inp array, spitting out key/data pairs.
+     *
+     * If we're salvaging normally, loop from 0 through NUM_ENT(h).  If
+     * we're being aggressive, loop until we hit the end of the page --
+     * NUM_ENT() may be bogus.
+     */
     himark = dbp->pgsize;
     for (i = 0, last = UINT16_MAX;; i += O_INDX) {
         /*
-		 * If we're not aggressive, or if we're on an internal page,
-		 * break when we hit NUM_ENT(h).
-		 */
+         * If we're not aggressive, or if we're on an internal page,
+         * break when we hit NUM_ENT(h).
+         */
         if ((!LF_ISSET(DB_AGGRESSIVE) || pgtype == P_IBTREE) && i >= NUM_ENT(h))
             break;
 
@@ -2130,10 +2130,10 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
 
         if (t_ret != 0) {
             /*
-			 * If this is a btree leaf and we've printed out a key
-			 * but not its associated data item, fix this imbalance
-			 * by printing an "UNKNOWN_DATA".
-			 */
+             * If this is a btree leaf and we've printed out a key
+             * but not its associated data item, fix this imbalance
+             * by printing an "UNKNOWN_DATA".
+             */
             if (pgtype == P_LBTREE && i % P_INDX == 1 && last == i - 1 &&
                 (t2_ret = __db_vrfy_prdbt(&unknown_data, 0, " ", handle, callback, 0, 0, vdp)) !=
                     0) {
@@ -2143,11 +2143,11 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
             }
 
             /*
-			 * Don't return DB_VERIFY_FATAL; it's private and means
-			 * only that we can't go on with this page, not with
-			 * the whole database.  It's not even an error if we've
-			 * run into it after NUM_ENT(h).
-			 */
+             * Don't return DB_VERIFY_FATAL; it's private and means
+             * only that we can't go on with this page, not with
+             * the whole database.  It's not even an error if we've
+             * run into it after NUM_ENT(h).
+             */
             if (t_ret == DB_VERIFY_FATAL) {
                 if (i < NUM_ENT(h) && ret == 0)
                     ret = DB_VERIFY_BAD;
@@ -2157,20 +2157,20 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
         }
 
         /*
-		 * If this returned 0, it's safe to print or (carefully)
-		 * try to fetch.
-		 *
-		 * We only print deleted items if DB_AGGRESSIVE is set.
-		 */
+         * If this returned 0, it's safe to print or (carefully)
+         * try to fetch.
+         *
+         * We only print deleted items if DB_AGGRESSIVE is set.
+         */
         bk = GET_BKEYDATA(dbp, h, i);
         if (!LF_ISSET(DB_AGGRESSIVE) && B_DISSET(bk->type))
             continue;
 
         /*
-		 * If this is a btree leaf and we're about to print out a data
-		 * item for which we didn't print out a key, fix this imbalance
-		 * by printing an "UNKNOWN_KEY".
-		 */
+         * If this is a btree leaf and we're about to print out a data
+         * item for which we didn't print out a key, fix this imbalance
+         * by printing an "UNKNOWN_KEY".
+         */
         if (pgtype == P_LBTREE && i % P_INDX == 1 && last != i - 1) {
 #ifdef HAVE_COMPRESSION
             last_key = NULL;
@@ -2184,11 +2184,11 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
         last = i;
 
         /*
-		 * We're going to go try to print the next item.  If key is
-		 * non-NULL, we're a dup page, so we've got to print the key
-		 * first, unless DB_SA_SKIPFIRSTKEY is set and we're on the
-		 * first entry.
-		 */
+         * We're going to go try to print the next item.  If key is
+         * non-NULL, we're a dup page, so we've got to print the key
+         * first, unless DB_SA_SKIPFIRSTKEY is set and we're on the
+         * first entry.
+         */
         if (key != NULL && (i != 0 || !LF_ISSET(DB_SA_SKIPFIRSTKEY))) {
 #ifdef HAVE_COMPRESSION
             last_key = unknown_dup_key ? NULL : key;
@@ -2208,23 +2208,23 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
 
             end = beg + BOVERFLOW_SIZE - 1;
             /*
-			 * If we're not on a normal btree leaf page, there
-			 * shouldn't be off-page dup sets.  Something's
-			 * confused; just drop it, and the code to pick up
-			 * unlinked offpage dup sets will print it out
-			 * with key "UNKNOWN" later.
-			 */
+             * If we're not on a normal btree leaf page, there
+             * shouldn't be off-page dup sets.  Something's
+             * confused; just drop it, and the code to pick up
+             * unlinked offpage dup sets will print it out
+             * with key "UNKNOWN" later.
+             */
             if (pgtype != P_LBTREE)
                 break;
 
             bo = (BOVERFLOW *)bk;
 
             /*
-			 * If the page number is unreasonable, or if this is
-			 * supposed to be a key item, output "UNKNOWN_KEY" --
-			 * the best we can do is run into the data items in
-			 * the unlinked offpage dup pass.
-			 */
+             * If the page number is unreasonable, or if this is
+             * supposed to be a key item, output "UNKNOWN_KEY" --
+             * the best we can do is run into the data items in
+             * the unlinked offpage dup pass.
+             */
             if (!IS_VALID_PGNO(bo->pgno) || (i % P_INDX == 0)) {
                 /* Not much to do on failure. */
 #ifdef HAVE_COMPRESSION
@@ -2263,7 +2263,7 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
 #ifdef HAVE_COMPRESSION
             if (DB_IS_COMPRESSED(dbp) && last_key != NULL && (key != NULL || (i % P_INDX == 1))) {
                 /* Decompress the key/data pair  - the key
-				   is in last_key, and the data is in dbt */
+                   is in last_key, and the data is in dbt */
                 if ((t_ret = __bam_compress_salvage(dbp, vdp, handle, callback, last_key, &dbt)) !=
                     0) {
                     if (t_ret == DB_VERIFY_FATAL) {
@@ -2301,26 +2301,26 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
             bo = (BOVERFLOW *)bk;
 
             /*
-			 * Check for replicated overflow keys, so that we only
-			 * call __db_safe_goff once per overflow page.  If we
-			 * get the same offset as the previous key just re-use
-			 * the previous dbt.
-			 *
-			 * P_IBTREE pages will never have replicated overflow
-			 * keys.
-			 */
+             * Check for replicated overflow keys, so that we only
+             * call __db_safe_goff once per overflow page.  If we
+             * get the same offset as the previous key just re-use
+             * the previous dbt.
+             *
+             * P_IBTREE pages will never have replicated overflow
+             * keys.
+             */
             adj = pgtype == P_IBTREE ? O_INDX : P_INDX;
             if (pgtype == P_IBTREE) {
                 /*
-				 * If we're looking at a P_IBTREE, we just want
-				 * to mark the overflow page as seen.
-				 *
-				 * Note that this call to __db_safe_goff differs
-				 * from the non-P_IBTREE call.
-				 *
-				 * Only call __db_safe_goff if the overflow page
-				 * hasn't been seen.
-				 */
+                 * If we're looking at a P_IBTREE, we just want
+                 * to mark the overflow page as seen.
+                 *
+                 * Note that this call to __db_safe_goff differs
+                 * from the non-P_IBTREE call.
+                 *
+                 * Only call __db_safe_goff if the overflow page
+                 * hasn't been seen.
+                 */
                 ovflpg = ((BOVERFLOW *)((BINTERNAL *)bk)->data)->pgno;
                 if (__db_salvage_isdone(vdp, ovflpg) == 0 &&
                     (t_ret = __db_safe_goff(dbp, vdp, ovflpg, &dbt, &ovflbuf, &ovfl_bufsz,
@@ -2338,12 +2338,12 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
                     ret = t_ret;
 
                 /*
-				 * If this is a key, save it in case the next
-				 * key is a replicated overflow, so we don't
-				 * call __db_safe_goff again.  Copy out dbt.data
-				 * in case that pointer gets realloc'd when
-				 * getting a data item.
-				 */
+                 * If this is a key, save it in case the next
+                 * key is a replicated overflow, so we don't
+                 * call __db_safe_goff again.  Copy out dbt.data
+                 * in case that pointer gets realloc'd when
+                 * getting a data item.
+                 */
                 if (i % P_INDX == 0) {
                     if (t_ret == 0) {
                         if ((t_ret = __os_realloc(env, dbt.size, &repldbt.data)) != 0) {
@@ -2366,7 +2366,7 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
             if (DB_IS_COMPRESSED(dbp) && last_key && t_ret == 0 &&
                 (key != NULL || (i % P_INDX == 1))) {
                 /* Decompress the key/data pair  - the key
-				   is in last_key, and the data is in dbt */
+                   is in last_key, and the data is in dbt */
                 if ((t_ret = __bam_compress_salvage(dbp, vdp, handle, callback, last_key, &dbt)) !=
                     0) {
                     if (t_ret == DB_VERIFY_FATAL) {
@@ -2402,9 +2402,9 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
             break;
         default:
             /*
-			 * We should never get here; __db_vrfy_inpitem should
-			 * not be returning 0 if bk->type is unrecognizable.
-			 */
+             * We should never get here; __db_vrfy_inpitem should
+             * not be returning 0 if bk->type is unrecognizable.
+             */
             t_ret = __db_unknown_path(env, "__bam_salvage");
             if (ret == 0)
                 ret = t_ret;
@@ -2412,11 +2412,11 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
         }
 
         /*
-		 * If we're being aggressive, mark the beginning and end of
-		 * the item; we'll come back and print whatever "junk" is in
-		 * the gaps in case we had any bogus inp elements and thereby
-		 * missed stuff.
-		 */
+         * If we're being aggressive, mark the beginning and end of
+         * the item; we'll come back and print whatever "junk" is in
+         * the gaps in case we had any bogus inp elements and thereby
+         * missed stuff.
+         */
         if (LF_ISSET(DB_AGGRESSIVE) && pgtype != P_IBTREE) {
             pgmap[beg] = VRFY_ITEM_BEGIN;
             pgmap[end] = VRFY_ITEM_END;
@@ -2557,9 +2557,9 @@ int __bam_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, BTMETA *btmeta, uint32_t flags, 
     }
 
     /*
-	 * At this point, current is the pgno of leaf page h, the 0th in the
-	 * tree we're concerned with.
-	 */
+     * At this point, current is the pgno of leaf page h, the 0th in the
+     * tree we're concerned with.
+     */
 traverse:
     while (IS_VALID_PGNO(current) && current != PGNO_INVALID) {
         if (h == NULL && (ret = __memp_fget(mpf, &current, vdp->thread_info, NULL, 0, &h)) != 0) {
@@ -2572,10 +2572,10 @@ traverse:
 
         if (p != 0) {
             /*
-			 * We've found a cycle.  Return success anyway--
-			 * our caller may as well use however much of
-			 * the pgset we've come up with.
-			 */
+             * We've found a cycle.  Return success anyway--
+             * our caller may as well use however much of
+             * the pgset we've come up with.
+             */
             break;
         }
         if ((ret = __db_vrfy_pgset_inc(pgset, vdp->thread_info, vdp->txn, current)) != 0)

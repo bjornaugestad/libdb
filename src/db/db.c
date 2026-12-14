@@ -89,40 +89,40 @@ int __db_master_open(DB *subdbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *na
     dbp->dirname = subdbp->dirname;
 
     /*
-	 * It's always a btree.
-	 * Run in the transaction we've created.
-	 * Set the pagesize in case we're creating a new database.
-	 * Flag that we're creating a database with subdatabases.
-	 */
+     * It's always a btree.
+     * Run in the transaction we've created.
+     * Set the pagesize in case we're creating a new database.
+     * Flag that we're creating a database with subdatabases.
+     */
     dbp->pgsize = subdbp->pgsize;
     F_SET(dbp, DB_AM_SUBDB);
     F_SET(dbp, F_ISSET(subdbp, DB_AM_RECOVER | DB_AM_SWAP | DB_AM_ENCRYPT | DB_AM_CHKSUM |
                                    DB_AM_NOT_DURABLE));
 
     /*
-	 * If there was a subdb specified, then we only want to apply
-	 * DB_EXCL to the subdb, not the actual file.  We only got here
-	 * because there was a subdb specified.
-	 */
+     * If there was a subdb specified, then we only want to apply
+     * DB_EXCL to the subdb, not the actual file.  We only got here
+     * because there was a subdb specified.
+     */
     LF_CLR(DB_EXCL);
     LF_SET(DB_RDWRMASTER);
     if ((ret = __db_open(dbp, ip, txn, name, NULL, DB_BTREE, flags, mode, PGNO_BASE_MD)) != 0)
         goto err;
 
     /*
-	 * The items in dbp are initialized from the master file's meta page.
-	 * Other items such as checksum and encryption are checked when we
-	 * read the meta-page, so we do not check those here.  However, if
-	 * the meta-page caused checksumming to be turned on and it wasn't
-	 * already, set it here.
-	 */
+     * The items in dbp are initialized from the master file's meta page.
+     * Other items such as checksum and encryption are checked when we
+     * read the meta-page, so we do not check those here.  However, if
+     * the meta-page caused checksumming to be turned on and it wasn't
+     * already, set it here.
+     */
     if (F_ISSET(dbp, DB_AM_CHKSUM))
         F_SET(subdbp, DB_AM_CHKSUM);
 
     /*
-	 * The user may have specified a page size for an existing file,
-	 * which we want to ignore.
-	 */
+     * The user may have specified a page size for an existing file,
+     * which we want to ignore.
+     */
     subdbp->pgsize = dbp->pgsize;
     *dbpp = dbp;
 
@@ -157,11 +157,11 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
     p = NULL;
 
     /*
-	 * Open up a cursor.  If this is CDB and we're creating the database,
-	 * make it an update cursor.
-	 *
-	 * Might we modify the master database?  If so, we'll need to lock.
-	 */
+     * Open up a cursor.  If this is CDB and we're creating the database,
+     * make it an update cursor.
+     *
+     * Might we modify the master database?  If so, we'll need to lock.
+     */
     modify = (!F_ISSET(mdbp, DB_AM_RDONLY) && (action != MU_OPEN || LF_ISSET(DB_CREATE))) ? 1 : 0;
 
     if ((ret = __db_cursor(mdbp, ip, txn, &dbc,
@@ -169,18 +169,18 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
         return ret;
 
     /*
-	 * Point the cursor at the record.
-	 *
-	 * If we're removing or potentially creating an entry, lock the page
-	 * with DB_RMW.
-	 *
-	 * We do multiple cursor operations with the cursor in some cases and
-	 * subsequently access the data DBT information.  Set DB_DBT_MALLOC so
-	 * we don't risk modification of the data between our uses of it.
-	 *
-	 * !!!
-	 * We don't include the name's nul termination in the database.
-	 */
+     * Point the cursor at the record.
+     *
+     * If we're removing or potentially creating an entry, lock the page
+     * with DB_RMW.
+     *
+     * We do multiple cursor operations with the cursor in some cases and
+     * subsequently access the data DBT information.  Set DB_DBT_MALLOC so
+     * we don't risk modification of the data between our uses of it.
+     *
+     * !!!
+     * We don't include the name's nul termination in the database.
+     */
     DB_INIT_DBT(key, subdb, strlen(subdb));
     memset(&data, 0, sizeof(data));
     F_SET(&data, DB_DBT_MALLOC);
@@ -188,33 +188,33 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
     ret = __dbc_get(dbc, &key, &data, DB_SET | ((STD_LOCKING(dbc) && modify) ? DB_RMW : 0));
 
     /*
-	 * What we do next--whether or not we found a record for the
-	 * specified subdatabase--depends on what the specified action is.
-	 * Handle ret appropriately as the first statement of each case.
-	 */
+     * What we do next--whether or not we found a record for the
+     * specified subdatabase--depends on what the specified action is.
+     * Handle ret appropriately as the first statement of each case.
+     */
     switch (action) {
     case MU_REMOVE:
         /*
-		 * We should have found something if we're removing it.  Note
-		 * that in the common case where the DB we're asking to remove
-		 * doesn't exist, we won't get this far;  __db_subdb_remove
-		 * will already have returned an error from __db_open.
-		 */
+         * We should have found something if we're removing it.  Note
+         * that in the common case where the DB we're asking to remove
+         * doesn't exist, we won't get this far;  __db_subdb_remove
+         * will already have returned an error from __db_open.
+         */
         if (ret != 0)
             goto err;
 
         /*
-		 * Delete the subdatabase entry first;  if this fails,
-		 * we don't want to touch the actual subdb pages.
-		 */
+         * Delete the subdatabase entry first;  if this fails,
+         * we don't want to touch the actual subdb pages.
+         */
         if ((ret = __dbc_del(dbc, 0)) != 0)
             goto err;
 
         /*
-		 * We're handling actual data, not on-page meta-data,
-		 * so it hasn't been converted to/from opposite
-		 * endian architectures.  Do it explicitly, now.
-		 */
+         * We're handling actual data, not on-page meta-data,
+         * so it hasn't been converted to/from opposite
+         * endian architectures.  Do it explicitly, now.
+         */
         memcpy(&sdbp->meta_pgno, data.data, sizeof(db_pgno_t));
         DB_NTOHL_SWAP(env, &sdbp->meta_pgno);
         if ((ret = __memp_fget(mdbp->mpf, &sdbp->meta_pgno, ip, dbc->txn, DB_MPOOL_DIRTY, &p)) != 0)
@@ -245,20 +245,20 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
             goto err;
 
         /*
-		 * Before we rename, we need to make sure we're not
-		 * overwriting another subdatabase, or else this operation
-		 * won't be undoable.  Open a second cursor and check
-		 * for the existence of newname;  it shouldn't appear under
-		 * us since we hold the metadata lock.
-		 */
+         * Before we rename, we need to make sure we're not
+         * overwriting another subdatabase, or else this operation
+         * won't be undoable.  Open a second cursor and check
+         * for the existence of newname;  it shouldn't appear under
+         * us since we hold the metadata lock.
+         */
         if ((ret = __db_cursor(mdbp, ip, txn, &ndbc, CDB_LOCKING(env) ? DB_WRITECURSOR : 0)) != 0)
             goto err;
         DB_SET_DBT(key, newname, strlen(newname));
 
         /*
-		 * We don't actually care what the meta page of the potentially-
-		 * overwritten DB is; we just care about existence.
-		 */
+         * We don't actually care what the meta page of the potentially-
+         * overwritten DB is; we just care about existence.
+         */
         memset(&ndata, 0, sizeof(ndata));
         F_SET(&ndata, DB_DBT_USERMEM | DB_DBT_PARTIAL);
 
@@ -271,17 +271,17 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
             goto err;
 
         /*
-		 * Now do the put first; we don't want to lose our only
-		 * reference to the subdb.  Use the second cursor so the
-		 * first one continues to point to the old record.
-		 */
+         * Now do the put first; we don't want to lose our only
+         * reference to the subdb.  Use the second cursor so the
+         * first one continues to point to the old record.
+         */
         if ((ret = __dbc_put(ndbc, &key, &data, DB_KEYFIRST)) != 0)
             goto err;
         if ((ret = __dbc_del(dbc, 0)) != 0) {
             /*
-			 * If the delete fails, try to delete the record
-			 * we just put, in case we're not txn-protected.
-			 */
+             * If the delete fails, try to delete the record
+             * we just put, in case we're not txn-protected.
+             */
             (void)__dbc_del(ndbc, 0);
             goto err;
         }
@@ -289,9 +289,9 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
         break;
     case MU_OPEN:
         /*
-		 * Get the subdatabase information.  If it already exists,
-		 * copy out the page number and we're done.
-		 */
+         * Get the subdatabase information.  If it already exists,
+         * copy out the page number and we're done.
+         */
         switch (ret) {
         case 0:
             if (LF_ISSET(DB_CREATE) && LF_ISSET(DB_EXCL)) {
@@ -305,9 +305,9 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
             if (LF_ISSET(DB_CREATE))
                 break;
             /*
-			 * No db_err, it is reasonable to remove a
-			 * nonexistent db.
-			 */
+             * No db_err, it is reasonable to remove a
+             * nonexistent db.
+             */
             ret = ENOENT;
             goto err;
         default:
@@ -324,11 +324,11 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
         sdbp->meta_pgno = PGNO(p);
 
         /*
-		 * XXX
-		 * We're handling actual data, not on-page meta-data, so it
-		 * hasn't been converted to/from opposite endian architectures.
-		 * Do it explicitly, now.
-		 */
+         * XXX
+         * We're handling actual data, not on-page meta-data, so it
+         * hasn't been converted to/from opposite endian architectures.
+         * Do it explicitly, now.
+         */
         t_pgno = PGNO(p);
         DB_HTONL_SWAP(env, &t_pgno);
         memset(&ndata, 0, sizeof(ndata));
@@ -355,9 +355,9 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
 
 err:
 done: /*
-	 * If we allocated a page: if we're successful, mark the page dirty
-	 * and return it to the cache, otherwise, discard/free it.
-	 */
+     * If we allocated a page: if we're successful, mark the page dirty
+     * and return it to the cache, otherwise, discard/free it.
+     */
     if (p != NULL && (t_ret = __memp_fput(mdbp->mpf, dbc->thread_info, p, dbc->priority)) != 0 &&
         ret == 0)
         ret = t_ret;
@@ -398,10 +398,10 @@ int __env_dbreg_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname
             return ret;
 
         /*
-		 * If we're actively logging and our caller isn't a
-		 * recovery function that already did so, then assign
-		 * this dbp a log fileid.
-		 */
+         * If we're actively logging and our caller isn't a
+         * recovery function that already did so, then assign
+         * this dbp a log fileid.
+         */
         if (DBENV_LOGGING(env) && !F_ISSET(dbp, DB_AM_RECOVER) &&
             (ret = __dbreg_new_id(dbp, txn)) != 0)
             return ret;
@@ -429,9 +429,9 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
     dbenv = env->dbenv;
 
     /*
-	 * When verifying an in-memory db, we need to pass dname to
-	 * __env_mpool.  That is the only time fname will be used.
-	 */
+     * When verifying an in-memory db, we need to pass dname to
+     * __env_mpool.  That is the only time fname will be used.
+     */
     if (F_ISSET(dbp, DB_AM_INMEM) && F_ISSET(dbp, DB_AM_VERIFYING))
         fname = dname;
 
@@ -464,12 +464,12 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
         return ret;
 
     /*
-	 * For a threaded handle, allocate the per-partition cursor-queue
-	 * mutexes too, so concurrent cursor alloc/free spreads across
-	 * DB_CURSOR_NPART partitions instead of serializing on dbp->mutex.
-	 * Non-threaded handles leave these MUTEX_INVALID (CQ_LOCK is then a
-	 * no-op, matching the old unlocked single-queue behavior).
-	 */
+     * For a threaded handle, allocate the per-partition cursor-queue
+     * mutexes too, so concurrent cursor alloc/free spreads across
+     * DB_CURSOR_NPART partitions instead of serializing on dbp->mutex.
+     * Non-threaded handles leave these MUTEX_INVALID (CQ_LOCK is then a
+     * no-op, matching the old unlocked single-queue behavior).
+     */
     if (LF_ISSET(DB_THREAD)) {
         uint32_t cqi;
 
@@ -480,33 +480,33 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
     }
 
     /*
-	 * Set up a bookkeeping entry for this database in the log region,
-	 * if such a region exists.  Note that even if we're in recovery
-	 * or a replication client, where we won't log registries, we'll
-	 * still need an FNAME struct, so LOGGING_ON is the correct macro.
-	 */
+     * Set up a bookkeeping entry for this database in the log region,
+     * if such a region exists.  Note that even if we're in recovery
+     * or a replication client, where we won't log registries, we'll
+     * still need an FNAME struct, so LOGGING_ON is the correct macro.
+     */
     if (LOGGING_ON(env) && (!F_ISSET(dbp, DB_AM_INMEM) || dname == NULL) &&
         (ret = __env_dbreg_setup(dbp, txn, fname, dname, id)) != 0)
         return ret;
 
     /*
-	 * Insert ourselves into the ENV's dblist.  We allocate a
-	 * unique ID to each {fileid, meta page number} pair, and to
-	 * each temporary file (since they all have a zero fileid).
-	 * This ID gives us something to use to tell which DB handles
-	 * go with which databases in all the cursor adjustment
-	 * routines, where we don't want to do a lot of ugly and
-	 * expensive memcmps.
-	 */
+     * Insert ourselves into the ENV's dblist.  We allocate a
+     * unique ID to each {fileid, meta page number} pair, and to
+     * each temporary file (since they all have a zero fileid).
+     * This ID gives us something to use to tell which DB handles
+     * go with which databases in all the cursor adjustment
+     * routines, where we don't want to do a lot of ugly and
+     * expensive memcmps.
+     */
     MUTEX_LOCK(env, env->mtx_dblist);
     maxid = 0;
     TAILQ_FOREACH(ldbp, &env->dblist, dblistlinks)
     {
         /*
-		 * There are three cases: on-disk database (first clause),
-		 * named in-memory database (second clause), temporary database
-		 * (never matches; no clause).
-		 */
+         * There are three cases: on-disk database (first clause),
+         * named in-memory database (second clause), temporary database
+         * (never matches; no clause).
+         */
         if (!F_ISSET(dbp, DB_AM_INMEM)) {
             if (memcmp(ldbp->fileid, dbp->fileid, DB_FILE_ID_LEN) == 0 &&
                 ldbp->meta_pgno == dbp->meta_pgno)
@@ -521,14 +521,14 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
     }
 
     /*
-	 * If ldbp is NULL, we didn't find a match. Assign the dbp an
-	 * adj_fileid one higher than the largest we found, and
-	 * insert it at the head of the master dbp list.
-	 *
-	 * If ldbp is not NULL, it is a match for our dbp.  Give dbp
-	 * the same ID that ldbp has, and add it after ldbp so they're
-	 * together in the list.
-	 */
+     * If ldbp is NULL, we didn't find a match. Assign the dbp an
+     * adj_fileid one higher than the largest we found, and
+     * insert it at the head of the master dbp list.
+     *
+     * If ldbp is not NULL, it is a match for our dbp.  Give dbp
+     * the same ID that ldbp has, and add it after ldbp so they're
+     * together in the list.
+     */
     if (ldbp == NULL) {
         dbp->adj_fileid = maxid + 1;
         TAILQ_INSERT_HEAD(&env->dblist, dbp, dblistlinks);
@@ -568,13 +568,13 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
         return 0;
 
     /*
-	 * If we need to pre- or post-process a file's pages on I/O, set the
-	 * file type.  If it's a hash file, always call the pgin and pgout
-	 * routines.  This means that hash files can never be mapped into
-	 * process memory.  If it's a btree file and requires swapping, we
-	 * need to page the file in and out.  This has to be right -- we can't
-	 * mmap files that are being paged in and out.
-	 */
+     * If we need to pre- or post-process a file's pages on I/O, set the
+     * file type.  If it's a hash file, always call the pgin and pgout
+     * routines.  This means that hash files can never be mapped into
+     * process memory.  If it's a btree file and requires swapping, we
+     * need to page the file in and out.  This has to be right -- we can't
+     * mmap files that are being paged in and out.
+     */
     switch (dbp->type) {
     case DB_BTREE:
     case DB_HEAP:
@@ -594,26 +594,26 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
                                                                         : DB_FTYPE_NOTSET;
 
         /*
-		 * If we came in here without a pagesize set, then we need
-		 * to mark the in-memory handle as having clear_len not
-		 * set, because we don't really know the clear length or
-		 * the page size yet (since the file doesn't yet exist).
-		 */
+         * If we came in here without a pagesize set, then we need
+         * to mark the in-memory handle as having clear_len not
+         * set, because we don't really know the clear length or
+         * the page size yet (since the file doesn't yet exist).
+         */
         clear_len = dbp->pgsize != 0 ? dbp->pgsize : DB_CLEARLEN_NOTSET;
         break;
     case DB_UNKNOWN:
         /*
-		 * If we're running in the verifier, our database might
-		 * be corrupt and we might not know its type--but we may
-		 * still want to be able to verify and salvage.
-		 *
-		 * If we can't identify the type, it's not going to be safe
-		 * to call __db_pgin--we pretty much have to give up all
-		 * hope of salvaging cross-endianness.  Proceed anyway;
-		 * at worst, the database will just appear more corrupt
-		 * than it actually is, but at best, we may be able
-		 * to salvage some data even with no metadata page.
-		 */
+         * If we're running in the verifier, our database might
+         * be corrupt and we might not know its type--but we may
+         * still want to be able to verify and salvage.
+         *
+         * If we can't identify the type, it's not going to be safe
+         * to call __db_pgin--we pretty much have to give up all
+         * hope of salvaging cross-endianness.  Proceed anyway;
+         * at worst, the database will just appear more corrupt
+         * than it actually is, but at best, we may be able
+         * to salvage some data even with no metadata page.
+         */
         if (F_ISSET(dbp, DB_AM_VERIFYING)) {
             ftype = DB_FTYPE_NOTSET;
             clear_len = DB_PAGE_DB_LEN;
@@ -621,10 +621,10 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
         }
 
         /*
-		 * This might be an in-memory file and we won't know its
-		 * file type until after we open it and read the meta-data
-		 * page.
-		 */
+         * This might be an in-memory file and we won't know its
+         * file type until after we open it and read the meta-data
+         * page.
+         */
         if (F_ISSET(dbp, DB_AM_INMEM)) {
             clear_len = DB_CLEARLEN_NOTSET;
             ftype = DB_FTYPE_NOTSET;
@@ -667,9 +667,9 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
                                 (F_ISSET(dbp, DB_AM_NOT_DURABLE) ? DB_TXN_NOT_DURABLE : 0),
                             0, dbp->pgsize)) != 0) {
         /*
-		 * The open didn't work; we need to reset the mpf,
-		 * retaining the in-memory semantics (if any).
-		 */
+         * The open didn't work; we need to reset the mpf,
+         * retaining the in-memory semantics (if any).
+         */
         (void)__memp_fclose(dbp->mpf, 0);
         (void)__memp_fcreate(env, &dbp->mpf);
         if (F_ISSET(dbp, DB_AM_INMEM))
@@ -678,12 +678,12 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
     }
 
     /*
-	 * Set the open flag.  We use it to mean that the dbp has gone
-	 * through mpf setup, including dbreg_register.  Also, below,
-	 * the underlying access method open functions may want to do
-	 * things like acquire cursors, so the open flag has to be set
-	 * before calling them.
-	 */
+     * Set the open flag.  We use it to mean that the dbp has gone
+     * through mpf setup, including dbreg_register.  Also, below,
+     * the underlying access method open functions may want to do
+     * things like acquire cursors, so the open flag has to be set
+     * before calling them.
+     */
     F_SET(dbp, DB_AM_OPEN_CALLED);
     if (!fidset && fname != NULL) {
         (void)__memp_get_fileid(dbp->mpf, dbp->fileid);
@@ -713,23 +713,23 @@ int __db_close(DB *dbp, DB_TXN *txn, uint32_t flags)
     ret = __db_refresh(dbp, txn, flags, &deferred_close, 0);
 
     /*
-	 * If we've deferred the close because the logging of the close failed,
-	 * return our failure right away without destroying the handle.
-	 */
+     * If we've deferred the close because the logging of the close failed,
+     * return our failure right away without destroying the handle.
+     */
     if (deferred_close)
         return ret;
 
     /* !!!
-	 * This code has an apparent race between the moment we read and
-	 * decrement env->db_ref and the moment we check whether it's 0.
-	 * However, if the environment is DBLOCAL, the user shouldn't have a
-	 * reference to the env handle anyway;  the only way we can get
-	 * multiple dbps sharing a local env is if we open them internally
-	 * during something like a subdatabase open.  If any such thing is
-	 * going on while the user is closing the original dbp with a local
-	 * env, someone's already badly screwed up, so there's no reason
-	 * to bother engineering around this possibility.
-	 */
+     * This code has an apparent race between the moment we read and
+     * decrement env->db_ref and the moment we check whether it's 0.
+     * However, if the environment is DBLOCAL, the user shouldn't have a
+     * reference to the env handle anyway;  the only way we can get
+     * multiple dbps sharing a local env is if we open them internally
+     * during something like a subdatabase open.  If any such thing is
+     * going on while the user is closing the original dbp with a local
+     * env, someone's already badly screwed up, so there's no reason
+     * to bother engineering around this possibility.
+     */
     MUTEX_LOCK(env, env->mtx_dblist);
     db_ref = --env->db_ref;
     MUTEX_UNLOCK(env, env->mtx_dblist);
@@ -777,9 +777,9 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
         renv = NULL;
 
     /*
-	 * If this dbp is not completely open, avoid trapping by trying to
-	 * sync without an mpool file.
-	 */
+     * If this dbp is not completely open, avoid trapping by trying to
+     * sync without an mpool file.
+     */
     if (dbp->mpf == NULL)
         LF_SET(DB_NOSYNC);
 
@@ -788,14 +788,14 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
         goto never_opened;
 
     /*
-	 * If we have any secondary indices, disassociate them from us.
-	 * We don't bother with the mutex here;  it only protects some
-	 * of the ops that will make us core-dump mid-close anyway, and
-	 * if you're trying to do something with a secondary *while* you're
-	 * closing the primary, you deserve what you get.  The disassociation
-	 * is mostly done just so we can close primaries and secondaries in
-	 * any order--but within one thread of control.
-	 */
+     * If we have any secondary indices, disassociate them from us.
+     * We don't bother with the mutex here;  it only protects some
+     * of the ops that will make us core-dump mid-close anyway, and
+     * if you're trying to do something with a secondary *while* you're
+     * closing the primary, you deserve what you get.  The disassociation
+     * is mostly done just so we can close primaries and secondaries in
+     * any order--but within one thread of control.
+     */
     LIST_FOREACH(sdbp, &dbp->s_secondaries, s_links)
     {
         LIST_REMOVE(sdbp, s_links);
@@ -806,9 +806,9 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
         LIST_REMOVE(dbp, s_links);
 
     /*
-	 * Disassociate ourself from any databases using us as a foreign key
-	 * database by clearing the referring db's pointer.  Reclaim memory.
-	 */
+     * Disassociate ourself from any databases using us as a foreign key
+     * database by clearing the referring db's pointer.  Reclaim memory.
+     */
     f_info = LIST_FIRST(&dbp->f_primaries);
     while (f_info != NULL) {
         tmp = LIST_NEXT(f_info, f_links);
@@ -822,26 +822,26 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
         ret = t_ret;
 
     /*
-	 * Sync the underlying access method.  Do before closing the cursors
-	 * because DB->sync allocates cursors in order to write Recno backing
-	 * source text files.
-	 *
-	 * Sync is slow on some systems, notably Solaris filesystems where the
-	 * entire buffer cache is searched.  If we're in recovery, don't flush
-	 * the file, it's not necessary.
-	 */
+     * Sync the underlying access method.  Do before closing the cursors
+     * because DB->sync allocates cursors in order to write Recno backing
+     * source text files.
+     *
+     * Sync is slow on some systems, notably Solaris filesystems where the
+     * entire buffer cache is searched.  If we're in recovery, don't flush
+     * the file, it's not necessary.
+     */
     if (!LF_ISSET(DB_NOSYNC) && !F_ISSET(dbp, DB_AM_DISCARD | DB_AM_RECOVER) &&
         (t_ret = __db_sync(dbp)) != 0 && ret == 0)
         ret = t_ret;
 
     /*
-	 * Go through the active cursors, unregister each cursor from its
-	 * transaction if any, and call the cursor recycle routine,
-	 * which resolves pending operations and moves the cursors onto the
-	 * free list.  Then, walk the free list and call the cursor destroy
-	 * routine.  Note that any failure on a close is considered "really
-	 * bad" and we just break out of the loop and force forward.
-	 */
+     * Go through the active cursors, unregister each cursor from its
+     * transaction if any, and call the cursor recycle routine,
+     * which resolves pending operations and moves the cursors onto the
+     * free list.  Then, walk the free list and call the cursor destroy
+     * routine.  Note that any failure on a close is considered "really
+     * bad" and we just break out of the loop and force forward.
+     */
     resync = 0;
     for (cq_i = 0; cq_i < DB_CURSOR_NPART; cq_i++)
         if (TAILQ_FIRST(&dbp->cq_parts[cq_i].active_queue) != NULL) {
@@ -869,10 +869,10 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
             }
 
     /*
-	 * Close any outstanding join cursors.  Join cursors destroy themselves
-	 * on close and have no separate destroy routine.  We don't have to set
-	 * the resync flag here, because join cursors aren't write cursors.
-	 */
+     * Close any outstanding join cursors.  Join cursors destroy themselves
+     * on close and have no separate destroy routine.  We don't have to set
+     * the resync flag here, because join cursors aren't write cursors.
+     */
     while ((dbc = TAILQ_FIRST(&dbp->join_queue)) != NULL)
         if ((t_ret = __db_join_close(dbc)) != 0) {
             if (ret == 0)
@@ -881,43 +881,43 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
         }
 
     /*
-	 * Sync the memory pool, even though we've already called DB->sync,
-	 * because closing cursors can dirty pages by deleting items they
-	 * referenced.
-	 *
-	 * Sync is slow on some systems, notably Solaris filesystems where the
-	 * entire buffer cache is searched.  If we're in recovery, don't flush
-	 * the file, it's not necessary.
-	 */
+     * Sync the memory pool, even though we've already called DB->sync,
+     * because closing cursors can dirty pages by deleting items they
+     * referenced.
+     *
+     * Sync is slow on some systems, notably Solaris filesystems where the
+     * entire buffer cache is searched.  If we're in recovery, don't flush
+     * the file, it's not necessary.
+     */
     if (resync && !LF_ISSET(DB_NOSYNC) && !F_ISSET(dbp, DB_AM_DISCARD | DB_AM_RECOVER) &&
         (t_ret = __memp_fsync(dbp->mpf)) != 0 && ret == 0)
         ret = t_ret;
 
     /*
-	 * If there is a file extension watermark associated with this
-	 * database, we don't need it any more.
-	 */
+     * If there is a file extension watermark associated with this
+     * database, we don't need it any more.
+     */
     __txn_remove_fe_watermark(txn, dbp);
 
 never_opened:
     MUTEX_LOCK(env, env->mtx_dblist);
     /*
-	 * At this point, we haven't done anything to render the DB handle
-	 * unusable, at least by a transaction abort.  Take the opportunity
-	 * now to log the file close if we have initialized the logging
-	 * information.  If this log fails and we're in a transaction,
-	 * we have to bail out of the attempted close; we'll need a dbp in
-	 * order to successfully abort the transaction, and we can't conjure
-	 * a new one up because we haven't gotten out the dbreg_register
-	 * record that represents the close.  In this case, we put off
-	 * actually closing the dbp until we've performed the abort.
-	 */
+     * At this point, we haven't done anything to render the DB handle
+     * unusable, at least by a transaction abort.  Take the opportunity
+     * now to log the file close if we have initialized the logging
+     * information.  If this log fails and we're in a transaction,
+     * we have to bail out of the attempted close; we'll need a dbp in
+     * order to successfully abort the transaction, and we can't conjure
+     * a new one up because we haven't gotten out the dbreg_register
+     * record that represents the close.  In this case, we put off
+     * actually closing the dbp until we've performed the abort.
+     */
     if (!reuse && LOGGING_ON(dbp->env) && dbp->log_filename != NULL) {
         /*
-		 * Discard the log file id, if any.  We want to log the close
-		 * if and only if this is not a recovery dbp or a client dbp,
-		 * or a dead dbp handle.
-		 */
+         * Discard the log file id, if any.  We want to log the close
+         * if and only if this is not a recovery dbp or a client dbp,
+         * or a dead dbp handle.
+         */
         DB_ASSERT(env, renv != NULL);
         if (F_ISSET(dbp, DB_AM_RECOVER) || IS_REP_CLIENT(env) ||
             dbp->timestamp != renv->rep_timestamp) {
@@ -929,17 +929,17 @@ never_opened:
             if ((t_ret = __dbreg_close_id(dbp, txn, DBREG_CLOSE)) != 0 && txn != NULL) {
                 MUTEX_UNLOCK(env, env->mtx_dblist);
                 /*
-				 * We're in a txn and the attempt to log the
-				 * close failed;  let the txn subsystem know
-				 * that we need to destroy this dbp once we're
-				 * done with the abort, then bail from the
-				 * close.
-				 *
-				 * Note that if the attempt to put off the
-				 * close -also- fails--which it won't unless
-				 * we're out of heap memory--we're really
-				 * screwed.  Panic.
-				 */
+                 * We're in a txn and the attempt to log the
+                 * close failed;  let the txn subsystem know
+                 * that we need to destroy this dbp once we're
+                 * done with the abort, then bail from the
+                 * close.
+                 *
+                 * Note that if the attempt to put off the
+                 * close -also- fails--which it won't unless
+                 * we're out of heap memory--we're really
+                 * screwed.  Panic.
+                 */
                 if ((ret = __txn_closeevent(env, txn, dbp)) != 0)
                     return (__env_panic(env, ret));
                 if (deferred_closep != NULL)
@@ -947,16 +947,16 @@ never_opened:
                 return t_ret;
             }
             /*
-			 * If dbreg_close_id failed and we were not in a
-			 * transaction, then we need to finish this close
-			 * because the caller can't do anything with the
-			 * handle after we return an error.  We rely on
-			 * dbreg_close_id to mark the entry in some manner
-			 * so that we do not do a clean shutdown of this
-			 * environment.  If shutdown isn't clean, then the
-			 * application *must* run recovery and that will
-			 * generate the RCLOSE record.
-			 */
+             * If dbreg_close_id failed and we were not in a
+             * transaction, then we need to finish this close
+             * because the caller can't do anything with the
+             * handle after we return an error.  We rely on
+             * dbreg_close_id to mark the entry in some manner
+             * so that we do not do a clean shutdown of this
+             * environment.  If shutdown isn't clean, then the
+             * application *must* run recovery and that will
+             * generate the RCLOSE record.
+             */
         }
     }
 
@@ -966,16 +966,16 @@ never_opened:
         ret = t_ret;
 
     /*
-	 * Remove this DB handle from the ENV's dblist, if it's been added.
-	 *
-	 * Close our reference to the underlying cache while locked, we don't
-	 * want to race with a thread searching for our underlying cache link
-	 * while opening a DB handle.
-	 *
-	 * The DB handle may not yet have been added to the ENV list, don't
-	 * blindly call the underlying TAILQ_REMOVE macro.  Explicitly reset
-	 * the field values to NULL so that we can't call TAILQ_REMOVE twice.
-	 */
+     * Remove this DB handle from the ENV's dblist, if it's been added.
+     *
+     * Close our reference to the underlying cache while locked, we don't
+     * want to race with a thread searching for our underlying cache link
+     * while opening a DB handle.
+     *
+     * The DB handle may not yet have been added to the ENV list, don't
+     * blindly call the underlying TAILQ_REMOVE macro.  Explicitly reset
+     * the field values to NULL so that we can't call TAILQ_REMOVE twice.
+     */
     if (!reuse && (dbp->dblistlinks.tqe_next != NULL || dbp->dblistlinks.tqe_prev != NULL)) {
         TAILQ_REMOVE(&env->dblist, dbp, dblistlinks);
         dbp->dblistlinks.tqe_next = NULL;
@@ -996,25 +996,25 @@ never_opened:
     MUTEX_UNLOCK(env, env->mtx_dblist);
 
     /*
-	 * Call the access specific close function.
-	 *
-	 * We do this here rather than in __db_close as we need to do this when
-	 * aborting an open so that file descriptors are closed and abort of
-	 * renames can succeed on platforms that lock open files (such as
-	 * Windows).  In particular, we need to ensure that all the extents
-	 * associated with a queue are closed so that queue renames can be
-	 * aborted.
-	 *
-	 * It is also important that we do this before releasing the handle
-	 * lock, because dbremove and dbrename assume that once they have the
-	 * handle lock, it is safe to modify the underlying file(s).
-	 *
-	 * !!!
-	 * Because of where these functions are called in the DB handle close
-	 * process, these routines can't do anything that would dirty pages or
-	 * otherwise affect closing down the database.  Specifically, we can't
-	 * abort and recover any of the information they control.
-	 */
+     * Call the access specific close function.
+     *
+     * We do this here rather than in __db_close as we need to do this when
+     * aborting an open so that file descriptors are closed and abort of
+     * renames can succeed on platforms that lock open files (such as
+     * Windows).  In particular, we need to ensure that all the extents
+     * associated with a queue are closed so that queue renames can be
+     * aborted.
+     *
+     * It is also important that we do this before releasing the handle
+     * lock, because dbremove and dbrename assume that once they have the
+     * handle lock, it is safe to modify the underlying file(s).
+     *
+     * !!!
+     * Because of where these functions are called in the DB handle close
+     * process, these routines can't do anything that would dirty pages or
+     * otherwise affect closing down the database.  Specifically, we can't
+     * abort and recover any of the information they control.
+     */
 #ifdef HAVE_PARTITION
     if (dbp->p_internal != NULL && (t_ret = __partition_close(dbp, txn, flags)) != 0 && ret == 0)
         ret = t_ret;
@@ -1029,11 +1029,11 @@ never_opened:
         ret = t_ret;
 
     /*
-	 * !!!
-	 * At this point, the access-method specific information has been
-	 * freed.  From now on, we can use the dbp, but not touch any
-	 * access-method specific data.
-	 */
+     * !!!
+     * At this point, the access-method specific information has been
+     * freed.  From now on, we can use the dbp, but not touch any
+     * access-method specific data.
+     */
 
     if (!reuse && dbp->locker != NULL) {
         /* We may have pending trade operations on this dbp. */
@@ -1055,9 +1055,9 @@ never_opened:
     }
 
     /*
-	 * If this is a temporary file (un-named in-memory file), then
-	 * discard the locker ID allocated as the fileid.
-	 */
+     * If this is a temporary file (un-named in-memory file), then
+     * discard the locker ID allocated as the fileid.
+     */
     if (LOCKING_ON(env) && F_ISSET(dbp, DB_AM_INMEM) && !dbp->preserve_fid &&
         *(uint32_t *)dbp->fileid != DB_LOCK_INVALIDID) {
         if ((t_ret = __lock_getlocker(env->lk_handle, *(uint32_t *)dbp->fileid, 0, &locker)) == 0)
@@ -1068,11 +1068,11 @@ never_opened:
 
     if (reuse) {
         /*
-		 * If we are reusing this dbp, then we're done now. Re-init
-		 * the handle, preserving important flags, and then return.
-		 * This code is borrowed from __db_init, which does more
-		 * than we can do here.
-		 */
+         * If we are reusing this dbp, then we're done now. Re-init
+         * the handle, preserving important flags, and then return.
+         * This code is borrowed from __db_init, which does more
+         * than we can do here.
+         */
         save_flags = F_ISSET(dbp, DB_AM_INMEM | DB_AM_RDONLY | DB_AM_TXN);
 
         if ((ret = __bam_db_create(dbp)) != 0)
@@ -1089,10 +1089,10 @@ never_opened:
 
         if (FLD_ISSET(save_flags, DB_AM_INMEM)) {
             /*
-			 * If this is inmem, then it may have a fileid
-			 * even if it was never opened, and we need to
-			 * clear out that fileid.
-			 */
+             * If this is inmem, then it may have a fileid
+             * even if it was never opened, and we need to
+             * clear out that fileid.
+             */
             memset(dbp->fileid, 0, sizeof(dbp->fileid));
             MAKE_INMEM(dbp);
         }
@@ -1102,9 +1102,9 @@ never_opened:
     dbp->type = DB_UNKNOWN;
 
     /*
-	 * The thread mutex may have been invalidated in __dbreg_close_id if the
-	 * fname refcount did not go to 0. If not, discard the thread mutex.
-	 */
+     * The thread mutex may have been invalidated in __dbreg_close_id if the
+     * fname refcount did not go to 0. If not, discard the thread mutex.
+     */
     if ((t_ret = __mutex_free(env, &dbp->mutex)) != 0 && ret == 0)
         ret = t_ret;
 
@@ -1150,12 +1150,12 @@ never_opened:
     dbp->open_flags = 0;
 
     /*
-	 * If we are being refreshed with a txn specified, then we need
-	 * to make sure that we clear out the lock handle field, because
-	 * releasing all the locks for this transaction will release this
-	 * lock and we don't want close to stumble upon this handle and
-	 * try to close it.
-	 */
+     * If we are being refreshed with a txn specified, then we need
+     * to make sure that we clear out the lock handle field, because
+     * releasing all the locks for this transaction will release this
+     * lock and we don't want close to stumble upon this handle and
+     * try to close it.
+     */
     if (txn != NULL)
         LOCK_INIT(dbp->handle_lock);
 
@@ -1183,9 +1183,9 @@ static int __db_disassociate(DB *sdbp)
     sdbp->close = sdbp->stored_close;
 
     /*
-	 * Complain, but proceed, if we have any active cursors.  (We're in
-	 * the middle of a close, so there's really no turning back.)
-	 */
+     * Complain, but proceed, if we have any active cursors.  (We're in
+     * the middle of a close, so there's really no turning back.)
+     */
     if (sdbp->s_refcnt != 1 || __db_cq_active_any(sdbp) || TAILQ_FIRST(&sdbp->join_queue) != NULL) {
         __db_errx(sdbp->env,
                   DB_STR("0674",
@@ -1283,25 +1283,25 @@ int __db_walk_cursors(DB *dbp, DBC *my_dbc,
     ret = 0;
 
     /*
-	 * SHARED, not exclusive.  mtx_dblist guards the shape of env->dblist --
-	 * the dblistlinks pointers we are about to follow -- and nothing else.
-	 * The cursor queues each have their own per-partition mutex, and the
-	 * callback mutates only cursor state, never the handle list.  So this
-	 * walk is a pure READER of the list, and readers can run concurrently.
-	 *
-	 * This is the whole of the P4 fix.  Every B-tree insert reaches here via
-	 * __bam_iitem -> __bam_ca_di, so taking the list latch exclusively made
-	 * one environment-wide mutex serialize the entire write path, and the
-	 * per-partition CQ_LOCKs -- acquired inside it -- bought nothing.
-	 * Measured: __bam_ca_di was 25.58% of all time at 32 threads, and
-	 * throughput peaked at 2 threads and fell 49% by 96.
-	 *
-	 * Handle lifetime: it is safe to keep reading ldbp after dropping
-	 * nothing (we hold the latch shared for the whole walk).  A handle is
-	 * unlinked from dblist in __db_refresh under the SAME latch, which it
-	 * takes exclusively, so it cannot be unlinked while any reader holds it
-	 * shared.  See the block comment above the exclusive acquisition there.
-	 */
+     * SHARED, not exclusive.  mtx_dblist guards the shape of env->dblist --
+     * the dblistlinks pointers we are about to follow -- and nothing else.
+     * The cursor queues each have their own per-partition mutex, and the
+     * callback mutates only cursor state, never the handle list.  So this
+     * walk is a pure READER of the list, and readers can run concurrently.
+     *
+     * This is the whole of the P4 fix.  Every B-tree insert reaches here via
+     * __bam_iitem -> __bam_ca_di, so taking the list latch exclusively made
+     * one environment-wide mutex serialize the entire write path, and the
+     * per-partition CQ_LOCKs -- acquired inside it -- bought nothing.
+     * Measured: __bam_ca_di was 25.58% of all time at 32 threads, and
+     * throughput peaked at 2 threads and fell 49% by 96.
+     *
+     * Handle lifetime: it is safe to keep reading ldbp after dropping
+     * nothing (we hold the latch shared for the whole walk).  A handle is
+     * unlinked from dblist in __db_refresh under the SAME latch, which it
+     * takes exclusively, so it cannot be unlinked while any reader holds it
+     * shared.  See the block comment above the exclusive acquisition there.
+     */
     MUTEX_READLOCK(env, env->mtx_dblist);
     FIND_FIRST_DB_MATCH(env, dbp, ldbp);
     for (*countp = 0; ldbp != NULL && ldbp->adj_fileid == dbp->adj_fileid;
@@ -1317,26 +1317,26 @@ loop:
             if ((ret = (func)(dbc, my_dbc, countp, pgno, indx, args)) != 0)
                 break;
             /*
-			 * The callback uses DB_LOCK_NOTGRANTED to say "I had to
-			 * drop the queue mutex, so the queue may have changed
-			 * under you -- rescan from the top".  It does NOT mean
-			 * the mutex is still held: the callback released it and
-			 * did not retake it, so we must NOT unlock here before
-			 * looping.  The three callbacks that do this
-			 * (__bam_ca_dup_func, __bam_ca_undodup_func,
-			 * __ham_chgpg_recover_func) each have to drop it because
-			 * they call __db_cursor_int/__dbc_close, which take the
-			 * partition mutex of the very handle being walked.
-			 *
-			 * Those callbacks release the partition mutex via
-			 * CQ_UNLOCK(DB_CURSOR_PART(dbc)) -- the mutex this loop
-			 * actually holds.  Before this change they released
-			 * dbp->mutex, which is the mutex this walk held BEFORE
-			 * the cursor queues were sharded and which it has not
-			 * held since; on a DB_THREAD handle that unlocked a
-			 * mutex the thread did not own and left the partition
-			 * mutex held across a re-entrant acquisition of itself.
-			 */
+             * The callback uses DB_LOCK_NOTGRANTED to say "I had to
+             * drop the queue mutex, so the queue may have changed
+             * under you -- rescan from the top".  It does NOT mean
+             * the mutex is still held: the callback released it and
+             * did not retake it, so we must NOT unlock here before
+             * looping.  The three callbacks that do this
+             * (__bam_ca_dup_func, __bam_ca_undodup_func,
+             * __ham_chgpg_recover_func) each have to drop it because
+             * they call __db_cursor_int/__dbc_close, which take the
+             * partition mutex of the very handle being walked.
+             *
+             * Those callbacks release the partition mutex via
+             * CQ_UNLOCK(DB_CURSOR_PART(dbc)) -- the mutex this loop
+             * actually holds.  Before this change they released
+             * dbp->mutex, which is the mutex this walk held BEFORE
+             * the cursor queues were sharded and which it has not
+             * held since; on a DB_THREAD handle that unlocked a
+             * mutex the thread did not own and left the partition
+             * mutex held across a re-entrant acquisition of itself.
+             */
             if (ret == DB_LOCK_NOTGRANTED) {
                 ret = 0;
                 goto loop;
@@ -1375,29 +1375,29 @@ int __db_backup_name(ENV *env, const char *name, DB_TXN *txn, char **backup)
     *backup = NULL;
 
     /*
-	 * Part of the name may be a full path, so we need to make sure that
-	 * we allocate enough space for it, even in the case where we don't
-	 * use the entire filename for the backup name.
-	 */
+     * Part of the name may be a full path, so we need to make sure that
+     * we allocate enough space for it, even in the case where we don't
+     * use the entire filename for the backup name.
+     */
     len = strlen(name) + strlen(BACKUP_PREFIX) + 2 * MAX_INT_TO_HEX + 1;
     if ((ret = __os_malloc(env, len, &retp)) != 0)
         return ret;
 
     /*
-	 * Create the name.  Backup file names are in one of 2 forms: in a
-	 * transactional env "__db.TXNID.ID", where ID is a random number,
-	 * and in any other env "__db.FILENAME".
-	 *
-	 * In addition, the name passed may contain an env-relative path.
-	 * In that case, put the "__db." in the right place (in the last
-	 * component of the pathname).
-	 *
-	 * There are four cases here:
-	 *	1. simple path w/out transaction
-	 *	2. simple path + transaction
-	 *	3. multi-component path w/out transaction
-	 *	4. multi-component path + transaction
-	 */
+     * Create the name.  Backup file names are in one of 2 forms: in a
+     * transactional env "__db.TXNID.ID", where ID is a random number,
+     * and in any other env "__db.FILENAME".
+     *
+     * In addition, the name passed may contain an env-relative path.
+     * In that case, put the "__db." in the right place (in the last
+     * component of the pathname).
+     *
+     * There are four cases here:
+     *	1. simple path w/out transaction
+     *	2. simple path + transaction
+     *	3. multi-component path w/out transaction
+     *	4. multi-component path + transaction
+     */
     p = __db_rpath(name);
     if (IS_REAL_TXN(txn)) {
         __os_unique_id(env, &id);
@@ -1506,22 +1506,22 @@ const char *name;
         return ret;
 
     /*
-	 * !!!
-	 * There are tests that attempt to copy non-existent files.  I'd guess
-	 * it's a testing bug, but I don't have time to figure it out.  Block
-	 * the case here.
-	 */
+     * !!!
+     * There are tests that attempt to copy non-existent files.  I'd guess
+     * it's a testing bug, but I don't have time to figure it out.  Block
+     * the case here.
+     */
     if (__os_exists(env, real_name, NULL) != 0) {
         __os_free(env, real_name);
         return 0;
     }
 
     /*
-	 * Copy the file itself.
-	 *
-	 * Allocate space for the file name, including adding an ".afterop" and
-	 * trailing nul byte.
-	 */
+     * Copy the file itself.
+     *
+     * Allocate space for the file name, including adding an ".afterop" and
+     * trailing nul byte.
+     */
     len = strlen(real_name) + sizeof(".afterop");
     if ((ret = __os_malloc(env, len, &copy)) != 0)
         goto err;
@@ -1530,19 +1530,19 @@ const char *name;
         goto err;
 
     /*
-	 * Get the directory path to call __os_dirlist().
-	 */
+     * Get the directory path to call __os_dirlist().
+     */
     if ((p = __db_rpath(real_name)) != NULL)
         *p = '\0';
     if ((ret = __os_dirlist(env, real_name, 0, &namesp, &dircnt)) != 0)
         goto err;
 
     /*
-	 * Walk the directory looking for backup files.  Backup file names in
-	 * transactional environments are of the form:
-	 *
-	 *	BACKUP_PREFIX.TXNID.ID
-	 */
+     * Walk the directory looking for backup files.  Backup file names in
+     * transactional environments are of the form:
+     *
+     *	BACKUP_PREFIX.TXNID.ID
+     */
     for (i = 0; i < dircnt; i++) {
         /* Check for a related backup file name. */
         if (strncmp(namesp[i], BACKUP_PREFIX, sizeof(BACKUP_PREFIX) - 1) != 0)
@@ -1557,11 +1557,11 @@ const char *name;
             continue;
 
         /*
-		 * Copy the backup file.
-		 *
-		 * Allocate space for the file name, including adding a
-		 * ".afterop" and trailing nul byte.
-		 */
+         * Copy the backup file.
+         *
+         * Allocate space for the file name, including adding a
+         * ".afterop" and trailing nul byte.
+         */
         if (real_name != NULL) {
             __os_free(env, real_name);
             real_name = NULL;

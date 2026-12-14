@@ -175,11 +175,11 @@ static int walk_check(DB *d, DB_TXN *t, const char *label, const char *want, siz
         }
         if (v.size == 3 && (memcmp(v.data, "NEW", 3) == 0 || memcmp(v.data, "NE2", 3) == 0)) {
             /*
-			 * Both NEW records must share ONE key.  Compare the
-			 * full key length and the first min(size,63) bytes
-			 * (enough to tell "abc" from "ABC"); the first R2 fix
-			 * put them under two separate key items.
-			 */
+             * Both NEW records must share ONE key.  Compare the
+             * full key length and the first min(size,63) bytes
+             * (enough to tell "abc" from "ABC"); the first R2 fix
+             * put them under two separate key items.
+             */
             if (haskey &&
                 (k.size != newkeylen || memcmp(k.data, newkey, k.size < 63 ? k.size : 63) != 0))
                 bad = 5;
@@ -297,11 +297,11 @@ static void run(const char *base, int id, uint32_t dflags, int ndup, int delall,
     offpage = ndup >= NOFF;
     overflow = keylen >= BIG;
     /*
-	 * The on-page overflow-shared-key shape is the documented residual:
-	 * the key stays "abc" but the set is one valid set.  Everything else
-	 * must rewrite the key to "ABC".  (The off-page overflow key is NOT a
-	 * residual -- its key slot is unshared and is rewritten.)
-	 */
+     * The on-page overflow-shared-key shape is the documented residual:
+     * the key stays "abc" but the set is one valid set.  Everything else
+     * must rewrite the key to "ABC".  (The off-page overflow key is NOT a
+     * residual -- its key slot is unshared and is rewritten.)
+     */
     strictkey = !(overflow && !offpage);
     snprintf(label, sizeof(label), "%-8s %-7s %-4s %-6s key%4u%s%s",
              dflags == DB_DUPSORT ? "DUPSORT" : "DUP", offpage ? "offpage" : "onpage",
@@ -391,11 +391,11 @@ static void run(const char *base, int id, uint32_t dflags, int ndup, int delall,
     chk(a->close(a), "A close");
 
     /*
-	 * TWO equal-comparing puts of "ABC": data "NEW" then "NE2".  The
-	 * first fix made each a fresh standalone key item; the second put is
-	 * what exposes the "two non-dup equal keys" corruption.  Use
-	 * DB_KEYLAST so DB_DUP appends in order.
-	 */
+     * TWO equal-comparing puts of "ABC": data "NEW" then "NE2".  The
+     * first fix made each a fresh standalone key item; the second put is
+     * what exposes the "two non-dup equal keys" corruption.  Use
+     * DB_KEYLAST so DB_DUP appends in order.
+     */
     chk(d->cursor(d, t, &b, 0), "cursor B");
     setdbt(&k, nkey, keylen);
     setdbt(&v, "NEW", 3);
@@ -406,11 +406,11 @@ static void run(const char *base, int id, uint32_t dflags, int ndup, int delall,
     chk(b->close(b), "B close");
 
     /*
-	 * Expected result.  delall: the set is gone; the two NEW records are
-	 * the only live records (plus fillers), under key "ABC" (or "abc" for
-	 * the residual).  Not delall: the set keeps its key "abc"; the live
-	 * members (ndup-1) plus the two NEW records remain.
-	 */
+     * Expected result.  delall: the set is gone; the two NEW records are
+     * the only live records (plus fillers), under key "ABC" (or "abc" for
+     * the residual).  Not delall: the set keeps its key "abc"; the live
+     * members (ndup-1) plus the two NEW records remain.
+     */
     if (delall) {
         want = strictkey ? "ABC" : "abc";
         wantlen = keylen;
@@ -503,10 +503,10 @@ int main(int argc, char **argv)
     id = 0;
 
     /*
-	 * The all-deleted matrix: DB_DUP and DB_DUPSORT, on-page (3) and
-	 * off-page (NOFF), pin and no pin, no-env and txn.  Every one does
-	 * two equal-key puts, so every one exercises the corruption path.
-	 */
+     * The all-deleted matrix: DB_DUP and DB_DUPSORT, on-page (3) and
+     * off-page (NOFF), pin and no pin, no-env and txn.  Every one does
+     * two equal-key puts, so every one exercises the corruption path.
+     */
     for (df = DB_DUP;; df = DB_DUPSORT) {
         for (txn = 0; txn <= 1; txn++)
             for (pin = 0; pin <= 1; pin++) {
@@ -543,9 +543,9 @@ int main(int argc, char **argv)
     }
 
     /*
-	 * The live-member control: delete 1 of 3, 2 live remain, put equal.
-	 * The set keeps key "abc"; two NEW records join it.  Must NOT change.
-	 */
+     * The live-member control: delete 1 of 3, 2 live remain, put equal.
+     * The set keeps key "abc"; two NEW records join it.  Must NOT change.
+     */
     for (df = DB_DUP;; df = DB_DUPSORT) {
         for (txn = 0; txn <= 1; txn++)
             for (pin = 0; pin <= 1; pin++)

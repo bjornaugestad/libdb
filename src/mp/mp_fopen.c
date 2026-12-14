@@ -42,10 +42,10 @@ int __memp_fopen_pp(DB_MPOOLFILE *dbmfp, const char *path, uint32_t flags, int m
         return ret;
 
     /*
-	 * Require a power-of-two pagesize, smaller than the clear length.  A
-	 * non-zero page size is only allowed if opening an existing, in-memory
-	 * db.
-	 */
+     * Require a power-of-two pagesize, smaller than the clear length.  A
+     * non-zero page size is only allowed if opening an existing, in-memory
+     * db.
+     */
     if (!POWER_OF_TWO(pagesize) ||
         (pagesize == 0 &&
          (LF_ISSET(DB_CREATE) || !FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE)))) {
@@ -116,19 +116,19 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
     rpath = NULL;
 
     /*
-	 * We're keeping the page size as a size_t in the public API, but
-	 * it's a uint32_t everywhere internally.
-	 */
+     * We're keeping the page size as a size_t in the public API, but
+     * it's a uint32_t everywhere internally.
+     */
     pagesize = (uint32_t)pgsize;
 
     /*
-	 * We're called internally with a specified mfp, in which case the
-	 * path is NULL, but we'll get the path from the underlying region
-	 * information.  Otherwise, if the path is NULL, it's a temporary
-	 * file -- we know we can't join any existing files, and we'll delay
-	 * the open until we actually need to write the file. All temporary
-	 * files will go into the first hash bucket.
-	 */
+     * We're called internally with a specified mfp, in which case the
+     * path is NULL, but we'll get the path from the underlying region
+     * information.  Otherwise, if the path is NULL, it's a temporary
+     * file -- we know we can't join any existing files, and we'll delay
+     * the open until we actually need to write the file. All temporary
+     * files will go into the first hash bucket.
+     */
     DB_ASSERT(env, mfp == NULL || path == NULL);
 
     bucket = 0;
@@ -138,14 +138,14 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
             goto alloc;
 
         /*
-		 * If fileid is not set but the file exists on the disk,
-		 * we try to use __os_fileid to set it. We do this
-		 * because we want to use the fileid to check if we have
-		 * opened the mpoolfile as early as possible.
-		 *
-		 * Note: DB layer always calls __memp_fopen with fileid set,
-		 * so this is only for using mpool api to open a file.
-		 */
+         * If fileid is not set but the file exists on the disk,
+         * we try to use __os_fileid to set it. We do this
+         * because we want to use the fileid to check if we have
+         * opened the mpoolfile as early as possible.
+         *
+         * Note: DB layer always calls __memp_fopen with fileid set,
+         * so this is only for using mpool api to open a file.
+         */
 
         if (!FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE) && !F_ISSET(dbmfp, MP_FILEID_SET)) {
             if ((ret = __db_appname(env, DB_APP_DATA, path, dirp, &rpath)) != 0)
@@ -162,23 +162,23 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
         }
 
         /*
-		 * Hash to the proper file table entry and walk it.
-		 *
-		 * The fileID is a filesystem unique number (e.g., a
-		 * UNIX dev/inode pair) plus a timestamp.  If files are
-		 * removed and created in less than a second, the fileID
-		 * can be repeated.  The problem with repetition happens
-		 * when the file that previously had the fileID value still
-		 * has pages in the pool, since we don't want to use them
-		 * to satisfy requests for the new file. Because the
-		 * DB_TRUNCATE flag reuses the dev/inode pair, repeated
-		 * opens with that flag set guarantees matching fileIDs
-		 * when the machine can open a file and then re-open
-		 * with truncate within a second.  For this reason, we
-		 * pass that flag down, and, if we find a matching entry,
-		 * we ensure that it's never found again, and we create
-		 * a new entry for the current request.
-		 */
+         * Hash to the proper file table entry and walk it.
+         *
+         * The fileID is a filesystem unique number (e.g., a
+         * UNIX dev/inode pair) plus a timestamp.  If files are
+         * removed and created in less than a second, the fileID
+         * can be repeated.  The problem with repetition happens
+         * when the file that previously had the fileID value still
+         * has pages in the pool, since we don't want to use them
+         * to satisfy requests for the new file. Because the
+         * DB_TRUNCATE flag reuses the dev/inode pair, repeated
+         * opens with that flag set guarantees matching fileIDs
+         * when the machine can open a file and then re-open
+         * with truncate within a second.  For this reason, we
+         * pass that flag down, and, if we find a matching entry,
+         * we ensure that it's never found again, and we create
+         * a new entry for the current request.
+         */
         if (FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE) || F_ISSET(dbmfp, MP_FILEID_SET)) {
             if (FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE))
                 bucket = FNBUCKET(path, strlen(path));
@@ -187,9 +187,9 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
 
             hp += bucket;
             /*
-			 * If we find the MPOOLFILE and inc its ref count.
-			 * That way it cannot go away while we open it.
-			 */
+             * If we find the MPOOLFILE and inc its ref count.
+             * That way it cannot go away while we open it.
+             */
             MUTEX_LOCK(env, hp->mtx_hash);
             ret = __memp_mpf_find(env, dbmfp, hp, path, flags, &mfp);
             if (ret == 0 && mfp != NULL) {
@@ -211,10 +211,10 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
         }
     } else {
         /*
-		 * Deadfile can only be set if mpf_cnt goes to zero (or if we
-		 * failed creating the file DB_AM_DISCARD).  Increment the ref
-		 * count so the file cannot become dead and be unlinked.
-		 */
+         * Deadfile can only be set if mpf_cnt goes to zero (or if we
+         * failed creating the file DB_AM_DISCARD).  Increment the ref
+         * count so the file cannot become dead and be unlinked.
+         */
         MUTEX_LOCK(env, mfp->mutex);
         if (!mfp->deadfile) {
             if (LF_ISSET(DB_MULTIVERSION)) {
@@ -231,12 +231,12 @@ mvcc_err:
                 F_SET(dbmfp, MP_MULTIVERSION);
             }
             /*
-			 * Increment the reference count.  We also track
-			 * those references that don't effect the ability
-			 * to convert the handle to either NOT_DURABLE or
-			 * MVCC.  These are readonly opens or threads that
-			 * are using the handle just to flush a buffer.
-			 */
+             * Increment the reference count.  We also track
+             * those references that don't effect the ability
+             * to convert the handle to either NOT_DURABLE or
+             * MVCC.  These are readonly opens or threads that
+             * are using the handle just to flush a buffer.
+             */
             ++mfp->mpf_cnt;
             if (LF_ISSET(DB_FLUSH | DB_RDONLY))
                 ++mfp->neutral_cnt;
@@ -247,11 +247,11 @@ mvcc_err:
         MUTEX_UNLOCK(env, mfp->mutex);
 
         /*
-		 * Test one last time to see if the file is dead -- it may have
-		 * been removed.  This happens when a checkpoint trying to open
-		 * the file to flush a buffer races with the Db::remove method.
-		 * The error will be ignored, so don't output an error message.
-		 */
+         * Test one last time to see if the file is dead -- it may have
+         * been removed.  This happens when a checkpoint trying to open
+         * the file to flush a buffer races with the Db::remove method.
+         * The error will be ignored, so don't output an error message.
+         */
         if (mfp->deadfile) {
             ret = EINVAL;
             goto err;
@@ -263,8 +263,8 @@ mvcc_err:
     if (LF_ISSET(DB_FLUSH))
         F_SET(dbmfp, MP_FLUSH);
     /*
-	 * Share the underlying file descriptor if that's possible.
-	 */
+     * Share the underlying file descriptor if that's possible.
+     */
     if (mfp != NULL && !FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE)) {
         MUTEX_LOCK(env, dbmp->mutex);
         TAILQ_FOREACH(tmp_dbmfp, &dbmp->dbmfq, q)
@@ -282,9 +282,9 @@ mvcc_err:
     }
 
     /*
-	 * If there's no backing file, we can join existing files in the cache,
-	 * but there's nothing to read from disk.
-	 */
+     * If there's no backing file, we can join existing files in the cache,
+     * but there's nothing to read from disk.
+     */
     if (!FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE)) {
         /* Convert MP open flags to DB OS-layer open flags. */
         oflags = 0;
@@ -296,26 +296,26 @@ mvcc_err:
             oflags |= DB_OSO_RDONLY;
 
         /*
-		 * XXX
-		 * A grievous layering violation, the DB_DSYNC_DB flag
-		 * was left in the ENV structure and not driven through
-		 * the cache API.  This needs to be fixed when the general
-		 * API configuration is fixed.
-		 */
+         * XXX
+         * A grievous layering violation, the DB_DSYNC_DB flag
+         * was left in the ENV structure and not driven through
+         * the cache API.  This needs to be fixed when the general
+         * API configuration is fixed.
+         */
         if (F_ISSET(env->dbenv, DB_ENV_DSYNC_DB))
             oflags |= DB_OSO_DSYNC;
 
         /*
-		 * Get the real name for this file and open it.
-		 *
-		 * Supply a page size so os_open can decide whether to
-		 * turn buffering off if the DB_DIRECT_DB flag is set.
-		 *
-		 * Acquire the region lock if we're using a path from
-		 * an underlying MPOOLFILE -- there's a race in accessing
-		 * the path name stored in the region, __memp_nameop may
-		 * be simultaneously renaming the file.
-		 */
+         * Get the real name for this file and open it.
+         *
+         * Supply a page size so os_open can decide whether to
+         * turn buffering off if the DB_DIRECT_DB flag is set.
+         *
+         * Acquire the region lock if we're using a path from
+         * an underlying MPOOLFILE -- there's a race in accessing
+         * the path name stored in the region, __memp_nameop may
+         * be simultaneously renaming the file.
+         */
 
         ret = 0;
         if (mfp != NULL) {
@@ -336,10 +336,10 @@ mvcc_err:
             goto err;
 
         /*
-		 * Cache file handles are shared, and have mutexes to
-		 * protect the underlying file handle across seek and
-		 * read/write calls.
-		 */
+         * Cache file handles are shared, and have mutexes to
+         * protect the underlying file handle across seek and
+         * read/write calls.
+         */
         dbmfp->fhp->ref = 1;
         if ((ret = __mutex_alloc(env, MTX_MPOOL_FH, DB_MUTEX_PROCESS_ONLY, &dbmfp->fhp->mtx_fh)) !=
             0)
@@ -352,23 +352,23 @@ mvcc_err:
         }
 
         /*
-		 * Don't permit files that aren't a multiple of the pagesize,
-		 * and find the number of the last page in the file, all the
-		 * time being careful not to overflow 32 bits.
-		 *
-		 * During verify or recovery, we might have to cope with a
-		 * truncated file; if the file size is not a multiple of the
-		 * page size, round down to a page, we'll take care of the
-		 * partial page outside the mpool system.
-		 *
-		 * Pagesize of 0 is only allowed for in-mem dbs.
-		 */
+         * Don't permit files that aren't a multiple of the pagesize,
+         * and find the number of the last page in the file, all the
+         * time being careful not to overflow 32 bits.
+         *
+         * During verify or recovery, we might have to cope with a
+         * truncated file; if the file size is not a multiple of the
+         * page size, round down to a page, we'll take care of the
+         * partial page outside the mpool system.
+         *
+         * Pagesize of 0 is only allowed for in-mem dbs.
+         */
         DB_ASSERT(env, pagesize != 0);
         /*
-		 * A real file with a zero pagesize (a corrupt or hostile
-		 * meta-page) would divide by zero below; DB_ASSERT is compiled
-		 * out of production builds, so reject it with a hard check too.
-		 */
+         * A real file with a zero pagesize (a corrupt or hostile
+         * meta-page) would divide by zero below; DB_ASSERT is compiled
+         * out of production builds, so reject it with a hard check too.
+         */
         if (pagesize == 0) {
             __db_errx(env, DB_STR_A("3037", "%s: file size not a multiple of the pagesize", "%s"),
                       rpath);
@@ -388,11 +388,11 @@ mvcc_err:
         }
 
         /*
-		 * Get the file id if we weren't given one.  Generated file id's
-		 * don't use timestamps, otherwise there'd be no chance of any
-		 * other process joining the party.  Don't bother looking for
-		 * this id in the hash table, its new.
-		 */
+         * Get the file id if we weren't given one.  Generated file id's
+         * don't use timestamps, otherwise there'd be no chance of any
+         * other process joining the party.  Don't bother looking for
+         * this id in the hash table, its new.
+         */
         if (mfp == NULL && !F_ISSET(dbmfp, MP_FILEID_SET)) {
             if ((ret = __os_fileid(env, rpath, 0, dbmfp->fileid)) != 0)
                 goto err;
@@ -407,12 +407,12 @@ mvcc_err:
         goto have_mfp;
 
     /*
-	 * We can race with another process opening the same file when
-	 * we allocate the mpoolfile structure.  We will come back
-	 * here and check the hash table again to see if it has appeared.
-	 * For most files this is not a problem, since the name is locked
-	 * at a higher layer but QUEUE extent files are not locked.
-	 */
+     * We can race with another process opening the same file when
+     * we allocate the mpoolfile structure.  We will come back
+     * here and check the hash table again to see if it has appeared.
+     * For most files this is not a problem, since the name is locked
+     * at a higher layer but QUEUE extent files are not locked.
+     */
 check:
     MUTEX_LOCK(env, hp->mtx_hash);
     if ((ret = __memp_mpf_find(env, dbmfp, hp, path, flags, &mfp) != 0))
@@ -425,20 +425,20 @@ check:
     } else if (mfp != NULL) {
         refinc = 1;
         /*
-		 * Some things about a file cannot be changed: the clear length,
-		 * page size, or LSN location.  However, if this is an attempt
-		 * to open a named in-memory file, we may not yet have that
-		 * information. so accept uninitialized entries.
-		 *
-		 * The file type can change if the application's pre- and post-
-		 * processing needs change.  For example, an application that
-		 * created a hash subdatabase in a database that was previously
-		 * all btree.
-		 *
-		 * !!!
-		 * We do not check to see if the pgcookie information changed,
-		 * or update it if it is.
-		 */
+         * Some things about a file cannot be changed: the clear length,
+         * page size, or LSN location.  However, if this is an attempt
+         * to open a named in-memory file, we may not yet have that
+         * information. so accept uninitialized entries.
+         *
+         * The file type can change if the application's pre- and post-
+         * processing needs change.  For example, an application that
+         * created a hash subdatabase in a database that was previously
+         * all btree.
+         *
+         * !!!
+         * We do not check to see if the pgcookie information changed,
+         * or update it if it is.
+         */
         if ((dbmfp->clear_len != DB_CLEARLEN_NOTSET && mfp->clear_len != DB_CLEARLEN_NOTSET &&
              dbmfp->clear_len != mfp->clear_len) ||
             (pagesize != 0 && pagesize != mfp->pagesize) ||
@@ -470,9 +470,9 @@ check:
 
     if (mfp == NULL) {
         /*
-		 * If we didn't find the file and this is an in-memory file,
-		 * then the create flag should be set.
-		 */
+         * If we didn't find the file and this is an in-memory file,
+         * then the create flag should be set.
+         */
         if (FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE) && !LF_ISSET(DB_CREATE)) {
             ret = ENOENT;
             goto err;
@@ -483,12 +483,12 @@ alloc:
             goto err;
 
         /*
-		 * If the user specifies DB_MPOOL_LAST or DB_MPOOL_NEW on a
-		 * page get, we have to increment the last page in the file.
-		 * Figure it out and save it away.
-		 *
-		 * Note correction: page numbers are zero-based, not 1-based.
-		 */
+         * If the user specifies DB_MPOOL_LAST or DB_MPOOL_NEW on a
+         * page get, we have to increment the last page in the file.
+         * Figure it out and save it away.
+         *
+         * Note correction: page numbers are zero-based, not 1-based.
+         */
         DB_ASSERT(env, pagesize != 0);
         last_pgno = (db_pgno_t)(mbytes * (MEGABYTE / pagesize));
         last_pgno += (db_pgno_t)(bytes / pagesize);
@@ -517,10 +517,10 @@ alloc:
     }
 have_mfp:
     /*
-	 * We need to verify that all handles open a file either durable or not
-	 * durable.  This needs to be cross process and cross sub-databases, so
-	 * mpool is the place to do it.
-	 */
+     * We need to verify that all handles open a file either durable or not
+     * durable.  This needs to be cross process and cross sub-databases, so
+     * mpool is the place to do it.
+     */
     if (!LF_ISSET(DB_DURABLE_UNKNOWN | DB_RDONLY)) {
         if (F_ISSET(mfp, MP_DURABLE_UNKNOWN)) {
             if (LF_ISSET(DB_TXN_NOT_DURABLE))
@@ -535,32 +535,32 @@ have_mfp:
     }
 
     /*
-	 * All paths to here have initialized the mfp variable to reference
-	 * the selected (or allocated) MPOOLFILE.
-	 */
+     * All paths to here have initialized the mfp variable to reference
+     * the selected (or allocated) MPOOLFILE.
+     */
     dbmfp->mfp = mfp;
 
     /*
-	 * Check to see if we can mmap the file.  If a file:
-	 *	+ isn't temporary
-	 *	+ is read-only
-	 *	+ doesn't require any pgin/pgout support
-	 *	+ the DB_NOMMAP flag wasn't set (in either the file open or
-	 *	  the environment in which it was opened)
-	 *	+ and is less than mp_mmapsize bytes in size
-	 *
-	 * we can mmap it instead of reading/writing buffers.  Don't do error
-	 * checking based on the mmap call failure.  We want to do normal I/O
-	 * on the file if the reason we failed was because the file was on an
-	 * NFS mounted partition, and we can fail in buffer I/O just as easily
-	 * as here.
-	 *
-	 * We'd like to test to see if the file is too big to mmap.  Since we
-	 * don't know what size or type off_t's or size_t's are, or the largest
-	 * unsigned integral type is, or what random insanity the local C
-	 * compiler will perpetrate, doing the comparison in a portable way is
-	 * flatly impossible.  Hope that mmap fails if the file is too large.
-	 */
+     * Check to see if we can mmap the file.  If a file:
+     *	+ isn't temporary
+     *	+ is read-only
+     *	+ doesn't require any pgin/pgout support
+     *	+ the DB_NOMMAP flag wasn't set (in either the file open or
+     *	  the environment in which it was opened)
+     *	+ and is less than mp_mmapsize bytes in size
+     *
+     * we can mmap it instead of reading/writing buffers.  Don't do error
+     * checking based on the mmap call failure.  We want to do normal I/O
+     * on the file if the reason we failed was because the file was on an
+     * NFS mounted partition, and we can fail in buffer I/O just as easily
+     * as here.
+     *
+     * We'd like to test to see if the file is too big to mmap.  Since we
+     * don't know what size or type off_t's or size_t's are, or the largest
+     * unsigned integral type is, or what random insanity the local C
+     * compiler will perpetrate, doing the comparison in a portable way is
+     * flatly impossible.  Hope that mmap fails if the file is too large.
+     */
 #define DB_MAXMMAPSIZE (10 * 1024 * 1024) /* 10 MB. */
     if (F_ISSET(mfp, MP_CAN_MMAP) && dbmfp->addr == NULL) {
         maxmap = dbenv->mp_mmapsize == 0 ? DB_MAXMMAPSIZE : dbenv->mp_mmapsize;
@@ -594,8 +594,8 @@ have_mfp:
     F_SET(dbmfp, MP_OPEN_CALLED);
 
     /*
-	 * Add the file to the process' list of DB_MPOOLFILEs.
-	 */
+     * Add the file to the process' list of DB_MPOOLFILEs.
+     */
     MUTEX_LOCK(env, dbmp->mutex);
     TAILQ_INSERT_TAIL(&dbmp->dbmfq, dbmfp, q);
     MUTEX_UNLOCK(env, dbmp->mutex);
@@ -604,11 +604,11 @@ have_mfp:
 err:
         if (refinc) {
             /*
-			 * If mpf_cnt goes to zero here and unlink_on_close is
-			 * set, then we missed the last close, but there was an
-			 * error trying to open the file, so we probably cannot
-			 * unlink it anyway.
-			 */
+             * If mpf_cnt goes to zero here and unlink_on_close is
+             * set, then we missed the last close, but there was an
+             * error trying to open the file, so we probably cannot
+             * unlink it anyway.
+             */
             MUTEX_LOCK(env, mfp->mutex);
             --mfp->mpf_cnt;
             if (LF_ISSET(DB_FLUSH | DB_RDONLY)) {
@@ -642,10 +642,10 @@ static int __memp_mpf_find(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, con
             continue;
 
         /*
-		 * Any remaining DB_MPOOL_NOFILE databases are in-memory
-		 * named databases and need only match other in-memory
-		 * databases with the same name.
-		 */
+         * Any remaining DB_MPOOL_NOFILE databases are in-memory
+         * named databases and need only match other in-memory
+         * databases with the same name.
+         */
         if (FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE)) {
             if (!mfp->no_backing_file)
                 continue;
@@ -654,9 +654,9 @@ static int __memp_mpf_find(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, con
                 continue;
 
             /*
-			 * We matched an in-memory file; grab the fileid if
-			 * it is set in the region, but not in the dbmfp.
-			 */
+             * We matched an in-memory file; grab the fileid if
+             * it is set in the region, but not in the dbmfp.
+             */
             if (!F_ISSET(dbmfp, MP_FILEID_SET))
                 (void)__memp_set_fileid(dbmfp, R_ADDR(dbmp->reginfo, mfp->fileid_off));
         } else if (memcmp(dbmfp->fileid, R_ADDR(dbmp->reginfo, mfp->fileid_off), DB_FILE_ID_LEN) !=
@@ -664,13 +664,13 @@ static int __memp_mpf_find(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, con
             continue;
 
         /*
-		 * If the file is being truncated, remove it from the system
-		 * and create a new entry.
-		 *
-		 * !!!
-		 * We should be able to set mfp to NULL and break out of the
-		 * loop, but I like the idea of checking all the entries.
-		 */
+         * If the file is being truncated, remove it from the system
+         * and create a new entry.
+         *
+         * !!!
+         * We should be able to set mfp to NULL and break out of the
+         * loop, but I like the idea of checking all the entries.
+         */
         if (LF_ISSET(DB_TRUNCATE)) {
             MUTEX_LOCK(env, mfp->mutex);
             mfp->deadfile = 1;
@@ -679,17 +679,17 @@ static int __memp_mpf_find(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, con
         }
 
         /*
-		 * Check to see if this file has died while we waited.
-		 *
-		 * We normally don't lock the deadfile field when we read it as
-		 * we only care if the field is zero or non-zero.  We do lock
-		 * on read when searching for a matching MPOOLFILE so that two
-		 * threads of control don't race between setting the deadfile
-		 * bit and incrementing the reference count, that is, a thread
-		 * of control decrementing the reference count and then setting
-		 * deadfile because the reference count is 0 blocks us finding
-		 * the file without knowing it's about to be marked dead.
-		 */
+         * Check to see if this file has died while we waited.
+         *
+         * We normally don't lock the deadfile field when we read it as
+         * we only care if the field is zero or non-zero.  We do lock
+         * on read when searching for a matching MPOOLFILE so that two
+         * threads of control don't race between setting the deadfile
+         * bit and incrementing the reference count, that is, a thread
+         * of control decrementing the reference count and then setting
+         * deadfile because the reference count is 0 blocks us finding
+         * the file without knowing it's about to be marked dead.
+         */
         MUTEX_LOCK(env, mfp->mutex);
         if (mfp->deadfile) {
             MUTEX_UNLOCK(env, mfp->mutex);
@@ -763,11 +763,11 @@ static int __memp_mpf_alloc(DB_MPOOL *dbmp, DB_MPOOLFILE *dbmfp, const char *pat
         F_SET(mfp, MP_NOT_DURABLE);
 
     /*
-	 * An in-memory database with no name is a temp file.  Named
-	 * in-memory databases get an artificially  bumped reference
-	 * count so they don't disappear on close; they need a remove
-	 * to make them disappear.
-	 */
+     * An in-memory database with no name is a temp file.  Named
+     * in-memory databases get an artificially  bumped reference
+     * count so they don't disappear on close; they need a remove
+     * to make them disappear.
+     */
     if (path == NULL)
         F_SET(mfp, MP_TEMP);
     else if (FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE))
@@ -828,8 +828,8 @@ int __memp_fclose_pp(DB_MPOOLFILE *dbmfp, uint32_t flags)
     env = dbmfp->env;
 
     /*
-	 * Validate arguments, but as a handle destructor, we can't fail.
-	 */
+     * Validate arguments, but as a handle destructor, we can't fail.
+     */
     if (flags != 0)
         (void)__db_ferr(env, "DB_MPOOLFILE->close", 0);
 
@@ -859,14 +859,14 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
     ret = 0;
 
     /*
-	 * Remove the DB_MPOOLFILE from the process' list.
-	 *
-	 * It's possible the underlying mpool cache may never have been created.
-	 * In that case, all we have is a structure, discard it.
-	 *
-	 * It's possible the DB_MPOOLFILE was never added to the DB_MPOOLFILE
-	 * file list, check the MP_OPEN_CALLED flag to be sure.
-	 */
+     * Remove the DB_MPOOLFILE from the process' list.
+     *
+     * It's possible the underlying mpool cache may never have been created.
+     * In that case, all we have is a structure, discard it.
+     *
+     * It's possible the DB_MPOOLFILE was never added to the DB_MPOOLFILE
+     * file list, check the MP_OPEN_CALLED flag to be sure.
+     */
     if (dbmp == NULL)
         goto done;
 
@@ -877,9 +877,9 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
         TAILQ_REMOVE(&dbmp->dbmfq, dbmfp, q);
 
     /*
-	 * Decrement the file descriptor's ref count -- if we're the last ref,
-	 * we'll discard the file descriptor.
-	 */
+     * Decrement the file descriptor's ref count -- if we're the last ref,
+     * we'll discard the file descriptor.
+     */
     if (ref == 0 && dbmfp->fhp != NULL && --dbmfp->fhp->ref > 0)
         dbmfp->fhp = NULL;
     MUTEX_UNLOCK(env, dbmp->mutex);
@@ -899,9 +899,9 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
         __db_err(env, ret, "%s", __memp_fn(dbmfp));
 
     /*
-	 * Close the file and discard the descriptor structure; temporary
-	 * files may not yet have been created.
-	 */
+     * Close the file and discard the descriptor structure; temporary
+     * files may not yet have been created.
+     */
     if (dbmfp->fhp != NULL) {
         if ((t_ret = __mutex_free(env, &dbmfp->fhp->mtx_fh)) != 0 && ret == 0)
             ret = t_ret;
@@ -914,11 +914,11 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
     }
 
     /*
-	 * Discard our reference on the underlying MPOOLFILE, and close it
-	 * if it's no longer useful to anyone.  It possible the open of the
-	 * file never happened or wasn't successful, in which case, mpf will
-	 * be NULL and MP_OPEN_CALLED will not be set.
-	 */
+     * Discard our reference on the underlying MPOOLFILE, and close it
+     * if it's no longer useful to anyone.  It possible the open of the
+     * file never happened or wasn't successful, in which case, mpf will
+     * be NULL and MP_OPEN_CALLED will not be set.
+     */
     mfp = dbmfp->mfp;
     DB_ASSERT(env, (F_ISSET(dbmfp, MP_OPEN_CALLED) && mfp != NULL) ||
                        (!F_ISSET(dbmfp, MP_OPEN_CALLED) && mfp == NULL));
@@ -926,12 +926,12 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
         goto done;
 
     /*
-	 * If it's a temp file, all outstanding references belong to unflushed
-	 * buffers.  (A temp file can only be referenced by one DB_MPOOLFILE).
-	 * We don't care about preserving any of those buffers, so mark the
-	 * MPOOLFILE as dead so that even the dirty ones just get discarded
-	 * when we try to flush them.
-	 */
+     * If it's a temp file, all outstanding references belong to unflushed
+     * buffers.  (A temp file can only be referenced by one DB_MPOOLFILE).
+     * We don't care about preserving any of those buffers, so mark the
+     * MPOOLFILE as dead so that even the dirty ones just get discarded
+     * when we try to flush them.
+     */
     deleted = 0;
     if (!LF_ISSET(DB_MPOOL_NOLOCK))
         MUTEX_LOCK(env, mfp->mutex);
@@ -963,10 +963,10 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
         }
         if (mfp->block_cnt == 0) {
             /*
-			 * We should never discard this mp file if our caller
-			 * is holding the lock on it.  See comment in
-			 * __memp_sync_file.
-			 */
+             * We should never discard this mp file if our caller
+             * is holding the lock on it.  See comment in
+             * __memp_sync_file.
+             */
             DB_ASSERT(env, !LF_ISSET(DB_MPOOL_NOLOCK));
             if ((t_ret = __memp_mf_discard(dbmp, mfp, 0)) != 0 && ret == 0)
                 ret = t_ret;
@@ -1009,22 +1009,22 @@ int __memp_mf_discard(DB_MPOOL *dbmp, MPOOLFILE *mfp, int hp_locked)
     ret = 0;
 
     /*
-	 * Expects caller to be holding the MPOOLFILE mutex.
-	 *
-	 * When discarding a file, we have to flush writes from it to disk.
-	 * The scenario is that dirty buffers from this file need to be
-	 * flushed to satisfy a future checkpoint, but when the checkpoint
-	 * calls mpool sync, the sync code won't know anything about them.
-	 * Ignore files not written, discarded, or only temporary.
-	 */
+     * Expects caller to be holding the MPOOLFILE mutex.
+     *
+     * When discarding a file, we have to flush writes from it to disk.
+     * The scenario is that dirty buffers from this file need to be
+     * flushed to satisfy a future checkpoint, but when the checkpoint
+     * calls mpool sync, the sync code won't know anything about them.
+     * Ignore files not written, discarded, or only temporary.
+     */
     need_sync =
         mfp->file_written && !mfp->deadfile && !F_ISSET(mfp, MP_TEMP) && !mfp->no_backing_file;
 
     /*
-	 * We have to release the MPOOLFILE mutex before acquiring the region
-	 * mutex so we don't deadlock.  Make sure nobody ever looks at this
-	 * structure again.
-	 */
+     * We have to release the MPOOLFILE mutex before acquiring the region
+     * mutex so we don't deadlock.  Make sure nobody ever looks at this
+     * structure again.
+     */
     mfp->deadfile = 1;
 
     /* Discard the mutex we're holding and return it too the pool. */
@@ -1037,19 +1037,19 @@ int __memp_mf_discard(DB_MPOOL *dbmp, MPOOLFILE *mfp, int hp_locked)
 #endif
 
     /*
-	 * Lock the bucket and delete from the list of MPOOLFILEs.
-	 * If this function is called by __memp_discard_all_mpfs,
-	 * the MPOOLFILE hash bucket is already locked.
-	 *
-	 * Flush the file while holding the bucket, before the region lock.
-	 * __memp_mf_sync needs the bucket (the path must not be renamed
-	 * under it), and the mpool region latch is an allocator latch taken
-	 * innermost (rfc/0010 A3, DB_LO_RANK_ALLOC).  Syncing after
-	 * MPOOL_SYSTEM_LOCK took the bucket under the allocator latch, the
-	 * inverse order, which the DIAGNOSTIC lock-order checker reports
-	 * (BDB2077) on a DB_TRUNCATE open of an existing file.  Nothing else
-	 * can reach this MPOOLFILE: deadfile is set and its mutex is gone.
-	 */
+     * Lock the bucket and delete from the list of MPOOLFILEs.
+     * If this function is called by __memp_discard_all_mpfs,
+     * the MPOOLFILE hash bucket is already locked.
+     *
+     * Flush the file while holding the bucket, before the region lock.
+     * __memp_mf_sync needs the bucket (the path must not be renamed
+     * under it), and the mpool region latch is an allocator latch taken
+     * innermost (rfc/0010 A3, DB_LO_RANK_ALLOC).  Syncing after
+     * MPOOL_SYSTEM_LOCK took the bucket under the allocator latch, the
+     * inverse order, which the DIAGNOSTIC lock-order checker reports
+     * (BDB2077) on a DB_TRUNCATE open of an existing file.  Nothing else
+     * can reach this MPOOLFILE: deadfile is set and its mutex is gone.
+     */
     if (!hp_locked)
         MUTEX_LOCK(env, hp->mtx_hash);
     if (need_sync && (t_ret = __memp_mf_sync(dbmp, mfp, 1)) != 0 && ret == 0)

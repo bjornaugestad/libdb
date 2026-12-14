@@ -56,30 +56,30 @@ int __log_open(ENV *env)
     dblp->bufp = R_ADDR(&dblp->reginfo, lp->buffer_off);
 
     /*
-	 * If the region is threaded, we have to lock the DBREG list, and we
-	 * need to allocate a mutex for that purpose.
-	 */
+     * If the region is threaded, we have to lock the DBREG list, and we
+     * need to allocate a mutex for that purpose.
+     */
     if ((ret = __mutex_alloc(env, MTX_LOG_REGION, DB_MUTEX_PROCESS_ONLY, &dblp->mtx_dbreg)) != 0)
         goto err;
 
     /*
-	 * Set the handle -- we may be about to run recovery, which allocates
-	 * log cursors.  Log cursors require logging be already configured,
-	 * and the handle being set is what demonstrates that.
-	 *
-	 * If we created the region, run recovery.  If that fails, make sure
-	 * we reset the log handle before cleaning up, otherwise we will try
-	 * and clean up again in the mainline ENV initialization code.
-	 */
+     * Set the handle -- we may be about to run recovery, which allocates
+     * log cursors.  Log cursors require logging be already configured,
+     * and the handle being set is what demonstrates that.
+     *
+     * If we created the region, run recovery.  If that fails, make sure
+     * we reset the log handle before cleaning up, otherwise we will try
+     * and clean up again in the mainline ENV initialization code.
+     */
     env->lg_handle = dblp;
 
     if (F_ISSET(&dblp->reginfo, REGION_CREATE)) {
         /*
-		 * We first take the log file size from the environment, if
-		 * specified.  If that wasn't set, default it.  Regardless,
-		 * recovery may set it from the persistent information in a
-		 * log file header.
-		 */
+         * We first take the log file size from the environment, if
+         * specified.  If that wasn't set, default it.  Regardless,
+         * recovery may set it from the persistent information in a
+         * log file header.
+         */
         if (lp->log_size == 0)
             lp->log_size =
                 FLD_ISSET(dbenv->lg_flags, DB_LOG_IN_MEMORY) ? LG_MAX_INMEM : LG_MAX_DEFAULT;
@@ -88,26 +88,26 @@ int __log_open(ENV *env)
             goto err;
 
         /*
-		 * If the next log file size hasn't been set yet, default it
-		 * to the current log file size.
-		 */
+         * If the next log file size hasn't been set yet, default it
+         * to the current log file size.
+         */
         if (lp->log_nsize == 0)
             lp->log_nsize = lp->log_size;
 
         /*
-		 * If we haven't written any log files, write the first one
-		 * so that checkpoint gets a valid ckp_lsn value.
-		 */
+         * If we haven't written any log files, write the first one
+         * so that checkpoint gets a valid ckp_lsn value.
+         */
         if (IS_INIT_LSN(lp->lsn) && (ret = __log_newfile(dblp, NULL, 0, 0)) != 0)
             goto err;
 
         /*
-		 * Initialize replication's next-expected LSN value
-		 * and replication's bulk buffer.  In __env_open, we
-		 * always create/open the replication region before
-		 * the log region so we're assured that our rep_handle
-		 * is valid at this point, if replication is being used.
-		 */
+         * Initialize replication's next-expected LSN value
+         * and replication's bulk buffer.  In __env_open, we
+         * always create/open the replication region before
+         * the log region so we're assured that our rep_handle
+         * is valid at this point, if replication is being used.
+         */
         lp->ready_lsn = lp->lsn;
         if (IS_ENV_REPLICATED(env)) {
             if ((ret = __env_alloc(&dblp->reginfo, MEGABYTE, &bulk)) != 0)
@@ -124,11 +124,11 @@ int __log_open(ENV *env)
         }
     } else {
         /*
-		 * A process joining the region may have reset the log file
-		 * size, too.  If so, it only affects the next log file we
-		 * create.  We need to check that the size is reasonable given
-		 * the buffer size in the region.
-		 */
+         * A process joining the region may have reset the log file
+         * size, too.  If so, it only affects the next log file we
+         * create.  We need to check that the size is reasonable given
+         * the buffer size in the region.
+         */
         LOG_SYSTEM_LOCK(env);
         region_locked = 1;
 
@@ -154,14 +154,14 @@ err:
         if (region_locked)
             LOG_SYSTEM_UNLOCK(env);
         /*
-		 * If we created and initialized the region, __log_init
-		 * allocated the log buffer as a separate heap block for a
-		 * private (heap-backed) environment.  __env_region_detach frees
-		 * the region primary (the LOG struct) but not that buffer, so a
-		 * failed open (e.g. corrupt-log recovery) would leak it -- the
-		 * normal-close path frees it in __log_env_refresh.  Free it here
-		 * to match, before we detach and lose the primary reference.
-		 */
+         * If we created and initialized the region, __log_init
+         * allocated the log buffer as a separate heap block for a
+         * private (heap-backed) environment.  __env_region_detach frees
+         * the region primary (the LOG struct) but not that buffer, so a
+         * failed open (e.g. corrupt-log recovery) would leak it -- the
+         * normal-close path frees it in __log_env_refresh.  Free it here
+         * to match, before we detach and lose the primary reference.
+         */
         if (F_ISSET(env, ENV_PRIVATE) && F_ISSET(&dblp->reginfo, REGION_CREATE) &&
             (lp = dblp->reginfo.primary) != NULL && lp->buffer_off != INVALID_ROFF)
             __env_alloc_free(&dblp->reginfo, R_ADDR(&dblp->reginfo, lp->buffer_off));
@@ -189,10 +189,10 @@ static int __log_init(ENV *env, DB_LOG *dblp)
     dbenv = env->dbenv;
 
     /*
-	 * This is the first point where we can validate the buffer size,
-	 * because we know all three settings have been configured (file size,
-	 * buffer size and the in-memory flag).
-	 */
+     * This is the first point where we can validate the buffer size,
+     * because we know all three settings have been configured (file size,
+     * buffer size and the in-memory flag).
+     */
     if ((ret = __log_check_sizes(env, dbenv->lg_size, dbenv->lg_bsize)) != 0)
         return ret;
 
@@ -217,17 +217,17 @@ static int __log_init(ENV *env, DB_LOG *dblp)
     INIT_LSN(lp->t_lsn);
 
     /*
-	 * It's possible to be waiting for an LSN of [1][0], if a replication
-	 * client gets the first log record out of order.  An LSN of [0][0]
-	 * signifies that we're not waiting.
-	 */
+     * It's possible to be waiting for an LSN of [1][0], if a replication
+     * client gets the first log record out of order.  An LSN of [0][0]
+     * signifies that we're not waiting.
+     */
     ZERO_LSN(lp->waiting_lsn);
 
     /*
-	 * Log makes note of the fact that it ran into a checkpoint on
-	 * startup if it did so, as a recovery optimization.  A zero
-	 * LSN signifies that it hasn't found one [yet].
-	 */
+     * Log makes note of the fact that it ran into a checkpoint on
+     * startup if it did so, as a recovery optimization.  A zero
+     * LSN signifies that it hasn't found one [yet].
+     */
     ZERO_LSN(lp->cached_ckp_lsn);
 
     if ((ret = __mutex_alloc(env, MTX_LOG_FILENAME, 0, &lp->mtx_filelist)) != 0)
@@ -258,14 +258,14 @@ mem_err:
     SH_TAILQ_INIT(&lp->free_logfiles);
 
     /*
-	 * Fill in the log's persistent header.  Don't fill in the log file
-	 * sizes, as they may change at any time and so have to be filled in
-	 * as each log file is created.
-	 */
+     * Fill in the log's persistent header.  Don't fill in the log file
+     * sizes, as they may change at any time and so have to be filled in
+     * as each log file is created.
+     */
     lp->persist.magic = DB_LOGMAGIC;
     /*
-	 * Don't use __log_set_version because env->dblp isn't set up yet.
-	 */
+     * Don't use __log_set_version because env->dblp isn't set up yet.
+     */
     lp->persist.version = DB_LOGVERSION;
     lp->persist.notused = 0;
     env->lg_handle = dblp;
@@ -300,9 +300,9 @@ static int __log_recover(DB_LOG *dblp)
     lp = dblp->reginfo.primary;
 
     /*
-	 * Find a log file.  If none exist, we simply return, leaving
-	 * everything initialized to a new log.
-	 */
+     * Find a log file.  If none exist, we simply return, leaving
+     * everything initialized to a new log.
+     */
     if ((ret = __log_find(dblp, 0, &cnt, &status)) != 0)
         return ret;
     if (cnt == 0) {
@@ -312,11 +312,11 @@ static int __log_recover(DB_LOG *dblp)
     }
 
     /*
-	 * If the last file is an old, unreadable version, start a new
-	 * file.  Don't bother finding the end of the last log file;
-	 * we assume that it's valid in its entirety, since the user
-	 * should have shut down cleanly or run recovery before upgrading.
-	 */
+     * If the last file is an old, unreadable version, start a new
+     * file.  Don't bother finding the end of the last log file;
+     * we assume that it's valid in its entirety, since the user
+     * should have shut down cleanly or run recovery before upgrading.
+     */
     if (status == DB_LV_OLD_UNREADABLE) {
         lp->lsn.file = lp->s_lsn.file = cnt + 1;
         lp->lsn.offset = lp->s_lsn.offset = 0;
@@ -325,20 +325,20 @@ static int __log_recover(DB_LOG *dblp)
     DB_ASSERT(env, (status == DB_LV_NORMAL || status == DB_LV_OLD_READABLE));
 
     /*
-	 * We have the last useful log file and we've loaded any persistent
-	 * information.  Set the end point of the log past the end of the last
-	 * file. Read the last file, looking for the last checkpoint and
-	 * the log's end.
-	 */
+     * We have the last useful log file and we've loaded any persistent
+     * information.  Set the end point of the log past the end of the last
+     * file. Read the last file, looking for the last checkpoint and
+     * the log's end.
+     */
     lp->lsn.file = cnt + 1;
     lp->lsn.offset = 0;
     lsn.file = cnt;
     lsn.offset = 0;
 
     /*
-	 * Allocate a cursor and set it to the first record.  This shouldn't
-	 * fail, leave error messages on.
-	 */
+     * Allocate a cursor and set it to the first record.  This shouldn't
+     * fail, leave error messages on.
+     */
     if ((ret = __log_cursor(env, &logc)) != 0)
         return ret;
     F_SET(logc, DB_LOG_LOCKED);
@@ -347,9 +347,9 @@ static int __log_recover(DB_LOG *dblp)
         goto err;
 
     /*
-	 * Read to the end of the file.  This may fail at some point, so
-	 * turn off error messages.
-	 */
+     * Read to the end of the file.  This may fail at some point, so
+     * turn off error messages.
+     */
     F_SET(logc, DB_LOG_SILENT_ERR);
     while (__logc_get(logc, &lsn, &dbt, DB_NEXT) == 0) {
         if (dbt.size < sizeof(uint32_t))
@@ -357,19 +357,19 @@ static int __log_recover(DB_LOG *dblp)
         LOGCOPY_32(env, &rectype, dbt.data);
         if (rectype == DB___txn_ckp)
             /*
-			 * If we happen to run into a checkpoint, cache its
-			 * LSN so that the transaction system doesn't have
-			 * to walk this log file again looking for it.
-			 */
+             * If we happen to run into a checkpoint, cache its
+             * LSN so that the transaction system doesn't have
+             * to walk this log file again looking for it.
+             */
             lp->cached_ckp_lsn = lsn;
     }
     F_CLR(logc, DB_LOG_SILENT_ERR);
 
     /*
-	 * We now know where the end of the log is.  Set the first LSN that
-	 * we want to return to an application and the LSN of the last known
-	 * record on disk.
-	 */
+     * We now know where the end of the log is.  Set the first LSN that
+     * we want to return to an application and the LSN of the last known
+     * record on disk.
+     */
     lp->lsn = lsn;
     lp->s_lsn = lsn;
     lp->lsn.offset += logc->len;
@@ -457,9 +457,9 @@ retry:
             continue;
 
         /*
-		 * Names of the form log\.[0-9]* are reserved for DB.  Other
-		 * names sharing LFPREFIX, such as "log.db", are legal.
-		 */
+         * Names of the form log\.[0-9]* are reserved for DB.  Other
+         * names sharing LFPREFIX, such as "log.db", are legal.
+         */
         for (c = names[cnt] + sizeof(LFPREFIX) - 1; *c != '\0'; c++)
             if (!isdigit((int)*c))
                 break;
@@ -467,23 +467,23 @@ retry:
             continue;
 
         /*
-		 * Use atol, not atoi; if an "int" is 16-bits, the largest
-		 * log file name won't fit.
-		 */
+         * Use atol, not atoi; if an "int" is 16-bits, the largest
+         * log file name won't fit.
+         */
         clv = (uint32_t)atol(names[cnt] + (sizeof(LFPREFIX) - 1));
 
         /*
-		 * If searching for the first log file, we want to return the
-		 * oldest log file we can read, or, if no readable log files
-		 * exist, the newest log file we can't read (the crossover
-		 * point between the old and new versions of the log file).
-		 *
-		 * If we're searching for the last log file, we want to return
-		 * the newest log file, period.
-		 *
-		 * Readable log files should never precede unreadable log
-		 * files, that would mean the admin seriously screwed up.
-		 */
+         * If searching for the first log file, we want to return the
+         * oldest log file we can read, or, if no readable log files
+         * exist, the newest log file we can't read (the crossover
+         * point between the old and new versions of the log file).
+         *
+         * If we're searching for the last log file, we want to return
+         * the newest log file, period.
+         *
+         * Readable log files should never precede unreadable log
+         * files, that would mean the admin seriously screwed up.
+         */
         if (find_first) {
             if (logval != 0 && status != DB_LV_OLD_UNREADABLE && clv > logval)
                 continue;
@@ -492,12 +492,12 @@ retry:
 
         if ((ret = __log_valid(dblp, clv, 1, NULL, 0, &status, NULL)) != 0) {
             /*
-			 * If we have raced with removal of a log file since
-			 * the call to __os_dirlist, it may no longer exist.
-			 * In that case, just go on to the next one.  If we're
-			 * at the end of the list, all of the log files we saw
-			 * initially are gone and we need to get the list again.
-			 */
+             * If we have raced with removal of a log file since
+             * the call to __os_dirlist, it may no longer exist.
+             * In that case, just go on to the next one.  If we're
+             * at the end of the list, all of the log files we saw
+             * initially are gone and we need to get the list again.
+             */
             if (ret == ENOENT) {
                 ret = 0;
                 if (cnt == 0) {
@@ -516,29 +516,29 @@ retry:
             break;
         case DB_LV_INCOMPLETE:
             /*
-			 * The last log file may not have been initialized --
-			 * it's possible to create a log file but not write
-			 * anything to it.  If performing recovery (that is,
-			 * if find_first isn't set), ignore the file, it's
-			 * not interesting.  If we're searching for the first
-			 * log record, return the file (assuming we don't find
-			 * something better), as the "real" first log record
-			 * is likely to be in the log buffer, and we want to
-			 * set the file LSN for our return.
-			 */
+             * The last log file may not have been initialized --
+             * it's possible to create a log file but not write
+             * anything to it.  If performing recovery (that is,
+             * if find_first isn't set), ignore the file, it's
+             * not interesting.  If we're searching for the first
+             * log record, return the file (assuming we don't find
+             * something better), as the "real" first log record
+             * is likely to be in the log buffer, and we want to
+             * set the file LSN for our return.
+             */
             if (find_first)
                 goto found;
             break;
         case DB_LV_OLD_UNREADABLE:
             /*
-			 * If we're searching for the first log file, then we
-			 * only want this file if we don't yet have a file or
-			 * already have an unreadable file and this one is
-			 * newer than that one.  If we're searching for the
-			 * last log file, we always want this file because we
-			 * wouldn't be here if it wasn't newer than our current
-			 * choice.
-			 */
+             * If we're searching for the first log file, then we
+             * only want this file if we don't yet have a file or
+             * already have an unreadable file and this one is
+             * newer than that one.  If we're searching for the
+             * last log file, we always want this file because we
+             * wouldn't be here if it wasn't newer than our current
+             * choice.
+             */
             if (!find_first || logval == 0 || (status == DB_LV_OLD_UNREADABLE && clv > logval))
                 goto found;
             break;
@@ -627,19 +627,19 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
     persist = (LOGP *)(tmp + hdrsize);
 
     /*
-	 * Try to read the header.  This can fail if the log is truncated, or
-	 * if we find a preallocated log file where the header has not yet been
-	 * written, so we need to check whether the header is zero-filled.
-	 */
+     * Try to read the header.  This can fail if the log is truncated, or
+     * if we find a preallocated log file where the header has not yet been
+     * written, so we need to check whether the header is zero-filled.
+     */
     if ((ret = __os_read(env, fhp, tmp, recsize + hdrsize, &nr)) != 0 || nr != recsize + hdrsize ||
         (hdr->len == 0 && persist->magic == 0 && persist->log_size == 0)) {
         if (ret == 0)
             status = DB_LV_INCOMPLETE;
         else
             /*
-			 * The error was a fatal read error, not just an
-			 * incompletely initialized log file.
-			 */
+             * The error was a fatal read error, not just an
+             * incompletely initialized log file.
+             */
             __db_err(env, ret, DB_STR_A("2528", "ignoring log file: %s", "%s"), fname);
         goto err;
     }
@@ -648,59 +648,59 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
         __log_hdrswap(hdr, CRYPTO_ON(env));
 
     /*
-	 * Now we have to validate the persistent record.  We have
-	 * several scenarios we have to deal with:
-	 *
-	 * 1.  User has crypto turned on:
-	 *	- They're reading an old, unencrypted log file
-	 *	  .  We will fail the record size match check below.
-	 *	- They're reading a current, unencrypted log file
-	 *	  .  We will fail the record size match check below.
-	 *	- They're reading an old, encrypted log file [NOT YET]
-	 *	  .  After decryption we'll fail the version check.  [NOT YET]
-	 *	- They're reading a current, encrypted log file
-	 *	  .  We should proceed as usual.
-	 * 2.  User has crypto turned off:
-	 *	- They're reading an old, unencrypted log file
-	 *	  .  We will fail the version check.
-	 *	- They're reading a current, unencrypted log file
-	 *	  .  We should proceed as usual.
-	 *	- They're reading an old, encrypted log file [NOT YET]
-	 *	  .  We'll fail the magic number check (it is encrypted).
-	 *	- They're reading a current, encrypted log file
-	 *	  .  We'll fail the magic number check (it is encrypted).
-	 */
+     * Now we have to validate the persistent record.  We have
+     * several scenarios we have to deal with:
+     *
+     * 1.  User has crypto turned on:
+     *	- They're reading an old, unencrypted log file
+     *	  .  We will fail the record size match check below.
+     *	- They're reading a current, unencrypted log file
+     *	  .  We will fail the record size match check below.
+     *	- They're reading an old, encrypted log file [NOT YET]
+     *	  .  After decryption we'll fail the version check.  [NOT YET]
+     *	- They're reading a current, encrypted log file
+     *	  .  We should proceed as usual.
+     * 2.  User has crypto turned off:
+     *	- They're reading an old, unencrypted log file
+     *	  .  We will fail the version check.
+     *	- They're reading a current, unencrypted log file
+     *	  .  We should proceed as usual.
+     *	- They're reading an old, encrypted log file [NOT YET]
+     *	  .  We'll fail the magic number check (it is encrypted).
+     *	- They're reading a current, encrypted log file
+     *	  .  We'll fail the magic number check (it is encrypted).
+     */
     if (CRYPTO_ON(env)) {
         /*
-		 * If we are trying to decrypt an unencrypted log
-		 * we can only detect that by having an unreasonable
-		 * data length for our persistent data.
-		 */
+         * If we are trying to decrypt an unencrypted log
+         * we can only detect that by having an unreasonable
+         * data length for our persistent data.
+         */
         if ((hdr->len - hdrsize) != recsize) {
             __db_errx(env, "log record size mismatch");
             goto err;
         }
         /*
-		 * The checksum is calculated from the encrypted data, and,
-		 * for recent logs, the fields hdr->{prev,len}.
-		 */
+         * The checksum is calculated from the encrypted data, and,
+         * for recent logs, the fields hdr->{prev,len}.
+         */
 #ifdef HAVE_LOG_CHECKSUM
         if ((ret = __db_check_chksum(env, hdr, db_cipher, &hdr->chksum[0], (uint8_t *)persist,
                                      hdr->len - hdrsize, is_hmac)) != 0) {
             /*
-			 * The checksum doesn't verify when the header fields
-			 * are included; try without the header.
-			 */
+             * The checksum doesn't verify when the header fields
+             * are included; try without the header.
+             */
 
             if ((ret = __db_check_chksum(env, NULL, db_cipher, &hdr->chksum[0], (uint8_t *)persist,
                                          hdr->len - hdrsize, is_hmac)) != 0)
                 goto bad_checksum;
             /*
- 			 * The checksum verifies without the header.  Make note
- 			 * of that, because it is only acceptable when the log
- 			 * version < DB_LOGCHKSUM.  Later, when we determine log
- 			 * version, we will confirm this.
-			 */
+              * The checksum verifies without the header.  Make note
+              * of that, because it is only acceptable when the log
+              * version < DB_LOGCHKSUM.  Later, when we determine log
+              * version, we will confirm this.
+             */
             chksum_includes_hdr = 0;
         }
 #endif
@@ -713,9 +713,9 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
     /* Swap the header, if necessary. */
     if (LOG_SWAPPED(env)) {
         /*
-		 * If the magic number is not byte-swapped, we're looking at an
-		 * old log that we can no longer read.
-		 */
+         * If the magic number is not byte-swapped, we're looking at an
+         * old log that we can no longer read.
+         */
         if (persist->magic == DB_LOGMAGIC) {
             __db_errx(env, DB_STR_A("2529", "Ignoring log file: %s historic byte order", "%s"),
                       fname);
@@ -737,10 +737,10 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
 
     logversion = persist->version;
     /*
-	 * Set our status code to indicate whether the log file belongs to an
-	 * unreadable or readable old version; leave it alone if and only if
-	 * the log file version is the current one.
-	 */
+     * Set our status code to indicate whether the log file belongs to an
+     * unreadable or readable old version; leave it alone if and only if
+     * the log file version is the current one.
+     */
     if (logversion > DB_LOGVERSION) {
         /* This is a fatal error--the log file is newer than DB. */
         __db_errx(
@@ -755,48 +755,48 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
         __db_errx(env, DB_STR_A("2532", "Skipping log file %s: historic log version %lu", "%s %lu"),
                   fname, (u_long)logversion);
         /*
-		 * We don't want to set persistent info based on an unreadable
-		 * region, so jump to "err".
-		 */
+         * We don't want to set persistent info based on an unreadable
+         * region, so jump to "err".
+         */
         goto err;
     } else if (logversion < DB_LOGVERSION)
         status = DB_LV_OLD_READABLE;
 
     /*
-	 * We could not check the checksum before checking the magic and version
-	 * because old log headers put the length and checksum in a different
-	 * location.
-	 */
+     * We could not check the checksum before checking the magic and version
+     * because old log headers put the length and checksum in a different
+     * location.
+     */
 #ifdef HAVE_LOG_CHECKSUM
     if (CRYPTO_ON(env)) {
         /*
-		 * We might have to declare a checksum failure here, if:
-		 * - the checksum verified only by ignoring the header, and
-		 * - the log version indicates that the header should have
-		 * been included.
-		 */
+         * We might have to declare a checksum failure here, if:
+         * - the checksum verified only by ignoring the header, and
+         * - the log version indicates that the header should have
+         * been included.
+         */
         if (!chksum_includes_hdr && logversion >= DB_LOGCHKSUM)
             goto bad_checksum;
     } else {
         /*
-		 * The checksum was calculated with the swapped byte order. We
-		 * might need to swap them back; the check needs the same bytes.
-		 */
+         * The checksum was calculated with the swapped byte order. We
+         * might need to swap them back; the check needs the same bytes.
+         */
         if (LOG_SWAPPED(env))
             __log_persistswap(persist);
         /*
-		 * hdr->len comes from a possibly corrupt log file; the record
-		 * data checksummed below lives in the fixed-size `persist`
-		 * buffer (recsize bytes).  A bogus hdr->len would make
-		 * __db_check_chksum read past that buffer.  The crypto path
-		 * above already enforces this equality; do the same here.
-		 */
+         * hdr->len comes from a possibly corrupt log file; the record
+         * data checksummed below lives in the fixed-size `persist`
+         * buffer (recsize bytes).  A bogus hdr->len would make
+         * __db_check_chksum read past that buffer.  The crypto path
+         * above already enforces this equality; do the same here.
+         */
         if (hdr->len < hdrsize || (hdr->len - hdrsize) != recsize)
             goto bad_checksum;
         /*
-		 * We have the logversion here, so we know whether to include
-		 * the hdr or not.
-		 */
+         * We have the logversion here, so we know whether to include
+         * the hdr or not.
+         */
         if ((ret = __db_check_chksum(env, logversion >= DB_LOGCHKSUM ? hdr : NULL, db_cipher,
                                      &hdr->chksum[0], (uint8_t *)persist, hdr->len - hdrsize,
                                      is_hmac)) != 0) {
@@ -811,11 +811,11 @@ bad_checksum:
 #endif
 
     /*
-	 * If the log is readable so far and we're doing system initialization,
-	 * set the region's persistent information based on the headers.
-	 *
-	 * Override the current log file size.
-	 */
+     * If the log is readable so far and we're doing system initialization,
+     * set the region's persistent information based on the headers.
+     *
+     * Override the current log file size.
+     */
     if (set_persist) {
         lp = dblp->reginfo.primary;
         lp->log_size = persist->log_size;
@@ -863,10 +863,10 @@ int __log_env_refresh(ENV *env)
     ret = 0;
 
     /*
-	 * Flush the log if it's private -- there's no Berkeley DB guarantee
-	 * that this gets done, but in case the application has forgotten to
-	 * flush for durability, it's the polite thing to do.
-	 */
+     * Flush the log if it's private -- there's no Berkeley DB guarantee
+     * that this gets done, but in case the application has forgotten to
+     * flush for durability, it's the polite thing to do.
+     */
     if (F_ISSET(env, ENV_PRIVATE) && (t_ret = __log_flush(env, NULL)) != 0 && ret == 0)
         ret = t_ret;
 
@@ -874,11 +874,11 @@ int __log_env_refresh(ENV *env)
         ret = t_ret;
 
     /*
-	 * After we close the files, check for any unlogged closes left in
-	 * the shared memory queue.  If we find any, try to log it, otherwise
-	 * return the error.  We cannot say the environment was closed
-	 * cleanly.
-	 */
+     * After we close the files, check for any unlogged closes left in
+     * the shared memory queue.  If we find any, try to log it, otherwise
+     * return the error.  We cannot say the environment was closed
+     * cleanly.
+     */
     MUTEX_LOCK(env, lp->mtx_filelist);
     SH_TAILQ_FOREACH(fnp, &lp->fq, q, __fname)
     if (F_ISSET(fnp, DB_FNAME_NOTLOGGED) &&
@@ -887,10 +887,10 @@ int __log_env_refresh(ENV *env)
     MUTEX_UNLOCK(env, lp->mtx_filelist);
 
     /*
-	 * If a private region, return the memory to the heap.  Not needed for
-	 * filesystem-backed or system shared memory regions, that memory isn't
-	 * owned by any particular process.
-	 */
+     * If a private region, return the memory to the heap.  Not needed for
+     * filesystem-backed or system shared memory regions, that memory isn't
+     * owned by any particular process.
+     */
     if (F_ISSET(env, ENV_PRIVATE)) {
         reginfo->mtx_alloc = MUTEX_INVALID;
         /* Discard the flush mutex. */
@@ -981,10 +981,10 @@ int __log_get_cached_ckp_lsn(ENV *env, DB_LSN *ckp_lsnp)
 uint32_t __log_region_mutex_count(ENV *env)
 {
     /*
-	 * We need a few assorted mutexes, and one per transaction waiting
-	 * on the group commit list.  We can't know how many that will be,
-	 * but it should be bounded by the maximum active transactions.
-	 */
+     * We need a few assorted mutexes, and one per transaction waiting
+     * on the group commit list.  We can't know how many that will be,
+     * but it should be bounded by the maximum active transactions.
+     */
     return env->dbenv->tx_init + 5;
 }
 
@@ -1097,9 +1097,9 @@ int __log_vtruncate(ENV *env, DB_LSN *lsn, DB_LSN *ckplsn, DB_LSN *trunclsn)
     LOG_SYSTEM_LOCK(env);
 
     /*
-	 * Flush the log so we can simply initialize the in-memory buffer
-	 * after the truncate.
-	 */
+     * Flush the log so we can simply initialize the in-memory buffer
+     * after the truncate.
+     */
     if ((ret = __log_flush_int(dblp, NULL, 0)) != 0)
         goto err;
 
@@ -1115,9 +1115,9 @@ int __log_vtruncate(ENV *env, DB_LSN *lsn, DB_LSN *ckplsn, DB_LSN *trunclsn)
     lp->b_off = (db_size_t)offset;
 
     /*
-	 * I am going to assume that the number of bytes written since
-	 * the last checkpoint doesn't exceed a 32-bit number.
-	 */
+     * I am going to assume that the number of bytes written since
+     * the last checkpoint doesn't exceed a 32-bit number.
+     */
     DB_ASSERT(env, lp->lsn.file >= ckplsn->file);
     bytes = 0;
     if (ckplsn->file != lp->lsn.file) {
@@ -1132,9 +1132,9 @@ int __log_vtruncate(ENV *env, DB_LSN *lsn, DB_LSN *ckplsn, DB_LSN *trunclsn)
     lp->stat.st_wc_bytes += bytes % MEGABYTE;
 
     /*
-	 * If the synced lsn is greater than our new end of log, reset it
-	 * to our current end of log.
-	 */
+     * If the synced lsn is greater than our new end of log, reset it
+     * to our current end of log.
+     */
     MUTEX_LOCK(env, lp->mtx_flush);
     if (LOG_COMPARE(&lp->s_lsn, lsn) > 0)
         lp->s_lsn = lp->lsn;
@@ -1175,10 +1175,10 @@ int __log_is_outdated(ENV *env, uint32_t fnum, int *outdatedp)
     dblp = env->lg_handle;
 
     /*
-	 * The log represented by env is compared to the file number passed
-	 * in fnum.  If the log file fnum does not exist and is lower-numbered
-	 * than the current logs, return *outdatedp non-zero, else we return 0.
-	 */
+     * The log represented by env is compared to the file number passed
+     * in fnum.  If the log file fnum does not exist and is lower-numbered
+     * than the current logs, return *outdatedp non-zero, else we return 0.
+     */
     if (FLD_ISSET(env->dbenv->lg_flags, DB_LOG_IN_MEMORY)) {
         LOG_SYSTEM_LOCK(env);
         lp = (LOG *)dblp->reginfo.primary;
@@ -1199,10 +1199,10 @@ int __log_is_outdated(ENV *env, uint32_t fnum, int *outdatedp)
         goto out;
 
     /*
-	 * It didn't exist, decide if the file number is too big or
-	 * too little.  If it's too little, then we need to indicate
-	 * that the LSN is outdated.
-	 */
+     * It didn't exist, decide if the file number is too big or
+     * too little.  If it's too little, then we need to indicate
+     * that the LSN is outdated.
+     */
     LOG_SYSTEM_LOCK(env);
     lp = (LOG *)dblp->reginfo.primary;
     cfile = lp->lsn.file;
@@ -1243,8 +1243,8 @@ int __log_zero(ENV *env, DB_LSN *from_lsn)
 
     if (lp->db_log_inmemory) {
         /*
-		 * Remove the files that are invalidated by this truncate.
-		 */
+         * Remove the files that are invalidated by this truncate.
+         */
         for (filestart = SH_TAILQ_FIRST(&lp->logfiles, __db_filestart); filestart != NULL;
              filestart = nextstart) {
             nextstart = SH_TAILQ_NEXT(filestart, links, __db_filestart);
@@ -1350,8 +1350,8 @@ int __log_inmem_newfile(DB_LOG *dblp, uint32_t file)
     lp = (LOG *)dblp->reginfo.primary;
 
     /*
-	 * If the log buffer is empty, reuse the filestart entry.
-	 */
+     * If the log buffer is empty, reuse the filestart entry.
+     */
     filestart = SH_TAILQ_FIRST(&lp->logfiles, __db_filestart);
     if (filestart != NULL &&
         RINGBUF_LEN(lp, filestart->b_off, lp->b_off) <= sizeof(HDR) + sizeof(LOGP)) {
@@ -1361,10 +1361,10 @@ int __log_inmem_newfile(DB_LOG *dblp, uint32_t file)
     }
 
     /*
-	 * We write an empty header at the end of every in-memory log file.
-	 * This is used during cursor traversal to indicate when to switch the
-	 * LSN to the next file.
-	 */
+     * We write an empty header at the end of every in-memory log file.
+     * This is used during cursor traversal to indicate when to switch the
+     * LSN to the next file.
+     */
     if (file > 1) {
         memset(&hdr, 0, sizeof(HDR));
         __log_inmem_copyin(dblp, lp->b_off, &hdr, sizeof(HDR));
@@ -1420,25 +1420,25 @@ int __log_inmem_chkspace(DB_LOG *dblp, size_t len)
     DB_ASSERT(env, lp->db_log_inmemory);
 
     /*
-	 * Allow room for an extra header so that we don't need to check for
-	 * space when switching files.
-	 */
+     * Allow room for an extra header so that we don't need to check for
+     * space when switching files.
+     */
     len += sizeof(HDR);
 
     /*
-	 * If transactions are enabled and we're about to fill available space,
-	 * update the active LSN and recheck.  If transactions aren't enabled,
-	 * don't even bother checking: in that case we can always overwrite old
-	 * log records, because we're never going to abort.
-	 */
+     * If transactions are enabled and we're about to fill available space,
+     * update the active LSN and recheck.  If transactions aren't enabled,
+     * don't even bother checking: in that case we can always overwrite old
+     * log records, because we're never going to abort.
+     */
     while (TXN_ON(env) && RINGBUF_LEN(lp, lp->b_off, lp->a_off) <= len) {
         old_active_lsn = lp->active_lsn;
         active_lsn = lp->lsn;
 
         /*
-		 * Drop the log region lock so we don't hold it while
-		 * taking the transaction region lock.
-		 */
+         * Drop the log region lock so we don't hold it while
+         * taking the transaction region lock.
+         */
         LOG_SYSTEM_UNLOCK(env);
         ret = __txn_getactive(env, &active_lsn);
         LOG_SYSTEM_LOCK(env);
@@ -1465,10 +1465,10 @@ int __log_inmem_chkspace(DB_LOG *dblp, size_t len)
     }
 
     /*
-	 * Remove the first file if it is invalidated by this write.
-	 * Log records can't be bigger than a file, so we only need to
-	 * check the first file.
-	 */
+     * Remove the first file if it is invalidated by this write.
+     * Log records can't be bigger than a file, so we only need to
+     * check the first file.
+     */
     filestart = SH_TAILQ_FIRST(&lp->logfiles, __db_filestart);
     if (filestart != NULL && RINGBUF_LEN(lp, lp->b_off, filestart->b_off) <= len) {
         SH_TAILQ_REMOVE(&lp->logfiles, filestart, links, __db_filestart);
@@ -1534,8 +1534,8 @@ void __log_set_version(ENV *env, uint32_t newver)
     dblp = env->lg_handle;
     lp = (LOG *)dblp->reginfo.primary;
     /*
-	 * We should be able to update this atomically without locking.
-	 */
+     * We should be able to update this atomically without locking.
+     */
     lp->persist.version = newver;
 }
 
@@ -1568,8 +1568,8 @@ int __log_get_oldversion(ENV *env, uint32_t *ver)
     ret = 0;
     oldver = DB_LOGVERSION;
     /*
-	 * If we're in-memory logs we're always the current version.
-	 */
+     * If we're in-memory logs we're always the current version.
+     */
     if (lp->db_log_inmemory) {
         *ver = oldver;
         return 0;
@@ -1578,13 +1578,13 @@ int __log_get_oldversion(ENV *env, uint32_t *ver)
     if ((ret = __log_cursor(env, &logc)) != 0)
         goto err;
     /*
-	 * Get the version numbers of the first and last log files.
-	 */
+     * Get the version numbers of the first and last log files.
+     */
     if ((ret = __logc_get(logc, &lsn, &rec, DB_FIRST)) != 0) {
         /*
-		 * If there is no log file, we'll get DB_NOTFOUND.
-		 * If we get that, set the version to the current.
-		 */
+         * If there is no log file, we'll get DB_NOTFOUND.
+         * If we get that, set the version to the current.
+         */
         if (ret == DB_NOTFOUND)
             ret = 0;
         goto err;
@@ -1595,23 +1595,23 @@ int __log_get_oldversion(ENV *env, uint32_t *ver)
     if ((ret = __log_valid(dblp, firstfnum, 0, NULL, 0, NULL, &oldver)) != 0)
         goto err;
     /*
-	 * If the first and last LSN are in the same file, then we
-	 * already have the version in oldver.  Return it.
-	 */
+     * If the first and last LSN are in the same file, then we
+     * already have the version in oldver.  Return it.
+     */
     if (firstfnum == lsn.file)
         goto err;
 
     /*
-	 * Otherwise they're in different files and we call __log_valid
-	 * to get the version numbers in both files.
-	 */
+     * Otherwise they're in different files and we call __log_valid
+     * to get the version numbers in both files.
+     */
     if ((ret = __log_valid(dblp, lsn.file, 0, NULL, 0, NULL, &lastver)) != 0)
         goto err;
     /*
-	 * If the version numbers are different, walk backward getting
-	 * the version of each log file until we find one that is
-	 * different than the last.
-	 */
+     * If the version numbers are different, walk backward getting
+     * the version of each log file until we find one that is
+     * different than the last.
+     */
     if (oldver != lastver) {
         for (fnum = lsn.file - 1; fnum >= firstfnum; fnum--) {
             if ((ret = __log_valid(dblp, fnum, 0, NULL, 0, NULL, &oldver)) != 0)

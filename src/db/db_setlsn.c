@@ -34,10 +34,10 @@ int __env_lsn_reset_pp(DB_ENV *dbenv, const char *name, uint32_t flags)
     ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->lsn_reset");
 
     /*
-	 * !!!
-	 * The actual argument checking is simple, do it inline, outside of
-	 * the replication block.
-	 */
+     * !!!
+     * The actual argument checking is simple, do it inline, outside of
+     * the replication block.
+     */
     if (flags != 0 && flags != DB_ENCRYPT)
         return (__db_ferr(env, "DB_ENV->lsn_reset", 0));
 
@@ -65,12 +65,12 @@ static int __env_lsn_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int e
         goto err;
 
     /*
-	 * Open the DB file.
-	 *
-	 * !!!
-	 * Note DB_RDWRMASTER flag, we need to open the master database file
-	 * for writing in this case.
-	 */
+     * Open the DB file.
+     *
+     * !!!
+     * Note DB_RDWRMASTER flag, we need to open the master database file
+     * for writing in this case.
+     */
     if ((ret = __db_open(dbp, ip, NULL, name, NULL, DB_UNKNOWN, DB_RDWRMASTER, 0, PGNO_BASE_MD)) !=
         0) {
         __db_err(env, ret, "%s", name);

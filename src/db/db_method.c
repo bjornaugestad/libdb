@@ -87,11 +87,11 @@ int db_create(DB **dbpp, DB_ENV *dbenv, uint32_t flags)
         }
 
         /*
-		 * If it's an XA database, open it within the XA environment,
-		 * taken from the global list of environments.  (When the XA
-		 * transaction manager called our xa_start() routine the
-		 * "current" environment was moved to the start of the list.
-		 */
+         * If it's an XA database, open it within the XA environment,
+         * taken from the global list of environments.  (When the XA
+         * transaction manager called our xa_start() routine the
+         * "current" environment was moved to the start of the list.
+         */
         env = TAILQ_FIRST(&DB_GLOBAL(envq));
         if (env == NULL) {
             __db_errx(env, DB_STR("0505", "Cannot open XA database before XA is enabled"));
@@ -106,9 +106,9 @@ int db_create(DB **dbpp, DB_ENV *dbenv, uint32_t flags)
         ENV_ENTER(env, ip);
 
     /*
-	 * If we are opening an XA database, make sure we don't have a global XA
-	 * transaction running.
-	 */
+     * If we are opening an XA database, make sure we don't have a global XA
+     * transaction running.
+     */
     if (LF_ISSET(DB_XA_CREATE)) {
         XA_NO_TXN(ip, ret);
         if (ret != 0)
@@ -161,16 +161,16 @@ int __db_create_internal(DB **dbpp, ENV *env, uint32_t flags)
     MUTEX_UNLOCK(env, env->mtx_dblist);
 
     /*
-	 * Set the replication timestamp; it's 0 if we're not in a replicated
-	 * environment.  Don't acquire a lock to read the value, even though
-	 * it's opaque: all we check later is value equality, nothing else.
-	 */
+     * Set the replication timestamp; it's 0 if we're not in a replicated
+     * environment.  Don't acquire a lock to read the value, even though
+     * it's opaque: all we check later is value equality, nothing else.
+     */
     dbp->timestamp = REP_ON(env) ? ((REGENV *)env->reginfo->primary)->rep_timestamp : 0;
     /*
-	 * Set the replication generation number for fid management; valid
-	 * replication generations start at 1.  Don't acquire a lock to
-	 * read the value.  All we check later is value equality.
-	 */
+     * Set the replication generation number for fid management; valid
+     * replication generations start at 1.  Don't acquire a lock to
+     * read the value.  All we check later is value equality.
+     */
     db_rep = env->rep_handle;
     dbp->fid_gen = REP_ON(env) ? ((REP *)db_rep->region)->gen : 0;
 
@@ -186,14 +186,14 @@ int __db_create_internal(DB **dbpp, ENV *env, uint32_t flags)
 err:
     if (dbp != NULL) {
         /*
-		 * Free the access-method-specific handle state (bt_internal,
-		 * h_internal, q_internal, ...) that the __{bam,ham,heap,qam}_
-		 * db_create calls above may already have allocated before a later
-		 * failure on this path.  The close routines are NULL-safe (they
-		 * no-op when their *_internal is unset), so this is safe whether
-		 * or not each was reached.  Without this the handle's AM state
-		 * leaks -- *dbpp is left NULL, so the caller cannot free it either.
-		 */
+         * Free the access-method-specific handle state (bt_internal,
+         * h_internal, q_internal, ...) that the __{bam,ham,heap,qam}_
+         * db_create calls above may already have allocated before a later
+         * failure on this path.  The close routines are NULL-safe (they
+         * no-op when their *_internal is unset), so this is safe whether
+         * or not each was reached.  Without this the handle's AM state
+         * leaks -- *dbpp is left NULL, so the caller cannot free it either.
+         */
         (void)__bam_db_close(dbp);
         (void)__ham_db_close(dbp);
         (void)__heap_db_close(dbp);
@@ -333,10 +333,10 @@ static int __db_init(DB *dbp, uint32_t flags)
 int __dbh_am_chk(DB *dbp, uint32_t flags)
 {
     /*
-	 * We start out allowing any access methods to be called, and as the
-	 * application calls the methods the options become restricted.  The
-	 * idea is to quit as soon as an illegal method combination is called.
-	 */
+     * We start out allowing any access methods to be called, and as the
+     * application calls the methods the options become restricted.  The
+     * idea is to quit as soon as an illegal method combination is called.
+     */
     if ((LF_ISSET(DB_OK_BTREE) && FLD_ISSET(dbp->am_ok, DB_OK_BTREE)) ||
         (LF_ISSET(DB_OK_HASH) && FLD_ISSET(dbp->am_ok, DB_OK_HASH)) ||
         (LF_ISSET(DB_OK_HEAP) && FLD_ISSET(dbp->am_ok, DB_OK_HEAP)) ||
@@ -442,12 +442,12 @@ static int __db_get_multiple(DB *dbp)
     DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->get_multiple");
 
     /*
-	 * Only return TRUE if the handle is for the master database, not for
-	 * any subdatabase in the physical file.  If it's a Btree, with the
-	 * subdatabases flag set, and the meta-data page has the right value,
-	 * return TRUE.  (We don't need to check it's a Btree, I suppose, but
-	 * it doesn't hurt.)
-	 */
+     * Only return TRUE if the handle is for the master database, not for
+     * any subdatabase in the physical file.  If it's a Btree, with the
+     * subdatabases flag set, and the meta-data page has the right value,
+     * return TRUE.  (We don't need to check it's a Btree, I suppose, but
+     * it doesn't hurt.)
+     */
     return (dbp->type == DB_BTREE && F_ISSET(dbp, DB_AM_SUBDB) && dbp->meta_pgno == PGNO_BASE_MD
                 ? 1
                 : 0);
@@ -622,9 +622,9 @@ static int __db_set_encrypt(DB *dbp, const char *passwd, uint32_t flags)
         return ret;
 
     /*
-	 * In a real env, this gets initialized with the region.  In a local
-	 * env, we must do it here.
-	 */
+     * In a real env, this gets initialized with the region.  In a local
+     * env, we must do it here.
+     */
     db_cipher = dbp->env->crypto_handle;
     if (!F_ISSET(db_cipher, CIPHER_ANY) && (ret = db_cipher->init(dbp->env, db_cipher)) != 0)
         return ret;
@@ -893,19 +893,19 @@ int __db_set_pagesize(DB *dbp, uint32_t db_pagesize)
     }
 
     /*
-	 * We don't want anything that's not a power-of-2, as we rely on that
-	 * for alignment of various types on the pages.
-	 */
+     * We don't want anything that's not a power-of-2, as we rely on that
+     * for alignment of various types on the pages.
+     */
     if (!POWER_OF_TWO(db_pagesize)) {
         __db_errx(dbp->env, DB_STR("0511", "page sizes must be a power-of-2"));
         return EINVAL;
     }
 
     /*
-	 * XXX
-	 * Should we be checking for a page size that's not a multiple of 512,
-	 * so that we never try and write less than a disk sector?
-	 */
+     * XXX
+     * Should we be checking for a page size that's not a multiple of 512,
+     * so that we never try and write less than a disk sector?
+     */
     dbp->pgsize = db_pagesize;
 
     return 0;

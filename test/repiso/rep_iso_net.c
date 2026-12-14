@@ -129,9 +129,9 @@ int riso_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LSN *l
 
     if (ret != 0) {
         /*
-		 * A dead peer must be reported, not swallowed: swallowing it
-		 * makes a master think a PERMANENT record was delivered.
-		 */
+         * A dead peer must be reported, not swallowed: swallowing it
+         * makes a master think a PERMANENT record was delivered.
+         */
         return DB_REP_UNAVAIL;
     }
     return 0;

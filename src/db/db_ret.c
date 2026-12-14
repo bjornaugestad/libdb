@@ -38,23 +38,23 @@ static int __db_ret_okitem(DB *dbp, PAGE *h, uint32_t indx)
     inp = P_INP(dbp, h);
 
     /*
-	 * Heap pages use the inp[] array as an offset table with different
-	 * semantics from btree/hash: valid slot indexes run up to
-	 * HEAP_HIGHINDX (which can exceed NUM_ENT because deleted slots leave
-	 * holes), and a deleted/empty slot has offset 0.  Validate heap here
-	 * and return -- the generic NUM_ENT / offset-lower-bound checks below
-	 * assume btree/hash inp[] layout and would wrongly reject legal heap
-	 * indexes and offsets.
-	 */
+     * Heap pages use the inp[] array as an offset table with different
+     * semantics from btree/hash: valid slot indexes run up to
+     * HEAP_HIGHINDX (which can exceed NUM_ENT because deleted slots leave
+     * holes), and a deleted/empty slot has offset 0.  Validate heap here
+     * and return -- the generic NUM_ENT / offset-lower-bound checks below
+     * assume btree/hash inp[] layout and would wrongly reject legal heap
+     * indexes and offsets.
+     */
     if (TYPE(h) == P_HEAP) {
         if (indx > HEAP_HIGHINDX(h))
             return DB_PAGE_NOTFOUND;
         off = inp[indx];
         /*
-		 * A zero offset is an empty/deleted slot -- nothing to copy out;
-		 * report "no such item" rather than corruption.  A non-zero
-		 * offset must leave room for the heap record header on-page.
-		 */
+         * A zero offset is an empty/deleted slot -- nothing to copy out;
+         * report "no such item" rather than corruption.  A non-zero
+         * offset must leave room for the heap record header on-page.
+         */
         if (off == 0 || (size_t)off + sizeof(HEAPHDR) > pgsize)
             return DB_PAGE_NOTFOUND;
         hdr = (HEAPHDR *)((uint8_t *)h + off);
@@ -70,9 +70,9 @@ static int __db_ret_okitem(DB *dbp, PAGE *h, uint32_t indx)
         return DB_PAGE_NOTFOUND;
 
     /*
-	 * The item offset must fall after the inp[] array (which grows down
-	 * from the header) and strictly before the end of the page.
-	 */
+     * The item offset must fall after the inp[] array (which grows down
+     * from the header) and strictly before the end of the page.
+     */
     off = inp[indx];
     if ((size_t)((uint8_t *)(inp + indx + 1) - (uint8_t *)h) > pgsize)
         return DB_PAGE_NOTFOUND;
@@ -84,12 +84,12 @@ static int __db_ret_okitem(DB *dbp, PAGE *h, uint32_t indx)
     case P_HASH_UNSORTED:
     case P_HASH:
         /*
-		 * The one-byte type selector must be on-page, and the item
-		 * length is derived as (prev_off - off) via LEN_HITEM, where
-		 * prev_off is pgsize for indx 0 else inp[indx-1].  Guard the
-		 * subtraction against underflow (prev_off <= off) and against
-		 * a prev_off that itself runs past the page.
-		 */
+         * The one-byte type selector must be on-page, and the item
+         * length is derived as (prev_off - off) via LEN_HITEM, where
+         * prev_off is pgsize for indx 0 else inp[indx-1].  Guard the
+         * subtraction against underflow (prev_off <= off) and against
+         * a prev_off that itself runs past the page.
+         */
         if ((size_t)off + 1 > pgsize)
             return DB_PAGE_NOTFOUND;
         prev = indx == 0 ? (db_indx_t)pgsize : inp[indx - 1];
@@ -148,10 +148,10 @@ int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, DBT *dbt, void **memp, uint32_t *
     dbp = dbc->dbp;
 
     /*
-	 * Validate the on-page item against the (possibly corrupt) page
-	 * before trusting any of its length/offset fields.  Only the leaf
-	 * item types that __db_ret reads below are checked.
-	 */
+     * Validate the on-page item against the (possibly corrupt) page
+     * before trusting any of its length/offset fields.  Only the leaf
+     * item types that __db_ret reads below are checked.
+     */
     if ((TYPE(h) == P_HASH_UNSORTED || TYPE(h) == P_HASH || TYPE(h) == P_HEAP ||
          TYPE(h) == P_LBTREE || TYPE(h) == P_LDUP || TYPE(h) == P_LRECNO) &&
         __db_ret_okitem(dbp, h, indx) != 0)
@@ -220,20 +220,20 @@ int __db_retcopy(ENV *env, DBT *dbt, void *data, uint32_t len, void **memp, uint
     }
 
     /*
-	 * Allocate memory to be owned by the application: DB_DBT_MALLOC,
-	 * DB_DBT_REALLOC.
-	 *
-	 * !!!
-	 * We always allocate memory, even if we're copying out 0 bytes. This
-	 * guarantees consistency, i.e., the application can always free memory
-	 * without concern as to how many bytes of the record were requested.
-	 *
-	 * Use the memory specified by the application: DB_DBT_USERMEM.
-	 *
-	 * !!!
-	 * If the length we're going to copy is 0, the application-supplied
-	 * memory pointer is allowed to be NULL.
-	 */
+     * Allocate memory to be owned by the application: DB_DBT_MALLOC,
+     * DB_DBT_REALLOC.
+     *
+     * !!!
+     * We always allocate memory, even if we're copying out 0 bytes. This
+     * guarantees consistency, i.e., the application can always free memory
+     * without concern as to how many bytes of the record were requested.
+     *
+     * Use the memory specified by the application: DB_DBT_USERMEM.
+     *
+     * !!!
+     * If the length we're going to copy is 0, the application-supplied
+     * memory pointer is allowed to be NULL.
+     */
     if (F_ISSET(dbt, DB_DBT_USERCOPY)) {
         dbt->size = len;
         return (len == 0 ? 0 : env->dbt_usercopy(dbt, 0, data, len, DB_USERCOPY_SETDATA));
@@ -263,11 +263,11 @@ int __db_retcopy(ENV *env, DBT *dbt, void *data, uint32_t len, void **memp, uint
         memcpy(dbt->data, data, len);
 
     /*
-	 * Return the length of the returned record in the DBT size field.
-	 * This satisfies the requirement that if we're using user memory
-	 * and insufficient memory was provided, return the amount necessary
-	 * in the size field.
-	 */
+     * Return the length of the returned record in the DBT size field.
+     * This satisfies the requirement that if we're using user memory
+     * and insufficient memory was provided, return the amount necessary
+     * in the size field.
+     */
     dbt->size = len;
 
     return ret;

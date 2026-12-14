@@ -148,10 +148,10 @@ inline static int __db_tas_mutex_lock_int(ENV *env, db_mutex_t mutex, db_timeout
 
 #ifndef HAVE_MUTEX_HYBRID
     /*
-	 * Wait 1ms initially, up to 10ms for mutexes backing logical database
-	 * locks, and up to 25 ms for mutual exclusion data structure mutexes.
-	 * SR: #7675
-	 */
+     * Wait 1ms initially, up to 10ms for mutexes backing logical database
+     * locks, and up to 25 ms for mutual exclusion data structure mutexes.
+     * SR: #7675
+     */
     micros = 1000;
     max_micros = F_ISSET(mutexp, DB_MUTEX_LOGICAL_LOCK) ? 10000 : 25000;
 #endif
@@ -161,11 +161,11 @@ inline static int __db_tas_mutex_lock_int(ENV *env, db_mutex_t mutex, db_timeout
         timespecclear(&timespec);
 
     /*
-	 * Only check the thread state once, by initializing the thread
-	 * control block pointer to null.  If it is not the failchk
-	 * thread, then ip will have a valid value subsequent times
-	 * in the loop.
-	 */
+     * Only check the thread state once, by initializing the thread
+     * control block pointer to null.  If it is not the failchk
+     * thread, then ip will have a valid value subsequent times
+     * in the loop.
+     */
     ip = NULL;
     backoff = 1;
     backoff_max = __db_tas_backoff_max();
@@ -182,9 +182,9 @@ loop: /* Attempt to acquire the resource for N spins. */
 relock:
 #endif
         /*
-		 * Avoid interlocked instructions until they're likely to
-		 * succeed by first checking whether it is held
-		 */
+         * Avoid interlocked instructions until they're likely to
+         * succeed by first checking whether it is held
+         */
         if (MUTEXP_IS_BUSY(mutexp) || !MUTEXP_ACQUIRE(mutexp)) {
             if (F_ISSET(dbenv, DB_ENV_FAILCHK) && ip == NULL &&
                 dbenv->is_alive(dbenv, mutexp->pid, mutexp->tid, 0) == 0) {
@@ -195,10 +195,10 @@ relock:
             if (nowait)
                 return DB_LOCK_NOTGRANTED;
             /*
-			 * Some systems (notably those with newer Intel CPUs)
-			 * need a small pause here. [#6975]  With the default
-			 * backoff_max of 1 this is exactly one MUTEX_PAUSE.
-			 */
+             * Some systems (notably those with newer Intel CPUs)
+             * need a small pause here. [#6975]  With the default
+             * backoff_max of 1 this is exactly one MUTEX_PAUSE.
+             */
             TAS_BACKOFF();
             continue;
         }
@@ -207,24 +207,24 @@ relock:
 
 #ifdef HAVE_MUTEX_HPPA_MSEM_INIT
         /*
-		 * HP semaphores are unlocked automatically when a holding
-		 * process exits.  If the mutex appears to be locked
-		 * (F_ISSET(DB_MUTEX_LOCKED)) but we got here, assume this
-		 * has happened.  Set the pid and tid into the mutex and
-		 * lock again.  (The default state of the mutexes used to
-		 * block in __lock_get_internal is locked, so exiting with
-		 * a locked mutex is reasonable behavior for a process that
-		 * happened to initialize or use one of them.)
-		 */
+         * HP semaphores are unlocked automatically when a holding
+         * process exits.  If the mutex appears to be locked
+         * (F_ISSET(DB_MUTEX_LOCKED)) but we got here, assume this
+         * has happened.  Set the pid and tid into the mutex and
+         * lock again.  (The default state of the mutexes used to
+         * block in __lock_get_internal is locked, so exiting with
+         * a locked mutex is reasonable behavior for a process that
+         * happened to initialize or use one of them.)
+         */
         if (F_ISSET(mutexp, DB_MUTEX_LOCKED)) {
             dbenv->thread_id(dbenv, &mutexp->pid, &mutexp->tid);
             goto relock;
         }
         /*
-		 * If we make it here, the mutex isn't locked, the diagnostic
-		 * won't fire, and we were really unlocked by someone calling
-		 * the DB mutex unlock function.
-		 */
+         * If we make it here, the mutex isn't locked, the diagnostic
+         * won't fire, and we were really unlocked by someone calling
+         * the DB mutex unlock function.
+         */
 #endif
 #ifdef DIAGNOSTIC
         if (F_ISSET(mutexp, DB_MUTEX_LOCKED)) {
@@ -241,9 +241,9 @@ relock:
 
 #ifdef DIAGNOSTIC
         /*
-		 * We want to switch threads as often as possible.  Yield
-		 * every time we get a mutex to ensure contention.
-		 */
+         * We want to switch threads as often as possible.  Yield
+         * every time we get a mutex to ensure contention.
+         */
         if (F_ISSET(dbenv, DB_ENV_YIELDCPU))
             __os_yield(env, 0, 0);
 #endif
@@ -251,10 +251,10 @@ relock:
     }
 
     /*
-	 * We need to wait for the lock to become available.
-	 * Possibly setup timeouts if this is the first wait, or
-	 * check expiration times for the second and subsequent waits.
-	 */
+     * We need to wait for the lock to become available.
+     * Possibly setup timeouts if this is the first wait, or
+     * check expiration times for the second and subsequent waits.
+     */
     if (timeout != 0) {
         /* Set the expiration time if this is the first sleep . */
         if (!timespecisset(&timespec))
@@ -274,12 +274,12 @@ relock:
     }
 
     /*
-	 * This yields for a while for tas mutexes, and just gives up the
-	 * processor for hybrid mutexes.
-	 * By yielding here we can get the other thread to give up the
-	 * mutex before calling the more expensive library mutex call.
-	 * Tests have shown this to be a big win when there is contention.
-	 */
+     * This yields for a while for tas mutexes, and just gives up the
+     * processor for hybrid mutexes.
+     * By yielding here we can get the other thread to give up the
+     * mutex before calling the more expensive library mutex call.
+     * Tests have shown this to be a big win when there is contention.
+     */
     PERFMON4(env, mutex, suspend, mutex, TRUE, mutexp->alloc_id, mutexp);
     __os_yield(env, 0, micros);
     PERFMON4(env, mutex, resume, mutex, TRUE, mutexp->alloc_id, mutexp);
@@ -296,11 +296,11 @@ relock:
 #endif
 
     /*
-	 * We're spinning.  The environment might be hung, and somebody else
-	 * has already recovered it.  The first thing recovery does is panic
-	 * the environment.  Check to see if we're never going to get this
-	 * mutex.
-	 */
+     * We're spinning.  The environment might be hung, and somebody else
+     * has already recovered it.  The first thing recovery does is panic
+     * the environment.  Check to see if we're never going to get this
+     * mutex.
+     */
     PANIC_CHECK(env);
 
     goto loop;
@@ -375,10 +375,10 @@ static inline int __db_tas_mutex_readlock_int(ENV *env, db_mutex_t mutex, int no
 
 #ifndef HAVE_MUTEX_HYBRID
     /*
-	 * Wait 1ms initially, up to 10ms for mutexes backing logical database
-	 * locks, and up to 25 ms for mutual exclusion data structure mutexes.
-	 * SR: #7675
-	 */
+     * Wait 1ms initially, up to 10ms for mutexes backing logical database
+     * locks, and up to 25 ms for mutual exclusion data structure mutexes.
+     * SR: #7675
+     */
     micros = 1000;
     max_micros = F_ISSET(mutexp, DB_MUTEX_LOGICAL_LOCK) ? 10000 : 25000;
 #endif
@@ -391,25 +391,25 @@ loop: /* Attempt to acquire the resource for N spins. */
         if (lock == MUTEX_SHARE_ISEXCLUSIVE ||
             !atomic_compare_exchange(env, &mutexp->sharecount, lock, lock + 1)) {
             /*
-			 * Some systems (notably those with newer Intel CPUs)
-			 * need a small pause here. [#6975]
-			 */
+             * Some systems (notably those with newer Intel CPUs)
+             * need a small pause here. [#6975]
+             */
             TAS_BACKOFF();
             continue;
         }
 
         MEMBAR_ENTER();
         /* For shared latches the threadid is the last requestor's id.
-		 */
+         */
         dbenv->thread_id(dbenv, &mutexp->pid, &mutexp->tid);
 
         return 0;
     }
 
     /*
-	 * Waiting for the latched must be avoided when it could allow a
-	 * 'failchk'ing thread to hang.
-	 */
+     * Waiting for the latched must be avoided when it could allow a
+     * 'failchk'ing thread to hang.
+     */
     if (F_ISSET(dbenv, DB_ENV_FAILCHK) &&
         dbenv->is_alive(dbenv, mutexp->pid, mutexp->tid, 0) == 0) {
         ret = __env_set_state(env, &ip, THREAD_VERIFY);
@@ -418,10 +418,10 @@ loop: /* Attempt to acquire the resource for N spins. */
     }
 
     /*
-	 * It is possible to spin out when the latch is just shared, due to
-	 * many threads or interrupts interfering with the compare&exchange.
-	 * Avoid spurious DB_LOCK_NOTGRANTED returns by retrying.
-	 */
+     * It is possible to spin out when the latch is just shared, due to
+     * many threads or interrupts interfering with the compare&exchange.
+     * Avoid spurious DB_LOCK_NOTGRANTED returns by retrying.
+     */
     if (nowait) {
         if (atomic_read(&mutexp->sharecount) != MUTEX_SHARE_ISEXCLUSIVE)
             goto loop;
@@ -431,10 +431,10 @@ loop: /* Attempt to acquire the resource for N spins. */
     /* Wait for the lock to become available. */
 #ifdef HAVE_MUTEX_HYBRID
     /*
-	 * By yielding here we can get the other thread to give up the
-	 * mutex before calling the more expensive library mutex call.
-	 * Tests have shown this to be a big win when there is contention.
-	 */
+     * By yielding here we can get the other thread to give up the
+     * mutex before calling the more expensive library mutex call.
+     * Tests have shown this to be a big win when there is contention.
+     */
     PERFMON4(env, mutex, suspend, mutex, FALSE, mutexp->alloc_id, mutexp);
     __os_yield(env, 0, 0);
     PERFMON4(env, mutex, resume, mutex, FALSE, mutexp->alloc_id, mutexp);
@@ -452,11 +452,11 @@ loop: /* Attempt to acquire the resource for N spins. */
 #endif
 
     /*
-	 * We're spinning.  The environment might be hung, and somebody else
-	 * has already recovered it.  The first thing recovery does is panic
-	 * the environment.  Check to see if we're never going to get this
-	 * mutex.
-	 */
+     * We're spinning.  The environment might be hung, and somebody else
+     * has already recovered it.  The first thing recovery does is panic
+     * the environment.  Check to see if we're never going to get this
+     * mutex.
+     */
     PANIC_CHECK(env);
 
     goto loop;

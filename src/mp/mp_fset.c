@@ -77,10 +77,10 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
         }
         if ((ret = __memp_fget(dbmfp, &pgno, ip, txn, flags, addrp)) != 0) {
             /*
-			 * A deadlock or an SSI abort is an ordinary outcome the
-			 * caller resolves by aborting the txn; only report a real
-			 * failure to get the page.
-			 */
+             * A deadlock or an SSI abort is an ordinary outcome the
+             * caller resolves by aborting the txn; only report a real
+             * failure to get the page.
+             */
             if (ret != DB_LOCK_DEADLOCK && ret != DB_SNAPSHOT_CONFLICT && ret != DB_SNAPSHOT_UNSAFE)
                 __db_errx(env, DB_STR_A("3010", "%s: error getting a page for writing", "%s"),
                           __memp_fn(dbmfp));
@@ -90,9 +90,9 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
         atomic_dec(env, &bhp->ref);
 
         /*
-		 * If the MVCC handle count hasn't changed, we should get a
-		 * different version of the page.
-		 */
+         * If the MVCC handle count hasn't changed, we should get a
+         * different version of the page.
+         */
         DB_ASSERT(env, *(void **)addrp != pgaddr || mvcc != atomic_read(&dbmfp->mfp->multiversion));
 
         pgaddr = *(void **)addrp;

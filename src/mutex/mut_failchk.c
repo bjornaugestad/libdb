@@ -42,16 +42,16 @@ int __mut_failchk(ENV *env)
         mutexp = MUTEXP_SET(env, i);
 
         /*
-		 * We're looking for per-process mutexes where the process
-		 * has died.
-		 */
+         * We're looking for per-process mutexes where the process
+         * has died.
+         */
         if (!F_ISSET(mutexp, DB_MUTEX_ALLOCATED) || !F_ISSET(mutexp, DB_MUTEX_PROCESS_ONLY))
             continue;
 
         /*
-		 * The thread that allocated the mutex may have exited, but
-		 * we cannot reclaim the mutex if the process is still alive.
-		 */
+         * The thread that allocated the mutex may have exited, but
+         * we cannot reclaim the mutex if the process is still alive.
+         */
         if (dbenv->is_alive(dbenv, mutexp->pid, unused, DB_MUTEX_PROCESS_ONLY))
             continue;
 

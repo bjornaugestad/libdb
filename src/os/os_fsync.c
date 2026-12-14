@@ -44,9 +44,9 @@ int __os_fsync(ENV *env, DB_FH *fhp)
     DB_ASSERT(env, F_ISSET(fhp, DB_FH_OPENED) && fhp->fd != -1);
 
     /*
-	 * Do nothing if the file descriptor has been marked as not requiring
-	 * any sync to disk.
-	 */
+     * Do nothing if the file descriptor has been marked as not requiring
+     * any sync to disk.
+     */
     if (F_ISSET(fhp, DB_FH_NOSYNC))
         return 0;
 
@@ -59,9 +59,9 @@ int __os_fsync(ENV *env, DB_FH *fhp)
 #if defined(F_FULLFSYNC)
         RETRY_CHK((fcntl(fhp->fd, F_FULLFSYNC, 0)), ret);
         /*
-		 * On OS X, F_FULLSYNC only works on HFS+, so we need to fall
-		 * back to regular fsync on other filesystems.
-		 */
+         * On OS X, F_FULLSYNC only works on HFS+, so we need to fall
+         * back to regular fsync on other filesystems.
+         */
         if (ret == ENOTSUP)
             RETRY_CHK((fsync(fhp->fd)), ret);
 #elif defined(HAVE_QNX)
@@ -79,10 +79,10 @@ int __os_fsync(ENV *env, DB_FH *fhp)
     }
 #ifdef HAVE_DST
     /*
-	 * DST write-back cache crash model: a successful fsync promotes this
-	 * file's written extent to durable.  A no-op unless a sim run armed
-	 * the model.  (A single relaxed load in the common case.)
-	 */
+     * DST write-back cache crash model: a successful fsync promotes this
+     * file's written extent to durable.  A no-op unless a sim run armed
+     * the model.  (A single relaxed load in the common case.)
+     */
     if (ret == 0)
         __db_sim_io_sync_hook(fhp);
 #endif

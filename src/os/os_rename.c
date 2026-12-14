@@ -34,9 +34,9 @@ int __os_rename(ENV *env, const char *oldname, const char *newname, uint32_t sil
         RETRY_CHK((rename(oldname, newname)), ret);
 
     /*
-	 * If "silent" is not set, then errors are OK and we should not output
-	 * an error message.
-	 */
+     * If "silent" is not set, then errors are OK and we should not output
+     * an error message.
+     */
     if (ret != 0) {
         if (!silent)
             __db_syserr(env, ret, DB_STR_A("0169", "rename %s %s", "%s %s"), oldname, newname);
