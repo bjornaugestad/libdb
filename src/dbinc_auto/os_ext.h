@@ -74,42 +74,6 @@ void __os_atomic_thread_fence(void);
 #if defined(HAVE_ATOMIC_GCC_BUILTIN) && defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_64BIT_TYPES)
 int __os_atomic_cas_64(ENV *, volatile int64_t *, int64_t, int64_t);
 #endif
-#if defined(HAVE_ATOMIC_SYNC_BUILTIN) && defined(HAVE_ATOMIC_SUPPORT)
-void __os_atomic_init(db_atomic_t *, atomic_value_t);
-#endif
-#if defined(HAVE_ATOMIC_SYNC_BUILTIN) && defined(HAVE_ATOMIC_SUPPORT)
-atomic_value_t __os_atomic_read(const db_atomic_t *);
-#endif
-#if defined(HAVE_ATOMIC_SYNC_BUILTIN) && defined(HAVE_ATOMIC_SUPPORT)
-void __os_atomic_store(db_atomic_t *, atomic_value_t);
-#endif
-#if defined(HAVE_ATOMIC_SYNC_BUILTIN) && defined(HAVE_ATOMIC_SUPPORT)
-atomic_value_t __os_atomic_inc(ENV *, db_atomic_t *);
-#endif
-#if defined(HAVE_ATOMIC_SYNC_BUILTIN) && defined(HAVE_ATOMIC_SUPPORT)
-atomic_value_t __os_atomic_dec(ENV *, db_atomic_t *);
-#endif
-#if defined(HAVE_ATOMIC_SYNC_BUILTIN) && defined(HAVE_ATOMIC_SUPPORT)
-int __os_atomic_cas(ENV *, db_atomic_t *, atomic_value_t, atomic_value_t);
-#endif
-#if defined(HAVE_ATOMIC_SYNC_BUILTIN) && defined(HAVE_ATOMIC_SUPPORT)
-int __os_atomic_cas_ptr(ENV *, void *volatile *, void *, void *);
-#endif
-#if defined(HAVE_ATOMIC_SYNC_BUILTIN) && defined(HAVE_ATOMIC_SUPPORT)
-atomic_value_t __os_atomic_add(ENV *, db_atomic_t *, atomic_value_t);
-#endif
-#if defined(HAVE_ATOMIC_SYNC_BUILTIN) && defined(HAVE_ATOMIC_SUPPORT)
-atomic_value_t __os_atomic_fetch_add(ENV *, db_atomic_t *, atomic_value_t);
-#endif
-#if defined(HAVE_ATOMIC_SYNC_BUILTIN) && defined(HAVE_ATOMIC_SUPPORT)
-atomic_value_t __os_atomic_exchange(ENV *, db_atomic_t *, atomic_value_t);
-#endif
-#if defined(HAVE_ATOMIC_SYNC_BUILTIN) && defined(HAVE_ATOMIC_SUPPORT)
-void __os_atomic_thread_fence(void);
-#endif
-#if defined(HAVE_ATOMIC_SYNC_BUILTIN) && defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_64BIT_TYPES)
-int __os_atomic_cas_64(ENV *, volatile int64_t *, int64_t, int64_t);
-#endif
 #if defined(HAVE_ATOMIC_X86_GCC_ASSEMBLY) && defined(HAVE_ATOMIC_SUPPORT) &&                       \
     !defined(HAVE_ATOMIC_GCC_BUILTIN) && !defined(HAVE_ATOMIC_SYNC_BUILTIN)
 void __os_atomic_init(db_atomic_t *, atomic_value_t);
