@@ -11,14 +11,10 @@
 #include "db_int.h"
 
 /*
- * __os_stack --
  *	Output a stack trace to the message file handle.
- *
- * PUBLIC: void __os_stack (ENV *);
  */
 void __os_stack(ENV *env)
 {
-#if defined(HAVE_BACKTRACE) && defined(HAVE_BACKTRACE_SYMBOLS)
     void *array[200];
     size_t i, size;
     char **strings;
@@ -34,5 +30,4 @@ void __os_stack(ENV *env)
     for (i = 0; i < size; ++i)
         __db_errx(env, "%s", strings[i]);
     free(strings);
-#endif
 }
