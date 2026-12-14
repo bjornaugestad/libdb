@@ -328,11 +328,7 @@ err:
  * Check for a consistent meta data page and parameters when opening a
  * partitioned database.
  */
-static int __partition_chk_meta(dbp, ip, txn, flags)
-DB *dbp,
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-uint32_t flags;
+static int __partition_chk_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags)
 {
     DBMETA *meta;
     DB_PARTITION *part;
@@ -444,7 +440,7 @@ struct key_sort {
     int (*compare)(DB *, const DBT *, const DBT *);
 };
 
-static int __part_key_cmp(a, b) const void *a, *b;
+static int __part_key_cmp(const void *a, const void *b)
 {
     const struct key_sort *ka, *kb;
 
@@ -457,11 +453,7 @@ static int __part_key_cmp(a, b) const void *a, *b;
  *	Get the partition keys into memory, or put them to disk if we
  * are creating a partitioned database.
  */
-static int __partition_setup_keys(dbc, part, meta, flags)
-DBC *dbc;
-DB_PARTITION *part;
-DBMETA *meta;
-uint32_t flags;
+static int __partition_setup_keys(DBC *dbc, DB_PARTITION *part, DBMETA *meta, uint32_t flags)
 {
     BTREE *t;
     DB *dbp;
