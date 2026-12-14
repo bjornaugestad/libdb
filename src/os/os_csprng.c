@@ -31,9 +31,7 @@ int __os_csprng(ENV *env, void *buf, size_t len)
 {
     uint8_t *p;
     size_t need;
-#if defined(HAVE_GETRANDOM)
     ssize_t n;
-#endif
 #if !defined(HAVE_ARC4RANDOM_BUF)
     DB_FH *fhp;
     size_t nr;
@@ -43,7 +41,6 @@ int __os_csprng(ENV *env, void *buf, size_t len)
     p = buf;
     need = len;
 
-#ifdef HAVE_GETRANDOM
     /*
      * Linux (glibc 2.25+) / others: getrandom(2).  It can return a short
      * read, and can be interrupted, so loop.  GRND_NONBLOCK is NOT used:
@@ -65,7 +62,6 @@ int __os_csprng(ENV *env, void *buf, size_t len)
     /* Reset and try the device. */
     p = buf;
     need = len;
-#endif
 
 #ifdef HAVE_ARC4RANDOM_BUF
     /*

@@ -28,7 +28,6 @@ int __os_getenv(ENV *env, const char *name, char **bpp, size_t buflen)
      * If we don't have getenv:
      *	set pointer to NULL, return 0
      */
-#ifdef HAVE_GETENV
     char *p;
 
     if ((p = getenv(name)) != NULL) {
@@ -43,8 +42,6 @@ int __os_getenv(ENV *env, const char *name, char **bpp, size_t buflen)
                   name, p);
         return EINVAL;
     }
-#else
-#endif
     *bpp = NULL;
     return 0;
 }

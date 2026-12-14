@@ -70,10 +70,7 @@ os_thread_t *kidsp; /* Locker threads */
 os_thread_t wakep;  /* Wakeup thread */
 #endif
 
-#ifndef HAVE_MMAP
-u_int nprocs = 1;    /* -p: Processes. */
-u_int nthreads = 20; /* -t: Threads. */
-#elif MUTEX_THREAD_TEST
+#if   MUTEX_THREAD_TEST
 u_int nprocs = 5;   /* -p: Processes. */
 u_int nthreads = 4; /* -t: Threads. */
 #else

@@ -53,10 +53,8 @@
 #include "dbinc/hash.h"
 
 static void __db_init_meta(DB *, void *, db_pgno_t, uint32_t);
-#ifdef HAVE_FTRUNCATE
 static int __db_pglistcmp(const void *, const void *);
 static int __db_truncate_freelist __P((DBC *, DBMETA *, PAGE *, db_pgno_t *, uint32_t, uint32_t));
-#endif
 
 /*
  * __db_init_meta --
@@ -219,7 +217,6 @@ int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
     }
 
     /* Fix up the sorted free list if necessary. */
-#ifdef HAVE_FTRUNCATE
     if (extend == 0) {
         uint32_t nelems = 0;
 
@@ -232,8 +229,6 @@ int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
                 goto err;
         }
     }
-#else
-#endif
 
     if ((ret = __TLPUT(dbc, metalock)) != 0)
         return ret;
@@ -272,11 +267,9 @@ int __db_free(DBC *dbc, PAGE *h, uint32_t flags)
     db_pgno_t last_pgno, next_pgno, pgno, prev_pgno;
     uint32_t lflag;
     int hash, ret, t_ret;
-#ifdef HAVE_FTRUNCATE
     db_pgno_t *list, *lp;
     uint32_t nelem, position, start;
     int do_truncate;
-#endif
 
     dbp = dbc->dbp;
     mpf = dbp->mpf;
@@ -290,11 +283,9 @@ int __db_free(DBC *dbc, PAGE *h, uint32_t flags)
      * (a B-tree internal page) clear that so the frame can be reused.
      */
     (void)__memp_unwire(mpf, h);
-#ifdef HAVE_FTRUNCATE
     lp = NULL;
     nelem = 0;
     do_truncate = 0;
-#endif
 
     /*
      * Retrieve the metadata page.  If we are not keeping a sorted
@@ -315,11 +306,7 @@ int __db_free(DBC *dbc, PAGE *h, uint32_t flags)
 #ifdef HAVE_HASH
     if (dbp->type == DB_HASH) {
         if ((ret = __ham_return_meta(dbc,
-#ifdef HAVE_FTRUNCATE
                                      0,
-#else
-                                     DB_MPOOL_DIRTY,
-#endif
                                      &meta)) != 0)
             goto err;
         if (meta != NULL)
@@ -329,11 +316,7 @@ int __db_free(DBC *dbc, PAGE *h, uint32_t flags)
     if (meta == NULL) {
         /* If we support truncate, we might not dirty the meta page. */
         if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn,
-#ifdef HAVE_FTRUNCATE
                                0,
-#else
-                               DB_MPOOL_DIRTY,
-#endif
                                &meta)) != 0)
             goto err1;
     }
@@ -348,7 +331,6 @@ int __db_free(DBC *dbc, PAGE *h, uint32_t flags)
 
     DB_ASSERT(dbp->env, h->pgno != next_pgno);
 
-#ifdef HAVE_FTRUNCATE
     /*
      * If we are maintaining a sorted free list see if we either have a
      * new truncation point or the page goes somewhere in the middle of
@@ -406,7 +388,6 @@ no_sort:
         next_pgno = NEXT_PGNO(prev);
         lsnp = &LSN(prev);
     }
-#endif
 
     /*
      * Log the change.
@@ -425,10 +406,8 @@ no_sort:
          */
         lflag = 0;
 
-#ifdef HAVE_FTRUNCATE
         if (h->pgno == last_pgno && do_truncate == 0)
             lflag = DB_FLUSH;
-#endif
         switch (h->type) {
         case P_HASH:
         case P_IBTREE:
@@ -466,7 +445,6 @@ no_sort:
         LSN_NOT_LOGGED(*lsnp);
 
 logged:
-#ifdef HAVE_FTRUNCATE
     if (do_truncate) {
         start = (uint32_t)(lp - list) + 1;
         meta->last_pgno--;
@@ -504,9 +482,6 @@ logged:
                 memmove(lp + 1, lp, (size_t)((uint8_t *)&list[nelem] - (uint8_t *)lp));
             *lp = h->pgno;
         }
-#else
-{
-#endif
         /*
          * If we are not truncating the page then we
          * reinitialize it and put it at the head of
@@ -550,7 +525,6 @@ err:
     return ret;
 }
 
-#ifdef HAVE_FTRUNCATE
 /*
  * __db_freelist_pos -- find the position of a page in the freelist.
  *	The list is sorted, we do a binary search.
@@ -1011,7 +985,6 @@ err:
 
     return ret;
 }
-#endif
 
 #ifdef DEBUG
 /*

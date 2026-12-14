@@ -175,18 +175,12 @@ int __db_join_close(DBC *);
 int __db_secondary_corrupt(DB *);
 int __db_new(DBC *, uint32_t, DB_LOCK *, PAGE **);
 int __db_free(DBC *, PAGE *, uint32_t);
-#ifdef HAVE_FTRUNCATE
 void __db_freelist_pos(db_pgno_t, db_pgno_t *, uint32_t, uint32_t *);
-#endif
 void __db_freelist_sort(db_pglist_t *, uint32_t);
-#ifdef HAVE_FTRUNCATE
 int __db_pg_truncate(DBC *, DB_TXN *, db_pglist_t *, DB_COMPACT *, uint32_t *, db_pgno_t,
                      db_pgno_t *, DB_LSN *, int);
-#endif
-#ifdef HAVE_FTRUNCATE
 int __db_free_truncate(DB *, DB_THREAD_INFO *, DB_TXN *, uint32_t, DB_COMPACT *, db_pglist_t **,
                        uint32_t *, db_pgno_t *);
-#endif
 int __db_lprint(DBC *);
 int __db_lget(DBC *, int, db_pgno_t, db_lockmode_t, uint32_t, DB_LOCK *);
 #ifdef DIAGNOSTIC

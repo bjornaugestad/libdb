@@ -11,9 +11,7 @@
 #include "db_int.h"
 
 #ifdef HAVE_SYSTEM_INCLUDE_FILES
-#ifdef HAVE_MMAP
 #include <sys/mman.h>
-#endif
 
 #ifdef HAVE_SHMGET
 #include <sys/ipc.h>
@@ -21,9 +19,7 @@
 #endif
 #endif
 
-#ifdef HAVE_MMAP
 static int __os_map(ENV *, char *, DB_FH *, size_t, int, int, void **);
-#endif
 #ifdef HAVE_SHMGET
 static int __shm_mode(ENV *);
 #else
@@ -185,7 +181,6 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
 #endif
     }
 
-#ifdef HAVE_MMAP
     {
         infop->fhp = NULL;
 
@@ -228,10 +223,6 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
 
         return ret;
     }
-#else
-    __db_errx(env, DB_STR("0120", "architecture lacks mmap(2), shared environments not possible"));
-    return DB_OPNOTSUP;
-#endif
 }
 
 /*
@@ -292,11 +283,8 @@ int __os_detach(ENV *env, REGINFO *infop, int destroy)
 #endif
     }
 
-#ifdef HAVE_MMAP
-#ifdef HAVE_MUNLOCK
     if (F_ISSET(env, ENV_LOCKDOWN))
         (void)munlock(infop->addr, rp->max);
-#endif
     if (infop->fhp != NULL) {
         ret = __os_closehandle(env, infop->fhp);
         infop->fhp = NULL;
@@ -314,9 +302,6 @@ int __os_detach(ENV *env, REGINFO *infop, int destroy)
         return ret;
 
     return 0;
-#else
-    return EINVAL;
-#endif
 }
 
 /*
@@ -373,25 +358,17 @@ int __os_unmapfile(ENV *env, void *addr, size_t len)
     if (DB_GLOBAL(j_file_unmap) != NULL)
         return (DB_GLOBAL(j_file_unmap)(dbenv, addr));
 
-#ifdef HAVE_MMAP
-#ifdef HAVE_MUNLOCK
     if (F_ISSET(env, ENV_LOCKDOWN))
         RETRY_CHK((munlock(addr, len)), ret);
     /*
          * !!!
          * The return value is ignored.
          */
-#else
-#endif
     RETRY_CHK((munmap(addr, len)), ret);
     ret = __os_posix_err(ret);
-#else
-    ret = EINVAL;
-#endif
     return ret;
 }
 
-#ifdef HAVE_MMAP
 /*
  * __os_map --
  *	Call the mmap(2) function.
@@ -496,11 +473,7 @@ static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region,
      * the call isn't conditional.
      */
     if (F_ISSET(env, ENV_LOCKDOWN)) {
-#ifdef HAVE_MLOCK
         ret = mlock(p, len) == 0 ? 0 : __os_get_syserr();
-#else
-        ret = DB_OPNOTSUP;
-#endif
         if (ret != 0) {
             __db_syserr(env, ret, DB_STR("0127", "mlock"));
             return (__os_posix_err(ret));
@@ -510,7 +483,6 @@ static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region,
     *addrp = p;
     return 0;
 }
-#endif
 
 #ifdef HAVE_SHMGET
 #ifndef SHM_R

@@ -277,9 +277,6 @@ int __heap_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
                  (u_long)i, (u_long)pip->type));
             isbad = 1;
         } else if (i == next_region && pip->type != P_IHEAP
-#ifndef HAVE_FTRUNCATE
-                   && pip->type != P_INVALID
-#endif
         ) {
             EPRINT((dbp->env,
                     DB_STR_A("1164", "Page %lu: heap database missing region page (page type %lu)",

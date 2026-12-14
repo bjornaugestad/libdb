@@ -36,7 +36,7 @@ void __os_gettime(ENV *env, db_timespec *tp, int monotonic)
         sc = "clock_gettime";
         goto err;
     }
-#elif defined(HAVE_GETTIMEOFDAY)
+#else
     struct timeval v;
 
     RETRY_CHK((gettimeofday(&v, NULL)), ret);
@@ -47,19 +47,6 @@ void __os_gettime(ENV *env, db_timespec *tp, int monotonic)
 
     tp->tv_sec = v.tv_sec;
     tp->tv_nsec = v.tv_usec * NS_PER_US;
-#elif defined(HAVE_TIME)
-    time_t now;
-
-    RETRY_CHK((time(&now) == (time_t)-1 ? 1 : 0), ret);
-    if (ret != 0) {
-        sc = "time";
-        goto err;
-    }
-
-    tp->tv_sec = now;
-    tp->tv_nsec = 0;
-#else
-    NO AVAILABLE CLOCK IMPLEMENTATION
 #endif
 #ifdef HAVE_DST
     /*

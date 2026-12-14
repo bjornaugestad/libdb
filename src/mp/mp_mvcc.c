@@ -350,9 +350,7 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
     db_pgno_t *freelist, *ppgno, freepgno, maxpgno, spgno;
     size_t nio;
     uint32_t listsize, magic, nbucket, ncache, ntrunc, nfree, pagesize;
-#ifdef HAVE_FTRUNCATE
     int i;
-#endif
     int h_locked, needfree, ret, t_ret;
     char filename[100], *real_name;
 
@@ -461,7 +459,6 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
             if (ret != 0 || (ret = __os_unlink(env, real_name, 0)) != 0)
                 goto err;
         }
-#ifdef HAVE_FTRUNCATE
         else {
             maxpgno -= (db_pgno_t)ntrunc;
             if ((ret = __os_truncate(env, fhp, maxpgno + 1, pagesize)) != 0)
@@ -480,7 +477,6 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
                     goto err;
             needfree = 0;
         }
-#endif
     }
     if (needfree) {
         if ((ret = __os_seek(env, fhp, spgno, pagesize, 0)) != 0 ||

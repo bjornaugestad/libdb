@@ -773,11 +773,7 @@ int __memp_ftruncate(DB_MPOOLFILE *dbmfp, DB_TXN *txn, DB_THREAD_INFO *ip, db_pg
      */
     MUTEX_LOCK(env, mfp->mutex);
     if (!F_ISSET(mfp, MP_TEMP) && !mfp->no_backing_file && pgno <= mfp->last_flushed_pgno)
-#ifdef HAVE_FTRUNCATE
         ret = __os_truncate(env, dbmfp->fhp, pgno, mfp->pagesize);
-#else
-        ret = __db_zero_extend(env, dbmfp->fhp, pgno, mfp->last_pgno, mfp->pagesize);
-#endif
 
     /*
      * This set could race with another thread of control that extending
@@ -794,7 +790,6 @@ int __memp_ftruncate(DB_MPOOLFILE *dbmfp, DB_TXN *txn, DB_THREAD_INFO *ip, db_pg
     return ret;
 }
 
-#ifdef HAVE_FTRUNCATE
 /*
  * Support routines for maintaining a sorted freelist while we try to rearrange
  * and truncate the file.
@@ -952,7 +947,6 @@ int __memp_extend_freelist(DB_MPOOLFILE *dbmfp, uint32_t count, db_pgno_t **list
 
     return 0;
 }
-#endif
 
 /*
  * __memp_set_last_pgno -- set the last page of the file

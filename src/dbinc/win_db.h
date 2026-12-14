@@ -45,14 +45,12 @@
 #include <winsock2.h>
 #include <WinIoCtl.h>
 
-#ifdef HAVE_GETADDRINFO
 /*
  * Need explicit includes for IPv6 support on Windows.  Both are necessary to
  * ensure that pre WinXP versions have an implementation of the getaddrinfo API.
  */
 #include <ws2tcpip.h>
 #include <wspiapi.h>
-#endif
 
 /*
  * Microsoft's C runtime library has fsync, getcwd, getpid, snprintf and

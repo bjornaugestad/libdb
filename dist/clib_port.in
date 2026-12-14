@@ -136,48 +136,6 @@
 #ifndef	HAVE_FOPEN
 #define	fopen		__db_Cfopen
 #endif
-#ifndef	HAVE_FWRITE
-#define	fwrite		__db_Cfwrite
-#endif
-#ifndef	HAVE_GETADDRINFO
-#define	freeaddrinfo(a)		__db_Cfreeaddrinfo(a)
-#define	getaddrinfo(a, b, c, d)	__db_Cgetaddrinfo(a, b, c, d)
-#endif
-#ifndef	HAVE_GETCWD
-#define	getcwd		__db_Cgetcwd
-#endif
-#ifndef	HAVE_GETOPT
-#define	getopt		__db_Cgetopt
-#define	optarg		__db_Coptarg
-#define	opterr		__db_Copterr
-#define	optind		__db_Coptind
-#define	optopt		__db_Coptopt
-#define	optreset	__db_Coptreset
-#endif
-#ifndef	HAVE_ISALPHA
-#define	isalpha		__db_Cisalpha
-#endif
-#ifndef	HAVE_ISDIGIT
-#define	isdigit		__db_Cisdigit
-#endif
-#ifndef	HAVE_ISPRINT
-#define	isprint		__db_Cisprint
-#endif
-#ifndef	HAVE_ISSPACE
-#define	isspace		__db_Cisspace
-#endif
-#ifndef	HAVE_LOCALTIME
-#define	localtime	__db_Clocaltime
-#endif
-#ifndef	HAVE_MEMCMP
-#define	memcmp		__db_Cmemcmp
-#endif
-#ifndef	HAVE_MEMCPY
-#define	memcpy		__db_Cmemcpy
-#endif
-#ifndef	HAVE_MEMMOVE
-#define	memmove		__db_Cmemmove
-#endif
 #ifndef	HAVE_PRINTF
 #define	printf		__db_Cprintf
 #define	fprintf		__db_Cfprintf

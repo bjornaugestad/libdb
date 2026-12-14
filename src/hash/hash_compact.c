@@ -374,7 +374,6 @@ static int __ham_truncate_overflow(DBC *dbc, uint32_t indx, DB_COMPACT *c_data, 
     return 0;
 }
 
-#ifdef HAVE_FTRUNCATE
 /*
  * __ham_compact_hash -- compact the hash table.
  * PUBLIC: int __ham_compact_hash __P((DB *,
@@ -495,4 +494,3 @@ err1:
 
     return ret;
 }
-#endif

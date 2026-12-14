@@ -59,7 +59,6 @@
  * better information than elapsed wallclock time, so use getrusage instead if
  * it's available.
  */
-#ifdef HAVE_GETRUSAGE
 #include <sys/resource.h>
 
 #define SET_TIMER_FROM_GETRUSAGE(tp)                                                               \
@@ -73,16 +72,6 @@
 #define TIMER_START SET_TIMER_FROM_GETRUSAGE(&__start_time);
 #define TIMER_STOP SET_TIMER_FROM_GETRUSAGE(&__end_time);
 
-#else /* !HAVEGETRUSAGE && !DB_WIN32 */
-
-#if DB_VERSION_MAJOR > 4 || DB_VERSION_MAJOR == 4 && DB_VERSION_MINOR > 6
-#define TIMER_START __os_gettime(NULL, &__start_time, 1)
-#define TIMER_STOP __os_gettime(NULL, &__end_time, 1)
-#else
-#define TIMER_START __os_gettime(NULL, &__start_time)
-#define TIMER_STOP __os_gettime(NULL, &__end_time)
-#endif
-#endif /* !HAVE_GETRUSAGE */
 
 #else /* !DB_TIMEOUT_TO_TIMESPEC */
 

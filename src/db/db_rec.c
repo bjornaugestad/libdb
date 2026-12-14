@@ -700,7 +700,6 @@ int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         meta->last_pgno = argp->last_pgno;
     }
 
-#ifdef HAVE_FTRUNCATE
     /*
      * check to see if we are keeping a sorted freelist, if so put
      * this back in the in memory list.  It must be the first element.
@@ -719,7 +718,6 @@ int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
             *list = argp->pgno;
         }
     }
-#endif
 
     /*
      * Fix up the allocated page. If the page does not exist
@@ -880,11 +878,9 @@ static int __db_pg_free_recover_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freeda
          * If we are at the end of the file truncate, otherwise
          * put on the free list.
          */
-#ifdef HAVE_FTRUNCATE
         if (argp->pgno == argp->last_pgno)
             meta->last_pgno = argp->pgno - 1;
         else
-#endif
             if (is_meta)
             meta->free = argp->pgno;
         else
@@ -919,10 +915,8 @@ check_meta:
         if ((ret = __memp_fget(mpf, &argp->pgno, ip, NULL, 0, &pagep)) != 0) {
             if (ret != DB_PAGE_NOTFOUND)
                 goto out;
-#ifdef HAVE_FTRUNCATE
             if (is_meta && DB_REDO(op) && meta->last_pgno <= argp->pgno)
                 goto trunc;
-#endif
             goto done;
         }
     } else if ((ret = __memp_fget(mpf, &argp->pgno, ip, NULL, DB_MPOOL_CREATE, &pagep)) != 0)
@@ -954,7 +948,6 @@ check_meta:
          * The page can be truncated if it was truncated at runtime
          * and the current metapage reflects the truncation.
          */
-#ifdef HAVE_FTRUNCATE
         if (is_meta && meta->last_pgno <= argp->pgno && argp->last_pgno <= argp->pgno) {
             if ((ret = __memp_fput(mpf, ip, pagep, DB_PRIORITY_VERY_LOW)) != 0)
                 goto out;
@@ -968,7 +961,6 @@ trunc:
             P_INIT(pagep, 0, PGNO_INVALID, PGNO_INVALID, PGNO_INVALID, 0, P_INVALID);
             ZERO_LSN(pagep->lsn);
         } else
-#endif
             if (cmp_p == 0 || IS_ZERO_LSN(LSN(pagep))) {
             REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
             P_INIT(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, argp->next, 0, P_INVALID);
@@ -985,7 +977,6 @@ trunc:
         goto out;
 
     pagep = NULL;
-#ifdef HAVE_FTRUNCATE
     /*
      * If we are keeping an in memory free list remove this
      * element from the list.
@@ -1021,7 +1012,6 @@ trunc:
                 goto out;
         }
     }
-#endif
 done:
     if (meta != NULL && (ret = __memp_fput(mpf, ip, meta, file_dbp->priority)) != 0)
         goto out;
@@ -1213,7 +1203,6 @@ out:
  */
 int __db_pg_trunc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
-#ifdef HAVE_FTRUNCATE
     __db_pg_trunc_args *argp;
     DB_THREAD_INFO *ip;
     DB *file_dbp;
@@ -1369,13 +1358,6 @@ done:
 
 out:
     REC_CLOSE;
-#else
-    /*
-     * If HAVE_FTRUNCATE is not defined, we'll never see pg_trunc records
-     * to recover.
-     */
-    return EINVAL;
-#endif
 }
 /*
  * __db_realloc_recover --
@@ -1393,10 +1375,8 @@ int __db_realloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     DB_THREAD_INFO *ip;
     PAGE *pagep;
     db_pglist_t *pglist, *lp;
-#ifdef HAVE_FTRUNCATE
     db_pgno_t *list;
     uint32_t felem, pos;
-#endif
     uint32_t nelem;
     int cmp_n, cmp_p, ret;
 
@@ -1456,7 +1436,6 @@ int __db_realloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     if ((ret = __memp_fput(mpf, ip, pagep, file_dbp->priority)) != 0)
         goto out;
 
-#ifdef HAVE_FTRUNCATE
     if (op == DB_TXN_ABORT) {
         /* Put the pages back in the sorted list. */
         if ((ret = __memp_get_freelist(mpf, &felem, &list)) != 0)
@@ -1474,7 +1453,6 @@ int __db_realloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
                 list[pos++] = lp->pgno;
         }
     }
-#endif
 
 done:
     *lsnp = argp->prev_lsn;
@@ -1493,7 +1471,6 @@ out:
  */
 int __db_pg_sort_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
-#ifdef HAVE_FTRUNCATE
     __db_pg_sort_44_args *argp;
     DB_THREAD_INFO *ip;
     DB *file_dbp;
@@ -1606,13 +1583,6 @@ done:
 
 out:
     REC_CLOSE;
-#else
-    /*
-     * If HAVE_FTRUNCATE is not defined, we'll never see pg_sort records
-     * to recover.
-     */
-    return EINVAL;
-#endif
 }
 
 /*

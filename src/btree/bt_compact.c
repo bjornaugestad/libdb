@@ -27,9 +27,7 @@ static int __bam_merge_records (DBC *, DBC *, uint32_t, DB_COMPACT *, int *);
 static int __bam_truncate_internal_overflow (DBC *, PAGE *, DB_COMPACT *, int *);
 static int __bam_truncate_root_page (DBC *, PAGE *, uint32_t, int *);
 
-#ifdef HAVE_FTRUNCATE
 static int __bam_savekey(DBC *, int, DBT *);
-#endif
 
 /*
  * __bam_csearch -- isolate search code for bam_compact.
@@ -2085,7 +2083,6 @@ static int __bam_lock_subtree( DBC *dbc, PAGE *page, uint32_t indx, uint32_t sto
     return 0;
 }
 
-#ifdef HAVE_FTRUNCATE
 /*
  * __bam_savekey -- save the key from an internal page.
  *  We need to save information so that we can
@@ -2476,4 +2473,3 @@ err:
     return ret;
 }
 
-#endif

@@ -16,10 +16,8 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 #include "dbinc/fop.h"
-#ifdef HAVE_FTRUNCATE
 static int __db_free_freelist(DB *, DB_THREAD_INFO *, DB_TXN *);
 static int __db_setup_freelist(DB *, db_pglist_t *, uint32_t);
-#endif
 
 #define SAVE_START                                                                                 \
     do {                                                                                           \
@@ -60,11 +58,9 @@ int __db_compact_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *start, DBT *
     uint32_t empty_buckets, factor, retry;
     int deadlock, have_freelist, isdone, ret, span, t_ret, txn_local;
 
-#ifdef HAVE_FTRUNCATE
     db_pglist_t *list;
     db_pgno_t last_pgno;
     uint32_t nelems, truncated;
-#endif
 
     env = dbp->env;
 
@@ -76,11 +72,9 @@ int __db_compact_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *start, DBT *
     ret = retry = 0;
     txn_orig = txn;
 
-#ifdef HAVE_FTRUNCATE
     list = NULL;
     last_pgno = 0;
     nelems = truncated = 0;
-#endif
 
     /*
      * We pass "current" to the internal routine, indicating where that
@@ -103,7 +97,6 @@ int __db_compact_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *start, DBT *
     if (LF_ISSET(DB_FREELIST_ONLY))
         LF_SET(DB_FREE_SPACE);
 
-#ifdef HAVE_FTRUNCATE
     /* Sort the freelist and set up the in-memory list representation. */
     if (txn_local && (ret = __txn_begin(env, ip, txn_orig, &txn, 0)) != 0)
         goto err;
@@ -141,7 +134,6 @@ terr:
     truncated = c_data->compact_pages_truncated;
     if (LF_ISSET(DB_FREELIST_ONLY))
         goto done;
-#endif
 
     /*
      * We want factor to be the target number of free bytes on each page,
@@ -231,7 +223,6 @@ err:
     if (save_start.data != NULL)
         __os_free(env, save_start.data);
 
-#ifdef HAVE_FTRUNCATE
     /*
      * Finish up truncation work.  If there are pages left in the free
      * list we can try to move the internal structures around so that we
@@ -283,12 +274,10 @@ done:
         if (have_freelist && (t_ret = __db_free_freelist(dbp, ip, txn_orig)) != 0 && ret == 0)
             t_ret = ret;
     }
-#endif
 
     return ret;
 }
 
-#ifdef HAVE_FTRUNCATE
 static int __db_setup_freelist(DB *dbp, db_pglist_t *list, uint32_t nelems)
 {
     DB_MPOOLFILE *mpf;
@@ -356,7 +345,6 @@ err:
 
     return ret;
 }
-#endif
 
 /*
  * __db_exchange_page -- try to move a page 'down', to earlier in the file.
@@ -675,7 +663,6 @@ err:
     return ret;
 }
 
-#ifdef HAVE_FTRUNCATE
 /*
  * __db_find_free --
  *	Find a contiguous "size" range of free pages that are lower numbers
@@ -833,7 +820,6 @@ err:
     (void)__TLPUT(dbc, metalock);
     return ret;
 }
-#endif
 
 /*
  * __db_relink --

@@ -27,7 +27,6 @@
 int __os_getaddrinfo(ENV *env, const char *nodename, u_int port, const char *servname,
     const ADDRINFO *hints, ADDRINFO **res)
 {
-#ifdef HAVE_GETADDRINFO
     int ret;
 
     if ((ret = getaddrinfo(nodename, servname, hints, res)) == 0)
@@ -37,85 +36,6 @@ int __os_getaddrinfo(ENV *env, const char *nodename, u_int port, const char *ser
               nodename == NULL ? "" : nodename, port,
               gai_strerror(ret));
     return (__os_posix_err(ret));
-#else
-    ADDRINFO *answer;
-    struct hostent *hostaddr;
-    struct sockaddr_in sin;
-    uint32_t tmpaddr;
-    int ret;
-
-
-    /* INADDR_NONE is not defined on Solaris 2.6, 2.7 or 2.8. */
-#ifndef INADDR_NONE
-#define INADDR_NONE ((u_long)0xffffffff)
-#endif
-
-    /*
-     * Basic implementation of IPv4 component of getaddrinfo.
-     * Limited to the functionality used by repmgr.
-     */
-    memset(&sin, 0, sizeof(sin));
-    sin.sin_family = AF_INET;
-    if (nodename) {
-        if (nodename[0] == '\0')
-            sin.sin_addr.s_addr = htonl(INADDR_ANY);
-        else if ((tmpaddr = inet_addr(CHAR_STAR_CAST nodename)) != INADDR_NONE) {
-            sin.sin_addr.s_addr = tmpaddr;
-        } else {
-            hostaddr = gethostbyname(nodename);
-            if (hostaddr == NULL) {
-                /*
-                 * Historic UNIX systems used the h_errno
-                 * global variable to return gethostbyname
-                 * errors.  The only function we currently
-                 * use that needs h_errno is gethostbyname,
-                 * so we deal with it here.
-                 *
-                 * hstrerror is not available on Solaris 2.6
-                 * (it is in libresolv but is a private,
-                 * unexported symbol).
-                 */
-#ifdef HAVE_HSTRERROR
-                __db_errx(env, DB_STR_A("0155", "%s(%u): host lookup failed: %s", "%s %u %s"),
-                          nodename == NULL ? "" : nodename, port, hstrerror(h_errno));
-#else
-                __db_errx(env, DB_STR_A("0156", "%s(%u): host lookup failed: %d", "%s %u %d"),
-                          nodename == NULL ? "" : nodename, port, h_errno);
-#endif
-                switch (h_errno) {
-                case HOST_NOT_FOUND:
-                case NO_DATA:
-                    return EHOSTUNREACH;
-                case TRY_AGAIN:
-                    return EAGAIN;
-                case NO_RECOVERY:
-                default:
-                    return EFAULT;
-                }
-                /* NOTREACHED */
-            }
-            memcpy(&(sin.sin_addr), hostaddr->h_addr, (size_t)hostaddr->h_length);
-        }
-    } else /* No host specified. */
-        sin.sin_addr.s_addr = htonl(INADDR_ANY);
-    sin.sin_port = htons((u_int16_t)port);
-
-    if ((ret = __os_calloc(env, 1, sizeof(ADDRINFO), &answer)) != 0)
-        return ret;
-    if ((ret = __os_malloc(env, sizeof(sin), &answer->ai_addr)) != 0) {
-        __os_free(env, answer);
-        return ret;
-    }
-
-    answer->ai_family = AF_INET;
-    answer->ai_protocol = IPPROTO_TCP;
-    answer->ai_socktype = SOCK_STREAM;
-    answer->ai_addrlen = sizeof(sin);
-    memcpy(answer->ai_addr, &sin, sizeof(sin));
-    *res = answer;
-
-    return 0;
-#endif /* HAVE_GETADDRINFO */
 }
 
 /*
@@ -127,21 +47,6 @@ int __os_getaddrinfo(ENV *env, const char *nodename, u_int port, const char *ser
  */
 void __os_freeaddrinfo(ENV *env, ADDRINFO *ai)
 {
-#ifdef HAVE_GETADDRINFO
 
     freeaddrinfo(ai);
-#else
-    ADDRINFO *next, *tmpaddr;
-
-    for (next = ai; next != NULL; next = tmpaddr) {
-        if (next->ai_canonname != NULL)
-            __os_free(env, next->ai_canonname);
-
-        if (next->ai_addr != NULL)
-            __os_free(env, next->ai_addr);
-
-        tmpaddr = next->ai_next;
-        __os_free(env, next);
-    }
-#endif
 }

@@ -39,11 +39,7 @@ int __os_truncate(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize)
     if (DB_GLOBAL(j_ftruncate) != NULL)
         ret = DB_GLOBAL(j_ftruncate)(fhp->fd, offset);
     else {
-#ifdef HAVE_FTRUNCATE
         RETRY_CHK((ftruncate(fhp->fd, offset)), ret);
-#else
-        ret = DB_OPNOTSUP;
-#endif
     }
 
     if (ret != 0) {

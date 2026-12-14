@@ -996,10 +996,6 @@ static int __db_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, db
                 isbad = 1;
             }
         } else if (p == 0 &&
-#ifndef HAVE_FTRUNCATE
-                   !(i > vdp->meta_last_pgno &&
-                     (F_ISSET(pip, VRFY_IS_ALLZEROES) || pip->type == P_HASH)) &&
-#endif
                    !(dbp->type == DB_HASH && (pip->type == P_HASH || pip->type == P_INVALID))) {
             /*
              * It is OK for unreferenced hash buckets to be
@@ -1010,9 +1006,6 @@ static int __db_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, db
         }
 
         if (F_ISSET(pip, VRFY_IS_ALLZEROES)
-#ifndef HAVE_FTRUNCATE
-            && i <= vdp->meta_last_pgno
-#endif
         ) {
             EPRINT((env, DB_STR_A("0535", "Page %lu: totally zeroed page", "%lu"), (u_long)i));
             isbad = 1;
@@ -1431,12 +1424,10 @@ int __db_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, DBMETA *meta, db_pgno_t pgno, uint
      * is correct.  Queue does not update the meta page's last_pgno.
      */
     if (pgno == PGNO_BASE_MD && dbtype != DB_QUEUE && meta->last_pgno != vdp->last_pgno) {
-#ifdef HAVE_FTRUNCATE
         isbad = 1;
         EPRINT((env,
                 DB_STR_A("0552", "Page %lu: last_pgno is not correct: %lu != %lu", "%lu %lu %lu"),
                 (u_long)pgno, (u_long)meta->last_pgno, (u_long)vdp->last_pgno));
-#endif
         vdp->meta_last_pgno = meta->last_pgno;
     }
 

@@ -399,35 +399,8 @@ struct __repmgr_connection {
 
 #define IS_READY_STATE(s) ((s) == CONN_READY || (s) == CONN_CONGESTED)
 
-#ifdef HAVE_GETADDRINFO
 typedef struct addrinfo ADDRINFO;
 typedef struct sockaddr_storage ACCEPT_ADDR;
-#else
-typedef struct sockaddr_in ACCEPT_ADDR;
-/*
- * Some windows platforms have getaddrinfo (Windows XP), some don't.  We don't
- * support conditional compilation in our Windows build, so we always use our
- * own getaddrinfo implementation.  Rename everything so that we don't collide
- * with the system libraries.
- */
-#undef AI_PASSIVE
-#define AI_PASSIVE 0x01
-#undef AI_CANONNAME
-#define AI_CANONNAME 0x02
-#undef AI_NUMERICHOST
-#define AI_NUMERICHOST 0x04
-
-typedef struct __addrinfo {
-    int ai_flags;               /* AI_PASSIVE, AI_CANONNAME, AI_NUMERICHOST */
-    int ai_family;              /* PF_xxx */
-    int ai_socktype;            /* SOCK_xxx */
-    int ai_protocol;            /* 0 or IPPROTO_xxx for IPv4 and IPv6 */
-    size_t ai_addrlen;          /* length of ai_addr */
-    char *ai_canonname;         /* canonical name for nodename */
-    struct sockaddr *ai_addr;   /* binary address */
-    struct __addrinfo *ai_next; /* next structure in linked list */
-} ADDRINFO;
-#endif /* HAVE_GETADDRINFO */
 
 /*
  * Unprocessed network address configuration.

@@ -188,16 +188,10 @@
 #define	__db_secondary_corrupt __db_secondary_corrupt@DB_VERSION_UNIQUE_NAME@
 #define	__db_new __db_new@DB_VERSION_UNIQUE_NAME@
 #define	__db_free __db_free@DB_VERSION_UNIQUE_NAME@
-#ifdef HAVE_FTRUNCATE
 #define	__db_freelist_pos __db_freelist_pos@DB_VERSION_UNIQUE_NAME@
-#endif
 #define	__db_freelist_sort __db_freelist_sort@DB_VERSION_UNIQUE_NAME@
-#ifdef HAVE_FTRUNCATE
 #define	__db_pg_truncate __db_pg_truncate@DB_VERSION_UNIQUE_NAME@
-#endif
-#ifdef HAVE_FTRUNCATE
 #define	__db_free_truncate __db_free_truncate@DB_VERSION_UNIQUE_NAME@
-#endif
 #define	__db_lprint __db_lprint@DB_VERSION_UNIQUE_NAME@
 #define	__db_lget __db_lget@DB_VERSION_UNIQUE_NAME@
 #ifdef DIAGNOSTIC
@@ -510,33 +504,6 @@
 #endif
 #ifndef HAVE_BSEARCH
 #define	bsearch bsearch@DB_VERSION_UNIQUE_NAME@
-#endif
-#ifndef HAVE_GETCWD
-#define	getcwd getcwd@DB_VERSION_UNIQUE_NAME@
-#endif
-#ifndef HAVE_GETOPT
-#define	getopt getopt@DB_VERSION_UNIQUE_NAME@
-#endif
-#ifndef HAVE_ISALPHA
-#define	isalpha isalpha@DB_VERSION_UNIQUE_NAME@
-#endif
-#ifndef HAVE_ISDIGIT
-#define	isdigit isdigit@DB_VERSION_UNIQUE_NAME@
-#endif
-#ifndef HAVE_ISPRINT
-#define	isprint isprint@DB_VERSION_UNIQUE_NAME@
-#endif
-#ifndef HAVE_ISSPACE
-#define	isspace isspace@DB_VERSION_UNIQUE_NAME@
-#endif
-#ifndef HAVE_MEMCMP
-#define	memcmp memcmp@DB_VERSION_UNIQUE_NAME@
-#endif
-#ifndef HAVE_MEMCPY
-#define	memcpy memcpy@DB_VERSION_UNIQUE_NAME@
-#endif
-#ifndef HAVE_MEMMOVE
-#define	memmove memmove@DB_VERSION_UNIQUE_NAME@
 #endif
 #ifndef HAVE_PRINTF
 #define	printf printf@DB_VERSION_UNIQUE_NAME@

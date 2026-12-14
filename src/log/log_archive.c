@@ -69,9 +69,7 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
     uint32_t fnum;
     int handle_check, ret, t_ret;
     char **array, **arrayp, *name, *p, *pref;
-#ifdef HAVE_GETCWD
     char path[DB_MAXPATHLEN];
-#endif
 
     dblp = env->lg_handle;
     lp = (LOG *)dblp->reginfo.primary;
@@ -112,7 +110,6 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
      * Prepend the original absolute pathname if the user wants an
      * absolute path to the database environment directory.
      */
-#ifdef HAVE_GETCWD
     if (LF_ISSET(DB_ARCH_ABS)) {
         /*
          * XXX
@@ -130,7 +127,6 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
         }
         pref = path;
     } else
-#endif
         pref = NULL;
 
     LF_CLR(DB_ARCH_ABS);
