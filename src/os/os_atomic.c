@@ -90,24 +90,6 @@ int __os_atomic_cas(ENV *env, db_atomic_t *p, atomic_value_t oldval, atomic_valu
                                         __ATOMIC_SEQ_CST));
 }
 
-/*
- * __os_atomic_cas_ptr --
- *	Atomic pointer-width compare-and-swap.  If *p equals oldval, set it to
- *	newval; returns 1 on success, 0 on failure.  Implemented over intptr_t
- *	integer atomics rather than pointer-typed C11 atomics, which have less
- *	uniform codegen across compilers; the round-trip through intptr_t is
- *	value-preserving for object pointers.  Used by the lock-free cursor
- *	recycle pool (Treiber stack) in db_am.c.
- *
- */
-int __os_atomic_cas_ptr(ENV *env, void *volatile *p, void *oldval, void *newval)
-{
-    intptr_t expected;
-
-    expected = (intptr_t)oldval;
-    return (__atomic_compare_exchange_n((volatile intptr_t *)p, &expected, (intptr_t)newval, 0,
-                                        __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST));
-}
 
 /*
  *	Atomically add a value, return the new value.
@@ -141,13 +123,3 @@ void __os_atomic_thread_fence(void)
     __atomic_thread_fence(__ATOMIC_SEQ_CST);
 }
 
-/*
- *	64-bit atomic compare-and-swap.  Returns 1 on success, 0 on failure.
- */
-int __os_atomic_cas_64(ENV *env, volatile int64_t *p, int64_t oldval, int64_t newval)
-{
-    int64_t expected;
-
-    expected = oldval;
-    return ( __atomic_compare_exchange_n(p, &expected, newval, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST));
-}

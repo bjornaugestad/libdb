@@ -1587,7 +1587,6 @@
 #define	__os_atomic_cas __os_atomic_cas@DB_VERSION_UNIQUE_NAME@
 #endif
 #if (defined(HAVE_ATOMIC_STDATOMIC) || defined(HAVE_ATOMIC_GCC_BUILTIN)) && defined(HAVE_ATOMIC_SUPPORT)
-#define	__os_atomic_cas_ptr __os_atomic_cas_ptr@DB_VERSION_UNIQUE_NAME@
 #endif
 #if (defined(HAVE_ATOMIC_STDATOMIC) || defined(HAVE_ATOMIC_GCC_BUILTIN)) && defined(HAVE_ATOMIC_SUPPORT)
 #define	__os_atomic_add __os_atomic_add@DB_VERSION_UNIQUE_NAME@
@@ -1602,7 +1601,6 @@
 #define	__os_atomic_thread_fence __os_atomic_thread_fence@DB_VERSION_UNIQUE_NAME@
 #endif
 #if defined(HAVE_ATOMIC_GCC_BUILTIN) && defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_64BIT_TYPES)
-#define	__os_atomic_cas_64 __os_atomic_cas_64@DB_VERSION_UNIQUE_NAME@
 #endif
 #if defined(HAVE_ATOMIC_X86_GCC_ASSEMBLY) && defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_ATOMIC_GCC_BUILTIN) && !defined(HAVE_ATOMIC_SYNC_BUILTIN)
 #define	__os_atomic_init __os_atomic_init@DB_VERSION_UNIQUE_NAME@
@@ -1695,7 +1693,6 @@
 #define	__os_atomic_thread_fence __os_atomic_thread_fence@DB_VERSION_UNIQUE_NAME@
 #endif
 #if !(defined(HAVE_ATOMIC_GCC_BUILTIN) && defined(HAVE_ATOMIC_SUPPORT)) && !(defined(HAVE_ATOMIC_SYNC_BUILTIN) && defined(HAVE_ATOMIC_SUPPORT))
-#define	__os_atomic_cas_ptr __os_atomic_cas_ptr@DB_VERSION_UNIQUE_NAME@
 #endif
 #define	__os_gettime __os_gettime@DB_VERSION_UNIQUE_NAME@
 #define	__os_fs_notzero __os_fs_notzero@DB_VERSION_UNIQUE_NAME@
