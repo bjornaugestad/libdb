@@ -45,10 +45,6 @@ uint32_t flags;
     ENV_LEAVE(env, ip);
     return (ret);
 #else
-    COMPQUIET(dbp, NULL);
-    COMPQUIET(fname, NULL);
-    COMPQUIET(flags, 0);
-
     __db_errx(dbp->env, DB_STR("0665", "upgrade not supported"));
     return (EINVAL);
 #endif

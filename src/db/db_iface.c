@@ -1935,11 +1935,6 @@ void *args;
 {
     DB_TXN *txn;
 
-    COMPQUIET(my_dbc, NULL);
-    COMPQUIET(countp, NULL);
-    COMPQUIET(pgno, 0);
-    COMPQUIET(indx, 0);
-
     txn = (DB_TXN *)args;
 
     if (txn == dbc->txn)

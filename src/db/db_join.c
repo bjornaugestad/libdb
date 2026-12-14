@@ -276,10 +276,6 @@ DBT *key;
 DBT *data;
 uint32_t flags;
 {
-    COMPQUIET(dbc, NULL);
-    COMPQUIET(key, NULL);
-    COMPQUIET(data, NULL);
-    COMPQUIET(flags, 0);
     return (EINVAL);
 }
 
@@ -287,8 +283,6 @@ static int __db_join_del(dbc, flags)
 DBC *dbc;
 uint32_t flags;
 {
-    COMPQUIET(dbc, NULL);
-    COMPQUIET(flags, 0);
     return (EINVAL);
 }
 

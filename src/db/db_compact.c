@@ -663,7 +663,6 @@ int *pgs_donep;
 	 * fix to get rid of multiple references.
 	 */
     if (TYPE(page) == P_OVERFLOW && OV_REF(page) > 1) {
-        COMPQUIET(newpgno, 0);
         if ((ret = __db_ovref(dbc, *pgnop)) != 0)
             goto err;
         memset(&orig, 0, sizeof(orig));

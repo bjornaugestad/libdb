@@ -358,11 +358,6 @@ DB_TXN *txn;
 char *op, *name;
 db_pgno_t first, last;
 {
-    COMPQUIET(txn, NULL);
-    COMPQUIET(op, NULL);
-    COMPQUIET(name, NULL);
-    COMPQUIET(first, last);
-
     return (__db_stat_not_built(dbp->env));
 }
 
@@ -586,7 +581,6 @@ uint32_t flags;
     env = dbp->env;
     DB_MSGBUF_INIT(&mb);
     count = printed = 0;
-    COMPQUIET(flags, 0);
 
     __db_msgadd(env, &mb, "\thigh: %4lu\n", (u_long)h->high_pgno);
     /* How many entries could there be on a page */
@@ -1407,7 +1401,6 @@ db_pgno_t meta_pgno;
 
     ret = 0;
     buf = NULL;
-    COMPQUIET(buflen, 0);
 
     /*
 	 * If dbp is NULL, then pip is guaranteed to be non-NULL; we only ever

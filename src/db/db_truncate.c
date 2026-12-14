@@ -199,10 +199,6 @@ db_pgno_t pgno;
 uint32_t indx;
 void *args;
 {
-    COMPQUIET(my_dbc, NULL);
-    COMPQUIET(args, NULL);
-    COMPQUIET(pgno, 0);
-    COMPQUIET(indx, 0);
     if (IS_INITIALIZED(dbc)) {
         *foundp = 1;
         return (EEXIST);

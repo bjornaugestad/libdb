@@ -240,7 +240,6 @@ PAGE **pagepp;
         }
     }
 #else
-    COMPQUIET(list, NULL);
 #endif
 
     if ((ret = __TLPUT(dbc, metalock)) != 0)
@@ -366,7 +365,6 @@ uint32_t flags;
 	 * the list.  If it goes in the middle of the list, we will drop the
 	 * meta page and get the previous page.
 	 */
-    COMPQUIET(position, 0);
     if ((ret = __memp_get_freelist(mpf, &nelem, &list)) != 0)
         goto err1;
     if (list == NULL)
@@ -819,7 +817,6 @@ db_pgno_t *last_pgnop;
     int ret, t_ret;
     size_t size;
 
-    COMPQUIET(flags, 0);
     list = NULL;
     meta = NULL;
     env = dbp->env;

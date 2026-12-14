@@ -481,10 +481,6 @@ DB_TXN *txn;
 void *spp;
 uint32_t flags;
 {
-    COMPQUIET(spp, NULL);
-    COMPQUIET(txn, NULL);
-    COMPQUIET(flags, 0);
-
     return (__db_stat_not_built(dbp->env));
 }
 
@@ -492,8 +488,6 @@ int __db_stat_print_pp(dbp, flags)
 DB *dbp;
 uint32_t flags;
 {
-    COMPQUIET(flags, 0);
-
     return (__db_stat_not_built(dbp->env));
 }
 #endif

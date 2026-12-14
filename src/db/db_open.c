@@ -672,9 +672,6 @@ DBC *arg_dbc;
     old_page = new_page = NULL;
     mdbp = NULL;
 
-    COMPQUIET(bt, NULL);
-    COMPQUIET(ht, NULL);
-    COMPQUIET(txn, NULL);
     LOCK_INIT(new_lock);
     LOCK_INIT(old_lock);
 

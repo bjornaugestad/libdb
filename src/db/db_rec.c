@@ -585,9 +585,6 @@ void *info;
     __db_debug_args *argp;
     int ret;
 
-    COMPQUIET(op, DB_TXN_ABORT);
-    COMPQUIET(info, NULL);
-
     REC_PRINT(__db_debug_print);
     REC_NOOP_INTRO(__db_debug_read);
 
@@ -1173,10 +1170,6 @@ void *info;
     __db_cksum_args *argp;
     int ret;
 
-    COMPQUIET(info, NULL);
-    COMPQUIET(lsnp, NULL);
-    COMPQUIET(op, DB_TXN_ABORT);
-
     REC_PRINT(__db_cksum_print);
 
     if ((ret = __db_cksum_read(env, dbtp->data, &argp)) != 0)
@@ -1453,11 +1446,6 @@ out:
 	 * If HAVE_FTRUNCATE is not defined, we'll never see pg_trunc records
 	 * to recover.
 	 */
-    COMPQUIET(env, NULL);
-    COMPQUIET(dbtp, NULL);
-    COMPQUIET(lsnp, NULL);
-    COMPQUIET(op, DB_TXN_ABORT);
-    COMPQUIET(info, NULL);
     return (EINVAL);
 #endif
 }
@@ -1705,11 +1693,6 @@ out:
 	 * If HAVE_FTRUNCATE is not defined, we'll never see pg_sort records
 	 * to recover.
 	 */
-    COMPQUIET(env, NULL);
-    COMPQUIET(dbtp, NULL);
-    COMPQUIET(lsnp, NULL);
-    COMPQUIET(op, DB_TXN_ABORT);
-    COMPQUIET(info, NULL);
     return (EINVAL);
 #endif
 }

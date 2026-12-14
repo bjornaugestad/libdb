@@ -542,9 +542,6 @@ void __db_txnlist_ckp(env, hp, ckp_lsn) ENV *env;
 DB_TXNHEAD *hp;
 DB_LSN *ckp_lsn;
 {
-
-    COMPQUIET(env, NULL);
-
     if (IS_ZERO_LSN(hp->ckplsn) && !IS_ZERO_LSN(hp->maxlsn) &&
         LOG_COMPARE(&hp->maxlsn, ckp_lsn) >= 0)
         hp->ckplsn = *ckp_lsn;
@@ -826,9 +823,6 @@ DB_LSN *lsnp;
 uint32_t flags;
 {
     DB_TXNLIST *elp;
-
-    COMPQUIET(env, NULL);
-    COMPQUIET(flags, 0);
 
     LIST_FOREACH(elp, &hp->head[0], links)
     if (elp->type == TXNLIST_LSN)

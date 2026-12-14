@@ -25,6 +25,5 @@ const char *dbfile;
 const char *target;
 const char *passwd;
 {
-    COMPQUIET(passwd, NULL);
     return (__db_dbbackup_pp(dbenv, dbfile, target, 0));
 }

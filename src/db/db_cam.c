@@ -471,8 +471,6 @@ uint32_t flags;
     DBC *opd;
     int ret, t_ret;
 
-    COMPQUIET(flags, 0);
-
     dbp = dbc->dbp;
 
     /*
@@ -788,8 +786,6 @@ uint32_t flags;
     uint32_t multi, orig_ulen, tmp_flags, tmp_read_locking, tmp_rmw;
     uint8_t type;
     int key_small, ret, t_ret;
-
-    COMPQUIET(orig_ulen, 0);
 
     key_small = 0;
 
@@ -1176,7 +1172,6 @@ uint32_t flags, *put_statep;
     rmw = FLD_ISSET(*put_statep, DBC_PUT_RMW) ? DB_RMW : 0;
 
     DB_ASSERT(env, flags == DB_CURRENT);
-    COMPQUIET(flags, 0);
 
     /*
 	 * This is safe to do on the cursor we already have;
@@ -1220,7 +1215,6 @@ uint32_t flags, *put_statep;
     dbc_n = NULL;
 
     DB_ASSERT(env, flags == DB_APPEND);
-    COMPQUIET(flags, 0);
 
     /*
 	 * With DB_APPEND, we need to do the insert to populate the key value.
@@ -1340,7 +1334,6 @@ uint32_t *put_statep, flags;
         FLD_SET(*put_statep, DBC_PUT_HAVEREC);
     }
 
-    COMPQUIET(flags, 0);
 
     /*
 	 * Now build the new datum from orig_data and the partial data
@@ -1672,7 +1665,6 @@ uint32_t *put_statep;
 err:
     if (sdbp != NULL && (t_ret = __db_s_done(sdbp, dbc->txn)) != 0 && ret == 0)
         ret = t_ret;
-    COMPQUIET(s_count, 0);
     return (ret);
 }
 

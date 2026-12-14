@@ -41,21 +41,18 @@ const char *meth;
 }
 
 static int __cdsgroup_abort(txn)
-DB_TXN *txn;
+DB_TXN *txn,
 {
     return (__cdsgroup_notsup(txn->mgrp->env, "abort"));
 }
 
-static int __cdsgroup_commit(txn, flags)
-DB_TXN *txn;
-uint32_t flags;
+static int __cdsgroup_commit( DB_TXN *txn, uint32_t flags)
 {
     DB_LOCKER *locker;
     DB_LOCKREQ lreq;
     ENV *env;
     int ret, t_ret;
 
-    COMPQUIET(flags, 0);
     env = txn->mgrp->env;
 
     /* Check for live cursors. */
@@ -78,75 +75,49 @@ uint32_t flags;
     return (ret);
 }
 
-static int __cdsgroup_discard(txn, flags)
-DB_TXN *txn;
-uint32_t flags;
+static int __cdsgroup_discard( DB_TXN *txn, uint32_t flags)
 {
-    COMPQUIET(flags, 0);
     return (__cdsgroup_notsup(txn->mgrp->env, "discard"));
 }
 
 static uint32_t __cdsgroup_id(txn)
-DB_TXN *txn;
+DB_TXN *txn,
 {
     return (txn->txnid);
 }
 
-static int __cdsgroup_prepare(txn, gid)
-DB_TXN *txn;
-uint8_t *gid;
+static int __cdsgroup_prepare( DB_TXN *txn, uint8_t *gid)
 {
-    COMPQUIET(gid, NULL);
     return (__cdsgroup_notsup(txn->mgrp->env, "prepare"));
 }
 
-static int __cdsgroup_get_name(txn, namep)
-DB_TXN *txn;
-const char **namep;
+static int __cdsgroup_get_name( DB_TXN *txn, const char **namep)
 {
-    COMPQUIET(namep, NULL);
     return (__cdsgroup_notsup(txn->mgrp->env, "get_name"));
 }
 
-static int __cdsgroup_set_name(txn, name)
-DB_TXN *txn;
-const char *name;
+static int __cdsgroup_set_name( DB_TXN *txn, const char *name)
 {
-    COMPQUIET(name, NULL);
     return (__cdsgroup_notsup(txn->mgrp->env, "set_name"));
 }
 
-static int __cdsgroup_set_timeout(txn, timeout, flags)
-DB_TXN *txn;
-db_timeout_t timeout;
-uint32_t flags;
+static int __cdsgroup_set_timeout( DB_TXN *txn, db_timeout_t timeout) uint32_t flags)
 {
-    COMPQUIET(timeout, 0);
-    COMPQUIET(flags, 0);
     return (__cdsgroup_notsup(txn->mgrp->env, "set_timeout"));
 }
 
-static int __cdsgroup_get_priority(txn, priorityp)
-DB_TXN *txn;
-uint32_t *priorityp;
+static int __cdsgroup_get_priority( DB_TXN *txn, uint32_t *priorityp)
 {
-    COMPQUIET(priorityp, NULL);
     return (__cdsgroup_notsup(txn->mgrp->env, "get_priority"));
 }
 
-static int __cdsgroup_set_priority(txn, priority)
-DB_TXN *txn;
-uint32_t priority;
+static int __cdsgroup_set_priority( DB_TXN *txn, uint32_t priority)
 {
-    COMPQUIET(priority, 0);
     return (__cdsgroup_notsup(txn->mgrp->env, "set_priority"));
 }
 
-static int __cdsgroup_set_commit_token(txn, tokenp)
-DB_TXN *txn;
-DB_TXN_TOKEN *tokenp;
+static int __cdsgroup_set_commit_token( DB_TXN *txn, DB_TXN_TOKEN *tokenp)
 {
-    COMPQUIET(tokenp, NULL);
     return (__cdsgroup_notsup(txn->mgrp->env, "set_commit_token"));
 }
 
@@ -158,10 +129,8 @@ DB_TXN_TOKEN *tokenp;
  *	NULL, and leaving the slot itself NULL meant an indirect call through a
  *	NULL function pointer instead.
  */
-static void __cdsgroup_set_txn_lsnp(txn, rlsnp, lsnp) DB_TXN *txn;
-DB_LSN **rlsnp, **lsnp;
+static void __cdsgroup_set_txn_lsnp( DB_TXN *txn, DB_LSN **rlsnp, **lsnp)
 {
-    COMPQUIET(txn, NULL);
     if (rlsnp != NULL)
         *rlsnp = NULL;
     if (lsnp != NULL)

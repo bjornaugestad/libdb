@@ -42,11 +42,6 @@ uint32_t flags;
 {
     int ret;
 
-    COMPQUIET(file, NULL);
-    COMPQUIET(database, NULL);
-    COMPQUIET(outfile, NULL);
-    COMPQUIET(flags, 0);
-
     ret = __db_novrfy(dbp->env);
 
     /* The verify method is a destructor. */
@@ -62,12 +57,6 @@ void *handle;
 int (*callback)(void *, const void *);
 uint32_t flags;
 {
-    COMPQUIET(dbp, NULL);
-    COMPQUIET(name, NULL);
-    COMPQUIET(subdb, NULL);
-    COMPQUIET(handle, NULL);
-    COMPQUIET(callback, NULL);
-    COMPQUIET(flags, 0);
     return (0);
 }
 
@@ -76,8 +65,6 @@ VRFY_DBINFO *vdp;
 db_pgno_t pgno;
 VRFY_PAGEINFO **pipp;
 {
-    COMPQUIET(pgno, 0);
-    COMPQUIET(pipp, NULL);
     return (__db_novrfy(vdp->pgdbp->env));
 }
 
@@ -86,8 +73,6 @@ ENV *env;
 VRFY_DBINFO *vdp;
 VRFY_PAGEINFO *pip;
 {
-    COMPQUIET(vdp, NULL);
-    COMPQUIET(pip, NULL);
     return (__db_novrfy(env));
 }
 
@@ -101,13 +86,6 @@ int is_recno;
 int is_heap;
 VRFY_DBINFO *vdp;
 {
-    COMPQUIET(dbtp, NULL);
-    COMPQUIET(checkprint, 0);
-    COMPQUIET(prefix, NULL);
-    COMPQUIET(handle, NULL);
-    COMPQUIET(callback, NULL);
-    COMPQUIET(is_recno, 0);
-    COMPQUIET(is_heap, 0);
     return (__db_novrfy(vdp->pgdbp->env));
 }
 #endif /* !HAVE_VERIFY */

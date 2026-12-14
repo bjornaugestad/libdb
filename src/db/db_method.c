@@ -333,8 +333,6 @@ uint32_t flags;
     if ((ret = __qam_db_create(dbp)) != 0)
         return (ret);
 
-    COMPQUIET(flags, 0);
-
     return (0);
 }
 
@@ -762,8 +760,6 @@ int nowait;
 static void __db_map_flags(dbp, inflagsp, outflagsp) DB *dbp;
 uint32_t *inflagsp, *outflagsp;
 {
-    COMPQUIET(dbp, NULL);
-
     if (FLD_ISSET(*inflagsp, DB_CHKSUM)) {
         FLD_SET(*outflagsp, DB_AM_CHKSUM);
         FLD_CLR(*inflagsp, DB_CHKSUM);

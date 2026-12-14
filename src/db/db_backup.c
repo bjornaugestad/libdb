@@ -301,7 +301,6 @@ static void save_error(dbenv, prefix, errstr) const DB_ENV *dbenv;
 const char *prefix;
 const char *errstr;
 {
-    COMPQUIET(prefix, NULL);
     if (DB_GLOBAL(saved_errstr) != NULL)
         __os_free(dbenv->env, DB_GLOBAL(saved_errstr));
     (void)__os_strdup(dbenv->env, errstr, &DB_GLOBAL(saved_errstr));
