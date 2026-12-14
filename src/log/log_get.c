@@ -21,10 +21,10 @@ static int __logc_close_pp(DB_LOGC *, uint32_t);
 static int __logc_get_pp(DB_LOGC *, DB_LSN *, DBT *, uint32_t);
 static int __logc_get_int(DB_LOGC *, DB_LSN *, DBT *, uint32_t);
 static int __logc_hdrchk(DB_LOGC *, DB_LSN *, HDR *, int *);
-static int __logc_incursor(DB_LOGC *, DB_LSN *, HDR *, u_int8_t **);
-static int __logc_inregion __P((DB_LOGC *, DB_LSN *, RLOCK *, DB_LSN *, HDR *, u_int8_t **, int *));
+static int __logc_incursor(DB_LOGC *, DB_LSN *, HDR *, uint8_t **);
+static int __logc_inregion __P((DB_LOGC *, DB_LSN *, RLOCK *, DB_LSN *, HDR *, uint8_t **, int *));
 static int __logc_io __P((DB_LOGC *, uint32_t, uint32_t, void *, size_t *, int *));
-static int __logc_ondisk __P((DB_LOGC *, DB_LSN *, DB_LSN *, uint32_t, HDR *, u_int8_t **, int *));
+static int __logc_ondisk __P((DB_LOGC *, DB_LSN *, DB_LSN *, uint32_t, HDR *, uint8_t **, int *));
 static int __logc_set_maxrec(DB_LOGC *, char *);
 static int __logc_shortread(DB_LOGC *, DB_LSN *, int);
 static int __logc_version_pp(DB_LOGC *, uint32_t *, uint32_t);
@@ -374,13 +374,13 @@ uint32_t flags;
     RLOCK rlock;
     logfile_validity status;
     uint32_t cnt, logfsz, orig_flags;
-    u_int8_t *rp;
+    uint8_t *rp;
     int eof, is_hmac, need_cksum, ret;
     size_t blen;
 #ifdef HAVE_LOG_CHECKSUM
     uint32_t i, logtype, version;
     char chksumbuf[256];
-    u_int8_t ch;
+    uint8_t ch;
 #endif
 
     env = logc->env;
@@ -771,10 +771,10 @@ static int __logc_incursor(logc, lsn, hdr, pp)
 DB_LOGC *logc;
 DB_LSN *lsn;
 HDR *hdr;
-u_int8_t **pp;
+uint8_t **pp;
 {
     ENV *env;
-    u_int8_t *p;
+    uint8_t *p;
     int eof;
 
     env = logc->env;
@@ -830,7 +830,7 @@ DB_LOGC *logc;
 DB_LSN *lsn, *last_lsn;
 RLOCK *rlockp;
 HDR *hdr;
-u_int8_t **pp;
+uint8_t **pp;
 int *need_cksump;
 {
     DB_LOG *dblp;
@@ -839,7 +839,7 @@ int *need_cksump;
     size_t b_region, len, nr;
     uint32_t b_disk;
     int eof, ret;
-    u_int8_t *p;
+    uint8_t *p;
 
     env = logc->env;
     dblp = env->lg_handle;
@@ -1070,7 +1070,7 @@ DB_LSN *lsn, *last_lsn;
 uint32_t flags;
 int *eofp;
 HDR *hdr;
-u_int8_t **pp;
+uint8_t **pp;
 {
     ENV *env;
     size_t len, nr;
@@ -1436,7 +1436,7 @@ void **argpp;
     LOG *lp;
     PAGE *hdrstart;
     uint32_t hdrsize, op, uinttmp;
-    u_int8_t *ap, *bp;
+    uint8_t *ap, *bp;
     int has_data, ret, downrev;
 
     COMPQUIET(has_data, 0);

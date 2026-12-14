@@ -17,9 +17,9 @@
  * __ham_30_hashmeta --
  *	Upgrade the database from version 4/5 to version 6.
  *
- * PUBLIC: int __ham_30_hashmeta (DB *, char *, u_int8_t *);
+ * PUBLIC: int __ham_30_hashmeta (DB *, char *, uint8_t *);
  */
-int __ham_30_hashmeta(DB *dbp; char *real_name; u_int8_t * obuf)
+int __ham_30_hashmeta(DB *dbp; char *real_name; uint8_t * obuf)
 {
     ENV *env;
     HASHHDR *oldmeta;
@@ -101,11 +101,11 @@ int __ham_30_hashmeta(DB *dbp; char *real_name; u_int8_t * obuf)
  *	Make sure that all hash pages belonging to the current
  *	hash doubling are within the bounds of the file.
  *
- * PUBLIC: int __ham_30_sizefix (DB *, DB_FH *, char *, u_int8_t *);
+ * PUBLIC: int __ham_30_sizefix (DB *, DB_FH *, char *, uint8_t *);
  */
-int __ham_30_sizefix(DB *dbp; DB_FH * fhp; char *realname; u_int8_t * metabuf)
+int __ham_30_sizefix(DB *dbp; DB_FH * fhp; char *realname; uint8_t * metabuf)
 {
-    u_int8_t buf[DB_MAX_PGSIZE];
+    uint8_t buf[DB_MAX_PGSIZE];
     ENV *env;
     HMETA30 *meta;
     db_pgno_t last_actual, last_desired;

@@ -1324,7 +1324,7 @@ DB_COMPACT *c_data;
     PAGE *pg, *npg;
     db_indx_t nent, *ninp, *pinp;
     db_pgno_t pgno, ppgno;
-    u_int8_t *bp;
+    uint8_t *bp;
     uint32_t len;
     int i, level, ret;
 
@@ -1355,7 +1355,7 @@ DB_COMPACT *c_data;
         hdr.data = npg;
         hdr.size = LOFFSET(dbp, npg);
         memset(&data, 0, sizeof(data));
-        data.data = (u_int8_t *)npg + HOFFSET(npg);
+        data.data = (uint8_t *)npg + HOFFSET(npg);
         data.size = len;
         if ((ret = __db_merge_log(dbp, dbc->txn, &LSN(pg), 0, PGNO(pg), &LSN(pg), PGNO(npg),
                                   &LSN(npg), &hdr, &data, 0)) != 0)
@@ -1363,8 +1363,8 @@ DB_COMPACT *c_data;
     } else
         LSN_NOT_LOGGED(LSN(pg));
     LSN(npg) = LSN(pg);
-    bp = (u_int8_t *)pg + HOFFSET(pg) - len;
-    memcpy(bp, (u_int8_t *)npg + HOFFSET(npg), len);
+    bp = (uint8_t *)pg + HOFFSET(pg) - len;
+    memcpy(bp, (uint8_t *)npg + HOFFSET(npg), len);
 
     /* Copy index table offset by what was there already. */
     pinp = P_INP(dbp, pg) + NUM_ENT(pg);
@@ -2171,7 +2171,7 @@ DBT *start;
     db_pgno_t pgno, saved_pgno;
     int ret, t_ret;
     uint32_t len;
-    u_int8_t *data;
+    uint8_t *data;
     int level;
 
     dbp = dbc->dbp;

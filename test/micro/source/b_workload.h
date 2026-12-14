@@ -52,10 +52,10 @@
     {                                                                                              \
         uint32_t _tmp;                                                                             \
         _tmp = (uint32_t)a;                                                                        \
-        ((u_int8_t *)&a)[0] = ((u_int8_t *)&_tmp)[3];                                              \
-        ((u_int8_t *)&a)[1] = ((u_int8_t *)&_tmp)[2];                                              \
-        ((u_int8_t *)&a)[2] = ((u_int8_t *)&_tmp)[1];                                              \
-        ((u_int8_t *)&a)[3] = ((u_int8_t *)&_tmp)[0];                                              \
+        ((uint8_t *)&a)[0] = ((uint8_t *)&_tmp)[3];                                              \
+        ((uint8_t *)&a)[1] = ((uint8_t *)&_tmp)[2];                                              \
+        ((uint8_t *)&a)[2] = ((uint8_t *)&_tmp)[1];                                              \
+        ((uint8_t *)&a)[3] = ((uint8_t *)&_tmp)[0];                                              \
     }
 
 /*

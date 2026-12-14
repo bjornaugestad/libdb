@@ -77,7 +77,7 @@ static int bk_open(DB_ENV *dbenv, const char *dbname, const char *target, void *
     return (0);
 }
 
-static int bk_write(DB_ENV *dbenv, uint32_t off_gb, uint32_t off, uint32_t size, u_int8_t *buf,
+static int bk_write(DB_ENV *dbenv, uint32_t off_gb, uint32_t off, uint32_t size, uint8_t *buf,
                     void *handle)
 {
     FILE *fp = handle;
@@ -107,7 +107,7 @@ static void test_config_api(DB_ENV *dbenv)
 {
     uint32_t v;
     int (*op)(DB_ENV *, const char *, const char *, void **);
-    int (*wr)(DB_ENV *, uint32_t, uint32_t, uint32_t, u_int8_t *, void *);
+    int (*wr)(DB_ENV *, uint32_t, uint32_t, uint32_t, uint8_t *, void *);
     int (*cl)(DB_ENV *, const char *, void *);
 
     /* Getters before any handle exists must fail with EINVAL. */

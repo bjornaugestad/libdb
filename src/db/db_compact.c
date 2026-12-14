@@ -454,7 +454,7 @@ int *pgs_donep;
         dp = &data;
         switch (TYPE(*pgp)) {
         case P_OVERFLOW:
-            data.data = (u_int8_t *)*pgp + P_OVERHEAD(dbp);
+            data.data = (uint8_t *)*pgp + P_OVERHEAD(dbp);
             data.size = OV_LEN(*pgp);
             break;
         case P_BTREEMETA:
@@ -466,7 +466,7 @@ int *pgs_donep;
             dp = NULL;
             break;
         default:
-            data.data = (u_int8_t *)*pgp + HOFFSET(*pgp);
+            data.data = (uint8_t *)*pgp + HOFFSET(*pgp);
             data.size = dbp->pgsize - HOFFSET(*pgp);
             hdr.size += NUM_ENT(*pgp) * sizeof(db_indx_t);
         }

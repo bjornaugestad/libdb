@@ -489,7 +489,7 @@ static int send_membership(env)
 ENV *env;
 {
     DB_REP *db_rep;
-    u_int8_t *buf;
+    uint8_t *buf;
     size_t len;
     int ret;
 

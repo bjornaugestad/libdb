@@ -20,7 +20,7 @@ int op;
 DB_FH *fhp;
 db_pgno_t pgno;
 uint32_t pgsize, relative, io_len;
-u_int8_t *buf;
+uint8_t *buf;
 size_t *niop;
 {
     int ret;
@@ -106,7 +106,7 @@ size_t *nrp;
     DB_ENV *dbenv;
     DWORD count;
     size_t offset, nr;
-    u_int8_t *taddr;
+    uint8_t *taddr;
     int ret;
 
     dbenv = env == NULL ? NULL : env->dbenv;
@@ -126,7 +126,7 @@ size_t *nrp;
             break;
         nr = (size_t)count;
     }
-    *nrp = taddr - (u_int8_t *)addr;
+    *nrp = taddr - (uint8_t *)addr;
     if (ret != 0) {
         __db_syserr(env, ret, DB_STR_A("0016", "read: 0x%lx, %lu", "%lx %lu"), P_TO_ULONG(taddr),
                     (u_long)len - offset);
@@ -170,7 +170,7 @@ size_t *nwp;
     DB_ENV *dbenv;
     DWORD count;
     size_t offset, nw;
-    u_int8_t *taddr;
+    uint8_t *taddr;
     int ret;
 
     dbenv = env == NULL ? NULL : env->dbenv;

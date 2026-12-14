@@ -9,7 +9,7 @@ source: docs/api_reference/C/mempset_fileid.html
 #include <db.h>
 
 int
-DB_MPOOLFILE->set_fileid(DB_MPOOLFILE *mpf, u_int8_t *fileid);  
+DB_MPOOLFILE->set_fileid(DB_MPOOLFILE *mpf, uint8_t *fileid);  
 ```
 
 The `DB_MPOOLFILE->set_fileid()` method specifies a unique identifier for the file. (The shared memory buffer pool functions must be able to uniquely identify files in order that multiple processes wanting to share a file will correctly identify it in the cache.)

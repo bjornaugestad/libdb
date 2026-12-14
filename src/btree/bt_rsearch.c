@@ -319,7 +319,7 @@ lock_next:
 			 * page in the stack.  If we do, write lock it and
 			 * never unlock it.
 			 */
-            if ((LF_ISSET(SR_PARENT) && (u_int8_t)(stop + 1) >= (u_int8_t)(LEVEL(h) - 1)) ||
+            if ((LF_ISSET(SR_PARENT) && (uint8_t)(stop + 1) >= (uint8_t)(LEVEL(h) - 1)) ||
                 (LEVEL(h) - 1) == LEAFLEVEL)
                 stack = 1;
 

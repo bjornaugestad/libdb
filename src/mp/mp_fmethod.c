@@ -136,11 +136,11 @@ uint32_t clear_len;
  * __memp_get_fileid --
  *	DB_MPOOLFILE->get_fileid.
  *
- * PUBLIC: int __memp_get_fileid (DB_MPOOLFILE *, u_int8_t *);
+ * PUBLIC: int __memp_get_fileid (DB_MPOOLFILE *, uint8_t *);
  */
 int __memp_get_fileid(dbmfp, fileid)
 DB_MPOOLFILE *dbmfp;
-u_int8_t *fileid;
+uint8_t *fileid;
 {
     if (!F_ISSET(dbmfp, MP_FILEID_SET)) {
         __db_errx(dbmfp->env, DB_STR("3030", "get_fileid: file ID not set"));
@@ -155,11 +155,11 @@ u_int8_t *fileid;
  * __memp_set_fileid --
  *	DB_MPOOLFILE->set_fileid.
  *
- * PUBLIC: int __memp_set_fileid (DB_MPOOLFILE *, u_int8_t *);
+ * PUBLIC: int __memp_set_fileid (DB_MPOOLFILE *, uint8_t *);
  */
 int __memp_set_fileid(dbmfp, fileid)
 DB_MPOOLFILE *dbmfp;
-u_int8_t *fileid;
+uint8_t *fileid;
 {
     MPF_ILLEGAL_AFTER_OPEN(dbmfp, "DB_MPOOLFILE->set_fileid");
 

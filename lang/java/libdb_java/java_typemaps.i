@@ -39,7 +39,7 @@ typedef int db_ret_t;
 typedef int int_bool;
 
 struct __db_lk_conflicts {
-       u_int8_t *lk_conflicts;
+       uint8_t *lk_conflicts;
        int lk_modes;
 };
 
@@ -104,10 +104,10 @@ static int __dbj_dbt_memcopy(DBT *dbt, uint32_t offset, void *buf, uint32_t size
 		  */
 		switch (flags) {
 		case DB_USERCOPY_GETDATA:
-			memcpy(buf, (u_int8_t *)dbt->data + offset, size);
+			memcpy(buf, (uint8_t *)dbt->data + offset, size);
 			return (0);
 		case DB_USERCOPY_SETDATA:
-			memcpy((u_int8_t *)dbt->data + offset, buf, size);
+			memcpy((uint8_t *)dbt->data + offset, buf, size);
 			return (0);
 		default:
 			return (EINVAL);
@@ -256,13 +256,13 @@ static int __dbj_dbt_copyin(
 	if (ldbt->jdata_nio) {
 		dbt->data = (*jenv)->GetDirectBufferAddress(jenv,
 				ldbt->jdata_nio);
-		dbt->data = (u_int8_t *)dbt->data + ldbt->offset;
+		dbt->data = (uint8_t *)dbt->data + ldbt->offset;
 	} else if (F_ISSET(dbt, DB_DBT_USERMEM)) {
 		if (ldbt->jarr != NULL &&
 		    (dbt->data = (*jenv)->GetByteArrayElements(jenv,
 		    ldbt->jarr, NULL)) == NULL)
 			return (EINVAL); /* an exception will be pending */
-		dbt->data = (u_int8_t *)dbt->data + ldbt->offset;
+		dbt->data = (uint8_t *)dbt->data + ldbt->offset;
 	} else
 		F_SET(dbt, DB_DBT_USERCOPY);
 	dbt->app_data = ldbt;
@@ -435,8 +435,8 @@ JAVA_TYPEMAP(DBC **, Dbc[], jobjectArray)
 	__os_free(NULL, $1);
 %}
 
-JAVA_TYPEMAP(u_int8_t *gid, byte[], jbyteArray)
-%typemap(check) u_int8_t *gid %{
+JAVA_TYPEMAP(uint8_t *gid, byte[], jbyteArray)
+%typemap(check) uint8_t *gid %{
 	if ((*jenv)->GetArrayLength(jenv, $input) < DB_GID_SIZE) {
 		__dbj_throw(jenv, EINVAL,
 		    "DbTxn.prepare gid array must be >= 128 bytes", NULL,
@@ -445,11 +445,11 @@ JAVA_TYPEMAP(u_int8_t *gid, byte[], jbyteArray)
 	}
 %}
 
-%typemap(in) u_int8_t *gid %{
-	$1 = (u_int8_t *)(*jenv)->GetByteArrayElements(jenv, $input, NULL);
+%typemap(in) uint8_t *gid %{
+	$1 = (uint8_t *)(*jenv)->GetByteArrayElements(jenv, $input, NULL);
 %}
 
-%typemap(freearg) u_int8_t *gid %{
+%typemap(freearg) uint8_t *gid %{
 	(*jenv)->ReleaseByteArrayElements(jenv, $input, (jbyte *)$1, 0);
 %}
 

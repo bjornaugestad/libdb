@@ -276,7 +276,7 @@ const DBT *data;
 DBT *destbuf;
 {
     int ret;
-    u_int8_t *ptr;
+    uint8_t *ptr;
 
     ret = 0;
     DB_ASSERT(dbp->env, F_ISSET(destbuf, DB_DBT_USERMEM));
@@ -286,7 +286,7 @@ DBT *destbuf;
     if (CMP_RESIZE_DBT(ret, dbp->env, destbuf) != 0)
         return (ret);
 
-    ptr = (u_int8_t *)destbuf->data;
+    ptr = (uint8_t *)destbuf->data;
     ptr += __db_compress_int(ptr, data->size);
     memcpy(ptr, data->data, data->size);
 
@@ -299,8 +299,8 @@ DBT *destbuf;
  */
 #define CMP_UNMARSHAL_DATA(src, dest)                                                              \
     do {                                                                                           \
-        (dest)->data = ((u_int8_t *)(src)->data) +                                                 \
-                       __db_decompress_int32((u_int8_t *)(src)->data, &(dest)->size);              \
+        (dest)->data = ((uint8_t *)(src)->data) +                                                 \
+                       __db_decompress_int32((uint8_t *)(src)->data, &(dest)->size);              \
     } while (0)
 
 /******************************************************************************/
@@ -340,28 +340,28 @@ const DBT *b;
 
 int __bam_defcompress(DB *dbp; const DBT *prevKey, DPT *prevData, DPT *key, DPT *data, DBT *dest)
 {
-    u_int8_t *ptr;
-    const u_int8_t *k, *p;
+    uint8_t *ptr;
+    const uint8_t *k, *p;
     size_t len, prefix, suffix;
 
-    k = (const u_int8_t *)key->data;
-    p = (const u_int8_t *)prevKey->data;
+    k = (const uint8_t *)key->data;
+    p = (const uint8_t *)prevKey->data;
     len = key->size > prevKey->size ? prevKey->size : key->size;
     for (; len-- && *k == *p; ++k, ++p)
         continue;
 
-    prefix = (size_t)(k - (u_int8_t *)key->data);
+    prefix = (size_t)(k - (uint8_t *)key->data);
     suffix = key->size - prefix;
 
     if (prefix == prevKey->size && suffix == 0) {
         /* It's a duplicate - do prefix compression on the value */
-        k = (const u_int8_t *)data->data;
-        p = (const u_int8_t *)prevData->data;
+        k = (const uint8_t *)data->data;
+        p = (const uint8_t *)prevData->data;
         len = data->size > prevData->size ? prevData->size : data->size;
         for (; len-- && *k == *p; ++k, ++p)
             continue;
 
-        prefix = (size_t)(k - (u_int8_t *)data->data);
+        prefix = (size_t)(k - (uint8_t *)data->data);
         suffix = data->size - prefix;
 
         /* Check that we have enough space in dest */
@@ -371,7 +371,7 @@ int __bam_defcompress(DB *dbp; const DBT *prevKey, DPT *prevData, DPT *key, DPT 
             return (DB_BUFFER_SMALL);
 
         /* Magic identifying byte */
-        ptr = (u_int8_t *)dest->data;
+        ptr = (uint8_t *)dest->data;
         *ptr = CMP_INT_SPARE_VAL;
         ++ptr;
 
@@ -394,7 +394,7 @@ int __bam_defcompress(DB *dbp; const DBT *prevKey, DPT *prevData, DPT *key, DPT 
         return (DB_BUFFER_SMALL);
 
     /* prefix length */
-    ptr = (u_int8_t *)dest->data;
+    ptr = (uint8_t *)dest->data;
     ptr += __db_compress_int(ptr, prefix);
 
     /* suffix length */
@@ -425,7 +425,7 @@ DB *dbp;
 const DBT *prevKey, *prevData;
 DBT *compressed, *destKey, *destData;
 {
-    u_int8_t *s, *d;
+    uint8_t *s, *d;
     uint32_t prefix, suffix, size;
 
     /*
@@ -441,7 +441,7 @@ DBT *compressed, *destKey, *destData;
 	 */
     if (compressed->size < 1)
         return (EINVAL);
-    s = (u_int8_t *)compressed->data;
+    s = (uint8_t *)compressed->data;
     if (*s == CMP_INT_SPARE_VAL) {
         ++s;
         size = 1;
@@ -482,7 +482,7 @@ DBT *compressed, *destKey, *destData;
         /* Write the prefix */
         if (prefix > prevData->size)
             return (EINVAL);
-        d = (u_int8_t *)destData->data;
+        d = (uint8_t *)destData->data;
         memcpy(d, prevData->data, prefix);
         d += prefix;
 
@@ -494,7 +494,7 @@ DBT *compressed, *destKey, *destData;
         s += suffix;
 
         /* Return bytes read */
-        compressed->size = (uint32_t)(s - (u_int8_t *)compressed->data);
+        compressed->size = (uint32_t)(s - (uint8_t *)compressed->data);
         return (0);
     }
 
@@ -532,7 +532,7 @@ DBT *compressed, *destKey, *destData;
     /* Write the prefix */
     if (prefix > prevKey->size)
         return (EINVAL);
-    d = (u_int8_t *)destKey->data;
+    d = (uint8_t *)destKey->data;
     memcpy(d, prevKey->data, prefix);
     d += prefix;
 
@@ -551,7 +551,7 @@ DBT *compressed, *destKey, *destData;
     s += destData->size;
 
     /* Return bytes read */
-    compressed->size = (uint32_t)(s - (u_int8_t *)compressed->data);
+    compressed->size = (uint32_t)(s - (uint8_t *)compressed->data);
     return (0);
 }
 
@@ -574,7 +574,7 @@ DBC *dbc;
     cp->prevData = NULL;
     cp->currentKey = &cp->key1;
     cp->currentData = &cp->data1;
-    cp->compcursor = (u_int8_t *)cp->compressed.data;
+    cp->compcursor = (uint8_t *)cp->compressed.data;
     cp->compend = cp->compcursor + cp->compressed.size;
     cp->prevcursor = NULL;
     cp->prev2cursor = NULL;
@@ -669,7 +669,7 @@ DBT *destkey, *destbuf;
 		 * buffer - destbuf must be at least cp->ovflsize in size.
 		 */
         dest.flags = DB_DBT_USERMEM;
-        dest.data = (u_int8_t *)destbuf->data + destbuf->size;
+        dest.data = (uint8_t *)destbuf->data + destbuf->size;
         dest.ulen = ((BTREE_CURSOR *)dbc->internal)->ovflsize - destbuf->size;
         dest.size = 0;
         dest.app_data = NULL;
@@ -1514,7 +1514,7 @@ uint32_t flags;
 			 * current block
 			 */
             flags |= DB_CURRENT;
-            tofind = (uint32_t)(cp->prevcursor - (u_int8_t *)cp->compressed.data);
+            tofind = (uint32_t)(cp->prevcursor - (uint8_t *)cp->compressed.data);
         }
 
         CMP_IGET_RETRY(ret, dbc, &cp->key1, &cp->compressed, flags);
@@ -1523,7 +1523,7 @@ uint32_t flags;
 
         /* Decompress until we reach tofind */
         ret = __bamc_start_decompress(dbc);
-        while (ret == 0 && tofind > (uint32_t)(cp->compcursor - (u_int8_t *)cp->compressed.data)) {
+        while (ret == 0 && tofind > (uint32_t)(cp->compcursor - (uint8_t *)cp->compressed.data)) {
             ret = __bamc_next_decompress(dbc);
         }
 
@@ -1863,7 +1863,7 @@ DBT *data;
 uint32_t flags;
 {
     int ret;
-    u_int8_t *writekey, *writedata;
+    uint8_t *writekey, *writedata;
     void *mptr;
     BTREE_CURSOR *cp;
 
@@ -1917,7 +1917,7 @@ DBT *key, *data;
 uint32_t flags;
 {
     int ret;
-    u_int8_t *writedata;
+    uint8_t *writedata;
     void *mptr;
     BTREE_CURSOR *cp;
 
@@ -2642,18 +2642,18 @@ uint32_t flags;
                                           orig->compressed.size)) != 0)
             return (ret);
 
-        new->compcursor = (u_int8_t *)new->compressed.data +
-                          (orig->compcursor - (u_int8_t *)orig->compressed.data);
+        new->compcursor = (uint8_t *)new->compressed.data +
+                          (orig->compcursor - (uint8_t *)orig->compressed.data);
         new->compend =
-            (u_int8_t *)new->compressed.data + (orig->compend - (u_int8_t *)orig->compressed.data);
+            (uint8_t *)new->compressed.data + (orig->compend - (uint8_t *)orig->compressed.data);
         new->prevcursor = orig->prevcursor == NULL
                               ? NULL
-                              : (u_int8_t *)new->compressed.data +
-                                    (orig->prevcursor - (u_int8_t *)orig->compressed.data);
+                              : (uint8_t *)new->compressed.data +
+                                    (orig->prevcursor - (uint8_t *)orig->compressed.data);
         new->prev2cursor = orig->prev2cursor == NULL
                                ? NULL
-                               : (u_int8_t *)new->compressed.data +
-                                     (orig->prev2cursor - (u_int8_t *)orig->compressed.data);
+                               : (uint8_t *)new->compressed.data +
+                                     (orig->prev2cursor - (uint8_t *)orig->compressed.data);
 
         if (F_ISSET(orig, C_COMPRESS_DELETED)) {
             if ((ret = __bam_compress_set_dbt(dbp, &new->del_key, orig->del_key.data,
@@ -2686,7 +2686,7 @@ DBT *key, *data;
     DBT *currentKey, *currentData, *prevKey, *prevData;
     ENV *env;
     int ret, t_ret;
-    u_int8_t *compcursor, *compend;
+    uint8_t *compcursor, *compend;
     uint32_t datasize, size;
 
     env = dbp->env;
@@ -2707,7 +2707,7 @@ DBT *key, *data;
     prevData = NULL;
     currentKey = key;
     currentData = &data2;
-    compcursor = (u_int8_t *)data->data;
+    compcursor = (uint8_t *)data->data;
     compend = compcursor + data->size;
 
     if (data->size == 0) {

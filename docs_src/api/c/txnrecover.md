@@ -25,7 +25,7 @@ On return from `DB_ENV->txn_recover()`, the **preplist** parameter will be fille
 
   The transaction handle for the transaction.
 
-- **u_int8_t gid\[DB_GID_SIZE\];**
+- **uint8_t gid\[DB_GID_SIZE\];**
 
   The global transaction ID for the transaction. The global transaction ID is the one specified when the transaction was prepared. The application is responsible for ensuring uniqueness among global transaction IDs.
 

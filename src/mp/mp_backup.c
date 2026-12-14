@@ -127,7 +127,7 @@ uint32_t flags;
     uint32_t read_count, write_size;
     uint32_t gigs, off;
     size_t len, nr, nw;
-    u_int8_t *buf;
+    uint8_t *buf;
     int ret;
 
     COMPQUIET(flags, 0);

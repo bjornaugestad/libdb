@@ -676,16 +676,16 @@ struct __db_codec {
 
 	/* All functions: reads bounded by [p, p+len); must not allocate,
 	 * lock, call libdb, or fault; must be deterministic. */
-	int	  (*compare)(const DB_CODEC *, const u_int8_t *a, uint32_t alen,
-		      const u_int8_t *b, uint32_t blen);
-	int	  (*equal)(const DB_CODEC *, const u_int8_t *a, uint32_t alen,
-		      const u_int8_t *b, uint32_t blen);	/* NULL: compare()==0 */
-	uint32_t (*hash)(const DB_CODEC *, const u_int8_t *, uint32_t);
+	int	  (*compare)(const DB_CODEC *, const uint8_t *a, uint32_t alen,
+		      const uint8_t *b, uint32_t blen);
+	int	  (*equal)(const DB_CODEC *, const uint8_t *a, uint32_t alen,
+		      const uint8_t *b, uint32_t blen);	/* NULL: compare()==0 */
+	uint32_t (*hash)(const DB_CODEC *, const uint8_t *, uint32_t);
 						/* NULL only if EQUALIMAGE (then bytes are hashed) */
-	int	  (*validate)(const DB_CODEC *, const u_int8_t *, uint32_t);
+	int	  (*validate)(const DB_CODEC *, const uint8_t *, uint32_t);
 						/* 0 or DB_CODEC_MALFORMED */
-	int	  (*sortkey)(const DB_CODEC *, const u_int8_t *, uint32_t,
-		      u_int8_t *out, uint32_t outlen, uint32_t *needed);
+	int	  (*sortkey)(const DB_CODEC *, const uint8_t *, uint32_t,
+		      uint8_t *out, uint32_t outlen, uint32_t *needed);
 						/* Optional: memcmp-ordered image (ucol_getSortKey, strxfrm, JE sorted tuple) */
 	void	   *app_private;		/* e.g. the UCollator * */
 
@@ -748,7 +748,7 @@ struct __db_record_codec {
 	/* Locate field i of rec.  Total: bounded by rec->size; a malformed
 	 * record returns DB_CODEC_MALFORMED, never faults. */
 	int (*field)(const DB_RECORD_CODEC *, const DBT *rec, uint32_t i,
-	    const u_int8_t **p, uint32_t *len, int *isnull);
+	    const uint8_t **p, uint32_t *len, int *isnull);
 	/* Optional: walk every field once (bounded), the __sm_rec_valid pattern. */
 	int (*validate)(const DB_RECORD_CODEC *, const DBT *rec);
 	const DB_CODEC **types;		/* per-field codec, nfields entries */

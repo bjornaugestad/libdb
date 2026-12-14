@@ -578,7 +578,7 @@ uint32_t flags;
     ENV *env;
     int fidset, ftype, ret;
     int32_t lsn_off;
-    u_int8_t nullfid[DB_FILE_ID_LEN];
+    uint8_t nullfid[DB_FILE_ID_LEN];
     uint32_t clear_len;
 
     env = dbp->env;

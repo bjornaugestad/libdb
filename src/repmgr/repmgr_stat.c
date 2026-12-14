@@ -286,7 +286,7 @@ DB_REPMGR_SITE **listp;
 	 * Put the storage for the host names after the array of structs.  This
 	 * way, the caller can free the whole thing in one single operation.
 	 */
-    name = (char *)((u_int8_t *)status + array_size);
+    name = (char *)((uint8_t *)status + array_size);
     for (eid = 0, i = 0; eid < (int)db_rep->site_cnt; eid++) {
         site = &db_rep->sites[eid];
         if (eid == db_rep->self_eid || site->membership == 0)

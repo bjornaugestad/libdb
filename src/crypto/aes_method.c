@@ -20,7 +20,7 @@
 #endif
 
 static void __aes_err(ENV *, int);
-static int __aes_derivekeys(ENV *, DB_CIPHER *, u_int8_t *, size_t);
+static int __aes_derivekeys(ENV *, DB_CIPHER *, uint8_t *, size_t);
 
 /*
  * __aes_setup --
@@ -103,13 +103,13 @@ void *data;
  *	Decrypt data with AES.
  *
  * PUBLIC: int __aes_decrypt __P((ENV *, void *, void *,
- * PUBLIC:     u_int8_t *, size_t));
+ * PUBLIC:     uint8_t *, size_t));
  */
 int __aes_decrypt(env, aes_data, iv, cipher, cipher_len)
 ENV *env;
 void *aes_data;
 void *iv;
-u_int8_t *cipher;
+uint8_t *cipher;
 size_t cipher_len;
 {
     AES_CIPHER *aes;
@@ -156,13 +156,13 @@ size_t cipher_len;
  *	Encrypt data with AES.
  *
  * PUBLIC: int __aes_encrypt __P((ENV *, void *, void *,
- * PUBLIC:     u_int8_t *, size_t));
+ * PUBLIC:     uint8_t *, size_t));
  */
 int __aes_encrypt(env, aes_data, iv, data, data_len)
 ENV *env;
 void *aes_data;
 void *iv;
-u_int8_t *data;
+uint8_t *data;
 size_t data_len;
 {
     AES_CIPHER *aes;
@@ -231,13 +231,13 @@ DB_CIPHER *db_cipher;
 
     dbenv = env->dbenv;
 
-    return (__aes_derivekeys(env, db_cipher, (u_int8_t *)dbenv->passwd, dbenv->passwd_len));
+    return (__aes_derivekeys(env, db_cipher, (uint8_t *)dbenv->passwd, dbenv->passwd_len));
 }
 
 static int __aes_derivekeys(env, db_cipher, passwd, plen)
 ENV *env;
 DB_CIPHER *db_cipher;
-u_int8_t *passwd;
+uint8_t *passwd;
 size_t plen;
 {
     AES_CIPHER *aes;
@@ -257,9 +257,9 @@ size_t plen;
     /* Derive the crypto keys */
     __db_SHA1Init(&ctx);
     __db_SHA1Update(&ctx, passwd, plen);
-    __db_SHA1Update(&ctx, (u_int8_t *)DB_ENC_MAGIC, strlen(DB_ENC_MAGIC));
+    __db_SHA1Update(&ctx, (uint8_t *)DB_ENC_MAGIC, strlen(DB_ENC_MAGIC));
     __db_SHA1Update(&ctx, passwd, plen);
-    __db_SHA1Final((u_int8_t *)temp, &ctx);
+    __db_SHA1Final((uint8_t *)temp, &ctx);
 
 #ifdef HAVE_CRYPTO_IPP
     if ((ipp_ret = ippsRijndael128Init((const Ipp8u *)temp, IppsRijndaelKey128,

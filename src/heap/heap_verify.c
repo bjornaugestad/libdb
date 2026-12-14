@@ -195,7 +195,7 @@ uint32_t flags;
 	 * the offsets, not the indexes.
 	 */
     for (i = 0; i < cnt - 1; i++) {
-        hdr = (HEAPHDR *)((u_int8_t *)h + offsets[i]);
+        hdr = (HEAPHDR *)((uint8_t *)h + offsets[i]);
         end = offsets[i] + HEAP_HDRSIZE(hdr) + hdr->size;
         if (end > offsets[i + 1]) {
             /*
@@ -214,7 +214,7 @@ uint32_t flags;
     }
 
     /* Finally, check that the last record doesn't overflow the page */
-    hdr = (HEAPHDR *)((u_int8_t *)h + offsets[i]);
+    hdr = (HEAPHDR *)((uint8_t *)h + offsets[i]);
     end = offsets[i] + HEAP_HDRSIZE(hdr) + hdr->size;
     if (end > dbp->pgsize) {
         /* Find the record number for this offset, for the error msg. */
@@ -371,7 +371,7 @@ uint32_t flags;
                 goto err;
             __heap_safe_gsplit(dbp, vdp, h, i, &dbt);
         } else {
-            dbt.data = (u_int8_t *)hdr + HEAP_HDRSIZE(hdr);
+            dbt.data = (uint8_t *)hdr + HEAP_HDRSIZE(hdr);
             dbt.size = hdr->size;
         }
 
@@ -402,7 +402,7 @@ DBT *dbt;
     HEAPSPLITHDR *hdr;
     int gotpg, ret, t_ret;
     uint32_t bufsz, reclen;
-    u_int8_t *buf;
+    uint8_t *buf;
 
     mpf = dbp->mpf;
     buf = dbt->data;
@@ -419,9 +419,9 @@ DBT *dbt;
             bufsz = dbt->size + reclen;
             if ((ret = __os_realloc(dbp->env, bufsz, &dbt->data)) != 0)
                 goto err;
-            buf = (u_int8_t *)dbt->data + dbt->size;
+            buf = (uint8_t *)dbt->data + dbt->size;
         }
-        memcpy(buf, (u_int8_t *)hdr + sizeof(HEAPSPLITHDR), reclen);
+        memcpy(buf, (uint8_t *)hdr + sizeof(HEAPSPLITHDR), reclen);
         buf += reclen;
         dbt->size += reclen;
 

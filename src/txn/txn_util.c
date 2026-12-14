@@ -27,7 +27,7 @@ struct __txn_event {
         struct {
             /* Delayed remove. */
             char *name;
-            u_int8_t *fileid;
+            uint8_t *fileid;
             int inmem;
         } r;
         struct {
@@ -81,13 +81,13 @@ DB *dbp;
  * Creates a remove event that can be added to the commit list.
  *
  * PUBLIC: int __txn_remevent __P((ENV *,
- * PUBLIC:       DB_TXN *, const char *, u_int8_t *, int));
+ * PUBLIC:       DB_TXN *, const char *, uint8_t *, int));
  */
 int __txn_remevent(env, txn, name, fileid, inmem)
 ENV *env;
 DB_TXN *txn;
 const char *name;
-u_int8_t *fileid;
+uint8_t *fileid;
 int inmem;
 {
     int ret;

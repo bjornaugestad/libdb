@@ -105,7 +105,7 @@ DBT *data;
     ENV *env;
     QAMDATA *qp;
     QUEUE *t;
-    u_int8_t *dest, *p;
+    uint8_t *dest, *p;
     int allocated, ret;
 
     dbp = dbc->dbp;
@@ -1316,7 +1316,7 @@ uint32_t flags;
     db_pgno_t metapno;
     uint32_t *endp, *offp;
     uint32_t pagesize, re_len, recs;
-    u_int8_t *dbuf, *dp, *np;
+    uint8_t *dbuf, *dp, *np;
     int exact, ret, t_ret, valid;
     int is_key, need_pg, size, space;
 
@@ -1342,7 +1342,7 @@ uint32_t flags;
     space -= (int)sizeof(*offp);
 
     /* Build the offset/size table from the end up. */
-    endp = (uint32_t *)((u_int8_t *)dbuf + data->ulen);
+    endp = (uint32_t *)((uint8_t *)dbuf + data->ulen);
     endp--;
     offp = endp;
     /* Save the lock on the current position of the cursor. */
@@ -1412,14 +1412,14 @@ get_space:
                         space = 0;
                         break;
                     }
-                    memcpy(dp, (u_int8_t *)pg + QPAGE_SZ(dbp), (u_int)size);
+                    memcpy(dp, (uint8_t *)pg + QPAGE_SZ(dbp), (u_int)size);
                     need_pg = 0;
                     space -= size;
                     np += size;
                 }
                 if (is_key)
                     *offp-- = cp->recno;
-                *offp-- = (uint32_t)((((u_int8_t *)qp - (u_int8_t *)pg) - QPAGE_SZ(dbp)) +
+                *offp-- = (uint32_t)((((uint8_t *)qp - (uint8_t *)pg) - QPAGE_SZ(dbp)) +
                                      (dp - dbuf) + SSZA(QAMDATA, data));
                 *offp-- = re_len;
             }

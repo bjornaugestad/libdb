@@ -138,7 +138,7 @@ python3 - "$SAB/src/dbinc/mp.h" <<'PYEOF'
 import sys
 p = sys.argv[1]
 s = open(p).read()
-old = "\t(bhp)->gen = (u_int8_t)(((bhp)->gen + BH_GEN_STEP) | BH_GEN_INFLUX);\\\n"
+old = "\t(bhp)->gen = (uint8_t)(((bhp)->gen + BH_GEN_STEP) | BH_GEN_INFLUX);\\\n"
 if old not in s:
 	sys.exit("sabotage: BH_GEN_EXCL_ENTER body not found -- update opt_teeth.sh")
 open(p, "w").write(s.replace(old, "\t/* SABOTAGED: no generation bump. */\t\t\t\t\\\n"))

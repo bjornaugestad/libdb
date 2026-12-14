@@ -388,7 +388,7 @@ int TestChannelFeature(CuTest *ct)
     struct msginfo info;
     char *p;
     void *pointer, *vp, *buffer;
-    u_int8_t short_buf[4];
+    uint8_t short_buf[4];
     size_t sz;
     int done, eid, ret;
     u_int ports[3];
@@ -1051,7 +1051,7 @@ uint32_t flags;
 {
     struct report *rpt = get_rpt(dbenv);
     DBT answer;
-    u_int8_t buf[100];
+    uint8_t buf[100];
     char *p;
     int ret;
 

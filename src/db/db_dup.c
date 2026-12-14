@@ -28,7 +28,7 @@ uint32_t indx, nbytes;
 {
     DB *dbp;
     db_indx_t cnt, *inp, offset;
-    u_int8_t *from;
+    uint8_t *from;
 
     dbp = dbc->dbp;
     DB_ASSERT(dbp->env, IS_DIRTY(pagep));
@@ -49,7 +49,7 @@ uint32_t indx, nbytes;
 	 * Pack the remaining key/data items at the end of the page.  Use
 	 * memmove(3), the regions may overlap.
 	 */
-    from = (u_int8_t *)pagep + HOFFSET(pagep);
+    from = (uint8_t *)pagep + HOFFSET(pagep);
     DB_ASSERT(dbp->env, inp[indx] >= HOFFSET(pagep));
     memmove(from + nbytes, from, inp[indx] - HOFFSET(pagep));
     HOFFSET(pagep) += nbytes;
@@ -116,7 +116,7 @@ DBT *hdr, *data;
     DB *dbp;
     DBT thdr;
     db_indx_t *inp;
-    u_int8_t *p;
+    uint8_t *p;
 
     dbp = dbc->dbp;
 

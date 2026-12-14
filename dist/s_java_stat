@@ -80,7 +80,7 @@ $2        return \1;\\
 $2    }/p
 		d
 	}
-	/u_int8_t[	 ]*gid\[/{
+	/uint8_t[	 ]*gid\[/{
 		s/^[	 ]*[^	 ]*[	 ]*\([^[;]*\).*/\\
 $2    private byte[] \1;\\
 $2    public byte[] get_\1() {\\
@@ -184,7 +184,7 @@ jclass_jni()
 		s/^[	 ]*[^\*]*\*[	 ]*\([^;]*\).*/	JAVADB_STAT_ACTIVE(jnienv, jobj, $1_\1_fid, statp, \1);/p
 		d
 	}
-	/u_int8_t[	 ]*gid\[/{
+	/uint8_t[	 ]*gid\[/{
 		s/^[	 ]*[^	 ]*[	 ]*\([^[;]*\).*/	JAVADB_STAT_GID(jnienv, jobj, $1_\1_fid, statp, \1);/p
 		d
 	}
@@ -245,7 +245,7 @@ jni_fieldid_decls()
 		s/^[	 ]*[^\*]*\*[	 ]*\([^;]*\).*/static jfieldID $1_\1_fid;/p
 		d
 	}
-	/u_int8_t[	 ]*gid\[/{
+	/uint8_t[	 ]*gid\[/{
 		s/^[	 ]*[^	 ]*[	 ]*\([^[;]*\).*/static jfieldID $1_\1_fid;/p
 		d
 	}
@@ -302,7 +302,7 @@ jni_fieldids()
 		s/^[	 ]*[^\*]*\*[	 ]*\([^;]*\).*/	{ \&$1_\1_fid, \&$1_class, \"\1\", \"[L\" DB_PKG \"TransactionStats\$Active;\" },/p
 		d
 	}
-	/u_int8_t[	 ]*gid\[/{
+	/uint8_t[	 ]*gid\[/{
 		s/^[	 ]*[^	 ]*[	 ]*\([^[;]*\).*/	{ \&$1_\1_fid, \&$1_class, \"\1\", \"[B\" },/p
 		d
 	}
@@ -344,7 +344,7 @@ jclass_toString()
 		s/^[	 ]*[^\*]*\*[	 ]*\([^;]*\).*/$3            + \"\\\\n$3  \1=\" + DbUtil.objectArrayToString(\1, \"\1\")/p
 		d
 	}
-	/u_int8_t[	 ]*gid\[/{
+	/uint8_t[	 ]*gid\[/{
 		s/^[	 ]*[^	 ]*[	 ]*\([^[;]*\).*/$3            + \"\\\\n$3  \1=\" + DbUtil.byteArrayToString(\1)/p
 		d
 	}

@@ -29,7 +29,7 @@ DbRecord_print(DbRecord *recordp, FILE *fp)
 
 	fprintf(fp, "Record: %lu:\n", (u_long)recordp->recno);
 	for (f = fieldlist; f->name != NULL; ++f) {
-		faddr = (u_int8_t *)recordp + f->offset;
+		faddr = (uint8_t *)recordp + f->offset;
 		fprintf(fp, "\t%s: ", f->name);
 		switch (f->type) {
 		case NOTSET:
@@ -129,11 +129,11 @@ DbRecord_init(const DBT *key, const DBT *data, DbRecord *recordp)
 	recordp->raw = data->data;
 	recordp->offset = (uint32_t *)data->data + 1;
 	skip = (recordp->field_count + 2) * sizeof(uint32_t);
-	recordp->record = (u_int8_t *)data->data + skip;
+	recordp->record = (uint8_t *)data->data + skip;
 	recordp->record_len = data->size - skip;
 
 	for (f = fieldlist; f->name != NULL; ++f) {
-		faddr = (u_int8_t *)recordp + f->offset;
+		faddr = (uint8_t *)recordp + f->offset;
 		if (DbRecord_field(
 		    recordp, f->fieldno, faddr, f->type) != 0)
 			return (1);
@@ -413,7 +413,7 @@ DbRecord_search_field(DbField *f, char *value, OPERATOR op)
 		while ((ret = dbc->c_get(dbc, &key, &data, DB_NEXT)) == 0) {
 			if ((ret = DbRecord_init(&key, &data, &record)) != 0)
 				break;
-			faddr = (u_int8_t *)&record + f->offset;
+			faddr = (uint8_t *)&record + f->offset;
 			if (cmp(faddr, valuep, op))
 				DbRecord_print(&record, NULL);
 			else
@@ -435,7 +435,7 @@ DbRecord_search_field(DbField *f, char *value, OPERATOR op)
 				if ((ret =
 				    DbRecord_init(&pkey, &data, &record)) != 0)
 					break;
-				faddr = (u_int8_t *)&record + f->offset;
+				faddr = (uint8_t *)&record + f->offset;
 				if (cmp(faddr, valuep, op) != 0)
 					break;
 			}
@@ -445,7 +445,7 @@ DbRecord_search_field(DbField *f, char *value, OPERATOR op)
 		do {
 			if ((ret = DbRecord_init(&pkey, &data, &record)) != 0)
 				break;
-			faddr = (u_int8_t *)&record + f->offset;
+			faddr = (uint8_t *)&record + f->offset;
 			if (cmp(faddr, valuep, op))
 				DbRecord_print(&record, NULL);
 			else

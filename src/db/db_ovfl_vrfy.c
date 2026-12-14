@@ -303,7 +303,7 @@ uint32_t flags;
     PAGE *h;
     int ret, t_ret;
     uint32_t bytesgot, bytes;
-    u_int8_t *src, *dest;
+    uint8_t *src, *dest;
 
     mpf = dbp->mpf;
     h = NULL;
@@ -355,7 +355,7 @@ uint32_t flags;
             break;
         }
 
-        src = (u_int8_t *)h + P_OVERHEAD(dbp);
+        src = (uint8_t *)h + P_OVERHEAD(dbp);
         bytes = OV_LEN(h);
 
         if (bytes + P_OVERHEAD(dbp) > dbp->pgsize)
@@ -370,7 +370,7 @@ uint32_t flags;
             *bufsz = bytesgot + bytes;
         }
 
-        dest = *(u_int8_t **)buf + bytesgot;
+        dest = *(uint8_t **)buf + bytesgot;
         bytesgot += bytes;
 
         memcpy(dest, src, bytes);

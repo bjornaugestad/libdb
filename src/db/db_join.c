@@ -158,7 +158,7 @@ uint32_t flags;
         goto err;
     if ((ret = __os_calloc(env, nslots, sizeof(DBC *), &jc->j_fdupcurs)) != 0)
         goto err;
-    if ((ret = __os_calloc(env, nslots, sizeof(u_int8_t), &jc->j_exhausted)) != 0)
+    if ((ret = __os_calloc(env, nslots, sizeof(uint8_t), &jc->j_exhausted)) != 0)
         goto err;
     for (i = 0; curslist[i] != NULL; i++) {
         jc->j_curslist[i] = curslist[i];

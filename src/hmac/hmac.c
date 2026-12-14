@@ -25,7 +25,7 @@
 #define HMAC_OUTPUT_SIZE 20
 #define HMAC_BLOCK_SIZE 64
 
-static void __db_hmac(u_int8_t *, u_int8_t *, size_t, u_int8_t *);
+static void __db_hmac(uint8_t *, uint8_t *, size_t, uint8_t *);
 
 /*
  * !!!
@@ -41,14 +41,14 @@ static void __db_hmac(u_int8_t *, u_int8_t *, size_t, u_int8_t *);
  * __db_hmac --
  *	Do a hashed MAC.
  */
-static void __db_hmac(k, data, data_len, mac) u_int8_t *k, *data, *mac;
+static void __db_hmac(k, data, data_len, mac) uint8_t *k, *data, *mac;
 size_t data_len;
 {
     SHA1_CTX ctx;
-    u_int8_t key[HMAC_BLOCK_SIZE];
-    u_int8_t ipad[HMAC_BLOCK_SIZE];
-    u_int8_t opad[HMAC_BLOCK_SIZE];
-    u_int8_t tmp[HMAC_OUTPUT_SIZE];
+    uint8_t key[HMAC_BLOCK_SIZE];
+    uint8_t ipad[HMAC_BLOCK_SIZE];
+    uint8_t opad[HMAC_BLOCK_SIZE];
+    uint8_t tmp[HMAC_OUTPUT_SIZE];
     int i;
 
     memset(key, 0x00, HMAC_BLOCK_SIZE);
@@ -78,13 +78,13 @@ size_t data_len;
  *	Create a MAC/SHA1 checksum.
  *
  * PUBLIC: void __db_chksum __P((void *,
- * PUBLIC:     u_int8_t *, size_t, u_int8_t *, u_int8_t *));
+ * PUBLIC:     uint8_t *, size_t, uint8_t *, uint8_t *));
  */
 void __db_chksum(hdr, data, data_len, mac_key, store) void *hdr;
-u_int8_t *data;
+uint8_t *data;
 size_t data_len;
-u_int8_t *mac_key;
-u_int8_t *store;
+uint8_t *mac_key;
+uint8_t *store;
 {
     int sumlen;
     uint32_t hash4;
@@ -126,18 +126,18 @@ u_int8_t *store;
  * __db_derive_mac --
  *	Create a MAC/SHA1 key.
  *
- * PUBLIC: void __db_derive_mac (u_int8_t *, size_t, u_int8_t *);
+ * PUBLIC: void __db_derive_mac (uint8_t *, size_t, uint8_t *);
  */
-void __db_derive_mac(passwd, plen, mac_key) u_int8_t *passwd;
+void __db_derive_mac(passwd, plen, mac_key) uint8_t *passwd;
 size_t plen;
-u_int8_t *mac_key;
+uint8_t *mac_key;
 {
     SHA1_CTX ctx;
 
     /* Compute the MAC key. mac_key must be 20 bytes. */
     __db_SHA1Init(&ctx);
     __db_SHA1Update(&ctx, passwd, plen);
-    __db_SHA1Update(&ctx, (u_int8_t *)DB_MAC_MAGIC, strlen(DB_MAC_MAGIC));
+    __db_SHA1Update(&ctx, (uint8_t *)DB_MAC_MAGIC, strlen(DB_MAC_MAGIC));
     __db_SHA1Update(&ctx, passwd, plen);
     __db_SHA1Final(mac_key, &ctx);
 
@@ -151,13 +151,13 @@ u_int8_t *mac_key;
  *	Return 0 on success, >0 (errno) on error, -1 on checksum mismatch.
  *
  * PUBLIC: int __db_check_chksum __P((ENV *,
- * PUBLIC:     void *, DB_CIPHER *, u_int8_t *, void *, size_t, int));
+ * PUBLIC:     void *, DB_CIPHER *, uint8_t *, void *, size_t, int));
  */
 int __db_check_chksum(env, hdr, db_cipher, chksum, data, data_len, is_hmac)
 ENV *env;
 void *hdr;
 DB_CIPHER *db_cipher;
-u_int8_t *chksum;
+uint8_t *chksum;
 void *data;
 size_t data_len;
 int is_hmac;
@@ -165,7 +165,7 @@ int is_hmac;
     int ret;
     size_t sum_len;
     uint32_t hash4;
-    u_int8_t *mac_key, old[DB_MAC_KEY], new[DB_MAC_KEY];
+    uint8_t *mac_key, old[DB_MAC_KEY], new[DB_MAC_KEY];
 
     /*
 	 * If we are just doing checksumming and not encryption, then checksum

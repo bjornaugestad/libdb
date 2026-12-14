@@ -60,9 +60,9 @@ DB *dbp;
 const void *key;
 uint32_t len;
 {
-    const u_int8_t *e, *k;
+    const uint8_t *e, *k;
     uint32_t h;
-    u_int8_t c;
+    uint8_t c;
 
     if (dbp != NULL)
         COMPQUIET(dbp, NULL);
@@ -94,7 +94,7 @@ DB *dbp;
 const void *key;
 uint32_t len;
 {
-    const u_int8_t *k;
+    const uint8_t *k;
     uint32_t n, loop;
 
     if (dbp != NULL)
@@ -144,7 +144,7 @@ DB *dbp;
 const void *key;
 uint32_t len;
 {
-    const u_int8_t *k;
+    const uint8_t *k;
     uint32_t h, loop;
 
     if (dbp != NULL)
@@ -204,7 +204,7 @@ DB *dbp;
 const void *key;
 uint32_t len;
 {
-    const u_int8_t *k, *e;
+    const uint8_t *k, *e;
     uint32_t h;
 
     if (dbp != NULL)

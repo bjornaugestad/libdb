@@ -638,7 +638,7 @@ DB_LOCKREQ *list, **elistp;
 					 * skew would corrupt the heap in
 					 * silence.  Fail loudly instead.
 					 */
-                    if ((u_int8_t *)(np + 1) > (u_int8_t *)objlist->data + objlist->size) {
+                    if ((uint8_t *)(np + 1) > (uint8_t *)objlist->data + objlist->size) {
                         __db_errx(env, DB_STR("2056", "Lock list overflow"));
                         ret = __env_panic(env, EINVAL);
                         break;

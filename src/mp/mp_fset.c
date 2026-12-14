@@ -48,7 +48,7 @@ uint32_t flags;
 
     /* Convert the page address to a buffer header. */
     pgaddr = *(void **)addrp;
-    bhp = (BH *)((u_int8_t *)pgaddr - SSZA(BH, buf));
+    bhp = (BH *)((uint8_t *)pgaddr - SSZA(BH, buf));
     pgno = bhp->pgno;
 
     /* If we have it exclusively then its already dirty. */
@@ -101,7 +101,7 @@ uint32_t flags;
         DB_ASSERT(env, *(void **)addrp != pgaddr || mvcc != atomic_read(&dbmfp->mfp->multiversion));
 
         pgaddr = *(void **)addrp;
-        bhp = (BH *)((u_int8_t *)pgaddr - SSZA(BH, buf));
+        bhp = (BH *)((uint8_t *)pgaddr - SSZA(BH, buf));
         DB_ASSERT(env, pgno == bhp->pgno);
         return (0);
     }
@@ -152,7 +152,7 @@ void *pgaddr;
 
     env = dbmfp->env;
     /* Convert the page address to a buffer header. */
-    bhp = (BH *)((u_int8_t *)pgaddr - SSZA(BH, buf));
+    bhp = (BH *)((uint8_t *)pgaddr - SSZA(BH, buf));
 
     if (F_ISSET(bhp, BH_DIRTY))
         dbmfp->mfp->file_written = 1;

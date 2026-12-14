@@ -255,7 +255,7 @@ int log;
     /* Copy the data. */
     while ((ret = __os_read(env, rfhp, buf, MEGABYTE, &nr)) == 0 && nr > 0) {
         if (backup != NULL && backup->write != NULL) {
-            if ((ret = backup->write(env->dbenv, gigs, off, (uint32_t)nr, (u_int8_t *)buf,
+            if ((ret = backup->write(env->dbenv, gigs, off, (uint32_t)nr, (uint8_t *)buf,
                                      handle)) != 0)
                 break;
         } else {

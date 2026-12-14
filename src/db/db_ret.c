@@ -60,7 +60,7 @@ uint32_t indx;
 		 */
         if (off == 0 || (size_t)off + sizeof(HEAPHDR) > pgsize)
             return (DB_PAGE_NOTFOUND);
-        hdr = (HEAPHDR *)((u_int8_t *)h + off);
+        hdr = (HEAPHDR *)((uint8_t *)h + off);
         /* Split records are copied out separately; skip the size check. */
         if (!F_ISSET(hdr, (HEAP_RECSPLIT | HEAP_RECFIRST)) &&
             (size_t)off + sizeof(HEAPHDR) + hdr->size > pgsize)
@@ -77,9 +77,9 @@ uint32_t indx;
 	 * from the header) and strictly before the end of the page.
 	 */
     off = inp[indx];
-    if ((size_t)((u_int8_t *)(inp + indx + 1) - (u_int8_t *)h) > pgsize)
+    if ((size_t)((uint8_t *)(inp + indx + 1) - (uint8_t *)h) > pgsize)
         return (DB_PAGE_NOTFOUND);
-    if ((size_t)off < (size_t)((u_int8_t *)(inp + NUM_ENT(h)) - (u_int8_t *)h) ||
+    if ((size_t)off < (size_t)((uint8_t *)(inp + NUM_ENT(h)) - (uint8_t *)h) ||
         (size_t)off >= pgsize)
         return (DB_PAGE_NOTFOUND);
 
@@ -98,10 +98,10 @@ uint32_t indx;
         prev = indx == 0 ? (db_indx_t)pgsize : inp[indx - 1];
         if ((size_t)prev > pgsize || off >= prev)
             return (DB_PAGE_NOTFOUND);
-        if (HPAGE_PTYPE((u_int8_t *)h + off) == H_OFFPAGE && (size_t)off + HOFFPAGE_SIZE > pgsize)
+        if (HPAGE_PTYPE((uint8_t *)h + off) == H_OFFPAGE && (size_t)off + HOFFPAGE_SIZE > pgsize)
             return (DB_PAGE_NOTFOUND);
         /* On-page H_KEYDATA/H_DUPLICATE: item must hold its header. */
-        if (HPAGE_PTYPE((u_int8_t *)h + off) != H_OFFPAGE &&
+        if (HPAGE_PTYPE((uint8_t *)h + off) != H_OFFPAGE &&
             (size_t)(prev - off) < HKEYDATA_SIZE(0))
             return (DB_PAGE_NOTFOUND);
         break;
@@ -149,7 +149,7 @@ uint32_t *memsize;
     HEAPHDR *hdr;
     HOFFPAGE ho;
     uint32_t len;
-    u_int8_t *hk;
+    uint8_t *hk;
     void *data;
 
     if (F_ISSET(dbt, DB_DBT_READONLY))
@@ -182,7 +182,7 @@ uint32_t *memsize;
         if (F_ISSET(hdr, (HEAP_RECSPLIT | HEAP_RECFIRST)))
             return (__heapc_gsplit(dbc, dbt, memp, memsize));
         len = hdr->size;
-        data = (u_int8_t *)hdr + sizeof(HEAPHDR);
+        data = (uint8_t *)hdr + sizeof(HEAPHDR);
         break;
     case P_LBTREE:
     case P_LDUP:
@@ -225,7 +225,7 @@ uint32_t *memsize;
 
     /* If returning a partial record, reset the length. */
     if (F_ISSET(dbt, DB_DBT_PARTIAL)) {
-        data = (u_int8_t *)data + dbt->doff;
+        data = (uint8_t *)data + dbt->doff;
         if (len > dbt->doff) {
             len -= dbt->doff;
             if (len > dbt->dlen)

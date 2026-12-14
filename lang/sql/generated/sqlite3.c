@@ -34650,7 +34650,7 @@ int getPersistentPragma(Btree *p, const char *pragma_name, char **value,
     Parse *pParse);
 int setPersistentPragma(Btree *p, const char *pragma_name, const char *value, 
     Parse *pParse);
-int encodeI64(u_int8_t *buf, i64 num);
+int encodeI64(uint8_t *buf, i64 num);
 int cleanPragmaCache(Btree *p);
 int getHostPort(const char *hpstr, char **host, u_int *port);
 int setRepVerboseFile(BtShared *pBt, DB_ENV *dbenv, const char *fname,
@@ -34695,7 +34695,7 @@ struct BtShared {
 	char *orig_name;
 	char *err_file;
 	char *err_msg;
-	u_int8_t fileid[DB_FILE_ID_LEN];
+	uint8_t fileid[DB_FILE_ID_LEN];
 	char *encrypt_pwd;
 	lsn_reset_t lsn_reset;
 	storage_mode_t dbStorage;
@@ -35296,7 +35296,7 @@ extern void __os_dirfree(ENV *env, char **namesp, int cnt);
 extern int __os_dirlist(ENV *env,
     const char *dir, int returndir, char ***namesp, int *cntp);
 extern int __os_exists (ENV *, const char *, int *);
-extern int __os_fileid(ENV *, const char *, int, u_int8_t *);
+extern int __os_fileid(ENV *, const char *, int, uint8_t *);
 extern int __os_mkdir (ENV *, const char *, int);
 extern int __os_unlink (ENV *, const char *, int);
 extern void __os_yield (ENV *, u_long, u_long);
@@ -35321,21 +35321,21 @@ typedef struct {
 /* Forward declarations for internal functions. */
 static int btreeCleanupCachedHandles(Btree *p, cleanup_mode_t cleanup);
 static int btreeCloseCursor(BtCursor *pCur, int removeList);
-static int btreeCompressInt(u_int8_t *buf, u_int64_t i);
+static int btreeCompressInt(uint8_t *buf, u_int64_t i);
 static int btreeConfigureDbHandle(Btree *p, int iTable, DB **dbpp);
 static int btreeCreateDataTable(Btree *, int, CACHED_DB **);
 static int btreeCreateSharedBtree(
-    Btree *, const char *, u_int8_t *, sqlite3 *, int, storage_mode_t);
+    Btree *, const char *, uint8_t *, sqlite3 *, int, storage_mode_t);
 static int btreeCreateTable(Btree *p, int *piTable, int flags);
 static void btreeHandleDbError(
     const DB_ENV *dbenv, const char *errpfx, const char *msg);
 static int btreeDbHandleIsLocked(CACHED_DB *cached_db);
 static int btreeDbHandleLock(Btree *p, CACHED_DB *cached_db);
 static int btreeDbHandleUnlock(Btree *p, CACHED_DB *cached_db);
-static int btreeDecompressInt(const u_int8_t *buf, u_int64_t *i);
+static int btreeDecompressInt(const uint8_t *buf, u_int64_t *i);
 static void btreeFreeSharedBtree(BtShared *p, int clear_cache);
 static int btreeGetSharedBtree(
-    BtShared **, u_int8_t *, sqlite3 *, storage_mode_t, int);
+    BtShared **, uint8_t *, sqlite3 *, storage_mode_t, int);
 static int btreeInvalidateHandleCache(Btree *p);
 static int btreeLoadBufferIntoTable(BtCursor *pCur);
 static int btreeMoveto(BtCursor *pCur,
@@ -36668,7 +36668,7 @@ int btreeUpdateBtShared(Btree *p, int needLock)
 {
 	BtShared *pBt, *next_bt;
 	sqlite3_mutex *mutexOpen;
-	u_int8_t new_fileid[DB_FILE_ID_LEN];
+	uint8_t new_fileid[DB_FILE_ID_LEN];
 	char *filename;
 	int rc, ret;
 
@@ -37118,7 +37118,7 @@ err:	if (rc != SQLITE_OK || ret != 0) {
 
 static int btreeGetSharedBtree(
     BtShared **ppBt,
-    u_int8_t *fileid,
+    uint8_t *fileid,
     sqlite3 *db,
     storage_mode_t store,
     int vfsFlags)
@@ -37174,7 +37174,7 @@ static int btreeGetSharedBtree(
 static int btreeCreateSharedBtree(
     Btree *p,
     const char *zFilename,
-    u_int8_t *fileid,
+    uint8_t *fileid,
     sqlite3 *db,
     int flags,
     storage_mode_t store)
@@ -37286,7 +37286,7 @@ SQLITE_PRIVATE int sqlite3BtreeOpen(
 	int rc;
 	sqlite3_mutex *mutexOpen;
 	storage_mode_t store;
-	u_int8_t fileid[DB_FILE_ID_LEN];
+	uint8_t fileid[DB_FILE_ID_LEN];
 	char *filename;
 
 	log_msg(LOG_VERBOSE, "sqlite3BtreeOpen(%s, %p, %p, %u, %u)", zFilename,
@@ -39681,9 +39681,9 @@ SQLITE_PRIVATE int sqlite3BtreeKey(BtCursor *pCur, u32 offset, u32 amt, void *pB
 	/* The rowid part of the key in an index is stored in the
 	 * data part of the cursor.*/
 	if (pCur->isDupIndex)
-		memcpy(pBuf, (u_int8_t *)pCur->index.data + offset, amt);
+		memcpy(pBuf, (uint8_t *)pCur->index.data + offset, amt);
 	else
-		memcpy(pBuf, (u_int8_t *)pCur->key.data + offset, amt);
+		memcpy(pBuf, (uint8_t *)pCur->key.data + offset, amt);
 	return SQLITE_OK;
 }
 
@@ -39706,7 +39706,7 @@ SQLITE_PRIVATE int sqlite3BtreeData(BtCursor *pCur, u32 offset, u32 amt, void *p
 		return rc;
 
 	assert(pCur->eState == CURSOR_VALID);
-	memcpy(pBuf, (u_int8_t *)pCur->data.data + offset, amt);
+	memcpy(pBuf, (uint8_t *)pCur->data.data + offset, amt);
 	return SQLITE_OK;
 }
 
@@ -41075,7 +41075,7 @@ SQLITE_PRIVATE int sqlite3BtreePutData(BtCursor *pCur, u32 offset, u32 amt, void
 	assert(pDbc);
 
 	rc = SQLITE_OK;
-	memcpy((u_int8_t *)pCur->data.data + offset, z, amt);
+	memcpy((uint8_t *)pCur->data.data + offset, z, amt);
 
 	memset(&pdata, 0, sizeof(DBT));
 	pdata.data = (void *)z;
@@ -42196,7 +42196,7 @@ extern int __db_isbigendian(void);
 #define	CMP_INT_4BYTE_MASK 0x0F
 #define	CMP_INT_5BYTE_MASK 0x07
 
-static const u_int8_t __dbsql_marshaled_int_size[] = {
+static const uint8_t __dbsql_marshaled_int_size[] = {
 	0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
 	0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
 	0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
@@ -42242,14 +42242,14 @@ static const u_int8_t __dbsql_marshaled_int_size[] = {
  *
  * An exact copy of __db_compress_int
  */
-static int btreeCompressInt(u_int8_t *buf, u_int64_t i)
+static int btreeCompressInt(uint8_t *buf, u_int64_t i)
 {
 	if (i <= CMP_INT_1BYTE_MAX) {
 		/* no swapping for one byte value */
-		buf[0] = (u_int8_t)i;
+		buf[0] = (uint8_t)i;
 		return 1;
 	} else {
-		u_int8_t *p = (u_int8_t*)&i;
+		uint8_t *p = (uint8_t*)&i;
 		if (i <= CMP_INT_2BYTE_MAX) {
 			i -= CMP_INT_1BYTE_MAX + 1;
 			if (__db_isbigendian() != 0) {
@@ -42397,15 +42397,15 @@ static int btreeCompressInt(u_int8_t *buf, u_int64_t i)
  *
  * An exact copy of __db_decompress_int
  */
-static int btreeDecompressInt(const u_int8_t *buf, u_int64_t *i)
+static int btreeDecompressInt(const uint8_t *buf, u_int64_t *i)
 {
 	int len;
 	u_int64_t tmp;
-	u_int8_t *p;
-	u_int8_t c;
+	uint8_t *p;
+	uint8_t c;
 
 	tmp = 0;
-	p = (u_int8_t*)&tmp;
+	p = (uint8_t*)&tmp;
 	c = buf[0];
 	len = __dbsql_marshaled_int_size[c];
 
@@ -44287,8 +44287,8 @@ extern u8 getBoolean(const char *);
 extern int __os_exists (ENV *, const char *, int *);
 extern int __os_unlink (ENV *, const char *, int);
 extern int __os_mkdir (ENV *, const char *, int);
-extern void __db_chksum (void *, u_int8_t *, size_t, u_int8_t *, u_int8_t *);
-extern int __db_check_chksum (ENV *, void *, DB_CIPHER *, u_int8_t *, void *,
+extern void __db_chksum (void *, uint8_t *, size_t, uint8_t *, uint8_t *);
+extern int __db_check_chksum (ENV *, void *, DB_CIPHER *, uint8_t *, void *,
     size_t, int);
 extern int __env_ref_get (DB_ENV *, uint32_t *);
 
@@ -45415,7 +45415,7 @@ static void removeCorruptedRecords(Btree *p, int *corrupted, int num_corrupted,
 	if (sqlite3OsRead(pragma_file, buf, HDR_SIZE, 0) != SQLITE_OK)
 		goto err;
 	__db_chksum(
-	    NULL, (u_int8_t *)&buf[4], HDR_SIZE - 4, NULL, (u_int8_t *)buf);
+	    NULL, (uint8_t *)&buf[4], HDR_SIZE - 4, NULL, (uint8_t *)buf);
 	sqlite3OsWrite(pragma_file, buf, HDR_SIZE, 0);
 
 err:	return;
@@ -45426,7 +45426,7 @@ static int insertPragmaIntoFile(Btree *p, u32 pragma_index,
 {
 	unsigned char buf[BT_MAX_PATH], *data;
 	int ret, rc;
-	u_int8_t pragma_version[12];
+	uint8_t pragma_version[12];
 	u8 corrupted;
 	u32 int_value, size;
 

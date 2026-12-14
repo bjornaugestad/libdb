@@ -125,7 +125,7 @@ typedef struct __txn_detail {
 					   of DB_TXNs reffing this struct */
     /* TXN_XA_{ACTIVE, DEADLOCKED, IDLE, PREPARED, ROLLEDBACK} */
     uint32_t xa_br_status;     /* status of XA branch */
-    u_int8_t gid[DB_GID_SIZE]; /* global transaction id */
+    uint8_t gid[DB_GID_SIZE]; /* global transaction id */
     uint32_t bqual;            /* bqual_length from XID */
     uint32_t gtrid;            /* gtrid_length from XID */
     int32_t format;            /* XA format */
@@ -320,7 +320,7 @@ struct __db_commit_info {
 struct __txn_logrec {
     STAILQ_ENTRY(__txn_logrec) links; /* Linked list. */
 
-    u_int8_t data[1]; /* Log record. */
+    uint8_t data[1]; /* Log record. */
 };
 
 /*

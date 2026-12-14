@@ -665,7 +665,7 @@ int fl_locked;
     ENV *env;
     db_pgno_t pgno;
     uint32_t *fidp, type;
-    u_int8_t *ptr;
+    uint8_t *ptr;
     char *fname, *dname, *p, namebuf[26];
     const char *mode, *status;
 
@@ -745,7 +745,7 @@ int fl_locked;
         memcpy(&pgno, ptr, sizeof(db_pgno_t));
         fidp = (uint32_t *)(ptr + sizeof(db_pgno_t));
         type = *(uint32_t *)(ptr + sizeof(db_pgno_t) + DB_FILE_ID_LEN);
-        (void)__dbreg_get_name_locked(lt->env, (u_int8_t *)fidp, &fname, &dname, fl_locked);
+        (void)__dbreg_get_name_locked(lt->env, (uint8_t *)fidp, &fname, &dname, fl_locked);
         if (fname == NULL && dname == NULL)
             __db_msgadd(env, mbp, "(%lx %lx %lx %lx %lx) ", (u_long)fidp[0], (u_long)fidp[1],
                         (u_long)fidp[2], (u_long)fidp[3], (u_long)fidp[4]);

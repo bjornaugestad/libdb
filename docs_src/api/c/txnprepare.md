@@ -9,7 +9,7 @@ source: docs/api_reference/C/txnprepare.html
 #include <db.h>
 
 int
-DB_TXN->prepare(DB_TXN *tid, u_int8_t gid[DB_GID_SIZE]);  
+DB_TXN->prepare(DB_TXN *tid, uint8_t gid[DB_GID_SIZE]);  
 ```
 
 The `DB_TXN->prepare()` method initiates the beginning of a two-phase commit.

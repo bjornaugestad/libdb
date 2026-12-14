@@ -27,9 +27,9 @@
  * (constant) offset __REP_UPDATE_SIZE in the buffer.
  */
 typedef struct {
-    u_int8_t *buf;     /* Buffer base address. */
+    uint8_t *buf;     /* Buffer base address. */
     uint32_t size;     /* Total allocated buffer size. */
-    u_int8_t *fillptr; /* Pointer to first unused space. */
+    uint8_t *fillptr; /* Pointer to first unused space. */
     uint32_t count;    /* Number of entries currently in list. */
     uint32_t version;  /* Rep version of marshaled format. */
 } FILE_LIST_CTX;
@@ -49,7 +49,7 @@ static int __rep_filedone __P((ENV *, DB_THREAD_INFO *ip, int, REP *, __rep_file
 static int __rep_find_dbs(ENV *, FILE_LIST_CTX *);
 static FILE_WALK_FN __rep_find_inmem;
 static int __rep_get_fileinfo __P((ENV *, const char *, const char *, __rep_fileinfo_args *,
-                                   u_int8_t *));
+                                   uint8_t *));
 static int __rep_get_file_list __P((ENV *, DB_FH *, uint32_t, uint32_t *, DBT *));
 static int __rep_is_replicated_db(const char *, const char *);
 static int __rep_log_setup __P((ENV *, REP *, uint32_t, uint32_t, DB_LSN *));
@@ -66,9 +66,9 @@ static FILE_WALK_FN __rep_remove_file;
 static int __rep_remove_logs(ENV *);
 static int __rep_remove_nimdbs(ENV *);
 static int __rep_rollback(ENV *, DB_LSN *);
-static int __rep_unlink_by_list __P((ENV *, uint32_t, u_int8_t *, uint32_t, uint32_t));
+static int __rep_unlink_by_list __P((ENV *, uint32_t, uint8_t *, uint32_t, uint32_t));
 static FILE_WALK_FN __rep_unlink_file;
-static int __rep_walk_filelist __P((ENV *, uint32_t, u_int8_t *, uint32_t, uint32_t, FILE_WALK_FN *,
+static int __rep_walk_filelist __P((ENV *, uint32_t, uint8_t *, uint32_t, uint32_t, FILE_WALK_FN *,
                                     void *));
 static int __rep_walk_dir __P((ENV *, const char *, const char *, FILE_LIST_CTX *));
 static int __rep_write_page __P((ENV *, DB_THREAD_INFO *, REP *, __rep_fileinfo_args *));
@@ -273,7 +273,7 @@ FILE_LIST_CTX *context;
     __rep_fileinfo_args tmpfp;
     size_t avail, len;
     int cnt, first_file, i, ret;
-    u_int8_t uid[DB_FILE_ID_LEN];
+    uint8_t uid[DB_FILE_ID_LEN];
     char *file, **names, *subdb;
 
     if (dir == NULL) {
@@ -451,7 +451,7 @@ static int __rep_get_fileinfo(env, file, subdb, rfp, uid)
 ENV *env;
 const char *file, *subdb;
 __rep_fileinfo_args *rfp;
-u_int8_t *uid;
+uint8_t *uid;
 {
     DB *dbp;
     DBC *dbc;
@@ -546,7 +546,7 @@ DBT *rec;
     DB_REP *db_rep;
     REP *rep;
     int ret, t_ret;
-    u_int8_t *next;
+    uint8_t *next;
     void *msgfree;
 
     db_rep = env->rep_handle;
@@ -626,7 +626,7 @@ DB *dbp;
     size_t len, msgsz;
     uint32_t bulkflags, use_bulk;
     int opened, ret, t_ret;
-    u_int8_t *buf;
+    uint8_t *buf;
 
     dblp = env->lg_handle;
     db_rep = env->rep_handle;
@@ -844,7 +844,7 @@ DB_LSN *lsn;
     DB_LSN verify_lsn;
     int clientdb_locked, *origbuf, ret;
     uint32_t count, size;
-    u_int8_t *end, *next;
+    uint8_t *end, *next;
 
     db_rep = env->rep_handle;
     rep = db_rep->region;
@@ -868,7 +868,7 @@ DB_LSN *lsn;
     if ((ret = __rep_update_unmarshal(env, rp->rep_version, &rup, rec->data, rec->size, &next)) !=
         0)
         return (ret);
-    DB_ASSERT(env, next == FIRST_FILE_PTR((u_int8_t *)rec->data));
+    DB_ASSERT(env, next == FIRST_FILE_PTR((uint8_t *)rec->data));
 
     /*
 	 * If we're doing an abbreviated internal init, it's because we found a
@@ -881,7 +881,7 @@ DB_LSN *lsn;
 	 */
     if (F_ISSET(rep, REP_F_ABBREVIATED)) {
         count = rup->num_files;
-        end = &((u_int8_t *)rec->data)[rec->size];
+        end = &((uint8_t *)rec->data)[rec->size];
         size = (uint32_t)(end - next);
         if ((ret = __rep_walk_filelist(env, rp->rep_version, next, size, count, __rep_find_inmem,
                                        NULL)) == 0) {
@@ -1004,7 +1004,7 @@ DB_LSN *lsn;
             goto err;
         else
             rep->originfo_off = R_OFFSET(infop, origbuf);
-        memcpy(R_ADDR(infop, rep->originfo_off), FIRST_FILE_PTR((u_int8_t *)rec->data),
+        memcpy(R_ADDR(infop, rep->originfo_off), FIRST_FILE_PTR((uint8_t *)rec->data),
                rep->infolen);
     }
 
@@ -1450,7 +1450,7 @@ DBT *rec;
     __rep_control_args tmprp;
     __rep_bulk_args b_args;
     int ret;
-    u_int8_t *p, *ep;
+    uint8_t *p, *ep;
 
     /*
 	 * We're going to be modifying the rp LSN contents so make
@@ -1462,7 +1462,7 @@ DBT *rec;
     memcpy(&tmprp, rp, sizeof(tmprp));
     tmprp.rectype = REP_PAGE;
     ret = 0;
-    for (ep = (u_int8_t *)rec->data + rec->size, p = (u_int8_t *)rec->data; p < ep;) {
+    for (ep = (uint8_t *)rec->data + rec->size, p = (uint8_t *)rec->data; p < ep;) {
         /*
 		 * First thing in the buffer is the length.  Then the LSN
 		 * of this page, then the page info itself.
@@ -2276,7 +2276,7 @@ REP *rep;
     __rep_fileinfo_args *curinfo, *rfp, rf;
     __rep_fileinfo_v6_args *rfpv6;
     int *curbuf, ret;
-    u_int8_t *buf, *info_ptr, lrbuf[__REP_LOGREQ_SIZE], *nextinfo;
+    uint8_t *buf, *info_ptr, lrbuf[__REP_LOGREQ_SIZE], *nextinfo;
     size_t len, msgsz;
     void *rffree;
 
@@ -2331,7 +2331,7 @@ REP *rep;
         } else
             rep->curinfo_off = R_OFFSET(infop, curbuf);
         /* Copy fileinfo basic structure into curinfo. */
-        memcpy(R_ADDR(infop, rep->curinfo_off), (u_int8_t *)rfp, sizeof(__rep_fileinfo_args));
+        memcpy(R_ADDR(infop, rep->curinfo_off), (uint8_t *)rfp, sizeof(__rep_fileinfo_args));
         /* Set up curinfo pointers to the various DBT data fields. */
         GET_CURINFO(rep, infop, curinfo);
         /* Copy uid and info DBT data from originfo buffer. */
@@ -2576,7 +2576,7 @@ uint32_t gapflags;
     size_t len, msgsz;
     uint32_t flags;
     int alloc, master, ret;
-    u_int8_t *buf;
+    uint8_t *buf;
 
     infop = env->reginfo;
     ret = 0;
@@ -2723,15 +2723,15 @@ __rep_fileinfo_args *rfpsrc, **rfpp;
 	 * to their space and copy the data itself as well.
 	 */
     memcpy(rfp, rfpsrc, sizeof(__rep_fileinfo_args));
-    uidp = (u_int8_t *)rfp + sizeof(__rep_fileinfo_args);
+    uidp = (uint8_t *)rfp + sizeof(__rep_fileinfo_args);
     rfp->uid.data = uidp;
     memcpy(uidp, rfpsrc->uid.data, rfpsrc->uid.size);
 
-    infop = (u_int8_t *)uidp + rfpsrc->uid.size;
+    infop = (uint8_t *)uidp + rfpsrc->uid.size;
     rfp->info.data = infop;
     memcpy(infop, rfpsrc->info.data, rfpsrc->info.size);
 
-    dirp = (u_int8_t *)infop + rfpsrc->info.size;
+    dirp = (uint8_t *)infop + rfpsrc->info.size;
     if (rfpsrc->dir.size > 0) {
         rfp->dir.data = dirp;
         memcpy(dirp, rfpsrc->dir.data, rfpsrc->dir.size);
@@ -2978,7 +2978,7 @@ ENV *env;
     char *allocated_dir, *dir, *init_name;
     size_t cnt;
     uint32_t dbtvers, fvers, zero;
-    u_int8_t *next;
+    uint8_t *next;
     int ret, t_ret;
 
     allocated_dir = NULL;
@@ -3225,7 +3225,7 @@ out:
 static int __rep_unlink_by_list(env, version, files, size, count)
 ENV *env;
 uint32_t version;
-u_int8_t *files;
+uint8_t *files;
 uint32_t size;
 uint32_t count;
 {
@@ -3299,7 +3299,7 @@ void *unused;
 static int __rep_walk_filelist(env, version, files, size, count, fn, arg)
 ENV *env;
 uint32_t version;
-u_int8_t *files;
+uint8_t *files;
 uint32_t size;
 uint32_t count;
 FILE_WALK_FN *fn;
@@ -3307,7 +3307,7 @@ void *arg;
 {
     __rep_fileinfo_args *rfp, rf;
     __rep_fileinfo_v6_args *rfpv6;
-    u_int8_t *next;
+    uint8_t *next;
     int ret;
     void *rffree;
 

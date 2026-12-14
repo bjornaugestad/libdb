@@ -715,7 +715,7 @@ struct __db_rep {
     DB *lsn_db; /* (Replicated) LSN history database. */
 
     REP *region;    /* In memory structure. */
-    u_int8_t *bulk; /* Shared memory bulk area. */
+    uint8_t *bulk; /* Shared memory bulk area. */
 
 #define DBREP_DIAG_FILES 2
     DB_FH *diagfile[DBREP_DIAG_FILES]; /* Diag files fhp. */
@@ -831,7 +831,7 @@ struct __db_rep {
     /*
 	 * Membership list restored from init file after crash during internal init.
 	 */
-    u_int8_t *restored_list;
+    uint8_t *restored_list;
     size_t restored_list_length;
 
     /* Application's message dispatch call-back function. */
@@ -1038,7 +1038,7 @@ typedef struct {
  * doesn't exist everywhere.
  */
 typedef struct {
-    u_int8_t *addr;     /* Address of bulk buffer. */
+    uint8_t *addr;     /* Address of bulk buffer. */
     roff_t *offp;       /* Ptr to current offset into buffer. */
     uint32_t len;       /* Bulk buffer length. */
     uint32_t type;      /* Item type in buffer (log, page). */

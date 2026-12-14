@@ -71,7 +71,7 @@ int encrypted;
     int subdb, t_ret, ret;
     size_t n;
     char *real_name;
-    u_int8_t fileid[DB_FILE_ID_LEN], mbuf[DBMETASIZE];
+    uint8_t fileid[DB_FILE_ID_LEN], mbuf[DBMETASIZE];
     void *pagep;
 
     dbp = NULL;

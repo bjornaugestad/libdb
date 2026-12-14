@@ -157,7 +157,7 @@ static void lm_env_open(void)
  *	drives that coalescing code, so the tier uses them rather than opaque
  *	blobs.
  */
-static void lm_obj(DBT *dbt, DB_LOCK_ILOCK *ilock, u_int8_t fileid, db_pgno_t pgno, uint32_t type)
+static void lm_obj(DBT *dbt, DB_LOCK_ILOCK *ilock, uint8_t fileid, db_pgno_t pgno, uint32_t type)
 {
     memset(ilock, 0, sizeof(*ilock));
     memset(ilock->fileid, fileid, DB_FILE_ID_LEN);

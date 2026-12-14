@@ -109,7 +109,7 @@ int *putp;
     DBT ddbt, ldbt;
     DB_MPOOLFILE *mpf;
     db_indx_t indx, len, off, tlen, top;
-    u_int8_t *hk, type;
+    uint8_t *hk, type;
     uint32_t *countp;
     int ret;
 
@@ -202,7 +202,7 @@ reinit:
                 ldbt.data = p;
                 ldbt.size = P_OVERHEAD(dbp);
                 ldbt.size += p->entries * sizeof(db_indx_t);
-                ddbt.data = (u_int8_t *)p + HOFFSET(p);
+                ddbt.data = (uint8_t *)p + HOFFSET(p);
                 ddbt.size = dbp->pgsize - HOFFSET(p);
                 if ((ret = __db_pg_init_log(dbp, dbc->txn, &LSN(p), 0, p->pgno, &ldbt, &ddbt)) != 0)
                     return (ret);

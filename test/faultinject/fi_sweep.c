@@ -135,7 +135,7 @@ int *heldp;
     DBT key, data, pkey, skey;
     void *bulk = NULL;
     void *ptr;
-    u_int8_t gid[DB_GID_SIZE];
+    uint8_t gid[DB_GID_SIZE];
     int i, ret, t_ret;
     char kbuf[32], vbuf[64];
     DB_BTREE_STAT *bstat = NULL;

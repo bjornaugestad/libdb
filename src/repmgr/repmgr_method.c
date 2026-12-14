@@ -22,7 +22,7 @@ struct response_wait {
 static int addr_chk(const ENV *, const char *, u_int);
 static void adjust_bulk_response(ENV *, DBT *);
 static int bad_callback_method(DB_CHANNEL *, const char *);
-static void copy_body(u_int8_t *, REPMGR_IOVECS *);
+static void copy_body(uint8_t *, REPMGR_IOVECS *);
 static int get_shared_netaddr(ENV *, int, repmgr_netaddr_t *);
 static int establish_connection(ENV *, int, REPMGR_CONNECTION **);
 static int get_channel_connection(CHANNEL *, REPMGR_CONNECTION **);
@@ -31,7 +31,7 @@ static int join_group_at_site(ENV *, repmgr_netaddr_t *);
 static int kick_blockers(ENV *, REPMGR_CONNECTION *, void *);
 static int make_request_conn __P((ENV *, repmgr_netaddr_t *, REPMGR_CONNECTION **));
 static int set_local_site(DB_SITE *, uint32_t);
-static int read_own_msg __P((ENV *, REPMGR_CONNECTION *, uint32_t *, u_int8_t **, size_t *));
+static int read_own_msg __P((ENV *, REPMGR_CONNECTION *, uint32_t *, uint8_t **, size_t *));
 static int refresh_site(DB_SITE *);
 static int __repmgr_await_threads(ENV *);
 static int __repmgr_build_data_out __P((ENV *, DBT *, uint32_t, __repmgr_msg_metadata_args *,
@@ -1346,7 +1346,7 @@ uint32_t nmsg;
 {
     REPMGR_MESSAGE *msg;
     size_t align, bodysize, structsize;
-    u_int8_t *membase;
+    uint8_t *membase;
     int ret;
 
     align = sizeof(double);
@@ -1384,7 +1384,7 @@ uint32_t nmsg;
  * assumed to have the first slot reserved for a message header, and we skip
  * that part.
  */
-static void copy_body(membase, iovecs) u_int8_t *membase;
+static void copy_body(membase, iovecs) uint8_t *membase;
 REPMGR_IOVECS *iovecs;
 {
     size_t sz;
@@ -1739,7 +1739,7 @@ DBT *response;
 	 * a length, so "n" ends up as the number of uint32_t words we (might)
 	 * need to shuffle, below.
 	 */
-    p = (uint32_t *)((u_int8_t *)response->data + response->size - sizeof(uint32_t));
+    p = (uint32_t *)((uint8_t *)response->data + response->size - sizeof(uint32_t));
     for (n = 1; *p != (uint32_t)-1; p -= 2) {
         DB_ASSERT(env, p > (uint32_t *)response->data);
         p[0] = ntohl(p[0]);
@@ -1752,7 +1752,7 @@ DBT *response;
 	 * shuffle them to the end of the buffer.
 	 */
     if (F_ISSET(response, DB_DBT_USERMEM))
-        memmove((u_int8_t *)response->data + response->ulen - n * sizeof(uint32_t), p,
+        memmove((uint8_t *)response->data + response->ulen - n * sizeof(uint32_t), p,
                 n * sizeof(uint32_t));
     else
         response->ulen = response->size;
@@ -1778,7 +1778,7 @@ uint32_t flags;
     REPMGR_IOVECS iovecs, *iovecsp;
     DBT *dbt;
     __repmgr_msg_hdr_args msg_hdr;
-    u_int8_t msg_hdr_buf[__REPMGR_MSG_HDR_SIZE], *msg_hdr_buf_p;
+    uint8_t msg_hdr_buf[__REPMGR_MSG_HDR_SIZE], *msg_hdr_buf_p;
     size_t sz;
     int alloc, ret;
 
@@ -1814,7 +1814,7 @@ uint32_t flags;
 		 * Set buffer pointer to space we "know" build_data_out reserved
 		 * for us.
 		 */
-        msg_hdr_buf_p = (u_int8_t *)iovecsp->vectors[0].iov_base;
+        msg_hdr_buf_p = (uint8_t *)iovecsp->vectors[0].iov_base;
         msg_hdr.type = REPMGR_APP_RESPONSE;
         APP_RESP_TAG(msg_hdr) = channel->meta->tag;
         APP_RESP_BUFFER_SIZE(msg_hdr) = (uint32_t)(iovecsp->total_bytes - __REPMGR_MSG_HDR_SIZE);
@@ -1890,7 +1890,7 @@ REPMGR_IOVECS **iovecsp;
 {
     REPMGR_IOVECS *iovecs;
     __repmgr_msg_hdr_args msg_hdr;
-    u_int8_t *msg_hdr_buf;
+    uint8_t *msg_hdr_buf;
     int ret;
 
     if ((ret = __repmgr_build_data_out(env, msg, nmsg, meta, &iovecs)) != 0)
@@ -1902,7 +1902,7 @@ REPMGR_IOVECS **iovecsp;
 	 * of the message.  The header buffer area is of course pointed to by
 	 * the first of the io vectors.
 	 */
-    msg_hdr_buf = (u_int8_t *)iovecs->vectors[0].iov_base;
+    msg_hdr_buf = (uint8_t *)iovecs->vectors[0].iov_base;
     msg_hdr.type = REPMGR_APP_MESSAGE;
     APP_MSG_BUFFER_SIZE(msg_hdr) = (uint32_t)(iovecs->total_bytes - __REPMGR_MSG_HDR_SIZE);
     APP_MSG_SEGMENT_COUNT(msg_hdr) = nmsg;
@@ -1925,7 +1925,7 @@ REPMGR_IOVECS **iovecsp;
 {
     REPMGR_IOVECS *iovecs;
     uint32_t *bulk_base, *bulk_ptr, i, n;
-    u_int8_t *membase, *meta_buf, *msg_hdr_buf, *p, *pad;
+    uint8_t *membase, *meta_buf, *msg_hdr_buf, *p, *pad;
     void *inc_p;
     size_t align, bulk_area_sz, memsize, segments, sz, offset;
     int ret;
@@ -1954,7 +1954,7 @@ REPMGR_IOVECS **iovecsp;
         p = msg[i].data;
         p = &p[msg[i].size];
         inc_p = ALIGNP_INC(p, align);
-        if ((u_int8_t *)inc_p > p)
+        if ((uint8_t *)inc_p > p)
             n++;
     }
 
@@ -2021,9 +2021,9 @@ REPMGR_IOVECS **iovecsp;
 
         p = &p[sz];
         inc_p = ALIGNP_INC(p, align);
-        if ((u_int8_t *)inc_p > p) {
+        if ((uint8_t *)inc_p > p) {
             DB_ASSERT(env, n > 0);
-            sz = (size_t)((u_int8_t *)inc_p - p);
+            sz = (size_t)((uint8_t *)inc_p - p);
             DB_ASSERT(env, sz <= align);
             __repmgr_add_buffer(iovecs, pad, sz);
             offset += sz;
@@ -2242,7 +2242,7 @@ repmgr_netaddr_t *addrp;
     repmgr_netaddr_t addr, myaddr;
     __repmgr_gm_fwd_args fwd;
     __repmgr_site_info_args site_info;
-    u_int8_t *p, *response_buf, siteinfo_buf[MAX_MSG_BUF];
+    uint8_t *p, *response_buf, siteinfo_buf[MAX_MSG_BUF];
     char host_buf[MAXHOSTNAMELEN + 1], *host;
     uint32_t gen, type;
     size_t len;
@@ -2343,11 +2343,11 @@ static int read_own_msg(env, conn, typep, bufp, lenp)
 ENV *env;
 REPMGR_CONNECTION *conn;
 uint32_t *typep;
-u_int8_t **bufp;
+uint8_t **bufp;
 size_t *lenp;
 {
     __repmgr_msg_hdr_args msg_hdr;
-    u_int8_t *buf;
+    uint8_t *buf;
     uint32_t type;
     size_t size;
     int ret;
@@ -2859,7 +2859,7 @@ DB_SITE *dbsite;
     REPMGR_CONNECTION *conn;
     repmgr_netaddr_t addr;
     __repmgr_site_info_args site_info;
-    u_int8_t *response_buf, siteinfo_buf[MAX_MSG_BUF];
+    uint8_t *response_buf, siteinfo_buf[MAX_MSG_BUF];
     size_t len;
     uint32_t type;
     int master, ret, t_ret;

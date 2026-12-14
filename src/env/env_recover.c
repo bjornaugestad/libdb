@@ -287,7 +287,7 @@ uint32_t flags;
         if (rectype != DB___txn_recycle)
             LOGCOPY_32(env, &rectype, data.data);
         /* txnid is after rectype, which is a u_int32. */
-        LOGCOPY_32(env, &txnid, (u_int8_t *)data.data + sizeof(uint32_t));
+        LOGCOPY_32(env, &txnid, (uint8_t *)data.data + sizeof(uint32_t));
 
         if (txnid != 0)
             break;
@@ -329,7 +329,7 @@ uint32_t flags;
     if (hi_txn != 0)
         do {
             /* txnid is after rectype, which is a u_int32. */
-            LOGCOPY_32(env, &txnid, (u_int8_t *)data.data + sizeof(uint32_t));
+            LOGCOPY_32(env, &txnid, (uint8_t *)data.data + sizeof(uint32_t));
 
             if (txnid != 0)
                 break;

@@ -13,7 +13,7 @@ DB_ENV->get_backup_callbacks(DB_ENV,
                           const char *target, void **handle),
         int (**write_func)(DB_ENV *, uint32_t offset_gbytes, 
                            uint32_t offset_bytes, uint32_t size, 
-                           u_int8_t *buf, void *handle),
+                           uint8_t *buf, void *handle),
         int (**close_func)(DB_ENV *, const char *dbname, void *handle));  
 ```
 

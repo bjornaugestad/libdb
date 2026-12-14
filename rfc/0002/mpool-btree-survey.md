@@ -266,7 +266,7 @@ victim is reused in place (`p = bhp; goto found;`, lines 660–666).
 563:	roff_t		td_off;		/* MVCC: creating TXN_DETAIL offset. */
 564:	SH_CHAIN_ENTRY	vc;		/* MVCC: version chain. */
 ...
-571:	DB_ALIGN8	u_int8_t buf[1];	/* Variable length data. */
+571:	DB_ALIGN8	uint8_t buf[1];	/* Variable length data. */
 572: };
 ```
 

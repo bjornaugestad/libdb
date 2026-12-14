@@ -22738,24 +22738,24 @@ fi
 
 # We look for fixed-size variants of u_char, u_short, u_int, u_long as well.
 
-ac_fn_c_check_type "$LINENO" "u_int8_t" "ac_cv_type_u_int8_t" "$db_includes
+ac_fn_c_check_type "$LINENO" "uint8_t" "ac_cv_type_uint8_t" "$db_includes
 "
-if test "x$ac_cv_type_u_int8_t" = xyes
+if test "x$ac_cv_type_uint8_t" = xyes
 then :
 
 else case e in #(
   e)
 	case "1" in
 	"$ac_cv_sizeof_unsigned_int")
-		u_int8_decl="typedef unsigned int u_int8_t;";;
+		u_int8_decl="typedef unsigned int uint8_t;";;
 	"$ac_cv_sizeof_unsigned_char")
-		u_int8_decl="typedef unsigned char u_int8_t;";;
+		u_int8_decl="typedef unsigned char uint8_t;";;
 	"$ac_cv_sizeof_unsigned_short")
-		u_int8_decl="typedef unsigned short u_int8_t;";;
+		u_int8_decl="typedef unsigned short uint8_t;";;
 	"$ac_cv_sizeof_unsigned_long")
-		u_int8_decl="typedef unsigned long u_int8_t;";;
+		u_int8_decl="typedef unsigned long uint8_t;";;
 	"$ac_cv_sizeof_unsigned_long_long")
-		u_int8_decl="typedef unsigned long long u_int8_t;";;
+		u_int8_decl="typedef unsigned long long uint8_t;";;
 	*)
 		if test "" != "notfatal"; then
 			as_fn_error $? "No unsigned 1-byte integral type" "$LINENO" 5

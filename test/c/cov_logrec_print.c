@@ -647,7 +647,7 @@ static void diagnostic_and_prepare(dbenv) DB_ENV *dbenv;
     DB_TXN *txn;
     DBT key, data, rec;
     DB_LSN lsn;
-    u_int8_t gid[DB_GID_SIZE];
+    uint8_t gid[DB_GID_SIZE];
     int i;
 
     /* --- DIAGNOSTIC records: __db_debug. */

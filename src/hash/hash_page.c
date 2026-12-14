@@ -466,7 +466,7 @@ uint32_t key_type, data_type;
     u_int16_t n, indx;
     db_indx_t *inp;
     uint32_t ksize, dsize, increase, distance;
-    u_int8_t *offset;
+    uint8_t *offset;
     int i;
 
     dbp = dbc->dbp;
@@ -526,7 +526,7 @@ uint32_t key_type, data_type;
 		 * dynamically calculate the item size.
 		 * An item in this example is a key/data pair.
 		 */
-        offset = (u_int8_t *)p + HOFFSET(p);
+        offset = (uint8_t *)p + HOFFSET(p);
         if (indx == 0)
             distance = dbp->pgsize - HOFFSET(p);
         else
@@ -621,7 +621,7 @@ db_indx_t *indx;
     db_pgno_t pgno;
     int i, n, res, ret;
     uint32_t tlen;
-    u_int8_t *hk;
+    uint8_t *hk;
 
     dbp = dbc->dbp;
     n = NUM_ENT(p);
@@ -692,7 +692,7 @@ db_indx_t *indxp;
     db_indx_t indx;
     db_pgno_t off_pgno, koff_pgno;
     uint32_t base, itemlen, lim, off_len;
-    u_int8_t *entry;
+    uint8_t *entry;
     int res, ret;
     void *data;
 
@@ -992,7 +992,7 @@ PAGE *ppg;
     db_pgno_t chg_pgno, pgno, tmp_pgno;
     uint32_t data_type, key_type, order;
     int ret, t_ret;
-    u_int8_t *hk;
+    uint8_t *hk;
 
     dbp = dbc->dbp;
     mpf = dbp->mpf;
@@ -1297,7 +1297,7 @@ uint32_t newtype;
     uint32_t dup_flag, len, memsize, newlen, oldtype, type;
     char tmp_ch;
     int beyond_eor, is_big, is_plus, ret, i, found, t_ret;
-    u_int8_t *beg, *dest, *end, *hk, *src;
+    uint8_t *beg, *dest, *end, *hk, *src;
     void *memp;
 
     /*
@@ -1476,11 +1476,11 @@ uint32_t newtype;
                     return (ret);
                 memp = tdata.data;
                 memsize = tdata.size + change;
-                memset((u_int8_t *)tdata.data + tdata.size, 0, change);
+                memset((uint8_t *)tdata.data + tdata.size, 0, change);
             }
-            end = (u_int8_t *)tdata.data + tdata.size;
+            end = (uint8_t *)tdata.data + tdata.size;
 
-            src = (u_int8_t *)tdata.data + dbt->doff + dbt->dlen;
+            src = (uint8_t *)tdata.data + dbt->doff + dbt->dlen;
             if (src < end && tdata.size > dbt->doff + dbt->dlen) {
                 len = tdata.size - (dbt->doff + dbt->dlen);
                 if (is_plus)
@@ -1489,7 +1489,7 @@ uint32_t newtype;
                     dest = src - change;
                 memmove(dest, src, len);
             }
-            memcpy((u_int8_t *)tdata.data + dbt->doff, dbt->data, dbt->size);
+            memcpy((uint8_t *)tdata.data + dbt->doff, dbt->data, dbt->size);
             if (is_plus)
                 tdata.size += change;
             else
@@ -1622,14 +1622,14 @@ DBT *dbt;
     db_indx_t i, *inp;
     int32_t len;
     size_t pgsize;
-    u_int8_t *src, *dest;
+    uint8_t *src, *dest;
     int zero_me;
 
     pgsize = dbp->pgsize;
     inp = P_INP(dbp, pagep);
     if (change != 0) {
         zero_me = 0;
-        src = (u_int8_t *)(pagep) + HOFFSET(pagep);
+        src = (uint8_t *)(pagep) + HOFFSET(pagep);
         if (off < 0)
             len = inp[ndx] - HOFFSET(pagep);
         else if ((uint32_t)off >= LEN_HKEYDATA(dbp, pagep, pgsize, ndx)) {
@@ -2788,7 +2788,7 @@ PAGE *p;
 uint32_t indx;
 {
     db_indx_t delta, n, *inp;
-    u_int8_t *dest, *src;
+    uint8_t *dest, *src;
 
     inp = P_INP(dbp, p);
     /*
@@ -2808,7 +2808,7 @@ uint32_t indx;
 		 * Move the data: src is the first occupied byte on
 		 * the page. (Length is delta.)
 		 */
-        src = (u_int8_t *)p + HOFFSET(p);
+        src = (uint8_t *)p + HOFFSET(p);
 
         /*
 		 * Destination is delta bytes beyond src.  This might

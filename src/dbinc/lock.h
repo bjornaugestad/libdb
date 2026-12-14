@@ -161,7 +161,7 @@ typedef struct __db_lockerstripe {         /* SHARED */
 	 * wrong. DB_LOCKERSTRIPE_FIELDS is the field list, used once for the
 	 * real struct and once to measure it.
 	 */
-    u_int8_t pad[DB_CACHE_LINE_BYTES - sizeof(struct __db_lockerstripe_fields)];
+    uint8_t pad[DB_CACHE_LINE_BYTES - sizeof(struct __db_lockerstripe_fields)];
 } DB_LOCKERSTRIPE;
 
 /*
@@ -271,7 +271,7 @@ typedef struct __sh_dbt { /* SHARED */
     roff_t off;           /* Region offset. */
 } SH_DBT;
 
-#define SH_DBT_PTR(p) ((void *)(((u_int8_t *)(p)) + (p)->off))
+#define SH_DBT_PTR(p) ((void *)(((uint8_t *)(p)) + (p)->off))
 
 /*
  * Object structures;  these live in the object hash table.
@@ -289,7 +289,7 @@ typedef struct __db_lockobj {       /* SHARED */
 					 * typical DB lock structures so that
 					 * we do not have to allocate them from
 					 * shalloc at run-time. */
-    u_int8_t objdata[sizeof(struct __db_ilock)];
+    uint8_t objdata[sizeof(struct __db_ilock)];
 } DB_LOCKOBJ;
 
 /*
@@ -368,7 +368,7 @@ typedef struct __db_lockpart { /* SHARED */
 struct __db_locktab {
     ENV *env;                /* Environment. */
     REGINFO reginfo;         /* Region information. */
-    u_int8_t *conflicts;     /* Pointer to conflict matrix. */
+    uint8_t *conflicts;     /* Pointer to conflict matrix. */
     DB_LOCKPART *part_array; /* Beginning of partition array. */
 #ifdef HAVE_STATISTICS
     DB_LOCK_HSTAT *obj_stat; /* Object hash stats array. */

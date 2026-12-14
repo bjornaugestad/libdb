@@ -84,13 +84,13 @@ int __ham_mswap(env, pg)
 ENV *env;
 void *pg;
 {
-    u_int8_t *p;
+    uint8_t *p;
     int i;
 
     COMPQUIET(env, NULL);
 
     __db_metaswap(pg);
-    p = (u_int8_t *)pg + sizeof(DBMETA);
+    p = (uint8_t *)pg + sizeof(DBMETA);
 
     SWAP32(p); /* max_bucket */
     SWAP32(p); /* high_mask */

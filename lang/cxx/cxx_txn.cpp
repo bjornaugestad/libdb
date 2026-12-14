@@ -100,7 +100,7 @@ uint32_t DbTxn::id()
 
 DBTXN_METHOD(get_name, 0, (const char **namep), (txn, namep))
 DBTXN_METHOD(get_priority, 0, (uint32_t *priorityp), (txn, priorityp))
-DBTXN_METHOD(prepare, 0, (u_int8_t *gid), (txn, gid))
+DBTXN_METHOD(prepare, 0, (uint8_t *gid), (txn, gid))
 DBTXN_METHOD(set_name, 0, (const char *name), (txn, name))
 DBTXN_METHOD(set_priority, 0, (uint32_t priority), (txn, priority))
 DBTXN_METHOD(set_timeout, 0, (db_timeout_t timeout, uint32_t flags),

@@ -112,7 +112,7 @@ static void *__aio_pool_worker(arg) void *arg;
 
         nio = 0;
         w->result = __os_io(w->env, w->op.op, w->op.fhp, w->op.pgno, w->op.pagesize, 0,
-                            w->op.pagesize, (u_int8_t *)w->op.buf, &nio);
+                            w->op.pagesize, (uint8_t *)w->op.buf, &nio);
 
         (void)pthread_mutex_lock(&g_lock);
         __aio_q_push(&w->owner->cmp_head, &w->owner->cmp_tail, w);

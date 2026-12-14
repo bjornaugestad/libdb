@@ -17,7 +17,7 @@
 
 static int get_eid(ENV *, const char *, u_int, int *);
 static int __repmgr_addrcmp(repmgr_netaddr_t *, repmgr_netaddr_t *);
-static int read_gmdb(ENV *, DB_THREAD_INFO *, u_int8_t **, size_t *);
+static int read_gmdb(ENV *, DB_THREAD_INFO *, uint8_t **, size_t *);
 
 /*
  * Schedules a future attempt to re-establish a connection with the given site.
@@ -407,7 +407,7 @@ size_t byte_count;
 				 * Still some left in this vector.  Adjust base
 				 * address too, and leave offset pointing here.
 				 */
-                iov->iov_base = (void *)((u_int8_t *)iov->iov_base + byte_count);
+                iov->iov_base = (void *)((uint8_t *)iov->iov_base + byte_count);
                 v->offset = i;
             } else {
                 /*
@@ -441,7 +441,7 @@ DBT *dbt;
     repmgr_netaddr_t addr;
     size_t size, hlen;
     u_int16_t port_buffer;
-    u_int8_t *ptr;
+    uint8_t *ptr;
     int ret;
 
     db_rep = env->rep_handle;
@@ -602,8 +602,8 @@ ENV *env;
     __repmgr_membership_data_args member_status;
     repmgr_netaddr_t addr;
     uint32_t status;
-    u_int8_t data_buf[__REPMGR_MEMBERSHIP_DATA_SIZE];
-    u_int8_t key_buf[MAX_MSG_BUF];
+    uint8_t data_buf[__REPMGR_MEMBERSHIP_DATA_SIZE];
+    uint8_t key_buf[MAX_MSG_BUF];
     size_t len;
     u_int i;
     int ret, t_ret;
@@ -1223,17 +1223,17 @@ DB_LSN *stable_lsn;
 
 /*
  * PUBLIC: int __repmgr_send_sync_msg __P((ENV *, REPMGR_CONNECTION *,
- * PUBLIC:     uint32_t, u_int8_t *, uint32_t));
+ * PUBLIC:     uint32_t, uint8_t *, uint32_t));
  */
 int __repmgr_send_sync_msg(env, conn, type, buf, len)
 ENV *env;
 REPMGR_CONNECTION *conn;
-u_int8_t *buf;
+uint8_t *buf;
 uint32_t len, type;
 {
     REPMGR_IOVECS iovecs;
     __repmgr_msg_hdr_args msg_hdr;
-    u_int8_t hdr_buf[__REPMGR_MSG_HDR_SIZE];
+    uint8_t hdr_buf[__REPMGR_MSG_HDR_SIZE];
     size_t unused;
 
     msg_hdr.type = REPMGR_OWN_MSG;
@@ -1252,13 +1252,13 @@ uint32_t len, type;
 /*
  * Produce a membership list from the known info currently in memory.
  *
- * PUBLIC: int __repmgr_marshal_member_list (ENV *, u_int8_t **, size_t *);
+ * PUBLIC: int __repmgr_marshal_member_list (ENV *, uint8_t **, size_t *);
  *
  * Caller must hold mutex.
  */
 int __repmgr_marshal_member_list(env, bufp, lenp)
 ENV *env;
-u_int8_t **bufp;
+uint8_t **bufp;
 size_t *lenp;
 {
     DB_REP *db_rep;
@@ -1266,7 +1266,7 @@ size_t *lenp;
     REPMGR_SITE *site;
     __repmgr_membr_vers_args membr_vers;
     __repmgr_site_info_args site_info;
-    u_int8_t *buf, *p;
+    uint8_t *buf, *p;
     size_t bufsize, len;
     u_int i;
     int ret;
@@ -1314,7 +1314,7 @@ size_t *lenp;
 static int read_gmdb(env, ip, bufp, lenp)
 ENV *env;
 DB_THREAD_INFO *ip;
-u_int8_t **bufp;
+uint8_t **bufp;
 size_t *lenp;
 {
     DB_TXN *txn;
@@ -1326,12 +1326,12 @@ size_t *lenp;
     __repmgr_member_metadata_args metadata;
     __repmgr_membr_vers_args membr_vers;
     __repmgr_site_info_args site_info;
-    u_int8_t data_buf[__REPMGR_MEMBERSHIP_DATA_SIZE];
-    u_int8_t key_buf[MAX_MSG_BUF];
-    u_int8_t metadata_buf[__REPMGR_MEMBER_METADATA_SIZE];
+    uint8_t data_buf[__REPMGR_MEMBERSHIP_DATA_SIZE];
+    uint8_t key_buf[MAX_MSG_BUF];
+    uint8_t metadata_buf[__REPMGR_MEMBER_METADATA_SIZE];
     char *host;
     size_t bufsize, len;
-    u_int8_t *buf, *p;
+    uint8_t *buf, *p;
     uint32_t gen;
     int ret, t_ret;
 
@@ -1432,11 +1432,11 @@ err:
  * Refresh our sites array from the given membership list.
  *
  * PUBLIC: int __repmgr_refresh_membership __P((ENV *,
- * PUBLIC:     u_int8_t *, size_t));
+ * PUBLIC:     uint8_t *, size_t));
  */
 int __repmgr_refresh_membership(env, buf, len)
 ENV *env;
-u_int8_t *buf;
+uint8_t *buf;
 size_t len;
 {
     DB_REP *db_rep;
@@ -1444,7 +1444,7 @@ size_t len;
     __repmgr_membr_vers_args membr_vers;
     __repmgr_site_info_args site_info;
     char *host;
-    u_int8_t *p;
+    uint8_t *p;
     u_int16_t port;
     uint32_t i, n;
     int eid, ret;
@@ -1477,7 +1477,7 @@ size_t len;
         DB_ASSERT(env, ret == 0);
 
         host = site_info.host.data;
-        DB_ASSERT(env, (u_int8_t *)site_info.host.data + site_info.host.size <= p);
+        DB_ASSERT(env, (uint8_t *)site_info.host.data + site_info.host.size <= p);
         host[site_info.host.size - 1] = '\0';
         port = site_info.port;
 
@@ -1515,7 +1515,7 @@ int __repmgr_reload_gmdb(env)
 ENV *env;
 {
     DB_THREAD_INFO *ip;
-    u_int8_t *buf;
+    uint8_t *buf;
     size_t len;
     int ret;
 
@@ -1559,7 +1559,7 @@ ENV *env;
 DBT *dbt;
 {
     DB_REP *db_rep;
-    u_int8_t *buf;
+    uint8_t *buf;
     size_t len;
     int ret;
 
@@ -1907,7 +1907,7 @@ ENV *env;
     DB_REP *db_rep;
     REP *rep;
     __repmgr_parm_refresh_args parms;
-    u_int8_t buf[__REPMGR_PARM_REFRESH_SIZE];
+    uint8_t buf[__REPMGR_PARM_REFRESH_SIZE];
     int ret;
 
     DB_ASSERT(env, REP_ON(env));
@@ -1939,14 +1939,14 @@ uint32_t prev, cur;
 
 /*
  * PUBLIC: int __repmgr_bcast_own_msg __P((ENV *,
- * PUBLIC:     uint32_t, u_int8_t *, size_t));
+ * PUBLIC:     uint32_t, uint8_t *, size_t));
  *
  * Caller must hold mutex.
  */
 int __repmgr_bcast_own_msg(env, type, buf, len)
 ENV *env;
 uint32_t type;
-u_int8_t *buf;
+uint8_t *buf;
 size_t len;
 {
     DB_REP *db_rep;

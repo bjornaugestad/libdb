@@ -370,7 +370,7 @@ EPG *pp, *cp;
            ISINTERNAL(cp->page) ? PGNO_INVALID : PREV_PGNO(cp->page),
            ISINTERNAL(cp->page) ? PGNO_INVALID : 0, cp->page->level, TYPE(cp->page));
 
-    rp = (PAGE *)((u_int8_t *)lp + dbp->pgsize);
+    rp = (PAGE *)((uint8_t *)lp + dbp->pgsize);
     P_INIT(rp, dbp->pgsize, 0, ISINTERNAL(cp->page) ? PGNO_INVALID : PGNO(cp->page),
            ISINTERNAL(cp->page) ? PGNO_INVALID : NEXT_PGNO(cp->page), cp->page->level,
            TYPE(cp->page));
@@ -495,13 +495,13 @@ EPG *pp, *cp;
 	 */
     save_lsn = alloc_rp->lsn;
     memcpy(alloc_rp, rp, LOFFSET(dbp, rp));
-    memcpy((u_int8_t *)alloc_rp + HOFFSET(rp), (u_int8_t *)rp + HOFFSET(rp),
+    memcpy((uint8_t *)alloc_rp + HOFFSET(rp), (uint8_t *)rp + HOFFSET(rp),
            dbp->pgsize - HOFFSET(rp));
     alloc_rp->lsn = save_lsn;
 
     save_lsn = cp->page->lsn;
     memcpy(cp->page, lp, LOFFSET(dbp, lp));
-    memcpy((u_int8_t *)cp->page + HOFFSET(lp), (u_int8_t *)lp + HOFFSET(lp),
+    memcpy((uint8_t *)cp->page + HOFFSET(lp), (uint8_t *)lp + HOFFSET(lp),
            dbp->pgsize - HOFFSET(lp));
     cp->page->lsn = save_lsn;
 

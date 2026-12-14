@@ -108,15 +108,15 @@ char *IV;
 /*
  * __db_blockEncrypt --
  *
- * PUBLIC: int __db_blockEncrypt __P((cipherInstance *, keyInstance *, u_int8_t *,
- * PUBLIC:    size_t, u_int8_t *));
+ * PUBLIC: int __db_blockEncrypt __P((cipherInstance *, keyInstance *, uint8_t *,
+ * PUBLIC:    size_t, uint8_t *));
  */
 int __db_blockEncrypt(cipher, key, input, inputLen, outBuffer)
 cipherInstance *cipher;
 keyInstance *key;
-u_int8_t *input;
+uint8_t *input;
 size_t inputLen;
-u_int8_t *outBuffer;
+uint8_t *outBuffer;
 {
     int i, k, t, numBlocks;
     u8 block[16], *iv;
@@ -191,15 +191,15 @@ u_int8_t *outBuffer;
 /*
  * __db_padEncrypt --
  *
- * PUBLIC: int __db_padEncrypt __P((cipherInstance *, keyInstance *, u_int8_t *,
- * PUBLIC:    int, u_int8_t *));
+ * PUBLIC: int __db_padEncrypt __P((cipherInstance *, keyInstance *, uint8_t *,
+ * PUBLIC:    int, uint8_t *));
  */
 int __db_padEncrypt(cipher, key, input, inputOctets, outBuffer)
 cipherInstance *cipher;
 keyInstance *key;
-u_int8_t *input;
+uint8_t *input;
 int inputOctets;
-u_int8_t *outBuffer;
+uint8_t *outBuffer;
 {
     int i, numBlocks, padLen;
     u8 block[16], *iv;
@@ -247,7 +247,7 @@ u_int8_t *outBuffer;
             block[i] = input[i] ^ iv[i];
         }
         for (i = 16 - padLen; i < 16; i++) {
-            block[i] = (u_int8_t)padLen ^ iv[i];
+            block[i] = (uint8_t)padLen ^ iv[i];
         }
         __db_rijndaelEncrypt(key->rk, key->Nr, block, outBuffer);
         break;
@@ -262,15 +262,15 @@ u_int8_t *outBuffer;
 /*
  * __db_blockDecrypt --
  *
- * PUBLIC: int __db_blockDecrypt __P((cipherInstance *, keyInstance *, u_int8_t *,
- * PUBLIC:    size_t, u_int8_t *));
+ * PUBLIC: int __db_blockDecrypt __P((cipherInstance *, keyInstance *, uint8_t *,
+ * PUBLIC:    size_t, uint8_t *));
  */
 int __db_blockDecrypt(cipher, key, input, inputLen, outBuffer)
 cipherInstance *cipher;
 keyInstance *key;
-u_int8_t *input;
+uint8_t *input;
 size_t inputLen;
-u_int8_t *outBuffer;
+uint8_t *outBuffer;
 {
     int i, k, t, numBlocks;
     u8 block[16], *iv;
@@ -337,15 +337,15 @@ u_int8_t *outBuffer;
 /*
  * __db_padDecrypt --
  *
- * PUBLIC: int __db_padDecrypt __P((cipherInstance *, keyInstance *, u_int8_t *,
- * PUBLIC:    int, u_int8_t *));
+ * PUBLIC: int __db_padDecrypt __P((cipherInstance *, keyInstance *, uint8_t *,
+ * PUBLIC:    int, uint8_t *));
  */
 int __db_padDecrypt(cipher, key, input, inputOctets, outBuffer)
 cipherInstance *cipher;
 keyInstance *key;
-u_int8_t *input;
+uint8_t *input;
 int inputOctets;
-u_int8_t *outBuffer;
+uint8_t *outBuffer;
 {
     int i, numBlocks, padLen;
     u8 block[16];
@@ -439,14 +439,14 @@ u_int8_t *outBuffer;
  * __db_cipherUpdateRounds --
  *
  * PUBLIC: int __db_cipherUpdateRounds __P((cipherInstance *, keyInstance *,
- * PUBLIC:    u_int8_t *, int, u_int8_t *, int));
+ * PUBLIC:    uint8_t *, int, uint8_t *, int));
  */
 int __db_cipherUpdateRounds(cipher, key, input, inputLen, outBuffer, rounds)
 cipherInstance *cipher;
 keyInstance *key;
-u_int8_t *input;
+uint8_t *input;
 size_t inputLen;
-u_int8_t *outBuffer;
+uint8_t *outBuffer;
 int rounds;
 {
     u8 block[16];

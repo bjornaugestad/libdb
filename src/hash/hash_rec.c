@@ -424,7 +424,7 @@ void *info;
     PAGE *pagep;
     uint32_t change;
     int cmp_n, cmp_p, is_plus, modified, off, ret;
-    u_int8_t *hk;
+    uint8_t *hk;
 
     ip = ((DB_TXNHEAD *)info)->thread_info;
     pagep = NULL;
@@ -543,7 +543,7 @@ void *info;
     PAGE *pagep;
     uint32_t change;
     int cmp_n, cmp_p, is_plus, modified, ret;
-    u_int8_t *hk;
+    uint8_t *hk;
 
     ip = ((DB_TXNHEAD *)info)->thread_info;
     pagep = NULL;

@@ -271,7 +271,7 @@ db_recno_t *recnop;
     db_indx_t len;
     db_recno_t recno;
     int ret, t_ret;
-    u_int8_t *p, *pend;
+    uint8_t *p, *pend;
 
     dbp = dbc->dbp;
     mpf = dbp->mpf;
@@ -635,7 +635,7 @@ uint32_t flags;
     db_pgno_t pgno;
     int32_t *endp, *offp, *saveoff;
     uint32_t key_off, key_size, pagesize, size, space;
-    u_int8_t *dbuf, *dp, *hk, *np, *tmp;
+    uint8_t *dbuf, *dp, *hk, *np, *tmp;
     int is_dup, is_key;
     int need_pg, next_key, no_dup, ret, t_ret;
 
@@ -658,7 +658,7 @@ uint32_t flags;
     space -= sizeof(*offp);
 
     /* Build the offset/size table from the end up. */
-    endp = (int32_t *)((u_int8_t *)dbuf + data->ulen);
+    endp = (int32_t *)((uint8_t *)dbuf + data->ulen);
     endp--;
     offp = endp;
 
@@ -697,7 +697,7 @@ get_key_space:
                         }
                         goto back_up;
                     }
-                    memcpy(dp, (u_int8_t *)pg + HOFFSET(pg), size);
+                    memcpy(dp, (uint8_t *)pg + HOFFSET(pg), size);
                     need_pg = 0;
                     space -= size;
                     np += size;
@@ -798,7 +798,7 @@ get_space:
                     next_key = 0;
                     break;
                 }
-                memcpy(dp, (u_int8_t *)pg + HOFFSET(pg), size);
+                memcpy(dp, (uint8_t *)pg + HOFFSET(pg), size);
                 need_pg = 0;
                 space -= size;
                 np += size;
@@ -1051,7 +1051,7 @@ db_pgno_t *pgnop;
                     goto err2;
 
                 memset(tmp_val.data, 0, data->doff);
-                memcpy((u_int8_t *)tmp_val.data + data->doff, data->data, data->size);
+                memcpy((uint8_t *)tmp_val.data + data->doff, data->data, data->size);
                 myval = &tmp_val;
             } else
                 myval = (DBT *)data;
@@ -1345,11 +1345,11 @@ err:
 }
 
 /*
- * PUBLIC: uint32_t __ham_call_hash (DBC *, u_int8_t *, uint32_t);
+ * PUBLIC: uint32_t __ham_call_hash (DBC *, uint8_t *, uint32_t);
  */
 uint32_t __ham_call_hash(dbc, k, len)
 DBC *dbc;
-u_int8_t *k;
+uint8_t *k;
 uint32_t len;
 {
     DB *dbp;
@@ -1385,7 +1385,7 @@ uint32_t flags;
     db_indx_t ndx;
     db_pgno_t pgno;
     uint32_t off, tlen;
-    u_int8_t *hk, type;
+    uint8_t *hk, type;
     int cmp, ret;
     db_indx_t len;
 
@@ -1571,7 +1571,7 @@ uint32_t flags;
     ENV *env;
     HASH_CURSOR *hcp;
     void *newrec;
-    u_int8_t *hk, *p;
+    uint8_t *hk, *p;
     uint32_t len, nondup_size;
     db_indx_t newsize;
     int ret;
@@ -1654,7 +1654,7 @@ uint32_t flags;
             /* End of original record (if there is any) */
             if (nval->doff + nval->dlen < tmp_val.size) {
                 len = (tmp_val.size - nval->doff) - nval->dlen;
-                memcpy(p, (u_int8_t *)tmp_val.data + nval->doff + nval->dlen, len);
+                memcpy(p, (uint8_t *)tmp_val.data + nval->doff + nval->dlen, len);
                 p += len;
             }
 
@@ -1666,7 +1666,7 @@ uint32_t flags;
 			 * the sort order.
 			 */
             if (dbp->dup_compare != NULL) {
-                tmp_val2.data = (u_int8_t *)newrec + sizeof(db_indx_t);
+                tmp_val2.data = (uint8_t *)newrec + sizeof(db_indx_t);
                 tmp_val2.size = newsize;
                 if (dbp->dup_compare(dbp, &tmp_val, &tmp_val2) != 0) {
                     __os_free(env, newrec);
@@ -1780,7 +1780,7 @@ db_pgno_t *pgnop;
     HASH_CURSOR *hcp;
     db_pgno_t next_pgno;
     int match, ret;
-    u_int8_t *dk;
+    uint8_t *dk;
 
     dbp = dbc->dbp;
     hcp = (HASH_CURSOR *)dbc->internal;
@@ -1793,7 +1793,7 @@ db_pgno_t *pgnop;
         return (ret);
     hcp->seek_size = sought;
 
-    hcp->bucket = __ham_call_hash(dbc, (u_int8_t *)key->data, key->size);
+    hcp->bucket = __ham_call_hash(dbc, (uint8_t *)key->data, key->size);
     hcp->pgno = BUCKET_TO_PAGE(hcp, hcp->bucket);
     /* look though all pages in the bucket for the key */
     if ((ret = __ham_get_cpage(dbc, mode)) != 0)

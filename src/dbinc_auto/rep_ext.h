@@ -6,36 +6,36 @@
 extern "C" {
 #endif
 
-int __rep_bulk_marshal(ENV *, __rep_bulk_args *, u_int8_t *, size_t, size_t *);
-int __rep_bulk_unmarshal(ENV *, __rep_bulk_args *, u_int8_t *, size_t, u_int8_t **);
-int __rep_control_marshal(ENV *, __rep_control_args *, u_int8_t *, size_t, size_t *);
-int __rep_control_unmarshal(ENV *, __rep_control_args *, u_int8_t *, size_t, u_int8_t **);
-int __rep_egen_marshal(ENV *, __rep_egen_args *, u_int8_t *, size_t, size_t *);
-int __rep_egen_unmarshal(ENV *, __rep_egen_args *, u_int8_t *, size_t, u_int8_t **);
-int __rep_fileinfo_marshal(ENV *, uint32_t, __rep_fileinfo_args *, u_int8_t *, size_t, size_t *);
-int __rep_fileinfo_unmarshal(ENV *, uint32_t, __rep_fileinfo_args **, u_int8_t *, size_t,
-                             u_int8_t **);
-int __rep_fileinfo_v6_marshal(ENV *, uint32_t, __rep_fileinfo_v6_args *, u_int8_t *, size_t,
+int __rep_bulk_marshal(ENV *, __rep_bulk_args *, uint8_t *, size_t, size_t *);
+int __rep_bulk_unmarshal(ENV *, __rep_bulk_args *, uint8_t *, size_t, uint8_t **);
+int __rep_control_marshal(ENV *, __rep_control_args *, uint8_t *, size_t, size_t *);
+int __rep_control_unmarshal(ENV *, __rep_control_args *, uint8_t *, size_t, uint8_t **);
+int __rep_egen_marshal(ENV *, __rep_egen_args *, uint8_t *, size_t, size_t *);
+int __rep_egen_unmarshal(ENV *, __rep_egen_args *, uint8_t *, size_t, uint8_t **);
+int __rep_fileinfo_marshal(ENV *, uint32_t, __rep_fileinfo_args *, uint8_t *, size_t, size_t *);
+int __rep_fileinfo_unmarshal(ENV *, uint32_t, __rep_fileinfo_args **, uint8_t *, size_t,
+                             uint8_t **);
+int __rep_fileinfo_v6_marshal(ENV *, uint32_t, __rep_fileinfo_v6_args *, uint8_t *, size_t,
                               size_t *);
-int __rep_fileinfo_v6_unmarshal(ENV *, uint32_t, __rep_fileinfo_v6_args **, u_int8_t *, size_t,
-                                u_int8_t **);
-int __rep_grant_info_marshal(ENV *, __rep_grant_info_args *, u_int8_t *, size_t, size_t *);
-int __rep_grant_info_unmarshal(ENV *, __rep_grant_info_args *, u_int8_t *, size_t, u_int8_t **);
-int __rep_logreq_marshal(ENV *, __rep_logreq_args *, u_int8_t *, size_t, size_t *);
-int __rep_logreq_unmarshal(ENV *, __rep_logreq_args *, u_int8_t *, size_t, u_int8_t **);
-int __rep_newfile_marshal(ENV *, __rep_newfile_args *, u_int8_t *, size_t, size_t *);
-int __rep_newfile_unmarshal(ENV *, __rep_newfile_args *, u_int8_t *, size_t, u_int8_t **);
-int __rep_update_marshal(ENV *, uint32_t, __rep_update_args *, u_int8_t *, size_t, size_t *);
-int __rep_update_unmarshal(ENV *, uint32_t, __rep_update_args **, u_int8_t *, size_t, u_int8_t **);
-int __rep_vote_info_marshal(ENV *, __rep_vote_info_args *, u_int8_t *, size_t, size_t *);
-int __rep_vote_info_unmarshal(ENV *, __rep_vote_info_args *, u_int8_t *, size_t, u_int8_t **);
-int __rep_vote_info_v5_marshal(ENV *, __rep_vote_info_v5_args *, u_int8_t *, size_t, size_t *);
-int __rep_vote_info_v5_unmarshal(ENV *, __rep_vote_info_v5_args *, u_int8_t *, size_t, u_int8_t **);
-void __rep_lsn_hist_key_marshal(ENV *, __rep_lsn_hist_key_args *, u_int8_t *);
-int __rep_lsn_hist_key_unmarshal(ENV *, __rep_lsn_hist_key_args *, u_int8_t *, size_t, u_int8_t **);
-void __rep_lsn_hist_data_marshal(ENV *, __rep_lsn_hist_data_args *, u_int8_t *);
-int __rep_lsn_hist_data_unmarshal(ENV *, __rep_lsn_hist_data_args *, u_int8_t *, size_t,
-                                  u_int8_t **);
+int __rep_fileinfo_v6_unmarshal(ENV *, uint32_t, __rep_fileinfo_v6_args **, uint8_t *, size_t,
+                                uint8_t **);
+int __rep_grant_info_marshal(ENV *, __rep_grant_info_args *, uint8_t *, size_t, size_t *);
+int __rep_grant_info_unmarshal(ENV *, __rep_grant_info_args *, uint8_t *, size_t, uint8_t **);
+int __rep_logreq_marshal(ENV *, __rep_logreq_args *, uint8_t *, size_t, size_t *);
+int __rep_logreq_unmarshal(ENV *, __rep_logreq_args *, uint8_t *, size_t, uint8_t **);
+int __rep_newfile_marshal(ENV *, __rep_newfile_args *, uint8_t *, size_t, size_t *);
+int __rep_newfile_unmarshal(ENV *, __rep_newfile_args *, uint8_t *, size_t, uint8_t **);
+int __rep_update_marshal(ENV *, uint32_t, __rep_update_args *, uint8_t *, size_t, size_t *);
+int __rep_update_unmarshal(ENV *, uint32_t, __rep_update_args **, uint8_t *, size_t, uint8_t **);
+int __rep_vote_info_marshal(ENV *, __rep_vote_info_args *, uint8_t *, size_t, size_t *);
+int __rep_vote_info_unmarshal(ENV *, __rep_vote_info_args *, uint8_t *, size_t, uint8_t **);
+int __rep_vote_info_v5_marshal(ENV *, __rep_vote_info_v5_args *, uint8_t *, size_t, size_t *);
+int __rep_vote_info_v5_unmarshal(ENV *, __rep_vote_info_v5_args *, uint8_t *, size_t, uint8_t **);
+void __rep_lsn_hist_key_marshal(ENV *, __rep_lsn_hist_key_args *, uint8_t *);
+int __rep_lsn_hist_key_unmarshal(ENV *, __rep_lsn_hist_key_args *, uint8_t *, size_t, uint8_t **);
+void __rep_lsn_hist_data_marshal(ENV *, __rep_lsn_hist_data_args *, uint8_t *);
+int __rep_lsn_hist_data_unmarshal(ENV *, __rep_lsn_hist_data_args *, uint8_t *, size_t,
+                                  uint8_t **);
 int __rep_update_req(ENV *, __rep_control_args *);
 int __rep_page_req(ENV *, DB_THREAD_INFO *, int, __rep_control_args *, DBT *);
 int __rep_update_setup(ENV *, int, __rep_control_args *, DBT *, time_t, DB_LSN *);

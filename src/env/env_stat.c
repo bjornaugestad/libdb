@@ -604,10 +604,10 @@ uint32_t flags;
  * __db_print_fileid --
  *	Print out a file ID.
  *
- * PUBLIC: void __db_print_fileid (ENV *, u_int8_t *, const char *);
+ * PUBLIC: void __db_print_fileid (ENV *, uint8_t *, const char *);
  */
 void __db_print_fileid(env, id, suffix) ENV *env;
-u_int8_t *id;
+uint8_t *id;
 const char *suffix;
 {
     DB_MSGBUF mb;

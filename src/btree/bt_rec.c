@@ -1269,7 +1269,7 @@ void *info;
     PAGE *pagep;
     int cmp_n, cmp_p, ret;
     uint32_t len;
-    u_int8_t *dp, *p;
+    uint8_t *dp, *p;
 
     ip = ((DB_TXNHEAD *)info)->thread_info;
     pagep = NULL;
@@ -1663,7 +1663,7 @@ void *info;
     PAGE *pagep;
     db_indx_t indx, *ninp, *pinp;
     uint32_t size;
-    u_int8_t *bp;
+    uint8_t *bp;
     int cmp_n, cmp_p, i, ret;
 
     ip = ((DB_TXNHEAD *)info)->thread_info;
@@ -1696,11 +1696,11 @@ void *info;
         if (TYPE(pagep) == P_OVERFLOW) {
             OV_REF(pagep) = OV_REF(argp->hdr.data);
             OV_LEN(pagep) = OV_LEN(argp->hdr.data);
-            bp = (u_int8_t *)pagep + P_OVERHEAD(file_dbp);
+            bp = (uint8_t *)pagep + P_OVERHEAD(file_dbp);
             memcpy(bp, argp->data.data, argp->data.size);
         } else {
             /* Copy the data segment. */
-            bp = (u_int8_t *)pagep + (db_indx_t)(HOFFSET(pagep) - argp->data.size);
+            bp = (uint8_t *)pagep + (db_indx_t)(HOFFSET(pagep) - argp->data.size);
             memcpy(bp, argp->data.data, argp->data.size);
 
             /* Copy index table offset past the current entries. */
@@ -1781,10 +1781,10 @@ next:
         if (TYPE(pagep) == P_OVERFLOW) {
             OV_REF(pagep) = OV_REF(argp->hdr.data);
             OV_LEN(pagep) = OV_LEN(argp->hdr.data);
-            bp = (u_int8_t *)pagep + P_OVERHEAD(file_dbp);
+            bp = (uint8_t *)pagep + P_OVERHEAD(file_dbp);
             memcpy(bp, argp->data.data, argp->data.size);
         } else {
-            bp = (u_int8_t *)pagep + (db_indx_t)(HOFFSET(pagep) - argp->data.size);
+            bp = (uint8_t *)pagep + (db_indx_t)(HOFFSET(pagep) - argp->data.size);
             memcpy(bp, argp->data.data, argp->data.size);
 
             /* Copy index table. */

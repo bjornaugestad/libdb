@@ -52,7 +52,7 @@ static int verify_log(ENV_CONF_T);
 static int verify_dbconfig(ENV_CONF_T);
 static int cmp_files(const char *, const char *);
 int backup_open(DB_ENV *, const char *, const char *, void **);
-int backup_write(DB_ENV *, uint32_t, uint32_t, uint32_t, u_int8_t *, void *);
+int backup_write(DB_ENV *, uint32_t, uint32_t, uint32_t, uint8_t *, void *);
 int backup_close(DB_ENV *, const char *, void *);
 
 #define BACKUP_DIR "BACKUP"
@@ -786,7 +786,7 @@ void **handle;
 int backup_write(dbenv, gigs, offset, size, buf, handle)
 DB_ENV *dbenv;
 uint32_t gigs, offset, size;
-u_int8_t *buf;
+uint8_t *buf;
 void *handle;
 {
     DB_FH *fp;

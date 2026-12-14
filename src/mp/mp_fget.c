@@ -305,7 +305,7 @@ void *addrp;
 	 * pages from the mmap, but it's unclear to me that it's worth it.
 	 */
     if (dbmfp->addr != NULL && F_ISSET(mfp, MP_CAN_MMAP) && *pgnoaddr <= mfp->orig_last_pgno) {
-        *(void **)addrp = (u_int8_t *)dbmfp->addr + (*pgnoaddr * mfp->pagesize);
+        *(void **)addrp = (uint8_t *)dbmfp->addr + (*pgnoaddr * mfp->pagesize);
         STAT_INC_VERB(env, mpool, map, mfp->stat.st_map, __memp_fn(dbmfp), *pgnoaddr);
         return (0);
     }
@@ -1295,7 +1295,7 @@ void *addrp;
     REGINFO *infop;
     roff_t mf_offset;
     uint32_t bucket;
-    u_int8_t gen;
+    uint8_t gen;
     int ret;
 
     *(void **)addrp = NULL;

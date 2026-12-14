@@ -74,7 +74,7 @@
 
 /*  The structure for key information */
 typedef struct {
-    u_int8_t direction;                 /* Key used for encrypting or decrypting? */
+    uint8_t direction;                 /* Key used for encrypting or decrypting? */
     int keyLen;                         /* Length of the key  */
     char keyMaterial[MAX_KEY_SIZE + 1]; /* Raw key data in ASCII, e.g., user input or KAT values */
     int Nr;                             /* key-length-dependent number of rounds */
@@ -84,8 +84,8 @@ typedef struct {
 
 /*  The structure for cipher information */
 typedef struct {              /* changed order of the components */
-    u_int8_t mode;            /* MODE_ECB, MODE_CBC, or MODE_CFB1 */
-    u_int8_t IV[MAX_IV_SIZE]; /* A possible Initialization Vector for ciphering */
+    uint8_t mode;            /* MODE_ECB, MODE_CBC, or MODE_CFB1 */
+    uint8_t IV[MAX_IV_SIZE]; /* A possible Initialization Vector for ciphering */
 } cipherInstance;
 
 #endif /* __RIJNDAEL_API_FST_H */

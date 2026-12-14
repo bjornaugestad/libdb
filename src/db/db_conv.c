@@ -70,7 +70,7 @@ DBT *cookie;
     PAGE *pagep;
     size_t sum_len;
     int is_hmac, ret;
-    u_int8_t *chksum;
+    uint8_t *chksum;
 
     /*
 	 * The pgin/pgout cookie carries the DB_PGINFO the swap needs.  If a
@@ -321,7 +321,7 @@ PAGE *pagep;
 {
     DB_CIPHER *db_cipher;
     size_t pg_len, pg_off;
-    u_int8_t *iv;
+    uint8_t *iv;
     int ret;
 
     db_cipher = env->crypto_handle;
@@ -360,7 +360,7 @@ PAGE *pagep;
             break;
         }
         if (pg_len != 0)
-            ret = db_cipher->decrypt(env, db_cipher->data, iv, ((u_int8_t *)pagep) + pg_off,
+            ret = db_cipher->decrypt(env, db_cipher->data, iv, ((uint8_t *)pagep) + pg_off,
                                      pg_len - pg_off);
     }
     return (ret);
@@ -381,7 +381,7 @@ PAGE *pagep;
     DB_CIPHER *db_cipher;
     int ret;
     size_t pg_off, pg_len, sum_len;
-    u_int8_t *chksum, *iv, *key;
+    uint8_t *chksum, *iv, *key;
 
     chksum = iv = key = NULL;
     db_cipher = env->crypto_handle;
@@ -414,7 +414,7 @@ PAGE *pagep;
             pg_len = dbp->pgsize;
             break;
         }
-        if ((ret = db_cipher->encrypt(env, db_cipher->data, iv, ((u_int8_t *)pagep) + pg_off,
+        if ((ret = db_cipher->encrypt(env, db_cipher->data, iv, ((uint8_t *)pagep) + pg_off,
                                       pg_len - pg_off)) != 0)
             return (ret);
     }
@@ -438,7 +438,7 @@ PAGE *pagep;
             sum_len = dbp->pgsize;
             break;
         }
-        __db_chksum(NULL, (u_int8_t *)pagep, sum_len, key, chksum);
+        __db_chksum(NULL, (uint8_t *)pagep, sum_len, key, chksum);
         if (F_ISSET(dbp, DB_AM_SWAP) && !F_ISSET(dbp, DB_AM_ENCRYPT))
             P_32_SWAP(chksum);
     }
@@ -453,9 +453,9 @@ PAGE *pagep;
  */
 void __db_metaswap(pg) PAGE *pg;
 {
-    u_int8_t *p;
+    uint8_t *p;
 
-    p = (u_int8_t *)pg;
+    p = (uint8_t *)pg;
 
     /* Swap the meta-data information. */
     SWAP32(p); /* lsn.file */
@@ -493,7 +493,7 @@ int pgin;
     BOVERFLOW *bo;
     RINTERNAL *ri;
     db_indx_t i, *inp, len, tmp;
-    u_int8_t *end, *p, *pgend;
+    uint8_t *end, *p, *pgend;
 
     if (pagesize == 0)
         return (0);
@@ -512,10 +512,10 @@ int pgin;
         return (0);
     env = dbp->env;
 
-    pgend = (u_int8_t *)h + pagesize;
+    pgend = (uint8_t *)h + pagesize;
 
     inp = P_INP(dbp, h);
-    if ((u_int8_t *)inp >= pgend)
+    if ((uint8_t *)inp >= pgend)
         goto out;
 
     switch (TYPE(h)) {
@@ -595,7 +595,7 @@ int pgin;
             }
 
             bk = GET_BKEYDATA(dbp, h, i);
-            if ((u_int8_t *)bk >= pgend)
+            if ((uint8_t *)bk >= pgend)
                 continue;
             switch (B_TYPE(bk->type)) {
             case B_KEYDATA:
@@ -621,7 +621,7 @@ int pgin;
                 M_16_SWAP(inp[i]);
 
             bi = GET_BINTERNAL(dbp, h, i);
-            if ((u_int8_t *)bi >= pgend)
+            if ((uint8_t *)bi >= pgend)
                 continue;
 
             M_16_SWAP(bi->len);
@@ -651,7 +651,7 @@ int pgin;
                 M_16_SWAP(inp[i]);
 
             ri = GET_RINTERNAL(dbp, h, i);
-            if ((u_int8_t *)ri >= pgend)
+            if ((uint8_t *)ri >= pgend)
                 continue;
 
             M_32_SWAP(ri->pgno);
@@ -753,7 +753,7 @@ int pgin;
             return (ret);
         memset(pgcopy, 0, pgsize);
         memcpy(pgcopy, pp, len);
-        memcpy((u_int8_t *)pgcopy + hoffset, pdata->data, pdata->size);
+        memcpy((uint8_t *)pgcopy + hoffset, pdata->data, pdata->size);
 
         ret = __db_byteswap(dbp, pg, (PAGE *)pgcopy, pgsize, pgin);
         memcpy(pp, pgcopy, len);
@@ -771,7 +771,7 @@ int pgin;
             }
             F_SET(pdata, DB_DBT_APPMALLOC);
         }
-        memcpy(pdata->data, (u_int8_t *)pgcopy + hoffset, pdata->size);
+        memcpy(pdata->data, (uint8_t *)pgcopy + hoffset, pdata->size);
         __os_free(env, pgcopy);
     }
 
@@ -795,7 +795,7 @@ uint32_t pgin;
     BINTERNAL *bi;
     RINTERNAL *ri;
     db_indx_t tmp;
-    u_int8_t *p, *end;
+    uint8_t *p, *end;
 
     if (size == 0)
         return;
@@ -846,7 +846,7 @@ uint32_t pgin;
         case H_KEYDATA:
             break;
         case H_DUPLICATE:
-            p = (u_int8_t *)hdr;
+            p = (uint8_t *)hdr;
             for (end = p + size; p < end;) {
                 if (pgin) {
                     P_16_SWAP(p);
@@ -862,12 +862,12 @@ uint32_t pgin;
             break;
         /* These two record types include the full header. */
         case H_OFFDUP:
-            p = (u_int8_t *)hdr;
+            p = (uint8_t *)hdr;
             p += SSZ(HOFFPAGE, pgno);
             SWAP32(p); /* pgno */
             break;
         case H_OFFPAGE:
-            p = (u_int8_t *)hdr;
+            p = (uint8_t *)hdr;
             p += SSZ(HOFFPAGE, pgno);
             SWAP32(p); /* pgno */
             SWAP32(p); /* tlen */

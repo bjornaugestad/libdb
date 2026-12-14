@@ -104,7 +104,7 @@ DB_AIO_OP *aio;
     /* Synchronous fallback: do the I/O now, complete inline. */
     nio = 0;
     ret = __os_io(env, aio->op, aio->fhp, aio->pgno, aio->pagesize, 0, aio->pagesize,
-                  (u_int8_t *)aio->buf, &nio);
+                  (uint8_t *)aio->buf, &nio);
     if (aio->done != NULL)
         aio->done(env, aio->cookie, ret);
     return (ret);

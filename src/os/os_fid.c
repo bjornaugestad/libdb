@@ -14,18 +14,18 @@
  * __os_fileid --
  *	Return a unique identifier for a file.
  *
- * PUBLIC: int __os_fileid (ENV *, const char *, int, u_int8_t *);
+ * PUBLIC: int __os_fileid (ENV *, const char *, int, uint8_t *);
  */
 int __os_fileid(env, fname, unique_okay, fidp)
 ENV *env;
 const char *fname;
 int unique_okay;
-u_int8_t *fidp;
+uint8_t *fidp;
 {
     pid_t pid;
     size_t i;
     uint32_t tmp;
-    u_int8_t *p;
+    uint8_t *p;
 
 #ifdef HAVE_STAT
     struct stat sb;
@@ -76,11 +76,11 @@ u_int8_t *fidp;
 	 * number.
 	 */
     tmp = (uint32_t)sb.st_ino;
-    for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
+    for (p = (uint8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
         *fidp++ = *p++;
 
     tmp = (uint32_t)sb.st_dev;
-    for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
+    for (p = (uint8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
         *fidp++ = *p++;
 #else
     /*
@@ -96,7 +96,7 @@ u_int8_t *fidp;
     if (unique_okay) {
         /* Add in 32-bits of (hopefully) unique number. */
         __os_unique_id(env, &tmp);
-        for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
+        for (p = (uint8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
             *fidp++ = *p++;
 
         /*
@@ -124,7 +124,7 @@ u_int8_t *fidp;
         } else
             DB_GLOBAL(fid_serial) += 100000;
 
-        for (p = (u_int8_t *)&DB_GLOBAL(fid_serial), i = sizeof(uint32_t); i > 0; --i)
+        for (p = (uint8_t *)&DB_GLOBAL(fid_serial), i = sizeof(uint32_t); i > 0; --i)
             *fidp++ = *p++;
     }
 

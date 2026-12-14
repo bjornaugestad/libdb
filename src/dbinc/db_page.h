@@ -76,13 +76,13 @@ typedef struct _dbmeta33 {
     uint32_t magic;       /* 12-15: Magic number. */
     uint32_t version;     /* 16-19: Version. */
     uint32_t pagesize;    /* 20-23: Pagesize. */
-    u_int8_t encrypt_alg; /*    24: Encryption algorithm. */
-    u_int8_t type;        /*    25: Page type. */
+    uint8_t encrypt_alg; /*    24: Encryption algorithm. */
+    uint8_t type;        /*    25: Page type. */
 #define DBMETA_CHKSUM 0x01
 #define DBMETA_PART_RANGE 0x02
 #define DBMETA_PART_CALLBACK 0x04
-    u_int8_t metaflags;    /* 26: Meta-only flags */
-    u_int8_t unused1;      /* 27: Unused. */
+    uint8_t metaflags;    /* 26: Meta-only flags */
+    uint8_t unused1;      /* 27: Unused. */
     uint32_t free;         /* 28-31: Free list page number. */
     db_pgno_t last_pgno;   /* 32-35: Page number of last page in db. */
     uint32_t nparts;       /* 36-39: Number of partitions. */
@@ -90,7 +90,7 @@ typedef struct _dbmeta33 {
     uint32_t record_count; /* 44-47: Cached record count. */
     uint32_t flags;        /* 48-51: Flags: unique to each AM. */
                            /* 52-71: Unique file ID. */
-    u_int8_t uid[DB_FILE_ID_LEN];
+    uint8_t uid[DB_FILE_ID_LEN];
 } DBMETA33, DBMETA;
 
 /************************************************************************
@@ -116,8 +116,8 @@ typedef struct _btmeta33 {
     uint32_t unused2[92];        /* 92-459: Unused space. */
     uint32_t crypto_magic;       /* 460-463: Crypto magic number */
     uint32_t trash[3];           /* 464-475: Trash space - Do not use */
-    u_int8_t iv[DB_IV_BYTES];    /* 476-495: Crypto IV */
-    u_int8_t chksum[DB_MAC_KEY]; /* 496-511: Page chksum */
+    uint8_t iv[DB_IV_BYTES];    /* 476-495: Crypto IV */
+    uint8_t chksum[DB_MAC_KEY]; /* 496-511: Page chksum */
 
     /*
 	 * Minimum page size is 512.
@@ -145,8 +145,8 @@ typedef struct _hashmeta33 {
     uint32_t unused[59];         /* 224-459: Unused space */
     uint32_t crypto_magic;       /* 460-463: Crypto magic number */
     uint32_t trash[3];           /* 464-475: Trash space - Do not use */
-    u_int8_t iv[DB_IV_BYTES];    /* 476-495: Crypto IV */
-    u_int8_t chksum[DB_MAC_KEY]; /* 496-511: Page chksum */
+    uint8_t iv[DB_IV_BYTES];    /* 476-495: Crypto IV */
+    uint8_t chksum[DB_MAC_KEY]; /* 496-511: Page chksum */
 
     /*
 	 * Minimum page size is 512.
@@ -171,8 +171,8 @@ typedef struct _heapmeta {
     uint32_t unused2[92];        /* 92-459: Unused space.*/
     uint32_t crypto_magic;       /* 460-463: Crypto magic number */
     uint32_t trash[3];           /* 464-475: Trash space - Do not use */
-    u_int8_t iv[DB_IV_BYTES];    /* 476-495: Crypto IV */
-    u_int8_t chksum[DB_MAC_KEY]; /* 496-511: Page chksum */
+    uint8_t iv[DB_IV_BYTES];    /* 476-495: Crypto IV */
+    uint8_t chksum[DB_MAC_KEY]; /* 496-511: Page chksum */
 
     /*
 	 * Minimum page size is 512.
@@ -199,8 +199,8 @@ typedef struct _qmeta33 {
     uint32_t unused[91];         /* 96-459: Unused space */
     uint32_t crypto_magic;       /* 460-463: Crypto magic number */
     uint32_t trash[3];           /* 464-475: Trash space - Do not use */
-    u_int8_t iv[DB_IV_BYTES];    /* 476-495: Crypto IV */
-    u_int8_t chksum[DB_MAC_KEY]; /* 496-511: Page chksum */
+    uint8_t iv[DB_IV_BYTES];    /* 476-495: Crypto IV */
+    uint8_t chksum[DB_MAC_KEY]; /* 496-511: Page chksum */
                                  /*
 	 * Minimum page size is 512.
 	 */
@@ -242,14 +242,14 @@ typedef struct _qmeta33 {
  * key for inp[1]'s data.  All other types of pages only contain single items.
  */
 typedef struct __pg_chksum {
-    u_int8_t unused[2]; /* 26-27: For alignment */
-    u_int8_t chksum[4]; /* 28-31: Checksum */
+    uint8_t unused[2]; /* 26-27: For alignment */
+    uint8_t chksum[4]; /* 28-31: Checksum */
 } PG_CHKSUM;
 
 typedef struct __pg_crypto {
-    u_int8_t unused[2];          /* 26-27: For alignment */
-    u_int8_t chksum[DB_MAC_KEY]; /* 28-47: Checksum */
-    u_int8_t iv[DB_IV_BYTES];    /* 48-63: IV */
+    uint8_t unused[2];          /* 26-27: For alignment */
+    uint8_t chksum[DB_MAC_KEY]; /* 28-47: Checksum */
+    uint8_t iv[DB_IV_BYTES];    /* 48-63: IV */
                                  /* !!!
 	 * Must be 16-byte aligned for crypto
 	 */
@@ -273,8 +273,8 @@ typedef struct _db_page {
 	 */
 #define LEAFLEVEL 1
 #define MAXBTREELEVEL 255
-    u_int8_t level; /*    24: Btree tree level. */
-    u_int8_t type;  /*    25: Page type. */
+    uint8_t level; /*    24: Btree tree level. */
+    uint8_t type;  /*    25: Page type. */
 } PAGE;
 
 /*
@@ -289,19 +289,19 @@ typedef struct _db_page {
  * DB_AM_ENCRYPT always implies DB_AM_CHKSUM so that must come first.
  */
 #define P_INP(dbp, pg)                                                                             \
-    ((db_indx_t *)((u_int8_t *)(pg) + SIZEOF_PAGE +                                                \
+    ((db_indx_t *)((uint8_t *)(pg) + SIZEOF_PAGE +                                                \
                    (F_ISSET((dbp), DB_AM_ENCRYPT)                                                  \
                         ? sizeof(PG_CRYPTO)                                                        \
                         : (F_ISSET((dbp), DB_AM_CHKSUM) ? sizeof(PG_CHKSUM) : 0))))
 
 #define P_IV(dbp, pg)                                                                              \
-    (F_ISSET((dbp), DB_AM_ENCRYPT) ? ((u_int8_t *)(pg) + SIZEOF_PAGE + SSZA(PG_CRYPTO, iv)) : NULL)
+    (F_ISSET((dbp), DB_AM_ENCRYPT) ? ((uint8_t *)(pg) + SIZEOF_PAGE + SSZA(PG_CRYPTO, iv)) : NULL)
 
 #define P_CHKSUM(dbp, pg)                                                                          \
     (F_ISSET((dbp), DB_AM_ENCRYPT)                                                                 \
-         ? ((u_int8_t *)(pg) + SIZEOF_PAGE + SSZA(PG_CRYPTO, chksum))                              \
+         ? ((uint8_t *)(pg) + SIZEOF_PAGE + SSZA(PG_CRYPTO, chksum))                              \
          : (F_ISSET((dbp), DB_AM_CHKSUM)                                                           \
-                ? ((u_int8_t *)(pg) + SIZEOF_PAGE + SSZA(PG_CHKSUM, chksum))                       \
+                ? ((uint8_t *)(pg) + SIZEOF_PAGE + SSZA(PG_CHKSUM, chksum))                       \
                 : NULL))
 
 /* PAGE element macros. */
@@ -354,11 +354,11 @@ typedef struct _heappg {
     db_indx_t free_indx;         /* 18-19: First available index. */
     db_indx_t entries;           /* 20-21: Number of items on the page. */
     db_indx_t hf_offset;         /* 22-23: High free byte page offset. */
-    u_int8_t unused2[1];         /*    24: Unused. */
-    u_int8_t type;               /*    25: Page type. */
-    u_int8_t unused3[2];         /* 26-27: Never used, just checksum alignment. */
-    u_int8_t chksum[DB_MAC_KEY]; /* 28-47: Checksum */
-    u_int8_t iv[DB_IV_BYTES];    /* 48-63: IV */
+    uint8_t unused2[1];         /*    24: Unused. */
+    uint8_t type;               /*    25: Page type. */
+    uint8_t unused3[2];         /* 26-27: Never used, just checksum alignment. */
+    uint8_t chksum[DB_MAC_KEY]; /* 28-47: Checksum */
+    uint8_t iv[DB_IV_BYTES];    /* 48-63: IV */
 } HEAPPG;
 
 /* Define first possible data page for heap, 0 is metapage, 1 is region page */
@@ -369,8 +369,8 @@ typedef struct __heaphdr {
 #define HEAP_RECSPLIT 0x01 /* Heap data record is split */
 #define HEAP_RECFIRST 0x02 /* First piece of a split record */
 #define HEAP_RECLAST 0x04  /* Last piece of a split record */
-    u_int8_t flags;        /* 00: Flags describing record. */
-    u_int8_t unused;       /* 01: Padding. */
+    uint8_t flags;        /* 00: Flags describing record. */
+    uint8_t unused;       /* 01: Padding. */
     u_int16_t size;        /* 02-03: The size of the stored data piece. */
 } HEAPHDR;
 
@@ -413,7 +413,7 @@ typedef struct __heaphdrsplt {
     } while (0)
 
 /* Return the bitmap describing free space on heap data pages. */
-#define HEAP_SPACEMAP(dbp, pg) ((u_int8_t *)P_INP((dbp), (pg)))
+#define HEAP_SPACEMAP(dbp, pg) ((uint8_t *)P_INP((dbp), (pg)))
 
 /* Return the offset table for a heap data page. */
 #define HEAP_OFFSETTBL(dbp, pg) P_INP((dbp), (pg))
@@ -465,11 +465,11 @@ typedef struct _qpage {
     DB_LSN lsn;                  /* 00-07: Log sequence number. */
     db_pgno_t pgno;              /* 08-11: Current page number. */
     uint32_t unused0[3];         /* 12-23: Unused. */
-    u_int8_t unused1[1];         /*    24: Unused. */
-    u_int8_t type;               /*    25: Page type. */
-    u_int8_t unused2[2];         /* 26-27: Unused. */
-    u_int8_t chksum[DB_MAC_KEY]; /* 28-47: Checksum */
-    u_int8_t iv[DB_IV_BYTES];    /* 48-63: IV */
+    uint8_t unused1[1];         /*    24: Unused. */
+    uint8_t type;               /*    25: Page type. */
+    uint8_t unused2[2];         /* 26-27: Unused. */
+    uint8_t chksum[DB_MAC_KEY]; /* 28-47: Checksum */
+    uint8_t iv[DB_IV_BYTES];    /* 48-63: IV */
 } QPAGE;
 
 #define QPAGE_SZ(dbp)                                                                              \
@@ -526,7 +526,7 @@ typedef struct _qpage {
 #define P_FREESPACE(dbp, pg) (HOFFSET(pg) - LOFFSET(dbp, pg))
 
 /* Get a pointer to the bytes at a specific index. */
-#define P_ENTRY(dbp, pg, indx) ((u_int8_t *)pg + P_INP(dbp, pg)[indx])
+#define P_ENTRY(dbp, pg, indx) ((uint8_t *)pg + P_INP(dbp, pg)[indx])
 
 /************************************************************************
  OVERFLOW PAGE LAYOUT
@@ -574,7 +574,7 @@ typedef struct _qpage {
  * field, it requires no alignment, and it's in the same location in all three
  * structures, there's a pair of macros.
  */
-#define HPAGE_PTYPE(p) (*(u_int8_t *)(p))
+#define HPAGE_PTYPE(p) (*(uint8_t *)(p))
 #define HPAGE_TYPE(dbp, pg, indx) (*P_ENTRY(dbp, pg, indx))
 
 /*
@@ -596,10 +596,10 @@ typedef struct _qpage {
  * backward and forward traversal.
  */
 typedef struct _hkeydata {
-    u_int8_t type;    /*    00: Page type. */
-    u_int8_t data[1]; /* Variable length key/data item. */
+    uint8_t type;    /*    00: Page type. */
+    uint8_t data[1]; /* Variable length key/data item. */
 } HKEYDATA;
-#define HKEYDATA_DATA(p) (((u_int8_t *)p) + SSZA(HKEYDATA, data))
+#define HKEYDATA_DATA(p) (((uint8_t *)p) + SSZA(HKEYDATA, data))
 
 /*
  * The length of any HKEYDATA item. Note that indx is an element index,
@@ -622,7 +622,7 @@ typedef struct _hkeydata {
 #define PUT_HKEYDATA(pe, kd, len, etype)                                                           \
     {                                                                                              \
         ((HKEYDATA *)(pe))->type = etype;                                                          \
-        memcpy((u_int8_t *)(pe) + sizeof(u_int8_t), kd, len);                                      \
+        memcpy((uint8_t *)(pe) + sizeof(uint8_t), kd, len);                                      \
     }
 
 /*
@@ -642,14 +642,14 @@ typedef struct _hkeydata {
  * The third type is the H_OFFPAGE, represented by the HOFFPAGE structure:
  */
 typedef struct _hoffpage {
-    u_int8_t type;      /*    00: Page type and delete flag. */
-    u_int8_t unused[3]; /* 01-03: Padding, unused. */
+    uint8_t type;      /*    00: Page type and delete flag. */
+    uint8_t unused[3]; /* 01-03: Padding, unused. */
     db_pgno_t pgno;     /* 04-07: Offpage page number. */
     uint32_t tlen;      /* 08-11: Total length of item. */
 } HOFFPAGE;
 
-#define HOFFPAGE_PGNO(p) (((u_int8_t *)p) + SSZ(HOFFPAGE, pgno))
-#define HOFFPAGE_TLEN(p) (((u_int8_t *)p) + SSZ(HOFFPAGE, tlen))
+#define HOFFPAGE_PGNO(p) (((uint8_t *)p) + SSZ(HOFFPAGE, pgno))
+#define HOFFPAGE_TLEN(p) (((uint8_t *)p) + SSZ(HOFFPAGE, tlen))
 
 /*
  * Page space required to add a new HOFFPAGE item to the page, with and
@@ -662,11 +662,11 @@ typedef struct _hoffpage {
  * The fourth type is H_OFFDUP represented by the HOFFDUP structure:
  */
 typedef struct _hoffdup {
-    u_int8_t type;      /*    00: Page type and delete flag. */
-    u_int8_t unused[3]; /* 01-03: Padding, unused. */
+    uint8_t type;      /*    00: Page type and delete flag. */
+    uint8_t unused[3]; /* 01-03: Padding, unused. */
     db_pgno_t pgno;     /* 04-07: Offpage page number. */
 } HOFFDUP;
-#define HOFFDUP_PGNO(p) (((u_int8_t *)p) + SSZ(HOFFDUP, pgno))
+#define HOFFDUP_PGNO(p) (((uint8_t *)p) + SSZ(HOFFDUP, pgno))
 
 /*
  * Page space required to add a new HOFFDUP item to the page, with and
@@ -703,8 +703,8 @@ typedef struct _hoffdup {
  */
 typedef struct _bkeydata {
     db_indx_t len;    /* 00-01: Key/data item length. */
-    u_int8_t type;    /*    02: Page type AND DELETE FLAG. */
-    u_int8_t data[1]; /* Variable length key/data item. */
+    uint8_t type;    /*    02: Page type AND DELETE FLAG. */
+    uint8_t data[1]; /* Variable length key/data item. */
 } BKEYDATA;
 
 /* Get a BKEYDATA item for a specific index. */
@@ -726,8 +726,8 @@ typedef struct _bkeydata {
  */
 typedef struct _boverflow {
     db_indx_t unused1; /* 00-01: Padding, unused. */
-    u_int8_t type;     /*    02: Page type AND DELETE FLAG. */
-    u_int8_t unused2;  /*    03: Padding, unused. */
+    uint8_t type;     /*    02: Page type AND DELETE FLAG. */
+    uint8_t unused2;  /*    03: Padding, unused. */
     db_pgno_t pgno;    /* 04-07: Next page number. */
     uint32_t tlen;     /* 08-11: Total length of item. */
 } BOVERFLOW;
@@ -764,11 +764,11 @@ typedef struct _boverflow {
  */
 typedef struct _binternal {
     db_indx_t len;    /* 00-01: Key/data item length. */
-    u_int8_t type;    /*    02: Page type AND DELETE FLAG. */
-    u_int8_t unused;  /*    03: Padding, unused. */
+    uint8_t type;    /*    02: Page type AND DELETE FLAG. */
+    uint8_t unused;  /*    03: Padding, unused. */
     db_pgno_t pgno;   /* 04-07: Page number of referenced page. */
     db_recno_t nrecs; /* 08-11: Subtree record count. */
-    u_int8_t data[1]; /* Variable length key item. */
+    uint8_t data[1]; /* Variable length key item. */
 } BINTERNAL;
 
 /* Get a BINTERNAL item for a specific index. */

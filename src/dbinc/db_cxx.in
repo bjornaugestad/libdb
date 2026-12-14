@@ -519,11 +519,11 @@ public:
 	virtual void set_app_private(void *);
 	virtual int get_backup_callbacks(
 	    int (**)(DbEnv *, const char *, const char *, void **),
-	    int (**)(DbEnv *, uint32_t, uint32_t, uint32_t, u_int8_t *, void *),
+	    int (**)(DbEnv *, uint32_t, uint32_t, uint32_t, uint8_t *, void *),
 	    int (**)(DbEnv *, const char *, void *));
 	virtual int set_backup_callbacks(
 	    int (*)(DbEnv *, const char *, const char *, void **),
-	    int (*)(DbEnv *, uint32_t, uint32_t, uint32_t, u_int8_t *, void *),
+	    int (*)(DbEnv *, uint32_t, uint32_t, uint32_t, uint8_t *, void *),
 	    int (*)(DbEnv *, const char *, void *));
 	virtual int get_backup_config(DB_BACKUP_CONFIG, uint32_t *);
 	virtual int set_backup_config(DB_BACKUP_CONFIG, uint32_t);
@@ -568,8 +568,8 @@ public:
 	virtual int set_lg_max(uint32_t);
 	virtual int get_lg_regionmax(uint32_t *);
 	virtual int set_lg_regionmax(uint32_t);
-	virtual int get_lk_conflicts(const u_int8_t **, int *);
-	virtual int set_lk_conflicts(u_int8_t *, int);
+	virtual int get_lk_conflicts(const uint8_t **, int *);
+	virtual int set_lk_conflicts(uint8_t *, int);
 	virtual int get_lk_detect(uint32_t *);
 	virtual int set_lk_detect(uint32_t);
 	virtual int get_lk_max_lockers(uint32_t *);
@@ -822,7 +822,7 @@ public:
 	static int _backup_open_intercept(DB_ENV *dbenv,
 	    const char *dbname, const char *target, void **handle);
 	static int _backup_write_intercept(DB_ENV *dbenv, uint32_t off_gbytes,
-	    uint32_t off_bytes, uint32_t size, u_int8_t *buf, void *handle);
+	    uint32_t off_bytes, uint32_t size, uint8_t *buf, void *handle);
 	static void _paniccall_intercept(DB_ENV *dbenv, int errval);
 	static void _feedback_intercept(DB_ENV *dbenv, int opcode, int pct);
 	static void  _event_func_intercept(DB_ENV *dbenv, uint32_t, void *);
@@ -866,7 +866,7 @@ private:
 	int (*backup_open_callback_)(
 	    DbEnv *, const char *, const char *, void **);
 	int (*backup_write_callback_)(
-	    DbEnv *, uint32_t, uint32_t, uint32_t, u_int8_t *, void *);
+	    DbEnv *, uint32_t, uint32_t, uint32_t, uint8_t *, void *);
 	int (*isalive_callback_)(DbEnv *, pid_t, db_threadid_t, uint32_t);
 	void (*error_callback_)(const DbEnv *, const char *, const char *);
 	void (*feedback_callback_)(DbEnv *, int, int);
@@ -978,7 +978,7 @@ public:
 	int close(uint32_t flags);
 	int get(db_pgno_t *pgnoaddr, DbTxn *txn, uint32_t flags, void *pagep);
 	int get_clear_len(uint32_t *len);
-	int get_fileid(u_int8_t *fileid);
+	int get_fileid(uint8_t *fileid);
 	int get_flags(uint32_t *flagsp);
 	int get_ftype(int *ftype);
 	int get_last_pgno(db_pgno_t *pgnop);
@@ -990,7 +990,7 @@ public:
 	int open(const char *file, uint32_t flags, int mode, size_t pagesize);
 	int put(void *pgaddr, DB_CACHE_PRIORITY priority, uint32_t flags);
 	int set_clear_len(uint32_t len);
-	int set_fileid(u_int8_t *fileid);
+	int set_fileid(uint8_t *fileid);
 	int set_flags(uint32_t flags, int onoff);
 	int set_ftype(int ftype);
 	int set_lsn_offset(int32_t offset);
@@ -1038,7 +1038,7 @@ class _exported DbPreplist
 {
 public:
 	DbTxn *txn;
-	u_int8_t gid[DB_GID_SIZE];
+	uint8_t gid[DB_GID_SIZE];
 };
 
 //
@@ -1150,7 +1150,7 @@ public:
 	uint32_t id();
 	int get_name(const char **namep);
 	int get_priority(uint32_t *priorityp);
-	int prepare(u_int8_t *gid);
+	int prepare(uint8_t *gid);
 	int set_name(const char *name);
 	int set_priority(uint32_t priority);
 	int set_timeout(db_timeout_t timeout, uint32_t flags);
@@ -1311,7 +1311,7 @@ class _exported DbMultipleIterator
 public:
 	DbMultipleIterator(const Dbt &dbt);
 protected:
-	u_int8_t *data_;
+	uint8_t *data_;
 	uint32_t *p_;
 };
 

@@ -654,7 +654,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
 	time_t timestamp;
 	long v;
 	uint32_t detect, time_flag;
-	u_int8_t *conflicts;
+	uint8_t *conflicts;
 	int intarg, intarg2, j, nmodes, temp;
 #endif
 
@@ -804,7 +804,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
 				break;
 			}
 
-			ret = __os_malloc(dbenv->env, sizeof(u_int8_t) *
+			ret = __os_malloc(dbenv->env, sizeof(uint8_t) *
 			    (size_t)nmodes * (size_t)nmodes, &conflicts);
 			if (ret != 0) {
 				result = TCL_ERROR;
@@ -834,7 +834,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
 			}
 			_debug_check();
 			ret = dbenv->set_lk_conflicts(dbenv,
-			    (u_int8_t *)conflicts, nmodes);
+			    (uint8_t *)conflicts, nmodes);
 			__os_free(NULL, conflicts);
 			result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 			    "set_lk_conflicts");

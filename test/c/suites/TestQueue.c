@@ -47,8 +47,8 @@ const char *failure_reason_names[] = {
  * ONE BACKING OBJECT FOR THE HEAD AND ITS ELEMENTS (defect T7).
  *
  * The shqueue.h macros are offset-based, not pointer-based: SH_PTR_TO_OFF()
- * stores (u_int8_t *)elm - (u_int8_t *)head, and SH_LIST_FIRSTP() recovers
- * the element as (u_int8_t *)head + offset.  That arithmetic is only defined
+ * stores (uint8_t *)elm - (uint8_t *)head, and SH_LIST_FIRSTP() recovers
+ * the element as (uint8_t *)head + offset.  That arithmetic is only defined
  * when the head and the elements lie inside a single object -- which is
  * exactly the situation the macros were written for, since in the engine both
  * are carved out of one mapped region and reached as region-base + offset
@@ -92,7 +92,7 @@ size_t len;
 
     len = (len + sizeof(db_ssize_t) - 1) & ~(sizeof(db_ssize_t) - 1);
     assert(tq_pool_used + len <= sizeof(tq_pool));
-    p = (u_int8_t *)tq_pool + tq_pool_used;
+    p = (uint8_t *)tq_pool + tq_pool_used;
     tq_pool_used += len;
     memset(p, 0, len);
     return (p);

@@ -39,7 +39,7 @@ uint32_t flags;
     ENV *env;
     MPFARRAY *array;
     QUEUE *qp;
-    u_int8_t fid[DB_FILE_ID_LEN];
+    uint8_t fid[DB_FILE_ID_LEN];
     uint32_t i, extid, maxext, numext, lflags, offset, oldext, openflags;
     char buf[DB_MAXPATHLEN];
     int ftype, less, ret, t_ret;
@@ -765,14 +765,14 @@ done:
  * overwrites the dev/inode fields, placing a 0 in the inode field, and
  * the extent number in the dev field.
  *
- * PUBLIC: void __qam_exid (DB *, u_int8_t *, uint32_t);
+ * PUBLIC: void __qam_exid (DB *, uint8_t *, uint32_t);
  */
 void __qam_exid(dbp, fidp, exnum) DB *dbp;
-u_int8_t *fidp;
+uint8_t *fidp;
 uint32_t exnum;
 {
     int i;
-    u_int8_t *p;
+    uint8_t *p;
 
     /* Copy the fileid from the master. */
     memcpy(fidp, dbp->fileid, DB_FILE_ID_LEN);
@@ -782,7 +782,7 @@ uint32_t exnum;
         *fidp++ = 0;
 
     /* The next four bytes are the dev/FileIndexHigh; insert the exnum . */
-    for (p = (u_int8_t *)&exnum, i = sizeof(uint32_t); i > 0; --i)
+    for (p = (uint8_t *)&exnum, i = sizeof(uint32_t); i > 0; --i)
         *fidp++ = *p++;
 }
 
@@ -805,7 +805,7 @@ qam_name_op op;
     ENV *env;
     QUEUE *qp;
     size_t exlen, fulllen, len;
-    u_int8_t fid[DB_FILE_ID_LEN];
+    uint8_t fid[DB_FILE_ID_LEN];
     uint32_t exid;
     int cnt, i, ret, t_ret;
     char buf[DB_MAXPATHLEN], nbuf[DB_MAXPATHLEN], sepsave;

@@ -514,7 +514,7 @@ public:
 	uint32_t get_pointer()
 	{
 		uint32_t off;
-		off = (uint32_t)((u_int8_t*)p_ - data_);
+		off = (uint32_t)((uint8_t*)p_ - data_);
 		return off;
 	}
 

@@ -41,8 +41,8 @@ int __bamc_refresh(DBC *);
 int __bamc_cmp(DBC *, DBC *, int *);
 int __bamc_count(DBC *, db_recno_t *);
 int __bamc_dup(DBC *, DBC *, uint32_t);
-int __bam_bulk_overflow(DBC *, uint32_t, db_pgno_t, u_int8_t *);
-int __bam_bulk_duplicates(DBC *, db_pgno_t, u_int8_t *, int32_t *, int32_t **, u_int8_t **,
+int __bam_bulk_overflow(DBC *, uint32_t, db_pgno_t, uint8_t *);
+int __bam_bulk_duplicates(DBC *, db_pgno_t, uint8_t *, int32_t *, int32_t **, uint8_t **,
                           uint32_t *, int);
 int __bamc_rget(DBC *, DBT *);
 int __bam_opd_exists(DBC *, db_pgno_t);
@@ -116,7 +116,7 @@ int __bam_stat_callback(DBC *, PAGE *, void *, int *);
 void __bam_print_cursor(DBC *);
 int __bam_key_range(DBC *, DBT *, DB_KEY_RANGE *, uint32_t);
 int __bam_traverse(DBC *, db_lockmode_t, db_pgno_t, int (*)(DBC *, PAGE *, void *, int *), void *);
-int __bam_30_btreemeta(DB *, char *, u_int8_t *);
+int __bam_30_btreemeta(DB *, char *, uint8_t *);
 int __bam_31_btreemeta(DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
 int __bam_31_lbtree(DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
 int __bam_vrfy_meta(DB *, VRFY_DBINFO *, BTMETA *, db_pgno_t, uint32_t);

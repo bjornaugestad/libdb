@@ -66,7 +66,7 @@ int main()
 int mycmp(a, b) const DBT *a, *b;
 {
     size_t len;
-    u_int8_t *p1, *p2;
+    uint8_t *p1, *p2;
 
     len = a->size > b->size ? b->size : a->size;
     for (p1 = a->data, p2 = b->data; len--; ++p1, ++p2)

@@ -604,7 +604,7 @@ txn_Cmd(clientData, interp, objc, objv)
 	Tcl_Obj *res;
 	int cmdindex, result, ret;
 #ifdef CONFIG_TEST
-	u_int8_t *gid, garray[DB_GID_SIZE];
+	uint8_t *gid, garray[DB_GID_SIZE];
 	int length;
 	const char *name;
 	uint32_t timeout;
@@ -661,7 +661,7 @@ txn_Cmd(clientData, interp, objc, objv)
 			return (TCL_ERROR);
 		}
 		_debug_check();
-		gid = (u_int8_t *)Tcl_GetByteArrayFromObj(objv[2], &length);
+		gid = (uint8_t *)Tcl_GetByteArrayFromObj(objv[2], &length);
 		memcpy(garray, gid, (size_t)length);
 		ret = txnp->prepare(txnp, garray);
 		/*

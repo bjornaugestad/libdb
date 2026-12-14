@@ -73,10 +73,10 @@ int __bam_mswap(env, pg)
 ENV *env;
 PAGE *pg;
 {
-    u_int8_t *p;
+    uint8_t *p;
 
     __db_metaswap(pg);
-    p = (u_int8_t *)pg + sizeof(DBMETA);
+    p = (uint8_t *)pg + sizeof(DBMETA);
 
     p += sizeof(uint32_t);      /* unused */
     SWAP32(p);                  /* minkey */

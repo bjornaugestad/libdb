@@ -32,7 +32,7 @@ ENV *env;
 void *buf;
 size_t len;
 {
-    u_int8_t *p;
+    uint8_t *p;
     size_t need;
 #if defined(HAVE_GETRANDOM)
     ssize_t n;

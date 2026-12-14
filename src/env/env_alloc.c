@@ -141,7 +141,7 @@ size_t size;
     /*
 	 * The rest of the memory is the first available chunk.
 	 */
-    elp = (ALLOC_ELEMENT *)((u_int8_t *)head + sizeof(ALLOC_LAYOUT));
+    elp = (ALLOC_ELEMENT *)((uint8_t *)head + sizeof(ALLOC_LAYOUT));
     elp->len = size - sizeof(ALLOC_LAYOUT);
     elp->ulen = 0;
 
@@ -200,7 +200,7 @@ void *retp;
     REGION_MEM *mem;
     REGINFO *envinfop;
     size_t total_len;
-    u_int8_t *p;
+    uint8_t *p;
     u_int i;
     int ret;
 #ifdef HAVE_STATISTICS
@@ -345,7 +345,7 @@ retry:
     SH_TAILQ_REMOVE(q, elp, sizeq, __alloc_element);
 
     if (elp->len - total_len > SHALLOC_FRAGMENT) {
-        frag = (ALLOC_ELEMENT *)((u_int8_t *)elp + total_len);
+        frag = (ALLOC_ELEMENT *)((uint8_t *)elp + total_len);
         frag->len = elp->len - total_len;
         frag->ulen = 0;
 
@@ -358,7 +358,7 @@ retry:
         __env_size_insert(head, frag);
     }
 
-    p = (u_int8_t *)elp + sizeof(ALLOC_ELEMENT);
+    p = (uint8_t *)elp + sizeof(ALLOC_ELEMENT);
     elp->ulen = len;
 #ifdef DIAGNOSTIC
     p[len] = GUARD_BYTE;
@@ -382,14 +382,14 @@ void *ptr;
     ENV *env;
     SIZEQ_HEAD *q;
     size_t len;
-    u_int8_t i, *p;
+    uint8_t i, *p;
 
     env = infop->env;
 
     /* In a private region, we call free. */
     if (F_ISSET(env, ENV_PRIVATE)) {
         /* Find the start of the memory chunk and its length. */
-        p = (u_int8_t *)((uintmax_t *)ptr - 1);
+        p = (uint8_t *)((uintmax_t *)ptr - 1);
         len = (size_t)*(uintmax_t *)p;
 
         infop->allocated -= len;
@@ -434,7 +434,7 @@ void *ptr;
 	 * chunks can be merged if they're contiguous and not in use.
 	 */
     if ((elp_tmp = SH_TAILQ_PREV(&head->addrq, elp, addrq, __alloc_element)) != NULL &&
-        elp_tmp->ulen == 0 && (u_int8_t *)elp_tmp + elp_tmp->len == (u_int8_t *)elp) {
+        elp_tmp->ulen == 0 && (uint8_t *)elp_tmp + elp_tmp->len == (uint8_t *)elp) {
         /*
 		 * If we're merging the entry into a previous entry, remove the
 		 * current entry from the addr queue and the previous entry from
@@ -448,7 +448,7 @@ void *ptr;
         elp = elp_tmp;
     }
     if ((elp_tmp = SH_TAILQ_NEXT(elp, addrq, __alloc_element)) != NULL && elp_tmp->ulen == 0 &&
-        (u_int8_t *)elp + elp->len == (u_int8_t *)elp_tmp) {
+        (uint8_t *)elp + elp->len == (uint8_t *)elp_tmp) {
         /*
 		 * If we're merging the current entry into a subsequent entry,
 		 * remove the subsequent entry from the addr and size queues
@@ -481,7 +481,7 @@ size_t *lenp;
     ENV *env;
     SIZEQ_HEAD *q;
     size_t len, tlen;
-    u_int8_t i, *p;
+    uint8_t i, *p;
     int ret;
 
     env = infop->env;
@@ -505,7 +505,7 @@ size_t *lenp;
     /* See if there is anything left in the region. */
 again:
     if ((elp_tmp = SH_TAILQ_NEXT(elp, addrq, __alloc_element)) != NULL && elp_tmp->ulen == 0 &&
-        (u_int8_t *)elp + elp->len == (u_int8_t *)elp_tmp) {
+        (uint8_t *)elp + elp->len == (uint8_t *)elp_tmp) {
         /*
 		 * If we're merging the current entry into a subsequent entry,
 		 * remove the subsequent entry from the addr and size queues
@@ -522,7 +522,7 @@ again:
                 len = 0;
         } else {
             tlen = (size_t)elp_tmp->len;
-            elp_tmp = (ALLOC_ELEMENT *)((u_int8_t *)elp_tmp + len);
+            elp_tmp = (ALLOC_ELEMENT *)((uint8_t *)elp_tmp + len);
             elp_tmp->len = tlen - len;
             elp_tmp->ulen = 0;
             elp->len += len;
@@ -606,7 +606,7 @@ REGINFO *infop;
     rp = infop->rp;
     if (rp->size >= rp->max)
         return (ENOMEM);
-    elp = (ALLOC_ELEMENT *)((u_int8_t *)infop->addr + rp->size);
+    elp = (ALLOC_ELEMENT *)((uint8_t *)infop->addr + rp->size);
     if (rp->size + rp->alloc > rp->max)
         rp->alloc = rp->max - rp->size;
     rp->size += rp->alloc;
@@ -618,7 +618,7 @@ REGINFO *infop;
     elp->len = rp->alloc;
     elp->ulen = 0;
 #ifdef DIAGNOSTIC
-    *(u_int8_t *)(elp + 1) = GUARD_BYTE;
+    *(uint8_t *)(elp + 1) = GUARD_BYTE;
 #endif
 
     SH_TAILQ_INSERT_TAIL(&((ALLOC_LAYOUT *)infop->head)->addrq, elp, addrq);
@@ -646,7 +646,7 @@ void *p;
         size = *((uintmax_t *)p - 1);
         size -= sizeof(uintmax_t);
     } else {
-        elp = (ALLOC_ELEMENT *)((u_int8_t *)p - sizeof(ALLOC_ELEMENT));
+        elp = (ALLOC_ELEMENT *)((uint8_t *)p - sizeof(ALLOC_ELEMENT));
         size = elp->ulen;
     }
     return (size);

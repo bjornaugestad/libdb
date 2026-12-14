@@ -15,8 +15,8 @@ extern u8 getBoolean(const char *);
 extern int __os_exists (ENV *, const char *, int *);
 extern int __os_unlink (ENV *, const char *, int);
 extern int __os_mkdir (ENV *, const char *, int);
-extern void __db_chksum (void *, u_int8_t *, size_t, u_int8_t *, u_int8_t *);
-extern int __db_check_chksum (ENV *, void *, DB_CIPHER *, u_int8_t *, void *,
+extern void __db_chksum (void *, uint8_t *, size_t, uint8_t *, uint8_t *);
+extern int __db_check_chksum (ENV *, void *, DB_CIPHER *, uint8_t *, void *,
     size_t, int);
 extern int __env_ref_get (DB_ENV *, uint32_t *);
 
@@ -1143,7 +1143,7 @@ static void removeCorruptedRecords(Btree *p, int *corrupted, int num_corrupted,
 	if (sqlite3OsRead(pragma_file, buf, HDR_SIZE, 0) != SQLITE_OK)
 		goto err;
 	__db_chksum(
-	    NULL, (u_int8_t *)&buf[4], HDR_SIZE - 4, NULL, (u_int8_t *)buf);
+	    NULL, (uint8_t *)&buf[4], HDR_SIZE - 4, NULL, (uint8_t *)buf);
 	sqlite3OsWrite(pragma_file, buf, HDR_SIZE, 0);
 
 err:	return;
@@ -1154,7 +1154,7 @@ static int insertPragmaIntoFile(Btree *p, u32 pragma_index,
 {
 	unsigned char buf[BT_MAX_PATH], *data;
 	int ret, rc;
-	u_int8_t pragma_version[12];
+	uint8_t pragma_version[12];
 	u8 corrupted;
 	u32 int_value, size;
 

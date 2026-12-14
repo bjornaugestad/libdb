@@ -15,7 +15,7 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __dbreg_check_master(ENV *, u_int8_t *, char *);
+static int __dbreg_check_master(ENV *, uint8_t *, char *);
 
 /*
  * __dbreg_add_dbentry --
@@ -514,11 +514,11 @@ FNAME **fnamep;
  *	Traverse the shared-memory region looking for the entry that
  *	matches the passed file unique id.  Returns 0 on success; -1 on error.
  *
- * PUBLIC: int __dbreg_fid_to_fname (DB_LOG *, u_int8_t *, int, FNAME **);
+ * PUBLIC: int __dbreg_fid_to_fname (DB_LOG *, uint8_t *, int, FNAME **);
  */
 int __dbreg_fid_to_fname(dblp, fid, have_lock, fnamep)
 DB_LOG *dblp;
-u_int8_t *fid;
+uint8_t *fid;
 int have_lock;
 FNAME **fnamep;
 {
@@ -553,11 +553,11 @@ FNAME **fnamep;
  * and the name passed could be transient unless there is something
  * ensuring that the file cannot be closed.
  *
- * PUBLIC: int __dbreg_get_name (ENV *, u_int8_t *, char **, char **);
+ * PUBLIC: int __dbreg_get_name (ENV *, uint8_t *, char **, char **);
  */
 int __dbreg_get_name(env, fid, fnamep, dnamep)
 ENV *env;
-u_int8_t *fid;
+uint8_t *fid;
 char **fnamep, **dnamep;
 {
     return (__dbreg_get_name_locked(env, fid, fnamep, dnamep, 0));
@@ -582,11 +582,11 @@ char **fnamep, **dnamep;
  *	re-locking per lock.
  *
  * PUBLIC: int __dbreg_get_name_locked
- * PUBLIC:     (ENV *, u_int8_t *, char **, char **, int);
+ * PUBLIC:     (ENV *, uint8_t *, char **, char **, int);
  */
 int __dbreg_get_name_locked(env, fid, fnamep, dnamep, have_lock)
 ENV *env;
-u_int8_t *fid;
+uint8_t *fid;
 char **fnamep, **dnamep;
 int have_lock;
 {
@@ -610,14 +610,14 @@ int have_lock;
  *	Open files referenced in the log.  This is the part of the open that
  * is not protected by the thread mutex.
  * PUBLIC: int __dbreg_do_open __P((ENV *,
- * PUBLIC:     DB_TXN *, DB_LOG *, u_int8_t *, char *, DBTYPE,
+ * PUBLIC:     DB_TXN *, DB_LOG *, uint8_t *, char *, DBTYPE,
  * PUBLIC:     int32_t, db_pgno_t, void *, uint32_t, uint32_t));
  */
 int __dbreg_do_open(env, txn, lp, uid, name, ftype, ndx, meta_pgno, info, id, opcode)
 ENV *env;
 DB_TXN *txn;
 DB_LOG *lp;
-u_int8_t *uid;
+uint8_t *uid;
 char *name;
 DBTYPE ftype;
 int32_t ndx;
@@ -787,7 +787,7 @@ not_right:
 
 static int __dbreg_check_master(env, uid, name)
 ENV *env;
-u_int8_t *uid;
+uint8_t *uid;
 char *name;
 {
     DB *dbp;

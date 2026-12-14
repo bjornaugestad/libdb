@@ -643,7 +643,7 @@ PAGE *h;
     DB *dbp;
     DBT copy, *rdata;
     uint32_t len, tlen;
-    u_int8_t *p;
+    uint8_t *p;
     int ret;
 
     dbp = dbc->dbp;
@@ -676,7 +676,7 @@ PAGE *h;
 	 * the chase.
 	 */
     if (!F_ISSET(dbt, DB_DBT_PARTIAL) || op != DB_CURRENT) {
-        p = (u_int8_t *)rdata->data + dbt->doff;
+        p = (uint8_t *)rdata->data + dbt->doff;
         tlen = dbt->doff;
         goto user_copy;
     }
@@ -701,7 +701,7 @@ PAGE *h;
 
         /* Skip any leading data from the original record. */
         tlen = dbt->doff;
-        p = (u_int8_t *)rdata->data + dbt->doff;
+        p = (uint8_t *)rdata->data + dbt->doff;
 
         /*
 		 * Copy in any trailing data from the original record.
@@ -724,7 +724,7 @@ PAGE *h;
         /* Copy in any leading data from the original record. */
         memcpy(rdata->data, bk->data, dbt->doff > bk->len ? bk->len : dbt->doff);
         tlen = dbt->doff;
-        p = (u_int8_t *)rdata->data + dbt->doff;
+        p = (uint8_t *)rdata->data + dbt->doff;
 
         /* Copy in any trailing data from the original record. */
         len = dbt->doff + dbt->dlen;
@@ -770,7 +770,7 @@ uint32_t typeflag;
     db_indx_t min, prefix, suffix;
     uint32_t len;
     int ret;
-    u_int8_t *dp, *p, *t, type;
+    uint8_t *dp, *p, *t, type;
 
     dbp = dbc->dbp;
 
@@ -797,14 +797,14 @@ uint32_t typeflag;
             ;
 
         min -= prefix;
-        for (suffix = 0, p = (u_int8_t *)dp + len - 1, t = (u_int8_t *)data->data + data->size - 1;
+        for (suffix = 0, p = (uint8_t *)dp + len - 1, t = (uint8_t *)data->data + data->size - 1;
              suffix < min && *p == *t; ++suffix, --p, --t)
             ;
 
         /* We only log the parts of the keys that have changed. */
-        orig.data = (u_int8_t *)dp + prefix;
+        orig.data = (uint8_t *)dp + prefix;
         orig.size = len - (prefix + suffix);
-        repl.data = (u_int8_t *)data->data + prefix;
+        repl.data = (uint8_t *)data->data + prefix;
         repl.size = data->size - (prefix + suffix);
         if ((ret = __bam_repl_log(dbp, dbc->txn, &LSN(h), 0, PGNO(h), &LSN(h), (uint32_t)indx,
                                   typeflag, &orig, &repl, (uint32_t)prefix, (uint32_t)suffix)) != 0)
@@ -835,7 +835,7 @@ uint32_t type;
     db_indx_t cnt, off, lo, ln;
     db_indx_t *inp;
     int32_t nbytes;
-    u_int8_t *p, *t;
+    uint8_t *p, *t;
 
     dbp = dbc->dbp;
     /*
@@ -843,10 +843,10 @@ uint32_t type;
 	 * first byte of the item being replaced.
 	 */
     inp = P_INP(dbp, h);
-    p = (u_int8_t *)h + HOFFSET(h);
+    p = (uint8_t *)h + HOFFSET(h);
     if (TYPE(h) == P_IBTREE) {
         bi = GET_BINTERNAL(dbp, h, indx);
-        t = (u_int8_t *)bi;
+        t = (uint8_t *)bi;
         lo = (db_indx_t)BINTERNAL_SIZE(bi->len);
         if (data == NULL) {
             DB_ASSERT(dbp->env, hdr != NULL);
@@ -857,7 +857,7 @@ uint32_t type;
             ln = (db_indx_t)BINTERNAL_SIZE(data->size);
     } else {
         bk = GET_BKEYDATA(dbp, h, indx);
-        t = (u_int8_t *)bk;
+        t = (uint8_t *)bk;
         lo = (db_indx_t)BKEYDATA_SIZE(bk->len);
         ln = (db_indx_t)BKEYDATA_SIZE(data->size);
     }

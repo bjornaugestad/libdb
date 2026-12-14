@@ -365,8 +365,8 @@ const DBT *dbt2;
     len = DB_FILE_ID_LEN;
     ret = memcmp(dbt1->data, dbt2->data, len);
     if (ret == 0) {
-        memcpy(&pgno1, (u_int8_t *)dbt1->data + len, sizeof(pgno1));
-        memcpy(&pgno2, (u_int8_t *)dbt2->data + len, sizeof(pgno2));
+        memcpy(&pgno1, (uint8_t *)dbt1->data + len, sizeof(pgno1));
+        memcpy(&pgno2, (uint8_t *)dbt2->data + len, sizeof(pgno2));
         ret = NUMCMP(pgno1, pgno2);
     }
 
@@ -690,7 +690,7 @@ void *param;
     uint32_t bufsz, pgsz, txnid;
     size_t retkl, retdl;
     char *btbuf;
-    u_int8_t *retk, *retd;
+    uint8_t *retk, *retd;
     DBT key, data, data2;
     DBC *csr;
     void *p;
@@ -1817,7 +1817,7 @@ uint32_t txnid, *otxn;
 int *result;
 {
     int ret;
-    u_int8_t *buf;
+    uint8_t *buf;
     DBT key, data;
     size_t buflen;
     uint32_t txnid2;
@@ -1831,7 +1831,7 @@ int *result;
     ret = 0;
     txnid2 = 0;
     pff = NULL;
-    buflen = sizeof(u_int8_t) * DB_FILE_ID_LEN + sizeof(db_pgno_t);
+    buflen = sizeof(uint8_t) * DB_FILE_ID_LEN + sizeof(db_pgno_t);
     BDBOP(__os_malloc(lvinfo->dbenv->env, buflen, &buf));
     memset(buf, 0, buflen);
     memset(&key, 0, sizeof(DBT));
@@ -1857,7 +1857,7 @@ int *result;
     }
     pff = (VRFY_FILELIFE *)data.data;
     memcpy(buf, pff->fileid, DB_FILE_ID_LEN);
-    memcpy(buf + DB_FILE_ID_LEN, (u_int8_t *)&pgno, sizeof(pgno));
+    memcpy(buf + DB_FILE_ID_LEN, (uint8_t *)&pgno, sizeof(pgno));
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
     key.data = buf;

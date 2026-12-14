@@ -24,12 +24,12 @@ int __qam_mswap(env, pg)
 ENV *env;
 PAGE *pg;
 {
-    u_int8_t *p;
+    uint8_t *p;
 
     COMPQUIET(env, NULL);
 
     __db_metaswap(pg);
-    p = (u_int8_t *)pg + sizeof(DBMETA);
+    p = (uint8_t *)pg + sizeof(DBMETA);
 
     SWAP32(p);                  /* first_recno */
     SWAP32(p);                  /* cur_recno */

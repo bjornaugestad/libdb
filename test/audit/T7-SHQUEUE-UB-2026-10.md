@@ -32,10 +32,10 @@ pointer arithmetic **undefined**, and gcc ≥ -O1 exploits that undefinedness to
 `shqueue.h` is offset-based. `SH_LIST_INSERT_HEAD` stores
 
 ```c
-(head)->slh_first = SH_PTR_TO_OFF(head, elm);     /* (u_int8_t*)elm - (u_int8_t*)head */
+(head)->slh_first = SH_PTR_TO_OFF(head, elm);     /* (uint8_t*)elm - (uint8_t*)head */
 ```
 
-and `SH_LIST_FIRSTP` recovers the element as `(u_int8_t *)head + slh_first`.
+and `SH_LIST_FIRSTP` recovers the element as `(uint8_t *)head + slh_first`.
 
 Forming a pointer by adding an integer to `head` is only defined when the result
 lands inside **the same object** as `head` (C11 6.5.6p8). That is precisely the

@@ -69,7 +69,7 @@
 /* Internal entry point (btree_ext.h); declared here so a public-header test
  * can call it.  Signature copied from src/dbinc_auto/btree_ext.h. */
 int __bam_defdecompress __P((DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *));
-int __db_compress_int(u_int8_t *, u_int64_t);
+int __db_compress_int(uint8_t *, u_int64_t);
 
 /*
  * Run __bam_defdecompress against a compressed item of EXACTLY csize bytes,
@@ -77,11 +77,11 @@ int __db_compress_int(u_int8_t *, u_int64_t);
  * Returns the decoder's rc; a defect's over-read never returns (the child
  * dies on SIGSEGV, or ASan aborts).
  */
-static int decode_truncated(const u_int8_t *bytes, uint32_t csize)
+static int decode_truncated(const uint8_t *bytes, uint32_t csize)
 {
     DBT prevKey, prevData, compressed, destKey, destData;
-    u_int8_t kbuf[64], dbuf[64], pk[8], pd[8];
-    u_int8_t *region, *guard, *cbuf;
+    uint8_t kbuf[64], dbuf[64], pk[8], pd[8];
+    uint8_t *region, *guard, *cbuf;
     long pg;
     int rc;
 
@@ -136,7 +136,7 @@ static int decode_truncated(const u_int8_t *bytes, uint32_t csize)
 /* Run one case in a child; return 0 if the child returned the EINVAL verdict
  * cleanly, non-zero if it died on a signal (the over-read) or returned the
  * wrong code. */
-static int run_case(const char *name, const u_int8_t *bytes, uint32_t csize)
+static int run_case(const char *name, const uint8_t *bytes, uint32_t csize)
 {
     pid_t pid;
     int status, rc;
@@ -180,7 +180,7 @@ static int run_page_case(void)
     DBT key, data;
     FILE *fp;
     char dir[] = "/tmp/btdecompXXXXXX", path[64];
-    u_int8_t *buf, *p;
+    uint8_t *buf, *p;
     long len;
     pid_t pid;
     int found, ret, status;
@@ -260,8 +260,8 @@ static int run_page_case(void)
 
 int main(int argc, char *argv[])
 {
-    u_int8_t caseA[1]; /* unused payload; csize 0 */
-    u_int8_t caseB[1], caseC[32], caseD[32];
+    uint8_t caseA[1]; /* unused payload; csize 0 */
+    uint8_t caseB[1], caseC[32], caseD[32];
     uint32_t n;
     int nfail;
 

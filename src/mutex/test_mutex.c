@@ -82,9 +82,9 @@ DB_ENV *dbenv; /* Backing environment */
 ENV *env;
 size_t len; /* Backing data chunk size. */
 
-u_int8_t *gm_addr; /* Global mutex */
-u_int8_t *lm_addr; /* Locker mutexes */
-u_int8_t *tm_addr; /* Thread mutexes */
+uint8_t *gm_addr; /* Global mutex */
+uint8_t *lm_addr; /* Locker mutexes */
+uint8_t *tm_addr; /* Thread mutexes */
 
 #ifdef MUTEX_THREAD_TEST
 os_thread_t *kidsp; /* Locker threads */
@@ -108,8 +108,8 @@ int verbose;          /* -v: Verbosity. */
 
 const char *progname;
 
-void data_off(u_int8_t *, DB_FH *);
-void data_on(u_int8_t **, u_int8_t **, u_int8_t **, DB_FH **, int);
+void data_off(uint8_t *, DB_FH *);
+void data_on(uint8_t **, uint8_t **, uint8_t **, DB_FH **, int);
 int locker_start(u_long);
 int locker_wait(void);
 os_pid_t os_spawn(const char *, char *const[]);
@@ -768,7 +768,7 @@ void tm_mutex_stats()
  * data_on --
  *	Map in or allocate the backing data space.
  */
-void data_on(gm_addrp, tm_addrp, lm_addrp, fhpp, init) u_int8_t **gm_addrp, **tm_addrp, **lm_addrp;
+void data_on(gm_addrp, tm_addrp, lm_addrp, fhpp, init) uint8_t **gm_addrp, **tm_addrp, **lm_addrp;
 DB_FH **fhpp;
 int init;
 {
@@ -813,11 +813,11 @@ int init;
             exit(EXIT_FAILURE);
     }
 
-    *gm_addrp = (u_int8_t *)addr;
-    addr = (u_int8_t *)addr + sizeof(TM);
-    *tm_addrp = (u_int8_t *)addr;
-    addr = (u_int8_t *)addr + sizeof(TM) * (nthreads * nprocs);
-    *lm_addrp = (u_int8_t *)addr;
+    *gm_addrp = (uint8_t *)addr;
+    addr = (uint8_t *)addr + sizeof(TM);
+    *tm_addrp = (uint8_t *)addr;
+    addr = (uint8_t *)addr + sizeof(TM) * (nthreads * nprocs);
+    *lm_addrp = (uint8_t *)addr;
 
     if (fhpp != NULL)
         *fhpp = fhp;
@@ -827,7 +827,7 @@ int init;
  * data_off --
  *	Discard or de-allocate the backing data space.
  */
-void data_off(addr, fhp) u_int8_t *addr;
+void data_off(addr, fhp) uint8_t *addr;
 DB_FH *fhp;
 {
     if (nprocs == 1)

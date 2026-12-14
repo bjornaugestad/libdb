@@ -244,7 +244,7 @@ void *info;
                P_OVERFLOW);
         OV_LEN(pagep) = argp->dbt.size;
         OV_REF(pagep) = 1;
-        memcpy((u_int8_t *)pagep + P_OVERHEAD(file_dbp), argp->dbt.data, argp->dbt.size);
+        memcpy((uint8_t *)pagep + P_OVERHEAD(file_dbp), argp->dbt.data, argp->dbt.size);
         PREV_PGNO(pagep) = argp->prev_pgno;
         modified = 1;
     } else if ((cmp_n == 0 && DB_UNDO(op) && opcode == DB_ADD_BIG) ||
@@ -259,7 +259,7 @@ void *info;
     } else if (cmp_p == 0 && DB_REDO(op) && opcode == DB_APPEND_BIG) {
         /* We are redoing an append. */
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
-        memcpy((u_int8_t *)pagep + P_OVERHEAD(file_dbp) + OV_LEN(pagep), argp->dbt.data,
+        memcpy((uint8_t *)pagep + P_OVERHEAD(file_dbp) + OV_LEN(pagep), argp->dbt.data,
                argp->dbt.size);
         OV_LEN(pagep) += argp->dbt.size;
         modified = 1;
@@ -267,7 +267,7 @@ void *info;
         /* We are undoing an append. */
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
         OV_LEN(pagep) -= argp->dbt.size;
-        memset((u_int8_t *)pagep + P_OVERHEAD(file_dbp) + OV_LEN(pagep), 0, argp->dbt.size);
+        memset((uint8_t *)pagep + P_OVERHEAD(file_dbp) + OV_LEN(pagep), 0, argp->dbt.size);
         modified = 1;
     }
     if (modified)
@@ -400,7 +400,7 @@ void *info;
                P_OVERFLOW);
         OV_LEN(pagep) = argp->dbt.size;
         OV_REF(pagep) = 1;
-        memcpy((u_int8_t *)pagep + P_OVERHEAD(file_dbp), argp->dbt.data, argp->dbt.size);
+        memcpy((uint8_t *)pagep + P_OVERHEAD(file_dbp), argp->dbt.data, argp->dbt.size);
         PREV_PGNO(pagep) = argp->prev_pgno;
         modified = 1;
     } else if ((cmp_n == 0 && DB_UNDO(op) && argp->opcode == DB_ADD_BIG) ||
@@ -415,7 +415,7 @@ void *info;
     } else if (cmp_p == 0 && DB_REDO(op) && argp->opcode == DB_APPEND_BIG) {
         /* We are redoing an append. */
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
-        memcpy((u_int8_t *)pagep + P_OVERHEAD(file_dbp) + OV_LEN(pagep), argp->dbt.data,
+        memcpy((uint8_t *)pagep + P_OVERHEAD(file_dbp) + OV_LEN(pagep), argp->dbt.data,
                argp->dbt.size);
         OV_LEN(pagep) += argp->dbt.size;
         modified = 1;
@@ -423,7 +423,7 @@ void *info;
         /* We are undoing an append. */
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
         OV_LEN(pagep) -= argp->dbt.size;
-        memset((u_int8_t *)pagep + P_OVERHEAD(file_dbp) + OV_LEN(pagep), 0, argp->dbt.size);
+        memset((uint8_t *)pagep + P_OVERHEAD(file_dbp) + OV_LEN(pagep), 0, argp->dbt.size);
         modified = 1;
     }
     if (modified)
@@ -1029,7 +1029,7 @@ trunc:
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
         memcpy(pagep, argp->header.data, argp->header.size);
         if (data)
-            memcpy((u_int8_t *)pagep + HOFFSET(pagep), argp->data.data, argp->data.size);
+            memcpy((uint8_t *)pagep + HOFFSET(pagep), argp->data.data, argp->data.size);
     }
     if (pagep != NULL && (ret = __memp_fput(mpf, ip, pagep, file_dbp->priority)) != 0)
         goto out;
@@ -1267,7 +1267,7 @@ void *info;
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
         memcpy(pagep, argp->header.data, argp->header.size);
         if (argp->data.size > 0)
-            memcpy((u_int8_t *)pagep + HOFFSET(pagep), argp->data.data, argp->data.size);
+            memcpy((uint8_t *)pagep + HOFFSET(pagep), argp->data.data, argp->data.size);
     }
     if ((ret = __memp_fput(mpf, ip, pagep, file_dbp->priority)) != 0)
         goto out;
@@ -1986,7 +1986,7 @@ check_meta:
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
         memcpy(pagep, argp->header.data, argp->header.size);
         if (data)
-            memcpy((u_int8_t *)pagep + HOFFSET(pagep), argp->data.data, argp->data.size);
+            memcpy((uint8_t *)pagep + HOFFSET(pagep), argp->data.data, argp->data.size);
     }
     if (pagep != NULL && (ret = __memp_fput(mpf, ip, pagep, file_dbp->priority)) != 0)
         goto out;
@@ -2354,7 +2354,7 @@ void *info;
     PAGE *pagep;
     db_indx_t indx, *ninp, *pinp;
     uint32_t size;
-    u_int8_t *bp;
+    uint8_t *bp;
     int cmp_n, cmp_p, i, ret, t_ret;
 
     ip = ((DB_TXNHEAD *)info)->thread_info;
@@ -2398,11 +2398,11 @@ void *info;
         if (TYPE(pagep) == P_OVERFLOW) {
             OV_REF(pagep) = OV_REF(argp->hdr.data);
             OV_LEN(pagep) = OV_LEN(argp->hdr.data);
-            bp = (u_int8_t *)pagep + P_OVERHEAD(file_dbp);
+            bp = (uint8_t *)pagep + P_OVERHEAD(file_dbp);
             memcpy(bp, argp->data.data, argp->data.size);
         } else {
             /* Copy the data segment. */
-            bp = (u_int8_t *)pagep + (db_indx_t)(HOFFSET(pagep) - argp->data.size);
+            bp = (uint8_t *)pagep + (db_indx_t)(HOFFSET(pagep) - argp->data.size);
             memcpy(bp, argp->data.data, argp->data.size);
 
             /* Copy index table offset past the current entries. */
@@ -2540,10 +2540,10 @@ next:
         if (TYPE(pagep) == P_OVERFLOW) {
             OV_REF(pagep) = OV_REF(argp->hdr.data);
             OV_LEN(pagep) = OV_LEN(argp->hdr.data);
-            bp = (u_int8_t *)pagep + P_OVERHEAD(file_dbp);
+            bp = (uint8_t *)pagep + P_OVERHEAD(file_dbp);
             memcpy(bp, argp->data.data, argp->data.size);
         } else {
-            bp = (u_int8_t *)pagep + (db_indx_t)(HOFFSET(pagep) - argp->data.size);
+            bp = (uint8_t *)pagep + (db_indx_t)(HOFFSET(pagep) - argp->data.size);
             memcpy(bp, argp->data.data, argp->data.size);
 
             if (argp->pg_copy)

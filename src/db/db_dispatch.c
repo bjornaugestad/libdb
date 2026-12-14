@@ -83,7 +83,7 @@ void *params;
     lvh = NULL;
     info = NULL;
     LOGCOPY_32(env, &rectype, db->data);
-    LOGCOPY_32(env, &txnid, (u_int8_t *)db->data + sizeof(rectype));
+    LOGCOPY_32(env, &txnid, (uint8_t *)db->data + sizeof(rectype));
 
     /*
 	 * Log verification passes a DB_LOG_VRFY_INFO structure, others
@@ -118,7 +118,7 @@ void *params;
 		 * These are known to be undone, otherwise the
 		 * log would not have been freeable.
 		 */
-        LOGCOPY_TOLSN(env, &prev_lsn, (u_int8_t *)db->data + sizeof(rectype) + sizeof(txnid));
+        LOGCOPY_TOLSN(env, &prev_lsn, (uint8_t *)db->data + sizeof(rectype) + sizeof(txnid));
         if (txnid != 0 && prev_lsn.file == 0 &&
             (ret = __db_txnlist_add(env, info, txnid, TXN_OK, NULL)) != 0)
             return (ret);
@@ -259,7 +259,7 @@ void *params;
             if (redo == DB_TXN_PRINT)
                 rectype &= ~DB_debug_FLAG;
             else {
-                LOGCOPY_TOLSN(env, lsnp, (u_int8_t *)db->data + sizeof(rectype) + sizeof(txnid));
+                LOGCOPY_TOLSN(env, lsnp, (uint8_t *)db->data + sizeof(rectype) + sizeof(txnid));
                 return (0);
             }
         }

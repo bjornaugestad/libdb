@@ -649,7 +649,7 @@ int eid;
     __rep_vote_info_args tmpvi, *vi;
     uint32_t egen;
     int elected, master, resend, ret;
-    u_int8_t buf[__REP_MAXMSG_SIZE];
+    uint8_t buf[__REP_MAXMSG_SIZE];
     size_t len;
 
     COMPQUIET(egen, 0);
@@ -1413,7 +1413,7 @@ uint32_t flags, egen, data_gen, tie, vtype;
     REP_OLD_VOTE_INFO ovi;
     __rep_vote_info_args vi;
     __rep_vote_info_v5_args vi5;
-    u_int8_t buf[__REP_VOTE_INFO_SIZE];
+    uint8_t buf[__REP_VOTE_INFO_SIZE];
     size_t len;
 
     db_rep = env->rep_handle;

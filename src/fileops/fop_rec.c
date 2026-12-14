@@ -65,7 +65,7 @@ void *info;
     __fop_create_args *argp;
     DB_FH *fhp;
     DBMETA *meta;
-    u_int8_t mbuf[DBMETASIZE];
+    uint8_t mbuf[DBMETASIZE];
     int ret;
     char *real_name;
     const char *dirname;
@@ -138,7 +138,7 @@ void *info;
     __fop_create_args *argp;
     DB_FH *fhp;
     DBMETA *meta;
-    u_int8_t mbuf[DBMETASIZE];
+    uint8_t mbuf[DBMETASIZE];
     int ret;
     char *real_name;
 
@@ -215,7 +215,7 @@ void *info;
 
     /* Its ok if the file is not there. */
     if (DB_REDO(op))
-        (void)__memp_nameop(env, (u_int8_t *)argp->fid.data, NULL, real_name, NULL, 0);
+        (void)__memp_nameop(env, (uint8_t *)argp->fid.data, NULL, real_name, NULL, 0);
 
     *lsnp = argp->prev_lsn;
 out:
@@ -342,7 +342,7 @@ int undo;
     APPNAME appname;
     DB_FH *fhp;
     DBMETA *meta;
-    u_int8_t *fileid, mbuf[DBMETASIZE];
+    uint8_t *fileid, mbuf[DBMETASIZE];
     int ret;
     char *real_new, *real_old, *src;
     const char *dirname;
@@ -478,7 +478,7 @@ int undo;
     __fop_rename_args *argp;
     DB_FH *fhp;
     DBMETA *meta;
-    u_int8_t *fileid, mbuf[DBMETASIZE];
+    uint8_t *fileid, mbuf[DBMETASIZE];
     int ret;
     char *real_new, *real_old, *src;
 
@@ -581,7 +581,7 @@ void *info;
     DBMETA *meta;
     DB_FH *fhp;
     size_t len;
-    u_int8_t mbuf[DBMETASIZE];
+    uint8_t mbuf[DBMETASIZE];
     uint32_t cstat, ret_stat;
     int is_real, is_tmp, ret;
     char *real_name;

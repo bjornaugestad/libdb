@@ -95,7 +95,7 @@ typedef struct _cursor {
 #define CURS_AFTER 0x02   /*  B: Unreturned cursor after key. */
 #define CURS_BEFORE 0x04  /*  B: Unreturned cursor before key. */
 #define CURS_INIT 0x08    /* RB: Cursor initialized. */
-    u_int8_t flags;
+    uint8_t flags;
 } CURSOR;
 
 /* The in-memory btree/recno data structure. */
@@ -306,7 +306,7 @@ static char hex[] = "0123456789abcdef";
 void dbt_dump(dbtp) DBT *dbtp;
 {
     size_t len;
-    u_int8_t *p;
+    uint8_t *p;
 
     for (len = dbtp->size, p = dbtp->data; len--; ++p)
         (void)printf("%c%c", hex[(*p & 0xf0) >> 4], hex[*p & 0x0f]);
@@ -320,7 +320,7 @@ void dbt_dump(dbtp) DBT *dbtp;
 void dbt_print(dbtp) DBT *dbtp;
 {
     size_t len;
-    u_int8_t *p;
+    uint8_t *p;
 
     for (len = dbtp->size, p = dbtp->data; len--; ++p)
         if (isprint((int)*p)) {

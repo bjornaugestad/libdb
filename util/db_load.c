@@ -1247,7 +1247,7 @@ DB_ENV *dbenv;
 DBT *dbtp;
 {
     uint32_t len;
-    u_int8_t *p;
+    uint8_t *p;
     int c1, c2, escape, first;
     char buf[32];
 
@@ -1294,7 +1294,7 @@ DBT *dbtp;
                 dbenv->err(dbenv, ENOMEM, NULL);
                 return (1);
             }
-            p = (u_int8_t *)dbtp->data + len;
+            p = (uint8_t *)dbtp->data + len;
         }
         ++len;
         *p++ = c1;
@@ -1313,7 +1313,7 @@ DB_ENV *dbenv;
 DBT *dbtp;
 {
     uint32_t len;
-    u_int8_t *p;
+    uint8_t *p;
     int c1, c2, first;
     char buf[32];
 
@@ -1350,7 +1350,7 @@ DBT *dbtp;
                 dbenv->err(dbenv, ENOMEM, NULL);
                 return (1);
             }
-            p = (u_int8_t *)dbtp->data + len;
+            p = (uint8_t *)dbtp->data + len;
         }
         ++len;
         DIGITIZE(*p++, c1, c2);

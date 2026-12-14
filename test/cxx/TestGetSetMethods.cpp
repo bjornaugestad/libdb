@@ -22,7 +22,7 @@ int main(int argc, char *argv[])
 	try {
 		DbEnv *dbenv = new DbEnv(0);
 		DbTxn *dbtxn;
-		u_int8_t conflicts[10];
+		uint8_t conflicts[10];
 
 		dbenv->set_error_stream(&cerr);
 		dbenv->set_timeout(0x90000000,

@@ -19,10 +19,10 @@ void __env_alloc_print(REGINFO *, uint32_t);
 int __env_get_backup_config(DB_ENV *, DB_BACKUP_CONFIG, uint32_t *);
 int __env_set_backup_config(DB_ENV *, DB_BACKUP_CONFIG, uint32_t);
 int __env_get_backup_callbacks(DB_ENV *, int (**)(DB_ENV *, const char *, const char *, void **),
-                               int (**)(DB_ENV *, uint32_t, uint32_t, uint32_t, u_int8_t *, void *),
+                               int (**)(DB_ENV *, uint32_t, uint32_t, uint32_t, uint8_t *, void *),
                                int (**)(DB_ENV *, const char *, void *));
 int __env_set_backup_callbacks(DB_ENV *, int (*)(DB_ENV *, const char *, const char *, void **),
-                               int (*)(DB_ENV *, uint32_t, uint32_t, uint32_t, u_int8_t *, void *),
+                               int (*)(DB_ENV *, uint32_t, uint32_t, uint32_t, uint8_t *, void *),
                                int (*)(DB_ENV *, const char *, void *));
 int __env_read_db_config(ENV *);
 int __env_failchk_pp(DB_ENV *, uint32_t);
@@ -107,7 +107,7 @@ int __envreg_isalive(DB_ENV *, pid_t, db_threadid_t, uint32_t);
 uint32_t __env_struct_sig(void);
 int __env_stat_print_pp(DB_ENV *, uint32_t);
 void __db_print_fh(ENV *, const char *, DB_FH *, uint32_t);
-void __db_print_fileid(ENV *, u_int8_t *, const char *);
+void __db_print_fileid(ENV *, uint8_t *, const char *);
 void __db_util_pct(ENV *, const char *, u_long, u_long);
 void __db_dl(ENV *, const char *, u_long);
 const char *__env_regenv_tag(ENV *, db_mutex_t, char *, size_t);

@@ -31,7 +31,7 @@
 
 #include <string.h>
 
-#include "db.h" /* u_int8_t / u_int16_t / uint32_t / u_int64_t */
+#include "db.h" /* uint8_t / u_int16_t / uint32_t / u_int64_t */
 
 #include "dbinc/db_swap.h"
 
@@ -76,7 +76,7 @@ static void prop_swap64_involution(hegel_test_case *tc, void *u)
 static void prop_swap32_reverses_bytes(hegel_test_case *tc, void *u)
 {
     uint32_t v, orig;
-    u_int8_t a[4], b[4];
+    uint8_t a[4], b[4];
     (void)u;
     v = orig = (uint32_t)hegel_draw_int(tc, hegel_integers(0, 0xFFFFFFFFLL));
     memcpy(a, &orig, 4);
@@ -93,8 +93,8 @@ static void prop_swap32_reverses_bytes(hegel_test_case *tc, void *u)
  */
 static void prop_copyswap32_unaligned(hegel_test_case *tc, void *u)
 {
-    u_int8_t buf[16];
-    u_int8_t *src, *dst;
+    uint8_t buf[16];
+    uint8_t *src, *dst;
     int soff, doff, i;
     (void)u;
 
@@ -103,7 +103,7 @@ static void prop_copyswap32_unaligned(hegel_test_case *tc, void *u)
     src = buf + soff;
     dst = buf + doff;
     for (i = 0; i < 4; i++)
-        src[i] = (u_int8_t)hegel_draw_int(tc, hegel_integers(0, 0xFF));
+        src[i] = (uint8_t)hegel_draw_int(tc, hegel_integers(0, 0xFF));
 
     P_32_COPYSWAP(src, dst);
     PBT_CHECK(dst[0] == src[3] && dst[1] == src[2] && dst[2] == src[1] && dst[3] == src[0],
@@ -113,8 +113,8 @@ static void prop_copyswap32_unaligned(hegel_test_case *tc, void *u)
 /* P6: P_16_COPYSWAP into an unaligned destination reverses the 2 bytes. */
 static void prop_copyswap16_unaligned(hegel_test_case *tc, void *u)
 {
-    u_int8_t buf[16];
-    u_int8_t *src, *dst;
+    uint8_t buf[16];
+    uint8_t *src, *dst;
     int soff, doff;
     (void)u;
 
@@ -122,8 +122,8 @@ static void prop_copyswap16_unaligned(hegel_test_case *tc, void *u)
     doff = (int)hegel_draw_int(tc, hegel_integers(8, 13));
     src = buf + soff;
     dst = buf + doff;
-    src[0] = (u_int8_t)hegel_draw_int(tc, hegel_integers(0, 0xFF));
-    src[1] = (u_int8_t)hegel_draw_int(tc, hegel_integers(0, 0xFF));
+    src[0] = (uint8_t)hegel_draw_int(tc, hegel_integers(0, 0xFF));
+    src[1] = (uint8_t)hegel_draw_int(tc, hegel_integers(0, 0xFF));
 
     P_16_COPYSWAP(src, dst);
     PBT_CHECK(dst[0] == src[1] && dst[1] == src[0],
@@ -137,15 +137,15 @@ static void prop_copyswap16_unaligned(hegel_test_case *tc, void *u)
  */
 static void prop_swap64_unaligned(hegel_test_case *tc, void *u)
 {
-    u_int8_t buf[16], orig[8];
-    u_int8_t *p;
+    uint8_t buf[16], orig[8];
+    uint8_t *p;
     int off, i;
     (void)u;
 
     off = (int)hegel_draw_int(tc, hegel_integers(0, 8));
     p = buf + off;
     for (i = 0; i < 8; i++)
-        p[i] = orig[i] = (u_int8_t)hegel_draw_int(tc, hegel_integers(0, 0xFF));
+        p[i] = orig[i] = (uint8_t)hegel_draw_int(tc, hegel_integers(0, 0xFF));
 
     P_64_SWAP(p);
     for (i = 0; i < 8; i++) /* one swap reverses */

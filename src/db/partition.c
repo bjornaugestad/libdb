@@ -495,7 +495,7 @@ uint32_t flags;
     DBT data, key, *keys, *kp;
     ENV *env;
     uint32_t ds, i, j;
-    u_int8_t *dd;
+    uint8_t *dd;
     struct key_sort *ks;
     int have_keys, ret;
     int (*compare)(DB *, const DBT *, const DBT *);
@@ -610,7 +610,7 @@ again:
                 qsort(ks, (size_t)part->nparts - 1, sizeof(struct key_sort), __part_key_cmp);
             }
             DB_MULTIPLE_INIT(dp, &data);
-            part->keys = (DBT *)((u_int8_t *)part->data + data.size);
+            part->keys = (DBT *)((uint8_t *)part->data + data.size);
             j = 0;
             for (kp = part->keys; kp < &part->keys[part->nparts]; kp++, j++) {
                 DB_MULTIPLE_KEY_NEXT(dp, &data, kp->data, kp->size, dd, ds);

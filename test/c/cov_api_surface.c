@@ -506,7 +506,7 @@ static void env_getters_pre_open(dbenv) DB_ENV *dbenv;
     CHK_EQ(a, DB_LOCK_MINWRITE, "get_lk_detect");
     CHK_FAILS(dbenv->set_lk_detect(dbenv, 0x7fffffff));
     {
-        const u_int8_t *cf;
+        const uint8_t *cf;
         int nmodes;
         /* No conflict array set: the "use the default" get arm. */
         (void)dbenv->get_lk_conflicts(dbenv, &cf, &nmodes);
@@ -669,7 +669,7 @@ static void env_getters_post_open(dbenv) DB_ENV *dbenv;
     CHK_TRUE(cp != NULL, "get_home");
     CHK_OK(dbenv->get_intermediate_dir_mode(dbenv, &cp));
     {
-        const u_int8_t *cf;
+        const uint8_t *cf;
         int nmodes;
         /* Post-open the conflict array comes from the lock region. */
         CHK_OK(dbenv->get_lk_conflicts(dbenv, &cf, &nmodes));
@@ -1252,7 +1252,7 @@ static void cds_group()
 		 *
 		 * Only the installed methods are called here.
 		 */
-        CHK_FAILS(cds->prepare(cds, (u_int8_t *)"0123456789012345678901234567890123456789"));
+        CHK_FAILS(cds->prepare(cds, (uint8_t *)"0123456789012345678901234567890123456789"));
         CHK_FAILS(cds->set_timeout(cds, 1000, DB_SET_TXN_TIMEOUT));
         /* get_name / set_name are installed but return DB_OPNOTSUP. */
         CHK_FAILS(cds->set_name(cds, "cov_cds_group"));

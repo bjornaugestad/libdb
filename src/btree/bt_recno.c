@@ -1055,7 +1055,7 @@ DB *dbp;
     FILE *fp;
     db_recno_t keyno;
     int ret, t_ret;
-    u_int8_t delim, *pad;
+    uint8_t delim, *pad;
 
     t = dbp->bt_internal;
     env = dbp->env;
@@ -1241,7 +1241,7 @@ db_recno_t top;
                         goto eof;
                     break;
                 }
-                ((u_int8_t *)data.data)[data.size++] = ch;
+                ((uint8_t *)data.data)[data.size++] = ch;
             }
         else
             for (;;) {
@@ -1253,7 +1253,7 @@ db_recno_t top;
                 if (ch == t->re_delim)
                     break;
 
-                ((u_int8_t *)data.data)[data.size++] = ch;
+                ((uint8_t *)data.data)[data.size++] = ch;
                 if (data.size == rdata->ulen) {
                     if ((ret = __os_realloc(dbp->env, rdata->ulen *= 2, &rdata->data)) != 0) {
                         rdata->ulen = 0;

@@ -34,7 +34,7 @@ DB_FH *fhp;
     size_t blen, nw;
     uint32_t bytes, mbytes;
     int group_sync, ret;
-    u_int8_t *bp;
+    uint8_t *bp;
 
     /* Calculate the byte offset of the next write. */
     write_offset = (off_t)fhp->pgno * fhp->pgsize + fhp->offset;
@@ -106,7 +106,7 @@ uint32_t pgsize;
 {
     int ret;
     size_t nwrote;
-    u_int8_t *buf;
+    uint8_t *buf;
 
     if ((ret = __os_calloc(env, 1, pgsize, &buf)) != 0)
         return (ret);

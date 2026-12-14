@@ -53,7 +53,7 @@ void *retp;
     uint32_t priority_saved, put_counter, total_buckets;
     int aggressive, alloc_freeze, b_lock, giveup;
     int h_locked, need_free, obsolete, ret, write_error;
-    u_int8_t *endp;
+    uint8_t *endp;
     void *p;
 
     env = dbmp->env;
@@ -655,8 +655,8 @@ this_buffer: /*
             MPOOL_REGION_LOCK(env, infop);
             SH_TAILQ_INSERT_TAIL(&c_mp->alloc_frozen, (BH_FROZEN_ALLOC *)bhp, links);
             frozen_bhp = (BH_FROZEN_PAGE *)((BH_FROZEN_ALLOC *)bhp + 1);
-            endp = (u_int8_t *)bhp->buf + bh_mfp->pagesize;
-            while ((u_int8_t *)(frozen_bhp + 1) < endp) {
+            endp = (uint8_t *)bhp->buf + bh_mfp->pagesize;
+            while ((uint8_t *)(frozen_bhp + 1) < endp) {
                 frozen_bhp->header.mtx_buf = MUTEX_INVALID;
                 SH_TAILQ_INSERT_TAIL(&c_mp->free_frozen, (BH *)frozen_bhp, hq);
                 frozen_bhp++;

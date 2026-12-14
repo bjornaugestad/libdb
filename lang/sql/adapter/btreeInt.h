@@ -194,7 +194,7 @@ int getPersistentPragma(Btree *p, const char *pragma_name, char **value,
     Parse *pParse);
 int setPersistentPragma(Btree *p, const char *pragma_name, const char *value, 
     Parse *pParse);
-int encodeI64(u_int8_t *buf, i64 num);
+int encodeI64(uint8_t *buf, i64 num);
 int cleanPragmaCache(Btree *p);
 int getHostPort(const char *hpstr, char **host, u_int *port);
 int setRepVerboseFile(BtShared *pBt, DB_ENV *dbenv, const char *fname,
@@ -239,7 +239,7 @@ struct BtShared {
 	char *orig_name;
 	char *err_file;
 	char *err_msg;
-	u_int8_t fileid[DB_FILE_ID_LEN];
+	uint8_t fileid[DB_FILE_ID_LEN];
 	char *encrypt_pwd;
 	lsn_reset_t lsn_reset;
 	storage_mode_t dbStorage;

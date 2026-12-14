@@ -33,7 +33,7 @@ db_timespec *ts;
     REP *rep;
     __rep_grant_info_args gi;
     db_timespec mytime;
-    u_int8_t buf[__REP_GRANT_INFO_SIZE];
+    uint8_t buf[__REP_GRANT_INFO_SIZE];
     int master, ret;
     size_t len;
 

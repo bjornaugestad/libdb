@@ -64,7 +64,7 @@ typedef struct __bam_rsnap {
     uint32_t size;            /* Page size (bytes of copy). */
                               /* The copied root page image follows immediately. */
 } BAM_RSNAP;
-#define BAM_RSNAP_PAGE(s) ((PAGE *)((u_int8_t *)(s) + sizeof(BAM_RSNAP)))
+#define BAM_RSNAP_PAGE(s) ((PAGE *)((uint8_t *)(s) + sizeof(BAM_RSNAP)))
 struct __cursor;
 typedef struct __cursor BTREE_CURSOR;
 struct __epg;
@@ -339,10 +339,10 @@ struct __cursor {
     DBT *prevData;         /* Previous data decompressed */
     DBT *currentKey;       /* Current key decompressed */
     DBT *currentData;      /* Current data decompressed */
-    u_int8_t *compcursor;  /* Current position in compressed */
-    u_int8_t *compend;     /* End of compressed */
-    u_int8_t *prevcursor;  /* Previous current position */
-    u_int8_t *prev2cursor; /* Previous previous current position */
+    uint8_t *compcursor;  /* Current position in compressed */
+    uint8_t *compend;     /* End of compressed */
+    uint8_t *prevcursor;  /* Previous current position */
+    uint8_t *prev2cursor; /* Previous previous current position */
 #endif
 
     /*

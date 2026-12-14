@@ -159,7 +159,7 @@ The proposal is **optional and additive** by construction:
 Read this list as the blast radius. Every entry was verified in the tree.
 
 1. **The lock object *is* a page.** `DB_LOCK_ILOCK`
-   (`src/dbinc/db.in:445`) is `{db_pgno_t pgno; u_int8_t fileid[20];
+   (`src/dbinc/db.in:445`) is `{db_pgno_t pgno; uint8_t fileid[20];
    uint32_t type;}`. `__db_cursor_int` (`src/db/db_am.c:227`) points
    `dbc->lock_dbt` at `&dbc->lock` with `size = sizeof(dbc->lock)` and
    `type = DB_PAGE_LOCK`; `__db_lget` (`src/db/db_meta.c:1148`, the single
@@ -177,7 +177,7 @@ Read this list as the blast radius. Every entry was verified in the tree.
    `__ham_func5` over the whole object. A wider lock object silently leaves the
    fast path on **every** lock get in the environment.
 3. **A larger lock object also leaves the inline object buffer.**
-   `DB_LOCKOBJ` carries `u_int8_t objdata[sizeof(struct __db_ilock)]`
+   `DB_LOCKOBJ` carries `uint8_t objdata[sizeof(struct __db_ilock)]`
    (`src/dbinc/lock.h`), and `__lock_getobj` uses it when
    `obj->size <= sizeof(sh_obj->objdata)`; otherwise it calls `__env_alloc`,
    taking `LOCK_REGION_LOCK` when the table is partitioned

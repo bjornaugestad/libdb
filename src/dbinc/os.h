@@ -169,7 +169,7 @@ struct __fh_t {
 #define DB_FH_OPENED 0x04  /* Handle is valid. */
 #define DB_FH_UNLINK 0x08  /* Unlink on close */
 #define DB_FH_REGION 0x10  /* Opened to contain a region */
-    u_int8_t flags;
+    uint8_t flags;
 };
 
 /* Standard buffer size for ctime/ctime_r function calls. */

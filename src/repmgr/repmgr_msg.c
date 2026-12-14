@@ -18,8 +18,8 @@ static int dispatch_app_message(ENV *, REPMGR_MESSAGE *);
 static int finish_gmdb_update __P((ENV *, DB_THREAD_INFO *, DBT *, uint32_t, uint32_t,
                                    __repmgr_member_args *));
 static int incr_gm_version(ENV *, DB_THREAD_INFO *, DB_TXN *);
-static void marshal_site_data(ENV *, uint32_t, u_int8_t *, DBT *);
-static void marshal_site_key __P((ENV *, repmgr_netaddr_t *, u_int8_t *, DBT *,
+static void marshal_site_data(ENV *, uint32_t, uint8_t *, DBT *);
+static void marshal_site_key __P((ENV *, repmgr_netaddr_t *, uint8_t *, DBT *,
                                   __repmgr_member_args *));
 static int message_loop(ENV *, REPMGR_RUNNABLE *);
 static int process_message(ENV *, DBT *, DBT *, int);
@@ -172,7 +172,7 @@ REPMGR_MESSAGE *msg;
     __repmgr_msg_metadata_args meta;
     DBT *dbt, *segment;
     uint32_t flags, i, size, *uiptr;
-    u_int8_t *data;
+    uint8_t *data;
     void *ptr;
     int ret;
 
@@ -261,7 +261,7 @@ int err;
     REPMGR_CONNECTION *conn;
     REPMGR_IOVECS iovecs;
     __repmgr_msg_hdr_args msg_hdr;
-    u_int8_t msg_hdr_buf[__REPMGR_MSG_HDR_SIZE];
+    uint8_t msg_hdr_buf[__REPMGR_MSG_HDR_SIZE];
     int ret;
 
     db_rep = env->rep_handle;
@@ -545,7 +545,7 @@ DB_LSN *lsn;
 {
     DBT control2, rec2;
     __repmgr_permlsn_args permlsn;
-    u_int8_t buf[__REPMGR_PERMLSN_SIZE];
+    uint8_t buf[__REPMGR_PERMLSN_SIZE];
     int ret;
 
     ret = 0;
@@ -632,7 +632,7 @@ REPMGR_MESSAGE *msg;
     REPMGR_CONNECTION *conn;
     DBT *dbt;
     __repmgr_site_info_args site_info;
-    u_int8_t *buf;
+    uint8_t *buf;
     char *host;
     size_t len;
     uint32_t status;
@@ -840,8 +840,8 @@ DB_THREAD_INFO *ip;
     repmgr_netaddr_t addr;
     uint32_t orig_status, status;
     int eid, locked, ret, t_ret;
-    u_int8_t data_buf[__REPMGR_MEMBERSHIP_DATA_SIZE];
-    u_int8_t key_buf[MAX_MSG_BUF];
+    uint8_t data_buf[__REPMGR_MEMBERSHIP_DATA_SIZE];
+    uint8_t key_buf[MAX_MSG_BUF];
 
     db_rep = env->rep_handle;
     ret = 0;
@@ -964,8 +964,8 @@ uint32_t pstatus; /* Provisional status. */
     repmgr_netaddr_t addr;
     uint32_t orig_status, ult_status;
     int do_close, locked, ret, t_ret;
-    u_int8_t key_buf[MAX_MSG_BUF];
-    u_int8_t status_buf[__REPMGR_MEMBERSHIP_DATA_SIZE];
+    uint8_t key_buf[MAX_MSG_BUF];
+    uint8_t status_buf[__REPMGR_MEMBERSHIP_DATA_SIZE];
 
     DB_ASSERT(env, pstatus == SITE_ADDING || pstatus == SITE_DELETING);
 
@@ -1133,7 +1133,7 @@ uint32_t cur_status, new_status;
     DBT key_dbt;
     __repmgr_member_args logrec;
     repmgr_netaddr_t addr;
-    u_int8_t key_buf[MAX_MSG_BUF];
+    uint8_t key_buf[MAX_MSG_BUF];
     int ret, t_ret;
 
     db_rep = env->rep_handle;
@@ -1200,8 +1200,8 @@ uint32_t version;
     DBT key_dbt, data_dbt;
     __repmgr_membership_key_args key;
     __repmgr_member_metadata_args metadata;
-    u_int8_t key_buf[__REPMGR_MEMBERSHIP_KEY_SIZE + 1];
-    u_int8_t metadata_buf[__REPMGR_MEMBER_METADATA_SIZE];
+    uint8_t key_buf[__REPMGR_MEMBERSHIP_KEY_SIZE + 1];
+    uint8_t metadata_buf[__REPMGR_MEMBER_METADATA_SIZE];
     size_t len;
     int ret;
 
@@ -1239,7 +1239,7 @@ __repmgr_member_args *logrec;
     DB_LSN lsn;
     DB_TXN *txn;
     DBT data_dbt;
-    u_int8_t data_buf[__REPMGR_MEMBERSHIP_DATA_SIZE];
+    uint8_t data_buf[__REPMGR_MEMBERSHIP_DATA_SIZE];
     int ret, t_ret;
 
     db_rep = env->rep_handle;
@@ -1474,7 +1474,7 @@ REPMGR_CONNECTION *conn;
     SITE_STRING_BUFFER site_string;
     __repmgr_gm_fwd_args fwd;
     repmgr_netaddr_t addr;
-    u_int8_t buf[MAX_MSG_BUF];
+    uint8_t buf[MAX_MSG_BUF];
     uint32_t msg_type;
     size_t len;
     int ret;
@@ -1510,7 +1510,7 @@ REPMGR_CONNECTION *conn;
  */
 static void marshal_site_key(env, addr, buf, dbt, logrec) ENV *env;
 repmgr_netaddr_t *addr;
-u_int8_t *buf;
+uint8_t *buf;
 DBT *dbt;
 __repmgr_member_args *logrec;
 {
@@ -1529,7 +1529,7 @@ __repmgr_member_args *logrec;
 
 static void marshal_site_data(env, status, buf, dbt) ENV *env;
 uint32_t status;
-u_int8_t *buf;
+uint8_t *buf;
 DBT *dbt;
 {
     __repmgr_membership_data_args member_status;

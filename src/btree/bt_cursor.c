@@ -1141,7 +1141,7 @@ uint32_t flags;
     PAGE *pg;
     db_indx_t *inp, indx, pg_keyoff;
     int32_t *endp, key_off, *offp, *saveoffp;
-    u_int8_t *dbuf, *dp, *np;
+    uint8_t *dbuf, *dp, *np;
     uint32_t key_size, pagesize, size, space;
     int adj, is_key, need_pg, next_key, no_dup, rec_key, ret;
 
@@ -1164,7 +1164,7 @@ uint32_t flags;
     space -= sizeof(*offp);
 
     /* Build the offset/size table from the end up. */
-    endp = (int32_t *)((u_int8_t *)dbuf + data->ulen);
+    endp = (int32_t *)((uint8_t *)dbuf + data->ulen);
     endp--;
     offp = endp;
 
@@ -1282,7 +1282,7 @@ get_key_space:
 					 * Move the data part of the page
 					 * to the buffer.
 					 */
-                    memcpy(dp, (u_int8_t *)pg + HOFFSET(pg), size);
+                    memcpy(dp, (uint8_t *)pg + HOFFSET(pg), size);
                     need_pg = 0;
                     space -= size;
                     np += size;
@@ -1386,7 +1386,7 @@ get_space:
                     }
                     break;
                 }
-                memcpy(dp, (u_int8_t *)pg + HOFFSET(pg), size);
+                memcpy(dp, (uint8_t *)pg + HOFFSET(pg), size);
                 need_pg = 0;
                 space -= size;
                 np += size;
@@ -1459,13 +1459,13 @@ get_space:
  *	Dump overflow record into the buffer.
  *	The space requirements have already been checked.
  * PUBLIC: int __bam_bulk_overflow
- * PUBLIC:    (DBC *, uint32_t, db_pgno_t, u_int8_t *);
+ * PUBLIC:    (DBC *, uint32_t, db_pgno_t, uint8_t *);
  */
 int __bam_bulk_overflow(dbc, len, pgno, dp)
 DBC *dbc;
 uint32_t len;
 db_pgno_t pgno;
-u_int8_t *dp;
+uint8_t *dp;
 {
     DBT dbt;
 
@@ -1482,15 +1482,15 @@ u_int8_t *dp;
  * This routine will adjust the cursor to reflect the position in
  * the overflow tree.
  * PUBLIC: int __bam_bulk_duplicates __P((DBC *,
- * PUBLIC:       db_pgno_t, u_int8_t *, int32_t *,
- * PUBLIC:	 int32_t **, u_int8_t **, uint32_t *, int));
+ * PUBLIC:       db_pgno_t, uint8_t *, int32_t *,
+ * PUBLIC:	 int32_t **, uint8_t **, uint32_t *, int));
  */
 int __bam_bulk_duplicates(dbc, pgno, dbuf, keyoff, offpp, dpp, spacep, no_dup)
 DBC *dbc;
 db_pgno_t pgno;
-u_int8_t *dbuf;
+uint8_t *dbuf;
 int32_t *keyoff, **offpp;
-u_int8_t **dpp;
+uint8_t **dpp;
 uint32_t *spacep;
 int no_dup;
 {
@@ -1504,7 +1504,7 @@ int no_dup;
     db_indx_t indx, *inp;
     int32_t *offp;
     uint32_t pagesize, size, space;
-    u_int8_t *dp, *np;
+    uint8_t *dp, *np;
     int first, need_pg, ret, t_ret;
 
     ret = 0;
@@ -1593,7 +1593,7 @@ int no_dup;
                         space = *spacep + size;
                         break;
                     }
-                    memcpy(dp, (u_int8_t *)pg + HOFFSET(pg), size);
+                    memcpy(dp, (uint8_t *)pg + HOFFSET(pg), size);
                     need_pg = 0;
                     space -= size;
                     np += size;

@@ -108,13 +108,13 @@ uint32_t value;
  * PUBLIC: int __env_get_backup_callbacks __P((DB_ENV *,
  * PUBLIC:     int (**)(DB_ENV *, const char *, const char *, void **),
  * PUBLIC:     int (**)(DB_ENV *,
- * PUBLIC:	    uint32_t, uint32_t, uint32_t, u_int8_t *, void *),
+ * PUBLIC:	    uint32_t, uint32_t, uint32_t, uint8_t *, void *),
  * PUBLIC:     int (**)(DB_ENV *, const char *, void *)));
  */
 int __env_get_backup_callbacks(dbenv, openp, writep, closep)
 DB_ENV *dbenv;
 int (**openp)(DB_ENV *, const char *, const char *, void **);
-int (**writep)(DB_ENV *, uint32_t, uint32_t, uint32_t, u_int8_t *, void *);
+int (**writep)(DB_ENV *, uint32_t, uint32_t, uint32_t, uint8_t *, void *);
 int (**closep)(DB_ENV *, const char *, void *);
 {
     DB_BACKUP *backup;
@@ -135,13 +135,13 @@ int (**closep)(DB_ENV *, const char *, void *);
  * PUBLIC: int __env_set_backup_callbacks __P((DB_ENV *,
  * PUBLIC: int (*)(DB_ENV *, const char *, const char *, void **),
  * PUBLIC: int (*)(DB_ENV *,
- * PUBLIC:     uint32_t, uint32_t, uint32_t, u_int8_t *, void *),
+ * PUBLIC:     uint32_t, uint32_t, uint32_t, uint8_t *, void *),
  * PUBLIC: int (*)(DB_ENV *, const char *, void *)));
  */
 int __env_set_backup_callbacks(dbenv, open_func, write_func, close_func)
 DB_ENV *dbenv;
 int (*open_func)(DB_ENV *, const char *, const char *, void **);
-int (*write_func)(DB_ENV *, uint32_t, uint32_t, uint32_t, u_int8_t *, void *);
+int (*write_func)(DB_ENV *, uint32_t, uint32_t, uint32_t, uint8_t *, void *);
 int (*close_func)(DB_ENV *, const char *, void *);
 {
     DB_BACKUP *backup;

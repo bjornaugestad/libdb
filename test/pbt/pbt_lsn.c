@@ -49,7 +49,7 @@
 
 #include <string.h>
 
-#include "db.h" /* DB_LSN, u_int8_t / uint32_t */
+#include "db.h" /* DB_LSN, uint8_t / uint32_t */
 
 #include "dbinc/db_swap.h"
 
@@ -87,7 +87,7 @@ static void draw_lsn(hegel_test_case *tc, DB_LSN *lsn)
 static uint32_t host_env_flags(void)
 {
     uint32_t probe = 1;
-    return (*(u_int8_t *)&probe == 1) ? ENV_LITTLEENDIAN : 0;
+    return (*(uint8_t *)&probe == 1) ? ENV_LITTLEENDIAN : 0;
 }
 
 /* P1: FROMLSN then TOLSN is the identity, in either endian mode. */
@@ -95,7 +95,7 @@ static void prop_lsn_roundtrip(hegel_test_case *tc, void *u)
 {
     pbt_env env;
     DB_LSN in, out;
-    u_int8_t wire[8];
+    uint8_t wire[8];
     (void)u;
 
     env.flags = hegel_draw_bool(tc, hegel_booleans()) ? ENV_LITTLEENDIAN : 0;
@@ -116,7 +116,7 @@ static void prop_wire_is_canonical(hegel_test_case *tc, void *u)
 {
     pbt_env env;
     DB_LSN in;
-    u_int8_t wire[8], want[8];
+    uint8_t wire[8], want[8];
     (void)u;
 
     env.flags = host_env_flags();
@@ -125,14 +125,14 @@ static void prop_wire_is_canonical(hegel_test_case *tc, void *u)
     LOGCOPY_FROMLSN(&env, wire, &in);
 
     /* Expected little-endian marshalling, computed independently. */
-    want[0] = (u_int8_t)(in.file & 0xFF);
-    want[1] = (u_int8_t)((in.file >> 8) & 0xFF);
-    want[2] = (u_int8_t)((in.file >> 16) & 0xFF);
-    want[3] = (u_int8_t)((in.file >> 24) & 0xFF);
-    want[4] = (u_int8_t)(in.offset & 0xFF);
-    want[5] = (u_int8_t)((in.offset >> 8) & 0xFF);
-    want[6] = (u_int8_t)((in.offset >> 16) & 0xFF);
-    want[7] = (u_int8_t)((in.offset >> 24) & 0xFF);
+    want[0] = (uint8_t)(in.file & 0xFF);
+    want[1] = (uint8_t)((in.file >> 8) & 0xFF);
+    want[2] = (uint8_t)((in.file >> 16) & 0xFF);
+    want[3] = (uint8_t)((in.file >> 24) & 0xFF);
+    want[4] = (uint8_t)(in.offset & 0xFF);
+    want[5] = (uint8_t)((in.offset >> 8) & 0xFF);
+    want[6] = (uint8_t)((in.offset >> 16) & 0xFF);
+    want[7] = (uint8_t)((in.offset >> 24) & 0xFF);
 
     PBT_CHECK(memcmp(wire, want, 8) == 0, "LSN wire form is not little-endian canonical");
 }
@@ -146,7 +146,7 @@ static void prop_field_order(hegel_test_case *tc, void *u)
 {
     pbt_env env;
     DB_LSN in, swapped;
-    u_int8_t w1[8], w2[8];
+    uint8_t w1[8], w2[8];
     (void)u;
 
     env.flags = host_env_flags();
@@ -167,8 +167,8 @@ static void prop_lsn_roundtrip_unaligned(hegel_test_case *tc, void *u)
 {
     pbt_env env;
     DB_LSN in, out;
-    u_int8_t buf[16];
-    u_int8_t *wire;
+    uint8_t buf[16];
+    uint8_t *wire;
     int off;
     (void)u;
 

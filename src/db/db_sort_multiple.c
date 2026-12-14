@@ -71,10 +71,10 @@ const DBT *bdata;
 
 #define DB_SORT_LOAD_DBT(a, ad, aptr, adptr)                                                       \
     do {                                                                                           \
-        (a).data = (u_int8_t *)key->data + (aptr)[0];                                              \
+        (a).data = (uint8_t *)key->data + (aptr)[0];                                              \
         (a).size = (aptr)[-1];                                                                     \
         if (data != NULL) {                                                                        \
-            (ad).data = (u_int8_t *)data->data + (adptr)[0];                                       \
+            (ad).data = (uint8_t *)data->data + (adptr)[0];                                       \
             (ad).size = (adptr)[-1];                                                               \
         }                                                                                          \
     } while (0)
@@ -299,12 +299,12 @@ uint32_t flags;
     /* TODO: sanity checks on the DBTs */
     /* DB_ILLEGAL_METHOD(db, DB_OK_BTREE); */
 
-    kstart = (uint32_t *)((u_int8_t *)key->data + key->ulen) - 1;
+    kstart = (uint32_t *)((uint8_t *)key->data + key->ulen) - 1;
 
     switch (flags) {
     case DB_MULTIPLE:
         if (data != NULL)
-            dstart = (uint32_t *)((u_int8_t *)data->data + data->ulen) - 1;
+            dstart = (uint32_t *)((uint8_t *)data->data + data->ulen) - 1;
         else
             dstart = kstart;
 

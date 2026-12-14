@@ -54,7 +54,7 @@ typedef struct ___repmgr_version_confirmation_args {
 
 #define __REPMGR_MSG_HDR_SIZE 9
 typedef struct ___repmgr_msg_hdr_args {
-    u_int8_t type;
+    uint8_t type;
     uint32_t word1;
     uint32_t word2;
 } __repmgr_msg_hdr_args;

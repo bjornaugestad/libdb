@@ -278,7 +278,7 @@ ENV *env;
     REP *rep;
     DBT control, rec;
     __repmgr_permlsn_args permlsn;
-    u_int8_t buf[__REPMGR_PERMLSN_SIZE];
+    uint8_t buf[__REPMGR_PERMLSN_SIZE];
     u_int unused1, unused2;
     int ret, unused3;
 
@@ -796,13 +796,13 @@ REPMGR_CONNECTION *conn;
         conn->input.rep_message->msg_hdr = msg_hdr;
         conn->input.rep_message->v.repmsg.originating_eid = conn->eid;
 
-        DB_INIT_DBT(conn->input.rep_message->v.repmsg.control, (u_int8_t *)membase + control_offset,
+        DB_INIT_DBT(conn->input.rep_message->v.repmsg.control, (uint8_t *)membase + control_offset,
                     control_size);
         __repmgr_add_dbt(&conn->iovecs, &conn->input.rep_message->v.repmsg.control);
 
         if (rec_size > 0) {
             DB_INIT_DBT(conn->input.rep_message->v.repmsg.rec,
-                        (rec_size > 0 ? (u_int8_t *)membase + rec_offset : NULL), rec_size);
+                        (rec_size > 0 ? (uint8_t *)membase + rec_offset : NULL), rec_size);
             __repmgr_add_dbt(&conn->iovecs, &conn->input.rep_message->v.repmsg.rec);
         } else
             DB_INIT_DBT(conn->input.rep_message->v.repmsg.rec, NULL, 0);
@@ -825,7 +825,7 @@ REPMGR_CONNECTION *conn;
         conn->input.rep_message->msg_hdr = msg_hdr;
         conn->input.rep_message->v.appmsg.conn = conn;
 
-        DB_INIT_DBT(conn->input.rep_message->v.appmsg.buf, (u_int8_t *)membase + size,
+        DB_INIT_DBT(conn->input.rep_message->v.appmsg.buf, (uint8_t *)membase + size,
                     APP_MSG_BUFFER_SIZE(msg_hdr));
         __repmgr_add_dbt(&conn->iovecs, &conn->input.rep_message->v.appmsg.buf);
         break;
@@ -852,7 +852,7 @@ REPMGR_CONNECTION *conn;
             return (DB_REP_UNAVAIL);
         }
         DB_INIT_DBT(conn->input.rep_message->v.gmdb_msg.request,
-                    (u_int8_t *)membase + sizeof(REPMGR_MESSAGE), REPMGR_OWN_BUF_SIZE(msg_hdr));
+                    (uint8_t *)membase + sizeof(REPMGR_MESSAGE), REPMGR_OWN_BUF_SIZE(msg_hdr));
         __repmgr_add_dbt(&conn->iovecs, &conn->input.rep_message->v.gmdb_msg.request);
         break;
 
@@ -1296,7 +1296,7 @@ REPMGR_CONNECTION *conn;
     __repmgr_version_confirmation_args conf;
     repmgr_netaddr_t *my_addr;
     char *hostname;
-    u_int8_t buf[__REPMGR_VERSION_CONFIRMATION_SIZE + 1];
+    uint8_t buf[__REPMGR_VERSION_CONFIRMATION_SIZE + 1];
     DBT vi;
     int ret;
 
@@ -1369,7 +1369,7 @@ uint32_t flags;
     repmgr_netaddr_t *my_addr;
     size_t hostname_len, rec_len;
     void *buf;
-    u_int8_t *p;
+    uint8_t *p;
     uint32_t cntrl_len;
     int ret;
 
@@ -1443,7 +1443,7 @@ uint32_t flags;
         memcpy(p, opt, optlen);
         p += optlen;
     }
-    rec.size = (uint32_t)(p - (u_int8_t *)rec.data);
+    rec.size = (uint32_t)(p - (uint8_t *)rec.data);
 
     /* Never block on select thread: pass maxblock as 0. */
     ret = __repmgr_send_one(env, conn, REPMGR_HANDSHAKE, &cntrl, &rec, 0);
@@ -1536,7 +1536,7 @@ DBT *vi;
 		 * length should not include the padding byte that we have
 		 * already clobbered.
 		 */
-        vi->data = &((u_int8_t *)dbt->data)[hostname_len + 1];
+        vi->data = &((uint8_t *)dbt->data)[hostname_len + 1];
         vi->size = (dbt->size - (hostname_len + 1)) - 1;
     }
     return (0);
@@ -1624,7 +1624,7 @@ uint32_t ack, flags;
     REPMGR_RETRY *retry;
     REPMGR_SITE *site;
     __repmgr_connect_reject_args reject;
-    u_int8_t reject_buf[__REPMGR_CONNECT_REJECT_SIZE];
+    uint8_t reject_buf[__REPMGR_CONNECT_REJECT_SIZE];
     int eid, ret;
 
     db_rep = env->rep_handle;

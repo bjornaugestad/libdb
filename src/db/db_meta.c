@@ -80,7 +80,7 @@ uint32_t pgtype;
     if (F_ISSET(dbp, DB_AM_CHKSUM))
         FLD_SET(meta->metaflags, DBMETA_CHKSUM);
     meta->pgno = pgno;
-    meta->type = (u_int8_t)pgtype;
+    meta->type = (uint8_t)pgtype;
 }
 
 /*
@@ -450,7 +450,7 @@ no_sort:
         case P_LDUP:
             if (h->entries > 0 && (h->pgno == last_pgno || !LF_ISSET(DB_LOG_NO_DATA))) {
                 ldbt.size += h->entries * sizeof(db_indx_t);
-                ddbt.data = (u_int8_t *)h + HOFFSET(h);
+                ddbt.data = (uint8_t *)h + HOFFSET(h);
                 ddbt.size = dbp->pgsize - HOFFSET(h);
                 if ((ret = __db_pg_freedata_log(dbp, dbc->txn, lsnp, lflag, h->pgno, lsnp, pgno,
                                                 &ldbt, next_pgno, last_pgno, &ddbt)) != 0)
@@ -513,7 +513,7 @@ logged:
             else
                 lp = list;
             if (nelem != 0 && position != nelem)
-                memmove(lp + 1, lp, (size_t)((u_int8_t *)&list[nelem] - (u_int8_t *)lp));
+                memmove(lp + 1, lp, (size_t)((uint8_t *)&list[nelem] - (uint8_t *)lp));
             *lp = h->pgno;
         }
 #else
@@ -529,7 +529,7 @@ logged:
         LSN(h) = *lsnp;
         P_INIT(h, dbp->pgsize, h->pgno, PGNO_INVALID, next_pgno, 0, P_INVALID);
 #ifdef DIAGNOSTIC
-        memset((u_int8_t *)h + P_OVERHEAD(dbp), CLEAR_BYTE, dbp->pgsize - P_OVERHEAD(dbp));
+        memset((uint8_t *)h + P_OVERHEAD(dbp), CLEAR_BYTE, dbp->pgsize - P_OVERHEAD(dbp));
 #endif
         if (prev_pgno == PGNO_INVALID)
             meta->free = h->pgno;

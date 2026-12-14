@@ -84,7 +84,7 @@ extern "C" {
  */
 #ifndef	__BIT_TYPES_DEFINED__
 #define	__BIT_TYPES_DEFINED__
-typedef unsigned char u_int8_t;
+typedef unsigned char uint8_t;
 typedef short int16_t;
 typedef unsigned short u_int16_t;
 typedef int int32_t;
@@ -472,7 +472,7 @@ struct __db_lock_pstat { /* SHARED */
  */
 struct __db_ilock { /* SHARED */
 	db_pgno_t pgno;			/* Page being locked. */
-	u_int8_t fileid[DB_FILE_ID_LEN];/* File id. */
+	uint8_t fileid[DB_FILE_ID_LEN];/* File id. */
 #define	DB_HANDLE_LOCK		1
 #define	DB_RECORD_LOCK		2
 #define	DB_PAGE_LOCK		3
@@ -553,7 +553,7 @@ struct __db_log_cursor {
 	DB_LSN    p_lsn;		/* Persist LSN. */
 	uint32_t p_version;		/* Persist version. */
 
-	u_int8_t *bp;			/* Allocated read buffer. */
+	uint8_t *bp;			/* Allocated read buffer. */
 	uint32_t bp_size;		/* Read buffer length in bytes. */
 	uint32_t bp_rlen;		/* Read buffer valid data length. */
 	DB_LSN	  bp_lsn;		/* Read buffer first byte LSN. */
@@ -696,7 +696,7 @@ struct __db_mpoolfile {
 	MPOOLFILE      *mfp;		/* Underlying MPOOLFILE. */
 
 	uint32_t	clear_len;	/* Cleared length on created pages. */
-	u_int8_t			/* Unique file ID. */
+	uint8_t			/* Unique file ID. */
 			fileid[DB_FILE_ID_LEN];
 	int		ftype;		/* File type. */
 	int32_t		lsn_offset;	/* LSN offset in page. */
@@ -714,7 +714,7 @@ struct __db_mpoolfile {
 	int (*get)
 	    (DB_MPOOLFILE *, db_pgno_t *, DB_TXN *, uint32_t, void *);
 	int (*get_clear_len) (DB_MPOOLFILE *, uint32_t *);
-	int (*get_fileid) (DB_MPOOLFILE *, u_int8_t *);
+	int (*get_fileid) (DB_MPOOLFILE *, uint8_t *);
 	int (*get_flags) (DB_MPOOLFILE *, uint32_t *);
 	int (*get_ftype) (DB_MPOOLFILE *, int *);
 	int (*get_last_pgno) (DB_MPOOLFILE *, db_pgno_t *);
@@ -725,7 +725,7 @@ struct __db_mpoolfile {
 	int (*open) (DB_MPOOLFILE *, const char *, uint32_t, int, size_t);
 	int (*put) (DB_MPOOLFILE *, void *, DB_CACHE_PRIORITY, uint32_t);
 	int (*set_clear_len) (DB_MPOOLFILE *, uint32_t);
-	int (*set_fileid) (DB_MPOOLFILE *, u_int8_t *);
+	int (*set_fileid) (DB_MPOOLFILE *, uint8_t *);
 	int (*set_flags) (DB_MPOOLFILE *, uint32_t, int);
 	int (*set_ftype) (DB_MPOOLFILE *, int);
 	int (*set_lsn_offset) (DB_MPOOLFILE *, int32_t);
@@ -957,7 +957,7 @@ struct __db_txn {
 	int	  (*get_name) (DB_TXN *, const char **);
 	int	  (*get_priority) (DB_TXN *, uint32_t *);
 	uint32_t (*id) (DB_TXN *);
-	int	  (*prepare) (DB_TXN *, u_int8_t *);
+	int	  (*prepare) (DB_TXN *, uint8_t *);
 	int	  (*set_commit_token) (DB_TXN *, DB_TXN_TOKEN *);
 	int	  (*set_name) (DB_TXN *, const char *);
 	int	  (*set_priority) (DB_TXN *, uint32_t);
@@ -1007,7 +1007,7 @@ struct __db_txn {
 #define	DB_GID_SIZE	128
 struct __db_preplist {
 	DB_TXN	*txn;
-	u_int8_t gid[DB_GID_SIZE];
+	uint8_t gid[DB_GID_SIZE];
 };
 
 /* Transaction statistics structure. */
@@ -1038,7 +1038,7 @@ struct __db_txn_active {
 #define	TXN_XA_ROLLEDBACK	5
 	uint32_t xa_status;		/* XA status */
 
-	u_int8_t  gid[DB_GID_SIZE];	/* Global transaction ID */
+	uint8_t  gid[DB_GID_SIZE];	/* Global transaction ID */
 	char	  name[51];		/* 50 bytes of name, nul termination */
 };
 
@@ -1067,7 +1067,7 @@ struct __db_txn_stat {
 
 #define	DB_TXN_TOKEN_SIZE		20
 struct __db_txn_token {
-	u_int8_t buf[DB_TXN_TOKEN_SIZE];
+	uint8_t buf[DB_TXN_TOKEN_SIZE];
 };
 
 /*******************************************************
@@ -1490,7 +1490,7 @@ struct __db {
 	const char *dirname;		/* Directory of DB file. */
 	uint32_t open_flags;		/* Flags passed to DB->open. */
 
-	u_int8_t fileid[DB_FILE_ID_LEN];/* File's unique ID for locking. */
+	uint8_t fileid[DB_FILE_ID_LEN];/* File's unique ID for locking. */
 
 	uint32_t adj_fileid;		/* File's unique ID for curs. adj. */
 
@@ -1878,7 +1878,7 @@ struct __db {
  * --------------------------------------------------------------------------
  */
 #define	DB_MULTIPLE_INIT(pointer, dbt)					\
-	(pointer = (u_int8_t *)(dbt)->data +				\
+	(pointer = (uint8_t *)(dbt)->data +				\
 	    (dbt)->ulen - sizeof(uint32_t))
 
 #define	DB_MULTIPLE_NEXT(pointer, dbt, retdata, retdlen)		\
@@ -1889,10 +1889,10 @@ struct __db {
 			pointer = NULL;					\
 			break;						\
 		}							\
-		retdata = (u_int8_t *)(dbt)->data + *__p--;		\
+		retdata = (uint8_t *)(dbt)->data + *__p--;		\
 		retdlen = *__p--;					\
 		pointer = __p;						\
-		if (retdlen == 0 && retdata == (u_int8_t *)(dbt)->data)	\
+		if (retdlen == 0 && retdata == (uint8_t *)(dbt)->data)	\
 			retdata = NULL;					\
 	} while (0)
 
@@ -1905,9 +1905,9 @@ struct __db {
 			pointer = NULL;					\
 			break;						\
 		}							\
-		retkey = (u_int8_t *)(dbt)->data + *__p--;		\
+		retkey = (uint8_t *)(dbt)->data + *__p--;		\
 		retklen = *__p--;					\
-		retdata = (u_int8_t *)(dbt)->data + *__p--;		\
+		retdata = (uint8_t *)(dbt)->data + *__p--;		\
 		retdlen = *__p--;					\
 		pointer = __p;						\
 	} while (0)
@@ -1922,7 +1922,7 @@ struct __db {
 			break;						\
 		}							\
 		recno = *__p--;						\
-		retdata = (u_int8_t *)(dbt)->data + *__p--;		\
+		retdata = (uint8_t *)(dbt)->data + *__p--;		\
 		retdlen = *__p--;					\
 		pointer = __p;						\
 	} while (0)
@@ -1930,7 +1930,7 @@ struct __db {
 #define DB_MULTIPLE_WRITE_INIT(pointer, dbt)				\
 	do {								\
 		(dbt)->flags |= DB_DBT_BULK;				\
-		pointer = (u_int8_t *)(dbt)->data +			\
+		pointer = (uint8_t *)(dbt)->data +			\
 		    (dbt)->ulen - sizeof(uint32_t);			\
 		*(uint32_t *)(pointer) = (uint32_t)-1;		\
 	} while (0)
@@ -1938,13 +1938,13 @@ struct __db {
 #define DB_MULTIPLE_RESERVE_NEXT(pointer, dbt, writedata, writedlen)	\
 	do {								\
 		uint32_t *__p = (uint32_t *)(pointer);		\
-		uint32_t __off = ((pointer) ==	(u_int8_t *)(dbt)->data +\
+		uint32_t __off = ((pointer) ==	(uint8_t *)(dbt)->data +\
 		    (dbt)->ulen - sizeof(uint32_t)) ?  0 : __p[1] + __p[2];\
-		if ((u_int8_t *)(dbt)->data + __off + (writedlen) >	\
-		    (u_int8_t *)(__p - 2))				\
+		if ((uint8_t *)(dbt)->data + __off + (writedlen) >	\
+		    (uint8_t *)(__p - 2))				\
 			writedata = NULL;				\
 		else {							\
-			writedata = (u_int8_t *)(dbt)->data + __off;	\
+			writedata = (uint8_t *)(dbt)->data + __off;	\
 			__p[0] = __off;					\
 			__p[-1] = (uint32_t)(writedlen);		\
 			__p[-2] = (uint32_t)-1;			\
@@ -1966,19 +1966,19 @@ struct __db {
 #define DB_MULTIPLE_KEY_RESERVE_NEXT(pointer, dbt, writekey, writeklen, writedata, writedlen) \
 	do {								\
 		uint32_t *__p = (uint32_t *)(pointer);		\
-		uint32_t __off = ((pointer) == (u_int8_t *)(dbt)->data +\
+		uint32_t __off = ((pointer) == (uint8_t *)(dbt)->data +\
 		    (dbt)->ulen - sizeof(uint32_t)) ?  0 : __p[1] + __p[2];\
-		if ((u_int8_t *)(dbt)->data + __off + (writeklen) +	\
-		    (writedlen) > (u_int8_t *)(__p - 4)) {		\
+		if ((uint8_t *)(dbt)->data + __off + (writeklen) +	\
+		    (writedlen) > (uint8_t *)(__p - 4)) {		\
 			writekey = NULL;				\
 			writedata = NULL;				\
 		} else {						\
-			writekey = (u_int8_t *)(dbt)->data + __off;	\
+			writekey = (uint8_t *)(dbt)->data + __off;	\
 			__p[0] = __off;					\
 			__p[-1] = (uint32_t)(writeklen);		\
 			__p -= 2;					\
 			__off += (uint32_t)(writeklen);		\
-			writedata = (u_int8_t *)(dbt)->data + __off;	\
+			writedata = (uint8_t *)(dbt)->data + __off;	\
 			__p[0] = __off;					\
 			__p[-1] = (uint32_t)(writedlen);		\
 			__p[-2] = (uint32_t)-1;			\
@@ -2003,7 +2003,7 @@ struct __db {
 #define DB_MULTIPLE_RECNO_WRITE_INIT(pointer, dbt)			\
 	do {								\
 		(dbt)->flags |= DB_DBT_BULK;				\
-		pointer = (u_int8_t *)(dbt)->data +			\
+		pointer = (uint8_t *)(dbt)->data +			\
 		    (dbt)->ulen - sizeof(uint32_t);			\
 		*(uint32_t *)(pointer) = 0;				\
 	} while (0)
@@ -2011,13 +2011,13 @@ struct __db {
 #define DB_MULTIPLE_RECNO_RESERVE_NEXT(pointer, dbt, recno, writedata, writedlen) \
 	do {								\
 		uint32_t *__p = (uint32_t *)(pointer);		\
-		uint32_t __off = ((pointer) == (u_int8_t *)(dbt)->data +\
+		uint32_t __off = ((pointer) == (uint8_t *)(dbt)->data +\
 		    (dbt)->ulen - sizeof(uint32_t)) ? 0 : __p[1] + __p[2]; \
-		if (((u_int8_t *)(dbt)->data + __off) + (writedlen) >	\
-		    (u_int8_t *)(__p - 3))				\
+		if (((uint8_t *)(dbt)->data + __off) + (writedlen) >	\
+		    (uint8_t *)(__p - 3))				\
 			writedata = NULL;				\
 		else {							\
-			writedata = (u_int8_t *)(dbt)->data + __off;	\
+			writedata = (uint8_t *)(dbt)->data + __off;	\
 			__p[0] = (uint32_t)(recno);			\
 			__p[-1] = __off;				\
 			__p[-2] = (uint32_t)(writedlen);		\
@@ -2380,7 +2380,7 @@ struct __db_env {
 	uint32_t	mutex_tas_spins;/* Test-and-set spin count */
 
 	/* Locking configuration */
-	u_int8_t       *lk_conflicts;	/* Two dimensional conflict matrix */
+	uint8_t       *lk_conflicts;	/* Two dimensional conflict matrix */
 	int		lk_modes;	/* Number of lock modes in table */
 	uint32_t	lk_detect;	/* Deadlock detect on all conflicts */
 	uint32_t	lk_max;	/* Maximum number of locks */
@@ -2494,7 +2494,7 @@ struct __db_env {
 	int  (*get_create_dir) (DB_ENV *, const char **);
 	int  (*get_data_dirs) (DB_ENV *, const char ***);
 	int  (*get_data_len) (DB_ENV *, uint32_t *);
-	int  (*get_backup_callbacks) (DB_ENV *, int (**)(DB_ENV *, const char *, const char *, void **), int (**)(DB_ENV *, uint32_t, uint32_t, uint32_t, u_int8_t *, void *), int (**)(DB_ENV *, const char *, void *));
+	int  (*get_backup_callbacks) (DB_ENV *, int (**)(DB_ENV *, const char *, const char *, void **), int (**)(DB_ENV *, uint32_t, uint32_t, uint32_t, uint8_t *, void *), int (**)(DB_ENV *, const char *, void *));
 	int  (*get_backup_config) (DB_ENV *, DB_BACKUP_CONFIG, uint32_t *);
 	int  (*get_encrypt_flags) (DB_ENV *, uint32_t *);
 	void (*get_errcall) (DB_ENV *, void (**)(const DB_ENV *, const char *, const char *));
@@ -2510,7 +2510,7 @@ struct __db_env {
 	int  (*get_lg_filemode) (DB_ENV *, int *);
 	int  (*get_lg_max) (DB_ENV *, uint32_t *);
 	int  (*get_lg_regionmax) (DB_ENV *, uint32_t *);
-	int  (*get_lk_conflicts) (DB_ENV *, const u_int8_t **, int *);
+	int  (*get_lk_conflicts) (DB_ENV *, const uint8_t **, int *);
 	int  (*get_lk_detect) (DB_ENV *, uint32_t *);
 	int  (*get_lk_max_lockers) (DB_ENV *, uint32_t *);
 	int  (*get_lk_max_locks) (DB_ENV *, uint32_t *);
@@ -2634,7 +2634,7 @@ struct __db_env {
 	int  (*set_create_dir) (DB_ENV *, const char *);
 	int  (*set_data_dir) (DB_ENV *, const char *);
 	int  (*set_data_len) (DB_ENV *, uint32_t);
-	int  (*set_backup_callbacks) (DB_ENV *, int (*)(DB_ENV *, const char *, const char *, void **), int (*)(DB_ENV *, uint32_t, uint32_t, uint32_t, u_int8_t *, void *), int (*)(DB_ENV *, const char *, void *));
+	int  (*set_backup_callbacks) (DB_ENV *, int (*)(DB_ENV *, const char *, const char *, void **), int (*)(DB_ENV *, uint32_t, uint32_t, uint32_t, uint8_t *, void *), int (*)(DB_ENV *, const char *, void *));
 	int  (*set_backup_config) (DB_ENV *, DB_BACKUP_CONFIG, uint32_t);
 	int  (*set_encrypt) (DB_ENV *, const char *, uint32_t);
 	void (*set_errcall) (DB_ENV *, void (*)(const DB_ENV *, const char *, const char *));
@@ -2651,7 +2651,7 @@ struct __db_env {
 	int  (*set_lg_filemode) (DB_ENV *, int);
 	int  (*set_lg_max) (DB_ENV *, uint32_t);
 	int  (*set_lg_regionmax) (DB_ENV *, uint32_t);
-	int  (*set_lk_conflicts) (DB_ENV *, u_int8_t *, int);
+	int  (*set_lk_conflicts) (DB_ENV *, uint8_t *, int);
 	int  (*set_lk_detect) (DB_ENV *, uint32_t);
 	int  (*set_lk_max_lockers) (DB_ENV *, uint32_t);
 	int  (*set_lk_max_locks) (DB_ENV *, uint32_t);

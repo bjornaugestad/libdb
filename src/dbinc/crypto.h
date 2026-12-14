@@ -42,16 +42,16 @@ extern "C" {
 struct __db_cipher {
     u_int (*adj_size)(size_t);
     int (*close)(ENV *, void *);
-    int (*decrypt)(ENV *, void *, void *, u_int8_t *, size_t);
-    int (*encrypt)(ENV *, void *, void *, u_int8_t *, size_t);
+    int (*decrypt)(ENV *, void *, void *, uint8_t *, size_t);
+    int (*encrypt)(ENV *, void *, void *, uint8_t *, size_t);
     int (*init)(ENV *, DB_CIPHER *);
 
-    u_int8_t mac_key[DB_MAC_KEY]; /* MAC key. */
+    uint8_t mac_key[DB_MAC_KEY]; /* MAC key. */
     void *data;                   /* Algorithm-specific information */
 
 #define CIPHER_AES 1   /* AES algorithm */
-    u_int8_t alg;      /* Algorithm used - See above */
-    u_int8_t spare[3]; /* Spares */
+    uint8_t alg;      /* Algorithm used - See above */
+    uint8_t spare[3]; /* Spares */
 
 #define CIPHER_ANY 0x00000001 /* Only for DB_CIPHER */
     uint32_t flags;           /* Other flags */

@@ -42,7 +42,7 @@ ARG	version		uint32_t
 END
 
 BEGIN_MSG msg_hdr
-ARG	type		u_int8_t
+ARG	type		uint8_t
 ARG	word1		uint32_t
 ARG	word2		uint32_t
 END

@@ -300,11 +300,11 @@ struct __db_reginfo_t { /* __env_region_attach IN parameters. */
  */
 #define R_ADDR(reginfop, offset)                                                                   \
     (F_ISSET((reginfop)->env, ENV_PRIVATE) ? ROFF_TO_P(offset)                                     \
-                                           : (void *)((u_int8_t *)((reginfop)->addr) + (offset)))
+                                           : (void *)((uint8_t *)((reginfop)->addr) + (offset)))
 #define R_OFFSET(reginfop, p)                                                                      \
     (F_ISSET((reginfop)->env, ENV_PRIVATE)                                                         \
          ? P_TO_ROFF(p)                                                                            \
-         : (roff_t)((u_int8_t *)(p) - (u_int8_t *)(reginfop)->addr))
+         : (roff_t)((uint8_t *)(p) - (uint8_t *)(reginfop)->addr))
 
 /*
  * PANIC_ISSET, PANIC_CHECK:

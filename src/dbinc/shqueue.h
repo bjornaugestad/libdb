@@ -34,9 +34,9 @@
 extern "C" {
 #endif
 
-#define SH_PTR_TO_OFF(src, dest) ((db_ssize_t)(((u_int8_t *)(dest)) - ((u_int8_t *)(src))))
+#define SH_PTR_TO_OFF(src, dest) ((db_ssize_t)(((uint8_t *)(dest)) - ((uint8_t *)(src))))
 
-#define SH_OFF_TO_PTR(base, off, type) ((type *)(((u_int8_t *)(base)) + (db_ssize_t)(off)))
+#define SH_OFF_TO_PTR(base, off, type) ((type *)(((uint8_t *)(base)) + (db_ssize_t)(off)))
 
 /*
  * Shared memory chain definitions.
@@ -51,13 +51,13 @@ extern "C" {
 
 #define SH_CHAIN_HASNEXT(elm, field) ((elm)->field.sce_next != -1)
 #define SH_CHAIN_NEXTP(elm, field, type)                                                           \
-    ((struct type *)((u_int8_t *)(elm) + (elm)->field.sce_next))
+    ((struct type *)((uint8_t *)(elm) + (elm)->field.sce_next))
 #define SH_CHAIN_NEXT(elm, field, type)                                                            \
     (SH_CHAIN_HASNEXT(elm, field) ? SH_CHAIN_NEXTP(elm, field, type) : (struct type *)NULL)
 
 #define SH_CHAIN_HASPREV(elm, field) ((elm)->field.sce_prev != -1)
 #define SH_CHAIN_PREVP(elm, field, type)                                                           \
-    ((struct type *)((u_int8_t *)(elm) + (elm)->field.sce_prev))
+    ((struct type *)((uint8_t *)(elm) + (elm)->field.sce_prev))
 #define SH_CHAIN_PREV(elm, field, type)                                                            \
     (SH_CHAIN_HASPREV(elm, field) ? SH_CHAIN_PREVP(elm, field, type) : (struct type *)NULL)
 
@@ -120,24 +120,24 @@ extern "C" {
  */
 #define SH_LIST_EMPTY(head) ((head)->slh_first == -1)
 
-#define SH_LIST_FIRSTP(head, type) ((struct type *)(((u_int8_t *)(head)) + (head)->slh_first))
+#define SH_LIST_FIRSTP(head, type) ((struct type *)(((uint8_t *)(head)) + (head)->slh_first))
 
 #define SH_LIST_FIRST(head, type)                                                                  \
-    (SH_LIST_EMPTY(head) ? NULL : ((struct type *)(((u_int8_t *)(head)) + (head)->slh_first)))
+    (SH_LIST_EMPTY(head) ? NULL : ((struct type *)(((uint8_t *)(head)) + (head)->slh_first)))
 
 #define SH_LIST_NEXTP(elm, field, type)                                                            \
-    ((struct type *)(((u_int8_t *)(elm)) + (elm)->field.sle_next))
+    ((struct type *)(((uint8_t *)(elm)) + (elm)->field.sle_next))
 
 #define SH_LIST_NEXT(elm, field, type)                                                             \
     ((elm)->field.sle_next == -1 ? NULL                                                            \
-                                 : ((struct type *)(((u_int8_t *)(elm)) + (elm)->field.sle_next)))
+                                 : ((struct type *)(((uint8_t *)(elm)) + (elm)->field.sle_next)))
 
 /*
    *__SH_LIST_PREV_OFF is private API.  It calculates the address of
    * the elm->field.sle_next member of a SH_LIST structure.  All offsets
    * between elements are relative to that point in SH_LIST structures.
    */
-#define __SH_LIST_PREV_OFF(elm, field) ((db_ssize_t *)(((u_int8_t *)(elm)) + (elm)->field.sle_prev))
+#define __SH_LIST_PREV_OFF(elm, field) ((db_ssize_t *)(((uint8_t *)(elm)) + (elm)->field.sle_prev))
 
 #define SH_LIST_PREV(elm, field, type)                                                             \
     (struct type *)((db_ssize_t)(elm) - (*__SH_LIST_PREV_OFF(elm, field)))
@@ -242,16 +242,16 @@ extern "C" {
 
 #define SH_TAILQ_EMPTY(head) ((head)->stqh_first == -1)
 
-#define SH_TAILQ_FIRSTP(head, type) ((struct type *)((u_int8_t *)(head) + (head)->stqh_first))
+#define SH_TAILQ_FIRSTP(head, type) ((struct type *)((uint8_t *)(head) + (head)->stqh_first))
 
 #define SH_TAILQ_FIRST(head, type) (SH_TAILQ_EMPTY(head) ? NULL : SH_TAILQ_FIRSTP(head, type))
 
 #define SH_TAILQ_NEXTP(elm, field, type)                                                           \
-    ((struct type *)((u_int8_t *)(elm) + (elm)->field.stqe_next))
+    ((struct type *)((uint8_t *)(elm) + (elm)->field.stqe_next))
 
 #define SH_TAILQ_NEXT(elm, field, type)                                                            \
     ((elm)->field.stqe_next == -1 ? NULL                                                           \
-                                  : ((struct type *)((u_int8_t *)(elm) + (elm)->field.stqe_next)))
+                                  : ((struct type *)((uint8_t *)(elm) + (elm)->field.stqe_next)))
 
 /*
    * __SH_TAILQ_PREV_OFF is private API.  It calculates the address of
@@ -260,7 +260,7 @@ extern "C" {
    * structures.
    */
 #define __SH_TAILQ_PREV_OFF(elm, field)                                                            \
-    ((db_ssize_t *)(((u_int8_t *)(elm)) + (elm)->field.stqe_prev))
+    ((db_ssize_t *)(((uint8_t *)(elm)) + (elm)->field.stqe_prev))
 
 #define SH_TAILQ_PREVP(elm, field, type)                                                           \
     (struct type *)((db_ssize_t)elm - (*__SH_TAILQ_PREV_OFF(elm, field)))
@@ -276,7 +276,7 @@ extern "C" {
    * of this list.  All offsets between elements are relative to that
    * point in SH_TAILQ structures.
    */
-#define __SH_TAILQ_LAST_OFF(head) ((db_ssize_t *)(((u_int8_t *)(head)) + (head)->stqh_last))
+#define __SH_TAILQ_LAST_OFF(head) ((db_ssize_t *)(((uint8_t *)(head)) + (head)->stqh_last))
 
 #define SH_TAILQ_LASTP(head, field, type)                                                          \
     ((struct type *)((db_ssize_t)(head) +                                                          \

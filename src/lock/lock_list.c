@@ -55,50 +55,50 @@ static int __lock_sort_cmp(const void *, const void *);
     do {                                                                                           \
         uint32_t __c = (count);                                                                    \
         LOGCOPY_32(env, dp, &__c);                                                                 \
-        dp = (u_int8_t *)dp + sizeof(uint32_t);                                                    \
+        dp = (uint8_t *)dp + sizeof(uint32_t);                                                    \
     } while (0)
 #define PUT_PCOUNT(dp, count)                                                                      \
     do {                                                                                           \
         u_int16_t __c = (count);                                                                   \
         LOGCOPY_16(env, dp, &__c);                                                                 \
-        dp = (u_int8_t *)dp + sizeof(u_int16_t);                                                   \
+        dp = (uint8_t *)dp + sizeof(u_int16_t);                                                   \
     } while (0)
 #define PUT_SIZE(dp, size)                                                                         \
     do {                                                                                           \
         u_int16_t __s = (size);                                                                    \
         LOGCOPY_16(env, dp, &__s);                                                                 \
-        dp = (u_int8_t *)dp + sizeof(u_int16_t);                                                   \
+        dp = (uint8_t *)dp + sizeof(u_int16_t);                                                   \
     } while (0)
 #define PUT_PGNO(dp, pgno)                                                                         \
     do {                                                                                           \
         db_pgno_t __pg = (pgno);                                                                   \
         LOGCOPY_32(env, dp, &__pg);                                                                \
-        dp = (u_int8_t *)dp + sizeof(db_pgno_t);                                                   \
+        dp = (uint8_t *)dp + sizeof(db_pgno_t);                                                   \
     } while (0)
 #define COPY_OBJ(dp, obj)                                                                          \
     do {                                                                                           \
         memcpy(dp, (obj)->data, (obj)->size);                                                      \
-        dp = (u_int8_t *)dp + DB_ALIGN((obj)->size, sizeof(uint32_t));                             \
+        dp = (uint8_t *)dp + DB_ALIGN((obj)->size, sizeof(uint32_t));                             \
     } while (0)
 #define GET_COUNT(dp, count)                                                                       \
     do {                                                                                           \
         LOGCOPY_32(env, &count, dp);                                                               \
-        dp = (u_int8_t *)dp + sizeof(uint32_t);                                                    \
+        dp = (uint8_t *)dp + sizeof(uint32_t);                                                    \
     } while (0)
 #define GET_PCOUNT(dp, count)                                                                      \
     do {                                                                                           \
         LOGCOPY_16(env, &count, dp);                                                               \
-        dp = (u_int8_t *)dp + sizeof(u_int16_t);                                                   \
+        dp = (uint8_t *)dp + sizeof(u_int16_t);                                                   \
     } while (0)
 #define GET_SIZE(dp, size)                                                                         \
     do {                                                                                           \
         LOGCOPY_16(env, &size, dp);                                                                \
-        dp = (u_int8_t *)dp + sizeof(u_int16_t);                                                   \
+        dp = (uint8_t *)dp + sizeof(u_int16_t);                                                   \
     } while (0)
 #define GET_PGNO(dp, pgno)                                                                         \
     do {                                                                                           \
         LOGCOPY_32(env, &pgno, dp);                                                                \
-        dp = (u_int8_t *)dp + sizeof(db_pgno_t);                                                   \
+        dp = (uint8_t *)dp + sizeof(db_pgno_t);                                                   \
     } while (0)
 
 /*
@@ -114,7 +114,7 @@ uint32_t nlocks;
     DBT *obj;
     DB_LOCK_ILOCK *lock, *plock;
     uint32_t i, j, nfid, npgno, size;
-    u_int8_t *data, *dp;
+    uint8_t *data, *dp;
     int ret;
 
     if ((size = list_dbt->size) == 0)
@@ -264,7 +264,7 @@ DBT *list;
         save_pgno = lock->pgno;
         obj_dbt.data = dp;
         obj_dbt.size = size;
-        dp = ((u_int8_t *)dp) + DB_ALIGN(size, sizeof(uint32_t));
+        dp = ((uint8_t *)dp) + DB_ALIGN(size, sizeof(uint32_t));
         do {
             if ((ret = __lock_get_internal(lt, locker, flags, &obj_dbt, lock_mode, 0, &ret_lock)) !=
                 0) {
@@ -320,7 +320,7 @@ DBT *list;
     db_pgno_t pgno;
     u_int16_t npgno, size;
     uint32_t i, nlocks;
-    u_int8_t *fidp;
+    uint8_t *fidp;
     char *fname, *dname, *p, namebuf[26];
     void *dp;
 
@@ -350,7 +350,7 @@ DBT *list;
                 p = dname;
             __db_msgadd(env, mbp, "%-25s", p);
         }
-        dp = ((u_int8_t *)dp) + DB_ALIGN(size, sizeof(uint32_t));
+        dp = ((uint8_t *)dp) + DB_ALIGN(size, sizeof(uint32_t));
         LOGCOPY_32(env, &pgno, &lock->pgno);
         do {
             __db_msgadd(env, mbp, " %d", pgno);

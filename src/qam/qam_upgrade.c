@@ -17,12 +17,12 @@
  * __qam_31_qammeta --
  *	Upgrade the database from version 1 to version 2.
  *
- * PUBLIC: int __qam_31_qammeta (DB *, char *, u_int8_t *);
+ * PUBLIC: int __qam_31_qammeta (DB *, char *, uint8_t *);
  */
 int __qam_31_qammeta(dbp, real_name, buf)
 DB *dbp;
 char *real_name;
-u_int8_t *buf;
+uint8_t *buf;
 {
     QMETA30 *oldmeta;
     QMETA31 *newmeta;
@@ -59,12 +59,12 @@ u_int8_t *buf;
  * __qam_32_qammeta --
  *	Upgrade the database from version 2 to version 3.
  *
- * PUBLIC: int __qam_32_qammeta (DB *, char *, u_int8_t *);
+ * PUBLIC: int __qam_32_qammeta (DB *, char *, uint8_t *);
  */
 int __qam_32_qammeta(dbp, real_name, buf)
 DB *dbp;
 char *real_name;
-u_int8_t *buf;
+uint8_t *buf;
 {
     QMETA31 *oldmeta;
     QMETA32 *newmeta;

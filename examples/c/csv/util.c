@@ -29,7 +29,7 @@ entry_print(void *data, size_t len, uint32_t field_count)
 		memcpy(&a, offset++, sizeof(uint32_t));
 		printf("\tcolumn map: %lu fields: {%.*s}\n", (u_long)a,
 		    (int)(len - 2 * sizeof(uint32_t)),
-		    (u_int8_t *)data + 2 * sizeof(uint32_t));
+		    (uint8_t *)data + 2 * sizeof(uint32_t));
 	} else {
 		raw = (char *)(offset + (field_count + 1));
 		for (i = 0; i < field_count; ++i) {
@@ -115,7 +115,7 @@ secondary_callback(DB *db_arg, const DBT *key, const DBT *data, DBT *result)
 		return (-1);
 
 	f = db_arg->app_private;
-	faddr = (u_int8_t *)&record + f->offset;
+	faddr = (uint8_t *)&record + f->offset;
 
 	/*
 	 * If necessary, copy the field into separate memory.

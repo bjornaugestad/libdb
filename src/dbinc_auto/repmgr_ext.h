@@ -7,50 +7,50 @@ extern "C" {
 #endif
 
 int __repmgr_init_recover(ENV *, DB_DISTAB *);
-void __repmgr_handshake_marshal(ENV *, __repmgr_handshake_args *, u_int8_t *);
-int __repmgr_handshake_unmarshal(ENV *, __repmgr_handshake_args *, u_int8_t *, size_t, u_int8_t **);
-void __repmgr_v3handshake_marshal(ENV *, __repmgr_v3handshake_args *, u_int8_t *);
-int __repmgr_v3handshake_unmarshal(ENV *, __repmgr_v3handshake_args *, u_int8_t *, size_t,
-                                   u_int8_t **);
-void __repmgr_v2handshake_marshal(ENV *, __repmgr_v2handshake_args *, u_int8_t *);
-int __repmgr_v2handshake_unmarshal(ENV *, __repmgr_v2handshake_args *, u_int8_t *, size_t,
-                                   u_int8_t **);
-void __repmgr_parm_refresh_marshal(ENV *, __repmgr_parm_refresh_args *, u_int8_t *);
-int __repmgr_parm_refresh_unmarshal(ENV *, __repmgr_parm_refresh_args *, u_int8_t *, size_t,
-                                    u_int8_t **);
-void __repmgr_permlsn_marshal(ENV *, __repmgr_permlsn_args *, u_int8_t *);
-int __repmgr_permlsn_unmarshal(ENV *, __repmgr_permlsn_args *, u_int8_t *, size_t, u_int8_t **);
-void __repmgr_version_proposal_marshal(ENV *, __repmgr_version_proposal_args *, u_int8_t *);
-int __repmgr_version_proposal_unmarshal(ENV *, __repmgr_version_proposal_args *, u_int8_t *, size_t,
-                                        u_int8_t **);
-void __repmgr_version_confirmation_marshal(ENV *, __repmgr_version_confirmation_args *, u_int8_t *);
-int __repmgr_version_confirmation_unmarshal(ENV *, __repmgr_version_confirmation_args *, u_int8_t *,
-                                            size_t, u_int8_t **);
-void __repmgr_msg_hdr_marshal(ENV *, __repmgr_msg_hdr_args *, u_int8_t *);
-int __repmgr_msg_hdr_unmarshal(ENV *, __repmgr_msg_hdr_args *, u_int8_t *, size_t, u_int8_t **);
-void __repmgr_msg_metadata_marshal(ENV *, __repmgr_msg_metadata_args *, u_int8_t *);
-int __repmgr_msg_metadata_unmarshal(ENV *, __repmgr_msg_metadata_args *, u_int8_t *, size_t,
-                                    u_int8_t **);
-int __repmgr_membership_key_marshal(ENV *, __repmgr_membership_key_args *, u_int8_t *, size_t,
+void __repmgr_handshake_marshal(ENV *, __repmgr_handshake_args *, uint8_t *);
+int __repmgr_handshake_unmarshal(ENV *, __repmgr_handshake_args *, uint8_t *, size_t, uint8_t **);
+void __repmgr_v3handshake_marshal(ENV *, __repmgr_v3handshake_args *, uint8_t *);
+int __repmgr_v3handshake_unmarshal(ENV *, __repmgr_v3handshake_args *, uint8_t *, size_t,
+                                   uint8_t **);
+void __repmgr_v2handshake_marshal(ENV *, __repmgr_v2handshake_args *, uint8_t *);
+int __repmgr_v2handshake_unmarshal(ENV *, __repmgr_v2handshake_args *, uint8_t *, size_t,
+                                   uint8_t **);
+void __repmgr_parm_refresh_marshal(ENV *, __repmgr_parm_refresh_args *, uint8_t *);
+int __repmgr_parm_refresh_unmarshal(ENV *, __repmgr_parm_refresh_args *, uint8_t *, size_t,
+                                    uint8_t **);
+void __repmgr_permlsn_marshal(ENV *, __repmgr_permlsn_args *, uint8_t *);
+int __repmgr_permlsn_unmarshal(ENV *, __repmgr_permlsn_args *, uint8_t *, size_t, uint8_t **);
+void __repmgr_version_proposal_marshal(ENV *, __repmgr_version_proposal_args *, uint8_t *);
+int __repmgr_version_proposal_unmarshal(ENV *, __repmgr_version_proposal_args *, uint8_t *, size_t,
+                                        uint8_t **);
+void __repmgr_version_confirmation_marshal(ENV *, __repmgr_version_confirmation_args *, uint8_t *);
+int __repmgr_version_confirmation_unmarshal(ENV *, __repmgr_version_confirmation_args *, uint8_t *,
+                                            size_t, uint8_t **);
+void __repmgr_msg_hdr_marshal(ENV *, __repmgr_msg_hdr_args *, uint8_t *);
+int __repmgr_msg_hdr_unmarshal(ENV *, __repmgr_msg_hdr_args *, uint8_t *, size_t, uint8_t **);
+void __repmgr_msg_metadata_marshal(ENV *, __repmgr_msg_metadata_args *, uint8_t *);
+int __repmgr_msg_metadata_unmarshal(ENV *, __repmgr_msg_metadata_args *, uint8_t *, size_t,
+                                    uint8_t **);
+int __repmgr_membership_key_marshal(ENV *, __repmgr_membership_key_args *, uint8_t *, size_t,
                                     size_t *);
-int __repmgr_membership_key_unmarshal(ENV *, __repmgr_membership_key_args *, u_int8_t *, size_t,
-                                      u_int8_t **);
-void __repmgr_membership_data_marshal(ENV *, __repmgr_membership_data_args *, u_int8_t *);
-int __repmgr_membership_data_unmarshal(ENV *, __repmgr_membership_data_args *, u_int8_t *, size_t,
-                                       u_int8_t **);
-void __repmgr_member_metadata_marshal(ENV *, __repmgr_member_metadata_args *, u_int8_t *);
-int __repmgr_member_metadata_unmarshal(ENV *, __repmgr_member_metadata_args *, u_int8_t *, size_t,
-                                       u_int8_t **);
-int __repmgr_gm_fwd_marshal(ENV *, __repmgr_gm_fwd_args *, u_int8_t *, size_t, size_t *);
-int __repmgr_gm_fwd_unmarshal(ENV *, __repmgr_gm_fwd_args *, u_int8_t *, size_t, u_int8_t **);
-void __repmgr_membr_vers_marshal(ENV *, __repmgr_membr_vers_args *, u_int8_t *);
-int __repmgr_membr_vers_unmarshal(ENV *, __repmgr_membr_vers_args *, u_int8_t *, size_t,
-                                  u_int8_t **);
-int __repmgr_site_info_marshal(ENV *, __repmgr_site_info_args *, u_int8_t *, size_t, size_t *);
-int __repmgr_site_info_unmarshal(ENV *, __repmgr_site_info_args *, u_int8_t *, size_t, u_int8_t **);
-void __repmgr_connect_reject_marshal(ENV *, __repmgr_connect_reject_args *, u_int8_t *);
-int __repmgr_connect_reject_unmarshal(ENV *, __repmgr_connect_reject_args *, u_int8_t *, size_t,
-                                      u_int8_t **);
+int __repmgr_membership_key_unmarshal(ENV *, __repmgr_membership_key_args *, uint8_t *, size_t,
+                                      uint8_t **);
+void __repmgr_membership_data_marshal(ENV *, __repmgr_membership_data_args *, uint8_t *);
+int __repmgr_membership_data_unmarshal(ENV *, __repmgr_membership_data_args *, uint8_t *, size_t,
+                                       uint8_t **);
+void __repmgr_member_metadata_marshal(ENV *, __repmgr_member_metadata_args *, uint8_t *);
+int __repmgr_member_metadata_unmarshal(ENV *, __repmgr_member_metadata_args *, uint8_t *, size_t,
+                                       uint8_t **);
+int __repmgr_gm_fwd_marshal(ENV *, __repmgr_gm_fwd_args *, uint8_t *, size_t, size_t *);
+int __repmgr_gm_fwd_unmarshal(ENV *, __repmgr_gm_fwd_args *, uint8_t *, size_t, uint8_t **);
+void __repmgr_membr_vers_marshal(ENV *, __repmgr_membr_vers_args *, uint8_t *);
+int __repmgr_membr_vers_unmarshal(ENV *, __repmgr_membr_vers_args *, uint8_t *, size_t,
+                                  uint8_t **);
+int __repmgr_site_info_marshal(ENV *, __repmgr_site_info_args *, uint8_t *, size_t, size_t *);
+int __repmgr_site_info_unmarshal(ENV *, __repmgr_site_info_args *, uint8_t *, size_t, uint8_t **);
+void __repmgr_connect_reject_marshal(ENV *, __repmgr_connect_reject_args *, uint8_t *);
+int __repmgr_connect_reject_unmarshal(ENV *, __repmgr_connect_reject_args *, uint8_t *, size_t,
+                                      uint8_t **);
 int __repmgr_member_print(ENV *, DBT *, DB_LSN *, db_recops, void *);
 int __repmgr_init_print(ENV *, DB_DISTAB *);
 int __repmgr_init_election(ENV *, uint32_t);
@@ -103,7 +103,7 @@ int __repmgr_sync_siteaddr(ENV *);
 int __repmgr_send_broadcast(ENV *, u_int, const DBT *, const DBT *, u_int *, u_int *, int *);
 int __repmgr_send_one(ENV *, REPMGR_CONNECTION *, u_int, const DBT *, const DBT *, db_timeout_t);
 int __repmgr_send_many(ENV *, REPMGR_CONNECTION *, REPMGR_IOVECS *, db_timeout_t);
-int __repmgr_send_own_msg(ENV *, REPMGR_CONNECTION *, uint32_t, u_int8_t *, uint32_t);
+int __repmgr_send_own_msg(ENV *, REPMGR_CONNECTION *, uint32_t, uint8_t *, uint32_t);
 int __repmgr_write_iovecs(ENV *, REPMGR_CONNECTION *, REPMGR_IOVECS *, size_t *);
 int __repmgr_bust_connection(ENV *, REPMGR_CONNECTION *);
 int __repmgr_disable_connection(ENV *, REPMGR_CONNECTION *);
@@ -239,9 +239,9 @@ int __repmgr_init_new_sites(ENV *, int, int);
 int __repmgr_failchk(ENV *);
 int __repmgr_master_is_known(ENV *);
 int __repmgr_stable_lsn(ENV *, DB_LSN *);
-int __repmgr_send_sync_msg(ENV *, REPMGR_CONNECTION *, uint32_t, u_int8_t *, uint32_t);
-int __repmgr_marshal_member_list(ENV *, u_int8_t **, size_t *);
-int __repmgr_refresh_membership(ENV *, u_int8_t *, size_t);
+int __repmgr_send_sync_msg(ENV *, REPMGR_CONNECTION *, uint32_t, uint8_t *, uint32_t);
+int __repmgr_marshal_member_list(ENV *, uint8_t **, size_t *);
+int __repmgr_refresh_membership(ENV *, uint8_t *, size_t);
 int __repmgr_reload_gmdb(ENV *);
 int __repmgr_gmdb_version_cmp(ENV *, uint32_t, uint32_t);
 int __repmgr_init_save(ENV *, DBT *);
@@ -255,7 +255,7 @@ int __repmgr_find_site(ENV *, const char *, u_int, int *);
 int __repmgr_set_membership(ENV *, const char *, u_int, uint32_t);
 int __repmgr_bcast_parm_refresh(ENV *);
 int __repmgr_chg_prio(ENV *, uint32_t, uint32_t);
-int __repmgr_bcast_own_msg(ENV *, uint32_t, u_int8_t *, size_t);
+int __repmgr_bcast_own_msg(ENV *, uint32_t, uint8_t *, size_t);
 
 #if defined(__cplusplus)
 }

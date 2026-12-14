@@ -52,8 +52,8 @@
 #include "pbt_common.h"
 
 /* Exported by libdb (PUBLIC: prototypes in src/hmac/hmac.c). */
-extern void __db_chksum(void *, u_int8_t *, size_t, u_int8_t *, u_int8_t *);
-extern int __db_check_chksum(void *, void *, void *, u_int8_t *, void *, size_t, int);
+extern void __db_chksum(void *, uint8_t *, size_t, uint8_t *, uint8_t *);
+extern int __db_check_chksum(void *, void *, void *, uint8_t *, void *, size_t, int);
 
 #if defined(PBT_HAVE_HEGEL)
 
@@ -71,7 +71,7 @@ static void prop_deterministic(hegel_test_case *tc, void *u)
 {
     uint8_t *d;
     size_t len = 0;
-    u_int8_t s1[SUMLEN], s2[SUMLEN];
+    uint8_t s1[SUMLEN], s2[SUMLEN];
     (void)u;
 
     d = draw_buf(tc, &len);
@@ -88,7 +88,7 @@ static void prop_verify_accepts(hegel_test_case *tc, void *u)
 {
     uint8_t *d;
     size_t len = 0;
-    u_int8_t sum[SUMLEN];
+    uint8_t sum[SUMLEN];
     int ret;
     (void)u;
 
@@ -108,7 +108,7 @@ static void prop_detects_bitflip(hegel_test_case *tc, void *u)
     uint8_t *d;
     size_t len = 0, bytepos;
     int bitpos, ret;
-    u_int8_t sum[SUMLEN];
+    uint8_t sum[SUMLEN];
     (void)u;
 
     d = hegel_draw_bytes(tc, hegel_binary(1, 256), &len);
@@ -118,7 +118,7 @@ static void prop_detects_bitflip(hegel_test_case *tc, void *u)
 
     bytepos = (size_t)hegel_draw_int(tc, hegel_integers(0, (int64_t)len - 1));
     bitpos = (int)hegel_draw_int(tc, hegel_integers(0, 7));
-    d[bytepos] ^= (u_int8_t)(1u << bitpos); /* corrupt one bit */
+    d[bytepos] ^= (uint8_t)(1u << bitpos); /* corrupt one bit */
 
     ret = __db_check_chksum(NULL, NULL, NULL, sum, d, len, 0);
     PBT_CHECK(ret != 0, "single-bit corruption not detected");
@@ -134,7 +134,7 @@ static void prop_detects_wrong_sum(hegel_test_case *tc, void *u)
 {
     uint8_t *d;
     size_t len = 0;
-    u_int8_t sum[SUMLEN];
+    uint8_t sum[SUMLEN];
     int bytepos, bitpos, ret;
     (void)u;
 
@@ -143,7 +143,7 @@ static void prop_detects_wrong_sum(hegel_test_case *tc, void *u)
 
     bytepos = (int)hegel_draw_int(tc, hegel_integers(0, SUMLEN - 1));
     bitpos = (int)hegel_draw_int(tc, hegel_integers(0, 7));
-    sum[bytepos] ^= (u_int8_t)(1u << bitpos); /* corrupt the checksum */
+    sum[bytepos] ^= (uint8_t)(1u << bitpos); /* corrupt the checksum */
 
     ret = __db_check_chksum(NULL, NULL, NULL, sum, d, len, 0);
     PBT_CHECK(ret != 0, "corrupted checksum field not detected");

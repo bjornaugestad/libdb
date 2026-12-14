@@ -69,7 +69,7 @@ uint32_t flags;
     size_t len;
     int ret;
     uint32_t recsize, typemore;
-    u_int8_t *p;
+    uint8_t *p;
 
     db_rep = env->rep_handle;
     rep = db_rep->region;
@@ -331,7 +331,7 @@ uint32_t ctlflags, repflags;
     db_timespec msg_time;
     int ret;
     uint32_t myflags;
-    u_int8_t buf[__REP_CONTROL_SIZE];
+    uint8_t buf[__REP_CONTROL_SIZE];
     size_t len;
 
     dbenv = env->dbenv;
@@ -2628,8 +2628,8 @@ uint32_t *data_genp;
     DB *dbp;
     DBC *dbc;
     __rep_lsn_hist_key_args key;
-    u_int8_t key_buf[__REP_LSN_HIST_KEY_SIZE];
-    u_int8_t data_buf[__REP_LSN_HIST_DATA_SIZE];
+    uint8_t key_buf[__REP_LSN_HIST_KEY_SIZE];
+    uint8_t data_buf[__REP_LSN_HIST_DATA_SIZE];
     DBT key_dbt, data_dbt;
     uint32_t flags;
     int ret, t_ret, tries;

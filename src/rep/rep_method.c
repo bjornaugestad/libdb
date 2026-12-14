@@ -949,8 +949,8 @@ DB_LSN *lsnp;
     DBT key_dbt, data_dbt;
     __rep_lsn_hist_key_args key;
     __rep_lsn_hist_data_args data;
-    u_int8_t key_buf[__REP_LSN_HIST_KEY_SIZE];
-    u_int8_t data_buf[__REP_LSN_HIST_DATA_SIZE];
+    uint8_t key_buf[__REP_LSN_HIST_KEY_SIZE];
+    uint8_t data_buf[__REP_LSN_HIST_DATA_SIZE];
     db_timespec now;
     int ret, t_ret;
 
@@ -1384,7 +1384,7 @@ ENV *env;
 	 */
     do {
         /* txnid is after rectype, which is a u_int32. */
-        LOGCOPY_32(env, &low_txn, (u_int8_t *)rec.data + sizeof(uint32_t));
+        LOGCOPY_32(env, &low_txn, (uint8_t *)rec.data + sizeof(uint32_t));
         if (low_txn != 0)
             break;
     } while ((ret = __logc_get(logc, &lsn, &rec, DB_NEXT)) == 0);
@@ -1407,7 +1407,7 @@ ENV *env;
     }
     do {
         /* txnid is after rectype, which is a u_int32. */
-        LOGCOPY_32(env, &hi_txn, (u_int8_t *)rec.data + sizeof(uint32_t));
+        LOGCOPY_32(env, &hi_txn, (uint8_t *)rec.data + sizeof(uint32_t));
         if (hi_txn != 0)
             break;
     } while ((ret = __logc_get(logc, &lsn, &rec, DB_PREV)) == 0);
@@ -2744,8 +2744,8 @@ uint32_t flags;
     REP *rep;
     DB *dbp;
     __rep_lsn_hist_key_args key;
-    u_int8_t key_buf[__REP_LSN_HIST_KEY_SIZE];
-    u_int8_t data_buf[__REP_LSN_HIST_DATA_SIZE];
+    uint8_t key_buf[__REP_LSN_HIST_KEY_SIZE];
+    uint8_t data_buf[__REP_LSN_HIST_DATA_SIZE];
     DBT key_dbt, data_dbt;
     uint32_t desired_gen;
     int ret, tries;

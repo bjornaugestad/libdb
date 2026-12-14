@@ -19,11 +19,11 @@
 
 static int __fop_set_pgsize(DB *, DB_FH *, const char *);
 static int __fop_inmem_create(DB *, const char *, DB_TXN *, uint32_t);
-static int __fop_inmem_dummy(DB *, DB_TXN *, const char *, u_int8_t *);
+static int __fop_inmem_dummy(DB *, DB_TXN *, const char *, uint8_t *);
 static int __fop_inmem_read_meta __P((DB *, DB_TXN *, const char *, uint32_t, uint32_t));
 static int __fop_inmem_swap __P((DB *, DB *, DB_TXN *, const char *, const char *, const char *,
                                  DB_LOCKER *));
-static int __fop_ondisk_dummy(DB *, DB_TXN *, const char *, u_int8_t *);
+static int __fop_ondisk_dummy(DB *, DB_TXN *, const char *, uint8_t *);
 static int __fop_ondisk_swap __P((DB *, DB *, DB_TXN *, const char *, const char *, const char *,
                                   DB_LOCKER *));
 
@@ -213,7 +213,7 @@ uint32_t flags, *retidp;
     size_t len;
     APPNAME aflags;
     uint32_t dflags, oflags;
-    u_int8_t mbuf[DBMETASIZE];
+    uint8_t mbuf[DBMETASIZE];
     int created_locker, create_ok, ret, retries, t_ret, tmp_created;
     int truncating, was_inval;
     char *real_name, *real_tmpname, *tmpname;
@@ -951,7 +951,7 @@ uint32_t flags;
     DB_FH *fhp;
     DB_LOCK elock;
     ENV *env;
-    u_int8_t mbuf[DBMETASIZE];
+    uint8_t mbuf[DBMETASIZE];
     int ret;
 
     COMPQUIET(flags, 0);
@@ -1072,12 +1072,12 @@ err:
  *	Read the meta-data page from a file and return it in buf.
  *
  * PUBLIC: int __fop_read_meta __P((ENV *, const char *,
- * PUBLIC:     u_int8_t *, size_t, DB_FH *, int, size_t *));
+ * PUBLIC:     uint8_t *, size_t, DB_FH *, int, size_t *));
  */
 int __fop_read_meta(env, name, buf, size, fhp, errok, nbytesp)
 ENV *env;
 const char *name;
-u_int8_t *buf;
+uint8_t *buf;
 size_t size;
 DB_FH *fhp;
 int errok;
@@ -1085,7 +1085,7 @@ size_t *nbytesp;
 {
     size_t nr;
     int ret;
-    u_int8_t *rbuf;
+    uint8_t *rbuf;
     /*
 	 * Bounce storage for the O_DIRECT case below.  DB_FOP_DIRECT_ALIGN is
 	 * the largest logical block size we align for; 4096 covers every device
@@ -1094,7 +1094,7 @@ size_t *nbytesp;
 	 * round the base address up.
 	 */
 #define DB_FOP_DIRECT_ALIGN 4096
-    u_int8_t alignbuf[DBMETASIZE + DB_FOP_DIRECT_ALIGN];
+    uint8_t alignbuf[DBMETASIZE + DB_FOP_DIRECT_ALIGN];
 
     /*
 	 * Our caller wants to know the number of bytes read, even if we
@@ -1105,7 +1105,7 @@ size_t *nbytesp;
 
     /*
 	 * O_DIRECT requires a block-aligned transfer buffer, but every caller
-	 * hands us a plain stack array (u_int8_t mbuf[DBMETASIZE]) carrying only
+	 * hands us a plain stack array (uint8_t mbuf[DBMETASIZE]) carrying only
 	 * the platform's scalar alignment.  Under DB_DIRECT_DB that made the very
 	 * first metadata read fail EINVAL, so no database could be opened at all
 	 * -- and because it depends on whether the kernel tolerates an unaligned
@@ -1170,7 +1170,7 @@ const char *old, *new;
     ENV *env;
     char *back;
     int ret, t_ret;
-    u_int8_t mbuf[DBMETASIZE];
+    uint8_t mbuf[DBMETASIZE];
 
     env = dbp->env;
     back = NULL;
@@ -1394,7 +1394,7 @@ static int __fop_ondisk_dummy(dbp, txn, name, mbuf)
 DB *dbp;
 DB_TXN *txn;
 const char *name;
-u_int8_t *mbuf;
+uint8_t *mbuf;
 {
     ENV *env;
     int ret;
@@ -1432,7 +1432,7 @@ static int __fop_inmem_dummy(dbp, txn, name, mbuf)
 DB *dbp;
 DB_TXN *txn;
 const char *name;
-u_int8_t *mbuf;
+uint8_t *mbuf;
 {
     DBMETA *metap;
     DB_THREAD_INFO *ip;
@@ -1485,7 +1485,7 @@ DB_LOCKER *locker;
     DB_LSN lsn;
     DB_TXN *parent;
     ENV *env;
-    u_int8_t mbuf[DBMETASIZE];
+    uint8_t mbuf[DBMETASIZE];
     uint32_t child_txnid, dflags;
     int ret, t_ret;
     char *realold, *realnew;

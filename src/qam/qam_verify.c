@@ -333,7 +333,7 @@ uint32_t flags;
 
     for (i = 0; i < vdp->rec_page; i++) {
         qp = QAM_GET_RECORD(&fakedb, h, i);
-        if ((u_int8_t *)qp >= (u_int8_t *)h + dbp->pgsize) {
+        if ((uint8_t *)qp >= (uint8_t *)h + dbp->pgsize) {
             EPRINT(
                 (dbp->env,
                  DB_STR_A("1150", "Page %lu: queue record %lu extends past end of page", "%lu %lu"),
@@ -656,7 +656,7 @@ uint32_t flags;
     key.size = sizeof(recno);
     recno = (pgno - 1) * QAM_RECNO_PER_PAGE(dbp) + 1;
     i = 0;
-    qep = (QAMDATA *)((u_int8_t *)h + pagesize - qlen);
+    qep = (QAMDATA *)((uint8_t *)h + pagesize - qlen);
     for (qp = QAM_GET_RECORD(dbp, h, i); qp < qep; recno++, i++, qp = QAM_GET_RECORD(dbp, h, i)) {
         if (F_ISSET(qp, ~(QAM_VALID | QAM_SET)))
             continue;

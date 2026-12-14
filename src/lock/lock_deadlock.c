@@ -392,7 +392,7 @@ int *pri_set, *rejectp;
     db_timespec now, min_timeout;
     uint32_t *bitmap, count, dd;
     uint32_t *entryp, gen, id, indx, ndx, nentries, stripe, *tmpmap;
-    u_int8_t *pptr;
+    uint8_t *pptr;
     int is_first, ret;
 
     COMPQUIET(indx, 0);

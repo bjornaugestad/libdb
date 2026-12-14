@@ -716,7 +716,7 @@ long arg_flags;
     if ((ret = __xa_get_txn(env, xid, td, &txnp, TMJOIN, 0)) != 0)
         return (ret);
 
-    if ((ret = txnp->prepare(txnp, (u_int8_t *)xid->data)) != 0) {
+    if ((ret = txnp->prepare(txnp, (uint8_t *)xid->data)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4558", "xa_prepare: txnp->prepare failed"));
         td->xa_br_status = TXN_XA_IDLE;
         return (XAER_RMERR);

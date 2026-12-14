@@ -24,7 +24,7 @@ Opcodes and the file handle:
 
 | Function | Lines | Signature | Notes |
 |---|---|---|---|
-| `__os_io` | 20-128 | `(ENV*, int op, DB_FH*, db_pgno_t pgno, uint32_t pgsize, uint32_t relative, uint32_t io_len, u_int8_t *buf, size_t *niop)` | Entry point for page I/O. |
+| `__os_io` | 20-128 | `(ENV*, int op, DB_FH*, db_pgno_t pgno, uint32_t pgsize, uint32_t relative, uint32_t io_len, uint8_t *buf, size_t *niop)` | Entry point for page I/O. |
 | `__os_read` | 134-196 | `(ENV*, DB_FH*, void *addr, size_t len, size_t *nrp)` | Loop over `read(2)`. |
 | `__os_write` | 204-229 | `(ENV*, DB_FH*, void *addr, size_t len, size_t *nwp)` | Zero-fill wrapper → `__os_physwrite`. |
 | `__os_physwrite` | 236-310 | `(ENV*, DB_FH*, void *addr, size_t len, size_t *nwp)` | Loop over `write(2)`. |
@@ -352,7 +352,7 @@ struct __db_aio_op {              /* one submitted operation */
     DB_FH      *fhp;              /* target file handle              */
     db_pgno_t   pgno;            /* page number (offset = pgno*pgsize) */
     uint32_t   pgsize;          /* transfer length == page size     */
-    u_int8_t   *buf;             /* page buffer (bhp->buf)           */
+    uint8_t   *buf;             /* page buffer (bhp->buf)           */
     void       *cookie;          /* opaque: {BH*, DB_MPOOL_HASH*, MPOOLFILE*} */
     int         op;              /* DB_AIO_READ | DB_AIO_WRITE       */
 };

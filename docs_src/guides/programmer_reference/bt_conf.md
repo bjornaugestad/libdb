@@ -90,7 +90,7 @@ compare_prefix(DB *dbp, const DBT *a, const DBT *b)
    
 {
     size_t cnt, len;
-    u_int8_t *p1, *p2;
+    uint8_t *p1, *p2;
 
     cnt = 1;
     len = a->size > b->size ? b->size : a->size;
@@ -285,18 +285,18 @@ For example, the following code fragments illustrate the use of a custom compres
     int compress(DB *dbp, const DBT *prevKey, const DBT *prevData, 
         const DBT *key, const DBT *data, DBT *dest)
 {
-    u_int8_t *dest_data_ptr;
-    const u_int8_t *key_data, *prevKey_data;
+    uint8_t *dest_data_ptr;
+    const uint8_t *key_data, *prevKey_data;
     size_t len, prefix, suffix;
 
-    key_data = (const u_int8_t*)key->data;
-    prevKey_data = (const u_int8_t*)prevKey->data;
+    key_data = (const uint8_t*)key->data;
+    prevKey_data = (const uint8_t*)prevKey->data;
     len = key->size > prevKey->size ? prevKey->size : key->size;
     for (; len-- && *key_data == *prevKey_data; ++key_data, 
                                                 ++prevKey_data)
         continue;
 
-    prefix = (size_t)(key_data - (u_int8_t*)key->data);
+    prefix = (size_t)(key_data - (uint8_t*)key->data);
     suffix = key->size - prefix;
 
     /* Check that we have enough space in dest */
@@ -307,7 +307,7 @@ For example, the following code fragments illustrate the use of a custom compres
         return (DB_BUFFER_SMALL);
 
     /* prefix length */
-    dest_data_ptr = (u_int8_t*)dest->data;
+    dest_data_ptr = (uint8_t*)dest->data;
     dest_data_ptr += __db_compress_int(dest_data_ptr, prefix);
 
     /* suffix length */
@@ -345,11 +345,11 @@ For example, the decompression routine that corresponds to the example compressi
 int decompress(DB *dbp, const DBT *prevKey, const DBT *prevData, 
     DBT *compressed, DBT *destKey, DBT *destData)
 {
-    u_int8_t *comp_data, *dest_data;
+    uint8_t *comp_data, *dest_data;
     uint32_t prefix, suffix, size;
 
     /* Unmarshal prefix, suffix and data length */
-    comp_data = (u_int8_t*)compressed->data;
+    comp_data = (uint8_t*)compressed->data;
     size = __db_decompress_count_int(comp_data);
     if (size > compressed->size)
         return (EINVAL);
@@ -374,7 +374,7 @@ int decompress(DB *dbp, const DBT *prevKey, const DBT *prevData,
     /* Write the prefix */
     if (prefix > prevKey->size)
         return (EINVAL);
-    dest_data = (u_int8_t*)destKey->data;
+    dest_data = (uint8_t*)destKey->data;
     memcpy(dest_data, prevKey->data, prefix);
     dest_data += prefix;
 
@@ -394,7 +394,7 @@ int decompress(DB *dbp, const DBT *prevKey, const DBT *prevData,
 
     /* Return bytes read */
     compressed->size = 
-        (uint32_t)(comp_data - (u_int8_t*)compressed->data);
+        (uint32_t)(comp_data - (uint8_t*)compressed->data);
     return (0);
 } 
 ```

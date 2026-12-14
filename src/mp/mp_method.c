@@ -584,14 +584,14 @@ uint32_t mp_mtxcount;
  *	Remove or rename a file in the pool.
  *
  * PUBLIC: int __memp_nameop __P((ENV *,
- * PUBLIC:     u_int8_t *, const char *, const char *, const char *, int));
+ * PUBLIC:     uint8_t *, const char *, const char *, const char *, int));
  *
  * XXX
  * Undocumented interface: DB private.
  */
 int __memp_nameop(env, fileid, newname, fullold, fullnew, inmem)
 ENV *env;
-u_int8_t *fileid;
+uint8_t *fileid;
 const char *newname, *fullold, *fullnew;
 int inmem;
 {

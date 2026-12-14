@@ -516,7 +516,7 @@ int __repmgr_wake_main_thread(env)
 ENV *env;
 {
     DB_REP *db_rep;
-    u_int8_t any_value;
+    uint8_t any_value;
 
     COMPQUIET(any_value, 0);
     db_rep = env->rep_handle;
@@ -592,7 +592,7 @@ ENV *env;
     fd_set reads, writes;
     struct io_info io_info;
     int ret;
-    u_int8_t buf[10]; /* arbitrary size */
+    uint8_t buf[10]; /* arbitrary size */
 
     db_rep = env->rep_handle;
     /*

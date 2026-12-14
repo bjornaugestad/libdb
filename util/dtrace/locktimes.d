@@ -24,7 +24,7 @@
  *	application-specific locks are not being used, the DBT points to
  *	a DB_ILOCK:
  *		db_pgno_t	pgno;
- *		u_int8_t	fileid[20];
+ *		uint8_t	fileid[20];
  *		uint32_t	type;
  *	Type is 1 for handle, 2 for page, 3 for a queue's record number.
  *	The mode paramteris the enum db_lockmode_t

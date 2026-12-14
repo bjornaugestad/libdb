@@ -84,20 +84,20 @@ int ret;
  * fill_page / check_page --
  *	Deterministic per-page content so a read after write can be verified.
  */
-static void fill_page(u_int8_t *buf, int page)
+static void fill_page(uint8_t *buf, int page)
 {
     int i;
 
     for (i = 0; i < PGSIZE; i++)
-        buf[i] = (u_int8_t)((page * 131 + i * 7) & 0xff);
+        buf[i] = (uint8_t)((page * 131 + i * 7) & 0xff);
 }
 
-static int check_page(const u_int8_t *buf, int page)
+static int check_page(const uint8_t *buf, int page)
 {
     int i;
 
     for (i = 0; i < PGSIZE; i++)
-        if (buf[i] != (u_int8_t)((page * 131 + i * 7) & 0xff))
+        if (buf[i] != (uint8_t)((page * 131 + i * 7) & 0xff))
             return (1);
     return (0);
 }
@@ -116,7 +116,7 @@ const char *label;
 {
     DB_FH *fhp;
     DB_AIO_OP op;
-    u_int8_t *pages;
+    uint8_t *pages;
     int i, got, inflight, want, bad, async;
 
     async = __os_aio_ctx_available(ctx);

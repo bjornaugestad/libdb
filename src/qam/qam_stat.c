@@ -111,7 +111,7 @@ begin:
 
         ++sp->qs_pages;
 
-        ep = (QAMDATA *)((u_int8_t *)h + dbp->pgsize - re_len);
+        ep = (QAMDATA *)((uint8_t *)h + dbp->pgsize - re_len);
         for (indx = 0, qp = QAM_GET_RECORD(dbp, h, indx); qp <= ep;
              ++indx, qp = QAM_GET_RECORD(dbp, h, indx)) {
             if (F_ISSET(qp, QAM_VALID))

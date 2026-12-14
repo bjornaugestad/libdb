@@ -89,21 +89,21 @@ latent OOB read**, of the exact class bug #67 set out to close.
 argument:
 
 ```c
-#define HPAGE_PTYPE(p)  (*(u_int8_t *)p)     /* p is NOT parenthesised */
+#define HPAGE_PTYPE(p)  (*(uint8_t *)p)     /* p is NOT parenthesised */
 ```
 
 `__db_ret_okitem` (src/db/db_ret.c:102, 106) calls it with a **compound**
 argument:
 
 ```c
-if (HPAGE_PTYPE((u_int8_t *)h + off) == H_OFFPAGE && ...)   /* line 102 */
-if (HPAGE_PTYPE((u_int8_t *)h + off) != H_OFFPAGE && ...)   /* line 106 */
+if (HPAGE_PTYPE((uint8_t *)h + off) == H_OFFPAGE && ...)   /* line 102 */
+if (HPAGE_PTYPE((uint8_t *)h + off) != H_OFFPAGE && ...)   /* line 106 */
 ```
 
 Because `*` binds tighter than the `+ off` the caller passes, this expands to
 
 ```c
-*(u_int8_t *)(u_int8_t *)h + off      ==   ((u_int8_t *)h)[0] + off
+*(uint8_t *)(uint8_t *)h + off      ==   ((uint8_t *)h)[0] + off
 ```
 
 i.e. it reads **the page's first byte plus `off`**, *not* the item's type
@@ -132,7 +132,7 @@ okitem(dbp, h, indx=0) returns 0 ("safe")   ← WRONG: HPAGE_PTYPE read
 ```
 
 Confirmed by native `gcc` execution as well as CBMC (not a CBMC artifact):
-`HPAGE_PTYPE((u_int8_t *)h + off)` returns `page[0] + off`, and okitem
+`HPAGE_PTYPE((uint8_t *)h + off)` returns `page[0] + off`, and okitem
 returns 0 for an item whose on-page extent runs 6 bytes past the page.
 
 ### Suggested fix (engine — NOT applied here; harnesses are additive)
@@ -140,14 +140,14 @@ returns 0 for an item whose on-page extent runs 6 bytes past the page.
 One line, in `src/dbinc/db_page.h`:
 
 ```c
--#define HPAGE_PTYPE(p)  (*(u_int8_t *)p)
-+#define HPAGE_PTYPE(p)  (*(u_int8_t *)(p))
+-#define HPAGE_PTYPE(p)  (*(uint8_t *)p)
++#define HPAGE_PTYPE(p)  (*(uint8_t *)(p))
 ```
 
 Building the harness with `-DHPAGE_PTYPE_FIXED` applies exactly this and the
 proof then reports `VERIFICATION SUCCESSFUL` for all okitem safety
 properties, validating the fix. (Equivalently, the two call sites could hoist
-`(u_int8_t *)h + off` into a local, but fixing the macro closes the whole
+`(uint8_t *)h + off` into a local, but fixing the macro closes the whole
 class.)
 
 ## Notes on the `okitem` harness bounds & flags
@@ -157,7 +157,7 @@ class.)
   — CBMC's "this region is readable" predicate — to assert the exact
   downstream read is in-bounds. `--pointer-check`'s *pointer-relation* check is
   turned off only because `okitem` deliberately **forms** a past-the-end
-  pointer (`(u_int8_t *)(inp + NUM_ENT(h))`) for its bounds arithmetic without
+  pointer (`(uint8_t *)(inp + NUM_ENT(h))`) for its bounds arithmetic without
   dereferencing it; that formation is a modelling artifact, not the safety
   property.
 * The harness also constrains `NUM_ENT(h) <= pgsize` and the offset-table slot

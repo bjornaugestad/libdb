@@ -101,7 +101,7 @@ private:
 struct Defrec {
 	uint32_t   id;
 	uint32_t   balance;
-	u_int8_t    pad[RECLEN - sizeof(uint32_t) - sizeof(uint32_t)];
+	uint8_t    pad[RECLEN - sizeof(uint32_t) - sizeof(uint32_t)];
 };
 
 struct Histrec {
@@ -109,7 +109,7 @@ struct Histrec {
 	uint32_t   bid;
 	uint32_t   tid;
 	uint32_t   amount;
-	u_int8_t    pad[RECLEN - 4 * sizeof(uint32_t)];
+	uint8_t    pad[RECLEN - 4 * sizeof(uint32_t)];
 };
 
 int

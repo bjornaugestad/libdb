@@ -164,7 +164,7 @@ Measured, not argued. `sizeof(BH) = 96` on LP64, with this layout:
 | `hq` | 24 | 16 |
 
 There is a **1-byte hole at offset 15**, between `wired` and the 4-byte-aligned
-`priority`. Adding `u_int8_t gen;` there keeps `sizeof(BH) == 96` — verified by
+`priority`. Adding `uint8_t gen;` there keeps `sizeof(BH) == 96` — verified by
 compiling with the field present — and, decisively, **`__env_struct_sig()` is
 byte-identical: `0xdaf24890` before, with the field, and after reverting.**
 
@@ -172,7 +172,7 @@ So existing environments still attach, and this is a point-release change rather
 than a major version. `BH.flags` additionally has 7 unused bits (only 0x001-0x100
 are defined) if more room is ever needed.
 
-Caveat carried forward into risk 3: a `u_int8_t` generation wraps every 256
+Caveat carried forward into risk 3: a `uint8_t` generation wraps every 256
 exclusive acquisitions, which is *far* too small to rely on alone. The design must
 therefore pair the generation with a field that cannot ABA over the same window
 (e.g. validating `pgno` and `mf_offset` together with `gen`), or claim two bytes

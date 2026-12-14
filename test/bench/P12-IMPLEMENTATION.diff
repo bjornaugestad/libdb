@@ -62,7 +62,7 @@ index 6426e6457..b565c8049 100644
 +	 * db_ssize_t); __lock_region_init asserts the total, so if any of that
 +	 * changes the build fails rather than silently unpadding.
 +	 */
-+	u_int8_t	pad[24];
++	uint8_t	pad[24];
 +} DB_LOCKERSTRIPE;
 +
 +/*
@@ -389,7 +389,7 @@ index c58b53d35..774db19fc 100644
  	uint32_t *bitmap, count, dd;
 -	uint32_t *entryp, gen, id, indx, ndx, nentries, *tmpmap;
 +	uint32_t *entryp, gen, id, indx, ndx, nentries, stripe, *tmpmap;
- 	u_int8_t *pptr;
+ 	uint8_t *pptr;
  	int is_first, ret;
  
 @@ -462,7 +462,14 @@ skip:		LOCK_DD(env, region);
@@ -908,7 +908,7 @@ index 290b6d9c2..d79a9e3fe 100644
 +++ b/src/lock/lock_region.c
 @@ -164,8 +164,18 @@ __lock_region_init(env, lt)
  	uint32_t extra_locks, extra_objects, i, j, max;
- 	u_int8_t *addr;
+ 	uint8_t *addr;
  	int lk_modes, ret;
 +	/*
 +	 * The DB_LOCKERSTRIPE size assertion (dbinc/lock.h) instantiated: the

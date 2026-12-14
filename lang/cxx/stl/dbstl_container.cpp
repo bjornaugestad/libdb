@@ -459,10 +459,10 @@ void register_global_object(DbstlGlobalInnerObject *gio)
 
 uint32_t hash_default(Db * /* dbp */, const void *key, uint32_t len)
 {
-	const u_int8_t *k, *e;
+	const uint8_t *k, *e;
 	uint32_t h;
 
-	k = (const u_int8_t *)key;
+	k = (const uint8_t *)key;
 	e = k + len;
 	for (h = 0; k < e; ++k) {
 		h *= 16777619;

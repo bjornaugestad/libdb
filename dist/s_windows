@@ -21,7 +21,7 @@ cat <<ENDOFSEDTEXT > $s
 s/@stddef_h_decl@/#include <stddef.h>/
 /@unistd_h_decl@/d
 /@thread_h_decl@/d
-s/@u_int8_decl@/typedef unsigned char u_int8_t;/
+s/@u_int8_decl@/typedef unsigned char uint8_t;/
 s/@int16_decl@/typedef short int16_t;/
 s/@u_int16_decl@/typedef unsigned short u_int16_t;/
 s/@int32_decl@/typedef int int32_t;/

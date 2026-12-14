@@ -144,7 +144,7 @@ The following DB_TXN_STAT fields will be filled in:
     | TXN_XA_PREPARED   |
     | TXN_XA_ROLLEDBACK |
 
-  - **u_int8_t gid\[DB_GID_SIZE\];**
+  - **uint8_t gid\[DB_GID_SIZE\];**
 
     If the transaction was prepared using <a href="txnprepare.md" class="xref" title="DB_TXN-&gt;prepare()">DB_TXN-&gt;prepare()</a>, then **gid** contains the transaction's Global ID. Otherwise, **gid's** contents are undefined.
 

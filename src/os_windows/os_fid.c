@@ -18,12 +18,12 @@ int __os_fileid(env, fname, unique_okay, fidp)
 ENV *env;
 const char *fname;
 int unique_okay;
-u_int8_t *fidp;
+uint8_t *fidp;
 {
     pid_t pid;
     size_t i;
     uint32_t tmp;
-    u_int8_t *p;
+    uint8_t *p;
     int ret;
 
     /*
@@ -80,16 +80,16 @@ u_int8_t *fidp;
 	 * to a 32-bit value.
 	 */
     tmp = (uint32_t)fi.nFileIndexLow;
-    for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
+    for (p = (uint8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
         *fidp++ = *p++;
     tmp = (uint32_t)fi.nFileIndexHigh;
-    for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
+    for (p = (uint8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
         *fidp++ = *p++;
 
     if (unique_okay) {
         /* Add in 32-bits of (hopefully) unique number. */
         __os_unique_id(env, &tmp);
-        for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
+        for (p = (uint8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
             *fidp++ = *p++;
 
         /*
@@ -119,7 +119,7 @@ u_int8_t *fidp;
 
     } else {
         tmp = (uint32_t)fi.dwVolumeSerialNumber;
-        for (p = (u_int8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
+        for (p = (uint8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
             *fidp++ = *p++;
     }
 

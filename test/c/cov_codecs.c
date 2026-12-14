@@ -76,10 +76,10 @@ static long checks = 0;
  *	the caller can check ordering against the previous value.
  */
 static void one_value(v, enc, lenp) u_int64_t v;
-u_int8_t *enc; /* MAXLEN bytes */
+uint8_t *enc; /* MAXLEN bytes */
 size_t *lenp;
 {
-    u_int8_t buf[MAXLEN * 2];
+    uint8_t buf[MAXLEN * 2];
     u_int64_t back64;
     uint32_t back32;
     size_t wrote, predicted, readlen;
@@ -162,7 +162,7 @@ size_t *lenp;
  *	memcmp over encodings of possibly different length, the way a btree
  *	key comparison sees them (shorter is a prefix; compare then length).
  */
-static int enc_cmp(a, alen, b, blen) const u_int8_t *a, *b;
+static int enc_cmp(a, alen, b, blen) const uint8_t *a, *b;
 size_t alen, blen;
 {
     size_t n;
@@ -191,7 +191,7 @@ size_t alen, blen;
  */
 static void compint_boundaries()
 {
-    u_int8_t enc[MAXLEN], prev[MAXLEN];
+    uint8_t enc[MAXLEN], prev[MAXLEN];
     u_int64_t v, first[MAXLEN + 1], last[MAXLEN + 1];
     size_t len, prevlen, l;
     int bit, seen[MAXLEN + 1];

@@ -86,7 +86,7 @@ db_pgno_t *pgnop;
     HASH_CURSOR *hcp;
     uint32_t add_bytes, new_size;
     int cmp, ret;
-    u_int8_t *hk;
+    uint8_t *hk;
 
     dbp = dbc->dbp;
     env = dbp->env;
@@ -251,7 +251,7 @@ DBC *dbc;
     PAGE *dp;
     db_indx_t i, len, off;
     int c, ret, t_ret;
-    u_int8_t *p, *pend;
+    uint8_t *p, *pend;
 
     dbp = dbc->dbp;
     env = dbp->env;
@@ -387,7 +387,7 @@ uint32_t *sizep;
 {
     db_indx_t tsize, item_size;
     int ret;
-    u_int8_t *p;
+    uint8_t *p;
 
     item_size = (db_indx_t)notdup->size;
     if (F_ISSET(notdup, DB_DBT_PARTIAL))
@@ -437,7 +437,7 @@ uint32_t add_len;
     db_pgno_t next_pgno;
     uint32_t data_type, key_type, new_datalen, old_len;
     db_indx_t new_indx;
-    u_int8_t *hk;
+    uint8_t *hk;
     int found, match, ret;
 
     dbp = dbc->dbp;
@@ -647,7 +647,7 @@ db_pgno_t pgno;
     HOFFDUP od;
     db_indx_t i, *inp;
     int32_t difflen;
-    u_int8_t *src;
+    uint8_t *src;
     int ret;
 
     dbp = dbc->dbp;
@@ -686,7 +686,7 @@ db_pgno_t pgno;
     if (difflen != 0) {
         /* Copy data. */
         inp = P_INP(dbp, pagep);
-        src = (u_int8_t *)(pagep) + HOFFSET(pagep);
+        src = (uint8_t *)(pagep) + HOFFSET(pagep);
         memmove(src + difflen, src, inp[ndx] - HOFFSET(pagep));
         HOFFSET(pagep) += difflen;
 
@@ -718,7 +718,7 @@ int *cmpp;
     HASH_CURSOR *hcp;
     db_indx_t i, len;
     int (*func)(DB *, const DBT *, const DBT *);
-    u_int8_t *data;
+    uint8_t *data;
 
     dbp = dbc->dbp;
     hcp = (HASH_CURSOR *)dbc->internal;

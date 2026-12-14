@@ -45,7 +45,7 @@ struct __fname {
     roff_t fname_off;              /* File name offset. */
     roff_t dname_off;              /* Database name offset. */
     db_pgno_t meta_pgno;           /* Page number of the meta page. */
-    u_int8_t ufid[DB_FILE_ID_LEN]; /* Unique file id. */
+    uint8_t ufid[DB_FILE_ID_LEN]; /* Unique file id. */
 
     uint32_t create_txnid; /*
 					 * Txn ID of the DB create, stored so
@@ -134,7 +134,7 @@ struct __db_log {
     DB_FH *lfhp;         /* Log file handle. */
     time_t lf_timestamp; /* Log file timestamp. */
 
-    u_int8_t *bufp; /* Region buffer. */
+    uint8_t *bufp; /* Region buffer. */
 
     /* These fields are not thread protected. */
     ENV *env;        /* Environment */
@@ -161,8 +161,8 @@ struct __db_log {
 struct __hdr {
     uint32_t prev;               /* Previous offset. */
     uint32_t len;                /* Current length. */
-    u_int8_t chksum[DB_MAC_KEY]; /* Current checksum. */
-    u_int8_t iv[DB_IV_BYTES];    /* IV */
+    uint8_t chksum[DB_MAC_KEY]; /* Current checksum. */
+    uint8_t iv[DB_IV_BYTES];    /* IV */
     uint32_t orig_size;          /* Original size of log record */
     /* !!! - 'size' is not written to log, must be last in hdr */
     size_t size; /* Size of header to use */

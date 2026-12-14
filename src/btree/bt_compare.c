@@ -154,7 +154,7 @@ DB *dbp;
 const DBT *a, *b;
 {
     size_t len;
-    u_int8_t *p1, *p2;
+    uint8_t *p1, *p2;
 
     /*
 	 * Returns:
@@ -184,7 +184,7 @@ const DBT *a, *b;
 size_t __bam_defpfx( DB *dbp, const DBT *a, const DBT *b)
 {
     size_t cnt, len;
-    u_int8_t *p1, *p2;
+    uint8_t *p1, *p2;
 
     cnt = 1;
     len = a->size > b->size ? b->size : a->size;

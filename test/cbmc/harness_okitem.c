@@ -41,11 +41,11 @@
  * ===========================================================================
  * REAL BUG FOUND (see test/cbmc/README.md "BUG FOUND"):
  *   __db_ret_okitem's two hash-offpage guards call
- *       HPAGE_PTYPE((u_int8_t *)h + off)
+ *       HPAGE_PTYPE((uint8_t *)h + off)
  *   but the HPAGE_PTYPE(p) macro (src/dbinc/db_page.h:583) is
- *       #define HPAGE_PTYPE(p) (*(u_int8_t *)p)     <-- no () around p
+ *       #define HPAGE_PTYPE(p) (*(uint8_t *)p)     <-- no () around p
  *   so with a compound argument it parses as
- *       *(u_int8_t *)(u_int8_t *)h + off   ==   page[0] + off
+ *       *(uint8_t *)(uint8_t *)h + off   ==   page[0] + off
  *   i.e. it reads the page's first byte plus off, NOT the item's type byte
  *   at page[off].  okitem therefore mis-detects H_OFFPAGE items on hash
  *   pages and can pass an item whose HOFFPAGE header runs past the page end
@@ -56,14 +56,14 @@
  *
  *   Compile with -DHPAGE_PTYPE_FIXED to use a correctly-parenthesized macro
  *   and see the property VERIFY -- this both proves the harness has teeth
- *   and validates the one-line engine fix (add parens: (*(u_int8_t *)(p))).
+ *   and validates the one-line engine fix (add parens: (*(uint8_t *)(p))).
  * ===========================================================================
  */
 
 #include <stdint.h>
 #include <stddef.h>
 
-typedef uint8_t u_int8_t;
+typedef uint8_t uint8_t;
 typedef uint16_t u_int16_t;
 typedef uint32_t uint32_t;
 typedef uint32_t db_pgno_t;
@@ -110,39 +110,39 @@ typedef struct _db_page {
     db_pgno_t next_pgno; /* 16-19 */
     db_indx_t entries;   /* 20-21 */
     db_indx_t hf_offset; /* 22-23 */
-    u_int8_t level;      /*    24 */
-    u_int8_t type;       /*    25 */
+    uint8_t level;      /*    24 */
+    uint8_t type;       /*    25 */
 } PAGE;
 #define SIZEOF_PAGE 26
 #define NUM_ENT(p) (((PAGE *)p)->entries)
 #define TYPE(p) (((PAGE *)p)->type)
 
 typedef struct __pg_chksum {
-    u_int8_t unused[2];
-    u_int8_t chksum[4];
+    uint8_t unused[2];
+    uint8_t chksum[4];
 } PG_CHKSUM;
 typedef struct __pg_crypto {
-    u_int8_t unused[2];
-    u_int8_t chksum[20];
-    u_int8_t iv[16];
+    uint8_t unused[2];
+    uint8_t chksum[20];
+    uint8_t iv[16];
 } PG_CRYPTO;
 
 #define P_INP(dbp, pg)                                                                             \
-    ((db_indx_t *)((u_int8_t *)(pg) + SIZEOF_PAGE +                                                \
+    ((db_indx_t *)((uint8_t *)(pg) + SIZEOF_PAGE +                                                \
                    (F_ISSET((dbp), DB_AM_ENCRYPT)                                                  \
                         ? sizeof(PG_CRYPTO)                                                        \
                         : (F_ISSET((dbp), DB_AM_CHKSUM) ? sizeof(PG_CHKSUM) : 0))))
-#define P_ENTRY(dbp, pg, indx) ((u_int8_t *)pg + P_INP(dbp, pg)[indx])
+#define P_ENTRY(dbp, pg, indx) ((uint8_t *)pg + P_INP(dbp, pg)[indx])
 
 typedef struct _bkeydata {
     db_indx_t len;
-    u_int8_t type;
-    u_int8_t data[1];
+    uint8_t type;
+    uint8_t data[1];
 } BKEYDATA;
 typedef struct _boverflow {
     db_indx_t unused1;
-    u_int8_t type;
-    u_int8_t unused2;
+    uint8_t type;
+    uint8_t unused2;
     db_pgno_t pgno;
     uint32_t tlen;
 } BOVERFLOW;
@@ -150,26 +150,26 @@ typedef struct _boverflow {
 #define BOVERFLOW_SIZE ((u_int16_t)DB_ALIGN(sizeof(BOVERFLOW), sizeof(uint32_t)))
 
 typedef struct _hoffpage {
-    u_int8_t type;
-    u_int8_t unused[3];
+    uint8_t type;
+    uint8_t unused[3];
     db_pgno_t pgno;
     uint32_t tlen;
 } HOFFPAGE;
 #define HOFFPAGE_SIZE (sizeof(HOFFPAGE))
 #ifdef HPAGE_PTYPE_FIXED
-#define HPAGE_PTYPE(p) (*(u_int8_t *)(p)) /* proposed engine fix: parens */
+#define HPAGE_PTYPE(p) (*(uint8_t *)(p)) /* proposed engine fix: parens */
 #else
-#define HPAGE_PTYPE(p) (*(u_int8_t *)p) /* VERBATIM src/dbinc/db_page.h:583 (buggy) */
+#define HPAGE_PTYPE(p) (*(uint8_t *)p) /* VERBATIM src/dbinc/db_page.h:583 (buggy) */
 #endif
 #define HKEYDATA_SIZE(len) ((len) + SSZA(HKEYDATA, data))
 typedef struct _hkeydata {
-    u_int8_t type;
-    u_int8_t data[1];
+    uint8_t type;
+    uint8_t data[1];
 } HKEYDATA;
 
 typedef struct __heaphdr {
-    u_int8_t flags;
-    u_int8_t unused;
+    uint8_t flags;
+    uint8_t unused;
     u_int16_t size;
 } HEAPHDR;
 typedef struct __heappg {
@@ -180,8 +180,8 @@ typedef struct __heappg {
     db_indx_t free_indx;
     db_indx_t entries;
     db_indx_t hf_offset;
-    u_int8_t level;
-    u_int8_t type;
+    uint8_t level;
+    uint8_t type;
 } HEAPPG;
 #define HEAP_HIGHINDX(p) (((HEAPPG *)p)->high_indx)
 
@@ -210,7 +210,7 @@ uint32_t indx;
         off = inp[indx];
         if (off == 0 || (size_t)off + sizeof(HEAPHDR) > pgsize)
             return (DB_PAGE_NOTFOUND);
-        hdr = (HEAPHDR *)((u_int8_t *)h + off);
+        hdr = (HEAPHDR *)((uint8_t *)h + off);
         if (!F_ISSET(hdr, (HEAP_RECSPLIT | HEAP_RECFIRST)) &&
             (size_t)off + sizeof(HEAPHDR) + hdr->size > pgsize)
             return (DB_PAGE_NOTFOUND);
@@ -221,9 +221,9 @@ uint32_t indx;
         return (DB_PAGE_NOTFOUND);
 
     off = inp[indx];
-    if ((size_t)((u_int8_t *)(inp + indx + 1) - (u_int8_t *)h) > pgsize)
+    if ((size_t)((uint8_t *)(inp + indx + 1) - (uint8_t *)h) > pgsize)
         return (DB_PAGE_NOTFOUND);
-    if ((size_t)off < (size_t)((u_int8_t *)(inp + NUM_ENT(h)) - (u_int8_t *)h) ||
+    if ((size_t)off < (size_t)((uint8_t *)(inp + NUM_ENT(h)) - (uint8_t *)h) ||
         (size_t)off >= pgsize)
         return (DB_PAGE_NOTFOUND);
 
@@ -235,9 +235,9 @@ uint32_t indx;
         prev = indx == 0 ? (db_indx_t)pgsize : inp[indx - 1];
         if ((size_t)prev > pgsize || off >= prev)
             return (DB_PAGE_NOTFOUND);
-        if (HPAGE_PTYPE((u_int8_t *)h + off) == H_OFFPAGE && (size_t)off + HOFFPAGE_SIZE > pgsize)
+        if (HPAGE_PTYPE((uint8_t *)h + off) == H_OFFPAGE && (size_t)off + HOFFPAGE_SIZE > pgsize)
             return (DB_PAGE_NOTFOUND);
-        if (HPAGE_PTYPE((u_int8_t *)h + off) != H_OFFPAGE &&
+        if (HPAGE_PTYPE((uint8_t *)h + off) != H_OFFPAGE &&
             (size_t)(prev - off) < HKEYDATA_SIZE(0))
             return (DB_PAGE_NOTFOUND);
         break;
@@ -268,7 +268,7 @@ uint32_t nondet_u32(void);
 
 void harness(void)
 {
-    static u_int8_t page[PGSIZE];
+    static uint8_t page[PGSIZE];
     DB db;
     PAGE *h = (PAGE *)page;
     uint32_t indx = nondet_u32();
@@ -284,7 +284,7 @@ void harness(void)
     /* Fill the entire page with nondeterministic bytes: models ANY
 	 * (possibly corrupt) on-disk page content. */
     for (i = 0; i < PGSIZE; i++)
-        page[i] = (u_int8_t)nondet_u32();
+        page[i] = (uint8_t)nondet_u32();
 
     /* Constrain the page type to one of the leaf types okitem handles
 	 * (the __db_ret caller only invokes okitem for these). */
@@ -304,7 +304,7 @@ void harness(void)
 	 * PRECONDITION (the function's implicit contract): the offset-table
 	 * slot inp[indx] being consulted is itself on-page.  For btree/hash
 	 * okitem enforces this internally via the
-	 *   (u_int8_t*)(inp+indx+1) - h > pgsize
+	 *   (uint8_t*)(inp+indx+1) - h > pgsize
 	 * check; for the P_HEAP path it does NOT -- it trusts the on-page
 	 * (corrupt-influenced) HEAP_HIGHINDX and reads inp[indx] before any
 	 * on-page bound on that slot.  We therefore constrain the slot to be
@@ -314,7 +314,7 @@ void harness(void)
 	 * as an engine observation (same bug CLASS as #67).
 	 */
     inp = P_INP(&db, h);
-    __CPROVER_assume((size_t)((u_int8_t *)(inp + indx + 1) - (u_int8_t *)h) <= PGSIZE);
+    __CPROVER_assume((size_t)((uint8_t *)(inp + indx + 1) - (uint8_t *)h) <= PGSIZE);
 
     rc = __db_ret_okitem(&db, h, indx);
 
@@ -333,17 +333,17 @@ void harness(void)
         off = inp[indx];
 
         if (TYPE(h) == P_HEAP) {
-            HEAPHDR *hdr = (HEAPHDR *)((u_int8_t *)h + off);
+            HEAPHDR *hdr = (HEAPHDR *)((uint8_t *)h + off);
             /* Split records are copied out elsewhere; okitem skips
 			 * their size check, so we do too. */
             if (F_ISSET(hdr, (HEAP_RECSPLIT | HEAP_RECFIRST)))
                 return;
             len = hdr->size;
-            data = (u_int8_t *)hdr + sizeof(HEAPHDR);
+            data = (uint8_t *)hdr + sizeof(HEAPHDR);
             __CPROVER_assert(__CPROVER_r_ok(data, len),
                              "okitem-safe HEAP: __db_ret data read on-page");
         } else if (TYPE(h) == P_HASH || TYPE(h) == P_HASH_UNSORTED) {
-            u_int8_t *hk = (u_int8_t *)h + off;
+            uint8_t *hk = (uint8_t *)h + off;
             if (HPAGE_PTYPE(hk) == H_OFFPAGE) {
                 /* __db_ret copies out sizeof(HOFFPAGE) then
 				 * fetches the overflow page; the on-page read

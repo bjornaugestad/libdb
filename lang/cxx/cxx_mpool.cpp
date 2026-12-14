@@ -94,9 +94,9 @@ DB_MPOOLFILE_METHOD(get_clear_len, (uint32_t *lenp),
     (mpf, lenp), DB_RETOK_STD)
 DB_MPOOLFILE_METHOD(set_clear_len, (uint32_t len),
     (mpf, len), DB_RETOK_STD)
-DB_MPOOLFILE_METHOD(get_fileid, (u_int8_t *fileid),
+DB_MPOOLFILE_METHOD(get_fileid, (uint8_t *fileid),
     (mpf, fileid), DB_RETOK_STD)
-DB_MPOOLFILE_METHOD(set_fileid, (u_int8_t *fileid),
+DB_MPOOLFILE_METHOD(set_fileid, (uint8_t *fileid),
     (mpf, fileid), DB_RETOK_STD)
 DB_MPOOLFILE_METHOD(get_flags, (uint32_t *flagsp),
     (mpf, flagsp), DB_RETOK_STD)

@@ -35,10 +35,10 @@ int __dbreg_mark_restored(ENV *);
 int __dbreg_invalidate_files(ENV *, int);
 int __dbreg_id_to_db(ENV *, DB_TXN *, DB **, int32_t, int);
 int __dbreg_id_to_fname(DB_LOG *, int32_t, int, FNAME **);
-int __dbreg_fid_to_fname(DB_LOG *, u_int8_t *, int, FNAME **);
-int __dbreg_get_name(ENV *, u_int8_t *, char **, char **);
-int __dbreg_get_name_locked(ENV *, u_int8_t *, char **, char **, int);
-int __dbreg_do_open(ENV *, DB_TXN *, DB_LOG *, u_int8_t *, char *, DBTYPE, int32_t, db_pgno_t,
+int __dbreg_fid_to_fname(DB_LOG *, uint8_t *, int, FNAME **);
+int __dbreg_get_name(ENV *, uint8_t *, char **, char **);
+int __dbreg_get_name_locked(ENV *, uint8_t *, char **, char **, int);
+int __dbreg_do_open(ENV *, DB_TXN *, DB_LOG *, uint8_t *, char *, DBTYPE, int32_t, db_pgno_t,
                     void *, uint32_t, uint32_t);
 int __dbreg_lazy_id(DB *);
 

@@ -543,7 +543,7 @@ mp_Cmd(clientData, interp, objc, objv)
 	char *obj_name;
 	uint32_t value;
 	int32_t intval;
-	u_int8_t fileid[DB_FILE_ID_LEN];
+	uint8_t fileid[DB_FILE_ID_LEN];
 	DBT cookie;
 
 	Tcl_ResetResult(interp);

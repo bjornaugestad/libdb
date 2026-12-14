@@ -204,7 +204,7 @@ int *putp;
     DB_BTREE_STAT bstat;
     DB_HASH_STAT *sp;
     db_indx_t indx, len, off, tlen, top;
-    u_int8_t *hk;
+    uint8_t *hk;
     int ret;
 
     *putp = 0;

@@ -25,7 +25,7 @@
 static int __log_encrypt_record(ENV *, DBT *, HDR *, uint32_t);
 static int __log_file(ENV *, const DB_LSN *, char *, size_t);
 static int __log_fill(DB_LOG *, DB_LSN *, void *, uint32_t);
-static int __log_write_direct(DB_LOG *, u_int8_t *, uint32_t);
+static int __log_write_direct(DB_LOG *, uint8_t *, uint32_t);
 static int __log_flush_commit(ENV *, const DB_LSN *, uint32_t);
 static int __log_newfh(DB_LOG *, int);
 static int __log_put_next __P((ENV *, DB_LSN *, const DBT *, HDR *, DB_LSN *));
@@ -97,7 +97,7 @@ uint32_t flags;
     LOG *lp;
     REP *rep;
     int lock_held, need_free, ret;
-    u_int8_t *key;
+    uint8_t *key;
 
     dblp = env->lg_handle;
     lp = dblp->reginfo.primary;
@@ -189,7 +189,7 @@ uint32_t flags;
         REP_BULK bulk;
         size_t len;
         uint32_t ctlflags;
-        u_int8_t buf[__REP_NEWFILE_SIZE];
+        uint8_t buf[__REP_NEWFILE_SIZE];
 
         /*
 		 * Replication masters need to drop the lock to send messages,
@@ -540,7 +540,7 @@ uint32_t flags;
     LOG *lp;
     int ret, t_ret;
     size_t nr, nw;
-    u_int8_t *buffer;
+    uint8_t *buffer;
 
     dblp = env->lg_handle;
     lp = dblp->reginfo.primary;
@@ -1315,7 +1315,7 @@ uint32_t len;
             nrec = len / bsize;
             if ((ret = __log_write(dblp, addr, nrec * bsize)) != 0)
                 return (ret);
-            addr = (u_int8_t *)addr + nrec * bsize;
+            addr = (uint8_t *)addr + nrec * bsize;
             len -= nrec * bsize;
             STAT(++lp->stat.st_wcount_fill);
             continue;
@@ -1325,7 +1325,7 @@ uint32_t len;
         remain = bsize - lp->b_off;
         nw = remain > len ? len : remain;
         memcpy(dblp->bufp + lp->b_off, addr, nw);
-        addr = (u_int8_t *)addr + nw;
+        addr = (uint8_t *)addr + nw;
         len -= (uint32_t)nw;
         lp->b_off += (uint32_t)nw;
 
@@ -1384,7 +1384,7 @@ uint32_t len;
  */
 static int __log_write_direct(dblp, addr, len)
 DB_LOG *dblp;
-u_int8_t *addr;
+uint8_t *addr;
 uint32_t len;
 {
     ENV *env;
@@ -1392,9 +1392,9 @@ uint32_t len;
     size_t nio;
     uint32_t base, head, n, off, total;
     int ret;
-    u_int8_t *stage;
+    uint8_t *stage;
     /* One block, plus the slack ALIGNP_INC needs to round the base up. */
-    u_int8_t stagebuf[2 * DB_LG_DIRECT_ALIGN];
+    uint8_t stagebuf[2 * DB_LG_DIRECT_ALIGN];
 
     env = dblp->env;
     lp = dblp->reginfo.primary;
@@ -1972,7 +1972,7 @@ va_list argp;
     PAGE *pghdrstart;
     uint32_t hdrsize, op, zero, uinttmp, txn_num;
     u_int npad;
-    u_int8_t *bp;
+    uint8_t *bp;
     int is_durable, ret;
     void *hdrstart;
 
@@ -2051,7 +2051,7 @@ va_list argp;
 #endif
     }
     if (npad > 0)
-        memset((u_int8_t *)logrec.data + logrec.size - npad, 0, npad);
+        memset((uint8_t *)logrec.data + logrec.size - npad, 0, npad);
 
     bp = logrec.data;
 
@@ -2191,7 +2191,7 @@ va_list argp;
         }
     }
 
-    DB_ASSERT(env, (uint32_t)(bp - (u_int8_t *)logrec.data) <= logrec.size);
+    DB_ASSERT(env, (uint32_t)(bp - (uint8_t *)logrec.data) <= logrec.size);
 
     if (is_durable || txnp == NULL) {
         if ((ret = __log_put(env, rlsnp, (DBT *)&logrec, flags | DB_LOG_NOCOPY)) == 0) {

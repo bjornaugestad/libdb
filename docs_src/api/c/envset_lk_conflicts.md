@@ -10,7 +10,7 @@ source: docs/api_reference/C/envset_lk_conflicts.html
 
 int
 DB_ENV->set_lk_conflicts(DB_ENV *dbenv,
-    u_int8_t *conflicts, int nmodes);  
+    uint8_t *conflicts, int nmodes);  
 ```
 
 Set the locking conflicts matrix.

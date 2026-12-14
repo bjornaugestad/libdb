@@ -207,7 +207,7 @@ static int make_legacy(const char *path)
     off_t off;
     uint32_t pagesize, version;
     int converted, fd;
-    u_int8_t type;
+    uint8_t type;
 
     if ((fd = open(path, O_RDWR)) < 0) {
         perror("open fixture");
@@ -264,7 +264,7 @@ static int count_unsorted(const char *path)
     off_t off;
     uint32_t pagesize;
     int count, fd;
-    u_int8_t type;
+    uint8_t type;
 
     if ((fd = open(path, O_RDONLY)) < 0 || fstat(fd, &sb) != 0 ||
         pread(fd, &pagesize, sizeof(pagesize), 20) != (ssize_t)sizeof(pagesize) || pagesize == 0) {

@@ -251,7 +251,7 @@ typedef struct {
 typedef struct {
     size_t length;    /* number of bytes in data */
     int ref_count;    /* # of sites' send queues pointing to us */
-    u_int8_t data[1]; /* variable size data area */
+    uint8_t data[1]; /* variable size data area */
 } REPMGR_FLAT;
 
 struct __queued_output {
@@ -355,8 +355,8 @@ struct __repmgr_connection {
     phase_t reading_phase;
     REPMGR_IOVECS iovecs;
 
-    u_int8_t msg_type;
-    u_int8_t msg_hdr_buf[__REPMGR_MSG_HDR_SIZE];
+    uint8_t msg_type;
+    uint8_t msg_hdr_buf[__REPMGR_MSG_HDR_SIZE];
 
     union {
         REPMGR_MESSAGE *rep_message;

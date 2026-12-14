@@ -572,7 +572,7 @@ db_recops op;
            (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)rectype);
     printf(DB_STR("5017", "\tdata: "));
     for (i = 0; i < dbt->size; i++) {
-        ch = ((u_int8_t *)dbt->data)[i];
+        ch = ((uint8_t *)dbt->data)[i];
         printf(isprint(ch) || ch == 0x0a ? "%c" : "%#x ", ch);
     }
     printf("\n\n");

@@ -753,7 +753,7 @@ uint32_t flags;
 	 * the algorithm.  So initialize it here, even if they
 	 * are using CIPHER_ANY.
 	 */
-    __db_derive_mac((u_int8_t *)dbenv->passwd, dbenv->passwd_len, db_cipher->mac_key);
+    __db_derive_mac((uint8_t *)dbenv->passwd, dbenv->passwd_len, db_cipher->mac_key);
     switch (flags) {
     case 0:
         F_SET(db_cipher, CIPHER_ANY);

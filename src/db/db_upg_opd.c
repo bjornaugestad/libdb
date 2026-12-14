@@ -194,7 +194,7 @@ int *nomemp;
 {
     BINTERNAL bi, *child_bi;
     BKEYDATA *child_bk;
-    u_int8_t *p;
+    uint8_t *p;
     int ret;
     db_indx_t *inp;
 

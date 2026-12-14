@@ -287,7 +287,7 @@ void *storep;
 	 * byte after the memory and set it to a special value that we check
 	 * for when the memory is free'd.
 	 */
-    ((u_int8_t *)p)[size - 1] = CLEAR_BYTE;
+    ((uint8_t *)p)[size - 1] = CLEAR_BYTE;
 
     ((db_allocinfo_t *)p)->size = size;
     p = &((db_allocinfo_t *)p)[1];
@@ -332,7 +332,7 @@ void *storep;
         size_t s;
 
         s = ((db_allocinfo_t *)ptr)->size;
-        if (((u_int8_t *)ptr)[s - 1] != CLEAR_BYTE)
+        if (((uint8_t *)ptr)[s - 1] != CLEAR_BYTE)
             __os_guard(env);
     }
 #endif
@@ -362,7 +362,7 @@ void *storep;
         return (ret);
     }
 #ifdef DIAGNOSTIC
-    ((u_int8_t *)p)[size - 1] = CLEAR_BYTE; /* Initialize guard byte. */
+    ((uint8_t *)p)[size - 1] = CLEAR_BYTE; /* Initialize guard byte. */
 
     ((db_allocinfo_t *)p)->size = size;
     p = &((db_allocinfo_t *)p)[1];
@@ -400,7 +400,7 @@ void *ptr;
 	 */
     ptr = &((db_allocinfo_t *)ptr)[-1];
     size = ((db_allocinfo_t *)ptr)->size;
-    if (((u_int8_t *)ptr)[size - 1] != CLEAR_BYTE)
+    if (((uint8_t *)ptr)[size - 1] != CLEAR_BYTE)
         __os_guard(env);
 
     /* Overwrite memory. */
@@ -452,7 +452,7 @@ static void __os_guard(env) ENV *env;
  *	isn't a compiler bug, because it's a structure they're allowed to
  *	assume alignment.)
  *
- *	Casting the memcpy arguments to (u_int8_t *) appears to work most
+ *	Casting the memcpy arguments to (uint8_t *) appears to work most
  *	of the time, but we've seen examples where it wasn't sufficient
  *	and there's nothing in ANSI C that requires that work.
  *

@@ -17,10 +17,10 @@ extern "C" {
  * QAM data elements: a status field and the data.
  */
 typedef struct _qamdata {
-    u_int8_t flags; /* 00: delete bit. */
+    uint8_t flags; /* 00: delete bit. */
 #define QAM_VALID 0x01
 #define QAM_SET 0x02
-    u_int8_t data[1]; /* Record. */
+    uint8_t data[1]; /* Record. */
 } QAMDATA;
 
 struct __queue;
@@ -132,7 +132,7 @@ typedef struct __qam_filelist {
                (QAM_RECNO_PER_PAGE(dbp) * (pgno - ((QUEUE *)(dbp)->q_internal)->q_root)))
 
 #define QAM_GET_RECORD(dbp, page, index)                                                           \
-    ((QAMDATA *)((u_int8_t *)(page) +                                                              \
+    ((QAMDATA *)((uint8_t *)(page) +                                                              \
                  (QPAGE_SZ(dbp) +                                                                  \
                   (DB_ALIGN((uintmax_t)SSZA(QAMDATA, data) + ((QUEUE *)(dbp)->q_internal)->re_len, \
                             sizeof(uint32_t)) *                                                    \

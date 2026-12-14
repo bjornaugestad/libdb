@@ -54,10 +54,10 @@
 
 /* Exported by libdb (PUBLIC: prototypes in src/common/db_compint.c). */
 extern uint32_t __db_compress_count_int(u_int64_t);
-extern int __db_compress_int(u_int8_t *, u_int64_t);
-extern uint32_t __db_decompress_count_int(const u_int8_t *);
-extern int __db_decompress_int(const u_int8_t *, u_int64_t *);
-extern int __db_decompress_int32(const u_int8_t *, uint32_t *);
+extern int __db_compress_int(uint8_t *, u_int64_t);
+extern uint32_t __db_decompress_count_int(const uint8_t *);
+extern int __db_decompress_int(const uint8_t *, u_int64_t *);
+extern int __db_decompress_int32(const uint8_t *, uint32_t *);
 
 #if defined(PBT_HAVE_HEGEL)
 
@@ -79,7 +79,7 @@ static u_int64_t draw_u64(hegel_test_case *tc)
 /* P1: encode then decode is the identity over the full 64-bit range. */
 static void prop_roundtrip(hegel_test_case *tc, void *u)
 {
-    u_int8_t buf[CMP_MAXLEN];
+    uint8_t buf[CMP_MAXLEN];
     u_int64_t v, out;
     int n;
     (void)u;
@@ -98,7 +98,7 @@ static void prop_roundtrip(hegel_test_case *tc, void *u)
  */
 static void prop_count_agrees(hegel_test_case *tc, void *u)
 {
-    u_int8_t buf[CMP_MAXLEN];
+    uint8_t buf[CMP_MAXLEN];
     u_int64_t v, out;
     uint32_t predicted, back;
     int written, read_len;
@@ -126,7 +126,7 @@ static void prop_count_agrees(hegel_test_case *tc, void *u)
  */
 static void prop_order_preserving(hegel_test_case *tc, void *u)
 {
-    u_int8_t ba[CMP_MAXLEN], bb[CMP_MAXLEN];
+    uint8_t ba[CMP_MAXLEN], bb[CMP_MAXLEN];
     u_int64_t a, b;
     int la, lb, mn, cmp;
     (void)u;
@@ -155,7 +155,7 @@ static void prop_order_preserving(hegel_test_case *tc, void *u)
  */
 static void prop_int32_matches(hegel_test_case *tc, void *u)
 {
-    u_int8_t buf[CMP_MAXLEN];
+    uint8_t buf[CMP_MAXLEN];
     u_int64_t v, out64;
     uint32_t out32;
     int n32, n64;

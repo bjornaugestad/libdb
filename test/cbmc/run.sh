@@ -18,7 +18,7 @@ cd "$(dirname "$0")"
 CBMC=${CBMC:-cbmc}
 # --bounds-check + --pointer-check are the memory-safety core.  We do NOT add
 # --conversion-check globally: the harnesses deliberately narrow nondet ints
-# to bytes (e.g. (u_int8_t)nondet_u32()) to fill buffers, which is not a
+# to bytes (e.g. (uint8_t)nondet_u32()) to fill buffers, which is not a
 # property under test.  The varint harness enables it explicitly (see below).
 COMMON="--bounds-check --pointer-check"
 FAIL=0

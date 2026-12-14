@@ -108,7 +108,7 @@ DB_CACHE_PRIORITY priority;
     dbenv = env->dbenv;
     dbmp = env->mp_handle;
     mfp = dbmfp->mfp;
-    bhp = (BH *)((u_int8_t *)pgaddr - SSZA(BH, buf));
+    bhp = (BH *)((uint8_t *)pgaddr - SSZA(BH, buf));
     ret = 0;
 
     /*
@@ -125,7 +125,7 @@ DB_CACHE_PRIORITY priority;
 	 * region.
 	 */
     if (dbmfp->addr != NULL && pgaddr >= dbmfp->addr &&
-        (u_int8_t *)pgaddr <= (u_int8_t *)dbmfp->addr + dbmfp->len)
+        (uint8_t *)pgaddr <= (uint8_t *)dbmfp->addr + dbmfp->len)
         return (0);
 
     DB_ASSERT(env, IS_RECOVERING(env) || bhp->pgno <= mfp->last_pgno || F_ISSET(bhp, BH_FREED) ||
@@ -328,7 +328,7 @@ DB_THREAD_INFO *ip;
         rinfop = &dbmp->reginfo[lp->region];
         bhp = R_ADDR(rinfop, lp->b_ref);
         dbmf.mfp = R_ADDR(dbmp->reginfo, bhp->mf_offset);
-        if ((ret = __memp_fput(&dbmf, ip, (u_int8_t *)bhp + SSZA(BH, buf),
+        if ((ret = __memp_fput(&dbmf, ip, (uint8_t *)bhp + SSZA(BH, buf),
                                DB_PRIORITY_UNCHANGED)) != 0)
             return (ret);
     }
@@ -373,10 +373,10 @@ int *wiredp;
 	 * evicted, so there is nothing to wire (and nothing that can dangle).
 	 */
     if (dbmfp->addr != NULL && pgaddr >= dbmfp->addr &&
-        (u_int8_t *)pgaddr <= (u_int8_t *)dbmfp->addr + dbmfp->len)
+        (uint8_t *)pgaddr <= (uint8_t *)dbmfp->addr + dbmfp->len)
         return (0);
 
-    bhp = (BH *)((u_int8_t *)pgaddr - SSZA(BH, buf));
+    bhp = (BH *)((uint8_t *)pgaddr - SSZA(BH, buf));
     if (bhp->wired != 0) {
         if (wiredp != NULL)
             *wiredp = 1;
@@ -421,10 +421,10 @@ void *pgaddr;
     MPOOL *c_mp;
 
     if (dbmfp->addr != NULL && pgaddr >= dbmfp->addr &&
-        (u_int8_t *)pgaddr <= (u_int8_t *)dbmfp->addr + dbmfp->len)
+        (uint8_t *)pgaddr <= (uint8_t *)dbmfp->addr + dbmfp->len)
         return (0);
 
-    bhp = (BH *)((u_int8_t *)pgaddr - SSZA(BH, buf));
+    bhp = (BH *)((uint8_t *)pgaddr - SSZA(BH, buf));
     if (bhp->wired == 0)
         return (0);
 

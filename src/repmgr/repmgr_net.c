@@ -73,7 +73,7 @@ static int got_acks(ENV *, void *);
 static int __repmgr_finish_connect(ENV *, socket_t s, REPMGR_CONNECTION **);
 static int __repmgr_propose_version(ENV *, REPMGR_CONNECTION *);
 static int __repmgr_start_connect(ENV *, socket_t *, ADDRINFO *, int *);
-static void setup_sending_msg __P((ENV *, struct sending_msg *, u_int8_t *, u_int, const DBT *,
+static void setup_sending_msg __P((ENV *, struct sending_msg *, uint8_t *, u_int, const DBT *,
                                    const DBT *));
 static int __repmgr_send_internal(ENV *, REPMGR_CONNECTION *, struct sending_msg *, db_timeout_t);
 static int enqueue_msg(ENV *, REPMGR_CONNECTION *, struct sending_msg *, size_t);
@@ -191,7 +191,7 @@ REPMGR_CONNECTION *conn;
     __repmgr_version_proposal_args versions;
     repmgr_netaddr_t *my_addr;
     size_t hostname_len, rec_length;
-    u_int8_t *buf, *p;
+    uint8_t *buf, *p;
     int ret;
 
     db_rep = env->rep_handle;
@@ -670,7 +670,7 @@ int *missingp;
     struct sending_msg msg;
     REPMGR_SITE *site;
     REPMGR_IOVECS iovecs;
-    u_int8_t msg_hdr_buf[__REPMGR_MSG_HDR_SIZE];
+    uint8_t msg_hdr_buf[__REPMGR_MSG_HDR_SIZE];
     u_int nsites, npeers;
     int eid, full_member, has_missing_peer, ret, sent1, sent2;
 
@@ -833,7 +833,7 @@ db_timeout_t maxblock;
 {
     struct sending_msg msg;
     REPMGR_IOVECS iovecs;
-    u_int8_t hdr_buf[__REPMGR_MSG_HDR_SIZE];
+    uint8_t hdr_buf[__REPMGR_MSG_HDR_SIZE];
     int ret;
 
     msg.iovecs = &iovecs;
@@ -869,18 +869,18 @@ db_timeout_t maxblock;
 
 /*
  * PUBLIC: int __repmgr_send_own_msg __P((ENV *,
- * PUBLIC:     REPMGR_CONNECTION *, uint32_t, u_int8_t *, uint32_t));
+ * PUBLIC:     REPMGR_CONNECTION *, uint32_t, uint8_t *, uint32_t));
  */
 int __repmgr_send_own_msg(env, conn, type, buf, len)
 ENV *env;
 REPMGR_CONNECTION *conn;
-u_int8_t *buf;
+uint8_t *buf;
 uint32_t len, type;
 {
     REPMGR_IOVECS iovecs;
     struct sending_msg msg;
     __repmgr_msg_hdr_args msg_hdr;
-    u_int8_t hdr_buf[__REPMGR_MSG_HDR_SIZE];
+    uint8_t hdr_buf[__REPMGR_MSG_HDR_SIZE];
 
     if (conn->version < OWN_MIN_VERSION)
         return (0);
@@ -1505,7 +1505,7 @@ size_t offset;
  */
 static void setup_sending_msg(env, msg, hdr_buf, type, control, rec) ENV *env;
 struct sending_msg *msg;
-u_int8_t *hdr_buf;
+uint8_t *hdr_buf;
 u_int type;
 const DBT *control, *rec;
 {
@@ -1540,7 +1540,7 @@ static int flatten(env, msg)
 ENV *env;
 struct sending_msg *msg;
 {
-    u_int8_t *p;
+    uint8_t *p;
     size_t msg_size;
     int i, ret;
 
@@ -1891,7 +1891,7 @@ u_int port;
     iovec.iov_base = buf;
     iovec.iov_len = (u_long)strlen(buf);
     while ((ret = __repmgr_writev(s, &iovec, 1, &count)) == 0) {
-        iovec.iov_base = (u_int8_t *)iovec.iov_base + count;
+        iovec.iov_base = (uint8_t *)iovec.iov_base + count;
         if ((iovec.iov_len -= (u_long)count) == 0)
             break;
     }
@@ -1917,7 +1917,7 @@ u_int port;
             *p = '\0';
             break;
         }
-        iovec.iov_base = (u_int8_t *)iovec.iov_base + count;
+        iovec.iov_base = (uint8_t *)iovec.iov_base + count;
         iovec.iov_len -= (u_long)count;
         DB_ASSERT(env, iovec.iov_len > 0);
     }

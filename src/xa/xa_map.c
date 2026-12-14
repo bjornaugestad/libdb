@@ -64,7 +64,7 @@ TXN_DETAIL **tdp;
 {
     DB_TXNMGR *mgr;
     DB_TXNREGION *region;
-    u_int8_t *gid;
+    uint8_t *gid;
 
     mgr = env->tx_handle;
     region = mgr->reginfo.primary;
@@ -75,7 +75,7 @@ TXN_DETAIL **tdp;
 	 * can create a hash table, but I doubt it's worth it.
 	 */
     TXN_SYSTEM_LOCK(env);
-    gid = (u_int8_t *)(xid->data);
+    gid = (uint8_t *)(xid->data);
     SH_TAILQ_FOREACH(*tdp, &region->active_txn, links, __txn_detail)
     if (memcmp(gid, (*tdp)->gid, sizeof((*tdp)->gid)) == 0)
         break;

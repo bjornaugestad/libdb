@@ -19,7 +19,7 @@ extern "C" {
  * not support the full range of flags for get.
  */
 typedef struct __join_cursor {
-    u_int8_t *j_exhausted; /* Array of flags; is cursor i exhausted? */
+    uint8_t *j_exhausted; /* Array of flags; is cursor i exhausted? */
     DBC **j_curslist;      /* Array of cursors in the join: constant. */
     DBC **j_fdupcurs;      /* Cursors w/ first instances of current dup. */
     DBC **j_workcurs;      /* Scratch cursor copies to muck with. */

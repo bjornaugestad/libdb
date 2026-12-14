@@ -415,7 +415,7 @@ uint32_t flags;
     int ret, t_ret, isbad;
     uint32_t himark, i, offset, nentries;
     db_indx_t *inp;
-    u_int8_t *pagelayout, *p;
+    uint8_t *pagelayout, *p;
 
     env = dbp->env;
     isbad = 0;
@@ -437,7 +437,7 @@ uint32_t flags;
     memset(pagelayout, 0, dbp->pgsize);
     inp = P_INP(dbp, h);
     for (i = 0; i < NUM_ENT(h); i++) {
-        if ((u_int8_t *)inp + i >= (u_int8_t *)h + himark) {
+        if ((uint8_t *)inp + i >= (uint8_t *)h + himark) {
             EPRINT((env, DB_STR_A("1046", "Page %lu: entries listing %lu overlaps data", "%lu %lu"),
                     (u_long)pgno, (u_long)i));
             ret = DB_VERIFY_BAD;
@@ -449,7 +449,7 @@ uint32_t flags;
 		 * somewhere after the inp array and before the end of the
 		 * page.
 		 */
-        if (offset <= (uint32_t)((u_int8_t *)inp + i - (u_int8_t *)h) ||
+        if (offset <= (uint32_t)((uint8_t *)inp + i - (uint8_t *)h) ||
             offset > (uint32_t)(dbp->pgsize - RINTERNAL_SIZE)) {
             isbad = 1;
             EPRINT((env, DB_STR_A("1047", "Page %lu: bad offset %lu at index %lu", "%lu %lu %lu"),
@@ -1356,7 +1356,7 @@ uint32_t flags, *levelp, *nrecsp, *relenp;
     db_pgno_t next_pgno, prev_pgno;
     db_recno_t child_nrecs, nrecs;
     uint32_t child_level, child_relen, j, level, relen, stflags;
-    u_int8_t leaf_type;
+    uint8_t leaf_type;
     int (*func)(DB *, const DBT *, const DBT *);
     int isbad, p, ret, t_ret, toplevel;
 

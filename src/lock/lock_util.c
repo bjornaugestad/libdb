@@ -38,9 +38,9 @@
 #define FAST_HASH(P)                                                                               \
     {                                                                                              \
         uint32_t __h;                                                                              \
-        u_int8_t *__cp, *__hp;                                                                     \
-        __hp = (u_int8_t *)&__h;                                                                   \
-        __cp = (u_int8_t *)(P);                                                                    \
+        uint8_t *__cp, *__hp;                                                                     \
+        __hp = (uint8_t *)&__h;                                                                   \
+        __cp = (uint8_t *)(P);                                                                    \
         __hp[0] = __cp[0] ^ __cp[12];                                                              \
         __hp[1] = __cp[1] ^ __cp[13];                                                              \
         __hp[2] = __cp[2] ^ __cp[14];                                                              \

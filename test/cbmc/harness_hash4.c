@@ -31,7 +31,7 @@
 #include <stdint.h>
 #include <stddef.h>
 
-typedef uint8_t u_int8_t;
+typedef uint8_t uint8_t;
 typedef uint32_t uint32_t;
 typedef struct __db DB; /* opaque; only ever NULL here */
 
@@ -39,7 +39,7 @@ typedef struct __db DB; /* opaque; only ever NULL here */
 
 uint32_t __ham_func4( DB *dbp, const void *key, uint32_t len)
 {
-    const u_int8_t *k;
+    const uint8_t *k;
     uint32_t h, loop;
 
     if (len == 0)
@@ -80,7 +80,7 @@ uint32_t nondet_u32(void);
 
 void harness(void)
 {
-    u_int8_t buf[MAXLEN];
+    uint8_t buf[MAXLEN];
     uint32_t len = nondet_u32();
     uint32_t h1, h2;
     unsigned i;
@@ -89,7 +89,7 @@ void harness(void)
 
     /* Nondeterministic key bytes. */
     for (i = 0; i < MAXLEN; i++)
-        buf[i] = (u_int8_t)nondet_u32();
+        buf[i] = (uint8_t)nondet_u32();
 
     /* Property 1 (no OOB) is checked implicitly by CBMC's bounds/pointer
 	 * checks while __ham_func4 reads buf[0..len-1]. */

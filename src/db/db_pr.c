@@ -396,7 +396,7 @@ uint32_t flags;
     DB_MSGBUF mb;
     PAGE *h;
     db_pgno_t pgno;
-    u_int8_t *p;
+    uint8_t *p;
     int cnt, ret;
     const char *sep;
 
@@ -448,7 +448,7 @@ uint32_t flags;
 
     DB_MSGBUF_FLUSH(env, &mb);
     __db_msgadd(env, &mb, "\tuid: ");
-    for (p = (u_int8_t *)dbmeta->uid, cnt = 0; cnt < DB_FILE_ID_LEN; ++cnt) {
+    for (p = (uint8_t *)dbmeta->uid, cnt = 0; cnt < DB_FILE_ID_LEN; ++cnt) {
         __db_msgadd(env, &mb, "%x", *p++);
         if (cnt < DB_FILE_ID_LEN - 1)
             __db_msgadd(env, &mb, " ");
@@ -581,7 +581,7 @@ uint32_t flags;
     ENV *env;
     int count, printed;
     uint32_t i, max;
-    u_int8_t avail;
+    uint8_t avail;
 
     env = dbp->env;
     DB_MSGBUF_INIT(&mb);
@@ -617,13 +617,13 @@ uint32_t flags;
  * separate from the header, if so then it starts at HOFFSET.
  */
 #define PR_ENTRY(dbp, h, i, data)                                                                  \
-    (data == NULL ? P_ENTRY(dbp, h, i) : (u_int8_t *)data + P_INP(dbp, h)[i] - HOFFSET(h))
+    (data == NULL ? P_ENTRY(dbp, h, i) : (uint8_t *)data + P_INP(dbp, h)[i] - HOFFSET(h))
 /*
  * __db_prpage_int
  *	-- Print out a page.
  *
  * PUBLIC: int __db_prpage_int __P((ENV *, DB_MSGBUF *,
- * PUBLIC:      DB *, char *, PAGE *, uint32_t, u_int8_t *, uint32_t));
+ * PUBLIC:      DB *, char *, PAGE *, uint32_t, uint8_t *, uint32_t));
  */
 int __db_prpage_int(env, mbp, dbp, lead, h, pagesize, data, flags)
 ENV *env;
@@ -632,7 +632,7 @@ DB *dbp;
 char *lead;
 PAGE *h;
 uint32_t pagesize;
-u_int8_t *data;
+uint8_t *data;
 uint32_t flags;
 {
     BINTERNAL *bi;
@@ -646,7 +646,7 @@ uint32_t flags;
     db_pgno_t pgno;
     db_recno_t recno;
     uint32_t qlen;
-    u_int8_t *ep, *hk, *p;
+    uint8_t *ep, *hk, *p;
     int deleted, ret;
     const char *s;
     void *hdata, *sp;
@@ -703,7 +703,7 @@ uint32_t flags;
         qlen = ((QUEUE *)dbp->q_internal)->re_len;
         recno = (h->pgno - 1) * QAM_RECNO_PER_PAGE(dbp) + 1;
         i = 0;
-        qep = (QAMDATA *)((u_int8_t *)h + pagesize - qlen);
+        qep = (QAMDATA *)((uint8_t *)h + pagesize - qlen);
         for (qp = QAM_GET_RECORD(dbp, h, i); qp < qep;
              recno++, i++, qp = QAM_GET_RECORD(dbp, h, i)) {
             if (!F_ISSET(qp, QAM_SET))
@@ -711,7 +711,7 @@ uint32_t flags;
 
             __db_msgadd(env, mbp, "%s", F_ISSET(qp, QAM_VALID) ? "\t" : "       D");
             __db_msgadd(env, mbp, "[%03lu] %4lu ", (u_long)recno,
-                        (u_long)((u_int8_t *)qp - (u_int8_t *)h));
+                        (u_long)((uint8_t *)qp - (uint8_t *)h));
             __db_prbytes(env, mbp, qp->data, qlen);
         }
         return (0);
@@ -743,7 +743,7 @@ uint32_t flags;
         if (dbp == NULL)
             __db_msgadd(env, mbp, " len: %4lu ", (u_long)OV_LEN(h));
         else
-            __db_prbytes(env, mbp, (u_int8_t *)h + P_OVERHEAD(dbp), OV_LEN(h));
+            __db_prbytes(env, mbp, (uint8_t *)h + P_OVERHEAD(dbp), OV_LEN(h));
         return (0);
     }
     __db_msgadd(env, mbp, "%sentries: %4lu", s, (u_long)NUM_ENT(h));
@@ -764,8 +764,8 @@ uint32_t flags;
     for (i = 0; i < max; i++) {
         if (TYPE(h) == P_HEAP && inp[i] == 0)
             continue;
-        if ((uintptr_t)(P_ENTRY(dbp, h, i) - (u_int8_t *)h) < (uintptr_t)(P_OVERHEAD(dbp)) ||
-            (size_t)(P_ENTRY(dbp, h, i) - (u_int8_t *)h) >= pagesize) {
+        if ((uintptr_t)(P_ENTRY(dbp, h, i) - (uint8_t *)h) < (uintptr_t)(P_OVERHEAD(dbp)) ||
+            (size_t)(P_ENTRY(dbp, h, i) - (uint8_t *)h) >= pagesize) {
             __db_msg(env, "ILLEGAL PAGE OFFSET: indx: %lu of %lu", (u_long)i, (u_long)inp[i]);
             ret = EINVAL;
             continue;
@@ -893,13 +893,13 @@ uint32_t flags;
         case P_HEAP:
             hh = sp;
             if (!F_ISSET(hh, HEAP_RECSPLIT))
-                hdata = (u_int8_t *)hh + sizeof(HEAPHDR);
+                hdata = (uint8_t *)hh + sizeof(HEAPHDR);
             else {
                 hs = sp;
                 __db_msgadd(env, mbp, "split: 0x%02x tsize: %lu next: %lu.%lu ", hh->flags,
                             (u_long)hs->tsize, (u_long)hs->nextpg, (u_long)hs->nextindx);
 
-                hdata = (u_int8_t *)hh + sizeof(HEAPSPLITHDR);
+                hdata = (uint8_t *)hh + sizeof(HEAPSPLITHDR);
             }
             __db_prbytes(env, mbp, hdata, hh->size);
             break;
@@ -918,14 +918,14 @@ type_err:
  * __db_prbytes --
  *	Print out a data element.
  *
- * PUBLIC: void __db_prbytes (ENV *, DB_MSGBUF *, u_int8_t *, uint32_t);
+ * PUBLIC: void __db_prbytes (ENV *, DB_MSGBUF *, uint8_t *, uint32_t);
  */
 void __db_prbytes(env, mbp, bytes, len) ENV *env;
 DB_MSGBUF *mbp;
-u_int8_t *bytes;
+uint8_t *bytes;
 uint32_t len;
 {
-    u_int8_t *p;
+    uint8_t *p;
     uint32_t i, not_printable;
     int msg_truncated;
 
@@ -1299,7 +1299,7 @@ int is_heap;
     size_t len;
     int ret;
 #define DBTBUFLEN 100
-    u_int8_t *p, *hp;
+    uint8_t *p, *hp;
     char buf[DBTBUFLEN], hbuf[DBTBUFLEN];
 
     /*
@@ -1321,8 +1321,8 @@ int is_heap;
 
         /* If we're printing data as hex, print keys as hex too. */
         if (!checkprint) {
-            for (len = strlen(buf), p = (u_int8_t *)buf, hp = (u_int8_t *)hbuf; len-- > 0; ++p) {
-                *hp++ = hex[(u_int8_t)(*p & 0xf0) >> 4];
+            for (len = strlen(buf), p = (uint8_t *)buf, hp = (uint8_t *)hbuf; len-- > 0; ++p) {
+                *hp++ = hex[(uint8_t)(*p & 0xf0) >> 4];
                 *hp++ = hex[*p & 0x0f];
             }
             *hp = '\0';
@@ -1343,8 +1343,8 @@ int is_heap;
 
         /* If we're printing data as hex, print keys as hex too. */
         if (!checkprint) {
-            for (len = strlen(buf), p = (u_int8_t *)buf, hp = (u_int8_t *)hbuf; len-- > 0; ++p) {
-                *hp++ = hex[(u_int8_t)(*p & 0xf0) >> 4];
+            for (len = strlen(buf), p = (uint8_t *)buf, hp = (uint8_t *)hbuf; len-- > 0; ++p) {
+                *hp++ = hex[(uint8_t)(*p & 0xf0) >> 4];
                 *hp++ = hex[*p & 0x0f];
             }
             *hp = '\0';
@@ -1363,13 +1363,13 @@ int is_heap;
                 if ((ret = callback(handle, buf)) != 0)
                     return (ret);
             } else {
-                snprintf(buf, DBTBUFLEN, "\\%c%c", hex[(u_int8_t)(*p & 0xf0) >> 4], hex[*p & 0x0f]);
+                snprintf(buf, DBTBUFLEN, "\\%c%c", hex[(uint8_t)(*p & 0xf0) >> 4], hex[*p & 0x0f]);
                 if ((ret = callback(handle, buf)) != 0)
                     return (ret);
             }
     } else
         for (len = dbtp->size, p = dbtp->data; len--; ++p) {
-            snprintf(buf, DBTBUFLEN, "%c%c", hex[(u_int8_t)(*p & 0xf0) >> 4], hex[*p & 0x0f]);
+            snprintf(buf, DBTBUFLEN, "%c%c", hex[(uint8_t)(*p & 0xf0) >> 4], hex[*p & 0x0f]);
             if ((ret = callback(handle, buf)) != 0)
                 return (ret);
         }

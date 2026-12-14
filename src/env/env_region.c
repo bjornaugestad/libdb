@@ -238,7 +238,7 @@ user_map_functions:
 	 * correct the "head" value to reference the alloc region.
 	 */
     infop->primary = infop->addr;
-    infop->head = (u_int8_t *)infop->addr + sizeof(REGENV);
+    infop->head = (uint8_t *)infop->addr + sizeof(REGENV);
     renv = infop->primary;
 
     /*
@@ -417,7 +417,7 @@ creation:
 	 * the alloc region.
 	 */
     infop->primary = infop->addr;
-    infop->head = (u_int8_t *)infop->addr + sizeof(REGENV);
+    infop->head = (uint8_t *)infop->addr + sizeof(REGENV);
     __env_alloc_init(infop, tregion.size - sizeof(REGENV));
 
     /*
@@ -1427,7 +1427,7 @@ size_t size;
 int created;
 {
     int ret;
-    u_int8_t *p, *t;
+    uint8_t *p, *t;
 
     /* Ignore heap regions. */
     if (F_ISSET(env, ENV_PRIVATE))
@@ -1451,10 +1451,10 @@ int created;
     ret = 0;
     if (F_ISSET(env->dbenv, DB_ENV_REGION_INIT)) {
         if (created)
-            for (p = addr, t = (u_int8_t *)addr + size; p < t; p += 512)
+            for (p = addr, t = (uint8_t *)addr + size; p < t; p += 512)
                 p[0] = 0xdb;
         else
-            for (p = addr, t = (u_int8_t *)addr + size; p < t; p += 512)
+            for (p = addr, t = (uint8_t *)addr + size; p < t; p += 512)
                 ret |= p[0];
     }
 

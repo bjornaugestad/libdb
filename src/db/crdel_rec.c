@@ -220,7 +220,7 @@ db_recops op;
 void *info;
 {
     __crdel_inmem_rename_args *argp;
-    u_int8_t *fileid;
+    uint8_t *fileid;
     int ret;
 
     REC_PRINT(__crdel_inmem_rename_print);

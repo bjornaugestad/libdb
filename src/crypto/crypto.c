@@ -215,12 +215,12 @@ int do_init;
  * __crypto_decrypt_meta --
  *	Perform decryption on a metapage if needed.
  *
- * PUBLIC:  int __crypto_decrypt_meta (ENV *, DB *, u_int8_t *, int);
+ * PUBLIC:  int __crypto_decrypt_meta (ENV *, DB *, uint8_t *, int);
  */
 int __crypto_decrypt_meta(env, dbp, mbuf, do_metachk)
 ENV *env;
 DB *dbp;
-u_int8_t *mbuf;
+uint8_t *mbuf;
 int do_metachk;
 {
     DB dummydb;
@@ -228,7 +228,7 @@ int do_metachk;
     DB_CIPHER *db_cipher;
     size_t pg_off;
     int ret;
-    u_int8_t *iv;
+    uint8_t *iv;
 
     /*
 	 * If we weren't given a dbp, we just want to decrypt the page on

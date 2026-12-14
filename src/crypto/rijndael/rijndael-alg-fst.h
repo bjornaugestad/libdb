@@ -33,7 +33,7 @@
 #define MAXKB (256 / 8)
 #define MAXNR 14
 
-typedef u_int8_t u8;
+typedef uint8_t u8;
 typedef u_int16_t u16;
 typedef uint32_t u32;
 

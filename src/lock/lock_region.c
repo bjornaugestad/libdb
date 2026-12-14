@@ -18,7 +18,7 @@ static int __lock_region_init(ENV *, DB_LOCKTAB *);
  * holding and the column is the lock that is desired.
  */
 #define DB_LOCK_RIW_N 10
-static const u_int8_t db_riw_conflicts[] = {
+static const uint8_t db_riw_conflicts[] = {
     /*         N   R   W   WT  IW  IR  RIW DR  WW  SI */
     /*   N */ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     /*   R */ 0, 0, 1, 0, 1, 0, 1, 0, 1, 0,
@@ -37,7 +37,7 @@ static const u_int8_t db_riw_conflicts[] = {
  * be used for write cursors.
  */
 #define DB_LOCK_CDB_N 5
-static const u_int8_t db_cdb_conflicts[] = {
+static const uint8_t db_cdb_conflicts[] = {
     /*		N	R	W	WT	IW */
     /*   N */ 0, 0, 0, 0, 0,
     /*   R */ 0, 0, 1, 0, 0,
@@ -149,7 +149,7 @@ static int __lock_region_init(env, lt)
 ENV *env;
 DB_LOCKTAB *lt;
 {
-    const u_int8_t *lk_conflicts;
+    const uint8_t *lk_conflicts;
     struct __db_lock *lp;
     DB_ENV *dbenv;
     DB_LOCKER *lidp;
@@ -157,7 +157,7 @@ DB_LOCKTAB *lt;
     DB_LOCKREGION *region;
     DB_LOCKPART *part;
     uint32_t extra_locks, extra_objects, i, j, max;
-    u_int8_t *addr;
+    uint8_t *addr;
     int lk_modes, ret;
     /*
 	 * The DB_LOCKERSTRIPE size assertion (dbinc/lock.h) instantiated: the

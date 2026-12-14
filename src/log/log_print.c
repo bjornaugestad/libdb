@@ -38,7 +38,7 @@ void *info;
     int32_t inttmp;
     uint32_t hdrsize, op, uinttmp;
     uint32_t type, txnid;
-    u_int8_t *bp, *datatmp;
+    uint8_t *bp, *datatmp;
     int has_data, ret, downrev;
     struct tm *lt;
     time_t timeval;
@@ -185,7 +185,7 @@ void *info;
                     __db_recordswap(op, hdrsize, hdrstart, (has_data && uinttmp != 0) ? bp : NULL,
                                     1);
                 __db_msgadd(env, &msgbuf, "\t%s: ", hdrname);
-                __db_prbytes(env, &msgbuf, (u_int8_t *)hdrstart, hdrsize);
+                __db_prbytes(env, &msgbuf, (uint8_t *)hdrstart, hdrsize);
                 if (has_data == 0 || uinttmp == 0)
                     break;
                 /* FALLTHROUGH */

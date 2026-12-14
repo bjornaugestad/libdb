@@ -248,7 +248,7 @@ db_recops op;
 {
     uint32_t i, len, len2, rectype;
     int ret;
-    u_int8_t ch;
+    uint8_t ch;
     char *buf, *p;
 
     DB_ASSERT(dbenv->env, op == DB_TXN_LOG_VERIFY);
@@ -281,7 +281,7 @@ db_recops op;
 	 * memory violation.
 	 */
     for (i = 0; i < dbt->size && len2 < len; i++) {
-        ch = ((u_int8_t *)dbt->data)[i];
+        ch = ((uint8_t *)dbt->data)[i];
         len2 = (uint32_t)strlen(buf);
         p = buf + len2;
         snprintf(p, len - len2 - 1, isprint(ch) || ch == 0x0a ? "%c" : "%#x ", ch);

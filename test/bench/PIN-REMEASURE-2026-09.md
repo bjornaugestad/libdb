@@ -69,7 +69,7 @@ cherry-picked that one commit:
   `src/dbinc/mp.h` — the write-hot fields (`ref`, `priority`) moved onto their
   own cache line behind 64-byte pads, away from the read-mostly
   identity/traversal fields (`pgno`, `mf_offset`, `flags`, `hq`).
-* **Conflict resolved:** `v2026.09.6` added a `u_int8_t wired` field to `__bh`
+* **Conflict resolved:** `v2026.09.6` added a `uint8_t wired` field to `__bh`
   that did not exist when the branch was written; I placed it with the
   read-mostly group (it is written once when a page is wired and read on every
   optimistic probe, so it belongs with the read-mostly fields, not in the

@@ -16,7 +16,7 @@ struct {
    ...
 } info;
 size_t len;
-u_int8_t *p, data_buffer[1024];
+uint8_t *p, data_buffer[1024];
 
 p = &data_buffer[0];
 len = strlen(info.data1);
@@ -38,7 +38,7 @@ struct {
     ...
 } info;
 size_t len;
-u_int8_t *p, data_buffer[1024];
+uint8_t *p, data_buffer[1024];
 ...
 p = &data_buffer[0];
 memcpy(&len, p, sizeof(len));
@@ -58,7 +58,7 @@ The second way to solve this problem only works if you have just one variable le
 ``` c
 struct {
     int a, b, c;
-    u_int8_t buf[1];
+    uint8_t buf[1];
 } info;
 ```
 

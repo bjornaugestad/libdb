@@ -224,7 +224,7 @@ DB_LSN *ret_lsnp;
     uint32_t gen, rep_version;
     int cmp, do_sync, lockout, master_id, recovering, ret, t_ret;
     time_t savetime;
-    u_int8_t buf[__REP_MAXMSG_SIZE];
+    uint8_t buf[__REP_MAXMSG_SIZE];
 
     ret = 0;
     do_sync = 0;
@@ -1641,7 +1641,7 @@ LSN_COLLECTION *lc;
 			 * want.  We copy explicitly because we have no idea
 			 * what kind of record this is.
 			 */
-            LOGCOPY_TOLSN(env, lsnp, (u_int8_t *)data.data + sizeof(uint32_t) + sizeof(uint32_t));
+            LOGCOPY_TOLSN(env, lsnp, (uint8_t *)data.data + sizeof(uint32_t) + sizeof(uint32_t));
         }
 
         if (ret != 0)
@@ -2002,7 +2002,7 @@ DB_LSN *ret_lsnp;
 		 * is considerably faster and the order of the fields won't
 		 * change.
 		 */
-        LOGCOPY_32(env, &txnid, (u_int8_t *)rec->data + sizeof(uint32_t));
+        LOGCOPY_32(env, &txnid, (uint8_t *)rec->data + sizeof(uint32_t));
         if (txnid == TXN_INVALID)
             ret = __db_dispatch(env, &env->recover_dtab, rec, &rp->lsn, DB_TXN_APPLY, NULL);
         break;

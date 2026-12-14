@@ -42,7 +42,7 @@ struct __db_log_verify_info {
 	 * Target database file unique id. Set if only verify log records 
 	 * of a database. 
 	 */
-    u_int8_t target_dbid[DB_FILE_ID_LEN];
+    uint8_t target_dbid[DB_FILE_ID_LEN];
     uint32_t non_txnup_cnt;       /* Number of non-txnal log records. */
     uint32_t unknown_logrec_cnt;  /* Number of unknown log record. */
     uint32_t external_logrec_cnt; /* Number of external log record. */
@@ -116,7 +116,7 @@ struct __lv_filelife {
     DBTYPE dbtype;       /* The database type. */
     uint32_t lifetime;   /* DBREG_CHKPNT, DBREG_CLOSE, DBREG_OPEN, DBREG_XCHKPNT, DBREG_XOPEN */
     db_pgno_t meta_pgno; /* The meta_pgno; */
-    u_int8_t fileid[DB_FILE_ID_LEN];
+    uint8_t fileid[DB_FILE_ID_LEN];
     DB_LSN lsn; /* The lsn of log updating lifetime. */
 };
 

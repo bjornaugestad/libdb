@@ -13,7 +13,7 @@
 #include "db_cxx.h"
 
 DbMultipleIterator::DbMultipleIterator(const Dbt &dbt)
- : data_((u_int8_t*)dbt.get_data()),
+ : data_((uint8_t*)dbt.get_data()),
    p_((uint32_t*)(data_ + dbt.get_ulen() - sizeof(uint32_t)))
 {
 }

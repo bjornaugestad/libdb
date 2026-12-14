@@ -754,7 +754,7 @@ typedef struct __flag_map {
 typedef struct __db_backup_handle {
 	int	(*open) __P((DB_ENV *, const char *, const char *, void **));
 	int	(*write) __P((DB_ENV *,
-		    uint32_t, uint32_t, uint32_t, u_int8_t *, void *));
+		    uint32_t, uint32_t, uint32_t, uint8_t *, void *));
 	int	(*close) __P((DB_ENV *, const char *, void *));
 	uint32_t	size;
 	uint32_t	read_count;

@@ -302,7 +302,7 @@ static uint32_t iso_pad;
 static int iso_get(DB *db, DB_TXN *txn, const char *key, int *out)
 {
     DBT k, d;
-    u_int8_t buf[sizeof(int) + ISO_PAD_MAX];
+    uint8_t buf[sizeof(int) + ISO_PAD_MAX];
     int rc;
 
     memset(&k, 0, sizeof(k));
@@ -323,7 +323,7 @@ static int iso_get(DB *db, DB_TXN *txn, const char *key, int *out)
 static int iso_put(DB *db, DB_TXN *txn, const char *key, int val)
 {
     DBT k, d;
-    u_int8_t buf[sizeof(int) + ISO_PAD_MAX];
+    uint8_t buf[sizeof(int) + ISO_PAD_MAX];
 
     memset(&k, 0, sizeof(k));
     memset(&d, 0, sizeof(d));

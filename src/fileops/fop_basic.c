@@ -113,12 +113,12 @@ err:
  *	Remove a file system object.
  *
  * PUBLIC: int __fop_remove __P((ENV *, DB_TXN *,
- * PUBLIC:     u_int8_t *, const char *, const char **, APPNAME, uint32_t));
+ * PUBLIC:     uint8_t *, const char *, const char **, APPNAME, uint32_t));
  */
 int __fop_remove(env, txn, fileid, name, dirp, appname, flags)
 ENV *env;
 DB_TXN *txn;
-u_int8_t *fileid;
+uint8_t *fileid;
 const char *name, **dirp;
 APPNAME appname;
 uint32_t flags;
@@ -249,7 +249,7 @@ err:
  *	Change a file's name.
  *
  * PUBLIC: int __fop_rename __P((ENV *, DB_TXN *, const char *, const char *,
- * PUBLIC:      const char **, u_int8_t *, APPNAME, int, uint32_t));
+ * PUBLIC:      const char **, uint8_t *, APPNAME, int, uint32_t));
  */
 int __fop_rename(env, txn, oldname, newname, dirp, fid, appname, with_undo, flags)
 ENV *env;
@@ -257,7 +257,7 @@ DB_TXN *txn;
 const char *oldname;
 const char *newname;
 const char **dirp;
-u_int8_t *fid;
+uint8_t *fid;
 APPNAME appname;
 int with_undo;
 uint32_t flags;

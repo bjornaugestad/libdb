@@ -37,7 +37,7 @@ int eid;
     uintptr_t bulkoff;
     uint32_t bulkflags, end_flag, flags, use_bulk;
     int arch_flag, ret, t_ret;
-    u_int8_t buf[__REP_NEWFILE_SIZE];
+    uint8_t buf[__REP_NEWFILE_SIZE];
     size_t len;
 
     ret = 0;
@@ -399,7 +399,7 @@ DB_LSN *last_lsnp;
     __rep_bulk_args b_args;
     int is_dup, ret, save_ret;
     uint32_t save_flags;
-    u_int8_t *p, *ep;
+    uint8_t *p, *ep;
 
     memset(&logrec, 0, sizeof(logrec));
     ZERO_LSN(next_new_lsn);
@@ -421,7 +421,7 @@ DB_LSN *last_lsnp;
     save_flags = F_ISSET(rp, REPCTL_LOG_END | REPCTL_PERM);
     F_CLR(&tmprp, REPCTL_LOG_END | REPCTL_PERM);
     is_dup = ret = save_ret = 0;
-    for (ep = (u_int8_t *)rec->data + rec->size, p = (u_int8_t *)rec->data; p < ep;) {
+    for (ep = (uint8_t *)rec->data + rec->size, p = (uint8_t *)rec->data; p < ep;) {
         /*
 		 * First thing in the buffer is the length.  Then the LSN
 		 * of this record, then the record itself.
@@ -531,7 +531,7 @@ int eid;
     uintptr_t bulkoff;
     uint32_t bulkflags, use_bulk;
     int count, ret, t_ret;
-    u_int8_t buf[__REP_NEWFILE_SIZE];
+    uint8_t buf[__REP_NEWFILE_SIZE];
     size_t len;
 
     ret = 0;
@@ -766,7 +766,7 @@ uint32_t gapflags;
     size_t len;
     uint32_t ctlflags, flags, type;
     int master, ret;
-    u_int8_t buf[__REP_LOGREQ_SIZE];
+    uint8_t buf[__REP_LOGREQ_SIZE];
 
     dblp = env->lg_handle;
     lp = dblp->reginfo.primary;
@@ -935,7 +935,7 @@ int eid;
     LOG *lp;
     __rep_newfile_args nf_args;
     int ret;
-    u_int8_t buf[__REP_NEWFILE_SIZE];
+    uint8_t buf[__REP_NEWFILE_SIZE];
     size_t len;
 
     ret = 0;

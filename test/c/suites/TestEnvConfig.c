@@ -119,9 +119,9 @@ int TestSetLogRegionSize(CuTest *ct)
 int TestGetLockConflicts(CuTest *ct)
 {
     DB_ENV *dbenv;
-    const u_int8_t *lk_conflicts;
+    const uint8_t *lk_conflicts;
     int lk_modes, nmodes;
-    u_int8_t conflicts[40];
+    uint8_t conflicts[40];
 
     dbenv = NULL;
     /* lk_get_lk_conflicts: NOT reset at run-time. */

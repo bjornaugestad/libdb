@@ -41,7 +41,7 @@ static int __db_salvage_unknowns __P((DB *, VRFY_DBINFO *, void *, int (*)(void 
                                       uint32_t));
 static int __db_verify_arg(DB *, const char *, void *, uint32_t);
 static int __db_vrfy_freelist(DB *, VRFY_DBINFO *, db_pgno_t, uint32_t);
-static int __db_vrfy_getpagezero(DB *, DB_FH *, const char *, u_int8_t *, uint32_t);
+static int __db_vrfy_getpagezero(DB *, DB_FH *, const char *, uint8_t *, uint32_t);
 static int __db_vrfy_invalid(DB *, VRFY_DBINFO *, PAGE *, db_pgno_t, uint32_t);
 static int __db_vrfy_orderchkonly __P((DB *, VRFY_DBINFO *, const char *, const char *, uint32_t));
 static int __db_vrfy_pagezero __P((DB *, VRFY_DBINFO *, DB_FH *, const char *, uint32_t));
@@ -424,7 +424,7 @@ static int __db_vrfy_getpagezero(dbp, fhp, name, mbuf, flags)
 DB *dbp;
 DB_FH *fhp;
 const char *name;
-u_int8_t *mbuf;
+uint8_t *mbuf;
 uint32_t flags;
 {
     DB_MPOOLFILE *mpf;
@@ -458,7 +458,7 @@ uint32_t flags;
                      (u_long)pgno);
             goto mpf_err;
         }
-        memcpy(mbuf, (u_int8_t *)h, DBMETASIZE);
+        memcpy(mbuf, (uint8_t *)h, DBMETASIZE);
         ret = __memp_fput_pp(mpf, h, DB_PRIORITY_UNCHANGED, 0);
 mpf_err:
         if ((t_ret = __memp_fclose_pp(mpf, 0)) != 0 || ret != 0) {
@@ -508,7 +508,7 @@ uint32_t flags;
     VRFY_PAGEINFO *pip;
     db_pgno_t freelist;
     int isbad, ret, swapped;
-    u_int8_t mbuf[DBMETASIZE];
+    uint8_t mbuf[DBMETASIZE];
 
     isbad = ret = swapped = 0;
     freelist = 0;
@@ -1108,7 +1108,7 @@ uint32_t flags;
     ENV *env;
     VRFY_PAGEINFO *pip;
     int ret, t_ret;
-    u_int8_t *p;
+    uint8_t *p;
 
     env = dbp->env;
 
@@ -1127,7 +1127,7 @@ uint32_t flags;
 	 */
     if (pgno != 0 && PGNO(h) == 0) {
         F_SET(pip, VRFY_IS_ALLZEROES);
-        for (p = (u_int8_t *)h; p < (u_int8_t *)h + dbp->pgsize; p++)
+        for (p = (uint8_t *)h; p < (uint8_t *)h + dbp->pgsize; p++)
             if (*p != 0) {
                 F_CLR(pip, VRFY_IS_ALLZEROES);
                 break;
@@ -1601,7 +1601,7 @@ uint32_t flags;
     VRFY_PAGEINFO *pip;
     db_pgno_t meta_pgno;
     int ret, t_ret, isbad;
-    u_int8_t type;
+    uint8_t type;
 
     isbad = 0;
     dbc = NULL;
@@ -2182,7 +2182,7 @@ uint32_t flags;
  * Offset of the ith inp array entry, which we can compare to the offset
  * the entry stores.
  */
-#define INP_OFFSET(dbp, h, i) ((db_indx_t)((u_int8_t *)((P_INP(dbp, (h))) + (i)) - (u_int8_t *)(h)))
+#define INP_OFFSET(dbp, h, i) ((db_indx_t)((uint8_t *)((P_INP(dbp, (h))) + (i)) - (uint8_t *)(h)))
 
 /*
  * __db_vrfy_inpitem --
@@ -2220,7 +2220,7 @@ uint32_t flags, *himarkp, *offsetp;
 	 * page forward, has not collided with the data, which grow from the
 	 * end of the page backward.
 	 */
-    if (inp + i >= (db_indx_t *)((u_int8_t *)h + *himarkp)) {
+    if (inp + i >= (db_indx_t *)((uint8_t *)h + *himarkp)) {
         /* We've collided with the data.  We need to bail. */
         EPRINT((env, DB_STR_A("0563", "Page %lu: entries listing %lu overlaps data", "%lu %lu"),
                 (u_long)pgno, (u_long)i));
@@ -2851,7 +2851,7 @@ DB_FH *fhp;
     db_pgno_t i;
     size_t nr;
     uint32_t guess;
-    u_int8_t type;
+    uint8_t type;
 
     for (guess = DB_MAX_PGSIZE; guess >= DB_MIN_PGSIZE; guess >>= 1) {
         /*

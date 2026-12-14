@@ -114,7 +114,7 @@ uint32_t flags;
     ENV *env;
     size_t n;
     int ret, t_ret, use_mp_open;
-    u_int8_t mbuf[256], tmpflags;
+    uint8_t mbuf[256], tmpflags;
     char *real_name;
 
     use_mp_open = 0;
@@ -251,10 +251,10 @@ uint32_t flags;
 			 * with hash version 8 metadata pages, so extracting
 			 * the fields is safe.
 			 */
-            memcpy(&tmpflags, &meta->metaflags, sizeof(u_int8_t));
+            memcpy(&tmpflags, &meta->metaflags, sizeof(uint8_t));
             if (FLD_ISSET(tmpflags, DBMETA_CHKSUM))
                 F_SET(dbp, DB_AM_CHKSUM);
-            memcpy(&tmpflags, &meta->encrypt_alg, sizeof(u_int8_t));
+            memcpy(&tmpflags, &meta->encrypt_alg, sizeof(uint8_t));
             if (tmpflags != 0) {
                 if (!CRYPTO_ON(dbp->env)) {
                     __db_errx(env, DB_STR("0667", "Attempt to upgrade an encrypted database "

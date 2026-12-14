@@ -544,7 +544,7 @@ char *buf;
 #endif
 #endif
     COMPQUIET(dbenv, NULL);
-    COMPQUIET(*(u_int8_t *)&tid, 0);
+    COMPQUIET(*(uint8_t *)&tid, 0);
 
     return (buf);
 }

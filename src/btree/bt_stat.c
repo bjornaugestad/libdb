@@ -310,7 +310,7 @@ int *putp;
     DB *dbp;
     DB_BTREE_STAT *sp;
     db_indx_t indx, *inp, top;
-    u_int8_t type;
+    uint8_t type;
 
     dbp = dbc->dbp;
     sp = cookie;

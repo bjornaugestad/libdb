@@ -158,8 +158,8 @@ ENV *env;
             if (__os_csprng(env, &seed, sizeof(seed)) != 0 || seed == 0)
                 do {
                     __os_gettime(env, &ts, 1);
-                    __db_chksum(NULL, (u_int8_t *)&ts.tv_sec, sizeof(ts.tv_sec), NULL,
-                                (u_int8_t *)&seed);
+                    __db_chksum(NULL, (uint8_t *)&ts.tv_sec, sizeof(ts.tv_sec), NULL,
+                                (uint8_t *)&seed);
                 } while (seed == 0);
             __db_sgenrand((unsigned long)seed, env->mt, &env->mti);
         }

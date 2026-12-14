@@ -1179,7 +1179,7 @@ DB_LSN *lsnp;
 {
     ENV *env;
     REGENV *renv;
-    u_int8_t *bp;
+    uint8_t *bp;
     uint32_t gen, version;
 
     bp = txn->token_buffer->buf;
@@ -1430,11 +1430,11 @@ uint32_t flags;
  * __txn_prepare --
  *	Flush the log so a future commit is guaranteed to succeed.
  *
- * PUBLIC: int __txn_prepare (DB_TXN *, u_int8_t *);
+ * PUBLIC: int __txn_prepare (DB_TXN *, uint8_t *);
  */
 int __txn_prepare(txn, gid)
 DB_TXN *txn;
-u_int8_t *gid;
+uint8_t *gid;
 {
     DBT list_dbt, gid_dbt;
     DB_LOCKREQ request;
@@ -2171,16 +2171,16 @@ DB_TXN *txn;
  *	Force an abort record into the log if the commit record
  *	failed to get to disk.
  *
- * PUBLIC: int __txn_force_abort (ENV *, u_int8_t *);
+ * PUBLIC: int __txn_force_abort (ENV *, uint8_t *);
  */
 int __txn_force_abort(env, buffer)
 ENV *env;
-u_int8_t *buffer;
+uint8_t *buffer;
 {
     DB_CIPHER *db_cipher;
     HDR hdr, *hdrp;
     uint32_t offset, opcode, sum_len;
-    u_int8_t *bp, *key;
+    uint8_t *bp, *key;
     size_t hdrsize, rec_len;
     int ret;
 
@@ -2322,7 +2322,7 @@ uint32_t flags;
     ENV *env;
     DB_THREAD_INFO *ip;
     DB_COMMIT_INFO commit_info;
-    u_int8_t *bp;
+    uint8_t *bp;
     int ret;
 
     env = dbenv->env;

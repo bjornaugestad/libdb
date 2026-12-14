@@ -428,7 +428,7 @@ DB_LOG_VRFY_INFO *lvh;
 int32_t fileid;
 int *dovrfy;
 {
-    u_int8_t tmpuid[DB_FILE_ID_LEN];
+    uint8_t tmpuid[DB_FILE_ID_LEN];
     VRFY_FILEREG_INFO *fregp;
     uint32_t i;
     int ret, tret;
@@ -437,7 +437,7 @@ int *dovrfy;
     ret = tret = 0;
     *dovrfy = 0;
     fregp = NULL;
-    memset(tmpuid, 0, sizeof(u_int8_t) * DB_FILE_ID_LEN);
+    memset(tmpuid, 0, sizeof(uint8_t) * DB_FILE_ID_LEN);
     memset(&tgtkey, 0, sizeof(tgtkey));
     tgtkey.data = lvh->target_dbid;
     tgtkey.size = DB_FILE_ID_LEN;

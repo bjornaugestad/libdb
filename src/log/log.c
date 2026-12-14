@@ -31,7 +31,7 @@ ENV *env;
     DB_ENV *dbenv;
     DB_LOG *dblp;
     LOG *lp;
-    u_int8_t *bulk;
+    uint8_t *bulk;
     int region_locked, ret;
 
     dbenv = env->dbenv;
@@ -599,7 +599,7 @@ uint32_t *versionp;
     size_t hdrsize, nr, recsize;
     int chksum_includes_hdr, is_hmac, ret;
     uint32_t logversion;
-    u_int8_t *tmp;
+    uint8_t *tmp;
     char *fname;
 
     env = dblp->env;
@@ -700,14 +700,14 @@ uint32_t *versionp;
 		 * for recent logs, the fields hdr->{prev,len}.
 		 */
 #ifdef HAVE_LOG_CHECKSUM
-        if ((ret = __db_check_chksum(env, hdr, db_cipher, &hdr->chksum[0], (u_int8_t *)persist,
+        if ((ret = __db_check_chksum(env, hdr, db_cipher, &hdr->chksum[0], (uint8_t *)persist,
                                      hdr->len - hdrsize, is_hmac)) != 0) {
             /*
 			 * The checksum doesn't verify when the header fields
 			 * are included; try without the header.
 			 */
 
-            if ((ret = __db_check_chksum(env, NULL, db_cipher, &hdr->chksum[0], (u_int8_t *)persist,
+            if ((ret = __db_check_chksum(env, NULL, db_cipher, &hdr->chksum[0], (uint8_t *)persist,
                                          hdr->len - hdrsize, is_hmac)) != 0)
                 goto bad_checksum;
             /*
@@ -720,7 +720,7 @@ uint32_t *versionp;
         }
 #endif
 
-        if ((ret = db_cipher->decrypt(env, db_cipher->data, &hdr->iv[0], (u_int8_t *)persist,
+        if ((ret = db_cipher->decrypt(env, db_cipher->data, &hdr->iv[0], (uint8_t *)persist,
                                       hdr->len - hdrsize)) != 0)
             goto err;
     }
@@ -813,7 +813,7 @@ uint32_t *versionp;
 		 * the hdr or not.
 		 */
         if ((ret = __db_check_chksum(env, logversion >= DB_LOGCHKSUM ? hdr : NULL, db_cipher,
-                                     &hdr->chksum[0], (u_int8_t *)persist, hdr->len - hdrsize,
+                                     &hdr->chksum[0], (uint8_t *)persist, hdr->len - hdrsize,
                                      is_hmac)) != 0) {
 bad_checksum:
             __db_errx(env, DB_STR("2533", "log record checksum mismatch"));
@@ -1258,7 +1258,7 @@ DB_LSN *from_lsn;
     struct __db_filestart *filestart, *nextstart;
     size_t nbytes, len, nw;
     uint32_t fn, mbytes, bytes;
-    u_int8_t buf[4096];
+    uint8_t buf[4096];
     int ret;
     char *fname;
 
@@ -1534,7 +1534,7 @@ size_t size;
     nbytes = (offset + size < lp->buffer_size) ? size : lp->buffer_size - offset;
     memcpy(buf, dblp->bufp + offset, nbytes);
     if (nbytes < size)
-        memcpy((u_int8_t *)buf + nbytes, dblp->bufp, size - nbytes);
+        memcpy((uint8_t *)buf + nbytes, dblp->bufp, size - nbytes);
 }
 
 /*
@@ -1556,7 +1556,7 @@ size_t size;
     nbytes = (offset + size < lp->buffer_size) ? size : lp->buffer_size - offset;
     memcpy(dblp->bufp + offset, buf, nbytes);
     if (nbytes < size)
-        memcpy(dblp->bufp, (u_int8_t *)buf + nbytes, size - nbytes);
+        memcpy(dblp->bufp, (uint8_t *)buf + nbytes, size - nbytes);
 }
 
 /*

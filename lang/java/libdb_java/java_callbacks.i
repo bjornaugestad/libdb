@@ -1013,7 +1013,7 @@ err:	if (detach)
 	return (ret);
 }
 
-static int __dbj_backup_write(DB_ENV *dbenv, uint32_t file_pos_gbytes, uint32_t file_pos_bytes, uint32_t size, u_int8_t *buf, void *handle) {
+static int __dbj_backup_write(DB_ENV *dbenv, uint32_t file_pos_gbytes, uint32_t file_pos_bytes, uint32_t size, uint8_t *buf, void *handle) {
 	int detach;
 	JNIEnv *jenv = __dbj_get_jnienv(&detach);
 	jobject jdbenv = (jobject)DB_ENV_INTERNAL(dbenv);
@@ -1050,7 +1050,7 @@ JAVA_CALLBACK(int (*backup_close_fcn)(DB_ENV *,
 JAVA_CALLBACK(int (*backup_open_fcn)(DB_ENV *,
     const char *, const char *, void **), com.sleepycat.db.BackupHandler, backup_open)
 JAVA_CALLBACK(int (*backup_write_fcn)(DB_ENV *, uint32_t,
-    uint32_t, uint32_t, u_int8_t *, void *), com.sleepycat.db.BackupHandler, backup_write)
+    uint32_t, uint32_t, uint8_t *, void *), com.sleepycat.db.BackupHandler, backup_write)
 JAVA_CALLBACK(void (*db_errcall_fcn)(const DB_ENV *,
     const char *, const char *), com.sleepycat.db.ErrorHandler, error)
 JAVA_CALLBACK(void (*env_feedback_fcn)(DB_ENV *, int, int),

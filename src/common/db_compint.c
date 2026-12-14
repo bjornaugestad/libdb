@@ -64,7 +64,7 @@
 #define CMP_INT_4BYTE_MASK 0x0F
 #define CMP_INT_5BYTE_MASK 0x07
 
-static const u_int8_t __db_marshaled_int_size[] = {
+static const uint8_t __db_marshaled_int_size[] = {
     0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
     0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
     0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
@@ -121,18 +121,18 @@ u_int64_t i;
  *	Compresses the integer into the buffer, returning the number of
  *	bytes occupied.
  *
- * PUBLIC: int __db_compress_int (u_int8_t *, u_int64_t);
+ * PUBLIC: int __db_compress_int (uint8_t *, u_int64_t);
  */
 int __db_compress_int(buf, i)
-u_int8_t *buf;
+uint8_t *buf;
 u_int64_t i;
 {
     if (i <= CMP_INT_1BYTE_MAX) {
         /* no swapping for one byte value */
-        buf[0] = (u_int8_t)i;
+        buf[0] = (uint8_t)i;
         return 1;
     } else {
-        u_int8_t *p = (u_int8_t *)&i;
+        uint8_t *p = (uint8_t *)&i;
         if (i <= CMP_INT_2BYTE_MAX) {
             i -= CMP_INT_1BYTE_MAX + 1;
             if (__db_isbigendian() != 0) {
@@ -278,9 +278,9 @@ u_int64_t i;
  *	Return the number of bytes occupied by the compressed
  *	integer pointed to by buf.
  *
- * PUBLIC: uint32_t __db_decompress_count_int (const u_int8_t *);
+ * PUBLIC: uint32_t __db_decompress_count_int (const uint8_t *);
  */
-uint32_t __db_decompress_count_int(buf) const u_int8_t *buf;
+uint32_t __db_decompress_count_int(buf) const uint8_t *buf;
 {
     return __db_marshaled_int_size[*buf];
 }
@@ -290,18 +290,18 @@ uint32_t __db_decompress_count_int(buf) const u_int8_t *buf;
  *	Decompresses the compressed integer pointer to by buf into i,
  *	returning the number of bytes read.
  *
- * PUBLIC: int __db_decompress_int (const u_int8_t *, u_int64_t *);
+ * PUBLIC: int __db_decompress_int (const uint8_t *, u_int64_t *);
  */
-int __db_decompress_int(buf, i) const u_int8_t *buf;
+int __db_decompress_int(buf, i) const uint8_t *buf;
 u_int64_t *i;
 {
     int len;
     u_int64_t tmp;
-    u_int8_t *p;
-    u_int8_t c;
+    uint8_t *p;
+    uint8_t c;
 
     tmp = 0;
-    p = (u_int8_t *)&tmp;
+    p = (uint8_t *)&tmp;
     c = buf[0];
     len = __db_marshaled_int_size[c];
 
@@ -450,18 +450,18 @@ u_int64_t *i;
  *	Decompresses the compressed 32 bit integer pointer to by buf into i,
  *	returning the number of bytes read.
  *
- * PUBLIC: int __db_decompress_int32 (const u_int8_t *, uint32_t *);
+ * PUBLIC: int __db_decompress_int32 (const uint8_t *, uint32_t *);
  */
-int __db_decompress_int32(buf, i) const u_int8_t *buf;
+int __db_decompress_int32(buf, i) const uint8_t *buf;
 uint32_t *i;
 {
     int len;
     uint32_t tmp;
-    u_int8_t *p;
-    u_int8_t c;
+    uint8_t *p;
+    uint8_t c;
 
     tmp = 0;
-    p = (u_int8_t *)&tmp;
+    p = (uint8_t *)&tmp;
     c = buf[0];
     len = __db_marshaled_int_size[c];
 

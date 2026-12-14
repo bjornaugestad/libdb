@@ -16,7 +16,7 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-static int __ham_dups_unsorted(DB *, u_int8_t *, uint32_t);
+static int __ham_dups_unsorted(DB *, uint8_t *, uint32_t);
 static int __ham_vrfy_bucket __P((DB *, VRFY_DBINFO *, HMETA *, uint32_t, uint32_t));
 static int __ham_vrfy_item __P((DB *, VRFY_DBINFO *, db_pgno_t, PAGE *, uint32_t, uint32_t));
 
@@ -218,7 +218,7 @@ uint32_t flags;
 	 * be unsafe to proceed.
 	 */
     inp = P_INP(dbp, h);
-    for (ent = 0, himark = dbp->pgsize, inpend = (uint32_t)((u_int8_t *)inp - (u_int8_t *)h);
+    for (ent = 0, himark = dbp->pgsize, inpend = (uint32_t)((uint8_t *)inp - (uint8_t *)h);
          ent < NUM_ENT(h); ent++)
         if (inp[ent] >= himark) {
             EPRINT(
@@ -271,7 +271,7 @@ uint32_t i, flags;
     VRFY_PAGEINFO *pip;
     db_indx_t offset, len, dlen, elen;
     int ret, t_ret;
-    u_int8_t *databuf;
+    uint8_t *databuf;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
         return (ret);
@@ -787,7 +787,7 @@ uint32_t flags;
     db_pgno_t dpgno;
     int ret, err_ret, t_ret;
     uint32_t himark, i, ovfl_bufsz;
-    u_int8_t *hk, *p;
+    uint8_t *hk, *p;
     void *buf, *key_buf;
     db_indx_t dlen, len, tlen;
 
@@ -830,7 +830,7 @@ uint32_t flags;
             len = LEN_HITEM(dbp, h, dbp->pgsize, i);
             hk = P_ENTRY(dbp, h, i);
             if (len == 0 || len > dbp->pgsize ||
-                (uint32_t)(hk + len - (u_int8_t *)h) > dbp->pgsize) {
+                (uint32_t)(hk + len - (uint8_t *)h) > dbp->pgsize) {
                 /* Item is unsafely large; skip it. */
                 err_ret = DB_VERIFY_BAD;
                 continue;
@@ -1061,7 +1061,7 @@ DB *pgset;
  */
 static int __ham_dups_unsorted(dbp, buf, len)
 DB *dbp;
-u_int8_t *buf;
+uint8_t *buf;
 uint32_t len;
 {
     DBT a, b;

@@ -57,10 +57,10 @@ int __heap_pgout(DB *dbp, db_pgno_t pg, void *pp, DBT * cookie)
  */
 int __heap_mswap(PAGE * pg)
 {
-    u_int8_t *p;
+    uint8_t *p;
 
     __db_metaswap(pg);
-    p = (u_int8_t *)pg + sizeof(DBMETA);
+    p = (uint8_t *)pg + sizeof(DBMETA);
 
     SWAP32(p);                  /* curregion */
     SWAP32(p);                  /* nregions */

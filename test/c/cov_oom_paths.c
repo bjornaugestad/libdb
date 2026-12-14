@@ -128,7 +128,7 @@ static int workload()
     DB_MPOOLFILE *mpf;
     DB_BTREE_STAT *bstat;
     void *statp;
-    u_int8_t gid[DB_GID_SIZE];
+    uint8_t gid[DB_GID_SIZE];
     char kbuf[32];
     int first_err, ret, i;
     uint32_t a;

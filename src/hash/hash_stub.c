@@ -36,7 +36,7 @@ ENV *env;
 int __ham_30_hashmeta(dbp, real_name, obuf)
 DB *dbp;
 char *real_name;
-u_int8_t *obuf;
+uint8_t *obuf;
 {
     COMPQUIET(real_name, NULL);
     COMPQUIET(obuf, NULL);
@@ -47,7 +47,7 @@ int __ham_30_sizefix(dbp, fhp, realname, metabuf)
 DB *dbp;
 DB_FH *fhp;
 char *realname;
-u_int8_t *metabuf;
+uint8_t *metabuf;
 {
     COMPQUIET(fhp, NULL);
     COMPQUIET(realname, NULL);

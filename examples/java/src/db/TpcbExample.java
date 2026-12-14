@@ -699,7 +699,7 @@ class TpcbExample {
 // struct Defrec {
 //     uint32_t   id;
 //     uint32_t   balance;
-//     u_int8_t    pad[RECLEN - sizeof(int) - sizeof(int)];
+//     uint8_t    pad[RECLEN - sizeof(int) - sizeof(int)];
 // };
 
 class Defrec {
@@ -741,7 +741,7 @@ class Defrec {
 //     uint32_t   bid;
 //     uint32_t   tid;
 //     uint32_t   amount;
-//     u_int8_t    pad[RECLEN - 4 * sizeof(uint32_t)];
+//     uint8_t    pad[RECLEN - 4 * sizeof(uint32_t)];
 // };
 
 class Histrec {

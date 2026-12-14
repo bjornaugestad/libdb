@@ -66,11 +66,11 @@ void __lock_env_destroy(dbenv) DB_ENV *dbenv;
  *	Get the conflicts matrix.
  *
  * PUBLIC: int __lock_get_lk_conflicts
- * PUBLIC:     (DB_ENV *, const u_int8_t **, int *);
+ * PUBLIC:     (DB_ENV *, const uint8_t **, int *);
  */
 int __lock_get_lk_conflicts(dbenv, lk_conflictsp, lk_modesp)
 DB_ENV *dbenv;
-const u_int8_t **lk_conflictsp;
+const uint8_t **lk_conflictsp;
 int *lk_modesp;
 {
     DB_LOCKTAB *lt;
@@ -100,11 +100,11 @@ int *lk_modesp;
  * __lock_set_lk_conflicts
  *	Set the conflicts matrix.
  *
- * PUBLIC: int __lock_set_lk_conflicts (DB_ENV *, u_int8_t *, int);
+ * PUBLIC: int __lock_set_lk_conflicts (DB_ENV *, uint8_t *, int);
  */
 int __lock_set_lk_conflicts(dbenv, lk_conflicts, lk_modes)
 DB_ENV *dbenv;
-u_int8_t *lk_conflicts;
+uint8_t *lk_conflicts;
 int lk_modes;
 {
     ENV *env;

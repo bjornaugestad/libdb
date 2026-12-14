@@ -10,7 +10,7 @@ source: docs/api_reference/C/envget_lk_conflicts.html
 
 int
 DB_ENV->get_lk_conflicts(DB_ENV *dbenv,
-    const u_int8_t **lk_conflictsp, int *lk_modesp);  
+    const uint8_t **lk_conflictsp, int *lk_modesp);  
 ```
 
 The `DB_ENV->get_lk_conflicts()` method returns the current conflicts array. You can specify a conflicts array using <a href="envset_lk_conflicts.md" class="xref" title="DB_ENV-&gt;set_lk_conflicts()">DB_ENV-&gt;set_lk_conflicts()</a>

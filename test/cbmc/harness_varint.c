@@ -42,7 +42,7 @@
 #include <stdint.h>
 #include <string.h>
 
-typedef uint8_t u_int8_t;
+typedef uint8_t uint8_t;
 typedef uint16_t u_int16_t;
 typedef uint32_t uint32_t;
 typedef uint64_t u_int64_t;
@@ -70,7 +70,7 @@ uint32_t nondet_u32(void);
 void harness(void)
 {
     u_int64_t x;
-    u_int8_t enc[9];
+    uint8_t enc[9];
     u_int64_t dec;
     uint32_t count;
     int wrote, read_bytes;
@@ -95,7 +95,7 @@ void harness(void)
 	 * Check the length table is monotone: larger value => >= bytes. */
     {
         u_int64_t y = nondet_u64();
-        u_int8_t enc2[9];
+        uint8_t enc2[9];
         uint32_t cx, cy;
         cx = __db_compress_count_int(x);
         cy = __db_compress_count_int(y);
@@ -108,7 +108,7 @@ void harness(void)
 	 * decompressor must agree with the 64-bit one (same bytes). */
     {
         uint32_t v = nondet_u32();
-        u_int8_t e[9];
+        uint8_t e[9];
         uint32_t d32;
         u_int64_t d64;
         int w, r32, r64;

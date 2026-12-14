@@ -61,7 +61,7 @@ static ssize_t readn(int fd, void *vp, size_t n)
 {
     size_t nleft;
     ssize_t nr;
-    u_int8_t *p;
+    uint8_t *p;
 
     p = vp;
     nleft = n;
@@ -83,7 +83,7 @@ static int writen(int fd, const void *vp, size_t n)
 {
     size_t nleft;
     ssize_t nw;
-    const u_int8_t *p;
+    const uint8_t *p;
 
     p = vp;
     nleft = n;

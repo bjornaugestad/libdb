@@ -1432,7 +1432,7 @@ typedef int db_ret_t;
 typedef int int_bool;
 
 struct __db_lk_conflicts {
-       u_int8_t *lk_conflicts;
+       uint8_t *lk_conflicts;
        int lk_modes;
 };
 
@@ -1493,10 +1493,10 @@ static int __dbj_dbt_memcopy(DBT *dbt, uint32_t offset, void *buf, uint32_t size
 		  */
 		switch (flags) {
 		case DB_USERCOPY_GETDATA:
-			memcpy(buf, (u_int8_t *)dbt->data + offset, size);
+			memcpy(buf, (uint8_t *)dbt->data + offset, size);
 			return (0);
 		case DB_USERCOPY_SETDATA:
-			memcpy((u_int8_t *)dbt->data + offset, buf, size);
+			memcpy((uint8_t *)dbt->data + offset, buf, size);
 			return (0);
 		default:
 			return (EINVAL);
@@ -1645,13 +1645,13 @@ static int __dbj_dbt_copyin(
 	if (ldbt->jdata_nio) {
 		dbt->data = (*jenv)->GetDirectBufferAddress(jenv,
 				ldbt->jdata_nio);
-		dbt->data = (u_int8_t *)dbt->data + ldbt->offset;
+		dbt->data = (uint8_t *)dbt->data + ldbt->offset;
 	} else if (F_ISSET(dbt, DB_DBT_USERMEM)) {
 		if (ldbt->jarr != NULL &&
 		    (dbt->data = (*jenv)->GetByteArrayElements(jenv,
 		    ldbt->jarr, NULL)) == NULL)
 			return (EINVAL); /* an exception will be pending */
-		dbt->data = (u_int8_t *)dbt->data + ldbt->offset;
+		dbt->data = (uint8_t *)dbt->data + ldbt->offset;
 	} else
 		F_SET(dbt, DB_DBT_USERCOPY);
 	dbt->app_data = ldbt;
@@ -3036,7 +3036,7 @@ err:	if (detach)
 	return (ret);
 }
 
-static int __dbj_backup_write(DB_ENV *dbenv, uint32_t file_pos_gbytes, uint32_t file_pos_bytes, uint32_t size, u_int8_t *buf, void *handle) {
+static int __dbj_backup_write(DB_ENV *dbenv, uint32_t file_pos_gbytes, uint32_t file_pos_bytes, uint32_t size, uint8_t *buf, void *handle) {
 	int detach;
 	JNIEnv *jenv = __dbj_get_jnienv(&detach);
 	jobject jdbenv = (jobject)DB_ENV_INTERNAL(dbenv);
@@ -3673,7 +3673,7 @@ SWIGINTERN db_ret_t DbEnv_set_verbose(struct DbEnv *self,uint32_t which,int_bool
 SWIGINTERN struct __db_lk_conflicts DbEnv_get_lk_conflicts(struct DbEnv *self){
 		struct __db_lk_conflicts ret;
 		errno = self->get_lk_conflicts(self,
-		    (const u_int8_t **)&ret.lk_conflicts, &ret.lk_modes);
+		    (const uint8_t **)&ret.lk_conflicts, &ret.lk_modes);
 		return ret;
 	}
 SWIGINTERN uint32_t DbEnv_get_lk_detect(struct DbEnv *self){
@@ -4179,7 +4179,7 @@ SWIGINTERN db_ret_t DbEnv_backup(struct DbEnv *self,char const *target,uint32_t 
 SWIGINTERN db_ret_t DbEnv_dbbackup(struct DbEnv *self,char const *dbfile,char const *target,uint32_t flags){
 		return self->dbbackup(self, dbfile, target, flags);
 	}
-SWIGINTERN db_ret_t DbEnv_set_backup_callbacks(struct DbEnv *self,int (*backup_open_fcn)(DB_ENV *,char const *,char const *,void **),int (*backup_write_fcn)(DB_ENV *,uint32_t,uint32_t,uint32_t,u_int8_t *,void *),int (*backup_close_fcn)(DB_ENV *,char const *,void *)){
+SWIGINTERN db_ret_t DbEnv_set_backup_callbacks(struct DbEnv *self,int (*backup_open_fcn)(DB_ENV *,char const *,char const *,void **),int (*backup_write_fcn)(DB_ENV *,uint32_t,uint32_t,uint32_t,uint8_t *,void *),int (*backup_close_fcn)(DB_ENV *,char const *,void *)){
 		return self->set_backup_callbacks(
 		    self, backup_open_fcn, backup_write_fcn, backup_close_fcn);
 	}
@@ -4357,7 +4357,7 @@ SWIGINTERN uint32_t DbTxn_get_priority(struct DbTxn *self){
 SWIGINTERN uint32_t DbTxn_id(struct DbTxn *self){
 		return self->id(self);
 	}
-SWIGINTERN db_ret_t DbTxn_prepare(struct DbTxn *self,u_int8_t *gid){
+SWIGINTERN db_ret_t DbTxn_prepare(struct DbTxn *self,uint8_t *gid){
 		return self->prepare(self, gid);
 	}
 SWIGINTERN db_ret_t DbTxn_set_timeout(struct DbTxn *self,db_timeout_t timeout,uint32_t flags){
@@ -12001,7 +12001,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1dbback
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1set_1backup_1callbacks(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jboolean jarg2, jboolean jarg3, jboolean jarg4) {
   struct DbEnv *arg1 = (struct DbEnv *) 0 ;
   int (*arg2)(DB_ENV *,char const *,char const *,void **) = (int (*)(DB_ENV *,char const *,char const *,void **)) 0 ;
-  int (*arg3)(DB_ENV *,uint32_t,uint32_t,uint32_t,u_int8_t *,void *) = (int (*)(DB_ENV *,uint32_t,uint32_t,uint32_t,u_int8_t *,void *)) 0 ;
+  int (*arg3)(DB_ENV *,uint32_t,uint32_t,uint32_t,uint8_t *,void *) = (int (*)(DB_ENV *,uint32_t,uint32_t,uint32_t,uint8_t *,void *)) 0 ;
   int (*arg4)(DB_ENV *,char const *,void *) = (int (*)(DB_ENV *,char const *,void *)) 0 ;
   db_ret_t result;
   
@@ -13150,7 +13150,7 @@ SWIGEXPORT jint JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1id(JNI
 
 SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1prepare(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jbyteArray jarg2) {
   struct DbTxn *arg1 = (struct DbTxn *) 0 ;
-  u_int8_t *arg2 = (u_int8_t *) 0 ;
+  uint8_t *arg2 = (uint8_t *) 0 ;
   db_ret_t result;
   
   (void)jenv;
@@ -13158,7 +13158,7 @@ SWIGEXPORT void JNICALL Java_com_sleepycat_db_internal_db_1javaJNI_DbTxn_1prepar
   (void)jarg1_;
   arg1 = *(struct DbTxn **)&jarg1; 
   
-  arg2 = (u_int8_t *)(*jenv)->GetByteArrayElements(jenv, jarg2, NULL);
+  arg2 = (uint8_t *)(*jenv)->GetByteArrayElements(jenv, jarg2, NULL);
   
   
   if (jarg1 == 0) {

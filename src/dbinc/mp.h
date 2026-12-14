@@ -503,7 +503,7 @@ struct __mpoolfile {  /* SHARED */
     db_pgno_t last_flushed_pgno; /* Last page flushed to disk. */
     db_pgno_t orig_last_pgno;    /* Original last page in the file. */
     db_pgno_t maxpgno;           /* Maximum page number. */
-    u_int8_t excl_lockout;       /* Internal exclusive db lockout. */
+    uint8_t excl_lockout;       /* Internal exclusive db lockout. */
 
     roff_t path_off; /* File name location. */
 
@@ -647,7 +647,7 @@ struct __bh {           /* SHARED */
 	 * RMW of the flags word (which __memp_pgwrite clears BH_DIRTY in under a
 	 * shared latch).  Reset to 0 wherever a buffer header is (re)initialized.
 	 */
-    u_int8_t wired;
+    uint8_t wired;
 
     /*
 	 * RFC 0007 phase 1: frame generation, bumped whenever this frame is
@@ -677,7 +677,7 @@ struct __bh {           /* SHARED */
 	 * not share the non-atomic read-modify-write of the flags word (which
 	 * __memp_pgwrite clears BH_DIRTY in while holding only a shared latch).
 	 */
-    u_int8_t gen;
+    uint8_t gen;
 
     uint32_t priority; /* Priority. */
     SH_TAILQ_ENTRY hq; /* MPOOL hash bucket queue. */
@@ -700,7 +700,7 @@ struct __bh {           /* SHARED */
 	 * (We guarantee size_t alignment to applications in the documentation,
 	 * too.)
 	 */
-    DB_ALIGN8 u_int8_t buf[1]; /* Variable length data. */
+    DB_ALIGN8 uint8_t buf[1]; /* Variable length data. */
 };
 
 /*
@@ -776,14 +776,14 @@ struct __bh_frozen_a {
 
 #define BH_GEN_EXCL_ENTER(bhp)                                                                     \
     do {                                                                                           \
-        (bhp)->gen = (u_int8_t)(((bhp)->gen + BH_GEN_STEP) | BH_GEN_INFLUX);                       \
+        (bhp)->gen = (uint8_t)(((bhp)->gen + BH_GEN_STEP) | BH_GEN_INFLUX);                       \
         __os_atomic_thread_fence();                                                                \
     } while (0)
 
 #define BH_GEN_EXCL_EXIT(bhp)                                                                      \
     do {                                                                                           \
         __os_atomic_thread_fence();                                                                \
-        (bhp)->gen = (u_int8_t)((bhp)->gen & ~BH_GEN_INFLUX);                                      \
+        (bhp)->gen = (uint8_t)((bhp)->gen & ~BH_GEN_INFLUX);                                      \
     } while (0)
 
 /*
@@ -814,7 +814,7 @@ typedef struct __bh_sample {
     BH *bhp;          /* Frame observed. */
     db_pgno_t pgno;   /* ... hosting this page ... */
     roff_t mf_offset; /* ... of this file ... */
-    u_int8_t gen;     /* ... at this generation (always even). */
+    uint8_t gen;     /* ... at this generation (always even). */
 } BH_SAMPLE;
 
 /* True if the frame still holds exactly what the sample recorded. */
@@ -823,7 +823,7 @@ typedef struct __bh_sample {
                                      (s)->bhp->pgno == (s)->pgno &&                                \
                                      (s)->bhp->mf_offset == (s)->mf_offset)
 
-#define PAGE_TO_BH(p) (BH *)((u_int8_t *)(p) - SSZA(BH, buf))
+#define PAGE_TO_BH(p) (BH *)((uint8_t *)(p) - SSZA(BH, buf))
 #define IS_DIRTY(p) (F_ISSET(PAGE_TO_BH(p), BH_DIRTY | BH_EXCLUSIVE) == (BH_DIRTY | BH_EXCLUSIVE))
 
 #define BH_OWNER(env, bhp) ((TXN_DETAIL *)R_ADDR(&env->tx_handle->reginfo, bhp->td_off))
@@ -870,19 +870,19 @@ typedef struct __bh_sample {
         BH *__bhp;                                                                                 \
         void *__orig = (p);                                                                        \
         p = ALIGNP_INC(p, VM_PAGESIZE);                                                            \
-        if ((u_int8_t *)p < (u_int8_t *)__orig + sizeof(BH))                                       \
-            p = (u_int8_t *)p + VM_PAGESIZE;                                                       \
-        __bhp = (BH *)((u_int8_t *)p - SSZA(BH, buf));                                             \
+        if ((uint8_t *)p < (uint8_t *)__orig + sizeof(BH))                                       \
+            p = (uint8_t *)p + VM_PAGESIZE;                                                       \
+        __bhp = (BH *)((uint8_t *)p - SSZA(BH, buf));                                             \
         DB_ASSERT(env, ((uintptr_t)__bhp->buf & (VM_PAGESIZE - 1)) == 0);                          \
-        DB_ASSERT(env, (u_int8_t *)__bhp >= (u_int8_t *)__orig);                                   \
-        DB_ASSERT(env, (u_int8_t *)p + mfp->pagesize < (u_int8_t *)__orig + len);                  \
-        __bhp->align_off = (u_int16_t)((u_int8_t *)__bhp - (u_int8_t *)__orig);                    \
+        DB_ASSERT(env, (uint8_t *)__bhp >= (uint8_t *)__orig);                                   \
+        DB_ASSERT(env, (uint8_t *)p + mfp->pagesize < (uint8_t *)__orig + len);                  \
+        __bhp->align_off = (u_int16_t)((uint8_t *)__bhp - (uint8_t *)__orig);                    \
         p = __bhp;                                                                                 \
     } while (0)
 
 #define MVCC_BHUNALIGN(bhp)                                                                        \
     do {                                                                                           \
-        (bhp) = (BH *)((u_int8_t *)(bhp) - (bhp)->align_off);                                      \
+        (bhp) = (BH *)((uint8_t *)(bhp) - (bhp)->align_off);                                      \
     } while (0)
 
 #ifdef linux

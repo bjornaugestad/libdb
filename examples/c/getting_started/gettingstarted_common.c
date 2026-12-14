@@ -41,7 +41,7 @@ get_item_name(DB *dbp, const DBT *pkey, const DBT *pdata, DBT *skey)
 
     /* Now set the secondary key's data to be the item name */
     memset(skey, 0, sizeof(DBT));
-    skey->data = (u_int8_t *)pdata->data + offset;
+    skey->data = (uint8_t *)pdata->data + offset;
     skey->size = (uint32_t)strlen(skey->data) + 1;
 
     return (0);

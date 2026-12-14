@@ -146,8 +146,8 @@ AC_CHECK_TYPE(u_long,,
 
 # We look for fixed-size variants of u_char, u_short, u_int, u_long as well.
 AC_SUBST(u_int8_decl)
-AC_CHECK_TYPE(u_int8_t,,
-    [AM_SEARCH_USIZES(u_int8_decl, u_int8_t, 1)], $db_includes)
+AC_CHECK_TYPE(uint8_t,,
+    [AM_SEARCH_USIZES(u_int8_decl, uint8_t, 1)], $db_includes)
 
 AC_SUBST(u_int16_decl)
 AC_CHECK_TYPE(u_int16_t,,

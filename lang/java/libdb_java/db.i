@@ -14,7 +14,7 @@
 %include "db_java.i"
 #endif
 
-typedef	unsigned char u_int8_t;
+typedef	unsigned char uint8_t;
 typedef	long int32_t;
 typedef	long long db_seq_t;
 typedef	long long pid_t;
@@ -946,7 +946,7 @@ struct DbEnv
 	struct __db_lk_conflicts get_lk_conflicts() {
 		struct __db_lk_conflicts ret;
 		errno = self->get_lk_conflicts(self,
-		    (const u_int8_t **)&ret.lk_conflicts, &ret.lk_modes);
+		    (const uint8_t **)&ret.lk_conflicts, &ret.lk_modes);
 		return ret;
 	}
 
@@ -1640,7 +1640,7 @@ struct DbEnv
 	db_ret_t set_backup_callbacks(int (*backup_open_fcn)(DB_ENV *,
 		const char *dbname, const char *target, void **handle),
 		int (*backup_write_fcn)(DB_ENV *, uint32_t file_pos_gbytes,
-		uint32_t file_pos_bytes, uint32_t size, u_int8_t *buf,
+		uint32_t file_pos_bytes, uint32_t size, uint8_t *buf,
 		void *handle), int (*backup_close_fcn)(
 		DB_ENV *, const char *dbname, void *handle)) {
 		return self->set_backup_callbacks(
@@ -1962,7 +1962,7 @@ struct DbTxn
 	}
 
 	JAVA_EXCEPT(DB_RETOK_STD, TXN2JDBENV)
-	db_ret_t prepare(u_int8_t *gid) {
+	db_ret_t prepare(uint8_t *gid) {
 		return self->prepare(self, gid);
 	}
 

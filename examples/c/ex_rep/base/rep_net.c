@@ -483,7 +483,7 @@ get_next_message(fd, rec, control)
 {
 	size_t nr;
 	uint32_t rsize, csize;
-	u_int8_t *recbuf, *controlbuf;
+	uint8_t *recbuf, *controlbuf;
 
 	/*
 	 * The protocol we use on the wire is dead simple:
@@ -698,7 +698,7 @@ quote_send_one(rec, control, fd, flags)
 {
 	int retry;
 	ssize_t bytes_left, nw;
-	u_int8_t *wp;
+	uint8_t *wp;
 
 	/*
 	 * The protocol is simply: write rec->size, write rec->data,
@@ -714,7 +714,7 @@ quote_send_one(rec, control, fd, flags)
 			return (DB_REP_UNAVAIL);
 		if (nw != (ssize_t)rec->size) {
 			/* Try a couple of times to finish the write. */
-			wp = (u_int8_t *)rec->data + nw;
+			wp = (uint8_t *)rec->data + nw;
 			bytes_left = rec->size - nw;
 			for (retry = 0; bytes_left > 0 && retry < 3; retry++) {
 				nw = writesocket(fd, wp, bytes_left);

@@ -786,7 +786,7 @@ uint32_t flags;
     db_pgno_t pgno;
     db_indx_t indx_off;
     uint32_t multi, orig_ulen, tmp_flags, tmp_read_locking, tmp_rmw;
-    u_int8_t type;
+    uint8_t type;
     int key_small, ret, t_ret;
 
     COMPQUIET(orig_ulen, 0);
@@ -1410,7 +1410,7 @@ DBT *data, *out_data;
                 return (ret);
             memcpy(out_data->data, data->data, size);
         }
-        memset((u_int8_t *)out_data->data + size, re_pad, re_len - size);
+        memset((uint8_t *)out_data->data + size, re_pad, re_len - size);
         out_data->size = re_len;
     }
 
@@ -3298,7 +3298,7 @@ DBT *oldrec, *partial, *newrec;
 {
     ENV *env;
     uint32_t len, nbytes;
-    u_int8_t *buf;
+    uint8_t *buf;
     int ret;
 
     env = dbp->env;
@@ -3326,7 +3326,7 @@ DBT *oldrec, *partial, *newrec;
     /* Copy any trailing data from the original record. */
     len = partial->doff + partial->dlen;
     if (oldrec->size > len)
-        memcpy(buf + partial->doff + partial->size, (u_int8_t *)oldrec->data + len,
+        memcpy(buf + partial->doff + partial->size, (uint8_t *)oldrec->data + len,
                oldrec->size - len);
 
     return (0);

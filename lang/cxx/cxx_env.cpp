@@ -165,7 +165,7 @@ int _backup_open_intercept_c(DB_ENV *dbenv,
 
 extern "C"
 int _backup_write_intercept_c(DB_ENV *dbenv, uint32_t off_gbytes,
-    uint32_t off_bytes, uint32_t size, u_int8_t *buf, void *handle)
+    uint32_t off_bytes, uint32_t size, uint8_t *buf, void *handle)
 {
 	return (DbEnv::_backup_write_intercept(
 		dbenv, off_gbytes, off_bytes, size, buf, handle));
@@ -343,7 +343,7 @@ int DbEnv::_backup_open_intercept(DB_ENV *dbenv,
 }
 
 int DbEnv::_backup_write_intercept(DB_ENV *dbenv, uint32_t off_gbytes,
-    uint32_t off_bytes, uint32_t size, u_int8_t *buf, void *handle)
+    uint32_t off_bytes, uint32_t size, uint8_t *buf, void *handle)
 {
 	DbEnv *cxxenv = DbEnv::get_DbEnv(dbenv);
 	if (cxxenv == 0) {
@@ -846,9 +846,9 @@ DBENV_METHOD(get_lg_max, (uint32_t *maxp), (dbenv, maxp))
 DBENV_METHOD(set_lg_max, (uint32_t max), (dbenv, max))
 DBENV_METHOD(get_lg_regionmax, (uint32_t *regionmaxp), (dbenv, regionmaxp))
 DBENV_METHOD(set_lg_regionmax, (uint32_t regionmax), (dbenv, regionmax))
-DBENV_METHOD(get_lk_conflicts, (const u_int8_t **lk_conflictsp, int *lk_maxp),
+DBENV_METHOD(get_lk_conflicts, (const uint8_t **lk_conflictsp, int *lk_maxp),
     (dbenv, lk_conflictsp, lk_maxp))
-DBENV_METHOD(set_lk_conflicts, (u_int8_t *lk_conflicts, int lk_max),
+DBENV_METHOD(set_lk_conflicts, (uint8_t *lk_conflicts, int lk_max),
     (dbenv, lk_conflicts, lk_max))
 DBENV_METHOD(get_lk_detect, (uint32_t *detectp), (dbenv, detectp))
 DBENV_METHOD(set_lk_detect, (uint32_t detect), (dbenv, detect))
@@ -1145,7 +1145,7 @@ int DbEnv::set_thread_id_string(
 
 int DbEnv::get_backup_callbacks(
     int (**open_funcp)(DbEnv *, const char *, const char *, void **),
-    int (**write_funcp)(DbEnv *, uint32_t, uint32_t, uint32_t, u_int8_t *, void *),
+    int (**write_funcp)(DbEnv *, uint32_t, uint32_t, uint32_t, uint8_t *, void *),
     int (**close_funcp)(DbEnv *, const char *, void *))
 {
 	if (open_funcp != NULL)
@@ -1160,7 +1160,7 @@ int DbEnv::get_backup_callbacks(
 
 int DbEnv::set_backup_callbacks(
     int (*open_func)(DbEnv *, const char *, const char *, void **),
-    int (*write_func)(DbEnv *, uint32_t, uint32_t, uint32_t, u_int8_t *, void *),
+    int (*write_func)(DbEnv *, uint32_t, uint32_t, uint32_t, uint8_t *, void *),
     int (*close_func)(DbEnv *, const char *, void *))
 {
 	DB_ENV *dbenv = unwrap(this);

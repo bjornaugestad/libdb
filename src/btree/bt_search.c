@@ -198,7 +198,7 @@ db_pgno_t *childp;
         off = inp[i];                                                                              \
         if (off < hoff || (uint32_t)off + SSZA(BINTERNAL, data) > psize)                           \
             return (DB_MPOOL_RETRY);                                                               \
-        (bip) = (BINTERNAL *)((u_int8_t *)(h) + off);                                              \
+        (bip) = (BINTERNAL *)((uint8_t *)(h) + off);                                              \
         if ((uint32_t)off + BINTERNAL_SIZE((bip)->len) > psize)                                    \
             return (DB_MPOOL_RETRY);                                                               \
     } while (0)
@@ -621,7 +621,7 @@ retry:
 	 * Decide if we need to dirty and/or lock this page.
 	 * We must not hold the latch while we get the lock.
 	 */
-    if (!*stack && ((LF_ISSET(SR_PARENT) && (u_int8_t)(slevel + 1) >= LEVEL(h)) ||
+    if (!*stack && ((LF_ISSET(SR_PARENT) && (uint8_t)(slevel + 1) >= LEVEL(h)) ||
                     LEVEL(h) == LEAFLEVEL || (LF_ISSET(SR_START) && slevel == LEVEL(h)))) {
         *stack = 1;
         /* If we already have the write lock, we are done. */
@@ -696,7 +696,7 @@ retry:
 		 * While getting dirty or locked we need to drop the mutex
 		 * so someone else could get in and split the root.
 		 */
-        if (!((LF_ISSET(SR_PARENT) && (u_int8_t)(slevel + 1) >= LEVEL(h)) ||
+        if (!((LF_ISSET(SR_PARENT) && (uint8_t)(slevel + 1) >= LEVEL(h)) ||
               LEVEL(h) == LEAFLEVEL || (LF_ISSET(SR_START) && slevel == LEVEL(h)))) {
             /* Someone else split the root, start over. */
             ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
@@ -760,7 +760,7 @@ db_recno_t *recnop;
     int getlock, was_next;
     int (*func)(DB *, const DBT *, const DBT *);
     uint32_t get_mode, wait;
-    u_int8_t level, saved_level;
+    uint8_t level, saved_level;
     int from_snap;
     db_pgno_t snap_child;
     DB_LSN snap_lsn;
@@ -1225,7 +1225,7 @@ next:
 			 * set until we leave this clause. If we are locking
 			 * then we must lock this level before getting the page.
 			 */
-            if ((LF_ISSET(SR_PARENT) && (u_int8_t)(slevel + 1) >= (level - 1)) ||
+            if ((LF_ISSET(SR_PARENT) && (uint8_t)(slevel + 1) >= (level - 1)) ||
                 (level - 1) == LEAFLEVEL)
                 set_stack = 1;
 

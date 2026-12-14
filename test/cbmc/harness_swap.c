@@ -26,7 +26,7 @@
 #include <stdint.h>
 #include <string.h>
 
-typedef uint8_t u_int8_t;
+typedef uint8_t uint8_t;
 typedef uint16_t u_int16_t;
 typedef uint32_t uint32_t;
 typedef uint64_t u_int64_t;
@@ -84,17 +84,17 @@ void harness(void)
     }
     /* --- copyswap reverses bytes, touches only its own bytes --- */
     {
-        u_int8_t src[2], dst[2];
-        src[0] = (u_int8_t)nondet_u16();
-        src[1] = (u_int8_t)nondet_u16();
+        uint8_t src[2], dst[2];
+        src[0] = (uint8_t)nondet_u16();
+        src[1] = (uint8_t)nondet_u16();
         P_16_COPYSWAP(src, dst);
         __CPROVER_assert(dst[0] == src[1] && dst[1] == src[0], "P_16_COPYSWAP reverses two bytes");
     }
     {
-        u_int8_t src[4], dst[4];
+        uint8_t src[4], dst[4];
         int i;
         for (i = 0; i < 4; i++)
-            src[i] = (u_int8_t)nondet_u32();
+            src[i] = (uint8_t)nondet_u32();
         P_32_COPYSWAP(src, dst);
         __CPROVER_assert(dst[0] == src[3] && dst[1] == src[2] && dst[2] == src[1] &&
                              dst[3] == src[0],
@@ -102,10 +102,10 @@ void harness(void)
     }
     /* --- copy (non-swap) is identity --- */
     {
-        u_int8_t src[4], dst[4];
+        uint8_t src[4], dst[4];
         int i;
         for (i = 0; i < 4; i++)
-            src[i] = (u_int8_t)nondet_u32();
+            src[i] = (uint8_t)nondet_u32();
         P_32_COPY(src, dst);
         __CPROVER_assert(dst[0] == src[0] && dst[3] == src[3], "P_32_COPY is identity");
         P_16_COPY(src, dst);
@@ -113,11 +113,11 @@ void harness(void)
     }
     /* --- SWAP16/SWAP32 advance the pointer by the type size --- */
     {
-        u_int8_t buf[8];
-        u_int8_t *p = buf;
+        uint8_t buf[8];
+        uint8_t *p = buf;
         int i;
         for (i = 0; i < 8; i++)
-            buf[i] = (u_int8_t)nondet_u32();
+            buf[i] = (uint8_t)nondet_u32();
         SWAP32(p);
         __CPROVER_assert(p == buf + 4, "SWAP32 advances pointer by 4");
         SWAP16(p);

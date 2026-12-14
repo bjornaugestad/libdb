@@ -106,7 +106,7 @@ struct __vrfy_dbinfo {
 	 */
     db_pgno_t prev_pgno;
     db_pgno_t next_pgno;
-    u_int8_t leaf_type;
+    uint8_t leaf_type;
 
     /* Queue needs these to verify data pages in the first pass. */
     uint32_t re_pad; /* Record pad character. */
@@ -138,10 +138,10 @@ struct __vrfy_dbinfo {
  * info we need for inter-page verification.
  */
 struct __vrfy_pageinfo {
-    u_int8_t type;
-    u_int8_t bt_level;
-    u_int8_t unused1;
-    u_int8_t unused2;
+    uint8_t type;
+    uint8_t bt_level;
+    uint8_t unused1;
+    uint8_t unused2;
     db_pgno_t pgno;
     db_pgno_t prev_pgno;
     db_pgno_t next_pgno;

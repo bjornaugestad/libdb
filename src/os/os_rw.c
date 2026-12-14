@@ -19,7 +19,7 @@
  *	Do an I/O.
  *
  * PUBLIC: int __os_io __P((ENV *, int, DB_FH *, db_pgno_t,
- * PUBLIC:     uint32_t, uint32_t, uint32_t, u_int8_t *, size_t *));
+ * PUBLIC:     uint32_t, uint32_t, uint32_t, uint8_t *, size_t *));
  */
 int __os_io(env, op, fhp, pgno, pgsize, relative, io_len, buf, niop)
 ENV *env;
@@ -27,7 +27,7 @@ int op;
 DB_FH *fhp;
 db_pgno_t pgno;
 uint32_t pgsize, relative, io_len;
-u_int8_t *buf;
+uint8_t *buf;
 size_t *niop;
 {
 #if defined(HAVE_PREAD) && defined(HAVE_PWRITE)
@@ -176,7 +176,7 @@ size_t *nrp;
     size_t offset;
     ssize_t nr;
     int ret;
-    u_int8_t *taddr;
+    uint8_t *taddr;
 
     dbenv = env == NULL ? NULL : env->dbenv;
     ret = 0;
@@ -208,7 +208,7 @@ size_t *nrp;
         if (nr == 0 || ret != 0)
             break;
     }
-    *nrp = (size_t)(taddr - (u_int8_t *)addr);
+    *nrp = (size_t)(taddr - (uint8_t *)addr);
     if (ret != 0) {
         __db_syserr(env, ret, DB_STR_A("0134", "read: %#lx, %lu", "%#lx %lu"), P_TO_ULONG(taddr),
                     (u_long)len - offset);
@@ -261,7 +261,7 @@ size_t *nwp;
     size_t offset;
     ssize_t nw;
     int ret;
-    u_int8_t *taddr;
+    uint8_t *taddr;
 
     dbenv = env == NULL ? NULL : env->dbenv;
     ret = 0;

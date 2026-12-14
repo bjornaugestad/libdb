@@ -25,16 +25,16 @@ typedef struct _dbmeta31 {
     uint32_t magic;        /* 12-15: Magic number. */
     uint32_t version;      /* 16-19: Version. */
     uint32_t pagesize;     /* 20-23: Pagesize. */
-    u_int8_t unused1[1];   /*    24: Unused. */
-    u_int8_t type;         /*    25: Page type. */
-    u_int8_t unused2[2];   /* 26-27: Unused. */
+    uint8_t unused1[1];   /*    24: Unused. */
+    uint8_t type;         /*    25: Page type. */
+    uint8_t unused2[2];   /* 26-27: Unused. */
     uint32_t free;         /* 28-31: Free list page number. */
     DB_LSN unused3;        /* 36-39: Unused. */
     uint32_t key_count;    /* 40-43: Cached key count. */
     uint32_t record_count; /* 44-47: Cached record count. */
     uint32_t flags;        /* 48-51: Flags: unique to each AM. */
                            /* 52-71: Unique file ID. */
-    u_int8_t uid[DB_FILE_ID_LEN];
+    uint8_t uid[DB_FILE_ID_LEN];
 } DBMETA31;
 
 typedef struct _btmeta31 {
@@ -114,13 +114,13 @@ typedef struct _dbmeta30 {
     uint32_t magic;      /* 12-15: Magic number. */
     uint32_t version;    /* 16-19: Version. */
     uint32_t pagesize;   /* 20-23: Pagesize. */
-    u_int8_t unused1[1]; /*    24: Unused. */
-    u_int8_t type;       /*    25: Page type. */
-    u_int8_t unused2[2]; /* 26-27: Unused. */
+    uint8_t unused1[1]; /*    24: Unused. */
+    uint8_t type;       /*    25: Page type. */
+    uint8_t unused2[2]; /* 26-27: Unused. */
     uint32_t free;       /* 28-31: Free list page number. */
     uint32_t flags;      /* 32-35: Flags: unique to each AM. */
                          /* 36-55: Unique file ID. */
-    u_int8_t uid[DB_FILE_ID_LEN];
+    uint8_t uid[DB_FILE_ID_LEN];
 } DBMETA30;
 
 /************************************************************************
@@ -205,7 +205,7 @@ typedef struct _btmeta2X {
     uint32_t re_len;   /* 40-43: Recno: fixed-length record length. */
     uint32_t re_pad;   /* 44-47: Recno: fixed-length record pad. */
                        /* 48-67: Unique file ID. */
-    u_int8_t uid[DB_FILE_ID_LEN];
+    uint8_t uid[DB_FILE_ID_LEN];
 } BTMETA2X;
 
 /************************************************************************
@@ -235,7 +235,7 @@ typedef struct hashhdr { /* Disk resident portion */
                          /* 60-187: Spare pages for overflow */
     uint32_t spares[NCACHED2X];
     /* 188-207: Unique file ID. */
-    u_int8_t uid[DB_FILE_ID_LEN];
+    uint8_t uid[DB_FILE_ID_LEN];
 
     /*
 	 * Minimum page size is 256.

@@ -1038,7 +1038,7 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
 #define MUTEXP_SET(env, indx)                                                                      \
     (F_ISSET(env, ENV_PRIVATE)                                                                     \
          ? (DB_MUTEX *)indx                                                                        \
-         : (DB_MUTEX *)((u_int8_t *)env->mutex_handle->mutex_array +                               \
+         : (DB_MUTEX *)((uint8_t *)env->mutex_handle->mutex_array +                               \
                         (indx) *                                                                   \
                             ((DB_MUTEXREGION *)env->mutex_handle->reginfo.primary)->mutex_size))
 

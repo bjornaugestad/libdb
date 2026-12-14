@@ -425,7 +425,7 @@ uint32_t flags;
     DB_LSN swap_lsn;
     int is_hmac, ret, swapped;
     uint32_t magic, orig_chk;
-    u_int8_t *chksum;
+    uint8_t *chksum;
 
     ret = 0;
     swapped = 0;
@@ -466,7 +466,7 @@ chk_retry:
         F_CLR(dbp, DB_AM_CHKSUM);
 
 #ifdef HAVE_CRYPTO
-    if (__crypto_decrypt_meta(env, dbp, (u_int8_t *)meta, LF_ISSET(DB_CHK_META)) != 0)
+    if (__crypto_decrypt_meta(env, dbp, (uint8_t *)meta, LF_ISSET(DB_CHK_META)) != 0)
         ret = DB_CHKSUM_FAIL;
     else
 #endif

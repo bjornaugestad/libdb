@@ -17,12 +17,12 @@
  * __bam_30_btreemeta --
  *	Upgrade the metadata pages from version 6 to version 7.
  *
- * PUBLIC: int __bam_30_btreemeta (DB *, char *, u_int8_t *);
+ * PUBLIC: int __bam_30_btreemeta (DB *, char *, uint8_t *);
  */
 int __bam_30_btreemeta(dbp, real_name, buf)
 DB *dbp;
 char *real_name;
-u_int8_t *buf;
+uint8_t *buf;
 {
     BTMETA2X *oldmeta;
     BTMETA30 *newmeta;

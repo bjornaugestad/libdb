@@ -151,7 +151,7 @@ function type_length(type)
 		return (4);
 	if (type == "u_int16_t")
 		return (2);
-	if (type == "u_int8_t")
+	if (type == "uint8_t")
 		return (1);
 	printf("unknown field type: %s", type);
 	exit(1);
@@ -169,7 +169,7 @@ function emit_marshal()
 	p[pi++] = " __P((ENV *, ";
 	if (version)
 		p[pi++] = "uint32_t, ";
-	p[pi++] = sprintf("%s *, u_int8_t *", typedef_name);
+	p[pi++] = sprintf("%s *, uint8_t *", typedef_name);
 	if (check_length)
 		p[pi++] = ", size_t, size_t *";
 	p[pi++] = "));";
@@ -191,7 +191,7 @@ function emit_marshal()
 	if (version)
 		printf("\tuint32_t version;\n") >> CFILE;
 	printf("\t%s *argp;\n", typedef_name) >> CFILE;
-	printf("\tu_int8_t *bp;\n") >> CFILE;
+	printf("\tuint8_t *bp;\n") >> CFILE;
 	if (check_length)
 		printf("\tsize_t *lenp, max;\n") >> CFILE;
 	printf("{\n") >> CFILE;
@@ -199,7 +199,7 @@ function emit_marshal()
 	if (version)
 		printf("\tint copy_only;\n") >> CFILE;
 	if (check_length) {
-		printf("\tu_int8_t *start;\n\n") >> CFILE;
+		printf("\tuint8_t *start;\n\n") >> CFILE;
 		printf("\tif (max < %s", msg_size_name) >> CFILE;
 		for (i = 0; i < nvars; i++)
 			if (types[i] == "DBT")
@@ -239,7 +239,7 @@ function emit_marshal()
 			}
 			printf("\tDB_HTONS_COPYOUT(env, bp, argp->%s);\n", \
                             vars[i]) >> CFILE;
-		} else if (types[i] == "u_int8_t") {
+		} else if (types[i] == "uint8_t") {
 				printf(\
     "\t*bp++ = argp->%s;\n", vars[i]) >> CFILE;
 		} else if (types[i] == "DB_LSN") {
@@ -305,10 +305,10 @@ function emit_unmarshal()
 	if (version)
 		p[pi++] = sprintf("uint32_t, ");
 	if (alloc)
-		p[pi++] = sprintf("%s **, u_int8_t *, ", typedef_name);
+		p[pi++] = sprintf("%s **, uint8_t *, ", typedef_name);
 	else
-		p[pi++] = sprintf("%s *, u_int8_t *, ", typedef_name);
-	p[pi++] = sprintf("size_t, u_int8_t **));");
+		p[pi++] = sprintf("%s *, uint8_t *, ", typedef_name);
+	p[pi++] = sprintf("size_t, uint8_t **));");
 	proto_format(p, CFILE);
 
 	printf("int\n") >> CFILE;
@@ -328,9 +328,9 @@ function emit_unmarshal()
 		printf("\t%s **argpp;\n", typedef_name) >> CFILE;
 	else
 		printf("\t%s *argp;\n", typedef_name) >> CFILE;
-	printf("\tu_int8_t *bp;\n") >> CFILE;
+	printf("\tuint8_t *bp;\n") >> CFILE;
 	printf("\tsize_t max;\n") >> CFILE;
-	printf("\tu_int8_t **nextp;\n") >> CFILE;
+	printf("\tuint8_t **nextp;\n") >> CFILE;
 	printf("{\n") >> CFILE;
 	has_locals = 0;
 	if (has_dbt) {
@@ -393,7 +393,7 @@ function emit_unmarshal()
 			}
 			printf("\tDB_NTOHS_COPYIN(env, argp->%s, bp);\n", \
                             vars[i]) >> CFILE;
-		} else if (types[i] == "u_int8_t") {
+		} else if (types[i] == "uint8_t") {
 				printf(\
     "\targp->%s = *bp++;\n", vars[i]) >> CFILE;
 		} else if (types[i] == "DB_LSN") {
