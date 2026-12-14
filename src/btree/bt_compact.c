@@ -953,13 +953,8 @@ out:
 /*
  * __bam_merge -- do actual merging of leaf pages.
  */
-static int __bam_merge(dbc, ndbc, factor, stop, c_data, isdonep, pgs_donep)
-DBC *dbc, *ndbc;
-uint32_t factor;
-DBT *stop;
-DB_COMPACT *c_data;
-int *isdonep;
-int *pgs_donep;
+static int __bam_merge(DBC *dbc, DBC *ndbc, uint32_t factor, DBT *stop, DB_COMPACT *c_data,
+    int *isdonep, int *pgs_donep)
 {
     BTREE_CURSOR *cp, *ncp;
     DB *dbp;
@@ -2102,10 +2097,7 @@ static int __bam_lock_subtree( DBC *dbc, PAGE *page, uint32_t indx, uint32_t sto
  * we need the btree key on this current page, or the
  * next record number.
  */
-static int __bam_savekey(dbc, next, start)
-DBC *dbc;
-int next;
-DBT *start;
+static int __bam_savekey(DBC *dbc, int next, DBT *start)
 {
     BINTERNAL *bi;
     BKEYDATA *bk;
@@ -2212,12 +2204,8 @@ retry:
  * PUBLIC:  int __bam_truncate_ipages __P((DB *,
  * PUBLIC:    DB_THREAD_INFO *, DB_TXN *, DB_COMPACT *, int *));
  */
-int __bam_truncate_ipages(dbp, ip, txn, c_data, pgs_donep)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-DB_COMPACT *c_data;
-int *pgs_donep;
+int __bam_truncate_ipages(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_data,
+    int *pgs_donep)
 {
     BTMETA *meta;
     BTREE *bt;

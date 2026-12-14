@@ -94,13 +94,8 @@ static int __fop_ondisk_swap __P((DB *, DB *, DB_TXN *, const char *, const char
  * PUBLIC:     DB *, DB_LOCKER *, db_lockmode_t, DB_LOCK *, uint32_t));
  *
  */
-int __fop_lock_handle(env, dbp, locker, mode, elockp, flags)
-ENV *env;
-DB *dbp;
-DB_LOCKER *locker;
-db_lockmode_t mode;
-DB_LOCK *elockp;
-uint32_t flags;
+int __fop_lock_handle(ENV *env, DB *dbp, DB_LOCKER *locker, db_lockmode_t mode, DB_LOCK *elockp,
+    uint32_t flags)
 {
     DBT fileobj;
     DB_LOCKREQ reqs[2], *ereq;
@@ -196,13 +191,8 @@ uint32_t flags;
  * PUBLIC: int __fop_file_setup __P((DB *, DB_THREAD_INFO *ip,
  * PUBLIC:     DB_TXN *, const char *, int, uint32_t, uint32_t *));
  */
-int __fop_file_setup(dbp, ip, txn, name, mode, flags, retidp)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-const char *name;
-int mode;
-uint32_t flags, *retidp;
+int __fop_file_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, int mode,
+    uint32_t flags, uint32_t *retidp)
 {
     DBTYPE save_type;
     DB_FH *fhp;
@@ -716,10 +706,7 @@ done: /*
  * __fop_set_pgsize --
  *	Set the page size based on file information.
  */
-static int __fop_set_pgsize(dbp, fhp, name)
-DB *dbp;
-DB_FH *fhp;
-const char *name;
+static int __fop_set_pgsize(DB *dbp, DB_FH *fhp, const char *name)
 {
     ENV *env;
     uint32_t iopsize;
@@ -772,13 +759,8 @@ const char *name;
  * PUBLIC: int __fop_subdb_setup __P((DB *, DB_THREAD_INFO *, DB_TXN *,
  * PUBLIC:     const char *, const char *, int, uint32_t));
  */
-int __fop_subdb_setup(dbp, ip, txn, mname, name, mode, flags)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-const char *mname, *name;
-int mode;
-uint32_t flags;
+int __fop_subdb_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *mname, const char *name,
+    int mode, uint32_t flags)
 {
     DB *mdbp;
     ENV *env;

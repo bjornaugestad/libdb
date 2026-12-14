@@ -161,9 +161,7 @@ bad:
  *	Set the directories for creating the partition databases.
  * They must be in the environment.
  */
-int __partition_set_dirs(dbp, dirp)
-DB *dbp,
-const char **dirp;
+int __partition_set_dirs(DB *dbp, const char **dirp)
 {
     DB_ENV *dbenv;
     DB_PARTITION *part;
@@ -225,14 +223,8 @@ const char **dirp;
 /*
  *	Open/create a partitioned database.
  */
-int __partition_open(dbp, ip, txn, fname, type, flags, mode, do_open)
-DB *dbp,
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-const char *fname;
-DBTYPE type;
-uint32_t flags;
-int mode, do_open;
+int __partition_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, DBTYPE type,
+    uint32_t flags, int mode, int do_open)
 {
     DB *part_db;
     DB_PARTITION *part;
