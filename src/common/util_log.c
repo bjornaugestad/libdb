@@ -14,7 +14,7 @@
  * __db_util_logset --
  *	Log that we're running.
  *
- * PUBLIC: int __db_util_logset __P((const char *, char *));
+ * PUBLIC: int __db_util_logset (const char *, char *);
  */
 int
 __db_util_logset(progname, fname)

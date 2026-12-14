@@ -14,7 +14,7 @@
  * __os_unique_id --
  *	Return a unique 32-bit value.
  *
- * PUBLIC: void __os_unique_id __P((ENV *, u_int32_t *));
+ * PUBLIC: void __os_unique_id (ENV *, u_int32_t *);
  */
 void
 __os_unique_id(env, idp)

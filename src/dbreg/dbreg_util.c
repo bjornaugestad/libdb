@@ -15,13 +15,13 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __dbreg_check_master __P((ENV *, u_int8_t *, char *));
+static int __dbreg_check_master (ENV *, u_int8_t *, char *);
 
 /*
  * __dbreg_add_dbentry --
  *	Adds a DB entry to the dbreg DB entry table.
  *
- * PUBLIC: int __dbreg_add_dbentry __P((ENV *, DB_LOG *, DB *, int32_t));
+ * PUBLIC: int __dbreg_add_dbentry (ENV *, DB_LOG *, DB *, int32_t);
  */
 int
 __dbreg_add_dbentry(env, dblp, dbp, ndx)
@@ -68,7 +68,7 @@ err:	MUTEX_UNLOCK(env, dblp->mtx_dbreg);
  * __dbreg_rem_dbentry
  *	Remove an entry from the DB entry table.
  *
- * PUBLIC: int __dbreg_rem_dbentry __P((DB_LOG *, int32_t));
+ * PUBLIC: int __dbreg_rem_dbentry (DB_LOG *, int32_t);
  */
 int
 __dbreg_rem_dbentry(dblp, ndx)
@@ -89,7 +89,7 @@ __dbreg_rem_dbentry(dblp, ndx)
  * __dbreg_log_files --
  *	Put a DBREG_CHKPNT/CLOSE log record for each open database.
  *
- * PUBLIC: int __dbreg_log_files __P((ENV *, u_int32_t));
+ * PUBLIC: int __dbreg_log_files (ENV *, u_int32_t);
  */
 int
 __dbreg_log_files(env, opcode)
@@ -153,7 +153,7 @@ __dbreg_log_files(env, opcode)
 /*
  * __dbreg_log_nofiles --
  *
- * PUBLIC: int __dbreg_log_nofiles __P((ENV *));
+ * PUBLIC: int __dbreg_log_nofiles (ENV *);
  */
 int
 __dbreg_log_nofiles(env)
@@ -175,7 +175,7 @@ __dbreg_log_nofiles(env)
  *	db_rename.  We may not have flushed the log_register record that
  *	closes the file.
  *
- * PUBLIC: int __dbreg_close_files __P((ENV *, int));
+ * PUBLIC: int __dbreg_close_files (ENV *, int);
  */
 int
 __dbreg_close_files(env, do_restored)
@@ -245,7 +245,7 @@ __dbreg_close_files(env, do_restored)
 /*
  * __dbreg_close_file --
  *	Close a database file opened by recovery.
- * PUBLIC: int __dbreg_close_file __P((ENV *, FNAME *));
+ * PUBLIC: int __dbreg_close_file (ENV *, FNAME *);
  */
 int
 __dbreg_close_file(env, fnp)
@@ -271,7 +271,7 @@ __dbreg_close_file(env, fnp)
  * prepared txns that may use these files.  These will be invalidated later
  * when all outstanding prepared txns are resolved.
  *
- * PUBLIC: int __dbreg_mark_restored __P((ENV *));
+ * PUBLIC: int __dbreg_mark_restored (ENV *);
  */
 int
 __dbreg_mark_restored(env)
@@ -303,7 +303,7 @@ __dbreg_mark_restored(env)
  * id so that another process will be able to clean up the information
  * when it notices.
  *
- * PUBLIC: int __dbreg_invalidate_files __P((ENV *, int));
+ * PUBLIC: int __dbreg_invalidate_files (ENV *, int);
  */
 int
 __dbreg_invalidate_files(env, do_restored)
@@ -350,7 +350,7 @@ err:	MUTEX_UNLOCK(env, lp->mtx_filelist);
  * __dbreg_id_to_db --
  *	Return the DB corresponding to the specified dbreg id.
  *
- * PUBLIC: int __dbreg_id_to_db __P((ENV *, DB_TXN *, DB **, int32_t, int));
+ * PUBLIC: int __dbreg_id_to_db (ENV *, DB_TXN *, DB **, int32_t, int);
  */
 int
 __dbreg_id_to_db(env, txn, dbpp, ndx, tryopen)
@@ -490,7 +490,7 @@ err:	MUTEX_UNLOCK(env, dblp->mtx_dbreg);
  *	Traverse the shared-memory region looking for the entry that
  *	matches the passed dbreg id.  Returns 0 on success; -1 on error.
  *
- * PUBLIC: int __dbreg_id_to_fname __P((DB_LOG *, int32_t, int, FNAME **));
+ * PUBLIC: int __dbreg_id_to_fname (DB_LOG *, int32_t, int, FNAME **);
  */
 int
 __dbreg_id_to_fname(dblp, id, have_lock, fnamep)
@@ -527,7 +527,7 @@ __dbreg_id_to_fname(dblp, id, have_lock, fnamep)
  *	Traverse the shared-memory region looking for the entry that
  *	matches the passed file unique id.  Returns 0 on success; -1 on error.
  *
- * PUBLIC: int __dbreg_fid_to_fname __P((DB_LOG *, u_int8_t *, int, FNAME **));
+ * PUBLIC: int __dbreg_fid_to_fname (DB_LOG *, u_int8_t *, int, FNAME **);
  */
 int
 __dbreg_fid_to_fname(dblp, fid, have_lock, fnamep)
@@ -567,7 +567,7 @@ __dbreg_fid_to_fname(dblp, fid, have_lock, fnamep)
  * and the name passed could be transient unless there is something
  * ensuring that the file cannot be closed.
  *
- * PUBLIC: int __dbreg_get_name __P((ENV *, u_int8_t *, char **, char **));
+ * PUBLIC: int __dbreg_get_name (ENV *, u_int8_t *, char **, char **);
  */
 int
 __dbreg_get_name(env, fid, fnamep, dnamep)
@@ -597,7 +597,7 @@ __dbreg_get_name(env, fid, fnamep, dnamep)
  *	re-locking per lock.
  *
  * PUBLIC: int __dbreg_get_name_locked
- * PUBLIC:     __P((ENV *, u_int8_t *, char **, char **, int));
+ * PUBLIC:     (ENV *, u_int8_t *, char **, char **, int);
  */
 int
 __dbreg_get_name_locked(env, fid, fnamep, dnamep, have_lock)
@@ -850,7 +850,7 @@ __dbreg_check_master(env, uid, name)
  * if a master becomes a client and then becomes a master again and
  * there are other processes with valid open handles to this env.
  *
- * PUBLIC: int __dbreg_lazy_id __P((DB *));
+ * PUBLIC: int __dbreg_lazy_id (DB *);
  */
 int
 __dbreg_lazy_id(dbp)

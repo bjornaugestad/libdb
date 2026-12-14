@@ -18,8 +18,8 @@
  * Prototypes for procedures defined later in this file:
  */
 #ifdef CONFIG_TEST
-static int      lock_Cmd __P((ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*));
-static int	_LockMode __P((Tcl_Interp *, Tcl_Obj *, db_lockmode_t *));
+static int      lock_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
+static int	_LockMode (Tcl_Interp *, Tcl_Obj *, db_lockmode_t *);
 static int	_GetThisLock __P((Tcl_Interp *, DB_ENV *, u_int32_t,
 				     u_int32_t, DBT *, db_lockmode_t, char *));
 static void	_LockPutInfo __P((Tcl_Interp *, db_lockop_t, DB_LOCK *,
@@ -493,7 +493,7 @@ lock_Cmd(clientData, interp, objc, objv)
 /*
  * tcl_LockVec --
  *
- * PUBLIC: int tcl_LockVec __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *));
+ * PUBLIC: int tcl_LockVec (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
  */
 int
 tcl_LockVec(interp, objc, objv, dbenv)

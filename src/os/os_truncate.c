@@ -14,7 +14,7 @@
  * __os_truncate --
  *	Truncate the file.
  *
- * PUBLIC: int __os_truncate __P((ENV *, DB_FH *, db_pgno_t, u_int32_t));
+ * PUBLIC: int __os_truncate (ENV *, DB_FH *, db_pgno_t, u_int32_t);
  */
 int
 __os_truncate(env, fhp, pgno, pgsize)

@@ -23,16 +23,16 @@ static const char copyright[] =
     "Copyright (c) 1996, 2013 Oracle and/or its affiliates.  All rights reserved.\n";
 #endif
 
-static int	__db_log_corrupt __P((ENV *, DB_LSN *));
-static int	__env_init_rec_42 __P((ENV *));
-static int	__env_init_rec_43 __P((ENV *));
-static int	__env_init_rec_46 __P((ENV *));
-static int	__env_init_rec_47 __P((ENV *));
-static int	__env_init_rec_48 __P((ENV *));
-static int	__log_earliest __P((ENV *, DB_LOGC *, int32_t *, DB_LSN *));
+static int	__db_log_corrupt (ENV *, DB_LSN *);
+static int	__env_init_rec_42 (ENV *);
+static int	__env_init_rec_43 (ENV *);
+static int	__env_init_rec_46 (ENV *);
+static int	__env_init_rec_47 (ENV *);
+static int	__env_init_rec_48 (ENV *);
+static int	__log_earliest (ENV *, DB_LOGC *, int32_t *, DB_LSN *);
 
-static double	__lsn_diff __P((DB_LSN *, DB_LSN *, DB_LSN *, u_int32_t, int));
-static int	__log_backup __P((ENV *, DB_LOGC *, DB_LSN *, DB_LSN*));
+static double	__lsn_diff (DB_LSN *, DB_LSN *, DB_LSN *, u_int32_t, int);
+static int	__log_backup (ENV *, DB_LOGC *, DB_LSN *, DB_LSN*);
 
 /*
  * __db_apprec --
@@ -880,7 +880,7 @@ __db_log_corrupt(env, lsnp)
 /*
  * __env_init_rec --
  *
- * PUBLIC: int __env_init_rec __P((ENV *, u_int32_t));
+ * PUBLIC: int __env_init_rec (ENV *, u_int32_t);
  */
 int
 __env_init_rec(env, version)

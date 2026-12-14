@@ -10,28 +10,28 @@
 
 #include "db_int.h"
 
-typedef int (*HEARTBEAT_ACTION) __P((ENV *));
+typedef int (*HEARTBEAT_ACTION) (ENV *);
 
-static int accept_handshake __P((ENV *, REPMGR_CONNECTION *, char *));
-static int accept_v1_handshake __P((ENV *, REPMGR_CONNECTION *, char *));
-static void check_min_log_file __P((ENV *));
-static int dispatch_msgin __P((ENV *, REPMGR_CONNECTION *));
-static int prepare_input __P((ENV *, REPMGR_CONNECTION *));
-static int process_own_msg __P((ENV *, REPMGR_CONNECTION *));
+static int accept_handshake (ENV *, REPMGR_CONNECTION *, char *);
+static int accept_v1_handshake (ENV *, REPMGR_CONNECTION *, char *);
+static void check_min_log_file (ENV *);
+static int dispatch_msgin (ENV *, REPMGR_CONNECTION *);
+static int prepare_input (ENV *, REPMGR_CONNECTION *);
+static int process_own_msg (ENV *, REPMGR_CONNECTION *);
 static int process_parameters __P((ENV *,
     REPMGR_CONNECTION *, char *, u_int, u_int32_t, int, u_int32_t));
-static int read_version_response __P((ENV *, REPMGR_CONNECTION *));
-static int record_permlsn __P((ENV *, REPMGR_CONNECTION *));
-static int __repmgr_call_election __P((ENV *));
-static int __repmgr_connector_main __P((ENV *, REPMGR_RUNNABLE *));
-static void *__repmgr_connector_thread __P((void *));
+static int read_version_response (ENV *, REPMGR_CONNECTION *);
+static int record_permlsn (ENV *, REPMGR_CONNECTION *);
+static int __repmgr_call_election (ENV *);
+static int __repmgr_connector_main (ENV *, REPMGR_RUNNABLE *);
+static void *__repmgr_connector_thread (void *);
 static int __repmgr_next_timeout __P((ENV *,
     db_timespec *, HEARTBEAT_ACTION *));
-static int __repmgr_retry_connections __P((ENV *));
-static int __repmgr_send_heartbeat __P((ENV *));
-static int __repmgr_try_one __P((ENV *, int));
-static int resolve_collision __P((ENV *, REPMGR_SITE *, REPMGR_CONNECTION *));
-static int send_version_response __P((ENV *, REPMGR_CONNECTION *));
+static int __repmgr_retry_connections (ENV *);
+static int __repmgr_send_heartbeat (ENV *);
+static int __repmgr_try_one (ENV *, int);
+static int resolve_collision (ENV *, REPMGR_SITE *, REPMGR_CONNECTION *);
+static int send_version_response (ENV *, REPMGR_CONNECTION *);
 
 #define	ONLY_HANDSHAKE(env, conn) do {				     \
 	if (conn->msg_type != REPMGR_HANDSHAKE) {		     \
@@ -43,7 +43,7 @@ static int send_version_response __P((ENV *, REPMGR_CONNECTION *));
 } while (0)
 
 /*
- * PUBLIC: void *__repmgr_select_thread __P((void *));
+ * PUBLIC: void *__repmgr_select_thread (void *);
  */
 void *
 __repmgr_select_thread(argsp)
@@ -64,7 +64,7 @@ __repmgr_select_thread(argsp)
 }
 
 /*
- * PUBLIC: int __repmgr_bow_out __P((ENV *));
+ * PUBLIC: int __repmgr_bow_out (ENV *);
  */
 int
 __repmgr_bow_out(env)
@@ -82,7 +82,7 @@ __repmgr_bow_out(env)
 }
 
 /*
- * PUBLIC: int __repmgr_accept __P((ENV *));
+ * PUBLIC: int __repmgr_accept (ENV *);
  */
 int
 __repmgr_accept(env)
@@ -172,7 +172,7 @@ __repmgr_accept(env)
  *
  * Note that the resulting timeout could be zero; but it can't be negative.
  *
- * PUBLIC: int __repmgr_compute_timeout __P((ENV *, db_timespec *));
+ * PUBLIC: int __repmgr_compute_timeout (ENV *, db_timespec *);
  */
 int
 __repmgr_compute_timeout(env, timeout)
@@ -315,7 +315,7 @@ __repmgr_send_heartbeat(env)
 }
 
 /*
- * PUBLIC: REPMGR_SITE *__repmgr_connected_master __P((ENV *));
+ * PUBLIC: REPMGR_SITE *__repmgr_connected_master (ENV *);
  */
 REPMGR_SITE *
 __repmgr_connected_master(env)
@@ -360,7 +360,7 @@ __repmgr_call_election(env)
 }
 
 /*
- * PUBLIC: int __repmgr_check_timeouts __P((ENV *));
+ * PUBLIC: int __repmgr_check_timeouts (ENV *);
  *
  * !!!
  * Assumes caller holds the mutex.
@@ -427,7 +427,7 @@ __repmgr_retry_connections(env)
 }
 
 /*
- * PUBLIC: int __repmgr_first_try_connections __P((ENV *));
+ * PUBLIC: int __repmgr_first_try_connections (ENV *);
  *
  * !!!
  * Assumes caller holds the mutex.
@@ -662,7 +662,7 @@ __repmgr_send_v1_handshake(env, conn, buf, len)
 }
 
 /*
- * PUBLIC: int __repmgr_read_from_site __P((ENV *, REPMGR_CONNECTION *));
+ * PUBLIC: int __repmgr_read_from_site (ENV *, REPMGR_CONNECTION *);
  *
  * !!!
  * Caller is assumed to hold repmgr->mutex, 'cuz we call queue_put() from here.
@@ -732,7 +732,7 @@ __repmgr_read_from_site(env, conn)
  * Makes no assumption about synchronization: it's up to the caller to hold
  * mutex if necessary.
  *
- * PUBLIC: int __repmgr_read_conn __P((REPMGR_CONNECTION *));
+ * PUBLIC: int __repmgr_read_conn (REPMGR_CONNECTION *);
  */
 int
 __repmgr_read_conn(conn)
@@ -2041,7 +2041,7 @@ check_min_log_file(env)
 }
 
 /*
- * PUBLIC: int __repmgr_write_some __P((ENV *, REPMGR_CONNECTION *));
+ * PUBLIC: int __repmgr_write_some (ENV *, REPMGR_CONNECTION *);
  */
 int
 __repmgr_write_some(env, conn)

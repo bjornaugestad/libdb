@@ -14,7 +14,7 @@
  * __os_id --
  *	Return the current process ID.
  *
- * PUBLIC: void __os_id __P((DB_ENV *, pid_t *, db_threadid_t*));
+ * PUBLIC: void __os_id (DB_ENV *, pid_t *, db_threadid_t*);
  */
 void
 __os_id(dbenv, pidp, tidp)

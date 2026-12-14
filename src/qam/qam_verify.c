@@ -206,7 +206,7 @@ err:	if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
  * adding its pages to the pgset.  If there are no extents, just loop from
  * first_recno to last_recno.
  *
- * PUBLIC: int __qam_meta2pgset __P((DB *, VRFY_DBINFO *, DB *));
+ * PUBLIC: int __qam_meta2pgset (DB *, VRFY_DBINFO *, DB *);
  */
 int
 __qam_meta2pgset(dbp, vdp, pgset)
@@ -364,7 +364,7 @@ __qam_vrfy_data(dbp, vdp, h, pgno, flags)
  * __qam_vrfy_structure --
  *	Verify a queue database structure, such as it is.
  *
- * PUBLIC: int __qam_vrfy_structure __P((DB *, VRFY_DBINFO *, u_int32_t));
+ * PUBLIC: int __qam_vrfy_structure (DB *, VRFY_DBINFO *, u_int32_t);
  */
 int
 __qam_vrfy_structure(dbp, vdp, flags)
@@ -431,7 +431,7 @@ __qam_vrfy_walkqueue(dbp, vdp, handle, callback, flags)
 	DB *dbp;
 	VRFY_DBINFO *vdp;
 	void *handle;
-	int (*callback) __P((void *, const void *));
+	int (*callback) (void *, const void *);
 	u_int32_t flags;
 {
 	DBC *dbc;
@@ -647,7 +647,7 @@ __qam_salvage(dbp, vdp, pgno, h, handle, callback, flags)
 	db_pgno_t pgno;
 	PAGE *h;
 	void *handle;
-	int (*callback) __P((void *, const void *));
+	int (*callback) (void *, const void *);
 	u_int32_t flags;
 {
 	DBT dbt, key;

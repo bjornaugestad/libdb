@@ -44,7 +44,7 @@ struct __txn_event {
 		txn = txn->parent;					\
 } while (0)
 
-static void __clear_fe_watermark __P((DB_TXN *, DB *));
+static void __clear_fe_watermark (DB_TXN *, DB *);
 
 /*
  * __txn_closeevent --
@@ -52,7 +52,7 @@ static void __clear_fe_watermark __P((DB_TXN *, DB *));
  * Creates a close event that can be added to the [so-called] commit list, so
  * that we can redo a failed DB handle close once we've aborted the transaction.
  *
- * PUBLIC: int __txn_closeevent __P((ENV *, DB_TXN *, DB *));
+ * PUBLIC: int __txn_closeevent (ENV *, DB_TXN *, DB *);
  */
 int
 __txn_closeevent(env, txn, dbp)
@@ -126,7 +126,7 @@ err:	__os_free(env, e);
  *	Remove a remove event because the remove has been superceeded,
  * by a create of the same name, for example.
  *
- * PUBLIC: void __txn_remrem __P((ENV *, DB_TXN *, const char *));
+ * PUBLIC: void __txn_remrem (ENV *, DB_TXN *, const char *);
  */
 void
 __txn_remrem(env, txn, name)
@@ -196,7 +196,7 @@ __txn_lockevent(env, txn, dbp, lock, locker)
  *	Remove a lock event because the locker is going away.  We can remove
  * by lock (using offset) or by locker_id (or by both).
  *
- * PUBLIC: void __txn_remlock __P((ENV *, DB_TXN *, DB_LOCK *, DB_LOCKER *));
+ * PUBLIC: void __txn_remlock (ENV *, DB_TXN *, DB_LOCK *, DB_LOCKER *);
  */
 void
 __txn_remlock(env, txn, lock, locker)
@@ -225,7 +225,7 @@ __txn_remlock(env, txn, lock, locker)
  * Process the list of events associated with a transaction.  On commit,
  * apply the events; on abort, just toss the entries.
  *
- * PUBLIC: int __txn_doevents __P((ENV *, DB_TXN *, int, int));
+ * PUBLIC: int __txn_doevents (ENV *, DB_TXN *, int, int);
  */
 
 /*
@@ -416,7 +416,7 @@ dofree:
  *	fname->txn_ref increment -- so a stale false is merely the status quo,
  *	never a missed increment.
  *
- * PUBLIC: int __txn_fname_recorded __P((ENV *, DB_TXN *, FNAME *));
+ * PUBLIC: int __txn_fname_recorded (ENV *, DB_TXN *, FNAME *);
  */
 int
 __txn_fname_recorded(env, txn, fname)
@@ -443,7 +443,7 @@ __txn_fname_recorded(env, txn, fname)
 }
 
 /*
- * PUBLIC: int __txn_record_fname __P((ENV *, DB_TXN *, FNAME *));
+ * PUBLIC: int __txn_record_fname (ENV *, DB_TXN *, FNAME *);
  */
 int
 __txn_record_fname(env, txn, fname)
@@ -501,7 +501,7 @@ __txn_record_fname(env, txn, fname)
  *	Either pass the fname to our parent txn or decrement the refcount
  * and close the fileid if it goes to zero.
  *
- * PUBLIC: int __txn_dref_fname __P((ENV *, DB_TXN *));
+ * PUBLIC: int __txn_dref_fname (ENV *, DB_TXN *);
  */
 int
 __txn_dref_fname(env, txn)
@@ -589,7 +589,7 @@ __clear_fe_watermark(txn, db)
  * __txn_reset_fe_watermarks
  * Reset the file extension state of MPOOLFILEs involved in this transaction.
  *
- * PUBLIC: void __txn_reset_fe_watermarks __P((DB_TXN *));
+ * PUBLIC: void __txn_reset_fe_watermarks (DB_TXN *);
  */
 void
 __txn_reset_fe_watermarks(txn)
@@ -609,7 +609,7 @@ __txn_reset_fe_watermarks(txn)
  * __txn_remove_fe_watermark
  * Remove a watermark from the transaction's list
  *
- * PUBLIC: void __txn_remove_fe_watermark __P((DB_TXN *,DB *));
+ * PUBLIC: void __txn_remove_fe_watermark (DB_TXN *,DB *);
  */
 void
 __txn_remove_fe_watermark(txn, db)
@@ -637,7 +637,7 @@ __txn_remove_fe_watermark(txn, db)
  * page number in the MPOOLFILE.  The metadata lock associated with
  * the mfp must be held when this function is called.
  *
- * PUBLIC: void __txn_add_fe_watermark __P((DB_TXN *, DB *, db_pgno_t));
+ * PUBLIC: void __txn_add_fe_watermark (DB_TXN *, DB *, db_pgno_t);
  */
 void
 __txn_add_fe_watermark(txn, db, pgno)
@@ -671,7 +671,7 @@ __txn_add_fe_watermark(txn, db, pgno)
  * For every extended file in which a log record write was skipped,
  * flush the data pages.  This is called during commit.
  *
- * PUBLIC: int __txn_flush_fe_files __P((DB_TXN *));
+ * PUBLIC: int __txn_flush_fe_files (DB_TXN *);
  */
 int
 __txn_flush_fe_files(txn)
@@ -710,7 +710,7 @@ __txn_flush_fe_files(txn)
  * optimization is in force.
  *
  * PUBLIC: int __txn_pg_above_fe_watermark
- * PUBLIC:	__P((DB_TXN*, MPOOLFILE*, db_pgno_t));
+ * PUBLIC:	(DB_TXN*, MPOOLFILE*, db_pgno_t);
  */
 int
 __txn_pg_above_fe_watermark(txn, mpf, pgno)

@@ -15,14 +15,14 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static void __db_msgcall __P((const DB_ENV *, const char *, va_list));
-static void __db_msgfile __P((const DB_ENV *, const char *, va_list));
+static void __db_msgcall (const DB_ENV *, const char *, va_list);
+static void __db_msgfile (const DB_ENV *, const char *, va_list);
 
 /*
  * __db_fchk --
  *	General flags checking routine.
  *
- * PUBLIC: int __db_fchk __P((ENV *, const char *, u_int32_t, u_int32_t));
+ * PUBLIC: int __db_fchk (ENV *, const char *, u_int32_t, u_int32_t);
  */
 int
 __db_fchk(env, name, flags, ok_flags)
@@ -38,7 +38,7 @@ __db_fchk(env, name, flags, ok_flags)
  *	General combination flags checking routine.
  *
  * PUBLIC: int __db_fcchk
- * PUBLIC:    __P((ENV *, const char *, u_int32_t, u_int32_t, u_int32_t));
+ * PUBLIC:    (ENV *, const char *, u_int32_t, u_int32_t, u_int32_t);
  */
 int
 __db_fcchk(env, name, flags, flag1, flag2)
@@ -54,7 +54,7 @@ __db_fcchk(env, name, flags, flag1, flag2)
  * __db_ferr --
  *	Common flag errors.
  *
- * PUBLIC: int __db_ferr __P((const ENV *, const char *, int));
+ * PUBLIC: int __db_ferr (const ENV *, const char *, int);
  */
 int
 __db_ferr(env, name, iscombo)
@@ -76,7 +76,7 @@ __db_ferr(env, name, iscombo)
  * __db_fnl --
  *	Common flag-needs-locking message.
  *
- * PUBLIC: int __db_fnl __P((const ENV *, const char *));
+ * PUBLIC: int __db_fnl (const ENV *, const char *);
  */
 int
 __db_fnl(env, name)
@@ -93,7 +93,7 @@ __db_fnl(env, name)
  * __db_pgerr --
  *	Error when unable to retrieve a specified page.
  *
- * PUBLIC: int __db_pgerr __P((DB *, db_pgno_t, int));
+ * PUBLIC: int __db_pgerr (DB *, db_pgno_t, int);
  */
 int
 __db_pgerr(dbp, pgno, errval)
@@ -115,7 +115,7 @@ __db_pgerr(dbp, pgno, errval)
  * __db_pgfmt --
  *	Error when a page has the wrong format.
  *
- * PUBLIC: int __db_pgfmt __P((ENV *, db_pgno_t));
+ * PUBLIC: int __db_pgfmt (ENV *, db_pgno_t);
  */
 int
 __db_pgfmt(env, pgno)
@@ -133,7 +133,7 @@ __db_pgfmt(env, pgno)
  *	Error when an assertion fails.  Only checked if #DIAGNOSTIC defined.
  *
  * PUBLIC: #ifdef DIAGNOSTIC
- * PUBLIC: void __db_assert __P((ENV *, const char *, const char *, int));
+ * PUBLIC: void __db_assert (ENV *, const char *, const char *, int);
  * PUBLIC: #endif
  */
 void
@@ -159,7 +159,7 @@ __db_assert(env, e, file, line)
  * __env_panic_msg --
  *	Just report that someone else paniced.
  *
- * PUBLIC: int __env_panic_msg __P((ENV *));
+ * PUBLIC: int __env_panic_msg (ENV *);
  */
 int
 __env_panic_msg(env)
@@ -195,7 +195,7 @@ __env_panic_msg(env)
  * __env_panic --
  *	Lock out the database environment due to unrecoverable error.
  *
- * PUBLIC: int __env_panic __P((ENV *, int));
+ * PUBLIC: int __env_panic (ENV *, int);
  */
 int
 __env_panic(env, errval)
@@ -250,7 +250,7 @@ __env_panic(env, errval)
  * db_strerror --
  *	ANSI C strerror(3) for DB.
  *
- * EXTERN: char *db_strerror __P((int));
+ * EXTERN: char *db_strerror (int);
  */
 char *
 db_strerror(error)
@@ -381,7 +381,7 @@ db_strerror(error)
  * __db_unknown_error --
  *	Format an unknown error value into a static buffer.
  *
- * PUBLIC: char *__db_unknown_error __P((int));
+ * PUBLIC: char *__db_unknown_error (int);
  */
 char *
 __db_unknown_error(error)
@@ -408,7 +408,7 @@ __db_unknown_error(error)
  * __db_syserr --
  *	Standard error routine.
  *
- * PUBLIC: void __db_syserr __P((const ENV *, int, const char *, ...))
+ * PUBLIC: void __db_syserr (const ENV *, int, const char *, ...)
  * PUBLIC:    __attribute__ ((__format__ (__printf__, 3, 4)));
  */
 void
@@ -438,7 +438,7 @@ __db_syserr(env, error, fmt, va_alist)
  * __db_err --
  *	Standard error routine.
  *
- * PUBLIC: void __db_err __P((const ENV *, int, const char *, ...))
+ * PUBLIC: void __db_err (const ENV *, int, const char *, ...)
  * PUBLIC:    __attribute__ ((__format__ (__printf__, 3, 4)));
  */
 void
@@ -467,7 +467,7 @@ __db_err(env, error, fmt, va_alist)
  * __db_errx --
  *	Standard error routine.
  *
- * PUBLIC: void __db_errx __P((const ENV *, const char *, ...))
+ * PUBLIC: void __db_errx (const ENV *, const char *, ...)
  * PUBLIC:    __attribute__ ((__format__ (__printf__, 2, 3)));
  */
 void
@@ -496,7 +496,7 @@ __db_errx(env, fmt, va_alist)
  *	Do the error message work for callback functions.
  *
  * PUBLIC: void __db_errcall
- * PUBLIC:    __P((const DB_ENV *, int, db_error_set_t, const char *, va_list));
+ * PUBLIC:    (const DB_ENV *, int, db_error_set_t, const char *, va_list);
  */
 void
 __db_errcall(dbenv, error, error_set, fmt, ap)
@@ -527,7 +527,7 @@ __db_errcall(dbenv, error, error_set, fmt, ap)
  *	Do the error message work for FILE *s.
  *
  * PUBLIC: void __db_errfile
- * PUBLIC:    __P((const DB_ENV *, int, db_error_set_t, const char *, va_list));
+ * PUBLIC:    (const DB_ENV *, int, db_error_set_t, const char *, va_list);
  */
 void
 __db_errfile(dbenv, error, error_set, fmt, ap)
@@ -568,7 +568,7 @@ __db_errfile(dbenv, error, error_set, fmt, ap)
  * __db_msgadd --
  *	Aggregate a set of strings into a buffer for the callback API.
  *
- * PUBLIC: void __db_msgadd __P((ENV *, DB_MSGBUF *, const char *, ...))
+ * PUBLIC: void __db_msgadd (ENV *, DB_MSGBUF *, const char *, ...)
  * PUBLIC:    __attribute__ ((__format__ (__printf__, 3, 4)));
  */
 void
@@ -598,7 +598,7 @@ __db_msgadd(env, mbp, fmt, va_alist)
  *	Aggregate a set of strings into a buffer for the callback API.
  *
  * PUBLIC: void __db_msgadd_ap
- * PUBLIC:     __P((ENV *, DB_MSGBUF *, const char *, va_list));
+ * PUBLIC:     (ENV *, DB_MSGBUF *, const char *, va_list);
  */
 void
 __db_msgadd_ap(env, mbp, fmt, ap)
@@ -633,7 +633,7 @@ __db_msgadd_ap(env, mbp, fmt, ap)
  * __db_msg --
  *	Standard DB stat message routine.
  *
- * PUBLIC: void __db_msg __P((const ENV *, const char *, ...))
+ * PUBLIC: void __db_msg (const ENV *, const char *, ...)
  * PUBLIC:    __attribute__ ((__format__ (__printf__, 2, 3)));
  */
 void
@@ -657,7 +657,7 @@ __db_msg(env, fmt, va_alist)
  * __db_repmsg --
  *	Replication system message routine.
  *
- * PUBLIC: void __db_repmsg __P((const ENV *, const char *, ...))
+ * PUBLIC: void __db_repmsg (const ENV *, const char *, ...)
  * PUBLIC:    __attribute__ ((__format__ (__printf__, 2, 3)));
  */
 void
@@ -723,7 +723,7 @@ __db_msgfile(dbenv, fmt, ap)
 /*
  * __db_unknown_flag -- report internal error
  *
- * PUBLIC: int __db_unknown_flag __P((ENV *, char *, u_int32_t));
+ * PUBLIC: int __db_unknown_flag (ENV *, char *, u_int32_t);
  */
 int
 __db_unknown_flag(env, routine, flag)
@@ -744,7 +744,7 @@ __db_unknown_flag(env, routine, flag)
 /*
  * __db_unknown_type -- report internal database type error
  *
- * PUBLIC: int __db_unknown_type __P((ENV *, char *, DBTYPE));
+ * PUBLIC: int __db_unknown_type (ENV *, char *, DBTYPE);
  */
 int
 __db_unknown_type(env, routine, type)
@@ -765,7 +765,7 @@ __db_unknown_type(env, routine, type)
 /*
  * __db_unknown_path -- report unexpected database code path error.
  *
- * PUBLIC: int __db_unknown_path __P((ENV *, char *));
+ * PUBLIC: int __db_unknown_path (ENV *, char *);
  */
 int
 __db_unknown_path(env, routine)
@@ -786,7 +786,7 @@ __db_unknown_path(env, routine)
  * __db_check_txn --
  *	Check for common transaction errors.
  *
- * PUBLIC: int __db_check_txn __P((DB *, DB_TXN *, DB_LOCKER *, int));
+ * PUBLIC: int __db_check_txn (DB *, DB_TXN *, DB_LOCKER *, int);
  */
 int
 __db_check_txn(dbp, txn, assoc_locker, read_op)
@@ -907,7 +907,7 @@ open_err:
  * __db_txn_deadlock_err --
  *	Transaction has allready been deadlocked.
  *
- * PUBLIC: int __db_txn_deadlock_err __P((ENV *, DB_TXN *));
+ * PUBLIC: int __db_txn_deadlock_err (ENV *, DB_TXN *);
  */
 int
 __db_txn_deadlock_err(env, txn)
@@ -930,7 +930,7 @@ __db_txn_deadlock_err(env, txn)
  * __db_not_txn_env --
  *	DB handle must be in an environment that supports transactions.
  *
- * PUBLIC: int __db_not_txn_env __P((ENV *));
+ * PUBLIC: int __db_not_txn_env (ENV *);
  */
 int
 __db_not_txn_env(env)
@@ -945,7 +945,7 @@ __db_not_txn_env(env)
  * __db_rec_toobig --
  *	Fixed record length exceeded error message.
  *
- * PUBLIC: int __db_rec_toobig __P((ENV *, u_int32_t, u_int32_t));
+ * PUBLIC: int __db_rec_toobig (ENV *, u_int32_t, u_int32_t);
  */
 int
 __db_rec_toobig(env, data_len, fixed_rec_len)
@@ -962,7 +962,7 @@ __db_rec_toobig(env, data_len, fixed_rec_len)
  * __db_rec_repl --
  *	Fixed record replacement length error message.
  *
- * PUBLIC: int __db_rec_repl __P((ENV *, u_int32_t, u_int32_t));
+ * PUBLIC: int __db_rec_repl (ENV *, u_int32_t, u_int32_t);
  */
 int
 __db_rec_repl(env, data_size, data_dlen)
@@ -981,7 +981,7 @@ __db_rec_repl(env, data_size, data_dlen)
  * __dbc_logging --
  *	In DIAGNOSTIC mode, check for bad replication combinations.
  *
- * PUBLIC: int __dbc_logging __P((DBC *));
+ * PUBLIC: int __dbc_logging (DBC *);
  */
 int
 __dbc_logging(dbc)
@@ -1054,7 +1054,7 @@ err:		__db_errx(env, DB_STR_A("0108", "Rep: flags 0x%lx msg_th %lu",
  * __db_check_lsn --
  *	Display the log sequence error message.
  *
- * PUBLIC: int __db_check_lsn __P((ENV *, DB_LSN *, DB_LSN *));
+ * PUBLIC: int __db_check_lsn (ENV *, DB_LSN *, DB_LSN *);
  */
 int
 __db_check_lsn(env, lsn, prev)
@@ -1072,7 +1072,7 @@ __db_check_lsn(env, lsn, prev)
 /*
  * __db_rdonly --
  *	Common readonly message.
- * PUBLIC: int __db_rdonly __P((const ENV *, const char *));
+ * PUBLIC: int __db_rdonly (const ENV *, const char *);
  */
 int
 __db_rdonly(env, name)
@@ -1087,7 +1087,7 @@ __db_rdonly(env, name)
 /*
  * __db_space_err --
  *	Common out of space message.
- * PUBLIC: int __db_space_err __P((const DB *));
+ * PUBLIC: int __db_space_err (const DB *);
  */
 int
 __db_space_err(dbp)

@@ -49,9 +49,9 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-static int __bam_rsnap_refresh __P((DBC *));
-static int __bam_rsnap_child __P((DBC *, const DBT *, db_pgno_t *, DB_LSN *));
-static int __bam_opt_child __P((DBC *, const DBT *, PAGE *, db_pgno_t *));
+static int __bam_rsnap_refresh (DBC *);
+static int __bam_rsnap_child (DBC *, const DBT *, db_pgno_t *, DB_LSN *);
+static int __bam_opt_child (DBC *, const DBT *, PAGE *, db_pgno_t *);
 static int __bam_opt_descend __P((DBC *,
 		const DBT *, db_pgno_t, BH_SAMPLE *, db_pgno_t *));
 
@@ -174,7 +174,7 @@ __bam_opt_child(dbc, key, h, childp)
 	DBT pg_dbt;
 	db_indx_t base, indx, lim, nent, off, *inp;
 	u_int32_t hoff, psize;
-	int (*func) __P((DB *, const DBT *, const DBT *));
+	int (*func) (DB *, const DBT *, const DBT *);
 	int cmp;
 
 	dbp = dbc->dbp;
@@ -486,7 +486,7 @@ __bam_rsnap_child(dbc, key, childp, snap_lsnp)
 	DB_LSN live;
 	PAGE *cp;
 	db_indx_t base, indx, lim;
-	int (*func) __P((DB *, const DBT *, const DBT *));
+	int (*func) (DB *, const DBT *, const DBT *);
 	int cmp, ret;
 
 	dbp = dbc->dbp;
@@ -533,7 +533,7 @@ __bam_rsnap_child(dbc, key, childp, snap_lsnp)
  *	Fetch the root of a tree and see if we want to keep
  * it in the stack.
  *
- * PUBLIC: int __bam_get_root __P((DBC *, db_pgno_t, int, u_int32_t, int *));
+ * PUBLIC: int __bam_get_root (DBC *, db_pgno_t, int, u_int32_t, int *);
  */
 int
 __bam_get_root(dbc, root_pgno, slevel, flags, stack)
@@ -788,7 +788,7 @@ __bam_search(dbc, root_pgno, key, flags, slevel, recnop, exactp)
 	db_recno_t recno;
 	int adjust, cmp, deloffset, ret, set_stack, stack, t_ret;
 	int getlock, was_next;
-	int (*func) __P((DB *, const DBT *, const DBT *));
+	int (*func) (DB *, const DBT *, const DBT *);
 	u_int32_t get_mode, wait;
 	u_int8_t level, saved_level;
 	int from_snap;
@@ -1655,7 +1655,7 @@ err:	if (ret == 0)
  * __bam_stkrel --
  *	Release all pages currently held in the stack.
  *
- * PUBLIC: int __bam_stkrel __P((DBC *, u_int32_t));
+ * PUBLIC: int __bam_stkrel (DBC *, u_int32_t);
  */
 int
 __bam_stkrel(dbc, flags)
@@ -1718,7 +1718,7 @@ __bam_stkrel(dbc, flags)
  * __bam_stkgrow --
  *	Grow the stack.
  *
- * PUBLIC: int __bam_stkgrow __P((ENV *, BTREE_CURSOR *));
+ * PUBLIC: int __bam_stkgrow (ENV *, BTREE_CURSOR *);
  */
 int
 __bam_stkgrow(env, cp)

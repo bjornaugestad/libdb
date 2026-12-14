@@ -62,18 +62,18 @@
 #endif
 
 static int __hamc_delpg
-    __P((DBC *, db_pgno_t, db_pgno_t, u_int32_t, db_ham_mode, u_int32_t *));
+    (DBC *, db_pgno_t, db_pgno_t, u_int32_t, db_ham_mode, u_int32_t *);
 static int __ham_getindex_sorted
-    __P((DBC *, PAGE *, const DBT *, u_int32_t, int *, db_indx_t *));
+    (DBC *, PAGE *, const DBT *, u_int32_t, int *, db_indx_t *);
 static int __ham_getindex_unsorted
-    __P((DBC *, PAGE *, const DBT *, int *, db_indx_t *));
+    (DBC *, PAGE *, const DBT *, int *, db_indx_t *);
 static int __hamc_delpg_getorder
-    __P((DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *));
+    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
 static int __hamc_delpg_setorder
-    __P((DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *));
+    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
 
 /*
- * PUBLIC: int __ham_item __P((DBC *, db_lockmode_t, db_pgno_t *));
+ * PUBLIC: int __ham_item (DBC *, db_lockmode_t, db_pgno_t *);
  */
 int
 __ham_item(dbc, mode, pgnop)
@@ -147,7 +147,7 @@ recheck:
 }
 
 /*
- * PUBLIC: int __ham_item_reset __P((DBC *));
+ * PUBLIC: int __ham_item_reset (DBC *);
  */
 int
 __ham_item_reset(dbc)
@@ -176,7 +176,7 @@ __ham_item_reset(dbc)
 }
 
 /*
- * PUBLIC: int __ham_item_init __P((DBC *));
+ * PUBLIC: int __ham_item_init (DBC *);
  */
 int
 __ham_item_init(dbc)
@@ -220,7 +220,7 @@ __ham_item_init(dbc)
 /*
  * Returns the last item in a bucket.
  *
- * PUBLIC: int __ham_item_last __P((DBC *, db_lockmode_t, db_pgno_t *));
+ * PUBLIC: int __ham_item_last (DBC *, db_lockmode_t, db_pgno_t *);
  */
 int
 __ham_item_last(dbc, mode, pgnop)
@@ -242,7 +242,7 @@ __ham_item_last(dbc, mode, pgnop)
 }
 
 /*
- * PUBLIC: int __ham_item_first __P((DBC *, db_lockmode_t, db_pgno_t *));
+ * PUBLIC: int __ham_item_first (DBC *, db_lockmode_t, db_pgno_t *);
  */
 int
 __ham_item_first(dbc, mode, pgnop)
@@ -269,7 +269,7 @@ __ham_item_first(dbc, mode, pgnop)
  *	bigkeys, just returns the page number and index of the bigkey
  *	pointer pair.
  *
- * PUBLIC: int __ham_item_prev __P((DBC *, db_lockmode_t, db_pgno_t *));
+ * PUBLIC: int __ham_item_prev (DBC *, db_lockmode_t, db_pgno_t *);
  */
 int
 __ham_item_prev(dbc, mode, pgnop)
@@ -387,7 +387,7 @@ __ham_item_prev(dbc, mode, pgnop)
 /*
  * Sets the cursor to the next key/data pair on a page.
  *
- * PUBLIC: int __ham_item_next __P((DBC *, db_lockmode_t, db_pgno_t *));
+ * PUBLIC: int __ham_item_next (DBC *, db_lockmode_t, db_pgno_t *);
  */
 int
 __ham_item_next(dbc, mode, pgnop)
@@ -848,7 +848,7 @@ __ham_getindex_sorted(dbc, p, key, key_type, match, indxp)
 }
 
 /*
- * PUBLIC: int __ham_verify_sorted_page __P((DBC *, PAGE *));
+ * PUBLIC: int __ham_verify_sorted_page (DBC *, PAGE *);
  *
  * The__ham_verify_sorted_page function is used to determine the correctness
  * of sorted hash pages. The checks are used by verification, they are
@@ -956,7 +956,7 @@ __ham_verify_sorted_page (dbc, p)
 /*
  * A wrapper for the __ham_sort_page function. Implements logging and cursor
  * adjustments associated with sorting a page outside of recovery/upgrade.
- * PUBLIC: int __ham_sort_page_cursor __P((DBC *, PAGE *));
+ * PUBLIC: int __ham_sort_page_cursor (DBC *, PAGE *);
  */
 int
 __ham_sort_page_cursor(dbc, page)
@@ -995,7 +995,7 @@ __ham_sort_page_cursor(dbc, page)
 }
 
 /*
- * PUBLIC: int __ham_sort_page __P((DBC *,  PAGE **, PAGE *));
+ * PUBLIC: int __ham_sort_page (DBC *,  PAGE **, PAGE *);
  *
  * Convert a page from P_HASH_UNSORTED into the sorted format P_HASH.
  *
@@ -1043,7 +1043,7 @@ __ham_sort_page(dbc, tmp_buf, page)
 }
 
 /*
- * PUBLIC: int __ham_del_pair __P((DBC *, int, PAGE *));
+ * PUBLIC: int __ham_del_pair (DBC *, int, PAGE *);
  */
 int
 __ham_del_pair(dbc, flags, ppg)
@@ -1370,7 +1370,7 @@ err:	/* Clean up any pages. */
  *	Given the key data indicated by the cursor, replace part/all of it
  *	according to the fields in the dbt.
  *
- * PUBLIC: int __ham_replpair __P((DBC *, DBT *, u_int32_t));
+ * PUBLIC: int __ham_replpair (DBC *, DBT *, u_int32_t);
  */
 int
 __ham_replpair(dbc, dbt, newtype)
@@ -2161,7 +2161,7 @@ err:	if (last_pagep != NULL && last_pagep != first_pagep)
 }
 
 /*
- * PUBLIC: int __ham_split_page __P((DBC *, u_int32_t, u_int32_t));
+ * PUBLIC: int __ham_split_page (DBC *, u_int32_t, u_int32_t);
  */
 int
 __ham_split_page(dbc, obucket, nbucket)
@@ -2461,7 +2461,7 @@ err:		if (old_pagep != NULL)
  * to which we just added something.  This allows us to link overflow
  * pages and return the new page having correctly put the last page.
  *
- * PUBLIC: int __ham_add_el __P((DBC *, const DBT *, const DBT *, u_int32_t));
+ * PUBLIC: int __ham_add_el (DBC *, const DBT *, const DBT *, u_int32_t);
  */
 int
 __ham_add_el(dbc, key, val, type)
@@ -2786,7 +2786,7 @@ __ham_copypair(dbc, src_page, src_ndx, dest_page, dest_indx, log)
  * Returns:
  *	0 on success: pp points to new page; !0 on error, pp not valid.
  *
- * PUBLIC: int __ham_add_ovflpage __P((DBC *, PAGE **));
+ * PUBLIC: int __ham_add_ovflpage (DBC *, PAGE **);
  */
 int
 __ham_add_ovflpage(dbc, pp)
@@ -2831,7 +2831,7 @@ __ham_add_ovflpage(dbc, pp)
 }
 
 /*
- * PUBLIC: int __ham_get_cpage __P((DBC *, db_lockmode_t));
+ * PUBLIC: int __ham_get_cpage (DBC *, db_lockmode_t);
  */
 int
 __ham_get_cpage(dbc, mode)
@@ -2915,7 +2915,7 @@ __ham_get_cpage(dbc, mode)
  * If the flag is set to H_ISDUP, then we are talking about the
  * duplicate page, not the main page.
  *
- * PUBLIC: int __ham_next_cpage __P((DBC *, db_pgno_t));
+ * PUBLIC: int __ham_next_cpage (DBC *, db_pgno_t);
  */
 int
 __ham_next_cpage(dbc, pgno)
@@ -2953,7 +2953,7 @@ __ham_next_cpage(dbc, pgno)
  * __ham_lock_bucket --
  *	Get the lock on a particular bucket.
  *
- * PUBLIC: int __ham_lock_bucket __P((DBC *, db_lockmode_t));
+ * PUBLIC: int __ham_lock_bucket (DBC *, db_lockmode_t);
  */
 int
 __ham_lock_bucket(dbc, mode)
@@ -2989,7 +2989,7 @@ __ham_lock_bucket(dbc, mode)
  *	Recovery assumes that this may be called without the metadata
  *	page pinned.
  *
- * PUBLIC: void __ham_dpair __P((DB *, PAGE *, u_int32_t));
+ * PUBLIC: void __ham_dpair (DB *, PAGE *, u_int32_t);
  */
 void
 __ham_dpair(dbp, p, indx)

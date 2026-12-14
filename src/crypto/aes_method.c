@@ -19,14 +19,14 @@
 #include <ippcp.h>
 #endif
 
-static void __aes_err __P((ENV *, int));
-static int __aes_derivekeys __P((ENV *, DB_CIPHER *, u_int8_t *, size_t));
+static void __aes_err (ENV *, int);
+static int __aes_derivekeys (ENV *, DB_CIPHER *, u_int8_t *, size_t);
 
 /*
  * __aes_setup --
  *	Setup AES functions.
  *
- * PUBLIC: int __aes_setup __P((ENV *, DB_CIPHER *));
+ * PUBLIC: int __aes_setup (ENV *, DB_CIPHER *);
  */
 int
 __aes_setup(env, db_cipher)
@@ -71,7 +71,7 @@ __aes_setup(env, db_cipher)
  *	Given a size, return an addition amount needed to meet the
  *	"chunk" needs of the algorithm.
  *
- * PUBLIC: u_int __aes_adj_size __P((size_t));
+ * PUBLIC: u_int __aes_adj_size (size_t);
  */
 u_int
 __aes_adj_size(len)
@@ -86,7 +86,7 @@ __aes_adj_size(len)
  * __aes_close --
  *	Destroy the AES encryption instantiation.
  *
- * PUBLIC: int __aes_close __P((ENV *, void *));
+ * PUBLIC: int __aes_close (ENV *, void *);
  */
 int
 __aes_close(env, data)
@@ -228,7 +228,7 @@ __aes_encrypt(env, aes_data, iv, data, data_len)
  * __aes_init --
  *	Initialize the AES encryption instantiation.
  *
- * PUBLIC: int __aes_init __P((ENV *, DB_CIPHER *));
+ * PUBLIC: int __aes_init (ENV *, DB_CIPHER *);
  */
 int
 __aes_init(env, db_cipher)

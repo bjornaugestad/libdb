@@ -17,26 +17,26 @@
 
 typedef enum { L_ALREADY, L_ACQUIRED, L_NONE } RLOCK;
 
-static int __logc_close_pp __P((DB_LOGC *, u_int32_t));
-static int __logc_get_pp __P((DB_LOGC *, DB_LSN *, DBT *, u_int32_t));
-static int __logc_get_int __P((DB_LOGC *, DB_LSN *, DBT *, u_int32_t));
-static int __logc_hdrchk __P((DB_LOGC *, DB_LSN *, HDR *, int *));
-static int __logc_incursor __P((DB_LOGC *, DB_LSN *, HDR *, u_int8_t **));
+static int __logc_close_pp (DB_LOGC *, u_int32_t);
+static int __logc_get_pp (DB_LOGC *, DB_LSN *, DBT *, u_int32_t);
+static int __logc_get_int (DB_LOGC *, DB_LSN *, DBT *, u_int32_t);
+static int __logc_hdrchk (DB_LOGC *, DB_LSN *, HDR *, int *);
+static int __logc_incursor (DB_LOGC *, DB_LSN *, HDR *, u_int8_t **);
 static int __logc_inregion __P((DB_LOGC *,
 	       DB_LSN *, RLOCK *, DB_LSN *, HDR *, u_int8_t **, int *));
 static int __logc_io __P((DB_LOGC *,
 	       u_int32_t, u_int32_t, void *, size_t *, int *));
 static int __logc_ondisk __P((DB_LOGC *,
 	       DB_LSN *, DB_LSN *, u_int32_t, HDR *, u_int8_t **, int *));
-static int __logc_set_maxrec __P((DB_LOGC *, char *));
-static int __logc_shortread __P((DB_LOGC *, DB_LSN *, int));
-static int __logc_version_pp __P((DB_LOGC *, u_int32_t *, u_int32_t));
+static int __logc_set_maxrec (DB_LOGC *, char *);
+static int __logc_shortread (DB_LOGC *, DB_LSN *, int);
+static int __logc_version_pp (DB_LOGC *, u_int32_t *, u_int32_t);
 
 /*
  * __log_cursor_pp --
  *	ENV->log_cursor
  *
- * PUBLIC: int __log_cursor_pp __P((DB_ENV *, DB_LOGC **, u_int32_t));
+ * PUBLIC: int __log_cursor_pp (DB_ENV *, DB_LOGC **, u_int32_t);
  */
 int
 __log_cursor_pp(dbenv, logcp, flags)
@@ -67,7 +67,7 @@ __log_cursor_pp(dbenv, logcp, flags)
  * __log_cursor --
  *	Create a log cursor.
  *
- * PUBLIC: int __log_cursor __P((ENV *, DB_LOGC **));
+ * PUBLIC: int __log_cursor (ENV *, DB_LOGC **);
  */
 int
 __log_cursor(env, logcp)
@@ -130,7 +130,7 @@ __logc_close_pp(logc, flags)
  * __logc_close --
  *	DB_LOGC->close.
  *
- * PUBLIC: int __logc_close __P((DB_LOGC *));
+ * PUBLIC: int __logc_close (DB_LOGC *);
  */
 int
 __logc_close(logc)
@@ -183,7 +183,7 @@ __logc_version_pp(logc, versionp, flags)
  * __logc_version --
  *	DB_LOGC->version.
  *
- * PUBLIC: int __logc_version __P((DB_LOGC *, u_int32_t *));
+ * PUBLIC: int __logc_version (DB_LOGC *, u_int32_t *);
  */
 int
 __logc_version(logc, versionp)
@@ -284,7 +284,7 @@ __logc_get_pp(logc, alsn, dbt, flags)
  * __logc_get --
  *	DB_LOGC->get.
  *
- * PUBLIC: int __logc_get __P((DB_LOGC *, DB_LSN *, DBT *, u_int32_t));
+ * PUBLIC: int __logc_get (DB_LOGC *, DB_LSN *, DBT *, u_int32_t);
  */
 int
 __logc_get(logc, alsn, dbt, flags)
@@ -1055,7 +1055,7 @@ __logc_inregion(logc, lsn, rlockp, last_lsn, hdr, pp, need_cksump)
  * __log_hdrswap --
  *	Swap the bytes in a log header from machines with different endianness.
  *
- * PUBLIC: void __log_hdrswap __P((HDR *, int));
+ * PUBLIC: void __log_hdrswap (HDR *, int);
  */
 void
 __log_hdrswap(hdr, is_hmac)
@@ -1073,7 +1073,7 @@ __log_hdrswap(hdr, is_hmac)
  *	Swap the bytes in a log file persistent header from machines with
  *	different endianness.
  *
- * PUBLIC: void __log_persistswap __P((LOGP *));
+ * PUBLIC: void __log_persistswap (LOGP *);
  */
 void
 __log_persistswap(persist)

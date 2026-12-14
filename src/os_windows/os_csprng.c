@@ -24,7 +24,7 @@
  *	Returns 0 on success, or a non-zero error if the OS declines; callers
  *	MUST handle failure rather than silently falling back to a weak source.
  *
- * PUBLIC: int __os_csprng __P((ENV *, void *, size_t));
+ * PUBLIC: int __os_csprng (ENV *, void *, size_t);
  */
 int
 __os_csprng(env, buf, len)

@@ -10,16 +10,16 @@
 
 #include "db_int.h"
 
-static db_timeout_t __repmgr_compute_response_time __P((ENV *));
-static int __repmgr_elect __P((ENV *, u_int32_t, db_timespec *));
-static int __repmgr_elect_main __P((ENV *, REPMGR_RUNNABLE *));
-static void *__repmgr_elect_thread __P((void *));
-static int send_membership __P((ENV *));
+static db_timeout_t __repmgr_compute_response_time (ENV *);
+static int __repmgr_elect (ENV *, u_int32_t, db_timespec *);
+static int __repmgr_elect_main (ENV *, REPMGR_RUNNABLE *);
+static void *__repmgr_elect_thread (void *);
+static int send_membership (ENV *);
 
 /*
  * Starts an election thread.
  *
- * PUBLIC: int __repmgr_init_election __P((ENV *, u_int32_t));
+ * PUBLIC: int __repmgr_init_election (ENV *, u_int32_t);
  *
  * !!!
  * Caller must hold mutex.
@@ -534,7 +534,7 @@ out:
 /*
  * Becomes master after we've won an election, if we can.
  *
- * PUBLIC: int __repmgr_claim_victory __P((ENV *));
+ * PUBLIC: int __repmgr_claim_victory (ENV *);
  */
 int
 __repmgr_claim_victory(env)
@@ -556,7 +556,7 @@ __repmgr_claim_victory(env)
  * in a state where we need an election (i.e., we would have started one
  * previously if elections hadn't been turned off), and if so start one.
  *
- * PUBLIC: int __repmgr_turn_on_elections __P((ENV *));
+ * PUBLIC: int __repmgr_turn_on_elections (ENV *);
  */
 int
 __repmgr_turn_on_elections(env)

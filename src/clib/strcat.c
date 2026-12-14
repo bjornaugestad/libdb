@@ -39,7 +39,7 @@
  * strcat --
  *
  * PUBLIC: #ifndef HAVE_STRCAT
- * PUBLIC: char *strcat __P((char *, const char *));
+ * PUBLIC: char *strcat (char *, const char *);
  * PUBLIC: #endif
  */
 char *

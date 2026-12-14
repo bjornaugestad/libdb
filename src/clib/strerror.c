@@ -78,7 +78,7 @@
  *	Return the string associated with an errno.
  *
  * PUBLIC: #ifndef HAVE_STRERROR
- * PUBLIC: char *strerror __P((int));
+ * PUBLIC: char *strerror (int);
  * PUBLIC: #endif
  */
 char *

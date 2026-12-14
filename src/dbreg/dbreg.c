@@ -14,9 +14,9 @@
 #include "dbinc/txn.h"
 #include "dbinc/db_am.h"
 
-static int __dbreg_push_id __P((ENV *, int32_t));
-static int __dbreg_pop_id __P((ENV *, int32_t *));
-static int __dbreg_pluck_id __P((ENV *, int32_t));
+static int __dbreg_push_id (ENV *, int32_t);
+static int __dbreg_pop_id (ENV *, int32_t *);
+static int __dbreg_pluck_id (ENV *, int32_t);
 
 /*
  * The dbreg subsystem, as its name implies, registers database handles so
@@ -83,7 +83,7 @@ static int __dbreg_pluck_id __P((ENV *, int32_t));
  * allocate a id for it later.  (This happens when the handle is on a
  * replication client that later becomes a master.)
  *
- * PUBLIC: int __dbreg_setup __P((DB *, const char *, const char *, u_int32_t));
+ * PUBLIC: int __dbreg_setup (DB *, const char *, const char *, u_int32_t);
  */
 int
 __dbreg_setup(dbp, fname, dname, create_txnid)
@@ -189,7 +189,7 @@ err:	LOG_SYSTEM_UNLOCK(env);
  *	Destroy a DB handle's FNAME struct.  This is only called when closing
  * the DB.
  *
- * PUBLIC: int __dbreg_teardown __P((DB *));
+ * PUBLIC: int __dbreg_teardown (DB *);
  */
 int
 __dbreg_teardown(dbp)
@@ -217,7 +217,7 @@ __dbreg_teardown(dbp)
  * __dbreg_teardown_int --
  *	Destroy an FNAME struct.
  *
- * PUBLIC: int __dbreg_teardown_int __P((ENV *, FNAME *));
+ * PUBLIC: int __dbreg_teardown_int (ENV *, FNAME *);
  */
 int
 __dbreg_teardown_int(env, fnp)
@@ -260,7 +260,7 @@ __dbreg_teardown_int(env, fnp)
  *	Used as a wrapper to acquire the mutex and
  *	only set the id on success.
  *
- * PUBLIC: int __dbreg_new_id __P((DB *, DB_TXN *));
+ * PUBLIC: int __dbreg_new_id (DB *, DB_TXN *);
  */
 int
 __dbreg_new_id(dbp, txn)
@@ -297,7 +297,7 @@ __dbreg_new_id(dbp, txn)
  *	Assume the caller holds the mtx_filelist locked.  Assume the
  *	caller will set the fnp->id field with the id we return.
  *
- * PUBLIC: int __dbreg_get_id __P((DB *, DB_TXN *, int32_t *));
+ * PUBLIC: int __dbreg_get_id (DB *, DB_TXN *, int32_t *);
  */
 int
 __dbreg_get_id(dbp, txn, idp)
@@ -376,7 +376,7 @@ err:
  * __dbreg_assign_id --
  *	Assign a particular dbreg id to this database handle.
  *
- * PUBLIC: int __dbreg_assign_id __P((DB *, int32_t, int));
+ * PUBLIC: int __dbreg_assign_id (DB *, int32_t, int);
  */
 int
 __dbreg_assign_id(dbp, id, deleted)
@@ -474,7 +474,7 @@ err:	MUTEX_UNLOCK(env, lp->mtx_filelist);
  *	Take a log id away from a dbp, in preparation for closing it,
  *	but without logging the close.
  *
- * PUBLIC: int __dbreg_revoke_id __P((DB *, int, int32_t));
+ * PUBLIC: int __dbreg_revoke_id (DB *, int, int32_t);
  */
 int
 __dbreg_revoke_id(dbp, have_lock, force_id)
@@ -508,7 +508,7 @@ __dbreg_revoke_id(dbp, have_lock, force_id)
  *	the close.
  *
  * PUBLIC: int __dbreg_revoke_id_int
- * PUBLIC:     __P((ENV *, FNAME *, int, int, int32_t));
+ * PUBLIC:     (ENV *, FNAME *, int, int, int32_t);
  */
 int
 __dbreg_revoke_id_int(env, fnp, have_lock, push, force_id)
@@ -571,7 +571,7 @@ __dbreg_revoke_id_int(env, fnp, have_lock, push, force_id)
  *	Take a dbreg id away from a dbp that we're closing, and log
  * the unregistry if the refcount goes to 0.
  *
- * PUBLIC: int __dbreg_close_id __P((DB *, DB_TXN *, u_int32_t));
+ * PUBLIC: int __dbreg_close_id (DB *, DB_TXN *, u_int32_t);
  */
 int
 __dbreg_close_id(dbp, txn, op)
@@ -647,7 +647,7 @@ no_log:
  *	Close down a dbreg id and log the unregistry.  This is called only
  * when a transaction has the last ref to the fname.
  *
- * PUBLIC: int __dbreg_close_id_int __P((ENV *, FNAME *, u_int32_t, int));
+ * PUBLIC: int __dbreg_close_id_int (ENV *, FNAME *, u_int32_t, int);
  */
 int
 __dbreg_close_id_int(env, fnp, op, locked)
@@ -696,7 +696,7 @@ err:	if (!locked)
  * out or, if there are pending transactions, just remove the mutex which
  * will get discarded later.
  *
- * PUBLIC: int __dbreg_failchk __P((ENV *));
+ * PUBLIC: int __dbreg_failchk (ENV *);
  */
 int
 __dbreg_failchk(env)
@@ -941,7 +941,7 @@ __dbreg_pluck_id(env, id)
  * This is a routine exported that will log a complete dbregister
  * record that will allow for both recovery and replication.
  *
- * PUBLIC: int __dbreg_log_id __P((DB *, DB_TXN *, int32_t, int));
+ * PUBLIC: int __dbreg_log_id (DB *, DB_TXN *, int32_t, int);
  */
 int
 __dbreg_log_id(dbp, txn, id, needlock)

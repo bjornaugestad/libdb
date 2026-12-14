@@ -49,10 +49,10 @@ struct io_info {
 	DWORD nevents;
 };
 
-static int allocate_wait_slot __P((ENV *, int *, COND_WAITERS_TABLE *));
-static void free_wait_slot __P((ENV *, int, COND_WAITERS_TABLE *));
-static int handle_completion __P((ENV *, REPMGR_CONNECTION *));
-static int prepare_io __P((ENV *, REPMGR_CONNECTION *, void *));
+static int allocate_wait_slot (ENV *, int *, COND_WAITERS_TABLE *);
+static void free_wait_slot (ENV *, int, COND_WAITERS_TABLE *);
+static int handle_completion (ENV *, REPMGR_CONNECTION *);
+static int prepare_io (ENV *, REPMGR_CONNECTION *, void *);
 
 int
 __repmgr_thread_start(env, runnable)

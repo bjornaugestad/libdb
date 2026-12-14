@@ -71,7 +71,7 @@ err:	if (hcp->hdr != NULL)
  *	Reclaim the pages from a subdatabase and return them to the
  * parent free list.
  *
- * PUBLIC: int __ham_truncate __P((DBC *, u_int32_t *));
+ * PUBLIC: int __ham_truncate (DBC *, u_int32_t *);
  */
 int
 __ham_truncate(dbc, countp)

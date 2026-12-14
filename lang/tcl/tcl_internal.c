@@ -74,7 +74,7 @@ _NewInfo(interp, anyp, name, type)
 }
 
 /*
- * PUBLIC: void *_NameToPtr __P((CONST char *));
+ * PUBLIC: void *_NameToPtr (CONST char *);
  */
 void	*
 _NameToPtr(name)
@@ -89,7 +89,7 @@ _NameToPtr(name)
 }
 
 /*
- * PUBLIC: DBTCL_INFO *_PtrToInfo __P((CONST void *));
+ * PUBLIC: DBTCL_INFO *_PtrToInfo (CONST void *);
  */
 DBTCL_INFO *
 _PtrToInfo(ptr)
@@ -104,7 +104,7 @@ _PtrToInfo(ptr)
 }
 
 /*
- * PUBLIC: DBTCL_INFO *_NameToInfo __P((CONST char *));
+ * PUBLIC: DBTCL_INFO *_NameToInfo (CONST char *);
  */
 DBTCL_INFO *
 _NameToInfo(name)
@@ -121,7 +121,7 @@ _NameToInfo(name)
 }
 
 /*
- * PUBLIC: void  _SetInfoData __P((DBTCL_INFO *, void *));
+ * PUBLIC: void  _SetInfoData (DBTCL_INFO *, void *);
  */
 void
 _SetInfoData(p, data)
@@ -135,7 +135,7 @@ _SetInfoData(p, data)
 }
 
 /*
- * PUBLIC: void  _DeleteInfo __P((DBTCL_INFO *));
+ * PUBLIC: void  _DeleteInfo (DBTCL_INFO *);
  */
 void
 _DeleteInfo(p)
@@ -213,7 +213,7 @@ _SetListElem(interp, list, elem1, e1cnt, elem2, e2cnt)
 }
 
 /*
- * PUBLIC: int _SetListElemInt __P((Tcl_Interp *, Tcl_Obj *, void *, long));
+ * PUBLIC: int _SetListElemInt (Tcl_Interp *, Tcl_Obj *, void *, long);
  */
 int
 _SetListElemInt(interp, list, elem1, elem2)
@@ -463,7 +463,7 @@ _SetMultiList(interp, list, key, data, type, flag, dbc)
 	return (result);
 }
 /*
- * PUBLIC: int _GetGlobPrefix __P((char *, char **));
+ * PUBLIC: int _GetGlobPrefix (char *, char **);
  */
 int
 _GetGlobPrefix(pattern, prefix)
@@ -494,7 +494,7 @@ _GetGlobPrefix(pattern, prefix)
 }
 
 /*
- * PUBLIC: int _ReturnSetup __P((Tcl_Interp *, int, int, char *));
+ * PUBLIC: int _ReturnSetup (Tcl_Interp *, int, int, char *);
  */
 int
 _ReturnSetup(interp, ret, ok, errmsg)
@@ -531,7 +531,7 @@ _ReturnSetup(interp, ret, ok, errmsg)
 }
 
 /*
- * PUBLIC: int _ErrorSetup __P((Tcl_Interp *, int, char *));
+ * PUBLIC: int _ErrorSetup (Tcl_Interp *, int, char *);
  */
 int
 _ErrorSetup(interp, ret, errmsg)
@@ -545,7 +545,7 @@ _ErrorSetup(interp, ret, errmsg)
 }
 
 /*
- * PUBLIC: void _ErrorFunc __P((const DB_ENV *, CONST char *, const char *));
+ * PUBLIC: void _ErrorFunc (const DB_ENV *, CONST char *, const char *);
  */
 void
 _ErrorFunc(dbenv, pfx, msg)
@@ -585,7 +585,7 @@ _ErrorFunc(dbenv, pfx, msg)
 #ifdef CONFIG_TEST
 /*
  * PUBLIC: #ifdef CONFIG_TEST 
- * PUBLIC: void _EventFunc __P((DB_ENV *, u_int32_t, void *));
+ * PUBLIC: void _EventFunc (DB_ENV *, u_int32_t, void *);
  * PUBLIC: #endif
  */
 void
@@ -686,7 +686,7 @@ _EventFunc(dbenv, event, info)
 #define	INVALID_LSNMSG "Invalid LSN with %d parts. Should have 2.\n"
 
 /*
- * PUBLIC: int _GetLsn __P((Tcl_Interp *, Tcl_Obj *, DB_LSN *));
+ * PUBLIC: int _GetLsn (Tcl_Interp *, Tcl_Obj *, DB_LSN *);
  */
 int
 _GetLsn(interp, obj, lsn)
@@ -720,7 +720,7 @@ _GetLsn(interp, obj, lsn)
 #define	INVALID_RIDMSG "Invalid RID with %d parts. Should have 2.\n"
 
 /*
- * PUBLIC: int _GetRid __P((Tcl_Interp *, Tcl_Obj *, DB_HEAP_RID *));
+ * PUBLIC: int _GetRid (Tcl_Interp *, Tcl_Obj *, DB_HEAP_RID *);
  */
 int
 _GetRid(interp, obj, rid)
@@ -764,7 +764,7 @@ _GetRid(interp, obj, rid)
  * bounds check.  It's essentially Tcl_GetUnsignedIntFromObj, which
  * unfortunately doesn't exist.
  *
- * PUBLIC: int _GetUInt32 __P((Tcl_Interp *, Tcl_Obj *, u_int32_t *));
+ * PUBLIC: int _GetUInt32 (Tcl_Interp *, Tcl_Obj *, u_int32_t *);
  */
 int
 _GetUInt32(interp, obj, resp)
@@ -797,7 +797,7 @@ _GetUInt32(interp, obj, resp)
  *	Get a new Tcl object, containing a list of the string values
  * associated with a particular set of flag values.
  *
- * PUBLIC: Tcl_Obj *_GetFlagsList __P((Tcl_Interp *, u_int32_t, const FN *));
+ * PUBLIC: Tcl_Obj *_GetFlagsList (Tcl_Interp *, u_int32_t, const FN *);
  */
 Tcl_Obj *
 _GetFlagsList(interp, flags, fnp)
@@ -842,7 +842,7 @@ _GetFlagsList(interp, flags, fnp)
 int __debug_stop, __debug_on, __debug_print, __debug_test;
 
 /*
- * PUBLIC: void _debug_check  __P((void));
+ * PUBLIC: void _debug_check  (void);
  */
 void
 _debug_check()

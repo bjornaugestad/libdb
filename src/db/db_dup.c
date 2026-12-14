@@ -19,7 +19,7 @@
  * __db_ditem_nolog --
  *	Remove an item from a page without affecting its recoverability.
  *
- * PUBLIC:  int __db_ditem_nolog __P((DBC *, PAGE *, u_int32_t, u_int32_t));
+ * PUBLIC:  int __db_ditem_nolog (DBC *, PAGE *, u_int32_t, u_int32_t);
  */
 int
 __db_ditem_nolog(dbc, pagep, indx, nbytes)
@@ -74,7 +74,7 @@ __db_ditem_nolog(dbc, pagep, indx, nbytes)
  * __db_ditem --
  *	Remove an item from a page, logging it if enabled.
  *
- * PUBLIC:  int __db_ditem __P((DBC *, PAGE *, u_int32_t, u_int32_t));
+ * PUBLIC:  int __db_ditem (DBC *, PAGE *, u_int32_t, u_int32_t);
  */
 int
 __db_ditem(dbc, pagep, indx, nbytes)
@@ -106,7 +106,7 @@ __db_ditem(dbc, pagep, indx, nbytes)
  *	Put an item on a page without logging.
  *
  * PUBLIC: int __db_pitem_nolog
- * PUBLIC:     __P((DBC *, PAGE *, u_int32_t, u_int32_t, DBT *, DBT *));
+ * PUBLIC:     (DBC *, PAGE *, u_int32_t, u_int32_t, DBT *, DBT *);
  */
 int
 __db_pitem_nolog(dbc, pagep, indx, nbytes, hdr, data)
@@ -162,7 +162,7 @@ __db_pitem_nolog(dbc, pagep, indx, nbytes, hdr, data)
  *	Put an item on a page.
  *
  * PUBLIC: int __db_pitem
- * PUBLIC:     __P((DBC *, PAGE *, u_int32_t, u_int32_t, DBT *, DBT *));
+ * PUBLIC:     (DBC *, PAGE *, u_int32_t, u_int32_t, DBT *, DBT *);
  */
 int
 __db_pitem(dbc, pagep, indx, nbytes, hdr, data)

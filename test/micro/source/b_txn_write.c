@@ -7,7 +7,7 @@
  */
 #include "bench.h"
 
-static int usage __P((void));
+static int usage (void);
 
 #ifdef DB_INIT_REP
 static int b_txn_write_send __P((DB_ENV *,

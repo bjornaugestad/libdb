@@ -24,7 +24,7 @@ void *bsearch(key, base, nmemb, size, cmp)
 	const void *base;
 	size_t nmemb;
 	size_t size;
-	int (*cmp) __P((const void *, const void *));
+	int (*cmp) (const void *, const void *);
 {
 	size_t i;
 

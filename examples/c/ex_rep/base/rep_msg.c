@@ -16,10 +16,9 @@
 
 #include "rep_base.h"
 
-static int   connect_site __P((DB_ENV *, machtab_t *,
-		 const char *, repsite_t *, int *, thread_t *));
-static void *elect_thread __P((void *));
-static void *hm_loop __P((void *));
+static int   connect_site (DB_ENV *, machtab_t *, const char *, repsite_t *, int *, thread_t *);
+static void *elect_thread (void *);
+static void *hm_loop (void *);
 
 typedef struct {
 	DB_ENV *dbenv;

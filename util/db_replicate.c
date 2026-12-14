@@ -15,7 +15,7 @@ static const char copyright[] =
     "Copyright (c) 2010, 2013 Oracle and/or its affiliates.  All rights reserved.\n";
 #endif
 
-int	 main __P((int, char *[]));
+int	 main (int, char *[]);
 
 #ifndef HAVE_REPLICATION_THREADS
 int
@@ -31,11 +31,11 @@ main(argc, argv)
 }
 #else
 
-static int	usage __P((void));
-static int	version_check __P((void));
-static void	event_callback __P((DB_ENV *, u_int32_t, void *));
-static int	db_replicate_logmsg __P((DB_ENV *, const char *));
-static void	prog_close __P((DB_ENV *, int));
+static int	usage (void);
+static int	version_check (void);
+static void	event_callback (DB_ENV *, u_int32_t, void *);
+static int	db_replicate_logmsg (DB_ENV *, const char *);
+static void	prog_close (DB_ENV *, int);
 
 /* * Buffer for logging messages.  */
 #define	MSG_SIZE	256

@@ -53,7 +53,7 @@
  * __bam_ditem --
  *	Delete one or more entries from a page.
  *
- * PUBLIC: int __bam_ditem __P((DBC *, PAGE *, u_int32_t));
+ * PUBLIC: int __bam_ditem (DBC *, PAGE *, u_int32_t);
  */
 int
 __bam_ditem(dbc, h, indx)
@@ -161,7 +161,7 @@ __bam_ditem(dbc, h, indx)
  * __bam_adjindx --
  *	Adjust an index on the page.
  *
- * PUBLIC: int __bam_adjindx __P((DBC *, PAGE *, u_int32_t, u_int32_t, int));
+ * PUBLIC: int __bam_adjindx (DBC *, PAGE *, u_int32_t, u_int32_t, int);
  */
 int
 __bam_adjindx(dbc, h, indx, indx_copy, is_insert)
@@ -207,7 +207,7 @@ __bam_adjindx(dbc, h, indx, indx_copy, is_insert)
  * __bam_dpages --
  *	Delete a set of locked pages.
  *
- * PUBLIC: int __bam_dpages __P((DBC *, int, int));
+ * PUBLIC: int __bam_dpages (DBC *, int, int);
  */
 int
 __bam_dpages(dbc, use_top, flags)
@@ -497,7 +497,7 @@ stop:			done = 1;
  *	at the start of a leaf page. 
  *
  *
- * PUBLIC: int __bam_pupdate __P((DBC *, PAGE *));
+ * PUBLIC: int __bam_pupdate (DBC *, PAGE *);
  */
 int
 __bam_pupdate(dbc, lpg)

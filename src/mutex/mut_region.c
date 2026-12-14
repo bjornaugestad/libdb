@@ -14,16 +14,16 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static db_size_t __mutex_align_size __P((ENV *));
-static int __mutex_region_init __P((ENV *, DB_MUTEXMGR *));
-static size_t __mutex_region_size __P((ENV *));
-static size_t __mutex_region_max __P((ENV *));
+static db_size_t __mutex_align_size (ENV *);
+static int __mutex_region_init (ENV *, DB_MUTEXMGR *);
+static size_t __mutex_region_size (ENV *);
+static size_t __mutex_region_max (ENV *);
 
 /*
  * __mutex_open --
  *	Open a mutex region.
  *
- * PUBLIC: int __mutex_open __P((ENV *, int));
+ * PUBLIC: int __mutex_open (ENV *, int);
  */
 int
 __mutex_open(env, create_ok)
@@ -276,7 +276,7 @@ __mutex_region_init(env, mtxmgr)
  * __mutex_env_refresh --
  *	Clean up after the mutex region on a close or failed open.
  *
- * PUBLIC: int __mutex_env_refresh __P((ENV *));
+ * PUBLIC: int __mutex_env_refresh (ENV *);
  */
 int
 __mutex_env_refresh(env)
@@ -393,7 +393,7 @@ __mutex_region_max(env)
  * __mutex_resource_return
  *	Return any system-allocated mutex resources to the system.
  *
- * PUBLIC: void __mutex_resource_return __P((ENV *, REGINFO *));
+ * PUBLIC: void __mutex_resource_return (ENV *, REGINFO *);
  */
 void
 __mutex_resource_return(env, infop)

@@ -23,7 +23,7 @@
  * __db_no_heap_am --
  *	Error when a Berkeley DB build doesn't include the access method.
  *
- * PUBLIC: int __db_no_heap_am __P((ENV *));
+ * PUBLIC: int __db_no_heap_am (ENV *);
  */
 int
 __db_no_heap_am(env)
@@ -238,7 +238,7 @@ __heap_salvage(dbp, vdp, pgno, h, handle, callback, flags)
 	db_pgno_t pgno;
 	PAGE *h;
 	void *handle;
-	int (*callback) __P((void *, const void *));
+	int (*callback) (void *, const void *);
 	u_int32_t flags;
 {
 	COMPQUIET(vdp, NULL);

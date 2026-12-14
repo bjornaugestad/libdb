@@ -46,15 +46,15 @@
 #include "dbinc/mp.h"
 #include "dbinc/btree.h"
 
-static int __bam_page __P((DBC *, EPG *, EPG *));
-static int __bam_psplit __P((DBC *, EPG *, PAGE *, PAGE *, db_indx_t *));
-static int __bam_root __P((DBC *, EPG *));
+static int __bam_page (DBC *, EPG *, EPG *);
+static int __bam_psplit (DBC *, EPG *, PAGE *, PAGE *, db_indx_t *);
+static int __bam_root (DBC *, EPG *);
 
 /*
  * __bam_split --
  *	Split a page.
  *
- * PUBLIC: int __bam_split __P((DBC *, void *, db_pgno_t *));
+ * PUBLIC: int __bam_split (DBC *, void *, db_pgno_t *);
  */
 int
 __bam_split(dbc, arg, root_pgnop)
@@ -590,7 +590,7 @@ err:	if (lp != NULL)
 /*
  * __bam_broot --
  *	Fix up the btree root page after it has been split.
- * PUBLIC: int __bam_broot __P((DBC *, PAGE *, u_int32_t, PAGE *, PAGE *));
+ * PUBLIC: int __bam_broot (DBC *, PAGE *, u_int32_t, PAGE *, PAGE *);
  */
 int
 __bam_broot(dbc, rootp, split, lp, rp)
@@ -731,7 +731,7 @@ err:	if (data.data != NULL && child_bo == NULL)
 /*
  * __ram_root --
  *	Fix up the recno root page after it has been split.
- * PUBLIC:  int __ram_root __P((DBC *, PAGE *, PAGE *, PAGE *));
+ * PUBLIC:  int __ram_root (DBC *, PAGE *, PAGE *, PAGE *);
  */
 int
 __ram_root(dbc, rootp, lp, rp)
@@ -798,7 +798,7 @@ __ram_root(dbc, rootp, lp, rp)
  *	though often rchild is a copy of parent[1].page.
  *
  * PUBLIC: int __bam_pinsert
- * PUBLIC:     __P((DBC *, EPG *, u_int32_t, PAGE *, PAGE *, int));
+ * PUBLIC:     (DBC *, EPG *, u_int32_t, PAGE *, PAGE *, int);
  */
 int
 __bam_pinsert(dbc, parent, split, lchild, rchild, flags)
@@ -820,8 +820,8 @@ __bam_pinsert(dbc, parent, split, lchild, rchild, flags)
 	RINTERNAL ri;
 	db_indx_t off;
 	db_recno_t nrecs;
-	size_t (*func) __P((DB *, const DBT *, const DBT *));
-	int (*pitem) __P((DBC *, PAGE *, u_int32_t, u_int32_t, DBT *, DBT *));
+	size_t (*func) (DB *, const DBT *, const DBT *);
+	int (*pitem) (DBC *, PAGE *, u_int32_t, u_int32_t, DBT *, DBT *);
 	u_int32_t n, nbytes, nksize, oldsize, size;
 	int ret;
 
@@ -1297,7 +1297,7 @@ sort:	splitp = off;
  * __bam_copy --
  *	Copy a set of records from one page to another.
  *
- * PUBLIC: int __bam_copy __P((DB *, PAGE *, PAGE *, u_int32_t, u_int32_t));
+ * PUBLIC: int __bam_copy (DB *, PAGE *, PAGE *, u_int32_t, u_int32_t);
  */
 int
 __bam_copy(dbp, pp, cp, nxt, stop)

@@ -22,19 +22,19 @@
 #endif
 
 #ifdef HAVE_MMAP
-static int __os_map __P((ENV *, char *, DB_FH *, size_t, int, int, void **));
+static int __os_map (ENV *, char *, DB_FH *, size_t, int, int, void **);
 #endif
 #ifdef HAVE_SHMGET
-static int __shm_mode __P((ENV *));
+static int __shm_mode (ENV *);
 #else
-static int __no_system_mem __P((ENV *));
+static int __no_system_mem (ENV *);
 #endif
 
 /*
  * __os_attach --
  *	Create/join a shared memory region.
  *
- * PUBLIC: int __os_attach __P((ENV *, REGINFO *, REGION *));
+ * PUBLIC: int __os_attach (ENV *, REGINFO *, REGION *);
  */
 int
 __os_attach(env, infop, rp)
@@ -245,7 +245,7 @@ __os_attach(env, infop, rp)
  * __os_detach --
  *	Detach from a shared memory region.
  *
- * PUBLIC: int __os_detach __P((ENV *, REGINFO *, int));
+ * PUBLIC: int __os_detach (ENV *, REGINFO *, int);
  */
 int
 __os_detach(env, infop, destroy)
@@ -335,7 +335,7 @@ __os_detach(env, infop, destroy)
  * __os_mapfile --
  *	Map in a shared memory file.
  *
- * PUBLIC: int __os_mapfile __P((ENV *, char *, DB_FH *, size_t, int, void **));
+ * PUBLIC: int __os_mapfile (ENV *, char *, DB_FH *, size_t, int, void **);
  */
 int
 __os_mapfile(env, path, fhp, len, is_rdonly, addrp)
@@ -378,7 +378,7 @@ __os_mapfile(env, path, fhp, len, is_rdonly, addrp)
  * __os_unmapfile --
  *	Unmap the shared memory file.
  *
- * PUBLIC: int __os_unmapfile __P((ENV *, void *, size_t));
+ * PUBLIC: int __os_unmapfile (ENV *, void *, size_t);
  */
 int
 __os_unmapfile(env, addr, len)

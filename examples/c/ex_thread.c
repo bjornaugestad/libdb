@@ -29,20 +29,20 @@ extern int getopt(int, char * const *, const char *);
  * NB: This application is written using POSIX 1003.1b-1993 pthreads
  * interfaces, which may not be portable to your system.
  */
-extern int sched_yield __P((void));		/* Pthread yield function. */
+extern int sched_yield (void);		/* Pthread yield function. */
 
-int	db_init __P((const char *));
-void   *deadlock __P((void *));
-void	fatal __P((const char *, int, int));
-void	onint __P((int));
-int	main __P((int, char *[]));
-int	reader __P((int));
-void	stats __P((void));
-void   *trickle __P((void *));
-void   *tstart __P((void *));
-int	usage __P((void));
-void	word __P((void));
-int	writer __P((int));
+int	db_init (const char *);
+void   *deadlock (void *);
+void	fatal (const char *, int, int);
+void	onint (int);
+int	main (int, char *[]);
+int	reader (int);
+void	stats (void);
+void   *trickle (void *);
+void   *tstart (void *);
+int	usage (void);
+void	word (void);
+int	writer (int);
 
 int	quit;					/* Interrupt handling flag. */
 

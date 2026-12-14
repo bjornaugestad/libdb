@@ -115,21 +115,21 @@ typedef enum {
 	TXN_OP_PREPARE
 } txnop_t;
 
-static int  __txn_abort_pp __P((DB_TXN *));
+static int  __txn_abort_pp (DB_TXN *);
 static int  __txn_applied __P((ENV *,
     DB_THREAD_INFO *, DB_COMMIT_INFO *, db_timeout_t));
-static void __txn_build_token __P((DB_TXN *, DB_LSN *));
-static int  __txn_begin_int __P((DB_TXN *));
-static int  __txn_close_cursors __P((DB_TXN *));
-static int  __txn_commit_pp __P((DB_TXN *, u_int32_t));
-static int  __txn_discard __P((DB_TXN *, u_int32_t));
+static void __txn_build_token (DB_TXN *, DB_LSN *);
+static int  __txn_begin_int (DB_TXN *);
+static int  __txn_close_cursors (DB_TXN *);
+static int  __txn_commit_pp (DB_TXN *, u_int32_t);
+static int  __txn_discard (DB_TXN *, u_int32_t);
 static int  __txn_dispatch_undo
-		__P((ENV *, DB_TXN *, DBT *, DB_LSN *, DB_TXNHEAD *));
-static int  __txn_end __P((DB_TXN *, int));
-static int  __txn_isvalid __P((const DB_TXN *, txnop_t));
-static int  __txn_undo __P((DB_TXN *));
-static int __txn_set_commit_token __P((DB_TXN *txn, DB_TXN_TOKEN *));
-static void __txn_set_txn_lsnp __P((DB_TXN *, DB_LSN **, DB_LSN **));
+		(ENV *, DB_TXN *, DBT *, DB_LSN *, DB_TXNHEAD *);
+static int  __txn_end (DB_TXN *, int);
+static int  __txn_isvalid (const DB_TXN *, txnop_t);
+static int  __txn_undo (DB_TXN *);
+static int __txn_set_commit_token (DB_TXN *txn, DB_TXN_TOKEN *);
+static void __txn_set_txn_lsnp (DB_TXN *, DB_LSN **, DB_LSN **);
 
 #define	TxnAlloc "Unable to allocate a transaction handle"
 
@@ -137,7 +137,7 @@ static void __txn_set_txn_lsnp __P((DB_TXN *, DB_LSN **, DB_LSN **));
  * __txn_begin_pp --
  *	ENV->txn_begin pre/post processing.
  *
- * PUBLIC: int __txn_begin_pp __P((DB_ENV *, DB_TXN *, DB_TXN **, u_int32_t));
+ * PUBLIC: int __txn_begin_pp (DB_ENV *, DB_TXN *, DB_TXN **, u_int32_t);
  */
 int
 __txn_begin_pp(dbenv, parent, txnpp, flags)
@@ -421,7 +421,7 @@ err:
  * __txn_recycle_id --
  *	Find a range of useable transaction ids.
  *
- * PUBLIC: int __txn_recycle_id __P((ENV *, int));
+ * PUBLIC: int __txn_recycle_id (ENV *, int);
  */
 int
 __txn_recycle_id(env, locked)
@@ -843,7 +843,7 @@ __txn_commit_pp(txn, flags)
  * __txn_commit --
  *	Commit a transaction.
  *
- * PUBLIC: int __txn_commit __P((DB_TXN *, u_int32_t));
+ * PUBLIC: int __txn_commit (DB_TXN *, u_int32_t);
  */
 int
 __txn_commit(txn, flags)
@@ -1291,7 +1291,7 @@ __txn_abort_pp(txn)
  * __txn_abort --
  *	Abort a transaction.
  *
- * PUBLIC: int __txn_abort __P((DB_TXN *));
+ * PUBLIC: int __txn_abort (DB_TXN *);
  */
 int
 __txn_abort(txn)
@@ -1463,7 +1463,7 @@ __txn_discard(txn, flags)
  * __txn_discard --
  *	Free the per-process resources associated with this txn handle.
  *
- * PUBLIC: int __txn_discard_int __P((DB_TXN *, u_int32_t flags));
+ * PUBLIC: int __txn_discard_int (DB_TXN *, u_int32_t flags);
  */
 int
 __txn_discard_int(txn, flags)
@@ -1507,7 +1507,7 @@ __txn_discard_int(txn, flags)
  * __txn_prepare --
  *	Flush the log so a future commit is guaranteed to succeed.
  *
- * PUBLIC: int __txn_prepare __P((DB_TXN *, u_int8_t *));
+ * PUBLIC: int __txn_prepare (DB_TXN *, u_int8_t *);
  */
 int
 __txn_prepare(txn, gid)
@@ -1610,7 +1610,7 @@ err:	ENV_LEAVE(env, ip);
  * __txn_id --
  *	Return the transaction ID.
  *
- * PUBLIC: u_int32_t __txn_id __P((DB_TXN *));
+ * PUBLIC: u_int32_t __txn_id (DB_TXN *);
  */
 u_int32_t
 __txn_id(txn)
@@ -1623,7 +1623,7 @@ __txn_id(txn)
  * __txn_get_name --
  *	Get a descriptive string from a transaction.
  *
- * PUBLIC: int __txn_get_name __P((DB_TXN *, const char **));
+ * PUBLIC: int __txn_get_name (DB_TXN *, const char **);
  */
 int
 __txn_get_name(txn, namep)
@@ -1639,7 +1639,7 @@ __txn_get_name(txn, namep)
  * __txn_set_name --
  *	Set a descriptive string for a transaction.
  *
- * PUBLIC: int __txn_set_name __P((DB_TXN *, const char *));
+ * PUBLIC: int __txn_set_name (DB_TXN *, const char *);
  */
 int
 __txn_set_name(txn, name)
@@ -1702,7 +1702,7 @@ __txn_set_name(txn, name)
 /*
  * __txn_get_priority --
  *	Get a transaction's priority level
- * PUBLIC: int __txn_get_priority __P((DB_TXN *, u_int32_t *));
+ * PUBLIC: int __txn_get_priority (DB_TXN *, u_int32_t *);
  */
 int
 __txn_get_priority(txn, priorityp)
@@ -1719,7 +1719,7 @@ __txn_get_priority(txn, priorityp)
 /*
  * __txn_set_priority --
  *	Assign a transaction a priority level
- * PUBLIC: int __txn_set_priority __P((DB_TXN *, u_int32_t));
+ * PUBLIC: int __txn_set_priority (DB_TXN *, u_int32_t);
  */
 int
 __txn_set_priority(txn, priority)
@@ -1738,7 +1738,7 @@ __txn_set_priority(txn, priority)
 /*
  * __txn_set_timeout --
  *	ENV->set_txn_timeout.
- * PUBLIC: int  __txn_set_timeout __P((DB_TXN *, db_timeout_t, u_int32_t));
+ * PUBLIC: int  __txn_set_timeout (DB_TXN *, db_timeout_t, u_int32_t);
  */
 int
 __txn_set_timeout(txn, timeout, op)
@@ -2281,7 +2281,7 @@ err:	if (logc != NULL && (t_ret = __logc_close(logc)) != 0 && ret == 0)
  * __txn_activekids --
  *	Return if this transaction has any active children.
  *
- * PUBLIC: int __txn_activekids __P((ENV *, u_int32_t, DB_TXN *));
+ * PUBLIC: int __txn_activekids (ENV *, u_int32_t, DB_TXN *);
  */
 int
 __txn_activekids(env, rectype, txn)
@@ -2309,7 +2309,7 @@ __txn_activekids(env, rectype, txn)
  *	Force an abort record into the log if the commit record
  *	failed to get to disk.
  *
- * PUBLIC: int __txn_force_abort __P((ENV *, u_int8_t *));
+ * PUBLIC: int __txn_force_abort (ENV *, u_int8_t *);
  */
 int
 __txn_force_abort(env, buffer)
@@ -2376,7 +2376,7 @@ __txn_force_abort(env, buffer)
  *	middle of taking care of restored transactions.  If so, close the files
  *	we opened.
  *
- * PUBLIC: int __txn_preclose __P((ENV *));
+ * PUBLIC: int __txn_preclose (ENV *);
  */
 int
 __txn_preclose(env)
@@ -2416,7 +2416,7 @@ __txn_preclose(env)
  * __txn_reset --
  *	Reset the last txnid to its minimum value, and log the reset.
  *
- * PUBLIC: int __txn_reset __P((ENV *));
+ * PUBLIC: int __txn_reset (ENV *);
  */
 int
 __txn_reset(env)

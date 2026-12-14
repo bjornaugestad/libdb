@@ -39,7 +39,7 @@
  * strncmp --
  *
  * PUBLIC: #ifndef HAVE_STRNCMP
- * PUBLIC: int strncmp __P((const char *, const char *, size_t));
+ * PUBLIC: int strncmp (const char *, const char *, size_t);
  * PUBLIC: #endif
  */
 int

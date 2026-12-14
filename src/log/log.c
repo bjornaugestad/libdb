@@ -16,14 +16,14 @@
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 
-static int	__log_init __P((ENV *, DB_LOG *));
-static int	__log_recover __P((DB_LOG *));
+static int	__log_init (ENV *, DB_LOG *);
+static int	__log_recover (DB_LOG *);
 
 /*
  * __log_open --
  *	Internal version of log_open: only called from ENV->open.
  *
- * PUBLIC: int __log_open __P((ENV *));
+ * PUBLIC: int __log_open (ENV *);
  */
 int
 __log_open(env)
@@ -420,7 +420,7 @@ err:	if (logc != NULL)
  * the number of the first readable log file, else it will contain the number
  * of the last log file (which may be too old to read).
  *
- * PUBLIC: int __log_find __P((DB_LOG *, int, u_int32_t *, logfile_validity *));
+ * PUBLIC: int __log_find (DB_LOG *, int, u_int32_t *, logfile_validity *);
  */
 int
 __log_find(dblp, find_first, valp, statusp)
@@ -888,7 +888,7 @@ err:	if (fname != NULL)
  * __log_env_refresh --
  *	Clean up after the log system on a close or failed open.
  *
- * PUBLIC: int __log_env_refresh __P((ENV *));
+ * PUBLIC: int __log_env_refresh (ENV *);
  */
 int
 __log_env_refresh(env)
@@ -1012,7 +1012,7 @@ __log_env_refresh(env)
  * __log_get_cached_ckp_lsn --
  *	Retrieve any last checkpoint LSN that we may have found on startup.
  *
- * PUBLIC: int __log_get_cached_ckp_lsn __P((ENV *, DB_LSN *));
+ * PUBLIC: int __log_get_cached_ckp_lsn (ENV *, DB_LSN *);
  */
 int
 __log_get_cached_ckp_lsn(env, ckp_lsnp)
@@ -1036,7 +1036,7 @@ __log_get_cached_ckp_lsn(env, ckp_lsnp)
  * __log_region_mutex_count --
  *	Return the number of mutexes the log region will need.
  *
- * PUBLIC: u_int32_t __log_region_mutex_count __P((ENV *));
+ * PUBLIC: u_int32_t __log_region_mutex_count (ENV *);
  */
 u_int32_t
 __log_region_mutex_count(env)
@@ -1054,7 +1054,7 @@ __log_region_mutex_count(env)
  * __log_region_mutex_max --
  *	Return the number of additional mutexes the log region will need.
  *
- * PUBLIC: u_int32_t __log_region_mutex_max __P((ENV *));
+ * PUBLIC: u_int32_t __log_region_mutex_max (ENV *);
  */
 u_int32_t
 __log_region_mutex_max(env)
@@ -1079,7 +1079,7 @@ __log_region_mutex_max(env)
  *	detail structures  plus some space to hold thread handles
  *	and the beginning of the alloc region and anything we
  *	need for mutex system resource recording.
- * PUBLIC: size_t	__log_region_size __P((ENV *));
+ * PUBLIC: size_t	__log_region_size (ENV *);
  */
 size_t
 __log_region_size(env)
@@ -1104,7 +1104,7 @@ __log_region_size(env)
 /*
  * __log_region_max --
  *	Return the amount of extra memory to allocate for logging informaition.
- * PUBLIC: size_t	__log_region_max __P((ENV *));
+ * PUBLIC: size_t	__log_region_max (ENV *);
  */
 size_t
 __log_region_max(env)
@@ -1136,7 +1136,7 @@ __log_region_max(env)
  * record to be written). This is used in replication to discard records
  * in the log file that do not agree with the master.
  *
- * PUBLIC: int __log_vtruncate __P((ENV *, DB_LSN *, DB_LSN *, DB_LSN *));
+ * PUBLIC: int __log_vtruncate (ENV *, DB_LSN *, DB_LSN *, DB_LSN *);
  */
 int
 __log_vtruncate(env, lsn, ckplsn, trunclsn)
@@ -1234,7 +1234,7 @@ err:	LOG_SYSTEM_UNLOCK(env);
  *	Used by the replication system to identify if a client's logs are too
  *	old.
  *
- * PUBLIC: int __log_is_outdated __P((ENV *, u_int32_t, int *));
+ * PUBLIC: int __log_is_outdated (ENV *, u_int32_t, int *);
  */
 int
 __log_is_outdated(env, fnum, outdatedp)
@@ -1295,7 +1295,7 @@ out:	__os_free(env, name);
  * __log_zero --
  *	Zero out the tail of a log after a truncate.
  *
- * PUBLIC: int __log_zero __P((ENV *, DB_LSN *));
+ * PUBLIC: int __log_zero (ENV *, DB_LSN *);
  */
 int
 __log_zero(env, from_lsn)
@@ -1397,7 +1397,7 @@ err:	(void)__os_closehandle(env, dblp->lfhp);
  * __log_inmem_lsnoff --
  *	Find the offset in the buffer of a given LSN.
  *
- * PUBLIC: int __log_inmem_lsnoff __P((DB_LOG *, DB_LSN *, size_t *));
+ * PUBLIC: int __log_inmem_lsnoff (DB_LOG *, DB_LSN *, size_t *);
  */
 int
 __log_inmem_lsnoff(dblp, lsnp, offsetp)
@@ -1425,7 +1425,7 @@ __log_inmem_lsnoff(dblp, lsnp, offsetp)
  *	Records the offset of the beginning of a new file in the in-memory
  *	buffer.
  *
- * PUBLIC: int __log_inmem_newfile __P((DB_LOG *, u_int32_t));
+ * PUBLIC: int __log_inmem_newfile (DB_LOG *, u_int32_t);
  */
 int
 __log_inmem_newfile(dblp, file)
@@ -1499,7 +1499,7 @@ __log_inmem_newfile(dblp, file)
  *	and invalidate the region.
  *      Note: assumes that the region lock is held on entry.
  *
- * PUBLIC: int __log_inmem_chkspace __P((DB_LOG *, size_t));
+ * PUBLIC: int __log_inmem_chkspace (DB_LOG *, size_t);
  */
 int
 __log_inmem_chkspace(dblp, len)
@@ -1585,7 +1585,7 @@ __log_inmem_chkspace(dblp, len)
  *	Copies the given number of bytes from the buffer -- no checking.
  *      Note: assumes that the region lock is held on entry.
  *
- * PUBLIC: void __log_inmem_copyout __P((DB_LOG *, size_t, void *, size_t));
+ * PUBLIC: void __log_inmem_copyout (DB_LOG *, size_t, void *, size_t);
  */
 void
 __log_inmem_copyout(dblp, offset, buf, size)
@@ -1610,7 +1610,7 @@ __log_inmem_copyout(dblp, offset, buf, size)
  *	Copies the given number of bytes into the buffer -- no checking.
  *      Note: assumes that the region lock is held on entry.
  *
- * PUBLIC: void __log_inmem_copyin __P((DB_LOG *, size_t, void *, size_t));
+ * PUBLIC: void __log_inmem_copyin (DB_LOG *, size_t, void *, size_t);
  */
 void
 __log_inmem_copyin(dblp, offset, buf, size)
@@ -1637,7 +1637,7 @@ __log_inmem_copyin(dblp, offset, buf, size)
  *	shared memory region.  Called when region is initially created
  *	and when replication is starting up or finds a new master.
  *
- * PUBLIC: void __log_set_version __P((ENV *, u_int32_t));
+ * PUBLIC: void __log_set_version (ENV *, u_int32_t);
  */
 void
 __log_set_version(env, newver)
@@ -1665,7 +1665,7 @@ __log_set_version(env, newver)
  *	walk backward in the log files looking for the version of the
  *	most recent older log file.
  *
- * PUBLIC: int __log_get_oldversion __P((ENV *, u_int32_t *));
+ * PUBLIC: int __log_get_oldversion (ENV *, u_int32_t *);
  */
 int
 __log_get_oldversion(env, ver)

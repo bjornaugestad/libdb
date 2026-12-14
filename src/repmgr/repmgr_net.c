@@ -65,23 +65,23 @@ struct repmgr_permanence {
 };
 
 #ifdef	CONFIG_TEST
-static u_int fake_port __P((ENV *, u_int));
+static u_int fake_port (ENV *, u_int);
 #endif
-static int final_cleanup __P((ENV *, REPMGR_CONNECTION *, void *));
-static int flatten __P((ENV *, struct sending_msg *));
-static int got_acks __P((ENV *, void *));
+static int final_cleanup (ENV *, REPMGR_CONNECTION *, void *);
+static int flatten (ENV *, struct sending_msg *);
+static int got_acks (ENV *, void *);
 static int __repmgr_finish_connect
-    __P((ENV *, socket_t s, REPMGR_CONNECTION **));
-static int __repmgr_propose_version __P((ENV *, REPMGR_CONNECTION *));
-static int __repmgr_start_connect __P((ENV*, socket_t *, ADDRINFO *, int *));
+    (ENV *, socket_t s, REPMGR_CONNECTION **);
+static int __repmgr_propose_version (ENV *, REPMGR_CONNECTION *);
+static int __repmgr_start_connect (ENV*, socket_t *, ADDRINFO *, int *);
 static void setup_sending_msg __P((ENV *,
     struct sending_msg *, u_int8_t *, u_int, const DBT *, const DBT *));
 static int __repmgr_send_internal
-    __P((ENV *, REPMGR_CONNECTION *, struct sending_msg *, db_timeout_t));
+    (ENV *, REPMGR_CONNECTION *, struct sending_msg *, db_timeout_t);
 static int enqueue_msg
-    __P((ENV *, REPMGR_CONNECTION *, struct sending_msg *, size_t));
-static REPMGR_SITE *connected_site __P((ENV *, int));
-static REPMGR_SITE *__repmgr_find_available_peer __P((ENV *));
+    (ENV *, REPMGR_CONNECTION *, struct sending_msg *, size_t);
+static REPMGR_SITE *connected_site (ENV *, int);
+static REPMGR_SITE *__repmgr_find_available_peer (ENV *);
 static int send_connection __P((ENV *, u_int,
     REPMGR_CONNECTION *, struct sending_msg *, int *));
 
@@ -649,7 +649,7 @@ connected_site(env, eid)
  * Synchronize our list of sites with new information that has been added to the
  * list in the shared region.
  *
- * PUBLIC: int __repmgr_sync_siteaddr __P((ENV *));
+ * PUBLIC: int __repmgr_sync_siteaddr (ENV *);
  */
 int
 __repmgr_sync_siteaddr(env)
@@ -1193,7 +1193,7 @@ got_acks(env, context)
  *
  * Idempotent.
  *
- * PUBLIC: int __repmgr_bust_connection __P((ENV *, REPMGR_CONNECTION *));
+ * PUBLIC: int __repmgr_bust_connection (ENV *, REPMGR_CONNECTION *);
  *
  * !!!
  * Caller holds mutex.
@@ -1332,7 +1332,7 @@ out:
  * __repmgr_bust_connection.)  But sometimes we don't want to do the recovery
  * part; just the disabling part.
  *
- * PUBLIC: int __repmgr_disable_connection __P((ENV *, REPMGR_CONNECTION *));
+ * PUBLIC: int __repmgr_disable_connection (ENV *, REPMGR_CONNECTION *);
  */
 int
 __repmgr_disable_connection(env, conn)
@@ -1381,7 +1381,7 @@ __repmgr_disable_connection(env, conn)
 }
 
 /*
- * PUBLIC: int __repmgr_cleanup_defunct __P((ENV *, REPMGR_CONNECTION *));
+ * PUBLIC: int __repmgr_cleanup_defunct (ENV *, REPMGR_CONNECTION *);
  *
  * Caller should hold mutex, since we remove connection from main list.
  */
@@ -1404,7 +1404,7 @@ __repmgr_cleanup_defunct(env, conn)
 }
 
 /*
- * PUBLIC: int __repmgr_close_connection __P((ENV *, REPMGR_CONNECTION *));
+ * PUBLIC: int __repmgr_close_connection (ENV *, REPMGR_CONNECTION *);
  */
 int
 __repmgr_close_connection(env, conn)
@@ -1441,7 +1441,7 @@ __repmgr_close_connection(env, conn)
  * Decrements a connection's ref count; destroys the connection when the ref
  * count reaches zero.
  *
- * PUBLIC: int __repmgr_decr_conn_ref __P((ENV *, REPMGR_CONNECTION *));
+ * PUBLIC: int __repmgr_decr_conn_ref (ENV *, REPMGR_CONNECTION *);
  */
 int
 __repmgr_decr_conn_ref(env, conn)
@@ -1458,7 +1458,7 @@ __repmgr_decr_conn_ref(env, conn)
  * (This is a destructor, so it always must run to completion, and of course the
  * passed-in object no longer exists upon return.)
  *
- * PUBLIC: int __repmgr_destroy_conn __P((ENV *, REPMGR_CONNECTION *));
+ * PUBLIC: int __repmgr_destroy_conn (ENV *, REPMGR_CONNECTION *);
  *
  * Caller is responsible for holding mutex if necessary; we make no assumption
  * here, since we operate only on the given connection, in isolation.  (However,
@@ -1743,7 +1743,7 @@ __repmgr_getaddr(env, host, port, flags, result)
  * Initialize a socket for listening.  Sets a file descriptor for the socket,
  * ready for an accept() call in a thread that we're happy to let block.
  *
- * PUBLIC:  int __repmgr_listen __P((ENV *));
+ * PUBLIC:  int __repmgr_listen (ENV *);
  */
 int
 __repmgr_listen(env)
@@ -1829,7 +1829,7 @@ out:
 }
 
 /*
- * PUBLIC: int __repmgr_net_close __P((ENV *));
+ * PUBLIC: int __repmgr_net_close (ENV *);
  */
 int
 __repmgr_net_close(env)
@@ -1898,7 +1898,7 @@ final_cleanup(env, conn, unused)
 }
 
 /*
- * PUBLIC: void __repmgr_net_destroy __P((ENV *, DB_REP *));
+ * PUBLIC: void __repmgr_net_destroy (ENV *, DB_REP *);
  */
 void
 __repmgr_net_destroy(env, db_rep)

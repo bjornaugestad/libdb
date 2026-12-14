@@ -42,7 +42,7 @@
  *	Do strcmp(3) in a case-insensitive manner.
  *
  * PUBLIC: #ifndef HAVE_STRCASECMP
- * PUBLIC: int strcasecmp __P((const char *, const char *));
+ * PUBLIC: int strcasecmp (const char *, const char *);
  * PUBLIC: #endif
  */
 int
@@ -71,7 +71,7 @@ strcasecmp(s1, s2)
  *	Do strncmp(3) in a case-insensitive manner.
  *
  * PUBLIC: #ifndef HAVE_STRCASECMP
- * PUBLIC: int strncasecmp __P((const char *, const char *, size_t));
+ * PUBLIC: int strncasecmp (const char *, const char *, size_t);
  * PUBLIC: #endif
  */
 int

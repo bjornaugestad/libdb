@@ -17,10 +17,10 @@ typedef struct {
 	int		contentions;
 } threadinfo_t;
 
-static void *latch_threadmain __P((void *));
+static void *latch_threadmain (void *);
 #endif
 
-static int   time_latches __P((DB_ENV *, db_mutex_t, int));
+static int   time_latches (DB_ENV *, db_mutex_t, int);
 
 #define	LATCH_THREADS_MAX	100
 
@@ -38,7 +38,7 @@ static int   time_latches __P((DB_ENV *, db_mutex_t, int));
  * mutex lock call.
  */
 static int CurrentCounter = 0;
-static int   latch_usage __P((void));
+static int   latch_usage (void);
 
 static int
 latch_usage()

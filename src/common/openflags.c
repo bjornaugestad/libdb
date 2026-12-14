@@ -14,7 +14,7 @@
  * __db_openflags --
  *	Convert open(2) flags to DB flags.
  *
- * PUBLIC: u_int32_t __db_openflags __P((int));
+ * PUBLIC: u_int32_t __db_openflags (int);
  */
 u_int32_t
 __db_openflags(oflags)

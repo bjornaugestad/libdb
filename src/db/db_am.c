@@ -19,9 +19,9 @@
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
 
-static int __db_secondary_get __P((DB *, DB_TXN *, DBT *, DBT *, u_int32_t));
-static int __dbc_set_priority __P((DBC *, DB_CACHE_PRIORITY));
-static int __dbc_get_priority __P((DBC *, DB_CACHE_PRIORITY* ));
+static int __db_secondary_get (DB *, DB_TXN *, DBT *, DBT *, u_int32_t);
+static int __dbc_set_priority (DBC *, DB_CACHE_PRIORITY);
+static int __dbc_get_priority (DBC *, DB_CACHE_PRIORITY* );
 
 /*
  * __db_fname_cache --
@@ -57,7 +57,7 @@ __db_fname_cache()
  *	Derived from the thread id (not the process id, and not the optional
  *	DB_THREAD_INFO block) -- see DB_CURSOR_PART_PICK in db_am.h for why.
  *
- * PUBLIC: u_int32_t __db_cursor_part __P((DB *));
+ * PUBLIC: u_int32_t __db_cursor_part (DB *);
  */
 u_int32_t
 __db_cursor_part(dbp)
@@ -90,7 +90,7 @@ __db_cursor_part(dbp)
  *	cursor, else 0.  Used by the (non-hot) paths that must check for
  *	open cursors across all partitions.
  *
- * PUBLIC: int __db_cq_active_any __P((DB *));
+ * PUBLIC: int __db_cq_active_any (DB *);
  */
 int
 __db_cq_active_any(dbp)
@@ -881,7 +881,7 @@ err:	/* Discard the cursor. */
  * __db_sync --
  *	Flush the database cache.
  *
- * PUBLIC: int __db_sync __P((DB *));
+ * PUBLIC: int __db_sync (DB *);
  */
 int
 __db_sync(dbp)
@@ -929,7 +929,7 @@ __db_associate(dbp, ip, txn, sdbp, callback, flags)
 	DB *dbp, *sdbp;
 	DB_THREAD_INFO *ip;
 	DB_TXN *txn;
-	int (*callback) __P((DB *, const DBT *, const DBT *, DBT *));
+	int (*callback) (DB *, const DBT *, const DBT *, DBT *);
 	u_int32_t flags;
 {
 	DBC *pdbc, *sdbc;
@@ -1109,7 +1109,7 @@ __db_secondary_get(sdbp, txn, skey, data, flags)
  *	manage refcounting and make sure we don't close them underneath
  *	a primary that is updating.
  *
- * PUBLIC: int __db_secondary_close __P((DB *, u_int32_t));
+ * PUBLIC: int __db_secondary_close (DB *, u_int32_t);
  */
 int
 __db_secondary_close(sdbp, flags)

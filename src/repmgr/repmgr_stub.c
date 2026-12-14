@@ -15,7 +15,7 @@
  * If the library wasn't compiled with replication support, various routines
  * aren't available.  Stub them here, returning an appropriate error.
  */
-static int __db_norepmgr __P((DB_ENV *));
+static int __db_norepmgr (DB_ENV *);
 
 /*
  * __db_norepmgr --
@@ -32,7 +32,7 @@ __db_norepmgr(dbenv)
 
 /*
  * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_close __P((ENV *));
+ * PUBLIC: int __repmgr_close (ENV *);
  * PUBLIC: #endif
  */
 int
@@ -45,7 +45,7 @@ __repmgr_close(env)
 
 /*
  * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_get_ack_policy __P((DB_ENV *, int *));
+ * PUBLIC: int __repmgr_get_ack_policy (DB_ENV *, int *);
  * PUBLIC: #endif
  */
 int
@@ -59,7 +59,7 @@ __repmgr_get_ack_policy(dbenv, policy)
 
 /*
  * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_set_ack_policy __P((DB_ENV *, int));
+ * PUBLIC: int __repmgr_set_ack_policy (DB_ENV *, int);
  * PUBLIC: #endif
  */
 int
@@ -74,7 +74,7 @@ __repmgr_set_ack_policy(dbenv, policy)
 /*
  * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
  * PUBLIC: int __repmgr_site
- * PUBLIC:     __P((DB_ENV *, const char *, u_int, DB_SITE **, u_int32_t));
+ * PUBLIC:     (DB_ENV *, const char *, u_int, DB_SITE **, u_int32_t);
  * PUBLIC: #endif
  */
 int
@@ -94,7 +94,7 @@ __repmgr_site(dbenv, host, port, dbsitep, flags)
 
 /*
  * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_site_by_eid __P((DB_ENV *, int, DB_SITE **));
+ * PUBLIC: int __repmgr_site_by_eid (DB_ENV *, int, DB_SITE **);
  * PUBLIC: #endif
  */
 int
@@ -111,7 +111,7 @@ __repmgr_site_by_eid(dbenv, eid, dbsitep)
 /*
  * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
  * PUBLIC: int __repmgr_local_site
- * PUBLIC:     __P((DB_ENV *, DB_SITE **));
+ * PUBLIC:     (DB_ENV *, DB_SITE **);
  * PUBLIC: #endif
  */
 int
@@ -125,7 +125,7 @@ __repmgr_local_site(dbenv, dbsitep)
 
 /*
  * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_site_list __P((DB_ENV *, u_int *, DB_REPMGR_SITE **));
+ * PUBLIC: int __repmgr_site_list (DB_ENV *, u_int *, DB_REPMGR_SITE **);
  * PUBLIC: #endif
  */
 int
@@ -141,7 +141,7 @@ __repmgr_site_list(dbenv, countp, listp)
 
 /*
  * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_start __P((DB_ENV *, int, u_int32_t));
+ * PUBLIC: int __repmgr_start (DB_ENV *, int, u_int32_t);
  * PUBLIC: #endif
  */
 int
@@ -157,7 +157,7 @@ __repmgr_start(dbenv, nthreads, flags)
 
 /*
  * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_stat_pp __P((DB_ENV *, DB_REPMGR_STAT **, u_int32_t));
+ * PUBLIC: int __repmgr_stat_pp (DB_ENV *, DB_REPMGR_STAT **, u_int32_t);
  * PUBLIC: #endif
  */
 int
@@ -173,7 +173,7 @@ __repmgr_stat_pp(dbenv, statp, flags)
 
 /*
  * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_stat_print_pp __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int __repmgr_stat_print_pp (DB_ENV *, u_int32_t);
  * PUBLIC: #endif
  */
 int
@@ -187,7 +187,7 @@ __repmgr_stat_print_pp(dbenv, flags)
 
 /*
  * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_handle_event __P((ENV *, u_int32_t, void *));
+ * PUBLIC: int __repmgr_handle_event (ENV *, u_int32_t, void *);
  * PUBLIC: #endif
  */
 int
@@ -210,7 +210,7 @@ __repmgr_handle_event(env, event, info)
 
 /*
  * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_channel __P((DB_ENV *, int, DB_CHANNEL **, u_int32_t));
+ * PUBLIC: int __repmgr_channel (DB_ENV *, int, DB_CHANNEL **, u_int32_t);
  * PUBLIC: #endif
  */
 int
@@ -247,7 +247,7 @@ __repmgr_set_msg_dispatch(dbenv, dispatch, flags)
 
 /*
  * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_init_recover __P((ENV *, DB_DISTAB *));
+ * PUBLIC: int __repmgr_init_recover (ENV *, DB_DISTAB *);
  * PUBLIC: #endif
  */
 int

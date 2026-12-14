@@ -113,18 +113,18 @@ typedef struct {
 	DB *dbp;
 } GLOBAL;
 
-void *checkpoint_thread __P((void *));
-int create_env __P((const char *, DB_ENV **));
-int env_init __P((DB_ENV *, const char *));
-void event_callback __P((DB_ENV *, u_int32_t, void *));
-int finish_support_threads __P((thread_t *, thread_t *));
-void *log_archive_thread __P((void *));
-int open_dbp __P((DB_ENV *, int, DB **));
-int parse_cmd __P((char *));
-void print_cmdhelp __P(());
-void print_one __P((void *, u_int32_t, void *, u_int32_t, int));
-int print_stocks __P((DB *));
-int rep_setup __P((DB_ENV *, int, char **, SETUP_DATA *));
+void *checkpoint_thread (void *);
+int create_env (const char *, DB_ENV **);
+int env_init (DB_ENV *, const char *);
+void event_callback (DB_ENV *, u_int32_t, void *);
+int finish_support_threads (thread_t *, thread_t *);
+void *log_archive_thread (void *);
+int open_dbp (DB_ENV *, int, DB **);
+int parse_cmd (char *);
+void print_cmdhelp ();
+void print_one (void *, u_int32_t, void *, u_int32_t, int);
+int print_stocks (DB *);
+int rep_setup (DB_ENV *, int, char **, SETUP_DATA *);
 int start_support_threads __P((DB_ENV *, GLOBAL *, thread_t *,
     thread_t *));
-void usage __P((const char *));
+void usage (const char *);

@@ -14,16 +14,16 @@
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
 
-static int __absname __P((ENV *, char *, char *, char **));
-static int __build_data __P((ENV *, char *, char ***));
-static int __cmpfunc __P((const void *, const void *));
-static int __usermem __P((ENV *, char ***));
+static int __absname (ENV *, char *, char *, char **);
+static int __build_data (ENV *, char *, char ***);
+static int __cmpfunc (const void *, const void *);
+static int __usermem (ENV *, char ***);
 
 /*
  * __log_archive_pp --
  *	ENV->log_archive pre/post processing.
  *
- * PUBLIC: int __log_archive_pp __P((DB_ENV *, char **[], u_int32_t));
+ * PUBLIC: int __log_archive_pp (DB_ENV *, char **[], u_int32_t);
  */
 int
 __log_archive_pp(dbenv, listp, flags)
@@ -64,7 +64,7 @@ __log_archive_pp(dbenv, listp, flags)
 /*
  * __log_archive --
  *	ENV->log_archive.  Internal.
- * PUBLIC: int __log_archive __P((ENV *, char **[], u_int32_t));
+ * PUBLIC: int __log_archive (ENV *, char **[], u_int32_t);
  */
 int
 __log_archive(env, listp, flags)
@@ -269,7 +269,7 @@ err:		if (array != NULL) {
  * __log_get_stable_lsn --
  *	Get the stable lsn based on where checkpoints are.
  *
- * PUBLIC: int __log_get_stable_lsn __P((ENV *, DB_LSN *, int));
+ * PUBLIC: int __log_get_stable_lsn (ENV *, DB_LSN *, int);
  */
 int
 __log_get_stable_lsn(env, stable_lsn, group_wide)
@@ -347,7 +347,7 @@ err:
  * __log_autoremove --
  *	Delete any non-essential log files.
  *
- * PUBLIC: void __log_autoremove __P((ENV *));
+ * PUBLIC: void __log_autoremove (ENV *);
  */
 void
 __log_autoremove(env)

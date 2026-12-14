@@ -14,7 +14,7 @@
  * isspace --
  *
  * PUBLIC: #ifndef HAVE_ISSPACE
- * PUBLIC: int isspace __P((int));
+ * PUBLIC: int isspace (int);
  * PUBLIC: #endif
  */
 int

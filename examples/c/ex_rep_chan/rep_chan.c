@@ -18,18 +18,18 @@
 
 #include "rep_chan.h"
 
-static int doloop __P((DB_ENV *, GLOBAL *));
+static int doloop (DB_ENV *, GLOBAL *);
 static void get_op __P((DB_ENV *, DB_CHANNEL *, GLOBAL *, DBT *,
     u_int32_t));
-static int master_op __P((DB_ENV *, GLOBAL *, int, DBT *, int));
+static int master_op (DB_ENV *, GLOBAL *, int, DBT *, int);
 static void operation_dispatch __P((DB_ENV *, DB_CHANNEL *, DBT *,
     u_int32_t, u_int32_t));
-static int parse_input __P((char *, int *, DBT *, int *));
-static int process_reply __P((DB_ENV *, int, DBT *));
+static int parse_input (char *, int *, DBT *, int *);
+static int process_reply (DB_ENV *, int, DBT *);
 static void put_op __P((DB_ENV *, DB_CHANNEL *, int, GLOBAL *, DBT *,
     u_int32_t));
-static void send_error_reply __P((DB_CHANNEL *, int));
-static void send_reply __P((DB_CHANNEL *, DBT *, int));
+static void send_error_reply (DB_CHANNEL *, int);
+static void send_reply (DB_CHANNEL *, DBT *, int);
 
 const char *progname = "ex_rep_chan";
 

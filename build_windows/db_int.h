@@ -135,7 +135,7 @@ typedef struct __lv_timestamp_info VRFY_TIMESTAMP_INFO;
  * TXNINFO_HANDLER --
  *	Callback function pointer type for __iterate_txninfo.
  */
-typedef int (*TXNINFO_HANDLER) __P((DB_LOG_VRFY_INFO *, VRFY_TXN_INFO *, void *));
+typedef int (*TXNINFO_HANDLER) (DB_LOG_VRFY_INFO *, VRFY_TXN_INFO *, void *);
 
 typedef SH_TAILQ_HEAD(__hash_head) DB_HASHTAB;
 
@@ -753,10 +753,10 @@ typedef struct __flag_map {
 } FLAG_MAP;
 
 typedef struct __db_backup_handle {
-	int	(*open) __P((DB_ENV *, const char *, const char *, void **));
+	int	(*open) (DB_ENV *, const char *, const char *, void **);
 	int	(*write) __P((DB_ENV *,
 		    u_int32_t, u_int32_t, u_int32_t, u_int8_t *, void *));
-	int	(*close) __P((DB_ENV *, const char *, void *));
+	int	(*close) (DB_ENV *, const char *, void *);
 	u_int32_t	size;
 	u_int32_t	read_count;
 	u_int32_t	read_sleep;
@@ -851,7 +851,7 @@ struct __env {
 #define	DB_USERCOPY_GETDATA	0x0001
 #define	DB_USERCOPY_SETDATA	0x0002
 	int (*dbt_usercopy)
-	    __P((DBT *, u_int32_t, void *, u_int32_t, u_int32_t));
+	    (DBT *, u_int32_t, void *, u_int32_t, u_int32_t);
 
 	int (*log_verify_wrap) __P((ENV *, const char *, u_int32_t,
 	    const char *, const char *, time_t, time_t, u_int32_t,  u_int32_t,

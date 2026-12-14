@@ -64,7 +64,7 @@ char	*optarg;		/* argument associated with option */
  *	Parse argc/argv argument vector.
  *
  * PUBLIC: #ifndef HAVE_GETOPT
- * PUBLIC: int getopt __P((int, char * const *, const char *));
+ * PUBLIC: int getopt (int, char * const *, const char *);
  * PUBLIC: #endif
  */
 int

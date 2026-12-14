@@ -39,39 +39,39 @@ typedef struct {
  * Function that performs any desired processing on a single file, as part of
  * the traversal of a list of database files, such as with internal init.
  */
-typedef int (FILE_WALK_FN) __P((ENV *, __rep_fileinfo_args *, void *));
+typedef int (FILE_WALK_FN) (ENV *, __rep_fileinfo_args *, void *);
 
 static FILE_WALK_FN __rep_check_uid;
-static int __rep_clean_interrupted __P((ENV *));
+static int __rep_clean_interrupted (ENV *);
 static FILE_WALK_FN __rep_cleanup_nimdbs;
 static int __rep_filedone __P((ENV *, DB_THREAD_INFO *ip, int,
      REP *, __rep_fileinfo_args *, u_int32_t));
-static int __rep_find_dbs __P((ENV *, FILE_LIST_CTX *));
+static int __rep_find_dbs (ENV *, FILE_LIST_CTX *);
 static FILE_WALK_FN __rep_find_inmem;
 static int __rep_get_fileinfo __P((ENV *, const char *,
     const char *, __rep_fileinfo_args *, u_int8_t *));
 static int __rep_get_file_list __P((ENV *,
     DB_FH *, u_int32_t, u_int32_t *, DBT *));
-static int __rep_is_replicated_db __P((const char *, const char *));
+static int __rep_is_replicated_db (const char *, const char *);
 static int __rep_log_setup __P((ENV *,
     REP *, u_int32_t, u_int32_t, DB_LSN *));
 static int __rep_mpf_open __P((ENV *, DB_MPOOLFILE **,
     __rep_fileinfo_args *, u_int32_t));
-static int __rep_nextfile __P((ENV *, int, REP *));
+static int __rep_nextfile (ENV *, int, REP *);
 static int __rep_page_gap __P((ENV *,
      REP *, __rep_fileinfo_args *, u_int32_t));
 static int __rep_page_sendpages __P((ENV *, DB_THREAD_INFO *, int,
     __rep_control_args *, __rep_fileinfo_args *, DB_MPOOLFILE *, DB *));
 static int __rep_queue_filedone __P((ENV *,
     DB_THREAD_INFO *, REP *, __rep_fileinfo_args *));
-static int __rep_remove_all __P((ENV *, u_int32_t, DBT *));
+static int __rep_remove_all (ENV *, u_int32_t, DBT *);
 static FILE_WALK_FN __rep_remove_by_list;
 static int __rep_remove_by_prefix __P((ENV *, const char *, const char *,
     size_t, APPNAME));
 static FILE_WALK_FN __rep_remove_file;
-static int __rep_remove_logs __P((ENV *));
-static int __rep_remove_nimdbs __P((ENV *));
-static int __rep_rollback __P((ENV *, DB_LSN *));
+static int __rep_remove_logs (ENV *);
+static int __rep_remove_nimdbs (ENV *);
+static int __rep_rollback (ENV *, DB_LSN *);
 static int __rep_unlink_by_list __P((ENV *, u_int32_t,
     u_int8_t *, u_int32_t, u_int32_t));
 static FILE_WALK_FN __rep_unlink_file;
@@ -86,7 +86,7 @@ static int __rep_write_page __P((ENV *,
  * __rep_update_req -
  *	Process an update_req and send the file information to clients.
  *
- * PUBLIC: int __rep_update_req __P((ENV *, __rep_control_args *));
+ * PUBLIC: int __rep_update_req (ENV *, __rep_control_args *);
  */
 int
 __rep_update_req(env, rp)
@@ -2141,7 +2141,7 @@ err:
  * !!!
  * Caller must hold client database mutex (mtx_clientdb) and REP_SYSTEM_LOCK.
  *
- * PUBLIC: int __rep_init_cleanup __P((ENV *, REP *, int));
+ * PUBLIC: int __rep_init_cleanup (ENV *, REP *, int);
  */
 int
 __rep_init_cleanup(env, rep, force)
@@ -3109,7 +3109,7 @@ out:
 }
 
 /*
- * PUBLIC: int __rep_remove_init_file __P((ENV *));
+ * PUBLIC: int __rep_remove_init_file (ENV *);
  */
 int
 __rep_remove_init_file(env)
@@ -3155,7 +3155,7 @@ __rep_remove_init_file(env)
  * subsystems' code having been initialized, and it summarily deletes files "out
  * from under" them, which might disturb the subsystems if they were up.
  *
- * PUBLIC: int __rep_reset_init __P((ENV *));
+ * PUBLIC: int __rep_reset_init (ENV *);
  */
 int
 __rep_reset_init(env)

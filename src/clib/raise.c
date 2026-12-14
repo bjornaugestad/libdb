@@ -15,7 +15,7 @@
  *	Send a signal to the current process.
  *
  * PUBLIC: #ifndef HAVE_RAISE
- * PUBLIC: int raise __P((int));
+ * PUBLIC: int raise (int);
  * PUBLIC: #endif
  */
 int

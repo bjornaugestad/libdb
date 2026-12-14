@@ -22,7 +22,7 @@
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
 
-static int __db_handle_lock __P((DB *));
+static int __db_handle_lock (DB *);
 
 /*
  * __db_open --
@@ -295,7 +295,7 @@ err:
  * __db_get_open_flags --
  *	Accessor for flags passed into DB->open call
  *
- * PUBLIC: int __db_get_open_flags __P((DB *, u_int32_t *));
+ * PUBLIC: int __db_get_open_flags (DB *, u_int32_t *);
  */
 int
 __db_get_open_flags(dbp, flagsp)
@@ -437,7 +437,7 @@ err:	return (ret);
  *
  *	Return 0 on success, >0 (errno).
  *
- * PUBLIC: int __db_chk_meta __P((ENV *, DB *, DBMETA *, u_int32_t));
+ * PUBLIC: int __db_chk_meta (ENV *, DB *, DBMETA *, u_int32_t);
  */
 int
 __db_chk_meta(env, dbp, meta, flags)
@@ -688,7 +688,7 @@ bad_format:
 /*
  * __db_reopen --
  *	Reopen a subdatabase if its meta/root pages move.
- * PUBLIC: int __db_reopen __P((DBC *));
+ * PUBLIC: int __db_reopen (DBC *);
  */
 int
 __db_reopen(arg_dbc)

@@ -40,7 +40,7 @@
 
 static char	*med3 __P((char *,
 		    char *, char *, int (*)(const void *, const void *)));
-static void	 swapfunc __P((char *, char *, int, int));
+static void	 swapfunc (char *, char *, int, int);
 
 #define	min(a, b)	(a) < (b) ? a : b
 
@@ -102,7 +102,7 @@ void
 qsort(a, n, es, cmp)
 	void *a;
 	size_t n, es;
-	int (*cmp) __P((const void *, const void *));
+	int (*cmp) (const void *, const void *);
 {
 	char *pa, *pb, *pc, *pd, *pl, *pm, *pn;
 	int d, r, swaptype, swap_cnt;

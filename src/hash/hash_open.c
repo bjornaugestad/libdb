@@ -53,7 +53,7 @@
 #include "dbinc/btree.h"
 #include "dbinc/fop.h"
 
-static db_pgno_t __ham_init_meta __P((DB *, HMETA *, db_pgno_t, DB_LSN *));
+static db_pgno_t __ham_init_meta (DB *, HMETA *, db_pgno_t, DB_LSN *);
 
 /*
  * __ham_open --
@@ -136,7 +136,7 @@ err:	if ((t_ret  = __dbc_close(dbc)) != 0 && ret == 0)
 /*
  * __ham_metachk --
  *
- * PUBLIC: int __ham_metachk __P((DB *, const char *, HMETA *));
+ * PUBLIC: int __ham_metachk (DB *, const char *, HMETA *);
  */
 int
 __ham_metachk(dbp, name, hashm)
@@ -463,7 +463,7 @@ err:	if (buf != NULL)
  * __ham_new_subdb --
  *	Create the necessary pages to begin a new subdatabase.
  *
- * PUBLIC: int __ham_new_subdb __P((DB *, DB *, DB_THREAD_INFO *, DB_TXN *));
+ * PUBLIC: int __ham_new_subdb (DB *, DB *, DB_THREAD_INFO *, DB_TXN *);
  */
 int
 __ham_new_subdb(mdbp, dbp, ip, txn)

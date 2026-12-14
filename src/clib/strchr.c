@@ -39,7 +39,7 @@
  * strchr --
  *
  * PUBLIC: #ifndef HAVE_STRCHR
- * PUBLIC: char *strchr __P((const char *,  int));
+ * PUBLIC: char *strchr (const char *,  int);
  * PUBLIC: #endif
  */
 char *strchr(const char *p, int ch)

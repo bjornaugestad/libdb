@@ -15,7 +15,7 @@
  * __txn_env_create --
  *	Transaction specific initialization of the DB_ENV structure.
  *
- * PUBLIC: int __txn_env_create __P((DB_ENV *));
+ * PUBLIC: int __txn_env_create (DB_ENV *);
  */
 int
 __txn_env_create(dbenv)
@@ -36,7 +36,7 @@ __txn_env_create(dbenv)
  * __txn_env_destroy --
  *	Transaction specific destruction of the DB_ENV structure.
  *
- * PUBLIC: void __txn_env_destroy __P((DB_ENV *));
+ * PUBLIC: void __txn_env_destroy (DB_ENV *);
  */
 void
 __txn_env_destroy(dbenv)
@@ -46,7 +46,7 @@ __txn_env_destroy(dbenv)
 }
 
 /*
- * PUBLIC: int __txn_get_tx_max __P((DB_ENV *, u_int32_t *));
+ * PUBLIC: int __txn_get_tx_max (DB_ENV *, u_int32_t *);
  */
 int
 __txn_get_tx_max(dbenv, tx_maxp)
@@ -73,7 +73,7 @@ __txn_get_tx_max(dbenv, tx_maxp)
  * __txn_set_tx_max --
  *	DB_ENV->set_tx_max.
  *
- * PUBLIC: int __txn_set_tx_max __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int __txn_set_tx_max (DB_ENV *, u_int32_t);
  */
 int
 __txn_set_tx_max(dbenv, tx_max)
@@ -91,7 +91,7 @@ __txn_set_tx_max(dbenv, tx_max)
 }
 
 /*
- * PUBLIC: int __txn_get_tx_timestamp __P((DB_ENV *, time_t *));
+ * PUBLIC: int __txn_get_tx_timestamp (DB_ENV *, time_t *);
  */
 int
 __txn_get_tx_timestamp(dbenv, timestamp)
@@ -106,7 +106,7 @@ __txn_get_tx_timestamp(dbenv, timestamp)
  * __txn_set_tx_timestamp --
  *	Set the transaction recovery timestamp.
  *
- * PUBLIC: int __txn_set_tx_timestamp __P((DB_ENV *, time_t *));
+ * PUBLIC: int __txn_set_tx_timestamp (DB_ENV *, time_t *);
  */
 int
 __txn_set_tx_timestamp(dbenv, timestamp)

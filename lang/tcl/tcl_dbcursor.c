@@ -17,15 +17,15 @@
 /*
  * Prototypes for procedures defined later in this file:
  */
-static int tcl_DbcDel __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DBC *));
-static int tcl_DbcDup __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DBC *));
-static int tcl_DbcCompare __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DBC *));
-static int tcl_DbcGet __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DBC *, int));
-static int tcl_DbcHeapDel __P((Tcl_Interp *, DBC *));
-static int tcl_DbcPut __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DBC *));
+static int tcl_DbcDel (Tcl_Interp *, int, Tcl_Obj * CONST*, DBC *);
+static int tcl_DbcDup (Tcl_Interp *, int, Tcl_Obj * CONST*, DBC *);
+static int tcl_DbcCompare (Tcl_Interp *, int, Tcl_Obj * CONST*, DBC *);
+static int tcl_DbcGet (Tcl_Interp *, int, Tcl_Obj * CONST*, DBC *, int);
+static int tcl_DbcHeapDel (Tcl_Interp *, DBC *);
+static int tcl_DbcPut (Tcl_Interp *, int, Tcl_Obj * CONST*, DBC *);
 
 /*
- * PUBLIC: int dbc_Cmd __P((ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*));
+ * PUBLIC: int dbc_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
  *
  * dbc_cmd --
  *	Implements the cursor command.

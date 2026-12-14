@@ -20,7 +20,7 @@
  * __qam_stat --
  *	Gather/print the qam statistics
  *
- * PUBLIC: int __qam_stat __P((DBC *, void *, u_int32_t));
+ * PUBLIC: int __qam_stat (DBC *, void *, u_int32_t);
  */
 int
 __qam_stat(dbc, spp, flags)
@@ -190,7 +190,7 @@ err:		if (sp != NULL)
  * __qam_stat_print --
  *	Display queue statistics.
  *
- * PUBLIC: int __qam_stat_print __P((DBC *, u_int32_t));
+ * PUBLIC: int __qam_stat_print (DBC *, u_int32_t);
  */
 int
 __qam_stat_print(dbc, flags)

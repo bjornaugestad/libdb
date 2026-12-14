@@ -63,7 +63,7 @@ struct __db_foreign_info; \
 struct __db_foreign_info {
 	DB *dbp;
 	u_int32_t flags;
-	int (*callback) __P((DB *, const DBT *, DBT *, const DBT *, int *));
+	int (*callback) (DB *, const DBT *, DBT *, const DBT *, int *);
 
 	/*
 	 * List entries for foreign key.

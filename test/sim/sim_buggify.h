@@ -114,12 +114,12 @@ static const char *const db_buggify_catalog[] = {
  * Buggify coverage-query API (implemented in sim_core.c).  A point enters
  * the table the first time it is reached this run.
  */
-int          __db_sim_buggify_npoints __P((void));
-const char  *__db_sim_buggify_point_name __P((int));
-unsigned long __db_sim_buggify_point_reached __P((int));
-int          __db_sim_buggify_point_activated __P((int));
+int          __db_sim_buggify_npoints (void);
+const char  *__db_sim_buggify_point_name (int);
+unsigned long __db_sim_buggify_point_reached (int);
+int          __db_sim_buggify_point_activated (int);
 /* Cached decision for a name without reaching it; -1 if not yet reached. */
-int          __db_sim_buggify_decided __P((const char *));
+int          __db_sim_buggify_decided (const char *);
 
 #if defined(__cplusplus)
 }

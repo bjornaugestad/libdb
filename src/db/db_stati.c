@@ -19,18 +19,18 @@
 #include "dbinc/partition.h"
 
 #ifdef HAVE_STATISTICS
-static int __db_print_all __P((DB *, u_int32_t));
-static int __db_print_citem __P((DBC *));
-static int __db_print_cursor __P((DB *));
-static int __db_print_stats __P((DB *, DB_THREAD_INFO *, u_int32_t));
-static int __db_stat __P((DB *, DB_THREAD_INFO *, DB_TXN *, void *, u_int32_t));
-static int __db_stat_arg __P((DB *, u_int32_t));
+static int __db_print_all (DB *, u_int32_t);
+static int __db_print_citem (DBC *);
+static int __db_print_cursor (DB *);
+static int __db_print_stats (DB *, DB_THREAD_INFO *, u_int32_t);
+static int __db_stat (DB *, DB_THREAD_INFO *, DB_TXN *, void *, u_int32_t);
+static int __db_stat_arg (DB *, u_int32_t);
 
 /*
  * __db_stat_pp --
  *	DB->stat pre/post processing.
  *
- * PUBLIC: int __db_stat_pp __P((DB *, DB_TXN *, void *, u_int32_t));
+ * PUBLIC: int __db_stat_pp (DB *, DB_TXN *, void *, u_int32_t);
  */
 int
 __db_stat_pp(dbp, txn, spp, flags)
@@ -157,7 +157,7 @@ __db_stat_arg(dbp, flags)
  * __db_stat_print_pp --
  *	DB->stat_print pre/post processing.
  *
- * PUBLIC: int __db_stat_print_pp __P((DB *, u_int32_t));
+ * PUBLIC: int __db_stat_print_pp (DB *, u_int32_t);
  */
 int
 __db_stat_print_pp(dbp, flags)
@@ -203,7 +203,7 @@ err:	ENV_LEAVE(env, ip);
  * __db_stat_print --
  *	DB->stat_print.
  *
- * PUBLIC: int __db_stat_print __P((DB *, DB_THREAD_INFO *, u_int32_t));
+ * PUBLIC: int __db_stat_print (DB *, DB_THREAD_INFO *, u_int32_t);
  */
 int
 __db_stat_print(dbp, ip, flags)

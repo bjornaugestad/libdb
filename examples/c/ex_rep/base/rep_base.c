@@ -25,7 +25,7 @@ unsigned short myport;
 
 const char *progname = "ex_rep_base";
 
-static void event_callback __P((DB_ENV *, u_int32_t, void *));
+static void event_callback (DB_ENV *, u_int32_t, void *);
 
 int
 main(argc, argv)

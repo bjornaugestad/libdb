@@ -14,7 +14,7 @@
  * __db_file_extend --
  *	Initialize a regular file by writing the last page of the file.
  *
- * PUBLIC: int __db_file_extend __P((ENV *, DB_FH *, size_t));
+ * PUBLIC: int __db_file_extend (ENV *, DB_FH *, size_t);
  */
 int
 __db_file_extend(env, fhp, size)
@@ -48,7 +48,7 @@ __db_file_extend(env, fhp, size)
  * __db_file_multi_write  --
  *	Overwrite a file with multiple passes to corrupt the data.
  *
- * PUBLIC: int __db_file_multi_write __P((ENV *, const char *));
+ * PUBLIC: int __db_file_multi_write (ENV *, const char *);
  */
 int
 __db_file_multi_write(env, path)

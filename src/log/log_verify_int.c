@@ -41,33 +41,33 @@ static int __log_vrfy_proc __P((DB_LOG_VRFY_INFO *, DB_LSN, DB_LSN,
     u_int32_t, DB_TXN *, int32_t, int *));
 static int __lv_ckp_vrfy_handler __P((DB_LOG_VRFY_INFO *,
     VRFY_TXN_INFO *, void *));
-static const char *__lv_dbreg_str __P((u_int32_t));
-static int __lv_dbregid_to_dbtype __P((DB_LOG_VRFY_INFO *, int32_t, DBTYPE *));
-static int __lv_dbt_str __P((const DBT *, char **));
-static const char *__lv_dbtype_str __P((DBTYPE));
-static u_int32_t __lv_first_offset __P((ENV *));
-static int __lv_new_logfile_vrfy __P((DB_LOG_VRFY_INFO *, const DB_LSN *));
+static const char *__lv_dbreg_str (u_int32_t);
+static int __lv_dbregid_to_dbtype (DB_LOG_VRFY_INFO *, int32_t, DBTYPE *);
+static int __lv_dbt_str (const DBT *, char **);
+static const char *__lv_dbtype_str (DBTYPE);
+static u_int32_t __lv_first_offset (ENV *);
+static int __lv_new_logfile_vrfy (DB_LOG_VRFY_INFO *, const DB_LSN *);
 static int __lv_log_fwdscr_oncmt __P((DB_LOG_VRFY_INFO *, DB_LSN,
     u_int32_t, u_int32_t, int32_t));
 static int __lv_log_fwdscr_onrec __P((DB_LOG_VRFY_INFO *,
     u_int32_t, u_int32_t, DB_LSN, DB_LSN));
-static int __lv_log_mismatch __P((DB_LOG_VRFY_INFO *, DB_LSN, DBTYPE, DBTYPE));
-static int __lv_on_bam_log __P((DB_LOG_VRFY_INFO *, DB_LSN, int32_t));
-static int __lv_on_ham_log __P((DB_LOG_VRFY_INFO *, DB_LSN, int32_t));
-static int __lv_on_heap_log __P((DB_LOG_VRFY_INFO *, DB_LSN, int32_t));
+static int __lv_log_mismatch (DB_LOG_VRFY_INFO *, DB_LSN, DBTYPE, DBTYPE);
+static int __lv_on_bam_log (DB_LOG_VRFY_INFO *, DB_LSN, int32_t);
+static int __lv_on_ham_log (DB_LOG_VRFY_INFO *, DB_LSN, int32_t);
+static int __lv_on_heap_log (DB_LOG_VRFY_INFO *, DB_LSN, int32_t);
 static int __lv_on_new_txn __P((DB_LOG_VRFY_INFO *, const DB_LSN *,
     const DB_TXN *, u_int32_t, int32_t, const DBT *));
 static int __lv_on_nontxn_update __P((DB_LOG_VRFY_INFO *, const DB_LSN *,
     u_int32_t, u_int32_t, int32_t));
 static int __lv_on_page_update __P((DB_LOG_VRFY_INFO *, DB_LSN, int32_t,
     db_pgno_t, DB_TXN *, int *));
-static int __lv_on_qam_log __P((DB_LOG_VRFY_INFO *, DB_LSN, int32_t));
+static int __lv_on_qam_log (DB_LOG_VRFY_INFO *, DB_LSN, int32_t);
 static int __lv_on_timestamp __P((DB_LOG_VRFY_INFO *, const DB_LSN *,
     int32_t, u_int32_t));
-static int __lv_on_txn_aborted __P((DB_LOG_VRFY_INFO *));
+static int __lv_on_txn_aborted (DB_LOG_VRFY_INFO *);
 static int __lv_on_txn_logrec __P((DB_LOG_VRFY_INFO *, const DB_LSN *,
     const DB_LSN *, const DB_TXN *, u_int32_t, int32_t));
-static int __lv_vrfy_for_dbfile __P((DB_LOG_VRFY_INFO *, int32_t, int *));
+static int __lv_vrfy_for_dbfile (DB_LOG_VRFY_INFO *, int32_t, int *);
 
 /* General error handlers, called when a check fails. */
 #define	ON_ERROR(lvh, errv) do {					\
@@ -540,7 +540,7 @@ err:
  * __db_log_verify_global_report --
  *	Report statistics data in DB_LOG_VRFY_INFO handle.
  *
- * PUBLIC: void __db_log_verify_global_report __P((const DB_LOG_VRFY_INFO *));
+ * PUBLIC: void __db_log_verify_global_report (const DB_LOG_VRFY_INFO *);
  */
 void __db_log_verify_global_report (lvinfo)
 	const DB_LOG_VRFY_INFO *lvinfo;
@@ -2997,7 +2997,7 @@ err:
 #ifdef HAVE_HEAP
 /*
  * PUBLIC: int __heap_addrem_verify
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __heap_addrem_verify(env, dbtp, lsnp, notused2, lvhp)
@@ -3031,7 +3031,7 @@ err:
 
 /*
  * PUBLIC: int __heap_pg_alloc_verify
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __heap_pg_alloc_verify(env, dbtp, lsnp, notused2, lvhp)
@@ -3065,7 +3065,7 @@ err:
 
 /*
  * PUBLIC: int __heap_trunc_meta_verify
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __heap_trunc_meta_verify(env, dbtp, lsnp, notused2, lvhp)
@@ -3100,7 +3100,7 @@ err:
 
 /*
  * PUBLIC: int __heap_trunc_page_verify
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __heap_trunc_page_verify(env, dbtp, lsnp, notused2, lvhp)

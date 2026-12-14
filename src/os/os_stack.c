@@ -18,7 +18,7 @@
  * __os_stack --
  *	Output a stack trace to the message file handle.
  *
- * PUBLIC: void __os_stack __P((ENV *));
+ * PUBLIC: void __os_stack (ENV *);
  */
 void
 __os_stack(env)

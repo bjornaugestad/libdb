@@ -18,16 +18,16 @@
 #include "dbinc/qam.h"
 #endif
 
-static void save_error __P((const DB_ENV *, const char *, const char *));
-static int backup_read_log_dir __P((DB_ENV *, const char *, int *, u_int32_t));
+static void save_error (const DB_ENV *, const char *, const char *);
+static int backup_read_log_dir (DB_ENV *, const char *, int *, u_int32_t);
 static int backup_read_data_dir
-    __P((DB_ENV *, DB_THREAD_INFO *, const char *, const char *, u_int32_t));
+    (DB_ENV *, DB_THREAD_INFO *, const char *, const char *, u_int32_t);
 static int backup_dir_clean
-    __P((DB_ENV *, const char *, const char *, int *, u_int32_t));
+    (DB_ENV *, const char *, const char *, int *, u_int32_t);
 static int backup_data_copy
-    __P((DB_ENV *, const char *, const char *, const char *, int));
+    (DB_ENV *, const char *, const char *, const char *, int);
 static int __db_backup
-    __P((DB_ENV *, const char *, DB_THREAD_INFO *, int, u_int32_t));
+    (DB_ENV *, const char *, DB_THREAD_INFO *, int, u_int32_t);
 
 /*
  * __db_dbbackup_pp --
@@ -663,7 +663,7 @@ err:	if (logd != dbenv->db_log_dir && logd != env->db_home)
  * __db_backup --
  *	Backup databases in the enviornment.
  *
- * PUBLIC: int __db_backup_pp __P((DB_ENV *, const char *, u_int32_t));
+ * PUBLIC: int __db_backup_pp (DB_ENV *, const char *, u_int32_t);
  */
 int
 __db_backup_pp(dbenv, target, flags)

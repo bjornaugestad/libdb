@@ -10,12 +10,12 @@
 
 #include "db_int.h"
 
-static REPMGR_MESSAGE *available_work __P((ENV *));
+static REPMGR_MESSAGE *available_work (ENV *);
 
 /*
  * Deallocates memory used by all messages on the queue.
  *
- * PUBLIC: int __repmgr_queue_destroy __P((ENV *));
+ * PUBLIC: int __repmgr_queue_destroy (ENV *);
  */
 int
 __repmgr_queue_destroy(env)
@@ -146,7 +146,7 @@ available_work(env)
 }
 
 /*
- * PUBLIC: int __repmgr_queue_put __P((ENV *, REPMGR_MESSAGE *));
+ * PUBLIC: int __repmgr_queue_put (ENV *, REPMGR_MESSAGE *);
  *
  * !!!
  * Caller must hold repmgr->mutex.
@@ -167,7 +167,7 @@ __repmgr_queue_put(env, msg)
 }
 
 /*
- * PUBLIC: int __repmgr_queue_size __P((ENV *));
+ * PUBLIC: int __repmgr_queue_size (ENV *);
  *
  * !!!
  * Caller must hold repmgr->mutex.

@@ -17,14 +17,14 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __fop_set_pgsize __P((DB *, DB_FH *, const char *));
-static int __fop_inmem_create __P((DB *, const char *, DB_TXN *, u_int32_t));
-static int __fop_inmem_dummy __P((DB *, DB_TXN *, const char *, u_int8_t *));
+static int __fop_set_pgsize (DB *, DB_FH *, const char *);
+static int __fop_inmem_create (DB *, const char *, DB_TXN *, u_int32_t);
+static int __fop_inmem_dummy (DB *, DB_TXN *, const char *, u_int8_t *);
 static int __fop_inmem_read_meta __P((DB *, DB_TXN *, const char *, u_int32_t,
 	    u_int32_t));
 static int __fop_inmem_swap __P((DB *, DB *, DB_TXN *,
 	       const char *, const char *, const char *, DB_LOCKER *));
-static int __fop_ondisk_dummy __P((DB *, DB_TXN *, const char *, u_int8_t *));
+static int __fop_ondisk_dummy (DB *, DB_TXN *, const char *, u_int8_t *);
 static int __fop_ondisk_swap __P((DB *, DB *, DB_TXN *,
 	     const char *, const char *, const char *, DB_LOCKER *));
 
@@ -1269,7 +1269,7 @@ err:	if (stxn != NULL)
  * and the subsequent calls in __db_rename do the work for the
  * transactional case).
  *
- * PUBLIC: int __fop_dbrename __P((DB *, const char *, const char *));
+ * PUBLIC: int __fop_dbrename (DB *, const char *, const char *);
  */
 int
 __fop_dbrename(dbp, old, new)

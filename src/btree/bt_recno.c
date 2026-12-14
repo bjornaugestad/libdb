@@ -14,14 +14,14 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-static int  __ram_add __P((DBC *, db_recno_t *, DBT *, u_int32_t, u_int32_t));
-static int  __ram_source __P((DB *));
-static int  __ram_sread __P((DBC *, db_recno_t));
-static int  __ram_update __P((DBC *, db_recno_t, int));
+static int  __ram_add (DBC *, db_recno_t *, DBT *, u_int32_t, u_int32_t);
+static int  __ram_source (DB *);
+static int  __ram_sread (DBC *, db_recno_t);
+static int  __ram_update (DBC *, db_recno_t, int);
 static int __ram_ca_getorder
-    __P((DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *));
+    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
 static int __ram_ca_setorder
-    __P((DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *));
+    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
 /*
  * In recno, there are two meanings to the on-page "deleted" flag.  If we're
  * re-numbering records, it means the record was implicitly created.  We skip
@@ -155,7 +155,7 @@ __ram_open(dbp, ip, txn, name, base_pgno, flags)
  * __ram_append --
  *	Recno append function.
  *
- * PUBLIC: int __ram_append __P((DBC *, DBT *, DBT *));
+ * PUBLIC: int __ram_append (DBC *, DBT *, DBT *);
  */
 int
 __ram_append(dbc, key, data)
@@ -190,7 +190,7 @@ __ram_append(dbc, key, data)
  * __ramc_del --
  *	Recno DBC->del function.
  *
- * PUBLIC: int __ramc_del __P((DBC *, u_int32_t));
+ * PUBLIC: int __ramc_del (DBC *, u_int32_t);
  */
 int
 __ramc_del(dbc, flags)
@@ -354,7 +354,7 @@ err:	if (!DB_RETOK_DBCDEL(ret))
  *	Recno DBC->get function.
  *
  * PUBLIC: int __ramc_get
- * PUBLIC:     __P((DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *));
+ * PUBLIC:     (DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *);
  */
 int
 __ramc_get(dbc, key, data, flags, pgnop)
@@ -602,7 +602,7 @@ err:	CD_CLR(cp);
  * __ramc_put --
  *	Recno DBC->put function.
  *
- * PUBLIC: int __ramc_put __P((DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *));
+ * PUBLIC: int __ramc_put (DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *);
  */
 int
 __ramc_put(dbc, key, data, flags, pgnop)
@@ -890,7 +890,7 @@ iafter:		if (!adjusted && C_LESSTHAN(cp_arg, cp)) {
  * __ram_ca --
  *	Adjust cursors.  Returns the number of relevant cursors.
  *
- * PUBLIC: int __ram_ca __P((DBC *, ca_recno_arg, int *));
+ * PUBLIC: int __ram_ca (DBC *, ca_recno_arg, int *);
  */
 int
 __ram_ca(dbc_arg, op, foundp)
@@ -945,7 +945,7 @@ __ram_ca(dbc_arg, op, foundp)
  * __ram_getno --
  *	Check the user's record number, and make sure we've seen it.
  *
- * PUBLIC: int __ram_getno __P((DBC *, const DBT *, db_recno_t *, int));
+ * PUBLIC: int __ram_getno (DBC *, const DBT *, db_recno_t *, int);
  */
 int
 __ram_getno(dbc, key, rep, can_create)
@@ -1083,7 +1083,7 @@ __ram_source(dbp)
  * __ram_writeback --
  *	Rewrite the backing file.
  *
- * PUBLIC: int __ram_writeback __P((DB *));
+ * PUBLIC: int __ram_writeback (DB *);
  */
 int
 __ram_writeback(dbp)

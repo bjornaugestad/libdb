@@ -397,7 +397,7 @@ err:
  * *maxpagep is set to PGNO_INVALID when no extent file exists at all, which is
  * a legitimate state (a newly created or fully consumed queue).
  *
- * PUBLIC: int __qam_extent_maxpage __P((DB *, db_pgno_t *));
+ * PUBLIC: int __qam_extent_maxpage (DB *, db_pgno_t *);
  */
 int
 __qam_extent_maxpage(dbp, maxpagep)
@@ -476,7 +476,7 @@ err:	if (names != NULL)
  * Calculate which extent the page is in and close it.
  * We assume the mpf entry is present.
  *
- * PUBLIC: int __qam_fclose __P((DB *, db_pgno_t));
+ * PUBLIC: int __qam_fclose (DB *, db_pgno_t);
  */
 int
 __qam_fclose(dbp, pgnoaddr)
@@ -525,7 +525,7 @@ done:
  * to remove an extent without probing it first and seeing that is is empty
  * so we assume the mpf entry is present.
  *
- * PUBLIC: int __qam_fremove __P((DB *, db_pgno_t));
+ * PUBLIC: int __qam_fremove (DB *, db_pgno_t);
  */
 int
 __qam_fremove(dbp, pgnoaddr)
@@ -600,7 +600,7 @@ err:	MUTEX_UNLOCK(env, dbp->mutex);
  * __qam_sync --
  *	Flush the database cache.
  *
- * PUBLIC: int __qam_sync __P((DB *));
+ * PUBLIC: int __qam_sync (DB *);
  */
 int
 __qam_sync(dbp)
@@ -730,7 +730,7 @@ err:	(void)__dbc_close(dbc);
 /*
  * __qam_extent_names -- generate a list of extent files names.
  *
- * PUBLIC: int __qam_extent_names __P((ENV *, char *, char ***));
+ * PUBLIC: int __qam_extent_names (ENV *, char *, char ***);
  */
 int
 __qam_extent_names(env, name, namelistp)
@@ -806,7 +806,7 @@ done:
  * overwrites the dev/inode fields, placing a 0 in the inode field, and
  * the extent number in the dev field.
  *
- * PUBLIC: void __qam_exid __P((DB *, u_int8_t *, u_int32_t));
+ * PUBLIC: void __qam_exid (DB *, u_int8_t *, u_int32_t);
  */
 void
 __qam_exid(dbp, fidp, exnum)
@@ -837,7 +837,7 @@ __qam_exid(dbp, fidp, exnum)
  * This is either called from the QUEUE remove or rename methods or
  * when undoing a transaction that created the database.
  *
- * PUBLIC: int __qam_nameop __P((DB *, DB_TXN *, const char *, qam_name_op));
+ * PUBLIC: int __qam_nameop (DB *, DB_TXN *, const char *, qam_name_op);
  */
 int
 __qam_nameop(dbp, txn, newname, op)
@@ -1002,7 +1002,7 @@ err:	if (fullname != NULL)
 /*
  * __qam_lsn_reset -- reset the lsns for extents.
  *
- * PUBLIC: int __qam_lsn_reset __P((DB *, DB_THREAD_INFO *));
+ * PUBLIC: int __qam_lsn_reset (DB *, DB_THREAD_INFO *);
  */
 int
 __qam_lsn_reset(dbp, ip)

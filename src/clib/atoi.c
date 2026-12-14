@@ -39,7 +39,7 @@
  * atoi --
  *
  * PUBLIC: #ifndef HAVE_ATOI
- * PUBLIC: int atoi __P((const char *));
+ * PUBLIC: int atoi (const char *);
  * PUBLIC: #endif
  */
 int

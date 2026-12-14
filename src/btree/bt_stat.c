@@ -20,7 +20,7 @@
  * __bam_stat --
  *	Gather/print the btree statistics
  *
- * PUBLIC: int __bam_stat __P((DBC *, void *, u_int32_t));
+ * PUBLIC: int __bam_stat (DBC *, void *, u_int32_t);
  */
 int
 __bam_stat(dbc, spp, flags)
@@ -212,7 +212,7 @@ err:	/* Discard the second page. */
  * __bam_stat_print --
  *	Display btree/recno statistics.
  *
- * PUBLIC: int __bam_stat_print __P((DBC *, u_int32_t));
+ * PUBLIC: int __bam_stat_print (DBC *, u_int32_t);
  */
 int
 __bam_stat_print(dbc, flags)
@@ -327,7 +327,7 @@ __bam_stat_print(dbc, flags)
  * __bam_stat_callback --
  *	Statistics callback.
  *
- * PUBLIC: int __bam_stat_callback __P((DBC *, PAGE *, void *, int *));
+ * PUBLIC: int __bam_stat_callback (DBC *, PAGE *, void *, int *);
  */
 int
 __bam_stat_callback(dbc, h, cookie, putp)
@@ -437,7 +437,7 @@ __bam_stat_callback(dbc, h, cookie, putp)
  * __bam_print_cursor --
  *	Display the current internal cursor.
  *
- * PUBLIC: void __bam_print_cursor __P((DBC *));
+ * PUBLIC: void __bam_print_cursor (DBC *);
  */
 void
 __bam_print_cursor(dbc)
@@ -492,7 +492,7 @@ __bam_stat_print(dbc, flags)
  *	Return proportion of keys relative to given key.  The numbers are
  *	slightly skewed due to on page duplicates.
  *
- * PUBLIC: int __bam_key_range __P((DBC *, DBT *, DB_KEY_RANGE *, u_int32_t));
+ * PUBLIC: int __bam_key_range (DBC *, DBT *, DB_KEY_RANGE *, u_int32_t);
  */
 int
 __bam_key_range(dbc, dbt, kp, flags)
@@ -572,7 +572,7 @@ __bam_traverse(dbc, mode, root_pgno, callback, cookie)
 	DBC *dbc;
 	db_lockmode_t mode;
 	db_pgno_t root_pgno;
-	int (*callback)__P((DBC *, PAGE *, void *, int *));
+	int (*callback)(DBC *, PAGE *, void *, int *);
 	void *cookie;
 {
 	BINTERNAL *bi;

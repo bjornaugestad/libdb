@@ -39,7 +39,7 @@
  * atol --
  *
  * PUBLIC: #ifndef HAVE_ATOL
- * PUBLIC: long atol __P((const char *));
+ * PUBLIC: long atol (const char *);
  * PUBLIC: #endif
  */
 long

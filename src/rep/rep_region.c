@@ -12,14 +12,14 @@
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 
-static int __rep_egen_init  __P((ENV *, REP *));
-static int __rep_gen_init  __P((ENV *, REP *));
+static int __rep_egen_init  (ENV *, REP *);
+static int __rep_gen_init  (ENV *, REP *);
 
 /*
  * __rep_open --
  *	Initialize the shared memory state for the replication system.
  *
- * PUBLIC: int __rep_open __P((ENV *));
+ * PUBLIC: int __rep_open (ENV *);
  */
 int
 __rep_open(env)
@@ -195,7 +195,7 @@ err:
  * __rep_close_diagfiles --
  *	Close any diag message files that are open.
  *
- * PUBLIC: int __rep_close_diagfiles __P((ENV *));
+ * PUBLIC: int __rep_close_diagfiles (ENV *);
  */
 int
 __rep_close_diagfiles(env)
@@ -221,7 +221,7 @@ __rep_close_diagfiles(env)
  * __rep_env_refresh --
  *	Replication-specific refresh of the ENV structure.
  *
- * PUBLIC: int __rep_env_refresh __P((ENV *));
+ * PUBLIC: int __rep_env_refresh (ENV *);
  */
 int
 __rep_env_refresh(env)
@@ -320,7 +320,7 @@ __rep_env_refresh(env)
  * __rep_close --
  *      Shut down all of replication.
  *
- * PUBLIC: int __rep_env_close __P((ENV *));
+ * PUBLIC: int __rep_env_close (ENV *);
  */
 int
 __rep_env_close(env)
@@ -339,7 +339,7 @@ __rep_env_close(env)
  *	If we are a client, shut down our client database and send
  * any outstanding bulk buffers.
  *
- * PUBLIC: int __rep_preclose __P((ENV *));
+ * PUBLIC: int __rep_preclose (ENV *);
  */
 int
 __rep_preclose(env)
@@ -413,7 +413,7 @@ out:	MUTEX_UNLOCK(env, db_rep->region->mtx_clientdb);
  *	be called from __env_close and we need to check if the env,
  *	handles and regions are set up, or not.
  *
- * PUBLIC: int __rep_closefiles __P((ENV *));
+ * PUBLIC: int __rep_closefiles (ENV *);
  */
 int
 __rep_closefiles(env)
@@ -487,7 +487,7 @@ err:	__os_free(env, p);
  * __rep_write_egen --
  *	Write out the egen into the env file.
  *
- * PUBLIC: int __rep_write_egen __P((ENV *, REP *, u_int32_t));
+ * PUBLIC: int __rep_write_egen (ENV *, REP *, u_int32_t);
  *
  * Caller relies on us not dropping the REP_SYSTEM_LOCK.
  */
@@ -574,7 +574,7 @@ err:	__os_free(env, p);
  * __rep_write_gen --
  *	Write out the gen into the env file.
  *
- * PUBLIC: int __rep_write_gen __P((ENV *, REP *, u_int32_t));
+ * PUBLIC: int __rep_write_gen (ENV *, REP *, u_int32_t);
  */
 int
 __rep_write_gen(env, rep, gen)

@@ -128,8 +128,8 @@ struct __db_mpreg {
 
 	int32_t ftype;			/* File type. */
 					/* Pgin, pgout routines. */
-	int (*pgin) __P((DB_ENV *, db_pgno_t, void *, DBT *));
-	int (*pgout) __P((DB_ENV *, db_pgno_t, void *, DBT *));
+	int (*pgin) (DB_ENV *, db_pgno_t, void *, DBT *);
+	int (*pgout) (DB_ENV *, db_pgno_t, void *, DBT *);
 };
 
 /*

@@ -42,7 +42,7 @@
 #include "db_int.h"
 
 /*
- * PUBLIC: u_int32_t __db_log2 __P((u_int32_t));
+ * PUBLIC: u_int32_t __db_log2 (u_int32_t);
  */
 u_int32_t
 __db_log2(num)

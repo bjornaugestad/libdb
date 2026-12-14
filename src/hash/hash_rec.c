@@ -49,17 +49,17 @@
 #include "dbinc/hash.h"
 #include "dbinc/mp.h"
 
-static int __ham_alloc_pages __P((DBC *, __ham_groupalloc_args *, DB_LSN *));
+static int __ham_alloc_pages (DBC *, __ham_groupalloc_args *, DB_LSN *);
 static int __ham_alloc_pages_42
-    __P((DBC *, __ham_groupalloc_42_args *, DB_LSN *));
+    (DBC *, __ham_groupalloc_42_args *, DB_LSN *);
 static int __ham_chgpg_recover_func
-    __P((DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *));
+    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
 
 /*
  * __ham_insdel_recover --
  *
  * PUBLIC: int __ham_insdel_recover
- * PUBLIC:     __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:     (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __ham_insdel_recover(env, dbtp, lsnp, op, info)
@@ -159,7 +159,7 @@ out:	if (pagep != NULL)
  * __ham_insdel_42_recover --
  *
  * PUBLIC: int __ham_insdel_42_recover
- * PUBLIC:     __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:     (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __ham_insdel_42_recover(env, dbtp, lsnp, op, info)
@@ -270,7 +270,7 @@ out:	if (pagep != NULL)
  *	message takes care of the pointer chains, not the data on the pages.
  *
  * PUBLIC: int __ham_newpage_recover
- * PUBLIC:     __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:     (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __ham_newpage_recover(env, dbtp, lsnp, op, info)
@@ -413,7 +413,7 @@ out:	if (pagep != NULL)
  *	insdel log message.
  *
  * PUBLIC: int __ham_replace_recover
- * PUBLIC:    __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __ham_replace_recover(env, dbtp, lsnp, op, info)
@@ -533,7 +533,7 @@ out:	if (pagep != NULL)
  *	insdel log message.
  *
  * PUBLIC: int __ham_replace_42_recover
- * PUBLIC:    __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __ham_replace_42_recover(env, dbtp, lsnp, op, info)
@@ -634,7 +634,7 @@ out:	if (pagep != NULL)
  * __ham_splitdata_recover --
  *
  * PUBLIC: int __ham_splitdata_recover
- * PUBLIC:    __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __ham_splitdata_recover(env, dbtp, lsnp, op, info)
@@ -740,7 +740,7 @@ out:	if (pagep != NULL)
  *	Recovery function for copypage.
  *
  * PUBLIC: int __ham_copypage_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __ham_copypage_recover(env, dbtp, lsnp, op, info)
@@ -847,7 +847,7 @@ out:	if (pagep != NULL)
  *	Recovery function for metagroup.
  *
  * PUBLIC: int __ham_metagroup_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __ham_metagroup_recover(env, dbtp, lsnp, op, info)
@@ -1065,7 +1065,7 @@ out:	if (mmeta != NULL)
  *	Recovery function for contracting a hash table
  *
  * PUBLIC: int __ham_contract_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __ham_contract_recover(env, dbtp, lsnp, op, info)
@@ -1130,7 +1130,7 @@ done:	REC_CLOSE;
  *	Recover the batch creation of a set of pages for a new database.
  *
  * PUBLIC: int __ham_groupalloc_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __ham_groupalloc_recover(env, dbtp, lsnp, op, info)
@@ -1308,7 +1308,7 @@ out:	return (__memp_fput(mpf, ip, pagep, dbc->priority));
  * to point at a new block of pages.
  *
  * PUBLIC: int __ham_changeslot_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __ham_changeslot_recover(env, dbtp, lsnp, op, info)
@@ -1364,7 +1364,7 @@ out:	REC_CLOSE;
  *	Undo cursor adjustments if a subtransaction fails.
  *
  * PUBLIC: int __ham_curadj_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __ham_curadj_recover(env, dbtp, lsnp, op, info)
@@ -1538,7 +1538,7 @@ __ham_chgpg_recover_func(cp, my_dbc, countp, pgno, indx, vargs)
  *	Undo cursor adjustments if a subtransaction fails.
  *
  * PUBLIC: int __ham_chgpg_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __ham_chgpg_recover(env, dbtp, lsnp, op, info)
@@ -1575,7 +1575,7 @@ out:	REC_CLOSE;
  *	Recovery function for metagroup.
  *
  * PUBLIC: int __ham_metagroup_42_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __ham_metagroup_42_recover(env, dbtp, lsnp, op, info)
@@ -1758,7 +1758,7 @@ out:	if (mmeta != NULL)
  *	Recover the batch creation of a set of pages for a new database.
  *
  * PUBLIC: int __ham_groupalloc_42_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __ham_groupalloc_42_recover(env, dbtp, lsnp, op, info)

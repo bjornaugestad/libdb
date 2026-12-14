@@ -23,7 +23,7 @@
  *	crashed at the right moment, leave us with this page as the one
  *	allocated by writing a page past it in the file.
  *
- * PUBLIC: int __db_zero_fill __P((ENV *, DB_FH *));
+ * PUBLIC: int __db_zero_fill (ENV *, DB_FH *);
  */
 int
 __db_zero_fill(env, fhp)

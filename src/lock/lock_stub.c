@@ -15,7 +15,7 @@
  * If the library wasn't compiled with locking support, various routines
  * aren't available.  Stub them here, returning an appropriate error.
  */
-static int __db_nolocking __P((ENV *));
+static int __db_nolocking (ENV *);
 
 /*
  * __db_nolocking --

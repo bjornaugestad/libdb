@@ -27,9 +27,9 @@
 #define	REGISTRY_EXCL_UNLOCK(env)					\
 	REGISTRY_UNLOCK(env, 1)
 
-static	int __envreg_add __P((ENV *, int *, u_int32_t));
-static	int __envreg_pid_compare __P((const void *, const void *));
-static	int __envreg_create_active_pid __P((ENV *, char *));
+static	int __envreg_add (ENV *, int *, u_int32_t);
+static	int __envreg_pid_compare (const void *, const void *);
+static	int __envreg_create_active_pid (ENV *, char *);
 
 /*
  * Support for portable, multi-process database environment locking, based on
@@ -115,7 +115,7 @@ static	int __envreg_create_active_pid __P((ENV *, char *));
  * __envreg_register --
  *	Register a ENV handle.
  *
- * PUBLIC: int __envreg_register __P((ENV *, int *, u_int32_t));
+ * PUBLIC: int __envreg_register (ENV *, int *, u_int32_t);
  */
 int
 __envreg_register(env, need_recoveryp, flags)
@@ -494,7 +494,7 @@ add:	if ((ret = __os_seek(env, dbenv->registry, 0, 0, 0)) != 0)
  * __envreg_unregister --
  *	Unregister a ENV handle.
  *
- * PUBLIC: int __envreg_unregister __P((ENV *, int));
+ * PUBLIC: int __envreg_unregister (ENV *, int);
  */
 int
 __envreg_unregister(env, recovery_failed)
@@ -555,7 +555,7 @@ err:	if ((t_ret =
  * __envreg_xunlock --
  *	Discard the exclusive lock held by the ENV handle.
  *
- * PUBLIC: int __envreg_xunlock __P((ENV *));
+ * PUBLIC: int __envreg_xunlock (ENV *);
  */
 int
 __envreg_xunlock(env)
@@ -601,7 +601,7 @@ __envreg_pid_compare(key, membr)
  *	alive.
  *
  * PUBLIC: int __envreg_isalive
- * PUBLIC:   __P((DB_ENV *, pid_t, db_threadid_t, u_int32_t));
+ * PUBLIC:   (DB_ENV *, pid_t, db_threadid_t, u_int32_t);
  */
 int
 __envreg_isalive(dbenv, pid, tid, flags )

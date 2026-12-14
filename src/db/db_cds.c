@@ -14,21 +14,21 @@
 #include "dbinc/lock.h"
 #include "dbinc/txn.h"
 
-static int __cdsgroup_abort __P((DB_TXN *txn));
-static int __cdsgroup_commit __P((DB_TXN *txn, u_int32_t flags));
-static int __cdsgroup_discard __P((DB_TXN *txn, u_int32_t flags));
-static u_int32_t __cdsgroup_id __P((DB_TXN *txn));
-static int __cdsgroup_notsup __P((ENV *env, const char *meth));
-static int __cdsgroup_prepare __P((DB_TXN *txn, u_int8_t *gid));
-static int __cdsgroup_get_name __P((DB_TXN *txn, const char **namep));
-static int __cdsgroup_set_name __P((DB_TXN *txn, const char *name));
+static int __cdsgroup_abort (DB_TXN *txn);
+static int __cdsgroup_commit (DB_TXN *txn, u_int32_t flags);
+static int __cdsgroup_discard (DB_TXN *txn, u_int32_t flags);
+static u_int32_t __cdsgroup_id (DB_TXN *txn);
+static int __cdsgroup_notsup (ENV *env, const char *meth);
+static int __cdsgroup_prepare (DB_TXN *txn, u_int8_t *gid);
+static int __cdsgroup_get_name (DB_TXN *txn, const char **namep);
+static int __cdsgroup_set_name (DB_TXN *txn, const char *name);
 static int __cdsgroup_set_timeout
-    __P((DB_TXN *txn, db_timeout_t timeout, u_int32_t flags));
-static int __cdsgroup_get_priority __P((DB_TXN *txn, u_int32_t *priorityp));
-static int __cdsgroup_set_priority __P((DB_TXN *txn, u_int32_t priority));
-static int __cdsgroup_set_commit_token __P((DB_TXN *txn, DB_TXN_TOKEN *tokenp));
+    (DB_TXN *txn, db_timeout_t timeout, u_int32_t flags);
+static int __cdsgroup_get_priority (DB_TXN *txn, u_int32_t *priorityp);
+static int __cdsgroup_set_priority (DB_TXN *txn, u_int32_t priority);
+static int __cdsgroup_set_commit_token (DB_TXN *txn, DB_TXN_TOKEN *tokenp);
 static void __cdsgroup_set_txn_lsnp
-    __P((DB_TXN *txn, DB_LSN **rlsnp, DB_LSN **lsnp));
+    (DB_TXN *txn, DB_LSN **rlsnp, DB_LSN **lsnp);
 
 /*
  * __cdsgroup_notsup --
@@ -180,7 +180,7 @@ __cdsgroup_set_txn_lsnp(txn, rlsnp, lsnp)
 }
 
 /*
- * PUBLIC: int __cdsgroup_begin __P((ENV *, DB_TXN **));
+ * PUBLIC: int __cdsgroup_begin (ENV *, DB_TXN **);
  */
 int
 __cdsgroup_begin(env, txnpp)
@@ -240,7 +240,7 @@ err:		if (txn != NULL) {
  * __cds_txn_begin_pp --
  *	DB_ENV->cdsgroup_begin
  *
- * PUBLIC: int __cdsgroup_begin_pp __P((DB_ENV *, DB_TXN **));
+ * PUBLIC: int __cdsgroup_begin_pp (DB_ENV *, DB_TXN **);
  */
 int __cdsgroup_begin_pp(dbenv, txnpp)
 	DB_ENV *dbenv;

@@ -53,12 +53,12 @@
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
 
-static int __db_disassociate __P((DB *));
+static int __db_disassociate (DB *);
 static int __db_disassociate_foreign __P ((DB *));
 
 #ifdef CONFIG_TEST
-static int __db_makecopy __P((ENV *, const char *, const char *));
-static int __qam_testdocopy __P((DB *, const char *));
+static int __db_makecopy (ENV *, const char *, const char *);
+static int __qam_testdocopy (DB *, const char *);
 #endif
 
 /*
@@ -582,7 +582,7 @@ __env_setup(dbp, txn, fname, dname, id, flags)
  * __env_mpool --
  *	Set up the underlying environment cache during a db_open.
  *
- * PUBLIC: int __env_mpool __P((DB *, const char *, u_int32_t));
+ * PUBLIC: int __env_mpool (DB *, const char *, u_int32_t);
  */
 int
 __env_mpool(dbp, fname, flags)
@@ -743,7 +743,7 @@ __env_mpool(dbp, fname, flags)
  * __db_close --
  *	DB->close method.
  *
- * PUBLIC: int __db_close __P((DB *, DB_TXN *, u_int32_t));
+ * PUBLIC: int __db_close (DB *, DB_TXN *, u_int32_t);
  */
 int
 __db_close(dbp, txn, flags)
@@ -803,7 +803,7 @@ __db_close(dbp, txn, flags)
  * the actual handle) and during abort processing, we may have a
  * fully opened handle.
  *
- * PUBLIC: int __db_refresh __P((DB *, DB_TXN *, u_int32_t, int *, int));
+ * PUBLIC: int __db_refresh (DB *, DB_TXN *, u_int32_t, int *, int);
  */
 int
 __db_refresh(dbp, txn, flags, deferred_closep, reuse)
@@ -1321,7 +1321,7 @@ __db_disassociate_foreign(sdbp)
  * __db_log_page
  *	Log a meta-data or root page during a subdatabase create operation.
  *
- * PUBLIC: int __db_log_page __P((DB *, DB_TXN *, DB_LSN *, db_pgno_t, PAGE *));
+ * PUBLIC: int __db_log_page (DB *, DB_TXN *, DB_LSN *, db_pgno_t, PAGE *);
  */
 int
 __db_log_page(dbp, txn, lsn, pgno, page)
@@ -1527,7 +1527,7 @@ __db_backup_name(env, name, txn, backup)
  *	Create a copy of all backup files and our "main" DB.
  *
  * PUBLIC: #ifdef CONFIG_TEST
- * PUBLIC: int __db_testcopy __P((ENV *, DB *, const char *));
+ * PUBLIC: int __db_testcopy (ENV *, DB *, const char *);
  * PUBLIC: #endif
  */
 int
@@ -1595,7 +1595,7 @@ done:	__os_free(dbp->env, filelist);
 /*
  * __db_testdocopy
  *	Create a copy of all backup files and our "main" DB.
- * PUBLIC: int __db_testdocopy __P((ENV *, const char *));
+ * PUBLIC: int __db_testdocopy (ENV *, const char *);
  */
 int
 __db_testdocopy(env, name)

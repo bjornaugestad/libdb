@@ -267,7 +267,7 @@ __ham_chgpg_print(env, dbtp, lsnp, notused2, info)
 }
 
 /*
- * PUBLIC: int __ham_init_print __P((ENV *, DB_DISTAB *));
+ * PUBLIC: int __ham_init_print (ENV *, DB_DISTAB *);
  */
 int
 __ham_init_print(env, dtabp)

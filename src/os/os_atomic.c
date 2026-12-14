@@ -138,7 +138,7 @@
  *
  * PUBLIC: #if (defined(HAVE_ATOMIC_STDATOMIC) || defined(HAVE_ATOMIC_GCC_BUILTIN)) && defined(HAVE_ATOMIC_SUPPORT)
  * PUBLIC: void __os_atomic_init
- * PUBLIC:     __P((db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 void
@@ -155,7 +155,7 @@ __os_atomic_init(p, val)
  *
  * PUBLIC: #if (defined(HAVE_ATOMIC_STDATOMIC) || defined(HAVE_ATOMIC_GCC_BUILTIN)) && defined(HAVE_ATOMIC_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_read
- * PUBLIC:     __P((const db_atomic_t *));
+ * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -184,7 +184,7 @@ __os_atomic_read(p)
  *
  * PUBLIC: #if (defined(HAVE_ATOMIC_STDATOMIC) || defined(HAVE_ATOMIC_GCC_BUILTIN)) && defined(HAVE_ATOMIC_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_read_relaxed
- * PUBLIC:     __P((const db_atomic_t *));
+ * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -201,7 +201,7 @@ __os_atomic_read_relaxed(p)
  *
  * PUBLIC: #if (defined(HAVE_ATOMIC_STDATOMIC) || defined(HAVE_ATOMIC_GCC_BUILTIN)) && defined(HAVE_ATOMIC_SUPPORT)
  * PUBLIC: void __os_atomic_store
- * PUBLIC:     __P((db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 void
@@ -220,7 +220,7 @@ __os_atomic_store(p, val)
  *
  * PUBLIC: #if (defined(HAVE_ATOMIC_STDATOMIC) || defined(HAVE_ATOMIC_GCC_BUILTIN)) && defined(HAVE_ATOMIC_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_inc
- * PUBLIC:     __P((ENV *, db_atomic_t *));
+ * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -238,7 +238,7 @@ __os_atomic_inc(env, p)
  *
  * PUBLIC: #if (defined(HAVE_ATOMIC_STDATOMIC) || defined(HAVE_ATOMIC_GCC_BUILTIN)) && defined(HAVE_ATOMIC_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_dec
- * PUBLIC:     __P((ENV *, db_atomic_t *));
+ * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -287,7 +287,7 @@ __os_atomic_cas(env, p, oldval, newval)
  *
  * PUBLIC: #if (defined(HAVE_ATOMIC_STDATOMIC) || defined(HAVE_ATOMIC_GCC_BUILTIN)) && defined(HAVE_ATOMIC_SUPPORT)
  * PUBLIC: int __os_atomic_cas_ptr
- * PUBLIC:     __P((ENV *, void *volatile *, void *, void *));
+ * PUBLIC:     (ENV *, void *volatile *, void *, void *);
  * PUBLIC: #endif
  */
 int
@@ -312,7 +312,7 @@ __os_atomic_cas_ptr(env, p, oldval, newval)
  *
  * PUBLIC: #if (defined(HAVE_ATOMIC_STDATOMIC) || defined(HAVE_ATOMIC_GCC_BUILTIN)) && defined(HAVE_ATOMIC_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_add
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -331,7 +331,7 @@ __os_atomic_add(env, p, val)
  *
  * PUBLIC: #if (defined(HAVE_ATOMIC_STDATOMIC) || defined(HAVE_ATOMIC_GCC_BUILTIN)) && defined(HAVE_ATOMIC_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_fetch_add
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -350,7 +350,7 @@ __os_atomic_fetch_add(env, p, val)
  *
  * PUBLIC: #if (defined(HAVE_ATOMIC_STDATOMIC) || defined(HAVE_ATOMIC_GCC_BUILTIN)) && defined(HAVE_ATOMIC_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_exchange
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -368,7 +368,7 @@ __os_atomic_exchange(env, p, val)
  *	Full memory barrier (sequentially consistent fence).
  *
  * PUBLIC: #if (defined(HAVE_ATOMIC_STDATOMIC) || defined(HAVE_ATOMIC_GCC_BUILTIN)) && defined(HAVE_ATOMIC_SUPPORT)
- * PUBLIC: void __os_atomic_thread_fence __P((void));
+ * PUBLIC: void __os_atomic_thread_fence (void);
  * PUBLIC: #endif
  */
 void
@@ -385,7 +385,7 @@ __os_atomic_thread_fence()
  * PUBLIC: #if defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_64BIT_TYPES)
  * PUBLIC: int __os_atomic_cas_64
- * PUBLIC:     __P((ENV *, volatile int64_t *, int64_t, int64_t));
+ * PUBLIC:     (ENV *, volatile int64_t *, int64_t, int64_t);
  * PUBLIC: #endif
  */
 int
@@ -425,7 +425,7 @@ __os_atomic_cas_64(env, p, oldval, newval)
  * PUBLIC: #if defined(HAVE_ATOMIC_SYNC_BUILTIN) && \
  * PUBLIC:     defined(HAVE_ATOMIC_SUPPORT)
  * PUBLIC: void __os_atomic_init
- * PUBLIC:     __P((db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 void
@@ -444,7 +444,7 @@ __os_atomic_init(p, val)
  * PUBLIC: #if defined(HAVE_ATOMIC_SYNC_BUILTIN) && \
  * PUBLIC:     defined(HAVE_ATOMIC_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_read
- * PUBLIC:     __P((const db_atomic_t *));
+ * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -466,7 +466,7 @@ __os_atomic_read(p)
  * PUBLIC: #if defined(HAVE_ATOMIC_SYNC_BUILTIN) && \
  * PUBLIC:     defined(HAVE_ATOMIC_SUPPORT)
  * PUBLIC: void __os_atomic_store
- * PUBLIC:     __P((db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 void
@@ -493,7 +493,7 @@ __os_atomic_store(p, val)
  * PUBLIC: #if defined(HAVE_ATOMIC_SYNC_BUILTIN) && \
  * PUBLIC:     defined(HAVE_ATOMIC_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_inc
- * PUBLIC:     __P((ENV *, db_atomic_t *));
+ * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -512,7 +512,7 @@ __os_atomic_inc(env, p)
  * PUBLIC: #if defined(HAVE_ATOMIC_SYNC_BUILTIN) && \
  * PUBLIC:     defined(HAVE_ATOMIC_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_dec
- * PUBLIC:     __P((ENV *, db_atomic_t *));
+ * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -553,7 +553,7 @@ __os_atomic_cas(env, p, oldval, newval)
  * PUBLIC: #if defined(HAVE_ATOMIC_SYNC_BUILTIN) && \
  * PUBLIC:     defined(HAVE_ATOMIC_SUPPORT)
  * PUBLIC: int __os_atomic_cas_ptr
- * PUBLIC:     __P((ENV *, void *volatile *, void *, void *));
+ * PUBLIC:     (ENV *, void *volatile *, void *, void *);
  * PUBLIC: #endif
  */
 int
@@ -575,7 +575,7 @@ __os_atomic_cas_ptr(env, p, oldval, newval)
  * PUBLIC: #if defined(HAVE_ATOMIC_SYNC_BUILTIN) && \
  * PUBLIC:     defined(HAVE_ATOMIC_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_add
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -595,7 +595,7 @@ __os_atomic_add(env, p, val)
  * PUBLIC: #if defined(HAVE_ATOMIC_SYNC_BUILTIN) && \
  * PUBLIC:     defined(HAVE_ATOMIC_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_fetch_add
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -615,7 +615,7 @@ __os_atomic_fetch_add(env, p, val)
  * PUBLIC: #if defined(HAVE_ATOMIC_SYNC_BUILTIN) && \
  * PUBLIC:     defined(HAVE_ATOMIC_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_exchange
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -640,7 +640,7 @@ __os_atomic_exchange(env, p, val)
  *
  * PUBLIC: #if defined(HAVE_ATOMIC_SYNC_BUILTIN) && \
  * PUBLIC:     defined(HAVE_ATOMIC_SUPPORT)
- * PUBLIC: void __os_atomic_thread_fence __P((void));
+ * PUBLIC: void __os_atomic_thread_fence (void);
  * PUBLIC: #endif
  */
 void
@@ -657,7 +657,7 @@ __os_atomic_thread_fence()
  * PUBLIC: #if defined(HAVE_ATOMIC_SYNC_BUILTIN) && \
  * PUBLIC:     defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_64BIT_TYPES)
  * PUBLIC: int __os_atomic_cas_64
- * PUBLIC:     __P((ENV *, volatile int64_t *, int64_t, int64_t));
+ * PUBLIC:     (ENV *, volatile int64_t *, int64_t, int64_t);
  * PUBLIC: #endif
  */
 int
@@ -696,7 +696,7 @@ __os_atomic_cas_64(env, p, oldval, newval)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: void __os_atomic_init
- * PUBLIC:     __P((db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 void
@@ -717,7 +717,7 @@ __os_atomic_init(p, val)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_read
- * PUBLIC:     __P((const db_atomic_t *));
+ * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -745,7 +745,7 @@ __os_atomic_read(p)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: void __os_atomic_store
- * PUBLIC:     __P((db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 void
@@ -772,7 +772,7 @@ __os_atomic_store(p, val)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_inc
- * PUBLIC:     __P((ENV *, db_atomic_t *));
+ * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -804,7 +804,7 @@ __os_atomic_inc(env, p)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_dec
- * PUBLIC:     __P((ENV *, db_atomic_t *));
+ * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -875,7 +875,7 @@ __os_atomic_cas(env, p, oldval, newval)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_add
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -904,7 +904,7 @@ __os_atomic_add(env, p, val)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_fetch_add
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -935,7 +935,7 @@ __os_atomic_fetch_add(env, p, val)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_exchange
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -965,7 +965,7 @@ __os_atomic_exchange(env, p, val)
  * PUBLIC:     defined(HAVE_ATOMIC_SUPPORT) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
- * PUBLIC: void __os_atomic_thread_fence __P((void));
+ * PUBLIC: void __os_atomic_thread_fence (void);
  * PUBLIC: #endif
  */
 void
@@ -1005,7 +1005,7 @@ __os_atomic_thread_fence()
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: void __os_atomic_init
- * PUBLIC:     __P((db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 void
@@ -1026,7 +1026,7 @@ __os_atomic_init(p, val)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_read
- * PUBLIC:     __P((const db_atomic_t *));
+ * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -1057,7 +1057,7 @@ __os_atomic_read(p)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: void __os_atomic_store
- * PUBLIC:     __P((db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 void
@@ -1087,7 +1087,7 @@ __os_atomic_store(p, val)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_inc
- * PUBLIC:     __P((ENV *, db_atomic_t *));
+ * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -1121,7 +1121,7 @@ __os_atomic_inc(env, p)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_dec
- * PUBLIC:     __P((ENV *, db_atomic_t *));
+ * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -1200,7 +1200,7 @@ __os_atomic_cas(env, p, oldval, newval)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_add
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -1235,7 +1235,7 @@ __os_atomic_add(env, p, val)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_fetch_add
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -1270,7 +1270,7 @@ __os_atomic_fetch_add(env, p, val)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_exchange
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -1304,7 +1304,7 @@ __os_atomic_exchange(env, p, val)
  * PUBLIC:     defined(HAVE_ATOMIC_SUPPORT) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
- * PUBLIC: void __os_atomic_thread_fence __P((void));
+ * PUBLIC: void __os_atomic_thread_fence (void);
  * PUBLIC: #endif
  */
 void
@@ -1337,7 +1337,7 @@ __os_atomic_thread_fence()
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: void __os_atomic_init
- * PUBLIC:     __P((db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 void
@@ -1357,7 +1357,7 @@ __os_atomic_init(p, val)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_read
- * PUBLIC:     __P((const db_atomic_t *));
+ * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -1387,7 +1387,7 @@ __os_atomic_read(p)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: void __os_atomic_store
- * PUBLIC:     __P((db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 void
@@ -1413,7 +1413,7 @@ __os_atomic_store(p, val)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_inc
- * PUBLIC:     __P((ENV *, db_atomic_t *));
+ * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -1448,7 +1448,7 @@ __os_atomic_inc(env, p)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_dec
- * PUBLIC:     __P((ENV *, db_atomic_t *));
+ * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -1529,7 +1529,7 @@ __os_atomic_cas(env, p, oldval, newval)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_add
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -1565,7 +1565,7 @@ __os_atomic_add(env, p, val)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_fetch_add
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -1601,7 +1601,7 @@ __os_atomic_fetch_add(env, p, val)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_exchange
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -1636,7 +1636,7 @@ __os_atomic_exchange(env, p, val)
  * PUBLIC:     defined(HAVE_ATOMIC_SUPPORT) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
- * PUBLIC: void __os_atomic_thread_fence __P((void));
+ * PUBLIC: void __os_atomic_thread_fence (void);
  * PUBLIC: #endif
  */
 void
@@ -1669,7 +1669,7 @@ __os_atomic_thread_fence()
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: void __os_atomic_init
- * PUBLIC:     __P((db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 void
@@ -1689,7 +1689,7 @@ __os_atomic_init(p, val)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_read
- * PUBLIC:     __P((const db_atomic_t *));
+ * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -1709,7 +1709,7 @@ __os_atomic_read(p)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: void __os_atomic_store
- * PUBLIC:     __P((db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 void
@@ -1730,7 +1730,7 @@ __os_atomic_store(p, val)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_inc
- * PUBLIC:     __P((ENV *, db_atomic_t *));
+ * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -1752,7 +1752,7 @@ __os_atomic_inc(env, p)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_dec
- * PUBLIC:     __P((ENV *, db_atomic_t *));
+ * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -1801,7 +1801,7 @@ __os_atomic_cas(env, p, oldval, newval)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_add
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -1824,7 +1824,7 @@ __os_atomic_add(env, p, val)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_fetch_add
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -1854,7 +1854,7 @@ __os_atomic_fetch_add(env, p, val)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_exchange
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -1876,7 +1876,7 @@ __os_atomic_exchange(env, p, val)
  * PUBLIC:     defined(HAVE_ATOMIC_SUPPORT) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
- * PUBLIC: void __os_atomic_thread_fence __P((void));
+ * PUBLIC: void __os_atomic_thread_fence (void);
  * PUBLIC: #endif
  */
 void
@@ -1912,7 +1912,7 @@ __os_atomic_thread_fence()
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: void __os_atomic_init
- * PUBLIC:     __P((db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 void
@@ -1931,7 +1931,7 @@ __os_atomic_init(p, val)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_read
- * PUBLIC:     __P((const db_atomic_t *));
+ * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -1954,7 +1954,7 @@ __os_atomic_read(p)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: void __os_atomic_store
- * PUBLIC:     __P((db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 void
@@ -1974,7 +1974,7 @@ __os_atomic_store(p, val)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_inc
- * PUBLIC:     __P((ENV *, db_atomic_t *));
+ * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -1995,7 +1995,7 @@ __os_atomic_inc(env, p)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_dec
- * PUBLIC:     __P((ENV *, db_atomic_t *));
+ * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -2041,7 +2041,7 @@ __os_atomic_cas(env, p, oldval, newval)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_add
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -2064,7 +2064,7 @@ __os_atomic_add(env, p, val)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_fetch_add
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -2086,7 +2086,7 @@ __os_atomic_fetch_add(env, p, val)
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
  * PUBLIC: atomic_value_t __os_atomic_exchange
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -2107,7 +2107,7 @@ __os_atomic_exchange(env, p, val)
  * PUBLIC: #if defined(DB_WIN32) && defined(HAVE_ATOMIC_SUPPORT) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_GCC_BUILTIN) && \
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN)
- * PUBLIC: void __os_atomic_thread_fence __P((void));
+ * PUBLIC: void __os_atomic_thread_fence (void);
  * PUBLIC: #endif
  */
 void
@@ -2127,7 +2127,7 @@ __os_atomic_thread_fence()
  * PUBLIC:     !defined(HAVE_ATOMIC_SYNC_BUILTIN) && \
  * PUBLIC:     defined(HAVE_64BIT_TYPES)
  * PUBLIC: int __os_atomic_cas_64
- * PUBLIC:     __P((ENV *, volatile int64_t *, int64_t, int64_t));
+ * PUBLIC:     (ENV *, volatile int64_t *, int64_t, int64_t);
  * PUBLIC: #endif
  */
 int
@@ -2196,7 +2196,7 @@ __os_atomic_get_mutex(env, v)
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_MUTEX_SUPPORT)
  * PUBLIC: void __os_atomic_init
- * PUBLIC:     __P((db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 void
@@ -2214,7 +2214,7 @@ __os_atomic_init(p, val)
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_MUTEX_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_read
- * PUBLIC:     __P((const db_atomic_t *));
+ * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -2231,7 +2231,7 @@ __os_atomic_read(p)
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_MUTEX_SUPPORT)
  * PUBLIC: void __os_atomic_store
- * PUBLIC:     __P((db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 void
@@ -2248,7 +2248,7 @@ __os_atomic_store(p, val)
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_MUTEX_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_inc
- * PUBLIC:     __P((ENV *, db_atomic_t *));
+ * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -2272,7 +2272,7 @@ __os_atomic_inc(env, p)
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_MUTEX_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_dec
- * PUBLIC:     __P((ENV *, db_atomic_t *));
+ * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -2329,7 +2329,7 @@ __os_atomic_cas(env, p, oldval, newval)
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_MUTEX_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_add
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -2355,7 +2355,7 @@ __os_atomic_add(env, p, val)
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_MUTEX_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_fetch_add
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -2381,7 +2381,7 @@ __os_atomic_fetch_add(env, p, val)
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_MUTEX_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_exchange
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -2407,7 +2407,7 @@ __os_atomic_exchange(env, p, val)
  *	provide their own barrier semantics).
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_MUTEX_SUPPORT)
- * PUBLIC: void __os_atomic_thread_fence __P((void));
+ * PUBLIC: void __os_atomic_thread_fence (void);
  * PUBLIC: #endif
  */
 void
@@ -2436,7 +2436,7 @@ __os_atomic_thread_fence()
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_MUTEX_SUPPORT)
  * PUBLIC: void __os_atomic_init
- * PUBLIC:     __P((db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 void
@@ -2453,7 +2453,7 @@ __os_atomic_init(p, val)
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_MUTEX_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_read
- * PUBLIC:     __P((const db_atomic_t *));
+ * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -2469,7 +2469,7 @@ __os_atomic_read(p)
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_MUTEX_SUPPORT)
  * PUBLIC: void __os_atomic_store
- * PUBLIC:     __P((db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 void
@@ -2486,7 +2486,7 @@ __os_atomic_store(p, val)
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_MUTEX_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_inc
- * PUBLIC:     __P((ENV *, db_atomic_t *));
+ * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -2504,7 +2504,7 @@ __os_atomic_inc(env, p)
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_MUTEX_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_dec
- * PUBLIC:     __P((ENV *, db_atomic_t *));
+ * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -2546,7 +2546,7 @@ __os_atomic_cas(env, p, oldval, newval)
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_MUTEX_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_add
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -2566,7 +2566,7 @@ __os_atomic_add(env, p, val)
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_MUTEX_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_fetch_add
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -2589,7 +2589,7 @@ __os_atomic_fetch_add(env, p, val)
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_MUTEX_SUPPORT)
  * PUBLIC: atomic_value_t __os_atomic_exchange
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -2611,7 +2611,7 @@ __os_atomic_exchange(env, p, val)
  *	Memory barrier (single-threaded fallback -- no-op).
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && !defined(HAVE_MUTEX_SUPPORT)
- * PUBLIC: void __os_atomic_thread_fence __P((void));
+ * PUBLIC: void __os_atomic_thread_fence (void);
  * PUBLIC: #endif
  */
 void
@@ -2638,7 +2638,7 @@ __os_atomic_thread_fence()
  * PUBLIC:     !(defined(HAVE_ATOMIC_SYNC_BUILTIN) && \
  * PUBLIC:     defined(HAVE_ATOMIC_SUPPORT))
  * PUBLIC: int __os_atomic_cas_ptr
- * PUBLIC:     __P((ENV *, void *volatile *, void *, void *));
+ * PUBLIC:     (ENV *, void *volatile *, void *, void *);
  * PUBLIC: #endif
  */
 #if !(defined(HAVE_ATOMIC_GCC_BUILTIN) && defined(HAVE_ATOMIC_SUPPORT)) &&  \

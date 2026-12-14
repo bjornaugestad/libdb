@@ -18,7 +18,7 @@
  * bdb_RandCommand --
  *	Implements rand* functions.
  *
- * PUBLIC: int bdb_RandCommand __P((Tcl_Interp *, int, Tcl_Obj * CONST*));
+ * PUBLIC: int bdb_RandCommand (Tcl_Interp *, int, Tcl_Obj * CONST*);
  */
 int
 bdb_RandCommand(interp, objc, objv)
@@ -121,7 +121,7 @@ bdb_RandCommand(interp, objc, objv)
 }
 
 /*
- * PUBLIC: int tcl_LockMutex __P((DB_ENV *, db_mutex_t));
+ * PUBLIC: int tcl_LockMutex (DB_ENV *, db_mutex_t);
  */
 int
 tcl_LockMutex(dbenv, mutex)
@@ -140,7 +140,7 @@ tcl_LockMutex(dbenv, mutex)
 }
 
 /*
- * PUBLIC: int tcl_UnlockMutex __P((DB_ENV *, db_mutex_t));
+ * PUBLIC: int tcl_UnlockMutex (DB_ENV *, db_mutex_t);
  */
 int
 tcl_UnlockMutex(dbenv, mutex)

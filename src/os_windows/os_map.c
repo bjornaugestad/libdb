@@ -11,8 +11,8 @@
 #include "db_int.h"
 
 static int __os_map
-  __P((ENV *, char *, REGINFO *, DB_FH *, size_t, int, int, int, void **));
-static int __os_unique_name __P((_TCHAR *, HANDLE, _TCHAR *, size_t));
+  (ENV *, char *, REGINFO *, DB_FH *, size_t, int, int, int, void **);
+static int __os_unique_name (_TCHAR *, HANDLE, _TCHAR *, size_t);
 
 /*
  * __os_attach --

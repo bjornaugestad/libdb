@@ -11,16 +11,16 @@
 #include "db_int.h"
 
 #ifdef HAVE_STATISTICS
-static int __repmgr_print_all __P((ENV *, u_int32_t));
-static int __repmgr_print_sites __P((ENV *));
-static int __repmgr_print_stats __P((ENV *, u_int32_t));
-static int __repmgr_stat __P((ENV *, DB_REPMGR_STAT **, u_int32_t));
+static int __repmgr_print_all (ENV *, u_int32_t);
+static int __repmgr_print_sites (ENV *);
+static int __repmgr_print_stats (ENV *, u_int32_t);
+static int __repmgr_stat (ENV *, DB_REPMGR_STAT **, u_int32_t);
 
 /*
  * __repmgr_stat_pp --
  *	DB_ENV->repmgr_stat pre/post processing.
  *
- * PUBLIC: int __repmgr_stat_pp __P((DB_ENV *, DB_REPMGR_STAT **, u_int32_t));
+ * PUBLIC: int __repmgr_stat_pp (DB_ENV *, DB_REPMGR_STAT **, u_int32_t);
  */
 int
 __repmgr_stat_pp(dbenv, statp, flags)
@@ -82,7 +82,7 @@ __repmgr_stat(env, statp, flags)
  * __repmgr_stat_print_pp --
  *	DB_ENV->repmgr_stat_print pre/post processing.
  *
- * PUBLIC: int __repmgr_stat_print_pp __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int __repmgr_stat_print_pp (DB_ENV *, u_int32_t);
  */
 int
 __repmgr_stat_print_pp(dbenv, flags)
@@ -105,7 +105,7 @@ __repmgr_stat_print_pp(dbenv, flags)
 }
 
 /*
- * PUBLIC: int __repmgr_stat_print __P((ENV *, u_int32_t));
+ * PUBLIC: int __repmgr_stat_print (ENV *, u_int32_t);
  */
 int
 __repmgr_stat_print(env, flags)
@@ -238,7 +238,7 @@ __repmgr_stat_print_pp(dbenv, flags)
 #endif
 
 /*
- * PUBLIC: int __repmgr_site_list __P((DB_ENV *, u_int *, DB_REPMGR_SITE **));
+ * PUBLIC: int __repmgr_site_list (DB_ENV *, u_int *, DB_REPMGR_SITE **);
  */
 int
 __repmgr_site_list(dbenv, countp, listp)

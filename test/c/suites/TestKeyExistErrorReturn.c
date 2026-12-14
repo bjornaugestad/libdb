@@ -60,9 +60,9 @@ typedef pthread_mutex_t mutex_t;
 #define	NUMWRITERS 5
 
 /* Forward declarations */
-int count_records __P((DB *, DB_TXN *));
-int assoc_callback __P((DB *, const DBT *, const DBT *, DBT *));
-void *writer_thread __P((void *));
+int count_records (DB *, DB_TXN *);
+int assoc_callback (DB *, const DBT *, const DBT *, DBT *);
+void *writer_thread (void *);
 
 int global_thread_num;
 mutex_t thread_num_lock;

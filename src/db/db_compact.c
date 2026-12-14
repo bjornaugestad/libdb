@@ -17,8 +17,8 @@
 #include "dbinc/txn.h"
 #include "dbinc/fop.h"
 #ifdef HAVE_FTRUNCATE
-static int __db_free_freelist __P((DB *, DB_THREAD_INFO *, DB_TXN *));
-static int __db_setup_freelist __P((DB *, db_pglist_t *, u_int32_t));
+static int __db_free_freelist (DB *, DB_THREAD_INFO *, DB_TXN *);
+static int __db_setup_freelist (DB *, db_pglist_t *, u_int32_t);
 #endif
 
 #define	SAVE_START							\
@@ -401,7 +401,7 @@ err:	if (dbc != NULL && (t_ret = __LPUT(dbc, lock)) != 0 && ret == 0)
  * The cursor's stack includes at least the immediate parent of this page.
  *
  * PUBLIC: int __db_exchange_page
- * PUBLIC:    __P((DBC *, PAGE **, PAGE *, db_pgno_t, int, int *));
+ * PUBLIC:    (DBC *, PAGE **, PAGE *, db_pgno_t, int, int *);
  */
 int
 __db_exchange_page(dbc, pgp, opg, newpgno, flags, pgs_donep)
@@ -913,7 +913,7 @@ err:	if (page != NULL && page != (PAGE *)meta)
  * __db_relink --
  *	Relink around a deleted page.
  *
- * PUBLIC: int __db_relink __P((DBC *, PAGE *, PAGE *, db_pgno_t));
+ * PUBLIC: int __db_relink (DBC *, PAGE *, PAGE *, db_pgno_t);
  *	Otherp can be either the previous or the next page to use if
  * the caller already holds that page.
  */
@@ -1022,7 +1022,7 @@ err:	if (np != NULL && np != otherp)
  * The meta data page must be exclusively latched on entry.
  *
  * PUBLIC: int __db_move_metadata
- * PUBLIC:     __P((DBC *, DBMETA **, DB_COMPACT *, int *));
+ * PUBLIC:     (DBC *, DBMETA **, DB_COMPACT *, int *);
  */
 int
 __db_move_metadata(dbc, metap, c_data, pgs_donep)

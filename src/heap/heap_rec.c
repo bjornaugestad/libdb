@@ -17,7 +17,7 @@
  *	Recovery function for addrem.
  *
  * PUBLIC: int __heap_addrem_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __heap_addrem_recover(env, dbtp, lsnp, op, info)
@@ -99,7 +99,7 @@ out:	if (pagep != NULL)
  *	Recovery function for pg_alloc.
  *
  * PUBLIC: int __heap_pg_alloc_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __heap_pg_alloc_recover(env, dbtp, lsnp, op, info)
@@ -266,7 +266,7 @@ out:	if (pagep != NULL)
  *	Recovery function for trunc_meta.
  *
  * PUBLIC: int __heap_trunc_meta_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __heap_trunc_meta_recover(env, dbtp, lsnp, op, info)
@@ -330,7 +330,7 @@ out:	if (pagep != NULL)
  *	Recovery function for trunc_page.
  *
  * PUBLIC: int __heap_trunc_page_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __heap_trunc_page_recover(env, dbtp, lsnp, op, info)

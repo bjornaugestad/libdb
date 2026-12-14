@@ -13,7 +13,7 @@
 #include "dbinc/db_am.h"
 #include "dbinc/txn.h"
 
-static int __rep_internal_init __P((ENV *, u_int32_t));
+static int __rep_internal_init (ENV *, u_int32_t);
 
 /*
  * __rep_verify --
@@ -245,7 +245,7 @@ __rep_internal_init(env, abbrev)
  * __rep_verify_fail --
  *	Handle a REP_VERIFY_FAIL message.
  *
- * PUBLIC: int __rep_verify_fail __P((ENV *, __rep_control_args *));
+ * PUBLIC: int __rep_verify_fail (ENV *, __rep_control_args *);
  */
 int
 __rep_verify_fail(env, rp)
@@ -383,7 +383,7 @@ unlock:		REP_SYSTEM_UNLOCK(env);
  * __rep_verify_req --
  *	Handle a REP_VERIFY_REQ message.
  *
- * PUBLIC: int __rep_verify_req __P((ENV *, __rep_control_args *, int));
+ * PUBLIC: int __rep_verify_req (ENV *, __rep_control_args *, int);
  */
 int
 __rep_verify_req(env, rp, eid)
@@ -439,7 +439,7 @@ __rep_verify_req(env, rp, eid)
 }
 
 /*
- * PUBLIC: int __rep_dorecovery __P((ENV *, DB_LSN *, DB_LSN *));
+ * PUBLIC: int __rep_dorecovery (ENV *, DB_LSN *, DB_LSN *);
  */
 int
 __rep_dorecovery(env, lsnp, trunclsnp)
@@ -585,7 +585,7 @@ err:	if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
  * everything else has exited the library.  If not, set up the world
  * correctly and move forward.
  *
- * PUBLIC: int __rep_verify_match __P((ENV *, DB_LSN *, time_t));
+ * PUBLIC: int __rep_verify_match (ENV *, DB_LSN *, time_t);
  */
 int
 __rep_verify_match(env, reclsnp, savetime)

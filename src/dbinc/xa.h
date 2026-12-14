@@ -38,8 +38,8 @@ typedef	struct xid_t XID;
 /*
  * Declarations of routines by which RMs call TMs:
  */
-extern int ax_reg __P((int, XID *, long));
-extern int ax_unreg __P((int, long));
+extern int ax_reg (int, XID *, long);
+extern int ax_unreg (int, long);
 
 /*
  * XA Switch Data Structure
@@ -54,25 +54,25 @@ struct xa_switch_t {
 	long flags;			/* resource manager specific options */
 	long version;			/* must be 0 */
 	int (*xa_open_entry)		/* xa_open function pointer */
-	    __P((char *, int, long));
+	    (char *, int, long);
 	int (*xa_close_entry)		/* xa_close function pointer */
-	    __P((char *, int, long));
+	    (char *, int, long);
 	int (*xa_start_entry)		/* xa_start function pointer */
-	    __P((XID *, int, long));
+	    (XID *, int, long);
 	int (*xa_end_entry)		/* xa_end function pointer */
-	    __P((XID *, int, long));
+	    (XID *, int, long);
 	int (*xa_rollback_entry)	/* xa_rollback function pointer */
-	    __P((XID *, int, long));
+	    (XID *, int, long);
 	int (*xa_prepare_entry)		/* xa_prepare function pointer */
-	    __P((XID *, int, long));
+	    (XID *, int, long);
 	int (*xa_commit_entry)		/* xa_commit function pointer */
-	    __P((XID *, int, long));
+	    (XID *, int, long);
 	int (*xa_recover_entry)		/* xa_recover function pointer */
-	    __P((XID *, long, int, long));
+	    (XID *, long, int, long);
 	int (*xa_forget_entry)		/* xa_forget function pointer */
-	    __P((XID *, int, long));
+	    (XID *, int, long);
 	int (*xa_complete_entry)	/* xa_complete function pointer */
-	    __P((int *, int *, int, long));
+	    (int *, int *, int, long);
 };
 
 /*

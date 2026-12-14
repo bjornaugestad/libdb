@@ -68,7 +68,7 @@ sim_fresh_home(home)
  *	__db_sim_wb_crash() then _exit(42)); the parent waits.  Returns 0
  *	iff the child reached the crash point (exit 42).
  */
-typedef int (*sim_populate_fn) __P((uint64_t));
+typedef int (*sim_populate_fn) (uint64_t);
 
 static int
 sim_run_crash_child(seed, populate)

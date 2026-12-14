@@ -14,7 +14,7 @@
  * __dbt_usercopy --
  *	Take a copy of the user's data, if a callback is supplied.
  *
- * PUBLIC: int __dbt_usercopy __P((ENV *, DBT *));
+ * PUBLIC: int __dbt_usercopy (ENV *, DBT *);
  */
 int
 __dbt_usercopy(env, dbt)
@@ -49,7 +49,7 @@ err:	if (buf != NULL) {
  * __dbt_userfree --
  *	Free a copy of the user's data, if necessary.
  *
- * PUBLIC: void __dbt_userfree __P((ENV *, DBT *, DBT *, DBT *));
+ * PUBLIC: void __dbt_userfree (ENV *, DBT *, DBT *, DBT *);
  */
 void
 __dbt_userfree(env, key, pkey, data)

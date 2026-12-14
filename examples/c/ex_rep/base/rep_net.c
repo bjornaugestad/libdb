@@ -23,11 +23,11 @@
 #include "dbinc/queue.h"		/* !!!: for the LIST_XXX macros. */
 #endif
 
-int machtab_add __P((machtab_t *, socket_t, u_int32_t, int, int *));
+int machtab_add (machtab_t *, socket_t, u_int32_t, int, int *);
 #ifdef DIAGNOSTIC
-void machtab_print __P((machtab_t *));
+void machtab_print (machtab_t *);
 #endif
-ssize_t readn __P((socket_t, void *, size_t));
+ssize_t readn (socket_t, void *, size_t);
 
 /*
  * This file defines the communication infrastructure for the ex_repquote
@@ -82,9 +82,8 @@ struct __member {
 				/* For linked list of all members we know of. */
 };
 
-static int quote_send_broadcast __P((machtab_t *,
-    const DBT *, const DBT *, u_int32_t));
-static int quote_send_one __P((const DBT *, const DBT *, socket_t, u_int32_t));
+static int quote_send_broadcast __P((machtab_t *, const DBT *, const DBT *, u_int32_t));
+static int quote_send_one (const DBT *, const DBT *, socket_t, u_int32_t);
 
 /*
  * machtab_init --

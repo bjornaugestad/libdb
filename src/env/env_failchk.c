@@ -18,14 +18,14 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __env_in_api __P((ENV *));
-static void __env_clear_state __P((ENV *));
+static int __env_in_api (ENV *);
+static void __env_clear_state (ENV *);
 
 /*
  * __env_failchk_pp --
  *	ENV->failchk pre/post processing.
  *
- * PUBLIC: int __env_failchk_pp __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int __env_failchk_pp (DB_ENV *, u_int32_t);
  */
 int
 __env_failchk_pp(dbenv, flags)
@@ -72,7 +72,7 @@ __env_failchk_pp(dbenv, flags)
  * __env_failchk_int --
  *	Process the subsystem failchk routines
  *
- * PUBLIC: int __env_failchk_int __P((DB_ENV *));
+ * PUBLIC: int __env_failchk_int (DB_ENV *);
  */
 int
 __env_failchk_int(dbenv)
@@ -121,7 +121,7 @@ err:	F_CLR(dbenv, DB_ENV_FAILCHK);
 /*
  * __env_thread_size --
  *	Initial amount of memory for thread info blocks.
- * PUBLIC: size_t __env_thread_size __P((ENV *, size_t));
+ * PUBLIC: size_t __env_thread_size (ENV *, size_t);
  */
 size_t
 __env_thread_size(env, other_alloc)
@@ -171,7 +171,7 @@ __env_thread_size(env, other_alloc)
 /*
  * __env_thread_max --
  *	Return the amount of extra memory to hold thread information.
- * PUBLIC: size_t __env_thread_max __P((ENV *));
+ * PUBLIC: size_t __env_thread_max (ENV *);
  */
 size_t
 __env_thread_max(env)
@@ -202,7 +202,7 @@ __env_thread_max(env)
  * __env_thread_init --
  *	Initialize the thread control block table.
  *
- * PUBLIC: int __env_thread_init __P((ENV *, int));
+ * PUBLIC: int __env_thread_init (ENV *, int);
  */
 int
 __env_thread_init(env, during_creation)
@@ -269,7 +269,7 @@ __env_thread_init(env, during_creation)
  * __env_thread_destroy --
  *	Destroy the thread control block table.
  *
- * PUBLIC: void __env_thread_destroy __P((ENV *));
+ * PUBLIC: void __env_thread_destroy (ENV *);
  */
 void
 __env_thread_destroy(env)
@@ -392,7 +392,7 @@ struct __db_threadid {
 };
 
 /*
- * PUBLIC: int __env_set_state __P((ENV *, DB_THREAD_INFO **, DB_THREAD_STATE));
+ * PUBLIC: int __env_set_state (ENV *, DB_THREAD_INFO **, DB_THREAD_STATE);
  */
 int
 __env_set_state(env, ipp, state)
@@ -541,7 +541,7 @@ init:			ip->dbth_pid = id.pid;
  *	Convert a thread id to a string.
  *
  * PUBLIC: char *__env_thread_id_string
- * PUBLIC:     __P((DB_ENV *, pid_t, db_threadid_t, char *));
+ * PUBLIC:     (DB_ENV *, pid_t, db_threadid_t, char *);
  */
 char *
 __env_thread_id_string(dbenv, pid, tid, buf)

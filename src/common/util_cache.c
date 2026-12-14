@@ -14,7 +14,7 @@
  * __db_util_cache --
  *	Compute if we have enough cache.
  *
- * PUBLIC: int __db_util_cache __P((DB *, u_int32_t *, int *));
+ * PUBLIC: int __db_util_cache (DB *, u_int32_t *, int *);
  */
 int
 __db_util_cache(dbp, cachep, resizep)

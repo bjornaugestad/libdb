@@ -100,36 +100,36 @@ typedef struct __tuner_ff_stat {
 	u_int32_t pg_dup_offset[NUM_PGSIZES];
 }TUNER_FF_STAT;
 
-static int __tuner_analyze_btree __P((DB_ENV *, DB *, u_int32_t));
-static int __tuner_ff_stat_callback __P((DBC *, PAGE *, void *, int *));
+static int __tuner_analyze_btree (DB_ENV *, DB *, u_int32_t);
+static int __tuner_ff_stat_callback (DBC *, PAGE *, void *, int *);
 static int __tuner_generate_fillfactor_stats __P((DB_ENV *, DB *,
     TUNER_FF_STAT *));
-static int __tuner_insert_dupdata __P((DB *, u_int32_t, int, TUNER_FF_STAT *));
+static int __tuner_insert_dupdata (DB *, u_int32_t, int, TUNER_FF_STAT *);
 static int __tuner_insert_kvpair __P((DB *, u_int32_t, u_int32_t, int, int,
     int, TUNER_FF_STAT *));
-static int __tuner_leaf_page __P((DBC *, PAGE *, TUNER_FF_STAT *));
+static int __tuner_leaf_page (DBC *, PAGE *, TUNER_FF_STAT *);
 static int __tuner_leaf_dupdata __P((DBC*, PAGE *, int, int, u_int32_t,
     TUNER_FF_STAT *));
 static int __tuner_leaf_dupdata_entries __P((DBC *, PAGE *, int, int, int, int,
     TUNER_FF_STAT *));
 static int __tuner_opd_data_entries __P((DBC *, PAGE *, int, int,
     TUNER_FF_STAT *));
-static int __tuner_opd_data __P((DBC *, PAGE *, int, int, TUNER_FF_STAT *));
-static int __tuner_opd_page __P((DBC *, PAGE *, TUNER_FF_STAT *));
-static int __tuner_print_btree_fillfactor __P((u_int32_t, TUNER_FF_STAT *));
-static int __tuner_record_dup_pg __P((int, TUNER_FF_STAT *));
-static int __tuner_record_last_opd __P((int, TUNER_FF_STAT *));
-static int __tuner_record_leaf_pg __P((int, TUNER_FF_STAT *));
-static int __tuner_record_ovfl_pg __P((u_int32_t, int, TUNER_FF_STAT *));
+static int __tuner_opd_data (DBC *, PAGE *, int, int, TUNER_FF_STAT *);
+static int __tuner_opd_page (DBC *, PAGE *, TUNER_FF_STAT *);
+static int __tuner_print_btree_fillfactor (u_int32_t, TUNER_FF_STAT *);
+static int __tuner_record_dup_pg (int, TUNER_FF_STAT *);
+static int __tuner_record_last_opd (int, TUNER_FF_STAT *);
+static int __tuner_record_leaf_pg (int, TUNER_FF_STAT *);
+static int __tuner_record_ovfl_pg (u_int32_t, int, TUNER_FF_STAT *);
 
-static int get_opd_size __P((DBC*, PAGE*, u_int32_t*));
-static int item_size __P((DB *, PAGE *, db_indx_t));
-static int item_space __P((DB *, PAGE *, db_indx_t));
-int main __P((int, char *[]));
-static int open_db __P((DB **, DB_ENV *, char *, char *));
-static int sum_opd_page_data_entries __P((DB *, PAGE *));
-static int usage __P((void));
-static int version_check __P((void));
+static int get_opd_size (DBC*, PAGE*, u_int32_t*);
+static int item_size (DB *, PAGE *, db_indx_t);
+static int item_space (DB *, PAGE *, db_indx_t);
+int main (int, char *[]);
+static int open_db (DB **, DB_ENV *, char *, char *);
+static int sum_opd_page_data_entries (DB *, PAGE *);
+static int usage (void);
+static int version_check (void);
 
 const char *progname = "db_tuner";
 

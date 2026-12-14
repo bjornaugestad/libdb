@@ -21,10 +21,10 @@
 #define	FIRST_OFFSET(env) \
 	(sizeof(LOGP) + (CRYPTO_ON(env) ? HDR_CRYPTO_SZ : HDR_NORMAL_SZ))
 
-static int __env_init_verify __P((ENV *, u_int32_t, DB_DISTAB *));
+static int __env_init_verify (ENV *, u_int32_t, DB_DISTAB *);
 
 /*
- * PUBLIC: int __log_verify_pp __P((DB_ENV *, const DB_LOG_VERIFY_CONFIG *));
+ * PUBLIC: int __log_verify_pp (DB_ENV *, const DB_LOG_VERIFY_CONFIG *);
  */
 int
 __log_verify_pp(dbenv, lvconfig)

@@ -19,63 +19,63 @@
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
 
-static int  __db_get_byteswapped __P((DB *, int *));
-static int  __db_get_dbname __P((DB *, const char **, const char **));
-static DB_ENV *__db_get_env __P((DB *));
+static int  __db_get_byteswapped (DB *, int *);
+static int  __db_get_dbname (DB *, const char **, const char **);
+static DB_ENV *__db_get_env (DB *);
 static void __db_get_msgcall
-	      __P((DB *, void (**)(const DB_ENV *, const char *)));
-static DB_MPOOLFILE *__db_get_mpf __P((DB *));
-static int  __db_get_multiple __P((DB *));
-static int  __db_get_transactional __P((DB *));
-static int  __db_get_type __P((DB *, DBTYPE *dbtype));
-static int  __db_init __P((DB *, u_int32_t));
-static int  __db_get_alloc __P((DB *, void *(**)(size_t),
+	      (DB *, void (**)(const DB_ENV *, const char *));
+static DB_MPOOLFILE *__db_get_mpf (DB *);
+static int  __db_get_multiple (DB *);
+static int  __db_get_transactional (DB *);
+static int  __db_get_type (DB *, DBTYPE *dbtype);
+static int  __db_init (DB *, u_int32_t);
+static int  __db_get_alloc (DB *, void *(**)(size_t,
 		void *(**)(void *, size_t), void (**)(void *)));
-static int  __db_set_alloc __P((DB *, void *(*)(size_t),
+static int  __db_set_alloc (DB *, void *(*)(size_t,
 		void *(*)(void *, size_t), void (*)(void *)));
 static int  __db_get_append_recno __P((DB *,
 		int (**)(DB *, DBT *, db_recno_t)));
-static int  __db_set_append_recno __P((DB *, int (*)(DB *, DBT *, db_recno_t)));
-static int  __db_get_cachesize __P((DB *, u_int32_t *, u_int32_t *, int *));
-static int  __db_set_cachesize __P((DB *, u_int32_t, u_int32_t, int));
-static int  __db_get_create_dir __P((DB *, const char **));
-static int  __db_set_create_dir __P((DB *, const char *));
+static int  __db_set_append_recno (DB *, int (*)(DB *, DBT *, db_recno_t));
+static int  __db_get_cachesize (DB *, u_int32_t *, u_int32_t *, int *);
+static int  __db_set_cachesize (DB *, u_int32_t, u_int32_t, int);
+static int  __db_get_create_dir (DB *, const char **);
+static int  __db_set_create_dir (DB *, const char *);
 static int  __db_get_dup_compare
-		__P((DB *, int (**)(DB *, const DBT *, const DBT *)));
+		(DB *, int (**)(DB *, const DBT *, const DBT *));
 static int  __db_set_dup_compare
-		__P((DB *, int (*)(DB *, const DBT *, const DBT *)));
-static int  __db_get_encrypt_flags __P((DB *, u_int32_t *));
-static int  __db_set_encrypt __P((DB *, const char *, u_int32_t));
-static int  __db_get_feedback __P((DB *, void (**)(DB *, int, int)));
-static int  __db_set_feedback __P((DB *, void (*)(DB *, int, int)));
-static int  __db_get_lk_exclusive __P((DB *, int *, int *));
-static int  __db_set_lk_exclusive __P((DB *, int));
-static void __db_map_flags __P((DB *, u_int32_t *, u_int32_t *));
-static int  __db_get_pagesize __P((DB *, u_int32_t *));
-static int  __db_set_paniccall __P((DB *, void (*)(DB_ENV *, int)));
-static int  __db_set_priority __P((DB *, DB_CACHE_PRIORITY));
-static int  __db_get_priority __P((DB *, DB_CACHE_PRIORITY *));
+		(DB *, int (*)(DB *, const DBT *, const DBT *));
+static int  __db_get_encrypt_flags (DB *, u_int32_t *);
+static int  __db_set_encrypt (DB *, const char *, u_int32_t);
+static int  __db_get_feedback (DB *, void (**)(DB *, int, int));
+static int  __db_set_feedback (DB *, void (*)(DB *, int, int));
+static int  __db_get_lk_exclusive (DB *, int *, int *);
+static int  __db_set_lk_exclusive (DB *, int);
+static void __db_map_flags (DB *, u_int32_t *, u_int32_t *);
+static int  __db_get_pagesize (DB *, u_int32_t *);
+static int  __db_set_paniccall (DB *, void (*)(DB_ENV *, int));
+static int  __db_set_priority (DB *, DB_CACHE_PRIORITY);
+static int  __db_get_priority (DB *, DB_CACHE_PRIORITY *);
 static void __db_get_errcall __P((DB *,
 	      void (**)(const DB_ENV *, const char *, const char *)));
 static void __db_set_errcall
-	      __P((DB *, void (*)(const DB_ENV *, const char *, const char *)));
-static void __db_get_errfile __P((DB *, FILE **));
-static void __db_set_errfile __P((DB *, FILE *));
-static void __db_get_errpfx __P((DB *, const char **));
-static void __db_set_errpfx __P((DB *, const char *));
+	      (DB *, void (*)(const DB_ENV *, const char *, const char *));
+static void __db_get_errfile (DB *, FILE **);
+static void __db_set_errfile (DB *, FILE *);
+static void __db_get_errpfx (DB *, const char **);
+static void __db_set_errpfx (DB *, const char *);
 static void __db_set_msgcall
-	      __P((DB *, void (*)(const DB_ENV *, const char *)));
-static void __db_get_msgfile __P((DB *, FILE **));
-static void __db_set_msgfile __P((DB *, FILE *));
-static int  __db_get_assoc_flags __P((DB *, u_int32_t *));
-static void __dbh_err __P((DB *, int, const char *, ...));
-static void __dbh_errx __P((DB *, const char *, ...));
+	      (DB *, void (*)(const DB_ENV *, const char *));
+static void __db_get_msgfile (DB *, FILE **);
+static void __db_set_msgfile (DB *, FILE *);
+static int  __db_get_assoc_flags (DB *, u_int32_t *);
+static void __dbh_err (DB *, int, const char *, ...);
+static void __dbh_errx (DB *, const char *, ...);
 
 /*
  * db_create --
  *	DB constructor.
  *
- * EXTERN: int db_create __P((DB **, DB_ENV *, u_int32_t));
+ * EXTERN: int db_create (DB **, DB_ENV *, u_int32_t);
  */
 int
 db_create(dbpp, dbenv, flags)
@@ -142,7 +142,7 @@ err:	if (env != NULL)
  * __db_create_internal --
  *	DB constructor internal routine.
  *
- * PUBLIC: int __db_create_internal  __P((DB **, ENV *, u_int32_t));
+ * PUBLIC: int __db_create_internal  (DB **, ENV *, u_int32_t);
  */
 int
 __db_create_internal(dbpp, env, flags)
@@ -355,7 +355,7 @@ __db_init(dbp, flags)
  * __dbh_am_chk --
  *	Error if an unreasonable method is called.
  *
- * PUBLIC: int __dbh_am_chk __P((DB *, u_int32_t));
+ * PUBLIC: int __dbh_am_chk (DB *, u_int32_t);
  */
 int
 __dbh_am_chk(dbp, flags)
@@ -529,7 +529,7 @@ __db_get_type(dbp, dbtype)
 static int
 __db_get_append_recno(dbp, funcp)
 	DB *dbp;
-	int (**funcp) __P((DB *, DBT *, db_recno_t));
+	int (**funcp) (DB *, DBT *, db_recno_t);
 {
 	DB_ILLEGAL_METHOD(dbp, DB_OK_QUEUE | DB_OK_RECNO);
 	if (funcp)
@@ -544,7 +544,7 @@ __db_get_append_recno(dbp, funcp)
 static int
 __db_set_append_recno(dbp, func)
 	DB *dbp;
-	int (*func) __P((DB *, DBT *, db_recno_t));
+	int (*func) (DB *, DBT *, db_recno_t);
 {
 	DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_append_recno");
 	DB_ILLEGAL_METHOD(dbp, DB_OK_QUEUE | DB_OK_RECNO);
@@ -627,7 +627,7 @@ __db_get_create_dir(dbp, dirp)
 static int
 __db_get_dup_compare(dbp, funcp)
 	DB *dbp;
-	int (**funcp) __P((DB *, const DBT *, const DBT *));
+	int (**funcp) (DB *, const DBT *, const DBT *);
 {
 
 	DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE | DB_OK_HASH);
@@ -652,7 +652,7 @@ __db_get_dup_compare(dbp, funcp)
 static int
 __db_set_dup_compare(dbp, func)
 	DB *dbp;
-	int (*func) __P((DB *, const DBT *, const DBT *));
+	int (*func) (DB *, const DBT *, const DBT *);
 {
 	int ret;
 
@@ -720,7 +720,7 @@ __db_set_encrypt(dbp, passwd, flags)
 static void
 __db_get_errcall(dbp, errcallp)
 	DB *dbp;
-	void (**errcallp) __P((const DB_ENV *, const char *, const char *));
+	void (**errcallp) (const DB_ENV *, const char *, const char *);
 {
 	__env_get_errcall(dbp->dbenv, errcallp);
 }
@@ -728,7 +728,7 @@ __db_get_errcall(dbp, errcallp)
 static void
 __db_set_errcall(dbp, errcall)
 	DB *dbp;
-	void (*errcall) __P((const DB_ENV *, const char *, const char *));
+	void (*errcall) (const DB_ENV *, const char *, const char *);
 {
 	__env_set_errcall(dbp->dbenv, errcall);
 }
@@ -768,7 +768,7 @@ __db_set_errpfx(dbp, errpfx)
 static int
 __db_get_feedback(dbp, feedbackp)
 	DB *dbp;
-	void (**feedbackp) __P((DB *, int, int));
+	void (**feedbackp) (DB *, int, int);
 {
 	if (feedbackp != NULL)
 		*feedbackp = dbp->db_feedback;
@@ -778,7 +778,7 @@ __db_get_feedback(dbp, feedbackp)
 static int
 __db_set_feedback(dbp, feedback)
 	DB *dbp;
-	void (*feedback) __P((DB *, int, int));
+	void (*feedback) (DB *, int, int);
 {
 	dbp->db_feedback = feedback;
 	return (0);
@@ -852,7 +852,7 @@ __db_get_assoc_flags(dbp, flagsp)
  * __db_get_flags --
  *	The DB->get_flags method.
  *
- * PUBLIC: int __db_get_flags __P((DB *, u_int32_t *));
+ * PUBLIC: int __db_get_flags (DB *, u_int32_t *);
  */
 int
 __db_get_flags(dbp, flagsp)
@@ -899,7 +899,7 @@ __db_get_flags(dbp, flagsp)
  * __db_set_flags --
  *	DB->set_flags.
  *
- * PUBLIC: int  __db_set_flags __P((DB *, u_int32_t));
+ * PUBLIC: int  __db_set_flags (DB *, u_int32_t);
  */
 int
 __db_set_flags(dbp, flags)
@@ -938,7 +938,7 @@ __db_set_flags(dbp, flags)
  * __db_get_lorder --
  *	Get whether lorder is swapped or not.
  *
- * PUBLIC: int  __db_get_lorder __P((DB *, int *));
+ * PUBLIC: int  __db_get_lorder (DB *, int *);
  */
 int
 __db_get_lorder(dbp, db_lorderp)
@@ -967,7 +967,7 @@ __db_get_lorder(dbp, db_lorderp)
  * __db_set_lorder --
  *	Set whether lorder is swapped or not.
  *
- * PUBLIC: int  __db_set_lorder __P((DB *, int));
+ * PUBLIC: int  __db_set_lorder (DB *, int);
  */
 int
 __db_set_lorder(dbp, db_lorder)
@@ -996,9 +996,9 @@ __db_set_lorder(dbp, db_lorder)
 static int
 __db_get_alloc(dbp, mal_funcp, real_funcp, free_funcp)
 	DB *dbp;
-	void *(**mal_funcp) __P((size_t));
-	void *(**real_funcp) __P((void *, size_t));
-	void (**free_funcp) __P((void *));
+	void *(**mal_funcp) (size_t);
+	void *(**real_funcp) (void *, size_t);
+	void (**free_funcp) (void *);
 {
 	DB_ILLEGAL_IN_ENV(dbp, "DB->get_alloc");
 
@@ -1009,9 +1009,9 @@ __db_get_alloc(dbp, mal_funcp, real_funcp, free_funcp)
 static int
 __db_set_alloc(dbp, mal_func, real_func, free_func)
 	DB *dbp;
-	void *(*mal_func) __P((size_t));
-	void *(*real_func) __P((void *, size_t));
-	void (*free_func) __P((void *));
+	void *(*mal_func) (size_t);
+	void *(*real_func) (void *, size_t);
+	void (*free_func) (void *);
 {
 	DB_ILLEGAL_IN_ENV(dbp, "DB->set_alloc");
 	DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_alloc");
@@ -1022,7 +1022,7 @@ __db_set_alloc(dbp, mal_func, real_func, free_func)
 static void
 __db_get_msgcall(dbp, msgcallp)
 	DB *dbp;
-	void (**msgcallp) __P((const DB_ENV *, const char *));
+	void (**msgcallp) (const DB_ENV *, const char *);
 {
 	__env_get_msgcall(dbp->dbenv, msgcallp);
 }
@@ -1030,7 +1030,7 @@ __db_get_msgcall(dbp, msgcallp)
 static void
 __db_set_msgcall(dbp, msgcall)
 	DB *dbp;
-	void (*msgcall) __P((const DB_ENV *, const char *));
+	void (*msgcall) (const DB_ENV *, const char *);
 {
 	__env_set_msgcall(dbp->dbenv, msgcall);
 }
@@ -1064,7 +1064,7 @@ __db_get_pagesize(dbp, db_pagesizep)
  * __db_set_pagesize --
  *	DB->set_pagesize
  *
- * PUBLIC: int  __db_set_pagesize __P((DB *, u_int32_t));
+ * PUBLIC: int  __db_set_pagesize (DB *, u_int32_t);
  */
 int
 __db_set_pagesize(dbp, db_pagesize)
@@ -1109,7 +1109,7 @@ __db_set_pagesize(dbp, db_pagesize)
 static int
 __db_set_paniccall(dbp, paniccall)
 	DB *dbp;
-	void (*paniccall) __P((DB_ENV *, int));
+	void (*paniccall) (DB_ENV *, int);
 {
 	return (__env_set_paniccall(dbp->dbenv, paniccall));
 }

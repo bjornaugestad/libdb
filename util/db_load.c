@@ -31,22 +31,22 @@ typedef struct {			/* XXX: Globals. */
 	u_int32_t cache;		/* Env cache size. */
 } LDG;
 
-int	badend __P((DB_ENV *));
-void	badnum __P((DB_ENV *));
-int	configure __P((DB_ENV *, DB *, char **, char **, int *));
-int	convprintable __P((DB_ENV *, char *, char **));
-int	db_init __P((DB_ENV *, char *, u_int32_t, int *));
-int	dbt_rdump __P((DB_ENV *, DBT *));
-int	dbt_rprint __P((DB_ENV *, DBT *));
-int	dbt_rrecno __P((DB_ENV *, DBT *, int));
-int	dbt_to_recno __P((DB_ENV *, DBT *, db_recno_t *));
-int	env_create __P((DB_ENV **, LDG *));
-void	free_keys __P((DBT *part_keys));
-int	load __P((DB_ENV *, char *, DBTYPE, char **, u_int, LDG *, int *));
-int	main __P((int, char *[]));
-int	rheader __P((DB_ENV *, DB *, DBTYPE *, char **, int *, int *, DBT **));
-int	usage __P((void));
-int	version_check __P((void));
+int	badend (DB_ENV *);
+void	badnum (DB_ENV *);
+int	configure (DB_ENV *, DB *, char **, char **, int *);
+int	convprintable (DB_ENV *, char *, char **);
+int	db_init (DB_ENV *, char *, u_int32_t, int *);
+int	dbt_rdump (DB_ENV *, DBT *);
+int	dbt_rprint (DB_ENV *, DBT *);
+int	dbt_rrecno (DB_ENV *, DBT *, int);
+int	dbt_to_recno (DB_ENV *, DBT *, db_recno_t *);
+int	env_create (DB_ENV **, LDG *);
+void	free_keys (DBT *part_keys);
+int	load (DB_ENV *, char *, DBTYPE, char **, u_int, LDG *, int *);
+int	main (int, char *[]);
+int	rheader (DB_ENV *, DB *, DBTYPE *, char **, int *, int *, DBT **);
+int	usage (void);
+int	version_check (void);
 
 const char *progname;
 

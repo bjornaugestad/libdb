@@ -29,15 +29,15 @@
 static void __rep_cmp_vote __P((ENV *, REP *, int, DB_LSN *,
     u_int32_t, u_int32_t, u_int32_t, u_int32_t, u_int32_t));
 static int __rep_elect_init
-	       __P((ENV *, u_int32_t, u_int32_t, int *, u_int32_t *));
-static int __rep_fire_elected __P((ENV *, REP *, u_int32_t));
-static void __rep_elect_master __P((ENV *, REP *));
-static int __rep_grow_sites __P((ENV *, u_int32_t));
+	       (ENV *, u_int32_t, u_int32_t, int *, u_int32_t *);
+static int __rep_fire_elected (ENV *, REP *, u_int32_t);
+static void __rep_elect_master (ENV *, REP *);
+static int __rep_grow_sites (ENV *, u_int32_t);
 static void __rep_send_vote __P((ENV *, DB_LSN *, u_int32_t,
     u_int32_t, u_int32_t, u_int32_t, u_int32_t, u_int32_t, int,
     u_int32_t, u_int32_t));
-static int __rep_tally __P((ENV *, REP *, int, u_int32_t *, u_int32_t, int));
-static int __rep_wait __P((ENV *, db_timeout_t *, int, u_int32_t, u_int32_t));
+static int __rep_tally (ENV *, REP *, int, u_int32_t *, u_int32_t, int);
+static int __rep_wait (ENV *, db_timeout_t *, int, u_int32_t, u_int32_t);
 
 /*
  * __rep_elect_pp --
@@ -45,7 +45,7 @@ static int __rep_wait __P((ENV *, db_timeout_t *, int, u_int32_t, u_int32_t));
  *	a new master.
  *
  * PUBLIC:  int __rep_elect_pp
- * PUBLIC:      __P((DB_ENV *, u_int32_t, u_int32_t, u_int32_t));
+ * PUBLIC:      (DB_ENV *, u_int32_t, u_int32_t, u_int32_t);
  */
 int
 __rep_elect_pp(dbenv, given_nsites, nvotes, flags)
@@ -108,7 +108,7 @@ __rep_elect_pp(dbenv, given_nsites, nvotes, flags)
  *	a new master after master failure.
  *
  * PUBLIC:  int __rep_elect_int
- * PUBLIC:      __P((ENV *, u_int32_t, u_int32_t, u_int32_t));
+ * PUBLIC:      (ENV *, u_int32_t, u_int32_t, u_int32_t);
  */
 int
 __rep_elect_int(env, given_nsites, nvotes, flags)
@@ -649,7 +649,7 @@ envleave:
  * __rep_vote1 --
  *	Handle incoming vote1 message on a client.
  *
- * PUBLIC: int __rep_vote1 __P((ENV *, __rep_control_args *, DBT *, int));
+ * PUBLIC: int __rep_vote1 (ENV *, __rep_control_args *, DBT *, int);
  */
 int
 __rep_vote1(env, rp, rec, eid)
@@ -893,7 +893,7 @@ err:		REP_SYSTEM_UNLOCK(env);
  * __rep_vote2 --
  *	Handle incoming vote2 message on a client.
  *
- * PUBLIC: int __rep_vote2 __P((ENV *, __rep_control_args *, DBT *, int));
+ * PUBLIC: int __rep_vote2 (ENV *, __rep_control_args *, DBT *, int);
  */
 int
 __rep_vote2(env, rp, rec, eid)

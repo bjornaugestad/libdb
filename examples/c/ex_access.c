@@ -21,8 +21,8 @@ extern int getopt(int, char * const *, const char *);
 #include <db.h>
 
 #define	DATABASE	"access.db"
-int main __P((int, char *[]));
-int usage __P((void));
+int main (int, char *[]);
+int usage (void);
 
 int
 main(argc, argv)

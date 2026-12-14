@@ -19,7 +19,7 @@
  * __heap_stat --
  *	Gather/print the heap statistics
  *
- * PUBLIC: int __heap_stat __P((DBC *, void *, u_int32_t));
+ * PUBLIC: int __heap_stat (DBC *, void *, u_int32_t);
  */
 int
 __heap_stat(dbc, spp, flags)
@@ -119,7 +119,7 @@ err:	/* Discard metadata page. */
  * __heap_stat_print --
  *	Display heap statistics.
  *
- * PUBLIC: int __heap_stat_print __P((DBC *, u_int32_t));
+ * PUBLIC: int __heap_stat_print (DBC *, u_int32_t);
  */
 int
 __heap_stat_print(dbc, flags)
@@ -161,7 +161,7 @@ __heap_stat_print(dbc, flags)
  * __heap_print_cursor --
  *	Display the current cursor.
  *
- * PUBLIC: void __heap_print_cursor __P((DBC *));
+ * PUBLIC: void __heap_print_cursor (DBC *);
  */
 void
 __heap_print_cursor(dbc)
@@ -176,7 +176,7 @@ __heap_print_cursor(dbc)
  * __heap_stat_callback --
  *	Statistics callback.
  *
- * PUBLIC: int __heap_stat_callback __P((DBC *, PAGE *, void *, int *));
+ * PUBLIC: int __heap_stat_callback (DBC *, PAGE *, void *, int *);
  */
 int
 __heap_stat_callback(dbc, h, cookie, putp)
@@ -241,7 +241,7 @@ __heap_stat(dbc, spp, flags)
 int
 __heap_traverse(dbc, callback, cookie)
 	DBC *dbc;
-	int (*callback)__P((DBC *, PAGE *, void *, int *));
+	int (*callback)(DBC *, PAGE *, void *, int *);
 	void *cookie;
 {
 	DB *dbp;

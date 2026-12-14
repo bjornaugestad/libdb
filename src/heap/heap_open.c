@@ -16,7 +16,7 @@
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
 
-static void __heap_init_meta __P((DB *, HEAPMETA *, db_pgno_t, DB_LSN*));
+static void __heap_init_meta (DB *, HEAPMETA *, db_pgno_t, DB_LSN*);
 
 /*
  * __heap_open --
@@ -67,7 +67,7 @@ __heap_open(dbp, ip, txn, name, base_pgno, flags)
 /*
  * __heap_metachk --
  *
- * PUBLIC: int __heap_metachk __P((DB *, const char *, HEAPMETA *));
+ * PUBLIC: int __heap_metachk (DB *, const char *, HEAPMETA *);
  */
 int
 __heap_metachk(dbp, name, hm)
@@ -344,7 +344,7 @@ err:	if (buf != NULL)
  * __heap_create_region --
  * Create a region page
  *
- * PUBLIC: int __heap_create_region __P((DBC *, db_pgno_t));
+ * PUBLIC: int __heap_create_region (DBC *, db_pgno_t);
  */
 int
 __heap_create_region(dbc, pgno)

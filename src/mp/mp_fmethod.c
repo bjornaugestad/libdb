@@ -12,18 +12,18 @@
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
 
-static int __memp_get_clear_len __P((DB_MPOOLFILE *, u_int32_t *));
-static int __memp_get_lsn_offset __P((DB_MPOOLFILE *, int32_t *));
-static int __memp_get_maxsize __P((DB_MPOOLFILE *, u_int32_t *, u_int32_t *));
-static int __memp_set_maxsize __P((DB_MPOOLFILE *, u_int32_t, u_int32_t));
-static int __memp_set_priority __P((DB_MPOOLFILE *, DB_CACHE_PRIORITY));
-static int __memp_get_last_pgno_pp __P((DB_MPOOLFILE *, db_pgno_t *));
+static int __memp_get_clear_len (DB_MPOOLFILE *, u_int32_t *);
+static int __memp_get_lsn_offset (DB_MPOOLFILE *, int32_t *);
+static int __memp_get_maxsize (DB_MPOOLFILE *, u_int32_t *, u_int32_t *);
+static int __memp_set_maxsize (DB_MPOOLFILE *, u_int32_t, u_int32_t);
+static int __memp_set_priority (DB_MPOOLFILE *, DB_CACHE_PRIORITY);
+static int __memp_get_last_pgno_pp (DB_MPOOLFILE *, db_pgno_t *);
 
 /*
  * __memp_fcreate_pp --
  *	ENV->memp_fcreate pre/post processing.
  *
- * PUBLIC: int __memp_fcreate_pp __P((DB_ENV *, DB_MPOOLFILE **, u_int32_t));
+ * PUBLIC: int __memp_fcreate_pp (DB_ENV *, DB_MPOOLFILE **, u_int32_t);
  */
 int
 __memp_fcreate_pp(dbenv, retp, flags)
@@ -59,7 +59,7 @@ __memp_fcreate_pp(dbenv, retp, flags)
  * __memp_fcreate --
  *	ENV->memp_fcreate.
  *
- * PUBLIC: int __memp_fcreate __P((ENV *, DB_MPOOLFILE **));
+ * PUBLIC: int __memp_fcreate (ENV *, DB_MPOOLFILE **);
  */
 int
 __memp_fcreate(env, retp)
@@ -122,7 +122,7 @@ __memp_get_clear_len(dbmfp, clear_lenp)
  * __memp_set_clear_len --
  *	DB_MPOOLFILE->set_clear_len.
  *
- * PUBLIC: int __memp_set_clear_len __P((DB_MPOOLFILE *, u_int32_t));
+ * PUBLIC: int __memp_set_clear_len (DB_MPOOLFILE *, u_int32_t);
  */
 int
 __memp_set_clear_len(dbmfp, clear_len)
@@ -139,7 +139,7 @@ __memp_set_clear_len(dbmfp, clear_len)
  * __memp_get_fileid --
  *	DB_MPOOLFILE->get_fileid.
  *
- * PUBLIC: int __memp_get_fileid __P((DB_MPOOLFILE *, u_int8_t *));
+ * PUBLIC: int __memp_get_fileid (DB_MPOOLFILE *, u_int8_t *);
  */
 int
 __memp_get_fileid(dbmfp, fileid)
@@ -160,7 +160,7 @@ __memp_get_fileid(dbmfp, fileid)
  * __memp_set_fileid --
  *	DB_MPOOLFILE->set_fileid.
  *
- * PUBLIC: int __memp_set_fileid __P((DB_MPOOLFILE *, u_int8_t *));
+ * PUBLIC: int __memp_set_fileid (DB_MPOOLFILE *, u_int8_t *);
  */
 int
 __memp_set_fileid(dbmfp, fileid)
@@ -179,7 +179,7 @@ __memp_set_fileid(dbmfp, fileid)
  * __memp_get_flags --
  *	Get the DB_MPOOLFILE flags;
  *
- * PUBLIC: int __memp_get_flags __P((DB_MPOOLFILE *, u_int32_t *));
+ * PUBLIC: int __memp_get_flags (DB_MPOOLFILE *, u_int32_t *);
  */
 int
 __memp_get_flags(dbmfp, flagsp)
@@ -208,7 +208,7 @@ __memp_get_flags(dbmfp, flagsp)
  * __memp_set_flags --
  *	Set the DB_MPOOLFILE flags;
  *
- * PUBLIC: int __memp_set_flags __P((DB_MPOOLFILE *, u_int32_t, int));
+ * PUBLIC: int __memp_set_flags (DB_MPOOLFILE *, u_int32_t, int);
  */
 int
 __memp_set_flags(dbmfp, flags, onoff)
@@ -255,7 +255,7 @@ __memp_set_flags(dbmfp, flags, onoff)
  * __memp_get_ftype --
  *	Get the file type (as registered).
  *
- * PUBLIC: int __memp_get_ftype __P((DB_MPOOLFILE *, int *));
+ * PUBLIC: int __memp_get_ftype (DB_MPOOLFILE *, int *);
  */
 int
 __memp_get_ftype(dbmfp, ftypep)
@@ -270,7 +270,7 @@ __memp_get_ftype(dbmfp, ftypep)
  * __memp_set_ftype --
  *	DB_MPOOLFILE->set_ftype.
  *
- * PUBLIC: int __memp_set_ftype __P((DB_MPOOLFILE *, int));
+ * PUBLIC: int __memp_set_ftype (DB_MPOOLFILE *, int);
  */
 int
 __memp_set_ftype(dbmfp, ftype)
@@ -300,7 +300,7 @@ __memp_get_lsn_offset(dbmfp, lsn_offsetp)
  * __memp_set_lsn_offset --
  *	Set the page's LSN offset.
  *
- * PUBLIC: int __memp_set_lsn_offset __P((DB_MPOOLFILE *, int32_t));
+ * PUBLIC: int __memp_set_lsn_offset (DB_MPOOLFILE *, int32_t);
  */
 int
 __memp_set_lsn_offset(dbmfp, lsn_offset)
@@ -384,7 +384,7 @@ __memp_set_maxsize(dbmfp, gbytes, bytes)
  * __memp_get_pgcookie --
  *	Get the pgin/pgout cookie.
  *
- * PUBLIC: int __memp_get_pgcookie __P((DB_MPOOLFILE *, DBT *));
+ * PUBLIC: int __memp_get_pgcookie (DB_MPOOLFILE *, DBT *);
  */
 int
 __memp_get_pgcookie(dbmfp, pgcookie)
@@ -403,7 +403,7 @@ __memp_get_pgcookie(dbmfp, pgcookie)
  * __memp_set_pgcookie --
  *	Set the pgin/pgout cookie.
  *
- * PUBLIC: int __memp_set_pgcookie __P((DB_MPOOLFILE *, DBT *));
+ * PUBLIC: int __memp_set_pgcookie (DB_MPOOLFILE *, DBT *);
  */
 int
 __memp_set_pgcookie(dbmfp, pgcookie)
@@ -435,7 +435,7 @@ __memp_set_pgcookie(dbmfp, pgcookie)
  * __memp_get_priority --
  *	Set the cache priority for pages from this file.
  *
- * PUBLIC: int __memp_get_priority __P((DB_MPOOLFILE *, DB_CACHE_PRIORITY *));
+ * PUBLIC: int __memp_get_priority (DB_MPOOLFILE *, DB_CACHE_PRIORITY *);
  */
 int
 __memp_get_priority(dbmfp, priorityp)
@@ -515,7 +515,7 @@ __memp_set_priority(dbmfp, priority)
  * The method is undocumented, but the handle is exported, users occasionally
  * ask for it.
  *
- * PUBLIC: int __memp_get_last_pgno __P((DB_MPOOLFILE *, db_pgno_t *));
+ * PUBLIC: int __memp_get_last_pgno (DB_MPOOLFILE *, db_pgno_t *);
  */
 int
 __memp_get_last_pgno(dbmfp, pgnoaddr)
@@ -561,7 +561,7 @@ __memp_get_last_pgno_pp(dbmfp, pgnoaddr)
  * __memp_fn --
  *	On errors we print whatever is available as the file name.
  *
- * PUBLIC: char * __memp_fn __P((DB_MPOOLFILE *));
+ * PUBLIC: char * __memp_fn (DB_MPOOLFILE *);
  */
 char *
 __memp_fn(dbmfp)
@@ -574,7 +574,7 @@ __memp_fn(dbmfp)
  * __memp_fns --
  *	On errors we print whatever is available as the file name.
  *
- * PUBLIC: char * __memp_fns __P((DB_MPOOL *, MPOOLFILE *));
+ * PUBLIC: char * __memp_fns (DB_MPOOL *, MPOOLFILE *);
  *
  */
 char *

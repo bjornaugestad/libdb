@@ -15,13 +15,13 @@
 #include "dbinc/partition.h"
 #include "dbinc/qam.h"
 
-static int __env_lsn_reset __P((ENV *, DB_THREAD_INFO *, const char *, int));
+static int __env_lsn_reset (ENV *, DB_THREAD_INFO *, const char *, int);
 
 /*
  * __env_lsn_reset_pp --
  *	ENV->lsn_reset pre/post processing.
  *
- * PUBLIC: int __env_lsn_reset_pp __P((DB_ENV *, const char *, u_int32_t));
+ * PUBLIC: int __env_lsn_reset_pp (DB_ENV *, const char *, u_int32_t);
  */
 int
 __env_lsn_reset_pp(dbenv, name, flags)
@@ -108,7 +108,7 @@ err:	if ((t_ret = __db_close(dbp, NULL, 0)) != 0 && ret == 0)
 
 /*
  * __db_lsn_reset -- reset the lsn for a db mpool handle.
- * PUBLIC: int __db_lsn_reset __P((DB_MPOOLFILE *, DB_THREAD_INFO *));
+ * PUBLIC: int __db_lsn_reset (DB_MPOOLFILE *, DB_THREAD_INFO *);
  */
 int
 __db_lsn_reset(mpf, ip)

@@ -22,48 +22,42 @@ DBTCL_GLOBAL __dbtcl_global;
 /*
  * Prototypes for procedures defined later in this file:
  */
-static int	berkdb_Cmd __P((ClientData, Tcl_Interp *, int,
-    Tcl_Obj * CONST*));
-static int	bdb_EnvOpen __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
-    DBTCL_INFO *, DB_ENV **));
-static int	bdb_DbOpen __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
-    DBTCL_INFO *, DB **));
-static int	bdb_DbRemove __P((Tcl_Interp *, int, Tcl_Obj * CONST*));
-static int	bdb_DbRename __P((Tcl_Interp *, int, Tcl_Obj * CONST*));
-static int	bdb_Version __P((Tcl_Interp *, int, Tcl_Obj * CONST*));
+static int	berkdb_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
+static int	bdb_EnvOpen (Tcl_Interp *, int, Tcl_Obj * CONST*, DBTCL_INFO *, DB_ENV **);
+static int	bdb_DbOpen (Tcl_Interp *, int, Tcl_Obj * CONST*, DBTCL_INFO *, DB **);
+static int	bdb_DbRemove (Tcl_Interp *, int, Tcl_Obj * CONST*);
+static int	bdb_DbRename (Tcl_Interp *, int, Tcl_Obj * CONST*);
+static int	bdb_Version (Tcl_Interp *, int, Tcl_Obj * CONST*);
 
 #ifdef HAVE_64BIT_TYPES
-static int	bdb_SeqOpen __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
-    DBTCL_INFO *, DB_SEQUENCE **));
+static int	bdb_SeqOpen (Tcl_Interp *, int, Tcl_Obj * CONST*, DBTCL_INFO *, DB_SEQUENCE **);
 #endif
 
-static int	heap_callback __P((DB *dbp, const DBT *, const DBT *, DBT *));
+static int	heap_callback (DB *dbp, const DBT *, const DBT *, DBT *);
 
 #ifdef CONFIG_TEST
-static int	bdb_DbUpgrade __P((Tcl_Interp *, int, Tcl_Obj * CONST*));
-static int	bdb_DbVerify __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
-    DBTCL_INFO *));
-static int	bdb_GetConfig __P((Tcl_Interp *, int, Tcl_Obj * CONST*));
-static int	bdb_Handles __P((Tcl_Interp *, int, Tcl_Obj * CONST*));
-static int	bdb_MsgType __P((Tcl_Interp *, int, Tcl_Obj * CONST*));
+static int	bdb_DbUpgrade (Tcl_Interp *, int, Tcl_Obj * CONST*);
+static int	bdb_DbVerify (Tcl_Interp *, int, Tcl_Obj * CONST*, DBTCL_INFO *);
+static int	bdb_GetConfig (Tcl_Interp *, int, Tcl_Obj * CONST*);
+static int	bdb_Handles (Tcl_Interp *, int, Tcl_Obj * CONST*);
+static int	bdb_MsgType (Tcl_Interp *, int, Tcl_Obj * CONST*);
 
-static int	tcl_bt_compare __P((DB *, const DBT *, const DBT *));
-static int	tcl_compare_callback __P((DB *, const DBT *, const DBT *,
-    Tcl_Obj *, char *));
-static void	tcl_db_free __P((void *));
-static void *	tcl_db_malloc __P((size_t));
-static void *	tcl_db_realloc __P((void *, size_t));
-static int	tcl_dup_compare __P((DB *, const DBT *, const DBT *));
-static u_int32_t tcl_h_hash __P((DB *, const void *, u_int32_t));
-static int	tcl_isalive __P((DB_ENV *, pid_t, db_threadid_t, u_int32_t));
-static u_int32_t tcl_part_callback __P((DB *, DBT *));
+static int	tcl_bt_compare (DB *, const DBT *, const DBT *);
+static int	tcl_compare_callback (DB *, const DBT *, const DBT *, Tcl_Obj *, char *);
+static void	tcl_db_free (void *);
+static void *	tcl_db_malloc (size_t);
+static void *	tcl_db_realloc (void *, size_t);
+static int	tcl_dup_compare (DB *, const DBT *, const DBT *);
+static u_int32_t tcl_h_hash (DB *, const void *, u_int32_t);
+static int	tcl_isalive (DB_ENV *, pid_t, db_threadid_t, u_int32_t);
+static u_int32_t tcl_part_callback (DB *, DBT *);
 static int	 tcl_set_partition_dirs
-			__P((Tcl_Interp *, DB *, Tcl_Obj *));
+			(Tcl_Interp *, DB *, Tcl_Obj *);
 static int	 tcl_set_partition_keys
-			__P((Tcl_Interp *, DB *, Tcl_Obj *, DBT **));
+			(Tcl_Interp *, DB *, Tcl_Obj *, DBT **);
 #endif
 
-int Db_tcl_Init __P((Tcl_Interp *));
+int Db_tcl_Init (Tcl_Interp *);
 
 /*
  * Db_tcl_Init --
@@ -3972,10 +3966,10 @@ bdb_DbVerify(interp, objc, objv, ip)
 	DB_ENV *dbenv;
 	DB *dbp;
 	FILE *errf;
-	int (*bt_compare) __P((DB *, const DBT *, const DBT *));
-	int (*dup_compare) __P((DB *, const DBT *, const DBT *));
-	int (*h_compare) __P((DB *, const DBT *, const DBT *));
-	u_int32_t (*h_hash)__P((DB *, const void *, u_int32_t));
+	int (*bt_compare) (DB *, const DBT *, const DBT *);
+	int (*dup_compare) (DB *, const DBT *, const DBT *);
+	int (*h_compare) (DB *, const DBT *, const DBT *);
+	u_int32_t (*h_hash)(DB *, const void *, u_int32_t);
 	u_int32_t enc_flag, flags, set_flags;
 	int endarg, i, optindex, result, ret, subdblen;
 	char *arg, *db, *errpfx, *passwd, *subdb;

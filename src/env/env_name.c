@@ -11,7 +11,7 @@
 #include "db_int.h"
 
 static int __db_fullpath
-    __P((ENV *, const char *, const char *, int, int, char **));
+    (ENV *, const char *, const char *, int, int, char **);
 
 #define	DB_ADDSTR(add) {						\
 	/*								\
@@ -204,7 +204,7 @@ __db_appname(env, appname, file, dirp, namep)
  * __db_tmp_open --
  *	Create a temporary file.
  *
- * PUBLIC: int __db_tmp_open __P((ENV *, u_int32_t, DB_FH **));
+ * PUBLIC: int __db_tmp_open (ENV *, u_int32_t, DB_FH **);
  */
 int
 __db_tmp_open(env, oflags, fhpp)

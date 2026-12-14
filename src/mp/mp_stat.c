@@ -17,14 +17,14 @@
 #ifdef HAVE_STATISTICS
 static void __memp_print_bh __P((ENV *,
 		DB_MPOOL *, const char *, BH *, roff_t *));
-static int  __memp_print_all __P((ENV *, u_int32_t));
-static int  __memp_print_stats __P((ENV *, u_int32_t));
+static int  __memp_print_all (ENV *, u_int32_t);
+static int  __memp_print_stats (ENV *, u_int32_t);
 static int __memp_print_hash __P((ENV *,
 		DB_MPOOL *, REGINFO *, roff_t *, u_int32_t));
 static int  __memp_stat __P((ENV *,
 		DB_MPOOL_STAT **, DB_MPOOL_FSTAT ***, u_int32_t));
 static void __memp_stat_wait
-		__P((ENV *, REGINFO *, MPOOL *, DB_MPOOL_STAT *, u_int32_t));
+		(ENV *, REGINFO *, MPOOL *, DB_MPOOL_STAT *, u_int32_t);
 static int __memp_file_stats __P((ENV *,
 		MPOOLFILE *, void *, u_int32_t *, u_int32_t));
 static int __memp_count_files __P((ENV *,
@@ -39,7 +39,7 @@ static int __memp_print_files __P((ENV *,
  *	DB_ENV->memp_stat pre/post processing.
  *
  * PUBLIC: int __memp_stat_pp
- * PUBLIC:     __P((DB_ENV *, DB_MPOOL_STAT **, DB_MPOOL_FSTAT ***, u_int32_t));
+ * PUBLIC:     (DB_ENV *, DB_MPOOL_STAT **, DB_MPOOL_FSTAT ***, u_int32_t);
  */
 int
 __memp_stat_pp(dbenv, gspp, fspp, flags)
@@ -337,7 +337,7 @@ __memp_get_files(env, mfp, argp, countp, flags)
  * __memp_stat_print_pp --
  *	ENV->memp_stat_print pre/post processing.
  *
- * PUBLIC: int __memp_stat_print_pp __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int __memp_stat_print_pp (DB_ENV *, u_int32_t);
  */
 int
 __memp_stat_print_pp(dbenv, flags)
@@ -371,7 +371,7 @@ __memp_stat_print_pp(dbenv, flags)
  * __memp_stat_print --
  *	ENV->memp_stat_print method.
  *
- * PUBLIC: int  __memp_stat_print __P((ENV *, u_int32_t));
+ * PUBLIC: int  __memp_stat_print (ENV *, u_int32_t);
  */
 int
 __memp_stat_print(env, flags)
@@ -887,7 +887,7 @@ __memp_stat_print_pp(dbenv, flags)
  * __memp_stat_hash --
  *	Total hash bucket stats (other than mutex wait) into the region.
  *
- * PUBLIC: void __memp_stat_hash __P((REGINFO *, MPOOL *, u_int32_t *));
+ * PUBLIC: void __memp_stat_hash (REGINFO *, MPOOL *, u_int32_t *);
  */
 void
 __memp_stat_hash(reginfo, mp, dirtyp)

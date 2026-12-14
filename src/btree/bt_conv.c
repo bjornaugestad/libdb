@@ -18,7 +18,7 @@
  *	Convert host-specific page layout from the host-independent format
  *	stored on disk.
  *
- * PUBLIC: int __bam_pgin __P((DB *, db_pgno_t, void *, DBT *));
+ * PUBLIC: int __bam_pgin (DB *, db_pgno_t, void *, DBT *);
  */
 int
 __bam_pgin(dbp, pg, pp, cookie)
@@ -44,7 +44,7 @@ __bam_pgin(dbp, pg, pp, cookie)
  *	Convert host-specific page layout to the host-independent format
  *	stored on disk.
  *
- * PUBLIC: int __bam_pgout __P((DB *, db_pgno_t, void *, DBT *));
+ * PUBLIC: int __bam_pgout (DB *, db_pgno_t, void *, DBT *);
  */
 int
 __bam_pgout(dbp, pg, pp, cookie)
@@ -69,7 +69,7 @@ __bam_pgout(dbp, pg, pp, cookie)
  * __bam_mswap --
  *	Swap the bytes on the btree metadata page.
  *
- * PUBLIC: int __bam_mswap __P((ENV *, PAGE *));
+ * PUBLIC: int __bam_mswap (ENV *, PAGE *);
  */
 int
 __bam_mswap(env, pg)

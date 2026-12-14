@@ -1,11 +1,11 @@
 /*
  * bdb_defs.h -- Coccinelle macro-hint file for the libdb (Berkeley DB) tree.
  *
- * Berkeley DB uses K&R-era prototype macros (__P(...)) and a family of
+ * Berkeley DB uses K&R-era prototype macros (...) and a family of
  * "shared memory" queue macros (SH_TAILQ_HEAD, SH_LIST_ENTRY, ...) that are
  * used *as declarators*:
  *
- *     typedef int (*TXNINFO_HANDLER) __P((DB_LOG_VRFY_INFO *, ...));
+ *     typedef int (*TXNINFO_HANDLER) (DB_LOG_VRFY_INFO *, ...);
  *     typedef SH_TAILQ_HEAD(__hash_head) DB_HASHTAB;
  *     struct __foo { SH_TAILQ_ENTRY links; };
  *
@@ -28,8 +28,8 @@
 
 /* --- prototype / portability macros (build_unix/db.h) --------------------- */
 
-/* __P(protos) expands to protos -- the K&R prototype wrapper. */
-#define __P(protos)		protos
+/* protos expands to protos -- the K&R prototype wrapper. */
+#define protos		protos
 
 /* Windows DLL import decoration collapses to nothing on the analysis host. */
 #define __DB_IMPORT

@@ -248,7 +248,7 @@ __bam_merge_44_print(env, dbtp, lsnp, notused2, info)
 }
 
 /*
- * PUBLIC: int __bam_init_print __P((ENV *, DB_DISTAB *));
+ * PUBLIC: int __bam_init_print (ENV *, DB_DISTAB *);
  */
 int
 __bam_init_print(env, dtabp)

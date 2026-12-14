@@ -8,7 +8,7 @@
 
 #include "bench.h"
 
-static int testdir_remove __P((char *));
+static int testdir_remove (char *);
 
 int
 b_util_have_hash()

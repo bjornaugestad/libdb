@@ -14,7 +14,7 @@
  * __os_exists --
  *	Return if the file exists.
  *
- * PUBLIC: int __os_exists __P((ENV *, const char *, int *));
+ * PUBLIC: int __os_exists (ENV *, const char *, int *);
  */
 int
 __os_exists(env, path, isdirp)

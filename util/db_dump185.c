@@ -126,11 +126,11 @@ typedef struct _btree {
 	EPGNO	  bt_last;		/* last insert */
 
 					/* B: key comparison function */
-	int	(*bt_cmp) __P((DBT *, DBT *));
+	int	(*bt_cmp) (DBT *, DBT *);
 					/* B: prefix comparison function */
-	size_t	(*bt_pfx) __P((DBT *, DBT *));
+	size_t	(*bt_pfx) (DBT *, DBT *);
 					/* R: recno input function */
-	int	(*bt_irec) __P((struct _btree *, u_int32_t));
+	int	(*bt_irec) (struct _btree *, u_int32_t);
 
 	FILE	 *bt_rfp;		/* R: record FILE pointer */
 	int	  bt_rfd;		/* R: record file descriptor */
@@ -171,12 +171,12 @@ typedef struct _btree {
 	u_int32_t flags;
 } BTREE;
 
-void	db_btree __P((DB *, int));
-void	db_hash __P((DB *, int));
-void	dbt_dump __P((DBT *));
-void	dbt_print __P((DBT *));
-int	main __P((int, char *[]));
-int	usage __P((void));
+void	db_btree (DB *, int);
+void	db_hash (DB *, int);
+void	dbt_dump (DBT *);
+void	dbt_print (DBT *);
+int	main (int, char *[]);
+int	usage (void);
 
 int
 main(argc, argv)

@@ -23,7 +23,7 @@
  *	DB_MPOOLFILE->get pre/post processing.
  *
  * PUBLIC: int __memp_fget_pp
- * PUBLIC:     __P((DB_MPOOLFILE *, db_pgno_t *, DB_TXN *, u_int32_t, void *));
+ * PUBLIC:     (DB_MPOOLFILE *, db_pgno_t *, DB_TXN *, u_int32_t, void *);
  */
 int
 __memp_fget_pp(dbmfp, pgnoaddr, txnp, flags, addrp)
@@ -1505,7 +1505,7 @@ __memp_fget_opt(dbmfp, pgnoaddr, ip, sample, addrp)
  *	together; the asymmetry invited a caller to check a sample before
  *	knowing whether its fetch had succeeded, and faulted when one did.
  *
- * PUBLIC: int __memp_fget_opt_valid __P((BH_SAMPLE *));
+ * PUBLIC: int __memp_fget_opt_valid (BH_SAMPLE *);
  */
 int
 __memp_fget_opt_valid(sample)

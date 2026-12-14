@@ -40,18 +40,18 @@ int gettimeofday(struct timeval *tv, struct timezone *tz)
 
 typedef enum { ACCOUNT, BRANCH, TELLER } FTYPE;
 
-DB_ENV	 *db_init __P((const char *, const char *, int, u_int32_t));
-int	  hpopulate __P((DB *, int, int, int, int));
-int	  populate __P((DB *, u_int32_t, u_int32_t, int, const char *));
-u_int32_t random_id __P((FTYPE, int, int, int));
-u_int32_t random_int __P((u_int32_t, u_int32_t));
-int	  tp_populate __P((DB_ENV *, int, int, int, int, int));
-int	  tp_run __P((DB_ENV *, int, int, int, int, int));
-int	  tp_txn __P((DB_ENV *, DB *, DB *, DB *, DB *, int, int, int, int));
+DB_ENV	 *db_init (const char *, const char *, int, u_int32_t);
+int	  hpopulate (DB *, int, int, int, int);
+int	  populate (DB *, u_int32_t, u_int32_t, int, const char *);
+u_int32_t random_id (FTYPE, int, int, int);
+u_int32_t random_int (u_int32_t, u_int32_t);
+int	  tp_populate (DB_ENV *, int, int, int, int, int);
+int	  tp_run (DB_ENV *, int, int, int, int, int);
+int	  tp_txn (DB_ENV *, DB *, DB *, DB *, DB *, int, int, int, int);
 
-int	  invarg __P((const char *, int, const char *));
-int	  main __P((int, char *[]));
-int	  usage __P((const char *));
+int	  invarg (const char *, int, const char *);
+int	  main (int, char *[]);
+int	  usage (const char *);
 
 /*
  * This program implements a basic TPC/B driver program.  To create the

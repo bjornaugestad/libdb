@@ -45,7 +45,7 @@ static int __dbreg_open_file __P((ENV *,
     DB_TXN *, __dbreg_register_args *, void *));
 /*
  * PUBLIC: int __dbreg_register_recover
- * PUBLIC:     __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:     (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __dbreg_register_recover(env, dbtp, lsnp, op, info)

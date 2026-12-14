@@ -14,18 +14,18 @@
 #include "dbinc/log.h"
 #include "dbinc/txn.h"
 
-static int  __env_des_get __P((ENV *, REGINFO *, REGINFO *, REGION **));
-static int  __env_faultmem __P((ENV *, void *, size_t, int));
-static int  __env_sys_attach __P((ENV *, REGINFO *, REGION *));
-static int  __env_sys_detach __P((ENV *, REGINFO *, int));
-static void __env_des_destroy __P((ENV *, REGION *));
-static void __env_remove_file __P((ENV *));
+static int  __env_des_get (ENV *, REGINFO *, REGINFO *, REGION **);
+static int  __env_faultmem (ENV *, void *, size_t, int);
+static int  __env_sys_attach (ENV *, REGINFO *, REGION *);
+static int  __env_sys_detach (ENV *, REGINFO *, int);
+static void __env_des_destroy (ENV *, REGION *);
+static void __env_remove_file (ENV *);
 
 /*
  * __env_attach
  *	Join/create the environment
  *
- * PUBLIC: int __env_attach __P((ENV *, u_int32_t *, int, int));
+ * PUBLIC: int __env_attach (ENV *, u_int32_t *, int, int);
  */
 int
 __env_attach(env, init_flagsp, create_ok, retry_ok)
@@ -590,7 +590,7 @@ retry:	/* Close any open file handle. */
  * __env_turn_on --
  *	Turn on the created environment.
  *
- * PUBLIC: int __env_turn_on __P((ENV *));
+ * PUBLIC: int __env_turn_on (ENV *);
  */
 int
 __env_turn_on(env)
@@ -619,7 +619,7 @@ __env_turn_on(env)
  * __env_turn_off --
  *	Turn off the environment.
  *
- * PUBLIC: int __env_turn_off __P((ENV *, u_int32_t));
+ * PUBLIC: int __env_turn_off (ENV *, u_int32_t);
  */
 int
 __env_turn_off(env, flags)
@@ -679,7 +679,7 @@ __env_turn_off(env, flags)
  * __env_panic_set --
  *	Set/clear unrecoverable error.
  *
- * PUBLIC: void __env_panic_set __P((ENV *, int));
+ * PUBLIC: void __env_panic_set (ENV *, int);
  */
 void
 __env_panic_set(env, on)
@@ -694,7 +694,7 @@ __env_panic_set(env, on)
  * __env_ref_increment --
  *	Increment the environment's reference count.
  *
- * PUBLIC: int __env_ref_increment __P((ENV *));
+ * PUBLIC: int __env_ref_increment (ENV *);
  */
 int
 __env_ref_increment(env)
@@ -728,7 +728,7 @@ __env_ref_increment(env)
  * __env_ref_decrement --
  *	Decrement the environment's reference count.
  *
- * PUBLIC: int __env_ref_decrement __P((ENV *));
+ * PUBLIC: int __env_ref_decrement (ENV *);
  */
 int
 __env_ref_decrement(env)
@@ -768,7 +768,7 @@ __env_ref_decrement(env)
  *	read of refcnt to simply provide a spot check of the value.  It
  *	is only intended for use as an internal utility routine.
  *
- * PUBLIC: int __env_ref_get __P((DB_ENV *, u_int32_t *));
+ * PUBLIC: int __env_ref_get (DB_ENV *, u_int32_t *);
  */
 int
 __env_ref_get(dbenv, countp)
@@ -790,7 +790,7 @@ __env_ref_get(dbenv, countp)
  * __env_detach --
  *	Detach from the environment.
  *
- * PUBLIC: int __env_detach __P((ENV *, int));
+ * PUBLIC: int __env_detach (ENV *, int);
  */
 int
 __env_detach(env, destroy)
@@ -860,7 +860,7 @@ __env_detach(env, destroy)
  * __env_remove_env --
  *	Remove an environment.
  *
- * PUBLIC: int __env_remove_env __P((ENV *));
+ * PUBLIC: int __env_remove_env (ENV *);
  */
 int
 __env_remove_env(env)
@@ -1061,7 +1061,7 @@ __env_remove_file(env)
  * __env_region_attach
  *	Join/create a region.
  *
- * PUBLIC: int __env_region_attach __P((ENV *, REGINFO *, size_t, size_t));
+ * PUBLIC: int __env_region_attach (ENV *, REGINFO *, size_t, size_t);
  */
 int
 __env_region_attach(env, infop, init, max)
@@ -1147,7 +1147,7 @@ err:	/* Discard the underlying region. */
  * __env_region_share
  *	Share the primary region.
  *
- * PUBLIC: int __env_region_share __P((ENV *, REGINFO *));
+ * PUBLIC: int __env_region_share (ENV *, REGINFO *);
  */
 int
 __env_region_share(env, infop)
@@ -1177,7 +1177,7 @@ __env_region_share(env, infop)
  * __env_region_detach --
  *	Detach from a region.
  *
- * PUBLIC: int __env_region_detach __P((ENV *, REGINFO *, int));
+ * PUBLIC: int __env_region_detach (ENV *, REGINFO *, int);
  */
 int
 __env_region_detach(env, infop, destroy)

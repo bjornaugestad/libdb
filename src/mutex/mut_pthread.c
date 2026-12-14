@@ -69,7 +69,7 @@
  *	just the mutex for block/wakeup of a hybrid test-and-set mutex
  *
  *
- * PUBLIC: int __db_pthread_mutex_init __P((ENV *, db_mutex_t, u_int32_t));
+ * PUBLIC: int __db_pthread_mutex_init (ENV *, db_mutex_t, u_int32_t);
  */
 int
 __db_pthread_mutex_init(env, mutex, flags)
@@ -361,7 +361,7 @@ ret:
  *	Self-blocking shared latches are not supported.
  *
  * PUBLIC: #ifndef HAVE_MUTEX_HYBRID
- * PUBLIC: int __db_pthread_mutex_lock __P((ENV *, db_mutex_t, db_timeout_t));
+ * PUBLIC: int __db_pthread_mutex_lock (ENV *, db_mutex_t, db_timeout_t);
  * PUBLIC: #endif
  */
 int
@@ -469,7 +469,7 @@ err:
  *	Take a shared lock on a mutex, blocking if necessary.
  *
  * PUBLIC: #if defined(HAVE_SHARED_LATCHES)
- * PUBLIC: int __db_pthread_mutex_readlock __P((ENV *, db_mutex_t));
+ * PUBLIC: int __db_pthread_mutex_readlock (ENV *, db_mutex_t);
  * PUBLIC: #endif
  */
 int
@@ -540,7 +540,7 @@ err:	__db_err(env, ret, DB_STR("2024", "pthread readlock failed"));
  *
  * PUBLIC: #ifdef HAVE_MUTEX_HYBRID
  * PUBLIC: int __db_hybrid_mutex_suspend
- * PUBLIC:	__P((ENV *, db_mutex_t, db_timespec *, int));
+ * PUBLIC:	(ENV *, db_mutex_t, db_timespec *, int);
  * PUBLIC: #endif
  */
 int
@@ -617,7 +617,7 @@ err:
  * __db_pthread_mutex_unlock --
  *	Release a mutex, or, if hybrid, wake a thread up from a suspend.
  *
- * PUBLIC: int __db_pthread_mutex_unlock __P((ENV *, db_mutex_t));
+ * PUBLIC: int __db_pthread_mutex_unlock (ENV *, db_mutex_t);
  */
 int
 __db_pthread_mutex_unlock(env, mutex)
@@ -701,7 +701,7 @@ err:	if (ret != 0) {
  *	destroy only one half of the rwlock/mutex&cond union,
  *	depending whether it was allocated as shared
  *
- * PUBLIC: int __db_pthread_mutex_destroy __P((ENV *, db_mutex_t));
+ * PUBLIC: int __db_pthread_mutex_destroy (ENV *, db_mutex_t);
  */
 int
 __db_pthread_mutex_destroy(env, mutex)

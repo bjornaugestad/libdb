@@ -52,9 +52,9 @@
 #include "dbinc/db_am.h"
 #include "dbinc/hash.h"
 
-static void __db_init_meta __P((DB *, void *, db_pgno_t, u_int32_t));
+static void __db_init_meta (DB *, void *, db_pgno_t, u_int32_t);
 #ifdef HAVE_FTRUNCATE
-static int  __db_pglistcmp __P((const void *, const void *));
+static int  __db_pglistcmp (const void *, const void *);
 static int  __db_truncate_freelist __P((DBC *, DBMETA *,
       PAGE *, db_pgno_t *, u_int32_t, u_int32_t));
 #endif
@@ -90,7 +90,7 @@ __db_init_meta(dbp, p, pgno, pgtype)
  * __db_new --
  *	Get a new page, preferably from the freelist.
  *
- * PUBLIC: int __db_new __P((DBC *, u_int32_t, DB_LOCK *, PAGE **));
+ * PUBLIC: int __db_new (DBC *, u_int32_t, DB_LOCK *, PAGE **);
  */
 int
 __db_new(dbc, type, lockp, pagepp)
@@ -282,7 +282,7 @@ err:	if (h != NULL)
  * __db_free --
  *	Add a page to the head of the freelist.
  *
- * PUBLIC: int __db_free __P((DBC *, PAGE *, u_int32_t));
+ * PUBLIC: int __db_free (DBC *, PAGE *, u_int32_t);
  */
 int
 __db_free(dbc, h, flags)
@@ -646,7 +646,7 @@ __db_pglistcmp(a, b)
 
 /*
  * __db_freelist_sort -- sort a list of free pages.
- * PUBLIC: void __db_freelist_sort __P((db_pglist_t *, u_int32_t));
+ * PUBLIC: void __db_freelist_sort (db_pglist_t *, u_int32_t);
  */
 void
 __db_freelist_sort(list, nelems)
@@ -1116,7 +1116,7 @@ err:	if (plist != NULL)
  * __db_lprint --
  *	Print out the list of locks currently held by a cursor.
  *
- * PUBLIC: int __db_lprint __P((DBC *));
+ * PUBLIC: int __db_lprint (DBC *);
  */
 int
 __db_lprint(dbc)
@@ -1396,7 +1396,7 @@ __db_has_pagelock(env, locker, dbmfp, pagep, mode)
  * __db_lput --
  *	The standard lock put call.
  *
- * PUBLIC: int __db_lput __P((DBC *, DB_LOCK *));
+ * PUBLIC: int __db_lput (DBC *, DB_LOCK *);
  */
 int
 __db_lput(dbc, lockp)

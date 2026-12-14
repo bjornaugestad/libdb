@@ -14,7 +14,7 @@
  * __os_getenv --
  *	Retrieve an environment variable.
  *
- * PUBLIC: int __os_getenv __P((ENV *, const char *, char **, size_t));
+ * PUBLIC: int __os_getenv (ENV *, const char *, char **, size_t);
  */
 int
 __os_getenv(env, name, bpp, buflen)

@@ -45,25 +45,25 @@ typedef struct {
 	u_int32_t	priority;
 } locker_info;
 
-static int __dd_abort __P((ENV *, locker_info *, int *));
+static int __dd_abort (ENV *, locker_info *, int *);
 static int __dd_build __P((ENV *, u_int32_t, u_int32_t **,
 	    u_int32_t *, u_int32_t *, locker_info **, int*, int*));
 static int __dd_find __P((ENV *,
 	    u_int32_t *, locker_info *, u_int32_t, u_int32_t, u_int32_t ***));
-static int __dd_isolder __P((u_int32_t, u_int32_t, u_int32_t, u_int32_t));
+static int __dd_isolder (u_int32_t, u_int32_t, u_int32_t, u_int32_t);
 static int __dd_verify __P((locker_info *, u_int32_t *, u_int32_t *,
 	    u_int32_t *, u_int32_t, u_int32_t, u_int32_t));
 
 #ifdef DIAGNOSTIC
 static void __dd_debug
-	    __P((ENV *, locker_info *, u_int32_t *, u_int32_t, u_int32_t));
+	    (ENV *, locker_info *, u_int32_t *, u_int32_t, u_int32_t);
 #endif
 
 /*
  * __lock_detect_pp --
  *	ENV->lock_detect pre/post processing.
  *
- * PUBLIC: int __lock_detect_pp __P((DB_ENV *, u_int32_t, u_int32_t, int *));
+ * PUBLIC: int __lock_detect_pp (DB_ENV *, u_int32_t, u_int32_t, int *);
  */
 int
 __lock_detect_pp(dbenv, flags, atype, rejectp)
@@ -110,7 +110,7 @@ __lock_detect_pp(dbenv, flags, atype, rejectp)
  * __lock_detect --
  *	ENV->lock_detect.
  *
- * PUBLIC: int __lock_detect __P((ENV *, u_int32_t, int *));
+ * PUBLIC: int __lock_detect (ENV *, u_int32_t, int *);
  */
 int
 __lock_detect(env, atype, rejectp)

@@ -16,7 +16,7 @@
 #include "dbinc/tcl_db.h"
 
 #ifdef CONFIG_TEST
-static int tcl_LogcGet __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB_LOGC *));
+static int tcl_LogcGet (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_LOGC *);
 
 /*
  * tcl_LogArchive --
@@ -467,7 +467,7 @@ error:
  * logc_Cmd --
  *	Implements the log cursor command.
  *
- * PUBLIC: int logc_Cmd __P((ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*));
+ * PUBLIC: int logc_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
  */
 int
 logc_Cmd(clientData, interp, objc, objv)
@@ -710,7 +710,7 @@ enum logwhich {
  *	Call DB_ENV->log_set_config().
  *
  * PUBLIC: int tcl_LogConfig
- * PUBLIC:     __P((Tcl_Interp *, DB_ENV *, Tcl_Obj *, Tcl_Obj *));
+ * PUBLIC:     (Tcl_Interp *, DB_ENV *, Tcl_Obj *, Tcl_Obj *);
  */
 int
 tcl_LogConfig(interp, dbenv, which, onoff)
@@ -777,7 +777,7 @@ tcl_LogConfig(interp, dbenv, which, onoff)
  *	Call DB_ENV->rep_get_config().
  *
  * PUBLIC: int tcl_LogGetConfig
- * PUBLIC:     __P((Tcl_Interp *, DB_ENV *, Tcl_Obj *));
+ * PUBLIC:     (Tcl_Interp *, DB_ENV *, Tcl_Obj *);
  */
 int
 tcl_LogGetConfig(interp, dbenv, which)

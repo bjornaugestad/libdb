@@ -53,30 +53,30 @@
 		}							\
 	} while (0)
 
-static int __seq_chk_cachesize __P((ENV *, int32_t, db_seq_t, db_seq_t));
-static int __seq_close __P((DB_SEQUENCE *, u_int32_t));
-static int __seq_close_pp __P((DB_SEQUENCE *, u_int32_t));
+static int __seq_chk_cachesize (ENV *, int32_t, db_seq_t, db_seq_t);
+static int __seq_close (DB_SEQUENCE *, u_int32_t);
+static int __seq_close_pp (DB_SEQUENCE *, u_int32_t);
 static int __seq_get
-	       __P((DB_SEQUENCE *, DB_TXN *, int32_t,  db_seq_t *, u_int32_t));
-static int __seq_get_cachesize __P((DB_SEQUENCE *, int32_t *));
-static int __seq_get_db __P((DB_SEQUENCE *, DB **));
-static int __seq_get_flags __P((DB_SEQUENCE *, u_int32_t *));
-static int __seq_get_key __P((DB_SEQUENCE *, DBT *));
-static int __seq_get_range __P((DB_SEQUENCE *, db_seq_t *, db_seq_t *));
-static int __seq_initial_value __P((DB_SEQUENCE *, db_seq_t));
-static int __seq_open_pp __P((DB_SEQUENCE *, DB_TXN *, DBT *, u_int32_t));
-static int __seq_remove __P((DB_SEQUENCE *, DB_TXN *, u_int32_t));
-static int __seq_set_cachesize __P((DB_SEQUENCE *, int32_t));
-static int __seq_set_flags __P((DB_SEQUENCE *, u_int32_t));
-static int __seq_set_range __P((DB_SEQUENCE *, db_seq_t, db_seq_t));
+	       (DB_SEQUENCE *, DB_TXN *, int32_t,  db_seq_t *, u_int32_t);
+static int __seq_get_cachesize (DB_SEQUENCE *, int32_t *);
+static int __seq_get_db (DB_SEQUENCE *, DB **);
+static int __seq_get_flags (DB_SEQUENCE *, u_int32_t *);
+static int __seq_get_key (DB_SEQUENCE *, DBT *);
+static int __seq_get_range (DB_SEQUENCE *, db_seq_t *, db_seq_t *);
+static int __seq_initial_value (DB_SEQUENCE *, db_seq_t);
+static int __seq_open_pp (DB_SEQUENCE *, DB_TXN *, DBT *, u_int32_t);
+static int __seq_remove (DB_SEQUENCE *, DB_TXN *, u_int32_t);
+static int __seq_set_cachesize (DB_SEQUENCE *, int32_t);
+static int __seq_set_flags (DB_SEQUENCE *, u_int32_t);
+static int __seq_set_range (DB_SEQUENCE *, db_seq_t, db_seq_t);
 static int __seq_update
-	__P((DB_SEQUENCE *, DB_THREAD_INFO *, DB_TXN *, int32_t, u_int32_t));
+	(DB_SEQUENCE *, DB_THREAD_INFO *, DB_TXN *, int32_t, u_int32_t);
 
 /*
  * db_sequence_create --
  *	DB_SEQUENCE constructor.
  *
- * EXTERN: int db_sequence_create __P((DB_SEQUENCE **, DB *, u_int32_t));
+ * EXTERN: int db_sequence_create (DB_SEQUENCE **, DB *, u_int32_t);
  */
 int
 db_sequence_create(seqp, dbp, flags)

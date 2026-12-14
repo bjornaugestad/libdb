@@ -151,7 +151,7 @@ __memp_dirty(dbmfp, addrp, ip, txn, priority, flags)
  * __memp_shared --
  *	Downgrade a page from exlusively held to shared.
  *
- * PUBLIC: int __memp_shared __P((DB_MPOOLFILE *, void *));
+ * PUBLIC: int __memp_shared (DB_MPOOLFILE *, void *);
  */
 int
 __memp_shared(dbmfp, pgaddr)

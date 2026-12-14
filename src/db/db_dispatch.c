@@ -334,7 +334,7 @@ int
 __db_add_recovery(dbenv, dtab, func, ndx)
 	DB_ENV *dbenv;
 	DB_DISTAB *dtab;
-	int (*func) __P((DB_ENV *, DBT *, DB_LSN *, db_recops));
+	int (*func) (DB_ENV *, DBT *, DB_LSN *, db_recops);
 	u_int32_t ndx;
 {
 	size_t i, nsize;
@@ -379,7 +379,7 @@ int
 __db_add_recovery_int(env, dtab, func, ndx)
 	ENV *env;
 	DB_DISTAB *dtab;
-	int (*func) __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+	int (*func) (ENV *, DBT *, DB_LSN *, db_recops, void *);
 	u_int32_t ndx;
 {
 	size_t i, nsize;
@@ -539,7 +539,7 @@ __db_txnlist_add(env, hp, txnid, status, lsn)
  * __db_txnlist_remove --
  *	Remove an element from our transaction linked list.
  *
- * PUBLIC: int __db_txnlist_remove __P((ENV *, DB_TXNHEAD *, u_int32_t));
+ * PUBLIC: int __db_txnlist_remove (ENV *, DB_TXNHEAD *, u_int32_t);
  */
 int
 __db_txnlist_remove(env, hp, txnid)
@@ -562,7 +562,7 @@ __db_txnlist_remove(env, hp, txnid)
  * recovery, we are going to virtually truncate the log and we need
  * to retain the last checkpoint before the truncation point.
  *
- * PUBLIC: void __db_txnlist_ckp __P((ENV *, DB_TXNHEAD *, DB_LSN *));
+ * PUBLIC: void __db_txnlist_ckp (ENV *, DB_TXNHEAD *, DB_LSN *);
  */
 void
 __db_txnlist_ckp(env, hp, ckp_lsn)
@@ -582,7 +582,7 @@ __db_txnlist_ckp(env, hp, ckp_lsn)
  * __db_txnlist_end --
  *	Discard transaction linked list.
  *
- * PUBLIC: void __db_txnlist_end __P((ENV *, DB_TXNHEAD *));
+ * PUBLIC: void __db_txnlist_end (ENV *, DB_TXNHEAD *);
  */
 void
 __db_txnlist_end(env, hp)
@@ -815,7 +815,7 @@ __db_txnlist_gen(env, hp, incr, min, max)
  * __db_txnlist_lsnadd --
  *	Save the prev_lsn from a txn_child record.
  *
- * PUBLIC: int __db_txnlist_lsnadd __P((ENV *, DB_TXNHEAD *, DB_LSN *));
+ * PUBLIC: int __db_txnlist_lsnadd (ENV *, DB_TXNHEAD *, DB_LSN *);
  */
 int
 __db_txnlist_lsnadd(env, hp, lsnp)
@@ -889,7 +889,7 @@ __db_txnlist_lsnget(env, hp, lsnp, flags)
  * __db_txnlist_lsninit --
  *	Initialize a transaction list with an lsn array entry.
  *
- * PUBLIC: int __db_txnlist_lsninit __P((ENV *, DB_TXNHEAD *, DB_LSN *));
+ * PUBLIC: int __db_txnlist_lsninit (ENV *, DB_TXNHEAD *, DB_LSN *);
  */
 int
 __db_txnlist_lsninit(env, hp, lsnp)
@@ -925,7 +925,7 @@ err:	__db_txnlist_end(env, hp);
  * __db_txnlist_print --
  *	Print out the transaction list.
  *
- * PUBLIC: void __db_txnlist_print __P((DB_TXNHEAD *));
+ * PUBLIC: void __db_txnlist_print (DB_TXNHEAD *);
  */
 void
 __db_txnlist_print(hp)

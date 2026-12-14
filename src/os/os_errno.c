@@ -14,7 +14,7 @@
  * __os_get_errno_ret_zero --
  *	Return the last system error, including an error of zero.
  *
- * PUBLIC: int __os_get_errno_ret_zero __P((void));
+ * PUBLIC: int __os_get_errno_ret_zero (void);
  */
 int
 __os_get_errno_ret_zero()
@@ -34,7 +34,7 @@ __os_get_errno_ret_zero()
  *	Return the last ANSI C "errno" value or EAGAIN if the last error
  *	is zero.
  *
- * PUBLIC: int __os_get_errno __P((void));
+ * PUBLIC: int __os_get_errno (void);
  */
 int
 __os_get_errno()
@@ -49,7 +49,7 @@ __os_get_errno()
  *      Return the last network-related error or EAGAIN if the last
  *	error is zero.
  *
- * PUBLIC: int __os_get_neterr __P((void));
+ * PUBLIC: int __os_get_neterr (void);
  */
 int
 __os_get_neterr()
@@ -63,7 +63,7 @@ __os_get_neterr()
  * __os_get_syserr --
  *	Return the last system error or EAGAIN if the last error is zero.
  *
- * PUBLIC: int __os_get_syserr __P((void));
+ * PUBLIC: int __os_get_syserr (void);
  */
 int
 __os_get_syserr()
@@ -78,7 +78,7 @@ __os_get_syserr()
  * __os_set_errno --
  *	Set the value of errno.
  *
- * PUBLIC: void __os_set_errno __P((int));
+ * PUBLIC: void __os_set_errno (int);
  */
 void
 __os_set_errno(evalue)
@@ -100,7 +100,7 @@ __os_set_errno(evalue)
  * __os_strerror --
  *	Return a string associated with the system error.
  *
- * PUBLIC: char *__os_strerror __P((int, char *, size_t));
+ * PUBLIC: char *__os_strerror (int, char *, size_t);
  */
 char *
 __os_strerror(error, buf, len)
@@ -119,7 +119,7 @@ __os_strerror(error, buf, len)
  * __os_posix_err
  *	Convert a system error to a POSIX error.
  *
- * PUBLIC: int __os_posix_err __P((int));
+ * PUBLIC: int __os_posix_err (int);
  */
 int
 __os_posix_err(error)

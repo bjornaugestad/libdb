@@ -44,7 +44,7 @@
  * alphabets and digits are each contiguous.
  *
  * PUBLIC: #ifndef HAVE_STRTOUL
- * PUBLIC: unsigned long strtoul __P((const char *, char **, int));
+ * PUBLIC: unsigned long strtoul (const char *, char **, int);
  * PUBLIC: #endif
  */
 unsigned long

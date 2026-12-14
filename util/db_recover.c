@@ -15,11 +15,11 @@ static const char copyright[] =
     "Copyright (c) 1996, 2013 Oracle and/or its affiliates.  All rights reserved.\n";
 #endif
 
-void db_recover_feedback __P((DB_ENV *, int, int));
-int  main __P((int, char *[]));
-int  read_timestamp __P((char *, time_t *));
-int  usage __P((void));
-int  version_check __P((void));
+void db_recover_feedback (DB_ENV *, int, int);
+int  main (int, char *[]);
+int  read_timestamp (char *, time_t *);
+int  usage (void);
+int  version_check (void);
 
 const char *progname;
 int newline_needed;

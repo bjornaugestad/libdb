@@ -12,7 +12,7 @@
 #include "dbinc/lock.h"
 #include "dbinc/log.h"
 
-static int __lock_sort_cmp __P((const void *, const void *));
+static int __lock_sort_cmp (const void *, const void *);
 
 /*
  * Lock list routines.
@@ -99,7 +99,7 @@ static int __lock_sort_cmp __P((const void *, const void *));
 /*
  * __lock_fix_list --
  *
- * PUBLIC: int __lock_fix_list __P((ENV *, DBT *, u_int32_t));
+ * PUBLIC: int __lock_fix_list (ENV *, DBT *, u_int32_t);
  */
 int
 __lock_fix_list(env, list_dbt, nlocks)
@@ -309,7 +309,7 @@ __lock_sort_cmp(a, b)
 }
 
 /*
- * PUBLIC: void __lock_list_print __P((ENV *, DB_MSGBUF *, DBT *));
+ * PUBLIC: void __lock_list_print (ENV *, DB_MSGBUF *, DBT *);
  */
 void
 __lock_list_print(env, mbp, list)

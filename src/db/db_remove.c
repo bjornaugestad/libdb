@@ -147,7 +147,7 @@ err:	if (txn_local && (t_ret =
  *	DB->remove pre/post processing.
  *
  * PUBLIC: int __db_remove_pp
- * PUBLIC:     __P((DB *, const char *, const char *, u_int32_t));
+ * PUBLIC:     (DB *, const char *, const char *, u_int32_t);
  */
 int
 __db_remove_pp(dbp, name, subdb, flags)
@@ -311,7 +311,7 @@ err:	if (!F_ISSET(dbp, DB_AM_INMEM) && real_name != NULL)
  * __db_inmem_remove --
  *	Removal of a named in-memory database.
  *
- * PUBLIC: int __db_inmem_remove __P((DB *, DB_TXN *, const char *));
+ * PUBLIC: int __db_inmem_remove (DB *, DB_TXN *, const char *);
  */
 int
 __db_inmem_remove(dbp, txn, name)

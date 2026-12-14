@@ -11,7 +11,7 @@
 #include "db_int.h"
 #include "dbinc/lock.h"
 
-static int  __lock_region_init __P((ENV *, DB_LOCKTAB *));
+static int  __lock_region_init (ENV *, DB_LOCKTAB *);
 
 /*
  * The conflict arrays are set up such that the row is the lock you are
@@ -51,7 +51,7 @@ static const u_int8_t db_cdb_conflicts[] = {
  * __lock_open --
  *	Internal version of lock_open: only called from ENV->open.
  *
- * PUBLIC: int __lock_open __P((ENV *));
+ * PUBLIC: int __lock_open (ENV *);
  */
 int
 __lock_open(env)
@@ -405,7 +405,7 @@ mem_err:		__db_errx(env, DB_STR("2042",
  * __lock_env_refresh --
  *	Clean up after the lock system on a close or failed open.
  *
- * PUBLIC: int __lock_env_refresh __P((ENV *));
+ * PUBLIC: int __lock_env_refresh (ENV *);
  */
 int
 __lock_env_refresh(env)
@@ -496,7 +496,7 @@ __lock_env_refresh(env)
  * __lock_region_mutex_count --
  *	Return the number of mutexes the lock region will need.
  *
- * PUBLIC: u_int32_t __lock_region_mutex_count __P((ENV *));
+ * PUBLIC: u_int32_t __lock_region_mutex_count (ENV *);
  */
 u_int32_t
 __lock_region_mutex_count(env)
@@ -515,7 +515,7 @@ __lock_region_mutex_count(env)
  * __lock_region_mutex_max --
  *	Return the number of additional mutexes the lock region will need.
  *
- * PUBLIC: u_int32_t __lock_region_mutex_max __P((ENV *));
+ * PUBLIC: u_int32_t __lock_region_mutex_max (ENV *);
  */
 u_int32_t
 __lock_region_mutex_max(env)
@@ -541,7 +541,7 @@ __lock_region_mutex_max(env)
 /*
  * __lock_region_max --
  *	Return the amount of extra memory to allocate for locking information.
- * PUBLIC: size_t __lock_region_max __P((ENV *));
+ * PUBLIC: size_t __lock_region_max (ENV *);
  */
 size_t
 __lock_region_max(env)
@@ -579,7 +579,7 @@ __lock_region_max(env)
 /*
  * __lock_region_size --
  *	Return the initial region size.
- * PUBLIC: size_t __lock_region_size __P((ENV *, size_t));
+ * PUBLIC: size_t __lock_region_size (ENV *, size_t);
  */
 size_t
 __lock_region_size(env, other_alloc)

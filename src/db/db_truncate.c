@@ -19,14 +19,14 @@
 #include "dbinc/txn.h"
 
 static int __db_cursor_check_func
-    __P((DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *));
-static int __db_cursor_check __P((DB *));
+    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
+static int __db_cursor_check (DB *);
 
 /*
  * __db_truncate_pp
  *	DB->truncate pre/post processing.
  *
- * PUBLIC: int __db_truncate_pp __P((DB *, DB_TXN *, u_int32_t *, u_int32_t));
+ * PUBLIC: int __db_truncate_pp (DB *, DB_TXN *, u_int32_t *, u_int32_t);
  */
 int
 __db_truncate_pp(dbp, txn, countp, flags)

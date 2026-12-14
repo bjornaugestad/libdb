@@ -57,9 +57,9 @@ typedef struct __aio_posix_state {
 	u_int32_t	 depth;		/* table capacity. */
 } AIO_POSIX_STATE;
 
-static int __aio_posix_submit __P((ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *));
-static int __aio_posix_reap __P((ENV *, DB_AIO_CONTEXT *, int, int));
-static int __aio_posix_destroy __P((ENV *, DB_AIO_CONTEXT *));
+static int __aio_posix_submit (ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *);
+static int __aio_posix_reap (ENV *, DB_AIO_CONTEXT *, int, int);
+static int __aio_posix_destroy (ENV *, DB_AIO_CONTEXT *);
 
 static const DB_AIO_BACKEND __aio_posix_backend = {
 	"posixaio",
@@ -73,7 +73,7 @@ static const DB_AIO_BACKEND __aio_posix_backend = {
  * __os_aio_posix_init --
  *	Attach the POSIX aio backend to a context.
  *
- * Declared in dbinc/os_aio.h: int __os_aio_posix_init __P((ENV *, DB_AIO_CONTEXT *));
+ * Declared in dbinc/os_aio.h: int __os_aio_posix_init (ENV *, DB_AIO_CONTEXT *);
  */
 int
 __os_aio_posix_init(env, ctx)

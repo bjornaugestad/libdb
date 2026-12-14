@@ -17,26 +17,26 @@
 #include "sim_buggify.h"		/* DST buggify points (--enable-dst only). */
 #endif
 
-static int __lock_allocobj __P((DB_LOCKTAB *, u_int32_t));
-static int __lock_alloclock __P((DB_LOCKTAB *, u_int32_t));
+static int __lock_allocobj (DB_LOCKTAB *, u_int32_t);
+static int __lock_alloclock (DB_LOCKTAB *, u_int32_t);
 static int  __lock_freelock __P((DB_LOCKTAB *,
 		struct __db_lock *, DB_LOCKER *, u_int32_t));
 static int  __lock_getobj
-		__P((DB_LOCKTAB *, const DBT *, u_int32_t, int, DB_LOCKOBJ **));
+		(DB_LOCKTAB *, const DBT *, u_int32_t, int, DB_LOCKOBJ **);
 static int __lock_get_api __P((ENV *,
 		u_int32_t, u_int32_t, const DBT *, db_lockmode_t, DB_LOCK *));
 static int  __lock_inherit_locks __P ((DB_LOCKTAB *, DB_LOCKER *, u_int32_t));
-static int  __lock_same_family __P((DB_LOCKTAB *, DB_LOCKER *, DB_LOCKER *));
+static int  __lock_same_family (DB_LOCKTAB *, DB_LOCKER *, DB_LOCKER *);
 static int  __lock_put_internal __P((DB_LOCKTAB *,
 		struct __db_lock *, u_int32_t,  u_int32_t));
-static int  __lock_put_nolock __P((ENV *, DB_LOCK *, int *, u_int32_t));
+static int  __lock_put_nolock (ENV *, DB_LOCK *, int *, u_int32_t);
 static int __lock_remove_waiter __P((DB_LOCKTAB *,
 		DB_LOCKOBJ *, struct __db_lock *, db_status_t));
-static int __lock_trade __P((ENV *, DB_LOCK *, DB_LOCKER *));
+static int __lock_trade (ENV *, DB_LOCK *, DB_LOCKER *);
 static int __lock_vec_api __P((ENV *,
 		u_int32_t, u_int32_t,  DB_LOCKREQ *, int, DB_LOCKREQ **));
-static int __lock_si_coalescible __P((ENV *, struct __db_lock *));
-static int __lock_siclean_obj __P((ENV *, DB_LOCKOBJ *, DB_LSN *));
+static int __lock_si_coalescible (ENV *, struct __db_lock *);
+static int __lock_siclean_obj (ENV *, DB_LOCKOBJ *, DB_LSN *);
 
 static const char __db_lock_invalid[] = "%s: Lock is no longer valid";
 static const char __db_locker_invalid[] = "Locker is not valid";
@@ -340,7 +340,7 @@ reclaim:	SH_TAILQ_REMOVE(&obj->sireaders, lp, links, __db_lock);
  *	read LSN is computed once up front (before any partition mutex is held,
  *	since __txn_oldest_reader takes the txn system lock).
  *
- * PUBLIC: int __lock_sicleanup __P((ENV *));
+ * PUBLIC: int __lock_sicleanup (ENV *);
  */
 int
 __lock_sicleanup(env)
@@ -407,7 +407,7 @@ __lock_sicleanup(env)
  *	abort the markers are released immediately (an aborted reader leaves no
  *	footprint).
  *
- * PUBLIC: int __lock_sicommit __P((ENV *, DB_LOCKER *, int));
+ * PUBLIC: int __lock_sicommit (ENV *, DB_LOCKER *, int);
  */
 int
 __lock_sicommit(env, sh_locker, is_commit)
@@ -2008,7 +2008,7 @@ done:	if (newl != NULL &&
  * __lock_put_pp --
  *	ENV->lock_put pre/post processing.
  *
- * PUBLIC: int  __lock_put_pp __P((DB_ENV *, DB_LOCK *));
+ * PUBLIC: int  __lock_put_pp (DB_ENV *, DB_LOCK *);
  */
 int
 __lock_put_pp(dbenv, lock)
@@ -2033,7 +2033,7 @@ __lock_put_pp(dbenv, lock)
 /*
  * __lock_put --
  *
- * PUBLIC: int  __lock_put __P((ENV *, DB_LOCK *));
+ * PUBLIC: int  __lock_put (ENV *, DB_LOCK *);
  *  Internal lock_put interface.
  */
 int
@@ -2623,7 +2623,7 @@ __lock_same_family(lt, sh_locker1, sh_locker2)
  * *retp == 1 if so, 0 otherwise.
  *
  * PUBLIC: int __lock_locker_same_family
- * PUBLIC:     __P((ENV *, DB_LOCKER *, DB_LOCKER *, int *));
+ * PUBLIC:     (ENV *, DB_LOCKER *, DB_LOCKER *, int *);
  */
 int
 __lock_locker_same_family(env, locker1, locker2, retp)
@@ -2748,7 +2748,7 @@ __lock_inherit_locks(lt, sh_locker, flags)
  *
  * Wakeup any waiters on a lock objects.
  *
- * PUBLIC: int __lock_wakeup __P((ENV *, const DBT *));
+ * PUBLIC: int __lock_wakeup (ENV *, const DBT *);
  */
 int
 __lock_wakeup(env, obj)
@@ -2784,7 +2784,7 @@ __lock_wakeup(env, obj)
  * locks can be promoted.   Promote any that are eligible.
  *
  * PUBLIC: int __lock_promote
- * PUBLIC:    __P((DB_LOCKTAB *, DB_LOCKOBJ *, int *, u_int32_t));
+ * PUBLIC:    (DB_LOCKTAB *, DB_LOCKOBJ *, int *, u_int32_t);
  */
 int
 __lock_promote(lt, obj, state_changedp, flags)
@@ -2961,7 +2961,7 @@ __lock_trade(env, lock, new_locker)
 /*
  * __lock_change --
  *
- * PUBLIC: int __lock_change __P((ENV *, DB_LOCK *, DB_LOCK *));
+ * PUBLIC: int __lock_change (ENV *, DB_LOCK *, DB_LOCK *);
  *
  * Change a lock to a different object.  This is used when we move a
  * metadata page to change the handle lock.  We know that the new lock

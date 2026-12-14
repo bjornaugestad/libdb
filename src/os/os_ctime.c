@@ -14,7 +14,7 @@
  * __os_ctime --
  *	Format a time-stamp.
  *
- * PUBLIC: char *__os_ctime __P((const time_t *, char *));
+ * PUBLIC: char *__os_ctime (const time_t *, char *);
  */
 char *
 __os_ctime(tod, time_buf)

@@ -22,21 +22,21 @@
 
 static int __db_associate_arg __P((DB *, DB *,
     int (*)(DB *, const DBT *, const DBT *, DBT *), u_int32_t));
-static int __dbc_del_arg __P((DBC *, u_int32_t));
-static int __dbc_pget_arg __P((DBC *, DBT *, u_int32_t));
-static int __dbc_put_arg __P((DBC *, DBT *, DBT *, u_int32_t));
-static int __db_curinval __P((const ENV *));
-static int __db_cursor_arg __P((DB *, u_int32_t));
-static int __db_del_arg __P((DB *, DBT *, u_int32_t));
-static int __db_get_arg __P((const DB *, DBT *, DBT *, u_int32_t));
-static int __db_join_arg __P((DB *, DBC **, u_int32_t));
+static int __dbc_del_arg (DBC *, u_int32_t);
+static int __dbc_pget_arg (DBC *, DBT *, u_int32_t);
+static int __dbc_put_arg (DBC *, DBT *, DBT *, u_int32_t);
+static int __db_curinval (const ENV *);
+static int __db_cursor_arg (DB *, u_int32_t);
+static int __db_del_arg (DB *, DBT *, u_int32_t);
+static int __db_get_arg (const DB *, DBT *, DBT *, u_int32_t);
+static int __db_join_arg (DB *, DBC **, u_int32_t);
 static int __db_open_arg __P((DB *,
     DB_TXN *, const char *, const char *, DBTYPE, u_int32_t));
-static int __db_pget_arg __P((DB *, DBT *, u_int32_t));
-static int __db_put_arg __P((DB *, DBT *, DBT *, u_int32_t));
-static int __dbt_ferr __P((const DB *, const char *, const DBT *, int));
+static int __db_pget_arg (DB *, DBT *, u_int32_t);
+static int __db_put_arg (DB *, DBT *, DBT *, u_int32_t);
+static int __dbt_ferr (const DB *, const char *, const DBT *, int);
 static int __db_compact_func
-    __P((DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *));
+    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
 static int __db_associate_foreign_arg __P((DB *, DB *,
     int (*)(DB *, const DBT *, DBT *, const DBT *, int *),
     u_int32_t));
@@ -72,7 +72,7 @@ int
 __db_associate_pp(dbp, txn, sdbp, callback, flags)
 	DB *dbp, *sdbp;
 	DB_TXN *txn;
-	int (*callback) __P((DB *, const DBT *, const DBT *, DBT *));
+	int (*callback) (DB *, const DBT *, const DBT *, DBT *);
 	u_int32_t flags;
 {
 	DBC *sdbc;
@@ -154,7 +154,7 @@ err:	if (txn_local &&
 static int
 __db_associate_arg(dbp, sdbp, callback, flags)
 	DB *dbp, *sdbp;
-	int (*callback) __P((DB *, const DBT *, const DBT *, DBT *));
+	int (*callback) (DB *, const DBT *, const DBT *, DBT *);
 	u_int32_t flags;
 {
 	ENV *env;
@@ -227,7 +227,7 @@ __db_associate_arg(dbp, sdbp, callback, flags)
  * __db_close_pp --
  *	DB->close pre/post processing.
  *
- * PUBLIC: int __db_close_pp __P((DB *, u_int32_t));
+ * PUBLIC: int __db_close_pp (DB *, u_int32_t);
  */
 int
 __db_close_pp(dbp, flags)
@@ -276,7 +276,7 @@ __db_close_pp(dbp, flags)
  * __db_cursor_pp --
  *	DB->cursor pre/post processing.
  *
- * PUBLIC: int __db_cursor_pp __P((DB *, DB_TXN *, DBC **, u_int32_t));
+ * PUBLIC: int __db_cursor_pp (DB *, DB_TXN *, DBC **, u_int32_t);
  */
 int
 __db_cursor_pp(dbp, txn, dbcp, flags)
@@ -476,7 +476,7 @@ __db_cursor_arg(dbp, flags)
  * __db_del_pp --
  *	DB->del pre/post processing.
  *
- * PUBLIC: int __db_del_pp __P((DB *, DB_TXN *, DBT *, u_int32_t));
+ * PUBLIC: int __db_del_pp (DB *, DB_TXN *, DBT *, u_int32_t);
  */
 int
 __db_del_pp(dbp, txn, key, flags)
@@ -586,7 +586,7 @@ copy:		if ((ret = __dbt_usercopy(env, key)) != 0)
  * __db_exists --
  *	DB->exists implementation.
  *
- * PUBLIC: int __db_exists __P((DB *, DB_TXN *, DBT *, u_int32_t));
+ * PUBLIC: int __db_exists (DB *, DB_TXN *, DBT *, u_int32_t);
  */
 int
 __db_exists(dbp, txn, key, flags)
@@ -624,7 +624,7 @@ __db_exists(dbp, txn, key, flags)
  * db_fd_pp --
  *	DB->fd pre/post processing.
  *
- * PUBLIC: int __db_fd_pp __P((DB *, int *));
+ * PUBLIC: int __db_fd_pp (DB *, int *);
  */
 int
 __db_fd_pp(dbp, fdp)
@@ -679,7 +679,7 @@ err:	ENV_LEAVE(env, ip);
  * __db_get_pp --
  *	DB->get pre/post processing.
  *
- * PUBLIC: int __db_get_pp __P((DB *, DB_TXN *, DBT *, DBT *, u_int32_t));
+ * PUBLIC: int __db_get_pp (DB *, DB_TXN *, DBT *, DBT *, u_int32_t);
  */
 int
 __db_get_pp(dbp, txn, key, data, flags)
@@ -1148,7 +1148,7 @@ ufree:	for (i = 0; i < nkeys; i++)
  * __db_join_pp --
  *	DB->join pre/post processing.
  *
- * PUBLIC: int __db_join_pp __P((DB *, DBC **, DBC **, u_int32_t));
+ * PUBLIC: int __db_join_pp (DB *, DBC **, DBC **, u_int32_t);
  */
 int
 __db_join_pp(primary, curslist, dbcp, flags)
@@ -1229,7 +1229,7 @@ __db_join_arg(primary, curslist, flags)
  *	DB->key_range pre/post processing.
  *
  * PUBLIC: int __db_key_range_pp
- * PUBLIC:     __P((DB *, DB_TXN *, DBT *, DB_KEY_RANGE *, u_int32_t));
+ * PUBLIC:     (DB *, DB_TXN *, DBT *, DB_KEY_RANGE *, u_int32_t);
  */
 int
 __db_key_range_pp(dbp, txn, key, kr, flags)
@@ -1634,7 +1634,7 @@ __db_open_arg(dbp, txn, fname, dname, type, flags)
  *	DB->pget pre/post processing.
  *
  * PUBLIC: int __db_pget_pp
- * PUBLIC:     __P((DB *, DB_TXN *, DBT *, DBT *, DBT *, u_int32_t));
+ * PUBLIC:     (DB *, DB_TXN *, DBT *, DBT *, DBT *, u_int32_t);
  */
 int
 __db_pget_pp(dbp, txn, skey, pkey, data, flags)
@@ -1826,7 +1826,7 @@ __db_pget_arg(dbp, pkey, flags)
  * __db_put_pp --
  *	DB->put pre/post processing.
  *
- * PUBLIC: int __db_put_pp __P((DB *, DB_TXN *, DBT *, DBT *, u_int32_t));
+ * PUBLIC: int __db_put_pp (DB *, DB_TXN *, DBT *, DBT *, u_int32_t);
  */
 int
 __db_put_pp(dbp, txn, key, data, flags)
@@ -2140,7 +2140,7 @@ err:	if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
 int
 __db_associate_foreign_pp(fdbp, dbp, callback, flags)
 	DB *dbp, *fdbp;
-	int (*callback) __P((DB *, const DBT *, DBT *, const DBT *, int *));
+	int (*callback) (DB *, const DBT *, DBT *, const DBT *, int *);
 	u_int32_t flags;
 {
 	/* Most of this is based on the implementation of associate */
@@ -2182,7 +2182,7 @@ err:	/* Release replication block. */
 static int
 __db_associate_foreign_arg(fdbp, dbp, callback, flags)
 	DB *dbp, *fdbp;
-	int (*callback) __P((DB *, const DBT *, DBT *, const DBT *, int *));
+	int (*callback) (DB *, const DBT *, DBT *, const DBT *, int *);
 	u_int32_t flags;
 {
 	ENV *env;
@@ -2228,7 +2228,7 @@ __db_associate_foreign_arg(fdbp, dbp, callback, flags)
  * __db_sync_pp --
  *	DB->sync pre/post processing.
  *
- * PUBLIC: int __db_sync_pp __P((DB *, u_int32_t));
+ * PUBLIC: int __db_sync_pp (DB *, u_int32_t);
  */
 int
 __db_sync_pp(dbp, flags)
@@ -2274,7 +2274,7 @@ err:	ENV_LEAVE(env, ip);
  * __dbc_close_pp --
  *	DBC->close pre/post processing.
  *
- * PUBLIC: int __dbc_close_pp __P((DBC *));
+ * PUBLIC: int __dbc_close_pp (DBC *);
  */
 int
 __dbc_close_pp(dbc)
@@ -2331,7 +2331,7 @@ __dbc_close_pp(dbc)
  * __dbc_cmp_pp --
  *	DBC->cmp pre/post processing.
  *
- * PUBLIC: int __dbc_cmp_pp __P((DBC *, DBC *, int*, u_int32_t));
+ * PUBLIC: int __dbc_cmp_pp (DBC *, DBC *, int*, u_int32_t);
  */
 int
 __dbc_cmp_pp(dbc, other_cursor, result, flags)
@@ -2373,7 +2373,7 @@ __dbc_cmp_pp(dbc, other_cursor, result, flags)
  * __dbc_count_pp --
  *	DBC->count pre/post processing.
  *
- * PUBLIC: int __dbc_count_pp __P((DBC *, db_recno_t *, u_int32_t));
+ * PUBLIC: int __dbc_count_pp (DBC *, db_recno_t *, u_int32_t);
  */
 int
 __dbc_count_pp(dbc, recnop, flags)
@@ -2412,7 +2412,7 @@ __dbc_count_pp(dbc, recnop, flags)
  * __dbc_del_pp --
  *	DBC->del pre/post processing.
  *
- * PUBLIC: int __dbc_del_pp __P((DBC *, u_int32_t));
+ * PUBLIC: int __dbc_del_pp (DBC *, u_int32_t);
  */
 int
 __dbc_del_pp(dbc, flags)
@@ -2491,7 +2491,7 @@ __dbc_del_arg(dbc, flags)
  * __dbc_dup_pp --
  *	DBC->dup pre/post processing.
  *
- * PUBLIC: int __dbc_dup_pp __P((DBC *, DBC **, u_int32_t));
+ * PUBLIC: int __dbc_dup_pp (DBC *, DBC **, u_int32_t);
  */
 int
 __dbc_dup_pp(dbc, dbcp, flags)
@@ -2541,7 +2541,7 @@ err:
  * __dbc_get_pp --
  *	DBC->get pre/post processing.
  *
- * PUBLIC: int __dbc_get_pp __P((DBC *, DBT *, DBT *, u_int32_t));
+ * PUBLIC: int __dbc_get_pp (DBC *, DBT *, DBT *, u_int32_t);
  */
 int
 __dbc_get_pp(dbc, key, data, flags)
@@ -2585,7 +2585,7 @@ __dbc_get_pp(dbc, key, data, flags)
 /*
  * __dbc_get_arg --
  *	Common DBC->get argument checking, used by both DBC->get and DBC->pget.
- * PUBLIC: int __dbc_get_arg __P((DBC *, DBT *, DBT *, u_int32_t));
+ * PUBLIC: int __dbc_get_arg (DBC *, DBT *, DBT *, u_int32_t);
  */
 int
 __dbc_get_arg(dbc, key, data, flags)
@@ -2755,7 +2755,7 @@ err:		__dbt_userfree(env, key, NULL, data);
  * __db_secondary_close_pp --
  *	DB->close for secondaries
  *
- * PUBLIC: int __db_secondary_close_pp __P((DB *, u_int32_t));
+ * PUBLIC: int __db_secondary_close_pp (DB *, u_int32_t);
  */
 int
 __db_secondary_close_pp(dbp, flags)
@@ -2804,7 +2804,7 @@ __db_secondary_close_pp(dbp, flags)
  * __dbc_pget_pp --
  *	DBC->pget pre/post processing.
  *
- * PUBLIC: int __dbc_pget_pp __P((DBC *, DBT *, DBT *, DBT *, u_int32_t));
+ * PUBLIC: int __dbc_pget_pp (DBC *, DBT *, DBT *, DBT *, u_int32_t);
  */
 int
 __dbc_pget_pp(dbc, skey, pkey, data, flags)
@@ -2927,7 +2927,7 @@ __dbc_pget_arg(dbc, pkey, flags)
  * __dbc_put_pp --
  *	DBC->put pre/post processing.
  *
- * PUBLIC: int __dbc_put_pp __P((DBC *, DBT *, DBT *, u_int32_t));
+ * PUBLIC: int __dbc_put_pp (DBC *, DBT *, DBT *, u_int32_t);
  */
 int
 __dbc_put_pp(dbc, key, data, flags)
@@ -3156,7 +3156,7 @@ __db_curinval(env)
  * __db_txn_auto_init --
  *	Handle DB_AUTO_COMMIT initialization.
  *
- * PUBLIC: int __db_txn_auto_init __P((ENV *, DB_THREAD_INFO *, DB_TXN **));
+ * PUBLIC: int __db_txn_auto_init (ENV *, DB_THREAD_INFO *, DB_TXN **);
  */
 int
 __db_txn_auto_init(env, ip, txnidp)
@@ -3193,7 +3193,7 @@ __db_txn_auto_init(env, ip, txnidp)
  * __db_txn_auto_resolve --
  *	Resolve local transactions.
  *
- * PUBLIC: int __db_txn_auto_resolve __P((ENV *, DB_TXN *, int, int));
+ * PUBLIC: int __db_txn_auto_resolve (ENV *, DB_TXN *, int, int);
  */
 int
 __db_txn_auto_resolve(env, txn, nosync, ret)

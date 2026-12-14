@@ -17,7 +17,7 @@
  * If the library wasn't compiled with mutex support, various routines
  * aren't available.  Stub them here, returning an appropriate error.
  */
-static int __db_nomutex __P((ENV *));
+static int __db_nomutex (ENV *);
 
 /*
  * __db_nomutex --

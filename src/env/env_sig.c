@@ -45,7 +45,7 @@
  * __env_struct_sig --
  *	Compute signature of structures.
  *
- * PUBLIC: u_int32_t __env_struct_sig __P((void));
+ * PUBLIC: u_int32_t __env_struct_sig (void);
  */
 u_int32_t
 __env_struct_sig()

@@ -11,7 +11,7 @@
 #include "db_int.h"
 #include "dbinc/log.h"
 
-static void __rep_find_entry __P((ENV *, REP *, int, REP_LEASE_ENTRY **));
+static void __rep_find_entry (ENV *, REP *, int, REP_LEASE_ENTRY **);
 
 /*
  * __rep_update_grant -
@@ -20,7 +20,7 @@ static void __rep_find_entry __P((ENV *, REP *, int, REP_LEASE_ENTRY **));
  *	hold the mtx_clientdb mutex.  Timespec given is in
  *	host local format.
  *
- * PUBLIC: int __rep_update_grant __P((ENV *, db_timespec *));
+ * PUBLIC: int __rep_update_grant (ENV *, db_timespec *);
  */
 int
 __rep_update_grant(env, ts)
@@ -92,7 +92,7 @@ __rep_update_grant(env, ts)
  *	Caller must hold the REP_SYSTEM (region) mutex, and (rep_elect) relies
  *      on us not dropping it.
  *
- * PUBLIC: int __rep_islease_granted __P((ENV *));
+ * PUBLIC: int __rep_islease_granted (ENV *);
  */
 int
 __rep_islease_granted(env)
@@ -119,7 +119,7 @@ __rep_islease_granted(env)
  * held.  We need to acquire the env region mutex, so we need to
  * make sure we never acquire those mutexes in the opposite order.
  *
- * PUBLIC: int __rep_lease_table_alloc __P((ENV *, u_int32_t));
+ * PUBLIC: int __rep_lease_table_alloc (ENV *, u_int32_t);
  */
 int
 __rep_lease_table_alloc(env, nsites)
@@ -170,7 +170,7 @@ __rep_lease_table_alloc(env, nsites)
  * __rep_lease_grant -
  *	Handle incoming REP_LEASE_GRANT message on a master.
  *
- * PUBLIC: int __rep_lease_grant __P((ENV *, __rep_control_args *, DBT *, int));
+ * PUBLIC: int __rep_lease_grant (ENV *, __rep_control_args *, DBT *, int);
  */
 int
 __rep_lease_grant(env, rp, rec, eid)
@@ -280,7 +280,7 @@ __rep_find_entry(env, rep, eid, lep)
  *	to refresh the leases.  If that fails, then return the
  *	DB_REP_LEASE_EXPIRED error to the user.  No mutexes held.
  *
- * PUBLIC: int __rep_lease_check __P((ENV *, int));
+ * PUBLIC: int __rep_lease_check (ENV *, int);
  */
 int
 __rep_lease_check(env, refresh)
@@ -412,7 +412,7 @@ retry:
  *	leases.  That should not happen because the master should write
  *	a checkpoint when it starts, if there is no other perm record.
  *
- * PUBLIC: int __rep_lease_refresh __P((ENV *));
+ * PUBLIC: int __rep_lease_refresh (ENV *);
  */
 int
 __rep_lease_refresh(env)
@@ -456,7 +456,7 @@ err:	if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
  *	Proactively expire all leases granted to us.
  * Assume the caller holds the REP_SYSTEM (region) mutex.
  *
- * PUBLIC: int __rep_lease_expire __P((ENV *));
+ * PUBLIC: int __rep_lease_expire (ENV *);
  */
 int
 __rep_lease_expire(env)
@@ -494,7 +494,7 @@ __rep_lease_expire(env)
  *	Return the amount of time remaining on a granted lease.
  * Assume the caller holds the REP_SYSTEM (region) mutex.
  *
- * PUBLIC: db_timeout_t __rep_lease_waittime __P((ENV *));
+ * PUBLIC: db_timeout_t __rep_lease_waittime (ENV *);
  */
 db_timeout_t
 __rep_lease_waittime(env)

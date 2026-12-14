@@ -150,7 +150,7 @@ __os_getaddrinfo(env, nodename, port, servname, hints, res)
  * __os_freeaddrinfo --
  *
  * PUBLIC: #if defined(HAVE_REPLICATION_THREADS)
- * PUBLIC: void __os_freeaddrinfo __P((ENV *, ADDRINFO *));
+ * PUBLIC: void __os_freeaddrinfo (ENV *, ADDRINFO *);
  * PUBLIC: #endif
  */
 void

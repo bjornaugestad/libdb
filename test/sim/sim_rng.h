@@ -53,19 +53,19 @@ enum db_sim_stream {
 
 /* 1 while a deterministic simulation run is active.  Hot-path call
  * sites branch on this to decide between seeded and normal behaviour. */
-int      __db_sim_active __P((void));
+int      __db_sim_active (void);
 
 /* Activate sim with a root seed (resets every stream + the guard
  * count).  Idempotent re-activation re-seeds.  Test-only. */
-void     __db_sim_activate __P((uint64_t));
-void     __db_sim_deactivate __P((void));
-uint64_t __db_sim_seed __P((void));
+void     __db_sim_activate (uint64_t);
+void     __db_sim_deactivate (void);
+uint64_t __db_sim_seed (void);
 
 /* Draw the next 64-bit value from stream `s`, or a uniform value in
  * [0, bound).  Deterministic given the activation seed.  Return 0 when
  * sim is inactive (callers gate on __db_sim_active()). */
-uint64_t __db_sim_rng __P((int));
-uint64_t __db_sim_rng_range __P((int, uint64_t));
+uint64_t __db_sim_rng (int);
+uint64_t __db_sim_rng_range (int, uint64_t);
 
 /*
  * Determinism guard.  A sim-reachable primitive that would break seed
@@ -75,9 +75,9 @@ uint64_t __db_sim_rng_range __P((int, uint64_t));
  * naming the source.  The count is queryable so a harness can assert 0
  * to PROVE a run was fully deterministic.
  */
-void     __db_sim_nondeterminism __P((const char *));
-void     __db_sim_strict __P((int));
-int      __db_sim_nondeterminism_count __P((void));
+void     __db_sim_nondeterminism (const char *);
+void     __db_sim_strict (int);
+int      __db_sim_nondeterminism_count (void);
 
 #if defined(__cplusplus)
 }

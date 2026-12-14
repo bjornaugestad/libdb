@@ -14,7 +14,7 @@
  * __mutex_alloc_pp --
  *	Allocate a mutex, application method.
  *
- * PUBLIC: int __mutex_alloc_pp __P((DB_ENV *, u_int32_t, db_mutex_t *));
+ * PUBLIC: int __mutex_alloc_pp (DB_ENV *, u_int32_t, db_mutex_t *);
  */
 int
 __mutex_alloc_pp(dbenv, flags, indxp)
@@ -43,7 +43,7 @@ __mutex_alloc_pp(dbenv, flags, indxp)
  * __mutex_free_pp --
  *	Destroy a mutex, application method.
  *
- * PUBLIC: int __mutex_free_pp __P((DB_ENV *, db_mutex_t));
+ * PUBLIC: int __mutex_free_pp (DB_ENV *, db_mutex_t);
  */
 int
 __mutex_free_pp(dbenv, indx)
@@ -76,7 +76,7 @@ __mutex_free_pp(dbenv, indx)
  * __mutex_lock --
  *	Lock a mutex, application method.
  *
- * PUBLIC: int __mutex_lock_pp __P((DB_ENV *, db_mutex_t));
+ * PUBLIC: int __mutex_lock_pp (DB_ENV *, db_mutex_t);
  */
 int
 __mutex_lock_pp(dbenv, indx)
@@ -102,7 +102,7 @@ __mutex_lock_pp(dbenv, indx)
  * __mutex_unlock --
  *	Unlock a mutex, application method.
  *
- * PUBLIC: int __mutex_unlock_pp __P((DB_ENV *, db_mutex_t));
+ * PUBLIC: int __mutex_unlock_pp (DB_ENV *, db_mutex_t);
  */
 int
 __mutex_unlock_pp(dbenv, indx)
@@ -128,7 +128,7 @@ __mutex_unlock_pp(dbenv, indx)
  * __mutex_get_align --
  *	DB_ENV->mutex_get_align.
  *
- * PUBLIC: int __mutex_get_align __P((DB_ENV *, u_int32_t *));
+ * PUBLIC: int __mutex_get_align (DB_ENV *, u_int32_t *);
  */
 int
 __mutex_get_align(dbenv, alignp)
@@ -152,7 +152,7 @@ __mutex_get_align(dbenv, alignp)
  * __mutex_set_align --
  *	DB_ENV->mutex_set_align.
  *
- * PUBLIC: int __mutex_set_align __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int __mutex_set_align (DB_ENV *, u_int32_t);
  */
 int
 __mutex_set_align(dbenv, align)
@@ -179,7 +179,7 @@ __mutex_set_align(dbenv, align)
  * __mutex_get_increment --
  *	DB_ENV->mutex_get_increment.
  *
- * PUBLIC: int __mutex_get_increment __P((DB_ENV *, u_int32_t *));
+ * PUBLIC: int __mutex_get_increment (DB_ENV *, u_int32_t *);
  */
 int
 __mutex_get_increment(dbenv, incrementp)
@@ -199,7 +199,7 @@ __mutex_get_increment(dbenv, incrementp)
  * __mutex_set_increment --
  *	DB_ENV->mutex_set_increment.
  *
- * PUBLIC: int __mutex_set_increment __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int __mutex_set_increment (DB_ENV *, u_int32_t);
  */
 int
 __mutex_set_increment(dbenv, increment)
@@ -221,7 +221,7 @@ __mutex_set_increment(dbenv, increment)
  * __mutex_get_init --
  *	DB_ENV->mutex_get_init.
  *
- * PUBLIC: int __mutex_get_init __P((DB_ENV *, u_int32_t *));
+ * PUBLIC: int __mutex_get_init (DB_ENV *, u_int32_t *);
  */
 int
 __mutex_get_init(dbenv, initp)
@@ -245,7 +245,7 @@ __mutex_get_init(dbenv, initp)
  * __mutex_set_init --
  *	DB_ENV->mutex_set_init.
  *
- * PUBLIC: int __mutex_set_init __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int __mutex_set_init (DB_ENV *, u_int32_t);
  */
 int
 __mutex_set_init(dbenv, init)
@@ -267,7 +267,7 @@ __mutex_set_init(dbenv, init)
  * __mutex_get_max --
  *	DB_ENV->mutex_get_max.
  *
- * PUBLIC: int __mutex_get_max __P((DB_ENV *, u_int32_t *));
+ * PUBLIC: int __mutex_get_max (DB_ENV *, u_int32_t *);
  */
 int
 __mutex_get_max(dbenv, maxp)
@@ -291,7 +291,7 @@ __mutex_get_max(dbenv, maxp)
  * __mutex_set_max --
  *	DB_ENV->mutex_set_max.
  *
- * PUBLIC: int __mutex_set_max __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int __mutex_set_max (DB_ENV *, u_int32_t);
  */
 int
 __mutex_set_max(dbenv, max)
@@ -313,7 +313,7 @@ __mutex_set_max(dbenv, max)
  * __mutex_get_tas_spins --
  *	DB_ENV->mutex_get_tas_spins.
  *
- * PUBLIC: int __mutex_get_tas_spins __P((DB_ENV *, u_int32_t *));
+ * PUBLIC: int __mutex_get_tas_spins (DB_ENV *, u_int32_t *);
  */
 int
 __mutex_get_tas_spins(dbenv, tas_spinsp)
@@ -337,7 +337,7 @@ __mutex_get_tas_spins(dbenv, tas_spinsp)
  * __mutex_set_tas_spins --
  *	DB_ENV->mutex_set_tas_spins.
  *
- * PUBLIC: int __mutex_set_tas_spins __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int __mutex_set_tas_spins (DB_ENV *, u_int32_t);
  */
 int
 __mutex_set_tas_spins(dbenv, tas_spins)
@@ -401,7 +401,7 @@ static inline db_mutex_t atomic_get_mutex(env, v)
  *	Use a mutex to provide an atomic increment function
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_MUTEX_SUPPORT)
- * PUBLIC: atomic_value_t __atomic_inc __P((ENV *, db_atomic_t *));
+ * PUBLIC: atomic_value_t __atomic_inc (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -425,7 +425,7 @@ __atomic_inc(env, v)
  *	Use a mutex to provide an atomic decrement function
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_MUTEX_SUPPORT)
- * PUBLIC: atomic_value_t __atomic_dec __P((ENV *, db_atomic_t *));
+ * PUBLIC: atomic_value_t __atomic_dec (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
 atomic_value_t
@@ -450,7 +450,7 @@ __atomic_dec(env, v)
  *
  * PUBLIC: #if !defined(HAVE_ATOMIC_SUPPORT) && defined(HAVE_MUTEX_SUPPORT)
  * PUBLIC: int atomic_compare_exchange
- * PUBLIC:     __P((ENV *, db_atomic_t *, atomic_value_t, atomic_value_t));
+ * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t, atomic_value_t);
  * PUBLIC: #endif
  *	Returns 1 if the *v was equal to oldval, else 0
  *

@@ -18,8 +18,8 @@
  * Prototypes for procedures defined later in this file:
  */
 #ifdef CONFIG_TEST
-static int      mp_Cmd __P((ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*));
-static int      pg_Cmd __P((ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*));
+static int      mp_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
+static int      pg_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
 static int      tcl_MpGet __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
     DB_MPOOLFILE *, DBTCL_INFO *));
 static int      tcl_Pg __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
@@ -35,7 +35,7 @@ static int      tcl_PgIsset __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
  *	Removes "sub" mp page info structures that are children
  *	of this mp.
  *
- * PUBLIC: void _MpInfoDelete __P((Tcl_Interp *, DBTCL_INFO *));
+ * PUBLIC: void _MpInfoDelete (Tcl_Interp *, DBTCL_INFO *);
  */
 void
 _MpInfoDelete(interp, mpip)
@@ -61,7 +61,7 @@ _MpInfoDelete(interp, mpip)
 /*
  * tcl_MpSync --
  *
- * PUBLIC: int tcl_MpSync __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *));
+ * PUBLIC: int tcl_MpSync (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
  */
 int
 tcl_MpSync(interp, objc, objv, dbenv)
@@ -303,7 +303,7 @@ error:
 /*
  * tcl_MpStat --
  *
- * PUBLIC: int tcl_MpStat __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *));
+ * PUBLIC: int tcl_MpStat (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
  */
 int
 tcl_MpStat(interp, objc, objv, dbenv)

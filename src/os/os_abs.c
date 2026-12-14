@@ -14,7 +14,7 @@
  * __os_abspath --
  *	Return if a path is an absolute path.
  *
- * PUBLIC: int __os_abspath __P((const char *));
+ * PUBLIC: int __os_abspath (const char *);
  */
 int
 __os_abspath(path)

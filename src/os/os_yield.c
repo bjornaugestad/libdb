@@ -14,13 +14,13 @@
 #include <sched.h>
 #endif
 
-static void __os_sleep __P((ENV *, u_long, u_long));
+static void __os_sleep (ENV *, u_long, u_long);
 
 /*
  * __os_yield --
  *	Yield the processor, optionally pausing until running again.
  *
- * PUBLIC: void __os_yield __P((ENV *, u_long, u_long));
+ * PUBLIC: void __os_yield (ENV *, u_long, u_long);
  */
 void
 __os_yield(env, secs, usecs)

@@ -53,7 +53,7 @@
 #include "dbinc/partition.h"
 #include "dbinc/fop.h"
 
-static void __bam_init_meta __P((DB *, BTMETA *, db_pgno_t, DB_LSN *));
+static void __bam_init_meta (DB *, BTMETA *, db_pgno_t, DB_LSN *);
 
 /*
  * __bam_open --
@@ -106,7 +106,7 @@ __bam_open(dbp, ip, txn, name, base_pgno, flags)
 /*
  * __bam_metachk --
  *
- * PUBLIC: int __bam_metachk __P((DB *, const char *, BTMETA *));
+ * PUBLIC: int __bam_metachk (DB *, const char *, BTMETA *);
  */
 int
 __bam_metachk(dbp, name, btm)
@@ -601,7 +601,7 @@ err:	if (buf != NULL)
  * __bam_new_subdb --
  *	Create a metadata page and a root page for a new btree.
  *
- * PUBLIC: int __bam_new_subdb __P((DB *, DB *, DB_THREAD_INFO *, DB_TXN *));
+ * PUBLIC: int __bam_new_subdb (DB *, DB *, DB_THREAD_INFO *, DB_TXN *);
  */
 int
 __bam_new_subdb(mdbp, dbp, ip, txn)

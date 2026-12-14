@@ -147,7 +147,7 @@ __txn_recycle_print(env, dbtp, lsnp, notused2, info)
 }
 
 /*
- * PUBLIC: int __txn_init_print __P((ENV *, DB_DISTAB *));
+ * PUBLIC: int __txn_init_print (ENV *, DB_DISTAB *);
  */
 int
 __txn_init_print(env, dtabp)

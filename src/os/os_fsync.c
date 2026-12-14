@@ -33,7 +33,7 @@ __mpe_fsync(fd)
  * __os_fsync --
  *	Flush a file descriptor.
  *
- * PUBLIC: int __os_fsync __P((ENV *, DB_FH *));
+ * PUBLIC: int __os_fsync (ENV *, DB_FH *);
  */
 int
 __os_fsync(env, fhp)

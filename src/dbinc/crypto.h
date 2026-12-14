@@ -40,11 +40,11 @@ extern "C" {
  * This structure is per-process, not in shared memory.
  */
 struct __db_cipher {
-	u_int	(*adj_size) __P((size_t));
-	int	(*close) __P((ENV *, void *));
-	int	(*decrypt) __P((ENV *, void *, void *, u_int8_t *, size_t));
-	int	(*encrypt) __P((ENV *, void *, void *, u_int8_t *, size_t));
-	int	(*init) __P((ENV *, DB_CIPHER *));
+	u_int	(*adj_size) (size_t);
+	int	(*close) (ENV *, void *);
+	int	(*decrypt) (ENV *, void *, void *, u_int8_t *, size_t);
+	int	(*encrypt) (ENV *, void *, void *, u_int8_t *, size_t);
+	int	(*init) (ENV *, DB_CIPHER *);
 
 	u_int8_t mac_key[DB_MAC_KEY];	/* MAC key. */
 	void	*data;			/* Algorithm-specific information */

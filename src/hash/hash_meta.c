@@ -17,7 +17,7 @@
 /*
  * Acquire the meta-data page.
  *
- * PUBLIC: int __ham_get_meta __P((DBC *));
+ * PUBLIC: int __ham_get_meta (DBC *);
  */
 int
 __ham_get_meta(dbc)
@@ -70,7 +70,7 @@ again:
 /*
  * Release the meta-data page.
  *
- * PUBLIC: int __ham_release_meta __P((DBC *));
+ * PUBLIC: int __ham_release_meta (DBC *);
  */
 int
 __ham_release_meta(dbc)
@@ -98,7 +98,7 @@ __ham_release_meta(dbc)
 /*
  * Mark the meta-data page dirty.
  *
- * PUBLIC: int __ham_dirty_meta __P((DBC *, u_int32_t));
+ * PUBLIC: int __ham_dirty_meta (DBC *, u_int32_t);
  */
 int
 __ham_dirty_meta(dbc, flags)
@@ -142,7 +142,7 @@ __ham_dirty_meta(dbc, flags)
 /*
  * Return the meta data page if it is saved in the cursor.
  *
- * PUBLIC: int __ham_return_meta __P((DBC *, u_int32_t, DBMETA **));
+ * PUBLIC: int __ham_return_meta (DBC *, u_int32_t, DBMETA **);
  */
  int
  __ham_return_meta(dbc, flags, metap)

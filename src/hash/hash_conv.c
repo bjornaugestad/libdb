@@ -18,7 +18,7 @@
  *	Convert host-specific page layout from the host-independent format
  *	stored on disk.
  *
- * PUBLIC: int __ham_pgin __P((DB *, db_pgno_t, void *, DBT *));
+ * PUBLIC: int __ham_pgin (DB *, db_pgno_t, void *, DBT *);
  */
 int
 __ham_pgin(dbp, pg, pp, cookie)
@@ -56,7 +56,7 @@ __ham_pgin(dbp, pg, pp, cookie)
  *	Convert host-specific page layout to the host-independent format
  *	stored on disk.
  *
- * PUBLIC: int __ham_pgout __P((DB *, db_pgno_t, void *, DBT *));
+ * PUBLIC: int __ham_pgout (DB *, db_pgno_t, void *, DBT *);
  */
 int
 __ham_pgout(dbp, pg, pp, cookie)
@@ -81,7 +81,7 @@ __ham_pgout(dbp, pg, pp, cookie)
  * __ham_mswap --
  *	Swap the bytes on the hash metadata page.
  *
- * PUBLIC: int __ham_mswap __P((ENV *, void *));
+ * PUBLIC: int __ham_mswap (ENV *, void *);
  */
 int
 __ham_mswap(env, pg)

@@ -26,7 +26,7 @@
 #endif
 
 #ifdef DIAGNOSTIC
-static void __os_guard __P((ENV *));
+static void __os_guard (ENV *);
 
 typedef union {
 	size_t size;
@@ -59,7 +59,7 @@ typedef union {
  *	ENV handle, the allocation function specified as a replacement for
  *	the library malloc, or the library malloc().
  *
- * PUBLIC: int __os_umalloc __P((ENV *, size_t, void *));
+ * PUBLIC: int __os_umalloc (ENV *, size_t, void *);
  */
 int
 __os_umalloc(env, size, storep)
@@ -114,7 +114,7 @@ __os_umalloc(env, size, storep)
  *
  *	A realloc(3) counterpart to __os_umalloc's malloc(3).
  *
- * PUBLIC: int __os_urealloc __P((ENV *, size_t, void *));
+ * PUBLIC: int __os_urealloc (ENV *, size_t, void *);
  */
 int
 __os_urealloc(env, size, storep)
@@ -174,7 +174,7 @@ __os_urealloc(env, size, storep)
  *
  *	A free(3) counterpart to __os_umalloc's malloc(3).
  *
- * PUBLIC: void __os_ufree __P((ENV *, void *));
+ * PUBLIC: void __os_ufree (ENV *, void *);
  */
 void
 __os_ufree(env, ptr)
@@ -197,7 +197,7 @@ __os_ufree(env, ptr)
  * __os_strdup --
  *	The strdup(3) function for DB.
  *
- * PUBLIC: int __os_strdup __P((ENV *, const char *, void *));
+ * PUBLIC: int __os_strdup (ENV *, const char *, void *);
  */
 int
 __os_strdup(env, str, storep)
@@ -225,7 +225,7 @@ __os_strdup(env, str, storep)
  * __os_calloc --
  *	The calloc(3) function for DB.
  *
- * PUBLIC: int __os_calloc __P((ENV *, size_t, size_t, void *));
+ * PUBLIC: int __os_calloc (ENV *, size_t, size_t, void *);
  */
 int
 __os_calloc(env, num, size, storep)
@@ -248,7 +248,7 @@ __os_calloc(env, num, size, storep)
  * __os_malloc --
  *	The malloc(3) function for DB.
  *
- * PUBLIC: int __os_malloc __P((ENV *, size_t, void *));
+ * PUBLIC: int __os_malloc (ENV *, size_t, void *);
  */
 int
 __os_malloc(env, size, storep)
@@ -315,7 +315,7 @@ __os_malloc(env, size, storep)
  * __os_realloc --
  *	The realloc(3) function for DB.
  *
- * PUBLIC: int __os_realloc __P((ENV *, size_t, void *));
+ * PUBLIC: int __os_realloc (ENV *, size_t, void *);
  */
 int
 __os_realloc(env, size, storep)
@@ -393,7 +393,7 @@ __os_realloc(env, size, storep)
  * __os_free --
  *	The free(3) function for DB.
  *
- * PUBLIC: void __os_free __P((ENV *, void *));
+ * PUBLIC: void __os_free (ENV *, void *);
  */
 void
 __os_free(env, ptr)
@@ -477,7 +477,7 @@ __os_guard(env)
  *	of the time, but we've seen examples where it wasn't sufficient
  *	and there's nothing in ANSI C that requires that work.
  *
- * PUBLIC: void *__ua_memcpy __P((void *, const void *, size_t));
+ * PUBLIC: void *__ua_memcpy (void *, const void *, size_t);
  */
 void *
 __ua_memcpy(dst, src, len)

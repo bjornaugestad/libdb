@@ -54,11 +54,11 @@
 
 static int __hamc_chgpg __P((DBC *,
     db_pgno_t, u_int32_t, db_pgno_t, u_int32_t));
-static int __ham_check_move __P((DBC *, u_int32_t));
-static int __ham_dcursor __P((DBC *, db_pgno_t, u_int32_t));
-static int __ham_move_offpage __P((DBC *, PAGE *, u_int32_t, db_pgno_t));
+static int __ham_check_move (DBC *, u_int32_t);
+static int __ham_dcursor (DBC *, db_pgno_t, u_int32_t);
+static int __ham_move_offpage (DBC *, PAGE *, u_int32_t, db_pgno_t);
 static int __hamc_chgpg_func
-    __P((DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *));
+    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
 
 /*
  * Called from hash_access to add a duplicate key. nval is the new
@@ -73,7 +73,7 @@ static int __hamc_chgpg_func
  * Case 4: The element is large enough to push the duplicate set onto a
  *	   separate page.
  *
- * PUBLIC: int __ham_add_dup __P((DBC *, DBT *, u_int32_t, db_pgno_t *));
+ * PUBLIC: int __ham_add_dup (DBC *, DBT *, u_int32_t, db_pgno_t *);
  */
 int
 __ham_add_dup(dbc, nval, flags, pgnop)
@@ -249,7 +249,7 @@ __ham_add_dup(dbc, nval, flags, pgnop)
 /*
  * Convert an on-page set of duplicates to an offpage set of duplicates.
  *
- * PUBLIC: int __ham_dup_convert __P((DBC *));
+ * PUBLIC: int __ham_dup_convert (DBC *);
  */
 int
 __ham_dup_convert(dbc)
@@ -759,7 +759,7 @@ __ham_move_offpage(dbc, pagep, ndx, pgno)
  *	we exit with the cursor set appropriately.
  *
  * PUBLIC: void __ham_dsearch
- * PUBLIC:     __P((DBC *, DBT *, u_int32_t *, int *, u_int32_t));
+ * PUBLIC:     (DBC *, DBT *, u_int32_t *, int *, u_int32_t);
  */
 void
 __ham_dsearch(dbc, dbt, offp, cmpp, flags)
@@ -772,7 +772,7 @@ __ham_dsearch(dbc, dbt, offp, cmpp, flags)
 	DBT cur;
 	HASH_CURSOR *hcp;
 	db_indx_t i, len;
-	int (*func) __P((DB *, const DBT *, const DBT *));
+	int (*func) (DB *, const DBT *, const DBT *);
 	u_int8_t *data;
 
 	dbp = dbc->dbp;

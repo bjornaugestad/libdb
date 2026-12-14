@@ -15,16 +15,16 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-static int  __heap_bulk __P((DBC *, DBT *, u_int32_t));
-static int  __heap_getpage __P((DBC *, u_int32_t, u_int8_t *));
-static int  __heapc_close __P((DBC *, db_pgno_t, int *));
-static int  __heapc_del __P((DBC *, u_int32_t));
-static int  __heapc_destroy __P((DBC *));
-static int  __heapc_get __P((DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *));
-static int  __heapc_put __P((DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *));
-static int  __heapc_reloc __P((DBC *, DBT *, DBT *));
-static int  __heapc_reloc_partial __P((DBC *, DBT *, DBT *));
-static int  __heapc_split __P((DBC *, DBT *, DBT *, int));
+static int  __heap_bulk (DBC *, DBT *, u_int32_t);
+static int  __heap_getpage (DBC *, u_int32_t, u_int8_t *);
+static int  __heapc_close (DBC *, db_pgno_t, int *);
+static int  __heapc_del (DBC *, u_int32_t);
+static int  __heapc_destroy (DBC *);
+static int  __heapc_get (DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *);
+static int  __heapc_put (DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *);
+static int  __heapc_reloc (DBC *, DBT *, DBT *);
+static int  __heapc_reloc_partial (DBC *, DBT *, DBT *);
+static int  __heapc_split (DBC *, DBT *, DBT *, int);
 
 /*
  * Acquire a new page/lock.  If we are already holding a page and a lock
@@ -88,7 +88,7 @@ static int  __heapc_split __P((DBC *, DBT *, DBT *, int));
  * __heapc_init --
  *	Initialize the access private portion of a cursor
  *
- * PUBLIC: int __heapc_init __P((DBC *));
+ * PUBLIC: int __heapc_init (DBC *);
  */
 int
 __heapc_init(dbc)
@@ -446,7 +446,7 @@ err:	DB_ASSERT(dbp->env, ret != DB_PAGE_NOTFOUND);
  *   Remove an item from a page.
  *
  * PUBLIC: int __heap_ditem
- * PUBLIC:   __P((DBC *, PAGE *, u_int32_t, u_int32_t));
+ * PUBLIC:   (DBC *, PAGE *, u_int32_t, u_int32_t);
  */
 int
 __heap_ditem(dbc, pagep, indx, nbytes)
@@ -2179,7 +2179,7 @@ err:	DB_ASSERT(dbp->env, ret != DB_PAGE_NOTFOUND);
  *	Add an item to a heap database.
  *
  * PUBLIC: int __heap_append
- * PUBLIC:     __P((DBC *, DBT *, DBT *));
+ * PUBLIC:     (DBC *, DBT *, DBT *);
  */
 int
 __heap_append(dbc, key, data)
@@ -2562,7 +2562,7 @@ __heap_pitem(dbc, pagep, indx, nbytes, hdr, data)
  *      Duplicate a heap cursor, such that the new one holds appropriate
  *      locks for the position of the original.
  *
- * PUBLIC: int __heapc_dup __P((DBC *, DBC *));
+ * PUBLIC: int __heapc_dup (DBC *, DBC *);
  */
 int
 __heapc_dup(orig_dbc, new_dbc)
@@ -2794,7 +2794,7 @@ err:	DB_ASSERT(dbp->env, ret != DB_PAGE_NOTFOUND);
  * __heapc_refresh --
  *      do the proper set up for cursor reuse.
  *
- * PUBLIC: int __heapc_refresh __P((DBC *));
+ * PUBLIC: int __heapc_refresh (DBC *);
  */
 int
 __heapc_refresh(dbc)

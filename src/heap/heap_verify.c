@@ -17,7 +17,7 @@
 
 static	int __heap_safe_gsplit __P((DB *, VRFY_DBINFO *, PAGE *, db_indx_t,
    DBT *));
-static	int __heap_verify_offset_cmp __P((const void *, const void *));
+static	int __heap_verify_offset_cmp (const void *, const void *);
 
 /*
  * __heap_vrfy_meta --
@@ -252,7 +252,7 @@ __heap_verify_offset_cmp(off1, off2)
  * __heap_vrfy_structure --
  *	Verify the structure of a heap database.
  *
- * PUBLIC: int __heap_vrfy_structure __P((DB *, VRFY_DBINFO *, u_int32_t));
+ * PUBLIC: int __heap_vrfy_structure (DB *, VRFY_DBINFO *, u_int32_t);
  */
 int
 __heap_vrfy_structure(dbp, vdp, flags)
@@ -346,7 +346,7 @@ __heap_salvage(dbp, vdp, pgno, h, handle, callback, flags)
 	db_pgno_t pgno;
 	PAGE *h;
 	void *handle;
-	int (*callback) __P((void *, const void *));
+	int (*callback) (void *, const void *);
 	u_int32_t flags;
 {
 	DBT dbt;
@@ -465,7 +465,7 @@ err:	if (gotpg && (t_ret = __memp_fput(
  *	corresponding to the pages in the heap.  This is just all pages in the
  *	database.
  *
- * PUBLIC: int __heap_meta2pgset __P((DB *, VRFY_DBINFO *, HEAPMETA *, DB *));
+ * PUBLIC: int __heap_meta2pgset (DB *, VRFY_DBINFO *, HEAPMETA *, DB *);
  */
 int
 __heap_meta2pgset(dbp, vdp, heapmeta, pgset)

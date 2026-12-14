@@ -24,17 +24,17 @@ static const char copyright[] =
     "Copyright (c) 1996, 2013 Oracle and/or its affiliates.  All rights reserved.\n";
 #endif
 
-int db_printlog_print_app_record __P((DB_ENV *, DBT *, DB_LSN *, db_recops));
-int env_init_print __P((ENV *, u_int32_t, DB_DISTAB *));
-int env_init_print_42 __P((ENV *, DB_DISTAB *));
-int env_init_print_43 __P((ENV *, DB_DISTAB *));
-int env_init_print_47 __P((ENV *, DB_DISTAB *));
-int env_init_print_48 __P((ENV *, DB_DISTAB *));
-int lsn_arg __P((char *, DB_LSN *));
-int main __P((int, char *[]));
-int open_rep_db __P((DB_ENV *, DB **, DBC **));
-int usage __P((void));
-int version_check __P((void));
+int db_printlog_print_app_record (DB_ENV *, DBT *, DB_LSN *, db_recops);
+int env_init_print (ENV *, u_int32_t, DB_DISTAB *);
+int env_init_print_42 (ENV *, DB_DISTAB *);
+int env_init_print_43 (ENV *, DB_DISTAB *);
+int env_init_print_47 (ENV *, DB_DISTAB *);
+int env_init_print_48 (ENV *, DB_DISTAB *);
+int lsn_arg (char *, DB_LSN *);
+int main (int, char *[]);
+int open_rep_db (DB_ENV *, DB **, DBC **);
+int usage (void);
+int version_check (void);
 
 const char *progname;
 

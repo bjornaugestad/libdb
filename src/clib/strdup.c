@@ -41,7 +41,7 @@
  * strdup --
  *
  * PUBLIC: #ifndef HAVE_STRDUP
- * PUBLIC: char *strdup __P((const char *));
+ * PUBLIC: char *strdup (const char *);
  * PUBLIC: #endif
  */
 char *

@@ -11,11 +11,11 @@
 
 #define	MB 1024 * 1024
 
-int main __P((int, char *[]));
-int lsn_arg __P((char *, DB_LSN *));
-int usage __P((void));
-int version_check __P((void));
-int db_log_verify_app_record __P((DB_ENV *, DBT *, DB_LSN *, db_recops));
+int main (int, char *[]);
+int lsn_arg (char *, DB_LSN *);
+int usage (void);
+int version_check (void);
+int db_log_verify_app_record (DB_ENV *, DBT *, DB_LSN *, db_recops);
 const char *progname;
 
 int

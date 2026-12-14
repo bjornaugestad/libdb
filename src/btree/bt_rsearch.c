@@ -50,7 +50,7 @@
  * __bam_rsearch --
  *	Search a btree for a record number.
  *
- * PUBLIC: int __bam_rsearch __P((DBC *, db_recno_t *, u_int32_t, int, int *));
+ * PUBLIC: int __bam_rsearch (DBC *, db_recno_t *, u_int32_t, int, int *);
  */
 int
 __bam_rsearch(dbc, recnop, flags, stop, exactp)
@@ -374,7 +374,7 @@ done:
  * __bam_adjust --
  *	Adjust the tree after adding or deleting a record.
  *
- * PUBLIC: int __bam_adjust __P((DBC *, int32_t));
+ * PUBLIC: int __bam_adjust (DBC *, int32_t);
  */
 int
 __bam_adjust(dbc, adjust)
@@ -431,7 +431,7 @@ __bam_adjust(dbc, adjust)
  * __bam_nrecs --
  *	Return the number of records in the tree.
  *
- * PUBLIC: int __bam_nrecs __P((DBC *, db_recno_t *));
+ * PUBLIC: int __bam_nrecs (DBC *, db_recno_t *);
  */
 int
 __bam_nrecs(dbc, rep)
@@ -469,7 +469,7 @@ err:	if ((t_ret = __TLPUT(dbc, lock)) != 0 && ret == 0)
  * __bam_total --
  *	Return the number of records below a page.
  *
- * PUBLIC: db_recno_t __bam_total __P((DB *, PAGE *));
+ * PUBLIC: db_recno_t __bam_total (DB *, PAGE *);
  */
 db_recno_t
 __bam_total(dbp, h)

@@ -13,11 +13,11 @@
 #include "dbinc/db_am.h"
 
 #ifdef HAVE_STATISTICS
-static int __rep_print_all __P((ENV *, u_int32_t));
-static int __rep_print_stats __P((ENV *, u_int32_t));
-static int __rep_stat __P((ENV *, DB_REP_STAT **, u_int32_t));
-static int __rep_stat_summary_print __P((ENV *));
-static const char *__rep_syncstate_to_string __P((repsync_t));
+static int __rep_print_all (ENV *, u_int32_t);
+static int __rep_print_stats (ENV *, u_int32_t);
+static int __rep_stat (ENV *, DB_REP_STAT **, u_int32_t);
+static int __rep_stat_summary_print (ENV *);
+static const char *__rep_syncstate_to_string (repsync_t);
 
 /*
  * Print the individual statistic for items that appear both in the full and
@@ -77,7 +77,7 @@ static const char *__rep_syncstate_to_string __P((repsync_t));
  * __rep_stat_pp --
  *	ENV->rep_stat pre/post processing.
  *
- * PUBLIC: int __rep_stat_pp __P((DB_ENV *, DB_REP_STAT **, u_int32_t));
+ * PUBLIC: int __rep_stat_pp (DB_ENV *, DB_REP_STAT **, u_int32_t);
  */
 int
 __rep_stat_pp(dbenv, statp, flags)
@@ -220,7 +220,7 @@ __rep_stat(env, statp, flags)
  * __rep_stat_print_pp --
  *	ENV->rep_stat_print pre/post processing.
  *
- * PUBLIC: int __rep_stat_print_pp __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int __rep_stat_print_pp (DB_ENV *, u_int32_t);
  */
 int
 __rep_stat_print_pp(dbenv, flags)
@@ -251,7 +251,7 @@ __rep_stat_print_pp(dbenv, flags)
  * __rep_stat_print --
  *	ENV->rep_stat_print method.
  *
- * PUBLIC: int __rep_stat_print __P((ENV *, u_int32_t));
+ * PUBLIC: int __rep_stat_print (ENV *, u_int32_t);
  */
 int
 __rep_stat_print(env, flags)

@@ -15,7 +15,7 @@
  *	Open a file, using POSIX 1003.1 open flags.
  *
  * PUBLIC: int __os_openhandle
- * PUBLIC:     __P((ENV *, const char *, int, int, DB_FH **));
+ * PUBLIC:     (ENV *, const char *, int, int, DB_FH **);
  */
 int
 __os_openhandle(env, name, flags, mode, fhpp)
@@ -133,7 +133,7 @@ err:	(void)__os_closehandle(env, fhp);
  * __os_closehandle --
  *	Close a file.
  *
- * PUBLIC: int __os_closehandle __P((ENV *, DB_FH *));
+ * PUBLIC: int __os_closehandle (ENV *, DB_FH *);
  */
 int
 __os_closehandle(env, fhp)

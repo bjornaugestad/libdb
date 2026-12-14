@@ -23,7 +23,7 @@
  * __db_no_queue_am --
  *	Error when a Berkeley DB build doesn't include the access method.
  *
- * PUBLIC: int __db_no_queue_am __P((ENV *));
+ * PUBLIC: int __db_no_queue_am (ENV *);
  */
 int
 __db_no_queue_am(env)
@@ -224,7 +224,7 @@ __qam_salvage(dbp, vdp, pgno, h, handle, callback, flags)
 	db_pgno_t pgno;
 	PAGE *h;
 	void *handle;
-	int (*callback) __P((void *, const void *));
+	int (*callback) (void *, const void *);
 	u_int32_t flags;
 {
 	COMPQUIET(vdp, NULL);
@@ -327,7 +327,7 @@ __qam_vrfy_walkqueue(dbp, vdp, handle, callback, flags)
 	DB *dbp;
 	VRFY_DBINFO *vdp;
 	void *handle;
-	int (*callback) __P((void *, const void *));
+	int (*callback) (void *, const void *);
 	u_int32_t flags;
 {
 	COMPQUIET(vdp, NULL);

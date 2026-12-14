@@ -31,7 +31,7 @@
  * __os_dirlist --
  *	Return a list of the files in a directory.
  *
- * PUBLIC: int __os_dirlist __P((ENV *, const char *, int, char ***, int *));
+ * PUBLIC: int __os_dirlist (ENV *, const char *, int, char ***, int *);
  */
 int
 __os_dirlist(env, dir, returndir, namesp, cntp)
@@ -122,7 +122,7 @@ err:	if (names != NULL)
  * __os_dirfree --
  *	Free the list of files.
  *
- * PUBLIC: void __os_dirfree __P((ENV *, char **, int));
+ * PUBLIC: void __os_dirfree (ENV *, char **, int);
  */
 void
 __os_dirfree(env, names, cnt)

@@ -43,9 +43,9 @@ typedef struct __aio_uring_op {
 	int		 op;		/* DB_IO_READ / DB_IO_WRITE. */
 } AIO_URING_OP;
 
-static int __aio_uring_submit __P((ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *));
-static int __aio_uring_reap __P((ENV *, DB_AIO_CONTEXT *, int, int));
-static int __aio_uring_destroy __P((ENV *, DB_AIO_CONTEXT *));
+static int __aio_uring_submit (ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *);
+static int __aio_uring_reap (ENV *, DB_AIO_CONTEXT *, int, int);
+static int __aio_uring_destroy (ENV *, DB_AIO_CONTEXT *);
 
 static const DB_AIO_BACKEND __aio_uring_backend = {
 	"io_uring",

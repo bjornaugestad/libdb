@@ -57,14 +57,14 @@ static const NAMEMAP rep_timeout_types[] = {
 	{NULL,			0}
 };
 
-static int tcl_RepNumberToName __P((const NAMEMAP *, u_int32_t, const char **));
+static int tcl_RepNumberToName (const NAMEMAP *, u_int32_t, const char **);
 
 /*
  * tcl_RepConfig --
  *	Call DB_ENV->rep_set_config().
  *
  * PUBLIC: int tcl_RepConfig
- * PUBLIC:     __P((Tcl_Interp *, DB_ENV *, Tcl_Obj *));
+ * PUBLIC:     (Tcl_Interp *, DB_ENV *, Tcl_Obj *);
  */
 int
 tcl_RepConfig(interp, dbenv, list)
@@ -119,7 +119,7 @@ tcl_RepConfig(interp, dbenv, list)
  *	Call replication getters that return 2 values.
  *
  * PUBLIC: int tcl_RepGetTwo
- * PUBLIC:     __P((Tcl_Interp *, DB_ENV *, int));
+ * PUBLIC:     (Tcl_Interp *, DB_ENV *, int);
  */
 int
 tcl_RepGetTwo(interp, dbenv, op)
@@ -161,7 +161,7 @@ tcl_RepGetTwo(interp, dbenv, op)
  * tcl_RepGetConfig --
  *
  * PUBLIC: int tcl_RepGetConfig
- * PUBLIC:     __P((Tcl_Interp *, DB_ENV *, Tcl_Obj *));
+ * PUBLIC:     (Tcl_Interp *, DB_ENV *, Tcl_Obj *);
  */
 int
 tcl_RepGetConfig(interp, dbenv, which)
@@ -193,7 +193,7 @@ tcl_RepGetConfig(interp, dbenv, which)
  *	Get various replication timeout values.
  *
  * PUBLIC: int tcl_RepGetTimeout
- * PUBLIC:     __P((Tcl_Interp *, DB_ENV *, Tcl_Obj *));
+ * PUBLIC:     (Tcl_Interp *, DB_ENV *, Tcl_Obj *);
  */
 int
 tcl_RepGetTimeout(interp, dbenv, which)
@@ -224,7 +224,7 @@ tcl_RepGetTimeout(interp, dbenv, which)
  *	Get Replication Manager acknowledgement policy 
  *
  * PUBLIC: int tcl_RepGetAckPolicy
- * PUBLIC:     __P((Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *));
+ * PUBLIC:     (Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *);
  */
 int
 tcl_RepGetAckPolicy(interp, objc, objv, dbenv)
@@ -256,7 +256,7 @@ tcl_RepGetAckPolicy(interp, objc, objv, dbenv)
  *	Get local site address.
  *
  * PUBLIC: int tcl_RepGetLocalSite
- * PUBLIC:     __P((Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *));
+ * PUBLIC:     (Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *);
  */
 int
 tcl_RepGetLocalSite(interp, objc, objv, dbenv)
@@ -320,7 +320,7 @@ tcl_RepNumberToName(map, value, namep)
  *	Call DB_ENV->rep_elect().
  *
  * PUBLIC: int tcl_RepElect
- * PUBLIC:     __P((Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *));
+ * PUBLIC:     (Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *);
  */
 int
 tcl_RepElect(interp, objc, objv, dbenv)
@@ -378,7 +378,7 @@ tcl_RepElect(interp, objc, objv, dbenv)
  *	Call DB_ENV->rep_flush().
  *
  * PUBLIC: int tcl_RepFlush
- * PUBLIC:     __P((Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *));
+ * PUBLIC:     (Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *);
  */
 int
 tcl_RepFlush(interp, objc, objv, dbenv)
@@ -406,7 +406,7 @@ tcl_RepFlush(interp, objc, objv, dbenv)
  *	Call DB_ENV->rep_sync().
  *
  * PUBLIC: int tcl_RepSync
- * PUBLIC:     __P((Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *));
+ * PUBLIC:     (Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *);
  */
 int
 tcl_RepSync(interp, objc, objv, dbenv)
@@ -486,7 +486,7 @@ tcl_RepLease(interp, objc, objv, dbenv)
  *	Set in-memory replication, which must be done before opening
  *	environment.
  *
- * PUBLIC: int tcl_RepInmemFiles  __P((Tcl_Interp *, DB_ENV *));
+ * PUBLIC: int tcl_RepInmemFiles  (Tcl_Interp *, DB_ENV *);
  */
 int
 tcl_RepInmemFiles(interp, dbenv)
@@ -507,7 +507,7 @@ tcl_RepInmemFiles(interp, dbenv)
  *	Call DB_ENV->rep_set_limit().
  *
  * PUBLIC: int tcl_RepLimit
- * PUBLIC:     __P((Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *));
+ * PUBLIC:     (Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *);
  */
 int
 tcl_RepLimit(interp, objc, objv, dbenv)
@@ -545,7 +545,7 @@ tcl_RepLimit(interp, objc, objv, dbenv)
  *	Call DB_ENV->rep_set_nsites().
  *
  * PUBLIC: int tcl_RepNSites
- * PUBLIC:     __P((Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *));
+ * PUBLIC:     (Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *);
  */
 int
 tcl_RepNSites(interp, objc, objv, dbenv)
@@ -577,7 +577,7 @@ tcl_RepNSites(interp, objc, objv, dbenv)
  *	Call DB_ENV->rep_set_request().
  *
  * PUBLIC: int tcl_RepRequest
- * PUBLIC:     __P((Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *));
+ * PUBLIC:     (Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *);
  */
 int
 tcl_RepRequest(interp, objc, objv, dbenv)
@@ -616,7 +616,7 @@ tcl_RepRequest(interp, objc, objv, dbenv)
  *	Reset the master update timer, to allow immediate log archiving.
  *
  * PUBLIC: int tcl_RepNoarchiveTimeout
- * PUBLIC:     __P((Tcl_Interp *, DB_ENV *));
+ * PUBLIC:     (Tcl_Interp *, DB_ENV *);
  */
 int
 tcl_RepNoarchiveTimeout(interp, dbenv)
@@ -715,7 +715,7 @@ tcl_RepTransport(interp, objc, objv, dbenv, ip)
  *	Call DB_ENV->rep_start().
  *
  * PUBLIC: int tcl_RepStart
- * PUBLIC:     __P((Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *));
+ * PUBLIC:     (Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *);
  *
  *	Note that this normally can/should be achieved as an argument to
  * berkdb env, but we need to test forcible upgrading of clients, which
@@ -782,7 +782,7 @@ tcl_RepStart(interp, objc, objv, dbenv)
  *	Call DB_ENV->rep_process_message().
  *
  * PUBLIC: int tcl_RepProcessMessage
- * PUBLIC:     __P((Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *));
+ * PUBLIC:     (Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *);
  */
 int
 tcl_RepProcessMessage(interp, objc, objv, dbenv)
@@ -925,7 +925,7 @@ out:
  *	Call DB_ENV->rep_stat().
  *
  * PUBLIC: int tcl_RepStat
- * PUBLIC:     __P((Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *));
+ * PUBLIC:     (Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *);
  */
 int
 tcl_RepStat(interp, objc, objv, dbenv)
@@ -1119,7 +1119,7 @@ error:
  *	Configure and start the Replication Manager.
  *
  * PUBLIC: int tcl_RepMgr
- * PUBLIC:     __P((Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *));
+ * PUBLIC:     (Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *);
  */
 int
 tcl_RepMgr(interp, objc, objv, dbenv)
@@ -1438,7 +1438,7 @@ error:
  *	Call DB_ENV->repmgr_site_list().
  *
  * PUBLIC: int tcl_RepMgrSiteList
- * PUBLIC:     __P((Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *));
+ * PUBLIC:     (Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *);
  */
 int
 tcl_RepMgrSiteList(interp, objc, objv, dbenv)
@@ -1501,7 +1501,7 @@ error:
  *	Call DB_ENV->repmgr_stat().
  *
  * PUBLIC: int tcl_RepMgrStat
- * PUBLIC:     __P((Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *));
+ * PUBLIC:     (Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *);
  */
 int
 tcl_RepMgrStat(interp, objc, objv, dbenv)
@@ -1628,7 +1628,7 @@ error:
  * tcl_RepApplied -
  *
  * PUBLIC: int tcl_RepApplied
- * PUBLIC:     __P((Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *));
+ * PUBLIC:     (Tcl_Interp *, int, Tcl_Obj * CONST *, DB_ENV *);
  */
 int
 tcl_RepApplied(interp, objc, objv, dbenv)

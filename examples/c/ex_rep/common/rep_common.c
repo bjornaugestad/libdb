@@ -19,7 +19,7 @@
 #define	DATABASE	"quote.db"
 #define	SLEEPTIME	3
 
-static int print_stocks __P((DB *));
+static int print_stocks (DB *);
 
 /*
  * Perform command line parsing and common replication setup for the repmgr

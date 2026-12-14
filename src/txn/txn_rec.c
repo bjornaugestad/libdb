@@ -44,7 +44,7 @@
 
 /*
  * PUBLIC: int __txn_regop_recover
- * PUBLIC:    __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
  *
  * These records are only ever written for commits.  Normally, we redo any
  * committed transaction, however if we are doing recovery to a timestamp, then
@@ -130,7 +130,7 @@ err:		__db_errx(env, DB_STR_A("4514",
 
 /*
  * PUBLIC: int __txn_prepare_recover
- * PUBLIC:    __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
  *
  * These records are only ever written for prepares.
  */
@@ -249,7 +249,7 @@ err:	__os_free(env, argp);
 
 /*
  * PUBLIC: int __txn_ckp_recover
- * PUBLIC: __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC: (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __txn_ckp_recover(env, dbtp, lsnp, op, info)
@@ -281,7 +281,7 @@ __txn_ckp_recover(env, dbtp, lsnp, op, info)
  *	Recover a commit record for a child transaction.
  *
  * PUBLIC: int __txn_child_recover
- * PUBLIC:    __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __txn_child_recover(env, dbtp, lsnp, op, info)
@@ -406,7 +406,7 @@ out:	__os_free(env, argp);
  * lsnp is the LSN of the returned LSN
  * argp is the prepare record (in an appropriate structure)
  *
- * PUBLIC: int __txn_restore_txn __P((ENV *, DB_LSN *, __txn_prepare_args *));
+ * PUBLIC: int __txn_restore_txn (ENV *, DB_LSN *, __txn_prepare_args *);
  */
 int
 __txn_restore_txn(env, lsnp, argp)
@@ -470,7 +470,7 @@ __txn_restore_txn(env, lsnp, argp)
  *	Recovery function for recycle.
  *
  * PUBLIC: int __txn_recycle_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __txn_recycle_recover(env, dbtp, lsnp, op, info)
@@ -502,7 +502,7 @@ __txn_recycle_recover(env, dbtp, lsnp, op, info)
 
 /*
  * PUBLIC: int __txn_regop_42_recover
- * PUBLIC:    __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
  *
  * These records are only ever written for commits.  Normally, we redo any
  * committed transaction, however if we are doing recovery to a timestamp, then
@@ -588,7 +588,7 @@ err:		__db_errx(env, DB_STR_A("4517",
 
 /*
  * PUBLIC: int __txn_ckp_42_recover
- * PUBLIC: __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC: (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __txn_ckp_42_recover(env, dbtp, lsnp, op, info)

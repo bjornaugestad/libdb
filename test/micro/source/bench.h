@@ -192,27 +192,27 @@ extern db_timespec __start_time, __end_time;
 
 extern char *progname;					/* program name */
 
-int  b_curalloc __P((int, char *[]));
-int  b_curwalk __P((int, char *[]));
-int  b_del __P((int, char *[]));
-int  b_get __P((int, char *[]));
-int  b_inmem __P((int, char *[]));
-int  b_latch __P((int, char *[]));
-int  b_load __P((int, char *[]));
-int  b_open __P((int, char *[]));
-int  b_put __P((int, char *[]));
-int  b_recover __P((int, char *[]));
-int  b_txn __P((int, char *[]));
-int  b_txn_write __P((int, char *[]));
-int  b_uname __P((void));
-void b_util_abort __P((void));
-int  b_util_dir_setup __P((void));
-int  b_util_dir_teardown __P((void));
-int  b_util_have_hash __P((void));
-int  b_util_have_heap __P((void));
-int  b_util_have_queue __P((void));
-int  b_util_unlink __P((char *));
-int  b_workload __P((int, char *[]));
-u_int32_t part_callback __P((DB *, DBT *));
+int  b_curalloc (int, char *[]);
+int  b_curwalk (int, char *[]);
+int  b_del (int, char *[]);
+int  b_get (int, char *[]);
+int  b_inmem (int, char *[]);
+int  b_latch (int, char *[]);
+int  b_load (int, char *[]);
+int  b_open (int, char *[]);
+int  b_put (int, char *[]);
+int  b_recover (int, char *[]);
+int  b_txn (int, char *[]);
+int  b_txn_write (int, char *[]);
+int  b_uname (void);
+void b_util_abort (void);
+int  b_util_dir_setup (void);
+int  b_util_dir_teardown (void);
+int  b_util_have_hash (void);
+int  b_util_have_heap (void);
+int  b_util_have_queue (void);
+int  b_util_unlink (char *);
+int  b_workload (int, char *[]);
+u_int32_t part_callback (DB *, DBT *);
 
 #endif /* !_BENCH_H_ */

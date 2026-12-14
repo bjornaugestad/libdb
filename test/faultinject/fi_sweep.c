@@ -66,11 +66,11 @@
 #define EX_DIRTY     2   /* an error path could not tear the env down     */
 #define EX_BADSTATE  3   /* post-failure sanity/consistency check failed  */
 
-static int workload __P((int *));
-static int reopen_ok __P((void));
-static int run_child __P((long));
-static void cleanup __P((void));
-static int seckey __P((DB *, const DBT *, const DBT *, DBT *));
+static int workload (int *);
+static int reopen_ok (void);
+static int run_child (long);
+static void cleanup (void);
+static int seckey (DB *, const DBT *, const DBT *, DBT *);
 
 /*
  * seckey --

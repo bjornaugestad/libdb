@@ -16,10 +16,10 @@
 
 #define	DATABASE	"access.db"
 #define	WORDLIST	"../test/tcl/wordlist"
-int	main __P((void));
+int	main (void);
 
-int	ex_btrec __P((void));
-void	show __P((const char *, DBT *, DBT *));
+int	ex_btrec (void);
+void	show (const char *, DBT *, DBT *);
 
 int
 main()

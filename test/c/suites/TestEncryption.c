@@ -40,13 +40,13 @@ typedef struct crypt_config {
 	int is_db_flags_encrypt;
 } CRYPT_CONFIG;
 
-int	closeDb __P((DB_ENV *, DB *));
-int	dbPutGet __P((CuTest *, DB *));
-int	encryptTestCase __P((CuTest *, int, int, int, int));
-int	initConfig __P((CRYPT_CONFIG *, int, int, int, int));
-int	openDb __P((CuTest *, DB **dbp, DB_ENV *, char *, CRYPT_CONFIG *));
-int	openEnv __P((CuTest *, DB_ENV **, char *, int));
-int	reOpen __P((CuTest *, DB **, char *, CRYPT_CONFIG *));
+int	closeDb (DB_ENV *, DB *);
+int	dbPutGet (CuTest *, DB *);
+int	encryptTestCase (CuTest *, int, int, int, int);
+int	initConfig (CRYPT_CONFIG *, int, int, int, int);
+int	openDb (CuTest *, DB **dbp, DB_ENV *, char *, CRYPT_CONFIG *);
+int	openEnv (CuTest *, DB_ENV **, char *, int);
+int	reOpen (CuTest *, DB **, char *, CRYPT_CONFIG *);
 
 int TestNoEncryptedDb(CuTest *ct) {
 	CuAssert(ct, "TestNoEncryption", encryptTestCase(ct, 0, 0, 0, 0) == 0);

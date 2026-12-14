@@ -14,7 +14,7 @@
 #include "dbinc/txn.h"
 
 static int __lock_freelocker_int
-    __P((DB_LOCKTAB *, DB_LOCKREGION *, DB_LOCKER *, int));
+    (DB_LOCKTAB *, DB_LOCKREGION *, DB_LOCKER *, int);
 
 /*
  * __lock_locker_mutex_reuse --
@@ -46,7 +46,7 @@ __lock_locker_mutex_reuse()
  * __lock_id_pp --
  *	ENV->lock_id pre/post processing.
  *
- * PUBLIC: int __lock_id_pp __P((DB_ENV *, u_int32_t *));
+ * PUBLIC: int __lock_id_pp (DB_ENV *, u_int32_t *);
  */
 int
 __lock_id_pp(dbenv, idp)
@@ -72,7 +72,7 @@ __lock_id_pp(dbenv, idp)
  * __lock_id --
  *	ENV->lock_id.
  *
- * PUBLIC: int  __lock_id __P((ENV *, u_int32_t *, DB_LOCKER **));
+ * PUBLIC: int  __lock_id (ENV *, u_int32_t *, DB_LOCKER **);
  */
 int
 __lock_id(env, idp, lkp)
@@ -191,7 +191,7 @@ err:	UNLOCK_LOCKER_ID_ALLOC(env, region);
 /*
  * __lock_set_thread_id --
  *	Set the thread_id in an existing locker.
- * PUBLIC: void __lock_set_thread_id __P((void *, pid_t, db_threadid_t));
+ * PUBLIC: void __lock_set_thread_id (void *, pid_t, db_threadid_t);
  */
 void
 __lock_set_thread_id(lref_arg, pid, tid)
@@ -210,7 +210,7 @@ __lock_set_thread_id(lref_arg, pid, tid)
  * __lock_id_free_pp --
  *	ENV->lock_id_free pre/post processing.
  *
- * PUBLIC: int __lock_id_free_pp __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int __lock_id_free_pp (DB_ENV *, u_int32_t);
  */
 int
 __lock_id_free_pp(dbenv, id)
@@ -265,7 +265,7 @@ err:	ENV_LEAVE(env, ip);
  * __lock_id_free --
  *	Free a locker id.
  *
- * PUBLIC: int  __lock_id_free __P((ENV *, DB_LOCKER *));
+ * PUBLIC: int  __lock_id_free (ENV *, DB_LOCKER *);
  */
 int
 __lock_id_free(env, sh_locker)
@@ -299,7 +299,7 @@ err:	return (ret);
  *	Set the current locker ID and current maximum unused ID (for
  *	testing purposes only).
  *
- * PUBLIC: int __lock_id_set __P((ENV *, u_int32_t, u_int32_t));
+ * PUBLIC: int __lock_id_set (ENV *, u_int32_t, u_int32_t);
  */
 int
 __lock_id_set(env, cur_id, max_id)
@@ -411,7 +411,7 @@ __lock_getlocker(lt, locker, create, retp)
  * the same latitude the old single counter had (it was read without stripe 0)
  * and is harmless for a reported statistic.
  *
- * PUBLIC: u_int32_t __lock_nlockers __P((DB_LOCKREGION *));
+ * PUBLIC: u_int32_t __lock_nlockers (DB_LOCKREGION *);
  */
 u_int32_t
 __lock_nlockers(region)
@@ -434,7 +434,7 @@ __lock_nlockers(region)
  * figure, so erring high is the safe direction; a single exact region-wide
  * watermark is what P12 removed from the per-transaction path.
  *
- * PUBLIC: u_int32_t __lock_maxnlockers __P((DB_LOCKREGION *));
+ * PUBLIC: u_int32_t __lock_maxnlockers (DB_LOCKREGION *);
  */
 u_int32_t
 __lock_maxnlockers(region)
@@ -920,7 +920,7 @@ __lock_freelocker_int(lt, region, sh_locker, reallyfree)
  *	as soon as si_ref reaches zero, so the marker-count observation has to
  *	happen (and does) in __lock_siclean_obj, not here.
  *
- * PUBLIC: int __lock_sireap_lockers __P((ENV *));
+ * PUBLIC: int __lock_sireap_lockers (ENV *);
  */
 int
 __lock_sireap_lockers(env)
@@ -977,7 +977,7 @@ __lock_sireap_lockers(env)
  *
  * This must be called without the locker bucket locked.
  *
- * PUBLIC: int __lock_freelocker  __P((DB_LOCKTAB *, DB_LOCKER *));
+ * PUBLIC: int __lock_freelocker  (DB_LOCKTAB *, DB_LOCKER *);
  */
 int
 __lock_freelocker(lt, sh_locker)
@@ -1038,7 +1038,7 @@ __lock_freelocker(lt, sh_locker)
  *
  * This must be called without the locker bucket locked.
  *
- * PUBLIC: int __lock_familyremove  __P((DB_LOCKTAB *, DB_LOCKER *));
+ * PUBLIC: int __lock_familyremove  (DB_LOCKTAB *, DB_LOCKER *);
  */
 int
 __lock_familyremove(lt, sh_locker)

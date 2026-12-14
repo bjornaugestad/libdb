@@ -15,9 +15,9 @@
 
 #define	INITIAL_SITES_ALLOCATION	3	     /* Arbitrary guess. */
 
-static int get_eid __P((ENV *, const char *, u_int, int *));
-static int __repmgr_addrcmp __P((repmgr_netaddr_t *, repmgr_netaddr_t *));
-static int read_gmdb __P((ENV *, DB_THREAD_INFO *, u_int8_t **, size_t *));
+static int get_eid (ENV *, const char *, u_int, int *);
+static int __repmgr_addrcmp (repmgr_netaddr_t *, repmgr_netaddr_t *);
+static int read_gmdb (ENV *, DB_THREAD_INFO *, u_int8_t **, size_t *);
 
 /*
  * Schedules a future attempt to re-establish a connection with the given site.
@@ -25,7 +25,7 @@ static int read_gmdb __P((ENV *, DB_THREAD_INFO *, u_int8_t **, size_t *));
  * parameter is given as TRUE, we'll make the wait time 0, and put the request
  * at the _beginning_ of the retry queue.
  *
- * PUBLIC: int __repmgr_schedule_connection_attempt __P((ENV *, int, int));
+ * PUBLIC: int __repmgr_schedule_connection_attempt (ENV *, int, int);
  *
  * !!!
  * Caller should hold mutex.
@@ -88,7 +88,7 @@ __repmgr_schedule_connection_attempt(env, eid, immediate)
  * usual use of the term "client" as in the master/client replication role), or
  * vice versa.
  *
- * PUBLIC: int __repmgr_is_server __P((ENV *, REPMGR_SITE *));
+ * PUBLIC: int __repmgr_is_server (ENV *, REPMGR_SITE *);
  */
 int
 __repmgr_is_server(env, site)
@@ -138,7 +138,7 @@ __repmgr_addrcmp(addr1, addr2)
  * Initialize the necessary control structures to begin reading a new input
  * message.
  *
- * PUBLIC: void __repmgr_reset_for_reading __P((REPMGR_CONNECTION *));
+ * PUBLIC: void __repmgr_reset_for_reading (REPMGR_CONNECTION *);
  */
 void
 __repmgr_reset_for_reading(con)
@@ -195,7 +195,7 @@ __repmgr_new_connection(env, connp, s, state)
 }
 
 /*
- * PUBLIC: int __repmgr_set_keepalive __P((ENV *, REPMGR_CONNECTION *));
+ * PUBLIC: int __repmgr_set_keepalive (ENV *, REPMGR_CONNECTION *);
  */
 int
 __repmgr_set_keepalive(env, conn)
@@ -302,7 +302,7 @@ __repmgr_new_site(env, sitep, host, port)
 }
 
 /*
- * PUBLIC: int __repmgr_create_mutex __P((ENV *, mgr_mutex_t **));
+ * PUBLIC: int __repmgr_create_mutex (ENV *, mgr_mutex_t **);
  */
 int
 __repmgr_create_mutex(env, mtxp)
@@ -322,7 +322,7 @@ __repmgr_create_mutex(env, mtxp)
 }
 
 /*
- * PUBLIC: int __repmgr_destroy_mutex __P((ENV *, mgr_mutex_t *));
+ * PUBLIC: int __repmgr_destroy_mutex (ENV *, mgr_mutex_t *);
  */
 int
 __repmgr_destroy_mutex(env, mtx)
@@ -341,7 +341,7 @@ __repmgr_destroy_mutex(env, mtx)
  * allocated memory pointed to by the addr, though it does not free the struct
  * itself.
  *
- * PUBLIC: void __repmgr_cleanup_netaddr __P((ENV *, repmgr_netaddr_t *));
+ * PUBLIC: void __repmgr_cleanup_netaddr (ENV *, repmgr_netaddr_t *);
  */
 void
 __repmgr_cleanup_netaddr(env, addr)
@@ -355,7 +355,7 @@ __repmgr_cleanup_netaddr(env, addr)
 }
 
 /*
- * PUBLIC: void __repmgr_iovec_init __P((REPMGR_IOVECS *));
+ * PUBLIC: void __repmgr_iovec_init (REPMGR_IOVECS *);
  */
 void
 __repmgr_iovec_init(v)
@@ -366,7 +366,7 @@ __repmgr_iovec_init(v)
 }
 
 /*
- * PUBLIC: void __repmgr_add_buffer __P((REPMGR_IOVECS *, void *, size_t));
+ * PUBLIC: void __repmgr_add_buffer (REPMGR_IOVECS *, void *, size_t);
  *
  * !!!
  * There is no checking for overflow of the vectors[5] array.
@@ -385,7 +385,7 @@ __repmgr_add_buffer(v, address, length)
 }
 
 /*
- * PUBLIC: void __repmgr_add_dbt __P((REPMGR_IOVECS *, const DBT *));
+ * PUBLIC: void __repmgr_add_dbt (REPMGR_IOVECS *, const DBT *);
  */
 void
 __repmgr_add_dbt(v, dbt)
@@ -406,7 +406,7 @@ __repmgr_add_dbt(v, dbt)
  *     Returns TRUE if the set of buffers is now fully consumed, FALSE if more
  * remains.
  *
- * PUBLIC: int __repmgr_update_consumed __P((REPMGR_IOVECS *, size_t));
+ * PUBLIC: int __repmgr_update_consumed (REPMGR_IOVECS *, size_t);
  */
 int
 __repmgr_update_consumed(v, byte_count)
@@ -462,7 +462,7 @@ __repmgr_update_consumed(v, byte_count)
  * point to it.  The buffer is dynamically allocated memory, and the caller must
  * assume responsibility for it.
  *
- * PUBLIC: int __repmgr_prepare_my_addr __P((ENV *, DBT *));
+ * PUBLIC: int __repmgr_prepare_my_addr (ENV *, DBT *);
  */
 int
 __repmgr_prepare_my_addr(env, dbt)
@@ -505,7 +505,7 @@ __repmgr_prepare_my_addr(env, dbt)
  * membership database).  That should be OK, because we only need this
  * for starting an election, or counting acks after sending a PERM message.
  *
- * PUBLIC: int __repmgr_get_nsites __P((ENV *, u_int32_t *));
+ * PUBLIC: int __repmgr_get_nsites (ENV *, u_int32_t *);
  */
 int
 __repmgr_get_nsites(env, nsitesp)
@@ -539,7 +539,7 @@ __repmgr_get_nsites(env, nsitesp)
 }
 
 /*
- * PUBLIC: int __repmgr_thread_failure __P((ENV *, int));
+ * PUBLIC: int __repmgr_thread_failure (ENV *, int);
  */
 int
 __repmgr_thread_failure(env, why)
@@ -585,7 +585,7 @@ __repmgr_format_eid_loc(db_rep, conn, buffer)
 }
 
 /*
- * PUBLIC: char *__repmgr_format_site_loc __P((REPMGR_SITE *, char *));
+ * PUBLIC: char *__repmgr_format_site_loc (REPMGR_SITE *, char *);
  */
 char *
 __repmgr_format_site_loc(site, buffer)
@@ -596,7 +596,7 @@ __repmgr_format_site_loc(site, buffer)
 }
 
 /*
- * PUBLIC: char *__repmgr_format_addr_loc __P((repmgr_netaddr_t *, char *));
+ * PUBLIC: char *__repmgr_format_addr_loc (repmgr_netaddr_t *, char *);
  */
 char *
 __repmgr_format_addr_loc(addr, buffer)
@@ -609,7 +609,7 @@ __repmgr_format_addr_loc(addr, buffer)
 }
 
 /*
- * PUBLIC: int __repmgr_repstart __P((ENV *, u_int32_t));
+ * PUBLIC: int __repmgr_repstart (ENV *, u_int32_t);
  */
 int
 __repmgr_repstart(env, flags)
@@ -630,7 +630,7 @@ __repmgr_repstart(env, flags)
 }
 
 /*
- * PUBLIC: int __repmgr_become_master __P((ENV *));
+ * PUBLIC: int __repmgr_become_master (ENV *);
  */
 int
 __repmgr_become_master(env)
@@ -829,7 +829,7 @@ __repmgr_each_connection(env, callback, info, err_quit)
  * fails, our caller will panic and remove the region.  So, if we have any
  * failure, we don't have to clean up any partial allocation.
  *
- * PUBLIC: int __repmgr_open __P((ENV *, void *));
+ * PUBLIC: int __repmgr_open (ENV *, void *);
  */
 int
 __repmgr_open(env, rep_)
@@ -870,7 +870,7 @@ __repmgr_open(env, rep_)
  * env as we usually do, because at the time of this call it hasn't been linked
  * into there yet.
  *
- * PUBLIC: int __repmgr_join __P((ENV *, void *));
+ * PUBLIC: int __repmgr_join (ENV *, void *);
  */
 int
 __repmgr_join(env, rep_)
@@ -983,7 +983,7 @@ unlock:
 }
 
 /*
- * PUBLIC: int __repmgr_env_refresh __P((ENV *env));
+ * PUBLIC: int __repmgr_env_refresh (ENV *env);
  */
 int
 __repmgr_env_refresh(env)
@@ -1022,7 +1022,7 @@ __repmgr_env_refresh(env)
  * into the shared region.  The corresponding shared array slots do not exist
  * yet; they must be allocated.
  *
- * PUBLIC: int __repmgr_share_netaddrs __P((ENV *, void *, u_int, u_int));
+ * PUBLIC: int __repmgr_share_netaddrs (ENV *, void *, u_int, u_int);
  *
  * !!! The rep pointer is passed, because it may not yet have been installed
  * into the env handle.
@@ -1111,7 +1111,7 @@ out:
  *
  * !!! Caller must hold db_rep->mutex and mtx_repmgr locks.
  *
- * PUBLIC: int __repmgr_copy_in_added_sites __P((ENV *));
+ * PUBLIC: int __repmgr_copy_in_added_sites (ENV *);
  */
 int
 __repmgr_copy_in_added_sites(env)
@@ -1172,7 +1172,7 @@ out:
  * array entry in the range from <= x < limit.  Passing from >= limit is
  * allowed, and is effectively a no-op.
  *
- * PUBLIC: int __repmgr_init_new_sites __P((ENV *, int, int));
+ * PUBLIC: int __repmgr_init_new_sites (ENV *, int, int);
  *
  * !!! Assumes caller holds db_rep->mutex.
  */
@@ -1204,7 +1204,7 @@ __repmgr_init_new_sites(env, from, limit)
 }
 
 /*
- * PUBLIC: int __repmgr_failchk __P((ENV *));
+ * PUBLIC: int __repmgr_failchk (ENV *);
  */
 int
 __repmgr_failchk(env)
@@ -1237,7 +1237,7 @@ __repmgr_failchk(env)
 }
 
 /*
- * PUBLIC: int __repmgr_master_is_known __P((ENV *));
+ * PUBLIC: int __repmgr_master_is_known (ENV *);
  */
 int
 __repmgr_master_is_known(env)
@@ -1267,7 +1267,7 @@ __repmgr_master_is_known(env)
 }
 
 /*
- * PUBLIC: int __repmgr_stable_lsn __P((ENV *, DB_LSN *));
+ * PUBLIC: int __repmgr_stable_lsn (ENV *, DB_LSN *);
  *
  * This function may be called before any of repmgr's threads have
  * been started.  This code must not be called before env open.
@@ -1332,7 +1332,7 @@ __repmgr_send_sync_msg(env, conn, type, buf, len)
 /*
  * Produce a membership list from the known info currently in memory.
  *
- * PUBLIC: int __repmgr_marshal_member_list __P((ENV *, u_int8_t **, size_t *));
+ * PUBLIC: int __repmgr_marshal_member_list (ENV *, u_int8_t **, size_t *);
  *
  * Caller must hold mutex.
  */
@@ -1605,7 +1605,7 @@ err:
 }
 
 /*
- * PUBLIC: int __repmgr_reload_gmdb __P((ENV *));
+ * PUBLIC: int __repmgr_reload_gmdb (ENV *);
  */
 int
 __repmgr_reload_gmdb(env)
@@ -1630,7 +1630,7 @@ __repmgr_reload_gmdb(env)
  * Return 1, 0, or -1, as the given gen/version combination is >, =, or < our
  * currently known version.
  *
- * PUBLIC: int __repmgr_gmdb_version_cmp __P((ENV *, u_int32_t, u_int32_t));
+ * PUBLIC: int __repmgr_gmdb_version_cmp (ENV *, u_int32_t, u_int32_t);
  */
 int
 __repmgr_gmdb_version_cmp(env, gen, version)
@@ -1651,7 +1651,7 @@ __repmgr_gmdb_version_cmp(env, gen, version)
 }
 
 /*
- * PUBLIC: int __repmgr_init_save __P((ENV *, DBT *));
+ * PUBLIC: int __repmgr_init_save (ENV *, DBT *);
  */
 int
 __repmgr_init_save(env, dbt)
@@ -1679,7 +1679,7 @@ __repmgr_init_save(env, dbt)
 }
 
 /*
- * PUBLIC: int __repmgr_init_restore __P((ENV *, DBT *));
+ * PUBLIC: int __repmgr_init_restore (ENV *, DBT *);
  */
 int
 __repmgr_init_restore(env, dbt)
@@ -1698,7 +1698,7 @@ __repmgr_init_restore(env, dbt)
  * Generates an internal request for a deferred operation, to be performed on a
  * separate thread (conveniently, a message-processing thread).
  *
- * PUBLIC: int __repmgr_defer_op __P((ENV *, u_int32_t));
+ * PUBLIC: int __repmgr_defer_op (ENV *, u_int32_t);
  *
  * Caller should hold mutex.
  */
@@ -1749,7 +1749,7 @@ __repmgr_fire_conn_err_event(env, conn, err)
 }
 
 /*
- * PUBLIC: void __repmgr_print_conn_err __P((ENV *, repmgr_netaddr_t *, int));
+ * PUBLIC: void __repmgr_print_conn_err (ENV *, repmgr_netaddr_t *, int);
  */
 void
 __repmgr_print_conn_err(env, netaddr, err)
@@ -1776,7 +1776,7 @@ __repmgr_print_conn_err(env, netaddr, err)
  * Change role from master to client, but if a GMDB operation is in progress,
  * wait for it to finish first.
  *
- * PUBLIC: int __repmgr_become_client __P((ENV *));
+ * PUBLIC: int __repmgr_become_client (ENV *);
  */
 int
 __repmgr_become_client(env)
@@ -1797,7 +1797,7 @@ __repmgr_become_client(env)
  * Looks up a site from our local (in-process) list, or returns NULL if not
  * found.
  *
- * PUBLIC: REPMGR_SITE *__repmgr_lookup_site __P((ENV *, const char *, u_int));
+ * PUBLIC: REPMGR_SITE *__repmgr_lookup_site (ENV *, const char *, u_int);
  */
 REPMGR_SITE *
 __repmgr_lookup_site(env, host, port)
@@ -1827,7 +1827,7 @@ __repmgr_lookup_site(env, host, port)
  * Caller must hold db_rep mutex and be within ENV_ENTER context, unless this is
  * a pre-open call.
  *
- * PUBLIC: int __repmgr_find_site __P((ENV *, const char *, u_int, int *));
+ * PUBLIC: int __repmgr_find_site (ENV *, const char *, u_int, int *);
  */
 int
 __repmgr_find_site(env, host, port, eidp)
@@ -2020,7 +2020,7 @@ __repmgr_set_membership(env, host, port, status)
 }
 
 /*
- * PUBLIC: int __repmgr_bcast_parm_refresh __P((ENV *));
+ * PUBLIC: int __repmgr_bcast_parm_refresh (ENV *);
  */
 int
 __repmgr_bcast_parm_refresh(env)
@@ -2049,7 +2049,7 @@ __repmgr_bcast_parm_refresh(env)
 }
 
 /*
- * PUBLIC: int __repmgr_chg_prio __P((ENV *, u_int32_t, u_int32_t));
+ * PUBLIC: int __repmgr_chg_prio (ENV *, u_int32_t, u_int32_t);
  */
 int
 __repmgr_chg_prio(env, prev, cur)

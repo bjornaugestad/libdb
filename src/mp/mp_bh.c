@@ -20,7 +20,7 @@
 #endif
 
 static int __memp_pgwrite
-	       __P((ENV *, DB_MPOOLFILE *, DB_MPOOL_HASH *, BH *));
+	       (ENV *, DB_MPOOLFILE *, DB_MPOOL_HASH *, BH *);
 
 /*
  * __memp_bhwrite --
@@ -216,7 +216,7 @@ pgwrite:
  * __memp_pgread --
  *	Read a page from a file.
  *
- * PUBLIC: int __memp_pgread __P((DB_MPOOLFILE *, BH *, int));
+ * PUBLIC: int __memp_pgread (DB_MPOOLFILE *, BH *, int);
  */
 int
 __memp_pgread(dbmfp, bhp, can_create)
@@ -754,7 +754,7 @@ __memp_aio_drain(env, dbmp, aioc, w, n, errp)
  * __memp_pg --
  *	Call the pgin/pgout routine.
  *
- * PUBLIC: int __memp_pg __P((DB_MPOOLFILE *, db_pgno_t, void *, int));
+ * PUBLIC: int __memp_pg (DB_MPOOLFILE *, db_pgno_t, void *, int);
  */
 int
 __memp_pg(dbmfp, pgno, buf, is_pgin)

@@ -44,7 +44,7 @@ __db_addrem_42_print(env, dbtp, lsnp, notused2, info)
 }
 
 /*
- * PUBLIC: int __db_big_print __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC: int __db_big_print (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __db_big_print(env, dbtp, lsnp, notused2, info)
@@ -383,7 +383,7 @@ __db_pgno_print(env, dbtp, lsnp, notused2, info)
 }
 
 /*
- * PUBLIC: int __db_init_print __P((ENV *, DB_DISTAB *));
+ * PUBLIC: int __db_init_print (ENV *, DB_DISTAB *);
  */
 int
 __db_init_print(env, dtabp)

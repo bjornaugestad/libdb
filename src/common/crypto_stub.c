@@ -19,7 +19,7 @@
  * We don't put this stub file in the crypto/ directory of the distribution
  * because that entire directory is removed for non-crypto distributions.
  *
- * PUBLIC: int __crypto_region_init __P((ENV *));
+ * PUBLIC: int __crypto_region_init (ENV *);
  */
 int
 __crypto_region_init(env)

@@ -55,7 +55,7 @@
  *	ENV->txn_checkpoint pre/post processing.
  *
  * PUBLIC: int __txn_checkpoint_pp
- * PUBLIC:     __P((DB_ENV *, u_int32_t, u_int32_t, u_int32_t));
+ * PUBLIC:     (DB_ENV *, u_int32_t, u_int32_t, u_int32_t);
  */
 int
 __txn_checkpoint_pp(dbenv, kbytes, minutes, flags)
@@ -95,7 +95,7 @@ __txn_checkpoint_pp(dbenv, kbytes, minutes, flags)
  *	ENV->txn_checkpoint.
  *
  * PUBLIC: int __txn_checkpoint
- * PUBLIC:	__P((ENV *, u_int32_t, u_int32_t, u_int32_t));
+ * PUBLIC:	(ENV *, u_int32_t, u_int32_t, u_int32_t);
  */
 int
 __txn_checkpoint(env, kbytes, minutes, flags)
@@ -400,7 +400,7 @@ err:	MUTEX_UNLOCK(env, region->mtx_ckp);
  *	 must be starting after we set the initial value of lsnp in the caller.
  *	 All txns must initialize their begin_lsn before writing to the log.
  *
- * PUBLIC: int __txn_getactive __P((ENV *, DB_LSN *));
+ * PUBLIC: int __txn_getactive (ENV *, DB_LSN *);
  */
 int
 __txn_getactive(env, lsnp)
@@ -447,7 +447,7 @@ __txn_getactive(env, lsnp)
  * __txn_getckp --
  *	Get the LSN of the last transaction checkpoint.
  *
- * PUBLIC: int __txn_getckp __P((ENV *, DB_LSN *));
+ * PUBLIC: int __txn_getckp (ENV *, DB_LSN *);
  */
 int
 __txn_getckp(env, lsnp)
@@ -478,7 +478,7 @@ __txn_getckp(env, lsnp)
  * at the end of a normal checkpoint and also when a replication client
  * receives a checkpoint record.
  *
- * PUBLIC: int __txn_updateckp __P((ENV *, DB_LSN *));
+ * PUBLIC: int __txn_updateckp (ENV *, DB_LSN *);
  */
 int
 __txn_updateckp(env, lsnp)

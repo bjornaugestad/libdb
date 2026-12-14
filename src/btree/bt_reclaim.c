@@ -17,7 +17,7 @@
  * __bam_reclaim --
  *	Free a database.
  *
- * PUBLIC: int __bam_reclaim __P((DB *, DB_THREAD_INFO *, DB_TXN *, u_int32_t));
+ * PUBLIC: int __bam_reclaim (DB *, DB_THREAD_INFO *, DB_TXN *, u_int32_t);
  */
 int
 __bam_reclaim(dbp, ip, txn, flags)
@@ -60,7 +60,7 @@ err:	if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
  * __bam_truncate --
  *	Truncate a database.
  *
- * PUBLIC: int __bam_truncate __P((DBC *, u_int32_t *));
+ * PUBLIC: int __bam_truncate (DBC *, u_int32_t *);
  */
 int
 __bam_truncate(dbc, countp)

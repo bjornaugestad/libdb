@@ -14,7 +14,7 @@
  * time --
  *
  * PUBLIC: #ifndef HAVE_TIME
- * PUBLIC: time_t time __P((time_t *));
+ * PUBLIC: time_t time (time_t *);
  * PUBLIC: #endif
  */
 time_t

@@ -70,7 +70,7 @@
  *	Get the current working directory.
  *
  * PUBLIC: #ifndef HAVE_GETCWD
- * PUBLIC: char *getcwd __P((char *, size_t));
+ * PUBLIC: char *getcwd (char *, size_t);
  * PUBLIC: #endif
  */
 char *

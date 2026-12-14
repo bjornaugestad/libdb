@@ -14,19 +14,19 @@
 #include "dbinc/txn.h"
 
 #ifdef HAVE_STATISTICS
-static int  __txn_compare __P((const void *, const void *));
-static int  __txn_print_all __P((ENV *, u_int32_t));
-static int  __txn_print_stats __P((ENV *, u_int32_t));
-static int  __txn_stat __P((ENV *, DB_TXN_STAT **, u_int32_t));
-static char *__txn_status __P((DB_TXN_ACTIVE *));
-static char *__txn_xa_status __P((DB_TXN_ACTIVE *));
-static void __txn_gid __P((ENV *, DB_MSGBUF *, DB_TXN_ACTIVE *));
+static int  __txn_compare (const void *, const void *);
+static int  __txn_print_all (ENV *, u_int32_t);
+static int  __txn_print_stats (ENV *, u_int32_t);
+static int  __txn_stat (ENV *, DB_TXN_STAT **, u_int32_t);
+static char *__txn_status (DB_TXN_ACTIVE *);
+static char *__txn_xa_status (DB_TXN_ACTIVE *);
+static void __txn_gid (ENV *, DB_MSGBUF *, DB_TXN_ACTIVE *);
 
 /*
  * __txn_stat_pp --
  *	DB_ENV->txn_stat pre/post processing.
  *
- * PUBLIC: int __txn_stat_pp __P((DB_ENV *, DB_TXN_STAT **, u_int32_t));
+ * PUBLIC: int __txn_stat_pp (DB_ENV *, DB_TXN_STAT **, u_int32_t);
  */
 int
 __txn_stat_pp(dbenv, statp, flags)
@@ -147,7 +147,7 @@ __txn_stat(env, statp, flags)
  * __txn_stat_print_pp --
  *	DB_ENV->txn_stat_print pre/post processing.
  *
- * PUBLIC: int __txn_stat_print_pp __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int __txn_stat_print_pp (DB_ENV *, u_int32_t);
  */
 int
 __txn_stat_print_pp(dbenv, flags)
@@ -177,7 +177,7 @@ __txn_stat_print_pp(dbenv, flags)
  * __txn_stat_print
  *	ENV->txn_stat_print method.
  *
- * PUBLIC: int  __txn_stat_print __P((ENV *, u_int32_t));
+ * PUBLIC: int  __txn_stat_print (ENV *, u_int32_t);
  */
 int
 __txn_stat_print(env, flags)

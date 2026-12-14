@@ -229,7 +229,7 @@ skip_alloc:
  * __db_poff --
  *	Put an offpage item.
  *
- * PUBLIC: int __db_poff __P((DBC *, const DBT *, db_pgno_t *));
+ * PUBLIC: int __db_poff (DBC *, const DBT *, db_pgno_t *);
  */
 int
 __db_poff(dbc, dbt, pgnop)
@@ -383,7 +383,7 @@ err:	if (lastp != NULL) {
  * __db_ovref --
  *	Decrement the reference count on an overflow page.
  *
- * PUBLIC: int __db_ovref __P((DBC *, db_pgno_t));
+ * PUBLIC: int __db_ovref (DBC *, db_pgno_t);
  */
 int
 __db_ovref(dbc, pgno)
@@ -430,7 +430,7 @@ __db_ovref(dbc, pgno)
  * __db_doff --
  *	Delete an offpage chain of overflow pages.
  *
- * PUBLIC: int __db_doff __P((DBC *, db_pgno_t));
+ * PUBLIC: int __db_doff (DBC *, db_pgno_t);
  */
 int
 __db_doff(dbc, pgno)
@@ -517,7 +517,7 @@ __db_moff(dbc, dbt, pgno, tlen, cmpfunc, cmpp)
 	const DBT *dbt;
 	db_pgno_t pgno;
 	u_int32_t tlen;
-	int (*cmpfunc) __P((DB *, const DBT *, const DBT *)), *cmpp;
+	int (*cmpfunc) (DB *, const DBT *, const DBT *), *cmpp;
 {
 	DB *dbp;
 	DBT local_dbt;
@@ -605,7 +605,7 @@ int
 __db_coff(dbc, dbt, match, cmpfunc, cmpp)
 	DBC *dbc;
 	const DBT *dbt, *match;
-	int (*cmpfunc) __P((DB *, const DBT *, const DBT *)), *cmpp;
+	int (*cmpfunc) (DB *, const DBT *, const DBT *), *cmpp;
 {
 	DB *dbp;
 	DB_THREAD_INFO *ip;

@@ -19,7 +19,7 @@
  * __db_upgrade_pp --
  *	DB->upgrade pre/post processing.
  *
- * PUBLIC: int __db_upgrade_pp __P((DB *, const char *, u_int32_t));
+ * PUBLIC: int __db_upgrade_pp (DB *, const char *, u_int32_t);
  */
 int
 __db_upgrade_pp(dbp, fname, flags)
@@ -57,7 +57,7 @@ __db_upgrade_pp(dbp, fname, flags)
 
 #ifdef HAVE_UPGRADE_SUPPORT
 static int (* const func_31_list[P_PAGETYPE_MAX])
-    __P((DB *, char *, u_int32_t, DB_FH *, PAGE *, int *)) = {
+    (DB *, char *, u_int32_t, DB_FH *, PAGE *, int *) = {
 	NULL,			/* P_INVALID */
 	NULL,			/* __P_DUPLICATE */
 	__ham_31_hash,		/* P_HASH_UNSORTED */
@@ -78,7 +78,7 @@ static int (* const func_31_list[P_PAGETYPE_MAX])
 };
 
 static int (* const func_46_list[P_PAGETYPE_MAX])
-    __P((DB *, char *, u_int32_t, DB_FH *, PAGE *, int *)) = {
+    (DB *, char *, u_int32_t, DB_FH *, PAGE *, int *) = {
 	NULL,			/* P_INVALID */
 	NULL,			/* __P_DUPLICATE */
 	__ham_46_hash,		/* P_HASH_UNSORTED */
@@ -98,15 +98,15 @@ static int (* const func_46_list[P_PAGETYPE_MAX])
 	NULL,			/* P_IHEAP */
 };
 
-static int __db_page_pass __P((DB *, char *, u_int32_t, int (* const [])
+static int __db_page_pass (DB *, char *, u_int32_t, int (* const []
 	       (DB *, char *, u_int32_t, DB_FH *, PAGE *, int *), DB_FH *));
-static int __db_set_lastpgno __P((DB *, char *, DB_FH *));
+static int __db_set_lastpgno (DB *, char *, DB_FH *);
 
 /*
  * __db_upgrade --
  *	Upgrade an existing database.
  *
- * PUBLIC: int __db_upgrade __P((DB *, const char *, u_int32_t));
+ * PUBLIC: int __db_upgrade (DB *, const char *, u_int32_t);
  */
 int
 __db_upgrade(dbp, fname, flags)
@@ -400,7 +400,7 @@ __db_page_pass(dbp, real_name, flags, fl, fhp)
 	char *real_name;
 	u_int32_t flags;
 	int (* const fl[P_PAGETYPE_MAX])
-	    __P((DB *, char *, u_int32_t, DB_FH *, PAGE *, int *));
+	    (DB *, char *, u_int32_t, DB_FH *, PAGE *, int *);
 	DB_FH *fhp;
 {
 	ENV *env;
@@ -456,7 +456,7 @@ __db_page_pass(dbp, real_name, flags, fl, fhp)
  * __db_lastpgno --
  *	Return the current last page number of the file.
  *
- * PUBLIC: int __db_lastpgno __P((DB *, char *, DB_FH *, db_pgno_t *));
+ * PUBLIC: int __db_lastpgno (DB *, char *, DB_FH *, db_pgno_t *);
  */
 int
 __db_lastpgno(dbp, real_name, fhp, pgno_lastp)

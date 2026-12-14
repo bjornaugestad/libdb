@@ -14,7 +14,7 @@
  * __os_mkdir --
  *	Create a directory.
  *
- * PUBLIC: int __os_mkdir __P((ENV *, const char *, int));
+ * PUBLIC: int __os_mkdir (ENV *, const char *, int);
  */
 int
 __os_mkdir(env, name, mode)

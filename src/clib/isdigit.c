@@ -14,7 +14,7 @@
  * isdigit --
  *
  * PUBLIC: #ifndef HAVE_ISDIGIT
- * PUBLIC: int isdigit __P((int));
+ * PUBLIC: int isdigit (int);
  * PUBLIC: #endif
  */
 int

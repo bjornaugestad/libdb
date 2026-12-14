@@ -16,9 +16,9 @@
 #include "dbinc/txn.h"
 
 static int __fop_rename_recover_int
-    __P((ENV *, DBT *, DB_LSN *, db_recops, void *, int));
+    (ENV *, DBT *, DB_LSN *, db_recops, void *, int);
 static int __fop_rename_42_recover_int
-    __P((ENV *, DBT *, DB_LSN *, db_recops, void *, int));
+    (ENV *, DBT *, DB_LSN *, db_recops, void *, int);
 
 /*
  * The transactional guarantees Berkeley DB provides for file
@@ -55,7 +55,7 @@ static int __fop_rename_42_recover_int
  *	Recovery function for create.
  *
  * PUBLIC: int __fop_create_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __fop_create_recover(env, dbtp, lsnp, op, info)
@@ -130,7 +130,7 @@ out: if (real_name != NULL)
  *	Recovery function for create.
  *
  * PUBLIC: int __fop_create_42_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __fop_create_42_recover(env, dbtp, lsnp, op, info)
@@ -196,7 +196,7 @@ out: if (real_name != NULL)
  *	Recovery function for remove.
  *
  * PUBLIC: int __fop_remove_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __fop_remove_recover(env, dbtp, lsnp, op, info)
@@ -236,7 +236,7 @@ out:	if (real_name != NULL)
  *	Recovery function for writechunk.
  *
  * PUBLIC: int __fop_write_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __fop_write_recover(env, dbtp, lsnp, op, info)
@@ -276,7 +276,7 @@ __fop_write_recover(env, dbtp, lsnp, op, info)
  *	Recovery function for writechunk.
  *
  * PUBLIC: int __fop_write_42_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __fop_write_42_recover(env, dbtp, lsnp, op, info)
@@ -317,10 +317,10 @@ __fop_write_42_recover(env, dbtp, lsnp, op, info)
  * wrapping the two seems like the right solution.
  *
  * PUBLIC: int __fop_rename_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  *
  * PUBLIC: int __fop_rename_noundo_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __fop_rename_recover(env, dbtp, lsnp, op, info)
@@ -461,10 +461,10 @@ out:	if (real_new != NULL)
  * wrapping the two seems like the right solution.
  *
  * PUBLIC: int __fop_rename_42_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  *
  * PUBLIC: int __fop_rename_noundo_46_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __fop_rename_42_recover(env, dbtp, lsnp, op, info)
@@ -594,7 +594,7 @@ out:	if (real_new != NULL)
  * what we find out.
  *
  * PUBLIC: int __fop_file_remove_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __fop_file_remove_recover(env, dbtp, lsnp, op, info)

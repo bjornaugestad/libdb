@@ -96,22 +96,21 @@ typedef int socket_t;
 
 #endif
 
-void *connect_all __P((void *));
-void *connect_thread __P((void *));
-int   doclient __P((DB_ENV *, const char *, machtab_t *));
-int   domaster __P((DB_ENV *, const char *));
-socket_t   get_accepted_socket __P((const char *, int));
+void *connect_all (void *);
+void *connect_thread (void *);
+int   doclient (DB_ENV *, const char *, machtab_t *);
+int   domaster (DB_ENV *, const char *);
+socket_t   get_accepted_socket (const char *, int);
 socket_t   get_connected_socket
-	__P((machtab_t *, const char *, const char *, int, int *, int *));
-int   get_next_message __P((socket_t, DBT *, DBT *));
-socket_t   listen_socket_init __P((const char *, int));
+	(machtab_t *, const char *, const char *, int, int *, int *);
+int   get_next_message (socket_t, DBT *, DBT *);
+socket_t   listen_socket_init (const char *, int);
 socket_t   listen_socket_accept
-	__P((machtab_t *, const char *, socket_t, int *));
-int   machtab_getinfo __P((machtab_t *, int, u_int32_t *, int *));
-int   machtab_init __P((machtab_t **, int));
-void  machtab_parm __P((machtab_t *, int *, u_int32_t *));
-int   machtab_rem __P((machtab_t *, int, int));
-int   quote_send __P((DB_ENV *, const DBT *, const DBT *, const DB_LSN *,
-    int, u_int32_t));
+	(machtab_t *, const char *, socket_t, int *);
+int   machtab_getinfo (machtab_t *, int, u_int32_t *, int *);
+int   machtab_init (machtab_t **, int);
+void  machtab_parm (machtab_t *, int *, u_int32_t *);
+int   machtab_rem (machtab_t *, int, int);
+int   quote_send (DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, u_int32_t);
 
 #endif /* !_EX_REPQUOTE_H_ */

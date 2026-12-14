@@ -50,26 +50,26 @@
  * This package provides dbm and ndbm compatible interfaces to DB.
  *
  * EXTERN: #if DB_DBM_HSEARCH != 0
- * EXTERN: int	 __db_ndbm_clearerr __P((DBM *));
- * EXTERN: void	 __db_ndbm_close __P((DBM *));
- * EXTERN: int	 __db_ndbm_delete __P((DBM *, datum));
- * EXTERN: int	 __db_ndbm_dirfno __P((DBM *));
- * EXTERN: int	 __db_ndbm_error __P((DBM *));
- * EXTERN: datum __db_ndbm_fetch __P((DBM *, datum));
- * EXTERN: datum __db_ndbm_firstkey __P((DBM *));
- * EXTERN: datum __db_ndbm_nextkey __P((DBM *));
- * EXTERN: DBM	*__db_ndbm_open __P((const char *, int, int));
- * EXTERN: int	 __db_ndbm_pagfno __P((DBM *));
- * EXTERN: int	 __db_ndbm_rdonly __P((DBM *));
- * EXTERN: int	 __db_ndbm_store __P((DBM *, datum, datum, int));
+ * EXTERN: int	 __db_ndbm_clearerr (DBM *);
+ * EXTERN: void	 __db_ndbm_close (DBM *);
+ * EXTERN: int	 __db_ndbm_delete (DBM *, datum);
+ * EXTERN: int	 __db_ndbm_dirfno (DBM *);
+ * EXTERN: int	 __db_ndbm_error (DBM *);
+ * EXTERN: datum __db_ndbm_fetch (DBM *, datum);
+ * EXTERN: datum __db_ndbm_firstkey (DBM *);
+ * EXTERN: datum __db_ndbm_nextkey (DBM *);
+ * EXTERN: DBM	*__db_ndbm_open (const char *, int, int);
+ * EXTERN: int	 __db_ndbm_pagfno (DBM *);
+ * EXTERN: int	 __db_ndbm_rdonly (DBM *);
+ * EXTERN: int	 __db_ndbm_store (DBM *, datum, datum, int);
  *
- * EXTERN: int	 __db_dbm_close __P((void));
- * EXTERN: int	 __db_dbm_delete __P((datum));
- * EXTERN: datum __db_dbm_fetch __P((datum));
- * EXTERN: datum __db_dbm_firstkey __P((void));
- * EXTERN: int	 __db_dbm_init __P((char *));
- * EXTERN: datum __db_dbm_nextkey __P((datum));
- * EXTERN: int	 __db_dbm_store __P((datum, datum));
+ * EXTERN: int	 __db_dbm_close (void);
+ * EXTERN: int	 __db_dbm_delete (datum);
+ * EXTERN: datum __db_dbm_fetch (datum);
+ * EXTERN: datum __db_dbm_firstkey (void);
+ * EXTERN: int	 __db_dbm_init (char *);
+ * EXTERN: datum __db_dbm_nextkey (datum);
+ * EXTERN: int	 __db_dbm_store (datum, datum);
  * EXTERN: #endif
  */
 
@@ -78,7 +78,7 @@
  */
 static DBM *__cur_db;
 
-static void __db_no_open __P((void));
+static void __db_no_open (void);
 
 int
 __db_dbm_init(file)

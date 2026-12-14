@@ -13,23 +13,23 @@
 #include "dbinc/btree.h"
 #include "dbinc/mp.h"
 
-static int __bam_opd_cursor __P((DB *, DBC *, db_pgno_t, u_int32_t, u_int32_t));
+static int __bam_opd_cursor (DB *, DBC *, db_pgno_t, u_int32_t, u_int32_t);
 static int __bam_ca_delete_func
-    __P((DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *));
+    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
 static int __ram_ca_delete_func
-    __P((DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *));
+    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
 static int __bam_ca_di_func
-    __P((DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *));
+    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
 static int __bam_ca_dup_func
-    __P((DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *));
+    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
 static int __bam_ca_undodup_func
-    __P((DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *));
+    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
 static int __bam_ca_rsplit_func
-    __P((DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *));
+    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
 static int __bam_ca_split_func
-    __P((DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *));
+    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
 static int __bam_ca_undosplit_func
-    __P((DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *));
+    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
 
 /*
  * Cursor adjustments are logged if they are for subtransactions.  This is
@@ -170,7 +170,7 @@ __ram_ca_delete_func(dbc, my_dbc, countp, root_pgno, indx, args)
  * __ram_ca_delete --
  *	Return if any relevant cursors found.
  *
- * PUBLIC: int __ram_ca_delete __P((DB *, db_pgno_t, u_int32_t *));
+ * PUBLIC: int __ram_ca_delete (DB *, db_pgno_t, u_int32_t *);
  */
 int
 __ram_ca_delete(dbp, root_pgno, foundp)
@@ -226,7 +226,7 @@ __bam_ca_di_func(dbc, my_dbc, foundp, pgno, indx, vargs)
  * __bam_ca_di --
  *	Adjust the cursors during a delete or insert.
  *
- * PUBLIC: int __bam_ca_di __P((DBC *, db_pgno_t, u_int32_t, int));
+ * PUBLIC: int __bam_ca_di (DBC *, db_pgno_t, u_int32_t, int);
  */
 int
 __bam_ca_di(my_dbc, pgno, indx, adjust)
@@ -532,7 +532,7 @@ __bam_ca_rsplit_func(dbc, my_dbc, foundp, fpgno, indx, args)
  * __bam_ca_rsplit --
  *	Adjust the cursors when doing reverse splits.
  *
- * PUBLIC: int __bam_ca_rsplit __P((DBC *, db_pgno_t, db_pgno_t));
+ * PUBLIC: int __bam_ca_rsplit (DBC *, db_pgno_t, db_pgno_t);
  */
 int
 __bam_ca_rsplit(my_dbc, fpgno, tpgno)

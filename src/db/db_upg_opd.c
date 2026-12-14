@@ -12,9 +12,9 @@
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 
-static int __db_build_bi __P((DB *, DB_FH *, PAGE *, PAGE *, u_int32_t, int *));
-static int __db_build_ri __P((DB *, DB_FH *, PAGE *, PAGE *, u_int32_t, int *));
-static int __db_up_ovref __P((DB *, DB_FH *, db_pgno_t));
+static int __db_build_bi (DB *, DB_FH *, PAGE *, PAGE *, u_int32_t, int *);
+static int __db_build_ri (DB *, DB_FH *, PAGE *, PAGE *, u_int32_t, int *);
+static int __db_up_ovref (DB *, DB_FH *, db_pgno_t);
 
 #define	GET_PAGE(dbp, fhp, pgno, page) {				\
 	if ((ret = __os_seek(						\
@@ -40,7 +40,7 @@ static int __db_up_ovref __P((DB *, DB_FH *, db_pgno_t));
  *	This code and its descendants should be removed when support for
  *	upgrading from a 3.0 database format is removed.
  *
- * PUBLIC: int __db_31_offdup __P((DB *, char *, DB_FH *, int, db_pgno_t *));
+ * PUBLIC: int __db_31_offdup (DB *, char *, DB_FH *, int, db_pgno_t *);
  */
 int
 __db_31_offdup(dbp, real_name, fhp, sorted, pgnop)

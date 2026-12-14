@@ -50,7 +50,7 @@
 /*
  * __lock_ohash --
  *
- * PUBLIC: u_int32_t __lock_ohash __P((const DBT *));
+ * PUBLIC: u_int32_t __lock_ohash (const DBT *);
  */
 u_int32_t
 __lock_ohash(dbt)
@@ -65,7 +65,7 @@ __lock_ohash(dbt)
 /*
  * __lock_lhash --
  *
- * PUBLIC: u_int32_t __lock_lhash __P((DB_LOCKOBJ *));
+ * PUBLIC: u_int32_t __lock_lhash (DB_LOCKOBJ *);
  */
 u_int32_t
 __lock_lhash(lock_obj)
@@ -85,7 +85,7 @@ __lock_lhash(lock_obj)
  * __lock_nomem --
  *	Report a lack of some resource.
  *
- * PUBLIC: int __lock_nomem __P((ENV *, const char *));
+ * PUBLIC: int __lock_nomem (ENV *, const char *);
  */
 int
 __lock_nomem(env, res)

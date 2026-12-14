@@ -60,7 +60,7 @@ __bam_cmp(dbc, dbt, h, indx, func, cmpp)
 	const DBT *dbt;
 	PAGE *h;
 	u_int32_t indx;
-	int (*func)__P((DB *, const DBT *, const DBT *));
+	int (*func)(DB *, const DBT *, const DBT *);
 	int *cmpp;
 {
 	BINTERNAL *bi;
@@ -149,7 +149,7 @@ __bam_cmp(dbc, dbt, h, indx, func, cmpp)
  * __bam_defcmp --
  *	Default comparison routine.
  *
- * PUBLIC: int __bam_defcmp __P((DB *, const DBT *, const DBT *));
+ * PUBLIC: int __bam_defcmp (DB *, const DBT *, const DBT *);
  */
 int
 __bam_defcmp(dbp, a, b)
@@ -184,7 +184,7 @@ __bam_defcmp(dbp, a, b)
  * __bam_defpfx --
  *	Default prefix routine.
  *
- * PUBLIC: size_t __bam_defpfx __P((DB *, const DBT *, const DBT *));
+ * PUBLIC: size_t __bam_defpfx (DB *, const DBT *, const DBT *);
  */
 size_t
 __bam_defpfx(dbp, a, b)

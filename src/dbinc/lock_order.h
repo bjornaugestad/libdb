@@ -193,10 +193,10 @@ typedef struct __db_lo_held {
  * compiler names) while gcc merely warned.  So declare them here, where they
  * are first used.  Keep these signatures identical to mutex_ext.h.
  */
-int __db_lo_rank __P((int));
-void __db_lo_check __P((ENV *, db_mutex_t, const char *, int));
-void __db_lo_acquire __P((ENV *, db_mutex_t, const char *, int));
-void __db_lo_release __P((ENV *, db_mutex_t));
+int __db_lo_rank (int);
+void __db_lo_check (ENV *, db_mutex_t, const char *, int);
+void __db_lo_acquire (ENV *, db_mutex_t, const char *, int);
+void __db_lo_release (ENV *, db_mutex_t);
 
 #define	DB_LO_ACQUIRED(env, mutex, file, line)				\
 	__db_lo_acquire(env, mutex, file, line)

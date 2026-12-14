@@ -67,16 +67,15 @@ int gettimeofday(struct timeval *tv, struct timezone *tz)
 #endif
 
 int	compare_int(DB *, const DBT *, const DBT *);
-int	delete_recs __P((DB *, DB_ENV *, int));
-int	file_size __P((DB *, DBTYPE, int *));
-int	generate_data __P((char [], int, int));
-int	insert_btree __P((DB *, DB_ENV *, int, int, int));
-int	insert_heap __P((DB *, DB_ENV *, int, int, int));
-int	open_db __P((
-    DB **, DB_ENV *, DBTYPE, char *, u_int32_t, u_int32_t, u_int32_t));
-int	open_env __P((DB_ENV **, char *, u_int32_t));
-int	run_workload __P((DB *, int, int, int));
-void	usage __P((void));
+int	delete_recs (DB *, DB_ENV *, int);
+int	file_size (DB *, DBTYPE, int *);
+int	generate_data (char [], int, int);
+int	insert_btree (DB *, DB_ENV *, int, int, int);
+int	insert_heap (DB *, DB_ENV *, int, int, int);
+int	open_db ( DB **, DB_ENV *, DBTYPE, char *, u_int32_t, u_int32_t, u_int32_t);
+int	open_env (DB_ENV **, char *, u_int32_t);
+int	run_workload (DB *, int, int, int);
+void	usage (void);
 
 const char *progname = "ex_heap";
 

@@ -15,14 +15,14 @@
 #include "dbinc_auto/sequence_ext.h"
 
 #ifdef HAVE_STATISTICS
-static int __seq_print_all __P((DB_SEQUENCE *, u_int32_t));
-static int __seq_print_stats __P((DB_SEQUENCE *, u_int32_t));
+static int __seq_print_all (DB_SEQUENCE *, u_int32_t);
+static int __seq_print_stats (DB_SEQUENCE *, u_int32_t);
 
 /*
  * __seq_stat --
  *	Get statistics from the sequence.
  *
- * PUBLIC: int __seq_stat __P((DB_SEQUENCE *, DB_SEQUENCE_STAT **, u_int32_t));
+ * PUBLIC: int __seq_stat (DB_SEQUENCE *, DB_SEQUENCE_STAT **, u_int32_t);
  */
 int
 __seq_stat(seq, spp, flags)
@@ -114,7 +114,7 @@ err:	if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
  * __seq_stat_print --
  *	Print statistics from the sequence.
  *
- * PUBLIC: int __seq_stat_print __P((DB_SEQUENCE *, u_int32_t));
+ * PUBLIC: int __seq_stat_print (DB_SEQUENCE *, u_int32_t);
  */
 int
 __seq_stat_print(seq, flags)
@@ -168,7 +168,7 @@ static const FN __db_seq_flags_fn[] = {
  * __db_get_seq_flags_fn --
  *	Return the __db_seq_flags_fn array.
  *
- * PUBLIC: const FN * __db_get_seq_flags_fn __P((void));
+ * PUBLIC: const FN * __db_get_seq_flags_fn (void);
  */
 const FN *
 __db_get_seq_flags_fn()
@@ -256,7 +256,7 @@ __seq_stat_print(seq, flags)
  * __db_get_seq_flags_fn --
  *	Return the __db_seq_flags_fn array.
  *
- * PUBLIC: const FN * __db_get_seq_flags_fn __P((void));
+ * PUBLIC: const FN * __db_get_seq_flags_fn (void);
  */
 const FN *
 __db_get_seq_flags_fn()

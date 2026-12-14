@@ -17,9 +17,9 @@ static int put_get_cmp_ts __P((DB_LOG_VRFY_INFO *, VRFY_TIMESTAMP_INFO *,
     DB_LSN));
 static int put_get_cmp_freg __P((DB_LOG_VRFY_INFO *, VRFY_FILEREG_INFO *, 
     const DBT *));
-static int put_get_cmp __P((DB_LOG_VRFY_INFO *, VRFY_TXN_INFO *, u_int32_t));
-static int dbt_cmp __P((const DBT *, const DBT *));
-static int dbtarr_cmp __P((const DBT *, const DBT *, u_int32_t));
+static int put_get_cmp (DB_LOG_VRFY_INFO *, VRFY_TXN_INFO *, u_int32_t);
+static int dbt_cmp (const DBT *, const DBT *);
+static int dbtarr_cmp (const DBT *, const DBT *, u_int32_t);
 /* 
  * __rem_last_recycle_lsn , clear_fileups __put_filelife, __del_filelife
  * __get_filelife __get_filereg_by_dbregid __add_dbregid __get_last_ckp_info

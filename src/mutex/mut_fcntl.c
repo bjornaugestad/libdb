@@ -11,13 +11,13 @@
 #include "db_int.h"
 
 static inline int __db_fcntl_mutex_lock_int
-	    __P((ENV *, db_mutex_t, db_timeout_t, int));
+	    (ENV *, db_mutex_t, db_timeout_t, int);
 
 /*
  * __db_fcntl_mutex_init --
  *	Initialize a fcntl mutex.
  *
- * PUBLIC: int __db_fcntl_mutex_init __P((ENV *, db_mutex_t, u_int32_t));
+ * PUBLIC: int __db_fcntl_mutex_init (ENV *, db_mutex_t, u_int32_t);
  */
 int
 __db_fcntl_mutex_init(env, mutex, flags)
@@ -165,7 +165,7 @@ err:	ret = __os_get_syserr();
  * __db_fcntl_mutex_lock
  *	Lock a mutex, blocking if necessary.
  *
- * PUBLIC: int __db_fcntl_mutex_lock __P((ENV *, db_mutex_t, db_timeout_t));
+ * PUBLIC: int __db_fcntl_mutex_lock (ENV *, db_mutex_t, db_timeout_t);
  */
 int
 __db_fcntl_mutex_lock(env, mutex, timeout)
@@ -180,7 +180,7 @@ __db_fcntl_mutex_lock(env, mutex, timeout)
  * __db_fcntl_mutex_trylock
  *	Try to lock a mutex, without blocking when it is busy.
  *
- * PUBLIC: int __db_fcntl_mutex_trylock __P((ENV *, db_mutex_t));
+ * PUBLIC: int __db_fcntl_mutex_trylock (ENV *, db_mutex_t);
  */
 int
 __db_fcntl_mutex_trylock(env, mutex)
@@ -194,7 +194,7 @@ __db_fcntl_mutex_trylock(env, mutex)
  * __db_fcntl_mutex_unlock --
  *	Release a mutex.
  *
- * PUBLIC: int __db_fcntl_mutex_unlock __P((ENV *, db_mutex_t));
+ * PUBLIC: int __db_fcntl_mutex_unlock (ENV *, db_mutex_t);
  */
 int
 __db_fcntl_mutex_unlock(env, mutex)
@@ -234,7 +234,7 @@ __db_fcntl_mutex_unlock(env, mutex)
  * __db_fcntl_mutex_destroy --
  *	Destroy a mutex.
  *
- * PUBLIC: int __db_fcntl_mutex_destroy __P((ENV *, db_mutex_t));
+ * PUBLIC: int __db_fcntl_mutex_destroy (ENV *, db_mutex_t);
  */
 int
 __db_fcntl_mutex_destroy(env, mutex)

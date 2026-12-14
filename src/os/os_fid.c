@@ -14,7 +14,7 @@
  * __os_fileid --
  *	Return a unique identifier for a file.
  *
- * PUBLIC: int __os_fileid __P((ENV *, const char *, int, u_int8_t *));
+ * PUBLIC: int __os_fileid (ENV *, const char *, int, u_int8_t *);
  */
 int
 __os_fileid(env, fname, unique_okay, fidp)

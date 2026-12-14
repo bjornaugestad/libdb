@@ -49,9 +49,9 @@ typedef struct __aio_iocp_state {
 	int		 n, cap;
 } AIO_IOCP_STATE;
 
-static int __aio_iocp_submit __P((ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *));
-static int __aio_iocp_reap __P((ENV *, DB_AIO_CONTEXT *, int, int));
-static int __aio_iocp_destroy __P((ENV *, DB_AIO_CONTEXT *));
+static int __aio_iocp_submit (ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *);
+static int __aio_iocp_reap (ENV *, DB_AIO_CONTEXT *, int, int);
+static int __aio_iocp_destroy (ENV *, DB_AIO_CONTEXT *);
 
 static const DB_AIO_BACKEND __aio_iocp_backend = {
 	"iocp",
@@ -65,7 +65,7 @@ static const DB_AIO_BACKEND __aio_iocp_backend = {
  * __os_aio_iocp_init --
  *	Create a completion port and attach the backend.
  *
- * Declared in dbinc/os_aio.h: int __os_aio_iocp_init __P((ENV *, DB_AIO_CONTEXT *));
+ * Declared in dbinc/os_aio.h: int __os_aio_iocp_init (ENV *, DB_AIO_CONTEXT *);
  */
 int
 __os_aio_iocp_init(env, ctx)

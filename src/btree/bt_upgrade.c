@@ -17,7 +17,7 @@
  * __bam_30_btreemeta --
  *	Upgrade the metadata pages from version 6 to version 7.
  *
- * PUBLIC: int __bam_30_btreemeta __P((DB *, char *, u_int8_t *));
+ * PUBLIC: int __bam_30_btreemeta (DB *, char *, u_int8_t *);
  */
 int
 __bam_30_btreemeta(dbp, real_name, buf)
@@ -64,7 +64,7 @@ __bam_30_btreemeta(dbp, real_name, buf)
  *	Upgrade the database from version 7 to version 8.
  *
  * PUBLIC: int __bam_31_btreemeta
- * PUBLIC:      __P((DB *, char *, u_int32_t, DB_FH *, PAGE *, int *));
+ * PUBLIC:      (DB *, char *, u_int32_t, DB_FH *, PAGE *, int *);
  */
 int
 __bam_31_btreemeta(dbp, real_name, flags, fhp, h, dirtyp)
@@ -118,7 +118,7 @@ __bam_31_btreemeta(dbp, real_name, flags, fhp, h, dirtyp)
  *	Upgrade the database btree leaf pages.
  *
  * PUBLIC: int __bam_31_lbtree
- * PUBLIC:      __P((DB *, char *, u_int32_t, DB_FH *, PAGE *, int *));
+ * PUBLIC:      (DB *, char *, u_int32_t, DB_FH *, PAGE *, int *);
  */
 int
 __bam_31_lbtree(dbp, real_name, flags, fhp, h, dirtyp)

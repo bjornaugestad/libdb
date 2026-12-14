@@ -48,7 +48,7 @@ __lock_set_timeout(env, locker, timeout, op)
  * for this transaction is permitted to wait.
  *
  * PUBLIC: int __lock_set_timeout_internal
- * PUBLIC:     __P((ENV *, DB_LOCKER *, db_timeout_t, u_int32_t));
+ * PUBLIC:     (ENV *, DB_LOCKER *, db_timeout_t, u_int32_t);
  */
 int
 __lock_set_timeout_internal(env, sh_locker, timeout, op)
@@ -90,7 +90,7 @@ __lock_set_timeout_internal(env, sh_locker, timeout, op)
  * return EINVAL if the parent does not exist or did not
  * have a current txn timeout set.
  *
- * PUBLIC: int __lock_inherit_timeout __P((ENV *, DB_LOCKER *, DB_LOCKER *));
+ * PUBLIC: int __lock_inherit_timeout (ENV *, DB_LOCKER *, DB_LOCKER *);
  */
 int
 __lock_inherit_timeout(env, parent, locker)

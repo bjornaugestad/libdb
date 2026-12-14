@@ -17,8 +17,8 @@
  * rand, srand --
  *
  * PUBLIC: #ifndef HAVE_RAND
- * PUBLIC: int rand __P((void));
- * PUBLIC: void srand __P((unsigned int));
+ * PUBLIC: int rand (void);
+ * PUBLIC: void srand (unsigned int);
  * PUBLIC: #endif
  */
 int rand(void)	/* RAND_MAX assumed to be 32767 */

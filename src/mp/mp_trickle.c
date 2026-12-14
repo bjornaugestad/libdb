@@ -12,13 +12,13 @@
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
 
-static int __memp_trickle __P((ENV *, int, int *));
+static int __memp_trickle (ENV *, int, int *);
 
 /*
  * __memp_trickle_pp --
  *	ENV->memp_trickle pre/post processing.
  *
- * PUBLIC: int __memp_trickle_pp __P((DB_ENV *, int, int *));
+ * PUBLIC: int __memp_trickle_pp (DB_ENV *, int, int *);
  */
 int
 __memp_trickle_pp(dbenv, pct, nwrotep)

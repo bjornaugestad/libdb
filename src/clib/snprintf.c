@@ -11,8 +11,8 @@
 #include "db_int.h"
 
 #if !defined(HAVE_SNPRINTF) || !defined(HAVE_VSNPRINTF)
-static void sprintf_overflow __P((void));
-static int  sprintf_retcharpnt __P((void));
+static void sprintf_overflow (void);
+static int  sprintf_retcharpnt (void);
 #endif
 
 /*
@@ -20,7 +20,7 @@ static int  sprintf_retcharpnt __P((void));
  *	Bounded version of sprintf.
  *
  * PUBLIC: #ifndef HAVE_SNPRINTF
- * PUBLIC: int snprintf __P((char *, size_t, const char *, ...));
+ * PUBLIC: int snprintf (char *, size_t, const char *, ...);
  * PUBLIC: #endif
  */
 #ifndef HAVE_SNPRINTF
@@ -66,7 +66,7 @@ snprintf(str, n, fmt, va_alist)
  *	Bounded version of vsprintf.
  *
  * PUBLIC: #ifndef HAVE_VSNPRINTF
- * PUBLIC: int vsnprintf __P((char *, size_t, const char *, va_list));
+ * PUBLIC: int vsnprintf (char *, size_t, const char *, va_list);
  * PUBLIC: #endif
  */
 #ifndef HAVE_VSNPRINTF

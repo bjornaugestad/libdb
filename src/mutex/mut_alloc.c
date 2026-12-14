@@ -14,7 +14,7 @@
  * __mutex_alloc --
  *	Allocate a mutex from the mutex region.
  *
- * PUBLIC: int __mutex_alloc __P((ENV *, int, u_int32_t, db_mutex_t *));
+ * PUBLIC: int __mutex_alloc (ENV *, int, u_int32_t, db_mutex_t *);
  */
 int
 __mutex_alloc(env, alloc_id, flags, indxp)
@@ -60,7 +60,7 @@ __mutex_alloc(env, alloc_id, flags, indxp)
  *	Internal routine to allocate a mutex.
  *
  * PUBLIC: int __mutex_alloc_int
- * PUBLIC:	__P((ENV *, int, int, u_int32_t, db_mutex_t *));
+ * PUBLIC:	(ENV *, int, int, u_int32_t, db_mutex_t *);
  */
 int
 __mutex_alloc_int(env, locksys, alloc_id, flags, indxp)
@@ -191,7 +191,7 @@ nomem:			__db_errx(env, DB_STR("2034",
  * __mutex_free --
  *	Free a mutex.
  *
- * PUBLIC: int __mutex_free __P((ENV *, db_mutex_t *));
+ * PUBLIC: int __mutex_free (ENV *, db_mutex_t *);
  */
 int
 __mutex_free(env, indxp)
@@ -254,7 +254,7 @@ __mutex_free(env, indxp)
  * __mutex_free_int --
  *	Internal routine to free a mutex.
  *
- * PUBLIC: int __mutex_free_int __P((ENV *, int, db_mutex_t *));
+ * PUBLIC: int __mutex_free_int (ENV *, int, db_mutex_t *);
  */
 int
 __mutex_free_int(env, locksys, indxp)
@@ -299,7 +299,7 @@ __mutex_free_int(env, locksys, indxp)
  * __mutex_refresh --
  *	Reinitialize a mutex, if we are not sure of its state.
  *
- * PUBLIC: int __mutex_refresh __P((ENV *, db_mutex_t));
+ * PUBLIC: int __mutex_refresh (ENV *, db_mutex_t);
  */
 int
 __mutex_refresh(env, mutex)

@@ -14,7 +14,7 @@
  * __os_fdlock --
  *	Acquire/release a lock on a byte in a file.
  *
- * PUBLIC: int __os_fdlock __P((ENV *, DB_FH *, off_t, int, int));
+ * PUBLIC: int __os_fdlock (ENV *, DB_FH *, off_t, int, int);
  */
 int
 __os_fdlock(env, fhp, offset, acquire, nowait)

@@ -14,7 +14,7 @@
  * __db_mkpath -- --
  *	Create intermediate directories.
  *
- * PUBLIC: int __db_mkpath __P((ENV *, const char *));
+ * PUBLIC: int __db_mkpath (ENV *, const char *);
  */
 int
 __db_mkpath(env, name)

@@ -13,15 +13,15 @@
 #include "dbinc/db_verify.h"
 #include "dbinc/db_am.h"
 
-static int __db_vrfy_childinc __P((DBC *, VRFY_CHILDINFO *));
-static int __db_vrfy_pageinfo_create __P((ENV *, VRFY_PAGEINFO **));
+static int __db_vrfy_childinc (DBC *, VRFY_CHILDINFO *);
+static int __db_vrfy_pageinfo_create (ENV *, VRFY_PAGEINFO **);
 
 /*
  * __db_vrfy_dbinfo_create --
  *	Allocate and initialize a VRFY_DBINFO structure.
  *
  * PUBLIC: int __db_vrfy_dbinfo_create
- * PUBLIC:     __P((ENV *, DB_THREAD_INFO *, u_int32_t, VRFY_DBINFO **));
+ * PUBLIC:     (ENV *, DB_THREAD_INFO *, u_int32_t, VRFY_DBINFO **);
  */
 int
 __db_vrfy_dbinfo_create(env, ip, pgsize, vdpp)
@@ -105,7 +105,7 @@ err:	if (cdbp != NULL)
  *	Destructor for VRFY_DBINFO.  Destroys VRFY_PAGEINFOs and deallocates
  *	structure.
  *
- * PUBLIC: int __db_vrfy_dbinfo_destroy __P((ENV *, VRFY_DBINFO *));
+ * PUBLIC: int __db_vrfy_dbinfo_destroy (ENV *, VRFY_DBINFO *);
  */
 int
 __db_vrfy_dbinfo_destroy(env, vdp)
@@ -159,7 +159,7 @@ __db_vrfy_dbinfo_destroy(env, vdp)
  *	Get a PAGEINFO structure for a given page, creating it if necessary.
  *
  * PUBLIC: int __db_vrfy_getpageinfo
- * PUBLIC:     __P((VRFY_DBINFO *, db_pgno_t, VRFY_PAGEINFO **));
+ * PUBLIC:     (VRFY_DBINFO *, db_pgno_t, VRFY_PAGEINFO **);
  */
 int
 __db_vrfy_getpageinfo(vdp, pgno, pipp)
@@ -391,7 +391,7 @@ __db_vrfy_pgset_inc(dbp, ip, txn, pgno)
  *	Given a cursor open in a pgset database, get the next page in the
  *	set.
  *
- * PUBLIC: int __db_vrfy_pgset_next __P((DBC *, db_pgno_t *));
+ * PUBLIC: int __db_vrfy_pgset_next (DBC *, db_pgno_t *);
  */
 int
 __db_vrfy_pgset_next(dbc, pgnop)
@@ -424,7 +424,7 @@ __db_vrfy_pgset_next(dbc, pgnop)
  *	Create a cursor to walk the child list with.  Returns with a nonzero
  *	final argument if the specified page has no children.
  *
- * PUBLIC: int __db_vrfy_childcursor __P((VRFY_DBINFO *, DBC **));
+ * PUBLIC: int __db_vrfy_childcursor (VRFY_DBINFO *, DBC **);
  */
 int
 __db_vrfy_childcursor(vdp, dbcp)
@@ -448,7 +448,7 @@ __db_vrfy_childcursor(vdp, dbcp)
  *	Add a child structure to the set for a given page.
  *
  * PUBLIC: int __db_vrfy_childput
- * PUBLIC:     __P((VRFY_DBINFO *, db_pgno_t, VRFY_CHILDINFO *));
+ * PUBLIC:     (VRFY_DBINFO *, db_pgno_t, VRFY_CHILDINFO *);
  */
 int
 __db_vrfy_childput(vdp, pgno, cip)
@@ -540,7 +540,7 @@ __db_vrfy_childinc(dbc, cip)
  *	Sets a cursor created with __db_vrfy_childcursor to the first
  *	child of the given pgno, and returns it in the third arg.
  *
- * PUBLIC: int __db_vrfy_ccset __P((DBC *, db_pgno_t, VRFY_CHILDINFO **));
+ * PUBLIC: int __db_vrfy_ccset (DBC *, db_pgno_t, VRFY_CHILDINFO **);
  */
 int
 __db_vrfy_ccset(dbc, pgno, cipp)
@@ -572,7 +572,7 @@ __db_vrfy_ccset(dbc, pgno, cipp)
  *	__db_vrfy_childcursor, and returns it in the memory provided in the
  *	second arg.
  *
- * PUBLIC: int __db_vrfy_ccnext __P((DBC *, VRFY_CHILDINFO **));
+ * PUBLIC: int __db_vrfy_ccnext (DBC *, VRFY_CHILDINFO **);
  */
 int
 __db_vrfy_ccnext(dbc, cipp)
@@ -603,7 +603,7 @@ __db_vrfy_ccnext(dbc, cipp)
  *	and keep the interfaces the same, and a function call here or there
  *	seldom hurts anyone.
  *
- * PUBLIC: int __db_vrfy_ccclose __P((DBC *));
+ * PUBLIC: int __db_vrfy_ccclose (DBC *);
  */
 int
 __db_vrfy_ccclose(dbc)
@@ -644,7 +644,7 @@ __db_vrfy_pageinfo_create(env, pipp)
  * __db_salvage_init --
  *	Set up salvager database.
  *
- * PUBLIC: int  __db_salvage_init __P((VRFY_DBINFO *));
+ * PUBLIC: int  __db_salvage_init (VRFY_DBINFO *);
  */
 int
 __db_salvage_init(vdp)
@@ -673,7 +673,7 @@ err:	(void)__db_close(dbp, NULL, 0);
 /*
  * __db_salvage_destroy --
  *	Close salvager database.
- * PUBLIC: int  __db_salvage_destroy __P((VRFY_DBINFO *));
+ * PUBLIC: int  __db_salvage_destroy (VRFY_DBINFO *);
  */
 int
 __db_salvage_destroy(vdp)
@@ -690,7 +690,7 @@ __db_salvage_destroy(vdp)
  *	in this search, as well as the page we're returning.
  *
  * PUBLIC: int __db_salvage_getnext
- * PUBLIC:     __P((VRFY_DBINFO *, DBC **, db_pgno_t *, u_int32_t *, int));
+ * PUBLIC:     (VRFY_DBINFO *, DBC **, db_pgno_t *, u_int32_t *, int);
  */
 int
 __db_salvage_getnext(vdp, dbcp, pgnop, pgtypep, skip_overflow)
@@ -744,7 +744,7 @@ __db_salvage_getnext(vdp, dbcp, pgnop, pgtypep, skip_overflow)
  *	Returns DB_KEYEXIST if it is marked, 0 if not, or another error on
  *	error.
  *
- * PUBLIC: int __db_salvage_isdone __P((VRFY_DBINFO *, db_pgno_t));
+ * PUBLIC: int __db_salvage_isdone (VRFY_DBINFO *, db_pgno_t);
  */
 int
 __db_salvage_isdone(vdp, pgno)
@@ -797,7 +797,7 @@ __db_salvage_isdone(vdp, pgno)
  * __db_salvage_markdone --
  *	Mark as done a given page.
  *
- * PUBLIC: int __db_salvage_markdone __P((VRFY_DBINFO *, db_pgno_t));
+ * PUBLIC: int __db_salvage_markdone (VRFY_DBINFO *, db_pgno_t);
  */
 int
 __db_salvage_markdone(vdp, pgno)
@@ -851,7 +851,7 @@ __db_salvage_markdone(vdp, pgno)
  *	must be dealt with later.
  *
  * PUBLIC: int __db_salvage_markneeded
- * PUBLIC:     __P((VRFY_DBINFO *, db_pgno_t, u_int32_t));
+ * PUBLIC:     (VRFY_DBINFO *, db_pgno_t, u_int32_t);
  */
 int
 __db_salvage_markneeded(vdp, pgno, pgtype)
@@ -898,7 +898,7 @@ __db_vrfy_prdbt(dbtp, checkprint, prefix,
 	int checkprint;
 	const char *prefix;
 	void *handle;
-	int (*callback) __P((void *, const void *));
+	int (*callback) (void *, const void *);
 	int is_recno;
 	int is_heap;
 	VRFY_DBINFO *vdp;

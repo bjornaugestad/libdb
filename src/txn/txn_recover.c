@@ -233,7 +233,7 @@ err:		TXN_SYSTEM_UNLOCK(env);
  * __txn_openfiles --
  *	Call env_openfiles.
  *
- * PUBLIC: int __txn_openfiles __P((ENV *, DB_THREAD_INFO *, DB_LSN *, int));
+ * PUBLIC: int __txn_openfiles (ENV *, DB_THREAD_INFO *, DB_LSN *, int);
  */
 int
 __txn_openfiles(env, ip, min, force)

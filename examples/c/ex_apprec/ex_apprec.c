@@ -23,10 +23,10 @@
 
 #include "ex_apprec.h"
 
-int	apprec_dispatch __P((DB_ENV *, DBT *, DB_LSN *, db_recops));
-int	open_env __P((const char *, FILE *, const char *, DB_ENV **));
-int	verify_absence __P((DB_ENV *, const char *));
-int	verify_presence __P((DB_ENV *, const char *));
+int	apprec_dispatch (DB_ENV *, DBT *, DB_LSN *, db_recops);
+int	open_env (const char *, FILE *, const char *, DB_ENV **);
+int	verify_absence (DB_ENV *, const char *);
+int	verify_presence (DB_ENV *, const char *);
 
 int
 main(argc, argv)

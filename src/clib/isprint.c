@@ -14,7 +14,7 @@
  * isprint --
  *
  * PUBLIC: #ifndef HAVE_ISPRINT
- * PUBLIC: int isprint __P((int));
+ * PUBLIC: int isprint (int);
  * PUBLIC: #endif
  */
 int

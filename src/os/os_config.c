@@ -14,7 +14,7 @@
  * __os_fs_notzero --
  *	Return 1 if allocated filesystem blocks are not zeroed.
  *
- * PUBLIC: int __os_fs_notzero __P((void));
+ * PUBLIC: int __os_fs_notzero (void);
  */
 int
 __os_fs_notzero()
@@ -27,7 +27,7 @@ __os_fs_notzero()
  * __os_support_direct_io --
  *	Return 1 if we support direct I/O.
  *
- * PUBLIC: int __os_support_direct_io __P((void));
+ * PUBLIC: int __os_support_direct_io (void);
  */
 int
 __os_support_direct_io()
@@ -49,7 +49,7 @@ __os_support_direct_io()
  * __os_support_db_register --
  *	Return 1 if the system supports DB_REGISTER.
  *
- * PUBLIC: int __os_support_db_register __P((void));
+ * PUBLIC: int __os_support_db_register (void);
  */
 int
 __os_support_db_register()
@@ -61,7 +61,7 @@ __os_support_db_register()
  * __os_support_replication --
  *	Return 1 if the system supports replication.
  *
- * PUBLIC: int __os_support_replication __P((void));
+ * PUBLIC: int __os_support_replication (void);
  */
 int
 __os_support_replication()

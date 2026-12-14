@@ -16,7 +16,7 @@
 
 static int tcl_TxnCommit __P((Tcl_Interp *,
 	       int, Tcl_Obj * CONST *, DB_TXN *, DBTCL_INFO *));
-static int txn_Cmd __P((ClientData, Tcl_Interp *, int, Tcl_Obj * CONST *));
+static int txn_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST *);
 
 /*
  * _TxnInfoDelete --
@@ -25,7 +25,7 @@ static int txn_Cmd __P((ClientData, Tcl_Interp *, int, Tcl_Obj * CONST *));
  *	RECURSIVE:  Transactions can be arbitrarily nested, so we
  *	must recurse down until we get them all.
  *
- * PUBLIC: void _TxnInfoDelete __P((Tcl_Interp *, DBTCL_INFO *));
+ * PUBLIC: void _TxnInfoDelete (Tcl_Interp *, DBTCL_INFO *);
  */
 void
 _TxnInfoDelete(interp, txnip)

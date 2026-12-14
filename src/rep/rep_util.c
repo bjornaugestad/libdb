@@ -39,12 +39,12 @@
 
 static int __rep_lockout_int __P((ENV *, REP *, u_int32_t *, u_int32_t,
     const char *, u_int32_t));
-static int __rep_newmaster_empty __P((ENV *, int));
-static int __rep_print_int __P((ENV *, u_int32_t, const char *, va_list));
+static int __rep_newmaster_empty (ENV *, int);
+static int __rep_print_int (ENV *, u_int32_t, const char *, va_list);
 #ifdef REP_DIAGNOSTIC
-static void __rep_print_logmsg __P((ENV *, const DBT *, DB_LSN *));
+static void __rep_print_logmsg (ENV *, const DBT *, DB_LSN *);
 #endif
-static int __rep_show_progress __P((ENV *, const char *, int mins));
+static int __rep_show_progress (ENV *, const char *, int mins);
 
 /*
  * __rep_bulk_message --
@@ -206,7 +206,7 @@ err:
  * caller holds the REP->mtx_clientdb.  We may release it and reacquire
  * it during this call.  We will return with it held.
  *
- * PUBLIC: int __rep_send_bulk __P((ENV *, REP_BULK *, u_int32_t));
+ * PUBLIC: int __rep_send_bulk (ENV *, REP_BULK *, u_int32_t);
  */
 int
 __rep_send_bulk(env, bulkp, ctlflags)
@@ -294,7 +294,7 @@ __rep_bulk_alloc(env, bulkp, eid, offp, flagsp, type)
  * __rep_bulk_free --
  *	This function sends the remainder of the bulk buffer and frees it.
  *
- * PUBLIC: int __rep_bulk_free __P((ENV *, REP_BULK *, u_int32_t));
+ * PUBLIC: int __rep_bulk_free (ENV *, REP_BULK *, u_int32_t);
  */
 int
 __rep_bulk_free(env, bulkp, flags)
@@ -562,7 +562,7 @@ __rep_print_logmsg(env, logdbt, lsnp)
  * need to enforce that in __rep_process_record, but right now, we have
  * no way to identify the master.
  *
- * PUBLIC: int __rep_new_master __P((ENV *, __rep_control_args *, int));
+ * PUBLIC: int __rep_new_master (ENV *, __rep_control_args *, int);
  */
 int
 __rep_new_master(env, cntrl, eid)
@@ -937,7 +937,7 @@ __rep_newmaster_empty(env, eid)
  *	Clear all election information for this site.  Assumes the
  *	caller hold the region mutex.
  *
- * PUBLIC: void __rep_elect_done __P((ENV *, REP *));
+ * PUBLIC: void __rep_elect_done (ENV *, REP *);
  */
 void
 __rep_elect_done(env, rep)
@@ -980,7 +980,7 @@ __rep_elect_done(env, rep)
  * increment handle-counts, so that we do not start recovery while we
  * are operating in the library.
  *
- * PUBLIC: int __env_rep_enter __P((ENV *, int));
+ * PUBLIC: int __env_rep_enter (ENV *, int);
  */
 int
 __env_rep_enter(env, checklock)
@@ -1111,7 +1111,7 @@ __rep_show_progress(env, which, mins)
  *
  *	Decrement handle count upon routine exit.
  *
- * PUBLIC: int __env_db_rep_exit __P((ENV *));
+ * PUBLIC: int __env_db_rep_exit (ENV *);
  */
 int
 __env_db_rep_exit(env)
@@ -1150,7 +1150,7 @@ __env_db_rep_exit(env)
  * We want to return immediately because we want the txn to abort ASAP
  * so that the lockout can proceed.
  *
- * PUBLIC: int __db_rep_enter __P((DB *, int, int, int));
+ * PUBLIC: int __db_rep_enter (DB *, int, int, int);
  */
 int
 __db_rep_enter(dbp, checkgen, checklock, return_now)
@@ -1228,7 +1228,7 @@ __db_rep_enter(dbp, checkgen, checklock, return_now)
  * cases where we want to count an operation in the context of a transaction,
  * but the operation does not involve a DB handle.
  *
- * PUBLIC: int __op_handle_enter __P((ENV *));
+ * PUBLIC: int __op_handle_enter (ENV *);
  */
 int
 __op_handle_enter(env)
@@ -1258,7 +1258,7 @@ __op_handle_enter(env)
  * increment the op_cnt, so that we do not start recovery while we have
  * active operations.
  *
- * PUBLIC: int __op_rep_enter __P((ENV *, int, int));
+ * PUBLIC: int __op_rep_enter (ENV *, int, int);
  */
 int
 __op_rep_enter(env, local_nowait, obey_user)
@@ -1311,7 +1311,7 @@ __op_rep_enter(env, local_nowait, obey_user)
  *	Decrement op count upon transaction commit/abort/discard or
  *	memp_fput.
  *
- * PUBLIC: int __op_rep_exit __P((ENV *));
+ * PUBLIC: int __op_rep_exit (ENV *);
  */
 int
 __op_rep_exit(env)
@@ -1340,7 +1340,7 @@ __op_rep_exit(env)
  *	Used by log_archive to determine if it is okay to remove
  * log files.
  *
- * PUBLIC: int __archive_rep_enter __P((ENV *));
+ * PUBLIC: int __archive_rep_enter (ENV *);
  */
 int
 __archive_rep_enter(env)
@@ -1391,7 +1391,7 @@ __archive_rep_enter(env)
  * __archive_rep_exit
  *	Clean up accounting for log archive threads.
  *
- * PUBLIC: int __archive_rep_exit __P((ENV *));
+ * PUBLIC: int __archive_rep_exit (ENV *);
  */
 int
 __archive_rep_exit(env)
@@ -1418,7 +1418,7 @@ __archive_rep_exit(env)
  *	from underneath us.
  *	Assumes the caller holds the region mutex.
  *
- * PUBLIC: int __rep_lockout_archive __P((ENV *, REP *));
+ * PUBLIC: int __rep_lockout_archive (ENV *, REP *);
  */
 int
 __rep_lockout_archive(env, rep)
@@ -1435,7 +1435,7 @@ __rep_lockout_archive(env, rep)
  *	that we can run single-threaded, for recovery or internal backup.
  *	Assumes the caller holds the region mutex.
  *
- * PUBLIC: int __rep_lockout_api __P((ENV *, REP *));
+ * PUBLIC: int __rep_lockout_api (ENV *, REP *);
  */
 int
 __rep_lockout_api(env, rep)
@@ -1460,7 +1460,7 @@ __rep_lockout_api(env, rep)
 }
 
 /*
- * PUBLIC: int __rep_take_apilockout __P((ENV *));
+ * PUBLIC: int __rep_take_apilockout (ENV *);
  *
  * For use by repmgr (keep the module boundaries reasonably clean).
  */
@@ -1479,7 +1479,7 @@ __rep_take_apilockout(env)
 }
 
 /*
- * PUBLIC: int __rep_clear_apilockout __P((ENV *));
+ * PUBLIC: int __rep_clear_apilockout (ENV *);
  */
 int
 __rep_clear_apilockout(env)
@@ -1505,7 +1505,7 @@ __rep_clear_apilockout(env)
  *	the log.  Currently used to coordinate with elections.
  *	Assumes the caller holds the region mutex.
  *
- * PUBLIC: int __rep_lockout_apply __P((ENV *, REP *, u_int32_t));
+ * PUBLIC: int __rep_lockout_apply (ENV *, REP *, u_int32_t);
  */
 int
 __rep_lockout_apply(env, rep, apply_th)
@@ -1527,7 +1527,7 @@ __rep_lockout_apply(env, rep, apply_th)
  *	in the middle and all message threads are out before we start it.
  *	Assumes the caller holds the region mutex.
  *
- * PUBLIC: int __rep_lockout_msg __P((ENV *, REP *, u_int32_t));
+ * PUBLIC: int __rep_lockout_msg (ENV *, REP *, u_int32_t);
  */
 int
 __rep_lockout_msg(env, rep, msg_th)
@@ -1674,7 +1674,7 @@ snd:	if ((repth->type == typemore || !LF_ISSET(REP_THROTTLE_ONLY)) &&
  * __rep_msg_to_old --
  *	Convert current message numbers to old message numbers.
  *
- * PUBLIC: u_int32_t __rep_msg_to_old __P((u_int32_t, u_int32_t));
+ * PUBLIC: u_int32_t __rep_msg_to_old (u_int32_t, u_int32_t);
  */
 u_int32_t
 __rep_msg_to_old(version, rectype)
@@ -1878,7 +1878,7 @@ __rep_msg_to_old(version, rectype)
  * __rep_msg_from_old --
  *	Convert old message numbers to current message numbers.
  *
- * PUBLIC: u_int32_t __rep_msg_from_old __P((u_int32_t, u_int32_t));
+ * PUBLIC: u_int32_t __rep_msg_from_old (u_int32_t, u_int32_t);
  */
 u_int32_t
 __rep_msg_from_old(version, rectype)
@@ -2084,7 +2084,7 @@ __rep_msg_from_old(version, rectype)
  * __rep_print_system --
  *	Optionally print a verbose message, including to the system file.
  *
- * PUBLIC: int __rep_print_system __P((ENV *, u_int32_t, const char *, ...))
+ * PUBLIC: int __rep_print_system (ENV *, u_int32_t, const char *, ...)
  * PUBLIC:    __attribute__ ((__format__ (__printf__, 3, 4)));
  */
 int
@@ -2115,7 +2115,7 @@ __rep_print_system(env, verbose, fmt, va_alist)
  * __rep_print --
  *	Optionally print a verbose message.
  *
- * PUBLIC: int __rep_print __P((ENV *, u_int32_t, const char *, ...))
+ * PUBLIC: int __rep_print (ENV *, u_int32_t, const char *, ...)
  * PUBLIC:    __attribute__ ((__format__ (__printf__, 3, 4)));
  */
 int
@@ -2230,7 +2230,7 @@ __rep_print_int(env, verbose, fmt, ap)
 
 /*
  * PUBLIC: void __rep_print_message
- * PUBLIC:     __P((ENV *, int, __rep_control_args *, char *, u_int32_t));
+ * PUBLIC:     (ENV *, int, __rep_control_args *, char *, u_int32_t);
  */
 void
 __rep_print_message(env, eid, rp, str, flags)
@@ -2425,7 +2425,7 @@ __rep_print_message(env, eid, rp, str, flags)
 }
 
 /*
- * PUBLIC: void __rep_fire_event __P((ENV *, u_int32_t, void *));
+ * PUBLIC: void __rep_fire_event (ENV *, u_int32_t, void *);
  */
 void
 __rep_fire_event(env, event, info)
@@ -2453,7 +2453,7 @@ __rep_fire_event(env, event, info)
  * This function is called from the __db_msg subsystem to
  * write out diagnostic messages to replication-owned files.
  *
- * PUBLIC: void __rep_msg __P((const ENV *, const char *));
+ * PUBLIC: void __rep_msg (const ENV *, const char *);
  */
 void
 __rep_msg(env, msg)
@@ -2499,7 +2499,7 @@ __rep_msg(env, msg)
 }
 
 /*
- * PUBLIC: int __rep_notify_threads __P((ENV *, rep_waitreason_t));
+ * PUBLIC: int __rep_notify_threads (ENV *, rep_waitreason_t);
  *
  * Caller must hold rep region mutex.  In the AWAIT_LSN case, caller must also
  * hold mtx_clientdb.
@@ -2559,7 +2559,7 @@ out:
  *
  * Caller must hold REP_SYSTEM lock and/or mtx_clientdb as appropriate.
  *
- * PUBLIC: int __rep_check_goal __P((ENV *, struct rep_waitgoal *));
+ * PUBLIC: int __rep_check_goal (ENV *, struct rep_waitgoal *);
  */
 int
 __rep_check_goal(env, goal)
@@ -2628,7 +2628,7 @@ __rep_check_goal(env, goal)
  *
  * Walk backwards in the log looking for specific kinds of records.
  *
- * PUBLIC: int __rep_log_backup __P((ENV *, DB_LOGC *, DB_LSN *, u_int32_t));
+ * PUBLIC: int __rep_log_backup (ENV *, DB_LOGC *, DB_LSN *, u_int32_t);
  */
 int
 __rep_log_backup(env, logc, lsn, match)
@@ -2662,7 +2662,7 @@ __rep_log_backup(env, logc, lsn, match)
  *
  * Safely retrieve the current max_perm_lsn value.
  *
- * PUBLIC: int __rep_get_maxpermlsn __P((ENV *, DB_LSN *));
+ * PUBLIC: int __rep_get_maxpermlsn (ENV *, DB_LSN *);
  */
 int
 __rep_get_maxpermlsn(env, max_perm_lsnp)
@@ -2695,7 +2695,7 @@ __rep_get_maxpermlsn(env, max_perm_lsnp)
  * Works for all internal replication files including internal database
  * files.
  *
- * PUBLIC: int __rep_is_internal_rep_file __P((char *));
+ * PUBLIC: int __rep_is_internal_rep_file (char *);
  */
 int
 __rep_is_internal_rep_file(filename)
@@ -2708,7 +2708,7 @@ __rep_is_internal_rep_file(filename)
 /*
  * Get the last generation number from the LSN history database.
  *
- * PUBLIC: int __rep_get_datagen __P((ENV *, u_int32_t *));
+ * PUBLIC: int __rep_get_datagen (ENV *, u_int32_t *);
  */
 int
 __rep_get_datagen(env, data_genp)

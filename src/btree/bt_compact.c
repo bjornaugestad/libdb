@@ -15,25 +15,20 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __bam_compact_dups __P((DBC *,
-     PAGE **, u_int32_t, int, DB_COMPACT *, int *));
-static int __bam_compact_isdone __P((DBC *, DBT *, PAGE *, int *));
-static int __bam_csearch __P((DBC *, DBT *, u_int32_t, int));
-static int __bam_lock_tree __P((DBC *, EPG *, EPG *csp, u_int32_t, u_int32_t));
-static int __bam_lock_subtree __P((DBC *, PAGE *, u_int32_t, u_int32_t));
-static int __bam_merge __P((DBC *,
-     DBC *,  u_int32_t, DBT *, DB_COMPACT *, int *, int *));
-static int __bam_merge_internal __P((DBC *, DBC *, int, DB_COMPACT *, int *, int *));
-static int __bam_merge_pages __P((DBC *, DBC *, DB_COMPACT *));
-static int __bam_merge_records __P((DBC *,
-    DBC *,  u_int32_t, DB_COMPACT *, int *));
-static int __bam_truncate_internal_overflow __P((DBC *,
-    PAGE *, DB_COMPACT *, int *));
-static int __bam_truncate_root_page __P((DBC *,
-    PAGE *, u_int32_t, DB_COMPACT *, int *));
+static int __bam_compact_dups __P((DBC *, PAGE **, u_int32_t, int, DB_COMPACT *, int *));
+static int __bam_compact_isdone (DBC *, DBT *, PAGE *, int *);
+static int __bam_csearch (DBC *, DBT *, u_int32_t, int);
+static int __bam_lock_tree (DBC *, EPG *, EPG *csp, u_int32_t, u_int32_t);
+static int __bam_lock_subtree (DBC *, PAGE *, u_int32_t, u_int32_t);
+static int __bam_merge __P((DBC *, DBC *,  u_int32_t, DBT *, DB_COMPACT *, int *, int *));
+static int __bam_merge_internal (DBC *, DBC *, int, DB_COMPACT *, int *, int *);
+static int __bam_merge_pages (DBC *, DBC *, DB_COMPACT *);
+static int __bam_merge_records __P((DBC *, DBC *,  u_int32_t, DB_COMPACT *, int *));
+static int __bam_truncate_internal_overflow __P((DBC *, PAGE *, DB_COMPACT *, int *));
+static int __bam_truncate_root_page __P((DBC *, PAGE *, u_int32_t, DB_COMPACT *, int *));
 
 #ifdef HAVE_FTRUNCATE
-static int __bam_savekey __P((DBC *, int, DBT *));
+static int __bam_savekey (DBC *, int, DBT *);
 #endif
 
 /*
@@ -1100,7 +1095,7 @@ __bam_merge_records(dbc, ndbc, factor, c_data, pgs_donep)
 	int32_t adjust;
 	u_int32_t freespace, len, nksize, pfree, size;
 	int first_dup, is_dup, next_dup, n_ok, ret;
-	size_t (*func) __P((DB *, const DBT *, const DBT *));
+	size_t (*func) (DB *, const DBT *, const DBT *);
 
 	dbp = dbc->dbp;
 	env = dbp->env;

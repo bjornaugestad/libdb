@@ -20,7 +20,7 @@ static int __rep_log_split __P((ENV *, DB_THREAD_INFO *,
  * __rep_allreq --
  *      Handle a REP_ALL_REQ message.
  *
- * PUBLIC: int __rep_allreq __P((ENV *, __rep_control_args *, int));
+ * PUBLIC: int __rep_allreq (ENV *, __rep_control_args *, int);
  */
 int
 __rep_allreq(env, rp, eid)
@@ -529,7 +529,7 @@ out:
  * __rep_log_req --
  *      Handle a REP_LOG_REQ message.
  *
- * PUBLIC: int __rep_logreq __P((ENV *, __rep_control_args *, DBT *, int));
+ * PUBLIC: int __rep_logreq (ENV *, __rep_control_args *, DBT *, int);
  */
 int
 __rep_logreq(env, rp, rec, eid)
@@ -782,7 +782,7 @@ err:
  * gapflags are flags that may override the algorithm or control the
  *	processing in some way.
  *
- * PUBLIC: int __rep_loggap_req __P((ENV *, REP *, DB_LSN *, u_int32_t));
+ * PUBLIC: int __rep_loggap_req (ENV *, REP *, DB_LSN *, u_int32_t);
  */
 int
 __rep_loggap_req(env, rep, lsnp, gapflags)
@@ -900,7 +900,7 @@ err:
  *	Handle getting back REP_LOGREADY.  Any call to __rep_apply
  * can return it.
  *
- * PUBLIC: int __rep_logready __P((ENV *, REP *, time_t, DB_LSN *));
+ * PUBLIC: int __rep_logready (ENV *, REP *, time_t, DB_LSN *);
  */
 int
 __rep_logready(env, rep, savetime, last_lsnp)

@@ -54,21 +54,21 @@
 #endif
 
 static int __bam_build
-	       __P((DBC *, u_int32_t, DBT *, PAGE *, u_int32_t, u_int32_t));
+	       (DBC *, u_int32_t, DBT *, PAGE *, u_int32_t, u_int32_t);
 static int __bam_dup_check __P((DBC *, u_int32_t,
 		PAGE *, u_int32_t, u_int32_t, db_indx_t *));
-static int __bam_dup_convert __P((DBC *, PAGE *, u_int32_t, u_int32_t));
+static int __bam_dup_convert (DBC *, PAGE *, u_int32_t, u_int32_t);
 static int __bam_ovput
-	       __P((DBC *, u_int32_t, db_pgno_t, PAGE *, u_int32_t, DBT *));
+	       (DBC *, u_int32_t, db_pgno_t, PAGE *, u_int32_t, DBT *);
 static u_int32_t
-	   __bam_partsize __P((DB *, u_int32_t, DBT *, PAGE *, u_int32_t));
-static int __bam_revive_chk __P((DBC *, PAGE *, u_int32_t, DBT *, int *));
+	   __bam_partsize (DB *, u_int32_t, DBT *, PAGE *, u_int32_t);
+static int __bam_revive_chk (DBC *, PAGE *, u_int32_t, DBT *, int *);
 
 /*
  * __bam_iitem --
  *	Insert an item into the tree.
  *
- * PUBLIC: int __bam_iitem __P((DBC *, DBT *, DBT *, u_int32_t, u_int32_t));
+ * PUBLIC: int __bam_iitem (DBC *, DBT *, DBT *, u_int32_t, u_int32_t);
  */
 int
 __bam_iitem(dbc, key, data, op, flags)
@@ -807,7 +807,7 @@ user_copy:
  * __bam_ritem --
  *	Replace an item on a page.
  *
- * PUBLIC: int __bam_ritem __P((DBC *, PAGE *, u_int32_t, DBT *, u_int32_t));
+ * PUBLIC: int __bam_ritem (DBC *, PAGE *, u_int32_t, DBT *, u_int32_t);
  */
 int
 __bam_ritem(dbc, h, indx, data, typeflag)
@@ -967,7 +967,7 @@ __bam_ritem_nolog(dbc, h, indx, hdr, data, type)
  * __bam_irep --
  *	Replace an item on an internal page.
  *
- * PUBLIC: int __bam_irep __P((DBC *, PAGE *, u_int32_t, DBT *, DBT *));
+ * PUBLIC: int __bam_irep (DBC *, PAGE *, u_int32_t, DBT *, DBT *);
  */
 int
 __bam_irep(dbc, h, indx, hdr, data)

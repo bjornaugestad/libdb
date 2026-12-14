@@ -14,7 +14,7 @@
  * isalpha --
  *
  * PUBLIC: #ifndef HAVE_ISALPHA
- * PUBLIC: int isalpha __P((int));
+ * PUBLIC: int isalpha (int);
  * PUBLIC: #endif
  */
 int

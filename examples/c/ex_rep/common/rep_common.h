@@ -70,13 +70,13 @@ typedef pthread_t thread_t;
 
 #endif
 
-void *checkpoint_thread __P((void *));
-int common_rep_setup __P((DB_ENV *, int, char *[], SETUP_DATA *));
-int create_env __P((const char *, DB_ENV **));
-int doloop __P((DB_ENV *, SHARED_DATA *));
-int env_init __P((DB_ENV *, const char *));
-int finish_support_threads __P((thread_t *, thread_t *));
-void *log_archive_thread __P((void *));
+void *checkpoint_thread (void *);
+int common_rep_setup (DB_ENV *, int, char *[], SETUP_DATA *);
+int create_env (const char *, DB_ENV **);
+int doloop (DB_ENV *, SHARED_DATA *);
+int env_init (DB_ENV *, const char *);
+int finish_support_threads (thread_t *, thread_t *);
+void *log_archive_thread (void *);
 int start_support_threads __P((DB_ENV *, supthr_args *, thread_t *,
     thread_t *));
-void usage __P((const int, const char *));
+void usage (const int, const char *);

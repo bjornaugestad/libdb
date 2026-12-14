@@ -253,7 +253,7 @@ err:	__db_syserr(env, ret, DB_STR("2006", "Win32 lock failed"));
  * __db_win32_mutex_init --
  *	Initialize a Win32 mutex.
  *
- * PUBLIC: int __db_win32_mutex_init __P((ENV *, db_mutex_t, u_int32_t));
+ * PUBLIC: int __db_win32_mutex_init (ENV *, db_mutex_t, u_int32_t);
  */
 int
 __db_win32_mutex_init(env, mutex, flags)
@@ -274,7 +274,7 @@ __db_win32_mutex_init(env, mutex, flags)
  * __db_win32_mutex_lock
  *	Lock on a mutex, blocking if necessary.
  *
- * PUBLIC: int __db_win32_mutex_lock __P((ENV *, db_mutex_t, db_timeout_t));
+ * PUBLIC: int __db_win32_mutex_lock (ENV *, db_mutex_t, db_timeout_t);
  */
 int
 __db_win32_mutex_lock(env, mutex, timeout)
@@ -289,7 +289,7 @@ __db_win32_mutex_lock(env, mutex, timeout)
  * __db_win32_mutex_trylock
  *	Try to lock a mutex, returning without waiting if it is busy
  *
- * PUBLIC: int __db_win32_mutex_trylock __P((ENV *, db_mutex_t));
+ * PUBLIC: int __db_win32_mutex_trylock (ENV *, db_mutex_t);
  */
 int
 __db_win32_mutex_trylock(env, mutex)
@@ -433,7 +433,7 @@ err:	__db_syserr(env, ret, DB_STR("2009",
  *	Get a shared lock on a latch
  *
  * PUBLIC: #if defined(HAVE_SHARED_LATCHES)
- * PUBLIC: int __db_win32_mutex_readlock __P((ENV *, db_mutex_t));
+ * PUBLIC: int __db_win32_mutex_readlock (ENV *, db_mutex_t);
  * PUBLIC: #endif
  */
 int
@@ -449,7 +449,7 @@ __db_win32_mutex_readlock(env, mutex)
  *	Try to a shared lock on a latch
  *
  * PUBLIC: #if defined(HAVE_SHARED_LATCHES)
- * PUBLIC: int __db_win32_mutex_tryreadlock __P((ENV *, db_mutex_t));
+ * PUBLIC: int __db_win32_mutex_tryreadlock (ENV *, db_mutex_t);
  * PUBLIC: #endif
  */
 int
@@ -465,7 +465,7 @@ __db_win32_mutex_tryreadlock(env, mutex)
  * __db_win32_mutex_unlock --
  *	Release a mutex.
  *
- * PUBLIC: int __db_win32_mutex_unlock __P((ENV *, db_mutex_t));
+ * PUBLIC: int __db_win32_mutex_unlock (ENV *, db_mutex_t);
  */
 int
 __db_win32_mutex_unlock(env, mutex)
@@ -550,7 +550,7 @@ err:	__db_syserr(env, ret, DB_STR("2012", "Win32 unlock failed"));
  * __db_win32_mutex_destroy --
  *	Destroy a mutex.
  *
- * PUBLIC: int __db_win32_mutex_destroy __P((ENV *, db_mutex_t));
+ * PUBLIC: int __db_win32_mutex_destroy (ENV *, db_mutex_t);
  */
 int
 __db_win32_mutex_destroy(env, mutex)
@@ -567,7 +567,7 @@ __db_win32_mutex_destroy(env, mutex)
  *	It should not be called while any BDB mutexes are locked.
  *
  * EXTERN: #if defined(DB_WIN32)
- * EXTERN: int db_env_set_win_security __P((SECURITY_ATTRIBUTES *sa));
+ * EXTERN: int db_env_set_win_security (SECURITY_ATTRIBUTES *sa);
  * EXTERN: #endif
  */
 int

@@ -12,13 +12,13 @@
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 
-static int __log_printf_int __P((ENV *, DB_TXN *, const char *, va_list));
+static int __log_printf_int (ENV *, DB_TXN *, const char *, va_list);
 
 /*
  * __log_printf_capi --
  *	Write a printf-style format string into the DB log.
  *
- * PUBLIC: int __log_printf_capi __P((DB_ENV *, DB_TXN *, const char *, ...))
+ * PUBLIC: int __log_printf_capi (DB_ENV *, DB_TXN *, const char *, ...)
  * PUBLIC:    __attribute__ ((__format__ (__printf__, 3, 4)));
  */
 int
@@ -55,7 +55,7 @@ __log_printf_capi(dbenv, txnid, fmt, va_alist)
  *	only pass variadic arguments to a single routine.
  *
  * PUBLIC: int __log_printf_pp
- * PUBLIC:     __P((DB_ENV *, DB_TXN *, const char *, va_list));
+ * PUBLIC:     (DB_ENV *, DB_TXN *, const char *, va_list);
  */
 int
 __log_printf_pp(dbenv, txnid, fmt, ap)
@@ -84,7 +84,7 @@ __log_printf_pp(dbenv, txnid, fmt, ap)
  * __log_printf --
  *	Write a printf-style format string into the DB log.
  *
- * PUBLIC: int __log_printf __P((ENV *, DB_TXN *, const char *, ...))
+ * PUBLIC: int __log_printf (ENV *, DB_TXN *, const char *, ...)
  * PUBLIC:    __attribute__ ((__format__ (__printf__, 3, 4)));
  */
 int

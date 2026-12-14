@@ -14,7 +14,7 @@
  * __os_unlink --
  *	Remove a file.
  *
- * PUBLIC: int __os_unlink __P((ENV *, const char *, int));
+ * PUBLIC: int __os_unlink (ENV *, const char *, int);
  */
 int
 __os_unlink(env, path, overwrite_test)

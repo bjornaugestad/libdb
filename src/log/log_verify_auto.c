@@ -13,7 +13,7 @@
 #include "dbinc/fop.h"
 
 /*
- * PUBLIC: int __crdel_init_verify __P((ENV *, DB_DISTAB *));
+ * PUBLIC: int __crdel_init_verify (ENV *, DB_DISTAB *);
  */
 int
 __crdel_init_verify(env, dtabp)
@@ -38,7 +38,7 @@ __crdel_init_verify(env, dtabp)
 }
 
 /*
- * PUBLIC: int __db_init_verify __P((ENV *, DB_DISTAB *));
+ * PUBLIC: int __db_init_verify (ENV *, DB_DISTAB *);
  */
 int
 __db_init_verify(env, dtabp)
@@ -96,7 +96,7 @@ __db_init_verify(env, dtabp)
 }
 
 /*
- * PUBLIC: int __dbreg_init_verify __P((ENV *, DB_DISTAB *));
+ * PUBLIC: int __dbreg_init_verify (ENV *, DB_DISTAB *);
  */
 int
 __dbreg_init_verify(env, dtabp)
@@ -112,7 +112,7 @@ __dbreg_init_verify(env, dtabp)
 }
 
 /*
- * PUBLIC: int __bam_init_verify __P((ENV *, DB_DISTAB *));
+ * PUBLIC: int __bam_init_verify (ENV *, DB_DISTAB *);
  */
 int
 __bam_init_verify(env, dtabp)
@@ -155,7 +155,7 @@ __bam_init_verify(env, dtabp)
 }
 
 /*
- * PUBLIC: int __fop_init_verify __P((ENV *, DB_DISTAB *));
+ * PUBLIC: int __fop_init_verify (ENV *, DB_DISTAB *);
  */
 int
 __fop_init_verify(env, dtabp)
@@ -187,7 +187,7 @@ __fop_init_verify(env, dtabp)
 
 #ifdef HAVE_HASH
 /*
- * PUBLIC: int __ham_init_verify __P((ENV *, DB_DISTAB *));
+ * PUBLIC: int __ham_init_verify (ENV *, DB_DISTAB *);
  */
 int
 __ham_init_verify(env, dtabp)
@@ -235,7 +235,7 @@ __ham_init_verify(env, dtabp)
 #endif /* HAVE_HASH */
 #ifdef HAVE_HEAP
 /*
- * PUBLIC: int __heap_init_verify __P((ENV *, DB_DISTAB *));
+ * PUBLIC: int __heap_init_verify (ENV *, DB_DISTAB *);
  */
 int
 __heap_init_verify(env, dtabp)
@@ -261,7 +261,7 @@ __heap_init_verify(env, dtabp)
 #endif /* HAVE_HEAP */
 #ifdef HAVE_QUEUE
 /*
- * PUBLIC: int __qam_init_verify __P((ENV *, DB_DISTAB *));
+ * PUBLIC: int __qam_init_verify (ENV *, DB_DISTAB *);
  */
 int
 __qam_init_verify(env, dtabp)
@@ -290,7 +290,7 @@ __qam_init_verify(env, dtabp)
 
 #endif /* HAVE_QUEUE */
 /*
- * PUBLIC: int __txn_init_verify __P((ENV *, DB_DISTAB *));
+ * PUBLIC: int __txn_init_verify (ENV *, DB_DISTAB *);
  */
 int
 __txn_init_verify(env, dtabp)

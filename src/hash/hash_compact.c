@@ -15,8 +15,8 @@
 #include "dbinc/txn.h"
 #include "dbinc/mp.h"
 
-static int __ham_copy_data __P((DBC *, PAGE *, DB_COMPACT *, int *));
-static int __ham_truncate_overflow __P((DBC *, u_int32_t, DB_COMPACT *, int *));
+static int __ham_copy_data (DBC *, PAGE *, DB_COMPACT *, int *);
+static int __ham_truncate_overflow (DBC *, u_int32_t, DB_COMPACT *, int *);
 
 /*
  * __ham_compact_int -- internal HASH compaction routine.
@@ -210,7 +210,7 @@ err:		if (hcp->page != NULL &&
 /*
  * __ham_compact_bucket -- move data to as few pages as possible.
  *
- * PUBLIC: int __ham_compact_bucket __P((DBC *, DB_COMPACT *, int *));
+ * PUBLIC: int __ham_compact_bucket (DBC *, DB_COMPACT *, int *);
  */
 int
 __ham_compact_bucket(dbc, c_data, pgs_donep)

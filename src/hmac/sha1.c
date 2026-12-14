@@ -102,7 +102,7 @@ A million repetitions of "a"
 #define	R4(v,w,x,y,z,i) z+=(w^x^y)+blk(i)+0xCA62C1D6+rol(v,5);w=rol(w,30);
 
 #ifdef VERBOSE  /* SAK */
-static void __db_SHAPrintContext __P((SHA1_CTX *, char *));
+static void __db_SHAPrintContext (SHA1_CTX *, char *);
 static void
 __db_SHAPrintContext(context, msg)
 	SHA1_CTX *context;
@@ -124,7 +124,7 @@ __db_SHAPrintContext(context, msg)
 /*
  * __db_SHA1Transform --
  *
- * PUBLIC: void __db_SHA1Transform __P((u_int32_t *, unsigned char *));
+ * PUBLIC: void __db_SHA1Transform (u_int32_t *, unsigned char *);
  */
 void
 __db_SHA1Transform(state, buffer)
@@ -191,7 +191,7 @@ CHAR64LONG16* block;
  * __db_SHA1Init --
  *      Initialize new context
  *
- * PUBLIC: void __db_SHA1Init __P((SHA1_CTX *));
+ * PUBLIC: void __db_SHA1Init (SHA1_CTX *);
  */
 void
 __db_SHA1Init(context)
@@ -251,7 +251,7 @@ u_int32_t i, j;	/* JHB */
  * __db_SHA1Final --
  *      Add padding and return the message digest.
  *
- * PUBLIC: void __db_SHA1Final __P((unsigned char *, SHA1_CTX *));
+ * PUBLIC: void __db_SHA1Final (unsigned char *, SHA1_CTX *);
  */
 void
 __db_SHA1Final(digest, context)

@@ -12,13 +12,13 @@
 #include "dbinc/log.h"
 #include "dbinc/txn.h"
 
-static int __txn_init __P((ENV *, DB_TXNMGR *));
+static int __txn_init (ENV *, DB_TXNMGR *);
 
 /*
  * __txn_open --
  *	Open a transaction region.
  *
- * PUBLIC: int __txn_open __P((ENV *));
+ * PUBLIC: int __txn_open (ENV *);
  */
 int
 __txn_open(env)
@@ -205,7 +205,7 @@ __txn_init(env, mgr)
  *	max_lsn given or the beginning of the last log file.  (The
  *	log system looked through the last log file when it started up.)
  *
- * PUBLIC: int __txn_findlastckp __P((ENV *, DB_LSN *, DB_LSN *));
+ * PUBLIC: int __txn_findlastckp (ENV *, DB_LSN *, DB_LSN *);
  */
 int
 __txn_findlastckp(env, lsnp, max_lsn)
@@ -266,7 +266,7 @@ err:	if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
  * __txn_env_refresh --
  *	Clean up after the transaction system on a close or failed open.
  *
- * PUBLIC: int __txn_env_refresh __P((ENV *));
+ * PUBLIC: int __txn_env_refresh (ENV *);
  */
 int
 __txn_env_refresh(env)
@@ -373,7 +373,7 @@ __txn_env_refresh(env)
  * __txn_region_mutex_count --
  *	Return the number of mutexes the txn region will need.
  *
- * PUBLIC: u_int32_t __txn_region_mutex_count __P((ENV *));
+ * PUBLIC: u_int32_t __txn_region_mutex_count (ENV *);
  */
 u_int32_t
 __txn_region_mutex_count(env)
@@ -390,7 +390,7 @@ __txn_region_mutex_count(env)
  * __txn_region_mutex_max --
  *	Return the number of additional mutexes the txn region will need.
  *
- * PUBLIC: u_int32_t __txn_region_mutex_max __P((ENV *));
+ * PUBLIC: u_int32_t __txn_region_mutex_max (ENV *);
  */
 u_int32_t
 __txn_region_mutex_max(env)
@@ -410,7 +410,7 @@ __txn_region_mutex_max(env)
 /*
  * __txn_region_size --
  *	 Return the amount of space needed for the txn region.
- * PUBLIC:  size_t __txn_region_size __P((ENV *));
+ * PUBLIC:  size_t __txn_region_size (ENV *);
  */
 size_t
 __txn_region_size(env)
@@ -436,7 +436,7 @@ __txn_region_size(env)
 /*
  * __txn_region_max --
  *	 Return the additional amount of space needed for the txn region.
- * PUBLIC:  size_t __txn_region_max __P((ENV *));
+ * PUBLIC:  size_t __txn_region_max (ENV *);
  */
 size_t
 __txn_region_max(env)
@@ -462,7 +462,7 @@ __txn_region_max(env)
  *	Set the current transaction ID and current maximum unused ID (for
  *	testing purposes only).
  *
- * PUBLIC: int __txn_id_set __P((ENV *, u_int32_t, u_int32_t));
+ * PUBLIC: int __txn_id_set (ENV *, u_int32_t, u_int32_t);
  */
 int
 __txn_id_set(env, cur_txnid, max_txnid)
@@ -501,7 +501,7 @@ __txn_id_set(env, cur_txnid, max_txnid)
  *	 Find the oldest "read LSN" of any active transaction'
  *	 MVCC changes older than this can safely be discarded from the cache.
  *
- * PUBLIC: int __txn_oldest_reader __P((ENV *, DB_LSN *));
+ * PUBLIC: int __txn_oldest_reader (ENV *, DB_LSN *);
  */
 int
 __txn_oldest_reader(env, lsnp)
@@ -548,7 +548,7 @@ __txn_oldest_reader(env, lsnp)
  *	shared claim both could free the same detail.  Ordering here is
  *	TXN_SYSTEM_LOCK -> mvcc_mtx, matching __txn_end.
  *
- * PUBLIC: int __txn_reap_si_details __P((ENV *));
+ * PUBLIC: int __txn_reap_si_details (ENV *);
  */
 int
 __txn_reap_si_details(env)
@@ -633,7 +633,7 @@ __txn_reap_si_details(env)
  *	cached mutex and a freshly-allocated one are indistinguishable to the
  *	next writer (the same property P13 relies on for locker mutexes).
  *
- * PUBLIC: int __txn_mvcc_mtx_free __P((ENV *, DB_TXNREGION *, db_mutex_t *));
+ * PUBLIC: int __txn_mvcc_mtx_free (ENV *, DB_TXNREGION *, db_mutex_t *);
  */
 int
 __txn_mvcc_mtx_free(env, region, mtxp)
@@ -668,7 +668,7 @@ __txn_mvcc_mtx_free(env, region, mtxp)
  * __txn_add_buffer --
  *	Add to the count of buffers created by the given transaction.
  *
- * PUBLIC: int __txn_add_buffer __P((ENV *, TXN_DETAIL *));
+ * PUBLIC: int __txn_add_buffer (ENV *, TXN_DETAIL *);
  */
 int
 __txn_add_buffer(env, td)
@@ -690,7 +690,7 @@ __txn_add_buffer(env, td)
  * __txn_remove_buffer --
  *	Remove a buffer from a transaction -- free the transaction if necessary.
  *
- * PUBLIC: int __txn_remove_buffer __P((ENV *, TXN_DETAIL *, db_mutex_t));
+ * PUBLIC: int __txn_remove_buffer (ENV *, TXN_DETAIL *, db_mutex_t);
  */
 int
 __txn_remove_buffer(env, td, hash_mtx)

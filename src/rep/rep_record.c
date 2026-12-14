@@ -15,17 +15,17 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __rep_collect_txn __P((ENV *, DB_LSN *, LSN_COLLECTION *));
-static int __rep_do_ckp __P((ENV *, DBT *, __rep_control_args *));
-static int __rep_fire_newmaster __P((ENV *, u_int32_t, int));
-static int __rep_fire_startupdone __P((ENV *, u_int32_t, int));
-static int __rep_getnext __P((ENV *, DB_THREAD_INFO *));
-static int __rep_lsn_cmp __P((const void *, const void *));
-static int __rep_newfile __P((ENV *, __rep_control_args *, DBT *));
+static int __rep_collect_txn (ENV *, DB_LSN *, LSN_COLLECTION *);
+static int __rep_do_ckp (ENV *, DBT *, __rep_control_args *);
+static int __rep_fire_newmaster (ENV *, u_int32_t, int);
+static int __rep_fire_startupdone (ENV *, u_int32_t, int);
+static int __rep_getnext (ENV *, DB_THREAD_INFO *);
+static int __rep_lsn_cmp (const void *, const void *);
+static int __rep_newfile (ENV *, __rep_control_args *, DBT *);
 static int __rep_process_rec __P((ENV *, DB_THREAD_INFO *, __rep_control_args *,
     DBT *, db_timespec *, DB_LSN *));
-static int __rep_remfirst __P((ENV *, DB_THREAD_INFO *, DBT *, DBT *));
-static int __rep_skip_msg __P((ENV *, REP *, int, u_int32_t));
+static int __rep_remfirst (ENV *, DB_THREAD_INFO *, DBT *, DBT *);
+static int __rep_skip_msg (ENV *, REP *, int, u_int32_t);
 
 /* Used to consistently designate which messages ought to be received where. */
 
@@ -143,7 +143,7 @@ static int __rep_skip_msg __P((ENV *, REP *, int, u_int32_t));
  *	(respectively).
  *
  * PUBLIC: int __rep_process_message_pp
- * PUBLIC:      __P((DB_ENV *, DBT *, DBT *, int, DB_LSN *));
+ * PUBLIC:      (DB_ENV *, DBT *, DBT *, int, DB_LSN *);
  */
 int
 __rep_process_message_pp(dbenv, control, rec, eid, ret_lsnp)
@@ -205,7 +205,7 @@ __rep_process_message_pp(dbenv, control, rec, eid, ret_lsnp)
  * This routine performs the internal steps to process an incoming message.
  *
  * PUBLIC: int __rep_process_message_int
- * PUBLIC:     __P((ENV *, DBT *, DBT *, int, DB_LSN *));
+ * PUBLIC:     (ENV *, DBT *, DBT *, int, DB_LSN *);
  */
 int
 __rep_process_message_int(env, control, rec, eid, ret_lsnp)
@@ -1521,7 +1521,7 @@ out:
  * This is the routine that actually gets a transaction ready for
  * processing.
  *
- * PUBLIC: int __rep_process_txn __P((ENV *, DBT *));
+ * PUBLIC: int __rep_process_txn (ENV *, DBT *);
  */
 int
 __rep_process_txn(env, rec)
@@ -2244,7 +2244,7 @@ out:
  *	The request we send is dependent on what recovery state we're in.
  *	The caller holds no locks.
  *
- * PUBLIC: int __rep_resend_req __P((ENV *, int));
+ * PUBLIC: int __rep_resend_req (ENV *, int);
  */
 int
 __rep_resend_req(env, rereq)
@@ -2317,7 +2317,7 @@ __rep_resend_req(env, rereq)
 
 /*
  * __rep_check_doreq --
- * PUBLIC: int __rep_check_doreq __P((ENV *, REP *));
+ * PUBLIC: int __rep_check_doreq (ENV *, REP *);
  *
  * Check if we need to send another request.  If so, compare with
  * the request limits the user might have set.  This assumes the
@@ -2408,7 +2408,7 @@ __rep_skip_msg(env, rep, eid, rectype)
 
 /*
  * __rep_check_missing --
- * PUBLIC: int __rep_check_missing __P((ENV *, u_int32_t, DB_LSN *));
+ * PUBLIC: int __rep_check_missing (ENV *, u_int32_t, DB_LSN *);
  *
  * Check for and request any missing client information.
  */

@@ -13,7 +13,7 @@
 #include "dbinc/db_am.h"
 #include "dbinc/lock.h"
 
-static int __log_print_dbregister __P((ENV *, DBT *, DB_LOG *));
+static int __log_print_dbregister (ENV *, DBT *, DB_LOG *);
 
 /*
  * PUBLIC: int __log_print_record  __P((ENV *,

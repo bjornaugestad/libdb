@@ -14,7 +14,7 @@
  * printf --
  *
  * PUBLIC: #ifndef HAVE_PRINTF
- * PUBLIC: int printf __P((const char *, ...));
+ * PUBLIC: int printf (const char *, ...);
  * PUBLIC: #endif
  */
 #ifndef HAVE_PRINTF
@@ -52,7 +52,7 @@ printf(fmt, va_alist)
  * fprintf --
  *
  * PUBLIC: #ifndef HAVE_PRINTF
- * PUBLIC: int fprintf __P((FILE *, const char *, ...));
+ * PUBLIC: int fprintf (FILE *, const char *, ...);
  * PUBLIC: #endif
  */
 #ifndef HAVE_PRINTF
@@ -91,7 +91,7 @@ fprintf(fp, fmt, va_alist)
  * vfprintf --
  *
  * PUBLIC: #ifndef HAVE_PRINTF
- * PUBLIC: int vfprintf __P((FILE *, const char *, va_list));
+ * PUBLIC: int vfprintf (FILE *, const char *, va_list);
  * PUBLIC: #endif
  */
 #ifndef HAVE_PRINTF

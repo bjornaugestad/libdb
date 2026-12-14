@@ -13,17 +13,17 @@
 #include "dbinc/db_am.h"
 
 #ifdef HAVE_STATISTICS
-static int __mutex_print_all __P((ENV *, u_int32_t));
-static const char *__mutex_print_id __P((int));
-static int __mutex_print_stats __P((ENV *, u_int32_t));
-static void __mutex_print_summary __P((ENV *));
-static int __mutex_stat __P((ENV *, DB_MUTEX_STAT **, u_int32_t));
+static int __mutex_print_all (ENV *, u_int32_t);
+static const char *__mutex_print_id (int);
+static int __mutex_print_stats (ENV *, u_int32_t);
+static void __mutex_print_summary (ENV *);
+static int __mutex_stat (ENV *, DB_MUTEX_STAT **, u_int32_t);
 
 /*
  * __mutex_stat_pp --
  *	ENV->mutex_stat pre/post processing.
  *
- * PUBLIC: int __mutex_stat_pp __P((DB_ENV *, DB_MUTEX_STAT **, u_int32_t));
+ * PUBLIC: int __mutex_stat_pp (DB_ENV *, DB_MUTEX_STAT **, u_int32_t);
  */
 int
 __mutex_stat_pp(dbenv, statp, flags)
@@ -96,7 +96,7 @@ __mutex_stat(env, statp, flags)
  * __mutex_stat_print_pp --
  *	ENV->mutex_stat_print pre/post processing.
  *
- * PUBLIC: int __mutex_stat_print_pp __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int __mutex_stat_print_pp (DB_ENV *, u_int32_t);
  */
 int
 __mutex_stat_print_pp(dbenv, flags)
@@ -126,7 +126,7 @@ __mutex_stat_print_pp(dbenv, flags)
  * __mutex_stat_print
  *	ENV->mutex_stat_print method.
  *
- * PUBLIC: int __mutex_stat_print __P((ENV *, u_int32_t));
+ * PUBLIC: int __mutex_stat_print (ENV *, u_int32_t);
  */
 int
 __mutex_stat_print(env, flags)
@@ -355,7 +355,7 @@ __mutex_print_all(env, flags)
  *	single output line.
  *
  * PUBLIC: void __mutex_print_debug_single
- * PUBLIC:          __P((ENV *, const char *, db_mutex_t, u_int32_t));
+ * PUBLIC:          (ENV *, const char *, db_mutex_t, u_int32_t);
  */
 void
 __mutex_print_debug_single(env, tag, mutex, flags)
@@ -382,7 +382,7 @@ __mutex_print_debug_single(env, tag, mutex, flags)
  *	in the [] square brackets.
  *
  * PUBLIC: void __mutex_print_debug_stats
- * PUBLIC:          __P((ENV *, DB_MSGBUF *, db_mutex_t, u_int32_t));
+ * PUBLIC:          (ENV *, DB_MSGBUF *, db_mutex_t, u_int32_t);
  */
 void
 __mutex_print_debug_stats(env, mbp, mutex, flags)
@@ -525,7 +525,7 @@ __mutex_print_id(alloc_id)
  *	Return mutex statistics.
  *
  * PUBLIC: void __mutex_set_wait_info
- * PUBLIC:	__P((ENV *, db_mutex_t, uintmax_t *, uintmax_t *));
+ * PUBLIC:	(ENV *, db_mutex_t, uintmax_t *, uintmax_t *);
  */
 void
 __mutex_set_wait_info(env, mutex, waitp, nowaitp)
@@ -550,7 +550,7 @@ __mutex_set_wait_info(env, mutex, waitp, nowaitp)
  * __mutex_clear --
  *	Clear mutex statistics.
  *
- * PUBLIC: void __mutex_clear __P((ENV *, db_mutex_t));
+ * PUBLIC: void __mutex_clear (ENV *, db_mutex_t);
  */
 void
 __mutex_clear(env, mutex)

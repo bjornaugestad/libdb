@@ -28,7 +28,7 @@
  *	Recovery function for mkdir.
  *
  * PUBLIC: int ex_apprec_mkdir_recover
- * PUBLIC:   __P((DB_ENV *, DBT *, DB_LSN *, db_recops));
+ * PUBLIC:   (DB_ENV *, DBT *, DB_LSN *, db_recops);
  */
 int
 ex_apprec_mkdir_recover(dbenv, dbtp, lsnp, op)

@@ -16,7 +16,7 @@
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
 
-static int __qam_adjust_first __P((DB *, DBC *, QMETA *, db_recno_t));
+static int __qam_adjust_first (DB *, DBC *, QMETA *, db_recno_t);
 
 /*
  * LSNs in queue data pages are advisory.  They do not have to be accurate
@@ -81,7 +81,7 @@ out:	return (ret);
  *	Recovery function for incfirst.
  *
  * PUBLIC: int __qam_incfirst_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __qam_incfirst_recover(env, dbtp, lsnp, op, info)
@@ -176,7 +176,7 @@ out:	REC_CLOSE;
  *	Recovery function for mvptr.
  *
  * PUBLIC: int __qam_mvptr_recover
- * PUBLIC:    __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __qam_mvptr_recover(env, dbtp, lsnp, op, info)
@@ -309,7 +309,7 @@ out:	REC_CLOSE;
  *		Non-extent version or if there is no data (zero len).
  *
  * PUBLIC: int __qam_del_recover
- * PUBLIC:      __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:      (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __qam_del_recover(env, dbtp, lsnp, op, info)
@@ -430,7 +430,7 @@ out:	REC_CLOSE;
  *	Recovery function for del in an extent based queue.
  *
  * PUBLIC: int __qam_delext_recover
- * PUBLIC:      __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:      (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __qam_delext_recover(env, dbtp, lsnp, op, info)
@@ -557,7 +557,7 @@ out:	REC_CLOSE;
  *	Recovery function for add.
  *
  * PUBLIC: int __qam_add_recover
- * PUBLIC:      __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:      (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __qam_add_recover(env, dbtp, lsnp, op, info)

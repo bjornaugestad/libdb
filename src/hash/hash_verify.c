@@ -16,7 +16,7 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-static int __ham_dups_unsorted __P((DB *, u_int8_t *, u_int32_t));
+static int __ham_dups_unsorted (DB *, u_int8_t *, u_int32_t);
 static int __ham_vrfy_bucket __P((DB *, VRFY_DBINFO *, HMETA *, u_int32_t,
     u_int32_t));
 static int __ham_vrfy_item __P((DB *,
@@ -46,7 +46,7 @@ __ham_vrfy_meta(dbp, vdp, m, pgno, flags)
 	VRFY_PAGEINFO *pip;
 	int i, ret, t_ret, isbad;
 	u_int32_t pwr, mbucket;
-	u_int32_t (*hfunc) __P((DB *, const void *, u_int32_t));
+	u_int32_t (*hfunc) (DB *, const void *, u_int32_t);
 
 	env = dbp->env;
 	isbad = 0;
@@ -536,7 +536,7 @@ __ham_vrfy_bucket(dbp, vdp, m, bucket, flags)
 	int ret, t_ret, isbad, p;
 	db_pgno_t pgno, next_pgno;
 	DBC *cc;
-	u_int32_t (*hfunc) __P((DB *, const void *, u_int32_t));
+	u_int32_t (*hfunc) (DB *, const void *, u_int32_t);
 
 	env = dbp->env;
 	isbad = 0;
@@ -738,7 +738,7 @@ err:	if (cc != NULL && ((t_ret = __db_vrfy_ccclose(cc)) != 0) && ret == 0)
  *
  * PUBLIC: int __ham_vrfy_hashing __P((DBC *,
  * PUBLIC:     u_int32_t, HMETA *, u_int32_t, db_pgno_t, u_int32_t,
- * PUBLIC:     u_int32_t (*) __P((DB *, const void *, u_int32_t))));
+ * PUBLIC:     u_int32_t (*) (DB *, const void *, u_int32_t)));
  */
 int
 __ham_vrfy_hashing(dbc, nentries, m, thisbucket, pgno, flags, hfunc)
@@ -748,7 +748,7 @@ __ham_vrfy_hashing(dbc, nentries, m, thisbucket, pgno, flags, hfunc)
 	u_int32_t thisbucket;
 	db_pgno_t pgno;
 	u_int32_t flags;
-	u_int32_t (*hfunc) __P((DB *, const void *, u_int32_t));
+	u_int32_t (*hfunc) (DB *, const void *, u_int32_t);
 {
 	DB *dbp;
 	DBT dbt;
@@ -818,7 +818,7 @@ __ham_salvage(dbp, vdp, pgno, h, handle, callback, flags)
 	db_pgno_t pgno;
 	PAGE *h;
 	void *handle;
-	int (*callback) __P((void *, const void *));
+	int (*callback) (void *, const void *);
 	u_int32_t flags;
 {
 	DBT dbt, key_dbt, unkdbt;
@@ -1129,7 +1129,7 @@ __ham_dups_unsorted(dbp, buf, len)
 {
 	DBT a, b;
 	db_indx_t offset, dlen;
-	int (*func) __P((DB *, const DBT *, const DBT *));
+	int (*func) (DB *, const DBT *, const DBT *);
 
 	memset(&a, 0, sizeof(DBT));
 	memset(&b, 0, sizeof(DBT));

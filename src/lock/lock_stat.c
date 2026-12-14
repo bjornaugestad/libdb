@@ -16,19 +16,19 @@
 
 #ifdef HAVE_STATISTICS
 static int  __lock_dump_locker
-		__P((ENV *, DB_MSGBUF *, DB_LOCKTAB *, DB_LOCKER *));
+		(ENV *, DB_MSGBUF *, DB_LOCKTAB *, DB_LOCKER *);
 static int  __lock_dump_object
-		__P((DB_LOCKTAB *, DB_MSGBUF *, DB_LOCKOBJ *, int));
-static int  __lock_print_all __P((ENV *, u_int32_t));
-static int  __lock_print_stats __P((ENV *, u_int32_t));
-static void __lock_print_header __P((ENV *));
-static int  __lock_stat __P((ENV *, DB_LOCK_STAT **, u_int32_t));
+		(DB_LOCKTAB *, DB_MSGBUF *, DB_LOCKOBJ *, int);
+static int  __lock_print_all (ENV *, u_int32_t);
+static int  __lock_print_stats (ENV *, u_int32_t);
+static void __lock_print_header (ENV *);
+static int  __lock_stat (ENV *, DB_LOCK_STAT **, u_int32_t);
 
 /*
  * __lock_stat_pp --
  *	ENV->lock_stat pre/post processing.
  *
- * PUBLIC: int __lock_stat_pp __P((DB_ENV *, DB_LOCK_STAT **, u_int32_t));
+ * PUBLIC: int __lock_stat_pp (DB_ENV *, DB_LOCK_STAT **, u_int32_t);
  */
 int
 __lock_stat_pp(dbenv, statp, flags)
@@ -230,7 +230,7 @@ __lock_stat(env, statp, flags)
  * __lock_stat_print_pp --
  *	ENV->lock_stat_print pre/post processing.
  *
- * PUBLIC: int __lock_stat_print_pp __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int __lock_stat_print_pp (DB_ENV *, u_int32_t);
  */
 int
 __lock_stat_print_pp(dbenv, flags)
@@ -263,7 +263,7 @@ __lock_stat_print_pp(dbenv, flags)
  * __lock_stat_print --
  *	ENV->lock_stat_print method.
  *
- * PUBLIC: int  __lock_stat_print __P((ENV *, u_int32_t));
+ * PUBLIC: int  __lock_stat_print (ENV *, u_int32_t);
  */
 int
 __lock_stat_print(env, flags)
@@ -728,7 +728,7 @@ __lock_print_header(env)
  *	Print one lock.  Resolves the file name itself, taking mtx_filelist.
  *
  * PUBLIC: void __lock_printlock
- * PUBLIC:     __P((DB_LOCKTAB *, DB_MSGBUF *mbp, struct __db_lock *, int));
+ * PUBLIC:     (DB_LOCKTAB *, DB_MSGBUF *mbp, struct __db_lock *, int);
  */
 void
 __lock_printlock(lt, mbp, lp, ispgno)
@@ -757,7 +757,7 @@ __lock_printlock(lt, mbp, lp, ispgno)
  *	is not taken again underneath.
  *
  * PUBLIC: void __lock_printlock_fl
- * PUBLIC:     __P((DB_LOCKTAB *, DB_MSGBUF *mbp, struct __db_lock *, int, int));
+ * PUBLIC:     (DB_LOCKTAB *, DB_MSGBUF *mbp, struct __db_lock *, int, int);
  */
 void
 __lock_printlock_fl(lt, mbp, lp, ispgno, fl_locked)

@@ -17,22 +17,22 @@
 #include "dbinc/txn.h"
 
 #ifdef HAVE_STATISTICS
-static int   __env_print_all __P((ENV *, u_int32_t));
-static int   __env_print_dbenv_all __P((ENV *, u_int32_t));
-static int   __env_print_env_all __P((ENV *, u_int32_t));
-static int   __env_print_fh __P((ENV *));
-static int   __env_print_stats __P((ENV *, u_int32_t));
-static int   __env_print_thread __P((ENV *));
-static int   __env_stat_print __P((ENV *, u_int32_t));
-static char *__env_thread_state_print __P((DB_THREAD_STATE));
+static int   __env_print_all (ENV *, u_int32_t);
+static int   __env_print_dbenv_all (ENV *, u_int32_t);
+static int   __env_print_env_all (ENV *, u_int32_t);
+static int   __env_print_fh (ENV *);
+static int   __env_print_stats (ENV *, u_int32_t);
+static int   __env_print_thread (ENV *);
+static int   __env_stat_print (ENV *, u_int32_t);
+static char *__env_thread_state_print (DB_THREAD_STATE);
 static const char *
-	     __reg_type __P((reg_type_t));
+	     __reg_type (reg_type_t);
 
 /*
  * __env_stat_print_pp --
  *	ENV->stat_print pre/post processor.
  *
- * PUBLIC: int __env_stat_print_pp __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int __env_stat_print_pp (DB_ENV *, u_int32_t);
  */
 int
 __env_stat_print_pp(dbenv, flags)
@@ -609,7 +609,7 @@ __env_print_fh(env)
  * __db_print_fh --
  *	Print out a file handle.
  *
- * PUBLIC: void __db_print_fh __P((ENV *, const char *, DB_FH *, u_int32_t));
+ * PUBLIC: void __db_print_fh (ENV *, const char *, DB_FH *, u_int32_t);
  */
 void
 __db_print_fh(env, tag, fh, flags)
@@ -653,7 +653,7 @@ __db_print_fh(env, tag, fh, flags)
  * __db_print_fileid --
  *	Print out a file ID.
  *
- * PUBLIC: void __db_print_fileid __P((ENV *, u_int8_t *, const char *));
+ * PUBLIC: void __db_print_fileid (ENV *, u_int8_t *, const char *);
  */
 void
 __db_print_fileid(env, id, suffix)
@@ -700,7 +700,7 @@ __db_print_fileid(env, id, suffix)
  *	pass that as max instead of 0.
  *
  * PUBLIC: void __db_util_pct
- * PUBLIC:     __P((ENV *, const char *, u_long, u_long));
+ * PUBLIC:     (ENV *, const char *, u_long, u_long);
  */
 void
 __db_util_pct(env, msg, inuse, max)
@@ -727,7 +727,7 @@ __db_util_pct(env, msg, inuse, max)
  * __db_dl --
  *	Display a big value.
  *
- * PUBLIC: void __db_dl __P((ENV *, const char *, u_long));
+ * PUBLIC: void __db_dl (ENV *, const char *, u_long);
  */
 void
 __db_dl(env, msg, value)
@@ -759,7 +759,7 @@ __db_dl(env, msg, value)
  *	of the list, and a latch nobody else shares is not tagged at all.
  *
  * PUBLIC: const char *__env_regenv_tag
- * PUBLIC:     __P((ENV *, db_mutex_t, char *, size_t));
+ * PUBLIC:     (ENV *, db_mutex_t, char *, size_t);
  */
 const char *
 __env_regenv_tag(env, mutex, buf, len)
@@ -790,7 +790,7 @@ __env_regenv_tag(env, mutex, buf, len)
  *	Display a big value, and related percentage.
  *
  * PUBLIC: void __db_dl_pct
- * PUBLIC:          __P((ENV *, const char *, u_long, int, const char *));
+ * PUBLIC:          (ENV *, const char *, u_long, int, const char *);
  */
 void
 __db_dl_pct(env, msg, value, pct, tag)
@@ -825,7 +825,7 @@ __db_dl_pct(env, msg, value, pct, tag)
  *	Display a big number of bytes.
  *
  * PUBLIC: void __db_dlbytes
- * PUBLIC:     __P((ENV *, const char *, u_long, u_long, u_long));
+ * PUBLIC:     (ENV *, const char *, u_long, u_long, u_long);
  */
 void
 __db_dlbytes(env, msg, gbytes, mbytes, bytes)
@@ -879,7 +879,7 @@ __db_dlbytes(env, msg, gbytes, mbytes, bytes)
  *	Print out underlying shared region information.
  *
  * PUBLIC: void __db_print_reginfo
- * PUBLIC:     __P((ENV *, REGINFO *, const char *, u_int32_t));
+ * PUBLIC:     (ENV *, REGINFO *, const char *, u_int32_t);
  */
 void
 __db_print_reginfo(env, infop, s, flags)
@@ -944,7 +944,7 @@ __reg_type(t)
  * __db_stat_not_built --
  *	Common error routine when library not built with statistics.
  *
- * PUBLIC: int __db_stat_not_built __P((ENV *));
+ * PUBLIC: int __db_stat_not_built (ENV *);
  */
 int
 __db_stat_not_built(env)

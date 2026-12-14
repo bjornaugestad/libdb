@@ -730,7 +730,7 @@ static const u32 rcon[] = {
 /*
  * __db_rijndaelKeySetupEnc --
  *
- * PUBLIC: int __db_rijndaelKeySetupEnc __P((u32 *, const u8 *, int));
+ * PUBLIC: int __db_rijndaelKeySetupEnc (u32 *, const u8 *, int);
  */
 int
 __db_rijndaelKeySetupEnc(rk, cipherKey, keyBits)
@@ -826,7 +826,7 @@ __db_rijndaelKeySetupEnc(rk, cipherKey, keyBits)
 /*
  * __db_rijndaelKeySetupDec --
  *
- * PUBLIC: int __db_rijndaelKeySetupDec __P((u32 *, const u8 *, int));
+ * PUBLIC: int __db_rijndaelKeySetupDec (u32 *, const u8 *, int);
  */
 int
 __db_rijndaelKeySetupDec(rk, cipherKey, keyBits)
@@ -876,7 +876,7 @@ __db_rijndaelKeySetupDec(rk, cipherKey, keyBits)
 /*
  * __db_rijndaelEncrypt --
  *
- * PUBLIC: void __db_rijndaelEncrypt __P((u32 *, int, const u8 *, u8 *));
+ * PUBLIC: void __db_rijndaelEncrypt (u32 *, int, const u8 *, u8 *);
  */
 void
 __db_rijndaelEncrypt(rk, Nr, pt, ct)
@@ -1068,7 +1068,7 @@ __db_rijndaelEncrypt(rk, Nr, pt, ct)
 /*
  * __db_rijndaelDecrypt --
  *
- * PUBLIC: void __db_rijndaelDecrypt __P((u32 *, int, const u8 *, u8 *));
+ * PUBLIC: void __db_rijndaelDecrypt (u32 *, int, const u8 *, u8 *);
  */
 void
 __db_rijndaelDecrypt(rk, Nr, ct, pt)
@@ -1262,7 +1262,7 @@ __db_rijndaelDecrypt(rk, Nr, ct, pt)
 /*
  * __db_rijndaelEncryptRound --
  *
- * PUBLIC: void __db_rijndaelEncryptRound __P((const u32 *, int, u8 *, int));
+ * PUBLIC: void __db_rijndaelEncryptRound (const u32 *, int, u8 *, int);
  */
 void
 __db_rijndaelEncryptRound(rk, Nr, pt, ct)
@@ -1366,7 +1366,7 @@ __db_rijndaelEncryptRound(rk, Nr, pt, ct)
 /*
  * __db_rijndaelDecryptRound --
  *
- * PUBLIC: void __db_rijndaelDecryptRound __P((const u32 *, int, u8 *, int));
+ * PUBLIC: void __db_rijndaelDecryptRound (const u32 *, int, u8 *, int);
  */
 void
 __db_rijndaelDecryptRound(rk, Nr, pt, ct)

@@ -756,7 +756,7 @@ next_hb:		if (bhp != NULL) {
  * __memp_free --
  *	Free some space from a cache region.
  *
- * PUBLIC: void __memp_free __P((REGINFO *, void *));
+ * PUBLIC: void __memp_free (REGINFO *, void *);
  */
 void
 __memp_free(infop, buf)
@@ -797,7 +797,7 @@ __memp_free(infop, buf)
  *	frozen, or momentarily latched by another thread) is simply skipped;
  *	it will be revisited at the next checkpoint or by eviction.
  *
- * PUBLIC: int __memp_purge_obsolete __P((ENV *));
+ * PUBLIC: int __memp_purge_obsolete (ENV *);
  */
 int
 __memp_purge_obsolete(env)
@@ -965,7 +965,7 @@ retry_bucket:			MUTEX_LOCK(env, hp->mtx_hash);
  *	blocked eviction.  DB_ENV->set_isalive is what buys the improvement, and
  *	that is already the documented requirement for failchk.
  *
- * PUBLIC: int __memp_bh_pinned __P((ENV *, REGINFO *, BH *));
+ * PUBLIC: int __memp_bh_pinned (ENV *, REGINFO *, BH *);
  */
 int
 __memp_bh_pinned(env, infop, bhp)

@@ -99,10 +99,10 @@ struct __db_hoff_stats {
  * shared by every build, so an unconditional prototype there would appear in
  * stock builds for functions that do not exist in them.
  */
-void __db_hoff_init __P((void));
-void __db_hoff_wait __P((u_int32_t, u_int32_t, u_int32_t, u_int32_t));
-void __db_hoff_round __P((u_int32_t, u_int32_t, u_int32_t, u_int32_t));
-void __db_hoff_dump __P((const char *));
+void __db_hoff_init (void);
+void __db_hoff_wait (u_int32_t, u_int32_t, u_int32_t, u_int32_t);
+void __db_hoff_round (u_int32_t, u_int32_t, u_int32_t, u_int32_t);
+void __db_hoff_dump (const char *);
 
 #define	DB_HOFF_DECL_WAIT						\
 	db_timespec __hoff_t0, __hoff_t1, __hoff_t2;			\

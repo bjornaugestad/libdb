@@ -91,29 +91,29 @@ struct msginfo {
 	int count;
 };
 
-typedef int (*PRED) __P((void *));
+typedef int (*PRED) (void *);
 
-static int await_condition __P((PRED, void *, long));
-static int check_dbt_string __P((DBT *, const char *));
-static void clear_rpt __P((DB_ENV *));
-static void clear_rpt_int __P((struct report *));
-static int env_done __P((void *));
-static struct report *get_rpt __P((const DB_ENV *));
-static int fortify __P((DB_ENV *, struct channel_test_globals *));
-static int get_avail_ports __P((u_int *, int));
-static int has_msgs __P((void *));
-static void msg_disp __P((DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t));
-static void msg_disp2 __P((DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t));
-static void msg_disp3 __P((DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t));
-static void msg_disp4 __P((DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t));
-static void msg_disp5 __P((DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t));
-static int mystrcmp __P((char *, const char *));
-static void notify __P((DB_ENV *, u_int32_t, void *));
-static int is_started __P((void *));
-static void td __P((DB_ENV *));
-static void test_data_init __P((DBT *, char *));
-static void test_zeroes __P((DB_CHANNEL *, DB_ENV *, CuTest *));
-static int two_done __P((void *));
+static int await_condition (PRED, void *, long);
+static int check_dbt_string (DBT *, const char *);
+static void clear_rpt (DB_ENV *);
+static void clear_rpt_int (struct report *);
+static int env_done (void *);
+static struct report *get_rpt (const DB_ENV *);
+static int fortify (DB_ENV *, struct channel_test_globals *);
+static int get_avail_ports (u_int *, int);
+static int has_msgs (void *);
+static void msg_disp (DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t);
+static void msg_disp2 (DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t);
+static void msg_disp3 (DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t);
+static void msg_disp4 (DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t);
+static void msg_disp5 (DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t);
+static int mystrcmp (char *, const char *);
+static void notify (DB_ENV *, u_int32_t, void *);
+static int is_started (void *);
+static void td (DB_ENV *);
+static void test_data_init (DBT *, char *);
+static void test_zeroes (DB_CHANNEL *, DB_ENV *, CuTest *);
+static int two_done (void *);
 
 #define	LOCK_MUTEX(m) do {		      \
 	int __ret; \

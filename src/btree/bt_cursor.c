@@ -14,28 +14,28 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-static int  __bam_bulk __P((DBC *, DBT *, u_int32_t));
-static int  __bamc_close __P((DBC *, db_pgno_t, int *));
-static int  __bamc_del __P((DBC *, u_int32_t));
-static int  __bamc_destroy __P((DBC *));
-static int  __bamc_get __P((DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *));
-static int  __bamc_getstack __P((DBC *));
-static int  __bamc_next __P((DBC *, int, int));
-static int  __bamc_physdel __P((DBC *));
-static int  __bamc_prev __P((DBC *));
-static int  __bamc_put __P((DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *));
+static int  __bam_bulk (DBC *, DBT *, u_int32_t);
+static int  __bamc_close (DBC *, db_pgno_t, int *);
+static int  __bamc_del (DBC *, u_int32_t);
+static int  __bamc_destroy (DBC *);
+static int  __bamc_get (DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *);
+static int  __bamc_getstack (DBC *);
+static int  __bamc_next (DBC *, int, int);
+static int  __bamc_physdel (DBC *);
+static int  __bamc_prev (DBC *);
+static int  __bamc_put (DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *);
 static int  __bamc_search __P((DBC *,
 		db_pgno_t, const DBT *, u_int32_t, int *));
-static int  __bamc_writelock __P((DBC *));
-static int  __bam_getboth_finddatum __P((DBC *, DBT *, u_int32_t));
-static int  __bam_getbothc __P((DBC *, DBT *));
-static int  __bam_get_prev __P((DBC *));
-static int  __bam_isopd __P((DBC *, db_pgno_t *));
-static int  __bam_dup_alldeleted __P((DBC *, DBT *, int *));
-static int  __bam_dup_rekey __P((DBC *, DBT *));
-static int  __bam_rekey_slot __P((DBC *, DBT *));
+static int  __bamc_writelock (DBC *);
+static int  __bam_getboth_finddatum (DBC *, DBT *, u_int32_t);
+static int  __bam_getbothc (DBC *, DBT *);
+static int  __bam_get_prev (DBC *);
+static int  __bam_isopd (DBC *, db_pgno_t *);
+static int  __bam_dup_alldeleted (DBC *, DBT *, int *);
+static int  __bam_dup_rekey (DBC *, DBT *);
+static int  __bam_rekey_slot (DBC *, DBT *);
 #ifdef HAVE_COMPRESSION
-static int  __bam_getlte __P((DBC *, DBT *, DBT *));
+static int  __bam_getlte (DBC *, DBT *, DBT *);
 #endif
 
 /*
@@ -184,7 +184,7 @@ static int  __bam_getlte __P((DBC *, DBT *, DBT *));
  * __bamc_init --
  *	Initialize the access private portion of a cursor
  *
- * PUBLIC: int __bamc_init __P((DBC *, DBTYPE));
+ * PUBLIC: int __bamc_init (DBC *, DBTYPE);
  */
 int
 __bamc_init(dbc, dbtype)
@@ -251,7 +251,7 @@ __bamc_init(dbc, dbtype)
  * __bamc_refresh
  *	Set things up properly for cursor re-use.
  *
- * PUBLIC: int __bamc_refresh __P((DBC *));
+ * PUBLIC: int __bamc_refresh (DBC *);
  */
 int
 __bamc_refresh(dbc)
@@ -651,7 +651,7 @@ done:	/*
  * It only distinguishes cursors pointing to deleted and undeleted items at
  * the same location.
  *
- * PUBLIC: int __bamc_cmp __P((DBC *, DBC *, int *));
+ * PUBLIC: int __bamc_cmp (DBC *, DBC *, int *);
  */
 int
 __bamc_cmp(dbc, other_dbc, result)
@@ -712,7 +712,7 @@ __bamc_destroy(dbc)
  * __bamc_count --
  *	Return a count of on and off-page duplicates.
  *
- * PUBLIC: int __bamc_count __P((DBC *, db_recno_t *));
+ * PUBLIC: int __bamc_count (DBC *, db_recno_t *);
  */
 int
 __bamc_count(dbc, recnop)
@@ -903,7 +903,7 @@ err:	/*
  *	Duplicate a btree cursor, such that the new one holds appropriate
  *	locks for the position of the original.
  *
- * PUBLIC: int __bamc_dup __P((DBC *, DBC *, u_int32_t));
+ * PUBLIC: int __bamc_dup (DBC *, DBC *, u_int32_t);
  */
 int
 __bamc_dup(orig_dbc, new_dbc, flags)
@@ -1537,7 +1537,7 @@ get_space:
  *	Dump overflow record into the buffer.
  *	The space requirements have already been checked.
  * PUBLIC: int __bam_bulk_overflow
- * PUBLIC:    __P((DBC *, u_int32_t, db_pgno_t, u_int8_t *));
+ * PUBLIC:    (DBC *, u_int32_t, db_pgno_t, u_int8_t *);
  */
 int
 __bam_bulk_overflow(dbc, len, pgno, dp)
@@ -2420,7 +2420,7 @@ done:	/*
  * __bamc_rget --
  *	Return the record number for a cursor.
  *
- * PUBLIC: int __bamc_rget __P((DBC *, DBT *));
+ * PUBLIC: int __bamc_rget (DBC *, DBT *);
  */
 int
 __bamc_rget(dbc, data)
@@ -3415,7 +3415,7 @@ __bam_rekey_slot(dbc, key)
 /*
  * __bam_opd_exists --
  *	Return if the current position has any data.
- * PUBLIC: int  __bam_opd_exists __P((DBC *, db_pgno_t));
+ * PUBLIC: int  __bam_opd_exists (DBC *, db_pgno_t);
  */
 int
 __bam_opd_exists(dbc, pgno)

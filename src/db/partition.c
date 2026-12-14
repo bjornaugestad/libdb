@@ -23,17 +23,17 @@
 
 static int __part_rr __P((DB *, DB_THREAD_INFO *, DB_TXN *,
 	       const char *, const char *, const char *, u_int32_t));
-static int __partc_close __P((DBC *, db_pgno_t, int *));
-static int __partc_del __P((DBC*, u_int32_t));
-static int __partc_destroy __P((DBC*));
-static int __partc_get_pp __P((DBC*, DBT *, DBT *, u_int32_t));
-static int __partc_put __P((DBC*, DBT *, DBT *, u_int32_t, db_pgno_t *));
-static int __partc_writelock __P((DBC*));
+static int __partc_close (DBC *, db_pgno_t, int *);
+static int __partc_del (DBC*, u_int32_t);
+static int __partc_destroy (DBC*);
+static int __partc_get_pp (DBC*, DBT *, DBT *, u_int32_t);
+static int __partc_put (DBC*, DBT *, DBT *, u_int32_t, db_pgno_t *);
+static int __partc_writelock (DBC*);
 static int __partition_chk_meta __P((DB *,
 		DB_THREAD_INFO *, DB_TXN *, u_int32_t));
 static int __partition_setup_keys __P((DBC *,
 		DB_PARTITION *, DBMETA *, u_int32_t));
-static int __part_key_cmp __P((const void *, const void *));
+static int __part_key_cmp (const void *, const void *);
 static inline void __part_search __P((DB *,
 		DB_PARTITION *, DBT *, u_int32_t *));
 
@@ -70,7 +70,7 @@ static inline void __part_search(dbp, part, key, part_idp)
 {
 	db_indx_t base, indx, limit;
 	int cmp;
-	int (*func) __P((DB *, const DBT *, const DBT *));
+	int (*func) (DB *, const DBT *, const DBT *);
 
 	DB_ASSERT(dbp->env, part->nparts != 0);
 	COMPQUIET(cmp, 0);
@@ -97,7 +97,7 @@ static inline void __part_search(dbp, part, key, part_idp)
  * Called when the meta data page is read in during database open or
  * when partition keys or a callback are set.
  *
- * PUBLIC: int __partition_init __P((DB *, u_int32_t));
+ * PUBLIC: int __partition_init (DB *, u_int32_t);
  */
 int
 __partition_init(dbp, flags)
@@ -189,7 +189,7 @@ bad:		__db_errx(env, DB_STR("0648",
  * __partition_set_dirs --
  *	Set the directories for creating the partition databases.
  * They must be in the environment.
- * PUBLIC: int __partition_set_dirs __P((DB *, const char **));
+ * PUBLIC: int __partition_set_dirs (DB *, const char **);
  */
 int
 __partition_set_dirs(dbp, dirp)
@@ -505,7 +505,7 @@ err:	/* Put the metadata page back. */
 struct key_sort {
 	DB *dbp;
 	DBT *key;
-	int (*compare) __P((DB *, const DBT *, const DBT *));
+	int (*compare) (DB *, const DBT *, const DBT *);
 };
 
 static int __part_key_cmp(a, b)
@@ -537,7 +537,7 @@ __partition_setup_keys(dbc, part, meta, flags)
 	u_int8_t *dd;
 	struct key_sort *ks;
 	int have_keys, ret;
-	int (*compare) __P((DB *, const DBT *, const DBT *));
+	int (*compare) (DB *, const DBT *, const DBT *);
 	void *dp;
 
 	COMPQUIET(dd, NULL);
@@ -718,7 +718,7 @@ __partition_get_callback(dbp, parts, callback)
 /*
  * __partition_get_keys --
  *	Get partition keys.
- * PUBLIC: int __partition_get_keys __P((DB *, u_int32_t *, DBT **));
+ * PUBLIC: int __partition_get_keys (DB *, u_int32_t *, DBT **);
  */
 int
 __partition_get_keys(dbp, parts, keys)
@@ -743,7 +743,7 @@ __partition_get_keys(dbp, parts, keys)
 /*
  * __partition_get_dirs --
  *	Get partition dirs.
- * PUBLIC: int __partition_get_dirs __P((DB *, const char ***));
+ * PUBLIC: int __partition_get_dirs (DB *, const char ***);
  */
 int
 __partition_get_dirs(dbp, dirpp)
@@ -787,7 +787,7 @@ __partition_get_dirs(dbp, dirpp)
  * __partc_init --
  *	Initialize the access private portion of a cursor
  *
- * PUBLIC: int __partc_init __P((DBC *));
+ * PUBLIC: int __partc_init (DBC *);
  */
 int
 __partc_init(dbc)
@@ -869,7 +869,7 @@ __partc_get_pp(dbc, key, data, flags)
  * __partition_get --
  *	cursor get opeartion on a partitioned database.
  *
- * PUBLIC: int __partc_get __P((DBC*, DBT *, DBT *, u_int32_t));
+ * PUBLIC: int __partc_get (DBC*, DBT *, DBT *, u_int32_t);
  */
 int
 __partc_get(dbc, key, data, flags)
@@ -1159,7 +1159,7 @@ __partc_destroy(dbc)
  * __partition_close
  *	Close a partitioned database.
  *
- * PUBLIC: int __partition_close __P((DB *, DB_TXN *, u_int32_t));
+ * PUBLIC: int __partition_close (DB *, DB_TXN *, u_int32_t);
  */
 int
 __partition_close(dbp, txn, flags)
@@ -1200,7 +1200,7 @@ __partition_close(dbp, txn, flags)
  * __partition_sync
  *	Sync a partitioned database.
  *
- * PUBLIC: int __partition_sync __P((DB *));
+ * PUBLIC: int __partition_sync (DB *);
  */
 int
 __partition_sync(dbp)
@@ -1231,7 +1231,7 @@ __partition_sync(dbp)
  * __partition_stat
  *	Stat a partitioned database.
  *
- * PUBLIC: int __partition_stat __P((DBC *, void *, u_int32_t));
+ * PUBLIC: int __partition_stat (DBC *, void *, u_int32_t);
  */
 int
 __partition_stat(dbc, spp, flags)
@@ -1333,7 +1333,7 @@ err:
  * __part_truncate --
  *	Truncate a database.
  *
- * PUBLIC: int __part_truncate __P((DBC *, u_int32_t *));
+ * PUBLIC: int __part_truncate (DBC *, u_int32_t *);
  */
 int
 __part_truncate(dbc, countp)
@@ -1430,7 +1430,7 @@ __part_compact(dbp, ip, txn, start, stop, c_data, flags, end)
  * __part_lsn_reset --
  *	reset the lsns on each partition.
  *
- * PUBLIC: int __part_lsn_reset __P((DB *, DB_THREAD_INFO *));
+ * PUBLIC: int __part_lsn_reset (DB *, DB_THREAD_INFO *);
  */
 int
 __part_lsn_reset(dbp, ip)
@@ -1457,7 +1457,7 @@ __part_lsn_reset(dbp, ip)
  *	reset the fileid on each partition.
  *
  * PUBLIC: int __part_fileid_reset
- * PUBLIC:	 __P((ENV *, DB_THREAD_INFO *, const char *, u_int32_t, int));
+ * PUBLIC:	 (ENV *, DB_THREAD_INFO *, const char *, u_int32_t, int);
  */
 int
 __part_fileid_reset(env, ip, fname, nparts, encrypted)
@@ -1501,7 +1501,7 @@ __part_fileid_reset(env, ip, fname, nparts, encrypted)
  * __part_key_range --
  *	Return proportion of keys relative to given key.
  *
- * PUBLIC: int __part_key_range __P((DBC *, DBT *, DB_KEY_RANGE *, u_int32_t));
+ * PUBLIC: int __part_key_range (DBC *, DBT *, DB_KEY_RANGE *, u_int32_t);
  */
 int
 __part_key_range(dbc, dbt, kp, flags)
@@ -1807,7 +1807,7 @@ __part_verify(dbp, vdp, fname, handle, callback, flags)
 	VRFY_DBINFO *vdp;
 	const char *fname;
 	void *handle;
-	int (*callback) __P((void *, const void *));
+	int (*callback) (void *, const void *);
 	u_int32_t flags;
 {
 	BINTERNAL *lp, *rp;
@@ -1911,7 +1911,7 @@ err:	if (lp != NULL)
 /*
  * __part_testdocopy -- copy all partitions for testing purposes.
  *
- * PUBLIC: int __part_testdocopy __P((DB *, const char *));
+ * PUBLIC: int __part_testdocopy (DB *, const char *);
  */
 int
 __part_testdocopy(dbp, name)
@@ -1940,7 +1940,7 @@ __part_testdocopy(dbp, name)
  * __db_nopartition --
  *	Error when a Berkeley DB build doesn't include partitioning.
  *
- * PUBLIC: int __db_no_partition __P((ENV *));
+ * PUBLIC: int __db_no_partition (ENV *);
  */
 int
 __db_no_partition(env)
@@ -1994,7 +1994,7 @@ __partition_get_callback(dbp, parts, callback)
 /*
  * __partition_get_dirs --
  *	Get partition dirs.
- * PUBLIC: int __partition_get_dirs __P((DB *, const char ***));
+ * PUBLIC: int __partition_get_dirs (DB *, const char ***);
  */
 int
 __partition_get_dirs(dbp, dirpp)
@@ -2008,7 +2008,7 @@ __partition_get_dirs(dbp, dirpp)
 /*
  * __partition_get_keys --
  *	Get partition keys.
- * PUBLIC: int __partition_get_keys __P((DB *, u_int32_t *, DBT **));
+ * PUBLIC: int __partition_get_keys (DB *, u_int32_t *, DBT **);
  */
 int
 __partition_get_keys(dbp, parts, keys)
@@ -2027,7 +2027,7 @@ __partition_get_keys(dbp, parts, keys)
  * Called when the meta data page is read in during database open or
  * when partition keys or a callback are set.
  *
- * PUBLIC: int __partition_init __P((DB *, u_int32_t));
+ * PUBLIC: int __partition_init (DB *, u_int32_t);
  */
 int
 __partition_init(dbp, flags)
@@ -2043,7 +2043,7 @@ __partition_init(dbp, flags)
  *	reset the fileid on each partition.
  *
  * PUBLIC: int __part_fileid_reset
- * PUBLIC:	 __P((ENV *, DB_THREAD_INFO *, const char *, u_int32_t, int));
+ * PUBLIC:	 (ENV *, DB_THREAD_INFO *, const char *, u_int32_t, int);
  */
 int
 __part_fileid_reset(env, ip, fname, nparts, encrypted)
@@ -2064,7 +2064,7 @@ __part_fileid_reset(env, ip, fname, nparts, encrypted)
  * __partition_set_dirs --
  *	Set the directories for creating the partition databases.
  * They must be in the environment.
- * PUBLIC: int __partition_set_dirs __P((DB *, const char **));
+ * PUBLIC: int __partition_set_dirs (DB *, const char **);
  */
 int
 __partition_set_dirs(dbp, dirp)

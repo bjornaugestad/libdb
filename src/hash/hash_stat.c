@@ -15,13 +15,13 @@
 #include "dbinc/mp.h"
 
 #ifdef HAVE_STATISTICS
-static int __ham_stat_callback __P((DBC *, PAGE *, void *, int *));
+static int __ham_stat_callback (DBC *, PAGE *, void *, int *);
 
 /*
  * __ham_stat --
  *	Gather/print the hash statistics
  *
- * PUBLIC: int __ham_stat __P((DBC *, void *, u_int32_t));
+ * PUBLIC: int __ham_stat (DBC *, void *, u_int32_t);
  */
 int
 __ham_stat(dbc, spp, flags)
@@ -126,7 +126,7 @@ err:	if (sp != NULL)
  * __ham_stat_print --
  *	Display hash statistics.
  *
- * PUBLIC: int __ham_stat_print __P((DBC *, u_int32_t));
+ * PUBLIC: int __ham_stat_print (DBC *, u_int32_t);
  */
 int
 __ham_stat_print(dbc, flags)
@@ -312,7 +312,7 @@ __ham_stat_callback(dbc, pagep, cookie, putp)
  * __ham_print_cursor --
  *	Display the current cursor.
  *
- * PUBLIC: void __ham_print_cursor __P((DBC *));
+ * PUBLIC: void __ham_print_cursor (DBC *);
  */
 void
 __ham_print_cursor(dbc)
@@ -373,7 +373,7 @@ int
 __ham_traverse(dbc, mode, callback, cookie, look_past_max)
 	DBC *dbc;
 	db_lockmode_t mode;
-	int (*callback) __P((DBC *, PAGE *, void *, int *));
+	int (*callback) (DBC *, PAGE *, void *, int *);
 	void *cookie;
 	int look_past_max;
 {

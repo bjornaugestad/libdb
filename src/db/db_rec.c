@@ -29,7 +29,7 @@ static int __db_pg_free_recover_42_int __P((ENV *, DB_THREAD_INFO *,
 
 /*
  * PUBLIC: int __db_addrem_recover
- * PUBLIC:    __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
  *
  * This log message is generated whenever we add or remove a duplicate
  * to/from a duplicate page.  On recover, we just do the opposite.
@@ -126,7 +126,7 @@ out:	if (pagep != NULL)
 
 /*
  * PUBLIC: int __db_addrem_42_recover
- * PUBLIC:    __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
  *
  * This log message is generated whenever we add or remove a duplicate
  * to/from a duplicate page.  On recover, we just do the opposite.
@@ -200,7 +200,7 @@ out:	if (pagep != NULL)
 
 /*
  * PUBLIC: int __db_big_recover
- * PUBLIC:     __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:     (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __db_big_recover(env, dbtp, lsnp, op, info)
@@ -358,7 +358,7 @@ out:	if (pagep != NULL)
 
 /*
  * PUBLIC: int __db_big_42_recover
- * PUBLIC:     __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:     (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __db_big_42_recover(env, dbtp, lsnp, op, info)
@@ -516,7 +516,7 @@ out:	if (pagep != NULL)
  *	Recovery function for __db_ovref().
  *
  * PUBLIC: int __db_ovref_recover
- * PUBLIC:     __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:     (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __db_ovref_recover(env, dbtp, lsnp, op, info)
@@ -654,7 +654,7 @@ out:	if (pagep != NULL)
  *	Recovery function for pg_alloc.
  *
  * PUBLIC: int __db_pg_alloc_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __db_pg_alloc_recover(env, dbtp, lsnp, op, info)
@@ -1114,7 +1114,7 @@ out:	if (pagep != NULL)
  *	Recovery function for pg_free.
  *
  * PUBLIC: int __db_pg_free_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __db_pg_free_recover(env, dbtp, lsnp, op, info)
@@ -1149,7 +1149,7 @@ out:
  *	Recovery function for pg_freedata.
  *
  * PUBLIC: int __db_pg_freedata_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __db_pg_freedata_recover(env, dbtp, lsnp, op, info)
@@ -1227,7 +1227,7 @@ __db_cksum_recover(env, dbtp, lsnp, op, info)
  *	Recovery function to reinit pages after truncation.
  *
  * PUBLIC: int __db_pg_init_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __db_pg_init_recover(env, dbtp, lsnp, op, info)
@@ -1310,7 +1310,7 @@ out:
  *	Recovery function for pg_trunc.
  *
  * PUBLIC: int __db_pg_trunc_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __db_pg_trunc_recover(env, dbtp, lsnp, op, info)
@@ -1507,7 +1507,7 @@ out:	REC_CLOSE;
  *	Recovery function for realloc.
  *
  * PUBLIC: int __db_realloc_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __db_realloc_recover(env, dbtp, lsnp, op, info)
@@ -1625,7 +1625,7 @@ out:	REC_CLOSE;
  * This is deprecated and kept for replication upgrades.
  *
  * PUBLIC: int __db_pg_sort_44_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __db_pg_sort_44_recover(env, dbtp, lsnp, op, info)
@@ -1779,7 +1779,7 @@ out:	REC_CLOSE;
  *	Recovery function for pg_alloc.
  *
  * PUBLIC: int __db_pg_alloc_42_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __db_pg_alloc_42_recover(env, dbtp, lsnp, op, info)
@@ -2082,7 +2082,7 @@ out:	if (pagep != NULL)
  *	Recovery function for pg_free.
  *
  * PUBLIC: int __db_pg_free_42_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __db_pg_free_42_recover(env, dbtp, lsnp, op, info)
@@ -2116,7 +2116,7 @@ out:
  *	Recovery function for pg_freedata.
  *
  * PUBLIC: int __db_pg_freedata_42_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __db_pg_freedata_42_recover(env, dbtp, lsnp, op, info)
@@ -2150,7 +2150,7 @@ out:
  *	Recovery function for relink.
  *
  * PUBLIC: int __db_relink_42_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __db_relink_42_recover(env, dbtp, lsnp, op, info)
@@ -2287,7 +2287,7 @@ out:	if (pagep != NULL)
  *	Recovery function for relink.
  *
  * PUBLIC: int __db_relink_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __db_relink_recover(env, dbtp, lsnp, op, info)
@@ -2401,7 +2401,7 @@ out:	if (pagep != NULL)
  *	Recovery function for merge.
  *
  * PUBLIC: int __db_merge_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __db_merge_recover(env, dbtp, lsnp, op, info)
@@ -2702,7 +2702,7 @@ out:	REC_CLOSE;
  *	Recovery function for page number replacment.
  *
  * PUBLIC: int __db_pgno_recover
- * PUBLIC:   __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+ * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int
 __db_pgno_recover(env, dbtp, lsnp, op, info)
@@ -2797,7 +2797,7 @@ out:	REC_CLOSE;
 
 /*
  * __db_pglist_swap -- swap a list of freelist pages.
- * PUBLIC: void __db_pglist_swap __P((u_int32_t, void *));
+ * PUBLIC: void __db_pglist_swap (u_int32_t, void *);
  */
 void
 __db_pglist_swap(size, list)
@@ -2820,7 +2820,7 @@ __db_pglist_swap(size, list)
 
 /*
  * __db_pglist_print -- print a list of freelist pages.
- * PUBLIC: void __db_pglist_print __P((ENV *, DB_MSGBUF *, DBT *));
+ * PUBLIC: void __db_pglist_print (ENV *, DB_MSGBUF *, DBT *);
  */
 void
 __db_pglist_print(env, mbp, list)

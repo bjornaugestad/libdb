@@ -26,9 +26,9 @@ typedef struct {
 	db_pgno_t track_pgno;		/* Page number. */
 } BH_TRACK;
 
-static int __bhcmp __P((const void *, const void *));
-static int __memp_close_flush_files __P((ENV *, int));
-static int __memp_sync_files __P((ENV *));
+static int __bhcmp (const void *, const void *);
+static int __memp_close_flush_files (ENV *, int);
+static int __memp_sync_files (ENV *);
 static int __memp_sync_file __P((ENV *,
 		MPOOLFILE *, void *, u_int32_t *, u_int32_t));
 
@@ -42,7 +42,7 @@ int
 __memp_walk_files(env, mp, func, arg, countp, flags)
 	ENV *env;
 	MPOOL *mp;
-	int (*func)__P((ENV *, MPOOLFILE *, void *, u_int32_t *, u_int32_t));
+	int (*func)(ENV *, MPOOLFILE *, void *, u_int32_t *, u_int32_t);
 	void *arg;
 	u_int32_t *countp;
 	u_int32_t flags;
@@ -77,7 +77,7 @@ __memp_walk_files(env, mp, func, arg, countp, flags)
  *	Force discard all mpoolfiles. When closing a private environment, we
  *	always want to discard all mpoolfiles to avoid memory leak.
  *
- * PUBLIC: int __memp_discard_all_mpfs __P((ENV *, MPOOL *));
+ * PUBLIC: int __memp_discard_all_mpfs (ENV *, MPOOL *);
  */
 int
 __memp_discard_all_mpfs (env, mp)
@@ -113,7 +113,7 @@ __memp_discard_all_mpfs (env, mp)
  * __memp_sync_pp --
  *	ENV->memp_sync pre/post processing.
  *
- * PUBLIC: int __memp_sync_pp __P((DB_ENV *, DB_LSN *));
+ * PUBLIC: int __memp_sync_pp (DB_ENV *, DB_LSN *);
  */
 int
 __memp_sync_pp(dbenv, lsnp)
@@ -147,7 +147,7 @@ __memp_sync_pp(dbenv, lsnp)
  * __memp_sync --
  *	ENV->memp_sync.
  *
- * PUBLIC: int __memp_sync __P((ENV *, u_int32_t, DB_LSN *));
+ * PUBLIC: int __memp_sync (ENV *, u_int32_t, DB_LSN *);
  */
 int
 __memp_sync(env, flags, lsnp)
@@ -192,7 +192,7 @@ __memp_sync(env, flags, lsnp)
  * __memp_fsync_pp --
  *	DB_MPOOLFILE->sync pre/post processing.
  *
- * PUBLIC: int __memp_fsync_pp __P((DB_MPOOLFILE *));
+ * PUBLIC: int __memp_fsync_pp (DB_MPOOLFILE *);
  */
 int
 __memp_fsync_pp(dbmfp)
@@ -216,7 +216,7 @@ __memp_fsync_pp(dbmfp)
  * __memp_fsync --
  *	DB_MPOOLFILE->sync.
  *
- * PUBLIC: int __memp_fsync __P((DB_MPOOLFILE *));
+ * PUBLIC: int __memp_fsync (DB_MPOOLFILE *);
  */
 int
 __memp_fsync(dbmfp)
@@ -249,7 +249,7 @@ __memp_fsync(dbmfp)
  * __mp_xxx_fh --
  *	Return a file descriptor for DB 1.85 compatibility locking.
  *
- * PUBLIC: int __mp_xxx_fh __P((DB_MPOOLFILE *, DB_FH **));
+ * PUBLIC: int __mp_xxx_fh (DB_MPOOLFILE *, DB_FH **);
  */
 int
 __mp_xxx_fh(dbmfp, fhp)
@@ -1042,7 +1042,7 @@ retry:		MUTEX_LOCK(env, hp->mtx_hash);
  * __memp_mf_sync --
  *	Flush an MPOOLFILE, when no currently open handle is available.
  *
- * PUBLIC: int __memp_mf_sync __P((DB_MPOOL *, MPOOLFILE *, int));
+ * PUBLIC: int __memp_mf_sync (DB_MPOOL *, MPOOLFILE *, int);
  */
 int
 __memp_mf_sync(dbmp, mfp, locked)

@@ -22,10 +22,10 @@ enum which_open { OPEN_ORIGINAL, OPEN_HOT_BACKUP };
 
 int env_init __P((DB_ENV **,
      char *, char **, char ***, char *, enum which_open, int));
-int main __P((int, char *[]));
-int usage __P((void));
-int version_check __P((void));
-void __db_util_msg __P((const DB_ENV *, const char *));
+int main (int, char *[]);
+int usage (void);
+int version_check (void);
+void __db_util_msg (const DB_ENV *, const char *);
 
 const char *progname;
 

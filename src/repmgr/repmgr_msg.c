@@ -14,28 +14,28 @@
 #include "dbinc/txn.h"
 #include "dbinc_auto/repmgr_auto.h"
 
-static int dispatch_app_message __P((ENV *, REPMGR_MESSAGE *));
+static int dispatch_app_message (ENV *, REPMGR_MESSAGE *);
 static int finish_gmdb_update __P((ENV *,
 	DB_THREAD_INFO *, DBT *, u_int32_t, u_int32_t, __repmgr_member_args *));
-static int incr_gm_version __P((ENV *, DB_THREAD_INFO *, DB_TXN *));
-static void marshal_site_data __P((ENV *, u_int32_t, u_int8_t *, DBT *));
+static int incr_gm_version (ENV *, DB_THREAD_INFO *, DB_TXN *);
+static void marshal_site_data (ENV *, u_int32_t, u_int8_t *, DBT *);
 static void marshal_site_key __P((ENV *,
 	repmgr_netaddr_t *, u_int8_t *, DBT *, __repmgr_member_args *));
-static int message_loop __P((ENV *, REPMGR_RUNNABLE *));
-static int process_message __P((ENV*, DBT*, DBT*, int));
-static int reject_fwd __P((ENV *, REPMGR_CONNECTION *));
+static int message_loop (ENV *, REPMGR_RUNNABLE *);
+static int process_message (ENV*, DBT*, DBT*, int);
+static int reject_fwd (ENV *, REPMGR_CONNECTION *);
 static int rescind_pending __P((ENV *,
 	DB_THREAD_INFO *, int, u_int32_t, u_int32_t));
-static int resolve_limbo_int __P((ENV *, DB_THREAD_INFO *));
-static int resolve_limbo_wrapper __P((ENV *, DB_THREAD_INFO *));
-static int send_permlsn __P((ENV *, u_int32_t, DB_LSN *));
+static int resolve_limbo_int (ENV *, DB_THREAD_INFO *);
+static int resolve_limbo_wrapper (ENV *, DB_THREAD_INFO *);
+static int send_permlsn (ENV *, u_int32_t, DB_LSN *);
 static int send_permlsn_conn __P((ENV *,
 	REPMGR_CONNECTION *, u_int32_t, DB_LSN *));
 static int serve_join_request __P((ENV *,
 	DB_THREAD_INFO *, REPMGR_MESSAGE *));
 static int serve_remove_request __P((ENV *,
 	DB_THREAD_INFO *, REPMGR_MESSAGE *));
-static int serve_repmgr_request __P((ENV *, REPMGR_MESSAGE *));
+static int serve_repmgr_request (ENV *, REPMGR_MESSAGE *);
 
 /*
  * Map one of the phase-1/provisional membership status values to its
@@ -46,7 +46,7 @@ static int serve_repmgr_request __P((ENV *, REPMGR_MESSAGE *));
 #define	NEXT_STATUS(s) (u_int32_t)((s) == SITE_ADDING ? SITE_PRESENT : 0)
 
 /*
- * PUBLIC: void *__repmgr_msg_thread __P((void *));
+ * PUBLIC: void *__repmgr_msg_thread (void *);
  */
 void *
 __repmgr_msg_thread(argsp)
@@ -268,7 +268,7 @@ dispatch_app_message(env, msg)
 }
 
 /*
- * PUBLIC: int __repmgr_send_err_resp __P((ENV *, CHANNEL *, int));
+ * PUBLIC: int __repmgr_send_err_resp (ENV *, CHANNEL *, int);
  */
 int
 __repmgr_send_err_resp(env, channel, err)
@@ -419,7 +419,7 @@ err:
  * Handle replication-related events.  Returns only 0 or DB_EVENT_NOT_HANDLED;
  * no other error returns are tolerated.
  *
- * PUBLIC: int __repmgr_handle_event __P((ENV *, u_int32_t, void *));
+ * PUBLIC: int __repmgr_handle_event (ENV *, u_int32_t, void *);
  */
 int
 __repmgr_handle_event(env, event, info)
@@ -1443,7 +1443,7 @@ err:
 }
 
 /*
- * PUBLIC: int __repmgr_cleanup_gmdb_op __P((ENV *, int));
+ * PUBLIC: int __repmgr_cleanup_gmdb_op (ENV *, int);
  */
 int
 __repmgr_cleanup_gmdb_op(env, do_close)
@@ -1486,7 +1486,7 @@ __repmgr_cleanup_gmdb_op(env, do_close)
  * the mutex needs to be available in order to send out the log
  * records.
  *
- * PUBLIC: int __repmgr_hold_master_role __P((ENV *, REPMGR_CONNECTION *));
+ * PUBLIC: int __repmgr_hold_master_role (ENV *, REPMGR_CONNECTION *);
  */
 int
 __repmgr_hold_master_role(env, conn)
@@ -1525,7 +1525,7 @@ __repmgr_hold_master_role(env, conn)
  * Releases the "master role" lock once we're finished performing a membership
  * DB operation.
  *
- * PUBLIC: int __repmgr_rlse_master_role __P((ENV *));
+ * PUBLIC: int __repmgr_rlse_master_role (ENV *);
  */
 int
 __repmgr_rlse_master_role(env)
@@ -1631,7 +1631,7 @@ marshal_site_data(env, status, buf, dbt)
 }
 
 /*
- * PUBLIC: void __repmgr_set_sites __P((ENV *));
+ * PUBLIC: void __repmgr_set_sites (ENV *);
  *
  * Caller must hold mutex.
  */

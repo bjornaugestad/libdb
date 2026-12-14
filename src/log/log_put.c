@@ -22,25 +22,25 @@
 #include "sim_buggify.h"			/* DST buggify points. */
 #endif
 
-static int __log_encrypt_record __P((ENV *, DBT *, HDR *, u_int32_t));
-static int __log_file __P((ENV *, const DB_LSN *, char *, size_t));
-static int __log_fill __P((DB_LOG *, DB_LSN *, void *, u_int32_t));
-static int __log_write_direct __P((DB_LOG *, u_int8_t *, u_int32_t));
-static int __log_flush_commit __P((ENV *, const DB_LSN *, u_int32_t));
-static int __log_newfh __P((DB_LOG *, int));
+static int __log_encrypt_record (ENV *, DBT *, HDR *, u_int32_t);
+static int __log_file (ENV *, const DB_LSN *, char *, size_t);
+static int __log_fill (DB_LOG *, DB_LSN *, void *, u_int32_t);
+static int __log_write_direct (DB_LOG *, u_int8_t *, u_int32_t);
+static int __log_flush_commit (ENV *, const DB_LSN *, u_int32_t);
+static int __log_newfh (DB_LOG *, int);
 static int __log_put_next __P((ENV *,
     DB_LSN *, const DBT *, HDR *, DB_LSN *));
 static int __log_put_record_int __P((ENV *, DB *, DB_TXN *, DB_LSN *,
     u_int32_t, u_int32_t, u_int32_t, u_int32_t, DB_LOG_RECSPEC *, va_list));
 static int __log_putr __P((DB_LOG *,
     DB_LSN *, const DBT *, u_int32_t, HDR *));
-static int __log_write __P((DB_LOG *, void *, u_int32_t));
+static int __log_write (DB_LOG *, void *, u_int32_t);
 
 /*
  * __log_put_pp --
  *	ENV->log_put pre/post processing.
  *
- * PUBLIC: int __log_put_pp __P((DB_ENV *, DB_LSN *, const DBT *, u_int32_t));
+ * PUBLIC: int __log_put_pp (DB_ENV *, DB_LSN *, const DBT *, u_int32_t);
  */
 int
 __log_put_pp(dbenv, lsnp, udbt, flags)
@@ -85,7 +85,7 @@ __log_put_pp(dbenv, lsnp, udbt, flags)
  * __log_put --
  *	ENV->log_put.
  *
- * PUBLIC: int __log_put __P((ENV *, DB_LSN *, const DBT *, u_int32_t));
+ * PUBLIC: int __log_put (ENV *, DB_LSN *, const DBT *, u_int32_t);
  */
 int
 __log_put(env, lsnp, udbt, flags)
@@ -374,7 +374,7 @@ err:	if (lock_held)
  *	internal operations of __log_current_lsn
  *
  * PUBLIC: int __log_current_lsn_int
- * PUBLIC:     __P((ENV *, DB_LSN *, u_int32_t *, u_int32_t *));
+ * PUBLIC:     (ENV *, DB_LSN *, u_int32_t *, u_int32_t *);
  */
 int
 __log_current_lsn_int(env, lsnp, mbytesp, bytesp)
@@ -425,7 +425,7 @@ __log_current_lsn_int(env, lsnp, mbytesp, bytesp)
  *	Return the current LSN.
  *
  * PUBLIC: int __log_current_lsn
- * PUBLIC:     __P((ENV *, DB_LSN *, u_int32_t *, u_int32_t *));
+ * PUBLIC:     (ENV *, DB_LSN *, u_int32_t *, u_int32_t *);
  */
 int
 __log_current_lsn(env, lsnp, mbytesp, bytesp)
@@ -659,7 +659,7 @@ __log_flush_commit(env, lsnp, flags)
  *	Initialize and switch to a new log file.  (Note that this is
  * called both when no log yet exists and when we fill a log file.)
  *
- * PUBLIC: int __log_newfile __P((DB_LOG *, DB_LSN *, u_int32_t, u_int32_t));
+ * PUBLIC: int __log_newfile (DB_LOG *, DB_LSN *, u_int32_t, u_int32_t);
  */
 int
 __log_newfile(dblp, lsnp, logfile, version)
@@ -928,7 +928,7 @@ err:
  * __log_flush_pp --
  *	ENV->log_flush pre/post processing.
  *
- * PUBLIC: int __log_flush_pp __P((DB_ENV *, const DB_LSN *));
+ * PUBLIC: int __log_flush_pp (DB_ENV *, const DB_LSN *);
  */
 int
 __log_flush_pp(dbenv, lsn)
@@ -993,7 +993,7 @@ __log_group_commit_enabled()
  * __log_flush --
  *	ENV->log_flush
  *
- * PUBLIC: int __log_flush __P((ENV *, const DB_LSN *));
+ * PUBLIC: int __log_flush (ENV *, const DB_LSN *);
  */
 int
 __log_flush(env, lsn)
@@ -1019,7 +1019,7 @@ __log_flush(env, lsn)
  *	Write all records less than or equal to the specified LSN; internal
  *	version.
  *
- * PUBLIC: int __log_flush_int __P((DB_LOG *, const DB_LSN *, int));
+ * PUBLIC: int __log_flush_int (DB_LOG *, const DB_LSN *, int);
  */
 int
 __log_flush_int(dblp, lsnp, release)
@@ -1613,7 +1613,7 @@ __log_write(dblp, addr, len)
  * __log_file_pp --
  *	ENV->log_file pre/post processing.
  *
- * PUBLIC: int __log_file_pp __P((DB_ENV *, const DB_LSN *, char *, size_t));
+ * PUBLIC: int __log_file_pp (DB_ENV *, const DB_LSN *, char *, size_t);
  */
 int
 __log_file_pp(dbenv, lsn, namep, len)
@@ -1857,7 +1857,7 @@ err:	__os_free(env, oname);
  * Note that the REP->mtx_clientdb should be held when this is called.
  * Note that we acquire the log region mutex while holding mtx_clientdb.
  *
- * PUBLIC: int __log_rep_put __P((ENV *, DB_LSN *, const DBT *, u_int32_t));
+ * PUBLIC: int __log_rep_put (ENV *, DB_LSN *, const DBT *, u_int32_t);
  */
 int
 __log_rep_put(env, lsnp, rec, flags)

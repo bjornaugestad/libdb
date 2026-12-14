@@ -13,15 +13,15 @@
 #include "dbinc/db_am.h"
 
 #ifdef HAVE_STATISTICS
-static int __log_print_all __P((ENV *, u_int32_t));
-static int __log_print_stats __P((ENV *, u_int32_t));
-static int __log_stat __P((ENV *, DB_LOG_STAT **, u_int32_t));
+static int __log_print_all (ENV *, u_int32_t);
+static int __log_print_stats (ENV *, u_int32_t);
+static int __log_stat (ENV *, DB_LOG_STAT **, u_int32_t);
 
 /*
  * __log_stat_pp --
  *	DB_ENV->log_stat pre/post processing.
  *
- * PUBLIC: int __log_stat_pp __P((DB_ENV *, DB_LOG_STAT **, u_int32_t));
+ * PUBLIC: int __log_stat_pp (DB_ENV *, DB_LOG_STAT **, u_int32_t);
  */
 int
 __log_stat_pp(dbenv, statp, flags)
@@ -104,7 +104,7 @@ __log_stat(env, statp, flags)
  * __log_stat_print_pp --
  *	DB_ENV->log_stat_print pre/post processing.
  *
- * PUBLIC: int __log_stat_print_pp __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int __log_stat_print_pp (DB_ENV *, u_int32_t);
  */
 int
 __log_stat_print_pp(dbenv, flags)
@@ -134,7 +134,7 @@ __log_stat_print_pp(dbenv, flags)
  * __log_stat_print --
  *	DB_ENV->log_stat_print method.
  *
- * PUBLIC: int __log_stat_print __P((ENV *, u_int32_t));
+ * PUBLIC: int __log_stat_print (ENV *, u_int32_t);
  */
 int
 __log_stat_print(env, flags)

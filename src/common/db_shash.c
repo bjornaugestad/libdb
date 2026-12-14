@@ -14,7 +14,7 @@
  * __db_tablesize --
  *	Choose a size for the hash table.
  *
- * PUBLIC: u_int32_t __db_tablesize __P((u_int32_t));
+ * PUBLIC: u_int32_t __db_tablesize (u_int32_t);
  */
 u_int32_t
 __db_tablesize(n_buckets)
@@ -87,7 +87,7 @@ __db_tablesize(n_buckets)
  * __db_hashinit --
  *	Initialize a hash table that resides in shared memory.
  *
- * PUBLIC: void __db_hashinit __P((void *, u_int32_t));
+ * PUBLIC: void __db_hashinit (void *, u_int32_t);
  */
 void
 __db_hashinit(begin, nelements)

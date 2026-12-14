@@ -36,9 +36,6 @@ extern "C" {
 #endif
 
 
-#undef __P
-#define	__P(protos)	protos
-
 /*
  * Berkeley DB version information.
  */
@@ -521,9 +518,9 @@ struct __db_log_cursor {
 	u_int32_t bp_maxrec;		/* Max record length in the log file. */
 
 	/* DB_LOGC PUBLIC HANDLE LIST BEGIN */
-	int (*close) __P((DB_LOGC *, u_int32_t));
-	int (*get) __P((DB_LOGC *, DB_LSN *, DBT *, u_int32_t));
-	int (*version) __P((DB_LOGC *, u_int32_t *, u_int32_t));
+	int (*close) (DB_LOGC *, u_int32_t);
+	int (*get) (DB_LOGC *, DB_LSN *, DBT *, u_int32_t);
+	int (*version) (DB_LOGC *, u_int32_t *, u_int32_t);
 	/* DB_LOGC PUBLIC HANDLE LIST END */
 
 #define	DB_LOG_DISK		0x01	/* Log record came from disk. */
@@ -670,29 +667,29 @@ struct __db_mpoolfile {
 	u_int32_t	config_flags;	/* Flags to DB_MPOOLFILE->set_flags. */
 
 	/* DB_MPOOLFILE PUBLIC HANDLE LIST BEGIN */
-	int (*close) __P((DB_MPOOLFILE *, u_int32_t));
+	int (*close) (DB_MPOOLFILE *, u_int32_t);
 	int (*get)
-	    __P((DB_MPOOLFILE *, db_pgno_t *, DB_TXN *, u_int32_t, void *));
-	int (*get_clear_len) __P((DB_MPOOLFILE *, u_int32_t *));
-	int (*get_fileid) __P((DB_MPOOLFILE *, u_int8_t *));
-	int (*get_flags) __P((DB_MPOOLFILE *, u_int32_t *));
-	int (*get_ftype) __P((DB_MPOOLFILE *, int *));
-	int (*get_last_pgno) __P((DB_MPOOLFILE *, db_pgno_t *));
-	int (*get_lsn_offset) __P((DB_MPOOLFILE *, int32_t *));
-	int (*get_maxsize) __P((DB_MPOOLFILE *, u_int32_t *, u_int32_t *));
-	int (*get_pgcookie) __P((DB_MPOOLFILE *, DBT *));
-	int (*get_priority) __P((DB_MPOOLFILE *, DB_CACHE_PRIORITY *));
-	int (*open) __P((DB_MPOOLFILE *, const char *, u_int32_t, int, size_t));
-	int (*put) __P((DB_MPOOLFILE *, void *, DB_CACHE_PRIORITY, u_int32_t));
-	int (*set_clear_len) __P((DB_MPOOLFILE *, u_int32_t));
-	int (*set_fileid) __P((DB_MPOOLFILE *, u_int8_t *));
-	int (*set_flags) __P((DB_MPOOLFILE *, u_int32_t, int));
-	int (*set_ftype) __P((DB_MPOOLFILE *, int));
-	int (*set_lsn_offset) __P((DB_MPOOLFILE *, int32_t));
-	int (*set_maxsize) __P((DB_MPOOLFILE *, u_int32_t, u_int32_t));
-	int (*set_pgcookie) __P((DB_MPOOLFILE *, DBT *));
-	int (*set_priority) __P((DB_MPOOLFILE *, DB_CACHE_PRIORITY));
-	int (*sync) __P((DB_MPOOLFILE *));
+	    (DB_MPOOLFILE *, db_pgno_t *, DB_TXN *, u_int32_t, void *);
+	int (*get_clear_len) (DB_MPOOLFILE *, u_int32_t *);
+	int (*get_fileid) (DB_MPOOLFILE *, u_int8_t *);
+	int (*get_flags) (DB_MPOOLFILE *, u_int32_t *);
+	int (*get_ftype) (DB_MPOOLFILE *, int *);
+	int (*get_last_pgno) (DB_MPOOLFILE *, db_pgno_t *);
+	int (*get_lsn_offset) (DB_MPOOLFILE *, int32_t *);
+	int (*get_maxsize) (DB_MPOOLFILE *, u_int32_t *, u_int32_t *);
+	int (*get_pgcookie) (DB_MPOOLFILE *, DBT *);
+	int (*get_priority) (DB_MPOOLFILE *, DB_CACHE_PRIORITY *);
+	int (*open) (DB_MPOOLFILE *, const char *, u_int32_t, int, size_t);
+	int (*put) (DB_MPOOLFILE *, void *, DB_CACHE_PRIORITY, u_int32_t);
+	int (*set_clear_len) (DB_MPOOLFILE *, u_int32_t);
+	int (*set_fileid) (DB_MPOOLFILE *, u_int8_t *);
+	int (*set_flags) (DB_MPOOLFILE *, u_int32_t, int);
+	int (*set_ftype) (DB_MPOOLFILE *, int);
+	int (*set_lsn_offset) (DB_MPOOLFILE *, int32_t);
+	int (*set_maxsize) (DB_MPOOLFILE *, u_int32_t, u_int32_t);
+	int (*set_pgcookie) (DB_MPOOLFILE *, DBT *);
+	int (*set_priority) (DB_MPOOLFILE *, DB_CACHE_PRIORITY);
+	int (*sync) (DB_MPOOLFILE *);
 	/* DB_MPOOLFILE PUBLIC HANDLE LIST END */
 
 	/*
@@ -911,21 +908,21 @@ struct __db_txn {
 	u_int32_t	cursors;	/* Number of cursors open for txn */
 
 	/* DB_TXN PUBLIC HANDLE LIST BEGIN */
-	int	  (*abort) __P((DB_TXN *));
-	int	  (*commit) __P((DB_TXN *, u_int32_t));
-	int	  (*discard) __P((DB_TXN *, u_int32_t));
-	int	  (*get_name) __P((DB_TXN *, const char **));
-	int	  (*get_priority) __P((DB_TXN *, u_int32_t *));
-	u_int32_t (*id) __P((DB_TXN *));
-	int	  (*prepare) __P((DB_TXN *, u_int8_t *));
-	int	  (*set_commit_token) __P((DB_TXN *, DB_TXN_TOKEN *));
-	int	  (*set_name) __P((DB_TXN *, const char *));
-	int	  (*set_priority) __P((DB_TXN *, u_int32_t));
-	int	  (*set_timeout) __P((DB_TXN *, db_timeout_t, u_int32_t));
+	int	  (*abort) (DB_TXN *);
+	int	  (*commit) (DB_TXN *, u_int32_t);
+	int	  (*discard) (DB_TXN *, u_int32_t);
+	int	  (*get_name) (DB_TXN *, const char **);
+	int	  (*get_priority) (DB_TXN *, u_int32_t *);
+	u_int32_t (*id) (DB_TXN *);
+	int	  (*prepare) (DB_TXN *, u_int8_t *);
+	int	  (*set_commit_token) (DB_TXN *, DB_TXN_TOKEN *);
+	int	  (*set_name) (DB_TXN *, const char *);
+	int	  (*set_priority) (DB_TXN *, u_int32_t);
+	int	  (*set_timeout) (DB_TXN *, db_timeout_t, u_int32_t);
 	/* DB_TXN PUBLIC HANDLE LIST END */
 
 	/* DB_TXN PRIVATE HANDLE LIST BEGIN */
-	void	  (*set_txn_lsnp) __P((DB_TXN *txn, DB_LSN **, DB_LSN **));
+	void	  (*set_txn_lsnp) (DB_TXN *txn, DB_LSN **, DB_LSN **);
 	/* DB_TXN PRIVATE HANDLE LIST END */
 
 #define	TXN_XA_THREAD_NOTA		0
@@ -1245,25 +1242,21 @@ struct __db_sequence {
 	void		*api_internal;
 
 	/* DB_SEQUENCE PUBLIC HANDLE LIST BEGIN */
-	int		(*close) __P((DB_SEQUENCE *, u_int32_t));
-	int		(*get) __P((DB_SEQUENCE *,
-			      DB_TXN *, int32_t, db_seq_t *, u_int32_t));
-	int		(*get_cachesize) __P((DB_SEQUENCE *, int32_t *));
-	int		(*get_db) __P((DB_SEQUENCE *, DB **));
-	int		(*get_flags) __P((DB_SEQUENCE *, u_int32_t *));
-	int		(*get_key) __P((DB_SEQUENCE *, DBT *));
-	int		(*get_range) __P((DB_SEQUENCE *,
-			     db_seq_t *, db_seq_t *));
-	int		(*initial_value) __P((DB_SEQUENCE *, db_seq_t));
-	int		(*open) __P((DB_SEQUENCE *,
-			    DB_TXN *, DBT *, u_int32_t));
-	int		(*remove) __P((DB_SEQUENCE *, DB_TXN *, u_int32_t));
-	int		(*set_cachesize) __P((DB_SEQUENCE *, int32_t));
-	int		(*set_flags) __P((DB_SEQUENCE *, u_int32_t));
-	int		(*set_range) __P((DB_SEQUENCE *, db_seq_t, db_seq_t));
-	int		(*stat) __P((DB_SEQUENCE *,
-			    DB_SEQUENCE_STAT **, u_int32_t));
-	int		(*stat_print) __P((DB_SEQUENCE *, u_int32_t));
+	int		(*close) (DB_SEQUENCE *, u_int32_t);
+	int		(*get) (DB_SEQUENCE *, DB_TXN *, int32_t, db_seq_t *, u_int32_t);
+	int		(*get_cachesize) (DB_SEQUENCE *, int32_t *);
+	int		(*get_db) (DB_SEQUENCE *, DB **);
+	int		(*get_flags) (DB_SEQUENCE *, u_int32_t *);
+	int		(*get_key) (DB_SEQUENCE *, DBT *);
+	int		(*get_range) (DB_SEQUENCE *, db_seq_t *, db_seq_t *);
+	int		(*initial_value) (DB_SEQUENCE *, db_seq_t);
+	int		(*open) (DB_SEQUENCE *, DB_TXN *, DBT *, u_int32_t);
+	int		(*remove) (DB_SEQUENCE *, DB_TXN *, u_int32_t);
+	int		(*set_cachesize) (DB_SEQUENCE *, int32_t);
+	int		(*set_flags) (DB_SEQUENCE *, u_int32_t);
+	int		(*set_range) (DB_SEQUENCE *, db_seq_t, db_seq_t);
+	int		(*stat) (DB_SEQUENCE *, DB_SEQUENCE_STAT **, u_int32_t);
+	int		(*stat_print) (DB_SEQUENCE *, u_int32_t);
 	/* DB_SEQUENCE PUBLIC HANDLE LIST END */
 };
 
@@ -1432,9 +1425,9 @@ struct __db {
 	DB_CACHE_PRIORITY priority;	/* Database priority in cache. */
 
 					/* Callbacks. */
-	int (*db_append_recno) __P((DB *, DBT *, db_recno_t));
-	void (*db_feedback) __P((DB *, int, int));
-	int (*dup_compare) __P((DB *, const DBT *, const DBT *));
+	int (*db_append_recno) (DB *, DBT *, db_recno_t);
+	void (*db_feedback) (DB *, int, int);
+	int (*dup_compare) (DB *, const DBT *, const DBT *);
 
 	void	*app_private;		/* Application-private handle. */
 
@@ -1573,7 +1566,7 @@ struct __db {
 	u_int32_t s_refcnt;
 
 	/* Secondary callback and free functions -- set in the secondary. */
-	int	(*s_callback) __P((DB *, const DBT *, const DBT *, DBT *));
+	int	(*s_callback) (DB *, const DBT *, const DBT *, DBT *);
 
 	/* Reference to primary -- set in the secondary. */
 	DB	*s_primary;
@@ -1625,160 +1618,130 @@ struct __db {
 	void	*q_internal;		/* Queue access method. */
 
 	/* DB PUBLIC HANDLE LIST BEGIN */
-	int  (*associate) __P((DB *, DB_TXN *, DB *,
-		int (*)(DB *, const DBT *, const DBT *, DBT *), u_int32_t));
-	int  (*associate_foreign) __P((DB *, DB *,
-		int (*)(DB *, const DBT *, DBT *, const DBT *, int *),
-		u_int32_t));
-	int  (*close) __P((DB *, u_int32_t));
-	int  (*compact) __P((DB *,
-		DB_TXN *, DBT *, DBT *, DB_COMPACT *, u_int32_t, DBT *));
-	int  (*cursor) __P((DB *, DB_TXN *, DBC **, u_int32_t));
-	int  (*del) __P((DB *, DB_TXN *, DBT *, u_int32_t));
-	void (*err) __P((DB *, int, const char *, ...));
-	void (*errx) __P((DB *, const char *, ...));
-	int  (*exists) __P((DB *, DB_TXN *, DBT *, u_int32_t));
-	int  (*fd) __P((DB *, int *));
-	int  (*get) __P((DB *, DB_TXN *, DBT *, DBT *, u_int32_t));
-	int  (*get_alloc) __P((DB *, void *(**)(size_t),
+	int  (*associate) (DB *, DB_TXN *, DB *, int (*)(DB *, const DBT *, const DBT *, DBT *), u_int32_t);
+	int  (*associate_foreign) (DB *, DB *, int (*)(DB *, const DBT *, DBT *, const DBT *, int *), u_int32_t);
+	int  (*close) (DB *, u_int32_t);
+	int  (*compact) (DB *, DB_TXN *, DBT *, DBT *, DB_COMPACT *, u_int32_t, DBT *);
+	int  (*cursor) (DB *, DB_TXN *, DBC **, u_int32_t);
+	int  (*del) (DB *, DB_TXN *, DBT *, u_int32_t);
+	void (*err) (DB *, int, const char *, ...);
+	void (*errx) (DB *, const char *, ...);
+	int  (*exists) (DB *, DB_TXN *, DBT *, u_int32_t);
+	int  (*fd) (DB *, int *);
+	int  (*get) (DB *, DB_TXN *, DBT *, DBT *, u_int32_t);
+	int  (*get_alloc) (DB *, void *(**)(size_t,
 		void *(**)(void *, size_t), void (**)(void *)));
-	int  (*get_append_recno) __P((DB *, int (**)(DB *, DBT *, db_recno_t)));
-	int  (*get_assoc_flags) __P((DB *, u_int32_t *));
-	int  (*get_bt_compare)
-		__P((DB *, int (**)(DB *, const DBT *, const DBT *)));
-	int  (*get_bt_compress) __P((DB *,
-		int (**)(DB *,
-		const DBT *, const DBT *, const DBT *, const DBT *, DBT *),
-		int (**)(DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *)));
-	int  (*get_bt_minkey) __P((DB *, u_int32_t *));
-	int  (*get_bt_prefix)
-		__P((DB *, size_t (**)(DB *, const DBT *, const DBT *)));
-	int  (*get_byteswapped) __P((DB *, int *));
-	int  (*get_cachesize) __P((DB *, u_int32_t *, u_int32_t *, int *));
-	int  (*get_create_dir) __P((DB *, const char **));
-	int  (*get_dbname) __P((DB *, const char **, const char **));
-	int  (*get_dup_compare)
-		__P((DB *, int (**)(DB *, const DBT *, const DBT *)));
-	int  (*get_encrypt_flags) __P((DB *, u_int32_t *));
-	DB_ENV *(*get_env) __P((DB *));
-	void (*get_errcall) __P((DB *,
-		void (**)(const DB_ENV *, const char *, const char *)));
-	void (*get_errfile) __P((DB *, FILE **));
-	void (*get_errpfx) __P((DB *, const char **));
-	int  (*get_feedback) __P((DB *, void (**)(DB *, int, int)));
-	int  (*get_flags) __P((DB *, u_int32_t *));
-	int  (*get_h_compare)
-		__P((DB *, int (**)(DB *, const DBT *, const DBT *)));
-	int  (*get_h_ffactor) __P((DB *, u_int32_t *));
-	int  (*get_h_hash)
-		__P((DB *, u_int32_t (**)(DB *, const void *, u_int32_t)));
-	int  (*get_h_nelem) __P((DB *, u_int32_t *));
-	int  (*get_heapsize) __P((DB *, u_int32_t *, u_int32_t *));
-	int  (*get_heap_regionsize) __P((DB *, u_int32_t *));
-	int  (*get_lk_exclusive) __P((DB *, int *, int *));
-	int  (*get_lorder) __P((DB *, int *));
-	DB_MPOOLFILE *(*get_mpf) __P((DB *));
-	void (*get_msgcall) __P((DB *,
-	    void (**)(const DB_ENV *, const char *)));
-	void (*get_msgfile) __P((DB *, FILE **));
-	int  (*get_multiple) __P((DB *));
-	int  (*get_open_flags) __P((DB *, u_int32_t *));
-	int  (*get_pagesize) __P((DB *, u_int32_t *));
-	int  (*get_partition_callback) __P((DB *,
-		u_int32_t *, u_int32_t (**)(DB *, DBT *key)));
-	int  (*get_partition_dirs) __P((DB *, const char ***));
-	int  (*get_partition_keys) __P((DB *, u_int32_t *, DBT **));
-	int  (*get_priority) __P((DB *, DB_CACHE_PRIORITY *));
-	int  (*get_q_extentsize) __P((DB *, u_int32_t *));
-	int  (*get_re_delim) __P((DB *, int *));
-	int  (*get_re_len) __P((DB *, u_int32_t *));
-	int  (*get_re_pad) __P((DB *, int *));
-	int  (*get_re_source) __P((DB *, const char **));
-	int  (*get_transactional) __P((DB *));
-	int  (*get_type) __P((DB *, DBTYPE *));
-	int  (*join) __P((DB *, DBC **, DBC **, u_int32_t));
-	int  (*key_range)
-		__P((DB *, DB_TXN *, DBT *, DB_KEY_RANGE *, u_int32_t));
-	int  (*open) __P((DB *,
-		DB_TXN *, const char *, const char *, DBTYPE, u_int32_t, int));
-	int  (*pget) __P((DB *, DB_TXN *, DBT *, DBT *, DBT *, u_int32_t));
-	int  (*put) __P((DB *, DB_TXN *, DBT *, DBT *, u_int32_t));
-	int  (*remove) __P((DB *, const char *, const char *, u_int32_t));
-	int  (*rename) __P((DB *,
-		const char *, const char *, const char *, u_int32_t));
-	int  (*set_alloc) __P((DB *, void *(*)(size_t),
+	int  (*get_append_recno) (DB *, int (**)(DB *, DBT *, db_recno_t));
+	int  (*get_assoc_flags) (DB *, u_int32_t *);
+	int  (*get_bt_compare) (DB *, int (**)(DB *, const DBT *, const DBT *));
+	int  (*get_bt_compress) (DB *, int (**)(DB *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *), int (**)(DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *));
+	int  (*get_bt_minkey) (DB *, u_int32_t *);
+	int  (*get_bt_prefix) (DB *, size_t (**)(DB *, const DBT *, const DBT *));
+	int  (*get_byteswapped) (DB *, int *);
+	int  (*get_cachesize) (DB *, u_int32_t *, u_int32_t *, int *);
+	int  (*get_create_dir) (DB *, const char **);
+	int  (*get_dbname) (DB *, const char **, const char **);
+	int  (*get_dup_compare) (DB *, int (**)(DB *, const DBT *, const DBT *));
+	int  (*get_encrypt_flags) (DB *, u_int32_t *);
+	DB_ENV *(*get_env) (DB *);
+	void (*get_errcall) (DB *, void (**)(const DB_ENV *, const char *, const char *));
+	void (*get_errfile) (DB *, FILE **);
+	void (*get_errpfx) (DB *, const char **);
+	int  (*get_feedback) (DB *, void (**)(DB *, int, int));
+	int  (*get_flags) (DB *, u_int32_t *);
+	int  (*get_h_compare) (DB *, int (**)(DB *, const DBT *, const DBT *));
+	int  (*get_h_ffactor) (DB *, u_int32_t *);
+	int  (*get_h_hash) (DB *, u_int32_t (**)(DB *, const void *, u_int32_t));
+	int  (*get_h_nelem) (DB *, u_int32_t *);
+	int  (*get_heapsize) (DB *, u_int32_t *, u_int32_t *);
+	int  (*get_heap_regionsize) (DB *, u_int32_t *);
+	int  (*get_lk_exclusive) (DB *, int *, int *);
+	int  (*get_lorder) (DB *, int *);
+	DB_MPOOLFILE *(*get_mpf) (DB *);
+	void (*get_msgcall) (DB *, void (**)(const DB_ENV *, const char *));
+	void (*get_msgfile) (DB *, FILE **);
+	int  (*get_multiple) (DB *);
+	int  (*get_open_flags) (DB *, u_int32_t *);
+	int  (*get_pagesize) (DB *, u_int32_t *);
+	int  (*get_partition_callback) (DB *, u_int32_t *, u_int32_t (**)(DB *, DBT *key));
+	int  (*get_partition_dirs) (DB *, const char ***);
+	int  (*get_partition_keys) (DB *, u_int32_t *, DBT **);
+	int  (*get_priority) (DB *, DB_CACHE_PRIORITY *);
+	int  (*get_q_extentsize) (DB *, u_int32_t *);
+	int  (*get_re_delim) (DB *, int *);
+	int  (*get_re_len) (DB *, u_int32_t *);
+	int  (*get_re_pad) (DB *, int *);
+	int  (*get_re_source) (DB *, const char **);
+	int  (*get_transactional) (DB *);
+	int  (*get_type) (DB *, DBTYPE *);
+	int  (*join) (DB *, DBC **, DBC **, u_int32_t);
+	int  (*key_range) (DB *, DB_TXN *, DBT *, DB_KEY_RANGE *, u_int32_t);
+	int  (*open) (DB *, DB_TXN *, const char *, const char *, DBTYPE, u_int32_t, int);
+	int  (*pget) (DB *, DB_TXN *, DBT *, DBT *, DBT *, u_int32_t);
+	int  (*put) (DB *, DB_TXN *, DBT *, DBT *, u_int32_t);
+	int  (*remove) (DB *, const char *, const char *, u_int32_t);
+	int  (*rename) (DB *, const char *, const char *, const char *, u_int32_t);
+	int  (*set_alloc) (DB *, void *(*)(size_t,
 		void *(*)(void *, size_t), void (*)(void *)));
-	int  (*set_append_recno) __P((DB *, int (*)(DB *, DBT *, db_recno_t)));
-	int  (*set_bt_compare)
-		__P((DB *, int (*)(DB *, const DBT *, const DBT *)));
-	int  (*set_bt_compress) __P((DB *,
-		int (*)(DB *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *),
+	int  (*set_append_recno) (DB *, int (*)(DB *, DBT *, db_recno_t));
+	int  (*set_bt_compare) (DB *, int (*)(DB *, const DBT *, const DBT *));
+	int  (*set_bt_compress) (DB *, int (*)(DB *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *,
 		int (*)(DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *)));
-	int  (*set_bt_minkey) __P((DB *, u_int32_t));
-	int  (*set_bt_prefix)
-		__P((DB *, size_t (*)(DB *, const DBT *, const DBT *)));
-	int  (*set_cachesize) __P((DB *, u_int32_t, u_int32_t, int));
-	int  (*set_create_dir) __P((DB *, const char *));
-	int  (*set_dup_compare)
-		__P((DB *, int (*)(DB *, const DBT *, const DBT *)));
-	int  (*set_encrypt) __P((DB *, const char *, u_int32_t));
-	void (*set_errcall) __P((DB *,
-		void (*)(const DB_ENV *, const char *, const char *)));
-	void (*set_errfile) __P((DB *, FILE *));
-	void (*set_errpfx) __P((DB *, const char *));
-	int  (*set_feedback) __P((DB *, void (*)(DB *, int, int)));
-	int  (*set_flags) __P((DB *, u_int32_t));
-	int  (*set_h_compare)
-		__P((DB *, int (*)(DB *, const DBT *, const DBT *)));
-	int  (*set_h_ffactor) __P((DB *, u_int32_t));
-	int  (*set_h_hash)
-		__P((DB *, u_int32_t (*)(DB *, const void *, u_int32_t)));
-	int  (*set_h_nelem) __P((DB *, u_int32_t));
-	int  (*set_heapsize) __P((DB *, u_int32_t, u_int32_t, u_int32_t));
-	int  (*set_heap_regionsize) __P((DB *, u_int32_t));
-	int  (*set_lk_exclusive) __P((DB *, int));
-	int  (*set_lorder) __P((DB *, int));
-	void (*set_msgcall) __P((DB *, void (*)(const DB_ENV *, const char *)));
-	void (*set_msgfile) __P((DB *, FILE *));
-	int  (*set_pagesize) __P((DB *, u_int32_t));
-	int  (*set_paniccall) __P((DB *, void (*)(DB_ENV *, int)));
-	int  (*set_partition) __P((DB *,
-		u_int32_t, DBT *, u_int32_t (*)(DB *, DBT *key)));
-	int  (*set_partition_dirs) __P((DB *, const char **));
-	int  (*set_priority) __P((DB *, DB_CACHE_PRIORITY));
-	int  (*set_q_extentsize) __P((DB *, u_int32_t));
-	int  (*set_re_delim) __P((DB *, int));
-	int  (*set_re_len) __P((DB *, u_int32_t));
-	int  (*set_re_pad) __P((DB *, int));
-	int  (*set_re_source) __P((DB *, const char *));
-	int  (*sort_multiple) __P((DB *, DBT *, DBT *, u_int32_t));
-	int  (*stat) __P((DB *, DB_TXN *, void *, u_int32_t));
-	int  (*stat_print) __P((DB *, u_int32_t));
-	int  (*sync) __P((DB *, u_int32_t));
-	int  (*truncate) __P((DB *, DB_TXN *, u_int32_t *, u_int32_t));
-	int  (*upgrade) __P((DB *, const char *, u_int32_t));
-	int  (*verify)
-		__P((DB *, const char *, const char *, FILE *, u_int32_t));
+	int  (*set_bt_minkey) (DB *, u_int32_t);
+	int  (*set_bt_prefix) (DB *, size_t (*)(DB *, const DBT *, const DBT *));
+	int  (*set_cachesize) (DB *, u_int32_t, u_int32_t, int);
+	int  (*set_create_dir) (DB *, const char *);
+	int  (*set_dup_compare) (DB *, int (*)(DB *, const DBT *, const DBT *));
+	int  (*set_encrypt) (DB *, const char *, u_int32_t);
+	void (*set_errcall) (DB *, void (*)(const DB_ENV *, const char *, const char *));
+	void (*set_errfile) (DB *, FILE *);
+	void (*set_errpfx) (DB *, const char *);
+	int  (*set_feedback) (DB *, void (*)(DB *, int, int));
+	int  (*set_flags) (DB *, u_int32_t);
+	int  (*set_h_compare) (DB *, int (*)(DB *, const DBT *, const DBT *));
+	int  (*set_h_ffactor) (DB *, u_int32_t);
+	int  (*set_h_hash) (DB *, u_int32_t (*)(DB *, const void *, u_int32_t));
+	int  (*set_h_nelem) (DB *, u_int32_t);
+	int  (*set_heapsize) (DB *, u_int32_t, u_int32_t, u_int32_t);
+	int  (*set_heap_regionsize) (DB *, u_int32_t);
+	int  (*set_lk_exclusive) (DB *, int);
+	int  (*set_lorder) (DB *, int);
+	void (*set_msgcall) (DB *, void (*)(const DB_ENV *, const char *));
+	void (*set_msgfile) (DB *, FILE *);
+	int  (*set_pagesize) (DB *, u_int32_t);
+	int  (*set_paniccall) (DB *, void (*)(DB_ENV *, int));
+	int  (*set_partition) (DB *, u_int32_t, DBT *, u_int32_t (*)(DB *, DBT *key));
+	int  (*set_partition_dirs) (DB *, const char **);
+	int  (*set_priority) (DB *, DB_CACHE_PRIORITY);
+	int  (*set_q_extentsize) (DB *, u_int32_t);
+	int  (*set_re_delim) (DB *, int);
+	int  (*set_re_len) (DB *, u_int32_t);
+	int  (*set_re_pad) (DB *, int);
+	int  (*set_re_source) (DB *, const char *);
+	int  (*sort_multiple) (DB *, DBT *, DBT *, u_int32_t);
+	int  (*stat) (DB *, DB_TXN *, void *, u_int32_t);
+	int  (*stat_print) (DB *, u_int32_t);
+	int  (*sync) (DB *, u_int32_t);
+	int  (*truncate) (DB *, DB_TXN *, u_int32_t *, u_int32_t);
+	int  (*upgrade) (DB *, const char *, u_int32_t);
+	int  (*verify) (DB *, const char *, const char *, FILE *, u_int32_t);
 	/* DB PUBLIC HANDLE LIST END */
 
 	/* DB PRIVATE HANDLE LIST BEGIN */
-	int  (*dump) __P((DB *, const char *,
-		int (*)(void *, const void *), void *, int, int));
-	int  (*db_am_remove) __P((DB *, DB_THREAD_INFO *,
-		DB_TXN *, const char *, const char *, u_int32_t));
-	int  (*db_am_rename) __P((DB *, DB_THREAD_INFO *,
-		DB_TXN *, const char *, const char *, const char *));
+	int  (*dump) (DB *, const char *, int (*)(void *, const void *), void *, int, int);
+	int  (*db_am_remove) (DB *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *, u_int32_t);
+	int  (*db_am_rename) (DB *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *, const char *);
 	/* DB PRIVATE HANDLE LIST END */
 
 	/*
 	 * Never called; these are a place to save function pointers
 	 * so that we can undo an associate.
 	 */
-	int  (*stored_get) __P((DB *, DB_TXN *, DBT *, DBT *, u_int32_t));
-	int  (*stored_close) __P((DB *, u_int32_t));
+	int  (*stored_get) (DB *, DB_TXN *, DBT *, DBT *, u_int32_t);
+	int  (*stored_close) (DB *, u_int32_t);
 
 	/* Alternative handle close function, used by C++ API. */
-	int  (*alt_close) __P((DB *, u_int32_t));
+	int  (*alt_close) (DB *, u_int32_t);
 
 #define	DB_OK_BTREE	0x01
 #define	DB_OK_HASH	0x02
@@ -2099,35 +2062,35 @@ struct __dbc {
 	DBC_INTERNAL *internal;		/* Access method private. */
 
 	/* DBC PUBLIC HANDLE LIST BEGIN */
-	int (*close) __P((DBC *));
-	int (*cmp) __P((DBC *, DBC *, int *, u_int32_t));
-	int (*count) __P((DBC *, db_recno_t *, u_int32_t));
-	int (*del) __P((DBC *, u_int32_t));
-	int (*dup) __P((DBC *, DBC **, u_int32_t));
-	int (*get) __P((DBC *, DBT *, DBT *, u_int32_t));
-	int (*get_priority) __P((DBC *, DB_CACHE_PRIORITY *));
-	int (*pget) __P((DBC *, DBT *, DBT *, DBT *, u_int32_t));
-	int (*put) __P((DBC *, DBT *, DBT *, u_int32_t));
-	int (*set_priority) __P((DBC *, DB_CACHE_PRIORITY));
+	int (*close) (DBC *);
+	int (*cmp) (DBC *, DBC *, int *, u_int32_t);
+	int (*count) (DBC *, db_recno_t *, u_int32_t);
+	int (*del) (DBC *, u_int32_t);
+	int (*dup) (DBC *, DBC **, u_int32_t);
+	int (*get) (DBC *, DBT *, DBT *, u_int32_t);
+	int (*get_priority) (DBC *, DB_CACHE_PRIORITY *);
+	int (*pget) (DBC *, DBT *, DBT *, DBT *, u_int32_t);
+	int (*put) (DBC *, DBT *, DBT *, u_int32_t);
+	int (*set_priority) (DBC *, DB_CACHE_PRIORITY);
 	/* DBC PUBLIC HANDLE LIST END */
 
 	/* The following are the method names deprecated in the 4.6 release. */
-	int (*c_close) __P((DBC *));
-	int (*c_count) __P((DBC *, db_recno_t *, u_int32_t));
-	int (*c_del) __P((DBC *, u_int32_t));
-	int (*c_dup) __P((DBC *, DBC **, u_int32_t));
-	int (*c_get) __P((DBC *, DBT *, DBT *, u_int32_t));
-	int (*c_pget) __P((DBC *, DBT *, DBT *, DBT *, u_int32_t));
-	int (*c_put) __P((DBC *, DBT *, DBT *, u_int32_t));
+	int (*c_close) (DBC *);
+	int (*c_count) (DBC *, db_recno_t *, u_int32_t);
+	int (*c_del) (DBC *, u_int32_t);
+	int (*c_dup) (DBC *, DBC **, u_int32_t);
+	int (*c_get) (DBC *, DBT *, DBT *, u_int32_t);
+	int (*c_pget) (DBC *, DBT *, DBT *, DBT *, u_int32_t);
+	int (*c_put) (DBC *, DBT *, DBT *, u_int32_t);
 
 	/* DBC PRIVATE HANDLE LIST BEGIN */
-	int (*am_bulk) __P((DBC *, DBT *, u_int32_t));
-	int (*am_close) __P((DBC *, db_pgno_t, int *));
-	int (*am_del) __P((DBC *, u_int32_t));
-	int (*am_destroy) __P((DBC *));
-	int (*am_get) __P((DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *));
-	int (*am_put) __P((DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *));
-	int (*am_writelock) __P((DBC *));
+	int (*am_bulk) (DBC *, DBT *, u_int32_t);
+	int (*am_close) (DBC *, db_pgno_t, int *);
+	int (*am_del) (DBC *, u_int32_t);
+	int (*am_destroy) (DBC *);
+	int (*am_get) (DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *);
+	int (*am_put) (DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *);
+	int (*am_writelock) (DBC *);
 	/* DBC PRIVATE HANDLE LIST END */
 
 /*
@@ -2311,25 +2274,25 @@ struct __db_env {
 	db_mutex_t mtx_db_env;		/* DB_ENV structure mutex */
 
 					/* Error message callback */
-	void (*db_errcall) __P((const DB_ENV *, const char *, const char *));
+	void (*db_errcall) (const DB_ENV *, const char *, const char *);
 	FILE		*db_errfile;	/* Error message file stream */
 	const char	*db_errpfx;	/* Error message prefix */
 
 					/* Other message callback */
-	void (*db_msgcall) __P((const DB_ENV *, const char *));
+	void (*db_msgcall) (const DB_ENV *, const char *);
 	FILE		*db_msgfile;	/* Other message file stream */
 
 	/* Other application callback functions */
-	int   (*app_dispatch) __P((DB_ENV *, DBT *, DB_LSN *, db_recops));
-	void  (*db_event_func) __P((DB_ENV *, u_int32_t, void *));
-	void  (*db_feedback) __P((DB_ENV *, int, int));
-	void  (*db_free) __P((void *));
-	void  (*db_paniccall) __P((DB_ENV *, int));
-	void *(*db_malloc) __P((size_t));
-	void *(*db_realloc) __P((void *, size_t));
-	int   (*is_alive) __P((DB_ENV *, pid_t, db_threadid_t, u_int32_t));
-	void  (*thread_id) __P((DB_ENV *, pid_t *, db_threadid_t *));
-	char *(*thread_id_string) __P((DB_ENV *, pid_t, db_threadid_t, char *));
+	int   (*app_dispatch) (DB_ENV *, DBT *, DB_LSN *, db_recops);
+	void  (*db_event_func) (DB_ENV *, u_int32_t, void *);
+	void  (*db_feedback) (DB_ENV *, int, int);
+	void  (*db_free) (void *);
+	void  (*db_paniccall) (DB_ENV *, int);
+	void *(*db_malloc) (size_t);
+	void *(*db_realloc) (void *, size_t);
+	int   (*is_alive) (DB_ENV *, pid_t, db_threadid_t, u_int32_t);
+	void  (*thread_id) (DB_ENV *, pid_t *, db_threadid_t *);
+	char *(*thread_id_string) (DB_ENV *, pid_t, db_threadid_t, char *);
 
 	/* Application specified paths */
 	char	*db_log_dir;		/* Database log file directory */
@@ -2457,251 +2420,217 @@ struct __db_env {
 	u_int32_t flags;
 
 	/* DB_ENV PUBLIC HANDLE LIST BEGIN */
-	int  (*add_data_dir) __P((DB_ENV *, const char *));
-	int  (*backup)	__P((DB_ENV *, const char *, u_int32_t));
-	int  (*cdsgroup_begin) __P((DB_ENV *, DB_TXN **));
-	int  (*close) __P((DB_ENV *, u_int32_t));
-	int  (*dbbackup) __P((DB_ENV *, const char *, const char *, u_int32_t));
-	int  (*dbremove) __P((DB_ENV *,
-		DB_TXN *, const char *, const char *, u_int32_t));
-	int  (*dbrename) __P((DB_ENV *,
-		DB_TXN *, const char *, const char *, const char *, u_int32_t));
-	void (*err) __P((const DB_ENV *, int, const char *, ...));
-	void (*errx) __P((const DB_ENV *, const char *, ...));
-	int  (*failchk) __P((DB_ENV *, u_int32_t));
-	int  (*fileid_reset) __P((DB_ENV *, const char *, u_int32_t));
-	int  (*get_alloc) __P((DB_ENV *, void *(**)(size_t),
+	int  (*add_data_dir) (DB_ENV *, const char *);
+	int  (*backup)	(DB_ENV *, const char *, u_int32_t);
+	int  (*cdsgroup_begin) (DB_ENV *, DB_TXN **);
+	int  (*close) (DB_ENV *, u_int32_t);
+	int  (*dbbackup) (DB_ENV *, const char *, const char *, u_int32_t);
+	int  (*dbremove) (DB_ENV *, DB_TXN *, const char *, const char *, u_int32_t);
+	int  (*dbrename) (DB_ENV *, DB_TXN *, const char *, const char *, const char *, u_int32_t);
+	void (*err) (const DB_ENV *, int, const char *, ...);
+	void (*errx) (const DB_ENV *, const char *, ...);
+	int  (*failchk) (DB_ENV *, u_int32_t);
+	int  (*fileid_reset) (DB_ENV *, const char *, u_int32_t);
+	int  (*get_alloc) (DB_ENV *, void *(**)(size_t,
 		void *(**)(void *, size_t), void (**)(void *)));
-	int  (*get_app_dispatch)
-		__P((DB_ENV *, int (**)(DB_ENV *, DBT *, DB_LSN *, db_recops)));
-	int  (*get_cache_max) __P((DB_ENV *, u_int32_t *, u_int32_t *));
-	int  (*get_cachesize) __P((DB_ENV *, u_int32_t *, u_int32_t *, int *));
-	int  (*get_create_dir) __P((DB_ENV *, const char **));
-	int  (*get_data_dirs) __P((DB_ENV *, const char ***));
-	int  (*get_data_len) __P((DB_ENV *, u_int32_t *));
-	int  (*get_backup_callbacks) __P((DB_ENV *,
-		int (**)(DB_ENV *, const char *, const char *, void **),
+	int  (*get_app_dispatch) (DB_ENV *, int (**)(DB_ENV *, DBT *, DB_LSN *, db_recops));
+	int  (*get_cache_max) (DB_ENV *, u_int32_t *, u_int32_t *);
+	int  (*get_cachesize) (DB_ENV *, u_int32_t *, u_int32_t *, int *);
+	int  (*get_create_dir) (DB_ENV *, const char **);
+	int  (*get_data_dirs) (DB_ENV *, const char ***);
+	int  (*get_data_len) (DB_ENV *, u_int32_t *);
+	int  (*get_backup_callbacks) (DB_ENV *, int (**)(DB_ENV *, const char *, const char *, void **,
 		int (**)(DB_ENV *, u_int32_t, u_int32_t, u_int32_t, u_int8_t *, void *),
 		int (**)(DB_ENV *, const char *, void *)));
-	int  (*get_backup_config) __P((DB_ENV *, DB_BACKUP_CONFIG, u_int32_t *));
-	int  (*get_encrypt_flags) __P((DB_ENV *, u_int32_t *));
-	void (*get_errcall) __P((DB_ENV *,
-		void (**)(const DB_ENV *, const char *, const char *)));
-	void (*get_errfile) __P((DB_ENV *, FILE **));
-	void (*get_errpfx) __P((DB_ENV *, const char **));
-	int  (*get_flags) __P((DB_ENV *, u_int32_t *));
-	int  (*get_feedback) __P((DB_ENV *, void (**)(DB_ENV *, int, int)));
-	int  (*get_home) __P((DB_ENV *, const char **));
-	int  (*get_intermediate_dir_mode) __P((DB_ENV *, const char **));
-	int  (*get_isalive) __P((DB_ENV *,
-		int (**)(DB_ENV *, pid_t, db_threadid_t, u_int32_t)));
-	int  (*get_lg_bsize) __P((DB_ENV *, u_int32_t *));
-	int  (*get_lg_dir) __P((DB_ENV *, const char **));
-	int  (*get_lg_filemode) __P((DB_ENV *, int *));
-	int  (*get_lg_max) __P((DB_ENV *, u_int32_t *));
-	int  (*get_lg_regionmax) __P((DB_ENV *, u_int32_t *));
-	int  (*get_lk_conflicts) __P((DB_ENV *, const u_int8_t **, int *));
-	int  (*get_lk_detect) __P((DB_ENV *, u_int32_t *));
-	int  (*get_lk_max_lockers) __P((DB_ENV *, u_int32_t *));
-	int  (*get_lk_max_locks) __P((DB_ENV *, u_int32_t *));
-	int  (*get_lk_max_objects) __P((DB_ENV *, u_int32_t *));
-	int  (*get_lk_partitions) __P((DB_ENV *, u_int32_t *));
-	int  (*get_lk_priority) __P((DB_ENV *, u_int32_t, u_int32_t *));
-	int  (*get_lk_tablesize) __P((DB_ENV *, u_int32_t *));
-	int  (*get_memory_init) __P((DB_ENV *, DB_MEM_CONFIG, u_int32_t *));
-	int  (*get_memory_max) __P((DB_ENV *, u_int32_t *, u_int32_t *));
-	int  (*get_metadata_dir) __P((DB_ENV *, const char **));
-	int  (*get_mp_max_openfd) __P((DB_ENV *, int *));
-	int  (*get_mp_max_write) __P((DB_ENV *, int *, db_timeout_t *));
-	int  (*get_mp_mmapsize) __P((DB_ENV *, size_t *));
-	int  (*get_mp_mtxcount) __P((DB_ENV *, u_int32_t *));
-	int  (*get_mp_pagesize) __P((DB_ENV *, u_int32_t *));
-	int  (*get_mp_tablesize) __P((DB_ENV *, u_int32_t *));
-	void (*get_msgcall)
-		__P((DB_ENV *, void (**)(const DB_ENV *, const char *)));
-	void (*get_msgfile) __P((DB_ENV *, FILE **));
-	int  (*get_open_flags) __P((DB_ENV *, u_int32_t *));
-	int  (*get_shm_key) __P((DB_ENV *, long *));
-	int  (*get_thread_count) __P((DB_ENV *, u_int32_t *));
-	int  (*get_thread_id_fn)
-		__P((DB_ENV *, void (**)(DB_ENV *, pid_t *, db_threadid_t *)));
-	int  (*get_thread_id_string_fn) __P((DB_ENV *,
-		char *(**)(DB_ENV *, pid_t, db_threadid_t, char *)));
-	int  (*get_timeout) __P((DB_ENV *, db_timeout_t *, u_int32_t));
-	int  (*get_tmp_dir) __P((DB_ENV *, const char **));
-	int  (*get_tx_max) __P((DB_ENV *, u_int32_t *));
-	int  (*get_tx_timestamp) __P((DB_ENV *, time_t *));
-	int  (*get_verbose) __P((DB_ENV *, u_int32_t, int *));
-	int  (*is_bigendian) __P((void));
-	int  (*lock_detect) __P((DB_ENV *, u_int32_t, u_int32_t, int *));
-	int  (*lock_get) __P((DB_ENV *,
-		u_int32_t, u_int32_t, DBT *, db_lockmode_t, DB_LOCK *));
-	int  (*lock_id) __P((DB_ENV *, u_int32_t *));
-	int  (*lock_id_free) __P((DB_ENV *, u_int32_t));
-	int  (*lock_put) __P((DB_ENV *, DB_LOCK *));
-	int  (*lock_stat) __P((DB_ENV *, DB_LOCK_STAT **, u_int32_t));
-	int  (*lock_stat_print) __P((DB_ENV *, u_int32_t));
-	int  (*lock_vec) __P((DB_ENV *,
-		u_int32_t, u_int32_t, DB_LOCKREQ *, int, DB_LOCKREQ **));
-	int  (*log_archive) __P((DB_ENV *, char **[], u_int32_t));
-	int  (*log_cursor) __P((DB_ENV *, DB_LOGC **, u_int32_t));
-	int  (*log_file) __P((DB_ENV *, const DB_LSN *, char *, size_t));
-	int  (*log_flush) __P((DB_ENV *, const DB_LSN *));
-	int  (*log_get_config) __P((DB_ENV *, u_int32_t, int *));
-	int  (*log_printf) __P((DB_ENV *, DB_TXN *, const char *, ...));
-	int  (*log_put) __P((DB_ENV *, DB_LSN *, const DBT *, u_int32_t));
-	int  (*log_put_record) __P((DB_ENV *, DB *, DB_TXN *, DB_LSN *,
-		u_int32_t, u_int32_t, u_int32_t, u_int32_t,
-		DB_LOG_RECSPEC *, ...));
-	int  (*log_read_record) __P((DB_ENV *, DB **,
-		void *, void *, DB_LOG_RECSPEC *, u_int32_t, void **));
-	int  (*log_set_config) __P((DB_ENV *, u_int32_t, int));
-	int  (*log_stat) __P((DB_ENV *, DB_LOG_STAT **, u_int32_t));
-	int  (*log_stat_print) __P((DB_ENV *, u_int32_t));
-	int  (*log_verify) __P((DB_ENV *, const DB_LOG_VERIFY_CONFIG *));
-	int  (*lsn_reset) __P((DB_ENV *, const char *, u_int32_t));
-	int  (*memp_fcreate) __P((DB_ENV *, DB_MPOOLFILE **, u_int32_t));
-	int  (*memp_register) __P((DB_ENV *, int, int (*)(DB_ENV *, db_pgno_t,
-		void *, DBT *), int (*)(DB_ENV *, db_pgno_t, void *, DBT *)));
-	int  (*memp_stat) __P((DB_ENV *,
-		DB_MPOOL_STAT **, DB_MPOOL_FSTAT ***, u_int32_t));
-	int  (*memp_stat_print) __P((DB_ENV *, u_int32_t));
-	int  (*memp_sync) __P((DB_ENV *, DB_LSN *));
-	int  (*memp_trickle) __P((DB_ENV *, int, int *));
-	int  (*mutex_alloc) __P((DB_ENV *, u_int32_t, db_mutex_t *));
-	int  (*mutex_free) __P((DB_ENV *, db_mutex_t));
-	int  (*mutex_get_align) __P((DB_ENV *, u_int32_t *));
-	int  (*mutex_get_increment) __P((DB_ENV *, u_int32_t *));
-	int  (*mutex_get_init) __P((DB_ENV *, u_int32_t *));
-	int  (*mutex_get_max) __P((DB_ENV *, u_int32_t *));
-	int  (*mutex_get_tas_spins) __P((DB_ENV *, u_int32_t *));
-	int  (*mutex_lock) __P((DB_ENV *, db_mutex_t));
-	int  (*mutex_set_align) __P((DB_ENV *, u_int32_t));
-	int  (*mutex_set_increment) __P((DB_ENV *, u_int32_t));
-	int  (*mutex_set_init) __P((DB_ENV *, u_int32_t));
-	int  (*mutex_set_max) __P((DB_ENV *, u_int32_t));
-	int  (*mutex_set_tas_spins) __P((DB_ENV *, u_int32_t));
-	int  (*mutex_stat) __P((DB_ENV *, DB_MUTEX_STAT **, u_int32_t));
-	int  (*mutex_stat_print) __P((DB_ENV *, u_int32_t));
-	int  (*mutex_unlock) __P((DB_ENV *, db_mutex_t));
-	int  (*open) __P((DB_ENV *, const char *, u_int32_t, int));
-	int  (*remove) __P((DB_ENV *, const char *, u_int32_t));
-	int  (*rep_elect) __P((DB_ENV *, u_int32_t, u_int32_t, u_int32_t));
-	int  (*rep_flush) __P((DB_ENV *));
-	int  (*rep_get_clockskew) __P((DB_ENV *, u_int32_t *, u_int32_t *));
-	int  (*rep_get_config) __P((DB_ENV *, u_int32_t, int *));
-	int  (*rep_get_limit) __P((DB_ENV *, u_int32_t *, u_int32_t *));
-	int  (*rep_get_nsites) __P((DB_ENV *, u_int32_t *));
-	int  (*rep_get_priority) __P((DB_ENV *, u_int32_t *));
-	int  (*rep_get_request) __P((DB_ENV *, u_int32_t *, u_int32_t *));
-	int  (*rep_get_timeout) __P((DB_ENV *, int, u_int32_t *));
-	int  (*rep_process_message)
-		__P((DB_ENV *, DBT *, DBT *, int, DB_LSN *));
-	int  (*rep_set_clockskew) __P((DB_ENV *, u_int32_t, u_int32_t));
-	int  (*rep_set_config) __P((DB_ENV *, u_int32_t, int));
-	int  (*rep_set_limit) __P((DB_ENV *, u_int32_t, u_int32_t));
-	int  (*rep_set_nsites) __P((DB_ENV *, u_int32_t));
-	int  (*rep_set_priority) __P((DB_ENV *, u_int32_t));
-	int  (*rep_set_request) __P((DB_ENV *, u_int32_t, u_int32_t));
-	int  (*rep_set_timeout) __P((DB_ENV *, int, db_timeout_t));
-	int  (*rep_set_transport) __P((DB_ENV *, int, int (*)(DB_ENV *,
+	int  (*get_backup_config) (DB_ENV *, DB_BACKUP_CONFIG, u_int32_t *);
+	int  (*get_encrypt_flags) (DB_ENV *, u_int32_t *);
+	void (*get_errcall) (DB_ENV *, void (**)(const DB_ENV *, const char *, const char *));
+	void (*get_errfile) (DB_ENV *, FILE **);
+	void (*get_errpfx) (DB_ENV *, const char **);
+	int  (*get_flags) (DB_ENV *, u_int32_t *);
+	int  (*get_feedback) (DB_ENV *, void (**)(DB_ENV *, int, int));
+	int  (*get_home) (DB_ENV *, const char **);
+	int  (*get_intermediate_dir_mode) (DB_ENV *, const char **);
+	int  (*get_isalive) (DB_ENV *, int (**)(DB_ENV *, pid_t, db_threadid_t, u_int32_t));
+	int  (*get_lg_bsize) (DB_ENV *, u_int32_t *);
+	int  (*get_lg_dir) (DB_ENV *, const char **);
+	int  (*get_lg_filemode) (DB_ENV *, int *);
+	int  (*get_lg_max) (DB_ENV *, u_int32_t *);
+	int  (*get_lg_regionmax) (DB_ENV *, u_int32_t *);
+	int  (*get_lk_conflicts) (DB_ENV *, const u_int8_t **, int *);
+	int  (*get_lk_detect) (DB_ENV *, u_int32_t *);
+	int  (*get_lk_max_lockers) (DB_ENV *, u_int32_t *);
+	int  (*get_lk_max_locks) (DB_ENV *, u_int32_t *);
+	int  (*get_lk_max_objects) (DB_ENV *, u_int32_t *);
+	int  (*get_lk_partitions) (DB_ENV *, u_int32_t *);
+	int  (*get_lk_priority) (DB_ENV *, u_int32_t, u_int32_t *);
+	int  (*get_lk_tablesize) (DB_ENV *, u_int32_t *);
+	int  (*get_memory_init) (DB_ENV *, DB_MEM_CONFIG, u_int32_t *);
+	int  (*get_memory_max) (DB_ENV *, u_int32_t *, u_int32_t *);
+	int  (*get_metadata_dir) (DB_ENV *, const char **);
+	int  (*get_mp_max_openfd) (DB_ENV *, int *);
+	int  (*get_mp_max_write) (DB_ENV *, int *, db_timeout_t *);
+	int  (*get_mp_mmapsize) (DB_ENV *, size_t *);
+	int  (*get_mp_mtxcount) (DB_ENV *, u_int32_t *);
+	int  (*get_mp_pagesize) (DB_ENV *, u_int32_t *);
+	int  (*get_mp_tablesize) (DB_ENV *, u_int32_t *);
+	void (*get_msgcall) (DB_ENV *, void (**)(const DB_ENV *, const char *));
+	void (*get_msgfile) (DB_ENV *, FILE **);
+	int  (*get_open_flags) (DB_ENV *, u_int32_t *);
+	int  (*get_shm_key) (DB_ENV *, long *);
+	int  (*get_thread_count) (DB_ENV *, u_int32_t *);
+	int  (*get_thread_id_fn) (DB_ENV *, void (**)(DB_ENV *, pid_t *, db_threadid_t *));
+	int  (*get_thread_id_string_fn) (DB_ENV *, char *(**)(DB_ENV *, pid_t, db_threadid_t, char *));
+	int  (*get_timeout) (DB_ENV *, db_timeout_t *, u_int32_t);
+	int  (*get_tmp_dir) (DB_ENV *, const char **);
+	int  (*get_tx_max) (DB_ENV *, u_int32_t *);
+	int  (*get_tx_timestamp) (DB_ENV *, time_t *);
+	int  (*get_verbose) (DB_ENV *, u_int32_t, int *);
+	int  (*is_bigendian) (void);
+	int  (*lock_detect) (DB_ENV *, u_int32_t, u_int32_t, int *);
+	int  (*lock_get) (DB_ENV *, u_int32_t, u_int32_t, DBT *, db_lockmode_t, DB_LOCK *);
+	int  (*lock_id) (DB_ENV *, u_int32_t *);
+	int  (*lock_id_free) (DB_ENV *, u_int32_t);
+	int  (*lock_put) (DB_ENV *, DB_LOCK *);
+	int  (*lock_stat) (DB_ENV *, DB_LOCK_STAT **, u_int32_t);
+	int  (*lock_stat_print) (DB_ENV *, u_int32_t);
+	int  (*lock_vec) (DB_ENV *, u_int32_t, u_int32_t, DB_LOCKREQ *, int, DB_LOCKREQ **);
+	int  (*log_archive) (DB_ENV *, char **[], u_int32_t);
+	int  (*log_cursor) (DB_ENV *, DB_LOGC **, u_int32_t);
+	int  (*log_file) (DB_ENV *, const DB_LSN *, char *, size_t);
+	int  (*log_flush) (DB_ENV *, const DB_LSN *);
+	int  (*log_get_config) (DB_ENV *, u_int32_t, int *);
+	int  (*log_printf) (DB_ENV *, DB_TXN *, const char *, ...);
+	int  (*log_put) (DB_ENV *, DB_LSN *, const DBT *, u_int32_t);
+	int  (*log_put_record) (DB_ENV *, DB *, DB_TXN *, DB_LSN *, u_int32_t, u_int32_t, u_int32_t, u_int32_t, DB_LOG_RECSPEC *, ...);
+	int  (*log_read_record) (DB_ENV *, DB **, void *, void *, DB_LOG_RECSPEC *, u_int32_t, void **);
+	int  (*log_set_config) (DB_ENV *, u_int32_t, int);
+	int  (*log_stat) (DB_ENV *, DB_LOG_STAT **, u_int32_t);
+	int  (*log_stat_print) (DB_ENV *, u_int32_t);
+	int  (*log_verify) (DB_ENV *, const DB_LOG_VERIFY_CONFIG *);
+	int  (*lsn_reset) (DB_ENV *, const char *, u_int32_t);
+	int  (*memp_fcreate) (DB_ENV *, DB_MPOOLFILE **, u_int32_t);
+	int  (*memp_register) (DB_ENV *, int, int (*(DB_ENV *, db_pgno_t, void *, DBT *), int (*)(DB_ENV *, db_pgno_t, void *, DBT *)));
+	int  (*memp_stat) (DB_ENV *, DB_MPOOL_STAT **, DB_MPOOL_FSTAT ***, u_int32_t);
+	int  (*memp_stat_print) (DB_ENV *, u_int32_t);
+	int  (*memp_sync) (DB_ENV *, DB_LSN *);
+	int  (*memp_trickle) (DB_ENV *, int, int *);
+	int  (*mutex_alloc) (DB_ENV *, u_int32_t, db_mutex_t *);
+	int  (*mutex_free) (DB_ENV *, db_mutex_t);
+	int  (*mutex_get_align) (DB_ENV *, u_int32_t *);
+	int  (*mutex_get_increment) (DB_ENV *, u_int32_t *);
+	int  (*mutex_get_init) (DB_ENV *, u_int32_t *);
+	int  (*mutex_get_max) (DB_ENV *, u_int32_t *);
+	int  (*mutex_get_tas_spins) (DB_ENV *, u_int32_t *);
+	int  (*mutex_lock) (DB_ENV *, db_mutex_t);
+	int  (*mutex_set_align) (DB_ENV *, u_int32_t);
+	int  (*mutex_set_increment) (DB_ENV *, u_int32_t);
+	int  (*mutex_set_init) (DB_ENV *, u_int32_t);
+	int  (*mutex_set_max) (DB_ENV *, u_int32_t);
+	int  (*mutex_set_tas_spins) (DB_ENV *, u_int32_t);
+	int  (*mutex_stat) (DB_ENV *, DB_MUTEX_STAT **, u_int32_t);
+	int  (*mutex_stat_print) (DB_ENV *, u_int32_t);
+	int  (*mutex_unlock) (DB_ENV *, db_mutex_t);
+	int  (*open) (DB_ENV *, const char *, u_int32_t, int);
+	int  (*remove) (DB_ENV *, const char *, u_int32_t);
+	int  (*rep_elect) (DB_ENV *, u_int32_t, u_int32_t, u_int32_t);
+	int  (*rep_flush) (DB_ENV *);
+	int  (*rep_get_clockskew) (DB_ENV *, u_int32_t *, u_int32_t *);
+	int  (*rep_get_config) (DB_ENV *, u_int32_t, int *);
+	int  (*rep_get_limit) (DB_ENV *, u_int32_t *, u_int32_t *);
+	int  (*rep_get_nsites) (DB_ENV *, u_int32_t *);
+	int  (*rep_get_priority) (DB_ENV *, u_int32_t *);
+	int  (*rep_get_request) (DB_ENV *, u_int32_t *, u_int32_t *);
+	int  (*rep_get_timeout) (DB_ENV *, int, u_int32_t *);
+	int  (*rep_process_message) (DB_ENV *, DBT *, DBT *, int, DB_LSN *);
+	int  (*rep_set_clockskew) (DB_ENV *, u_int32_t, u_int32_t);
+	int  (*rep_set_config) (DB_ENV *, u_int32_t, int);
+	int  (*rep_set_limit) (DB_ENV *, u_int32_t, u_int32_t);
+	int  (*rep_set_nsites) (DB_ENV *, u_int32_t);
+	int  (*rep_set_priority) (DB_ENV *, u_int32_t);
+	int  (*rep_set_request) (DB_ENV *, u_int32_t, u_int32_t);
+	int  (*rep_set_timeout) (DB_ENV *, int, db_timeout_t);
+	int  (*rep_set_transport) (DB_ENV *, int, int (*(DB_ENV *,
 		const DBT *, const DBT *, const DB_LSN *, int, u_int32_t)));
-	int  (*rep_start) __P((DB_ENV *, DBT *, u_int32_t));
-	int  (*rep_stat) __P((DB_ENV *, DB_REP_STAT **, u_int32_t));
-	int  (*rep_stat_print) __P((DB_ENV *, u_int32_t));
-	int  (*rep_sync) __P((DB_ENV *, u_int32_t));
-	int  (*repmgr_channel) __P((DB_ENV *, int, DB_CHANNEL **, u_int32_t));
-	int  (*repmgr_get_ack_policy) __P((DB_ENV *, int *));
-	int  (*repmgr_local_site) __P((DB_ENV *, DB_SITE **));
-	int  (*repmgr_msg_dispatch) __P((DB_ENV *,
-		void (*)(DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t),
-		u_int32_t));
-	int  (*repmgr_set_ack_policy) __P((DB_ENV *, int));
-	int  (*repmgr_site)
-		__P((DB_ENV *, const char *, u_int, DB_SITE**, u_int32_t));
-	int  (*repmgr_site_by_eid) __P((DB_ENV *, int, DB_SITE**));
-	int  (*repmgr_site_list) __P((DB_ENV *, u_int *, DB_REPMGR_SITE **));
-	int  (*repmgr_start) __P((DB_ENV *, int, u_int32_t));
-	int  (*repmgr_stat) __P((DB_ENV *, DB_REPMGR_STAT **, u_int32_t));
-	int  (*repmgr_stat_print) __P((DB_ENV *, u_int32_t));
-	int  (*set_alloc) __P((DB_ENV *, void *(*)(size_t),
+	int  (*rep_start) (DB_ENV *, DBT *, u_int32_t);
+	int  (*rep_stat) (DB_ENV *, DB_REP_STAT **, u_int32_t);
+	int  (*rep_stat_print) (DB_ENV *, u_int32_t);
+	int  (*rep_sync) (DB_ENV *, u_int32_t);
+	int  (*repmgr_channel) (DB_ENV *, int, DB_CHANNEL **, u_int32_t);
+	int  (*repmgr_get_ack_policy) (DB_ENV *, int *);
+	int  (*repmgr_local_site) (DB_ENV *, DB_SITE **);
+	int  (*repmgr_msg_dispatch) (DB_ENV *, void (*)(DB_ENV *, DB_CHANNEL *, DBT *, u_int32_t, u_int32_t), u_int32_t);
+	int  (*repmgr_set_ack_policy) (DB_ENV *, int);
+	int  (*repmgr_site) (DB_ENV *, const char *, u_int, DB_SITE**, u_int32_t);
+	int  (*repmgr_site_by_eid) (DB_ENV *, int, DB_SITE**);
+	int  (*repmgr_site_list) (DB_ENV *, u_int *, DB_REPMGR_SITE **);
+	int  (*repmgr_start) (DB_ENV *, int, u_int32_t);
+	int  (*repmgr_stat) (DB_ENV *, DB_REPMGR_STAT **, u_int32_t);
+	int  (*repmgr_stat_print) (DB_ENV *, u_int32_t);
+	int  (*set_alloc) (DB_ENV *, void *(*)(size_t,
 		void *(*)(void *, size_t), void (*)(void *)));
-	int  (*set_app_dispatch)
-		__P((DB_ENV *, int (*)(DB_ENV *, DBT *, DB_LSN *, db_recops)));
-	int  (*set_cache_max) __P((DB_ENV *, u_int32_t, u_int32_t));
-	int  (*set_cachesize) __P((DB_ENV *, u_int32_t, u_int32_t, int));
-	int  (*set_create_dir) __P((DB_ENV *, const char *));
-	int  (*set_data_dir) __P((DB_ENV *, const char *));
-	int  (*set_data_len) __P((DB_ENV *, u_int32_t));
-	int  (*set_backup_callbacks) __P((DB_ENV *,
-		int (*)(DB_ENV *, const char *, const char *, void **),
-		int (*)(DB_ENV *, u_int32_t,
-		    u_int32_t, u_int32_t, u_int8_t *, void *),
-		int (*)(DB_ENV *, const char *, void *)));
-	int  (*set_backup_config) __P((DB_ENV *, DB_BACKUP_CONFIG, u_int32_t));
-	int  (*set_encrypt) __P((DB_ENV *, const char *, u_int32_t));
-	void (*set_errcall) __P((DB_ENV *,
-		void (*)(const DB_ENV *, const char *, const char *)));
-	void (*set_errfile) __P((DB_ENV *, FILE *));
-	void (*set_errpfx) __P((DB_ENV *, const char *));
-	int  (*set_event_notify)
-		__P((DB_ENV *, void (*)(DB_ENV *, u_int32_t, void *)));
-	int  (*set_feedback) __P((DB_ENV *, void (*)(DB_ENV *, int, int)));
-	int  (*set_flags) __P((DB_ENV *, u_int32_t, int));
-	int  (*set_intermediate_dir_mode) __P((DB_ENV *, const char *));
-	int  (*set_isalive) __P((DB_ENV *,
-		int (*)(DB_ENV *, pid_t, db_threadid_t, u_int32_t)));
-	int  (*set_lg_bsize) __P((DB_ENV *, u_int32_t));
-	int  (*set_lg_dir) __P((DB_ENV *, const char *));
-	int  (*set_lg_filemode) __P((DB_ENV *, int));
-	int  (*set_lg_max) __P((DB_ENV *, u_int32_t));
-	int  (*set_lg_regionmax) __P((DB_ENV *, u_int32_t));
-	int  (*set_lk_conflicts) __P((DB_ENV *, u_int8_t *, int));
-	int  (*set_lk_detect) __P((DB_ENV *, u_int32_t));
-	int  (*set_lk_max_lockers) __P((DB_ENV *, u_int32_t));
-	int  (*set_lk_max_locks) __P((DB_ENV *, u_int32_t));
-	int  (*set_lk_max_objects) __P((DB_ENV *, u_int32_t));
-	int  (*set_lk_partitions) __P((DB_ENV *, u_int32_t));
-	int  (*set_lk_priority) __P((DB_ENV *, u_int32_t, u_int32_t));
-	int  (*set_lk_tablesize) __P((DB_ENV *, u_int32_t));
-	int  (*set_memory_init) __P((DB_ENV *, DB_MEM_CONFIG, u_int32_t));
-	int  (*set_memory_max) __P((DB_ENV *, u_int32_t, u_int32_t));
-	int  (*set_metadata_dir) __P((DB_ENV *, const char *));
-	int  (*set_mp_max_openfd) __P((DB_ENV *, int));
-	int  (*set_mp_max_write) __P((DB_ENV *, int, db_timeout_t));
-	int  (*set_mp_mmapsize) __P((DB_ENV *, size_t));
-	int  (*set_mp_mtxcount) __P((DB_ENV *, u_int32_t));
-	int  (*set_mp_pagesize) __P((DB_ENV *, u_int32_t));
-	int  (*set_mp_tablesize) __P((DB_ENV *, u_int32_t));
-	void (*set_msgcall)
-		__P((DB_ENV *, void (*)(const DB_ENV *, const char *)));
-	void (*set_msgfile) __P((DB_ENV *, FILE *));
-	int  (*set_paniccall) __P((DB_ENV *, void (*)(DB_ENV *, int)));
-	int  (*set_shm_key) __P((DB_ENV *, long));
-	int  (*set_thread_count) __P((DB_ENV *, u_int32_t));
-	int  (*set_thread_id)
-		__P((DB_ENV *, void (*)(DB_ENV *, pid_t *, db_threadid_t *)));
-	int  (*set_thread_id_string) __P((DB_ENV *,
-		char *(*)(DB_ENV *, pid_t, db_threadid_t, char *)));
-	int  (*set_timeout) __P((DB_ENV *, db_timeout_t, u_int32_t));
-	int  (*set_tmp_dir) __P((DB_ENV *, const char *));
-	int  (*set_tx_max) __P((DB_ENV *, u_int32_t));
-	int  (*set_tx_timestamp) __P((DB_ENV *, time_t *));
-	int  (*set_verbose) __P((DB_ENV *, u_int32_t, int));
-	int  (*txn_applied) __P((DB_ENV *,
-		DB_TXN_TOKEN *, db_timeout_t, u_int32_t));
-	int  (*stat_print) __P((DB_ENV *, u_int32_t));
-	int  (*txn_begin) __P((DB_ENV *, DB_TXN *, DB_TXN **, u_int32_t));
-	int  (*txn_checkpoint) __P((DB_ENV *, u_int32_t, u_int32_t, u_int32_t));
-	int  (*txn_recover) __P((DB_ENV *,
-		DB_PREPLIST *, long, long *, u_int32_t));
-	int  (*txn_stat) __P((DB_ENV *, DB_TXN_STAT **, u_int32_t));
-	int  (*txn_stat_print) __P((DB_ENV *, u_int32_t));
+	int  (*set_app_dispatch) (DB_ENV *, int (*)(DB_ENV *, DBT *, DB_LSN *, db_recops));
+	int  (*set_cache_max) (DB_ENV *, u_int32_t, u_int32_t);
+	int  (*set_cachesize) (DB_ENV *, u_int32_t, u_int32_t, int);
+	int  (*set_create_dir) (DB_ENV *, const char *);
+	int  (*set_data_dir) (DB_ENV *, const char *);
+	int  (*set_data_len) (DB_ENV *, u_int32_t);
+	int  (*set_backup_callbacks) (DB_ENV *, int (*)(DB_ENV *, const char *, const char *, void **), int (*)(DB_ENV *, u_int32_t, u_int32_t, u_int32_t, u_int8_t *, void *), int (*)(DB_ENV *, const char *, void *));
+	int  (*set_backup_config) (DB_ENV *, DB_BACKUP_CONFIG, u_int32_t);
+	int  (*set_encrypt) (DB_ENV *, const char *, u_int32_t);
+	void (*set_errcall) (DB_ENV *, void (*)(const DB_ENV *, const char *, const char *));
+	void (*set_errfile) (DB_ENV *, FILE *);
+	void (*set_errpfx) (DB_ENV *, const char *);
+	int  (*set_event_notify) (DB_ENV *, void (*)(DB_ENV *, u_int32_t, void *));
+	int  (*set_feedback) (DB_ENV *, void (*)(DB_ENV *, int, int));
+	int  (*set_flags) (DB_ENV *, u_int32_t, int);
+	int  (*set_intermediate_dir_mode) (DB_ENV *, const char *);
+	int  (*set_isalive) (DB_ENV *, int (*)(DB_ENV *, pid_t, db_threadid_t, u_int32_t));
+	int  (*set_lg_bsize) (DB_ENV *, u_int32_t);
+	int  (*set_lg_dir) (DB_ENV *, const char *);
+	int  (*set_lg_filemode) (DB_ENV *, int);
+	int  (*set_lg_max) (DB_ENV *, u_int32_t);
+	int  (*set_lg_regionmax) (DB_ENV *, u_int32_t);
+	int  (*set_lk_conflicts) (DB_ENV *, u_int8_t *, int);
+	int  (*set_lk_detect) (DB_ENV *, u_int32_t);
+	int  (*set_lk_max_lockers) (DB_ENV *, u_int32_t);
+	int  (*set_lk_max_locks) (DB_ENV *, u_int32_t);
+	int  (*set_lk_max_objects) (DB_ENV *, u_int32_t);
+	int  (*set_lk_partitions) (DB_ENV *, u_int32_t);
+	int  (*set_lk_priority) (DB_ENV *, u_int32_t, u_int32_t);
+	int  (*set_lk_tablesize) (DB_ENV *, u_int32_t);
+	int  (*set_memory_init) (DB_ENV *, DB_MEM_CONFIG, u_int32_t);
+	int  (*set_memory_max) (DB_ENV *, u_int32_t, u_int32_t);
+	int  (*set_metadata_dir) (DB_ENV *, const char *);
+	int  (*set_mp_max_openfd) (DB_ENV *, int);
+	int  (*set_mp_max_write) (DB_ENV *, int, db_timeout_t);
+	int  (*set_mp_mmapsize) (DB_ENV *, size_t);
+	int  (*set_mp_mtxcount) (DB_ENV *, u_int32_t);
+	int  (*set_mp_pagesize) (DB_ENV *, u_int32_t);
+	int  (*set_mp_tablesize) (DB_ENV *, u_int32_t);
+	void (*set_msgcall) (DB_ENV *, void (*)(const DB_ENV *, const char *));
+	void (*set_msgfile) (DB_ENV *, FILE *);
+	int  (*set_paniccall) (DB_ENV *, void (*)(DB_ENV *, int));
+	int  (*set_shm_key) (DB_ENV *, long);
+	int  (*set_thread_count) (DB_ENV *, u_int32_t);
+	int  (*set_thread_id) (DB_ENV *, void (*)(DB_ENV *, pid_t *, db_threadid_t *));
+	int  (*set_thread_id_string) (DB_ENV *, char *(*)(DB_ENV *, pid_t, db_threadid_t, char *));
+	int  (*set_timeout) (DB_ENV *, db_timeout_t, u_int32_t);
+	int  (*set_tmp_dir) (DB_ENV *, const char *);
+	int  (*set_tx_max) (DB_ENV *, u_int32_t);
+	int  (*set_tx_timestamp) (DB_ENV *, time_t *);
+	int  (*set_verbose) (DB_ENV *, u_int32_t, int);
+	int  (*txn_applied) (DB_ENV *, DB_TXN_TOKEN *, db_timeout_t, u_int32_t);
+	int  (*stat_print) (DB_ENV *, u_int32_t);
+	int  (*txn_begin) (DB_ENV *, DB_TXN *, DB_TXN **, u_int32_t);
+	int  (*txn_checkpoint) (DB_ENV *, u_int32_t, u_int32_t, u_int32_t);
+	int  (*txn_recover) (DB_ENV *, DB_PREPLIST *, long, long *, u_int32_t);
+	int  (*txn_stat) (DB_ENV *, DB_TXN_STAT **, u_int32_t);
+	int  (*txn_stat_print) (DB_ENV *, u_int32_t);
 	/* DB_ENV PUBLIC HANDLE LIST END */
 
 	/* DB_ENV PRIVATE HANDLE LIST BEGIN */
-	int  (*prdbt) __P((DBT *, int,
-		const char *, void *, int (*)(void *, const void *), int, int));
+	int  (*prdbt) (DBT *, int, const char *, void *, int (*)(void *, const void *), int, int);
 	/* DB_ENV PRIVATE HANDLE LIST END */
 };
 
@@ -2711,9 +2640,9 @@ struct __db_env {
  * we need something more elaborate than a single pointer and size.
  */
 struct __db_distab {
-	int   (**int_dispatch) __P((ENV *, DBT *, DB_LSN *, db_recops, void *));
+	int   (**int_dispatch) (ENV *, DBT *, DB_LSN *, db_recops, void *);
 	size_t	int_size;
-	int   (**ext_dispatch) __P((DB_ENV *, DBT *, DB_LSN *, db_recops));
+	int   (**ext_dispatch) (DB_ENV *, DBT *, DB_LSN *, db_recops);
 	size_t	ext_size;
 };
 
@@ -2735,11 +2664,10 @@ struct __db_channel {
 	db_timeout_t timeout;
 
 	/* DB_CHANNEL PUBLIC HANDLE LIST BEGIN */
-	int (*close) __P((DB_CHANNEL *, u_int32_t));
-	int (*send_msg) __P((DB_CHANNEL *, DBT *, u_int32_t, u_int32_t));
-	int (*send_request) __P((DB_CHANNEL *,
-		DBT *, u_int32_t, DBT *, db_timeout_t, u_int32_t));
-	int  (*set_timeout) __P((DB_CHANNEL *, db_timeout_t));
+	int (*close) (DB_CHANNEL *, u_int32_t);
+	int (*send_msg) (DB_CHANNEL *, DBT *, u_int32_t, u_int32_t);
+	int (*send_request) (DB_CHANNEL *, DBT *, u_int32_t, DBT *, db_timeout_t, u_int32_t);
+	int  (*set_timeout) (DB_CHANNEL *, db_timeout_t);
 	/* DB_CHANNEL PUBLIC HANDLE LIST END */
 };
 
@@ -2751,12 +2679,12 @@ struct __db_site {
 	u_int32_t flags;
 
 	/* DB_SITE PUBLIC HANDLE LIST BEGIN */
-	int (*get_address) __P((DB_SITE *, const char **, u_int *));
-	int (*get_config) __P((DB_SITE *, u_int32_t, u_int32_t *));
-	int (*get_eid) __P((DB_SITE *, int *));
-	int (*set_config) __P((DB_SITE *, u_int32_t, u_int32_t));
-	int (*remove) __P((DB_SITE *));
-	int (*close) __P((DB_SITE *));
+	int (*get_address) (DB_SITE *, const char **, u_int *);
+	int (*get_config) (DB_SITE *, u_int32_t, u_int32_t *);
+	int (*get_eid) (DB_SITE *, int *);
+	int (*set_config) (DB_SITE *, u_int32_t, u_int32_t);
+	int (*remove) (DB_SITE *);
+	int (*close) (DB_SITE *);
 	/* DB_SITE PUBLIC HANDLE LIST END */
 };
 
@@ -2802,8 +2730,7 @@ typedef struct {
 #define	dbm_open(a, b, c)	__db_ndbm_open(a, b, c)
 #define	dbm_pagfno(a)		__db_ndbm_pagfno(a)
 #define	dbm_rdonly(a)		__db_ndbm_rdonly(a)
-#define	dbm_store(a, b, c, d) \
-	__db_ndbm_store(a, b, c, d)
+#define	dbm_store(a, b, c, d) __db_ndbm_store(a, b, c, d)
 
 /*
  * Translate DBM calls into DB calls so that DB doesn't step on the
@@ -3089,65 +3016,65 @@ typedef struct entry {
 extern "C" {
 #endif
 
-int db_copy __P((DB_ENV *, const char *, const char *, const char *));
-int db_get_multiple __P((DB *, DB_TXN *, DBT *, DBT *, int *, u_int32_t, u_int32_t));
-int db_create __P((DB **, DB_ENV *, u_int32_t));
-char *db_strerror __P((int));
-int db_env_set_func_assert __P((void (*)(const char *, const char *, int)));
-int db_env_set_func_close __P((int (*)(int)));
-int db_env_set_func_dirfree __P((void (*)(char **, int)));
-int db_env_set_func_dirlist __P((int (*)(const char *, char ***, int *)));
-int db_env_set_func_exists __P((int (*)(const char *, int *)));
-int db_env_set_func_free __P((void (*)(void *)));
-int db_env_set_func_fsync __P((int (*)(int)));
-int db_env_set_func_ftruncate __P((int (*)(int, off_t)));
-int db_env_set_func_ioinfo __P((int (*)(const char *, int, u_int32_t *, u_int32_t *, u_int32_t *)));
-int db_env_set_func_malloc __P((void *(*)(size_t)));
-int db_env_set_func_file_map __P((int (*)(DB_ENV *, char *, size_t, int, void **), int (*)(DB_ENV *, void *)));
-int db_env_set_func_region_map __P((int (*)(DB_ENV *, char *, size_t, int *, void **), int (*)(DB_ENV *, void *)));
-int db_env_set_func_pread __P((ssize_t (*)(int, void *, size_t, off_t)));
-int db_env_set_func_pwrite __P((ssize_t (*)(int, const void *, size_t, off_t)));
-int db_env_set_func_open __P((int (*)(const char *, int, ...)));
-int db_env_set_func_read __P((ssize_t (*)(int, void *, size_t)));
-int db_env_set_func_realloc __P((void *(*)(void *, size_t)));
-int db_env_set_func_rename __P((int (*)(const char *, const char *)));
-int db_env_set_func_seek __P((int (*)(int, off_t, int)));
-int db_env_set_func_unlink __P((int (*)(const char *)));
-int db_env_set_func_write __P((ssize_t (*)(int, const void *, size_t)));
-int db_env_set_func_yield __P((int (*)(u_long, u_long)));
-int db_env_create __P((DB_ENV **, u_int32_t));
-char *db_version __P((int *, int *, int *));
-char *db_full_version __P((int *, int *, int *, int *, int *));
-int log_compare __P((const DB_LSN *, const DB_LSN *));
+int db_copy (DB_ENV *, const char *, const char *, const char *);
+int db_get_multiple (DB *, DB_TXN *, DBT *, DBT *, int *, u_int32_t, u_int32_t);
+int db_create (DB **, DB_ENV *, u_int32_t);
+char *db_strerror (int);
+int db_env_set_func_assert (void (*)(const char *, const char *, int));
+int db_env_set_func_close (int (*)(int));
+int db_env_set_func_dirfree (void (*)(char **, int));
+int db_env_set_func_dirlist (int (*)(const char *, char ***, int *));
+int db_env_set_func_exists (int (*)(const char *, int *));
+int db_env_set_func_free (void (*)(void *));
+int db_env_set_func_fsync (int (*)(int));
+int db_env_set_func_ftruncate (int (*)(int, off_t));
+int db_env_set_func_ioinfo (int (*)(const char *, int, u_int32_t *, u_int32_t *, u_int32_t *));
+int db_env_set_func_malloc (void *(*)(size_t));
+int db_env_set_func_file_map (int (*)(DB_ENV *, char *, size_t, int, void **), int (*)(DB_ENV *, void *));
+int db_env_set_func_region_map (int (*)(DB_ENV *, char *, size_t, int *, void **), int (*)(DB_ENV *, void *));
+int db_env_set_func_pread (ssize_t (*)(int, void *, size_t, off_t));
+int db_env_set_func_pwrite (ssize_t (*)(int, const void *, size_t, off_t));
+int db_env_set_func_open (int (*)(const char *, int, ...));
+int db_env_set_func_read (ssize_t (*)(int, void *, size_t));
+int db_env_set_func_realloc (void *(*)(void *, size_t));
+int db_env_set_func_rename (int (*)(const char *, const char *));
+int db_env_set_func_seek (int (*)(int, off_t, int));
+int db_env_set_func_unlink (int (*)(const char *));
+int db_env_set_func_write (ssize_t (*)(int, const void *, size_t));
+int db_env_set_func_yield (int (*)(u_long, u_long));
+int db_env_create (DB_ENV **, u_int32_t);
+char *db_version (int *, int *, int *);
+char *db_full_version (int *, int *, int *, int *, int *);
+int log_compare (const DB_LSN *, const DB_LSN *);
 #if defined(DB_WIN32)
-int db_env_set_win_security __P((SECURITY_ATTRIBUTES *sa));
+int db_env_set_win_security (SECURITY_ATTRIBUTES *sa);
 #endif
-int db_sequence_create __P((DB_SEQUENCE **, DB *, u_int32_t));
+int db_sequence_create (DB_SEQUENCE **, DB *, u_int32_t);
 #if DB_DBM_HSEARCH != 0
-int	 __db_ndbm_clearerr __P((DBM *));
-void	 __db_ndbm_close __P((DBM *));
-int	 __db_ndbm_delete __P((DBM *, datum));
-int	 __db_ndbm_dirfno __P((DBM *));
-int	 __db_ndbm_error __P((DBM *));
-datum __db_ndbm_fetch __P((DBM *, datum));
-datum __db_ndbm_firstkey __P((DBM *));
-datum __db_ndbm_nextkey __P((DBM *));
-DBM	*__db_ndbm_open __P((const char *, int, int));
-int	 __db_ndbm_pagfno __P((DBM *));
-int	 __db_ndbm_rdonly __P((DBM *));
-int	 __db_ndbm_store __P((DBM *, datum, datum, int));
-int	 __db_dbm_close __P((void));
-int	 __db_dbm_delete __P((datum));
-datum __db_dbm_fetch __P((datum));
-datum __db_dbm_firstkey __P((void));
-int	 __db_dbm_init __P((char *));
-datum __db_dbm_nextkey __P((datum));
-int	 __db_dbm_store __P((datum, datum));
+int	 __db_ndbm_clearerr (DBM *);
+void	 __db_ndbm_close (DBM *);
+int	 __db_ndbm_delete (DBM *, datum);
+int	 __db_ndbm_dirfno (DBM *);
+int	 __db_ndbm_error (DBM *);
+datum __db_ndbm_fetch (DBM *, datum);
+datum __db_ndbm_firstkey (DBM *);
+datum __db_ndbm_nextkey (DBM *);
+DBM	*__db_ndbm_open (const char *, int, int);
+int	 __db_ndbm_pagfno (DBM *);
+int	 __db_ndbm_rdonly (DBM *);
+int	 __db_ndbm_store (DBM *, datum, datum, int);
+int	 __db_dbm_close (void);
+int	 __db_dbm_delete (datum);
+datum __db_dbm_fetch (datum);
+datum __db_dbm_firstkey (void);
+int	 __db_dbm_init (char *);
+datum __db_dbm_nextkey (datum);
+int	 __db_dbm_store (datum, datum);
 #endif
 #if DB_DBM_HSEARCH != 0
-int __db_hcreate __P((size_t));
-ENTRY *__db_hsearch __P((ENTRY, ACTION));
-void __db_hdestroy __P((void));
+int __db_hcreate (size_t);
+ENTRY *__db_hsearch (ENTRY, ACTION);
+void __db_hdestroy (void);
 #endif
 
 #if defined(__cplusplus)

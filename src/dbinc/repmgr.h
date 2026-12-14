@@ -159,7 +159,7 @@ typedef TAILQ_HEAD(__repmgr_retry_q, __repmgr_retry) RETRY_Q_HEADER;
 struct __repmgr_runnable {
 	ENV *env;
 	thread_id_t thread_id;
-	void *(*run) __P((void *));
+	void *(*run) (void *);
 	int finished;		/* Boolean: thread is exiting, may be joined. */
 	int quit_requested;	/* Boolean: thread has been asked to quit. */
 #ifdef DB_WIN32
@@ -828,12 +828,12 @@ typedef struct timespec threadsync_timeout_t;
  * Generic definition of some action to be performed on each connection, in the
  * form of a call-back function.
  */
-typedef int (*CONNECTION_ACTION) __P((ENV *, REPMGR_CONNECTION *, void *));
+typedef int (*CONNECTION_ACTION) (ENV *, REPMGR_CONNECTION *, void *);
 
 /*
  * Generic predicate to test a condition that a thread is waiting for.
  */
-typedef int (*PREDICATE) __P((ENV *, void *));
+typedef int (*PREDICATE) (ENV *, void *);
 
 #include "dbinc_auto/repmgr_ext.h"
 

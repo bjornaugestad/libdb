@@ -12,9 +12,9 @@
 #include "dbinc/lock.h"
 
 static inline int __db_tas_mutex_lock_int
-	    __P((ENV *, db_mutex_t, db_timeout_t, int));
-static inline int __db_tas_mutex_readlock_int __P((ENV *, db_mutex_t, int));
-static u_int32_t __db_tas_backoff_max __P((void));
+	    (ENV *, db_mutex_t, db_timeout_t, int);
+static inline int __db_tas_mutex_readlock_int (ENV *, db_mutex_t, int);
+static u_int32_t __db_tas_backoff_max (void);
 
 /*
  * Optional bounded exponential backoff between polls of a busy mutex.
@@ -71,7 +71,7 @@ __db_tas_backoff_max()
  * __db_tas_mutex_init --
  *	Initialize a test-and-set mutex.
  *
- * PUBLIC: int __db_tas_mutex_init __P((ENV *, db_mutex_t, u_int32_t));
+ * PUBLIC: int __db_tas_mutex_init (ENV *, db_mutex_t, u_int32_t);
  */
 int
 __db_tas_mutex_init(env, mutex, flags)
@@ -330,7 +330,7 @@ loop:	/* Attempt to acquire the resource for N spins. */
  * __db_tas_mutex_lock
  *	Lock on a mutex, blocking if necessary.
  *
- * PUBLIC: int __db_tas_mutex_lock __P((ENV *, db_mutex_t, db_timeout_t));
+ * PUBLIC: int __db_tas_mutex_lock (ENV *, db_mutex_t, db_timeout_t);
  */
 int
 __db_tas_mutex_lock(env, mutex, timeout)
@@ -352,7 +352,7 @@ __db_tas_mutex_lock(env, mutex, timeout)
  *	This will work for DB_MUTEX_SHARED, though it always tries
  *	for exclusive access.
  *
- * PUBLIC: int __db_tas_mutex_trylock __P((ENV *, db_mutex_t));
+ * PUBLIC: int __db_tas_mutex_trylock (ENV *, db_mutex_t);
  */
 int
 __db_tas_mutex_trylock(env, mutex)
@@ -502,7 +502,7 @@ loop:	/* Attempt to acquire the resource for N spins. */
  *	Get a shared lock on a latch, waiting if necessary.
  *
  * PUBLIC: #if defined(HAVE_SHARED_LATCHES)
- * PUBLIC: int __db_tas_mutex_readlock __P((ENV *, db_mutex_t));
+ * PUBLIC: int __db_tas_mutex_readlock (ENV *, db_mutex_t);
  * PUBLIC: #endif
  */
 int
@@ -518,7 +518,7 @@ __db_tas_mutex_readlock(env, mutex)
  *	Try to get a shared lock on a latch; don't wait when busy.
  *
  * PUBLIC: #if defined(HAVE_SHARED_LATCHES)
- * PUBLIC: int __db_tas_mutex_tryreadlock __P((ENV *, db_mutex_t));
+ * PUBLIC: int __db_tas_mutex_tryreadlock (ENV *, db_mutex_t);
  * PUBLIC: #endif
  */
 int
@@ -534,7 +534,7 @@ __db_tas_mutex_tryreadlock(env, mutex)
  * __db_tas_mutex_unlock --
  *	Release a mutex.
  *
- * PUBLIC: int __db_tas_mutex_unlock __P((ENV *, db_mutex_t));
+ * PUBLIC: int __db_tas_mutex_unlock (ENV *, db_mutex_t);
  *
  * Hybrid shared latch wakeup
  *	When an exclusive requester waits for the last shared holder to
@@ -636,7 +636,7 @@ __db_tas_mutex_unlock(env, mutex)
  * __db_tas_mutex_destroy --
  *	Destroy a mutex.
  *
- * PUBLIC: int __db_tas_mutex_destroy __P((ENV *, db_mutex_t));
+ * PUBLIC: int __db_tas_mutex_destroy (ENV *, db_mutex_t);
  */
 int
 __db_tas_mutex_destroy(env, mutex)

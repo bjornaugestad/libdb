@@ -283,7 +283,7 @@ __db_quicksort(db, key, data, kstart, kend, dstart, dend, size)
  *	Uses an in-place quicksort algorithm, with median of three for the pivot
  *	point.
  *
- * PUBLIC: int __db_sort_multiple __P((DB *, DBT *, DBT *, u_int32_t));
+ * PUBLIC: int __db_sort_multiple (DB *, DBT *, DBT *, u_int32_t);
  */
 int
 __db_sort_multiple(db, key, data, flags)

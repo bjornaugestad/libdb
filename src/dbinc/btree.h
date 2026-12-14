@@ -492,9 +492,9 @@ struct __btree {			/* Btree access method. */
 	u_int32_t bt_minkey;		/* Minimum keys per page. */
 
 					/* Btree comparison function. */
-	int (*bt_compare) __P((DB *, const DBT *, const DBT *));
+	int (*bt_compare) (DB *, const DBT *, const DBT *);
 					/* Btree prefix function. */
-	size_t (*bt_prefix) __P((DB *, const DBT *, const DBT *));
+	size_t (*bt_prefix) (DB *, const DBT *, const DBT *);
 					/* Btree compress function. */
 #ifdef HAVE_COMPRESSION
 	int (*bt_compress) __P((DB *, const DBT *, const DBT *, const DBT *,
@@ -503,7 +503,7 @@ struct __btree {			/* Btree access method. */
 	int (*bt_decompress) __P((DB *, const DBT *, const DBT *, DBT *, DBT *,
 					 DBT *));
 					/* dup_compare for compression */
-	int (*compress_dup_compare) __P((DB *, const DBT *, const DBT *));
+	int (*compress_dup_compare) (DB *, const DBT *, const DBT *);
 #endif
 
 					/* Recno access method. */

@@ -8,10 +8,10 @@
 
 #include "bench.h"
 
-int main __P((int, char *[]));
+int main (int, char *[]);
 
-static int  run __P((char *));
-static int  usage __P((void));
+static int  run (char *);
+static int  usage (void);
 
 char *progname;					/* program name */
 db_timespec __start_time, __end_time;		/* TIMER_START & TIMER_END */

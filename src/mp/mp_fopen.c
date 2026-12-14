@@ -24,7 +24,7 @@ static int __memp_mpf_find __P((ENV *,
  *	DB_MPOOLFILE->open pre/post processing.
  *
  * PUBLIC: int __memp_fopen_pp
- * PUBLIC:     __P((DB_MPOOLFILE *, const char *, u_int32_t, int, size_t));
+ * PUBLIC:     (DB_MPOOLFILE *, const char *, u_int32_t, int, size_t);
  */
 int
 __memp_fopen_pp(dbmfp, path, flags, mode, pagesize)
@@ -880,7 +880,7 @@ err:	return (ret);
  * memp_fclose_pp --
  *	DB_MPOOLFILE->close pre/post processing.
  *
- * PUBLIC: int __memp_fclose_pp __P((DB_MPOOLFILE *, u_int32_t));
+ * PUBLIC: int __memp_fclose_pp (DB_MPOOLFILE *, u_int32_t);
  */
 int
 __memp_fclose_pp(dbmfp, flags)
@@ -909,7 +909,7 @@ __memp_fclose_pp(dbmfp, flags)
  * __memp_fclose --
  *	DB_MPOOLFILE->close.
  *
- * PUBLIC: int __memp_fclose __P((DB_MPOOLFILE *, u_int32_t));
+ * PUBLIC: int __memp_fclose (DB_MPOOLFILE *, u_int32_t);
  */
 int
 __memp_fclose(dbmfp, flags)
@@ -1066,7 +1066,7 @@ done:	/* Discard the DB_MPOOLFILE structure. */
  * __memp_mf_discard --
  *	Discard an MPOOLFILE.
  *
- * PUBLIC: int __memp_mf_discard __P((DB_MPOOL *, MPOOLFILE *, int));
+ * PUBLIC: int __memp_mf_discard (DB_MPOOL *, MPOOLFILE *, int);
  */
 int
 __memp_mf_discard(dbmp, mfp, hp_locked)
@@ -1174,7 +1174,7 @@ __memp_mf_discard(dbmp, mfp, hp_locked)
  * __memp_inmemlist --
  *	Return a list of the named in-memory databases.
  *
- * PUBLIC: int __memp_inmemlist __P((ENV *, char ***, int *));
+ * PUBLIC: int __memp_inmemlist (ENV *, char ***, int *);
  */
 int
 __memp_inmemlist(env, namesp, cntp)

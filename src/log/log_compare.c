@@ -15,7 +15,7 @@
  * log_compare --
  *	Compare two LSN's; return 1, 0, -1 if first is >, == or < second.
  *
- * EXTERN: int log_compare __P((const DB_LSN *, const DB_LSN *));
+ * EXTERN: int log_compare (const DB_LSN *, const DB_LSN *);
  */
 int
 log_compare(lsn0, lsn1)
@@ -28,7 +28,7 @@ log_compare(lsn0, lsn1)
  * __log_check_page_lsn --
  *	Panic if the page's lsn in past the end of the current log.
  *
- * PUBLIC: int __log_check_page_lsn __P((ENV *, DB *, DB_LSN *));
+ * PUBLIC: int __log_check_page_lsn (ENV *, DB *, DB_LSN *);
  */
 int
 __log_check_page_lsn(env, dbp, lsnp)

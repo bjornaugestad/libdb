@@ -23,7 +23,7 @@
  * The order of items in the list structure and the order of checks in
  * the environment are documented.
  *
- * PUBLIC: int __os_tmpdir __P((ENV *, u_int32_t));
+ * PUBLIC: int __os_tmpdir (ENV *, u_int32_t);
  */
 int
 __os_tmpdir(env, flags)

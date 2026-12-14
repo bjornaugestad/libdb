@@ -16,7 +16,7 @@
  *
  * PUBLIC: #ifdef HAVE_QNX
  * PUBLIC: int __os_qnx_region_open
- * PUBLIC:     __P((ENV *, const char *, int, int, DB_FH **));
+ * PUBLIC:     (ENV *, const char *, int, int, DB_FH **);
  * PUBLIC: #endif
  */
 int

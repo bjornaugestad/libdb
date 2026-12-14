@@ -68,7 +68,7 @@ static DB_LO_TLS db_mutex_t  lo_last_new;
  *	as dist/validate/s_chk_mutex_print applies to __mutex_print_id.
  *
  * PUBLIC: #ifdef DIAGNOSTIC
- * PUBLIC: int __db_lo_rank __P((int));
+ * PUBLIC: int __db_lo_rank (int);
  * PUBLIC: #endif
  */
 int
@@ -422,7 +422,7 @@ lo_report(env, why, held, newp)
  *	needs to see anyway: the two sites and the two classes.
  *
  * PUBLIC: #ifdef DIAGNOSTIC
- * PUBLIC: void __db_lo_check __P((ENV *, db_mutex_t, const char *, int));
+ * PUBLIC: void __db_lo_check (ENV *, db_mutex_t, const char *, int);
  * PUBLIC: #endif
  */
 void
@@ -495,7 +495,7 @@ __db_lo_check(env, mutex, file, line)
  *	in __db_lo_check.
  *
  * PUBLIC: #ifdef DIAGNOSTIC
- * PUBLIC: void __db_lo_acquire __P((ENV *, db_mutex_t, const char *, int));
+ * PUBLIC: void __db_lo_acquire (ENV *, db_mutex_t, const char *, int);
  * PUBLIC: #endif
  */
 void
@@ -556,7 +556,7 @@ __db_lo_acquire(env, mutex, file, line)
  *	mp_fget.c:387-397), so a strict stack discipline would be wrong.
  *
  * PUBLIC: #ifdef DIAGNOSTIC
- * PUBLIC: void __db_lo_release __P((ENV *, db_mutex_t));
+ * PUBLIC: void __db_lo_release (ENV *, db_mutex_t);
  * PUBLIC: #endif
  */
 void

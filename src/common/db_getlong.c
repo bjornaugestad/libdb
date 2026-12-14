@@ -15,7 +15,7 @@
  *	Return a long value inside of basic parameters.
  *
  * PUBLIC: int __db_getlong
- * PUBLIC:     __P((DB_ENV *, const char *, char *, long, long, long *));
+ * PUBLIC:     (DB_ENV *, const char *, char *, long, long, long *);
  */
 int
 __db_getlong(dbenv, progname, p, min, max, storep)
@@ -79,7 +79,7 @@ __db_getlong(dbenv, progname, p, min, max, storep)
  *	Return an unsigned long value inside of basic parameters.
  *
  * PUBLIC: int __db_getulong
- * PUBLIC:     __P((DB_ENV *, const char *, char *, u_long, u_long, u_long *));
+ * PUBLIC:     (DB_ENV *, const char *, char *, u_long, u_long, u_long *);
  */
 int
 __db_getulong(dbenv, progname, p, min, max, storep)

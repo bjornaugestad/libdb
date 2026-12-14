@@ -47,7 +47,7 @@
  * If *stringp is NULL, strsep returns NULL.
  *
  * PUBLIC: #ifndef HAVE_STRSEP
- * PUBLIC: char *strsep __P((char **, const char *));
+ * PUBLIC: char *strsep (char **, const char *);
  * PUBLIC: #endif
  */
 char *

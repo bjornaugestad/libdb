@@ -14,13 +14,13 @@
 #include "dbinc/txn.h"
 
 #ifdef HAVE_STATISTICS
-static int __dbreg_print_all __P((ENV *, u_int32_t));
+static int __dbreg_print_all (ENV *, u_int32_t);
 
 /*
  * __dbreg_stat_print --
  *	Print the dbreg statistics.
  *
- * PUBLIC: int __dbreg_stat_print __P((ENV *, u_int32_t));
+ * PUBLIC: int __dbreg_stat_print (ENV *, u_int32_t);
  */
 int
 __dbreg_stat_print(env, flags)
@@ -40,7 +40,7 @@ __dbreg_stat_print(env, flags)
  * __dbreg_print_fname --
  *	Display the contents of an FNAME structure.
  *
- * PUBLIC: void __dbreg_print_fname __P((ENV *, FNAME *));
+ * PUBLIC: void __dbreg_print_fname (ENV *, FNAME *);
  */
 void
 __dbreg_print_fname(env, fnp)

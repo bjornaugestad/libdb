@@ -12,9 +12,9 @@
 #include "ex_apprec_auto.h"
 
 int ex_apprec_mkdir_print
-    __P((DB_ENV *, DBT *, DB_LSN *, db_recops));
+    (DB_ENV *, DBT *, DB_LSN *, db_recops);
 int ex_apprec_mkdir_recover
-    __P((DB_ENV *, DBT *, DB_LSN *, db_recops));
-int ex_apprec_init_print __P((DB_ENV *, DB_DISTAB *));
+    (DB_ENV *, DBT *, DB_LSN *, db_recops);
+int ex_apprec_init_print (DB_ENV *, DB_DISTAB *);
 
 #endif /* !_EX_APPREC_H_ */

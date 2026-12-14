@@ -19,9 +19,9 @@ extern int getopt(int, char * const *, const char *);
 
 #include <db.h>
 
-int db_init __P((const char *, u_int32_t, int));
-int main __P((int, char *[]));
-int usage __P((void));
+int db_init (const char *, u_int32_t, int);
+int main (int, char *[]);
+int usage (void);
 
 DB_ENV	 *dbenv;
 const char

@@ -54,7 +54,7 @@
  * __db_pgin --
  *	Primary page-swap routine.
  *
- * PUBLIC: int __db_pgin __P((DB_ENV *, db_pgno_t, void *, DBT *));
+ * PUBLIC: int __db_pgin (DB_ENV *, db_pgno_t, void *, DBT *);
  */
 int
 __db_pgin(dbenv, pg, pp, cookie)
@@ -221,7 +221,7 @@ __db_pgin(dbenv, pg, pp, cookie)
  * __db_pgout --
  *	Primary page-swap routine.
  *
- * PUBLIC: int __db_pgout __P((DB_ENV *, db_pgno_t, void *, DBT *));
+ * PUBLIC: int __db_pgout (DB_ENV *, db_pgno_t, void *, DBT *);
  */
 int
 __db_pgout(dbenv, pg, pp, cookie)
@@ -318,7 +318,7 @@ __db_pgout(dbenv, pg, pp, cookie)
  * __db_decrypt_pg --
  *      Utility function to decrypt a db page.
  *
- * PUBLIC: int __db_decrypt_pg __P((ENV *, DB *, PAGE *));
+ * PUBLIC: int __db_decrypt_pg (ENV *, DB *, PAGE *);
  */
 int
 __db_decrypt_pg (env, dbp, pagep)
@@ -380,7 +380,7 @@ __db_decrypt_pg (env, dbp, pagep)
  *	Utility function to encrypt and checksum a db page.
  *
  * PUBLIC: int __db_encrypt_and_checksum_pg
- * PUBLIC:     __P((ENV *, DB *, PAGE *));
+ * PUBLIC:     (ENV *, DB *, PAGE *);
  */
 int
 __db_encrypt_and_checksum_pg (env, dbp, pagep)
@@ -459,7 +459,7 @@ __db_encrypt_and_checksum_pg (env, dbp, pagep)
  * __db_metaswap --
  *	Byteswap the common part of the meta-data page.
  *
- * PUBLIC: void __db_metaswap __P((PAGE *));
+ * PUBLIC: void __db_metaswap (PAGE *);
  */
 void
 __db_metaswap(pg)
@@ -490,7 +490,7 @@ __db_metaswap(pg)
  *	Byteswap an ordinary database page.
  *
  * PUBLIC: int __db_byteswap
- * PUBLIC:         __P((DB *, db_pgno_t, PAGE *, size_t, int));
+ * PUBLIC:         (DB *, db_pgno_t, PAGE *, size_t, int);
  */
 int
 __db_byteswap(dbp, pg, h, pagesize, pgin)
@@ -710,7 +710,7 @@ out:	if (!pgin) {
  *	that case, pdata is not NULL we reconsitute
  *
  * PUBLIC: int __db_pageswap
- * PUBLIC:         __P((ENV *, DB *, void *, size_t, DBT *, int));
+ * PUBLIC:         (ENV *, DB *, void *, size_t, DBT *, int);
  */
 int
 __db_pageswap(env, dbp, pp, len, pdata, pgin)

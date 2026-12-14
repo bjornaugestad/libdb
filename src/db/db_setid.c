@@ -18,7 +18,7 @@
  * __env_fileid_reset_pp --
  *	ENV->fileid_reset pre/post processing.
  *
- * PUBLIC: int __env_fileid_reset_pp __P((DB_ENV *, const char *, u_int32_t));
+ * PUBLIC: int __env_fileid_reset_pp (DB_ENV *, const char *, u_int32_t);
  */
 int
 __env_fileid_reset_pp(dbenv, name, flags)
@@ -54,7 +54,7 @@ __env_fileid_reset_pp(dbenv, name, flags)
  * __env_fileid_reset --
  *	Reset the file IDs for every database in the file.
  * PUBLIC: int __env_fileid_reset
- * PUBLIC:	 __P((ENV *, DB_THREAD_INFO *, const char *, int));
+ * PUBLIC:	 (ENV *, DB_THREAD_INFO *, const char *, int);
  */
 int
 __env_fileid_reset(env, ip, name, encrypted)

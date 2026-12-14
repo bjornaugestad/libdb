@@ -97,7 +97,7 @@ __qam_delext_print(env, dbtp, lsnp, notused2, info)
 }
 
 /*
- * PUBLIC: int __qam_init_print __P((ENV *, DB_DISTAB *));
+ * PUBLIC: int __qam_init_print (ENV *, DB_DISTAB *);
  */
 int
 __qam_init_print(env, dtabp)

@@ -18,10 +18,10 @@ static const char copyright[] =
 typedef enum { T_NOTSET, T_DB,
     T_ENV, T_LOCK, T_LOG, T_MPOOL, T_MUTEX, T_REP, T_TXN } test_t;
 
-int	 db_init __P((DB_ENV *, char *, test_t, u_int32_t, int *));
-int	 main __P((int, char *[]));
-int	 usage __P((void));
-int	 version_check __P((void));
+int	 db_init (DB_ENV *, char *, test_t, u_int32_t, int *);
+int	 main (int, char *[]);
+int	 usage (void);
+int	 version_check (void);
 
 const char *progname;
 

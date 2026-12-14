@@ -13,7 +13,7 @@
 /*
  * __os_abort --
  *
- * PUBLIC: void __os_abort __P((ENV *));
+ * PUBLIC: void __os_abort (ENV *);
  */
 void
 __os_abort(env)

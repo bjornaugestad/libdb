@@ -113,7 +113,7 @@ tcl_MutFree(interp, objc, objv, dbenv)
 }
 
 /*
- * PUBLIC: int tcl_MutGet __P((Tcl_Interp *, DB_ENV *, int));
+ * PUBLIC: int tcl_MutGet (Tcl_Interp *, DB_ENV *, int);
  *
  * tcl_MutGet --
  *      Implements dbenv->mutex_get_* methods.

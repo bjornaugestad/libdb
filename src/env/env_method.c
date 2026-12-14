@@ -17,38 +17,38 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int  __db_env_init __P((DB_ENV *));
-static void __env_err __P((const DB_ENV *, int, const char *, ...));
-static void __env_errx __P((const DB_ENV *, const char *, ...));
-static int  __env_get_create_dir __P((DB_ENV *, const char **));
-static int  __env_get_data_dirs __P((DB_ENV *, const char ***));
-static int  __env_get_data_len __P((DB_ENV *, u_int32_t *));
-static int  __env_get_flags __P((DB_ENV *, u_int32_t *));
-static int  __env_get_home __P((DB_ENV *, const char **));
-static int  __env_get_intermediate_dir_mode __P((DB_ENV *, const char **));
-static int  __env_get_metadata_dir __P((DB_ENV *, const char **));
-static int  __env_get_shm_key __P((DB_ENV *, long *));
-static int  __env_get_thread_count __P((DB_ENV *, u_int32_t *));
+static int  __db_env_init (DB_ENV *);
+static void __env_err (const DB_ENV *, int, const char *, ...);
+static void __env_errx (const DB_ENV *, const char *, ...);
+static int  __env_get_create_dir (DB_ENV *, const char **);
+static int  __env_get_data_dirs (DB_ENV *, const char ***);
+static int  __env_get_data_len (DB_ENV *, u_int32_t *);
+static int  __env_get_flags (DB_ENV *, u_int32_t *);
+static int  __env_get_home (DB_ENV *, const char **);
+static int  __env_get_intermediate_dir_mode (DB_ENV *, const char **);
+static int  __env_get_metadata_dir (DB_ENV *, const char **);
+static int  __env_get_shm_key (DB_ENV *, long *);
+static int  __env_get_thread_count (DB_ENV *, u_int32_t *);
 static int  __env_get_thread_id_fn __P((DB_ENV *,
 		void (**)(DB_ENV *, pid_t *, db_threadid_t *)));
 static int  __env_get_thread_id_string_fn __P((DB_ENV *,
 		char * (**)(DB_ENV *, pid_t, db_threadid_t, char *)));
-static int  __env_get_timeout __P((DB_ENV *, db_timeout_t *, u_int32_t));
-static int  __env_get_tmp_dir __P((DB_ENV *, const char **));
-static int  __env_get_verbose __P((DB_ENV *, u_int32_t, int *));
+static int  __env_get_timeout (DB_ENV *, db_timeout_t *, u_int32_t);
+static int  __env_get_tmp_dir (DB_ENV *, const char **);
+static int  __env_get_verbose (DB_ENV *, u_int32_t, int *);
 static int  __env_get_app_dispatch
-		__P((DB_ENV *, int (**)(DB_ENV *, DBT *, DB_LSN *, db_recops)));
+		(DB_ENV *, int (**)(DB_ENV *, DBT *, DB_LSN *, db_recops));
 static int  __env_set_app_dispatch
-		__P((DB_ENV *, int (*)(DB_ENV *, DBT *, DB_LSN *, db_recops)));
+		(DB_ENV *, int (*)(DB_ENV *, DBT *, DB_LSN *, db_recops));
 static int __env_set_event_notify
-		__P((DB_ENV *, void (*)(DB_ENV *, u_int32_t, void *)));
-static int  __env_get_feedback __P((DB_ENV *, void (**)(DB_ENV *, int, int)));
-static int  __env_set_feedback __P((DB_ENV *, void (*)(DB_ENV *, int, int)));
+		(DB_ENV *, void (*)(DB_ENV *, u_int32_t, void *));
+static int  __env_get_feedback (DB_ENV *, void (**)(DB_ENV *, int, int));
+static int  __env_set_feedback (DB_ENV *, void (*)(DB_ENV *, int, int));
 static int  __env_get_isalive __P((DB_ENV *,
 		int (**)(DB_ENV *, pid_t, db_threadid_t, u_int32_t)));
 static int  __env_set_isalive __P((DB_ENV *,
 		int (*)(DB_ENV *, pid_t, db_threadid_t, u_int32_t)));
-static int  __env_set_thread_id __P((DB_ENV *, void (*)(DB_ENV *,
+static int  __env_set_thread_id (DB_ENV *, void (*(DB_ENV *,
 		pid_t *, db_threadid_t *)));
 static int  __env_set_thread_id_string __P((DB_ENV *,
 		char * (*)(DB_ENV *, pid_t, db_threadid_t, char *)));
@@ -57,7 +57,7 @@ static int  __env_set_thread_id_string __P((DB_ENV *,
  * db_env_create --
  *	DB_ENV constructor.
  *
- * EXTERN: int db_env_create __P((DB_ENV **, u_int32_t));
+ * EXTERN: int db_env_create (DB_ENV **, u_int32_t);
  */
 int
 db_env_create(dbenvpp, flags)
@@ -110,7 +110,7 @@ err:	__db_env_destroy(dbenv);
  * __db_env_destroy --
  *	DB_ENV destructor.
  *
- * PUBLIC: void __db_env_destroy __P((DB_ENV *));
+ * PUBLIC: void __db_env_destroy (DB_ENV *);
  */
 void
 __db_env_destroy(dbenv)
@@ -449,15 +449,15 @@ __env_get_home(dbenv, homep)
  * __env_get_alloc --
  *	{DB_ENV,DB}->get_alloc.
  *
- * PUBLIC: int  __env_get_alloc __P((DB_ENV *, void *(**)(size_t),
+ * PUBLIC: int  __env_get_alloc (DB_ENV *, void *(**)(size_t,
  * PUBLIC:          void *(**)(void *, size_t), void (**)(void *)));
  */
 int
 __env_get_alloc(dbenv, mal_funcp, real_funcp, free_funcp)
 	DB_ENV *dbenv;
-	void *(**mal_funcp) __P((size_t));
-	void *(**real_funcp) __P((void *, size_t));
-	void (**free_funcp) __P((void *));
+	void *(**mal_funcp) (size_t);
+	void *(**real_funcp) (void *, size_t);
+	void (**free_funcp) (void *);
 {
 
 	if (mal_funcp != NULL)
@@ -473,15 +473,15 @@ __env_get_alloc(dbenv, mal_funcp, real_funcp, free_funcp)
  * __env_set_alloc --
  *	{DB_ENV,DB}->set_alloc.
  *
- * PUBLIC: int  __env_set_alloc __P((DB_ENV *, void *(*)(size_t),
+ * PUBLIC: int  __env_set_alloc (DB_ENV *, void *(*)(size_t,
  * PUBLIC:          void *(*)(void *, size_t), void (*)(void *)));
  */
 int
 __env_set_alloc(dbenv, mal_func, real_func, free_func)
 	DB_ENV *dbenv;
-	void *(*mal_func) __P((size_t));
-	void *(*real_func) __P((void *, size_t));
-	void (*free_func) __P((void *));
+	void *(*mal_func) (size_t);
+	void *(*real_func) (void *, size_t);
+	void (*free_func) (void *);
 {
 	ENV *env;
 
@@ -572,7 +572,7 @@ __env_get_memory_init(dbenv, type, countp)
  * __env_set_memory_init --
  *	DB_ENV->set_memory_init.
  *
- * PUBLIC: int  __env_set_memory_init __P((DB_ENV *, DB_MEM_CONFIG, u_int32_t));
+ * PUBLIC: int  __env_set_memory_init (DB_ENV *, DB_MEM_CONFIG, u_int32_t);
  */
 int
 __env_set_memory_init(dbenv, type, count)
@@ -612,7 +612,7 @@ __env_set_memory_init(dbenv, type, count)
  * __env_get_memory_max --
  *	DB_ENV->get_memory_max.
  *
- * PUBLIC: int  __env_get_memory_max __P((DB_ENV *, u_int32_t *, u_int32_t *));
+ * PUBLIC: int  __env_get_memory_max (DB_ENV *, u_int32_t *, u_int32_t *);
  */
 int
 __env_get_memory_max(dbenv, gbytes, bytes)
@@ -636,7 +636,7 @@ __env_get_memory_max(dbenv, gbytes, bytes)
  * __env_set_memory_max --
  *	DB_ENV->set_memory_max.
  *
- * PUBLIC: int  __env_set_memory_max __P((DB_ENV *, u_int32_t, u_int32_t));
+ * PUBLIC: int  __env_set_memory_max (DB_ENV *, u_int32_t, u_int32_t);
  */
 int
 __env_set_memory_max(dbenv, gbytes, bytes)
@@ -677,7 +677,7 @@ __env_set_memory_max(dbenv, gbytes, bytes)
 static int
 __env_get_app_dispatch(dbenv, app_dispatchp)
 	DB_ENV *dbenv;
-	int (**app_dispatchp) __P((DB_ENV *, DBT *, DB_LSN *, db_recops));
+	int (**app_dispatchp) (DB_ENV *, DBT *, DB_LSN *, db_recops);
 {
 
 	if (app_dispatchp != NULL)
@@ -692,7 +692,7 @@ __env_get_app_dispatch(dbenv, app_dispatchp)
 static int
 __env_set_app_dispatch(dbenv, app_dispatch)
 	DB_ENV *dbenv;
-	int (*app_dispatch) __P((DB_ENV *, DBT *, DB_LSN *, db_recops));
+	int (*app_dispatch) (DB_ENV *, DBT *, DB_LSN *, db_recops);
 {
 	ENV *env;
 
@@ -708,7 +708,7 @@ __env_set_app_dispatch(dbenv, app_dispatch)
  * __env_get_encrypt_flags --
  *	{DB_ENV,DB}->get_encrypt_flags.
  *
- * PUBLIC: int __env_get_encrypt_flags __P((DB_ENV *, u_int32_t *));
+ * PUBLIC: int __env_get_encrypt_flags (DB_ENV *, u_int32_t *);
  */
 int
 __env_get_encrypt_flags(dbenv, flagsp)
@@ -741,7 +741,7 @@ __env_get_encrypt_flags(dbenv, flagsp)
  * __env_set_encrypt --
  *	DB_ENV->set_encrypt.
  *
- * PUBLIC: int __env_set_encrypt __P((DB_ENV *, const char *, u_int32_t));
+ * PUBLIC: int __env_set_encrypt (DB_ENV *, const char *, u_int32_t);
  */
 int
 __env_set_encrypt(dbenv, passwd, flags)
@@ -932,7 +932,7 @@ __env_get_flags(dbenv, flagsp)
  * __env_set_flags --
  *	DB_ENV->set_flags.
  *
- * PUBLIC: int  __env_set_flags __P((DB_ENV *, u_int32_t, int));
+ * PUBLIC: int  __env_set_flags (DB_ENV *, u_int32_t, int);
  */
 int
 __env_set_flags(dbenv, flags, on)
@@ -1041,7 +1041,7 @@ __env_set_flags(dbenv, flags, on)
 
 /*
  * __env_set_backup --
- * PUBLIC: int __env_set_backup __P((ENV *, int));
+ * PUBLIC: int __env_set_backup (ENV *, int);
  */
 int
 __env_set_backup(env, on)
@@ -1091,7 +1091,7 @@ __env_get_data_dirs(dbenv, dirpp)
  * __env_set_data_dir --
  *	DB_ENV->set_data_dir.
  *
- * PUBLIC: int  __env_set_data_dir __P((DB_ENV *, const char *));
+ * PUBLIC: int  __env_set_data_dir (DB_ENV *, const char *);
  */
 int
 __env_set_data_dir(dbenv, dir)
@@ -1113,7 +1113,7 @@ __env_set_data_dir(dbenv, dir)
  * __env_add_data_dir --
  *	DB_ENV->add_data_dir.
  *
- * PUBLIC: int  __env_add_data_dir __P((DB_ENV *, const char *));
+ * PUBLIC: int  __env_add_data_dir (DB_ENV *, const char *);
  */
 int
 __env_add_data_dir(dbenv, dir)
@@ -1158,7 +1158,7 @@ __env_add_data_dir(dbenv, dir)
  * a pointer must be atomic so we do not need to mutex here even if multiple
  * threads are using the DB_ENV handle.
  *
- * PUBLIC: int  __env_set_create_dir __P((DB_ENV *, const char *));
+ * PUBLIC: int  __env_set_create_dir (DB_ENV *, const char *);
  */
 int
 __env_set_create_dir(dbenv, dir)
@@ -1206,7 +1206,7 @@ __env_get_intermediate_dir_mode(dbenv, modep)
  * __env_set_metadata_dir --
  *	DB_ENV->set_metadata_dir.
  *
- * PUBLIC: int  __env_set_metadata_dir __P((DB_ENV *, const char *));
+ * PUBLIC: int  __env_set_metadata_dir (DB_ENV *, const char *);
  */
 int
 __env_set_metadata_dir(dbenv, dir)
@@ -1249,7 +1249,7 @@ __env_get_metadata_dir(dbenv, dirp)
  * __env_set_data_len --
  *	DB_ENV->set_data_len.
  *
- * PUBLIC: int  __env_set_data_len __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int  __env_set_data_len (DB_ENV *, u_int32_t);
  */
 int
 __env_set_data_len(dbenv, data_len)
@@ -1274,7 +1274,7 @@ __env_get_data_len(dbenv, data_lenp)
  * __env_set_intermediate_dir_mode --
  *	DB_ENV->set_intermediate_dir_mode.
  *
- * PUBLIC: int  __env_set_intermediate_dir_mode __P((DB_ENV *, const char *));
+ * PUBLIC: int  __env_set_intermediate_dir_mode (DB_ENV *, const char *);
  */
 int
 __env_set_intermediate_dir_mode(dbenv, mode)
@@ -1336,7 +1336,7 @@ format_err:	__db_errx(env,
 void
 __env_get_errcall(dbenv, errcallp)
 	DB_ENV *dbenv;
-	void (**errcallp) __P((const DB_ENV *, const char *, const char *));
+	void (**errcallp) (const DB_ENV *, const char *, const char *);
 {
 	*errcallp = dbenv->db_errcall;
 }
@@ -1351,7 +1351,7 @@ __env_get_errcall(dbenv, errcallp)
 void
 __env_set_errcall(dbenv, errcall)
 	DB_ENV *dbenv;
-	void (*errcall) __P((const DB_ENV *, const char *, const char *));
+	void (*errcall) (const DB_ENV *, const char *, const char *);
 {
 	ENV *env;
 
@@ -1365,7 +1365,7 @@ __env_set_errcall(dbenv, errcall)
  * __env_get_errfile --
  *	{DB_ENV,DB}->get_errfile.
  *
- * PUBLIC: void __env_get_errfile __P((DB_ENV *, FILE **));
+ * PUBLIC: void __env_get_errfile (DB_ENV *, FILE **);
  */
 void
 __env_get_errfile(dbenv, errfilep)
@@ -1379,7 +1379,7 @@ __env_get_errfile(dbenv, errfilep)
  * __env_set_errfile --
  *	{DB_ENV,DB}->set_errfile.
  *
- * PUBLIC: void __env_set_errfile __P((DB_ENV *, FILE *));
+ * PUBLIC: void __env_set_errfile (DB_ENV *, FILE *);
  */
 void
 __env_set_errfile(dbenv, errfile)
@@ -1398,7 +1398,7 @@ __env_set_errfile(dbenv, errfile)
  * __env_get_errpfx --
  *	{DB_ENV,DB}->get_errpfx.
  *
- * PUBLIC: void __env_get_errpfx __P((DB_ENV *, const char **));
+ * PUBLIC: void __env_get_errpfx (DB_ENV *, const char **);
  */
 void
 __env_get_errpfx(dbenv, errpfxp)
@@ -1412,7 +1412,7 @@ __env_get_errpfx(dbenv, errpfxp)
  * __env_set_errpfx --
  *	{DB_ENV,DB}->set_errpfx.
  *
- * PUBLIC: void __env_set_errpfx __P((DB_ENV *, const char *));
+ * PUBLIC: void __env_set_errpfx (DB_ENV *, const char *);
  */
 void
 __env_set_errpfx(dbenv, errpfx)
@@ -1425,7 +1425,7 @@ __env_set_errpfx(dbenv, errpfx)
 static int
 __env_get_feedback(dbenv, feedbackp)
 	DB_ENV *dbenv;
-	void (**feedbackp) __P((DB_ENV *, int, int));
+	void (**feedbackp) (DB_ENV *, int, int);
 {
 	if (feedbackp != NULL)
 		*feedbackp = dbenv->db_feedback;
@@ -1435,7 +1435,7 @@ __env_get_feedback(dbenv, feedbackp)
 static int
 __env_set_feedback(dbenv, feedback)
 	DB_ENV *dbenv;
-	void (*feedback) __P((DB_ENV *, int, int));
+	void (*feedback) (DB_ENV *, int, int);
 {
 	dbenv->db_feedback = feedback;
 	return (0);
@@ -1448,7 +1448,7 @@ __env_set_feedback(dbenv, feedback)
 static int
 __env_get_thread_id_fn(dbenv, idp)
 	DB_ENV *dbenv;
-	void (**idp) __P((DB_ENV *, pid_t *, db_threadid_t *));
+	void (**idp) (DB_ENV *, pid_t *, db_threadid_t *);
 {
 	if (idp != NULL)
 		*idp = dbenv->thread_id;
@@ -1462,7 +1462,7 @@ __env_get_thread_id_fn(dbenv, idp)
 static int
 __env_set_thread_id(dbenv, id)
 	DB_ENV *dbenv;
-	void (*id) __P((DB_ENV *, pid_t *, db_threadid_t *));
+	void (*id) (DB_ENV *, pid_t *, db_threadid_t *);
 {
 	dbenv->thread_id = id;
 	return (0);
@@ -1476,7 +1476,7 @@ static int
 __env_get_thread_id_string_fn(dbenv, thread_id_stringp)
 	DB_ENV *dbenv;
 	char *(**thread_id_stringp)
-	    __P((DB_ENV *, pid_t, db_threadid_t, char *));
+	    (DB_ENV *, pid_t, db_threadid_t, char *);
 {
 	if (thread_id_stringp != NULL)
 		*thread_id_stringp = dbenv->thread_id_string;
@@ -1490,7 +1490,7 @@ __env_get_thread_id_string_fn(dbenv, thread_id_stringp)
 static int
 __env_set_thread_id_string(dbenv, thread_id_string)
 	DB_ENV *dbenv;
-	char *(*thread_id_string) __P((DB_ENV *, pid_t, db_threadid_t, char *));
+	char *(*thread_id_string) (DB_ENV *, pid_t, db_threadid_t, char *);
 {
 	dbenv->thread_id_string = thread_id_string;
 	return (0);
@@ -1503,7 +1503,7 @@ __env_set_thread_id_string(dbenv, thread_id_string)
 static int
 __env_get_isalive(dbenv, is_alivep)
 	DB_ENV *dbenv;
-	int (**is_alivep) __P((DB_ENV *, pid_t, db_threadid_t, u_int32_t));
+	int (**is_alivep) (DB_ENV *, pid_t, db_threadid_t, u_int32_t);
 {
 	ENV *env;
 
@@ -1526,7 +1526,7 @@ __env_get_isalive(dbenv, is_alivep)
 static int
 __env_set_isalive(dbenv, is_alive)
 	DB_ENV *dbenv;
-	int (*is_alive) __P((DB_ENV *, pid_t, db_threadid_t, u_int32_t));
+	int (*is_alive) (DB_ENV *, pid_t, db_threadid_t, u_int32_t);
 {
 	ENV *env;
 
@@ -1558,7 +1558,7 @@ __env_get_thread_count(dbenv, countp)
  * __env_set_thread_count --
  *	DB_ENV->set_thread_count
  *
- * PUBLIC: int  __env_set_thread_count __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int  __env_set_thread_count (DB_ENV *, u_int32_t);
  */
 int
 __env_set_thread_count(dbenv, count)
@@ -1580,12 +1580,12 @@ __env_set_thread_count(dbenv, count)
  *	{DB_ENV,DB}->get_msgcall.
  *
  * PUBLIC: void __env_get_msgcall
- * PUBLIC:     __P((DB_ENV *, void (**)(const DB_ENV *, const char *)));
+ * PUBLIC:     (DB_ENV *, void (**)(const DB_ENV *, const char *));
  */
 void
 __env_get_msgcall(dbenv, msgcallp)
 	DB_ENV *dbenv;
-	void (**msgcallp) __P((const DB_ENV *, const char *));
+	void (**msgcallp) (const DB_ENV *, const char *);
 {
 	if (msgcallp != NULL)
 		*msgcallp = dbenv->db_msgcall;
@@ -1596,12 +1596,12 @@ __env_get_msgcall(dbenv, msgcallp)
  *	{DB_ENV,DB}->set_msgcall.
  *
  * PUBLIC: void __env_set_msgcall
- * PUBLIC:     __P((DB_ENV *, void (*)(const DB_ENV *, const char *)));
+ * PUBLIC:     (DB_ENV *, void (*)(const DB_ENV *, const char *));
  */
 void
 __env_set_msgcall(dbenv, msgcall)
 	DB_ENV *dbenv;
-	void (*msgcall) __P((const DB_ENV *, const char *));
+	void (*msgcall) (const DB_ENV *, const char *);
 {
 	dbenv->db_msgcall = msgcall;
 }
@@ -1610,7 +1610,7 @@ __env_set_msgcall(dbenv, msgcall)
  * __env_get_msgfile --
  *	{DB_ENV,DB}->get_msgfile.
  *
- * PUBLIC: void __env_get_msgfile __P((DB_ENV *, FILE **));
+ * PUBLIC: void __env_get_msgfile (DB_ENV *, FILE **);
  */
 void
 __env_get_msgfile(dbenv, msgfilep)
@@ -1624,7 +1624,7 @@ __env_get_msgfile(dbenv, msgfilep)
  * __env_set_msgfile --
  *	{DB_ENV,DB}->set_msgfile.
  *
- * PUBLIC: void __env_set_msgfile __P((DB_ENV *, FILE *));
+ * PUBLIC: void __env_set_msgfile (DB_ENV *, FILE *);
  */
 void
 __env_set_msgfile(dbenv, msgfile)
@@ -1638,12 +1638,12 @@ __env_set_msgfile(dbenv, msgfile)
  * __env_set_paniccall --
  *	{DB_ENV,DB}->set_paniccall.
  *
- * PUBLIC: int  __env_set_paniccall __P((DB_ENV *, void (*)(DB_ENV *, int)));
+ * PUBLIC: int  __env_set_paniccall (DB_ENV *, void (*)(DB_ENV *, int));
  */
 int
 __env_set_paniccall(dbenv, paniccall)
 	DB_ENV *dbenv;
-	void (*paniccall) __P((DB_ENV *, int));
+	void (*paniccall) (DB_ENV *, int);
 {
 	dbenv->db_paniccall = paniccall;
 	return (0);
@@ -1656,7 +1656,7 @@ __env_set_paniccall(dbenv, paniccall)
 static int
 __env_set_event_notify(dbenv, event_func)
 	DB_ENV *dbenv;
-	void (*event_func) __P((DB_ENV *, u_int32_t, void *));
+	void (*event_func) (DB_ENV *, u_int32_t, void *);
 {
 	dbenv->db_event_func = event_func;
 	return (0);
@@ -1675,7 +1675,7 @@ __env_get_shm_key(dbenv, shm_keyp)
  * __env_set_shm_key --
  *	DB_ENV->set_shm_key.
  *
- * PUBLIC: int  __env_set_shm_key __P((DB_ENV *, long));
+ * PUBLIC: int  __env_set_shm_key (DB_ENV *, long);
  */
 int
 __env_set_shm_key(dbenv, shm_key)
@@ -1705,7 +1705,7 @@ __env_get_tmp_dir(dbenv, dirp)
  * __env_set_tmp_dir --
  *	DB_ENV->set_tmp_dir.
  *
- * PUBLIC: int  __env_set_tmp_dir __P((DB_ENV *, const char *));
+ * PUBLIC: int  __env_set_tmp_dir (DB_ENV *, const char *);
  */
 int
 __env_set_tmp_dir(dbenv, dir)
@@ -1757,7 +1757,7 @@ __env_get_verbose(dbenv, which, onoffp)
  * __env_set_verbose --
  *	DB_ENV->set_verbose.
  *
- * PUBLIC: int  __env_set_verbose __P((DB_ENV *, u_int32_t, int));
+ * PUBLIC: int  __env_set_verbose (DB_ENV *, u_int32_t, int);
  */
 int
 __env_set_verbose(dbenv, which, on)
@@ -1798,7 +1798,7 @@ __env_set_verbose(dbenv, which, on)
  * __db_mi_env --
  *	Method illegally called with public environment.
  *
- * PUBLIC: int __db_mi_env __P((ENV *, const char *));
+ * PUBLIC: int __db_mi_env (ENV *, const char *);
  */
 int
 __db_mi_env(env, name)
@@ -1815,7 +1815,7 @@ __db_mi_env(env, name)
  * __db_mi_open --
  *	Method illegally called after open.
  *
- * PUBLIC: int __db_mi_open __P((ENV *, const char *, int));
+ * PUBLIC: int __db_mi_open (ENV *, const char *, int);
  */
 int
 __db_mi_open(env, name, after)
@@ -1833,7 +1833,7 @@ __db_mi_open(env, name, after)
  * __env_not_config --
  *	Method or function called without required configuration.
  *
- * PUBLIC: int __env_not_config __P((ENV *, char *, u_int32_t));
+ * PUBLIC: int __env_not_config (ENV *, char *, u_int32_t);
  */
 int
 __env_not_config(env, i, flags)
@@ -1911,7 +1911,7 @@ __env_get_timeout(dbenv, timeoutp, flags)
  * __env_set_timeout --
  *	DB_ENV->set_timeout
  *
- * PUBLIC: int __env_set_timeout __P((DB_ENV *, db_timeout_t, u_int32_t));
+ * PUBLIC: int __env_set_timeout (DB_ENV *, db_timeout_t, u_int32_t);
  */
 int
 __env_set_timeout(dbenv, timeout, flags)

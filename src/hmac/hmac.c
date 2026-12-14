@@ -25,7 +25,7 @@
 #define	HMAC_OUTPUT_SIZE	20
 #define	HMAC_BLOCK_SIZE	64
 
-static void __db_hmac __P((u_int8_t *, u_int8_t *, size_t, u_int8_t *));
+static void __db_hmac (u_int8_t *, u_int8_t *, size_t, u_int8_t *);
 
 /*
  * !!!
@@ -130,7 +130,7 @@ __db_chksum(hdr, data, data_len, mac_key, store)
  * __db_derive_mac --
  *	Create a MAC/SHA1 key.
  *
- * PUBLIC: void __db_derive_mac __P((u_int8_t *, size_t, u_int8_t *));
+ * PUBLIC: void __db_derive_mac (u_int8_t *, size_t, u_int8_t *);
  */
 void
 __db_derive_mac(passwd, plen, mac_key)

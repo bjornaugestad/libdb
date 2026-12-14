@@ -273,7 +273,7 @@ __db_lo_wrap_acq(ENV *env, db_mutex_t mutex, int ret,
  * and "waited" means exactly "was held by someone else on arrival".  The
  * table is process-local and printed at exit (src/mutex/mut_stat.c).
  */
-int __db_regenv_prof_lock __P((ENV *, db_mutex_t, const char *, int));
+int __db_regenv_prof_lock (ENV *, db_mutex_t, const char *, int);
 #define	MUTEX_LOCK(env, mutex) do {					\
 	if ((mutex) != MUTEX_INVALID &&					\
 	    __db_regenv_prof_lock(env, mutex, __FILE__, __LINE__) != 0)	\

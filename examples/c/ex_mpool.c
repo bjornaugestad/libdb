@@ -21,11 +21,11 @@ extern int getopt(int, char * const *, const char *);
 
 #include <db.h>
 
-int	init __P((const char *, int, int, const char *));
-int	run __P((int, int, int, int, const char *));
-int	run_mpool __P((int, int, int, int, const char *));
-int	main __P((int, char *[]));
-int	usage __P((const char *));
+int	init (const char *, int, int, const char *);
+int	run (int, int, int, int, const char *);
+int	run_mpool (int, int, int, int, const char *);
+int	main (int, char *[]);
+int	usage (const char *);
 #define	MPOOL	"mpool"					/* File. */
 
 int

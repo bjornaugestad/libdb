@@ -19,44 +19,34 @@
 /*
  * Prototypes for procedures defined later in this file:
  */
-static int	tcl_DbAssociate __P((Tcl_Interp *,
-    int, Tcl_Obj * CONST*, DB *));
-static int	tcl_DbAssociateForeign __P((Tcl_Interp *,
-    int, Tcl_Obj * CONST*, DB *));
-static int	tcl_DbClose __P((Tcl_Interp *,
-    int, Tcl_Obj * CONST*, DB *, DBTCL_INFO *));
-static int	tcl_DbDelete __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB *));
-static int	tcl_DbGet __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB *, int));
+static int	tcl_DbAssociate (Tcl_Interp *, int, Tcl_Obj * CONST*, DB *);
+static int	tcl_DbAssociateForeign (Tcl_Interp *, int, Tcl_Obj * CONST*, DB *);
+static int	tcl_DbClose (Tcl_Interp *, int, Tcl_Obj * CONST*, DB *, DBTCL_INFO *);
+static int	tcl_DbDelete (Tcl_Interp *, int, Tcl_Obj * CONST*, DB *);
+static int	tcl_DbGet (Tcl_Interp *, int, Tcl_Obj * CONST*, DB *, int);
 #ifdef CONFIG_TEST
-static int	tcl_DbKeyRange __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB *));
+static int	tcl_DbKeyRange (Tcl_Interp *, int, Tcl_Obj * CONST*, DB *);
 #endif
-static int	tcl_DbPut __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB *));
-static int	tcl_DbStat __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB *));
-static int	tcl_DbStatPrint __P((Tcl_Interp *, 
-    int, Tcl_Obj * CONST*, DB *));
-static int	tcl_DbTruncate __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB *));
+static int	tcl_DbPut (Tcl_Interp *, int, Tcl_Obj * CONST*, DB *);
+static int	tcl_DbStat (Tcl_Interp *, int, Tcl_Obj * CONST*, DB *);
+static int	tcl_DbStatPrint (Tcl_Interp *, int, Tcl_Obj * CONST*, DB *);
+static int	tcl_DbTruncate (Tcl_Interp *, int, Tcl_Obj * CONST*, DB *);
 #ifdef CONFIG_TEST
-static int	tcl_DbCompact __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB *));
-static int	tcl_DbCompactStat __P((Tcl_Interp *,
-    int, Tcl_Obj * CONST*, DB *));
+static int	tcl_DbCompact (Tcl_Interp *, int, Tcl_Obj * CONST*, DB *);
+static int	tcl_DbCompactStat (Tcl_Interp *, int, Tcl_Obj * CONST*, DB *);
 #endif
-static int	tcl_DbCursor __P((Tcl_Interp *,
-    int, Tcl_Obj * CONST*, DB *, DBC **));
-static int	tcl_DbJoin __P((Tcl_Interp *,
-    int, Tcl_Obj * CONST*, DB *, DBC **));
-static int	tcl_DbGetFlags __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB *));
-static int	tcl_DbGetOpenFlags __P((Tcl_Interp *,
-    int, Tcl_Obj * CONST*, DB *));
-static int	tcl_DbGetjoin __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB *));
-static int	tcl_DbCount __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB *));
-static int	tcl_second_call __P((DB *, const DBT *, const DBT *, DBT *));
-static int	tcl_foreign_call __P((DB *, const DBT *, DBT *, 
-    const DBT *, int *));
-
+static int	tcl_DbCursor (Tcl_Interp *, int, Tcl_Obj * CONST*, DB *, DBC **);
+static int	tcl_DbJoin (Tcl_Interp *, int, Tcl_Obj * CONST*, DB *, DBC **);
+static int	tcl_DbGetFlags (Tcl_Interp *, int, Tcl_Obj * CONST*, DB *);
+static int	tcl_DbGetOpenFlags (Tcl_Interp *, int, Tcl_Obj * CONST*, DB *);
+static int	tcl_DbGetjoin (Tcl_Interp *, int, Tcl_Obj * CONST*, DB *);
+static int	tcl_DbCount (Tcl_Interp *, int, Tcl_Obj * CONST*, DB *);
+static int	tcl_second_call (DB *, const DBT *, const DBT *, DBT *);
+static int	tcl_foreign_call (DB *, const DBT *, DBT *, const DBT *, int *);
 /*
  * _DbInfoDelete --
  *
- * PUBLIC: void _DbInfoDelete __P((Tcl_Interp *, DBTCL_INFO *));
+ * PUBLIC: void _DbInfoDelete (Tcl_Interp *, DBTCL_INFO *);
  */
 void
 _DbInfoDelete(interp, dbip)
@@ -86,7 +76,7 @@ _DbInfoDelete(interp, dbip)
 
 /*
  *
- * PUBLIC: int db_Cmd __P((ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*));
+ * PUBLIC: int db_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
  *
  * db_Cmd --
  *	Implements the "db" widget.
@@ -4332,7 +4322,7 @@ tcl_DbCompactStat(interp, objc, objv, dbp)
 }
 
 /*
- * PUBLIC: int tcl_CompactStat __P((Tcl_Interp *, DBTCL_INFO *));
+ * PUBLIC: int tcl_CompactStat (Tcl_Interp *, DBTCL_INFO *);
  */
 int
 tcl_CompactStat(interp, ip)

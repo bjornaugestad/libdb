@@ -100,7 +100,7 @@ err:	if ((t_ret = __db_vrfy_putpageinfo(dbp->env, vdp, pip)) != 0)
  *	pages seen.
  *
  * PUBLIC: int __db_vrfy_ovfl_structure
- * PUBLIC:     __P((DB *, VRFY_DBINFO *, db_pgno_t, u_int32_t, u_int32_t));
+ * PUBLIC:     (DB *, VRFY_DBINFO *, db_pgno_t, u_int32_t, u_int32_t);
  */
 int
 __db_vrfy_ovfl_structure(dbp, vdp, pgno, tlen, flags)

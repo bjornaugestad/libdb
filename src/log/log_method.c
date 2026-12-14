@@ -15,7 +15,7 @@
  * __log_env_create --
  *	Log specific initialization of the DB_ENV structure.
  *
- * PUBLIC: int __log_env_create __P((DB_ENV *));
+ * PUBLIC: int __log_env_create (DB_ENV *);
  */
 int
 __log_env_create(dbenv)
@@ -37,7 +37,7 @@ __log_env_create(dbenv)
  * __log_env_destroy --
  *	Log specific destruction of the DB_ENV structure.
  *
- * PUBLIC: void __log_env_destroy __P((DB_ENV *));
+ * PUBLIC: void __log_env_destroy (DB_ENV *);
  */
 void
 __log_env_destroy(dbenv)
@@ -47,7 +47,7 @@ __log_env_destroy(dbenv)
 }
 
 /*
- * PUBLIC: int __log_get_lg_bsize __P((DB_ENV *, u_int32_t *));
+ * PUBLIC: int __log_get_lg_bsize (DB_ENV *, u_int32_t *);
  */
 int
 __log_get_lg_bsize(dbenv, lg_bsizep)
@@ -74,7 +74,7 @@ __log_get_lg_bsize(dbenv, lg_bsizep)
  * __log_set_lg_bsize --
  *	DB_ENV->set_lg_bsize.
  *
- * PUBLIC: int __log_set_lg_bsize __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int __log_set_lg_bsize (DB_ENV *, u_int32_t);
  */
 int
 __log_set_lg_bsize(dbenv, lg_bsize)
@@ -92,7 +92,7 @@ __log_set_lg_bsize(dbenv, lg_bsize)
 }
 
 /*
- * PUBLIC: int __log_get_lg_filemode __P((DB_ENV *, int *));
+ * PUBLIC: int __log_get_lg_filemode (DB_ENV *, int *);
  */
 int
 __log_get_lg_filemode(dbenv, lg_modep)
@@ -125,7 +125,7 @@ __log_get_lg_filemode(dbenv, lg_modep)
  * __log_set_lg_filemode --
  *	DB_ENV->set_lg_filemode.
  *
- * PUBLIC: int __log_set_lg_filemode __P((DB_ENV *, int));
+ * PUBLIC: int __log_set_lg_filemode (DB_ENV *, int);
  */
 int
 __log_set_lg_filemode(dbenv, lg_mode)
@@ -157,7 +157,7 @@ __log_set_lg_filemode(dbenv, lg_mode)
 }
 
 /*
- * PUBLIC: int __log_get_lg_max __P((DB_ENV *, u_int32_t *));
+ * PUBLIC: int __log_get_lg_max (DB_ENV *, u_int32_t *);
  */
 int
 __log_get_lg_max(dbenv, lg_maxp)
@@ -190,7 +190,7 @@ __log_get_lg_max(dbenv, lg_maxp)
  * __log_set_lg_max --
  *	DB_ENV->set_lg_max.
  *
- * PUBLIC: int __log_set_lg_max __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int __log_set_lg_max (DB_ENV *, u_int32_t);
  */
 int
 __log_set_lg_max(dbenv, lg_max)
@@ -226,7 +226,7 @@ __log_set_lg_max(dbenv, lg_max)
 }
 
 /*
- * PUBLIC: int __log_get_lg_regionmax __P((DB_ENV *, u_int32_t *));
+ * PUBLIC: int __log_get_lg_regionmax (DB_ENV *, u_int32_t *);
  */
 int
 __log_get_lg_regionmax(dbenv, lg_regionmaxp)
@@ -253,7 +253,7 @@ __log_get_lg_regionmax(dbenv, lg_regionmaxp)
  * __log_set_lg_regionmax --
  *	DB_ENV->set_lg_regionmax.
  *
- * PUBLIC: int __log_set_lg_regionmax __P((DB_ENV *, u_int32_t));
+ * PUBLIC: int __log_set_lg_regionmax (DB_ENV *, u_int32_t);
  */
 int
 __log_set_lg_regionmax(dbenv, lg_regionmax)
@@ -279,7 +279,7 @@ __log_set_lg_regionmax(dbenv, lg_regionmax)
 }
 
 /*
- * PUBLIC: int __log_get_lg_dir __P((DB_ENV *, const char **));
+ * PUBLIC: int __log_get_lg_dir (DB_ENV *, const char **);
  */
 int
 __log_get_lg_dir(dbenv, dirp)
@@ -294,7 +294,7 @@ __log_get_lg_dir(dbenv, dirp)
  * __log_set_lg_dir --
  *	DB_ENV->set_lg_dir.
  *
- * PUBLIC: int __log_set_lg_dir __P((DB_ENV *, const char *));
+ * PUBLIC: int __log_set_lg_dir (DB_ENV *, const char *);
  */
 int
 __log_set_lg_dir(dbenv, dir)
@@ -314,7 +314,7 @@ __log_set_lg_dir(dbenv, dir)
  * __log_get_flags --
  *	DB_ENV->get_flags.
  *
- * PUBLIC: void __log_get_flags __P((DB_ENV *, u_int32_t *));
+ * PUBLIC: void __log_get_flags (DB_ENV *, u_int32_t *);
  */
 void
 __log_get_flags(dbenv, flagsp)
@@ -349,7 +349,7 @@ __log_get_flags(dbenv, flagsp)
  * __log_set_flags --
  *	DB_ENV->set_flags.
  *
- * PUBLIC: void __log_set_flags __P((ENV *, u_int32_t, int));
+ * PUBLIC: void __log_set_flags (ENV *, u_int32_t, int);
  */
 void
 __log_set_flags(env, flags, on)
@@ -390,7 +390,7 @@ static const FLAG_MAP LogMap[] = {
  * __log_get_config --
  *	Configure the logging subsystem.
  *
- * PUBLIC: int __log_get_config __P((DB_ENV *, u_int32_t, int *));
+ * PUBLIC: int __log_get_config (DB_ENV *, u_int32_t, int *);
  */
 int
 __log_get_config(dbenv, which, onp)
@@ -426,7 +426,7 @@ __log_get_config(dbenv, which, onp)
  * __log_set_config --
  *	Configure the logging subsystem.
  *
- * PUBLIC: int __log_set_config __P((DB_ENV *, u_int32_t, int));
+ * PUBLIC: int __log_set_config (DB_ENV *, u_int32_t, int);
  */
 int
 __log_set_config(dbenv, flags, on)
@@ -440,7 +440,7 @@ __log_set_config(dbenv, flags, on)
  * __log_set_config_int --
  *	Configure the logging subsystem.
  *
- * PUBLIC: int __log_set_config_int __P((DB_ENV *, u_int32_t, int, int));
+ * PUBLIC: int __log_set_config_int (DB_ENV *, u_int32_t, int, int);
  */
 int
 __log_set_config_int(dbenv, flags, on, in_open)
@@ -499,7 +499,7 @@ __log_set_config_int(dbenv, flags, on, in_open)
  * __log_check_sizes --
  *	Makes sure that the log file size and log buffer size are compatible.
  *
- * PUBLIC: int __log_check_sizes __P((ENV *, u_int32_t, u_int32_t));
+ * PUBLIC: int __log_check_sizes (ENV *, u_int32_t, u_int32_t);
  */
 int
 __log_check_sizes(env, lg_max, lg_bsize)

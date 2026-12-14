@@ -258,7 +258,7 @@ static void
 drive_one_init(env, label, initfn)
 	ENV *env;
 	const char *label;
-	int (*initfn) __P((ENV *, DB_AIO_CONTEXT *));
+	int (*initfn) (ENV *, DB_AIO_CONTEXT *);
 {
 	DB_AIO_CONTEXT *ctx;
 	int r;

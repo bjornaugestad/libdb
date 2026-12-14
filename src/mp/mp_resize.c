@@ -12,13 +12,13 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __memp_add_bucket __P((DB_MPOOL *));
-static int __memp_add_region __P((DB_MPOOL *));
-static int __memp_map_regions __P((DB_MPOOL *));
+static int __memp_add_bucket (DB_MPOOL *);
+static int __memp_add_region (DB_MPOOL *);
+static int __memp_map_regions (DB_MPOOL *);
 static int __memp_merge_buckets
-    __P((DB_MPOOL *, u_int32_t, u_int32_t, u_int32_t));
-static int __memp_remove_bucket __P((DB_MPOOL *));
-static int __memp_remove_region __P((DB_MPOOL *));
+    (DB_MPOOL *, u_int32_t, u_int32_t, u_int32_t);
+static int __memp_remove_bucket (DB_MPOOL *);
+static int __memp_remove_region (DB_MPOOL *);
 
 /*
  * PUBLIC: int __memp_get_bucket __P((ENV *, MPOOLFILE *,
@@ -518,7 +518,7 @@ __memp_map_regions(dbmp)
 }
 
 /*
- * PUBLIC: int __memp_resize __P((DB_MPOOL *, u_int32_t, u_int32_t));
+ * PUBLIC: int __memp_resize (DB_MPOOL *, u_int32_t, u_int32_t);
  */
 int
 __memp_resize(dbmp, gbytes, bytes)
@@ -559,7 +559,7 @@ __memp_resize(dbmp, gbytes, bytes)
 }
 
 /*
- * PUBLIC: int __memp_get_cache_max __P((DB_ENV *, u_int32_t *, u_int32_t *));
+ * PUBLIC: int __memp_get_cache_max (DB_ENV *, u_int32_t *, u_int32_t *);
  */
 int
 __memp_get_cache_max(dbenv, max_gbytesp, max_bytesp)
@@ -593,7 +593,7 @@ __memp_get_cache_max(dbenv, max_gbytesp, max_bytesp)
 }
 
 /*
- * PUBLIC: int __memp_set_cache_max __P((DB_ENV *, u_int32_t, u_int32_t));
+ * PUBLIC: int __memp_set_cache_max (DB_ENV *, u_int32_t, u_int32_t);
  */
 int
 __memp_set_cache_max(dbenv, max_gbytes, max_bytes)

@@ -10,7 +10,7 @@
 
 #include "db_int.h"
 
-static int __db_idcmp __P((const void *, const void *));
+static int __db_idcmp (const void *, const void *);
 
 static int
 __db_idcmp(a, b)
@@ -38,7 +38,7 @@ __db_idcmp(a, b)
  * available (by finding the biggest gap).  The minimum can be an inuse
  * value, but the maximum cannot be.
  *
- * PUBLIC: void __db_idspace __P((u_int32_t *, int, u_int32_t *, u_int32_t *));
+ * PUBLIC: void __db_idspace (u_int32_t *, int, u_int32_t *, u_int32_t *);
  */
 void
 __db_idspace(inuse, n, minp, maxp)

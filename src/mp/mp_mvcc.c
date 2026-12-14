@@ -13,13 +13,13 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __pgno_cmp __P((const void *, const void *));
+static int __pgno_cmp (const void *, const void *);
 
 /*
  * __memp_bh_settxn --
  *	Set the transaction that owns the given buffer.
  *
- * PUBLIC: int __memp_bh_settxn __P((DB_MPOOL *, MPOOLFILE *mfp, BH *, void *));
+ * PUBLIC: int __memp_bh_settxn (DB_MPOOL *, MPOOLFILE *mfp, BH *, void *);
  */
 int
 __memp_bh_settxn(dbmp, mfp, bhp, vtd)
@@ -55,7 +55,7 @@ __memp_bh_settxn(dbmp, mfp, bhp, vtd)
  *	Indicate whether a cursor adjustment can be skipped for a snapshot
  *	cursor.
  *
- * PUBLIC: int __memp_skip_curadj __P((DBC *, db_pgno_t));
+ * PUBLIC: int __memp_skip_curadj (DBC *, db_pgno_t);
  */
 int
 __memp_skip_curadj(dbc, pgno)

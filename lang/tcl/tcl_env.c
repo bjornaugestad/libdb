@@ -19,21 +19,21 @@
 /*
  * Prototypes for procedures defined later in this file:
  */
-static void _EnvInfoDelete __P((Tcl_Interp *, DBTCL_INFO *));
-static int  env_DbRemove __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *));
-static int  env_DbRename __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *));
+static void _EnvInfoDelete (Tcl_Interp *, DBTCL_INFO *);
+static int  env_DbRemove (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
+static int  env_DbRename (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
 static int  env_EventInfo __P((Tcl_Interp *,
 	int, Tcl_Obj * CONST*, DB_ENV *, DBTCL_INFO *));
-static int  env_GetFlags __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *));
+static int  env_GetFlags (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
 static int  env_GetOpenFlag
-		__P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *));
+		(Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
 static int  env_GetLockDetect
-		__P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *));
-static int  env_GetTimeout __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *));
-static int  env_GetVerbose __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *));
+		(Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
+static int  env_GetTimeout (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
+static int  env_GetVerbose (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
 
 /*
- * PUBLIC: int env_Cmd __P((ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*));
+ * PUBLIC: int env_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
  *
  * env_Cmd --
  *	Implements the "env" command.
@@ -1229,7 +1229,7 @@ env_Cmd(clientData, interp, objc, objv)
 }
 
 /*
- * PUBLIC: int tcl_EnvRemove __P((Tcl_Interp *, int, Tcl_Obj * CONST*));
+ * PUBLIC: int tcl_EnvRemove (Tcl_Interp *, int, Tcl_Obj * CONST*);
  *
  * tcl_EnvRemove --
  */
@@ -1825,7 +1825,7 @@ tcl_EnvVerbose(interp, dbenv, which, onoff)
 
 #ifdef CONFIG_TEST
 /*
- * PUBLIC: int tcl_EnvAttr __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *));
+ * PUBLIC: int tcl_EnvAttr (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
  *
  * tcl_EnvAttr --
  *	Return a list of the env's attributes
@@ -2229,7 +2229,7 @@ tcl_EnvSetFlags(interp, dbenv, which, onoff)
  * all under the name "test" has the aesthetic appeal of keeping the rest of the
  * API clean.
  *
- * PUBLIC: int tcl_EnvTest __P((Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *));
+ * PUBLIC: int tcl_EnvTest (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
  */
 int
 tcl_EnvTest(interp, objc, objv, dbenv)

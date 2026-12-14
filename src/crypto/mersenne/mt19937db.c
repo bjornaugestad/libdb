@@ -48,17 +48,17 @@
 #define	TEMPERING_SHIFT_T(y)  (y << 15)
 #define	TEMPERING_SHIFT_L(y)  (y >> 18)
 
-static void __db_sgenrand __P((unsigned long, unsigned long *, int *));
+static void __db_sgenrand (unsigned long, unsigned long *, int *);
 #ifdef	NOT_USED
-static void __db_lsgenrand __P((unsigned long *, unsigned long *, int *));
+static void __db_lsgenrand (unsigned long *, unsigned long *, int *);
 #endif
-static unsigned long __db_genrand __P((ENV *));
+static unsigned long __db_genrand (ENV *);
 
 /*
  * __db_generate_iv --
  *	Generate an initialization vector (IV)
  *
- * PUBLIC: int __db_generate_iv __P((ENV *, u_int32_t *));
+ * PUBLIC: int __db_generate_iv (ENV *, u_int32_t *);
  */
 int
 __db_generate_iv(env, iv)

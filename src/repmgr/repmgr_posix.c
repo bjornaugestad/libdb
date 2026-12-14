@@ -22,14 +22,14 @@ struct io_info {
 	int maxfd;
 };
 
-static int __repmgr_conn_work __P((ENV *, REPMGR_CONNECTION *, void *));
-static int prepare_io __P((ENV *, REPMGR_CONNECTION *, void *));
+static int __repmgr_conn_work (ENV *, REPMGR_CONNECTION *, void *);
+static int prepare_io (ENV *, REPMGR_CONNECTION *, void *);
 
 /*
  * Starts the thread described in the argument, and stores the resulting thread
  * ID therein.
  *
- * PUBLIC: int __repmgr_thread_start __P((ENV *, REPMGR_RUNNABLE *));
+ * PUBLIC: int __repmgr_thread_start (ENV *, REPMGR_RUNNABLE *);
  */
 int
 __repmgr_thread_start(env, runnable)
@@ -73,7 +73,7 @@ __repmgr_thread_start(env, runnable)
 }
 
 /*
- * PUBLIC: int __repmgr_thread_join __P((REPMGR_RUNNABLE *));
+ * PUBLIC: int __repmgr_thread_join (REPMGR_RUNNABLE *);
  */
 int
 __repmgr_thread_join(thread)
@@ -83,7 +83,7 @@ __repmgr_thread_join(thread)
 }
 
 /*
- * PUBLIC: int __repmgr_set_nonblock_conn __P((REPMGR_CONNECTION *));
+ * PUBLIC: int __repmgr_set_nonblock_conn (REPMGR_CONNECTION *);
  */
 int
 __repmgr_set_nonblock_conn(conn)
@@ -93,7 +93,7 @@ __repmgr_set_nonblock_conn(conn)
 }
 
 /*
- * PUBLIC: int __repmgr_set_nonblocking __P((socket_t));
+ * PUBLIC: int __repmgr_set_nonblocking (socket_t);
  */
 int
 __repmgr_set_nonblocking(fd)
@@ -109,7 +109,7 @@ __repmgr_set_nonblocking(fd)
 }
 
 /*
- * PUBLIC: int __repmgr_wake_waiters __P((ENV *, waiter_t *));
+ * PUBLIC: int __repmgr_wake_waiters (ENV *, waiter_t *);
  *
  * Wake any "waiter" threads (either sending threads waiting for acks, or
  * channel users waiting for response to request).
@@ -172,7 +172,7 @@ __repmgr_await_cond(env, pred, ctx, timeout, wait_condition)
 /*
  * Waits for an in-progress membership DB operation (if any) to complete.
  *
- * PUBLIC: int __repmgr_await_gmdbop __P((ENV *));
+ * PUBLIC: int __repmgr_await_gmdbop (ENV *);
  *
  * Caller holds mutex; we drop it while waiting.
  */
@@ -291,7 +291,7 @@ out:
 }
 
 /*
- * PUBLIC: int __repmgr_alloc_cond __P((cond_var_t *));
+ * PUBLIC: int __repmgr_alloc_cond (cond_var_t *);
  *
  * Initialize a condition variable (in allocated space).
  */
@@ -303,7 +303,7 @@ __repmgr_alloc_cond(c)
 }
 
 /*
- * PUBLIC: int __repmgr_free_cond __P((cond_var_t *));
+ * PUBLIC: int __repmgr_free_cond (cond_var_t *);
  *
  * Clean up a previously initialized condition variable.
  */
@@ -315,7 +315,7 @@ __repmgr_free_cond(c)
 }
 
 /*
- * PUBLIC: void __repmgr_env_create_pf __P((DB_REP *));
+ * PUBLIC: void __repmgr_env_create_pf (DB_REP *);
  */
 void
 __repmgr_env_create_pf(db_rep)
@@ -327,7 +327,7 @@ __repmgr_env_create_pf(db_rep)
 /*
  * "Platform"-specific mutex creation function.
  *
- * PUBLIC: int __repmgr_create_mutex_pf __P((mgr_mutex_t *));
+ * PUBLIC: int __repmgr_create_mutex_pf (mgr_mutex_t *);
  */
 int
 __repmgr_create_mutex_pf(mutex)
@@ -337,7 +337,7 @@ __repmgr_create_mutex_pf(mutex)
 }
 
 /*
- * PUBLIC: int __repmgr_destroy_mutex_pf __P((mgr_mutex_t *));
+ * PUBLIC: int __repmgr_destroy_mutex_pf (mgr_mutex_t *);
  */
 int
 __repmgr_destroy_mutex_pf(mutex)
@@ -347,7 +347,7 @@ __repmgr_destroy_mutex_pf(mutex)
 }
 
 /*
- * PUBLIC: int __repmgr_init __P((ENV *));
+ * PUBLIC: int __repmgr_init (ENV *);
  */
 int
 __repmgr_init(env)
@@ -424,7 +424,7 @@ err:
 }
 
 /*
- * PUBLIC: int __repmgr_deinit __P((ENV *));
+ * PUBLIC: int __repmgr_deinit (ENV *);
  */
 int
 __repmgr_deinit(env)
@@ -462,7 +462,7 @@ __repmgr_deinit(env)
 }
 
 /*
- * PUBLIC: int __repmgr_init_waiters __P((ENV *, waiter_t *));
+ * PUBLIC: int __repmgr_init_waiters (ENV *, waiter_t *);
  */
 int
 __repmgr_init_waiters(env, waiters)
@@ -474,7 +474,7 @@ __repmgr_init_waiters(env, waiters)
 }
 
 /*
- * PUBLIC: int __repmgr_destroy_waiters __P((ENV *, waiter_t *));
+ * PUBLIC: int __repmgr_destroy_waiters (ENV *, waiter_t *);
  */
 int
 __repmgr_destroy_waiters(env, waiters)
@@ -486,7 +486,7 @@ __repmgr_destroy_waiters(env, waiters)
 }
 
 /*
- * PUBLIC: int __repmgr_lock_mutex __P((mgr_mutex_t *));
+ * PUBLIC: int __repmgr_lock_mutex (mgr_mutex_t *);
  */
 int
 __repmgr_lock_mutex(mutex)
@@ -496,7 +496,7 @@ __repmgr_lock_mutex(mutex)
 }
 
 /*
- * PUBLIC: int __repmgr_unlock_mutex __P((mgr_mutex_t *));
+ * PUBLIC: int __repmgr_unlock_mutex (mgr_mutex_t *);
  */
 int
 __repmgr_unlock_mutex(mutex)
@@ -511,7 +511,7 @@ __repmgr_unlock_mutex(mutex)
  * !!!
  * Caller must hold mutex.
  *
- * PUBLIC: int __repmgr_signal __P((cond_var_t *));
+ * PUBLIC: int __repmgr_signal (cond_var_t *);
  */
 int
 __repmgr_signal(v)
@@ -527,7 +527,7 @@ __repmgr_signal(v)
  * !!!
  * Caller must hold mutex.
  *
- * PUBLIC: int __repmgr_wake_msngers __P((ENV*, u_int));
+ * PUBLIC: int __repmgr_wake_msngers (ENV*, u_int);
  */
 int
 __repmgr_wake_msngers(env, n)
@@ -543,7 +543,7 @@ __repmgr_wake_msngers(env, n)
 }
 
 /*
- * PUBLIC: int __repmgr_wake_main_thread __P((ENV*));
+ * PUBLIC: int __repmgr_wake_main_thread (ENV*);
  *
  * Can be called either with or without the mutex being held.
  */
@@ -568,7 +568,7 @@ __repmgr_wake_main_thread(env)
 }
 
 /*
- * PUBLIC: int __repmgr_writev __P((socket_t, db_iovec_t *, int, size_t *));
+ * PUBLIC: int __repmgr_writev (socket_t, db_iovec_t *, int, size_t *);
  */
 int
 __repmgr_writev(fd, iovec, buf_count, byte_count_p)
@@ -590,7 +590,7 @@ __repmgr_writev(fd, iovec, buf_count, byte_count_p)
 }
 
 /*
- * PUBLIC: int __repmgr_readv __P((socket_t, db_iovec_t *, int, size_t *));
+ * PUBLIC: int __repmgr_readv (socket_t, db_iovec_t *, int, size_t *);
  */
 int
 __repmgr_readv(fd, iovec, buf_count, byte_count_p)
@@ -619,7 +619,7 @@ __repmgr_readv(fd, iovec, buf_count, byte_count_p)
 }
 
 /*
- * PUBLIC: int __repmgr_select_loop __P((ENV *));
+ * PUBLIC: int __repmgr_select_loop (ENV *);
  */
 int
 __repmgr_select_loop(env)

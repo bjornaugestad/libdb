@@ -17,25 +17,25 @@ static const char copyright[] =
 
 #include "db185_int.h"
 
-static int	db185_close __P((DB185 *));
-static int	db185_compare __P((DB *, const DBT *, const DBT *));
-static int	db185_del __P((const DB185 *, const DBT185 *, u_int));
-static int	db185_fd __P((const DB185 *));
-static int	db185_get __P((const DB185 *, const DBT185 *, DBT185 *, u_int));
+static int	db185_close (DB185 *);
+static int	db185_compare (DB *, const DBT *, const DBT *);
+static int	db185_del (const DB185 *, const DBT185 *, u_int);
+static int	db185_fd (const DB185 *);
+static int	db185_get (const DB185 *, const DBT185 *, DBT185 *, u_int);
 static u_int32_t
-		db185_hash __P((DB *, const void *, u_int32_t));
-static size_t	db185_prefix __P((DB *, const DBT *, const DBT *));
-static int	db185_put __P((const DB185 *, DBT185 *, const DBT185 *, u_int));
-static int	db185_seq __P((const DB185 *, DBT185 *, DBT185 *, u_int));
-static int	db185_sync __P((const DB185 *, u_int));
+		db185_hash (DB *, const void *, u_int32_t);
+static size_t	db185_prefix (DB *, const DBT *, const DBT *);
+static int	db185_put (const DB185 *, DBT185 *, const DBT185 *, u_int);
+static int	db185_seq (const DB185 *, DBT185 *, DBT185 *, u_int);
+static int	db185_sync (const DB185 *, u_int);
 
 /*
  * EXTERN: #ifdef _DB185_INT_H_
  * EXTERN: DB185 *__db185_open
- * EXTERN:     __P((const char *, int, int, DBTYPE, const void *));
+ * EXTERN:     (const char *, int, int, DBTYPE, const void *);
  * EXTERN: #else
  * EXTERN: DB *__db185_open
- * EXTERN:     __P((const char *, int, int, DBTYPE, const void *));
+ * EXTERN:     (const char *, int, int, DBTYPE, const void *);
  * EXTERN: #endif
  */
 DB185 *

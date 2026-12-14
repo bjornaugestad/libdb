@@ -28,7 +28,7 @@ int
 __db_traverse_big(dbc, pgno, callback, cookie)
 	DBC *dbc;
 	db_pgno_t pgno;
-	int (*callback) __P((DBC *, PAGE *, void *, int *));
+	int (*callback) (DBC *, PAGE *, void *, int *);
 	void *cookie;
 {
 	DB_MPOOLFILE *mpf;
@@ -67,7 +67,7 @@ __db_traverse_big(dbc, pgno, callback, cookie)
  * actual free.  The reason that this is callback is because hash uses
  * the same traversal code for statistics gathering.
  *
- * PUBLIC: int __db_reclaim_callback __P((DBC *, PAGE *, void *, int *));
+ * PUBLIC: int __db_reclaim_callback (DBC *, PAGE *, void *, int *);
  */
 int
 __db_reclaim_callback(dbc, p, cookie, putp)
@@ -102,7 +102,7 @@ __db_reclaim_callback(dbc, p, cookie, putp)
  * we are traversing a btree or hash table and trying to free all the
  * pages.
  *
- * PUBLIC: int __db_truncate_callback __P((DBC *, PAGE *, void *, int *));
+ * PUBLIC: int __db_truncate_callback (DBC *, PAGE *, void *, int *);
  */
 int
 __db_truncate_callback(dbc, p, cookie, putp)

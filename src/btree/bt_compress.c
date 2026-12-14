@@ -12,35 +12,35 @@
 
 #ifdef HAVE_COMPRESSION
 
-static int __bam_compress_marshal_data __P((DB *, const DBT *, DBT *));
-static int __bam_compress_set_dbt __P((DB *, DBT *, const void *, u_int32_t));
-static int __bam_compress_check_sort_multiple_key __P((DB *, DBT *));
-static int __bam_compress_check_sort_multiple __P((DB *, DBT *, DBT *));
-static int __bam_compress_check_sort_multiple_keyonly __P((DB *, DBT *));
-static int __bamc_compress_del_and_get_next __P((DBC *, DBT *, DBT *));
-static int __bamc_compress_get_bothc __P((DBC *, DBT *, u_int32_t));
-static int __bamc_compress_get_multiple_key __P((DBC *, DBT *, u_int32_t));
-static int __bamc_compress_get_multiple __P((DBC *, DBT *, DBT *,u_int32_t));
-static int __bamc_compress_get_next __P((DBC *, u_int32_t));
-static int __bamc_compress_get_next_dup __P((DBC *, DBT *, u_int32_t));
-static int __bamc_compress_get_next_nodup __P((DBC *, u_int32_t));
-static int __bamc_compress_get_prev __P((DBC *, u_int32_t));
-static int __bamc_compress_get_prev_dup __P((DBC *, u_int32_t));
-static int __bamc_compress_get_prev_nodup __P((DBC *, u_int32_t));
+static int __bam_compress_marshal_data (DB *, const DBT *, DBT *);
+static int __bam_compress_set_dbt (DB *, DBT *, const void *, u_int32_t);
+static int __bam_compress_check_sort_multiple_key (DB *, DBT *);
+static int __bam_compress_check_sort_multiple (DB *, DBT *, DBT *);
+static int __bam_compress_check_sort_multiple_keyonly (DB *, DBT *);
+static int __bamc_compress_del_and_get_next (DBC *, DBT *, DBT *);
+static int __bamc_compress_get_bothc (DBC *, DBT *, u_int32_t);
+static int __bamc_compress_get_multiple_key (DBC *, DBT *, u_int32_t);
+static int __bamc_compress_get_multiple (DBC *, DBT *, DBT *,u_int32_t);
+static int __bamc_compress_get_next (DBC *, u_int32_t);
+static int __bamc_compress_get_next_dup (DBC *, DBT *, u_int32_t);
+static int __bamc_compress_get_next_nodup (DBC *, u_int32_t);
+static int __bamc_compress_get_prev (DBC *, u_int32_t);
+static int __bamc_compress_get_prev_dup (DBC *, u_int32_t);
+static int __bamc_compress_get_prev_nodup (DBC *, u_int32_t);
 static int __bamc_compress_get_set __P((DBC *,
 	DBT *, DBT *, u_int32_t, u_int32_t));
-static int __bamc_compress_ibulk_del __P((DBC *, DBT *, u_int32_t));
-static int __bamc_compress_idel __P((DBC *, u_int32_t));
-static int __bamc_compress_iget __P((DBC *, DBT *, DBT *, u_int32_t));
-static int __bamc_compress_iput __P((DBC *, DBT *, DBT *, u_int32_t));
-static int __bamc_compress_relocate __P((DBC *));
-static void __bamc_compress_reset __P((DBC *));
+static int __bamc_compress_ibulk_del (DBC *, DBT *, u_int32_t);
+static int __bamc_compress_idel (DBC *, u_int32_t);
+static int __bamc_compress_iget (DBC *, DBT *, DBT *, u_int32_t);
+static int __bamc_compress_iput (DBC *, DBT *, DBT *, u_int32_t);
+static int __bamc_compress_relocate (DBC *);
+static void __bamc_compress_reset (DBC *);
 static int __bamc_compress_seek __P((DBC *,
 	const DBT *, const DBT *, u_int32_t));
 static int __bamc_compress_store __P((DBC *,
 	DBT *, DBT*, DBT **, DBT **, DBT *, DBT *));
-static int __bamc_next_decompress __P((DBC *));
-static int __bamc_start_decompress __P((DBC *));
+static int __bamc_next_decompress (DBC *);
+static int __bamc_start_decompress (DBC *);
 
 /*
  * Call __dbc_iget(), resizing DBTs if DB_BUFFER_SMALL is returned.
@@ -123,30 +123,30 @@ struct __bam_compress_stream
  * The prototypes are required to avoid the Microsoft C++ compiler generating
  * warnings about mismatching parameter lists.
  */
-static int __bam_cs_next_done __P((BTREE_COMPRESS_STREAM *, DBT *, DBT *));
-static int __bam_cs_single_next __P((BTREE_COMPRESS_STREAM *, DBT *, DBT *));
+static int __bam_cs_next_done (BTREE_COMPRESS_STREAM *, DBT *, DBT *);
+static int __bam_cs_single_next (BTREE_COMPRESS_STREAM *, DBT *, DBT *);
 static void __bam_cs_create_single
-			__P((BTREE_COMPRESS_STREAM *, DBT *, DBT *));
+			(BTREE_COMPRESS_STREAM *, DBT *, DBT *);
 static int __bam_cs_single_keyonly_next
-			__P((BTREE_COMPRESS_STREAM *, DBT *, DBT *));
+			(BTREE_COMPRESS_STREAM *, DBT *, DBT *);
 static void __bam_cs_create_single_keyonly
-			__P((BTREE_COMPRESS_STREAM *, DBT *));
+			(BTREE_COMPRESS_STREAM *, DBT *);
 static int __bam_cs_multiple_key_next
-			__P((BTREE_COMPRESS_STREAM *, DBT *, DBT *));
-static void __bam_cs_create_multiple_key __P((BTREE_COMPRESS_STREAM *, DBT *));
-static int __bam_cs_multiple_next __P((BTREE_COMPRESS_STREAM *, DBT *, DBT *));
+			(BTREE_COMPRESS_STREAM *, DBT *, DBT *);
+static void __bam_cs_create_multiple_key (BTREE_COMPRESS_STREAM *, DBT *);
+static int __bam_cs_multiple_next (BTREE_COMPRESS_STREAM *, DBT *, DBT *);
 static void __bam_cs_create_multiple
-			__P((BTREE_COMPRESS_STREAM *, DBT *, DBT *));
+			(BTREE_COMPRESS_STREAM *, DBT *, DBT *);
 static int __bam_cs_multiple_keyonly_next
-			__P((BTREE_COMPRESS_STREAM *, DBT *, DBT *));
+			(BTREE_COMPRESS_STREAM *, DBT *, DBT *);
 static void __bam_cs_create_multiple_keyonly
-			__P((BTREE_COMPRESS_STREAM *, DBT *));
+			(BTREE_COMPRESS_STREAM *, DBT *);
 static int __bamc_compress_merge_insert
-		__P((DBC *, BTREE_COMPRESS_STREAM *, u_int32_t *, u_int32_t));
+		(DBC *, BTREE_COMPRESS_STREAM *, u_int32_t *, u_int32_t);
 static int __bamc_compress_merge_delete
-		__P((DBC *, BTREE_COMPRESS_STREAM *, u_int32_t *));
+		(DBC *, BTREE_COMPRESS_STREAM *, u_int32_t *);
 static int __bamc_compress_merge_delete_dups
-		__P((DBC *, BTREE_COMPRESS_STREAM *, u_int32_t *));
+		(DBC *, BTREE_COMPRESS_STREAM *, u_int32_t *);
 
 /* BTREE_COMPRESS_STREAM->next() for when the data has finished. */
 static int
@@ -352,7 +352,7 @@ __bam_compress_marshal_data(dbp, data, destbuf)
  * __bam_compress_dupcmp --
  *	Duplicate comparison function for compressed BTrees.
  *
- * PUBLIC: int __bam_compress_dupcmp __P((DB *, const DBT *, const DBT *));
+ * PUBLIC: int __bam_compress_dupcmp (DB *, const DBT *, const DBT *);
  */
 int
 __bam_compress_dupcmp(db, a, b)
@@ -2228,7 +2228,7 @@ __bamc_compress_iget(dbc, key, data, flags)
  * __bamc_compress_get --
  *	Get using a compressed cursor.
  *
- * PUBLIC: int __bamc_compress_get __P((DBC *, DBT *, DBT *, u_int32_t));
+ * PUBLIC: int __bamc_compress_get (DBC *, DBT *, DBT *, u_int32_t);
  */
 int
 __bamc_compress_get(dbc, key, data, flags)
@@ -2441,7 +2441,7 @@ __bamc_compress_iput(dbc, key, data, flags)
  * __bamc_compress_put --
  *	Put using a compressed cursor.
  *
- * PUBLIC: int __bamc_compress_put __P((DBC *, DBT *, DBT *, u_int32_t));
+ * PUBLIC: int __bamc_compress_put (DBC *, DBT *, DBT *, u_int32_t);
  */
 int
 __bamc_compress_put(dbc, key, data, flags)
@@ -2539,7 +2539,7 @@ __bamc_compress_idel(dbc, flags)
  * __bamc_compress_del --
  *	Del using a compressed cursor.
  *
- * PUBLIC: int __bamc_compress_del __P((DBC *, u_int32_t));
+ * PUBLIC: int __bamc_compress_del (DBC *, u_int32_t);
  */
 int
 __bamc_compress_del(dbc, flags)
@@ -2621,7 +2621,7 @@ __bamc_compress_ibulk_del(dbc, key, flags)
  * __bamc_compress_bulk_del --
  *	Bulk del using a compressed cursor.
  *
- * PUBLIC: int __bamc_compress_bulk_del __P((DBC *, DBT *, u_int32_t));
+ * PUBLIC: int __bamc_compress_bulk_del (DBC *, DBT *, u_int32_t);
  */
 int
 __bamc_compress_bulk_del(dbc, key, flags)
@@ -2662,7 +2662,7 @@ err:
  * __bamc_compress_count --
  *	Count using a compressed cursor.
  *
- * PUBLIC: int __bamc_compress_count __P((DBC *, db_recno_t *));
+ * PUBLIC: int __bamc_compress_count (DBC *, db_recno_t *);
  */
 int
 __bamc_compress_count(dbc, countp)
@@ -2720,7 +2720,7 @@ __bamc_compress_count(dbc, countp)
  * __bamc_compress_cmp --
  *	Compare which compressed value is pointed to.
  *
- * PUBLIC: int __bamc_compress_cmp __P((DBC *, DBC *, int *));
+ * PUBLIC: int __bamc_compress_cmp (DBC *, DBC *, int *);
  */
 int
 __bamc_compress_cmp(dbc, other_dbc, result)
@@ -2781,7 +2781,7 @@ __bamc_compress_cmp(dbc, other_dbc, result)
  * __bamc_compress_dup --
  *	Duplicate the compression specific part of a btree cursor.
  *
- * PUBLIC: int __bamc_compress_dup __P((DBC *, DBC *, u_int32_t));
+ * PUBLIC: int __bamc_compress_dup (DBC *, DBC *, u_int32_t);
  */
 int
 __bamc_compress_dup(orig_dbc, new_dbc, flags)
@@ -2860,7 +2860,7 @@ __bam_compress_salvage(dbp, vdp, handle, callback, key, data)
 	DB *dbp;
 	VRFY_DBINFO *vdp;
 	void *handle;
-	int (*callback) __P((void *, const void *));
+	int (*callback) (void *, const void *);
 	DBT *key, *data;
 {
 	DBT key1, key2, data1, data2, compressed;
@@ -2992,7 +2992,7 @@ __bam_compress_salvage(dbp, vdp, handle, callback, key, data)
  * __bam_compress_count --
  *	Calculate key and entry counts for the compressed BTree
  *
- * PUBLIC: int __bam_compress_count __P((DBC *, u_int32_t *, u_int32_t *));
+ * PUBLIC: int __bam_compress_count (DBC *, u_int32_t *, u_int32_t *);
  */
 int
 __bam_compress_count(dbc, nkeysp, ndatap)

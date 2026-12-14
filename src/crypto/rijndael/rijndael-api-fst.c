@@ -45,7 +45,7 @@
 /*
  * __db_makeKey --
  *
- * PUBLIC: int __db_makeKey __P((keyInstance *, int, int, char *));
+ * PUBLIC: int __db_makeKey (keyInstance *, int, int, char *);
  */
 int
 __db_makeKey(key, direction, keyLen, keyMaterial)
@@ -88,7 +88,7 @@ __db_makeKey(key, direction, keyLen, keyMaterial)
 /*
  * __db_cipherInit --
  *
- * PUBLIC: int __db_cipherInit __P((cipherInstance *, int, char *));
+ * PUBLIC: int __db_cipherInit (cipherInstance *, int, char *);
  */
 int
 __db_cipherInit(cipher, mode, IV)

@@ -312,7 +312,7 @@ __memp_check_backup(env, mfp, arg, countp, flags)
 /*
  * __memp_failchk --
  *	Remove in process database backups.
- * PUBLIC: int __memp_failchk __P((ENV *));
+ * PUBLIC: int __memp_failchk (ENV *);
  */
 int
 __memp_failchk(env)

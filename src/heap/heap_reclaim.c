@@ -18,7 +18,7 @@
  * __heap_truncate --
  *	Truncate a database.
  *
- * PUBLIC: int __heap_truncate __P((DBC *, u_int32_t *));
+ * PUBLIC: int __heap_truncate (DBC *, u_int32_t *);
  */
 int
 __heap_truncate(dbc, countp)

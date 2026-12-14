@@ -174,7 +174,7 @@ err:	MUTEX_UNLOCK(env, fhp->mtx_fh);
  * __os_read --
  *	Read from a file handle.
  *
- * PUBLIC: int __os_read __P((ENV *, DB_FH *, void *, size_t, size_t *));
+ * PUBLIC: int __os_read (ENV *, DB_FH *, void *, size_t, size_t *);
  */
 int
 __os_read(env, fhp, addr, len, nrp)
@@ -238,7 +238,7 @@ __os_read(env, fhp, addr, len, nrp)
  * __os_write --
  *	Write to a file handle.
  *
- * PUBLIC: int __os_write __P((ENV *, DB_FH *, void *, size_t, size_t *));
+ * PUBLIC: int __os_write (ENV *, DB_FH *, void *, size_t, size_t *);
  */
 int
 __os_write(env, fhp, addr, len, nwp)
@@ -266,7 +266,7 @@ __os_write(env, fhp, addr, len, nwp)
  *	Physical write to a file handle.
  *
  * PUBLIC: int __os_physwrite
- * PUBLIC:     __P((ENV *, DB_FH *, void *, size_t, size_t *));
+ * PUBLIC:     (ENV *, DB_FH *, void *, size_t, size_t *);
  */
 int
 __os_physwrite(env, fhp, addr, len, nwp)

@@ -49,7 +49,7 @@ __memp_put_counter_eager()
  *	DB_MPOOLFILE->put pre/post processing.
  *
  * PUBLIC: int __memp_fput_pp
- * PUBLIC:     __P((DB_MPOOLFILE *, void *, DB_CACHE_PRIORITY, u_int32_t));
+ * PUBLIC:     (DB_MPOOLFILE *, void *, DB_CACHE_PRIORITY, u_int32_t);
  */
 int
 __memp_fput_pp(dbmfp, pgaddr, priority, flags)
@@ -315,7 +315,7 @@ unpin:
  * __memp_unpin_buffers --
  *	Unpin buffers pinned by a thread.
  *
- * PUBLIC: int __memp_unpin_buffers __P((ENV *, DB_THREAD_INFO *));
+ * PUBLIC: int __memp_unpin_buffers (ENV *, DB_THREAD_INFO *);
  */
 int
 __memp_unpin_buffers(env, ip)
@@ -366,7 +366,7 @@ __memp_unpin_buffers(env, ip)
  *	reads MUST only do so when *wiredp is 1; a non-wired frame is evictable
  *	and its address may dangle.
  *
- * PUBLIC: int __memp_wire __P((DB_MPOOLFILE *, void *, int *));
+ * PUBLIC: int __memp_wire (DB_MPOOLFILE *, void *, int *);
  */
 int
 __memp_wire(dbmfp, pgaddr, wiredp)
@@ -427,7 +427,7 @@ __memp_wire(dbmfp, pgaddr, wiredp)
  *	Clear the wired mark on a buffer (e.g. when its page is freed) so the
  *	frame becomes evictable again.  Safe on mmap'd pages (no-op).
  *
- * PUBLIC: int __memp_unwire __P((DB_MPOOLFILE *, void *));
+ * PUBLIC: int __memp_unwire (DB_MPOOLFILE *, void *);
  */
 int
 __memp_unwire(dbmfp, pgaddr)

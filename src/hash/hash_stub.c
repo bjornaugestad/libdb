@@ -23,7 +23,7 @@
  * __db_nohasham --
  *	Error when a Berkeley DB build doesn't include the access method.
  *
- * PUBLIC: int __db_no_hash_am __P((ENV *));
+ * PUBLIC: int __db_no_hash_am (ENV *);
  */
 int
 __db_no_hash_am(env)
@@ -365,7 +365,7 @@ __ham_salvage(dbp, vdp, pgno, h, handle, callback, flags)
 	db_pgno_t pgno;
 	PAGE *h;
 	void *handle;
-	int (*callback) __P((void *, const void *));
+	int (*callback) (void *, const void *);
 	u_int32_t flags;
 {
 	COMPQUIET(vdp, NULL);
@@ -429,7 +429,7 @@ __ham_vrfy_hashing(dbc, nentries, m, thisbucket, pgno, flags, hfunc)
 	u_int32_t thisbucket;
 	db_pgno_t pgno;
 	u_int32_t flags;
-	u_int32_t (*hfunc) __P((DB *, const void *, u_int32_t));
+	u_int32_t (*hfunc) (DB *, const void *, u_int32_t);
 {
 	COMPQUIET(nentries, 0);
 	COMPQUIET(m, NULL);

@@ -18,7 +18,7 @@
  * __os_gettime --
  *	Return the current time-of-day clock in seconds and nanoseconds.
  *
- * PUBLIC: void __os_gettime __P((ENV *, db_timespec *, int));
+ * PUBLIC: void __os_gettime (ENV *, db_timespec *, int);
  */
 void
 __os_gettime(env, tp, monotonic)

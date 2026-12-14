@@ -60,9 +60,9 @@ typedef struct __aio_kq_state {
 	u_int32_t	 depth;		/* table capacity. */
 } AIO_KQ_STATE;
 
-static int __aio_kq_submit __P((ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *));
-static int __aio_kq_reap __P((ENV *, DB_AIO_CONTEXT *, int, int));
-static int __aio_kq_destroy __P((ENV *, DB_AIO_CONTEXT *));
+static int __aio_kq_submit (ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *);
+static int __aio_kq_reap (ENV *, DB_AIO_CONTEXT *, int, int);
+static int __aio_kq_destroy (ENV *, DB_AIO_CONTEXT *);
 
 static const DB_AIO_BACKEND __aio_kq_backend = {
 	"kqueue-aio",
@@ -76,7 +76,7 @@ static const DB_AIO_BACKEND __aio_kq_backend = {
  * __os_aio_kqueue_init --
  *	Create a kqueue and attach the backend to the context.
  *
- * Declared in dbinc/os_aio.h: int __os_aio_kqueue_init __P((ENV *, DB_AIO_CONTEXT *));
+ * Declared in dbinc/os_aio.h: int __os_aio_kqueue_init (ENV *, DB_AIO_CONTEXT *);
  */
 int
 __os_aio_kqueue_init(env, ctx)

@@ -1440,7 +1440,7 @@ struct __db_lk_conflicts {
 
 struct __db_out_stream {
        void *handle;
-       int (*callback) __P((void *, const void *));
+       int (*callback) (void *, const void *);
 };
 
 struct __db_repmgr_site_address {
@@ -1755,8 +1755,8 @@ Java_com_sleepycat_db_internal_db_1javaJNI_DbEnv_1lock_1vec(JNIEnv *jenv,
 	 * We can't easily #include "dbinc/db_ext.h" because of name
 	 * clashes, so we declare this explicitly.
 	 */     
-	extern int __dbt_usercopy __P((ENV *, DBT *));
-	extern void __dbt_userfree __P((ENV *, DBT *, DBT *, DBT *));
+	extern int __dbt_usercopy (ENV *, DBT *);
+	extern void __dbt_userfree (ENV *, DBT *, DBT *, DBT *);
 
 	COMPQUIET(jcls, NULL);
 	dbenv = *(DB_ENV **)(void *)&jdbenvp;

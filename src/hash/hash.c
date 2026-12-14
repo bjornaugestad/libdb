@@ -51,28 +51,28 @@
 #include "dbinc/mp.h"
 #include "dbinc/partition.h"
 
-static int  __ham_bulk __P((DBC *, DBT *, u_int32_t));
-static int  __hamc_close __P((DBC *, db_pgno_t, int *));
-static int  __hamc_del __P((DBC *, u_int32_t));
-static int  __hamc_destroy __P((DBC *));
-static int  __hamc_get __P((DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *));
-static int  __hamc_put __P((DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *));
-static int  __hamc_writelock __P((DBC *));
-static int  __ham_dup_return __P((DBC *, DBT *, u_int32_t));
-static int  __ham_expand_table __P((DBC *));
+static int  __ham_bulk (DBC *, DBT *, u_int32_t);
+static int  __hamc_close (DBC *, db_pgno_t, int *);
+static int  __hamc_del (DBC *, u_int32_t);
+static int  __hamc_destroy (DBC *);
+static int  __hamc_get (DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *);
+static int  __hamc_put (DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *);
+static int  __hamc_writelock (DBC *);
+static int  __ham_dup_return (DBC *, DBT *, u_int32_t);
+static int  __ham_expand_table (DBC *);
 static int __hamc_update_getorder
-    __P((DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *));
+    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
 static int __hamc_update_setorder
-    __P((DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *));
+    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
 static int __ham_get_clist_func
-    __P((DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *));
+    (DBC *, DBC *, u_int32_t *, db_pgno_t, u_int32_t, void *);
 
 /*
  * __ham_quick_delete --
  *	This function is called by __db_del when the appropriate conditions
  *	are met, and it performs the delete in the optimized way.
  *
- * PUBLIC: int __ham_quick_delete __P((DBC *));
+ * PUBLIC: int __ham_quick_delete (DBC *);
  */
 int
 __ham_quick_delete(dbc)
@@ -137,7 +137,7 @@ __ham_quick_delete(dbc)
  * __hamc_init --
  *	Initialize the hash-specific portion of a cursor.
  *
- * PUBLIC: int __hamc_init __P((DBC *));
+ * PUBLIC: int __hamc_init (DBC *);
  */
 int
 __hamc_init(dbc)
@@ -269,7 +269,7 @@ __hamc_destroy(dbc)
  * __hamc_count --
  *	Return a count of on-page duplicates.
  *
- * PUBLIC: int __hamc_count __P((DBC *, db_recno_t *));
+ * PUBLIC: int __hamc_count (DBC *, db_recno_t *);
  */
 int
 __hamc_count(dbc, recnop)
@@ -336,7 +336,7 @@ err:	if ((t_ret = __memp_fput(mpf,
  * * Cursors pointing to different items in the same on-page duplicate set.
  * * Cursors pointing to the same item, with different DELETED flags.
  *
- * PUBLIC: int __hamc_cmp __P((DBC *, DBC *, int *));
+ * PUBLIC: int __hamc_cmp (DBC *, DBC *, int *);
  */
 int
 __hamc_cmp(dbc, other_dbc, result)
@@ -437,7 +437,7 @@ out:	if (hcp->page != NULL) {
  *	Duplicate a hash cursor, such that the new one holds appropriate
  *	locks for the position of the original.
  *
- * PUBLIC: int __hamc_dup __P((DBC *, DBC *));
+ * PUBLIC: int __hamc_dup (DBC *, DBC *);
  */
 int
 __hamc_dup(orig_dbc, new_dbc)
@@ -1191,7 +1191,7 @@ err1:	return (ret);
 
 /*
  * __ham_contract_table -- remove the last bucket.
- * PUBLIC: int  __ham_contract_table __P((DBC *, DB_COMPACT *));
+ * PUBLIC: int  __ham_contract_table (DBC *, DB_COMPACT *);
  */
 int
 __ham_contract_table(dbc, c_data)
@@ -1415,7 +1415,7 @@ err:	if (got_meta)
 }
 
 /*
- * PUBLIC: u_int32_t __ham_call_hash __P((DBC *, u_int8_t *, u_int32_t));
+ * PUBLIC: u_int32_t __ham_call_hash (DBC *, u_int8_t *, u_int32_t);
  */
 u_int32_t
 __ham_call_hash(dbc, k, len)
@@ -1645,7 +1645,7 @@ __ham_dup_return(dbc, val, flags)
 /*
  * Overwrite a record.
  *
- * PUBLIC: int  __ham_overwrite __P((DBC *, DBT *, u_int32_t));
+ * PUBLIC: int  __ham_overwrite (DBC *, DBT *, u_int32_t);
  */
 int
 __ham_overwrite(dbc, nval, flags)
@@ -2000,7 +2000,7 @@ __ham_init_dbt(env, dbt, size, bufp, sizep)
  * dup indicates if the addition occurred into a duplicate set.
  *
  * PUBLIC: int __hamc_update
- * PUBLIC:    __P((DBC *, u_int32_t, db_ham_curadj, int));
+ * PUBLIC:    (DBC *, u_int32_t, db_ham_curadj, int);
  */
  static int
  __hamc_update_getorder(cp, dbc, orderp, pgno, is_dup, args)
@@ -2278,7 +2278,7 @@ __ham_get_clist_func(dbc, my_dbc, countp, pgno, indx, vargs)
  * cursors on a split.  The latter is so we can update cursors when we
  * move items off page.
  *
- * PUBLIC: int __ham_get_clist __P((DB *, db_pgno_t, u_int32_t, DBC ***));
+ * PUBLIC: int __ham_get_clist (DB *, db_pgno_t, u_int32_t, DBC ***);
  */
 int
 __ham_get_clist(dbp, pgno, indx, listp)

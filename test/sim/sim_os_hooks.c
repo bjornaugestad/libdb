@@ -44,7 +44,7 @@
  *	crash test tracks.
  *
  * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: uint64_t db_sim_fkey __P((DB_FH *));
+ * PUBLIC: uint64_t db_sim_fkey (DB_FH *);
  * PUBLIC: #endif
  */
 uint64_t
@@ -71,7 +71,7 @@ db_sim_fkey(fhp)
  *	byte just past the end of this write.
  *
  * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: void __db_sim_io_write_hook __P((DB_FH *, u_int32_t));
+ * PUBLIC: void __db_sim_io_write_hook (DB_FH *, u_int32_t);
  * PUBLIC: #endif
  */
 void
@@ -90,7 +90,7 @@ __db_sim_io_write_hook(fhp, end_off)
  *	page write path in __os_io computes (pgno*pgsize + io_len)).
  *
  * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: void __db_sim_io_write_off_hook __P((DB_FH *, u_int64_t));
+ * PUBLIC: void __db_sim_io_write_off_hook (DB_FH *, u_int64_t);
  * PUBLIC: #endif
  */
 void
@@ -131,7 +131,7 @@ __db_sim_io_write_off_hook(fhp, end_off)
  *	A no-op (returns len) unless a sim armed the knobs.
  *
  * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: int __db_sim_io_write_fault_hook __P((DB_FH *, u_int32_t));
+ * PUBLIC: int __db_sim_io_write_fault_hook (DB_FH *, u_int32_t);
  * PUBLIC: #endif
  */
 int
@@ -158,7 +158,7 @@ __db_sim_io_write_fault_hook(fhp, len)
  *	this file's written extent to durable in the write-back model.
  *
  * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: void __db_sim_io_sync_hook __P((DB_FH *));
+ * PUBLIC: void __db_sim_io_sync_hook (DB_FH *);
  * PUBLIC: #endif
  */
 void
@@ -186,7 +186,7 @@ __db_sim_io_sync_hook(fhp)
  *	no-op unless a sim armed the corrupt knob.
  *
  * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: void __db_sim_io_read_hook __P((void *, size_t));
+ * PUBLIC: void __db_sim_io_read_hook (void *, size_t);
  * PUBLIC: #endif
  */
 void
@@ -220,7 +220,7 @@ __db_sim_io_read_hook(fhp, off, buf, len)
  *	never perturbs a non-stale run.
  *
  * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: void __db_sim_io_presnapshot_hook __P((DB_FH *, u_int64_t, u_int32_t));
+ * PUBLIC: void __db_sim_io_presnapshot_hook (DB_FH *, u_int64_t, u_int32_t);
  * PUBLIC: #endif
  */
 void
@@ -265,7 +265,7 @@ __db_sim_io_presnapshot_hook(fhp, off, len)
  *	armed; a no-op otherwise).
  *
  * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: void __db_sim_io_latency_hook __P((void));
+ * PUBLIC: void __db_sim_io_latency_hook (void);
  * PUBLIC: #endif
  */
 void
@@ -287,7 +287,7 @@ __db_sim_io_latency_hook()
  *	their notion of "now" through.
  *
  * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: void __db_sim_clock_hook __P((db_timespec *, int));
+ * PUBLIC: void __db_sim_clock_hook (db_timespec *, int);
  * PUBLIC: #endif
  */
 void

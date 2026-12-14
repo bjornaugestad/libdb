@@ -15,14 +15,14 @@
 #include "dbinc/mp.h"
 #include "dbinc/qam.h"
 
-static int __qam_bulk __P((DBC *, DBT *, u_int32_t));
-static int __qamc_close __P((DBC *, db_pgno_t, int *));
-static int __qamc_del __P((DBC *, u_int32_t));
-static int __qamc_destroy __P((DBC *));
-static int __qamc_get __P((DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *));
-static int __qamc_put __P((DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *));
-static int __qam_consume __P((DBC *, QMETA *, db_recno_t));
-static int __qam_getno __P((DB *, const DBT *, db_recno_t *));
+static int __qam_bulk (DBC *, DBT *, u_int32_t);
+static int __qamc_close (DBC *, db_pgno_t, int *);
+static int __qamc_del (DBC *, u_int32_t);
+static int __qamc_destroy (DBC *);
+static int __qamc_get (DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *);
+static int __qamc_put (DBC *, DBT *, DBT *, u_int32_t, db_pgno_t *);
+static int __qam_consume (DBC *, QMETA *, db_recno_t);
+static int __qam_getno (DB *, const DBT *, db_recno_t *);
 
 #define	DONT_NEED_LOCKS(dbc) ((dbc)->txn == NULL ||			\
 	F_ISSET(dbc, DBC_READ_COMMITTED | DBC_READ_UNCOMMITTED))
@@ -32,7 +32,7 @@ static int __qam_getno __P((DB *, const DBT *, db_recno_t *));
  *	Position a queued access method cursor at a record.  This returns
  *	the page locked.  *exactp will be set if the record is valid.
  * PUBLIC: int __qam_position
- * PUBLIC:      __P((DBC *, db_recno_t *, u_int32_t, int *));
+ * PUBLIC:      (DBC *, db_recno_t *, u_int32_t, int *);
  */
 int
 __qam_position(dbc, recnop, get_mode, exactp)
@@ -93,7 +93,7 @@ __qam_position(dbc, recnop, get_mode, exactp)
  *   pagep must be write locked
  *
  * PUBLIC: int __qam_pitem
- * PUBLIC:    __P((DBC *,  QPAGE *, u_int32_t, db_recno_t, DBT *));
+ * PUBLIC:    (DBC *,  QPAGE *, u_int32_t, db_recno_t, DBT *);
  */
 int
 __qam_pitem(dbc, pagep, indx, recno, data)
@@ -351,7 +351,7 @@ done:	if (meta != NULL && (t_ret = __memp_fput(mpf,
  * __qam_append --
  *	Perform a put(DB_APPEND) in queue.
  *
- * PUBLIC: int __qam_append __P((DBC *, DBT *, DBT *));
+ * PUBLIC: int __qam_append (DBC *, DBT *, DBT *);
  */
 int
 __qam_append(dbc, key, data)
@@ -1592,7 +1592,7 @@ __qamc_close(dbc, root_pgno, rmroot)
  *	Duplicate a queue cursor, such that the new one holds appropriate
  *	locks for the position of the original.
  *
- * PUBLIC: int __qamc_dup __P((DBC *, DBC *));
+ * PUBLIC: int __qamc_dup (DBC *, DBC *);
  */
 int
 __qamc_dup(orig_dbc, new_dbc)
@@ -1611,7 +1611,7 @@ __qamc_dup(orig_dbc, new_dbc)
 /*
  * __qamc_init
  *
- * PUBLIC: int __qamc_init __P((DBC *));
+ * PUBLIC: int __qamc_init (DBC *);
  */
 int
 __qamc_init(dbc)
@@ -1695,7 +1695,7 @@ __qam_getno(dbp, key, rep)
  * __qam_truncate --
  *	Truncate a queue database
  *
- * PUBLIC: int __qam_truncate __P((DBC *, u_int32_t *));
+ * PUBLIC: int __qam_truncate (DBC *, u_int32_t *);
  */
 int
 __qam_truncate(dbc, countp)
@@ -1755,7 +1755,7 @@ err:	if ((t_ret = __memp_fput(mpf,
  * __qam_delete --
  *	Queue fast delete function.
  *
- * PUBLIC: int __qam_delete __P((DBC *,  DBT *, u_int32_t));
+ * PUBLIC: int __qam_delete (DBC *,  DBT *, u_int32_t);
  */
 int
 __qam_delete(dbc, key, flags)

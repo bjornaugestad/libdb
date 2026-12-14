@@ -20,7 +20,7 @@
  * error.
  */
 
-static int __db_novrfy __P((ENV *));
+static int __db_novrfy (ENV *);
 
 /*
  * __db_novrfy --
@@ -62,7 +62,7 @@ __db_verify_internal(dbp, name, subdb, handle, callback, flags)
 	DB *dbp;
 	const char *name, *subdb;
 	void *handle;
-	int (*callback) __P((void *, const void *));
+	int (*callback) (void *, const void *);
 	u_int32_t flags;
 {
 	COMPQUIET(dbp, NULL);
@@ -103,7 +103,7 @@ __db_vrfy_prdbt(dbtp, checkprint, prefix,
 	int checkprint;
 	const char *prefix;
 	void *handle;
-	int (*callback) __P((void *, const void *));
+	int (*callback) (void *, const void *);
 	int is_recno;
 	int is_heap;
 	VRFY_DBINFO *vdp;

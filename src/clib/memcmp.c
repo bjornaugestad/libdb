@@ -42,7 +42,7 @@
  * memcmp --
  *
  * PUBLIC: #ifndef HAVE_MEMCMP
- * PUBLIC: int memcmp __P((const void *, const void *, size_t));
+ * PUBLIC: int memcmp (const void *, const void *, size_t);
  * PUBLIC: #endif
  */
 int

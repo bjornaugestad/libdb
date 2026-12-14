@@ -34,7 +34,7 @@ static int	tcl_SeqGetFlags __P((Tcl_Interp *,
 
 /*
  *
- * PUBLIC: int seq_Cmd __P((ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*));
+ * PUBLIC: int seq_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
  *
  * seq_Cmd --
  *	Implements the "seq" widget.

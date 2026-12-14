@@ -42,7 +42,7 @@
  * strncat --
  *
  * PUBLIC: #ifndef HAVE_STRNCAT
- * PUBLIC: char *strncat __P((char *, const char *, size_t));
+ * PUBLIC: char *strncat (char *, const char *, size_t);
  * PUBLIC: #endif
  */
 /*

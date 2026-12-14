@@ -20,7 +20,7 @@
  * __os_cpu_count --
  *	Return the number of CPUs.
  *
- * PUBLIC: u_int32_t __os_cpu_count __P((void));
+ * PUBLIC: u_int32_t __os_cpu_count (void);
  */
 u_int32_t
 __os_cpu_count()

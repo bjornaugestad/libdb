@@ -44,7 +44,7 @@
  * alphabets and digits are each contiguous.
  *
  * PUBLIC: #ifndef HAVE_STRTOL
- * PUBLIC: long strtol __P((const char *, char **, int));
+ * PUBLIC: long strtol (const char *, char **, int);
  * PUBLIC: #endif
  */
 long

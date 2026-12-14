@@ -10,7 +10,7 @@
 
 #define	UNAMEFILE	"NODENAME"
 
-static int write_info __P((FILE *));
+static int write_info (FILE *);
 
 int
 b_uname()

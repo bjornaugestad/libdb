@@ -15,9 +15,9 @@ static const char copyright[] =
     "Copyright (c) 1996, 2013 Oracle and/or its affiliates.  All rights reserved.\n";
 #endif
 
-int	 main __P((int, char *[]));
-int	 usage __P((void));
-int	 version_check __P((void));
+int	 main (int, char *[]);
+int	 usage (void);
+int	 version_check (void);
 
 const char *progname;
 

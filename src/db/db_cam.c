@@ -19,18 +19,18 @@
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
 
-static int __db_s_count __P((DB *));
-static int __db_wrlock_err __P((ENV *));
-static int __dbc_del_foreign __P((DBC *));
-static int __dbc_del_oldskey __P((DB *, DBC *, DBT *, DBT *, DBT *));
-static int __dbc_del_secondary __P((DBC *));
-static int __dbc_pget_recno __P((DBC *, DBT *, DBT *, u_int32_t));
+static int __db_s_count (DB *);
+static int __db_wrlock_err (ENV *);
+static int __dbc_del_foreign (DBC *);
+static int __dbc_del_oldskey (DB *, DBC *, DBT *, DBT *, DBT *);
+static int __dbc_del_secondary (DBC *);
+static int __dbc_pget_recno (DBC *, DBT *, DBT *, u_int32_t);
 static inline int __dbc_put_append __P((DBC *,
 		DBT *, DBT *, u_int32_t *, u_int32_t));
-static inline int __dbc_put_fixed_len __P((DBC *, DBT *, DBT *));
+static inline int __dbc_put_fixed_len (DBC *, DBT *, DBT *);
 static inline int __dbc_put_partial __P((DBC *,
 		DBT *, DBT *, DBT *, DBT *, u_int32_t *, u_int32_t));
-static int __dbc_put_primary __P((DBC *, DBT *, DBT *, u_int32_t));
+static int __dbc_put_primary (DBC *, DBT *, DBT *, u_int32_t);
 static inline int __dbc_put_resolve_key __P((DBC *,
 		DBT *, DBT *, u_int32_t *, u_int32_t));
 static inline int __dbc_put_secondaries __P((DBC *,
@@ -74,7 +74,7 @@ static inline int __dbc_put_secondaries __P((DBC *,
  * __dbc_close --
  *	DBC->close.
  *
- * PUBLIC: int __dbc_close __P((DBC *));
+ * PUBLIC: int __dbc_close (DBC *);
  */
 int
 __dbc_close(dbc)
@@ -193,7 +193,7 @@ __dbc_close(dbc)
  * __dbc_destroy --
  *	Destroy the cursor, called after DBC->close.
  *
- * PUBLIC: int __dbc_destroy __P((DBC *));
+ * PUBLIC: int __dbc_destroy (DBC *);
  */
 int
 __dbc_destroy(dbc)
@@ -247,7 +247,7 @@ __dbc_destroy(dbc)
  * result == 0  if both cursors refer to the same item.
  * result == 1  otherwise
  *
- * PUBLIC: int __dbc_cmp __P((DBC *, DBC *, int *));
+ * PUBLIC: int __dbc_cmp (DBC *, DBC *, int *);
  */
 int
 __dbc_cmp(dbc, other_dbc, result)
@@ -358,7 +358,7 @@ __dbc_cmp(dbc, other_dbc, result)
  * __dbc_count --
  *	Return a count of duplicate data items.
  *
- * PUBLIC: int __dbc_count __P((DBC *, db_recno_t *));
+ * PUBLIC: int __dbc_count (DBC *, db_recno_t *);
  */
 int
 __dbc_count(dbc, recnop)
@@ -413,7 +413,7 @@ __dbc_count(dbc, recnop)
  * __dbc_del --
  *	DBC->del.
  *
- * PUBLIC: int __dbc_del __P((DBC *, u_int32_t));
+ * PUBLIC: int __dbc_del (DBC *, u_int32_t);
  */
 int
 __dbc_del(dbc, flags)
@@ -478,7 +478,7 @@ done:	CDB_LOCKING_DONE(env, dbc);
  * __dbc_del --
  *	Implemenation of DBC->del.
  *
- * PUBLIC: int __dbc_idel __P((DBC *, u_int32_t));
+ * PUBLIC: int __dbc_idel (DBC *, u_int32_t);
  */
 int
 __dbc_idel(dbc, flags)
@@ -542,7 +542,7 @@ __dbc_idel(dbc, flags)
  *	use the CDB_LOCKING_* macros.
  *
  * PUBLIC: #ifdef HAVE_COMPRESSION
- * PUBLIC: int __dbc_bulk_del __P((DBC *, DBT *, u_int32_t));
+ * PUBLIC: int __dbc_bulk_del (DBC *, DBT *, u_int32_t);
  * PUBLIC: #endif
  */
 int
@@ -573,7 +573,7 @@ __dbc_bulk_del(dbc, key, flags)
  * __dbc_dup --
  *	Duplicate a cursor
  *
- * PUBLIC: int __dbc_dup __P((DBC *, DBC **, u_int32_t));
+ * PUBLIC: int __dbc_dup (DBC *, DBC **, u_int32_t);
  */
 int
 __dbc_dup(dbc_orig, dbcp, flags)
@@ -616,7 +616,7 @@ err:	if (dbc_n != NULL)
  * __dbc_idup --
  *	Internal version of __dbc_dup.
  *
- * PUBLIC: int __dbc_idup __P((DBC *, DBC **, u_int32_t));
+ * PUBLIC: int __dbc_idup (DBC *, DBC **, u_int32_t);
  */
 int
 __dbc_idup(dbc_orig, dbcp, flags)
@@ -714,7 +714,7 @@ err:	(void)__dbc_close(dbc_n);
  * __dbc_newopd --
  *	Create a new off-page duplicate cursor.
  *
- * PUBLIC: int __dbc_newopd __P((DBC *, db_pgno_t, DBC *, DBC **));
+ * PUBLIC: int __dbc_newopd (DBC *, db_pgno_t, DBC *, DBC **);
  */
 int
 __dbc_newopd(dbc_parent, root, oldopd, dbcp)
@@ -771,7 +771,7 @@ __dbc_newopd(dbc_parent, root, oldopd, dbcp)
  * __dbc_get --
  *	Get using a cursor.
  *
- * PUBLIC: int __dbc_get __P((DBC *, DBT *, DBT *, u_int32_t));
+ * PUBLIC: int __dbc_get (DBC *, DBT *, DBT *, u_int32_t);
  */
 int
 __dbc_get(dbc, key, data, flags)
@@ -797,7 +797,7 @@ __dbc_get(dbc, key, data, flags)
  * __dbc_iget --
  *	Implementation of get using a cursor.
  *
- * PUBLIC: int __dbc_iget __P((DBC *, DBT *, DBT *, u_int32_t));
+ * PUBLIC: int __dbc_iget (DBC *, DBT *, DBT *, u_int32_t);
  */
 int
 __dbc_iget(dbc, key, data, flags)
@@ -2011,7 +2011,7 @@ err:
  * __dbc_put --
  *	Put using a cursor.
  *
- * PUBLIC: int __dbc_put __P((DBC *, DBT *, DBT *, u_int32_t));
+ * PUBLIC: int __dbc_put (DBC *, DBT *, DBT *, u_int32_t);
  */
 int
 __dbc_put(dbc, key, data, flags)
@@ -2076,7 +2076,7 @@ __dbc_put(dbc, key, data, flags)
  * __dbc_iput --
  *	Implementation of put using a cursor.
  *
- * PUBLIC: int __dbc_iput __P((DBC *, DBT *, DBT *, u_int32_t));
+ * PUBLIC: int __dbc_iput (DBC *, DBT *, DBT *, u_int32_t);
  */
 int
 __dbc_iput(dbc, key, data, flags)
@@ -2303,7 +2303,7 @@ err:	for (; noldskey > 0; noldskey--, toldskeyp++)
 /*
  * __db_duperr()
  *	Error message: we don't currently support sorted duplicate duplicates.
- * PUBLIC: int __db_duperr __P((DB *, u_int32_t));
+ * PUBLIC: int __db_duperr (DB *, u_int32_t);
  */
 int
 __db_duperr(dbp, flags)
@@ -2332,7 +2332,7 @@ __db_duperr(dbp, flags)
  * __dbc_cleanup --
  *	Clean up duplicate cursors.
  *
- * PUBLIC: int __dbc_cleanup __P((DBC *, DBC *, int));
+ * PUBLIC: int __dbc_cleanup (DBC *, DBC *, int);
  */
 int
 __dbc_cleanup(dbc, dbc_n, failed)
@@ -2457,7 +2457,7 @@ done:
  *	This wrapper function for DBC->pget() is the DBC->get() function
  *	for a secondary index cursor.
  *
- * PUBLIC: int __dbc_secondary_get_pp __P((DBC *, DBT *, DBT *, u_int32_t));
+ * PUBLIC: int __dbc_secondary_get_pp (DBC *, DBT *, DBT *, u_int32_t);
  */
 int
 __dbc_secondary_get_pp(dbc, skey, data, flags)
@@ -2473,7 +2473,7 @@ __dbc_secondary_get_pp(dbc, skey, data, flags)
  * __dbc_pget --
  *	Get a primary key/data pair through a secondary index.
  *
- * PUBLIC: int __dbc_pget __P((DBC *, DBT *, DBT *, DBT *, u_int32_t));
+ * PUBLIC: int __dbc_pget (DBC *, DBT *, DBT *, DBT *, u_int32_t);
  */
 int
 __dbc_pget(dbc, skey, pkey, data, flags)
@@ -2946,7 +2946,7 @@ __dbc_del_secondary(dbc)
  *	database, and delete any secondary keys that point at the current
  *	record.
  *
- * PUBLIC: int __dbc_del_primary __P((DBC *));
+ * PUBLIC: int __dbc_del_primary (DBC *);
  */
 int
 __dbc_del_primary(dbc)
@@ -3261,7 +3261,7 @@ __dbc_del_foreign(dbc)
  * __db_s_first --
  *	Get the first secondary, if any are present, from the primary.
  *
- * PUBLIC: int __db_s_first __P((DB *, DB **));
+ * PUBLIC: int __db_s_first (DB *, DB **);
  */
 int
 __db_s_first(pdbp, sdbpp)
@@ -3286,7 +3286,7 @@ __db_s_first(pdbp, sdbpp)
  * __db_s_next --
  *	Get the next secondary in the list.
  *
- * PUBLIC: int __db_s_next __P((DB **, DB_TXN *));
+ * PUBLIC: int __db_s_next (DB **, DB_TXN *);
  */
 int
 __db_s_next(sdbpp, txn)
@@ -3354,7 +3354,7 @@ __db_s_next(sdbpp, txn)
  *	Properly decrement the refcount on a secondary database handle we're
  *	using, without calling __db_s_next.
  *
- * PUBLIC: int __db_s_done __P((DB *, DB_TXN *));
+ * PUBLIC: int __db_s_done (DB *, DB_TXN *);
  */
 int
 __db_s_done(sdbp, txn)
@@ -3418,7 +3418,7 @@ __db_s_count(pdbp)
  *	a little trickery if we plan to keep the overflow-record optimization
  *	in that function.
  *
- * PUBLIC: int __db_buildpartial __P((DB *, DBT *, DBT *, DBT *));
+ * PUBLIC: int __db_buildpartial (DB *, DBT *, DBT *, DBT *);
  */
 int
 __db_buildpartial(dbp, oldrec, partial, newrec)
@@ -3472,7 +3472,7 @@ __db_buildpartial(dbp, oldrec, partial, newrec)
  *
  *	This code is called from __bam_partsize.
  *
- * PUBLIC: u_int32_t __db_partsize __P((u_int32_t, DBT *));
+ * PUBLIC: u_int32_t __db_partsize (u_int32_t, DBT *);
  */
 u_int32_t
 __db_partsize(nbytes, data)
@@ -3507,7 +3507,7 @@ __db_partsize(nbytes, data)
  *	secondary keys without repeats.
  *
  * PUBLIC: #ifdef DIAGNOSTIC
- * PUBLIC: void __db_check_skeyset __P((DB *, DBT *));
+ * PUBLIC: void __db_check_skeyset (DB *, DBT *);
  * PUBLIC: #endif
  */
 void

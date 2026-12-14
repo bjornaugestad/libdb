@@ -146,7 +146,7 @@ __fop_file_remove_print(env, dbtp, lsnp, notused2, info)
 }
 
 /*
- * PUBLIC: int __fop_init_print __P((ENV *, DB_DISTAB *));
+ * PUBLIC: int __fop_init_print (ENV *, DB_DISTAB *);
  */
 int
 __fop_init_print(env, dtabp)

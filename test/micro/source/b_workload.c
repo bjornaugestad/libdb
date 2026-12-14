@@ -9,14 +9,14 @@
 #include "bench.h"
 #include "b_workload.h"
 
-static int   dump_verbose_stats __P((DB *, CONFIG *));
-static int   is_del_workload __P((int));
-static int   is_get_workload __P((int));
-static int   is_put_workload __P((int));
-static int   run_mixed_workload __P((DB *, CONFIG *));
-static int   run_std_workload __P((DB *, CONFIG *));
-static int   usage __P((void));
-static char *workload_str __P((int));
+static int   dump_verbose_stats (DB *, CONFIG *);
+static int   is_del_workload (int);
+static int   is_get_workload (int);
+static int   is_put_workload (int);
+static int   run_mixed_workload (DB *, CONFIG *);
+static int   run_std_workload (DB *, CONFIG *);
+static int   usage (void);
+static char *workload_str (int);
 
 /*
  * General TODO list:

@@ -20,9 +20,9 @@ extern int getopt(int, char * const *, const char *);
 
 #include <db.h>
 
-int db_setup __P((const char *, const char *, FILE *, const char *));
-int db_teardown __P((const char *, const char *, FILE *, const char *));
-static int usage __P((void));
+int db_setup (const char *, const char *, FILE *, const char *);
+int db_teardown (const char *, const char *, FILE *, const char *);
+static int usage (void);
 
 const char *progname = "ex_env";		/* Program name. */
 

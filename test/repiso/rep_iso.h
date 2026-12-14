@@ -46,11 +46,11 @@
 /* Transport (rep_iso_net.c). */
 int  riso_send __P((DB_ENV *, const DBT *, const DBT *, const DB_LSN *,
 	int, u_int32_t));
-void riso_event __P((DB_ENV *, u_int32_t, void *));
-int  riso_listen __P((int));
-int  riso_connect __P((const char *, int, int));
-int  riso_start_reader __P((DB_ENV *));
-void riso_stop_reader __P((void));
+void riso_event (DB_ENV *, u_int32_t, void *);
+int  riso_listen (int);
+int  riso_connect (const char *, int, int);
+int  riso_start_reader (DB_ENV *);
+void riso_stop_reader (void);
 
 extern volatile int		riso_startupdone;
 extern volatile int		riso_is_master;

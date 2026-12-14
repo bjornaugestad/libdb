@@ -58,25 +58,25 @@ typedef int (*dupcmp_funct)(DB *, const DBT *, const DBT *);
 
 static int __lv_add_recycle_handler __P((
     DB_LOG_VRFY_INFO *, VRFY_TXN_INFO *, void *));
-static int __lv_add_recycle_lsn __P((VRFY_TXN_INFO *, const DB_LSN *));
-static size_t __lv_dbt_arrsz __P((const DBT *, u_int32_t));
-static int __lv_fidpgno_cmp __P((DB *, const DBT *, const DBT *));
-static int __lv_i32_cmp __P((DB *, const DBT *, const DBT *));
-static int __lv_lsn_cmp __P((DB *, const DBT *, const DBT *));
-static void __lv_on_bdbop_err __P((int));
+static int __lv_add_recycle_lsn (VRFY_TXN_INFO *, const DB_LSN *);
+static size_t __lv_dbt_arrsz (const DBT *, u_int32_t);
+static int __lv_fidpgno_cmp (DB *, const DBT *, const DBT *);
+static int __lv_i32_cmp (DB *, const DBT *, const DBT *);
+static int __lv_lsn_cmp (DB *, const DBT *, const DBT *);
+static void __lv_on_bdbop_err (int);
 static int __lv_open_db __P((DB_ENV *, DB **, DB_THREAD_INFO *,
     const char *, int, btcmp_funct, u_int32_t, dupcmp_funct));
-static int __lv_pack_filereg __P((const VRFY_FILEREG_INFO *, DBT *));
+static int __lv_pack_filereg (const VRFY_FILEREG_INFO *, DBT *);
 static int __lv_pack_txn_vrfy_info __P((
     const VRFY_TXN_INFO *, DBT *, DBT *data));
-static int __lv_seccbk_fname __P((DB *, const DBT *, const DBT *, DBT *));
-static int __lv_seccbk_lsn __P((DB *, const DBT *, const DBT *, DBT *));
-static int __lv_seccbk_txnpg __P((DB *, const DBT *, const DBT *, DBT *));
-static void __lv_setup_logtype_names __P((DB_LOG_VRFY_INFO *lvinfo));
-static int __lv_txnrgns_lsn_cmp __P((DB *, const DBT *, const DBT *));
-static int __lv_ui32_cmp __P((DB *, const DBT *, const DBT *));
-static int __lv_unpack_txn_vrfy_info __P((VRFY_TXN_INFO **, const DBT *));
-static int __lv_unpack_filereg __P((const DBT *, VRFY_FILEREG_INFO **));
+static int __lv_seccbk_fname (DB *, const DBT *, const DBT *, DBT *);
+static int __lv_seccbk_lsn (DB *, const DBT *, const DBT *, DBT *);
+static int __lv_seccbk_txnpg (DB *, const DBT *, const DBT *, DBT *);
+static void __lv_setup_logtype_names (DB_LOG_VRFY_INFO *lvinfo);
+static int __lv_txnrgns_lsn_cmp (DB *, const DBT *, const DBT *);
+static int __lv_ui32_cmp (DB *, const DBT *, const DBT *);
+static int __lv_unpack_txn_vrfy_info (VRFY_TXN_INFO **, const DBT *);
+static int __lv_unpack_filereg (const DBT *, VRFY_FILEREG_INFO **);
 
 static void __lv_on_bdbop_err(ret)
 	int ret;
@@ -200,7 +200,7 @@ err:
  * __destroy_log_vrfy_info --
  *	Destroy and free a log verification handle.
  *
- * PUBLIC: int __destroy_log_vrfy_info __P((DB_LOG_VRFY_INFO *));
+ * PUBLIC: int __destroy_log_vrfy_info (DB_LOG_VRFY_INFO *);
  */
 int
 __destroy_log_vrfy_info(lvinfop)
@@ -902,7 +902,7 @@ err:
 
 }
 /*
- * PUBLIC: int __rem_last_recycle_lsn __P((VRFY_TXN_INFO *));
+ * PUBLIC: int __rem_last_recycle_lsn (VRFY_TXN_INFO *);
  */
 int
 __rem_last_recycle_lsn(txninfop)
@@ -931,7 +931,7 @@ err:
  *	Add a file's dbregid and uid to the updating txn if it's not yet
  *	recorded.
  *
- * PUBLIC: int __add_file_updated __P((VRFY_TXN_INFO *, const DBT *, int32_t));
+ * PUBLIC: int __add_file_updated (VRFY_TXN_INFO *, const DBT *, int32_t);
  */
 int
 __add_file_updated (txninfop, fileid, dbregid)
@@ -980,7 +980,7 @@ err:
 }
 
 /*
- * PUBLIC: int __del_file_updated __P((VRFY_TXN_INFO *, const DBT *));
+ * PUBLIC: int __del_file_updated (VRFY_TXN_INFO *, const DBT *);
  */
 int
 __del_file_updated (txninfop, fileid)
@@ -1039,7 +1039,7 @@ err:
 }
 
 /*
- * PUBLIC: int __clear_fileups __P((VRFY_TXN_INFO *));
+ * PUBLIC: int __clear_fileups (VRFY_TXN_INFO *);
  */
 int
 __clear_fileups(txninfop)
@@ -1062,7 +1062,7 @@ __clear_fileups(txninfop)
 /*
  *  __free_txninfo_stack  --
  *	The object is on stack, only free its internal memory, not itself.
- * PUBLIC: int __free_txninfo_stack __P((VRFY_TXN_INFO *));
+ * PUBLIC: int __free_txninfo_stack (VRFY_TXN_INFO *);
  */
 int
 __free_txninfo_stack (p)
@@ -1088,7 +1088,7 @@ __free_txninfo_stack (p)
 	return (0);
 }
 /*
- * PUBLIC: int __free_txninfo __P((VRFY_TXN_INFO *));
+ * PUBLIC: int __free_txninfo (VRFY_TXN_INFO *);
  */
 int
 __free_txninfo(p)
@@ -1175,7 +1175,7 @@ err:
 }
 
 /*
- * PUBLIC: int __del_filelife __P((const DB_LOG_VRFY_INFO *, int32_t));
+ * PUBLIC: int __del_filelife (const DB_LOG_VRFY_INFO *, int32_t);
  */
 int
 __del_filelife(lvinfo, dbregid)
@@ -1198,7 +1198,7 @@ err:
 }
 
 /*
- * PUBLIC: int __put_filelife __P((const DB_LOG_VRFY_INFO *, VRFY_FILELIFE *));
+ * PUBLIC: int __put_filelife (const DB_LOG_VRFY_INFO *, VRFY_FILELIFE *);
  */
 int
 __put_filelife (lvinfo, pflife)
@@ -1450,7 +1450,7 @@ err:
 }
 
 /*
- * PUBLIC: int __free_filereg_info __P((VRFY_FILEREG_INFO *));
+ * PUBLIC: int __free_filereg_info (VRFY_FILEREG_INFO *);
  */
 int
 __free_filereg_info(p)
@@ -1816,7 +1816,7 @@ err:
  *	If lsn is the last log of an aborted txn T, T's txnid is
  *	returned via the log verify handle.
  *
- * PUBLIC: int __get_aborttxn __P((DB_LOG_VRFY_INFO *, DB_LSN));
+ * PUBLIC: int __get_aborttxn (DB_LOG_VRFY_INFO *, DB_LSN);
  */
 int
 __get_aborttxn(lvinfo, lsn)
@@ -1901,7 +1901,7 @@ err:
 }
 
 /*
- * PUBLIC: int __set_logvrfy_dbfuid __P((DB_LOG_VRFY_INFO *));
+ * PUBLIC: int __set_logvrfy_dbfuid (DB_LOG_VRFY_INFO *);
  */
 int
 __set_logvrfy_dbfuid(lvinfo)
@@ -2021,7 +2021,7 @@ err:
 }
 
 /*
- * PUBLIC: int __del_txn_pages __P((DB_LOG_VRFY_INFO *, u_int32_t));
+ * PUBLIC: int __del_txn_pages (DB_LOG_VRFY_INFO *, u_int32_t);
  */
 int
 __del_txn_pages(lvinfo, txnid)

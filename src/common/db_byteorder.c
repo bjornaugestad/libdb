@@ -17,7 +17,7 @@
  *	configuration time so cross-compilation and general embedded
  *	system support is simpler.
  *
- * PUBLIC: int __db_isbigendian __P((void));
+ * PUBLIC: int __db_isbigendian (void);
  */
 int
 __db_isbigendian()
@@ -36,7 +36,7 @@ __db_isbigendian()
  *	Return if we need to do byte swapping, checking for illegal
  *	values.
  *
- * PUBLIC: int __db_byteorder __P((ENV *, int));
+ * PUBLIC: int __db_byteorder (ENV *, int);
  */
 int
 __db_byteorder(env, lorder)

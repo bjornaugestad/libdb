@@ -18,7 +18,7 @@
 #include "dbinc/qam.h"
 #include "dbinc/fop.h"
 
-static int __qam_init_meta __P((DB *, QMETA *));
+static int __qam_init_meta (DB *, QMETA *);
 
 /*
  * __qam_open
@@ -137,7 +137,7 @@ err:	if (qmeta != NULL && (t_ret =
  * __qam_set_ext_data --
  *	Setup DBP data for opening queue extents.
  *
- * PUBLIC: int __qam_set_ext_data __P((DB*, const char *));
+ * PUBLIC: int __qam_set_ext_data (DB*, const char *);
  */
 int
 __qam_set_ext_data(dbp, name)
@@ -170,7 +170,7 @@ __qam_set_ext_data(dbp, name)
 /*
  * __qam_metachk --
  *
- * PUBLIC: int __qam_metachk __P((DB *, const char *, QMETA *));
+ * PUBLIC: int __qam_metachk (DB *, const char *, QMETA *);
  */
 int
 __qam_metachk(dbp, name, qmeta)

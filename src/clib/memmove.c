@@ -57,7 +57,7 @@ typedef	int word;		/* "word" used for optimal copy speed */
 #ifdef MEMCOPY
 /*
  * PUBLIC: #ifndef HAVE_MEMCPY
- * PUBLIC: void *memcpy __P((void *, const void *, size_t));
+ * PUBLIC: void *memcpy (void *, const void *, size_t);
  * PUBLIC: #endif
  */
 void *
@@ -66,7 +66,7 @@ memcpy(dst0, src0, length)
 #ifdef MEMMOVE
 /*
  * PUBLIC: #ifndef HAVE_MEMMOVE
- * PUBLIC: void *memmove __P((void *, const void *, size_t));
+ * PUBLIC: void *memmove (void *, const void *, size_t);
  * PUBLIC: #endif
  */
 void *

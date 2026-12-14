@@ -49,12 +49,12 @@ typedef struct __db_config_desc {
 } CFG_DESC;
 
 /* These typedefs help eliminate lint warnings where "func" above is used. */
-typedef int (*CFG_FUNC_STRING) __P((DB_ENV *, const char *));
-typedef int (*CFG_FUNC_INT) __P((DB_ENV *, int));
-typedef int (*CFG_FUNC_LONG) __P((DB_ENV *, long));
-typedef int (*CFG_FUNC_UINT) __P((DB_ENV *, u_int32_t));
-typedef int (*CFG_FUNC_2INT) __P((DB_ENV *, int, int));
-typedef int (*CFG_FUNC_2UINT) __P((DB_ENV *, u_int32_t, u_int32_t));
+typedef int (*CFG_FUNC_STRING) (DB_ENV *, const char *);
+typedef int (*CFG_FUNC_INT) (DB_ENV *, int);
+typedef int (*CFG_FUNC_LONG) (DB_ENV *, long);
+typedef int (*CFG_FUNC_UINT) (DB_ENV *, u_int32_t);
+typedef int (*CFG_FUNC_2INT) (DB_ENV *, int, int);
+typedef int (*CFG_FUNC_2UINT) (DB_ENV *, u_int32_t, u_int32_t);
 
 /*
  * This table lists the simple DB_CONFIG configuration commands. It is sorted by
@@ -255,15 +255,15 @@ static const FN config_set_verbose[] = {
 	{ 0, NULL}
 };
 
-static int __config_parse __P((ENV *, char *, int));
-static int __config_scan __P((char *, char **, const CFG_DESC **));
-static int cmp_cfg_name __P((const void *, const void *element));
+static int __config_parse (ENV *, char *, int);
+static int __config_scan (char *, char **, const CFG_DESC **);
+static int cmp_cfg_name (const void *, const void *element);
 
 /*
  * __env_read_db_config --
  *	Read the DB_CONFIG file.
  *
- * PUBLIC: int __env_read_db_config __P((ENV *));
+ * PUBLIC: int __env_read_db_config (ENV *);
  */
 int
 __env_read_db_config(env)

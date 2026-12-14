@@ -38,7 +38,7 @@ struct __db_aio_op;		typedef struct __db_aio_op DB_AIO_OP;
  * synchronous backend) when an op finishes.  "ret" is 0 on success or an
  * errno.  "cookie" is the caller's opaque pointer (the buffer header).
  */
-typedef void (*db_aio_done_fn) __P((ENV *, void *cookie, int ret));
+typedef void (*db_aio_done_fn) (ENV *, void *cookie, int ret);
 
 /* One outstanding async I/O. */
 struct __db_aio_op {
@@ -57,11 +57,11 @@ struct __db_aio_op {
  */
 typedef struct __db_aio_backend {
 	const char *name;
-	int  (*submit)  __P((ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *));
+	int  (*submit)  (ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *);
 	/* Reap up to max completions; -1 max means "all ready". */
-	int  (*reap)    __P((ENV *, DB_AIO_CONTEXT *, int max, int wait));
-	int  (*cancel)  __P((ENV *, DB_AIO_CONTEXT *));
-	int  (*destroy) __P((ENV *, DB_AIO_CONTEXT *));
+	int  (*reap)    (ENV *, DB_AIO_CONTEXT *, int max, int wait);
+	int  (*cancel)  (ENV *, DB_AIO_CONTEXT *);
+	int  (*destroy) (ENV *, DB_AIO_CONTEXT *);
 } DB_AIO_BACKEND;
 
 /*
@@ -148,55 +148,55 @@ struct __db_aio_context {
 };
 
 /*
- * PUBLIC: int __os_aio_create __P((ENV *, u_int32_t, DB_AIO_CONTEXT **));
- * PUBLIC: int __os_aio_submit __P((ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *));
- * PUBLIC: int __os_aio_reap __P((ENV *, DB_AIO_CONTEXT *, int, int));
- * PUBLIC: int __os_aio_destroy __P((ENV *, DB_AIO_CONTEXT *));
- * PUBLIC: int __os_aio_available __P((ENV *));
+ * PUBLIC: int __os_aio_create (ENV *, u_int32_t, DB_AIO_CONTEXT **);
+ * PUBLIC: int __os_aio_submit (ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *);
+ * PUBLIC: int __os_aio_reap (ENV *, DB_AIO_CONTEXT *, int, int);
+ * PUBLIC: int __os_aio_destroy (ENV *, DB_AIO_CONTEXT *);
+ * PUBLIC: int __os_aio_available (ENV *);
  */
-int __os_aio_create __P((ENV *, u_int32_t, DB_AIO_CONTEXT **));
-int __os_aio_submit __P((ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *));
-int __os_aio_reap __P((ENV *, DB_AIO_CONTEXT *, int /*max*/, int /*wait*/));
-int __os_aio_destroy __P((ENV *, DB_AIO_CONTEXT *));
-int __os_aio_available __P((ENV *));	/* 1 if a real async backend is active */
-int __os_aio_ctx_available __P((DB_AIO_CONTEXT *));	/* per-context async? */
+int __os_aio_create (ENV *, u_int32_t, DB_AIO_CONTEXT **);
+int __os_aio_submit (ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *);
+int __os_aio_reap (ENV *, DB_AIO_CONTEXT *, int /*max*/, int /*wait*/);
+int __os_aio_destroy (ENV *, DB_AIO_CONTEXT *);
+int __os_aio_available (ENV *);	/* 1 if a real async backend is active */
+int __os_aio_ctx_available (DB_AIO_CONTEXT *);	/* per-context async? */
 
 /*
- * PUBLIC: int __os_aio_uring_init __P((ENV *, DB_AIO_CONTEXT *));
+ * PUBLIC: int __os_aio_uring_init (ENV *, DB_AIO_CONTEXT *);
  *	Install the Linux io_uring backend on a context (HAVE_IO_URING
  *	builds only).  Returns 0 and sets ctx->backend on success, or a
  *	non-zero error leaving the context on the synchronous fallback.
  */
-int __os_aio_uring_init __P((ENV *, DB_AIO_CONTEXT *));
+int __os_aio_uring_init (ENV *, DB_AIO_CONTEXT *);
 
 /*
- * PUBLIC: int __os_aio_posix_init __P((ENV *, DB_AIO_CONTEXT *));
+ * PUBLIC: int __os_aio_posix_init (ENV *, DB_AIO_CONTEXT *);
  *	Install the POSIX.1b aio backend (aio_read/aio_write + aio_suspend) on
  *	a context (HAVE_AIO_POSIX builds only).  Native async path on
  *	Solaris/illumos and macOS; portable fallback ahead of the thread pool.
  */
-int __os_aio_posix_init __P((ENV *, DB_AIO_CONTEXT *));
+int __os_aio_posix_init (ENV *, DB_AIO_CONTEXT *);
 
 /*
- * PUBLIC: int __os_aio_kqueue_init __P((ENV *, DB_AIO_CONTEXT *));
+ * PUBLIC: int __os_aio_kqueue_init (ENV *, DB_AIO_CONTEXT *);
  *	Install the BSD kqueue + aio backend (EVFILT_AIO completions) on a
  *	context (HAVE_AIO_KQUEUE builds only; FreeBSD/BSD, not macOS).
  */
-int __os_aio_kqueue_init __P((ENV *, DB_AIO_CONTEXT *));
+int __os_aio_kqueue_init (ENV *, DB_AIO_CONTEXT *);
 
 /*
- * PUBLIC: int __os_aio_pool_init __P((ENV *, DB_AIO_CONTEXT *));
+ * PUBLIC: int __os_aio_pool_init (ENV *, DB_AIO_CONTEXT *);
  *	Install the portable thread-pool offload backend (HAVE_AIO_THREADPOOL
  *	builds only).  Returns 0 and sets ctx->backend on success.
  */
-int __os_aio_pool_init __P((ENV *, DB_AIO_CONTEXT *));
+int __os_aio_pool_init (ENV *, DB_AIO_CONTEXT *);
 
 /*
- * PUBLIC: int __os_aio_iocp_init __P((ENV *, DB_AIO_CONTEXT *));
+ * PUBLIC: int __os_aio_iocp_init (ENV *, DB_AIO_CONTEXT *);
  *	Install the Windows IOCP native file-AIO backend (HAVE_IOCP builds
  *	only).  Returns 0 and sets ctx->backend on success.
  */
-int __os_aio_iocp_init __P((ENV *, DB_AIO_CONTEXT *));
+int __os_aio_iocp_init (ENV *, DB_AIO_CONTEXT *);
 
 /* Queue depth requested at create time; backends may clamp. */
 #define	DB_AIO_DEFAULT_DEPTH	64

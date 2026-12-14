@@ -54,9 +54,9 @@ static ENTRY	 retval;
  *
  * EXTERN: #if DB_DBM_HSEARCH != 0
  *
- * EXTERN: int __db_hcreate __P((size_t));
- * EXTERN: ENTRY *__db_hsearch __P((ENTRY, ACTION));
- * EXTERN: void __db_hdestroy __P((void));
+ * EXTERN: int __db_hcreate (size_t);
+ * EXTERN: ENTRY *__db_hsearch (ENTRY, ACTION);
+ * EXTERN: void __db_hdestroy (void);
  *
  * EXTERN: #endif
  */

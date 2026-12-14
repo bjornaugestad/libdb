@@ -313,16 +313,16 @@ static void
 env_getters_pre_open(dbenv)
 	DB_ENV *dbenv;
 {
-	void *(*mal) __P((size_t));
-	void *(*rea) __P((void *, size_t));
-	void (*fre) __P((void *));
-	void (*fb) __P((DB_ENV *, int, int));
-	int (*ia) __P((DB_ENV *, pid_t, db_threadid_t, u_int32_t));
-	void (*tid) __P((DB_ENV *, pid_t *, db_threadid_t *));
-	char *(*tids) __P((DB_ENV *, pid_t, db_threadid_t, char *));
-	int (*appd) __P((DB_ENV *, DBT *, DB_LSN *, db_recops));
-	void (*ec) __P((const DB_ENV *, const char *, const char *));
-	void (*mc) __P((const DB_ENV *, const char *));
+	void *(*mal) (size_t);
+	void *(*rea) (void *, size_t);
+	void (*fre) (void *);
+	void (*fb) (DB_ENV *, int, int);
+	int (*ia) (DB_ENV *, pid_t, db_threadid_t, u_int32_t);
+	void (*tid) (DB_ENV *, pid_t *, db_threadid_t *);
+	char *(*tids) (DB_ENV *, pid_t, db_threadid_t, char *);
+	int (*appd) (DB_ENV *, DBT *, DB_LSN *, db_recops);
+	void (*ec) (const DB_ENV *, const char *, const char *);
+	void (*mc) (const DB_ENV *, const char *);
 	FILE *fp;
 	const char *cp;
 	u_int32_t a, b;
@@ -784,12 +784,12 @@ db_getters(dbenv)
 	DB_MPOOLFILE *mpf;
 	DBT key, data;
 	DB_CACHE_PRIORITY prio;
-	void *(*mal) __P((size_t));
-	void *(*rea) __P((void *, size_t));
-	void (*fre) __P((void *));
-	void (*fb) __P((DB *, int, int));
-	int (*ar) __P((DB *, DBT *, db_recno_t));
-	int (*dc) __P((DB *, const DBT *, const DBT *));
+	void *(*mal) (size_t);
+	void *(*rea) (void *, size_t);
+	void (*fre) (void *);
+	void (*fb) (DB *, int, int);
+	int (*ar) (DB *, DBT *, db_recno_t);
+	int (*dc) (DB *, const DBT *, const DBT *);
 	FILE *fp;
 	const char *cp;
 	u_int32_t a;
@@ -1005,9 +1005,9 @@ db_getters_standalone()
 {
 	DB *dbp;
 	DBT key, data;
-	void *(*mal) __P((size_t));
-	void *(*rea) __P((void *, size_t));
-	void (*fre) __P((void *));
+	void *(*mal) (size_t);
+	void *(*rea) (void *, size_t);
+	void (*fre) (void *);
 	u_int32_t g, b;
 	int nc, i;
 	char kbuf[32];
