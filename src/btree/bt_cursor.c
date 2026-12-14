@@ -24,7 +24,7 @@ static int __bamc_next(DBC *, int, int);
 static int __bamc_physdel(DBC *);
 static int __bamc_prev(DBC *);
 static int __bamc_put(DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
-static int __bamc_search __P((DBC *, db_pgno_t, const DBT *, uint32_t, int *));
+static int __bamc_search (DBC *, db_pgno_t, const DBT *, uint32_t, int *);
 static int __bamc_writelock(DBC *);
 static int __bam_getboth_finddatum(DBC *, DBT *, uint32_t);
 static int __bam_getbothc(DBC *, DBT *);

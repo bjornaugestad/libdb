@@ -20,14 +20,10 @@
 #ifdef CONFIG_TEST
 static int      mp_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
 static int      pg_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
-static int      tcl_MpGet __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
-    DB_MPOOLFILE *, DBTCL_INFO *));
-static int      tcl_Pg __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
-    void *, DB_MPOOLFILE *, DBTCL_INFO *));
-static int      tcl_PgInit __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
-    void *, DBTCL_INFO *));
-static int      tcl_PgIsset __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
-    void *, DBTCL_INFO *));
+static int      tcl_MpGet (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_MPOOLFILE *, DBTCL_INFO *);
+static int      tcl_Pg (Tcl_Interp *, int, Tcl_Obj * CONST*, void *, DB_MPOOLFILE *, DBTCL_INFO *);
+static int      tcl_PgInit (Tcl_Interp *, int, Tcl_Obj * CONST*, void *, DBTCL_INFO *);
+static int      tcl_PgIsset (Tcl_Interp *, int, Tcl_Obj * CONST*, void *, DBTCL_INFO *);
 #endif
 
 /*
@@ -40,7 +36,7 @@ static int      tcl_PgIsset __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
 void
 _MpInfoDelete(interp, mpip)
 	Tcl_Interp *interp;		/* Interpreter */
-	DBTCL_INFO *mpip;		/* Info for mp */
+	DBTCL_INFO *mpip)		/* Info for mp */
 {
 	DBTCL_INFO *nextp, *p;
 

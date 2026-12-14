@@ -19,18 +19,12 @@
 /*
  * Prototypes for procedures defined later in this file:
  */
-static int	tcl_SeqClose __P((Tcl_Interp *,
-    int, Tcl_Obj * CONST*, DB_SEQUENCE *, DBTCL_INFO *));
-static int	tcl_SeqGet __P((Tcl_Interp *,
-    int, Tcl_Obj * CONST*, DB_SEQUENCE *));
-static int	tcl_SeqRemove __P((Tcl_Interp *,
-    int, Tcl_Obj * CONST*, DB_SEQUENCE *, DBTCL_INFO *));
-static int	tcl_SeqStat __P((Tcl_Interp *,
-    int, Tcl_Obj * CONST*, DB_SEQUENCE *));
-static int	tcl_SeqStatPrint __P((Tcl_Interp *,
-    int, Tcl_Obj * CONST*, DB_SEQUENCE *));
-static int	tcl_SeqGetFlags __P((Tcl_Interp *,
-    int, Tcl_Obj * CONST*, DB_SEQUENCE *));
+static int	tcl_SeqClose (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_SEQUENCE *, DBTCL_INFO *);
+static int	tcl_SeqGet (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_SEQUENCE *);
+static int	tcl_SeqRemove (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_SEQUENCE *, DBTCL_INFO *);
+static int	tcl_SeqStat (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_SEQUENCE *);
+static int	tcl_SeqStatPrint (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_SEQUENCE *);
+static int	tcl_SeqGetFlags (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_SEQUENCE *);
 
 /*
  *
@@ -40,11 +34,11 @@ static int	tcl_SeqGetFlags __P((Tcl_Interp *,
  *	Implements the "seq" widget.
  */
 int
-seq_Cmd(clientData, interp, objc, objv)
+seq_Cmd(
 	ClientData clientData;		/* SEQ handle */
 	Tcl_Interp *interp;		/* Interpreter */
 	int objc;			/* How many arguments? */
-	Tcl_Obj *CONST objv[];		/* The argument objects */
+	Tcl_Obj *CONST objv[])		/* The argument objects */
 {
 	static const char *seqcmds[] = {
 		"close",

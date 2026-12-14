@@ -19,15 +19,12 @@
 #include "rep_chan.h"
 
 static int doloop (DB_ENV *, GLOBAL *);
-static void get_op __P((DB_ENV *, DB_CHANNEL *, GLOBAL *, DBT *,
-    uint32_t));
+static void get_op (DB_ENV *, DB_CHANNEL *, GLOBAL *, DBT *, uint32_t);
 static int master_op (DB_ENV *, GLOBAL *, int, DBT *, int);
-static void operation_dispatch __P((DB_ENV *, DB_CHANNEL *, DBT *,
-    uint32_t, uint32_t));
+static void operation_dispatch (DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t);
 static int parse_input (char *, int *, DBT *, int *);
 static int process_reply (DB_ENV *, int, DBT *);
-static void put_op __P((DB_ENV *, DB_CHANNEL *, int, GLOBAL *, DBT *,
-    uint32_t));
+static void put_op (DB_ENV *, DB_CHANNEL *, int, GLOBAL *, DBT *, uint32_t);
 static void send_error_reply (DB_CHANNEL *, int);
 static void send_reply (DB_CHANNEL *, DBT *, int);
 

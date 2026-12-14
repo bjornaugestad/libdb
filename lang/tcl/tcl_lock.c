@@ -20,10 +20,8 @@
 #ifdef CONFIG_TEST
 static int      lock_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
 static int	_LockMode (Tcl_Interp *, Tcl_Obj *, db_lockmode_t *);
-static int	_GetThisLock __P((Tcl_Interp *, DB_ENV *, uint32_t,
-				     uint32_t, DBT *, db_lockmode_t, char *));
-static void	_LockPutInfo __P((Tcl_Interp *, db_lockop_t, DB_LOCK *,
-				     uint32_t, DBT *));
+static int	_GetThisLock (Tcl_Interp *, DB_ENV *, uint32_t, uint32_t, DBT *, db_lockmode_t, char *);
+static void	_LockPutInfo (Tcl_Interp *, db_lockop_t, DB_LOCK *, uint32_t, DBT *);
 
 /*
  * tcl_LockDetect --

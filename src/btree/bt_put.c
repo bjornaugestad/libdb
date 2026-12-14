@@ -54,7 +54,7 @@
 #endif
 
 static int __bam_build(DBC *, uint32_t, DBT *, PAGE *, uint32_t, uint32_t);
-static int __bam_dup_check __P((DBC *, uint32_t, PAGE *, uint32_t, uint32_t, db_indx_t *));
+static int __bam_dup_check (DBC *, uint32_t, PAGE *, uint32_t, uint32_t, db_indx_t *);
 static int __bam_dup_convert(DBC *, PAGE *, uint32_t, uint32_t);
 static int __bam_ovput(DBC *, uint32_t, db_pgno_t, PAGE *, uint32_t, DBT *);
 static uint32_t __bam_partsize(DB *, uint32_t, DBT *, PAGE *, uint32_t);

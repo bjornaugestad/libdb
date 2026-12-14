@@ -14,8 +14,7 @@
 #endif
 #include "dbinc/tcl_db.h"
 
-static int tcl_TxnCommit __P((Tcl_Interp *,
-	       int, Tcl_Obj * CONST *, DB_TXN *, DBTCL_INFO *));
+static int tcl_TxnCommit (Tcl_Interp *, int, Tcl_Obj * CONST *, DB_TXN *, DBTCL_INFO *);
 static int txn_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST *);
 
 /*
@@ -27,10 +26,9 @@ static int txn_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST *);
  *
  * PUBLIC: void _TxnInfoDelete (Tcl_Interp *, DBTCL_INFO *);
  */
-void
-_TxnInfoDelete(interp, txnip)
+void _TxnInfoDelete(
 	Tcl_Interp *interp;		/* Interpreter */
-	DBTCL_INFO *txnip;		/* Info for txn */
+	DBTCL_INFO *txnip)		/* Info for txn */
 {
 	DBTCL_INFO *nextp, *p;
 

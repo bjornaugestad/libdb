@@ -82,7 +82,7 @@ struct __member {
 				/* For linked list of all members we know of. */
 };
 
-static int quote_send_broadcast __P((machtab_t *, const DBT *, const DBT *, uint32_t));
+static int quote_send_broadcast (machtab_t *, const DBT *, const DBT *, uint32_t);
 static int quote_send_one (const DBT *, const DBT *, socket_t, uint32_t);
 
 /*

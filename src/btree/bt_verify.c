@@ -15,11 +15,10 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-static int __bam_safe_getdata __P((DB *, DB_THREAD_INFO *, PAGE *, uint32_t, int, DBT *, int *));
-static int __bam_vrfy_inp __P((DB *, VRFY_DBINFO *, PAGE *, db_pgno_t, db_indx_t *, uint32_t));
-static int __bam_vrfy_treeorder __P((DB *, DB_THREAD_INFO *, PAGE *, BINTERNAL *, BINTERNAL *,
-                                     int (*)(DB *, const DBT *, const DBT *), uint32_t));
-static int __ram_vrfy_inp __P((DB *, VRFY_DBINFO *, PAGE *, db_pgno_t, db_indx_t *, uint32_t));
+static int __bam_safe_getdata (DB *, DB_THREAD_INFO *, PAGE *, uint32_t, int, DBT *, int *);
+static int __bam_vrfy_inp (DB *, VRFY_DBINFO *, PAGE *, db_pgno_t, db_indx_t *, uint32_t);
+static int __bam_vrfy_treeorder (DB *, DB_THREAD_INFO *, PAGE *, BINTERNAL *, BINTERNAL *, int (*)(DB *, const DBT *, const DBT *), uint32_t);
+static int __ram_vrfy_inp (DB *, VRFY_DBINFO *, PAGE *, db_pgno_t, db_indx_t *, uint32_t);
 
 /*
  * __bam_vrfy_meta --
@@ -28,12 +27,7 @@ static int __ram_vrfy_inp __P((DB *, VRFY_DBINFO *, PAGE *, db_pgno_t, db_indx_t
  * PUBLIC: int __bam_vrfy_meta __P((DB *, VRFY_DBINFO *, BTMETA *,
  * PUBLIC:     db_pgno_t, uint32_t));
  */
-int __bam_vrfy_meta(dbp, vdp, meta, pgno, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-BTMETA *meta;
-db_pgno_t pgno;
-uint32_t flags;
+int __bam_vrfy_meta( DB *dbp; VRFY_DBINFO *vdp; BTMETA *meta; db_pgno_t pgno; uint32_t flags)
 {
     ENV *env;
     VRFY_PAGEINFO *pip;

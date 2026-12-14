@@ -38,7 +38,7 @@
 
 #include "db_int.h"
 
-static char *med3 __P((char *, char *, char *, int (*)(const void *, const void *)));
+static char *med3 (char *, char *, char *, int (*)(const void *, const void *));
 static void swapfunc(char *, char *, int, int);
 
 #define min(a, b) (a) < (b) ? a : b

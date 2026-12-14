@@ -77,6 +77,5 @@ int doloop (DB_ENV *, SHARED_DATA *);
 int env_init (DB_ENV *, const char *);
 int finish_support_threads (thread_t *, thread_t *);
 void *log_archive_thread (void *);
-int start_support_threads __P((DB_ENV *, supthr_args *, thread_t *,
-    thread_t *));
+int start_support_threads (DB_ENV *, supthr_args *, thread_t *, thread_t *);
 void usage (const int, const char *);

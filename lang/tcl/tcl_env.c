@@ -22,8 +22,7 @@
 static void _EnvInfoDelete (Tcl_Interp *, DBTCL_INFO *);
 static int  env_DbRemove (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
 static int  env_DbRename (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
-static int  env_EventInfo __P((Tcl_Interp *,
-	int, Tcl_Obj * CONST*, DB_ENV *, DBTCL_INFO *));
+static int  env_EventInfo (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *, DBTCL_INFO *);
 static int  env_GetFlags (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
 static int  env_GetOpenFlag
 		(Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
@@ -3206,18 +3205,18 @@ tcl_EnvSetErrfile(interp, dbenv, ip, errf)
 }
 
 /*
- * PUBLIC: void tcl_EnvSetMsgfile __P((Tcl_Interp *, DB_ENV *, DBTCL_INFO *,
- * PUBLIC:    char *));
+ * PUBLIC: void tcl_EnvSetMsgfile(Tcl_Interp *, DB_ENV *, DBTCL_INFO *, * char *);
  *
  * tcl_EnvSetMsgfile --
  *	Implements the ENV->set_msgfile command.
  */
 void
-tcl_EnvSetMsgfile(interp, dbenv, ip, msgf)
+tcl_EnvSetMsgfile(
 	Tcl_Interp *interp;		/* Interpreter */
 	DB_ENV *dbenv;			/* Database pointer */
 	DBTCL_INFO *ip;			/* Our internal info */
 	char *msgf;
+)
 {
 	COMPQUIET(interp, NULL);
 	/*
@@ -3237,18 +3236,18 @@ tcl_EnvSetMsgfile(interp, dbenv, ip, msgf)
 }
 
 /*
- * PUBLIC: int tcl_EnvSetErrpfx __P((Tcl_Interp *, DB_ENV *, DBTCL_INFO *,
- * PUBLIC:    char *));
+ * PUBLIC: int tcl_EnvSetErrpfx(Tcl_Interp *, DB_ENV *, DBTCL_INFO *, char *);
  *
  * tcl_EnvSetErrpfx --
  *	Implements the ENV->set_errpfx command.
  */
 int
-tcl_EnvSetErrpfx(interp, dbenv, ip, pfx)
+tcl_EnvSetErrpfx(
 	Tcl_Interp *interp;		/* Interpreter */
 	DB_ENV *dbenv;			/* Database pointer */
 	DBTCL_INFO *ip;			/* Our internal info */
 	char *pfx;
+)
 {
 	int result, ret;
 
@@ -3279,15 +3278,14 @@ tcl_EnvSetErrpfx(interp, dbenv, ip, pfx)
 /*
  * tcl_EnvStatPrint --
  *
- * PUBLIC: int tcl_EnvStatPrint __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *));
+ * PUBLIC: int tcl_EnvStatPrint (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
  */
-int
-tcl_EnvStatPrint(interp, objc, objv, dbenv)
+int tcl_EnvStatPrint(
 	Tcl_Interp *interp;		/* Interpreter */
 	int objc;			/* How many arguments? */
 	Tcl_Obj *CONST objv[];		/* The argument objects */
 	DB_ENV *dbenv;			/* Environment pointer */
+}
 {	
 	static const char *envstatprtopts[] = {
 		"-all",

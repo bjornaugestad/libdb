@@ -27,15 +27,15 @@ static int __bamc_compress_get_next_nodup(DBC *, uint32_t);
 static int __bamc_compress_get_prev(DBC *, uint32_t);
 static int __bamc_compress_get_prev_dup(DBC *, uint32_t);
 static int __bamc_compress_get_prev_nodup(DBC *, uint32_t);
-static int __bamc_compress_get_set __P((DBC *, DBT *, DBT *, uint32_t, uint32_t));
+static int __bamc_compress_get_set (DBC *, DBT *, DBT *, uint32_t, uint32_t);
 static int __bamc_compress_ibulk_del(DBC *, DBT *, uint32_t);
 static int __bamc_compress_idel(DBC *, uint32_t);
 static int __bamc_compress_iget(DBC *, DBT *, DBT *, uint32_t);
 static int __bamc_compress_iput(DBC *, DBT *, DBT *, uint32_t);
 static int __bamc_compress_relocate(DBC *);
 static void __bamc_compress_reset(DBC *);
-static int __bamc_compress_seek __P((DBC *, const DBT *, const DBT *, uint32_t));
-static int __bamc_compress_store __P((DBC *, DBT *, DBT *, DBT **, DBT **, DBT *, DBT *));
+static int __bamc_compress_seek (DBC *, const DBT *, const DBT *, uint32_t);
+static int __bamc_compress_store (DBC *, DBT *, DBT *, DBT **, DBT **, DBT *, DBT *);
 static int __bamc_next_decompress(DBC *);
 static int __bamc_start_decompress(DBC *);
 
@@ -355,13 +355,7 @@ const DBT *b;
  * __bam_defcompress --
  *	Default compression routine.
  *
- * PUBLIC: int __bam_defcompress __P((DB *, const DBT *, const DBT *,
- * PUBLIC:     const DBT *, const DBT *, DBT *));
- */
-int __bam_defcompress(dbp, prevKey, prevData, key, data, dest)
-DB *dbp;
-const DBT *prevKey, *prevData, *key, *data;
-DBT *dest;
+int __bam_defcompress(DB *dbp; const DBT *prevKey, *prevData, *key, *data; DBT *dest)
 {
     u_int8_t *ptr;
     const u_int8_t *k, *p;

@@ -125,6 +125,5 @@ void print_cmdhelp ();
 void print_one (void *, uint32_t, void *, uint32_t, int);
 int print_stocks (DB *);
 int rep_setup (DB_ENV *, int, char **, SETUP_DATA *);
-int start_support_threads __P((DB_ENV *, GLOBAL *, thread_t *,
-    thread_t *));
+int start_support_threads (DB_ENV *, GLOBAL *, thread_t *, thread_t *);
 void usage (const char *);

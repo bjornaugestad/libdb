@@ -15,17 +15,17 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __bam_compact_dups __P((DBC *, PAGE **, uint32_t, int, DB_COMPACT *, int *));
+static int __bam_compact_dups (DBC *, PAGE **, uint32_t, int, DB_COMPACT *, int *);
 static int __bam_compact_isdone(DBC *, DBT *, PAGE *, int *);
 static int __bam_csearch(DBC *, DBT *, uint32_t, int);
 static int __bam_lock_tree(DBC *, EPG *, EPG *csp, uint32_t, uint32_t);
 static int __bam_lock_subtree(DBC *, PAGE *, uint32_t, uint32_t);
-static int __bam_merge __P((DBC *, DBC *, uint32_t, DBT *, DB_COMPACT *, int *, int *));
+static int __bam_merge (DBC *, DBC *, uint32_t, DBT *, DB_COMPACT *, int *, int *);
 static int __bam_merge_internal(DBC *, DBC *, int, DB_COMPACT *, int *, int *);
 static int __bam_merge_pages(DBC *, DBC *, DB_COMPACT *);
-static int __bam_merge_records __P((DBC *, DBC *, uint32_t, DB_COMPACT *, int *));
-static int __bam_truncate_internal_overflow __P((DBC *, PAGE *, DB_COMPACT *, int *));
-static int __bam_truncate_root_page __P((DBC *, PAGE *, uint32_t, DB_COMPACT *, int *));
+static int __bam_merge_records (DBC *, DBC *, uint32_t, DB_COMPACT *, int *);
+static int __bam_truncate_internal_overflow (DBC *, PAGE *, DB_COMPACT *, int *);
+static int __bam_truncate_root_page (DBC *, PAGE *, uint32_t, DB_COMPACT *, int *);
 
 #ifdef HAVE_FTRUNCATE
 static int __bam_savekey(DBC *, int, DBT *);
