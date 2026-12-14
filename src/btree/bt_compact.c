@@ -51,11 +51,7 @@ static int __bam_savekey __P((DBC *, int, DBT *));
 #define	CS_GETRECNO     0x80	/* Extract record number from start. */
 
 static int
-__bam_csearch(dbc, start, sflag, level)
-	DBC *dbc;
-	DBT *start;
-	u_int32_t sflag;
-	int level;
+__bam_csearch( DBC *dbc; DBT *start; u_int32_t sflag; int level)
 {
 	BTREE_CURSOR *cp;
 	int not_used, ret;

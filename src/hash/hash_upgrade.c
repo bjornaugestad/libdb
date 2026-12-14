@@ -20,10 +20,7 @@
  * PUBLIC: int __ham_30_hashmeta __P((DB *, char *, u_int8_t *));
  */
 int
-__ham_30_hashmeta(dbp, real_name, obuf)
-	DB *dbp;
-	char *real_name;
-	u_int8_t *obuf;
+__ham_30_hashmeta( DB *dbp; char *real_name; u_int8_t *obuf)
 {
 	ENV *env;
 	HASHHDR *oldmeta;
@@ -109,11 +106,7 @@ __ham_30_hashmeta(dbp, real_name, obuf)
  * PUBLIC: int __ham_30_sizefix __P((DB *, DB_FH *, char *, u_int8_t *));
  */
 int
-__ham_30_sizefix(dbp, fhp, realname, metabuf)
-	DB *dbp;
-	DB_FH *fhp;
-	char *realname;
-	u_int8_t *metabuf;
+__ham_30_sizefix( DB *dbp; DB_FH *fhp; char *realname; u_int8_t *metabuf)
 {
 	u_int8_t buf[DB_MAX_PGSIZE];
 	ENV *env;
@@ -166,13 +159,7 @@ __ham_30_sizefix(dbp, fhp, realname, metabuf)
  * PUBLIC:      __P((DB *, char *, u_int32_t, DB_FH *, PAGE *, int *));
  */
 int
-__ham_31_hashmeta(dbp, real_name, flags, fhp, h, dirtyp)
-	DB *dbp;
-	char *real_name;
-	u_int32_t flags;
-	DB_FH *fhp;
-	PAGE *h;
-	int *dirtyp;
+__ham_31_hashmeta( DB *dbp; char *real_name; u_int32_t flags; DB_FH *fhp; PAGE *h; int *dirtyp)
 {
 	HMETA30 *oldmeta;
 	HMETA31 *newmeta;
@@ -220,14 +207,7 @@ __ham_31_hashmeta(dbp, real_name, flags, fhp, h, dirtyp)
  * PUBLIC: int __ham_31_hash
  * PUBLIC:      __P((DB *, char *, u_int32_t, DB_FH *, PAGE *, int *));
  */
-int
-__ham_31_hash(dbp, real_name, flags, fhp, h, dirtyp)
-	DB *dbp;
-	char *real_name;
-	u_int32_t flags;
-	DB_FH *fhp;
-	PAGE *h;
-	int *dirtyp;
+int __ham_31_hash( DB *dbp; char *real_name; u_int32_t flags; DB_FH *fhp; PAGE *h; int *dirtyp)
 {
 	HKEYDATA *hk;
 	db_pgno_t pgno, tpgno;
@@ -263,14 +243,7 @@ __ham_31_hash(dbp, real_name, flags, fhp, h, dirtyp)
  * PUBLIC: int __ham_46_hashmeta
  * PUBLIC:      __P((DB *, char *, u_int32_t, DB_FH *, PAGE *, int *));
  */
-int
-__ham_46_hashmeta(dbp, real_name, flags, fhp, h, dirtyp)
-	DB *dbp;
-	char *real_name;
-	u_int32_t flags;
-	DB_FH *fhp;
-	PAGE *h;
-	int *dirtyp;
+int __ham_46_hashmeta( DB *dbp; char *real_name; u_int32_t flags; DB_FH *fhp; PAGE *h; int *dirtyp)
 {
 	HMETA33 *newmeta;
 
@@ -296,14 +269,7 @@ __ham_46_hashmeta(dbp, real_name, flags, fhp, h, dirtyp)
  * PUBLIC: int __ham_46_hash
  * PUBLIC:      __P((DB *, char *, u_int32_t, DB_FH *, PAGE *, int *));
  */
-int
-__ham_46_hash(dbp, real_name, flags, fhp, h, dirtyp)
-	DB *dbp;
-	char *real_name;
-	u_int32_t flags;
-	DB_FH *fhp;
-	PAGE *h;
-	int *dirtyp;
+int __ham_46_hash( DB *dbp; char *real_name; u_int32_t flags; DB_FH *fhp; PAGE *h; int *dirtyp)
 {
 	DBC *dbc;
 	int ret, t_ret;

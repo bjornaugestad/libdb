@@ -50,10 +50,7 @@ DB_LOG_RECSPEC __heap_trunc_page_desc[] = {
 /*
  * PUBLIC: int __heap_init_recover __P((ENV *, DB_DISTAB *));
  */
-int
-__heap_init_recover(env, dtabp)
-	ENV *env;
-	DB_DISTAB *dtabp;
+int __heap_init_recover( ENV *env; DB_DISTAB *dtabp)
 {
 	int ret;
 

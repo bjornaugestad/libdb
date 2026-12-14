@@ -15,12 +15,7 @@
  * PUBLIC:     db_recops, void *));
  */
 int
-__heap_addrem_print(env, dbtp, lsnp, notused2, info)
-	ENV *env;
-	DBT *dbtp;
-	DB_LSN *lsnp;
-	db_recops notused2;
-	void *info;
+__heap_addrem_print( ENV *env; DBT *dbtp; DB_LSN *lsnp; db_recops notused2; void *info)
 {
 	COMPQUIET(notused2, DB_TXN_PRINT);
 
@@ -32,12 +27,7 @@ __heap_addrem_print(env, dbtp, lsnp, notused2, info)
  * PUBLIC:     db_recops, void *));
  */
 int
-__heap_pg_alloc_print(env, dbtp, lsnp, notused2, info)
-	ENV *env;
-	DBT *dbtp;
-	DB_LSN *lsnp;
-	db_recops notused2;
-	void *info;
+__heap_pg_alloc_print( ENV *env; DBT *dbtp; DB_LSN *lsnp; db_recops notused2; void *info)
 {
 	COMPQUIET(notused2, DB_TXN_PRINT);
 
@@ -49,12 +39,7 @@ __heap_pg_alloc_print(env, dbtp, lsnp, notused2, info)
  * PUBLIC:     db_recops, void *));
  */
 int
-__heap_trunc_meta_print(env, dbtp, lsnp, notused2, info)
-	ENV *env;
-	DBT *dbtp;
-	DB_LSN *lsnp;
-	db_recops notused2;
-	void *info;
+__heap_trunc_meta_print( ENV *env; DBT *dbtp; DB_LSN *lsnp; db_recops notused2; void *info)
 {
 	COMPQUIET(notused2, DB_TXN_PRINT);
 
@@ -65,13 +50,7 @@ __heap_trunc_meta_print(env, dbtp, lsnp, notused2, info)
  * PUBLIC: int __heap_trunc_page_print __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int
-__heap_trunc_page_print(env, dbtp, lsnp, notused2, info)
-	ENV *env;
-	DBT *dbtp;
-	DB_LSN *lsnp;
-	db_recops notused2;
-	void *info;
+int __heap_trunc_page_print( ENV *env; DBT *dbtp; DB_LSN *lsnp; db_recops notused2; void *info)
 {
 	COMPQUIET(notused2, DB_TXN_PRINT);
 
@@ -81,10 +60,7 @@ __heap_trunc_page_print(env, dbtp, lsnp, notused2, info)
 /*
  * PUBLIC: int __heap_init_print __P((ENV *, DB_DISTAB *));
  */
-int
-__heap_init_print(env, dtabp)
-	ENV *env;
-	DB_DISTAB *dtabp;
+int __heap_init_print( ENV *env; DB_DISTAB *dtabp)
 {
 	int ret;
 

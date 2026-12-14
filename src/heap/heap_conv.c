@@ -18,12 +18,7 @@
  *
  * PUBLIC: int __heap_pgin __P((DB *, db_pgno_t, void *, DBT *));
  */
-int
-__heap_pgin(dbp, pg, pp, cookie)
-	DB *dbp;
-	db_pgno_t pg;
-	void *pp;
-	DBT *cookie;
+int __heap_pgin( DB *dbp; db_pgno_t pg; void *pp; DBT *cookie)
 {
 	DB_PGINFO *pginfo;
 	PAGE *h;
@@ -44,12 +39,7 @@ __heap_pgin(dbp, pg, pp, cookie)
  *
  * PUBLIC: int __heap_pgout __P((DB *, db_pgno_t, void *, DBT *));
  */
-int
-__heap_pgout(dbp, pg, pp, cookie)
-	DB *dbp;
-	db_pgno_t pg;
-	void *pp;
-	DBT *cookie;
+int __heap_pgout( DB *dbp; db_pgno_t pg; void *pp; DBT *cookie)
 {
 	DB_PGINFO *pginfo;
 	PAGE *h;
@@ -69,10 +59,7 @@ __heap_pgout(dbp, pg, pp, cookie)
  *
  * PUBLIC: int __heap_mswap __P((ENV *, PAGE *));
  */
-int
-__heap_mswap(env, pg)
-	ENV *env;
-	PAGE *pg;
+int __heap_mswap( ENV *env; PAGE *pg)
 {
 	u_int8_t *p;
 
