@@ -4,6 +4,7 @@
 
 GCC ?= gcc
 CLANG ?= clang
+CCACHE ?= ccache
 MODES := debug release asan ubsan lsan tsan san
 COMPILERS := gcc clang
 CONFIGS := $(foreach c,$(COMPILERS),$(addprefix $(c)_,$(MODES)))
@@ -114,7 +115,7 @@ MODE_CFLAGS := -Og -g $(MODE_LDFLAGS) -fno-omit-frame-pointer
 endif
 endif
 
-COMPILE.c = $(COMPILER) $(COMMON_CPPFLAGS) $(MODE_CPPFLAGS) $(CPPFLAGS) \
+COMPILE.c = $(CCACHE) $(COMPILER) $(COMMON_CPPFLAGS) $(MODE_CPPFLAGS) $(CPPFLAGS) \
 	$(EXTRA_CPPFLAGS) $(COMMON_CFLAGS) $(MODE_CFLAGS) $(CFLAGS) $(EXTRA_CFLAGS)
 LINK.c = $(COMPILER) $(COMMON_CFLAGS) $(MODE_CFLAGS) $(CFLAGS) \
 	$(EXTRA_CFLAGS) $(MODE_LDFLAGS) $(LDFLAGS) $(EXTRA_LDFLAGS)
