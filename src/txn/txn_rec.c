@@ -50,12 +50,7 @@
  * committed transaction, however if we are doing recovery to a timestamp, then
  * we may treat transactions that committed after the timestamp as aborted.
  */
-int __txn_regop_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __txn_regop_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __txn_regop_args *argp;
     DB_TXNHEAD *headp;
@@ -129,12 +124,7 @@ err:
  *
  * These records are only ever written for prepares.
  */
-int __txn_prepare_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __txn_prepare_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __txn_prepare_args *argp;
     DBT *lock_dbt;
@@ -238,12 +228,7 @@ err:
  * PUBLIC: int __txn_ckp_recover
  * PUBLIC: (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __txn_ckp_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __txn_ckp_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __txn_ckp_args *argp;
     int ret;
@@ -269,12 +254,7 @@ void *info;
  * PUBLIC: int __txn_child_recover
  * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __txn_child_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __txn_child_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __txn_child_args *argp;
     uint32_t c_stat, p_stat, tmpstat;
@@ -383,10 +363,7 @@ out:
  *
  * PUBLIC: int __txn_restore_txn (ENV *, DB_LSN *, __txn_prepare_args *);
  */
-int __txn_restore_txn(env, lsnp, argp)
-ENV *env;
-DB_LSN *lsnp;
-__txn_prepare_args *argp;
+int __txn_restore_txn(ENV *env, DB_LSN *lsnp, __txn_prepare_args *argp)
 {
     DB_TXNMGR *mgr;
     DB_TXNREGION *region;
@@ -446,12 +423,7 @@ __txn_prepare_args *argp;
  * PUBLIC: int __txn_recycle_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __txn_recycle_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __txn_recycle_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __txn_recycle_args *argp;
     int ret;
@@ -479,12 +451,7 @@ void *info;
  * committed transaction, however if we are doing recovery to a timestamp, then
  * we may treat transactions that committed after the timestamp as aborted.
  */
-int __txn_regop_42_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __txn_regop_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __txn_regop_42_args *argp;
     DB_TXNHEAD *headp;
@@ -556,12 +523,7 @@ err:
  * PUBLIC: int __txn_ckp_42_recover
  * PUBLIC: (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __txn_ckp_42_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __txn_ckp_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __txn_ckp_42_args *argp;
     int ret;

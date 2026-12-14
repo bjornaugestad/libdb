@@ -64,10 +64,7 @@ static int __db_truncate_freelist __P((DBC *, DBMETA *, PAGE *, db_pgno_t *, uin
  * a meta-data page (used instead of P_INIT).  We need to make sure that we
  * retain the page number and LSN of the existing page.
  */
-static void __db_init_meta(dbp, p, pgno, pgtype) DB *dbp;
-void *p;
-db_pgno_t pgno;
-uint32_t pgtype;
+static void __db_init_meta(DB *dbp, void *p, db_pgno_t pgno, uint32_t pgtype)
 {
     DBMETA *meta;
     DB_LSN save_lsn;
@@ -89,11 +86,7 @@ uint32_t pgtype;
  *
  * PUBLIC: int __db_new (DBC *, uint32_t, DB_LOCK *, PAGE **);
  */
-int __db_new(dbc, type, lockp, pagepp)
-DBC *dbc;
-uint32_t type;
-DB_LOCK *lockp;
-PAGE **pagepp;
+int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
 {
     DB *dbp;
     DBMETA *meta;
@@ -267,10 +260,7 @@ err:
  *
  * PUBLIC: int __db_free (DBC *, PAGE *, uint32_t);
  */
-int __db_free(dbc, h, flags)
-DBC *dbc;
-PAGE *h;
-uint32_t flags;
+int __db_free(DBC *dbc, PAGE *h, uint32_t flags)
 {
     DB *dbp;
     DBMETA *meta;
@@ -570,10 +560,7 @@ err:
  * PUBLIC:       db_pgno_t *, uint32_t, uint32_t *));
  * PUBLIC: #endif
  */
-void __db_freelist_pos(pgno, list, nelem, posp) db_pgno_t pgno;
-db_pgno_t *list;
-uint32_t nelem;
-uint32_t *posp;
+void __db_freelist_pos(db_pgno_t pgno, db_pgno_t *list, uint32_t nelem, uint32_t *posp)
 {
     uint32_t base, indx, lim;
 
@@ -595,7 +582,7 @@ uint32_t *posp;
     return;
 }
 
-static int __db_pglistcmp(a, b) const void *a, *b;
+static int __db_pglistcmp(const void *a, const void *b)
 {
     db_pglist_t *ap, *bp;
 
@@ -609,8 +596,7 @@ static int __db_pglistcmp(a, b) const void *a, *b;
  * __db_freelist_sort -- sort a list of free pages.
  * PUBLIC: void __db_freelist_sort (db_pglist_t *, uint32_t);
  */
-void __db_freelist_sort(list, nelems) db_pglist_t *list;
-uint32_t nelems;
+void __db_freelist_sort(db_pglist_t *list, uint32_t nelems)
 {
     qsort(list, (size_t)nelems, sizeof(db_pglist_t), __db_pglistcmp);
 }
@@ -624,15 +610,8 @@ uint32_t nelems;
  * PUBLIC:    db_pgno_t , db_pgno_t *, DB_LSN *, int));
  * PUBLIC: #endif
  */
-int __db_pg_truncate(dbc, txn, list, c_data, nelemp, free_pgno, last_pgno, lsnp, in_recovery)
-DBC *dbc;
-DB_TXN *txn;
-db_pglist_t *list;
-DB_COMPACT *c_data;
-uint32_t *nelemp;
-db_pgno_t free_pgno, *last_pgno;
-DB_LSN *lsnp;
-int in_recovery;
+int __db_pg_truncate(DBC *dbc, DB_TXN *txn, db_pglist_t *list, DB_COMPACT *c_data, uint32_t *nelemp,
+    db_pgno_t free_pgno, db_pgno_t *last_pgno, DB_LSN *lsnp, int in_recovery)
 {
     DB *dbp;
     DBT ddbt;
@@ -795,15 +774,8 @@ err:
  * PUBLIC:    db_pgno_t *));
  * PUBLIC: #endif
  */
-int __db_free_truncate(dbp, ip, txn, flags, c_data, listp, nelemp, last_pgnop)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-uint32_t flags;
-DB_COMPACT *c_data;
-db_pglist_t **listp;
-uint32_t *nelemp;
-db_pgno_t *last_pgnop;
+int __db_free_truncate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags, DB_COMPACT *c_data,
+    db_pglist_t **listp, uint32_t *nelemp, db_pgno_t *last_pgnop)
 {
     DBC *dbc;
     DBMETA *meta;
@@ -922,12 +894,8 @@ err:
     return (ret);
 }
 
-static int __db_truncate_freelist(dbc, meta, h, list, start, nelem)
-DBC *dbc;
-DBMETA *meta;
-PAGE *h;
-db_pgno_t *list;
-uint32_t start, nelem;
+static int __db_truncate_freelist(DBC *dbc, DBMETA *meta, PAGE *h, db_pgno_t *list, uint32_t start,
+    uint32_t nelem)
 {
     DB *dbp;
     DBT ddbt;
@@ -1052,8 +1020,7 @@ err:
  *
  * PUBLIC: int __db_lprint (DBC *);
  */
-int __db_lprint(dbc)
-DBC *dbc;
+int __db_lprint(DBC *dbc)
 {
     DB *dbp;
     DB_LOCKREQ req;
@@ -1077,13 +1044,8 @@ DBC *dbc;
  * PUBLIC: int __db_lget __P((DBC *,
  * PUBLIC:     int, db_pgno_t, db_lockmode_t, uint32_t, DB_LOCK *));
  */
-int __db_lget(dbc, action, pgno, mode, lkflags, lockp)
-DBC *dbc;
-int action;
-db_pgno_t pgno;
-db_lockmode_t mode;
-uint32_t lkflags;
-DB_LOCK *lockp;
+int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t lkflags,
+    DB_LOCK *lockp)
 {
     DB *dbp;
     DB_LOCKREQ couple[3], *reqp;
@@ -1251,13 +1213,8 @@ do_couple:
  * PUBLIC:     DB_MPOOLFILE *, db_pgno_t, db_lockmode_t, uint32_t));
  * PUBLIC: #endif
  */
-int __db_haslock(env, locker, dbmfp, pgno, mode, type)
-ENV *env;
-DB_LOCKER *locker;
-DB_MPOOLFILE *dbmfp;
-db_pgno_t pgno;
-db_lockmode_t mode;
-uint32_t type;
+int __db_haslock(ENV *env, DB_LOCKER *locker, DB_MPOOLFILE *dbmfp, db_pgno_t pgno,
+    db_lockmode_t mode, uint32_t type)
 {
     DBT lkdata;
     DB_LOCK lock;
@@ -1283,12 +1240,8 @@ uint32_t type;
  * PUBLIC:     DB_MPOOLFILE *, PAGE *, db_lockmode_t));
  * PUBLIC: #endif
  */
-int __db_has_pagelock(env, locker, dbmfp, pagep, mode)
-ENV *env;
-DB_LOCKER *locker;
-DB_MPOOLFILE *dbmfp;
-PAGE *pagep;
-db_lockmode_t mode;
+int __db_has_pagelock(ENV *env, DB_LOCKER *locker, DB_MPOOLFILE *dbmfp, PAGE *pagep,
+    db_lockmode_t mode)
 {
     int ret;
 
@@ -1318,9 +1271,7 @@ db_lockmode_t mode;
  *
  * PUBLIC: int __db_lput (DBC *, DB_LOCK *);
  */
-int __db_lput(dbc, lockp)
-DBC *dbc;
-DB_LOCK *lockp;
+int __db_lput(DBC *dbc, DB_LOCK *lockp)
 {
     DB_LOCKREQ couple[2], *reqp;
     ENV *env;

@@ -24,13 +24,8 @@ static int __ham_truncate_overflow(DBC *, uint32_t, DB_COMPACT *, int *);
  * PUBLIC: int __ham_compact_int __P((DBC *,
  * PUBLIC:      DBT *, DBT *, uint32_t, DB_COMPACT *, int *, uint32_t));
  */
-int __ham_compact_int(dbc, start, stop, factor, c_data, donep, flags)
-DBC *dbc;
-DBT *start, *stop;
-uint32_t factor;
-DB_COMPACT *c_data;
-int *donep;
-uint32_t flags;
+int __ham_compact_int(DBC *dbc, DBT *start, DBT *stop, uint32_t factor, DB_COMPACT *c_data,
+    int *donep, uint32_t flags)
 {
     DB *dbp;
     DB_MPOOLFILE *mpf;
@@ -200,10 +195,7 @@ err:
  *
  * PUBLIC: int __ham_compact_bucket (DBC *, DB_COMPACT *, int *);
  */
-int __ham_compact_bucket(dbc, c_data, pgs_donep)
-DBC *dbc;
-DB_COMPACT *c_data;
-int *pgs_donep;
+int __ham_compact_bucket(DBC *dbc, DB_COMPACT *c_data, int *pgs_donep)
 {
     DB *dbp;
     DB_MPOOLFILE *mpf;
@@ -258,11 +250,7 @@ int *pgs_donep;
 /*
  * __ham_copy_data -- copy as many records as possible from next page
  */
-static int __ham_copy_data(dbc, pg, c_data, pgs_donep)
-DBC *dbc;
-PAGE *pg;
-DB_COMPACT *c_data;
-int *pgs_donep;
+static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_donep)
 {
     DB *dbp;
     DBC *newdbc;
@@ -357,11 +345,7 @@ int *pgs_donep;
 /*
  * __ham_truncate_overflow -- try to truncate pages from an overflow chain.
  */
-static int __ham_truncate_overflow(dbc, indx, c_data, pgs_done)
-DBC *dbc;
-uint32_t indx;
-DB_COMPACT *c_data;
-int *pgs_done;
+static int __ham_truncate_overflow(DBC *dbc, uint32_t indx, DB_COMPACT *c_data, int *pgs_done)
 {
     DB *dbp;
     HASH_CURSOR *hcp;
@@ -396,11 +380,7 @@ int *pgs_done;
  * PUBLIC: int __ham_compact_hash __P((DB *,
  * PUBLIC:       DB_THREAD_INFO *, DB_TXN *, DB_COMPACT *));
  */
-int __ham_compact_hash(dbp, ip, txn, c_data)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-DB_COMPACT *c_data;
+int __ham_compact_hash(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_data)
 {
     DBC *dbc;
     DB_LOCK lock;

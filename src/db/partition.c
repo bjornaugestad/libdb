@@ -626,10 +626,7 @@ uint32_t (**callback)(DB *, DBT *key);
 /*
  *	Get partition keys.
  */
-int __partition_get_keys(dbp, parts, keys)
-DB *dbp,
-uint32_t *parts;
-DBT **keys;
+int __partition_get_keys(DB *dbp, uint32_t *parts, DBT **keys)
 {
     DB_PARTITION *part;
 

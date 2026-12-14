@@ -254,9 +254,7 @@ DB_AIO_CONTEXT *ctx;
  *	kqueue aio not configured.
  *
  */
-int __os_aio_kqueue_init(env, ctx)
-ENV *env;
-DB_AIO_CONTEXT *ctx;
+int __os_aio_kqueue_init(ENV *env, DB_AIO_CONTEXT *ctx)
 {
     return (DB_OPNOTSUP);
 }

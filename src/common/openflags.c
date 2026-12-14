@@ -16,8 +16,7 @@
  *
  * PUBLIC: uint32_t __db_openflags (int);
  */
-uint32_t __db_openflags(oflags)
-int oflags;
+uint32_t __db_openflags(int oflags)
 {
     uint32_t dbflags;
 

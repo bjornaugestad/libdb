@@ -56,12 +56,7 @@
  * PUBLIC: int __db_vrfy_overflow __P((DB *, VRFY_DBINFO *, PAGE *, db_pgno_t,
  * PUBLIC:     uint32_t));
  */
-int __db_vrfy_overflow(dbp, vdp, h, pgno, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-PAGE *h;
-db_pgno_t pgno;
-uint32_t flags;
+int __db_vrfy_overflow(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
     VRFY_PAGEINFO *pip;
     int isbad, ret, t_ret;
@@ -102,12 +97,8 @@ err:
  * PUBLIC: int __db_vrfy_ovfl_structure
  * PUBLIC:     (DB *, VRFY_DBINFO *, db_pgno_t, uint32_t, uint32_t);
  */
-int __db_vrfy_ovfl_structure(dbp, vdp, pgno, tlen, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-db_pgno_t pgno;
-uint32_t tlen;
-uint32_t flags;
+int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t tlen,
+    uint32_t flags)
 {
     DB *pgset;
     ENV *env;
@@ -290,14 +281,8 @@ err:
  * PUBLIC: int __db_safe_goff __P((DB *, VRFY_DBINFO *,
  * PUBLIC:      db_pgno_t, DBT *, void *, uint32_t *, uint32_t));
  */
-int __db_safe_goff(dbp, vdp, pgno, dbt, buf, bufsz, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-db_pgno_t pgno;
-DBT *dbt;
-void *buf;
-uint32_t *bufsz;
-uint32_t flags;
+int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *buf, uint32_t *bufsz,
+    uint32_t flags)
 {
     DB_MPOOLFILE *mpf;
     PAGE *h;

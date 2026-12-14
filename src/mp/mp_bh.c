@@ -28,12 +28,7 @@ static int __memp_pgwrite(ENV *, DB_MPOOLFILE *, DB_MPOOL_HASH *, BH *);
  * PUBLIC: int __memp_bhwrite __P((DB_MPOOL *,
  * PUBLIC:      DB_MPOOL_HASH *, MPOOLFILE *, BH *, int));
  */
-int __memp_bhwrite(dbmp, hp, mfp, bhp, open_extents)
-DB_MPOOL *dbmp;
-DB_MPOOL_HASH *hp;
-MPOOLFILE *mfp;
-BH *bhp;
-int open_extents;
+int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, int open_extents)
 {
     DB_MPOOLFILE *dbmfp;
     DB_MPREG *mpreg;
@@ -213,10 +208,7 @@ pgwrite:
  *
  * PUBLIC: int __memp_pgread (DB_MPOOLFILE *, BH *, int);
  */
-int __memp_pgread(dbmfp, bhp, can_create)
-DB_MPOOLFILE *dbmfp;
-BH *bhp;
-int can_create;
+int __memp_pgread(DB_MPOOLFILE *dbmfp, BH *bhp, int can_create)
 {
     ENV *env;
     MPOOLFILE *mfp;
@@ -303,13 +295,8 @@ err:
  *	page image (c->buf) to write; otherwise the caller skips the I/O and
  *	calls __memp_pgwrite_finish directly.  Returns 0 or an errno.
  */
-static int __memp_pgwrite_prep(env, dbmfp, hp, bhp, c, do_iop)
-ENV *env;
-DB_MPOOLFILE *dbmfp;
-DB_MPOOL_HASH *hp;
-BH *bhp;
-MEMP_PGW *c;
-int *do_iop;
+static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, BH *bhp,
+    MEMP_PGW *c, int *do_iop)
 {
     DB_LSN lsn;
     int ret;
@@ -404,10 +391,7 @@ int *do_iop;
  *	BH_DIRTY/BH_TRASH under the hash-bucket latch.  "did_io" is set if a
  *	write was actually issued; "io_ret" is its result (0 on success).
  */
-static int __memp_pgwrite_finish(c, did_io, io_ret)
-MEMP_PGW *c;
-int did_io;
-int io_ret;
+static int __memp_pgwrite_finish(MEMP_PGW *c, int did_io, int io_ret)
 {
     ENV *env;
     BH *bhp;
@@ -467,11 +451,7 @@ int io_ret;
  * __memp_pgwrite --
  *	Write a page to a file.
  */
-static int __memp_pgwrite(env, dbmfp, hp, bhp)
-ENV *env;
-DB_MPOOLFILE *dbmfp;
-DB_MPOOL_HASH *hp;
-BH *bhp;
+static int __memp_pgwrite(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, BH *bhp)
 {
     MEMP_PGW c;
     size_t nw;
@@ -517,9 +497,7 @@ BH *bhp;
  *	result only; the finish + reference release run in the reaping thread
  *	(via __memp_aio_drain), so no latches are taken in this callback.
  */
-static void __memp_aio_writeback_done(env, cookie, io_ret) ENV *env;
-void *cookie;
-int io_ret;
+static void __memp_aio_writeback_done(ENV *env, void *cookie, int io_ret)
 {
     MEMP_AIO_W *w;
 
@@ -534,9 +512,7 @@ int io_ret;
  *	then release the held file-handle reference (mirrors __memp_bhwrite's
  *	tail; opened is always 0 on the async fast path).
  */
-static int __memp_aio_writeback_finish(dbmp, w)
-DB_MPOOL *dbmp;
-MEMP_AIO_W *w;
+static int __memp_aio_writeback_finish(DB_MPOOL *dbmp, MEMP_AIO_W *w)
 {
     DB_MPOOLFILE *dbmfp;
     ENV *env;
@@ -579,14 +555,8 @@ MEMP_AIO_W *w;
  * PUBLIC:     MPOOLFILE *, BH *, struct __db_aio_context *, MEMP_AIO_W *,
  * PUBLIC:     int *));
  */
-int __memp_bhwrite_async(dbmp, hp, mfp, bhp, aioc, w, deferredp)
-DB_MPOOL *dbmp;
-DB_MPOOL_HASH *hp;
-MPOOLFILE *mfp;
-BH *bhp;
-struct __db_aio_context *aioc;
-MEMP_AIO_W *w;
-int *deferredp;
+int __memp_bhwrite_async(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp,
+    struct __db_aio_context *aioc, MEMP_AIO_W *w, int *deferredp)
 {
     DB_AIO_OP op;
     DB_MPOOLFILE *dbmfp;
@@ -677,13 +647,8 @@ int *deferredp;
  * PUBLIC: int __memp_aio_drain __P((ENV *, DB_MPOOL *,
  * PUBLIC:     struct __db_aio_context *, MEMP_AIO_W *, int, int *));
  */
-int __memp_aio_drain(env, dbmp, aioc, w, n, errp)
-ENV *env;
-DB_MPOOL *dbmp;
-struct __db_aio_context *aioc;
-MEMP_AIO_W *w;
-int n;
-int *errp;
+int __memp_aio_drain(ENV *env, DB_MPOOL *dbmp, struct __db_aio_context *aioc, MEMP_AIO_W *w, int n,
+    int *errp)
 {
     int got, j, t_ret;
 
@@ -729,11 +694,7 @@ int *errp;
  *
  * PUBLIC: int __memp_pg (DB_MPOOLFILE *, db_pgno_t, void *, int);
  */
-int __memp_pg(dbmfp, pgno, buf, is_pgin)
-DB_MPOOLFILE *dbmfp;
-db_pgno_t pgno;
-void *buf;
-int is_pgin;
+int __memp_pg(DB_MPOOLFILE *dbmfp, db_pgno_t pgno, void *buf, int is_pgin)
 {
     DBT dbt, *dbtp;
     DB_MPOOL *dbmp;
@@ -786,13 +747,8 @@ err:
  * PUBLIC: int __memp_bhfree __P((DB_MPOOL *,
  * PUBLIC:	REGINFO *, MPOOLFILE *, DB_MPOOL_HASH *, BH *, uint32_t));
  */
-int __memp_bhfree(dbmp, infop, mfp, hp, bhp, flags)
-DB_MPOOL *dbmp;
-REGINFO *infop;
-MPOOLFILE *mfp;
-DB_MPOOL_HASH *hp;
-BH *bhp;
-uint32_t flags;
+int __memp_bhfree(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, DB_MPOOL_HASH *hp, BH *bhp,
+    uint32_t flags)
 {
     ENV *env;
 #ifdef DIAGNOSTIC

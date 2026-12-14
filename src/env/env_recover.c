@@ -44,12 +44,8 @@ static int __log_backup(ENV *, DB_LOGC *, DB_LSN *, DB_LSN *);
  * PUBLIC: int __db_apprec __P((ENV *,
  * PUBLIC:     DB_THREAD_INFO *, DB_LSN *, DB_LSN *, int, uint32_t));
  */
-int __db_apprec(env, ip, max_lsn, trunclsn, update, flags)
-ENV *env;
-DB_THREAD_INFO *ip;
-DB_LSN *max_lsn, *trunclsn;
-int update;
-uint32_t flags;
+int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn, int update,
+    uint32_t flags)
 {
     DBT data;
     DB_ENV *dbenv;
@@ -617,10 +613,7 @@ err:
  * we are moving backward, we are computing high - current.  max is
  * the number of bytes per logfile.
  */
-static double __lsn_diff(low, high, current, max, is_forward)
-DB_LSN *low, *high, *current;
-uint32_t max;
-int is_forward;
+static double __lsn_diff(DB_LSN *low, DB_LSN *high, DB_LSN *current, uint32_t max, int is_forward)
 {
     double nf;
 
@@ -662,10 +655,7 @@ int is_forward;
  *
  * Find the latest checkpoint whose ckp_lsn is less than the max lsn.
  */
-static int __log_backup(env, logc, max_lsn, start_lsn)
-ENV *env;
-DB_LOGC *logc;
-DB_LSN *max_lsn, *start_lsn;
+static int __log_backup(ENV *env, DB_LOGC *logc, DB_LSN *max_lsn, DB_LSN *start_lsn)
 {
     DBT data;
     DB_LSN lsn;
@@ -722,11 +712,7 @@ err:
  * earliest recovery time is the time stamp of the first checkpoint record
  * whose checkpoint LSN is greater than the first LSN we process.
  */
-static int __log_earliest(env, logc, lowtime, lowlsn)
-ENV *env;
-DB_LOGC *logc;
-int32_t *lowtime;
-DB_LSN *lowlsn;
+static int __log_earliest(ENV *env, DB_LOGC *logc, int32_t *lowtime, DB_LSN *lowlsn)
 {
     __txn_ckp_args *ckpargs;
     DB_LSN first_lsn, lsn;
@@ -775,14 +761,8 @@ DB_LSN *lowlsn;
  * PUBLIC: int __env_openfiles __P((ENV *,
  * PUBLIC:     DB_LOGC *, void *, DBT *, DB_LSN *, DB_LSN *, double, int));
  */
-int __env_openfiles(env, logc, txninfo, data, open_lsn, last_lsn, nfiles, in_recovery)
-ENV *env;
-DB_LOGC *logc;
-void *txninfo;
-DBT *data;
-DB_LSN *open_lsn, *last_lsn;
-double nfiles;
-int in_recovery;
+int __env_openfiles(ENV *env, DB_LOGC *logc, void *txninfo, DBT *data, DB_LSN *open_lsn,
+    DB_LSN *last_lsn, double nfiles, int in_recovery)
 {
     DB_ENV *dbenv;
     DB_LSN lsn, tlsn;
@@ -828,9 +808,7 @@ int in_recovery;
     return (ret);
 }
 
-static int __db_log_corrupt(env, lsnp)
-ENV *env;
-DB_LSN *lsnp;
+static int __db_log_corrupt(ENV *env, DB_LSN *lsnp)
 {
     __db_errx(env, DB_STR_A("1522", "Log file corrupt at LSN: [%lu][%lu]", "%lu %lu"),
               (u_long)lsnp->file, (u_long)lsnp->offset);
@@ -842,9 +820,7 @@ DB_LSN *lsnp;
  *
  * PUBLIC: int __env_init_rec (ENV *, uint32_t);
  */
-int __env_init_rec(env, version)
-ENV *env;
-uint32_t version;
+int __env_init_rec(ENV *env, uint32_t version)
 {
     int ret;
 
@@ -928,8 +904,7 @@ err:
     return (ret);
 }
 
-static int __env_init_rec_42(env)
-ENV *env;
+static int __env_init_rec_42(ENV *env)
 {
     int ret;
 
@@ -960,8 +935,7 @@ err:
     return (ret);
 }
 
-static int __env_init_rec_43(env)
-ENV *env;
+static int __env_init_rec_43(ENV *env)
 {
     int ret;
 
@@ -978,8 +952,7 @@ err:
     return (ret);
 }
 
-static int __env_init_rec_46(env)
-ENV *env;
+static int __env_init_rec_46(ENV *env)
 {
     int ret;
 
@@ -991,8 +964,7 @@ err:
     return (ret);
 }
 
-static int __env_init_rec_47(env)
-ENV *env;
+static int __env_init_rec_47(ENV *env)
 {
     int ret;
 
@@ -1019,8 +991,7 @@ err:
     return (ret);
 }
 
-static int __env_init_rec_48(env)
-ENV *env;
+static int __env_init_rec_48(ENV *env)
 {
     int ret;
     if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __db_pg_sort_44_recover,

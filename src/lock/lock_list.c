@@ -106,10 +106,7 @@ static int __lock_sort_cmp(const void *, const void *);
  *
  * PUBLIC: int __lock_fix_list (ENV *, DBT *, uint32_t);
  */
-int __lock_fix_list(env, list_dbt, nlocks)
-ENV *env;
-DBT *list_dbt;
-uint32_t nlocks;
+int __lock_fix_list(ENV *env, DBT *list_dbt, uint32_t nlocks)
 {
     DBT *obj;
     DB_LOCK_ILOCK *lock, *plock;
@@ -215,12 +212,7 @@ not_ilock:
  * PUBLIC: int __lock_get_list __P((ENV *, DB_LOCKER *, uint32_t,
  * PUBLIC:	      db_lockmode_t, DBT *));
  */
-int __lock_get_list(env, locker, flags, lock_mode, list)
-ENV *env;
-DB_LOCKER *locker;
-uint32_t flags;
-db_lockmode_t lock_mode;
-DBT *list;
+int __lock_get_list(ENV *env, DB_LOCKER *locker, uint32_t flags, db_lockmode_t lock_mode, DBT *list)
 {
     DBT obj_dbt;
     DB_LOCK ret_lock;
@@ -285,7 +277,7 @@ err:
 }
 
 #define UINT32_CMP(A, B) ((A) == (B) ? 0 : ((A) > (B) ? 1 : -1))
-static int __lock_sort_cmp(a, b) const void *a, *b;
+static int __lock_sort_cmp(const void *a, const void *b)
 {
     const DBT *d1, *d2;
     DB_LOCK_ILOCK *l1, *l2;
@@ -312,9 +304,7 @@ static int __lock_sort_cmp(a, b) const void *a, *b;
 /*
  * PUBLIC: void __lock_list_print (ENV *, DB_MSGBUF *, DBT *);
  */
-void __lock_list_print(env, mbp, list) ENV *env;
-DB_MSGBUF *mbp;
-DBT *list;
+void __lock_list_print(ENV *env, DB_MSGBUF *mbp, DBT *list)
 {
     DB_LOCK_ILOCK *lock;
     db_pgno_t pgno;

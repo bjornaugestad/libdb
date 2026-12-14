@@ -85,8 +85,7 @@ static void tq_pool_reset()
 }
 
 /* Bump-allocate zeroed, aligned space from the pool. */
-static void *tq_alloc(len)
-size_t len;
+static void *tq_alloc(size_t len)
 {
     void *p;
 
@@ -103,7 +102,7 @@ size_t len;
  * individual element is a no-op.  It is kept as a function so the call sites
  * below still read like the originals, and so that no local goes unused.
  */
-static void tq_free(p) void *p;
+static void tq_free(void *p)
 {
     (void)p;
 }
@@ -115,8 +114,7 @@ struct sh_le {
 };
 
 /* create a string from the content of a list queue */
-char *sh_l_as_string(l)
-struct sh_lq *l;
+char *sh_l_as_string(struct sh_lq *l)
 {
     static char buf[1024];
     struct sh_le *ele = SH_LIST_FIRST(l, sh_le);
@@ -150,7 +148,7 @@ struct sh_lq *l;
 }
 
 /* init a list queue */
-struct sh_lq *sh_l_init(items) const char *items;
+struct sh_lq *sh_l_init(const char *items)
 {
     const char *c = items;
     struct sh_le *ele = NULL, *last_ele = (struct sh_le *)-1;
@@ -177,8 +175,7 @@ struct sh_lq *sh_l_init(items) const char *items;
     return (l);
 }
 
-struct sh_lq *sh_l_remove_head(l)
-struct sh_lq *l;
+struct sh_lq *sh_l_remove_head(struct sh_lq *l)
 {
     struct sh_le *ele = SH_LIST_FIRST(l, sh_le);
 
@@ -189,8 +186,7 @@ struct sh_lq *l;
     return (l);
 }
 
-struct sh_lq *sh_l_remove_tail(l)
-struct sh_lq *l;
+struct sh_lq *sh_l_remove_tail(struct sh_lq *l)
 {
     struct sh_le *ele = SH_LIST_FIRST(l, sh_le);
 
@@ -207,9 +203,7 @@ struct sh_lq *l;
     return (l);
 }
 
-struct sh_lq *sh_l_remove_item(l, item)
-struct sh_lq *l;
-const char *item;
+struct sh_lq *sh_l_remove_item(struct sh_lq *l, const char *item)
 {
     struct sh_le *ele = SH_LIST_FIRST(l, sh_le);
 
@@ -223,9 +217,7 @@ const char *item;
     return (l);
 }
 
-struct sh_lq *sh_l_insert_head(l, item)
-struct sh_lq *l;
-const char *item;
+struct sh_lq *sh_l_insert_head(struct sh_lq *l, const char *item)
 {
     struct sh_le *ele = tq_alloc(sizeof(struct sh_le));
 
@@ -235,9 +227,7 @@ const char *item;
     return (l);
 }
 
-struct sh_lq *sh_l_insert_tail(l, item)
-struct sh_lq *l;
-const char *item;
+struct sh_lq *sh_l_insert_tail(struct sh_lq *l, const char *item)
 {
     struct sh_le *ele = NULL;
     struct sh_le *last_ele = SH_LIST_FIRST(l, sh_le);
@@ -259,10 +249,7 @@ const char *item;
     return (l);
 }
 
-struct sh_lq *sh_l_insert_before(l, item, before_item)
-struct sh_lq *l;
-const char *item;
-const char *before_item;
+struct sh_lq *sh_l_insert_before(struct sh_lq *l, const char *item, const char *before_item)
 {
     struct sh_le *ele = NULL;
     struct sh_le *before_ele = SH_LIST_FIRST(l, sh_le);
@@ -280,10 +267,7 @@ const char *before_item;
     return (l);
 }
 
-struct sh_lq *sh_l_insert_after(l, item, after_item)
-struct sh_lq *l;
-const char *item;
-const char *after_item;
+struct sh_lq *sh_l_insert_after(struct sh_lq *l, const char *item, const char *after_item)
 {
     struct sh_le *ele = NULL;
     struct sh_le *after_ele = SH_LIST_FIRST(l, sh_le);
@@ -301,7 +285,7 @@ const char *after_item;
     return (l);
 }
 
-void sh_l_discard(l) struct sh_lq *l;
+void sh_l_discard(struct sh_lq *l)
 {
     struct sh_le *ele = NULL;
 
@@ -313,9 +297,7 @@ void sh_l_discard(l) struct sh_lq *l;
     tq_free(l);
 }
 
-int sh_l_verify(l, items)
-struct sh_lq *l;
-const char *items;
+int sh_l_verify(struct sh_lq *l, const char *items)
 {
     const char *c = items;
     struct sh_le *ele = NULL, *lele = NULL;
@@ -402,8 +384,7 @@ struct sh_te {
 };
 
 /* create a string from the content of a list queue */
-char *sh_t_as_string(l)
-struct sh_tq *l;
+char *sh_t_as_string(struct sh_tq *l)
 {
     static char buf[1024];
     struct sh_te *ele = SH_TAILQ_FIRST(l, sh_te);
@@ -426,7 +407,7 @@ struct sh_tq *l;
 }
 
 /* init a tail queue */
-struct sh_tq *sh_t_init(items) const char *items;
+struct sh_tq *sh_t_init(const char *items)
 {
     const char *c = items;
     struct sh_te *ele = NULL, *last_ele = (struct sh_te *)-1;
@@ -454,8 +435,7 @@ struct sh_tq *sh_t_init(items) const char *items;
     return (l);
 }
 
-struct sh_tq *sh_t_remove_head(l)
-struct sh_tq *l;
+struct sh_tq *sh_t_remove_head(struct sh_tq *l)
 {
     struct sh_te *ele = SH_TAILQ_FIRST(l, sh_te);
 
@@ -467,8 +447,7 @@ struct sh_tq *l;
     return (l);
 }
 
-struct sh_tq *sh_t_remove_tail(l)
-struct sh_tq *l;
+struct sh_tq *sh_t_remove_tail(struct sh_tq *l)
 {
     struct sh_te *ele = SH_TAILQ_FIRST(l, sh_te);
 
@@ -486,9 +465,7 @@ struct sh_tq *l;
     return (l);
 }
 
-struct sh_tq *sh_t_remove_item(l, item)
-struct sh_tq *l;
-const char *item;
+struct sh_tq *sh_t_remove_item(struct sh_tq *l, const char *item)
 {
     struct sh_te *ele = SH_TAILQ_FIRST(l, sh_te);
 
@@ -503,9 +480,7 @@ const char *item;
     return (l);
 }
 
-struct sh_tq *sh_t_insert_head(l, item)
-struct sh_tq *l;
-const char *item;
+struct sh_tq *sh_t_insert_head(struct sh_tq *l, const char *item)
 {
     struct sh_te *ele = tq_alloc(sizeof(struct sh_te));
 
@@ -515,9 +490,7 @@ const char *item;
     return (l);
 }
 
-struct sh_tq *sh_t_insert_tail(l, item)
-struct sh_tq *l;
-const char *item;
+struct sh_tq *sh_t_insert_tail(struct sh_tq *l, const char *item)
 {
     struct sh_te *ele = 0;
     ele = tq_alloc(sizeof(struct sh_te));
@@ -526,10 +499,7 @@ const char *item;
     return l;
 }
 
-struct sh_tq *sh_t_insert_before(l, item, before_item)
-struct sh_tq *l;
-const char *item;
-const char *before_item;
+struct sh_tq *sh_t_insert_before(struct sh_tq *l, const char *item, const char *before_item)
 {
     struct sh_te *ele = NULL;
     struct sh_te *before_ele = SH_TAILQ_FIRST(l, sh_te);
@@ -549,10 +519,7 @@ const char *before_item;
     return (l);
 }
 
-struct sh_tq *sh_t_insert_after(l, item, after_item)
-struct sh_tq *l;
-const char *item;
-const char *after_item;
+struct sh_tq *sh_t_insert_after(struct sh_tq *l, const char *item, const char *after_item)
 {
     struct sh_te *ele = NULL;
     struct sh_te *after_ele = SH_TAILQ_FIRST(l, sh_te);
@@ -572,7 +539,7 @@ const char *after_item;
     return (l);
 }
 
-void sh_t_discard(l) struct sh_tq *l;
+void sh_t_discard(struct sh_tq *l)
 {
     struct sh_te *ele = NULL;
 
@@ -583,9 +550,7 @@ void sh_t_discard(l) struct sh_tq *l;
     tq_free(l);
 }
 
-int sh_t_verify(l, items)
-struct sh_tq *l;
-const char *items;
+int sh_t_verify(struct sh_tq *l, const char *items)
 {
     const char *c = items, *b = NULL;
     struct sh_te *ele = NULL, *lele = NULL;
@@ -681,9 +646,7 @@ const char *items;
     return (0);
 }
 
-int sh_t_verify_TAILQ_LAST(l, items)
-struct sh_tq *l;
-const char *items;
+int sh_t_verify_TAILQ_LAST(struct sh_tq *l, const char *items)
 {
     const char *c = items;
     struct sh_te *ele = NULL;

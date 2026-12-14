@@ -20,11 +20,8 @@
  * PUBLIC:     int (*)(DB_ENV *, db_pgno_t, void *, DBT *),
  * PUBLIC:     int (*)(DB_ENV *, db_pgno_t, void *, DBT *)));
  */
-int __memp_register_pp(dbenv, ftype, pgin, pgout)
-DB_ENV *dbenv;
-int ftype;
-int (*pgin)(DB_ENV *, db_pgno_t, void *, DBT *);
-int (*pgout)(DB_ENV *, db_pgno_t, void *, DBT *);
+int __memp_register_pp(DB_ENV *dbenv, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *, DBT *),
+    int (*pgout)(DB_ENV *, db_pgno_t, void *, DBT *))
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -55,11 +52,8 @@ int (*pgout)(DB_ENV *, db_pgno_t, void *, DBT *);
  * PUBLIC:     int (*)(DB_ENV *, db_pgno_t, void *, DBT *),
  * PUBLIC:     int (*)(DB_ENV *, db_pgno_t, void *, DBT *)));
  */
-int __memp_register(env, ftype, pgin, pgout)
-ENV *env;
-int ftype;
-int (*pgin)(DB_ENV *, db_pgno_t, void *, DBT *);
-int (*pgout)(DB_ENV *, db_pgno_t, void *, DBT *);
+int __memp_register(ENV *env, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *, DBT *),
+    int (*pgout)(DB_ENV *, db_pgno_t, void *, DBT *))
 {
     DB_MPOOL *dbmp;
     DB_MPREG *mpreg;

@@ -16,10 +16,7 @@
  *
  * PUBLIC: int __mutex_alloc_pp (DB_ENV *, uint32_t, db_mutex_t *);
  */
-int __mutex_alloc_pp(dbenv, flags, indxp)
-DB_ENV *dbenv;
-uint32_t flags;
-db_mutex_t *indxp;
+int __mutex_alloc_pp(DB_ENV *dbenv, uint32_t flags, db_mutex_t *indxp)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -44,9 +41,7 @@ db_mutex_t *indxp;
  *
  * PUBLIC: int __mutex_free_pp (DB_ENV *, db_mutex_t);
  */
-int __mutex_free_pp(dbenv, indx)
-DB_ENV *dbenv;
-db_mutex_t indx;
+int __mutex_free_pp(DB_ENV *dbenv, db_mutex_t indx)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -76,9 +71,7 @@ db_mutex_t indx;
  *
  * PUBLIC: int __mutex_lock_pp (DB_ENV *, db_mutex_t);
  */
-int __mutex_lock_pp(dbenv, indx)
-DB_ENV *dbenv;
-db_mutex_t indx;
+int __mutex_lock_pp(DB_ENV *dbenv, db_mutex_t indx)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -101,9 +94,7 @@ db_mutex_t indx;
  *
  * PUBLIC: int __mutex_unlock_pp (DB_ENV *, db_mutex_t);
  */
-int __mutex_unlock_pp(dbenv, indx)
-DB_ENV *dbenv;
-db_mutex_t indx;
+int __mutex_unlock_pp(DB_ENV *dbenv, db_mutex_t indx)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -126,9 +117,7 @@ db_mutex_t indx;
  *
  * PUBLIC: int __mutex_get_align (DB_ENV *, uint32_t *);
  */
-int __mutex_get_align(dbenv, alignp)
-DB_ENV *dbenv;
-uint32_t *alignp;
+int __mutex_get_align(DB_ENV *dbenv, uint32_t *alignp)
 {
     ENV *env;
 
@@ -148,9 +137,7 @@ uint32_t *alignp;
  *
  * PUBLIC: int __mutex_set_align (DB_ENV *, uint32_t);
  */
-int __mutex_set_align(dbenv, align)
-DB_ENV *dbenv;
-uint32_t align;
+int __mutex_set_align(DB_ENV *dbenv, uint32_t align)
 {
     ENV *env;
 
@@ -176,9 +163,7 @@ uint32_t align;
  *
  * PUBLIC: int __mutex_get_increment (DB_ENV *, uint32_t *);
  */
-int __mutex_get_increment(dbenv, incrementp)
-DB_ENV *dbenv;
-uint32_t *incrementp;
+int __mutex_get_increment(DB_ENV *dbenv, uint32_t *incrementp)
 {
     /*
 	 * We don't maintain the increment in the region (it just makes
@@ -195,9 +180,7 @@ uint32_t *incrementp;
  *
  * PUBLIC: int __mutex_set_increment (DB_ENV *, uint32_t);
  */
-int __mutex_set_increment(dbenv, increment)
-DB_ENV *dbenv;
-uint32_t increment;
+int __mutex_set_increment(DB_ENV *dbenv, uint32_t increment)
 {
     ENV *env;
 
@@ -216,9 +199,7 @@ uint32_t increment;
  *
  * PUBLIC: int __mutex_get_init (DB_ENV *, uint32_t *);
  */
-int __mutex_get_init(dbenv, initp)
-DB_ENV *dbenv;
-uint32_t *initp;
+int __mutex_get_init(DB_ENV *dbenv, uint32_t *initp)
 {
     ENV *env;
 
@@ -238,9 +219,7 @@ uint32_t *initp;
  *
  * PUBLIC: int __mutex_set_init (DB_ENV *, uint32_t);
  */
-int __mutex_set_init(dbenv, init)
-DB_ENV *dbenv;
-uint32_t init;
+int __mutex_set_init(DB_ENV *dbenv, uint32_t init)
 {
     ENV *env;
 
@@ -259,9 +238,7 @@ uint32_t init;
  *
  * PUBLIC: int __mutex_get_max (DB_ENV *, uint32_t *);
  */
-int __mutex_get_max(dbenv, maxp)
-DB_ENV *dbenv;
-uint32_t *maxp;
+int __mutex_get_max(DB_ENV *dbenv, uint32_t *maxp)
 {
     ENV *env;
 
@@ -281,9 +258,7 @@ uint32_t *maxp;
  *
  * PUBLIC: int __mutex_set_max (DB_ENV *, uint32_t);
  */
-int __mutex_set_max(dbenv, max)
-DB_ENV *dbenv;
-uint32_t max;
+int __mutex_set_max(DB_ENV *dbenv, uint32_t max)
 {
     ENV *env;
 
@@ -302,9 +277,7 @@ uint32_t max;
  *
  * PUBLIC: int __mutex_get_tas_spins (DB_ENV *, uint32_t *);
  */
-int __mutex_get_tas_spins(dbenv, tas_spinsp)
-DB_ENV *dbenv;
-uint32_t *tas_spinsp;
+int __mutex_get_tas_spins(DB_ENV *dbenv, uint32_t *tas_spinsp)
 {
     ENV *env;
 
@@ -325,9 +298,7 @@ uint32_t *tas_spinsp;
  *
  * PUBLIC: int __mutex_set_tas_spins (DB_ENV *, uint32_t);
  */
-int __mutex_set_tas_spins(dbenv, tas_spins)
-DB_ENV *dbenv;
-uint32_t tas_spins;
+int __mutex_set_tas_spins(DB_ENV *dbenv, uint32_t tas_spins)
 {
     ENV *env;
 

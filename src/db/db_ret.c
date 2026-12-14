@@ -27,10 +27,7 @@
  *
  *	Returns 0 if the item is safe to read; DB_PAGE_NOTFOUND otherwise.
  */
-static int __db_ret_okitem(dbp, h, indx)
-DB *dbp;
-PAGE *h;
-uint32_t indx;
+static int __db_ret_okitem(DB *dbp, PAGE *h, uint32_t indx)
 {
     BKEYDATA *bk;
     HEAPHDR *hdr;
@@ -135,13 +132,7 @@ uint32_t indx;
  * PUBLIC: int __db_ret __P((DBC *,
  * PUBLIC:    PAGE *, uint32_t, DBT *, void **, uint32_t *));
  */
-int __db_ret(dbc, h, indx, dbt, memp, memsize)
-DBC *dbc;
-PAGE *h;
-uint32_t indx;
-DBT *dbt;
-void **memp;
-uint32_t *memsize;
+int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, DBT *dbt, void **memp, uint32_t *memsize)
 {
     BKEYDATA *bk;
     BOVERFLOW *bo;
@@ -209,13 +200,7 @@ uint32_t *memsize;
  * PUBLIC: int __db_retcopy __P((ENV *, DBT *,
  * PUBLIC:    void *, uint32_t, void **, uint32_t *));
  */
-int __db_retcopy(env, dbt, data, len, memp, memsize)
-ENV *env;
-DBT *dbt;
-void *data;
-uint32_t len;
-void **memp;
-uint32_t *memsize;
+int __db_retcopy(ENV *env, DBT *dbt, void *data, uint32_t len, void **memp, uint32_t *memsize)
 {
     int ret;
 

@@ -16,11 +16,7 @@
  *
  * PUBLIC: int __mutex_alloc (ENV *, int, uint32_t, db_mutex_t *);
  */
-int __mutex_alloc(env, alloc_id, flags, indxp)
-ENV *env;
-int alloc_id;
-uint32_t flags;
-db_mutex_t *indxp;
+int __mutex_alloc(ENV *env, int alloc_id, uint32_t flags, db_mutex_t *indxp)
 {
     /* The caller may depend on us to initialize. */
     *indxp = MUTEX_INVALID;
@@ -59,11 +55,7 @@ db_mutex_t *indxp;
  * PUBLIC: int __mutex_alloc_int
  * PUBLIC:	(ENV *, int, int, uint32_t, db_mutex_t *);
  */
-int __mutex_alloc_int(env, locksys, alloc_id, flags, indxp)
-ENV *env;
-int locksys, alloc_id;
-uint32_t flags;
-db_mutex_t *indxp;
+int __mutex_alloc_int(ENV *env, int locksys, int alloc_id, uint32_t flags, db_mutex_t *indxp)
 {
     DB_ENV *dbenv;
     DB_MUTEX *mutexp;
@@ -181,9 +173,7 @@ nomem:
  *
  * PUBLIC: int __mutex_free (ENV *, db_mutex_t *);
  */
-int __mutex_free(env, indxp)
-ENV *env;
-db_mutex_t *indxp;
+int __mutex_free(ENV *env, db_mutex_t *indxp)
 {
     /*
 	 * There is no explicit ordering in how the regions are cleaned up
@@ -243,10 +233,7 @@ db_mutex_t *indxp;
  *
  * PUBLIC: int __mutex_free_int (ENV *, int, db_mutex_t *);
  */
-int __mutex_free_int(env, locksys, indxp)
-ENV *env;
-int locksys;
-db_mutex_t *indxp;
+int __mutex_free_int(ENV *env, int locksys, db_mutex_t *indxp)
 {
     DB_MUTEX *mutexp;
     DB_MUTEXMGR *mtxmgr;
@@ -287,9 +274,7 @@ db_mutex_t *indxp;
  *
  * PUBLIC: int __mutex_refresh (ENV *, db_mutex_t);
  */
-int __mutex_refresh(env, mutex)
-ENV *env;
-db_mutex_t mutex;
+int __mutex_refresh(ENV *env, db_mutex_t mutex)
 {
     DB_MUTEX *mutexp;
     uint32_t flags;

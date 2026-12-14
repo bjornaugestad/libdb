@@ -20,7 +20,7 @@
  *
  * PUBLIC: void __os_stack (ENV *);
  */
-void __os_stack(env) ENV *env;
+void __os_stack(ENV *env)
 {
 #if defined(HAVE_BACKTRACE) && defined(HAVE_BACKTRACE_SYMBOLS)
     void *array[200];

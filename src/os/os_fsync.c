@@ -34,9 +34,7 @@ int fd;
  *
  * PUBLIC: int __os_fsync (ENV *, DB_FH *);
  */
-int __os_fsync(env, fhp)
-ENV *env;
-DB_FH *fhp;
+int __os_fsync(ENV *env, DB_FH *fhp)
 {
     DB_ENV *dbenv;
     int ret;

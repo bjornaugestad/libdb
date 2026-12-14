@@ -16,10 +16,7 @@
  *
  * PUBLIC: int __db_util_cache (DB *, uint32_t *, int *);
  */
-int __db_util_cache(dbp, cachep, resizep)
-DB *dbp;
-uint32_t *cachep;
-int *resizep;
+int __db_util_cache(DB *dbp, uint32_t *cachep, int *resizep)
 {
     uint32_t pgsize;
     int ret;

@@ -177,9 +177,7 @@ static void myerrcall(const DB_ENV *dbenv, const char *errpfx, const char *msg)
     assert((rpt->msg[rpt->msg_count++] = strdup(msg)) != NULL);
 }
 
-static int fortify(dbenv, g)
-DB_ENV *dbenv;
-struct channel_test_globals *g;
+static int fortify(DB_ENV *dbenv, struct channel_test_globals *g)
 {
     struct report *rpt;
     struct env_info *info;
@@ -198,9 +196,7 @@ struct channel_test_globals *g;
     return (0);
 }
 
-static int setup(envp1, envp2, envp3, g)
-DB_ENV **envp1, **envp2, **envp3;
-struct channel_test_globals *g;
+static int setup(DB_ENV **envp1, DB_ENV **envp2, DB_ENV **envp3, struct channel_test_globals *g)
 {
     DB_ENV *dbenv1, *dbenv2, *dbenv3;
     DB_SITE *dbsite;
@@ -300,7 +296,7 @@ err:
     return (ret);
 }
 
-static void td(dbenv) DB_ENV *dbenv;
+static void td(DB_ENV *dbenv)
 {
     struct env_info *info;
 
@@ -316,7 +312,7 @@ static void td(dbenv) DB_ENV *dbenv;
     }
 }
 
-static void clear_rpt_int(rpt) struct report *rpt;
+static void clear_rpt_int(struct report *rpt)
 {
     int i;
 
@@ -331,7 +327,7 @@ static void clear_rpt_int(rpt) struct report *rpt;
     rpt->done = 0;
 }
 
-static void clear_rpt(dbenv) DB_ENV *dbenv;
+static void clear_rpt(DB_ENV *dbenv)
 {
     struct env_info *info;
     struct report *rpt;
@@ -341,7 +337,7 @@ static void clear_rpt(dbenv) DB_ENV *dbenv;
     clear_rpt_int(rpt);
 }
 
-static int env_done(ctx) void *ctx;
+static int env_done(void *ctx)
 {
     DB_ENV *dbenv = ctx;
     struct report *rpt = get_rpt(dbenv);
@@ -349,13 +345,13 @@ static int env_done(ctx) void *ctx;
     return (rpt->done);
 }
 
-static void await_done(dbenv) DB_ENV *dbenv;
+static void await_done(DB_ENV *dbenv)
 {
     await_condition(env_done, dbenv, 60);
     assert(env_done(dbenv));
 }
 
-static int has_msgs(ctx) void *ctx;
+static int has_msgs(void *ctx)
 {
     struct msginfo *inf = ctx;
     DB_ENV *dbenv = inf->dbenv;
@@ -364,7 +360,7 @@ static int has_msgs(ctx) void *ctx;
     return (rpt->msg_count == inf->count);
 }
 
-static struct report *get_rpt(dbenv) const DB_ENV *dbenv;
+static struct report *get_rpt(const DB_ENV *dbenv)
 {
     struct env_info *info;
 
@@ -769,7 +765,7 @@ int TestChannelFeature(CuTest *ct)
     return (0);
 }
 
-static int two_done(ctx) void *ctx;
+static int two_done(void *ctx)
 {
     DB_ENV *dbenv = ctx;
     struct reports *rpts = ((struct env_info *)dbenv->app_private)->rpts;
@@ -778,9 +774,7 @@ static int two_done(ctx) void *ctx;
 }
 
 /* return 1 ("true") for a match, 0 ("false") otherwise */
-static int check_dbt_string(dbt, s)
-DBT *dbt;
-const char *s;
+static int check_dbt_string(DBT *dbt, const char *s)
 {
     if (dbt->size != strlen(s))
         return (0);
@@ -789,7 +783,7 @@ const char *s;
     return (strcmp((char *)dbt->data, s) == 0);
 }
 
-static int is_started(ctx) void *ctx;
+static int is_started(void *ctx)
 {
     DB_ENV *dbenv = ctx;
     DB_REP_STAT *st;
@@ -805,10 +799,7 @@ static int is_started(ctx) void *ctx;
     return (ans);
 }
 
-static int await_condition(pred, ctx, limit)
-PRED pred;
-void *ctx;
-long limit;
+static int await_condition(PRED pred, void *ctx, long limit)
 {
 #ifndef _WIN32
     struct timeval t;
@@ -832,9 +823,7 @@ long limit;
     return (0);
 }
 
-static void notify(dbenv, event, unused) DB_ENV *dbenv;
-uint32_t event;
-void *unused;
+static void notify(DB_ENV *dbenv, uint32_t event, void *unused)
 {
     struct channel_test_globals *g;
     struct env_info *info;
@@ -852,11 +841,7 @@ void *unused;
     }
 }
 
-static void msg_disp(dbenv, ch, request, nseg, flags) DB_ENV *dbenv;
-DB_CHANNEL *ch;
-DBT *request;
-uint32_t nseg;
-uint32_t flags;
+static void msg_disp(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg, uint32_t flags)
 {
     CuTest *ct;
     struct report *rpt = get_rpt(dbenv);
@@ -926,11 +911,7 @@ uint32_t flags;
     rpt->done = 1;
 }
 
-static void msg_disp2(dbenv, ch, request, nseg, flags) DB_ENV *dbenv;
-DB_CHANNEL *ch;
-DBT *request;
-uint32_t nseg;
-uint32_t flags;
+static void msg_disp2(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg, uint32_t flags)
 {
     CuTest *ct;
     struct report *rpt = get_rpt(dbenv);
@@ -967,11 +948,7 @@ uint32_t flags;
 }
 
 /* Test async replies to (async) messages. */
-static void msg_disp3(dbenv, ch, request, nseg, flags) DB_ENV *dbenv;
-DB_CHANNEL *ch;
-DBT *request;
-uint32_t nseg;
-uint32_t flags;
+static void msg_disp3(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg, uint32_t flags)
 {
     CuTest *ct;
     struct report *rpt = get_rpt(dbenv);
@@ -1012,11 +989,7 @@ uint32_t flags;
     rpt->ret = ret;
     rpt->done = 1;
 }
-static void msg_disp4(dbenv, ch, request, nseg, flags) DB_ENV *dbenv;
-DB_CHANNEL *ch;
-DBT *request;
-uint32_t nseg;
-uint32_t flags;
+static void msg_disp4(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg, uint32_t flags)
 {
     CuTest *ct;
     struct reports *rpts = ((struct env_info *)dbenv->app_private)->rpts;
@@ -1043,11 +1016,7 @@ uint32_t flags;
     rpt->done = 1;
 }
 
-static void msg_disp5(dbenv, ch, request, nseg, flags) DB_ENV *dbenv;
-DB_CHANNEL *ch;
-DBT *request;
-uint32_t nseg;
-uint32_t flags;
+static void msg_disp5(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg, uint32_t flags)
 {
     struct report *rpt = get_rpt(dbenv);
     DBT answer;
@@ -1073,17 +1042,17 @@ uint32_t flags;
     rpt->done = 1;
 }
 
-static void test_data_init(dbt, data) DBT *dbt;
-char *data;
+static void test_data_init(DBT *dbt, char *data)
 {
     memset(dbt, 0, sizeof(*dbt));
     dbt->data = data;
     dbt->size = (uint32_t)strlen(data) + 1;
 }
 
-static void test_zeroes(ch, dest, ct) DB_CHANNEL *ch;
-DB_ENV *dest; /* destination env handle */
-CuTest *ct;
+static void test_zeroes(
+    DB_CHANNEL *ch,
+    DB_ENV *dest, /* destination env handle */
+    CuTest *ct)
 {
     DBT resp;
     DBT rdbts[6];
@@ -1217,9 +1186,7 @@ CuTest *ct;
 /*
  * Compare, but skip over BDB error msg number at beginning of `actual'.
  */
-static int mystrcmp(actual, expected)
-char *actual;
-const char *expected;
+static int mystrcmp(char *actual, const char *expected)
 {
     char *p;
 
@@ -1230,9 +1197,7 @@ const char *expected;
     return (strcmp(p, expected));
 }
 
-static int get_avail_ports(ports, count)
-u_int *ports;
-int count;
+static int get_avail_ports(u_int *ports, int count)
 {
 /* This function is used only when replication is supported. */
 #ifdef HAVE_REPLICATION

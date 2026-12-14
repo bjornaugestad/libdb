@@ -22,10 +22,7 @@ static int __repmgr_stat(ENV *, DB_REPMGR_STAT **, uint32_t);
  *
  * PUBLIC: int __repmgr_stat_pp (DB_ENV *, DB_REPMGR_STAT **, uint32_t);
  */
-int __repmgr_stat_pp(dbenv, statp, flags)
-DB_ENV *dbenv;
-DB_REPMGR_STAT **statp;
-uint32_t flags;
+int __repmgr_stat_pp(DB_ENV *dbenv, DB_REPMGR_STAT **statp, uint32_t flags)
 {
     ENV *env;
     int ret;
@@ -44,10 +41,7 @@ uint32_t flags;
  * __repmgr_stat --
  *	ENV->repmgr_stat.
  */
-static int __repmgr_stat(env, statp, flags)
-ENV *env;
-DB_REPMGR_STAT **statp;
-uint32_t flags;
+static int __repmgr_stat(ENV *env, DB_REPMGR_STAT **statp, uint32_t flags)
 {
     DB_REP *db_rep;
     DB_REPMGR_STAT *copy, *stats;
@@ -80,9 +74,7 @@ uint32_t flags;
  *
  * PUBLIC: int __repmgr_stat_print_pp (DB_ENV *, uint32_t);
  */
-int __repmgr_stat_print_pp(dbenv, flags)
-DB_ENV *dbenv;
-uint32_t flags;
+int __repmgr_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
     ENV *env;
     int ret;
@@ -101,9 +93,7 @@ uint32_t flags;
 /*
  * PUBLIC: int __repmgr_stat_print (ENV *, uint32_t);
  */
-int __repmgr_stat_print(env, flags)
-ENV *env;
-uint32_t flags;
+int __repmgr_stat_print(ENV *env, uint32_t flags)
 {
     uint32_t orig_flags;
     int ret;
@@ -123,9 +113,7 @@ uint32_t flags;
     return (0);
 }
 
-static int __repmgr_print_stats(env, flags)
-ENV *env;
-uint32_t flags;
+static int __repmgr_print_stats(ENV *env, uint32_t flags)
 {
     DB_REPMGR_STAT *sp;
     int ret;
@@ -146,8 +134,7 @@ uint32_t flags;
     return (0);
 }
 
-static int __repmgr_print_sites(env)
-ENV *env;
+static int __repmgr_print_sites(ENV *env)
 {
     DB_REPMGR_SITE *list;
     DB_MSGBUF mb;
@@ -183,9 +170,7 @@ ENV *env;
  * __repmgr_print_all --
  *	Display debugging replication manager statistics.
  */
-static int __repmgr_print_all(env, flags)
-ENV *env;
-uint32_t flags;
+static int __repmgr_print_all(ENV *env, uint32_t flags)
 {
     return (0);
 }
@@ -213,10 +198,7 @@ uint32_t flags;
 /*
  * PUBLIC: int __repmgr_site_list (DB_ENV *, u_int *, DB_REPMGR_SITE **);
  */
-int __repmgr_site_list(dbenv, countp, listp)
-DB_ENV *dbenv;
-u_int *countp;
-DB_REPMGR_SITE **listp;
+int __repmgr_site_list(DB_ENV *dbenv, u_int *countp, DB_REPMGR_SITE **listp)
 {
     DB_REP *db_rep;
     REP *rep;

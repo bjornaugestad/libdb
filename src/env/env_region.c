@@ -27,10 +27,7 @@ static void __env_remove_file(ENV *);
  *
  * PUBLIC: int __env_attach (ENV *, uint32_t *, int, int);
  */
-int __env_attach(env, init_flagsp, create_ok, retry_ok)
-ENV *env;
-uint32_t *init_flagsp;
-int create_ok, retry_ok;
+int __env_attach(ENV *env, uint32_t *init_flagsp, int create_ok, int retry_ok)
 {
     DB_ENV *dbenv;
     REGENV rbuf, *renv;
@@ -584,8 +581,7 @@ retry: /* Close any open file handle. */
  *
  * PUBLIC: int __env_turn_on (ENV *);
  */
-int __env_turn_on(env)
-ENV *env;
+int __env_turn_on(ENV *env)
 {
     REGENV *renv;
     REGINFO *infop;
@@ -612,9 +608,7 @@ ENV *env;
  *
  * PUBLIC: int __env_turn_off (ENV *, uint32_t);
  */
-int __env_turn_off(env, flags)
-ENV *env;
-uint32_t flags;
+int __env_turn_off(ENV *env, uint32_t flags)
 {
     REGENV *renv;
     REGINFO *infop;
@@ -671,8 +665,7 @@ uint32_t flags;
  *
  * PUBLIC: void __env_panic_set (ENV *, int);
  */
-void __env_panic_set(env, on) ENV *env;
-int on;
+void __env_panic_set(ENV *env, int on)
 {
     if (env != NULL && env->reginfo != NULL)
         ((REGENV *)env->reginfo->primary)->panic = on ? 1 : 0;
@@ -684,8 +677,7 @@ int on;
  *
  * PUBLIC: int __env_ref_increment (ENV *);
  */
-int __env_ref_increment(env)
-ENV *env;
+int __env_ref_increment(ENV *env)
 {
     REGENV *renv;
     REGINFO *infop;
@@ -716,8 +708,7 @@ ENV *env;
  *
  * PUBLIC: int __env_ref_decrement (ENV *);
  */
-int __env_ref_decrement(env)
-ENV *env;
+int __env_ref_decrement(ENV *env)
 {
     REGENV *renv;
     REGINFO *infop;
@@ -753,9 +744,7 @@ ENV *env;
  *
  * PUBLIC: int __env_ref_get (DB_ENV *, uint32_t *);
  */
-int __env_ref_get(dbenv, countp)
-DB_ENV *dbenv;
-uint32_t *countp;
+int __env_ref_get(DB_ENV *dbenv, uint32_t *countp)
 {
     ENV *env;
     REGENV *renv;
@@ -774,9 +763,7 @@ uint32_t *countp;
  *
  * PUBLIC: int __env_detach (ENV *, int);
  */
-int __env_detach(env, destroy)
-ENV *env;
-int destroy;
+int __env_detach(ENV *env, int destroy)
 {
     REGENV *renv;
     REGINFO *infop;
@@ -841,8 +828,7 @@ int destroy;
  *
  * PUBLIC: int __env_remove_env (ENV *);
  */
-int __env_remove_env(env)
-ENV *env;
+int __env_remove_env(ENV *env)
 {
     DB_ENV *dbenv;
     REGENV *renv;
@@ -939,7 +925,7 @@ remfiles:
  * __env_remove_file --
  *	Discard any region files in the filesystem.
  */
-static void __env_remove_file(env) ENV *env;
+static void __env_remove_file(ENV *env)
 {
     int cnt, fcnt, lastrm, ret;
     const char *dir;
@@ -1035,10 +1021,7 @@ static void __env_remove_file(env) ENV *env;
  *
  * PUBLIC: int __env_region_attach (ENV *, REGINFO *, size_t, size_t);
  */
-int __env_region_attach(env, infop, init, max)
-ENV *env;
-REGINFO *infop;
-size_t init, max;
+int __env_region_attach(ENV *env, REGINFO *infop, size_t init, size_t max)
 {
     REGION *rp;
     int ret;
@@ -1117,9 +1100,7 @@ err: /* Discard the underlying region. */
  *
  * PUBLIC: int __env_region_share (ENV *, REGINFO *);
  */
-int __env_region_share(env, infop)
-ENV *env;
-REGINFO *infop;
+int __env_region_share(ENV *env, REGINFO *infop)
 {
     REGINFO *envinfo;
     REGION *rp;
@@ -1146,10 +1127,7 @@ REGINFO *infop;
  *
  * PUBLIC: int __env_region_detach (ENV *, REGINFO *, int);
  */
-int __env_region_detach(env, infop, destroy)
-ENV *env;
-REGINFO *infop;
-int destroy;
+int __env_region_detach(ENV *env, REGINFO *infop, int destroy)
 {
     REGION *rp;
     REGION_MEM *mem, *next;
@@ -1197,10 +1175,7 @@ int destroy;
  * __env_sys_attach --
  *	Prep and call the underlying OS attach function.
  */
-static int __env_sys_attach(env, infop, rp)
-ENV *env;
-REGINFO *infop;
-REGION *rp;
+static int __env_sys_attach(ENV *env, REGINFO *infop, REGION *rp)
 {
     int ret;
 
@@ -1295,10 +1270,7 @@ REGION *rp;
  * __env_sys_detach --
  *	Prep and call the underlying OS detach function.
  */
-static int __env_sys_detach(env, infop, destroy)
-ENV *env;
-REGINFO *infop;
-int destroy;
+static int __env_sys_detach(ENV *env, REGINFO *infop, int destroy)
 {
 
     /* If a region is private, free the memory. */
@@ -1315,10 +1287,7 @@ int destroy;
  *	Return a reference to the shared information for a REGION,
  *	optionally creating a new entry.
  */
-static int __env_des_get(env, env_infop, infop, rpp)
-ENV *env;
-REGINFO *env_infop, *infop;
-REGION **rpp;
+static int __env_des_get(ENV *env, REGINFO *env_infop, REGINFO *infop, REGION **rpp)
 {
     REGENV *renv;
     REGION *rp, *empty_slot, *first_type;

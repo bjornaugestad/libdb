@@ -55,13 +55,8 @@ static int __rep_show_progress(ENV *, const char *, int mins);
  * PUBLIC: int __rep_bulk_message __P((ENV *, REP_BULK *, REP_THROTTLE *,
  * PUBLIC:     DB_LSN *, const DBT *, uint32_t));
  */
-int __rep_bulk_message(env, bulk, repth, lsn, dbt, flags)
-ENV *env;
-REP_BULK *bulk;
-REP_THROTTLE *repth;
-DB_LSN *lsn;
-const DBT *dbt;
-uint32_t flags;
+int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *lsn, const DBT *dbt,
+    uint32_t flags)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -200,10 +195,7 @@ err:
  *
  * PUBLIC: int __rep_send_bulk (ENV *, REP_BULK *, uint32_t);
  */
-int __rep_send_bulk(env, bulkp, ctlflags)
-ENV *env;
-REP_BULK *bulkp;
-uint32_t ctlflags;
+int __rep_send_bulk(ENV *env, REP_BULK *bulkp, uint32_t ctlflags)
 {
     DBT dbt;
     DB_REP *db_rep;
@@ -254,12 +246,8 @@ uint32_t ctlflags;
  * PUBLIC: int __rep_bulk_alloc __P((ENV *, REP_BULK *, int, uintptr_t *,
  * PUBLIC:    uint32_t *, uint32_t));
  */
-int __rep_bulk_alloc(env, bulkp, eid, offp, flagsp, type)
-ENV *env;
-REP_BULK *bulkp;
-int eid;
-uintptr_t *offp;
-uint32_t *flagsp, type;
+int __rep_bulk_alloc(ENV *env, REP_BULK *bulkp, int eid, uintptr_t *offp, uint32_t *flagsp,
+    uint32_t type)
 {
     int ret;
 
@@ -286,10 +274,7 @@ uint32_t *flagsp, type;
  *
  * PUBLIC: int __rep_bulk_free (ENV *, REP_BULK *, uint32_t);
  */
-int __rep_bulk_free(env, bulkp, flags)
-ENV *env;
-REP_BULK *bulkp;
-uint32_t flags;
+int __rep_bulk_free(ENV *env, REP_BULK *bulkp, uint32_t flags)
 {
     DB_REP *db_rep;
     int ret;
@@ -311,13 +296,8 @@ uint32_t flags;
  * PUBLIC: int __rep_send_message __P((ENV *, int,
  * PUBLIC:     uint32_t, DB_LSN *, const DBT *, uint32_t, uint32_t));
  */
-int __rep_send_message(env, eid, rtype, lsnp, dbt, ctlflags, repflags)
-ENV *env;
-int eid;
-uint32_t rtype;
-DB_LSN *lsnp;
-const DBT *dbt;
-uint32_t ctlflags, repflags;
+int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DBT *dbt,
+    uint32_t ctlflags, uint32_t repflags)
 {
     DBT cdbt, scrap_dbt;
     DB_ENV *dbenv;
@@ -543,10 +523,7 @@ DB_LSN *lsnp;
  *
  * PUBLIC: int __rep_new_master (ENV *, __rep_control_args *, int);
  */
-int __rep_new_master(env, cntrl, eid)
-ENV *env;
-__rep_control_args *cntrl;
-int eid;
+int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
 {
     DBT dbt;
     DB_LOG *dblp;
@@ -857,9 +834,7 @@ newmaster_complete:
  * AUTOINIT off, return JOIN_FAILURE.  If F_DELAY is in effect, don't even
  * consider AUTOINIT yet, because they could change it before rep_sync call.
  */
-static int __rep_newmaster_empty(env, eid)
-ENV *env;
-int eid;
+static int __rep_newmaster_empty(ENV *env, int eid)
 {
     DB_REP *db_rep;
     LOG *lp;
@@ -906,8 +881,7 @@ int eid;
  *
  * PUBLIC: void __rep_elect_done (ENV *, REP *);
  */
-void __rep_elect_done(env, rep) ENV *env;
-REP *rep;
+void __rep_elect_done(ENV *env, REP *rep)
 {
     int inelect;
     db_timespec endtime;
@@ -944,9 +918,7 @@ REP *rep;
  *
  * PUBLIC: int __env_rep_enter (ENV *, int);
  */
-int __env_rep_enter(env, checklock)
-ENV *env;
-int checklock;
+int __env_rep_enter(ENV *env, int checklock)
 {
     DB_REP *db_rep;
     REGENV *renv;
@@ -1001,10 +973,7 @@ int checklock;
     return (0);
 }
 
-static int __rep_show_progress(env, which, mins)
-ENV *env;
-const char *which;
-int mins;
+static int __rep_show_progress(ENV *env, const char *which, int mins)
 {
     DB_LOG *dblp;
     LOG *lp;
@@ -1071,8 +1040,7 @@ int mins;
  *
  * PUBLIC: int __env_db_rep_exit (ENV *);
  */
-int __env_db_rep_exit(env)
-ENV *env;
+int __env_db_rep_exit(ENV *env)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1109,9 +1077,7 @@ ENV *env;
  *
  * PUBLIC: int __db_rep_enter (DB *, int, int, int);
  */
-int __db_rep_enter(dbp, checkgen, checklock, return_now)
-DB *dbp;
-int checkgen, checklock, return_now;
+int __db_rep_enter(DB *dbp, int checkgen, int checklock, int return_now)
 {
     DB_REP *db_rep;
     ENV *env;
@@ -1186,8 +1152,7 @@ int checkgen, checklock, return_now;
  *
  * PUBLIC: int __op_handle_enter (ENV *);
  */
-int __op_handle_enter(env)
-ENV *env;
+int __op_handle_enter(ENV *env)
 {
     REP *rep;
     int ret;
@@ -1215,9 +1180,7 @@ ENV *env;
  *
  * PUBLIC: int __op_rep_enter (ENV *, int, int);
  */
-int __op_rep_enter(env, local_nowait, obey_user)
-ENV *env;
-int local_nowait, obey_user;
+int __op_rep_enter(ENV *env, int local_nowait, int obey_user)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1266,8 +1229,7 @@ int local_nowait, obey_user;
  *
  * PUBLIC: int __op_rep_exit (ENV *);
  */
-int __op_rep_exit(env)
-ENV *env;
+int __op_rep_exit(ENV *env)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1294,8 +1256,7 @@ ENV *env;
  *
  * PUBLIC: int __archive_rep_enter (ENV *);
  */
-int __archive_rep_enter(env)
-ENV *env;
+int __archive_rep_enter(ENV *env)
 {
     DB_REP *db_rep;
     REGENV *renv;
@@ -1344,8 +1305,7 @@ ENV *env;
  *
  * PUBLIC: int __archive_rep_exit (ENV *);
  */
-int __archive_rep_exit(env)
-ENV *env;
+int __archive_rep_exit(ENV *env)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1370,9 +1330,7 @@ ENV *env;
  *
  * PUBLIC: int __rep_lockout_archive (ENV *, REP *);
  */
-int __rep_lockout_archive(env, rep)
-ENV *env;
-REP *rep;
+int __rep_lockout_archive(ENV *env, REP *rep)
 {
     return (__rep_lockout_int(env, rep, &rep->arch_th, 0, "arch_th", REP_LOCKOUT_ARCHIVE));
 }
@@ -1385,9 +1343,7 @@ REP *rep;
  *
  * PUBLIC: int __rep_lockout_api (ENV *, REP *);
  */
-int __rep_lockout_api(env, rep)
-ENV *env;
-REP *rep;
+int __rep_lockout_api(ENV *env, REP *rep)
 {
     int ret;
 
@@ -1410,8 +1366,7 @@ REP *rep;
  *
  * For use by repmgr (keep the module boundaries reasonably clean).
  */
-int __rep_take_apilockout(env)
-ENV *env;
+int __rep_take_apilockout(ENV *env)
 {
     REP *rep;
     int ret;
@@ -1426,8 +1381,7 @@ ENV *env;
 /*
  * PUBLIC: int __rep_clear_apilockout (ENV *);
  */
-int __rep_clear_apilockout(env)
-ENV *env;
+int __rep_clear_apilockout(ENV *env)
 {
     REP *rep;
 
@@ -1451,10 +1405,7 @@ ENV *env;
  *
  * PUBLIC: int __rep_lockout_apply (ENV *, REP *, uint32_t);
  */
-int __rep_lockout_apply(env, rep, apply_th)
-ENV *env;
-REP *rep;
-uint32_t apply_th;
+int __rep_lockout_apply(ENV *env, REP *rep, uint32_t apply_th)
 {
     return (__rep_lockout_int(env, rep, &rep->apply_th, apply_th, "apply_th", REP_LOCKOUT_APPLY));
 }
@@ -1471,10 +1422,7 @@ uint32_t apply_th;
  *
  * PUBLIC: int __rep_lockout_msg (ENV *, REP *, uint32_t);
  */
-int __rep_lockout_msg(env, rep, msg_th)
-ENV *env;
-REP *rep;
-uint32_t msg_th;
+int __rep_lockout_msg(ENV *env, REP *rep, uint32_t msg_th)
 {
     return (__rep_lockout_int(env, rep, &rep->msg_th, msg_th, "msg_th", REP_LOCKOUT_MSG));
 }
@@ -1486,12 +1434,8 @@ uint32_t msg_th;
  *	Assumes the caller holds the region mutex.
  *
  */
-static int __rep_lockout_int(env, rep, fieldp, field_val, msg, lockout_flag)
-ENV *env;
-REP *rep;
-uint32_t *fieldp;
-const char *msg;
-uint32_t field_val, lockout_flag;
+static int __rep_lockout_int(ENV *env, REP *rep, uint32_t *fieldp, uint32_t field_val,
+    const char *msg, uint32_t lockout_flag)
 {
     int ret, wait_cnt;
 
@@ -1543,11 +1487,7 @@ uint32_t field_val, lockout_flag;
  * PUBLIC: int __rep_send_throttle __P((ENV *, int, REP_THROTTLE *,
  * PUBLIC:    uint32_t, uint32_t));
  */
-int __rep_send_throttle(env, eid, repth, flags, ctlflags)
-ENV *env;
-int eid;
-REP_THROTTLE *repth;
-uint32_t ctlflags, flags;
+int __rep_send_throttle(ENV *env, int eid, REP_THROTTLE *repth, uint32_t flags, uint32_t ctlflags)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1617,8 +1557,7 @@ snd:
  *
  * PUBLIC: uint32_t __rep_msg_to_old (uint32_t, uint32_t);
  */
-uint32_t __rep_msg_to_old(version, rectype)
-uint32_t version, rectype;
+uint32_t __rep_msg_to_old(uint32_t version, uint32_t rectype)
 {
     /*
 	 * We need to convert from current message numbers to old numbers and
@@ -1814,8 +1753,7 @@ uint32_t version, rectype;
  *
  * PUBLIC: uint32_t __rep_msg_from_old (uint32_t, uint32_t);
  */
-uint32_t __rep_msg_from_old(version, rectype)
-uint32_t version, rectype;
+uint32_t __rep_msg_from_old(uint32_t version, uint32_t rectype)
 {
     /*
 	 * We need to convert from current message numbers to old numbers and
@@ -2078,11 +2016,7 @@ va_dcl
  * void functions.  The use of a mutex in __rep_print_int requires
  * a return value.
  */
-static int __rep_print_int(env, verbose, fmt, ap)
-ENV *env;
-uint32_t verbose;
-const char *fmt;
-va_list ap;
+static int __rep_print_int(ENV *env, uint32_t verbose, const char *fmt, va_list ap)
 {
     DB_MSGBUF mb;
     REP *rep;
@@ -2155,11 +2089,7 @@ va_list ap;
  * PUBLIC: void __rep_print_message
  * PUBLIC:     (ENV *, int, __rep_control_args *, char *, uint32_t);
  */
-void __rep_print_message(env, eid, rp, str, flags) ENV *env;
-int eid;
-__rep_control_args *rp;
-char *str;
-uint32_t flags;
+void __rep_print_message(ENV *env, int eid, __rep_control_args *rp, char *str, uint32_t flags)
 {
     uint32_t ctlflags, rectype, verbflag;
     char ftype[64], *home, *type;
@@ -2347,9 +2277,7 @@ uint32_t flags;
 /*
  * PUBLIC: void __rep_fire_event (ENV *, uint32_t, void *);
  */
-void __rep_fire_event(env, event, info) ENV *env;
-uint32_t event;
-void *info;
+void __rep_fire_event(ENV *env, uint32_t event, void *info)
 {
     int ret;
 
@@ -2373,8 +2301,7 @@ void *info;
  *
  * PUBLIC: void __rep_msg (const ENV *, const char *);
  */
-void __rep_msg(env, msg) const ENV *env;
-const char *msg;
+void __rep_msg(const ENV *env, const char *msg)
 {
     DB_FH *fhp;
     DB_REP *db_rep;
@@ -2420,9 +2347,7 @@ const char *msg;
  * Caller must hold rep region mutex.  In the AWAIT_LSN case, caller must also
  * hold mtx_clientdb.
  */
-int __rep_notify_threads(env, wake_reason)
-ENV *env;
-rep_waitreason_t wake_reason;
+int __rep_notify_threads(ENV *env, rep_waitreason_t wake_reason)
 {
     REP *rep;
     struct __rep_waiter *waiter;
@@ -2476,9 +2401,7 @@ out:
  *
  * PUBLIC: int __rep_check_goal (ENV *, struct rep_waitgoal *);
  */
-int __rep_check_goal(env, goal)
-ENV *env;
-struct rep_waitgoal *goal;
+int __rep_check_goal(ENV *env, struct rep_waitgoal *goal)
 {
     REP *rep;
     LOG *lp;
@@ -2544,11 +2467,7 @@ struct rep_waitgoal *goal;
  *
  * PUBLIC: int __rep_log_backup (ENV *, DB_LOGC *, DB_LSN *, uint32_t);
  */
-int __rep_log_backup(env, logc, lsn, match)
-ENV *env;
-DB_LOGC *logc;
-DB_LSN *lsn;
-uint32_t match;
+int __rep_log_backup(ENV *env, DB_LOGC *logc, DB_LSN *lsn, uint32_t match)
 {
     DBT mylog;
     uint32_t rectype;
@@ -2575,9 +2494,7 @@ uint32_t match;
  *
  * PUBLIC: int __rep_get_maxpermlsn (ENV *, DB_LSN *);
  */
-int __rep_get_maxpermlsn(env, max_perm_lsnp)
-ENV *env;
-DB_LSN *max_perm_lsnp;
+int __rep_get_maxpermlsn(ENV *env, DB_LSN *max_perm_lsnp)
 {
     DB_LOG *dblp;
     DB_REP *db_rep;
@@ -2607,8 +2524,7 @@ DB_LSN *max_perm_lsnp;
  *
  * PUBLIC: int __rep_is_internal_rep_file (char *);
  */
-int __rep_is_internal_rep_file(filename)
-char *filename;
+int __rep_is_internal_rep_file(char *filename)
 {
     return (strncmp(filename, REPFILEPREFIX, sizeof(REPFILEPREFIX) - 1) == 0 ? 1 : 0);
 }
@@ -2618,9 +2534,7 @@ char *filename;
  *
  * PUBLIC: int __rep_get_datagen (ENV *, uint32_t *);
  */
-int __rep_get_datagen(env, data_genp)
-ENV *env;
-uint32_t *data_genp;
+int __rep_get_datagen(ENV *env, uint32_t *data_genp)
 {
     DB_REP *db_rep;
     DB_TXN *txn;

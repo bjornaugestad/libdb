@@ -77,7 +77,7 @@ int __os_get_syserr()
  *
  * PUBLIC: void __os_set_errno (int);
  */
-void __os_set_errno(evalue) int evalue;
+void __os_set_errno(int evalue)
 {
     /*
 	 * This routine is called by the compatibility interfaces (DB 1.85,
@@ -96,10 +96,7 @@ void __os_set_errno(evalue) int evalue;
  *
  * PUBLIC: char *__os_strerror (int, char *, size_t);
  */
-char *__os_strerror(error, buf, len)
-int error;
-char *buf;
-size_t len;
+char *__os_strerror(int error, char *buf, size_t len)
 {
     /* No translation is needed in the POSIX layer. */
     (void)strncpy(buf, strerror(error), len - 1);
@@ -114,8 +111,7 @@ size_t len;
  *
  * PUBLIC: int __os_posix_err (int);
  */
-int __os_posix_err(error)
-int error;
+int __os_posix_err(int error)
 {
     return (error);
 }

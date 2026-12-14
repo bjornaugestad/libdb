@@ -16,10 +16,7 @@
  *
  * PUBLIC: int __os_mkdir (ENV *, const char *, int);
  */
-int __os_mkdir(env, name, mode)
-ENV *env;
-const char *name;
-int mode;
+int __os_mkdir(ENV *env, const char *name, int mode)
 {
     DB_ENV *dbenv;
     int ret;

@@ -16,9 +16,7 @@
  *
  * PUBLIC: int __db_mkpath (ENV *, const char *);
  */
-int __db_mkpath(env, name)
-ENV *env;
-const char *name;
+int __db_mkpath(ENV *env, const char *name)
 {
     size_t len;
     int ret;

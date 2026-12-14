@@ -17,10 +17,7 @@
  * PUBLIC: int __os_rename __P((ENV *,
  * PUBLIC:    const char *, const char *, uint32_t));
  */
-int __os_rename(env, oldname, newname, silent)
-ENV *env;
-const char *oldname, *newname;
-uint32_t silent;
+int __os_rename(ENV *env, const char *oldname, const char *newname, uint32_t silent)
 {
     DB_ENV *dbenv;
     int ret;

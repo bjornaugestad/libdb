@@ -61,13 +61,8 @@ static db_pgno_t __ham_init_meta(DB *, HMETA *, db_pgno_t, DB_LSN *);
  * PUBLIC: int __ham_open __P((DB *, DB_THREAD_INFO *,
  * PUBLIC:     DB_TXN *, const char * name, db_pgno_t, uint32_t));
  */
-int __ham_open(dbp, ip, txn, name, base_pgno, flags)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-const char *name;
-db_pgno_t base_pgno;
-uint32_t flags;
+int __ham_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pgno_t base_pgno,
+    uint32_t flags)
 {
     DBC *dbc;
     DBMETA *dbmeta;
@@ -135,10 +130,7 @@ err:
  *
  * PUBLIC: int __ham_metachk (DB *, const char *, HMETA *);
  */
-int __ham_metachk(dbp, name, hashm)
-DB *dbp;
-const char *name;
-HMETA *hashm;
+int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
 {
     ENV *env;
     uint32_t vers;
@@ -237,11 +229,7 @@ HMETA *hashm;
  * to be false, we'll fix it up later.  Return the initial number of buckets
  * allocated.
  */
-static db_pgno_t __ham_init_meta(dbp, meta, pgno, lsnp)
-DB *dbp;
-HMETA *meta;
-db_pgno_t pgno;
-DB_LSN *lsnp;
+static db_pgno_t __ham_init_meta(DB *dbp, HMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)
 {
 #ifdef HAVE_PARTITION
     DB_PARTITION *part;
@@ -340,12 +328,7 @@ DB_LSN *lsnp;
  * PUBLIC: int __ham_new_file __P((DB *,
  * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DB_FH *, const char *));
  */
-int __ham_new_file(dbp, ip, txn, fhp, name)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-DB_FH *fhp;
-const char *name;
+int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
 {
     DBT pdbt;
     DB_LSN lsn;
@@ -447,10 +430,7 @@ err:
  *
  * PUBLIC: int __ham_new_subdb (DB *, DB *, DB_THREAD_INFO *, DB_TXN *);
  */
-int __ham_new_subdb(mdbp, dbp, ip, txn)
-DB *mdbp, *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
+int __ham_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
 {
     DBC *dbc;
     DBMETA *mmeta;

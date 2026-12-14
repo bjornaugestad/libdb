@@ -25,9 +25,7 @@
  *
  * PUBLIC: int __db_zero_fill (ENV *, DB_FH *);
  */
-int __db_zero_fill(env, fhp)
-ENV *env;
-DB_FH *fhp;
+int __db_zero_fill(ENV *env, DB_FH *fhp)
 {
 #ifdef HAVE_FILESYSTEM_NOTZERO
     off_t stat_offset, write_offset;
@@ -98,11 +96,7 @@ err:
  * PUBLIC: int __db_zero_extend __P((ENV *,
  * PUBLIC:     DB_FH *, db_pgno_t, db_pgno_t, uint32_t));
  */
-int __db_zero_extend(env, fhp, pgno, last_pgno, pgsize)
-ENV *env;
-DB_FH *fhp;
-db_pgno_t pgno, last_pgno;
-uint32_t pgsize;
+int __db_zero_extend(ENV *env, DB_FH *fhp, db_pgno_t pgno, db_pgno_t last_pgno, uint32_t pgsize)
 {
     int ret;
     size_t nwrote;

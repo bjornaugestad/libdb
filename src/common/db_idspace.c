@@ -12,8 +12,7 @@
 
 static int __db_idcmp(const void *, const void *);
 
-static int __db_idcmp(a, b) const void *a;
-const void *b;
+static int __db_idcmp(const void *a, const void *b)
 {
     uint32_t i, j;
 
@@ -38,9 +37,7 @@ const void *b;
  *
  * PUBLIC: void __db_idspace (uint32_t *, int, uint32_t *, uint32_t *);
  */
-void __db_idspace(inuse, n, minp, maxp) uint32_t *inuse;
-int n;
-uint32_t *minp, *maxp;
+void __db_idspace(uint32_t *inuse, int n, uint32_t *minp, uint32_t *maxp)
 {
     int i, low;
     uint32_t gap, t;

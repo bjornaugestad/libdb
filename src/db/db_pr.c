@@ -51,11 +51,7 @@ void __db_loadme()
  * PUBLIC: int __db_dumptree __P((DB *, DB_TXN *,
  * PUBLIC:     char *, char *, db_pgno_t, db_pgno_t));
  */
-int __db_dumptree(dbp, txn, op, name, first, last)
-DB *dbp;
-DB_TXN *txn;
-char *op, *name;
-db_pgno_t first, last;
+int __db_dumptree(DB *dbp, DB_TXN *txn, char *op, char *name, db_pgno_t first, db_pgno_t last)
 {
     ENV *env;
     FILE *fp, *orig_fp;
@@ -147,8 +143,7 @@ const FN *__db_get_flags_fn()
  * __db_prdb --
  *	Print out the DB structure information.
  */
-static void __db_prdb(dbp, flags) DB *dbp;
-uint32_t flags;
+static void __db_prdb(DB *dbp, uint32_t flags)
 {
     BTREE *bt;
     DB_MSGBUF mb;
@@ -222,11 +217,7 @@ uint32_t flags;
  * __db_prtree --
  *	Print out the entire tree.
  */
-static int __db_prtree(dbp, txn, flags, first, last)
-DB *dbp;
-DB_TXN *txn;
-uint32_t flags;
-db_pgno_t first, last;
+static int __db_prtree(DB *dbp, DB_TXN *txn, uint32_t flags, db_pgno_t first, db_pgno_t last)
 {
     DB_MPOOLFILE *mpf;
     PAGE *h;
@@ -261,10 +252,7 @@ db_pgno_t first, last;
  *
  * PUBLIC: int __db_prnpage (DB *, DB_TXN *, db_pgno_t);
  */
-int __db_prnpage(dbp, txn, pgno)
-DB *dbp;
-DB_TXN *txn;
-db_pgno_t pgno;
+int __db_prnpage(DB *dbp, DB_TXN *txn, db_pgno_t pgno)
 {
     DB_MPOOLFILE *mpf;
     PAGE *h;
@@ -289,10 +277,7 @@ db_pgno_t pgno;
  *
  * PUBLIC: int __db_prpage (DB *, PAGE *, uint32_t);
  */
-int __db_prpage(dbp, h, flags)
-DB *dbp;
-PAGE *h;
-uint32_t flags;
+int __db_prpage(DB *dbp, PAGE *h, uint32_t flags)
 {
     DB_MSGBUF mb;
     uint32_t pagesize;
@@ -313,8 +298,7 @@ uint32_t flags;
  *
  * PUBLIC: const char * __db_lockmode_to_string (db_lockmode_t);
  */
-const char *__db_lockmode_to_string(mode)
-db_lockmode_t mode;
+const char *__db_lockmode_to_string(db_lockmode_t mode)
 {
     switch (mode) {
     case DB_LOCK_NG:
@@ -381,11 +365,7 @@ const FN *__db_get_flags_fn()
  * __db_meta --
  *	Print out common metadata information.
  */
-static void __db_meta(env, dbp, dbmeta, fn, flags) DB *dbp;
-ENV *env;
-DBMETA *dbmeta;
-FN const *fn;
-uint32_t flags;
+static void __db_meta(ENV *env, DB *dbp, DBMETA *dbmeta, FN const *fn, uint32_t flags)
 {
     DB_MPOOLFILE *mpf;
     DB_MSGBUF mb;
@@ -455,11 +435,7 @@ uint32_t flags;
  * __db_bmeta --
  *	Print out the btree meta-data page.
  */
-static int __db_bmeta(env, dbp, h, flags)
-ENV *env;
-DB *dbp;
-BTMETA *h;
-uint32_t flags;
+static int __db_bmeta(ENV *env, DB *dbp, BTMETA *h, uint32_t flags)
 {
     static const FN fn[] = {{BTM_DUP, "duplicates"},
                             {BTM_RECNO, "recno"},
@@ -485,11 +461,7 @@ uint32_t flags;
  * __db_hmeta --
  *	Print out the hash meta-data page.
  */
-static int __db_hmeta(env, dbp, h, flags)
-ENV *env;
-DB *dbp;
-HMETA *h;
-uint32_t flags;
+static int __db_hmeta(ENV *env, DB *dbp, HMETA *h, uint32_t flags)
 {
     static const FN fn[] = {{DB_HASH_DUP, "duplicates"},
                             {DB_HASH_SUBDB, "multiple-databases"},
@@ -524,11 +496,7 @@ uint32_t flags;
  * __db_qmeta --
  *	Print out the queue meta-data page.
  */
-static int __db_qmeta(env, dbp, h, flags)
-ENV *env;
-DB *dbp;
-QMETA *h;
-uint32_t flags;
+static int __db_qmeta(ENV *env, DB *dbp, QMETA *h, uint32_t flags)
 {
 
     __db_meta(env, dbp, (DBMETA *)h, NULL, flags);
@@ -546,11 +514,7 @@ uint32_t flags;
  * __db_heapmeta --
  *	Print out the heap meta-data page.
  */
-static int __db_heapmeta(env, dbp, h, flags)
-ENV *env;
-DB *dbp;
-HEAPMETA *h;
-uint32_t flags;
+static int __db_heapmeta(ENV *env, DB *dbp, HEAPMETA *h, uint32_t flags)
 {
     __db_meta(env, dbp, (DBMETA *)h, NULL, flags);
 
@@ -567,10 +531,7 @@ uint32_t flags;
  * __db_heapint --
  *	Print out the heap internal-data page.
  */
-static int __db_heapint(dbp, h, flags)
-DB *dbp;
-HEAPPG *h;
-uint32_t flags;
+static int __db_heapint(DB *dbp, HEAPPG *h, uint32_t flags)
 {
     DB_MSGBUF mb;
     ENV *env;
@@ -619,15 +580,8 @@ uint32_t flags;
  * PUBLIC: int __db_prpage_int __P((ENV *, DB_MSGBUF *,
  * PUBLIC:      DB *, char *, PAGE *, uint32_t, uint8_t *, uint32_t));
  */
-int __db_prpage_int(env, mbp, dbp, lead, h, pagesize, data, flags)
-ENV *env;
-DB_MSGBUF *mbp;
-DB *dbp;
-char *lead;
-PAGE *h;
-uint32_t pagesize;
-uint8_t *data;
-uint32_t flags;
+int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint32_t pagesize,
+    uint8_t *data, uint32_t flags)
 {
     BINTERNAL *bi;
     BKEYDATA *bk;
@@ -914,10 +868,7 @@ type_err:
  *
  * PUBLIC: void __db_prbytes (ENV *, DB_MSGBUF *, uint8_t *, uint32_t);
  */
-void __db_prbytes(env, mbp, bytes, len) ENV *env;
-DB_MSGBUF *mbp;
-uint8_t *bytes;
-uint32_t len;
+void __db_prbytes(ENV *env, DB_MSGBUF *mbp, uint8_t *bytes, uint32_t len)
 {
     uint8_t *p;
     uint32_t i, not_printable;
@@ -968,9 +919,7 @@ uint32_t len;
  * __db_proff --
  *	Print out an off-page element.
  */
-static void __db_proff(env, mbp, vp) ENV *env;
-DB_MSGBUF *mbp;
-void *vp;
+static void __db_proff(ENV *env, DB_MSGBUF *mbp, void *vp)
 {
     BOVERFLOW *bo;
 
@@ -997,11 +946,8 @@ void *vp;
  * PUBLIC: void __db_prflags __P((ENV *, DB_MSGBUF *,
  * PUBLIC:     uint32_t, const FN *, const char *, const char *));
  */
-void __db_prflags(env, mbp, flags, fn, prefix, suffix) ENV *env;
-DB_MSGBUF *mbp;
-uint32_t flags;
-FN const *fn;
-const char *prefix, *suffix;
+void __db_prflags(ENV *env, DB_MSGBUF *mbp, uint32_t flags, FN const *fn, const char *prefix,
+    const char *suffix)
 {
     DB_MSGBUF mb;
     const FN *fnp;
@@ -1045,9 +991,7 @@ const char *prefix, *suffix;
  *
  * PUBLIC: int __db_name_to_val (FN const *, char *);
  */
-int __db_name_to_val(strtable, s)
-FN const *strtable;
-char *s;
+int __db_name_to_val(FN const *strtable, char *s)
 {
     if (s != NULL) {
         do {
@@ -1063,8 +1007,7 @@ char *s;
  *	Return the name of the specified page type.
  * PUBLIC: const char *__db_pagetype_to_string (uint32_t);
  */
-const char *__db_pagetype_to_string(type)
-uint32_t type;
+const char *__db_pagetype_to_string(uint32_t type)
 {
     char *s;
 
@@ -1132,12 +1075,8 @@ uint32_t type;
  * PUBLIC: int __db_dump_pp __P((DB *, const char *,
  * PUBLIC:     int (*)(void *, const void *), void *, int, int));
  */
-int __db_dump_pp(dbp, subname, callback, handle, pflag, keyflag)
-DB *dbp;
-const char *subname;
-int (*callback)(void *, const void *);
-void *handle;
-int pflag, keyflag;
+int __db_dump_pp(DB *dbp, const char *subname, int (*callback)(void *, const void *), void *handle,
+    int pflag, int keyflag)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -1174,12 +1113,8 @@ err:
  * PUBLIC: int __db_dump __P((DB *, const char *,
  * PUBLIC:     int (*)(void *, const void *), void *, int, int));
  */
-int __db_dump(dbp, subname, callback, handle, pflag, keyflag)
-DB *dbp;
-const char *subname;
-int (*callback)(void *, const void *);
-void *handle;
-int pflag, keyflag;
+int __db_dump(DB *dbp, const char *subname, int (*callback)(void *, const void *), void *handle,
+    int pflag, int keyflag)
 {
     DBC *dbcp;
     DBT key, data;
@@ -1278,14 +1213,8 @@ err:
  * PUBLIC: int __db_prdbt __P((DBT *, int, const char *, void *,
  * PUBLIC:     int (*)(void *, const void *), int, int));
  */
-int __db_prdbt(dbtp, checkprint, prefix, handle, callback, is_recno, is_heap)
-DBT *dbtp;
-int checkprint;
-const char *prefix;
-void *handle;
-int (*callback)(void *, const void *);
-int is_recno;
-int is_heap;
+int __db_prdbt(DBT *dbtp, int checkprint, const char *prefix, void *handle,
+    int (*callback)(void *, const void *), int is_recno, int is_heap)
 {
     static const u_char hex[] = "0123456789abcdef";
     db_recno_t recno;
@@ -1378,14 +1307,8 @@ int is_heap;
  * PUBLIC: int	__db_prheader __P((DB *, const char *, int, int, void *,
  * PUBLIC:     int (*)(void *, const void *), VRFY_DBINFO *, db_pgno_t));
  */
-int __db_prheader(dbp, subname, pflag, keyflag, handle, callback, vdp, meta_pgno)
-DB *dbp;
-const char *subname;
-int pflag, keyflag;
-void *handle;
-int (*callback)(void *, const void *);
-VRFY_DBINFO *vdp;
-db_pgno_t meta_pgno;
+int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *handle,
+    int (*callback)(void *, const void *), VRFY_DBINFO *vdp, db_pgno_t meta_pgno)
 {
     DBT dbt;
     DBTYPE dbtype;
@@ -1763,8 +1686,7 @@ err:
  *
  * PUBLIC: int __db_prfooter (void *, int (*)(void *, const void *));
  */
-int __db_prfooter(handle, callback) void *handle;
-int (*callback)(void *, const void *);
+int __db_prfooter(void *handle, int (*callback)(void *, const void *))
 {
     return (callback(handle, "DATA=END\n"));
 }
@@ -1775,8 +1697,7 @@ int (*callback)(void *, const void *);
  *
  * PUBLIC: int  __db_pr_callback (void *, const void *);
  */
-int __db_pr_callback(handle, str_arg) void *handle;
-const void *str_arg;
+int __db_pr_callback(void *handle, const void *str_arg)
 {
     char *str;
     FILE *f;
@@ -1796,8 +1717,7 @@ const void *str_arg;
  *
  * PUBLIC: const char * __db_dbtype_to_string (DBTYPE);
  */
-const char *__db_dbtype_to_string(type)
-DBTYPE type;
+const char *__db_dbtype_to_string(DBTYPE type)
 {
     switch (type) {
     case DB_BTREE:

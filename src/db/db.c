@@ -73,14 +73,8 @@ static int __qam_testdocopy(DB *, const char *);
  * PUBLIC: int __db_master_open __P((DB *, DB_THREAD_INFO *,
  * PUBLIC:     DB_TXN *, const char *, uint32_t, int, DB **));
  */
-int __db_master_open(subdbp, ip, txn, name, flags, mode, dbpp)
-DB *subdbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-const char *name;
-uint32_t flags;
-int mode;
-DB **dbpp;
+int __db_master_open(DB *subdbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, uint32_t flags,
+    int mode, DB **dbpp)
 {
     DB *dbp;
     int ret;
@@ -148,15 +142,8 @@ err:
  * PUBLIC: int __db_master_update __P((DB *, DB *, DB_THREAD_INFO *, DB_TXN *,
  * PUBLIC:      const char *, DBTYPE, mu_action, const char *, uint32_t));
  */
-int __db_master_update(mdbp, sdbp, ip, txn, subdb, type, action, newname, flags)
-DB *mdbp, *sdbp;
-DB_TXN *txn;
-DB_THREAD_INFO *ip;
-const char *subdb;
-DBTYPE type;
-mu_action action;
-const char *newname;
-uint32_t flags;
+int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *subdb,
+    DBTYPE type, mu_action action, const char *newname, uint32_t flags)
 {
     DBC *dbc, *ndbc;
     DBT key, data, ndata;
@@ -392,11 +379,7 @@ done: /*
  * PUBLIC: int __env_dbreg_setup __P((DB *,
  * PUBLIC:      DB_TXN *, const char *, const char *, uint32_t));
  */
-int __env_dbreg_setup(dbp, txn, fname, dname, id)
-DB *dbp;
-DB_TXN *txn;
-const char *fname, *dname;
-uint32_t id;
+int __env_dbreg_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint32_t id)
 {
     ENV *env;
     int ret;
@@ -433,11 +416,8 @@ uint32_t id;
  * PUBLIC: int __env_setup __P((DB *,
  * PUBLIC:     DB_TXN *, const char *, const char *, uint32_t, uint32_t));
  */
-int __env_setup(dbp, txn, fname, dname, id, flags)
-DB *dbp;
-DB_TXN *txn;
-const char *fname, *dname;
-uint32_t id, flags;
+int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint32_t id,
+    uint32_t flags)
 {
     DB *ldbp;
     DB_ENV *dbenv;
@@ -567,10 +547,7 @@ uint32_t id, flags;
  *
  * PUBLIC: int __env_mpool (DB *, const char *, uint32_t);
  */
-int __env_mpool(dbp, fname, flags)
-DB *dbp;
-const char *fname;
-uint32_t flags;
+int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
 {
     DBT pgcookie;
     DB_MPOOLFILE *mpf;
@@ -722,10 +699,7 @@ uint32_t flags;
  *
  * PUBLIC: int __db_close (DB *, DB_TXN *, uint32_t);
  */
-int __db_close(dbp, txn, flags)
-DB *dbp;
-DB_TXN *txn;
-uint32_t flags;
+int __db_close(DB *dbp, DB_TXN *txn, uint32_t flags)
 {
     ENV *env;
     int db_ref, deferred_close, ret, t_ret;
@@ -780,11 +754,7 @@ uint32_t flags;
  *
  * PUBLIC: int __db_refresh (DB *, DB_TXN *, uint32_t, int *, int);
  */
-int __db_refresh(dbp, txn, flags, deferred_closep, reuse)
-DB *dbp;
-DB_TXN *txn;
-uint32_t flags;
-int *deferred_closep, reuse;
+int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int reuse)
 {
     DB *sdbp;
     DBC *dbc;
@@ -1199,8 +1169,7 @@ never_opened:
  * __db_disassociate --
  *	Destroy the association between a given secondary and its primary.
  */
-static int __db_disassociate(sdbp)
-DB *sdbp;
+static int __db_disassociate(DB *sdbp)
 {
     DBC *dbc;
     uint32_t cq_i;
@@ -1238,8 +1207,7 @@ DB *sdbp;
  * __db_disassociate_foreign --
  *     Destroy the association between a given secondary and its foreign.
  */
-static int __db_disassociate_foreign(sdbp)
-DB *sdbp;
+static int __db_disassociate_foreign(DB *sdbp)
 {
     DB *fdbp;
     DB_FOREIGN_INFO *f_info, *tmp;
@@ -1271,12 +1239,7 @@ DB *sdbp;
  *
  * PUBLIC: int __db_log_page (DB *, DB_TXN *, DB_LSN *, db_pgno_t, PAGE *);
  */
-int __db_log_page(dbp, txn, lsn, pgno, page)
-DB *dbp;
-DB_TXN *txn;
-DB_LSN *lsn;
-db_pgno_t pgno;
-PAGE *page;
+int __db_log_page(DB *dbp, DB_TXN *txn, DB_LSN *lsn, db_pgno_t pgno, PAGE *page)
 {
     DBT page_dbt;
     DB_LSN new_lsn;
@@ -1307,14 +1270,9 @@ PAGE *page;
  * PUBLIC:      uint32_t *, db_pgno_t, uint32_t, void *)),
  * PUBLIC:      uint32_t *, db_pgno_t, uint32_t, void *));
  */
-int __db_walk_cursors(dbp, my_dbc, func, countp, pgno, indx, args)
-DB *dbp;
-DBC *my_dbc;
-int(*func) __P((DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *));
-uint32_t *countp;
-db_pgno_t pgno;
-uint32_t indx;
-void *args;
+int __db_walk_cursors(DB *dbp, DBC *my_dbc,
+    int (*func)(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *), uint32_t *countp,
+    db_pgno_t pgno, uint32_t indx, void *args)
 {
     ENV *env;
     DB *ldbp;
@@ -1407,11 +1365,7 @@ loop:
 #undef MAX_INT_TO_HEX
 #define MAX_INT_TO_HEX 8
 
-int __db_backup_name(env, name, txn, backup)
-ENV *env;
-const char *name;
-DB_TXN *txn;
-char **backup;
+int __db_backup_name(ENV *env, const char *name, DB_TXN *txn, char **backup)
 {
     uint32_t id;
     size_t len;

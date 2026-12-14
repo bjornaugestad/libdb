@@ -16,9 +16,7 @@
  *
  * PUBLIC: void __os_id (DB_ENV *, pid_t *, db_threadid_t*);
  */
-void __os_id(dbenv, pidp, tidp) DB_ENV *dbenv;
-pid_t *pidp;
-db_threadid_t *tidp;
+void __os_id(DB_ENV *dbenv, pid_t *pidp, db_threadid_t *tidp)
 {
     /*
 	 * We can't depend on dbenv not being NULL, this routine is called

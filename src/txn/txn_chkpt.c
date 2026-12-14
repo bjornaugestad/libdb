@@ -57,9 +57,7 @@
  * PUBLIC: int __txn_checkpoint_pp
  * PUBLIC:     (DB_ENV *, uint32_t, uint32_t, uint32_t);
  */
-int __txn_checkpoint_pp(dbenv, kbytes, minutes, flags)
-DB_ENV *dbenv;
-uint32_t kbytes, minutes, flags;
+int __txn_checkpoint_pp(DB_ENV *dbenv, uint32_t kbytes, uint32_t minutes, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -94,9 +92,7 @@ uint32_t kbytes, minutes, flags;
  * PUBLIC: int __txn_checkpoint
  * PUBLIC:	(ENV *, uint32_t, uint32_t, uint32_t);
  */
-int __txn_checkpoint(env, kbytes, minutes, flags)
-ENV *env;
-uint32_t kbytes, minutes, flags;
+int __txn_checkpoint(ENV *env, uint32_t kbytes, uint32_t minutes, uint32_t flags)
 {
     DB_LOG *dblp;
     DB_LSN ckp_lsn, last_ckp, msg_lsn;
@@ -389,9 +385,7 @@ err:
  *
  * PUBLIC: int __txn_getactive (ENV *, DB_LSN *);
  */
-int __txn_getactive(env, lsnp)
-ENV *env;
-DB_LSN *lsnp;
+int __txn_getactive(ENV *env, DB_LSN *lsnp)
 {
     DB_TXNMGR *mgr;
     DB_TXNREGION *region;
@@ -434,9 +428,7 @@ DB_LSN *lsnp;
  *
  * PUBLIC: int __txn_getckp (ENV *, DB_LSN *);
  */
-int __txn_getckp(env, lsnp)
-ENV *env;
-DB_LSN *lsnp;
+int __txn_getckp(ENV *env, DB_LSN *lsnp)
 {
     DB_LSN lsn;
     DB_TXNMGR *mgr;
@@ -464,9 +456,7 @@ DB_LSN *lsnp;
  *
  * PUBLIC: int __txn_updateckp (ENV *, DB_LSN *);
  */
-int __txn_updateckp(env, lsnp)
-ENV *env;
-DB_LSN *lsnp;
+int __txn_updateckp(ENV *env, DB_LSN *lsnp)
 {
     DB_TXNMGR *mgr;
     DB_TXNREGION *region;

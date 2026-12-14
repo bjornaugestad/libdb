@@ -63,13 +63,13 @@ static int __db_txnlist_find_internal __P((ENV *, DB_TXNHEAD *, db_txnlist_type,
  * PUBLIC: int __db_dispatch __P((ENV *,
  * PUBLIC:     DB_DISTAB *, DBT *, DB_LSN *, db_recops, void *));
  */
-int __db_dispatch(env, dtab, db, lsnp, redo, params)
-ENV *env; /* The environment. */
-DB_DISTAB *dtab;
-DBT *db;        /* The log record upon which to dispatch. */
-DB_LSN *lsnp;   /* The lsn of the record being dispatched. */
-db_recops redo; /* Redo this op (or undo it). */
-void *params;
+int __db_dispatch(
+    ENV *env, /* The environment. */
+    DB_DISTAB *dtab,
+    DBT *db, /* The log record upon which to dispatch. */
+    DB_LSN *lsnp, /* The lsn of the record being dispatched. */
+    db_recops redo, /* Redo this op (or undo it). */
+    void *params)
 {
     DB_ENV *dbenv;
     DB_TXNHEAD *info; /* Transaction list. */
@@ -313,11 +313,8 @@ void *params;
  * PUBLIC: int __db_add_recovery __P((DB_ENV *, DB_DISTAB *,
  * PUBLIC:   int (*)(DB_ENV *, DBT *, DB_LSN *, db_recops), uint32_t));
  */
-int __db_add_recovery(dbenv, dtab, func, ndx)
-DB_ENV *dbenv;
-DB_DISTAB *dtab;
-int (*func)(DB_ENV *, DBT *, DB_LSN *, db_recops);
-uint32_t ndx;
+int __db_add_recovery(DB_ENV *dbenv, DB_DISTAB *dtab,
+    int (*func)(DB_ENV *, DBT *, DB_LSN *, db_recops), uint32_t ndx)
 {
     size_t i, nsize;
     int ret;
@@ -357,11 +354,8 @@ uint32_t ndx;
  * PUBLIC: int __db_add_recovery_int __P((ENV *, DB_DISTAB *,
  * PUBLIC:   int (*)(ENV *, DBT *, DB_LSN *, db_recops, void *), uint32_t));
  */
-int __db_add_recovery_int(env, dtab, func, ndx)
-ENV *env;
-DB_DISTAB *dtab;
-int (*func)(ENV *, DBT *, DB_LSN *, db_recops, void *);
-uint32_t ndx;
+int __db_add_recovery_int(ENV *env, DB_DISTAB *dtab,
+    int (*func)(ENV *, DBT *, DB_LSN *, db_recops, void *), uint32_t ndx)
 {
     size_t i, nsize;
     int ret;
@@ -395,12 +389,8 @@ uint32_t ndx;
  * PUBLIC: int __db_txnlist_init __P((ENV *, DB_THREAD_INFO *,
  * PUBLIC:     uint32_t, uint32_t, DB_LSN *, DB_TXNHEAD **));
  */
-int __db_txnlist_init(env, ip, low_txn, hi_txn, trunc_lsn, retp)
-ENV *env;
-DB_THREAD_INFO *ip;
-uint32_t low_txn, hi_txn;
-DB_LSN *trunc_lsn;
-DB_TXNHEAD **retp;
+int __db_txnlist_init(ENV *env, DB_THREAD_INFO *ip, uint32_t low_txn, uint32_t hi_txn,
+    DB_LSN *trunc_lsn, DB_TXNHEAD **retp)
 {
     DB_TXNHEAD *headp;
     uint32_t size, tmp;
@@ -482,11 +472,7 @@ DB_TXNHEAD **retp;
  * PUBLIC: int __db_txnlist_add __P((ENV *,
  * PUBLIC:     DB_TXNHEAD *, uint32_t, uint32_t, DB_LSN *));
  */
-int __db_txnlist_add(env, hp, txnid, status, lsn)
-ENV *env;
-DB_TXNHEAD *hp;
-uint32_t txnid, status;
-DB_LSN *lsn;
+int __db_txnlist_add(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t status, DB_LSN *lsn)
 {
     DB_TXNLIST *elp;
     int ret;
@@ -517,10 +503,7 @@ DB_LSN *lsn;
  *
  * PUBLIC: int __db_txnlist_remove (ENV *, DB_TXNHEAD *, uint32_t);
  */
-int __db_txnlist_remove(env, hp, txnid)
-ENV *env;
-DB_TXNHEAD *hp;
-uint32_t txnid;
+int __db_txnlist_remove(ENV *env, DB_TXNHEAD *hp, uint32_t txnid)
 {
     DB_TXNLIST *entry;
     uint32_t status;
@@ -538,9 +521,7 @@ uint32_t txnid;
  *
  * PUBLIC: void __db_txnlist_ckp (ENV *, DB_TXNHEAD *, DB_LSN *);
  */
-void __db_txnlist_ckp(env, hp, ckp_lsn) ENV *env;
-DB_TXNHEAD *hp;
-DB_LSN *ckp_lsn;
+void __db_txnlist_ckp(ENV *env, DB_TXNHEAD *hp, DB_LSN *ckp_lsn)
 {
     if (IS_ZERO_LSN(hp->ckplsn) && !IS_ZERO_LSN(hp->maxlsn) &&
         LOG_COMPARE(&hp->maxlsn, ckp_lsn) >= 0)
@@ -553,8 +534,7 @@ DB_LSN *ckp_lsn;
  *
  * PUBLIC: void __db_txnlist_end (ENV *, DB_TXNHEAD *);
  */
-void __db_txnlist_end(env, hp) ENV *env;
-DB_TXNHEAD *hp;
+void __db_txnlist_end(ENV *env, DB_TXNHEAD *hp)
 {
     uint32_t i;
     DB_TXNLIST *p;
@@ -597,10 +577,7 @@ DB_TXNHEAD *hp;
  * PUBLIC: int __db_txnlist_find __P((ENV *,
  * PUBLIC:     DB_TXNHEAD *, uint32_t, uint32_t *));
  */
-int __db_txnlist_find(env, hp, txnid, statusp)
-ENV *env;
-DB_TXNHEAD *hp;
-uint32_t txnid, *statusp;
+int __db_txnlist_find(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t *statusp)
 {
     DB_TXNLIST *entry;
 
@@ -618,13 +595,8 @@ uint32_t txnid, *statusp;
  * PUBLIC: int __db_txnlist_update __P((ENV *, DB_TXNHEAD *,
  * PUBLIC:     uint32_t, uint32_t, DB_LSN *, uint32_t *, int));
  */
-int __db_txnlist_update(env, hp, txnid, status, lsn, ret_status, add_ok)
-ENV *env;
-DB_TXNHEAD *hp;
-uint32_t txnid, status;
-DB_LSN *lsn;
-uint32_t *ret_status;
-int add_ok;
+int __db_txnlist_update(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t status, DB_LSN *lsn,
+    uint32_t *ret_status, int add_ok)
 {
     DB_TXNLIST *elp;
     int ret;
@@ -659,14 +631,8 @@ int add_ok;
  *	item is found, we return the status.  Currently we always call this
  *	with an initialized list pointer but checking for NULL keeps it general.
  */
-static int __db_txnlist_find_internal(env, hp, type, txnid, txnlistp, del, statusp)
-ENV *env;
-DB_TXNHEAD *hp;
-db_txnlist_type type;
-uint32_t txnid;
-DB_TXNLIST **txnlistp;
-int del;
-uint32_t *statusp;
+static int __db_txnlist_find_internal(ENV *env, DB_TXNHEAD *hp, db_txnlist_type type,
+    uint32_t txnid, DB_TXNLIST **txnlistp, int del, uint32_t *statusp)
 {
     struct __db_headlink *head;
     DB_TXNLIST *p;
@@ -730,11 +696,7 @@ uint32_t *statusp;
  * PUBLIC: int __db_txnlist_gen __P((ENV *,
  * PUBLIC:       DB_TXNHEAD *, int, uint32_t, uint32_t));
  */
-int __db_txnlist_gen(env, hp, incr, min, max)
-ENV *env;
-DB_TXNHEAD *hp;
-int incr;
-uint32_t min, max;
+int __db_txnlist_gen(ENV *env, DB_TXNHEAD *hp, int incr, uint32_t min, uint32_t max)
 {
     int ret;
 
@@ -775,10 +737,7 @@ uint32_t min, max;
  *
  * PUBLIC: int __db_txnlist_lsnadd (ENV *, DB_TXNHEAD *, DB_LSN *);
  */
-int __db_txnlist_lsnadd(env, hp, lsnp)
-ENV *env;
-DB_TXNHEAD *hp;
-DB_LSN *lsnp;
+int __db_txnlist_lsnadd(ENV *env, DB_TXNHEAD *hp, DB_LSN *lsnp)
 {
     DB_TXNLIST *elp;
     int ret;
@@ -816,11 +775,7 @@ DB_LSN *lsnp;
  * PUBLIC:     DB_TXNHEAD *, DB_LSN *, uint32_t));
  *	Get the lsn saved from a txn_child record.
  */
-int __db_txnlist_lsnget(env, hp, lsnp, flags)
-ENV *env;
-DB_TXNHEAD *hp;
-DB_LSN *lsnp;
-uint32_t flags;
+int __db_txnlist_lsnget(ENV *env, DB_TXNHEAD *hp, DB_LSN *lsnp, uint32_t flags)
 {
     DB_TXNLIST *elp;
 
@@ -844,10 +799,7 @@ uint32_t flags;
  *
  * PUBLIC: int __db_txnlist_lsninit (ENV *, DB_TXNHEAD *, DB_LSN *);
  */
-int __db_txnlist_lsninit(env, hp, lsnp)
-ENV *env;
-DB_TXNHEAD *hp;
-DB_LSN *lsnp;
+int __db_txnlist_lsninit(ENV *env, DB_TXNHEAD *hp, DB_LSN *lsnp)
 {
     DB_TXNLIST *elp;
     int ret;
@@ -879,7 +831,7 @@ err:
  *
  * PUBLIC: void __db_txnlist_print (DB_TXNHEAD *);
  */
-void __db_txnlist_print(hp) DB_TXNHEAD *hp;
+void __db_txnlist_print(DB_TXNHEAD *hp)
 {
     DB_TXNLIST *p;
     uint32_t i;

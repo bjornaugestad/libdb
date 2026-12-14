@@ -28,10 +28,7 @@ static int __lock_stat(ENV *, DB_LOCK_STAT **, uint32_t);
  *
  * PUBLIC: int __lock_stat_pp (DB_ENV *, DB_LOCK_STAT **, uint32_t);
  */
-int __lock_stat_pp(dbenv, statp, flags)
-DB_ENV *dbenv;
-DB_LOCK_STAT **statp;
-uint32_t flags;
+int __lock_stat_pp(DB_ENV *dbenv, DB_LOCK_STAT **statp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -54,10 +51,7 @@ uint32_t flags;
  * __lock_stat --
  *	ENV->lock_stat.
  */
-static int __lock_stat(env, statp, flags)
-ENV *env;
-DB_LOCK_STAT **statp;
-uint32_t flags;
+static int __lock_stat(ENV *env, DB_LOCK_STAT **statp, uint32_t flags)
 {
     DB_LOCKREGION *region;
     DB_LOCKTAB *lt;
@@ -205,9 +199,7 @@ uint32_t flags;
  *
  * PUBLIC: int __lock_stat_print_pp (DB_ENV *, uint32_t);
  */
-int __lock_stat_print_pp(dbenv, flags)
-DB_ENV *dbenv;
-uint32_t flags;
+int __lock_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -236,9 +228,7 @@ uint32_t flags;
  *
  * PUBLIC: int  __lock_stat_print (ENV *, uint32_t);
  */
-int __lock_stat_print(env, flags)
-ENV *env;
-uint32_t flags;
+int __lock_stat_print(ENV *env, uint32_t flags)
 {
     uint32_t orig_flags;
     int ret;
@@ -263,9 +253,7 @@ uint32_t flags;
  * __lock_print_stats --
  *	Display default lock region statistics.
  */
-static int __lock_print_stats(env, flags)
-ENV *env;
-uint32_t flags;
+static int __lock_print_stats(ENV *env, uint32_t flags)
 {
     DB_LOCK_STAT *sp;
     int ret;
@@ -418,9 +406,7 @@ uint32_t flags;
  * __lock_print_all --
  *	Display debugging lock region statistics.
  */
-static int __lock_print_all(env, flags)
-ENV *env;
-uint32_t flags;
+static int __lock_print_all(ENV *env, uint32_t flags)
 {
     DB_LOCKER *lip;
     DB_LOCKOBJ *op;
@@ -523,11 +509,7 @@ uint32_t flags;
     return (0);
 }
 
-static int __lock_dump_locker(env, mbp, lt, lip)
-ENV *env;
-DB_MSGBUF *mbp;
-DB_LOCKTAB *lt;
-DB_LOCKER *lip;
+static int __lock_dump_locker(ENV *env, DB_MSGBUF *mbp, DB_LOCKTAB *lt, DB_LOCKER *lip)
 {
     DB_LOCKREGION *lrp;
     struct __db_lock *lp;
@@ -589,11 +571,11 @@ retry:
     return (0);
 }
 
-static int __lock_dump_object(lt, mbp, op, fl_locked)
-DB_LOCKTAB *lt;
-DB_MSGBUF *mbp;
-DB_LOCKOBJ *op;
-int fl_locked; /* Caller already holds mtx_filelist. */
+static int __lock_dump_object(
+    DB_LOCKTAB *lt,
+    DB_MSGBUF *mbp,
+    DB_LOCKOBJ *op,
+    int fl_locked) /* Caller already holds mtx_filelist. */
 {
     struct __db_lock *lp;
 
@@ -614,7 +596,7 @@ int fl_locked; /* Caller already holds mtx_filelist. */
 /*
  * __lock_print_header --
  */
-static void __lock_print_header(env) ENV *env;
+static void __lock_print_header(ENV *env)
 {
     __db_msg(env, "%-8s %-10s%-4s %-7s %s", "Locker", "Mode", "Count", "Status",
              "----------------- Object ---------------");
@@ -627,10 +609,7 @@ static void __lock_print_header(env) ENV *env;
  * PUBLIC: void __lock_printlock
  * PUBLIC:     (DB_LOCKTAB *, DB_MSGBUF *mbp, struct __db_lock *, int);
  */
-void __lock_printlock(lt, mbp, lp, ispgno) DB_LOCKTAB *lt;
-DB_MSGBUF *mbp;
-struct __db_lock *lp;
-int ispgno;
+void __lock_printlock(DB_LOCKTAB *lt, DB_MSGBUF *mbp, struct __db_lock *lp, int ispgno)
 {
     __lock_printlock_fl(lt, mbp, lp, ispgno, 0);
 }
@@ -654,11 +633,8 @@ int ispgno;
  * PUBLIC: void __lock_printlock_fl
  * PUBLIC:     (DB_LOCKTAB *, DB_MSGBUF *mbp, struct __db_lock *, int, int);
  */
-void __lock_printlock_fl(lt, mbp, lp, ispgno, fl_locked) DB_LOCKTAB *lt;
-DB_MSGBUF *mbp;
-struct __db_lock *lp;
-int ispgno;
-int fl_locked;
+void __lock_printlock_fl(DB_LOCKTAB *lt, DB_MSGBUF *mbp, struct __db_lock *lp, int ispgno,
+    int fl_locked)
 {
     DB_LOCKOBJ *lockobj;
     DB_MSGBUF mb;

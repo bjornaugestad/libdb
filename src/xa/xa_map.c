@@ -23,9 +23,7 @@
  *
  * PUBLIC: int __db_rmid_to_env (int, ENV **);
  */
-int __db_rmid_to_env(rmid, envp)
-int rmid;
-ENV **envp;
+int __db_rmid_to_env(int rmid, ENV **envp)
 {
     ENV *env;
 
@@ -57,10 +55,7 @@ ENV **envp;
  *
  * PUBLIC: int __db_xid_to_txn (ENV *, XID *, TXN_DETAIL **);
  */
-int __db_xid_to_txn(env, xid, tdp)
-ENV *env;
-XID *xid;
-TXN_DETAIL **tdp;
+int __db_xid_to_txn(ENV *env, XID *xid, TXN_DETAIL **tdp)
 {
     DB_TXNMGR *mgr;
     DB_TXNREGION *region;
@@ -94,8 +89,7 @@ TXN_DETAIL **tdp;
  *
  * PUBLIC: void __db_map_rmid (int, ENV *);
  */
-void __db_map_rmid(rmid, env) int rmid;
-ENV *env;
+void __db_map_rmid(int rmid, ENV *env)
 {
     env->xa_rmid = rmid;
     TAILQ_INSERT_HEAD(&DB_GLOBAL(envq), env, links);
@@ -107,8 +101,7 @@ ENV *env;
  *
  * PUBLIC: int __db_unmap_rmid (int);
  */
-int __db_unmap_rmid(rmid)
-int rmid;
+int __db_unmap_rmid(int rmid)
 {
     ENV *e;
 
@@ -129,9 +122,7 @@ int rmid;
  * PUBLIC: void __db_unmap_xid (ENV *, XID *, size_t);
  */
 
-void __db_unmap_xid(env, xid, off) ENV *env;
-XID *xid;
-size_t off;
+void __db_unmap_xid(ENV *env, XID *xid, size_t off)
 {
     TXN_DETAIL *td;
 

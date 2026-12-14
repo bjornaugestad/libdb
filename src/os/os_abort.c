@@ -15,7 +15,7 @@
  *
  * PUBLIC: void __os_abort (ENV *);
  */
-void __os_abort(env) ENV *env;
+void __os_abort(ENV *env)
 {
     __os_stack(env); /* Try and get a stack trace. */
 

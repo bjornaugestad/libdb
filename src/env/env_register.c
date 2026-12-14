@@ -114,10 +114,7 @@ static int __envreg_create_active_pid(ENV *, char *);
  *
  * PUBLIC: int __envreg_register (ENV *, int *, uint32_t);
  */
-int __envreg_register(env, need_recoveryp, flags)
-ENV *env;
-int *need_recoveryp;
-uint32_t flags;
+int __envreg_register(ENV *env, int *need_recoveryp, uint32_t flags)
 {
     DB_ENV *dbenv;
     pid_t pid;
@@ -199,10 +196,7 @@ err:
  * __envreg_add --
  *	Add the process' pid to the register.
  */
-static int __envreg_add(env, need_recoveryp, flags)
-ENV *env;
-int *need_recoveryp;
-uint32_t flags;
+static int __envreg_add(ENV *env, int *need_recoveryp, uint32_t flags)
 {
     DB_ENV *dbenv;
     DB_THREAD_INFO *ip;
@@ -463,9 +457,7 @@ add:
  *
  * PUBLIC: int __envreg_unregister (ENV *, int);
  */
-int __envreg_unregister(env, recovery_failed)
-ENV *env;
-int recovery_failed;
+int __envreg_unregister(ENV *env, int recovery_failed)
 {
     DB_ENV *dbenv;
     size_t nw;
@@ -521,8 +513,7 @@ err:
  *
  * PUBLIC: int __envreg_xunlock (ENV *);
  */
-int __envreg_xunlock(env)
-ENV *env;
+int __envreg_xunlock(ENV *env)
 {
     DB_ENV *dbenv;
     pid_t pid;
@@ -547,8 +538,7 @@ ENV *env;
  *	returns neg if key is less than membr, 0 if equal and
  *	pos if key is greater than membr.
  */
-static int __envreg_pid_compare(key, membr) const void *key;
-const void *membr;
+static int __envreg_pid_compare(const void *key, const void *membr)
 {
     return (*(pid_t *)key - *(pid_t *)membr);
 }
@@ -562,11 +552,7 @@ const void *membr;
  * PUBLIC: int __envreg_isalive
  * PUBLIC:   (DB_ENV *, pid_t, db_threadid_t, uint32_t);
  */
-int __envreg_isalive(dbenv, pid, tid, flags)
-DB_ENV *dbenv;
-pid_t pid;
-db_threadid_t tid;
-uint32_t flags;
+int __envreg_isalive(DB_ENV *dbenv, pid_t pid, db_threadid_t tid, uint32_t flags)
 {
     /* in this case we really do not care about tid, simply for lint */
     DB_THREADID_INIT(tid);
@@ -594,9 +580,7 @@ uint32_t flags;
  *	Create array of pids, if need more room in array then double size.
  *	Only add active pids from DB_REGISTER file into array.
  */
-static int __envreg_create_active_pid(env, my_pid)
-ENV *env;
-char *my_pid;
+static int __envreg_create_active_pid(ENV *env, char *my_pid)
 {
     DB_ENV *dbenv;
     char buf[PID_LEN + 10];

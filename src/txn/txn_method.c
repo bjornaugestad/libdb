@@ -17,8 +17,7 @@
  *
  * PUBLIC: int __txn_env_create (DB_ENV *);
  */
-int __txn_env_create(dbenv)
-DB_ENV *dbenv;
+int __txn_env_create(DB_ENV *dbenv)
 {
     /*
 	 * !!!
@@ -37,16 +36,14 @@ DB_ENV *dbenv;
  *
  * PUBLIC: void __txn_env_destroy (DB_ENV *);
  */
-void __txn_env_destroy(dbenv) DB_ENV *dbenv;
+void __txn_env_destroy(DB_ENV *dbenv)
 {
 }
 
 /*
  * PUBLIC: int __txn_get_tx_max (DB_ENV *, uint32_t *);
  */
-int __txn_get_tx_max(dbenv, tx_maxp)
-DB_ENV *dbenv;
-uint32_t *tx_maxp;
+int __txn_get_tx_max(DB_ENV *dbenv, uint32_t *tx_maxp)
 {
     ENV *env;
 
@@ -68,9 +65,7 @@ uint32_t *tx_maxp;
  *
  * PUBLIC: int __txn_set_tx_max (DB_ENV *, uint32_t);
  */
-int __txn_set_tx_max(dbenv, tx_max)
-DB_ENV *dbenv;
-uint32_t tx_max;
+int __txn_set_tx_max(DB_ENV *dbenv, uint32_t tx_max)
 {
     ENV *env;
 
@@ -85,9 +80,7 @@ uint32_t tx_max;
 /*
  * PUBLIC: int __txn_get_tx_timestamp (DB_ENV *, time_t *);
  */
-int __txn_get_tx_timestamp(dbenv, timestamp)
-DB_ENV *dbenv;
-time_t *timestamp;
+int __txn_get_tx_timestamp(DB_ENV *dbenv, time_t *timestamp)
 {
     *timestamp = dbenv->tx_timestamp;
     return (0);
@@ -99,9 +92,7 @@ time_t *timestamp;
  *
  * PUBLIC: int __txn_set_tx_timestamp (DB_ENV *, time_t *);
  */
-int __txn_set_tx_timestamp(dbenv, timestamp)
-DB_ENV *dbenv;
-time_t *timestamp;
+int __txn_set_tx_timestamp(DB_ENV *dbenv, time_t *timestamp)
 {
     ENV *env;
 

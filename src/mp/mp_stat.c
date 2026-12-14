@@ -33,11 +33,7 @@ static int __memp_print_files __P((ENV *, MPOOLFILE *, void *, uint32_t *, uint3
  * PUBLIC: int __memp_stat_pp
  * PUBLIC:     (DB_ENV *, DB_MPOOL_STAT **, DB_MPOOL_FSTAT ***, uint32_t);
  */
-int __memp_stat_pp(dbenv, gspp, fspp, flags)
-DB_ENV *dbenv;
-DB_MPOOL_STAT **gspp;
-DB_MPOOL_FSTAT ***fspp;
-uint32_t flags;
+int __memp_stat_pp(DB_ENV *dbenv, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -60,11 +56,7 @@ uint32_t flags;
  * __memp_stat --
  *	ENV->memp_stat
  */
-static int __memp_stat(env, gspp, fspp, flags)
-ENV *env;
-DB_MPOOL_STAT **gspp;
-DB_MPOOL_FSTAT ***fspp;
-uint32_t flags;
+static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, uint32_t flags)
 {
     DB_MPOOL *dbmp;
     DB_MPOOL_FSTAT **tfsp;
@@ -204,12 +196,7 @@ uint32_t flags;
     return (0);
 }
 
-static int __memp_file_stats(env, mfp, argp, countp, flags)
-ENV *env;
-MPOOLFILE *mfp;
-void *argp;
-uint32_t *countp;
-uint32_t flags;
+static int __memp_file_stats(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *countp, uint32_t flags)
 {
     DB_MPOOL_STAT *sp;
 
@@ -228,12 +215,8 @@ uint32_t flags;
     return (0);
 }
 
-static int __memp_count_files(env, mfp, argp, countp, flags)
-ENV *env;
-MPOOLFILE *mfp;
-void *argp;
-uint32_t *countp;
-uint32_t flags;
+static int __memp_count_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *countp,
+    uint32_t flags)
 {
     DB_MPOOL *dbmp;
     size_t len;
@@ -258,12 +241,7 @@ uint32_t flags;
  * is a pointer, so we're doubly safe).  The array is followed by space
  * for the text file names.
  */
-static int __memp_get_files(env, mfp, argp, countp, flags)
-ENV *env;
-MPOOLFILE *mfp;
-void *argp;
-uint32_t *countp;
-uint32_t flags;
+static int __memp_get_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *countp, uint32_t flags)
 {
     DB_MPOOL *dbmp;
     DB_MPOOL_FSTAT **tfsp, *tstruct;
@@ -311,9 +289,7 @@ uint32_t flags;
  *
  * PUBLIC: int __memp_stat_print_pp (DB_ENV *, uint32_t);
  */
-int __memp_stat_print_pp(dbenv, flags)
-DB_ENV *dbenv;
-uint32_t flags;
+int __memp_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -341,9 +317,7 @@ uint32_t flags;
  *
  * PUBLIC: int  __memp_stat_print (ENV *, uint32_t);
  */
-int __memp_stat_print(env, flags)
-ENV *env;
-uint32_t flags;
+int __memp_stat_print(ENV *env, uint32_t flags)
 {
     uint32_t orig_flags;
     int ret;
@@ -366,9 +340,7 @@ uint32_t flags;
  * __memp_print_stats --
  *	Display default mpool region statistics.
  */
-static int __memp_print_stats(env, flags)
-ENV *env;
-uint32_t flags;
+static int __memp_print_stats(ENV *env, uint32_t flags)
 {
     DB_MPOOL_FSTAT **fsp, **tfsp;
     DB_MPOOL_STAT *gsp;
@@ -462,9 +434,7 @@ uint32_t flags;
  * __memp_print_all --
  *	Display debugging mpool region statistics.
  */
-static int __memp_print_all(env, flags)
-ENV *env;
-uint32_t flags;
+static int __memp_print_all(ENV *env, uint32_t flags)
 {
     static const FN cfn[] = {
         {DB_MPOOL_NOFILE, "DB_MPOOL_NOFILE"}, {DB_MPOOL_UNLINK, "DB_MPOOL_UNLINK"}, {0, NULL}};
@@ -542,12 +512,8 @@ uint32_t flags;
     return (ret);
 }
 
-static int __memp_print_files(env, mfp, argp, countp, flags)
-ENV *env;
-MPOOLFILE *mfp;
-void *argp;
-uint32_t *countp;
-uint32_t flags;
+static int __memp_print_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *countp,
+    uint32_t flags)
 {
     roff_t *fmap;
     DB_MPOOL *dbmp;
@@ -606,12 +572,8 @@ uint32_t flags;
  * __memp_print_hash --
  *	Display hash bucket statistics for a cache.
  */
-static int __memp_print_hash(env, dbmp, reginfo, fmap, flags)
-ENV *env;
-DB_MPOOL *dbmp;
-REGINFO *reginfo;
-roff_t *fmap;
-uint32_t flags;
+static int __memp_print_hash(ENV *env, DB_MPOOL *dbmp, REGINFO *reginfo, roff_t *fmap,
+    uint32_t flags)
 {
     BH *bhp, *vbhp;
     DB_MPOOL_HASH *hp;
@@ -662,11 +624,7 @@ uint32_t flags;
  * __memp_print_bh --
  *	Display a BH structure.
  */
-static void __memp_print_bh(env, dbmp, prefix, bhp, fmap) ENV *env;
-DB_MPOOL *dbmp;
-const char *prefix;
-BH *bhp;
-roff_t *fmap;
+static void __memp_print_bh(ENV *env, DB_MPOOL *dbmp, const char *prefix, BH *bhp, roff_t *fmap)
 {
     static const FN fn[] = {{BH_CALLPGIN, "callpgin"},    {BH_DIRTY, "dirty"},
                             {BH_DIRTY_CREATE, "created"}, {BH_DISCARD, "discard"},
@@ -708,11 +666,8 @@ roff_t *fmap;
  * __memp_stat_wait --
  *	Total hash bucket wait stats into the region.
  */
-static void __memp_stat_wait(env, reginfo, mp, mstat, flags) ENV *env;
-REGINFO *reginfo;
-MPOOL *mp;
-DB_MPOOL_STAT *mstat;
-uint32_t flags;
+static void __memp_stat_wait(ENV *env, REGINFO *reginfo, MPOOL *mp, DB_MPOOL_STAT *mstat,
+    uint32_t flags)
 {
     DB_MPOOL_HASH *hp;
     uint32_t i;
@@ -771,9 +726,7 @@ uint32_t flags;
  *
  * PUBLIC: void __memp_stat_hash (REGINFO *, MPOOL *, uint32_t *);
  */
-void __memp_stat_hash(reginfo, mp, dirtyp) REGINFO *reginfo;
-MPOOL *mp;
-uint32_t *dirtyp;
+void __memp_stat_hash(REGINFO *reginfo, MPOOL *mp, uint32_t *dirtyp)
 {
     DB_MPOOL_HASH *hp;
     uint32_t dirty, i;

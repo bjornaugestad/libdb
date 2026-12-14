@@ -33,12 +33,7 @@ static int __db_pg_free_recover_42_int __P((ENV *, DB_THREAD_INFO *, __db_pg_fre
  * This log message is generated whenever we add or remove a duplicate
  * to/from a duplicate page.  On recover, we just do the opposite.
  */
-int __db_addrem_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_addrem_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_addrem_args *argp;
     DB_THREAD_INFO *ip;
@@ -130,12 +125,7 @@ out:
  * This log message is generated whenever we add or remove a duplicate
  * to/from a duplicate page.  On recover, we just do the opposite.
  */
-int __db_addrem_42_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_addrem_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_addrem_42_args *argp;
     DB_THREAD_INFO *ip;
@@ -201,12 +191,7 @@ out:
  * PUBLIC: int __db_big_recover
  * PUBLIC:     (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __db_big_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_big_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_big_args *argp;
     DB_THREAD_INFO *ip;
@@ -359,12 +344,7 @@ out:
  * PUBLIC: int __db_big_42_recover
  * PUBLIC:     (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __db_big_42_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_big_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_big_42_args *argp;
     DB_THREAD_INFO *ip;
@@ -517,12 +497,7 @@ out:
  * PUBLIC: int __db_ovref_recover
  * PUBLIC:     (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __db_ovref_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_ovref_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_ovref_args *argp;
     DB_THREAD_INFO *ip;
@@ -575,12 +550,7 @@ out:
  * PUBLIC: int __db_debug_recover __P((ENV *,
  * PUBLIC:     DBT *, DB_LSN *, db_recops, void *));
  */
-int __db_debug_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_debug_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_debug_args *argp;
     int ret;
@@ -601,12 +571,7 @@ void *info;
  * PUBLIC: int __db_noop_recover __P((ENV *,
  * PUBLIC:      DBT *, DB_LSN *, db_recops, void *));
  */
-int __db_noop_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_noop_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_noop_args *argp;
     DB_THREAD_INFO *ip;
@@ -652,12 +617,7 @@ out:
  * PUBLIC: int __db_pg_alloc_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __db_pg_alloc_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_pg_alloc_args *argp;
     DB_THREAD_INFO *ip;
@@ -881,15 +841,8 @@ out:
 /*
  * __db_pg_free_recover_int --
  */
-static int __db_pg_free_recover_int(env, ip, argp, file_dbp, lsnp, mpf, op, data)
-ENV *env;
-DB_THREAD_INFO *ip;
-__db_pg_freedata_args *argp;
-DB *file_dbp;
-DB_LSN *lsnp;
-DB_MPOOLFILE *mpf;
-db_recops op;
-int data;
+static int __db_pg_free_recover_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freedata_args *argp,
+    DB *file_dbp, DB_LSN *lsnp, DB_MPOOLFILE *mpf, db_recops op, int data)
 {
     DBMETA *meta;
     DB_LSN copy_lsn;
@@ -1091,12 +1044,7 @@ out:
  * PUBLIC: int __db_pg_free_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __db_pg_free_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_pg_free_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_pg_free_args *argp;
     DB *file_dbp;
@@ -1126,12 +1074,7 @@ out:
  * PUBLIC: int __db_pg_freedata_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __db_pg_freedata_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_pg_freedata_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_pg_freedata_args *argp;
     DB *file_dbp;
@@ -1160,12 +1103,7 @@ out:
  * PUBLIC: int __db_cksum_recover __P((ENV *,
  * PUBLIC:      DBT *, DB_LSN *, db_recops, void *));
  */
-int __db_cksum_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_cksum_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_cksum_args *argp;
     int ret;
@@ -1197,12 +1135,7 @@ void *info;
  * PUBLIC: int __db_pg_init_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __db_pg_init_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_pg_init_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_pg_init_args *argp;
     DB_THREAD_INFO *ip;
@@ -1278,12 +1211,7 @@ out:
  * PUBLIC: int __db_pg_trunc_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __db_pg_trunc_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_pg_trunc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
 #ifdef HAVE_FTRUNCATE
     __db_pg_trunc_args *argp;
@@ -1456,12 +1384,7 @@ out:
  * PUBLIC: int __db_realloc_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __db_realloc_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_realloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_realloc_args *argp;
     DB *file_dbp;
@@ -1568,12 +1491,7 @@ out:
  * PUBLIC: int __db_pg_sort_44_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __db_pg_sort_44_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_pg_sort_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
 #ifdef HAVE_FTRUNCATE
     __db_pg_sort_44_args *argp;
@@ -1704,12 +1622,7 @@ out:
  * PUBLIC: int __db_pg_alloc_42_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __db_pg_alloc_42_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_pg_alloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_pg_alloc_42_args *argp;
     DB_THREAD_INFO *ip;
@@ -1867,15 +1780,8 @@ out:
 /*
  * __db_pg_free_recover_42_int --
  */
-static int __db_pg_free_recover_42_int(env, ip, argp, file_dbp, lsnp, mpf, op, data)
-ENV *env;
-DB_THREAD_INFO *ip;
-__db_pg_freedata_42_args *argp;
-DB *file_dbp;
-DB_LSN *lsnp;
-DB_MPOOLFILE *mpf;
-db_recops op;
-int data;
+static int __db_pg_free_recover_42_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freedata_42_args *argp,
+    DB *file_dbp, DB_LSN *lsnp, DB_MPOOLFILE *mpf, db_recops op, int data)
 {
     DBMETA *meta;
     DB_LSN copy_lsn;
@@ -1997,12 +1903,7 @@ out:
  * PUBLIC: int __db_pg_free_42_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __db_pg_free_42_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_pg_free_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_pg_free_42_args *argp;
     DB *file_dbp;
@@ -2031,12 +1932,7 @@ out:
  * PUBLIC: int __db_pg_freedata_42_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __db_pg_freedata_42_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_pg_freedata_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_pg_freedata_42_args *argp;
     DB *file_dbp;
@@ -2064,12 +1960,7 @@ out:
  * PUBLIC: int __db_relink_42_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __db_relink_42_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_relink_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_relink_42_args *argp;
     DB_THREAD_INFO *ip;
@@ -2204,12 +2095,7 @@ out:
  * PUBLIC: int __db_relink_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __db_relink_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_relink_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_relink_args *argp;
     DB_THREAD_INFO *ip;
@@ -2317,12 +2203,7 @@ out:
  * PUBLIC: int __db_merge_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __db_merge_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_merge_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_merge_args *argp;
     BTREE *bt;
@@ -2605,12 +2486,7 @@ out:
  * PUBLIC: int __db_pgno_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __db_pgno_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __db_pgno_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     BINTERNAL *bi;
     __db_pgno_args *argp;
@@ -2695,8 +2571,7 @@ out:
  * __db_pglist_swap -- swap a list of freelist pages.
  * PUBLIC: void __db_pglist_swap (uint32_t, void *);
  */
-void __db_pglist_swap(size, list) uint32_t size;
-void *list;
+void __db_pglist_swap(uint32_t size, void *list)
 {
     db_pglist_t *lp;
     uint32_t nelem;
@@ -2716,9 +2591,7 @@ void *list;
  * __db_pglist_print -- print a list of freelist pages.
  * PUBLIC: void __db_pglist_print (ENV *, DB_MSGBUF *, DBT *);
  */
-void __db_pglist_print(env, mbp, list) ENV *env;
-DB_MSGBUF *mbp;
-DBT *list;
+void __db_pglist_print(ENV *env, DB_MSGBUF *mbp, DBT *list)
 {
     db_pglist_t *lp;
     uint32_t nelem;

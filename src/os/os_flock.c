@@ -16,11 +16,7 @@
  *
  * PUBLIC: int __os_fdlock (ENV *, DB_FH *, off_t, int, int);
  */
-int __os_fdlock(env, fhp, offset, acquire, nowait)
-ENV *env;
-DB_FH *fhp;
-int acquire, nowait;
-off_t offset;
+int __os_fdlock(ENV *env, DB_FH *fhp, off_t offset, int acquire, int nowait)
 {
 #ifdef HAVE_FCNTL
     DB_ENV *dbenv;

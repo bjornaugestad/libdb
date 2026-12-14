@@ -73,10 +73,7 @@
  *
  * PUBLIC: int __db_pthread_mutex_init (ENV *, db_mutex_t, uint32_t);
  */
-int __db_pthread_mutex_init(env, mutex, flags)
-ENV *env;
-db_mutex_t mutex;
-uint32_t flags;
+int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
 {
     DB_MUTEX *mutexp;
     int ret;
@@ -224,11 +221,8 @@ err:
  *
  *	Test for failchk concerns here too, to avoid hanging on a dead pid/tid.
  */
-inline static int __db_pthread_mutex_prep(env, mutex, mutexp, exclusive)
-ENV *env;
-db_mutex_t mutex;
-DB_MUTEX *mutexp;
-int exclusive;
+inline static int __db_pthread_mutex_prep(ENV *env, db_mutex_t mutex, DB_MUTEX *mutexp,
+    int exclusive)
 {
     DB_ENV *dbenv;
     DB_THREAD_INFO *ip;
@@ -282,11 +276,8 @@ int exclusive;
  *		DB_TIMEOUT if the timeout exceeded
  *		<other> a fatal error. The mutexp->u.m.mutex has been unlocked.
  */
-inline static int __db_pthread_mutex_condwait(env, mutex, mutexp, timespec)
-ENV *env;
-db_mutex_t mutex;
-DB_MUTEX *mutexp;
-db_timespec *timespec;
+inline static int __db_pthread_mutex_condwait(ENV *env, db_mutex_t mutex, DB_MUTEX *mutexp,
+    db_timespec *timespec)
 {
     int ret;
 
@@ -523,11 +514,7 @@ err:
  * PUBLIC:	(ENV *, db_mutex_t, db_timespec *, int);
  * PUBLIC: #endif
  */
-int __db_hybrid_mutex_suspend(env, mutex, timespec, exclusive)
-ENV *env;
-db_mutex_t mutex;
-db_timespec *timespec;
-int exclusive;
+int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, db_timespec *timespec, int exclusive)
 {
     DB_MUTEX *mutexp;
     int ret, t_ret;
@@ -595,9 +582,7 @@ err:
  *
  * PUBLIC: int __db_pthread_mutex_unlock (ENV *, db_mutex_t);
  */
-int __db_pthread_mutex_unlock(env, mutex)
-ENV *env;
-db_mutex_t mutex;
+int __db_pthread_mutex_unlock(ENV *env, db_mutex_t mutex)
 {
     DB_ENV *dbenv;
     DB_MUTEX *mutexp;
@@ -675,9 +660,7 @@ err:
  *
  * PUBLIC: int __db_pthread_mutex_destroy (ENV *, db_mutex_t);
  */
-int __db_pthread_mutex_destroy(env, mutex)
-ENV *env;
-db_mutex_t mutex;
+int __db_pthread_mutex_destroy(ENV *env, db_mutex_t mutex)
 {
     DB_MUTEX *mutexp;
     DB_THREAD_INFO *ip;

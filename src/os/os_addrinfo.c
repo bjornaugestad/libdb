@@ -24,12 +24,8 @@
  * PUBLIC:    const char *, const ADDRINFO *, ADDRINFO **));
  * PUBLIC: #endif
  */
-int __os_getaddrinfo(env, nodename, port, servname, hints, res)
-ENV *env;
-const char *nodename, *servname;
-u_int port;
-const ADDRINFO *hints;
-ADDRINFO **res;
+int __os_getaddrinfo(ENV *env, const char *nodename, u_int port, const char *servname,
+    const ADDRINFO *hints, ADDRINFO **res)
 {
 #ifdef HAVE_GETADDRINFO
     int ret;
@@ -140,8 +136,7 @@ ADDRINFO **res;
  * PUBLIC: void __os_freeaddrinfo (ENV *, ADDRINFO *);
  * PUBLIC: #endif
  */
-void __os_freeaddrinfo(env, ai) ENV *env;
-ADDRINFO *ai;
+void __os_freeaddrinfo(ENV *env, ADDRINFO *ai)
 {
 #ifdef HAVE_GETADDRINFO
 

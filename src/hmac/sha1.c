@@ -129,8 +129,7 @@ char *msg;
  *
  * PUBLIC: void __db_SHA1Transform (uint32_t *, unsigned char *);
  */
-void __db_SHA1Transform(state, buffer) uint32_t *state;
-unsigned char *buffer;
+void __db_SHA1Transform(uint32_t *state, unsigned char *buffer)
 {
     uint32_t a, b, c, d, e;
     typedef union {
@@ -254,7 +253,7 @@ unsigned char *buffer;
  *
  * PUBLIC: void __db_SHA1Init (SHA1_CTX *);
  */
-void __db_SHA1Init(context) SHA1_CTX *context;
+void __db_SHA1Init(SHA1_CTX *context)
 {
     /* SHA1 initialization constants */
     context->state[0] = 0x67452301;
@@ -274,9 +273,7 @@ void __db_SHA1Init(context) SHA1_CTX *context;
  * PUBLIC: void __db_SHA1Update __P((SHA1_CTX *, unsigned char *,
  * PUBLIC:     size_t));
  */
-void __db_SHA1Update(context, data, len) SHA1_CTX *context;
-unsigned char *data;
-size_t len;
+void __db_SHA1Update(SHA1_CTX *context, unsigned char *data, size_t len)
 {
     uint32_t i, j; /* JHB */
 
@@ -310,8 +307,7 @@ size_t len;
  *
  * PUBLIC: void __db_SHA1Final (unsigned char *, SHA1_CTX *);
  */
-void __db_SHA1Final(digest, context) unsigned char *digest;
-SHA1_CTX *context;
+void __db_SHA1Final(unsigned char *digest, SHA1_CTX *context)
 {
     uint32_t i; /* JHB */
     unsigned char finalcount[8];

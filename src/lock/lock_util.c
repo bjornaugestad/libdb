@@ -53,7 +53,7 @@
  *
  * PUBLIC: uint32_t __lock_ohash (const DBT *);
  */
-uint32_t __lock_ohash(dbt) const DBT *dbt;
+uint32_t __lock_ohash(const DBT *dbt)
 {
     if (dbt->size == sizeof(DB_LOCK_ILOCK))
         FAST_HASH(dbt->data);
@@ -66,8 +66,7 @@ uint32_t __lock_ohash(dbt) const DBT *dbt;
  *
  * PUBLIC: uint32_t __lock_lhash (DB_LOCKOBJ *);
  */
-uint32_t __lock_lhash(lock_obj)
-DB_LOCKOBJ *lock_obj;
+uint32_t __lock_lhash(DB_LOCKOBJ *lock_obj)
 {
     void *obj_data;
 
@@ -85,9 +84,7 @@ DB_LOCKOBJ *lock_obj;
  *
  * PUBLIC: int __lock_nomem (ENV *, const char *);
  */
-int __lock_nomem(env, res)
-ENV *env;
-const char *res;
+int __lock_nomem(ENV *env, const char *res)
 {
     __db_errx(env, DB_STR_A("2055", "Lock table is out of available %s", "%s"), res);
     return (ENOMEM);

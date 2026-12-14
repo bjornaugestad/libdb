@@ -26,8 +26,7 @@ static int __qam_set_extentsize(DB *, uint32_t);
  *
  * PUBLIC: int __qam_db_create (DB *);
  */
-int __qam_db_create(dbp)
-DB *dbp;
+int __qam_db_create(DB *dbp)
 {
     QUEUE *t;
     int ret;
@@ -50,9 +49,7 @@ DB *dbp;
  *
  * PUBLIC: int __qam_db_close (DB *, uint32_t);
  */
-int __qam_db_close(dbp, flags)
-DB *dbp;
-uint32_t flags;
+int __qam_db_close(DB *dbp, uint32_t flags)
 {
     DB_MPOOLFILE *mpf;
     MPFARRAY *array;
@@ -103,17 +100,13 @@ again:
  *
  * PUBLIC: int __qam_get_extentsize (DB *, uint32_t *);
  */
-int __qam_get_extentsize(dbp, q_extentsizep)
-DB *dbp;
-uint32_t *q_extentsizep;
+int __qam_get_extentsize(DB *dbp, uint32_t *q_extentsizep)
 {
     *q_extentsizep = ((QUEUE *)dbp->q_internal)->page_ext;
     return (0);
 }
 
-static int __qam_set_extentsize(dbp, extentsize)
-DB *dbp;
-uint32_t extentsize;
+static int __qam_set_extentsize(DB *dbp, uint32_t extentsize)
 {
     DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_extentsize");
 
@@ -134,12 +127,8 @@ uint32_t extentsize;
  * PUBLIC: int __queue_pageinfo __P((DB *, db_pgno_t *, db_pgno_t *,
  * PUBLIC:       int *, int, uint32_t));
  */
-int __queue_pageinfo(dbp, firstp, lastp, emptyp, prpage, flags)
-DB *dbp;
-db_pgno_t *firstp, *lastp;
-int *emptyp;
-int prpage;
-uint32_t flags;
+int __queue_pageinfo(DB *dbp, db_pgno_t *firstp, db_pgno_t *lastp, int *emptyp, int prpage,
+    uint32_t flags)
 {
     DB_MPOOLFILE *mpf;
     DB_THREAD_INFO *ip;
@@ -184,9 +173,7 @@ uint32_t flags;
  *
  * PUBLIC: int __db_prqueue (DB *, uint32_t);
  */
-int __db_prqueue(dbp, flags)
-DB *dbp;
-uint32_t flags;
+int __db_prqueue(DB *dbp, uint32_t flags)
 {
     DBC *dbc;
     DB_THREAD_INFO *ip;
@@ -252,12 +239,8 @@ err:
  * PUBLIC: int __qam_remove __P((DB *, DB_THREAD_INFO *, DB_TXN *,
  * PUBLIC:    const char *, const char *, uint32_t));
  */
-int __qam_remove(dbp, ip, txn, name, subdb, flags)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-const char *name, *subdb;
-uint32_t flags;
+int __qam_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
+    uint32_t flags)
 {
     return (__qam_rr(dbp, ip, txn, name, subdb, NULL, QAM_NAME_REMOVE));
 }
@@ -269,11 +252,8 @@ uint32_t flags;
  * PUBLIC: int __qam_rename __P((DB *, DB_THREAD_INFO *, DB_TXN *,
  * PUBLIC:         const char *, const char *, const char *));
  */
-int __qam_rename(dbp, ip, txn, name, subdb, newname)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-const char *name, *subdb, *newname;
+int __qam_rename(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
+    const char *newname)
 {
     return (__qam_rr(dbp, ip, txn, name, subdb, newname, QAM_NAME_RENAME));
 }
@@ -282,12 +262,8 @@ const char *name, *subdb, *newname;
  * __qam_rr --
  *	Remove/Rename method for a Queue.
  */
-static int __qam_rr(dbp, ip, txn, name, subdb, newname, op)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-const char *name, *subdb, *newname;
-qam_name_op op;
+static int __qam_rr(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
+    const char *newname, qam_name_op op)
 {
     DB *tmpdbp;
     ENV *env;
@@ -349,8 +325,7 @@ err: /*
  *
  * PUBLIC: void __qam_map_flags (DB *, uint32_t *, uint32_t *);
  */
-void __qam_map_flags(dbp, inflagsp, outflagsp) DB *dbp;
-uint32_t *inflagsp, *outflagsp;
+void __qam_map_flags(DB *dbp, uint32_t *inflagsp, uint32_t *outflagsp)
 {
 
     if (FLD_ISSET(*inflagsp, DB_INORDER)) {
@@ -365,9 +340,7 @@ uint32_t *inflagsp, *outflagsp;
  *
  * PUBLIC: int __qam_set_flags (DB *, uint32_t *flagsp);
  */
-int __qam_set_flags(dbp, flagsp)
-DB *dbp;
-uint32_t *flagsp;
+int __qam_set_flags(DB *dbp, uint32_t *flagsp)
 {
 
     __qam_map_flags(dbp, flagsp, &dbp->flags);

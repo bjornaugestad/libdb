@@ -52,10 +52,7 @@ static int site_by_addr(ENV *, const char *, u_int, DB_SITE **);
 /*
  * PUBLIC: int __repmgr_start (DB_ENV *, int, uint32_t);
  */
-int __repmgr_start(dbenv, nthreads, flags)
-DB_ENV *dbenv;
-int nthreads;
-uint32_t flags;
+int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -381,9 +378,7 @@ err:
 /*
  * PUBLIC: int __repmgr_valid_config (ENV *, uint32_t);
  */
-int __repmgr_valid_config(env, flags)
-ENV *env;
-uint32_t flags;
+int __repmgr_valid_config(ENV *env, uint32_t flags)
 {
     DB_REP *db_rep;
     int ret;
@@ -410,9 +405,7 @@ uint32_t flags;
  *
  * Caller must hold mutex.
  */
-static int __repmgr_start_msg_threads(env, n)
-ENV *env;
-u_int n;
+static int __repmgr_start_msg_threads(ENV *env, u_int n)
 {
     DB_REP *db_rep;
     REPMGR_RUNNABLE *messenger;
@@ -440,10 +433,7 @@ u_int n;
  * master/client role.  It is also allowed (regardless of the ELECTIONS setting)
  * to change the number of msg processing threads.
  */
-static int __repmgr_restart(env, nthreads, flags)
-ENV *env;
-int nthreads;
-uint32_t flags;
+static int __repmgr_restart(ENV *env, int nthreads, uint32_t flags)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -556,8 +546,7 @@ out:
  *
  * Preconditions: rep_start() has been called; we're within an ENV_ENTER.
  */
-int __repmgr_autostart(env)
-ENV *env;
+int __repmgr_autostart(ENV *env)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -601,8 +590,7 @@ out:
 /*
  * PUBLIC: int __repmgr_start_selector (ENV *);
  */
-int __repmgr_start_selector(env)
-ENV *env;
+int __repmgr_start_selector(ENV *env)
 {
     DB_REP *db_rep;
     REPMGR_RUNNABLE *selector;
@@ -635,8 +623,7 @@ ENV *env;
  * Close repmgr during env close.  It stops repmgr, frees sites array and
  * its addresses.
  */
-int __repmgr_close(env)
-ENV *env;
+int __repmgr_close(ENV *env)
 {
     DB_REP *db_rep;
     REPMGR_SITE *site;
@@ -667,8 +654,7 @@ ENV *env;
  * replication group.  It stops threads if necessary, frees resources allocated
  * after __repmgr_start, and cleans up site membership.
  */
-int __repmgr_stop(env)
-ENV *env;
+int __repmgr_stop(ENV *env)
 {
     DB_REP *db_rep;
     REPMGR_SITE *site;
@@ -713,9 +699,7 @@ ENV *env;
 /*
  * PUBLIC: int __repmgr_set_ack_policy (DB_ENV *, int);
  */
-int __repmgr_set_ack_policy(dbenv, policy)
-DB_ENV *dbenv;
-int policy;
+int __repmgr_set_ack_policy(DB_ENV *dbenv, int policy)
 {
     DB_REP *db_rep;
     DB_THREAD_INFO *ip;
@@ -763,9 +747,7 @@ int policy;
 /*
  * PUBLIC: int __repmgr_get_ack_policy (DB_ENV *, int *);
  */
-int __repmgr_get_ack_policy(dbenv, policy)
-DB_ENV *dbenv;
-int *policy;
+int __repmgr_get_ack_policy(DB_ENV *dbenv, int *policy)
 {
     ENV *env;
     DB_REP *db_rep;
@@ -782,9 +764,7 @@ int *policy;
 /*
  * PUBLIC: int __repmgr_env_create (ENV *, DB_REP *);
  */
-int __repmgr_env_create(env, db_rep)
-ENV *env;
-DB_REP *db_rep;
+int __repmgr_env_create(ENV *env, DB_REP *db_rep)
 {
     int ret;
 
@@ -814,8 +794,7 @@ DB_REP *db_rep;
 /*
  * PUBLIC: void __repmgr_env_destroy (ENV *, DB_REP *);
  */
-void __repmgr_env_destroy(env, db_rep) ENV *env;
-DB_REP *db_rep;
+void __repmgr_env_destroy(ENV *env, DB_REP *db_rep)
 {
     if (db_rep->mutex != NULL) {
         (void)__repmgr_destroy_mutex(env, db_rep->mutex);
@@ -828,8 +807,7 @@ DB_REP *db_rep;
  *
  * Caller must hold mutex;
  */
-int __repmgr_stop_threads(env)
-ENV *env;
+int __repmgr_stop_threads(ENV *env)
 {
     DB_REP *db_rep;
     int ret;
@@ -855,10 +833,7 @@ ENV *env;
     return (__repmgr_wake_main_thread(env));
 }
 
-static int kick_blockers(env, conn, unused)
-ENV *env;
-REPMGR_CONNECTION *conn;
-void *unused;
+static int kick_blockers(ENV *env, REPMGR_CONNECTION *conn, void *unused)
 {
     int ret, t_ret;
 
@@ -872,8 +847,7 @@ void *unused;
 /*
  * "Joins" all repmgr background threads.
  */
-static int __repmgr_await_threads(env)
-ENV *env;
+static int __repmgr_await_threads(ENV *env)
 {
     DB_REP *db_rep;
     REPMGR_RUNNABLE *th;
@@ -943,9 +917,7 @@ ENV *env;
 /*
  * PUBLIC: int __repmgr_local_site (DB_ENV *, DB_SITE **);
  */
-int __repmgr_local_site(dbenv, sitep)
-DB_ENV *dbenv;
-DB_SITE **sitep;
+int __repmgr_local_site(DB_ENV *dbenv, DB_SITE **sitep)
 {
     DB_REP *db_rep;
     ENV *env;
@@ -958,9 +930,7 @@ DB_SITE **sitep;
     return (__repmgr_site_by_eid(dbenv, db_rep->self_eid, sitep));
 }
 
-static int addr_chk(env, host, port) const ENV *env;
-const char *host;
-u_int port;
+static int addr_chk(const ENV *env, const char *host, u_int port)
 {
     if (host == NULL || host[0] == '\0') {
         __db_errx(env, DB_STR("3648", "repmgr_site: a host name is required"));
@@ -976,11 +946,7 @@ u_int port;
 /*
  * PUBLIC: int __repmgr_channel (DB_ENV *, int, DB_CHANNEL **, uint32_t);
  */
-int __repmgr_channel(dbenv, eid, dbchannelp, flags)
-DB_ENV *dbenv;
-int eid;
-DB_CHANNEL **dbchannelp;
-uint32_t flags;
+int __repmgr_channel(DB_ENV *dbenv, int eid, DB_CHANNEL **dbchannelp, uint32_t flags)
 {
     ENV *env;
     DB_THREAD_INFO *ip;
@@ -1095,10 +1061,7 @@ err:
     return (ret);
 }
 
-static int get_shared_netaddr(env, eid, netaddr)
-ENV *env;
-int eid;
-repmgr_netaddr_t *netaddr;
+static int get_shared_netaddr(ENV *env, int eid, repmgr_netaddr_t *netaddr)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1129,10 +1092,7 @@ err:
     return (ret);
 }
 
-static int establish_connection(env, eid, connp)
-ENV *env;
-int eid;
-REPMGR_CONNECTION **connp;
+static int establish_connection(ENV *env, int eid, REPMGR_CONNECTION **connp)
 {
     DB_REP *db_rep;
     REPMGR_CONNECTION *conn;
@@ -1245,10 +1205,8 @@ out:
  * PUBLIC:     void (*)(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t),
  * PUBLIC:     uint32_t));
  */
-int __repmgr_set_msg_dispatch(dbenv, dispatch, flags)
-DB_ENV *dbenv;
-void(*dispatch) __P((DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t));
-uint32_t flags;
+int __repmgr_set_msg_dispatch(DB_ENV *dbenv,
+    void (*dispatch)(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t), uint32_t flags)
 {
     ENV *env;
     DB_REP *db_rep;
@@ -1274,11 +1232,7 @@ uint32_t flags;
  * PUBLIC: int __repmgr_send_msg __P((DB_CHANNEL *,
  * PUBLIC:     DBT *, uint32_t, uint32_t));
  */
-int __repmgr_send_msg(db_channel, msg, nmsg, flags)
-DB_CHANNEL *db_channel;
-DBT *msg;
-uint32_t nmsg;
-uint32_t flags;
+int __repmgr_send_msg(DB_CHANNEL *db_channel, DBT *msg, uint32_t nmsg, uint32_t flags)
 {
     ENV *env;
     DB_THREAD_INFO *ip;
@@ -1303,11 +1257,7 @@ uint32_t flags;
  * is NULL, since that means we're "sending to the master" when we ourselves are
  * the master).
  */
-static int send_msg_conn(env, conn, msg, nmsg)
-ENV *env;
-REPMGR_CONNECTION *conn;
-DBT *msg;
-uint32_t nmsg;
+static int send_msg_conn(ENV *env, REPMGR_CONNECTION *conn, DBT *msg, uint32_t nmsg)
 {
     DB_REP *db_rep;
     REPMGR_IOVECS *iovecs;
@@ -1338,10 +1288,7 @@ uint32_t nmsg;
  * queued.  On input, iovecs is ready to "send", with first slot set aside for
  * message header.
  */
-static int send_msg_self(env, iovecs, nmsg)
-ENV *env;
-REPMGR_IOVECS *iovecs;
-uint32_t nmsg;
+static int send_msg_self(ENV *env, REPMGR_IOVECS *iovecs, uint32_t nmsg)
 {
     REPMGR_MESSAGE *msg;
     size_t align, bodysize, structsize;
@@ -1383,8 +1330,7 @@ uint32_t nmsg;
  * assumed to have the first slot reserved for a message header, and we skip
  * that part.
  */
-static void copy_body(membase, iovecs) uint8_t *membase;
-REPMGR_IOVECS *iovecs;
+static void copy_body(uint8_t *membase, REPMGR_IOVECS *iovecs)
 {
     size_t sz;
     int i;
@@ -1408,9 +1354,7 @@ REPMGR_IOVECS *iovecs;
  * If the local site is currently master, then for a master channel we return
  * (via connp) a NULL pointer.
  */
-static int get_channel_connection(channel, connp)
-CHANNEL *channel;
-REPMGR_CONNECTION **connp;
+static int get_channel_connection(CHANNEL *channel, REPMGR_CONNECTION **connp)
 {
     ENV *env;
     DB_REP *db_rep;
@@ -1492,13 +1436,8 @@ out:
  * PUBLIC: int __repmgr_send_request __P((DB_CHANNEL *,
  * PUBLIC:     DBT *, uint32_t, DBT *, db_timeout_t, uint32_t));
  */
-int __repmgr_send_request(db_channel, request, nrequest, response, timeout, flags)
-DB_CHANNEL *db_channel;
-DBT *request;
-uint32_t nrequest;
-DBT *response;
-db_timeout_t timeout;
-uint32_t flags;
+int __repmgr_send_request(DB_CHANNEL *db_channel, DBT *request, uint32_t nrequest, DBT *response,
+    db_timeout_t timeout, uint32_t flags)
 {
     ENV *env;
     DB_THREAD_INFO *ip;
@@ -1652,9 +1591,7 @@ out:
     return (ret);
 }
 
-static int response_complete(env, ctx)
-ENV *env;
-void *ctx;
+static int response_complete(ENV *env, void *ctx)
 {
     REPMGR_CONNECTION *conn;
     struct response_wait *rw;
@@ -1670,12 +1607,7 @@ void *ctx;
  * function directly, in the case where a channel directed to DB_EID_MASTER is
  * used on a master.
  */
-static int request_self(env, request, nrequest, response, flags)
-ENV *env;
-DBT *request;
-uint32_t nrequest;
-DBT *response;
-uint32_t flags;
+static int request_self(ENV *env, DBT *request, uint32_t nrequest, DBT *response, uint32_t flags)
 {
     DB_REP *db_rep;
     DB_CHANNEL db_channel;
@@ -1721,8 +1653,7 @@ uint32_t flags;
     return (0);
 }
 
-static void adjust_bulk_response(env, response) ENV *env;
-DBT *response;
+static void adjust_bulk_response(ENV *env, DBT *response)
 {
     uint32_t n, *p;
 
@@ -1762,11 +1693,7 @@ DBT *response;
  * PUBLIC: int __repmgr_send_response __P((DB_CHANNEL *,
  * PUBLIC:     DBT *, uint32_t, uint32_t));
  */
-int __repmgr_send_response(db_channel, msg, nmsg, flags)
-DB_CHANNEL *db_channel;
-DBT *msg;
-uint32_t nmsg;
-uint32_t flags;
+int __repmgr_send_response(DB_CHANNEL *db_channel, DBT *msg, uint32_t nmsg, uint32_t flags)
 {
     ENV *env;
     DB_REP *db_rep;
@@ -1877,12 +1804,8 @@ out:
     return (ret);
 }
 
-static int __repmgr_build_msg_out(env, msg, nmsg, meta, iovecsp)
-ENV *env;
-DBT *msg;
-uint32_t nmsg;
-__repmgr_msg_metadata_args *meta;
-REPMGR_IOVECS **iovecsp;
+static int __repmgr_build_msg_out(ENV *env, DBT *msg, uint32_t nmsg,
+    __repmgr_msg_metadata_args *meta, REPMGR_IOVECS **iovecsp)
 {
     REPMGR_IOVECS *iovecs;
     __repmgr_msg_hdr_args msg_hdr;
@@ -1912,12 +1835,8 @@ REPMGR_IOVECS **iovecsp;
  * Allocate and build most of an outgoing message, leaving it up to the caller
  * to fill in the header afterwards.
  */
-static int __repmgr_build_data_out(env, msg, nmsg, meta, iovecsp)
-ENV *env;
-DBT *msg;
-uint32_t nmsg;
-__repmgr_msg_metadata_args *meta;
-REPMGR_IOVECS **iovecsp;
+static int __repmgr_build_data_out(ENV *env, DBT *msg, uint32_t nmsg,
+    __repmgr_msg_metadata_args *meta, REPMGR_IOVECS **iovecsp)
 {
     REPMGR_IOVECS *iovecs;
     uint32_t *bulk_base, *bulk_ptr, i, n;
@@ -2039,9 +1958,7 @@ REPMGR_IOVECS **iovecsp;
 /*
  * PUBLIC: int __repmgr_channel_close (DB_CHANNEL *, uint32_t);
  */
-int __repmgr_channel_close(dbchan, flags)
-DB_CHANNEL *dbchan;
-uint32_t flags;
+int __repmgr_channel_close(DB_CHANNEL *dbchan, uint32_t flags)
 {
     ENV *env;
     DB_REP *db_rep;
@@ -2096,9 +2013,7 @@ uint32_t flags;
 /*
  * PUBLIC: int __repmgr_channel_timeout (DB_CHANNEL *, db_timeout_t);
  */
-int __repmgr_channel_timeout(chan, timeout)
-DB_CHANNEL *chan;
-db_timeout_t timeout;
+int __repmgr_channel_timeout(DB_CHANNEL *chan, db_timeout_t timeout)
 {
     chan->timeout = timeout;
     return (0);
@@ -2108,13 +2023,8 @@ db_timeout_t timeout;
  * PUBLIC: int __repmgr_send_request_inval __P((DB_CHANNEL *,
  * PUBLIC:     DBT *, uint32_t, DBT *, db_timeout_t, uint32_t));
  */
-int __repmgr_send_request_inval(dbchan, request, nrequest, response, timeout, flags)
-DB_CHANNEL *dbchan;
-DBT *request;
-uint32_t nrequest;
-DBT *response;
-db_timeout_t timeout;
-uint32_t flags;
+int __repmgr_send_request_inval(DB_CHANNEL *dbchan, DBT *request, uint32_t nrequest, DBT *response,
+    db_timeout_t timeout, uint32_t flags)
 {
     return (bad_callback_method(dbchan, "send_request"));
 }
@@ -2122,9 +2032,7 @@ uint32_t flags;
 /*
  * PUBLIC: int __repmgr_channel_close_inval (DB_CHANNEL *, uint32_t);
  */
-int __repmgr_channel_close_inval(dbchan, flags)
-DB_CHANNEL *dbchan;
-uint32_t flags;
+int __repmgr_channel_close_inval(DB_CHANNEL *dbchan, uint32_t flags)
 {
     return (bad_callback_method(dbchan, "close"));
 }
@@ -2132,16 +2040,12 @@ uint32_t flags;
 /*
  * PUBLIC: int __repmgr_channel_timeout_inval (DB_CHANNEL *, db_timeout_t);
  */
-int __repmgr_channel_timeout_inval(dbchan, timeout)
-DB_CHANNEL *dbchan;
-db_timeout_t timeout;
+int __repmgr_channel_timeout_inval(DB_CHANNEL *dbchan, db_timeout_t timeout)
 {
     return (bad_callback_method(dbchan, "set_timeout"));
 }
 
-static int bad_callback_method(chan, method)
-DB_CHANNEL *chan;
-const char *method;
+static int bad_callback_method(DB_CHANNEL *chan, const char *method)
 {
     __db_errx(
         chan->channel->env,
@@ -2150,9 +2054,7 @@ const char *method;
     return (EINVAL);
 }
 
-static int repmgr_only(env, method)
-ENV *env;
-const char *method;
+static int repmgr_only(ENV *env, const char *method)
 {
     __db_errx(env, DB_STR_A("3661", "%s: cannot call from base replication application", "%s"),
               method);
@@ -2165,8 +2067,7 @@ const char *method;
  *
  * PUBLIC: int __repmgr_join_group (ENV *);
  */
-int __repmgr_join_group(env)
-ENV *env;
+int __repmgr_join_group(ENV *env)
 {
     DB_REP *db_rep;
     REPMGR_SITE *site;
@@ -2220,9 +2121,7 @@ ENV *env;
  * group, we generally don't know which site is master.  If the target site is
  * not master, it will respond by telling us who is.
  */
-static int join_group_at_site(env, addrp)
-ENV *env;
-repmgr_netaddr_t *addrp;
+static int join_group_at_site(ENV *env, repmgr_netaddr_t *addrp)
 {
     DB_REP *db_rep;
     REPMGR_CONNECTION *conn;
@@ -2327,12 +2226,8 @@ err:
 /*
  * Reads a whole message, when we expect to get a REPMGR_OWN_MSG.
  */
-static int read_own_msg(env, conn, typep, bufp, lenp)
-ENV *env;
-REPMGR_CONNECTION *conn;
-uint32_t *typep;
-uint8_t **bufp;
-size_t *lenp;
+static int read_own_msg(ENV *env, REPMGR_CONNECTION *conn, uint32_t *typep, uint8_t **bufp,
+    size_t *lenp)
 {
     __repmgr_msg_hdr_args msg_hdr;
     uint8_t *buf;
@@ -2374,10 +2269,7 @@ err:
     return (ret);
 }
 
-static int make_request_conn(env, addr, connp)
-ENV *env;
-repmgr_netaddr_t *addr;
-REPMGR_CONNECTION **connp;
+static int make_request_conn(ENV *env, repmgr_netaddr_t *addr, REPMGR_CONNECTION **connp)
 {
     DBT vi;
     __repmgr_msg_hdr_args msg_hdr;
@@ -2446,12 +2338,7 @@ err:
  * PUBLIC: int __repmgr_site __P((DB_ENV *,
  * PUBLIC:     const char *, u_int, DB_SITE **, uint32_t));
  */
-int __repmgr_site(dbenv, host, port, sitep, flags)
-DB_ENV *dbenv;
-const char *host;
-u_int port;
-DB_SITE **sitep;
-uint32_t flags;
+int __repmgr_site(DB_ENV *dbenv, const char *host, u_int port, DB_SITE **sitep, uint32_t flags)
 {
     int ret;
 
@@ -2461,11 +2348,7 @@ uint32_t flags;
     return ret;
 }
 
-static int site_by_addr(env, host, port, sitep)
-ENV *env;
-const char *host;
-u_int port;
-DB_SITE **sitep;
+static int site_by_addr(ENV *env, const char *host, u_int port, DB_SITE **sitep)
 {
     DB_THREAD_INFO *ip;
     DB_REP *db_rep;
@@ -2514,10 +2397,7 @@ DB_SITE **sitep;
 /*
  * PUBLIC: int __repmgr_site_by_eid (DB_ENV *, int, DB_SITE **);
  */
-int __repmgr_site_by_eid(dbenv, eid, sitep)
-DB_ENV *dbenv;
-int eid;
-DB_SITE **sitep;
+int __repmgr_site_by_eid(DB_ENV *dbenv, int eid, DB_SITE **sitep)
 {
     ENV *env;
     DB_REP *db_rep;
@@ -2539,12 +2419,7 @@ DB_SITE **sitep;
     return (0);
 }
 
-static int init_dbsite(env, eid, host, port, sitep)
-ENV *env;
-int eid;
-const char *host;
-u_int port;
-DB_SITE **sitep;
+static int init_dbsite(ENV *env, int eid, const char *host, u_int port, DB_SITE **sitep)
 {
     DB_SITE *dbsite;
     int ret;
@@ -2573,10 +2448,7 @@ DB_SITE **sitep;
  * PUBLIC: int __repmgr_get_site_address __P((DB_SITE *,
  * PUBLIC:     const char **, u_int *));
  */
-int __repmgr_get_site_address(dbsite, hostp, port)
-DB_SITE *dbsite;
-const char **hostp;
-u_int *port;
+int __repmgr_get_site_address(DB_SITE *dbsite, const char **hostp, u_int *port)
 {
     if (hostp != NULL)
         *hostp = dbsite->host;
@@ -2588,9 +2460,7 @@ u_int *port;
 /*
  * PUBLIC: int __repmgr_get_eid (DB_SITE *, int *);
  */
-int __repmgr_get_eid(dbsite, eidp)
-DB_SITE *dbsite;
-int *eidp;
+int __repmgr_get_eid(DB_SITE *dbsite, int *eidp)
 {
     int ret;
 
@@ -2608,10 +2478,7 @@ int *eidp;
 /*
  * PUBLIC: int __repmgr_get_config (DB_SITE *, uint32_t, uint32_t *);
  */
-int __repmgr_get_config(dbsite, which, valuep)
-DB_SITE *dbsite;
-uint32_t which;
-uint32_t *valuep;
+int __repmgr_get_config(DB_SITE *dbsite, uint32_t which, uint32_t *valuep)
 {
     DB_REP *db_rep;
     DB_THREAD_INFO *ip;
@@ -2651,10 +2518,7 @@ uint32_t *valuep;
 /*
  * PUBLIC: int __repmgr_site_config (DB_SITE *, uint32_t, uint32_t);
  */
-int __repmgr_site_config(dbsite, which, value)
-DB_SITE *dbsite;
-uint32_t which;
-uint32_t value;
+int __repmgr_site_config(DB_SITE *dbsite, uint32_t which, uint32_t value)
 {
     DB_REP *db_rep;
     DB_THREAD_INFO *ip;
@@ -2739,9 +2603,7 @@ uint32_t value;
     return (0);
 }
 
-static int set_local_site(dbsite, value)
-DB_SITE *dbsite;
-uint32_t value;
+static int set_local_site(DB_SITE *dbsite, uint32_t value)
 {
     DB_REP *db_rep;
     DB_THREAD_INFO *ip;
@@ -2798,8 +2660,7 @@ uint32_t value;
  * Brings the dbsite's EID up to date, in case it got shuffled around across an
  * env open.
  */
-static int refresh_site(dbsite)
-DB_SITE *dbsite;
+static int refresh_site(DB_SITE *dbsite)
 {
     DB_REP *db_rep;
     ENV *env;
@@ -2819,8 +2680,7 @@ DB_SITE *dbsite;
     return (0);
 }
 
-static int __repmgr_remove_site_pp(dbsite)
-DB_SITE *dbsite;
+static int __repmgr_remove_site_pp(DB_SITE *dbsite)
 {
     int ret, t_ret;
 
@@ -2835,8 +2695,7 @@ DB_SITE *dbsite;
     return (ret);
 }
 
-static int __repmgr_remove_site(dbsite)
-DB_SITE *dbsite;
+static int __repmgr_remove_site(DB_SITE *dbsite)
 {
     ENV *env;
     DB_REP *db_rep;
@@ -2899,8 +2758,7 @@ err:
 /*
  * PUBLIC: int __repmgr_site_close (DB_SITE *);
  */
-int __repmgr_site_close(dbsite)
-DB_SITE *dbsite;
+int __repmgr_site_close(DB_SITE *dbsite)
 {
     __os_free(dbsite->env, dbsite);
     return (0);

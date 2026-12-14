@@ -16,8 +16,7 @@
  *
  * PUBLIC: int __mut_failchk (ENV *);
  */
-int __mut_failchk(env)
-ENV *env;
+int __mut_failchk(ENV *env)
 {
     DB_ENV *dbenv;
     DB_MUTEX *mutexp;

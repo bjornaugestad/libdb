@@ -24,10 +24,7 @@ static void __db_msgfile(const DB_ENV *, const char *, va_list);
  *
  * PUBLIC: int __db_fchk (ENV *, const char *, uint32_t, uint32_t);
  */
-int __db_fchk(env, name, flags, ok_flags)
-ENV *env;
-const char *name;
-uint32_t flags, ok_flags;
+int __db_fchk(ENV *env, const char *name, uint32_t flags, uint32_t ok_flags)
 {
     return (LF_ISSET(~ok_flags) ? __db_ferr(env, name, 0) : 0);
 }
@@ -39,10 +36,7 @@ uint32_t flags, ok_flags;
  * PUBLIC: int __db_fcchk
  * PUBLIC:    (ENV *, const char *, uint32_t, uint32_t, uint32_t);
  */
-int __db_fcchk(env, name, flags, flag1, flag2)
-ENV *env;
-const char *name;
-uint32_t flags, flag1, flag2;
+int __db_fcchk(ENV *env, const char *name, uint32_t flags, uint32_t flag1, uint32_t flag2)
 {
     return (LF_ISSET(flag1) && LF_ISSET(flag2) ? __db_ferr(env, name, 1) : 0);
 }
@@ -53,9 +47,7 @@ uint32_t flags, flag1, flag2;
  *
  * PUBLIC: int __db_ferr (const ENV *, const char *, int);
  */
-int __db_ferr(env, name, iscombo) const ENV *env;
-const char *name;
-int iscombo;
+int __db_ferr(const ENV *env, const char *name, int iscombo)
 {
     if (iscombo)
         __db_errx(env, DB_STR_A("0054", "illegal flag combination specified to %s", "%s"), name);
@@ -71,8 +63,7 @@ int iscombo;
  *
  * PUBLIC: int __db_fnl (const ENV *, const char *);
  */
-int __db_fnl(env, name) const ENV *env;
-const char *name;
+int __db_fnl(const ENV *env, const char *name)
 {
     __db_errx(env,
               DB_STR_A("0056",
@@ -88,10 +79,7 @@ const char *name;
  *
  * PUBLIC: int __db_pgerr (DB *, db_pgno_t, int);
  */
-int __db_pgerr(dbp, pgno, errval)
-DB *dbp;
-db_pgno_t pgno;
-int errval;
+int __db_pgerr(DB *dbp, db_pgno_t pgno, int errval)
 {
     /*
 	 * Three things are certain:
@@ -109,9 +97,7 @@ int errval;
  *
  * PUBLIC: int __db_pgfmt (ENV *, db_pgno_t);
  */
-int __db_pgfmt(env, pgno)
-ENV *env;
-db_pgno_t pgno;
+int __db_pgfmt(ENV *env, db_pgno_t pgno)
 {
     __db_errx(env, DB_STR_A("0058", "page %lu: illegal page type or format", "%lu"), (u_long)pgno);
     return (__env_panic(env, EINVAL));
@@ -126,9 +112,7 @@ db_pgno_t pgno;
  * PUBLIC: void __db_assert (ENV *, const char *, const char *, int);
  * PUBLIC: #endif
  */
-void __db_assert(env, e, file, line) ENV *env;
-const char *e, *file;
-int line;
+void __db_assert(ENV *env, const char *e, const char *file, int line)
 {
     if (DB_GLOBAL(j_assert) != NULL)
         DB_GLOBAL(j_assert)(e, file, line);
@@ -148,8 +132,7 @@ int line;
  *
  * PUBLIC: int __env_panic_msg (ENV *);
  */
-int __env_panic_msg(env)
-ENV *env;
+int __env_panic_msg(ENV *env)
 {
     DB_ENV *dbenv;
     int ret;
@@ -181,9 +164,7 @@ ENV *env;
  *
  * PUBLIC: int __env_panic (ENV *, int);
  */
-int __env_panic(env, errval)
-ENV *env;
-int errval;
+int __env_panic(ENV *env, int errval)
 {
     DB_ENV *dbenv;
 
@@ -234,8 +215,7 @@ int errval;
  *
  * EXTERN: char *db_strerror (int);
  */
-char *db_strerror(error)
-int error;
+char *db_strerror(int error)
 {
     char *p;
 
@@ -336,8 +316,7 @@ int error;
  *
  * PUBLIC: char *__db_unknown_error (int);
  */
-char *__db_unknown_error(error)
-int error;
+char *__db_unknown_error(int error)
 {
     /*
 	 * !!!
@@ -446,11 +425,8 @@ va_dcl
  * PUBLIC: void __db_errcall
  * PUBLIC:    (const DB_ENV *, int, db_error_set_t, const char *, va_list);
  */
-void __db_errcall(dbenv, error, error_set, fmt, ap) const DB_ENV *dbenv;
-int error;
-db_error_set_t error_set;
-const char *fmt;
-va_list ap;
+void __db_errcall(const DB_ENV *dbenv, int error, db_error_set_t error_set, const char *fmt,
+    va_list ap)
 {
     char *p;
     char buf[2048];    /* !!!: END OF THE STACK DON'T TRUST SPRINTF. */
@@ -474,11 +450,8 @@ va_list ap;
  * PUBLIC: void __db_errfile
  * PUBLIC:    (const DB_ENV *, int, db_error_set_t, const char *, va_list);
  */
-void __db_errfile(dbenv, error, error_set, fmt, ap) const DB_ENV *dbenv;
-int error;
-db_error_set_t error_set;
-const char *fmt;
-va_list ap;
+void __db_errfile(const DB_ENV *dbenv, int error, db_error_set_t error_set, const char *fmt,
+    va_list ap)
 {
     FILE *fp;
     int need_sep;
@@ -540,10 +513,7 @@ va_dcl
  * PUBLIC: void __db_msgadd_ap
  * PUBLIC:     (ENV *, DB_MSGBUF *, const char *, va_list);
  */
-void __db_msgadd_ap(env, mbp, fmt, ap) ENV *env;
-DB_MSGBUF *mbp;
-const char *fmt;
-va_list ap;
+void __db_msgadd_ap(ENV *env, DB_MSGBUF *mbp, const char *fmt, va_list ap)
 {
     size_t len, olen;
     char buf[2048]; /* !!!: END OF THE STACK DON'T TRUST SPRINTF. */
@@ -623,9 +593,7 @@ va_dcl
  * __db_msgcall --
  *	Do the message work for callback functions.
  */
-static void __db_msgcall(dbenv, fmt, ap) const DB_ENV *dbenv;
-const char *fmt;
-va_list ap;
+static void __db_msgcall(const DB_ENV *dbenv, const char *fmt, va_list ap)
 {
     char buf[2048]; /* !!!: END OF THE STACK DON'T TRUST SPRINTF. */
 
@@ -638,9 +606,7 @@ va_list ap;
  * __db_msgfile --
  *	Do the message work for FILE *s.
  */
-static void __db_msgfile(dbenv, fmt, ap) const DB_ENV *dbenv;
-const char *fmt;
-va_list ap;
+static void __db_msgfile(const DB_ENV *dbenv, const char *fmt, va_list ap)
 {
     FILE *fp;
 
@@ -656,10 +622,7 @@ va_list ap;
  *
  * PUBLIC: int __db_unknown_flag (ENV *, char *, uint32_t);
  */
-int __db_unknown_flag(env, routine, flag)
-ENV *env;
-char *routine;
-uint32_t flag;
+int __db_unknown_flag(ENV *env, char *routine, uint32_t flag)
 {
     __db_errx(env, DB_STR_A("0093", "%s: Unknown flag: %#x", "%s %#x"), routine, (u_int)flag);
 
@@ -675,10 +638,7 @@ uint32_t flag;
  *
  * PUBLIC: int __db_unknown_type (ENV *, char *, DBTYPE);
  */
-int __db_unknown_type(env, routine, type)
-ENV *env;
-char *routine;
-DBTYPE type;
+int __db_unknown_type(ENV *env, char *routine, DBTYPE type)
 {
     __db_errx(env, DB_STR_A("0094", "%s: Unexpected database type: %s", "%s %s"), routine,
               __db_dbtype_to_string(type));
@@ -695,9 +655,7 @@ DBTYPE type;
  *
  * PUBLIC: int __db_unknown_path (ENV *, char *);
  */
-int __db_unknown_path(env, routine)
-ENV *env;
-char *routine;
+int __db_unknown_path(ENV *env, char *routine)
 {
     __db_errx(env, DB_STR_A("0095", "%s: Unexpected code path error", "%s"), routine);
 
@@ -714,11 +672,7 @@ char *routine;
  *
  * PUBLIC: int __db_check_txn (DB *, DB_TXN *, DB_LOCKER *, int);
  */
-int __db_check_txn(dbp, txn, assoc_locker, read_op)
-DB *dbp;
-DB_TXN *txn;
-DB_LOCKER *assoc_locker;
-int read_op;
+int __db_check_txn(DB *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
 {
     ENV *env;
     int related, ret;
@@ -830,9 +784,7 @@ open_err:
  *
  * PUBLIC: int __db_txn_deadlock_err (ENV *, DB_TXN *);
  */
-int __db_txn_deadlock_err(env, txn)
-ENV *env;
-DB_TXN *txn;
+int __db_txn_deadlock_err(ENV *env, DB_TXN *txn)
 {
     const char *name;
 
@@ -852,8 +804,7 @@ DB_TXN *txn;
  *
  * PUBLIC: int __db_not_txn_env (ENV *);
  */
-int __db_not_txn_env(env)
-ENV *env;
+int __db_not_txn_env(ENV *env)
 {
     __db_errx(env, DB_STR("0103", "DB environment not configured for transactions"));
     return (EINVAL);
@@ -865,9 +816,7 @@ ENV *env;
  *
  * PUBLIC: int __db_rec_toobig (ENV *, uint32_t, uint32_t);
  */
-int __db_rec_toobig(env, data_len, fixed_rec_len)
-ENV *env;
-uint32_t data_len, fixed_rec_len;
+int __db_rec_toobig(ENV *env, uint32_t data_len, uint32_t fixed_rec_len)
 {
     __db_errx(env,
               DB_STR_A("0104", "%lu larger than database's maximum record length %lu", "%lu %lu"),
@@ -881,9 +830,7 @@ uint32_t data_len, fixed_rec_len;
  *
  * PUBLIC: int __db_rec_repl (ENV *, uint32_t, uint32_t);
  */
-int __db_rec_repl(env, data_size, data_dlen)
-ENV *env;
-uint32_t data_size, data_dlen;
+int __db_rec_repl(ENV *env, uint32_t data_size, uint32_t data_dlen)
 {
     __db_errx(env,
               DB_STR_A("0105",
@@ -901,8 +848,7 @@ uint32_t data_size, data_dlen;
  *
  * PUBLIC: int __dbc_logging (DBC *);
  */
-int __dbc_logging(dbc)
-DBC *dbc;
+int __dbc_logging(DBC *dbc)
 {
     DB_REP *db_rep;
     ENV *env;
@@ -970,9 +916,7 @@ err:
  *
  * PUBLIC: int __db_check_lsn (ENV *, DB_LSN *, DB_LSN *);
  */
-int __db_check_lsn(env, lsn, prev)
-ENV *env;
-DB_LSN *lsn, *prev;
+int __db_check_lsn(ENV *env, DB_LSN *lsn, DB_LSN *prev)
 {
     __db_errx(env,
               DB_STR_A("0110", "Log sequence error: page LSN %lu %lu; previous LSN %lu %lu",
@@ -987,8 +931,7 @@ DB_LSN *lsn, *prev;
  *	Common readonly message.
  * PUBLIC: int __db_rdonly (const ENV *, const char *);
  */
-int __db_rdonly(env, name) const ENV *env;
-const char *name;
+int __db_rdonly(const ENV *env, const char *name)
 {
     __db_errx(env, DB_STR_A("0111", "%s: attempt to modify a read-only database", "%s"), name);
     return (EACCES);
@@ -999,7 +942,7 @@ const char *name;
  *	Common out of space message.
  * PUBLIC: int __db_space_err (const DB *);
  */
-int __db_space_err(dbp) const DB *dbp;
+int __db_space_err(const DB *dbp)
 {
     __db_errx(dbp->env, DB_STR_A("0112", "%s: file limited to %lu pages", "%s %lu"), dbp->fname,
               (u_long)dbp->mpf->mfp->maxpgno);
@@ -1013,10 +956,7 @@ int __db_space_err(dbp) const DB *dbp;
  * PUBLIC: int __db_failed __P((const ENV *,
  * PUBLIC:      const char *, pid_t, db_threadid_t));
  */
-int __db_failed(env, msg, pid, tid) const ENV *env;
-const char *msg;
-pid_t pid;
-db_threadid_t tid;
+int __db_failed(const ENV *env, const char *msg, pid_t pid, db_threadid_t tid)
 {
     DB_ENV *dbenv;
     char buf[DB_THREADID_STRLEN];

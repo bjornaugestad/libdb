@@ -27,10 +27,7 @@ static int __db_cursor_check(DB *);
  *
  * PUBLIC: int __db_truncate_pp (DB *, DB_TXN *, uint32_t *, uint32_t);
  */
-int __db_truncate_pp(dbp, txn, countp, flags)
-DB *dbp;
-DB_TXN *txn;
-uint32_t *countp, flags;
+int __db_truncate_pp(DB *dbp, DB_TXN *txn, uint32_t *countp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -116,11 +113,7 @@ err:
  * PUBLIC: int __db_truncate __P((DB *, DB_THREAD_INFO *, DB_TXN *,
  * PUBLIC:     uint32_t *));
  */
-int __db_truncate(dbp, ip, txn, countp)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-uint32_t *countp;
+int __db_truncate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t *countp)
 {
     DB *sdbp;
     DBC *dbc;
@@ -192,12 +185,8 @@ uint32_t *countp;
     return (ret);
 }
 
-static int __db_cursor_check_func(dbc, my_dbc, foundp, pgno, indx, args)
-DBC *dbc, *my_dbc;
-uint32_t *foundp;
-db_pgno_t pgno;
-uint32_t indx;
-void *args;
+static int __db_cursor_check_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t pgno,
+    uint32_t indx, void *args)
 {
     if (IS_INITIALIZED(dbc)) {
         *foundp = 1;
@@ -209,8 +198,7 @@ void *args;
  * __db_cursor_check --
  *	See if there are any active cursors on this db.
  */
-static int __db_cursor_check(dbp)
-DB *dbp;
+static int __db_cursor_check(DB *dbp)
 {
     int ret;
     uint32_t found;

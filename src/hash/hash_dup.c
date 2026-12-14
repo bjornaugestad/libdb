@@ -73,11 +73,7 @@ static int __hamc_chgpg_func(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void
  *
  * PUBLIC: int __ham_add_dup (DBC *, DBT *, uint32_t, db_pgno_t *);
  */
-int __ham_add_dup(dbc, nval, flags, pgnop)
-DBC *dbc;
-DBT *nval;
-uint32_t flags;
-db_pgno_t *pgnop;
+int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
 {
     DB *dbp;
     DBT pval, tmp_val;
@@ -236,8 +232,7 @@ db_pgno_t *pgnop;
  *
  * PUBLIC: int __ham_dup_convert (DBC *);
  */
-int __ham_dup_convert(dbc)
-DBC *dbc;
+int __ham_dup_convert(DBC *dbc)
 {
     BOVERFLOW bo;
     DB *dbp;
@@ -378,12 +373,7 @@ err:
  * PUBLIC: int __ham_make_dup __P((ENV *,
  * PUBLIC:     const DBT *, DBT *d, void **, uint32_t *));
  */
-int __ham_make_dup(env, notdup, duplicate, bufp, sizep)
-ENV *env;
-const DBT *notdup;
-DBT *duplicate;
-void **bufp;
-uint32_t *sizep;
+int __ham_make_dup(ENV *env, const DBT *notdup, DBT *duplicate, void **bufp, uint32_t *sizep)
 {
     db_indx_t tsize, item_size;
     int ret;
@@ -424,9 +414,7 @@ uint32_t *sizep;
  * Check if we can do whatever we need to on this page.  If not,
  * then we'll have to move the current element to a new page.
  */
-static int __ham_check_move(dbc, add_len)
-DBC *dbc;
-uint32_t add_len;
+static int __ham_check_move(DBC *dbc, uint32_t add_len)
 {
     DB *dbp;
     DBT k, d;
@@ -635,11 +623,7 @@ err:
  * probably combine them.
  *
  */
-static int __ham_move_offpage(dbc, pagep, ndx, pgno)
-DBC *dbc;
-PAGE *pagep;
-uint32_t ndx;
-db_pgno_t pgno;
+static int __ham_move_offpage(DBC *dbc, PAGE *pagep, uint32_t ndx, db_pgno_t pgno)
 {
     DB *dbp;
     DBT new_dbt;
@@ -708,10 +692,7 @@ db_pgno_t pgno;
  * PUBLIC: void __ham_dsearch
  * PUBLIC:     (DBC *, DBT *, uint32_t *, int *, uint32_t);
  */
-void __ham_dsearch(dbc, dbt, offp, cmpp, flags) DBC *dbc;
-DBT *dbt;
-uint32_t *offp, flags;
-int *cmpp;
+void __ham_dsearch(DBC *dbc, DBT *dbt, uint32_t *offp, int *cmpp, uint32_t flags)
 {
     DB *dbp;
     DBT cur;
@@ -763,10 +744,7 @@ int *cmpp;
  *
  *	Create an off page duplicate cursor for this cursor.
  */
-static int __ham_dcursor(dbc, pgno, indx)
-DBC *dbc;
-db_pgno_t pgno;
-uint32_t indx;
+static int __ham_dcursor(DBC *dbc, db_pgno_t pgno, uint32_t indx)
 {
     BTREE_CURSOR *dcp;
     DB *dbp;
@@ -810,12 +788,8 @@ struct __hamc_chgpg_args {
     DB_TXN *my_txn;
 };
 
-static int __hamc_chgpg_func(cp, my_dbc, foundp, old_pgno, old_index, vargs)
-DBC *cp, *my_dbc;
-uint32_t *foundp;
-db_pgno_t old_pgno;
-uint32_t old_index;
-void *vargs;
+static int __hamc_chgpg_func(DBC *cp, DBC *my_dbc, uint32_t *foundp, db_pgno_t old_pgno,
+    uint32_t old_index, void *vargs)
 {
     HASH_CURSOR *hcp;
     struct __hamc_chgpg_args *args;
@@ -853,10 +827,8 @@ void *vargs;
  *	item to, we're guaranteed that all the cursors we affect here or
  *	on abort really do refer to this one item.
  */
-static int __hamc_chgpg(dbc, old_pgno, old_index, new_pgno, new_index)
-DBC *dbc;
-db_pgno_t old_pgno, new_pgno;
-uint32_t old_index, new_index;
+static int __hamc_chgpg(DBC *dbc, db_pgno_t old_pgno, uint32_t old_index, db_pgno_t new_pgno,
+    uint32_t new_index)
 {
     DB *dbp;
     DB_LSN lsn;

@@ -60,9 +60,7 @@ static unsigned long __db_genrand(ENV *);
  *
  * PUBLIC: int __db_generate_iv (ENV *, uint32_t *);
  */
-int __db_generate_iv(env, iv)
-ENV *env;
-uint32_t *iv;
+int __db_generate_iv(ENV *env, uint32_t *iv)
 {
     int i, n, ret;
 
@@ -91,9 +89,7 @@ uint32_t *iv;
 }
 
 /* Initializing the array with a seed */
-static void __db_sgenrand(seed, mt, mtip) unsigned long seed;
-unsigned long mt[];
-int *mtip;
+static void __db_sgenrand(unsigned long seed, unsigned long mt[], int *mtip)
 {
     int i;
 
@@ -130,8 +126,7 @@ int *mtip;
 }
 #endif
 
-static unsigned long __db_genrand(env)
-ENV *env;
+static unsigned long __db_genrand(ENV *env)
 {
     db_timespec ts;
     unsigned long y;

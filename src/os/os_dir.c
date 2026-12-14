@@ -33,11 +33,7 @@
  *
  * PUBLIC: int __os_dirlist (ENV *, const char *, int, char ***, int *);
  */
-int __os_dirlist(env, dir, returndir, namesp, cntp)
-ENV *env;
-const char *dir;
-int returndir, *cntp;
-char ***namesp;
+int __os_dirlist(ENV *env, const char *dir, int returndir, char ***namesp, int *cntp)
 {
     DB_ENV *dbenv;
     struct dirent *dp;
@@ -121,9 +117,7 @@ err:
  *
  * PUBLIC: void __os_dirfree (ENV *, char **, int);
  */
-void __os_dirfree(env, names, cnt) ENV *env;
-char **names;
-int cnt;
+void __os_dirfree(ENV *env, char **names, int cnt)
 {
     if (DB_GLOBAL(j_dirfree) != NULL)
         DB_GLOBAL(j_dirfree)(names, cnt);

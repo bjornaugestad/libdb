@@ -16,8 +16,7 @@
  *
  * PUBLIC: uint32_t __db_tablesize (uint32_t);
  */
-uint32_t __db_tablesize(n_buckets)
-uint32_t n_buckets;
+uint32_t __db_tablesize(uint32_t n_buckets)
 {
     /*
 	 * We try to be clever about how big we make the hash tables.  Use a
@@ -89,8 +88,7 @@ uint32_t n_buckets;
  *
  * PUBLIC: void __db_hashinit (void *, uint32_t);
  */
-void __db_hashinit(begin, nelements) void *begin;
-uint32_t nelements;
+void __db_hashinit(void *begin, uint32_t nelements)
 {
     uint32_t i;
     SH_TAILQ_HEAD(hash_head) * headp;

@@ -25,9 +25,7 @@
  *
  * PUBLIC: int __os_tmpdir (ENV *, uint32_t);
  */
-int __os_tmpdir(env, flags)
-ENV *env;
-uint32_t flags;
+int __os_tmpdir(ENV *env, uint32_t flags)
 {
     DB_ENV *dbenv;
     int isdir, ret;

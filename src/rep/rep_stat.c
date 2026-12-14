@@ -78,10 +78,7 @@ static const char *__rep_syncstate_to_string(repsync_t);
  *
  * PUBLIC: int __rep_stat_pp (DB_ENV *, DB_REP_STAT **, uint32_t);
  */
-int __rep_stat_pp(dbenv, statp, flags)
-DB_ENV *dbenv;
-DB_REP_STAT **statp;
-uint32_t flags;
+int __rep_stat_pp(DB_ENV *dbenv, DB_REP_STAT **statp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -105,10 +102,7 @@ uint32_t flags;
  * __rep_stat --
  *	ENV->rep_stat.
  */
-static int __rep_stat(env, statp, flags)
-ENV *env;
-DB_REP_STAT **statp;
-uint32_t flags;
+static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
 {
     DB_LOG *dblp;
     DB_REP *db_rep;
@@ -216,9 +210,7 @@ uint32_t flags;
  *
  * PUBLIC: int __rep_stat_print_pp (DB_ENV *, uint32_t);
  */
-int __rep_stat_print_pp(dbenv, flags)
-DB_ENV *dbenv;
-uint32_t flags;
+int __rep_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -245,9 +237,7 @@ uint32_t flags;
  *
  * PUBLIC: int __rep_stat_print (ENV *, uint32_t);
  */
-int __rep_stat_print(env, flags)
-ENV *env;
-uint32_t flags;
+int __rep_stat_print(ENV *env, uint32_t flags)
 {
     uint32_t orig_flags;
     int ret;
@@ -273,9 +263,7 @@ uint32_t flags;
  * __rep_print_stats --
  *	Print out default statistics.
  */
-static int __rep_print_stats(env, flags)
-ENV *env;
-uint32_t flags;
+static int __rep_print_stats(ENV *env, uint32_t flags)
 {
     DB_REP_STAT *sp;
     int is_client, ret;
@@ -399,9 +387,7 @@ uint32_t flags;
  * __rep_print_all --
  *	Display debugging replication region statistics.
  */
-static int __rep_print_all(env, flags)
-ENV *env;
-uint32_t flags;
+static int __rep_print_all(ENV *env, uint32_t flags)
 {
     static const FN rep_cfn[] = {{REP_C_2SITE_STRICT, "REP_C_2SITE_STRICT"},
                                  {REP_C_AUTOINIT, "REP_C_AUTOINIT"},
@@ -527,8 +513,7 @@ uint32_t flags;
     return (0);
 }
 
-static const char *__rep_syncstate_to_string(state)
-repsync_t state;
+static const char *__rep_syncstate_to_string(repsync_t state)
 {
     switch (state) {
     case SYNC_OFF:
@@ -551,8 +536,7 @@ repsync_t state;
  * __rep_stat_summary_print --
  *	Print out a brief summary of replication statistics.
  */
-static int __rep_stat_summary_print(env)
-ENV *env;
+static int __rep_stat_summary_print(ENV *env)
 {
     DB_REP *db_rep;
     DB_REP_STAT *sp;

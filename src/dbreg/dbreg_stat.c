@@ -22,9 +22,7 @@ static int __dbreg_print_all(ENV *, uint32_t);
  *
  * PUBLIC: int __dbreg_stat_print (ENV *, uint32_t);
  */
-int __dbreg_stat_print(env, flags)
-ENV *env;
-uint32_t flags;
+int __dbreg_stat_print(ENV *env, uint32_t flags)
 {
     int ret;
 
@@ -40,8 +38,7 @@ uint32_t flags;
  *
  * PUBLIC: void __dbreg_print_fname (ENV *, FNAME *);
  */
-void __dbreg_print_fname(env, fnp) ENV *env;
-FNAME *fnp;
+void __dbreg_print_fname(ENV *env, FNAME *fnp)
 {
     static const FN fn[] = {{DB_FNAME_DURABLE, "DB_FNAME_DURABLE"},
                             {DB_FNAME_NOTLOGGED, "DB_FNAME_NOTLOGGED"},
@@ -63,9 +60,7 @@ FNAME *fnp;
  * __dbreg_print_all --
  *	Display the ENV's list of files.
  */
-static int __dbreg_print_all(env, flags)
-ENV *env;
-uint32_t flags;
+static int __dbreg_print_all(ENV *env, uint32_t flags)
 {
     DB *dbp;
     DB_LOG *dblp;

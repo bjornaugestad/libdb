@@ -23,10 +23,7 @@ static int __ham_stat_callback(DBC *, PAGE *, void *, int *);
  *
  * PUBLIC: int __ham_stat (DBC *, void *, uint32_t);
  */
-int __ham_stat(dbc, spp, flags)
-DBC *dbc;
-void *spp;
-uint32_t flags;
+int __ham_stat(DBC *dbc, void *spp, uint32_t flags)
 {
     DB *dbp;
     DB_HASH_STAT *sp;
@@ -125,9 +122,7 @@ err:
  *
  * PUBLIC: int __ham_stat_print (DBC *, uint32_t);
  */
-int __ham_stat_print(dbc, flags)
-DBC *dbc;
-uint32_t flags;
+int __ham_stat_print(DBC *dbc, uint32_t flags)
 {
     static const FN fn[] = {{DB_HASH_DUP, "duplicates"},
                             {DB_HASH_SUBDB, "multiple-databases"},
@@ -194,11 +189,7 @@ uint32_t flags;
     return (0);
 }
 
-static int __ham_stat_callback(dbc, pagep, cookie, putp)
-DBC *dbc;
-PAGE *pagep;
-void *cookie;
-int *putp;
+static int __ham_stat_callback(DBC *dbc, PAGE *pagep, void *cookie, int *putp)
 {
     DB *dbp;
     DB_BTREE_STAT bstat;
@@ -290,7 +281,7 @@ int *putp;
  *
  * PUBLIC: void __ham_print_cursor (DBC *);
  */
-void __ham_print_cursor(dbc) DBC *dbc;
+void __ham_print_cursor(DBC *dbc)
 {
     static const FN fn[] = {
         {H_CONTINUE, "H_CONTINUE"}, {H_DELETED, "H_DELETED"}, {H_DUPONLY, "H_DUPONLY"},
@@ -328,12 +319,8 @@ uint32_t flags;
  *	 Traverse an entire hash table.  We use the callback so that we
  * can use this both for stat collection and for deallocation.
  */
-int __ham_traverse(dbc, mode, callback, cookie, look_past_max)
-DBC *dbc;
-db_lockmode_t mode;
-int (*callback)(DBC *, PAGE *, void *, int *);
-void *cookie;
-int look_past_max;
+int __ham_traverse(DBC *dbc, db_lockmode_t mode, int (*callback)(DBC *, PAGE *, void *, int *),
+    void *cookie, int look_past_max)
 {
     DB *dbp;
     DBC *opd;

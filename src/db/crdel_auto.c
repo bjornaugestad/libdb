@@ -32,9 +32,7 @@ DB_LOG_RECSPEC __crdel_inmem_remove_desc[] = {
 /*
  * PUBLIC: int __crdel_init_recover (ENV *, DB_DISTAB *);
  */
-int __crdel_init_recover(env, dtabp)
-ENV *env;
-DB_DISTAB *dtabp;
+int __crdel_init_recover(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
 

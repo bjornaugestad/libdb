@@ -18,7 +18,7 @@ static void signal_handler(int);
  * signal_handler --
  *	Interrupt signal handler.
  */
-static void signal_handler(signo) int signo;
+static void signal_handler(int signo)
 {
 #ifndef HAVE_SIGACTION
     /* Assume signal() is unreliable and reset it, first thing. */
@@ -32,7 +32,7 @@ static void signal_handler(signo) int signo;
 /*
  * set_signal
  */
-static void set_signal(s, is_dflt) int s, is_dflt;
+static void set_signal(int s, int is_dflt)
 {
     /*
 	 * Use sigaction if it's available, otherwise use signal().

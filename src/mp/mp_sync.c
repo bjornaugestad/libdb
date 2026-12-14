@@ -37,13 +37,9 @@ static int __memp_sync_file __P((ENV *, MPOOLFILE *, void *, uint32_t *, uint32_
  * PUBLIC:	int (*) __P((ENV *, MPOOLFILE *, void *,
  * PUBLIC:	uint32_t *, uint32_t)), void *, uint32_t *, uint32_t));
  */
-int __memp_walk_files(env, mp, func, arg, countp, flags)
-ENV *env;
-MPOOL *mp;
-int (*func)(ENV *, MPOOLFILE *, void *, uint32_t *, uint32_t);
-void *arg;
-uint32_t *countp;
-uint32_t flags;
+int __memp_walk_files(ENV *env, MPOOL *mp,
+    int (*func)(ENV *, MPOOLFILE *, void *, uint32_t *, uint32_t), void *arg, uint32_t *countp,
+    uint32_t flags)
 {
     DB_MPOOL *dbmp;
     DB_MPOOL_HASH *hp;
@@ -77,9 +73,7 @@ uint32_t flags;
  *
  * PUBLIC: int __memp_discard_all_mpfs (ENV *, MPOOL *);
  */
-int __memp_discard_all_mpfs(env, mp)
-ENV *env;
-MPOOL *mp;
+int __memp_discard_all_mpfs(ENV *env, MPOOL *mp)
 {
     DB_MPOOL *dbmp;
     DB_MPOOL_HASH *hp;
@@ -110,9 +104,7 @@ MPOOL *mp;
  *
  * PUBLIC: int __memp_sync_pp (DB_ENV *, DB_LSN *);
  */
-int __memp_sync_pp(dbenv, lsnp)
-DB_ENV *dbenv;
-DB_LSN *lsnp;
+int __memp_sync_pp(DB_ENV *dbenv, DB_LSN *lsnp)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -141,10 +133,7 @@ DB_LSN *lsnp;
  *
  * PUBLIC: int __memp_sync (ENV *, uint32_t, DB_LSN *);
  */
-int __memp_sync(env, flags, lsnp)
-ENV *env;
-uint32_t flags;
-DB_LSN *lsnp;
+int __memp_sync(ENV *env, uint32_t flags, DB_LSN *lsnp)
 {
     DB_MPOOL *dbmp;
     MPOOL *mp;
@@ -184,8 +173,7 @@ DB_LSN *lsnp;
  *
  * PUBLIC: int __memp_fsync_pp (DB_MPOOLFILE *);
  */
-int __memp_fsync_pp(dbmfp)
-DB_MPOOLFILE *dbmfp;
+int __memp_fsync_pp(DB_MPOOLFILE *dbmfp)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -207,8 +195,7 @@ DB_MPOOLFILE *dbmfp;
  *
  * PUBLIC: int __memp_fsync (DB_MPOOLFILE *);
  */
-int __memp_fsync(dbmfp)
-DB_MPOOLFILE *dbmfp;
+int __memp_fsync(DB_MPOOLFILE *dbmfp)
 {
     MPOOLFILE *mfp;
 
@@ -238,9 +225,7 @@ DB_MPOOLFILE *dbmfp;
  *
  * PUBLIC: int __mp_xxx_fh (DB_MPOOLFILE *, DB_FH **);
  */
-int __mp_xxx_fh(dbmfp, fhp)
-DB_MPOOLFILE *dbmfp;
-DB_FH **fhp;
+int __mp_xxx_fh(DB_MPOOLFILE *dbmfp, DB_FH **fhp)
 {
     int ret;
 
@@ -273,11 +258,8 @@ DB_FH **fhp;
  * PUBLIC: int __memp_sync_int __P((ENV *,
  * PUBLIC:     DB_MPOOLFILE *, uint32_t, uint32_t, uint32_t *, int *));
  */
-int __memp_sync_int(env, dbmfp, trickle_max, flags, wrote_totalp, interruptedp)
-ENV *env;
-DB_MPOOLFILE *dbmfp;
-uint32_t trickle_max, flags, *wrote_totalp;
-int *interruptedp;
+int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_t flags,
+    uint32_t *wrote_totalp, int *interruptedp)
 {
     BH *bhp;
     BH_TRACK *bharray;
@@ -815,12 +797,7 @@ err:
     return (ret);
 }
 
-static int __memp_sync_file(env, mfp, argp, countp, flags)
-ENV *env;
-MPOOLFILE *mfp;
-void *argp;
-uint32_t *countp;
-uint32_t flags;
+static int __memp_sync_file(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *countp, uint32_t flags)
 {
     DB_MPOOL *dbmp;
     DB_MPOOLFILE *dbmfp;
@@ -945,8 +922,7 @@ uint32_t flags;
  * __memp_sync_files --
  *	Sync all the files in the environment, open or not.
  */
-static int __memp_sync_files(env)
-ENV *env;
+static int __memp_sync_files(ENV *env)
 {
     DB_MPOOL *dbmp;
     DB_MPOOL_HASH *hp;
@@ -1000,10 +976,7 @@ retry:
  *
  * PUBLIC: int __memp_mf_sync (DB_MPOOL *, MPOOLFILE *, int);
  */
-int __memp_mf_sync(dbmp, mfp, locked)
-DB_MPOOL *dbmp;
-MPOOLFILE *mfp;
-int locked;
+int __memp_mf_sync(DB_MPOOL *dbmp, MPOOLFILE *mfp, int locked)
 {
     DB_FH *fhp;
     DB_MPOOL_HASH *hp;
@@ -1045,9 +1018,7 @@ int locked;
  * __memp_close_flush_files --
  *	Close files opened only to flush buffers.
  */
-static int __memp_close_flush_files(env, dosync)
-ENV *env;
-int dosync;
+static int __memp_close_flush_files(ENV *env, int dosync)
 {
     DB_MPOOL *dbmp;
     DB_MPOOLFILE *dbmfp;
@@ -1102,7 +1073,7 @@ retry:
     return (0);
 }
 
-static int __bhcmp(p1, p2) const void *p1, *p2;
+static int __bhcmp(const void *p1, const void *p2)
 {
     BH_TRACK *bhp1, *bhp2;
 

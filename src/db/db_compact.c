@@ -49,14 +49,8 @@ static int __db_setup_freelist(DB *, db_pglist_t *, uint32_t);
  * PUBLIC: int __db_compact_int __P((DB *, DB_THREAD_INFO *, DB_TXN *,
  * PUBLIC:     DBT *, DBT *, DB_COMPACT *, uint32_t, DBT *));
  */
-int __db_compact_int(dbp, ip, txn, start, stop, c_data, flags, end)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-DBT *start, *stop;
-DB_COMPACT *c_data;
-uint32_t flags;
-DBT *end;
+int __db_compact_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *start, DBT *stop,
+    DB_COMPACT *c_data, uint32_t flags, DBT *end)
 {
     DBC *dbc;
     DBT current, save_start;
@@ -295,10 +289,7 @@ done:
 }
 
 #ifdef HAVE_FTRUNCATE
-static int __db_setup_freelist(dbp, list, nelems)
-DB *dbp;
-db_pglist_t *list;
-uint32_t nelems;
+static int __db_setup_freelist(DB *dbp, db_pglist_t *list, uint32_t nelems)
 {
     DB_MPOOLFILE *mpf;
     db_pgno_t *plist;
@@ -315,10 +306,7 @@ uint32_t nelems;
     return (0);
 }
 
-static int __db_free_freelist(dbp, ip, txn)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
+static int __db_free_freelist(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
 {
     DBC *dbc;
     DB_LOCK lock;
@@ -384,12 +372,8 @@ err:
  * PUBLIC: int __db_exchange_page
  * PUBLIC:    (DBC *, PAGE **, PAGE *, db_pgno_t, int, int *);
  */
-int __db_exchange_page(dbc, pgp, opg, newpgno, flags, pgs_donep)
-DBC *dbc;
-PAGE **pgp, *opg;
-db_pgno_t newpgno;
-int flags;
-int *pgs_donep;
+int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int flags,
+    int *pgs_donep)
 {
     BTREE_CURSOR *cp;
     DB *dbp;
@@ -577,12 +561,7 @@ err:
  * PUBLIC: int __db_truncate_overflow __P((DBC *, db_pgno_t,
  * PUBLIC:    PAGE **, DB_COMPACT *, int *));
  */
-int __db_truncate_overflow(dbc, pgno, ppg, c_data, pgs_donep)
-DBC *dbc;
-db_pgno_t pgno;
-PAGE **ppg;
-DB_COMPACT *c_data;
-int *pgs_donep;
+int __db_truncate_overflow(DBC *dbc, db_pgno_t pgno, PAGE **ppg, DB_COMPACT *c_data, int *pgs_donep)
 {
     DB *dbp;
     DB_LOCK lock;
@@ -637,13 +616,8 @@ err:
  * PUBLIC: int __db_truncate_root __P((DBC *,
  * PUBLIC:      PAGE *, uint32_t, db_pgno_t *, uint32_t, int *));
  */
-int __db_truncate_root(dbc, ppg, indx, pgnop, tlen, pgs_donep)
-DBC *dbc;
-PAGE *ppg;
-uint32_t indx;
-db_pgno_t *pgnop;
-uint32_t tlen;
-int *pgs_donep;
+int __db_truncate_root(DBC *dbc, PAGE *ppg, uint32_t indx, db_pgno_t *pgnop, uint32_t tlen,
+    int *pgs_donep)
 {
     DB *dbp;
     DBT orig;
@@ -710,11 +684,7 @@ err:
  * PUBLIC: int __db_find_free __P((DBC *, uint32_t,
  * PUBLIC:	uint32_t, db_pgno_t, db_pgno_t *));
  */
-int __db_find_free(dbc, type, size, bstart, freep)
-DBC *dbc;
-uint32_t type;
-uint32_t size;
-db_pgno_t bstart, *freep;
+int __db_find_free(DBC *dbc, uint32_t type, uint32_t size, db_pgno_t bstart, db_pgno_t *freep)
 {
     DB *dbp;
     DBMETA *meta;
@@ -873,10 +843,7 @@ err:
  *	Otherp can be either the previous or the next page to use if
  * the caller already holds that page.
  */
-int __db_relink(dbc, pagep, otherp, new_pgno)
-DBC *dbc;
-PAGE *pagep, *otherp;
-db_pgno_t new_pgno;
+int __db_relink(DBC *dbc, PAGE *pagep, PAGE *otherp, db_pgno_t new_pgno)
 {
     DB *dbp;
     DB_LOCK npl, ppl;
@@ -975,11 +942,7 @@ err:
  * PUBLIC: int __db_move_metadata
  * PUBLIC:     (DBC *, DBMETA **, DB_COMPACT *, int *);
  */
-int __db_move_metadata(dbc, metap, c_data, pgs_donep)
-DBC *dbc;
-DBMETA **metap;
-DB_COMPACT *c_data;
-int *pgs_donep;
+int __db_move_metadata(DBC *dbc, DBMETA **metap, DB_COMPACT *c_data, int *pgs_donep)
 {
     BTREE *bt;
     DB *dbp, *mdbp;

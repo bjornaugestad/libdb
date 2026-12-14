@@ -78,9 +78,7 @@ DB_LOG_RECSPEC __fop_file_remove_desc[] = {
 /*
  * PUBLIC: int __fop_init_recover (ENV *, DB_DISTAB *);
  */
-int __fop_init_recover(env, dtabp)
-ENV *env;
-DB_DISTAB *dtabp;
+int __fop_init_recover(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
 

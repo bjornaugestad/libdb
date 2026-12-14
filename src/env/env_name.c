@@ -39,13 +39,8 @@ static int __db_fullpath(ENV *, const char *, const char *, int, int, char **);
  *	Constructs a path name relative to the environment home, and optionally
  *	checks whether the file or directory exist.
  */
-static int __db_fullpath(env, dir, file, check_file, check_dir, namep)
-ENV *env;
-const char *dir;
-const char *file;
-int check_file;
-int check_dir;
-char **namep;
+static int __db_fullpath(ENV *env, const char *dir, const char *file, int check_file, int check_dir,
+    char **namep)
 {
     size_t len;
     const char *home;
@@ -109,12 +104,7 @@ char **namep;
  * PUBLIC: int __db_appname __P((ENV *, APPNAME,
  * PUBLIC:    const char *, const char **, char **));
  */
-int __db_appname(env, appname, file, dirp, namep)
-ENV *env;
-APPNAME appname;
-const char *file;
-const char **dirp;
-char **namep;
+int __db_appname(ENV *env, APPNAME appname, const char *file, const char **dirp, char **namep)
 {
     DB_ENV *dbenv;
     char **ddp;
@@ -201,10 +191,7 @@ char **namep;
  *
  * PUBLIC: int __db_tmp_open (ENV *, uint32_t, DB_FH **);
  */
-int __db_tmp_open(env, oflags, fhpp)
-ENV *env;
-uint32_t oflags;
-DB_FH **fhpp;
+int __db_tmp_open(ENV *env, uint32_t oflags, DB_FH **fhpp)
 {
     pid_t pid;
     int filenum, i, ipid, ret;

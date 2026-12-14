@@ -16,11 +16,7 @@
  *
  * PUBLIC: int __os_truncate (ENV *, DB_FH *, db_pgno_t, uint32_t);
  */
-int __os_truncate(env, fhp, pgno, pgsize)
-ENV *env;
-DB_FH *fhp;
-db_pgno_t pgno;
-uint32_t pgsize;
+int __os_truncate(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize)
 {
     DB_ENV *dbenv;
     off_t offset;

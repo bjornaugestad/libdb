@@ -67,10 +67,7 @@ static int __db_join_put(DBC *, DBT *, DBT *, uint32_t);
  *
  * PUBLIC: int __db_join (DB *, DBC **, DBC **, uint32_t);
  */
-int __db_join(primary, curslist, dbcp, flags)
-DB *primary;
-DBC **curslist, **dbcp;
-uint32_t flags;
+int __db_join(DB *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
 {
     DBC *dbc;
     ENV *env;
@@ -241,8 +238,7 @@ err:
  * __db_join_close_pp --
  *	DBC->close pre/post processing for join cursors.
  */
-static int __db_join_close_pp(dbc)
-DBC *dbc;
+static int __db_join_close_pp(DBC *dbc)
 {
     DB *dbp;
     DB_THREAD_INFO *ip;
@@ -270,18 +266,12 @@ err:
     return (ret);
 }
 
-static int __db_join_put(dbc, key, data, flags)
-DBC *dbc;
-DBT *key;
-DBT *data;
-uint32_t flags;
+static int __db_join_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
     return (EINVAL);
 }
 
-static int __db_join_del(dbc, flags)
-DBC *dbc;
-uint32_t flags;
+static int __db_join_del(DBC *dbc, uint32_t flags)
 {
     return (EINVAL);
 }
@@ -290,10 +280,7 @@ uint32_t flags;
  * __db_join_get_pp --
  *	DBjoin->get pre/post processing.
  */
-static int __db_join_get_pp(dbc, key, data, flags)
-DBC *dbc;
-DBT *key, *data;
-uint32_t flags;
+static int __db_join_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
     DB *dbp;
     DB_THREAD_INFO *ip;
@@ -359,10 +346,7 @@ err:
     return (ret);
 }
 
-static int __db_join_get(dbc, key_arg, data_arg, flags)
-DBC *dbc;
-DBT *key_arg, *data_arg;
-uint32_t flags;
+static int __db_join_get(DBC *dbc, DBT *key_arg, DBT *data_arg, uint32_t flags)
 {
     DB *dbp;
     DBC *cp;
@@ -687,8 +671,7 @@ samekey: /*
  *
  * PUBLIC: int __db_join_close (DBC *);
  */
-int __db_join_close(dbc)
-DBC *dbc;
+int __db_join_close(DBC *dbc)
 {
     DB *dbp;
     ENV *env;
@@ -756,10 +739,7 @@ DBC *dbc;
  *
  *	If no matching datum exists, returns DB_NOTFOUND, else 0.
  */
-static int __db_join_getnext(dbc, key, data, exhausted, opmods)
-DBC *dbc;
-DBT *key, *data;
-uint32_t exhausted, opmods;
+static int __db_join_getnext(DBC *dbc, DBT *key, DBT *data, uint32_t exhausted, uint32_t opmods)
 {
     int ret, cmp;
     DB *dbp;
@@ -815,7 +795,7 @@ uint32_t exhausted, opmods;
  * __db_join_cmp --
  *	Comparison function for sorting DBCs in cardinality order.
  */
-static int __db_join_cmp(a, b) const void *a, *b;
+static int __db_join_cmp(const void *a, const void *b)
 {
     DBC *dbca, *dbcb;
     db_recno_t counta, countb;
@@ -834,13 +814,8 @@ static int __db_join_cmp(a, b) const void *a, *b;
  *	Perform a DB->get in the primary, being careful not to use a new
  * locker ID if we're doing CDB locking.
  */
-static int __db_join_primget(dbp, ip, txn, locker, key, data, flags)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-DB_LOCKER *locker;
-DBT *key, *data;
-uint32_t flags;
+static int __db_join_primget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_LOCKER *locker, DBT *key,
+    DBT *data, uint32_t flags)
 {
     DBC *dbc;
     uint32_t rmw;
@@ -888,8 +863,7 @@ uint32_t flags;
  *
  * PUBLIC: int __db_secondary_corrupt (DB *);
  */
-int __db_secondary_corrupt(dbp)
-DB *dbp;
+int __db_secondary_corrupt(DB *dbp)
 {
     __db_err(dbp->env, DB_SECONDARY_BAD, "%s%s%s", dbp->fname == NULL ? "unnamed" : dbp->fname,
              dbp->dname == NULL ? "" : "/", dbp->dname == NULL ? "" : dbp->dname);

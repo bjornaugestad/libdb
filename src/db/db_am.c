@@ -58,8 +58,7 @@ static int __db_fname_cache()
  *
  * PUBLIC: uint32_t __db_cursor_part (DB *);
  */
-uint32_t __db_cursor_part(dbp)
-DB *dbp;
+uint32_t __db_cursor_part(DB *dbp)
 {
     db_threadid_t tid;
     pid_t pid;
@@ -90,8 +89,7 @@ DB *dbp;
  *
  * PUBLIC: int __db_cq_active_any (DB *);
  */
-int __db_cq_active_any(dbp)
-DB *dbp;
+int __db_cq_active_any(DB *dbp)
 {
     uint32_t i;
 
@@ -108,15 +106,8 @@ DB *dbp;
  * PUBLIC: int __db_cursor_int __P((DB *, DB_THREAD_INFO *,
  * PUBLIC:     DB_TXN *, DBTYPE, db_pgno_t, int, DB_LOCKER *, DBC **));
  */
-int __db_cursor_int(dbp, ip, txn, dbtype, root, flags, locker, dbcp)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-DBTYPE dbtype;
-db_pgno_t root;
-int flags;
-DB_LOCKER *locker;
-DBC **dbcp;
+int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_pgno_t root,
+    int flags, DB_LOCKER *locker, DBC **dbcp)
 {
     DBC *dbc;
     DBC_INTERNAL *cp;
@@ -500,12 +491,7 @@ err:
  * PUBLIC: int __db_put __P((DB *,
  * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DBT *, DBT *, uint32_t));
  */
-int __db_put(dbp, ip, txn, key, data, flags)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-DBT *key, *data;
-uint32_t flags;
+int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
 {
     DB_HEAP_RID rid;
     DBC *dbc;
@@ -841,8 +827,7 @@ err: /* Discard the cursor. */
  *
  * PUBLIC: int __db_sync (DB *);
  */
-int __db_sync(dbp)
-DB *dbp;
+int __db_sync(DB *dbp)
 {
     int ret, t_ret;
 
@@ -881,12 +866,8 @@ DB *dbp;
  * PUBLIC: int __db_associate __P((DB *, DB_THREAD_INFO *, DB_TXN *, DB *,
  * PUBLIC:     int (*)(DB *, const DBT *, const DBT *, DBT *), uint32_t));
  */
-int __db_associate(dbp, ip, txn, sdbp, callback, flags)
-DB *dbp, *sdbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-int (*callback)(DB *, const DBT *, const DBT *, DBT *);
-uint32_t flags;
+int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
+    int (*callback)(DB *, const DBT *, const DBT *, DBT *), uint32_t flags)
 {
     DBC *pdbc, *sdbc;
     DBT key, data, skey, *tskeyp;
@@ -1047,11 +1028,7 @@ err:
  *	This wrapper function for DB->pget() is the DB->get() function
  *	on a database which has been made into a secondary index.
  */
-static int __db_secondary_get(sdbp, txn, skey, data, flags)
-DB *sdbp;
-DB_TXN *txn;
-DBT *skey, *data;
-uint32_t flags;
+static int __db_secondary_get(DB *sdbp, DB_TXN *txn, DBT *skey, DBT *data, uint32_t flags)
 {
     DB_ASSERT(sdbp->env, F_ISSET(sdbp, DB_AM_SECONDARY));
     return (__db_pget_pp(sdbp, txn, skey, NULL, data, flags));
@@ -1065,9 +1042,7 @@ uint32_t flags;
  *
  * PUBLIC: int __db_secondary_close (DB *, uint32_t);
  */
-int __db_secondary_close(sdbp, flags)
-DB *sdbp;
-uint32_t flags;
+int __db_secondary_close(DB *sdbp, uint32_t flags)
 {
     DB *primary;
     ENV *env;
@@ -1122,10 +1097,8 @@ done:
  * PUBLIC:     int (*)(DB *, const DBT *, DBT *, const DBT *, int *),
  * PUBLIC:     uint32_t));
  */
-int __db_associate_foreign(fdbp, pdbp, callback, flags)
-DB *fdbp, *pdbp;
-int (*callback)(DB *, const DBT *, DBT *, const DBT *, int *);
-uint32_t flags;
+int __db_associate_foreign(DB *fdbp, DB *pdbp,
+    int (*callback)(DB *, const DBT *, DBT *, const DBT *, int *), uint32_t flags)
 {
     DB_FOREIGN_INFO *f_info;
     ENV *env;
@@ -1170,17 +1143,13 @@ uint32_t flags;
     return (ret);
 }
 
-static int __dbc_set_priority(dbc, priority)
-DBC *dbc;
-DB_CACHE_PRIORITY priority;
+static int __dbc_set_priority(DBC *dbc, DB_CACHE_PRIORITY priority)
 {
     dbc->priority = priority;
     return (0);
 }
 
-static int __dbc_get_priority(dbc, priority)
-DBC *dbc;
-DB_CACHE_PRIORITY *priority;
+static int __dbc_get_priority(DBC *dbc, DB_CACHE_PRIORITY *priority)
 {
     if (dbc->priority == DB_PRIORITY_UNCHANGED)
         return (__memp_get_priority(dbc->dbp->mpf, priority));

@@ -20,13 +20,8 @@
  * PUBLIC: int __memp_dirty __P((DB_MPOOLFILE *, void *,
  * PUBLIC:     DB_THREAD_INFO *, DB_TXN *, DB_CACHE_PRIORITY, uint32_t));
  */
-int __memp_dirty(dbmfp, addrp, ip, txn, priority, flags)
-DB_MPOOLFILE *dbmfp;
-void *addrp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-DB_CACHE_PRIORITY priority;
-uint32_t flags;
+int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *txn,
+    DB_CACHE_PRIORITY priority, uint32_t flags)
 {
     BH *bhp;
     DB_MPOOL *dbmp;
@@ -143,9 +138,7 @@ uint32_t flags;
  *
  * PUBLIC: int __memp_shared (DB_MPOOLFILE *, void *);
  */
-int __memp_shared(dbmfp, pgaddr)
-DB_MPOOLFILE *dbmfp;
-void *pgaddr;
+int __memp_shared(DB_MPOOLFILE *dbmfp, void *pgaddr)
 {
     BH *bhp;
     ENV *env;

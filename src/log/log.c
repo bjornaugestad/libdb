@@ -25,8 +25,7 @@ static int __log_recover(DB_LOG *);
  *
  * PUBLIC: int __log_open (ENV *);
  */
-int __log_open(env)
-ENV *env;
+int __log_open(ENV *env)
 {
     DB_ENV *dbenv;
     DB_LOG *dblp;
@@ -180,9 +179,7 @@ err:
  * __log_init --
  *	Initialize a log region in shared memory.
  */
-static int __log_init(env, dblp)
-ENV *env;
-DB_LOG *dblp;
+static int __log_init(ENV *env, DB_LOG *dblp)
 {
     DB_ENV *dbenv;
     LOG *lp;
@@ -285,8 +282,7 @@ mem_err:
  * __log_recover --
  *	Recover a log.
  */
-static int __log_recover(dblp)
-DB_LOG *dblp;
+static int __log_recover(DB_LOG *dblp)
 {
     DBT dbt;
     DB_ENV *dbenv;
@@ -406,11 +402,7 @@ err:
  *
  * PUBLIC: int __log_find (DB_LOG *, int, uint32_t *, logfile_validity *);
  */
-int __log_find(dblp, find_first, valp, statusp)
-DB_LOG *dblp;
-int find_first;
-uint32_t *valp;
-logfile_validity *statusp;
+int __log_find(DB_LOG *dblp, int find_first, uint32_t *valp, logfile_validity *statusp)
 {
     ENV *env;
     LOG *lp;
@@ -580,14 +572,8 @@ err:
  * PUBLIC: int __log_valid __P((DB_LOG *, uint32_t, int,
  * PUBLIC:     DB_FH **, uint32_t, logfile_validity *, uint32_t *));
  */
-int __log_valid(dblp, number, set_persist, fhpp, flags, statusp, versionp)
-DB_LOG *dblp;
-uint32_t number;
-int set_persist;
-DB_FH **fhpp;
-uint32_t flags;
-logfile_validity *statusp;
-uint32_t *versionp;
+int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, uint32_t flags,
+    logfile_validity *statusp, uint32_t *versionp)
 {
     DB_CIPHER *db_cipher;
     DB_FH *fhp;
@@ -861,8 +847,7 @@ err:
  *
  * PUBLIC: int __log_env_refresh (ENV *);
  */
-int __log_env_refresh(env)
-ENV *env;
+int __log_env_refresh(ENV *env)
 {
     DB_LOG *dblp;
     LOG *lp;
@@ -972,9 +957,7 @@ ENV *env;
  *
  * PUBLIC: int __log_get_cached_ckp_lsn (ENV *, DB_LSN *);
  */
-int __log_get_cached_ckp_lsn(env, ckp_lsnp)
-ENV *env;
-DB_LSN *ckp_lsnp;
+int __log_get_cached_ckp_lsn(ENV *env, DB_LSN *ckp_lsnp)
 {
     DB_LOG *dblp;
     LOG *lp;
@@ -995,8 +978,7 @@ DB_LSN *ckp_lsnp;
  *
  * PUBLIC: uint32_t __log_region_mutex_count (ENV *);
  */
-uint32_t __log_region_mutex_count(env)
-ENV *env;
+uint32_t __log_region_mutex_count(ENV *env)
 {
     /*
 	 * We need a few assorted mutexes, and one per transaction waiting
@@ -1012,8 +994,7 @@ ENV *env;
  *
  * PUBLIC: uint32_t __log_region_mutex_max (ENV *);
  */
-uint32_t __log_region_mutex_max(env)
-ENV *env;
+uint32_t __log_region_mutex_max(ENV *env)
 {
     DB_ENV *dbenv;
     uint32_t count;
@@ -1036,8 +1017,7 @@ ENV *env;
  *	need for mutex system resource recording.
  * PUBLIC: size_t	__log_region_size (ENV *);
  */
-size_t __log_region_size(env)
-ENV *env;
+size_t __log_region_size(ENV *env)
 {
     DB_ENV *dbenv;
     size_t s;
@@ -1060,8 +1040,7 @@ ENV *env;
  *	Return the amount of extra memory to allocate for logging informaition.
  * PUBLIC: size_t	__log_region_max (ENV *);
  */
-size_t __log_region_max(env)
-ENV *env;
+size_t __log_region_max(ENV *env)
 {
 
     DB_ENV *dbenv;
@@ -1090,9 +1069,7 @@ ENV *env;
  *
  * PUBLIC: int __log_vtruncate (ENV *, DB_LSN *, DB_LSN *, DB_LSN *);
  */
-int __log_vtruncate(env, lsn, ckplsn, trunclsn)
-ENV *env;
-DB_LSN *lsn, *ckplsn, *trunclsn;
+int __log_vtruncate(ENV *env, DB_LSN *lsn, DB_LSN *ckplsn, DB_LSN *trunclsn)
 {
     DBT log_dbt;
     DB_LOG *dblp;
@@ -1186,10 +1163,7 @@ err:
  *
  * PUBLIC: int __log_is_outdated (ENV *, uint32_t, int *);
  */
-int __log_is_outdated(env, fnum, outdatedp)
-ENV *env;
-uint32_t fnum;
-int *outdatedp;
+int __log_is_outdated(ENV *env, uint32_t fnum, int *outdatedp)
 {
     DB_LOG *dblp;
     LOG *lp;
@@ -1247,9 +1221,7 @@ out:
  *
  * PUBLIC: int __log_zero (ENV *, DB_LSN *);
  */
-int __log_zero(env, from_lsn)
-ENV *env;
-DB_LSN *from_lsn;
+int __log_zero(ENV *env, DB_LSN *from_lsn)
 {
     DB_FH *fhp;
     DB_LOG *dblp;
@@ -1342,10 +1314,7 @@ err:
  *
  * PUBLIC: int __log_inmem_lsnoff (DB_LOG *, DB_LSN *, size_t *);
  */
-int __log_inmem_lsnoff(dblp, lsnp, offsetp)
-DB_LOG *dblp;
-DB_LSN *lsnp;
-size_t *offsetp;
+int __log_inmem_lsnoff(DB_LOG *dblp, DB_LSN *lsnp, size_t *offsetp)
 {
     LOG *lp;
     struct __db_filestart *filestart;
@@ -1368,9 +1337,7 @@ size_t *offsetp;
  *
  * PUBLIC: int __log_inmem_newfile (DB_LOG *, uint32_t);
  */
-int __log_inmem_newfile(dblp, file)
-DB_LOG *dblp;
-uint32_t file;
+int __log_inmem_newfile(DB_LOG *dblp, uint32_t file)
 {
     HDR hdr;
     LOG *lp;
@@ -1438,9 +1405,7 @@ uint32_t file;
  *
  * PUBLIC: int __log_inmem_chkspace (DB_LOG *, size_t);
  */
-int __log_inmem_chkspace(dblp, len)
-DB_LOG *dblp;
-size_t len;
+int __log_inmem_chkspace(DB_LOG *dblp, size_t len)
 {
     DB_LSN active_lsn, old_active_lsn;
     ENV *env;
@@ -1521,10 +1486,7 @@ size_t len;
  *
  * PUBLIC: void __log_inmem_copyout (DB_LOG *, size_t, void *, size_t);
  */
-void __log_inmem_copyout(dblp, offset, buf, size) DB_LOG *dblp;
-size_t offset;
-void *buf;
-size_t size;
+void __log_inmem_copyout(DB_LOG *dblp, size_t offset, void *buf, size_t size)
 {
     LOG *lp;
     size_t nbytes;
@@ -1543,10 +1505,7 @@ size_t size;
  *
  * PUBLIC: void __log_inmem_copyin (DB_LOG *, size_t, void *, size_t);
  */
-void __log_inmem_copyin(dblp, offset, buf, size) DB_LOG *dblp;
-size_t offset;
-void *buf;
-size_t size;
+void __log_inmem_copyin(DB_LOG *dblp, size_t offset, void *buf, size_t size)
 {
     LOG *lp;
     size_t nbytes;
@@ -1567,8 +1526,7 @@ size_t size;
  *
  * PUBLIC: void __log_set_version (ENV *, uint32_t);
  */
-void __log_set_version(env, newver) ENV *env;
-uint32_t newver;
+void __log_set_version(ENV *env, uint32_t newver)
 {
     DB_LOG *dblp;
     LOG *lp;
@@ -1593,9 +1551,7 @@ uint32_t newver;
  *
  * PUBLIC: int __log_get_oldversion (ENV *, uint32_t *);
  */
-int __log_get_oldversion(env, ver)
-ENV *env;
-uint32_t *ver;
+int __log_get_oldversion(ENV *env, uint32_t *ver)
 {
     DBT rec;
     DB_LOG *dblp;

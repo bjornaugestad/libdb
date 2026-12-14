@@ -41,8 +41,7 @@ static void __db_hmac(uint8_t *, uint8_t *, size_t, uint8_t *);
  * __db_hmac --
  *	Do a hashed MAC.
  */
-static void __db_hmac(k, data, data_len, mac) uint8_t *k, *data, *mac;
-size_t data_len;
+static void __db_hmac(uint8_t *k, uint8_t *data, size_t data_len, uint8_t *mac)
 {
     SHA1_CTX ctx;
     uint8_t key[HMAC_BLOCK_SIZE];
@@ -80,11 +79,7 @@ size_t data_len;
  * PUBLIC: void __db_chksum __P((void *,
  * PUBLIC:     uint8_t *, size_t, uint8_t *, uint8_t *));
  */
-void __db_chksum(hdr, data, data_len, mac_key, store) void *hdr;
-uint8_t *data;
-size_t data_len;
-uint8_t *mac_key;
-uint8_t *store;
+void __db_chksum(void *hdr, uint8_t *data, size_t data_len, uint8_t *mac_key, uint8_t *store)
 {
     int sumlen;
     uint32_t hash4;
@@ -128,9 +123,7 @@ uint8_t *store;
  *
  * PUBLIC: void __db_derive_mac (uint8_t *, size_t, uint8_t *);
  */
-void __db_derive_mac(passwd, plen, mac_key) uint8_t *passwd;
-size_t plen;
-uint8_t *mac_key;
+void __db_derive_mac(uint8_t *passwd, size_t plen, uint8_t *mac_key)
 {
     SHA1_CTX ctx;
 
@@ -153,14 +146,8 @@ uint8_t *mac_key;
  * PUBLIC: int __db_check_chksum __P((ENV *,
  * PUBLIC:     void *, DB_CIPHER *, uint8_t *, void *, size_t, int));
  */
-int __db_check_chksum(env, hdr, db_cipher, chksum, data, data_len, is_hmac)
-ENV *env;
-void *hdr;
-DB_CIPHER *db_cipher;
-uint8_t *chksum;
-void *data;
-size_t data_len;
-int is_hmac;
+int __db_check_chksum(ENV *env, void *hdr, DB_CIPHER *db_cipher, uint8_t *chksum, void *data,
+    size_t data_len, int is_hmac)
 {
     int ret;
     size_t sum_len;

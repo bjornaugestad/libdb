@@ -17,11 +17,7 @@
  * PUBLIC: int __db_getlong
  * PUBLIC:     (DB_ENV *, const char *, char *, long, long, long *);
  */
-int __db_getlong(dbenv, progname, p, min, max, storep)
-DB_ENV *dbenv;
-const char *progname;
-char *p;
-long min, max, *storep;
+int __db_getlong(DB_ENV *dbenv, const char *progname, char *p, long min, long max, long *storep)
 {
     long val;
     char *end;
@@ -74,11 +70,8 @@ long min, max, *storep;
  * PUBLIC: int __db_getulong
  * PUBLIC:     (DB_ENV *, const char *, char *, u_long, u_long, u_long *);
  */
-int __db_getulong(dbenv, progname, p, min, max, storep)
-DB_ENV *dbenv;
-const char *progname;
-char *p;
-u_long min, max, *storep;
+int __db_getulong(DB_ENV *dbenv, const char *progname, char *p, u_long min, u_long max,
+    u_long *storep)
 {
     u_long val;
     char *end;

@@ -621,10 +621,10 @@ static const u32 rcon[] = {
  *
  * PUBLIC: int __db_rijndaelKeySetupEnc (u32 *, const u8 *, int);
  */
-int __db_rijndaelKeySetupEnc(rk, cipherKey, keyBits)
-u32 *rk; /* rk[4*(Nr + 1)] */
-const u8 *cipherKey;
-int keyBits;
+int __db_rijndaelKeySetupEnc(
+    u32 *rk, /* rk[4*(Nr + 1)] */
+    const u8 *cipherKey,
+    int keyBits)
 {
     int i = 0;
     u32 temp;
@@ -705,10 +705,10 @@ int keyBits;
  *
  * PUBLIC: int __db_rijndaelKeySetupDec (u32 *, const u8 *, int);
  */
-int __db_rijndaelKeySetupDec(rk, cipherKey, keyBits)
-u32 *rk; /* rk[4*(Nr + 1)] */
-const u8 *cipherKey;
-int keyBits;
+int __db_rijndaelKeySetupDec(
+    u32 *rk, /* rk[4*(Nr + 1)] */
+    const u8 *cipherKey,
+    int keyBits)
 {
     int Nr, i, j;
     u32 temp;
@@ -750,10 +750,11 @@ int keyBits;
  *
  * PUBLIC: void __db_rijndaelEncrypt (u32 *, int, const u8 *, u8 *);
  */
-void __db_rijndaelEncrypt(rk, Nr, pt, ct) u32 *rk; /* rk[4*(Nr + 1)] */
-int Nr;
-const u8 *pt;
-u8 *ct;
+void __db_rijndaelEncrypt(
+    u32 *rk, /* rk[4*(Nr + 1)] */
+    int Nr,
+    const u8 *pt,
+    u8 *ct)
 {
     u32 s0, s1, s2, s3, t0, t1, t2, t3;
 #ifndef FULL_UNROLL
@@ -908,10 +909,11 @@ u8 *ct;
  *
  * PUBLIC: void __db_rijndaelDecrypt (u32 *, int, const u8 *, u8 *);
  */
-void __db_rijndaelDecrypt(rk, Nr, ct, pt) u32 *rk; /* rk[4*(Nr + 1)] */
-int Nr;
-const u8 *ct;
-u8 *pt;
+void __db_rijndaelDecrypt(
+    u32 *rk, /* rk[4*(Nr + 1)] */
+    int Nr,
+    const u8 *ct,
+    u8 *pt)
 {
     u32 s0, s1, s2, s3, t0, t1, t2, t3;
 #ifndef FULL_UNROLL

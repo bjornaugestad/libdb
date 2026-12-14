@@ -33,10 +33,7 @@ static int read_gmdb(ENV *, DB_THREAD_INFO *, uint8_t **, size_t *);
  * Unless an error occurs, we always attempt to wake the main thread;
  * __repmgr_bust_connection relies on this behavior.
  */
-int __repmgr_schedule_connection_attempt(env, eid, immediate)
-ENV *env;
-int eid;
-int immediate;
+int __repmgr_schedule_connection_attempt(ENV *env, int eid, int immediate)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -89,9 +86,7 @@ int immediate;
  *
  * PUBLIC: int __repmgr_is_server (ENV *, REPMGR_SITE *);
  */
-int __repmgr_is_server(env, site)
-ENV *env;
-REPMGR_SITE *site;
+int __repmgr_is_server(ENV *env, REPMGR_SITE *site)
 {
     DB_REP *db_rep;
     int cmp;
@@ -114,8 +109,7 @@ REPMGR_SITE *site;
  * Compare two network addresses (lexicographically), and return -1, 0, or 1, as
  * the first is less than, equal to, or greater than the second.
  */
-static int __repmgr_addrcmp(addr1, addr2)
-repmgr_netaddr_t *addr1, *addr2;
+static int __repmgr_addrcmp(repmgr_netaddr_t *addr1, repmgr_netaddr_t *addr2)
 {
     int cmp;
 
@@ -136,7 +130,7 @@ repmgr_netaddr_t *addr1, *addr2;
  *
  * PUBLIC: void __repmgr_reset_for_reading (REPMGR_CONNECTION *);
  */
-void __repmgr_reset_for_reading(con) REPMGR_CONNECTION *con;
+void __repmgr_reset_for_reading(REPMGR_CONNECTION *con)
 {
     con->reading_phase = SIZES_PHASE;
     __repmgr_iovec_init(&con->iovecs);
@@ -149,11 +143,7 @@ void __repmgr_reset_for_reading(con) REPMGR_CONNECTION *con;
  * PUBLIC: int __repmgr_new_connection __P((ENV *,
  * PUBLIC:     REPMGR_CONNECTION **, socket_t, int));
  */
-int __repmgr_new_connection(env, connp, s, state)
-ENV *env;
-REPMGR_CONNECTION **connp;
-socket_t s;
-int state;
+int __repmgr_new_connection(ENV *env, REPMGR_CONNECTION **connp, socket_t s, int state)
 {
     REPMGR_CONNECTION *c;
     int ret;
@@ -189,9 +179,7 @@ int state;
 /*
  * PUBLIC: int __repmgr_set_keepalive (ENV *, REPMGR_CONNECTION *);
  */
-int __repmgr_set_keepalive(env, conn)
-ENV *env;
-REPMGR_CONNECTION *conn;
+int __repmgr_set_keepalive(ENV *env, REPMGR_CONNECTION *conn)
 {
     int ret, sockopt;
 
@@ -214,11 +202,7 @@ REPMGR_CONNECTION *conn;
  * Manipulates the process-local copy of the sites list.  So, callers should
  * hold the db_rep->mutex (except for single-threaded, pre-open configuration).
  */
-int __repmgr_new_site(env, sitep, host, port)
-ENV *env;
-REPMGR_SITE **sitep;
-const char *host;
-u_int port;
+int __repmgr_new_site(ENV *env, REPMGR_SITE **sitep, const char *host, u_int port)
 {
     DB_REP *db_rep;
     REPMGR_CONNECTION *conn;
@@ -285,9 +269,7 @@ u_int port;
 /*
  * PUBLIC: int __repmgr_create_mutex (ENV *, mgr_mutex_t **);
  */
-int __repmgr_create_mutex(env, mtxp)
-ENV *env;
-mgr_mutex_t **mtxp;
+int __repmgr_create_mutex(ENV *env, mgr_mutex_t **mtxp)
 {
     mgr_mutex_t *mtx;
     int ret;
@@ -304,9 +286,7 @@ mgr_mutex_t **mtxp;
 /*
  * PUBLIC: int __repmgr_destroy_mutex (ENV *, mgr_mutex_t *);
  */
-int __repmgr_destroy_mutex(env, mtx)
-ENV *env;
-mgr_mutex_t *mtx;
+int __repmgr_destroy_mutex(ENV *env, mgr_mutex_t *mtx)
 {
     int ret;
 
@@ -322,8 +302,7 @@ mgr_mutex_t *mtx;
  *
  * PUBLIC: void __repmgr_cleanup_netaddr (ENV *, repmgr_netaddr_t *);
  */
-void __repmgr_cleanup_netaddr(env, addr) ENV *env;
-repmgr_netaddr_t *addr;
+void __repmgr_cleanup_netaddr(ENV *env, repmgr_netaddr_t *addr)
 {
     if (addr->host != NULL) {
         __os_free(env, addr->host);
@@ -334,7 +313,7 @@ repmgr_netaddr_t *addr;
 /*
  * PUBLIC: void __repmgr_iovec_init (REPMGR_IOVECS *);
  */
-void __repmgr_iovec_init(v) REPMGR_IOVECS *v;
+void __repmgr_iovec_init(REPMGR_IOVECS *v)
 {
     v->offset = v->count = 0;
     v->total_bytes = 0;
@@ -346,9 +325,7 @@ void __repmgr_iovec_init(v) REPMGR_IOVECS *v;
  * !!!
  * There is no checking for overflow of the vectors[5] array.
  */
-void __repmgr_add_buffer(v, address, length) REPMGR_IOVECS *v;
-void *address;
-size_t length;
+void __repmgr_add_buffer(REPMGR_IOVECS *v, void *address, size_t length)
 {
     if (length > 0) {
         v->vectors[v->count].iov_base = address;
@@ -360,8 +337,7 @@ size_t length;
 /*
  * PUBLIC: void __repmgr_add_dbt (REPMGR_IOVECS *, const DBT *);
  */
-void __repmgr_add_dbt(v, dbt) REPMGR_IOVECS *v;
-const DBT *dbt;
+void __repmgr_add_dbt(REPMGR_IOVECS *v, const DBT *dbt)
 {
     if (dbt->size > 0) {
         v->vectors[v->count].iov_base = dbt->data;
@@ -379,9 +355,7 @@ const DBT *dbt;
  *
  * PUBLIC: int __repmgr_update_consumed (REPMGR_IOVECS *, size_t);
  */
-int __repmgr_update_consumed(v, byte_count)
-REPMGR_IOVECS *v;
-size_t byte_count;
+int __repmgr_update_consumed(REPMGR_IOVECS *v, size_t byte_count)
 {
     db_iovec_t *iov;
     int i;
@@ -433,9 +407,7 @@ size_t byte_count;
  *
  * PUBLIC: int __repmgr_prepare_my_addr (ENV *, DBT *);
  */
-int __repmgr_prepare_my_addr(env, dbt)
-ENV *env;
-DBT *dbt;
+int __repmgr_prepare_my_addr(ENV *env, DBT *dbt)
 {
     DB_REP *db_rep;
     repmgr_netaddr_t addr;
@@ -475,9 +447,7 @@ DBT *dbt;
  *
  * PUBLIC: int __repmgr_get_nsites (ENV *, uint32_t *);
  */
-int __repmgr_get_nsites(env, nsitesp)
-ENV *env;
-uint32_t *nsitesp;
+int __repmgr_get_nsites(ENV *env, uint32_t *nsitesp)
 {
     DB_REP *db_rep;
     uint32_t nsites;
@@ -506,9 +476,7 @@ uint32_t *nsitesp;
 /*
  * PUBLIC: int __repmgr_thread_failure (ENV *, int);
  */
-int __repmgr_thread_failure(env, why)
-ENV *env;
-int why;
+int __repmgr_thread_failure(ENV *env, int why)
 {
     DB_REP *db_rep;
 
@@ -529,10 +497,7 @@ int why;
  *
  * Caller must hold mutex.
  */
-char *__repmgr_format_eid_loc(db_rep, conn, buffer)
-DB_REP *db_rep;
-REPMGR_CONNECTION *conn;
-char *buffer;
+char *__repmgr_format_eid_loc(DB_REP *db_rep, REPMGR_CONNECTION *conn, char *buffer)
 {
     int eid;
 
@@ -548,9 +513,7 @@ char *buffer;
 /*
  * PUBLIC: char *__repmgr_format_site_loc (REPMGR_SITE *, char *);
  */
-char *__repmgr_format_site_loc(site, buffer)
-REPMGR_SITE *site;
-char *buffer;
+char *__repmgr_format_site_loc(REPMGR_SITE *site, char *buffer)
 {
     return (__repmgr_format_addr_loc(&site->net_addr, buffer));
 }
@@ -558,9 +521,7 @@ char *buffer;
 /*
  * PUBLIC: char *__repmgr_format_addr_loc (repmgr_netaddr_t *, char *);
  */
-char *__repmgr_format_addr_loc(addr, buffer)
-repmgr_netaddr_t *addr;
-char *buffer;
+char *__repmgr_format_addr_loc(repmgr_netaddr_t *addr, char *buffer)
 {
     snprintf(buffer, MAX_SITE_LOC_STRING, "site %s:%lu", addr->host, (u_long)addr->port);
     return (buffer);
@@ -569,9 +530,7 @@ char *buffer;
 /*
  * PUBLIC: int __repmgr_repstart (ENV *, uint32_t);
  */
-int __repmgr_repstart(env, flags)
-ENV *env;
-uint32_t flags;
+int __repmgr_repstart(ENV *env, uint32_t flags)
 {
     DBT my_addr;
     int ret;
@@ -589,8 +548,7 @@ uint32_t flags;
 /*
  * PUBLIC: int __repmgr_become_master (ENV *);
  */
-int __repmgr_become_master(env)
-ENV *env;
+int __repmgr_become_master(ENV *env)
 {
     DB_REP *db_rep;
     DB_THREAD_INFO *ip;
@@ -713,11 +671,7 @@ leave:
  * !!!
  * Caller must hold mutex.
  */
-int __repmgr_each_connection(env, callback, info, err_quit)
-ENV *env;
-CONNECTION_ACTION callback;
-void *info;
-int err_quit;
+int __repmgr_each_connection(ENV *env, CONNECTION_ACTION callback, void *info, int err_quit)
 {
     DB_REP *db_rep;
     REPMGR_CONNECTION *conn, *next;
@@ -778,9 +732,7 @@ int err_quit;
  *
  * PUBLIC: int __repmgr_open (ENV *, void *);
  */
-int __repmgr_open(env, rep_)
-ENV *env;
-void *rep_;
+int __repmgr_open(ENV *env, void *rep_)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -818,9 +770,7 @@ void *rep_;
  *
  * PUBLIC: int __repmgr_join (ENV *, void *);
  */
-int __repmgr_join(env, rep_)
-ENV *env;
-void *rep_;
+int __repmgr_join(ENV *env, void *rep_)
 {
     DB_REP *db_rep;
     REGINFO *infop;
@@ -927,8 +877,7 @@ unlock:
 /*
  * PUBLIC: int __repmgr_env_refresh (ENV *env);
  */
-int __repmgr_env_refresh(env)
-ENV *env;
+int __repmgr_env_refresh(ENV *env)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -968,10 +917,7 @@ ENV *env;
  *
  * !!! Assumes caller holds mtx_repmgr lock.
  */
-int __repmgr_share_netaddrs(env, rep_, start, limit)
-ENV *env;
-void *rep_;
-u_int start, limit;
+int __repmgr_share_netaddrs(ENV *env, void *rep_, u_int start, u_int limit)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1046,8 +992,7 @@ out:
  *
  * PUBLIC: int __repmgr_copy_in_added_sites (ENV *);
  */
-int __repmgr_copy_in_added_sites(env)
-ENV *env;
+int __repmgr_copy_in_added_sites(ENV *env)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1106,9 +1051,7 @@ out:
  *
  * !!! Assumes caller holds db_rep->mutex.
  */
-int __repmgr_init_new_sites(env, from, limit)
-ENV *env;
-int from, limit;
+int __repmgr_init_new_sites(ENV *env, int from, int limit)
 {
     DB_REP *db_rep;
     REPMGR_SITE *site;
@@ -1133,8 +1076,7 @@ int from, limit;
 /*
  * PUBLIC: int __repmgr_failchk (ENV *);
  */
-int __repmgr_failchk(env)
-ENV *env;
+int __repmgr_failchk(ENV *env)
 {
     DB_ENV *dbenv;
     DB_REP *db_rep;
@@ -1164,8 +1106,7 @@ ENV *env;
 /*
  * PUBLIC: int __repmgr_master_is_known (ENV *);
  */
-int __repmgr_master_is_known(env)
-ENV *env;
+int __repmgr_master_is_known(ENV *env)
 {
     DB_REP *db_rep;
     REPMGR_CONNECTION *conn;
@@ -1196,9 +1137,7 @@ ENV *env;
  * Currently that is impossible since its only caller is log_archive
  * which itself cannot be called before env_open.
  */
-int __repmgr_stable_lsn(env, stable_lsn)
-ENV *env;
-DB_LSN *stable_lsn;
+int __repmgr_stable_lsn(ENV *env, DB_LSN *stable_lsn)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1224,11 +1163,8 @@ DB_LSN *stable_lsn;
  * PUBLIC: int __repmgr_send_sync_msg __P((ENV *, REPMGR_CONNECTION *,
  * PUBLIC:     uint32_t, uint8_t *, uint32_t));
  */
-int __repmgr_send_sync_msg(env, conn, type, buf, len)
-ENV *env;
-REPMGR_CONNECTION *conn;
-uint8_t *buf;
-uint32_t len, type;
+int __repmgr_send_sync_msg(ENV *env, REPMGR_CONNECTION *conn, uint32_t type, uint8_t *buf,
+    uint32_t len)
 {
     REPMGR_IOVECS iovecs;
     __repmgr_msg_hdr_args msg_hdr;
@@ -1255,10 +1191,7 @@ uint32_t len, type;
  *
  * Caller must hold mutex.
  */
-int __repmgr_marshal_member_list(env, bufp, lenp)
-ENV *env;
-uint8_t **bufp;
-size_t *lenp;
+int __repmgr_marshal_member_list(ENV *env, uint8_t **bufp, size_t *lenp)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1310,11 +1243,7 @@ size_t *lenp;
 /*
  * Produce a membership list by reading the database.
  */
-static int read_gmdb(env, ip, bufp, lenp)
-ENV *env;
-DB_THREAD_INFO *ip;
-uint8_t **bufp;
-size_t *lenp;
+static int read_gmdb(ENV *env, DB_THREAD_INFO *ip, uint8_t **bufp, size_t *lenp)
 {
     DB_TXN *txn;
     DB *dbp;
@@ -1432,10 +1361,7 @@ err:
  * PUBLIC: int __repmgr_refresh_membership __P((ENV *,
  * PUBLIC:     uint8_t *, size_t));
  */
-int __repmgr_refresh_membership(env, buf, len)
-ENV *env;
-uint8_t *buf;
-size_t len;
+int __repmgr_refresh_membership(ENV *env, uint8_t *buf, size_t len)
 {
     DB_REP *db_rep;
     REPMGR_SITE *site;
@@ -1509,8 +1435,7 @@ err:
 /*
  * PUBLIC: int __repmgr_reload_gmdb (ENV *);
  */
-int __repmgr_reload_gmdb(env)
-ENV *env;
+int __repmgr_reload_gmdb(ENV *env)
 {
     DB_THREAD_INFO *ip;
     uint8_t *buf;
@@ -1533,9 +1458,7 @@ ENV *env;
  *
  * PUBLIC: int __repmgr_gmdb_version_cmp (ENV *, uint32_t, uint32_t);
  */
-int __repmgr_gmdb_version_cmp(env, gen, version)
-ENV *env;
-uint32_t gen, version;
+int __repmgr_gmdb_version_cmp(ENV *env, uint32_t gen, uint32_t version)
 {
     DB_REP *db_rep;
     uint32_t g, v;
@@ -1552,9 +1475,7 @@ uint32_t gen, version;
 /*
  * PUBLIC: int __repmgr_init_save (ENV *, DBT *);
  */
-int __repmgr_init_save(env, dbt)
-ENV *env;
-DBT *dbt;
+int __repmgr_init_save(ENV *env, DBT *dbt)
 {
     DB_REP *db_rep;
     uint8_t *buf;
@@ -1579,9 +1500,7 @@ DBT *dbt;
 /*
  * PUBLIC: int __repmgr_init_restore (ENV *, DBT *);
  */
-int __repmgr_init_restore(env, dbt)
-ENV *env;
-DBT *dbt;
+int __repmgr_init_restore(ENV *env, DBT *dbt)
 {
     DB_REP *db_rep;
 
@@ -1599,9 +1518,7 @@ DBT *dbt;
  *
  * Caller should hold mutex.
  */
-int __repmgr_defer_op(env, op)
-ENV *env;
-uint32_t op;
+int __repmgr_defer_op(ENV *env, uint32_t op)
 {
     REPMGR_MESSAGE *msg;
     int ret;
@@ -1625,9 +1542,7 @@ uint32_t op;
  * PUBLIC: void __repmgr_fire_conn_err_event __P((ENV *,
  * PUBLIC:     REPMGR_CONNECTION *, int));
  */
-void __repmgr_fire_conn_err_event(env, conn, err) ENV *env;
-REPMGR_CONNECTION *conn;
-int err;
+void __repmgr_fire_conn_err_event(ENV *env, REPMGR_CONNECTION *conn, int err)
 {
     DB_REP *db_rep;
     DB_REPMGR_CONN_ERR info;
@@ -1644,9 +1559,7 @@ int err;
 /*
  * PUBLIC: void __repmgr_print_conn_err (ENV *, repmgr_netaddr_t *, int);
  */
-void __repmgr_print_conn_err(env, netaddr, err) ENV *env;
-repmgr_netaddr_t *netaddr;
-int err;
+void __repmgr_print_conn_err(ENV *env, repmgr_netaddr_t *netaddr, int err)
 {
     SITE_STRING_BUFFER site_loc_buf;
     char msgbuf[200]; /* Arbitrary size. */
@@ -1666,8 +1579,7 @@ int err;
  *
  * PUBLIC: int __repmgr_become_client (ENV *);
  */
-int __repmgr_become_client(env)
-ENV *env;
+int __repmgr_become_client(ENV *env)
 {
     DB_REP *db_rep;
     int ret;
@@ -1686,10 +1598,7 @@ ENV *env;
  *
  * PUBLIC: REPMGR_SITE *__repmgr_lookup_site (ENV *, const char *, u_int);
  */
-REPMGR_SITE *__repmgr_lookup_site(env, host, port)
-ENV *env;
-const char *host;
-u_int port;
+REPMGR_SITE *__repmgr_lookup_site(ENV *env, const char *host, u_int port)
 {
     DB_REP *db_rep;
     REPMGR_SITE *site;
@@ -1714,11 +1623,7 @@ u_int port;
  *
  * PUBLIC: int __repmgr_find_site (ENV *, const char *, u_int, int *);
  */
-int __repmgr_find_site(env, host, port, eidp)
-ENV *env;
-const char *host;
-u_int port;
-int *eidp;
+int __repmgr_find_site(ENV *env, const char *host, u_int port, int *eidp)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1749,11 +1654,7 @@ int *eidp;
  *
  * Caller must hold both db_rep mutex and mtx_repmgr.
  */
-static int get_eid(env, host, port, eidp)
-ENV *env;
-const char *host;
-u_int port;
-int *eidp;
+static int get_eid(ENV *env, const char *host, u_int port, int *eidp)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1802,11 +1703,7 @@ int *eidp;
  *
  * Caller must host db_rep mutex, and be in ENV_ENTER context.
  */
-int __repmgr_set_membership(env, host, port, status)
-ENV *env;
-const char *host;
-u_int port;
-uint32_t status;
+int __repmgr_set_membership(ENV *env, const char *host, u_int port, uint32_t status)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1897,8 +1794,7 @@ uint32_t status;
 /*
  * PUBLIC: int __repmgr_bcast_parm_refresh (ENV *);
  */
-int __repmgr_bcast_parm_refresh(env)
-ENV *env;
+int __repmgr_bcast_parm_refresh(ENV *env)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1924,9 +1820,7 @@ ENV *env;
 /*
  * PUBLIC: int __repmgr_chg_prio (ENV *, uint32_t, uint32_t);
  */
-int __repmgr_chg_prio(env, prev, cur)
-ENV *env;
-uint32_t prev, cur;
+int __repmgr_chg_prio(ENV *env, uint32_t prev, uint32_t cur)
 {
     if ((prev == 0 && cur != 0) || (prev != 0 && cur == 0))
         return (__repmgr_bcast_parm_refresh(env));
@@ -1939,11 +1833,7 @@ uint32_t prev, cur;
  *
  * Caller must hold mutex.
  */
-int __repmgr_bcast_own_msg(env, type, buf, len)
-ENV *env;
-uint32_t type;
-uint8_t *buf;
-size_t len;
+int __repmgr_bcast_own_msg(ENV *env, uint32_t type, uint8_t *buf, size_t len)
 {
     DB_REP *db_rep;
     REPMGR_CONNECTION *conn;

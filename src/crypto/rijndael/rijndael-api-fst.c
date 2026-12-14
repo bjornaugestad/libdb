@@ -47,11 +47,7 @@
  *
  * PUBLIC: int __db_makeKey (keyInstance *, int, int, char *);
  */
-int __db_makeKey(key, direction, keyLen, keyMaterial)
-keyInstance *key;
-int direction;
-int keyLen;
-char *keyMaterial;
+int __db_makeKey(keyInstance *key, int direction, int keyLen, char *keyMaterial)
 {
     u8 cipherKey[MAXKB];
 
@@ -89,10 +85,7 @@ char *keyMaterial;
  *
  * PUBLIC: int __db_cipherInit (cipherInstance *, int, char *);
  */
-int __db_cipherInit(cipher, mode, IV)
-cipherInstance *cipher;
-int mode;
-char *IV;
+int __db_cipherInit(cipherInstance *cipher, int mode, char *IV)
 {
     if ((mode == MODE_ECB) || (mode == MODE_CBC) || (mode == MODE_CFB1)) {
         cipher->mode = mode;
@@ -111,12 +104,8 @@ char *IV;
  * PUBLIC: int __db_blockEncrypt __P((cipherInstance *, keyInstance *, uint8_t *,
  * PUBLIC:    size_t, uint8_t *));
  */
-int __db_blockEncrypt(cipher, key, input, inputLen, outBuffer)
-cipherInstance *cipher;
-keyInstance *key;
-uint8_t *input;
-size_t inputLen;
-uint8_t *outBuffer;
+int __db_blockEncrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, size_t inputLen,
+    uint8_t *outBuffer)
 {
     int i, k, t, numBlocks;
     u8 block[16], *iv;
@@ -194,12 +183,8 @@ uint8_t *outBuffer;
  * PUBLIC: int __db_padEncrypt __P((cipherInstance *, keyInstance *, uint8_t *,
  * PUBLIC:    int, uint8_t *));
  */
-int __db_padEncrypt(cipher, key, input, inputOctets, outBuffer)
-cipherInstance *cipher;
-keyInstance *key;
-uint8_t *input;
-int inputOctets;
-uint8_t *outBuffer;
+int __db_padEncrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, int inputOctets,
+    uint8_t *outBuffer)
 {
     int i, numBlocks, padLen;
     u8 block[16], *iv;
@@ -265,12 +250,8 @@ uint8_t *outBuffer;
  * PUBLIC: int __db_blockDecrypt __P((cipherInstance *, keyInstance *, uint8_t *,
  * PUBLIC:    size_t, uint8_t *));
  */
-int __db_blockDecrypt(cipher, key, input, inputLen, outBuffer)
-cipherInstance *cipher;
-keyInstance *key;
-uint8_t *input;
-size_t inputLen;
-uint8_t *outBuffer;
+int __db_blockDecrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, size_t inputLen,
+    uint8_t *outBuffer)
 {
     int i, k, t, numBlocks;
     u8 block[16], *iv;
@@ -340,12 +321,8 @@ uint8_t *outBuffer;
  * PUBLIC: int __db_padDecrypt __P((cipherInstance *, keyInstance *, uint8_t *,
  * PUBLIC:    int, uint8_t *));
  */
-int __db_padDecrypt(cipher, key, input, inputOctets, outBuffer)
-cipherInstance *cipher;
-keyInstance *key;
-uint8_t *input;
-int inputOctets;
-uint8_t *outBuffer;
+int __db_padDecrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, int inputOctets,
+    uint8_t *outBuffer)
 {
     int i, numBlocks, padLen;
     u8 block[16];

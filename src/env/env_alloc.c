@@ -114,8 +114,7 @@ static void __env_size_insert(ALLOC_LAYOUT *, ALLOC_ELEMENT *);
  *
  * PUBLIC: void __env_alloc_init (REGINFO *, size_t);
  */
-void __env_alloc_init(infop, size) REGINFO *infop;
-size_t size;
+void __env_alloc_init(REGINFO *infop, size_t size)
 {
     ALLOC_ELEMENT *elp;
     ALLOC_LAYOUT *head;
@@ -175,8 +174,7 @@ size_t __env_alloc_overhead()
  *
  * PUBLIC: size_t __env_alloc_size (size_t);
  */
-size_t __env_alloc_size(len)
-size_t len;
+size_t __env_alloc_size(size_t len)
 {
     return (DB_ALLOC_SIZE(len));
 }
@@ -187,10 +185,7 @@ size_t len;
  *
  * PUBLIC: int __env_alloc (REGINFO *, size_t, void *);
  */
-int __env_alloc(infop, len, retp)
-REGINFO *infop;
-size_t len;
-void *retp;
+int __env_alloc(REGINFO *infop, size_t len, void *retp)
 {
     SIZEQ_HEAD *q;
     ALLOC_ELEMENT *elp, *frag, *elp_tmp;
@@ -372,8 +367,7 @@ retry:
  *
  * PUBLIC: void __env_alloc_free (REGINFO *, void *);
  */
-void __env_alloc_free(infop, ptr) REGINFO *infop;
-void *ptr;
+void __env_alloc_free(REGINFO *infop, void *ptr)
 {
     ALLOC_ELEMENT *elp, *elp_tmp;
     ALLOC_LAYOUT *head;
@@ -469,10 +463,7 @@ void *ptr;
  *
  * PUBLIC: int __env_alloc_extend (REGINFO *, void *, size_t *);
  */
-int __env_alloc_extend(infop, ptr, lenp)
-REGINFO *infop;
-void *ptr;
-size_t *lenp;
+int __env_alloc_extend(REGINFO *infop, void *ptr, size_t *lenp)
 {
     ALLOC_ELEMENT *elp, *elp_tmp;
     ALLOC_LAYOUT *head;
@@ -564,8 +555,7 @@ done:
  * __env_size_insert --
  *	Insert into the correct place in the size queues.
  */
-static void __env_size_insert(head, elp) ALLOC_LAYOUT *head;
-ALLOC_ELEMENT *elp;
+static void __env_size_insert(ALLOC_LAYOUT *head, ALLOC_ELEMENT *elp)
 {
     SIZEQ_HEAD *q;
     ALLOC_ELEMENT *elp_tmp;
@@ -590,9 +580,7 @@ ALLOC_ELEMENT *elp;
  *
  * PUBLIC: int __env_region_extend (ENV *, REGINFO *);
  */
-int __env_region_extend(env, infop)
-ENV *env;
-REGINFO *infop;
+int __env_region_extend(ENV *env, REGINFO *infop)
 {
     ALLOC_ELEMENT *elp;
     REGION *rp;
@@ -633,9 +621,7 @@ REGINFO *infop;
  *	Return the size of an allocated element.
  * PUBLIC: uintmax_t __env_elem_size (ENV *, void *);
  */
-uintmax_t __env_elem_size(env, p)
-ENV *env;
-void *p;
+uintmax_t __env_elem_size(ENV *env, void *p)
 {
     ALLOC_ELEMENT *elp;
     uintmax_t size;
@@ -655,10 +641,7 @@ void *p;
  *	Return the next chunk allocated in a private region.
  * PUBLIC: void * __env_get_chunk (REGINFO *, void **, uintmax_t *);
  */
-void *__env_get_chunk(infop, nextp, sizep)
-REGINFO *infop;
-void **nextp;
-uintmax_t *sizep;
+void *__env_get_chunk(REGINFO *infop, void **nextp, uintmax_t *sizep)
 {
     REGION_MEM *mem;
 
@@ -682,8 +665,7 @@ uintmax_t *sizep;
  *
  * PUBLIC: void __env_alloc_print (REGINFO *, uint32_t);
  */
-void __env_alloc_print(infop, flags) REGINFO *infop;
-uint32_t flags;
+void __env_alloc_print(REGINFO *infop, uint32_t flags)
 {
     ALLOC_ELEMENT *elp;
     ALLOC_LAYOUT *head;

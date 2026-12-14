@@ -59,12 +59,7 @@ static int __ham_chgpg_recover_func(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_
  * PUBLIC: int __ham_insdel_recover
  * PUBLIC:     (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __ham_insdel_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __ham_insdel_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_insdel_args *argp;
     DB_THREAD_INFO *ip;
@@ -157,12 +152,7 @@ out:
  * PUBLIC: int __ham_insdel_42_recover
  * PUBLIC:     (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __ham_insdel_42_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __ham_insdel_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_insdel_42_args *argp;
     DB_THREAD_INFO *ip;
@@ -266,12 +256,7 @@ out:
  * PUBLIC: int __ham_newpage_recover
  * PUBLIC:     (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __ham_newpage_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __ham_newpage_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_newpage_args *argp;
     DB_THREAD_INFO *ip;
@@ -408,12 +393,7 @@ out:
  * PUBLIC: int __ham_replace_recover
  * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __ham_replace_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __ham_replace_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_replace_args *argp;
     DB_THREAD_INFO *ip;
@@ -527,12 +507,7 @@ out:
  * PUBLIC: int __ham_replace_42_recover
  * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __ham_replace_42_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __ham_replace_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_replace_42_args *argp;
     DB_THREAD_INFO *ip;
@@ -628,12 +603,7 @@ out:
  * PUBLIC: int __ham_splitdata_recover
  * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __ham_splitdata_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __ham_splitdata_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_splitdata_args *argp;
     DB_THREAD_INFO *ip;
@@ -731,12 +701,7 @@ out:
  * PUBLIC: int __ham_copypage_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __ham_copypage_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __ham_copypage_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_copypage_args *argp;
     DB_THREAD_INFO *ip;
@@ -839,12 +804,7 @@ out:
  * PUBLIC: int __ham_metagroup_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __ham_metagroup_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __ham_metagroup_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_metagroup_args *argp;
     DB_THREAD_INFO *ip;
@@ -1044,12 +1004,7 @@ out:
  * PUBLIC: int __ham_contract_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __ham_contract_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __ham_contract_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_contract_args *argp;
     DB_THREAD_INFO *ip;
@@ -1108,12 +1063,7 @@ done:
  * PUBLIC: int __ham_groupalloc_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __ham_groupalloc_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __ham_groupalloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_groupalloc_args *argp;
     DB_THREAD_INFO *ip;
@@ -1231,10 +1181,7 @@ out:
  * test suite?!), then we need to go through a recreate the final pages.
  * Hash normally has holes in its files and handles them appropriately.
  */
-static int __ham_alloc_pages(dbc, argp, lsnp)
-DBC *dbc;
-__ham_groupalloc_args *argp;
-DB_LSN *lsnp;
+static int __ham_alloc_pages(DBC *dbc, __ham_groupalloc_args *argp, DB_LSN *lsnp)
 {
     DB *file_dbp;
     DB_MPOOLFILE *mpf;
@@ -1280,12 +1227,7 @@ out:
  * PUBLIC: int __ham_changeslot_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __ham_changeslot_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __ham_changeslot_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_changeslot_args *argp;
     DB *file_dbp;
@@ -1336,12 +1278,7 @@ out:
  * PUBLIC: int __ham_curadj_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __ham_curadj_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __ham_curadj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_curadj_args *argp;
     db_ham_curadj mode, hamc_mode;
@@ -1404,12 +1341,8 @@ out:
     REC_CLOSE;
 }
 
-static int __ham_chgpg_recover_func(cp, my_dbc, countp, pgno, indx, vargs)
-DBC *cp, *my_dbc;
-uint32_t *countp;
-db_pgno_t pgno;
-uint32_t indx;
-void *vargs;
+static int __ham_chgpg_recover_func(DBC *cp, DBC *my_dbc, uint32_t *countp, db_pgno_t pgno,
+    uint32_t indx, void *vargs)
 {
     BTREE_CURSOR *opdcp;
     HASH_CURSOR *lcp;
@@ -1498,12 +1431,7 @@ void *vargs;
  * PUBLIC: int __ham_chgpg_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __ham_chgpg_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __ham_chgpg_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_chgpg_args *argp;
     DB_THREAD_INFO *ip;
@@ -1536,12 +1464,7 @@ out:
  * PUBLIC: int __ham_metagroup_42_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __ham_metagroup_42_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __ham_metagroup_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_metagroup_42_args *argp;
     DB_THREAD_INFO *ip;
@@ -1713,12 +1636,7 @@ out:
  * PUBLIC: int __ham_groupalloc_42_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __ham_groupalloc_42_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __ham_groupalloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_groupalloc_42_args *argp;
     DB_THREAD_INFO *ip;
@@ -1806,10 +1724,7 @@ out:
  * test suite?!), then we need to go through a recreate the final pages.
  * Hash normally has holes in its files and handles them appropriately.
  */
-static int __ham_alloc_pages_42(dbc, argp, lsnp)
-DBC *dbc;
-__ham_groupalloc_42_args *argp;
-DB_LSN *lsnp;
+static int __ham_alloc_pages_42(DBC *dbc, __ham_groupalloc_42_args *argp, DB_LSN *lsnp)
 {
     DB_MPOOLFILE *mpf;
     DB_THREAD_INFO *ip;

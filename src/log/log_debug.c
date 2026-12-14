@@ -57,11 +57,7 @@ va_dcl
  * PUBLIC: int __log_printf_pp
  * PUBLIC:     (DB_ENV *, DB_TXN *, const char *, va_list);
  */
-int __log_printf_pp(dbenv, txnid, fmt, ap)
-DB_ENV *dbenv;
-DB_TXN *txnid;
-const char *fmt;
-va_list ap;
+int __log_printf_pp(DB_ENV *dbenv, DB_TXN *txnid, const char *fmt, va_list ap)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -114,11 +110,7 @@ va_dcl
  * __log_printf_int --
  *	Write a printf-style format string into the DB log (internal).
  */
-static int __log_printf_int(env, txnid, fmt, ap)
-ENV *env;
-DB_TXN *txnid;
-const char *fmt;
-va_list ap;
+static int __log_printf_int(ENV *env, DB_TXN *txnid, const char *fmt, va_list ap)
 {
     DBT opdbt, msgdbt;
     DB_LSN lsn;

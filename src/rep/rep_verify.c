@@ -22,12 +22,7 @@ static int __rep_internal_init(ENV *, uint32_t);
  * PUBLIC: int __rep_verify __P((ENV *, __rep_control_args *, DBT *,
  * PUBLIC:     int, time_t));
  */
-int __rep_verify(env, rp, rec, eid, savetime)
-ENV *env;
-__rep_control_args *rp;
-DBT *rec;
-int eid;
-time_t savetime;
+int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t savetime)
 {
     DBT mylog;
     DB_LOG *dblp;
@@ -192,9 +187,7 @@ out:
     return (ret);
 }
 
-static int __rep_internal_init(env, abbrev)
-ENV *env;
-uint32_t abbrev;
+static int __rep_internal_init(ENV *env, uint32_t abbrev)
 {
     REP *rep;
     int master, ret;
@@ -238,9 +231,7 @@ uint32_t abbrev;
  *
  * PUBLIC: int __rep_verify_fail (ENV *, __rep_control_args *);
  */
-int __rep_verify_fail(env, rp)
-ENV *env;
-__rep_control_args *rp;
+int __rep_verify_fail(ENV *env, __rep_control_args *rp)
 {
     DB_LOG *dblp;
     DB_REP *db_rep;
@@ -371,10 +362,7 @@ unlock:
  *
  * PUBLIC: int __rep_verify_req (ENV *, __rep_control_args *, int);
  */
-int __rep_verify_req(env, rp, eid)
-ENV *env;
-__rep_control_args *rp;
-int eid;
+int __rep_verify_req(ENV *env, __rep_control_args *rp, int eid)
 {
     DBT *d, data_dbt;
     DB_LOGC *logc;
@@ -425,9 +413,7 @@ int eid;
 /*
  * PUBLIC: int __rep_dorecovery (ENV *, DB_LSN *, DB_LSN *);
  */
-int __rep_dorecovery(env, lsnp, trunclsnp)
-ENV *env;
-DB_LSN *lsnp, *trunclsnp;
+int __rep_dorecovery(ENV *env, DB_LSN *lsnp, DB_LSN *trunclsnp)
 {
     DBT mylog;
     DB_LOGC *logc;
@@ -567,10 +553,7 @@ err:
  *
  * PUBLIC: int __rep_verify_match (ENV *, DB_LSN *, time_t);
  */
-int __rep_verify_match(env, reclsnp, savetime)
-ENV *env;
-DB_LSN *reclsnp;
-time_t savetime;
+int __rep_verify_match(ENV *env, DB_LSN *reclsnp, time_t savetime)
 {
     DB_LOG *dblp;
     DB_LSN trunclsn;

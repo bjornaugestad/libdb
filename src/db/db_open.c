@@ -48,15 +48,8 @@ static int __db_handle_lock(DB *);
  * PUBLIC: int __db_open __P((DB *, DB_THREAD_INFO *, DB_TXN *,
  * PUBLIC:     const char *, const char *, DBTYPE, uint32_t, int, db_pgno_t));
  */
-int __db_open(dbp, ip, txn, fname, dname, type, flags, mode, meta_pgno)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-const char *fname, *dname;
-DBTYPE type;
-uint32_t flags;
-int mode;
-db_pgno_t meta_pgno;
+int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const char *dname,
+    DBTYPE type, uint32_t flags, int mode, db_pgno_t meta_pgno)
 {
     DB *tdbp;
     ENV *env;
@@ -280,9 +273,7 @@ err:
  *
  * PUBLIC: int __db_get_open_flags (DB *, uint32_t *);
  */
-int __db_get_open_flags(dbp, flagsp)
-DB *dbp;
-uint32_t *flagsp;
+int __db_get_open_flags(DB *dbp, uint32_t *flagsp)
 {
     DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->get_open_flags");
 
@@ -297,12 +288,7 @@ uint32_t *flagsp;
  * PUBLIC: int __db_new_file __P((DB *,
  * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DB_FH *, const char *));
  */
-int __db_new_file(dbp, ip, txn, fhp, name)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-DB_FH *fhp;
-const char *name;
+int __db_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
 {
     int ret;
 
@@ -356,11 +342,7 @@ const char *name;
  * PUBLIC: int __db_init_subdb __P((DB *,
  * PUBLIC:       DB *, const char *, DB_THREAD_INFO *, DB_TXN *));
  */
-int __db_init_subdb(mdbp, dbp, name, ip, txn)
-DB *mdbp, *dbp;
-const char *name;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
+int __db_init_subdb(DB *mdbp, DB *dbp, const char *name, DB_THREAD_INFO *ip, DB_TXN *txn)
 {
     DBMETA *meta;
     DB_MPOOLFILE *mpf;
@@ -416,11 +398,7 @@ err:
  *
  * PUBLIC: int __db_chk_meta (ENV *, DB *, DBMETA *, uint32_t);
  */
-int __db_chk_meta(env, dbp, meta, flags)
-ENV *env;
-DB *dbp;
-DBMETA *meta;
-uint32_t flags;
+int __db_chk_meta(ENV *env, DB *dbp, DBMETA *meta, uint32_t flags)
 {
     DB_LSN swap_lsn;
     int is_hmac, ret, swapped;
@@ -516,13 +494,8 @@ lsn_retry:
  * PUBLIC: int __db_meta_setup __P((ENV *,
  * PUBLIC:     DB *, const char *, DBMETA *, uint32_t, uint32_t));
  */
-int __db_meta_setup(env, dbp, name, meta, oflags, flags)
-ENV *env;
-DB *dbp;
-const char *name;
-DBMETA *meta;
-uint32_t oflags;
-uint32_t flags;
+int __db_meta_setup(ENV *env, DB *dbp, const char *name, DBMETA *meta, uint32_t oflags,
+    uint32_t flags)
 {
     uint32_t magic;
     int ret;
@@ -654,8 +627,7 @@ bad_format:
  *	Reopen a subdatabase if its meta/root pages move.
  * PUBLIC: int __db_reopen (DBC *);
  */
-int __db_reopen(arg_dbc)
-DBC *arg_dbc;
+int __db_reopen(DBC *arg_dbc)
 {
     BTREE *bt;
     DBC *dbc;
@@ -772,8 +744,7 @@ err:
     return (ret);
 }
 
-static int __db_handle_lock(dbp)
-DB *dbp;
+static int __db_handle_lock(DB *dbp)
 {
     ENV *env;
     int ret;

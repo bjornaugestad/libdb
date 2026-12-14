@@ -20,8 +20,7 @@ static int __txn_init(ENV *, DB_TXNMGR *);
  *
  * PUBLIC: int __txn_open (ENV *);
  */
-int __txn_open(env)
-ENV *env;
+int __txn_open(ENV *env)
 {
     DB_TXNMGR *mgr;
     DB_TXNREGION *region;
@@ -68,9 +67,7 @@ err:
  * __txn_init --
  *	Initialize a transaction region in shared memory.
  */
-static int __txn_init(env, mgr)
-ENV *env;
-DB_TXNMGR *mgr;
+static int __txn_init(ENV *env, DB_TXNMGR *mgr)
 {
     DB_ENV *dbenv;
     DB_LSN last_ckp;
@@ -197,10 +194,7 @@ DB_TXNMGR *mgr;
  *
  * PUBLIC: int __txn_findlastckp (ENV *, DB_LSN *, DB_LSN *);
  */
-int __txn_findlastckp(env, lsnp, max_lsn)
-ENV *env;
-DB_LSN *lsnp;
-DB_LSN *max_lsn;
+int __txn_findlastckp(ENV *env, DB_LSN *lsnp, DB_LSN *max_lsn)
 {
     DBT dbt;
     DB_LOGC *logc;
@@ -258,8 +252,7 @@ err:
  *
  * PUBLIC: int __txn_env_refresh (ENV *);
  */
-int __txn_env_refresh(env)
-ENV *env;
+int __txn_env_refresh(ENV *env)
 {
     DB_TXN *txn;
     DB_TXNMGR *mgr;
@@ -363,8 +356,7 @@ ENV *env;
  *
  * PUBLIC: uint32_t __txn_region_mutex_count (ENV *);
  */
-uint32_t __txn_region_mutex_count(env)
-ENV *env;
+uint32_t __txn_region_mutex_count(ENV *env)
 {
     /*
 	 * We need  a mutex for DB_TXNMGR structure, two mutexes for
@@ -378,8 +370,7 @@ ENV *env;
  *
  * PUBLIC: uint32_t __txn_region_mutex_max (ENV *);
  */
-uint32_t __txn_region_mutex_max(env)
-ENV *env;
+uint32_t __txn_region_mutex_max(ENV *env)
 {
     DB_ENV *dbenv;
     uint32_t count;
@@ -397,8 +388,7 @@ ENV *env;
  *	 Return the amount of space needed for the txn region.
  * PUBLIC:  size_t __txn_region_size (ENV *);
  */
-size_t __txn_region_size(env)
-ENV *env;
+size_t __txn_region_size(ENV *env)
 {
     DB_ENV *dbenv;
     size_t s;
@@ -422,8 +412,7 @@ ENV *env;
  *	 Return the additional amount of space needed for the txn region.
  * PUBLIC:  size_t __txn_region_max (ENV *);
  */
-size_t __txn_region_max(env)
-ENV *env;
+size_t __txn_region_max(ENV *env)
 {
     DB_ENV *dbenv;
     size_t s;
@@ -446,9 +435,7 @@ ENV *env;
  *
  * PUBLIC: int __txn_id_set (ENV *, uint32_t, uint32_t);
  */
-int __txn_id_set(env, cur_txnid, max_txnid)
-ENV *env;
-uint32_t cur_txnid, max_txnid;
+int __txn_id_set(ENV *env, uint32_t cur_txnid, uint32_t max_txnid)
 {
     DB_TXNMGR *mgr;
     DB_TXNREGION *region;
@@ -482,9 +469,7 @@ uint32_t cur_txnid, max_txnid;
  *
  * PUBLIC: int __txn_oldest_reader (ENV *, DB_LSN *);
  */
-int __txn_oldest_reader(env, lsnp)
-ENV *env;
-DB_LSN *lsnp;
+int __txn_oldest_reader(ENV *env, DB_LSN *lsnp)
 {
     DB_LSN old_lsn;
     DB_TXNMGR *mgr;
@@ -528,8 +513,7 @@ DB_LSN *lsnp;
  *
  * PUBLIC: int __txn_reap_si_details (ENV *);
  */
-int __txn_reap_si_details(env)
-ENV *env;
+int __txn_reap_si_details(ENV *env)
 {
     DB_TXNMGR *mgr;
     DB_TXNREGION *region;
@@ -608,10 +592,7 @@ ENV *env;
  *
  * PUBLIC: int __txn_mvcc_mtx_free (ENV *, DB_TXNREGION *, db_mutex_t *);
  */
-int __txn_mvcc_mtx_free(env, region, mtxp)
-ENV *env;
-DB_TXNREGION *region;
-db_mutex_t *mtxp;
+int __txn_mvcc_mtx_free(ENV *env, DB_TXNREGION *region, db_mutex_t *mtxp)
 {
     DB_TXNMGR *mgr;
     db_mutex_t *mv;
@@ -640,9 +621,7 @@ db_mutex_t *mtxp;
  *
  * PUBLIC: int __txn_add_buffer (ENV *, TXN_DETAIL *);
  */
-int __txn_add_buffer(env, td)
-ENV *env;
-TXN_DETAIL *td;
+int __txn_add_buffer(ENV *env, TXN_DETAIL *td)
 {
     DB_ASSERT(env, td != NULL);
 
@@ -660,10 +639,7 @@ TXN_DETAIL *td;
  *
  * PUBLIC: int __txn_remove_buffer (ENV *, TXN_DETAIL *, db_mutex_t);
  */
-int __txn_remove_buffer(env, td, hash_mtx)
-ENV *env;
-TXN_DETAIL *td;
-db_mutex_t hash_mtx;
+int __txn_remove_buffer(ENV *env, TXN_DETAIL *td, db_mutex_t hash_mtx)
 {
     DB_TXNMGR *mgr;
     DB_TXNREGION *region;

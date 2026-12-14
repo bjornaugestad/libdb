@@ -23,10 +23,7 @@ static int __env_lsn_reset(ENV *, DB_THREAD_INFO *, const char *, int);
  *
  * PUBLIC: int __env_lsn_reset_pp (DB_ENV *, const char *, uint32_t);
  */
-int __env_lsn_reset_pp(dbenv, name, flags)
-DB_ENV *dbenv;
-const char *name;
-uint32_t flags;
+int __env_lsn_reset_pp(DB_ENV *dbenv, const char *name, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -54,11 +51,7 @@ uint32_t flags;
  * __env_lsn_reset --
  *	Reset the LSNs for every page in the file.
  */
-static int __env_lsn_reset(env, ip, name, encrypted)
-ENV *env;
-DB_THREAD_INFO *ip;
-const char *name;
-int encrypted;
+static int __env_lsn_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encrypted)
 {
     DB *dbp;
     int t_ret, ret;
@@ -107,9 +100,7 @@ err:
  * __db_lsn_reset -- reset the lsn for a db mpool handle.
  * PUBLIC: int __db_lsn_reset (DB_MPOOLFILE *, DB_THREAD_INFO *);
  */
-int __db_lsn_reset(mpf, ip)
-DB_MPOOLFILE *mpf;
-DB_THREAD_INFO *ip;
+int __db_lsn_reset(DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip)
 {
     PAGE *pagep;
     db_pgno_t pgno;

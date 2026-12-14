@@ -16,11 +16,7 @@
  *
  * PUBLIC: int __os_fileid (ENV *, const char *, int, uint8_t *);
  */
-int __os_fileid(env, fname, unique_okay, fidp)
-ENV *env;
-const char *fname;
-int unique_okay;
-uint8_t *fidp;
+int __os_fileid(ENV *env, const char *fname, int unique_okay, uint8_t *fidp)
 {
     pid_t pid;
     size_t i;

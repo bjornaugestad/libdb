@@ -19,12 +19,7 @@
  * PUBLIC: int __heap_addrem_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __heap_addrem_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __heap_addrem_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __heap_addrem_args *argp;
     DB *file_dbp;
@@ -97,12 +92,7 @@ out:
  * PUBLIC: int __heap_pg_alloc_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __heap_pg_alloc_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __heap_pg_alloc_args *argp;
     DB *file_dbp;
@@ -253,12 +243,7 @@ out:
  * PUBLIC: int __heap_trunc_meta_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __heap_trunc_meta_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __heap_trunc_meta_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __heap_trunc_meta_args *argp;
     DB *file_dbp;
@@ -317,12 +302,7 @@ out:
  * PUBLIC: int __heap_trunc_page_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __heap_trunc_page_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __heap_trunc_page_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __heap_trunc_page_args *argp;
     DB *file_dbp;

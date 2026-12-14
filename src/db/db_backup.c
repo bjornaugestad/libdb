@@ -32,10 +32,7 @@ static int __db_backup(DB_ENV *, const char *, DB_THREAD_INFO *, int, uint32_t);
  * PUBLIC: int __db_dbbackup_pp __P((DB_ENV *,
  * PUBLIC:     const char *, const char *, uint32_t));
  */
-int __db_dbbackup_pp(dbenv, dbfile, target, flags)
-DB_ENV *dbenv;
-const char *dbfile, *target;
-uint32_t flags;
+int __db_dbbackup_pp(DB_ENV *dbenv, const char *dbfile, const char *target, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
@@ -55,11 +52,8 @@ uint32_t flags;
  * PUBLIC: int __db_dbbackup __P((DB_ENV *, DB_THREAD_INFO *,
  * PUBLIC:     const char *, const char *, uint32_t));
  */
-int __db_dbbackup(dbenv, ip, dbfile, target, flags)
-DB_ENV *dbenv;
-DB_THREAD_INFO *ip;
-const char *dbfile, *target;
-uint32_t flags;
+int __db_dbbackup(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *dbfile, const char *target,
+    uint32_t flags)
 {
     DB *dbp;
     DB_FH *fp;
@@ -120,11 +114,8 @@ retry:
  * backup_dir_clean --
  *	Clean out the backup directory.
  */
-static int backup_dir_clean(dbenv, backup_dir, log_dir, remove_maxp, flags)
-DB_ENV *dbenv;
-const char *backup_dir, *log_dir;
-int *remove_maxp;
-uint32_t flags;
+static int backup_dir_clean(DB_ENV *dbenv, const char *backup_dir, const char *log_dir,
+    int *remove_maxp, uint32_t flags)
 {
     ENV *env;
     int cnt, fcnt, ret, v;
@@ -188,10 +179,8 @@ uint32_t flags;
  * backup_data_copy --
  *	Copy a non-database file into the backup directory.
  */
-static int backup_data_copy(dbenv, file, from_dir, to_dir, log)
-DB_ENV *dbenv;
-const char *file, *from_dir, *to_dir;
-int log;
+static int backup_data_copy(DB_ENV *dbenv, const char *file, const char *from_dir,
+    const char *to_dir, int log)
 {
     DB_BACKUP *backup;
     DB_FH *rfhp, *wfhp;
@@ -297,9 +286,7 @@ done:
     return (ret);
 }
 
-static void save_error(dbenv, prefix, errstr) const DB_ENV *dbenv;
-const char *prefix;
-const char *errstr;
+static void save_error(const DB_ENV *dbenv, const char *prefix, const char *errstr)
 {
     if (DB_GLOBAL(saved_errstr) != NULL)
         __os_free(dbenv->env, DB_GLOBAL(saved_errstr));
@@ -310,11 +297,8 @@ const char *errstr;
  * backup_read_data_dir --
  *	Read a directory looking for databases to copy.
  */
-static int backup_read_data_dir(dbenv, ip, dir, backup_dir, flags)
-DB_ENV *dbenv;
-DB_THREAD_INFO *ip;
-const char *dir, *backup_dir;
-uint32_t flags;
+static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *dir,
+    const char *backup_dir, uint32_t flags)
 {
     DB_MSGBUF mb;
     ENV *env;
@@ -444,11 +428,8 @@ uint32_t flags;
  * backup_read_log_dir --
  *	Read a directory looking for log files to copy.
  */
-static int backup_read_log_dir(dbenv, backup_dir, copy_minp, flags)
-DB_ENV *dbenv;
-const char *backup_dir;
-int *copy_minp;
-uint32_t flags;
+static int backup_read_log_dir(DB_ENV *dbenv, const char *backup_dir, int *copy_minp,
+    uint32_t flags)
 {
     ENV *env;
     uint32_t aflag;
@@ -606,10 +587,7 @@ err:
  *
  * PUBLIC: int __db_backup_pp (DB_ENV *, const char *, uint32_t);
  */
-int __db_backup_pp(dbenv, target, flags)
-DB_ENV *dbenv;
-const char *target;
-uint32_t flags;
+int __db_backup_pp(DB_ENV *dbenv, const char *target, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -658,12 +636,8 @@ uint32_t flags;
  * __db_backup --
  *	Backup databases in the enviornment.
  */
-static int __db_backup(dbenv, target, ip, remove_max, flags)
-DB_ENV *dbenv;
-const char *target;
-DB_THREAD_INFO *ip;
-int remove_max;
-uint32_t flags;
+static int __db_backup(DB_ENV *dbenv, const char *target, DB_THREAD_INFO *ip, int remove_max,
+    uint32_t flags)
 {
     ENV *env;
     int copy_min, ret;

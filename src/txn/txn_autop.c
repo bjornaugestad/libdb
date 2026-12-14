@@ -14,12 +14,7 @@
  * PUBLIC: int __txn_regop_42_print __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __txn_regop_42_print(env, dbtp, lsnp, notused2, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *info;
+int __txn_regop_42_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_regop_42", __txn_regop_42_desc, info));
@@ -29,12 +24,7 @@ void *info;
  * PUBLIC: int __txn_regop_print __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __txn_regop_print(env, dbtp, lsnp, notused2, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *info;
+int __txn_regop_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_regop", __txn_regop_desc, info));
@@ -44,12 +34,7 @@ void *info;
  * PUBLIC: int __txn_ckp_42_print __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __txn_ckp_42_print(env, dbtp, lsnp, notused2, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *info;
+int __txn_ckp_42_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_ckp_42", __txn_ckp_42_desc, info));
@@ -59,12 +44,7 @@ void *info;
  * PUBLIC: int __txn_ckp_print __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __txn_ckp_print(env, dbtp, lsnp, notused2, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *info;
+int __txn_ckp_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_ckp", __txn_ckp_desc, info));
@@ -74,12 +54,7 @@ void *info;
  * PUBLIC: int __txn_child_print __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __txn_child_print(env, dbtp, lsnp, notused2, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *info;
+int __txn_child_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_child", __txn_child_desc, info));
@@ -89,12 +64,7 @@ void *info;
  * PUBLIC: int __txn_xa_regop_42_print __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __txn_xa_regop_42_print(env, dbtp, lsnp, notused2, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *info;
+int __txn_xa_regop_42_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_xa_regop_42", __txn_xa_regop_42_desc, info));
@@ -104,12 +74,7 @@ void *info;
  * PUBLIC: int __txn_prepare_print __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __txn_prepare_print(env, dbtp, lsnp, notused2, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *info;
+int __txn_prepare_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_prepare", __txn_prepare_desc, info));
@@ -119,12 +84,7 @@ void *info;
  * PUBLIC: int __txn_recycle_print __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __txn_recycle_print(env, dbtp, lsnp, notused2, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *info;
+int __txn_recycle_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
 {
 
     return (__log_print_record(env, dbtp, lsnp, "__txn_recycle", __txn_recycle_desc, info));
@@ -133,9 +93,7 @@ void *info;
 /*
  * PUBLIC: int __txn_init_print (ENV *, DB_DISTAB *);
  */
-int __txn_init_print(env, dtabp)
-ENV *env;
-DB_DISTAB *dtabp;
+int __txn_init_print(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
 

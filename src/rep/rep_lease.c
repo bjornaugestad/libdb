@@ -22,9 +22,7 @@ static void __rep_find_entry(ENV *, REP *, int, REP_LEASE_ENTRY **);
  *
  * PUBLIC: int __rep_update_grant (ENV *, db_timespec *);
  */
-int __rep_update_grant(env, ts)
-ENV *env;
-db_timespec *ts;
+int __rep_update_grant(ENV *env, db_timespec *ts)
 {
     DBT lease_dbt;
     DB_LOG *dblp;
@@ -91,8 +89,7 @@ db_timespec *ts;
  *
  * PUBLIC: int __rep_islease_granted (ENV *);
  */
-int __rep_islease_granted(env)
-ENV *env;
+int __rep_islease_granted(ENV *env)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -117,9 +114,7 @@ ENV *env;
  *
  * PUBLIC: int __rep_lease_table_alloc (ENV *, uint32_t);
  */
-int __rep_lease_table_alloc(env, nsites)
-ENV *env;
-uint32_t nsites;
+int __rep_lease_table_alloc(ENV *env, uint32_t nsites)
 {
     REGENV *renv;
     REGINFO *infop;
@@ -165,11 +160,7 @@ uint32_t nsites;
  *
  * PUBLIC: int __rep_lease_grant (ENV *, __rep_control_args *, DBT *, int);
  */
-int __rep_lease_grant(env, rp, rec, eid)
-ENV *env;
-__rep_control_args *rp;
-DBT *rec;
-int eid;
+int __rep_lease_grant(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -232,10 +223,7 @@ int eid;
 /*
  * Find the entry for the given EID.  Or the first empty one.
  */
-static void __rep_find_entry(env, rep, eid, lep) ENV *env;
-REP *rep;
-int eid;
-REP_LEASE_ENTRY **lep;
+static void __rep_find_entry(ENV *env, REP *rep, int eid, REP_LEASE_ENTRY **lep)
 {
     REGINFO *infop;
     REP_LEASE_ENTRY *le, *table;
@@ -267,9 +255,7 @@ REP_LEASE_ENTRY **lep;
  *
  * PUBLIC: int __rep_lease_check (ENV *, int);
  */
-int __rep_lease_check(env, refresh)
-ENV *env;
-int refresh;
+int __rep_lease_check(ENV *env, int refresh)
 {
     DB_LOG *dblp;
     DB_LSN lease_lsn;
@@ -388,8 +374,7 @@ retry:
  *
  * PUBLIC: int __rep_lease_refresh (ENV *);
  */
-int __rep_lease_refresh(env)
-ENV *env;
+int __rep_lease_refresh(ENV *env)
 {
     DBT rec;
     DB_LOGC *logc;
@@ -431,8 +416,7 @@ err:
  *
  * PUBLIC: int __rep_lease_expire (ENV *);
  */
-int __rep_lease_expire(env)
-ENV *env;
+int __rep_lease_expire(ENV *env)
 {
     DB_REP *db_rep;
     REGINFO *infop;
@@ -468,8 +452,7 @@ ENV *env;
  *
  * PUBLIC: db_timeout_t __rep_lease_waittime (ENV *);
  */
-db_timeout_t __rep_lease_waittime(env)
-ENV *env;
+db_timeout_t __rep_lease_waittime(ENV *env)
 {
     DB_REP *db_rep;
     REP *rep;

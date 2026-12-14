@@ -24,11 +24,8 @@
  * PUBLIC: int __db_traverse_big __P((DBC *, db_pgno_t,
  * PUBLIC:	int (*)(DBC *, PAGE *, void *, int *), void *));
  */
-int __db_traverse_big(dbc, pgno, callback, cookie)
-DBC *dbc;
-db_pgno_t pgno;
-int (*callback)(DBC *, PAGE *, void *, int *);
-void *cookie;
+int __db_traverse_big(DBC *dbc, db_pgno_t pgno, int (*callback)(DBC *, PAGE *, void *, int *),
+    void *cookie)
 {
     DB_MPOOLFILE *mpf;
     PAGE *p;
@@ -65,11 +62,7 @@ void *cookie;
  *
  * PUBLIC: int __db_reclaim_callback (DBC *, PAGE *, void *, int *);
  */
-int __db_reclaim_callback(dbc, p, cookie, putp)
-DBC *dbc;
-PAGE *p;
-void *cookie;
-int *putp;
+int __db_reclaim_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
 {
     DB *dbp;
     int ret;
@@ -99,11 +92,7 @@ int *putp;
  *
  * PUBLIC: int __db_truncate_callback (DBC *, PAGE *, void *, int *);
  */
-int __db_truncate_callback(dbc, p, cookie, putp)
-DBC *dbc;
-PAGE *p;
-void *cookie;
-int *putp;
+int __db_truncate_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
 {
     DB *dbp;
     DBT ddbt, ldbt;

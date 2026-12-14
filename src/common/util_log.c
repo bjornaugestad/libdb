@@ -16,8 +16,7 @@
  *
  * PUBLIC: int __db_util_logset (const char *, char *);
  */
-int __db_util_logset(progname, fname) const char *progname;
-char *fname;
+int __db_util_logset(const char *progname, char *fname)
 {
     pid_t pid;
     FILE *fp;

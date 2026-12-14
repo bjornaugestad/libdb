@@ -56,9 +56,7 @@ DB_LOG_RECSPEC __txn_recycle_desc[] = {{LOGREC_ARG, SSZ(__txn_recycle_args, min)
 /*
  * PUBLIC: int __txn_init_recover (ENV *, DB_DISTAB *);
  */
-int __txn_init_recover(env, dtabp)
-ENV *env;
-DB_DISTAB *dtabp;
+int __txn_init_recover(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
 

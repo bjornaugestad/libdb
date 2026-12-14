@@ -88,11 +88,7 @@ static int send_connection __P((ENV *, u_int, REPMGR_CONNECTION *, struct sendin
  * PUBLIC: int __repmgr_connect __P((ENV *,
  * PUBLIC:     repmgr_netaddr_t *, REPMGR_CONNECTION **, int *));
  */
-int __repmgr_connect(env, netaddr, connp, errp)
-ENV *env;
-repmgr_netaddr_t *netaddr;
-REPMGR_CONNECTION **connp;
-int *errp;
+int __repmgr_connect(ENV *env, repmgr_netaddr_t *netaddr, REPMGR_CONNECTION **connp, int *errp)
 {
     REPMGR_CONNECTION *conn;
     ADDRINFO *ai0, *ai;
@@ -137,11 +133,7 @@ out:
     return (ret);
 }
 
-static int __repmgr_start_connect(env, socket_result, ai, err)
-ENV *env;
-socket_t *socket_result;
-ADDRINFO *ai;
-int *err;
+static int __repmgr_start_connect(ENV *env, socket_t *socket_result, ADDRINFO *ai, int *err)
 {
     socket_t s;
     int ret;
@@ -163,10 +155,7 @@ int *err;
     return (0);
 }
 
-static int __repmgr_finish_connect(env, s, connp)
-ENV *env;
-socket_t s;
-REPMGR_CONNECTION **connp;
+static int __repmgr_finish_connect(ENV *env, socket_t s, REPMGR_CONNECTION **connp)
 {
     REPMGR_CONNECTION *conn;
     int ret;
@@ -182,9 +171,7 @@ REPMGR_CONNECTION **connp;
     return (ret);
 }
 
-static int __repmgr_propose_version(env, conn)
-ENV *env;
-REPMGR_CONNECTION *conn;
+static int __repmgr_propose_version(ENV *env, REPMGR_CONNECTION *conn)
 {
     DB_REP *db_rep;
     __repmgr_version_proposal_args versions;
@@ -242,12 +229,8 @@ out:
  * PUBLIC: int __repmgr_send __P((DB_ENV *, const DBT *, const DBT *,
  * PUBLIC:     const DB_LSN *, int, uint32_t));
  */
-int __repmgr_send(dbenv, control, rec, lsnp, eid, flags)
-DB_ENV *dbenv;
-const DBT *control, *rec;
-const DB_LSN *lsnp;
-int eid;
-uint32_t flags;
+int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LSN *lsnp, int eid,
+    uint32_t flags)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -598,9 +581,7 @@ out:
     return (ret);
 }
 
-static REPMGR_SITE *connected_site(env, eid)
-ENV *env;
-int eid;
+static REPMGR_SITE *connected_site(ENV *env, int eid)
 {
     DB_REP *db_rep;
     REPMGR_SITE *site;
@@ -619,8 +600,7 @@ int eid;
  *
  * PUBLIC: int __repmgr_sync_siteaddr (ENV *);
  */
-int __repmgr_sync_siteaddr(env)
-ENV *env;
+int __repmgr_sync_siteaddr(ENV *env)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -656,12 +636,8 @@ ENV *env;
  * PUBLIC: int __repmgr_send_broadcast __P((ENV *, u_int,
  * PUBLIC:    const DBT *, const DBT *, u_int *, u_int *, int *));
  */
-int __repmgr_send_broadcast(env, type, control, rec, nsitesp, npeersp, missingp)
-ENV *env;
-u_int type;
-const DBT *control, *rec;
-u_int *nsitesp, *npeersp;
-int *missingp;
+int __repmgr_send_broadcast(ENV *env, u_int type, const DBT *control, const DBT *rec,
+    u_int *nsitesp, u_int *npeersp, int *missingp)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -749,12 +725,8 @@ next:
     return (0);
 }
 
-static int send_connection(env, type, conn, msg, sent)
-ENV *env;
-u_int type;
-REPMGR_CONNECTION *conn;
-struct sending_msg *msg;
-int *sent;
+static int send_connection(ENV *env, u_int type, REPMGR_CONNECTION *conn, struct sending_msg *msg,
+    int *sent)
 {
     DB_REP *db_rep;
     int ret;
@@ -822,12 +794,8 @@ int *sent;
  * PUBLIC: int __repmgr_send_one __P((ENV *, REPMGR_CONNECTION *,
  * PUBLIC:    u_int, const DBT *, const DBT *, db_timeout_t));
  */
-int __repmgr_send_one(env, conn, msg_type, control, rec, maxblock)
-ENV *env;
-REPMGR_CONNECTION *conn;
-u_int msg_type;
-const DBT *control, *rec;
-db_timeout_t maxblock;
+int __repmgr_send_one(ENV *env, REPMGR_CONNECTION *conn, u_int msg_type, const DBT *control,
+    const DBT *rec, db_timeout_t maxblock)
 {
     struct sending_msg msg;
     REPMGR_IOVECS iovecs;
@@ -845,11 +813,8 @@ db_timeout_t maxblock;
  * PUBLIC: int __repmgr_send_many __P((ENV *,
  * PUBLIC:     REPMGR_CONNECTION *, REPMGR_IOVECS *, db_timeout_t));
  */
-int __repmgr_send_many(env, conn, iovecs, maxblock)
-ENV *env;
-REPMGR_CONNECTION *conn;
-REPMGR_IOVECS *iovecs;
-db_timeout_t maxblock;
+int __repmgr_send_many(ENV *env, REPMGR_CONNECTION *conn, REPMGR_IOVECS *iovecs,
+    db_timeout_t maxblock)
 {
     struct sending_msg msg;
     int ret;
@@ -869,11 +834,8 @@ db_timeout_t maxblock;
  * PUBLIC: int __repmgr_send_own_msg __P((ENV *,
  * PUBLIC:     REPMGR_CONNECTION *, uint32_t, uint8_t *, uint32_t));
  */
-int __repmgr_send_own_msg(env, conn, type, buf, len)
-ENV *env;
-REPMGR_CONNECTION *conn;
-uint8_t *buf;
-uint32_t len, type;
+int __repmgr_send_own_msg(ENV *env, REPMGR_CONNECTION *conn, uint32_t type, uint8_t *buf,
+    uint32_t len)
 {
     REPMGR_IOVECS iovecs;
     struct sending_msg msg;
@@ -908,11 +870,8 @@ uint32_t len, type;
  * blocking improves performance (by avoiding the need for the client to
  * re-request).
  */
-static int __repmgr_send_internal(env, conn, msg, maxblock)
-ENV *env;
-REPMGR_CONNECTION *conn;
-struct sending_msg *msg;
-db_timeout_t maxblock;
+static int __repmgr_send_internal(ENV *env, REPMGR_CONNECTION *conn, struct sending_msg *msg,
+    db_timeout_t maxblock)
 {
     DB_REP *db_rep;
     SITE_STRING_BUFFER buffer;
@@ -997,11 +956,8 @@ empty:
  * PUBLIC: int __repmgr_write_iovecs __P((ENV *, REPMGR_CONNECTION *,
  * PUBLIC:     REPMGR_IOVECS *, size_t *));
  */
-int __repmgr_write_iovecs(env, conn, iovecs, writtenp)
-ENV *env;
-REPMGR_CONNECTION *conn;
-REPMGR_IOVECS *iovecs;
-size_t *writtenp;
+int __repmgr_write_iovecs(ENV *env, REPMGR_CONNECTION *conn, REPMGR_IOVECS *iovecs,
+    size_t *writtenp)
 {
     REPMGR_IOVECS iovec_buf, *v;
     size_t nw, sz, total_written;
@@ -1053,9 +1009,7 @@ size_t *writtenp;
  * !!!
  * Caller must hold the mutex.
  */
-static int got_acks(env, context)
-ENV *env;
-void *context;
+static int got_acks(ENV *env, void *context)
 {
     DB_REP *db_rep;
     REPMGR_SITE *site;
@@ -1137,9 +1091,7 @@ void *context;
  * !!!
  * Caller holds mutex.
  */
-int __repmgr_bust_connection(env, conn)
-ENV *env;
-REPMGR_CONNECTION *conn;
+int __repmgr_bust_connection(ENV *env, REPMGR_CONNECTION *conn)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1270,9 +1222,7 @@ out:
  *
  * PUBLIC: int __repmgr_disable_connection (ENV *, REPMGR_CONNECTION *);
  */
-int __repmgr_disable_connection(env, conn)
-ENV *env;
-REPMGR_CONNECTION *conn;
+int __repmgr_disable_connection(ENV *env, REPMGR_CONNECTION *conn)
 {
     DB_REP *db_rep;
     REPMGR_SITE *site;
@@ -1318,9 +1268,7 @@ REPMGR_CONNECTION *conn;
  *
  * Caller should hold mutex, since we remove connection from main list.
  */
-int __repmgr_cleanup_defunct(env, conn)
-ENV *env;
-REPMGR_CONNECTION *conn;
+int __repmgr_cleanup_defunct(ENV *env, REPMGR_CONNECTION *conn)
 {
     DB_REP *db_rep;
     int ret, t_ret;
@@ -1338,9 +1286,7 @@ REPMGR_CONNECTION *conn;
 /*
  * PUBLIC: int __repmgr_close_connection (ENV *, REPMGR_CONNECTION *);
  */
-int __repmgr_close_connection(env, conn)
-ENV *env;
-REPMGR_CONNECTION *conn;
+int __repmgr_close_connection(ENV *env, REPMGR_CONNECTION *conn)
 {
     int ret;
 #ifdef DB_WIN32
@@ -1371,9 +1317,7 @@ REPMGR_CONNECTION *conn;
  *
  * PUBLIC: int __repmgr_decr_conn_ref (ENV *, REPMGR_CONNECTION *);
  */
-int __repmgr_decr_conn_ref(env, conn)
-ENV *env;
-REPMGR_CONNECTION *conn;
+int __repmgr_decr_conn_ref(ENV *env, REPMGR_CONNECTION *conn)
 {
     DB_ASSERT(env, conn->ref_count > 0);
     return (--conn->ref_count > 0 ? 0 : __repmgr_destroy_conn(env, conn));
@@ -1392,9 +1336,7 @@ REPMGR_CONNECTION *conn;
  * objects, and we decrement the ref count.  So in that case the mutex will need
  * to be held.)
  */
-int __repmgr_destroy_conn(env, conn)
-ENV *env;
-REPMGR_CONNECTION *conn;
+int __repmgr_destroy_conn(ENV *env, REPMGR_CONNECTION *conn)
 {
     QUEUED_OUTPUT *out;
     REPMGR_FLAT *msg;
@@ -1474,11 +1416,7 @@ REPMGR_CONNECTION *conn;
     return (ret);
 }
 
-static int enqueue_msg(env, conn, msg, offset)
-ENV *env;
-REPMGR_CONNECTION *conn;
-struct sending_msg *msg;
-size_t offset;
+static int enqueue_msg(ENV *env, REPMGR_CONNECTION *conn, struct sending_msg *msg, size_t offset)
 {
     QUEUED_OUTPUT *q_element;
     int ret;
@@ -1501,11 +1439,8 @@ size_t offset;
  * Either "control" or "rec" (or both) may be NULL, in which case we treat it
  * like a zero-length DBT.
  */
-static void setup_sending_msg(env, msg, hdr_buf, type, control, rec) ENV *env;
-struct sending_msg *msg;
-uint8_t *hdr_buf;
-u_int type;
-const DBT *control, *rec;
+static void setup_sending_msg(ENV *env, struct sending_msg *msg, uint8_t *hdr_buf, u_int type,
+    const DBT *control, const DBT *rec)
 {
     __repmgr_msg_hdr_args msg_hdr;
 
@@ -1534,9 +1469,7 @@ const DBT *control, *rec;
  * form, by copying all the pieces, and then make the iovec just point to the
  * new simplified form.
  */
-static int flatten(env, msg)
-ENV *env;
-struct sending_msg *msg;
+static int flatten(ENV *env, struct sending_msg *msg)
 {
     uint8_t *p;
     size_t msg_size;
@@ -1564,8 +1497,7 @@ struct sending_msg *msg;
  * Scan the list of remote sites, returning the first one that is a peer,
  * is not the current master, and is available.
  */
-static REPMGR_SITE *__repmgr_find_available_peer(env)
-ENV *env;
+static REPMGR_SITE *__repmgr_find_available_peer(ENV *env)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1594,11 +1526,7 @@ ENV *env;
  * PUBLIC: int __repmgr_pack_netaddr __P((ENV *, const char *,
  * PUBLIC:     u_int, repmgr_netaddr_t *));
  */
-int __repmgr_pack_netaddr(env, host, port, addr)
-ENV *env;
-const char *host;
-u_int port;
-repmgr_netaddr_t *addr;
+int __repmgr_pack_netaddr(ENV *env, const char *host, u_int port, repmgr_netaddr_t *addr)
 {
     int ret;
 
@@ -1614,12 +1542,12 @@ repmgr_netaddr_t *addr;
  * PUBLIC: int __repmgr_getaddr __P((ENV *,
  * PUBLIC:     const char *, u_int, int, ADDRINFO **));
  */
-int __repmgr_getaddr(env, host, port, flags, result)
-ENV *env;
-const char *host;
-u_int port;
-int flags; /* Matches struct addrinfo declaration. */
-ADDRINFO **result;
+int __repmgr_getaddr(
+    ENV *env,
+    const char *host,
+    u_int port,
+    int flags, /* Matches struct addrinfo declaration. */
+    ADDRINFO **result)
 {
     ADDRINFO *answer, hints;
     char buffer[10]; /* 2**16 fits in 5 digits. */
@@ -1655,8 +1583,7 @@ ADDRINFO **result;
  *
  * PUBLIC:  int __repmgr_listen (ENV *);
  */
-int __repmgr_listen(env)
-ENV *env;
+int __repmgr_listen(ENV *env)
 {
     ADDRINFO *ai;
     DB_REP *db_rep;
@@ -1734,8 +1661,7 @@ out:
 /*
  * PUBLIC: int __repmgr_net_close (ENV *);
  */
-int __repmgr_net_close(env)
-ENV *env;
+int __repmgr_net_close(ENV *env)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1765,10 +1691,7 @@ ENV *env;
 }
 
 /* Called only from env->close(), so we know we're single threaded. */
-static int final_cleanup(env, conn, unused)
-ENV *env;
-REPMGR_CONNECTION *conn;
-void *unused;
+static int final_cleanup(ENV *env, REPMGR_CONNECTION *conn, void *unused)
 {
     DB_REP *db_rep;
     REPMGR_SITE *site;
@@ -1800,8 +1723,7 @@ void *unused;
 /*
  * PUBLIC: void __repmgr_net_destroy (ENV *, DB_REP *);
  */
-void __repmgr_net_destroy(env, db_rep) ENV *env;
-DB_REP *db_rep;
+void __repmgr_net_destroy(ENV *env, DB_REP *db_rep)
 {
     REPMGR_RETRY *retry;
 

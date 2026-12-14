@@ -24,9 +24,7 @@ static int send_membership(ENV *);
  * !!!
  * Caller must hold mutex.
  */
-int __repmgr_init_election(env, flags)
-ENV *env;
-uint32_t flags;
+int __repmgr_init_election(ENV *env, uint32_t flags)
 {
     DB_REP *db_rep;
     REPMGR_RUNNABLE *th;
@@ -79,7 +77,7 @@ uint32_t flags;
     return (ret);
 }
 
-static void *__repmgr_elect_thread(argsp) void *argsp;
+static void *__repmgr_elect_thread(void *argsp)
 {
     REPMGR_RUNNABLE *th;
     ENV *env;
@@ -100,9 +98,7 @@ static void *__repmgr_elect_thread(argsp) void *argsp;
     return (NULL);
 }
 
-static int __repmgr_elect_main(env, th)
-ENV *env;
-REPMGR_RUNNABLE *th;
+static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -360,8 +356,7 @@ out:
     return (ret);
 }
 
-static db_timeout_t __repmgr_compute_response_time(env)
-ENV *env;
+static db_timeout_t __repmgr_compute_response_time(ENV *env)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -391,10 +386,7 @@ ENV *env;
     return (eto);
 }
 
-static int __repmgr_elect(env, flags, failtimep)
-ENV *env;
-uint32_t flags;
-db_timespec *failtimep;
+static int __repmgr_elect(ENV *env, uint32_t flags, db_timespec *failtimep)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -483,8 +475,7 @@ db_timespec *failtimep;
  * during what will normally be an idle period anyway, so that we don't slow
  * down a first election following the loss of an active master.
  */
-static int send_membership(env)
-ENV *env;
+static int send_membership(ENV *env)
 {
     DB_REP *db_rep;
     uint8_t *buf;
@@ -510,8 +501,7 @@ out:
  *
  * PUBLIC: int __repmgr_claim_victory (ENV *);
  */
-int __repmgr_claim_victory(env)
-ENV *env;
+int __repmgr_claim_victory(ENV *env)
 {
     int ret;
 
@@ -531,8 +521,7 @@ ENV *env;
  *
  * PUBLIC: int __repmgr_turn_on_elections (ENV *);
  */
-int __repmgr_turn_on_elections(env)
-ENV *env;
+int __repmgr_turn_on_elections(ENV *env)
 {
     DB_REP *db_rep;
     REP *rep;

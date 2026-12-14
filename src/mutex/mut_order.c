@@ -70,8 +70,7 @@ static DB_LO_TLS db_mutex_t lo_last_new;
  * PUBLIC: int __db_lo_rank (int);
  * PUBLIC: #endif
  */
-int __db_lo_rank(alloc_id)
-int alloc_id;
+int __db_lo_rank(int alloc_id)
 {
     switch (alloc_id) {
     /*
@@ -256,9 +255,7 @@ int alloc_id;
  *	That is the part that catches the region-aliasing deadlock, so the
  *	checker keeps its teeth even in a no-statistics build.
  */
-static int lo_alloc_id(env, mutex)
-ENV *env;
-db_mutex_t mutex;
+static int lo_alloc_id(ENV *env, db_mutex_t mutex)
 {
 #ifdef HAVE_STATISTICS
     DB_MUTEX *mutexp;
@@ -272,8 +269,7 @@ db_mutex_t mutex;
 #endif
 }
 
-static const char *lo_name(alloc_id)
-int alloc_id;
+static const char *lo_name(int alloc_id)
 {
     switch (alloc_id) {
     case MTX_APPLICATION:
@@ -367,10 +363,7 @@ int alloc_id;
  *	the whole point is that the reader should not need to reproduce it
  *	under a debugger the way the os_aio deadlock had to be.
  */
-static void lo_report(env, why, held, newp) ENV *env;
-const char *why;
-DB_LO_HELD *held;
-DB_LO_HELD *newp;
+static void lo_report(ENV *env, const char *why, DB_LO_HELD *held, DB_LO_HELD *newp)
 {
     int i;
 
@@ -454,10 +447,7 @@ DB_LO_HELD *newp;
  * PUBLIC: void __db_lo_check (ENV *, db_mutex_t, const char *, int);
  * PUBLIC: #endif
  */
-void __db_lo_check(env, mutex, file, line) ENV *env;
-db_mutex_t mutex;
-const char *file;
-int line;
+void __db_lo_check(ENV *env, db_mutex_t mutex, const char *file, int line)
 {
     DB_LO_HELD nw;
     int i;
@@ -523,10 +513,7 @@ int line;
  * PUBLIC: void __db_lo_acquire (ENV *, db_mutex_t, const char *, int);
  * PUBLIC: #endif
  */
-void __db_lo_acquire(env, mutex, file, line) ENV *env;
-db_mutex_t mutex;
-const char *file;
-int line;
+void __db_lo_acquire(ENV *env, db_mutex_t mutex, const char *file, int line)
 {
     DB_LO_HELD nw;
 
@@ -584,8 +571,7 @@ int line;
  * PUBLIC: void __db_lo_release (ENV *, db_mutex_t);
  * PUBLIC: #endif
  */
-void __db_lo_release(env, mutex) ENV *env;
-db_mutex_t mutex;
+void __db_lo_release(ENV *env, db_mutex_t mutex)
 {
     int i;
 

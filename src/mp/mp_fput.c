@@ -49,11 +49,7 @@ static int __memp_put_counter_eager()
  * PUBLIC: int __memp_fput_pp
  * PUBLIC:     (DB_MPOOLFILE *, void *, DB_CACHE_PRIORITY, uint32_t);
  */
-int __memp_fput_pp(dbmfp, pgaddr, priority, flags)
-DB_MPOOLFILE *dbmfp;
-void *pgaddr;
-DB_CACHE_PRIORITY priority;
-uint32_t flags;
+int __memp_fput_pp(DB_MPOOLFILE *dbmfp, void *pgaddr, DB_CACHE_PRIORITY priority, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -83,11 +79,7 @@ uint32_t flags;
  * PUBLIC: int __memp_fput __P((DB_MPOOLFILE *,
  * PUBLIC:      DB_THREAD_INFO *, void *, DB_CACHE_PRIORITY));
  */
-int __memp_fput(dbmfp, ip, pgaddr, priority)
-DB_MPOOLFILE *dbmfp;
-DB_THREAD_INFO *ip;
-void *pgaddr;
-DB_CACHE_PRIORITY priority;
+int __memp_fput(DB_MPOOLFILE *dbmfp, DB_THREAD_INFO *ip, void *pgaddr, DB_CACHE_PRIORITY priority)
 {
     BH *bhp;
     DB_ENV *dbenv;
@@ -304,9 +296,7 @@ unpin:
  *
  * PUBLIC: int __memp_unpin_buffers (ENV *, DB_THREAD_INFO *);
  */
-int __memp_unpin_buffers(env, ip)
-ENV *env;
-DB_THREAD_INFO *ip;
+int __memp_unpin_buffers(ENV *env, DB_THREAD_INFO *ip)
 {
     BH *bhp;
     DB_MPOOL *dbmp;
@@ -353,10 +343,7 @@ DB_THREAD_INFO *ip;
  *
  * PUBLIC: int __memp_wire (DB_MPOOLFILE *, void *, int *);
  */
-int __memp_wire(dbmfp, pgaddr, wiredp)
-DB_MPOOLFILE *dbmfp;
-void *pgaddr;
-int *wiredp;
+int __memp_wire(DB_MPOOLFILE *dbmfp, void *pgaddr, int *wiredp)
 {
     BH *bhp;
     DB_MPOOL *dbmp;
@@ -411,9 +398,7 @@ int *wiredp;
  *
  * PUBLIC: int __memp_unwire (DB_MPOOLFILE *, void *);
  */
-int __memp_unwire(dbmfp, pgaddr)
-DB_MPOOLFILE *dbmfp;
-void *pgaddr;
+int __memp_unwire(DB_MPOOLFILE *dbmfp, void *pgaddr)
 {
     BH *bhp;
     DB_MPOOL *dbmp;

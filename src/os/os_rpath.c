@@ -16,7 +16,7 @@
  *
  * PUBLIC: char *__db_rpath (const char *);
  */
-char *__db_rpath(path) const char *path;
+char *__db_rpath(const char *path)
 {
     const char *s, *last;
 

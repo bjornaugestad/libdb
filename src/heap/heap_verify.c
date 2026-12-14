@@ -25,12 +25,7 @@ static int __heap_verify_offset_cmp(const void *, const void *);
  * PUBLIC: int __heap_vrfy_meta __P((DB *, VRFY_DBINFO *, HEAPMETA *,
  * PUBLIC:     db_pgno_t, uint32_t));
  */
-int __heap_vrfy_meta(dbp, vdp, meta, pgno, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-HEAPMETA *meta;
-db_pgno_t pgno;
-uint32_t flags;
+int __heap_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HEAPMETA *meta, db_pgno_t pgno, uint32_t flags)
 {
     HEAP *h;
     VRFY_PAGEINFO *pip;
@@ -120,12 +115,7 @@ err:
  * PUBLIC: int __heap_vrfy __P((DB *,
  * PUBLIC:     VRFY_DBINFO *, PAGE *, db_pgno_t, uint32_t));
  */
-int __heap_vrfy(dbp, vdp, h, pgno, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-PAGE *h;
-db_pgno_t pgno;
-uint32_t flags;
+int __heap_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
     HEAPHDR *hdr;
     int cnt, i, j, ret;
@@ -233,8 +223,7 @@ err:
     return (ret);
 }
 
-static int __heap_verify_offset_cmp(off1, off2) const void *off1;
-const void *off2;
+static int __heap_verify_offset_cmp(const void *off1, const void *off2)
 {
     return (*(db_indx_t *)off1 - *(db_indx_t *)off2);
 }
@@ -245,10 +234,7 @@ const void *off2;
  *
  * PUBLIC: int __heap_vrfy_structure (DB *, VRFY_DBINFO *, uint32_t);
  */
-int __heap_vrfy_structure(dbp, vdp, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-uint32_t flags;
+int __heap_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
 {
     VRFY_PAGEINFO *pip;
     db_pgno_t i, next_region, high_pgno;
@@ -329,14 +315,8 @@ err:
  * PUBLIC: int __heap_salvage __P((DB *, VRFY_DBINFO *, db_pgno_t,
  * PUBLIC:     PAGE *, void *, int (*)(void *, const void *), uint32_t));
  */
-int __heap_salvage(dbp, vdp, pgno, h, handle, callback, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-db_pgno_t pgno;
-PAGE *h;
-void *handle;
-int (*callback)(void *, const void *);
-uint32_t flags;
+int __heap_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *handle,
+    int (*callback)(void *, const void *), uint32_t flags)
 {
     DBT dbt;
     HEAPHDR *hdr;
@@ -390,12 +370,7 @@ err:
  * __heap_safe_gsplit --
  *	Given a page and offset, retrieve a split record.
  */
-static int __heap_safe_gsplit(dbp, vdp, h, i, dbt)
-DB *dbp;
-VRFY_DBINFO *vdp;
-PAGE *h;
-db_indx_t i;
-DBT *dbt;
+static int __heap_safe_gsplit(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_indx_t i, DBT *dbt)
 {
     DB_MPOOLFILE *mpf;
     HEAPSPLITHDR *hdr;
@@ -451,11 +426,7 @@ err:
  *
  * PUBLIC: int __heap_meta2pgset (DB *, VRFY_DBINFO *, HEAPMETA *, DB *);
  */
-int __heap_meta2pgset(dbp, vdp, heapmeta, pgset)
-DB *dbp;
-VRFY_DBINFO *vdp;
-HEAPMETA *heapmeta;
-DB *pgset;
+int __heap_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, HEAPMETA *heapmeta, DB *pgset)
 {
     db_pgno_t pgno, last;
     int ret;

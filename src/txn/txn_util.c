@@ -55,10 +55,7 @@ static void __clear_fe_watermark(DB_TXN *, DB *);
  *
  * PUBLIC: int __txn_closeevent (ENV *, DB_TXN *, DB *);
  */
-int __txn_closeevent(env, txn, dbp)
-ENV *env;
-DB_TXN *txn;
-DB *dbp;
+int __txn_closeevent(ENV *env, DB_TXN *txn, DB *dbp)
 {
     int ret;
     TXN_EVENT *e;
@@ -83,12 +80,7 @@ DB *dbp;
  * PUBLIC: int __txn_remevent __P((ENV *,
  * PUBLIC:       DB_TXN *, const char *, uint8_t *, int));
  */
-int __txn_remevent(env, txn, name, fileid, inmem)
-ENV *env;
-DB_TXN *txn;
-const char *name;
-uint8_t *fileid;
-int inmem;
+int __txn_remevent(ENV *env, DB_TXN *txn, const char *name, uint8_t *fileid, int inmem)
 {
     int ret;
     TXN_EVENT *e;
@@ -127,9 +119,7 @@ err:
  *
  * PUBLIC: void __txn_remrem (ENV *, DB_TXN *, const char *);
  */
-void __txn_remrem(env, txn, name) ENV *env;
-DB_TXN *txn;
-const char *name;
+void __txn_remrem(ENV *env, DB_TXN *txn, const char *name)
 {
     TXN_EVENT *e, *next_e;
 
@@ -156,12 +146,7 @@ const char *name;
  * PUBLIC: int __txn_lockevent __P((ENV *,
  * PUBLIC:     DB_TXN *, DB *, DB_LOCK *, DB_LOCKER *));
  */
-int __txn_lockevent(env, txn, dbp, lock, locker)
-ENV *env;
-DB_TXN *txn;
-DB *dbp;
-DB_LOCK *lock;
-DB_LOCKER *locker;
+int __txn_lockevent(ENV *env, DB_TXN *txn, DB *dbp, DB_LOCK *lock, DB_LOCKER *locker)
 {
     int ret;
     TXN_EVENT *e;
@@ -194,10 +179,7 @@ DB_LOCKER *locker;
  *
  * PUBLIC: void __txn_remlock (ENV *, DB_TXN *, DB_LOCK *, DB_LOCKER *);
  */
-void __txn_remlock(env, txn, lock, locker) ENV *env;
-DB_TXN *txn;
-DB_LOCK *lock;
-DB_LOCKER *locker;
+void __txn_remlock(ENV *env, DB_TXN *txn, DB_LOCK *lock, DB_LOCKER *locker)
 {
     TXN_EVENT *e, *next_e;
 
@@ -249,10 +231,7 @@ DB_LOCKER *locker;
             ret = t_ret;                                                                           \
     } while (0)
 
-int __txn_doevents(env, txn, opcode, preprocess)
-ENV *env;
-DB_TXN *txn;
-int opcode, preprocess;
+int __txn_doevents(ENV *env, DB_TXN *txn, int opcode, int preprocess)
 {
     DB_LOCKREQ req;
     TXN_EVENT *e, *enext;
@@ -397,10 +376,7 @@ dofree:
  *
  * PUBLIC: int __txn_fname_recorded (ENV *, DB_TXN *, FNAME *);
  */
-int __txn_fname_recorded(env, txn, fname)
-ENV *env;
-DB_TXN *txn;
-FNAME *fname;
+int __txn_fname_recorded(ENV *env, DB_TXN *txn, FNAME *fname)
 {
     DB_LOG *dblp;
     DB_TXNMGR *mgr;
@@ -423,10 +399,7 @@ FNAME *fname;
 /*
  * PUBLIC: int __txn_record_fname (ENV *, DB_TXN *, FNAME *);
  */
-int __txn_record_fname(env, txn, fname)
-ENV *env;
-DB_TXN *txn;
-FNAME *fname;
+int __txn_record_fname(ENV *env, DB_TXN *txn, FNAME *fname)
 {
     DB_LOG *dblp;
     DB_TXNMGR *mgr;
@@ -479,9 +452,7 @@ FNAME *fname;
  *
  * PUBLIC: int __txn_dref_fname (ENV *, DB_TXN *);
  */
-int __txn_dref_fname(env, txn)
-ENV *env;
-DB_TXN *txn;
+int __txn_dref_fname(ENV *env, DB_TXN *txn)
 {
     DB_LOG *dblp;
     DB_TXNMGR *mgr;
@@ -545,8 +516,7 @@ DB_TXN *txn;
  * Common removal routine.  This is called only after verifying that
  * the DB_MPOOLFILE is in the list.
  */
-static void __clear_fe_watermark(txn, db) DB_TXN *txn;
-DB *db;
+static void __clear_fe_watermark(DB_TXN *txn, DB *db)
 {
     MPOOLFILE *mpf;
 
@@ -563,7 +533,7 @@ DB *db;
  *
  * PUBLIC: void __txn_reset_fe_watermarks (DB_TXN *);
  */
-void __txn_reset_fe_watermarks(txn) DB_TXN *txn;
+void __txn_reset_fe_watermarks(DB_TXN *txn)
 {
     DB *db;
 
@@ -581,8 +551,7 @@ void __txn_reset_fe_watermarks(txn) DB_TXN *txn;
  *
  * PUBLIC: void __txn_remove_fe_watermark (DB_TXN *,DB *);
  */
-void __txn_remove_fe_watermark(txn, db) DB_TXN *txn;
-DB *db;
+void __txn_remove_fe_watermark(DB_TXN *txn, DB *db)
 {
     DB *db_tmp;
 
@@ -608,9 +577,7 @@ DB *db;
  *
  * PUBLIC: void __txn_add_fe_watermark (DB_TXN *, DB *, db_pgno_t);
  */
-void __txn_add_fe_watermark(txn, db, pgno) DB_TXN *txn;
-DB *db;
-db_pgno_t pgno;
+void __txn_add_fe_watermark(DB_TXN *txn, DB *db, db_pgno_t pgno)
 {
     MPOOLFILE *mfp;
 
@@ -640,8 +607,7 @@ db_pgno_t pgno;
  *
  * PUBLIC: int __txn_flush_fe_files (DB_TXN *);
  */
-int __txn_flush_fe_files(txn)
-DB_TXN *txn;
+int __txn_flush_fe_files(DB_TXN *txn)
 {
     DB *db;
     ENV *env;
@@ -678,10 +644,7 @@ DB_TXN *txn;
  * PUBLIC: int __txn_pg_above_fe_watermark
  * PUBLIC:	(DB_TXN*, MPOOLFILE*, db_pgno_t);
  */
-int __txn_pg_above_fe_watermark(txn, mpf, pgno)
-DB_TXN *txn;
-MPOOLFILE *mpf;
-db_pgno_t pgno;
+int __txn_pg_above_fe_watermark(DB_TXN *txn, MPOOLFILE *mpf, db_pgno_t pgno)
 {
     ENV *env;
     int skip;

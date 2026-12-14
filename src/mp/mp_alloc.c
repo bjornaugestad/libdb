@@ -32,13 +32,8 @@
  * PUBLIC: int __memp_alloc __P((DB_MPOOL *,
  * PUBLIC:     REGINFO *, MPOOLFILE *, size_t, roff_t *, void *));
  */
-int __memp_alloc(dbmp, infop, mfp, len, offsetp, retp)
-DB_MPOOL *dbmp;
-REGINFO *infop;
-MPOOLFILE *mfp;
-size_t len;
-roff_t *offsetp;
-void *retp;
+int __memp_alloc(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, size_t len, roff_t *offsetp,
+    void *retp)
 {
     BH *bhp, *current_bhp, *mvcc_bhp, *oldest_bhp;
     BH_FROZEN_PAGE *frozen_bhp;
@@ -729,8 +724,7 @@ next_hb:
  *
  * PUBLIC: void __memp_free (REGINFO *, void *);
  */
-void __memp_free(infop, buf) REGINFO *infop;
-void *buf;
+void __memp_free(REGINFO *infop, void *buf)
 {
     __env_alloc_free(infop, buf);
 }
@@ -768,8 +762,7 @@ void *buf;
  *
  * PUBLIC: int __memp_purge_obsolete (ENV *);
  */
-int __memp_purge_obsolete(env)
-ENV *env;
+int __memp_purge_obsolete(ENV *env)
 {
     BH *bhp, *current_bhp, *oldest_bhp;
     DB_LSN oldest_reader, vlsn;
@@ -929,10 +922,7 @@ retry_bucket:
  *
  * PUBLIC: int __memp_bh_pinned (ENV *, REGINFO *, BH *);
  */
-int __memp_bh_pinned(env, infop, bhp)
-ENV *env;
-REGINFO *infop;
-BH *bhp;
+int __memp_bh_pinned(ENV *env, REGINFO *infop, BH *bhp)
 {
     DB_ENV *dbenv;
     DB_HASHTAB *htab;

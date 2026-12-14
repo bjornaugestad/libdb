@@ -26,12 +26,8 @@ static int __memp_mpf_find __P((ENV *, DB_MPOOLFILE *, DB_MPOOL_HASH *, const ch
  * PUBLIC: int __memp_fopen_pp
  * PUBLIC:     (DB_MPOOLFILE *, const char *, uint32_t, int, size_t);
  */
-int __memp_fopen_pp(dbmfp, path, flags, mode, pagesize)
-DB_MPOOLFILE *dbmfp;
-const char *path;
-uint32_t flags;
-int mode;
-size_t pagesize;
+int __memp_fopen_pp(DB_MPOOLFILE *dbmfp, const char *path, uint32_t flags, int mode,
+    size_t pagesize)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -90,14 +86,8 @@ size_t pagesize;
  * PUBLIC: int __memp_fopen __P((DB_MPOOLFILE *, MPOOLFILE *,
  * PUBLIC:     const char *, const char **, uint32_t, int, size_t));
  */
-int __memp_fopen(dbmfp, mfp, path, dirp, flags, mode, pgsize)
-DB_MPOOLFILE *dbmfp;
-MPOOLFILE *mfp;
-const char *path;
-const char **dirp;
-uint32_t flags;
-int mode;
-size_t pgsize;
+int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const char **dirp,
+    uint32_t flags, int mode, size_t pgsize)
 {
     DB_ENV *dbenv;
     DB_MPOOL *dbmp;
@@ -637,13 +627,8 @@ err:
  * __memp_mpf_find --
  *	Search a hash bucket for a MPOOLFILE.
  */
-static int __memp_mpf_find(env, dbmfp, hp, path, flags, mfpp)
-ENV *env;
-DB_MPOOLFILE *dbmfp;
-DB_MPOOL_HASH *hp;
-const char *path;
-uint32_t flags;
-MPOOLFILE **mfpp;
+static int __memp_mpf_find(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, const char *path,
+    uint32_t flags, MPOOLFILE **mfpp)
 {
     DB_MPOOL *dbmp;
     MPOOLFILE *mfp;
@@ -732,13 +717,8 @@ MPOOLFILE **mfpp;
     return (0);
 }
 
-static int __memp_mpf_alloc(dbmp, dbmfp, path, pagesize, flags, retmfp)
-DB_MPOOL *dbmp;
-DB_MPOOLFILE *dbmfp;
-const char *path;
-uint32_t pagesize;
-uint32_t flags;
-MPOOLFILE **retmfp;
+static int __memp_mpf_alloc(DB_MPOOL *dbmp, DB_MPOOLFILE *dbmfp, const char *path,
+    uint32_t pagesize, uint32_t flags, MPOOLFILE **retmfp)
 {
     ENV *env;
     MPOOLFILE *mfp;
@@ -839,9 +819,7 @@ err:
  *
  * PUBLIC: int __memp_fclose_pp (DB_MPOOLFILE *, uint32_t);
  */
-int __memp_fclose_pp(dbmfp, flags)
-DB_MPOOLFILE *dbmfp;
-uint32_t flags;
+int __memp_fclose_pp(DB_MPOOLFILE *dbmfp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -867,9 +845,7 @@ uint32_t flags;
  *
  * PUBLIC: int __memp_fclose (DB_MPOOLFILE *, uint32_t);
  */
-int __memp_fclose(dbmfp, flags)
-DB_MPOOLFILE *dbmfp;
-uint32_t flags;
+int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
 {
     DB_MPOOL *dbmp;
     ENV *env;
@@ -1016,10 +992,7 @@ done: /* Discard the DB_MPOOLFILE structure. */
  *
  * PUBLIC: int __memp_mf_discard (DB_MPOOL *, MPOOLFILE *, int);
  */
-int __memp_mf_discard(dbmp, mfp, hp_locked)
-DB_MPOOL *dbmp;
-MPOOLFILE *mfp;
-int hp_locked;
+int __memp_mf_discard(DB_MPOOL *dbmp, MPOOLFILE *mfp, int hp_locked)
 {
     DB_MPOOL_HASH *hp;
     ENV *env;
@@ -1119,10 +1092,7 @@ int hp_locked;
  *
  * PUBLIC: int __memp_inmemlist (ENV *, char ***, int *);
  */
-int __memp_inmemlist(env, namesp, cntp)
-ENV *env;
-char ***namesp;
-int *cntp;
+int __memp_inmemlist(ENV *env, char ***namesp, int *cntp)
 {
     DB_MPOOL *dbmp;
     DB_MPOOL_HASH *hp;

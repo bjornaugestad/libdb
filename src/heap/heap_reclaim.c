@@ -20,9 +20,7 @@
  *
  * PUBLIC: int __heap_truncate (DBC *, uint32_t *);
  */
-int __heap_truncate(dbc, countp)
-DBC *dbc;
-uint32_t *countp;
+int __heap_truncate(DBC *dbc, uint32_t *countp)
 {
     DB *dbp;
     DB_LOCK lock, meta_lock;

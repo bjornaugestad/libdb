@@ -25,12 +25,8 @@
  * PUBLIC: int __memp_fget_pp
  * PUBLIC:     (DB_MPOOLFILE *, db_pgno_t *, DB_TXN *, uint32_t, void *);
  */
-int __memp_fget_pp(dbmfp, pgnoaddr, txnp, flags, addrp)
-DB_MPOOLFILE *dbmfp;
-db_pgno_t *pgnoaddr;
-DB_TXN *txnp;
-uint32_t flags;
-void *addrp;
+int __memp_fget_pp(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_TXN *txnp, uint32_t flags,
+    void *addrp)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -109,10 +105,7 @@ err:
  *	pivot-flag reads/writes with the commit-time check and mechanism (a)
  *	(order mtx_hash -> txn-region is non-circular; verified).
  */
-static int __memp_si_rwconflict(env, txn, visible_bhp)
-ENV *env;
-DB_TXN *txn;
-BH *visible_bhp;
+static int __memp_si_rwconflict(ENV *env, DB_TXN *txn, BH *visible_bhp)
 {
     TXN_DETAIL *rtd, *wtd;
     BH *newer;
@@ -184,13 +177,8 @@ BH *visible_bhp;
  * PUBLIC: int __memp_fget __P((DB_MPOOLFILE *,
  * PUBLIC:     db_pgno_t *, DB_THREAD_INFO *, DB_TXN *, uint32_t, void *));
  */
-int __memp_fget(dbmfp, pgnoaddr, ip, txn, flags, addrp)
-DB_MPOOLFILE *dbmfp;
-db_pgno_t *pgnoaddr;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-uint32_t flags;
-void *addrp;
+int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB_TXN *txn,
+    uint32_t flags, void *addrp)
 {
     enum { FIRST_FOUND, FIRST_MISS, SECOND_FOUND, SECOND_MISS } state;
     BH *alloc_bhp, *bhp, *oldest_bhp;
@@ -1276,12 +1264,8 @@ uint32_t __memp_opt_flags, __memp_opt_gen;
  * PUBLIC: int __memp_fget_opt __P((DB_MPOOLFILE *,
  * PUBLIC:      db_pgno_t *, DB_THREAD_INFO *, BH_SAMPLE *, void *));
  */
-int __memp_fget_opt(dbmfp, pgnoaddr, ip, sample, addrp)
-DB_MPOOLFILE *dbmfp;
-db_pgno_t *pgnoaddr;
-DB_THREAD_INFO *ip;
-BH_SAMPLE *sample;
-void *addrp;
+int __memp_fget_opt(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, BH_SAMPLE *sample,
+    void *addrp)
 {
     BH *bhp;
     DB_MPOOL *dbmp;
@@ -1423,8 +1407,7 @@ void *addrp;
  *
  * PUBLIC: int __memp_fget_opt_valid (BH_SAMPLE *);
  */
-int __memp_fget_opt_valid(sample)
-BH_SAMPLE *sample;
+int __memp_fget_opt_valid(BH_SAMPLE *sample)
 {
     return (BH_SAMPLE_VALID(sample) ? 1 : 0);
 }
@@ -1438,9 +1421,7 @@ BH_SAMPLE *sample;
  * PUBLIC: void __memp_fget_opt_release __P((ENV *,
  * PUBLIC:      DB_THREAD_INFO *, BH_SAMPLE *));
  */
-void __memp_fget_opt_release(env, ip, sample) ENV *env;
-DB_THREAD_INFO *ip;
-BH_SAMPLE *sample;
+void __memp_fget_opt_release(ENV *env, DB_THREAD_INFO *ip, BH_SAMPLE *sample)
 {
     DB_MPOOL *dbmp;
     PIN_LIST *list, *lp;

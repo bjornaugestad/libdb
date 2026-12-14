@@ -246,11 +246,7 @@ cursor_err:
     return (count);
 }
 
-int assoc_callback(pdbp, pkey, pdata, skey)
-DB *pdbp;
-const DBT *pkey;
-const DBT *pdata;
-DBT *skey;
+int assoc_callback(DB *pdbp, const DBT *pkey, const DBT *pdata, DBT *skey)
 {
     memset(skey, 0, sizeof(DBT));
     skey->data = pdata->data;

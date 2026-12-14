@@ -32,11 +32,7 @@ static int __db_stat_arg(DB *, uint32_t);
  *
  * PUBLIC: int __db_stat_pp (DB *, DB_TXN *, void *, uint32_t);
  */
-int __db_stat_pp(dbp, txn, spp, flags)
-DB *dbp;
-DB_TXN *txn;
-void *spp;
-uint32_t flags;
+int __db_stat_pp(DB *dbp, DB_TXN *txn, void *spp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -74,12 +70,7 @@ err:
  *	DB->stat.
  *
  */
-static int __db_stat(dbp, ip, txn, spp, flags)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-void *spp;
-uint32_t flags;
+static int __db_stat(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, void *spp, uint32_t flags)
 {
     DBC *dbc;
     ENV *env;
@@ -129,9 +120,7 @@ uint32_t flags;
  * __db_stat_arg --
  *	Check DB->stat arguments.
  */
-static int __db_stat_arg(dbp, flags)
-DB *dbp;
-uint32_t flags;
+static int __db_stat_arg(DB *dbp, uint32_t flags)
 {
     ENV *env;
 
@@ -156,9 +145,7 @@ uint32_t flags;
  *
  * PUBLIC: int __db_stat_print_pp (DB *, uint32_t);
  */
-int __db_stat_print_pp(dbp, flags)
-DB *dbp;
-uint32_t flags;
+int __db_stat_print_pp(DB *dbp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -201,10 +188,7 @@ err:
  *
  * PUBLIC: int __db_stat_print (DB *, DB_THREAD_INFO *, uint32_t);
  */
-int __db_stat_print(dbp, ip, flags)
-DB *dbp;
-DB_THREAD_INFO *ip;
-uint32_t flags;
+int __db_stat_print(DB *dbp, DB_THREAD_INFO *ip, uint32_t flags)
 {
     time_t now;
     int ret;
@@ -226,10 +210,7 @@ uint32_t flags;
  * __db_print_stats --
  *	Display default DB handle statistics.
  */
-static int __db_print_stats(dbp, ip, flags)
-DB *dbp;
-DB_THREAD_INFO *ip;
-uint32_t flags;
+static int __db_print_stats(DB *dbp, DB_THREAD_INFO *ip, uint32_t flags)
 {
     DBC *dbc;
     ENV *env;
@@ -273,9 +254,7 @@ uint32_t flags;
  * __db_print_all --
  *	Display debugging DB handle statistics.
  */
-static int __db_print_all(dbp, flags)
-DB *dbp;
-uint32_t flags;
+static int __db_print_all(DB *dbp, uint32_t flags)
 {
     static const FN fn[] = {{DB_AM_CHKSUM, "DB_AM_CHKSUM"},
                             {DB_AM_COMPENSATE, "DB_AM_COMPENSATE"},
@@ -366,8 +345,7 @@ uint32_t flags;
  * __db_print_cursor --
  *	Display the cursor active and free queues.
  */
-static int __db_print_cursor(dbp)
-DB *dbp;
+static int __db_print_cursor(DB *dbp)
 {
     DBC *dbc;
     ENV *env;
@@ -410,8 +388,7 @@ DB *dbp;
     return (ret);
 }
 
-static int __db_print_citem(dbc)
-DBC *dbc;
+static int __db_print_citem(DBC *dbc)
 {
     static const FN fn[] = {{DBC_ACTIVE, "DBC_ACTIVE"},
                             {DBC_DONTLOCK, "DBC_DONTLOCK"},

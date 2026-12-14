@@ -12,11 +12,7 @@
  * PUBLIC: int __rep_bulk_marshal __P((ENV *, __rep_bulk_args *,
  * PUBLIC:	 uint8_t *, size_t, size_t *));
  */
-int __rep_bulk_marshal(env, argp, bp, max, lenp)
-ENV *env;
-__rep_bulk_args *argp;
-uint8_t *bp;
-size_t *lenp, max;
+int __rep_bulk_marshal(ENV *env, __rep_bulk_args *argp, uint8_t *bp, size_t max, size_t *lenp)
 {
     uint8_t *start;
 
@@ -41,12 +37,7 @@ size_t *lenp, max;
  * PUBLIC: int __rep_bulk_unmarshal __P((ENV *, __rep_bulk_args *,
  * PUBLIC:	 uint8_t *, size_t, uint8_t **));
  */
-int __rep_bulk_unmarshal(env, argp, bp, max, nextp)
-ENV *env;
-__rep_bulk_args *argp;
-uint8_t *bp;
-size_t max;
-uint8_t **nextp;
+int __rep_bulk_unmarshal(ENV *env, __rep_bulk_args *argp, uint8_t *bp, size_t max, uint8_t **nextp)
 {
     size_t needed;
 
@@ -79,11 +70,7 @@ too_few:
  * PUBLIC: int __rep_control_marshal __P((ENV *, __rep_control_args *,
  * PUBLIC:	 uint8_t *, size_t, size_t *));
  */
-int __rep_control_marshal(env, argp, bp, max, lenp)
-ENV *env;
-__rep_control_args *argp;
-uint8_t *bp;
-size_t *lenp, max;
+int __rep_control_marshal(ENV *env, __rep_control_args *argp, uint8_t *bp, size_t max, size_t *lenp)
 {
     uint8_t *start;
 
@@ -109,12 +96,8 @@ size_t *lenp, max;
  * PUBLIC: int __rep_control_unmarshal __P((ENV *,
  * PUBLIC:	 __rep_control_args *, uint8_t *, size_t, uint8_t **));
  */
-int __rep_control_unmarshal(env, argp, bp, max, nextp)
-ENV *env;
-__rep_control_args *argp;
-uint8_t *bp;
-size_t max;
-uint8_t **nextp;
+int __rep_control_unmarshal(ENV *env, __rep_control_args *argp, uint8_t *bp, size_t max,
+    uint8_t **nextp)
 {
     if (max < __REP_CONTROL_SIZE)
         goto too_few;
@@ -141,11 +124,7 @@ too_few:
  * PUBLIC: int __rep_egen_marshal __P((ENV *, __rep_egen_args *,
  * PUBLIC:	 uint8_t *, size_t, size_t *));
  */
-int __rep_egen_marshal(env, argp, bp, max, lenp)
-ENV *env;
-__rep_egen_args *argp;
-uint8_t *bp;
-size_t *lenp, max;
+int __rep_egen_marshal(ENV *env, __rep_egen_args *argp, uint8_t *bp, size_t max, size_t *lenp)
 {
     uint8_t *start;
 
@@ -163,12 +142,7 @@ size_t *lenp, max;
  * PUBLIC: int __rep_egen_unmarshal __P((ENV *, __rep_egen_args *,
  * PUBLIC:	 uint8_t *, size_t, uint8_t **));
  */
-int __rep_egen_unmarshal(env, argp, bp, max, nextp)
-ENV *env;
-__rep_egen_args *argp;
-uint8_t *bp;
-size_t max;
-uint8_t **nextp;
+int __rep_egen_unmarshal(ENV *env, __rep_egen_args *argp, uint8_t *bp, size_t max, uint8_t **nextp)
 {
     if (max < __REP_EGEN_SIZE)
         goto too_few;
@@ -187,12 +161,8 @@ too_few:
  * PUBLIC: int __rep_fileinfo_marshal __P((ENV *, uint32_t,
  * PUBLIC:	 __rep_fileinfo_args *, uint8_t *, size_t, size_t *));
  */
-int __rep_fileinfo_marshal(env, version, argp, bp, max, lenp)
-ENV *env;
-uint32_t version;
-__rep_fileinfo_args *argp;
-uint8_t *bp;
-size_t *lenp, max;
+int __rep_fileinfo_marshal(ENV *env, uint32_t version, __rep_fileinfo_args *argp, uint8_t *bp,
+    size_t max, size_t *lenp)
 {
     int copy_only;
     uint8_t *start;
@@ -276,13 +246,8 @@ size_t *lenp, max;
  * PUBLIC: int __rep_fileinfo_unmarshal __P((ENV *, uint32_t,
  * PUBLIC:	 __rep_fileinfo_args **, uint8_t *, size_t, uint8_t **));
  */
-int __rep_fileinfo_unmarshal(env, version, argpp, bp, max, nextp)
-ENV *env;
-uint32_t version;
-__rep_fileinfo_args **argpp;
-uint8_t *bp;
-size_t max;
-uint8_t **nextp;
+int __rep_fileinfo_unmarshal(ENV *env, uint32_t version, __rep_fileinfo_args **argpp, uint8_t *bp,
+    size_t max, uint8_t **nextp)
 {
     size_t needed;
     __rep_fileinfo_args *argp;
@@ -387,12 +352,8 @@ too_few:
  * PUBLIC: int __rep_fileinfo_v6_marshal __P((ENV *, uint32_t,
  * PUBLIC:	 __rep_fileinfo_v6_args *, uint8_t *, size_t, size_t *));
  */
-int __rep_fileinfo_v6_marshal(env, version, argp, bp, max, lenp)
-ENV *env;
-uint32_t version;
-__rep_fileinfo_v6_args *argp;
-uint8_t *bp;
-size_t *lenp, max;
+int __rep_fileinfo_v6_marshal(ENV *env, uint32_t version, __rep_fileinfo_v6_args *argp, uint8_t *bp,
+    size_t max, size_t *lenp)
 {
     int copy_only;
     uint8_t *start;
@@ -466,13 +427,8 @@ size_t *lenp, max;
  * PUBLIC: int __rep_fileinfo_v6_unmarshal __P((ENV *, uint32_t,
  * PUBLIC:	 __rep_fileinfo_v6_args **, uint8_t *, size_t, uint8_t **));
  */
-int __rep_fileinfo_v6_unmarshal(env, version, argpp, bp, max, nextp)
-ENV *env;
-uint32_t version;
-__rep_fileinfo_v6_args **argpp;
-uint8_t *bp;
-size_t max;
-uint8_t **nextp;
+int __rep_fileinfo_v6_unmarshal(ENV *env, uint32_t version, __rep_fileinfo_v6_args **argpp,
+    uint8_t *bp, size_t max, uint8_t **nextp)
 {
     size_t needed;
     __rep_fileinfo_v6_args *argp;
@@ -564,11 +520,8 @@ too_few:
  * PUBLIC: int __rep_grant_info_marshal __P((ENV *,
  * PUBLIC:	 __rep_grant_info_args *, uint8_t *, size_t, size_t *));
  */
-int __rep_grant_info_marshal(env, argp, bp, max, lenp)
-ENV *env;
-__rep_grant_info_args *argp;
-uint8_t *bp;
-size_t *lenp, max;
+int __rep_grant_info_marshal(ENV *env, __rep_grant_info_args *argp, uint8_t *bp, size_t max,
+    size_t *lenp)
 {
     uint8_t *start;
 
@@ -587,12 +540,8 @@ size_t *lenp, max;
  * PUBLIC: int __rep_grant_info_unmarshal __P((ENV *,
  * PUBLIC:	 __rep_grant_info_args *, uint8_t *, size_t, uint8_t **));
  */
-int __rep_grant_info_unmarshal(env, argp, bp, max, nextp)
-ENV *env;
-__rep_grant_info_args *argp;
-uint8_t *bp;
-size_t max;
-uint8_t **nextp;
+int __rep_grant_info_unmarshal(ENV *env, __rep_grant_info_args *argp, uint8_t *bp, size_t max,
+    uint8_t **nextp)
 {
     if (max < __REP_GRANT_INFO_SIZE)
         goto too_few;
@@ -612,11 +561,7 @@ too_few:
  * PUBLIC: int __rep_logreq_marshal __P((ENV *, __rep_logreq_args *,
  * PUBLIC:	 uint8_t *, size_t, size_t *));
  */
-int __rep_logreq_marshal(env, argp, bp, max, lenp)
-ENV *env;
-__rep_logreq_args *argp;
-uint8_t *bp;
-size_t *lenp, max;
+int __rep_logreq_marshal(ENV *env, __rep_logreq_args *argp, uint8_t *bp, size_t max, size_t *lenp)
 {
     uint8_t *start;
 
@@ -635,12 +580,8 @@ size_t *lenp, max;
  * PUBLIC: int __rep_logreq_unmarshal __P((ENV *, __rep_logreq_args *,
  * PUBLIC:	 uint8_t *, size_t, uint8_t **));
  */
-int __rep_logreq_unmarshal(env, argp, bp, max, nextp)
-ENV *env;
-__rep_logreq_args *argp;
-uint8_t *bp;
-size_t max;
-uint8_t **nextp;
+int __rep_logreq_unmarshal(ENV *env, __rep_logreq_args *argp, uint8_t *bp, size_t max,
+    uint8_t **nextp)
 {
     if (max < __REP_LOGREQ_SIZE)
         goto too_few;
@@ -660,11 +601,7 @@ too_few:
  * PUBLIC: int __rep_newfile_marshal __P((ENV *, __rep_newfile_args *,
  * PUBLIC:	 uint8_t *, size_t, size_t *));
  */
-int __rep_newfile_marshal(env, argp, bp, max, lenp)
-ENV *env;
-__rep_newfile_args *argp;
-uint8_t *bp;
-size_t *lenp, max;
+int __rep_newfile_marshal(ENV *env, __rep_newfile_args *argp, uint8_t *bp, size_t max, size_t *lenp)
 {
     uint8_t *start;
 
@@ -682,12 +619,8 @@ size_t *lenp, max;
  * PUBLIC: int __rep_newfile_unmarshal __P((ENV *,
  * PUBLIC:	 __rep_newfile_args *, uint8_t *, size_t, uint8_t **));
  */
-int __rep_newfile_unmarshal(env, argp, bp, max, nextp)
-ENV *env;
-__rep_newfile_args *argp;
-uint8_t *bp;
-size_t max;
-uint8_t **nextp;
+int __rep_newfile_unmarshal(ENV *env, __rep_newfile_args *argp, uint8_t *bp, size_t max,
+    uint8_t **nextp)
 {
     if (max < __REP_NEWFILE_SIZE)
         goto too_few;
@@ -706,12 +639,8 @@ too_few:
  * PUBLIC: int __rep_update_marshal __P((ENV *, uint32_t,
  * PUBLIC:	 __rep_update_args *, uint8_t *, size_t, size_t *));
  */
-int __rep_update_marshal(env, version, argp, bp, max, lenp)
-ENV *env;
-uint32_t version;
-__rep_update_args *argp;
-uint8_t *bp;
-size_t *lenp, max;
+int __rep_update_marshal(ENV *env, uint32_t version, __rep_update_args *argp, uint8_t *bp,
+    size_t max, size_t *lenp)
 {
     int copy_only;
     uint8_t *start;
@@ -751,13 +680,8 @@ size_t *lenp, max;
  * PUBLIC: int __rep_update_unmarshal __P((ENV *, uint32_t,
  * PUBLIC:	 __rep_update_args **, uint8_t *, size_t, uint8_t **));
  */
-int __rep_update_unmarshal(env, version, argpp, bp, max, nextp)
-ENV *env;
-uint32_t version;
-__rep_update_args **argpp;
-uint8_t *bp;
-size_t max;
-uint8_t **nextp;
+int __rep_update_unmarshal(ENV *env, uint32_t version, __rep_update_args **argpp, uint8_t *bp,
+    size_t max, uint8_t **nextp)
 {
     __rep_update_args *argp;
     int ret;
@@ -805,11 +729,8 @@ too_few:
  * PUBLIC: int __rep_vote_info_marshal __P((ENV *,
  * PUBLIC:	 __rep_vote_info_args *, uint8_t *, size_t, size_t *));
  */
-int __rep_vote_info_marshal(env, argp, bp, max, lenp)
-ENV *env;
-__rep_vote_info_args *argp;
-uint8_t *bp;
-size_t *lenp, max;
+int __rep_vote_info_marshal(ENV *env, __rep_vote_info_args *argp, uint8_t *bp, size_t max,
+    size_t *lenp)
 {
     uint8_t *start;
 
@@ -833,12 +754,8 @@ size_t *lenp, max;
  * PUBLIC: int __rep_vote_info_unmarshal __P((ENV *,
  * PUBLIC:	 __rep_vote_info_args *, uint8_t *, size_t, uint8_t **));
  */
-int __rep_vote_info_unmarshal(env, argp, bp, max, nextp)
-ENV *env;
-__rep_vote_info_args *argp;
-uint8_t *bp;
-size_t max;
-uint8_t **nextp;
+int __rep_vote_info_unmarshal(ENV *env, __rep_vote_info_args *argp, uint8_t *bp, size_t max,
+    uint8_t **nextp)
 {
     if (max < __REP_VOTE_INFO_SIZE)
         goto too_few;
@@ -863,11 +780,8 @@ too_few:
  * PUBLIC: int __rep_vote_info_v5_marshal __P((ENV *,
  * PUBLIC:	 __rep_vote_info_v5_args *, uint8_t *, size_t, size_t *));
  */
-int __rep_vote_info_v5_marshal(env, argp, bp, max, lenp)
-ENV *env;
-__rep_vote_info_v5_args *argp;
-uint8_t *bp;
-size_t *lenp, max;
+int __rep_vote_info_v5_marshal(ENV *env, __rep_vote_info_v5_args *argp, uint8_t *bp, size_t max,
+    size_t *lenp)
 {
     uint8_t *start;
 
@@ -889,12 +803,8 @@ size_t *lenp, max;
  * PUBLIC: int __rep_vote_info_v5_unmarshal __P((ENV *,
  * PUBLIC:	 __rep_vote_info_v5_args *, uint8_t *, size_t, uint8_t **));
  */
-int __rep_vote_info_v5_unmarshal(env, argp, bp, max, nextp)
-ENV *env;
-__rep_vote_info_v5_args *argp;
-uint8_t *bp;
-size_t max;
-uint8_t **nextp;
+int __rep_vote_info_v5_unmarshal(ENV *env, __rep_vote_info_v5_args *argp, uint8_t *bp, size_t max,
+    uint8_t **nextp)
 {
     if (max < __REP_VOTE_INFO_V5_SIZE)
         goto too_few;
@@ -917,9 +827,7 @@ too_few:
  * PUBLIC: void __rep_lsn_hist_key_marshal __P((ENV *,
  * PUBLIC:	 __rep_lsn_hist_key_args *, uint8_t *));
  */
-void __rep_lsn_hist_key_marshal(env, argp, bp) ENV *env;
-__rep_lsn_hist_key_args *argp;
-uint8_t *bp;
+void __rep_lsn_hist_key_marshal(ENV *env, __rep_lsn_hist_key_args *argp, uint8_t *bp)
 {
     DB_HTONL_COPYOUT(env, bp, argp->version);
     DB_HTONL_COPYOUT(env, bp, argp->gen);
@@ -929,12 +837,8 @@ uint8_t *bp;
  * PUBLIC: int __rep_lsn_hist_key_unmarshal __P((ENV *,
  * PUBLIC:	 __rep_lsn_hist_key_args *, uint8_t *, size_t, uint8_t **));
  */
-int __rep_lsn_hist_key_unmarshal(env, argp, bp, max, nextp)
-ENV *env;
-__rep_lsn_hist_key_args *argp;
-uint8_t *bp;
-size_t max;
-uint8_t **nextp;
+int __rep_lsn_hist_key_unmarshal(ENV *env, __rep_lsn_hist_key_args *argp, uint8_t *bp, size_t max,
+    uint8_t **nextp)
 {
     if (max < __REP_LSN_HIST_KEY_SIZE)
         goto too_few;
@@ -954,9 +858,7 @@ too_few:
  * PUBLIC: void __rep_lsn_hist_data_marshal __P((ENV *,
  * PUBLIC:	 __rep_lsn_hist_data_args *, uint8_t *));
  */
-void __rep_lsn_hist_data_marshal(env, argp, bp) ENV *env;
-__rep_lsn_hist_data_args *argp;
-uint8_t *bp;
+void __rep_lsn_hist_data_marshal(ENV *env, __rep_lsn_hist_data_args *argp, uint8_t *bp)
 {
     DB_HTONL_COPYOUT(env, bp, argp->envid);
     DB_HTONL_COPYOUT(env, bp, argp->lsn.file);
@@ -969,12 +871,8 @@ uint8_t *bp;
  * PUBLIC: int __rep_lsn_hist_data_unmarshal __P((ENV *,
  * PUBLIC:	 __rep_lsn_hist_data_args *, uint8_t *, size_t, uint8_t **));
  */
-int __rep_lsn_hist_data_unmarshal(env, argp, bp, max, nextp)
-ENV *env;
-__rep_lsn_hist_data_args *argp;
-uint8_t *bp;
-size_t max;
-uint8_t **nextp;
+int __rep_lsn_hist_data_unmarshal(ENV *env, __rep_lsn_hist_data_args *argp, uint8_t *bp, size_t max,
+    uint8_t **nextp)
 {
     if (max < __REP_LSN_HIST_DATA_SIZE)
         goto too_few;

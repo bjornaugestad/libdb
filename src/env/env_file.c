@@ -16,10 +16,7 @@
  *
  * PUBLIC: int __db_file_extend (ENV *, DB_FH *, size_t);
  */
-int __db_file_extend(env, fhp, size)
-ENV *env;
-DB_FH *fhp;
-size_t size;
+int __db_file_extend(ENV *env, DB_FH *fhp, size_t size)
 {
     db_pgno_t pages;
     size_t nw;
@@ -49,9 +46,7 @@ size_t size;
  *
  * PUBLIC: int __db_file_multi_write (ENV *, const char *);
  */
-int __db_file_multi_write(env, path)
-ENV *env;
-const char *path;
+int __db_file_multi_write(ENV *env, const char *path)
 {
     DB_FH *fhp;
     uint32_t mbytes, bytes;
@@ -87,11 +82,7 @@ err:
  * PUBLIC: int __db_file_write __P((ENV *,
  * PUBLIC:     DB_FH *, uint32_t, uint32_t, int));
  */
-int __db_file_write(env, fhp, mbytes, bytes, pattern)
-ENV *env;
-DB_FH *fhp;
-int pattern;
-uint32_t mbytes, bytes;
+int __db_file_write(ENV *env, DB_FH *fhp, uint32_t mbytes, uint32_t bytes, int pattern)
 {
     size_t len, nw;
     int i, ret;

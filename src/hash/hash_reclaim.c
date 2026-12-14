@@ -25,11 +25,7 @@
  * PUBLIC: int __ham_reclaim __P((DB *,
  * PUBLIC:      DB_THREAD_INFO *, DB_TXN *txn, uint32_t));
  */
-int __ham_reclaim(dbp, ip, txn, flags)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-uint32_t flags;
+int __ham_reclaim(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags)
 {
     DBC *dbc;
     HASH_CURSOR *hcp;
@@ -72,9 +68,7 @@ err:
  *
  * PUBLIC: int __ham_truncate (DBC *, uint32_t *);
  */
-int __ham_truncate(dbc, countp)
-DBC *dbc;
-uint32_t *countp;
+int __ham_truncate(DBC *dbc, uint32_t *countp)
 {
     uint32_t count;
     int ret, t_ret;

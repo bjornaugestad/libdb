@@ -23,10 +23,7 @@ static int __log_stat(ENV *, DB_LOG_STAT **, uint32_t);
  *
  * PUBLIC: int __log_stat_pp (DB_ENV *, DB_LOG_STAT **, uint32_t);
  */
-int __log_stat_pp(dbenv, statp, flags)
-DB_ENV *dbenv;
-DB_LOG_STAT **statp;
-uint32_t flags;
+int __log_stat_pp(DB_ENV *dbenv, DB_LOG_STAT **statp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -49,10 +46,7 @@ uint32_t flags;
  * __log_stat --
  *	DB_ENV->log_stat.
  */
-static int __log_stat(env, statp, flags)
-ENV *env;
-DB_LOG_STAT **statp;
-uint32_t flags;
+static int __log_stat(ENV *env, DB_LOG_STAT **statp, uint32_t flags)
 {
     DB_LOG *dblp;
     DB_LOG_STAT *stats;
@@ -101,9 +95,7 @@ uint32_t flags;
  *
  * PUBLIC: int __log_stat_print_pp (DB_ENV *, uint32_t);
  */
-int __log_stat_print_pp(dbenv, flags)
-DB_ENV *dbenv;
-uint32_t flags;
+int __log_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -129,9 +121,7 @@ uint32_t flags;
  *
  * PUBLIC: int __log_stat_print (ENV *, uint32_t);
  */
-int __log_stat_print(env, flags)
-ENV *env;
-uint32_t flags;
+int __log_stat_print(ENV *env, uint32_t flags)
 {
     uint32_t orig_flags;
     int ret;
@@ -154,9 +144,7 @@ uint32_t flags;
  * __log_print_stats --
  *	Display default log region statistics.
  */
-static int __log_print_stats(env, flags)
-ENV *env;
-uint32_t flags;
+static int __log_print_stats(ENV *env, uint32_t flags)
 {
     DB_LOG_STAT *sp;
     int ret;
@@ -212,9 +200,7 @@ uint32_t flags;
  * __log_print_all --
  *	Display debugging log region statistics.
  */
-static int __log_print_all(env, flags)
-ENV *env;
-uint32_t flags;
+static int __log_print_all(ENV *env, uint32_t flags)
 {
     static const FN fn[] = {{DBLOG_RECOVER, "DBLOG_RECOVER"},
                             {DBLOG_FORCE_OPEN, "DBLOG_FORCE_OPEN"},

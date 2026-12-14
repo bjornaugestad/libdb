@@ -191,9 +191,7 @@ DB_LOG_RECSPEC __db_pgno_desc[] = {{LOGREC_DB, SSZ(__db_pgno_args, fileid), "fil
 /*
  * PUBLIC: int __db_init_recover (ENV *, DB_DISTAB *);
  */
-int __db_init_recover(env, dtabp)
-ENV *env;
-DB_DISTAB *dtabp;
+int __db_init_recover(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
 

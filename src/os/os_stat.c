@@ -16,10 +16,7 @@
  *
  * PUBLIC: int __os_exists (ENV *, const char *, int *);
  */
-int __os_exists(env, path, isdirp)
-ENV *env;
-const char *path;
-int *isdirp;
+int __os_exists(ENV *env, const char *path, int *isdirp)
 {
     DB_ENV *dbenv;
     struct stat sb;
@@ -59,11 +56,8 @@ int *isdirp;
  * PUBLIC: int __os_ioinfo __P((ENV *, const char *,
  * PUBLIC:    DB_FH *, uint32_t *, uint32_t *, uint32_t *));
  */
-int __os_ioinfo(env, path, fhp, mbytesp, bytesp, iosizep)
-ENV *env;
-const char *path;
-DB_FH *fhp;
-uint32_t *mbytesp, *bytesp, *iosizep;
+int __os_ioinfo(ENV *env, const char *path, DB_FH *fhp, uint32_t *mbytesp, uint32_t *bytesp,
+    uint32_t *iosizep)
 {
     struct stat sb;
     int ret;

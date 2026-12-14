@@ -28,9 +28,7 @@ static int __aes_derivekeys(ENV *, DB_CIPHER *, uint8_t *, size_t);
  *
  * PUBLIC: int __aes_setup (ENV *, DB_CIPHER *);
  */
-int __aes_setup(env, db_cipher)
-ENV *env;
-DB_CIPHER *db_cipher;
+int __aes_setup(ENV *env, DB_CIPHER *db_cipher)
 {
     AES_CIPHER *aes_cipher;
     int ret;
@@ -72,8 +70,7 @@ DB_CIPHER *db_cipher;
  *
  * PUBLIC: u_int __aes_adj_size (size_t);
  */
-u_int __aes_adj_size(len)
-size_t len;
+u_int __aes_adj_size(size_t len)
 {
     if (len % DB_AES_CHUNK == 0)
         return (0);
@@ -86,9 +83,7 @@ size_t len;
  *
  * PUBLIC: int __aes_close (ENV *, void *);
  */
-int __aes_close(env, data)
-ENV *env;
-void *data;
+int __aes_close(ENV *env, void *data)
 {
 #ifdef HAVE_CRYPTO_IPP
     AES_CIPHER *aes_cipher = (AES_CIPHER *)data;
@@ -105,12 +100,7 @@ void *data;
  * PUBLIC: int __aes_decrypt __P((ENV *, void *, void *,
  * PUBLIC:     uint8_t *, size_t));
  */
-int __aes_decrypt(env, aes_data, iv, cipher, cipher_len)
-ENV *env;
-void *aes_data;
-void *iv;
-uint8_t *cipher;
-size_t cipher_len;
+int __aes_decrypt(ENV *env, void *aes_data, void *iv, uint8_t *cipher, size_t cipher_len)
 {
     AES_CIPHER *aes;
 #ifdef HAVE_CRYPTO_IPP
@@ -158,12 +148,7 @@ size_t cipher_len;
  * PUBLIC: int __aes_encrypt __P((ENV *, void *, void *,
  * PUBLIC:     uint8_t *, size_t));
  */
-int __aes_encrypt(env, aes_data, iv, data, data_len)
-ENV *env;
-void *aes_data;
-void *iv;
-uint8_t *data;
-size_t data_len;
+int __aes_encrypt(ENV *env, void *aes_data, void *iv, uint8_t *data, size_t data_len)
 {
     AES_CIPHER *aes;
 #ifdef HAVE_CRYPTO_IPP
@@ -223,9 +208,7 @@ size_t data_len;
  *
  * PUBLIC: int __aes_init (ENV *, DB_CIPHER *);
  */
-int __aes_init(env, db_cipher)
-ENV *env;
-DB_CIPHER *db_cipher;
+int __aes_init(ENV *env, DB_CIPHER *db_cipher)
 {
     DB_ENV *dbenv;
 
@@ -234,11 +217,7 @@ DB_CIPHER *db_cipher;
     return (__aes_derivekeys(env, db_cipher, (uint8_t *)dbenv->passwd, dbenv->passwd_len));
 }
 
-static int __aes_derivekeys(env, db_cipher, passwd, plen)
-ENV *env;
-DB_CIPHER *db_cipher;
-uint8_t *passwd;
-size_t plen;
+static int __aes_derivekeys(ENV *env, DB_CIPHER *db_cipher, uint8_t *passwd, size_t plen)
 {
     AES_CIPHER *aes;
     SHA1_CTX ctx;
@@ -285,8 +264,7 @@ size_t plen;
  *	Handle AES-specific errors.  Codes and messages derived from
  *	rijndael/rijndael-api-fst.h.
  */
-static void __aes_err(env, err) ENV *env;
-int err;
+static void __aes_err(ENV *env, int err)
 {
     char *errstr;
 

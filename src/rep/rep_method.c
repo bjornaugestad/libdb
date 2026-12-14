@@ -32,8 +32,7 @@ static int __rep_save_lsn_hist(ENV *, DB_THREAD_INFO *, DB_LSN *);
  *
  * PUBLIC: int __rep_env_create (DB_ENV *);
  */
-int __rep_env_create(dbenv)
-DB_ENV *dbenv;
+int __rep_env_create(DB_ENV *dbenv)
 {
     DB_REP *db_rep;
     ENV *env;
@@ -82,7 +81,7 @@ DB_ENV *dbenv;
  *
  * PUBLIC: void __rep_env_destroy (DB_ENV *);
  */
-void __rep_env_destroy(dbenv) DB_ENV *dbenv;
+void __rep_env_destroy(DB_ENV *dbenv)
 {
     ENV *env;
 
@@ -103,10 +102,7 @@ void __rep_env_destroy(dbenv) DB_ENV *dbenv;
  *
  * PUBLIC: int __rep_get_config (DB_ENV *, uint32_t, int *);
  */
-int __rep_get_config(dbenv, which, onp)
-DB_ENV *dbenv;
-uint32_t which;
-int *onp;
+int __rep_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
 {
     DB_REP *db_rep;
     ENV *env;
@@ -150,10 +146,7 @@ int *onp;
  *
  * PUBLIC: int __rep_set_config (DB_ENV *, uint32_t, int);
  */
-int __rep_set_config(dbenv, which, on)
-DB_ENV *dbenv;
-uint32_t which;
-int on;
+int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
 {
     DB_LOG *dblp;
     DB_REP *db_rep;
@@ -298,8 +291,7 @@ int on;
     return (ret);
 }
 
-static void __rep_config_map(env, inflagsp, outflagsp) ENV *env;
-uint32_t *inflagsp, *outflagsp;
+static void __rep_config_map(ENV *env, uint32_t *inflagsp, uint32_t *outflagsp)
 {
 
     if (FLD_ISSET(*inflagsp, DB_REP_CONF_AUTOINIT)) {
@@ -349,10 +341,7 @@ uint32_t *inflagsp, *outflagsp;
  *
  * PUBLIC: int __rep_start_pp (DB_ENV *, DBT *, uint32_t);
  */
-int __rep_start_pp(dbenv, dbt, flags)
-DB_ENV *dbenv;
-DBT *dbt;
-uint32_t flags;
+int __rep_start_pp(DB_ENV *dbenv, DBT *dbt, uint32_t flags)
 {
     DB_REP *db_rep;
     ENV *env;
@@ -420,10 +409,7 @@ uint32_t flags;
  *
  * PUBLIC: int __rep_start_int (ENV *, DBT *, uint32_t);
  */
-int __rep_start_int(env, dbt, flags)
-ENV *env;
-DBT *dbt;
-uint32_t flags;
+int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
 {
     DB *dbp;
     DB_LOG *dblp;
@@ -935,10 +921,7 @@ out:
 /*
  * Write the current generation's base LSN into the history database.
  */
-static int __rep_save_lsn_hist(env, ip, lsnp)
-ENV *env;
-DB_THREAD_INFO *ip;
-DB_LSN *lsnp;
+static int __rep_save_lsn_hist(ENV *env, DB_THREAD_INFO *ip, DB_LSN *lsnp)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1012,13 +995,8 @@ err:
  * PUBLIC: int __rep_open_sysdb __P((ENV *,
  * PUBLIC:    DB_THREAD_INFO *, DB_TXN *, const char *, uint32_t, DB **));
  */
-int __rep_open_sysdb(env, ip, txn, dbname, flags, dbpp)
-ENV *env;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-const char *dbname;
-uint32_t flags;
-DB **dbpp;
+int __rep_open_sysdb(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, const char *dbname, uint32_t flags,
+    DB **dbpp)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1102,10 +1080,7 @@ found:
  *
  * PUBLIC: int __rep_client_dbinit (ENV *, int, repdb_t);
  */
-int __rep_client_dbinit(env, startup, which)
-ENV *env;
-int startup;
-repdb_t which;
+int __rep_client_dbinit(ENV *env, int startup, repdb_t which)
 {
     DB *dbp, **rdbpp;
     DB_REP *db_rep;
@@ -1192,9 +1167,7 @@ err:
  * other fields in the control with the data field), but really only
  * care about the LSNs.
  */
-static int __rep_bt_cmp(dbp, dbt1, dbt2)
-DB *dbp;
-const DBT *dbt1, *dbt2;
+static int __rep_bt_cmp(DB *dbp, const DBT *dbt1, const DBT *dbt2)
 {
     DB_LSN lsn1, lsn2;
     __rep_control_args *rp1, *rp2;
@@ -1229,8 +1202,7 @@ const DBT *dbt1, *dbt2;
  * they cannot/should not call txn_recover and handle prepared transactions
  * themselves.
  */
-static int __rep_abort_prepared(env)
-ENV *env;
+static int __rep_abort_prepared(ENV *env)
 {
 #define PREPLISTSIZE 50
     DB_LOG *dblp;
@@ -1278,8 +1250,7 @@ ENV *env;
  * old master prepared but did not resolve, which we need to restore to an
  * active state.
  */
-static int __rep_restore_prepared(env)
-ENV *env;
+static int __rep_restore_prepared(ENV *env)
 {
     DBT rec;
     DB_LOGC *logc;
@@ -1508,9 +1479,7 @@ err:
  *
  * PUBLIC: int __rep_get_limit (DB_ENV *, uint32_t *, uint32_t *);
  */
-int __rep_get_limit(dbenv, gbytesp, bytesp)
-DB_ENV *dbenv;
-uint32_t *gbytesp, *bytesp;
+int __rep_get_limit(DB_ENV *dbenv, uint32_t *gbytesp, uint32_t *bytesp)
 {
     DB_REP *db_rep;
     DB_THREAD_INFO *ip;
@@ -1549,9 +1518,7 @@ uint32_t *gbytesp, *bytesp;
  *
  * PUBLIC: int __rep_set_limit (DB_ENV *, uint32_t, uint32_t);
  */
-int __rep_set_limit(dbenv, gbytes, bytes)
-DB_ENV *dbenv;
-uint32_t gbytes, bytes;
+int __rep_set_limit(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes)
 {
     DB_REP *db_rep;
     DB_THREAD_INFO *ip;
@@ -1587,9 +1554,7 @@ uint32_t gbytes, bytes;
 /*
  * PUBLIC: int __rep_set_nsites_pp (DB_ENV *, uint32_t);
  */
-int __rep_set_nsites_pp(dbenv, n)
-DB_ENV *dbenv;
-uint32_t n;
+int __rep_set_nsites_pp(DB_ENV *dbenv, uint32_t n)
 {
     DB_REP *db_rep;
     DB_THREAD_INFO *ip;
@@ -1615,9 +1580,7 @@ uint32_t n;
 /*
  * PUBLIC: int __rep_set_nsites_int (ENV *, uint32_t);
  */
-int __rep_set_nsites_int(env, n)
-ENV *env;
-uint32_t n;
+int __rep_set_nsites_int(ENV *env, uint32_t n)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1642,9 +1605,7 @@ uint32_t n;
 /*
  * PUBLIC: int __rep_get_nsites (DB_ENV *, uint32_t *);
  */
-int __rep_get_nsites(dbenv, n)
-DB_ENV *dbenv;
-uint32_t *n;
+int __rep_get_nsites(DB_ENV *dbenv, uint32_t *n)
 {
     DB_REP *db_rep;
     ENV *env;
@@ -1669,9 +1630,7 @@ uint32_t *n;
 /*
  * PUBLIC: int __rep_set_priority (DB_ENV *, uint32_t);
  */
-int __rep_set_priority(dbenv, priority)
-DB_ENV *dbenv;
-uint32_t priority;
+int __rep_set_priority(DB_ENV *dbenv, uint32_t priority)
 {
     DB_REP *db_rep;
     ENV *env;
@@ -1700,9 +1659,7 @@ uint32_t priority;
 /*
  * PUBLIC: int __rep_get_priority (DB_ENV *, uint32_t *);
  */
-int __rep_get_priority(dbenv, priority)
-DB_ENV *dbenv;
-uint32_t *priority;
+int __rep_get_priority(DB_ENV *dbenv, uint32_t *priority)
 {
     DB_REP *db_rep;
     ENV *env;
@@ -1724,10 +1681,7 @@ uint32_t *priority;
 /*
  * PUBLIC: int __rep_set_timeout (DB_ENV *, int, db_timeout_t);
  */
-int __rep_set_timeout(dbenv, which, timeout)
-DB_ENV *dbenv;
-int which;
-db_timeout_t timeout;
+int __rep_set_timeout(DB_ENV *dbenv, int which, db_timeout_t timeout)
 {
     DB_REP *db_rep;
     DB_THREAD_INFO *ip;
@@ -1842,10 +1796,7 @@ db_timeout_t timeout;
 /*
  * PUBLIC: int __rep_get_timeout (DB_ENV *, int, db_timeout_t *);
  */
-int __rep_get_timeout(dbenv, which, timeout)
-DB_ENV *dbenv;
-int which;
-db_timeout_t *timeout;
+int __rep_get_timeout(DB_ENV *dbenv, int which, db_timeout_t *timeout)
 {
     DB_REP *db_rep;
     ENV *env;
@@ -1903,9 +1854,7 @@ db_timeout_t *timeout;
  * PUBLIC: int __rep_get_request
  * PUBLIC:     (DB_ENV *, db_timeout_t *, db_timeout_t *);
  */
-int __rep_get_request(dbenv, minp, maxp)
-DB_ENV *dbenv;
-db_timeout_t *minp, *maxp;
+int __rep_get_request(DB_ENV *dbenv, db_timeout_t *minp, db_timeout_t *maxp)
 {
     DB_REP *db_rep;
     DB_THREAD_INFO *ip;
@@ -1947,9 +1896,7 @@ db_timeout_t *minp, *maxp;
  *
  * PUBLIC: int __rep_set_request (DB_ENV *, db_timeout_t, db_timeout_t);
  */
-int __rep_set_request(dbenv, min, max)
-DB_ENV *dbenv;
-db_timeout_t min, max;
+int __rep_set_request(DB_ENV *dbenv, db_timeout_t min, db_timeout_t max)
 {
     DB_LOG *dblp;
     DB_REP *db_rep;
@@ -2001,10 +1948,8 @@ db_timeout_t min, max;
  * PUBLIC:     int (*)(DB_ENV *, const DBT *, const DBT *, const DB_LSN *,
  * PUBLIC:     int, uint32_t)));
  */
-int __rep_set_transport_pp(dbenv, eid, f_send)
-DB_ENV *dbenv;
-int eid;
-int(*f_send) __P((DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint32_t));
+int __rep_set_transport_pp(DB_ENV *dbenv, int eid,
+    int (*f_send)(DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint32_t))
 {
     DB_REP *db_rep;
     DB_THREAD_INFO *ip;
@@ -2052,10 +1997,8 @@ int(*f_send) __P((DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint3
  * PUBLIC:     int (*)(DB_ENV *, const DBT *, const DBT *, const DB_LSN *,
  * PUBLIC:     int, uint32_t)));
  */
-int __rep_set_transport_int(env, eid, f_send)
-ENV *env;
-int eid;
-int(*f_send) __P((DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint32_t));
+int __rep_set_transport_int(ENV *env, int eid,
+    int (*f_send)(DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint32_t))
 {
     DB_REP *db_rep;
     REP *rep;
@@ -2073,9 +2016,7 @@ int(*f_send) __P((DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint3
 /*
  * PUBLIC: int __rep_get_clockskew (DB_ENV *, uint32_t *, uint32_t *);
  */
-int __rep_get_clockskew(dbenv, fast_clockp, slow_clockp)
-DB_ENV *dbenv;
-uint32_t *fast_clockp, *slow_clockp;
+int __rep_get_clockskew(DB_ENV *dbenv, uint32_t *fast_clockp, uint32_t *slow_clockp)
 {
     DB_REP *db_rep;
     DB_THREAD_INFO *ip;
@@ -2106,9 +2047,7 @@ uint32_t *fast_clockp, *slow_clockp;
 /*
  * PUBLIC: int __rep_set_clockskew (DB_ENV *, uint32_t, uint32_t);
  */
-int __rep_set_clockskew(dbenv, fast_clock, slow_clock)
-DB_ENV *dbenv;
-uint32_t fast_clock, slow_clock;
+int __rep_set_clockskew(DB_ENV *dbenv, uint32_t fast_clock, uint32_t slow_clock)
 {
     DB_REP *db_rep;
     DB_THREAD_INFO *ip;
@@ -2177,8 +2116,7 @@ uint32_t fast_clock, slow_clock;
  *
  * PUBLIC: int __rep_flush (DB_ENV *);
  */
-int __rep_flush(dbenv)
-DB_ENV *dbenv;
+int __rep_flush(DB_ENV *dbenv)
 {
     DBT rec;
     DB_LOGC *logc;
@@ -2230,9 +2168,7 @@ err:
  *
  * PUBLIC: int __rep_sync (DB_ENV *, uint32_t);
  */
-int __rep_sync(dbenv, flags)
-DB_ENV *dbenv;
-uint32_t flags;
+int __rep_sync(DB_ENV *dbenv, uint32_t flags)
 {
     DB_LOG *dblp;
     DB_LSN lsn;
@@ -2330,11 +2266,8 @@ out:
  * PUBLIC: int __rep_txn_applied __P((ENV *,
  * PUBLIC:     DB_THREAD_INFO *, DB_COMMIT_INFO *, db_timeout_t));
  */
-int __rep_txn_applied(env, ip, commit_info, timeout)
-ENV *env;
-DB_THREAD_INFO *ip;
-DB_COMMIT_INFO *commit_info;
-db_timeout_t timeout;
+int __rep_txn_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_info,
+    db_timeout_t timeout)
 {
     REP *rep;
     db_timespec limit, now, t;
@@ -2456,10 +2389,7 @@ out:
  * We normally return 0, regardless of whether the wait terminated because the
  * condition was satisfied or the timeout expired.
  */
-static int __rep_await_condition(env, reasonp, duration)
-ENV *env;
-struct rep_waitgoal *reasonp;
-db_timeout_t duration;
+static int __rep_await_condition(ENV *env, struct rep_waitgoal *reasonp, db_timeout_t duration)
 {
     REGENV *renv;
     REGINFO *infop;
@@ -2514,11 +2444,8 @@ db_timeout_t duration;
  * caller's duty to figure out whether to wait or not in that case.  Here we
  * only do an immediate check of the current state of affairs.
  */
-static int __rep_check_applied(env, ip, commit_info, reasonp)
-ENV *env;
-DB_THREAD_INFO *ip;
-DB_COMMIT_INFO *commit_info;
-struct rep_waitgoal *reasonp;
+static int __rep_check_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_info,
+    struct rep_waitgoal *reasonp)
 {
     DB_LOG *dblp;
     DB_REP *db_rep;
@@ -2727,15 +2654,8 @@ out:
  * The txn and dbc handles are owned by caller, though we create them if
  * necessary.  Caller is responsible for closing them.
  */
-static int __rep_read_lsn_history(env, ip, txn, dbc, gen, gen_infop, reasonp, flags)
-ENV *env;
-DB_THREAD_INFO *ip;
-DB_TXN **txn;
-DBC **dbc;
-uint32_t gen;
-__rep_lsn_hist_data_args *gen_infop;
-struct rep_waitgoal *reasonp;
-uint32_t flags;
+static int __rep_read_lsn_history(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txn, DBC **dbc,
+    uint32_t gen, __rep_lsn_hist_data_args *gen_infop, struct rep_waitgoal *reasonp, uint32_t flags)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -2849,9 +2769,7 @@ err:
  *	Convert from a log version to the replication message version
  *	that release used.
  */
-static uint32_t __rep_conv_vers(env, log_ver)
-ENV *env;
-uint32_t log_ver;
+static uint32_t __rep_conv_vers(ENV *env, uint32_t log_ver)
 {
 
     /*

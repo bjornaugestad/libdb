@@ -17,7 +17,7 @@
  *
  * EXTERN: int log_compare (const DB_LSN *, const DB_LSN *);
  */
-int log_compare(lsn0, lsn1) const DB_LSN *lsn0, *lsn1;
+int log_compare(const DB_LSN *lsn0, const DB_LSN *lsn1)
 {
     return (LOG_COMPARE(lsn0, lsn1));
 }
@@ -28,10 +28,7 @@ int log_compare(lsn0, lsn1) const DB_LSN *lsn0, *lsn1;
  *
  * PUBLIC: int __log_check_page_lsn (ENV *, DB *, DB_LSN *);
  */
-int __log_check_page_lsn(env, dbp, lsnp)
-ENV *env;
-DB *dbp;
-DB_LSN *lsnp;
+int __log_check_page_lsn(ENV *env, DB *dbp, DB_LSN *lsnp)
 {
     LOG *lp;
     int ret;

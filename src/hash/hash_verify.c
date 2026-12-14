@@ -31,12 +31,7 @@ static int __ham_vrfy_item __P((DB *, VRFY_DBINFO *, db_pgno_t, PAGE *, uint32_t
  * PUBLIC: int __ham_vrfy_meta __P((DB *, VRFY_DBINFO *, HMETA *,
  * PUBLIC:     db_pgno_t, uint32_t));
  */
-int __ham_vrfy_meta(dbp, vdp, m, pgno, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-HMETA *m;
-db_pgno_t pgno;
-uint32_t flags;
+int __ham_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, db_pgno_t pgno, uint32_t flags)
 {
     ENV *env;
     HASH *hashp;
@@ -176,12 +171,7 @@ err:
  * PUBLIC: int __ham_vrfy __P((DB *, VRFY_DBINFO *, PAGE *, db_pgno_t,
  * PUBLIC:     uint32_t));
  */
-int __ham_vrfy(dbp, vdp, h, pgno, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-PAGE *h;
-db_pgno_t pgno;
-uint32_t flags;
+int __ham_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
     DBC *dbc;
     ENV *env;
@@ -258,12 +248,8 @@ err:
  *	Given a hash page and an offset, sanity-check the item itself,
  *	and save off any overflow items or off-page dup children as necessary.
  */
-static int __ham_vrfy_item(dbp, vdp, pgno, h, i, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-db_pgno_t pgno;
-PAGE *h;
-uint32_t i, flags;
+static int __ham_vrfy_item(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, uint32_t i,
+    uint32_t flags)
 {
     HOFFDUP hod;
     HOFFPAGE hop;
@@ -383,11 +369,7 @@ err:
  * PUBLIC: int __ham_vrfy_structure __P((DB *, VRFY_DBINFO *, db_pgno_t,
  * PUBLIC:     uint32_t));
  */
-int __ham_vrfy_structure(dbp, vdp, meta_pgno, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-db_pgno_t meta_pgno;
-uint32_t flags;
+int __ham_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, uint32_t flags)
 {
     DB *pgset;
     DB_MPOOLFILE *mpf;
@@ -500,11 +482,7 @@ err:
  * __ham_vrfy_bucket --
  *	Verify a given bucket.
  */
-static int __ham_vrfy_bucket(dbp, vdp, m, bucket, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-HMETA *m;
-uint32_t bucket, flags;
+static int __ham_vrfy_bucket(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, uint32_t bucket, uint32_t flags)
 {
     ENV *env;
     HASH *hashp;
@@ -704,14 +682,8 @@ err:
  * PUBLIC:     uint32_t, HMETA *, uint32_t, db_pgno_t, uint32_t,
  * PUBLIC:     uint32_t (*) (DB *, const void *, uint32_t)));
  */
-int __ham_vrfy_hashing(dbc, nentries, m, thisbucket, pgno, flags, hfunc)
-DBC *dbc;
-uint32_t nentries;
-HMETA *m;
-uint32_t thisbucket;
-db_pgno_t pgno;
-uint32_t flags;
-uint32_t (*hfunc)(DB *, const void *, uint32_t);
+int __ham_vrfy_hashing(DBC *dbc, uint32_t nentries, HMETA *m, uint32_t thisbucket, db_pgno_t pgno,
+    uint32_t flags, uint32_t (*hfunc)(DB *, const void *, uint32_t))
 {
     DB *dbp;
     DBT dbt;
@@ -774,14 +746,8 @@ err:
  * PUBLIC: int __ham_salvage __P((DB *, VRFY_DBINFO *, db_pgno_t, PAGE *,
  * PUBLIC:     void *, int (*)(void *, const void *), uint32_t));
  */
-int __ham_salvage(dbp, vdp, pgno, h, handle, callback, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-db_pgno_t pgno;
-PAGE *h;
-void *handle;
-int (*callback)(void *, const void *);
-uint32_t flags;
+int __ham_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *handle,
+    int (*callback)(void *, const void *), uint32_t flags)
 {
     DBT dbt, key_dbt, unkdbt;
     db_pgno_t dpgno;
@@ -972,12 +938,7 @@ keydata:
  * PUBLIC: int __ham_meta2pgset __P((DB *, VRFY_DBINFO *, HMETA *, uint32_t,
  * PUBLIC:     DB *));
  */
-int __ham_meta2pgset(dbp, vdp, hmeta, flags, pgset)
-DB *dbp;
-VRFY_DBINFO *vdp;
-HMETA *hmeta;
-uint32_t flags;
-DB *pgset;
+int __ham_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, HMETA *hmeta, uint32_t flags, DB *pgset)
 {
     DB_MPOOLFILE *mpf;
     DB_THREAD_INFO *ip;
@@ -1058,10 +1019,7 @@ DB *pgset;
  *	Returns 1 if there are out-of-order duplicates in this set,
  *	0 if there are not.
  */
-static int __ham_dups_unsorted(dbp, buf, len)
-DB *dbp;
-uint8_t *buf;
-uint32_t len;
+static int __ham_dups_unsorted(DB *dbp, uint8_t *buf, uint32_t len)
 {
     DBT a, b;
     db_indx_t offset, dlen;

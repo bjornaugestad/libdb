@@ -73,11 +73,8 @@ extern void __db_loadme(void);
  * PUBLIC: int __lock_vec_pp __P((DB_ENV *,
  * PUBLIC:     uint32_t, uint32_t, DB_LOCKREQ *, int, DB_LOCKREQ **));
  */
-int __lock_vec_pp(dbenv, lid, flags, list, nlist, elistp)
-DB_ENV *dbenv;
-uint32_t lid, flags;
-int nlist;
-DB_LOCKREQ *list, **elistp;
+int __lock_vec_pp(DB_ENV *dbenv, uint32_t lid, uint32_t flags, DB_LOCKREQ *list, int nlist,
+    DB_LOCKREQ **elistp)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -97,11 +94,8 @@ DB_LOCKREQ *list, **elistp;
     return (ret);
 }
 
-static int __lock_vec_api(env, lid, flags, list, nlist, elistp)
-ENV *env;
-uint32_t lid, flags;
-int nlist;
-DB_LOCKREQ *list, **elistp;
+static int __lock_vec_api(ENV *env, uint32_t lid, uint32_t flags, DB_LOCKREQ *list, int nlist,
+    DB_LOCKREQ **elistp)
 {
     DB_LOCKER *sh_locker;
     int ret;
@@ -167,9 +161,7 @@ DB_LOCKREQ *list, **elistp;
  *	detail and a committed transaction never acquires again, so it is stable
  *	here.
  */
-static int __lock_si_coalescible(env, lp)
-ENV *env;
-struct __db_lock *lp;
+static int __lock_si_coalescible(ENV *env, struct __db_lock *lp)
 {
     DB_LOCKER *sh_locker;
     TXN_DETAIL *td;
@@ -190,10 +182,7 @@ struct __db_lock *lp;
  *	the redundant duplicates identified by __lock_si_coalescible.
  *	The caller must hold the object's partition mutex.
  */
-static int __lock_siclean_obj(env, obj, old_lsnp)
-ENV *env;
-DB_LOCKOBJ *obj;
-DB_LSN *old_lsnp;
+static int __lock_siclean_obj(ENV *env, DB_LOCKOBJ *obj, DB_LSN *old_lsnp)
 {
     DB_LOCKTAB *lt;
     DB_LOCKER *sh_locker;
@@ -323,8 +312,7 @@ reclaim:
  *
  * PUBLIC: int __lock_sicleanup (ENV *);
  */
-int __lock_sicleanup(env)
-ENV *env;
+int __lock_sicleanup(ENV *env)
 {
     DB_LOCKTAB *lt;
     DB_LOCKREGION *region;
@@ -387,10 +375,7 @@ ENV *env;
  *
  * PUBLIC: int __lock_sicommit (ENV *, DB_LOCKER *, int);
  */
-int __lock_sicommit(env, sh_locker, is_commit)
-ENV *env;
-DB_LOCKER *sh_locker;
-int is_commit;
+int __lock_sicommit(ENV *env, DB_LOCKER *sh_locker, int is_commit)
 {
     DB_LOCKTAB *lt;
     DB_LOCKREGION *region;
@@ -466,12 +451,8 @@ int is_commit;
  * PUBLIC: int __lock_vec __P((ENV *,
  * PUBLIC:     DB_LOCKER *, uint32_t, DB_LOCKREQ *, int, DB_LOCKREQ **));
  */
-int __lock_vec(env, sh_locker, flags, list, nlist, elistp)
-ENV *env;
-DB_LOCKER *sh_locker;
-uint32_t flags;
-int nlist;
-DB_LOCKREQ *list, **elistp;
+int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list, int nlist,
+    DB_LOCKREQ **elistp)
 {
     struct __db_lock *lp, *next_lock;
     DB_LOCK lock;
@@ -797,12 +778,8 @@ up_done:
  * PUBLIC: int __lock_get_pp __P((DB_ENV *,
  * PUBLIC:     uint32_t, uint32_t, DBT *, db_lockmode_t, DB_LOCK *));
  */
-int __lock_get_pp(dbenv, locker, flags, obj, lock_mode, lock)
-DB_ENV *dbenv;
-uint32_t locker, flags;
-DBT *obj;
-db_lockmode_t lock_mode;
-DB_LOCK *lock;
+int __lock_get_pp(DB_ENV *dbenv, uint32_t locker, uint32_t flags, DBT *obj, db_lockmode_t lock_mode,
+    DB_LOCK *lock)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -827,12 +804,8 @@ DB_LOCK *lock;
     return (ret);
 }
 
-static int __lock_get_api(env, locker, flags, obj, lock_mode, lock)
-ENV *env;
-uint32_t locker, flags;
-const DBT *obj;
-db_lockmode_t lock_mode;
-DB_LOCK *lock;
+static int __lock_get_api(ENV *env, uint32_t locker, uint32_t flags, const DBT *obj,
+    db_lockmode_t lock_mode, DB_LOCK *lock)
 {
     DB_LOCKER *sh_locker;
     DB_LOCKREGION *region;
@@ -858,13 +831,8 @@ DB_LOCK *lock;
  * PUBLIC: int __lock_get __P((ENV *,
  * PUBLIC:     DB_LOCKER *, uint32_t, const DBT *, db_lockmode_t, DB_LOCK *));
  */
-int __lock_get(env, locker, flags, obj, lock_mode, lock)
-ENV *env;
-DB_LOCKER *locker;
-uint32_t flags;
-const DBT *obj;
-db_lockmode_t lock_mode;
-DB_LOCK *lock;
+int __lock_get(ENV *env, DB_LOCKER *locker, uint32_t flags, const DBT *obj, db_lockmode_t lock_mode,
+    DB_LOCK *lock)
 {
     DB_LOCKTAB *lt;
     int ret;
@@ -887,9 +855,7 @@ DB_LOCK *lock;
  * it unlocked on success since we will have to retry the lock operation.
  * The mutex will still be locked if we are out of space.
  */
-static int __lock_alloclock(lt, part_id)
-DB_LOCKTAB *lt;
-uint32_t part_id;
+static int __lock_alloclock(DB_LOCKTAB *lt, uint32_t part_id)
 {
 #define FREE_LIST_HEAD free_locks
 #define STRUCT_NAME __db_lock
@@ -924,14 +890,8 @@ uint32_t part_id;
  *	second miss under write-write contention, which is why it surfaced
  *	only at high thread counts.
  */
-static int __lock_si_wconflict(env, lt, sh_locker, sh_obj, sh_off, si_txn_lock, rwconfp)
-ENV *env;
-DB_LOCKTAB *lt;
-DB_LOCKER *sh_locker;
-DB_LOCKOBJ *sh_obj;
-roff_t sh_off;
-int si_txn_lock;
-int *rwconfp;
+static int __lock_si_wconflict(ENV *env, DB_LOCKTAB *lt, DB_LOCKER *sh_locker, DB_LOCKOBJ *sh_obj,
+    roff_t sh_off, int si_txn_lock, int *rwconfp)
 {
     struct __db_lock *sireadlp, *next_lock;
     int ret;
@@ -1032,12 +992,8 @@ int *rwconfp;
  *	this closes its own dangerous structure (R already a write end and past
  *	no further check), otherwise the edge is left for W's own pivot check.
  */
-static int __lock_si_rconflict(env, sh_locker, sh_obj, sh_off, si_txn_lock)
-ENV *env;
-DB_LOCKER *sh_locker;
-DB_LOCKOBJ *sh_obj;
-roff_t sh_off;
-int si_txn_lock;
+static int __lock_si_rconflict(ENV *env, DB_LOCKER *sh_locker, DB_LOCKOBJ *sh_obj, roff_t sh_off,
+    int si_txn_lock)
 {
     struct __db_lock *lp, *next_lock;
     TXN_DETAIL *rtd, *wtd;
@@ -1096,14 +1052,8 @@ int si_txn_lock;
  * PUBLIC: int  __lock_get_internal __P((DB_LOCKTAB *, DB_LOCKER *, uint32_t,
  * PUBLIC:     const DBT *, db_lockmode_t, db_timeout_t, DB_LOCK *));
  */
-int __lock_get_internal(lt, sh_locker, flags, obj, lock_mode, timeout, lock)
-DB_LOCKTAB *lt;
-DB_LOCKER *sh_locker;
-uint32_t flags;
-const DBT *obj;
-db_lockmode_t lock_mode;
-db_timeout_t timeout;
-DB_LOCK *lock;
+int __lock_get_internal(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t flags, const DBT *obj,
+    db_lockmode_t lock_mode, db_timeout_t timeout, DB_LOCK *lock)
 {
     struct __db_lock *newl, *lp, *sireadlp, *next_lock;
     ENV *env;
@@ -1895,9 +1845,7 @@ done:
  *
  * PUBLIC: int  __lock_put_pp (DB_ENV *, DB_LOCK *);
  */
-int __lock_put_pp(dbenv, lock)
-DB_ENV *dbenv;
-DB_LOCK *lock;
+int __lock_put_pp(DB_ENV *dbenv, DB_LOCK *lock)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -1919,9 +1867,7 @@ DB_LOCK *lock;
  * PUBLIC: int  __lock_put (ENV *, DB_LOCK *);
  *  Internal lock_put interface.
  */
-int __lock_put(env, lock)
-ENV *env;
-DB_LOCK *lock;
+int __lock_put(ENV *env, DB_LOCK *lock)
 {
     DB_LOCKTAB *lt;
     int ret, run_dd;
@@ -1946,11 +1892,7 @@ DB_LOCK *lock;
     return (ret);
 }
 
-static int __lock_put_nolock(env, lock, runp, flags)
-ENV *env;
-DB_LOCK *lock;
-int *runp;
-uint32_t flags;
+static int __lock_put_nolock(ENV *env, DB_LOCK *lock, int *runp, uint32_t flags)
 {
     struct __db_lock *lockp;
     DB_LOCKREGION *region;
@@ -1998,11 +1940,7 @@ uint32_t flags;
  * PUBLIC: int __lock_downgrade __P((ENV *,
  * PUBLIC:     DB_LOCK *, db_lockmode_t, uint32_t));
  */
-int __lock_downgrade(env, lock, new_mode, flags)
-ENV *env;
-DB_LOCK *lock;
-db_lockmode_t new_mode;
-uint32_t flags;
+int __lock_downgrade(ENV *env, DB_LOCK *lock, db_lockmode_t new_mode, uint32_t flags)
 {
     struct __db_lock *lockp;
     DB_LOCKER *sh_locker;
@@ -2053,10 +1991,8 @@ out:
  * __lock_put_internal -- put a lock structure
  * We assume that we are called with the proper object locked.
  */
-static int __lock_put_internal(lt, lockp, obj_ndx, flags)
-DB_LOCKTAB *lt;
-struct __db_lock *lockp;
-uint32_t obj_ndx, flags;
+static int __lock_put_internal(DB_LOCKTAB *lt, struct __db_lock *lockp, uint32_t obj_ndx,
+    uint32_t flags)
 {
     DB_LOCKOBJ *sh_obj;
     DB_LOCKREGION *region;
@@ -2177,11 +2113,8 @@ uint32_t obj_ndx, flags;
  * We must hold the object lock.
  *
  */
-static int __lock_freelock(lt, lockp, sh_locker, flags)
-DB_LOCKTAB *lt;
-struct __db_lock *lockp;
-DB_LOCKER *sh_locker;
-uint32_t flags;
+static int __lock_freelock(DB_LOCKTAB *lt, struct __db_lock *lockp, DB_LOCKER *sh_locker,
+    uint32_t flags)
 {
     DB_LOCKREGION *region;
     ENV *env;
@@ -2305,9 +2238,7 @@ uint32_t flags;
  *	We assume we have the partition locked on entry and leave
  * with the same partition locked on exit.
  */
-static int __lock_allocobj(lt, part_id)
-DB_LOCKTAB *lt;
-uint32_t part_id;
+static int __lock_allocobj(DB_LOCKTAB *lt, uint32_t part_id)
 {
 #define FREE_LIST_HEAD free_objs
 #define STRUCT_NAME __db_lockobj
@@ -2331,12 +2262,8 @@ uint32_t part_id;
  *
  * This must be called with the object bucket locked.
  */
-static int __lock_getobj(lt, obj, ndx, create, retp)
-DB_LOCKTAB *lt;
-const DBT *obj;
-uint32_t ndx;
-int create;
-DB_LOCKOBJ **retp;
+static int __lock_getobj(DB_LOCKTAB *lt, const DBT *obj, uint32_t ndx, int create,
+    DB_LOCKOBJ **retp)
 {
     DB_LOCKOBJ *sh_obj;
     DB_LOCKREGION *region;
@@ -2444,10 +2371,7 @@ err:
  * This is used to determine if we should grant locks that appear to conflict,
  * but don't because the lock is already held by a compatible locker.
  */
-static int __lock_same_family(lt, sh_locker1, sh_locker2)
-DB_LOCKTAB *lt;
-DB_LOCKER *sh_locker1;
-DB_LOCKER *sh_locker2;
+static int __lock_same_family(DB_LOCKTAB *lt, DB_LOCKER *sh_locker1, DB_LOCKER *sh_locker2)
 {
     while (sh_locker2->parent_locker != INVALID_ROFF) {
         sh_locker2 = R_ADDR(&lt->reginfo, sh_locker2->parent_locker);
@@ -2476,11 +2400,7 @@ DB_LOCKER *sh_locker2;
  * PUBLIC: int __lock_locker_same_family
  * PUBLIC:     (ENV *, DB_LOCKER *, DB_LOCKER *, int *);
  */
-int __lock_locker_same_family(env, locker1, locker2, retp)
-ENV *env;
-DB_LOCKER *locker1;
-DB_LOCKER *locker2;
-int *retp;
+int __lock_locker_same_family(ENV *env, DB_LOCKER *locker1, DB_LOCKER *locker2, int *retp)
 {
     DB_LOCKTAB *lt;
 
@@ -2501,10 +2421,7 @@ int *retp;
  * __lock_inherit_locks --
  *	Called on child commit to merge child's locks with parent's.
  */
-static int __lock_inherit_locks(lt, sh_locker, flags)
-DB_LOCKTAB *lt;
-DB_LOCKER *sh_locker;
-uint32_t flags;
+static int __lock_inherit_locks(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t flags)
 {
     DB_LOCKER *sh_parent;
     DB_LOCKOBJ *obj;
@@ -2597,9 +2514,7 @@ uint32_t flags;
  *
  * PUBLIC: int __lock_wakeup (ENV *, const DBT *);
  */
-int __lock_wakeup(env, obj)
-ENV *env;
-const DBT *obj;
+int __lock_wakeup(ENV *env, const DBT *obj)
 {
     DB_LOCKOBJ *sh_obj;
     DB_LOCKREGION *region;
@@ -2631,11 +2546,7 @@ const DBT *obj;
  * PUBLIC: int __lock_promote
  * PUBLIC:    (DB_LOCKTAB *, DB_LOCKOBJ *, int *, uint32_t);
  */
-int __lock_promote(lt, obj, state_changedp, flags)
-DB_LOCKTAB *lt;
-DB_LOCKOBJ *obj;
-int *state_changedp;
-uint32_t flags;
+int __lock_promote(DB_LOCKTAB *lt, DB_LOCKOBJ *obj, int *state_changedp, uint32_t flags)
 {
     struct __db_lock *lp_w, *lp_h, *next_waiter;
     DB_LOCKREGION *region;
@@ -2720,11 +2631,8 @@ uint32_t flags;
  *
  * This must be called with the Object bucket locked.
  */
-static int __lock_remove_waiter(lt, sh_obj, lockp, status)
-DB_LOCKTAB *lt;
-DB_LOCKOBJ *sh_obj;
-struct __db_lock *lockp;
-db_status_t status;
+static int __lock_remove_waiter(DB_LOCKTAB *lt, DB_LOCKOBJ *sh_obj, struct __db_lock *lockp,
+    db_status_t status)
 {
     DB_LOCKREGION *region;
     int do_wakeup;
@@ -2759,10 +2667,7 @@ db_status_t status;
  * a transactional locker id to a long-lived locker id.  This should be
  * called with the region mutex held.
  */
-static int __lock_trade(env, lock, new_locker)
-ENV *env;
-DB_LOCK *lock;
-DB_LOCKER *new_locker;
+static int __lock_trade(ENV *env, DB_LOCK *lock, DB_LOCKER *new_locker)
 {
     struct __db_lock *lp;
     DB_LOCKTAB *lt;
@@ -2803,9 +2708,7 @@ DB_LOCKER *new_locker;
  * metadata page to change the handle lock.  We know that the new lock
  * has replaced the old lock so we just delete that lock.
  */
-int __lock_change(env, old_lock, new_lock)
-ENV *env;
-DB_LOCK *old_lock, *new_lock;
+int __lock_change(ENV *env, DB_LOCK *old_lock, DB_LOCK *new_lock)
 {
     struct __db_lock *lp, *old_lp;
     DB_LOCKOBJ *old_obj, *new_obj;

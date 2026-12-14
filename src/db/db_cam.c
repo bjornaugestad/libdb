@@ -71,8 +71,7 @@ static inline int __dbc_put_secondaries __P((DBC *, DBT *, DBT *, DBT *, int, DB
  *
  * PUBLIC: int __dbc_close (DBC *);
  */
-int __dbc_close(dbc)
-DBC *dbc;
+int __dbc_close(DBC *dbc)
 {
     DB *dbp;
     DBC *opd;
@@ -187,8 +186,7 @@ DBC *dbc;
  *
  * PUBLIC: int __dbc_destroy (DBC *);
  */
-int __dbc_destroy(dbc)
-DBC *dbc;
+int __dbc_destroy(DBC *dbc)
 {
     DB *dbp;
     ENV *env;
@@ -239,9 +237,7 @@ DBC *dbc;
  *
  * PUBLIC: int __dbc_cmp (DBC *, DBC *, int *);
  */
-int __dbc_cmp(dbc, other_dbc, result)
-DBC *dbc, *other_dbc;
-int *result;
+int __dbc_cmp(DBC *dbc, DBC *other_dbc, int *result)
 {
     DBC *curr_dbc, *curr_odbc;
     DBC_INTERNAL *dbc_int, *odbc_int;
@@ -346,9 +342,7 @@ int *result;
  *
  * PUBLIC: int __dbc_count (DBC *, db_recno_t *);
  */
-int __dbc_count(dbc, recnop)
-DBC *dbc;
-db_recno_t *recnop;
+int __dbc_count(DBC *dbc, db_recno_t *recnop)
 {
     ENV *env;
     int ret;
@@ -400,9 +394,7 @@ db_recno_t *recnop;
  *
  * PUBLIC: int __dbc_del (DBC *, uint32_t);
  */
-int __dbc_del(dbc, flags)
-DBC *dbc;
-uint32_t flags;
+int __dbc_del(DBC *dbc, uint32_t flags)
 {
     DB *dbp;
     ENV *env;
@@ -463,9 +455,7 @@ done:
  *
  * PUBLIC: int __dbc_idel (DBC *, uint32_t);
  */
-int __dbc_idel(dbc, flags)
-DBC *dbc;
-uint32_t flags;
+int __dbc_idel(DBC *dbc, uint32_t flags)
 {
     DB *dbp;
     DBC *opd;
@@ -524,10 +514,7 @@ uint32_t flags;
  * PUBLIC: int __dbc_bulk_del (DBC *, DBT *, uint32_t);
  * PUBLIC: #endif
  */
-int __dbc_bulk_del(dbc, key, flags)
-DBC *dbc;
-DBT *key;
-uint32_t flags;
+int __dbc_bulk_del(DBC *dbc, DBT *key, uint32_t flags)
 {
     ENV *env;
     int ret;
@@ -553,10 +540,7 @@ uint32_t flags;
  *
  * PUBLIC: int __dbc_dup (DBC *, DBC **, uint32_t);
  */
-int __dbc_dup(dbc_orig, dbcp, flags)
-DBC *dbc_orig;
-DBC **dbcp;
-uint32_t flags;
+int __dbc_dup(DBC *dbc_orig, DBC **dbcp, uint32_t flags)
 {
     DBC *dbc_n, *dbc_nopd;
     int ret;
@@ -595,9 +579,7 @@ err:
  *
  * PUBLIC: int __dbc_idup (DBC *, DBC **, uint32_t);
  */
-int __dbc_idup(dbc_orig, dbcp, flags)
-DBC *dbc_orig, **dbcp;
-uint32_t flags;
+int __dbc_idup(DBC *dbc_orig, DBC **dbcp, uint32_t flags)
 {
     DB *dbp;
     DBC *dbc_n;
@@ -691,11 +673,7 @@ err:
  *
  * PUBLIC: int __dbc_newopd (DBC *, db_pgno_t, DBC *, DBC **);
  */
-int __dbc_newopd(dbc_parent, root, oldopd, dbcp)
-DBC *dbc_parent;
-db_pgno_t root;
-DBC *oldopd;
-DBC **dbcp;
+int __dbc_newopd(DBC *dbc_parent, db_pgno_t root, DBC *oldopd, DBC **dbcp)
 {
     DB *dbp;
     DBC *opd;
@@ -746,10 +724,7 @@ DBC **dbcp;
  *
  * PUBLIC: int __dbc_get (DBC *, DBT *, DBT *, uint32_t);
  */
-int __dbc_get(dbc, key, data, flags)
-DBC *dbc;
-DBT *key, *data;
-uint32_t flags;
+int __dbc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
     F_CLR(dbc, DBC_ERROR);
 #ifdef HAVE_PARTITION
@@ -771,10 +746,7 @@ uint32_t flags;
  *
  * PUBLIC: int __dbc_iget (DBC *, DBT *, DBT *, uint32_t);
  */
-int __dbc_iget(dbc, key, data, flags)
-DBC *dbc;
-DBT *key, *data;
-uint32_t flags;
+int __dbc_iget(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
     DB *dbp;
     DBC *ddbc, *dbc_n, *opd;
@@ -1158,10 +1130,8 @@ err: /* Don't pass DB_DBT_ISSET back to application level, error or no. */
  *	Get the current key and data so that we can correctly update the
  *	secondary and foreign databases.
  */
-static inline int __dbc_put_resolve_key(dbc, oldkey, olddata, put_statep, flags)
-DBC *dbc;
-DBT *oldkey, *olddata;
-uint32_t flags, *put_statep;
+static inline int __dbc_put_resolve_key(DBC *dbc, DBT *oldkey, DBT *olddata, uint32_t *put_statep,
+    uint32_t flags)
 {
     DB *dbp;
     ENV *env;
@@ -1198,10 +1168,8 @@ uint32_t flags, *put_statep;
  * __dbc_put_append --
  *	Handle an append to a primary.
  */
-static inline int __dbc_put_append(dbc, key, data, put_statep, flags)
-DBC *dbc;
-DBT *key, *data;
-uint32_t flags, *put_statep;
+static inline int __dbc_put_append(DBC *dbc, DBT *key, DBT *data, uint32_t *put_statep,
+    uint32_t flags)
 {
     DB *dbp;
     ENV *env;
@@ -1290,10 +1258,8 @@ err:
  *	Ensure that the data item we are using is complete and correct.
  *      Otherwise we could break the secondary constraints.
  */
-static inline int __dbc_put_partial(dbc, pkey, data, orig_data, out_data, put_statep, flags)
-DBC *dbc;
-DBT *pkey, *data, *orig_data, *out_data;
-uint32_t *put_statep, flags;
+static inline int __dbc_put_partial(DBC *dbc, DBT *pkey, DBT *data, DBT *orig_data, DBT *out_data,
+    uint32_t *put_statep, uint32_t flags)
 {
     DB *dbp;
     DBC *pdbc;
@@ -1348,9 +1314,7 @@ uint32_t *put_statep, flags;
  * __dbc_put_fixed_len --
  *      Handle padding for fixed-length records.
  */
-static inline int __dbc_put_fixed_len(dbc, data, out_data)
-DBC *dbc;
-DBT *data, *out_data;
+static inline int __dbc_put_fixed_len(DBC *dbc, DBT *data, DBT *out_data)
 {
     DB *dbp;
     ENV *env;
@@ -1414,11 +1378,8 @@ DBT *data, *out_data;
  * __dbc_put_secondaries --
  *	Insert the secondary keys, and validate the foreign key constraints.
  */
-static inline int __dbc_put_secondaries(dbc, pkey, data, orig_data, s_count, s_keys_buf, put_statep)
-DBC *dbc;
-DBT *pkey, *data, *orig_data, *s_keys_buf;
-int s_count;
-uint32_t *put_statep;
+static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *orig_data, int s_count,
+    DBT *s_keys_buf, uint32_t *put_statep)
 {
     DB *dbp, *sdbp;
     DBC *fdbc, *sdbc;
@@ -1668,10 +1629,7 @@ err:
     return (ret);
 }
 
-static int __dbc_put_primary(dbc, key, data, flags)
-DBC *dbc;
-DBT *key, *data;
-uint32_t flags;
+static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
     DB *dbp, *sdbp;
     DBC *dbc_n, *pdbc;
@@ -1920,10 +1878,7 @@ err:
  *
  * PUBLIC: int __dbc_put (DBC *, DBT *, DBT *, uint32_t);
  */
-int __dbc_put(dbc, key, data, flags)
-DBC *dbc;
-DBT *key, *data;
-uint32_t flags;
+int __dbc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
     DB *dbp;
     int ret;
@@ -1983,10 +1938,7 @@ uint32_t flags;
  *
  * PUBLIC: int __dbc_iput (DBC *, DBT *, DBT *, uint32_t);
  */
-int __dbc_iput(dbc, key, data, flags)
-DBC *dbc;
-DBT *key, *data;
-uint32_t flags;
+int __dbc_iput(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
     DBC *dbc_n, *oldopd, *opd;
     db_pgno_t pgno;
@@ -2094,10 +2046,7 @@ err: /* Cleanup and cursor resolution. */
  *	Delete an old secondary key, if necessary.
  *	Returns DB_KEYEXIST if the new and old keys match..
  */
-static int __dbc_del_oldskey(sdbp, dbc, skey, pkey, olddata)
-DB *sdbp;
-DBC *dbc;
-DBT *skey, *pkey, *olddata;
+static int __dbc_del_oldskey(DB *sdbp, DBC *dbc, DBT *skey, DBT *pkey, DBT *olddata)
 {
     DB *dbp;
     DBC *sdbc;
@@ -2200,9 +2149,7 @@ err:
  *	Error message: we don't currently support sorted duplicate duplicates.
  * PUBLIC: int __db_duperr (DB *, uint32_t);
  */
-int __db_duperr(dbp, flags)
-DB *dbp;
-uint32_t flags;
+int __db_duperr(DB *dbp, uint32_t flags)
 {
     /*
 	 * If we run into this error while updating a secondary index,
@@ -2228,9 +2175,7 @@ uint32_t flags;
  *
  * PUBLIC: int __dbc_cleanup (DBC *, DBC *, int);
  */
-int __dbc_cleanup(dbc, dbc_n, failed)
-DBC *dbc, *dbc_n;
-int failed;
+int __dbc_cleanup(DBC *dbc, DBC *dbc_n, int failed)
 {
     DB *dbp;
     DBC *opd;
@@ -2352,10 +2297,7 @@ done:
  *
  * PUBLIC: int __dbc_secondary_get_pp (DBC *, DBT *, DBT *, uint32_t);
  */
-int __dbc_secondary_get_pp(dbc, skey, data, flags)
-DBC *dbc;
-DBT *skey, *data;
-uint32_t flags;
+int __dbc_secondary_get_pp(DBC *dbc, DBT *skey, DBT *data, uint32_t flags)
 {
     DB_ASSERT(dbc->env, F_ISSET(dbc->dbp, DB_AM_SECONDARY));
     return (__dbc_pget_pp(dbc, skey, NULL, data, flags));
@@ -2367,10 +2309,7 @@ uint32_t flags;
  *
  * PUBLIC: int __dbc_pget (DBC *, DBT *, DBT *, DBT *, uint32_t);
  */
-int __dbc_pget(dbc, skey, pkey, data, flags)
-DBC *dbc;
-DBT *skey, *pkey, *data;
-uint32_t flags;
+int __dbc_pget(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
 {
     DB *pdbp, *sdbp;
     DBC *dbc_n, *pdbc;
@@ -2646,10 +2585,7 @@ err: /* Cleanup and cursor resolution. */
  * the secondary's record number in the pkey field and the primary's
  * in the data field.
  */
-static int __dbc_pget_recno(sdbc, pkey, data, flags)
-DBC *sdbc;
-DBT *pkey, *data;
-uint32_t flags;
+static int __dbc_pget_recno(DBC *sdbc, DBT *pkey, DBT *data, uint32_t flags)
 {
     DB *pdbp, *sdbp;
     DBC *pdbc;
@@ -2731,8 +2667,7 @@ perr:
 /*
  * __db_wrlock_err -- do not have a write lock.
  */
-static int __db_wrlock_err(env)
-ENV *env;
+static int __db_wrlock_err(ENV *env)
 {
     __db_errx(env, DB_STR("0697", "Write attempted on read-only cursor"));
     return (EPERM);
@@ -2748,8 +2683,7 @@ ENV *env;
  *	the secondaries, including this one;  thus, it is not necessary
  *	to execute both this function and an actual delete.
  */
-static int __dbc_del_secondary(dbc)
-DBC *dbc;
+static int __dbc_del_secondary(DBC *dbc)
 {
     DB *pdbp;
     DBC *pdbc;
@@ -2830,8 +2764,7 @@ DBC *dbc;
  *
  * PUBLIC: int __dbc_del_primary (DBC *);
  */
-int __dbc_del_primary(dbc)
-DBC *dbc;
+int __dbc_del_primary(DBC *dbc)
 {
     DB *dbp, *sdbp;
     DBC *sdbc;
@@ -2960,8 +2893,7 @@ err:
  *        Foreign Key = Key being deleted in dbp (fkey)
  *        Primary Key = Key of the corresponding entry in sdbp's primary (pkey).
  */
-static int __dbc_del_foreign(dbc)
-DBC *dbc;
+static int __dbc_del_foreign(DBC *dbc)
 {
     DB_FOREIGN_INFO *f_info;
     DB *dbp, *pdbp, *sdbp;
@@ -3133,8 +3065,7 @@ DBC *dbc;
  *
  * PUBLIC: int __db_s_first (DB *, DB **);
  */
-int __db_s_first(pdbp, sdbpp)
-DB *pdbp, **sdbpp;
+int __db_s_first(DB *pdbp, DB **sdbpp)
 {
     DB *sdbp;
 
@@ -3157,9 +3088,7 @@ DB *pdbp, **sdbpp;
  *
  * PUBLIC: int __db_s_next (DB **, DB_TXN *);
  */
-int __db_s_next(sdbpp, txn)
-DB **sdbpp;
-DB_TXN *txn;
+int __db_s_next(DB **sdbpp, DB_TXN *txn)
 {
     DB *sdbp, *pdbp, *closeme;
     ENV *env;
@@ -3224,9 +3153,7 @@ DB_TXN *txn;
  *
  * PUBLIC: int __db_s_done (DB *, DB_TXN *);
  */
-int __db_s_done(sdbp, txn)
-DB *sdbp;
-DB_TXN *txn;
+int __db_s_done(DB *sdbp, DB_TXN *txn)
 {
     DB *pdbp;
     ENV *env;
@@ -3255,8 +3182,7 @@ DB_TXN *txn;
  * __db_s_count --
  *	Count the number of secondaries associated with a given primary.
  */
-static int __db_s_count(pdbp)
-DB *pdbp;
+static int __db_s_count(DB *pdbp)
 {
     DB *sdbp;
     ENV *env;
@@ -3284,9 +3210,7 @@ DB *pdbp;
  *
  * PUBLIC: int __db_buildpartial (DB *, DBT *, DBT *, DBT *);
  */
-int __db_buildpartial(dbp, oldrec, partial, newrec)
-DB *dbp;
-DBT *oldrec, *partial, *newrec;
+int __db_buildpartial(DB *dbp, DBT *oldrec, DBT *partial, DBT *newrec)
 {
     ENV *env;
     uint32_t len, nbytes;
@@ -3334,9 +3258,7 @@ DBT *oldrec, *partial, *newrec;
  *
  * PUBLIC: uint32_t __db_partsize (uint32_t, DBT *);
  */
-uint32_t __db_partsize(nbytes, data)
-uint32_t nbytes;
-DBT *data;
+uint32_t __db_partsize(uint32_t nbytes, DBT *data)
 {
 
     /*
@@ -3369,8 +3291,7 @@ DBT *data;
  * PUBLIC: void __db_check_skeyset (DB *, DBT *);
  * PUBLIC: #endif
  */
-void __db_check_skeyset(sdbp, skeyp) DB *sdbp;
-DBT *skeyp;
+void __db_check_skeyset(DB *sdbp, DBT *skeyp)
 {
     DBT *first_key, *last_key, *key1, *key2;
     ENV *env;

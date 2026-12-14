@@ -23,9 +23,7 @@ static void __memp_region_size(ENV *, roff_t *, uint32_t *);
  *
  * PUBLIC: int __memp_open (ENV *, int);
  */
-int __memp_open(env, create_ok)
-ENV *env;
-int create_ok;
+int __memp_open(ENV *env, int create_ok)
 {
     DB_ENV *dbenv;
     DB_MPOOL *dbmp;
@@ -203,11 +201,7 @@ err:
  * PUBLIC: int	__memp_init
  * PUBLIC:     (ENV *, DB_MPOOL *, u_int, uint32_t, u_int);
  */
-int __memp_init(env, dbmp, reginfo_off, htab_buckets, max_nreg)
-ENV *env;
-DB_MPOOL *dbmp;
-u_int reginfo_off, max_nreg;
-uint32_t htab_buckets;
+int __memp_init(ENV *env, DB_MPOOL *dbmp, u_int reginfo_off, uint32_t htab_buckets, u_int max_nreg)
 {
     BH *frozen_bhp;
     BH_FROZEN_ALLOC *frozen;
@@ -348,8 +342,7 @@ mem_err:
 /*
  * PUBLIC: uint32_t __memp_max_regions (ENV *);
  */
-uint32_t __memp_max_regions(env)
-ENV *env;
+uint32_t __memp_max_regions(ENV *env)
 {
     DB_ENV *dbenv;
     roff_t reg_size, max_size;
@@ -375,9 +368,7 @@ ENV *env;
  * __memp_region_size --
  *	Size the region and figure out how many hash buckets we'll have.
  */
-static void __memp_region_size(env, reg_sizep, htab_bucketsp) ENV *env;
-roff_t *reg_sizep;
-uint32_t *htab_bucketsp;
+static void __memp_region_size(ENV *env, roff_t *reg_sizep, uint32_t *htab_bucketsp)
 {
     DB_ENV *dbenv;
     roff_t reg_size, cache_size;
@@ -425,8 +416,7 @@ uint32_t *htab_bucketsp;
  *
  * PUBLIC: uint32_t __memp_region_mutex_count (ENV *);
  */
-uint32_t __memp_region_mutex_count(env)
-ENV *env;
+uint32_t __memp_region_mutex_count(ENV *env)
 {
     DB_ENV *dbenv;
     uint32_t htab_buckets;
@@ -461,9 +451,7 @@ ENV *env;
  * __memp_init_config --
  *	Initialize shared configuration information.
  */
-static int __memp_init_config(env, mp)
-ENV *env;
-MPOOL *mp;
+static int __memp_init_config(ENV *env, MPOOL *mp)
 {
     DB_ENV *dbenv;
 
@@ -489,8 +477,7 @@ MPOOL *mp;
  *
  * PUBLIC: int __memp_env_refresh (ENV *);
  */
-int __memp_env_refresh(env)
-ENV *env;
+int __memp_env_refresh(ENV *env)
 {
     BH *bhp;
     BH_FROZEN_ALLOC *frozen_alloc;

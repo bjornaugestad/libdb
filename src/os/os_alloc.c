@@ -61,10 +61,7 @@ typedef union {
  *
  * PUBLIC: int __os_umalloc (ENV *, size_t, void *);
  */
-int __os_umalloc(env, size, storep)
-ENV *env;
-size_t size;
-void *storep;
+int __os_umalloc(ENV *env, size_t size, void *storep)
 {
     DB_ENV *dbenv;
     int ret;
@@ -112,10 +109,7 @@ void *storep;
  *
  * PUBLIC: int __os_urealloc (ENV *, size_t, void *);
  */
-int __os_urealloc(env, size, storep)
-ENV *env;
-size_t size;
-void *storep;
+int __os_urealloc(ENV *env, size_t size, void *storep)
 {
     DB_ENV *dbenv;
     int ret;
@@ -168,8 +162,7 @@ void *storep;
  *
  * PUBLIC: void __os_ufree (ENV *, void *);
  */
-void __os_ufree(env, ptr) ENV *env;
-void *ptr;
+void __os_ufree(ENV *env, void *ptr)
 {
     DB_ENV *dbenv;
 
@@ -189,10 +182,7 @@ void *ptr;
  *
  * PUBLIC: int __os_strdup (ENV *, const char *, void *);
  */
-int __os_strdup(env, str, storep)
-ENV *env;
-const char *str;
-void *storep;
+int __os_strdup(ENV *env, const char *str, void *storep)
 {
     size_t size;
     int ret;
@@ -216,10 +206,7 @@ void *storep;
  *
  * PUBLIC: int __os_calloc (ENV *, size_t, size_t, void *);
  */
-int __os_calloc(env, num, size, storep)
-ENV *env;
-size_t num, size;
-void *storep;
+int __os_calloc(ENV *env, size_t num, size_t size, void *storep)
 {
     int ret;
 
@@ -238,10 +225,7 @@ void *storep;
  *
  * PUBLIC: int __os_malloc (ENV *, size_t, void *);
  */
-int __os_malloc(env, size, storep)
-ENV *env;
-size_t size;
-void *storep;
+int __os_malloc(ENV *env, size_t size, void *storep)
 {
     int ret;
     void *p;
@@ -303,10 +287,7 @@ void *storep;
  *
  * PUBLIC: int __os_realloc (ENV *, size_t, void *);
  */
-int __os_realloc(env, size, storep)
-ENV *env;
-size_t size;
-void *storep;
+int __os_realloc(ENV *env, size_t size, void *storep)
 {
     int ret;
     void *p, *ptr;
@@ -379,8 +360,7 @@ void *storep;
  *
  * PUBLIC: void __os_free (ENV *, void *);
  */
-void __os_free(env, ptr) ENV *env;
-void *ptr;
+void __os_free(ENV *env, void *ptr)
 {
 #ifdef DIAGNOSTIC
     size_t size;
@@ -420,7 +400,7 @@ void *ptr;
  * __os_guard --
  *	Complain and abort.
  */
-static void __os_guard(env) ENV *env;
+static void __os_guard(ENV *env)
 {
     __db_errx(env, DB_STR("0149", "Guard byte incorrect during free"));
     __os_abort(env);
@@ -457,9 +437,7 @@ static void __os_guard(env) ENV *env;
  *
  * PUBLIC: void *__ua_memcpy (void *, const void *, size_t);
  */
-void *__ua_memcpy(dst, src, len) void *dst;
-const void *src;
-size_t len;
+void *__ua_memcpy(void *dst, const void *src, size_t len)
 {
     return ((void *)memcpy(dst, src, len));
 }

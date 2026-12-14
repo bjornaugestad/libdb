@@ -76,13 +76,7 @@ const struct xa_switch_t db_xa_switch = {
  * be associated.
  *
  */
-static int __xa_get_txn(env, xid, td, txnp, flags, ending)
-ENV *env;
-XID *xid;
-TXN_DETAIL *td;
-DB_TXN **txnp;
-u_long flags;
-int ending;
+static int __xa_get_txn(ENV *env, XID *xid, TXN_DETAIL *td, DB_TXN **txnp, u_long flags, int ending)
 {
     DB_ENV *dbenv;
     DB_THREAD_INFO *ip;
@@ -197,8 +191,7 @@ out:
 /*
  * Release use of this transaction.
  */
-static void __xa_put_txn(env, txnp) ENV *env;
-DB_TXN *txnp;
+static void __xa_put_txn(ENV *env, DB_TXN *txnp)
 {
     DB_THREAD_INFO *ip;
     TXN_DETAIL *td;
@@ -214,9 +207,7 @@ DB_TXN *txnp;
     ip->dbth_xa_status = TXN_XA_THREAD_UNASSOCIATED;
 }
 
-static int __xa_thread_enter(env, ipp)
-ENV *env;
-DB_THREAD_INFO **ipp;
+static int __xa_thread_enter(ENV *env, DB_THREAD_INFO **ipp)
 {
     int ret;
     DB_THREAD_INFO *ip;
@@ -237,13 +228,13 @@ DB_THREAD_INFO **ipp;
  * is internal, there is no user API to call, so we use this wrapper routine
  * instead.
  */
-static int __xa_txn_get_prepared(env, xids, txns, count, retp, flags)
-ENV *env;
-XID *xids;
-DB_PREPLIST *txns;
-long count; /* This is long for XA compatibility. */
-long *retp;
-uint32_t flags;
+static int __xa_txn_get_prepared(
+    ENV *env,
+    XID *xids,
+    DB_PREPLIST *txns,
+    long count, /* This is long for XA compatibility. */
+    long *retp,
+    uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
@@ -271,10 +262,7 @@ uint32_t flags;
  * will have to be done via a config file instead of via the db_env_create
  * call.
  */
-static int __db_xa_open(xa_info, rmid, arg_flags)
-char *xa_info;
-int rmid;
-long arg_flags;
+static int __db_xa_open(char *xa_info, int rmid, long arg_flags)
 {
     DB_ENV *dbenv;
     DB_THREAD_INFO *ip;
@@ -364,10 +352,7 @@ err:
  * closed (I am interpreting that to mean it's OK to call close on an
  * environment that has never been opened).
  */
-static int __db_xa_close(xa_info, rmid, arg_flags)
-char *xa_info;
-int rmid;
-long arg_flags;
+static int __db_xa_close(char *xa_info, int rmid, long arg_flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -445,10 +430,7 @@ out:
  * __db_xa_start --
  *	Begin a transaction for the current resource manager.
  */
-static int __db_xa_start(xid, rmid, arg_flags)
-XID *xid;
-int rmid;
-long arg_flags;
+static int __db_xa_start(XID *xid, int rmid, long arg_flags)
 {
     DB_ENV *dbenv;
     DB_TXN *txnp;
@@ -509,10 +491,7 @@ long arg_flags;
  * __db_xa_end --
  *	Disassociate the current transaction from the current process.
  */
-static int __db_xa_end(xid, rmid, arg_flags)
-XID *xid;
-int rmid;
-long arg_flags;
+static int __db_xa_end(XID *xid, int rmid, long arg_flags)
 {
     DB_ENV *dbenv;
     DB_TXN *txn;
@@ -595,8 +574,7 @@ long arg_flags;
  * not, then we have to return aborted, because we just recovered the
  * environment, aborting this transaction.
  */
-static void corrupted_env(env, rmid) ENV *env;
-int rmid;
+static void corrupted_env(ENV *env, int rmid)
 {
     DB_ENV *dbenv;
     const char *path;
@@ -645,10 +623,7 @@ err:
  * __db_xa_prepare --
  *	Sync the log to disk so we can guarantee recoverability.
  */
-static int __db_xa_prepare(xid, rmid, arg_flags)
-XID *xid;
-int rmid;
-long arg_flags;
+static int __db_xa_prepare(XID *xid, int rmid, long arg_flags)
 {
     DB_ENV *dbenv;
     DB_TXN *txnp;
@@ -726,10 +701,7 @@ long arg_flags;
  * __db_xa_commit --
  *	Commit the transaction
  */
-static int __db_xa_commit(xid, rmid, arg_flags)
-XID *xid;
-int rmid;
-long arg_flags;
+static int __db_xa_commit(XID *xid, int rmid, long arg_flags)
 {
     DB_ENV *dbenv;
     DB_TXN *txnp;
@@ -821,10 +793,7 @@ long arg_flags;
  * than or equal to the count parameter).  The flags are going to indicate
  * whether we are starting a scan or continuing one.
  */
-static int __db_xa_recover(xids, count, rmid, flags)
-XID *xids;
-long count, flags;
-int rmid;
+static int __db_xa_recover(XID *xids, long count, int rmid, long flags)
 {
     ENV *env;
     int ret;
@@ -855,10 +824,7 @@ int rmid;
  * __db_xa_rollback
  *	Abort an XA transaction.
  */
-static int __db_xa_rollback(xid, rmid, arg_flags)
-XID *xid;
-int rmid;
-long arg_flags;
+static int __db_xa_rollback(XID *xid, int rmid, long arg_flags)
 {
     DB_ENV *dbenv;
     DB_TXN *txnp;
@@ -938,10 +904,7 @@ long arg_flags;
  * don't think we have to do anything here, but we should make sure
  * that we reclaim the slots in the txnid table.
  */
-static int __db_xa_forget(xid, rmid, arg_flags)
-XID *xid;
-int rmid;
-long arg_flags;
+static int __db_xa_forget(XID *xid, int rmid, long arg_flags)
 {
     DB_ENV *dbenv;
     DB_TXN *txnp;
@@ -990,9 +953,7 @@ long arg_flags;
  *	Used to wait for asynchronous operations to complete.  Since we're
  *	not doing asynch, this is an invalid operation.
  */
-static int __db_xa_complete(handle, retval, rmid, flags)
-int *handle, *retval, rmid;
-long flags;
+static int __db_xa_complete(int *handle, int *retval, int rmid, long flags)
 {
 
     return (XAER_INVAL);

@@ -21,10 +21,7 @@ static int __rep_log_split __P((ENV *, DB_THREAD_INFO *, __rep_control_args *, D
  *
  * PUBLIC: int __rep_allreq (ENV *, __rep_control_args *, int);
  */
-int __rep_allreq(env, rp, eid)
-ENV *env;
-__rep_control_args *rp;
-int eid;
+int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
 {
     DBT data_dbt, newfiledbt;
     DB_LOGC *logc;
@@ -228,14 +225,8 @@ err:
  * PUBLIC: int __rep_log __P((ENV *, DB_THREAD_INFO *,
  * PUBLIC:     __rep_control_args *, DBT *, int, time_t, DB_LSN *));
  */
-int __rep_log(env, ip, rp, rec, eid, savetime, ret_lsnp)
-ENV *env;
-DB_THREAD_INFO *ip;
-__rep_control_args *rp;
-DBT *rec;
-int eid;
-time_t savetime;
-DB_LSN *ret_lsnp;
+int __rep_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, int eid,
+    time_t savetime, DB_LSN *ret_lsnp)
 {
     DB_LOG *dblp;
     DB_LSN last_lsn, lsn;
@@ -344,13 +335,8 @@ out:
  * PUBLIC: int __rep_bulk_log __P((ENV *, DB_THREAD_INFO *,
  * PUBLIC:     __rep_control_args *, DBT *, time_t, DB_LSN *));
  */
-int __rep_bulk_log(env, ip, rp, rec, savetime, ret_lsnp)
-ENV *env;
-DB_THREAD_INFO *ip;
-__rep_control_args *rp;
-DBT *rec;
-time_t savetime;
-DB_LSN *ret_lsnp;
+int __rep_bulk_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, time_t savetime,
+    DB_LSN *ret_lsnp)
 {
     DB_LSN last_lsn;
     DB_REP *db_rep;
@@ -385,13 +371,8 @@ DB_LSN *ret_lsnp;
  * This is used by a client to process a bulk log message from the
  * master and convert it into individual __rep_apply requests.
  */
-static int __rep_log_split(env, ip, rp, rec, ret_lsnp, last_lsnp)
-ENV *env;
-DB_THREAD_INFO *ip;
-__rep_control_args *rp;
-DBT *rec;
-DB_LSN *ret_lsnp;
-DB_LSN *last_lsnp;
+static int __rep_log_split(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec,
+    DB_LSN *ret_lsnp, DB_LSN *last_lsnp)
 {
     DBT logrec;
     DB_LSN next_new_lsn, save_lsn, tmp_lsn;
@@ -513,11 +494,7 @@ out:
  *
  * PUBLIC: int __rep_logreq (ENV *, __rep_control_args *, DBT *, int);
  */
-int __rep_logreq(env, rp, rec, eid)
-ENV *env;
-__rep_control_args *rp;
-DBT *rec;
-int eid;
+int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
 {
     DBT data_dbt, newfiledbt;
     DB_LOGC *logc;
@@ -751,11 +728,7 @@ err:
  *
  * PUBLIC: int __rep_loggap_req (ENV *, REP *, DB_LSN *, uint32_t);
  */
-int __rep_loggap_req(env, rep, lsnp, gapflags)
-ENV *env;
-REP *rep;
-DB_LSN *lsnp;
-uint32_t gapflags;
+int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
 {
     DBT max_lsn_dbt, *max_lsn_dbtp;
     DB_LOG *dblp;
@@ -860,11 +833,7 @@ err:
  *
  * PUBLIC: int __rep_logready (ENV *, REP *, time_t, DB_LSN *);
  */
-int __rep_logready(env, rep, savetime, last_lsnp)
-ENV *env;
-REP *rep;
-time_t savetime;
-DB_LSN *last_lsnp;
+int __rep_logready(ENV *env, REP *rep, time_t savetime, DB_LSN *last_lsnp)
 {
     REGENV *renv;
     REGINFO *infop;
@@ -921,12 +890,7 @@ err:
  * LSN is dealt with and DB_NOTFOUND if this really is an unknown LSN
  * (on a client) and errors if it isn't found on the master.
  */
-static int __rep_chk_newfile(env, logc, rep, rp, eid)
-ENV *env;
-DB_LOGC *logc;
-REP *rep;
-__rep_control_args *rp;
-int eid;
+static int __rep_chk_newfile(ENV *env, DB_LOGC *logc, REP *rep, __rep_control_args *rp, int eid)
 {
     DBT data_dbt, newfiledbt;
     DB_LOG *dblp;

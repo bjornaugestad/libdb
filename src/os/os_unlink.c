@@ -16,10 +16,7 @@
  *
  * PUBLIC: int __os_unlink (ENV *, const char *, int);
  */
-int __os_unlink(env, path, overwrite_test)
-ENV *env;
-const char *path;
-int overwrite_test;
+int __os_unlink(ENV *env, const char *path, int overwrite_test)
 {
     DB_ENV *dbenv;
     int ret, t_ret;

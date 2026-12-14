@@ -21,11 +21,7 @@ static int __pgno_cmp(const void *, const void *);
  *
  * PUBLIC: int __memp_bh_settxn (DB_MPOOL *, MPOOLFILE *mfp, BH *, void *);
  */
-int __memp_bh_settxn(dbmp, mfp, bhp, vtd)
-DB_MPOOL *dbmp;
-MPOOLFILE *mfp;
-BH *bhp;
-void *vtd;
+int __memp_bh_settxn(DB_MPOOL *dbmp, MPOOLFILE *mfp, BH *bhp, void *vtd)
 {
     ENV *env;
     TXN_DETAIL *td;
@@ -56,9 +52,7 @@ void *vtd;
  *
  * PUBLIC: int __memp_skip_curadj (DBC *, db_pgno_t);
  */
-int __memp_skip_curadj(dbc, pgno)
-DBC *dbc;
-db_pgno_t pgno;
+int __memp_skip_curadj(DBC *dbc, db_pgno_t pgno)
 {
     BH *bhp;
     DB_MPOOL *dbmp;
@@ -120,12 +114,7 @@ db_pgno_t pgno;
  * PUBLIC: int __memp_bh_freeze __P((DB_MPOOL *, REGINFO *, DB_MPOOL_HASH *,
  * PUBLIC:     BH *, int *));
  */
-int __memp_bh_freeze(dbmp, infop, hp, bhp, need_frozenp)
-DB_MPOOL *dbmp;
-REGINFO *infop;
-DB_MPOOL_HASH *hp;
-BH *bhp;
-int *need_frozenp;
+int __memp_bh_freeze(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *bhp, int *need_frozenp)
 {
     BH *frozen_bhp;
     BH_FROZEN_ALLOC *frozen_alloc;
@@ -329,7 +318,7 @@ err:
     return (ret);
 }
 
-static int __pgno_cmp(a, b) const void *a, *b;
+static int __pgno_cmp(const void *a, const void *b)
 {
     db_pgno_t *ap, *bp;
 
@@ -348,11 +337,7 @@ static int __pgno_cmp(a, b) const void *a, *b;
  * PUBLIC: int __memp_bh_thaw __P((DB_MPOOL *, REGINFO *,
  * PUBLIC:	DB_MPOOL_HASH *, BH *, BH *));
  */
-int __memp_bh_thaw(dbmp, infop, hp, frozen_bhp, alloc_bhp)
-DB_MPOOL *dbmp;
-REGINFO *infop;
-DB_MPOOL_HASH *hp;
-BH *frozen_bhp, *alloc_bhp;
+int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen_bhp, BH *alloc_bhp)
 {
     DB_FH *fhp;
     ENV *env;

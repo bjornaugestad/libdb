@@ -28,11 +28,8 @@ static int __db_subdb_remove __P((DB *, DB_THREAD_INFO *, DB_TXN *, const char *
  * PUBLIC: int __env_dbremove_pp __P((DB_ENV *,
  * PUBLIC:     DB_TXN *, const char *, const char *, uint32_t));
  */
-int __env_dbremove_pp(dbenv, txn, name, subdb, flags)
-DB_ENV *dbenv;
-DB_TXN *txn;
-const char *name, *subdb;
-uint32_t flags;
+int __env_dbremove_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *subdb,
+    uint32_t flags)
 {
     DB *dbp;
     DB_THREAD_INFO *ip;
@@ -142,10 +139,7 @@ err:
  * PUBLIC: int __db_remove_pp
  * PUBLIC:     (DB *, const char *, const char *, uint32_t);
  */
-int __db_remove_pp(dbp, name, subdb, flags)
-DB *dbp;
-const char *name, *subdb;
-uint32_t flags;
+int __db_remove_pp(DB *dbp, const char *name, const char *subdb, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -200,12 +194,8 @@ err:
  * PUBLIC: int __db_remove __P((DB *, DB_THREAD_INFO *,
  * PUBLIC:     DB_TXN *, const char *, const char *, uint32_t));
  */
-int __db_remove(dbp, ip, txn, name, subdb, flags)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-const char *name, *subdb;
-uint32_t flags;
+int __db_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
+    uint32_t flags)
 {
     int ret, t_ret;
 
@@ -224,12 +214,8 @@ uint32_t flags;
  * PUBLIC: int __db_remove_int __P((DB *, DB_THREAD_INFO *,
  * PUBLIC:    DB_TXN *, const char *, const char *, uint32_t));
  */
-int __db_remove_int(dbp, ip, txn, name, subdb, flags)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-const char *name, *subdb;
-uint32_t flags;
+int __db_remove_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
+    uint32_t flags)
 {
     ENV *env;
     int ret;
@@ -303,10 +289,7 @@ err:
  *
  * PUBLIC: int __db_inmem_remove (DB *, DB_TXN *, const char *);
  */
-int __db_inmem_remove(dbp, txn, name)
-DB *dbp;
-DB_TXN *txn;
-const char *name;
+int __db_inmem_remove(DB *dbp, DB_TXN *txn, const char *name)
 {
     DBT fid_dbt, name_dbt;
     DB_LOCKER *locker;
@@ -366,12 +349,8 @@ const char *name;
  * __db_subdb_remove --
  *	Remove a subdatabase.
  */
-static int __db_subdb_remove(dbp, ip, txn, name, subdb, flags)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-const char *name, *subdb;
-uint32_t flags;
+static int __db_subdb_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
+    const char *subdb, uint32_t flags)
 {
     DB *mdbp, *sdbp;
     int ret, t_ret;
@@ -438,11 +417,8 @@ err:
     return (ret);
 }
 
-static int __db_dbtxn_remove(dbp, ip, txn, name, subdb)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-const char *name, *subdb;
+static int __db_dbtxn_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
+    const char *subdb)
 {
     ENV *env;
     int ret;

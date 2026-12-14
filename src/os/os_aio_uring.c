@@ -206,9 +206,7 @@ DB_AIO_CONTEXT *ctx;
  *	io_uring not configured; leave the context on the synchronous
  *	fallback.
  */
-int __os_aio_uring_init(env, ctx)
-ENV *env;
-DB_AIO_CONTEXT *ctx;
+int __os_aio_uring_init(ENV *env, DB_AIO_CONTEXT *ctx)
 {
     return (DB_OPNOTSUP);
 }

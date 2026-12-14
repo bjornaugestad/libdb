@@ -24,10 +24,7 @@ static int __seq_print_stats(DB_SEQUENCE *, uint32_t);
  *
  * PUBLIC: int __seq_stat (DB_SEQUENCE *, DB_SEQUENCE_STAT **, uint32_t);
  */
-int __seq_stat(seq, spp, flags)
-DB_SEQUENCE *seq;
-DB_SEQUENCE_STAT **spp;
-uint32_t flags;
+int __seq_stat(DB_SEQUENCE *seq, DB_SEQUENCE_STAT **spp, uint32_t flags)
 {
     DB *dbp;
     DBT data;
@@ -114,9 +111,7 @@ err:
  *
  * PUBLIC: int __seq_stat_print (DB_SEQUENCE *, uint32_t);
  */
-int __seq_stat_print(seq, flags)
-DB_SEQUENCE *seq;
-uint32_t flags;
+int __seq_stat_print(DB_SEQUENCE *seq, uint32_t flags)
 {
     DB *dbp;
     DB_THREAD_INFO *ip;
@@ -173,9 +168,7 @@ const FN *__db_get_seq_flags_fn()
  * __seq_print_stats --
  *	Display sequence stat structure.
  */
-static int __seq_print_stats(seq, flags)
-DB_SEQUENCE *seq;
-uint32_t flags;
+static int __seq_print_stats(DB_SEQUENCE *seq, uint32_t flags)
 {
     DB_SEQUENCE_STAT *sp;
     ENV *env;
@@ -203,9 +196,7 @@ uint32_t flags;
  *	Display sequence debugging information - none for now.
  *	(The name seems a bit strange, no?)
  */
-static int __seq_print_all(seq, flags)
-DB_SEQUENCE *seq;
-uint32_t flags;
+static int __seq_print_all(DB_SEQUENCE *seq, uint32_t flags)
 {
     return (0);
 }

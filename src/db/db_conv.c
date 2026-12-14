@@ -56,11 +56,7 @@
  *
  * PUBLIC: int __db_pgin (DB_ENV *, db_pgno_t, void *, DBT *);
  */
-int __db_pgin(dbenv, pg, pp, cookie)
-DB_ENV *dbenv;
-db_pgno_t pg;
-void *pp;
-DBT *cookie;
+int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
 {
     DB dummydb, *dbp;
     DB_CIPHER *db_cipher;
@@ -219,11 +215,7 @@ DBT *cookie;
  *
  * PUBLIC: int __db_pgout (DB_ENV *, db_pgno_t, void *, DBT *);
  */
-int __db_pgout(dbenv, pg, pp, cookie)
-DB_ENV *dbenv;
-db_pgno_t pg;
-void *pp;
-DBT *cookie;
+int __db_pgout(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
 {
     DB dummydb, *dbp;
     DB_PGINFO *pginfo;
@@ -314,10 +306,7 @@ DBT *cookie;
  *
  * PUBLIC: int __db_decrypt_pg (ENV *, DB *, PAGE *);
  */
-int __db_decrypt_pg(env, dbp, pagep)
-ENV *env;
-DB *dbp;
-PAGE *pagep;
+int __db_decrypt_pg(ENV *env, DB *dbp, PAGE *pagep)
 {
     DB_CIPHER *db_cipher;
     size_t pg_len, pg_off;
@@ -373,10 +362,7 @@ PAGE *pagep;
  * PUBLIC: int __db_encrypt_and_checksum_pg
  * PUBLIC:     (ENV *, DB *, PAGE *);
  */
-int __db_encrypt_and_checksum_pg(env, dbp, pagep)
-ENV *env;
-DB *dbp;
-PAGE *pagep;
+int __db_encrypt_and_checksum_pg(ENV *env, DB *dbp, PAGE *pagep)
 {
     DB_CIPHER *db_cipher;
     int ret;
@@ -451,7 +437,7 @@ PAGE *pagep;
  *
  * PUBLIC: void __db_metaswap (PAGE *);
  */
-void __db_metaswap(pg) PAGE *pg;
+void __db_metaswap(PAGE *pg)
 {
     uint8_t *p;
 
@@ -480,12 +466,7 @@ void __db_metaswap(pg) PAGE *pg;
  * PUBLIC: int __db_byteswap
  * PUBLIC:         (DB *, db_pgno_t, PAGE *, size_t, int);
  */
-int __db_byteswap(dbp, pg, h, pagesize, pgin)
-DB *dbp;
-db_pgno_t pg;
-PAGE *h;
-size_t pagesize;
-int pgin;
+int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
 {
     ENV *env;
     BINTERNAL *bi;
@@ -697,13 +678,7 @@ out:
  * PUBLIC: int __db_pageswap
  * PUBLIC:         (ENV *, DB *, void *, size_t, DBT *, int);
  */
-int __db_pageswap(env, dbp, pp, len, pdata, pgin)
-ENV *env;
-DB *dbp;
-void *pp;
-size_t len;
-DBT *pdata;
-int pgin;
+int __db_pageswap(ENV *env, DB *dbp, void *pp, size_t len, DBT *pdata, int pgin)
 {
     db_pgno_t pg;
     size_t pgsize;
@@ -785,10 +760,7 @@ int pgin;
  * PUBLIC: void __db_recordswap __P((uint32_t,
  * PUBLIC:     uint32_t, void *, void *, uint32_t));
  */
-void __db_recordswap(op, size, hdr, data, pgin) uint32_t op;
-uint32_t size;
-void *hdr, *data;
-uint32_t pgin;
+void __db_recordswap(uint32_t op, uint32_t size, void *hdr, void *data, uint32_t pgin)
 {
     BKEYDATA *bk;
     BOVERFLOW *bo;

@@ -43,10 +43,7 @@ static int __rep_wait(ENV *, db_timeout_t *, int, uint32_t, uint32_t);
  * PUBLIC:  int __rep_elect_pp
  * PUBLIC:      (DB_ENV *, uint32_t, uint32_t, uint32_t);
  */
-int __rep_elect_pp(dbenv, given_nsites, nvotes, flags)
-DB_ENV *dbenv;
-uint32_t given_nsites, nvotes;
-uint32_t flags;
+int __rep_elect_pp(DB_ENV *dbenv, uint32_t given_nsites, uint32_t nvotes, uint32_t flags)
 {
     DB_REP *db_rep;
     ENV *env;
@@ -104,10 +101,7 @@ uint32_t flags;
  * PUBLIC:  int __rep_elect_int
  * PUBLIC:      (ENV *, uint32_t, uint32_t, uint32_t);
  */
-int __rep_elect_int(env, given_nsites, nvotes, flags)
-ENV *env;
-uint32_t given_nsites, nvotes;
-uint32_t flags;
+int __rep_elect_int(ENV *env, uint32_t given_nsites, uint32_t nvotes, uint32_t flags)
 {
     DB_LOG *dblp;
     DB_LOGC *logc;
@@ -629,11 +623,7 @@ envleave:
  *
  * PUBLIC: int __rep_vote1 (ENV *, __rep_control_args *, DBT *, int);
  */
-int __rep_vote1(env, rp, rec, eid)
-ENV *env;
-__rep_control_args *rp;
-DBT *rec;
-int eid;
+int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
 {
     DBT data_dbt;
     DB_LOG *dblp;
@@ -851,11 +841,7 @@ err:
  *
  * PUBLIC: int __rep_vote2 (ENV *, __rep_control_args *, DBT *, int);
  */
-int __rep_vote2(env, rp, rec, eid)
-ENV *env;
-__rep_control_args *rp;
-DBT *rec;
-int eid;
+int __rep_vote2(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
 {
     DB_LOG *dblp;
     DB_LSN lsn;
@@ -977,13 +963,7 @@ err:
  *
  *	!!! Caller must hold REP_SYSTEM_LOCK.
  */
-static int __rep_tally(env, rep, eid, countp, egen, phase)
-ENV *env;
-REP *rep;
-int eid;
-uint32_t *countp;
-uint32_t egen;
-int phase;
+static int __rep_tally(ENV *env, REP *rep, int eid, uint32_t *countp, uint32_t egen, int phase)
 {
     REP_VTALLY *tally, *vtp;
     uint32_t i;
@@ -1042,13 +1022,8 @@ int phase;
  *	mutex held.
  *
  */
-static void __rep_cmp_vote(env, rep, eid, lsnp, priority, gen, data_gen, tiebreaker,
-                           flags) ENV *env;
-REP *rep;
-int eid;
-DB_LSN *lsnp;
-uint32_t priority;
-uint32_t data_gen, flags, gen, tiebreaker;
+static void __rep_cmp_vote(ENV *env, REP *rep, int eid, DB_LSN *lsnp, uint32_t priority,
+    uint32_t gen, uint32_t data_gen, uint32_t tiebreaker, uint32_t flags)
 {
     int better, cmp, electable;
 
@@ -1172,11 +1147,8 @@ uint32_t data_gen, flags, gen, tiebreaker;
  *
  * Caller holds the REP_SYSTEM mutex, and relies on us not dropping it.
  */
-static int __rep_elect_init(env, nsites, nvotes, beginp, otally)
-ENV *env;
-uint32_t nsites, nvotes;
-int *beginp;
-uint32_t *otally;
+static int __rep_elect_init(ENV *env, uint32_t nsites, uint32_t nvotes, int *beginp,
+    uint32_t *otally)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1231,8 +1203,7 @@ err:
  *	Set up for new master from election.  Must be called with
  *	the replication region mutex held.
  */
-static void __rep_elect_master(env, rep) ENV *env;
-REP *rep;
+static void __rep_elect_master(ENV *env, REP *rep)
 {
     if (F_ISSET(rep, REP_F_MASTERELECT | REP_F_MASTER)) {
         /* We've been through here already; avoid double counting. */
@@ -1246,10 +1217,7 @@ REP *rep;
                  (u_long)rep->gen));
 }
 
-static int __rep_fire_elected(env, rep, egen)
-ENV *env;
-REP *rep;
-uint32_t egen;
+static int __rep_fire_elected(ENV *env, REP *rep, uint32_t egen)
 {
     REP_EVENT_LOCK(env);
     if (rep->notified_egen < egen) {
@@ -1279,11 +1247,8 @@ uint32_t egen;
  * In all cases we simply return 0, and the caller should check the state of the
  * world (generally under mutex protection) to decide what to do next.
  */
-static int __rep_wait(env, timeoutp, full_elect, egen, flags)
-ENV *env;
-db_timeout_t *timeoutp;
-int full_elect;
-uint32_t egen, flags;
+static int __rep_wait(ENV *env, db_timeout_t *timeoutp, int full_elect, uint32_t egen,
+    uint32_t flags)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1335,9 +1300,7 @@ uint32_t egen, flags;
  * we need to make sure that we *never* acquire those mutexes in the
  * opposite order.
  */
-static int __rep_grow_sites(env, nsites)
-ENV *env;
-uint32_t nsites;
+static int __rep_grow_sites(ENV *env, uint32_t nsites)
 {
     REGENV *renv;
     REGINFO *infop;
@@ -1398,12 +1361,8 @@ uint32_t nsites;
  * __rep_send_vote
  *	Send this site's vote for the election.
  */
-static void __rep_send_vote(env, lsnp, nsites, nvotes, pri, tie, egen, data_gen, eid, vtype,
-                            flags) ENV *env;
-DB_LSN *lsnp;
-int eid;
-uint32_t nsites, nvotes, pri;
-uint32_t flags, egen, data_gen, tie, vtype;
+static void __rep_send_vote(ENV *env, DB_LSN *lsnp, uint32_t nsites, uint32_t nvotes, uint32_t pri,
+    uint32_t tie, uint32_t egen, uint32_t data_gen, int eid, uint32_t vtype, uint32_t flags)
 {
     DB_REP *db_rep;
     DBT vote_dbt;

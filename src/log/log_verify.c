@@ -25,9 +25,7 @@ static int __env_init_verify(ENV *, uint32_t, DB_DISTAB *);
 /*
  * PUBLIC: int __log_verify_pp (DB_ENV *, const DB_LOG_VERIFY_CONFIG *);
  */
-int __log_verify_pp(dbenv, lvconfig)
-DB_ENV *dbenv;
-const DB_LOG_VERIFY_CONFIG *lvconfig;
+int __log_verify_pp(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig)
 {
     int lsnrg, ret, timerg;
     DB_THREAD_INFO *ip;
@@ -69,10 +67,7 @@ err:
  * PUBLIC: int __log_verify __P((DB_ENV *, const DB_LOG_VERIFY_CONFIG *,
  * PUBLIC:     DB_THREAD_INFO *));
  */
-int __log_verify(dbenv, lvconfig, ip)
-DB_ENV *dbenv;
-const DB_LOG_VERIFY_CONFIG *lvconfig;
-DB_THREAD_INFO *ip;
+int __log_verify(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig, DB_THREAD_INFO *ip)
 {
 
     uint32_t logcflag, max_fileno;
@@ -331,10 +326,7 @@ err:
 /*
  * __env_init_verify--
  */
-static int __env_init_verify(env, version, dtabp)
-ENV *env;
-uint32_t version;
-DB_DISTAB *dtabp;
+static int __env_init_verify(ENV *env, uint32_t version, DB_DISTAB *dtabp)
 {
     int ret;
 
@@ -392,13 +384,9 @@ err:
  * PUBLIC:     const char *, const char *, time_t, time_t, uint32_t,
  * PUBLIC:     uint32_t, uint32_t, uint32_t, int, int));
  */
-int __log_verify_wrap(env, envhome, cachesize, dbfile, dbname, stime, etime, stfile, stoffset,
-                      efile, eoffset, caf, verbose)
-ENV *env;
-const char *envhome, *dbfile, *dbname;
-time_t stime, etime;
-uint32_t cachesize, stfile, stoffset, efile, eoffset;
-int caf, verbose;
+int __log_verify_wrap(ENV *env, const char *envhome, uint32_t cachesize, const char *dbfile,
+    const char *dbname, time_t stime, time_t etime, uint32_t stfile, uint32_t stoffset,
+    uint32_t efile, uint32_t eoffset, int caf, int verbose)
 {
     DB_LOG_VERIFY_CONFIG cfg;
 

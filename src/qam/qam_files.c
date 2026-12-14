@@ -26,13 +26,8 @@
  * PUBLIC: int __qam_fprobe __P((DBC *, db_pgno_t,
  * PUBLIC:     void *, qam_probe_mode, DB_CACHE_PRIORITY, uint32_t));
  */
-int __qam_fprobe(dbc, pgno, addrp, mode, priority, flags)
-DBC *dbc;
-db_pgno_t pgno;
-void *addrp;
-qam_probe_mode mode;
-DB_CACHE_PRIORITY priority;
-uint32_t flags;
+int __qam_fprobe(DBC *dbc, db_pgno_t pgno, void *addrp, qam_probe_mode mode,
+    DB_CACHE_PRIORITY priority, uint32_t flags)
 {
     DB *dbp;
     DB_MPOOLFILE *mpf;
@@ -372,9 +367,7 @@ err:
  *
  * PUBLIC: int __qam_extent_maxpage (DB *, db_pgno_t *);
  */
-int __qam_extent_maxpage(dbp, maxpagep)
-DB *dbp;
-db_pgno_t *maxpagep;
+int __qam_extent_maxpage(DB *dbp, db_pgno_t *maxpagep)
 {
     ENV *env;
     QUEUE *qp;
@@ -448,9 +441,7 @@ err:
  *
  * PUBLIC: int __qam_fclose (DB *, db_pgno_t);
  */
-int __qam_fclose(dbp, pgnoaddr)
-DB *dbp;
-db_pgno_t pgnoaddr;
+int __qam_fclose(DB *dbp, db_pgno_t pgnoaddr)
 {
     DB_MPOOLFILE *mpf;
     ENV *env;
@@ -495,9 +486,7 @@ done:
  *
  * PUBLIC: int __qam_fremove (DB *, db_pgno_t);
  */
-int __qam_fremove(dbp, pgnoaddr)
-DB *dbp;
-db_pgno_t pgnoaddr;
+int __qam_fremove(DB *dbp, db_pgno_t pgnoaddr)
 {
     DB_MPOOLFILE *mpf;
     ENV *env;
@@ -567,8 +556,7 @@ err:
  *
  * PUBLIC: int __qam_sync (DB *);
  */
-int __qam_sync(dbp)
-DB *dbp;
+int __qam_sync(DB *dbp)
 {
     int ret;
     /*
@@ -590,10 +578,7 @@ DB *dbp;
  * PUBLIC: int __qam_gen_filelist __P((DB *,
  * PUBLIC:      DB_THREAD_INFO *, QUEUE_FILELIST **));
  */
-int __qam_gen_filelist(dbp, ip, filelistp)
-DB *dbp;
-DB_THREAD_INFO *ip;
-QUEUE_FILELIST **filelistp;
+int __qam_gen_filelist(DB *dbp, DB_THREAD_INFO *ip, QUEUE_FILELIST **filelistp)
 {
     DBC *dbc;
     DB_MPOOLFILE *mpf;
@@ -693,10 +678,7 @@ err:
  *
  * PUBLIC: int __qam_extent_names (ENV *, char *, char ***);
  */
-int __qam_extent_names(env, name, namelistp)
-ENV *env;
-char *name;
-char ***namelistp;
+int __qam_extent_names(ENV *env, char *name, char ***namelistp)
 {
     DB *dbp;
     DB_THREAD_INFO *ip;
@@ -767,9 +749,7 @@ done:
  *
  * PUBLIC: void __qam_exid (DB *, uint8_t *, uint32_t);
  */
-void __qam_exid(dbp, fidp, exnum) DB *dbp;
-uint8_t *fidp;
-uint32_t exnum;
+void __qam_exid(DB *dbp, uint8_t *fidp, uint32_t exnum)
 {
     int i;
     uint8_t *p;
@@ -796,11 +776,7 @@ uint32_t exnum;
  *
  * PUBLIC: int __qam_nameop (DB *, DB_TXN *, const char *, qam_name_op);
  */
-int __qam_nameop(dbp, txn, newname, op)
-DB *dbp;
-DB_TXN *txn;
-const char *newname;
-qam_name_op op;
+int __qam_nameop(DB *dbp, DB_TXN *txn, const char *newname, qam_name_op op)
 {
     ENV *env;
     QUEUE *qp;
@@ -954,9 +930,7 @@ err:
  *
  * PUBLIC: int __qam_lsn_reset (DB *, DB_THREAD_INFO *);
  */
-int __qam_lsn_reset(dbp, ip)
-DB *dbp;
-DB_THREAD_INFO *ip;
+int __qam_lsn_reset(DB *dbp, DB_THREAD_INFO *ip)
 {
     QUEUE *qp;
     QUEUE_FILELIST *filelist, *fp;
@@ -986,11 +960,7 @@ DB_THREAD_INFO *ip;
  * PUBLIC: int __qam_backup_extents __P((DB *,
  * PUBLIC:       DB_THREAD_INFO *, const char *, uint32_t));
  */
-int __qam_backup_extents(dbp, ip, target, flags)
-DB *dbp;
-DB_THREAD_INFO *ip;
-const char *target;
-uint32_t flags;
+int __qam_backup_extents(DB *dbp, DB_THREAD_INFO *ip, const char *target, uint32_t flags)
 {
     DB_FH *filep;
     QUEUE *qp;

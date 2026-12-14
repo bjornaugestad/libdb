@@ -20,9 +20,7 @@ static int __memp_trickle(ENV *, int, int *);
  *
  * PUBLIC: int __memp_trickle_pp (DB_ENV *, int, int *);
  */
-int __memp_trickle_pp(dbenv, pct, nwrotep)
-DB_ENV *dbenv;
-int pct, *nwrotep;
+int __memp_trickle_pp(DB_ENV *dbenv, int pct, int *nwrotep)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -42,9 +40,7 @@ int pct, *nwrotep;
  * __memp_trickle --
  *	ENV->memp_trickle.
  */
-static int __memp_trickle(env, pct, nwrotep)
-ENV *env;
-int pct, *nwrotep;
+static int __memp_trickle(ENV *env, int pct, int *nwrotep)
 {
     DB_MPOOL *dbmp;
     MPOOL *c_mp, *mp;

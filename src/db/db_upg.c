@@ -21,10 +21,7 @@
  *
  * PUBLIC: int __db_upgrade_pp (DB *, const char *, uint32_t);
  */
-int __db_upgrade_pp(dbp, fname, flags)
-DB *dbp;
-const char *fname;
-uint32_t flags;
+int __db_upgrade_pp(DB *dbp, const char *fname, uint32_t flags)
 {
 #ifdef HAVE_UPGRADE_SUPPORT
     DB_THREAD_INFO *ip;
@@ -100,10 +97,7 @@ static int __db_set_lastpgno(DB *, char *, DB_FH *);
  *
  * PUBLIC: int __db_upgrade (DB *, const char *, uint32_t);
  */
-int __db_upgrade(dbp, fname, flags)
-DB *dbp;
-const char *fname;
-uint32_t flags;
+int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
 {
     DBMETA *meta;
     DB_FH *fhp;
@@ -370,12 +364,8 @@ err:
  * __db_page_pass --
  *	Walk the pages of the database, upgrading whatever needs it.
  */
-static int __db_page_pass(dbp, real_name, flags, fl, fhp)
-DB *dbp;
-char *real_name;
-uint32_t flags;
-int (*const fl[P_PAGETYPE_MAX])(DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
-DB_FH *fhp;
+static int __db_page_pass(DB *dbp, char *real_name, uint32_t flags,
+    int (*const fl[P_PAGETYPE_MAX])(DB *, char *, uint32_t, DB_FH *, PAGE *, int *), DB_FH *fhp)
 {
     ENV *env;
     PAGE *page;
@@ -428,11 +418,7 @@ DB_FH *fhp;
  *
  * PUBLIC: int __db_lastpgno (DB *, char *, DB_FH *, db_pgno_t *);
  */
-int __db_lastpgno(dbp, real_name, fhp, pgno_lastp)
-DB *dbp;
-char *real_name;
-DB_FH *fhp;
-db_pgno_t *pgno_lastp;
+int __db_lastpgno(DB *dbp, char *real_name, DB_FH *fhp, db_pgno_t *pgno_lastp)
 {
     ENV *env;
     db_pgno_t pgno_last;
@@ -465,10 +451,7 @@ db_pgno_t *pgno_lastp;
  *
  * Code assumes that we do not have checksums/crypto on the page.
  */
-static int __db_set_lastpgno(dbp, real_name, fhp)
-DB *dbp;
-char *real_name;
-DB_FH *fhp;
+static int __db_set_lastpgno(DB *dbp, char *real_name, DB_FH *fhp)
 {
     DBMETA meta;
     ENV *env;

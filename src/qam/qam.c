@@ -34,11 +34,11 @@ static int __qam_getno(DB *, const DBT *, db_recno_t *);
  * PUBLIC: int __qam_position
  * PUBLIC:      (DBC *, db_recno_t *, uint32_t, int *);
  */
-int __qam_position(dbc, recnop, get_mode, exactp)
-DBC *dbc;           /* open cursor */
-db_recno_t *recnop; /* pointer to recno to find */
-uint32_t get_mode;  /* flags to __memp_fget */
-int *exactp;        /* indicate if it was found */
+int __qam_position(
+    DBC *dbc, /* open cursor */
+    db_recno_t *recnop, /* pointer to recno to find */
+    uint32_t get_mode, /* flags to __memp_fget */
+    int *exactp) /* indicate if it was found */
 {
     DB *dbp;
     QAMDATA *qp;
@@ -93,12 +93,7 @@ int *exactp;        /* indicate if it was found */
  * PUBLIC: int __qam_pitem
  * PUBLIC:    (DBC *,  QPAGE *, uint32_t, db_recno_t, DBT *);
  */
-int __qam_pitem(dbc, pagep, indx, recno, data)
-DBC *dbc;
-QPAGE *pagep;
-uint32_t indx;
-db_recno_t recno;
-DBT *data;
+int __qam_pitem(DBC *dbc, QPAGE *pagep, uint32_t indx, db_recno_t recno, DBT *data)
 {
     DB *dbp;
     DBT olddata, pdata, *datap;
@@ -206,11 +201,7 @@ err:
  *	Cursor put for queued access method.
  *	BEFORE and AFTER cannot be specified.
  */
-static int __qamc_put(dbc, key, data, flags, pgnop)
-DBC *dbc;
-DBT *key, *data;
-uint32_t flags;
-db_pgno_t *pgnop;
+static int __qamc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
 {
     DB *dbp;
     DB_MPOOLFILE *mpf;
@@ -347,9 +338,7 @@ done:
  *
  * PUBLIC: int __qam_append (DBC *, DBT *, DBT *);
  */
-int __qam_append(dbc, key, data)
-DBC *dbc;
-DBT *key, *data;
+int __qam_append(DBC *dbc, DBT *key, DBT *data)
 {
     DB *dbp;
     DB_LOCK lock;
@@ -480,9 +469,7 @@ err: /* Release the meta page. */
  * __qamc_del --
  *	Qam cursor->am_del function
  */
-static int __qamc_del(dbc, flags)
-DBC *dbc;
-uint32_t flags;
+static int __qamc_del(DBC *dbc, uint32_t flags)
 {
     DB *dbp;
     DBT data;
@@ -590,11 +577,7 @@ err:
  * __qamc_get --
  *	Queue DBC->get function.
  */
-static int __qamc_get(dbc, key, data, flags, pgnop)
-DBC *dbc;
-DBT *key, *data;
-uint32_t flags;
-db_pgno_t *pgnop;
+static int __qamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
 {
     DB *dbp;
     DBC *dbcdup;
@@ -1137,10 +1120,7 @@ err:
  * __qam_consume -- try to reset the head of the queue.
  *
  */
-static int __qam_consume(dbc, meta, first)
-DBC *dbc;
-QMETA *meta;
-db_recno_t first;
+static int __qam_consume(DBC *dbc, QMETA *meta, db_recno_t first)
 {
     DB *dbp;
     DB_LOCK lock, save_lock;
@@ -1299,10 +1279,7 @@ err:
     return (ret);
 }
 
-static int __qam_bulk(dbc, data, flags)
-DBC *dbc;
-DBT *data;
-uint32_t flags;
+static int __qam_bulk(DBC *dbc, DBT *data, uint32_t flags)
 {
     DB *dbp;
     DB_LOCK rlock;
@@ -1467,10 +1444,7 @@ done: /* Release the meta page. */
  * __qamc_close --
  *	Close down the cursor from a single use.
  */
-static int __qamc_close(dbc, root_pgno, rmroot)
-DBC *dbc;
-db_pgno_t root_pgno;
-int *rmroot;
+static int __qamc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
 {
     QUEUE_CURSOR *cp;
     int ret;
@@ -1499,8 +1473,7 @@ int *rmroot;
  *
  * PUBLIC: int __qamc_dup (DBC *, DBC *);
  */
-int __qamc_dup(orig_dbc, new_dbc)
-DBC *orig_dbc, *new_dbc;
+int __qamc_dup(DBC *orig_dbc, DBC *new_dbc)
 {
     QUEUE_CURSOR *orig, *new;
 
@@ -1517,8 +1490,7 @@ DBC *orig_dbc, *new_dbc;
  *
  * PUBLIC: int __qamc_init (DBC *);
  */
-int __qamc_init(dbc)
-DBC *dbc;
+int __qamc_init(DBC *dbc)
 {
     DB *dbp;
     QUEUE_CURSOR *cp;
@@ -1558,8 +1530,7 @@ DBC *dbc;
  * __qamc_destroy --
  *	Close a single cursor -- internal version.
  */
-static int __qamc_destroy(dbc)
-DBC *dbc;
+static int __qamc_destroy(DBC *dbc)
 {
     /* Discard the structures. */
     __os_free(dbc->env, dbc->internal);
@@ -1571,10 +1542,7 @@ DBC *dbc;
  * __qam_getno --
  *	Check the user's record number.
  */
-static int __qam_getno(dbp, key, rep)
-DB *dbp;
-const DBT *key;
-db_recno_t *rep;
+static int __qam_getno(DB *dbp, const DBT *key, db_recno_t *rep)
 {
     /* If passed an empty DBT from Java, key->data may be NULL */
     if (key->size != sizeof(db_recno_t)) {
@@ -1595,9 +1563,7 @@ db_recno_t *rep;
  *
  * PUBLIC: int __qam_truncate (DBC *, uint32_t *);
  */
-int __qam_truncate(dbc, countp)
-DBC *dbc;
-uint32_t *countp;
+int __qam_truncate(DBC *dbc, uint32_t *countp)
 {
     DB *dbp;
     DB_MPOOLFILE *mpf;
@@ -1651,10 +1617,7 @@ err:
  *
  * PUBLIC: int __qam_delete (DBC *,  DBT *, uint32_t);
  */
-int __qam_delete(dbc, key, flags)
-DBC *dbc;
-DBT *key;
-uint32_t flags;
+int __qam_delete(DBC *dbc, DBT *key, uint32_t flags)
 {
     QUEUE_CURSOR *cp;
     int ret;

@@ -33,11 +33,7 @@ static int __qam_adjust_first(DB *, DBC *, QMETA *, db_recno_t);
         goto out;                                                                                  \
     }
 
-static int __qam_adjust_first(file_dbp, dbc, meta, recno)
-DB *file_dbp;
-DBC *dbc;
-QMETA *meta;
-db_recno_t recno;
+static int __qam_adjust_first(DB *file_dbp, DBC *dbc, QMETA *meta, db_recno_t recno)
 {
     QUEUE_CURSOR *cp;
     uint32_t rec_ext;
@@ -76,12 +72,7 @@ out:
  * PUBLIC: int __qam_incfirst_recover
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __qam_incfirst_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __qam_incfirst_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __qam_incfirst_args *argp;
     DB_THREAD_INFO *ip;
@@ -167,12 +158,7 @@ out:
  * PUBLIC: int __qam_mvptr_recover
  * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __qam_mvptr_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __qam_mvptr_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __qam_mvptr_args *argp;
     DB_THREAD_INFO *ip;
@@ -293,12 +279,7 @@ out:
  * PUBLIC: int __qam_del_recover
  * PUBLIC:      (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __qam_del_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __qam_del_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __qam_del_args *argp;
     DB_THREAD_INFO *ip;
@@ -409,12 +390,7 @@ out:
  * PUBLIC: int __qam_delext_recover
  * PUBLIC:      (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __qam_delext_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __qam_delext_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __qam_delext_args *argp;
     DB_THREAD_INFO *ip;
@@ -529,12 +505,7 @@ out:
  * PUBLIC: int __qam_add_recover
  * PUBLIC:      (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __qam_add_recover(env, dbtp, lsnp, op, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops op;
-void *info;
+int __qam_add_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __qam_add_args *argp;
     DB_THREAD_INFO *ip;

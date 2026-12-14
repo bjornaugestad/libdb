@@ -25,10 +25,7 @@ static int __usermem(ENV *, char ***);
  *
  * PUBLIC: int __log_archive_pp (DB_ENV *, char **[], uint32_t);
  */
-int __log_archive_pp(dbenv, listp, flags)
-DB_ENV *dbenv;
-char ***listp;
-uint32_t flags;
+int __log_archive_pp(DB_ENV *dbenv, char ***listp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -61,10 +58,7 @@ uint32_t flags;
  *	ENV->log_archive.  Internal.
  * PUBLIC: int __log_archive (ENV *, char **[], uint32_t);
  */
-int __log_archive(env, listp, flags)
-ENV *env;
-char ***listp;
-uint32_t flags;
+int __log_archive(ENV *env, char ***listp, uint32_t flags)
 {
     DBT rec;
     DB_LOG *dblp;
@@ -260,10 +254,7 @@ err:
  *
  * PUBLIC: int __log_get_stable_lsn (ENV *, DB_LSN *, int);
  */
-int __log_get_stable_lsn(env, stable_lsn, group_wide)
-ENV *env;
-DB_LSN *stable_lsn;
-int group_wide;
+int __log_get_stable_lsn(ENV *env, DB_LSN *stable_lsn, int group_wide)
 {
     DBT rec;
     DB_LOGC *logc;
@@ -334,7 +325,7 @@ err:
  *
  * PUBLIC: void __log_autoremove (ENV *);
  */
-void __log_autoremove(env) ENV *env;
+void __log_autoremove(ENV *env)
 {
     int ret;
     char **begin, **list;
@@ -363,9 +354,7 @@ void __log_autoremove(env) ENV *env;
  * __build_data --
  *	Build a list of datafiles for return.
  */
-static int __build_data(env, pref, listp)
-ENV *env;
-char *pref, ***listp;
+static int __build_data(ENV *env, char *pref, char ***listp)
 {
     DBT rec;
     DB_LOGC *logc;
@@ -532,9 +521,7 @@ err1:
  * __absname --
  *	Return an absolute path name for the file.
  */
-static int __absname(env, pref, name, newnamep)
-ENV *env;
-char *pref, *name, **newnamep;
+static int __absname(ENV *env, char *pref, char *name, char **newnamep)
 {
     size_t l_pref, l_name;
     int isabspath, ret;
@@ -565,9 +552,7 @@ char *pref, *name, **newnamep;
  *	Create a single chunk of memory that holds the returned information.
  *	If the user has their own malloc routine, use it.
  */
-static int __usermem(env, listp)
-ENV *env;
-char ***listp;
+static int __usermem(ENV *env, char ***listp)
 {
     size_t len;
     int ret;
@@ -603,7 +588,7 @@ char ***listp;
     return (0);
 }
 
-static int __cmpfunc(p1, p2) const void *p1, *p2;
+static int __cmpfunc(const void *p1, const void *p2)
 {
     return (strcmp(*((char *const *)p1), *((char *const *)p2)));
 }

@@ -22,11 +22,7 @@
  * PUBLIC: int __lock_set_timeout __P((ENV *,
  * PUBLIC:      DB_LOCKER *, db_timeout_t, uint32_t));
  */
-int __lock_set_timeout(env, locker, timeout, op)
-ENV *env;
-DB_LOCKER *locker;
-db_timeout_t timeout;
-uint32_t op;
+int __lock_set_timeout(ENV *env, DB_LOCKER *locker, db_timeout_t timeout, uint32_t op)
 {
     int ret;
 
@@ -49,11 +45,7 @@ uint32_t op;
  * PUBLIC: int __lock_set_timeout_internal
  * PUBLIC:     (ENV *, DB_LOCKER *, db_timeout_t, uint32_t);
  */
-int __lock_set_timeout_internal(env, sh_locker, timeout, op)
-ENV *env;
-DB_LOCKER *sh_locker;
-db_timeout_t timeout;
-uint32_t op;
+int __lock_set_timeout_internal(ENV *env, DB_LOCKER *sh_locker, db_timeout_t timeout, uint32_t op)
 {
     DB_LOCKREGION *region;
     region = env->lk_handle->reginfo.primary;
@@ -88,9 +80,7 @@ uint32_t op;
  *
  * PUBLIC: int __lock_inherit_timeout (ENV *, DB_LOCKER *, DB_LOCKER *);
  */
-int __lock_inherit_timeout(env, parent, locker)
-ENV *env;
-DB_LOCKER *parent, *locker;
+int __lock_inherit_timeout(ENV *env, DB_LOCKER *parent, DB_LOCKER *locker)
 {
     int ret;
 

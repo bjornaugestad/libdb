@@ -26,14 +26,8 @@ static int __qam_init_meta(DB *, QMETA *);
  * PUBLIC: int __qam_open __P((DB *, DB_THREAD_INFO *,
  * PUBLIC:     DB_TXN *, const char *, db_pgno_t, int, uint32_t));
  */
-int __qam_open(dbp, ip, txn, name, base_pgno, mode, flags)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-const char *name;
-db_pgno_t base_pgno;
-int mode;
-uint32_t flags;
+int __qam_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pgno_t base_pgno,
+    int mode, uint32_t flags)
 {
     DBC *dbc;
     DB_MPOOLFILE *mpf;
@@ -134,9 +128,7 @@ err:
  *
  * PUBLIC: int __qam_set_ext_data (DB*, const char *);
  */
-int __qam_set_ext_data(dbp, name)
-DB *dbp;
-const char *name;
+int __qam_set_ext_data(DB *dbp, const char *name)
 {
     QUEUE *t;
     int ret;
@@ -165,10 +157,7 @@ const char *name;
  *
  * PUBLIC: int __qam_metachk (DB *, const char *, QMETA *);
  */
-int __qam_metachk(dbp, name, qmeta)
-DB *dbp;
-const char *name;
-QMETA *qmeta;
+int __qam_metachk(DB *dbp, const char *name, QMETA *qmeta)
 {
     ENV *env;
     uint32_t vers;
@@ -227,9 +216,7 @@ QMETA *qmeta;
  * __qam_init_meta --
  *	Initialize the meta-data for a Queue database.
  */
-static int __qam_init_meta(dbp, meta)
-DB *dbp;
-QMETA *meta;
+static int __qam_init_meta(DB *dbp, QMETA *meta)
 {
     ENV *env;
     QUEUE *t;
@@ -279,12 +266,7 @@ QMETA *meta;
  * PUBLIC: int __qam_new_file __P((DB *,
  * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DB_FH *, const char *));
  */
-int __qam_new_file(dbp, ip, txn, fhp, name)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-DB_FH *fhp;
-const char *name;
+int __qam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
 {
     DBT pdbt;
     DB_MPOOLFILE *mpf;

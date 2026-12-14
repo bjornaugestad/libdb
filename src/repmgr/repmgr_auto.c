@@ -17,9 +17,7 @@ DB_LOG_RECSPEC __repmgr_member_desc[] = {
 /*
  * PUBLIC: int __repmgr_init_recover (ENV *, DB_DISTAB *);
  */
-int __repmgr_init_recover(env, dtabp)
-ENV *env;
-DB_DISTAB *dtabp;
+int __repmgr_init_recover(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
 

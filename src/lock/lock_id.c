@@ -46,9 +46,7 @@ static int __lock_locker_mutex_reuse()
  *
  * PUBLIC: int __lock_id_pp (DB_ENV *, uint32_t *);
  */
-int __lock_id_pp(dbenv, idp)
-DB_ENV *dbenv;
-uint32_t *idp;
+int __lock_id_pp(DB_ENV *dbenv, uint32_t *idp)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -70,10 +68,7 @@ uint32_t *idp;
  *
  * PUBLIC: int  __lock_id (ENV *, uint32_t *, DB_LOCKER **);
  */
-int __lock_id(env, idp, lkp)
-ENV *env;
-uint32_t *idp;
-DB_LOCKER **lkp;
+int __lock_id(ENV *env, uint32_t *idp, DB_LOCKER **lkp)
 {
     DB_LOCKER *lk;
     DB_LOCKREGION *region;
@@ -183,9 +178,7 @@ err:
  *	Set the thread_id in an existing locker.
  * PUBLIC: void __lock_set_thread_id (void *, pid_t, db_threadid_t);
  */
-void __lock_set_thread_id(lref_arg, pid, tid) void *lref_arg;
-pid_t pid;
-db_threadid_t tid;
+void __lock_set_thread_id(void *lref_arg, pid_t pid, db_threadid_t tid)
 {
     DB_LOCKER *lref;
 
@@ -200,9 +193,7 @@ db_threadid_t tid;
  *
  * PUBLIC: int __lock_id_free_pp (DB_ENV *, uint32_t);
  */
-int __lock_id_free_pp(dbenv, id)
-DB_ENV *dbenv;
-uint32_t id;
+int __lock_id_free_pp(DB_ENV *dbenv, uint32_t id)
 {
     DB_LOCKER *sh_locker;
     DB_LOCKREGION *region;
@@ -252,9 +243,7 @@ err:
  *
  * PUBLIC: int  __lock_id_free (ENV *, DB_LOCKER *);
  */
-int __lock_id_free(env, sh_locker)
-ENV *env;
-DB_LOCKER *sh_locker;
+int __lock_id_free(ENV *env, DB_LOCKER *sh_locker)
 {
     DB_LOCKREGION *region;
     DB_LOCKTAB *lt;
@@ -285,9 +274,7 @@ err:
  *
  * PUBLIC: int __lock_id_set (ENV *, uint32_t, uint32_t);
  */
-int __lock_id_set(env, cur_id, max_id)
-ENV *env;
-uint32_t cur_id, max_id;
+int __lock_id_set(ENV *env, uint32_t cur_id, uint32_t max_id)
 {
     DB_LOCKREGION *region;
     DB_LOCKTAB *lt;
@@ -315,11 +302,7 @@ uint32_t cur_id, max_id;
  * PUBLIC: int __lock_getlocker_int __P((DB_LOCKTAB *,
  * PUBLIC:     uint32_t, int, DB_LOCKER **));
  */
-int __lock_getlocker(lt, locker, create, retp)
-DB_LOCKTAB *lt;
-uint32_t locker;
-int create;
-DB_LOCKER **retp;
+int __lock_getlocker(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER **retp)
 {
     DB_LOCKREGION *region;
     ENV *env;
@@ -393,8 +376,7 @@ DB_LOCKER **retp;
  *
  * PUBLIC: uint32_t __lock_nlockers (DB_LOCKREGION *);
  */
-uint32_t __lock_nlockers(region)
-DB_LOCKREGION *region;
+uint32_t __lock_nlockers(DB_LOCKREGION *region)
 {
     uint32_t n, s;
 
@@ -415,8 +397,7 @@ DB_LOCKREGION *region;
  *
  * PUBLIC: uint32_t __lock_maxnlockers (DB_LOCKREGION *);
  */
-uint32_t __lock_maxnlockers(region)
-DB_LOCKREGION *region;
+uint32_t __lock_maxnlockers(DB_LOCKREGION *region)
 {
     uint32_t n, s;
 
@@ -425,11 +406,7 @@ DB_LOCKREGION *region;
     return (n);
 }
 
-int __lock_getlocker_int(lt, locker, create, retp)
-DB_LOCKTAB *lt;
-uint32_t locker;
-int create;
-DB_LOCKER **retp;
+int __lock_getlocker_int(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER **retp)
 {
     DB_LOCKER *sh_locker;
     DB_LOCKERSTRIPE *ls;
@@ -656,9 +633,7 @@ DB_LOCKER **retp;
  * PUBLIC: int __lock_addfamilylocker __P((ENV *,
  * PUBLIC:     uint32_t, uint32_t, uint32_t));
  */
-int __lock_addfamilylocker(env, pid, id, is_family)
-ENV *env;
-uint32_t pid, id, is_family;
+int __lock_addfamilylocker(ENV *env, uint32_t pid, uint32_t id, uint32_t is_family)
 {
     DB_LOCKER *lockerp, *mlockerp;
     DB_LOCKREGION *region;
@@ -720,11 +695,8 @@ err:
  *      Common code for deleting a locker; must be called with the
  *	locker bucket locked.
  */
-static int __lock_freelocker_int(lt, region, sh_locker, reallyfree)
-DB_LOCKTAB *lt;
-DB_LOCKREGION *region;
-DB_LOCKER *sh_locker;
-int reallyfree;
+static int __lock_freelocker_int(DB_LOCKTAB *lt, DB_LOCKREGION *region, DB_LOCKER *sh_locker,
+    int reallyfree)
 {
     DB_LOCKERSTRIPE *ls;
     ENV *env;
@@ -868,8 +840,7 @@ int reallyfree;
  *
  * PUBLIC: int __lock_sireap_lockers (ENV *);
  */
-int __lock_sireap_lockers(env)
-ENV *env;
+int __lock_sireap_lockers(ENV *env)
 {
     DB_LOCKER *sh_locker, *next_locker;
     DB_LOCKREGION *region;
@@ -921,9 +892,7 @@ ENV *env;
  *
  * PUBLIC: int __lock_freelocker  (DB_LOCKTAB *, DB_LOCKER *);
  */
-int __lock_freelocker(lt, sh_locker)
-DB_LOCKTAB *lt;
-DB_LOCKER *sh_locker;
+int __lock_freelocker(DB_LOCKTAB *lt, DB_LOCKER *sh_locker)
 {
     DB_LOCKREGION *region;
     ENV *env;
@@ -979,9 +948,7 @@ DB_LOCKER *sh_locker;
  *
  * PUBLIC: int __lock_familyremove  (DB_LOCKTAB *, DB_LOCKER *);
  */
-int __lock_familyremove(lt, sh_locker)
-DB_LOCKTAB *lt;
-DB_LOCKER *sh_locker;
+int __lock_familyremove(DB_LOCKTAB *lt, DB_LOCKER *sh_locker)
 {
     DB_LOCKREGION *region;
     ENV *env;

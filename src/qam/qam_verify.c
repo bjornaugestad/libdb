@@ -21,12 +21,7 @@
  * PUBLIC: int __qam_vrfy_meta __P((DB *, VRFY_DBINFO *, QMETA *,
  * PUBLIC:     db_pgno_t, uint32_t));
  */
-int __qam_vrfy_meta(dbp, vdp, meta, pgno, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-QMETA *meta;
-db_pgno_t pgno;
-uint32_t flags;
+int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint32_t flags)
 {
     ENV *env;
     QUEUE *qp;
@@ -203,10 +198,7 @@ err:
  *
  * PUBLIC: int __qam_meta2pgset (DB *, VRFY_DBINFO *, DB *);
  */
-int __qam_meta2pgset(dbp, vdp, pgset)
-DB *dbp;
-VRFY_DBINFO *vdp;
-DB *pgset;
+int __qam_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, DB *pgset)
 {
     DBC *dbc;
     PAGE *h;
@@ -307,12 +299,7 @@ err:
  * PUBLIC: int __qam_vrfy_data __P((DB *, VRFY_DBINFO *, QPAGE *,
  * PUBLIC:     db_pgno_t, uint32_t));
  */
-int __qam_vrfy_data(dbp, vdp, h, pgno, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-QPAGE *h;
-db_pgno_t pgno;
-uint32_t flags;
+int __qam_vrfy_data(DB *dbp, VRFY_DBINFO *vdp, QPAGE *h, db_pgno_t pgno, uint32_t flags)
 {
     DB fakedb;
     struct __queue fakeq;
@@ -358,10 +345,7 @@ uint32_t flags;
  *
  * PUBLIC: int __qam_vrfy_structure (DB *, VRFY_DBINFO *, uint32_t);
  */
-int __qam_vrfy_structure(dbp, vdp, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-uint32_t flags;
+int __qam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
 {
     VRFY_PAGEINFO *pip;
     db_pgno_t i;
@@ -416,12 +400,8 @@ err:
  * PUBLIC: int __qam_vrfy_walkqueue __P((DB *, VRFY_DBINFO *, void *,
  * PUBLIC:    int (*)(void *, const void *), uint32_t));
  */
-int __qam_vrfy_walkqueue(dbp, vdp, handle, callback, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-void *handle;
-int (*callback)(void *, const void *);
-uint32_t flags;
+int __qam_vrfy_walkqueue(DB *dbp, VRFY_DBINFO *vdp, void *handle,
+    int (*callback)(void *, const void *), uint32_t flags)
 {
     DBC *dbc;
     ENV *env;
@@ -626,14 +606,8 @@ err1:
  * PUBLIC: int __qam_salvage __P((DB *, VRFY_DBINFO *, db_pgno_t, PAGE *,
  * PUBLIC:     void *, int (*)(void *, const void *), uint32_t));
  */
-int __qam_salvage(dbp, vdp, pgno, h, handle, callback, flags)
-DB *dbp;
-VRFY_DBINFO *vdp;
-db_pgno_t pgno;
-PAGE *h;
-void *handle;
-int (*callback)(void *, const void *);
-uint32_t flags;
+int __qam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *handle,
+    int (*callback)(void *, const void *), uint32_t flags)
 {
     DBT dbt, key;
     QAMDATA *qp, *qep;

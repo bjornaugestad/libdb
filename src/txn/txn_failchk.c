@@ -17,8 +17,7 @@
  *
  * PUBLIC: int __txn_failchk (ENV *);
  */
-int __txn_failchk(env)
-ENV *env;
+int __txn_failchk(ENV *env)
 {
     DB_ENV *dbenv;
     DB_TXN *ktxn, *txn;

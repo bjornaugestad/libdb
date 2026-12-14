@@ -17,11 +17,7 @@
  * PUBLIC: int __os_openhandle
  * PUBLIC:     (ENV *, const char *, int, int, DB_FH **);
  */
-int __os_openhandle(env, name, flags, mode, fhpp)
-ENV *env;
-const char *name;
-int flags, mode;
-DB_FH **fhpp;
+int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhpp)
 {
     DB_FH *fhp;
     u_int nrepeat, retries;
@@ -134,9 +130,7 @@ err:
  *
  * PUBLIC: int __os_closehandle (ENV *, DB_FH *);
  */
-int __os_closehandle(env, fhp)
-ENV *env;
-DB_FH *fhp;
+int __os_closehandle(ENV *env, DB_FH *fhp)
 {
     DB_ENV *dbenv;
     int ret;

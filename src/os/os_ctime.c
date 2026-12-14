@@ -16,8 +16,7 @@
  *
  * PUBLIC: char *__os_ctime (const time_t *, char *);
  */
-char *__os_ctime(tod, time_buf) const time_t *tod;
-char *time_buf;
+char *__os_ctime(const time_t *tod, char *time_buf)
 {
     time_buf[CTIME_BUFLEN - 1] = '\0';
 

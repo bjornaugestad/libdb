@@ -20,9 +20,7 @@
  *
  * PUBLIC: void __os_gettime (ENV *, db_timespec *, int);
  */
-void __os_gettime(env, tp, monotonic) ENV *env;
-db_timespec *tp;
-int monotonic;
+void __os_gettime(ENV *env, db_timespec *tp, int monotonic)
 {
     const char *sc;
     int ret;

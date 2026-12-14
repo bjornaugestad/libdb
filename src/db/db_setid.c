@@ -20,10 +20,7 @@
  *
  * PUBLIC: int __env_fileid_reset_pp (DB_ENV *, const char *, uint32_t);
  */
-int __env_fileid_reset_pp(dbenv, name, flags)
-DB_ENV *dbenv;
-const char *name;
-uint32_t flags;
+int __env_fileid_reset_pp(DB_ENV *dbenv, const char *name, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -54,11 +51,7 @@ uint32_t flags;
  * PUBLIC: int __env_fileid_reset
  * PUBLIC:	 (ENV *, DB_THREAD_INFO *, const char *, int);
  */
-int __env_fileid_reset(env, ip, name, encrypted)
-ENV *env;
-DB_THREAD_INFO *ip;
-const char *name;
-int encrypted;
+int __env_fileid_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encrypted)
 {
     DB *dbp;
     DBC *dbcp;

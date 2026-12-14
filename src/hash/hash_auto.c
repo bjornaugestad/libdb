@@ -150,9 +150,7 @@ DB_LOG_RECSPEC __ham_chgpg_desc[] = {
 /*
  * PUBLIC: int __ham_init_recover (ENV *, DB_DISTAB *);
  */
-int __ham_init_recover(env, dtabp)
-ENV *env;
-DB_DISTAB *dtabp;
+int __ham_init_recover(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
 

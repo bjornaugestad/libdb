@@ -318,8 +318,7 @@ int TestDbHotBackupQueueDB(CuTest *ct)
     return (0);
 }
 
-static int setup_test(envconf)
-ENV_CONF_T envconf;
+static int setup_test(ENV_CONF_T envconf)
 {
     char path[1024];
     int i, ret;
@@ -358,10 +357,7 @@ ENV_CONF_T envconf;
     return (0);
 }
 
-static int open_dbp(dbenvp, dbpp, envconf)
-DB_ENV **dbenvp;
-DB **dbpp;
-ENV_CONF_T envconf;
+static int open_dbp(DB_ENV **dbenvp, DB **dbpp, ENV_CONF_T envconf)
 {
     DB_ENV *dbenv;
     DB *dbp;
@@ -488,9 +484,7 @@ ENV_CONF_T envconf;
     return (0);
 }
 
-static int store_records(dbp, envconf)
-DB *dbp;
-ENV_CONF_T envconf;
+static int store_records(DB *dbp, ENV_CONF_T envconf)
 {
     DBT key, data;
     int i, ret;
@@ -519,9 +513,7 @@ ENV_CONF_T envconf;
     return (ret);
 }
 
-static int cleanup_test(dbenv, dbp)
-DB_ENV *dbenv;
-DB *dbp;
+static int cleanup_test(DB_ENV *dbenv, DB *dbp)
 {
     int ret, t_ret;
 
@@ -548,11 +540,7 @@ DB *dbp;
  *	uint32_t flags: hotbackup flags
  *	int has_callback: 0 if not use callback, 1 otherwise
 */
-static int backup_env(ct, dbenv, flags, has_callback)
-CuTest *ct;
-DB_ENV *dbenv;
-uint32_t flags;
-int has_callback;
+static int backup_env(CuTest *ct, DB_ENV *dbenv, uint32_t flags, int has_callback)
 {
     if (has_callback != 0) {
         CuAssert(ct, "DB_ENV->set_backup_callbacks",
@@ -571,12 +559,7 @@ int has_callback;
  * 	int has_callback: 0 if not use callback, 1 otherwise
 */
 
-static int backup_db(ct, dbenv, dname, flags, has_callback)
-CuTest *ct;
-DB_ENV *dbenv;
-const char *dname;
-uint32_t flags;
-int has_callback;
+static int backup_db(CuTest *ct, DB_ENV *dbenv, const char *dname, uint32_t flags, int has_callback)
 {
     if (has_callback != 0) {
         CuAssert(ct, "DB_ENV->set_backup_callbacks",
@@ -586,8 +569,7 @@ int has_callback;
     return (0);
 }
 
-static int verify_db(envconf)
-ENV_CONF_T envconf;
+static int verify_db(ENV_CONF_T envconf)
 {
     char buf1[100], buf2[100], path1[100], path2[100], pfx[10];
     char **names1, **names2;
@@ -654,8 +636,7 @@ ENV_CONF_T envconf;
     return (ret);
 }
 
-static int verify_log(envconf)
-ENV_CONF_T envconf;
+static int verify_log(ENV_CONF_T envconf)
 {
     char buf1[100], buf2[100], lg1[100], lg2[100], pfx[10];
     char **names1, **names2;
@@ -711,8 +692,7 @@ ENV_CONF_T envconf;
     return (ret);
 }
 
-static int verify_dbconfig(envconf)
-ENV_CONF_T envconf;
+static int verify_dbconfig(ENV_CONF_T envconf)
 {
     char *path1, *path2;
     int ret;
@@ -753,11 +733,7 @@ err:
     return (ret);
 }
 
-int backup_open(dbenv, dbname, target, handle)
-DB_ENV *dbenv;
-const char *dbname;
-const char *target;
-void **handle;
+int backup_open(DB_ENV *dbenv, const char *dbname, const char *target, void **handle)
 {
     DB_FH *fp;
     const char *t_target;
@@ -783,11 +759,8 @@ void **handle;
     return (ret);
 }
 
-int backup_write(dbenv, gigs, offset, size, buf, handle)
-DB_ENV *dbenv;
-uint32_t gigs, offset, size;
-uint8_t *buf;
-void *handle;
+int backup_write(DB_ENV *dbenv, uint32_t gigs, uint32_t offset, uint32_t size, uint8_t *buf,
+    void *handle)
 {
     DB_FH *fp;
     size_t nw;
@@ -807,10 +780,7 @@ void *handle;
     return (ret);
 }
 
-int backup_close(dbenv, dbname, handle)
-DB_ENV *dbenv;
-const char *dbname;
-void *handle;
+int backup_close(DB_ENV *dbenv, const char *dbname, void *handle)
 {
     DB_FH *fp;
     int ret;
@@ -823,8 +793,7 @@ void *handle;
     return (ret);
 }
 
-static int make_dbconfig(envconf)
-ENV_CONF_T envconf;
+static int make_dbconfig(ENV_CONF_T envconf)
 {
     const char *path = "TESTDIR/DB_CONFIG";
     char str[1024];
@@ -853,8 +822,7 @@ ENV_CONF_T envconf;
     return (0);
 }
 
-static int cmp_files(name1, name2) const char *name1;
-const char *name2;
+static int cmp_files(const char *name1, const char *name2)
 {
     DB_FH *fhp1, *fhp2;
     void *buf1, *buf2;

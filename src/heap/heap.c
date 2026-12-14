@@ -88,8 +88,7 @@ static int __heapc_split(DBC *, DBT *, DBT *, int);
  *
  * PUBLIC: int __heapc_init (DBC *);
  */
-int __heapc_init(dbc)
-DBC *dbc;
+int __heapc_init(DBC *dbc)
 {
     ENV *env;
     int ret;
@@ -120,10 +119,7 @@ DBC *dbc;
     return (0);
 }
 
-static int __heap_bulk(dbc, data, flags)
-DBC *dbc;
-DBT *data;
-uint32_t flags;
+static int __heap_bulk(DBC *dbc, DBT *data, uint32_t flags)
 {
     DB *dbp;
     DB_HEAP_RID prev_rid, rid;
@@ -281,10 +277,7 @@ next_pg:
     return (0);
 }
 
-static int __heapc_close(dbc, root_pgno, rmroot)
-DBC *dbc;
-db_pgno_t root_pgno;
-int *rmroot;
+static int __heapc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
 {
     DB_MPOOLFILE *mpf;
     HEAP_CURSOR *cp;
@@ -303,9 +296,7 @@ int *rmroot;
     return (ret);
 }
 
-static int __heapc_del(dbc, flags)
-DBC *dbc;
-uint32_t flags;
+static int __heapc_del(DBC *dbc, uint32_t flags)
 {
     DB *dbp;
     DB_HEAP_RID next_rid, orig_rid;
@@ -432,10 +423,7 @@ err:
  * PUBLIC: int __heap_ditem
  * PUBLIC:   (DBC *, PAGE *, uint32_t, uint32_t);
  */
-int __heap_ditem(dbc, pagep, indx, nbytes)
-DBC *dbc;
-PAGE *pagep;
-uint32_t indx, nbytes;
+int __heap_ditem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
 {
     DB *dbp;
     db_indx_t first, i, max, off, *offtbl, span;
@@ -490,8 +478,7 @@ uint32_t indx, nbytes;
     return (0);
 }
 
-static int __heapc_destroy(dbc)
-DBC *dbc;
+static int __heapc_destroy(DBC *dbc)
 {
     HEAP_CURSOR *cp;
 
@@ -506,12 +493,7 @@ DBC *dbc;
  * __heapc_get --
  *	Get using a cursor (heap).
  */
-static int __heapc_get(dbc, key, data, flags, pgnop)
-DBC *dbc;
-DBT *key;
-DBT *data;
-uint32_t flags;
-db_pgno_t *pgnop;
+static int __heapc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
 {
     DB *dbp;
     DB_HEAP_RID rid;
@@ -926,10 +908,7 @@ err:
  *	 Move data from a too-full page to a new page.  The old data page must
  *	 be write locked before calling this method.
  */
-static int __heapc_reloc_partial(dbc, key, data)
-DBC *dbc;
-DBT *key;
-DBT *data;
+static int __heapc_reloc_partial(DBC *dbc, DBT *key, DBT *data)
 {
     DB *dbp;
     DBT hdr_dbt, log_dbt, t_data, t_key;
@@ -1310,10 +1289,7 @@ err:
  *	 Move data from a too-full page to a new page.  The old data page must
  *	 be write locked before calling this method.
  */
-static int __heapc_reloc(dbc, key, data)
-DBC *dbc;
-DBT *key;
-DBT *data;
+static int __heapc_reloc(DBC *dbc, DBT *key, DBT *data)
 {
     DB *dbp;
     DBT hdr_dbt, log_dbt, t_data, t_key;
@@ -1516,12 +1492,7 @@ err:
  * Put using a cursor.  If the given key exists, update the associated data.  If
  * the given key does not exsist, return an error.
  */
-static int __heapc_put(dbc, key, data, flags, pgnop)
-DBC *dbc;
-DBT *key;
-DBT *data;
-uint32_t flags;
-db_pgno_t *pgnop;
+static int __heapc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
 {
     DB *dbp;
     DBT hdr_dbt, log_dbt, new_data;
@@ -1722,10 +1693,7 @@ err:
  *	Return a page with sufficient free space.  The page will be write locked
  *	and marked dirty.
  */
-static int __heap_getpage(dbc, size, avail)
-DBC *dbc;
-uint32_t size;
-uint8_t *avail;
+static int __heap_getpage(DBC *dbc, uint32_t size, uint8_t *avail)
 {
     DB *dbp;
     DBMETA *meta;
@@ -2078,9 +2046,7 @@ err:
  * PUBLIC: int __heap_append
  * PUBLIC:     (DBC *, DBT *, DBT *);
  */
-int __heap_append(dbc, key, data)
-DBC *dbc;
-DBT *data, *key;
+int __heap_append(DBC *dbc, DBT *key, DBT *data)
 {
     DB *dbp;
     DBT tmp_dbt;
@@ -2170,10 +2136,7 @@ err:
     return (ret);
 }
 
-static int __heapc_split(dbc, key, data, is_first)
-DBC *dbc;
-DBT *key, *data;
-int is_first;
+static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
 {
     DB *dbp;
     DBT hdr_dbt, t_data;
@@ -2366,12 +2329,7 @@ err:
  * PUBLIC: int __heap_pitem __P((DBC *,
  * PUBLIC:	PAGE *, uint32_t, uint32_t, DBT *, DBT *));
  */
-int __heap_pitem(dbc, pagep, indx, nbytes, hdr, data)
-DBC *dbc;
-PAGE *pagep;
-uint32_t indx;
-uint32_t nbytes;
-DBT *hdr, *data;
+int __heap_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr, DBT *data)
 {
     DB *dbp;
     uint8_t *buf;
@@ -2441,8 +2399,7 @@ DBT *hdr, *data;
  *
  * PUBLIC: int __heapc_dup (DBC *, DBC *);
  */
-int __heapc_dup(orig_dbc, new_dbc)
-DBC *orig_dbc, *new_dbc;
+int __heapc_dup(DBC *orig_dbc, DBC *new_dbc)
 {
     HEAP_CURSOR *orig, *new;
 
@@ -2460,11 +2417,7 @@ DBC *orig_dbc, *new_dbc;
  * PUBLIC: int __heapc_gsplit __P((DBC *,
  * PUBLIC:     DBT *, void **, uint32_t *));
  */
-int __heapc_gsplit(dbc, dbt, bpp, bpsz)
-DBC *dbc;
-DBT *dbt;
-void **bpp;
-uint32_t *bpsz;
+int __heapc_gsplit(DBC *dbc, DBT *dbt, void **bpp, uint32_t *bpsz)
 {
     DB *dbp;
     DB_MPOOLFILE *mpf;
@@ -2662,8 +2615,7 @@ err:
  *
  * PUBLIC: int __heapc_refresh (DBC *);
  */
-int __heapc_refresh(dbc)
-DBC *dbc;
+int __heapc_refresh(DBC *dbc)
 {
     HEAP_CURSOR *cp;
 

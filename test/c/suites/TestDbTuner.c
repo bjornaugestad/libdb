@@ -83,10 +83,7 @@ int TestDbTuner(CuTest *ct)
  *	int mdups: max-number of data per key, {1, 200}
  *	int duptype: {default, DB_DUP, DB_DUPSORT}
  */
-int run_test(ct, pgsize, mdatas, mkeys, mdups, nrecs, duptype)
-CuTest *ct;
-uint32_t pgsize;
-int mdatas, mkeys, mdups, nrecs, duptype;
+int run_test(CuTest *ct, uint32_t pgsize, int mdatas, int mkeys, int mdups, int nrecs, int duptype)
 {
     DB *dbp;
     DB_ENV *dbenv;
@@ -127,9 +124,7 @@ int mdatas, mkeys, mdups, nrecs, duptype;
 }
 
 /* Produce the btree database for the specific test case. */
-int store_db(dbp, nrecs, mkeys, mdatas, mdups)
-DB *dbp;
-int nrecs, mkeys, mdatas, mdups;
+int store_db(DB *dbp, int nrecs, int mkeys, int mdatas, int mdups)
 {
     DBT key, data;
     db_recno_t recno;
@@ -170,12 +165,7 @@ int nrecs, mkeys, mdatas, mdups;
     return (ret);
 }
 
-int open_db(dbenvp, dbpp, dbname, home, pgsize, duptype)
-DB_ENV **dbenvp;
-DB **dbpp;
-char *dbname, *home;
-uint32_t pgsize;
-int duptype;
+int open_db(DB_ENV **dbenvp, DB **dbpp, char *dbname, char *home, uint32_t pgsize, int duptype)
 {
     DB *dbp;
     DB_ENV *dbenv;

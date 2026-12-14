@@ -22,8 +22,10 @@ static void __os_sleep(ENV *, u_long, u_long);
  *
  * PUBLIC: void __os_yield (ENV *, u_long, u_long);
  */
-void __os_yield(env, secs, usecs) ENV *env;
-u_long secs, usecs; /* Seconds and microseconds. */
+void __os_yield(
+    ENV *env,
+    u_long secs,
+    u_long usecs) /* Seconds and microseconds. */
 {
     /*
 	 * Don't require the values be normalized (some operating systems
@@ -63,8 +65,10 @@ u_long secs, usecs; /* Seconds and microseconds. */
  * __os_sleep --
  *	Pause the thread of control.
  */
-static void __os_sleep(env, secs, usecs) ENV *env;
-u_long secs, usecs; /* Seconds and microseconds. */
+static void __os_sleep(
+    ENV *env,
+    u_long secs,
+    u_long usecs) /* Seconds and microseconds. */
 {
     struct timeval t;
     int ret;

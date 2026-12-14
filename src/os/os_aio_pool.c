@@ -70,8 +70,7 @@ static int g_nthreads, g_started, g_stopping;
 static pthread_once_t g_atfork_once = PTHREAD_ONCE_INIT;
 static AIO_POOL_STATE *g_ctx_registry; /* all live contexts (g_lock). */
 
-static AIO_WORK *__aio_q_pop(head, tail)
-AIO_WORK **head, **tail;
+static AIO_WORK *__aio_q_pop(AIO_WORK **head, AIO_WORK **tail)
 {
     AIO_WORK *w;
 
@@ -83,7 +82,7 @@ AIO_WORK **head, **tail;
     return (w);
 }
 
-static void __aio_q_push(head, tail, w) AIO_WORK **head, **tail, *w;
+static void __aio_q_push(AIO_WORK **head, AIO_WORK **tail, AIO_WORK *w)
 {
     w->next = NULL;
     if (*tail != NULL)
@@ -93,7 +92,7 @@ static void __aio_q_push(head, tail, w) AIO_WORK **head, **tail, *w;
     *tail = w;
 }
 
-static void *__aio_pool_worker(arg) void *arg;
+static void *__aio_pool_worker(void *arg)
 {
     AIO_WORK *w;
     size_t nio;
@@ -192,10 +191,7 @@ static int __aio_pool_start_locked()
     return (0);
 }
 
-static int __aio_pool_submit(env, ctx, aio)
-ENV *env;
-DB_AIO_CONTEXT *ctx;
-DB_AIO_OP *aio;
+static int __aio_pool_submit(ENV *env, DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
 {
     AIO_POOL_STATE *st;
     AIO_WORK *w;
@@ -224,10 +220,7 @@ DB_AIO_OP *aio;
     return (0);
 }
 
-static int __aio_pool_reap(env, ctx, max, wait)
-ENV *env;
-DB_AIO_CONTEXT *ctx;
-int max, wait;
+static int __aio_pool_reap(ENV *env, DB_AIO_CONTEXT *ctx, int max, int wait)
 {
     AIO_POOL_STATE *st;
     AIO_WORK *w;
@@ -261,9 +254,7 @@ int max, wait;
     return (got);
 }
 
-static int __aio_pool_destroy(env, ctx)
-ENV *env;
-DB_AIO_CONTEXT *ctx;
+static int __aio_pool_destroy(ENV *env, DB_AIO_CONTEXT *ctx)
 {
     AIO_POOL_STATE *st;
     AIO_WORK *w;
@@ -307,9 +298,7 @@ static const DB_AIO_BACKEND __aio_pool_backend = {"threadpool", __aio_pool_submi
  *
  * Declared in dbinc/os_aio.h: int __os_aio_pool_init (ENV *, DB_AIO_CONTEXT *);
  */
-int __os_aio_pool_init(env, ctx)
-ENV *env;
-DB_AIO_CONTEXT *ctx;
+int __os_aio_pool_init(ENV *env, DB_AIO_CONTEXT *ctx)
 {
     AIO_POOL_STATE *st;
     int ret;

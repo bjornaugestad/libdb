@@ -27,9 +27,7 @@ static void __env_clear_state(ENV *);
  *
  * PUBLIC: int __env_failchk_pp (DB_ENV *, uint32_t);
  */
-int __env_failchk_pp(dbenv, flags)
-DB_ENV *dbenv;
-uint32_t flags;
+int __env_failchk_pp(DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -72,8 +70,7 @@ uint32_t flags;
  *
  * PUBLIC: int __env_failchk_int (DB_ENV *);
  */
-int __env_failchk_int(dbenv)
-DB_ENV *dbenv;
+int __env_failchk_int(DB_ENV *dbenv)
 {
     ENV *env;
     int ret;
@@ -119,9 +116,7 @@ err:
  *	Initial amount of memory for thread info blocks.
  * PUBLIC: size_t __env_thread_size (ENV *, size_t);
  */
-size_t __env_thread_size(env, other_alloc)
-ENV *env;
-size_t other_alloc;
+size_t __env_thread_size(ENV *env, size_t other_alloc)
 {
     DB_ENV *dbenv;
     size_t size;
@@ -164,8 +159,7 @@ size_t other_alloc;
  *	Return the amount of extra memory to hold thread information.
  * PUBLIC: size_t __env_thread_max (ENV *);
  */
-size_t __env_thread_max(env)
-ENV *env;
+size_t __env_thread_max(ENV *env)
 {
     DB_ENV *dbenv;
     size_t size;
@@ -194,9 +188,7 @@ ENV *env;
  *
  * PUBLIC: int __env_thread_init (ENV *, int);
  */
-int __env_thread_init(env, during_creation)
-ENV *env;
-int during_creation;
+int __env_thread_init(ENV *env, int during_creation)
 {
     DB_ENV *dbenv;
     DB_HASHTAB *htab;
@@ -259,7 +251,7 @@ int during_creation;
  *
  * PUBLIC: void __env_thread_destroy (ENV *);
  */
-void __env_thread_destroy(env) ENV *env;
+void __env_thread_destroy(ENV *env)
 {
     DB_HASHTAB *htab;
     DB_THREAD_INFO *ip, *np;
@@ -295,8 +287,7 @@ void __env_thread_destroy(env) ENV *env;
  *	If no threads died but there are blocked threads unpin
  *	any buffers they may have locked.
  */
-static int __env_in_api(env)
-ENV *env;
+static int __env_in_api(ENV *env)
 {
     DB_ENV *dbenv;
     DB_HASHTAB *htab;
@@ -352,7 +343,7 @@ ENV *env;
  * __env_clear_state --
  *	Look for threads which died while blockedi and clear them..
  */
-static void __env_clear_state(env) ENV *env;
+static void __env_clear_state(ENV *env)
 {
     DB_HASHTAB *htab;
     DB_THREAD_INFO *ip;
@@ -373,10 +364,7 @@ struct __db_threadid {
 /*
  * PUBLIC: int __env_set_state (ENV *, DB_THREAD_INFO **, DB_THREAD_STATE);
  */
-int __env_set_state(env, ipp, state)
-ENV *env;
-DB_THREAD_INFO **ipp;
-DB_THREAD_STATE state;
+int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
 {
     struct __db_threadid id;
     DB_ENV *dbenv;
@@ -518,11 +506,7 @@ init:
  * PUBLIC: char *__env_thread_id_string
  * PUBLIC:     (DB_ENV *, pid_t, db_threadid_t, char *);
  */
-char *__env_thread_id_string(dbenv, pid, tid, buf)
-DB_ENV *dbenv;
-pid_t pid;
-db_threadid_t tid;
-char *buf;
+char *__env_thread_id_string(DB_ENV *dbenv, pid_t pid, db_threadid_t tid, char *buf)
 {
 #ifdef HAVE_SIMPLE_THREAD_TYPE
 #ifdef UINT64_FMT

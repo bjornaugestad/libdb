@@ -33,9 +33,7 @@ static const char *__reg_type(reg_type_t);
  *
  * PUBLIC: int __env_stat_print_pp (DB_ENV *, uint32_t);
  */
-int __env_stat_print_pp(dbenv, flags)
-DB_ENV *dbenv;
-uint32_t flags;
+int __env_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -59,9 +57,7 @@ uint32_t flags;
  * __env_stat_print --
  *	ENV->stat_print method.
  */
-static int __env_stat_print(env, flags)
-ENV *env;
-uint32_t flags;
+static int __env_stat_print(ENV *env, uint32_t flags)
 {
     time_t now;
     int ret;
@@ -144,9 +140,7 @@ uint32_t flags;
  *	Display the default environment statistics.
  *
  */
-static int __env_print_stats(env, flags)
-ENV *env;
-uint32_t flags;
+static int __env_print_stats(ENV *env, uint32_t flags)
 {
     REGENV *renv;
     REGINFO *infop;
@@ -187,9 +181,7 @@ uint32_t flags;
  * __env_print_all --
  *	Display the debugging environment statistics.
  */
-static int __env_print_all(env, flags)
-ENV *env;
-uint32_t flags;
+static int __env_print_all(ENV *env, uint32_t flags)
 {
     int ret, t_ret;
 
@@ -207,9 +199,7 @@ uint32_t flags;
  * __env_print_dbenv_all --
  *	Display the debugging environment statistics.
  */
-static int __env_print_dbenv_all(env, flags)
-ENV *env;
-uint32_t flags;
+static int __env_print_dbenv_all(ENV *env, uint32_t flags)
 {
     static const FN db_env_fn[] = {{DB_ENV_AUTO_COMMIT, "DB_ENV_AUTO_COMMIT"},
                                    {DB_ENV_CDB_ALLDB, "DB_ENV_CDB_ALLDB"},
@@ -349,9 +339,7 @@ uint32_t flags;
  * __env_print_env_all --
  *	Display the debugging environment statistics.
  */
-static int __env_print_env_all(env, flags)
-ENV *env;
-uint32_t flags;
+static int __env_print_env_all(ENV *env, uint32_t flags)
 {
     static const FN env_fn[] = {{ENV_CDB, "ENV_CDB"},
                                 {ENV_DBLOCAL, "ENV_DBLOCAL"},
@@ -460,8 +448,7 @@ uint32_t flags;
     return (0);
 }
 
-static char *__env_thread_state_print(state)
-DB_THREAD_STATE state;
+static char *__env_thread_state_print(DB_THREAD_STATE state)
 {
     switch (state) {
     case THREAD_ACTIVE:
@@ -482,8 +469,7 @@ DB_THREAD_STATE state;
  * __env_print_thread --
  *	Display the thread block state.
  */
-static int __env_print_thread(env)
-ENV *env;
+static int __env_print_thread(ENV *env)
 {
     BH *bhp;
     DB_ENV *dbenv;
@@ -540,8 +526,7 @@ ENV *env;
  * __env_print_fh --
  *	Display statistics for all handles open in this environment.
  */
-static int __env_print_fh(env)
-ENV *env;
+static int __env_print_fh(ENV *env)
 {
     DB_FH *fhp;
 
@@ -567,10 +552,7 @@ ENV *env;
  *
  * PUBLIC: void __db_print_fh (ENV *, const char *, DB_FH *, uint32_t);
  */
-void __db_print_fh(env, tag, fh, flags) ENV *env;
-const char *tag;
-DB_FH *fh;
-uint32_t flags;
+void __db_print_fh(ENV *env, const char *tag, DB_FH *fh, uint32_t flags)
 {
     static const FN fn[] = {{DB_FH_NOSYNC, "DB_FH_NOSYNC"},
                             {DB_FH_OPENED, "DB_FH_OPENED"},
@@ -606,9 +588,7 @@ uint32_t flags;
  *
  * PUBLIC: void __db_print_fileid (ENV *, uint8_t *, const char *);
  */
-void __db_print_fileid(env, id, suffix) ENV *env;
-uint8_t *id;
-const char *suffix;
+void __db_print_fileid(ENV *env, uint8_t *id, const char *suffix)
 {
     DB_MSGBUF mb;
     int i;
@@ -651,9 +631,7 @@ const char *suffix;
  * PUBLIC: void __db_util_pct
  * PUBLIC:     (ENV *, const char *, u_long, u_long);
  */
-void __db_util_pct(env, msg, inuse, max) ENV *env;
-const char *msg;
-u_long inuse, max;
+void __db_util_pct(ENV *env, const char *msg, u_long inuse, u_long max)
 {
     if (max == 0) {
         __db_msg(env, "%lu/unlimited\t%s (no maximum configured)", inuse, msg);
@@ -674,9 +652,7 @@ u_long inuse, max;
  *
  * PUBLIC: void __db_dl (ENV *, const char *, u_long);
  */
-void __db_dl(env, msg, value) ENV *env;
-const char *msg;
-u_long value;
+void __db_dl(ENV *env, const char *msg, u_long value)
 {
     /*
 	 * Two formats: if less than 10 million, display as the number, if
@@ -704,11 +680,7 @@ u_long value;
  * PUBLIC: const char *__env_regenv_tag
  * PUBLIC:     (ENV *, db_mutex_t, char *, size_t);
  */
-const char *__env_regenv_tag(env, mutex, buf, len)
-ENV *env;
-db_mutex_t mutex;
-char *buf;
-size_t len;
+const char *__env_regenv_tag(ENV *env, db_mutex_t mutex, char *buf, size_t len)
 {
     db_mutex_t regenv;
     int lk, tx, lg;
@@ -733,10 +705,7 @@ size_t len;
  * PUBLIC: void __db_dl_pct
  * PUBLIC:          (ENV *, const char *, u_long, int, const char *);
  */
-void __db_dl_pct(env, msg, value, pct, tag) ENV *env;
-const char *msg, *tag;
-u_long value;
-int pct;
+void __db_dl_pct(ENV *env, const char *msg, u_long value, int pct, const char *tag)
 {
     DB_MSGBUF mb;
 
@@ -765,9 +734,7 @@ int pct;
  * PUBLIC: void __db_dlbytes
  * PUBLIC:     (ENV *, const char *, u_long, u_long, u_long);
  */
-void __db_dlbytes(env, msg, gbytes, mbytes, bytes) ENV *env;
-const char *msg;
-u_long gbytes, mbytes, bytes;
+void __db_dlbytes(ENV *env, const char *msg, u_long gbytes, u_long mbytes, u_long bytes)
 {
     DB_MSGBUF mb;
     const char *sep;
@@ -817,10 +784,7 @@ u_long gbytes, mbytes, bytes;
  * PUBLIC: void __db_print_reginfo
  * PUBLIC:     (ENV *, REGINFO *, const char *, uint32_t);
  */
-void __db_print_reginfo(env, infop, s, flags) ENV *env;
-REGINFO *infop;
-const char *s;
-uint32_t flags;
+void __db_print_reginfo(ENV *env, REGINFO *infop, const char *s, uint32_t flags)
 {
     static const FN fn[] = {{REGION_CREATE, "REGION_CREATE"},
                             {REGION_CREATE_OK, "REGION_CREATE_OK"},
@@ -847,8 +811,7 @@ uint32_t flags;
  * __reg_type --
  *	Return the region type string.
  */
-static const char *__reg_type(t)
-reg_type_t t;
+static const char *__reg_type(reg_type_t t)
 {
     switch (t) {
     case REGION_TYPE_ENV:

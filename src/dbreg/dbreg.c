@@ -85,10 +85,7 @@ static int __dbreg_pluck_id(ENV *, int32_t);
  *
  * PUBLIC: int __dbreg_setup (DB *, const char *, const char *, uint32_t);
  */
-int __dbreg_setup(dbp, fname, dname, create_txnid)
-DB *dbp;
-const char *fname, *dname;
-uint32_t create_txnid;
+int __dbreg_setup(DB *dbp, const char *fname, const char *dname, uint32_t create_txnid)
 {
     DB_LOG *dblp;
     ENV *env;
@@ -190,8 +187,7 @@ err:
  *
  * PUBLIC: int __dbreg_teardown (DB *);
  */
-int __dbreg_teardown(dbp)
-DB *dbp;
+int __dbreg_teardown(DB *dbp)
 {
     int ret;
 
@@ -217,9 +213,7 @@ DB *dbp;
  *
  * PUBLIC: int __dbreg_teardown_int (ENV *, FNAME *);
  */
-int __dbreg_teardown_int(env, fnp)
-ENV *env;
-FNAME *fnp;
+int __dbreg_teardown_int(ENV *env, FNAME *fnp)
 {
     DB_LOG *dblp;
 #ifdef HAVE_STATISTICS
@@ -259,9 +253,7 @@ FNAME *fnp;
  *
  * PUBLIC: int __dbreg_new_id (DB *, DB_TXN *);
  */
-int __dbreg_new_id(dbp, txn)
-DB *dbp;
-DB_TXN *txn;
+int __dbreg_new_id(DB *dbp, DB_TXN *txn)
 {
     DB_LOG *dblp;
     ENV *env;
@@ -295,10 +287,7 @@ DB_TXN *txn;
  *
  * PUBLIC: int __dbreg_get_id (DB *, DB_TXN *, int32_t *);
  */
-int __dbreg_get_id(dbp, txn, idp)
-DB *dbp;
-DB_TXN *txn;
-int32_t *idp;
+int __dbreg_get_id(DB *dbp, DB_TXN *txn, int32_t *idp)
 {
     DB_LOG *dblp;
     ENV *env;
@@ -373,10 +362,7 @@ err:
  *
  * PUBLIC: int __dbreg_assign_id (DB *, int32_t, int);
  */
-int __dbreg_assign_id(dbp, id, deleted)
-DB *dbp;
-int32_t id;
-int deleted;
+int __dbreg_assign_id(DB *dbp, int32_t id, int deleted)
 {
     DB *close_dbp;
     DB_LOG *dblp;
@@ -471,10 +457,7 @@ err:
  *
  * PUBLIC: int __dbreg_revoke_id (DB *, int, int32_t);
  */
-int __dbreg_revoke_id(dbp, have_lock, force_id)
-DB *dbp;
-int have_lock;
-int32_t force_id;
+int __dbreg_revoke_id(DB *dbp, int have_lock, int32_t force_id)
 {
     DB_REP *db_rep;
     ENV *env;
@@ -503,11 +486,7 @@ int32_t force_id;
  * PUBLIC: int __dbreg_revoke_id_int
  * PUBLIC:     (ENV *, FNAME *, int, int, int32_t);
  */
-int __dbreg_revoke_id_int(env, fnp, have_lock, push, force_id)
-ENV *env;
-FNAME *fnp;
-int have_lock, push;
-int32_t force_id;
+int __dbreg_revoke_id_int(ENV *env, FNAME *fnp, int have_lock, int push, int32_t force_id)
 {
     DB_LOG *dblp;
     LOG *lp;
@@ -565,10 +544,7 @@ int32_t force_id;
  *
  * PUBLIC: int __dbreg_close_id (DB *, DB_TXN *, uint32_t);
  */
-int __dbreg_close_id(dbp, txn, op)
-DB *dbp;
-DB_TXN *txn;
-uint32_t op;
+int __dbreg_close_id(DB *dbp, DB_TXN *txn, uint32_t op)
 {
     DB_LOG *dblp;
     ENV *env;
@@ -641,11 +617,7 @@ no_log:
  *
  * PUBLIC: int __dbreg_close_id_int (ENV *, FNAME *, uint32_t, int);
  */
-int __dbreg_close_id_int(env, fnp, op, locked)
-ENV *env;
-FNAME *fnp;
-uint32_t op;
-int locked;
+int __dbreg_close_id_int(ENV *env, FNAME *fnp, uint32_t op, int locked)
 {
     DB_LOG *dblp;
     LOG *lp;
@@ -689,8 +661,7 @@ err:
  *
  * PUBLIC: int __dbreg_failchk (ENV *);
  */
-int __dbreg_failchk(env)
-ENV *env;
+int __dbreg_failchk(ENV *env)
 {
     DB_ENV *dbenv;
     DB_LOG *dblp;
@@ -748,11 +719,7 @@ ENV *env;
  * PUBLIC: int __dbreg_log_close __P((ENV *, FNAME *,
  * PUBLIC:    DB_TXN *, uint32_t));
  */
-int __dbreg_log_close(env, fnp, txn, op)
-ENV *env;
-FNAME *fnp;
-DB_TXN *txn;
-uint32_t op;
+int __dbreg_log_close(ENV *env, FNAME *fnp, DB_TXN *txn, uint32_t op)
 {
     DBT fid_dbt, r_name, *dbtp;
     DB_LOG *dblp;
@@ -802,9 +769,7 @@ uint32_t op;
  * The stack is protected by the mtx_filelist, and both functions assume it
  * is already locked.
  */
-static int __dbreg_push_id(env, id)
-ENV *env;
-int32_t id;
+static int __dbreg_push_id(ENV *env, int32_t id)
 {
     DB_LOG *dblp;
     LOG *lp;
@@ -845,9 +810,7 @@ int32_t id;
     return (0);
 }
 
-static int __dbreg_pop_id(env, id)
-ENV *env;
-int32_t *id;
+static int __dbreg_pop_id(ENV *env, int32_t *id)
 {
     DB_LOG *dblp;
     LOG *lp;
@@ -875,9 +838,7 @@ int32_t *id;
  * Returns success whether or not the particular id was found, and like
  * push and pop, assumes that the mtx_filelist is locked.
  */
-static int __dbreg_pluck_id(env, id)
-ENV *env;
-int32_t id;
+static int __dbreg_pluck_id(ENV *env, int32_t id)
 {
     DB_LOG *dblp;
     LOG *lp;
@@ -921,11 +882,7 @@ int32_t id;
  *
  * PUBLIC: int __dbreg_log_id (DB *, DB_TXN *, int32_t, int);
  */
-int __dbreg_log_id(dbp, txn, id, needlock)
-DB *dbp;
-DB_TXN *txn;
-int32_t id;
-int needlock;
+int __dbreg_log_id(DB *dbp, DB_TXN *txn, int32_t id, int needlock)
 {
     DBT fid_dbt, r_name;
     DB_LOG *dblp;

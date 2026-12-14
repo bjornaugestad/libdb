@@ -19,8 +19,7 @@
  *
  * PUBLIC: int __memp_env_create (DB_ENV *);
  */
-int __memp_env_create(dbenv)
-DB_ENV *dbenv;
+int __memp_env_create(DB_ENV *dbenv)
 {
     /*
 	 * !!!
@@ -44,7 +43,7 @@ DB_ENV *dbenv;
  *
  * PUBLIC: void __memp_env_destroy (DB_ENV *);
  */
-void __memp_env_destroy(dbenv) DB_ENV *dbenv;
+void __memp_env_destroy(DB_ENV *dbenv)
 {
 }
 
@@ -55,10 +54,7 @@ void __memp_env_destroy(dbenv) DB_ENV *dbenv;
  * PUBLIC: int __memp_get_cachesize
  * PUBLIC:         (DB_ENV *, uint32_t *, uint32_t *, int *);
  */
-int __memp_get_cachesize(dbenv, gbytesp, bytesp, ncachep)
-DB_ENV *dbenv;
-uint32_t *gbytesp, *bytesp;
-int *ncachep;
+int __memp_get_cachesize(DB_ENV *dbenv, uint32_t *gbytesp, uint32_t *bytesp, int *ncachep)
 {
     DB_MPOOL *dbmp;
     ENV *env;
@@ -95,10 +91,7 @@ int *ncachep;
  *
  * PUBLIC: int __memp_set_cachesize (DB_ENV *, uint32_t, uint32_t, int);
  */
-int __memp_set_cachesize(dbenv, gbytes, bytes, arg_ncache)
-DB_ENV *dbenv;
-uint32_t gbytes, bytes;
-int arg_ncache;
+int __memp_set_cachesize(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes, int arg_ncache)
 {
     ENV *env;
     DB_THREAD_INFO *ip;
@@ -180,10 +173,7 @@ int arg_ncache;
  *
  * PUBLIC: int __memp_set_config (DB_ENV *, uint32_t, int);
  */
-int __memp_set_config(dbenv, which, on)
-DB_ENV *dbenv;
-uint32_t which;
-int on;
+int __memp_set_config(DB_ENV *dbenv, uint32_t which, int on)
 {
     DB_MPOOL *dbmp;
     ENV *env;
@@ -217,10 +207,7 @@ int on;
  *
  * PUBLIC: int __memp_get_config (DB_ENV *, uint32_t, int *);
  */
-int __memp_get_config(dbenv, which, onp)
-DB_ENV *dbenv;
-uint32_t which;
-int *onp;
+int __memp_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
 {
     DB_MPOOL *dbmp;
     ENV *env;
@@ -249,9 +236,7 @@ int *onp;
 /*
  * PUBLIC: int __memp_get_mp_max_openfd (DB_ENV *, int *);
  */
-int __memp_get_mp_max_openfd(dbenv, maxopenfdp)
-DB_ENV *dbenv;
-int *maxopenfdp;
+int __memp_get_mp_max_openfd(DB_ENV *dbenv, int *maxopenfdp)
 {
     DB_MPOOL *dbmp;
     DB_THREAD_INFO *ip;
@@ -280,9 +265,7 @@ int *maxopenfdp;
  *	Set the maximum number of open fd's when flushing the cache.
  * PUBLIC: int __memp_set_mp_max_openfd (DB_ENV *, int);
  */
-int __memp_set_mp_max_openfd(dbenv, maxopenfd)
-DB_ENV *dbenv;
-int maxopenfd;
+int __memp_set_mp_max_openfd(DB_ENV *dbenv, int maxopenfd)
 {
     DB_MPOOL *dbmp;
     DB_THREAD_INFO *ip;
@@ -309,10 +292,7 @@ int maxopenfd;
 /*
  * PUBLIC: int __memp_get_mp_max_write (DB_ENV *, int *, db_timeout_t *);
  */
-int __memp_get_mp_max_write(dbenv, maxwritep, maxwrite_sleepp)
-DB_ENV *dbenv;
-int *maxwritep;
-db_timeout_t *maxwrite_sleepp;
+int __memp_get_mp_max_write(DB_ENV *dbenv, int *maxwritep, db_timeout_t *maxwrite_sleepp)
 {
     DB_MPOOL *dbmp;
     DB_THREAD_INFO *ip;
@@ -345,10 +325,7 @@ db_timeout_t *maxwrite_sleepp;
  *
  * PUBLIC: int __memp_set_mp_max_write (DB_ENV *, int, db_timeout_t);
  */
-int __memp_set_mp_max_write(dbenv, maxwrite, maxwrite_sleep)
-DB_ENV *dbenv;
-int maxwrite;
-db_timeout_t maxwrite_sleep;
+int __memp_set_mp_max_write(DB_ENV *dbenv, int maxwrite, db_timeout_t maxwrite_sleep)
 {
     DB_MPOOL *dbmp;
     DB_THREAD_INFO *ip;
@@ -378,9 +355,7 @@ db_timeout_t maxwrite_sleep;
 /*
  * PUBLIC: int __memp_get_mp_mmapsize (DB_ENV *, size_t *);
  */
-int __memp_get_mp_mmapsize(dbenv, mp_mmapsizep)
-DB_ENV *dbenv;
-size_t *mp_mmapsizep;
+int __memp_get_mp_mmapsize(DB_ENV *dbenv, size_t *mp_mmapsizep)
 {
     DB_MPOOL *dbmp;
     DB_THREAD_INFO *ip;
@@ -410,9 +385,7 @@ size_t *mp_mmapsizep;
  *
  * PUBLIC: int __memp_set_mp_mmapsize (DB_ENV *, size_t);
  */
-int __memp_set_mp_mmapsize(dbenv, mp_mmapsize)
-DB_ENV *dbenv;
-size_t mp_mmapsize;
+int __memp_set_mp_mmapsize(DB_ENV *dbenv, size_t mp_mmapsize)
 {
     DB_MPOOL *dbmp;
     DB_THREAD_INFO *ip;
@@ -445,9 +418,7 @@ size_t mp_mmapsize;
 /*
  * PUBLIC: int __memp_get_mp_pagesize (DB_ENV *, uint32_t *);
  */
-int __memp_get_mp_pagesize(dbenv, mp_pagesizep)
-DB_ENV *dbenv;
-uint32_t *mp_pagesizep;
+int __memp_get_mp_pagesize(DB_ENV *dbenv, uint32_t *mp_pagesizep)
 {
     DB_MPOOL *dbmp;
     ENV *env;
@@ -473,9 +444,7 @@ uint32_t *mp_pagesizep;
  *
  * PUBLIC: int __memp_set_mp_pagesize (DB_ENV *, uint32_t);
  */
-int __memp_set_mp_pagesize(dbenv, mp_pagesize)
-DB_ENV *dbenv;
-uint32_t mp_pagesize;
+int __memp_set_mp_pagesize(DB_ENV *dbenv, uint32_t mp_pagesize)
 {
     ENV *env;
 
@@ -491,9 +460,7 @@ uint32_t mp_pagesize;
 /*
  * PUBLIC: int __memp_get_mp_tablesize (DB_ENV *, uint32_t *);
  */
-int __memp_get_mp_tablesize(dbenv, mp_tablesizep)
-DB_ENV *dbenv;
-uint32_t *mp_tablesizep;
+int __memp_get_mp_tablesize(DB_ENV *dbenv, uint32_t *mp_tablesizep)
 {
     DB_MPOOL *dbmp;
     ENV *env;
@@ -518,9 +485,7 @@ uint32_t *mp_tablesizep;
  *
  * PUBLIC: int __memp_set_mp_tablesize (DB_ENV *, uint32_t);
  */
-int __memp_set_mp_tablesize(dbenv, mp_tablesize)
-DB_ENV *dbenv;
-uint32_t mp_tablesize;
+int __memp_set_mp_tablesize(DB_ENV *dbenv, uint32_t mp_tablesize)
 {
     ENV *env;
 
@@ -536,9 +501,7 @@ uint32_t mp_tablesize;
 /*
  * PUBLIC: int __memp_get_mp_mtxcount (DB_ENV *, uint32_t *);
  */
-int __memp_get_mp_mtxcount(dbenv, mp_mtxcountp)
-DB_ENV *dbenv;
-uint32_t *mp_mtxcountp;
+int __memp_get_mp_mtxcount(DB_ENV *dbenv, uint32_t *mp_mtxcountp)
 {
     DB_MPOOL *dbmp;
     ENV *env;
@@ -563,9 +526,7 @@ uint32_t *mp_mtxcountp;
  *
  * PUBLIC: int __memp_set_mp_mtxcount (DB_ENV *, uint32_t);
  */
-int __memp_set_mp_mtxcount(dbenv, mp_mtxcount)
-DB_ENV *dbenv;
-uint32_t mp_mtxcount;
+int __memp_set_mp_mtxcount(DB_ENV *dbenv, uint32_t mp_mtxcount)
 {
     ENV *env;
 
@@ -588,11 +549,8 @@ uint32_t mp_mtxcount;
  * XXX
  * Undocumented interface: DB private.
  */
-int __memp_nameop(env, fileid, newname, fullold, fullnew, inmem)
-ENV *env;
-uint8_t *fileid;
-const char *newname, *fullold, *fullnew;
-int inmem;
+int __memp_nameop(ENV *env, uint8_t *fileid, const char *newname, const char *fullold,
+    const char *fullnew, int inmem)
 {
     DB_MPOOL *dbmp;
     DB_MPOOL_HASH *hp, *nhp;
@@ -773,12 +731,8 @@ err:
  * PUBLIC: int __memp_ftruncate __P((DB_MPOOLFILE *, DB_TXN *,
  * PUBLIC:     DB_THREAD_INFO *, db_pgno_t, uint32_t));
  */
-int __memp_ftruncate(dbmfp, txn, ip, pgno, flags)
-DB_MPOOLFILE *dbmfp;
-DB_TXN *txn;
-DB_THREAD_INFO *ip;
-db_pgno_t pgno;
-uint32_t flags;
+int __memp_ftruncate(DB_MPOOLFILE *dbmfp, DB_TXN *txn, DB_THREAD_INFO *ip, db_pgno_t pgno,
+    uint32_t flags)
 {
     ENV *env;
     MPOOLFILE *mfp;
@@ -853,10 +807,7 @@ uint32_t flags;
  * PUBLIC: int __memp_alloc_freelist __P((DB_MPOOLFILE *,
  * PUBLIC:	 uint32_t, db_pgno_t **));
  */
-int __memp_alloc_freelist(dbmfp, nelems, listp)
-DB_MPOOLFILE *dbmfp;
-uint32_t nelems;
-db_pgno_t **listp;
+int __memp_alloc_freelist(DB_MPOOLFILE *dbmfp, uint32_t nelems, db_pgno_t **listp)
 {
     DB_MPOOL *dbmp;
     ENV *env;
@@ -898,8 +849,7 @@ db_pgno_t **listp;
  *
  * PUBLIC: int __memp_free_freelist (DB_MPOOLFILE *);
  */
-int __memp_free_freelist(dbmfp)
-DB_MPOOLFILE *dbmfp;
+int __memp_free_freelist(DB_MPOOLFILE *dbmfp)
 {
     DB_MPOOL *dbmp;
     ENV *env;
@@ -932,10 +882,7 @@ DB_MPOOLFILE *dbmfp;
  * PUBLIC: int __memp_get_freelist __P((
  * PUBLIC:	DB_MPOOLFILE *, uint32_t *, db_pgno_t **));
  */
-int __memp_get_freelist(dbmfp, nelemp, listp)
-DB_MPOOLFILE *dbmfp;
-uint32_t *nelemp;
-db_pgno_t **listp;
+int __memp_get_freelist(DB_MPOOLFILE *dbmfp, uint32_t *nelemp, db_pgno_t **listp)
 {
     DB_MPOOL *dbmp;
     ENV *env;
@@ -963,10 +910,7 @@ db_pgno_t **listp;
  * PUBLIC: int __memp_extend_freelist __P((
  * PUBLIC:	DB_MPOOLFILE *, uint32_t , db_pgno_t **));
  */
-int __memp_extend_freelist(dbmfp, count, listp)
-DB_MPOOLFILE *dbmfp;
-uint32_t count;
-db_pgno_t **listp;
+int __memp_extend_freelist(DB_MPOOLFILE *dbmfp, uint32_t count, db_pgno_t **listp)
 {
     DB_MPOOL *dbmp;
     ENV *env;
@@ -1015,9 +959,7 @@ db_pgno_t **listp;
  *
  * PUBLIC: int __memp_set_last_pgno (DB_MPOOLFILE *, db_pgno_t);
  */
-int __memp_set_last_pgno(dbmfp, pgno)
-DB_MPOOLFILE *dbmfp;
-db_pgno_t pgno;
+int __memp_set_last_pgno(DB_MPOOLFILE *dbmfp, db_pgno_t pgno)
 {
     MPOOLFILE *mfp;
 

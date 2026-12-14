@@ -21,10 +21,7 @@
  *
  * PUBLIC:  int __db_ditem_nolog (DBC *, PAGE *, uint32_t, uint32_t);
  */
-int __db_ditem_nolog(dbc, pagep, indx, nbytes)
-DBC *dbc;
-PAGE *pagep;
-uint32_t indx, nbytes;
+int __db_ditem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
 {
     DB *dbp;
     db_indx_t cnt, *inp, offset;
@@ -74,10 +71,7 @@ uint32_t indx, nbytes;
  *
  * PUBLIC:  int __db_ditem (DBC *, PAGE *, uint32_t, uint32_t);
  */
-int __db_ditem(dbc, pagep, indx, nbytes)
-DBC *dbc;
-PAGE *pagep;
-uint32_t indx, nbytes;
+int __db_ditem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
 {
     DB *dbp;
     DBT ldbt;
@@ -105,12 +99,7 @@ uint32_t indx, nbytes;
  * PUBLIC: int __db_pitem_nolog
  * PUBLIC:     (DBC *, PAGE *, uint32_t, uint32_t, DBT *, DBT *);
  */
-int __db_pitem_nolog(dbc, pagep, indx, nbytes, hdr, data)
-DBC *dbc;
-PAGE *pagep;
-uint32_t indx;
-uint32_t nbytes;
-DBT *hdr, *data;
+int __db_pitem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr, DBT *data)
 {
     BKEYDATA bk;
     DB *dbp;
@@ -159,12 +148,7 @@ DBT *hdr, *data;
  * PUBLIC: int __db_pitem
  * PUBLIC:     (DBC *, PAGE *, uint32_t, uint32_t, DBT *, DBT *);
  */
-int __db_pitem(dbc, pagep, indx, nbytes, hdr, data)
-DBC *dbc;
-PAGE *pagep;
-uint32_t indx;
-uint32_t nbytes;
-DBT *hdr, *data;
+int __db_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr, DBT *data)
 {
     DB *dbp;
     MPOOLFILE *mpf;

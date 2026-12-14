@@ -17,8 +17,7 @@ static REPMGR_MESSAGE *available_work(ENV *);
  *
  * PUBLIC: int __repmgr_queue_destroy (ENV *);
  */
-int __repmgr_queue_destroy(env)
-ENV *env;
+int __repmgr_queue_destroy(ENV *env)
 {
     DB_REP *db_rep;
     REPMGR_MESSAGE *m;
@@ -51,10 +50,7 @@ ENV *env;
  *
  * Caller must hold mutex.
  */
-int __repmgr_queue_get(env, msgp, th)
-ENV *env;
-REPMGR_MESSAGE **msgp;
-REPMGR_RUNNABLE *th;
+int __repmgr_queue_get(ENV *env, REPMGR_MESSAGE **msgp, REPMGR_RUNNABLE *th)
 {
     DB_REP *db_rep;
     REPMGR_MESSAGE *m;
@@ -114,8 +110,7 @@ err:
  * be "long-running", so that we avoid starving out the important rep message
  * processing.
  */
-static REPMGR_MESSAGE *available_work(env)
-ENV *env;
+static REPMGR_MESSAGE *available_work(ENV *env)
 {
     DB_REP *db_rep;
     REPMGR_MESSAGE *m;
@@ -145,9 +140,7 @@ ENV *env;
  * !!!
  * Caller must hold repmgr->mutex.
  */
-int __repmgr_queue_put(env, msg)
-ENV *env;
-REPMGR_MESSAGE *msg;
+int __repmgr_queue_put(ENV *env, REPMGR_MESSAGE *msg)
 {
     DB_REP *db_rep;
 
@@ -165,8 +158,7 @@ REPMGR_MESSAGE *msg;
  * !!!
  * Caller must hold repmgr->mutex.
  */
-int __repmgr_queue_size(env)
-ENV *env;
+int __repmgr_queue_size(ENV *env)
 {
     return (env->rep_handle->input_queue.size);
 }

@@ -13,12 +13,7 @@
  * PUBLIC: int __crdel_metasub_print __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __crdel_metasub_print(env, dbtp, lsnp, notused2, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *info;
+int __crdel_metasub_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__crdel_metasub", __crdel_metasub_desc, info));
 }
@@ -27,12 +22,7 @@ void *info;
  * PUBLIC: int __crdel_inmem_create_print __P((ENV *, DBT *,
  * PUBLIC:     DB_LSN *, db_recops, void *));
  */
-int __crdel_inmem_create_print(env, dbtp, lsnp, notused2, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *info;
+int __crdel_inmem_create_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__crdel_inmem_create", __crdel_inmem_create_desc,
                                info));
@@ -42,12 +32,7 @@ void *info;
  * PUBLIC: int __crdel_inmem_rename_print __P((ENV *, DBT *,
  * PUBLIC:     DB_LSN *, db_recops, void *));
  */
-int __crdel_inmem_rename_print(env, dbtp, lsnp, notused2, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *info;
+int __crdel_inmem_rename_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__crdel_inmem_rename", __crdel_inmem_rename_desc,
                                info));
@@ -57,12 +42,7 @@ void *info;
  * PUBLIC: int __crdel_inmem_remove_print __P((ENV *, DBT *,
  * PUBLIC:     DB_LSN *, db_recops, void *));
  */
-int __crdel_inmem_remove_print(env, dbtp, lsnp, notused2, info)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *info;
+int __crdel_inmem_remove_print(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__crdel_inmem_remove", __crdel_inmem_remove_desc,
                                info));
@@ -71,9 +51,7 @@ void *info;
 /*
  * PUBLIC: int __crdel_init_print (ENV *, DB_DISTAB *);
  */
-int __crdel_init_print(env, dtabp)
-ENV *env;
-DB_DISTAB *dtabp;
+int __crdel_init_print(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
 

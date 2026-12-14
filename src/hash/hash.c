@@ -71,8 +71,7 @@ static int __ham_get_clist_func(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, v
  *
  * PUBLIC: int __ham_quick_delete (DBC *);
  */
-int __ham_quick_delete(dbc)
-DBC *dbc;
+int __ham_quick_delete(DBC *dbc)
 {
     DB_MPOOLFILE *mpf;
     HASH_CURSOR *hcp;
@@ -135,8 +134,7 @@ DBC *dbc;
  *
  * PUBLIC: int __hamc_init (DBC *);
  */
-int __hamc_init(dbc)
-DBC *dbc;
+int __hamc_init(DBC *dbc)
 {
     ENV *env;
     HASH_CURSOR *new_curs;
@@ -423,12 +421,7 @@ int __hamc_dup(DBC *orig_dbc, DBC *new_dbc)
     return (0);
 }
 
-static int __hamc_get(dbc, key, data, flags, pgnop)
-DBC *dbc;
-DBT *key;
-DBT *data;
-uint32_t flags;
-db_pgno_t *pgnop;
+static int __hamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
 {
     DB *dbp;
     DB_MPOOLFILE *mpf;
@@ -600,10 +593,7 @@ err:
 /*
  * __ham_bulk -- Return bulk data from a hash table.
  */
-static int __ham_bulk(dbc, data, flags)
-DBC *dbc;
-DBT *data;
-uint32_t flags;
+static int __ham_bulk(DBC *dbc, DBT *data, uint32_t flags)
 {
     DB *dbp;
     DB_MPOOLFILE *mpf;
@@ -1835,12 +1825,8 @@ struct __hamc_update_setorder_args {
     DB_TXN *my_txn;
 };
 
-static int __hamc_update_setorder(cp, dbc, foundp, pgno, is_dup, vargs)
-DBC *dbc, *cp;
-uint32_t *foundp;
-db_pgno_t pgno;
-uint32_t is_dup;
-void *vargs;
+static int __hamc_update_setorder(DBC *cp, DBC *dbc, uint32_t *foundp, db_pgno_t pgno,
+    uint32_t is_dup, void *vargs)
 {
     HASH_CURSOR *hcp, *lcp;
     struct __hamc_update_setorder_args *args;
@@ -1940,11 +1926,7 @@ void *vargs;
     return (0);
 }
 
-int __hamc_update(dbc, len, operation, is_dup)
-DBC *dbc;
-uint32_t len;
-db_ham_curadj operation;
-int is_dup;
+int __hamc_update(DBC *dbc, uint32_t len, db_ham_curadj operation, int is_dup)
 {
     DB *dbp;
     DB_LSN lsn;
@@ -2017,12 +1999,8 @@ struct __ham_get_clist_args {
     DBC **listp;
 };
 
-static int __ham_get_clist_func(dbc, my_dbc, countp, pgno, indx, vargs)
-DBC *dbc, *my_dbc;
-uint32_t *countp;
-db_pgno_t pgno;
-uint32_t indx;
-void *vargs;
+static int __ham_get_clist_func(DBC *dbc, DBC *my_dbc, uint32_t *countp, db_pgno_t pgno,
+    uint32_t indx, void *vargs)
 {
     int ret;
     struct __ham_get_clist_args *args;
@@ -2055,11 +2033,7 @@ void *vargs;
  *
  * PUBLIC: int __ham_get_clist (DB *, db_pgno_t, uint32_t, DBC ***);
  */
-int __ham_get_clist(dbp, pgno, indx, listp)
-DB *dbp;
-db_pgno_t pgno;
-uint32_t indx;
-DBC ***listp;
+int __ham_get_clist(DB *dbp, db_pgno_t pgno, uint32_t indx, DBC ***listp)
 {
     ENV *env;
     int ret;

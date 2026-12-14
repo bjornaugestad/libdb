@@ -79,7 +79,7 @@ static int __lv_ui32_cmp(DB *, const DBT *, const DBT *);
 static int __lv_unpack_txn_vrfy_info(VRFY_TXN_INFO **, const DBT *);
 static int __lv_unpack_filereg(const DBT *, VRFY_FILEREG_INFO **);
 
-static void __lv_on_bdbop_err(ret) int ret;
+static void __lv_on_bdbop_err(int ret)
 {
     /* Pass lint checks. We need the ret and this function for debugging. */
 }
@@ -92,9 +92,8 @@ static void __lv_on_bdbop_err(ret) int ret;
  * PUBLIC: int __create_log_vrfy_info __P((const DB_LOG_VERIFY_CONFIG *,
  * PUBLIC:     DB_LOG_VRFY_INFO **, DB_THREAD_INFO *));
  */
-int __create_log_vrfy_info(cfg, lvinfopp, ip) const DB_LOG_VERIFY_CONFIG *cfg;
-DB_LOG_VRFY_INFO **lvinfopp;
-DB_THREAD_INFO *ip;
+int __create_log_vrfy_info(const DB_LOG_VERIFY_CONFIG *cfg, DB_LOG_VRFY_INFO **lvinfopp,
+    DB_THREAD_INFO *ip)
 {
     const char *envhome;
     int inmem, ret;
@@ -189,8 +188,7 @@ err:
  *
  * PUBLIC: int __destroy_log_vrfy_info (DB_LOG_VRFY_INFO *);
  */
-int __destroy_log_vrfy_info(lvinfop)
-DB_LOG_VRFY_INFO *lvinfop;
+int __destroy_log_vrfy_info(DB_LOG_VRFY_INFO *lvinfop)
 {
     int ret;
 
@@ -229,11 +227,7 @@ err:
 }
 
 /* Secondary index callback function for DB_LOG_VRFY_INFO->timelsn. */
-static int __lv_seccbk_fname(secdb, key, data, result)
-DB *secdb;
-const DBT *key;
-const DBT *data;
-DBT *result;
+static int __lv_seccbk_fname(DB *secdb, const DBT *key, const DBT *data, DBT *result)
 {
     int ret, tret;
     VRFY_FILEREG_INFO *freg;
@@ -262,11 +256,7 @@ out:
 }
 
 /* Secondary index callback function for DB_LOG_VRFY_INFO->txnpg. */
-static int __lv_seccbk_txnpg(secdb, key, data, result)
-DB *secdb;
-const DBT *key;
-const DBT *data;
-DBT *result;
+static int __lv_seccbk_txnpg(DB *secdb, const DBT *key, const DBT *data, DBT *result)
 {
     /* Txnid is the secondary key, and it's all the data dbt has. */
     result->data = data->data;
@@ -276,11 +266,7 @@ DBT *result;
 }
 
 /* Secondary index callback function for DB_LOG_VRFY_INFO->timelsn. */
-static int __lv_seccbk_lsn(secdb, key, data, result)
-DB *secdb;
-const DBT *key;
-const DBT *data;
-DBT *result;
+static int __lv_seccbk_lsn(DB *secdb, const DBT *key, const DBT *data, DBT *result)
 {
     VRFY_TIMESTAMP_INFO *lvti;
 
@@ -296,15 +282,8 @@ DBT *result;
  * Open a BTREE database handle, optionally set the btree compare function
  * and flags if any.
  */
-static int __lv_open_db(dbenv, dbpp, ip, name, inmem, cmpf, sflags, dupcmpf)
-DB_ENV *dbenv;
-DB **dbpp;
-const char *name;
-int inmem;
-btcmp_funct cmpf;
-uint32_t sflags;
-dupcmp_funct dupcmpf;
-DB_THREAD_INFO *ip;
+static int __lv_open_db(DB_ENV *dbenv, DB **dbpp, DB_THREAD_INFO *ip, const char *name, int inmem,
+    btcmp_funct cmpf, uint32_t sflags, dupcmp_funct dupcmpf)
 {
     int ret;
     const char *dbfname, *dbname;
@@ -346,10 +325,7 @@ err:
 }
 
 /* Btree compare function for a [fileid, pgno] key. */
-static int __lv_fidpgno_cmp(db, dbt1, dbt2)
-DB *db;
-const DBT *dbt1;
-const DBT *dbt2;
+static int __lv_fidpgno_cmp(DB *db, const DBT *dbt1, const DBT *dbt2)
 {
     db_pgno_t pgno1, pgno2;
     int ret;
@@ -367,10 +343,7 @@ const DBT *dbt2;
 }
 
 /* Btree compare function for a int32_t type of key. */
-static int __lv_i32_cmp(db, dbt1, dbt2)
-DB *db;
-const DBT *dbt1;
-const DBT *dbt2;
+static int __lv_i32_cmp(DB *db, const DBT *dbt1, const DBT *dbt2)
 {
     int32_t k1, k2;
 
@@ -381,10 +354,7 @@ const DBT *dbt2;
 }
 
 /* Btree compare function for a uint32_t type of key. */
-static int __lv_ui32_cmp(db, dbt1, dbt2)
-DB *db;
-const DBT *dbt1;
-const DBT *dbt2;
+static int __lv_ui32_cmp(DB *db, const DBT *dbt1, const DBT *dbt2)
 {
     uint32_t k1, k2;
 
@@ -395,10 +365,7 @@ const DBT *dbt2;
 }
 
 /* Btree compare function for a DB_LSN type of key. */
-static int __lv_lsn_cmp(db, dbt1, dbt2)
-DB *db;
-const DBT *dbt1;
-const DBT *dbt2;
+static int __lv_lsn_cmp(DB *db, const DBT *dbt1, const DBT *dbt2)
 {
     DB_LSN lsn1, lsn2;
 
@@ -423,8 +390,7 @@ const DBT *dbt2;
  * PUBLIC: int __put_txn_vrfy_info __P((const DB_LOG_VRFY_INFO *,
  * PUBLIC:     const VRFY_TXN_INFO *));
  */
-int __put_txn_vrfy_info(lvinfo, txninfop) const DB_LOG_VRFY_INFO *lvinfo;
-const VRFY_TXN_INFO *txninfop;
+int __put_txn_vrfy_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_TXN_INFO *txninfop)
 {
     int ret;
     DBT key, data;
@@ -440,8 +406,7 @@ const VRFY_TXN_INFO *txninfop;
 }
 
 /* Construct a key and data DBT from the structure. */
-static int __lv_pack_txn_vrfy_info(txninfop, key, data) const VRFY_TXN_INFO *txninfop;
-DBT *key, *data;
+static int __lv_pack_txn_vrfy_info(const VRFY_TXN_INFO *txninfop, DBT *key, DBT *data)
 {
     int ret;
     char *buf, *p;
@@ -481,8 +446,7 @@ err:
 }
 
 /* Calculate a DBT array's total number of bytes to store. */
-static size_t __lv_dbt_arrsz(arr, arrlen) const DBT *arr;
-uint32_t arrlen;
+static size_t __lv_dbt_arrsz(const DBT *arr, uint32_t arrlen)
 {
     uint32_t i;
     size_t sz;
@@ -504,9 +468,7 @@ uint32_t arrlen;
  * PUBLIC: int __get_txn_vrfy_info __P((const DB_LOG_VRFY_INFO *, uint32_t,
  * PUBLIC:     VRFY_TXN_INFO **));
  */
-int __get_txn_vrfy_info(lvinfo, txnid, txninfopp) const DB_LOG_VRFY_INFO *lvinfo;
-uint32_t txnid;
-VRFY_TXN_INFO **txninfopp;
+int __get_txn_vrfy_info(const DB_LOG_VRFY_INFO *lvinfo, uint32_t txnid, VRFY_TXN_INFO **txninfopp)
 {
     int ret;
     DBT key, data;
@@ -526,9 +488,7 @@ VRFY_TXN_INFO **txninfopp;
 }
 
 /* Construct a structure from a DBT. */
-static int __lv_unpack_txn_vrfy_info(txninfopp, data)
-VRFY_TXN_INFO **txninfopp;
-const DBT *data;
+static int __lv_unpack_txn_vrfy_info(VRFY_TXN_INFO **txninfopp, const DBT *data)
 {
     size_t bufsz;
     VRFY_TXN_INFO *buf, *txninfop;
@@ -580,9 +540,7 @@ err:
     return (ret);
 }
 
-static int __lv_add_recycle_lsn(txninfop, lsn)
-VRFY_TXN_INFO *txninfop;
-const DB_LSN *lsn;
+static int __lv_add_recycle_lsn(VRFY_TXN_INFO *txninfop, const DB_LSN *lsn)
 {
     int ret;
 
@@ -603,10 +561,7 @@ err:
  * PUBLIC: int __add_recycle_lsn_range __P((DB_LOG_VRFY_INFO *,
  * PUBLIC:     const DB_LSN *, uint32_t, uint32_t));
  */
-int __add_recycle_lsn_range(lvinfo, lsn, min, max)
-DB_LOG_VRFY_INFO *lvinfo;
-const DB_LSN *lsn;
-uint32_t min, max;
+int __add_recycle_lsn_range(DB_LOG_VRFY_INFO *lvinfo, const DB_LSN *lsn, uint32_t min, uint32_t max)
 {
     DBC *csr;
     int ret, tret;
@@ -669,11 +624,8 @@ err:
  * PUBLIC: int __iterate_txninfo __P((DB_LOG_VRFY_INFO *, uint32_t,
  * PUBLIC:     uint32_t, TXNINFO_HANDLER, void *));
  */
-int __iterate_txninfo(lvinfo, min, max, handler, param)
-DB_LOG_VRFY_INFO *lvinfo;
-uint32_t min, max;
-TXNINFO_HANDLER handler;
-void *param;
+int __iterate_txninfo(DB_LOG_VRFY_INFO *lvinfo, uint32_t min, uint32_t max, TXNINFO_HANDLER handler,
+    void *param)
 {
     ENV *env;
     VRFY_TXN_INFO *txninfop;
@@ -780,10 +732,7 @@ err:
 }
 
 /* Txninfo iteration handler to add recycle info for affected txns. */
-static int __lv_add_recycle_handler(lvinfo, txninfop, params)
-DB_LOG_VRFY_INFO *lvinfo;
-VRFY_TXN_INFO *txninfop;
-void *params;
+static int __lv_add_recycle_handler(DB_LOG_VRFY_INFO *lvinfo, VRFY_TXN_INFO *txninfop, void *params)
 {
     int ret;
     struct __add_recycle_params *param;
@@ -832,8 +781,7 @@ err:
 /*
  * PUBLIC: int __rem_last_recycle_lsn (VRFY_TXN_INFO *);
  */
-int __rem_last_recycle_lsn(txninfop)
-VRFY_TXN_INFO *txninfop;
+int __rem_last_recycle_lsn(VRFY_TXN_INFO *txninfop)
 {
     int ret;
 
@@ -859,10 +807,7 @@ err:
  *
  * PUBLIC: int __add_file_updated (VRFY_TXN_INFO *, const DBT *, int32_t);
  */
-int __add_file_updated(txninfop, fileid, dbregid)
-VRFY_TXN_INFO *txninfop;
-const DBT *fileid;
-int32_t dbregid;
+int __add_file_updated(VRFY_TXN_INFO *txninfop, const DBT *fileid, int32_t dbregid)
 {
     int ret;
     DBT *pdbt, *p;
@@ -903,9 +848,7 @@ err:
 /*
  * PUBLIC: int __del_file_updated (VRFY_TXN_INFO *, const DBT *);
  */
-int __del_file_updated(txninfop, fileid)
-VRFY_TXN_INFO *txninfop;
-const DBT *fileid;
+int __del_file_updated(VRFY_TXN_INFO *txninfop, const DBT *fileid)
 {
     uint32_t found, i;
     int ret;
@@ -956,8 +899,7 @@ err:
 /*
  * PUBLIC: int __clear_fileups (VRFY_TXN_INFO *);
  */
-int __clear_fileups(txninfop)
-VRFY_TXN_INFO *txninfop;
+int __clear_fileups(VRFY_TXN_INFO *txninfop)
 {
     uint32_t i;
 
@@ -978,8 +920,7 @@ VRFY_TXN_INFO *txninfop;
  *	The object is on stack, only free its internal memory, not itself.
  * PUBLIC: int __free_txninfo_stack (VRFY_TXN_INFO *);
  */
-int __free_txninfo_stack(p)
-VRFY_TXN_INFO *p;
+int __free_txninfo_stack(VRFY_TXN_INFO *p)
 {
     uint32_t i;
 
@@ -1003,8 +944,7 @@ VRFY_TXN_INFO *p;
 /*
  * PUBLIC: int __free_txninfo (VRFY_TXN_INFO *);
  */
-int __free_txninfo(p)
-VRFY_TXN_INFO *p;
+int __free_txninfo(VRFY_TXN_INFO *p)
 {
     (void)__free_txninfo_stack(p);
     __os_free(NULL, p);
@@ -1013,8 +953,7 @@ VRFY_TXN_INFO *p;
 }
 
 /* Construct a key and data DBT from the structure. */
-static int __lv_pack_filereg(freginfo, data) const VRFY_FILEREG_INFO *freginfo;
-DBT *data;
+static int __lv_pack_filereg(const VRFY_FILEREG_INFO *freginfo, DBT *data)
 {
     char *buf, *p;
     size_t bufsz, offset;
@@ -1048,8 +987,7 @@ err:
  * PUBLIC: int __put_filereg_info __P((const DB_LOG_VRFY_INFO *,
  * PUBLIC:    const VRFY_FILEREG_INFO *));
  */
-int __put_filereg_info(lvinfo, freginfo) const DB_LOG_VRFY_INFO *lvinfo;
-const VRFY_FILEREG_INFO *freginfo;
+int __put_filereg_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_FILEREG_INFO *freginfo)
 {
 
     int ret;
@@ -1086,8 +1024,7 @@ err:
 /*
  * PUBLIC: int __del_filelife (const DB_LOG_VRFY_INFO *, int32_t);
  */
-int __del_filelife(lvinfo, dbregid) const DB_LOG_VRFY_INFO *lvinfo;
-int32_t dbregid;
+int __del_filelife(const DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid)
 {
     int ret;
     DBT key;
@@ -1106,8 +1043,7 @@ err:
 /*
  * PUBLIC: int __put_filelife (const DB_LOG_VRFY_INFO *, VRFY_FILELIFE *);
  */
-int __put_filelife(lvinfo, pflife) const DB_LOG_VRFY_INFO *lvinfo;
-VRFY_FILELIFE *pflife;
+int __put_filelife(const DB_LOG_VRFY_INFO *lvinfo, VRFY_FILELIFE *pflife)
 {
     int ret;
     DBT key, data;
@@ -1130,9 +1066,7 @@ err:
  * PUBLIC: int __get_filelife __P((const DB_LOG_VRFY_INFO *,
  * PUBLIC:     int32_t, VRFY_FILELIFE **));
  */
-int __get_filelife(lvinfo, dbregid, flifepp) const DB_LOG_VRFY_INFO *lvinfo;
-int32_t dbregid;
-VRFY_FILELIFE **flifepp;
+int __get_filelife(const DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid, VRFY_FILELIFE **flifepp)
 {
     int ret;
     DBT key, data;
@@ -1160,9 +1094,8 @@ err:
  * PUBLIC: int __get_filereg_by_dbregid __P((const DB_LOG_VRFY_INFO *,
  * PUBLIC:     int32_t, VRFY_FILEREG_INFO **));
  */
-int __get_filereg_by_dbregid(lvinfo, dbregid, freginfopp) const DB_LOG_VRFY_INFO *lvinfo;
-int32_t dbregid;
-VRFY_FILEREG_INFO **freginfopp;
+int __get_filereg_by_dbregid(const DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid,
+    VRFY_FILEREG_INFO **freginfopp)
 {
     int ret;
     DBT key, data;
@@ -1201,15 +1134,8 @@ err:
  * PUBLIC: int __add_dbregid __P((DB_LOG_VRFY_INFO *, VRFY_FILEREG_INFO *,
  * PUBLIC:     int32_t, uint32_t, DB_LSN, DBTYPE, db_pgno_t, int *));
  */
-int __add_dbregid(lvh, freg, dbregid, opcode, lsn, dbtype, meta_pgno, addp)
-DB_LOG_VRFY_INFO *lvh;
-VRFY_FILEREG_INFO *freg;
-int32_t dbregid;
-uint32_t opcode;
-DB_LSN lsn;
-DBTYPE dbtype;
-db_pgno_t meta_pgno;
-int *addp;
+int __add_dbregid(DB_LOG_VRFY_INFO *lvh, VRFY_FILEREG_INFO *freg, int32_t dbregid, uint32_t opcode,
+    DB_LSN lsn, DBTYPE dbtype, db_pgno_t meta_pgno, int *addp)
 {
     int inarray, ret, tret;
     uint32_t i, j;
@@ -1271,9 +1197,8 @@ err:
  * PUBLIC: int __get_filereg_info __P((const DB_LOG_VRFY_INFO *, const DBT *,
  * PUBLIC:     VRFY_FILEREG_INFO **));
  */
-int __get_filereg_info(lvinfo, fuid, freginfopp) const DB_LOG_VRFY_INFO *lvinfo;
-const DBT *fuid;
-VRFY_FILEREG_INFO **freginfopp;
+int __get_filereg_info(const DB_LOG_VRFY_INFO *lvinfo, const DBT *fuid,
+    VRFY_FILEREG_INFO **freginfopp)
 {
     int ret;
     DBT data;
@@ -1291,8 +1216,7 @@ err:
     return (ret);
 }
 
-static int __lv_unpack_filereg(data, freginfopp) const DBT *data;
-VRFY_FILEREG_INFO **freginfopp;
+static int __lv_unpack_filereg(const DBT *data, VRFY_FILEREG_INFO **freginfopp)
 {
     char *p, *q;
     uint32_t fidsz, arrsz;
@@ -1339,8 +1263,7 @@ err:
 /*
  * PUBLIC: int __free_filereg_info (VRFY_FILEREG_INFO *);
  */
-int __free_filereg_info(p)
-VRFY_FILEREG_INFO *p;
+int __free_filereg_info(VRFY_FILEREG_INFO *p)
 {
     if (p == NULL)
         return (0);
@@ -1359,9 +1282,7 @@ VRFY_FILEREG_INFO *p;
  * PUBLIC: int __get_ckp_info __P((const DB_LOG_VRFY_INFO *, DB_LSN,
  * PUBLIC:     VRFY_CKP_INFO **));
  */
-int __get_ckp_info(lvinfo, lsn, ckpinfopp) const DB_LOG_VRFY_INFO *lvinfo;
-DB_LSN lsn;
-VRFY_CKP_INFO **ckpinfopp;
+int __get_ckp_info(const DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn, VRFY_CKP_INFO **ckpinfopp)
 {
     int ret;
     DBT key, data;
@@ -1389,8 +1310,7 @@ err:
  * PUBLIC: int __get_last_ckp_info __P((const DB_LOG_VRFY_INFO *,
  * PUBLIC:     VRFY_CKP_INFO **));
  */
-int __get_last_ckp_info(lvinfo, ckpinfopp) const DB_LOG_VRFY_INFO *lvinfo;
-VRFY_CKP_INFO **ckpinfopp;
+int __get_last_ckp_info(const DB_LOG_VRFY_INFO *lvinfo, VRFY_CKP_INFO **ckpinfopp)
 {
     int ret, tret;
     DBT key, data;
@@ -1422,8 +1342,7 @@ err:
  * PUBLIC: int __put_ckp_info __P((const DB_LOG_VRFY_INFO *,
  * PUBLIC:     const VRFY_CKP_INFO *));
  */
-int __put_ckp_info(lvinfo, ckpinfo) const DB_LOG_VRFY_INFO *lvinfo;
-const VRFY_CKP_INFO *ckpinfo;
+int __put_ckp_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_CKP_INFO *ckpinfo)
 {
     int ret;
     DBT key, data;
@@ -1444,9 +1363,7 @@ const VRFY_CKP_INFO *ckpinfo;
  * PUBLIC: int __get_timestamp_info __P((const DB_LOG_VRFY_INFO *,
  * PUBLIC:     DB_LSN, VRFY_TIMESTAMP_INFO **));
  */
-int __get_timestamp_info(lvinfo, lsn, tsinfopp) const DB_LOG_VRFY_INFO *lvinfo;
-DB_LSN lsn;
-VRFY_TIMESTAMP_INFO **tsinfopp;
+int __get_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn, VRFY_TIMESTAMP_INFO **tsinfopp)
 {
     int ret;
     DBT key, data;
@@ -1477,9 +1394,8 @@ err:
  * PUBLIC: int __get_latest_timestamp_info __P((const DB_LOG_VRFY_INFO *,
  * PUBLIC:     DB_LSN, VRFY_TIMESTAMP_INFO **));
  */
-int __get_latest_timestamp_info(lvinfo, lsn, tsinfopp) const DB_LOG_VRFY_INFO *lvinfo;
-DB_LSN lsn;
-VRFY_TIMESTAMP_INFO **tsinfopp;
+int __get_latest_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn,
+    VRFY_TIMESTAMP_INFO **tsinfopp)
 {
     int ret, tret;
     DBT key, data;
@@ -1516,8 +1432,7 @@ err:
  * PUBLIC: int __put_timestamp_info __P((const DB_LOG_VRFY_INFO *,
  * PUBLIC:     const VRFY_TIMESTAMP_INFO *));
  */
-int __put_timestamp_info(lvinfo, tsinfo) const DB_LOG_VRFY_INFO *lvinfo;
-const VRFY_TIMESTAMP_INFO *tsinfo;
+int __put_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_TIMESTAMP_INFO *tsinfo)
 {
     int ret;
     DBT key, data;
@@ -1534,9 +1449,7 @@ const VRFY_TIMESTAMP_INFO *tsinfo;
     return (0);
 }
 
-static int __lv_txnrgns_lsn_cmp(db, d1, d2)
-DB *db;
-const DBT *d1, *d2;
+static int __lv_txnrgns_lsn_cmp(DB *db, const DBT *d1, const DBT *d2)
 {
     struct __lv_txnrange r1, r2;
 
@@ -1555,10 +1468,8 @@ const DBT *d1, *d2;
  * PUBLIC: int __find_lsnrg_by_timerg __P((DB_LOG_VRFY_INFO *,
  * PUBLIC:     time_t, time_t, DB_LSN *, DB_LSN *));
  */
-int __find_lsnrg_by_timerg(lvinfo, begin, end, startlsn, endlsn)
-DB_LOG_VRFY_INFO *lvinfo;
-time_t begin, end;
-DB_LSN *startlsn, *endlsn;
+int __find_lsnrg_by_timerg(DB_LOG_VRFY_INFO *lvinfo, time_t begin, time_t end, DB_LSN *startlsn,
+    DB_LSN *endlsn)
 {
     int ret, tret;
     DBC *csr;
@@ -1628,12 +1539,12 @@ err:
  * PUBLIC: int __add_txnrange __P((DB_LOG_VRFY_INFO *, uint32_t,
  * PUBLIC:     DB_LSN, int32_t, int));
  */
-int __add_txnrange(lvinfo, txnid, lsn, when, ishead)
-DB_LOG_VRFY_INFO *lvinfo;
-uint32_t txnid;
-DB_LSN lsn;
-int32_t when;
-int ishead; /* Whether it's the 1st log of the txn. */
+int __add_txnrange(
+    DB_LOG_VRFY_INFO *lvinfo,
+    uint32_t txnid,
+    DB_LSN lsn,
+    int32_t when,
+    int ishead) /* Whether it's the 1st log of the txn. */
 {
     int ret, tret;
     DBC *csr;
@@ -1685,9 +1596,7 @@ err:
  *
  * PUBLIC: int __get_aborttxn (DB_LOG_VRFY_INFO *, DB_LSN);
  */
-int __get_aborttxn(lvinfo, lsn)
-DB_LOG_VRFY_INFO *lvinfo;
-DB_LSN lsn;
+int __get_aborttxn(DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn)
 {
     int ret, tret;
     uint32_t txnid;
@@ -1728,11 +1637,7 @@ err:
  * PUBLIC: int __txn_started __P((DB_LOG_VRFY_INFO *,
  * PUBLIC:     DB_LSN, uint32_t, int *));
  */
-int __txn_started(lvinfo, lsn, txnid, res)
-DB_LOG_VRFY_INFO *lvinfo;
-DB_LSN lsn;
-uint32_t txnid;
-int *res;
+int __txn_started(DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn, uint32_t txnid, int *res)
 {
     int ret, tret;
     DBC *csr;
@@ -1767,8 +1672,7 @@ err:
 /*
  * PUBLIC: int __set_logvrfy_dbfuid (DB_LOG_VRFY_INFO *);
  */
-int __set_logvrfy_dbfuid(lvinfo)
-DB_LOG_VRFY_INFO *lvinfo;
+int __set_logvrfy_dbfuid(DB_LOG_VRFY_INFO *lvinfo)
 {
     int ret;
     const char *p;
@@ -1800,12 +1704,8 @@ DB_LOG_VRFY_INFO *lvinfo;
  * PUBLIC: int __add_page_to_txn __P((DB_LOG_VRFY_INFO *,
  * PUBLIC:     int32_t, db_pgno_t, uint32_t, uint32_t *, int *));
  */
-int __add_page_to_txn(lvinfo, dbregid, pgno, txnid, otxn, result)
-DB_LOG_VRFY_INFO *lvinfo;
-int32_t dbregid;
-db_pgno_t pgno;
-uint32_t txnid, *otxn;
-int *result;
+int __add_page_to_txn(DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid, db_pgno_t pgno, uint32_t txnid,
+    uint32_t *otxn, int *result)
 {
     int ret;
     uint8_t *buf;
@@ -1882,9 +1782,7 @@ err:
 /*
  * PUBLIC: int __del_txn_pages (DB_LOG_VRFY_INFO *, uint32_t);
  */
-int __del_txn_pages(lvinfo, txnid)
-DB_LOG_VRFY_INFO *lvinfo;
-uint32_t txnid;
+int __del_txn_pages(DB_LOG_VRFY_INFO *lvinfo, uint32_t txnid)
 {
     int ret;
     DBT key;
@@ -1907,11 +1805,8 @@ err:
  * PUBLIC: int __is_ancestor_txn __P((DB_LOG_VRFY_INFO *,
  * PUBLIC:     uint32_t, uint32_t, DB_LSN, int *));
  */
-int __is_ancestor_txn(lvinfo, ptxnid, txnid, lsn, res)
-DB_LOG_VRFY_INFO *lvinfo;
-uint32_t ptxnid, txnid;
-DB_LSN lsn;
-int *res;
+int __is_ancestor_txn(DB_LOG_VRFY_INFO *lvinfo, uint32_t ptxnid, uint32_t txnid, DB_LSN lsn,
+    int *res)
 {
     uint32_t ptid;
     int ret, tret;
@@ -1964,9 +1859,7 @@ err:
  * PUBLIC: int __return_txn_pages __P((DB_LOG_VRFY_INFO *,
  * PUBLIC:     uint32_t, uint32_t));
  */
-int __return_txn_pages(lvh, ctxn, ptxn)
-DB_LOG_VRFY_INFO *lvh;
-uint32_t ctxn, ptxn;
+int __return_txn_pages(DB_LOG_VRFY_INFO *lvh, uint32_t ctxn, uint32_t ptxn)
 {
     int ret, tret;
     DBC *csr;
@@ -2004,7 +1897,7 @@ err:
 }
 
 #define ADD_ITEM(lvh, logtype) ((lvh)->logtype_names[(logtype)] = (#logtype))
-static void __lv_setup_logtype_names(lvinfo) DB_LOG_VRFY_INFO *lvinfo;
+static void __lv_setup_logtype_names(DB_LOG_VRFY_INFO *lvinfo)
 {
     ADD_ITEM(lvinfo, DB___bam_irep);
     ADD_ITEM(lvinfo, DB___bam_split_42);

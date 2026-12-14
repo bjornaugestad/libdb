@@ -44,7 +44,7 @@ static int serve_repmgr_request(ENV *, REPMGR_MESSAGE *);
 /*
  * PUBLIC: void *__repmgr_msg_thread (void *);
  */
-void *__repmgr_msg_thread(argsp) void *argsp;
+void *__repmgr_msg_thread(void *argsp)
 {
     REPMGR_RUNNABLE *th;
     ENV *env;
@@ -60,9 +60,7 @@ void *__repmgr_msg_thread(argsp) void *argsp;
     return (NULL);
 }
 
-static int message_loop(env, th)
-ENV *env;
-REPMGR_RUNNABLE *th;
+static int message_loop(ENV *env, REPMGR_RUNNABLE *th)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -161,9 +159,7 @@ out:
     return (ret);
 }
 
-static int dispatch_app_message(env, msg)
-ENV *env;
-REPMGR_MESSAGE *msg;
+static int dispatch_app_message(ENV *env, REPMGR_MESSAGE *msg)
 {
     DB_REP *db_rep;
     DB_CHANNEL db_channel;
@@ -250,10 +246,7 @@ REPMGR_MESSAGE *msg;
 /*
  * PUBLIC: int __repmgr_send_err_resp (ENV *, CHANNEL *, int);
  */
-int __repmgr_send_err_resp(env, channel, err)
-ENV *env;
-CHANNEL *channel;
-int err;
+int __repmgr_send_err_resp(ENV *env, CHANNEL *channel, int err)
 {
     DB_REP *db_rep;
     REPMGR_CONNECTION *conn;
@@ -283,10 +276,7 @@ int err;
     return (ret);
 }
 
-static int process_message(env, control, rec, eid)
-ENV *env;
-DBT *control, *rec;
-int eid;
+static int process_message(ENV *env, DBT *control, DBT *rec, int eid)
 {
     DB_LSN lsn;
     DB_REP *db_rep;
@@ -394,10 +384,7 @@ err:
  *
  * PUBLIC: int __repmgr_handle_event (ENV *, uint32_t, void *);
  */
-int __repmgr_handle_event(env, event, info)
-ENV *env;
-uint32_t event;
-void *info;
+int __repmgr_handle_event(ENV *env, uint32_t event, void *info)
 {
     DB_REP *db_rep;
 
@@ -435,10 +422,7 @@ void *info;
     return (DB_EVENT_NOT_HANDLED);
 }
 
-static int send_permlsn(env, generation, lsn)
-ENV *env;
-uint32_t generation;
-DB_LSN *lsn;
+static int send_permlsn(ENV *env, uint32_t generation, DB_LSN *lsn)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -535,11 +519,7 @@ unlock:
  *
  * !!! Called with mutex held.
  */
-static int send_permlsn_conn(env, conn, generation, lsn)
-ENV *env;
-REPMGR_CONNECTION *conn;
-uint32_t generation;
-DB_LSN *lsn;
+static int send_permlsn_conn(ENV *env, REPMGR_CONNECTION *conn, uint32_t generation, DB_LSN *lsn)
 {
     DBT control2, rec2;
     __repmgr_permlsn_args permlsn;
@@ -573,9 +553,7 @@ DB_LSN *lsn;
     return (ret);
 }
 
-static int serve_repmgr_request(env, msg)
-ENV *env;
-REPMGR_MESSAGE *msg;
+static int serve_repmgr_request(ENV *env, REPMGR_MESSAGE *msg)
 {
     DB_THREAD_INFO *ip;
     DBT *dbt;
@@ -621,10 +599,7 @@ REPMGR_MESSAGE *msg;
  * Only the master can grant this request, so if we've received this request
  * when we're not the master, we'll send an appropriate failure message instead.
  */
-static int serve_join_request(env, ip, msg)
-ENV *env;
-DB_THREAD_INFO *ip;
-REPMGR_MESSAGE *msg;
+static int serve_join_request(ENV *env, DB_THREAD_INFO *ip, REPMGR_MESSAGE *msg)
 {
     DB_REP *db_rep;
     REPMGR_CONNECTION *conn;
@@ -698,10 +673,7 @@ err:
     return (ret);
 }
 
-static int serve_remove_request(env, ip, msg)
-ENV *env;
-DB_THREAD_INFO *ip;
-REPMGR_MESSAGE *msg;
+static int serve_remove_request(ENV *env, DB_THREAD_INFO *ip, REPMGR_MESSAGE *msg)
 {
     DB_REP *db_rep;
     REPMGR_CONNECTION *conn;
@@ -782,9 +754,7 @@ err:
  * send() function when it notices that a user transaction has gotten a perm
  * success.  (It wouldn't work for the user thread to do it in-line.)
  */
-static int resolve_limbo_wrapper(env, ip)
-ENV *env;
-DB_THREAD_INFO *ip;
+static int resolve_limbo_wrapper(ENV *env, DB_THREAD_INFO *ip)
 {
     int do_close, ret, t_ret;
 
@@ -823,9 +793,7 @@ rlse:
  *
  * Must be called within setup_gmdb_op/cleanup_gmdb_op context.
  */
-static int resolve_limbo_int(env, ip)
-ENV *env;
-DB_THREAD_INFO *ip;
+static int resolve_limbo_int(ENV *env, DB_THREAD_INFO *ip)
 {
     DB_REP *db_rep;
     DB_TXN *txn;
@@ -945,11 +913,11 @@ out:
  * PUBLIC: int __repmgr_update_membership __P((ENV *,
  * PUBLIC:     DB_THREAD_INFO *, int, uint32_t));
  */
-int __repmgr_update_membership(env, ip, eid, pstatus)
-ENV *env;
-DB_THREAD_INFO *ip;
-int eid;
-uint32_t pstatus; /* Provisional status. */
+int __repmgr_update_membership(
+    ENV *env,
+    DB_THREAD_INFO *ip,
+    int eid,
+    uint32_t pstatus) /* Provisional status. */
 {
     DB_REP *db_rep;
     REPMGR_SITE *site;
@@ -1115,11 +1083,8 @@ err:
  * Rescind a partially completed membership DB change, setting the new status to
  * the value given.
  */
-static int rescind_pending(env, ip, eid, cur_status, new_status)
-ENV *env;
-DB_THREAD_INFO *ip;
-int eid;
-uint32_t cur_status, new_status;
+static int rescind_pending(ENV *env, DB_THREAD_INFO *ip, int eid, uint32_t cur_status,
+    uint32_t new_status)
 {
     DB_REP *db_rep;
     REPMGR_SITE *site;
@@ -1163,10 +1128,7 @@ err:
  * Caller must have already taken care of serializing this operation
  * (hold_master_role(), setup_gmdb_op()).
  */
-static int incr_gm_version(env, ip, txn)
-ENV *env;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
+static int incr_gm_version(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn)
 {
     DB_REP *db_rep;
     uint32_t version;
@@ -1183,11 +1145,7 @@ DB_TXN *txn;
  * PUBLIC: int __repmgr_set_gm_version __P((ENV *,
  * PUBLIC:     DB_THREAD_INFO *, DB_TXN *, uint32_t));
  */
-int __repmgr_set_gm_version(env, ip, txn, version)
-ENV *env;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-uint32_t version;
+int __repmgr_set_gm_version(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t version)
 {
     DB_REP *db_rep;
     DBT key_dbt, data_dbt;
@@ -1221,12 +1179,8 @@ uint32_t version;
  * site becomes fully "present" in the group; a "deleting" site is finally
  * really deleted.
  */
-static int finish_gmdb_update(env, ip, key_dbt, prev_status, status, logrec)
-ENV *env;
-DB_THREAD_INFO *ip;
-DBT *key_dbt;
-uint32_t prev_status, status;
-__repmgr_member_args *logrec;
+static int finish_gmdb_update(ENV *env, DB_THREAD_INFO *ip, DBT *key_dbt, uint32_t prev_status,
+    uint32_t status, __repmgr_member_args *logrec)
 {
     DB_REP *db_rep;
     DB_LSN lsn;
@@ -1273,11 +1227,7 @@ err:
  * PUBLIC: int __repmgr_setup_gmdb_op __P((ENV *,
  * PUBLIC:     DB_THREAD_INFO *, DB_TXN **, uint32_t));
  */
-int __repmgr_setup_gmdb_op(env, ip, txnp, flags)
-ENV *env;
-DB_THREAD_INFO *ip;
-DB_TXN **txnp;
-uint32_t flags;
+int __repmgr_setup_gmdb_op(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txnp, uint32_t flags)
 {
     DB_REP *db_rep;
     DB_TXN *txn;
@@ -1362,9 +1312,7 @@ err:
 /*
  * PUBLIC: int __repmgr_cleanup_gmdb_op (ENV *, int);
  */
-int __repmgr_cleanup_gmdb_op(env, do_close)
-ENV *env;
-int do_close;
+int __repmgr_cleanup_gmdb_op(ENV *env, int do_close)
 {
     DB_REP *db_rep;
     int ret, t_ret;
@@ -1403,9 +1351,7 @@ int do_close;
  *
  * PUBLIC: int __repmgr_hold_master_role (ENV *, REPMGR_CONNECTION *);
  */
-int __repmgr_hold_master_role(env, conn)
-ENV *env;
-REPMGR_CONNECTION *conn;
+int __repmgr_hold_master_role(ENV *env, REPMGR_CONNECTION *conn)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1439,8 +1385,7 @@ REPMGR_CONNECTION *conn;
  *
  * PUBLIC: int __repmgr_rlse_master_role (ENV *);
  */
-int __repmgr_rlse_master_role(env)
-ENV *env;
+int __repmgr_rlse_master_role(ENV *env)
 {
     DB_REP *db_rep;
     int ret;
@@ -1458,9 +1403,7 @@ ENV *env;
  * master.  If we know the master, responds with a "forward" message, to tell
  * the requestor who is master.  Otherwise rejects it outright.
  */
-static int reject_fwd(env, conn)
-ENV *env;
-REPMGR_CONNECTION *conn;
+static int reject_fwd(ENV *env, REPMGR_CONNECTION *conn)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -1501,11 +1444,8 @@ REPMGR_CONNECTION *conn;
 /*
  * The length of "buf" must be at least MAX_GMDB_KEY.
  */
-static void marshal_site_key(env, addr, buf, dbt, logrec) ENV *env;
-repmgr_netaddr_t *addr;
-uint8_t *buf;
-DBT *dbt;
-__repmgr_member_args *logrec;
+static void marshal_site_key(ENV *env, repmgr_netaddr_t *addr, uint8_t *buf, DBT *dbt,
+    __repmgr_member_args *logrec)
 {
     __repmgr_membership_key_args key;
     size_t len;
@@ -1520,10 +1460,7 @@ __repmgr_member_args *logrec;
     DB_INIT_DBT(*dbt, buf, len);
 }
 
-static void marshal_site_data(env, status, buf, dbt) ENV *env;
-uint32_t status;
-uint8_t *buf;
-DBT *dbt;
+static void marshal_site_data(ENV *env, uint32_t status, uint8_t *buf, DBT *dbt)
 {
     __repmgr_membership_data_args member_status;
 
@@ -1537,7 +1474,7 @@ DBT *dbt;
  *
  * Caller must hold mutex.
  */
-void __repmgr_set_sites(env) ENV *env;
+void __repmgr_set_sites(ENV *env)
 {
     DB_REP *db_rep;
     int ret;

@@ -35,10 +35,7 @@ static int __logc_version_pp(DB_LOGC *, uint32_t *, uint32_t);
  *
  * PUBLIC: int __log_cursor_pp (DB_ENV *, DB_LOGC **, uint32_t);
  */
-int __log_cursor_pp(dbenv, logcp, flags)
-DB_ENV *dbenv;
-DB_LOGC **logcp;
-uint32_t flags;
+int __log_cursor_pp(DB_ENV *dbenv, DB_LOGC **logcp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -64,9 +61,7 @@ uint32_t flags;
  *
  * PUBLIC: int __log_cursor (ENV *, DB_LOGC **);
  */
-int __log_cursor(env, logcp)
-ENV *env;
-DB_LOGC **logcp;
+int __log_cursor(ENV *env, DB_LOGC **logcp)
 {
     DB_LOGC *logc;
     int ret;
@@ -100,9 +95,7 @@ DB_LOGC **logcp;
  * __logc_close_pp --
  *	DB_LOGC->close pre/post processing.
  */
-static int __logc_close_pp(logc, flags)
-DB_LOGC *logc;
-uint32_t flags;
+static int __logc_close_pp(DB_LOGC *logc, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -125,8 +118,7 @@ uint32_t flags;
  *
  * PUBLIC: int __logc_close (DB_LOGC *);
  */
-int __logc_close(logc)
-DB_LOGC *logc;
+int __logc_close(DB_LOGC *logc)
 {
     ENV *env;
 
@@ -150,10 +142,7 @@ DB_LOGC *logc;
  * __logc_version_pp --
  *	DB_LOGC->version.
  */
-static int __logc_version_pp(logc, versionp, flags)
-DB_LOGC *logc;
-uint32_t *versionp;
-uint32_t flags;
+static int __logc_version_pp(DB_LOGC *logc, uint32_t *versionp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -176,9 +165,7 @@ uint32_t flags;
  *
  * PUBLIC: int __logc_version (DB_LOGC *, uint32_t *);
  */
-int __logc_version(logc, versionp)
-DB_LOGC *logc;
-uint32_t *versionp;
+int __logc_version(DB_LOGC *logc, uint32_t *versionp)
 {
     DBT hdrdbt;
     DB_LOGC *plogc;
@@ -230,11 +217,7 @@ uint32_t *versionp;
  * __logc_get_pp --
  *	DB_LOGC->get pre/post processing.
  */
-static int __logc_get_pp(logc, alsn, dbt, flags)
-DB_LOGC *logc;
-DB_LSN *alsn;
-DBT *dbt;
-uint32_t flags;
+static int __logc_get_pp(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -273,11 +256,7 @@ uint32_t flags;
  *
  * PUBLIC: int __logc_get (DB_LOGC *, DB_LSN *, DBT *, uint32_t);
  */
-int __logc_get(logc, alsn, dbt, flags)
-DB_LOGC *logc;
-DB_LSN *alsn;
-DBT *dbt;
-uint32_t flags;
+int __logc_get(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
 {
     DB_LSN saved_lsn;
     ENV *env;
@@ -359,11 +338,7 @@ err:
  * __logc_get_int --
  *	Get a log record; internal version.
  */
-static int __logc_get_int(logc, alsn, dbt, flags)
-DB_LOGC *logc;
-DB_LSN *alsn;
-DBT *dbt;
-uint32_t flags;
+static int __logc_get_int(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
 {
     DB_CIPHER *db_cipher;
     DB_LOG *dblp;
@@ -767,11 +742,7 @@ err:
  * __logc_incursor --
  *	Check to see if the requested record is in the cursor's buffer.
  */
-static int __logc_incursor(logc, lsn, hdr, pp)
-DB_LOGC *logc;
-DB_LSN *lsn;
-HDR *hdr;
-uint8_t **pp;
+static int __logc_incursor(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, uint8_t **pp)
 {
     ENV *env;
     uint8_t *p;
@@ -825,13 +796,8 @@ uint8_t **pp;
  * __logc_inregion --
  *	Check to see if the requested record is in the region's buffer.
  */
-static int __logc_inregion(logc, lsn, rlockp, last_lsn, hdr, pp, need_cksump)
-DB_LOGC *logc;
-DB_LSN *lsn, *last_lsn;
-RLOCK *rlockp;
-HDR *hdr;
-uint8_t **pp;
-int *need_cksump;
+static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *last_lsn, HDR *hdr,
+    uint8_t **pp, int *need_cksump)
 {
     DB_LOG *dblp;
     ENV *env;
@@ -1036,8 +1002,7 @@ int *need_cksump;
  *
  * PUBLIC: void __log_hdrswap (HDR *, int);
  */
-void __log_hdrswap(hdr, is_hmac) HDR *hdr;
-int is_hmac;
+void __log_hdrswap(HDR *hdr, int is_hmac)
 {
     M_32_SWAP(hdr->prev);
     M_32_SWAP(hdr->len);
@@ -1052,7 +1017,7 @@ int is_hmac;
  *
  * PUBLIC: void __log_persistswap (LOGP *);
  */
-void __log_persistswap(persist) LOGP *persist;
+void __log_persistswap(LOGP *persist)
 {
     M_32_SWAP(persist->magic);
     M_32_SWAP(persist->version);
@@ -1064,13 +1029,8 @@ void __log_persistswap(persist) LOGP *persist;
  * __logc_ondisk --
  *	Read a record off disk.
  */
-static int __logc_ondisk(logc, lsn, last_lsn, flags, hdr, pp, eofp)
-DB_LOGC *logc;
-DB_LSN *lsn, *last_lsn;
-uint32_t flags;
-int *eofp;
-HDR *hdr;
-uint8_t **pp;
+static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t flags, HDR *hdr,
+    uint8_t **pp, int *eofp)
 {
     ENV *env;
     size_t len, nr;
@@ -1191,11 +1151,7 @@ uint8_t **pp;
  * the application hand us any LSN they want, and it could be a pointer into
  * the middle of a log record, there's no way to tell.
  */
-static int __logc_hdrchk(logc, lsn, hdr, eofp)
-DB_LOGC *logc;
-DB_LSN *lsn;
-HDR *hdr;
-int *eofp;
+static int __logc_hdrchk(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, int *eofp)
 {
     ENV *env;
     int ret;
@@ -1252,12 +1208,7 @@ err:
  * __logc_io --
  *	Read records from a log file.
  */
-static int __logc_io(logc, fnum, offset, p, nrp, eofp)
-DB_LOGC *logc;
-uint32_t fnum, offset;
-void *p;
-size_t *nrp;
-int *eofp;
+static int __logc_io(DB_LOGC *logc, uint32_t fnum, uint32_t offset, void *p, size_t *nrp, int *eofp)
 {
     DB_LOG *dblp;
     ENV *env;
@@ -1322,10 +1273,7 @@ int *eofp;
  * __logc_shortread --
  *	Read was short -- return a consistent error message and error.
  */
-static int __logc_shortread(logc, lsn, check_silent)
-DB_LOGC *logc;
-DB_LSN *lsn;
-int check_silent;
+static int __logc_shortread(DB_LOGC *logc, DB_LSN *lsn, int check_silent)
 {
     if (!check_silent || !F_ISSET(logc, DB_LOG_SILENT_ERR))
         __db_errx(logc->env, DB_STR_A("2582", "DB_LOGC->get: LSN: %lu/%lu: short read", "%lu %lu"),
@@ -1337,9 +1285,7 @@ int check_silent;
  * __logc_set_maxrec --
  *	Bound the maximum log record size in a log file.
  */
-static int __logc_set_maxrec(logc, np)
-DB_LOGC *logc;
-char *np;
+static int __logc_set_maxrec(DB_LOGC *logc, char *np)
 {
     DB_LOG *dblp;
     ENV *env;
@@ -1389,14 +1335,8 @@ char *np;
  * PUBLIC: int __log_read_record_pp  __P((DB_ENV *, DB **, void *, void *,
  * PUBLIC:     DB_LOG_RECSPEC *, uint32_t, void **));
  */
-int __log_read_record_pp(dbenv, dbpp, td, recbuf, spec, size, argpp)
-DB_ENV *dbenv;
-DB **dbpp;
-void *td;
-void *recbuf;
-DB_LOG_RECSPEC *spec;
-uint32_t size;
-void **argpp;
+int __log_read_record_pp(DB_ENV *dbenv, DB **dbpp, void *td, void *recbuf, DB_LOG_RECSPEC *spec,
+    uint32_t size, void **argpp)
 {
     DB_THREAD_INFO *ip;
     int ret;
@@ -1422,14 +1362,8 @@ done:
  * PUBLIC: int __log_read_record  __P((ENV *, DB **, void *, void *,
  * PUBLIC:     DB_LOG_RECSPEC *, uint32_t, void **));
  */
-int __log_read_record(env, dbpp, td, recbuf, spec, size, argpp)
-ENV *env;
-DB **dbpp;
-void *td;
-void *recbuf;
-DB_LOG_RECSPEC *spec;
-uint32_t size;
-void **argpp;
+int __log_read_record(ENV *env, DB **dbpp, void *td, void *recbuf, DB_LOG_RECSPEC *spec,
+    uint32_t size, void **argpp)
 {
     DB_LOG_RECSPEC *sp, *np;
     DB_TXN *txnp;

@@ -40,12 +40,7 @@ static int __db_up_ovref(DB *, DB_FH *, db_pgno_t);
  *
  * PUBLIC: int __db_31_offdup (DB *, char *, DB_FH *, int, db_pgno_t *);
  */
-int __db_31_offdup(dbp, real_name, fhp, sorted, pgnop)
-DB *dbp;
-char *real_name;
-DB_FH *fhp;
-int sorted;
-db_pgno_t *pgnop;
+int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *pgnop)
 {
     PAGE *ipage, *page;
     db_indx_t indx;
@@ -185,12 +180,7 @@ err:
  * __db_build_bi --
  *	Build a BINTERNAL entry for a parent page.
  */
-static int __db_build_bi(dbp, fhp, ipage, page, indx, nomemp)
-DB *dbp;
-DB_FH *fhp;
-PAGE *ipage, *page;
-uint32_t indx;
-int *nomemp;
+static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t indx, int *nomemp)
 {
     BINTERNAL bi, *child_bi;
     BKEYDATA *child_bk;
@@ -276,12 +266,7 @@ int *nomemp;
  * __db_build_ri --
  *	Build a RINTERNAL entry for an internal parent page.
  */
-static int __db_build_ri(dbp, fhp, ipage, page, indx, nomemp)
-DB *dbp;
-DB_FH *fhp;
-PAGE *ipage, *page;
-uint32_t indx;
-int *nomemp;
+static int __db_build_ri(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t indx, int *nomemp)
 {
     RINTERNAL ri;
     db_indx_t *inp;
@@ -304,10 +289,7 @@ int *nomemp;
  * __db_up_ovref --
  *	Increment the reference count on an overflow page.
  */
-static int __db_up_ovref(dbp, fhp, pgno)
-DB *dbp;
-DB_FH *fhp;
-db_pgno_t pgno;
+static int __db_up_ovref(DB *dbp, DB_FH *fhp, db_pgno_t pgno)
 {
     PAGE *page;
     size_t n;

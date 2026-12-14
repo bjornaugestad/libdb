@@ -64,13 +64,7 @@
  * PUBLIC: int __db_goff __P((DBC *,
  * PUBLIC:     DBT *, uint32_t, db_pgno_t, void **, uint32_t *));
  */
-int __db_goff(dbc, dbt, tlen, pgno, bpp, bpsz)
-DBC *dbc;
-DBT *dbt;
-uint32_t tlen;
-db_pgno_t pgno;
-void **bpp;
-uint32_t *bpsz;
+int __db_goff(DBC *dbc, DBT *dbt, uint32_t tlen, db_pgno_t pgno, void **bpp, uint32_t *bpsz)
 {
     DB *dbp;
     DB_MPOOLFILE *mpf;
@@ -223,10 +217,7 @@ skip_alloc:
  *
  * PUBLIC: int __db_poff (DBC *, const DBT *, db_pgno_t *);
  */
-int __db_poff(dbc, dbt, pgnop)
-DBC *dbc;
-const DBT *dbt;
-db_pgno_t *pgnop;
+int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
 {
     DB *dbp;
     DBT tmp_dbt;
@@ -368,9 +359,7 @@ err:
  *
  * PUBLIC: int __db_ovref (DBC *, db_pgno_t);
  */
-int __db_ovref(dbc, pgno)
-DBC *dbc;
-db_pgno_t pgno;
+int __db_ovref(DBC *dbc, db_pgno_t pgno)
 {
     DB *dbp;
     DB_MPOOLFILE *mpf;
@@ -411,9 +400,7 @@ db_pgno_t pgno;
  *
  * PUBLIC: int __db_doff (DBC *, db_pgno_t);
  */
-int __db_doff(dbc, pgno)
-DBC *dbc;
-db_pgno_t pgno;
+int __db_doff(DBC *dbc, db_pgno_t pgno)
 {
     DB *dbp;
     DBT tmp_dbt;
@@ -483,12 +470,8 @@ db_pgno_t pgno;
  * PUBLIC: int __db_moff __P((DBC *, const DBT *, db_pgno_t, uint32_t,
  * PUBLIC:     int (*)(DB *, const DBT *, const DBT *), int *));
  */
-int __db_moff(dbc, dbt, pgno, tlen, cmpfunc, cmpp)
-DBC *dbc;
-const DBT *dbt;
-db_pgno_t pgno;
-uint32_t tlen;
-int (*cmpfunc)(DB *, const DBT *, const DBT *), *cmpp;
+int __db_moff(DBC *dbc, const DBT *dbt, db_pgno_t pgno, uint32_t tlen,
+    int (*cmpfunc)(DB *, const DBT *, const DBT *), int *cmpp)
 {
     DB *dbp;
     DBT local_dbt;
@@ -568,10 +551,8 @@ int (*cmpfunc)(DB *, const DBT *, const DBT *), *cmpp;
  * PUBLIC: int __db_coff __P((DBC *, const DBT *, const DBT *,
  * PUBLIC:     int (*)(DB *, const DBT *, const DBT *), int *));
  */
-int __db_coff(dbc, dbt, match, cmpfunc, cmpp)
-DBC *dbc;
-const DBT *dbt, *match;
-int (*cmpfunc)(DB *, const DBT *, const DBT *), *cmpp;
+int __db_coff(DBC *dbc, const DBT *dbt, const DBT *match,
+    int (*cmpfunc)(DB *, const DBT *, const DBT *), int *cmpp)
 {
     DB *dbp;
     DB_THREAD_INFO *ip;

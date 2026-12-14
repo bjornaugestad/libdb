@@ -21,10 +21,7 @@
  *
  * PUBLIC: int __heap_stat (DBC *, void *, uint32_t);
  */
-int __heap_stat(dbc, spp, flags)
-DBC *dbc;
-void *spp;
-uint32_t flags;
+int __heap_stat(DBC *dbc, void *spp, uint32_t flags)
 {
     DB *dbp;
     DB_HEAP_STAT *sp;
@@ -115,9 +112,7 @@ err: /* Discard metadata page. */
  *
  * PUBLIC: int __heap_stat_print (DBC *, uint32_t);
  */
-int __heap_stat_print(dbc, flags)
-DBC *dbc;
-uint32_t flags;
+int __heap_stat_print(DBC *dbc, uint32_t flags)
 {
     DB *dbp;
     DB_HEAP_STAT *sp;
@@ -153,7 +148,7 @@ uint32_t flags;
  *
  * PUBLIC: void __heap_print_cursor (DBC *);
  */
-void __heap_print_cursor(dbc) DBC *dbc;
+void __heap_print_cursor(DBC *dbc)
 {
 
     return;
@@ -165,11 +160,7 @@ void __heap_print_cursor(dbc) DBC *dbc;
  *
  * PUBLIC: int __heap_stat_callback (DBC *, PAGE *, void *, int *);
  */
-int __heap_stat_callback(dbc, h, cookie, putp)
-DBC *dbc;
-PAGE *h;
-void *cookie;
-int *putp;
+int __heap_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
 {
     DB *dbp;
     DB_HEAP_STAT *sp;
@@ -220,10 +211,7 @@ uint32_t flags;
  * PUBLIC: int __heap_traverse __P((DBC *,
  * PUBLIC:     int (*)(DBC *, PAGE *, void *, int *), void *));
  */
-int __heap_traverse(dbc, callback, cookie)
-DBC *dbc;
-int (*callback)(DBC *, PAGE *, void *, int *);
-void *cookie;
+int __heap_traverse(DBC *dbc, int (*callback)(DBC *, PAGE *, void *, int *), void *cookie)
 {
     DB *dbp;
     DB_LOCK lock;

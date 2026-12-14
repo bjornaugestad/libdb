@@ -72,8 +72,7 @@
  *	build it is inert unless BOTH the env var is set AND the transaction was
  *	explicitly named.  Production builds are unaffected.
  */
-static void __txn_ssi_crash(txn, point) DB_TXN *txn;
-int point;
+static void __txn_ssi_crash(DB_TXN *txn, int point)
 {
     char *v;
 
@@ -128,10 +127,7 @@ static void __txn_set_txn_lsnp(DB_TXN *, DB_LSN **, DB_LSN **);
  *
  * PUBLIC: int __txn_begin_pp (DB_ENV *, DB_TXN *, DB_TXN **, uint32_t);
  */
-int __txn_begin_pp(dbenv, parent, txnpp, flags)
-DB_ENV *dbenv;
-DB_TXN *parent, **txnpp;
-uint32_t flags;
+int __txn_begin_pp(DB_ENV *dbenv, DB_TXN *parent, DB_TXN **txnpp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -198,11 +194,7 @@ err:
  * PUBLIC: int __txn_begin __P((ENV *,
  * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DB_TXN **, uint32_t));
  */
-int __txn_begin(env, ip, parent, txnpp, flags)
-ENV *env;
-DB_THREAD_INFO *ip;
-DB_TXN *parent, **txnpp;
-uint32_t flags;
+int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, uint32_t flags)
 {
     DB_ENV *dbenv;
     DB_LOCKREGION *region;
@@ -398,9 +390,7 @@ err:
  *
  * PUBLIC: int __txn_recycle_id (ENV *, int);
  */
-int __txn_recycle_id(env, locked)
-ENV *env;
-int locked;
+int __txn_recycle_id(ENV *env, int locked)
 {
     DB_LSN null_lsn;
     DB_TXNMGR *mgr;
@@ -470,8 +460,7 @@ static int __txn_mvcc_mtx_reuse()
  * __txn_begin_int --
  *	Normal DB version of txn_begin.
  */
-static int __txn_begin_int(txn)
-DB_TXN *txn;
+static int __txn_begin_int(DB_TXN *txn)
 {
     DB_ENV *dbenv;
     DB_TXNMGR *mgr;
@@ -682,12 +671,7 @@ err:
  * PUBLIC: int __txn_continue __P((ENV *,
  * PUBLIC:     DB_TXN *, TXN_DETAIL *, DB_THREAD_INFO *, int));
  */
-int __txn_continue(env, txn, td, ip, add_to_list)
-ENV *env;
-DB_TXN *txn;
-TXN_DETAIL *td;
-DB_THREAD_INFO *ip;
-int add_to_list;
+int __txn_continue(ENV *env, DB_TXN *txn, TXN_DETAIL *td, DB_THREAD_INFO *ip, int add_to_list)
 {
     DB_LOCKREGION *region;
     DB_TXNMGR *mgr;
@@ -776,9 +760,7 @@ int add_to_list;
  * __txn_commit_pp --
  *	Interface routine to TXN->commit.
  */
-static int __txn_commit_pp(txn, flags)
-DB_TXN *txn;
-uint32_t flags;
+static int __txn_commit_pp(DB_TXN *txn, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -801,9 +783,7 @@ uint32_t flags;
  *
  * PUBLIC: int __txn_commit (DB_TXN *, uint32_t);
  */
-int __txn_commit(txn, flags)
-DB_TXN *txn;
-uint32_t flags;
+int __txn_commit(DB_TXN *txn, uint32_t flags)
 {
     DBT list_dbt;
     DB_LOCKREQ request;
@@ -1088,8 +1068,7 @@ err: /*
  *	Close a transaction's registered cursors, all its cursors are
  *	guaranteed to be closed.
  */
-static int __txn_close_cursors(txn)
-DB_TXN *txn;
+static int __txn_close_cursors(DB_TXN *txn)
 {
     int ret, tret;
     DBC *dbc;
@@ -1135,9 +1114,7 @@ DB_TXN *txn;
  * __txn_set_commit_token --
  *	Store a pointer to user's commit token buffer, for later use.
  */
-static int __txn_set_commit_token(txn, tokenp)
-DB_TXN *txn;
-DB_TXN_TOKEN *tokenp;
+static int __txn_set_commit_token(DB_TXN *txn, DB_TXN_TOKEN *tokenp)
 {
     ENV *env;
 
@@ -1173,8 +1150,7 @@ DB_TXN_TOKEN *tokenp;
  * previously designated by the user.  Called only in the case where the user
  * has indeed supplied a buffer address.
  */
-static void __txn_build_token(txn, lsnp) DB_TXN *txn;
-DB_LSN *lsnp;
+static void __txn_build_token(DB_TXN *txn, DB_LSN *lsnp)
 {
     ENV *env;
     REGENV *renv;
@@ -1199,8 +1175,7 @@ DB_LSN *lsnp;
  * __txn_abort_pp --
  *	Interface routine to TXN->abort.
  */
-static int __txn_abort_pp(txn)
-DB_TXN *txn;
+static int __txn_abort_pp(DB_TXN *txn)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -1223,8 +1198,7 @@ DB_TXN *txn;
  *
  * PUBLIC: int __txn_abort (DB_TXN *);
  */
-int __txn_abort(txn)
-DB_TXN *txn;
+int __txn_abort(DB_TXN *txn)
 {
     DB_LOCKREQ request;
     DB_TXN *kid;
@@ -1364,9 +1338,7 @@ done:
  * __txn_discard --
  *	Interface routine to TXN->discard.
  */
-static int __txn_discard(txn, flags)
-DB_TXN *txn;
-uint32_t flags;
+static int __txn_discard(DB_TXN *txn, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -1389,9 +1361,7 @@ uint32_t flags;
  *
  * PUBLIC: int __txn_discard_int (DB_TXN *, uint32_t flags);
  */
-int __txn_discard_int(txn, flags)
-DB_TXN *txn;
-uint32_t flags;
+int __txn_discard_int(DB_TXN *txn, uint32_t flags)
 {
     DB_TXNMGR *mgr;
     ENV *env;
@@ -1430,9 +1400,7 @@ uint32_t flags;
  *
  * PUBLIC: int __txn_prepare (DB_TXN *, uint8_t *);
  */
-int __txn_prepare(txn, gid)
-DB_TXN *txn;
-uint8_t *gid;
+int __txn_prepare(DB_TXN *txn, uint8_t *gid)
 {
     DBT list_dbt, gid_dbt;
     DB_LOCKREQ request;
@@ -1526,8 +1494,7 @@ err:
  *
  * PUBLIC: uint32_t __txn_id (DB_TXN *);
  */
-uint32_t __txn_id(txn)
-DB_TXN *txn;
+uint32_t __txn_id(DB_TXN *txn)
 {
     return (txn->txnid);
 }
@@ -1538,9 +1505,7 @@ DB_TXN *txn;
  *
  * PUBLIC: int __txn_get_name (DB_TXN *, const char **);
  */
-int __txn_get_name(txn, namep)
-DB_TXN *txn;
-const char **namep;
+int __txn_get_name(DB_TXN *txn, const char **namep)
 {
     *namep = txn->name;
 
@@ -1553,9 +1518,7 @@ const char **namep;
  *
  * PUBLIC: int __txn_set_name (DB_TXN *, const char *);
  */
-int __txn_set_name(txn, name)
-DB_TXN *txn;
-const char *name;
+int __txn_set_name(DB_TXN *txn, const char *name)
 {
     DB_THREAD_INFO *ip;
     DB_TXNMGR *mgr;
@@ -1612,9 +1575,7 @@ const char *name;
  *	Get a transaction's priority level
  * PUBLIC: int __txn_get_priority (DB_TXN *, uint32_t *);
  */
-int __txn_get_priority(txn, priorityp)
-DB_TXN *txn;
-uint32_t *priorityp;
+int __txn_get_priority(DB_TXN *txn, uint32_t *priorityp)
 {
     if (txn->locker == NULL)
         return EINVAL;
@@ -1628,9 +1589,7 @@ uint32_t *priorityp;
  *	Assign a transaction a priority level
  * PUBLIC: int __txn_set_priority (DB_TXN *, uint32_t);
  */
-int __txn_set_priority(txn, priority)
-DB_TXN *txn;
-uint32_t priority;
+int __txn_set_priority(DB_TXN *txn, uint32_t priority)
 {
     if (txn->locker == NULL)
         return EINVAL;
@@ -1646,10 +1605,7 @@ uint32_t priority;
  *	ENV->set_txn_timeout.
  * PUBLIC: int  __txn_set_timeout (DB_TXN *, db_timeout_t, uint32_t);
  */
-int __txn_set_timeout(txn, timeout, op)
-DB_TXN *txn;
-db_timeout_t timeout;
-uint32_t op;
+int __txn_set_timeout(DB_TXN *txn, db_timeout_t timeout, uint32_t op)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -1670,8 +1626,7 @@ uint32_t op;
  * __txn_isvalid --
  *	Return 0 if the DB_TXN is reasonable, otherwise panic.
  */
-static int __txn_isvalid(txn, op) const DB_TXN *txn;
-txnop_t op;
+static int __txn_isvalid(const DB_TXN *txn, txnop_t op)
 {
     DB_TXNMGR *mgr;
     DB_TXNREGION *region;
@@ -1775,9 +1730,7 @@ err: /*
  * __txn_end --
  *	Internal transaction end routine.
  */
-static int __txn_end(txn, is_commit)
-DB_TXN *txn;
-int is_commit;
+static int __txn_end(DB_TXN *txn, int is_commit)
 {
     DB_LOCKREQ request;
     DB_TXNLOGREC *lr;
@@ -2020,12 +1973,8 @@ int is_commit;
     return (0);
 }
 
-static int __txn_dispatch_undo(env, txn, rdbt, key_lsn, txnlist)
-ENV *env;
-DB_TXN *txn;
-DBT *rdbt;
-DB_LSN *key_lsn;
-DB_TXNHEAD *txnlist;
+static int __txn_dispatch_undo(ENV *env, DB_TXN *txn, DBT *rdbt, DB_LSN *key_lsn,
+    DB_TXNHEAD *txnlist)
 {
     int ret;
 
@@ -2045,8 +1994,7 @@ DB_TXNHEAD *txnlist;
  * __txn_undo --
  *	Undo the transaction with id txnid.
  */
-static int __txn_undo(txn)
-DB_TXN *txn;
+static int __txn_undo(DB_TXN *txn)
 {
     DBT rdbt;
     DB_LOGC *logc;
@@ -2145,10 +2093,7 @@ err:
  *
  * PUBLIC: int __txn_activekids (ENV *, uint32_t, DB_TXN *);
  */
-int __txn_activekids(env, rectype, txn)
-ENV *env;
-uint32_t rectype;
-DB_TXN *txn;
+int __txn_activekids(ENV *env, uint32_t rectype, DB_TXN *txn)
 {
     /*
 	 * On a child commit, we know that there are children (i.e., the
@@ -2171,9 +2116,7 @@ DB_TXN *txn;
  *
  * PUBLIC: int __txn_force_abort (ENV *, uint8_t *);
  */
-int __txn_force_abort(env, buffer)
-ENV *env;
-uint8_t *buffer;
+int __txn_force_abort(ENV *env, uint8_t *buffer)
 {
     DB_CIPHER *db_cipher;
     HDR hdr, *hdrp;
@@ -2236,8 +2179,7 @@ uint8_t *buffer;
  *
  * PUBLIC: int __txn_preclose (ENV *);
  */
-int __txn_preclose(env)
-ENV *env;
+int __txn_preclose(ENV *env)
 {
     DB_TXNMGR *mgr;
     DB_TXNREGION *region;
@@ -2273,8 +2215,7 @@ ENV *env;
  *
  * PUBLIC: int __txn_reset (ENV *);
  */
-int __txn_reset(env)
-ENV *env;
+int __txn_reset(ENV *env)
 {
     DB_LSN scrap;
     DB_TXNREGION *region;
@@ -2291,8 +2232,7 @@ ENV *env;
  *	Set the pointer to the begin_lsn field if that field is zero.
  *	Set the pointer to the last_lsn field.
  */
-static void __txn_set_txn_lsnp(txn, blsnp, llsnp) DB_TXN *txn;
-DB_LSN **blsnp, **llsnp;
+static void __txn_set_txn_lsnp(DB_TXN *txn, DB_LSN **blsnp, DB_LSN **llsnp)
 {
     TXN_DETAIL *td;
 
@@ -2311,11 +2251,7 @@ DB_LSN **blsnp, **llsnp;
  * PUBLIC: int __txn_applied_pp __P((DB_ENV *,
  * PUBLIC:     DB_TXN_TOKEN *, db_timeout_t, uint32_t));
  */
-int __txn_applied_pp(dbenv, token, timeout, flags)
-DB_ENV *dbenv;
-DB_TXN_TOKEN *token;
-db_timeout_t timeout;
-uint32_t flags;
+int __txn_applied_pp(DB_ENV *dbenv, DB_TXN_TOKEN *token, db_timeout_t timeout, uint32_t flags)
 {
     ENV *env;
     DB_THREAD_INFO *ip;
@@ -2355,11 +2291,8 @@ uint32_t flags;
     return (ret);
 }
 
-static int __txn_applied(env, ip, commit_info, timeout)
-ENV *env;
-DB_THREAD_INFO *ip;
-DB_COMMIT_INFO *commit_info;
-db_timeout_t timeout;
+static int __txn_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_info,
+    db_timeout_t timeout)
 {
     LOG *lp;
     DB_LSN lsn;

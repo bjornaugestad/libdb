@@ -51,8 +51,7 @@ static const uint8_t db_cdb_conflicts[] = {
  *
  * PUBLIC: int __lock_open (ENV *);
  */
-int __lock_open(env)
-ENV *env;
+int __lock_open(ENV *env)
 {
     DB_ENV *dbenv;
     DB_LOCKREGION *region;
@@ -145,9 +144,7 @@ err:
  * __lock_region_init --
  *	Initialize the lock region.
  */
-static int __lock_region_init(env, lt)
-ENV *env;
-DB_LOCKTAB *lt;
+static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
 {
     const uint8_t *lk_conflicts;
     struct __db_lock *lp;
@@ -377,8 +374,7 @@ mem_err:
  *
  * PUBLIC: int __lock_env_refresh (ENV *);
  */
-int __lock_env_refresh(env)
-ENV *env;
+int __lock_env_refresh(ENV *env)
 {
     DB_LOCKER *lidp;
     DB_LOCKREGION *lr;
@@ -459,8 +455,7 @@ ENV *env;
  *
  * PUBLIC: uint32_t __lock_region_mutex_count (ENV *);
  */
-uint32_t __lock_region_mutex_count(env)
-ENV *env;
+uint32_t __lock_region_mutex_count(ENV *env)
 {
     DB_ENV *dbenv;
 
@@ -477,8 +472,7 @@ ENV *env;
  *
  * PUBLIC: uint32_t __lock_region_mutex_max (ENV *);
  */
-uint32_t __lock_region_mutex_max(env)
-ENV *env;
+uint32_t __lock_region_mutex_max(ENV *env)
 {
     DB_ENV *dbenv;
     uint32_t count;
@@ -502,8 +496,7 @@ ENV *env;
  *	Return the amount of extra memory to allocate for locking information.
  * PUBLIC: size_t __lock_region_max (ENV *);
  */
-size_t __lock_region_max(env)
-ENV *env;
+size_t __lock_region_max(ENV *env)
 {
     DB_ENV *dbenv;
     size_t retval;
@@ -536,9 +529,7 @@ ENV *env;
  *	Return the initial region size.
  * PUBLIC: size_t __lock_region_size (ENV *, size_t);
  */
-size_t __lock_region_size(env, other_alloc)
-ENV *env;
-size_t other_alloc;
+size_t __lock_region_size(ENV *env, size_t other_alloc)
 {
     DB_ENV *dbenv;
     size_t retval;

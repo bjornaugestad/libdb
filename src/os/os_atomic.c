@@ -133,8 +133,7 @@
  * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-void __os_atomic_init(p, val) db_atomic_t *p;
-atomic_value_t val;
+void __os_atomic_init(db_atomic_t *p, atomic_value_t val)
 {
     __atomic_store_n(&p->value, val, __ATOMIC_RELAXED);
 }
@@ -148,7 +147,7 @@ atomic_value_t val;
  * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
+atomic_value_t __os_atomic_read(const db_atomic_t *p)
 {
     /*
 	 * ACQUIRE, not SEQ_CST: a reader only needs to observe a fully
@@ -174,7 +173,7 @@ atomic_value_t __os_atomic_read(p) const db_atomic_t *p;
  * PUBLIC:     (const db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t __os_atomic_read_relaxed(p) const db_atomic_t *p;
+atomic_value_t __os_atomic_read_relaxed(const db_atomic_t *p)
 {
     return (__atomic_load_n((volatile atomic_value_t *)&p->value, __ATOMIC_RELAXED));
 }
@@ -188,8 +187,7 @@ atomic_value_t __os_atomic_read_relaxed(p) const db_atomic_t *p;
  * PUBLIC:     (db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-void __os_atomic_store(p, val) db_atomic_t *p;
-atomic_value_t val;
+void __os_atomic_store(db_atomic_t *p, atomic_value_t val)
 {
     /* RELEASE, not SEQ_CST: publish this store and everything before it to
 	 * an ACQUIRE reader; no need for a global total order. */
@@ -205,9 +203,7 @@ atomic_value_t val;
  * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t __os_atomic_inc(env, p)
-ENV *env;
-db_atomic_t *p;
+atomic_value_t __os_atomic_inc(ENV *env, db_atomic_t *p)
 {
     return (__atomic_add_fetch(&p->value, 1, __ATOMIC_ACQ_REL));
 }
@@ -221,9 +217,7 @@ db_atomic_t *p;
  * PUBLIC:     (ENV *, db_atomic_t *);
  * PUBLIC: #endif
  */
-atomic_value_t __os_atomic_dec(env, p)
-ENV *env;
-db_atomic_t *p;
+atomic_value_t __os_atomic_dec(ENV *env, db_atomic_t *p)
 {
     return (__atomic_sub_fetch(&p->value, 1, __ATOMIC_ACQ_REL));
 }
@@ -238,11 +232,7 @@ db_atomic_t *p;
  * PUBLIC:     db_atomic_t *, atomic_value_t, atomic_value_t));
  * PUBLIC: #endif
  */
-int __os_atomic_cas(env, p, oldval, newval)
-ENV *env;
-db_atomic_t *p;
-atomic_value_t oldval;
-atomic_value_t newval;
+int __os_atomic_cas(ENV *env, db_atomic_t *p, atomic_value_t oldval, atomic_value_t newval)
 {
     atomic_value_t expected;
 
@@ -265,11 +255,7 @@ atomic_value_t newval;
  * PUBLIC:     (ENV *, void *volatile *, void *, void *);
  * PUBLIC: #endif
  */
-int __os_atomic_cas_ptr(env, p, oldval, newval)
-ENV *env;
-void *volatile *p;
-void *oldval;
-void *newval;
+int __os_atomic_cas_ptr(ENV *env, void *volatile *p, void *oldval, void *newval)
 {
     intptr_t expected;
 
@@ -287,10 +273,7 @@ void *newval;
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t __os_atomic_add(env, p, val)
-ENV *env;
-db_atomic_t *p;
-atomic_value_t val;
+atomic_value_t __os_atomic_add(ENV *env, db_atomic_t *p, atomic_value_t val)
 {
     return (__atomic_add_fetch(&p->value, val, __ATOMIC_SEQ_CST));
 }
@@ -304,10 +287,7 @@ atomic_value_t val;
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t __os_atomic_fetch_add(env, p, val)
-ENV *env;
-db_atomic_t *p;
-atomic_value_t val;
+atomic_value_t __os_atomic_fetch_add(ENV *env, db_atomic_t *p, atomic_value_t val)
 {
     return (__atomic_fetch_add(&p->value, val, __ATOMIC_SEQ_CST));
 }
@@ -321,10 +301,7 @@ atomic_value_t val;
  * PUBLIC:     (ENV *, db_atomic_t *, atomic_value_t);
  * PUBLIC: #endif
  */
-atomic_value_t __os_atomic_exchange(env, p, val)
-ENV *env;
-db_atomic_t *p;
-atomic_value_t val;
+atomic_value_t __os_atomic_exchange(ENV *env, db_atomic_t *p, atomic_value_t val)
 {
     return (__atomic_exchange_n(&p->value, val, __ATOMIC_SEQ_CST));
 }
@@ -353,11 +330,7 @@ void __os_atomic_thread_fence()
  * PUBLIC:     (ENV *, volatile int64_t *, int64_t, int64_t);
  * PUBLIC: #endif
  */
-int __os_atomic_cas_64(env, p, oldval, newval)
-ENV *env;
-volatile int64_t *p;
-int64_t oldval;
-int64_t newval;
+int __os_atomic_cas_64(ENV *env, volatile int64_t *p, int64_t oldval, int64_t newval)
 {
     int64_t expected;
 

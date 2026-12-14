@@ -16,8 +16,7 @@
  *
  * PUBLIC: void __os_unique_id (ENV *, uint32_t *);
  */
-void __os_unique_id(env, idp) ENV *env;
-uint32_t *idp;
+void __os_unique_id(ENV *env, uint32_t *idp)
 {
     DB_ENV *dbenv;
     db_timespec v;

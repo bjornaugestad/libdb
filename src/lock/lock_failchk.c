@@ -22,8 +22,7 @@
  *
  * PUBLIC: int __lock_failchk (ENV *);
  */
-int __lock_failchk(env)
-ENV *env;
+int __lock_failchk(ENV *env)
 {
     DB_ENV *dbenv;
     DB_LOCKER *lip;

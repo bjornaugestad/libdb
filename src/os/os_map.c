@@ -36,10 +36,7 @@ static int __no_system_mem(ENV *);
  *
  * PUBLIC: int __os_attach (ENV *, REGINFO *, REGION *);
  */
-int __os_attach(env, infop, rp)
-ENV *env;
-REGINFO *infop;
-REGION *rp;
+int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
 {
     DB_ENV *dbenv;
     int create_ok, ret;
@@ -248,10 +245,7 @@ REGION *rp;
  *
  * PUBLIC: int __os_detach (ENV *, REGINFO *, int);
  */
-int __os_detach(env, infop, destroy)
-ENV *env;
-REGINFO *infop;
-int destroy;
+int __os_detach(ENV *env, REGINFO *infop, int destroy)
 {
     DB_ENV *dbenv;
     REGION *rp;
@@ -336,13 +330,7 @@ int destroy;
  *
  * PUBLIC: int __os_mapfile (ENV *, char *, DB_FH *, size_t, int, void **);
  */
-int __os_mapfile(env, path, fhp, len, is_rdonly, addrp)
-ENV *env;
-char *path;
-DB_FH *fhp;
-int is_rdonly;
-size_t len;
-void **addrp;
+int __os_mapfile(ENV *env, char *path, DB_FH *fhp, size_t len, int is_rdonly, void **addrp)
 {
 #if defined(HAVE_MMAP) && !defined(HAVE_QNX)
     DB_ENV *dbenv;
@@ -371,10 +359,7 @@ void **addrp;
  *
  * PUBLIC: int __os_unmapfile (ENV *, void *, size_t);
  */
-int __os_unmapfile(env, addr, len)
-ENV *env;
-void *addr;
-size_t len;
+int __os_unmapfile(ENV *env, void *addr, size_t len)
 {
     DB_ENV *dbenv;
     int ret;
@@ -416,13 +401,8 @@ size_t len;
  * __os_map --
  *	Call the mmap(2) function.
  */
-static int __os_map(env, path, fhp, len, is_region, is_rdonly, addrp)
-ENV *env;
-char *path;
-DB_FH *fhp;
-int is_region, is_rdonly;
-size_t len;
-void **addrp;
+static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region, int is_rdonly,
+    void **addrp)
 {
     DB_ENV *dbenv;
     int flags, prot, ret;
@@ -550,8 +530,7 @@ void **addrp;
  *	Map the DbEnv::open method file mode permissions to shmget call
  *	permissions.
  */
-static int __shm_mode(env)
-ENV *env;
+static int __shm_mode(ENV *env)
 {
     int mode;
 

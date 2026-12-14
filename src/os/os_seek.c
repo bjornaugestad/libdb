@@ -17,12 +17,7 @@
  * PUBLIC: int __os_seek __P((ENV *,
  * PUBLIC:      DB_FH *, db_pgno_t, uint32_t, off_t));
  */
-int __os_seek(env, fhp, pgno, pgsize, relative)
-ENV *env;
-DB_FH *fhp;
-db_pgno_t pgno;
-uint32_t pgsize;
-off_t relative;
+int __os_seek(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, off_t relative)
 {
     DB_ENV *dbenv;
     off_t offset;

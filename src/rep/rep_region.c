@@ -21,8 +21,7 @@ static int __rep_gen_init(ENV *, REP *);
  *
  * PUBLIC: int __rep_open (ENV *);
  */
-int __rep_open(env)
-ENV *env;
+int __rep_open(ENV *env)
 {
     DB_REP *db_rep;
     REGENV *renv;
@@ -185,8 +184,7 @@ err:
  *
  * PUBLIC: int __rep_close_diagfiles (ENV *);
  */
-int __rep_close_diagfiles(env)
-ENV *env;
+int __rep_close_diagfiles(ENV *env)
 {
     DB_REP *db_rep;
     int i, ret, t_ret;
@@ -209,8 +207,7 @@ ENV *env;
  *
  * PUBLIC: int __rep_env_refresh (ENV *);
  */
-int __rep_env_refresh(env)
-ENV *env;
+int __rep_env_refresh(ENV *env)
 {
     DB_REP *db_rep;
     REGENV *renv;
@@ -294,8 +291,7 @@ ENV *env;
  *
  * PUBLIC: int __rep_env_close (ENV *);
  */
-int __rep_env_close(env)
-ENV *env;
+int __rep_env_close(ENV *env)
 {
     int ret, t_ret;
 
@@ -312,8 +308,7 @@ ENV *env;
  *
  * PUBLIC: int __rep_preclose (ENV *);
  */
-int __rep_preclose(env)
-ENV *env;
+int __rep_preclose(ENV *env)
 {
     DB_LOG *dblp;
     DB_REP *db_rep;
@@ -385,8 +380,7 @@ out:
  *
  * PUBLIC: int __rep_closefiles (ENV *);
  */
-int __rep_closefiles(env)
-ENV *env;
+int __rep_closefiles(ENV *env)
 {
     DB_LOG *dblp;
     DB_REP *db_rep;
@@ -414,9 +408,7 @@ ENV *env;
  *	as we create the rep region.  We set the rep->egen field which
  *	is normally protected by db_rep->region->mutex.
  */
-static int __rep_egen_init(env, rep)
-ENV *env;
-REP *rep;
+static int __rep_egen_init(ENV *env, REP *rep)
 {
     DB_FH *fhp;
     int ret;
@@ -458,10 +450,7 @@ err:
  *
  * Caller relies on us not dropping the REP_SYSTEM_LOCK.
  */
-int __rep_write_egen(env, rep, egen)
-ENV *env;
-REP *rep;
-uint32_t egen;
+int __rep_write_egen(ENV *env, REP *rep, uint32_t egen)
 {
     DB_FH *fhp;
     int ret;
@@ -495,9 +484,7 @@ uint32_t egen;
  *	as we create the rep region.  We set the rep->gen field which
  *	is normally protected by db_rep->region->mutex.
  */
-static int __rep_gen_init(env, rep)
-ENV *env;
-REP *rep;
+static int __rep_gen_init(ENV *env, REP *rep)
 {
     DB_FH *fhp;
     int ret;
@@ -537,10 +524,7 @@ err:
  *
  * PUBLIC: int __rep_write_gen (ENV *, REP *, uint32_t);
  */
-int __rep_write_gen(env, rep, gen)
-ENV *env;
-REP *rep;
-uint32_t gen;
+int __rep_write_gen(ENV *env, REP *rep, uint32_t gen)
 {
     DB_FH *fhp;
     int ret;

@@ -19,13 +19,8 @@ static int __log_print_dbregister(ENV *, DBT *, DB_LOG *);
  * PUBLIC: int __log_print_record  __P((ENV *,
  * PUBLIC:      DBT *, DB_LSN *, char *, DB_LOG_RECSPEC *, void *));
  */
-int __log_print_record(env, recbuf, lsnp, name, spec, info)
-ENV *env;
-DBT *recbuf;
-DB_LSN *lsnp;
-char *name;
-DB_LOG_RECSPEC *spec;
-void *info;
+int __log_print_record(ENV *env, DBT *recbuf, DB_LSN *lsnp, char *name, DB_LOG_RECSPEC *spec,
+    void *info)
 {
     DB *dbp;
     DBT dbt;
@@ -278,10 +273,7 @@ pr_data:
  * since this would confuse actual running transactions if printing is
  * done while the environment is active.
  */
-static int __log_print_dbregister(env, recbuf, dblp)
-ENV *env;
-DBT *recbuf;
-DB_LOG *dblp;
+static int __log_print_dbregister(ENV *env, DBT *recbuf, DB_LOG *dblp)
 {
     __dbreg_register_args *argp;
     DB *dbp;

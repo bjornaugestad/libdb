@@ -21,12 +21,7 @@ static int __db_quicksort __P((DB *, DBT *, DBT *, uint32_t *, uint32_t *, uint3
  * PUBLIC: int __db_compare_both __P((DB *, const DBT *, const DBT *,
  * PUBLIC:   const DBT *, const DBT *));
  */
-int __db_compare_both(db, akey, adata, bkey, bdata)
-DB *db;
-const DBT *akey;
-const DBT *adata;
-const DBT *bkey;
-const DBT *bdata;
+int __db_compare_both(DB *db, const DBT *akey, const DBT *adata, const DBT *bkey, const DBT *bdata)
 {
     BTREE *t;
     int cmp;
@@ -90,11 +85,8 @@ const DBT *bdata;
  *	The quicksort implementation for __db_sort_multiple() and
  *	__db_sort_multiple_key().
  */
-static int __db_quicksort(db, key, data, kstart, kend, dstart, dend, size)
-DB *db;
-DBT *key, *data;
-uint32_t *kstart, *kend, *dstart, *dend;
-uint32_t size;
+static int __db_quicksort(DB *db, DBT *key, DBT *data, uint32_t *kstart, uint32_t *kend,
+    uint32_t *dstart, uint32_t *dend, uint32_t size)
 {
     int ret, cmp;
     uint32_t tmp, len;
@@ -289,10 +281,7 @@ error:
  *
  * PUBLIC: int __db_sort_multiple (DB *, DBT *, DBT *, uint32_t);
  */
-int __db_sort_multiple(db, key, data, flags)
-DB *db;
-DBT *key, *data;
-uint32_t flags;
+int __db_sort_multiple(DB *db, DBT *key, DBT *data, uint32_t flags)
 {
     uint32_t *kstart, *kend, *dstart, *dend;
 

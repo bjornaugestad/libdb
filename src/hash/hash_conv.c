@@ -20,11 +20,7 @@
  *
  * PUBLIC: int __ham_pgin (DB *, db_pgno_t, void *, DBT *);
  */
-int __ham_pgin(dbp, pg, pp, cookie)
-DB *dbp;
-db_pgno_t pg;
-void *pp;
-DBT *cookie;
+int __ham_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
 {
     DB_PGINFO *pginfo;
     PAGE *h;
@@ -56,11 +52,7 @@ DBT *cookie;
  *
  * PUBLIC: int __ham_pgout (DB *, db_pgno_t, void *, DBT *);
  */
-int __ham_pgout(dbp, pg, pp, cookie)
-DB *dbp;
-db_pgno_t pg;
-void *pp;
-DBT *cookie;
+int __ham_pgout(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
 {
     DB_PGINFO *pginfo;
     PAGE *h;

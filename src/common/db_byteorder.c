@@ -37,9 +37,7 @@ int __db_isbigendian()
  *
  * PUBLIC: int __db_byteorder (ENV *, int);
  */
-int __db_byteorder(env, lorder)
-ENV *env;
-int lorder;
+int __db_byteorder(ENV *env, int lorder)
 {
     switch (lorder) {
     case 0:

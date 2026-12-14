@@ -25,10 +25,7 @@ static int __memp_get_last_pgno_pp(DB_MPOOLFILE *, db_pgno_t *);
  *
  * PUBLIC: int __memp_fcreate_pp (DB_ENV *, DB_MPOOLFILE **, uint32_t);
  */
-int __memp_fcreate_pp(dbenv, retp, flags)
-DB_ENV *dbenv;
-DB_MPOOLFILE **retp;
-uint32_t flags;
+int __memp_fcreate_pp(DB_ENV *dbenv, DB_MPOOLFILE **retp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -61,9 +58,7 @@ uint32_t flags;
  *
  * PUBLIC: int __memp_fcreate (ENV *, DB_MPOOLFILE **);
  */
-int __memp_fcreate(env, retp)
-ENV *env;
-DB_MPOOLFILE **retp;
+int __memp_fcreate(ENV *env, DB_MPOOLFILE **retp)
 {
     DB_MPOOLFILE *dbmfp;
     int ret;
@@ -108,9 +103,7 @@ DB_MPOOLFILE **retp;
  * __memp_get_clear_len --
  *	Get the clear length.
  */
-static int __memp_get_clear_len(dbmfp, clear_lenp)
-DB_MPOOLFILE *dbmfp;
-uint32_t *clear_lenp;
+static int __memp_get_clear_len(DB_MPOOLFILE *dbmfp, uint32_t *clear_lenp)
 {
     *clear_lenp = dbmfp->clear_len;
     return (0);
@@ -122,9 +115,7 @@ uint32_t *clear_lenp;
  *
  * PUBLIC: int __memp_set_clear_len (DB_MPOOLFILE *, uint32_t);
  */
-int __memp_set_clear_len(dbmfp, clear_len)
-DB_MPOOLFILE *dbmfp;
-uint32_t clear_len;
+int __memp_set_clear_len(DB_MPOOLFILE *dbmfp, uint32_t clear_len)
 {
     MPF_ILLEGAL_AFTER_OPEN(dbmfp, "DB_MPOOLFILE->set_clear_len");
 
@@ -138,9 +129,7 @@ uint32_t clear_len;
  *
  * PUBLIC: int __memp_get_fileid (DB_MPOOLFILE *, uint8_t *);
  */
-int __memp_get_fileid(dbmfp, fileid)
-DB_MPOOLFILE *dbmfp;
-uint8_t *fileid;
+int __memp_get_fileid(DB_MPOOLFILE *dbmfp, uint8_t *fileid)
 {
     if (!F_ISSET(dbmfp, MP_FILEID_SET)) {
         __db_errx(dbmfp->env, DB_STR("3030", "get_fileid: file ID not set"));
@@ -157,9 +146,7 @@ uint8_t *fileid;
  *
  * PUBLIC: int __memp_set_fileid (DB_MPOOLFILE *, uint8_t *);
  */
-int __memp_set_fileid(dbmfp, fileid)
-DB_MPOOLFILE *dbmfp;
-uint8_t *fileid;
+int __memp_set_fileid(DB_MPOOLFILE *dbmfp, uint8_t *fileid)
 {
     MPF_ILLEGAL_AFTER_OPEN(dbmfp, "DB_MPOOLFILE->set_fileid");
 
@@ -175,9 +162,7 @@ uint8_t *fileid;
  *
  * PUBLIC: int __memp_get_flags (DB_MPOOLFILE *, uint32_t *);
  */
-int __memp_get_flags(dbmfp, flagsp)
-DB_MPOOLFILE *dbmfp;
-uint32_t *flagsp;
+int __memp_get_flags(DB_MPOOLFILE *dbmfp, uint32_t *flagsp)
 {
     MPOOLFILE *mfp;
 
@@ -202,10 +187,7 @@ uint32_t *flagsp;
  *
  * PUBLIC: int __memp_set_flags (DB_MPOOLFILE *, uint32_t, int);
  */
-int __memp_set_flags(dbmfp, flags, onoff)
-DB_MPOOLFILE *dbmfp;
-uint32_t flags;
-int onoff;
+int __memp_set_flags(DB_MPOOLFILE *dbmfp, uint32_t flags, int onoff)
 {
     ENV *env;
     MPOOLFILE *mfp;
@@ -248,9 +230,7 @@ int onoff;
  *
  * PUBLIC: int __memp_get_ftype (DB_MPOOLFILE *, int *);
  */
-int __memp_get_ftype(dbmfp, ftypep)
-DB_MPOOLFILE *dbmfp;
-int *ftypep;
+int __memp_get_ftype(DB_MPOOLFILE *dbmfp, int *ftypep)
 {
     *ftypep = dbmfp->ftype;
     return (0);
@@ -262,9 +242,7 @@ int *ftypep;
  *
  * PUBLIC: int __memp_set_ftype (DB_MPOOLFILE *, int);
  */
-int __memp_set_ftype(dbmfp, ftype)
-DB_MPOOLFILE *dbmfp;
-int ftype;
+int __memp_set_ftype(DB_MPOOLFILE *dbmfp, int ftype)
 {
     MPF_ILLEGAL_AFTER_OPEN(dbmfp, "DB_MPOOLFILE->set_ftype");
 
@@ -276,9 +254,7 @@ int ftype;
  * __memp_get_lsn_offset --
  *	Get the page's LSN offset.
  */
-static int __memp_get_lsn_offset(dbmfp, lsn_offsetp)
-DB_MPOOLFILE *dbmfp;
-int32_t *lsn_offsetp;
+static int __memp_get_lsn_offset(DB_MPOOLFILE *dbmfp, int32_t *lsn_offsetp)
 {
     *lsn_offsetp = dbmfp->lsn_offset;
     return (0);
@@ -290,9 +266,7 @@ int32_t *lsn_offsetp;
  *
  * PUBLIC: int __memp_set_lsn_offset (DB_MPOOLFILE *, int32_t);
  */
-int __memp_set_lsn_offset(dbmfp, lsn_offset)
-DB_MPOOLFILE *dbmfp;
-int32_t lsn_offset;
+int __memp_set_lsn_offset(DB_MPOOLFILE *dbmfp, int32_t lsn_offset)
 {
     MPF_ILLEGAL_AFTER_OPEN(dbmfp, "DB_MPOOLFILE->set_lsn_offset");
 
@@ -304,9 +278,7 @@ int32_t lsn_offset;
  * __memp_get_maxsize --
  *	Get the file's maximum size.
  */
-static int __memp_get_maxsize(dbmfp, gbytesp, bytesp)
-DB_MPOOLFILE *dbmfp;
-uint32_t *gbytesp, *bytesp;
+static int __memp_get_maxsize(DB_MPOOLFILE *dbmfp, uint32_t *gbytesp, uint32_t *bytesp)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -334,9 +306,7 @@ uint32_t *gbytesp, *bytesp;
  * __memp_set_maxsize --
  *	Set the file's maximum size.
  */
-static int __memp_set_maxsize(dbmfp, gbytes, bytes)
-DB_MPOOLFILE *dbmfp;
-uint32_t gbytes, bytes;
+static int __memp_set_maxsize(DB_MPOOLFILE *dbmfp, uint32_t gbytes, uint32_t bytes)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -366,9 +336,7 @@ uint32_t gbytes, bytes;
  *
  * PUBLIC: int __memp_get_pgcookie (DB_MPOOLFILE *, DBT *);
  */
-int __memp_get_pgcookie(dbmfp, pgcookie)
-DB_MPOOLFILE *dbmfp;
-DBT *pgcookie;
+int __memp_get_pgcookie(DB_MPOOLFILE *dbmfp, DBT *pgcookie)
 {
     if (dbmfp->pgcookie == NULL) {
         pgcookie->size = 0;
@@ -384,9 +352,7 @@ DBT *pgcookie;
  *
  * PUBLIC: int __memp_set_pgcookie (DB_MPOOLFILE *, DBT *);
  */
-int __memp_set_pgcookie(dbmfp, pgcookie)
-DB_MPOOLFILE *dbmfp;
-DBT *pgcookie;
+int __memp_set_pgcookie(DB_MPOOLFILE *dbmfp, DBT *pgcookie)
 {
     DBT *cookie;
     ENV *env;
@@ -415,9 +381,7 @@ DBT *pgcookie;
  *
  * PUBLIC: int __memp_get_priority (DB_MPOOLFILE *, DB_CACHE_PRIORITY *);
  */
-int __memp_get_priority(dbmfp, priorityp)
-DB_MPOOLFILE *dbmfp;
-DB_CACHE_PRIORITY *priorityp;
+int __memp_get_priority(DB_MPOOLFILE *dbmfp, DB_CACHE_PRIORITY *priorityp)
 {
     switch (dbmfp->priority) {
     case MPOOL_PRI_VERY_LOW:
@@ -449,9 +413,7 @@ DB_CACHE_PRIORITY *priorityp;
  * __memp_set_priority --
  *	Set the cache priority for pages from this file.
  */
-static int __memp_set_priority(dbmfp, priority)
-DB_MPOOLFILE *dbmfp;
-DB_CACHE_PRIORITY priority;
+static int __memp_set_priority(DB_MPOOLFILE *dbmfp, DB_CACHE_PRIORITY priority)
 {
     switch (priority) {
     case DB_PRIORITY_VERY_LOW:
@@ -493,9 +455,7 @@ DB_CACHE_PRIORITY priority;
  *
  * PUBLIC: int __memp_get_last_pgno (DB_MPOOLFILE *, db_pgno_t *);
  */
-int __memp_get_last_pgno(dbmfp, pgnoaddr)
-DB_MPOOLFILE *dbmfp;
-db_pgno_t *pgnoaddr;
+int __memp_get_last_pgno(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr)
 {
     ENV *env;
     MPOOLFILE *mfp;
@@ -515,9 +475,7 @@ db_pgno_t *pgnoaddr;
  *	pre/post processing for __memp_get_last_pgno.
  *
  */
-static int __memp_get_last_pgno_pp(dbmfp, pgnoaddr)
-DB_MPOOLFILE *dbmfp;
-db_pgno_t *pgnoaddr;
+static int __memp_get_last_pgno_pp(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr)
 {
     DB_THREAD_INFO *ip;
     int ret;
@@ -537,8 +495,7 @@ db_pgno_t *pgnoaddr;
  *
  * PUBLIC: char * __memp_fn (DB_MPOOLFILE *);
  */
-char *__memp_fn(dbmfp)
-DB_MPOOLFILE *dbmfp;
+char *__memp_fn(DB_MPOOLFILE *dbmfp)
 {
     return (__memp_fns(dbmfp->env->mp_handle, dbmfp->mfp));
 }
@@ -550,9 +507,7 @@ DB_MPOOLFILE *dbmfp;
  * PUBLIC: char * __memp_fns (DB_MPOOL *, MPOOLFILE *);
  *
  */
-char *__memp_fns(dbmp, mfp)
-DB_MPOOL *dbmp;
-MPOOLFILE *mfp;
+char *__memp_fns(DB_MPOOL *dbmp, MPOOLFILE *mfp)
 {
     if (mfp == NULL || mfp->path_off == 0)
         return ((char *)"unknown");

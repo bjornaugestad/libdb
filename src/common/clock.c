@@ -15,9 +15,7 @@
  *
  * PUBLIC: void __clock_set_expires (ENV *, db_timespec *, db_timeout_t);
  */
-void __clock_set_expires(env, timespecp, timeout) ENV *env;
-db_timespec *timespecp;
-db_timeout_t timeout;
+void __clock_set_expires(ENV *env, db_timespec *timespecp, db_timeout_t timeout)
 {
     db_timespec v;
 
@@ -40,9 +38,7 @@ db_timeout_t timeout;
  *
  * PUBLIC: int __clock_expired (ENV *, db_timespec *, db_timespec *);
  */
-int __clock_expired(env, now, timespecp)
-ENV *env;
-db_timespec *now, *timespecp;
+int __clock_expired(ENV *env, db_timespec *now, db_timespec *timespecp)
 {
     if (!timespecisset(timespecp))
         return (0);

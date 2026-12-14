@@ -26,8 +26,7 @@ static int __file_handle_cleanup(ENV *);
  *
  * EXTERN: char *db_version (int *, int *, int *);
  */
-char *db_version(majverp, minverp, patchp)
-int *majverp, *minverp, *patchp;
+char *db_version(int *majverp, int *minverp, int *patchp)
 {
     if (majverp != NULL)
         *majverp = DB_VERSION_MAJOR;
@@ -46,8 +45,7 @@ int *majverp, *minverp, *patchp;
  *
  * EXTERN: char *db_full_version (int *, int *, int *, int *, int *);
  */
-char *db_full_version(familyp, releasep, majverp, minverp, patchp)
-int *familyp, *releasep, *majverp, *minverp, *patchp;
+char *db_full_version(int *familyp, int *releasep, int *majverp, int *minverp, int *patchp)
 {
     if (familyp != NULL)
         *familyp = DB_VERSION_FAMILY;
@@ -68,11 +66,7 @@ int *familyp, *releasep, *majverp, *minverp, *patchp;
  *
  * PUBLIC: int __env_open_pp (DB_ENV *, const char *, uint32_t, int);
  */
-int __env_open_pp(dbenv, db_home, flags, mode)
-DB_ENV *dbenv;
-const char *db_home;
-uint32_t flags;
-int mode;
+int __env_open_pp(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
 {
     ENV *env;
     int ret;
@@ -114,11 +108,7 @@ int mode;
  *
  * PUBLIC: int __env_open (DB_ENV *, const char *, uint32_t, int);
  */
-int __env_open(dbenv, db_home, flags, mode)
-DB_ENV *dbenv;
-const char *db_home;
-uint32_t flags;
-int mode;
+int __env_open(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -252,9 +242,7 @@ err:
  * __env_open_arg --
  *	DB_ENV->open flags checking.
  */
-static int __env_open_arg(dbenv, flags)
-DB_ENV *dbenv;
-uint32_t flags;
+static int __env_open_arg(DB_ENV *dbenv, uint32_t flags)
 {
     ENV *env;
     int ret;
@@ -370,10 +358,7 @@ uint32_t flags;
  *
  * PUBLIC: int __env_remove (DB_ENV *, const char *, uint32_t);
  */
-int __env_remove(dbenv, db_home, flags)
-DB_ENV *dbenv;
-const char *db_home;
-uint32_t flags;
+int __env_remove(DB_ENV *dbenv, const char *db_home, uint32_t flags)
 {
     ENV *env;
     int ret, t_ret;
@@ -411,11 +396,7 @@ uint32_t flags;
  *
  * PUBLIC: int __env_config (DB_ENV *, const char *, uint32_t *, int);
  */
-int __env_config(dbenv, db_home, flagsp, mode)
-DB_ENV *dbenv;
-const char *db_home;
-uint32_t *flagsp;
-int mode;
+int __env_config(DB_ENV *dbenv, const char *db_home, uint32_t *flagsp, int mode)
 {
     ENV *env;
     int ret;
@@ -483,9 +464,7 @@ int mode;
  *
  * PUBLIC: int __env_close_pp (DB_ENV *, uint32_t);
  */
-int __env_close_pp(dbenv, flags)
-DB_ENV *dbenv;
-uint32_t flags;
+int __env_close_pp(DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -604,9 +583,7 @@ uint32_t flags;
  *
  * PUBLIC: int __env_close (DB_ENV *, uint32_t);
  */
-int __env_close(dbenv, flags)
-DB_ENV *dbenv;
-uint32_t flags;
+int __env_close(DB_ENV *dbenv, uint32_t flags)
 {
     DB *dbp;
     ENV *env;
@@ -724,10 +701,7 @@ uint32_t flags;
  *	Refresh the DB_ENV structure.
  * PUBLIC: int __env_refresh (DB_ENV *, uint32_t, int);
  */
-int __env_refresh(dbenv, orig_flags, rep_check)
-DB_ENV *dbenv;
-uint32_t orig_flags;
-int rep_check;
+int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
 {
     DB *ldbp;
     DB_THREAD_INFO *ip;
@@ -935,8 +909,7 @@ int rep_check;
  *	Close any underlying open file handles so we don't leak system
  *	resources.
  */
-static int __file_handle_cleanup(env)
-ENV *env;
+static int __file_handle_cleanup(ENV *env)
 {
     DB_FH *fhp;
 
@@ -957,9 +930,7 @@ ENV *env;
  *
  * PUBLIC: int __env_get_open_flags (DB_ENV *, uint32_t *);
  */
-int __env_get_open_flags(dbenv, flagsp)
-DB_ENV *dbenv;
-uint32_t *flagsp;
+int __env_get_open_flags(DB_ENV *dbenv, uint32_t *flagsp)
 {
     ENV *env;
 
@@ -976,11 +947,7 @@ uint32_t *flagsp;
  *
  * PUBLIC: int __env_attach_regions (DB_ENV *,  uint32_t, uint32_t, int);
  */
-int __env_attach_regions(dbenv, flags, orig_flags, retry_ok)
-DB_ENV *dbenv;
-uint32_t flags;
-uint32_t orig_flags;
-int retry_ok;
+int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int retry_ok)
 {
     DB_THREAD_INFO *ip;
     ENV *env;

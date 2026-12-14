@@ -16,9 +16,7 @@
  *
  * PUBLIC: int __dbt_usercopy (ENV *, DBT *);
  */
-int __dbt_usercopy(env, dbt)
-ENV *env;
-DBT *dbt;
+int __dbt_usercopy(ENV *env, DBT *dbt)
 {
     void *buf;
     int ret;
@@ -49,8 +47,7 @@ err:
  *
  * PUBLIC: void __dbt_userfree (ENV *, DBT *, DBT *, DBT *);
  */
-void __dbt_userfree(env, key, pkey, data) ENV *env;
-DBT *key, *pkey, *data;
+void __dbt_userfree(ENV *env, DBT *key, DBT *pkey, DBT *data)
 {
     if (key != NULL && F_ISSET(key, DB_DBT_USERCOPY) && key->data != NULL) {
         __os_ufree(env, key->data);

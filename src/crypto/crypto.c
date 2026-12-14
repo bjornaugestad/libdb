@@ -19,8 +19,7 @@
  * __crypto_region_init --
  *	Initialize crypto.
  */
-int __crypto_region_init(env)
-ENV *env;
+int __crypto_region_init(ENV *env)
 {
     CIPHER *cipher;
     DB_CIPHER *db_cipher;
@@ -116,8 +115,7 @@ ENV *env;
  *
  * PUBLIC: int __crypto_env_close (ENV *);
  */
-int __crypto_env_close(env)
-ENV *env;
+int __crypto_env_close(ENV *env)
 {
     DB_CIPHER *db_cipher;
     DB_ENV *dbenv;
@@ -150,8 +148,7 @@ ENV *env;
  *
  * PUBLIC: int __crypto_env_refresh (ENV *);
  */
-int __crypto_env_refresh(env)
-ENV *env;
+int __crypto_env_refresh(ENV *env)
 {
     CIPHER *cipher;
     REGENV *renv;
@@ -183,11 +180,7 @@ ENV *env;
  *
  * PUBLIC: int __crypto_algsetup (ENV *, DB_CIPHER *, uint32_t, int);
  */
-int __crypto_algsetup(env, db_cipher, alg, do_init)
-ENV *env;
-DB_CIPHER *db_cipher;
-uint32_t alg;
-int do_init;
+int __crypto_algsetup(ENV *env, DB_CIPHER *db_cipher, uint32_t alg, int do_init)
 {
     int ret;
 
@@ -217,11 +210,7 @@ int do_init;
  *
  * PUBLIC:  int __crypto_decrypt_meta (ENV *, DB *, uint8_t *, int);
  */
-int __crypto_decrypt_meta(env, dbp, mbuf, do_metachk)
-ENV *env;
-DB *dbp;
-uint8_t *mbuf;
-int do_metachk;
+int __crypto_decrypt_meta(ENV *env, DB *dbp, uint8_t *mbuf, int do_metachk)
 {
     DB dummydb;
     DBMETA *meta;
@@ -371,8 +360,7 @@ alg_retry:
  *
  * PUBLIC: int __crypto_set_passwd (ENV *, ENV *);
  */
-int __crypto_set_passwd(env_src, env_dest)
-ENV *env_src, *env_dest;
+int __crypto_set_passwd(ENV *env_src, ENV *env_dest)
 {
     CIPHER *cipher;
     REGENV *renv;

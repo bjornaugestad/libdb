@@ -16,11 +16,7 @@
  *
  * PUBLIC: int __os_getenv (ENV *, const char *, char **, size_t);
  */
-int __os_getenv(env, name, bpp, buflen)
-ENV *env;
-const char *name;
-char **bpp;
-size_t buflen;
+int __os_getenv(ENV *env, const char *name, char **bpp, size_t buflen)
 {
     /*
 	 * If we have getenv, there's a value and the buffer is large enough:

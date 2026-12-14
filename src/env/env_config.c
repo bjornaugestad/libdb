@@ -240,8 +240,7 @@ static int cmp_cfg_name(const void *, const void *element);
  *
  * PUBLIC: int __env_read_db_config (ENV *);
  */
-int __env_read_db_config(env)
-ENV *env;
+int __env_read_db_config(ENV *env)
 {
     FILE *fp;
     int lc, ret;
@@ -316,10 +315,7 @@ ENV *env;
  * __config_parse --
  *	Parse a single NAME VALUE pair.
  */
-static int __config_parse(env, s, lc)
-ENV *env;
-char *s;
-int lc;
+static int __config_parse(ENV *env, char *s, int lc)
 {
     DB_ENV *dbenv;
     DB_SITE *site;
@@ -629,8 +625,7 @@ format:
  *	Bsearch comparison function for CFG_DESC.name, for looking up
  *	the names of simple commmands.
  */
-static int cmp_cfg_name(sought, element) const void *sought;
-const void *element;
+static int cmp_cfg_name(const void *sought, const void *element)
 {
     return (strcmp((const char *)sought, ((const CFG_DESC *)element)->name));
 }
@@ -646,9 +641,7 @@ const void *element;
  *	This returns the number of fields. It sets *descptr to the command
  *	descriptor (if it is recognized), or NULL.
  */
-static int __config_scan(input, argv, descptr)
-char *input, *argv[CFG_SLOTS];
-const CFG_DESC **descptr;
+static int __config_scan(char *input, char *argv[CFG_SLOTS], const CFG_DESC **descptr)
 {
     size_t tablecount;
     int count;

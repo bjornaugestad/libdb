@@ -18,8 +18,7 @@
  *
  * PUBLIC: int __heap_db_create (DB *);
  */
-int __heap_db_create(dbp)
-DB *dbp;
+int __heap_db_create(DB *dbp)
 {
     HEAP *h;
     int ret;
@@ -43,8 +42,7 @@ DB *dbp;
  *
  * PUBLIC: int __heap_db_close (DB *);
  */
-int __heap_db_close(dbp)
-DB *dbp;
+int __heap_db_close(DB *dbp)
 {
     HEAP *h;
     int ret;
@@ -65,9 +63,7 @@ DB *dbp;
  *
  * PUBLIC: int __heap_get_heapsize (DB *, uint32_t *, uint32_t *);
  */
-int __heap_get_heapsize(dbp, gbytes, bytes)
-DB *dbp;
-uint32_t *gbytes, *bytes;
+int __heap_get_heapsize(DB *dbp, uint32_t *gbytes, uint32_t *bytes)
 {
     HEAP *h;
 
@@ -86,9 +82,7 @@ uint32_t *gbytes, *bytes;
  *
  * PUBLIC: int __heap_get_heap_regionsize (DB *, uint32_t *);
  */
-int __heap_get_heap_regionsize(dbp, npages)
-DB *dbp;
-uint32_t *npages;
+int __heap_get_heap_regionsize(DB *dbp, uint32_t *npages)
 {
     HEAP *h;
 
@@ -106,9 +100,7 @@ uint32_t *npages;
  *
  * PUBLIC: int __heap_set_heapsize (DB *, uint32_t, uint32_t, uint32_t);
  */
-int __heap_set_heapsize(dbp, gbytes, bytes, flags)
-DB *dbp;
-uint32_t gbytes, bytes, flags;
+int __heap_set_heapsize(DB *dbp, uint32_t gbytes, uint32_t bytes, uint32_t flags)
 {
     HEAP *h;
 
@@ -128,9 +120,7 @@ uint32_t gbytes, bytes, flags;
  *
  * PUBLIC: int __heap_set_heap_regionsize (DB *, uint32_t);
  */
-int __heap_set_heap_regionsize(dbp, npages)
-DB *dbp;
-uint32_t npages;
+int __heap_set_heap_regionsize(DB *dbp, uint32_t npages)
 {
     HEAP *h;
 

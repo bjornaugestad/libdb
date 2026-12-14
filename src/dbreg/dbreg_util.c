@@ -23,11 +23,7 @@ static int __dbreg_check_master(ENV *, uint8_t *, char *);
  *
  * PUBLIC: int __dbreg_add_dbentry (ENV *, DB_LOG *, DB *, int32_t);
  */
-int __dbreg_add_dbentry(env, dblp, dbp, ndx)
-ENV *env;
-DB_LOG *dblp;
-DB *dbp;
-int32_t ndx;
+int __dbreg_add_dbentry(ENV *env, DB_LOG *dblp, DB *dbp, int32_t ndx)
 {
     int32_t i;
     int ret;
@@ -69,9 +65,7 @@ err:
  *
  * PUBLIC: int __dbreg_rem_dbentry (DB_LOG *, int32_t);
  */
-int __dbreg_rem_dbentry(dblp, ndx)
-DB_LOG *dblp;
-int32_t ndx;
+int __dbreg_rem_dbentry(DB_LOG *dblp, int32_t ndx)
 {
     MUTEX_LOCK(dblp->env, dblp->mtx_dbreg);
     if (dblp->dbentry_cnt > ndx) {
@@ -89,9 +83,7 @@ int32_t ndx;
  *
  * PUBLIC: int __dbreg_log_files (ENV *, uint32_t);
  */
-int __dbreg_log_files(env, opcode)
-ENV *env;
-uint32_t opcode;
+int __dbreg_log_files(ENV *env, uint32_t opcode)
 {
     DBT *dbtp, fid_dbt, t;
     DB_LOG *dblp;
@@ -152,8 +144,7 @@ uint32_t opcode;
  *
  * PUBLIC: int __dbreg_log_nofiles (ENV *);
  */
-int __dbreg_log_nofiles(env)
-ENV *env;
+int __dbreg_log_nofiles(ENV *env)
 {
     DB_LOG *dblp;
     LOG *lp;
@@ -173,9 +164,7 @@ ENV *env;
  *
  * PUBLIC: int __dbreg_close_files (ENV *, int);
  */
-int __dbreg_close_files(env, do_restored)
-ENV *env;
-int do_restored;
+int __dbreg_close_files(ENV *env, int do_restored)
 {
     DB *dbp;
     DB_LOG *dblp;
@@ -239,9 +228,7 @@ int do_restored;
  *	Close a database file opened by recovery.
  * PUBLIC: int __dbreg_close_file (ENV *, FNAME *);
  */
-int __dbreg_close_file(env, fnp)
-ENV *env;
-FNAME *fnp;
+int __dbreg_close_file(ENV *env, FNAME *fnp)
 {
     DB *dbp;
     DB_LOG *dblp;
@@ -264,8 +251,7 @@ FNAME *fnp;
  *
  * PUBLIC: int __dbreg_mark_restored (ENV *);
  */
-int __dbreg_mark_restored(env)
-ENV *env;
+int __dbreg_mark_restored(ENV *env)
 {
     DB_LOG *dblp;
     FNAME *fnp;
@@ -295,9 +281,7 @@ ENV *env;
  *
  * PUBLIC: int __dbreg_invalidate_files (ENV *, int);
  */
-int __dbreg_invalidate_files(env, do_restored)
-ENV *env;
-int do_restored;
+int __dbreg_invalidate_files(ENV *env, int do_restored)
 {
     DB_LOG *dblp;
     FNAME *fnp;
@@ -342,12 +326,7 @@ err:
  *
  * PUBLIC: int __dbreg_id_to_db (ENV *, DB_TXN *, DB **, int32_t, int);
  */
-int __dbreg_id_to_db(env, txn, dbpp, ndx, tryopen)
-ENV *env;
-DB_TXN *txn;
-DB **dbpp;
-int32_t ndx;
-int tryopen;
+int __dbreg_id_to_db(ENV *env, DB_TXN *txn, DB **dbpp, int32_t ndx, int tryopen)
 {
     DB_LOG *dblp;
     FNAME *fname;
@@ -480,11 +459,7 @@ err:
  *
  * PUBLIC: int __dbreg_id_to_fname (DB_LOG *, int32_t, int, FNAME **);
  */
-int __dbreg_id_to_fname(dblp, id, have_lock, fnamep)
-DB_LOG *dblp;
-int32_t id;
-int have_lock;
-FNAME **fnamep;
+int __dbreg_id_to_fname(DB_LOG *dblp, int32_t id, int have_lock, FNAME **fnamep)
 {
     ENV *env;
     FNAME *fnp;
@@ -516,11 +491,7 @@ FNAME **fnamep;
  *
  * PUBLIC: int __dbreg_fid_to_fname (DB_LOG *, uint8_t *, int, FNAME **);
  */
-int __dbreg_fid_to_fname(dblp, fid, have_lock, fnamep)
-DB_LOG *dblp;
-uint8_t *fid;
-int have_lock;
-FNAME **fnamep;
+int __dbreg_fid_to_fname(DB_LOG *dblp, uint8_t *fid, int have_lock, FNAME **fnamep)
 {
     ENV *env;
     FNAME *fnp;
@@ -555,10 +526,7 @@ FNAME **fnamep;
  *
  * PUBLIC: int __dbreg_get_name (ENV *, uint8_t *, char **, char **);
  */
-int __dbreg_get_name(env, fid, fnamep, dnamep)
-ENV *env;
-uint8_t *fid;
-char **fnamep, **dnamep;
+int __dbreg_get_name(ENV *env, uint8_t *fid, char **fnamep, char **dnamep)
 {
     return (__dbreg_get_name_locked(env, fid, fnamep, dnamep, 0));
 }
@@ -584,11 +552,7 @@ char **fnamep, **dnamep;
  * PUBLIC: int __dbreg_get_name_locked
  * PUBLIC:     (ENV *, uint8_t *, char **, char **, int);
  */
-int __dbreg_get_name_locked(env, fid, fnamep, dnamep, have_lock)
-ENV *env;
-uint8_t *fid;
-char **fnamep, **dnamep;
-int have_lock;
+int __dbreg_get_name_locked(ENV *env, uint8_t *fid, char **fnamep, char **dnamep, int have_lock)
 {
     DB_LOG *dblp;
     FNAME *fnp;
@@ -613,17 +577,8 @@ int have_lock;
  * PUBLIC:     DB_TXN *, DB_LOG *, uint8_t *, char *, DBTYPE,
  * PUBLIC:     int32_t, db_pgno_t, void *, uint32_t, uint32_t));
  */
-int __dbreg_do_open(env, txn, lp, uid, name, ftype, ndx, meta_pgno, info, id, opcode)
-ENV *env;
-DB_TXN *txn;
-DB_LOG *lp;
-uint8_t *uid;
-char *name;
-DBTYPE ftype;
-int32_t ndx;
-db_pgno_t meta_pgno;
-void *info;
-uint32_t id, opcode;
+int __dbreg_do_open(ENV *env, DB_TXN *txn, DB_LOG *lp, uint8_t *uid, char *name, DBTYPE ftype,
+    int32_t ndx, db_pgno_t meta_pgno, void *info, uint32_t id, uint32_t opcode)
 {
     DB *dbp;
     uint32_t cstat, ret_stat;
@@ -785,10 +740,7 @@ not_right:
     return (ret);
 }
 
-static int __dbreg_check_master(env, uid, name)
-ENV *env;
-uint8_t *uid;
-char *name;
+static int __dbreg_check_master(ENV *env, uint8_t *uid, char *name)
 {
     DB *dbp;
     int ret;
@@ -823,8 +775,7 @@ char *name;
  *
  * PUBLIC: int __dbreg_lazy_id (DB *);
  */
-int __dbreg_lazy_id(dbp)
-DB *dbp;
+int __dbreg_lazy_id(DB *dbp)
 {
     DB_LOG *dblp;
     DB_TXN *txn;

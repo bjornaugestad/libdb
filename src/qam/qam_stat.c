@@ -22,10 +22,7 @@
  *
  * PUBLIC: int __qam_stat (DBC *, void *, uint32_t);
  */
-int __qam_stat(dbc, spp, flags)
-DBC *dbc;
-void *spp;
-uint32_t flags;
+int __qam_stat(DBC *dbc, void *spp, uint32_t flags)
 {
     DB *dbp;
     DB_LOCK lock;
@@ -187,9 +184,7 @@ err:
  *
  * PUBLIC: int __qam_stat_print (DBC *, uint32_t);
  */
-int __qam_stat_print(dbc, flags)
-DBC *dbc;
-uint32_t flags;
+int __qam_stat_print(DBC *dbc, uint32_t flags)
 {
     DB *dbp;
     DB_QUEUE_STAT *sp;

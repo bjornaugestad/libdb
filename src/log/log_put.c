@@ -40,11 +40,7 @@ static int __log_write(DB_LOG *, void *, uint32_t);
  *
  * PUBLIC: int __log_put_pp (DB_ENV *, DB_LSN *, const DBT *, uint32_t);
  */
-int __log_put_pp(dbenv, lsnp, udbt, flags)
-DB_ENV *dbenv;
-DB_LSN *lsnp;
-const DBT *udbt;
-uint32_t flags;
+int __log_put_pp(DB_ENV *dbenv, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -82,11 +78,7 @@ uint32_t flags;
  *
  * PUBLIC: int __log_put (ENV *, DB_LSN *, const DBT *, uint32_t);
  */
-int __log_put(env, lsnp, udbt, flags)
-ENV *env;
-DB_LSN *lsnp;
-const DBT *udbt;
-uint32_t flags;
+int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
 {
     DBT *dbt, t;
     DB_CIPHER *db_cipher;
@@ -364,10 +356,7 @@ err:
  * PUBLIC: int __log_current_lsn_int
  * PUBLIC:     (ENV *, DB_LSN *, uint32_t *, uint32_t *);
  */
-int __log_current_lsn_int(env, lsnp, mbytesp, bytesp)
-ENV *env;
-DB_LSN *lsnp;
-uint32_t *mbytesp, *bytesp;
+int __log_current_lsn_int(ENV *env, DB_LSN *lsnp, uint32_t *mbytesp, uint32_t *bytesp)
 {
     DB_LOG *dblp;
     LOG *lp;
@@ -414,10 +403,7 @@ uint32_t *mbytesp, *bytesp;
  * PUBLIC: int __log_current_lsn
  * PUBLIC:     (ENV *, DB_LSN *, uint32_t *, uint32_t *);
  */
-int __log_current_lsn(env, lsnp, mbytesp, bytesp)
-ENV *env;
-DB_LSN *lsnp;
-uint32_t *mbytesp, *bytesp;
+int __log_current_lsn(ENV *env, DB_LSN *lsnp, uint32_t *mbytesp, uint32_t *bytesp)
 {
     DB_THREAD_INFO *ip;
     int ret;
@@ -435,12 +421,7 @@ uint32_t *mbytesp, *bytesp;
  *	Put the given record as the next in the log, wherever that may
  * turn out to be.
  */
-static int __log_put_next(env, lsn, dbt, hdr, old_lsnp)
-ENV *env;
-DB_LSN *lsn;
-const DBT *dbt;
-HDR *hdr;
-DB_LSN *old_lsnp;
+static int __log_put_next(ENV *env, DB_LSN *lsn, const DBT *dbt, HDR *hdr, DB_LSN *old_lsnp)
 {
     DB_LOG *dblp;
     DB_LSN old_lsn;
@@ -529,10 +510,7 @@ DB_LSN *old_lsnp;
  * __log_flush_commit --
  *	Flush a record.
  */
-static int __log_flush_commit(env, lsnp, flags)
-ENV *env;
-const DB_LSN *lsnp;
-uint32_t flags;
+static int __log_flush_commit(ENV *env, const DB_LSN *lsnp, uint32_t flags)
 {
     DB_LOG *dblp;
     DB_LSN flush_lsn;
@@ -632,11 +610,7 @@ uint32_t flags;
  *
  * PUBLIC: int __log_newfile (DB_LOG *, DB_LSN *, uint32_t, uint32_t);
  */
-int __log_newfile(dblp, lsnp, logfile, version)
-DB_LOG *dblp;
-DB_LSN *lsnp;
-uint32_t logfile;
-uint32_t version;
+int __log_newfile(DB_LOG *dblp, DB_LSN *lsnp, uint32_t logfile, uint32_t version)
 {
     DBT t;
     DB_CIPHER *db_cipher;
@@ -762,12 +736,7 @@ err:
  * __log_putr --
  *	Actually put a record into the log.
  */
-static int __log_putr(dblp, lsn, dbt, prev, h)
-DB_LOG *dblp;
-DB_LSN *lsn;
-const DBT *dbt;
-uint32_t prev;
-HDR *h;
+static int __log_putr(DB_LOG *dblp, DB_LSN *lsn, const DBT *dbt, uint32_t prev, HDR *h)
 {
     DB_CIPHER *db_cipher;
     DB_LSN f_lsn;
@@ -893,9 +862,7 @@ err:
  *
  * PUBLIC: int __log_flush_pp (DB_ENV *, const DB_LSN *);
  */
-int __log_flush_pp(dbenv, lsn)
-DB_ENV *dbenv;
-const DB_LSN *lsn;
+int __log_flush_pp(DB_ENV *dbenv, const DB_LSN *lsn)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -954,9 +921,7 @@ static int __log_group_commit_enabled()
  *
  * PUBLIC: int __log_flush (ENV *, const DB_LSN *);
  */
-int __log_flush(env, lsn)
-ENV *env;
-const DB_LSN *lsn;
+int __log_flush(ENV *env, const DB_LSN *lsn)
 {
     DB_LOG *dblp;
     LOG *lp;
@@ -979,10 +944,7 @@ const DB_LSN *lsn;
  *
  * PUBLIC: int __log_flush_int (DB_LOG *, const DB_LSN *, int);
  */
-int __log_flush_int(dblp, lsnp, release)
-DB_LOG *dblp;
-const DB_LSN *lsnp;
-int release;
+int __log_flush_int(DB_LOG *dblp, const DB_LSN *lsnp, int release)
 {
     struct __db_commit *commit;
     ENV *env;
@@ -1277,11 +1239,7 @@ done:
  * __log_fill --
  *	Write information into the log.
  */
-static int __log_fill(dblp, lsn, addr, len)
-DB_LOG *dblp;
-DB_LSN *lsn;
-void *addr;
-uint32_t len;
+static int __log_fill(DB_LOG *dblp, DB_LSN *lsn, void *addr, uint32_t len)
 {
     LOG *lp;
     uint32_t bsize, nrec;
@@ -1382,10 +1340,7 @@ uint32_t len;
  * environment for an optional flag.  Revisit if DB_LOG_DIRECT throughput
  * matters more than on-disk compatibility.
  */
-static int __log_write_direct(dblp, addr, len)
-DB_LOG *dblp;
-uint8_t *addr;
-uint32_t len;
+static int __log_write_direct(DB_LOG *dblp, uint8_t *addr, uint32_t len)
 {
     ENV *env;
     LOG *lp;
@@ -1448,10 +1403,7 @@ uint32_t len;
  * __log_write --
  *	Write the log buffer to disk.
  */
-static int __log_write(dblp, addr, len)
-DB_LOG *dblp;
-void *addr;
-uint32_t len;
+static int __log_write(DB_LOG *dblp, void *addr, uint32_t len)
 {
     ENV *env;
     LOG *lp;
@@ -1552,11 +1504,7 @@ uint32_t len;
  *
  * PUBLIC: int __log_file_pp (DB_ENV *, const DB_LSN *, char *, size_t);
  */
-int __log_file_pp(dbenv, lsn, namep, len)
-DB_ENV *dbenv;
-const DB_LSN *lsn;
-char *namep;
-size_t len;
+int __log_file_pp(DB_ENV *dbenv, const DB_LSN *lsn, char *namep, size_t len)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -1583,11 +1531,7 @@ size_t len;
  * __log_file --
  *	ENV->log_file.
  */
-static int __log_file(env, lsn, namep, len)
-ENV *env;
-const DB_LSN *lsn;
-char *namep;
-size_t len;
+static int __log_file(ENV *env, const DB_LSN *lsn, char *namep, size_t len)
 {
     DB_LOG *dblp;
     int ret;
@@ -1616,9 +1560,7 @@ size_t len;
  * __log_newfh --
  *	Acquire a file handle for the current log file.
  */
-static int __log_newfh(dblp, create)
-DB_LOG *dblp;
-int create;
+static int __log_newfh(DB_LOG *dblp, int create)
 {
     ENV *env;
     LOG *lp;
@@ -1656,11 +1598,7 @@ int create;
  * PUBLIC: int __log_name __P((DB_LOG *,
  * PUBLIC:     uint32_t, char **, DB_FH **, uint32_t));
  */
-int __log_name(dblp, filenumber, namep, fhpp, flags)
-DB_LOG *dblp;
-uint32_t filenumber, flags;
-char **namep;
-DB_FH **fhpp;
+int __log_name(DB_LOG *dblp, uint32_t filenumber, char **namep, DB_FH **fhpp, uint32_t flags)
 {
     ENV *env;
     LOG *lp;
@@ -1781,11 +1719,7 @@ err:
  *
  * PUBLIC: int __log_rep_put (ENV *, DB_LSN *, const DBT *, uint32_t);
  */
-int __log_rep_put(env, lsnp, rec, flags)
-ENV *env;
-DB_LSN *lsnp;
-const DBT *rec;
-uint32_t flags;
+int __log_rep_put(ENV *env, DB_LSN *lsnp, const DBT *rec, uint32_t flags)
 {
     DBT *dbt, t;
     DB_CIPHER *db_cipher;
@@ -1832,11 +1766,7 @@ err:
     return (ret);
 }
 
-static int __log_encrypt_record(env, dbt, hdr, orig)
-ENV *env;
-DBT *dbt;
-HDR *hdr;
-uint32_t orig;
+static int __log_encrypt_record(ENV *env, DBT *dbt, HDR *hdr, uint32_t orig)
 {
     DB_CIPHER *db_cipher;
     int ret;

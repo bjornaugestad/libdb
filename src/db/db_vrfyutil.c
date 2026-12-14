@@ -23,11 +23,7 @@ static int __db_vrfy_pageinfo_create(ENV *, VRFY_PAGEINFO **);
  * PUBLIC: int __db_vrfy_dbinfo_create
  * PUBLIC:     (ENV *, DB_THREAD_INFO *, uint32_t, VRFY_DBINFO **);
  */
-int __db_vrfy_dbinfo_create(env, ip, pgsize, vdpp)
-ENV *env;
-DB_THREAD_INFO *ip;
-uint32_t pgsize;
-VRFY_DBINFO **vdpp;
+int __db_vrfy_dbinfo_create(ENV *env, DB_THREAD_INFO *ip, uint32_t pgsize, VRFY_DBINFO **vdpp)
 {
     DB *cdbp, *pgdbp, *pgset;
     VRFY_DBINFO *vdp;
@@ -103,9 +99,7 @@ err:
  *
  * PUBLIC: int __db_vrfy_dbinfo_destroy (ENV *, VRFY_DBINFO *);
  */
-int __db_vrfy_dbinfo_destroy(env, vdp)
-ENV *env;
-VRFY_DBINFO *vdp;
+int __db_vrfy_dbinfo_destroy(ENV *env, VRFY_DBINFO *vdp)
 {
     VRFY_CHILDINFO *c;
     int t_ret, ret;
@@ -154,10 +148,7 @@ VRFY_DBINFO *vdp;
  * PUBLIC: int __db_vrfy_getpageinfo
  * PUBLIC:     (VRFY_DBINFO *, db_pgno_t, VRFY_PAGEINFO **);
  */
-int __db_vrfy_getpageinfo(vdp, pgno, pipp)
-VRFY_DBINFO *vdp;
-db_pgno_t pgno;
-VRFY_PAGEINFO **pipp;
+int __db_vrfy_getpageinfo(VRFY_DBINFO *vdp, db_pgno_t pgno, VRFY_PAGEINFO **pipp)
 {
     DB *pgdbp;
     DBT key, data;
@@ -225,10 +216,7 @@ found:
  * PUBLIC: int __db_vrfy_putpageinfo __P((ENV *,
  * PUBLIC:     VRFY_DBINFO *, VRFY_PAGEINFO *));
  */
-int __db_vrfy_putpageinfo(env, vdp, pip)
-ENV *env;
-VRFY_DBINFO *vdp;
-VRFY_PAGEINFO *pip;
+int __db_vrfy_putpageinfo(ENV *env, VRFY_DBINFO *vdp, VRFY_PAGEINFO *pip)
 {
     DB *pgdbp;
     DBT key, data;
@@ -269,11 +257,7 @@ VRFY_PAGEINFO *pip;
  * PUBLIC: int __db_vrfy_pgset __P((ENV *,
  * PUBLIC:     DB_THREAD_INFO *, uint32_t, DB **));
  */
-int __db_vrfy_pgset(env, ip, pgsize, dbpp)
-ENV *env;
-DB_THREAD_INFO *ip;
-uint32_t pgsize;
-DB **dbpp;
+int __db_vrfy_pgset(ENV *env, DB_THREAD_INFO *ip, uint32_t pgsize, DB **dbpp)
 {
     DB *dbp;
     int ret;
@@ -303,12 +287,7 @@ err:
  * PUBLIC: int __db_vrfy_pgset_get __P((DB *, DB_THREAD_INFO *, DB_TXN *,
  * PUBLIC:     db_pgno_t, int *));
  */
-int __db_vrfy_pgset_get(dbp, ip, txn, pgno, valp)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-db_pgno_t pgno;
-int *valp;
+int __db_vrfy_pgset_get(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t pgno, int *valp)
 {
     DBT key, data;
     int ret, val;
@@ -340,11 +319,7 @@ int *valp;
  * PUBLIC: int __db_vrfy_pgset_inc __P((DB *, DB_THREAD_INFO *, DB_TXN *,
  * PUBLIC:	db_pgno_t));
  */
-int __db_vrfy_pgset_inc(dbp, ip, txn, pgno)
-DB *dbp;
-DB_THREAD_INFO *ip;
-DB_TXN *txn;
-db_pgno_t pgno;
+int __db_vrfy_pgset_inc(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t pgno)
 {
     DBT key, data;
     int ret;
@@ -379,9 +354,7 @@ db_pgno_t pgno;
  *
  * PUBLIC: int __db_vrfy_pgset_next (DBC *, db_pgno_t *);
  */
-int __db_vrfy_pgset_next(dbc, pgnop)
-DBC *dbc;
-db_pgno_t *pgnop;
+int __db_vrfy_pgset_next(DBC *dbc, db_pgno_t *pgnop)
 {
     DBT key, data;
     db_pgno_t pgno;
@@ -411,9 +384,7 @@ db_pgno_t *pgnop;
  *
  * PUBLIC: int __db_vrfy_childcursor (VRFY_DBINFO *, DBC **);
  */
-int __db_vrfy_childcursor(vdp, dbcp)
-VRFY_DBINFO *vdp;
-DBC **dbcp;
+int __db_vrfy_childcursor(VRFY_DBINFO *vdp, DBC **dbcp)
 {
     DB *cdbp;
     DBC *dbc;
@@ -434,10 +405,7 @@ DBC **dbcp;
  * PUBLIC: int __db_vrfy_childput
  * PUBLIC:     (VRFY_DBINFO *, db_pgno_t, VRFY_CHILDINFO *);
  */
-int __db_vrfy_childput(vdp, pgno, cip)
-VRFY_DBINFO *vdp;
-db_pgno_t pgno;
-VRFY_CHILDINFO *cip;
+int __db_vrfy_childput(VRFY_DBINFO *vdp, db_pgno_t pgno, VRFY_CHILDINFO *cip)
 {
     DB *cdbp;
     DBC *cc;
@@ -499,9 +467,7 @@ VRFY_CHILDINFO *cip;
  * cursor is pointing to.  (The caller has just retrieved this struct, and
  * passes it in as cip to save us a get.)
  */
-static int __db_vrfy_childinc(dbc, cip)
-DBC *dbc;
-VRFY_CHILDINFO *cip;
+static int __db_vrfy_childinc(DBC *dbc, VRFY_CHILDINFO *cip)
 {
     DBT key, data;
 
@@ -522,10 +488,7 @@ VRFY_CHILDINFO *cip;
  *
  * PUBLIC: int __db_vrfy_ccset (DBC *, db_pgno_t, VRFY_CHILDINFO **);
  */
-int __db_vrfy_ccset(dbc, pgno, cipp)
-DBC *dbc;
-db_pgno_t pgno;
-VRFY_CHILDINFO **cipp;
+int __db_vrfy_ccset(DBC *dbc, db_pgno_t pgno, VRFY_CHILDINFO **cipp)
 {
     DBT key, data;
     int ret;
@@ -553,9 +516,7 @@ VRFY_CHILDINFO **cipp;
  *
  * PUBLIC: int __db_vrfy_ccnext (DBC *, VRFY_CHILDINFO **);
  */
-int __db_vrfy_ccnext(dbc, cipp)
-DBC *dbc;
-VRFY_CHILDINFO **cipp;
+int __db_vrfy_ccnext(DBC *dbc, VRFY_CHILDINFO **cipp)
 {
     DBT key, data;
     int ret;
@@ -583,8 +544,7 @@ VRFY_CHILDINFO **cipp;
  *
  * PUBLIC: int __db_vrfy_ccclose (DBC *);
  */
-int __db_vrfy_ccclose(dbc)
-DBC *dbc;
+int __db_vrfy_ccclose(DBC *dbc)
 {
 
     return (__dbc_close(dbc));
@@ -594,9 +554,7 @@ DBC *dbc;
  * __db_vrfy_pageinfo_create --
  *	Constructor for VRFY_PAGEINFO;  allocates and initializes.
  */
-static int __db_vrfy_pageinfo_create(env, pipp)
-ENV *env;
-VRFY_PAGEINFO **pipp;
+static int __db_vrfy_pageinfo_create(ENV *env, VRFY_PAGEINFO **pipp)
 {
     VRFY_PAGEINFO *pip;
     int ret;
@@ -622,8 +580,7 @@ VRFY_PAGEINFO **pipp;
  *
  * PUBLIC: int  __db_salvage_init (VRFY_DBINFO *);
  */
-int __db_salvage_init(vdp)
-VRFY_DBINFO *vdp;
+int __db_salvage_init(VRFY_DBINFO *vdp)
 {
     DB *dbp;
     int ret;
@@ -651,8 +608,7 @@ err:
  *	Close salvager database.
  * PUBLIC: int  __db_salvage_destroy (VRFY_DBINFO *);
  */
-int __db_salvage_destroy(vdp)
-VRFY_DBINFO *vdp;
+int __db_salvage_destroy(VRFY_DBINFO *vdp)
 {
     return (vdp->salvage_pages == NULL ? 0 : __db_close(vdp->salvage_pages, NULL, 0));
 }
@@ -666,12 +622,8 @@ VRFY_DBINFO *vdp;
  * PUBLIC: int __db_salvage_getnext
  * PUBLIC:     (VRFY_DBINFO *, DBC **, db_pgno_t *, uint32_t *, int);
  */
-int __db_salvage_getnext(vdp, dbcp, pgnop, pgtypep, skip_overflow)
-VRFY_DBINFO *vdp;
-DBC **dbcp;
-db_pgno_t *pgnop;
-uint32_t *pgtypep;
-int skip_overflow;
+int __db_salvage_getnext(VRFY_DBINFO *vdp, DBC **dbcp, db_pgno_t *pgnop, uint32_t *pgtypep,
+    int skip_overflow)
 {
     DB *dbp;
     DBT key, data;
@@ -718,9 +670,7 @@ int skip_overflow;
  *
  * PUBLIC: int __db_salvage_isdone (VRFY_DBINFO *, db_pgno_t);
  */
-int __db_salvage_isdone(vdp, pgno)
-VRFY_DBINFO *vdp;
-db_pgno_t pgno;
+int __db_salvage_isdone(VRFY_DBINFO *vdp, db_pgno_t pgno)
 {
     DB *dbp;
     DBT key, data;
@@ -769,9 +719,7 @@ db_pgno_t pgno;
  *
  * PUBLIC: int __db_salvage_markdone (VRFY_DBINFO *, db_pgno_t);
  */
-int __db_salvage_markdone(vdp, pgno)
-VRFY_DBINFO *vdp;
-db_pgno_t pgno;
+int __db_salvage_markdone(VRFY_DBINFO *vdp, db_pgno_t pgno)
 {
     DB *dbp;
     DBT key, data;
@@ -822,10 +770,7 @@ db_pgno_t pgno;
  * PUBLIC: int __db_salvage_markneeded
  * PUBLIC:     (VRFY_DBINFO *, db_pgno_t, uint32_t);
  */
-int __db_salvage_markneeded(vdp, pgno, pgtype)
-VRFY_DBINFO *vdp;
-db_pgno_t pgno;
-uint32_t pgtype;
+int __db_salvage_markneeded(VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype)
 {
     DB *dbp;
     DBT key, data;
@@ -858,15 +803,8 @@ uint32_t pgtype;
  * PUBLIC: int __db_vrfy_prdbt __P((DBT *, int, const char *, void *,
  * PUBLIC:     int (*)(void *, const void *), int, int, VRFY_DBINFO *));
  */
-int __db_vrfy_prdbt(dbtp, checkprint, prefix, handle, callback, is_recno, is_heap, vdp)
-DBT *dbtp;
-int checkprint;
-const char *prefix;
-void *handle;
-int (*callback)(void *, const void *);
-int is_recno;
-int is_heap;
-VRFY_DBINFO *vdp;
+int __db_vrfy_prdbt(DBT *dbtp, int checkprint, const char *prefix, void *handle,
+    int (*callback)(void *, const void *), int is_recno, int is_heap, VRFY_DBINFO *vdp)
 {
     if (vdp != NULL) {
         /*

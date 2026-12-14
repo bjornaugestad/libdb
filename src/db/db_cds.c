@@ -32,9 +32,7 @@ static void __cdsgroup_set_txn_lsnp(DB_TXN *txn, DB_LSN **rlsnp, DB_LSN **lsnp);
  * __cdsgroup_notsup --
  *	Error when CDS groups don't support a method.
  */
-static int __cdsgroup_notsup(env, meth)
-ENV *env;
-const char *meth;
+static int __cdsgroup_notsup(ENV *env, const char *meth)
 {
     __db_errx(env, DB_STR_A("0687", "CDS groups do not support %s", "%s"), meth);
     return (DB_OPNOTSUP);
@@ -138,9 +136,7 @@ static void __cdsgroup_set_txn_lsnp( DB_TXN *txn, DB_LSN **rlsnp, DB_LSN **lsnp)
 /*
  * PUBLIC: int __cdsgroup_begin (ENV *, DB_TXN **);
  */
-int __cdsgroup_begin(env, txnpp)
-ENV *env;
-DB_TXN **txnpp;
+int __cdsgroup_begin(ENV *env, DB_TXN **txnpp)
 {
     DB_TXN *txn;
     int ret;
@@ -198,9 +194,7 @@ err:
  *
  * PUBLIC: int __cdsgroup_begin_pp (DB_ENV *, DB_TXN **);
  */
-int __cdsgroup_begin_pp(dbenv, txnpp)
-DB_ENV *dbenv;
-DB_TXN **txnpp;
+int __cdsgroup_begin_pp(DB_ENV *dbenv, DB_TXN **txnpp)
 {
     DB_THREAD_INFO *ip;
     ENV *env;

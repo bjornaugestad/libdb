@@ -142,11 +142,7 @@ static int __rep_skip_msg(ENV *, REP *, int, uint32_t);
  * PUBLIC: int __rep_process_message_pp
  * PUBLIC:      (DB_ENV *, DBT *, DBT *, int, DB_LSN *);
  */
-int __rep_process_message_pp(dbenv, control, rec, eid, ret_lsnp)
-DB_ENV *dbenv;
-DBT *control, *rec;
-int eid;
-DB_LSN *ret_lsnp;
+int __rep_process_message_pp(DB_ENV *dbenv, DBT *control, DBT *rec, int eid, DB_LSN *ret_lsnp)
 {
     ENV *env;
     int ret;
@@ -201,11 +197,7 @@ DB_LSN *ret_lsnp;
  * PUBLIC: int __rep_process_message_int
  * PUBLIC:     (ENV *, DBT *, DBT *, int, DB_LSN *);
  */
-int __rep_process_message_int(env, control, rec, eid, ret_lsnp)
-ENV *env;
-DBT *control, *rec;
-int eid;
-DB_LSN *ret_lsnp;
+int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN *ret_lsnp)
 {
     DBT data_dbt;
     DB_LOG *dblp;
@@ -1022,14 +1014,8 @@ out:
  * PUBLIC: int __rep_apply __P((ENV *, DB_THREAD_INFO *, __rep_control_args *,
  * PUBLIC:     DBT *, DB_LSN *, int *, DB_LSN *));
  */
-int __rep_apply(env, ip, rp, rec, ret_lsnp, is_dupp, last_lsnp)
-ENV *env;
-DB_THREAD_INFO *ip;
-__rep_control_args *rp;
-DBT *rec;
-DB_LSN *ret_lsnp;
-int *is_dupp;
-DB_LSN *last_lsnp;
+int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, DB_LSN *ret_lsnp,
+    int *is_dupp, DB_LSN *last_lsnp)
 {
     DB *dbp;
     DBT control_dbt, key_dbt;
@@ -1431,9 +1417,7 @@ out:
  *
  * PUBLIC: int __rep_process_txn (ENV *, DBT *);
  */
-int __rep_process_txn(env, rec)
-ENV *env;
-DBT *rec;
+int __rep_process_txn(ENV *env, DBT *rec)
 {
     DBT data_dbt, *lock_dbt;
     DB_LOCKER *locker;
@@ -1595,10 +1579,7 @@ err1:
  *	chain including all child transactions so that we can then apply
  *	the entire transaction family at once.
  */
-static int __rep_collect_txn(env, lsnp, lc)
-ENV *env;
-DB_LSN *lsnp;
-LSN_COLLECTION *lc;
+static int __rep_collect_txn(ENV *env, DB_LSN *lsnp, LSN_COLLECTION *lc)
 {
     __txn_child_args *argp;
     DB_LOGC *logc;
@@ -1661,7 +1642,7 @@ err:
  * __rep_lsn_cmp --
  *	qsort-type-compatible wrapper for LOG_COMPARE.
  */
-static int __rep_lsn_cmp(lsn1, lsn2) const void *lsn1, *lsn2;
+static int __rep_lsn_cmp(const void *lsn1, const void *lsn2)
 {
 
     return (LOG_COMPARE((DB_LSN *)lsn1, (DB_LSN *)lsn2));
@@ -1673,10 +1654,7 @@ static int __rep_lsn_cmp(lsn1, lsn2) const void *lsn1, *lsn2;
  * log file.  When applying a NEWFILE message, make sure we haven't already
  * swapped files.  Assume caller hold mtx_clientdb.
  */
-static int __rep_newfile(env, rp, rec)
-ENV *env;
-__rep_control_args *rp;
-DBT *rec;
+static int __rep_newfile(ENV *env, __rep_control_args *rp, DBT *rec)
 {
     DB_LOG *dblp;
     DB_LSN tmplsn;
@@ -1743,10 +1721,7 @@ DBT *rec;
  * REP->mtx_clientdb.  Callers of this function must hold REP->mtx_clientdb
  * and must not be holding the region mutex.
  */
-static int __rep_do_ckp(env, rec, rp)
-ENV *env;
-DBT *rec;
-__rep_control_args *rp;
+static int __rep_do_ckp(ENV *env, DBT *rec, __rep_control_args *rp)
 {
     DB_ENV *dbenv;
     __txn_ckp_args *ckp_args;
@@ -1801,11 +1776,7 @@ __rep_control_args *rp;
  * __rep_remfirst --
  * Remove the first entry from the __db.rep.db
  */
-static int __rep_remfirst(env, ip, cntrl, rec)
-ENV *env;
-DB_THREAD_INFO *ip;
-DBT *cntrl;
-DBT *rec;
+static int __rep_remfirst(ENV *env, DB_THREAD_INFO *ip, DBT *cntrl, DBT *rec)
 {
     DB *dbp;
     DBC *dbc;
@@ -1832,9 +1803,7 @@ DBT *rec;
  * __rep_getnext --
  * Get the next record out of the __db.rep.db table.
  */
-static int __rep_getnext(env, ip)
-ENV *env;
-DB_THREAD_INFO *ip;
+static int __rep_getnext(ENV *env, DB_THREAD_INFO *ip)
 {
     DB *dbp;
     DBC *dbc;
@@ -1900,13 +1869,8 @@ err:
  * the checkpoint, and in other cases, it means simply writing the record into
  * the log.
  */
-static int __rep_process_rec(env, ip, rp, rec, ret_tsp, ret_lsnp)
-ENV *env;
-DB_THREAD_INFO *ip;
-__rep_control_args *rp;
-DBT *rec;
-db_timespec *ret_tsp;
-DB_LSN *ret_lsnp;
+static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec,
+    db_timespec *ret_tsp, DB_LSN *ret_lsnp)
 {
     DB *dbp;
     DBT control_dbt, key_dbt, rec_dbt;
@@ -2125,9 +2089,7 @@ out:
  *
  * PUBLIC: int __rep_resend_req (ENV *, int);
  */
-int __rep_resend_req(env, rereq)
-ENV *env;
-int rereq;
+int __rep_resend_req(ENV *env, int rereq)
 {
     DB_LOG *dblp;
     DB_LSN lsn, *lsnp;
@@ -2200,9 +2162,7 @@ int rereq;
  * caller holds the REP->mtx_clientdb mutex.  Returns 1 if a request
  * needs to be made, and 0 if it does not.
  */
-int __rep_check_doreq(env, rep)
-ENV *env;
-REP *rep;
+int __rep_check_doreq(ENV *env, REP *rep)
 {
 
     DB_LOG *dblp;
@@ -2233,11 +2193,7 @@ REP *rep;
  *	If we're in recovery we want to skip/ignore the message, but
  *	we also need to see if we need to re-request any retransmissions.
  */
-static int __rep_skip_msg(env, rep, eid, rectype)
-ENV *env;
-REP *rep;
-int eid;
-uint32_t rectype;
+static int __rep_skip_msg(ENV *env, REP *rep, int eid, uint32_t rectype)
 {
     int do_req, ret;
 
@@ -2284,10 +2240,7 @@ uint32_t rectype;
  *
  * Check for and request any missing client information.
  */
-int __rep_check_missing(env, gen, master_perm_lsn)
-ENV *env;
-uint32_t gen;
-DB_LSN *master_perm_lsn;
+int __rep_check_missing(ENV *env, uint32_t gen, DB_LSN *master_perm_lsn)
 {
     DB_LOG *dblp;
     DB_LSN *end_lsn;
@@ -2386,10 +2339,7 @@ out:
     return (ret);
 }
 
-static int __rep_fire_newmaster(env, gen, master)
-ENV *env;
-uint32_t gen;
-int master;
+static int __rep_fire_newmaster(ENV *env, uint32_t gen, int master)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -2410,10 +2360,7 @@ int master;
     return (0);
 }
 
-static int __rep_fire_startupdone(env, gen, master)
-ENV *env;
-uint32_t gen;
-int master;
+static int __rep_fire_startupdone(ENV *env, uint32_t gen, int master)
 {
     DB_REP *db_rep;
     REP *rep;

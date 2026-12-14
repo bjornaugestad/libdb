@@ -25,10 +25,7 @@ static int __mutex_stat(ENV *, DB_MUTEX_STAT **, uint32_t);
  *
  * PUBLIC: int __mutex_stat_pp (DB_ENV *, DB_MUTEX_STAT **, uint32_t);
  */
-int __mutex_stat_pp(dbenv, statp, flags)
-DB_ENV *dbenv;
-DB_MUTEX_STAT **statp;
-uint32_t flags;
+int __mutex_stat_pp(DB_ENV *dbenv, DB_MUTEX_STAT **statp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -51,10 +48,7 @@ uint32_t flags;
  * __mutex_stat --
  *	ENV->mutex_stat.
  */
-static int __mutex_stat(env, statp, flags)
-ENV *env;
-DB_MUTEX_STAT **statp;
-uint32_t flags;
+static int __mutex_stat(ENV *env, DB_MUTEX_STAT **statp, uint32_t flags)
 {
     DB_MUTEXMGR *mtxmgr;
     DB_MUTEXREGION *mtxregion;
@@ -94,9 +88,7 @@ uint32_t flags;
  *
  * PUBLIC: int __mutex_stat_print_pp (DB_ENV *, uint32_t);
  */
-int __mutex_stat_print_pp(dbenv, flags)
-DB_ENV *dbenv;
-uint32_t flags;
+int __mutex_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -122,9 +114,7 @@ uint32_t flags;
  *
  * PUBLIC: int __mutex_stat_print (ENV *, uint32_t);
  */
-int __mutex_stat_print(env, flags)
-ENV *env;
-uint32_t flags;
+int __mutex_stat_print(ENV *env, uint32_t flags)
 {
     uint32_t orig_flags;
     int ret;
@@ -144,7 +134,7 @@ uint32_t flags;
     return (0);
 }
 
-static void __mutex_print_summary(env) ENV *env;
+static void __mutex_print_summary(ENV *env)
 {
     DB_MUTEX *mutexp;
     DB_MUTEXMGR *mtxmgr;
@@ -197,9 +187,7 @@ static void __mutex_print_summary(env) ENV *env;
  * __mutex_print_stats --
  *	Display default mutex region statistics.
  */
-static int __mutex_print_stats(env, flags)
-ENV *env;
-uint32_t flags;
+static int __mutex_print_stats(ENV *env, uint32_t flags)
 {
     DB_MUTEX_STAT *sp;
     int ret;
@@ -245,9 +233,7 @@ uint32_t flags;
  * __mutex_print_all --
  *	Display debugging mutex region statistics.
  */
-static int __mutex_print_all(env, flags)
-ENV *env;
-uint32_t flags;
+static int __mutex_print_all(ENV *env, uint32_t flags)
 {
     static const FN fn[] = {
         {DB_MUTEX_ALLOCATED, "alloc"},       {DB_MUTEX_LOCKED, "locked"},
@@ -325,10 +311,7 @@ uint32_t flags;
  * PUBLIC: void __mutex_print_debug_single
  * PUBLIC:          (ENV *, const char *, db_mutex_t, uint32_t);
  */
-void __mutex_print_debug_single(env, tag, mutex, flags) ENV *env;
-const char *tag;
-db_mutex_t mutex;
-uint32_t flags;
+void __mutex_print_debug_single(ENV *env, const char *tag, db_mutex_t mutex, uint32_t flags)
 {
     DB_MSGBUF mb, *mbp;
 
@@ -350,10 +333,7 @@ uint32_t flags;
  * PUBLIC: void __mutex_print_debug_stats
  * PUBLIC:          (ENV *, DB_MSGBUF *, db_mutex_t, uint32_t);
  */
-void __mutex_print_debug_stats(env, mbp, mutex, flags) ENV *env;
-DB_MSGBUF *mbp;
-db_mutex_t mutex;
-uint32_t flags;
+void __mutex_print_debug_stats(ENV *env, DB_MSGBUF *mbp, db_mutex_t mutex, uint32_t flags)
 {
     DB_ENV *dbenv;
     DB_MUTEX *mutexp;
@@ -428,8 +408,7 @@ uint32_t flags;
         __mutex_clear(env, mutex);
 }
 
-static const char *__mutex_print_id(alloc_id)
-int alloc_id;
+static const char *__mutex_print_id(int alloc_id)
 {
     switch (alloc_id) {
     case MTX_APPLICATION:
@@ -523,9 +502,7 @@ int alloc_id;
  * PUBLIC: void __mutex_set_wait_info
  * PUBLIC:	(ENV *, db_mutex_t, uintmax_t *, uintmax_t *);
  */
-void __mutex_set_wait_info(env, mutex, waitp, nowaitp) ENV *env;
-db_mutex_t mutex;
-uintmax_t *waitp, *nowaitp;
+void __mutex_set_wait_info(ENV *env, db_mutex_t mutex, uintmax_t *waitp, uintmax_t *nowaitp)
 {
     DB_MUTEX *mutexp;
 
@@ -546,8 +523,7 @@ uintmax_t *waitp, *nowaitp;
  *
  * PUBLIC: void __mutex_clear (ENV *, db_mutex_t);
  */
-void __mutex_clear(env, mutex) ENV *env;
-db_mutex_t mutex;
+void __mutex_clear(ENV *env, db_mutex_t mutex)
 {
     DB_MUTEX *mutexp;
 

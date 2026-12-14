@@ -44,8 +44,7 @@
 /*
  * PUBLIC: uint32_t __db_log2 (uint32_t);
  */
-uint32_t __db_log2(num)
-uint32_t num;
+uint32_t __db_log2(uint32_t num)
 {
     uint32_t i, limit;
 

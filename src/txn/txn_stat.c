@@ -28,10 +28,7 @@ static void __txn_gid(ENV *, DB_MSGBUF *, DB_TXN_ACTIVE *);
  *
  * PUBLIC: int __txn_stat_pp (DB_ENV *, DB_TXN_STAT **, uint32_t);
  */
-int __txn_stat_pp(dbenv, statp, flags)
-DB_ENV *dbenv;
-DB_TXN_STAT **statp;
-uint32_t flags;
+int __txn_stat_pp(DB_ENV *dbenv, DB_TXN_STAT **statp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -54,10 +51,7 @@ uint32_t flags;
  * __txn_stat --
  *	ENV->txn_stat.
  */
-static int __txn_stat(env, statp, flags)
-ENV *env;
-DB_TXN_STAT **statp;
-uint32_t flags;
+static int __txn_stat(ENV *env, DB_TXN_STAT **statp, uint32_t flags)
 {
     DB_TXNMGR *mgr;
     DB_TXNREGION *region;
@@ -137,9 +131,7 @@ uint32_t flags;
  *
  * PUBLIC: int __txn_stat_print_pp (DB_ENV *, uint32_t);
  */
-int __txn_stat_print_pp(dbenv, flags)
-DB_ENV *dbenv;
-uint32_t flags;
+int __txn_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -165,9 +157,7 @@ uint32_t flags;
  *
  * PUBLIC: int  __txn_stat_print (ENV *, uint32_t);
  */
-int __txn_stat_print(env, flags)
-ENV *env;
-uint32_t flags;
+int __txn_stat_print(ENV *env, uint32_t flags)
 {
     uint32_t orig_flags;
     int ret;
@@ -190,9 +180,7 @@ uint32_t flags;
  * __txn_print_stats --
  *	Display default transaction region statistics.
  */
-static int __txn_print_stats(env, flags)
-ENV *env;
-uint32_t flags;
+static int __txn_print_stats(ENV *env, uint32_t flags)
 {
     DB_ENV *dbenv;
     DB_MSGBUF mb;
@@ -293,9 +281,7 @@ uint32_t flags;
  * __txn_print_all --
  *	Display debugging transaction region statistics.
  */
-static int __txn_print_all(env, flags)
-ENV *env;
-uint32_t flags;
+static int __txn_print_all(ENV *env, uint32_t flags)
 {
     static const FN fn[] = {{TXN_IN_RECOVERY, "TXN_IN_RECOVERY"}, {0, NULL}};
     DB_TXNMGR *mgr;
@@ -334,8 +320,7 @@ uint32_t flags;
     return (0);
 }
 
-static char *__txn_status(txn)
-DB_TXN_ACTIVE *txn;
+static char *__txn_status(DB_TXN_ACTIVE *txn)
 {
     switch (txn->status) {
     case TXN_ABORTED:
@@ -354,8 +339,7 @@ DB_TXN_ACTIVE *txn;
     return ("unknown state");
 }
 
-static char *__txn_xa_status(txn)
-DB_TXN_ACTIVE *txn;
+static char *__txn_xa_status(DB_TXN_ACTIVE *txn)
 {
     switch (txn->xa_status) {
     case TXN_XA_ACTIVE:
@@ -374,9 +358,7 @@ DB_TXN_ACTIVE *txn;
     return ("no xa state");
 }
 
-static void __txn_gid(env, mbp, txn) ENV *env;
-DB_MSGBUF *mbp;
-DB_TXN_ACTIVE *txn;
+static void __txn_gid(ENV *env, DB_MSGBUF *mbp, DB_TXN_ACTIVE *txn)
 {
     uint32_t v, *xp;
     u_int i;
@@ -396,7 +378,7 @@ DB_TXN_ACTIVE *txn;
     }
 }
 
-static int __txn_compare(a1, b1) const void *a1, *b1;
+static int __txn_compare(const void *a1, const void *b1)
 {
     const DB_TXN_ACTIVE *a, *b;
 

@@ -120,13 +120,8 @@ static int __lv_vrfy_for_dbfile(DB_LOG_VRFY_INFO *, int32_t, int *);
             DB_ASSERT(lvh->dbenv->env, __lv_onpgupdate_res == 0);                                  \
     } while (0)
 
-static int __lv_on_page_update(lvh, lsn, fileid, pgno, txnp, step)
-DB_LOG_VRFY_INFO *lvh;
-DB_LSN lsn;
-int32_t fileid;
-db_pgno_t pgno;
-DB_TXN *txnp;
-int *step;
+static int __lv_on_page_update(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid, db_pgno_t pgno,
+    DB_TXN *txnp, int *step)
 {
     uint32_t otxn, txnid;
     int res, ret;
@@ -187,13 +182,14 @@ err:
 /*
  * General log record handler used by all log verify functions.
  */
-static int __log_vrfy_proc(lvh, lsn, prev_lsn, type, txnp, fileid, step)
-DB_LOG_VRFY_INFO *lvh;
-DB_LSN lsn, prev_lsn;
-uint32_t type; /* Log record type. */
-DB_TXN *txnp;
-int32_t fileid;
-int *step;
+static int __log_vrfy_proc(
+    DB_LOG_VRFY_INFO *lvh,
+    DB_LSN lsn,
+    DB_LSN prev_lsn,
+    uint32_t type, /* Log record type. */
+    DB_TXN *txnp,
+    int32_t fileid,
+    int *step)
 {
     int dovrfy, ret;
 
@@ -259,10 +255,7 @@ err:
 }
 
 /* Log record handlers used by log types for each access method. */
-static int __lv_on_bam_log(lvh, lsn, fileid)
-DB_LOG_VRFY_INFO *lvh;
-DB_LSN lsn;
-int32_t fileid;
+static int __lv_on_bam_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
 {
     int ret;
     DBTYPE dbtype;
@@ -274,10 +267,7 @@ int32_t fileid;
     return (ret);
 }
 
-static int __lv_on_ham_log(lvh, lsn, fileid)
-DB_LOG_VRFY_INFO *lvh;
-DB_LSN lsn;
-int32_t fileid;
+static int __lv_on_ham_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
 {
     int ret;
     DBTYPE dbtype;
@@ -288,10 +278,7 @@ int32_t fileid;
     return (ret);
 }
 
-static int __lv_on_heap_log(lvh, lsn, fileid)
-DB_LOG_VRFY_INFO *lvh;
-DB_LSN lsn;
-int32_t fileid;
+static int __lv_on_heap_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
 {
     int ret;
     DBTYPE dbtype;
@@ -302,10 +289,7 @@ int32_t fileid;
     return (ret);
 }
 
-static int __lv_on_qam_log(lvh, lsn, fileid)
-DB_LOG_VRFY_INFO *lvh;
-DB_LSN lsn;
-int32_t fileid;
+static int __lv_on_qam_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
 {
     int ret;
     DBTYPE dbtype;
@@ -317,11 +301,8 @@ int32_t fileid;
 }
 
 /* Catch commits and store into lvinfo->txnrngs database. */
-static int __lv_log_fwdscr_oncmt(lvinfo, lsn, txnid, ptxnid, timestamp)
-DB_LOG_VRFY_INFO *lvinfo;
-DB_LSN lsn;
-uint32_t txnid, ptxnid;
-int32_t timestamp;
+static int __lv_log_fwdscr_oncmt(DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn, uint32_t txnid,
+    uint32_t ptxnid, int32_t timestamp)
 {
     int ret;
     struct __lv_txnrange tr;
@@ -345,10 +326,8 @@ err:
 }
 
 /* Catch aborts and txn beginnings and store into lvinfo->txnrngs database. */
-static int __lv_log_fwdscr_onrec(lvinfo, txnid, lrtype, prevlsn, lsn)
-DB_LOG_VRFY_INFO *lvinfo;
-uint32_t txnid, lrtype;
-DB_LSN prevlsn, lsn;
+static int __lv_log_fwdscr_onrec(DB_LOG_VRFY_INFO *lvinfo, uint32_t txnid, uint32_t lrtype,
+    DB_LSN prevlsn, DB_LSN lsn)
 {
     int doput, ret, ret2, tret;
     uint32_t putflag;
@@ -422,10 +401,7 @@ err:
  * is not the one we want; Otherwise return 1 from dovrfy. If DB operations
  * failed, the error is returned.
  */
-static int __lv_vrfy_for_dbfile(lvh, fileid, dovrfy)
-DB_LOG_VRFY_INFO *lvh;
-int32_t fileid;
-int *dovrfy;
+static int __lv_vrfy_for_dbfile(DB_LOG_VRFY_INFO *lvh, int32_t fileid, int *dovrfy)
 {
     uint8_t tmpuid[DB_FILE_ID_LEN];
     VRFY_FILEREG_INFO *fregp;
@@ -466,10 +442,7 @@ err:
     return (ret);
 }
 
-static int __lv_log_mismatch(lvh, lsn, dbtype, exp_dbtype)
-DB_LOG_VRFY_INFO *lvh;
-DB_LSN lsn;
-DBTYPE dbtype, exp_dbtype;
+static int __lv_log_mismatch(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, DBTYPE dbtype, DBTYPE exp_dbtype)
 {
     int ret;
 
@@ -487,10 +460,7 @@ err:
     return (ret);
 }
 
-static int __lv_dbregid_to_dbtype(lvh, id, ptype)
-DB_LOG_VRFY_INFO *lvh;
-int32_t id;
-DBTYPE *ptype;
+static int __lv_dbregid_to_dbtype(DB_LOG_VRFY_INFO *lvh, int32_t id, DBTYPE *ptype)
 {
     int ret;
     VRFY_FILELIFE *pflife;
@@ -514,7 +484,7 @@ err:
  *
  * PUBLIC: void __db_log_verify_global_report (const DB_LOG_VRFY_INFO *);
  */
-void __db_log_verify_global_report(lvinfo) const DB_LOG_VRFY_INFO *lvinfo;
+void __db_log_verify_global_report(const DB_LOG_VRFY_INFO *lvinfo)
 {
     uint32_t i, nltype;
 
@@ -542,12 +512,7 @@ void __db_log_verify_global_report(lvinfo) const DB_LOG_VRFY_INFO *lvinfo;
  * PUBLIC: int __crdel_metasub_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __crdel_metasub_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __crdel_metasub_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __crdel_metasub_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -575,12 +540,7 @@ err:
  * PUBLIC: int __crdel_inmem_create_verify __P((ENV *, DBT *,
  * PUBLIC:     DB_LSN *, db_recops, void *));
  */
-int __crdel_inmem_create_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __crdel_inmem_create_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __crdel_inmem_create_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -607,12 +567,7 @@ err:
  * PUBLIC: int __crdel_inmem_rename_verify __P((ENV *, DBT *,
  * PUBLIC:     DB_LSN *, db_recops, void *));
  */
-int __crdel_inmem_rename_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __crdel_inmem_rename_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __crdel_inmem_rename_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -639,12 +594,7 @@ err:
  * PUBLIC: int __crdel_inmem_remove_verify __P((ENV *, DBT *,
  * PUBLIC:     DB_LSN *, db_recops, void *));
  */
-int __crdel_inmem_remove_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __crdel_inmem_remove_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __crdel_inmem_remove_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -671,12 +621,7 @@ err:
  * PUBLIC: int __db_addrem_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __db_addrem_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __db_addrem_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __db_addrem_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -704,12 +649,7 @@ err:
  * PUBLIC: int __db_big_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __db_big_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __db_big_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __db_big_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -737,12 +677,7 @@ err:
  * PUBLIC: int __db_ovref_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __db_ovref_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __db_ovref_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __db_ovref_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -770,12 +705,7 @@ err:
  * PUBLIC: int __db_relink_42_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __db_relink_42_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __db_relink_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __db_relink_42_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -800,12 +730,7 @@ err:
  * PUBLIC: int __db_debug_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __db_debug_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __db_debug_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __db_debug_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -832,12 +757,7 @@ err:
  * PUBLIC: int __db_noop_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __db_noop_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __db_noop_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __db_noop_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -864,12 +784,7 @@ err:
  * PUBLIC: int __db_pg_alloc_42_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __db_pg_alloc_42_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __db_pg_alloc_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __db_pg_alloc_42_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -894,12 +809,7 @@ err:
  * PUBLIC: int __db_pg_alloc_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __db_pg_alloc_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __db_pg_alloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __db_pg_alloc_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -927,12 +837,7 @@ err:
  * PUBLIC: int __db_pg_free_42_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __db_pg_free_42_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __db_pg_free_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __db_pg_free_42_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -957,12 +862,7 @@ err:
  * PUBLIC: int __db_pg_free_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __db_pg_free_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __db_pg_free_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __db_pg_free_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -990,12 +890,7 @@ err:
  * PUBLIC: int __db_cksum_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __db_cksum_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __db_cksum_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __db_cksum_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -1022,12 +917,7 @@ err:
  * PUBLIC: int __db_pg_freedata_42_verify __P((ENV *, DBT *,
  * PUBLIC:     DB_LSN *, db_recops, void *));
  */
-int __db_pg_freedata_42_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __db_pg_freedata_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __db_pg_freedata_42_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -1052,12 +942,7 @@ err:
  * PUBLIC: int __db_pg_freedata_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __db_pg_freedata_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __db_pg_freedata_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __db_pg_freedata_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -1085,12 +970,7 @@ err:
  * PUBLIC: int __db_pg_init_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __db_pg_init_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __db_pg_init_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __db_pg_init_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -1118,12 +998,7 @@ err:
  * PUBLIC: int __db_pg_sort_44_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __db_pg_sort_44_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __db_pg_sort_44_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __db_pg_sort_44_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -1148,12 +1023,7 @@ err:
  * PUBLIC: int __db_pg_trunc_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __db_pg_trunc_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __db_pg_trunc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __db_pg_trunc_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -1176,12 +1046,7 @@ void *lvhp;
  * PUBLIC: int __db_realloc_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __db_realloc_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __db_realloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __db_realloc_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -1209,12 +1074,7 @@ void *lvhp;
  * PUBLIC: int __db_relink_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __db_relink_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __db_relink_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __db_relink_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -1242,12 +1102,7 @@ err:
  * PUBLIC: int __db_merge_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __db_merge_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __db_merge_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __db_merge_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -1275,12 +1130,7 @@ err:
  * PUBLIC: int __db_pgno_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __db_pgno_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __db_pgno_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __db_pgno_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -1303,8 +1153,7 @@ err:
     return (ret);
 }
 
-static const char *__lv_dbreg_str(op)
-uint32_t op;
+static const char *__lv_dbreg_str(uint32_t op)
 {
     const char *p;
 
@@ -1344,8 +1193,7 @@ uint32_t op;
     return (p);
 }
 
-static int __lv_dbt_str(dbt, str) const DBT *dbt;
-char **str;
+static int __lv_dbt_str(const DBT *dbt, char **str)
 {
     char *p, *q;
     uint32_t buflen, bufsz, i;
@@ -1375,8 +1223,7 @@ err:
     return (ret);
 }
 
-static const char *__lv_dbtype_str(dbtype)
-DBTYPE dbtype;
+static const char *__lv_dbtype_str(DBTYPE dbtype)
 {
     char *p;
 
@@ -1405,12 +1252,7 @@ DBTYPE dbtype;
  * PUBLIC: int __dbreg_register_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __dbreg_register_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __dbreg_register_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -1655,12 +1497,7 @@ err:
  * PUBLIC: int __bam_split_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __bam_split_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __bam_split_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __bam_split_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -1693,12 +1530,7 @@ err:
  * PUBLIC: int __bam_split_42_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __bam_split_42_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __bam_split_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __bam_split_42_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -1723,12 +1555,7 @@ err:
  * PUBLIC: int __bam_rsplit_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __bam_rsplit_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __bam_rsplit_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __bam_rsplit_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -1758,12 +1585,7 @@ err:
  * PUBLIC: int __bam_adj_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __bam_adj_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __bam_adj_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __bam_adj_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -1793,12 +1615,7 @@ err:
  * PUBLIC: int __bam_irep_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __bam_irep_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __bam_irep_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __bam_irep_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -1828,12 +1645,7 @@ err:
  * PUBLIC: int __bam_cadjust_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __bam_cadjust_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __bam_cadjust_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __bam_cadjust_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -1863,12 +1675,7 @@ err:
  * PUBLIC: int __bam_cdel_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __bam_cdel_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __bam_cdel_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __bam_cdel_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -1898,12 +1705,7 @@ err:
  * PUBLIC: int __bam_repl_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __bam_repl_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __bam_repl_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __bam_repl_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -1933,12 +1735,7 @@ err:
  * PUBLIC: int __bam_root_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __bam_root_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __bam_root_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __bam_root_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -1966,12 +1763,7 @@ err:
  * PUBLIC: int __bam_curadj_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __bam_curadj_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __bam_curadj_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __bam_curadj_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2000,12 +1792,7 @@ err:
  * PUBLIC: int __bam_rcuradj_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __bam_rcuradj_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __bam_rcuradj_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __bam_rcuradj_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2034,12 +1821,7 @@ err:
  * PUBLIC: int __bam_relink_43_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __bam_relink_43_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __bam_relink_43_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __bam_relink_43_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2064,12 +1846,7 @@ err:
  * PUBLIC: int __bam_merge_44_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __bam_merge_44_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __bam_merge_44_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __bam_merge_44_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2094,12 +1871,7 @@ err:
  * PUBLIC: int __fop_create_42_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __fop_create_42_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __fop_create_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __fop_create_42_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2124,12 +1896,7 @@ err:
  * PUBLIC: int __fop_create_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __fop_create_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __fop_create_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __fop_create_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2156,12 +1923,7 @@ err:
  * PUBLIC: int __fop_remove_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __fop_remove_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __fop_remove_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __fop_remove_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2188,12 +1950,7 @@ err:
  * PUBLIC: int __fop_write_42_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __fop_write_42_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __fop_write_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __fop_write_42_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2217,12 +1974,7 @@ err:
  * PUBLIC: int __fop_write_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __fop_write_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __fop_write_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __fop_write_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2248,12 +2000,7 @@ void *lvhp;
  * PUBLIC: int __fop_rename_42_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __fop_rename_42_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __fop_rename_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __fop_rename_42_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2278,12 +2025,7 @@ err:
  * PUBLIC: int __fop_rename_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __fop_rename_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __fop_rename_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __fop_rename_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2341,12 +2083,7 @@ err:
  * PUBLIC: int __fop_file_remove_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __fop_file_remove_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __fop_file_remove_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __fop_file_remove_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2374,12 +2111,7 @@ err:
  * PUBLIC: int __ham_insdel_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __ham_insdel_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __ham_insdel_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __ham_insdel_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2408,12 +2140,7 @@ err:
  * PUBLIC: int __ham_newpage_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __ham_newpage_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __ham_newpage_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __ham_newpage_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2442,12 +2169,7 @@ err:
  * PUBLIC: int __ham_splitdata_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __ham_splitdata_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __ham_splitdata_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __ham_splitdata_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2477,12 +2199,7 @@ err:
  * PUBLIC: int __ham_replace_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __ham_replace_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __ham_replace_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __ham_replace_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2513,12 +2230,7 @@ err:
  * PUBLIC: int __ham_copypage_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __ham_copypage_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __ham_copypage_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __ham_copypage_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2547,12 +2259,7 @@ err:
  * PUBLIC: int __ham_metagroup_42_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __ham_metagroup_42_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __ham_metagroup_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __ham_metagroup_42_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2577,12 +2284,7 @@ err:
  * PUBLIC: int __ham_metagroup_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __ham_metagroup_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __ham_metagroup_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __ham_metagroup_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2611,12 +2313,7 @@ err:
  * PUBLIC: int __ham_groupalloc_42_verify __P((ENV *, DBT *,
  * PUBLIC:     DB_LSN *, db_recops, void *));
  */
-int __ham_groupalloc_42_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __ham_groupalloc_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __ham_groupalloc_42_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2641,12 +2338,7 @@ err:
  * PUBLIC: int __ham_groupalloc_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __ham_groupalloc_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __ham_groupalloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __ham_groupalloc_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2699,12 +2391,7 @@ err:
  * PUBLIC: int __ham_changeslot_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __ham_changeslot_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __ham_changeslot_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __ham_changeslot_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2733,12 +2420,7 @@ err:
  * PUBLIC: int __ham_contract_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __ham_contract_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __ham_contract_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __ham_contract_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2767,12 +2449,7 @@ err:
  * PUBLIC: int __ham_curadj_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __ham_curadj_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __ham_curadj_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __ham_curadj_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2802,12 +2479,7 @@ err:
  * PUBLIC: int __ham_chgpg_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __ham_chgpg_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __ham_chgpg_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __ham_chgpg_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2837,12 +2509,7 @@ err:
  * PUBLIC: int __heap_addrem_verify
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __heap_addrem_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __heap_addrem_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __heap_addrem_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2869,12 +2536,7 @@ err:
  * PUBLIC: int __heap_pg_alloc_verify
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __heap_pg_alloc_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __heap_pg_alloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __heap_pg_alloc_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2901,12 +2563,7 @@ err:
  * PUBLIC: int __heap_trunc_meta_verify
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __heap_trunc_meta_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __heap_trunc_meta_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __heap_trunc_meta_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2934,12 +2591,7 @@ err:
  * PUBLIC: int __heap_trunc_page_verify
  * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
-int __heap_trunc_page_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __heap_trunc_page_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __heap_trunc_page_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -2968,12 +2620,7 @@ err:
  * PUBLIC: int __qam_incfirst_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __qam_incfirst_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __qam_incfirst_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __qam_incfirst_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -3002,12 +2649,7 @@ err:
  * PUBLIC: int __qam_mvptr_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __qam_mvptr_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __qam_mvptr_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __qam_mvptr_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -3036,12 +2678,7 @@ err:
  * PUBLIC: int __qam_del_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __qam_del_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __qam_del_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __qam_del_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -3070,12 +2707,7 @@ err:
  * PUBLIC: int __qam_add_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __qam_add_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __qam_add_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __qam_add_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -3104,12 +2736,7 @@ err:
  * PUBLIC: int __qam_delext_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __qam_delext_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __qam_delext_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __qam_delext_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -3139,12 +2766,7 @@ err:
  * PUBLIC: int __txn_regop_42_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __txn_regop_42_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __txn_regop_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __txn_regop_42_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -3169,12 +2791,7 @@ err:
  * PUBLIC: int __txn_regop_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __txn_regop_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __txn_regop_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __txn_regop_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -3281,12 +2898,7 @@ err:
  * PUBLIC: int __txn_ckp_42_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __txn_ckp_42_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __txn_ckp_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __txn_ckp_42_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -3311,12 +2923,7 @@ err:
  * PUBLIC: int __txn_ckp_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __txn_ckp_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __txn_ckp_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __txn_ckp_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -3429,10 +3036,7 @@ err:
     return (ret);
 }
 
-static int __lv_ckp_vrfy_handler(lvinfo, txninfop, param)
-DB_LOG_VRFY_INFO *lvinfo;
-VRFY_TXN_INFO *txninfop;
-void *param;
+static int __lv_ckp_vrfy_handler(DB_LOG_VRFY_INFO *lvinfo, VRFY_TXN_INFO *txninfop, void *param)
 {
     struct __ckp_verify_params *cvp;
     int ret;
@@ -3463,12 +3067,7 @@ void *param;
  * PUBLIC: int __txn_child_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __txn_child_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __txn_child_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __txn_child_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -3599,12 +3198,7 @@ err:
  * PUBLIC: int __txn_xa_regop_42_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __txn_xa_regop_42_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __txn_xa_regop_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __txn_xa_regop_42_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -3628,12 +3222,7 @@ err:
  * PUBLIC: int __txn_prepare_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __txn_prepare_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __txn_prepare_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __txn_prepare_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -3708,12 +3297,7 @@ err:
  * PUBLIC: int __txn_recycle_verify __P((ENV *, DBT *, DB_LSN *,
  * PUBLIC:     db_recops, void *));
  */
-int __txn_recycle_verify(env, dbtp, lsnp, notused2, lvhp)
-ENV *env;
-DBT *dbtp;
-DB_LSN *lsnp;
-db_recops notused2;
-void *lvhp;
+int __txn_recycle_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops notused2, void *lvhp)
 {
     __txn_recycle_args *argp;
     DB_LOG_VRFY_INFO *lvh;
@@ -3740,11 +3324,8 @@ err:
 }
 
 /* Handle log types having timestamps, so far only __txn_ckp and __txn_regop. */
-static int __lv_on_timestamp(lvh, lsn, timestamp, logtype)
-DB_LOG_VRFY_INFO *lvh;
-const DB_LSN *lsn;
-int32_t timestamp;
-uint32_t logtype;
+static int __lv_on_timestamp(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsn, int32_t timestamp,
+    uint32_t logtype)
 {
     VRFY_TIMESTAMP_INFO *ltsinfo;
     int ret;
@@ -3777,13 +3358,8 @@ uint32_t logtype;
 /*
  * Called whenever the log record belongs to a transaction.
  */
-static int __lv_on_txn_logrec(lvh, lsnp, prev_lsnp, txnp, type, dbregid)
-DB_LOG_VRFY_INFO *lvh;
-const DB_LSN *lsnp;
-const DB_LSN *prev_lsnp;
-const DB_TXN *txnp;
-uint32_t type;
-int32_t dbregid;
+static int __lv_on_txn_logrec(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, const DB_LSN *prev_lsnp,
+    const DB_TXN *txnp, uint32_t type, int32_t dbregid)
 {
     DBT fid;
     VRFY_TXN_INFO *pvti;
@@ -3905,13 +3481,8 @@ err:
 /*
  * Called whenever a new transaction is started, including child transactions.
  */
-static int __lv_on_new_txn(lvh, lsnp, txnp, type, dbregid, fid)
-DB_LOG_VRFY_INFO *lvh;
-const DB_LSN *lsnp;
-const DB_TXN *txnp;
-uint32_t type;
-int32_t dbregid;
-const DBT *fid;
+static int __lv_on_new_txn(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, const DB_TXN *txnp,
+    uint32_t type, int32_t dbregid, const DBT *fid)
 {
     VRFY_TXN_INFO vti, *pvti, *vtip;
     int ret, tret;
@@ -4001,9 +3572,7 @@ err:
 }
 
 /* Called when we detect that a new log file is used. */
-static int __lv_new_logfile_vrfy(lvh, lsnp)
-DB_LOG_VRFY_INFO *lvh;
-const DB_LSN *lsnp;
+static int __lv_new_logfile_vrfy(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp)
 {
     int ret;
 
@@ -4033,8 +3602,7 @@ err:
     return (ret);
 }
 
-static uint32_t __lv_first_offset(env)
-ENV *env;
+static uint32_t __lv_first_offset(ENV *env)
 {
     uint32_t sz;
 
@@ -4049,11 +3617,8 @@ ENV *env;
 }
 
 /* Called when we see a non-transactional update log record. */
-static int __lv_on_nontxn_update(lvh, lsnp, txnid, logtype, fileid)
-DB_LOG_VRFY_INFO *lvh;
-const DB_LSN *lsnp;
-uint32_t txnid, logtype;
-int32_t fileid;
+static int __lv_on_nontxn_update(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, uint32_t txnid,
+    uint32_t logtype, int32_t fileid)
 {
     lvh->lrtypes[logtype]++;
     if (fileid != INVAL_DBREGID) {
@@ -4069,8 +3634,7 @@ int32_t fileid;
     return (0);
 }
 
-static int __lv_on_txn_aborted(lvinfo)
-DB_LOG_VRFY_INFO *lvinfo;
+static int __lv_on_txn_aborted(DB_LOG_VRFY_INFO *lvinfo)
 {
     int ret, ret2, sres;
     VRFY_TXN_INFO *ptvi;

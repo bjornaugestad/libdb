@@ -221,9 +221,7 @@ DB_AIO_CONTEXT *ctx;
  *	IOCP not configured (non-Windows or thread-pool preferred).
  *
  */
-int __os_aio_iocp_init(env, ctx)
-ENV *env;
-DB_AIO_CONTEXT *ctx;
+int __os_aio_iocp_init(ENV *env, DB_AIO_CONTEXT *ctx)
 {
     return (DB_OPNOTSUP);
 }

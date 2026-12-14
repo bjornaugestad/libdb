@@ -17,8 +17,7 @@
  *
  * PUBLIC: int __log_env_create (DB_ENV *);
  */
-int __log_env_create(dbenv)
-DB_ENV *dbenv;
+int __log_env_create(DB_ENV *dbenv)
 {
     /*
 	 * !!!
@@ -38,16 +37,14 @@ DB_ENV *dbenv;
  *
  * PUBLIC: void __log_env_destroy (DB_ENV *);
  */
-void __log_env_destroy(dbenv) DB_ENV *dbenv;
+void __log_env_destroy(DB_ENV *dbenv)
 {
 }
 
 /*
  * PUBLIC: int __log_get_lg_bsize (DB_ENV *, uint32_t *);
  */
-int __log_get_lg_bsize(dbenv, lg_bsizep)
-DB_ENV *dbenv;
-uint32_t *lg_bsizep;
+int __log_get_lg_bsize(DB_ENV *dbenv, uint32_t *lg_bsizep)
 {
     ENV *env;
 
@@ -69,9 +66,7 @@ uint32_t *lg_bsizep;
  *
  * PUBLIC: int __log_set_lg_bsize (DB_ENV *, uint32_t);
  */
-int __log_set_lg_bsize(dbenv, lg_bsize)
-DB_ENV *dbenv;
-uint32_t lg_bsize;
+int __log_set_lg_bsize(DB_ENV *dbenv, uint32_t lg_bsize)
 {
     ENV *env;
 
@@ -86,9 +81,7 @@ uint32_t lg_bsize;
 /*
  * PUBLIC: int __log_get_lg_filemode (DB_ENV *, int *);
  */
-int __log_get_lg_filemode(dbenv, lg_modep)
-DB_ENV *dbenv;
-int *lg_modep;
+int __log_get_lg_filemode(DB_ENV *dbenv, int *lg_modep)
 {
     DB_LOG *dblp;
     DB_THREAD_INFO *ip;
@@ -117,9 +110,7 @@ int *lg_modep;
  *
  * PUBLIC: int __log_set_lg_filemode (DB_ENV *, int);
  */
-int __log_set_lg_filemode(dbenv, lg_mode)
-DB_ENV *dbenv;
-int lg_mode;
+int __log_set_lg_filemode(DB_ENV *dbenv, int lg_mode)
 {
     DB_LOG *dblp;
     DB_THREAD_INFO *ip;
@@ -147,9 +138,7 @@ int lg_mode;
 /*
  * PUBLIC: int __log_get_lg_max (DB_ENV *, uint32_t *);
  */
-int __log_get_lg_max(dbenv, lg_maxp)
-DB_ENV *dbenv;
-uint32_t *lg_maxp;
+int __log_get_lg_max(DB_ENV *dbenv, uint32_t *lg_maxp)
 {
     DB_LOG *dblp;
     DB_THREAD_INFO *ip;
@@ -178,9 +167,7 @@ uint32_t *lg_maxp;
  *
  * PUBLIC: int __log_set_lg_max (DB_ENV *, uint32_t);
  */
-int __log_set_lg_max(dbenv, lg_max)
-DB_ENV *dbenv;
-uint32_t lg_max;
+int __log_set_lg_max(DB_ENV *dbenv, uint32_t lg_max)
 {
     DB_LOG *dblp;
     DB_THREAD_INFO *ip;
@@ -212,9 +199,7 @@ uint32_t lg_max;
 /*
  * PUBLIC: int __log_get_lg_regionmax (DB_ENV *, uint32_t *);
  */
-int __log_get_lg_regionmax(dbenv, lg_regionmaxp)
-DB_ENV *dbenv;
-uint32_t *lg_regionmaxp;
+int __log_get_lg_regionmax(DB_ENV *dbenv, uint32_t *lg_regionmaxp)
 {
     ENV *env;
 
@@ -236,9 +221,7 @@ uint32_t *lg_regionmaxp;
  *
  * PUBLIC: int __log_set_lg_regionmax (DB_ENV *, uint32_t);
  */
-int __log_set_lg_regionmax(dbenv, lg_regionmax)
-DB_ENV *dbenv;
-uint32_t lg_regionmax;
+int __log_set_lg_regionmax(DB_ENV *dbenv, uint32_t lg_regionmax)
 {
     ENV *env;
 
@@ -260,9 +243,7 @@ uint32_t lg_regionmax;
 /*
  * PUBLIC: int __log_get_lg_dir (DB_ENV *, const char **);
  */
-int __log_get_lg_dir(dbenv, dirp)
-DB_ENV *dbenv;
-const char **dirp;
+int __log_get_lg_dir(DB_ENV *dbenv, const char **dirp)
 {
     *dirp = dbenv->db_log_dir;
     return (0);
@@ -274,9 +255,7 @@ const char **dirp;
  *
  * PUBLIC: int __log_set_lg_dir (DB_ENV *, const char *);
  */
-int __log_set_lg_dir(dbenv, dir)
-DB_ENV *dbenv;
-const char *dir;
+int __log_set_lg_dir(DB_ENV *dbenv, const char *dir)
 {
     ENV *env;
 
@@ -293,8 +272,7 @@ const char *dir;
  *
  * PUBLIC: void __log_get_flags (DB_ENV *, uint32_t *);
  */
-void __log_get_flags(dbenv, flagsp) DB_ENV *dbenv;
-uint32_t *flagsp;
+void __log_get_flags(DB_ENV *dbenv, uint32_t *flagsp)
 {
     DB_LOG *dblp;
     ENV *env;
@@ -326,9 +304,7 @@ uint32_t *flagsp;
  *
  * PUBLIC: void __log_set_flags (ENV *, uint32_t, int);
  */
-void __log_set_flags(env, flags, on) ENV *env;
-uint32_t flags;
-int on;
+void __log_set_flags(ENV *env, uint32_t flags, int on)
 {
     DB_LOG *dblp;
     LOG *lp;
@@ -362,10 +338,7 @@ static const FLAG_MAP LogMap[] = {{DB_LOG_AUTO_REMOVE, DBLOG_AUTOREMOVE},
  *
  * PUBLIC: int __log_get_config (DB_ENV *, uint32_t, int *);
  */
-int __log_get_config(dbenv, which, onp)
-DB_ENV *dbenv;
-uint32_t which;
-int *onp;
+int __log_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
 {
     ENV *env;
     DB_LOG *dblp;
@@ -397,10 +370,7 @@ int *onp;
  *
  * PUBLIC: int __log_set_config (DB_ENV *, uint32_t, int);
  */
-int __log_set_config(dbenv, flags, on)
-DB_ENV *dbenv;
-uint32_t flags;
-int on;
+int __log_set_config(DB_ENV *dbenv, uint32_t flags, int on)
 {
     return (__log_set_config_int(dbenv, flags, on, 0));
 }
@@ -410,11 +380,7 @@ int on;
  *
  * PUBLIC: int __log_set_config_int (DB_ENV *, uint32_t, int, int);
  */
-int __log_set_config_int(dbenv, flags, on, in_open)
-DB_ENV *dbenv;
-uint32_t flags;
-int on;
-int in_open;
+int __log_set_config_int(DB_ENV *dbenv, uint32_t flags, int on, int in_open)
 {
     ENV *env;
     DB_LOG *dblp;
@@ -465,10 +431,7 @@ int in_open;
  *
  * PUBLIC: int __log_check_sizes (ENV *, uint32_t, uint32_t);
  */
-int __log_check_sizes(env, lg_max, lg_bsize)
-ENV *env;
-uint32_t lg_max;
-uint32_t lg_bsize;
+int __log_check_sizes(ENV *env, uint32_t lg_max, uint32_t lg_bsize)
 {
     DB_ENV *dbenv;
     LOG *lp;

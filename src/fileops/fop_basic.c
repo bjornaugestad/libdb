@@ -54,14 +54,8 @@
  * PUBLIC: int __fop_create __P((ENV *, DB_TXN *,
  * PUBLIC:     DB_FH **, const char *, const char **, APPNAME, int, uint32_t));
  */
-int __fop_create(env, txn, fhpp, name, dirp, appname, mode, flags)
-ENV *env;
-DB_TXN *txn;
-DB_FH **fhpp;
-const char *name, **dirp;
-APPNAME appname;
-int mode;
-uint32_t flags;
+int __fop_create(ENV *env, DB_TXN *txn, DB_FH **fhpp, const char *name, const char **dirp,
+    APPNAME appname, int mode, uint32_t flags)
 {
     DBT data, dirdata;
     DB_FH *fhp;
@@ -115,13 +109,8 @@ err:
  * PUBLIC: int __fop_remove __P((ENV *, DB_TXN *,
  * PUBLIC:     uint8_t *, const char *, const char **, APPNAME, uint32_t));
  */
-int __fop_remove(env, txn, fileid, name, dirp, appname, flags)
-ENV *env;
-DB_TXN *txn;
-uint8_t *fileid;
-const char *name, **dirp;
-APPNAME appname;
-uint32_t flags;
+int __fop_remove(ENV *env, DB_TXN *txn, uint8_t *fileid, const char *name, const char **dirp,
+    APPNAME appname, uint32_t flags)
 {
     DBT fdbt, ndbt;
     DB_LSN lsn;
@@ -176,17 +165,9 @@ err:
  * PUBLIC:     const char *, const char *, APPNAME, DB_FH *, uint32_t,
  * PUBLIC:     db_pgno_t, uint32_t, void *, uint32_t, uint32_t, uint32_t));
  */
-int __fop_write(env, txn, name, dirname, appname, fhp, pgsize, pageno, off, buf, size, istmp, flags)
-ENV *env;
-DB_TXN *txn;
-const char *name, *dirname;
-APPNAME appname;
-DB_FH *fhp;
-uint32_t pgsize;
-db_pgno_t pageno;
-uint32_t off;
-void *buf;
-uint32_t size, istmp, flags;
+int __fop_write(ENV *env, DB_TXN *txn, const char *name, const char *dirname, APPNAME appname,
+    DB_FH *fhp, uint32_t pgsize, db_pgno_t pageno, uint32_t off, void *buf, uint32_t size,
+    uint32_t istmp, uint32_t flags)
 {
     DBT data, namedbt, dirdbt;
     DB_LSN lsn;
@@ -251,16 +232,8 @@ err:
  * PUBLIC: int __fop_rename __P((ENV *, DB_TXN *, const char *, const char *,
  * PUBLIC:      const char **, uint8_t *, APPNAME, int, uint32_t));
  */
-int __fop_rename(env, txn, oldname, newname, dirp, fid, appname, with_undo, flags)
-ENV *env;
-DB_TXN *txn;
-const char *oldname;
-const char *newname;
-const char **dirp;
-uint8_t *fid;
-APPNAME appname;
-int with_undo;
-uint32_t flags;
+int __fop_rename(ENV *env, DB_TXN *txn, const char *oldname, const char *newname, const char **dirp,
+    uint8_t *fid, APPNAME appname, int with_undo, uint32_t flags)
 {
     DBT fiddbt, dir, new, old;
     DB_LSN lsn;

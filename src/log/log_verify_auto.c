@@ -15,9 +15,7 @@
 /*
  * PUBLIC: int __crdel_init_verify (ENV *, DB_DISTAB *);
  */
-int __crdel_init_verify(env, dtabp)
-ENV *env;
-DB_DISTAB *dtabp;
+int __crdel_init_verify(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
 
@@ -38,9 +36,7 @@ DB_DISTAB *dtabp;
 /*
  * PUBLIC: int __db_init_verify (ENV *, DB_DISTAB *);
  */
-int __db_init_verify(env, dtabp)
-ENV *env;
-DB_DISTAB *dtabp;
+int __db_init_verify(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
 
@@ -81,9 +77,7 @@ DB_DISTAB *dtabp;
 /*
  * PUBLIC: int __dbreg_init_verify (ENV *, DB_DISTAB *);
  */
-int __dbreg_init_verify(env, dtabp)
-ENV *env;
-DB_DISTAB *dtabp;
+int __dbreg_init_verify(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
 
@@ -96,9 +90,7 @@ DB_DISTAB *dtabp;
 /*
  * PUBLIC: int __bam_init_verify (ENV *, DB_DISTAB *);
  */
-int __bam_init_verify(env, dtabp)
-ENV *env;
-DB_DISTAB *dtabp;
+int __bam_init_verify(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
 
@@ -128,9 +120,7 @@ DB_DISTAB *dtabp;
 /*
  * PUBLIC: int __fop_init_verify (ENV *, DB_DISTAB *);
  */
-int __fop_init_verify(env, dtabp)
-ENV *env;
-DB_DISTAB *dtabp;
+int __fop_init_verify(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
 
@@ -154,9 +144,7 @@ DB_DISTAB *dtabp;
 /*
  * PUBLIC: int __ham_init_verify (ENV *, DB_DISTAB *);
  */
-int __ham_init_verify(env, dtabp)
-ENV *env;
-DB_DISTAB *dtabp;
+int __ham_init_verify(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
 
@@ -192,9 +180,7 @@ DB_DISTAB *dtabp;
 /*
  * PUBLIC: int __heap_init_verify (ENV *, DB_DISTAB *);
  */
-int __heap_init_verify(env, dtabp)
-ENV *env;
-DB_DISTAB *dtabp;
+int __heap_init_verify(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
 
@@ -215,9 +201,7 @@ DB_DISTAB *dtabp;
 /*
  * PUBLIC: int __qam_init_verify (ENV *, DB_DISTAB *);
  */
-int __qam_init_verify(env, dtabp)
-ENV *env;
-DB_DISTAB *dtabp;
+int __qam_init_verify(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
 
@@ -238,9 +222,7 @@ DB_DISTAB *dtabp;
 /*
  * PUBLIC: int __txn_init_verify (ENV *, DB_DISTAB *);
  */
-int __txn_init_verify(env, dtabp)
-ENV *env;
-DB_DISTAB *dtabp;
+int __txn_init_verify(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
 

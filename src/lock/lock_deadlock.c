@@ -65,10 +65,7 @@ static void __dd_debug(ENV *, locker_info *, uint32_t *, uint32_t, uint32_t);
  *
  * PUBLIC: int __lock_detect_pp (DB_ENV *, uint32_t, uint32_t, int *);
  */
-int __lock_detect_pp(dbenv, flags, atype, rejectp)
-DB_ENV *dbenv;
-uint32_t flags, atype;
-int *rejectp;
+int __lock_detect_pp(DB_ENV *dbenv, uint32_t flags, uint32_t atype, int *rejectp)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -110,10 +107,7 @@ int *rejectp;
  *
  * PUBLIC: int __lock_detect (ENV *, uint32_t, int *);
  */
-int __lock_detect(env, atype, rejectp)
-ENV *env;
-uint32_t atype;
-int *rejectp;
+int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
 {
     DB_LOCKREGION *region;
     DB_LOCKTAB *lt;
@@ -377,11 +371,8 @@ err:
  *	LOCK_DD protects the DD list of objects.
  */
 
-static int __dd_build(env, atype, bmp, nlockers, allocp, idmap, rejectp, pri_set)
-ENV *env;
-uint32_t atype, **bmp, *nlockers, *allocp;
-locker_info **idmap;
-int *pri_set, *rejectp;
+static int __dd_build(ENV *env, uint32_t atype, uint32_t **bmp, uint32_t *nlockers,
+    uint32_t *allocp, locker_info **idmap, int *rejectp, int *pri_set)
 {
     struct __db_lock *lp;
     DB_LOCKER *lip, *lockerp, *child;
@@ -765,11 +756,8 @@ done:
     return (0);
 }
 
-static int __dd_find(env, bmp, idmap, nlockers, nalloc, deadp)
-ENV *env;
-uint32_t *bmp, nlockers, nalloc;
-locker_info *idmap;
-uint32_t ***deadp;
+static int __dd_find(ENV *env, uint32_t *bmp, locker_info *idmap, uint32_t nlockers,
+    uint32_t nalloc, uint32_t ***deadp)
 {
     uint32_t i, j, k, *mymap, *tmpmap, **retp;
     u_int ndead, ndeadalloc;
@@ -827,10 +815,7 @@ uint32_t ***deadp;
     return (0);
 }
 
-static int __dd_abort(env, info, statusp)
-ENV *env;
-locker_info *info;
-int *statusp;
+static int __dd_abort(ENV *env, locker_info *info, int *statusp)
 {
     struct __db_lock *lockp;
     DB_LOCKER *lockerp;
@@ -907,9 +892,8 @@ err:
 }
 
 #ifdef DIAGNOSTIC
-static void __dd_debug(env, idmap, bitmap, nlockers, nalloc) ENV *env;
-locker_info *idmap;
-uint32_t *bitmap, nlockers, nalloc;
+static void __dd_debug(ENV *env, locker_info *idmap, uint32_t *bitmap, uint32_t nlockers,
+    uint32_t nalloc)
 {
     DB_MSGBUF mb;
     uint32_t i, j, *mymap;
@@ -943,10 +927,8 @@ uint32_t *bitmap, nlockers, nalloc;
  * nalloc   --  the number of words allocated for the bitmap.
  * which    --  the locker in question.
  */
-static int __dd_verify(idmap, deadmap, tmpmap, origmap, nlockers, nalloc, which)
-locker_info *idmap;
-uint32_t *deadmap, *tmpmap, *origmap;
-uint32_t nlockers, nalloc, which;
+static int __dd_verify(locker_info *idmap, uint32_t *deadmap, uint32_t *tmpmap, uint32_t *origmap,
+    uint32_t nlockers, uint32_t nalloc, uint32_t which)
 {
     uint32_t *tmap;
     uint32_t j;
@@ -1006,9 +988,7 @@ uint32_t nlockers, nalloc, which;
  * older than all transactions, because that's how it's worked
  * historically (because lockers are lower ids).
  */
-static int __dd_isolder(a, b, lock_max, txn_max)
-uint32_t a, b;
-uint32_t lock_max, txn_max;
+static int __dd_isolder(uint32_t a, uint32_t b, uint32_t lock_max, uint32_t txn_max)
 {
     uint32_t max;
 

@@ -31,9 +31,7 @@ static int prepare_io(ENV *, REPMGR_CONNECTION *, void *);
  *
  * PUBLIC: int __repmgr_thread_start (ENV *, REPMGR_RUNNABLE *);
  */
-int __repmgr_thread_start(env, runnable)
-ENV *env;
-REPMGR_RUNNABLE *runnable;
+int __repmgr_thread_start(ENV *env, REPMGR_RUNNABLE *runnable)
 {
     pthread_attr_t *attrp;
 #if defined(_POSIX_THREAD_ATTR_STACKSIZE) && defined(DB_STACKSIZE)
@@ -71,8 +69,7 @@ REPMGR_RUNNABLE *runnable;
 /*
  * PUBLIC: int __repmgr_thread_join (REPMGR_RUNNABLE *);
  */
-int __repmgr_thread_join(thread)
-REPMGR_RUNNABLE *thread;
+int __repmgr_thread_join(REPMGR_RUNNABLE *thread)
 {
     return (pthread_join(thread->thread_id, NULL));
 }
@@ -80,8 +77,7 @@ REPMGR_RUNNABLE *thread;
 /*
  * PUBLIC: int __repmgr_set_nonblock_conn (REPMGR_CONNECTION *);
  */
-int __repmgr_set_nonblock_conn(conn)
-REPMGR_CONNECTION *conn;
+int __repmgr_set_nonblock_conn(REPMGR_CONNECTION *conn)
 {
     return (__repmgr_set_nonblocking(conn->fd));
 }
@@ -89,8 +85,7 @@ REPMGR_CONNECTION *conn;
 /*
  * PUBLIC: int __repmgr_set_nonblocking (socket_t);
  */
-int __repmgr_set_nonblocking(fd)
-socket_t fd;
+int __repmgr_set_nonblocking(socket_t fd)
 {
     int flags;
 
@@ -111,9 +106,7 @@ socket_t fd;
  * Caller must hold the db_rep->mutex, if this thread synchronization is to work
  * properly.
  */
-int __repmgr_wake_waiters(env, waiter)
-ENV *env;
-waiter_t *waiter;
+int __repmgr_wake_waiters(ENV *env, waiter_t *waiter)
 {
     return (pthread_cond_broadcast(waiter));
 }
@@ -126,12 +119,8 @@ waiter_t *waiter;
  * PUBLIC: int __repmgr_await_cond __P((ENV *,
  * PUBLIC:     PREDICATE, void *, db_timeout_t, waiter_t *));
  */
-int __repmgr_await_cond(env, pred, ctx, timeout, wait_condition)
-ENV *env;
-PREDICATE pred;
-void *ctx;
-db_timeout_t timeout;
-waiter_t *wait_condition;
+int __repmgr_await_cond(ENV *env, PREDICATE pred, void *ctx, db_timeout_t timeout,
+    waiter_t *wait_condition)
 {
     DB_REP *db_rep;
     struct timespec deadline;
@@ -164,8 +153,7 @@ waiter_t *wait_condition;
  *
  * Caller holds mutex; we drop it while waiting.
  */
-int __repmgr_await_gmdbop(env)
-ENV *env;
+int __repmgr_await_gmdbop(ENV *env)
 {
     DB_REP *db_rep;
     int ret;
@@ -184,9 +172,7 @@ ENV *env;
  * PUBLIC: void __repmgr_compute_wait_deadline __P((ENV*,
  * PUBLIC:    struct timespec *, db_timeout_t));
  */
-void __repmgr_compute_wait_deadline(env, result, wait) ENV *env;
-struct timespec *result;
-db_timeout_t wait;
+void __repmgr_compute_wait_deadline(ENV *env, struct timespec *result, db_timeout_t wait)
 {
     /*
 	 * The result is suitable for the pthread_cond_timewait call.  (That
@@ -229,10 +215,7 @@ db_timeout_t wait;
  * !!!
  * Caller must hold repmgr->mutex.
  */
-int __repmgr_await_drain(env, conn, timeout)
-ENV *env;
-REPMGR_CONNECTION *conn;
-db_timeout_t timeout;
+int __repmgr_await_drain(ENV *env, REPMGR_CONNECTION *conn, db_timeout_t timeout)
 {
     DB_REP *db_rep;
     struct timespec deadline;
@@ -277,8 +260,7 @@ out:
  *
  * Initialize a condition variable (in allocated space).
  */
-int __repmgr_alloc_cond(c)
-cond_var_t *c;
+int __repmgr_alloc_cond(cond_var_t *c)
 {
     return (pthread_cond_init(c, NULL));
 }
@@ -288,8 +270,7 @@ cond_var_t *c;
  *
  * Clean up a previously initialized condition variable.
  */
-int __repmgr_free_cond(c)
-cond_var_t *c;
+int __repmgr_free_cond(cond_var_t *c)
 {
     return (pthread_cond_destroy(c));
 }
@@ -297,7 +278,7 @@ cond_var_t *c;
 /*
  * PUBLIC: void __repmgr_env_create_pf (DB_REP *);
  */
-void __repmgr_env_create_pf(db_rep) DB_REP *db_rep;
+void __repmgr_env_create_pf(DB_REP *db_rep)
 {
     db_rep->read_pipe = db_rep->write_pipe = NO_SUCH_FILE_DESC;
 }
@@ -307,8 +288,7 @@ void __repmgr_env_create_pf(db_rep) DB_REP *db_rep;
  *
  * PUBLIC: int __repmgr_create_mutex_pf (mgr_mutex_t *);
  */
-int __repmgr_create_mutex_pf(mutex)
-mgr_mutex_t *mutex;
+int __repmgr_create_mutex_pf(mgr_mutex_t *mutex)
 {
     return (pthread_mutex_init(mutex, NULL));
 }
@@ -316,8 +296,7 @@ mgr_mutex_t *mutex;
 /*
  * PUBLIC: int __repmgr_destroy_mutex_pf (mgr_mutex_t *);
  */
-int __repmgr_destroy_mutex_pf(mutex)
-mgr_mutex_t *mutex;
+int __repmgr_destroy_mutex_pf(mgr_mutex_t *mutex)
 {
     return (pthread_mutex_destroy(mutex));
 }
@@ -325,8 +304,7 @@ mgr_mutex_t *mutex;
 /*
  * PUBLIC: int __repmgr_init (ENV *);
  */
-int __repmgr_init(env)
-ENV *env;
+int __repmgr_init(ENV *env)
 {
     DB_REP *db_rep;
     struct sigaction sigact;
@@ -399,8 +377,7 @@ err:
 /*
  * PUBLIC: int __repmgr_deinit (ENV *);
  */
-int __repmgr_deinit(env)
-ENV *env;
+int __repmgr_deinit(ENV *env)
 {
     DB_REP *db_rep;
     int ret, t_ret;
@@ -433,9 +410,7 @@ ENV *env;
 /*
  * PUBLIC: int __repmgr_init_waiters (ENV *, waiter_t *);
  */
-int __repmgr_init_waiters(env, waiters)
-ENV *env;
-waiter_t *waiters;
+int __repmgr_init_waiters(ENV *env, waiter_t *waiters)
 {
     return (pthread_cond_init(waiters, NULL));
 }
@@ -443,9 +418,7 @@ waiter_t *waiters;
 /*
  * PUBLIC: int __repmgr_destroy_waiters (ENV *, waiter_t *);
  */
-int __repmgr_destroy_waiters(env, waiters)
-ENV *env;
-waiter_t *waiters;
+int __repmgr_destroy_waiters(ENV *env, waiter_t *waiters)
 {
     return (pthread_cond_destroy(waiters));
 }
@@ -453,8 +426,7 @@ waiter_t *waiters;
 /*
  * PUBLIC: int __repmgr_lock_mutex (mgr_mutex_t *);
  */
-int __repmgr_lock_mutex(mutex)
-mgr_mutex_t *mutex;
+int __repmgr_lock_mutex(mgr_mutex_t *mutex)
 {
     return (pthread_mutex_lock(mutex));
 }
@@ -462,8 +434,7 @@ mgr_mutex_t *mutex;
 /*
  * PUBLIC: int __repmgr_unlock_mutex (mgr_mutex_t *);
  */
-int __repmgr_unlock_mutex(mutex)
-mgr_mutex_t *mutex;
+int __repmgr_unlock_mutex(mgr_mutex_t *mutex)
 {
     return (pthread_mutex_unlock(mutex));
 }
@@ -476,8 +447,7 @@ mgr_mutex_t *mutex;
  *
  * PUBLIC: int __repmgr_signal (cond_var_t *);
  */
-int __repmgr_signal(v)
-cond_var_t *v;
+int __repmgr_signal(cond_var_t *v)
 {
     return (pthread_cond_broadcast(v));
 }
@@ -491,9 +461,7 @@ cond_var_t *v;
  *
  * PUBLIC: int __repmgr_wake_msngers (ENV*, u_int);
  */
-int __repmgr_wake_msngers(env, n)
-ENV *env;
-u_int n;
+int __repmgr_wake_msngers(ENV *env, u_int n)
 {
     DB_REP *db_rep;
 
@@ -507,8 +475,7 @@ u_int n;
  *
  * Can be called either with or without the mutex being held.
  */
-int __repmgr_wake_main_thread(env)
-ENV *env;
+int __repmgr_wake_main_thread(ENV *env)
 {
     DB_REP *db_rep;
     uint8_t any_value;
@@ -528,11 +495,7 @@ ENV *env;
 /*
  * PUBLIC: int __repmgr_writev (socket_t, db_iovec_t *, int, size_t *);
  */
-int __repmgr_writev(fd, iovec, buf_count, byte_count_p)
-socket_t fd;
-db_iovec_t *iovec;
-int buf_count;
-size_t *byte_count_p;
+int __repmgr_writev(socket_t fd, db_iovec_t *iovec, int buf_count, size_t *byte_count_p)
 {
     int nw, result;
 
@@ -549,11 +512,7 @@ size_t *byte_count_p;
 /*
  * PUBLIC: int __repmgr_readv (socket_t, db_iovec_t *, int, size_t *);
  */
-int __repmgr_readv(fd, iovec, buf_count, byte_count_p)
-socket_t fd;
-db_iovec_t *iovec;
-int buf_count;
-size_t *byte_count_p;
+int __repmgr_readv(socket_t fd, db_iovec_t *iovec, int buf_count, size_t *byte_count_p)
 {
     int result;
     ssize_t nw;
@@ -577,8 +536,7 @@ size_t *byte_count_p;
 /*
  * PUBLIC: int __repmgr_select_loop (ENV *);
  */
-int __repmgr_select_loop(env)
-ENV *env;
+int __repmgr_select_loop(ENV *env)
 {
     struct timeval select_timeout, *select_timeout_p;
     DB_REP *db_rep;
@@ -690,10 +648,7 @@ out:
  * Examines a connection to see what sort of I/O to ask for.  Clean up defunct
  * connections.
  */
-static int prepare_io(env, conn, info_)
-ENV *env;
-REPMGR_CONNECTION *conn;
-void *info_;
+static int prepare_io(ENV *env, REPMGR_CONNECTION *conn, void *info_)
 {
     struct io_info *info;
 
@@ -723,10 +678,7 @@ void *info_;
 /*
  * Examine a connection, to see what work needs to be done.
  */
-static int __repmgr_conn_work(env, conn, info_)
-ENV *env;
-REPMGR_CONNECTION *conn;
-void *info_;
+static int __repmgr_conn_work(ENV *env, REPMGR_CONNECTION *conn, void *info_)
 {
     struct io_info *info;
     int ret;

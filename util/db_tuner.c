@@ -128,9 +128,7 @@ static int version_check(void);
 
 const char *progname = "db_tuner";
 
-int main(argc, argv)
-int argc;
-char *argv[];
+int main(int argc, char *argv[])
 {
     extern char *optarg;
     DB *dbp;
@@ -240,10 +238,7 @@ err:
  * then print out this information if verbose enabled, finally make our
  * recommendation of our best pagesize based on our simulated results.
  */
-static int __tuner_analyze_btree(dbenv, dbp, verbose)
-DB_ENV *dbenv;
-DB *dbp;
-uint32_t verbose;
+static int __tuner_analyze_btree(DB_ENV *dbenv, DB *dbp, uint32_t verbose)
 {
     TUNER_FF_STAT stats;
     int ret;
@@ -261,10 +256,7 @@ uint32_t verbose;
 }
 
 /* Traverse the database to gather simulated statistics for each pagesize.*/
-static int __tuner_generate_fillfactor_stats(dbenv, dbp, stats)
-DB_ENV *dbenv;
-DB *dbp;
-TUNER_FF_STAT *stats;
+static int __tuner_generate_fillfactor_stats(DB_ENV *dbenv, DB *dbp, TUNER_FF_STAT *stats)
 {
     DBC *dbc;
     int i, ret, t_ret;
@@ -316,11 +308,7 @@ err:
  * This callback is used in __bam_traverse. When traversing each page in
  * the BTREE, it retrieves each record for simulation.
  */
-static int __tuner_ff_stat_callback(dbc, h, cookie, putp)
-DBC *dbc;
-PAGE *h;
-void *cookie;
-int *putp;
+static int __tuner_ff_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
 {
     DB_ENV *dbenv;
     int ret;
@@ -361,10 +349,7 @@ int *putp;
  *     simulation stage and do some "movement".
  * 3: "move" the unique key data pairs to the simulated leaf pages.
  */
-static int __tuner_leaf_page(dbc, h, cookie)
-DBC *dbc;
-PAGE *h;
-TUNER_FF_STAT *cookie;
+static int __tuner_leaf_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
 {
     DB *dbp;
     DB_ENV *dbenv;
@@ -472,12 +457,8 @@ TUNER_FF_STAT *cookie;
  * Then "move" this duplicate set to our simulated pages in each simulated
  * database.
  */
-static int __tuner_leaf_dupdata(dbc, h, findx, lindx, dup_sz, cookie)
-DBC *dbc;
-PAGE *h;
-int findx, lindx;
-uint32_t dup_sz;
-TUNER_FF_STAT *cookie;
+static int __tuner_leaf_dupdata(DBC *dbc, PAGE *h, int findx, int lindx, uint32_t dup_sz,
+    TUNER_FF_STAT *cookie)
 {
     DB_ENV *dbenv;
     int i, is_opd, ret;
@@ -515,11 +496,8 @@ TUNER_FF_STAT *cookie;
  * "Move" the on-page duplicate set [findx, lindx) on the specific page to
  * simulated database with pagesize = (1 << indx_pgsz) * DB_MIN_PGSIZE;
  */
-static int __tuner_leaf_dupdata_entries(dbc, h, findx, lindx, indx_pgsz, is_opd, cookie)
-DBC *dbc;
-PAGE *h;
-int findx, lindx, indx_pgsz, is_opd;
-TUNER_FF_STAT *cookie;
+static int __tuner_leaf_dupdata_entries(DBC *dbc, PAGE *h, int findx, int lindx, int indx_pgsz,
+    int is_opd, TUNER_FF_STAT *cookie)
 {
     DB *dbp;
     DB_ENV *dbenv;
@@ -584,10 +562,7 @@ TUNER_FF_STAT *cookie;
 }
 
 /* Tuner the off-page duplicate pages from existing database. */
-static int __tuner_opd_page(dbc, h, cookie)
-DBC *dbc;
-PAGE *h;
-TUNER_FF_STAT *cookie;
+static int __tuner_opd_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
 {
     DB_ENV *dbenv;
     uint32_t opd_sz, pgsize;
@@ -619,11 +594,7 @@ TUNER_FF_STAT *cookie;
 }
 
 /* "Move" all the off-page duplicate data into simulated on-page or off-page.*/
-static int __tuner_opd_data(dbc, h, indx_pgsz, is_opd, cookie)
-DBC *dbc;
-PAGE *h;
-int indx_pgsz, is_opd;
-TUNER_FF_STAT *cookie;
+static int __tuner_opd_data(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd, TUNER_FF_STAT *cookie)
 {
     DB *dbp;
     DB_ENV *dbenv;
@@ -692,11 +663,8 @@ TUNER_FF_STAT *cookie;
  * "Move" the off-page duplicate data set to our simulated on-page or
  * off-page.
  */
-static int __tuner_opd_data_entries(dbc, h, indx_pgsz, is_opd, cookie)
-DBC *dbc;
-PAGE *h;
-int indx_pgsz, is_opd;
-TUNER_FF_STAT *cookie;
+static int __tuner_opd_data_entries(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd,
+    TUNER_FF_STAT *cookie)
 {
     DB *dbp;
     DB_ENV *dbenv;
@@ -743,11 +711,8 @@ TUNER_FF_STAT *cookie;
  * Try to insert a key and data pair into simulated leaf pages. 
  * Key and data pairs are always stored (or referenced) on the same leaf page.
  */
-static int __tuner_insert_kvpair(dbp, key_sz, data_sz, indx_pgsz, in_key, in_data, stats)
-DB *dbp;
-uint32_t key_sz, data_sz;
-int indx_pgsz, in_key, in_data;
-TUNER_FF_STAT *stats;
+static int __tuner_insert_kvpair(DB *dbp, uint32_t key_sz, uint32_t data_sz, int indx_pgsz,
+    int in_key, int in_data, TUNER_FF_STAT *stats)
 {
     DB_ENV *dbenv;
     int is_big_data, is_big_key, ret;
@@ -837,11 +802,7 @@ TUNER_FF_STAT *stats;
 }
 
 /* Try to insert a duplicate data into simulated off duplicate pages. */
-static int __tuner_insert_dupdata(dbp, data_sz, indx_pgsz, stats)
-DB *dbp;
-uint32_t data_sz;
-int indx_pgsz;
-TUNER_FF_STAT *stats;
+static int __tuner_insert_dupdata(DB *dbp, uint32_t data_sz, int indx_pgsz, TUNER_FF_STAT *stats)
 {
     DB_ENV *dbenv;
     int is_big_data, ret;
@@ -889,10 +850,7 @@ TUNER_FF_STAT *stats;
 }
 
 /* Insert big item into simulated over flow pages. */
-static int __tuner_record_ovfl_pg(size, indx_pgsz, stats)
-uint32_t size;
-int indx_pgsz;
-TUNER_FF_STAT *stats;
+static int __tuner_record_ovfl_pg(uint32_t size, int indx_pgsz, TUNER_FF_STAT *stats)
 {
     uint32_t pgsize = (1 << indx_pgsz) * DB_MIN_PGSIZE;
     int dist;
@@ -913,9 +871,7 @@ TUNER_FF_STAT *stats;
 }
 
 /* Record simulated leaf page if it has no space to contain new record. */
-static int __tuner_record_leaf_pg(indx_pgsz, stats)
-int indx_pgsz;
-TUNER_FF_STAT *stats;
+static int __tuner_record_leaf_pg(int indx_pgsz, TUNER_FF_STAT *stats)
 {
     int dist;
     uint32_t pgsize;
@@ -936,9 +892,7 @@ TUNER_FF_STAT *stats;
 }
 
 /* Record simulated duplicate page if it has no enough space for new record. */
-static int __tuner_record_dup_pg(indx_pgsz, stats)
-int indx_pgsz;
-TUNER_FF_STAT *stats;
+static int __tuner_record_dup_pg(int indx_pgsz, TUNER_FF_STAT *stats)
 {
     int dist;
     uint32_t pgsize;
@@ -962,9 +916,7 @@ TUNER_FF_STAT *stats;
  * Record the last simulated duplicate page when an off-page duplicate set
  * is finished, also reset its offset to be zero for next set.
  */
-static int __tuner_record_last_opd(indx_pgsz, stats)
-int indx_pgsz;
-TUNER_FF_STAT *stats;
+static int __tuner_record_last_opd(int indx_pgsz, TUNER_FF_STAT *stats)
 {
     int ret;
     if (stats->pg_dup_offset[indx_pgsz] != 0 &&
@@ -985,10 +937,7 @@ TUNER_FF_STAT *stats;
  * As a off-page duplicate set is in a linked pages, we simply traverse this
  * link and sum up all the size of each data in each page. 
  */
-static int get_opd_size(dbc, h, opd_sz)
-DBC *dbc;
-PAGE *h;
-uint32_t *opd_sz;
+static int get_opd_size(DBC *dbc, PAGE *h, uint32_t *opd_sz)
 {
     DB *dbp;
     DB_ENV *dbenv;
@@ -1029,9 +978,7 @@ uint32_t *opd_sz;
 }
 
 /* Sum up the space used to contain all the data in a specific page.*/
-static int sum_opd_page_data_entries(dbp, h)
-DB *dbp;
-PAGE *h;
+static int sum_opd_page_data_entries(DB *dbp, PAGE *h)
 {
     db_indx_t i;
     uint32_t sz;
@@ -1064,9 +1011,7 @@ static int item_size(DB *dbp, PAGE *h, db_indx_t indx)
 }
 
 /* Print out the information according to user's options. */
-static int __tuner_print_btree_fillfactor(verbose, stats)
-uint32_t verbose;
-TUNER_FF_STAT *stats;
+static int __tuner_print_btree_fillfactor(uint32_t verbose, TUNER_FF_STAT *stats)
 {
     const char *DIVIDE_LINE1 = "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=";
     const char *DIVIDE_LINE2 = "-----------|";
@@ -1197,11 +1142,7 @@ TUNER_FF_STAT *stats;
 }
 
 /* Open the specific existing database. */
-static int open_db(dbpp, dbenv, dbname, subdb)
-DB **dbpp;
-DB_ENV *dbenv;
-char *dbname;
-char *subdb;
+static int open_db(DB **dbpp, DB_ENV *dbenv, char *dbname, char *subdb)
 {
     DB *dbp;
     int ret = 0;

@@ -23,11 +23,7 @@
  * PUBLIC: int __txn_recover_pp __P((DB_ENV *,
  * PUBLIC:     DB_PREPLIST *, long, long *, uint32_t));
  */
-int __txn_recover_pp(dbenv, preplist, count, retp, flags)
-DB_ENV *dbenv;
-DB_PREPLIST *preplist;
-long count, *retp;
-uint32_t flags;
+int __txn_recover_pp(DB_ENV *dbenv, DB_PREPLIST *preplist, long count, long *retp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -58,11 +54,7 @@ uint32_t flags;
  * PUBLIC: int __txn_recover __P((ENV *,
  * PUBLIC:         DB_PREPLIST *, long, long *, uint32_t));
  */
-int __txn_recover(env, txns, count, retp, flags)
-ENV *env;
-DB_PREPLIST *txns;
-long count, *retp;
-uint32_t flags;
+int __txn_recover(ENV *env, DB_PREPLIST *txns, long count, long *retp, uint32_t flags)
 {
     /*
 	 * Public API to retrieve the list of prepared, but not yet committed
@@ -85,13 +77,13 @@ uint32_t flags;
  * PUBLIC: int __txn_get_prepared __P((ENV *,
  * PUBLIC:     XID *, DB_PREPLIST *, long, long *, uint32_t));
  */
-int __txn_get_prepared(env, xids, txns, count, retp, flags)
-ENV *env;
-XID *xids;
-DB_PREPLIST *txns;
-long count; /* This is long for XA compatibility. */
-long *retp;
-uint32_t flags;
+int __txn_get_prepared(
+    ENV *env,
+    XID *xids,
+    DB_PREPLIST *txns,
+    long count, /* This is long for XA compatibility. */
+    long *retp,
+    uint32_t flags)
 {
     DB_LSN min;
     DB_PREPLIST *prepp;
@@ -220,11 +212,7 @@ err:
  *
  * PUBLIC: int __txn_openfiles (ENV *, DB_THREAD_INFO *, DB_LSN *, int);
  */
-int __txn_openfiles(env, ip, min, force)
-ENV *env;
-DB_THREAD_INFO *ip;
-DB_LSN *min;
-int force;
+int __txn_openfiles(ENV *env, DB_THREAD_INFO *ip, DB_LSN *min, int force)
 {
     DBT data;
     DB_LOGC *logc;
