@@ -61,9 +61,11 @@ when its task ends:
 - `docs/` is generated from `docs_src/`. Design notes go in `rfc/` or `test/`.
   Evidence lives in `test/audit/` and `test/bench/`. `.agent/` and `.agents/`
   are gitignored, so anything moved there is deleted from the repo.
-- Generated files (`src/dbinc_auto/*`, `build_windows/db.h`,
-  `build_android/db.h`, `dist/configure`) come from `dist/s_*`. Regenerate
-  them; do not hand-edit.
+- On this fork, GNU Make is the supported build system. C headers, including
+  `src/dbinc_auto/*`, and previously generated C sources are authoritative
+  checked-in files. Edit them directly. Do not regenerate them from templates,
+  comments, or upstream build scripts. Preserve log formats, ABI and region
+  signatures unless an explicit compatibility change is approved.
 - Message ids: scan both `DB_STR(` and `DB_STR_A(` across `src`, `lang` and
   `util` before you allocate one.
 - A new `test/db/run_*.sh` needs a `test/MANIFEST` entry and an executable git

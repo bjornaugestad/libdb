@@ -8,19 +8,14 @@ CCACHE ?= ccache
 MODES := debug release asan ubsan lsan tsan san
 COMPILERS := gcc clang
 CONFIGS := $(foreach c,$(COMPILERS),$(addprefix $(c)_,$(MODES)))
-PYTHON ?= python3
+# These headers are maintained directly, never generated.
 CONFIG_HEADER := src/db_config.h
-GENERATED_HEADERS := db.h db_int.h db_int_def.h clib_port.h
-HEADERS := $(CONFIG_HEADER) $(addprefix src/,$(GENERATED_HEADERS))
-GEN := dist/meson/gen_header.py
-SUBS := dist/meson/db_subs.json
-PUBLIC_INPUTS := src/dbinc/db.in src/dbinc_auto/api_flags.in \
-	src/dbinc_auto/ext_def.in src/dbinc_auto/ext_prot.in
+HEADERS := $(CONFIG_HEADER) $(addprefix src/,db.h db_int.h db_int_def.h clib_port.h)
 
 # Keep clean separate from builds and installation.
-ifneq ($(filter clean headers,$(MAKECMDGOALS)),)
+ifneq ($(filter clean,$(MAKECMDGOALS)),)
 ifneq ($(words $(MAKECMDGOALS)),1)
-$(error Run clean/headers separately from other goals)
+$(error Run clean separately from other goals)
 endif
 endif
 
@@ -30,7 +25,7 @@ ifeq ($(BUILD),)
 .NOTPARALLEL:
 GOALS := $(or $(MAKECMDGOALS),all)
 RUNS := $(addprefix run-,$(CONFIGS))
-.PHONY: all check check-all install clean list headers $(RUNS) \
+.PHONY: all check check-all install clean list $(RUNS) \
 	$(COMPILERS) $(MODES) $(CONFIGS) \
 	$(addprefix check-,$(COMPILERS) $(MODES) $(CONFIGS)) \
 	$(addprefix install-,$(COMPILERS) $(MODES) $(CONFIGS))
@@ -59,20 +54,6 @@ $(RUNS): run-%:
 
 list:
 	@printf '%s\n' $(CONFIGS)
-# Explicit maintenance target. Commit the generated headers alongside
-# changes to their templates. Ordinary builds never regenerate headers.
-headers:
-	@set -e; dir=$$(mktemp -d src/.headers.XXXXXXXX); \
-		trap 'rm -rf -- "$$dir"' EXIT; \
-		$(PYTHON) $(GEN) "$$dir/db.h" $(SUBS) $(PUBLIC_INPUTS); \
-		$(PYTHON) $(GEN) "$$dir/db_int.h" $(SUBS) src/dbinc/db_int.in; \
-		$(PYTHON) $(GEN) "$$dir/db_int_def.h" $(SUBS) src/dbinc_auto/int_def.in; \
-		$(PYTHON) $(GEN) "$$dir/clib_port.h" $(SUBS) dist/clib_port.in; \
-		for h in $(GENERATED_HEADERS); do \
-			if ! cmp -s "$$dir/$$h" "src/$$h"; then \
-				mv "$$dir/$$h" "src/$$h"; \
-			fi; \
-		done
 
 clean:
 	rm -rf -- .build/gcc .build/clang
@@ -87,7 +68,7 @@ $(error Unknown BUILD=$(BUILD))
 endif
 MISSING_HEADERS := $(filter-out $(wildcard $(HEADERS)),$(HEADERS))
 ifneq ($(MISSING_HEADERS),)
-$(error Missing $(MISSING_HEADERS); install src/db_config.h and run make headers)
+$(error Missing $(MISSING_HEADERS); restore the checked-in headers)
 endif
 
 OUTDIR := .build/$(TOOLCHAIN)/$(BUILD)
