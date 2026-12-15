@@ -390,7 +390,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
             SH_TAILQ_FOREACH(bhp, &hp->hash_bucket, hq, __bh)
             {
                 /* Always ignore clean pages. */
-                if (!f_isset((bhp)->flags, BH_DIRTY))
+                if (!f16_isset((bhp)->flags, BH_DIRTY))
                     continue;
 
                 dirty++;
@@ -540,7 +540,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
          * If the buffer isn't dirty, we're done, there's no work
          * needed.
          */
-        if (bhp == NULL || !f_isset((bhp)->flags, BH_DIRTY)) {
+        if (bhp == NULL || !f16_isset((bhp)->flags, BH_DIRTY)) {
             MUTEX_UNLOCK(env, mutex);
             --remaining;
             bharray[i].track_hp = NULL;
@@ -551,7 +551,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
          * If the buffer is locked by another thread, ignore it, we'll
          * come back to it.
          */
-        if (f_isset((bhp)->flags, BH_EXCLUSIVE)) {
+        if (f16_isset((bhp)->flags, BH_EXCLUSIVE)) {
             MUTEX_UNLOCK(env, mutex);
             if (!required_write) {
                 --remaining;
@@ -594,7 +594,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
             MUTEX_READLOCK(env, bhp->mtx_buf);
         } else if (nflight == 0)
             MUTEX_READLOCK(env, bhp->mtx_buf);
-        DB_ASSERT(env, !f_isset((bhp)->flags, BH_EXCLUSIVE));
+        DB_ASSERT(env, !f16_isset((bhp)->flags, BH_EXCLUSIVE));
 
         /*
          * When swapping the hash bucket mutex for the buffer mutex,
@@ -627,7 +627,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
          * write the buffer once.
          */
         deferred = 0;
-        if (f_isset((bhp)->flags, BH_DIRTY)) {
+        if (f16_isset((bhp)->flags, BH_DIRTY)) {
             mfp = R_ADDR(dbmp->reginfo, bhp->mf_offset);
             if (use_aio)
                 t_ret = __memp_bhwrite_async(dbmp, hp, mfp, bhp, dbmp->aio_ctx, &aiow[nflight],

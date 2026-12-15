@@ -166,7 +166,7 @@ int __heap_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
          */
         for (i = 0; i < NUM_ENT(h); i++) {
             hdr = (HEAPHDR *)P_ENTRY(dbp, h, i);
-            if (!f_isset((hdr)->flags, HEAP_RECSPLIT) || f_isset((hdr)->flags, HEAP_RECFIRST))
+            if (!f8_isset((hdr)->flags, HEAP_RECSPLIT) || f8_isset((hdr)->flags, HEAP_RECFIRST))
                 sp->heap_nrecs++;
         }
         break;

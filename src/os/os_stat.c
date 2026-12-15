@@ -58,7 +58,7 @@ int __os_ioinfo(ENV *env, const char *path, DB_FH *fhp, uint32_t *mbytesp, uint3
     if (DB_GLOBAL(j_ioinfo) != NULL)
         return (DB_GLOBAL(j_ioinfo)(path, fhp->fd, mbytesp, bytesp, iosizep));
 
-    DB_ASSERT(env, f_isset((fhp)->flags, DB_FH_OPENED) && fhp->fd != -1);
+    DB_ASSERT(env, f8_isset((fhp)->flags, DB_FH_OPENED) && fhp->fd != -1);
 
     RETRY_CHK((fstat(fhp->fd, &sb)), ret);
     if (ret != 0) {

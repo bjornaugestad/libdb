@@ -138,7 +138,7 @@ nomem:
     /* Initialize the mutex. */
     memset(mutexp, 0, offsetof(DB_MUTEX, flags));
         atomic_store_explicit(&mutexp->flags, 0, memory_order_relaxed);
-    f_set(&(mutexp)->flags, DB_MUTEX_ALLOCATED |
+    f_atomic_set(&(mutexp)->flags, DB_MUTEX_ALLOCATED |
                       flags_isset(flags, DB_MUTEX_LOGICAL_LOCK | DB_MUTEX_PROCESS_ONLY | DB_MUTEX_SHARED));
 
     /*
@@ -238,7 +238,7 @@ int __mutex_free_int(ENV *env, int locksys, db_mutex_t *indxp)
     mutexp = MUTEXP_SET(env, mutex);
 
     DB_ASSERT(env, f_isset((mutexp)->flags, DB_MUTEX_ALLOCATED));
-    f_clear(&(mutexp)->flags, DB_MUTEX_ALLOCATED);
+    f_atomic_clear(&(mutexp)->flags, DB_MUTEX_ALLOCATED);
 
     ret = __mutex_destroy(env, mutex);
 
@@ -271,7 +271,7 @@ int __mutex_refresh(ENV *env, db_mutex_t mutex)
     if ((ret = __mutex_destroy(env, mutex)) == 0) {
         memset(mutexp, 0, offsetof(DB_MUTEX, flags));
         atomic_store_explicit(&mutexp->flags, 0, memory_order_relaxed);
-        f_set(&(mutexp)->flags, DB_MUTEX_ALLOCATED | flags_isset(flags, DB_MUTEX_LOGICAL_LOCK | DB_MUTEX_PROCESS_ONLY |
+        f_atomic_set(&(mutexp)->flags, DB_MUTEX_ALLOCATED | flags_isset(flags, DB_MUTEX_LOGICAL_LOCK | DB_MUTEX_PROCESS_ONLY |
                                                     DB_MUTEX_SHARED));
         flags_clear(&flags, DB_MUTEX_LOCKED);
         ret = __mutex_init(env, mutex, flags);

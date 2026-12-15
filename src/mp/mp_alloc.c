@@ -368,7 +368,7 @@ retry_search:
                 if ((aggressive < 2 && ++versions < (buffers >> 2)) || BH_REFCOUNT(mvcc_bhp) != 0)
                     continue;
                 buffers++;
-                if (!f_isset((mvcc_bhp)->flags, BH_FROZEN) &&
+                if (!f16_isset((mvcc_bhp)->flags, BH_FROZEN) &&
                     (bhp == NULL || bhp->priority > mvcc_bhp->priority)) {
                     if (bhp != NULL)
                         atomic_dec(&bhp->ref);
@@ -523,7 +523,7 @@ this_buffer: /*
         /* If the page is dirty, write it. */
         ret = 0;
         dirty_eviction = 0;
-        if (f_isset((bhp)->flags, BH_DIRTY)) {
+        if (f16_isset((bhp)->flags, BH_DIRTY)) {
             DB_ASSERT(env, atomic_read_relaxed(&hp->hash_page_dirty) > 0);
             ret = __memp_bhwrite(dbmp, hp, bh_mfp, bhp, 0);
             DB_ASSERT(env, atomic_read(&bhp->ref) > 0);
@@ -558,7 +558,7 @@ this_buffer: /*
          * part of an MVCC chain and could be required by a reader.
          */
         if (SH_CHAIN_HASPREV(bhp, vc) || (SH_CHAIN_HASNEXT(bhp, vc) && !obsolete)) {
-            if (!aggressive || f_isset((bhp)->flags, BH_DIRTY | BH_FROZEN))
+            if (!aggressive || f16_isset((bhp)->flags, BH_DIRTY | BH_FROZEN))
                 goto next_hb;
             ret = __memp_bh_freeze(dbmp, infop, hp, bhp, &alloc_freeze);
             if (ret == EIO)
@@ -586,7 +586,7 @@ this_buffer: /*
          * count or dirtied the buffer or installed a new version after
          * we wrote it, in which case we can't have it.
          */
-        if (BH_REFCOUNT(bhp) != 1 || f_isset((bhp)->flags, BH_DIRTY) ||
+        if (BH_REFCOUNT(bhp) != 1 || f16_isset((bhp)->flags, BH_DIRTY) ||
             (SH_CHAIN_HASNEXT(bhp, vc) && SH_CHAIN_NEXTP(bhp, vc, __bh)->td_off != bhp->td_off &&
              !BH_OBSOLETE(bhp, hp->old_reader, vlsn)))
             goto next_hb;
@@ -596,10 +596,10 @@ this_buffer: /*
          * we can use. (Calling __memp_bh_freeze above will not
          * mark bhp BH_FROZEN.)
          */
-        if (f_isset((bhp)->flags, BH_FROZEN)) {
+        if (f16_isset((bhp)->flags, BH_FROZEN)) {
             DB_ASSERT(env, obsolete || SH_CHAIN_SINGLETON(bhp, vc));
             DB_ASSERT(env, BH_REFCOUNT(bhp) > 0);
-            if (!f_isset((bhp)->flags, BH_THAWED)) {
+            if (!f16_isset((bhp)->flags, BH_THAWED)) {
                 /*
                  * This call releases the hash bucket mutex.
                  * We're going to retry the search, so we need
@@ -819,7 +819,7 @@ retry_bucket:
                      oldest_bhp = SH_CHAIN_PREV(oldest_bhp, vc, __bh))
                     continue;
                 if (BH_REFCOUNT(oldest_bhp) != 0 ||
-                    f_isset((oldest_bhp)->flags, BH_DIRTY | BH_FROZEN | BH_EXCLUSIVE))
+                    f16_isset((oldest_bhp)->flags, BH_DIRTY | BH_FROZEN | BH_EXCLUSIVE))
                     continue;
                 if (!BH_OBSOLETE(oldest_bhp, hp->old_reader, vlsn))
                     continue;
@@ -859,7 +859,7 @@ retry_bucket:
              * have made it no longer obsolete.  Any of those and we
              * release and move on -- exactly __memp_alloc's re-checks.
              */
-            if (BH_REFCOUNT(bhp) != 1 || f_isset((bhp)->flags, BH_DIRTY | BH_FROZEN) ||
+            if (BH_REFCOUNT(bhp) != 1 || f16_isset((bhp)->flags, BH_DIRTY | BH_FROZEN) ||
                 SH_CHAIN_HASPREV(bhp, vc) || !SH_CHAIN_HASNEXT(bhp, vc) ||
                 !BH_OBSOLETE(bhp, hp->old_reader, vlsn)) {
                 atomic_dec(&bhp->ref);

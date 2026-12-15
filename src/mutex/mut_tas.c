@@ -197,7 +197,7 @@ loop: /* Attempt to acquire the resource for N spins. */
             return (__env_panic(env, EACCES));
         }
 #endif
-        f_set(&(mutexp)->flags, DB_MUTEX_LOCKED);
+        f_atomic_set(&(mutexp)->flags, DB_MUTEX_LOCKED);
         dbenv->thread_id(dbenv, &mutexp->pid, &mutexp->tid);
 
 #ifdef DIAGNOSTIC
@@ -470,7 +470,7 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
     if (f_isset((mutexp)->flags, DB_MUTEX_SHARED)) {
         sharecount = atomic_read(&mutexp->sharecount);
         if (sharecount == MUTEX_SHARE_ISEXCLUSIVE) {
-            f_clear(&(mutexp)->flags, DB_MUTEX_LOCKED);
+            f_atomic_clear(&(mutexp)->flags, DB_MUTEX_LOCKED);
             /* Flush flag update before zeroing count */
             atomic_store_explicit(&mutexp->sharecount, 0, memory_order_release);
         } else {
@@ -482,7 +482,7 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
         }
     } else
     {
-        f_clear(&(mutexp)->flags, DB_MUTEX_LOCKED);
+        f_atomic_clear(&(mutexp)->flags, DB_MUTEX_LOCKED);
         atomic_store_explicit(&mutexp->tas, 0, memory_order_release);
     }
 

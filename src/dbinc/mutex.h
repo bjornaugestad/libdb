@@ -118,7 +118,7 @@ static inline int __db_pthread_mutex_trylock(ENV *env, db_mutex_t mutex)
     if (ret == EBUSY)
         ret = DB_LOCK_NOTGRANTED;
     else if (ret == 0) {
-        f_set(&(mutexp)->flags, DB_MUTEX_LOCKED);
+        f_atomic_set(&(mutexp)->flags, DB_MUTEX_LOCKED);
         env->dbenv->thread_id(env->dbenv, &mutexp->pid, &mutexp->tid);
         STAT_INC(env, mutex, set_nowait, mutexp->mutex_set_nowait, mutex);
     }

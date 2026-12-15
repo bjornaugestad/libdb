@@ -357,7 +357,7 @@ static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region 
     if (fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0125", "fileops: mmap %s", "%s"), path);
 
-    DB_ASSERT(env, f_isset((fhp)->flags, DB_FH_OPENED) && fhp->fd != -1);
+    DB_ASSERT(env, f8_isset((fhp)->flags, DB_FH_OPENED) && fhp->fd != -1);
 
     /*
      * If it's read-only, it's private, and if it's not, it's shared.

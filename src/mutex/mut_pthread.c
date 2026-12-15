@@ -73,7 +73,7 @@ int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
             if (rwlockattrp != NULL)
                 (void)pthread_rwlockattr_destroy(rwlockattrp);
 
-            f_set(&(mutexp)->flags, DB_MUTEX_SHARED);
+            f_atomic_set(&(mutexp)->flags, DB_MUTEX_SHARED);
             /* For rwlocks, we're done - cannot use the mutex or cond */
             goto err;
         }
@@ -110,7 +110,7 @@ int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
             if (ret == 0)
                 ret = pthread_cond_init(&mutexp->u.m.cond, condattrp);
 
-            f_set(&(mutexp)->flags, DB_MUTEX_SELF_BLOCK);
+            f_atomic_set(&(mutexp)->flags, DB_MUTEX_SELF_BLOCK);
             if (condattrp != NULL)
                 (void)pthread_condattr_destroy(condattrp);
         }
@@ -296,7 +296,7 @@ db_timeout_t timeout;
             }
         }
 
-        f_set(&(mutexp)->flags, DB_MUTEX_LOCKED);
+        f_atomic_set(&(mutexp)->flags, DB_MUTEX_LOCKED);
         dbenv->thread_id(dbenv, &mutexp->pid, &mutexp->tid);
 out:
         /* #2471: HP-UX can sporadically return EFAULT. See above */
@@ -316,7 +316,7 @@ out:
             goto err;
         }
 #endif
-        f_set(&(mutexp)->flags, DB_MUTEX_LOCKED);
+        f_atomic_set(&(mutexp)->flags, DB_MUTEX_LOCKED);
         dbenv->thread_id(dbenv, &mutexp->pid, &mutexp->tid);
     }
 
@@ -497,7 +497,7 @@ int __db_pthread_mutex_unlock(ENV *env, db_mutex_t mutex)
 #ifdef HAVE_MUTEX_HYBRID
         STAT_INC(env, mutex, hybrid_wakeup, mutexp->hybrid_wakeup, mutex);
 #else
-        f_clear(&(mutexp)->flags, DB_MUTEX_LOCKED); /* nop if DB_MUTEX_SHARED */
+        f_atomic_clear(&(mutexp)->flags, DB_MUTEX_LOCKED); /* nop if DB_MUTEX_SHARED */
 #endif
 
         if (f_isset((mutexp)->flags, DB_MUTEX_SHARED))
@@ -508,7 +508,7 @@ int __db_pthread_mutex_unlock(ENV *env, db_mutex_t mutex)
             goto err;
     } else {
 #ifndef HAVE_MUTEX_HYBRID
-        f_clear(&(mutexp)->flags, DB_MUTEX_LOCKED);
+        f_atomic_clear(&(mutexp)->flags, DB_MUTEX_LOCKED);
 #endif
     }
 

@@ -214,12 +214,12 @@ int __memp_pgread(DB_MPOOLFILE *dbmfp, BH *bhp, int can_create)
     pagesize = mfp->pagesize;
 
     /* We should never be called with a dirty or unlocked buffer. */
-    DB_ASSERT(env, !f_isset((bhp)->flags, BH_DIRTY_CREATE | BH_FROZEN));
-    DB_ASSERT(env, can_create || f_isset((bhp)->flags, BH_TRASH) || !f_isset((bhp)->flags, BH_DIRTY));
-    DB_ASSERT(env, f_isset((bhp)->flags, BH_EXCLUSIVE));
+    DB_ASSERT(env, !f16_isset((bhp)->flags, BH_DIRTY_CREATE | BH_FROZEN));
+    DB_ASSERT(env, can_create || f16_isset((bhp)->flags, BH_TRASH) || !f16_isset((bhp)->flags, BH_DIRTY));
+    DB_ASSERT(env, f16_isset((bhp)->flags, BH_EXCLUSIVE));
 
     /* Mark the buffer as in transition. */
-    f_set(&(bhp)->flags, BH_TRASH);
+    f16_set(&(bhp)->flags, BH_TRASH);
 
     /*
      * Temporary files may not yet have been created.  We don't create
@@ -275,7 +275,7 @@ int __memp_pgread(DB_MPOOLFILE *dbmfp, BH *bhp, int can_create)
      * flag.
      */
     if (ret == 0)
-        f_clear(&(bhp)->flags, BH_TRASH);
+        f16_clear(&(bhp)->flags, BH_TRASH);
 err:
     return ret;
 }
@@ -300,14 +300,14 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
     *do_iop = 0;
 
     /* Another thread could have already written this buffer. */
-    if (!f_isset((bhp)->flags, BH_DIRTY))
+    if (!f16_isset((bhp)->flags, BH_DIRTY))
         return 0;
 
     c->mfp = dbmfp == NULL ? NULL : dbmfp->mfp;
     ret = 0;
 
     /* We should never be called with a frozen or trashed buffer. */
-    DB_ASSERT(env, !f_isset((bhp)->flags, BH_FROZEN | BH_TRASH));
+    DB_ASSERT(env, !f16_isset((bhp)->flags, BH_FROZEN | BH_TRASH));
 
     /* The underlying file may not exist; finish discards the dirty page. */
     if (c->mfp == NULL || c->mfp->deadfile)
@@ -358,8 +358,8 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
      */
     c->buf = bhp->buf;
     if (c->mfp->ftype != 0) {
-        if (f_isset((bhp)->flags, BH_EXCLUSIVE))
-            f_set(&(bhp)->flags, BH_TRASH);
+        if (f16_isset((bhp)->flags, BH_EXCLUSIVE))
+            f16_set(&(bhp)->flags, BH_TRASH);
         else {
             if ((ret = __os_malloc(env, c->mfp->pagesize, &c->buf)) != 0) {
                 c->buf = NULL;
@@ -417,19 +417,19 @@ static int __memp_pgwrite_finish(MEMP_PGW *c, int did_io, int io_ret)
      * page is no longer dirty.  We latch the hash bucket because this is
      * the only place the flags are updated holding only a shared latch.
      */
-    if (f_isset((bhp)->flags, BH_DIRTY | BH_TRASH)) {
+    if (f16_isset((bhp)->flags, BH_DIRTY | BH_TRASH)) {
         MUTEX_LOCK(env, hp->mtx_hash);
         DB_ASSERT(env, !SH_CHAIN_HASNEXT(bhp, vc));
-        if (ret == 0 && f_isset((bhp)->flags, BH_DIRTY)) {
-            f_clear(&(bhp)->flags, BH_DIRTY | BH_DIRTY_CREATE);
+        if (ret == 0 && f16_isset((bhp)->flags, BH_DIRTY)) {
+            f16_clear(&(bhp)->flags, BH_DIRTY | BH_DIRTY_CREATE);
             DB_ASSERT(env, atomic_read_relaxed(&hp->hash_page_dirty) > 0);
             atomic_dec(&hp->hash_page_dirty);
         }
 
         /* put the page back if necessary. */
-        if ((ret != 0 || BH_REFCOUNT(bhp) > 1) && f_isset((bhp)->flags, BH_TRASH)) {
+        if ((ret != 0 || BH_REFCOUNT(bhp) > 1) && f16_isset((bhp)->flags, BH_TRASH)) {
             ret = __memp_pg(c->dbmfp, bhp->pgno, bhp->buf, 1);
-            f_clear(&(bhp)->flags, BH_TRASH);
+            f16_clear(&(bhp)->flags, BH_TRASH);
         }
         MUTEX_UNLOCK(env, hp->mtx_hash);
     }
@@ -753,7 +753,7 @@ int __memp_bhfree(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, DB_MPOOL_HASH 
     }
 
     DB_ASSERT(env, flags_isset(flags, BH_FREE_UNLOCKED) || (hp != NULL && MUTEX_IS_OWNED(env, hp->mtx_hash)));
-    DB_ASSERT(env, BH_REFCOUNT(bhp) == 1 && !f_isset((bhp)->flags, BH_DIRTY | BH_FROZEN));
+    DB_ASSERT(env, BH_REFCOUNT(bhp) == 1 && !f16_isset((bhp)->flags, BH_DIRTY | BH_FROZEN));
     DB_ASSERT(env, flags_isset(flags, BH_FREE_UNLOCKED) || SH_CHAIN_SINGLETON(bhp, vc) ||
                        (SH_CHAIN_HASNEXT(bhp, vc) &&
                         (SH_CHAIN_NEXTP(bhp, vc, __bh)->td_off == bhp->td_off ||

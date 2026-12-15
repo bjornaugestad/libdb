@@ -38,13 +38,13 @@ int __os_fsync(ENV *env, DB_FH *fhp)
 
     dbenv = env == NULL ? NULL : env->dbenv;
 
-    DB_ASSERT(env, f_isset((fhp)->flags, DB_FH_OPENED) && fhp->fd != -1);
+    DB_ASSERT(env, f8_isset((fhp)->flags, DB_FH_OPENED) && fhp->fd != -1);
 
     /*
      * Do nothing if the file descriptor has been marked as not requiring
      * any sync to disk.
      */
-    if (f_isset((fhp)->flags, DB_FH_NOSYNC))
+    if (f8_isset((fhp)->flags, DB_FH_NOSYNC))
         return 0;
 
     if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS_ALL))

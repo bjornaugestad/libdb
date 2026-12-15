@@ -154,7 +154,7 @@ int __heap_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t fla
             goto err;
         }
         hdr = (HEAPHDR *)P_ENTRY(dbp, h, i);
-        if (!f_isset((hdr)->flags, HEAP_RECSPLIT) && f_isset((hdr)->flags, HEAP_RECFIRST | HEAP_RECLAST)) {
+        if (!f8_isset((hdr)->flags, HEAP_RECSPLIT) && f8_isset((hdr)->flags, HEAP_RECFIRST | HEAP_RECLAST)) {
             EPRINT((dbp->env, DB_STR_A("1165", "Page %lu: record %lu has invalid flags", "%lu %lu"),
                     (u_long)pgno, (u_long)i));
             ret = DB_VERIFY_BAD;
@@ -318,8 +318,8 @@ int __heap_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *han
         if (offtbl[i] == 0)
             continue;
         hdr = (HEAPHDR *)P_ENTRY(dbp, h, i);
-        if (f_isset((hdr)->flags, HEAP_RECSPLIT)) {
-            if (!f_isset((hdr)->flags, HEAP_RECFIRST))
+        if (f8_isset((hdr)->flags, HEAP_RECSPLIT)) {
+            if (!f8_isset((hdr)->flags, HEAP_RECFIRST))
                 continue;
             /*
              * We don't completely trust hdr->tsize if it's huge,
@@ -338,7 +338,7 @@ int __heap_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *han
 
         if ((ret = __db_vrfy_prdbt(&dbt, 0, " ", handle, callback, 0, 0, vdp)) != 0)
             err_ret = ret;
-        if (f_isset((hdr)->flags, HEAP_RECSPLIT))
+        if (f8_isset((hdr)->flags, HEAP_RECSPLIT))
             __os_free(dbp->env, dbt.data);
     }
 
@@ -381,7 +381,7 @@ static int __heap_safe_gsplit(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_indx_t i, D
         dbt->size += reclen;
 
         /* If we're not at the end of the record, grab the next page. */
-        if (f_isset((&hdr->std_hdr)->flags, HEAP_RECLAST))
+        if (f8_isset((&hdr->std_hdr)->flags, HEAP_RECLAST))
             break;
         if (gotpg && (ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0)
             return ret;

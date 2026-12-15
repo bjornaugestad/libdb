@@ -193,6 +193,33 @@ typedef struct __fn {
 #define	f2_set(p, f)		((p)->flags2 |= (f))
 #endif
 
+static inline uint8_t f8_isset(uint8_t flags, uint8_t mask)
+{
+    return flags & mask;
+}
+
+static inline uint8_t f8_set(uint8_t *flags, uint8_t mask)
+{
+    return *flags |= mask;
+}
+
+static inline uint8_t f8_clear(uint8_t *flags, uint8_t mask)
+{
+    return *flags &= ~mask;
+}
+
+static inline uint32_t f_atomic_set(_Atomic uint32_t *flags,
+                                    uint32_t mask)
+{
+    return *flags |= mask;
+}
+
+static inline uint32_t f_atomic_clear(_Atomic uint32_t *flags,
+                                      uint32_t mask)
+{
+    return *flags &= ~mask;
+}
+
 static inline uint32_t f2_isset(const DB *p, uint32_t mask)
 {
     return p->flags2 & mask;

@@ -87,7 +87,7 @@ int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unus
         return ret;
 
     if (flags_isset(flags, DB_OSO_REGION))
-        f_set(&(fhp)->flags, DB_FH_REGION);
+        f8_set(&(fhp)->flags, DB_FH_REGION);
     /*
      * If the code using Berkeley DB is a library, that code may not be able
      * to control the application's umask value.  Allow applications to set
@@ -105,7 +105,7 @@ int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unus
      * file descriptor does not need to be explicitly sync'd.
      */
     if (flags_isset(flags, DB_OSO_DSYNC))
-        f_set(&(fhp)->flags, DB_FH_NOSYNC);
+        f8_set(&(fhp)->flags, DB_FH_NOSYNC);
 #endif
 
 #if defined(HAVE_DIRECTIO) && defined(DIRECTIO_ON)
@@ -130,7 +130,7 @@ int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unus
      */
     if (flags_isset(flags, DB_OSO_TEMP)) {
 #if defined(HAVE_UNLINK_WITH_OPEN_FAILURE) || defined(CONFIG_TEST)
-        f_set(&(fhp)->flags, DB_FH_UNLINK);
+        f8_set(&(fhp)->flags, DB_FH_UNLINK);
 #else
         (void)__os_unlink(env, name, 0);
 #endif

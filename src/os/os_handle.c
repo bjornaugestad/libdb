@@ -34,7 +34,7 @@ int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhp
         MUTEX_LOCK(env, env->mtx_env);
         TAILQ_INSERT_TAIL(&env->fdlist, fhp, q);
         MUTEX_UNLOCK(env, env->mtx_env);
-        f_set(&(fhp)->flags, DB_FH_ENVLINK);
+        f8_set(&(fhp)->flags, DB_FH_ENVLINK);
     }
 
     /* If the application specified an interface, use it. */
@@ -107,7 +107,7 @@ int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhp
         }
 
 done:
-        f_set(&(fhp)->flags, DB_FH_OPENED);
+        f8_set(&(fhp)->flags, DB_FH_OPENED);
         *fhpp = fhp;
         return 0;
     }
@@ -131,14 +131,14 @@ int __os_closehandle(ENV *env, DB_FH *fhp)
      * If we linked the DB_FH handle into the ENV, it needs to be
      * unlinked.
      */
-    DB_ASSERT(env, env != NULL || !f_isset((fhp)->flags, DB_FH_ENVLINK));
+    DB_ASSERT(env, env != NULL || !f8_isset((fhp)->flags, DB_FH_ENVLINK));
 
     if (env != NULL) {
         dbenv = env->dbenv;
         if (fhp->name != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
             __db_msg(env, DB_STR_A("0163", "fileops: close %s", "%s"), fhp->name);
 
-        if (f_isset((fhp)->flags, DB_FH_ENVLINK)) {
+        if (f8_isset((fhp)->flags, DB_FH_ENVLINK)) {
             /*
              * Lock the ENV handle and remove this file
              * handle from the list.
@@ -150,7 +150,7 @@ int __os_closehandle(ENV *env, DB_FH *fhp)
     }
 
     /* Discard any underlying system file reference. */
-    if (f_isset((fhp)->flags, DB_FH_OPENED)) {
+    if (f8_isset((fhp)->flags, DB_FH_OPENED)) {
         if (DB_GLOBAL(j_close) != NULL)
             ret = DB_GLOBAL(j_close)(fhp->fd);
         else
@@ -162,7 +162,7 @@ int __os_closehandle(ENV *env, DB_FH *fhp)
     }
 
     /* Unlink the file if we haven't already done so. */
-    if (f_isset((fhp)->flags, DB_FH_UNLINK))
+    if (f8_isset((fhp)->flags, DB_FH_UNLINK))
         (void)__os_unlink(env, fhp->name, 0);
 
     if (fhp->name != NULL)

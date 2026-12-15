@@ -112,7 +112,7 @@ int wait;
         if (!f_isset((mutexp)->flags, DB_MUTEX_LOCKED)) {
             locked = 1;
 
-            f_set(&(mutexp)->flags, DB_MUTEX_LOCKED);
+            f_atomic_set(&(mutexp)->flags, DB_MUTEX_LOCKED);
             dbenv->thread_id(dbenv, &mutexp->pid, &mutexp->tid);
         }
 
@@ -201,7 +201,7 @@ db_mutex_t mutex;
      * go to 0.  Once that happens the waiters will serialize acquiring
      * an exclusive kernel lock before locking the mutex.
      */
-    f_clear(&(mutexp)->flags, DB_MUTEX_LOCKED);
+    f_atomic_clear(&(mutexp)->flags, DB_MUTEX_LOCKED);
 
     return 0;
 }

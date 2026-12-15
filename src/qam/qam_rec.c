@@ -391,7 +391,7 @@ int __qam_del_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
         /* Need to undo delete - mark the record as present */
         QAM_DIRTY(rec.dbc, pagep->pgno, &pagep);
         qp = QAM_GET_RECORD(file_dbp, pagep, argp->indx);
-        f_set(&(qp)->flags, QAM_VALID);
+        f8_set(&(qp)->flags, QAM_VALID);
 
         /*
          * Move the LSN back to this point;  do not move it forward.
@@ -410,7 +410,7 @@ int __qam_del_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
         /* Need to redo delete - clear the valid bit */
         QAM_DIRTY(rec.dbc, pagep->pgno, &pagep);
         qp = QAM_GET_RECORD(file_dbp, pagep, argp->indx);
-        f_clear(&(qp)->flags, QAM_VALID);
+        f8_clear(&(qp)->flags, QAM_VALID);
 
         /*
          * We only move the LSN forward during replication.
@@ -529,7 +529,7 @@ int __qam_delext_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
         QAM_DIRTY(rec.dbc, pagep->pgno, &pagep);
         /* Need to redo delete - clear the valid bit */
         qp = QAM_GET_RECORD(file_dbp, pagep, argp->indx);
-        f_clear(&(qp)->flags, QAM_VALID);
+        f8_clear(&(qp)->flags, QAM_VALID);
         /*
          * We only move the LSN forward during replication.
          * During recovery we could obscure an update from
@@ -655,7 +655,7 @@ int __qam_add_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
 
             if (!(argp->vflag & QAM_VALID)) {
                 qp = QAM_GET_RECORD(file_dbp, pagep, argp->indx);
-                f_clear(&(qp)->flags, QAM_VALID);
+                f8_clear(&(qp)->flags, QAM_VALID);
             }
         } else {
             QAM_DIRTY(rec.dbc, pagep->pgno, &pagep);

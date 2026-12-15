@@ -610,10 +610,10 @@ int __qam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *hand
     for (qp = QAM_GET_RECORD(dbp, h, i); qp < qep; recno++, i++, qp = QAM_GET_RECORD(dbp, h, i)) {
         if (f_isset((qp)->flags, ~(QAM_VALID | QAM_SET)))
             continue;
-        if (!f_isset((qp)->flags, QAM_SET))
+        if (!f8_isset((qp)->flags, QAM_SET))
             continue;
 
-        if (!flags_isset(flags, DB_AGGRESSIVE) && !f_isset((qp)->flags, QAM_VALID))
+        if (!flags_isset(flags, DB_AGGRESSIVE) && !f8_isset((qp)->flags, QAM_VALID))
             continue;
 
         dbt.data = qp->data;

@@ -618,10 +618,10 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
         qep = (QAMDATA *)((uint8_t *)h + pagesize - qlen);
         for (qp = QAM_GET_RECORD(dbp, h, i); qp < qep;
              recno++, i++, qp = QAM_GET_RECORD(dbp, h, i)) {
-            if (!f_isset((qp)->flags, QAM_SET))
+            if (!f8_isset((qp)->flags, QAM_SET))
                 continue;
 
-            __db_msgadd(env, mbp, "%s", f_isset((qp)->flags, QAM_VALID) ? "\t" : "       D");
+            __db_msgadd(env, mbp, "%s", f8_isset((qp)->flags, QAM_VALID) ? "\t" : "       D");
             __db_msgadd(env, mbp, "[%03lu] %4lu ", (u_long)recno,
                         (u_long)((uint8_t *)qp - (uint8_t *)h));
             __db_prbytes(env, mbp, qp->data, qlen);
@@ -804,7 +804,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
             break;
         case P_HEAP:
             hh = sp;
-            if (!f_isset((hh)->flags, HEAP_RECSPLIT))
+            if (!f8_isset((hh)->flags, HEAP_RECSPLIT))
                 hdata = (uint8_t *)hh + sizeof(HEAPHDR);
             else {
                 hs = sp;

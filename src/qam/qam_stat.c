@@ -108,7 +108,7 @@ begin:
         ep = (QAMDATA *)((uint8_t *)h + dbp->pgsize - re_len);
         for (indx = 0, qp = QAM_GET_RECORD(dbp, h, indx); qp <= ep;
              ++indx, qp = QAM_GET_RECORD(dbp, h, indx)) {
-            if (f_isset((qp)->flags, QAM_VALID))
+            if (f8_isset((qp)->flags, QAM_VALID))
                 sp->qs_ndata++;
             else
                 sp->qs_pgfree += re_len;

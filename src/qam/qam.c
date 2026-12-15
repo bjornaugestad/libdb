@@ -74,7 +74,7 @@ int __qam_position(
     }
 
     qp = QAM_GET_RECORD(dbp, cp->page, cp->indx);
-    *exactp = f_isset((qp)->flags, QAM_VALID) ? 1 : 0;
+    *exactp = f8_isset((qp)->flags, QAM_VALID) ? 1 : 0;
 
     return ret;
 }
@@ -137,7 +137,7 @@ int __qam_pitem(DBC *dbc, QPAGE *pagep, uint32_t indx, db_recno_t recno, DBT *da
          * to log so that both this and the recovery code is simpler.
          */
 
-        if (DBC_LOGGING(dbc) || !f_isset((qp)->flags, QAM_VALID)) {
+        if (DBC_LOGGING(dbc) || !f8_isset((qp)->flags, QAM_VALID)) {
             datap = &pdata;
             memset(datap, 0, sizeof(*datap));
 
@@ -151,7 +151,7 @@ int __qam_pitem(DBC *dbc, QPAGE *pagep, uint32_t indx, db_recno_t recno, DBT *da
              * all to the pad character.
              */
             dest = datap->data;
-            if (f_isset((qp)->flags, QAM_VALID))
+            if (f8_isset((qp)->flags, QAM_VALID))
                 memcpy(dest, p, t->re_len);
             else
                 memset(dest, (int)t->re_pad, t->re_len);
@@ -167,7 +167,7 @@ int __qam_pitem(DBC *dbc, QPAGE *pagep, uint32_t indx, db_recno_t recno, DBT *da
 no_partial:
     if (DBC_LOGGING(dbc)) {
         olddata.size = 0;
-        if (f_isset((qp)->flags, QAM_SET)) {
+        if (f8_isset((qp)->flags, QAM_SET)) {
             olddata.data = qp->data;
             olddata.size = t->re_len;
         }
@@ -178,7 +178,7 @@ no_partial:
     } else if (!F_ISSET((dbc), DBC_RECOVER))
         LSN_NOT_LOGGED(LSN(pagep));
 
-    f_set(&(qp)->flags, QAM_VALID | QAM_SET);
+    f8_set(&(qp)->flags, QAM_VALID | QAM_SET);
     memcpy(p, datap->data, datap->size);
     if (!f_isset((data)->flags, DB_DBT_PARTIAL))
         memset(p + datap->size, (int)t->re_pad, t->re_len - datap->size);
@@ -524,7 +524,7 @@ static int __qamc_del(DBC *dbc, uint32_t flags)
     } else
         LSN_NOT_LOGGED(LSN(pagep));
 
-    f_clear(&(qp)->flags, QAM_VALID);
+    f8_clear(&(qp)->flags, QAM_VALID);
     if ((ret = __qam_fput(dbc, cp->pgno, cp->page, dbc->priority)) != 0)
         goto err;
     cp->page = NULL;
@@ -1048,7 +1048,7 @@ release_retry: /* Release locks and retry, if possible. */
         } else
             LSN_NOT_LOGGED(LSN(pg));
 
-        f_clear(&(qp)->flags, QAM_VALID);
+        f8_clear(&(qp)->flags, QAM_VALID);
         if ((ret = __qam_fput(dbc, cp->pgno, cp->page, dbc->priority)) != 0)
             goto err;
         cp->page = NULL;
@@ -1353,7 +1353,7 @@ next_pg:
                     goto done;
             }
             qp = QAM_GET_RECORD(dbp, pg, indx);
-            if (f_isset((qp)->flags, QAM_VALID)) {
+            if (f8_isset((qp)->flags, QAM_VALID)) {
                 valid = 1;
                 space -= (int)((is_key ? 3 : 2) * sizeof(*offp));
                 if (space < 0)

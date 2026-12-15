@@ -499,12 +499,12 @@ int __memp_env_refresh(ENV *env)
         for (hp = R_ADDR(infop, c_mp->htab), bucket = 0; bucket < c_mp->htab_buckets;
              ++hp, ++bucket) {
             while ((bhp = SH_TAILQ_FIRST(&hp->hash_bucket, __bh)) != NULL)
-                if (f_isset((bhp)->flags, BH_FROZEN))
+                if (f16_isset((bhp)->flags, BH_FROZEN))
                     SH_TAILQ_REMOVE(&hp->hash_bucket, bhp, hq, __bh);
                 else {
-                    if (f_isset((bhp)->flags, BH_DIRTY)) {
+                    if (f16_isset((bhp)->flags, BH_DIRTY)) {
                         atomic_dec(&hp->hash_page_dirty);
-                        f_clear(&(bhp)->flags, BH_DIRTY | BH_DIRTY_CREATE);
+                        f16_clear(&(bhp)->flags, BH_DIRTY | BH_DIRTY_CREATE);
                     }
                     atomic_inc(&bhp->ref);
                     if ((t_ret = __memp_bhfree(dbmp, infop, R_ADDR(dbmp->reginfo, bhp->mf_offset),
