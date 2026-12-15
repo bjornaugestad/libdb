@@ -89,10 +89,6 @@ typedef struct {
  * semantics.  Currently all operations use sequential consistency
  * (DB_ATOMIC_SEQ_CST) which is the safest default.
  */
-#define DB_ATOMIC_RELAXED 0
-#define DB_ATOMIC_ACQUIRE 1
-#define DB_ATOMIC_RELEASE 2
-#define DB_ATOMIC_SEQ_CST 3
 
 /*
  * Compatibility macros: map the legacy atomic_xxx() call sites to the
