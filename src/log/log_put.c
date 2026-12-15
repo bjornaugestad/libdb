@@ -2041,7 +2041,7 @@ static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
             ret = __log_put(env, rlsnp, (DBT *)&logrec, flags | DB_LOG_NOCOPY);
 #endif
         STAILQ_INSERT_HEAD(&txnp->logs, lr, links);
-        F_SET((TXN_DETAIL *)txnp->td, TXN_DTL_INMEMORY);
+        f_set(&((TXN_DETAIL *)txnp->td)->flags, TXN_DTL_INMEMORY);
         LSN_NOT_LOGGED(*ret_lsnp);
     }
 

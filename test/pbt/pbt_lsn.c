@@ -56,7 +56,7 @@
 #include "pbt_common.h"
 
 /*
- * The LOGCOPY_* macros only ever read `env->flags` (via F_ISSET /
+ * The LOGCOPY_* macros only ever read `env->flags` (via f_isset() /
  * LOG_SWAPPED).  A single-field struct is a faithful stand-in; using it
  * avoids pulling in the full ENV definition from db_int.h.  ENV_LITTLEENDIAN
  * is 0x4 (src/dbinc/db_int.in).
@@ -64,9 +64,10 @@
 #ifndef ENV_LITTLEENDIAN
 #define ENV_LITTLEENDIAN 0x00000004
 #endif
-#ifndef F_ISSET
-#define F_ISSET(p, f) ((p)->flags & (f))
-#endif
+static inline uint32_t f_isset(uint32_t flags, uint32_t mask)
+{
+    return flags & mask;
+}
 typedef struct {
     uint32_t flags;
 } pbt_env;

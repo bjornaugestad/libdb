@@ -1582,7 +1582,7 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
 
 #ifdef HAVE_PARTITION
     if (dbp != NULL && DB_IS_PARTITIONED(dbp) &&
-        F_ISSET((DB_PARTITION *)dbp->p_internal, PART_RANGE)) {
+        f_isset(((DB_PARTITION *)dbp->p_internal)->flags, PART_RANGE)) {
         DBT *keys;
         uint32_t i;
 

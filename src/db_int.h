@@ -183,16 +183,6 @@ typedef struct __fn {
     const char *name;		/* Flag name. */
 } FN;
 
-#if 0
-/* Set, clear and test flags. */
-#define	F_CLR(p, f)		(p)->flags &= ~(f)
-#define	F_ISSET(p, f)		((p)->flags & (f))
-#define	F_SET(p, f)		(p)->flags |= (f)
-#define	f2_clear(p, f)		((p)->flags2 &= ~(f))
-#define	f2_isset(p, f)		((p)->flags2 & (f))
-#define	f2_set(p, f)		((p)->flags2 |= (f))
-#endif
-
 static inline uint8_t f8_isset(uint8_t flags, uint8_t mask)
 {
     return flags & mask;
@@ -265,9 +255,8 @@ static inline uint16_t f16_clear(uint16_t *flags, uint16_t mask)
     return *flags &= ~mask;
 }
 
-#define F_ISSET(p, f) f_isset((p)->flags, (f))
-#define F_SET(p, f)   f_set(&(p)->flags, (f))
-#define F_CLR(p, f)   f_clear(&(p)->flags, (f))
+#if 0
+#endif
 
 static inline uint32_t fld_isset(uint32_t fld, uint32_t mask)
 {
@@ -288,9 +277,6 @@ static inline uint8_t fld8_set(uint8_t *fld, uint8_t mask)
     return *fld |= mask;
 }
 
-#define FLD_ISSET(fld, f) fld_isset((fld), (f))
-#define FLD_SET(fld, f)   fld_set(&(fld), (f))
-#define FLD_CLR(fld, f)   fld_clear(&(fld), (f))
 static inline uint32_t flags_isset(uint32_t flags, uint32_t mask)
 {
     return flags & mask;
@@ -306,9 +292,6 @@ static inline uint32_t flags_clear(uint32_t *flags, uint32_t mask)
     return *flags &= ~mask;
 }
 
-#define LF_ISSET(f) flags_isset(flags, (f))
-#define LF_SET(f)   flags_set(&flags, (f))
-#define LF_CLR(f)   flags_clear(&flags, (f))
 
 
 /*
@@ -580,15 +563,15 @@ typedef enum {
 /*
  * IS_RECOVERING: The system is running recovery.
  */
-#define	IS_RECOVERING(env) (LOGGING_ON(env) && F_ISSET((env)->lg_handle, DBLOG_RECOVER))
+#define	IS_RECOVERING(env) (LOGGING_ON(env) && f_isset(((env)->lg_handle)->flags, DBLOG_RECOVER))
 
 /* Initialization methods are often illegal before/after open is called. */
 #define	ENV_ILLEGAL_AFTER_OPEN(env, name)				\
-    if (F_ISSET((env), ENV_OPEN_CALLED))				\
+    if (f_isset(((env))->flags, ENV_OPEN_CALLED))				\
         return (__db_mi_open(env, name, 1));
 
 #define	ENV_ILLEGAL_BEFORE_OPEN(env, name)				\
-    if (!F_ISSET((env), ENV_OPEN_CALLED))				\
+    if (!f_isset(((env))->flags, ENV_OPEN_CALLED))				\
         return (__db_mi_open(env, name, 0));
 
 /* We're not actually user hostile, honest. */
@@ -601,7 +584,7 @@ typedef enum {
         return (__env_not_config(env, i, flags));
 
 #define	ENV_NOT_CONFIGURED(env, handle, i, flags)			\
-    if (F_ISSET((env), ENV_OPEN_CALLED))				\
+    if (f_isset(((env))->flags, ENV_OPEN_CALLED))				\
         ENV_REQUIRES_CONFIG(env, handle, i, flags)
 
 #define	ENV_ENTER_RET(env, ip, ret) do {				\
@@ -890,14 +873,14 @@ struct __env {
 
 /* Initialization methods are often illegal before/after open is called. */
 #define	DB_ILLEGAL_AFTER_OPEN(dbp, name)				\
-    if (F_ISSET((dbp), DB_AM_OPEN_CALLED))				\
+    if (f_isset(((dbp))->flags, DB_AM_OPEN_CALLED))				\
         return (__db_mi_open((dbp)->env, name, 1));
 #define	DB_ILLEGAL_BEFORE_OPEN(dbp, name)				\
-    if (!F_ISSET((dbp), DB_AM_OPEN_CALLED))				\
+    if (!f_isset(((dbp))->flags, DB_AM_OPEN_CALLED))				\
         return (__db_mi_open((dbp)->env, name, 0));
 /* Some initialization methods are illegal if environment isn't local. */
 #define	DB_ILLEGAL_IN_ENV(dbp, name)					\
-    if (!F_ISSET((dbp)->env, ENV_DBLOCAL))				\
+    if (!f_isset(((dbp)->env)->flags, ENV_DBLOCAL))				\
         return (__db_mi_env((dbp)->env, name));
 #define	DB_ILLEGAL_METHOD(dbp, flags) {					\
     int __ret;							\
@@ -950,9 +933,9 @@ typedef enum { MU_REMOVE, MU_RENAME, MU_OPEN, MU_MOVE } mu_action;
 
 /* Free the callback-allocated buffer, if necessary, hanging off of a DBT. */
 #define	FREE_IF_NEEDED(env, dbt)					\
-    if (F_ISSET((dbt), DB_DBT_APPMALLOC)) {				\
+    if (f_isset(((dbt))->flags, DB_DBT_APPMALLOC)) {				\
         __os_ufree((env), (dbt)->data);				\
-        F_CLR((dbt), DB_DBT_APPMALLOC);				\
+        f_clear(&((dbt))->flags, DB_DBT_APPMALLOC);				\
     }
 
 /*
@@ -1049,9 +1032,9 @@ typedef struct __dbpginfo {
 /*******************************************************
  * Txn.
  *******************************************************/
-#define	DB_NONBLOCK(C)	((C)->txn != NULL && F_ISSET((C)->txn, TXN_NOWAIT))
+#define	DB_NONBLOCK(C)	((C)->txn != NULL && f_isset(((C)->txn)->flags, TXN_NOWAIT))
 #define	NOWAIT_FLAG(txn) \
-    ((txn) != NULL && F_ISSET((txn), TXN_NOWAIT) ? DB_LOCK_NOWAIT : 0)
+    ((txn) != NULL && f_isset(((txn))->flags, TXN_NOWAIT) ? DB_LOCK_NOWAIT : 0)
 #define	IS_REAL_TXN(txn)						\
     ((txn) != NULL && !f_isset((txn)->flags, TXN_FAMILY))
 #define	IS_SUBTRANSACTION(txn)						\
@@ -1148,7 +1131,7 @@ typedef struct __dbpginfo {
 #else
 #define	DBC_LOGGING(dbc)						\
     ((dbc)->txn != NULL && LOGGING_ON((dbc)->env) &&		\
-        !F_ISSET((dbc), DBC_RECOVER) && !IS_REP_CLIENT((dbc)->env))
+        !f_isset(((dbc))->flags, DBC_RECOVER) && !IS_REP_CLIENT((dbc)->env))
 #endif
 
 #endif /* !_DB_INT_H_ */

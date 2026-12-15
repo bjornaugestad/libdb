@@ -83,22 +83,22 @@ struct __db_foreign_info {
  */
 #define IS_ENV_AUTO_COMMIT(env, txn, flags)                                                        \
     (flags_isset(flags, DB_AUTO_COMMIT) ||                                                                   \
-     (((txn) == NULL || F_ISSET((txn), TXN_FAMILY)) &&                                             \
-      F_ISSET((env)->dbenv, DB_ENV_AUTO_COMMIT) && !flags_isset(flags, DB_NO_AUTO_COMMIT)))
+     (((txn) == NULL || f_isset(((txn))->flags, TXN_FAMILY)) &&                                             \
+      f_isset(((env)->dbenv)->flags, DB_ENV_AUTO_COMMIT) && !flags_isset(flags, DB_NO_AUTO_COMMIT)))
 
 /*
  * IS_DB_AUTO_COMMIT --
  *	Auto-commit test for database operations.
  */
 #define IS_DB_AUTO_COMMIT(dbp, txn)                                                                \
-    (((txn) == NULL || F_ISSET((txn), TXN_FAMILY)) && F_ISSET((dbp), DB_AM_TXN))
+    (((txn) == NULL || f_isset(((txn))->flags, TXN_FAMILY)) && f_isset(((dbp))->flags, DB_AM_TXN))
 
 /*
  * STRIP_AUTO_COMMIT --
  *	Releases after 4.3 no longer requires DB operations to specify the
  *	AUTO_COMMIT flag, but the API continues to allow it to be specified.
  */
-#define STRIP_AUTO_COMMIT(f) FLD_CLR((f), DB_AUTO_COMMIT)
+#define STRIP_AUTO_COMMIT(f) fld_clear(&((f)), DB_AUTO_COMMIT)
 
 /* DB recovery operation codes. */
 #define DB_ADD_DUP 1
@@ -196,7 +196,7 @@ struct __db_foreign_info {
  */
 #define DB_IS_READONLY(dbp)                                                                        \
     (f_isset((dbp)->flags, DB_AM_RDONLY) ||                                                                 \
-     (IS_REP_CLIENT((dbp)->env) && !F_ISSET((dbp), DB_AM_NOT_DURABLE)))
+     (IS_REP_CLIENT((dbp)->env) && !f_isset(((dbp))->flags, DB_AM_NOT_DURABLE)))
 
 #ifdef HAVE_COMPRESSION
 /*
@@ -240,7 +240,7 @@ struct __db_foreign_info {
 #define SWAP_IF_NEEDED(sdbp, pkey)                                                                 \
     do {                                                                                           \
         if (((sdbp)->s_primary->type == DB_QUEUE || (sdbp)->s_primary->type == DB_RECNO) &&        \
-            F_ISSET((sdbp), DB_AM_SWAP))                                                           \
+            f_isset(((sdbp))->flags, DB_AM_SWAP))                                                           \
             P_32_SWAP((pkey)->data);                                                               \
     } while (0)
 

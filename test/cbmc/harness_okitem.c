@@ -94,7 +94,10 @@ typedef uint16_t db_indx_t;
 #define HEAP_RECSPLIT 0x01
 #define HEAP_RECFIRST 0x02
 
-#define F_ISSET(p, f) ((p)->flags & (f))
+static inline uint32_t f_isset(uint32_t flags, uint32_t mask)
+{
+    return flags & mask;
+}
 #define P_TO_UINT16(p) ((u_int16_t)(uintptr_t)(p))
 #define SSZA(name, field) P_TO_UINT16(&(((name *)0)->field[0]))
 #define DB_ALIGN(v, bound) (((v) + (bound) - 1) & ~(((uintmax_t)(bound)) - 1))
@@ -129,9 +132,9 @@ typedef struct __pg_crypto {
 
 #define P_INP(dbp, pg)                                                                             \
     ((db_indx_t *)((uint8_t *)(pg) + SIZEOF_PAGE +                                                \
-                   (F_ISSET((dbp), DB_AM_ENCRYPT)                                                  \
+                   (f_isset(((dbp))->flags, DB_AM_ENCRYPT)                                                  \
                         ? sizeof(PG_CRYPTO)                                                        \
-                        : (F_ISSET((dbp), DB_AM_CHKSUM) ? sizeof(PG_CHKSUM) : 0))))
+                        : (f_isset(((dbp))->flags, DB_AM_CHKSUM) ? sizeof(PG_CHKSUM) : 0))))
 #define P_ENTRY(dbp, pg, indx) ((uint8_t *)pg + P_INP(dbp, pg)[indx])
 
 typedef struct _bkeydata {

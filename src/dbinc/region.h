@@ -296,10 +296,10 @@ struct __db_reginfo_t { /* __env_region_attach IN parameters. */
  * R_OFFSET	Return a shared region offset for a per-process address.
  */
 #define R_ADDR(reginfop, offset)                                                                   \
-    (F_ISSET((reginfop)->env, ENV_PRIVATE) ? ROFF_TO_P(offset)                                     \
+    (f_isset(((reginfop)->env)->flags, ENV_PRIVATE) ? ROFF_TO_P(offset)                                     \
                                            : (void *)((uint8_t *)((reginfop)->addr) + (offset)))
 #define R_OFFSET(reginfop, p)                                                                      \
-    (F_ISSET((reginfop)->env, ENV_PRIVATE)                                                         \
+    (f_isset(((reginfop)->env)->flags, ENV_PRIVATE)                                                         \
          ? P_TO_ROFF(p)                                                                            \
          : (roff_t)((uint8_t *)(p) - (uint8_t *)(reginfop)->addr))
 
@@ -309,7 +309,7 @@ struct __db_reginfo_t { /* __env_region_attach IN parameters. */
  */
 #define PANIC_ISSET(env)                                                                           \
     ((env) != NULL && (env)->reginfo != NULL && ((REGENV *)(env)->reginfo->primary)->panic != 0 && \
-     !F_ISSET((env)->dbenv, DB_ENV_NOPANIC))
+     !f_isset(((env)->dbenv)->flags, DB_ENV_NOPANIC))
 
 #define PANIC_CHECK(env)                                                                           \
     if (PANIC_ISSET(env))                                                                          \

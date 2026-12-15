@@ -1058,7 +1058,7 @@ err: /* Don't pass DB_DBT_ISSET back to application level, error or no. */
          * to peek at the OPD cursor and get the lock here.
          */
         if (f_isset((dbp)->flags, DB_AM_READ_UNCOMMITTED) &&
-            F_ISSET((BTREE_CURSOR *)dbc->internal->opd->internal, C_DELETED))
+            f_isset(((BTREE_CURSOR *)dbc->internal->opd->internal)->flags, C_DELETED))
             if ((t_ret = dbc->am_writelock(dbc)) != 0 && ret == 0)
                 ret = t_ret;
         if ((t_ret = __dbc_cleanup(dbc->internal->opd, opd, ret)) != 0 && ret == 0)
@@ -1923,7 +1923,7 @@ int __dbc_iput(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
          * duplicates as well.
          */
         if (dbc->dbtype == DB_HASH &&
-            F_ISSET(((BTREE_CURSOR *)(dbc->internal->opd->internal)), C_DELETED)) {
+            f_isset((((BTREE_CURSOR *)(dbc->internal->opd->internal)))->flags, C_DELETED)) {
             ret = DB_NOTFOUND;
             goto err;
         }

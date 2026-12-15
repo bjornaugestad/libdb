@@ -70,7 +70,7 @@ static int __lv_vrfy_for_dbfile(DB_LOG_VRFY_INFO *, int32_t, int *);
 #define ON_ERROR(lvh, errv)                                                                        \
     do {                                                                                           \
         (lvh)->flags |= (errv);                                                                    \
-        if (F_ISSET((lvh), DB_LOG_VERIFY_CAF))                                                     \
+        if (f_isset(((lvh))->flags, DB_LOG_VERIFY_CAF))                                                     \
             ret = 0; /* Ignore the error and continue. */                                          \
         goto err;                                                                                  \
     } while (0)

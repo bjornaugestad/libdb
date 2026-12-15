@@ -29,7 +29,7 @@ int __txn_recover_pp(DB_ENV *dbenv, DB_PREPLIST *preplist, long count, long *ret
 
     ENV_REQUIRES_CONFIG(env, env->tx_handle, "txn_recover", DB_INIT_TXN);
 
-    if (F_ISSET((DB_TXNREGION *)env->tx_handle->reginfo.primary, TXN_IN_RECOVERY)) {
+    if (f_isset(((DB_TXNREGION *)env->tx_handle->reginfo.primary)->flags, TXN_IN_RECOVERY)) {
         __db_errx(env, DB_STR("4505", "operation not permitted while in recovery"));
         return EINVAL;
     }

@@ -172,7 +172,7 @@ int __bam_split_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
                                PGNO_INVALID, DB_RECOVER, NULL, &rec.dbc)) != 0)
         goto out;
     if (opflags & SPL_NRECS)
-        F_SET((BTREE_CURSOR *)rec.dbc->internal, C_RECNUM);
+        f_set(&((BTREE_CURSOR *)rec.dbc->internal)->flags, C_RECNUM);
 
     /*
      * There are two kinds of splits that we have to recover from.  The
@@ -484,7 +484,7 @@ int __bam_split_48_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
                              PGNO_INVALID, DB_RECOVER, NULL, &rec.dbc)) != 0)
         goto out;
     if (argp->opflags & SPL_NRECS)
-        F_SET((BTREE_CURSOR *)rec.dbc->internal, C_RECNUM);
+        f_set(&((BTREE_CURSOR *)rec.dbc->internal)->flags, C_RECNUM);
 
     /*
      * There are two kinds of splits that we have to recover from.  The

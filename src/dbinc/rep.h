@@ -591,7 +591,7 @@ struct __rep_waiter {
  */
 #define ISSET_LOCKOUT_BDB(R) (fld_isset((R)->lockout_flags, (REP_LOCKOUT_API | REP_LOCKOUT_OP)))
 
-#define CLR_LOCKOUT_BDB(R) (FLD_CLR((R)->lockout_flags, (REP_LOCKOUT_API | REP_LOCKOUT_OP)))
+#define CLR_LOCKOUT_BDB(R) (fld_clear(&((R)->lockout_flags), (REP_LOCKOUT_API | REP_LOCKOUT_OP)))
 
 /*
  * Recovery flag mask to easily check any/all recovery bits.  That is
@@ -620,12 +620,12 @@ struct __rep_waiter {
 
 #define IN_INTERNAL_INIT(R) ((R)->sync_state == SYNC_LOG || (R)->sync_state == SYNC_PAGE)
 
-#define IS_REP_MASTER(env) (REP_ON(env) && F_ISSET(((env)->rep_handle->region), REP_F_MASTER))
+#define IS_REP_MASTER(env) (REP_ON(env) && f_isset((((env)->rep_handle->region))->flags, REP_F_MASTER))
 
-#define IS_REP_CLIENT(env) (REP_ON(env) && F_ISSET(((env)->rep_handle->region), REP_F_CLIENT))
+#define IS_REP_CLIENT(env) (REP_ON(env) && f_isset((((env)->rep_handle->region))->flags, REP_F_CLIENT))
 
 #define IS_REP_STARTED(env)                                                                        \
-    (REP_ON(env) && F_ISSET(((env)->rep_handle->region), REP_F_START_CALLED))
+    (REP_ON(env) && f_isset((((env)->rep_handle->region))->flags, REP_F_START_CALLED))
 
 #define IS_USING_LEASES(env)                                                                       \
     (REP_ON(env) && fld_isset(((env)->rep_handle->region)->config, REP_C_LEASE))
@@ -651,7 +651,7 @@ struct __rep_waiter {
 #define MASTER_UPDATE(env, renv)                                                                   \
     do {                                                                                           \
         REP_SYSTEM_LOCK(env);                                                                      \
-        F_SET((renv), DB_REGENV_REPLOCKED);                                                        \
+        f_set(&((renv))->flags, DB_REGENV_REPLOCKED);                                                        \
         (void)time(&(renv)->op_timestamp);                                                         \
         REP_SYSTEM_UNLOCK(env);                                                                    \
     } while (0)
@@ -944,8 +944,8 @@ struct __db_rep {
  *   5. A timeout value is configured for one of the repmgr timeouts.
  */
 #define APP_IS_REPMGR(env)                                                                         \
-    (REP_ON(env) ? F_ISSET((env)->rep_handle->region, REP_F_APP_REPMGR)                            \
-                 : F_ISSET((env)->rep_handle, DBREP_APP_REPMGR))
+    (REP_ON(env) ? f_isset(((env)->rep_handle->region)->flags, REP_F_APP_REPMGR)                            \
+                 : f_isset(((env)->rep_handle)->flags, DBREP_APP_REPMGR))
 
 /*
  * Application type is set to be base replication API when:
@@ -953,8 +953,8 @@ struct __db_rep {
  *      function.
  */
 #define APP_IS_BASEAPI(env)                                                                        \
-    (REP_ON(env) ? F_ISSET((env)->rep_handle->region, REP_F_APP_BASEAPI)                           \
-                 : F_ISSET((env)->rep_handle, DBREP_APP_BASEAPI))
+    (REP_ON(env) ? f_isset(((env)->rep_handle->region)->flags, REP_F_APP_BASEAPI)                           \
+                 : f_isset(((env)->rep_handle)->flags, DBREP_APP_BASEAPI))
 
 /*
  * Set application type.  These macros do extra checking to guarantee that
@@ -965,24 +965,24 @@ struct __db_rep {
         if (REP_ON(env)) {                                                                         \
             ENV_ENTER(env, ip);                                                                    \
             REP_SYSTEM_LOCK(env);                                                                  \
-            if (!F_ISSET((env)->rep_handle->region, REP_F_APP_BASEAPI))                            \
-                F_SET((env)->rep_handle->region, REP_F_APP_REPMGR);                                \
+            if (!f_isset(((env)->rep_handle->region)->flags, REP_F_APP_BASEAPI))                            \
+                f_set(&((env)->rep_handle->region)->flags, REP_F_APP_REPMGR);                                \
             REP_SYSTEM_UNLOCK(env);                                                                \
             ENV_LEAVE(env, ip);                                                                    \
-        } else if (!F_ISSET((env)->rep_handle, DBREP_APP_BASEAPI))                                 \
-            F_SET((env)->rep_handle, DBREP_APP_REPMGR);                                            \
+        } else if (!f_isset(((env)->rep_handle)->flags, DBREP_APP_BASEAPI))                                 \
+            f_set(&((env)->rep_handle)->flags, DBREP_APP_REPMGR);                                            \
     } while (0)
 #define APP_SET_BASEAPI(env)                                                                       \
     do {                                                                                           \
         if (REP_ON(env)) {                                                                         \
             ENV_ENTER(env, ip);                                                                    \
             REP_SYSTEM_LOCK(env);                                                                  \
-            if (!F_ISSET((env)->rep_handle->region, REP_F_APP_REPMGR))                             \
-                F_SET((env)->rep_handle->region, REP_F_APP_BASEAPI);                               \
+            if (!f_isset(((env)->rep_handle->region)->flags, REP_F_APP_REPMGR))                             \
+                f_set(&((env)->rep_handle->region)->flags, REP_F_APP_BASEAPI);                               \
             REP_SYSTEM_UNLOCK(env);                                                                \
             ENV_LEAVE(env, ip);                                                                    \
-        } else if (!F_ISSET((env)->rep_handle, DBREP_APP_REPMGR))                                  \
-            F_SET((env)->rep_handle, DBREP_APP_BASEAPI);                                           \
+        } else if (!f_isset(((env)->rep_handle)->flags, DBREP_APP_REPMGR))                                  \
+            f_set(&((env)->rep_handle)->flags, DBREP_APP_BASEAPI);                                           \
     } while (0)
 
 #else

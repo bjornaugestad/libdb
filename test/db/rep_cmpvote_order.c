@@ -63,7 +63,10 @@ typedef struct __rep {
 #define REPCTL_ELECTABLE 0x01
 
 /* Mirrors src/dbinc/db_int.in. */
-#define LF_ISSET(f) ((flags) & (f))
+static inline uint32_t flags_isset(uint32_t flags, uint32_t mask)
+{
+    return flags & mask;
+}
 #define LOG_COMPARE(lsn0, lsn1)                                                                    \
     ((lsn0)->file != (lsn1)->file                                                                  \
          ? ((lsn0)->file < (lsn1)->file ? -1 : 1)                                                  \

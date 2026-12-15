@@ -59,7 +59,7 @@ static int __fop_ondisk_swap __P((DB *, DB *, DB_TXN *, const char *, const char
     do {                                                                                           \
         (void)__memp_fclose((D)->mpf, (F));                                                        \
         (D)->mpf = NULL;                                                                           \
-        F_CLR((D), DB_AM_OPEN_CALLED);                                                             \
+        f_clear(&((D))->flags, DB_AM_OPEN_CALLED);                                                             \
         if ((ret = __memp_fcreate((D)->env, &(D)->mpf)) != 0)                                      \
             goto err;                                                                              \
     } while (0)

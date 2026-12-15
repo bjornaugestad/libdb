@@ -384,6 +384,10 @@ Time arithmetic contracts:
   qds_t is void *, making qds_t * a void **. Use typed adapters and make
   failures reach CuTest reliably; do not merely silence cast warnings.
 - TestDbHotBackup: check snprintf results and earlier allocation leaks.
+- Restore test/validate/s_chk_flags and s_chk_flags.c for the typed
+  flag helpers and current source layout. Preserve flag namespace
+  checks; the legacy macro-name scanner is no longer sufficient.
+  Audit the standalone CBMC/PBT and replication test helpers.
 - Restore test/bench/opt_teeth.sh under GNU Make. Update the mutation
   of bh_set_exclusive() to match the generation update exactly once.
   Verify that the normal and control arms pass and that the mutated

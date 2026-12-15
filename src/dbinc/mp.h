@@ -806,7 +806,7 @@ typedef struct __bh_sample {
                                      (s)->bhp->mf_offset == (s)->mf_offset)
 
 #define PAGE_TO_BH(p) (BH *)((uint8_t *)(p) - SSZA(BH, buf))
-#define IS_DIRTY(p) (F_ISSET(PAGE_TO_BH(p), BH_DIRTY | BH_EXCLUSIVE) == (BH_DIRTY | BH_EXCLUSIVE))
+#define IS_DIRTY(p) (f16_isset((PAGE_TO_BH(p))->flags, BH_DIRTY | BH_EXCLUSIVE) == (BH_DIRTY | BH_EXCLUSIVE))
 
 #define BH_OWNER(env, bhp) ((TXN_DETAIL *)R_ADDR(&env->tx_handle->reginfo, bhp->td_off))
 

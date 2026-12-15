@@ -2178,7 +2178,7 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
          * size is the total number of bytes being written to the page.
          * The header holds the size of the data being written.
          */
-        if (F_ISSET(&(hdrs.std_hdr), HEAP_RECFIRST)) {
+        if (f8_isset((&(hdrs.std_hdr))->flags, HEAP_RECFIRST)) {
             hdrs.std_hdr.size = left;
             /*
              * If we're called from heapc_reloc, we are only writing
@@ -2186,7 +2186,7 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
              * HEAP_RECFIRST.
              */
             if (!is_first)
-                F_CLR(&(hdrs.std_hdr), HEAP_RECFIRST);
+                f8_clear(&(&(hdrs.std_hdr))->flags, HEAP_RECFIRST);
         } else {
             /*
              * Figure out how much room is on the page.  If we will
@@ -2251,7 +2251,7 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
 
         if ((ret = __heap_pitem(dbc, (PAGE *)cp->page, indx, size, &hdr_dbt, &t_data)) != 0)
             goto err;
-        F_CLR(&(hdrs.std_hdr), HEAP_RECLAST);
+        f8_clear(&(&(hdrs.std_hdr))->flags, HEAP_RECLAST);
         left -= hdrs.std_hdr.size;
 
         /*
@@ -2525,7 +2525,7 @@ skip_alloc:
         curoff += hdr->std_hdr.size;
 
         /* Find next record piece as long as it exists */
-        if (!F_ISSET((HEAPHDR *)hdr, HEAP_RECLAST)) {
+        if (!f8_isset(((HEAPHDR *)hdr)->flags, HEAP_RECLAST)) {
             rid.pgno = hdr->nextpg;
             rid.indx = hdr->nextindx;
 
@@ -2556,7 +2556,7 @@ skip_alloc:
              * reading the entire record, then what we need should
              * equal what is remaining.
              */
-            if (F_ISSET((HEAPHDR *)hdr, HEAP_RECLAST) && !f_isset((dbt)->flags, DB_DBT_PARTIAL) &&
+            if (f8_isset(((HEAPHDR *)hdr)->flags, HEAP_RECLAST) && !f_isset((dbt)->flags, DB_DBT_PARTIAL) &&
                 (hdr->std_hdr.size != needed)) {
                 __db_errx(env,
                           DB_STR_A("1167", "Incorrect record size in header: %s: rid %lu.%lu",

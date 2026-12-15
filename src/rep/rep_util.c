@@ -207,7 +207,7 @@ int __rep_send_bulk(ENV *env, REP_BULK *bulkp, uint32_t ctlflags)
     /*
      * Set that this buffer is being actively transmitted.
      */
-    FLD_SET(*(bulkp->flagsp), BULK_XMIT);
+    fld_set(&(*(bulkp->flagsp)), BULK_XMIT);
     DB_INIT_DBT(dbt, bulkp->addr, *(bulkp->offp));
     MUTEX_UNLOCK(env, rep->mtx_clientdb);
     VPRINT(env, (env, DB_VERB_REP_MSGS, "send_bulk: Send %d (0x%x) bulk buffer bytes", dbt.size,
@@ -226,7 +226,7 @@ int __rep_send_bulk(ENV *env, REP_BULK *bulkp, uint32_t ctlflags)
      * Ready the buffer for further records.
      */
     *(bulkp->offp) = 0;
-    FLD_CLR(*(bulkp->flagsp), BULK_XMIT);
+    fld_clear(&(*(bulkp->flagsp)), BULK_XMIT);
     return ret;
 }
 

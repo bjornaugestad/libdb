@@ -15,13 +15,13 @@ extern "C" {
 
 #define MAKE_INMEM(D)                                                                              \
     do {                                                                                           \
-        F_SET((D), DB_AM_INMEM);                                                                   \
+        f_set(&((D))->flags, DB_AM_INMEM);                                                                   \
         (void)__memp_set_flags((D)->mpf, DB_MPOOL_NOFILE, 1);                                      \
     } while (0)
 
 #define CLR_INMEM(D)                                                                               \
     do {                                                                                           \
-        F_CLR((D), DB_AM_INMEM);                                                                   \
+        f_clear(&((D))->flags, DB_AM_INMEM);                                                                   \
         (void)__memp_set_flags((D)->mpf, DB_MPOOL_NOFILE, 0);                                      \
     } while (0)
 

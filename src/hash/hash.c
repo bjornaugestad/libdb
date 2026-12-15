@@ -187,7 +187,7 @@ static int __hamc_close(DBC *dbc, db_pgno_t root_pgno,
 
         /* To support dirty reads we must reget the write lock. */
         if (f_isset((dbc->dbp)->flags, DB_AM_READ_UNCOMMITTED) &&
-            F_ISSET((BTREE_CURSOR *)dbc->internal->opd->internal, C_DELETED))
+            f_isset(((BTREE_CURSOR *)dbc->internal->opd->internal)->flags, C_DELETED))
             lock_mode = DB_LOCK_WRITE;
 
         if ((ret = __ham_get_cpage(dbc, lock_mode)) != 0)

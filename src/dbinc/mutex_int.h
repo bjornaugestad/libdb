@@ -188,7 +188,7 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
  */
 #define MUTEX_IS_OWNED(env, mutex)                                                                 \
     (mutex == MUTEX_INVALID || !MUTEX_ON(env) || f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING) ||          \
-     F_ISSET(MUTEXP_SET(env, mutex), DB_MUTEX_LOCKED))
+     f_isset((MUTEXP_SET(env, mutex))->flags, DB_MUTEX_LOCKED))
 
 #ifdef HAVE_MUTEX_HYBRID
 #define MUTEXP_IS_BUSY(mutexp)                                                                     \
@@ -198,7 +198,7 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
     (f_isset((mutexp)->flags, DB_MUTEX_SHARED) ? (atomic_read(&(mutexp)->sharecount)) : (mutexp)->flags)
 #else
 /* Pthread_rwlocks don't have an low-cost 'is it being shared?' predicate. */
-#define MUTEXP_IS_BUSY(mutexp) (F_ISSET((mutexp), DB_MUTEX_LOCKED))
+#define MUTEXP_IS_BUSY(mutexp) (f_isset(((mutexp))->flags, DB_MUTEX_LOCKED))
 #define MUTEXP_BUSY_FIELD(mutexp) ((mutexp)->flags)
 #endif
 

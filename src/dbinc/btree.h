@@ -443,7 +443,7 @@ struct __cursor {
                                &page)) == 0) {                                                     \
             if (__root == root_pgno)                                                               \
                 break;                                                                             \
-            if (f_isset((dbc)->flags, DBC_OPD) || !F_ISSET((dbc)->dbp, DB_AM_SUBDB) ||                      \
+            if (f_isset((dbc)->flags, DBC_OPD) || !f_isset(((dbc)->dbp)->flags, DB_AM_SUBDB) ||                      \
                 (__t->bt_root == __root &&                                                         \
                  (LEVEL(page) == LEAFLEVEL ||                                                      \
                   TYPE(page) == (dbc->dbtype == DB_BTREE ? P_IBTREE : P_IRECNO)) &&                \

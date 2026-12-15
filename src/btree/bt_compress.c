@@ -46,8 +46,8 @@ static int __bamc_start_decompress(DBC *);
  */
 #define CMP_IGET_RETRY(ret, dbc, dbt1, dbt2, flags)                                                \
     do {                                                                                           \
-        DB_ASSERT((dbc)->env, F_ISSET((dbt1), DB_DBT_USERMEM));                                    \
-        DB_ASSERT((dbc)->env, F_ISSET((dbt2), DB_DBT_USERMEM));                                    \
+        DB_ASSERT((dbc)->env, f_isset(((dbt1))->flags, DB_DBT_USERMEM));                                    \
+        DB_ASSERT((dbc)->env, f_isset(((dbt2))->flags, DB_DBT_USERMEM));                                    \
         if (((ret) = __dbc_iget((dbc), (dbt1), (dbt2), (flags))) == DB_BUFFER_SMALL) {             \
             if ((CMP_RESIZE_DBT((ret), (dbc)->env, (dbt1))) != 0)                                  \
                 break;                                                                             \
@@ -70,7 +70,7 @@ static int __bamc_start_decompress(DBC *);
 
 #define CMP_FREE_DBT(env, dbt)                                                                     \
     do {                                                                                           \
-        DB_ASSERT((env), F_ISSET((dbt), DB_DBT_USERMEM));                                          \
+        DB_ASSERT((env), f_isset(((dbt))->flags, DB_DBT_USERMEM));                                          \
         free((dbt)->data);                                                                       \
     } while (0)
 
@@ -734,7 +734,7 @@ err:
         ret = ret_n;
 
     /* No need to relocate this cursor */
-    F_CLR((BTREE_CURSOR *)dbc->internal, C_COMPRESS_MODIFIED);
+    f_clear(&((BTREE_CURSOR *)dbc->internal)->flags, C_COMPRESS_MODIFIED);
 
     return ret;
 }
@@ -2006,13 +2006,13 @@ int __bamc_compress_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     case DB_PREV:
     case DB_PREV_DUP:
     case DB_PREV_NODUP:
-        if (F_ISSET((BTREE_CURSOR *)dbc->internal, C_COMPRESS_MODIFIED) &&
+        if (f_isset(((BTREE_CURSOR *)dbc->internal)->flags, C_COMPRESS_MODIFIED) &&
             (ret = __bamc_compress_relocate(dbc)) != 0)
             return ret;
         tmp_flags = DB_POSITION;
         break;
     default:
-        F_CLR((BTREE_CURSOR *)dbc->internal, C_COMPRESS_MODIFIED);
+        f_clear(&((BTREE_CURSOR *)dbc->internal)->flags, C_COMPRESS_MODIFIED);
         tmp_flags = 0;
         break;
     }
@@ -2179,10 +2179,10 @@ int __bamc_compress_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     DBC *dbc_n;
     int ret, t_ret;
 
-    if (F_ISSET((BTREE_CURSOR *)dbc->internal, C_COMPRESS_MODIFIED)) {
+    if (f_isset(((BTREE_CURSOR *)dbc->internal)->flags, C_COMPRESS_MODIFIED)) {
         if ((flags & DB_OPFLAGS_MASK) == DB_CURRENT && (ret = __bamc_compress_relocate(dbc)) != 0)
             return ret;
-        F_CLR((BTREE_CURSOR *)dbc->internal, C_COMPRESS_MODIFIED);
+        f_clear(&((BTREE_CURSOR *)dbc->internal)->flags, C_COMPRESS_MODIFIED);
     }
 
     if (f_isset((dbc)->flags, DBC_TRANSIENT))
@@ -2261,7 +2261,7 @@ int __bamc_compress_del(DBC *dbc, uint32_t flags __attribute__((unused)))
     int ret, t_ret;
     DBC *dbc_n;
 
-    if (F_ISSET((BTREE_CURSOR *)dbc->internal, C_COMPRESS_MODIFIED) &&
+    if (f_isset(((BTREE_CURSOR *)dbc->internal)->flags, C_COMPRESS_MODIFIED) &&
         (ret = __bamc_compress_relocate(dbc)) != 0)
         return ret;
 
@@ -2327,7 +2327,7 @@ int __bamc_compress_bulk_del(DBC *dbc, DBT *key, uint32_t flags)
     int ret, t_ret;
     DBC *dbc_n;
 
-    F_CLR((BTREE_CURSOR *)dbc->internal, C_COMPRESS_MODIFIED);
+    f_clear(&((BTREE_CURSOR *)dbc->internal)->flags, C_COMPRESS_MODIFIED);
 
     if (f_isset((dbc)->flags, DBC_TRANSIENT))
         dbc_n = dbc;

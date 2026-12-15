@@ -290,19 +290,19 @@ typedef struct _db_page {
  */
 #define P_OVERHEAD(dbp) \
     ((uint16_t)(SIZEOF_PAGE + \
-        (F_ISSET((dbp), DB_AM_ENCRYPT) ? sizeof(PG_CRYPTO) : \
-         F_ISSET((dbp), DB_AM_CHKSUM) ? sizeof(PG_CHKSUM) : 0)))
+        (f_isset((dbp), DB_AM_ENCRYPT) ? sizeof(PG_CRYPTO) : \
+         f_isset((dbp), DB_AM_CHKSUM) ? sizeof(PG_CHKSUM) : 0)))
 
 #define P_INP(dbp, pg) \
     ((db_indx_t *)((uint8_t *)(pg) + P_OVERHEAD(dbp)))
 
 #define P_IV(dbp, pg)                                                                              \
-    (F_ISSET((dbp), DB_AM_ENCRYPT) ? ((uint8_t *)(pg) + SIZEOF_PAGE + SSZA(PG_CRYPTO, iv)) : NULL)
+    (f_isset(((dbp))->flags, DB_AM_ENCRYPT) ? ((uint8_t *)(pg) + SIZEOF_PAGE + SSZA(PG_CRYPTO, iv)) : NULL)
 
 #define P_CHKSUM(dbp, pg)                                                                          \
-    (F_ISSET((dbp), DB_AM_ENCRYPT)                                                                 \
+    (f_isset(((dbp))->flags, DB_AM_ENCRYPT)                                                                 \
          ? ((uint8_t *)(pg) + SIZEOF_PAGE + SSZA(PG_CRYPTO, chksum))                              \
-         : (F_ISSET((dbp), DB_AM_CHKSUM)                                                           \
+         : (f_isset(((dbp))->flags, DB_AM_CHKSUM)                                                           \
                 ? ((uint8_t *)(pg) + SIZEOF_PAGE + SSZA(PG_CHKSUM, chksum))                       \
                 : NULL))
 
@@ -384,11 +384,11 @@ typedef struct __heaphdrsplt {
     u_int16_t unused;   /* 14-15: Padding. */
 } HEAPSPLITHDR;
 
-#define HEAP_HDRSIZE(hdr) (F_ISSET((hdr), HEAP_RECSPLIT) ? sizeof(HEAPSPLITHDR) : sizeof(HEAPHDR))
+#define HEAP_HDRSIZE(hdr) (f8_isset(((hdr))->flags, HEAP_RECSPLIT) ? sizeof(HEAPSPLITHDR) : sizeof(HEAPHDR))
 
 #define HEAPPG_SZ(dbp)                                                                             \
-    (F_ISSET((dbp), DB_AM_ENCRYPT)  ? HEAPPG_SEC                                                   \
-     : F_ISSET((dbp), DB_AM_CHKSUM) ? HEAPPG_CHKSUM                                                \
+    (f_isset(((dbp))->flags, DB_AM_ENCRYPT)  ? HEAPPG_SEC                                                   \
+     : f_isset(((dbp))->flags, DB_AM_CHKSUM) ? HEAPPG_CHKSUM                                                \
                                     : HEAPPG_NORMAL)
 
 /* Each byte in the bitmap describes 4 pages (2 bits per page.) */
@@ -475,8 +475,8 @@ typedef struct _qpage {
 } QPAGE;
 
 #define QPAGE_SZ(dbp)                                                                              \
-    (F_ISSET((dbp), DB_AM_ENCRYPT)  ? QPAGE_SEC                                                    \
-     : F_ISSET((dbp), DB_AM_CHKSUM) ? QPAGE_CHKSUM                                                 \
+    (f_isset(((dbp))->flags, DB_AM_ENCRYPT)  ? QPAGE_SEC                                                    \
+     : f_isset(((dbp))->flags, DB_AM_CHKSUM) ? QPAGE_CHKSUM                                                 \
                                     : QPAGE_NORMAL)
 /*
  * !!!

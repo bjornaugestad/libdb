@@ -171,13 +171,13 @@ extern "C" {
 #undef DB_HTONL_SWAP
 #define DB_HTONL_SWAP(env, p)                                                                      \
     do {                                                                                           \
-        if (F_ISSET((env), ENV_LITTLEENDIAN))                                                      \
+        if (f_isset(((env))->flags, ENV_LITTLEENDIAN))                                                      \
             P_32_SWAP(p);                                                                          \
     } while (0)
 #undef DB_NTOHL_SWAP
 #define DB_NTOHL_SWAP(env, p)                                                                      \
     do {                                                                                           \
-        if (F_ISSET((env), ENV_LITTLEENDIAN))                                                      \
+        if (f_isset(((env))->flags, ENV_LITTLEENDIAN))                                                      \
             P_32_SWAP(p);                                                                          \
     } while (0)
 

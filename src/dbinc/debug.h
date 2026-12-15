@@ -78,7 +78,7 @@ typedef enum { DB_ERROR_NOT_SET = 0, DB_ERROR_SET = 1, DB_ERROR_SYSTEM = 2 } db_
         va_start(__ap, fmt);                                                                       \
         if ((dbenv) == NULL || (dbenv)->db_errfile != NULL ||                                      \
             ((dbenv)->db_errcall == NULL &&                                                        \
-             ((app_call) || F_ISSET((dbenv)->env, ENV_NO_OUTPUT_SET))))                            \
+             ((app_call) || f_isset(((dbenv)->env)->flags, ENV_NO_OUTPUT_SET))))                            \
             __db_errfile(dbenv, error, error_set, fmt, __ap);                                      \
         va_end(__ap);                                                                              \
     }
@@ -174,7 +174,7 @@ typedef enum { DB_ERROR_NOT_SET = 0, DB_ERROR_SET = 1, DB_ERROR_SYSTEM = 2 } db_
         PANIC_CHECK(__env);                                                                        \
         if (__env->test_copy == (val)) {                                                           \
             /* Copy the file. */                                                                   \
-            if (F_ISSET((dbp), DB_AM_OPEN_CALLED) && (dbp)->mpf != NULL)                           \
+            if (f_isset(((dbp))->flags, DB_AM_OPEN_CALLED) && (dbp)->mpf != NULL)                           \
                 (void)__db_sync(dbp);                                                              \
             if ((__ret = __db_testcopy(__env, (dbp), (name))) != 0)                                \
                 (ret) = __env_panic(__env, __ret);                                                 \

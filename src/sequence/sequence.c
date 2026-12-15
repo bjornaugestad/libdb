@@ -36,7 +36,7 @@
 
 #define SEQ_SWAP_IN(env, seq)                                                                      \
     do {                                                                                           \
-        if (!F_ISSET((env), ENV_LITTLEENDIAN)) {                                                   \
+        if (!f_isset(((env))->flags, ENV_LITTLEENDIAN)) {                                                   \
             memcpy(&seq->seq_record, seq->seq_data.data, sizeof(seq->seq_record));                 \
             SEQ_SWAP(&seq->seq_record);                                                            \
         }                                                                                          \
@@ -44,7 +44,7 @@
 
 #define SEQ_SWAP_OUT(env, seq)                                                                     \
     do {                                                                                           \
-        if (!F_ISSET((env), ENV_LITTLEENDIAN)) {                                                   \
+        if (!f_isset(((env))->flags, ENV_LITTLEENDIAN)) {                                                   \
             memcpy(seq->seq_data.data, &seq->seq_record, sizeof(seq->seq_record));                 \
             SEQ_SWAP((DB_SEQ_RECORD *)seq->seq_data.data);                                         \
         }                                                                                          \

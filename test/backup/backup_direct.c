@@ -19,7 +19,7 @@
  *	  __env_get_backup_config (before alloc -> EINVAL branch, then all 4
  *	      config enums READ_COUNT/READ_SLEEP/SIZE/WRITE_DIRECT),
  *	  __env_set_backup_config (all 4 enums, WRITE_DIRECT on and off ->
- *	      F_SET/F_CLR branches, plus __env_backup_alloc first call),
+ *	      f_set()/f_clear() branches, plus __env_backup_alloc first call),
  *	  __env_get_backup_callbacks (before alloc -> EINVAL branch),
  *	  __env_set_backup_callbacks (drives __env_backup_alloc's "already
  *	      allocated" early-return branch), then get again to read them back.
@@ -118,7 +118,7 @@ static void test_config_api(DB_ENV *dbenv)
     CHK0(dbenv->set_backup_config(dbenv, DB_BACKUP_READ_COUNT, 1024));
     CHK0(dbenv->set_backup_config(dbenv, DB_BACKUP_READ_SLEEP, 500));
     CHK0(dbenv->set_backup_config(dbenv, DB_BACKUP_SIZE, 1 << 20));
-    /* WRITE_DIRECT on then off -> both F_SET and F_CLR branches. */
+    /* WRITE_DIRECT on then off -> both f_set() and f_clear() branches. */
     CHK0(dbenv->set_backup_config(dbenv, DB_BACKUP_WRITE_DIRECT, 1));
     CHK0(dbenv->set_backup_config(dbenv, DB_BACKUP_WRITE_DIRECT, 0));
 

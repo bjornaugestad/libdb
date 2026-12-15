@@ -1320,7 +1320,7 @@ int __repmgr_refresh_membership(ENV *env, uint8_t *buf, size_t len)
     db_rep->member_version_gen = membr_vers.gen;
 
     for (i = 0; i < db_rep->site_cnt; i++)
-        F_CLR(SITE_FROM_EID(i), SITE_TOUCHED);
+        f_clear(&(SITE_FROM_EID(i))->flags, SITE_TOUCHED);
 
     for (n = 0; p < &buf[len]; ++n) {
         ret = __repmgr_site_info_unmarshal(env, &site_info, p, (size_t)(&buf[len] - p), &p);
@@ -1337,7 +1337,7 @@ int __repmgr_refresh_membership(ENV *env, uint8_t *buf, size_t len)
         if ((ret = __repmgr_find_site(env, host, port, &eid)) != 0)
             goto err;
         DB_ASSERT(env, IS_VALID_EID(eid));
-        F_SET(SITE_FROM_EID(eid), SITE_TOUCHED);
+        f_set(&(SITE_FROM_EID(eid))->flags, SITE_TOUCHED);
     }
     ret = __rep_set_nsites_int(env, n);
     DB_ASSERT(env, ret == 0);

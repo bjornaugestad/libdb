@@ -122,7 +122,7 @@ extern "C" {
  */
 #define LAST_PANIC_CHECK_BEFORE_IO(env)                                                            \
     PANIC_CHECK(env);                                                                              \
-    if (env != NULL && F_ISSET((env)->dbenv, DB_ENV_NOIO))                                         \
+    if (env != NULL && f_isset(((env)->dbenv)->flags, DB_ENV_NOIO))                                         \
     return (0)                                                                                     \
                                                                                                    \
         /* DB filehandle. */

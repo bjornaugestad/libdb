@@ -260,7 +260,7 @@ static int __bam_root(DBC *dbc, EPG *cp)
             rootent[1].size = BINTERNAL_SIZE(((BINTERNAL *)rootent[1].data)->len);
         }
         ZERO_LSN(log_lsn);
-        opflags = F_ISSET((BTREE_CURSOR *)dbc->internal, C_RECNUM) ? SPL_NRECS : 0;
+        opflags = f_isset(((BTREE_CURSOR *)dbc->internal)->flags, C_RECNUM) ? SPL_NRECS : 0;
         if (dbc->dbtype == DB_RECNO)
             opflags |= SPL_RECNO;
         ret = __bam_split_log(dbp, dbc->txn, &LSN(cp->page), 0, OP_SET(opflags, cp->page), PGNO(lp),

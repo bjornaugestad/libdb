@@ -175,7 +175,7 @@ no_partial:
                                  recno, datap, qp->flags, olddata.size == 0 ? NULL : &olddata)) !=
             0)
             goto err;
-    } else if (!F_ISSET((dbc), DBC_RECOVER))
+    } else if (!f_isset(((dbc))->flags, DBC_RECOVER))
         LSN_NOT_LOGGED(LSN(pagep));
 
     f8_set(&(qp)->flags, QAM_VALID | QAM_SET);
@@ -405,7 +405,7 @@ again:
         page->pgno = pg;
         page->type = P_QAMDATA;
     } else if (waited &&
-               F_ISSET(QAM_GET_RECORD(dbp, page, QAM_RECNO_INDEX(dbp, pg, recno)), QAM_VALID)) {
+               f8_isset((QAM_GET_RECORD(dbp, page, QAM_RECNO_INDEX(dbp, pg, recno)))->flags, QAM_VALID)) {
         /* The record is in use, try again. */
         if ((ret = __qam_fput(dbc, pg, page, dbc->priority)) != 0)
             goto err;

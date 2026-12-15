@@ -196,7 +196,7 @@ int __mutex_free(ENV *env, db_mutex_t *indxp)
      * mutex free list by linking the slot in twice.
      *
      * The reachable path: in a DB_PRIVATE environment every mutex is forced
-     * PROCESS_ONLY (see the LF_SET above), so failchk reclaims a
+     * PROCESS_ONLY (see the flags_set() above), so failchk reclaims a
      * TXN_DETAIL's mvcc_mtx, and __txn_env_refresh's snapshot sweep
      * (txn_region.c:517, same shape at :597) then frees it a second time on
      * env close.  Reproduced as: a child opens the env with DB_FAILCHK and
@@ -211,7 +211,7 @@ int __mutex_free(ENV *env, db_mutex_t *indxp)
      * across its whole walk, so a slot that reads free has already been
      * fully returned to the free list rather than being mid-free.
      */
-    if (!F_ISSET(MUTEXP_SET(env, *indxp), DB_MUTEX_ALLOCATED)) {
+    if (!f_isset((MUTEXP_SET(env, *indxp))->flags, DB_MUTEX_ALLOCATED)) {
         *indxp = MUTEX_INVALID;
         return 0;
     }

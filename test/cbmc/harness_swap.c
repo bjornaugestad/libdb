@@ -31,7 +31,7 @@ typedef uint16_t u_int16_t;
 typedef uint32_t uint32_t;
 typedef uint64_t u_int64_t;
 
-/* Guard out the F_ISSET / ENV-dependent macros we do not test here; the
+/* Guard out the f_isset() / ENV-dependent macros we do not test here; the
  * swap primitives above them do not use ENV. We only include the primitive
  * block by defining out the extern "C" C++ guard is irrelevant in C. */
 #include "../../src/dbinc/db_swap.h"

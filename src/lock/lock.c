@@ -913,7 +913,7 @@ static int __lock_si_wconflict(ENV *env, DB_LOCKTAB *lt __attribute__((unused)),
              */
             if (si_txn_lock)
                 TXN_SYSTEM_LOCK(env);
-            if (F_ISSET(LOCK_OWNER(env, sireadlp), TXN_DTL_WCONF) &&
+            if (f_isset((LOCK_OWNER(env, sireadlp))->flags, TXN_DTL_WCONF) &&
                 TXN_SI_PAST_CHECK(LOCK_OWNER(env, sireadlp)))
                 ret = DB_SNAPSHOT_UNSAFE;
             else {
@@ -924,14 +924,14 @@ static int __lock_si_wconflict(ENV *env, DB_LOCKTAB *lt __attribute__((unused)),
                  * pivot check left.
                  */
                 if (TXN_SI_PAST_CHECK(LOCK_OWNER(env, sireadlp)) ||
-                    !F_ISSET(LOCK_OWNER(env, sireadlp), TXN_DTL_WCONF)) {
-                    if (F_ISSET(LOCKER_TD(env, sh_locker), TXN_DTL_RCONF))
+                    !f_isset((LOCK_OWNER(env, sireadlp))->flags, TXN_DTL_WCONF)) {
+                    if (f_isset((LOCKER_TD(env, sh_locker))->flags, TXN_DTL_RCONF))
                         ret = DB_SNAPSHOT_UNSAFE;
                     else
-                        F_SET(LOCKER_TD(env, sh_locker), TXN_DTL_WCONF);
+                        f_set(&(LOCKER_TD(env, sh_locker))->flags, TXN_DTL_WCONF);
                 }
                 if (ret == 0)
-                    F_SET(LOCK_OWNER(env, sireadlp), TXN_DTL_RCONF);
+                    f_set(&(LOCK_OWNER(env, sireadlp))->flags, TXN_DTL_RCONF);
             }
             if (si_txn_lock)
                 TXN_SYSTEM_UNLOCK(env);
@@ -1114,7 +1114,7 @@ int __lock_get_internal(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t flags, co
      * the consistent lock order (lock outer, txn inner).
      */
     txn_split = TXN_ON(env) &&
-                F_ISSET((DB_TXNREGION *)env->tx_handle->reginfo.primary, TXN_REGION_LATCHSPLIT);
+                f_isset(((DB_TXNREGION *)env->tx_handle->reginfo.primary)->flags, TXN_REGION_LATCHSPLIT);
     si_txn_lock = TXN_ON(env) && (region->part_t_size != 1 || txn_split);
     if (safe_si && TXN_ON(env) && region->part_t_size == 1 && !txn_split) {
         /*

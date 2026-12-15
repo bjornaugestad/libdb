@@ -1923,7 +1923,7 @@ out:
  *	LAST_PANIC_CHECK_BEFORE_IO (src/dbinc/os.h:105) expands to
  *
  *		PANIC_CHECK(env);
- *		if (env != NULL && F_ISSET((env)->dbenv, DB_ENV_NOFLUSH))
+ *		if (env != NULL && f_isset(((env)->dbenv)->flags, DB_ENV_NOFLUSH))
  *			return (0)
  *
  *	-- an unconditional early `return (0)` sitting inside __os_physwrite's
