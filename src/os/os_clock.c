@@ -9,6 +9,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include <time.h>
 
 #ifdef HAVE_DST
 #include "sim_os.h" /* DST clock-skew hook (--enable-dst only). */
@@ -17,34 +18,18 @@
 /*
  *	Return the current time-of-day clock in seconds and nanoseconds.
  */
-void __os_gettime(ENV *env, struct timespec *tp, int monotonic)
+void __os_gettime(ENV *env, struct timespec *tp,
+    int monotonic __attribute__((unused)))
 {
-    const char *sc;
     int ret;
 
-#if defined(HAVE_CLOCK_GETTIME)
-#if defined(HAVE_CLOCK_MONOTONIC)
-    if (monotonic)
-        RETRY_CHK((clock_gettime(CLOCK_MONOTONIC, (struct timespec *)tp)), ret);
-    else
-#endif
-        RETRY_CHK((clock_gettime(CLOCK_REALTIME, (struct timespec *)tp)), ret);
+    RETRY_CHK(clock_gettime(CLOCK_REALTIME, tp), ret);
     if (ret != 0) {
-        sc = "clock_gettime";
-        goto err;
-    }
-#else
-    struct timeval v;
-
-    RETRY_CHK((gettimeofday(&v, NULL)), ret);
-    if (ret != 0) {
-        sc = "gettimeofday";
-        goto err;
+        __db_syserr(env, ret, "%s", "clock_gettime");
+        (void)__env_panic(env, __os_posix_err(ret));
+        return;
     }
 
-    tp->tv_sec = v.tv_sec;
-    tp->tv_nsec = v.tv_usec * NS_PER_US;
-#endif
 #ifdef HAVE_DST
     /*
      * DST clock-skew / time-jump fault: when a sim armed the knob, apply
@@ -57,9 +42,4 @@ void __os_gettime(ENV *env, struct timespec *tp, int monotonic)
      */
     __db_sim_clock_hook(tp, monotonic);
 #endif
-    return;
-
-err:
-    __db_syserr(env, ret, "%s", sc);
-    (void)__env_panic(env, __os_posix_err(ret));
 }
