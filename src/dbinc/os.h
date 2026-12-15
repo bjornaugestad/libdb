@@ -168,6 +168,16 @@ struct __fh_t {
     uint8_t flags;
 };
 
+static inline uint8_t fh_isset_flags(const DB_FH *fh, uint8_t mask)
+{
+    return fh->flags & mask;
+}
+
+static inline void fh_set_flags(DB_FH *fh, uint8_t mask)
+{
+    fh->flags |= mask;
+}
+
 /* Standard buffer size for ctime/ctime_r function calls. */
 #define CTIME_BUFLEN 26
 

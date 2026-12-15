@@ -21,7 +21,7 @@ int __os_seek(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, off_t relat
 
     dbenv = env == NULL ? NULL : env->dbenv;
 
-    DB_ASSERT(env, f8_isset((fhp)->flags, DB_FH_OPENED) && fhp->fd != -1);
+    DB_ASSERT(env, fh_isset_flags(fhp, DB_FH_OPENED) && fhp->fd != -1);
 
 #if defined(HAVE_STATISTICS)
     ++fhp->seek_count;

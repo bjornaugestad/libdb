@@ -21,7 +21,7 @@ int __os_fdlock(ENV *env, DB_FH *fhp, off_t offset, int acquire, int nowait)
 
     dbenv = env == NULL ? NULL : env->dbenv;
 
-    DB_ASSERT(env, f8_isset((fhp)->flags, DB_FH_OPENED) && fhp->fd != -1);
+    DB_ASSERT(env, fh_isset_flags(fhp, DB_FH_OPENED) && fhp->fd != -1);
 
     if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0138", "fileops: flock %s %s offset %lu", "%s %s %lu"), fhp->name,
