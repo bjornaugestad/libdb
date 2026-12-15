@@ -240,9 +240,6 @@ typedef volatile unsigned char tsl_t;
 /*
  * Mutex destruction defaults to a no-op.
  */
-#ifndef MUTEX_DESTROY
-#define MUTEX_DESTROY(x)
-#endif
 
 /*
  * Mutex pause defaults to a no-op.

@@ -568,7 +568,6 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
  */
 int __db_tas_mutex_destroy(ENV *env, db_mutex_t mutex)
 {
-    DB_MUTEX *mutexp;
 #ifdef HAVE_MUTEX_HYBRID
     int ret;
 #endif
@@ -576,9 +575,7 @@ int __db_tas_mutex_destroy(ENV *env, db_mutex_t mutex)
     if (!MUTEX_ON(env))
         return 0;
 
-    mutexp = MUTEXP_SET(env, mutex);
 
-    MUTEX_DESTROY(&mutexp->tas);
 
 #ifdef HAVE_MUTEX_HYBRID
     if ((ret = __db_pthread_mutex_destroy(env, mutex)) != 0)
