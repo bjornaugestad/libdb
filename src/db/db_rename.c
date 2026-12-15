@@ -266,7 +266,7 @@ int __db_rename_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
     DB_TEST_RECOVERY_LABEL
 err:
     if (!f_isset(dbp->flags, DB_AM_INMEM) && real_name != NULL)
-        __os_free(env, real_name);
+        __os_free(real_name);
 
     return ret;
 }

@@ -410,7 +410,7 @@ static int __memp_pgwrite_finish(MEMP_PGW *c, int did_io, int io_ret)
     }
 
     if (c->buf != NULL && c->buf != bhp->buf)
-        __os_free(env, c->buf);
+        __os_free(c->buf);
 
     /*
      * Update the hash bucket statistics, reset the flags.  On success the

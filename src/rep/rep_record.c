@@ -1450,7 +1450,7 @@ int __rep_process_txn(ENV *env, DBT *rec)
             if ((ret = __txn_regop_read(env, rec->data, &txn_args)) != 0)
                 return ret;
             if (txn_args->opcode != TXN_COMMIT) {
-                __os_free(env, txn_args);
+                __os_free(txn_args);
                 return 0;
             }
             prev_lsn = txn_args->prev_lsn;
@@ -1459,7 +1459,7 @@ int __rep_process_txn(ENV *env, DBT *rec)
             if ((ret = __txn_regop_42_read(env, rec->data, &txn42_args)) != 0)
                 return ret;
             if (txn42_args->opcode != TXN_COMMIT) {
-                __os_free(env, txn42_args);
+                __os_free(txn42_args);
                 return 0;
             }
             prev_lsn = txn42_args->prev_lsn;
@@ -1526,13 +1526,13 @@ err:
 
 err1:
     if (txn_args != NULL)
-        __os_free(env, txn_args);
+        __os_free(txn_args);
     if (txn42_args != NULL)
-        __os_free(env, txn42_args);
+        __os_free(txn42_args);
     if (prep_args != NULL)
-        __os_free(env, prep_args);
+        __os_free(prep_args);
     if (lc.array != NULL)
-        __os_free(env, lc.array);
+        __os_free(lc.array);
 
     if (logc != NULL && (t_ret = __logc_close(logc)) != 0 && ret == 0)
         ret = t_ret;
@@ -1582,7 +1582,7 @@ static int __rep_collect_txn(ENV *env, DB_LSN *lsnp, LSN_COLLECTION *lc)
                 goto err;
             c_lsn = argp->c_lsn;
             *lsnp = argp->prev_lsn;
-            __os_free(env, argp);
+            __os_free(argp);
             ret = __rep_collect_txn(env, &c_lsn, lc);
         } else {
             if (lc->nalloc < lc->nlsns + 1) {
@@ -1712,7 +1712,7 @@ static int __rep_do_ckp(ENV *env, DBT *rec, __rep_control_args *rp)
     if ((ret = __txn_ckp_read(env, rec->data, &ckp_args)) != 0)
         return ret;
     ckp_lsn = ckp_args->ckp_lsn;
-    __os_free(env, ckp_args);
+    __os_free(ckp_args);
 
     rep = env->rep_handle->region;
 

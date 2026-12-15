@@ -40,6 +40,6 @@ int __repmgr_member_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op __at
     ret = 0;
 
     if (argp != NULL)
-        __os_free(env, argp);
+        __os_free(argp);
     return ret;
 }

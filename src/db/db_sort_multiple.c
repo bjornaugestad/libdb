@@ -252,7 +252,7 @@ pop:
 
 error:
     if (stack != stackbuf)
-        __os_free(env, stack);
+        __os_free(stack);
 
     return ret;
 }

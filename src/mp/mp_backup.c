@@ -82,7 +82,7 @@ int __memp_backup_open(ENV *env, DB_MPOOLFILE *mpf, const char *dbfile, const ch
 #endif
 err:
     if (path != NULL)
-        __os_free(env, path);
+        __os_free(path);
     if (ret != 0) {
         if (*fpp != NULL)
             (void)__os_closehandle(env, *fpp);
@@ -191,7 +191,7 @@ int __memp_backup_mpf(ENV *env, DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip, db_pgno_t
             high_pgno = pgno + (db_pgno_t)(nr / mfp->pagesize);
     }
     DB_ASSERT(env, ret == 0);
-    __os_free(env, buf);
+    __os_free(buf);
 
 #ifndef HAVE_ATOMICFILEREAD
     if (ip != NULL)

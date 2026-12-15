@@ -83,7 +83,7 @@ int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t sav
             if ((ret = __txn_ckp_read(env, mylog.data, &ckp_args)) != 0)
                 goto out;
             lsn = ckp_args->last_ckp;
-            __os_free(env, ckp_args);
+            __os_free(ckp_args);
             MUTEX_LOCK(env, rep->mtx_clientdb);
             lp->prev_ckp = lsn;
             MUTEX_UNLOCK(env, rep->mtx_clientdb);
@@ -466,12 +466,12 @@ int __rep_dorecovery(ENV *env, DB_LSN *lsnp, DB_LSN *trunclsnp)
                 if ((ret = __txn_regop_read(env, mylog.data, &txnrec)) != 0)
                     goto err;
                 opcode = txnrec->opcode;
-                __os_free(env, txnrec);
+                __os_free(txnrec);
             } else {
                 if ((ret = __txn_regop_42_read(env, mylog.data, &txn42rec)) != 0)
                     goto err;
                 opcode = txn42rec->opcode;
-                __os_free(env, txn42rec);
+                __os_free(txn42rec);
             }
             if (opcode != TXN_ABORT) {
                 rollback = 1;

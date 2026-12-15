@@ -260,9 +260,9 @@ int __db_remove_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
 
 err:
     if (!f_isset(dbp->flags, DB_AM_INMEM) && real_name != NULL)
-        __os_free(env, real_name);
+        __os_free(real_name);
     if (tmpname != NULL)
-        __os_free(env, tmpname);
+        __os_free(tmpname);
 
     return ret;
 }
@@ -439,7 +439,7 @@ static int __db_dbtxn_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const cha
 err:
     DB_TEST_RECOVERY_LABEL
     if (tmpname != NULL)
-        __os_free(env, tmpname);
+        __os_free(tmpname);
 
     return ret;
 }

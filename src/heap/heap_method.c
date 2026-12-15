@@ -43,7 +43,7 @@ int __heap_db_close(DB *dbp)
     if ((h = dbp->heap_internal) == NULL)
         return 0;
 
-    __os_free(dbp->env, h);
+    __os_free(h);
     dbp->heap_internal = NULL;
 
     return 0;

@@ -53,7 +53,7 @@ int __ham_db_close(DB *dbp)
 {
     if (dbp->h_internal == NULL)
         return 0;
-    __os_free(dbp->env, dbp->h_internal);
+    __os_free(dbp->h_internal);
     dbp->h_internal = NULL;
     return 0;
 }

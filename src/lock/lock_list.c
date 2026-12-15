@@ -195,7 +195,7 @@ not_ilock:
         }
     }
 
-    __os_free(env, list_dbt->data);
+    __os_free(list_dbt->data);
 
     list_dbt->data = data;
     list_dbt->size = size;
@@ -263,7 +263,7 @@ int __lock_get_list(ENV *env, DB_LOCKER *locker, uint32_t flags, db_lockmode_t l
 err:
     LOCK_SYSTEM_UNLOCK(lt, region);
     if (data != NULL)
-        __os_free(env, data);
+        __os_free(data);
     return ret;
 }
 

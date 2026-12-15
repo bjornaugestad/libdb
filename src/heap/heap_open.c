@@ -276,7 +276,7 @@ int __heap_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const 
 
 err:
     if (buf != NULL)
-        __os_free(env, buf);
+        __os_free(buf);
     return ret;
 }
 

@@ -205,29 +205,29 @@ int __db_join(DB *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
 err:
     if (jc != NULL) {
         if (jc->j_curslist != NULL)
-            __os_free(env, jc->j_curslist);
+            __os_free(jc->j_curslist);
         if (jc->j_workcurs != NULL) {
             if (jc->j_workcurs[0] != NULL)
                 (void)__dbc_close(jc->j_workcurs[0]);
-            __os_free(env, jc->j_workcurs);
+            __os_free(jc->j_workcurs);
         }
         if (jc->j_fdupcurs != NULL)
-            __os_free(env, jc->j_fdupcurs);
+            __os_free(jc->j_fdupcurs);
         if (jc->j_exhausted != NULL)
-            __os_free(env, jc->j_exhausted);
+            __os_free(jc->j_exhausted);
         /*
          * j_key.data (malloc'd above) and j_rdata.data (DB_DBT_REALLOC)
          * are freed on the normal close path; free them here too or an
          * allocation failure after j_key.data was set leaks them.
          */
         if (jc->j_key.data != NULL)
-            __os_free(env, jc->j_key.data);
+            __os_free(jc->j_key.data);
         if (jc->j_rdata.data != NULL)
             __os_ufree(env, jc->j_rdata.data);
-        __os_free(env, jc);
+        __os_free(jc);
     }
     if (dbc != NULL)
-        __os_free(env, dbc);
+        __os_free(dbc);
     return ret;
 }
 
@@ -706,15 +706,15 @@ int __db_join_close(DBC *dbc)
             ret = t_ret;
     }
 
-    __os_free(env, jc->j_exhausted);
-    __os_free(env, jc->j_curslist);
-    __os_free(env, jc->j_workcurs);
-    __os_free(env, jc->j_fdupcurs);
-    __os_free(env, jc->j_key.data);
+    __os_free(jc->j_exhausted);
+    __os_free(jc->j_curslist);
+    __os_free(jc->j_workcurs);
+    __os_free(jc->j_fdupcurs);
+    __os_free(jc->j_key.data);
     if (jc->j_rdata.data != NULL)
         __os_ufree(env, jc->j_rdata.data);
-    __os_free(env, jc);
-    __os_free(env, dbc);
+    __os_free(jc);
+    __os_free(dbc);
 
     return ret;
 }

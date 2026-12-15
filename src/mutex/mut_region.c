@@ -100,7 +100,7 @@ err:
     if (mtxmgr->reginfo.addr != NULL)
         (void)__env_region_detach(env, &mtxmgr->reginfo, 0);
 
-    __os_free(env, mtxmgr);
+    __os_free(mtxmgr);
     return ret;
 }
 
@@ -259,7 +259,7 @@ int __mutex_env_refresh(ENV *env)
     /* Detach from the region. */
     ret = __env_region_detach(env, reginfo, 0);
 
-    __os_free(env, mtxmgr);
+    __os_free(mtxmgr);
 
     env->mutex_handle = NULL;
 

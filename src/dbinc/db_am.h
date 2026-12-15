@@ -345,7 +345,7 @@ static inline int rec_open_cursor(struct rec_state *s,
 static inline int rec_close(ENV *env, void *argp, DBC *dbc, int ret)
 {
     if (argp != NULL)
-        __os_free(env, argp);
+        __os_free(argp);
 
     if (dbc != NULL) {
         int rc = __dbc_close(dbc);

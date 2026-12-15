@@ -187,7 +187,7 @@ err:
     if (fhp != NULL && (t_ret = __os_closehandle(env, fhp)) != 0 && ret == 0)
         ret = t_ret;
     if (real_name != NULL)
-        __os_free(env, real_name);
+        __os_free(real_name);
 
     return ret;
 }

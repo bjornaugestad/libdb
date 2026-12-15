@@ -828,7 +828,7 @@ done:
 
 err:
     if (list != NULL)
-        __os_free(env, list);
+        __os_free(list);
     if (meta != NULL &&
         (t_ret = __memp_fput(mpf, dbc->thread_info, (PAGE *)meta, dbc->priority)) != 0 && ret == 0)
         ret = t_ret;
@@ -944,7 +944,7 @@ again:
 
 err:
     if (plist != NULL)
-        __os_free(dbp->env, plist);
+        __os_free(plist);
 
     /* We need to put the page on error. */
     if (h != NULL)

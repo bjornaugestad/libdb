@@ -108,6 +108,6 @@ int __db_zero_extend(ENV *env, DB_FH *fhp, db_pgno_t pgno, db_pgno_t last_pgno, 
         }
 
 err:
-    __os_free(env, buf);
+    __os_free(buf);
     return ret;
 }

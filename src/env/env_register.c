@@ -184,7 +184,7 @@ err:
     }
 
     if (pp != NULL)
-        __os_free(env, pp);
+        __os_free(pp);
 
     return ret;
 }
@@ -347,7 +347,7 @@ kill_all: /*
             if (flags_isset(flags, DB_FAILCHK_ISALIVE)) {
                 DB_GLOBAL(num_active_pids) = 0;
                 DB_GLOBAL(size_active_pids) = 0;
-                __os_free(env, DB_GLOBAL(active_pids));
+                __os_free(DB_GLOBAL(active_pids));
             }
 
             /* Detach from environment and deregister thread. */
@@ -613,7 +613,7 @@ static int __envreg_create_active_pid(ENV *env, char *my_pid)
                 if (DB_GLOBAL(active_pids)) {
                     memcpy(tmparray, DB_GLOBAL(active_pids),
                            DB_GLOBAL(num_active_pids) * sizeof(pid_t));
-                    __os_free(env, DB_GLOBAL(active_pids));
+                    __os_free(DB_GLOBAL(active_pids));
                 }
 
                 DB_GLOBAL(active_pids) = tmparray;

@@ -56,7 +56,7 @@ err:
         (void)__env_region_detach(env, &mgr->reginfo, 0);
 
     (void)__mutex_free(env, &mgr->mutex);
-    __os_free(env, mgr);
+    __os_free(mgr);
     return ret;
 }
 
@@ -334,7 +334,7 @@ int __txn_env_refresh(ENV *env)
     if ((t_ret = __env_region_detach(env, reginfo, 0)) != 0 && ret == 0)
         ret = t_ret;
 
-    __os_free(env, mgr);
+    __os_free(mgr);
 
     env->tx_handle = NULL;
     return ret;

@@ -107,10 +107,10 @@ do_unlink:
 
 out:
     if (real_name != NULL)
-        __os_free(env, real_name);
+        __os_free(real_name);
 
     if (argp != NULL)
-        __os_free(env, argp);
+        __os_free(argp);
     return ret;
 }
 
@@ -164,10 +164,10 @@ do_unlink:
 
 out:
     if (real_name != NULL)
-        __os_free(env, real_name);
+        __os_free(real_name);
 
     if (argp != NULL)
-        __os_free(env, argp);
+        __os_free(argp);
     return ret;
 }
 
@@ -197,9 +197,9 @@ int __fop_remove_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     *lsnp = argp->prev_lsn;
 out:
     if (real_name != NULL)
-        __os_free(env, real_name);
+        __os_free(real_name);
     if (argp != NULL)
-        __os_free(env, argp);
+        __os_free(argp);
     return ret;
 }
 
@@ -229,7 +229,7 @@ int __fop_write_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     if (ret == 0)
         *lsnp = argp->prev_lsn;
     if (argp != NULL)
-        __os_free(env, argp);
+        __os_free(argp);
     return ret;
 }
 
@@ -257,7 +257,7 @@ int __fop_write_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
     if (ret == 0)
         *lsnp = argp->prev_lsn;
     if (argp != NULL)
-        __os_free(env, argp);
+        __os_free(argp);
     return ret;
 }
 
@@ -370,14 +370,14 @@ done:
     *lsnp = argp->prev_lsn;
 out:
     if (real_new != NULL)
-        __os_free(env, real_new);
+        __os_free(real_new);
     if (real_old != NULL)
-        __os_free(env, real_old);
+        __os_free(real_old);
     if (fhp != NULL)
         (void)__os_closehandle(env, fhp);
 
     if (argp != NULL)
-        __os_free(env, argp);
+        __os_free(argp);
     return ret;
 }
 /*
@@ -476,14 +476,14 @@ done:
     *lsnp = argp->prev_lsn;
 out:
     if (real_new != NULL)
-        __os_free(env, real_new);
+        __os_free(real_new);
     if (real_old != NULL)
-        __os_free(env, real_old);
+        __os_free(real_old);
     if (fhp != NULL)
         (void)__os_closehandle(env, fhp);
 
     if (argp != NULL)
-        __os_free(env, argp);
+        __os_free(argp);
     return ret;
 }
 
@@ -579,10 +579,10 @@ done:
 
 out:
     if (real_name != NULL)
-        __os_free(env, real_name);
+        __os_free(real_name);
     if (fhp != NULL)
         (void)__os_closehandle(env, fhp);
     if (argp != NULL)
-        __os_free(env, argp);
+        __os_free(argp);
     return ret;
 }

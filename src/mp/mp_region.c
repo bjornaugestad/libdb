@@ -183,11 +183,11 @@ err:
         for (i = 0; i < dbenv->mp_ncache; ++i)
             if (dbmp->reginfo[i].id != INVALID_REGION_ID)
                 (void)__env_region_detach(env, &dbmp->reginfo[i], 0);
-        __os_free(env, dbmp->reginfo);
+        __os_free(dbmp->reginfo);
     }
 
     (void)__mutex_free(env, &dbmp->mutex);
-    __os_free(env, dbmp);
+    __os_free(dbmp);
     return ret;
 }
 
@@ -529,10 +529,10 @@ not_priv:
 
     /* Discard DB_MPREGs. */
     if (dbmp->pg_inout != NULL)
-        __os_free(env, dbmp->pg_inout);
+        __os_free(dbmp->pg_inout);
     while ((mpreg = LIST_FIRST(&dbmp->dbregq)) != NULL) {
         LIST_REMOVE(mpreg, q);
-        __os_free(env, mpreg);
+        __os_free(mpreg);
     }
 
     /* Discard the DB_MPOOL thread mutex. */
@@ -568,8 +568,8 @@ not_priv:
     }
 
     /* Discard DB_MPOOL. */
-    __os_free(env, dbmp->reginfo);
-    __os_free(env, dbmp);
+    __os_free(dbmp->reginfo);
+    __os_free(dbmp);
 
     env->mp_handle = NULL;
     return ret;

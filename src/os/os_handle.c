@@ -166,8 +166,8 @@ int __os_closehandle(ENV *env, DB_FH *fhp)
         (void)__os_unlink(env, fhp->name, 0);
 
     if (fhp->name != NULL)
-        __os_free(env, fhp->name);
-    __os_free(env, fhp);
+        __os_free(fhp->name);
+    __os_free(fhp);
 
     return ret;
 }

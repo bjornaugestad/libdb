@@ -177,11 +177,11 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
     /* Build an array of the file names. */
     for (n = 0; fnum > 0; --fnum) {
         if ((ret = __log_name(dblp, fnum, &name, NULL, 0)) != 0) {
-            __os_free(env, name);
+            __os_free(name);
             goto err;
         }
         if (__os_exists(env, name, NULL) != 0) {
-            __os_free(env, name);
+            __os_free(name);
             name = NULL;
             if (flags_isset(flags, DB_ARCH_LOG) && fnum == stable_lsn.file)
                 continue;
@@ -197,11 +197,11 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
         if (pref != NULL) {
             if ((ret = __absname(env, pref, name, &array[n])) != 0)
                 goto err;
-            __os_free(env, name);
+            __os_free(name);
         } else if ((p = __db_rpath(name)) != NULL) {
             if ((ret = __os_strdup(env, p + 1, &array[n])) != 0)
                 goto err;
-            __os_free(env, name);
+            __os_free(name);
         } else
             array[n] = name;
 
@@ -227,11 +227,11 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
 err:
         if (array != NULL) {
             for (arrayp = array; *arrayp != NULL; ++arrayp)
-                __os_free(env, *arrayp);
-            __os_free(env, array);
+                __os_free(*arrayp);
+            __os_free(array);
         }
         if (name != NULL)
-            __os_free(env, name);
+            __os_free(name);
     }
     if (handle_check && (t_ret = __archive_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
@@ -286,11 +286,11 @@ int __log_get_stable_lsn(ENV *env, DB_LSN *stable_lsn, int group_wide)
         if (stable_lsn->file < lp->s_lsn.file ||
             (stable_lsn->file == lp->s_lsn.file && stable_lsn->offset < lp->s_lsn.offset)) {
             *stable_lsn = ckp_args->ckp_lsn;
-            __os_free(env, ckp_args);
+            __os_free(ckp_args);
             break;
         }
         *stable_lsn = ckp_args->last_ckp;
-        __os_free(env, ckp_args);
+        __os_free(ckp_args);
     }
     if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
         ret = t_ret;
@@ -399,10 +399,10 @@ static int __build_data(ENV *env, char *pref, char ***listp)
             }
 q_err:
             if (list != NULL)
-                __os_free(env, list);
+                __os_free(list);
         }
 free_continue:
-        __os_free(env, argp);
+        __os_free(argp);
         if (ret != 0)
             break;
     }
@@ -438,7 +438,7 @@ free_continue:
             array[nxt] = NULL;
         }
         for (++nxt; nxt < n && strcmp(array[last], array[nxt]) == 0; ++nxt) {
-            __os_free(env, array[nxt]);
+            __os_free(array[nxt]);
             array[nxt] = NULL;
         }
 
@@ -448,23 +448,23 @@ free_continue:
 
         /* If the file doesn't exist, ignore it. */
         if (__os_exists(env, real_name, NULL) != 0) {
-            __os_free(env, real_name);
-            __os_free(env, array[last]);
+            __os_free(real_name);
+            __os_free(array[last]);
             array[last] = NULL;
             continue;
         }
 
         /* Rework the name as requested by the user. */
-        __os_free(env, array[last]);
+        __os_free(array[last]);
         array[last] = NULL;
         if (pref != NULL) {
             ret = __absname(env, pref, real_name, &array[last]);
-            __os_free(env, real_name);
+            __os_free(real_name);
             if (ret != 0)
                 goto err2;
         } else if ((p = __db_rpath(real_name)) != NULL) {
             ret = __os_strdup(env, p + 1, &array[last]);
-            __os_free(env, real_name);
+            __os_free(real_name);
             if (ret != 0)
                 goto err2;
         } else
@@ -489,14 +489,14 @@ err2: /*
      */
     if (array != NULL)
         for (; nxt < n; ++nxt)
-            __os_free(env, array[nxt]);
+            __os_free(array[nxt]);
     /* FALLTHROUGH */
 
 err1:
     if (array != NULL) {
         for (arrayp = array; *arrayp != NULL; ++arrayp)
-            __os_free(env, *arrayp);
-        __os_free(env, array);
+            __os_free(*arrayp);
+        __os_free(array);
     }
     return ret;
 }
@@ -558,13 +558,13 @@ static int __usermem(ENV *env, char ***listp)
         *arrayp = strp;
         strp += len + 1;
 
-        __os_free(env, *orig);
+        __os_free(*orig);
     }
 
     /* NULL-terminate the list. */
     *arrayp = NULL;
 
-    __os_free(env, *listp);
+    __os_free(*listp);
     *listp = array;
 
     return 0;

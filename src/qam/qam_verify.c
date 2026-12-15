@@ -139,7 +139,7 @@ int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint
         goto err;
     if ((ret = __os_dirlist(env, buf, 0, &names, &count)) != 0)
         goto err;
-    __os_free(env, buf);
+    __os_free(buf);
     buf = NULL;
 
     /* In-memory dbs cannot have extents. */
@@ -175,9 +175,9 @@ err:
     if (names != NULL)
         __os_dirfree(env, names, count);
     if (buf != NULL)
-        __os_free(env, buf);
+        __os_free(buf);
     if (ret != 0 && extents != NULL)
-        __os_free(env, extents);
+        __os_free(extents);
     if (flags_isset(flags, DB_SALVAGE) && (t_ret = __db_salvage_markdone(vdp, pgno)) != 0 && ret == 0)
         ret = t_ret;
     return ret == 0 && isbad == 1 ? DB_VERIFY_BAD : ret;

@@ -162,13 +162,13 @@ done:
 
 err:
     if (pgno_cur != NULL)
-        __os_free(dbp->env, pgno_cur);
+        __os_free(pgno_cur);
     if (pgno_next != NULL)
-        __os_free(dbp->env, pgno_next);
+        __os_free(pgno_next);
     if (ipage != NULL)
-        __os_free(dbp->env, ipage);
+        __os_free(ipage);
     if (page != NULL)
-        __os_free(dbp->env, page);
+        __os_free(page);
 
     return ret;
 }
@@ -298,7 +298,7 @@ static int __db_up_ovref(DB *dbp, DB_FH *fhp, db_pgno_t pgno)
     PUT_PAGE(dbp, fhp, pgno, page);
 
 err:
-    __os_free(dbp->env, page);
+    __os_free(page);
 
     return ret;
 }

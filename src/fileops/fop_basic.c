@@ -94,7 +94,7 @@ err:
     if (fhpp == &fhp && fhp != NULL)
         (void)__os_closehandle(env, fhp);
     if (real_name != NULL)
-        __os_free(env, real_name);
+        __os_free(real_name);
     return ret;
 }
 
@@ -136,7 +136,7 @@ int __fop_remove(ENV *env, DB_TXN *txn, uint8_t *fileid, const char *name, const
 
 err:
     if (real_name != NULL)
-        __os_free(env, real_name);
+        __os_free(real_name);
     return ret;
 }
 
@@ -207,7 +207,7 @@ err:
         ret = t_ret;
 
     if (real_name != NULL)
-        __os_free(env, real_name);
+        __os_free(real_name);
     return ret;
 }
 
@@ -256,8 +256,8 @@ int __fop_rename(ENV *env, DB_TXN *txn, const char *oldname, const char *newname
 
 err:
     if (o != NULL)
-        __os_free(env, o);
+        __os_free(o);
     if (n != NULL)
-        __os_free(env, n);
+        __os_free(n);
     return ret;
 }

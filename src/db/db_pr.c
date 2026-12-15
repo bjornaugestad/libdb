@@ -1144,7 +1144,7 @@ err:
     if ((t_ret = __dbc_close(dbcp)) != 0 && ret == 0)
         ret = t_ret;
     if (data.data != NULL)
-        __os_free(env, data.data);
+        __os_free(data.data);
 
     return ret;
 }
@@ -1608,7 +1608,7 @@ err:
     if (using_vdp && (t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
         ret = t_ret;
     if (buf != NULL)
-        __os_free(env, buf);
+        __os_free(buf);
 
     return ret;
 }

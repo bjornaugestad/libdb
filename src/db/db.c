@@ -709,7 +709,7 @@ int __db_close(DB *dbp, DB_TXN *txn, uint32_t flags)
 
     /* Free the database handle. */
     memset(dbp, CLEAR_BYTE, sizeof(*dbp));
-    __os_free(env, dbp);
+    __os_free(dbp);
 
     return ret;
 }
@@ -781,7 +781,7 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
         tmp = LIST_NEXT(f_info, f_links);
         LIST_REMOVE(f_info, f_links);
         f_info->dbp->s_foreign = NULL;
-        __os_free(env, f_info);
+        __os_free(f_info);
         f_info = tmp;
     }
 
@@ -1086,21 +1086,21 @@ never_opened:
 
     /* Discard any memory allocated for the file and database names. */
     if (dbp->fname != NULL) {
-        __os_free(dbp->env, dbp->fname);
+        __os_free(dbp->fname);
         dbp->fname = NULL;
     }
     if (dbp->dname != NULL) {
-        __os_free(dbp->env, dbp->dname);
+        __os_free(dbp->dname);
         dbp->dname = NULL;
     }
 
     /* Discard any memory used to store returned data. */
     if (dbp->my_rskey.data != NULL)
-        __os_free(dbp->env, dbp->my_rskey.data);
+        __os_free(dbp->my_rskey.data);
     if (dbp->my_rkey.data != NULL)
-        __os_free(dbp->env, dbp->my_rkey.data);
+        __os_free(dbp->my_rkey.data);
     if (dbp->my_rdata.data != NULL)
-        __os_free(dbp->env, dbp->my_rdata.data);
+        __os_free(dbp->my_rdata.data);
 
     /* For safety's sake;  we may refresh twice. */
     memset(&dbp->my_rskey, 0, sizeof(DBT));
@@ -1190,7 +1190,7 @@ static int __db_disassociate_foreign(DB *sdbp)
         tmp = LIST_NEXT(f_info, f_links);
         if (f_info->dbp == sdbp) {
             LIST_REMOVE(f_info, f_links);
-            __os_free(sdbp->env, f_info);
+            __os_free(f_info);
         }
         f_info = tmp;
     }
@@ -1427,7 +1427,7 @@ const char *name;
     }
 
 done:
-    __os_free(dbp->env, filelist);
+    __os_free(filelist);
     return 0;
 }
 
@@ -1457,7 +1457,7 @@ const char *name;
      * the case here.
      */
     if (__os_exists(env, real_name, NULL) != 0) {
-        __os_free(env, real_name);
+        __os_free(real_name);
         return 0;
     }
 
@@ -1508,13 +1508,13 @@ const char *name;
          * ".afterop" and trailing nul byte.
          */
         if (real_name != NULL) {
-            __os_free(env, real_name);
+            __os_free(real_name);
             real_name = NULL;
         }
         if ((ret = __db_appname(env, DB_APP_DATA, namesp[i], NULL, &real_name)) != 0)
             goto err;
         if (copy != NULL) {
-            __os_free(env, copy);
+            __os_free(copy);
             copy = NULL;
         }
         len = strlen(real_name) + sizeof(".afterop");
@@ -1529,9 +1529,9 @@ err:
     if (namesp != NULL)
         __os_dirfree(env, namesp, dircnt);
     if (copy != NULL)
-        __os_free(env, copy);
+        __os_free(copy);
     if (real_name != NULL)
-        __os_free(env, real_name);
+        __os_free(real_name);
     return ret;
 }
 
@@ -1569,7 +1569,7 @@ err:
     }
 
     if (buf != NULL)
-        __os_free(env, buf);
+        __os_free(buf);
     if (rfhp != NULL)
         (void)__os_closehandle(env, rfhp);
     if (wfhp != NULL)

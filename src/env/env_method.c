@@ -124,11 +124,11 @@ void __db_env_destroy(DB_ENV *dbenv)
          * DB_ENV cleanup routines.
          */
         memset(dbenv->env, CLEAR_BYTE, sizeof(ENV));
-        __os_free(NULL, dbenv->env);
+        __os_free(dbenv->env);
     }
 
     memset(dbenv, CLEAR_BYTE, sizeof(DB_ENV));
-    __os_free(NULL, dbenv);
+    __os_free(dbenv);
 }
 
 /*
@@ -626,9 +626,9 @@ int __env_set_encrypt(DB_ENV *dbenv, const char *passwd, uint32_t flags)
         db_cipher = env->crypto_handle;
 
     if (dbenv->passwd != NULL)
-        __os_free(env, dbenv->passwd);
+        __os_free(dbenv->passwd);
     if ((ret = __os_strdup(env, passwd, &dbenv->passwd)) != 0) {
-        __os_free(env, db_cipher);
+        __os_free(db_cipher);
         goto err;
     }
     /*
@@ -656,8 +656,8 @@ int __env_set_encrypt(DB_ENV *dbenv, const char *passwd, uint32_t flags)
     return 0;
 
 err1:
-    __os_free(env, dbenv->passwd);
-    __os_free(env, db_cipher);
+    __os_free(dbenv->passwd);
+    __os_free(db_cipher);
     env->crypto_handle = NULL;
 err:
     ENV_LEAVE(env, ip);
@@ -987,7 +987,7 @@ int __env_set_metadata_dir(DB_ENV *dbenv, const char *dir)
     }
 
     if (dbenv->db_md_dir != NULL)
-        __os_free(env, dbenv->db_md_dir);
+        __os_free(dbenv->db_md_dir);
     return (__os_strdup(env, dir, &dbenv->db_md_dir));
 }
 
@@ -1056,7 +1056,7 @@ format_err:
     }
 
     if (dbenv->intermediate_dir_mode != NULL)
-        __os_free(env, dbenv->intermediate_dir_mode);
+        __os_free(dbenv->intermediate_dir_mode);
     if ((ret = __os_strdup(env, mode, &dbenv->intermediate_dir_mode)) != 0)
         return ret;
 
@@ -1326,7 +1326,7 @@ int __env_set_tmp_dir(DB_ENV *dbenv, const char *dir)
     env = dbenv->env;
 
     if (dbenv->db_tmp_dir != NULL)
-        __os_free(env, dbenv->db_tmp_dir);
+        __os_free(dbenv->db_tmp_dir);
     return (__os_strdup(env, dir, &dbenv->db_tmp_dir));
 }
 

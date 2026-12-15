@@ -138,7 +138,7 @@ int __hamc_init(DBC *dbc)
     if ((ret = __os_calloc(env, 1, sizeof(struct cursor_t), &new_curs)) != 0)
         return ret;
     if ((ret = __os_malloc(env, dbc->dbp->pgsize, &new_curs->split_buf)) != 0) {
-        __os_free(env, new_curs);
+        __os_free(new_curs);
         return ret;
     }
 
@@ -235,8 +235,8 @@ static int __hamc_destroy(DBC *dbc)
 
     hcp = (HASH_CURSOR *)dbc->internal;
     if (hcp->split_buf != NULL)
-        __os_free(dbc->env, hcp->split_buf);
-    __os_free(dbc->env, hcp);
+        __os_free(hcp->split_buf);
+    __os_free(hcp);
 
     return 0;
 }
@@ -1596,7 +1596,7 @@ int __ham_overwrite( DBC *dbc, DBT *nval, uint32_t flags)
                 tmp_val2.data = (uint8_t *)newrec + sizeof(db_indx_t);
                 tmp_val2.size = newsize;
                 if (dbp->dup_compare(dbp, &tmp_val, &tmp_val2) != 0) {
-                    __os_free(env, newrec);
+                    __os_free(newrec);
                     return (__db_duperr(dbp, flags));
                 }
             }
@@ -1607,7 +1607,7 @@ int __ham_overwrite( DBC *dbc, DBT *nval, uint32_t flags)
             tmp_val2.dlen = DUP_SIZE(hcp->dup_len);
 
             ret = __ham_replpair(dbc, &tmp_val2, H_DUPLICATE);
-            __os_free(env, newrec);
+            __os_free(newrec);
 
             /* Update cursor */
             if (ret != 0)

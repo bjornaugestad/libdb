@@ -890,7 +890,7 @@ int __ham_sort_page(DBC *dbc, PAGE **tmp_buf, PAGE *page)
             break;
 
     if (tmp_buf == NULL)
-        __os_free(dbp->env, temp_pagep);
+        __os_free(temp_pagep);
 
     return ret;
 }
@@ -1469,9 +1469,9 @@ err:
         if (dbc_n != NULL && (t_ret = __dbc_close(dbc_n)) != 0 && ret == 0)
             ret = t_ret;
         if (carray != NULL)
-            __os_free(env, carray);
+            __os_free(carray);
         if (memp != NULL)
-            __os_free(env, memp);
+            __os_free(memp);
         return ret;
     }
 
@@ -1750,7 +1750,7 @@ next_page:
     from_pagep = NULL;
     hcp->page = NULL;
     if (carray != NULL)
-        __os_free(env, carray);
+        __os_free(carray);
     carray = NULL;
 
     /*
@@ -1899,7 +1899,7 @@ err:
     (void)__TLPUT(dbc, tlock);
     (void)__TLPUT(dbc, firstlock);
     if (carray != NULL)
-        __os_free(env, carray);
+        __os_free(carray);
     return ret;
 }
 
@@ -2098,11 +2098,11 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
         }
 
         if (carray != NULL) /* We never knew its size. */
-            __os_free(env, carray);
+            __os_free(carray);
         carray = NULL;
     }
     if (big_buf != NULL)
-        __os_free(env, big_buf);
+        __os_free(big_buf);
 
     /*
      * If the original bucket spanned multiple pages, then we've got
@@ -2154,7 +2154,7 @@ err:
     if ((t_ret = __TLPUT(dbc, block)) != 0 && ret == 0)
         ret = t_ret;
     if (carray != NULL) /* We never knew its size. */
-        __os_free(env, carray);
+        __os_free(carray);
     return ret;
 }
 

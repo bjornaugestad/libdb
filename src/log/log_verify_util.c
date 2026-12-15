@@ -214,7 +214,7 @@ int __destroy_log_vrfy_info(DB_LOG_VRFY_INFO *lvinfop)
     if (lvinfop->dbenv != NULL && (ret = __env_close(lvinfop->dbenv, 0)) != 0)
         goto err;
 err:
-    __os_free(NULL, lvinfop);
+    __os_free(lvinfop);
 
     return ret;
 }
@@ -392,7 +392,7 @@ int __put_txn_vrfy_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_TXN_INFO *txn
 
     BDBOP2(lvinfo->dbenv, __db_put(lvinfo->txninfo, lvinfo->ip, NULL, &key, &data, 0),
            "__put_txn_vrfy_info");
-    __os_free(lvinfo->dbenv->env, data.data);
+    __os_free(data.data);
 
     return 0;
 }
@@ -592,7 +592,7 @@ int __add_recycle_lsn_range(DB_LOG_VRFY_INFO *lvinfo, const DB_LSN *lsn, uint32_
 err:
     if (csr != NULL && (tret = __dbc_close(csr)) != 0 && ret == 0)
         ret = tret;
-    __os_free(lvinfo->dbenv->env, param.ti2u);
+    __os_free(param.ti2u);
     if (ret != 0)
         __db_err(lvinfo->dbenv->env, ret, "__add_recycle_lsn_range");
 
@@ -707,7 +707,7 @@ out:
 err:
     if (csr != NULL && (tret = __dbc_close(csr)) != 0 && ret == 0)
         ret = tret;
-    __os_free(lvinfo->dbenv->env, btbuf);
+    __os_free(btbuf);
     return ret;
 }
 
@@ -770,7 +770,7 @@ int __rem_last_recycle_lsn(VRFY_TXN_INFO *txninfop)
         BDBOP(
             __os_realloc(NULL, txninfop->num_recycle * sizeof(DB_LSN), &(txninfop->recycle_lsns)));
     else {
-        __os_free(NULL, txninfop->recycle_lsns);
+        __os_free(txninfop->recycle_lsns);
         txninfop->recycle_lsns = NULL;
     }
 err:
@@ -845,8 +845,8 @@ int __del_file_updated(VRFY_TXN_INFO *txninfop, const DBT *fileid)
                 memmove(txninfop->dbregid + i, txninfop->dbregid + i + 1,
                         sizeof(int32_t) * (txninfop->filenum - (i + 1)));
             } else {
-                __os_free(NULL, txninfop->fileups);
-                __os_free(NULL, txninfop->dbregid);
+                __os_free(txninfop->fileups);
+                __os_free(txninfop->dbregid);
                 txninfop->fileups = NULL;
                 txninfop->dbregid = NULL;
             }
@@ -861,7 +861,7 @@ int __del_file_updated(VRFY_TXN_INFO *txninfop, const DBT *fileid)
             BDBOP(__os_realloc(NULL, sizeof(DBT) * txninfop->filenum, &(txninfop->fileups)));
             BDBOP(__os_realloc(NULL, sizeof(int32_t) * txninfop->filenum, &(txninfop->dbregid)));
         }
-        __os_free(NULL, pdbtdata);
+        __os_free(pdbtdata);
     }
 err:
     return ret;
@@ -872,10 +872,10 @@ int __clear_fileups(VRFY_TXN_INFO *txninfop)
     uint32_t i;
 
     for (i = 0; i < txninfop->filenum; i++)
-        __os_free(NULL, txninfop->fileups[i].data);
+        __os_free(txninfop->fileups[i].data);
 
-    __os_free(NULL, txninfop->fileups);
-    __os_free(NULL, txninfop->dbregid);
+    __os_free(txninfop->fileups);
+    __os_free(txninfop->dbregid);
     txninfop->fileups = NULL;
     txninfop->dbregid = NULL;
     txninfop->filenum = 0;
@@ -895,22 +895,22 @@ int __free_txninfo_stack(VRFY_TXN_INFO *p)
 
     if (p->fileups != NULL) {
         for (i = 0; i < p->filenum; i++)
-            __os_free(NULL, p->fileups[i].data);
-        __os_free(NULL, p->fileups);
+            __os_free(p->fileups[i].data);
+        __os_free(p->fileups);
     }
 
     if (p->dbregid != NULL)
-        __os_free(NULL, p->dbregid);
+        __os_free(p->dbregid);
 
     if (p->recycle_lsns != NULL)
-        __os_free(NULL, p->recycle_lsns);
+        __os_free(p->recycle_lsns);
 
     return 0;
 }
 int __free_txninfo(VRFY_TXN_INFO *p)
 {
     (void)__free_txninfo_stack(p);
-    __os_free(NULL, p);
+    __os_free(p);
 
     return 0;
 }
@@ -975,7 +975,7 @@ int __put_filereg_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_FILEREG_INFO *
 
 err:
     if (data.data != NULL)
-        __os_free(lvinfo->dbenv->env, data.data);
+        __os_free(data.data);
 
     return ret;
 }
@@ -1202,12 +1202,12 @@ int __free_filereg_info(VRFY_FILEREG_INFO *p)
     if (p == NULL)
         return 0;
     if (p->fname != NULL)
-        __os_free(NULL, (void *)(p->fname));
+        __os_free((void *)(p->fname));
     if (p->fileid.data != NULL)
-        __os_free(NULL, p->fileid.data);
+        __os_free(p->fileid.data);
     if (p->dbregids != NULL)
-        __os_free(NULL, p->dbregids);
-    __os_free(NULL, p);
+        __os_free(p->dbregids);
+    __os_free(p);
 
     return 0;
 }
@@ -1666,7 +1666,7 @@ out:
     /* result is set to -1 on violation, 0 if already has it, 1 if added. */
 err:
     if (buf != NULL)
-        __os_free(lvinfo->dbenv->env, buf);
+        __os_free(buf);
     return ret;
 }
 

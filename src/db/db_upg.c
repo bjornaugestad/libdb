@@ -134,7 +134,7 @@ static int __db_page_pass(DB *dbp, char *real_name, uint32_t flags,
         }
     }
 
-    __os_free(dbp->env, page);
+    __os_free(page);
     return ret;
 }
 /*
@@ -394,7 +394,7 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
 err:
     if (use_mp_open == 0 && fhp != NULL && (t_ret = __os_closehandle(env, fhp)) != 0 && ret == 0)
         ret = t_ret;
-    __os_free(env, real_name);
+    __os_free(real_name);
 
     /* We're done. */
     if (dbp->db_feedback != NULL)

@@ -726,9 +726,9 @@ static int verify_dbconfig(ENV_CONF_T envconf)
 
 err:
     if (path1 != NULL)
-        __os_free(NULL, path1);
+        __os_free(path1);
     if (path2 != NULL)
-        __os_free(NULL, path2);
+        __os_free(path2);
     return ret;
 }
 
@@ -862,9 +862,9 @@ static int cmp_files(const char *name1, const char *name2)
 
 err:
     if (buf1 != NULL)
-        __os_free(NULL, buf1);
+        __os_free(buf1);
     if (buf2 != NULL)
-        __os_free(NULL, buf2);
+        __os_free(buf2);
     if (fhp1 != NULL && (t_ret = __os_closehandle(NULL, fhp1)) != 0)
         ret = t_ret;
     if (fhp2 != NULL && (t_ret = __os_closehandle(NULL, fhp2)) != 0)

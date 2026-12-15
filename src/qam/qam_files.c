@@ -422,9 +422,9 @@ err:
     if (names != NULL)
         __os_dirfree(env, names, cnt);
     if (buf != NULL)
-        __os_free(env, buf);
+        __os_free(buf);
     if (dirbuf != NULL)
-        __os_free(env, dirbuf);
+        __os_free(dirbuf);
     return ret;
 }
 
@@ -711,7 +711,7 @@ int __qam_extent_names(ENV *env, char *name, char ***namelistp)
 
 done:
     if (filelist != NULL)
-        __os_free(dbp->env, filelist);
+        __os_free(filelist);
     if ((t_ret = __db_close(dbp, NULL, DB_NOSYNC)) != 0 && ret == 0)
         ret = t_ret;
 
@@ -892,11 +892,11 @@ int __qam_nameop(DB *dbp, DB_TXN *txn, const char *newname, qam_name_op op)
 
 err:
     if (fullname != NULL)
-        __os_free(env, fullname);
+        __os_free(fullname);
     if (exname != NULL)
-        __os_free(env, exname);
+        __os_free(exname);
     if (namep != NULL)
-        __os_free(env, namep);
+        __os_free(namep);
     if (names != NULL)
         __os_dirfree(env, names, cnt);
     return ret;
@@ -925,7 +925,7 @@ int __qam_lsn_reset(DB *dbp, DB_THREAD_INFO *ip)
         if ((ret = __db_lsn_reset(fp->mpf, ip)) != 0)
             break;
 
-    __os_free(dbp->env, filelist);
+    __os_free(filelist);
     return ret;
 }
 
@@ -963,7 +963,7 @@ int __qam_backup_extents(DB *dbp, DB_THREAD_INFO *ip, const char *target, uint32
             break;
     }
 
-    __os_free(dbp->env, filelist);
+    __os_free(filelist);
 
     return ret;
 }

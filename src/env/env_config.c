@@ -252,7 +252,7 @@ int __env_read_db_config(ENV *env)
         fp = NULL;
     else {
         fp = fopen(p, "r");
-        __os_free(env, p);
+        __os_free(p);
     }
 
     if (fp == NULL)

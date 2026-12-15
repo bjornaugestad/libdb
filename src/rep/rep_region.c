@@ -163,7 +163,7 @@ int __rep_open(ENV *env)
         if ((ret = __db_appname(env, DB_APP_NONE, fname, NULL, &p)) != 0)
             goto err;
         ret = __os_open(env, p, 0, DB_OSO_CREATE, DB_MODE_600, &db_rep->diagfile[i]);
-        __os_free(env, p);
+        __os_free(p);
         if (ret != 0)
             goto err;
     }
@@ -420,7 +420,7 @@ err1:
         (void)__os_closehandle(env, fhp);
     }
 err:
-    __os_free(env, p);
+    __os_free(p);
     return ret;
 }
 
@@ -453,7 +453,7 @@ int __rep_write_egen(ENV *env, REP *rep, uint32_t egen)
             __db_err(env, ret, "%s", p);
         (void)__os_closehandle(env, fhp);
     }
-    __os_free(env, p);
+    __os_free(p);
     return ret;
 }
 
@@ -493,7 +493,7 @@ err1:
         (void)__os_closehandle(env, fhp);
     }
 err:
-    __os_free(env, p);
+    __os_free(p);
     return ret;
 }
 
@@ -523,6 +523,6 @@ int __rep_write_gen(ENV *env, REP *rep, uint32_t gen)
             __db_err(env, ret, "%s", p);
         (void)__os_closehandle(env, fhp);
     }
-    __os_free(env, p);
+    __os_free(p);
     return ret;
 }

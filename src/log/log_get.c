@@ -73,7 +73,7 @@ int __log_cursor(ENV *env, DB_LOGC **logcp)
      */
     logc->bp_maxrec = MEGABYTE;
     if ((ret = __os_malloc(env, logc->bp_size, &logc->bp)) != 0) {
-        __os_free(env, logc);
+        __os_free(logc);
         return ret;
     }
 
@@ -121,10 +121,10 @@ int __logc_close(DB_LOGC *logc)
     }
 
     if (logc->dbt.data != NULL)
-        __os_free(env, logc->dbt.data);
+        __os_free(logc->dbt.data);
 
-    __os_free(env, logc->bp);
-    __os_free(env, logc);
+    __os_free(logc->bp);
+    __os_free(logc);
 
     return 0;
 }
@@ -303,7 +303,7 @@ int __logc_get(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
         logc->p_lsn = *alsn;
         logc->p_version = persist->version;
         if (f_isset(dbt->flags, DB_DBT_MALLOC)) {
-            __os_free(env, dbt->data);
+            __os_free(dbt->data);
             dbt->data = NULL;
         }
         if ((ret = __logc_get_int(logc, alsn, dbt, flags)) != 0) {
@@ -1213,16 +1213,16 @@ static int __logc_io(DB_LOGC *logc, uint32_t fnum, uint32_t offset, void *p, siz
                 ret = 0;
             } else if (!f_isset(logc->flags, DB_LOG_SILENT_ERR))
                 __db_err(env, ret, "DB_LOGC->get: %s", np == NULL ? "__log_name failed" : np);
-            __os_free(env, np);
+            __os_free(np);
             return ret;
         }
 
         if ((ret = __logc_set_maxrec(logc, np)) != 0) {
             __db_err(env, ret, "DB_LOGC->get: %s", np);
-            __os_free(env, np);
+            __os_free(np);
             return ret;
         }
-        __os_free(env, np);
+        __os_free(np);
 
         logc->bp_lsn.file = fnum;
     }

@@ -92,7 +92,7 @@ retry:
 
     *spp = sp;
     if (data.data != &record)
-        __os_free(env, data.data);
+        __os_free(data.data);
 
     /* Release replication block. */
 err:

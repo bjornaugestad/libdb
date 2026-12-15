@@ -84,7 +84,7 @@ err:
     if (vdp->txn != NULL)
         (void)vdp->txn->commit(vdp->txn, 0);
     if (vdp != NULL)
-        __os_free(env, vdp);
+        __os_free(vdp);
     return ret;
 }
 
@@ -113,7 +113,7 @@ int __db_vrfy_dbinfo_destroy(ENV *env, VRFY_DBINFO *vdp)
     /* Discard subdatabase list structures. */
     while ((c = LIST_FIRST(&vdp->subdbs)) != NULL) {
         LIST_REMOVE(c, links);
-        __os_free(NULL, c);
+        __os_free(c);
     }
 
     if ((t_ret = __db_close(vdp->pgdbp, NULL, 0)) != 0)
@@ -129,8 +129,8 @@ int __db_vrfy_dbinfo_destroy(ENV *env, VRFY_DBINFO *vdp)
         ret = t_ret;
 
     if (vdp->extents != NULL)
-        __os_free(env, vdp->extents);
-    __os_free(env, vdp);
+        __os_free(vdp->extents);
+    __os_free(vdp);
     return ret;
 }
 

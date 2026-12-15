@@ -99,6 +99,6 @@ int __db_file_write(ENV *env, DB_FH *fhp, uint32_t mbytes, uint32_t bytes, int p
     ret = __os_fsync(env, fhp);
 
 err:
-    __os_free(env, buf);
+    __os_free(buf);
     return ret;
 }

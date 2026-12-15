@@ -216,10 +216,8 @@ int __os_realloc(ENV *env, size_t size, void *storep)
 /*
  *	The free(3) function for DB.
  */
-void __os_free(ENV *env, void *ptr)
+void __os_free(void *ptr)
 {
-    (void)env;
-
     free(ptr);
 }
 

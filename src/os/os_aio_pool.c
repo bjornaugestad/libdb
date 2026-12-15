@@ -210,7 +210,7 @@ static int __aio_pool_submit(ENV *env, DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
     st->ctx = ctx; /* for the atfork-child inflight reset */
     if (__aio_pool_start_locked() != 0) {
         (void)pthread_mutex_unlock(&g_lock);
-        __os_free(env, w);
+        __os_free(w);
         return DB_OPNOTSUP; /* caller writes synchronously */
     }
     __aio_q_push(&g_sub_head, &g_sub_tail, w);
@@ -245,7 +245,7 @@ static int __aio_pool_reap(ENV *env, DB_AIO_CONTEXT *ctx, int max, int wait)
 
         if (w->op.done != NULL)
             w->op.done(env, w->op.cookie, w->result);
-        __os_free(env, w);
+        __os_free(w);
         got++;
 
         (void)pthread_mutex_lock(&g_lock);
@@ -268,7 +268,7 @@ static int __aio_pool_destroy(ENV *env, DB_AIO_CONTEXT *ctx)
 
     (void)pthread_mutex_lock(&g_lock);
     while ((w = __aio_q_pop(&st->cmp_head, &st->cmp_tail)) != NULL)
-        __os_free(env, w);
+        __os_free(w);
     /* Unlink from the live-context registry. */
     if (g_ctx_registry == st)
         g_ctx_registry = st->reg_next;
@@ -283,7 +283,7 @@ static int __aio_pool_destroy(ENV *env, DB_AIO_CONTEXT *ctx)
     (void)pthread_mutex_unlock(&g_lock);
 
     (void)pthread_cond_destroy(&st->done_cv);
-    __os_free(env, st);
+    __os_free(st);
     ctx->priv = NULL;
     return 0;
 }
@@ -305,7 +305,7 @@ int __os_aio_pool_init(ENV *env, DB_AIO_CONTEXT *ctx)
     if ((ret = __os_calloc(env, 1, sizeof(*st), &st)) != 0)
         return ret;
     if (pthread_cond_init(&st->done_cv, NULL) != 0) {
-        __os_free(env, st);
+        __os_free(st);
         return DB_OPNOTSUP;
     }
     st->ctx = ctx;

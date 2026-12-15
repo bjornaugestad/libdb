@@ -368,7 +368,7 @@ typedef struct __db_msgbuf {
     if ((a)->buf != NULL) {						\
         if ((a)->cur != (a)->buf)				\
             __db_msg(env, "%s", (a)->buf);			\
-        __os_free(env, (a)->buf);				\
+        __os_free((a)->buf);				\
         DB_MSGBUF_INIT(a);					\
     }								\
 } while (0)

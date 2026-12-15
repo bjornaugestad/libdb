@@ -300,7 +300,7 @@ err1:
                           dbp->pgsize, 1, f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0);
 
 err2:
-        __os_free(env, meta);
+        __os_free(meta);
     }
 
     return ret;

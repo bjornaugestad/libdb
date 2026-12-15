@@ -266,7 +266,7 @@ done:
         *lsnp = argp->prev_lsn;
 out:
     if (argp != NULL)
-        __os_free(env, argp);
+        __os_free(argp);
     return ret;
 }
 

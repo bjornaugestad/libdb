@@ -101,7 +101,7 @@ int __crypto_region_init(ENV *env)
      * N-1 bytes so that we don't overwrite the nul.
      */
     memset(dbenv->passwd, 0xff, dbenv->passwd_len - 1);
-    __os_free(env, dbenv->passwd);
+    __os_free(dbenv->passwd);
     dbenv->passwd = NULL;
     dbenv->passwd_len = 0;
 
@@ -121,7 +121,7 @@ int __crypto_env_close(ENV *env)
 
     if (dbenv->passwd != NULL) {
         memset(dbenv->passwd, 0xff, dbenv->passwd_len - 1);
-        __os_free(env, dbenv->passwd);
+        __os_free(dbenv->passwd);
         dbenv->passwd = NULL;
     }
 
@@ -132,7 +132,7 @@ int __crypto_env_close(ENV *env)
     db_cipher = env->crypto_handle;
     if (!f_isset(db_cipher->flags, CIPHER_ANY))
         ret = db_cipher->close(env, db_cipher->data);
-    __os_free(env, db_cipher);
+    __os_free(db_cipher);
 
     env->crypto_handle = NULL;
     return ret;

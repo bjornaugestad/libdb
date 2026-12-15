@@ -99,7 +99,7 @@ void __os_dirfree(ENV *env, char **names, int cnt)
         DB_GLOBAL(j_dirfree)(names, cnt);
     else {
         while (cnt > 0)
-            __os_free(env, names[--cnt]);
-        __os_free(env, names);
+            __os_free(names[--cnt]);
+        __os_free(names);
     }
 }

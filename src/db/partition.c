@@ -199,7 +199,7 @@ int __partition_set_dirs(DB *dbp, const char **dirp)
         if (i == dbenv->data_next) {
             __db_errx(dbp->env, DB_STR_A("0649", "Directory not in environment list %s", "%s"),
                       *dir);
-            __os_free(env, part_dirs);
+            __os_free(part_dirs);
             return EINVAL;
         }
         *pd = dbenv->db_data_dir[i];
@@ -315,7 +315,7 @@ err:
         (void)__partition_close(dbp, txn, 0);
     }
     if (name != NULL)
-        __os_free(env, name);
+        __os_free(name);
     return ret;
 }
 
@@ -591,7 +591,7 @@ again:
 err:
     dbp->p_internal = part;
     if (ks != NULL)
-        __os_free(env, ks);
+        __os_free(ks);
     return ret;
 }
 
@@ -993,7 +993,7 @@ static int __partc_destroy(DBC *dbc)
     env = dbc->env;
 
     /* Discard the structure. Don't recurse. */
-    __os_free(env, cp);
+    __os_free(cp);
 
     return 0;
 }
@@ -1019,13 +1019,13 @@ int __partition_close( DB *dbp, DB_TXN *txn, uint32_t flags)
         for (i = 0; i < part->nparts; i++, pdbp++)
             if (*pdbp != NULL && (t_ret = __db_close(*pdbp, txn, flags)) != 0 && ret == 0)
                 ret = t_ret;
-        __os_free(env, part->handles);
+        __os_free(part->handles);
     }
     if (part->dirs != NULL)
-        __os_free(env, (char **)part->dirs);
+        __os_free((char **)part->dirs);
     if (part->data != NULL)
-        __os_free(env, (char **)part->data);
-    __os_free(env, part);
+        __os_free((char **)part->data);
+    __os_free(part);
     dbp->p_internal = NULL;
 
     return ret;
@@ -1278,7 +1278,7 @@ int __part_fileid_reset( ENV *env, DB_THREAD_INFO *ip, const char *fname, uint32
         ret = __env_fileid_reset(env, ip, sp, encrypted);
     }
 
-    __os_free(env, name);
+    __os_free(name);
     return ret;
 }
 
@@ -1518,7 +1518,7 @@ static int __part_rr( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name
     }
 
     if (newname != NULL)
-        __os_free(env, np);
+        __os_free(np);
 
     if (!f_isset(dbp->flags, DB_AM_OPEN_CALLED)) {
 err: /*
@@ -1609,7 +1609,7 @@ int __part_verify( DB *dbp, VRFY_DBINFO *vdp, const char *fname, void *handle, i
         if (!f_isset(part->flags, PART_RANGE) || part->keys == NULL)
             goto vrfy;
         if (lp != NULL)
-            __os_free(env, lp);
+            __os_free(lp);
         lp = rp;
         rp = NULL;
         if (i + 1 < part->nparts) {
@@ -1629,9 +1629,9 @@ vrfy:
 
 err:
     if (lp != NULL)
-        __os_free(env, lp);
+        __os_free(lp);
     if (rp != NULL)
-        __os_free(env, rp);
+        __os_free(rp);
     return ret;
 }
 #endif

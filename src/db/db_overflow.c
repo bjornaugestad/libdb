@@ -483,7 +483,7 @@ int __db_moff(DBC *dbc, const DBT *dbt, db_pgno_t pgno, uint32_t tlen,
             return ret;
         /* Pass the key as the first argument */
         *cmpp = cmpfunc(dbp, dbt, &local_dbt);
-        __os_free(dbp->env, buf);
+        __os_free(buf);
         return 0;
     }
 
@@ -584,9 +584,9 @@ int __db_coff(DBC *dbc, const DBT *dbt, const DBT *match,
 
 err1:
         if (dbt_buf != NULL)
-            __os_free(dbp->env, dbt_buf);
+            __os_free(dbt_buf);
         if (match_buf != NULL)
-            __os_free(dbp->env, match_buf);
+            __os_free(match_buf);
         return ret;
     }
 

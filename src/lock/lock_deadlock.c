@@ -336,13 +336,13 @@ dokill:
     }
 err:
     if (copymap != NULL)
-        __os_free(env, copymap);
+        __os_free(copymap);
     if (deadlist != NULL)
-        __os_free(env, deadlist);
+        __os_free(deadlist);
     if (tmpmap != NULL)
-        __os_free(env, tmpmap);
-    __os_free(env, bitmap);
-    __os_free(env, idmap);
+        __os_free(tmpmap);
+    __os_free(bitmap);
+    __os_free(idmap);
 
     return ret;
 }
@@ -467,15 +467,15 @@ skip:
     if ((ret = __os_calloc(env, sizeof(uint32_t), nentries, &tmpmap)) != 0) {
         UNLOCK_LOCKERS(env, region);
         LOCK_SYSTEM_UNLOCK(lt, region);
-        __os_free(env, bitmap);
+        __os_free(bitmap);
         return ret;
     }
 
     if ((ret = __os_calloc(env, (size_t)count, sizeof(locker_info), &id_array)) != 0) {
         UNLOCK_LOCKERS(env, region);
         LOCK_SYSTEM_UNLOCK(lt, region);
-        __os_free(env, bitmap);
-        __os_free(env, tmpmap);
+        __os_free(bitmap);
+        __os_free(tmpmap);
         return ret;
     }
 
@@ -742,7 +742,7 @@ get_lock:
     *idmap = id_array;
     *bmp = bitmap;
     *allocp = nentries;
-    __os_free(env, tmpmap);
+    __os_free(tmpmap);
 done:
     if (timespecisset(&region->next_timeout))
         region->next_timeout = min_timeout;

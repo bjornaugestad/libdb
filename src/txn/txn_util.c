@@ -85,7 +85,7 @@ int __txn_remevent(ENV *env, DB_TXN *txn, const char *name, uint8_t *fileid, int
 
     if (fileid != NULL) {
         if ((ret = __os_calloc(env, 1, DB_FILE_ID_LEN, &e->u.r.fileid)) != 0) {
-            __os_free(env, e->u.r.name);
+            __os_free(e->u.r.name);
             goto err;
         }
         memcpy(e->u.r.fileid, fileid, DB_FILE_ID_LEN);
@@ -98,7 +98,7 @@ int __txn_remevent(ENV *env, DB_TXN *txn, const char *name, uint8_t *fileid, int
     return 0;
 
 err:
-    __os_free(env, e);
+    __os_free(e);
 
     return ret;
 }
@@ -116,10 +116,10 @@ void __txn_remrem(ENV *env, DB_TXN *txn, const char *name)
         if (e->op != TXN_REMOVE || strcmp(name, e->u.r.name) != 0)
             continue;
         TAILQ_REMOVE(&txn->events, e, links);
-        __os_free(env, e->u.r.name);
+        __os_free(e->u.r.name);
         if (e->u.r.fileid != NULL)
-            __os_free(env, e->u.r.fileid);
-        __os_free(env, e);
+            __os_free(e->u.r.fileid);
+        __os_free(e);
     }
 
     return;
@@ -169,7 +169,7 @@ void __txn_remlock(ENV *env, DB_TXN *txn, DB_LOCK *lock, DB_LOCKER *locker)
             (e->u.t.lock.off != lock->off && e->u.t.locker != locker))
             continue;
         TAILQ_REMOVE(&txn->events, e, links);
-        __os_free(env, e);
+        __os_free(e);
     }
 
     return;
@@ -315,8 +315,8 @@ dofree:
             if (txn->parent != NULL && opcode != TXN_ABORT)
                 continue;
             if (e->u.r.fileid != NULL)
-                __os_free(env, e->u.r.fileid);
-            __os_free(env, e->u.r.name);
+                __os_free(e->u.r.fileid);
+            __os_free(e->u.r.name);
             break;
         case TXN_TRADE:
         case TXN_XTRADE:
@@ -328,7 +328,7 @@ dofree:
         default:
             break;
         }
-        __os_free(env, e);
+        __os_free(e);
     }
 
     return ret;

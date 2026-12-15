@@ -413,7 +413,7 @@ int __db_txnlist_init(ENV *env, DB_THREAD_INFO *ip, uint32_t low_txn, uint32_t h
     headp->thread_info = ip;
     if ((ret = __os_malloc(env, headp->gen_alloc * sizeof(headp->gen_array[0]),
                            &headp->gen_array)) != 0) {
-        __os_free(env, headp);
+        __os_free(headp);
         return ret;
     }
     headp->gen_array[0].generation = 0;
@@ -515,7 +515,7 @@ void __db_txnlist_end(ENV *env, DB_TXNHEAD *hp)
         while (hp != NULL && (p = LIST_FIRST(&hp->head[i])) != NULL) {
             switch (p->type) {
             case TXNLIST_LSN:
-                __os_free(env, p->u.l.lsn_stack);
+                __os_free(p->u.l.lsn_stack);
                 break;
             case TXNLIST_DELETE:
             case TXNLIST_TXNID:
@@ -527,12 +527,12 @@ void __db_txnlist_end(ENV *env, DB_TXNHEAD *hp)
                 break;
             }
             LIST_REMOVE(p, links);
-            __os_free(env, p);
+            __os_free(p);
         }
 
     if (hp->gen_array != NULL)
-        __os_free(env, hp->gen_array);
-    __os_free(env, hp);
+        __os_free(hp->gen_array);
+    __os_free(hp);
 }
 
 /*
@@ -634,7 +634,7 @@ static int __db_txnlist_find_internal(ENV *env, DB_TXNHEAD *hp, db_txnlist_type 
         }
         if (del == 1) {
             LIST_REMOVE(p, links);
-            __os_free(env, p);
+            __os_free(p);
             *txnlistp = NULL;
         } else if (p != LIST_FIRST(head)) {
             /* Move it to head of list. */

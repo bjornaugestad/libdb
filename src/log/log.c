@@ -168,7 +168,7 @@ err:
     env->lg_handle = NULL;
 
     (void)__mutex_free(env, &dblp->mtx_dbreg);
-    __os_free(env, dblp);
+    __os_free(dblp);
 
     return ret;
 }
@@ -426,7 +426,7 @@ int __log_find(DB_LOG *dblp, int find_first, uint32_t *valp, logfile_validity *s
 
     /* Find the directory name. */
     if ((ret = __log_name(dblp, 1, &p, NULL, 0)) != 0) {
-        __os_free(env, p);
+        __os_free(p);
         return ret;
     }
     if ((q = __db_rpath(p)) == NULL)
@@ -440,7 +440,7 @@ int __log_find(DB_LOG *dblp, int find_first, uint32_t *valp, logfile_validity *s
 retry:
     if ((ret = __os_dirlist(env, dir, 0, &names, &fcnt)) != 0) {
         __db_err(env, ret, "%s", dir);
-        __os_free(env, p);
+        __os_free(p);
         return ret;
     }
 
@@ -548,7 +548,7 @@ found:
 
 err:
     __os_dirfree(env, names, fcnt);
-    __os_free(env, p);
+    __os_free(p);
     *statusp = logval_status;
 
     return ret;
@@ -597,7 +597,7 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
         flags = DB_OSO_RDONLY | DB_OSO_SEQ;
     /* Try to open the log file. */
     if ((ret = __log_name(dblp, number, &fname, &fhp, flags)) != 0) {
-        __os_free(env, fname);
+        __os_free(fname);
         return ret;
     }
 
@@ -815,14 +815,14 @@ bad_checksum:
 
 err:
     if (fname != NULL)
-        __os_free(env, fname);
+        __os_free(fname);
     if (ret == 0 && fhpp != NULL)
         *fhpp = fhp;
     else
         /* Must close on error or if we only used it locally. */
         (void)__os_closehandle(env, fhp);
     if (tmp != NULL)
-        __os_free(env, tmp);
+        __os_free(tmp);
 
     if (statusp != NULL)
         *statusp = status;
@@ -929,9 +929,9 @@ int __log_env_refresh(ENV *env)
         dblp->lfhp = NULL;
     }
     if (dblp->dbentry != NULL)
-        __os_free(env, dblp->dbentry);
+        __os_free(dblp->dbentry);
 
-    __os_free(env, dblp);
+    __os_free(dblp);
 
     env->lg_handle = NULL;
     return ret;
@@ -1157,7 +1157,7 @@ int __log_is_outdated(ENV *env, uint32_t fnum, int *outdatedp)
 
     *outdatedp = 0;
     if ((ret = __log_name(dblp, fnum, &name, NULL, 0)) != 0) {
-        __os_free(env, name);
+        __os_free(name);
         return ret;
     }
 
@@ -1178,7 +1178,7 @@ int __log_is_outdated(ENV *env, uint32_t fnum, int *outdatedp)
     if (cfile > fnum)
         *outdatedp = 1;
 out:
-    __os_free(env, name);
+    __os_free(name);
     return ret;
 }
 
@@ -1230,23 +1230,23 @@ int __log_zero(ENV *env, DB_LSN *from_lsn)
     /* Throw away any extra log files that we have around. */
     for (fn = from_lsn->file + 1;; fn++) {
         if (__log_name(dblp, fn, &fname, &fhp, DB_OSO_RDONLY) != 0) {
-            __os_free(env, fname);
+            __os_free(fname);
             break;
         }
         (void)__os_closehandle(env, fhp);
         (void)time(&lp->timestamp);
         ret = __os_unlink(env, fname, 0);
-        __os_free(env, fname);
+        __os_free(fname);
         if (ret != 0)
             return ret;
     }
 
     /* We removed some log files; have to 0 to end of file. */
     if ((ret = __log_name(dblp, from_lsn->file, &fname, &dblp->lfhp, 0)) != 0) {
-        __os_free(env, fname);
+        __os_free(fname);
         return ret;
     }
-    __os_free(env, fname);
+    __os_free(fname);
     if ((ret = __os_ioinfo(env, NULL, dblp->lfhp, &mbytes, &bytes, NULL)) != 0)
         goto err;
     DB_ASSERT(env, (mbytes * MEGABYTE + bytes) >= from_lsn->offset);

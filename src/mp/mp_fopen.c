@@ -314,7 +314,7 @@ mvcc_err:
             MPOOL_SYSTEM_LOCK(env);
             path = R_ADDR(dbmp->reginfo, mfp->path_off);
             if (rpath != NULL) {
-                __os_free(env, rpath);
+                __os_free(rpath);
                 rpath = NULL;
             }
         }
@@ -611,7 +611,7 @@ err:
         }
     }
     if (rpath != NULL)
-        __os_free(env, rpath);
+        __os_free(rpath);
     return ret;
 }
 
@@ -941,7 +941,7 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
             if (t_ret == 0) {
                 if ((t_ret = __os_unlink(dbmp->env, rpath, 0)) != 0 && ret == 0)
                     ret = t_ret;
-                __os_free(env, rpath);
+                __os_free(rpath);
             }
         }
         if (MFP_OPEN_CNT(mfp) == 0) {
@@ -965,10 +965,10 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
 
 done: /* Discard the DB_MPOOLFILE structure. */
     if (dbmfp->pgcookie != NULL) {
-        __os_free(env, dbmfp->pgcookie->data);
-        __os_free(env, dbmfp->pgcookie);
+        __os_free(dbmfp->pgcookie->data);
+        __os_free(dbmfp->pgcookie);
     }
-    __os_free(env, dbmfp);
+    __os_free(dbmfp);
 
     return ret;
 }
@@ -1121,8 +1121,8 @@ nomem:
     MUTEX_UNLOCK(env, hp->mtx_hash);
     if (names != NULL) {
         while (--cnt >= 0)
-            __os_free(env, names[cnt]);
-        __os_free(env, names);
+            __os_free(names[cnt]);
+        __os_free(names);
     }
 
     /* Make sure we don't return any garbage. */

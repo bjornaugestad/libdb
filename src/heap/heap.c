@@ -475,7 +475,7 @@ static int __heapc_destroy(DBC *dbc)
     HEAP_CURSOR *cp;
 
     cp = (HEAP_CURSOR *)dbc->internal;
-    __os_free(dbc->env, cp);
+    __os_free(cp);
     dbc->internal = NULL;
 
     return 0;
@@ -1269,7 +1269,7 @@ next_pg:
 err:
     DB_ASSERT(dbp->env, ret != DB_PAGE_NOTFOUND);
     if (buf != NULL)
-        __os_free(dbp->env, buf);
+        __os_free(buf);
     return ret;
 }
 
@@ -1666,7 +1666,7 @@ err:
         ret == 0)
         ret = t_ret;
     if (f_isset(data->flags, DB_DBT_PARTIAL))
-        __os_free(dbp->env, new_data.data);
+        __os_free(new_data.data);
 
     if (ret != 0 && LOCK_ISSET(cp->lock))
         (void)__TLPUT(dbc, cp->lock);
@@ -2293,7 +2293,7 @@ err:
             ret = t_ret;
     }
     if (buf != NULL)
-        __os_free(dbp->env, buf);
+        __os_free(buf);
 
     if (ret == 0 && key != NULL)
         ret = __db_retcopy(dbp->env, key, &rid, DB_HEAP_RID_SZ, &dbc->rkey->data, &dbc->rkey->ulen);

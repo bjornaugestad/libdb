@@ -185,7 +185,7 @@ no_partial:
 
 err:
     if (allocated)
-        __os_free(env, datap->data);
+        __os_free(datap->data);
 
     return ret;
 }
@@ -1510,7 +1510,7 @@ int __qamc_init(DBC *dbc)
 static int __qamc_destroy(DBC *dbc)
 {
     /* Discard the structures. */
-    __os_free(dbc->env, dbc->internal);
+    __os_free(dbc->internal);
 
     return 0;
 }

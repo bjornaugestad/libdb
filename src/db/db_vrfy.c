@@ -361,7 +361,7 @@ err:
     if (vdp != NULL && (t_ret = __db_vrfy_dbinfo_destroy(env, vdp)) != 0 && ret == 0)
         ret = t_ret;
     if (real_name != NULL)
-        __os_free(env, real_name);
+        __os_free(real_name);
 
     /*
      * DB_VERIFY_FATAL is a private error, translate to a public one.
@@ -2030,7 +2030,7 @@ static int __db_salvage_unknowns(DB *dbp, VRFY_DBINFO *vdp, void *handle,
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
 
-    __os_free(env, ovflbuf);
+    __os_free(ovflbuf);
 
     return ret;
 }
@@ -2503,7 +2503,7 @@ static int __db_salvage_subdbpg(DB *dbp, VRFY_DBINFO *vdp, PAGE *master, void *h
 
 err:
     if (subdbname)
-        __os_free(env, subdbname);
+        __os_free(subdbname);
 
     if (pgsc != NULL && (t_ret = __dbc_close(pgsc)) != 0)
         ret = t_ret;

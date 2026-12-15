@@ -717,13 +717,13 @@ int __db_pageswap(ENV *env, DB *dbp, void *pp, size_t len, DBT *pdata, int pgin)
          */
         if (!pgin) {
             if ((ret = __os_malloc(env, pdata->size, &pdata->data)) != 0) {
-                __os_free(env, pgcopy);
+                __os_free(pgcopy);
                 return ret;
             }
             f_set(&pdata->flags, DB_DBT_APPMALLOC);
         }
         memcpy(pdata->data, (uint8_t *)pgcopy + hoffset, pdata->size);
-        __os_free(env, pgcopy);
+        __os_free(pgcopy);
     }
 
     return ret;

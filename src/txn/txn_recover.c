@@ -231,7 +231,7 @@ int __txn_openfiles(ENV *env, DB_THREAD_INFO *ip, DB_LSN *min, int force)
              * Use ckp_lsn and then break out of the loop.
              */
             open_lsn = force ? ckp_args->ckp_lsn : ckp_args->last_ckp;
-            __os_free(env, ckp_args);
+            __os_free(ckp_args);
             if (force) {
                 if ((ret = __logc_get(logc, &open_lsn, &data, DB_SET)) != 0)
                     goto err;
