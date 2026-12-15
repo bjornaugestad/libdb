@@ -91,7 +91,7 @@ int __db_tas_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
 
 #ifdef HAVE_SHARED_LATCHES
     if (F_ISSET(mutexp, DB_MUTEX_SHARED))
-        atomic_init(&mutexp->sharecount, 0);
+        atomic_store_explicit(&mutexp->sharecount, 0, memory_order_relaxed);
     else
 #endif
         MUTEX_UNSET(&mutexp->tas);
@@ -517,7 +517,7 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
             F_CLR(mutexp, DB_MUTEX_LOCKED);
             /* Flush flag update before zeroing count */
             MEMBAR_EXIT();
-            atomic_init(&mutexp->sharecount, 0);
+            atomic_store_explicit(&mutexp->sharecount, 0, memory_order_release);
         } else {
             DB_ASSERT(env, sharecount > 0);
             MEMBAR_EXIT();

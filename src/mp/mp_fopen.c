@@ -731,6 +731,8 @@ static int __memp_mpf_alloc(DB_MPOOL *dbmp, DB_MPOOLFILE *dbmfp, const char *pat
     if ((ret = __memp_alloc(dbmp, dbmp->reginfo, NULL, sizeof(MPOOLFILE), NULL, &mfp)) != 0)
         goto err;
     memset(mfp, 0, sizeof(MPOOLFILE));
+    atomic_init(&mfp->writers, 0);
+    atomic_init(&mfp->multiversion, 0);
     mfp->mpf_cnt = 1;
     if (LF_ISSET(DB_FLUSH | DB_RDONLY))
         mfp->neutral_cnt = 1;

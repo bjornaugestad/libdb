@@ -244,7 +244,7 @@ int __memp_init(ENV *env, DB_MPOOL *dbmp, u_int reginfo_off, uint32_t htab_bucke
             if ((ret = __mutex_alloc(env, MTX_MPOOL_FILE_BUCKET, 0, &htab[i].mtx_hash)) != 0)
                 return ret;
             SH_TAILQ_INIT(&htab[i].hash_bucket);
-            atomic_init(&htab[i].hash_page_dirty, 0);
+            atomic_store_explicit(&htab[i].hash_page_dirty, 0, memory_order_relaxed);
         }
 
         /*
@@ -297,7 +297,7 @@ no_prealloc:
         } else
             hp->mtx_hash = mtx_base + (i % dbenv->mp_mtxcount);
         SH_TAILQ_INIT(&hp->hash_bucket);
-        atomic_init(&hp->hash_page_dirty, 0);
+        atomic_store_explicit(&hp->hash_page_dirty, 0, memory_order_relaxed);
 #ifdef HAVE_STATISTICS
         hp->hash_io_wait = 0;
         hp->hash_frozen = hp->hash_thawed = hp->hash_frozen_freed = 0;
@@ -307,7 +307,7 @@ no_prealloc:
     }
     mp->htab_buckets = htab_buckets;
     mp->htab_mutexes = dbenv->mp_mtxcount;
-    atomic_init(&mp->wired_pages, 0);
+    atomic_store_explicit(&mp->wired_pages, 0, memory_order_relaxed);
     mp->pagesize = dbenv->mp_pagesize == 0 ? MPOOL_DEFAULT_PAGESIZE : dbenv->mp_pagesize;
 
     SH_TAILQ_INIT(&mp->free_frozen);

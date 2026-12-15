@@ -191,7 +191,7 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
     }
 
     region->need_dd = 0;
-    atomic_init(&region->nsireaders, 0); /* SSI GC-trigger hint. */
+    atomic_store_explicit(&region->nsireaders, 0, memory_order_relaxed); /* SSI GC-trigger hint. */
     timespecclear(&region->next_timeout);
     region->detect = DB_LOCK_NORUN;
     region->lk_timeout = dbenv->lk_timeout;

@@ -247,7 +247,7 @@ int __memp_bh_freeze(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *bhp,
 #else
     memcpy(frozen_bhp, bhp, SSZA(BH, buf));
 #endif
-    atomic_init(&frozen_bhp->ref, 0);
+    atomic_store_explicit(&frozen_bhp->ref, 0, memory_order_relaxed);
     if (mutex != MUTEX_INVALID)
         frozen_bhp->mtx_buf = mutex;
     else if ((ret = __mutex_alloc(env, MTX_MPOOL_BH, DB_MUTEX_SHARED, &frozen_bhp->mtx_buf)) != 0)
@@ -384,7 +384,7 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
 #endif
         alloc_bhp->mtx_buf = mutex;
         MUTEX_LOCK(env, alloc_bhp->mtx_buf);
-        atomic_init(&alloc_bhp->ref, 1);
+        atomic_store_explicit(&alloc_bhp->ref, 1, memory_order_relaxed);
         F_CLR(alloc_bhp, BH_FROZEN);
     }
 

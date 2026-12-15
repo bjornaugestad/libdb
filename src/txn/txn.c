@@ -570,7 +570,7 @@ static int __txn_begin_int(DB_TXN *txn)
      * reclaim, stats) read si_ref.  Publishing the detail before setting
      * this field lets them observe garbage.
      */
-    atomic_init(&td->si_ref, 0);
+    atomic_store_explicit(&td->si_ref, 0, memory_order_relaxed);
 
     /* Place transaction on active transaction list. */
     SH_TAILQ_INSERT_HEAD(&region->active_txn, td, links, __txn_detail);
